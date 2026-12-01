@@ -1,0 +1,93 @@
+-- MeTTaToMegalodon: 3-arrow composite GSLT morphism
+--   h ∘ g ∘ f : MeTTaCore ──(MeTTaToLean)──▶ Lean ──(LeanToLeanExport)──▶ LeanExport ──(LeanExportToMegalodon)──▶ MegalodonKernel
+--
+-- Pure morphism composition with zero duplicated syntax or elaboration rules:
+--   1. h     = LeanExportToMegalodon.Reading()      (MegalodonKernel + LeanExport + lm.term)
+--   2. g;h   = LeanToLeanExport.OverExport(h)       (adds surface Lean + l2le.expr)
+--   3. f;g;h = MeTTaToLean.OverLean(g;h)            (adds MeTTaCore + m2l.expr / m2l.nd-expr)
+--   4. comp  = MeTTaToMegalodon.ComposeOver(f;g;h)  (literally defines lm.term ∘ l2le.expr ∘ m2l.{expr,nd-expr})
+Module MeTTaToMegalodon {
+  Theory LeftSig() {
+    Empty
+    Types {
+      MAtom; MProg; MDet; M2LEnv; M2LMode; M2LProgRes;
+      LSExpr; LDecls;
+    }
+    Terms {
+      "mdet.det". |- "mdet.det" : MDet;
+      "mdet.nondet". |- "mdet.nondet" : MDet;
+      "mdet.impure". |- "mdet.impure" : MDet;
+      "m2lp.ok". mode:M2LMode, ds:LDecls |- "m2lp.ok" mode ds : M2LProgRes;
+      "m2lp.err". |- "m2lp.err" : M2LProgRes;
+      "mc.expr-det". e:MAtom |- "mc.expr-det" e : MDet;
+      "m2l.expr". env:M2LEnv, e:MAtom |- "m2l.expr" env e : LSExpr;
+      "m2l.nd-expr". env:M2LEnv, e:MAtom |- "m2l.nd-expr" env e : LSExpr;
+      "m2l.prog". p:MProg |- "m2l.prog" p : M2LProgRes;
+    }
+  }
+
+  Theory RightSig() {
+    Empty
+    Types {
+      Name; LSExpr; LDecls; L2LEEnv;
+      LExpr; LECtors; LEDecl; LEDecls; LReading; Tm;
+    }
+    Terms {
+      "led.ind". nm:Name, ty:LExpr, ctors:LECtors |- "led.ind" nm ty ctors : LEDecl;
+      "led.def". nm:Name, ty:LExpr, val:LExpr |- "led.def" nm ty val : LEDecl;
+      "led.opaque". nm:Name, ty:LExpr |- "led.opaque" nm ty : LEDecl;
+      "leds.nil". |- "leds.nil" : LEDecls;
+      "leds.cons". d:LEDecl, rest:LEDecls |- "leds.cons" d rest : LEDecls;
+      "l2le.expr". env:L2LEEnv, e:LSExpr |- "l2le.expr" env e : LExpr;
+      "l2le.decls". env:L2LEEnv, ds:LDecls |- "l2le.decls" env ds : LEDecls;
+      "lm.term". r:LReading, e:LExpr |- "lm.term" r e : Tm;
+    }
+  }
+
+  Theory ComposeOver(left: LeftSig, right: RightSig) {
+    left \/ right
+    Types {
+      M2MgRes; M2MgDecl; M2MgDecls; M2MgProgRes;
+    }
+    Terms {
+      "m2mg.ok". tm:Tm |- "m2mg.ok" tm : M2MgRes;
+      "m2mg.err". |- "m2mg.err" : M2MgRes;
+      "m2mgd.def". nm:Name, ty:Tm, val:Tm |- "m2mgd.def" nm ty val : M2MgDecl;
+      "m2mgd.ind". nm:Name, ty:Tm |- "m2mgd.ind" nm ty : M2MgDecl;
+      "m2mgd.opaque". nm:Name, ty:Tm |- "m2mgd.opaque" nm ty : M2MgDecl;
+      "m2mgds.nil". |- "m2mgds.nil" : M2MgDecls;
+      "m2mgds.cons". d:M2MgDecl, rest:M2MgDecls |- "m2mgds.cons" d rest : M2MgDecls;
+      "m2mgp.ok". ds:M2MgDecls |- "m2mgp.ok" ds : M2MgProgRes;
+      "m2mgp.err". |- "m2mgp.err" : M2MgProgRes;
+
+      -- pure 3-arrow composition: h ∘ g ∘ f (expression-level & whole-program declaration-level)
+      "m2mg.expr". lenv:L2LEEnv, r:LReading, menv:M2LEnv, a:MAtom |- "m2mg.expr" lenv r menv a : Tm;
+      "m2mg.nd-expr". lenv:L2LEEnv, r:LReading, menv:M2LEnv, a:MAtom |- "m2mg.nd-expr" lenv r menv a : Tm;
+      "m2mg.pure-expr". lenv:L2LEEnv, r:LReading, menv:M2LEnv, a:MAtom |- "m2mg.pure-expr" lenv r menv a : M2MgRes;
+      "m2mg.pure-with-det". d:MDet, lenv:L2LEEnv, r:LReading, menv:M2LEnv, a:MAtom |- "m2mg.pure-with-det" d lenv r menv a : M2MgRes;
+      "m2mg.read-decl". r:LReading, d:LEDecl |- "m2mg.read-decl" r d : M2MgDecl;
+      "m2mg.read-decls". r:LReading, ds:LEDecls |- "m2mg.read-decls" r ds : M2MgDecls;
+      "m2mg.prog". lenv:L2LEEnv, r:LReading, p:MProg |- "m2mg.prog" lenv r p : M2MgProgRes;
+      "m2mg.prog-step". lenv:L2LEEnv, r:LReading, pr:M2LProgRes |- "m2mg.prog-step" lenv r pr : M2MgProgRes;
+    }
+    Rewrites {
+      "M2MG-EXPR". lenv:L2LEEnv, r:LReading, menv:M2LEnv, a:MAtom, ls:LSExpr, lx:LExpr, tm:Tm | "m2l.expr"(menv, a) ~> ls, "l2le.expr"(lenv, ls) ~> lx, "lm.term"(r, lx) ~> tm |- "m2mg.expr"(lenv, r, menv, a) ~> tm;
+      "M2MG-ND-EXPR". lenv:L2LEEnv, r:LReading, menv:M2LEnv, a:MAtom, ls:LSExpr, lx:LExpr, tm:Tm | "m2l.nd-expr"(menv, a) ~> ls, "l2le.expr"(lenv, ls) ~> lx, "lm.term"(r, lx) ~> tm |- "m2mg.nd-expr"(lenv, r, menv, a) ~> tm;
+
+      "M2MG-PURE". lenv:L2LEEnv, r:LReading, menv:M2LEnv, a:MAtom, d:MDet, res:M2MgRes | "mc.expr-det"(a) ~> d, "m2mg.pure-with-det"(d, lenv, r, menv, a) ~> res |- "m2mg.pure-expr"(lenv, r, menv, a) ~> res;
+      "M2MG-PURE-DET". lenv:L2LEEnv, r:LReading, menv:M2LEnv, a:MAtom, tm:Tm | "m2mg.expr"(lenv, r, menv, a) ~> tm |- "m2mg.pure-with-det"("mdet.det"(), lenv, r, menv, a) ~> "m2mg.ok"(tm);
+      "M2MG-PURE-ND". lenv:L2LEEnv, r:LReading, menv:M2LEnv, a:MAtom, tm:Tm | "m2mg.nd-expr"(lenv, r, menv, a) ~> tm |- "m2mg.pure-with-det"("mdet.nondet"(), lenv, r, menv, a) ~> "m2mg.ok"(tm);
+      "M2MG-PURE-IMPURE". lenv:L2LEEnv, r:LReading, menv:M2LEnv, a:MAtom |- "m2mg.pure-with-det"("mdet.impure"(), lenv, r, menv, a) ~> "m2mg.err"();
+
+      -- whole-program 3-arrow composition: MProg --(m2l.prog)--> LDecls --(l2le.decls)--> LEDecls --(lm.term)--> M2MgDecls
+      "M2MG-RD-DEF". r:LReading, nm:Name, ty:LExpr, val:LExpr, tty:Tm, tval:Tm | "lm.term"(r, ty) ~> tty, "lm.term"(r, val) ~> tval |- "m2mg.read-decl"(r, "led.def"(nm, ty, val)) ~> "m2mgd.def"(nm, tty, tval);
+      "M2MG-RD-IND". r:LReading, nm:Name, ty:LExpr, cs:LECtors, tty:Tm | "lm.term"(r, ty) ~> tty |- "m2mg.read-decl"(r, "led.ind"(nm, ty, cs)) ~> "m2mgd.ind"(nm, tty);
+      "M2MG-RD-OPAQUE". r:LReading, nm:Name, ty:LExpr, tty:Tm | "lm.term"(r, ty) ~> tty |- "m2mg.read-decl"(r, "led.opaque"(nm, ty)) ~> "m2mgd.opaque"(nm, tty);
+      "M2MG-RDS-NIL". r:LReading |- "m2mg.read-decls"(r, "leds.nil"()) ~> "m2mgds.nil"();
+      "M2MG-RDS-CONS". r:LReading, d:LEDecl, rest:LEDecls, md:M2MgDecl, mrest:M2MgDecls | "m2mg.read-decl"(r, d) ~> md, "m2mg.read-decls"(r, rest) ~> mrest |- "m2mg.read-decls"(r, "leds.cons"(d, rest)) ~> "m2mgds.cons"(md, mrest);
+      "M2MG-PROG". lenv:L2LEEnv, r:LReading, p:MProg, pr:M2LProgRes, res:M2MgProgRes | "m2l.prog"(p) ~> pr, "m2mg.prog-step"(lenv, r, pr) ~> res |- "m2mg.prog"(lenv, r, p) ~> res;
+      "M2MG-PROG-ERR". lenv:L2LEEnv, r:LReading |- "m2mg.prog-step"(lenv, r, "m2lp.err"()) ~> "m2mgp.err"();
+      "M2MG-PROG-OK". lenv:L2LEEnv, r:LReading, mode:M2LMode, lds:LDecls, leds:LEDecls, mds:M2MgDecls | "l2le.decls"(lenv, lds) ~> leds, "m2mg.read-decls"(r, leds) ~> mds |- "m2mg.prog-step"(lenv, r, "m2lp.ok"(mode, lds)) ~> "m2mgp.ok"(mds);
+    }
+  }
+}

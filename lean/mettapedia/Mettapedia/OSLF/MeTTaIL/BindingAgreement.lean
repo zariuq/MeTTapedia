@@ -86,7 +86,7 @@ theorem applyBindings_congr {first second : Bindings} (pattern : Pattern)
         apply recurse argument membership
         apply agree.mono
         intro name inArgument
-        simp only [Pattern.freeFvarNames, List.mem_flatMap]
+        simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.mem_flatMap]
         exact ⟨argument, membership, inArgument⟩
       simp [applyBindings, mapped]
   | hlambda binderName body recurse =>
@@ -115,7 +115,7 @@ theorem applyBindings_congr {first second : Bindings} (pattern : Pattern)
         apply recurse element membership
         apply agree.mono
         intro name inElement
-        simp only [Pattern.freeFvarNames, List.mem_append, List.mem_flatMap]
+        simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.mem_append, List.mem_flatMap]
         exact Or.inl ⟨element, membership, inElement⟩
       have restSame : restResolution first collectionType rest =
           restResolution second collectionType rest := by

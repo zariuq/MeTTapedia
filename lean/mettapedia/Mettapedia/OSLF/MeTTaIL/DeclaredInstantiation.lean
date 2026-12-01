@@ -1,23 +1,25 @@
 import Mettapedia.OSLF.MeTTaIL.CaptureBindingSpec
 
 /-!
-# Instantiation under a binding declaration
+# Contextual values under a binding declaration
 
 A rule is a second-order schema: each metavariable has an arity, the sorts of the binders its value may depend on,
 and each of its occurrences supplies one argument per dependency (`RuleBindingSpec`). Matching captures a value at a
-metavariable's binding occurrence, under the binders above it there. Instantiating a pattern under the declaration
-replaces each occurrence by the value's body with the occurrence's arguments for its dependencies:
+metavariable's binding occurrence, under the binders above it there. Its **contextual value** reads it through the
+arguments the declaration gives that occurrence (`contextualValue?`, `RuleBinding.recoverValue?`): they are distinct
+capture binders, and a value that uses a capture binder none of them names has none, since it is no instance of the
+occurrence. A metavariable bound by a premise depends on all its capture binders, in order.
 
-- the body is read through the arguments at the binding occurrence (`bodyAt?`): they are distinct capture binders,
-  and a value that uses a capture binder none of them names has no body, since it is no instance of the occurrence;
-- at another occurrence, `depth` binders deep, the dependencies receive that occurrence's arguments and the ambient
-  variables move under the occurrence's binders (`valueAt?`);
-- a collection rest is a metavariable whose value is a collection: its instance is spliced in.
+A value is read in the ambient context its loose bound variables reach past its capture binders, and lives in every
+larger one. The **support** of bindings (`support`) is the largest such reach. The **declared reduct**
+(`declaredReduct?`) instantiates a rule's right side by the scoped instantiation (`ScopedRuleMatching.reduct?`) at the
+contextual values of its bindings: at each occurrence the dependencies receive that occurrence's arguments and the
+ambient variables move under the occurrence's binders. Every ambient context that contains the support gives one
+reduct (`declaredReduct?_ambient`); a smaller one leaves the values that reach past it without contextual value
+(`contextualValue?_beyond`).
 
-`instantiate?` instantiates a pattern so. A metavariable bound by a premise depends on all its capture binders, in
-order. The capture convention is one declaration (`CaptureBindingSpec.captureBindingSpec`), and under it the
-instantiation is the scope-correct applier (`instantiate?_captureBindingSpec`): a value is lifted across the binders
-its use adds. A declaration whose arguments permute or select binders is instantiated as it states.
+Under the capture convention the binding occurrence names every capture binder in order, so a contextual value's body
+is the value itself (`contextualValue?_captureSpine`).
 -/
 
 set_option autoImplicit false
@@ -28,7 +30,7 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.MeTTaIL.Match
 open Mettapedia.OSLF.MeTTaIL.RuleBinding
 open Mettapedia.OSLF.MeTTaIL.CaptureBindingSpec (captureSpine captureSpine_length)
-open Mettapedia.OSLF.MeTTaIL.Substitution (instantiateBVar liftBVars)
+open Mettapedia.OSLF.MeTTaIL.ScopedRuleMatching (Assignment lookup)
 open Mettapedia.OSLF.MeTTaIL.ContextSubstitution (substitute)
 
 /-! ## The binding occurrence -/
@@ -66,25 +68,6 @@ def firstOccurrenceList? (name : String) : Nat → List Pattern → Option (List
 termination_by structural _ patterns => patterns
 end
 
-/-! ## A value at an occurrence -/
-
-/-- **The body of a value at its binding occurrence**, captured under `capture` binders where it receives
-`arguments`: the arguments are distinct capture binders, the value is read with the `i`-th of them as dependency `i`
-and its ambient variables after the dependencies, and instantiating the body with the arguments again gives the
-value back. A value that uses a capture binder no argument names has no body. -/
-def bodyAt? (capture : Nat) (arguments : List Pattern) (value : Pattern) : Option Pattern := do
-  let indices ← variableSpine? capture arguments
-  let body := substitute (recoveryAssignment capture arguments.length 0 indices) value
-  if substitute (occurrenceAssignment arguments.length capture arguments) body = value then some body else none
-
-/-- **A value at an occurrence** `depth` binders deep that receives `use`: its body read at the binding occurrence,
-which receives `binding`, with the `i`-th of `use` for dependency `i` and its ambient variables under the occurrence's
-binders. The two occurrences supply one argument per dependency. -/
-def valueAt? (capture : Nat) (binding use : List Pattern) (depth : Nat) (value : Pattern) : Option Pattern := do
-  let body ← bodyAt? capture binding value
-  if use.length = binding.length then some (substitute (occurrenceAssignment binding.length depth use) body)
-  else none
-
 /-- **The arguments a metavariable receives at its binding occurrence**: the declared ones at its first occurrence on
 the rule's matched side; a metavariable a premise binds receives all its capture binders, in order. -/
 def bindingArguments? (rule : RewriteRule) (spec : RuleBindingSpec) (capture : Nat) (name : String) :
@@ -93,151 +76,94 @@ def bindingArguments? (rule : RewriteRule) (spec : RuleBindingSpec) (capture : N
   | some path => arguments? rule spec name .left path
   | none => some (captureSpine capture capture)
 
-/-- **The value of a metavariable at an occurrence**, the value captured at its binding site in `sites` under the
-binders there. -/
-def occurrenceValue? (rule : RewriteRule) (spec : RuleBindingSpec) (sites : Pattern) (site : RulePatternSite)
-    (name : String) (path : List Nat) (depth : Nat) (value : Pattern) : Option Pattern := do
+/-! ## Contextual values -/
+
+/-- **The contextual value of a binding**: the value `value` of metavariable `name`, captured at its binding sites
+`sites` under the binders above it there, read through the arguments of its binding occurrence (`bindingArguments?`)
+in the ambient context its loose bound variables reach past those binders, and placed in the ambient context of
+`ambient` binders, which must contain that one. A value that is no instance of its binding occurrence has none. -/
+def contextualValue? (rule : RewriteRule) (spec : RuleBindingSpec) (sites : Pattern) (ambient : Nat)
+    (name : String) (value : Pattern) : Option ContextualValue :=
   let capture := (captureDepth name 0 sites).getD 0
-  let binding ← bindingArguments? rule spec capture name
-  let use ← arguments? rule spec name site path
-  valueAt? capture binding use depth value
+  let reach := value.looseBVarRange - capture
+  if reach ≤ ambient then do
+    let dependencies ← dependencies? spec name
+    let binding ← bindingArguments? rule spec capture name
+    let read ← recoverValue? dependencies reach capture binding value
+    pure { read with ambient := ambient }
+  else none
 
-/-! ## Instantiating a pattern -/
+/-- **A rule's bindings as contextual values**: each name's first binding read as its contextual value
+(`contextualValue?`), a name whose first binding has none left unassigned (`lookup_assignment`). -/
+def assignment (rule : RewriteRule) (spec : RuleBindingSpec) (sites : Pattern) (ambient : Nat) :
+    Bindings → Assignment
+  | [] => []
+  | (name, value) :: rest =>
+      let later := (assignment rule spec sites ambient rest).filter fun entry => entry.1 != name
+      match contextualValue? rule spec sites ambient name value with
+      | some contextual => (name, contextual) :: later
+      | none => later
 
-/-- The members a collection rest splices, from its instance: a closed collection gives its members after the
-explicit ones; any other instance gives none. -/
-def spliceMembers? (kind : CollType) (explicit : List Pattern) : Pattern → Option Pattern
-  | .collection _ more none => some (.collection kind (explicit ++ more) none)
-  | _ => none
+theorem lookup_filter_ne (entries : Assignment) {excluded name : String} (differ : excluded ≠ name) :
+    lookup (entries.filter fun entry => entry.1 != excluded) name = lookup entries name := by
+  unfold lookup
+  rw [List.find?_filter]
+  congr 2
+  funext entry
+  by_cases same : entry.1 = name
+  · simp [same, Ne.symm differ]
+  · simp [same]
 
-/-- **A collection rest spliced from its value**: a closed collection of the rest's kind is read at the rest's
-occurrence (`instance?`) and its members spliced after the explicit ones; any other value leaves the rest. -/
-def splice? (instance? : Pattern → Option Pattern) (kind : CollType) (name : String) (explicit : List Pattern) :
-    Pattern → Option Pattern
-  | .collection bound residual none =>
-      if bound == kind then (instance? (.collection bound residual none)).bind (spliceMembers? kind explicit)
-      else some (.collection kind explicit (some name))
-  | _ => some (.collection kind explicit (some name))
+theorem lookup_filter_self (entries : Assignment) (name : String) :
+    lookup (entries.filter fun entry => entry.1 != name) name = none := by
+  unfold lookup
+  rw [List.find?_filter]
+  simp only [Option.map_eq_none_iff, List.find?_eq_none]
+  intro entry _ kept
+  simp at kept
 
-mutual
-/-- **A pattern instantiated under a binding declaration**, at child address `path` of `site`, `depth` binders deep:
-each occurrence of a bound metavariable is its value there (`occurrenceValue?`), an explicit substitution is the
-substitution of its instantiated replacement into its instantiated body, and a collection rest bound to a closed
-collection of its kind is spliced in. A metavariable the bindings do not bind, or a rest bound to no collection of
-its kind, stays. It recurses structurally, so it evaluates by `decide` on concrete patterns. -/
-def instantiate? (rule : RewriteRule) (spec : RuleBindingSpec) (sites : Pattern) (bindings : Bindings)
-    (site : RulePatternSite) : List Nat → Nat → Pattern → Option Pattern
-  | _, _, .bvar index => some (.bvar index)
-  | path, depth, .fvar name =>
-      match bindings.find? (·.1 == name) with
-      | some (_, value) => occurrenceValue? rule spec sites site name path depth value
-      | none => some (.fvar name)
-  | path, depth, .apply label arguments =>
-      (instantiateList? rule spec sites bindings site path depth 0 arguments).map (.apply label)
-  | path, depth, .lambda binder body =>
-      (instantiate? rule spec sites bindings site (path ++ [0]) (depth + 1) body).map (.lambda binder)
-  | path, depth, .multiLambda arity binders body =>
-      (instantiate? rule spec sites bindings site (path ++ [0]) (depth + arity) body).map
-        (.multiLambda arity binders)
-  | path, depth, .subst body replacement => do
-      let body' ← instantiate? rule spec sites bindings site (path ++ [0]) (depth + 1) body
-      let replacement' ← instantiate? rule spec sites bindings site (path ++ [1]) depth replacement
-      some (instantiateBVar replacement' body')
-  | path, depth, .collection kind elements rest => do
-      let explicit ← instantiateList? rule spec sites bindings site path depth 0 elements
-      match rest with
-      | none => some (.collection kind explicit none)
-      | some name =>
-          match bindings.find? (·.1 == name) with
-          | some entry =>
-              splice? (occurrenceValue? rule spec sites site name (path ++ [elements.length]) depth) kind name
-                explicit entry.2
-          | none => some (.collection kind explicit (some name))
-termination_by structural _ _ pattern => pattern
+/-- **A name's contextual value is that of its first binding.** -/
+theorem lookup_assignment (rule : RewriteRule) (spec : RuleBindingSpec) (sites : Pattern) (ambient : Nat)
+    (name : String) : ∀ bindings : Bindings,
+      lookup (assignment rule spec sites ambient bindings) name =
+        (bindings.find? (·.1 == name)).bind fun entry => contextualValue? rule spec sites ambient name entry.2
+  | [] => rfl
+  | (other, value) :: rest => by
+      by_cases same : other = name
+      · subst same
+        simp only [assignment, List.find?_cons, beq_self_eq_true, Option.bind_some]
+        cases contextualValue? rule spec sites ambient other value with
+        | none => exact lookup_filter_self _ other
+        | some contextual => simp [lookup]
+      · have differ : (other == name) = false := by simp [same]
+        have later := lookup_filter_ne (assignment rule spec sites ambient rest) same
+        simp only [assignment, List.find?_cons, differ]
+        cases contextualValue? rule spec sites ambient other value with
+        | none => rw [later, lookup_assignment rule spec sites ambient name rest]
+        | some contextual =>
+            have skipped : lookup ((other, contextual) ::
+                (assignment rule spec sites ambient rest).filter fun entry => entry.1 != other) name =
+                lookup ((assignment rule spec sites ambient rest).filter fun entry => entry.1 != other) name := by
+              simp [lookup, differ]
+            rw [skipped, later, lookup_assignment rule spec sites ambient name rest]
 
-/-- `instantiate?` at a list of patterns, the `index`-th at child address `index`. -/
-def instantiateList? (rule : RewriteRule) (spec : RuleBindingSpec) (sites : Pattern) (bindings : Bindings)
-    (site : RulePatternSite) : List Nat → Nat → Nat → List Pattern → Option (List Pattern)
-  | _, _, _, [] => some []
-  | path, depth, index, pattern :: patterns => do
-      let head ← instantiate? rule spec sites bindings site (path ++ [index]) depth pattern
-      let tail ← instantiateList? rule spec sites bindings site path depth (index + 1) patterns
-      some (head :: tail)
-termination_by structural _ _ _ patterns => patterns
-end
+/-! ## The support of bindings and the declared reduct -/
 
-/-! ## What the instantiation reads of a rule
+/-- **The support of bindings captured at `sites`**: the largest ambient context a value's loose bound variables
+reach past its capture binders. -/
+def support (sites : Pattern) (bindings : Bindings) : Nat :=
+  bindings.foldr (fun entry reach => max (entry.2.looseBVarRange - (captureDepth entry.1 0 sites).getD 0) reach) 0
 
-The instantiation of a right side reads a rule's sides, through the occurrences they declare, and nothing else of
-it: rules with the same sides instantiate alike. -/
+theorem reach_le_support {sites : Pattern} : ∀ {bindings : Bindings} {entry : String × Pattern},
+    entry ∈ bindings → entry.2.looseBVarRange - (captureDepth entry.1 0 sites).getD 0 ≤ support sites bindings
+  | _ :: _, _, .head _ => Nat.le_max_left _ _
+  | _ :: _, _, .tail _ member => le_trans (reach_le_support member) (Nat.le_max_right _ _)
 
-/-- The arguments a declaration gives at an occurrence read the rule only at the occurrence's site. -/
-theorem arguments?_congr {rule other : RewriteRule} {site : RulePatternSite}
-    (same : sitePattern? rule site = sitePattern? other site) (spec : RuleBindingSpec) (name : String)
-    (path : List Nat) : arguments? rule spec name site path = arguments? other spec name site path := by
-  have declared : ∀ row : MetavariableOccurrence, row.site = site →
-      occurrenceDeclared rule row = occurrenceDeclared other row := by
-    intro row atSite
-    simp only [occurrenceDeclared, atSite, same]
-  unfold arguments?
-  rw [declared ⟨name, site, path, []⟩ rfl]
-  cases filtered : spec.occurrences.filter (fun row => row.name == name && row.site == site && row.path == path) with
-  | nil => rfl
-  | cons row rest =>
-      cases rest with
-      | nil =>
-          have inside : row ∈ spec.occurrences.filter
-              (fun row => row.name == name && row.site == site && row.path == path) := by
-            rw [filtered]; exact List.mem_singleton_self row
-          have atSite : row.site = site := by
-            simp only [List.mem_filter, Bool.and_eq_true, beq_iff_eq] at inside
-            exact inside.2.1.2
-          simp only [declared row atSite]
-      | cons _ _ => rfl
-
-/-- **The instantiation of a right side reads a rule's sides only**: rules with the same sides give each
-metavariable occurrence on the right side the same value. -/
-theorem occurrenceValue?_congr {rule other : RewriteRule} (left : rule.left = other.left)
-    (right : rule.right = other.right) (spec : RuleBindingSpec) (sites : Pattern) :
-    occurrenceValue? rule spec sites .right = occurrenceValue? other spec sites .right := by
-  have atLeft := arguments?_congr (rule := rule) (other := other) (site := .left)
-    (by simp only [sitePattern?, left]) spec
-  have atRight := arguments?_congr (rule := rule) (other := other) (site := .right)
-    (by simp only [sitePattern?, right]) spec
-  funext name path depth value
-  simp only [occurrenceValue?, bindingArguments?, atLeft, atRight, left]
-
-mutual
-theorem instantiate?_congr {rule other : RewriteRule} {spec : RuleBindingSpec} {sites : Pattern} {bindings : Bindings}
-    {site : RulePatternSite} (same : occurrenceValue? rule spec sites site = occurrenceValue? other spec sites site) :
-    ∀ (path : List Nat) (depth : Nat) (pattern : Pattern),
-      instantiate? rule spec sites bindings site path depth pattern =
-        instantiate? other spec sites bindings site path depth pattern
-  | _, _, .bvar _ => rfl
-  | _, _, .fvar _ => by simp only [instantiate?, same]
-  | path, depth, .apply _ arguments => by
-      simp only [instantiate?, instantiateList?_congr same path depth 0 arguments]
-  | path, depth, .lambda _ body => by
-      simp only [instantiate?, instantiate?_congr same (path ++ [0]) (depth + 1) body]
-  | path, depth, .multiLambda arity _ body => by
-      simp only [instantiate?, instantiate?_congr same (path ++ [0]) (depth + arity) body]
-  | path, depth, .subst body replacement => by
-      simp only [instantiate?, instantiate?_congr same (path ++ [0]) (depth + 1) body,
-        instantiate?_congr same (path ++ [1]) depth replacement]
-  | path, depth, .collection _ elements _ => by
-      simp only [instantiate?, instantiateList?_congr same path depth 0 elements, same]
-
-theorem instantiateList?_congr {rule other : RewriteRule} {spec : RuleBindingSpec} {sites : Pattern}
-    {bindings : Bindings} {site : RulePatternSite}
-    (same : occurrenceValue? rule spec sites site = occurrenceValue? other spec sites site) :
-    ∀ (path : List Nat) (depth index : Nat) (patterns : List Pattern),
-      instantiateList? rule spec sites bindings site path depth index patterns =
-        instantiateList? other spec sites bindings site path depth index patterns
-  | _, _, _, [] => rfl
-  | path, depth, index, pattern :: patterns => by
-      simp only [instantiateList?, instantiate?_congr same (path ++ [index]) depth pattern,
-        instantiateList?_congr same path depth (index + 1) patterns]
-end
+/-- **The reduct of a rule under its declaration**, at an ambient context of `ambient` binders: its right side
+instantiated by the scoped instantiation at the contextual values of its bindings, captured at `sites`. -/
+def declaredReduct? (rule : RewriteRule) (spec : RuleBindingSpec) (sites : Pattern) (ambient : Nat)
+    (bindings : Bindings) : Option Pattern :=
+  ScopedRuleMatching.reduct? rule spec ambient (assignment rule spec sites ambient bindings)
 
 /-! ## The first occurrence is the one `captureDepth` reads -/
 
@@ -424,38 +350,6 @@ theorem variableSpine?_captureSpine (capture : Nat) :
   · intro index below
     simp [below]
 
-/-- Recovering through all the capture binders in order is the identity. -/
-theorem recoveryAssignment_range (capture : Nat) :
-    recoveryAssignment capture capture 0 (List.range capture) = Pattern.bvar := by
-  funext index
-  simp only [recoveryAssignment]
-  by_cases below : index < capture
-  · have position : (List.range capture).idxOf index = index := by
-      have := List.Nodup.idxOf_getElem (List.nodup_range) index (by simpa using below)
-      simpa [List.getElem_range] using this
-    simp [below, List.mem_range.mpr below, position]
-  · simp only [below, ↓reduceIte]
-    congr 1
-    omega
-
-/-- **A value read through all its capture binders in order is its own body.** -/
-theorem bodyAt?_captureSpine (capture : Nat) (value : Pattern) :
-    bodyAt? capture (captureSpine capture capture) value = some value := by
-  unfold bodyAt?
-  rw [variableSpine?_captureSpine]
-  simp only [Option.bind_eq_bind, Option.bind_some, captureSpine_length, recoveryAssignment_range,
-    ContextSubstitution.substitute_id, CaptureBindingSpec.occurrenceAssignment_captureSpine (Nat.le_refl capture),
-    CaptureBindingSpec.substitute_shiftAssignment, Nat.sub_self, Substitution.liftBVars_zero, ↓reduceIte]
-
-/-- **Under the capture convention a value is lifted across the binders its use adds.** -/
-theorem valueAt?_captureSpine {capture depth : Nat} (fits : capture ≤ depth) (value : Pattern) :
-    valueAt? capture (captureSpine capture capture) (captureSpine capture depth) depth value =
-      some (liftBVars 0 (depth - capture) value) := by
-  unfold valueAt?
-  rw [bodyAt?_captureSpine]
-  simp only [Option.bind_eq_bind, Option.bind_some, captureSpine_length, ↓reduceIte,
-    CaptureBindingSpec.occurrenceAssignment_captureSpine fits, CaptureBindingSpec.substitute_shiftAssignment]
-
 /-- **The capture declaration gives a metavariable its capture binders, in order, at its binding occurrence.** -/
 theorem bindingArguments?_captureBindingSpec {rule : RewriteRule} {sorts : String → List TypeExpr}
     (distinct : (rule.typeContext.map Prod.fst).Nodup) {name : String}
@@ -479,149 +373,284 @@ theorem bindingArguments?_captureBindingSpec {rule : RewriteRule} {sorts : Strin
         exact Option.some.inj this
       simpa [depth] using arguments
 
-/-- **An occurrence the declaration reads as the scope-correct applier does**: it receives the capture spine of its
-capture, its metavariable receives all its capture binders in order at its binding occurrence, is captured in
-`sites` under them, and is used under at least as many binders. -/
-structure ReadsAsCapture (rule : RewriteRule) (spec : RuleBindingSpec) (sites : Pattern) (capture : String → Nat)
-    (entry : CaptureBindingSpec.SpineOccurrence) : Prop where
-  arguments : arguments? rule spec entry.occurrence.name .right entry.occurrence.path =
-    some (captureSpine (capture entry.occurrence.name) entry.depth)
-  binding : bindingArguments? rule spec (capture entry.occurrence.name) entry.occurrence.name =
-    some (captureSpine (capture entry.occurrence.name) (capture entry.occurrence.name))
-  captured : captureDepth entry.occurrence.name 0 sites = some (capture entry.occurrence.name)
-  fits : capture entry.occurrence.name ≤ entry.depth
+/-- **Under the capture convention a value is its own body**: read through all its capture binders in order, a
+value is the body of its contextual value. -/
+theorem contextualValue?_captureSpine {rule : RewriteRule} {spec : RuleBindingSpec} {sites : Pattern}
+    {ambient : Nat} {name : String} {value : Pattern} {dependencies : List TypeExpr}
+    (declared : dependencies? spec name = some dependencies)
+    (binding : bindingArguments? rule spec ((captureDepth name 0 sites).getD 0) name =
+      some (captureSpine ((captureDepth name 0 sites).getD 0) ((captureDepth name 0 sites).getD 0)))
+    (arity : dependencies.length = (captureDepth name 0 sites).getD 0)
+    (fits : value.looseBVarRange - (captureDepth name 0 sites).getD 0 ≤ ambient) :
+    contextualValue? rule spec sites ambient name value = some ⟨dependencies, ambient, value⟩ := by
+  generalize capture : (captureDepth name 0 sites).getD 0 = depth at binding arity fits
+  have own : substitute (occurrenceAssignment depth depth (captureSpine depth depth)) value = value := by
+    rw [CaptureBindingSpec.occurrenceAssignment_captureSpine (Nat.le_refl depth),
+      CaptureBindingSpec.substitute_shiftAssignment, Nat.sub_self, Substitution.liftBVars_zero]
+  have inScope : value.isWellScopedAt (dependencies.length + (value.looseBVarRange - depth)) = true :=
+    (Pattern.isWellScopedAt_iff_looseBVarRange_le _ _).mpr (by omega)
+  have recovered := recoverValue?_substitute (ambient := value.looseBVarRange - depth)
+    (variableSpine?_captureSpine depth) (by simp [arity]) inScope
+  rw [arity, own] at recovered
+  simp only [contextualValue?, capture, if_pos fits, declared, binding, Option.bind_eq_bind, Option.bind_some,
+    recovered, Option.pure_def]
 
-theorem ReadsAsCapture.value {rule : RewriteRule} {spec : RuleBindingSpec} {sites : Pattern}
-    {capture : String → Nat} {entry : CaptureBindingSpec.SpineOccurrence}
-    (reads : ReadsAsCapture rule spec sites capture entry) (value : Pattern) :
-    occurrenceValue? rule spec sites .right entry.occurrence.name entry.occurrence.path entry.depth value =
-      some (liftBVars 0 (entry.depth - capture entry.occurrence.name) value) := by
-  unfold occurrenceValue?
-  simp only [reads.captured, Option.getD_some, Option.bind_eq_bind, reads.binding, Option.bind_some,
-    reads.arguments]
-  exact valueAt?_captureSpine reads.fits value
+/-- **A contextual value is the scoped matcher's recovery** at the binding occurrence, in every ambient context
+that contains the value's reach. -/
+theorem contextualValue?_eq_recoverValue? {rule : RewriteRule} {spec : RuleBindingSpec} {sites : Pattern}
+    {ambient : Nat} {name : String} {value : Pattern}
+    (fits : value.looseBVarRange - (captureDepth name 0 sites).getD 0 ≤ ambient) :
+    contextualValue? rule spec sites ambient name value =
+      (dependencies? spec name).bind fun dependencies =>
+        (bindingArguments? rule spec ((captureDepth name 0 sites).getD 0) name).bind fun binding =>
+          recoverValue? dependencies ambient ((captureDepth name 0 sites).getD 0) binding value := by
+  generalize captureIs : (captureDepth name 0 sites).getD 0 = capture at fits
+  have valueFits : value.isWellScopedAt (capture + (value.looseBVarRange - capture)) = true :=
+    (Pattern.isWellScopedAt_iff_looseBVarRange_le _ _).mpr (by omega)
+  simp only [contextualValue?, captureIs, if_pos fits]
+  cases dependencies? spec name with
+  | none => rfl
+  | some dependencies =>
+      cases bindingArguments? rule spec capture name with
+      | none => rfl
+      | some binding =>
+          simp only [Option.bind_eq_bind, Option.bind_some, Option.pure_def]
+          cases recovered : recoverValue? dependencies (value.looseBVarRange - capture) capture binding value with
+          | some read =>
+              obtain ⟨shape, -⟩ := recoverValue?_instance recovered
+              rw [recoverValue?_weaken recovered fits, shape]
+              rfl
+          | none =>
+              cases wide : recoverValue? dependencies ambient capture binding value with
+              | none => rfl
+              | some read =>
+                  have narrow := recoverValue?_strengthen wide valueFits
+                  rw [recovered] at narrow
+                  cases narrow
+
+/-! ## The ambient context -/
+
+/-- **A value reaching past the ambient context has no contextual value there.** -/
+theorem contextualValue?_beyond {rule : RewriteRule} {spec : RuleBindingSpec} {sites : Pattern} {ambient : Nat}
+    {name : String} {value : Pattern} (beyond : ambient < value.looseBVarRange - (captureDepth name 0 sites).getD 0) :
+    contextualValue? rule spec sites ambient name value = none := by
+  simp only [contextualValue?, if_neg (Nat.not_le.mpr beyond)]
+
+/-- **A contextual value is the recovery in its ambient context**: the binding occurrence's arguments recover it
+there. -/
+theorem recoverValue?_of_contextualValue? {rule : RewriteRule} {spec : RuleBindingSpec} {sites : Pattern}
+    {ambient : Nat} {name : String} {value : Pattern} {contextual : ContextualValue}
+    (read : contextualValue? rule spec sites ambient name value = some contextual) :
+    ∃ dependencies binding, dependencies? spec name = some dependencies ∧
+      bindingArguments? rule spec ((captureDepth name 0 sites).getD 0) name = some binding ∧
+      recoverValue? dependencies ambient ((captureDepth name 0 sites).getD 0) binding value = some contextual := by
+  simp only [contextualValue?] at read
+  split at read
+  · rename_i fits
+    simp only [Option.bind_eq_bind, Option.bind_eq_some_iff, Option.pure_def, Option.some.injEq] at read
+    obtain ⟨dependencies, declared, binding, bound, recovered, recoveredValue, rfl⟩ := read
+    refine ⟨dependencies, binding, declared, bound, ?_⟩
+    rw [recoverValue?_weaken recoveredValue fits]
+    obtain ⟨shape, -⟩ := recoverValue?_instance recoveredValue
+    rw [shape]
+  · cases read
+
+/-- A contextual value's body fits the context its value reaches, with the ambient context it is placed in. -/
+theorem contextualValue?_fits {rule : RewriteRule} {spec : RuleBindingSpec} {sites : Pattern} {ambient : Nat}
+    {name : String} {value : Pattern} {contextual : ContextualValue}
+    (read : contextualValue? rule spec sites ambient name value = some contextual) :
+    contextual.ambient = ambient ∧ value.looseBVarRange - (captureDepth name 0 sites).getD 0 ≤ ambient ∧
+      contextual.body.isWellScopedAt
+        (contextual.dependencies.length + (value.looseBVarRange - (captureDepth name 0 sites).getD 0)) = true := by
+  simp only [contextualValue?] at read
+  split at read
+  · rename_i fits
+    simp only [Option.bind_eq_bind, Option.bind_eq_some_iff, Option.pure_def, Option.some.injEq] at read
+    obtain ⟨dependencies, -, binding, -, recovered, recoveredValue, rfl⟩ := read
+    obtain ⟨shape, inScope, -⟩ := recoverValue?_instance recoveredValue
+    refine ⟨rfl, fits, ?_⟩
+    rw [shape] at inScope ⊢
+    exact inScope
+  · cases read
+
+/-- Two ambient contexts that contain a value's reach give its contextual value alike, up to the ambient context it
+is placed in. -/
+theorem contextualValue?_ambient {rule : RewriteRule} {spec : RuleBindingSpec} {sites : Pattern} {name : String}
+    {value : Pattern} {first second : Nat}
+    (firstFits : value.looseBVarRange - (captureDepth name 0 sites).getD 0 ≤ first)
+    (secondFits : value.looseBVarRange - (captureDepth name 0 sites).getD 0 ≤ second) :
+    contextualValue? rule spec sites first name value =
+      (contextualValue? rule spec sites second name value).map fun contextual => { contextual with ambient := first } := by
+  simp only [contextualValue?, if_pos firstFits, if_pos secondFits]
+  cases dependencies? spec name <;> simp only [Option.bind_eq_bind, Option.bind_none, Option.bind_some,
+    Option.map_none]
+  cases bindingArguments? rule spec ((captureDepth name 0 sites).getD 0) name <;>
+    simp only [Option.bind_none, Option.bind_some, Option.map_none]
+  cases recoverValue? _ _ _ _ value <;> simp [Option.pure_def]
+
+/-- **Two ambient contexts that contain the support give one assignment**, up to the ambient context of its
+values. -/
+theorem lookup_assignment_ambient {rule : RewriteRule} {spec : RuleBindingSpec} {sites : Pattern}
+    {bindings : Bindings} {first second : Nat} (firstFits : support sites bindings ≤ first)
+    (secondFits : support sites bindings ≤ second) (name : String) :
+    lookup (assignment rule spec sites first bindings) name =
+      (lookup (assignment rule spec sites second bindings) name).map
+        fun contextual => { contextual with ambient := first } := by
+  rw [lookup_assignment, lookup_assignment]
+  cases found : bindings.find? (·.1 == name) with
+  | none => rfl
+  | some entry =>
+      have reach := reach_le_support (sites := sites) (List.mem_of_find?_eq_some found)
+      have named : entry.1 = name := by simpa using List.find?_some found
+      rw [named] at reach
+      simp only [Option.bind_some]
+      exact contextualValue?_ambient (le_trans reach firstFits) (le_trans reach secondFits)
+
+/-- The values of the assignment at the support fit it. -/
+theorem lookup_assignment_fits {rule : RewriteRule} {spec : RuleBindingSpec} {sites : Pattern}
+    {bindings : Bindings} {ambient : Nat} {name : String} {contextual : ContextualValue}
+    (found : lookup (assignment rule spec sites ambient bindings) name = some contextual) :
+    contextual.ambient = ambient ∧ ∃ reach, reach ≤ support sites bindings ∧
+      contextual.body.isWellScopedAt (contextual.dependencies.length + reach) = true := by
+  rw [lookup_assignment] at found
+  simp only [Option.bind_eq_some_iff] at found
+  obtain ⟨entry, entryFound, read⟩ := found
+  have reach := reach_le_support (sites := sites) (List.mem_of_find?_eq_some entryFound)
+  have named : entry.1 = name := by simpa using List.find?_some entryFound
+  rw [named] at reach
+  obtain ⟨ambientIs, -, inScope⟩ := contextualValue?_fits read
+  exact ⟨ambientIs, _, reach, inScope⟩
 
 mutual
-/-- **Where every bound occurrence reads as the applier, instantiation under the declaration is the scope-correct
-applier.** -/
-theorem instantiate?_eq_applyBindingsScoped {rule : RewriteRule} {spec : RuleBindingSpec} {sites : Pattern}
-    {bindings : Bindings} {capture : String → Nat} :
-    ∀ (path : List Nat) (depth : Nat) (pattern : Pattern),
-      (∀ entry ∈ CaptureBindingSpec.spineOccurrences capture .right path depth pattern,
-        (bindings.find? (·.1 == entry.occurrence.name)).isSome →
-          ReadsAsCapture rule spec sites capture entry) →
-      instantiate? rule spec sites bindings .right path depth pattern =
-        some (applyBindingsScoped sites bindings depth pattern)
-  | _, _, .bvar index, _ => by simp only [instantiate?, applyBindingsScoped]
-  | path, depth, .fvar name, reads => by
-      simp only [instantiate?, applyBindingsScoped]
-      cases found : bindings.find? (·.1 == name) with
+/-- **The scoped instantiation reads the ambient context only through its values**: assignments with the same
+dependencies and bodies, at two ambient contexts the bodies fit in, instantiate a pattern of an admitted rule
+alike. -/
+theorem instantiateWith?_ambient {operation : Pattern → Pattern → Pattern} {rule : RewriteRule}
+    {spec : RuleBindingSpec} (admitted : admittedFor rule spec = true) {site : RulePatternSite} {first second : Nat}
+    {firstAssignment secondAssignment : Assignment}
+    (lookups : ∀ name, lookup firstAssignment name =
+      (lookup secondAssignment name).map fun contextual => { contextual with ambient := first })
+    (fit : ∀ name contextual, lookup secondAssignment name = some contextual → contextual.ambient = second ∧
+      ∃ reach, reach ≤ first ∧ reach ≤ second ∧
+        contextual.body.isWellScopedAt (contextual.dependencies.length + reach) = true) :
+    ∀ (path : List Nat) (depth : Nat) (pattern : Pattern), DepthCoherent rule site path depth pattern →
+      ScopedRuleMatching.instantiateWith? operation rule spec first site path depth firstAssignment pattern =
+        ScopedRuleMatching.instantiateWith? operation rule spec second site path depth secondAssignment pattern
+  | path, depth, .fvar name, coherent => by
+      simp only [ScopedRuleMatching.instantiateWith?, lookups name]
+      cases found : lookup secondAssignment name with
       | none => rfl
-      | some pair =>
-          obtain ⟨key, value⟩ := pair
-          have here := reads _ (List.mem_singleton_self _) (by simp [found])
-          simp only
-          rw [here.value value]
-          simp only [here.captured]
-  | path, depth, .apply label arguments, reads => by
-      simp only [instantiate?]
-      rw [instantiateList?_eq_applyBindingsScoped path depth 0 arguments
-        (by simpa [CaptureBindingSpec.spineOccurrences] using reads)]
-      simp only [Option.map_some, applyBindingsScoped_apply]
-  | path, depth, .lambda binder body, reads => by
-      simp only [instantiate?]
-      rw [instantiate?_eq_applyBindingsScoped (path ++ [0]) (depth + 1) body
-        (by simpa [CaptureBindingSpec.spineOccurrences] using reads)]
-      simp only [Option.map_some, applyBindingsScoped]
-  | path, depth, .multiLambda arity binders body, reads => by
-      simp only [instantiate?]
-      rw [instantiate?_eq_applyBindingsScoped (path ++ [0]) (depth + arity) body
-        (by simpa [CaptureBindingSpec.spineOccurrences] using reads)]
-      simp only [Option.map_some, applyBindingsScoped]
-  | path, depth, .subst body replacement, reads => by
-      simp only [CaptureBindingSpec.spineOccurrences, List.mem_append] at reads
-      simp only [instantiate?, Option.bind_eq_bind]
-      rw [instantiate?_eq_applyBindingsScoped (path ++ [0]) (depth + 1) body
-          (fun entry inside => reads entry (.inl inside)),
-        instantiate?_eq_applyBindingsScoped (path ++ [1]) depth replacement
-          (fun entry inside => reads entry (.inr inside))]
-      simp only [Option.bind_some, applyBindingsScoped]
-  | path, depth, .collection kind elements rest, reads => by
-      simp only [CaptureBindingSpec.spineOccurrences, List.mem_append] at reads
-      simp only [instantiate?, Option.bind_eq_bind]
-      rw [instantiateList?_eq_applyBindingsScoped path depth 0 elements
-        (fun entry inside => reads entry (.inl inside))]
-      simp only [Option.bind_some]
+      | some contextual =>
+          obtain ⟨ambientIs, reach, firstFits, secondFits, inScope⟩ := fit name contextual found
+          simp only [Option.map_some, Option.bind_eq_bind, Option.bind_some]
+          cases supplied : arguments? rule spec name site path with
+          | none => rfl
+          | some arguments =>
+              simp only [Option.bind_some]
+              obtain ⟨dependencies, ambient, body⟩ := contextual
+              simp only at ambientIs inScope
+              subst ambientIs
+              exact instantiateValue?_ambient inScope (arguments?_local admitted supplied coherent.fvar) firstFits
+                secondFits
+  | _, _, .bvar _, _ => rfl
+  | path, depth, .apply label arguments, coherent => by
+      simp only [ScopedRuleMatching.instantiateWith?]
+      rw [instantiateArgsWith?_ambient admitted lookups fit path depth 0 arguments coherent.constructorArguments]
+  | path, depth, .lambda binder body, coherent => by
+      simp only [ScopedRuleMatching.instantiateWith?]
+      rw [instantiateWith?_ambient admitted lookups fit (path ++ [0]) (depth + 1) body coherent.lambda]
+  | path, depth, .multiLambda arity binders body, coherent => by
+      simp only [ScopedRuleMatching.instantiateWith?]
+      rw [instantiateWith?_ambient admitted lookups fit (path ++ [0]) (depth + arity) body coherent.multiLambda]
+  | path, depth, .subst body replacement, coherent => by
+      simp only [ScopedRuleMatching.instantiateWith?]
+      rw [instantiateWith?_ambient admitted lookups fit (path ++ [0]) (depth + 1) body coherent.substitutionBody,
+        instantiateWith?_ambient admitted lookups fit (path ++ [1]) depth replacement
+          coherent.substitutionReplacement]
+  | path, depth, .collection kind elements rest, coherent => by
+      simp only [ScopedRuleMatching.instantiateWith?]
+      rw [instantiateArgsWith?_ambient admitted lookups fit path depth 0 elements coherent.collectionArguments]
       cases rest with
-      | none => simp [applyBindingsScoped, restSplice]
+      | none => rfl
       | some name =>
-          simp only [applyBindingsScoped, applyBindingsScopedList_eq_map, restSplice]
-          cases found : bindings.find? (·.1 == name) with
-          | none => simp
-          | some pair =>
-              obtain ⟨key, value⟩ := pair
-              cases value with
-              | collection bound residual tail =>
-                  cases tail with
-                  | none =>
-                      by_cases same : bound = kind
-                      · subst same
-                        have here := reads ⟨⟨name, .right, path ++ [elements.length],
-                          captureSpine (capture name) depth⟩, depth, some bound⟩ (.inr (by simp)) (by simp [found])
-                        simp only [splice?, beq_self_eq_true, ↓reduceIte]
-                        rw [here.value]
-                        simp [spliceMembers?, here.captured, Substitution.liftBVars, Substitution.liftBVarsList_eq_map]
-                      · simp [splice?, same]
-                  | some _ => simp [splice?]
-              | bvar _ => simp [splice?]
-              | fvar _ => simp [splice?]
-              | apply _ _ => simp [splice?]
-              | lambda _ _ => simp [splice?]
-              | multiLambda _ _ _ => simp [splice?]
-              | subst _ _ => simp [splice?]
+          simp only [lookups name]
+          cases found : lookup secondAssignment name with
+          | none => rfl
+          | some contextual =>
+              obtain ⟨ambientIs, reach, firstFits, secondFits, inScope⟩ := fit name contextual found
+              simp only [Option.map_some, Option.bind_eq_bind, Option.bind_some]
+              cases supplied : arguments? rule spec name site (path ++ [elements.length]) with
+              | none => rfl
+              | some arguments =>
+                  simp only [Option.bind_some]
+                  obtain ⟨dependencies, ambient, body⟩ := contextual
+                  simp only at ambientIs inScope
+                  subst ambientIs
+                  rw [instantiateValue?_ambient inScope (arguments?_local admitted supplied coherent.collectionRest)
+                    firstFits secondFits]
 
 /-- The ordered companion. -/
-theorem instantiateList?_eq_applyBindingsScoped {rule : RewriteRule} {spec : RuleBindingSpec} {sites : Pattern}
-    {bindings : Bindings} {capture : String → Nat} :
-    ∀ (path : List Nat) (depth start : Nat) (patterns : List Pattern),
-      (∀ entry ∈ CaptureBindingSpec.spineOccurrencesList capture .right path depth start patterns,
-        (bindings.find? (·.1 == entry.occurrence.name)).isSome →
-          ReadsAsCapture rule spec sites capture entry) →
-      instantiateList? rule spec sites bindings .right path depth start patterns =
-        some (patterns.map (applyBindingsScoped sites bindings depth))
-  | _, _, _, [], _ => by simp only [instantiateList?, List.map_nil]
-  | path, depth, start, pattern :: patterns, reads => by
-      simp only [CaptureBindingSpec.spineOccurrencesList, List.mem_append] at reads
-      simp only [instantiateList?, Option.bind_eq_bind]
-      rw [instantiate?_eq_applyBindingsScoped (path ++ [start]) depth pattern
-          (fun entry inside => reads entry (.inl inside)),
-        instantiateList?_eq_applyBindingsScoped path depth (start + 1) patterns
-          (fun entry inside => reads entry (.inr inside))]
-      simp only [Option.bind_some, List.map_cons]
+theorem instantiateArgsWith?_ambient {operation : Pattern → Pattern → Pattern} {rule : RewriteRule}
+    {spec : RuleBindingSpec} (admitted : admittedFor rule spec = true) {site : RulePatternSite} {first second : Nat}
+    {firstAssignment secondAssignment : Assignment}
+    (lookups : ∀ name, lookup firstAssignment name =
+      (lookup secondAssignment name).map fun contextual => { contextual with ambient := first })
+    (fit : ∀ name contextual, lookup secondAssignment name = some contextual → contextual.ambient = second ∧
+      ∃ reach, reach ≤ first ∧ reach ≤ second ∧
+        contextual.body.isWellScopedAt (contextual.dependencies.length + reach) = true) :
+    ∀ (path : List Nat) (depth index : Nat) (patterns : List Pattern),
+      ArgumentsDepthCoherent rule site path depth index patterns →
+      ScopedRuleMatching.instantiateArgsWith? operation rule spec first site path depth firstAssignment index
+          patterns =
+        ScopedRuleMatching.instantiateArgsWith? operation rule spec second site path depth secondAssignment index
+          patterns
+  | _, _, _, [], _ => rfl
+  | path, depth, index, pattern :: patterns, coherent => by
+      simp only [ScopedRuleMatching.instantiateArgsWith?]
+      rw [instantiateWith?_ambient admitted lookups fit (path ++ [index]) depth pattern coherent.head,
+        instantiateArgsWith?_ambient admitted lookups fit path depth (index + 1) patterns coherent.tail]
 end
 
-/-- **Under the capture declaration, instantiating the right side is the scope-correct applier.** For a rule whose
-metavariable names are distinct, with binding sites `sites` that read each metavariable of the left side at its first
-occurrence there, every bound metavariable of the right side declared, captured in `sites` under as many binders as
-its sorts give it, and used under at least as many, instantiating the right side under
-`captureBindingSpec rule sorts` is `applyBindingsScoped sites bindings 0 rule.right`. -/
-theorem instantiate?_captureBindingSpec {rule : RewriteRule} {sorts : String → List TypeExpr} {sites : Pattern}
-    {bindings : Bindings} (distinct : (rule.typeContext.map Prod.fst).Nodup)
-    (leftFirst : ∀ name path, firstOccurrence? name rule.left = some path →
-      captureDepth name 0 sites = captureDepth name 0 rule.left)
-    (reads : ∀ entry ∈ CaptureBindingSpec.spineOccurrences (fun name => (sorts name).length) .right [] 0 rule.right,
-      (bindings.find? (·.1 == entry.occurrence.name)).isSome →
-        entry.occurrence.name ∈ rule.typeContext.map Prod.fst ∧
-        captureDepth entry.occurrence.name 0 sites = some (sorts entry.occurrence.name).length ∧
-        (sorts entry.occurrence.name).length ≤ entry.depth) :
-    instantiate? rule (CaptureBindingSpec.captureBindingSpec rule sorts) sites bindings .right [] 0 rule.right =
-      some (applyBindingsScoped sites bindings 0 rule.right) := by
-  refine instantiate?_eq_applyBindingsScoped (capture := fun name => (sorts name).length) [] 0 rule.right
-    fun entry inside bound => ?_
-  obtain ⟨declared, captured, fits⟩ := reads entry inside bound
-  refine ⟨CaptureBindingSpec.arguments?_captureBindingSpec distinct (.inr ⟨rfl, rfl⟩) inside declared,
-    bindingArguments?_captureBindingSpec distinct declared fun path found => ?_, captured, fits⟩
-  rw [← leftFirst _ path found]
-  exact captured
+/-- **The declared reduct does not depend on the ambient context**: every ambient context that contains the support
+of the bindings gives the reduct at the support. -/
+theorem declaredReduct?_ambient {rule : RewriteRule} {spec : RuleBindingSpec} (admitted : admittedFor rule spec = true)
+    {sites : Pattern} {bindings : Bindings} {ambient : Nat} (fits : support sites bindings ≤ ambient) :
+    declaredReduct? rule spec sites ambient bindings =
+      declaredReduct? rule spec sites (support sites bindings) bindings :=
+  instantiateWith?_ambient admitted (lookup_assignment_ambient fits (Nat.le_refl _))
+    (fun _ _ found => by
+      obtain ⟨ambientIs, reach, below, inScope⟩ := lookup_assignment_fits found
+      exact ⟨ambientIs, reach, le_trans below fits, below, inScope⟩)
+    [] 0 rule.right (depthCoherent_right rule)
+
+/-! ## What the declared reduct reads of a rule -/
+
+/-- The arguments of a binding occurrence read a rule's matched side only. -/
+theorem bindingArguments?_congr {rule other : RewriteRule} (left : rule.left = other.left) (spec : RuleBindingSpec) :
+    bindingArguments? rule spec = bindingArguments? other spec := by
+  funext capture name
+  simp only [bindingArguments?, left,
+    CaptureBindingSpec.arguments?_congr (first := rule) (second := other) (site := .left)
+      (by simp only [sitePattern?, left]) spec]
+
+/-- **The declared reduct reads a rule's sides only.** -/
+theorem declaredReduct?_congr {rule other : RewriteRule} (left : rule.left = other.left)
+    (right : rule.right = other.right) (spec : RuleBindingSpec) (sites : Pattern) (ambient : Nat)
+    (bindings : Bindings) :
+    declaredReduct? rule spec sites ambient bindings = declaredReduct? other spec sites ambient bindings := by
+  have values : contextualValue? rule spec sites ambient = contextualValue? other spec sites ambient := by
+    funext name value
+    simp only [contextualValue?, bindingArguments?_congr left spec]
+  have assigned : assignment rule spec sites ambient bindings = assignment other spec sites ambient bindings := by
+    induction bindings with
+    | nil => rfl
+    | cons entry rest inner =>
+        obtain ⟨name, value⟩ := entry
+        simp only [assignment, inner, values]
+  unfold declaredReduct? ScopedRuleMatching.reduct? ScopedRuleMatching.instantiateAt?
+  rw [assigned, right]
+  exact ScopedRuleMatching.instantiateWith?_congr _ rule other spec ambient .right
+    (CaptureBindingSpec.arguments?_congr (by simp only [sitePattern?, right]) spec) _ _ other.right [] 0
+    (fun _ _ => rfl)
 
 end Mettapedia.OSLF.MeTTaIL.DeclaredInstantiation

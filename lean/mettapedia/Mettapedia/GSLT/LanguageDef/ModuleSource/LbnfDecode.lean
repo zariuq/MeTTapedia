@@ -1,4 +1,5 @@
 import Mettapedia.GSLT.LanguageDef.ModuleSource.Syntax
+import Mettapedia.GSLT.LanguageDef.ModuleSource.QuotedIdentifier
 import Mettapedia.Languages.MeTTa.PeTTa.SpaceSemantics
 
 /-!
@@ -48,6 +49,11 @@ def list : Atom → Decode (List Atom)
 
 /-- A token's decoded text. -/
 def token : Atom → Decode String
+  | .expression [.symbol "LbnfAstTokenV1", .grounded (.string "QuotedName"), _, value, _, _, _] => do
+      let spelling ← text value
+      match QuotedIdentifier.decode spelling with
+      | some label => pure label
+      | none => throw s!"invalid delimited identifier {spelling}"
   | .expression [.symbol "LbnfAstTokenV1", _, _, value, _, _, _] => text value
   | other => throw s!"not a token: {repr other}"
 
@@ -146,7 +152,8 @@ def evalPolicy (atom : Atom) : Decode TermEvalPolicy := do
 
 def termDecl (atom : Atom) : Decode GrammarRule := do
   match ← node atom with
-  | ("TDecl", [label, params, items, category]) =>
+  | ("TDecl", [label, params, items, category])
+  | ("TDeclQuoted", [label, params, items, category]) =>
       pure { label := ← token label, category := ← token category,
              params := ← (← list params).mapM termParam, syntaxPattern := ← syntaxItemsOf (← list items) }
   | ("TDeclCore", [label, params, items, category]) =>
@@ -218,7 +225,8 @@ partial def pattern (binders : List String) (atom : Atom) : Decode Pattern := do
       pure (match binders.idxOf? name with
         | some index => .bvar index
         | none => .fvar name)
-  | ("PApp", [label, arguments]) =>
+  | ("PApp", [label, arguments])
+  | ("PAppQuoted", [label, arguments]) =>
       let arguments ← (← list arguments).mapM fun argument => do
         match ← node argument with
         | ("AArg", [inner]) => pattern binders inner

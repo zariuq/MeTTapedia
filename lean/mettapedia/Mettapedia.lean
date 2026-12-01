@@ -122,6 +122,9 @@ import Mettapedia.ProbabilityTheory.FreeProbability.NoncrossingPairings
 import Mettapedia.ProbabilityTheory.HigherOrderProbability.GiryMonad
 import Mettapedia.ProbabilityTheory.HigherOrderProbability.KyburgFlattening
 import Mettapedia.ProbabilityTheory.QuantumProbability
+import Mettapedia.ProbabilityTheory.FiniteGuessing
+import Mettapedia.ProbabilityTheory.StoppedObservationGSLT
+import Mettapedia.ProbabilityTheory.AccruedStoppingCost
 import Mettapedia.ProbabilityTheory.Hypercube.CentralQuestionCounterexample
 import Mettapedia.ProbabilityTheory.Hypercube.Examples
 import Mettapedia.ProbabilityTheory.Hypercube.NovelTheories
@@ -145,6 +148,18 @@ import Mettapedia.ProbabilityTheory.AssociativityTheorem
 import Mettapedia.ProbabilityTheory.BayesianNetworks
 import Mettapedia.ProbabilityTheory.BeliefFunctions
 import Mettapedia.ProbabilityTheory.Hypercube
+import Mettapedia.GSLT.Compilation.FiniteInference.MeasuredMarkovPassage
+import Mettapedia.ProbabilityTheory.QuantumProbability.RepeatedDetectionControls
+import Mettapedia.GSLT.Compilation.FiniteInference.FocalFirstPassage
+import Mettapedia.GSLT.Compilation.FiniteInference.GaussianFirstPassage
+import Mettapedia.GSLT.Compilation.FiniteInference.RectangularReach
+import Mettapedia.GSLT.Compilation.FiniteInference.RetryProcess
+import Mettapedia.GSLT.Compilation.FiniteInference.ReachableFirstPassage
+import Mettapedia.GSLT.Compilation.FiniteInference.MullerObservationLaw
+import Mettapedia.GSLT.Compilation.FiniteInference.TemporalVerdictControls
+import Mettapedia.GSLT.Compilation.FiniteInference.EndedStochasticObservation
+import Mettapedia.GSLT.Compilation.FiniteInference.RecurrenceControls
+import Mettapedia.GSLT.Compilation.FiniteInference.RectangularStopping
 import Mettapedia.ProbabilityTheory.UnifiedProbabilityBridge
 
 -- Measure Theory
@@ -210,6 +225,8 @@ import Mettapedia.Languages.ProcessCalculi.RhoCalculus.PresentMoment
 -- conservativity bridge — `CoreCanonical p := hasDerivedHead p = false` — closed
 -- by `subst; exact` instead of relying on `simp` to unfold the plain `def`).
 import Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu
+import Mettapedia.Languages.ProcessCalculi.RhoCalculus.FreshAllocation
+import Mettapedia.Languages.ProcessCalculi.RhoCalculus.FreshAllocationGuessing
 
 -- Taxonomy migration ledger
 import Mettapedia.TaxonomyMigrationLedger
@@ -718,6 +735,59 @@ import Mettapedia.GSLT.Weighting.ClauseNormalForm
 import Mettapedia.GSLT.Dynamics.DecorationInstances
 import Mettapedia.GSLT.Amplitude
 import Mettapedia.GSLT.Compilation.FiniteInference
+import Mettapedia.GSLT.Compilation.HaltDeclarations
+import Mettapedia.GSLT.Compilation.RepresentativeSearch
+import Mettapedia.GSLT.Compilation.SortCheckingPolicies
+import Mettapedia.GSLT.Compilation.OpenSortCallReadback
+import Mettapedia.GSLT.Compilation.OpenSortCheckingControls
+import Mettapedia.GSLT.Compilation.RegularStoppingQueries
+import Mettapedia.GSLT.Compilation.DemandMembershipVerdict
+import Mettapedia.GSLT.Compilation.StoppingLogic
+import Mettapedia.GSLT.Compilation.AuthoredProcessCorrespondence
+import Mettapedia.GSLT.Compilation.CommittedTemporalQueries
+import Mettapedia.GSLT.Compilation.MaximalCommitExecutions
+import Mettapedia.GSLT.Compilation.ModelPrefixTopology
+import Mettapedia.GSLT.Compilation.FiniteTemporalControls
+import Mettapedia.GSLT.Compilation.TemporalOpenWords
+import Mettapedia.GSLT.Compilation.FiniteQuotientSearch
+import Mettapedia.GSLT.Compilation.RepresentativeSearchLocalCoverage
+import Mettapedia.GSLT.Compilation.CollectionQuotientSearch
+import Mettapedia.GSLT.Compilation.CollectionQuotientSearchBags
+import Mettapedia.GSLT.Compilation.CollectionQuotientSearchRestrictions
+import Mettapedia.GSLT.Compilation.RestrictionQuotientSearchRegions
+import Mettapedia.GSLT.Compilation.RestrictionQuotientSearchSortedCapture
+import Mettapedia.GSLT.Compilation.AmbientQuotientSearchControls
+import Mettapedia.GSLT.Core.StopAtObservation
+import Mettapedia.GSLT.Core.StoppingMonitorControls
+import Mettapedia.GSLT.Core.StoppingMonitorErasure
+import Mettapedia.GSLT.Core.MultipleStoppingTargets
+import Mettapedia.GSLT.Contracts.PrefixObservation
+import Mettapedia.GSLT.Contracts.DistinctStoppingQueries
+import Mettapedia.GSLT.Core.StoppingConservativity
+import Mettapedia.GSLT.Core.StoppingObservationTransport
+import Mettapedia.GSLT.Core.StoppingWordTransport
+import Mettapedia.GSLT.Core.StoppingEventTraces
+import Mettapedia.GSLT.Core.PrefixVerdictComputability
+import Mettapedia.GSLT.Causality.StoppingTraceCuts
+import Mettapedia.GSLT.LanguageDef.ModuleSource.QuotedIdentifierTheory
+import Mettapedia.GSLT.LanguageDef.OracleTraces
+import Mettapedia.GSLT.LanguageDef.OracleProgramsControls
+import Mettapedia.GSLT.LanguageDef.OracleProgramsInternal
+import Mettapedia.GSLT.LanguageDef.ContextualOperationArity
+import Mettapedia.GSLT.LanguageDef.ContextualOperationDeclarationsControls
+import Mettapedia.GSLT.LanguageDef.DependentSignatures.SourceRootSearch
+import Mettapedia.GSLT.LanguageDef.DependentSignatures.LiteralScopeControls
+import Mettapedia.GSLT.LanguageDef.DependentSignatures.StructuralProgramsCorpus
+import Mettapedia.GSLT.LanguageDef.DependentSignatures.StructuralOpenControls
+import Mettapedia.GSLT.LanguageDef.DependentSignatures.StructuralConvertedFolds
+import Mettapedia.GSLT.LanguageDef.DependentSignatures.StructuralPhaseModulo
+import Mettapedia.GSLT.LanguageDef.DependentSignatures.OperationalExtension
+import Mettapedia.GSLT.LanguageDef.DependentSignatures.PlacedTransformControls
+import Mettapedia.GSLT.LanguageDef.DependentSignatures.AuthoredConstructorPlaces
+import Mettapedia.GSLT.LanguageDef.DependentSignatures.ConvertedConstructorNatVec
+import Mettapedia.GSLT.LanguageDef.DependentSignatures.StructuralFoldCases
+import Mettapedia.GSLT.LanguageDef.DependentSignatures.FairPhaseSearch
+import Mettapedia.GSLT.LanguageDef.DependentSignatures.GroundReachability
 import Mettapedia.GSLT.Core.ReservesSelfModel
 import Mettapedia.GSLT.LanguageDef.MultiRewriteExtension
 import Mettapedia.GSLT.LanguageDef.MultiRewriteJoin

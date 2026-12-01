@@ -31,10 +31,10 @@ open Mettapedia.OSLF.Framework.ModalHypercube (HSort)
 open Mettapedia.OSLF.NativeTypes.Generation.Occurrences Mettapedia.OSLF.NativeTypes.SortProfiles.Laws.Compiler Mettapedia.OSLF.NativeTypes.SortProfiles.Derived RedexPosition
 
 def indexNames (site : Site) : List String :=
-  ((contextNames site.context).filter fun name => (fvarNames site.focus).contains name).eraseDups
+  ((contextNames site.context).filter fun name => (site.focus.freeFvarNames).contains name).eraseDups
 
 theorem index_names_exact (site : Site) (name : String) :
-    name ∈ indexNames site ↔ name ∈ contextNames site.context ∧ name ∈ fvarNames site.focus := by
+    name ∈ indexNames site ↔ name ∈ contextNames site.context ∧ name ∈ site.focus.freeFvarNames := by
   simp [indexNames, List.mem_filter]
 
 inductive LocalSlot where
@@ -311,7 +311,7 @@ program names. They are not relabeled as generated type-code metavariables. -/
 def bareEquationNames (language : LanguageDef) (index : Fin language.equations.length) :
     List (DisplayedName language) :=
   let equation := language.equations[index]
-  ((equation.typeContext.map Prod.fst) ++ fvarNames equation.left ++ fvarNames equation.right).map
+  ((equation.typeContext.map Prod.fst) ++ equation.left.freeFvarNames ++ equation.right.freeFvarNames).map
     DisplayedName.programMeta
 
 theorem bare_equation_has_no_generated_type_meta (language : LanguageDef)

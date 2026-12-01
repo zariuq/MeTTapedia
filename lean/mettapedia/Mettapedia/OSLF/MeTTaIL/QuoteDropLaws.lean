@@ -670,7 +670,7 @@ theorem normalize_freeFvarNames (pattern : Pattern) (name : String) :
     have inside := finish_freeFvarNames label _ name member
     simp only [List.mem_flatMap, List.mem_map] at inside
     obtain ⟨_, ⟨argument, argumentIn, rfl⟩, named⟩ := inside
-    simp only [Pattern.freeFvarNames, List.mem_flatMap]
+    simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.mem_flatMap]
     exact ⟨argument, argumentIn, ih argument argumentIn name named⟩
   | hlambda binder body ih =>
     intro member; rw [normal_lambda] at member; simp only [Pattern.freeFvarNames] at member ⊢; exact ih name member
@@ -684,7 +684,8 @@ theorem normalize_freeFvarNames (pattern : Pattern) (name : String) :
   | hcollection kind elements rest ih =>
     intro member
     rw [normal_collection] at member
-    simp only [Pattern.freeFvarNames, List.mem_append, List.flatMap_map] at member ⊢
+    simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.mem_append,
+      List.flatMap_map] at member ⊢
     refine member.imp (fun inside => ?_) id
     obtain ⟨element, elementIn, named⟩ := List.mem_flatMap.mp inside
     exact List.mem_flatMap.mpr ⟨element, elementIn, ih element elementIn name named⟩

@@ -1,5 +1,7 @@
 import Mettapedia.GSLT.Compilation.Uniform.TypedCorrespondenceProcessCalculi
 import Mettapedia.GSLT.Compilation.Uniform.SortedStepSources
+import Mettapedia.GSLT.Corpus.AmbientComm
+import Mettapedia.GSLT.Corpus.AmbientNu
 
 /-!
 # The compiled step at the processes: mobile ambients
@@ -8,8 +10,8 @@ The mobile ambients with restriction (`AmbientNu`) and with communication beside
 capabilities `In`, `Out` and `Open`, communicate names and capabilities (`CommName`, `CommCap`, in `AmbientComm`
 only), and step under a parallel composition, a restriction and an ambient (`ParCong`, `ResCong`, `AmbCong`). Each
 presentation is read from its authored `.module` source, the sorts of its variables inferred (`ambientComm_inferred`,
-`ambientNu_inferred`), and typed at `Proc` by the checker's verdicts alone, as ρ, π and CCS are
-(`TypedCorrespondenceProcessCalculi.typesRedexesAt_proc`).
+`ambientNu_inferred`), and typed at `Proc` by the check of typed redexes alone, as ρ, π and CCS are
+(`TypesRedexesCheck.typesRedexesAt_of_check`).
 
 * **The instances.** Both calculi type their redexes at the processes (`ambientComm_typesRedexesAt`,
   `ambientNu_typesRedexesAt`): every rule is typed at `Proc`, each congruence steps from a variable declared a process,
@@ -35,11 +37,6 @@ presentation is read from its authored `.module` source, the sorts of its variab
 set_option autoImplicit false
 set_option maxRecDepth 16384
 
-open Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
-
-#module_file "../../../../artifacts/oslf-languages/AmbientComm.module"
-#module_file "../../../../artifacts/oslf-languages/AmbientNu.module"
-
 namespace Mettapedia.GSLT.Compilation.Uniform.TypedCorrespondenceAmbients
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
@@ -56,16 +53,16 @@ open DemandRules (premiseRelations stepRelation)
 open EquationRules (clausesOf clausesOf_spec)
 open OrderedMatching (isData)
 open Mettapedia.GSLT.LanguageDef.SortedRewritingControls (base_sorted)
-open TypedCorrespondenceModules (procSort nameSort ruleScope)
-open TypedCorrespondenceProcessCalculi (typesRedexesAt_proc ruleClauses_of_rewrites compiled_at_proc)
+open TypedCorrespondenceModules (procSort nameSort)
+open TypedCorrespondenceProcessCalculi (ruleClauses_of_rewrites compiled_at_proc)
+open TypesRedexesCheck (typesRedexesAt_of_check)
+open WellFormedCheck (ruleScope)
+open Mettapedia.GSLT.Corpus (ambientComm ambientCommCanonical ambientComm_canonical ambientNu ambientNuCanonical
+  ambientNu_canonical)
 open SortedStepSources (engineBasePremises_extending)
 open scoped Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
 
 /-! ## Mobile ambients with communication -/
-
-def ambientComm : LanguageDef := module_language_view% MobileAmbientsComm.language.toOption
-
-theorem ambientComm_loaded : MobileAmbientsComm.language.toOption = some ambientComm := by decide +kernel
 
 theorem ambientComm_valid : ambientComm.validate = [] := by decide_cbv
 
@@ -97,18 +94,13 @@ and `ParCong` are bags typed at `Proc`, `Out` and `AmbCong` are headed by the am
 its premise typed under the restriction's binder. -/
 theorem ambientComm_typesRedexesAt :
     TypesRedexesAt [] ambientComm FreeTypeContext.empty (collectionFreeContexts FreeTypeContext.empty) procSort :=
-  typesRedexesAt_proc ambientComm_valid (by decide +kernel) (by decide_cbv) (by decide_cbv)
+  typesRedexesAt_of_check (by decide_cbv)
 
 /-- **The compiler refuses the authored presentation** at its first equation with named binders, `RestrictionExchange`,
 `ν x0. ν x1. P = ν x1. ν x0. P`: an equation's sides are typed with canonical binders only. -/
 theorem ambientComm_refused :
     clausesOf ambientComm [] = .error (.equationUntyped "RestrictionExchange@0") :=
   EquationRules.Controls.eq_error_of_refusalOf (by decide +kernel)
-
-/-- The canonical presentation of mobile ambients with communication: the authored one, its binders' names erased. -/
-def ambientCommCanonical : LanguageDef := module_language_view% (some ambientComm.eraseBinderMetadata)
-
-theorem ambientComm_canonical : ambientComm.eraseBinderMetadata = ambientCommCanonical := by decide_cbv
 
 /-- The canonical presentation has the authored rules. -/
 theorem ambientComm_canonical_rewrites : ambientCommCanonical.rewrites = ambientComm.rewrites := by decide +kernel
@@ -144,10 +136,6 @@ theorem ambientComm_sortedStep_iff_step {bound : List TypeExpr} {s t : Pattern}
 
 /-! ## Mobile ambients with restriction -/
 
-def ambientNu : LanguageDef := module_language_view% MobileAmbientsNu.language.toOption
-
-theorem ambientNu_loaded : MobileAmbientsNu.language.toOption = some ambientNu := by decide +kernel
-
 theorem ambientNu_valid : ambientNu.validate = [] := by decide_cbv
 
 theorem ambientNu_choice : CollectionChoiceDeterministic ambientNu :=
@@ -174,18 +162,13 @@ theorem ambientNu_inferred :
 typed at `Proc`, `Out` and `AmbCong` are headed by the ambient and `ResCong` by the restriction. -/
 theorem ambientNu_typesRedexesAt :
     TypesRedexesAt [] ambientNu FreeTypeContext.empty (collectionFreeContexts FreeTypeContext.empty) procSort :=
-  typesRedexesAt_proc ambientNu_valid (by decide +kernel) (by decide_cbv) (by decide_cbv)
+  typesRedexesAt_of_check (by decide_cbv)
 
 /-- **The compiler refuses the authored presentation**, at `RestrictionExchange`, as for the calculus with
 communication. -/
 theorem ambientNu_refused :
     clausesOf ambientNu [] = .error (.equationUntyped "RestrictionExchange@0") :=
   EquationRules.Controls.eq_error_of_refusalOf (by decide +kernel)
-
-/-- The canonical presentation of mobile ambients with restriction: the authored one, its binders' names erased. -/
-def ambientNuCanonical : LanguageDef := module_language_view% (some ambientNu.eraseBinderMetadata)
-
-theorem ambientNu_canonical : ambientNu.eraseBinderMetadata = ambientNuCanonical := by decide_cbv
 
 /-- The canonical presentation has the authored rules. -/
 theorem ambientNu_canonical_rewrites : ambientNuCanonical.rewrites = ambientNu.rewrites := by decide +kernel

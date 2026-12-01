@@ -12,6 +12,8 @@ import subprocess
 import sys
 from typing import Any
 
+from float32_fixture_encoding import require_theorem_hashes
+
 
 HERE = Path(__file__).resolve().parent
 THEOREM_ROOT = HERE.parent.parent
@@ -81,7 +83,7 @@ def require_expected(result: dict[str, Any], expected: dict[str, Any]) -> None:
 def check(source_root: Path, python: str, build: bool) -> dict[str, Any]:
     fixture = json.loads(FIXTURE.read_text(encoding="utf-8"))
     require_hashes(source_root, fixture["source_files"], "source file")
-    require_hashes(THEOREM_ROOT, fixture["theorem_files"], "theorem file")
+    require_theorem_hashes(THEOREM_ROOT, fixture["theorem_files"])
     require_hashes(THEOREM_ROOT, fixture["artifacts"], "replay artifact")
     result = run_verifier(source_root, python)
     require_expected(result, fixture["expected_verification"])

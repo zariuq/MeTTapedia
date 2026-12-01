@@ -1,4 +1,5 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawBodies
+import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedEquation
+import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawEquationFixtures
 import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEImportedPullControls
 
 /-!
@@ -64,22 +65,25 @@ private def importedSpace : Space := .ofList
 private def snapshot (world : Space) : HEImportedSymbolTypes.Snapshot :=
   ⟨⟨⟨world,[7]⟩,fun _ => importedSpace⟩,1⟩
 
-private def env : WorldEnvironment Unit Space where
+private def env : Environment Unit Space where
   view world _ := world
   services := {contextPayload := fun _ => .int 0, nativeCall := fun _ _ _ _ _ _ _ _ => False}
   dispatch := {executable := fun _ => False, outcome := fun _ _ _ => False}
   lookup := scopedLookup
+  equations _ _ := OrderedSpaceReads.moduleReader (HELiveRawEquationFixtures.authored [equation])
+    [HELiveRawEquationFixtures.authored importedSpace.atoms]
+  classes := fun _ _ => RawBindingReconciliation.structural
 
 private def source := HEImportedPullControls.source
 private def limits : HEPullRawCast.Limits := ⟨12,7⟩
-private def casts : CastReads Space := ⟨TypeSubst,source,limits,fun world => (snapshot world).read⟩
+private def casts : CastReads Space := ⟨TypeSubst,source,limits,fun world => (snapshot world).read,none⟩
 private def depth := 10
 private def visible := snapshot localSpace
-private def initial : Session Space Nat := ⟨localSpace,⟨[],0⟩,fun _ => some scope,[]⟩
+private def initial : Session Space Nat := { ambient := localSpace, names := ⟨[],0⟩, parentScope := fun _ => some scope }
 private def record := Bindings.empty.assign key (.symbol "stored")
 private def group : RawBindingScopeExit.Class := ⟨[key],key,some bound⟩
 private def classes : RawBindingScopeExit.Frame := [group]
-private def rootDemand : ReturnDemand := ⟨original.erase,original,Atom.undefinedType,[]⟩
+private def rootDemand : ReturnDemand := ⟨original.erase,original,Atom.undefinedType,[],none⟩
 private def root := written .active shell [child,saved] rootDemand.expected [rootDemand.caller]
 private def outerJob : Job := ⟨root,outer⟩
 private def rootHead : Return := .typed (.head outerJob)
@@ -92,7 +96,7 @@ private def innerJob : Job := ⟨nested,inner⟩
 private def childHead : Return := .typed (.head innerJob)
 private def childRequest : Request := ⟨token,.ofAtom Atom.atomType⟩
 private def childLast : Return := .typed (.operand innerJob leaf [] childRequest [])
-private def site : Site Unit Nat := ⟨0,.head outerJob,(),[],[],none⟩
+private def site : Site Unit Nat := ⟨0,.head outerJob,(),[],[],none,none⟩
 private def childSite := site.retaining parentWait.scope
 private def childScope := scope ++ parentWait.scope
 
@@ -310,7 +314,7 @@ private theorem through_outer_head :
 
 private theorem child_visible (state : State) (scopeRead : state.parentScope site.parent = some scope) :
     childSite.visible state = some childScope := by
-  rw [childSite, HELiveRawReturns.Site.retaining_reads_live_parent, show site.visible state = some scope from scopeRead]
+  rw [childSite, HELiveRawReturns.Site.retaining_extends_visibility, show site.visible state = some scope from scopeRead]
   rfl
 
 private theorem through_inner_head :
@@ -342,17 +346,22 @@ private def leafCall : Call :=
   let call := Call.assemble innerJob leaf [token] classes
   {call with scope := childScope ++ call.scope}
 
-private def leafOut := (HERawEquationEntry.prepare leafCall record localSpace innerHeadReached.names).2
-private def leafFinished := withNames innerHeadReached leafOut
+private def afterBoth (target : OrderedSpaceReads.QueryTarget) : TypeReadSupply.Supply :=
+  TypeReadSupply.remember (TypeReadSupply.remember target.supply [target.term.erase]) [target.term.erase]
+
+private def leafEntered := enterTypedEvalc env childSite () innerHeadReached childScope leafCall
+private def leafRange := prepareTypedRange (.int 0) env.rangeReturnToken innerHeadReached.names childScope leafCall
+private def leafCursor := leafRange.cursor leafCall (.int 0) innerHeadReached.sharedScopes.length
+private def leafDemand := ReturnDemand.ofCall leafCall color
+private def sentinel := Value.ofAtom Atom.notReducible
+private def leafTarget := HERawSpaceQuery.queryTarget leafCall leafEntered.state.names
+private def leafOut := afterBoth leafTarget
+private def leafFinished := withNames leafEntered.state leafOut
 private def rawChild : Answer := .raw (child,classes)
 private def markedChild : Answer := .raw (heldChild,classes)
 
 private theorem leaf_query :
-    HERawEquationEntry.Enter leafCall localSpace innerHeadReached.names depth (.unchanged (child,classes)) leafOut := by
-  change HERawEquationEntry.Enter leafCall localSpace innerHeadReached.names depth
-    (HERawEquationEntry.afterQuery leafCall []) leafOut
-  refine HERawEquationEntry.Enter.opened (call := leafCall) (incoming := record) stored_record ?_
-  cbv
+    env.readEquation leafEntered.state () depth leafCall = some (.unchanged (child,classes),leafOut) := by cbv
 
 private theorem token_kept : Rel Policy.ready.reentry token.status token.erase Atom.atomType .deliver := by
   simp only [token, Value.status, Value.erase]
@@ -376,21 +385,39 @@ private theorem child_path :
     rw [next] at event
     exact move event
   have invocation : Step (pending innerHeadReached (.invoke childSite leafCall))
-      (pending leafFinished (.returnValue childSite child classes)) := by
+      (pending leafFinished (.functionValue leafEntered.site leafDemand leafCursor sentinel classes)) := by
     have input : leafCall.input.erase = child.erase := by cbv
+    have prepares : enterEvalc env childSite .typed .current innerHeadReached leafCall = some leafEntered := by
+      change (childSite.visible innerHeadReached).map (fun names => enterTypedEvalc env childSite () innerHeadReached names leafCall) =
+        some leafEntered
+      rw [child_visible innerHeadReached rfl]
+      rfl
     apply move
-    refine Instruction.query (env := env) (policy := .ready) (casts := fun _ => casts) (bounds := depth) (site := childSite)
+    refine Instruction.queryPlain (env := env) (policy := .ready) (casts := fun _ => casts) (bounds := depth) (site := childSite)
       (call := leafCall) (before := innerHeadReached) (receiver := .typed) (targetSpace := .current)
-      (decision := .unchanged (child,classes)) ?_ ?_ ?_ leaf_query
+      (entered := leafEntered) (decision := .unchanged (child,classes)) ?_ ?_ ?_ prepares leaf_query rfl
     · simp [Receiver.mayInvoke, leafCall, Call.assemble, leaf, Value.erase, IsErrorRel]
     · rw [input]
       simp [child, leaf, token, Value.erase, NonGroundedCallRel, Spec.Eval.Minimal.HostCall, env,
         Spec.Eval.Minimal.embeddedInstruction]
     · rw [input]
       cbv
-  have finished : Step (pending leafFinished (.returnValue childSite child classes)) (delivered leafFinished rawChild) :=
+  have returns : Path (pending leafFinished (.functionValue leafEntered.site leafDemand leafCursor sentinel classes))
+      (pending leafFinished (.returnValue leafEntered.site child classes)) := by
+    let stopped : HERawRangeContinuation.Resumption :=
+      ⟨⟨leafCall.reduced,sentinel,.ofAtom color,.int 0⟩,leafRange.allocation.names.returned,env.rangeReturnToken⟩
+    let layout := stopped.layout leafRange.saved.scope leafRange.saved.scope
+    have exits : leafCursor.Exits leafFinished.sharedScopes classes ⟨scope,[]⟩ sentinel sentinel classes :=
+      (RawBindingScopeExit.exit_exact ..).mpr (by cbv)
+    have stepped := range_receives_at_suffix (env := env) (policy := .ready) (casts := fun _ => casts)
+      (bounds := depth) (site := leafEntered.site) (demand := leafDemand) (cursor := leafCursor)
+      (saved := leafRange.saved) (address := innerHeadReached.sharedScopes.length) (before := leafFinished)
+      [] [] rfl rfl exits (resume_range_exact.mpr
+        ⟨stopped,layout,by dsimp only [stopped,layout]; cbv,rfl,prepare_stopped_range (by dsimp only [stopped]; cbv)⟩)
+    exact stepped.trans (fixed_range_readback_at_suffix [] [] (by dsimp only [stopped,layout]; cbv))
+  have finished : Step (pending leafFinished (.returnValue leafEntered.site child classes)) (delivered leafFinished rawChild) :=
     emit (Instruction.returnValue (child_visible leafFinished rfl) (retained_at stay child))
-  exact (((through_inner_head.tail kept).tail assembled).tail invocation).tail finished
+  exact ((((through_inner_head.tail kept).tail assembled).tail invocation).trans returns).tail finished
 
 /-- The child finishes in the reached session but its held result goes to
 the saved outer argument; it is not an answer of that outer expression. -/
@@ -456,112 +483,74 @@ private theorem reach_equation :
     exact move event
   exact ((((Relation.ReflTransGen.single returned).tail resumed).tail tail).tail argument).tail assembled
 
-private def outerInput := HERawEquationEntry.inputData parentCall cleaned.erase record localSpace leafFinished.names
-private def resultName := "query-result#10"
-private def rawMatch := Bindings.empty.assign resultName (.symbol "accepted")
-private def hitRecord := rawMatch.assign key (.symbol "stored")
-private def hit : HERawEquationEntry.Match := ⟨0,accepted.erase,hitRecord⟩
+private def outerEntered := enterTypedEvalc env site () leafFinished scope parentCall
+private def outerRange := prepareTypedRange (.int 0) env.rangeReturnToken leafFinished.names scope parentCall
+private def outerCursor := outerRange.cursor parentCall (.int 0) leafFinished.sharedScopes.length
+private def outerTarget := HERawSpaceQuery.queryTarget parentCall outerEntered.state.names
+private def resultName := outerTarget.output
 private def offeredClasses : RawBindingScopeExit.Frame := ⟨[resultName],resultName,some accepted⟩ :: classes
-private def done := withNames leafFinished outerInput.names
+private def hit : HERawSpaceQuery.Hit := ⟨0,accepted,offeredClasses⟩
+private def done := withNames outerEntered.state (afterBoth outerTarget)
 private def resultDemand := ReturnDemand.ofCall parentCall Atom.atomType
+private def resultArgs : HERawRangeContinuation.Args := ⟨parentCall.reduced,accepted,.ofAtom Atom.atomType,.int 0⟩
+private def resultResume : HERawRangeContinuation.Resumption :=
+  ⟨resultArgs,outerRange.allocation.names.returned,env.rangeReturnToken⟩
+private def resultLayout := resultResume.layout outerRange.saved.scope outerRange.saved.scope
+private def armed := prepareRangeCheck outerEntered.site resultResume resultLayout classes done
+private def rangeWorld := armed.2
+private def resultRange : Task := armed.1.enter outerEntered.site resultDemand classes
 private def report : Answer := .raw (accepted,classes)
 
-private def query : Atom := .expression [.symbol "=",cleaned.erase,.var resultName]
-private def oneEquation := HERawEquationEntry.queryRows query resultName record [(equation,0)]
-
-private theorem query_has_one_match : evalMatch depth (.atoms query equation) = [rawMatch] := by cbv
-private theorem query_match_covered : matchCovered depth (.atoms query equation) = true := by cbv
-private theorem query_merges_the_caller : evalMatch depth (.merge rawMatch record) = [hitRecord] := by cbv
-private theorem query_merge_covered : matchCovered depth (.merge rawMatch record) = true := by cbv
-private theorem query_result : HERawEquationEntry.finish resultName 0 hitRecord = some hit := by
-  have found : HERawEquationEntry.resolveOutput hitRecord resultName = some accepted.erase := by
-    unfold HERawEquationEntry.resolveOutput
-    rw [RawBindingReadout.resolve_unfold]
-    cbv
-  have acyclic : hitRecord.hasLoop = false := by cbv
-  simp [HERawEquationEntry.finish, found, acyclic, hit]
-
 private theorem outer_query :
-    HERawEquationEntry.Enter parentCall localSpace leafFinished.names depth (.bodies Atom.atomType [hit]) done.names := by
-  change HERawEquationEntry.Enter parentCall localSpace leafFinished.names depth
-    (HERawEquationEntry.afterQuery parentCall [hit]) done.names
-  refine HERawEquationEntry.Enter.opened (incoming := record) stored_record ?_
-  have queryInput : outerInput.query = query := by cbv
-  have output : outerInput.output = resultName := by cbv
-  have rows : outerInput.rows = [(equation,0)] := by cbv
-  have prepared : (HERawEquationEntry.prepare parentCall record localSpace leafFinished.names).1 = oneEquation := by
-    rw [HERawEquationEntry.prepare,equation_read_preserves_the_held_child_and_resolves_the_saved_operand]
-    change HERawEquationEntry.queryRows outerInput.query outerInput.output record outerInput.rows = _
-    rw [queryInput, output, rows]
-    rfl
-  have covered : MatchDepth.queryCovered depth oneEquation = true := by
-    simp [oneEquation, HERawEquationEntry.queryRows, MatchDepth.queryCovered, flatTraverse, run_map,
-      run_bind, run, query_has_one_match, query_merges_the_caller, query_match_covered, query_merge_covered]
-  have ran : (run (evalMatch depth) oneEquation).answer = [hit] := by
-    simp [oneEquation, HERawEquationEntry.queryRows, flatTraverse, run_map, run_bind, run,
-      query_has_one_match, query_merges_the_caller, query_result]
-  have full := HERawEquationEntry.preparedCapture (call := parentCall) prepared covered ran
-  have reached : (HERawEquationEntry.prepare parentCall record localSpace leafFinished.names).2 = done.names := by
-    rw [HERawEquationEntry.prepare, equation_read_preserves_the_held_child_and_resolves_the_saved_operand]
-    rfl
-  rwa [reached] at full
-
-private theorem hit_record : Presents hitRecord offeredClasses := by
-  have same : RawBindingReadout.ofRecord hitRecord = RawBindingScopeExit.graph offeredClasses := by cbv
-  refine ⟨?_,?_,fun name => congrArg (List.lookup name) same⟩
-  · change [resultName,key].Nodup
-    decide +kernel
-  intro found occurs
-  simp only [offeredClasses, classes, List.mem_cons, List.not_mem_nil, or_false] at occurs
-  rcases occurs with rfl | rfl <;> refine ⟨List.mem_cons_self,?_⟩ <;> (cbv; exact List.Perm.refl _)
+    env.readEquation outerEntered.state () depth parentCall = some (.bodies Atom.atomType hit [],done.names) := by cbv
 
 private theorem the_outer_equation_returns :
-    Path (pending leafFinished (.invoke site parentCall)) (delivered done report) := by
-  have invoked : Step (pending leafFinished (.invoke site parentCall)) (pending done (.equationResult site resultDemand hit)) := by
+    Path (pending leafFinished (.invoke site parentCall)) (delivered rangeWorld report) := by
+  have invoked : Step (pending leafFinished (.invoke site parentCall))
+      (pending done (.equationResult outerEntered.site resultDemand hit outerEntered.receiver)) := by
     have input := equation_read_preserves_the_held_child_and_resolves_the_saved_operand
     apply move
-    refine Instruction.query (env := env) (policy := .ready) (casts := fun _ => casts) (bounds := depth) (site := site)
+    refine Instruction.queryPlain (env := env) (policy := .ready) (casts := fun _ => casts) (bounds := depth) (site := site)
       (call := parentCall) (before := leafFinished) (receiver := .typed) (targetSpace := .current)
-      (decision := .bodies Atom.atomType [hit]) ?_ ?_ ?_ outer_query
+      (entered := outerEntered) (decision := .bodies Atom.atomType hit []) ?_ ?_ ?_ rfl outer_query (by cbv)
     · simp [Receiver.mayInvoke, parentCall, Call.assemble, shell, Value.erase, IsErrorRel]
     · rw [input]
       simp [cleaned, shell, Value.erase, NonGroundedCallRel, env, Spec.Eval.Minimal.HostCall,
         Spec.Eval.Minimal.embeddedInstruction]
     · rw [input]
       cbv
-  have body : Step (pending done (.equationResult site resultDemand hit))
-      (pending done (.produced site .typed resultDemand .emitted accepted offeredClasses)) := by
-    have event := Instruction.equationResult (env := env) (policy := Policy.ready) (casts := fun _ => casts) (bounds := depth)
-      (site := site) (demand := resultDemand) (before := done) (work := hit) (receiver := .typed) hit_record
-    rw [show Value.ofAtom hit.result = accepted from by cbv] at event
-    exact move event
-  have plain : Step (pending done (.produced site .typed resultDemand .emitted accepted offeredClasses))
-      (pending done (.returned site resultDemand accepted offeredClasses)) :=
+  have body : Step (pending done (.equationResult outerEntered.site resultDemand hit outerEntered.receiver))
+      (pending done (.produced outerEntered.site outerEntered.receiver resultDemand .emitted accepted offeredClasses)) :=
+    move Instruction.equationResult
+  have plain : Step (pending done (.produced outerEntered.site outerEntered.receiver resultDemand .emitted accepted offeredClasses))
+      (pending done (.functionValue outerEntered.site resultDemand outerCursor accepted offeredClasses)) :=
     move (Instruction.emittedValue (by simp [functionHead,accepted,Value.erase]))
-  have cleanedBindings : RawBindingScopeExit.Exits offeredClasses scope.contains
+  have cleanedBindings : outerCursor.Exits done.sharedScopes offeredClasses
       ⟨[resultName,key],[⟨resultName,[]⟩]⟩ accepted accepted classes :=
     (RawBindingScopeExit.exit_exact ..).mpr (by cbv)
-  have returned : Step (pending done (.returned site resultDemand accepted offeredClasses))
-      (pending done (.entry site resultDemand accepted classes)) := by
-    have event := Instruction.projectReturn (env := env) (policy := Policy.ready) (casts := fun _ => casts) (bounds := depth)
-      (site := site) (demand := resultDemand) (before := done) rfl cleanedBindings
-    have next : afterReturn site resultDemand accepted classes = [.pending (.entry site resultDemand accepted classes)] := by
-      cbv
-    rw [next] at event
-    exact move event
-  have acceptedReturned : Step (pending done (.entry site resultDemand accepted classes)) (delivered done report) :=
-    emit (Instruction.deliver (by
-      simp only [accepted, Value.status, Value.erase, resultDemand, ReturnDemand.ofCall]
-      exact .pass (atom := .symbol "accepted")
-        (by simp [IsEmptyOrErrorRel, IsErrorRel, Atom.empty]) (.symbol "accepted") (.inl rfl)))
-  exact ((((Relation.ReflTransGen.single invoked).tail body).tail plain).tail returned).tail acceptedReturned
+  have returned : Path (pending done (.functionValue outerEntered.site resultDemand outerCursor accepted offeredClasses))
+      (pending rangeWorld (.rangeCheck outerEntered.site resultDemand armed.1 classes)) :=
+    range_receives_at_suffix (saved := outerRange.saved) (address := leafFinished.sharedScopes.length)
+      [] [] rfl rfl cleanedBindings (resume_range_exact.mpr
+        ⟨resultResume,resultLayout,by cbv,rfl,prepare_checked_range (by cbv)⟩)
+  have guard : Step (pending rangeWorld (.rangeCheck outerEntered.site resultDemand armed.1 classes))
+      (pending rangeWorld resultRange) := move (Instruction.rangeGuard (pending_range_unbounded ..))
+  have acceptedChecked : Step (pending rangeWorld resultRange)
+      (pending rangeWorld (.rangeReadback outerEntered.site armed.1.readback accepted classes)) :=
+    move (Instruction.deliverAtomRange (by cbv))
+  have readback : Path (pending rangeWorld (.rangeReadback outerEntered.site armed.1.readback accepted classes))
+      (pending rangeWorld (.returnValue outerEntered.site accepted classes)) := fixed_range_readback_at_suffix [] [] (by cbv)
+  have acceptedReturned : Step (pending rangeWorld (.returnValue outerEntered.site accepted classes)) (delivered rangeWorld report) :=
+    emit (Instruction.returnValue (visible := scope) rfl (retained_at List.mem_cons_self accepted))
+  exact (((((((Relation.ReflTransGen.single invoked).tail body).tail plain).trans returned).tail guard).tail acceptedChecked).trans
+    readback).tail acceptedReturned
 
 private theorem all_children :
-    Path (pending initial (.select site root classes)) (delivered done report) :=
+    Path (pending initial (.select site root classes)) (delivered rangeWorld report) :=
   (through_outer_head.trans nested_operand_resumes_without_publishing).trans (reach_equation.trans the_outer_equation_returns)
 
 theorem the_imported_nested_call_reports_only_the_outer_result :
-    Path (pending initial (.entry site rootDemand original classes)) (delivered done report) := by
+    Path (pending initial (.entry site rootDemand original classes)) (delivered rangeWorld report) := by
   have success : SuccessPriorityRel expression.isError ([report].filter expression.keep) [report] := by
     have kept : ([report].filter expression.keep) = [report] := by cbv
     have selected : ([report].filter fun item => !expression.isError item) = [report] := by cbv
@@ -580,9 +569,15 @@ private abbrev scheduled := ScheduledAlternatives.machine Unit inst
 theorem the_nested_call_fires_with_its_reached_raw_binding :
     ∃ (first last : Fired scheduled) (path : Quiver.Path first last),
       Represents first (ScheduledAlternatives.quiescent Unit (pending initial (.entry site rootDemand original classes))) ∧
-      Represents last (ScheduledAlternatives.quiescent Unit (delivered done report)) ∧
+      Represents last (ScheduledAlternatives.quiescent Unit (delivered rangeWorld report)) ∧
       observePath (publication scheduled) path = [.raw (accepted,classes)] :=
   ScheduledAlternatives.source_run_fires Unit the_imported_nested_call_reports_only_the_outer_result
+
+theorem the_nested_call_recovers_its_completed_source_evaluation :
+    ExpressionCollection.CompletedCall base expression (Opens .ready env.dispatch)
+      initial (.entry site rootDemand original classes) [report] rangeWorld :=
+  (completed_call_firings_iff Unit env .ready (fun _ => casts) depth initial rangeWorld _ [report]).mpr
+    the_nested_call_fires_with_its_reached_raw_binding
 
 theorem the_interpreted_operand_cannot_pass_as_written :
     ¬ base (.evaluate site parentWait classes) outerHeadReached
@@ -596,6 +591,7 @@ theorem the_interpreted_operand_cannot_pass_as_written :
 #print axioms equation_read_preserves_the_held_child_and_resolves_the_saved_operand
 #print axioms the_imported_nested_call_reports_only_the_outer_result
 #print axioms the_nested_call_fires_with_its_reached_raw_binding
+#print axioms the_nested_call_recovers_its_completed_source_evaluation
 #print axioms the_interpreted_operand_cannot_pass_as_written
 
 end Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawApplicationControls

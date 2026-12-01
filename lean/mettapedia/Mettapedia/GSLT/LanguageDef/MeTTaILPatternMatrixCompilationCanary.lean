@@ -138,14 +138,7 @@ theorem language_validate : language.validate = [] := by
     simp only [language, LanguageDef.ofCore, List.mem_cons,
       List.mem_nil_iff, or_false] at membership
     rcases membership with rfl | rfl | rfl
-    all_goals
-      simp +decide [LanguageDef.validateRewrite, language, terms, constructor,
-        parameter, termType, specificRule, repeatedRule, fallbackRule,
-        LanguageDef.validatePatternConstructors,
-        LanguageDef.validateRulePatterns, LanguageDef.patternFvarNames,
-        LanguageDef.patternBinderNames, Pattern.constructorRefs,
-        Pattern.constructorRefsList, Pattern.freeFvarNames,
-        LanguageDef.typeNames]
+    all_goals decide +kernel
 
 theorem reorderedLanguage_validate : reorderedLanguage.validate = [] := by
   apply LanguageDef.validate_eq_nil_of_constructorAndRewrites
@@ -177,14 +170,7 @@ theorem reorderedLanguage_validate : reorderedLanguage.validate = [] := by
     simp only [reorderedLanguage, LanguageDef.ofCore, List.mem_cons,
       List.mem_nil_iff, or_false] at membership
     rcases membership with rfl | rfl | rfl
-    all_goals
-      simp +decide [LanguageDef.validateRewrite, reorderedLanguage, terms,
-        constructor, parameter, termType, specificRule, repeatedRule,
-        fallbackRule, LanguageDef.validatePatternConstructors,
-        LanguageDef.validateRulePatterns, LanguageDef.patternFvarNames,
-        LanguageDef.patternBinderNames, Pattern.constructorRefs,
-        Pattern.constructorRefsList, Pattern.freeFvarNames,
-        LanguageDef.typeNames]
+    all_goals decide +kernel
 
 def validatedLanguage : ValidatedLanguageDef :=
   ⟨language, language_validate⟩

@@ -89,8 +89,7 @@ private theorem checked_combineComm :
   rw [sameEquationSignatureValidation]
   simp only [LanguageDef.validateEquation, LanguageDef.validateRulePatterns,
     checkedSignature_typeNames, checkedSignature_terms, combineCommEquation,
-    LanguageDef.patternFvarNames,
-    ← fvarNames_eq, ← binderNames_eq, ← binderNamesList_eq]
+    LanguageDef.patternFvarNames]
   decide +kernel
 
 private theorem checked_combineAssoc :
@@ -98,8 +97,7 @@ private theorem checked_combineAssoc :
   rw [sameEquationSignatureValidation]
   simp only [LanguageDef.validateEquation, LanguageDef.validateRulePatterns,
     checkedSignature_typeNames, checkedSignature_terms, combineAssocEquation,
-    LanguageDef.patternFvarNames,
-    ← fvarNames_eq, ← binderNames_eq, ← binderNamesList_eq]
+    LanguageDef.patternFvarNames]
   decide +kernel
 
 private theorem checked_combineZero :
@@ -107,8 +105,7 @@ private theorem checked_combineZero :
   rw [sameEquationSignatureValidation]
   simp only [LanguageDef.validateEquation, LanguageDef.validateRulePatterns,
     checkedSignature_typeNames, checkedSignature_terms, combineZeroEquation,
-    LanguageDef.patternFvarNames,
-    ← fvarNames_eq, ← binderNames_eq, ← binderNamesList_eq]
+    LanguageDef.patternFvarNames]
   decide +kernel
 
 private theorem checked_existingTerm (term : GrammarRule)

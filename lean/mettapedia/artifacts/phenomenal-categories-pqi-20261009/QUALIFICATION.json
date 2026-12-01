@@ -1,0 +1,80 @@
+{
+  "date": "2026-10-09",
+  "author": "Oru\u017ei, codex, main:0 Co-HS",
+  "goal": "Structured presentations, realization and phenomenal-view composition",
+  "qualified_scope": "Rooted and enriched content categories, event-indexed independent qualities, partial descriptions/report adjunction, feature pullback, component bases, concrete open-PQI interpretation and operational/appraisal integration",
+  "build": {
+    "exit_code": 0,
+    "jobs": 9391,
+    "log": "build-refined.log",
+    "imported_warning_lines": 76,
+    "warning_inventory": "BUILD_WARNINGS.txt"
+  },
+  "strict": {
+    "roots": 8,
+    "all_exit_codes_zero": true,
+    "results": "STRICT_RESULTS.json"
+  },
+  "kernel_audit": {
+    "modules": 5,
+    "kernel_declarations": 786,
+    "kernel_theorem_declarations": 440,
+    "compiler_only_names": 299,
+    "allowed_axioms": [
+      "propext",
+      "Quot.sound",
+      "Classical.choice"
+    ],
+    "exit_code": 0,
+    "log": "audit-refined.log",
+    "source": "Audit.lean"
+  },
+  "source_audit": {
+    "named_theorems": 172,
+    "forbidden_occurrences": 0,
+    "results": "SOURCE_AUDIT.json"
+  },
+  "integrity": {
+    "files": {
+      "Mettapedia/CategoryTheory/PartialSections.lean": "4d24b390a6981410786ff73402881039d2187a81478cb8335b1f275d55640a62",
+      "Mettapedia/Logic/Propositions/ComponentBases.lean": "15313283265b73307b2ca05330091278b8720ded1a2c4bee88a0bb52ed924411",
+      "Mettapedia/CognitiveArchitecture/Consciousness/PhenomenalContent.lean": "0845b6555ae882b21262ef9107822f5fc5c4f7283a04ad6e9e0d699aebd95829",
+      "Mettapedia/CognitiveArchitecture/Consciousness/PhenomenalRealization.lean": "9fef9ba4ab9d43eb64bfbc9729cf445b3d72df1a3b9fae00f53b885f7749a0eb",
+      "Mettapedia/CognitiveArchitecture/Consciousness/PhenomenalScrutability.lean": "86ef5621524afc1405cb231f4639160ddc035289f0c472405650be5fbebf2d58",
+      "Mettapedia/CognitiveArchitecture/Consciousness.lean": "84f9ae08885be53ea7895a5ed8ec2e2777f447bf01f711f40c944eaaee85beba",
+      "Mettapedia/CognitiveArchitecture/Main.lean": "134df4eb32bea67b3ba298fad426fb2ae97eb9b37adc4d12be5092b611bf867e",
+      "Mettapedia/Logic/Propositions.lean": "9c031b111e5a58f48e866e6536c320b783796b0237090f0ae241fe0c963c572d",
+      "Mettapedia/CategoryTheory/README.md": "d9decba765d38ea7046d815cd07a31dd6d7ec5bb620d6b7ac8ef8348cd4e76ae",
+      "Mettapedia/CognitiveArchitecture/README.md": "9fc75506b9ec90adcc057769a85dba246965960dd222892534a2675d6d965893"
+    },
+    "frozen_local_source_modules": 599,
+    "frozen_source_and_configuration_files": 603,
+    "local_modules_loaded_by_audit": 259,
+    "frozen_compiled_object_files": 1198,
+    "source_changes_during_qualification": 0,
+    "object_changes_during_qualification": 0,
+    "before_sources": "SOURCES_before-refined-build.json",
+    "after_sources": "SOURCES_after-refined-audit.json",
+    "before_objects": "OBJECTS_before-refined-audit.json",
+    "after_objects": "OBJECTS_after-refined-audit.json"
+  },
+  "review": {
+    "read_only_independent_review": "No blocking findings; covering-pair and up-to-isomorphism wording clarified",
+    "enriched_category_read_only_review": "No blocking findings; focus descriptions sample the selected event, full enriched Yoneda includes all event qualities, and faithful feature restriction can still erase object distinctions."
+  },
+  "limitations": [
+    "Candidate structural content vocabulary; no empirical consciousness assignment or exhaustive phenomenal description",
+    "Suffering and happiness facets cover global internally sustaining carriers, independently of pain and joy at the selected event",
+    "Enriched categories fix the declared feature/value vocabulary; focus descriptions sample only the selected event, while full enriched interfaces retain all mapped event qualities",
+    "Proposition-valued propagation does not retain separately labeled parallel rule occurrences",
+    "Reporting/gluing descriptions supplies no subject-individuation or experience-combination theorem",
+    "The constructed assignment adjunction is not identified with a hypothesized qualia/report adjunction",
+    "Concrete PQIT adequacy is only for the declared sentence language; no comprehensive physical or phenomenal completeness thesis",
+    "Operational and receipt controls qualify executable Lean contracts, not deployed-host or physical-realization correspondence",
+    "No quantum phenomenal category or source-faithful metaphysical consciousness theory is qualified by this batch"
+  ],
+  "toolchain": {
+    "declared": "leanprover/lean4:v4.33.1",
+    "executable": "Lean 4.33.1; commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6"
+  }
+}

@@ -1,0 +1,37 @@
+[
+  {
+    "module": "Mettapedia.CognitiveArchitecture.Agent.WellbeingAssessment",
+    "lines": 510,
+    "named_theorems": 35,
+    "source_declarations": 68,
+    "forbidden": []
+  },
+  {
+    "module": "Mettapedia.CognitiveArchitecture.Consciousness.InterpretationAssessment",
+    "lines": 664,
+    "named_theorems": 49,
+    "source_declarations": 76,
+    "forbidden": []
+  },
+  {
+    "module": "Mettapedia.CognitiveArchitecture.Consciousness.AssessmentEvidence",
+    "lines": 164,
+    "named_theorems": 9,
+    "source_declarations": 11,
+    "forbidden": []
+  },
+  {
+    "module": "Mettapedia.CognitiveArchitecture.Consciousness.AppraisalTrajectory",
+    "lines": 555,
+    "named_theorems": 42,
+    "source_declarations": 61,
+    "forbidden": []
+  },
+  {
+    "module": "Mettapedia.CognitiveArchitecture.Consciousness.WorkspaceAssessment",
+    "lines": 194,
+    "named_theorems": 19,
+    "source_declarations": 24,
+    "forbidden": []
+  }
+]

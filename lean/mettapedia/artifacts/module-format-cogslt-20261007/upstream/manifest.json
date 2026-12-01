@@ -1,0 +1,22 @@
+{
+  "module.rs": {
+    "url": "https://raw.githubusercontent.com/F1R3FLY-io/mettail-rust/8c1bb3b0ef3890406e375c2c5387dc9a3cdf0439/mettail-elab/src/module.rs",
+    "sha256": "2f4188d587e779470c33c8d81b54b02f5d5346154e82ae13f4b7fa649c21cd7f",
+    "bytes": 11341
+  },
+  "canonical.rs": {
+    "url": "https://raw.githubusercontent.com/F1R3FLY-io/mettail-rust/8c1bb3b0ef3890406e375c2c5387dc9a3cdf0439/mettail-elab/src/canonical.rs",
+    "sha256": "ed8b57a2c36aa742e5dee75a184aa062a43cea889f0f09f71d70389d162cfc7c",
+    "bytes": 95499
+  },
+  "resolve.rs": {
+    "url": "https://raw.githubusercontent.com/F1R3FLY-io/mettail-rust/8c1bb3b0ef3890406e375c2c5387dc9a3cdf0439/mettail-elab/src/resolve.rs",
+    "sha256": "cf3acc0122e4e888ab62432e3b0869eb12703e8a6396ae8436aefbaa806b18ca",
+    "bytes": 63385
+  },
+  "parse.rs": {
+    "url": "https://raw.githubusercontent.com/F1R3FLY-io/mettail-rust/8c1bb3b0ef3890406e375c2c5387dc9a3cdf0439/mettail-elab/src/parse.rs",
+    "sha256": "c468fc3d20f6368c74b35509eb5b58aaabf44ce48341d6d0714452cd9e37c320",
+    "bytes": 72308
+  }
+}

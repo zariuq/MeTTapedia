@@ -59,8 +59,8 @@ theorem instantiated_focus {language : LanguageDef} {schemaFree actualFree : Fre
       cases Option.some.inj same
       obtain ⟨actualArgument, actualAt, argumentInstantiated⟩ :=
         instantiated_argument argumentsInstantiated argumentAt
-      simp only [Pattern.eraseBinderMetadata] at typed
-      simp only [Pattern.eraseBinderMetadata, isObjectPattern] at object
+      simp only [Pattern.eraseBinderMetadata, Pattern.eraseBinderMetadataList_eq_map] at typed
+      simp only [Pattern.eraseBinderMetadata, Pattern.eraseBinderMetadataList_eq_map, isObjectPattern] at object
       have erasedAt : (results.map Pattern.eraseBinderMetadata)[index]? =
           some actualArgument.eraseBinderMetadata := by
         rw [List.getElem?_map, actualAt]

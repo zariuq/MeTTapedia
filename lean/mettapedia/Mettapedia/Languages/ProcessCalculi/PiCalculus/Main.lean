@@ -19,6 +19,7 @@ import Mettapedia.Languages.ProcessCalculi.PiCalculus.EncodingMorphism
 import Mettapedia.Languages.ProcessCalculi.PiCalculus.BackwardAdminReflection
 import Mettapedia.Languages.ProcessCalculi.PiCalculus.Bridges.RhoScopedControls
 import Mettapedia.Languages.ProcessCalculi.PiCalculus.Bridges.RhoScopedAllocationRunsControls
+import Mettapedia.Languages.ProcessCalculi.PiCalculus.Bridges.RhoScopedReplication
 
 /-!
 # π-Calculus Formalization

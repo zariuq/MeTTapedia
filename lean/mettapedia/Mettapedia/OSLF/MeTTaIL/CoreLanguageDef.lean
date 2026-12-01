@@ -1,5 +1,6 @@
 import Mettapedia.OSLF.MeTTaIL.RuleBinding
 import Mettapedia.GSLT.LanguageDef.LanguageSortInference
+import Mettapedia.Data.List.MapFixed
 
 /-!
 # The core of an authored language
@@ -53,6 +54,13 @@ binders the inference's descent reads around its binding site (`bindingAt`,
 - `reduceRule_unsorted_iff`: the core refuses a rule for its sorts exactly when the inference refuses
   its reading, and every other refusal is one of scope (`coreAt_error`);
 - `reduceRule_principal`: the context of a core rewrite is principal for the core's reading.
+
+**Declarations.** A row in core form is its own core (`reduceRewrite`): its binders have no names, so a declaration it
+carries cannot be read from them. Any other row is the core's reading of it (`readRewrite`), and a declaration it
+carries must be the canonical form of the one read (`CaptureBindingSpec.canonicalDeclaration`): none when that is the
+capture convention, which a row without a declaration is read by, the declaration itself otherwise; another is refused
+(`misdeclared`). A presentation's rows carry their cores' declarations so (`withCoreDeclarations`, and
+`withReadDeclarations` for the declarations binder names give), as module elaboration writes them.
 -/
 
 set_option autoImplicit false
@@ -63,6 +71,8 @@ open Syntax RuleBinding
 open Mettapedia.GSLT.LanguageDef.WellSorted (FreeTypeContext)
 open Mettapedia.GSLT.LanguageDef.EquationSortInference (SortInferenceError rootSorts occurrenceAt?)
 open Mettapedia.GSLT.LanguageDef.SchemaSortInference (inferRuleTypeContext inferEquationTypeContext)
+open Mettapedia.OSLF.MeTTaIL.CaptureBindingSpec (canonicalDeclaration)
+open Mettapedia.OSLF.MeTTaIL.ScopedEquationExecution (orientedRule)
 
 /-! ## Patterns -/
 
@@ -180,7 +190,7 @@ structure Site where
 
 mutual
   /-- Every metavariable occurrence, in path order. Bound-name references are not
-  metavariables. -/
+  metavariables. It recurses structurally, so it evaluates by `decide` and `rfl` on concrete patterns. -/
   def sites (site : RulePatternSite) (names : List (Option String)) (path : List Nat) :
       Pattern → List Site
     | .bvar _ => []
@@ -200,25 +210,16 @@ mutual
     | .collection _ elements rest =>
         siteList site names path 0 elements ++
           rest.toList.map fun name => ⟨name, site, path ++ [elements.length], names⟩
-  termination_by pattern => sizeOf pattern
+  termination_by structural pattern => pattern
 
+  /-- `sites` of each pattern of a list, the `index`-th at child address `index`. -/
   def siteList (site : RulePatternSite) (names : List (Option String)) (path : List Nat) (index : Nat) :
       List Pattern → List Site
     | [] => []
     | pattern :: patterns => sites site names (path ++ [index]) pattern ++
         siteList site names path (index + 1) patterns
-  termination_by patterns => sizeOf patterns
+  termination_by structural patterns => patterns
 end
-
-/-- Every binder name a pattern opens. -/
-def binderNames : Pattern → List String
-  | .bvar _ | .fvar _ => []
-  | .apply _ arguments => arguments.flatMap binderNames
-  | .lambda binder body => binder.toList ++ binderNames body
-  | .multiLambda _ binders body => binders ++ binderNames body
-  | .subst body replacement => binderNames body ++ binderNames replacement
-  | .collection _ elements _ => elements.flatMap binderNames
-decreasing_by all_goals sizeOf_pattern_dec
 
 /-! ## Eta-long, beta-normal abstractions -/
 
@@ -341,45 +342,88 @@ mutual
   termination_by structural patterns => patterns
 end
 
-/-- The names a pattern mentions without binding them. -/
-def freeNames : Pattern → List String
-  | .bvar _ => []
-  | .fvar name => [name]
-  | .apply _ arguments => arguments.flatMap freeNames
-  | .lambda binder body => (freeNames body).filter fun name => some name != binder
-  | .multiLambda _ binders body => (freeNames body).filter fun name => !binders.contains name
-  | .subst body replacement => freeNames body ++ freeNames replacement
-  | .collection _ elements _ => elements.flatMap freeNames
-decreasing_by all_goals sizeOf_pattern_dec
+mutual
+  /-- The names a pattern mentions without binding them. It recurses structurally, so it evaluates by `decide` and
+  `rfl` on concrete patterns. -/
+  def freeNames : Pattern → List String
+    | .bvar _ => []
+    | .fvar name => [name]
+    | .apply _ arguments => freeNamesList arguments
+    | .lambda binder body => (freeNames body).filter fun name => some name != binder
+    | .multiLambda _ binders body => (freeNames body).filter fun name => !binders.contains name
+    | .subst body replacement => freeNames body ++ freeNames replacement
+    | .collection _ elements _ => freeNamesList elements
+  termination_by structural pattern => pattern
 
-/-- Rename the free occurrences of a name. -/
-def renameFree (old new : String) : Pattern → Pattern
-  | .bvar index => .bvar index
-  | .fvar name => .fvar (if name == old then new else name)
-  | .apply label arguments => .apply label (arguments.map (renameFree old new))
-  | .lambda binder body =>
-      if binder == some old then .lambda binder body else .lambda binder (renameFree old new body)
-  | .multiLambda arity binders body =>
-      if binders.contains old then .multiLambda arity binders body
-      else .multiLambda arity binders (renameFree old new body)
-  | .subst body replacement => .subst (renameFree old new body) (renameFree old new replacement)
-  | .collection kind elements rest => .collection kind (elements.map (renameFree old new)) rest
-decreasing_by all_goals sizeOf_pattern_dec
+  /-- `freeNames` of each pattern of a list, in order (`freeNamesList_eq_flatMap`). -/
+  def freeNamesList : List Pattern → List String
+    | [] => []
+    | pattern :: patterns => freeNames pattern ++ freeNamesList patterns
+  termination_by structural patterns => patterns
+end
+
+@[simp] theorem freeNamesList_eq_flatMap :
+    ∀ patterns : List Pattern, freeNamesList patterns = patterns.flatMap freeNames
+  | [] => rfl
+  | pattern :: patterns => congrArg (freeNames pattern ++ ·) (freeNamesList_eq_flatMap patterns)
+
+mutual
+  /-- Rename the free occurrences of a name. It recurses structurally, so it evaluates by `decide` and `rfl` on
+  concrete patterns. -/
+  def renameFree (old new : String) : Pattern → Pattern
+    | .bvar index => .bvar index
+    | .fvar name => .fvar (if name == old then new else name)
+    | .apply label arguments => .apply label (renameFreeList old new arguments)
+    | .lambda binder body =>
+        if binder == some old then .lambda binder body else .lambda binder (renameFree old new body)
+    | .multiLambda arity binders body =>
+        if binders.contains old then .multiLambda arity binders body
+        else .multiLambda arity binders (renameFree old new body)
+    | .subst body replacement => .subst (renameFree old new body) (renameFree old new replacement)
+    | .collection kind elements rest => .collection kind (renameFreeList old new elements) rest
+  termination_by structural pattern => pattern
+
+  /-- `renameFree` at each pattern of a list (`renameFreeList_eq_map`). -/
+  def renameFreeList (old new : String) : List Pattern → List Pattern
+    | [] => []
+    | pattern :: patterns => renameFree old new pattern :: renameFreeList old new patterns
+  termination_by structural patterns => patterns
+end
+
+@[simp] theorem renameFreeList_eq_map (old new : String) :
+    ∀ patterns : List Pattern, renameFreeList old new patterns = patterns.map (renameFree old new)
+  | [] => rfl
+  | pattern :: patterns =>
+      congrArg (renameFree old new pattern :: ·) (renameFreeList_eq_map old new patterns)
 
 /-- A primed variant of a name that avoids the given names. -/
 def freshName (avoid : List String) (base : String) : String :=
   (((List.range (avoid.length + 1)).map fun count =>
     base ++ String.ofList (List.replicate (count + 1) '\'')).find? (· ∉ avoid)).getD base
 
-/-- The number of nodes of a pattern. -/
-def nodeCount : Pattern → Nat
-  | .bvar _ | .fvar _ => 1
-  | .apply _ arguments => (arguments.map nodeCount).sum + 1
-  | .lambda _ body => nodeCount body + 1
-  | .multiLambda _ _ body => nodeCount body + 1
-  | .subst body replacement => nodeCount body + nodeCount replacement + 1
-  | .collection _ elements _ => (elements.map nodeCount).sum + 1
-decreasing_by all_goals sizeOf_pattern_dec
+mutual
+  /-- The number of nodes of a pattern. It recurses structurally, so it evaluates by `decide` and `rfl` on concrete
+  patterns. -/
+  def nodeCount : Pattern → Nat
+    | .bvar _ | .fvar _ => 1
+    | .apply _ arguments => nodeCountList arguments + 1
+    | .lambda _ body => nodeCount body + 1
+    | .multiLambda _ _ body => nodeCount body + 1
+    | .subst body replacement => nodeCount body + nodeCount replacement + 1
+    | .collection _ elements _ => nodeCountList elements + 1
+  termination_by structural pattern => pattern
+
+  /-- The number of nodes of the patterns of a list (`nodeCountList_eq_sum`). -/
+  def nodeCountList : List Pattern → Nat
+    | [] => 0
+    | pattern :: patterns => nodeCount pattern + nodeCountList patterns
+  termination_by structural patterns => patterns
+end
+
+@[simp] theorem nodeCountList_eq_sum :
+    ∀ patterns : List Pattern, nodeCountList patterns = (patterns.map nodeCount).sum
+  | [] => rfl
+  | pattern :: patterns => by rw [nodeCountList, nodeCountList_eq_sum patterns, List.map_cons, List.sum_cons]
 
 /-- **Apply an abstraction to one more argument**, one binder at a time. Applied to `a₂`,
 `(eval ^b₁.^b₂.B a₁)` becomes `(eval ^b₁.(eval ^b₂.B a₂) a₁)`: the argument moves inside the
@@ -391,7 +435,8 @@ def applyInside : Nat → Pattern → Pattern → Pattern
         match binder with
         | some name =>
             if (freeNames argument).contains name then
-              let fresh := freshName (name :: binderNames body ++ freeNames body ++ freeNames argument) name
+              let fresh :=
+                freshName (name :: LanguageDef.patternBinderNames body ++ freeNames body ++ freeNames argument) name
               .apply label [.lambda (some fresh) (applyInside fuel (renameFree name fresh body) argument), earlier]
             else .apply label [.lambda binder (applyInside fuel body argument), earlier]
         | none => .apply label [.lambda none (applyInside fuel body argument), earlier]
@@ -401,22 +446,36 @@ def applyInside : Nat → Pattern → Pattern → Pattern
       else .apply Pattern.evalHead [.multiLambda arity binders body, argument]
   | _, function, argument => .apply Pattern.evalHead [function, argument]
 
-/-- **Beta-normal applications**: every application chain applies one binder at a time, so that
-each becomes one substitution. -/
-def betaNormal : Pattern → Pattern
-  | .bvar index => .bvar index
-  | .fvar name => .fvar name
-  | .apply label arguments =>
-      if label == Pattern.evalHead then
-        match arguments.map betaNormal with
-        | [function, argument] => applyInside (nodeCount function) function argument
-        | normalized => .apply label normalized
-      else .apply label (arguments.map betaNormal)
-  | .lambda binder body => .lambda binder (betaNormal body)
-  | .multiLambda arity binders body => .multiLambda arity binders (betaNormal body)
-  | .subst body replacement => .subst (betaNormal body) (betaNormal replacement)
-  | .collection kind elements rest => .collection kind (elements.map betaNormal) rest
-decreasing_by all_goals sizeOf_pattern_dec
+mutual
+  /-- **Beta-normal applications**: every application chain applies one binder at a time, so that
+  each becomes one substitution. It recurses structurally, so it evaluates by `decide` and `rfl` on concrete
+  patterns. -/
+  def betaNormal : Pattern → Pattern
+    | .bvar index => .bvar index
+    | .fvar name => .fvar name
+    | .apply label arguments =>
+        if label == Pattern.evalHead then
+          match betaNormalList arguments with
+          | [function, argument] => applyInside (nodeCount function) function argument
+          | normalized => .apply label normalized
+        else .apply label (betaNormalList arguments)
+    | .lambda binder body => .lambda binder (betaNormal body)
+    | .multiLambda arity binders body => .multiLambda arity binders (betaNormal body)
+    | .subst body replacement => .subst (betaNormal body) (betaNormal replacement)
+    | .collection kind elements rest => .collection kind (betaNormalList elements) rest
+  termination_by structural pattern => pattern
+
+  /-- `betaNormal` at each pattern of a list (`betaNormalList_eq_map`). -/
+  def betaNormalList : List Pattern → List Pattern
+    | [] => []
+    | pattern :: patterns => betaNormal pattern :: betaNormalList patterns
+  termination_by structural patterns => patterns
+end
+
+@[simp] theorem betaNormalList_eq_map :
+    ∀ patterns : List Pattern, betaNormalList patterns = patterns.map betaNormal
+  | [] => rfl
+  | pattern :: patterns => congrArg (betaNormal pattern :: ·) (betaNormalList_eq_map patterns)
 
 /-! ## Binder declarations -/
 
@@ -570,6 +629,9 @@ inductive Failure where
   | outOfScope (rule metavariable binder : String)
   | unsupportedPremise (rule : String) (index : Nat)
   | notAdmitted (rule : String)
+  /-- The rule carries a declaration that is not the canonical form of the one its binder names give
+  (`reduceRewrite`). -/
+  | misdeclared (rule : String)
   | notCore (language : String)
   deriving Repr, DecidableEq
 
@@ -858,8 +920,8 @@ def coreRow (language : LanguageDef) (rule : AuthoredRule) : RewriteRule :=
   let left := coreSpelling language expanded rule.left
   let right := coreSpelling language expanded rule.right
   let authoredPremises := rule.premises.map (unwrapPremise bare)
-  let bound := binderNames left ++ binderNames right ++
-    (authoredPremises.flatMap LanguageDef.premisePatterns).flatMap binderNames
+  let bound := LanguageDef.patternBinderNames left ++ LanguageDef.patternBinderNames right ++
+    (authoredPremises.flatMap LanguageDef.premisePatterns).flatMap LanguageDef.patternBinderNames
   ⟨rule.name, rule.typeContext,
     (authoredPremises.filter fun premise => !boundFreshness bound premise).map (corePremise language expanded),
     resolve [] left, resolve [] right, none⟩
@@ -876,7 +938,8 @@ def coreAt (language : LanguageDef) (rule : AuthoredRule) (sorts : List (String 
   let right := coreSpelling language expanded rule.right
   let authoredPremises := rule.premises.map (unwrapPremise bare)
   let premisePatterns := authoredPremises.flatMap LanguageDef.premisePatterns
-  let bound := binderNames left ++ binderNames right ++ premisePatterns.flatMap binderNames
+  let bound := LanguageDef.patternBinderNames left ++ LanguageDef.patternBinderNames right ++
+    premisePatterns.flatMap LanguageDef.patternBinderNames
   let kept := authoredPremises.filter fun premise => !boundFreshness bound premise
   let leftSites := sites .left [] [] left
   let rightSites := sites .right [] [] right
@@ -1002,6 +1065,16 @@ theorem coreAt_typeContext {language : LanguageDef} {rule : AuthoredRule} {sorts
   subst named
   simp only [Bool.not_eq_true', List.any_eq_false, beq_iff_eq] at fresh
   exact fresh _ there rfl
+
+/-- **The core parts at given sorts have the core's reading of the rule's sides** (`coreRow`). -/
+theorem coreAt_sides {language : LanguageDef} {rule : AuthoredRule} {sorts : List (String × TypeExpr)}
+    {core : Core} (reduced : coreAt language rule sorts = .ok core) :
+    core.left = (coreRow language rule).left ∧ core.right = (coreRow language rule).right := by
+  unfold coreAt at reduced
+  simp only [bind, Except.bind] at reduced
+  repeat' split at reduced
+  all_goals try cases reduced
+  exact ⟨rfl, rfl⟩
 
 /-- **Lowering a premise reads no sort**: a premise the core does not lower is refused for its scope. -/
 theorem lowerPremise_error {language : LanguageDef} {rule : AuthoredRule} {expanded : List (String × Nat)}
@@ -1145,41 +1218,6 @@ theorem reduceRule_principal {language : LanguageDef} {rule : AuthoredRule} {cor
   | none => rw [found] at present; cases present
   | some _ => rfl
 
-/-- The core rewrite rule, checked by the core admission predicate. -/
-def reduceRewrite (language : LanguageDef) (rule : RewriteRule) : Except Failure RewriteRule := do
-  match rule.bindings with
-  | some _ => pure rule
-  | none =>
-    let core ← reduceRule language (inferRuleTypeContext language [])
-      ⟨rule.name, rule.typeContext, rule.premises, rule.left, rule.right⟩
-    let result : RewriteRule := ⟨rule.name, core.typeContext, core.premises, core.left, core.right, some core.bindings⟩
-    if admittedFor result core.bindings && dependencySortsDeclared language core.bindings then pure result
-    else throw (.notAdmitted rule.name)
-
-/-- The core equation, checked as its forward rule. -/
-def reduceEquation (language : LanguageDef) (equation : Equation) : Except Failure Equation := do
-  match equation.bindings with
-  | some _ => pure equation
-  | none =>
-    let core ← reduceRule language
-      (fun row => inferEquationTypeContext language [] ⟨row.name, row.typeContext, row.premises, row.left, row.right,
-        row.bindings⟩)
-      ⟨equation.name, equation.typeContext, equation.premises, equation.left, equation.right⟩
-    let result : Equation := ⟨equation.name, core.typeContext, core.premises, core.left, core.right, some core.bindings⟩
-    let forward : RewriteRule := ⟨result.name, result.typeContext, result.premises, result.left, result.right,
-      result.bindings⟩
-    if admittedFor forward core.bindings && dependencySortsDeclared language core.bindings then pure result
-    else throw (.notAdmitted equation.name)
-
-/-- Rules and equations reduced, or the first rule without a core. Rules and equations that
-already carry a binding declaration are kept as authored. Constructor declarations take their core
-form first (`canonicalGrammar`). -/
-def reduce (authored : LanguageDef) : Except Failure LanguageDef := do
-  let language := canonicalGrammar authored
-  let rewrites ← language.rewrites.mapM (reduceRewrite language)
-  let equations ← language.equations.mapM (reduceEquation language)
-  return { language with «rewrites» := rewrites, «equations» := equations }
-
 /-! ## The core predicate -/
 
 /-- A core pattern: erased binder names and the declared collection representation. -/
@@ -1203,6 +1241,120 @@ def coreEquation (language : LanguageDef) (equation : Equation) : Bool :=
 def isCore (language : LanguageDef) : Bool :=
   language.validate.isEmpty && language.rewrites.all (coreRule language) &&
     language.equations.all (coreEquation language)
+
+/-! ## The core of a row
+
+A row in core form is its own core: a declaration it carries cannot be read from its binders, which have no names. Any
+other row is read by `coreAt` at its inferred sorts, and the declaration read is its core's. A declaration such a row
+carries must be the one read; a row whose declaration is another is refused (`misdeclared`). A presentation carries
+the declaration read in canonical form (`CaptureBindingSpec.canonicalDeclaration`): none when it is the capture
+convention, the declaration itself otherwise. -/
+
+/-- **A rewrite rule as the core reads it from its binder names**: its core parts at its inferred sorts
+(`reduceRule`), with the declaration read, whatever declaration it carries. -/
+def readRewrite (language : LanguageDef) (rule : RewriteRule) : Except Failure RewriteRule := do
+  let core ← reduceRule language (inferRuleTypeContext language [])
+    ⟨rule.name, rule.typeContext, rule.premises, rule.left, rule.right⟩
+  pure ⟨rule.name, core.typeContext, core.premises, core.left, core.right, some core.bindings⟩
+
+/-- **An equation as the core reads it from its binder names**, as `readRewrite`. -/
+def readEquation (language : LanguageDef) (equation : Equation) : Except Failure Equation := do
+  let core ← reduceRule language
+    (fun row => inferEquationTypeContext language [] ⟨row.name, row.typeContext, row.premises, row.left, row.right,
+      row.bindings⟩)
+    ⟨equation.name, equation.typeContext, equation.premises, equation.left, equation.right⟩
+  pure ⟨equation.name, core.typeContext, core.premises, core.left, core.right, some core.bindings⟩
+
+/-- **The core of a rewrite rule**, checked by the core predicate (`coreRule`): a rule in core form is its own core,
+and any other is the core's reading of it (`readRewrite`), the declaration it carries, if any, the one read. -/
+def reduceRewrite (language : LanguageDef) (rule : RewriteRule) : Except Failure RewriteRule := do
+  if coreRule language rule then pure rule
+  else
+    let read ← readRewrite language rule
+    if rule.bindings.all fun declared => read.bindings == some declared then
+      if coreRule language read then pure read else throw (.notAdmitted rule.name)
+    else throw (.misdeclared rule.name)
+
+/-- **The core of an equation**, checked as its forward rule (`coreEquation`), as `reduceRewrite`. -/
+def reduceEquation (language : LanguageDef) (equation : Equation) : Except Failure Equation := do
+  if coreEquation language equation then pure equation
+  else
+    let read ← readEquation language equation
+    if equation.bindings.all fun declared => read.bindings == some declared then
+      if coreEquation language read then pure read else throw (.notAdmitted equation.name)
+    else throw (.misdeclared equation.name)
+
+/-- Rules and equations reduced, each on its own (`reduceRewrite`, `reduceEquation`), or the first rule without a
+core. Constructor declarations take their core form first (`canonicalGrammar`). -/
+def reduce (authored : LanguageDef) : Except Failure LanguageDef := do
+  let language := canonicalGrammar authored
+  let rewrites ← language.rewrites.mapM (reduceRewrite language)
+  let equations ← language.equations.mapM (reduceEquation language)
+  return { language with «rewrites» := rewrites, «equations» := equations }
+
+/-! ## Rows carrying the declarations of their cores -/
+
+/-- **A presentation whose rows carry the declarations of their core rows**, in canonical form
+(`CaptureBindingSpec.canonicalDeclaration`): each rule and equation keeps its sides and takes the canonical declaration
+of the core row at its place, an equation that of its core row's forward rule. -/
+def withCoreDeclarations (language core : LanguageDef) : LanguageDef :=
+  { language with
+    «rewrites» := List.zipWith (fun rule reduced => { rule with bindings := canonicalDeclaration reduced })
+      language.rewrites core.rewrites
+    «equations» := List.zipWith
+      (fun equation reduced => { equation with bindings := canonicalDeclaration (orientedRule reduced .forward) })
+      language.equations core.equations }
+
+theorem withCoreDeclarations_terms (language core : LanguageDef) :
+    (withCoreDeclarations language core).terms = language.terms := rfl
+
+/-- **Once each row carries the canonical declaration of its core row, the presentation is its own.** -/
+theorem withCoreDeclarations_self {language core : LanguageDef}
+    (rewritesCarried : List.Forall₂ (fun rule reduced => rule.bindings = canonicalDeclaration reduced)
+      language.rewrites core.rewrites)
+    (equationsCarried : List.Forall₂
+      (fun equation reduced => equation.bindings = canonicalDeclaration (orientedRule reduced .forward))
+      language.equations core.equations) :
+    withCoreDeclarations language core = language := by
+  unfold withCoreDeclarations
+  rw [List.zipWith_eq_self (rewritesCarried.imp fun _ _ carried => by rw [← carried]),
+    List.zipWith_eq_self (equationsCarried.imp fun _ _ carried => by rw [← carried])]
+
+/-- **A language whose rows carry the declarations their binder names give**, in canonical form: each rule and
+equation keeps its sides and carries the canonical form of the declaration the core reads for it at the core's grammar
+(`readRewrite`, `readEquation`), none when it reads none. -/
+def withReadDeclarations (language : LanguageDef) : LanguageDef :=
+  { language with
+    «rewrites» := language.rewrites.map fun rule =>
+      { rule with bindings := (readRewrite (canonicalGrammar language) rule).toOption.bind canonicalDeclaration }
+    «equations» := language.equations.map fun equation =>
+      { equation with
+        bindings := (readEquation (canonicalGrammar language) equation).toOption.bind
+          fun read => canonicalDeclaration (orientedRule read .forward) } }
+
+/-- **Carrying the declarations binder names give keeps every row normalization that reads no declaration**: the
+rules and equations a normalization fixes stay fixed with their declarations. -/
+theorem withReadDeclarations_rows {normalizeRule : RewriteRule → RewriteRule}
+    {normalizeEquation : Equation → Equation}
+    (readsRule : ∀ (rule : RewriteRule) (bindings : Option RuleBindingSpec),
+      normalizeRule { rule with bindings := bindings } = { normalizeRule rule with bindings := bindings })
+    (readsEquation : ∀ (equation : Equation) (bindings : Option RuleBindingSpec),
+      normalizeEquation { equation with bindings := bindings } =
+        { normalizeEquation equation with bindings := bindings })
+    {language : LanguageDef} (rules : language.rewrites.map normalizeRule = language.rewrites)
+    (equations : language.equations.map normalizeEquation = language.equations) :
+    (withReadDeclarations language).rewrites.map normalizeRule = (withReadDeclarations language).rewrites ∧
+      (withReadDeclarations language).equations.map normalizeEquation =
+        (withReadDeclarations language).equations := by
+  constructor
+  · simp only [withReadDeclarations, List.map_map]
+    apply List.map_congr_left
+    intro rule member
+    rw [Function.comp_apply, readsRule, List.map_eq_self_iff.mp rules rule member]
+  · simp only [withReadDeclarations, List.map_map]
+    apply List.map_congr_left
+    intro equation member
+    rw [Function.comp_apply, readsEquation, List.map_eq_self_iff.mp equations equation member]
 
 end Mettapedia.OSLF.MeTTaIL.CoreReduction
 

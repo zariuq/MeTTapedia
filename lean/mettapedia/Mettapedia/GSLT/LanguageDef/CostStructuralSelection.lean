@@ -128,7 +128,7 @@ theorem exists_originalName_of_mem_freeFvarNames_reify_of_object
       exact ⟨originalName, by simp [Pattern.freeFvarNames], membership.symm⟩
   | happly constructor arguments inductionHypothesis =>
       intro object name membership
-      simp only [CostStaticAtomEnvironment.reify, Pattern.freeFvarNames,
+      simp only [CostStaticAtomEnvironment.reify, Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap,
         List.mem_flatMap] at membership ⊢
       obtain ⟨reifiedArgument, reifiedMembership, nameMembership⟩ := membership
       obtain ⟨argument, argumentMembership, argumentEq⟩ :=
@@ -172,7 +172,7 @@ theorem exists_originalName_of_mem_freeFvarNames_reify_of_object
           WellSorted.isObjectPatternList elements = true := by
         simpa [WellSorted.isObjectPattern] using object
       cases objectParts.1
-      simp only [CostStaticAtomEnvironment.reify, Pattern.freeFvarNames,
+      simp only [CostStaticAtomEnvironment.reify, Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap,
         Option.toList_none, List.append_nil, List.mem_flatMap] at membership ⊢
       obtain ⟨reifiedElement, reifiedMembership, nameMembership⟩ := membership
       obtain ⟨element, elementMembership, elementEq⟩ :=

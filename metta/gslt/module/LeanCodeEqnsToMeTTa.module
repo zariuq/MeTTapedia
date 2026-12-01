@@ -1,0 +1,196 @@
+-- LeanCodeEqnsToMeTTa: directed GSLT translation arrow (LeanCodeEqns ──▶ MeTTaCore).
+--
+-- Compiles erased Lean code equations (Mettapedia/Languages/Lean/CodeEquations/Erased.lean)
+-- into executable MeTTaCore programs, enforcing proved theorem receipts on every branch:
+--   * If any branch lacks a proved Lean equation theorem receipt (`erc.none` or empty name),
+--     translation honestly fails with `le2m.err` (negative control against unreceipted extraction).
+--   * Every receipted EFunction is compiled in Lean's first-match order (`EPat.succ k p` lowered
+--     to arithmetic `<= k v` guards + subtraction `(- v k)` matching `Erased.lean`), preserving
+--     pinned primitive operations (`prelude.metta`) so arithmetic runs directly without `Nat.brecOn`.
+--   * Composed cleanly over `lce.IR(p) \/ mt.Core(p)`.
+import "KernelPrim.module" as prim
+import "LeanCodeEqns.module" as lce
+import "MeTTaCore.module" as mt
+
+Module LeanCodeEqnsToMeTTa {
+  Theory Translation(p: prim.Prim) {
+    lce.IR(p) \/ mt.Core(p)
+    Types {
+      EGuard; EGuards; ESplitPat; ESplitPats; LE2MRes;
+    }
+    Terms {
+      -- succ-pattern guards extracted by splitSucc (mirroring CodeEquations.Erased.splitSucc)
+      "eg.mk". v:Nat, k:Nat, inner:EPat |- "eg.mk" v k inner : EGuard;
+      "egs.nil". |- "egs.nil" : EGuards;
+      "egs.cons". g:EGuard, gs:EGuards |- "egs.cons" g gs : EGuards;
+      "esp.one". pat:MAtom, gs:EGuards, nextv:Nat |- "esp.one" pat gs nextv : ESplitPat;
+      "esp.many". pats:MAtoms, gs:EGuards, nextv:Nat |- "esp.many" pats gs nextv : ESplitPats;
+
+      -- translation result: ok(MProg) or refused(unreceipted)
+      "le2m.ok". prog:MProg |- "le2m.ok" prog : LE2MRes;
+      "le2m.err". |- "le2m.err" : LE2MRes;
+
+      -- translation judgments
+      "le2m.prog". p:EProg |- "le2m.prog" p : LE2MRes;
+      "le2m.prog-checked". ok:Bool, p:EProg |- "le2m.prog-checked" ok p : LE2MRes;
+      "le2m.fns". fs:EProg |- "le2m.fns" fs : MProg;
+      "le2m.fn". f:EFunction |- "le2m.fn" f : MDecl;
+      "le2m.params". i:Nat, n:Nat |- "le2m.params" i n : MAtoms;
+      "le2m.tuple". xs:MAtoms |- "le2m.tuple" xs : MAtom;
+      "le2m.branches". scrut:MAtom, off:Nat, bs:EBranches |- "le2m.branches" scrut off bs : MAtom;
+      "le2m.branch-finish". scrut:MAtom, off:Nat, sp:ESplitPats, rhs:MAtom, more:EBranches |- "le2m.branch-finish" scrut off sp rhs more : MAtom;
+      "le2m.guarded". gs:EGuards, body:MAtom, rest:MAtom, fresh:Nat |- "le2m.guarded" gs body rest fresh : MAtom;
+      "le2m.guarded-bind". inner:EPat, pred:MAtom, inside:MAtom, rest:MAtom, fresh:Nat |- "le2m.guarded-bind" inner pred inside rest fresh : MAtom;
+      "le2m.guarded-pat-finish". sp:ESplitPat, pred:MAtom, inside:MAtom, rest:MAtom |- "le2m.guarded-pat-finish" sp pred inside rest : MAtom;
+      "le2m.ten". |- "le2m.ten" : Nat;
+      "le2m.fifty". |- "le2m.fifty" : Nat;
+      "le2m.shift-pat". off:Nat, p:EPat |- "le2m.shift-pat" off p : EPat;
+      "le2m.shift-pats". off:Nat, ps:EPats |- "le2m.shift-pats" off ps : EPats;
+      "le2m.shift-nats". off:Nat, vs:ENats |- "le2m.shift-nats" off vs : ENats;
+      "le2m.shift-term". off:Nat, t:ETerm |- "le2m.shift-term" off t : ETerm;
+      "le2m.shift-terms". off:Nat, ts:ETerms |- "le2m.shift-terms" off ts : ETerms;
+
+      "le2m.split-pat". p:EPat, fresh:Nat |- "le2m.split-pat" p fresh : ESplitPat;
+      "le2m.split-pats". ps:EPats, fresh:Nat |- "le2m.split-pats" ps fresh : ESplitPats;
+      "le2m.split-ctor". nm:Name, sp:ESplitPats |- "le2m.split-ctor" nm sp : ESplitPat;
+      "le2m.split-cons". sp1:ESplitPat, rest:EPats |- "le2m.split-cons" sp1 rest : ESplitPats;
+      "le2m.split-join". p1:MAtom, gs1:EGuards, sp2:ESplitPats |- "le2m.split-join" p1 gs1 sp2 : ESplitPats;
+      "le2m.guards-append". a:EGuards, b:EGuards |- "le2m.guards-append" a b : EGuards;
+
+      "le2m.prim". op:EPrim |- "le2m.prim" op : MPrim;
+      "le2m.nats". vs:ENats |- "le2m.nats" vs : MNats;
+      "le2m.term". t:ETerm |- "le2m.term" t : MAtom;
+      "le2m.terms". ts:ETerms |- "le2m.terms" ts : MAtoms;
+      "le2m.apv". fn:MAtom, args:MAtoms |- "le2m.apv" fn args : MAtom;
+      "le2m.app-mk". hd:Name, nullary:Bool, args:MAtoms |- "le2m.app-mk" hd nullary args : MAtom;
+    }
+    Rewrites {
+      -- entry point: enforce receipt gate across the entire EProg before emitting any MeTTa code
+      "LE2M-PROG". p:EProg, ok:Bool, r:LE2MRes | "lce.prog-ok"(p) ~> ok, "le2m.prog-checked"(ok, p) ~> r |- "le2m.prog"(p) ~> r;
+      "LE2M-PROG-ERR". p:EProg |- "le2m.prog-checked"("bool.f"(), p) ~> "le2m.err"();
+      "LE2M-PROG-OK". p:EProg, mp:MProg | "le2m.fns"(p) ~> mp |- "le2m.prog-checked"("bool.t"(), p) ~> "le2m.ok"(mp);
+
+      "LE2M-FNS-NIL". |- "le2m.fns"("epg.nil"()) ~> "mp.nil"();
+      "LE2M-FNS-CONS". f:EFunction, fs:EProg, d:MDecl, rest:MProg | "le2m.fn"(f) ~> d, "le2m.fns"(fs) ~> rest |- "le2m.fns"("epg.cons"(f, fs)) ~> "mp.cons"(d, rest);
+
+      -- compile one receipted EFunction into one alpha-hygienic first-match equation:
+      --   * Outer params use 0 .. arity-1 (< 100).
+      --   * Branch k (k >= 0) shifts all local pattern/RHS vars by off = 100*(k+1)
+      --     and allocates fresh guard/wild/fallback vars from off + 50, guaranteeing
+      --     strict alpha-disjointness across nested PeTTa case branches even when
+      --     branches independently number their local variables from 0.
+      "LE2M-TEN". |- "le2m.ten"() ~> "nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.z"()))))))))));
+      "LE2M-FIFTY". t10:Nat, t50:Nat | "le2m.ten"() ~> t10, "nat.mul"("nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.z"()))))), t10) ~> t50 |- "le2m.fifty"() ~> t50;
+      "LE2M-FN". nm:Name, ar:Nat, bs:EBranches, t50:Nat, off0:Nat, ps:MAtoms, sc:MAtom, body:MAtom | "le2m.fifty"() ~> t50, "nat.add"(t50, t50) ~> off0, "le2m.params"("nat.z"(), ar) ~> ps, "le2m.tuple"(ps) ~> sc, "le2m.branches"(sc, off0, bs) ~> body |- "le2m.fn"("efn.mk"(nm, ar, bs)) ~> "md.eq"(nm, ps, body);
+
+      "LE2M-PARAMS-Z". i:Nat |- "le2m.params"(i, "nat.z"()) ~> "mas.nil"();
+      "LE2M-PARAMS-S". i:Nat, n:Nat, rest:MAtoms | "le2m.params"("nat.s"(i), n) ~> rest |- "le2m.params"(i, "nat.s"(n)) ~> "mas.cons"("ma.var"(i), rest);
+
+      -- alpha-shifting of per-branch local variables by branch offset `off`
+      "LE2M-SHP-VAR". off:Nat, v:Nat, v1:Nat | "nat.add"(off, v) ~> v1 |- "le2m.shift-pat"(off, "ep.var"(v)) ~> "ep.var"(v1);
+      "LE2M-SHP-WILD". off:Nat |- "le2m.shift-pat"(off, "ep.wild"()) ~> "ep.wild"();
+      "LE2M-SHP-NAT". off:Nat, n:Nat |- "le2m.shift-pat"(off, "ep.nat"(n)) ~> "ep.nat"(n);
+      "LE2M-SHP-SUCC". off:Nat, k:Nat, p:EPat, p1:EPat | "le2m.shift-pat"(off, p) ~> p1 |- "le2m.shift-pat"(off, "ep.succ"(k, p)) ~> "ep.succ"(k, p1);
+      "LE2M-SHP-CTOR". off:Nat, nm:Name, ps:EPats, ps1:EPats | "le2m.shift-pats"(off, ps) ~> ps1 |- "le2m.shift-pat"(off, "ep.ctor"(nm, ps)) ~> "ep.ctor"(nm, ps1);
+      "LE2M-SHPS-NIL". off:Nat |- "le2m.shift-pats"(off, "eps.nil"()) ~> "eps.nil"();
+      "LE2M-SHPS-CONS". off:Nat, p:EPat, ps:EPats, p1:EPat, ps1:EPats | "le2m.shift-pat"(off, p) ~> p1, "le2m.shift-pats"(off, ps) ~> ps1 |- "le2m.shift-pats"(off, "eps.cons"(p, ps)) ~> "eps.cons"(p1, ps1);
+
+      "LE2M-SHN-NIL". off:Nat |- "le2m.shift-nats"(off, "ens.nil"()) ~> "ens.nil"();
+      "LE2M-SHN-CONS". off:Nat, v:Nat, vs:ENats, v1:Nat, vs1:ENats | "nat.add"(off, v) ~> v1, "le2m.shift-nats"(off, vs) ~> vs1 |- "le2m.shift-nats"(off, "ens.cons"(v, vs)) ~> "ens.cons"(v1, vs1);
+
+      "LE2M-SHT-VAR". off:Nat, v:Nat, v1:Nat | "nat.add"(off, v) ~> v1 |- "le2m.shift-term"(off, "et.var"(v)) ~> "et.var"(v1);
+      "LE2M-SHT-NAT". off:Nat, n:Nat |- "le2m.shift-term"(off, "et.nat"(n)) ~> "et.nat"(n);
+      "LE2M-SHT-STR". off:Nat, s:Name |- "le2m.shift-term"(off, "et.str"(s)) ~> "et.str"(s);
+      "LE2M-SHT-BOOL". off:Nat, b:Bool |- "le2m.shift-term"(off, "et.bool"(b)) ~> "et.bool"(b);
+      "LE2M-SHT-ERASED". off:Nat |- "le2m.shift-term"(off, "et.erased"()) ~> "et.erased"();
+      "LE2M-SHT-APP". off:Nat, hd:Name, nu:Bool, args:ETerms, args1:ETerms | "le2m.shift-terms"(off, args) ~> args1 |- "le2m.shift-term"(off, "et.app"(hd, nu, args)) ~> "et.app"(hd, nu, args1);
+      "LE2M-SHT-APV". off:Nat, fn:ETerm, args:ETerms, fn1:ETerm, args1:ETerms | "le2m.shift-term"(off, fn) ~> fn1, "le2m.shift-terms"(off, args) ~> args1 |- "le2m.shift-term"(off, "et.apv"(fn, args)) ~> "et.apv"(fn1, args1);
+      "LE2M-SHT-LAM". off:Nat, v:Nat, b:ETerm, v1:Nat, b1:ETerm | "nat.add"(off, v) ~> v1, "le2m.shift-term"(off, b) ~> b1 |- "le2m.shift-term"(off, "et.lam"(v, b)) ~> "et.lam"(v1, b1);
+      "LE2M-SHT-MLAM". off:Nat, vs:ENats, b:ETerm, vs1:ENats, b1:ETerm | "le2m.shift-nats"(off, vs) ~> vs1, "le2m.shift-term"(off, b) ~> b1 |- "le2m.shift-term"(off, "et.mlam"(vs, b)) ~> "et.mlam"(vs1, b1);
+      "LE2M-SHT-ITE". off:Nat, c:ETerm, t:ETerm, e:ETerm, c1:ETerm, t1:ETerm, e1:ETerm | "le2m.shift-term"(off, c) ~> c1, "le2m.shift-term"(off, t) ~> t1, "le2m.shift-term"(off, e) ~> e1 |- "le2m.shift-term"(off, "et.ite"(c, t, e)) ~> "et.ite"(c1, t1, e1);
+      "LE2M-SHT-LET". off:Nat, v:Nat, val:ETerm, b:ETerm, v1:Nat, val1:ETerm, b1:ETerm | "nat.add"(off, v) ~> v1, "le2m.shift-term"(off, val) ~> val1, "le2m.shift-term"(off, b) ~> b1 |- "le2m.shift-term"(off, "et.let"(v, val, b)) ~> "et.let"(v1, val1, b1);
+      "LE2M-SHT-PRIM". off:Nat, op:EPrim, args:ETerms, args1:ETerms | "le2m.shift-terms"(off, args) ~> args1 |- "le2m.shift-term"(off, "et.prim"(op, args)) ~> "et.prim"(op, args1);
+      "LE2M-SHTS-NIL". off:Nat |- "le2m.shift-terms"(off, "ets.nil"()) ~> "ets.nil"();
+      "LE2M-SHTS-CONS". off:Nat, x:ETerm, xs:ETerms, x1:ETerm, xs1:ETerms | "le2m.shift-term"(off, x) ~> x1, "le2m.shift-terms"(off, xs) ~> xs1 |- "le2m.shift-terms"(off, "ets.cons"(x, xs)) ~> "ets.cons"(x1, xs1);
+
+      -- tuple tag for multi-argument first-match case: (lean-args a0 ... ak)
+      "LE2M-TUPLE". xs:MAtoms |- "le2m.tuple"(xs) ~> "ma.call"("ma.sym"("nm.o"("nm.i"("nm.o"("nm.i"("nm.nil"()))))), xs);
+
+      -- first-match branch compilation (alpha-shifting each branch into its own [off, off+100) window)
+      "LE2M-BRS-NIL". sc:MAtom, off:Nat |- "le2m.branches"(sc, off, "ebrs.nil"()) ~> "ma.empty"();
+      "LE2M-BRS-CONS". sc:MAtom, off:Nat, ps:EPats, rhs:ETerm, rcpt:EReceipt, more:EBranches, t50:Nat, fr0:Nat, ps1:EPats, rhs1:ETerm, sp:ESplitPats, mrhs:MAtom, res:MAtom | "le2m.fifty"() ~> t50, "nat.add"(off, t50) ~> fr0, "le2m.shift-pats"(off, ps) ~> ps1, "le2m.shift-term"(off, rhs) ~> rhs1, "le2m.split-pats"(ps1, fr0) ~> sp, "le2m.term"(rhs1) ~> mrhs, "le2m.branch-finish"(sc, off, sp, mrhs, more) ~> res |- "le2m.branches"(sc, off, "ebrs.cons"("ebr.mk"(ps, rhs, rcpt), more)) ~> res;
+
+      "LE2M-BR-FIN". sc:MAtom, off:Nat, mpats:MAtoms, gs:EGuards, fr1:Nat, mrhs:MAtom, more:EBranches, t50:Nat, t100:Nat, nextoff:Nat, tup:MAtom, rest:MAtom, gbody:MAtom | "le2m.fifty"() ~> t50, "nat.add"(t50, t50) ~> t100, "nat.add"(off, t100) ~> nextoff, "le2m.tuple"(mpats) ~> tup, "le2m.branches"(sc, nextoff, more) ~> rest, "le2m.guarded"(gs, mrhs, rest, "nat.s"(fr1)) ~> gbody |- "le2m.branch-finish"(sc, off, "esp.many"(mpats, gs, fr1), mrhs, more) ~> "ma.case"(sc, "mcases.cons"("mcase.br"(tup, gbody), "mcases.cons"("mcase.br"("ma.var"(fr1), rest), "mcases.nil"())));
+
+      -- guard lowering for ep.succ k inner: if (k <= v) (let ... (- v k) inside) rest
+      "LE2M-GRD-NIL". body:MAtom, rest:MAtom, fr:Nat |- "le2m.guarded"("egs.nil"(), body, rest, fr) ~> body;
+      "LE2M-GRD-CONS". v:Nat, k:Nat, inner:EPat, more:EGuards, body:MAtom, rest:MAtom, fr:Nat, inside:MAtom, bound:MAtom | "le2m.guarded"(more, body, rest, "nat.s"(fr)) ~> inside, "le2m.guarded-bind"(inner, "ma.prim"("mp.sub"(), "mas.cons"("ma.var"(v), "mas.cons"("ma.nat"(k), "mas.nil"()))), inside, rest, "nat.s"(fr)) ~> bound |- "le2m.guarded"("egs.cons"("eg.mk"(v, k, inner), more), body, rest, fr) ~> "ma.if"("ma.prim"("mp.le"(), "mas.cons"("ma.nat"(k), "mas.cons"("ma.var"(v), "mas.nil"()))), bound, rest);
+
+      "LE2M-GB-VAR". x:Nat, pred:MAtom, inside:MAtom, rest:MAtom, fr:Nat |- "le2m.guarded-bind"("ep.var"(x), pred, inside, rest, fr) ~> "ma.let"(x, pred, inside);
+      "LE2M-GB-WILD". pred:MAtom, inside:MAtom, rest:MAtom, fr:Nat |- "le2m.guarded-bind"("ep.wild"(), pred, inside, rest, fr) ~> inside;
+      "LE2M-GB-NAT". n:Nat, pred:MAtom, inside:MAtom, rest:MAtom, fr:Nat |- "le2m.guarded-bind"("ep.nat"(n), pred, inside, rest, fr) ~> "ma.if"("ma.prim"("mp.eq"(), "mas.cons"(pred, "mas.cons"("ma.nat"(n), "mas.nil"()))), inside, rest);
+      "LE2M-GB-SUCC". k:Nat, inner:EPat, pred:MAtom, inside:MAtom, rest:MAtom, fr:Nat, sp:ESplitPat, res:MAtom | "le2m.split-pat"("ep.succ"(k, inner), fr) ~> sp, "le2m.guarded-pat-finish"(sp, pred, inside, rest) ~> res |- "le2m.guarded-bind"("ep.succ"(k, inner), pred, inside, rest, fr) ~> res;
+      "LE2M-GB-CTOR". nm:Name, args:EPats, pred:MAtom, inside:MAtom, rest:MAtom, fr:Nat, sp:ESplitPat, res:MAtom | "le2m.split-pat"("ep.ctor"(nm, args), fr) ~> sp, "le2m.guarded-pat-finish"(sp, pred, inside, rest) ~> res |- "le2m.guarded-bind"("ep.ctor"(nm, args), pred, inside, rest, fr) ~> res;
+
+      "LE2M-GPF". pat:MAtom, gs:EGuards, fr1:Nat, pred:MAtom, inside:MAtom, rest:MAtom, gbody:MAtom | "le2m.guarded"(gs, inside, rest, "nat.s"(fr1)) ~> gbody |- "le2m.guarded-pat-finish"("esp.one"(pat, gs, fr1), pred, inside, rest) ~> "ma.case"(pred, "mcases.cons"("mcase.br"(pat, gbody), "mcases.cons"("mcase.br"("ma.var"(fr1), rest), "mcases.nil"())));
+
+      -- splitSucc over patterns
+      "LE2M-SP-VAR". v:Nat, fr:Nat |- "le2m.split-pat"("ep.var"(v), fr) ~> "esp.one"("ma.var"(v), "egs.nil"(), fr);
+      "LE2M-SP-WILD". fr:Nat |- "le2m.split-pat"("ep.wild"(), fr) ~> "esp.one"("ma.var"(fr), "egs.nil"(), "nat.s"(fr));
+      "LE2M-SP-NAT". n:Nat, fr:Nat |- "le2m.split-pat"("ep.nat"(n), fr) ~> "esp.one"("ma.nat"(n), "egs.nil"(), fr);
+      "LE2M-SP-SUCC". k:Nat, inner:EPat, fr:Nat |- "le2m.split-pat"("ep.succ"(k, inner), fr) ~> "esp.one"("ma.var"(fr), "egs.cons"("eg.mk"(fr, k, inner), "egs.nil"()), "nat.s"(fr));
+      "LE2M-SP-CTOR". nm:Name, args:EPats, fr:Nat, sp:ESplitPats, r:ESplitPat | "le2m.split-pats"(args, fr) ~> sp, "le2m.split-ctor"(nm, sp) ~> r |- "le2m.split-pat"("ep.ctor"(nm, args), fr) ~> r;
+
+      "LE2M-SP-CTOR-NIL". nm:Name, gs:EGuards, fr:Nat |- "le2m.split-ctor"(nm, "esp.many"("mas.nil"(), gs, fr)) ~> "esp.one"("ma.sym"(nm), gs, fr);
+      "LE2M-SP-CTOR-CONS". nm:Name, x:MAtom, xs:MAtoms, gs:EGuards, fr:Nat |- "le2m.split-ctor"(nm, "esp.many"("mas.cons"(x, xs), gs, fr)) ~> "esp.one"("ma.call"("ma.sym"(nm), "mas.cons"(x, xs)), gs, fr);
+
+      "LE2M-SPS-NIL". fr:Nat |- "le2m.split-pats"("eps.nil"(), fr) ~> "esp.many"("mas.nil"(), "egs.nil"(), fr);
+      "LE2M-SPS-CONS". p:EPat, rest:EPats, fr:Nat, sp1:ESplitPat, r:ESplitPats | "le2m.split-pat"(p, fr) ~> sp1, "le2m.split-cons"(sp1, rest) ~> r |- "le2m.split-pats"("eps.cons"(p, rest), fr) ~> r;
+      "LE2M-SP-CONS". p1:MAtom, gs1:EGuards, fr1:Nat, rest:EPats, sp2:ESplitPats, r:ESplitPats | "le2m.split-pats"(rest, fr1) ~> sp2, "le2m.split-join"(p1, gs1, sp2) ~> r |- "le2m.split-cons"("esp.one"(p1, gs1, fr1), rest) ~> r;
+      "LE2M-SP-JOIN". p1:MAtom, gs1:EGuards, ps2:MAtoms, gs2:EGuards, fr2:Nat, gs:EGuards | "le2m.guards-append"(gs1, gs2) ~> gs |- "le2m.split-join"(p1, gs1, "esp.many"(ps2, gs2, fr2)) ~> "esp.many"("mas.cons"(p1, ps2), gs, fr2);
+
+      "LE2M-GAPP-NIL". b:EGuards |- "le2m.guards-append"("egs.nil"(), b) ~> b;
+      "LE2M-GAPP-CONS". g:EGuard, a:EGuards, b:EGuards, r:EGuards | "le2m.guards-append"(a, b) ~> r |- "le2m.guards-append"("egs.cons"(g, a), b) ~> "egs.cons"(g, r);
+
+      -- primitive and term lowering
+      "LE2M-PR-ADD". |- "le2m.prim"("epr.add"()) ~> "mp.add"();
+      "LE2M-PR-SUB". |- "le2m.prim"("epr.sub"()) ~> "mp.sub"();
+      "LE2M-PR-MUL". |- "le2m.prim"("epr.mul"()) ~> "mp.mul"();
+      "LE2M-PR-EQ". |- "le2m.prim"("epr.eq"()) ~> "mp.eq"();
+      "LE2M-PR-LT". |- "le2m.prim"("epr.lt"()) ~> "mp.lt"();
+      "LE2M-PR-LE". |- "le2m.prim"("epr.le"()) ~> "mp.le"();
+      "LE2M-PR-AND". |- "le2m.prim"("epr.and"()) ~> "mp.and"();
+      "LE2M-PR-OR". |- "le2m.prim"("epr.or"()) ~> "mp.or"();
+      "LE2M-PR-NOT". |- "le2m.prim"("epr.not"()) ~> "mp.not"();
+
+      "LE2M-TM-VAR". v:Nat |- "le2m.term"("et.var"(v)) ~> "ma.var"(v);
+      "LE2M-TM-NAT". n:Nat |- "le2m.term"("et.nat"(n)) ~> "ma.nat"(n);
+      "LE2M-TM-STR". s:Name |- "le2m.term"("et.str"(s)) ~> "ma.str"(s);
+      "LE2M-TM-BOOL". b:Bool |- "le2m.term"("et.bool"(b)) ~> "ma.bool"(b);
+      "LE2M-TM-ERASED". |- "le2m.term"("et.erased"()) ~> "ma.unit"();
+      "LE2M-TM-APP". hd:Name, nu:Bool, args:ETerms, mas:MAtoms, r:MAtom | "le2m.terms"(args) ~> mas, "le2m.app-mk"(hd, nu, mas) ~> r |- "le2m.term"("et.app"(hd, nu, args)) ~> r;
+      "LE2M-APP-SYM". hd:Name |- "le2m.app-mk"(hd, "bool.t"(), "mas.nil"()) ~> "ma.sym"(hd);
+      "LE2M-APP-NULLARY". hd:Name |- "le2m.app-mk"(hd, "bool.f"(), "mas.nil"()) ~> "ma.call"("ma.sym"(hd), "mas.nil"());
+      "LE2M-APP-ARGS". hd:Name, nu:Bool, x:MAtom, xs:MAtoms |- "le2m.app-mk"(hd, nu, "mas.cons"(x, xs)) ~> "ma.call"("ma.sym"(hd), "mas.cons"(x, xs));
+
+      "LE2M-TM-APV". fn:ETerm, args:ETerms, mf:MAtom, mas:MAtoms, r:MAtom | "le2m.term"(fn) ~> mf, "le2m.terms"(args) ~> mas, "le2m.apv"(mf, mas) ~> r |- "le2m.term"("et.apv"(fn, args)) ~> r;
+      "LE2M-APV-NIL". fn:MAtom |- "le2m.apv"(fn, "mas.nil"()) ~> fn;
+      "LE2M-APV-CONS". fn:MAtom, x:MAtom, xs:MAtoms |- "le2m.apv"(fn, "mas.cons"(x, xs)) ~> "ma.call"(fn, "mas.cons"(x, xs));
+
+      "LE2M-NATS-NIL". |- "le2m.nats"("ens.nil"()) ~> "mns.nil"();
+      "LE2M-NATS-CONS". v:Nat, rest:ENats, mrest:MNats | "le2m.nats"(rest) ~> mrest |- "le2m.nats"("ens.cons"(v, rest)) ~> "mns.cons"(v, mrest);
+      "LE2M-TM-LAM". v:Nat, b:ETerm, mb:MAtom | "le2m.term"(b) ~> mb |- "le2m.term"("et.lam"(v, b)) ~> "ma.lam"(v, mb);
+      "LE2M-TM-MLAM". vs:ENats, b:ETerm, mvs:MNats, mb:MAtom | "le2m.nats"(vs) ~> mvs, "le2m.term"(b) ~> mb |- "le2m.term"("et.mlam"(vs, b)) ~> "ma.mlam"(mvs, mb);
+      "LE2M-TM-ITE". c:ETerm, t:ETerm, e:ETerm, mc:MAtom, mt1:MAtom, me:MAtom | "le2m.term"(c) ~> mc, "le2m.term"(t) ~> mt1, "le2m.term"(e) ~> me |- "le2m.term"("et.ite"(c, t, e)) ~> "ma.if"(mc, mt1, me);
+      "LE2M-TM-LET". v:Nat, val:ETerm, b:ETerm, mv:MAtom, mb:MAtom | "le2m.term"(val) ~> mv, "le2m.term"(b) ~> mb |- "le2m.term"("et.let"(v, val, b)) ~> "ma.let"(v, mv, mb);
+      "LE2M-TM-PRIM". op:EPrim, args:ETerms, mop:MPrim, mas:MAtoms | "le2m.prim"(op) ~> mop, "le2m.terms"(args) ~> mas |- "le2m.term"("et.prim"(op, args)) ~> "ma.prim"(mop, mas);
+
+      "LE2M-TMS-NIL". |- "le2m.terms"("ets.nil"()) ~> "mas.nil"();
+      "LE2M-TMS-CONS". x:ETerm, xs:ETerms, mx:MAtom, mxs:MAtoms | "le2m.term"(x) ~> mx, "le2m.terms"(xs) ~> mxs |- "le2m.terms"("ets.cons"(x, xs)) ~> "mas.cons"(mx, mxs);
+    }
+  }
+  Theory Bridge() {
+    Translation(prim.Prim())
+  }
+  theory Bridge()
+}

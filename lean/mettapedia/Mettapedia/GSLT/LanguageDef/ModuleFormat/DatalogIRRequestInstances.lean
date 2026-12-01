@@ -52,7 +52,8 @@ theorem request_defined (pools : Join.Pools) (bindings : Bindings) (read : Physi
     Defined bindings (schema pools).freeFvarNames := by
   intro name member
   have names : name ∈ Join.relationSlots pools ∨ name ∈ Join.literalSlots pools := by
-    simpa only [schema,Join.poolPattern,Join.vector,Pattern.freeFvarNames,List.flatMap_cons,List.flatMap_nil,
+    simpa only [schema,Join.poolPattern,Join.vector,Pattern.freeFvarNames,Pattern.freeFvarNamesList_eq_flatMap,
+      List.flatMap_cons,List.flatMap_nil,
       List.flatMap_map,Function.comp_def,List.flatMap_singleton',List.append_nil,Option.toList_none,List.mem_append] using member
   rcases names with relation | literal
   · obtain ⟨index,atRange,rfl⟩ := List.mem_map.mp relation

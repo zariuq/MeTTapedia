@@ -1,0 +1,149 @@
+{
+  "objective": "Structured public module/1 format integration with existing coGSLT mathematics, isolated from regex, grading and runtime work",
+  "date": "2026-10-07T18:45:06.303074+02:00",
+  "repo_branch": "main",
+  "repo_head": "3b432626d1b8ca6c7f3ec8b9b69b15431023a34b",
+  "lean_version": "Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)",
+  "upstream_commit": "8c1bb3b0ef3890406e375c2c5387dc9a3cdf0439",
+  "new_lean_modules": 9,
+  "existing_local_import_sources": 11,
+  "source_manifest": {
+    "new_sources": {
+      "Mettapedia/GSLT/LanguageDef/ModuleFormat/Authoring.lean": "1c6065eb1dcfad344bbd09bec151dda87df517558b83496b534778574d139157",
+      "Mettapedia/GSLT/LanguageDef/ModuleFormat/Catalog.lean": "6e68a9462cc5f0412dfd8b9af0d87ef5af4515c792cefcc8fcada1c157e90e05",
+      "Mettapedia/GSLT/LanguageDef/ModuleFormat/Controls.lean": "23639bdce420d16e417ccfcda67c08bc0616fa5fa8138c4e418fa689a9329d3c",
+      "Mettapedia/GSLT/LanguageDef/ModuleFormat/DependencyAdmission.lean": "989c60ce6eb15a0bc3a6b77aa689e1b613289e27213690a134bebcfd9798c505",
+      "Mettapedia/GSLT/LanguageDef/ModuleFormat/Envelope.lean": "6304dc596eaaa503d2d3dfd2dafad70d5fc150b17e8977e5495efd58f2b9e471",
+      "Mettapedia/GSLT/LanguageDef/ModuleFormat/Exports.lean": "31c2a841576cae5417792b2daa453c608c1d8802b05cb1ddb7f71514ebc8138f",
+      "Mettapedia/GSLT/LanguageDef/ModuleFormat/Linking.lean": "5f5d7fdb6ba9f18cfa7151c027e421aa24e598d2fb563cfa385a50fbc1a409e0",
+      "Mettapedia/GSLT/LanguageDef/ModuleFormat/Value.lean": "8019c5d8e66a170a03c597c87128a1f32a91fac68c16431b62df440a94fd9c2e",
+      "Mettapedia/GSLT/LanguageDef/ModuleFormat.lean": "ab27cb3151dfd343e3fe4c3859a423fa50fdcb7e3a3cec18d22ed4f88a7d1a34"
+    },
+    "existing_local_import_closure": {
+      "Mettapedia/GSLT/Core/Composition.lean": "c0274802f576ec05b2cd89102e3ac14e0c44ed77f9a5e1c650c44a3d37478f51",
+      "Mettapedia/GSLT/Core/FreeDocumentComposition.lean": "ae2ead2aee9952098a512f80eea620ceba587014e1fb5df923c93814c3fcdbcf",
+      "Mettapedia/GSLT/Core/FreeDocumentNormalization.lean": "9369891e652527047fde24be921d60ea952dfcf9109c2d94859e7416dc08c39a",
+      "Mettapedia/GSLT/Core/GSLT.lean": "c889aa844f6e860d56be284d878065a9df82f629eeb9b786e67a24909edbee9d",
+      "Mettapedia/GSLT/Core/NonFactorization.lean": "329dd7bcee61b94efc32871412c50781ce84b1c2d35be68a20af92982aac65c6",
+      "Mettapedia/GSLT/Core/StructuralIsomorphism.lean": "366a9de778f545c81d83152ae463fa106ed35424de3bedb9496557a3fd4daeba",
+      "Mettapedia/GSLT/LanguageDef/Extension.lean": "46e9f9d6390881e141aa1c29db1175c4ff1066d1d17c025484fc9393d5176ebe",
+      "Mettapedia/GSLT/LanguageDef/ExtensionComposition.lean": "ce8bbb61ed84828cd603beb7b2a8148fd0078c2e01fb0f36190a24fd164e7b5f",
+      "Mettapedia/GSLT/LanguageDef/InferenceExtension.lean": "fcd8c2d021c78c0ffc88ebdac5bd0b825061e1a46a4508ff94a71a93a630177f",
+      "Mettapedia/OSLF/MeTTaIL/Syntax.lean": "b46ed5a80f4d711ac9da511399458a2d9662cf3afab14fca7ebba575970d61ba",
+      "Mettapedia/Util/LinearHash.lean": "d9943063e7796d76dd0aefb89fc3d7f72c53a3de08772a003bfa776aa9897cfe"
+    },
+    "project_config": {
+      "lean-toolchain": "3aac669c7a910ec2389f4e4f921b605adf6ebf2d1e0c9b9cd0be4d33f3f5db71",
+      "lakefile.lean": "7370352f5d3e76051d5c1a5e93426844b41aafe6f5219c735b2ea75f2cc262c5",
+      "lake-manifest.json": "a060e0d6950abffed018e8b71e9c1520708320c145d1d480dfb67d7ce57e7a26"
+    }
+  },
+  "verification": {
+    "joined_target_build_jobs": 727,
+    "warnings_as_errors": [
+      {
+        "source": "Mettapedia/GSLT/LanguageDef/ModuleFormat/Authoring.lean",
+        "exit_code": 0,
+        "log": "artifacts/module-format-cogslt-20261007/Authoring-strict.log"
+      },
+      {
+        "source": "Mettapedia/GSLT/LanguageDef/ModuleFormat/Catalog.lean",
+        "exit_code": 0,
+        "log": "artifacts/module-format-cogslt-20261007/Catalog-strict.log"
+      },
+      {
+        "source": "Mettapedia/GSLT/LanguageDef/ModuleFormat/Controls.lean",
+        "exit_code": 0,
+        "log": "artifacts/module-format-cogslt-20261007/Controls-strict.log"
+      },
+      {
+        "source": "Mettapedia/GSLT/LanguageDef/ModuleFormat/DependencyAdmission.lean",
+        "exit_code": 0,
+        "log": "artifacts/module-format-cogslt-20261007/DependencyAdmission-strict.log"
+      },
+      {
+        "source": "Mettapedia/GSLT/LanguageDef/ModuleFormat/Envelope.lean",
+        "exit_code": 0,
+        "log": "artifacts/module-format-cogslt-20261007/Envelope-strict.log"
+      },
+      {
+        "source": "Mettapedia/GSLT/LanguageDef/ModuleFormat/Exports.lean",
+        "exit_code": 0,
+        "log": "artifacts/module-format-cogslt-20261007/Exports-strict.log"
+      },
+      {
+        "source": "Mettapedia/GSLT/LanguageDef/ModuleFormat/Linking.lean",
+        "exit_code": 0,
+        "log": "artifacts/module-format-cogslt-20261007/Linking-strict.log"
+      },
+      {
+        "source": "Mettapedia/GSLT/LanguageDef/ModuleFormat/Value.lean",
+        "exit_code": 0,
+        "log": "artifacts/module-format-cogslt-20261007/Value-strict.log"
+      },
+      {
+        "source": "Mettapedia/GSLT/LanguageDef/ModuleFormat.lean",
+        "exit_code": 0,
+        "log": "artifacts/module-format-cogslt-20261007/ModuleFormat-strict.log"
+      }
+    ],
+    "axiom_audit": {
+      "kernel_declarations": 700,
+      "theorems_including_generated": 347,
+      "compiler_only_names": 583,
+      "separately_recorded_lean_generated_recursion_helpers": 4,
+      "allowed_transitive_axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    "named_kernel_controls": 28,
+    "upstream_complete_value_comparisons": 21,
+    "rust_test_groups_passed": 5,
+    "upstream_original_tests": 3,
+    "rust_resource_and_collection_controls": 3,
+    "placeholders_custom_axioms_explicit_unsafe_partial_proof_limit_overrides": 0
+  },
+  "boundaries": [
+    "Structured Value model uses Int and occurrence lists for records; host i128 bounds, canonical map construction and resource admission are not Lean refinements here",
+    "Export specifications remain opaque; no language/2 or language/3 semantic decoder is claimed",
+    "Catalog declared-name qualification is an explicit additional assembly policy, separate from registry reference identity and native binding authority",
+    "Dependency commitments are matched against a supplied snapshot; no BLAKE3 or cryptographic authentication proof is claimed",
+    "Independent comparisons use verbatim extracted upstream decoder and resource checks, omitting only its unused fingerprint method; not a full upstream crate build",
+    "No byte/text frontend, operational runtime refinement or C memory verification is claimed"
+  ],
+  "changes": "New Lean sources and qualification artifacts only; no edits to shared umbrellas, runtime, regex, grading or AGENTS files; no commit or push",
+  "evidence_hashes": {
+    "Audit.lean": "b51207a6db0669e7f6733ed394f1d331158cc5157147cad87f812942f5fcd03b",
+    "Authoring-strict.log": "ccb6c9db6c1ef5c8f747743fe4801ae2f05a228d5cc6f013c3b61091abeed553",
+    "Catalog-strict.log": "ccb6c9db6c1ef5c8f747743fe4801ae2f05a228d5cc6f013c3b61091abeed553",
+    "Controls-strict.log": "ccb6c9db6c1ef5c8f747743fe4801ae2f05a228d5cc6f013c3b61091abeed553",
+    "DependencyAdmission-strict.log": "ccb6c9db6c1ef5c8f747743fe4801ae2f05a228d5cc6f013c3b61091abeed553",
+    "Envelope-strict.log": "ccb6c9db6c1ef5c8f747743fe4801ae2f05a228d5cc6f013c3b61091abeed553",
+    "Exports-strict.log": "ccb6c9db6c1ef5c8f747743fe4801ae2f05a228d5cc6f013c3b61091abeed553",
+    "FixtureEmitter.lean": "978f7ab819ca9013e16a49525fd8db2b02f4a9c7d47d63679082088631397ef2",
+    "Linking-strict.log": "ccb6c9db6c1ef5c8f747743fe4801ae2f05a228d5cc6f013c3b61091abeed553",
+    "ModuleFormat-strict.log": "ccb6c9db6c1ef5c8f747743fe4801ae2f05a228d5cc6f013c3b61091abeed553",
+    "Value-strict.log": "ccb6c9db6c1ef5c8f747743fe4801ae2f05a228d5cc6f013c3b61091abeed553",
+    "axioms.log": "b4a2dd9f6435930645021d2dc91ee97d3b8e43342e72cb5f5212d69b9ab0b380",
+    "build.log": "c3e17685c7d29fa09e4608ce9c48e778aea991896b4587e08e2c85dcb8c3e90e",
+    "extract_reference.py": "7edf1d2bf6a1da98ef161d70cae100a5f8f1db884f35a7f20d753ef399979655",
+    "extraction_manifest.json": "c5cde532e9f47eaaaadc38a01f8cf4fd5897fa67bb5569f3b61b0c0d12ab0100",
+    "generated_fixtures.rs": "794501f3312f8011003f2fd337a1e76a6c0ea7e377b8a3659d5f2265bfe9263a",
+    "reference_canonical.rs": "1e3d9de35d6affcf176319f88ea4d71092c0cba6df011e6683c2a59b432250f7",
+    "reference_decoder_tests": "56722c67a5a7e333ac05b638ae413c14fa188d1f253a5c3dbc0ac4ba9aa63579",
+    "reference_harness.rs": "9bf089e3d65d6adce29bbf7812b6eb9bee53dbc40828138b936f0684d0658535",
+    "reference_module.rs": "5c350aba0718ae22af0aed60a6ec6a360833e9c6277a9089580d85f1d7eaddd8",
+    "reference_parse.rs": "96c5edb42d8b220a92b61589b389aa4b38897cbf463e0f3e45e66d7946dc2c95",
+    "reference_resolve.rs": "68fb12b3b755003317c3adf7c3c716766c1f0e2106c1196ca92423faa4bc5b99",
+    "reference_tests.log": "262909dfa9b645ea9a18f97a442098f09e8dcc4a48b08e2876ee893489285947",
+    "source_manifest.json": "db3ef012cc53bd5a449b6acc792e2be103f45a4eb8ec4d6fe42af04836943c0f",
+    "strict_checks.json": "cdb9c715d0d524adc5b2128bf26c42a4b92edefbcc487eb1cea39cab96e14af9",
+    "upstream/canonical.rs": "ed8b57a2c36aa742e5dee75a184aa062a43cea889f0f09f71d70389d162cfc7c",
+    "upstream/manifest.json": "f78b566ebd0320575ac737d31159e7f833df4c5436122e2623d98fe3ad4db58a",
+    "upstream/module.rs": "2f4188d587e779470c33c8d81b54b02f5d5346154e82ae13f4b7fa649c21cd7f",
+    "upstream/parse.rs": "c468fc3d20f6368c74b35509eb5b58aaabf44ce48341d6d0714452cd9e37c320",
+    "upstream/resolve.rs": "cf3acc0122e4e888ab62432e3b0869eb12703e8a6396ae8436aefbaa806b18ca"
+  }
+}

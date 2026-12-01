@@ -1,0 +1,27 @@
+{
+  "source_scan_passed": true,
+  "findings": [],
+  "counts": {
+    "Mettapedia/GSLT/Causality/Abstraction.lean": {
+      "named_theorems": 11,
+      "new_named_theorems": 0
+    },
+    "Mettapedia/GSLT/Causality/ContextualRealization.lean": {
+      "named_theorems": 9,
+      "new_named_theorems": 9
+    },
+    "Mettapedia/GSLT/Causality/ScriptedExecutionRecoding.lean": {
+      "named_theorems": 19,
+      "new_named_theorems": 19
+    },
+    "Mettapedia/CognitiveArchitecture/Consciousness/Valence.lean": {
+      "named_theorems": 23,
+      "new_named_theorems": 23
+    },
+    "Mettapedia/CognitiveArchitecture/Consciousness/TraceAndImplementation.lean": {
+      "named_theorems": 40,
+      "new_named_theorems": 6
+    }
+  },
+  "new_named_theorems": 57
+}

@@ -86,8 +86,8 @@ theorem beta_request (anchor : Assignment) : TypedRequest schema rely anchor (su
   · intro name present
     rw [generated_names.2] at present
     exact False.elim (List.not_mem_nil present)
-  · have names : RedexPosition.fvarNames schema.declaration.rule.left ++
-        RedexPosition.fvarNames schema.declaration.rule.right = ["X"] := by cbv
+  · have names : schema.declaration.rule.left.freeFvarNames ++
+        schema.declaration.rule.right.freeFvarNames = ["X"] := by cbv
     intro name present
     have name_eq : name = "X" := by simpa only [names, List.mem_singleton] using present
     subst name

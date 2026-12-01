@@ -2736,7 +2736,8 @@ def planTerm : Term :=
 theorem environmentTerm_closed {state : Pattern} (closed : state.freeFvarNames = []) :
     GeneralProgramDriverExecution.environmentTerm plan state =
       GeneralProgramDriverExecution.environmentTerm plan (.apply "PZero" []) := by
-  simp only [GeneralProgramDriverExecution.environmentTerm, closed, Pattern.freeFvarNames, List.flatMap_nil]
+  simp only [GeneralProgramDriverExecution.environmentTerm, closed, Pattern.freeFvarNames,
+    Pattern.freeFvarNamesList_eq_flatMap, List.flatMap_nil]
 
 def outcomeTerm : Outcome → Term
   | .quiescent state => .application "RhoQuiescent" [InferenceCettaWire.encodePattern state]

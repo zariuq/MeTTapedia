@@ -110,7 +110,8 @@ theorem generate_congr_free (language : LanguageDef) (first second : FreeTypeCon
       rcases pair with ⟨rule, declaration⟩
       dsimp only
       rw [checkArgumentsHaveTypes_congr_free_of_objects language first second bound arguments
-        rule.params object (by simpa only [Pattern.freeFvarNames] using agreement)]
+        rule.params object (by simpa only [Pattern.freeFvarNames,
+                                 Pattern.freeFvarNamesList_eq_flatMap] using agreement)]
       congr 1
       apply congrArg (List.flatMap · arguments.attach.zipIdx)
       funext pair
@@ -125,7 +126,7 @@ theorem generate_congr_free (language : LanguageDef) (first second : FreeTypeCon
         apply generate_congr_free
         intro name occurs
         apply agreement name
-        simpa only [Pattern.freeFvarNames] using
+        simpa only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap] using
           (List.mem_flatMap.mpr ⟨argument.val, argument.property, occurs⟩)
     | lambda binder body =>
       cases expected with

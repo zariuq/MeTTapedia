@@ -693,7 +693,8 @@ theorem erasure_apply_shape (constructor : String) (arguments : List Pattern)
     (source : Pattern) (equal : source.eraseBinderMetadata = .apply constructor arguments) :
     ∃ rawArguments, source = .apply constructor rawArguments ∧
       rawArguments.map Pattern.eraseBinderMetadata = arguments := by
-  cases source <;> simp only [Pattern.eraseBinderMetadata, Pattern.apply.injEq] at equal
+  cases source <;> simp only [Pattern.eraseBinderMetadata, Pattern.eraseBinderMetadataList_eq_map, Pattern.apply.injEq]
+    at equal
   all_goals try contradiction
   obtain ⟨rfl, argumentsEqual⟩ := equal
   exact ⟨_, rfl, argumentsEqual⟩

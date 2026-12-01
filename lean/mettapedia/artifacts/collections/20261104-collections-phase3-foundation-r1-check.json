@@ -1,0 +1,203 @@
+{
+  "items": [
+    7,
+    8,
+    9
+  ],
+  "source_modules": 15,
+  "checked_bodies": 2439,
+  "nonlogical_companions": 30,
+  "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "admissions": 0,
+  "evidence_axiom_prints": 61,
+  "evidence_with_admission": [],
+  "method": "#foundation_manifest_module on each module and #print axioms on each evidence name, in a file importing Mettapedia.GSLT.LanguageDef.Collections",
+  "strict_build": "lake build --wfail Mettapedia.GSLT.LanguageDef.Collections Mettapedia.GSLT.LanguageDef",
+  "strict_build_log": "20261104-collections-phase3-joined-r4.log",
+  "modules": [
+    {
+      "module": "Mettapedia.GSLT.LanguageDef.Collections.NativeLayout",
+      "kernel_declarations": 240,
+      "checked_bodies": 234,
+      "nonlogical": 9,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "admissions": []
+    },
+    {
+      "module": "Mettapedia.GSLT.LanguageDef.Collections.SkewLayout",
+      "kernel_declarations": 348,
+      "checked_bodies": 336,
+      "nonlogical": 12,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "admissions": []
+    },
+    {
+      "module": "Mettapedia.GSLT.LanguageDef.Collections.SkewLayoutCost",
+      "kernel_declarations": 179,
+      "checked_bodies": 179,
+      "nonlogical": 6,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "admissions": []
+    },
+    {
+      "module": "Mettapedia.GSLT.LanguageDef.Collections.SkewLayoutControls",
+      "kernel_declarations": 58,
+      "checked_bodies": 58,
+      "nonlogical": 2,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "admissions": []
+    },
+    {
+      "module": "Mettapedia.GSLT.LanguageDef.Collections.Evaluation",
+      "kernel_declarations": 370,
+      "checked_bodies": 256,
+      "nonlogical": 0,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "admissions": []
+    },
+    {
+      "module": "Mettapedia.GSLT.LanguageDef.Collections.EvaluationControls",
+      "kernel_declarations": 242,
+      "checked_bodies": 220,
+      "nonlogical": 0,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "admissions": []
+    },
+    {
+      "module": "Mettapedia.GSLT.LanguageDef.Collections.FunctionalEvaluation",
+      "kernel_declarations": 87,
+      "checked_bodies": 74,
+      "nonlogical": 0,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "admissions": []
+    },
+    {
+      "module": "Mettapedia.GSLT.LanguageDef.Collections.FunctionalEvaluationControls",
+      "kernel_declarations": 37,
+      "checked_bodies": 37,
+      "nonlogical": 0,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "admissions": []
+    },
+    {
+      "module": "Mettapedia.GSLT.LanguageDef.Collections.HECorrespondence",
+      "kernel_declarations": 559,
+      "checked_bodies": 533,
+      "nonlogical": 0,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "admissions": []
+    },
+    {
+      "module": "Mettapedia.GSLT.LanguageDef.Collections.HECorrespondenceProbes",
+      "kernel_declarations": 200,
+      "checked_bodies": 200,
+      "nonlogical": 0,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "admissions": []
+    },
+    {
+      "module": "Mettapedia.Algebra.Collections.TermBagUnifiers",
+      "kernel_declarations": 69,
+      "checked_bodies": 63,
+      "nonlogical": 0,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "admissions": []
+    },
+    {
+      "module": "Mettapedia.Algebra.Collections.TermBagSubsumption",
+      "kernel_declarations": 58,
+      "checked_bodies": 58,
+      "nonlogical": 1,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "admissions": []
+    },
+    {
+      "module": "Mettapedia.Algebra.Collections.TermBagBasis",
+      "kernel_declarations": 28,
+      "checked_bodies": 28,
+      "nonlogical": 0,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "admissions": []
+    },
+    {
+      "module": "Mettapedia.Algebra.Collections.TermBagFunctionFree",
+      "kernel_declarations": 37,
+      "checked_bodies": 37,
+      "nonlogical": 0,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "admissions": []
+    },
+    {
+      "module": "Mettapedia.Algebra.Collections.TermBagBasisControls",
+      "kernel_declarations": 131,
+      "checked_bodies": 126,
+      "nonlogical": 0,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "admissions": []
+    }
+  ]
+}

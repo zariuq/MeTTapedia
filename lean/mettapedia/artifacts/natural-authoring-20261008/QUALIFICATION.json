@@ -1,0 +1,77 @@
+{
+  "scope": "Sentence-style Lean quotation into existing QuotedTheory/moduleTheory!",
+  "sources": {
+    "Mettapedia/GSLT/LanguageDef/ModuleAlgebra/UpstreamTheoryQuotation.lean": "26aefff00f2f1da435cebd59d44e76a63cf2690eabcff7aee9258fbab8686247",
+    "Mettapedia/GSLT/LanguageDef/ModuleAlgebra/UpstreamTheoryQuotationControls.lean": "f38a9d677de2b510f9304646764f3fcdb2bcd659a29bfbe1bdfcd2e27f6b4ca1"
+  },
+  "local_sources_stable": 188,
+  "compiled_dependencies_stable": 186,
+  "strict_results": [
+    {
+      "source": "Mettapedia/GSLT/LanguageDef/ModuleAlgebra/UpstreamTheoryQuotation.lean",
+      "exit": 0,
+      "expected": 0,
+      "passed": true,
+      "log": "UpstreamTheoryQuotation.log"
+    },
+    {
+      "source": "Mettapedia/GSLT/LanguageDef/ModuleAlgebra/UpstreamTheoryQuotationControls.lean",
+      "exit": 0,
+      "expected": 0,
+      "passed": true,
+      "log": "UpstreamTheoryQuotationControls.log"
+    },
+    {
+      "source": "artifacts/natural-authoring-20261008/Example.lean",
+      "exit": 0,
+      "expected": 0,
+      "passed": true,
+      "log": "example.log"
+    },
+    {
+      "source": "artifacts/natural-authoring-20261008/UnsupportedQuantifier.lean",
+      "exit": 1,
+      "expected": 1,
+      "passed": true,
+      "log": "unsupported-quantifier.log"
+    },
+    {
+      "source": "artifacts/natural-authoring-20261008/MissingSentenceBoundary.lean",
+      "exit": 1,
+      "expected": 1,
+      "passed": true,
+      "log": "missing-sentence-boundary.log"
+    },
+    {
+      "source": "Mettapedia/GSLT/Examples/ScopedPremiseAuthoring.lean",
+      "exit": 0,
+      "expected": 0,
+      "passed": true,
+      "log": "scoped-premise-consumer.log"
+    },
+    {
+      "source": "Mettapedia/GSLT/LanguageDef/DerivedHosting.lean",
+      "exit": 0,
+      "expected": 0,
+      "passed": true,
+      "log": "derived-hosting-consumer.log"
+    },
+    {
+      "source": "artifacts/natural-authoring-20261008/Audit.lean",
+      "exit": 0,
+      "expected": 0,
+      "passed": true,
+      "log": "axioms.log"
+    }
+  ],
+  "named_english_controls": 19,
+  "axiom_summary": [
+    "SUMMARY: 2 modules, 288 kernel declarations, 193 theorems, 805 compiler-only names"
+  ],
+  "limits": [
+    "Lean quotation, not a byte parser or source GSLT realization",
+    "No implicit prose quantifier or binding-scope inference",
+    "Closed theory declarations only; no ordered upstream builder admission",
+    "Equations declare a theory, not proofs of external model equations"
+  ]
+}

@@ -114,7 +114,7 @@ theorem eraseBinderMetadata_liftBVars (cutoff shift : Nat)
   | happly constructor arguments inductionHypothesis =>
       simp only [Substitution.liftBVars,
         Substitution.liftBVarsList_eq_map,
-        Pattern.eraseBinderMetadata, List.map_map,
+        Pattern.eraseBinderMetadata, Pattern.eraseBinderMetadataList_eq_map, List.map_map,
         Pattern.apply.injEq, true_and]
       apply List.map_congr_left
       intro argument membership
@@ -134,7 +134,7 @@ theorem eraseBinderMetadata_liftBVars (cutoff shift : Nat)
   | hcollection kind elements rest inductionHypothesis =>
       simp only [Substitution.liftBVars,
         Substitution.liftBVarsList_eq_map,
-        Pattern.eraseBinderMetadata, List.map_map,
+        Pattern.eraseBinderMetadata, Pattern.eraseBinderMetadataList_eq_map, List.map_map,
         Pattern.collection.injEq, true_and]
       constructor
       · apply List.map_congr_left
@@ -167,7 +167,7 @@ theorem eraseBinderMetadata_substitute (assignment : Assignment)
       simp [substitute, Pattern.eraseBinderMetadata]
   | happly constructor arguments inductionHypothesis =>
       simp only [substitute, substituteList_eq_map,
-        Pattern.eraseBinderMetadata, List.map_map,
+        Pattern.eraseBinderMetadata, Pattern.eraseBinderMetadataList_eq_map, List.map_map,
         Pattern.apply.injEq, true_and]
       apply List.map_congr_left
       intro argument membership
@@ -191,7 +191,7 @@ theorem eraseBinderMetadata_substitute (assignment : Assignment)
       · exact replacementInduction assignment
   | hcollection kind elements rest inductionHypothesis =>
       simp only [substitute, substituteList_eq_map,
-        Pattern.eraseBinderMetadata, List.map_map,
+        Pattern.eraseBinderMetadata, Pattern.eraseBinderMetadataList_eq_map, List.map_map,
         Pattern.collection.injEq, true_and]
       constructor
       · apply List.map_congr_left
@@ -240,22 +240,22 @@ theorem eraseBinderMetadata_isWellScopedAt (depth : Nat)
   | hbvar index => simp [Pattern.eraseBinderMetadata]
   | hfvar name => simp [Pattern.eraseBinderMetadata]
   | happly constructor arguments inductionHypothesis =>
-      simpa only [Pattern.eraseBinderMetadata, Pattern.isWellScopedAt] using
+      simpa only [Pattern.eraseBinderMetadata, Pattern.eraseBinderMetadataList_eq_map, Pattern.isWellScopedAt] using
         isWellScopedListAt_map_eq depth arguments
           Pattern.eraseBinderMetadata
           (fun argument membership =>
             inductionHypothesis argument membership depth)
   | hlambda binder body inductionHypothesis =>
-      simpa only [Pattern.eraseBinderMetadata, Pattern.isWellScopedAt] using
+      simpa only [Pattern.eraseBinderMetadata, Pattern.eraseBinderMetadataList_eq_map, Pattern.isWellScopedAt] using
         inductionHypothesis (depth + 1)
   | hmultiLambda arity binders body inductionHypothesis =>
-      simpa only [Pattern.eraseBinderMetadata, Pattern.isWellScopedAt] using
+      simpa only [Pattern.eraseBinderMetadata, Pattern.eraseBinderMetadataList_eq_map, Pattern.isWellScopedAt] using
         inductionHypothesis (depth + arity)
   | hsubst body replacement bodyInduction replacementInduction =>
       simp only [Pattern.eraseBinderMetadata, Pattern.isWellScopedAt,
         bodyInduction (depth + 1), replacementInduction depth]
   | hcollection kind elements rest inductionHypothesis =>
-      simpa only [Pattern.eraseBinderMetadata, Pattern.isWellScopedAt] using
+      simpa only [Pattern.eraseBinderMetadata, Pattern.eraseBinderMetadataList_eq_map, Pattern.isWellScopedAt] using
         isWellScopedListAt_map_eq depth elements
           Pattern.eraseBinderMetadata
           (fun element membership =>

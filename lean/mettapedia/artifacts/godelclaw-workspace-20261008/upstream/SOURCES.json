@@ -1,0 +1,42 @@
+{
+  "repository": "https://github.com/godelclaw/MeTTapedia",
+  "commit": "1c6751ed18a6c16b7ffb3e86ef97b892041ccb06",
+  "sources": [
+    {
+      "module": "ContextAttention",
+      "url": "https://raw.githubusercontent.com/godelclaw/MeTTapedia/1c6751ed18a6c16b7ffb3e86ef97b892041ccb06/lean/pettaclaw/ContextAttention.lean",
+      "sha256": "815c65dff38ee8b2804c792a2a7dd11e914254289ffdfe7d65f6f25afba13f28",
+      "bytes": 10347
+    },
+    {
+      "module": "FeedbackSensitiveBatch",
+      "url": "https://raw.githubusercontent.com/godelclaw/MeTTapedia/1c6751ed18a6c16b7ffb3e86ef97b892041ccb06/lean/pettaclaw/FeedbackSensitiveBatch.lean",
+      "sha256": "0c8c4e60bea1fdd7e8aea52283e581876997da8f35d25b1b622a0e03062dad9a",
+      "bytes": 4945
+    },
+    {
+      "module": "OperatorRevocation",
+      "url": "https://raw.githubusercontent.com/godelclaw/MeTTapedia/1c6751ed18a6c16b7ffb3e86ef97b892041ccb06/lean/pettaclaw/OperatorRevocation.lean",
+      "sha256": "90be2ab6a75104e34ab55d63d35d1cf8a03a4563df9f46a9388e6734f3177eda",
+      "bytes": 7073
+    },
+    {
+      "module": "ContextEpoch",
+      "url": "https://raw.githubusercontent.com/godelclaw/MeTTapedia/1c6751ed18a6c16b7ffb3e86ef97b892041ccb06/lean/pettaclaw/ContextEpoch.lean",
+      "sha256": "75ce84fe247b9e0ddee5e13ad84950fd6c28662540987483f9a5d29585540ad6",
+      "bytes": 4678
+    },
+    {
+      "module": "EffectReceiptProjection",
+      "url": "https://raw.githubusercontent.com/godelclaw/MeTTapedia/1c6751ed18a6c16b7ffb3e86ef97b892041ccb06/lean/pettaclaw/EffectReceiptProjection.lean",
+      "sha256": "a435a288378d2a61bc4e5f5b81885fea0be7d87d34c29afe7f79aceac9f7bf5c",
+      "bytes": 4675
+    },
+    {
+      "module": "EffectBrokerNoninterference",
+      "url": "https://raw.githubusercontent.com/godelclaw/MeTTapedia/1c6751ed18a6c16b7ffb3e86ef97b892041ccb06/lean/pettaclaw/EffectBrokerNoninterference.lean",
+      "sha256": "515b28d5ec38faea7febcf89d707a2f08278d77bf4530e5ab4a90f0d84a48f19",
+      "bytes": 3216
+    }
+  ]
+}

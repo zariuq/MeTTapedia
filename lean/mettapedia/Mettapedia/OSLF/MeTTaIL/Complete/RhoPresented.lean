@@ -27,28 +27,6 @@ open Mettapedia.GSLT.LanguageDef.WellSorted
 
 /-! ## Short spines are increasing -/
 
-theorem arguments?_length {rule : RewriteRule} {spec : RuleBindingSpec} {name : String} {site : RulePatternSite}
-    {path : List Nat} {arguments : List Pattern} (found : arguments? rule spec name site path = some arguments) :
-    ∃ dependencies, dependencies? spec name = some dependencies ∧ arguments.length = dependencies.length := by
-  unfold arguments? at found
-  simp only [bind, Option.bind_eq_some_iff, guard, pure] at found
-  obtain ⟨dependencies, declared, _, _, rest⟩ := found
-  refine ⟨dependencies, declared, ?_⟩
-  split at rest
-  · split at rest
-    · cases rest
-      rename_i empty
-      simp only [List.isEmpty_iff] at empty
-      simp [empty]
-    · cases rest
-  · split at rest
-    · cases rest
-      rename_i matching
-      simp only [Bool.and_eq_true, beq_iff_eq] at matching
-      exact matching.2
-    · cases rest
-  · cases rest
-
 /-- **A rule whose metavariables depend on at most one bound variable has increasing spines.** -/
 theorem increasingSpines_of_short {rule : RewriteRule} {spec : RuleBindingSpec}
     (short : ∀ name dependencies, dependencies? spec name = some dependencies → dependencies.length ≤ 1) :
@@ -57,7 +35,7 @@ theorem increasingSpines_of_short {rule : RewriteRule} {spec : RuleBindingSpec}
   obtain ⟨dependencies, declared, length⟩ := arguments?_length found
   have argumentsShort := length ▸ short name dependencies declared
   have indicesLength : indices.length = arguments.length := by
-    rw [variableSpine?_arguments spine, List.length_map]
+    rw [(RuleBinding.variableSpine?_arguments spine).1, List.length_map]
   match indices, indicesLength with
   | [], _ => exact .nil
   | [_], _ => exact List.pairwise_singleton _ _

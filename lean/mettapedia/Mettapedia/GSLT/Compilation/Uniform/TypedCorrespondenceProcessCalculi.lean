@@ -1,4 +1,7 @@
 import Mettapedia.GSLT.Compilation.Uniform.TypedCorrespondenceModules
+import Mettapedia.GSLT.Compilation.Uniform.TypesRedexesCheck
+import Mettapedia.GSLT.Corpus.Pi
+import Mettapedia.GSLT.Corpus.CCS
 
 /-!
 # The compiled step at the processes: ρ, π and CCS with their congruences
@@ -8,7 +11,8 @@ and CCS is typed at `Proc`, with `S` a process; its left side, a bag whose eleme
 names, at which it has no typing (`TypedCorrespondenceModules.parCong_matches_names`). So these calculi do not type
 their redexes at every sort, but they type them at the processes (`SortedRewriting.TypesRedexesAt`): every rule that
 matches a process has a match-sorted typing at `Proc` whose step premises step from a process. Each presentation is read
-from its authored `.module` source, the sorts of its variables inferred, and typed by the checker's verdicts alone.
+from its authored `.module` source, the sorts of its variables inferred, and typed by the check of typed redexes alone
+(`TypesRedexesCheck.typesRedexesAt_of_check`).
 
 * **The instances.** ρ (`Comm` and `ParCong`), π (`Comm`, `ParCong`, and the congruence `ResCong` under a
   restriction's binder) and CCS (`React`, `Tau`, `ParCong`, `ResCong`) type their redexes at `Proc`
@@ -25,17 +29,11 @@ from its authored `.module` source, the sorts of its variables inferred, and typ
 * **Negative: an ill-sorted raw step.** Add to ρ the rewrite `@(*(n)) ~> n`, at names (`rhoNames`). Then the raw
   engine, which does not read sorts, steps the bag of names `{@(*(@(0)))}` through `ParCong` to `{@(0)}`, the process
   variable `S` bound to a name (`dropBag_raw_step`). It is no sorted step at any sort (`dropBag_no_sortedStep`): the
-  sorted step at a sort binds each variable at its declared sort. The extended calculus still types its redexes at
-  `Proc` (`rhoNames_typesRedexesOn`), so on processes its reference step is its sorted step there.
+  sorted step at a sort binds each variable at its declared sort.
 -/
 
 set_option autoImplicit false
 set_option maxRecDepth 16384
-
-open Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
-
-#module_file "../../../../artifacts/oslf-languages/Pi.module"
-#module_file "../../../../artifacts/oslf-languages/CCS.module"
 
 namespace Mettapedia.GSLT.Compilation.Uniform.TypedCorrespondenceProcessCalculi
 
@@ -57,106 +55,12 @@ open DemandRules (premiseRelations stepRelation)
 open EquationRules (clausesOf clausesOf_spec)
 open TypedCorrespondence (derives_step_iff_typed)
 open TypedCorrespondenceControls (empty_rows empty_builtinRows)
-open TypedCorrespondenceModules (rho procSort nameSort ruleScope premiseBinders nameBag)
+open TypedCorrespondenceModules (procSort nameSort nameBag)
+open TypesRedexesCheck (typesRedexesAt_of_check)
+open Mettapedia.GSLT.Corpus (rho pi ccs)
 open scoped Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
 
-/-! ## Typed at the processes, by the checker's verdicts -/
-
-/-- The sort a step premise steps at, read from the declaration of its source variable. -/
-def premiseSort? (rule : RewriteRule) : Premise → Option TypeExpr
-  | .congruence (.fvar key) _ => FreeTypeContext.ofList (premiseContext rule) key
-  | _ => none
-
-/-- A step premise from a variable declared at a sort of `sorts` steps at sorts of `sorts`. -/
-theorem stepSortsIn_of_premiseSort {language : LanguageDef} {scope : BinderScope} {sorts : Set TypeExpr}
-    {rule : RewriteRule} {premise : Premise} {type : TypeExpr}
-    (declared : premiseSort? rule premise = some type) (member : type ∈ sorts) :
-    StepSortsIn language scope sorts (premiseContext rule) premise := by
-  cases premise with
-  | congruence source target =>
-      cases source <;> simp only [premiseSort?, reduceCtorEq] at declared
-      exact @stepSortsIn_of_fvar language scope sorts _ (.congruence (.fvar _) target) _ _ rfl declared member
-  | freshness => simp [premiseSort?] at declared
-  | scopedStep => simp [premiseSort?] at declared
-  | relationQuery => simp [premiseSort?] at declared
-  | forAll => simp [premiseSort?] at declared
-
-/-- **A rule the checker types at a sort is match-sorted there**, at the scope its sides give: its premises typed under
-the binders of their source variables, which are of no collection type, its instance variables declared once and bound
-by its left side or a premise, its premises reading only what is bound before them, and its right rests matched by its
-left side. -/
-theorem matchSorted_of_checks {language : LanguageDef} {rule : RewriteRule} {type : TypeExpr}
-    (checked : checkRuleTyping language rule (ruleScope language rule type) type = true)
-    (premises : ∀ premise ∈ rule.premises,
-      checkPremiseTyping language [] (ruleScope language rule type) (premiseContext rule)
-          (premiseBinders language rule type premise) type premise = true ∧
-        ∀ binder ∈ premiseBinders language rule type premise, isCollectionType binder = false)
-    (distinct : ((instanceContext rule).map Prod.fst).Nodup)
-    (flows : flowsFrom rule.left.freeFvarNames (restNames rule.left) rule.premises = true)
-    (bound : ∀ entry ∈ instanceContext rule, entry.1 ∈ rule.left.freeFvarNames ++ rule.premises.flatMap (LanguageDef.premiseProducedFvarNames []))
-    (rests : ∀ key ∈ restNames rule.right, key ∈ restNames rule.left) :
-    MatchSorted [] language FreeTypeContext.empty (collectionFreeContexts FreeTypeContext.empty) rule
-      (ruleScope language rule type) type where
-  typed := ruleTyping_of_check checked
-  premisesTyped := fun premise inside => ⟨premiseBinders language rule type premise,
-    premiseTyping_of_check (premises premise inside).1, collectionFreeContexts_append (premises premise inside).2⟩
-  distinct := distinct
-  flows := flows
-  declaredBound := bound
-  rightRestsSplice := fun key inside => .inl (List.mem_append_left _ (rests key inside))
-
-/-- The checker's verdicts on a rule at `Proc`: its typing, its premises typed under binders of no collection type and
-stepping from a variable declared a process, its instance variables declared once, its right rests matched by its
-left side, and a left side that is constructor-headed or a collection. -/
-def ProcChecks (language : LanguageDef) (rule : RewriteRule) : Prop :=
-  checkRuleTyping language rule (ruleScope language rule procSort) procSort = true ∧
-    (∀ premise ∈ rule.premises,
-      checkPremiseTyping language [] (ruleScope language rule procSort) (premiseContext rule)
-          (premiseBinders language rule procSort premise) procSort premise = true ∧
-        (∀ binder ∈ premiseBinders language rule procSort premise, isCollectionType binder = false) ∧
-        premiseSort? rule premise = some procSort) ∧
-    ((instanceContext rule).map Prod.fst).Nodup ∧
-    (∀ key ∈ restNames rule.right, key ∈ restNames rule.left) ∧
-    (constructorHeaded rule.left || isCollectionPattern rule.left) = true
-
-instance (language : LanguageDef) (rule : RewriteRule) : Decidable (ProcChecks language rule) := by
-  unfold ProcChecks
-  infer_instance
-
-/-- **A rule the checker types at `Proc` types its redexes at the processes**, when its premises read only what is
-bound before them and its instance variables are bound by its left side or a premise. -/
-theorem ruleTypesRedexesOn_proc {language : LanguageDef} (valid : language.validate = []) {rule : RewriteRule}
-    (checked : ProcChecks language rule)
-    (flows : flowsFrom rule.left.freeFvarNames (restNames rule.left) rule.premises = true)
-    (bound : ∀ entry ∈ instanceContext rule, entry.1 ∈ rule.left.freeFvarNames ++ rule.premises.flatMap (LanguageDef.premiseProducedFvarNames [])) :
-    RuleTypesRedexesOn [] language FreeTypeContext.empty (collectionFreeContexts FreeTypeContext.empty) {procSort}
-      rule := by
-  obtain ⟨typed, premises, distinct, rests, shaped⟩ := checked
-  exact ruleTypesRedexesOn_base valid
-    (matchSorted_of_checks typed (fun premise inside => ⟨(premises premise inside).1, (premises premise inside).2.1⟩)
-      distinct flows bound rests)
-    (fun premise inside => stepSortsIn_of_premiseSort (premises premise inside).2.2 (Set.mem_singleton _)) shaped
-
-/-- **A calculus types its redexes at the processes** when the checker types each of its rules at `Proc`, each step
-premise steps from a variable declared a process, and each left side is constructor-headed or a collection. -/
-theorem typesRedexesOn_proc {language : LanguageDef} (valid : language.validate = [])
-    (checked : ∀ rule ∈ language.rewrites, ProcChecks language rule)
-    (flows : ∀ rule ∈ language.rewrites,
-      flowsFrom rule.left.freeFvarNames (restNames rule.left) rule.premises = true)
-    (bound : ∀ rule ∈ language.rewrites, ∀ entry ∈ instanceContext rule,
-      entry.1 ∈ rule.left.freeFvarNames ++ rule.premises.flatMap (LanguageDef.premiseProducedFvarNames [])) :
-    TypesRedexesOn [] language FreeTypeContext.empty (collectionFreeContexts FreeTypeContext.empty) {procSort} :=
-  fun rule member => ruleTypesRedexesOn_proc valid (checked rule member) (flows rule member) (bound rule member)
-
-/-- A calculus that types its redexes at the processes types them at `Proc`. -/
-theorem typesRedexesAt_proc {language : LanguageDef} (valid : language.validate = [])
-    (checked : ∀ rule ∈ language.rewrites, ProcChecks language rule)
-    (flows : ∀ rule ∈ language.rewrites,
-      flowsFrom rule.left.freeFvarNames (restNames rule.left) rule.premises = true)
-    (bound : ∀ rule ∈ language.rewrites, ∀ entry ∈ instanceContext rule,
-      entry.1 ∈ rule.left.freeFvarNames ++ rule.premises.flatMap (LanguageDef.premiseProducedFvarNames [])) :
-    TypesRedexesAt [] language FreeTypeContext.empty (collectionFreeContexts FreeTypeContext.empty) procSort :=
-  ⟨{procSort}, Set.mem_singleton _, typesRedexesOn_proc valid checked flows bound⟩
+/-! ## Compiled steps through the rules -/
 
 /-- The clauses of a presentation's rules are the clauses of the rules of any presentation with the same rules. -/
 theorem ruleClauses_of_rewrites {first second : LanguageDef} {program : List DemandTransformation.Clause}
@@ -199,13 +103,9 @@ theorem rho_aligned : ReferenceProfile rho := by
 
 /-- **ρ types its redexes at the processes**: `Comm` and `ParCong`, both bags, are typed at `Proc`, and `ParCong`'s
 premise steps from the process `S`. -/
-theorem rho_typesRedexesOn :
-    TypesRedexesOn [] rho FreeTypeContext.empty (collectionFreeContexts FreeTypeContext.empty) {procSort} :=
-  typesRedexesOn_proc rho_valid (by decide +kernel) (by decide_cbv) (by decide_cbv)
-
 theorem rho_typesRedexesAt :
     TypesRedexesAt [] rho FreeTypeContext.empty (collectionFreeContexts FreeTypeContext.empty) procSort :=
-  ⟨{procSort}, Set.mem_singleton _, rho_typesRedexesOn⟩
+  typesRedexesAt_of_check (by decide_cbv)
 
 /-- **The compiled step of the ρ-calculus on processes** is the reference step, to processes, in every context with
 no variable of a collection type. -/
@@ -222,10 +122,6 @@ theorem rho_compiled : ∃ program, clausesOf rho [] = .ok program ∧
 
 /-! ## π: communication, the bag congruence and the congruence under restriction -/
 
-def pi : LanguageDef := module_language_view% PiCalc.language.toOption
-
-theorem pi_loaded : PiCalc.language.toOption = some pi := by decide +kernel
-
 theorem pi_valid : pi.validate = [] := by decide_cbv
 
 theorem pi_choice : CollectionChoiceDeterministic pi :=
@@ -239,7 +135,7 @@ theorem pi_aligned : ReferenceProfile pi := by
 by the restriction, its premise typed under the restriction's binder. -/
 theorem pi_typesRedexesAt :
     TypesRedexesAt [] pi FreeTypeContext.empty (collectionFreeContexts FreeTypeContext.empty) procSort :=
-  typesRedexesAt_proc pi_valid (by decide +kernel) (by decide_cbv) (by decide_cbv)
+  typesRedexesAt_of_check (by decide_cbv)
 
 /-- **The compiled step of the π-calculus on processes** is the reference step, to processes, in every context with
 no variable of a collection type. The compiler refuses π's equations, whose binders carry names, so the program is
@@ -257,10 +153,6 @@ theorem pi_compiled : ∃ program, clausesOf { pi with «equations» := [] } [] 
 
 /-! ## CCS: reaction, internal action and the congruences -/
 
-def ccs : LanguageDef := module_language_view% CCS.language.toOption
-
-theorem ccs_loaded : CCS.language.toOption = some ccs := by decide +kernel
-
 theorem ccs_valid : ccs.validate = [] := by decide_cbv
 
 theorem ccs_choice : CollectionChoiceDeterministic ccs :=
@@ -274,7 +166,7 @@ theorem ccs_aligned : ReferenceProfile ccs := by
 sum and `ResCong` by the restriction. -/
 theorem ccs_typesRedexesAt :
     TypesRedexesAt [] ccs FreeTypeContext.empty (collectionFreeContexts FreeTypeContext.empty) procSort :=
-  typesRedexesAt_proc ccs_valid (by decide +kernel) (by decide_cbv) (by decide_cbv)
+  typesRedexesAt_of_check (by decide_cbv)
 
 /-- **The compiled step of CCS on processes** is the reference step, to processes, in every context with no variable
 of a collection type. The compiler refuses CCS's equations, whose binders carry names, so the program is compiled from
@@ -393,11 +285,6 @@ def unquote : RewriteRule where
 /-- ρ with a step of names, `unquote`. -/
 def rhoNames : LanguageDef := { rho with «rewrites» := rho.rewrites ++ [unquote] }
 
-theorem rhoNames_valid : rhoNames.validate = [] := by decide_cbv
-
-theorem rhoNames_choice : CollectionChoiceDeterministic rhoNames :=
-  collectionChoiceDeterministic_of_check (by decide +kernel)
-
 theorem rhoNames_aligned : ReferenceProfile rhoNames := by
   unfold ReferenceProfile
   decide +kernel
@@ -407,27 +294,6 @@ def quotedDrop : Pattern := .apply "NQuote" [.apply "PDrop" [nameZero]]
 
 /-- The bag of names `{@(*(@(0)))}`. -/
 def dropBag : Pattern := .collection .hashBag [quotedDrop] none
-
-/-- **The extended calculus types its redexes at the processes**: ρ's rules are typed at `Proc` as before, and
-`unquote`, headed by a name constructor, at `Name`. On processes its reference step is its sorted step at `Proc`
-(`SortedRewriting.TypesRedexesAt.step_iff_sortedStep`). -/
-theorem rhoNames_typesRedexesOn :
-    TypesRedexesOn [] rhoNames FreeTypeContext.empty (collectionFreeContexts FreeTypeContext.empty) {procSort} := by
-  have checked : ∀ rule ∈ rho.rewrites, ProcChecks rhoNames rule := by decide +kernel
-  have flows : ∀ rule ∈ rho.rewrites,
-      flowsFrom rule.left.freeFvarNames (restNames rule.left) rule.premises = true := by decide_cbv
-  have bound : ∀ rule ∈ rho.rewrites, ∀ entry ∈ instanceContext rule,
-      entry.1 ∈ rule.left.freeFvarNames ++ rule.premises.flatMap (LanguageDef.premiseProducedFvarNames []) := by decide_cbv
-  intro rule member
-  rcases List.mem_append.mp member with authored | added
-  · exact ruleTypesRedexesOn_proc rhoNames_valid (checked rule authored) (flows rule authored)
-      (bound rule authored)
-  · rw [List.mem_singleton] at added
-    subst added
-    exact ruleTypesRedexesOn_of_headed rhoNames_valid
-      (matchSorted_of_checks (type := nameSort) (by decide +kernel) (fun _ inside => by cases inside)
-        (by decide +kernel) rfl (by decide_cbv) (fun _ inside => by cases inside))
-      (fun _ inside => by cases inside) ⟨_, _, rfl⟩
 
 /-- **The raw engine takes an ill-sorted step.** It does not read sorts: `{@(*(@(0)))}` is an object term of bags of
 names, and its reference step fires `ParCong` with the process variable `S` bound to the name `@(*(@(0)))`, whose
@@ -478,6 +344,5 @@ end Mettapedia.GSLT.Compilation.Uniform.TypedCorrespondenceProcessCalculi
 #print axioms Mettapedia.GSLT.Compilation.Uniform.TypedCorrespondenceProcessCalculi.ccs_compiled
 #print axioms Mettapedia.GSLT.Compilation.Uniform.TypedCorrespondenceProcessCalculi.parCong_steps
 #print axioms Mettapedia.GSLT.Compilation.Uniform.TypedCorrespondenceProcessCalculi.nameBag_no_step
-#print axioms Mettapedia.GSLT.Compilation.Uniform.TypedCorrespondenceProcessCalculi.rhoNames_typesRedexesOn
 #print axioms Mettapedia.GSLT.Compilation.Uniform.TypedCorrespondenceProcessCalculi.dropBag_raw_step
 #print axioms Mettapedia.GSLT.Compilation.Uniform.TypedCorrespondenceProcessCalculi.dropBag_no_sortedStep

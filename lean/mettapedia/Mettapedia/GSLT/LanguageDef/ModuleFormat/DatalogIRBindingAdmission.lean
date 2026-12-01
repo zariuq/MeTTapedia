@@ -67,8 +67,8 @@ theorem head_names (pools : Join.Pools) (clause : Clause) (restricted : clause.R
   obtain ⟨relation,named,arguments,argsCompiled,rfl⟩ := compiled
   obtain ⟨slot,selected,rfl⟩ := Option.map_eq_some_iff.mp named
   intro name member
-  simp only [Pattern.freeFvarNames,Join.vector,List.flatMap_cons,List.flatMap_nil,List.append_nil,
-    Option.toList_none,List.mem_append,List.mem_singleton] at member
+  simp only [Pattern.freeFvarNames,Pattern.freeFvarNamesList_eq_flatMap,Join.vector,List.flatMap_cons,List.flatMap_nil,
+    List.append_nil,Option.toList_none,List.mem_append,List.mem_singleton] at member
   rcases member with relationName | argumentName
   · subst name
     apply List.mem_append_left
@@ -110,7 +110,8 @@ theorem root_declared (pools : Join.Pools) (ordinal : Nat) (clause : Clause) (ru
   rcases List.mem_append.mp member with fromLeft | fromRight
   · rw [left] at fromLeft
     have poolsMember : name ∈ Join.relationSlots pools ∨ name ∈ Join.literalSlots pools := by
-      simpa only [Join.poolPattern,Join.vector,Pattern.freeFvarNames,List.flatMap_cons,List.flatMap_nil,
+      simpa only [Join.poolPattern,Join.vector,Pattern.freeFvarNames,Pattern.freeFvarNamesList_eq_flatMap,
+        List.flatMap_cons,List.flatMap_nil,
         List.flatMap_map,Function.comp_def,List.flatMap_singleton',List.append_nil,Option.toList_none,List.mem_append] using fromLeft
     rcases poolsMember with relation | literal
     · obtain ⟨index,inside,rfl⟩ := List.mem_map.mp relation

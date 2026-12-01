@@ -1,0 +1,194 @@
+[
+  {
+    "path": "Mettapedia/Algorithms/Retrieval.lean",
+    "exit_code": 0,
+    "seconds": 2.075,
+    "log": "strict-Mettapedia_Algorithms_Retrieval.lean.log"
+  },
+  {
+    "path": "Mettapedia/Algorithms/Retrieval/Audit.lean",
+    "exit_code": 0,
+    "seconds": 2.164,
+    "log": "strict-Mettapedia_Algorithms_Retrieval_Audit.lean.log"
+  },
+  {
+    "path": "Mettapedia/Algorithms/Retrieval/NativeTensorRetrieval.lean",
+    "exit_code": 0,
+    "seconds": 1.701,
+    "log": "strict-Mettapedia_Algorithms_Retrieval_NativeTensorRetrieval.lean.log"
+  },
+  {
+    "path": "Mettapedia/Algorithms/Retrieval/RetrievalContract.lean",
+    "exit_code": 0,
+    "seconds": 2.006,
+    "log": "strict-Mettapedia_Algorithms_Retrieval_RetrievalContract.lean.log"
+  },
+  {
+    "path": "Mettapedia/Algorithms/Retrieval/SelectorContract.lean",
+    "exit_code": 0,
+    "seconds": 2.064,
+    "log": "strict-Mettapedia_Algorithms_Retrieval_SelectorContract.lean.log"
+  },
+  {
+    "path": "Mettapedia/Algorithms/Retrieval/TopKSelection.lean",
+    "exit_code": 0,
+    "seconds": 2.16,
+    "log": "strict-Mettapedia_Algorithms_Retrieval_TopKSelection.lean.log"
+  },
+  {
+    "path": "Mettapedia/CognitiveArchitecture/Attention.lean",
+    "exit_code": 0,
+    "seconds": 2.397,
+    "log": "strict-Mettapedia_CognitiveArchitecture_Attention.lean.log"
+  },
+  {
+    "path": "Mettapedia/CognitiveArchitecture/Attention/Audit.lean",
+    "exit_code": 0,
+    "seconds": 2.866,
+    "log": "strict-Mettapedia_CognitiveArchitecture_Attention_Audit.lean.log"
+  },
+  {
+    "path": "Mettapedia/CognitiveArchitecture/Attention/Equilibrium.lean",
+    "exit_code": 0,
+    "seconds": 2.977,
+    "log": "strict-Mettapedia_CognitiveArchitecture_Attention_Equilibrium.lean.log"
+  },
+  {
+    "path": "Mettapedia/CognitiveArchitecture/Attention/PremiseActivation.lean",
+    "exit_code": 0,
+    "seconds": 2.451,
+    "log": "strict-Mettapedia_CognitiveArchitecture_Attention_PremiseActivation.lean.log"
+  },
+  {
+    "path": "Mettapedia/CognitiveArchitecture/Attention/Relevance.lean",
+    "exit_code": 0,
+    "seconds": 2.754,
+    "log": "strict-Mettapedia_CognitiveArchitecture_Attention_Relevance.lean.log"
+  },
+  {
+    "path": "Mettapedia/CognitiveArchitecture/Attention/Spreading.lean",
+    "exit_code": 0,
+    "seconds": 2.84,
+    "log": "strict-Mettapedia_CognitiveArchitecture_Attention_Spreading.lean.log"
+  },
+  {
+    "path": "Mettapedia/CognitiveArchitecture/Attention/SpreadingExamples.lean",
+    "exit_code": 0,
+    "seconds": 6.297,
+    "log": "strict-Mettapedia_CognitiveArchitecture_Attention_SpreadingExamples.lean.log"
+  },
+  {
+    "path": "Mettapedia/CognitiveArchitecture/Attention/ThreeTimescale.lean",
+    "exit_code": 0,
+    "seconds": 2.718,
+    "log": "strict-Mettapedia_CognitiveArchitecture_Attention_ThreeTimescale.lean.log"
+  },
+  {
+    "path": "Mettapedia/CognitiveArchitecture/Memory.lean",
+    "exit_code": 0,
+    "seconds": 1.546,
+    "log": "strict-Mettapedia_CognitiveArchitecture_Memory.lean.log"
+  },
+  {
+    "path": "Mettapedia/CognitiveArchitecture/Memory/BitemporalClaims.lean",
+    "exit_code": 0,
+    "seconds": 3.259,
+    "log": "strict-Mettapedia_CognitiveArchitecture_Memory_BitemporalClaims.lean.log"
+  },
+  {
+    "path": "Mettapedia/CognitiveArchitecture/Memory/EventSourcedMemory.lean",
+    "exit_code": 0,
+    "seconds": 2.065,
+    "log": "strict-Mettapedia_CognitiveArchitecture_Memory_EventSourcedMemory.lean.log"
+  },
+  {
+    "path": "Mettapedia/CognitiveArchitecture/Memory/HierarchicalSummary.lean",
+    "exit_code": 0,
+    "seconds": 1.698,
+    "log": "strict-Mettapedia_CognitiveArchitecture_Memory_HierarchicalSummary.lean.log"
+  },
+  {
+    "path": "Mettapedia/CognitiveArchitecture/Memory/MemoryRefinement.lean",
+    "exit_code": 0,
+    "seconds": 1.201,
+    "log": "strict-Mettapedia_CognitiveArchitecture_Memory_MemoryRefinement.lean.log"
+  },
+  {
+    "path": "Mettapedia/CognitiveArchitecture/Memory/WorkingMemory.lean",
+    "exit_code": 0,
+    "seconds": 2.067,
+    "log": "strict-Mettapedia_CognitiveArchitecture_Memory_WorkingMemory.lean.log"
+  },
+  {
+    "path": "Mettapedia/Logic/MarkovLogicLocalQueryApproximation.lean",
+    "exit_code": 0,
+    "seconds": 2.639,
+    "log": "strict-Mettapedia_Logic_MarkovLogicLocalQueryApproximation.lean.log"
+  },
+  {
+    "path": "Mettapedia/Logic/MarkovLogicLocalQueryAudit.lean",
+    "exit_code": 0,
+    "seconds": 2.301,
+    "log": "strict-Mettapedia_Logic_MarkovLogicLocalQueryAudit.lean.log"
+  },
+  {
+    "path": "Mettapedia/PLN/Bridges/CognitiveArchitecture.lean",
+    "exit_code": 0,
+    "seconds": 2.944,
+    "log": "strict-Mettapedia_PLN_Bridges_CognitiveArchitecture.lean.log"
+  },
+  {
+    "path": "Mettapedia/PLN/Bridges/CognitiveArchitecture/AttentionEvidence.lean",
+    "exit_code": 0,
+    "seconds": 2.849,
+    "log": "strict-Mettapedia_PLN_Bridges_CognitiveArchitecture_AttentionEvidence.lean.log"
+  },
+  {
+    "path": "Mettapedia/PLN/Bridges/CognitiveArchitecture/DerivedBeliefs.lean",
+    "exit_code": 0,
+    "seconds": 2.055,
+    "log": "strict-Mettapedia_PLN_Bridges_CognitiveArchitecture_DerivedBeliefs.lean.log"
+  },
+  {
+    "path": "Mettapedia/PLN/Bridges/CognitiveArchitecture/EvidenceRevision.lean",
+    "exit_code": 0,
+    "seconds": 1.825,
+    "log": "strict-Mettapedia_PLN_Bridges_CognitiveArchitecture_EvidenceRevision.lean.log"
+  },
+  {
+    "path": "Mettapedia/ProbabilityTheory/MarkovChain.lean",
+    "exit_code": 0,
+    "seconds": 2.127,
+    "log": "strict-Mettapedia_ProbabilityTheory_MarkovChain.lean.log"
+  },
+  {
+    "path": "Mettapedia/ProbabilityTheory/MarkovChain/Audit.lean",
+    "exit_code": 0,
+    "seconds": 1.587,
+    "log": "strict-Mettapedia_ProbabilityTheory_MarkovChain_Audit.lean.log"
+  },
+  {
+    "path": "Mettapedia/ProbabilityTheory/MarkovChain/FiniteMassTransport.lean",
+    "exit_code": 0,
+    "seconds": 2.656,
+    "log": "strict-Mettapedia_ProbabilityTheory_MarkovChain_FiniteMassTransport.lean.log"
+  },
+  {
+    "path": "Mettapedia/ProbabilityTheory/MarkovChain/Restart.lean",
+    "exit_code": 0,
+    "seconds": 2.421,
+    "log": "strict-Mettapedia_ProbabilityTheory_MarkovChain_Restart.lean.log"
+  },
+  {
+    "path": "Mettapedia/CognitiveArchitecture/Main.lean",
+    "exit_code": 0,
+    "seconds": 3.436,
+    "log": "strict-Mettapedia_CognitiveArchitecture_Main.lean.log"
+  },
+  {
+    "path": "Mettapedia/PLN/Bridges.lean",
+    "exit_code": 0,
+    "seconds": 3.36,
+    "log": "strict-Mettapedia_PLN_Bridges.lean.log"
+  }
+]

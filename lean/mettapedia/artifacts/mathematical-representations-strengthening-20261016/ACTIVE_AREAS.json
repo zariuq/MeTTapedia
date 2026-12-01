@@ -1,0 +1,44 @@
+{
+  "intake_changed_lean_entries": 1241,
+  "excluded_areas": {
+    "Mettapedia/GSLT/LanguageDef/ModuleFormat": {
+      "worker": "main:5 Co NIK",
+      "reason": "Live regex/module authoring work; consumed as dependency only."
+    },
+    "Mettapedia/GSLT/LanguageDef": {
+      "worker": "main:5 Co NIK and main:13 Co FM",
+      "reason": "Numerous active LanguageDef and source-front-end changes."
+    },
+    "Mettapedia/Languages/MeTTa": {
+      "worker": "main:11 Co Prime and main:15 CC FM",
+      "reason": "Live evaluation, recursive specialization and GSLT port work."
+    },
+    "Mettapedia/Languages/MM0": {
+      "worker": "main:10 Co Prime2",
+      "reason": "Live retained-join development."
+    },
+    "Mettapedia/Languages/HOLLight": {
+      "worker": "main:11 Co Prime",
+      "reason": "Active semantic hosting and proof-search changes."
+    },
+    "Mettapedia/GraphTheory/Basic.lean": {
+      "worker": "not established; worktree modification present",
+      "reason": "Excluded rather than assume availability."
+    },
+    "Mettapedia/GraphTheory/Walk/Examples.lean": {
+      "worker": "not established; worktree modification present",
+      "reason": "Excluded rather than assume availability."
+    },
+    "Mettapedia/Algebra/SharedCoefficientLedger.lean": {
+      "worker": "not established; worktree modification present",
+      "reason": "Excluded."
+    }
+  },
+  "ownership_source": "Read-only tmux state plus initial Git worktree snapshot; owner labels are best available associations, not locks.",
+  "allowed_quiet_paths": [
+    "Mettapedia/GraphTheory/Representation",
+    "Mettapedia/Algebra/SplitComplex.lean",
+    "Mettapedia/ProbabilityTheory/OptimalTransport",
+    "Mettapedia/CategoryTheory/SliceObservation.lean"
+  ]
+}

@@ -1,12 +1,12 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HERawGroundedInvocation
+import Mettapedia.Languages.MeTTa.HE.RawBindingReconciliation
 
 /-!
 # Preparing the branches of raw minimal HE unify
 
-Match the actual operands, merge each result on the left of the caller,
-and filter looping merged records. This filter belongs to unify, not to
-all producers. Only a complete empty result permits the else branch.
-Preparation does not execute either branch.
+Use the shared raw class matcher on the actual operands. The standalone
+match rejects loops before any merge. Each remaining match is merged on
+the left of the reached caller and tested for loops again. Only a
+completed empty word permits the unread else branch.
 -/
 
 set_option autoImplicit false
@@ -14,163 +14,159 @@ set_option autoImplicit false
 namespace Mettapedia.Languages.MeTTa.SpaceTheory.HERawUnify
 
 open Mettapedia.Languages.MeTTa.HE
-open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
-open Spec.Eval.Entry (Value)
-open Spec.Type.Presentation.BindingTheory (aliasConstraints)
+open Mettapedia.Languages.MeTTa.OSLFCore (Atom GroundedValue)
+open Spec.Eval.Entry (Value Status)
 open Mettapedia.Machines.ReadOnlyQuery
-open HERawTypedPreparation (Presents)
+open RawBindingScopeExit (Frame graph)
+open RawBindingReconciliation (Profile Query Request collectWords evaluate queryCovered looping nonLooping mem_nonLooping)
 
-def matchAndMerge (before : Bindings) (left right : Value) : MatchDepth.Query (List Bindings) :=
-  .read (.atoms left.erase right.erase) fun candidates =>
-    flatTraverse candidates fun matched => .read (.merge matched (aliasConstraints before)) .pure
+def matchAndMerge (caller : Frame) (left right : Value) : Query (Option (List Frame)) :=
+  RawBindingReconciliation.matchAndMerge caller left right nonLooping
 
-def survivors (before : Bindings) (left right : Value) (bounds : Nat) : List Bindings :=
-  (run (evalMatch bounds) (matchAndMerge before left right)).answer.filter fun record => !record.hasLoop
+theorem prepared_word (read : Request → RawBindingReconciliation.Reply) (caller : Frame) (left right : Value) :
+    (run read (matchAndMerge caller left right)).answer = (read (.atoms left right)).bind fun candidates =>
+      collectWords (nonLooping candidates) fun matched => (read (.merge matched caller)).map nonLooping :=
+  RawBindingReconciliation.run_matchAndMerge read caller left right nonLooping
 
-inductive Decision where
-  | otherwise
-  | consequent (first : Bindings) (later : List Bindings)
+def capture (profile : Profile) (caller : Frame) (left right : Value) (depth : Nat) : Option (List Frame) :=
+  let query := matchAndMerge caller left right
+  if queryCovered profile depth query then (run (evaluate profile depth) query).answer else none
 
-def decideWord : List Bindings → Decision
-  | [] => .otherwise
-  | first :: later => .consequent first later
+theorem capture_at_zero (profile : Profile) (caller : Frame) (left right : Value) :
+    capture profile caller left right 0 = none := rfl
 
-def capture (before : Bindings) (left right : Value) (bounds : Nat) : Option Decision :=
-  if MatchDepth.queryCovered bounds (matchAndMerge before left right) then
-    some (decideWord (survivors before left right bounds))
-  else none
+theorem capture_exact (profile : Profile) (caller : Frame) (left right : Value) (depth : Nat) (word : List Frame) :
+    capture profile caller left right depth = some word ↔
+      queryCovered profile depth (matchAndMerge caller left right) = true ∧
+        ∃ candidates, evaluate profile depth (.atoms left right) = some candidates ∧
+          collectWords (nonLooping candidates) (fun matched =>
+            (evaluate profile depth (.merge matched caller)).map nonLooping) = some word := by
+  cases license : queryCovered profile depth (matchAndMerge caller left right) <;>
+    simp [capture,license,prepared_word,Option.bind_eq_some_iff]
 
-theorem capture_at_zero (before : Bindings) (left right : Value) :
-    capture before left right 0 = none := rfl
+/-- Even a completed empty word requires deciding each eligible match's
+caller merge. A rejected standalone match is not among these obligations. -/
+theorem ready_checks_all_eligible_merges {profile : Profile} {caller : Frame} {left right : Value}
+    {depth : Nat} {word : List Frame} (finished : capture profile caller left right depth = some word) :
+    ∃ candidates, evaluate profile depth (.atoms left right) = some candidates ∧
+      ∀ matched ∈ candidates, looping matched = false →
+        ∃ merged, evaluate profile depth (.merge matched caller) = some merged := by
+  obtain ⟨_,candidates,matchedWord,combined⟩ := (capture_exact ..).mp finished
+  refine ⟨candidates,matchedWord,?_⟩
+  intro matched present sound
+  have eligible := (mem_nonLooping ..).mpr ⟨present,sound⟩
+  obtain ⟨_,ran⟩ := RawBindingReconciliation.every_collected_word_completed combined matched eligible
+  obtain ⟨merged,ready,_⟩ := Option.map_eq_some_iff.mp ran
+  exact ⟨merged,ready⟩
 
-theorem otherwise_exact (before : Bindings) (left right : Value) (bounds : Nat) :
-    capture before left right bounds = some .otherwise ↔
-      MatchDepth.queryCovered bounds (matchAndMerge before left right) = true ∧
-      survivors before left right bounds = [] := by
-  cases complete : MatchDepth.queryCovered bounds (matchAndMerge before left right) <;>
-    cases found : survivors before left right bounds <;> simp [capture,complete,found,decideWord]
+theorem survivor_passes_both_loop_checks {profile : Profile} {caller frame : Frame} {left right : Value}
+    {depth : Nat} {word : List Frame} (finished : capture profile caller left right depth = some word)
+    (kept : frame ∈ word) : looping frame = false ∧
+      ∃ candidates matched merged,
+        evaluate profile depth (.atoms left right) = some candidates ∧
+        matched ∈ candidates ∧ looping matched = false ∧
+        evaluate profile depth (.merge matched caller) = some merged ∧ frame ∈ merged := by
+  obtain ⟨_,candidates,matchedWord,combined⟩ := (capture_exact ..).mp finished
+  obtain ⟨matched,eligible,emitted,source,found⟩ := RawBindingReconciliation.collected_word_occurs combined kept
+  obtain ⟨merged,ran,rfl⟩ := Option.map_eq_some_iff.mp source
+  obtain ⟨sees,acyclic⟩ := (mem_nonLooping ..).mp found
+  obtain ⟨searched,noLoop⟩ := (mem_nonLooping ..).mp eligible
+  exact ⟨acyclic,candidates,matched,merged,matchedWord,searched,noLoop,ran,sees⟩
 
-theorem consequent_exact (before : Bindings) (left right : Value) (bounds : Nat)
-    (first : Bindings) (later : List Bindings) :
-    capture before left right bounds = some (.consequent first later) ↔
-      MatchDepth.queryCovered bounds (matchAndMerge before left right) = true ∧
-      survivors before left right bounds = first :: later := by
-  cases complete : MatchDepth.queryCovered bounds (matchAndMerge before left right) <;>
-    cases found : survivors before left right bounds <;> simp [capture,complete,found,decideWord]
-
-theorem survivor_is_an_actual_loop_free_merge {before record : Bindings} {left right : Value} {bounds : Nat}
-    (kept : record ∈ survivors before left right bounds) :
-    record.hasLoop = false ∧
-      ∃ matched, matched ∈ evalMatch bounds (.atoms left.erase right.erase) ∧
-        record ∈ evalMatch bounds (.merge matched (aliasConstraints before)) := by
-  obtain ⟨observed, noLoop⟩ := List.mem_filter.mp kept
-  refine ⟨Bool.eq_false_of_not_eq_true' noLoop,?_⟩
-  change record ∈ (run (evalMatch bounds) (flatTraverse (evalMatch bounds (.atoms left.erase right.erase))
-    fun matched => .read (.merge matched (aliasConstraints before)) .pure)).answer at observed
-  rw [run_flatTraverse] at observed
-  obtain ⟨matched,first,joined⟩ := List.mem_flatMap.mp observed
-  exact ⟨matched,first,by simpa [run] using joined⟩
-
-theorem capture_stable {before : Bindings} {left right : Value} {bounds : Nat} {decision : Decision}
-    (observed : capture before left right bounds = some decision) (extra : Nat) :
-    capture before left right (bounds + extra) = some decision := by
-  let query := matchAndMerge before left right
-  cases complete : MatchDepth.queryCovered bounds query with
-  | false =>
-    simp [capture, show MatchDepth.queryCovered bounds (matchAndMerge before left right) = false from complete] at observed
-  | true =>
-    have same := MatchDepth.queryCovered_stable bounds extra query complete
-    have later : MatchDepth.queryCovered (bounds + extra) query = true := by
-      unfold MatchDepth.queryCovered at complete ⊢
-      rw [same]
-      exact List.all_eq_true.mpr fun visited present =>
-        matchCovered_mono bounds extra visited.1 (List.all_eq_true.mp complete visited present)
-    change (if MatchDepth.queryCovered bounds query then
-      some (decideWord ((run (evalMatch bounds) query).answer.filter fun record => !record.hasLoop)) else none) =
-      some decision at observed
-    change (if MatchDepth.queryCovered (bounds + extra) query then
-      some (decideWord ((run (evalMatch (bounds + extra)) query).answer.filter fun record => !record.hasLoop)) else none) =
-      some decision
-    simpa only [complete,later,if_true,same] using observed
-
-private theorem projectSuccess (template : Atom) (records : List Bindings) :
-    (records.filterMap (fun record => if record.hasLoop then none else
-      some (record.applyFull template (record.resolutionFuel template),record))).map Prod.snd =
-      records.filter (fun record => !record.hasLoop) := by
-  induction records with
-  | nil => rfl
-  | cons first later ih => cases loops : first.hasLoop <;> simp [loops,ih]
-
-/-- The record sequence of the query is the sequence of the primitive's
-successful occurrences. Readout of their annotated templates is deferred
-until the corresponding record reaches the receiver. -/
-theorem survivors_are_the_source_records (before : Bindings) (left right : Value)
-    (template : Atom) (bounds : Nat) :
-    survivors before left right bounds =
-      (unifySuccessResults left.erase right.erase template before bounds).map Prod.snd := by
-  change ((run (evalMatch bounds) (flatTraverse (matchAtoms left.erase right.erase bounds)
-    fun matched => .read (.merge matched (aliasConstraints before)) .pure)).answer.filter _) = _
-  rw [run_flatTraverse,List.filter_flatMap]
-  simp only [unifySuccessResults,List.map_flatMap,projectSuccess]
-  rfl
+theorem capture_stable {profile : Profile} {caller : Frame} {left right : Value} {depth : Nat} {word : List Frame}
+    (observed : capture profile caller left right depth = some word) (extra : Nat) :
+    capture profile caller left right (depth + extra) = some word := by
+  have covered := ((capture_exact ..).mp observed).1
+  have later := RawBindingReconciliation.query_covered_later profile depth extra _ covered
+  have replay := RawBindingReconciliation.query_replay profile depth extra _ covered
+  simpa only [capture,covered,later,if_true,replay] using observed
 
 /-- An unchanged reply carries the caller's frame. A consequent carries
-its own merged record and an as-yet unread template. -/
+its own reached classes and an as-yet unread template. -/
 inductive Reply where
   | unchanged (value : Value)
-  | bound (template : Value) (record : Bindings)
+  | bound (template : Value) (frame : Frame)
 
-def Decision.replies (yes no : Value) : Decision → List Reply
-  | .otherwise => [.unchanged no]
-  | .consequent first later => (first :: later).map (.bound yes)
+def replies (yes no : Value) : List Frame → List Reply
+  | [] => [.unchanged no]
+  | first :: later => (first :: later).map (.bound yes)
+
+theorem replies_offer_else_only_for_empty (yes no : Value) (word : List Frame) :
+    replies yes no word = [.unchanged no] ↔ word = [] := by
+  cases word <;> simp [replies]
 
 def arityError (dispatch : Spec.Eval.GroundedDispatch) (input : Value) : Value :=
-  .ofAtom (mkErrorMessage input.erase (dispatch.unifyBadArityMessage input.erase))
+  .expression .active [.symbol "Error",input,.symbol (dispatch.unifyBadArityMessage input.erase)]
 
-inductive Reads (dispatch : Spec.Eval.GroundedDispatch) (bounds : Nat) (caller : RawBindingScopeExit.Frame) :
+theorem arity_error_erases (dispatch : Spec.Eval.GroundedDispatch) (input : Value) :
+    (arityError dispatch input).erase = mkErrorMessage input.erase (dispatch.unifyBadArityMessage input.erase) := by
+  simp [arityError,Value.erase,mkErrorMessage,Atom.error]
+
+inductive Reads (dispatch : Spec.Eval.GroundedDispatch) (selected : Option Profile) (depth : Nat) (caller : Frame) :
     Value → List Reply → Prop where
-  | covered {status left right yes no incoming decision} :
-      Presents incoming caller → capture incoming left right bounds = some decision →
-      Reads dispatch bounds caller (.expression status [.symbol "unify",left,right,yes,no])
-        (decision.replies yes no)
+  | covered {status left right yes no profile word} :
+      selected = some profile → capture profile caller left right depth = some word →
+      Reads dispatch selected depth caller (.expression status [.symbol "unify",left,right,yes,no])
+        (replies yes no word)
   | badArity {status tail} :
       tail.length ≠ 4 →
-      Reads dispatch bounds caller (.expression status (.symbol "unify" :: tail))
+      Reads dispatch selected depth caller (.expression status (.symbol "unify" :: tail))
         [.unchanged (arityError dispatch (.expression status (.symbol "unify" :: tail)))]
 
-theorem Reads.embedded {dispatch : Spec.Eval.GroundedDispatch} {bounds : Nat}
-    {caller : RawBindingScopeExit.Frame} {input : Value} {word : List Reply}
-    (reading : Reads dispatch bounds caller input word) :
+theorem Reads.embedded {dispatch : Spec.Eval.GroundedDispatch} {selected : Option Profile} {depth : Nat}
+    {caller : Frame} {input : Value} {word : List Reply} (reading : Reads dispatch selected depth caller input word) :
     Spec.Eval.Minimal.embeddedInstruction input.erase = true := by
-  cases reading <;> simp [Value.erase, Spec.Eval.Minimal.embeddedInstruction]
+  cases reading <;> simp [Value.erase,Spec.Eval.Minimal.embeddedInstruction]
 
-theorem well_formed_reads_exact (dispatch : Spec.Eval.GroundedDispatch) (bounds : Nat)
-    (caller : RawBindingScopeExit.Frame) (status : Spec.Eval.Entry.Status)
-    (left right yes no : Value) (word : List Reply) :
-    Reads dispatch bounds caller (.expression status [.symbol "unify",left,right,yes,no]) word ↔
-      ∃ incoming decision, Presents incoming caller ∧ capture incoming left right bounds = some decision ∧
-        word = decision.replies yes no := by
+theorem well_formed_reads_exact (dispatch : Spec.Eval.GroundedDispatch) (selected : Option Profile) (depth : Nat)
+    (caller : Frame) (status : Status) (left right yes no : Value) (word : List Reply) :
+    Reads dispatch selected depth caller (.expression status [.symbol "unify",left,right,yes,no]) word ↔
+      ∃ profile frames, selected = some profile ∧ capture profile caller left right depth = some frames ∧
+        word = replies yes no frames := by
   constructor
   · intro reading
     generalize input : (Value.expression status [.symbol "unify",left,right,yes,no]) = value at reading
     cases reading with
-    | covered presented selected =>
+    | covered supplied compared =>
       cases input
-      exact ⟨_,_,presented,selected,rfl⟩
+      exact ⟨_,_,supplied,compared,rfl⟩
     | badArity wrong =>
       have same := (List.cons.inj (Value.expression.inj input).2).2
       exact (wrong (congrArg List.length same).symm).elim
-  · rintro ⟨_,_,presented,selected,rfl⟩
-    exact .covered presented selected
+  · rintro ⟨_,_,supplied,compared,rfl⟩
+    exact .covered supplied compared
 
-inductive Returns (caller : RawBindingScopeExit.Frame) : Reply → Value → RawBindingScopeExit.Frame → Prop where
+theorem else_requires_complete_empty {dispatch : Spec.Eval.GroundedDispatch} {selected : Option Profile} {depth : Nat}
+    {caller : Frame} {status : Status} {left right yes no : Value}
+    (observed : Reads dispatch selected depth caller (.expression status [.symbol "unify",left,right,yes,no])
+      [.unchanged no]) : ∃ profile, selected = some profile ∧ capture profile caller left right depth = some [] := by
+  obtain ⟨profile,frames,supplied,compared,offered⟩ := (well_formed_reads_exact ..).mp observed
+  have empty := (replies_offer_else_only_for_empty ..).mp offered.symm
+  exact ⟨profile,supplied,empty ▸ compared⟩
+
+theorem no_profile_does_not_decide_a_match (dispatch : Spec.Eval.GroundedDispatch) (depth : Nat)
+    (caller : Frame) (status : Status) (left right yes no : Value) (word : List Reply) :
+    ¬Reads dispatch none depth caller (.expression status [.symbol "unify",left,right,yes,no]) word := by
+  intro attempted
+  obtain ⟨_,_,impossible,_⟩ := (well_formed_reads_exact ..).mp attempted
+  cases impossible
+
+inductive Returns (caller : Frame) : Reply → Value → Frame → Prop where
   | unchanged (value : Value) : Returns caller (.unchanged value) value caller
-  | bound {template record frame} : Presents record frame →
-      Returns caller (.bound template record)
-        (RawBindingReadout.materialize (RawBindingScopeExit.graph frame) template) frame
+  | bound (template : Value) (frame : Frame) :
+      Returns caller (.bound template frame) (RawBindingReadout.materialize (graph frame) template) frame
 
-theorem unchanged_returns_exact (caller : RawBindingScopeExit.Frame) (otherwise result : Value)
-    (frame : RawBindingScopeExit.Frame) :
+def finishReply (caller : Frame) : Reply → Value × Frame
+  | .unchanged value => (value,caller)
+  | .bound template frame => (RawBindingReadout.materialize (graph frame) template,frame)
+
+theorem finish_reply_exact (caller : Frame) (reply : Reply) :
+    Returns caller reply (finishReply caller reply).1 (finishReply caller reply).2 := by
+  cases reply with
+  | unchanged value => exact .unchanged value
+  | bound template frame => exact .bound template frame
+
+theorem unchanged_returns_exact (caller : Frame) (otherwise result : Value) (frame : Frame) :
     Returns caller (.unchanged otherwise) result frame ↔ result = otherwise ∧ frame = caller := by
   constructor
   · intro returned
@@ -179,64 +175,76 @@ theorem unchanged_returns_exact (caller : RawBindingScopeExit.Frame) (otherwise 
   · rintro ⟨rfl,rfl⟩
     exact .unchanged _
 
-theorem bound_returns_exact (caller frame : RawBindingScopeExit.Frame) (template result : Value) (record : Bindings) :
-    Returns caller (.bound template record) result frame ↔
-      Presents record frame ∧ RawBindingReadout.Materializes (RawBindingReadout.ofRecord record) template result := by
+theorem bound_returns_exact (caller selected frame : Frame) (template result : Value) :
+    Returns caller (.bound template selected) result frame ↔
+      frame = selected ∧ RawBindingReadout.Materializes (graph selected) template result := by
   constructor
   · intro returned
-    cases returned with
-    | bound presented =>
-      exact ⟨presented, (RawBindingReadout.materializes_iff ..).mpr
-        (RawBindingReadout.materialize_eq_of_lookup presented.reads template)⟩
-  · rintro ⟨presented,read⟩
-    rw [← (RawBindingReadout.materializes_iff ..).mp read,
-      RawBindingReadout.materialize_eq_of_lookup presented.reads template]
-    exact .bound presented
+    cases returned
+    exact ⟨rfl,(RawBindingReadout.materializes_iff ..).mpr rfl⟩
+  · rintro ⟨rfl,read⟩
+    rw [← (RawBindingReadout.materializes_iff ..).mp read]
+    exact .bound _ _
 
 namespace Controls
 
-private def unary (tag : String) (name : String) : Atom := .expression [.symbol tag,.var name]
-private def caller := Bindings.empty.assign "x" (unary "F" "y")
-private def patch := Bindings.empty.assign "y" (unary "G" "x")
-private def cycle := patch.assign "x" (unary "F" "y")
+open RawBindingReconciliation (structural newlyAssigned)
+
+private def unary (tag : String) (name : String) : Value := .expression .held [.symbol tag,.var name]
+private def caller : Frame := [newlyAssigned "x" (unary "F" "y")]
+private def patch : Frame := [newlyAssigned "y" (unary "G" "x")]
+private def cycle : Frame := patch ++ caller
 private def lhs : Value := .var "y"
-private def rhs : Value := .ofAtom (unary "G" "x")
-private def answer : Value := .symbol "kept"
+private def rhs : Value := unary "G" "x"
 
-theorem a_looping_merge_takes_the_else_branch_of_unify :
-    (run (evalMatch 10) (matchAndMerge caller lhs rhs)).answer = [cycle] ∧
-      cycle.hasLoop = true ∧ capture caller lhs rhs 10 = some .otherwise := by cbv
+theorem acyclic_standalone_match_can_loop_after_merge :
+    evaluate structural 10 (.atoms lhs rhs) = some [patch] ∧ looping patch = false ∧
+      looping caller = false ∧ evaluate structural 10 (.merge patch caller) = some [cycle] ∧
+      looping cycle = true ∧ capture structural caller lhs rhs 10 = some [] := by cbv
 
-theorem the_same_merge_can_survive_grounded_return :
-    HERawGroundedInvocation.capture lhs caller 10 (.ok [(answer,patch)]) =
-      some (.occurrences [(answer,some cycle)]) := by cbv
+private def hooked : GroundedValue := .custom "StandAloneMatch" "cycle"
+private def forbidden : Frame := [newlyAssigned "x" (unary "F" "x")]
+private def conflict : Frame := [newlyAssigned "x" (.symbol "other")]
+private def missingComparison : Profile :=
+  { structural with
+    sameAtom := fun _ _ => none
+    matchGrounded := fun token _ => if token = hooked then some [forbidden] else none }
 
-theorem cutoff_is_not_unifys_else_branch : capture caller lhs rhs 0 = none := by cbv
+/-- A looping standalone match must not be sent to the caller merge.
+Here doing so would make a complete negative search suspend. -/
+theorem standalone_loop_is_discarded_before_a_suspending_merge :
+    evaluate missingComparison 10 (.atoms (.grounded hooked) (.symbol "C")) = some [forbidden] ∧
+      looping forbidden = true ∧ evaluate missingComparison 10 (.merge forbidden conflict) = none ∧
+      capture missingComparison conflict (.grounded hooked) (.symbol "C") 10 = some [] := by cbv
 
-theorem a_genuine_match_prepares_a_consequent :
-    capture Bindings.empty (.var "v") (.symbol "literal") 10 =
-      some (.consequent (Bindings.empty.assign "v" (.symbol "literal")) []) := by cbv
+theorem cutoff_is_not_unifys_else_branch : capture structural caller lhs rhs 0 = none := by cbv
 
-theorem a_bare_alias_enters_as_a_class_equality :
-    capture (Bindings.empty.assign "x" (.var "y")) (.symbol "a") (.symbol "a") 10 =
-      some (.consequent (Bindings.empty.addEquality "x" "y") []) := by cbv
+private def aliased : Frame := [⟨["x","y"],"x",none⟩]
 
-#print axioms a_looping_merge_takes_the_else_branch_of_unify
-#print axioms the_same_merge_can_survive_grounded_return
+theorem an_unvalued_alias_remains_a_class :
+    capture structural [] (.var "x") (.var "y") 10 = some [aliased] ∧
+      RawBindingReadout.resolve (graph aliased) ⟨[],"y"⟩ = .value (.var "x") := by cbv
+
+#print axioms acyclic_standalone_match_can_loop_after_merge
+#print axioms standalone_loop_is_discarded_before_a_suspending_merge
 #print axioms cutoff_is_not_unifys_else_branch
-#print axioms a_genuine_match_prepares_a_consequent
-#print axioms a_bare_alias_enters_as_a_class_equality
+#print axioms an_unvalued_alias_remains_a_class
 
 end Controls
 
-#print axioms otherwise_exact
-#print axioms consequent_exact
+#print axioms prepared_word
+#print axioms capture_exact
 #print axioms capture_at_zero
-#print axioms survivor_is_an_actual_loop_free_merge
 #print axioms capture_stable
-#print axioms survivors_are_the_source_records
+#print axioms ready_checks_all_eligible_merges
+#print axioms survivor_passes_both_loop_checks
+#print axioms replies_offer_else_only_for_empty
+#print axioms arity_error_erases
 #print axioms Reads.embedded
 #print axioms well_formed_reads_exact
+#print axioms else_requires_complete_empty
+#print axioms no_profile_does_not_decide_a_match
+#print axioms finish_reply_exact
 #print axioms unchanged_returns_exact
 #print axioms bound_returns_exact
 

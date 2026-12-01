@@ -137,8 +137,8 @@ theorem guarded_modality_impossible :
       intro name present
       rw [names] at present
       exact False.elim (List.not_mem_nil present)
-    · have names : RedexPosition.fvarNames schema.declaration.rule.left ++
-          RedexPosition.fvarNames schema.declaration.rule.right = [] := by cbv
+    · have names : schema.declaration.rule.left.freeFvarNames ++
+          schema.declaration.rule.right.freeFvarNames = [] := by cbv
       intro name present
       rw [names] at present
       exact False.elim (List.not_mem_nil present)

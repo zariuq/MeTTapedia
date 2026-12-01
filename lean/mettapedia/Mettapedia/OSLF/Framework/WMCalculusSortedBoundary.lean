@@ -127,8 +127,7 @@ theorem core_validation : wmCoreLanguageDef.validate = [] := by
     List.flatMap_cons, List.flatMap_nil]
   simp only [LanguageDef.validateRewrite, LanguageDef.validateRulePatterns,
     ruleEvidenceAdd, ruleRevisionComm, ruleRevisionAssoc,
-    ruleCombineComm, ruleCombineZero, LanguageDef.patternFvarNames,
-    ← fvarNames_eq, ← binderNames_eq, ← binderNamesList_eq]
+    ruleCombineComm, ruleCombineZero, LanguageDef.patternFvarNames]
   decide +kernel
 
 /-- Explicitly removing the grammar reproduces the formation obstruction. -/
@@ -151,19 +150,20 @@ def congruencePatternChecks (ctx : String) (constructors : List String)
     List ValidationError :=
   (if [left, right, first, second].all Pattern.isWellScoped then [] else
     [{ context := ctx, message := "rule contains an out-of-scope de Bruijn index" }]) ++
-  ((fvarNames left ++ fvarNames right ++ (fvarNames first ++ fvarNames second)).eraseDups.flatMap
+  ((left.freeFvarNames ++ right.freeFvarNames ++ (first.freeFvarNames ++ second.freeFvarNames)).eraseDups.flatMap
     fun n => if constructors.contains n then
       [{ context := ctx, message := s!"pattern variable `{n}` collides with declared constructor label `{n}` (silent wildcard)" }]
     else []) ++
-  ((binderNames left ++ binderNames right ++ (binderNames first ++ binderNames second)).eraseDups.flatMap
+  ((LanguageDef.patternBinderNames left ++ LanguageDef.patternBinderNames right ++
+      (LanguageDef.patternBinderNames first ++ LanguageDef.patternBinderNames second)).eraseDups.flatMap
     fun n => if constructors.contains n then
       [{ context := ctx, message := s!"binder `{n}` shadows declared constructor label `{n}`" }]
     else []) ++
   (typeCtx.filterMap fun (n, _) => if constructors.contains n then
     some { context := ctx, message := s!"typeContext declares `{n}` which is also a constructor label" }
     else none) ++
-  ((fvarNames right).eraseDups.flatMap fun n =>
-    if (fvarNames left ++ fvarNames second).contains n || constructors.contains n then []
+  ((right.freeFvarNames).eraseDups.flatMap fun n =>
+    if (left.freeFvarNames ++ second.freeFvarNames).contains n || constructors.contains n then []
     else [{ context := ctx, message := s!"right-hand side variable `{n}` is bound neither on the left nor by a premise" }])
 
 /-- Replace only the validator's well-founded traversals, before supplying
@@ -177,7 +177,7 @@ theorem congruencePatternChecks_eq (ctx : String) (constructors : List String)
     LanguageDef.premisePatterns, LanguageDef.premiseFvarNames,
     LanguageDef.premiseProducedFvarNames, LanguageDef.premiseForAllParams,
     LanguageDef.premiseLocallyScoped, Bool.and_assoc,
-    patternFvarNames_nil, ← binderNames_eq]
+    patternFvarNames_nil]
   rfl
 
 private theorem congruence_validation (rule : RewriteRule)

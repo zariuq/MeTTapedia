@@ -1,6 +1,7 @@
 import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HESubtypeDemands
 import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEApplicabilityReadTransport
 import Mettapedia.Languages.MeTTa.SpaceTheory.HEImportedAnnotations
+import Mettapedia.Languages.MeTTa.HE.RawTypeQueries
 import Mettapedia.Machines.ReadOnlyQueryExpansion
 
 /-!
@@ -38,12 +39,14 @@ inductive Key where
   | annotation (key : HEImportedAnnotations.Key)
   | localSubtypeDeclarations
   | importedSubtypeDeclarations (origin : ModId)
+  | typeMatches (origin : Option ModId) (kind : RawTypeQueries.Kind) (demand : RawTypeQueries.Demand)
   deriving DecidableEq
 
 inductive Value where
   | depth (limit : Nat)
   | annotation (value : HEImportedAnnotations.Readout)
   | declarations (rows : List Atom)
+  | typeMatches (reply : Option RawTypeQueries.Reply)
   deriving DecidableEq
 
 def Value.asDepth : Value → Nat
@@ -69,6 +72,7 @@ def Snapshot.read (snapshot : Snapshot) : Key → Value
     .declarations (snapshot.visible.node.main.atoms.filter ScopedSubtypeReads.possibleRow)
   | .importedSubtypeDeclarations origin =>
     .declarations ((snapshot.visible.source origin).atoms.filter ScopedSubtypeReads.possibleRow)
+  | .typeMatches .. => .typeMatches none
 
 def annotated (subject : Atom) : Program Key Value (List Atom) :=
   substitute (fun key => .read (.annotation key) (fun reply => .pure reply.asAnnotation))

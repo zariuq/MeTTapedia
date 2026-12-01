@@ -140,7 +140,8 @@ theorem clause_premises_admitted (language : LanguageDef) (terms : language.term
     rcases List.mem_append.mp member with pool | logical
     · apply first.2.1
       rw [(FiringReading.compiled_fields prepared.vocabulary ordinal clause rule compiled).1]
-      simpa only [Join.poolPattern,Join.vector,Pattern.freeFvarNames,List.flatMap_cons,List.flatMap_nil,
+      simpa only [Join.poolPattern,Join.vector,Pattern.freeFvarNames,Pattern.freeFvarNamesList_eq_flatMap,
+        List.flatMap_cons,List.flatMap_nil,
         List.flatMap_map,Function.comp_def,List.flatMap_singleton',List.append_nil,Option.toList_none] using pool
     · have names : clause.positiveAtoms.zipIdx.flatMap (fun entry => entry.1.variables) = clause.providedVariables := by
         have same := congrArg (fun atoms : List Mettapedia.Languages.Datalog.Atom => atoms.flatMap (·.variables))

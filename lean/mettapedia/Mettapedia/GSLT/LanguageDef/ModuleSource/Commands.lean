@@ -425,13 +425,21 @@ scoped syntax (name := moduleTextCommand) "#module " moduleFile : command
 
 /-- Drop `{- … -}` comments, which the format uses and Lean does not. Nested comments nest. -/
 partial def stripBlockComments (text : String) : String :=
-  let rec go (chars : List Char) (depth : Nat) (out : List Char) : List Char :=
-    match chars with
-    | [] => out.reverse
-    | '{' :: '-' :: rest => go rest (depth + 1) out
-    | '-' :: '}' :: rest => if depth > 0 then go rest (depth - 1) out else go rest depth ('}' :: '-' :: out)
-    | c :: rest => if depth > 0 then go rest depth (if c == '\n' then c :: out else out) else go rest depth (c :: out)
-  String.ofList (go text.toList 0 [])
+  let rec go (chars : List Char) (depth : Nat) (delimiter : Option Char) (out : List Char) : List Char :=
+    match chars, delimiter with
+    | [], _ => out.reverse
+    | '\\' :: c :: rest, some '"' => go rest 0 delimiter (c :: '\\' :: out)
+    | c :: rest, some last =>
+        go rest 0 (if c == last then none else delimiter) (c :: out)
+    | '{' :: '-' :: rest, none => go rest (depth + 1) none (if depth == 0 then ' ' :: out else out)
+    | '-' :: '}' :: rest, none =>
+        if depth > 0 then go rest (depth - 1) none out else go rest 0 none ('}' :: '-' :: out)
+    | '-' :: '-' :: rest, none =>
+        if depth == 0 then go rest 0 (some '\n') ('-' :: '-' :: out) else go ('-' :: rest) depth none out
+    | c :: rest, none =>
+        if depth > 0 then go rest depth none (if c == '\n' then c :: out else out)
+        else go rest 0 (if c == '«' then some '»' else if c == '"' then some '"' else none) (c :: out)
+  String.ofList (go text.toList 0 none [])
 
 /-- The syntax categories of the format: its own, and those of the rows of `languageDef!` it uses. -/
 def formatCategories : List Name :=

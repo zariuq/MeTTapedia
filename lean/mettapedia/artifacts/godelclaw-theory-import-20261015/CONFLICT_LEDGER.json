@@ -1,0 +1,41 @@
+{
+  "scope": "Pinned attention, memory, retrieval, Markov, PLN bridges and DLR theory transfer",
+  "deferred_files": [
+    {
+      "path": "Mettapedia/Languages/MeTTa/PrimeCandidates/DeclarationBased/FirstClassGSLT.lean",
+      "worker": "main:15 CC FM",
+      "worker_evidence": "Read-only pane capture records an active +8/-348 update of FirstClassGSLT.lean.",
+      "category": "formatting follow-up outside the imported theory bundle",
+      "diagnostic": "lean/mettapedia/Mettapedia/Languages/MeTTa/PrimeCandidates/DeclarationBased/FirstClassGSLT.lean:2039: new blank line at EOF.",
+      "disposition": "Left untouched for the active worker; remove the trailing blank line and rerun the owner scoped check.",
+      "blocks_theory_import": false
+    }
+  ],
+  "reason": "No significant conflicts occurred. Existing concurrent edits were retained by additive integration.",
+  "overlap_review": [
+    {
+      "path": "Mettapedia.lean",
+      "disposition": "additive import insertion; starting content preserved exactly",
+      "deferred": false
+    },
+    {
+      "path": "Mettapedia/CognitiveArchitecture/Main.lean",
+      "disposition": "additive import insertion; starting content preserved exactly",
+      "deferred": false
+    },
+    {
+      "path": "Mettapedia/PLN/Bridges.lean",
+      "disposition": "additive import insertion; starting content preserved exactly",
+      "deferred": false
+    }
+  ],
+  "preserved_active_worker_edits": [
+    {
+      "path": "lakefile.lean",
+      "worker": "main:14 Co VibeITP / native-kernel-restructure",
+      "worker_evidence": "Read-only pane capture shows rho native checker and candidate/comparison extraction in progress.",
+      "disposition": "Preserved untouched; executable target reorganization is independent of the imported library modules.",
+      "diff": "--- \n+++ \n@@ -349,10 +349,16 @@\n   root := `Mettapedia.Languages.GuardedAtomRule.CheckEvidence\n \n lean_exe rhoNativeServices where\n-  root := `Mettapedia.Languages.MeTTa.PrimeCandidates.CheckRhoNativeServices\n+  root := `Mettapedia.Languages.ProcessCalculi.RhoCalculus.CheckScopedNativeServices\n \n lean_exe authoredBindingEquations where\n   root := `Mettapedia.GSLT.LanguageDef.CheckAuthoredBindingEquations\n \n lean_exe authoredPremises where\n   root := `Mettapedia.OSLF.MeTTaIL.CheckAuthoredPremises\n+\n+lean_exe candidateBindingEquations where\n+  root := `Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CheckCandidateBindingEquations\n+\n+lean_exe rhoCandidateServices where\n+  root := `Mettapedia.Languages.MeTTa.PrimeComparisons.Rho.CheckCandidateServices\n"
+    }
+  ]
+}

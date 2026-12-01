@@ -491,50 +491,8 @@ def language : LanguageDef := {
   rewrites := transitions
 }
 
-set_option maxHeartbeats 8000000 in
-set_option maxRecDepth 100000 in
-private theorem rewrites_validate :
-    ∀ rewrite ∈ language.rewrites,
-      LanguageDef.validateRewrite language rewrite = [] := by
-  intro rewrite membership
-  change rewrite ∈ transitions at membership
-  simp only [transitions, List.mem_cons, List.mem_nil_iff, or_false]
-    at membership
-  rcases membership with
-    rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
-    rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  all_goals
-    simp (config := { maxSteps := 1000000 })
-      [LanguageDef.validateRewrite, language, terms, ctor, typed, v, a,
-      query, run, halted, nilStatements, consStatement, appendStatements,
-      evaluationValue, evaluationFault, commonContext,
-      emptyTransition, appendEmptyTransition, appendConsTransition,
-      assignValueTransition, assignFaultTransition, effectValueTransition,
-      declareValueTransition, declareFaultTransition,
-      effectFaultTransition, ifValueTransition, ifFaultTransition,
-      whileExpandTransition,
-      switchValueTransition, switchFaultTransition, returnValueTransition,
-      returnFaultTransition,
-      LanguageDef.validatePatternConstructors,
-      LanguageDef.validateRulePatterns, LanguageDef.patternFvarNames,
-      LanguageDef.patternBinderNames, LanguageDef.premisePatterns,
-      LanguageDef.premiseFvarNames,
-      LanguageDef.premiseProducedFvarNames, LanguageDef.premiseStepTypeExprs,
-      LanguageDef.premiseLocallyScoped,
-      LanguageDef.premiseForAllParams, Pattern.constructorRefs,
-      Pattern.constructorRefsList, Pattern.freeFvarNames,
-      Pattern.isWellScoped, Pattern.isWellScopedAt,
-      Pattern.isWellScopedListAt, LanguageDef.typeNames, TypeDecl.plain]
-  all_goals
-    repeat' apply And.intro
-    all_goals
-      apply LanguageDef.validateTypeExpr_eq_nil_of_baseNames
-      simp [TypeExpr.baseNames]
-
 theorem language_validate : language.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_concreteSyntaxAndRewrites
-  all_goals try decide
-  exact rewrites_validate
+  decide +kernel
 
 def validated : ValidatedLanguageDef where
   language := language

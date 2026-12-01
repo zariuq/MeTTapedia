@@ -144,23 +144,23 @@ theorem mem_equationSorts_of_orientation {language : LanguageDef} {equation : Eq
 mutual
   /-- A name a pattern does not hold is captured nowhere in it. -/
   theorem captureDepth_eq_none (name : String) : ∀ (depth : ℕ) (pattern : Pattern),
-      name ∉ pattern.schemaVariables → captureDepth name depth pattern = none
+      name ∉ pattern.freeFvarNames → captureDepth name depth pattern = none
     | _, .bvar _, _ => rfl
     | _, .fvar other, absent => by
-        have different : other ≠ name := fun same => absent (by simp [Pattern.schemaVariables, same])
+        have different : other ≠ name := fun same => absent (by simp [Pattern.freeFvarNames, same])
         simp [captureDepth, different]
     | depth, .apply _ arguments, absent =>
-        captureDepthList_eq_none name depth arguments (by simpa only [Pattern.schemaVariables] using absent)
+        captureDepthList_eq_none name depth arguments (by simpa only [Pattern.freeFvarNames] using absent)
     | depth, .lambda _ body, absent =>
-        captureDepth_eq_none name (depth + 1) body (by simpa only [Pattern.schemaVariables] using absent)
+        captureDepth_eq_none name (depth + 1) body (by simpa only [Pattern.freeFvarNames] using absent)
     | depth, .multiLambda arity _ body, absent =>
-        captureDepth_eq_none name (depth + arity) body (by simpa only [Pattern.schemaVariables] using absent)
+        captureDepth_eq_none name (depth + arity) body (by simpa only [Pattern.freeFvarNames] using absent)
     | depth, .subst body replacement, absent => by
-        simp only [Pattern.schemaVariables, List.mem_append, not_or] at absent
+        simp only [Pattern.freeFvarNames, List.mem_append, not_or] at absent
         simp only [captureDepth, captureDepth_eq_none name (depth + 1) body absent.1,
           captureDepth_eq_none name depth replacement absent.2]
     | depth, .collection _ elements rest, absent => by
-        simp only [Pattern.schemaVariables, List.mem_append, not_or] at absent
+        simp only [Pattern.freeFvarNames, List.mem_append, not_or] at absent
         simp only [captureDepth, captureDepthList_eq_none name depth elements absent.1]
         cases rest with
         | none => rfl
@@ -169,10 +169,10 @@ mutual
             simp [different]
 
   theorem captureDepthList_eq_none (name : String) : ∀ (depth : ℕ) (patterns : List Pattern),
-      name ∉ Pattern.schemaVariablesList patterns → captureDepthList name depth patterns = none
+      name ∉ Pattern.freeFvarNamesList patterns → captureDepthList name depth patterns = none
     | _, [], _ => rfl
     | depth, pattern :: patterns, absent => by
-        simp only [Pattern.schemaVariablesList, List.mem_append, not_or] at absent
+        simp only [Pattern.freeFvarNamesList, List.mem_append, not_or] at absent
         simp only [captureDepthList, captureDepth_eq_none name depth pattern absent.1,
           captureDepthList_eq_none name depth patterns absent.2]
 end
@@ -236,13 +236,13 @@ theorem orientationSorts_complete {language : LanguageDef} (valid : language.val
   -- the scope the sort gives agrees with the typing's at the variables of both sides
   have matchedRecords := occurrences_recorded valid choice typed.left matchedPlain
   have producedRecords := occurrences_recorded valid choice typed.right producedPlain
-  have agree : ∀ name, name ∈ (orientedRule equation orientation).left.schemaVariables ∨
-      name ∈ (orientedRule equation orientation).right.schemaVariables →
+  have agree : ∀ name, name ∈ (orientedRule equation orientation).left.freeFvarNames ∨
+      name ∈ (orientedRule equation orientation).right.freeFvarNames →
       orientationScope language equation orientation type name = scope name := by
     intro name inSides
     change scopeOf (occurrences language [] type (orientedRule equation orientation).left ++
       occurrences language [] type (orientedRule equation orientation).right) name = scope name
-    by_cases matchedHolds : name ∈ (orientedRule equation orientation).left.schemaVariables
+    by_cases matchedHolds : name ∈ (orientedRule equation orientation).left.freeFvarNames
     · rw [scopeOf_append_left (matchedRecords.2 name matchedHolds)]
       exact scopeOf_eq matchedRecords matchedHolds
     · have producedHolds := inSides.resolve_left matchedHolds
@@ -252,13 +252,13 @@ theorem orientationSorts_complete {language : LanguageDef} (valid : language.val
       obtain ⟨use, -⟩ := ruleUseContext_eq_some (producedRecords.1 occurrence member)
       rw [named] at use
       exact scopedUse_uncaptured (captureDepth_eq_none name 0 _ matchedHolds) use
-  have leftAgree : ∀ name ∈ (orientedRule equation orientation).left.schemaVariables, ∀ binders,
+  have leftAgree : ∀ name ∈ (orientedRule equation orientation).left.freeFvarNames, ∀ binders,
       captureContext (orientationScope language equation orientation type)
           (instanceContext (orientedRule equation orientation)) binders name =
         captureContext scope (instanceContext (orientedRule equation orientation)) binders name := by
     intro name member binders
     simp only [captureContext, agree name (.inl member)]
-  have rightAgree : ∀ name ∈ (orientedRule equation orientation).right.schemaVariables, ∀ binders,
+  have rightAgree : ∀ name ∈ (orientedRule equation orientation).right.freeFvarNames, ∀ binders,
       ruleUseContext (orientedRule equation orientation).left (orientationScope language equation orientation type)
           (instanceContext (orientedRule equation orientation)) binders name =
         ruleUseContext (orientedRule equation orientation).left scope
@@ -324,14 +324,14 @@ theorem orientationSorts_declared_complete {language : LanguageDef} (valid : lan
             simpa only [rightSorts, Option.getD_some] using sides _ (.inr rfl) found rightSorts
         | none => rw [rightSorts] at determined; simp at determined
   have matchedRecords := occurrences_recorded valid choice typed.left matchedPlain
-  have agree : ∀ name ∈ (orientedRule equation orientation).left.schemaVariables,
+  have agree : ∀ name ∈ (orientedRule equation orientation).left.freeFvarNames,
       orientationScope language equation orientation type name = scope name := by
     intro name matchedHolds
     change scopeOf (occurrences language [] type (orientedRule equation orientation).left ++
       occurrences language [] type (orientedRule equation orientation).right) name = scope name
     rw [scopeOf_append_left (matchedRecords.2 name matchedHolds)]
     exact scopeOf_eq matchedRecords matchedHolds
-  have leftAgree : ∀ name ∈ (orientedRule equation orientation).left.schemaVariables, ∀ binders,
+  have leftAgree : ∀ name ∈ (orientedRule equation orientation).left.freeFvarNames, ∀ binders,
       captureContext (orientationScope language equation orientation type)
           (instanceContext (orientedRule equation orientation)) binders name =
         captureContext scope (instanceContext (orientedRule equation orientation)) binders name := by
@@ -356,16 +356,13 @@ theorem orientationSorts_declared_complete {language : LanguageDef} (valid : lan
 premise. An orientation of an equation is read as its rule. -/
 def bindsDeclared (rule : RewriteRule) : Bool :=
   (instanceContext rule).all fun entry =>
-    entry.1 ∈ rule.left.schemaVariables ++ rule.premises.flatMap premiseVariables
+    entry.1 ∈ rule.left.freeFvarNames ++ rule.premises.flatMap (LanguageDef.premiseProducedFvarNames [])
 
 theorem bindsDeclared_iff {rule : RewriteRule} :
     bindsDeclared rule = true ↔
       ∀ entry ∈ instanceContext rule,
         entry.1 ∈ rule.left.freeFvarNames ++ rule.premises.flatMap (LanguageDef.premiseProducedFvarNames []) := by
-  have same : rule.premises.flatMap premiseVariables =
-      rule.premises.flatMap (LanguageDef.premiseProducedFvarNames []) :=
-    List.flatMap_congr fun premise _ => premiseVariables_eq premise
-  simp [bindsDeclared, Pattern.schemaVariables_eq_freeFvarNames, same]
+  simp [bindsDeclared]
 
 /-- **A base evaluator that binds only what its premises bind**: an answer to a freshness premise holds only entries of
 the bindings asked with, and an answer to a relation query holds only those and entries at the query's variables. -/
@@ -379,13 +376,13 @@ structure BindsPremiseNames (base : BasePremiseEvaluator) (language : LanguageDe
 mutual
   /-- A match binds only the variables of its pattern. -/
   theorem matchRel_entries : ∀ (pattern : Pattern) {term : Pattern} {found : Bindings},
-      MatchRel pattern term found → ∀ entry ∈ found, entry.1 ∈ pattern.schemaVariables
+      MatchRel pattern term found → ∀ entry ∈ found, entry.1 ∈ pattern.freeFvarNames
     | .fvar _, _, _, matched => by
         cases matched
         intro entry member
         simp only [List.mem_singleton] at member
         subst member
-        simp [Pattern.schemaVariables]
+        simp [Pattern.freeFvarNames]
     | .bvar _, _, _, matched => by
         cases matched
         intro entry member
@@ -393,18 +390,18 @@ mutual
     | .apply _ arguments, _, _, matched => by
         cases matched with
         | apply argumentsMatched _ =>
-            simpa only [Pattern.schemaVariables] using matchArgs_entries arguments argumentsMatched
+            simpa only [Pattern.freeFvarNames] using matchArgs_entries arguments argumentsMatched
     | .lambda _ body, _, _, matched => by
         cases matched with
-        | lambda bodyMatched => simpa only [Pattern.schemaVariables] using matchRel_entries body bodyMatched
+        | lambda bodyMatched => simpa only [Pattern.freeFvarNames] using matchRel_entries body bodyMatched
     | .multiLambda _ _ body, _, _, matched => by
         cases matched with
-        | multiLambda bodyMatched => simpa only [Pattern.schemaVariables] using matchRel_entries body bodyMatched
+        | multiLambda bodyMatched => simpa only [Pattern.freeFvarNames] using matchRel_entries body bodyMatched
     | .subst body replacement, _, _, matched => by
         cases matched with
         | subst bodyMatched replacementMatched merged =>
             intro entry member
-            simp only [Pattern.schemaVariables, List.mem_append]
+            simp only [Pattern.freeFvarNames, List.mem_append]
             rcases List.mem_append.mp
                 (Mettapedia.OSLF.MeTTaIL.GeneralFirstOrderProjection.merge_members merged member) with
               inBody | inReplacement
@@ -413,13 +410,13 @@ mutual
     | .collection kind elements rest, _, _, matched => by
         cases matched with
         | collection _ bagMatched =>
-            simpa only [Pattern.schemaVariables] using matchBag_entries elements bagMatched
+            simpa only [Pattern.freeFvarNames] using matchBag_entries elements bagMatched
         | vector elementsMatched =>
-            simpa only [Pattern.schemaVariables, Option.toList_none, List.append_nil] using
+            simpa only [Pattern.freeFvarNames, Option.toList_none, List.append_nil] using
               matchArgs_entries elements elementsMatched
         | vectorRest prefixMatched merged =>
             intro entry member
-            simp only [Pattern.schemaVariables, List.mem_append, Option.toList_some, List.mem_singleton]
+            simp only [Pattern.freeFvarNames, List.mem_append, Option.toList_some, List.mem_singleton]
             rcases List.mem_append.mp
                 (Mettapedia.OSLF.MeTTaIL.GeneralFirstOrderProjection.merge_members merged member) with
               inPrefix | inRest
@@ -429,7 +426,7 @@ mutual
               exact .inr rfl
 
   theorem matchArgs_entries : ∀ (patterns : List Pattern) {terms : List Pattern} {found : Bindings},
-      MatchArgsRel patterns terms found → ∀ entry ∈ found, entry.1 ∈ Pattern.schemaVariablesList patterns
+      MatchArgsRel patterns terms found → ∀ entry ∈ found, entry.1 ∈ Pattern.freeFvarNamesList patterns
     | [], _, _, matched => by
         cases matched
         intro entry member
@@ -438,7 +435,7 @@ mutual
         cases matched with
         | cons headMatched tailMatched merged =>
             intro entry member
-            simp only [Pattern.schemaVariablesList, List.mem_append]
+            simp only [Pattern.freeFvarNamesList, List.mem_append]
             rcases List.mem_append.mp
                 (Mettapedia.OSLF.MeTTaIL.GeneralFirstOrderProjection.merge_members merged member) with
               inHead | inTail
@@ -448,7 +445,7 @@ mutual
   theorem matchBag_entries : ∀ (patterns : List Pattern) {rest : Option String} {kind : CollType}
       {terms : List Pattern} {found : Bindings},
       MatchBagRel patterns rest kind terms found →
-        ∀ entry ∈ found, entry.1 ∈ Pattern.schemaVariablesList patterns ++ rest.toList
+        ∀ entry ∈ found, entry.1 ∈ Pattern.freeFvarNamesList patterns ++ rest.toList
     | [], _, _, _, _, matched => by
         cases matched with
         | nilNoRest => intro entry member; cases member
@@ -456,12 +453,12 @@ mutual
             intro entry member
             simp only [List.mem_singleton] at member
             subst member
-            simp [Pattern.schemaVariablesList]
+            simp [Pattern.freeFvarNamesList]
     | pattern :: patterns, _, _, _, _, matched => by
         cases matched with
         | cons _ _ headMatched tailMatched merged =>
             intro entry member
-            simp only [Pattern.schemaVariablesList, List.append_assoc, List.mem_append]
+            simp only [Pattern.freeFvarNamesList, List.append_assoc, List.mem_append]
             rcases List.mem_append.mp
                 (Mettapedia.OSLF.MeTTaIL.GeneralFirstOrderProjection.merge_members merged member) with
               inHead | inTail
@@ -471,9 +468,8 @@ end
 
 /-- **A match binds only the variables of its pattern.** -/
 theorem matchPattern_entries {pattern term : Pattern} {found : Bindings} (matched : found ∈ matchPattern pattern term) :
-    ∀ entry ∈ found, entry.1 ∈ pattern.freeFvarNames := by
-  rw [← Pattern.schemaVariables_eq_freeFvarNames]
-  exact matchRel_entries pattern (matchPattern_sound matched)
+    ∀ entry ∈ found, entry.1 ∈ pattern.freeFvarNames :=
+  matchRel_entries pattern (matchPattern_sound matched)
 
 /-- **One premise binds only the names it binds.** -/
 theorem premiseAt_entries {base : BasePremiseEvaluator} {language : LanguageDef}

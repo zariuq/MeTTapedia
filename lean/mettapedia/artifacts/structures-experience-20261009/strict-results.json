@@ -1,0 +1,44 @@
+[
+  {
+    "file": "Mettapedia/GSLT/Core/ProofRelevantTranslationCategory.lean",
+    "exit_code": 0,
+    "seconds": 2.35563,
+    "log": "ProofRelevantTranslationCategory-strict.log"
+  },
+  {
+    "file": "Mettapedia/GSLT/Dynamics/ScriptedBackup.lean",
+    "exit_code": 0,
+    "seconds": 4.372495,
+    "log": "ScriptedBackup-strict.log"
+  },
+  {
+    "file": "Mettapedia/GSLT/LanguageDef/BindingSignatureEquationPresentation.lean",
+    "exit_code": 0,
+    "seconds": 2.352557,
+    "log": "BindingSignatureEquationPresentation-strict.log"
+  },
+  {
+    "file": "Mettapedia/GSLT/LanguageDef/BindingSignatureNotation.lean",
+    "exit_code": 0,
+    "seconds": 2.358923,
+    "log": "BindingSignatureNotation-strict.log"
+  },
+  {
+    "file": "Mettapedia/GSLT/LanguageDef/BindingSignatureReificationControls.lean",
+    "exit_code": 0,
+    "seconds": 2.355673,
+    "log": "BindingSignatureReificationControls-strict.log"
+  },
+  {
+    "file": "Mettapedia/CategoryTheory/LocalSections.lean",
+    "exit_code": 0,
+    "seconds": 2.35665,
+    "log": "LocalSections-strict.log"
+  },
+  {
+    "file": "Mettapedia/CognitiveArchitecture/Consciousness/TraceAndImplementation.lean",
+    "exit_code": 0,
+    "seconds": 2.351795,
+    "log": "TraceAndImplementation-strict.log"
+  }
+]

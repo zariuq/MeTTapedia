@@ -57,8 +57,8 @@ open EquationRules (clausesOf clausesOf_spec LanguageOpenRows)
 open EquationRules.Controls (empty_dataRows eq_error_of_refusalOf constant)
 open Totality (WellFormed Compilable clausesOf_total)
 open WellFormedCheck (wellFormed_of_check compilable_iff_check)
-open TypedCorrespondenceModules (rho procSort ruleScope premiseBinders)
-open TypedCorrespondenceProcessCalculi (ProcChecks matchSorted_of_checks rho_valid)
+open TypedCorrespondenceModules (procSort)
+open Mettapedia.GSLT.Corpus (rho)
 
 /-- `{xs}`, a bag. -/
 def bag (items : List Pattern) : Pattern := .collection .hashBag items none
@@ -439,26 +439,10 @@ theorem unboundRest_not_wellFormed : clausesOf droppingUnbound [] = .error (.res
 
 /-! ## A well-formed, compilable calculus -/
 
-/-- **The ρ-calculus is well-formed**, read from its module source with its inferred sorts, decided by the checkers:
-`Comm` and `ParCong` match sorted at `Proc` over the closed contexts, and `QuoteDrop`, premise-free, with distinct
-declared names and the same rests on both sides, matches sorted at its typings. -/
-theorem rho_wellFormed : WellFormed [] rho := by
-  have checked : ∀ rule ∈ rho.rewrites, ProcChecks rho rule := by decide +kernel
-  have flows : ∀ rule ∈ rho.rewrites,
-      flowsFrom rule.left.freeFvarNames (restNames rule.left) rule.premises = true := by decide_cbv
-  have bound : ∀ rule ∈ rho.rewrites, ∀ entry ∈ instanceContext rule,
-      entry.1 ∈ rule.left.freeFvarNames ++ rule.premises.flatMap (LanguageDef.premiseProducedFvarNames []) := by
-    decide_cbv
-  have premiseFree : ∀ e ∈ rho.equations, e.premises = [] := by decide_cbv
-  have distinct : ∀ e ∈ rho.equations, (e.typeContext.map Prod.fst).Nodup := by decide_cbv
-  have restsSame : ∀ e ∈ rho.equations, restNames e.left = restNames e.right := by decide_cbv
-  refine ⟨rho_valid, fun rule member => ?_, fun equation member => ?_⟩
-  · obtain ⟨typed, premises, distinctRule, rests, -⟩ := checked rule member
-    exact ⟨⟨ruleScope rho rule procSort, procSort, matchSorted_of_checks typed
-      (fun premise inside => ⟨(premises premise inside).1, (premises premise inside).2.1⟩) distinctRule
-      (flows rule member) (bound rule member) rests⟩⟩
-  · exact ⟨fun raw => TypedEquations.orientationsMatchSorted_of_premiseFree raw (premiseFree equation member)
-      (distinct equation member) (restsSame equation member), fun _ => distinct equation member⟩
+/-- **The ρ-calculus is well-formed**, read from its module source with its inferred sorts, decided by the checker
+(`WellFormedCheck.wellFormed_of_check`): `Comm` and `ParCong` match sorted at `Proc` over the closed contexts, and
+`QuoteDrop` matches sorted at its typings. -/
+theorem rho_wellFormed : WellFormed [] rho := wellFormed_of_check (by decide_cbv)
 
 /-- **The compiler reads the ρ-calculus**, decided by the checker: its premises read canonical patterns, its rules are
 read by the capture convention, and `QuoteDrop` is typed forward at `Name` and binds its variable. -/

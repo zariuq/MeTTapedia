@@ -141,22 +141,19 @@ private theorem same_rewrite_validation (rule : RewriteRule) :
 private theorem combine_comm_equation_valid :
     LanguageDef.validateEquation wmStructuralLanguageDef combineCommEquation = [] := by
   simp only [LanguageDef.validateEquation, LanguageDef.validateRulePatterns,
-    LanguageDef.patternFvarNames, ← fvarNames_eq, ← binderNames_eq,
-    ← binderNamesList_eq]
+    LanguageDef.patternFvarNames]
   decide +kernel
 
 private theorem combine_assoc_equation_valid :
     LanguageDef.validateEquation wmStructuralLanguageDef combineAssocEquation = [] := by
   simp only [LanguageDef.validateEquation, LanguageDef.validateRulePatterns,
-    LanguageDef.patternFvarNames, ← fvarNames_eq, ← binderNames_eq,
-    ← binderNamesList_eq]
+    LanguageDef.patternFvarNames]
   decide +kernel
 
 private theorem combine_zero_equation_valid :
     LanguageDef.validateEquation wmStructuralLanguageDef combineZeroEquation = [] := by
   simp only [LanguageDef.validateEquation, LanguageDef.validateRulePatterns,
-    LanguageDef.patternFvarNames, ← fvarNames_eq, ← binderNames_eq,
-    ← binderNamesList_eq]
+    LanguageDef.patternFvarNames]
   decide +kernel
 
 private theorem structural_rule_in_contextual

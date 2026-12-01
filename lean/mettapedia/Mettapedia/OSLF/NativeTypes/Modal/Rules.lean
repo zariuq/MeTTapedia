@@ -74,7 +74,7 @@ def RelySatisfied {plan : Plan} (schema : Schema plan)
     lookup assignment name = some value ∧ A name value
 
 def Schema.matchedNames {plan : Plan} (schema : Schema plan) : List String :=
-  ((subtermAt schema.declaration.rule.left schema.position).map fvarNames).getD []
+  ((subtermAt schema.declaration.rule.left schema.position).map Pattern.freeFvarNames).getD []
 
 /-- The chosen inhabitant's matched variables stay in the ambient context.
 Only its rely inputs vary; the RHS still reads both sets of values. -/
@@ -83,7 +83,7 @@ def TypedRequest {plan : Plan} (schema : Schema plan)
   RelySatisfied schema A assignment ∧
     GeneralPremise.TypedAssignment (GeneralPlanEnvironment.environment plan) schema.context assignment ∧
     (∀ name ∈ schema.matchedNames, lookup assignment name = lookup anchor name) ∧
-    (∀ name ∈ (fvarNames schema.declaration.rule.left ++ fvarNames schema.declaration.rule.right),
+    (∀ name ∈ (schema.declaration.rule.left.freeFvarNames ++ schema.declaration.rule.right.freeFvarNames),
       ∃ value, lookup assignment name = some value)
 
 /-- A continuation is a family over assignments, not a predicate fixed before

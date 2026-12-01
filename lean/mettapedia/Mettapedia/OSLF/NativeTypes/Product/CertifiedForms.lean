@@ -9,7 +9,7 @@ import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CCSRepForms
 import Mettapedia.OSLF.NativeTypes.GeneratedLogic.RhoDriverReadingControls
 import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalRegionControls
 import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalUnwrapControls
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.LanguageEquality
+import Mettapedia.OSLF.MeTTaIL.Syntax
 import Mettapedia.OSLF.NativeTypes.GeneratedLogic.AmbientContextLabels
 
 /-!

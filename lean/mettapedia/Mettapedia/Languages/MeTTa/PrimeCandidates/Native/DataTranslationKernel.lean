@@ -340,7 +340,7 @@ theorem free_names_preserved (mapHead : String → String) (term : Pattern) :
   | hbvar => rfl
   | hfvar => rfl
   | happly head arguments inductionHypothesis =>
-      simp only [mapPattern, Pattern.freeFvarNames]
+      simp only [mapPattern, Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap]
       induction arguments with
       | nil => rfl
       | cons argument rest restIH =>
@@ -357,7 +357,7 @@ theorem free_names_preserved (mapHead : String → String) (term : Pattern) :
   | hsubst body replacement bodyIH replacementIH =>
       simp [mapPattern, Pattern.freeFvarNames, bodyIH, replacementIH]
   | hcollection kind elements rest inductionHypothesis =>
-      simp only [mapPattern, Pattern.freeFvarNames]
+      simp only [mapPattern, Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap]
       apply congrArg₂ (· ++ ·) ?_ rfl
       induction elements with
       | nil => rfl

@@ -34,89 +34,9 @@ theorem scopeOnly_terms :
     (wmExtVertexLanguageDef scopeOnlyVertex).terms =
       coreTerms ++ [forgetDecl] := rfl
 
-private def checkedLanguage : LanguageDef :=
-  LanguageDef.ofCore "WMCalculus"
-    ["State", "Query", "BinaryEvidence", "Scope"]
-    (coreTerms ++ [forgetDecl]) []
-    (coreRules ++ [ruleForgetOutside, ruleForgetIdempotent])
-
-private theorem checkedLanguage_eq :
-    wmExtVertexLanguageDef scopeOnlyVertex = checkedLanguage := rfl
-
-private theorem checked_evidenceAdd :
-    checkedLanguage.validateRewrite ruleEvidenceAdd = [] := by
-  simp only [LanguageDef.validateRewrite, LanguageDef.validateRulePatterns,
-    ruleEvidenceAdd, LanguageDef.patternFvarNames,
-    ← fvarNames_eq, ← binderNames_eq, ← binderNamesList_eq]
-  decide +kernel
-
-private theorem checked_revisionComm :
-    checkedLanguage.validateRewrite ruleRevisionComm = [] := by
-  simp only [LanguageDef.validateRewrite, LanguageDef.validateRulePatterns,
-    ruleRevisionComm, LanguageDef.patternFvarNames,
-    ← fvarNames_eq, ← binderNames_eq, ← binderNamesList_eq]
-  decide +kernel
-
-private theorem checked_revisionAssoc :
-    checkedLanguage.validateRewrite ruleRevisionAssoc = [] := by
-  simp only [LanguageDef.validateRewrite, LanguageDef.validateRulePatterns,
-    ruleRevisionAssoc, LanguageDef.patternFvarNames,
-    ← fvarNames_eq, ← binderNames_eq, ← binderNamesList_eq]
-  decide +kernel
-
-private theorem checked_combineComm :
-    checkedLanguage.validateRewrite ruleCombineComm = [] := by
-  simp only [LanguageDef.validateRewrite, LanguageDef.validateRulePatterns,
-    ruleCombineComm, LanguageDef.patternFvarNames,
-    ← fvarNames_eq, ← binderNames_eq, ← binderNamesList_eq]
-  decide +kernel
-
-private theorem checked_combineZero :
-    checkedLanguage.validateRewrite ruleCombineZero = [] := by
-  simp only [LanguageDef.validateRewrite, LanguageDef.validateRulePatterns,
-    ruleCombineZero, LanguageDef.patternFvarNames,
-    ← fvarNames_eq, ← binderNames_eq, ← binderNamesList_eq]
-  decide +kernel
-
-private theorem checked_forgetOutside :
-    checkedLanguage.validateRewrite ruleForgetOutside = [] := by
-  simp only [LanguageDef.validateRewrite, ruleForgetOutside,
-    List.append_eq_nil_iff, and_assoc]
-  refine ⟨?_, ?_, ?_, ?_, ?_⟩
-  all_goals try decide +kernel
-  simp only [LanguageDef.validateRulePatterns, LanguageDef.patternFvarNames,
-    ← fvarNames_eq, ← binderNames_eq, ← binderNamesList_eq,
-    LanguageDef.premisePatterns, LanguageDef.premiseFvarNames,
-    LanguageDef.premiseProducedFvarNames, LanguageDef.premiseForAllParams,
-    List.flatMap_cons, List.flatMap_nil, List.nil_append]
-  decide +kernel
-
-private theorem checked_forgetIdempotent :
-    checkedLanguage.validateRewrite ruleForgetIdempotent = [] := by
-  simp only [LanguageDef.validateRewrite, ruleForgetIdempotent,
-    List.append_eq_nil_iff, and_assoc]
-  refine ⟨?_, ?_, ?_, ?_, ?_⟩
-  all_goals try decide +kernel
-  simp only [LanguageDef.validateRulePatterns, LanguageDef.patternFvarNames,
-    ← fvarNames_eq, ← binderNames_eq, ← binderNamesList_eq]
-  decide +kernel
-
 theorem scopeOnly_validation :
     (wmExtVertexLanguageDef scopeOnlyVertex).validate = [] := by
-  rw [checkedLanguage_eq]
-  have coreRows : coreRules.flatMap (LanguageDef.validateRewrite checkedLanguage) = [] := by
-    simp only [coreRules, List.flatMap_cons, List.flatMap_nil,
-      checked_evidenceAdd, checked_revisionComm, checked_revisionAssoc,
-      checked_combineComm, checked_combineZero, List.nil_append]
-  rw [LanguageDef.validate]
-  simp only [List.append_eq_nil_iff, and_assoc]
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  all_goals try decide +kernel
-  change (coreRules ++ [ruleForgetOutside, ruleForgetIdempotent]).flatMap
-    (LanguageDef.validateRewrite checkedLanguage) = []
-  simp only [List.flatMap_append, coreRows, List.flatMap_cons,
-    checked_forgetOutside, checked_forgetIdempotent,
-    List.flatMap_nil, List.nil_append]
+  decide +kernel
 
 theorem scopeOnly_rewrites_checked :
     (wmExtVertexLanguageDef scopeOnlyVertex).rewrites.all

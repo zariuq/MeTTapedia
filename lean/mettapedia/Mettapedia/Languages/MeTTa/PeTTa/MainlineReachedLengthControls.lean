@@ -35,7 +35,7 @@ def freeMemory : Memory Sigma.scoped := ⟨#[.var identity none], #[]⟩
 def initialTail : FreeSpine Sigma :=
   FreeSpine.ofInspection collectionEncoding freeMemory 0 [] 0 identity rfl
 
-def openCall (name : String) : OpenCall Sigma := ⟨name, initialTail⟩
+def openCall (name : String) : OpenCall Sigma := ⟨name, initialTail, 0⟩
 
 def entry (registered : Bool) (arities : List Nat) : Callable :=
   ⟨registered, arities, false, fun _ => false, fun _ => false, false⟩

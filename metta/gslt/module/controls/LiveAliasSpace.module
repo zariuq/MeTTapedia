@@ -1,0 +1,32 @@
+Module LiveAliasSpace {
+  Theory Root() {
+    Empty Types { Key; Answer; }
+    Terms {
+      "Cold" . |- "cold" : Key;
+      "Chill" . |- "chill" : Key;
+      "Warm" . |- "warm" : Key;
+      "Solo" . |- "solo" : Key;
+      "Probe" . k:Key |- "probe" k : Answer;
+      "OldHit" . |- "old" : Answer;
+      "BaseHit" . |- "base" : Answer;
+      "NewHit" . |- "new" : Answer;
+      "Other" . |- "other" : Answer;
+    }
+    Equations { "Spelling" . |- "Chill"() = "Cold"(); }
+    Rewrites {
+      "WarmRule" . |- "Probe"("Warm"()) ~> "OldHit"();
+      "ColdRule" . |- "Probe"("Cold"()) ~> "BaseHit"();
+      "Unrelated" . |- "Probe"("Solo"()) ~> "Other"();
+    }
+  }
+  Theory TreeKeys() {
+    Empty Types { Tree; }
+    Terms {
+      "Z" . |- "z" : Tree;
+      "Pair" . a:Tree, b:Tree |- "pair" a b : Tree;
+      "Dup" . x:Tree |- "dup" x : Tree;
+    }
+    Equations { "Duplicate" . x:Tree |- "Dup"(x) = "Pair"(x,x); }
+  }
+  theory Root()
+}

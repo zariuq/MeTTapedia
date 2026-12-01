@@ -70,17 +70,7 @@ def finishRule : RewriteRule :=
 theorem language_rewrites : language.rewrites = [consumeRule, finishRule] := rfl
 
 theorem language_validates : language.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorAndRewrites
-  all_goals try decide +kernel
-  intro rule member
-  rw [language_rewrites] at member
-  simp only [List.mem_cons, List.mem_nil_iff, or_false] at member
-  rcases member with rfl | rfl
-  all_goals
-    simp +decide [LanguageDef.validateRewrite, language, quoted, consumeRule, finishRule,
-      LanguageDef.validatePatternConstructors, LanguageDef.validateRulePatterns,
-      LanguageDef.patternFvarNames, LanguageDef.patternBinderNames, Pattern.constructorRefs,
-      Pattern.constructorRefsList, Pattern.freeFvarNames, LanguageDef.typeNames]
+  decide +kernel
 
 theorem quoted_admitted : (admit? quoted).isSome = true := by
   apply (admit_isSome_iff quoted).mpr

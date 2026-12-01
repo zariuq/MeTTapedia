@@ -440,7 +440,7 @@ theorem pattern_covered {bound : List TypeExpr} {pattern : Pattern} {type : Type
       rcases List.mem_cons.mp occurs with rfl | occurs
       · exact declarations _ declared
       · exact arguments_covered arguments metadata declarations
-          (by simpa only [Pattern.freeFvarNames] using freeNames) name occurs
+          (by simpa only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap] using freeNames) name occurs
   | @lambda bound binder bodyPattern domain codomain body =>
       cases binder with
       | some name => simp [Pattern.hasCanonicalBinderMetadata] at metadata
@@ -466,14 +466,14 @@ theorem pattern_covered {bound : List TypeExpr} {pattern : Pattern} {type : Type
       · exact pattern_covered replacement replacementMetadata declarations
           (fun name member => freeNames name (List.mem_append_right _ member)) name inReplacement
   | collection elements =>
-      simp only [Pattern.freeFvarNames] at freeNames
+      simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap] at freeNames
       intro name occurs
       rcases List.mem_append.mp occurs with inElements | inRest
       · exact elements_covered elements metadata declarations
           (fun name member => freeNames name (List.mem_append_left _ member)) name inElements
       · exact freeNames name (List.mem_append_right _ inRest)
   | collectionConstructor _ _ elements =>
-      simp only [Pattern.freeFvarNames] at freeNames
+      simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap] at freeNames
       intro name occurs
       rcases List.mem_append.mp occurs with inElements | inRest
       · exact elements_covered elements metadata declarations

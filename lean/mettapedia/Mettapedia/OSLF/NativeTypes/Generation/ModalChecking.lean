@@ -77,13 +77,13 @@ theorem check_instance_rely_sound {generated : Generated} {schema : Schema gener
 
 def checkInstanceNames {generated : Generated} (schema : Schema generated.plan)
     (assignment : ScopedRuleMatching.Assignment) : Bool :=
-  (RedexPosition.fvarNames schema.declaration.rule.left ++
-    RedexPosition.fvarNames schema.declaration.rule.right).all fun name => (lookup assignment name).isSome
+  (schema.declaration.rule.left.freeFvarNames ++
+    schema.declaration.rule.right.freeFvarNames).all fun name => (lookup assignment name).isSome
 
 theorem check_instance_names_sound {generated : Generated} {schema : Schema generated.plan}
     {assignment : ScopedRuleMatching.Assignment} (checked : checkInstanceNames schema assignment = true) :
-    ∀ name ∈ (RedexPosition.fvarNames schema.declaration.rule.left ++
-      RedexPosition.fvarNames schema.declaration.rule.right), ∃ value, lookup assignment name = some value := by
+    ∀ name ∈ (schema.declaration.rule.left.freeFvarNames ++
+      schema.declaration.rule.right.freeFvarNames), ∃ value, lookup assignment name = some value := by
   intro name member
   exact Option.isSome_iff_exists.mp (List.all_eq_true.mp checked name member)
 

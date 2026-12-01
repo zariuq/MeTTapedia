@@ -1,0 +1,76 @@
+warning: Mettapedia/GSLT/Core/ControlInfluenceSeparation.lean:200:0: `AdvisoryReadout`: universes `uPolicy`, `uReadout`, `uResult` only occur together. This usually means there is a `max` expression in the type where none of these universes appear on their own.
+warning: Mettapedia/GSLT/Dynamics/ObservationDiscipline.lean:103:0: `ObservationDiscipline`: universes `uContainer`, `uValue` only occur together. This usually means there is a `max` expression in the type where none of these universes appear on their own.
+warning: Mettapedia/GSLT/Dynamics/ObservationDiscipline.lean:110:0: `GSLTObservation`: universes `u_2`, `u_3` only occur together. This usually means there is a `max` expression in the type where none of these universes appear on their own.
+warning: Mettapedia/GSLT/Dynamics/ObservationDiscipline.lean:115:0: `PresentedObservation`: universes `uContainer`, `uEvent`, `uValue` only occur together. This usually means there is a `max` expression in the type where none of these universes appear on their own.
+warning: Mettapedia/GSLT/Dynamics/ObservationPolicyFactorization.lean:172:2: Try this: 
+warning: Mettapedia/GSLT/Dynamics/ObservationPolicyFactorization.lean:191:2: Try this: 
+warning: Mettapedia/GSLT/Dynamics/CapabilityIndexedObservationArchitecture.lean:37:0: `CapabilityIndexedObservationArchitecture`: universes `uContainer`, `uEvent`, `uValue` only occur together. This usually means there is a `max` expression in the type where none of these universes appear on their own.
+warning: Mettapedia/GSLT/Dynamics/ObserverRelativeTransformationCrown.lean:457:0: `Requests`: universes `uActivationReceipt`, `uCompact`, `uPruningReceipt`, `uQuestion` only occur together. This usually means there is a `max` expression in the type where none of these universes appear on their own.
+warning: Mettapedia/OSLF/Framework/ConstructorFibration.lean:45:5: Ambiguous namespace `CategoryTheory`: it is interpreted as `_root_.Mettapedia.CategoryTheory` because this `open` occurs inside `namespace Mettapedia.OSLF.Framework.ConstructorFibration`, while `_root_.CategoryTheory` is silently not opened. Specify the namespace unambiguously, e.g. `_root_.Mettapedia.CategoryTheory`. The warning can sometimes also be addressed by moving the `open` outside of the surrounding `namespace`.
+warning: Mettapedia/OSLF/Framework/LanguageIndexedModalFunctor.lean:46:5: Ambiguous namespace `CategoryTheory`: it is interpreted as `_root_.Mettapedia.CategoryTheory` because this `open` occurs inside `namespace Mettapedia.OSLF.Framework.LanguageIndexedModalFunctor`, while `_root_.CategoryTheory` is silently not opened. Specify the namespace unambiguously, e.g. `_root_.Mettapedia.CategoryTheory`. The warning can sometimes also be addressed by moving the `open` outside of the surrounding `namespace`.
+warning: Mettapedia/OSLF/Framework/LanguageIndexedModalFunctor.lean:47:12: Ambiguous namespace `CategoryTheory`: it is interpreted as `_root_.Mettapedia.CategoryTheory` because this `open` occurs inside `namespace Mettapedia.OSLF.Framework.LanguageIndexedModalFunctor`, while `_root_.CategoryTheory` is silently not opened. Specify the namespace unambiguously, e.g. `_root_.Mettapedia.CategoryTheory`. The warning can sometimes also be addressed by moving the `open` outside of the surrounding `namespace`.
+warning: Mettapedia/OSLF/Framework/LanguageIndexedModalFunctor.lean:413:0: Definition `coverOfDiamondCommutation` is a proposition; use `theorem` instead of `def`
+warning: Mettapedia/OSLF/Framework/IndexedModalFunctor.lean:27:5: Ambiguous namespace `CategoryTheory`: it is interpreted as `_root_.Mettapedia.CategoryTheory` because this `open` occurs inside `namespace Mettapedia.OSLF.Framework.IndexedModalFunctor`, while `_root_.CategoryTheory` is silently not opened. Specify the namespace unambiguously, e.g. `_root_.Mettapedia.CategoryTheory`. The warning can sometimes also be addressed by moving the `open` outside of the surrounding `namespace`.
+warning: Mettapedia/OSLF/Framework/IndexedModalFunctor.lean:28:12: Ambiguous namespace `CategoryTheory`: it is interpreted as `_root_.Mettapedia.CategoryTheory` because this `open` occurs inside `namespace Mettapedia.OSLF.Framework.IndexedModalFunctor`, while `_root_.CategoryTheory` is silently not opened. Specify the namespace unambiguously, e.g. `_root_.Mettapedia.CategoryTheory`. The warning can sometimes also be addressed by moving the `open` outside of the surrounding `namespace`.
+warning: Mettapedia/PLN/Bridges/ProbabilityTheory/EvidenceNormalGamma.lean:33:0: 'Mathlib.Algebra.Order.GroupWithZero.Unbundled.Basic' has been deprecated: please replace this import by
+warning: Mettapedia/GSLT/Core/ReproducibleBuild.lean:298:0: Definition `toFactors` is a proposition; use `theorem` instead of `def`
+warning: Mettapedia/GSLT/ReproducibleBuild/TrajectoryReplay.lean:171:2: Try this: 
+warning: Mettapedia/Enactive/ProtectedFreedom.lean:50:0: `ExecutionDiscipline`: universes `uAuthority`, `uEvidence`, `uRevision`, `uSource` only occur together. This usually means there is a `max` expression in the type where none of these universes appear on their own.
+warning: Mettapedia/GSLT/Dynamics/ContextualCandidateValuation.lean:364:0: `AnnotationSchema`: universes `uChannel`, `uPayload` only occur together. This usually means there is a `max` expression in the type where none of these universes appear on their own.
+warning: Mettapedia/CognitiveArchitecture/MindAgentStoreAdmission.lean:111:0: Definition `accepted` is a proposition; use `theorem` instead of `def`
+warning: Mettapedia/GSLT/Dynamics/QueryRevision.lean:24:0: `Theory`: universes `uObservation`, `uQuery`, `uRevision`, `uWorld` only occur together. This usually means there is a `max` expression in the type where none of these universes appear on their own.
+warning: Mettapedia/GSLT/LanguageDef/CheckerAuthorityFamily.lean:23:0: `AuthorityFamily`: universes `uCertificate`, `uClaim` only occur together. This usually means there is a `max` expression in the type where none of these universes appear on their own.
+warning: Mettapedia/GSLT/LanguageDef/CheckerAuthorityFamily.lean:111:0: Definition `packedAuthorityProjection` is a proposition; use `theorem` instead of `def`
+warning: Mettapedia/GSLT/Dynamics/ParallelExecutionAuthority.lean:96:0: Definition `projection` is a proposition; use `theorem` instead of `def`
+warning: Mettapedia/GSLT/Dynamics/ParallelExecutionAuthority.lean:240:0: Definition `authorityProjection` is a proposition; use `theorem` instead of `def`
+warning: Mettapedia/GSLT/Core/AtomicCertifiedBatchFamily.lean:204:0: Definition `oldConflict` is a proposition; use `theorem` instead of `def`
+warning: Mettapedia/Cybernetics/ApproximateGeometricVisibility.lean:84:0: Definition `toExactOfZero` is a proposition; use `theorem` instead of `def`
+warning: Mettapedia/GSLT/Dynamics/SemanticPhysicalRouteBinding.lean:102:0: Definition `history` is a proposition; use `theorem` instead of `def`
+warning: Mettapedia/GSLT/Dynamics/SemanticPhysicalRouteBinding.lean:398:0: Definition `projection` is a proposition; use `theorem` instead of `def`
+warning: Mettapedia/GSLT/Dynamics/SemanticPhysicalRouteBinding.lean:437:0: Definition `combinedProjection` is a proposition; use `theorem` instead of `def`
+warning: Mettapedia/GSLT/Dynamics/IndexedQueryRevision.lean:217:0: `QueryableTheory`: universes `uObservation`, `uQuery`, `uRevision`, `uWorld` only occur together. This usually means there is a `max` expression in the type where none of these universes appear on their own.
+warning: Mettapedia/GSLT/Dynamics/IndexedQueryRevision.lean:232:0: `ExactQueryableTheory`: universes `uObservation`, `uQuery`, `uRevision`, `uWorld` only occur together. This usually means there is a `max` expression in the type where none of these universes appear on their own.
+warning: Mettapedia/GSLT/Dynamics/IndexedQueryRevision.lean:286:0: `Diagram`: universes `u_1`, `u_2`, `u_3`, `u_4` only occur together. This usually means there is a `max` expression in the type where none of these universes appear on their own.
+warning: Mettapedia/GSLT/Dynamics/IndexedQueryRevision.lean:291:0: `ExactDiagram`: universes `u_1`, `u_2`, `u_3`, `u_4` only occur together. This usually means there is a `max` expression in the type where none of these universes appear on their own.
+warning: Mettapedia/GSLT/Dynamics/IndexedQueryRevision.lean:333:0: Definition `revisionSemanticStep` is a proposition; use `theorem` instead of `def`
+warning: Mettapedia/GSLT/LanguageDef/IndexedCheckerOperational.lean:358:4: Try this: 
+warning: Mettapedia/GSLT/LanguageDef/IndexedCheckerOperational.lean:386:4: Try this: 
+warning: Mettapedia/GSLT/LanguageDef/IndexedCheckerOperational.lean:426:4: Try this: 
+warning: Mettapedia/GSLT/LanguageDef/IndexedCheckerOperational.lean:410:0: Definition `pushforwardLift_isStronglyCartesian` is a proposition; use `theorem` instead of `def`
+warning: Mettapedia/GSLT/LanguageDef/IndexedCheckerOperational.lean:485:2: Try this: 
+warning: Mettapedia/GSLT/LanguageDef/IndexedCheckerOperational.lean:487:2: Try this: 
+warning: Mettapedia/GSLT/LanguageDef/IndexedCheckerOperational.lean:519:4: Try this: 
+warning: Mettapedia/GSLT/LanguageDef/IndexedCheckerOperational.lean:594:2: Try this: 
+warning: Mettapedia/GSLT/LanguageDef/IndexedCheckerOperational.lean:596:2: Try this: 
+warning: Mettapedia/GSLT/LanguageDef/IndexedCheckerOperational.lean:628:6: Try this: 
+warning: Mettapedia/GSLT/LanguageDef/IndexedCheckerOperational.lean:642:6: Try this: 
+warning: Mettapedia/GSLT/LanguageDef/CertificateGSLTAmbient.lean:51:0: Definition `truncate` is a proposition; use `theorem` instead of `def`
+warning: Mettapedia/GSLT/LanguageDef/CertificateGSLTCheckerCapabilities.lean:228:0: Definition `recurrentChecker_authorityProjection` is a proposition; use `theorem` instead of `def`
+warning: Mettapedia/GSLT/Core/AtomicDeferredDisposition.lean:431:0: Definition `conflict` is a proposition; use `theorem` instead of `def`
+warning: Mettapedia/GSLT/ReproducibleBuild/RecursiveVerifiability.lean:229:0: Definition `mapDependencyDischarge` is a proposition; use `theorem` instead of `def`
+warning: Mettapedia/CognitiveArchitecture/ProblemSolvingMethods.lean:28:0: `Registry`: universes `uAdmission`, `uRealization` only occur together. This usually means there is a `max` expression in the type where none of these universes appear on their own.
+warning: Mettapedia/CognitiveArchitecture/ProblemSolvingMethods.lean:89:0: `ReferenceMachineFamily`: universes `uAdmission`, `uRealization` only occur together. This usually means there is a `max` expression in the type where none of these universes appear on their own.
+warning: Mettapedia/CognitiveArchitecture/ProblemSolvingMethods.lean:108:0: `MultiMachineMemory`: universes `uAdmission`, `uRealization` only occur together. This usually means there is a `max` expression in the type where none of these universes appear on their own.
+warning: Mettapedia/CognitiveArchitecture/Values/MetaValues.lean:169:60: This simp argument is unused:
+warning: Mettapedia/CognitiveArchitecture/Agent/PatienthoodWellbeing.lean:30:0: `WellbeingJudgment`: universes `uEvidence`, `uValue` only occur together. This usually means there is a `max` expression in the type where none of these universes appear on their own.
+warning: Mettapedia/CognitiveArchitecture/MindAgentServiceScheduling.lean:262:0: Definition `recurrentProviderCoverage` is a proposition; use `theorem` instead of `def`
+warning: Mettapedia/CognitiveArchitecture/TriggeredMindAgentSpace.lean:233:0: Definition `serviceTriggerCoverage` is a proposition; use `theorem` instead of `def`
+warning: Mettapedia/CognitiveArchitecture/TriggeredMindAgentSpace.lean:251:0: Definition `generatedSelection` is a proposition; use `theorem` instead of `def`
+warning: Mettapedia/CognitiveArchitecture/ForegroundChainingPremiseService.lean:96:0: Definition `selectionAuthorizationAt` is a proposition; use `theorem` instead of `def`
+warning: Mettapedia/CognitiveArchitecture/ForegroundChainingPremiseService.lean:204:0: Definition `storeAdmission` is a proposition; use `theorem` instead of `def`
+warning: Mettapedia/CognitiveArchitecture/AtomicForegroundBackgroundWave.lean:81:0: Definition `staleConflict` is a proposition; use `theorem` instead of `def`
+warning: Mettapedia/CognitiveArchitecture/AtomicForegroundBackgroundWave.lean:129:0: Definition `oldProposalConflict` is a proposition; use `theorem` instead of `def`
+warning: Mettapedia/CognitiveArchitecture/ProtectedMindAgentWave.lean:53:0: Definition `visible` is a proposition; use `theorem` instead of `def`
+warning: Mettapedia/CognitiveArchitecture/ProtectedForegroundBackgroundCheckedArticle.lean:106:0: Definition `bindingProjection` is a proposition; use `theorem` instead of `def`
+warning: Mettapedia/CognitiveArchitecture/ProtectedForegroundBackgroundCheckedArticle.lean:138:0: Definition `progressProjection` is a proposition; use `theorem` instead of `def`
+warning: Mettapedia/CognitiveArchitecture/ProtectedForegroundBackgroundCheckedArticle.lean:161:0: Definition `boundProjection` is a proposition; use `theorem` instead of `def`
+warning: Mettapedia/CognitiveArchitecture/ProtectedForegroundBackgroundCheckedArticle.lean:181:0: Definition `protectedProjection` is a proposition; use `theorem` instead of `def`
+warning: Mettapedia/CognitiveArchitecture/ProtectedForegroundBackgroundCheckedArticle.lean:228:4: This simp argument is unused:
+warning: Mettapedia/CognitiveArchitecture/TriggeredOccurrenceRouteRealization.lean:244:4: This simp argument is unused:
+warning: Mettapedia/CognitiveArchitecture/RecurrentMindAgentPortfolio.lean:201:0: Definition `generatedSelection` is a proposition; use `theorem` instead of `def`
+warning: Mettapedia/CognitiveArchitecture/RecurrentMindAgentPortfolio.lean:230:0: Definition `portfolioTriggerCoverage` is a proposition; use `theorem` instead of `def`
+warning: Mettapedia/CognitiveArchitecture/RecurrentParallelMindAgentWave.lean:198:0: Definition `portfolioLocalValidity` is a proposition; use `theorem` instead of `def`
+warning: Mettapedia/CognitiveArchitecture/AtomicRecurrentMindAgentWave.lean:95:0: Definition `staleConflict` is a proposition; use `theorem` instead of `def`
+warning: Mettapedia/CognitiveArchitecture/AtomicRecurrentMindAgentWave.lean:174:0: Definition `changedOldConflict` is a proposition; use `theorem` instead of `def`
+warning: Mettapedia/CognitiveArchitecture/AtomicRecurrentMindAgentWave.lean:218:0: Definition `familyConflict` is a proposition; use `theorem` instead of `def`
+warning: Mettapedia/CognitiveArchitecture/RecurringValuedCostedPremiseService.lean:65:0: Definition `portfolioLocalValidity` is a proposition; use `theorem` instead of `def`

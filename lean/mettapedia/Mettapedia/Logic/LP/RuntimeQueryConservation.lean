@@ -1270,6 +1270,19 @@ theorem stepCore_conserves [DecidableEq sigma.scoped.vars]
                 mapStepResult]
           | termTest address test =>
               cases hMode : test.mode with
+              | acyclic expected =>
+                  cases hCycle : termAcyclic memory.heap address with
+                  | error error =>
+                      cases hCleanup : memory.restorePreserving heapFloor checkpoint <;>
+                        simp [mapDispatchAction, dispatchActionStep,
+                          termTestStep, mapState, mapControl, mapPhase,
+                          mapReturnFrame, mapStepResult, failWith, closeMemory,
+                          hMode, hCycle, hCleanup]
+                  | ok actual =>
+                      cases actual <;> cases expected <;>
+                        simp [mapDispatchAction, dispatchActionStep,
+                          termTestStep, mapState, mapControl, mapPhase,
+                          mapReturnFrame, mapStepResult, hMode, hCycle]
               | properList encoding =>
                   cases hList : termProperList encoding memory.heap address with
                   | error error =>

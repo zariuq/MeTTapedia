@@ -201,8 +201,9 @@ theorem leftReifiedFrame :
         .apply rhoReflectivePresentation.quoteConstructor
           [.apply rhoReflectivePresentation.dropConstructor
             [.fvar (leftEnv.atomName leftSlot)]] := by
-    simp [Pattern.renameFVars, CostStaticAtomEnvironment.reifyName,
-      leftSlot_selected, rhoReflectivePresentation]
+    simp only [CostStaticAtomEnvironment.reify_eq_renameFVars, Pattern.renameFVars, List.map_cons,
+      List.map_nil, CostStaticAtomEnvironment.reifyName_of_slotOfName?_eq_some leftEnv leftSlot_selected]
+    rfl
   exact (leftViewPair.2.node.reifiedSourceFrame_pattern _).trans
     ((congrArg leftEnv.reify leftSkeleton_shape).trans spineReify)
 
@@ -673,8 +674,9 @@ theorem mRightReifiedFrame :
         .apply rhoReflectivePresentation.quoteConstructor
           [.apply rhoReflectivePresentation.dropConstructor
             [.fvar (mRightEnv.atomName mRightSlot)]] := by
-    simp [Pattern.renameFVars, CostStaticAtomEnvironment.reifyName,
-      mRightSlot_selected, rhoReflectivePresentation]
+    simp only [CostStaticAtomEnvironment.reify_eq_renameFVars, Pattern.renameFVars, List.map_cons,
+      List.map_nil, CostStaticAtomEnvironment.reifyName_of_slotOfName?_eq_some mRightEnv mRightSlot_selected]
+    rfl
   exact (mRightViewPair.2.node.reifiedSourceFrame_pattern _).trans
     ((congrArg mRightEnv.reify mRightSkeleton_shape).trans spineReify)
 

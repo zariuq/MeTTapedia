@@ -1,5 +1,7 @@
 import Mettapedia.GSLT.Compilation.Uniform.TypedEquations
 import Mettapedia.GSLT.Compilation.Uniform.TotalityControls
+import Mettapedia.GSLT.Compilation.Uniform.CompiledGSLT
+import Mettapedia.OSLF.MeTTaIL.CoreLanguageDef
 
 /-!
 # The compiled run modulo the equations: the ρ-calculus and CCS
@@ -8,21 +10,18 @@ The uniform compiler compiles a presentation's grammar, rules and equations into
 a term at a place by a step, or by an equation step at a place inside the term (`TypedEquations.compiledMove_iff`). On
 the authored ρ-calculus, compiled as `clausesOf rho []`, the run is exactly the sorted GSLT of ρ at the processes: its
 steps modulo its structural congruence, the equation `QuoteDrop` (`@(*N) = N`, at names) and the laws of parallel
-composition. On CCS it is the sorted GSLT of its canonical presentation, which the compiler reads; the reference step
-reads a presentation only through its rules (`step_iff_of_rewrites`), so CCS and its canonical presentation take the
-same steps.
+composition. On CCS it is the sorted GSLT of CCS with the declarations of its core rows, its restriction exchange read
+as the exchange of its two binders; the reference step reads a presentation only through its rules
+(`step_iff_of_rewrites`), so CCS and the presentation the compiler reads take the same steps.
 
-* **The instance.** ρ types its redexes at the processes (`TypedCorrespondenceProcessCalculi.rho_typesRedexesOn`);
-  `QuoteDrop` is read plainly (`rho_readPlainly`), so it is read on object terms there and chooses no name; and the one
-  binder of ρ, the name a receive binds, is of no collection type, so the contexts with no variable of a collection
-  type are closed under the binders of every place (`rho_bindersClosed`). `QuoteDrop` fires at places of sort `Name`
-  inside processes; the place's sort need not be one at which the steps are read.
-* **The theorem** (`rho_compiledGSLT`). From the row of a process, in a context with no variable of a collection type,
-  the compiled run moves exactly to the rows of the processes that a sorted step or a sorted equation step either way
-  reaches; and the run reaches the row of a process `t` from that of `s` exactly when `t` is reachable from `s` in the
-  sorted GSLT of ρ at the processes, its rewrites followed by an equivalence of its equations. ρ is well-formed and
-  compilable, so the reachability also follows from totality (`rho_wellFormed_reach`, by
-  `Totality.wellFormed_reach_iff`).
+* **The theorem** (`rho_compiledGSLT`), a corollary of the checks (`CompiledGSLT.compile_correct`). ρ's binders carry
+  no display names, so the compiler reads ρ itself (`Corpus.rho_canonical`), and ρ passes the checks at the processes:
+  `QuoteDrop` fires at places of sort `Name` inside processes, and the place's sort need not be one at which the steps
+  are read. From the row of a process, in a context with no variable of a collection type, the compiled run moves
+  exactly to the rows of the processes that a sorted step or a sorted equation step either way reaches; the run reaches
+  the row of a process `t` from that of `s` exactly when `t` is reachable from `s` in the sorted GSLT of ρ at the
+  processes, its rewrites followed by an equivalence of its equations; and on the transform step the run of the
+  compiler's output corresponds to the sorted GSLT.
 
 **Positive: communication modulo `QuoteDrop`.** `{@(*@0)?.0, @0!(0)}` receives on `@(*@0)` and sends on `@0`, names
 equal only modulo `QuoteDrop`. In the sorted GSLT it rewrites to `{0}`, and the compiled run reaches the row of `{0}`
@@ -37,15 +36,20 @@ process equal to it modulo the equations communicates, so the run reaches only t
 (`rho_untyped_at_nameBags`), so the per-sort statements exclude that sort. In ρ with the step `@(*n) ~> n` of names,
 the raw step from the bag of names `{@(*@0)}` to `{@0}` binds the process variable of `ParCong` to a name: it is no
 sorted step, the bag is no process, and the compiled run from the row of any process never reaches its row
-(`dropBag_excluded`), as the run passes only through rows of processes (`TypedEquations.compiledReach_rows`).
+(`dropBag_excluded`), as the run passes only through rows of processes (`CompiledGSLT.RunsAsSortedGSLT.reached_rows`).
 
-**CCS** (`ccs_compiledGSLT`). The compiler refuses the authored equations of CCS at the restriction exchange, whose
-binders carry display names (`ccs_refused`), and compiles its canonical presentation, which has the authored grammar and
-rules (`ccsCanonical_authored`, `ccs_step_iff`). Its four equations are read plainly, and the run is the sorted GSLT at
-the processes. The restriction exchange is read by the capture convention there: its erased sides are one pattern
-(`ccs_exchange_capture`). **Positive:** no step leaves `ν a. {ν x. a.0, ~a.0}`; scope extrusion makes it
-`ν a. ν x. {a.0, ~a.0}`, which reacts, and the run reaches the reduct (`extrusion_reacts`). **Negative:** `{a.0, ~b.0}`
-over two names takes no step (`apartGuards_no_step`).
+**CCS** (`ccs_compiledGSLT`). Read by the capture convention, as a row without a declaration is, the restriction
+exchange `ν x0. ν x1. P = ν x1. ν x0. P` relates a process only to itself: its erased sides are one pattern. CCS's core
+reads a declaration for every row from its binder
+names (`ccsCore`); every one but the exchange's is the capture convention, so with the canonical declarations of its
+core rows (`CoreReduction.withCoreDeclarations`) only the exchange carries one, the swap of the two binders of `P`
+(`ccsDeclaredCanonical_declarations`). That presentation has the authored grammar and rules
+(`ccsDeclaredCanonical_authored`, `ccs_step_iff`) and passes the checks at the processes; its run is the sorted GSLT
+at the processes modulo the four equations, the exchange read as the swap. The compiler refuses the authored
+equations, whose binders carry display names, at the exchange (`ccs_refused`). **Positive:** no step leaves
+`ν a. {ν x. a.0, ~a.0}`; scope extrusion makes it `ν a. ν x. {a.0, ~a.0}`, which reacts, and the run reaches the reduct
+(`extrusion_reacts`). **Negative:** `{a.0, ~b.0}` over two names takes no step (`apartGuards_no_step`). The controls of
+the exchange itself are in `DeclaredCalculiControls`.
 -/
 
 set_option autoImplicit false
@@ -68,18 +72,26 @@ open Mettapedia.OSLF.MeTTaIL.Substitution (noExplicitSubst)
 open Mettapedia.GSLT.LanguageDef.WellSorted
 open Mettapedia.GSLT.LanguageDef.SortedRewriting
 open Mettapedia.GSLT.LanguageDef.EquationSemantics (BinderScope SortedEquationInstance SortedEquationContextStep
-  representationCompatible_of_not_binder)
+  representationCompatible_of_not_binder readsRaw)
 open Mettapedia.GSLT.LanguageDef.EquationSortInference (orientationScope)
+open Mettapedia.GSLT.IndexedOperational (OperationalCorrespondence)
+open Mettapedia.OSLF.Framework.GSLTTypeSynthesis (equalityGSLT)
 open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NamesOnTheStep (Expr)
-open DemandTransformation (Moves)
+open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ComputedConditions (relationGraph
+  programSystem specialized rows)
+open DemandTransformation (Moves runRules)
 open DemandRules (premiseRelations freeNames)
 open EquationRules (clausesOf moves placeRow)
 open TypedEquations
 open TypedCorrespondenceControls (empty_rows empty_builtinRows)
-open TypedCorrespondenceModules (rho procSort nameSort nameBag parCong parCong_matches_names)
-open TypedCorrespondenceProcessCalculi (rho_valid rho_choice rho_aligned rho_typesRedexesOn rho_typesRedexesAt
-  nameZero exchange quotedDrop dropBag rhoNames rhoNames_valid rhoNames_choice rhoNames_aligned
-  rhoNames_typesRedexesOn dropBag_raw_step dropBag_no_sortedStep typesRedexesOn_proc ccs ccs_aligned)
+open TypedCorrespondenceModules (procSort nameSort nameBag parCong parCong_matches_names)
+open TypedCorrespondenceProcessCalculi (rho_valid rho_choice rho_typesRedexesAt nameZero exchange quotedDrop dropBag
+  rhoNames rhoNames_aligned
+  dropBag_raw_step dropBag_no_sortedStep ccs_aligned)
+open Mettapedia.GSLT.Corpus (rho rho_canonical ccs)
+open CompiledGSLT (RunsAsSortedGSLT compile_correct)
+open Mettapedia.OSLF.MeTTaIL.CoreReduction (withCoreDeclarations)
+open Mettapedia.OSLF.MeTTaIL.CaptureBindingSpec (canonicalDeclaration)
 open scoped Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
 
 /-! ## Terms that take no step, and steps that read only the rules -/
@@ -209,61 +221,10 @@ theorem binderBody_typed {language : LanguageDef} {label : String} {domain codom
 
 /-! ## ρ modulo `QuoteDrop` -/
 
-/-- **`QuoteDrop`, ρ's one equation, is read plainly**: aligned both ways, premise-free, with one name on both sides
-and no rest. -/
-theorem rho_readPlainly : ∀ e ∈ rho.equations, EquationReadPlainly e := by decide_cbv
-
-/-- **ρ reads its equation on object terms at the processes**, over the contexts with no variable of a collection
-type. -/
-theorem rho_onObjects : EquationsOnObjects [] rho (collectionFreeContexts FreeTypeContext.empty) {procSort} :=
-  onObjects_of_readPlainly rho_readPlainly
-
-/-- **The binders of ρ are of no collection type**: a receive binds a name. So the contexts with no variable of a
-collection type are closed under the binders of every place of a process. -/
-theorem rho_bindersClosed : BindersClosed rho procSort (collectionFreeContexts FreeTypeContext.empty) :=
-  bindersClosed_collectionFree (by decide_cbv)
-
-/-- **The compiled run of ρ is its sorted GSLT at the processes.** ρ compiles, with its equation `QuoteDrop`; in every
-context with no variable of a collection type, a move of the compiled run from the row of a process is exactly a move
-of the sorted GSLT, a sorted step or a sorted equation step either way, to the row of a process; and the run reaches the
-row of a process `t` from the row of a process `s` exactly when the rewrites of the sorted GSLT reach from `s` a process
-equivalent to `t` modulo its equations. -/
-theorem rho_compiledGSLT : ∃ program, clausesOf rho [] = .ok program ∧
-    ∀ {bound : List TypeExpr}, bound ∈ collectionFreeContexts FreeTypeContext.empty →
-      (∀ (s : ObjectTerm rho bound procSort) (w : Expr),
-        Moves (premiseRelations RelationEnv.empty rho) program moves (placeRow bound procSort s.1) w ↔
-          ∃ t : ObjectTerm rho bound procSort, w = placeRow bound procSort t.1 ∧
-            ObjectMove RelationEnv.empty rho bound procSort s t) ∧
-      ∀ s t : ObjectTerm rho bound procSort,
-        Relation.ReflTransGen (Moves (premiseRelations RelationEnv.empty rho) program moves)
-            (placeRow bound procSort s.1) (placeRow bound procSort t.1) ↔
-          ∃ u, Relation.ReflTransGen (objectGSLT (engineBasePremises RelationEnv.empty) rho bound procSort).Step s u ∧
-            (objectEquations (engineBasePremises RelationEnv.empty) rho bound procSort).r u t := by
-  obtain ⟨program, computed⟩ : ∃ program, clausesOf rho [] = .ok program := ⟨_, rfl⟩
-  exact ⟨program, computed, fun inContext =>
-    ⟨fun _ _ => compiledMove_iff (signatures := []) rho_valid rho_choice rho_aligned (empty_rows _ _)
-        (empty_builtinRows _ _) (EquationRules.Controls.empty_dataRows _) rho_typesRedexesOn rho_onObjects
-        (suppliesChoices_of_readPlainly rho_readPlainly []) computed inContext (Set.mem_singleton _)
-        rho_bindersClosed,
-      fun _ _ => compiledReach_iff (signatures := []) rho_valid rho_choice rho_aligned (empty_rows _ _)
-        (empty_builtinRows _ _) (EquationRules.Controls.empty_dataRows _) rho_typesRedexesOn rho_onObjects
-        (suppliesChoices_of_readPlainly rho_readPlainly []) computed inContext (Set.mem_singleton _)
-        rho_bindersClosed⟩⟩
-
-/-- **Totality gives ρ's reachability theorem**: ρ is well-formed and compilable (`TotalityControls.rho_wellFormed`,
-`TotalityControls.rho_compilable`), so its clauses are computed, and reachability by its run is reachability in its
-sorted GSLT, at the processes (`Totality.wellFormed_reach_iff`). -/
-theorem rho_wellFormed_reach : ∃ program, clausesOf rho [] = .ok program ∧
-    ∀ {bound : List TypeExpr} {type : TypeExpr}, bound ∈ collectionFreeContexts FreeTypeContext.empty →
-      type ∈ ({procSort} : Set TypeExpr) → BindersClosed rho type (collectionFreeContexts FreeTypeContext.empty) →
-      ∀ {s t : ObjectTerm rho bound type},
-        Relation.ReflTransGen (Moves (premiseRelations RelationEnv.empty rho) program moves)
-            (placeRow bound type s.1) (placeRow bound type t.1) ↔
-          ∃ u, Relation.ReflTransGen (objectGSLT (engineBasePremises RelationEnv.empty) rho bound type).Step s u ∧
-            (objectEquations (engineBasePremises RelationEnv.empty) rho bound type).r u t :=
-  Totality.wellFormed_reach_iff (signatures := []) TotalityControls.rho_wellFormed TotalityControls.rho_compilable
-    rho_choice rho_aligned (empty_rows _ _) (empty_builtinRows _ _) (EquationRules.Controls.empty_dataRows _)
-    rho_typesRedexesOn rho_onObjects (suppliesChoices_of_readPlainly rho_readPlainly [])
+/-- **The compiled run of ρ is its sorted GSLT at the processes**, a corollary of the checks
+(`CompiledGSLT.compile_correct`): the compiler reads ρ itself, which passes the checks at `Proc`. -/
+theorem rho_compiledGSLT : RunsAsSortedGSLT RelationEnv.empty rho rho procSort [] :=
+  compile_correct rho_canonical (by decide_cbv) (empty_rows _ _) (EquationRules.Controls.empty_dataRows _)
 
 /-! ## Positive: communication modulo `QuoteDrop` -/
 
@@ -364,8 +325,8 @@ theorem quoteDrop_communicates : ∃ program, clausesOf rho [] = .ok program ∧
       (placeRow [] procSort communicated) ∧
     Relation.ReflTransGen (Moves (premiseRelations RelationEnv.empty rho) program moves)
       (placeRow [] procSort droppedExchange) (placeRow [] procSort communicated) := by
-  obtain ⟨program, computed, compiled⟩ := rho_compiledGSLT
-  obtain ⟨move, reach⟩ := compiled nil_mem_collectionFreeContexts_empty
+  obtain ⟨program, computed, -, compiled⟩ := rho_compiledGSLT
+  obtain ⟨move, reach, -⟩ := compiled nil_mem_collectionFreeContexts_empty
   have rewritten : (objectGSLT (engineBasePremises RelationEnv.empty) rho [] procSort).Step droppedObject
       communicatedObject :=
     ⟨exchangeObject, communicatedObject, Relation.EqvGen.rel _ _ channel_step, exchange_sortedStep,
@@ -411,7 +372,7 @@ theorem apartExchange_no_step :
   have noStep : ∀ type t,
       ¬ SortedStep (engineBasePremises RelationEnv.empty) rho FreeTypeContext.empty [] type apartExchange t :=
     fun _ _ => no_sortedStep_of_rewriteAt apartExchange_rewriteAt
-  obtain ⟨program, computed, compiled⟩ := rho_compiledGSLT
+  obtain ⟨program, computed, -, compiled⟩ := rho_compiledGSLT
   refine ⟨object, noStep, program, computed, fun w moved => ?_⟩
   obtain ⟨t, rfl, stepped | equated⟩ := ((compiled nil_mem_collectionFreeContexts_empty).1 ⟨_, object⟩ w).mp moved
   · exact absurd stepped (noStep _ _)
@@ -441,110 +402,75 @@ theorem dropBag_excluded : ∃ program, clausesOf rhoNames [] = .ok program ∧
     ∀ s : ObjectTerm rhoNames [] procSort,
       ¬ Relation.ReflTransGen (Moves (premiseRelations RelationEnv.empty rhoNames) program moves)
         (placeRow [] procSort s.1) (placeRow [] procSort dropBag) := by
-  obtain ⟨program, computed⟩ : ∃ program, clausesOf rhoNames [] = .ok program := ⟨_, rfl⟩
+  obtain ⟨program, computed, -, compiled⟩ : RunsAsSortedGSLT RelationEnv.empty rhoNames rhoNames procSort [] :=
+    compile_correct (by decide_cbv) (by decide_cbv) (empty_rows _ _) (EquationRules.Controls.empty_dataRows _)
   have notProcess : ¬ OpenPatternWellSorted rhoNames FreeTypeContext.empty [] procSort dropBag := by
     intro typed
     have checked := checkOpenPatternWellSorted_complete typed
     revert checked
     decide +kernel
   refine ⟨program, computed, notProcess, dropBag_raw_step.2.1, dropBag_no_sortedStep, fun s reached => ?_⟩
-  obtain ⟨u, same, -⟩ := compiledReach_rows (signatures := []) rhoNames_valid rhoNames_choice rhoNames_aligned
-    (empty_rows _ _) (empty_builtinRows _ _) (EquationRules.Controls.empty_dataRows _) rhoNames_typesRedexesOn
-    (onObjects_of_readPlainly rho_readPlainly) (suppliesChoices_of_readPlainly rho_readPlainly []) computed
-    nil_mem_collectionFreeContexts_empty (Set.mem_singleton _) (bindersClosed_collectionFree (by decide_cbv)) reached
+  obtain ⟨u, same, -⟩ := RunsAsSortedGSLT.reached_rows (compiled nil_mem_collectionFreeContexts_empty).1 reached
   obtain ⟨-, -, sameTerm⟩ := EquationRules.placeRow_inj same
   exact notProcess (by rw [sameTerm]; exact u.2)
 
-/-! ## CCS modulo its structural congruence -/
+/-! ## CCS modulo its structural congruence, its restriction exchange under its declaration -/
 
-/-- **The canonical presentation of CCS**: the authored one with its binders' display names erased, the presentation
-the compiler reads (`EquationRules.compile`). -/
-def ccsCanonical : LanguageDef := module_language_view% (some ccs.eraseBinderMetadata)
+/-- **CCS's core**: its rows, each with the binding declaration its binder names give. -/
+def ccsCore : LanguageDef := module_language_view% (ccs.toCore.toOption.map (·.language))
 
-theorem ccs_canonical : ccs.eraseBinderMetadata = ccsCanonical := by decide_cbv
+theorem ccsCore_reduced : ccs.toCore.toOption.map (·.language) = some ccsCore := by decide_cbv
 
-/-- **The canonical presentation has the authored grammar and rules**; only its equations' binders lose their display
-names. -/
-theorem ccsCanonical_authored : ccsCanonical.terms = ccs.terms ∧ ccsCanonical.rewrites = ccs.rewrites := by
+/-- **The canonical declarations of CCS's core rows**: the core gives every row a declaration, and every one but the
+exchange's is the capture convention, so only the exchange keeps its declaration. -/
+theorem ccsCore_canonical : ∀ e ∈ ccsCore.equations, e.bindings.isSome = true ∧
+    canonicalDeclaration (orientedRule e .forward) = if e.name = "RestrictionExchange@0" then e.bindings else none := by
+  decide_cbv
+
+/-- **The canonical presentation of CCS, its equations carrying the declarations of its core rows**, the one the
+compiler reads (`EquationRules.compile`): each equation carries the canonical declaration of its core row
+(`CoreReduction.withCoreDeclarations`), and the binders no display names. -/
+def ccsDeclaredCanonical : LanguageDef :=
+  module_language_view% (some (withCoreDeclarations ccs ccsCore).eraseBinderMetadata)
+
+theorem ccs_coreDeclarations_canonical :
+    (withCoreDeclarations ccs ccsCore).eraseBinderMetadata = ccsDeclaredCanonical := by
+  decide_cbv
+
+/-- **The canonical presentation has the authored grammar and rules.** -/
+theorem ccsDeclaredCanonical_authored :
+    ccsDeclaredCanonical.terms = ccs.terms ∧ ccsDeclaredCanonical.rewrites = ccs.rewrites := by
   decide +kernel
 
-/-- **The reference steps of CCS are those of its canonical presentation**, which has the same rules. -/
+/-- **The reference steps of CCS are those of the presentation the compiler reads**, which has the same rules. -/
 theorem ccs_step_iff {source target : Pattern} :
-    Step RelationEnv.empty ccs source target ↔ Step RelationEnv.empty ccsCanonical source target :=
-  step_iff_of_rewrites RelationEnv.empty ccsCanonical_authored.2.symm ccs_aligned
+    Step RelationEnv.empty ccs source target ↔ Step RelationEnv.empty ccsDeclaredCanonical source target :=
+  step_iff_of_rewrites RelationEnv.empty ccsDeclaredCanonical_authored.2.symm ccs_aligned
 
 /-- **The compiler refuses the authored equations of CCS** at its first equation with named binders: an equation's
 sides are typed with canonical binders only. -/
 theorem ccs_refused : clausesOf ccs [] = .error (.equationUntyped "RestrictionExchange@0") :=
   EquationRules.Controls.eq_error_of_refusalOf (by decide +kernel)
 
-theorem ccsCanonical_valid : ccsCanonical.validate = [] := by decide_cbv
-
-theorem ccsCanonical_choice : CollectionChoiceDeterministic ccsCanonical :=
-  collectionChoiceDeterministic_of_check (by decide +kernel)
-
-theorem ccsCanonical_aligned : ReferenceProfile ccsCanonical := by
-  unfold ReferenceProfile
-  decide +kernel
-
-/-- **CCS types its redexes at the processes**: `React` and `ParCong` are bags typed at `Proc`, `Tau` is headed by the
-sum and `ResCong` by the restriction. -/
-theorem ccsCanonical_typesRedexesOn :
-    TypesRedexesOn [] ccsCanonical FreeTypeContext.empty (collectionFreeContexts FreeTypeContext.empty) {procSort} :=
-  typesRedexesOn_proc ccsCanonical_valid (by decide +kernel) (by decide_cbv) (by decide_cbv)
-
-/-- **The equations of CCS are read plainly**: `RestrictionNil`, `RestrictionExchange`, `ScopeExtrusion` and
-`EmptyUnit` are premise-free, with the same names and rests on both sides. -/
-theorem ccsCanonical_readPlainly : ∀ e ∈ ccsCanonical.equations, EquationReadPlainly e := by decide_cbv
-
-/-- **The binders of CCS are of no collection type**: a restriction binds a name. -/
-theorem ccsCanonical_bindersClosed :
-    BindersClosed ccsCanonical procSort (collectionFreeContexts FreeTypeContext.empty) :=
-  bindersClosed_collectionFree (by decide_cbv)
-
-/-- **The restriction exchange is read by the capture convention.** In the authored presentation its sides,
-`ν x0. ν x1. P` and `ν x1. ν x0. P`, differ only in the display names of their binders; erased, they are one pattern, so
-the exchange relates a process only to itself. Reading it as the exchange of the two binders asks for its binding
-declaration. -/
-theorem ccs_exchange_capture : ∀ e ∈ ccs.equations, e.name = "RestrictionExchange@0" →
-    e.left ≠ e.right ∧ e.left.eraseBinderMetadata = e.right.eraseBinderMetadata := by
+/-- **The exchange carries the swap of its two binders, and the other equations no declaration.** The exchange's two
+sides are one pattern, `CNu (λ. CNu (λ. P))`; its declaration gives `P` its binders as `#0, #1` on the left and as
+`#1, #0` on the right (`TotalityControls.exchangeDeclaration`); it is read under its declaration in both
+orientations. -/
+theorem ccsDeclaredCanonical_declarations : ∀ e ∈ ccsDeclaredCanonical.equations,
+    (e.name = "RestrictionExchange@0" → e.left = e.right ∧ readsRaw e = false ∧
+      EquationRules.orientationDeclaredReads e .forward = true ∧
+      EquationRules.orientationDeclaredReads e .reverse = true ∧
+      e.bindings = some TotalityControls.exchangeDeclaration) ∧
+    (e.name ≠ "RestrictionExchange@0" → e.bindings = none) := by
   decide_cbv
 
-theorem ccsCanonical_compiles : ∃ program, clausesOf ccsCanonical [] = .ok program := by
-  have compiles : (clausesOf ccsCanonical []).isOk = true := by decide +kernel
-  cases outcome : clausesOf ccsCanonical [] with
-  | ok program => exact ⟨program, rfl⟩
-  | error _ => rw [outcome] at compiles; cases compiles
-
-/-- **The compiled run of CCS is its sorted GSLT at the processes**, on its canonical presentation, which the compiler
-reads and which has the authored grammar and rules (`ccsCanonical_authored`, `ccs_step_iff`). CCS compiles with its
-equations; in every context with no variable of a collection type, a move of the compiled run from the row of a process
-is exactly a move of the sorted GSLT, a sorted step or a sorted equation step either way, to the row of a process; and
-the run reaches the row of a process `t` from the row of a process `s` exactly when the rewrites of the sorted GSLT
-reach from `s` a process equivalent to `t` modulo its equations. The restriction exchange is read by the capture
-convention (`ccs_exchange_capture`). -/
-theorem ccs_compiledGSLT : ∃ program, clausesOf ccsCanonical [] = .ok program ∧
-    ∀ {bound : List TypeExpr}, bound ∈ collectionFreeContexts FreeTypeContext.empty →
-      (∀ (s : ObjectTerm ccsCanonical bound procSort) (w : Expr),
-        Moves (premiseRelations RelationEnv.empty ccsCanonical) program moves (placeRow bound procSort s.1) w ↔
-          ∃ t : ObjectTerm ccsCanonical bound procSort, w = placeRow bound procSort t.1 ∧
-            ObjectMove RelationEnv.empty ccsCanonical bound procSort s t) ∧
-      ∀ s t : ObjectTerm ccsCanonical bound procSort,
-        Relation.ReflTransGen (Moves (premiseRelations RelationEnv.empty ccsCanonical) program moves)
-            (placeRow bound procSort s.1) (placeRow bound procSort t.1) ↔
-          ∃ u, Relation.ReflTransGen
-              (objectGSLT (engineBasePremises RelationEnv.empty) ccsCanonical bound procSort).Step s u ∧
-            (objectEquations (engineBasePremises RelationEnv.empty) ccsCanonical bound procSort).r u t := by
-  obtain ⟨program, computed⟩ := ccsCanonical_compiles
-  exact ⟨program, computed, fun inContext =>
-    ⟨fun _ _ => compiledMove_iff (signatures := []) ccsCanonical_valid ccsCanonical_choice ccsCanonical_aligned
-        (empty_rows _ _) (empty_builtinRows _ _) (EquationRules.Controls.empty_dataRows _) ccsCanonical_typesRedexesOn
-        (onObjects_of_readPlainly ccsCanonical_readPlainly) (suppliesChoices_of_readPlainly ccsCanonical_readPlainly [])
-        computed inContext (Set.mem_singleton _) ccsCanonical_bindersClosed,
-      fun _ _ => compiledReach_iff (signatures := []) ccsCanonical_valid ccsCanonical_choice ccsCanonical_aligned
-        (empty_rows _ _) (empty_builtinRows _ _) (EquationRules.Controls.empty_dataRows _) ccsCanonical_typesRedexesOn
-        (onObjects_of_readPlainly ccsCanonical_readPlainly) (suppliesChoices_of_readPlainly ccsCanonical_readPlainly [])
-        computed inContext (Set.mem_singleton _) ccsCanonical_bindersClosed⟩⟩
+/-- **The compiled run of CCS, its restriction exchange under its declaration, is its sorted GSLT at the processes**,
+a corollary of the checks (`CompiledGSLT.compile_correct`): the compiler reads the canonical presentation of CCS with
+the declarations of its core rows (`ccs_coreDeclarations_canonical`), which passes the checks at `Proc`. -/
+theorem ccs_compiledGSLT :
+    RunsAsSortedGSLT RelationEnv.empty (withCoreDeclarations ccs ccsCore) ccsDeclaredCanonical procSort [] :=
+  compile_correct ccs_coreDeclarations_canonical (by decide_cbv) (empty_rows _ _)
+    (EquationRules.Controls.empty_dataRows _)
 
 /-! ## Positive: scope extrusion enables a reaction -/
 
@@ -580,10 +506,11 @@ def reacted : Pattern := cNu (cNu (cPar [cNil, cNil]))
 
 /-- **Scope extrusion at the body of `ν a`**: `{ν x. a.0, ~a.0} = ν x. {a.0, ~a.0}`, the coaction lifted under `x`. -/
 theorem extrusion_instance :
-    SortedEquationInstance (engineBasePremises RelationEnv.empty) ccsCanonical [nameSort] procSort apartPar
+    SortedEquationInstance (engineBasePremises RelationEnv.empty) ccsDeclaredCanonical [nameSort] procSort apartPar
       (cNu (cPar [cAct 1, cCoAct 1])) :=
-  ⟨0, .oriented (equation := ccsCanonical.equations[2]'(by decide +kernel)) (orientation := .forward)
-    (scope := orientationScope ccsCanonical (ccsCanonical.equations[2]'(by decide +kernel)) .forward procSort)
+  ⟨0, .oriented (equation := ccsDeclaredCanonical.equations[2]'(by decide +kernel)) (orientation := .forward)
+    (scope := orientationScope ccsDeclaredCanonical (ccsDeclaredCanonical.equations[2]'(by decide +kernel)) .forward
+      procSort)
     (initialBindings := [("rest", cPar [cCoAct 0]), ("P", cAct 1)])
     (finalBindings := [("rest", cPar [cCoAct 0]), ("P", cAct 1)]) (List.getElem_mem _) (by decide +kernel)
     (checkOpenPatternWellSorted_sound (by decide +kernel)) (by decide +kernel) (.nil _)
@@ -592,7 +519,8 @@ theorem extrusion_instance :
 
 /-- **The scope extrusion step**: `ν a. {ν x. a.0, ~a.0}` is `ν a. ν x. {a.0, ~a.0}`. -/
 theorem extrusion_step :
-    SortedEquationContextStep (engineBasePremises RelationEnv.empty) ccsCanonical [] procSort extrudable extruded :=
+    SortedEquationContextStep (engineBasePremises RelationEnv.empty) ccsDeclaredCanonical [] procSort extrudable
+      extruded :=
   .inContext (redex := apartPar) (contractum := cNu (cPar [cAct 1, cCoAct 1])) (.apply "CNu" [] (.lambda none .hole) [])
     (binderBody_typed (by decide +kernel) (checkHasType_sound (by decide +kernel)))
     (representationCompatible_of_not_binder _ (fun _ _ shape => Pattern.noConfusion shape)
@@ -602,27 +530,28 @@ theorem extrusion_step :
 /-- **The reaction**: `ν a. ν x. {a.0, ~a.0}` steps to `ν a. ν x. {0, 0}` by `React` under both restrictions, sorted
 at `Proc`. -/
 theorem extruded_sortedStep :
-    SortedStep (engineBasePremises RelationEnv.empty) ccsCanonical FreeTypeContext.empty [] procSort extruded reacted :=
-  (TypesRedexesAt.step_iff_sortedStep ⟨{procSort}, Set.mem_singleton _, ccsCanonical_typesRedexesOn⟩
-    ccsCanonical_valid ccsCanonical_choice
-    (engineBasePremises_sorted (empty_rows ccsCanonical _) (empty_builtinRows ccsCanonical _))
+    SortedStep (engineBasePremises RelationEnv.empty) ccsDeclaredCanonical FreeTypeContext.empty [] procSort extruded
+      reacted :=
+  (TypesRedexesAt.step_iff_sortedStep (TypesRedexesCheck.typesRedexesAt_of_check (by decide_cbv)) (by decide_cbv)
+    (collectionChoiceDeterministic_of_check (by decide +kernel))
+    (engineBasePremises_sorted (empty_rows ccsDeclaredCanonical _) (empty_builtinRows ccsDeclaredCanonical _))
     nil_mem_collectionFreeContexts_empty (checkOpenPatternWellSorted_sound (by decide +kernel))).mp
     ⟨3, mem_rewriteAt_iff_stepAt.mp (by decide +kernel)⟩
 
 /-- **No step leaves `ν a. {ν x. a.0, ~a.0}`**: the action and the coaction are on one name, but the coaction is outside
 the restriction of `x`, so `React` matches no bag of it. -/
 theorem extrudable_rewriteAt (fuel : Nat) :
-    rewriteAt (engineBasePremises RelationEnv.empty) ccsCanonical fuel extrudable = [] := by
+    rewriteAt (engineBasePremises RelationEnv.empty) ccsDeclaredCanonical fuel extrudable = [] := by
   have guards : ∀ value ∈ [cAct 1, cCoAct 0], ∀ fuel,
-      rewriteAt (engineBasePremises RelationEnv.empty) ccsCanonical fuel value = [] := by
+      rewriteAt (engineBasePremises RelationEnv.empty) ccsDeclaredCanonical fuel value = [] := by
     intro value inside
     simp only [List.mem_cons, List.not_mem_nil, or_false] at inside
     rcases inside with rfl | rfl <;> exact unmatched_rewriteAt (by decide +kernel)
   have restricted : ∀ fuel,
-      rewriteAt (engineBasePremises RelationEnv.empty) ccsCanonical fuel (cNu (cAct 1)) = [] :=
+      rewriteAt (engineBasePremises RelationEnv.empty) ccsDeclaredCanonical fuel (cNu (cAct 1)) = [] :=
     congruences_rewriteAt (stuck := [cAct 1]) (by decide +kernel)
       (fun value inside => guards value (by simp at inside; simp [inside]))
-  have parallel : ∀ fuel, rewriteAt (engineBasePremises RelationEnv.empty) ccsCanonical fuel apartPar = [] :=
+  have parallel : ∀ fuel, rewriteAt (engineBasePremises RelationEnv.empty) ccsDeclaredCanonical fuel apartPar = [] :=
     congruences_rewriteAt (stuck := [cNu (cAct 1), cCoAct 0]) (by decide +kernel) (fun value inside => by
       simp only [List.mem_cons, List.not_mem_nil, or_false] at inside
       rcases inside with rfl | rfl
@@ -631,31 +560,32 @@ theorem extrudable_rewriteAt (fuel : Nat) :
   exact congruences_rewriteAt (stuck := [apartPar]) (by decide +kernel)
     (fun value inside => by simp only [List.mem_singleton] at inside; subst inside; exact parallel) fuel
 
-def extrudableObject : ObjectTerm ccsCanonical [] procSort :=
+def extrudableObject : ObjectTerm ccsDeclaredCanonical [] procSort :=
   ⟨extrudable, checkOpenPatternWellSorted_sound (by decide +kernel)⟩
-def extrudedObject : ObjectTerm ccsCanonical [] procSort :=
+def extrudedObject : ObjectTerm ccsDeclaredCanonical [] procSort :=
   ⟨extruded, checkOpenPatternWellSorted_sound (by decide +kernel)⟩
-def reactedObject : ObjectTerm ccsCanonical [] procSort :=
+def reactedObject : ObjectTerm ccsDeclaredCanonical [] procSort :=
   ⟨reacted, checkOpenPatternWellSorted_sound (by decide +kernel)⟩
 
 /-- **Positive: scope extrusion enables a reaction.** No step leaves `ν a. {ν x. a.0, ~a.0}`; modulo scope extrusion it
 is `ν a. ν x. {a.0, ~a.0}`, which reacts to `ν a. ν x. {0, 0}`. The compiled run of CCS moves from the first row to the
 second by an equation move and from there to the third by a step move, and reaches the third, as `ccs_compiledGSLT`
 states. -/
-theorem extrusion_reacts : ∃ program, clausesOf ccsCanonical [] = .ok program ∧
-    (∀ type t, ¬ SortedStep (engineBasePremises RelationEnv.empty) ccsCanonical FreeTypeContext.empty [] type
+theorem extrusion_reacts : ∃ program, clausesOf ccsDeclaredCanonical [] = .ok program ∧
+    (∀ type t, ¬ SortedStep (engineBasePremises RelationEnv.empty) ccsDeclaredCanonical FreeTypeContext.empty [] type
       extrudable t) ∧
-    (objectGSLT (engineBasePremises RelationEnv.empty) ccsCanonical [] procSort).Step extrudableObject reactedObject ∧
-    Moves (premiseRelations RelationEnv.empty ccsCanonical) program moves (placeRow [] procSort extrudable)
+    (objectGSLT (engineBasePremises RelationEnv.empty) ccsDeclaredCanonical [] procSort).Step extrudableObject
+      reactedObject ∧
+    Moves (premiseRelations RelationEnv.empty ccsDeclaredCanonical) program moves (placeRow [] procSort extrudable)
       (placeRow [] procSort extruded) ∧
-    Moves (premiseRelations RelationEnv.empty ccsCanonical) program moves (placeRow [] procSort extruded)
+    Moves (premiseRelations RelationEnv.empty ccsDeclaredCanonical) program moves (placeRow [] procSort extruded)
       (placeRow [] procSort reacted) ∧
-    Relation.ReflTransGen (Moves (premiseRelations RelationEnv.empty ccsCanonical) program moves)
+    Relation.ReflTransGen (Moves (premiseRelations RelationEnv.empty ccsDeclaredCanonical) program moves)
       (placeRow [] procSort extrudable) (placeRow [] procSort reacted) := by
-  obtain ⟨program, computed, compiled⟩ := ccs_compiledGSLT
-  obtain ⟨move, reach⟩ := compiled nil_mem_collectionFreeContexts_empty
-  have rewritten : (objectGSLT (engineBasePremises RelationEnv.empty) ccsCanonical [] procSort).Step extrudableObject
-      reactedObject :=
+  obtain ⟨program, computed, -, compiled⟩ := ccs_compiledGSLT
+  obtain ⟨move, reach, -⟩ := compiled nil_mem_collectionFreeContexts_empty
+  have rewritten : (objectGSLT (engineBasePremises RelationEnv.empty) ccsDeclaredCanonical [] procSort).Step
+      extrudableObject reactedObject :=
     ⟨extrudedObject, reactedObject, Relation.EqvGen.rel _ _ extrusion_step, extruded_sortedStep,
       Relation.EqvGen.refl _⟩
   exact ⟨program, computed, fun _ _ => no_sortedStep_of_rewriteAt extrudable_rewriteAt, rewritten,
@@ -678,48 +608,31 @@ def apartGuards : Pattern := cPar [cAct 1, cCoAct 0]
 step at any sort leaves it: `React` asks one name of the action and the coaction. So every move of the compiled run of
 CCS from its row is an equation move. -/
 theorem apartGuards_no_step :
-    OpenPatternWellSorted ccsCanonical FreeTypeContext.empty [nameSort, nameSort] procSort apartGuards ∧
-      (∀ type t, ¬ SortedStep (engineBasePremises RelationEnv.empty) ccsCanonical FreeTypeContext.empty
+    OpenPatternWellSorted ccsDeclaredCanonical FreeTypeContext.empty [nameSort, nameSort] procSort apartGuards ∧
+      (∀ type t, ¬ SortedStep (engineBasePremises RelationEnv.empty) ccsDeclaredCanonical FreeTypeContext.empty
         [nameSort, nameSort] type apartGuards t) ∧
-      ∃ program, clausesOf ccsCanonical [] = .ok program ∧
-        ∀ w, Moves (premiseRelations RelationEnv.empty ccsCanonical) program moves
+      ∃ program, clausesOf ccsDeclaredCanonical [] = .ok program ∧
+        ∀ w, Moves (premiseRelations RelationEnv.empty ccsDeclaredCanonical) program moves
             (placeRow [nameSort, nameSort] procSort apartGuards) w →
-          ∃ t : ObjectTerm ccsCanonical [nameSort, nameSort] procSort,
+          ∃ t : ObjectTerm ccsDeclaredCanonical [nameSort, nameSort] procSort,
             w = placeRow [nameSort, nameSort] procSort t.1 ∧
-            (SortedEquationContextStep (engineBasePremises RelationEnv.empty) ccsCanonical [nameSort, nameSort]
+            (SortedEquationContextStep (engineBasePremises RelationEnv.empty) ccsDeclaredCanonical [nameSort, nameSort]
                 procSort apartGuards t.1 ∨
-              SortedEquationContextStep (engineBasePremises RelationEnv.empty) ccsCanonical [nameSort, nameSort]
+              SortedEquationContextStep (engineBasePremises RelationEnv.empty) ccsDeclaredCanonical [nameSort, nameSort]
                 procSort t.1 apartGuards) := by
-  have object : OpenPatternWellSorted ccsCanonical FreeTypeContext.empty [nameSort, nameSort] procSort apartGuards :=
+  have object :
+      OpenPatternWellSorted ccsDeclaredCanonical FreeTypeContext.empty [nameSort, nameSort] procSort apartGuards :=
     checkOpenPatternWellSorted_sound (by decide +kernel)
-  have stuck : ∀ fuel, rewriteAt (engineBasePremises RelationEnv.empty) ccsCanonical fuel apartGuards = [] :=
+  have stuck : ∀ fuel, rewriteAt (engineBasePremises RelationEnv.empty) ccsDeclaredCanonical fuel apartGuards = [] :=
     congruences_rewriteAt (stuck := [cAct 1, cCoAct 0]) (by decide +kernel) (fun value inside => by
       simp only [List.mem_cons, List.not_mem_nil, or_false] at inside
       rcases inside with rfl | rfl <;> exact unmatched_rewriteAt (by decide +kernel))
-  have noStep : ∀ type t, ¬ SortedStep (engineBasePremises RelationEnv.empty) ccsCanonical FreeTypeContext.empty
+  have noStep : ∀ type t, ¬ SortedStep (engineBasePremises RelationEnv.empty) ccsDeclaredCanonical FreeTypeContext.empty
       [nameSort, nameSort] type apartGuards t := fun _ _ => no_sortedStep_of_rewriteAt stuck
-  obtain ⟨program, computed, compiled⟩ := ccs_compiledGSLT
+  obtain ⟨program, computed, -, compiled⟩ := ccs_compiledGSLT
   refine ⟨object, noStep, program, computed, fun w moved => ?_⟩
   obtain ⟨t, rfl, stepped | equated⟩ := ((compiled twoNames).1 ⟨_, object⟩ w).mp moved
   · exact absurd stepped (noStep _ _)
   · exact ⟨t, rfl, equated⟩
 
 end Mettapedia.GSLT.Compilation.Uniform.TypedEquationsProcessCalculi
-
-#print axioms Mettapedia.GSLT.Compilation.Uniform.TypedEquationsProcessCalculi.rho_onObjects
-#print axioms Mettapedia.GSLT.Compilation.Uniform.TypedEquationsProcessCalculi.rho_bindersClosed
-#print axioms Mettapedia.GSLT.Compilation.Uniform.TypedEquationsProcessCalculi.rho_compiledGSLT
-#print axioms Mettapedia.GSLT.Compilation.Uniform.TypedEquationsProcessCalculi.rho_wellFormed_reach
-#print axioms Mettapedia.GSLT.Compilation.Uniform.TypedEquationsProcessCalculi.channelPlace_typed
-#print axioms Mettapedia.GSLT.Compilation.Uniform.TypedEquationsProcessCalculi.quoteDrop_communicates
-#print axioms Mettapedia.GSLT.Compilation.Uniform.TypedEquationsProcessCalculi.apartExchange_no_step
-#print axioms Mettapedia.GSLT.Compilation.Uniform.TypedEquationsProcessCalculi.rho_untyped_at_nameBags
-#print axioms Mettapedia.GSLT.Compilation.Uniform.TypedEquationsProcessCalculi.dropBag_excluded
-#print axioms Mettapedia.GSLT.Compilation.Uniform.TypedEquationsProcessCalculi.step_iff_of_rewrites
-#print axioms Mettapedia.GSLT.Compilation.Uniform.TypedEquationsProcessCalculi.binderBody_typed
-#print axioms Mettapedia.GSLT.Compilation.Uniform.TypedEquationsProcessCalculi.ccs_step_iff
-#print axioms Mettapedia.GSLT.Compilation.Uniform.TypedEquationsProcessCalculi.ccs_refused
-#print axioms Mettapedia.GSLT.Compilation.Uniform.TypedEquationsProcessCalculi.ccs_exchange_capture
-#print axioms Mettapedia.GSLT.Compilation.Uniform.TypedEquationsProcessCalculi.ccs_compiledGSLT
-#print axioms Mettapedia.GSLT.Compilation.Uniform.TypedEquationsProcessCalculi.extrusion_reacts
-#print axioms Mettapedia.GSLT.Compilation.Uniform.TypedEquationsProcessCalculi.apartGuards_no_step

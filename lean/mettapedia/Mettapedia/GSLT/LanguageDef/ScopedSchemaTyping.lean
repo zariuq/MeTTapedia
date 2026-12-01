@@ -1,6 +1,5 @@
 import Mettapedia.GSLT.LanguageDef.RestAwareTyping
 import Mettapedia.OSLF.MeTTaIL.Match
-import Mettapedia.OSLF.MeTTaIL.SchemaVariables
 
 /-!
 # Second-order schema typing
@@ -400,40 +399,22 @@ premises are typed over its declared variables less its quantified parameters
 (`premiseContext`); its instances bind those less the variables that only
 quantified bodies bind (`instanceContext`). -/
 
-/-- **The names a premise binds** when it holds, read structurally: the
-variables of a step premise's target and of a query's arguments.  A test binds
-nothing, and a universal premise passes its bindings on.  It is
-`LanguageDef.premiseProducedFvarNames []` (`premiseVariables_eq`), computed by
-structural recursion so that the kernel evaluates it on an authored rule. -/
-def premiseVariables : Premise → List String
-  | .congruence _ target => target.schemaVariables
-  | .scopedStep step => step.target.schemaVariables
-  | .relationQuery _ arguments => Pattern.schemaVariablesList arguments
-  | .freshness _ => []
-  | .forAll _ _ _ => []
-
-theorem premiseVariables_eq (premise : Premise) :
-    premiseVariables premise = LanguageDef.premiseProducedFvarNames [] premise := by
-  have same : Pattern.schemaVariables = Pattern.freeFvarNames := funext Pattern.schemaVariables_eq_freeFvarNames
-  have unbound : LanguageDef.patternFvarNames [] = Pattern.freeFvarNames :=
-    funext fun pattern => by simp [LanguageDef.patternFvarNames]
-  cases premise <;>
-    simp [premiseVariables, LanguageDef.premiseProducedFvarNames, unbound, same, Pattern.schemaVariablesList_eq_flatMap]
-
 /-- **The names a premise reads or binds outside its quantified bodies**: the
 variables of its patterns and the name its freshness test reads; of a universal
 premise, the collection it ranges over. -/
 def premiseOuterVariables : Premise → List String
-  | .freshness condition => condition.varName :: condition.term.schemaVariables
-  | .congruence source target => source.schemaVariables ++ target.schemaVariables
-  | .scopedStep step => step.source.schemaVariables ++ step.target.schemaVariables
-  | .relationQuery _ arguments => Pattern.schemaVariablesList arguments
+  | .freshness condition => condition.varName :: condition.term.freeFvarNames
+  | .congruence source target => source.freeFvarNames ++ target.freeFvarNames
+  | .scopedStep step => step.source.freeFvarNames ++ step.target.freeFvarNames
+  | .relationQuery _ arguments => Pattern.freeFvarNamesList arguments
   | .forAll collection _ _ => [collection]
 
 /-- **The names quantified bodies bind**: what the body of a universal premise
-binds, under every level of quantification. -/
+binds when it holds (`LanguageDef.premiseProducedFvarNames []`: the variables of
+a step premise's target and of a query's arguments), under every level of
+quantification. -/
 def quantifiedBinds : Premise → List String
-  | .forAll _ _ body => premiseVariables body ++ quantifiedBinds body
+  | .forAll _ _ body => LanguageDef.premiseProducedFvarNames [] body ++ quantifiedBinds body
   | _ => []
 
 /-- **The variables local to quantified bodies**: those a quantified body binds
@@ -441,7 +422,7 @@ that neither side holds and no premise reads or binds outside its quantified
 bodies.  Each is bound inside its body, once per element, and in no instance. -/
 def bodyLocalNames (rule : RewriteRule) : List String :=
   (rule.premises.flatMap quantifiedBinds).filter fun name =>
-    !(rule.left.schemaVariables ++ rule.right.schemaVariables ++
+    !(rule.left.freeFvarNames ++ rule.right.freeFvarNames ++
       rule.premises.flatMap premiseOuterVariables).contains name
 
 /-- **The variables a rule's premises are typed over**: the declared variables,
@@ -501,7 +482,7 @@ theorem ofList_instanceContext {rule : RewriteRule} {name : String}
 
 /-- **A variable of a side is not local to a quantified body.** -/
 theorem not_mem_bodyLocalNames_of_side {rule : RewriteRule} {name : String}
-    (side : name ∈ rule.left.schemaVariables ++ rule.right.schemaVariables) : name ∉ bodyLocalNames rule := by
+    (side : name ∈ rule.left.freeFvarNames ++ rule.right.freeFvarNames) : name ∉ bodyLocalNames rule := by
   intro bodyLocal
   have outside := (List.mem_filter.mp bodyLocal).2
   simp only [Bool.not_eq_true'] at outside
@@ -510,7 +491,7 @@ theorem not_mem_bodyLocalNames_of_side {rule : RewriteRule} {name : String}
 
 /-- A variable of a side is a variable of the instances at the sort the premises give it. -/
 theorem ofList_instanceContext_of_side {rule : RewriteRule} {name : String}
-    (side : name ∈ rule.left.schemaVariables ++ rule.right.schemaVariables) :
+    (side : name ∈ rule.left.freeFvarNames ++ rule.right.freeFvarNames) :
     FreeTypeContext.ofList (instanceContext rule) name =
       FreeTypeContext.ofList (premiseContext rule) name :=
   ofList_instanceContext (not_mem_bodyLocalNames_of_side side)

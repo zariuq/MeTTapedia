@@ -29,11 +29,6 @@ open scoped Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
 #module_file "../../../../../metta/gslt/module/MicromathKernel.module"
 #module_roundtrip MicromathKernel
 
-private instance : DecidableEq LanguageDef := fun first second => by
-  cases first
-  cases second
-  exact decidable_of_iff' _ (Iff.of_eq (LanguageDef.mk.injEq _ _ _ _ _ _ _ _ _ _))
-
 /-- The authored module, elaborated: its computed data, checked against the elaboration by the kernel
 (`authored_loaded`), so that the executions below evaluate the rules and not the elaboration. -/
 def authored : LanguageDef := module_language_view% MicromathKernel.language.toOption

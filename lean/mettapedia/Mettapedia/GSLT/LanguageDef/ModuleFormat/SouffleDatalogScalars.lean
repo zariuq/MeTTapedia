@@ -28,11 +28,6 @@ namespace ScalarCore
 
 open scoped Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
 
-private instance : DecidableEq LanguageDef := fun first second => by
-  cases first
-  cases second
-  exact decidable_of_iff' _ (Iff.of_eq (LanguageDef.mk.injEq _ _ _ _ _ _ _ _ _ _))
-
 def language? : Option LanguageDef := ScalarSource.ScalarRealization.language.toOption
 def language : LanguageDef := module_language_view% language?
 

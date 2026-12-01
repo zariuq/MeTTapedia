@@ -58,13 +58,15 @@ private theorem mapPattern_freeFvarNames_eq (symbols : LanguageDefSymbolMap) (pa
   | hbvar => rfl
   | hfvar => rfl
   | happly constructor arguments ih =>
-      simp only [mapPattern, mapPatternList_eq_map, Pattern.freeFvarNames, List.flatMap_map]
+      simp only [mapPattern, mapPatternList_eq_map, Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap,
+        List.flatMap_map]
       exact List.flatMap_congr ih
   | hlambda => simp_all [mapPattern, Pattern.freeFvarNames]
   | hmultiLambda => simp_all [mapPattern, Pattern.freeFvarNames]
   | hsubst => simp_all [mapPattern, Pattern.freeFvarNames]
   | hcollection collectionType elements rest ih =>
-      simp only [mapPattern, mapPatternList_eq_map, Pattern.freeFvarNames, List.flatMap_map]
+      simp only [mapPattern, mapPatternList_eq_map, Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap,
+        List.flatMap_map]
       rw [List.flatMap_congr ih]
 
 private theorem mapPattern_isWellScopedAt_eq (symbols : LanguageDefSymbolMap) (pattern : Pattern) :

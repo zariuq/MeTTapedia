@@ -1,0 +1,47 @@
+[
+  {
+    "source": "Mettapedia/GSLT/LanguageDef/ModuleFormat/Authoring.lean",
+    "exit_code": 0,
+    "log": "artifacts/module-format-cogslt-20261007/Authoring-strict.log"
+  },
+  {
+    "source": "Mettapedia/GSLT/LanguageDef/ModuleFormat/Catalog.lean",
+    "exit_code": 0,
+    "log": "artifacts/module-format-cogslt-20261007/Catalog-strict.log"
+  },
+  {
+    "source": "Mettapedia/GSLT/LanguageDef/ModuleFormat/Controls.lean",
+    "exit_code": 0,
+    "log": "artifacts/module-format-cogslt-20261007/Controls-strict.log"
+  },
+  {
+    "source": "Mettapedia/GSLT/LanguageDef/ModuleFormat/DependencyAdmission.lean",
+    "exit_code": 0,
+    "log": "artifacts/module-format-cogslt-20261007/DependencyAdmission-strict.log"
+  },
+  {
+    "source": "Mettapedia/GSLT/LanguageDef/ModuleFormat/Envelope.lean",
+    "exit_code": 0,
+    "log": "artifacts/module-format-cogslt-20261007/Envelope-strict.log"
+  },
+  {
+    "source": "Mettapedia/GSLT/LanguageDef/ModuleFormat/Exports.lean",
+    "exit_code": 0,
+    "log": "artifacts/module-format-cogslt-20261007/Exports-strict.log"
+  },
+  {
+    "source": "Mettapedia/GSLT/LanguageDef/ModuleFormat/Linking.lean",
+    "exit_code": 0,
+    "log": "artifacts/module-format-cogslt-20261007/Linking-strict.log"
+  },
+  {
+    "source": "Mettapedia/GSLT/LanguageDef/ModuleFormat/Value.lean",
+    "exit_code": 0,
+    "log": "artifacts/module-format-cogslt-20261007/Value-strict.log"
+  },
+  {
+    "source": "Mettapedia/GSLT/LanguageDef/ModuleFormat.lean",
+    "exit_code": 0,
+    "log": "artifacts/module-format-cogslt-20261007/ModuleFormat-strict.log"
+  }
+]

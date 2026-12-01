@@ -1,0 +1,1054 @@
+# Generated from the library's acceptance matrix; do not edit.
+# file | formula | term | budget | expected | settings
+FullLambda.module | (dia top) | Ok | 6 | R closed | fuel=3 hints=1
+FullLambda.module | (box bot) | Ok | 6 | P closed | fuel=3 hints=1
+FullLambda.module | (mu X0 (or (is Err) (dia X0))) | Ok | 6 | R certificate | fuel=3 hints=1
+FullLambda.module | (nu X0 (and (isNot Err) (box X0))) | Ok | 6 | P certificate | fuel=3 hints=1
+FullLambda.module | (mu X0 (box X0)) | Ok | 6 | P closed | fuel=3 hints=1
+FullLambda.module | (nu X0 (dia X0)) | Ok | 6 | R closed | fuel=3 hints=1
+FullLambda.module | (nu X0 (and (mu X1 (or (is Ok) (dia X1))) (box X0))) | Ok | 6 | P closed | fuel=3 hints=1
+FullLambda.module | (atLeast 2 top) | Ok | 6 | R closed | fuel=3 hints=1
+FullLambda.module | (allButFewer 2 bot) | Ok | 6 | P closed | fuel=3 hints=1
+FullLambda.module | (and (atLeast 1 top) (allButFewer 2 bot)) | Ok | 6 | R closed | fuel=3 hints=1
+FullLambda.module | (built App top top) | Ok | 6 | R closed | fuel=3 hints=1
+FullLambda.module | (is Ok) | Ok | 6 | P exploration | fuel=3 hints=1
+FullLambda.module | (dia top) | (App (Lam (lam Err)) Ok) | 6 | P exploration | fuel=3 hints=1
+FullLambda.module | (box bot) | (App (Lam (lam Err)) Ok) | 6 | R exploration | fuel=3 hints=1
+FullLambda.module | (mu X0 (or (is Err) (dia X0))) | (App (Lam (lam Err)) Ok) | 6 | P exploration | fuel=3 hints=1
+FullLambda.module | (nu X0 (and (isNot Err) (box X0))) | (App (Lam (lam Err)) Ok) | 6 | R exploration | fuel=3 hints=1
+FullLambda.module | (mu X0 (box X0)) | (App (Lam (lam Err)) Ok) | 6 | P closed | fuel=3 hints=1
+FullLambda.module | (nu X0 (dia X0)) | (App (Lam (lam Err)) Ok) | 6 | R closed | fuel=3 hints=1
+FullLambda.module | (nu X0 (and (mu X1 (or (is Ok) (dia X1))) (box X0))) | (App (Lam (lam Err)) Ok) | 6 | R closed | fuel=3 hints=1
+FullLambda.module | (atLeast 2 top) | (App (Lam (lam Err)) Ok) | 6 | R closed | fuel=3 hints=1
+FullLambda.module | (allButFewer 2 bot) | (App (Lam (lam Err)) Ok) | 6 | P closed | fuel=3 hints=1
+FullLambda.module | (and (atLeast 1 top) (allButFewer 2 bot)) | (App (Lam (lam Err)) Ok) | 6 | P closed | fuel=3 hints=1
+FullLambda.module | (built App top top) | (App (Lam (lam Err)) Ok) | 6 | P closed | fuel=3 hints=1
+FullLambda.module | (is Ok) | (App (Lam (lam Err)) Ok) | 6 | R closed | fuel=3 hints=1
+FullLambda.module | (dia top) | (App (Lam (lam (App (Lam (lam (bvar 0))) (bvar 0)))) Ok) | 6 | P exploration | fuel=3 hints=1
+FullLambda.module | (box bot) | (App (Lam (lam (App (Lam (lam (bvar 0))) (bvar 0)))) Ok) | 6 | R exploration | fuel=3 hints=1
+FullLambda.module | (mu X0 (or (is Err) (dia X0))) | (App (Lam (lam (App (Lam (lam (bvar 0))) (bvar 0)))) Ok) | 6 | R certificate | fuel=3 hints=1
+FullLambda.module | (nu X0 (and (isNot Err) (box X0))) | (App (Lam (lam (App (Lam (lam (bvar 0))) (bvar 0)))) Ok) | 6 | P certificate | fuel=3 hints=1
+FullLambda.module | (mu X0 (box X0)) | (App (Lam (lam (App (Lam (lam (bvar 0))) (bvar 0)))) Ok) | 6 | open | fuel=3 hints=1
+FullLambda.module | (nu X0 (dia X0)) | (App (Lam (lam (App (Lam (lam (bvar 0))) (bvar 0)))) Ok) | 6 | open | fuel=3 hints=1
+FullLambda.module | (nu X0 (and (mu X1 (or (is Ok) (dia X1))) (box X0))) | (App (Lam (lam (App (Lam (lam (bvar 0))) (bvar 0)))) Ok) | 6 | open | fuel=3 hints=1
+FullLambda.module | (atLeast 2 top) | (App (Lam (lam (App (Lam (lam (bvar 0))) (bvar 0)))) Ok) | 6 | open | fuel=3 hints=1
+FullLambda.module | (allButFewer 2 bot) | (App (Lam (lam (App (Lam (lam (bvar 0))) (bvar 0)))) Ok) | 6 | open | fuel=3 hints=1
+FullLambda.module | (and (atLeast 1 top) (allButFewer 2 bot)) | (App (Lam (lam (App (Lam (lam (bvar 0))) (bvar 0)))) Ok) | 6 | open | fuel=3 hints=1
+FullLambda.module | (built App top top) | (App (Lam (lam (App (Lam (lam (bvar 0))) (bvar 0)))) Ok) | 6 | P decided | fuel=3 hints=1
+FullLambda.module | (is Ok) | (App (Lam (lam (App (Lam (lam (bvar 0))) (bvar 0)))) Ok) | 6 | R decided | fuel=3 hints=1
+FullLambda.module | (dia top) | (App (Lam (lam (bvar 0))) (App (Lam (lam (bvar 0))) Ok)) | 6 | P exploration | fuel=3 hints=1
+FullLambda.module | (box bot) | (App (Lam (lam (bvar 0))) (App (Lam (lam (bvar 0))) Ok)) | 6 | R exploration | fuel=3 hints=1
+FullLambda.module | (mu X0 (or (is Err) (dia X0))) | (App (Lam (lam (bvar 0))) (App (Lam (lam (bvar 0))) Ok)) | 6 | R certificate | fuel=3 hints=1
+FullLambda.module | (nu X0 (and (isNot Err) (box X0))) | (App (Lam (lam (bvar 0))) (App (Lam (lam (bvar 0))) Ok)) | 6 | P certificate | fuel=3 hints=1
+FullLambda.module | (mu X0 (box X0)) | (App (Lam (lam (bvar 0))) (App (Lam (lam (bvar 0))) Ok)) | 6 | P closed | fuel=3 hints=1
+FullLambda.module | (nu X0 (dia X0)) | (App (Lam (lam (bvar 0))) (App (Lam (lam (bvar 0))) Ok)) | 6 | R closed | fuel=3 hints=1
+FullLambda.module | (nu X0 (and (mu X1 (or (is Ok) (dia X1))) (box X0))) | (App (Lam (lam (bvar 0))) (App (Lam (lam (bvar 0))) Ok)) | 6 | P closed | fuel=3 hints=1
+FullLambda.module | (atLeast 2 top) | (App (Lam (lam (bvar 0))) (App (Lam (lam (bvar 0))) Ok)) | 6 | R closed | fuel=3 hints=1
+FullLambda.module | (allButFewer 2 bot) | (App (Lam (lam (bvar 0))) (App (Lam (lam (bvar 0))) Ok)) | 6 | P closed | fuel=3 hints=1
+FullLambda.module | (and (atLeast 1 top) (allButFewer 2 bot)) | (App (Lam (lam (bvar 0))) (App (Lam (lam (bvar 0))) Ok)) | 6 | P closed | fuel=3 hints=1
+FullLambda.module | (built App top top) | (App (Lam (lam (bvar 0))) (App (Lam (lam (bvar 0))) Ok)) | 6 | P closed | fuel=3 hints=1
+FullLambda.module | (is Ok) | (App (Lam (lam (bvar 0))) (App (Lam (lam (bvar 0))) Ok)) | 6 | R closed | fuel=3 hints=1
+FullLambda.module | (dia top) | (App (Lam (lam Ok)) (App (Lam (lam (bvar 0))) Err)) | 6 | P exploration | fuel=3 hints=1
+FullLambda.module | (box bot) | (App (Lam (lam Ok)) (App (Lam (lam (bvar 0))) Err)) | 6 | R exploration | fuel=3 hints=1
+FullLambda.module | (mu X0 (or (is Err) (dia X0))) | (App (Lam (lam Ok)) (App (Lam (lam (bvar 0))) Err)) | 6 | R certificate | fuel=3 hints=1
+FullLambda.module | (nu X0 (and (isNot Err) (box X0))) | (App (Lam (lam Ok)) (App (Lam (lam (bvar 0))) Err)) | 6 | P certificate | fuel=3 hints=1
+FullLambda.module | (mu X0 (box X0)) | (App (Lam (lam Ok)) (App (Lam (lam (bvar 0))) Err)) | 6 | P closed | fuel=3 hints=1
+FullLambda.module | (nu X0 (dia X0)) | (App (Lam (lam Ok)) (App (Lam (lam (bvar 0))) Err)) | 6 | R closed | fuel=3 hints=1
+FullLambda.module | (nu X0 (and (mu X1 (or (is Ok) (dia X1))) (box X0))) | (App (Lam (lam Ok)) (App (Lam (lam (bvar 0))) Err)) | 6 | P closed | fuel=3 hints=1
+FullLambda.module | (atLeast 2 top) | (App (Lam (lam Ok)) (App (Lam (lam (bvar 0))) Err)) | 6 | P closed | fuel=3 hints=1
+FullLambda.module | (allButFewer 2 bot) | (App (Lam (lam Ok)) (App (Lam (lam (bvar 0))) Err)) | 6 | R closed | fuel=3 hints=1
+FullLambda.module | (and (atLeast 1 top) (allButFewer 2 bot)) | (App (Lam (lam Ok)) (App (Lam (lam (bvar 0))) Err)) | 6 | R closed | fuel=3 hints=1
+FullLambda.module | (built App top top) | (App (Lam (lam Ok)) (App (Lam (lam (bvar 0))) Err)) | 6 | P closed | fuel=3 hints=1
+FullLambda.module | (is Ok) | (App (Lam (lam Ok)) (App (Lam (lam (bvar 0))) Err)) | 6 | R closed | fuel=3 hints=1
+FullLambda.module | (dia top) | (App (Lam (lam (App (bvar 0) (bvar 0)))) (Lam (lam (App (bvar 0) (bvar 0))))) | 6 | P exploration | fuel=3 hints=1
+FullLambda.module | (box bot) | (App (Lam (lam (App (bvar 0) (bvar 0)))) (Lam (lam (App (bvar 0) (bvar 0))))) | 6 | R exploration | fuel=3 hints=1
+FullLambda.module | (mu X0 (or (is Err) (dia X0))) | (App (Lam (lam (App (bvar 0) (bvar 0)))) (Lam (lam (App (bvar 0) (bvar 0))))) | 6 | R certificate | fuel=3 hints=1
+FullLambda.module | (nu X0 (and (isNot Err) (box X0))) | (App (Lam (lam (App (bvar 0) (bvar 0)))) (Lam (lam (App (bvar 0) (bvar 0))))) | 6 | P certificate | fuel=3 hints=1
+FullLambda.module | (mu X0 (box X0)) | (App (Lam (lam (App (bvar 0) (bvar 0)))) (Lam (lam (App (bvar 0) (bvar 0))))) | 6 | R exploration | fuel=3 hints=1
+FullLambda.module | (nu X0 (dia X0)) | (App (Lam (lam (App (bvar 0) (bvar 0)))) (Lam (lam (App (bvar 0) (bvar 0))))) | 6 | P exploration | fuel=3 hints=1
+FullLambda.module | (nu X0 (and (mu X1 (or (is Ok) (dia X1))) (box X0))) | (App (Lam (lam (App (bvar 0) (bvar 0)))) (Lam (lam (App (bvar 0) (bvar 0))))) | 6 | R closed | fuel=3 hints=1
+FullLambda.module | (atLeast 2 top) | (App (Lam (lam (App (bvar 0) (bvar 0)))) (Lam (lam (App (bvar 0) (bvar 0))))) | 6 | R closed | fuel=3 hints=1
+FullLambda.module | (allButFewer 2 bot) | (App (Lam (lam (App (bvar 0) (bvar 0)))) (Lam (lam (App (bvar 0) (bvar 0))))) | 6 | P closed | fuel=3 hints=1
+FullLambda.module | (and (atLeast 1 top) (allButFewer 2 bot)) | (App (Lam (lam (App (bvar 0) (bvar 0)))) (Lam (lam (App (bvar 0) (bvar 0))))) | 6 | P closed | fuel=3 hints=1
+FullLambda.module | (built App top top) | (App (Lam (lam (App (bvar 0) (bvar 0)))) (Lam (lam (App (bvar 0) (bvar 0))))) | 6 | P closed | fuel=3 hints=1
+FullLambda.module | (is Ok) | (App (Lam (lam (App (bvar 0) (bvar 0)))) (Lam (lam (App (bvar 0) (bvar 0))))) | 6 | R closed | fuel=3 hints=1
+FullLambda.module | (dia top) | (App (Lam (lam (App (App (bvar 0) (bvar 0)) (bvar 0)))) (Lam (lam (App (App (bvar 0) (bvar 0)) (bvar 0))))) | 6 | P exploration | fuel=3 hints=1
+FullLambda.module | (box bot) | (App (Lam (lam (App (App (bvar 0) (bvar 0)) (bvar 0)))) (Lam (lam (App (App (bvar 0) (bvar 0)) (bvar 0))))) | 6 | R exploration | fuel=3 hints=1
+FullLambda.module | (mu X0 (or (is Err) (dia X0))) | (App (Lam (lam (App (App (bvar 0) (bvar 0)) (bvar 0)))) (Lam (lam (App (App (bvar 0) (bvar 0)) (bvar 0))))) | 6 | R certificate | fuel=3 hints=1
+FullLambda.module | (nu X0 (and (isNot Err) (box X0))) | (App (Lam (lam (App (App (bvar 0) (bvar 0)) (bvar 0)))) (Lam (lam (App (App (bvar 0) (bvar 0)) (bvar 0))))) | 6 | P certificate | fuel=3 hints=1
+FullLambda.module | (mu X0 (box X0)) | (App (Lam (lam (App (App (bvar 0) (bvar 0)) (bvar 0)))) (Lam (lam (App (App (bvar 0) (bvar 0)) (bvar 0))))) | 6 | open | fuel=3 hints=1
+FullLambda.module | (nu X0 (dia X0)) | (App (Lam (lam (App (App (bvar 0) (bvar 0)) (bvar 0)))) (Lam (lam (App (App (bvar 0) (bvar 0)) (bvar 0))))) | 6 | open | fuel=3 hints=1
+FullLambda.module | (nu X0 (and (mu X1 (or (is Ok) (dia X1))) (box X0))) | (App (Lam (lam (App (App (bvar 0) (bvar 0)) (bvar 0)))) (Lam (lam (App (App (bvar 0) (bvar 0)) (bvar 0))))) | 6 | open | fuel=3 hints=1
+FullLambda.module | (atLeast 2 top) | (App (Lam (lam (App (App (bvar 0) (bvar 0)) (bvar 0)))) (Lam (lam (App (App (bvar 0) (bvar 0)) (bvar 0))))) | 6 | open | fuel=3 hints=1
+FullLambda.module | (allButFewer 2 bot) | (App (Lam (lam (App (App (bvar 0) (bvar 0)) (bvar 0)))) (Lam (lam (App (App (bvar 0) (bvar 0)) (bvar 0))))) | 6 | open | fuel=3 hints=1
+FullLambda.module | (and (atLeast 1 top) (allButFewer 2 bot)) | (App (Lam (lam (App (App (bvar 0) (bvar 0)) (bvar 0)))) (Lam (lam (App (App (bvar 0) (bvar 0)) (bvar 0))))) | 6 | open | fuel=3 hints=1
+FullLambda.module | (built App top top) | (App (Lam (lam (App (App (bvar 0) (bvar 0)) (bvar 0)))) (Lam (lam (App (App (bvar 0) (bvar 0)) (bvar 0))))) | 6 | P decided | fuel=3 hints=1
+FullLambda.module | (is Ok) | (App (Lam (lam (App (App (bvar 0) (bvar 0)) (bvar 0)))) (Lam (lam (App (App (bvar 0) (bvar 0)) (bvar 0))))) | 6 | R decided | fuel=3 hints=1
+Aliased.module | (dia top) | A | 2 | open | fuel=2 hints=1
+Aliased.module | (dia (is C)) | A | 2 | open | fuel=2 hints=1
+Aliased.module | (dia (dia top)) | A | 2 | open | fuel=2 hints=1
+Aliased.module | (is B) | A | 2 | open | fuel=2 hints=1
+Aliased.module | (isNot C) | A | 2 | open | fuel=2 hints=1
+Aliased.module | (and (atLeast 1 top) (allButFewer 2 bot)) | A | 2 | open | fuel=2 hints=1
+Aliased.module | (dia top) | B | 2 | P exploration | fuel=2 hints=1
+Aliased.module | (dia (is C)) | B | 2 | P exploration | fuel=2 hints=1
+Aliased.module | (dia (dia top)) | B | 2 | open | fuel=2 hints=1
+Aliased.module | (is B) | B | 2 | P exploration | fuel=2 hints=1
+Aliased.module | (isNot C) | B | 2 | open | fuel=2 hints=1
+Aliased.module | (and (atLeast 1 top) (allButFewer 2 bot)) | B | 2 | open | fuel=2 hints=1
+Aliased.module | (dia top) | C | 2 | open | fuel=2 hints=1
+Aliased.module | (dia (is C)) | C | 2 | open | fuel=2 hints=1
+Aliased.module | (dia (dia top)) | C | 2 | open | fuel=2 hints=1
+Aliased.module | (is B) | C | 2 | open | fuel=2 hints=1
+Aliased.module | (isNot C) | C | 2 | R exploration | fuel=2 hints=1
+Aliased.module | (and (atLeast 1 top) (allButFewer 2 bot)) | C | 2 | open | fuel=2 hints=1
+Wrapped.module | (dia top) | (Wrap (Pair (Wrap Ok) Err)) | 2 | open | fuel=2 hints=1
+Wrapped.module | (dia (is Ok)) | (Wrap (Pair (Wrap Ok) Err)) | 2 | open | fuel=2 hints=1
+Wrapped.module | (dia (dia top)) | (Wrap (Pair (Wrap Ok) Err)) | 2 | open | fuel=2 hints=1
+Wrapped.module | (and (atLeast 1 top) (allButFewer 2 bot)) | (Wrap (Pair (Wrap Ok) Err)) | 2 | open | fuel=2 hints=1
+Wrapped.module | (dia top) | (Pair (Wrap Ok) Err) | 2 | P exploration | fuel=2 hints=1
+Wrapped.module | (dia (is Ok)) | (Pair (Wrap Ok) Err) | 2 | open | fuel=2 hints=1
+Wrapped.module | (dia (dia top)) | (Pair (Wrap Ok) Err) | 2 | open | fuel=2 hints=1
+Wrapped.module | (and (atLeast 1 top) (allButFewer 2 bot)) | (Pair (Wrap Ok) Err) | 2 | open | fuel=2 hints=1
+Wrapped.module | (dia top) | (Wrap Ok) | 2 | open | fuel=2 hints=1
+Wrapped.module | (dia (is Ok)) | (Wrap Ok) | 2 | open | fuel=2 hints=1
+Wrapped.module | (dia (dia top)) | (Wrap Ok) | 2 | open | fuel=2 hints=1
+Wrapped.module | (and (atLeast 1 top) (allButFewer 2 bot)) | (Wrap Ok) | 2 | open | fuel=2 hints=1
+Lambda.module | (and (dia top) (box (and (is (Lam (lam (bvar 0)))) (box bot)))) | (App (Lam (lam (bvar 0))) (Lam (lam (bvar 0)))) | 4 | P closed | fuel=2 hints=1
+Lambda.module | (nu X0 (and (dia top) (box X0))) | (App (Lam (lam (App (bvar 0) (bvar 0)))) (Lam (lam (App (bvar 0) (bvar 0))))) | 4 | P closed | fuel=2 hints=1
+Lambda.module | (and (dia top) (box (and (is (Lam (lam (App (Lam (lam (App (bvar 0) (bvar 0)))) (Lam (lam (App (bvar 0) (bvar 0)))))))) (box bot)))) | (App (Lam (lam (Lam (lam (bvar 1))))) (App (Lam (lam (App (bvar 0) (bvar 0)))) (Lam (lam (App (bvar 0) (bvar 0)))))) | 6 | P closed | fuel=2 hints=1
+Lambda.module | (dia top) | (Lam (lam (bvar 0))) | 4 | R closed | fuel=2 hints=1
+TinyML.module | (and (dia top) (box (and (is (Inject BoolF)) (box bot)))) | (If (Inject BoolT) (Inject BoolF) (Inject BoolT)) | 4 | P closed | fuel=2 hints=1
+TinyML.module | (dia (is (If (Inject BoolT) (Inject BoolT) (Inject BoolF)))) | (Inject (Thunk (If (Inject BoolT) (Inject BoolT) (Inject BoolF)))) | 6 | P exploration | fuel=2 hints=1
+TinyML.module | (and (dia top) (box (and (is (Inject BoolT)) (box bot)))) | (Inject (Thunk (If (Inject BoolT) (Inject BoolT) (Inject BoolF)))) | 6 | R closed | fuel=2 hints=1
+TinyML.module | (and (dia top) (box (and (is (Inject BoolT)) (box bot)))) | (Fst (Inject (PairV BoolT BoolF))) | 4 | P closed | fuel=2 hints=1
+TinyML.module | (dia top) | (If (Inject (Lam (lam (Inject (bvar 0))))) (Inject BoolT) (Inject BoolF)) | 8 | R closed | fuel=2 hints=1
+Petri.module | (dia top) | (bag A B) | 4 | P exploration | fuel=2 hints=1
+Petri.module | (dia top) | (bag A D) | 4 | R canonical | fuel=2 hints=1
+Petri.module | (mu X0 (or (box bot) (dia X0))) | (bag A B) | 6 | P canonical | fuel=2 hints=1
+Petri.module | (nu X0 (and (or (is (bag A B)) (or (is (bag C D)) (is (bag A D)))) (box X0))) | (bag A B) | 6 | P canonical | fuel=2 hints=1
+Petri.module | (is (bag A B)) | (bag B A) | 4 | P canonical | fuel=2 hints=1
+Pi.module | (and (dia top) (box (and (is (PiNu (lam (PiOut (bvar 0) (fvar w))))) (box bot)))) | (bag (PiNu (lam (PiInp (fvar x) (lam (PiOut (bvar 1) (bvar 0)))))) (PiOut (fvar x) (fvar w))) | 4 | P canonical | fuel=3 hints=1
+Pi.module | (and (dia top) (box (and (is PiNil) (box bot)))) | (PiNu (lam (bag (PiInp (fvar x) (lam PiNil)) (PiOut (fvar x) (fvar w))))) | 4 | P canonical | fuel=3 hints=1
+Pi.module | (dia top) | (bag (PiNu (lam (PiInp (bvar 0) (lam PiNil)))) (PiOut (fvar x) (fvar w))) | 4 | R canonical | fuel=3 hints=1
+Pi.module | (nu X0 (and (dia top) (box X0))) | (bag (PiRep (PiInp (fvar x) (lam (PiOut (fvar x) (bvar 0))))) (PiOut (fvar x) (fvar w))) | 4 | P canonical | fuel=3 hints=1
+Pi.module | (and (dia top) (box (and (is (PiRep (PiInp (fvar x) (lam PiNil)))) (box bot)))) | (bag (PiRep (PiInp (fvar x) (lam PiNil))) (PiOut (fvar x) (fvar w))) | 4 | P canonical | fuel=3 hints=1
+Pi.module | (dia (in hole (bag (fvar hole) (PiOut (fvar x) (fvar w))) any) top) | (PiInp (fvar x) (lam PiNil)) | 4 | P decided | fuel=3 hints=1
+Pi.module | (dia (in hole (bag (fvar hole) (PiOut (fvar w) (fvar w))) any) top) | (PiInp (fvar x) (lam PiNil)) | 4 | R decided | fuel=3 hints=1
+PiParallel.module | (and (dia top) (box (and (is PiNil) (box bot)))) | (bag (PiInp (fvar a) (lam PiNil)) (PiOut (fvar a) (fvar b))) | 4 | P canonical | fuel=3 hints=1
+PiParallel.module | (and (dia top) (box (and (is PiNil) (box bot)))) | (bag (bag (PiInp (fvar a) (lam PiNil)) PiNil) (PiOut (fvar a) (fvar b))) | 4 | P canonical | fuel=3 hints=1
+PiParallel.module | (dia top) | (bag (PiRep (PiInp (fvar a) (lam PiNil))) (PiOut (fvar a) (fvar b))) | 4 | R canonical | fuel=3 hints=1
+CCS.module | (and (dia top) (box (and (is CNil) (box bot)))) | (bag (CSum (bag (CAct (fvar a) CNil) (CAct (fvar b) CNil))) (CSum (bag (CCoAct (fvar a) CNil)))) | 3 | P canonical | fuel=4 hints=1
+CCS.module | (and (dia top) (box (and (is (CSum (bag (CAct (fvar b) CNil)))) (box bot)))) | (bag (CSum (bag (CAct (fvar a) CNil) (CAct (fvar b) CNil))) (CSum (bag (CCoAct (fvar a) CNil)))) | 3 | R canonical | fuel=4 hints=1
+CCS.module | (and (dia top) (box (and (is CNil) (box bot)))) | (CNu (lam (bag (CSum (bag (CAct (bvar 0) CNil))) (CSum (bag (CCoAct (bvar 0) CNil)))))) | 3 | P canonical | fuel=4 hints=1
+CCS.module | (dia top) | (bag (CNu (lam (CSum (bag (CAct (bvar 0) CNil))))) (CSum (bag (CCoAct (fvar a) CNil)))) | 3 | R canonical | fuel=4 hints=1
+CCS.module | (dia (in hole (bag (fvar hole) (CSum (bag (CCoAct (fvar a) CNil)))) any) top) | (CSum (bag (CAct (fvar a) CNil))) | 3 | P decided | fuel=4 hints=1
+CCS.module | (dia (in hole (bag (fvar hole) (CSum (bag (CCoAct (fvar b) CNil)))) any) top) | (CSum (bag (CAct (fvar a) CNil))) | 3 | R decided | fuel=4 hints=1
+CCSRep.module | (and (dia top) (box (and (is (CRep (CSum (bag (CAct (fvar a) CNil))))) (box bot)))) | (bag (CRep (CSum (bag (CAct (fvar a) CNil)))) (CSum (bag (CCoAct (fvar a) CNil)))) | 4 | P canonical | fuel=3 hints=1
+CCSRep.module | (nu X0 (and (dia top) (box X0))) | (bag (CRep (CSum (bag (CAct (fvar a) CNil)))) (CRep (CSum (bag (CCoAct (fvar a) CNil))))) | 4 | P canonical | fuel=3 hints=1
+CCSRep.module | (dia top) | (bag (CNu (lam (CRep (CSum (bag (CAct (bvar 0) CNil)))))) (CSum (bag (CCoAct (fvar a) CNil)))) | 4 | R canonical | fuel=3 hints=1
+AmbientNu.module | (and (dia top) (box (and (is (AAmb (fvar b) (AAmb (fvar a) AZero))) (box bot)))) | (bag (AAmb (fvar a) (AIn (fvar b) AZero)) (AAmb (fvar b) AZero)) | 3 | P canonical | fuel=8 hints=1
+AmbientNu.module | (mu X0 (or (and (is (AAmb (fvar b) (AAmb (fvar c) AZero))) (box bot)) (and (dia top) (box X0)))) | (bag (AOpen (fvar a) AZero) (AAmb (fvar a) (AAmb (fvar c) (AIn (fvar b) AZero))) (AAmb (fvar b) AZero)) | 4 | P canonical | fuel=8 hints=1
+AmbientNu.module | (dia top) | (bag (ANu (lam (AAmb (bvar 0) AZero))) (AAmb (fvar a) (AIn (fvar n) AZero))) | 3 | R canonical | fuel=8 hints=1
+AmbientNu.module | (and (dia top) (box (and (is (bag (ANu (lam (AAmb (bvar 0) AZero))) (AAmb (fvar b) AZero))) (box bot)))) | (AAmb (fvar b) (ANu (lam (AAmb (bvar 0) (AOut (fvar b) AZero))))) | 3 | P canonical | fuel=8 hints=1
+AmbientComm.module | (dia (in h (bag (AAmb (fvar a) (bag (fvar h) AZero)) (AAmb (fvar b) AZero)) any) top) | (AIn (fvar b) AZero) | 4 | P decided | fuel=2 hints=1
+AmbientComm.module | (dia (in h (bag (AAmb (fvar a) (bag (fvar h) AZero)) (AAmb (fvar b) AZero)) any) top) | AZero | 4 | R decided | fuel=2 hints=1
+AmbientComm.module | (dia (in h (bag (AAmb (fvar a) (bag (fvar h) (AIn (fvar b) AZero))) (AAmb (fvar b) AZero)) any) (dia top)) | (AOut (fvar b) AZero) | 4 | P decided | fuel=2 hints=1
+AmbientComm.module | (dia (in h (bag (AAmb (fvar a) (bag (fvar h) (AIn (fvar b) AZero))) (AAmb (fvar b) AZero)) any) (dia top)) | AZero | 4 | R decided | fuel=2 hints=1
+AmbientComm.module | (dia (in h (AAmb (fvar b) (bag (AAmb (fvar a) (bag (fvar h) AZero)) AZero)) any) top) | (AOut (fvar b) AZero) | 4 | P decided | fuel=2 hints=1
+Rho.module | (dia top) | (bag (PInput (NQuote PZero) (lam PZero)) (POutput (NQuote PZero) PZero)) | 3 | P canonical | fuel=1 hints=1
+Rho.module | (dia top) | (bag (PInput (NQuote (PDrop (NQuote PZero))) (lam PZero)) (POutput (NQuote PZero) PZero)) | 3 | P canonical | fuel=1 hints=1
+Rho.module | (dia top) | (PInput (NQuote PZero) (lam (bag (PInput (NQuote PZero) (lam PZero)) (POutput (NQuote PZero) PZero)))) | 3 | R canonical | fuel=1 hints=1
+Peano.module | (box bot) | (App (Con c:succ) (App (Con c:succ) (Con c:zero))) | 8 | P closed | fuel=8 hints=1
+Peano.module | (dia top) | (App (App (Con c:plus) (App (Con c:succ) (App (Con c:succ) (Con c:zero)))) (App (Con c:succ) (App (Con c:succ) (App (Con c:succ) (Con c:zero))))) | 8 | P exploration | fuel=8 hints=1
+Peano.module | (box bot) | (App (App (Con c:plus) (App (Con c:succ) (App (Con c:succ) (Con c:zero)))) (App (Con c:succ) (App (Con c:succ) (App (Con c:succ) (Con c:zero))))) | 8 | R exploration | fuel=8 hints=1
+Peano.module | (mu X0 (or (and (is (App (Con c:succ) (App (Con c:succ) (App (Con c:succ) (App (Con c:succ) (App (Con c:succ) (Con c:zero))))))) (box bot)) (dia X0))) | (App (App (Con c:plus) (App (Con c:succ) (App (Con c:succ) (Con c:zero)))) (App (Con c:succ) (App (Con c:succ) (App (Con c:succ) (Con c:zero))))) | 8 | P closed | fuel=8 hints=1
+CCSRec.module | (and (dia top) (box (and (is (CCall CZ (CArgCons (fvar a) CArgNil))) (box bot)))) | (bag (CCall CZ (CArgCons (fvar a) CArgNil)) (CSum (bag (CCoAct (fvar a) CNil)))) | 4 | P canonical | fuel=3 hints=1 definitions=CCSRec.defs
+CCSRec.module | (dia top) | (CCall CZ (CArgCons (fvar a) CArgNil)) | 4 | R canonical | fuel=2 hints=1 definitions=CCSRec.defs
+CCSRec.module | (dia (in h (bag (fvar h) (CSum (bag (CCoAct (fvar a) (CSum (bag (CAct (fvar k) CNil))))))) any) (is (bag (CCall (CS (CS CZ)) CArgNil) (CSum (bag (CAct (fvar k) CNil)))))) | (bag (CSum (bag (CAct (fvar a) CNil))) (CCall (CS (CS CZ)) CArgNil)) | 4 | P decided | fuel=2 hints=1 definitions=CCSRec.defs
+CCSRec.module | (dia (in h (bag (fvar h) (CSum (bag (CCoAct (fvar a) (CSum (bag (CAct (fvar k) CNil))))))) any) (is (bag (CCall (CS (CS CZ)) CArgNil) (CSum (bag (CAct (fvar k) CNil)))))) | (CCall (CS (CS CZ)) CArgNil) | 4 | R decided | fuel=2 hints=1 definitions=CCSRec.defs
+CCSRec.module | (dia (in h (bag (fvar h) (CSum (bag (CCoAct (fvar a) (CSum (bag (CAct (fvar k) CNil))))))) any) (is (bag (CCall CZ (CArgCons (fvar a) CArgNil)) (CSum (bag (CAct (fvar k) CNil)))))) | (CCall CZ (CArgCons (fvar a) CArgNil)) | 4 | P decided | fuel=2 hints=1 definitions=CCSRec.defs
+Halting.module | top | (Counter Zero) | 4 | P exploration | fuel=2 hints=1
+Halting.module | bot | (Counter Zero) | 4 | R exploration | fuel=2 hints=1
+Halting.module | (and (dia top) (box bot)) | (Counter Zero) | 4 | R decided | fuel=2 hints=1
+Halting.module | (or (box bot) (dia (box bot))) | (Counter Zero) | 4 | R decided | fuel=2 hints=1
+Halting.module | (dia top) | (Counter Zero) | 4 | P exploration | fuel=2 hints=1
+Halting.module | (box bot) | (Counter Zero) | 4 | R exploration | fuel=2 hints=1
+Halting.module | (before top) | (Counter Zero) | 4 | open | fuel=2 hints=1
+Halting.module | (alwaysBefore bot) | (Counter Zero) | 4 | open | fuel=2 hints=1
+Halting.module | (atLeast 2 top) | (Counter Zero) | 4 | open | fuel=2 hints=1
+Halting.module | (allButFewer 1 (box bot)) | (Counter Zero) | 4 | open | fuel=2 hints=1
+Halting.module | (mu X0 (or (box bot) (dia X0))) | (Counter Zero) | 4 | open | fuel=2 hints=1
+Halting.module | (nu X0 (and (dia top) (box X0))) | (Counter Zero) | 4 | open | fuel=2 hints=1
+Halting.module | (is (Counter Zero)) | (Counter Zero) | 4 | P exploration | fuel=2 hints=1
+Halting.module | (isNot (Counter Zero)) | (Counter Zero) | 4 | R exploration | fuel=2 hints=1
+Halting.module | (built Zero) | (Counter Zero) | 4 | R decided | fuel=2 hints=1
+Halting.module | (everyBuilt Zero) | (Counter Zero) | 4 | P decided | fuel=2 hints=1
+Halting.module | (built Succ top) | (Counter Zero) | 4 | R decided | fuel=2 hints=1
+Halting.module | (everyBuilt Succ bot) | (Counter Zero) | 4 | P decided | fuel=2 hints=1
+Halting.module | (built Counter top) | (Counter Zero) | 4 | P decided | fuel=2 hints=1
+Halting.module | (everyBuilt Counter bot) | (Counter Zero) | 4 | R decided | fuel=2 hints=1
+Halting.module | (built Halted) | (Counter Zero) | 4 | R decided | fuel=2 hints=1
+Halting.module | (everyBuilt Halted) | (Counter Zero) | 4 | P decided | fuel=2 hints=1
+Halting.module | (typed Nat) | (Counter Zero) | 4 | R decided | fuel=2 hints=1
+Halting.module | (untyped Nat) | (Counter Zero) | 4 | P decided | fuel=2 hints=1
+Halting.module | (someOf Nat (box bot)) | (Counter Zero) | 4 | P decided | fuel=2 hints=1
+Halting.module | (everyOf Nat (dia top)) | (Counter Zero) | 4 | R decided | fuel=2 hints=1
+Halting.module | (typed State) | (Counter Zero) | 4 | P exploration | fuel=2 hints=1
+Halting.module | (untyped State) | (Counter Zero) | 4 | R exploration | fuel=2 hints=1
+Halting.module | (someOf State (box bot)) | (Counter Zero) | 4 | P decided | fuel=2 hints=1
+Halting.module | (everyOf State (dia top)) | (Counter Zero) | 4 | R decided | fuel=2 hints=1
+Halting.module | top | (Counter (Succ (Succ Zero))) | 4 | P exploration | fuel=2 hints=1
+Halting.module | bot | (Counter (Succ (Succ Zero))) | 4 | R exploration | fuel=2 hints=1
+Halting.module | (and (dia top) (box bot)) | (Counter (Succ (Succ Zero))) | 4 | R decided | fuel=2 hints=1
+Halting.module | (or (box bot) (dia (box bot))) | (Counter (Succ (Succ Zero))) | 4 | R decided | fuel=2 hints=1
+Halting.module | (dia top) | (Counter (Succ (Succ Zero))) | 4 | P exploration | fuel=2 hints=1
+Halting.module | (box bot) | (Counter (Succ (Succ Zero))) | 4 | R exploration | fuel=2 hints=1
+Halting.module | (before top) | (Counter (Succ (Succ Zero))) | 4 | P decided | fuel=2 hints=1
+Halting.module | (alwaysBefore bot) | (Counter (Succ (Succ Zero))) | 4 | R decided | fuel=2 hints=1
+Halting.module | (atLeast 2 top) | (Counter (Succ (Succ Zero))) | 4 | open | fuel=2 hints=1
+Halting.module | (allButFewer 1 (box bot)) | (Counter (Succ (Succ Zero))) | 4 | open | fuel=2 hints=1
+Halting.module | (mu X0 (or (box bot) (dia X0))) | (Counter (Succ (Succ Zero))) | 4 | open | fuel=2 hints=1
+Halting.module | (nu X0 (and (dia top) (box X0))) | (Counter (Succ (Succ Zero))) | 4 | open | fuel=2 hints=1
+Halting.module | (is (Counter (Succ (Succ Zero)))) | (Counter (Succ (Succ Zero))) | 4 | P exploration | fuel=2 hints=1
+Halting.module | (isNot (Counter (Succ (Succ Zero)))) | (Counter (Succ (Succ Zero))) | 4 | R exploration | fuel=2 hints=1
+Halting.module | (built Zero) | (Counter (Succ (Succ Zero))) | 4 | R decided | fuel=2 hints=1
+Halting.module | (everyBuilt Zero) | (Counter (Succ (Succ Zero))) | 4 | P decided | fuel=2 hints=1
+Halting.module | (built Succ top) | (Counter (Succ (Succ Zero))) | 4 | R decided | fuel=2 hints=1
+Halting.module | (everyBuilt Succ bot) | (Counter (Succ (Succ Zero))) | 4 | P decided | fuel=2 hints=1
+Halting.module | (built Counter top) | (Counter (Succ (Succ Zero))) | 4 | P decided | fuel=2 hints=1
+Halting.module | (everyBuilt Counter bot) | (Counter (Succ (Succ Zero))) | 4 | R decided | fuel=2 hints=1
+Halting.module | (built Halted) | (Counter (Succ (Succ Zero))) | 4 | R decided | fuel=2 hints=1
+Halting.module | (everyBuilt Halted) | (Counter (Succ (Succ Zero))) | 4 | P decided | fuel=2 hints=1
+Halting.module | (typed Nat) | (Counter (Succ (Succ Zero))) | 4 | R decided | fuel=2 hints=1
+Halting.module | (untyped Nat) | (Counter (Succ (Succ Zero))) | 4 | P decided | fuel=2 hints=1
+Halting.module | (someOf Nat (box bot)) | (Counter (Succ (Succ Zero))) | 4 | P decided | fuel=2 hints=1
+Halting.module | (everyOf Nat (dia top)) | (Counter (Succ (Succ Zero))) | 4 | R decided | fuel=2 hints=1
+Halting.module | (typed State) | (Counter (Succ (Succ Zero))) | 4 | P exploration | fuel=2 hints=1
+Halting.module | (untyped State) | (Counter (Succ (Succ Zero))) | 4 | R exploration | fuel=2 hints=1
+Halting.module | (someOf State (box bot)) | (Counter (Succ (Succ Zero))) | 4 | P decided | fuel=2 hints=1
+Halting.module | (everyOf State (dia top)) | (Counter (Succ (Succ Zero))) | 4 | R decided | fuel=2 hints=1
+Halting.module | top | Halted | 4 | P exploration | fuel=2 hints=1
+Halting.module | bot | Halted | 4 | R exploration | fuel=2 hints=1
+Halting.module | (and (dia top) (box bot)) | Halted | 4 | R closed | fuel=2 hints=1
+Halting.module | (or (box bot) (dia (box bot))) | Halted | 4 | P closed | fuel=2 hints=1
+Halting.module | (dia top) | Halted | 4 | R closed | fuel=2 hints=1
+Halting.module | (box bot) | Halted | 4 | P closed | fuel=2 hints=1
+Halting.module | (before top) | Halted | 4 | open | fuel=2 hints=1
+Halting.module | (alwaysBefore bot) | Halted | 4 | open | fuel=2 hints=1
+Halting.module | (atLeast 2 top) | Halted | 4 | R closed | fuel=2 hints=1
+Halting.module | (allButFewer 1 (box bot)) | Halted | 4 | P closed | fuel=2 hints=1
+Halting.module | (mu X0 (or (box bot) (dia X0))) | Halted | 4 | P closed | fuel=2 hints=1
+Halting.module | (nu X0 (and (dia top) (box X0))) | Halted | 4 | R closed | fuel=2 hints=1
+Halting.module | (is Halted) | Halted | 4 | P exploration | fuel=2 hints=1
+Halting.module | (isNot Halted) | Halted | 4 | R exploration | fuel=2 hints=1
+Halting.module | (built Zero) | Halted | 4 | R closed | fuel=2 hints=1
+Halting.module | (everyBuilt Zero) | Halted | 4 | P closed | fuel=2 hints=1
+Halting.module | (built Succ top) | Halted | 4 | R closed | fuel=2 hints=1
+Halting.module | (everyBuilt Succ bot) | Halted | 4 | P closed | fuel=2 hints=1
+Halting.module | (built Counter top) | Halted | 4 | R closed | fuel=2 hints=1
+Halting.module | (everyBuilt Counter bot) | Halted | 4 | P closed | fuel=2 hints=1
+Halting.module | (built Halted) | Halted | 4 | P exploration | fuel=2 hints=1
+Halting.module | (everyBuilt Halted) | Halted | 4 | R exploration | fuel=2 hints=1
+Halting.module | (typed Nat) | Halted | 4 | R closed | fuel=2 hints=1
+Halting.module | (untyped Nat) | Halted | 4 | P closed | fuel=2 hints=1
+Halting.module | (someOf Nat (box bot)) | Halted | 4 | P decided | fuel=2 hints=1
+Halting.module | (everyOf Nat (dia top)) | Halted | 4 | R decided | fuel=2 hints=1
+Halting.module | (typed State) | Halted | 4 | P exploration | fuel=2 hints=1
+Halting.module | (untyped State) | Halted | 4 | R exploration | fuel=2 hints=1
+Halting.module | (someOf State (box bot)) | Halted | 4 | P decided | fuel=2 hints=1
+Halting.module | (everyOf State (dia top)) | Halted | 4 | R decided | fuel=2 hints=1
+Coins.module | top | Toss | 4 | P exploration | fuel=2 hints=1
+Coins.module | bot | Toss | 4 | R exploration | fuel=2 hints=1
+Coins.module | (and (dia top) (box bot)) | Toss | 4 | R closed | fuel=2 hints=1
+Coins.module | (or (box bot) (dia (box bot))) | Toss | 4 | P closed | fuel=2 hints=1
+Coins.module | (dia top) | Toss | 4 | P exploration | fuel=2 hints=1
+Coins.module | (box bot) | Toss | 4 | R exploration | fuel=2 hints=1
+Coins.module | (before top) | Toss | 4 | open | fuel=2 hints=1
+Coins.module | (alwaysBefore bot) | Toss | 4 | open | fuel=2 hints=1
+Coins.module | (atLeast 2 top) | Toss | 4 | P closed | fuel=2 hints=1
+Coins.module | (allButFewer 1 (box bot)) | Toss | 4 | P closed | fuel=2 hints=1
+Coins.module | (mu X0 (or (box bot) (dia X0))) | Toss | 4 | P closed | fuel=2 hints=1
+Coins.module | (nu X0 (and (dia top) (box X0))) | Toss | 4 | R closed | fuel=2 hints=1
+Coins.module | (is Toss) | Toss | 4 | P exploration | fuel=2 hints=1
+Coins.module | (isNot Toss) | Toss | 4 | R exploration | fuel=2 hints=1
+Coins.module | (built H) | Toss | 4 | R closed | fuel=2 hints=1
+Coins.module | (everyBuilt H) | Toss | 4 | P closed | fuel=2 hints=1
+Coins.module | (built T) | Toss | 4 | R closed | fuel=2 hints=1
+Coins.module | (everyBuilt T) | Toss | 4 | P closed | fuel=2 hints=1
+Coins.module | (built Toss) | Toss | 4 | P exploration | fuel=2 hints=1
+Coins.module | (everyBuilt Toss) | Toss | 4 | R exploration | fuel=2 hints=1
+Coins.module | (built Show top) | Toss | 4 | R closed | fuel=2 hints=1
+Coins.module | (everyBuilt Show bot) | Toss | 4 | P closed | fuel=2 hints=1
+Coins.module | (built Z) | Toss | 4 | R closed | fuel=2 hints=1
+Coins.module | (everyBuilt Z) | Toss | 4 | P closed | fuel=2 hints=1
+Coins.module | (built S top) | Toss | 4 | R closed | fuel=2 hints=1
+Coins.module | (everyBuilt S bot) | Toss | 4 | P closed | fuel=2 hints=1
+Coins.module | (typed Side) | Toss | 4 | R closed | fuel=2 hints=1
+Coins.module | (untyped Side) | Toss | 4 | P closed | fuel=2 hints=1
+Coins.module | (someOf Side (box bot)) | Toss | 4 | P decided | fuel=2 hints=1
+Coins.module | (everyOf Side (dia top)) | Toss | 4 | R decided | fuel=2 hints=1
+Coins.module | (typed Coin) | Toss | 4 | P exploration | fuel=2 hints=1
+Coins.module | (untyped Coin) | Toss | 4 | R exploration | fuel=2 hints=1
+Coins.module | (someOf Coin (box bot)) | Toss | 4 | open | fuel=2 hints=1
+Coins.module | (everyOf Coin (dia top)) | Toss | 4 | open | fuel=2 hints=1
+Coins.module | (typed Nat) | Toss | 4 | R closed | fuel=2 hints=1
+Coins.module | (untyped Nat) | Toss | 4 | P closed | fuel=2 hints=1
+Coins.module | (someOf Nat (box bot)) | Toss | 4 | P decided | fuel=2 hints=1
+Coins.module | (everyOf Nat (dia top)) | Toss | 4 | R decided | fuel=2 hints=1
+Coins.module | top | H | 4 | P exploration | fuel=2 hints=1
+Coins.module | bot | H | 4 | R exploration | fuel=2 hints=1
+Coins.module | (and (dia top) (box bot)) | H | 4 | R closed | fuel=2 hints=1
+Coins.module | (or (box bot) (dia (box bot))) | H | 4 | P closed | fuel=2 hints=1
+Coins.module | (dia top) | H | 4 | R closed | fuel=2 hints=1
+Coins.module | (box bot) | H | 4 | P closed | fuel=2 hints=1
+Coins.module | (before top) | H | 4 | P decided | fuel=2 hints=1
+Coins.module | (alwaysBefore bot) | H | 4 | R decided | fuel=2 hints=1
+Coins.module | (atLeast 2 top) | H | 4 | R closed | fuel=2 hints=1
+Coins.module | (allButFewer 1 (box bot)) | H | 4 | P closed | fuel=2 hints=1
+Coins.module | (mu X0 (or (box bot) (dia X0))) | H | 4 | P closed | fuel=2 hints=1
+Coins.module | (nu X0 (and (dia top) (box X0))) | H | 4 | R closed | fuel=2 hints=1
+Coins.module | (is H) | H | 4 | P exploration | fuel=2 hints=1
+Coins.module | (isNot H) | H | 4 | R exploration | fuel=2 hints=1
+Coins.module | (built H) | H | 4 | P exploration | fuel=2 hints=1
+Coins.module | (everyBuilt H) | H | 4 | R exploration | fuel=2 hints=1
+Coins.module | (built T) | H | 4 | R closed | fuel=2 hints=1
+Coins.module | (everyBuilt T) | H | 4 | P closed | fuel=2 hints=1
+Coins.module | (built Toss) | H | 4 | R closed | fuel=2 hints=1
+Coins.module | (everyBuilt Toss) | H | 4 | P closed | fuel=2 hints=1
+Coins.module | (built Show top) | H | 4 | R closed | fuel=2 hints=1
+Coins.module | (everyBuilt Show bot) | H | 4 | P closed | fuel=2 hints=1
+Coins.module | (built Z) | H | 4 | R closed | fuel=2 hints=1
+Coins.module | (everyBuilt Z) | H | 4 | P closed | fuel=2 hints=1
+Coins.module | (built S top) | H | 4 | R closed | fuel=2 hints=1
+Coins.module | (everyBuilt S bot) | H | 4 | P closed | fuel=2 hints=1
+Coins.module | (typed Side) | H | 4 | P exploration | fuel=2 hints=1
+Coins.module | (untyped Side) | H | 4 | R exploration | fuel=2 hints=1
+Coins.module | (someOf Side (box bot)) | H | 4 | P decided | fuel=2 hints=1
+Coins.module | (everyOf Side (dia top)) | H | 4 | R decided | fuel=2 hints=1
+Coins.module | (typed Coin) | H | 4 | R closed | fuel=2 hints=1
+Coins.module | (untyped Coin) | H | 4 | P closed | fuel=2 hints=1
+Coins.module | (someOf Coin (box bot)) | H | 4 | open | fuel=2 hints=1
+Coins.module | (everyOf Coin (dia top)) | H | 4 | open | fuel=2 hints=1
+Coins.module | (typed Nat) | H | 4 | R closed | fuel=2 hints=1
+Coins.module | (untyped Nat) | H | 4 | P closed | fuel=2 hints=1
+Coins.module | (someOf Nat (box bot)) | H | 4 | P decided | fuel=2 hints=1
+Coins.module | (everyOf Nat (dia top)) | H | 4 | R decided | fuel=2 hints=1
+Coins.module | top | (Show H) | 4 | P exploration | fuel=2 hints=1
+Coins.module | bot | (Show H) | 4 | R exploration | fuel=2 hints=1
+Coins.module | (and (dia top) (box bot)) | (Show H) | 4 | R closed | fuel=2 hints=1
+Coins.module | (or (box bot) (dia (box bot))) | (Show H) | 4 | P closed | fuel=2 hints=1
+Coins.module | (dia top) | (Show H) | 4 | P exploration | fuel=2 hints=1
+Coins.module | (box bot) | (Show H) | 4 | R exploration | fuel=2 hints=1
+Coins.module | (before top) | (Show H) | 4 | open | fuel=2 hints=1
+Coins.module | (alwaysBefore bot) | (Show H) | 4 | open | fuel=2 hints=1
+Coins.module | (atLeast 2 top) | (Show H) | 4 | R closed | fuel=2 hints=1
+Coins.module | (allButFewer 1 (box bot)) | (Show H) | 4 | P closed | fuel=2 hints=1
+Coins.module | (mu X0 (or (box bot) (dia X0))) | (Show H) | 4 | P closed | fuel=2 hints=1
+Coins.module | (nu X0 (and (dia top) (box X0))) | (Show H) | 4 | R closed | fuel=2 hints=1
+Coins.module | (is (Show H)) | (Show H) | 4 | P exploration | fuel=2 hints=1
+Coins.module | (isNot (Show H)) | (Show H) | 4 | R exploration | fuel=2 hints=1
+Coins.module | (built H) | (Show H) | 4 | R closed | fuel=2 hints=1
+Coins.module | (everyBuilt H) | (Show H) | 4 | P closed | fuel=2 hints=1
+Coins.module | (built T) | (Show H) | 4 | R closed | fuel=2 hints=1
+Coins.module | (everyBuilt T) | (Show H) | 4 | P closed | fuel=2 hints=1
+Coins.module | (built Toss) | (Show H) | 4 | R closed | fuel=2 hints=1
+Coins.module | (everyBuilt Toss) | (Show H) | 4 | P closed | fuel=2 hints=1
+Coins.module | (built Show top) | (Show H) | 4 | P exploration | fuel=2 hints=1
+Coins.module | (everyBuilt Show bot) | (Show H) | 4 | R exploration | fuel=2 hints=1
+Coins.module | (built Z) | (Show H) | 4 | R closed | fuel=2 hints=1
+Coins.module | (everyBuilt Z) | (Show H) | 4 | P closed | fuel=2 hints=1
+Coins.module | (built S top) | (Show H) | 4 | R closed | fuel=2 hints=1
+Coins.module | (everyBuilt S bot) | (Show H) | 4 | P closed | fuel=2 hints=1
+Coins.module | (typed Side) | (Show H) | 4 | R closed | fuel=2 hints=1
+Coins.module | (untyped Side) | (Show H) | 4 | P closed | fuel=2 hints=1
+Coins.module | (someOf Side (box bot)) | (Show H) | 4 | P decided | fuel=2 hints=1
+Coins.module | (everyOf Side (dia top)) | (Show H) | 4 | R decided | fuel=2 hints=1
+Coins.module | (typed Coin) | (Show H) | 4 | P exploration | fuel=2 hints=1
+Coins.module | (untyped Coin) | (Show H) | 4 | R exploration | fuel=2 hints=1
+Coins.module | (someOf Coin (box bot)) | (Show H) | 4 | open | fuel=2 hints=1
+Coins.module | (everyOf Coin (dia top)) | (Show H) | 4 | open | fuel=2 hints=1
+Coins.module | (typed Nat) | (Show H) | 4 | R closed | fuel=2 hints=1
+Coins.module | (untyped Nat) | (Show H) | 4 | P closed | fuel=2 hints=1
+Coins.module | (someOf Nat (box bot)) | (Show H) | 4 | P decided | fuel=2 hints=1
+Coins.module | (everyOf Nat (dia top)) | (Show H) | 4 | R decided | fuel=2 hints=1
+Courier.module | top | (Fwd A Nil) | 4 | P exploration | fuel=2 hints=1
+Courier.module | bot | (Fwd A Nil) | 4 | R exploration | fuel=2 hints=1
+Courier.module | (and (dia top) (box bot)) | (Fwd A Nil) | 4 | R closed | fuel=2 hints=1
+Courier.module | (or (box bot) (dia (box bot))) | (Fwd A Nil) | 4 | P closed | fuel=2 hints=1
+Courier.module | (dia top) | (Fwd A Nil) | 4 | P exploration | fuel=2 hints=1
+Courier.module | (box bot) | (Fwd A Nil) | 4 | R exploration | fuel=2 hints=1
+Courier.module | (before top) | (Fwd A Nil) | 4 | open | fuel=2 hints=1
+Courier.module | (alwaysBefore bot) | (Fwd A Nil) | 4 | open | fuel=2 hints=1
+Courier.module | (atLeast 2 top) | (Fwd A Nil) | 4 | R closed | fuel=2 hints=1
+Courier.module | (allButFewer 1 (box bot)) | (Fwd A Nil) | 4 | P closed | fuel=2 hints=1
+Courier.module | (mu X0 (or (box bot) (dia X0))) | (Fwd A Nil) | 4 | P closed | fuel=2 hints=1
+Courier.module | (nu X0 (and (dia top) (box X0))) | (Fwd A Nil) | 4 | R closed | fuel=2 hints=1
+Courier.module | (is (Fwd A Nil)) | (Fwd A Nil) | 4 | P exploration | fuel=2 hints=1
+Courier.module | (isNot (Fwd A Nil)) | (Fwd A Nil) | 4 | R exploration | fuel=2 hints=1
+Courier.module | (built A) | (Fwd A Nil) | 4 | R closed | fuel=2 hints=1
+Courier.module | (everyBuilt A) | (Fwd A Nil) | 4 | P closed | fuel=2 hints=1
+Courier.module | (built B) | (Fwd A Nil) | 4 | R closed | fuel=2 hints=1
+Courier.module | (everyBuilt B) | (Fwd A Nil) | 4 | P closed | fuel=2 hints=1
+Courier.module | (built Next top) | (Fwd A Nil) | 4 | R closed | fuel=2 hints=1
+Courier.module | (everyBuilt Next bot) | (Fwd A Nil) | 4 | P closed | fuel=2 hints=1
+Courier.module | (built Nil) | (Fwd A Nil) | 4 | R closed | fuel=2 hints=1
+Courier.module | (everyBuilt Nil) | (Fwd A Nil) | 4 | P closed | fuel=2 hints=1
+Courier.module | (built Send top top) | (Fwd A Nil) | 4 | R closed | fuel=2 hints=1
+Courier.module | (everyBuilt Send bot bot) | (Fwd A Nil) | 4 | P closed | fuel=2 hints=1
+Courier.module | (built Fwd top top) | (Fwd A Nil) | 4 | P closed | fuel=2 hints=1
+Courier.module | (everyBuilt Fwd bot bot) | (Fwd A Nil) | 4 | R closed | fuel=2 hints=1
+Courier.module | (typed Name) | (Fwd A Nil) | 4 | R closed | fuel=2 hints=1
+Courier.module | (untyped Name) | (Fwd A Nil) | 4 | P closed | fuel=2 hints=1
+Courier.module | (someOf Name (box bot)) | (Fwd A Nil) | 4 | P decided | fuel=2 hints=1
+Courier.module | (everyOf Name (dia top)) | (Fwd A Nil) | 4 | R decided | fuel=2 hints=1
+Courier.module | (typed Proc) | (Fwd A Nil) | 4 | P exploration | fuel=2 hints=1
+Courier.module | (untyped Proc) | (Fwd A Nil) | 4 | R exploration | fuel=2 hints=1
+Courier.module | (someOf Proc (box bot)) | (Fwd A Nil) | 4 | P decided | fuel=2 hints=1
+Courier.module | (everyOf Proc (dia top)) | (Fwd A Nil) | 4 | R decided | fuel=2 hints=1
+Courier.module | top | (Send A Nil) | 4 | P exploration | fuel=2 hints=1
+Courier.module | bot | (Send A Nil) | 4 | R exploration | fuel=2 hints=1
+Courier.module | (and (dia top) (box bot)) | (Send A Nil) | 4 | R closed | fuel=2 hints=1
+Courier.module | (or (box bot) (dia (box bot))) | (Send A Nil) | 4 | P closed | fuel=2 hints=1
+Courier.module | (dia top) | (Send A Nil) | 4 | R closed | fuel=2 hints=1
+Courier.module | (box bot) | (Send A Nil) | 4 | P closed | fuel=2 hints=1
+Courier.module | (before top) | (Send A Nil) | 4 | open | fuel=2 hints=1
+Courier.module | (alwaysBefore bot) | (Send A Nil) | 4 | open | fuel=2 hints=1
+Courier.module | (atLeast 2 top) | (Send A Nil) | 4 | R closed | fuel=2 hints=1
+Courier.module | (allButFewer 1 (box bot)) | (Send A Nil) | 4 | P closed | fuel=2 hints=1
+Courier.module | (mu X0 (or (box bot) (dia X0))) | (Send A Nil) | 4 | P closed | fuel=2 hints=1
+Courier.module | (nu X0 (and (dia top) (box X0))) | (Send A Nil) | 4 | R closed | fuel=2 hints=1
+Courier.module | (is (Send A Nil)) | (Send A Nil) | 4 | P exploration | fuel=2 hints=1
+Courier.module | (isNot (Send A Nil)) | (Send A Nil) | 4 | R exploration | fuel=2 hints=1
+Courier.module | (built A) | (Send A Nil) | 4 | R closed | fuel=2 hints=1
+Courier.module | (everyBuilt A) | (Send A Nil) | 4 | P closed | fuel=2 hints=1
+Courier.module | (built B) | (Send A Nil) | 4 | R closed | fuel=2 hints=1
+Courier.module | (everyBuilt B) | (Send A Nil) | 4 | P closed | fuel=2 hints=1
+Courier.module | (built Next top) | (Send A Nil) | 4 | R closed | fuel=2 hints=1
+Courier.module | (everyBuilt Next bot) | (Send A Nil) | 4 | P closed | fuel=2 hints=1
+Courier.module | (built Nil) | (Send A Nil) | 4 | R closed | fuel=2 hints=1
+Courier.module | (everyBuilt Nil) | (Send A Nil) | 4 | P closed | fuel=2 hints=1
+Courier.module | (built Send top top) | (Send A Nil) | 4 | P closed | fuel=2 hints=1
+Courier.module | (everyBuilt Send bot bot) | (Send A Nil) | 4 | R closed | fuel=2 hints=1
+Courier.module | (built Fwd top top) | (Send A Nil) | 4 | R closed | fuel=2 hints=1
+Courier.module | (everyBuilt Fwd bot bot) | (Send A Nil) | 4 | P closed | fuel=2 hints=1
+Courier.module | (typed Name) | (Send A Nil) | 4 | R closed | fuel=2 hints=1
+Courier.module | (untyped Name) | (Send A Nil) | 4 | P closed | fuel=2 hints=1
+Courier.module | (someOf Name (box bot)) | (Send A Nil) | 4 | P decided | fuel=2 hints=1
+Courier.module | (everyOf Name (dia top)) | (Send A Nil) | 4 | R decided | fuel=2 hints=1
+Courier.module | (typed Proc) | (Send A Nil) | 4 | P exploration | fuel=2 hints=1
+Courier.module | (untyped Proc) | (Send A Nil) | 4 | R exploration | fuel=2 hints=1
+Courier.module | (someOf Proc (box bot)) | (Send A Nil) | 4 | P decided | fuel=2 hints=1
+Courier.module | (everyOf Proc (dia top)) | (Send A Nil) | 4 | R decided | fuel=2 hints=1
+Courier.module | top | A | 4 | P exploration | fuel=2 hints=1
+Courier.module | bot | A | 4 | R exploration | fuel=2 hints=1
+Courier.module | (and (dia top) (box bot)) | A | 4 | R closed | fuel=2 hints=1
+Courier.module | (or (box bot) (dia (box bot))) | A | 4 | P closed | fuel=2 hints=1
+Courier.module | (dia top) | A | 4 | R closed | fuel=2 hints=1
+Courier.module | (box bot) | A | 4 | P closed | fuel=2 hints=1
+Courier.module | (before top) | A | 4 | open | fuel=2 hints=1
+Courier.module | (alwaysBefore bot) | A | 4 | open | fuel=2 hints=1
+Courier.module | (atLeast 2 top) | A | 4 | R closed | fuel=2 hints=1
+Courier.module | (allButFewer 1 (box bot)) | A | 4 | P closed | fuel=2 hints=1
+Courier.module | (mu X0 (or (box bot) (dia X0))) | A | 4 | P closed | fuel=2 hints=1
+Courier.module | (nu X0 (and (dia top) (box X0))) | A | 4 | R closed | fuel=2 hints=1
+Courier.module | (is A) | A | 4 | P exploration | fuel=2 hints=1
+Courier.module | (isNot A) | A | 4 | R exploration | fuel=2 hints=1
+Courier.module | (built A) | A | 4 | P exploration | fuel=2 hints=1
+Courier.module | (everyBuilt A) | A | 4 | R exploration | fuel=2 hints=1
+Courier.module | (built B) | A | 4 | R closed | fuel=2 hints=1
+Courier.module | (everyBuilt B) | A | 4 | P closed | fuel=2 hints=1
+Courier.module | (built Next top) | A | 4 | R closed | fuel=2 hints=1
+Courier.module | (everyBuilt Next bot) | A | 4 | P closed | fuel=2 hints=1
+Courier.module | (built Nil) | A | 4 | R closed | fuel=2 hints=1
+Courier.module | (everyBuilt Nil) | A | 4 | P closed | fuel=2 hints=1
+Courier.module | (built Send top top) | A | 4 | R closed | fuel=2 hints=1
+Courier.module | (everyBuilt Send bot bot) | A | 4 | P closed | fuel=2 hints=1
+Courier.module | (built Fwd top top) | A | 4 | R closed | fuel=2 hints=1
+Courier.module | (everyBuilt Fwd bot bot) | A | 4 | P closed | fuel=2 hints=1
+Courier.module | (typed Name) | A | 4 | P exploration | fuel=2 hints=1
+Courier.module | (untyped Name) | A | 4 | R exploration | fuel=2 hints=1
+Courier.module | (someOf Name (box bot)) | A | 4 | P decided | fuel=2 hints=1
+Courier.module | (everyOf Name (dia top)) | A | 4 | R decided | fuel=2 hints=1
+Courier.module | (typed Proc) | A | 4 | R closed | fuel=2 hints=1
+Courier.module | (untyped Proc) | A | 4 | P closed | fuel=2 hints=1
+Courier.module | (someOf Proc (box bot)) | A | 4 | P decided | fuel=2 hints=1
+Courier.module | (everyOf Proc (dia top)) | A | 4 | R decided | fuel=2 hints=1
+Levels.module | top | High | 4 | P exploration | fuel=2 hints=1
+Levels.module | bot | High | 4 | R exploration | fuel=2 hints=1
+Levels.module | (and (dia top) (box bot)) | High | 4 | R closed | fuel=2 hints=1
+Levels.module | (or (box bot) (dia (box bot))) | High | 4 | P closed | fuel=2 hints=1
+Levels.module | (dia top) | High | 4 | R closed | fuel=2 hints=1
+Levels.module | (box bot) | High | 4 | P closed | fuel=2 hints=1
+Levels.module | (before top) | High | 4 | P decided | fuel=2 hints=1
+Levels.module | (alwaysBefore bot) | High | 4 | R decided | fuel=2 hints=1
+Levels.module | (atLeast 2 top) | High | 4 | R closed | fuel=2 hints=1
+Levels.module | (allButFewer 1 (box bot)) | High | 4 | P closed | fuel=2 hints=1
+Levels.module | (mu X0 (or (box bot) (dia X0))) | High | 4 | P closed | fuel=2 hints=1
+Levels.module | (nu X0 (and (dia top) (box X0))) | High | 4 | R closed | fuel=2 hints=1
+Levels.module | (is High) | High | 4 | P exploration | fuel=2 hints=1
+Levels.module | (isNot High) | High | 4 | R exploration | fuel=2 hints=1
+Levels.module | (built Low) | High | 4 | R closed | fuel=2 hints=1
+Levels.module | (everyBuilt Low) | High | 4 | P closed | fuel=2 hints=1
+Levels.module | (built Mid) | High | 4 | R closed | fuel=2 hints=1
+Levels.module | (everyBuilt Mid) | High | 4 | P closed | fuel=2 hints=1
+Levels.module | (built High) | High | 4 | P exploration | fuel=2 hints=1
+Levels.module | (everyBuilt High) | High | 4 | R exploration | fuel=2 hints=1
+Levels.module | (typed Phase) | High | 4 | P exploration | fuel=2 hints=1
+Levels.module | (untyped Phase) | High | 4 | R exploration | fuel=2 hints=1
+Levels.module | (someOf Phase (box bot)) | High | 4 | P decided | fuel=2 hints=1
+Levels.module | (everyOf Phase (dia top)) | High | 4 | R decided | fuel=2 hints=1
+Levels.module | top | Mid | 4 | P exploration | fuel=2 hints=1
+Levels.module | bot | Mid | 4 | R exploration | fuel=2 hints=1
+Levels.module | (and (dia top) (box bot)) | Mid | 4 | R closed | fuel=2 hints=1
+Levels.module | (or (box bot) (dia (box bot))) | Mid | 4 | P closed | fuel=2 hints=1
+Levels.module | (dia top) | Mid | 4 | P exploration | fuel=2 hints=1
+Levels.module | (box bot) | Mid | 4 | R exploration | fuel=2 hints=1
+Levels.module | (before top) | Mid | 4 | P decided | fuel=2 hints=1
+Levels.module | (alwaysBefore bot) | Mid | 4 | R decided | fuel=2 hints=1
+Levels.module | (atLeast 2 top) | Mid | 4 | R closed | fuel=2 hints=1
+Levels.module | (allButFewer 1 (box bot)) | Mid | 4 | P closed | fuel=2 hints=1
+Levels.module | (mu X0 (or (box bot) (dia X0))) | Mid | 4 | P closed | fuel=2 hints=1
+Levels.module | (nu X0 (and (dia top) (box X0))) | Mid | 4 | R closed | fuel=2 hints=1
+Levels.module | (is Mid) | Mid | 4 | P exploration | fuel=2 hints=1
+Levels.module | (isNot Mid) | Mid | 4 | R exploration | fuel=2 hints=1
+Levels.module | (built Low) | Mid | 4 | R closed | fuel=2 hints=1
+Levels.module | (everyBuilt Low) | Mid | 4 | P closed | fuel=2 hints=1
+Levels.module | (built Mid) | Mid | 4 | P exploration | fuel=2 hints=1
+Levels.module | (everyBuilt Mid) | Mid | 4 | R exploration | fuel=2 hints=1
+Levels.module | (built High) | Mid | 4 | R closed | fuel=2 hints=1
+Levels.module | (everyBuilt High) | Mid | 4 | P closed | fuel=2 hints=1
+Levels.module | (typed Phase) | Mid | 4 | P exploration | fuel=2 hints=1
+Levels.module | (untyped Phase) | Mid | 4 | R exploration | fuel=2 hints=1
+Levels.module | (someOf Phase (box bot)) | Mid | 4 | P decided | fuel=2 hints=1
+Levels.module | (everyOf Phase (dia top)) | Mid | 4 | R decided | fuel=2 hints=1
+Levels.module | top | Low | 4 | P exploration | fuel=2 hints=1
+Levels.module | bot | Low | 4 | R exploration | fuel=2 hints=1
+Levels.module | (and (dia top) (box bot)) | Low | 4 | R closed | fuel=2 hints=1
+Levels.module | (or (box bot) (dia (box bot))) | Low | 4 | R closed | fuel=2 hints=1
+Levels.module | (dia top) | Low | 4 | P exploration | fuel=2 hints=1
+Levels.module | (box bot) | Low | 4 | R exploration | fuel=2 hints=1
+Levels.module | (before top) | Low | 4 | open | fuel=2 hints=1
+Levels.module | (alwaysBefore bot) | Low | 4 | open | fuel=2 hints=1
+Levels.module | (atLeast 2 top) | Low | 4 | R closed | fuel=2 hints=1
+Levels.module | (allButFewer 1 (box bot)) | Low | 4 | R closed | fuel=2 hints=1
+Levels.module | (mu X0 (or (box bot) (dia X0))) | Low | 4 | P closed | fuel=2 hints=1
+Levels.module | (nu X0 (and (dia top) (box X0))) | Low | 4 | R closed | fuel=2 hints=1
+Levels.module | (is Low) | Low | 4 | P exploration | fuel=2 hints=1
+Levels.module | (isNot Low) | Low | 4 | R exploration | fuel=2 hints=1
+Levels.module | (built Low) | Low | 4 | P exploration | fuel=2 hints=1
+Levels.module | (everyBuilt Low) | Low | 4 | R exploration | fuel=2 hints=1
+Levels.module | (built Mid) | Low | 4 | R closed | fuel=2 hints=1
+Levels.module | (everyBuilt Mid) | Low | 4 | P closed | fuel=2 hints=1
+Levels.module | (built High) | Low | 4 | R closed | fuel=2 hints=1
+Levels.module | (everyBuilt High) | Low | 4 | P closed | fuel=2 hints=1
+Levels.module | (typed Phase) | Low | 4 | P exploration | fuel=2 hints=1
+Levels.module | (untyped Phase) | Low | 4 | R exploration | fuel=2 hints=1
+Levels.module | (someOf Phase (box bot)) | Low | 4 | P decided | fuel=2 hints=1
+Levels.module | (everyOf Phase (dia top)) | Low | 4 | R decided | fuel=2 hints=1
+Spinner.module | top | Loop | 3 | P exploration | fuel=2 hints=1
+Spinner.module | bot | Loop | 3 | R exploration | fuel=2 hints=1
+Spinner.module | (and (dia top) (box bot)) | Loop | 3 | R decided | fuel=2 hints=1
+Spinner.module | (or (box bot) (dia (box bot))) | Loop | 3 | R decided | fuel=2 hints=1
+Spinner.module | (dia top) | Loop | 3 | P exploration | fuel=2 hints=1
+Spinner.module | (box bot) | Loop | 3 | R exploration | fuel=2 hints=1
+Spinner.module | (before top) | Loop | 3 | P exploration | fuel=2 hints=1
+Spinner.module | (alwaysBefore bot) | Loop | 3 | R exploration | fuel=2 hints=1
+Spinner.module | (atLeast 2 top) | Loop | 3 | open | fuel=2 hints=1
+Spinner.module | (allButFewer 1 (box bot)) | Loop | 3 | open | fuel=2 hints=1
+Spinner.module | (mu X0 (or (box bot) (dia X0))) | Loop | 3 | open | fuel=2 hints=1
+Spinner.module | (nu X0 (and (dia top) (box X0))) | Loop | 3 | open | fuel=2 hints=1
+Spinner.module | (is Loop) | Loop | 3 | P exploration | fuel=2 hints=1
+Spinner.module | (isNot Loop) | Loop | 3 | R exploration | fuel=2 hints=1
+Spinner.module | (built Loop) | Loop | 3 | P exploration | fuel=2 hints=1
+Spinner.module | (everyBuilt Loop) | Loop | 3 | R exploration | fuel=2 hints=1
+Spinner.module | (built Back) | Loop | 3 | R decided | fuel=2 hints=1
+Spinner.module | (everyBuilt Back) | Loop | 3 | P decided | fuel=2 hints=1
+Spinner.module | (built Grow top) | Loop | 3 | R decided | fuel=2 hints=1
+Spinner.module | (everyBuilt Grow bot) | Loop | 3 | P decided | fuel=2 hints=1
+Spinner.module | (built Z) | Loop | 3 | R decided | fuel=2 hints=1
+Spinner.module | (everyBuilt Z) | Loop | 3 | P decided | fuel=2 hints=1
+Spinner.module | (built S top) | Loop | 3 | R decided | fuel=2 hints=1
+Spinner.module | (everyBuilt S bot) | Loop | 3 | P decided | fuel=2 hints=1
+Spinner.module | (typed State) | Loop | 3 | P exploration | fuel=2 hints=1
+Spinner.module | (untyped State) | Loop | 3 | R exploration | fuel=2 hints=1
+Spinner.module | (someOf State (box bot)) | Loop | 3 | open | fuel=2 hints=1
+Spinner.module | (everyOf State (dia top)) | Loop | 3 | open | fuel=2 hints=1
+Spinner.module | (typed Nat) | Loop | 3 | R decided | fuel=2 hints=1
+Spinner.module | (untyped Nat) | Loop | 3 | P decided | fuel=2 hints=1
+Spinner.module | (someOf Nat (box bot)) | Loop | 3 | P decided | fuel=2 hints=1
+Spinner.module | (everyOf Nat (dia top)) | Loop | 3 | R decided | fuel=2 hints=1
+Spinner.module | top | (Grow Z) | 3 | P exploration | fuel=2 hints=1
+Spinner.module | bot | (Grow Z) | 3 | R exploration | fuel=2 hints=1
+Spinner.module | (and (dia top) (box bot)) | (Grow Z) | 3 | R decided | fuel=2 hints=1
+Spinner.module | (or (box bot) (dia (box bot))) | (Grow Z) | 3 | R decided | fuel=2 hints=1
+Spinner.module | (dia top) | (Grow Z) | 3 | P exploration | fuel=2 hints=1
+Spinner.module | (box bot) | (Grow Z) | 3 | R exploration | fuel=2 hints=1
+Spinner.module | (before top) | (Grow Z) | 3 | P decided | fuel=2 hints=1
+Spinner.module | (alwaysBefore bot) | (Grow Z) | 3 | R decided | fuel=2 hints=1
+Spinner.module | (atLeast 2 top) | (Grow Z) | 3 | open | fuel=2 hints=1
+Spinner.module | (allButFewer 1 (box bot)) | (Grow Z) | 3 | open | fuel=2 hints=1
+Spinner.module | (mu X0 (or (box bot) (dia X0))) | (Grow Z) | 3 | open | fuel=2 hints=1
+Spinner.module | (nu X0 (and (dia top) (box X0))) | (Grow Z) | 3 | open | fuel=2 hints=1
+Spinner.module | (is (Grow Z)) | (Grow Z) | 3 | P exploration | fuel=2 hints=1
+Spinner.module | (isNot (Grow Z)) | (Grow Z) | 3 | R exploration | fuel=2 hints=1
+Spinner.module | (built Loop) | (Grow Z) | 3 | R decided | fuel=2 hints=1
+Spinner.module | (everyBuilt Loop) | (Grow Z) | 3 | P decided | fuel=2 hints=1
+Spinner.module | (built Back) | (Grow Z) | 3 | R decided | fuel=2 hints=1
+Spinner.module | (everyBuilt Back) | (Grow Z) | 3 | P decided | fuel=2 hints=1
+Spinner.module | (built Grow top) | (Grow Z) | 3 | P decided | fuel=2 hints=1
+Spinner.module | (everyBuilt Grow bot) | (Grow Z) | 3 | R decided | fuel=2 hints=1
+Spinner.module | (built Z) | (Grow Z) | 3 | R decided | fuel=2 hints=1
+Spinner.module | (everyBuilt Z) | (Grow Z) | 3 | P decided | fuel=2 hints=1
+Spinner.module | (built S top) | (Grow Z) | 3 | R decided | fuel=2 hints=1
+Spinner.module | (everyBuilt S bot) | (Grow Z) | 3 | P decided | fuel=2 hints=1
+Spinner.module | (typed State) | (Grow Z) | 3 | P exploration | fuel=2 hints=1
+Spinner.module | (untyped State) | (Grow Z) | 3 | R exploration | fuel=2 hints=1
+Spinner.module | (someOf State (box bot)) | (Grow Z) | 3 | open | fuel=2 hints=1
+Spinner.module | (everyOf State (dia top)) | (Grow Z) | 3 | open | fuel=2 hints=1
+Spinner.module | (typed Nat) | (Grow Z) | 3 | R decided | fuel=2 hints=1
+Spinner.module | (untyped Nat) | (Grow Z) | 3 | P decided | fuel=2 hints=1
+Spinner.module | (someOf Nat (box bot)) | (Grow Z) | 3 | P decided | fuel=2 hints=1
+Spinner.module | (everyOf Nat (dia top)) | (Grow Z) | 3 | R decided | fuel=2 hints=1
+Lambda.module | top | (App (Lam (lam (bvar 0))) (Lam (lam (bvar 0)))) | 4 | P exploration | fuel=2 hints=1
+Lambda.module | bot | (App (Lam (lam (bvar 0))) (Lam (lam (bvar 0)))) | 4 | R exploration | fuel=2 hints=1
+Lambda.module | (and (dia top) (box bot)) | (App (Lam (lam (bvar 0))) (Lam (lam (bvar 0)))) | 4 | R closed | fuel=2 hints=1
+Lambda.module | (or (box bot) (dia (box bot))) | (App (Lam (lam (bvar 0))) (Lam (lam (bvar 0)))) | 4 | P closed | fuel=2 hints=1
+Lambda.module | (dia top) | (App (Lam (lam (bvar 0))) (Lam (lam (bvar 0)))) | 4 | P exploration | fuel=2 hints=1
+Lambda.module | (box bot) | (App (Lam (lam (bvar 0))) (Lam (lam (bvar 0)))) | 4 | R exploration | fuel=2 hints=1
+Lambda.module | (before top) | (App (Lam (lam (bvar 0))) (Lam (lam (bvar 0)))) | 4 | open | fuel=2 hints=1
+Lambda.module | (alwaysBefore bot) | (App (Lam (lam (bvar 0))) (Lam (lam (bvar 0)))) | 4 | open | fuel=2 hints=1
+Lambda.module | (atLeast 2 top) | (App (Lam (lam (bvar 0))) (Lam (lam (bvar 0)))) | 4 | R closed | fuel=2 hints=1
+Lambda.module | (allButFewer 1 (box bot)) | (App (Lam (lam (bvar 0))) (Lam (lam (bvar 0)))) | 4 | P closed | fuel=2 hints=1
+Lambda.module | (mu X0 (or (box bot) (dia X0))) | (App (Lam (lam (bvar 0))) (Lam (lam (bvar 0)))) | 4 | P closed | fuel=2 hints=1
+Lambda.module | (nu X0 (and (dia top) (box X0))) | (App (Lam (lam (bvar 0))) (Lam (lam (bvar 0)))) | 4 | R closed | fuel=2 hints=1
+Lambda.module | (is (App (Lam (lam (bvar 0))) (Lam (lam (bvar 0))))) | (App (Lam (lam (bvar 0))) (Lam (lam (bvar 0)))) | 4 | P exploration | fuel=2 hints=1
+Lambda.module | (isNot (App (Lam (lam (bvar 0))) (Lam (lam (bvar 0))))) | (App (Lam (lam (bvar 0))) (Lam (lam (bvar 0)))) | 4 | R exploration | fuel=2 hints=1
+Lambda.module | (built App top top) | (App (Lam (lam (bvar 0))) (Lam (lam (bvar 0)))) | 4 | P exploration | fuel=2 hints=1
+Lambda.module | (everyBuilt App bot bot) | (App (Lam (lam (bvar 0))) (Lam (lam (bvar 0)))) | 4 | R exploration | fuel=2 hints=1
+Lambda.module | (built Lam top) | (App (Lam (lam (bvar 0))) (Lam (lam (bvar 0)))) | 4 | R closed | fuel=2 hints=1
+Lambda.module | (everyBuilt Lam bot) | (App (Lam (lam (bvar 0))) (Lam (lam (bvar 0)))) | 4 | P closed | fuel=2 hints=1
+Lambda.module | (typed Term) | (App (Lam (lam (bvar 0))) (Lam (lam (bvar 0)))) | 4 | P exploration | fuel=2 hints=1
+Lambda.module | (untyped Term) | (App (Lam (lam (bvar 0))) (Lam (lam (bvar 0)))) | 4 | R exploration | fuel=2 hints=1
+Lambda.module | (someOf Term (box bot)) | (App (Lam (lam (bvar 0))) (Lam (lam (bvar 0)))) | 4 | open | fuel=2 hints=1
+Lambda.module | (everyOf Term (dia top)) | (App (Lam (lam (bvar 0))) (Lam (lam (bvar 0)))) | 4 | open | fuel=2 hints=1
+Lambda.module | (body top) | (App (Lam (lam (bvar 0))) (Lam (lam (bvar 0)))) | 4 | R closed | fuel=2 hints=1
+Lambda.module | (everyBody bot) | (App (Lam (lam (bvar 0))) (Lam (lam (bvar 0)))) | 4 | P closed | fuel=2 hints=1
+Lambda.module | (bound 0) | (App (Lam (lam (bvar 0))) (Lam (lam (bvar 0)))) | 4 | R closed | fuel=2 hints=1
+Lambda.module | (notBound 0) | (App (Lam (lam (bvar 0))) (Lam (lam (bvar 0)))) | 4 | P closed | fuel=2 hints=1
+Lambda.module | top | (Lam (lam (bvar 0))) | 4 | P exploration | fuel=2 hints=1
+Lambda.module | bot | (Lam (lam (bvar 0))) | 4 | R exploration | fuel=2 hints=1
+Lambda.module | (and (dia top) (box bot)) | (Lam (lam (bvar 0))) | 4 | R closed | fuel=2 hints=1
+Lambda.module | (or (box bot) (dia (box bot))) | (Lam (lam (bvar 0))) | 4 | P closed | fuel=2 hints=1
+Lambda.module | (dia top) | (Lam (lam (bvar 0))) | 4 | R closed | fuel=2 hints=1
+Lambda.module | (box bot) | (Lam (lam (bvar 0))) | 4 | P closed | fuel=2 hints=1
+Lambda.module | (before top) | (Lam (lam (bvar 0))) | 4 | open | fuel=2 hints=1
+Lambda.module | (alwaysBefore bot) | (Lam (lam (bvar 0))) | 4 | open | fuel=2 hints=1
+Lambda.module | (atLeast 2 top) | (Lam (lam (bvar 0))) | 4 | R closed | fuel=2 hints=1
+Lambda.module | (allButFewer 1 (box bot)) | (Lam (lam (bvar 0))) | 4 | P closed | fuel=2 hints=1
+Lambda.module | (mu X0 (or (box bot) (dia X0))) | (Lam (lam (bvar 0))) | 4 | P closed | fuel=2 hints=1
+Lambda.module | (nu X0 (and (dia top) (box X0))) | (Lam (lam (bvar 0))) | 4 | R closed | fuel=2 hints=1
+Lambda.module | (is (Lam (lam (bvar 0)))) | (Lam (lam (bvar 0))) | 4 | P exploration | fuel=2 hints=1
+Lambda.module | (isNot (Lam (lam (bvar 0)))) | (Lam (lam (bvar 0))) | 4 | R exploration | fuel=2 hints=1
+Lambda.module | (built App top top) | (Lam (lam (bvar 0))) | 4 | R closed | fuel=2 hints=1
+Lambda.module | (everyBuilt App bot bot) | (Lam (lam (bvar 0))) | 4 | P closed | fuel=2 hints=1
+Lambda.module | (built Lam top) | (Lam (lam (bvar 0))) | 4 | P closed | fuel=2 hints=1
+Lambda.module | (everyBuilt Lam bot) | (Lam (lam (bvar 0))) | 4 | R closed | fuel=2 hints=1
+Lambda.module | (typed Term) | (Lam (lam (bvar 0))) | 4 | P exploration | fuel=2 hints=1
+Lambda.module | (untyped Term) | (Lam (lam (bvar 0))) | 4 | R exploration | fuel=2 hints=1
+Lambda.module | (someOf Term (box bot)) | (Lam (lam (bvar 0))) | 4 | open | fuel=2 hints=1
+Lambda.module | (everyOf Term (dia top)) | (Lam (lam (bvar 0))) | 4 | open | fuel=2 hints=1
+Lambda.module | (body top) | (Lam (lam (bvar 0))) | 4 | R closed | fuel=2 hints=1
+Lambda.module | (everyBody bot) | (Lam (lam (bvar 0))) | 4 | P closed | fuel=2 hints=1
+Lambda.module | (bound 0) | (Lam (lam (bvar 0))) | 4 | R closed | fuel=2 hints=1
+Lambda.module | (notBound 0) | (Lam (lam (bvar 0))) | 4 | P closed | fuel=2 hints=1
+Lambda.module | top | (App (Lam (lam (App (bvar 0) (bvar 0)))) (Lam (lam (App (bvar 0) (bvar 0))))) | 4 | P exploration | fuel=2 hints=1
+Lambda.module | bot | (App (Lam (lam (App (bvar 0) (bvar 0)))) (Lam (lam (App (bvar 0) (bvar 0))))) | 4 | R exploration | fuel=2 hints=1
+Lambda.module | (and (dia top) (box bot)) | (App (Lam (lam (App (bvar 0) (bvar 0)))) (Lam (lam (App (bvar 0) (bvar 0))))) | 4 | R closed | fuel=2 hints=1
+Lambda.module | (or (box bot) (dia (box bot))) | (App (Lam (lam (App (bvar 0) (bvar 0)))) (Lam (lam (App (bvar 0) (bvar 0))))) | 4 | R closed | fuel=2 hints=1
+Lambda.module | (dia top) | (App (Lam (lam (App (bvar 0) (bvar 0)))) (Lam (lam (App (bvar 0) (bvar 0))))) | 4 | P exploration | fuel=2 hints=1
+Lambda.module | (box bot) | (App (Lam (lam (App (bvar 0) (bvar 0)))) (Lam (lam (App (bvar 0) (bvar 0))))) | 4 | R exploration | fuel=2 hints=1
+Lambda.module | (before top) | (App (Lam (lam (App (bvar 0) (bvar 0)))) (Lam (lam (App (bvar 0) (bvar 0))))) | 4 | P exploration | fuel=2 hints=1
+Lambda.module | (alwaysBefore bot) | (App (Lam (lam (App (bvar 0) (bvar 0)))) (Lam (lam (App (bvar 0) (bvar 0))))) | 4 | R exploration | fuel=2 hints=1
+Lambda.module | (atLeast 2 top) | (App (Lam (lam (App (bvar 0) (bvar 0)))) (Lam (lam (App (bvar 0) (bvar 0))))) | 4 | R closed | fuel=2 hints=1
+Lambda.module | (allButFewer 1 (box bot)) | (App (Lam (lam (App (bvar 0) (bvar 0)))) (Lam (lam (App (bvar 0) (bvar 0))))) | 4 | R closed | fuel=2 hints=1
+Lambda.module | (mu X0 (or (box bot) (dia X0))) | (App (Lam (lam (App (bvar 0) (bvar 0)))) (Lam (lam (App (bvar 0) (bvar 0))))) | 4 | R closed | fuel=2 hints=1
+Lambda.module | (nu X0 (and (dia top) (box X0))) | (App (Lam (lam (App (bvar 0) (bvar 0)))) (Lam (lam (App (bvar 0) (bvar 0))))) | 4 | P closed | fuel=2 hints=1
+Lambda.module | (is (App (Lam (lam (App (bvar 0) (bvar 0)))) (Lam (lam (App (bvar 0) (bvar 0)))))) | (App (Lam (lam (App (bvar 0) (bvar 0)))) (Lam (lam (App (bvar 0) (bvar 0))))) | 4 | P exploration | fuel=2 hints=1
+Lambda.module | (isNot (App (Lam (lam (App (bvar 0) (bvar 0)))) (Lam (lam (App (bvar 0) (bvar 0)))))) | (App (Lam (lam (App (bvar 0) (bvar 0)))) (Lam (lam (App (bvar 0) (bvar 0))))) | 4 | R exploration | fuel=2 hints=1
+Lambda.module | (built App top top) | (App (Lam (lam (App (bvar 0) (bvar 0)))) (Lam (lam (App (bvar 0) (bvar 0))))) | 4 | P closed | fuel=2 hints=1
+Lambda.module | (everyBuilt App bot bot) | (App (Lam (lam (App (bvar 0) (bvar 0)))) (Lam (lam (App (bvar 0) (bvar 0))))) | 4 | R closed | fuel=2 hints=1
+Lambda.module | (built Lam top) | (App (Lam (lam (App (bvar 0) (bvar 0)))) (Lam (lam (App (bvar 0) (bvar 0))))) | 4 | R closed | fuel=2 hints=1
+Lambda.module | (everyBuilt Lam bot) | (App (Lam (lam (App (bvar 0) (bvar 0)))) (Lam (lam (App (bvar 0) (bvar 0))))) | 4 | P closed | fuel=2 hints=1
+Lambda.module | (typed Term) | (App (Lam (lam (App (bvar 0) (bvar 0)))) (Lam (lam (App (bvar 0) (bvar 0))))) | 4 | P exploration | fuel=2 hints=1
+Lambda.module | (untyped Term) | (App (Lam (lam (App (bvar 0) (bvar 0)))) (Lam (lam (App (bvar 0) (bvar 0))))) | 4 | R exploration | fuel=2 hints=1
+Lambda.module | (someOf Term (box bot)) | (App (Lam (lam (App (bvar 0) (bvar 0)))) (Lam (lam (App (bvar 0) (bvar 0))))) | 4 | open | fuel=2 hints=1
+Lambda.module | (everyOf Term (dia top)) | (App (Lam (lam (App (bvar 0) (bvar 0)))) (Lam (lam (App (bvar 0) (bvar 0))))) | 4 | open | fuel=2 hints=1
+Lambda.module | (body top) | (App (Lam (lam (App (bvar 0) (bvar 0)))) (Lam (lam (App (bvar 0) (bvar 0))))) | 4 | R closed | fuel=2 hints=1
+Lambda.module | (everyBody bot) | (App (Lam (lam (App (bvar 0) (bvar 0)))) (Lam (lam (App (bvar 0) (bvar 0))))) | 4 | P closed | fuel=2 hints=1
+Lambda.module | (bound 0) | (App (Lam (lam (App (bvar 0) (bvar 0)))) (Lam (lam (App (bvar 0) (bvar 0))))) | 4 | R closed | fuel=2 hints=1
+Lambda.module | (notBound 0) | (App (Lam (lam (App (bvar 0) (bvar 0)))) (Lam (lam (App (bvar 0) (bvar 0))))) | 4 | P closed | fuel=2 hints=1
+TinyML.module | top | (If (Inject BoolT) (Inject BoolF) (Inject BoolT)) | 4 | P exploration | fuel=2 hints=1
+TinyML.module | bot | (If (Inject BoolT) (Inject BoolF) (Inject BoolT)) | 4 | R exploration | fuel=2 hints=1
+TinyML.module | (and (dia top) (box bot)) | (If (Inject BoolT) (Inject BoolF) (Inject BoolT)) | 4 | R closed | fuel=2 hints=1
+TinyML.module | (or (box bot) (dia (box bot))) | (If (Inject BoolT) (Inject BoolF) (Inject BoolT)) | 4 | P closed | fuel=2 hints=1
+TinyML.module | (dia top) | (If (Inject BoolT) (Inject BoolF) (Inject BoolT)) | 4 | P exploration | fuel=2 hints=1
+TinyML.module | (box bot) | (If (Inject BoolT) (Inject BoolF) (Inject BoolT)) | 4 | R exploration | fuel=2 hints=1
+TinyML.module | (before top) | (If (Inject BoolT) (Inject BoolF) (Inject BoolT)) | 4 | open | fuel=2 hints=1
+TinyML.module | (alwaysBefore bot) | (If (Inject BoolT) (Inject BoolF) (Inject BoolT)) | 4 | open | fuel=2 hints=1
+TinyML.module | (atLeast 2 top) | (If (Inject BoolT) (Inject BoolF) (Inject BoolT)) | 4 | R closed | fuel=2 hints=1
+TinyML.module | (allButFewer 1 (box bot)) | (If (Inject BoolT) (Inject BoolF) (Inject BoolT)) | 4 | P closed | fuel=2 hints=1
+TinyML.module | (mu X0 (or (box bot) (dia X0))) | (If (Inject BoolT) (Inject BoolF) (Inject BoolT)) | 4 | P closed | fuel=2 hints=1
+TinyML.module | (nu X0 (and (dia top) (box X0))) | (If (Inject BoolT) (Inject BoolF) (Inject BoolT)) | 4 | R closed | fuel=2 hints=1
+TinyML.module | (is (If (Inject BoolT) (Inject BoolF) (Inject BoolT))) | (If (Inject BoolT) (Inject BoolF) (Inject BoolT)) | 4 | P exploration | fuel=2 hints=1
+TinyML.module | (isNot (If (Inject BoolT) (Inject BoolF) (Inject BoolT))) | (If (Inject BoolT) (Inject BoolF) (Inject BoolT)) | 4 | R exploration | fuel=2 hints=1
+TinyML.module | (built App top top) | (If (Inject BoolT) (Inject BoolF) (Inject BoolT)) | 4 | R closed | fuel=2 hints=1
+TinyML.module | (everyBuilt App bot bot) | (If (Inject BoolT) (Inject BoolF) (Inject BoolT)) | 4 | P closed | fuel=2 hints=1
+TinyML.module | (built If top top top) | (If (Inject BoolT) (Inject BoolF) (Inject BoolT)) | 4 | P closed | fuel=2 hints=1
+TinyML.module | (everyBuilt If bot bot bot) | (If (Inject BoolT) (Inject BoolF) (Inject BoolT)) | 4 | R closed | fuel=2 hints=1
+TinyML.module | (built Fst top) | (If (Inject BoolT) (Inject BoolF) (Inject BoolT)) | 4 | R closed | fuel=2 hints=1
+TinyML.module | (everyBuilt Fst bot) | (If (Inject BoolT) (Inject BoolF) (Inject BoolT)) | 4 | P closed | fuel=2 hints=1
+TinyML.module | (built Snd top) | (If (Inject BoolT) (Inject BoolF) (Inject BoolT)) | 4 | R closed | fuel=2 hints=1
+TinyML.module | (everyBuilt Snd bot) | (If (Inject BoolT) (Inject BoolF) (Inject BoolT)) | 4 | P closed | fuel=2 hints=1
+TinyML.module | (built Inject top) | (If (Inject BoolT) (Inject BoolF) (Inject BoolT)) | 4 | R closed | fuel=2 hints=1
+TinyML.module | (everyBuilt Inject bot) | (If (Inject BoolT) (Inject BoolF) (Inject BoolT)) | 4 | P closed | fuel=2 hints=1
+TinyML.module | (built BoolT) | (If (Inject BoolT) (Inject BoolF) (Inject BoolT)) | 4 | R closed | fuel=2 hints=1
+TinyML.module | (everyBuilt BoolT) | (If (Inject BoolT) (Inject BoolF) (Inject BoolT)) | 4 | P closed | fuel=2 hints=1
+TinyML.module | (built BoolF) | (If (Inject BoolT) (Inject BoolF) (Inject BoolT)) | 4 | R closed | fuel=2 hints=1
+TinyML.module | (everyBuilt BoolF) | (If (Inject BoolT) (Inject BoolF) (Inject BoolT)) | 4 | P closed | fuel=2 hints=1
+TinyML.module | (built Lam top) | (If (Inject BoolT) (Inject BoolF) (Inject BoolT)) | 4 | R closed | fuel=2 hints=1
+TinyML.module | (everyBuilt Lam bot) | (If (Inject BoolT) (Inject BoolF) (Inject BoolT)) | 4 | P closed | fuel=2 hints=1
+TinyML.module | (built PairV top top) | (If (Inject BoolT) (Inject BoolF) (Inject BoolT)) | 4 | R closed | fuel=2 hints=1
+TinyML.module | (everyBuilt PairV bot bot) | (If (Inject BoolT) (Inject BoolF) (Inject BoolT)) | 4 | P closed | fuel=2 hints=1
+TinyML.module | (built Thunk top) | (If (Inject BoolT) (Inject BoolF) (Inject BoolT)) | 4 | R closed | fuel=2 hints=1
+TinyML.module | (everyBuilt Thunk bot) | (If (Inject BoolT) (Inject BoolF) (Inject BoolT)) | 4 | P closed | fuel=2 hints=1
+TinyML.module | (typed Expr) | (If (Inject BoolT) (Inject BoolF) (Inject BoolT)) | 4 | P exploration | fuel=2 hints=1
+TinyML.module | (untyped Expr) | (If (Inject BoolT) (Inject BoolF) (Inject BoolT)) | 4 | R exploration | fuel=2 hints=1
+TinyML.module | (someOf Expr (box bot)) | (If (Inject BoolT) (Inject BoolF) (Inject BoolT)) | 4 | P decided | fuel=2 hints=1
+TinyML.module | (everyOf Expr (dia top)) | (If (Inject BoolT) (Inject BoolF) (Inject BoolT)) | 4 | R decided | fuel=2 hints=1
+TinyML.module | (typed Val) | (If (Inject BoolT) (Inject BoolF) (Inject BoolT)) | 4 | R closed | fuel=2 hints=1
+TinyML.module | (untyped Val) | (If (Inject BoolT) (Inject BoolF) (Inject BoolT)) | 4 | P closed | fuel=2 hints=1
+TinyML.module | (someOf Val (box bot)) | (If (Inject BoolT) (Inject BoolF) (Inject BoolT)) | 4 | P decided | fuel=2 hints=1
+TinyML.module | (everyOf Val (dia top)) | (If (Inject BoolT) (Inject BoolF) (Inject BoolT)) | 4 | R decided | fuel=2 hints=1
+TinyML.module | (body top) | (If (Inject BoolT) (Inject BoolF) (Inject BoolT)) | 4 | R closed | fuel=2 hints=1
+TinyML.module | (everyBody bot) | (If (Inject BoolT) (Inject BoolF) (Inject BoolT)) | 4 | P closed | fuel=2 hints=1
+TinyML.module | (bound 0) | (If (Inject BoolT) (Inject BoolF) (Inject BoolT)) | 4 | R closed | fuel=2 hints=1
+TinyML.module | (notBound 0) | (If (Inject BoolT) (Inject BoolF) (Inject BoolT)) | 4 | P closed | fuel=2 hints=1
+TinyML.module | top | (Inject BoolT) | 4 | P exploration | fuel=2 hints=1
+TinyML.module | bot | (Inject BoolT) | 4 | R exploration | fuel=2 hints=1
+TinyML.module | (and (dia top) (box bot)) | (Inject BoolT) | 4 | R closed | fuel=2 hints=1
+TinyML.module | (or (box bot) (dia (box bot))) | (Inject BoolT) | 4 | P closed | fuel=2 hints=1
+TinyML.module | (dia top) | (Inject BoolT) | 4 | R closed | fuel=2 hints=1
+TinyML.module | (box bot) | (Inject BoolT) | 4 | P closed | fuel=2 hints=1
+TinyML.module | (before top) | (Inject BoolT) | 4 | P decided | fuel=2 hints=1
+TinyML.module | (alwaysBefore bot) | (Inject BoolT) | 4 | R decided | fuel=2 hints=1
+TinyML.module | (atLeast 2 top) | (Inject BoolT) | 4 | R closed | fuel=2 hints=1
+TinyML.module | (allButFewer 1 (box bot)) | (Inject BoolT) | 4 | P closed | fuel=2 hints=1
+TinyML.module | (mu X0 (or (box bot) (dia X0))) | (Inject BoolT) | 4 | P closed | fuel=2 hints=1
+TinyML.module | (nu X0 (and (dia top) (box X0))) | (Inject BoolT) | 4 | R closed | fuel=2 hints=1
+TinyML.module | (is (Inject BoolT)) | (Inject BoolT) | 4 | P exploration | fuel=2 hints=1
+TinyML.module | (isNot (Inject BoolT)) | (Inject BoolT) | 4 | R exploration | fuel=2 hints=1
+TinyML.module | (built App top top) | (Inject BoolT) | 4 | R closed | fuel=2 hints=1
+TinyML.module | (everyBuilt App bot bot) | (Inject BoolT) | 4 | P closed | fuel=2 hints=1
+TinyML.module | (built If top top top) | (Inject BoolT) | 4 | R closed | fuel=2 hints=1
+TinyML.module | (everyBuilt If bot bot bot) | (Inject BoolT) | 4 | P closed | fuel=2 hints=1
+TinyML.module | (built Fst top) | (Inject BoolT) | 4 | R closed | fuel=2 hints=1
+TinyML.module | (everyBuilt Fst bot) | (Inject BoolT) | 4 | P closed | fuel=2 hints=1
+TinyML.module | (built Snd top) | (Inject BoolT) | 4 | R closed | fuel=2 hints=1
+TinyML.module | (everyBuilt Snd bot) | (Inject BoolT) | 4 | P closed | fuel=2 hints=1
+TinyML.module | (built Inject top) | (Inject BoolT) | 4 | P closed | fuel=2 hints=1
+TinyML.module | (everyBuilt Inject bot) | (Inject BoolT) | 4 | R closed | fuel=2 hints=1
+TinyML.module | (built BoolT) | (Inject BoolT) | 4 | R closed | fuel=2 hints=1
+TinyML.module | (everyBuilt BoolT) | (Inject BoolT) | 4 | P closed | fuel=2 hints=1
+TinyML.module | (built BoolF) | (Inject BoolT) | 4 | R closed | fuel=2 hints=1
+TinyML.module | (everyBuilt BoolF) | (Inject BoolT) | 4 | P closed | fuel=2 hints=1
+TinyML.module | (built Lam top) | (Inject BoolT) | 4 | R closed | fuel=2 hints=1
+TinyML.module | (everyBuilt Lam bot) | (Inject BoolT) | 4 | P closed | fuel=2 hints=1
+TinyML.module | (built PairV top top) | (Inject BoolT) | 4 | R closed | fuel=2 hints=1
+TinyML.module | (everyBuilt PairV bot bot) | (Inject BoolT) | 4 | P closed | fuel=2 hints=1
+TinyML.module | (built Thunk top) | (Inject BoolT) | 4 | R closed | fuel=2 hints=1
+TinyML.module | (everyBuilt Thunk bot) | (Inject BoolT) | 4 | P closed | fuel=2 hints=1
+TinyML.module | (typed Expr) | (Inject BoolT) | 4 | P exploration | fuel=2 hints=1
+TinyML.module | (untyped Expr) | (Inject BoolT) | 4 | R exploration | fuel=2 hints=1
+TinyML.module | (someOf Expr (box bot)) | (Inject BoolT) | 4 | P decided | fuel=2 hints=1
+TinyML.module | (everyOf Expr (dia top)) | (Inject BoolT) | 4 | R decided | fuel=2 hints=1
+TinyML.module | (typed Val) | (Inject BoolT) | 4 | R closed | fuel=2 hints=1
+TinyML.module | (untyped Val) | (Inject BoolT) | 4 | P closed | fuel=2 hints=1
+TinyML.module | (someOf Val (box bot)) | (Inject BoolT) | 4 | P decided | fuel=2 hints=1
+TinyML.module | (everyOf Val (dia top)) | (Inject BoolT) | 4 | R decided | fuel=2 hints=1
+TinyML.module | (body top) | (Inject BoolT) | 4 | R closed | fuel=2 hints=1
+TinyML.module | (everyBody bot) | (Inject BoolT) | 4 | P closed | fuel=2 hints=1
+TinyML.module | (bound 0) | (Inject BoolT) | 4 | R closed | fuel=2 hints=1
+TinyML.module | (notBound 0) | (Inject BoolT) | 4 | P closed | fuel=2 hints=1
+TinyML.module | top | (Fst (Inject (PairV BoolT BoolF))) | 4 | P exploration | fuel=2 hints=1
+TinyML.module | bot | (Fst (Inject (PairV BoolT BoolF))) | 4 | R exploration | fuel=2 hints=1
+TinyML.module | (and (dia top) (box bot)) | (Fst (Inject (PairV BoolT BoolF))) | 4 | R closed | fuel=2 hints=1
+TinyML.module | (or (box bot) (dia (box bot))) | (Fst (Inject (PairV BoolT BoolF))) | 4 | P closed | fuel=2 hints=1
+TinyML.module | (dia top) | (Fst (Inject (PairV BoolT BoolF))) | 4 | P exploration | fuel=2 hints=1
+TinyML.module | (box bot) | (Fst (Inject (PairV BoolT BoolF))) | 4 | R exploration | fuel=2 hints=1
+TinyML.module | (before top) | (Fst (Inject (PairV BoolT BoolF))) | 4 | open | fuel=2 hints=1
+TinyML.module | (alwaysBefore bot) | (Fst (Inject (PairV BoolT BoolF))) | 4 | open | fuel=2 hints=1
+TinyML.module | (atLeast 2 top) | (Fst (Inject (PairV BoolT BoolF))) | 4 | R closed | fuel=2 hints=1
+TinyML.module | (allButFewer 1 (box bot)) | (Fst (Inject (PairV BoolT BoolF))) | 4 | P closed | fuel=2 hints=1
+TinyML.module | (mu X0 (or (box bot) (dia X0))) | (Fst (Inject (PairV BoolT BoolF))) | 4 | P closed | fuel=2 hints=1
+TinyML.module | (nu X0 (and (dia top) (box X0))) | (Fst (Inject (PairV BoolT BoolF))) | 4 | R closed | fuel=2 hints=1
+TinyML.module | (is (Fst (Inject (PairV BoolT BoolF)))) | (Fst (Inject (PairV BoolT BoolF))) | 4 | P exploration | fuel=2 hints=1
+TinyML.module | (isNot (Fst (Inject (PairV BoolT BoolF)))) | (Fst (Inject (PairV BoolT BoolF))) | 4 | R exploration | fuel=2 hints=1
+TinyML.module | (built App top top) | (Fst (Inject (PairV BoolT BoolF))) | 4 | R closed | fuel=2 hints=1
+TinyML.module | (everyBuilt App bot bot) | (Fst (Inject (PairV BoolT BoolF))) | 4 | P closed | fuel=2 hints=1
+TinyML.module | (built If top top top) | (Fst (Inject (PairV BoolT BoolF))) | 4 | R closed | fuel=2 hints=1
+TinyML.module | (everyBuilt If bot bot bot) | (Fst (Inject (PairV BoolT BoolF))) | 4 | P closed | fuel=2 hints=1
+TinyML.module | (built Fst top) | (Fst (Inject (PairV BoolT BoolF))) | 4 | P closed | fuel=2 hints=1
+TinyML.module | (everyBuilt Fst bot) | (Fst (Inject (PairV BoolT BoolF))) | 4 | R closed | fuel=2 hints=1
+TinyML.module | (built Snd top) | (Fst (Inject (PairV BoolT BoolF))) | 4 | R closed | fuel=2 hints=1
+TinyML.module | (everyBuilt Snd bot) | (Fst (Inject (PairV BoolT BoolF))) | 4 | P closed | fuel=2 hints=1
+TinyML.module | (built Inject top) | (Fst (Inject (PairV BoolT BoolF))) | 4 | R closed | fuel=2 hints=1
+TinyML.module | (everyBuilt Inject bot) | (Fst (Inject (PairV BoolT BoolF))) | 4 | P closed | fuel=2 hints=1
+TinyML.module | (built BoolT) | (Fst (Inject (PairV BoolT BoolF))) | 4 | R closed | fuel=2 hints=1
+TinyML.module | (everyBuilt BoolT) | (Fst (Inject (PairV BoolT BoolF))) | 4 | P closed | fuel=2 hints=1
+TinyML.module | (built BoolF) | (Fst (Inject (PairV BoolT BoolF))) | 4 | R closed | fuel=2 hints=1
+TinyML.module | (everyBuilt BoolF) | (Fst (Inject (PairV BoolT BoolF))) | 4 | P closed | fuel=2 hints=1
+TinyML.module | (built Lam top) | (Fst (Inject (PairV BoolT BoolF))) | 4 | R closed | fuel=2 hints=1
+TinyML.module | (everyBuilt Lam bot) | (Fst (Inject (PairV BoolT BoolF))) | 4 | P closed | fuel=2 hints=1
+TinyML.module | (built PairV top top) | (Fst (Inject (PairV BoolT BoolF))) | 4 | R closed | fuel=2 hints=1
+TinyML.module | (everyBuilt PairV bot bot) | (Fst (Inject (PairV BoolT BoolF))) | 4 | P closed | fuel=2 hints=1
+TinyML.module | (built Thunk top) | (Fst (Inject (PairV BoolT BoolF))) | 4 | R closed | fuel=2 hints=1
+TinyML.module | (everyBuilt Thunk bot) | (Fst (Inject (PairV BoolT BoolF))) | 4 | P closed | fuel=2 hints=1
+TinyML.module | (typed Expr) | (Fst (Inject (PairV BoolT BoolF))) | 4 | P exploration | fuel=2 hints=1
+TinyML.module | (untyped Expr) | (Fst (Inject (PairV BoolT BoolF))) | 4 | R exploration | fuel=2 hints=1
+TinyML.module | (someOf Expr (box bot)) | (Fst (Inject (PairV BoolT BoolF))) | 4 | P decided | fuel=2 hints=1
+TinyML.module | (everyOf Expr (dia top)) | (Fst (Inject (PairV BoolT BoolF))) | 4 | R decided | fuel=2 hints=1
+TinyML.module | (typed Val) | (Fst (Inject (PairV BoolT BoolF))) | 4 | R closed | fuel=2 hints=1
+TinyML.module | (untyped Val) | (Fst (Inject (PairV BoolT BoolF))) | 4 | P closed | fuel=2 hints=1
+TinyML.module | (someOf Val (box bot)) | (Fst (Inject (PairV BoolT BoolF))) | 4 | P decided | fuel=2 hints=1
+TinyML.module | (everyOf Val (dia top)) | (Fst (Inject (PairV BoolT BoolF))) | 4 | R decided | fuel=2 hints=1
+TinyML.module | (body top) | (Fst (Inject (PairV BoolT BoolF))) | 4 | R closed | fuel=2 hints=1
+TinyML.module | (everyBody bot) | (Fst (Inject (PairV BoolT BoolF))) | 4 | P closed | fuel=2 hints=1
+TinyML.module | (bound 0) | (Fst (Inject (PairV BoolT BoolF))) | 4 | R closed | fuel=2 hints=1
+TinyML.module | (notBound 0) | (Fst (Inject (PairV BoolT BoolF))) | 4 | P closed | fuel=2 hints=1
+Petri.module | top | (bag A B) | 4 | P exploration | fuel=2 hints=1
+Petri.module | bot | (bag A B) | 4 | R exploration | fuel=2 hints=1
+Petri.module | (and (dia top) (box bot)) | (bag A B) | 4 | R canonical | fuel=2 hints=1
+Petri.module | (or (box bot) (dia (box bot))) | (bag A B) | 4 | R canonical | fuel=2 hints=1
+Petri.module | (dia top) | (bag A B) | 4 | P exploration | fuel=2 hints=1
+Petri.module | (box bot) | (bag A B) | 4 | R exploration | fuel=2 hints=1
+Petri.module | (before top) | (bag A B) | 4 | open | fuel=2 hints=1
+Petri.module | (alwaysBefore bot) | (bag A B) | 4 | open | fuel=2 hints=1
+Petri.module | (atLeast 2 top) | (bag A B) | 4 | R canonical | fuel=2 hints=1
+Petri.module | (allButFewer 1 (box bot)) | (bag A B) | 4 | R canonical | fuel=2 hints=1
+Petri.module | (mu X0 (or (box bot) (dia X0))) | (bag A B) | 4 | P canonical | fuel=2 hints=1
+Petri.module | (nu X0 (and (dia top) (box X0))) | (bag A B) | 4 | R canonical | fuel=2 hints=1
+Petri.module | (is (bag A B)) | (bag A B) | 4 | P exploration | fuel=2 hints=1
+Petri.module | (isNot (bag A B)) | (bag A B) | 4 | R exploration | fuel=2 hints=1
+Petri.module | (built A) | (bag A B) | 4 | open | fuel=2 hints=1
+Petri.module | (everyBuilt A) | (bag A B) | 4 | open | fuel=2 hints=1
+Petri.module | (built B) | (bag A B) | 4 | open | fuel=2 hints=1
+Petri.module | (everyBuilt B) | (bag A B) | 4 | open | fuel=2 hints=1
+Petri.module | (built C) | (bag A B) | 4 | open | fuel=2 hints=1
+Petri.module | (everyBuilt C) | (bag A B) | 4 | open | fuel=2 hints=1
+Petri.module | (built D) | (bag A B) | 4 | open | fuel=2 hints=1
+Petri.module | (everyBuilt D) | (bag A B) | 4 | open | fuel=2 hints=1
+Petri.module | (built MarkingBag top) | (bag A B) | 4 | open | fuel=2 hints=1
+Petri.module | (everyBuilt MarkingBag bot) | (bag A B) | 4 | open | fuel=2 hints=1
+Petri.module | (typed Place) | (bag A B) | 4 | open | fuel=2 hints=1
+Petri.module | (untyped Place) | (bag A B) | 4 | open | fuel=2 hints=1
+Petri.module | (someOf Place (box bot)) | (bag A B) | 4 | P decided | fuel=2 hints=1
+Petri.module | (everyOf Place (dia top)) | (bag A B) | 4 | R decided | fuel=2 hints=1
+Petri.module | (typed Marking) | (bag A B) | 4 | P exploration | fuel=2 hints=1
+Petri.module | (untyped Marking) | (bag A B) | 4 | R exploration | fuel=2 hints=1
+Petri.module | (someOf Marking (box bot)) | (bag A B) | 4 | open | fuel=2 hints=1
+Petri.module | (everyOf Marking (dia top)) | (bag A B) | 4 | open | fuel=2 hints=1
+Petri.module | (split bag (nonEmpty bag) (nonEmpty bag)) | (bag A B) | 4 | P decided | fuel=2 hints=1
+Petri.module | (everySplit bag (empty bag) (empty bag)) | (bag A B) | 4 | R decided | fuel=2 hints=1
+Petri.module | (empty bag) | (bag A B) | 4 | R decided | fuel=2 hints=1
+Petri.module | (nonEmpty bag) | (bag A B) | 4 | P decided | fuel=2 hints=1
+Petri.module | (single bag top) | (bag A B) | 4 | open | fuel=2 hints=1
+Petri.module | (everySingle bag bot) | (bag A B) | 4 | open | fuel=2 hints=1
+Petri.module | top | (bag A D) | 4 | P exploration | fuel=2 hints=1
+Petri.module | bot | (bag A D) | 4 | R exploration | fuel=2 hints=1
+Petri.module | (and (dia top) (box bot)) | (bag A D) | 4 | R canonical | fuel=2 hints=1
+Petri.module | (or (box bot) (dia (box bot))) | (bag A D) | 4 | P canonical | fuel=2 hints=1
+Petri.module | (dia top) | (bag A D) | 4 | R canonical | fuel=2 hints=1
+Petri.module | (box bot) | (bag A D) | 4 | P canonical | fuel=2 hints=1
+Petri.module | (before top) | (bag A D) | 4 | open | fuel=2 hints=1
+Petri.module | (alwaysBefore bot) | (bag A D) | 4 | open | fuel=2 hints=1
+Petri.module | (atLeast 2 top) | (bag A D) | 4 | R canonical | fuel=2 hints=1
+Petri.module | (allButFewer 1 (box bot)) | (bag A D) | 4 | P canonical | fuel=2 hints=1
+Petri.module | (mu X0 (or (box bot) (dia X0))) | (bag A D) | 4 | P canonical | fuel=2 hints=1
+Petri.module | (nu X0 (and (dia top) (box X0))) | (bag A D) | 4 | R canonical | fuel=2 hints=1
+Petri.module | (is (bag A D)) | (bag A D) | 4 | P exploration | fuel=2 hints=1
+Petri.module | (isNot (bag A D)) | (bag A D) | 4 | R exploration | fuel=2 hints=1
+Petri.module | (built A) | (bag A D) | 4 | open | fuel=2 hints=1
+Petri.module | (everyBuilt A) | (bag A D) | 4 | open | fuel=2 hints=1
+Petri.module | (built B) | (bag A D) | 4 | open | fuel=2 hints=1
+Petri.module | (everyBuilt B) | (bag A D) | 4 | open | fuel=2 hints=1
+Petri.module | (built C) | (bag A D) | 4 | open | fuel=2 hints=1
+Petri.module | (everyBuilt C) | (bag A D) | 4 | open | fuel=2 hints=1
+Petri.module | (built D) | (bag A D) | 4 | open | fuel=2 hints=1
+Petri.module | (everyBuilt D) | (bag A D) | 4 | open | fuel=2 hints=1
+Petri.module | (built MarkingBag top) | (bag A D) | 4 | open | fuel=2 hints=1
+Petri.module | (everyBuilt MarkingBag bot) | (bag A D) | 4 | open | fuel=2 hints=1
+Petri.module | (typed Place) | (bag A D) | 4 | open | fuel=2 hints=1
+Petri.module | (untyped Place) | (bag A D) | 4 | open | fuel=2 hints=1
+Petri.module | (someOf Place (box bot)) | (bag A D) | 4 | P decided | fuel=2 hints=1
+Petri.module | (everyOf Place (dia top)) | (bag A D) | 4 | R decided | fuel=2 hints=1
+Petri.module | (typed Marking) | (bag A D) | 4 | P exploration | fuel=2 hints=1
+Petri.module | (untyped Marking) | (bag A D) | 4 | R exploration | fuel=2 hints=1
+Petri.module | (someOf Marking (box bot)) | (bag A D) | 4 | open | fuel=2 hints=1
+Petri.module | (everyOf Marking (dia top)) | (bag A D) | 4 | open | fuel=2 hints=1
+Petri.module | (split bag (nonEmpty bag) (nonEmpty bag)) | (bag A D) | 4 | P decided | fuel=2 hints=1
+Petri.module | (everySplit bag (empty bag) (empty bag)) | (bag A D) | 4 | R decided | fuel=2 hints=1
+Petri.module | (empty bag) | (bag A D) | 4 | R decided | fuel=2 hints=1
+Petri.module | (nonEmpty bag) | (bag A D) | 4 | P decided | fuel=2 hints=1
+Petri.module | (single bag top) | (bag A D) | 4 | open | fuel=2 hints=1
+Petri.module | (everySingle bag bot) | (bag A D) | 4 | open | fuel=2 hints=1
+Petri.module | top | (bag C D) | 4 | P exploration | fuel=2 hints=1
+Petri.module | bot | (bag C D) | 4 | R exploration | fuel=2 hints=1
+Petri.module | (and (dia top) (box bot)) | (bag C D) | 4 | R canonical | fuel=2 hints=1
+Petri.module | (or (box bot) (dia (box bot))) | (bag C D) | 4 | P canonical | fuel=2 hints=1
+Petri.module | (dia top) | (bag C D) | 4 | P exploration | fuel=2 hints=1
+Petri.module | (box bot) | (bag C D) | 4 | R exploration | fuel=2 hints=1
+Petri.module | (before top) | (bag C D) | 4 | open | fuel=2 hints=1
+Petri.module | (alwaysBefore bot) | (bag C D) | 4 | open | fuel=2 hints=1
+Petri.module | (atLeast 2 top) | (bag C D) | 4 | R canonical | fuel=2 hints=1
+Petri.module | (allButFewer 1 (box bot)) | (bag C D) | 4 | P canonical | fuel=2 hints=1
+Petri.module | (mu X0 (or (box bot) (dia X0))) | (bag C D) | 4 | P canonical | fuel=2 hints=1
+Petri.module | (nu X0 (and (dia top) (box X0))) | (bag C D) | 4 | R canonical | fuel=2 hints=1
+Petri.module | (is (bag C D)) | (bag C D) | 4 | P exploration | fuel=2 hints=1
+Petri.module | (isNot (bag C D)) | (bag C D) | 4 | R exploration | fuel=2 hints=1
+Petri.module | (built A) | (bag C D) | 4 | open | fuel=2 hints=1
+Petri.module | (everyBuilt A) | (bag C D) | 4 | open | fuel=2 hints=1
+Petri.module | (built B) | (bag C D) | 4 | open | fuel=2 hints=1
+Petri.module | (everyBuilt B) | (bag C D) | 4 | open | fuel=2 hints=1
+Petri.module | (built C) | (bag C D) | 4 | open | fuel=2 hints=1
+Petri.module | (everyBuilt C) | (bag C D) | 4 | open | fuel=2 hints=1
+Petri.module | (built D) | (bag C D) | 4 | open | fuel=2 hints=1
+Petri.module | (everyBuilt D) | (bag C D) | 4 | open | fuel=2 hints=1
+Petri.module | (built MarkingBag top) | (bag C D) | 4 | open | fuel=2 hints=1
+Petri.module | (everyBuilt MarkingBag bot) | (bag C D) | 4 | open | fuel=2 hints=1
+Petri.module | (typed Place) | (bag C D) | 4 | open | fuel=2 hints=1
+Petri.module | (untyped Place) | (bag C D) | 4 | open | fuel=2 hints=1
+Petri.module | (someOf Place (box bot)) | (bag C D) | 4 | P decided | fuel=2 hints=1
+Petri.module | (everyOf Place (dia top)) | (bag C D) | 4 | R decided | fuel=2 hints=1
+Petri.module | (typed Marking) | (bag C D) | 4 | P exploration | fuel=2 hints=1
+Petri.module | (untyped Marking) | (bag C D) | 4 | R exploration | fuel=2 hints=1
+Petri.module | (someOf Marking (box bot)) | (bag C D) | 4 | open | fuel=2 hints=1
+Petri.module | (everyOf Marking (dia top)) | (bag C D) | 4 | open | fuel=2 hints=1
+Petri.module | (split bag (nonEmpty bag) (nonEmpty bag)) | (bag C D) | 4 | P decided | fuel=2 hints=1
+Petri.module | (everySplit bag (empty bag) (empty bag)) | (bag C D) | 4 | R decided | fuel=2 hints=1
+Petri.module | (empty bag) | (bag C D) | 4 | R decided | fuel=2 hints=1
+Petri.module | (nonEmpty bag) | (bag C D) | 4 | P decided | fuel=2 hints=1
+Petri.module | (single bag top) | (bag C D) | 4 | open | fuel=2 hints=1
+Petri.module | (everySingle bag bot) | (bag C D) | 4 | open | fuel=2 hints=1
+Peano.module | top | (App (Con c:succ) (App (Con c:succ) (Con c:zero))) | 8 | P exploration | fuel=8 hints=1
+Peano.module | bot | (App (Con c:succ) (App (Con c:succ) (Con c:zero))) | 8 | R exploration | fuel=8 hints=1
+Peano.module | (and (dia top) (box bot)) | (App (Con c:succ) (App (Con c:succ) (Con c:zero))) | 8 | R closed | fuel=8 hints=1
+Peano.module | (or (box bot) (dia (box bot))) | (App (Con c:succ) (App (Con c:succ) (Con c:zero))) | 8 | P closed | fuel=8 hints=1
+Peano.module | (dia top) | (App (Con c:succ) (App (Con c:succ) (Con c:zero))) | 8 | R closed | fuel=8 hints=1
+Peano.module | (box bot) | (App (Con c:succ) (App (Con c:succ) (Con c:zero))) | 8 | P closed | fuel=8 hints=1
+Peano.module | (before top) | (App (Con c:succ) (App (Con c:succ) (Con c:zero))) | 8 | open | fuel=8 hints=1
+Peano.module | (alwaysBefore bot) | (App (Con c:succ) (App (Con c:succ) (Con c:zero))) | 8 | open | fuel=8 hints=1
+Peano.module | (atLeast 2 top) | (App (Con c:succ) (App (Con c:succ) (Con c:zero))) | 8 | R closed | fuel=8 hints=1
+Peano.module | (allButFewer 1 (box bot)) | (App (Con c:succ) (App (Con c:succ) (Con c:zero))) | 8 | P closed | fuel=8 hints=1
+Peano.module | (mu X0 (or (box bot) (dia X0))) | (App (Con c:succ) (App (Con c:succ) (Con c:zero))) | 8 | P closed | fuel=8 hints=1
+Peano.module | (nu X0 (and (dia top) (box X0))) | (App (Con c:succ) (App (Con c:succ) (Con c:zero))) | 8 | R closed | fuel=8 hints=1
+Peano.module | (is (App (Con c:succ) (App (Con c:succ) (Con c:zero)))) | (App (Con c:succ) (App (Con c:succ) (Con c:zero))) | 8 | P exploration | fuel=8 hints=1
+Peano.module | (isNot (App (Con c:succ) (App (Con c:succ) (Con c:zero)))) | (App (Con c:succ) (App (Con c:succ) (Con c:zero))) | 8 | R exploration | fuel=8 hints=1
+Peano.module | (built SortType) | (App (Con c:succ) (App (Con c:succ) (Con c:zero))) | 8 | R closed | fuel=8 hints=1
+Peano.module | (everyBuilt SortType) | (App (Con c:succ) (App (Con c:succ) (Con c:zero))) | 8 | P closed | fuel=8 hints=1
+Peano.module | (built SortKind) | (App (Con c:succ) (App (Con c:succ) (Con c:zero))) | 8 | R closed | fuel=8 hints=1
+Peano.module | (everyBuilt SortKind) | (App (Con c:succ) (App (Con c:succ) (Con c:zero))) | 8 | P closed | fuel=8 hints=1
+Peano.module | (built Srt top) | (App (Con c:succ) (App (Con c:succ) (Con c:zero))) | 8 | R closed | fuel=8 hints=1
+Peano.module | (everyBuilt Srt bot) | (App (Con c:succ) (App (Con c:succ) (Con c:zero))) | 8 | P closed | fuel=8 hints=1
+Peano.module | (built Con top) | (App (Con c:succ) (App (Con c:succ) (Con c:zero))) | 8 | R closed | fuel=8 hints=1
+Peano.module | (everyBuilt Con bot) | (App (Con c:succ) (App (Con c:succ) (Con c:zero))) | 8 | P closed | fuel=8 hints=1
+Peano.module | (built Var top) | (App (Con c:succ) (App (Con c:succ) (Con c:zero))) | 8 | R closed | fuel=8 hints=1
+Peano.module | (everyBuilt Var bot) | (App (Con c:succ) (App (Con c:succ) (Con c:zero))) | 8 | P closed | fuel=8 hints=1
+Peano.module | (built Pi top top) | (App (Con c:succ) (App (Con c:succ) (Con c:zero))) | 8 | R closed | fuel=8 hints=1
+Peano.module | (everyBuilt Pi bot bot) | (App (Con c:succ) (App (Con c:succ) (Con c:zero))) | 8 | P closed | fuel=8 hints=1
+Peano.module | (built Lam top top) | (App (Con c:succ) (App (Con c:succ) (Con c:zero))) | 8 | R closed | fuel=8 hints=1
+Peano.module | (everyBuilt Lam bot bot) | (App (Con c:succ) (App (Con c:succ) (Con c:zero))) | 8 | P closed | fuel=8 hints=1
+Peano.module | (built App top top) | (App (Con c:succ) (App (Con c:succ) (Con c:zero))) | 8 | P closed | fuel=8 hints=1
+Peano.module | (everyBuilt App bot bot) | (App (Con c:succ) (App (Con c:succ) (Con c:zero))) | 8 | R closed | fuel=8 hints=1
+Peano.module | (built c:zero) | (App (Con c:succ) (App (Con c:succ) (Con c:zero))) | 8 | R closed | fuel=8 hints=1
+Peano.module | (everyBuilt c:zero) | (App (Con c:succ) (App (Con c:succ) (Con c:zero))) | 8 | P closed | fuel=8 hints=1
+Peano.module | (built c:succ) | (App (Con c:succ) (App (Con c:succ) (Con c:zero))) | 8 | R closed | fuel=8 hints=1
+Peano.module | (everyBuilt c:succ) | (App (Con c:succ) (App (Con c:succ) (Con c:zero))) | 8 | P closed | fuel=8 hints=1
+Peano.module | (built c:plus) | (App (Con c:succ) (App (Con c:succ) (Con c:zero))) | 8 | R closed | fuel=8 hints=1
+Peano.module | (everyBuilt c:plus) | (App (Con c:succ) (App (Con c:succ) (Con c:zero))) | 8 | P closed | fuel=8 hints=1
+Peano.module | (typed LFSort) | (App (Con c:succ) (App (Con c:succ) (Con c:zero))) | 8 | R closed | fuel=8 hints=1
+Peano.module | (untyped LFSort) | (App (Con c:succ) (App (Con c:succ) (Con c:zero))) | 8 | P closed | fuel=8 hints=1
+Peano.module | (someOf LFSort (box bot)) | (App (Con c:succ) (App (Con c:succ) (Con c:zero))) | 8 | P decided | fuel=8 hints=1
+Peano.module | (everyOf LFSort (dia top)) | (App (Con c:succ) (App (Con c:succ) (Con c:zero))) | 8 | R decided | fuel=8 hints=1
+Peano.module | (typed LFTerm) | (App (Con c:succ) (App (Con c:succ) (Con c:zero))) | 8 | P exploration | fuel=8 hints=1
+Peano.module | (untyped LFTerm) | (App (Con c:succ) (App (Con c:succ) (Con c:zero))) | 8 | R exploration | fuel=8 hints=1
+Peano.module | (someOf LFTerm (box bot)) | (App (Con c:succ) (App (Con c:succ) (Con c:zero))) | 8 | P decided | fuel=8 hints=1
+Peano.module | (everyOf LFTerm (dia top)) | (App (Con c:succ) (App (Con c:succ) (Con c:zero))) | 8 | R decided | fuel=8 hints=1
+Peano.module | (typed LFName) | (App (Con c:succ) (App (Con c:succ) (Con c:zero))) | 8 | R closed | fuel=8 hints=1
+Peano.module | (untyped LFName) | (App (Con c:succ) (App (Con c:succ) (Con c:zero))) | 8 | P closed | fuel=8 hints=1
+Peano.module | (someOf LFName (box bot)) | (App (Con c:succ) (App (Con c:succ) (Con c:zero))) | 8 | P decided | fuel=8 hints=1
+Peano.module | (everyOf LFName (dia top)) | (App (Con c:succ) (App (Con c:succ) (Con c:zero))) | 8 | R decided | fuel=8 hints=1
+Peano.module | (typed LFIndex) | (App (Con c:succ) (App (Con c:succ) (Con c:zero))) | 8 | R closed | fuel=8 hints=1
+Peano.module | (untyped LFIndex) | (App (Con c:succ) (App (Con c:succ) (Con c:zero))) | 8 | P closed | fuel=8 hints=1
+Peano.module | (someOf LFIndex (box bot)) | (App (Con c:succ) (App (Con c:succ) (Con c:zero))) | 8 | open | fuel=8 hints=1
+Peano.module | (everyOf LFIndex (dia top)) | (App (Con c:succ) (App (Con c:succ) (Con c:zero))) | 8 | open | fuel=8 hints=1
+Peano.module | (body top) | (App (Con c:succ) (App (Con c:succ) (Con c:zero))) | 8 | R closed | fuel=8 hints=1
+Peano.module | (everyBody bot) | (App (Con c:succ) (App (Con c:succ) (Con c:zero))) | 8 | P closed | fuel=8 hints=1
+Peano.module | (bound 0) | (App (Con c:succ) (App (Con c:succ) (Con c:zero))) | 8 | R closed | fuel=8 hints=1
+Peano.module | (notBound 0) | (App (Con c:succ) (App (Con c:succ) (Con c:zero))) | 8 | P closed | fuel=8 hints=1
+Peano.module | top | (App (App (Con c:plus) (App (Con c:succ) (App (Con c:succ) (Con c:zero)))) (App (Con c:succ) (App (Con c:succ) (App (Con c:succ) (Con c:zero))))) | 8 | P exploration | fuel=8 hints=1
+Peano.module | bot | (App (App (Con c:plus) (App (Con c:succ) (App (Con c:succ) (Con c:zero)))) (App (Con c:succ) (App (Con c:succ) (App (Con c:succ) (Con c:zero))))) | 8 | R exploration | fuel=8 hints=1
+Peano.module | (and (dia top) (box bot)) | (App (App (Con c:plus) (App (Con c:succ) (App (Con c:succ) (Con c:zero)))) (App (Con c:succ) (App (Con c:succ) (App (Con c:succ) (Con c:zero))))) | 8 | R closed | fuel=8 hints=1
+Peano.module | (or (box bot) (dia (box bot))) | (App (App (Con c:plus) (App (Con c:succ) (App (Con c:succ) (Con c:zero)))) (App (Con c:succ) (App (Con c:succ) (App (Con c:succ) (Con c:zero))))) | 8 | R closed | fuel=8 hints=1
+Peano.module | (dia top) | (App (App (Con c:plus) (App (Con c:succ) (App (Con c:succ) (Con c:zero)))) (App (Con c:succ) (App (Con c:succ) (App (Con c:succ) (Con c:zero))))) | 8 | P exploration | fuel=8 hints=1
+Peano.module | (box bot) | (App (App (Con c:plus) (App (Con c:succ) (App (Con c:succ) (Con c:zero)))) (App (Con c:succ) (App (Con c:succ) (App (Con c:succ) (Con c:zero))))) | 8 | R exploration | fuel=8 hints=1
+Peano.module | (before top) | (App (App (Con c:plus) (App (Con c:succ) (App (Con c:succ) (Con c:zero)))) (App (Con c:succ) (App (Con c:succ) (App (Con c:succ) (Con c:zero))))) | 8 | open | fuel=8 hints=1
+Peano.module | (alwaysBefore bot) | (App (App (Con c:plus) (App (Con c:succ) (App (Con c:succ) (Con c:zero)))) (App (Con c:succ) (App (Con c:succ) (App (Con c:succ) (Con c:zero))))) | 8 | open | fuel=8 hints=1
+Peano.module | (atLeast 2 top) | (App (App (Con c:plus) (App (Con c:succ) (App (Con c:succ) (Con c:zero)))) (App (Con c:succ) (App (Con c:succ) (App (Con c:succ) (Con c:zero))))) | 8 | R closed | fuel=8 hints=1
+Peano.module | (allButFewer 1 (box bot)) | (App (App (Con c:plus) (App (Con c:succ) (App (Con c:succ) (Con c:zero)))) (App (Con c:succ) (App (Con c:succ) (App (Con c:succ) (Con c:zero))))) | 8 | R closed | fuel=8 hints=1
+Peano.module | (mu X0 (or (box bot) (dia X0))) | (App (App (Con c:plus) (App (Con c:succ) (App (Con c:succ) (Con c:zero)))) (App (Con c:succ) (App (Con c:succ) (App (Con c:succ) (Con c:zero))))) | 8 | P closed | fuel=8 hints=1
+Peano.module | (nu X0 (and (dia top) (box X0))) | (App (App (Con c:plus) (App (Con c:succ) (App (Con c:succ) (Con c:zero)))) (App (Con c:succ) (App (Con c:succ) (App (Con c:succ) (Con c:zero))))) | 8 | R closed | fuel=8 hints=1
+Peano.module | (is (App (App (Con c:plus) (App (Con c:succ) (App (Con c:succ) (Con c:zero)))) (App (Con c:succ) (App (Con c:succ) (App (Con c:succ) (Con c:zero)))))) | (App (App (Con c:plus) (App (Con c:succ) (App (Con c:succ) (Con c:zero)))) (App (Con c:succ) (App (Con c:succ) (App (Con c:succ) (Con c:zero))))) | 8 | P exploration | fuel=8 hints=1
+Peano.module | (isNot (App (App (Con c:plus) (App (Con c:succ) (App (Con c:succ) (Con c:zero)))) (App (Con c:succ) (App (Con c:succ) (App (Con c:succ) (Con c:zero)))))) | (App (App (Con c:plus) (App (Con c:succ) (App (Con c:succ) (Con c:zero)))) (App (Con c:succ) (App (Con c:succ) (App (Con c:succ) (Con c:zero))))) | 8 | R exploration | fuel=8 hints=1
+Peano.module | (built SortType) | (App (App (Con c:plus) (App (Con c:succ) (App (Con c:succ) (Con c:zero)))) (App (Con c:succ) (App (Con c:succ) (App (Con c:succ) (Con c:zero))))) | 8 | R closed | fuel=8 hints=1
+Peano.module | (everyBuilt SortType) | (App (App (Con c:plus) (App (Con c:succ) (App (Con c:succ) (Con c:zero)))) (App (Con c:succ) (App (Con c:succ) (App (Con c:succ) (Con c:zero))))) | 8 | P closed | fuel=8 hints=1
+Peano.module | (built SortKind) | (App (App (Con c:plus) (App (Con c:succ) (App (Con c:succ) (Con c:zero)))) (App (Con c:succ) (App (Con c:succ) (App (Con c:succ) (Con c:zero))))) | 8 | R closed | fuel=8 hints=1
+Peano.module | (everyBuilt SortKind) | (App (App (Con c:plus) (App (Con c:succ) (App (Con c:succ) (Con c:zero)))) (App (Con c:succ) (App (Con c:succ) (App (Con c:succ) (Con c:zero))))) | 8 | P closed | fuel=8 hints=1
+Peano.module | (built Srt top) | (App (App (Con c:plus) (App (Con c:succ) (App (Con c:succ) (Con c:zero)))) (App (Con c:succ) (App (Con c:succ) (App (Con c:succ) (Con c:zero))))) | 8 | R closed | fuel=8 hints=1
+Peano.module | (everyBuilt Srt bot) | (App (App (Con c:plus) (App (Con c:succ) (App (Con c:succ) (Con c:zero)))) (App (Con c:succ) (App (Con c:succ) (App (Con c:succ) (Con c:zero))))) | 8 | P closed | fuel=8 hints=1
+Peano.module | (built Con top) | (App (App (Con c:plus) (App (Con c:succ) (App (Con c:succ) (Con c:zero)))) (App (Con c:succ) (App (Con c:succ) (App (Con c:succ) (Con c:zero))))) | 8 | R closed | fuel=8 hints=1
+Peano.module | (everyBuilt Con bot) | (App (App (Con c:plus) (App (Con c:succ) (App (Con c:succ) (Con c:zero)))) (App (Con c:succ) (App (Con c:succ) (App (Con c:succ) (Con c:zero))))) | 8 | P closed | fuel=8 hints=1
+Peano.module | (built Var top) | (App (App (Con c:plus) (App (Con c:succ) (App (Con c:succ) (Con c:zero)))) (App (Con c:succ) (App (Con c:succ) (App (Con c:succ) (Con c:zero))))) | 8 | R closed | fuel=8 hints=1
+Peano.module | (everyBuilt Var bot) | (App (App (Con c:plus) (App (Con c:succ) (App (Con c:succ) (Con c:zero)))) (App (Con c:succ) (App (Con c:succ) (App (Con c:succ) (Con c:zero))))) | 8 | P closed | fuel=8 hints=1
+Peano.module | (built Pi top top) | (App (App (Con c:plus) (App (Con c:succ) (App (Con c:succ) (Con c:zero)))) (App (Con c:succ) (App (Con c:succ) (App (Con c:succ) (Con c:zero))))) | 8 | R closed | fuel=8 hints=1
+Peano.module | (everyBuilt Pi bot bot) | (App (App (Con c:plus) (App (Con c:succ) (App (Con c:succ) (Con c:zero)))) (App (Con c:succ) (App (Con c:succ) (App (Con c:succ) (Con c:zero))))) | 8 | P closed | fuel=8 hints=1
+Peano.module | (built Lam top top) | (App (App (Con c:plus) (App (Con c:succ) (App (Con c:succ) (Con c:zero)))) (App (Con c:succ) (App (Con c:succ) (App (Con c:succ) (Con c:zero))))) | 8 | R closed | fuel=8 hints=1
+Peano.module | (everyBuilt Lam bot bot) | (App (App (Con c:plus) (App (Con c:succ) (App (Con c:succ) (Con c:zero)))) (App (Con c:succ) (App (Con c:succ) (App (Con c:succ) (Con c:zero))))) | 8 | P closed | fuel=8 hints=1
+Peano.module | (built App top top) | (App (App (Con c:plus) (App (Con c:succ) (App (Con c:succ) (Con c:zero)))) (App (Con c:succ) (App (Con c:succ) (App (Con c:succ) (Con c:zero))))) | 8 | P closed | fuel=8 hints=1
+Peano.module | (everyBuilt App bot bot) | (App (App (Con c:plus) (App (Con c:succ) (App (Con c:succ) (Con c:zero)))) (App (Con c:succ) (App (Con c:succ) (App (Con c:succ) (Con c:zero))))) | 8 | R closed | fuel=8 hints=1
+Peano.module | (built c:zero) | (App (App (Con c:plus) (App (Con c:succ) (App (Con c:succ) (Con c:zero)))) (App (Con c:succ) (App (Con c:succ) (App (Con c:succ) (Con c:zero))))) | 8 | R closed | fuel=8 hints=1
+Peano.module | (everyBuilt c:zero) | (App (App (Con c:plus) (App (Con c:succ) (App (Con c:succ) (Con c:zero)))) (App (Con c:succ) (App (Con c:succ) (App (Con c:succ) (Con c:zero))))) | 8 | P closed | fuel=8 hints=1
+Peano.module | (built c:succ) | (App (App (Con c:plus) (App (Con c:succ) (App (Con c:succ) (Con c:zero)))) (App (Con c:succ) (App (Con c:succ) (App (Con c:succ) (Con c:zero))))) | 8 | R closed | fuel=8 hints=1
+Peano.module | (everyBuilt c:succ) | (App (App (Con c:plus) (App (Con c:succ) (App (Con c:succ) (Con c:zero)))) (App (Con c:succ) (App (Con c:succ) (App (Con c:succ) (Con c:zero))))) | 8 | P closed | fuel=8 hints=1
+Peano.module | (built c:plus) | (App (App (Con c:plus) (App (Con c:succ) (App (Con c:succ) (Con c:zero)))) (App (Con c:succ) (App (Con c:succ) (App (Con c:succ) (Con c:zero))))) | 8 | R closed | fuel=8 hints=1
+Peano.module | (everyBuilt c:plus) | (App (App (Con c:plus) (App (Con c:succ) (App (Con c:succ) (Con c:zero)))) (App (Con c:succ) (App (Con c:succ) (App (Con c:succ) (Con c:zero))))) | 8 | P closed | fuel=8 hints=1
+Peano.module | (typed LFSort) | (App (App (Con c:plus) (App (Con c:succ) (App (Con c:succ) (Con c:zero)))) (App (Con c:succ) (App (Con c:succ) (App (Con c:succ) (Con c:zero))))) | 8 | R closed | fuel=8 hints=1
+Peano.module | (untyped LFSort) | (App (App (Con c:plus) (App (Con c:succ) (App (Con c:succ) (Con c:zero)))) (App (Con c:succ) (App (Con c:succ) (App (Con c:succ) (Con c:zero))))) | 8 | P closed | fuel=8 hints=1
+Peano.module | (someOf LFSort (box bot)) | (App (App (Con c:plus) (App (Con c:succ) (App (Con c:succ) (Con c:zero)))) (App (Con c:succ) (App (Con c:succ) (App (Con c:succ) (Con c:zero))))) | 8 | P decided | fuel=8 hints=1
+Peano.module | (everyOf LFSort (dia top)) | (App (App (Con c:plus) (App (Con c:succ) (App (Con c:succ) (Con c:zero)))) (App (Con c:succ) (App (Con c:succ) (App (Con c:succ) (Con c:zero))))) | 8 | R decided | fuel=8 hints=1
+Peano.module | (typed LFTerm) | (App (App (Con c:plus) (App (Con c:succ) (App (Con c:succ) (Con c:zero)))) (App (Con c:succ) (App (Con c:succ) (App (Con c:succ) (Con c:zero))))) | 8 | P exploration | fuel=8 hints=1
+Peano.module | (untyped LFTerm) | (App (App (Con c:plus) (App (Con c:succ) (App (Con c:succ) (Con c:zero)))) (App (Con c:succ) (App (Con c:succ) (App (Con c:succ) (Con c:zero))))) | 8 | R exploration | fuel=8 hints=1
+Peano.module | (someOf LFTerm (box bot)) | (App (App (Con c:plus) (App (Con c:succ) (App (Con c:succ) (Con c:zero)))) (App (Con c:succ) (App (Con c:succ) (App (Con c:succ) (Con c:zero))))) | 8 | P decided | fuel=8 hints=1
+Peano.module | (everyOf LFTerm (dia top)) | (App (App (Con c:plus) (App (Con c:succ) (App (Con c:succ) (Con c:zero)))) (App (Con c:succ) (App (Con c:succ) (App (Con c:succ) (Con c:zero))))) | 8 | R decided | fuel=8 hints=1
+Peano.module | (typed LFName) | (App (App (Con c:plus) (App (Con c:succ) (App (Con c:succ) (Con c:zero)))) (App (Con c:succ) (App (Con c:succ) (App (Con c:succ) (Con c:zero))))) | 8 | R closed | fuel=8 hints=1
+Peano.module | (untyped LFName) | (App (App (Con c:plus) (App (Con c:succ) (App (Con c:succ) (Con c:zero)))) (App (Con c:succ) (App (Con c:succ) (App (Con c:succ) (Con c:zero))))) | 8 | P closed | fuel=8 hints=1
+Peano.module | (someOf LFName (box bot)) | (App (App (Con c:plus) (App (Con c:succ) (App (Con c:succ) (Con c:zero)))) (App (Con c:succ) (App (Con c:succ) (App (Con c:succ) (Con c:zero))))) | 8 | P decided | fuel=8 hints=1
+Peano.module | (everyOf LFName (dia top)) | (App (App (Con c:plus) (App (Con c:succ) (App (Con c:succ) (Con c:zero)))) (App (Con c:succ) (App (Con c:succ) (App (Con c:succ) (Con c:zero))))) | 8 | R decided | fuel=8 hints=1
+Peano.module | (typed LFIndex) | (App (App (Con c:plus) (App (Con c:succ) (App (Con c:succ) (Con c:zero)))) (App (Con c:succ) (App (Con c:succ) (App (Con c:succ) (Con c:zero))))) | 8 | R closed | fuel=8 hints=1
+Peano.module | (untyped LFIndex) | (App (App (Con c:plus) (App (Con c:succ) (App (Con c:succ) (Con c:zero)))) (App (Con c:succ) (App (Con c:succ) (App (Con c:succ) (Con c:zero))))) | 8 | P closed | fuel=8 hints=1
+Peano.module | (someOf LFIndex (box bot)) | (App (App (Con c:plus) (App (Con c:succ) (App (Con c:succ) (Con c:zero)))) (App (Con c:succ) (App (Con c:succ) (App (Con c:succ) (Con c:zero))))) | 8 | open | fuel=8 hints=1
+Peano.module | (everyOf LFIndex (dia top)) | (App (App (Con c:plus) (App (Con c:succ) (App (Con c:succ) (Con c:zero)))) (App (Con c:succ) (App (Con c:succ) (App (Con c:succ) (Con c:zero))))) | 8 | open | fuel=8 hints=1
+Peano.module | (body top) | (App (App (Con c:plus) (App (Con c:succ) (App (Con c:succ) (Con c:zero)))) (App (Con c:succ) (App (Con c:succ) (App (Con c:succ) (Con c:zero))))) | 8 | R closed | fuel=8 hints=1
+Peano.module | (everyBody bot) | (App (App (Con c:plus) (App (Con c:succ) (App (Con c:succ) (Con c:zero)))) (App (Con c:succ) (App (Con c:succ) (App (Con c:succ) (Con c:zero))))) | 8 | P closed | fuel=8 hints=1
+Peano.module | (bound 0) | (App (App (Con c:plus) (App (Con c:succ) (App (Con c:succ) (Con c:zero)))) (App (Con c:succ) (App (Con c:succ) (App (Con c:succ) (Con c:zero))))) | 8 | R closed | fuel=8 hints=1
+Peano.module | (notBound 0) | (App (App (Con c:plus) (App (Con c:succ) (App (Con c:succ) (Con c:zero)))) (App (Con c:succ) (App (Con c:succ) (App (Con c:succ) (Con c:zero))))) | 8 | P closed | fuel=8 hints=1

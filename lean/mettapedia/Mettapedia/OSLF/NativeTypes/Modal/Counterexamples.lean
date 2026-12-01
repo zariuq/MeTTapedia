@@ -194,14 +194,16 @@ theorem equation_events_for (plan : Plan)
         _ = (receipt.job.site.context.fill receipt.job.site.focus).eraseBinderMetadata :=
           congrArg Pattern.eraseBinderMetadata complete.job.2.source_eq.symm
         _ = (receipt.job.site.context.fill alpha).eraseBinderMetadata :=
-          erase_fill_congr _ _ _ (by simpa only [alpha, beta, Pattern.eraseBinderMetadata, List.map_nil] using focusEq)
+          erase_fill_congr _ _ _ (by
+            simpa only [alpha, beta, Pattern.eraseBinderMetadata, Pattern.eraseBinderMetadataList_eq_map,
+              List.map_nil] using focusEq)
     have actual := nullary_reduct Substitution.instantiateBVar
       receipt.job.equation.rule receipt.job.equation.binding.spec receipt.job.site.focusBound.length
       receipt.completed "Beta" (forward ▸ oriented_forward.2)
     have rawEq : receipt.rawReduct = beta := Option.some.inj (reduct.symm.trans actual)
     refine Or.inl ⟨sourceEq, ?_⟩
     rw [← endpoint, complete.endpoint, rawEq]
-    simp only [beta, Pattern.eraseBinderMetadata, List.map_nil]
+    simp only [beta, Pattern.eraseBinderMetadata, Pattern.eraseBinderMetadataList_eq_map, List.map_nil]
   · rw [backward, oriented_reverse.1] at matched
     have focusEq : receipt.job.site.focus.eraseBinderMetadata = beta := nullary_matching matched
     have sourceEq : source = (receipt.job.site.context.fill beta).eraseBinderMetadata := by
@@ -211,14 +213,16 @@ theorem equation_events_for (plan : Plan)
         _ = (receipt.job.site.context.fill receipt.job.site.focus).eraseBinderMetadata :=
           congrArg Pattern.eraseBinderMetadata complete.job.2.source_eq.symm
         _ = (receipt.job.site.context.fill beta).eraseBinderMetadata :=
-          erase_fill_congr _ _ _ (by simpa only [alpha, beta, Pattern.eraseBinderMetadata, List.map_nil] using focusEq)
+          erase_fill_congr _ _ _ (by
+            simpa only [alpha, beta, Pattern.eraseBinderMetadata, Pattern.eraseBinderMetadataList_eq_map,
+              List.map_nil] using focusEq)
     have actual := nullary_reduct Substitution.instantiateBVar
       receipt.job.equation.rule receipt.job.equation.binding.spec receipt.job.site.focusBound.length
       receipt.completed "Alpha" (backward ▸ oriented_reverse.2)
     have rawEq : receipt.rawReduct = alpha := Option.some.inj (reduct.symm.trans actual)
     refine Or.inr ⟨sourceEq, ?_⟩
     rw [← endpoint, complete.endpoint, rawEq]
-    simp only [alpha, Pattern.eraseBinderMetadata, List.map_nil]
+    simp only [alpha, Pattern.eraseBinderMetadata, Pattern.eraseBinderMetadataList_eq_map, List.map_nil]
 
 theorem equation_events {source target : Pattern} (equated : Eqv source target) :
     ∃ context : DerivedContexts.OneHoleContext,
@@ -402,8 +406,8 @@ theorem corrected_modality_rejects_other :
     · intro name member
       simp [schema, firstDeclaration, RulePlan.rule, firstRule,
         GeneralRuleBindingInference.BindingPlan.elaborate,
-        Mettapedia.OSLF.Framework.RedexPosition.fvarNames,
-        Mettapedia.OSLF.Framework.RedexPosition.fvarNamesList, beta, done] at member
+        Mettapedia.OSLF.MeTTaIL.Syntax.Pattern.freeFvarNames,
+        Mettapedia.OSLF.MeTTaIL.Syntax.Pattern.freeFvarNamesList, beta, done] at member
   obtain ⟨source, target, filled, rhs, step⟩ := m_step implementation [] submitted
   have sourceSame : source = other := Option.some.inj (filled.symm.trans (schema_filled [] other))
   have targetSame : target = done := Option.some.inj (rhs.symm.trans specified_rhs)

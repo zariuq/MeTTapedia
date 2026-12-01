@@ -1,0 +1,132 @@
+[
+  {
+    "module": "Mettapedia.OSLF.Framework.FiniteEquationCoverage",
+    "exit_code": 0,
+    "log": "/home/aimama/aihub/scratch/equation-frontier-20261010/final-strict-01.log"
+  },
+  {
+    "module": "Mettapedia.OSLF.Framework.ResumableEquationOccurrenceFrontier",
+    "exit_code": 0,
+    "log": "/home/aimama/aihub/scratch/equation-frontier-20261010/final-strict-02.log"
+  },
+  {
+    "module": "Mettapedia.OSLF.Framework.ResumableEquationCoverage",
+    "exit_code": 0,
+    "log": "/home/aimama/aihub/scratch/equation-frontier-20261010/final-strict-03.log"
+  },
+  {
+    "module": "Mettapedia.OSLF.MeTTaIL.EquationFrontierBinderProfile",
+    "exit_code": 0,
+    "log": "/home/aimama/aihub/scratch/equation-frontier-20261010/final-strict-04.log"
+  },
+  {
+    "module": "Mettapedia.OSLF.MeTTaIL.ConditionalEquationExecution",
+    "exit_code": 0,
+    "log": "/home/aimama/aihub/scratch/equation-frontier-20261010/final-strict-05.log"
+  },
+  {
+    "module": "Mettapedia.OSLF.MeTTaIL.EquationFrontierBinderProfileExecution",
+    "exit_code": 0,
+    "log": "/home/aimama/aihub/scratch/equation-frontier-20261010/final-strict-06.log"
+  },
+  {
+    "module": "Mettapedia.OSLF.MeTTaIL.EquationFrontierBinderProfileCoverage",
+    "exit_code": 0,
+    "log": "/home/aimama/aihub/scratch/equation-frontier-20261010/final-strict-07.log"
+  },
+  {
+    "module": "Mettapedia.OSLF.Framework.EquationFrontierBinderProfileGenerated",
+    "exit_code": 0,
+    "log": "/home/aimama/aihub/scratch/equation-frontier-20261010/final-strict-08.log"
+  },
+  {
+    "module": "Mettapedia.OSLF.MeTTaIL.TypedContextualEquationExecution",
+    "exit_code": 0,
+    "log": "/home/aimama/aihub/scratch/equation-frontier-20261010/final-strict-09.log"
+  },
+  {
+    "module": "Mettapedia.OSLF.MeTTaIL.ContextualAuthoredEquationExecution",
+    "exit_code": 0,
+    "log": "/home/aimama/aihub/scratch/equation-frontier-20261010/final-strict-10.log"
+  },
+  {
+    "module": "Mettapedia.OSLF.MeTTaIL.AuthoredEquationOccurrenceSearch",
+    "exit_code": 0,
+    "log": "/home/aimama/aihub/scratch/equation-frontier-20261010/final-strict-11.log"
+  },
+  {
+    "module": "Mettapedia.OSLF.MeTTaIL.AuthoredEquationOccurrenceSemantics",
+    "exit_code": 0,
+    "log": "/home/aimama/aihub/scratch/equation-frontier-20261010/final-strict-12.log"
+  },
+  {
+    "module": "Mettapedia.OSLF.MeTTaIL.EquationOccurrenceNativeReceipts",
+    "exit_code": 0,
+    "log": "/home/aimama/aihub/scratch/equation-frontier-20261010/final-strict-13.log"
+  },
+  {
+    "module": "Mettapedia.OSLF.MeTTaIL.EquationFrontierAdmissionControls",
+    "exit_code": 0,
+    "log": "/home/aimama/aihub/scratch/equation-frontier-20261010/final-strict-14.log"
+  },
+  {
+    "module": "Mettapedia.OSLF.MeTTaIL.EquationFrontierBinderProfileRuntime",
+    "exit_code": 0,
+    "log": "/home/aimama/aihub/scratch/equation-frontier-20261010/final-strict-15.log"
+  },
+  {
+    "module": "Mettapedia.OSLF.MeTTaIL.EquationFrontierBinderProfileBatches",
+    "exit_code": 0,
+    "log": "/home/aimama/aihub/scratch/equation-frontier-20261010/final-strict-16.log"
+  },
+  {
+    "module": "Mettapedia.OSLF.MeTTaIL.EquationFrontierBinderProfileComparisons",
+    "exit_code": 0,
+    "log": "/home/aimama/aihub/scratch/equation-frontier-20261010/final-strict-17.log"
+  },
+  {
+    "module": "Mettapedia.OSLF.MeTTaIL.EquationFrontierBinderCertifiedRuntime",
+    "exit_code": 0,
+    "log": "/home/aimama/aihub/scratch/equation-frontier-20261010/final-strict-18.log"
+  },
+  {
+    "module": "Mettapedia.OSLF.MeTTaIL.EquationFrontierBinderSearch",
+    "exit_code": 0,
+    "log": "/home/aimama/aihub/scratch/equation-frontier-20261010/final-strict-19.log"
+  },
+  {
+    "module": "Mettapedia.OSLF.MeTTaIL.EquationFrontierBinderCertifiedSearch",
+    "exit_code": 0,
+    "log": "/home/aimama/aihub/scratch/equation-frontier-20261010/final-strict-20.log"
+  },
+  {
+    "module": "Mettapedia.OSLF.MeTTaIL.EquationFrontierBinderContexts",
+    "exit_code": 0,
+    "log": "/home/aimama/aihub/scratch/equation-frontier-20261010/final-strict-21.log"
+  },
+  {
+    "module": "Mettapedia.OSLF.MeTTaIL.EquationFrontierBinderContextSearch",
+    "exit_code": 0,
+    "log": "/home/aimama/aihub/scratch/equation-frontier-20261010/final-strict-22.log"
+  },
+  {
+    "module": "Mettapedia.OSLF.MeTTaIL.EquationFrontierBinderRunControls",
+    "exit_code": 0,
+    "log": "/home/aimama/aihub/scratch/equation-frontier-20261010/binder-run-controls-final.log"
+  },
+  {
+    "module": "Mettapedia.OSLF.MeTTaIL.EquationFrontierSettingControls",
+    "exit_code": 0,
+    "log": "/home/aimama/aihub/scratch/equation-frontier-20261010/final-strict-24.log"
+  },
+  {
+    "module": "Mettapedia.OSLF.Framework.EquationAwareOccurrenceFrontiers",
+    "exit_code": 0,
+    "log": "/home/aimama/aihub/scratch/equation-frontier-20261010/final-strict-25.log"
+  },
+  {
+    "module": "Mettapedia.TypeTheory.DisplayedFamilyObservation",
+    "exit_code": 0,
+    "log": "/home/aimama/aihub/scratch/equation-frontier-20261010/dependency-warning-strict.log"
+  }
+]

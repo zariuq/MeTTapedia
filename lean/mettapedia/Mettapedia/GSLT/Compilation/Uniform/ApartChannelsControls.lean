@@ -38,7 +38,8 @@ open DemandTransformation (Moves)
 open DemandRules (premiseRelations)
 open EquationRules (clausesOf moves placeRow)
 open TypedEquations (ObjectMove)
-open TypedCorrespondenceModules (rho procSort)
+open TypedCorrespondenceModules (procSort)
+open Mettapedia.GSLT.Corpus (rho)
 open TypedEquationsProcessCalculi (apartExchange communicated rho_compiledGSLT)
 
 /-! ## Receives and apart channels -/
@@ -391,8 +392,8 @@ theorem apartExchange_never_communicates : ∃ program, clausesOf rho [] = .ok p
     | tail _ rewritten inductionHypothesis =>
         subst inductionHypothesis
         exact absurd rewritten (noRewrite _)
-  obtain ⟨program, computed, compiled⟩ := rho_compiledGSLT
-  have reach := (compiled nil_mem_collectionFreeContexts_empty).2 apartObject
+  obtain ⟨program, computed, -, compiled⟩ := rho_compiledGSLT
+  have reach := (compiled nil_mem_collectionFreeContexts_empty).2.1 apartObject
   have reaches : ∀ t : ObjectTerm rho [] procSort,
       Relation.ReflTransGen (Moves (premiseRelations RelationEnv.empty rho) program moves)
           (placeRow [] procSort apartExchange) (placeRow [] procSort t.1) ↔

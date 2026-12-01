@@ -6267,7 +6267,8 @@ theorem instantiateWith?_requires_captures
   | apply label sources =>
       simp only [instantiateWith?, Option.bind_eq_bind, Option.bind_eq_some_iff] at found
       obtain ⟨results, argumentsFound, _⟩ := found
-      simpa only [Pattern.freeFvarNames] using instantiateArgsWith?_requires_captures operation rule spec ambient site path depth raw 0
+      simpa only [Pattern.freeFvarNames,
+        Pattern.freeFvarNamesList_eq_flatMap] using instantiateArgsWith?_requires_captures operation rule spec ambient site path depth raw 0
         sources results argumentsFound
   | lambda display body =>
       simp only [instantiateWith?, Option.bind_eq_bind, Option.bind_eq_some_iff] at found
@@ -6300,14 +6301,16 @@ theorem instantiateWith?_requires_captures
             0 sources results argumentsFound
           cases rest with
           | none =>
-              simpa only [Pattern.freeFvarNames, Option.toList_none, List.append_nil] using captured
+              simpa only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, Option.toList_none,
+                List.append_nil] using captured
           | some name =>
               simp only [argumentsFound, Option.bind_some] at found
               cases stored : lookup raw name with
               | none => simp only [stored, Option.bind_none, reduceCtorEq] at found
               | some value =>
                   intro queried member
-                  simp only [Pattern.freeFvarNames, Option.toList_some, List.mem_append, List.mem_singleton] at member
+                  simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, Option.toList_some,
+                    List.mem_append, List.mem_singleton] at member
                   rcases member with ordinary | rfl
                   · exact captured queried ordinary
                   · exact ⟨value, stored⟩
@@ -10745,11 +10748,11 @@ def authoredDeclaration : RulePlan :=
 theorem actual_plan_preserves_duplicate_physical_positions :
     executionPlan.rules = [⟨0, outputRule, ⟨outputSpec, .authored⟩⟩, authoredDeclaration] ∧
       (GeneralPlanEnvironment.environment executionPlan).language = outputLanguage := by
-  exact ⟨by cbv, by cbv⟩
+  decide +kernel
 
 theorem duplicate_names_keep_positions_but_refuse_complete_plan :
     executionPlan.obligations = [.invalidLanguage] ∧ executionPlan.complete = false := by
-  exact ⟨by cbv, by cbv⟩
+  decide +kernel
 
 def openJob : Job := ⟨1, authoredDeclaration, openSite⟩
 
@@ -10769,6 +10772,10 @@ def openReceipt (trace : List GeneralScopedMatchMachine.BagChoice) : Receipt :=
 theorem original_finish_has_same_open_endpoints (trace : List GeneralScopedMatchMachine.BagChoice) :
     finish? executionPlan [] t openJob trace [("P", openCapture)] [("P", openCapture)] [] =
       some (openReceipt trace) := by
+  have snapshotIs : executionPlan.snapshot = snapshot := rfl
+  have permissionsIs : executionPlan.permissions = permissionData := rfl
+  unfold finish? finishWith? GeneralPlanEnvironment.environmentWith GeneralPlanEnvironment.environment
+  rw [actual_plan_preserves_duplicate_physical_positions.1, snapshotIs, permissionsIs]
   cbv
 
 theorem original_guarded_open_receipt_exists :

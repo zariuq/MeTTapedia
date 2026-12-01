@@ -56,7 +56,6 @@ open Mettapedia.Languages.MeTTa.OSLFCore.Bridge.GroundData (schema)
 open Mettapedia.OSLF.MeTTaIL.DerivedContexts
 open Mettapedia.OSLF.MeTTaIL.GeneralTypedSites
 open Mettapedia.OSLF.MeTTaIL.Engine
-open Mettapedia.OSLF.Framework.RedexPosition (fvarNames)
 open Mettapedia.OSLF.Framework.TypeSynthesis (langReduces mem_rootFrontier_iff_langReducesUsing)
 open Mettapedia.OSLF.Framework.ModalHypercube (HSort)
 open Mettapedia.OSLF.NativeTypes.Generation.Occurrences

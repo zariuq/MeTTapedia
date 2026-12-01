@@ -1,0 +1,42 @@
+[
+  {
+    "source": "Mettapedia/GSLT/LanguageDef/ModuleAlgebra/Presentation.lean",
+    "exit_code": 0,
+    "seconds": 1.151
+  },
+  {
+    "source": "Mettapedia/GSLT/LanguageDef/ModuleAlgebra/Authoring.lean",
+    "exit_code": 0,
+    "seconds": 1.487
+  },
+  {
+    "source": "Mettapedia/GSLT/LanguageDef/ModuleAlgebra/Gluing.lean",
+    "exit_code": 0,
+    "seconds": 1.303
+  },
+  {
+    "source": "Mettapedia/GSLT/LanguageDef/ModuleAlgebra/Semantics.lean",
+    "exit_code": 0,
+    "seconds": 2.446
+  },
+  {
+    "source": "Mettapedia/GSLT/LanguageDef/ModuleAlgebra/Controls.lean",
+    "exit_code": 0,
+    "seconds": 2.369
+  },
+  {
+    "source": "Mettapedia/GSLT/LanguageDef/ModuleAlgebra/SemanticGluing.lean",
+    "exit_code": 0,
+    "seconds": 2.697
+  },
+  {
+    "source": "Mettapedia/GSLT/LanguageDef/ModuleAlgebra/SemanticGluingControls.lean",
+    "exit_code": 0,
+    "seconds": 2.627
+  },
+  {
+    "source": "Mettapedia/GSLT/LanguageDef/ModuleAlgebra.lean",
+    "exit_code": 0,
+    "seconds": 2.154
+  }
+]

@@ -24,11 +24,6 @@ namespace Radix16Codec
 
 def language? : Option LanguageDef := Radix16.language.toOption
 
-private instance : DecidableEq LanguageDef := fun first second => by
-  cases first
-  cases second
-  exact decidable_of_iff' _ (Iff.of_eq (LanguageDef.mk.injEq _ _ _ _ _ _ _ _ _ _))
-
 def language : LanguageDef := language?.get (by decide +kernel)
 
 theorem language_exact : language? = some language := (Option.some_get _).symm

@@ -898,48 +898,12 @@ private theorem language_typeNames_eq :
 private def constructorSignatures : List (String × Nat) :=
   terms.map fun declaration => (declaration.label, declaration.params.length)
 
-private theorem terms_constructorSignatures_eq :
-    terms.map (fun declaration =>
-      (declaration.label, declaration.params.length)) =
-      constructorSignatures := by
-  rfl
-
 private def constructorLabels : List String :=
   constructorSignatures.map Prod.fst
 
 private theorem terms_constructorLabels_eq :
     terms.map (fun declaration => declaration.label) = constructorLabels := by
   simp [constructorLabels, constructorSignatures, List.map_map]
-
-private theorem terms_labels_nodup :
-    (terms.map fun declaration => declaration.label).Nodup := by
-  decide +kernel
-
-private theorem validatePatternConstructors_eq_nil_of_signatures
-    (context : String) (pattern : Pattern)
-    (declared : ∀ reference ∈ pattern.constructorRefs,
-      reference ∈ constructorSignatures) :
-    LanguageDef.validatePatternConstructors context terms pattern = [] := by
-  unfold LanguageDef.validatePatternConstructors
-  apply List.flatMap_eq_nil_iff.mpr
-  intro reference referenceMembership
-  have signatureMembership :
-      reference ∈ terms.map (fun declaration =>
-        (declaration.label, declaration.params.length)) := by
-    rw [terms_constructorSignatures_eq]
-    exact declared reference referenceMembership
-  obtain ⟨declaration, declarationMembership, declarationSignature⟩ :=
-    List.mem_map.mp signatureMembership
-  rcases reference with ⟨label, arity⟩
-  have labelEquality : declaration.label = label :=
-    congrArg Prod.fst declarationSignature
-  have arityEquality : declaration.params.length = arity :=
-    congrArg Prod.snd declarationSignature
-  subst label
-  dsimp only
-  rw [LanguageDef.filter_terms_by_label_eq_singleton terms declaration
-    terms_labels_nodup declarationMembership]
-  simp [arityEquality]
 
 private structure RewriteCertificate (rewrite : RewriteRule) : Prop where
   premiseTypes : ∀ type ∈ rewrite.premises.flatMap LanguageDef.premiseStepTypeExprs,
@@ -1010,33 +974,6 @@ private theorem RewriteCertificate.patternsClean
       simp
       intro _ premiseAbsent
       exact (premiseAbsent premise premiseMembership nameMembership).elim
-
-private theorem validateRewrite_eq_nil_of_certificate
-    {rewrite : RewriteRule} (certificate : RewriteCertificate rewrite) :
-    LanguageDef.validateRewrite language rewrite = [] := by
-  unfold LanguageDef.validateRewrite
-  simp only [List.append_eq_nil_iff]
-  refine ⟨⟨⟨⟨⟨?_, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩
-  · apply List.flatMap_eq_nil_iff.mpr
-    intro entry entryMembership
-    apply LanguageDef.validateTypeExpr_eq_nil_of_baseNames
-    exact certificate.contextTypes entry entryMembership
-  · apply List.flatMap_eq_nil_iff.mpr
-    intro type typeMembership
-    apply LanguageDef.validateTypeExpr_eq_nil_of_baseNames
-    exact certificate.premiseTypes type typeMembership
-  · exact validatePatternConstructors_eq_nil_of_signatures
-      _ rewrite.left certificate.leftDeclared
-  · exact validatePatternConstructors_eq_nil_of_signatures
-      _ rewrite.right certificate.rightDeclared
-  · apply List.flatMap_eq_nil_iff.mpr
-    intro pattern patternMembership
-    exact validatePatternConstructors_eq_nil_of_signatures _ pattern
-      (certificate.premisesDeclared pattern patternMembership)
-  · change LanguageDef.validateRulePatterns _
-      (terms.map fun declaration => declaration.label) _ _ _ _ = []
-    rw [terms_constructorLabels_eq]
-    exact certificate.patternsClean
 
 private def premiseTypesCheck (rewrite : RewriteRule) : Bool :=
   (rewrite.premises.flatMap LanguageDef.premiseStepTypeExprs).all fun type =>
@@ -1669,19 +1606,8 @@ theorem transition_certificate (rewrite : RewriteRule)
       exact certificate.contextAvoidsConstructors entry entryMembership
     rightBound := certificate.rightBound }
 
-private theorem rewrites_validate :
-    ∀ rewrite ∈ language.rewrites,
-      LanguageDef.validateRewrite language rewrite = [] := by
-  intro rewrite membership
-  change rewrite ∈ transitions at membership
-  have checked := List.all_eq_true.mp transitions_certified rewrite membership
-  exact validateRewrite_eq_nil_of_certificate
-    (rewriteCertificate_of_check checked)
-
 theorem language_validate : language.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_concreteSyntaxAndRewrites
-  all_goals try decide +kernel
-  exact rewrites_validate
+  decide +kernel
 
 #print axioms language_validate
 

@@ -30,13 +30,15 @@ theorem vector_instantiation_exact {rule : RewriteRule} {spec : RuleBindingSpec}
       root_value_readout (roots name value found),apply_variable,compatible.lookup found,Option.getD_some]
   | constructor label arguments children =>
     have read := vector_instantiation_arguments_exact (operation := operation) admitted children coherent.arguments
-      (by simpa only [Pattern.freeFvarNames] using defined) roots compatible
-      (by simpa only [Pattern.freeFvarNames] using declared)
+      (by simpa only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap] using defined) roots compatible
+      (by simpa only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap] using declared)
     simp only [instantiateWith?,read,Option.bind_eq_bind,Option.bind_some,applyBindings]
   | vector arguments children =>
     have read := vector_instantiation_arguments_exact (operation := operation) admitted children coherent.collection_arguments
-      (by simpa only [Pattern.freeFvarNames,Option.toList_none,List.append_nil] using defined) roots compatible
-      (by simpa only [Pattern.freeFvarNames,Option.toList_none,List.append_nil] using declared)
+      (by simpa only [Pattern.freeFvarNames,Pattern.freeFvarNamesList_eq_flatMap,Option.toList_none,
+            List.append_nil] using defined) roots compatible
+      (by simpa only [Pattern.freeFvarNames,Pattern.freeFvarNamesList_eq_flatMap,Option.toList_none,
+            List.append_nil] using declared)
     simp only [instantiateWith?,read,Option.bind_eq_bind,Option.bind_some,applyBindings,List.append_nil]
 termination_by sizeOf schema
 

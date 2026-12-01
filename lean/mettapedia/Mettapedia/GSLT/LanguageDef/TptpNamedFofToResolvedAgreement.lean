@@ -395,8 +395,7 @@ theorem lookupDecision_equal_rewriteAt_exact (fuel : Nat)
   simp [lookupRules, mkRule, lookupDecision, targetIndexZero, a, v,
     PatternEqualityDecision.equal, PatternEqualityDecision.different,
     applyRuleUsing, matchPatternForRule_eq_syntactic, premisesUsing,
-    premiseStepUsing, matchPattern, matchArgs, mergeBindings,
-    applyBindingsForRule]
+    matchPattern, matchArgs, mergeBindings, applyBindingsForRule]
   rw [applyRuleBindings_eq_applyBindings _ _ (by decide +kernel)]
   simp only [applyBindings, List.map_nil]
 

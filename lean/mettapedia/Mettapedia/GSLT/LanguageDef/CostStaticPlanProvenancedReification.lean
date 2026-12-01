@@ -49,7 +49,7 @@ theorem OneHoleContext.mem_freeFvarNames_fill
   | hole => exact membership
   | apply constructor before inner after inductionHypothesis =>
       simp only [Mettapedia.OSLF.MeTTaIL.DerivedContexts.OneHoleContext.fill,
-        Pattern.freeFvarNames, List.mem_flatMap]
+        Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.mem_flatMap]
       exact ⟨inner.fill pattern, by simp, inductionHypothesis⟩
   | lambda binder inner inductionHypothesis =>
       simpa [Mettapedia.OSLF.MeTTaIL.DerivedContexts.OneHoleContext.fill,
@@ -65,7 +65,7 @@ theorem OneHoleContext.mem_freeFvarNames_fill
         Pattern.freeFvarNames] using Or.inr inductionHypothesis
   | collection collectionType before inner after rest inductionHypothesis =>
       simp only [Mettapedia.OSLF.MeTTaIL.DerivedContexts.OneHoleContext.fill,
-        Pattern.freeFvarNames, List.mem_append, List.mem_flatMap]
+        Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.mem_append, List.mem_flatMap]
       exact Or.inl ⟨inner.fill pattern, by simp, inductionHypothesis⟩
 
 /-! ## The routed alignment shape -/

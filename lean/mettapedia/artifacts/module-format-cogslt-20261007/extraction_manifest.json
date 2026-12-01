@@ -1,0 +1,84 @@
+{
+  "verbatim_blocks": {
+    "pub enum RhoValue {": {
+      "sha256": "5eb7a17abb4b32dd9ddb8dc2c10964f43c7aa717d86101fc3e2704c0bb6b57a4",
+      "bytes": 191
+    },
+    "impl Clone for RhoValue {": {
+      "sha256": "9b4bd0ef237853688c72159d9fb2f5f4559c9acf563f38e96817be14692d39c7",
+      "bytes": 2175
+    },
+    "impl PartialEq for RhoValue {": {
+      "sha256": "a559ba00324fb6b69e0638b44c3b281cb9b5222c34b7ec59c749abc5d31b4d06",
+      "bytes": 1619
+    },
+    "impl Eq for RhoValue {}": {
+      "sha256": "570e28eb52086182e86292993f7b83cc10d35107ec0d9e04c08690ed1299d608",
+      "bytes": 24
+    },
+    "impl fmt::Debug for RhoValue {": {
+      "sha256": "5aac513c7bc8f543e267c25de19fca4b4ac53a184a97a09af950cb9182cecc76",
+      "bytes": 2317
+    },
+    "impl Drop for RhoValue {": {
+      "sha256": "5821d5aec9936c66da2196e4b45d81d0c2b9f8bb8aa632e0862e69d26b4f1af5",
+      "bytes": 254
+    },
+    "fn detach_rho_children(": {
+      "sha256": "1486a79cc27cf86de8cdaef320278a7d1067f994204bf5541820ac873bdeaedd",
+      "bytes": 446
+    },
+    "pub fn admit_canonical_value(": {
+      "sha256": "7385c29979bfdb3b4452b7dca72d1ca1d5c5318dfaa93126a4aa0d208f9322a7",
+      "bytes": 127
+    },
+    "fn admit_canonical_value_impl(": {
+      "sha256": "dfe20036bfef6d8e2d38f970481df2ec82c17173c614969f6605f2197861c80d",
+      "bytes": 3000
+    },
+    "fn account_canonical_bytes(": {
+      "sha256": "d1da7e81664f5d22f80a4d9e0448ba3cdaeb54dfd31efda85e5f59c2d9d35be1",
+      "bytes": 857
+    },
+    "pub(crate) fn account_canonical_string(": {
+      "sha256": "fcc520ab2e9b4d37cf581e05beb7ac7fdd0fac7de2e362d8b918b3c42dffe6c4",
+      "bytes": 768
+    },
+    "pub struct ValueDecodeError {": {
+      "sha256": "948d3fcb8ecad9bcf7f0812091374f40df34574b9953f832653dd97bf0f8b783",
+      "bytes": 118
+    },
+    "impl ValueDecodeError {": {
+      "sha256": "6c48d4b7b5be93c3580753c3d0e4aa9ff502ef2b2328907911091f63839af784",
+      "bytes": 210
+    },
+    "impl fmt::Display for ValueDecodeError {": {
+      "sha256": "480c3b83d62427c8717c15fcde30c1d003ca6faad7ec38446e371b013bbb9b31",
+      "bytes": 181
+    },
+    "pub enum ModuleRef {": {
+      "sha256": "728a53f51fdfb35c7158c0e70f7f794807ce39e965bcddf98553e7a982b7cca0",
+      "bytes": 125
+    },
+    "impl ModuleRef {": {
+      "sha256": "5544cd1d387bdd85b102bab24528f37fe2e9e60f17e1f8246ad2fbe3d5ed1200",
+      "bytes": 1051
+    },
+    "impl fmt::Display for ModuleRef {": {
+      "sha256": "73a9a3f8c369c95044f9c5a224bdb8f96aabf63e7961f3b8525e1c7b0c75ff9b",
+      "bytes": 164
+    },
+    "pub enum ResolveError {": {
+      "sha256": "678094805b1157dc17064d842f7dd56b6075dbe21d03cced46ec98c930c90152",
+      "bytes": 329
+    },
+    "impl fmt::Display for ResolveError {": {
+      "sha256": "ed630407cc4b7b9c3563b39bc32ff6e5dd10ff1801548305869c2a0327d87d3d",
+      "bytes": 1163
+    }
+  },
+  "sole_module_omission": "CanonicalModuleValue::fingerprint (unused in these tests)",
+  "upstream_module_tests_preserved": 3,
+  "resource_admission": "verbatim upstream implementation, no stub or bypass",
+  "scope": "extracted module decoder; not the full crate or language/2 interpreter"
+}

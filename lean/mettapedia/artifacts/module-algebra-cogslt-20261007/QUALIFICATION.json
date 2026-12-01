@@ -1,0 +1,105 @@
+{
+  "subject": "Origin-sensitive module declaration algebra and coGSLT/scope integration",
+  "date": "2026-10-07",
+  "source": "F1R3FLY-io/mettail-rust",
+  "upstream_commit": "8c1bb3b0ef3890406e375c2c5387dc9a3cdf0439",
+  "upstream_source_hashes": {
+    "pres.rs": "045ebd8e7660e98d24e1f9adab4b30c7482a4e0d17d841e4a8db7a9344979366",
+    "UnivAlg.module": "8787199024fdc71031ff8ab9072792ec09e7f8db88a7b0c498718f8814da0b66"
+  },
+  "scope": "Extensional term/projection-style declaration fragments; structured authoring; compatible-set amalgamation; fixed-core rule realization; semantic scope laws",
+  "excluded": [
+    "Full ordered Rust Presentation refinement",
+    ".module byte-level parser",
+    "language/2 export decoder",
+    "Global typing/dependency admission",
+    "Semantic linking between envelopes and declaration bodies",
+    "Runtime realization and performance"
+  ],
+  "new_modules": 6,
+  "new_source_lines": 766,
+  "checks": {
+    "joined_build_jobs": 835,
+    "owned_warnings_as_errors": [
+      {
+        "file": "Mettapedia/GSLT/LanguageDef/ModuleAlgebra/Authoring.lean",
+        "exit_code": 0
+      },
+      {
+        "file": "Mettapedia/GSLT/LanguageDef/ModuleAlgebra/Controls.lean",
+        "exit_code": 0
+      },
+      {
+        "file": "Mettapedia/GSLT/LanguageDef/ModuleAlgebra/Gluing.lean",
+        "exit_code": 0
+      },
+      {
+        "file": "Mettapedia/GSLT/LanguageDef/ModuleAlgebra/Presentation.lean",
+        "exit_code": 0
+      },
+      {
+        "file": "Mettapedia/GSLT/LanguageDef/ModuleAlgebra/Semantics.lean",
+        "exit_code": 0
+      },
+      {
+        "file": "Mettapedia/GSLT/LanguageDef/ModuleAlgebra.lean",
+        "exit_code": 0
+      }
+    ],
+    "kernel_declarations": 216,
+    "kernel_theorems_including_generated": 130,
+    "compiler_only_names": 142,
+    "exact_generated_partial_helper_allowlist": [
+      "Mettapedia.GSLT.LanguageDef.ModuleAlgebra.unionFragments._unsafe_rec"
+    ],
+    "allowed_transitive_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "named_controls": [
+      "shared_ancestor_join",
+      "shared_ancestor_count",
+      "shared_ancestor_meet",
+      "shared_ancestor_difference",
+      "inconsistent_shared_interpretations_cannot_glue",
+      "self_sharing",
+      "identical_content_collision",
+      "divergent_shared_replacement",
+      "replacement_keeps_origin",
+      "incompatible_meet_not_commutative",
+      "difference_uses_origin",
+      "generative_rig_join",
+      "generative_rig_count",
+      "additive_replacements",
+      "incorrectly_shared_monoid_rejected",
+      "generative_same_labels_rejected",
+      "nested_authoring",
+      "conflict_rejects_document",
+      "failure_associativity",
+      "component_step",
+      "other_component_step",
+      "join_has_mixed_path",
+      "compatible_join_not_conservative",
+      "reflection_on_closed_region"
+    ],
+    "source_placeholders_custom_axioms_explicit_unsafe_partial_limit_overrides": 0,
+    "frozen_transitive_local_source_and_olean_modules": 34
+  },
+  "dependency_build_warning": "Mettapedia/Logic/Institution.lean:31 universe-linter warning replayed by dependency build; owned modules pass strict checks.",
+  "evidence_hashes": {
+    "Audit.lean": "199b22ece796abaad8c6f53313bacba16e3924c15d1595191cdd4b5b760f149e",
+    "Authoring-strict.log": "ccb6c9db6c1ef5c8f747743fe4801ae2f05a228d5cc6f013c3b61091abeed553",
+    "Controls-strict.log": "ccb6c9db6c1ef5c8f747743fe4801ae2f05a228d5cc6f013c3b61091abeed553",
+    "Gluing-strict.log": "ccb6c9db6c1ef5c8f747743fe4801ae2f05a228d5cc6f013c3b61091abeed553",
+    "ModuleAlgebra-strict.log": "ccb6c9db6c1ef5c8f747743fe4801ae2f05a228d5cc6f013c3b61091abeed553",
+    "Presentation-strict.log": "ccb6c9db6c1ef5c8f747743fe4801ae2f05a228d5cc6f013c3b61091abeed553",
+    "Semantics-strict.log": "ccb6c9db6c1ef5c8f747743fe4801ae2f05a228d5cc6f013c3b61091abeed553",
+    "axioms.log": "cc640eb1521976854f3fa4da821b6ceebfe73b8d108ff289d584c7a520030c04",
+    "build.log": "c6436a82e2171e0b3fcdd8e6e4e76ac9b3aa868b487e7925991e2bff3157c05c",
+    "dependency-olean-manifest.json": "cc82844f0803d201382c77bcfc6f499484649d1ed13d446245c3e5c687ebdb99",
+    "dependency-source-manifest.json": "b4c9043a1b945d8146b72a78cdbf46fa5132f7444e6c69971060191ca4324652",
+    "source-manifest.json": "3df21bec22c78cb7bb3a587f3c4b537c3ff4c965d231c1e58c31fc6c36c9ae4c",
+    "strict-results.json": "417198b989b8929674defc5b7c8e864f6a646f9a1476f28f9553a4d118c083d6"
+  }
+}

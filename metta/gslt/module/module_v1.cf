@@ -5,6 +5,8 @@
 
 entrypoints ModuleFile ;
 
+token QuotedName '«' (char - ["»"])* '»' ;
+
 comment "--" ;
 comment "{-" "-}" ;
 
@@ -74,6 +76,7 @@ terminator Replacement "" ;
 
 -- Constructors: Label . context |- syntax : Category ;
 TDecl . TermDecl ::= Ident "." [TermParam] "|-" [SyntaxItem] ":" Ident ";" ;
+TDeclQuoted . TermDecl ::= QuotedName "." [TermParam] "|-" [SyntaxItem] ":" Ident ";" ;
 TDeclCore . TermDecl ::= String "." [TermParam] "|-" [SyntaxItem] ":" Ident ";" ;
 TDeclWrapped . TermDecl ::= Ident "." [TermParam] "|-" [SyntaxItem] ":" Ident "![" "wrapped" "]" ";" ;
 TDeclCoreWrapped . TermDecl ::= String "." [TermParam] "|-" [SyntaxItem] ":" Ident "![" "wrapped" "]" ";" ;
@@ -145,6 +148,7 @@ separator nonempty Premise "," ;
 PVar      . Pattern ::= Ident ;
 PQuotedVar . Pattern ::= "?" String ;
 PApp      . Pattern ::= "(" Ident [Argument] ")" ;
+PAppQuoted . Pattern ::= "(" QuotedName [Argument] ")" ;
 PSubst    . Pattern ::= "(" "subst" Pattern Pattern ")" ;
 PBag      . Pattern ::= "{" [Element] "}" ;
 PBagRest  . Pattern ::= "{" [Element] "," "..." Ident "}" ;

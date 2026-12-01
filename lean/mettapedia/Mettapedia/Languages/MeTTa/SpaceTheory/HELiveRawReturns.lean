@@ -1,5 +1,6 @@
 import Mettapedia.Languages.MeTTa.SpaceTheory.HERawTypedPreparation
-import Mettapedia.Languages.MeTTa.HE.RawBindingSnapshots
+import Mettapedia.Languages.MeTTa.SpaceTheory.HERawSnapshotRestore
+import Mettapedia.Languages.MeTTa.SpaceTheory.HERawFunctionFrames
 import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.HEOnTheStep.ScheduledAlternatives
 
 /-!
@@ -38,6 +39,18 @@ structure Session (World Parent : Type) where
   names : TypeReadSupply.Supply
   parentScope : Parent → Option (List String)
   snapshots : RawBindingSnapshots.Store := []
+  snapshotAccess : Option HERawSnapshotRestore.Access := none
+  sharedScopes : HERawFunctionFrames.SharedScopes := []
+  /-- The depth of an enclosing source frame, when the external
+  continuation supplies it. For a generated range this is the saved
+  `metta_call` invocation, not the active evalc or the agenda length. -/
+  parentSourceDepth : Parent → Option Nat := fun _ => none
+
+/-- Local class operations use the profile at their reached history.
+An absent choice of grounded semantics is not a failed comparison. -/
+def Session.bindingProfile (state : Session World Parent) : Option RawBindingReconciliation.Profile :=
+  state.snapshotAccess.map fun access =>
+    access.profile.atSnapshots access.compareGround state.snapshots access.equalityDepth
 
 def Session.inherit [DecidableEq Parent] (before : Session World Parent) (parent : Parent)
     (retained : List String) : Session World Parent :=
@@ -61,6 +74,9 @@ structure Site (Context Parent : Type) where
   continuation : List Continuation
   localScope : List String := []
   typingContext : Option Context := none
+  /-- The scope copied into an installed source handler. With no copy,
+  visibility is read at the ordinary parent address. -/
+  savedScope : Option (List String) := none
 
 /-- Ordinary typed calls and type reads use this space. A primitive
 that reads the interpreter's current space instead still uses `label`. -/
@@ -75,18 +91,29 @@ live parent on every return. Its scope does not modify a sibling. -/
 def Site.retaining (site : Site Context Parent) (names : List String) : Site Context Parent :=
   {site with localScope := site.localScope ++ names}
 
+def Site.withSavedScope (site : Site Context Parent) (names : List String) : Site Context Parent :=
+  {site with savedScope := some names, localScope := []}
+
+def Site.baseScope (site : Site Context Parent) (world : Session World Parent) : Option (List String) :=
+  match site.savedScope with
+  | none => world.parentScope site.parent
+  | some names => some names
+
 def Site.visible (site : Site Context Parent) (world : Session World Parent) : Option (List String) :=
   match site.localScope with
-  | [] => world.parentScope site.parent
-  | names@(_ :: _) => (world.parentScope site.parent).map (· ++ names)
+  | [] => site.baseScope world
+  | names@(_ :: _) => (site.baseScope world).map (· ++ names)
 
 theorem Site.visible_eq (site : Site Context Parent) (world : Session World Parent) :
-    site.visible world = (world.parentScope site.parent).map (· ++ site.localScope) := by
+    site.visible world = (site.baseScope world).map (· ++ site.localScope) := by
   cases local_ : site.localScope <;> simp [visible, local_]
 
-theorem Site.retaining_reads_live_parent (site : Site Context Parent) (world : Session World Parent)
+theorem Site.retaining_extends_visibility (site : Site Context Parent) (world : Session World Parent)
     (names : List String) : (site.retaining names).visible world = (site.visible world).map (· ++ names) := by
-  simp only [visible_eq, retaining, Option.map_map, Function.comp_def, List.append_assoc]
+  simp only [visible_eq, retaining, baseScope, Option.map_map, Function.comp_def, List.append_assoc]
+
+@[simp] theorem Site.visible_with_saved_scope (site : Site Context Parent) (world : Session World Parent)
+    (names : List String) : (site.withSavedScope names).visible world = some names := rfl
 
 theorem Site.typed_scope_preserves_current_and_parent (site : Site Context Parent)
     (context : Context) (before : Session World Parent) :
@@ -164,9 +191,9 @@ theorem scope_exit_exact {env : WorldEnvironment Context World} {policy : Policy
   · rintro ⟨rfl,_,_,live,exposed,rfl⟩
     exact .scopeExit live exposed
 
-theorem missing_parent_cannot_return {env : WorldEnvironment Context World} {policy : Policy} {reads : Context → CastReads World}
+theorem missing_base_scope_cannot_return {env : WorldEnvironment Context World} {policy : Policy} {reads : Context → CastReads World}
     {site : Site Context Parent} {raw : HEPullRawCast.Result} {before reached : Session World Parent}
-    {word : List (Offer (Work Context Parent) Result)} (missing : before.parentScope site.parent = none) :
+    {word : List (Offer (Work Context Parent) Result)} (missing : site.baseScope before = none) :
     ¬ Instruction env policy reads (.returnToParent site raw) before word reached := by
   rintro rule
   obtain ⟨_, _, _, live, _, _⟩ := scope_exit_exact.mp rule
@@ -234,11 +261,11 @@ theorem ordinary_run_lifts {env : WorldEnvironment Context World} {policy : Poli
 
 #print axioms Session.inherit_here
 #print axioms Session.inherit_elsewhere
-#print axioms Site.retaining_reads_live_parent
+#print axioms Site.retaining_extends_visibility
 #print axioms Site.typed_scope_preserves_current_and_parent
 #print axioms pop_cast_returns
 #print axioms scope_exit_exact
-#print axioms missing_parent_cannot_return
+#print axioms missing_base_scope_cannot_return
 #print axioms cannot_discard_retained_frame
 #print axioms cannot_discard_typing_context
 #print axioms visible_binding_survives

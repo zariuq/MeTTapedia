@@ -1,0 +1,478 @@
+-- Canonical Lean 4 kernel export AST (lean4export NDJSON) and core de Bruijn / level / proof-test
+-- operations, authored once as a parameterized GSLT vertex over KernelPrim.Prim.
+--
+-- Distinct from surface `Lean.module` (which holds surface `def`, `inductive`, pattern equations,
+-- and termination kinds). `LeanExport.module` contains strictly lean4export kernel terms:
+--   bvar i          de Bruijn index (0 = innermost binder)
+--   fvar k T        local context variable k with kernel type T
+--   sort l          universe Sort l
+--   const c us      elaborated kernel constant with universe level instantiation us
+--   app / lam / pi / let / nat / str / proj
+--   LNat            arbitrary-precision base-10 Horner natural literals (O(log_10 n) depth)
+--   LProjKind       structure projection proof classification (data / prop / Sort-u param p)
+--   LRead           extensible constant metadata (base: lr.proof, lr.unread; target arrows extend)
+import "KernelPrim.module" as prim
+
+Module LeanExport {
+  -- Pure syntax signature of lean4export (sorts + constructors, no rewrite rules).
+  Theory Syntax(p: prim.Prim) {
+    p
+    Types {
+      LLevel; LLevels; LNat; LProjKind; LOptExpr; LExpr; LExprs;
+      LRead; LConst; LRest;
+      LECtor; LECtors; LEDecl; LEDecls;
+    }
+    Terms {
+      -- universe levels
+      "ll.zero". |- "ll.zero" : LLevel;
+      "ll.succ". l:LLevel |- "ll.succ" l : LLevel;
+      "ll.max". a:LLevel, b:LLevel |- "ll.max" a b : LLevel;
+      "ll.imax". a:LLevel, b:LLevel |- "ll.imax" a b : LLevel;
+      "ll.param". j:Nat |- "ll.param" j : LLevel;
+      "ll.cparam". j:Nat |- "ll.cparam" j : LLevel;
+      "lls.nil". |- "lls.nil" : LLevels;
+      "lls.cons". l:LLevel, rest:LLevels |- "lls.cons" l rest : LLevels;
+
+      -- arbitrary-precision natural literals (0..99 or base-10 Horner digits)
+      "ln.small". k:Nat |- "ln.small" k : LNat;
+      "ln.digit". q:LNat, d:Nat |- "ln.digit" q d : LNat;
+
+      -- projection field proof classification
+      "lp.data". |- "lp.data" : LProjKind;
+      "lp.prop". |- "lp.prop" : LProjKind;
+      "lp.param". p:Nat |- "lp.param" p : LProjKind;
+
+      -- optional expression (total indexed lookup)
+      "loe.none". |- "loe.none" : LOptExpr;
+      "loe.some". e:LExpr |- "loe.some" e : LOptExpr;
+
+      -- kernel expressions
+      "lx.bvar". i:Nat |- "lx.bvar" i : LExpr;
+      "lx.fvar". k:Nat, t:LExpr |- "lx.fvar" k t : LExpr;
+      "lx.sort". l:LLevel |- "lx.sort" l : LExpr;
+      "lx.const". c:LConst, us:LLevels |- "lx.const" c us : LExpr;
+      "lx.app". f:LExpr, a:LExpr |- "lx.app" f a : LExpr;
+      "lx.lam". t:LExpr, b:LExpr |- "lx.lam" t b : LExpr;
+      "lx.pi". t:LExpr, b:LExpr |- "lx.pi" t b : LExpr;
+      "lx.let". t:LExpr, v:LExpr, b:LExpr |- "lx.let" t v b : LExpr;
+      "lx.nat". n:LNat |- "lx.nat" n : LExpr;
+      "lx.str". s:Name |- "lx.str" s : LExpr;
+      "lx.proj". pk:LProjKind, i:Nat, e:LExpr |- "lx.proj" pk i e : LExpr;
+      "lxs.nil". |- "lxs.nil" : LExprs;
+      "lxs.cons". e:LExpr, rest:LExprs |- "lxs.cons" e rest : LExprs;
+
+      -- constants and extensible reading metadata
+      "lc.const". n:Name, t:LExpr, r:LRead |- "lc.const" n t r : LConst;
+      "lr.proof". |- "lr.proof" : LRead;
+      "lr.unread". |- "lr.unread" : LRead;
+
+      -- type remaining after consuming arguments
+      "rt.pi". a:LExpr |- "rt.pi" a : LRest;
+      "rt.other". |- "rt.other" : LRest;
+
+      -- kernel declarations (lean4export NDJSON inductive / ctor / def / opaque)
+      "lector.mk". nm:Name, ty:LExpr |- "lector.mk" nm ty : LECtor;
+      "lectors.nil". |- "lectors.nil" : LECtors;
+      "lectors.cons". c:LECtor, rest:LECtors |- "lectors.cons" c rest : LECtors;
+      "led.ind". nm:Name, ty:LExpr, ctors:LECtors |- "led.ind" nm ty ctors : LEDecl;
+      "led.def". nm:Name, ty:LExpr, val:LExpr |- "led.def" nm ty val : LEDecl;
+      "led.opaque". nm:Name, ty:LExpr |- "led.opaque" nm ty : LEDecl;
+      "leds.nil". |- "leds.nil" : LEDecls;
+      "leds.cons". d:LEDecl, rest:LEDecls |- "leds.cons" d rest : LEDecls;
+    }
+  }
+
+  Theory AST(p: prim.Prim) {
+    p
+    Types {
+      LLevel; LLevels; LNat; LProjKind; LOptExpr; LExpr; LExprs;
+      LRead; LConst; LRest;
+      LECtor; LECtors; LEDecl; LEDecls;
+    }
+    Terms {
+      -- universe levels
+      "ll.zero". |- "ll.zero" : LLevel;
+      "ll.succ". l:LLevel |- "ll.succ" l : LLevel;
+      "ll.max". a:LLevel, b:LLevel |- "ll.max" a b : LLevel;
+      "ll.imax". a:LLevel, b:LLevel |- "ll.imax" a b : LLevel;
+      "ll.param". j:Nat |- "ll.param" j : LLevel;
+      "ll.cparam". j:Nat |- "ll.cparam" j : LLevel;
+      "lls.nil". |- "lls.nil" : LLevels;
+      "lls.cons". l:LLevel, rest:LLevels |- "lls.cons" l rest : LLevels;
+
+      -- arbitrary-precision natural literals (0..99 or base-10 Horner digits)
+      "ln.small". k:Nat |- "ln.small" k : LNat;
+      "ln.digit". q:LNat, d:Nat |- "ln.digit" q d : LNat;
+
+      -- projection field proof classification
+      "lp.data". |- "lp.data" : LProjKind;
+      "lp.prop". |- "lp.prop" : LProjKind;
+      "lp.param". p:Nat |- "lp.param" p : LProjKind;
+
+      -- optional expression (total indexed lookup)
+      "loe.none". |- "loe.none" : LOptExpr;
+      "loe.some". e:LExpr |- "loe.some" e : LOptExpr;
+
+      -- kernel expressions
+      "lx.bvar". i:Nat |- "lx.bvar" i : LExpr;
+      "lx.fvar". k:Nat, t:LExpr |- "lx.fvar" k t : LExpr;
+      "lx.sort". l:LLevel |- "lx.sort" l : LExpr;
+      "lx.const". c:LConst, us:LLevels |- "lx.const" c us : LExpr;
+      "lx.app". f:LExpr, a:LExpr |- "lx.app" f a : LExpr;
+      "lx.lam". t:LExpr, b:LExpr |- "lx.lam" t b : LExpr;
+      "lx.pi". t:LExpr, b:LExpr |- "lx.pi" t b : LExpr;
+      "lx.let". t:LExpr, v:LExpr, b:LExpr |- "lx.let" t v b : LExpr;
+      "lx.nat". n:LNat |- "lx.nat" n : LExpr;
+      "lx.str". s:Name |- "lx.str" s : LExpr;
+      "lx.proj". pk:LProjKind, i:Nat, e:LExpr |- "lx.proj" pk i e : LExpr;
+      "lxs.nil". |- "lxs.nil" : LExprs;
+      "lxs.cons". e:LExpr, rest:LExprs |- "lxs.cons" e rest : LExprs;
+
+      -- constants and extensible reading metadata
+      "lc.const". n:Name, t:LExpr, r:LRead |- "lc.const" n t r : LConst;
+      "lr.proof". |- "lr.proof" : LRead;
+      "lr.unread". |- "lr.unread" : LRead;
+
+      -- type remaining after consuming arguments
+      "rt.pi". a:LExpr |- "rt.pi" a : LRest;
+      "rt.other". |- "rt.other" : LRest;
+
+      -- kernel declarations (lean4export NDJSON inductive / ctor / def / opaque)
+      "lector.mk". nm:Name, ty:LExpr |- "lector.mk" nm ty : LECtor;
+      "lectors.nil". |- "lectors.nil" : LECtors;
+      "lectors.cons". c:LECtor, rest:LECtors |- "lectors.cons" c rest : LECtors;
+      "led.ind". nm:Name, ty:LExpr, ctors:LECtors |- "led.ind" nm ty ctors : LEDecl;
+      "led.def". nm:Name, ty:LExpr, val:LExpr |- "led.def" nm ty val : LEDecl;
+      "led.opaque". nm:Name, ty:LExpr |- "led.opaque" nm ty : LEDecl;
+      "leds.nil". |- "leds.nil" : LEDecls;
+      "leds.cons". d:LEDecl, rest:LEDecls |- "leds.cons" d rest : LEDecls;
+
+      -- shared judgments on Lean export expressions
+      "lx.read-is-proof". r:LRead |- "lx.read-is-proof" r : Bool;
+      "lx.remaining". t:LExpr, args:LExprs |- "lx.remaining" t args : LRest;
+      "lx.remaining-at". t:LExpr, args:LExprs |- "lx.remaining-at" t args : LRest;
+      "lx.beta-head". t:LExpr |- "lx.beta-head" t : LExpr;
+      "lx.beta-app". f:LExpr, x:LExpr |- "lx.beta-app" f x : LExpr;
+      "lx.rebuild". f:LExpr, args:LExprs |- "lx.rebuild" f args : LExpr;
+      "lx.take". n:Nat, xs:LExprs |- "lx.take" n xs : LExprs;
+      "lx.drop". n:Nat, xs:LExprs |- "lx.drop" n xs : LExprs;
+      "lx.nth". n:Nat, xs:LExprs |- "lx.nth" n xs : LExpr;
+      "lx.append". xs:LExprs, ys:LExprs |- "lx.append" xs ys : LExprs;
+      "lx.one". x:LExpr |- "lx.one" x : LExprs;
+
+      "lx.lsubst". us:LLevels, e:LExpr |- "lx.lsubst" us e : LExpr;
+      "lx.lsubst-level". us:LLevels, l:LLevel |- "lx.lsubst-level" us l : LLevel;
+      "lx.lsubst-levels". us:LLevels, ls:LLevels |- "lx.lsubst-levels" us ls : LLevels;
+      "lx.level-at". us:LLevels, j:Nat |- "lx.level-at" us j : LLevel;
+      "lx.inst". b:LExpr, a:LExpr, k:Nat |- "lx.inst" b a k : LExpr;
+      "lx.inst-var". i:Nat, a:LExpr, k:Nat, c:Cmp |- "lx.inst-var" i a k c : LExpr;
+      "lx.lift". e:LExpr, n:Nat, c:Nat |- "lx.lift" e n c : LExpr;
+      "lx.lift-var". i:Nat, n:Nat, c:Cmp |- "lx.lift-var" i n c : LExpr;
+
+      "lx.zero". l:LLevel |- "lx.zero" l : Bool;
+      "lx.proofq". bs:LExprs, e:LExpr |- "lx.proofq" bs e : Bool;
+      "lx.proofq-app". bs:LExprs, f:LExpr, n:Nat |- "lx.proofq-app" bs f n : Bool;
+      "lx.proofq-const-if". q:Bool, t:LExpr, us:LLevels, n:Nat |- "lx.proofq-const-if" q t us n : Bool;
+      "lx.proposition-after". bs:LExprs, t:LExpr, n:Nat |- "lx.proposition-after" bs t n : Bool;
+      "lx.propq". bs:LExprs, t:LExpr |- "lx.propq" bs t : Bool;
+      "lx.propq-app". bs:LExprs, f:LExpr, n:Nat |- "lx.propq-app" bs f n : Bool;
+      "lx.prop-after". t:LExpr, n:Nat |- "lx.prop-after" t n : Bool;
+      "lx.bvar-type". bs:LExprs, i:Nat |- "lx.bvar-type" bs i : LExpr;
+      "lx.bvar-scope". bs:LExprs, i:Nat |- "lx.bvar-scope" bs i : LExprs;
+      "lx.proj-param-propq". bs:LExprs, e:LExpr, p:Nat |- "lx.proj-param-propq" bs e p : Bool;
+      "lx.proj-type-arg". bs:LExprs, e:LExpr, p:Nat |- "lx.proj-type-arg" bs e p : LOptExpr;
+      "lx.proj-spine-arg". bs:LExprs, f:LExpr, args:LExprs, p:Nat |- "lx.proj-spine-arg" bs f args p : LOptExpr;
+      "lx.apply-pi". t:LExpr, args:LExprs |- "lx.apply-pi" t args : LOptExpr;
+      "lx.apply-pi-opt". oe:LOptExpr, args:LExprs |- "lx.apply-pi-opt" oe args : LOptExpr;
+      "lx.type-arg-opt". oe:LOptExpr, p:Nat |- "lx.type-arg-opt" oe p : LOptExpr;
+      "lx.type-arg-spine". ty:LExpr, args:LExprs, p:Nat |- "lx.type-arg-spine" ty args p : LOptExpr;
+      "lx.nth-opt". n:Nat, xs:LExprs |- "lx.nth-opt" n xs : LOptExpr;
+      "lx.propq-opt". bs:LExprs, oe:LOptExpr |- "lx.propq-opt" bs oe : Bool;
+    }
+    Rewrites {
+      -- base LRead classification (target bridges extend with their LRead constructors)
+      "LX-READ-PROOF". |- "lx.read-is-proof"("lr.proof"()) ~> "bool.t"();
+      "LX-READ-UNREAD". |- "lx.read-is-proof"("lr.unread"()) ~> "bool.f"();
+
+      -- a constant's type after consuming its arguments
+      "LX-REST-PI-ARG". a:LExpr, b:LExpr, x:LExpr, args:LExprs, e:LExpr, rest:LRest | "lx.inst"(b, x, "nat.z"()) ~> e, "lx.remaining"(e, args) ~> rest |- "lx.remaining"("lx.pi"(a, b), "lxs.cons"(x, args)) ~> rest;
+      "LX-REST-PI". a:LExpr, b:LExpr |- "lx.remaining"("lx.pi"(a, b), "lxs.nil"()) ~> "rt.pi"(a);
+      "LX-REST-LET". a:LExpr, v:LExpr, b:LExpr, args:LExprs, e:LExpr, rest:LRest | "lx.inst"(b, v, "nat.z"()) ~> e, "lx.remaining"(e, args) ~> rest |- "lx.remaining"("lx.let"(a, v, b), args) ~> rest;
+      "LX-REST-BVAR". i:Nat, args:LExprs |- "lx.remaining"("lx.bvar"(i), args) ~> "rt.other"();
+      "LX-REST-FVAR". k:Nat, t:LExpr, args:LExprs |- "lx.remaining"("lx.fvar"(k, t), args) ~> "rt.other"();
+      "LX-REST-SORT". l:LLevel, args:LExprs |- "lx.remaining"("lx.sort"(l), args) ~> "rt.other"();
+      "LX-REST-CONST". c:LConst, us:LLevels, args:LExprs |- "lx.remaining"("lx.const"(c, us), args) ~> "rt.other"();
+      "LX-REST-APP". f:LExpr, a:LExpr, args:LExprs, t:LExpr, rest:LRest | "lx.beta-head"("lx.app"(f, a)) ~> t, "lx.remaining-at"(t, args) ~> rest |- "lx.remaining"("lx.app"(f, a), args) ~> rest;
+      "LX-REST-LAM". a:LExpr, b:LExpr, args:LExprs |- "lx.remaining"("lx.lam"(a, b), args) ~> "rt.other"();
+      "LX-REST-NAT". k:LNat, args:LExprs |- "lx.remaining"("lx.nat"(k), args) ~> "rt.other"();
+      "LX-REST-STR". s:Name, args:LExprs |- "lx.remaining"("lx.str"(s), args) ~> "rt.other"();
+      "LX-REST-PROJ". pk:LProjKind, i:Nat, e:LExpr, args:LExprs |- "lx.remaining"("lx.proj"(pk, i, e), args) ~> "rt.other"();
+
+      "LX-REST-AT-PI". a:LExpr, b:LExpr, args:LExprs, rest:LRest | "lx.remaining"("lx.pi"(a, b), args) ~> rest |- "lx.remaining-at"("lx.pi"(a, b), args) ~> rest;
+      "LX-REST-AT-BVAR". i:Nat, args:LExprs |- "lx.remaining-at"("lx.bvar"(i), args) ~> "rt.other"();
+      "LX-REST-AT-FVAR". k:Nat, t:LExpr, args:LExprs |- "lx.remaining-at"("lx.fvar"(k, t), args) ~> "rt.other"();
+      "LX-REST-AT-SORT". l:LLevel, args:LExprs |- "lx.remaining-at"("lx.sort"(l), args) ~> "rt.other"();
+      "LX-REST-AT-CONST". c:LConst, us:LLevels, args:LExprs |- "lx.remaining-at"("lx.const"(c, us), args) ~> "rt.other"();
+      "LX-REST-AT-APP". f:LExpr, a:LExpr, args:LExprs |- "lx.remaining-at"("lx.app"(f, a), args) ~> "rt.other"();
+      "LX-REST-AT-LAM". a:LExpr, b:LExpr, args:LExprs |- "lx.remaining-at"("lx.lam"(a, b), args) ~> "rt.other"();
+      "LX-REST-AT-LET". a:LExpr, v:LExpr, b:LExpr, args:LExprs, rest:LRest | "lx.remaining"("lx.let"(a, v, b), args) ~> rest |- "lx.remaining-at"("lx.let"(a, v, b), args) ~> rest;
+      "LX-REST-AT-NAT". k:LNat, args:LExprs |- "lx.remaining-at"("lx.nat"(k), args) ~> "rt.other"();
+      "LX-REST-AT-STR". s:Name, args:LExprs |- "lx.remaining-at"("lx.str"(s), args) ~> "rt.other"();
+      "LX-REST-AT-PROJ". pk:LProjKind, i:Nat, e:LExpr, args:LExprs |- "lx.remaining-at"("lx.proj"(pk, i, e), args) ~> "rt.other"();
+
+      -- weak head beta reduction
+      "LX-BETA-HEAD-APP". f:LExpr, a:LExpr, g:LExpr, t:LExpr | "lx.beta-head"(f) ~> g, "lx.beta-app"(g, a) ~> t |- "lx.beta-head"("lx.app"(f, a)) ~> t;
+      "LX-BETA-HEAD-BVAR". i:Nat |- "lx.beta-head"("lx.bvar"(i)) ~> "lx.bvar"(i);
+      "LX-BETA-HEAD-FVAR". k:Nat, t:LExpr |- "lx.beta-head"("lx.fvar"(k, t)) ~> "lx.fvar"(k, t);
+      "LX-BETA-HEAD-SORT". l:LLevel |- "lx.beta-head"("lx.sort"(l)) ~> "lx.sort"(l);
+      "LX-BETA-HEAD-CONST". c:LConst, us:LLevels |- "lx.beta-head"("lx.const"(c, us)) ~> "lx.const"(c, us);
+      "LX-BETA-HEAD-LAM". a:LExpr, b:LExpr |- "lx.beta-head"("lx.lam"(a, b)) ~> "lx.lam"(a, b);
+      "LX-BETA-HEAD-PI". a:LExpr, b:LExpr |- "lx.beta-head"("lx.pi"(a, b)) ~> "lx.pi"(a, b);
+      "LX-BETA-HEAD-LET". a:LExpr, v:LExpr, b:LExpr, e:LExpr, t:LExpr | "lx.inst"(b, v, "nat.z"()) ~> e, "lx.beta-head"(e) ~> t |- "lx.beta-head"("lx.let"(a, v, b)) ~> t;
+      "LX-BETA-HEAD-NAT". k:LNat |- "lx.beta-head"("lx.nat"(k)) ~> "lx.nat"(k);
+      "LX-BETA-HEAD-STR". s:Name |- "lx.beta-head"("lx.str"(s)) ~> "lx.str"(s);
+      "LX-BETA-HEAD-PROJ". pk:LProjKind, i:Nat, e:LExpr |- "lx.beta-head"("lx.proj"(pk, i, e)) ~> "lx.proj"(pk, i, e);
+
+      "LX-BETA-APP-LAM". a:LExpr, b:LExpr, x:LExpr, e:LExpr, t:LExpr | "lx.inst"(b, x, "nat.z"()) ~> e, "lx.beta-head"(e) ~> t |- "lx.beta-app"("lx.lam"(a, b), x) ~> t;
+      "LX-BETA-APP-BVAR". i:Nat, x:LExpr |- "lx.beta-app"("lx.bvar"(i), x) ~> "lx.app"("lx.bvar"(i), x);
+      "LX-BETA-APP-FVAR". k:Nat, t:LExpr, x:LExpr |- "lx.beta-app"("lx.fvar"(k, t), x) ~> "lx.app"("lx.fvar"(k, t), x);
+      "LX-BETA-APP-SORT". l:LLevel, x:LExpr |- "lx.beta-app"("lx.sort"(l), x) ~> "lx.app"("lx.sort"(l), x);
+      "LX-BETA-APP-CONST". c:LConst, us:LLevels, x:LExpr |- "lx.beta-app"("lx.const"(c, us), x) ~> "lx.app"("lx.const"(c, us), x);
+      "LX-BETA-APP-APP". f:LExpr, a:LExpr, x:LExpr |- "lx.beta-app"("lx.app"(f, a), x) ~> "lx.app"("lx.app"(f, a), x);
+      "LX-BETA-APP-PI". a:LExpr, b:LExpr, x:LExpr |- "lx.beta-app"("lx.pi"(a, b), x) ~> "lx.app"("lx.pi"(a, b), x);
+      "LX-BETA-APP-NAT". k:LNat, x:LExpr |- "lx.beta-app"("lx.nat"(k), x) ~> "lx.app"("lx.nat"(k), x);
+      "LX-BETA-APP-STR". s:Name, x:LExpr |- "lx.beta-app"("lx.str"(s), x) ~> "lx.app"("lx.str"(s), x);
+      "LX-BETA-APP-PROJ". pk:LProjKind, i:Nat, e:LExpr, x:LExpr |- "lx.beta-app"("lx.proj"(pk, i, e), x) ~> "lx.app"("lx.proj"(pk, i, e), x);
+
+      -- expression lists
+      "LX-REBUILD-NIL". f:LExpr |- "lx.rebuild"(f, "lxs.nil"()) ~> f;
+      "LX-REBUILD-CONS". f:LExpr, a:LExpr, args:LExprs, e:LExpr | "lx.rebuild"("lx.app"(f, a), args) ~> e |- "lx.rebuild"(f, "lxs.cons"(a, args)) ~> e;
+      "LX-TAKE-Z". xs:LExprs |- "lx.take"("nat.z"(), xs) ~> "lxs.nil"();
+      "LX-TAKE-S". k:Nat, x:LExpr, xs:LExprs, ys:LExprs | "lx.take"(k, xs) ~> ys |- "lx.take"("nat.s"(k), "lxs.cons"(x, xs)) ~> "lxs.cons"(x, ys);
+      "LX-TAKE-NIL". k:Nat |- "lx.take"("nat.s"(k), "lxs.nil"()) ~> "lxs.nil"();
+      "LX-DROP-Z". xs:LExprs |- "lx.drop"("nat.z"(), xs) ~> xs;
+      "LX-DROP-S". k:Nat, x:LExpr, xs:LExprs, ys:LExprs | "lx.drop"(k, xs) ~> ys |- "lx.drop"("nat.s"(k), "lxs.cons"(x, xs)) ~> ys;
+      "LX-DROP-NIL". k:Nat |- "lx.drop"("nat.s"(k), "lxs.nil"()) ~> "lxs.nil"();
+      "LX-NTH-Z". x:LExpr, xs:LExprs |- "lx.nth"("nat.z"(), "lxs.cons"(x, xs)) ~> x;
+      "LX-NTH-S". k:Nat, x:LExpr, xs:LExprs, y:LExpr | "lx.nth"(k, xs) ~> y |- "lx.nth"("nat.s"(k), "lxs.cons"(x, xs)) ~> y;
+      "LX-APPEND-NIL". ys:LExprs |- "lx.append"("lxs.nil"(), ys) ~> ys;
+      "LX-APPEND-CONS". x:LExpr, xs:LExprs, ys:LExprs, zs:LExprs | "lx.append"(xs, ys) ~> zs |- "lx.append"("lxs.cons"(x, xs), ys) ~> "lxs.cons"(x, zs);
+      "LX-ONE". x:LExpr |- "lx.one"(x) ~> "lxs.cons"(x, "lxs.nil"());
+
+      -- level instantiation
+      "LX-LSUBST-BVAR". us:LLevels, i:Nat |- "lx.lsubst"(us, "lx.bvar"(i)) ~> "lx.bvar"(i);
+      "LX-LSUBST-FVAR". us:LLevels, k:Nat, t:LExpr |- "lx.lsubst"(us, "lx.fvar"(k, t)) ~> "lx.fvar"(k, t);
+      "LX-LSUBST-SORT". us:LLevels, l:LLevel, l1:LLevel | "lx.lsubst-level"(us, l) ~> l1 |- "lx.lsubst"(us, "lx.sort"(l)) ~> "lx.sort"(l1);
+      "LX-LSUBST-CONST". us:LLevels, c:LConst, vs:LLevels, ws:LLevels | "lx.lsubst-levels"(us, vs) ~> ws |- "lx.lsubst"(us, "lx.const"(c, vs)) ~> "lx.const"(c, ws);
+      "LX-LSUBST-APP". us:LLevels, f:LExpr, a:LExpr, f1:LExpr, a1:LExpr | "lx.lsubst"(us, f) ~> f1, "lx.lsubst"(us, a) ~> a1 |- "lx.lsubst"(us, "lx.app"(f, a)) ~> "lx.app"(f1, a1);
+      "LX-LSUBST-LAM". us:LLevels, a:LExpr, b:LExpr, a1:LExpr, b1:LExpr | "lx.lsubst"(us, a) ~> a1, "lx.lsubst"(us, b) ~> b1 |- "lx.lsubst"(us, "lx.lam"(a, b)) ~> "lx.lam"(a1, b1);
+      "LX-LSUBST-PI". us:LLevels, a:LExpr, b:LExpr, a1:LExpr, b1:LExpr | "lx.lsubst"(us, a) ~> a1, "lx.lsubst"(us, b) ~> b1 |- "lx.lsubst"(us, "lx.pi"(a, b)) ~> "lx.pi"(a1, b1);
+      "LX-LSUBST-LET". us:LLevels, a:LExpr, v:LExpr, b:LExpr, a1:LExpr, v1:LExpr, b1:LExpr | "lx.lsubst"(us, a) ~> a1, "lx.lsubst"(us, v) ~> v1, "lx.lsubst"(us, b) ~> b1 |- "lx.lsubst"(us, "lx.let"(a, v, b)) ~> "lx.let"(a1, v1, b1);
+      "LX-LSUBST-NAT". us:LLevels, k:LNat |- "lx.lsubst"(us, "lx.nat"(k)) ~> "lx.nat"(k);
+      "LX-LSUBST-STR". us:LLevels, s:Name |- "lx.lsubst"(us, "lx.str"(s)) ~> "lx.str"(s);
+      "LX-LSUBST-PROJ". us:LLevels, pk:LProjKind, i:Nat, e:LExpr, e1:LExpr | "lx.lsubst"(us, e) ~> e1 |- "lx.lsubst"(us, "lx.proj"(pk, i, e)) ~> "lx.proj"(pk, i, e1);
+      "LX-LSUBST-L-ZERO". us:LLevels |- "lx.lsubst-level"(us, "ll.zero"()) ~> "ll.zero"();
+      "LX-LSUBST-L-SUCC". us:LLevels, l:LLevel, l1:LLevel | "lx.lsubst-level"(us, l) ~> l1 |- "lx.lsubst-level"(us, "ll.succ"(l)) ~> "ll.succ"(l1);
+      "LX-LSUBST-L-MAX". us:LLevels, a:LLevel, b:LLevel, a1:LLevel, b1:LLevel | "lx.lsubst-level"(us, a) ~> a1, "lx.lsubst-level"(us, b) ~> b1 |- "lx.lsubst-level"(us, "ll.max"(a, b)) ~> "ll.max"(a1, b1);
+      "LX-LSUBST-L-IMAX". us:LLevels, a:LLevel, b:LLevel, a1:LLevel, b1:LLevel | "lx.lsubst-level"(us, a) ~> a1, "lx.lsubst-level"(us, b) ~> b1 |- "lx.lsubst-level"(us, "ll.imax"(a, b)) ~> "ll.imax"(a1, b1);
+      "LX-LSUBST-L-PARAM". us:LLevels, j:Nat |- "lx.lsubst-level"(us, "ll.param"(j)) ~> "ll.param"(j);
+      "LX-LSUBST-L-CPARAM". us:LLevels, j:Nat, l:LLevel | "lx.level-at"(us, j) ~> l |- "lx.lsubst-level"(us, "ll.cparam"(j)) ~> l;
+      "LX-LSUBST-LS-NIL". us:LLevels |- "lx.lsubst-levels"(us, "lls.nil"()) ~> "lls.nil"();
+      "LX-LSUBST-LS-CONS". us:LLevels, l:LLevel, ls:LLevels, l1:LLevel, ls1:LLevels | "lx.lsubst-level"(us, l) ~> l1, "lx.lsubst-levels"(us, ls) ~> ls1 |- "lx.lsubst-levels"(us, "lls.cons"(l, ls)) ~> "lls.cons"(l1, ls1);
+      "LX-LEVEL-AT-Z". l:LLevel, ls:LLevels |- "lx.level-at"("lls.cons"(l, ls), "nat.z"()) ~> l;
+      "LX-LEVEL-AT-S". l:LLevel, ls:LLevels, j:Nat, l1:LLevel | "lx.level-at"(ls, j) ~> l1 |- "lx.level-at"("lls.cons"(l, ls), "nat.s"(j)) ~> l1;
+
+      -- de Bruijn instantiation and lifting
+      "LX-INST-BVAR". i:Nat, a:LExpr, k:Nat, c:Cmp, e:LExpr | "nat.cmp"(i, k) ~> c, "lx.inst-var"(i, a, k, c) ~> e |- "lx.inst"("lx.bvar"(i), a, k) ~> e;
+      "LX-INST-VAR-LT". i:Nat, a:LExpr, k:Nat |- "lx.inst-var"(i, a, k, "cmp.lt"()) ~> "lx.bvar"(i);
+      "LX-INST-VAR-EQ". i:Nat, a:LExpr, k:Nat, e:LExpr | "lx.lift"(a, k, "nat.z"()) ~> e |- "lx.inst-var"(i, a, k, "cmp.eq"()) ~> e;
+      "LX-INST-VAR-GT". i:Nat, a:LExpr, k:Nat |- "lx.inst-var"("nat.s"(i), a, k, "cmp.gt"()) ~> "lx.bvar"(i);
+      "LX-INST-FVAR". k0:Nat, t:LExpr, a:LExpr, k:Nat |- "lx.inst"("lx.fvar"(k0, t), a, k) ~> "lx.fvar"(k0, t);
+      "LX-INST-SORT". l:LLevel, a:LExpr, k:Nat |- "lx.inst"("lx.sort"(l), a, k) ~> "lx.sort"(l);
+      "LX-INST-CONST". c:LConst, us:LLevels, a:LExpr, k:Nat |- "lx.inst"("lx.const"(c, us), a, k) ~> "lx.const"(c, us);
+      "LX-INST-APP". f:LExpr, x:LExpr, a:LExpr, k:Nat, f1:LExpr, x1:LExpr | "lx.inst"(f, a, k) ~> f1, "lx.inst"(x, a, k) ~> x1 |- "lx.inst"("lx.app"(f, x), a, k) ~> "lx.app"(f1, x1);
+      "LX-INST-LAM". t:LExpr, b:LExpr, a:LExpr, k:Nat, t1:LExpr, b1:LExpr | "lx.inst"(t, a, k) ~> t1, "lx.inst"(b, a, "nat.s"(k)) ~> b1 |- "lx.inst"("lx.lam"(t, b), a, k) ~> "lx.lam"(t1, b1);
+      "LX-INST-PI". t:LExpr, b:LExpr, a:LExpr, k:Nat, t1:LExpr, b1:LExpr | "lx.inst"(t, a, k) ~> t1, "lx.inst"(b, a, "nat.s"(k)) ~> b1 |- "lx.inst"("lx.pi"(t, b), a, k) ~> "lx.pi"(t1, b1);
+      "LX-INST-LET". t:LExpr, v:LExpr, b:LExpr, a:LExpr, k:Nat, t1:LExpr, v1:LExpr, b1:LExpr | "lx.inst"(t, a, k) ~> t1, "lx.inst"(v, a, k) ~> v1, "lx.inst"(b, a, "nat.s"(k)) ~> b1 |- "lx.inst"("lx.let"(t, v, b), a, k) ~> "lx.let"(t1, v1, b1);
+      "LX-INST-NAT". n:LNat, a:LExpr, k:Nat |- "lx.inst"("lx.nat"(n), a, k) ~> "lx.nat"(n);
+      "LX-INST-STR". s:Name, a:LExpr, k:Nat |- "lx.inst"("lx.str"(s), a, k) ~> "lx.str"(s);
+      "LX-INST-PROJ". pk:LProjKind, i:Nat, e:LExpr, a:LExpr, k:Nat, e1:LExpr | "lx.inst"(e, a, k) ~> e1 |- "lx.inst"("lx.proj"(pk, i, e), a, k) ~> "lx.proj"(pk, i, e1);
+
+      "LX-LIFT-BVAR". i:Nat, n:Nat, c:Nat, o:Cmp, e:LExpr | "nat.cmp"(i, c) ~> o, "lx.lift-var"(i, n, o) ~> e |- "lx.lift"("lx.bvar"(i), n, c) ~> e;
+      "LX-LIFT-VAR-LT". i:Nat, n:Nat |- "lx.lift-var"(i, n, "cmp.lt"()) ~> "lx.bvar"(i);
+      "LX-LIFT-VAR-EQ". i:Nat, n:Nat, j:Nat | "nat.add"(i, n) ~> j |- "lx.lift-var"(i, n, "cmp.eq"()) ~> "lx.bvar"(j);
+      "LX-LIFT-VAR-GT". i:Nat, n:Nat, j:Nat | "nat.add"(i, n) ~> j |- "lx.lift-var"(i, n, "cmp.gt"()) ~> "lx.bvar"(j);
+      "LX-LIFT-FVAR". k:Nat, t:LExpr, n:Nat, c:Nat |- "lx.lift"("lx.fvar"(k, t), n, c) ~> "lx.fvar"(k, t);
+      "LX-LIFT-SORT". l:LLevel, n:Nat, c:Nat |- "lx.lift"("lx.sort"(l), n, c) ~> "lx.sort"(l);
+      "LX-LIFT-CONST". f:LConst, us:LLevels, n:Nat, c:Nat |- "lx.lift"("lx.const"(f, us), n, c) ~> "lx.const"(f, us);
+      "LX-LIFT-APP". f:LExpr, x:LExpr, n:Nat, c:Nat, f1:LExpr, x1:LExpr | "lx.lift"(f, n, c) ~> f1, "lx.lift"(x, n, c) ~> x1 |- "lx.lift"("lx.app"(f, x), n, c) ~> "lx.app"(f1, x1);
+      "LX-LIFT-LAM". t:LExpr, b:LExpr, n:Nat, c:Nat, t1:LExpr, b1:LExpr | "lx.lift"(t, n, c) ~> t1, "lx.lift"(b, n, "nat.s"(c)) ~> b1 |- "lx.lift"("lx.lam"(t, b), n, c) ~> "lx.lam"(t1, b1);
+      "LX-LIFT-PI". t:LExpr, b:LExpr, n:Nat, c:Nat, t1:LExpr, b1:LExpr | "lx.lift"(t, n, c) ~> t1, "lx.lift"(b, n, "nat.s"(c)) ~> b1 |- "lx.lift"("lx.pi"(t, b), n, c) ~> "lx.pi"(t1, b1);
+      "LX-LIFT-LET". t:LExpr, v:LExpr, b:LExpr, n:Nat, c:Nat, t1:LExpr, v1:LExpr, b1:LExpr | "lx.lift"(t, n, c) ~> t1, "lx.lift"(v, n, c) ~> v1, "lx.lift"(b, n, "nat.s"(c)) ~> b1 |- "lx.lift"("lx.let"(t, v, b), n, c) ~> "lx.let"(t1, v1, b1);
+      "LX-LIFT-NAT". k:LNat, n:Nat, c:Nat |- "lx.lift"("lx.nat"(k), n, c) ~> "lx.nat"(k);
+      "LX-LIFT-STR". s:Name, n:Nat, c:Nat |- "lx.lift"("lx.str"(s), n, c) ~> "lx.str"(s);
+      "LX-LIFT-PROJ". pk:LProjKind, i:Nat, e:LExpr, n:Nat, c:Nat, e1:LExpr | "lx.lift"(e, n, c) ~> e1 |- "lx.lift"("lx.proj"(pk, i, e), n, c) ~> "lx.proj"(pk, i, e1);
+
+      -- Lean's quick proof test (isProofQuick) with polymorphic projection support
+      "LX-ZERO-ZERO". |- "lx.zero"("ll.zero"()) ~> "bool.t"();
+      "LX-ZERO-SUCC". l:LLevel |- "lx.zero"("ll.succ"(l)) ~> "bool.f"();
+      "LX-ZERO-MAX". a:LLevel, b:LLevel, x:Bool, y:Bool | "lx.zero"(a) ~> x, "lx.zero"(b) ~> y |- "lx.zero"("ll.max"(a, b)) ~> "bool.and"(x, y);
+      "LX-ZERO-IMAX". a:LLevel, b:LLevel, y:Bool | "lx.zero"(b) ~> y |- "lx.zero"("ll.imax"(a, b)) ~> y;
+      "LX-ZERO-PARAM". j:Nat |- "lx.zero"("ll.param"(j)) ~> "bool.f"();
+
+      "LX-PROOFQ-BVAR". bs:LExprs, i:Nat, t:LExpr, sc:LExprs, q:Bool | "lx.bvar-type"(bs, i) ~> t, "lx.bvar-scope"(bs, i) ~> sc, "lx.propq"(sc, t) ~> q |- "lx.proofq"(bs, "lx.bvar"(i)) ~> q;
+      "LX-PROOFQ-FVAR". bs:LExprs, k:Nat, t:LExpr, q:Bool | "lx.propq"("lxs.nil"(), t) ~> q |- "lx.proofq"(bs, "lx.fvar"(k, t)) ~> q;
+      "LX-PROOFQ-SORT". bs:LExprs, l:LLevel |- "lx.proofq"(bs, "lx.sort"(l)) ~> "bool.f"();
+      "LX-PROOFQ-NAT". bs:LExprs, k:LNat |- "lx.proofq"(bs, "lx.nat"(k)) ~> "bool.f"();
+      "LX-PROOFQ-STR". bs:LExprs, s:Name |- "lx.proofq"(bs, "lx.str"(s)) ~> "bool.f"();
+      "LX-PROOFQ-PI". bs:LExprs, a:LExpr, b:LExpr |- "lx.proofq"(bs, "lx.pi"(a, b)) ~> "bool.f"();
+      "LX-PROOFQ-PROJ-DATA". bs:LExprs, i:Nat, e:LExpr |- "lx.proofq"(bs, "lx.proj"("lp.data"(), i, e)) ~> "bool.f"();
+      "LX-PROOFQ-PROJ-PROP". bs:LExprs, i:Nat, e:LExpr |- "lx.proofq"(bs, "lx.proj"("lp.prop"(), i, e)) ~> "bool.t"();
+      "LX-PROOFQ-PROJ-PARAM". bs:LExprs, p:Nat, i:Nat, e:LExpr, q:Bool | "lx.proj-param-propq"(bs, e, p) ~> q |- "lx.proofq"(bs, "lx.proj"("lp.param"(p), i, e)) ~> q;
+      "LX-PROOFQ-LAM". bs:LExprs, a:LExpr, b:LExpr, q:Bool | "lx.proofq"("lxs.cons"(a, bs), b) ~> q |- "lx.proofq"(bs, "lx.lam"(a, b)) ~> q;
+      "LX-PROOFQ-LET". bs:LExprs, a:LExpr, v:LExpr, b:LExpr, q:Bool | "lx.proofq"("lxs.cons"(a, bs), b) ~> q |- "lx.proofq"(bs, "lx.let"(a, v, b)) ~> q;
+      "LX-PROOFQ-CONST". bs:LExprs, c:LConst, us:LLevels, q:Bool | "lx.proofq-app"(bs, "lx.const"(c, us), "nat.z"()) ~> q |- "lx.proofq"(bs, "lx.const"(c, us)) ~> q;
+      "LX-PROOFQ-APP". bs:LExprs, f:LExpr, a:LExpr, q:Bool | "lx.proofq-app"(bs, f, "nat.s"("nat.z"())) ~> q |- "lx.proofq"(bs, "lx.app"(f, a)) ~> q;
+
+      "LX-PROOFQ-APP-APP". bs:LExprs, f:LExpr, a:LExpr, n:Nat, q:Bool | "lx.proofq-app"(bs, f, "nat.s"(n)) ~> q |- "lx.proofq-app"(bs, "lx.app"(f, a), n) ~> q;
+      "LX-PROOFQ-APP-CONST". bs:LExprs, nm:Name, t:LExpr, rd:LRead, us:LLevels, n:Nat, isp:Bool, q:Bool | "lx.read-is-proof"(rd) ~> isp, "lx.proofq-const-if"(isp, t, us, n) ~> q |- "lx.proofq-app"(bs, "lx.const"("lc.const"(nm, t, rd), us), n) ~> q;
+      "LX-PROOFQ-CONST-T". t:LExpr, us:LLevels, n:Nat |- "lx.proofq-const-if"("bool.t"(), t, us, n) ~> "bool.t"();
+      "LX-PROOFQ-CONST-F". t:LExpr, us:LLevels, n:Nat, t1:LExpr, q:Bool | "lx.lsubst"(us, t) ~> t1, "lx.proposition-after"("lxs.nil"(), t1, n) ~> q |- "lx.proofq-const-if"("bool.f"(), t, us, n) ~> q;
+      "LX-PROOFQ-APP-FVAR". bs:LExprs, k:Nat, t:LExpr, n:Nat, q:Bool | "lx.proposition-after"("lxs.nil"(), t, n) ~> q |- "lx.proofq-app"(bs, "lx.fvar"(k, t), n) ~> q;
+      "LX-PROOFQ-APP-BVAR". bs:LExprs, i:Nat, n:Nat, t:LExpr, sc:LExprs, q:Bool | "lx.bvar-type"(bs, i) ~> t, "lx.bvar-scope"(bs, i) ~> sc, "lx.proposition-after"(sc, t, n) ~> q |- "lx.proofq-app"(bs, "lx.bvar"(i), n) ~> q;
+      "LX-PROOFQ-APP-LAM-Z". bs:LExprs, a:LExpr, b:LExpr, q:Bool | "lx.proofq"(bs, "lx.lam"(a, b)) ~> q |- "lx.proofq-app"(bs, "lx.lam"(a, b), "nat.z"()) ~> q;
+      "LX-PROOFQ-APP-LAM-S". bs:LExprs, a:LExpr, b:LExpr, n:Nat, q:Bool | "lx.proofq-app"("lxs.cons"(a, bs), b, n) ~> q |- "lx.proofq-app"(bs, "lx.lam"(a, b), "nat.s"(n)) ~> q;
+      "LX-PROOFQ-APP-LET". bs:LExprs, a:LExpr, v:LExpr, b:LExpr, n:Nat, q:Bool | "lx.proofq-app"("lxs.cons"(a, bs), b, n) ~> q |- "lx.proofq-app"(bs, "lx.let"(a, v, b), n) ~> q;
+      "LX-PROOFQ-APP-SORT". bs:LExprs, l:LLevel, n:Nat |- "lx.proofq-app"(bs, "lx.sort"(l), n) ~> "bool.f"();
+      "LX-PROOFQ-APP-PI". bs:LExprs, a:LExpr, b:LExpr, n:Nat |- "lx.proofq-app"(bs, "lx.pi"(a, b), n) ~> "bool.f"();
+      "LX-PROOFQ-APP-NAT". bs:LExprs, k:LNat, n:Nat |- "lx.proofq-app"(bs, "lx.nat"(k), n) ~> "bool.f"();
+      "LX-PROOFQ-APP-STR". bs:LExprs, s:Name, n:Nat |- "lx.proofq-app"(bs, "lx.str"(s), n) ~> "bool.f"();
+      "LX-PROOFQ-APP-PROJ-DATA". bs:LExprs, i:Nat, e:LExpr, n:Nat |- "lx.proofq-app"(bs, "lx.proj"("lp.data"(), i, e), n) ~> "bool.f"();
+      "LX-PROOFQ-APP-PROJ-PROP". bs:LExprs, i:Nat, e:LExpr, n:Nat |- "lx.proofq-app"(bs, "lx.proj"("lp.prop"(), i, e), n) ~> "bool.t"();
+      "LX-PROOFQ-APP-PROJ-PARAM". bs:LExprs, p:Nat, i:Nat, e:LExpr, n:Nat, q:Bool | "lx.proj-param-propq"(bs, e, p) ~> q |- "lx.proofq-app"(bs, "lx.proj"("lp.param"(p), i, e), n) ~> q;
+
+      "LX-PROPOSITION-AFTER-PI". bs:LExprs, a:LExpr, b:LExpr, n:Nat, q:Bool | "lx.proposition-after"("lxs.cons"(a, bs), b, n) ~> q |- "lx.proposition-after"(bs, "lx.pi"(a, b), "nat.s"(n)) ~> q;
+      "LX-PROPOSITION-AFTER-LET". bs:LExprs, a:LExpr, v:LExpr, b:LExpr, n:Nat, q:Bool | "lx.proposition-after"("lxs.cons"(a, bs), b, n) ~> q |- "lx.proposition-after"(bs, "lx.let"(a, v, b), n) ~> q;
+      "LX-PROPOSITION-AFTER-Z-BVAR". bs:LExprs, i:Nat, q:Bool | "lx.propq"(bs, "lx.bvar"(i)) ~> q |- "lx.proposition-after"(bs, "lx.bvar"(i), "nat.z"()) ~> q;
+      "LX-PROPOSITION-AFTER-Z-FVAR". bs:LExprs, k:Nat, t:LExpr, q:Bool | "lx.propq"(bs, "lx.fvar"(k, t)) ~> q |- "lx.proposition-after"(bs, "lx.fvar"(k, t), "nat.z"()) ~> q;
+      "LX-PROPOSITION-AFTER-Z-SORT". bs:LExprs, l:LLevel |- "lx.proposition-after"(bs, "lx.sort"(l), "nat.z"()) ~> "bool.f"();
+      "LX-PROPOSITION-AFTER-Z-CONST". bs:LExprs, c:LConst, us:LLevels, q:Bool | "lx.propq"(bs, "lx.const"(c, us)) ~> q |- "lx.proposition-after"(bs, "lx.const"(c, us), "nat.z"()) ~> q;
+      "LX-PROPOSITION-AFTER-Z-APP". bs:LExprs, f:LExpr, a:LExpr, q:Bool | "lx.propq"(bs, "lx.app"(f, a)) ~> q |- "lx.proposition-after"(bs, "lx.app"(f, a), "nat.z"()) ~> q;
+      "LX-PROPOSITION-AFTER-Z-LAM". bs:LExprs, a:LExpr, b:LExpr |- "lx.proposition-after"(bs, "lx.lam"(a, b), "nat.z"()) ~> "bool.f"();
+      "LX-PROPOSITION-AFTER-Z-PI". bs:LExprs, a:LExpr, b:LExpr, q:Bool | "lx.propq"(bs, "lx.pi"(a, b)) ~> q |- "lx.proposition-after"(bs, "lx.pi"(a, b), "nat.z"()) ~> q;
+      "LX-PROPOSITION-AFTER-Z-NAT". bs:LExprs, k:LNat |- "lx.proposition-after"(bs, "lx.nat"(k), "nat.z"()) ~> "bool.f"();
+      "LX-PROPOSITION-AFTER-Z-STR". bs:LExprs, s:Name |- "lx.proposition-after"(bs, "lx.str"(s), "nat.z"()) ~> "bool.f"();
+      "LX-PROPOSITION-AFTER-Z-PROJ". bs:LExprs, pk:LProjKind, i:Nat, e:LExpr |- "lx.proposition-after"(bs, "lx.proj"(pk, i, e), "nat.z"()) ~> "bool.f"();
+      "LX-PROPOSITION-AFTER-S-BVAR". bs:LExprs, i:Nat, n:Nat |- "lx.proposition-after"(bs, "lx.bvar"(i), "nat.s"(n)) ~> "bool.f"();
+      "LX-PROPOSITION-AFTER-S-FVAR". bs:LExprs, k:Nat, t:LExpr, n:Nat |- "lx.proposition-after"(bs, "lx.fvar"(k, t), "nat.s"(n)) ~> "bool.f"();
+      "LX-PROPOSITION-AFTER-S-SORT". bs:LExprs, l:LLevel, n:Nat |- "lx.proposition-after"(bs, "lx.sort"(l), "nat.s"(n)) ~> "bool.f"();
+      "LX-PROPOSITION-AFTER-S-CONST". bs:LExprs, c:LConst, us:LLevels, n:Nat |- "lx.proposition-after"(bs, "lx.const"(c, us), "nat.s"(n)) ~> "bool.f"();
+      "LX-PROPOSITION-AFTER-S-APP". bs:LExprs, f:LExpr, a:LExpr, n:Nat |- "lx.proposition-after"(bs, "lx.app"(f, a), "nat.s"(n)) ~> "bool.f"();
+      "LX-PROPOSITION-AFTER-S-LAM". bs:LExprs, a:LExpr, b:LExpr, n:Nat |- "lx.proposition-after"(bs, "lx.lam"(a, b), "nat.s"(n)) ~> "bool.f"();
+      "LX-PROPOSITION-AFTER-S-NAT". bs:LExprs, k:LNat, n:Nat |- "lx.proposition-after"(bs, "lx.nat"(k), "nat.s"(n)) ~> "bool.f"();
+      "LX-PROPOSITION-AFTER-S-STR". bs:LExprs, s:Name, n:Nat |- "lx.proposition-after"(bs, "lx.str"(s), "nat.s"(n)) ~> "bool.f"();
+      "LX-PROPOSITION-AFTER-S-PROJ". bs:LExprs, pk:LProjKind, i:Nat, e:LExpr, n:Nat |- "lx.proposition-after"(bs, "lx.proj"(pk, i, e), "nat.s"(n)) ~> "bool.f"();
+
+      "LX-PROPQ-BVAR". bs:LExprs, i:Nat, t:LExpr, q:Bool | "lx.bvar-type"(bs, i) ~> t, "lx.prop-after"(t, "nat.z"()) ~> q |- "lx.propq"(bs, "lx.bvar"(i)) ~> q;
+      "LX-PROPQ-FVAR". bs:LExprs, k:Nat, t:LExpr, q:Bool | "lx.prop-after"(t, "nat.z"()) ~> q |- "lx.propq"(bs, "lx.fvar"(k, t)) ~> q;
+      "LX-PROPQ-SORT". bs:LExprs, l:LLevel |- "lx.propq"(bs, "lx.sort"(l)) ~> "bool.f"();
+      "LX-PROPQ-NAT". bs:LExprs, k:LNat |- "lx.propq"(bs, "lx.nat"(k)) ~> "bool.f"();
+      "LX-PROPQ-STR". bs:LExprs, s:Name |- "lx.propq"(bs, "lx.str"(s)) ~> "bool.f"();
+      "LX-PROPQ-LAM". bs:LExprs, a:LExpr, b:LExpr |- "lx.propq"(bs, "lx.lam"(a, b)) ~> "bool.f"();
+      "LX-PROPQ-PROJ". bs:LExprs, pk:LProjKind, i:Nat, e:LExpr |- "lx.propq"(bs, "lx.proj"(pk, i, e)) ~> "bool.f"();
+      "LX-PROPQ-PI". bs:LExprs, a:LExpr, b:LExpr, q:Bool | "lx.propq"("lxs.cons"(a, bs), b) ~> q |- "lx.propq"(bs, "lx.pi"(a, b)) ~> q;
+      "LX-PROPQ-LET". bs:LExprs, a:LExpr, v:LExpr, b:LExpr, q:Bool | "lx.propq"("lxs.cons"(a, bs), b) ~> q |- "lx.propq"(bs, "lx.let"(a, v, b)) ~> q;
+      "LX-PROPQ-CONST". bs:LExprs, c:LConst, us:LLevels, q:Bool | "lx.propq-app"(bs, "lx.const"(c, us), "nat.z"()) ~> q |- "lx.propq"(bs, "lx.const"(c, us)) ~> q;
+      "LX-PROPQ-APP". bs:LExprs, f:LExpr, a:LExpr, q:Bool | "lx.propq-app"(bs, f, "nat.s"("nat.z"())) ~> q |- "lx.propq"(bs, "lx.app"(f, a)) ~> q;
+      "LX-PROPQ-APP-APP". bs:LExprs, f:LExpr, a:LExpr, n:Nat, q:Bool | "lx.propq-app"(bs, f, "nat.s"(n)) ~> q |- "lx.propq-app"(bs, "lx.app"(f, a), n) ~> q;
+      "LX-PROPQ-APP-CONST". bs:LExprs, nm:Name, t:LExpr, rd:LRead, us:LLevels, n:Nat, t1:LExpr, q:Bool | "lx.lsubst"(us, t) ~> t1, "lx.prop-after"(t1, n) ~> q |- "lx.propq-app"(bs, "lx.const"("lc.const"(nm, t, rd), us), n) ~> q;
+      "LX-PROPQ-APP-FVAR". bs:LExprs, k:Nat, t:LExpr, n:Nat, q:Bool | "lx.prop-after"(t, n) ~> q |- "lx.propq-app"(bs, "lx.fvar"(k, t), n) ~> q;
+      "LX-PROPQ-APP-BVAR". bs:LExprs, i:Nat, n:Nat, t:LExpr, q:Bool | "lx.bvar-type"(bs, i) ~> t, "lx.prop-after"(t, n) ~> q |- "lx.propq-app"(bs, "lx.bvar"(i), n) ~> q;
+      "LX-PROPQ-APP-LAM-Z". bs:LExprs, a:LExpr, b:LExpr |- "lx.propq-app"(bs, "lx.lam"(a, b), "nat.z"()) ~> "bool.f"();
+      "LX-PROPQ-APP-LAM-S". bs:LExprs, a:LExpr, b:LExpr, n:Nat, q:Bool | "lx.propq-app"("lxs.cons"(a, bs), b, n) ~> q |- "lx.propq-app"(bs, "lx.lam"(a, b), "nat.s"(n)) ~> q;
+      "LX-PROPQ-APP-LET". bs:LExprs, a:LExpr, v:LExpr, b:LExpr, n:Nat, q:Bool | "lx.propq-app"("lxs.cons"(a, bs), b, n) ~> q |- "lx.propq-app"(bs, "lx.let"(a, v, b), n) ~> q;
+      "LX-PROPQ-APP-SORT". bs:LExprs, l:LLevel, n:Nat |- "lx.propq-app"(bs, "lx.sort"(l), n) ~> "bool.f"();
+      "LX-PROPQ-APP-PI". bs:LExprs, a:LExpr, b:LExpr, n:Nat |- "lx.propq-app"(bs, "lx.pi"(a, b), n) ~> "bool.f"();
+      "LX-PROPQ-APP-NAT". bs:LExprs, k:LNat, n:Nat |- "lx.propq-app"(bs, "lx.nat"(k), n) ~> "bool.f"();
+      "LX-PROPQ-APP-STR". bs:LExprs, s:Name, n:Nat |- "lx.propq-app"(bs, "lx.str"(s), n) ~> "bool.f"();
+      "LX-PROPQ-APP-PROJ". bs:LExprs, pk:LProjKind, i:Nat, e:LExpr, n:Nat |- "lx.propq-app"(bs, "lx.proj"(pk, i, e), n) ~> "bool.f"();
+
+      "LX-PROP-AFTER-SORT". l:LLevel, q:Bool | "lx.zero"(l) ~> q |- "lx.prop-after"("lx.sort"(l), "nat.z"()) ~> q;
+      "LX-PROP-AFTER-PI-Z". a:LExpr, b:LExpr |- "lx.prop-after"("lx.pi"(a, b), "nat.z"()) ~> "bool.f"();
+      "LX-PROP-AFTER-PI-S". a:LExpr, b:LExpr, n:Nat, q:Bool | "lx.prop-after"(b, n) ~> q |- "lx.prop-after"("lx.pi"(a, b), "nat.s"(n)) ~> q;
+      "LX-PROP-AFTER-LET". a:LExpr, v:LExpr, b:LExpr, n:Nat, q:Bool | "lx.prop-after"(b, n) ~> q |- "lx.prop-after"("lx.let"(a, v, b), n) ~> q;
+      "LX-PROP-AFTER-SORT-S". l:LLevel, n:Nat |- "lx.prop-after"("lx.sort"(l), "nat.s"(n)) ~> "bool.f"();
+      "LX-PROP-AFTER-BVAR". i:Nat, n:Nat |- "lx.prop-after"("lx.bvar"(i), n) ~> "bool.f"();
+      "LX-PROP-AFTER-FVAR". k:Nat, t:LExpr, n:Nat |- "lx.prop-after"("lx.fvar"(k, t), n) ~> "bool.f"();
+      "LX-PROP-AFTER-CONST". c:LConst, us:LLevels, n:Nat |- "lx.prop-after"("lx.const"(c, us), n) ~> "bool.f"();
+      "LX-PROP-AFTER-APP". f:LExpr, a:LExpr, n:Nat |- "lx.prop-after"("lx.app"(f, a), n) ~> "bool.f"();
+      "LX-PROP-AFTER-LAM". a:LExpr, b:LExpr, n:Nat |- "lx.prop-after"("lx.lam"(a, b), n) ~> "bool.f"();
+      "LX-PROP-AFTER-NAT". k:LNat, n:Nat |- "lx.prop-after"("lx.nat"(k), n) ~> "bool.f"();
+      "LX-PROP-AFTER-STR". s:Name, n:Nat |- "lx.prop-after"("lx.str"(s), n) ~> "bool.f"();
+      "LX-PROP-AFTER-PROJ". pk:LProjKind, i:Nat, e:LExpr, n:Nat |- "lx.prop-after"("lx.proj"(pk, i, e), n) ~> "bool.f"();
+
+      "LX-BVAR-TYPE-Z". t:LExpr, bs:LExprs |- "lx.bvar-type"("lxs.cons"(t, bs), "nat.z"()) ~> t;
+      "LX-BVAR-TYPE-S". t:LExpr, bs:LExprs, i:Nat, u:LExpr | "lx.bvar-type"(bs, i) ~> u |- "lx.bvar-type"("lxs.cons"(t, bs), "nat.s"(i)) ~> u;
+      "LX-BVAR-SCOPE-Z". t:LExpr, bs:LExprs |- "lx.bvar-scope"("lxs.cons"(t, bs), "nat.z"()) ~> bs;
+      "LX-BVAR-SCOPE-S". t:LExpr, bs:LExprs, i:Nat, sc:LExprs | "lx.bvar-scope"(bs, i) ~> sc |- "lx.bvar-scope"("lxs.cons"(t, bs), "nat.s"(i)) ~> sc;
+
+      -- polymorphic projection proof test
+      "LX-PROJ-PARAM". bs:LExprs, e:LExpr, p:Nat, oe:LOptExpr, q:Bool | "lx.proj-type-arg"(bs, e, p) ~> oe, "lx.propq-opt"(bs, oe) ~> q |- "lx.proj-param-propq"(bs, e, p) ~> q;
+      "LX-PROJ-TYPE-ARG". bs:LExprs, e:LExpr, p:Nat, oe:LOptExpr | "lx.proj-spine-arg"(bs, e, "lxs.nil"(), p) ~> oe |- "lx.proj-type-arg"(bs, e, p) ~> oe;
+      "LX-PROJ-SPINE-APP". bs:LExprs, f:LExpr, a:LExpr, args:LExprs, p:Nat, oe:LOptExpr | "lx.proj-spine-arg"(bs, f, "lxs.cons"(a, args), p) ~> oe |- "lx.proj-spine-arg"(bs, "lx.app"(f, a), args, p) ~> oe;
+      "LX-PROJ-SPINE-CONST". bs:LExprs, nm:Name, ty:LExpr, rd:LRead, us:LLevels, args:LExprs, p:Nat, t1:LExpr, tr:LOptExpr, oe:LOptExpr | "lx.lsubst"(us, ty) ~> t1, "lx.apply-pi"(t1, args) ~> tr, "lx.type-arg-opt"(tr, p) ~> oe |- "lx.proj-spine-arg"(bs, "lx.const"("lc.const"(nm, ty, rd), us), args, p) ~> oe;
+      "LX-PROJ-SPINE-BVAR". bs:LExprs, i:Nat, args:LExprs, p:Nat, ty:LExpr, ty1:LExpr, tr:LOptExpr, oe:LOptExpr | "lx.bvar-type"(bs, i) ~> ty, "lx.lift"(ty, "nat.s"(i), "nat.z"()) ~> ty1, "lx.apply-pi"(ty1, args) ~> tr, "lx.type-arg-opt"(tr, p) ~> oe |- "lx.proj-spine-arg"(bs, "lx.bvar"(i), args, p) ~> oe;
+      "LX-PROJ-SPINE-FVAR". bs:LExprs, k:Nat, ty:LExpr, args:LExprs, p:Nat, tr:LOptExpr, oe:LOptExpr | "lx.apply-pi"(ty, args) ~> tr, "lx.type-arg-opt"(tr, p) ~> oe |- "lx.proj-spine-arg"(bs, "lx.fvar"(k, ty), args, p) ~> oe;
+      "LX-PROJ-SPINE-LET". bs:LExprs, a:LExpr, v:LExpr, b:LExpr, args:LExprs, p:Nat, e:LExpr, oe:LOptExpr | "lx.inst"(b, v, "nat.z"()) ~> e, "lx.proj-spine-arg"(bs, e, args, p) ~> oe |- "lx.proj-spine-arg"(bs, "lx.let"(a, v, b), args, p) ~> oe;
+      "LX-PROJ-SPINE-LAM-CONS". bs:LExprs, a:LExpr, b:LExpr, x:LExpr, args:LExprs, p:Nat, e:LExpr, oe:LOptExpr | "lx.inst"(b, x, "nat.z"()) ~> e, "lx.proj-spine-arg"(bs, e, args, p) ~> oe |- "lx.proj-spine-arg"(bs, "lx.lam"(a, b), "lxs.cons"(x, args), p) ~> oe;
+      "LX-PROJ-SPINE-LAM-NIL". bs:LExprs, a:LExpr, b:LExpr, p:Nat |- "lx.proj-spine-arg"(bs, "lx.lam"(a, b), "lxs.nil"(), p) ~> "loe.none"();
+      "LX-PROJ-SPINE-SORT". bs:LExprs, l:LLevel, args:LExprs, p:Nat |- "lx.proj-spine-arg"(bs, "lx.sort"(l), args, p) ~> "loe.none"();
+      "LX-PROJ-SPINE-PI". bs:LExprs, a:LExpr, b:LExpr, args:LExprs, p:Nat |- "lx.proj-spine-arg"(bs, "lx.pi"(a, b), args, p) ~> "loe.none"();
+      "LX-PROJ-SPINE-NAT". bs:LExprs, k:LNat, args:LExprs, p:Nat |- "lx.proj-spine-arg"(bs, "lx.nat"(k), args, p) ~> "loe.none"();
+      "LX-PROJ-SPINE-STR". bs:LExprs, s:Name, args:LExprs, p:Nat |- "lx.proj-spine-arg"(bs, "lx.str"(s), args, p) ~> "loe.none"();
+      "LX-PROJ-SPINE-PROJ-DATA". bs:LExprs, i:Nat, e:LExpr, args:LExprs, p:Nat |- "lx.proj-spine-arg"(bs, "lx.proj"("lp.data"(), i, e), args, p) ~> "loe.none"();
+      "LX-PROJ-SPINE-PROJ-PROP". bs:LExprs, i:Nat, e:LExpr, args:LExprs, p:Nat |- "lx.proj-spine-arg"(bs, "lx.proj"("lp.prop"(), i, e), args, p) ~> "loe.none"();
+      "LX-PROJ-SPINE-PROJ-PARAM". bs:LExprs, q:Nat, i:Nat, e:LExpr, args:LExprs, p:Nat, t0:LOptExpr, tr:LOptExpr, oe:LOptExpr | "lx.proj-type-arg"(bs, e, q) ~> t0, "lx.apply-pi-opt"(t0, args) ~> tr, "lx.type-arg-opt"(tr, p) ~> oe |- "lx.proj-spine-arg"(bs, "lx.proj"("lp.param"(q), i, e), args, p) ~> oe;
+
+      "LX-APPLY-PI-NIL". t:LExpr |- "lx.apply-pi"(t, "lxs.nil"()) ~> "loe.some"(t);
+      "LX-APPLY-PI-PI". a:LExpr, b:LExpr, x:LExpr, args:LExprs, e:LExpr, r:LOptExpr | "lx.inst"(b, x, "nat.z"()) ~> e, "lx.apply-pi"(e, args) ~> r |- "lx.apply-pi"("lx.pi"(a, b), "lxs.cons"(x, args)) ~> r;
+      "LX-APPLY-PI-LET". a:LExpr, v:LExpr, b:LExpr, x:LExpr, args:LExprs, e:LExpr, r:LOptExpr | "lx.inst"(b, v, "nat.z"()) ~> e, "lx.apply-pi"(e, "lxs.cons"(x, args)) ~> r |- "lx.apply-pi"("lx.let"(a, v, b), "lxs.cons"(x, args)) ~> r;
+      "LX-APPLY-PI-BVAR". i:Nat, x:LExpr, args:LExprs |- "lx.apply-pi"("lx.bvar"(i), "lxs.cons"(x, args)) ~> "loe.none"();
+      "LX-APPLY-PI-FVAR". k:Nat, ty:LExpr, x:LExpr, args:LExprs |- "lx.apply-pi"("lx.fvar"(k, ty), "lxs.cons"(x, args)) ~> "loe.none"();
+      "LX-APPLY-PI-SORT". l:LLevel, x:LExpr, args:LExprs |- "lx.apply-pi"("lx.sort"(l), "lxs.cons"(x, args)) ~> "loe.none"();
+      "LX-APPLY-PI-CONST". c:LConst, us:LLevels, x:LExpr, args:LExprs |- "lx.apply-pi"("lx.const"(c, us), "lxs.cons"(x, args)) ~> "loe.none"();
+      "LX-APPLY-PI-APP". f:LExpr, a:LExpr, x:LExpr, args:LExprs |- "lx.apply-pi"("lx.app"(f, a), "lxs.cons"(x, args)) ~> "loe.none"();
+      "LX-APPLY-PI-LAM". a:LExpr, b:LExpr, x:LExpr, args:LExprs |- "lx.apply-pi"("lx.lam"(a, b), "lxs.cons"(x, args)) ~> "loe.none"();
+      "LX-APPLY-PI-NAT". k:LNat, x:LExpr, args:LExprs |- "lx.apply-pi"("lx.nat"(k), "lxs.cons"(x, args)) ~> "loe.none"();
+      "LX-APPLY-PI-STR". s:Name, x:LExpr, args:LExprs |- "lx.apply-pi"("lx.str"(s), "lxs.cons"(x, args)) ~> "loe.none"();
+      "LX-APPLY-PI-PROJ". pk:LProjKind, i:Nat, e:LExpr, x:LExpr, args:LExprs |- "lx.apply-pi"("lx.proj"(pk, i, e), "lxs.cons"(x, args)) ~> "loe.none"();
+      "LX-APPLY-PI-OPT-NONE". args:LExprs |- "lx.apply-pi-opt"("loe.none"(), args) ~> "loe.none"();
+      "LX-APPLY-PI-OPT-SOME". t:LExpr, args:LExprs, r:LOptExpr | "lx.apply-pi"(t, args) ~> r |- "lx.apply-pi-opt"("loe.some"(t), args) ~> r;
+
+      "LX-TYPE-ARG-OPT-NONE". p:Nat |- "lx.type-arg-opt"("loe.none"(), p) ~> "loe.none"();
+      "LX-TYPE-ARG-OPT-SOME". ty:LExpr, p:Nat, r:LOptExpr | "lx.type-arg-spine"(ty, "lxs.nil"(), p) ~> r |- "lx.type-arg-opt"("loe.some"(ty), p) ~> r;
+      "LX-TYPE-ARG-APP". f:LExpr, a:LExpr, args:LExprs, p:Nat, r:LOptExpr | "lx.type-arg-spine"(f, "lxs.cons"(a, args), p) ~> r |- "lx.type-arg-spine"("lx.app"(f, a), args, p) ~> r;
+      "LX-TYPE-ARG-LET". a:LExpr, v:LExpr, b:LExpr, args:LExprs, p:Nat, e:LExpr, r:LOptExpr | "lx.inst"(b, v, "nat.z"()) ~> e, "lx.type-arg-spine"(e, args, p) ~> r |- "lx.type-arg-spine"("lx.let"(a, v, b), args, p) ~> r;
+      "LX-TYPE-ARG-LAM-CONS". a:LExpr, b:LExpr, x:LExpr, args:LExprs, p:Nat, e:LExpr, r:LOptExpr | "lx.inst"(b, x, "nat.z"()) ~> e, "lx.type-arg-spine"(e, args, p) ~> r |- "lx.type-arg-spine"("lx.lam"(a, b), "lxs.cons"(x, args), p) ~> r;
+      "LX-TYPE-ARG-LAM-NIL". a:LExpr, b:LExpr, p:Nat |- "lx.type-arg-spine"("lx.lam"(a, b), "lxs.nil"(), p) ~> "loe.none"();
+      "LX-TYPE-ARG-CONST". c:LConst, us:LLevels, args:LExprs, p:Nat, oe:LOptExpr | "lx.nth-opt"(p, args) ~> oe |- "lx.type-arg-spine"("lx.const"(c, us), args, p) ~> oe;
+      "LX-TYPE-ARG-BVAR". i:Nat, args:LExprs, p:Nat |- "lx.type-arg-spine"("lx.bvar"(i), args, p) ~> "loe.none"();
+      "LX-TYPE-ARG-FVAR". k:Nat, ty:LExpr, args:LExprs, p:Nat |- "lx.type-arg-spine"("lx.fvar"(k, ty), args, p) ~> "loe.none"();
+      "LX-TYPE-ARG-SORT". l:LLevel, args:LExprs, p:Nat |- "lx.type-arg-spine"("lx.sort"(l), args, p) ~> "loe.none"();
+      "LX-TYPE-ARG-PI". a:LExpr, b:LExpr, args:LExprs, p:Nat |- "lx.type-arg-spine"("lx.pi"(a, b), args, p) ~> "loe.none"();
+      "LX-TYPE-ARG-NAT". k:LNat, args:LExprs, p:Nat |- "lx.type-arg-spine"("lx.nat"(k), args, p) ~> "loe.none"();
+      "LX-TYPE-ARG-STR". s:Name, args:LExprs, p:Nat |- "lx.type-arg-spine"("lx.str"(s), args, p) ~> "loe.none"();
+      "LX-TYPE-ARG-PROJ". pk:LProjKind, i:Nat, e:LExpr, args:LExprs, p:Nat |- "lx.type-arg-spine"("lx.proj"(pk, i, e), args, p) ~> "loe.none"();
+
+      "LX-NTH-OPT-NIL". n:Nat |- "lx.nth-opt"(n, "lxs.nil"()) ~> "loe.none"();
+      "LX-NTH-OPT-Z". x:LExpr, xs:LExprs |- "lx.nth-opt"("nat.z"(), "lxs.cons"(x, xs)) ~> "loe.some"(x);
+      "LX-NTH-OPT-S". n:Nat, x:LExpr, xs:LExprs, r:LOptExpr | "lx.nth-opt"(n, xs) ~> r |- "lx.nth-opt"("nat.s"(n), "lxs.cons"(x, xs)) ~> r;
+      "LX-PROPQ-OPT-NONE". bs:LExprs |- "lx.propq-opt"(bs, "loe.none"()) ~> "bool.f"();
+      "LX-PROPQ-OPT-SOME". bs:LExprs, e:LExpr, q:Bool | "lx.propq"(bs, e) ~> q |- "lx.propq-opt"(bs, "loe.some"(e)) ~> q;
+    }
+  }
+  Theory Standalone() {
+    AST(prim.Prim())
+  }
+  theory Standalone()
+}

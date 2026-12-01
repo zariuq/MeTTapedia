@@ -23,7 +23,7 @@ theorem instantiate_congr (operation : Pattern → Pattern → Pattern)
     (site : RulePatternSite) (path : List Nat) (depth : Nat)
     (first second : ScopedRuleMatching.Assignment) (pattern : Pattern)
     (shape : treeSchema pattern = true)
-    (agree : ∀ name ∈ fvarNames pattern, lookup first name = lookup second name) :
+    (agree : ∀ name ∈ pattern.freeFvarNames, lookup first name = lookup second name) :
     instantiateWith? operation rule spec ambient site path depth first pattern =
       instantiateWith? operation rule spec ambient site path depth second pattern := by
   cases pattern with
@@ -46,16 +46,16 @@ theorem instantiateArgs_congr (operation : Pattern → Pattern → Pattern)
     (site : RulePatternSite) (path : List Nat) (depth : Nat)
     (first second : ScopedRuleMatching.Assignment) (offset : Nat) (patterns : List Pattern)
     (shape : treeSchemas patterns = true)
-    (agree : ∀ name ∈ fvarNamesList patterns, lookup first name = lookup second name) :
+    (agree : ∀ name ∈ Pattern.freeFvarNamesList patterns, lookup first name = lookup second name) :
     instantiateArgsWith? operation rule spec ambient site path depth first offset patterns =
       instantiateArgsWith? operation rule spec ambient site path depth second offset patterns := by
   cases patterns with
   | nil => simp only [instantiateArgsWith?]
   | cons pattern patterns =>
       have shapes := Bool.and_eq_true_iff.mp shape
-      have headAgree : ∀ name ∈ fvarNames pattern, lookup first name = lookup second name :=
+      have headAgree : ∀ name ∈ pattern.freeFvarNames, lookup first name = lookup second name :=
         fun name member => agree name (List.mem_append_left _ member)
-      have tailAgree : ∀ name ∈ fvarNamesList patterns, lookup first name = lookup second name :=
+      have tailAgree : ∀ name ∈ Pattern.freeFvarNamesList patterns, lookup first name = lookup second name :=
         fun name member => agree name (List.mem_append_right _ member)
       simp only [instantiateArgsWith?,
         instantiate_congr operation rule spec ambient site (path ++ [offset]) depth
@@ -94,10 +94,11 @@ theorem fillArgs_split (operation : Pattern → Pattern → Pattern)
         (offset + (tail.length + 1) + 1) after <;> rfl
 
 theorem names_append (before after : List Pattern) :
-    fvarNamesList (before ++ after) = fvarNamesList before ++ fvarNamesList after := by
+    Pattern.freeFvarNamesList (before ++ after) =
+      Pattern.freeFvarNamesList before ++ Pattern.freeFvarNamesList after := by
   induction before with
   | nil => rfl
-  | cons head tail ih => simp only [List.cons_append, fvarNamesList, ih, List.append_assoc]
+  | cons head tail ih => simp only [List.cons_append, Pattern.freeFvarNamesList, ih, List.append_assoc]
 
 theorem shapes_append (before after : List Pattern) :
     treeSchemas (before ++ after) = (treeSchemas before && treeSchemas after) := by
@@ -124,14 +125,16 @@ theorem fill_congr {needle host : Pattern} {context : OneHoleContext}
   | @apply host context constructor before after selected ih =>
       have shapes : treeSchemas before = true ∧ treeSchema host = true ∧ treeSchemas after = true := by
         simpa only [treeSchema, shapes_append, treeSchemas, Bool.and_eq_true, and_assoc] using shape
-      have names : ∀ name ∈ fvarNamesList before ++ Occurrences.contextNames context ++ fvarNamesList after,
-          lookup first name = lookup second name := by
-        simpa only [Occurrences.contextNames, OneHoleContext.fill, fvarNames, names_append,
-          fvarNamesList, List.append_assoc] using agree
+      have names : ∀ name ∈ Pattern.freeFvarNamesList before ++ Occurrences.contextNames context ++
+          Pattern.freeFvarNamesList after, lookup first name = lookup second name := by
+        simpa only [Occurrences.contextNames, OneHoleContext.fill, Pattern.freeFvarNames, names_append,
+          Pattern.freeFvarNamesList, List.append_assoc] using agree
       have leading := instantiateArgs_congr Substitution.instantiateBVar rule spec ambient site path depth
-        first second 0 before shapes.1 (fun name member => names name (by simp [member]))
+        first second 0 before shapes.1
+        (fun name member => names name (List.mem_append_left _ (List.mem_append_left _ member)))
       have suffix := instantiateArgs_congr Substitution.instantiateBVar rule spec ambient site path depth
-        first second (before.length + 1) after shapes.2.2 (fun name member => names name (by simp [member]))
+        first second (before.length + 1) after shapes.2.2
+        (fun name member => names name (List.mem_append_right _ member))
       have inner := ih shapes.2.1 (path ++ [before.length]) depth
         (fun name member => names name (by simp [member]))
       simp only [contextAddress, fill?, fillArgs_split, Nat.zero_add, leading, suffix]

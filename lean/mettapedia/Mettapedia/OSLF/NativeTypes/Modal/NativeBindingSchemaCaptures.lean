@@ -62,7 +62,7 @@ theorem completed_canonical {ambient : List String} {sort : String}
 
 theorem left_present {ambient : List String} {sort : String}
     (point : Selected schema ambient sort) :
-    Present point.val.receipt.completed (fvarNames schema.declaration.rule.left) := by
+    Present point.val.receipt.completed (schema.declaration.rule.left.freeFvarNames) := by
   obtain ⟨rule, declared, present⟩ := firing_present point.val.receipt.valid
   rw [point.property] at declared
   have authored := GeneralPlanEnvironment.selected_rule plan

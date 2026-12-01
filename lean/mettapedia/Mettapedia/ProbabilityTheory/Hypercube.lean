@@ -50,3 +50,8 @@ import Mettapedia.ProbabilityTheory.Hypercube.BeliefControls
 import Mettapedia.ProbabilityTheory.Hypercube.FiniteQuantum
 import Mettapedia.ProbabilityTheory.Hypercube.IndependentProducts
 import Mettapedia.ProbabilityTheory.Hypercube.MeasurableBelief
+import Mettapedia.ProbabilityTheory.Hypercube.CredalFirstPassage
+import Mettapedia.ProbabilityTheory.Hypercube.RectangularEventualMixtures
+import Mettapedia.ProbabilityTheory.Hypercube.MarkovObserverProduct
+import Mettapedia.ProbabilityTheory.Hypercube.MarkovBottomClasses
+import Mettapedia.ProbabilityTheory.Hypercube.TemporalPathMeasure

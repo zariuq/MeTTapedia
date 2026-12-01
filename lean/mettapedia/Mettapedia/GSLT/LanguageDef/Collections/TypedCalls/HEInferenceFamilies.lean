@@ -8,9 +8,10 @@ families eagerly, then collects tuple and application types in order.
 An untyped child has an empty internal family. A public undefined
 type is supplied only at the outer query, after that assembly.
 
-The reduced matcher is an ordered mathematical service. Its replies
-are consumed without collapsing duplicates or replacing it by the
-distinct, gradual type match used for applicability.
+The reduced matcher delivers a complete ordered word or no completed
+comparison. An empty word is evidence of rejection; an unfinished
+word is not. The separate gradual match used for call applicability
+does not supply this service.
 -/
 
 set_option autoImplicit false
@@ -41,8 +42,13 @@ def preferSearchLimits (family : List Inferred) : List Inferred :=
 
 structure Matcher (Presentation : Type) where
   empty : Presentation
-  reduced : Presentation → Atom → Atom → List Presentation
+  reduced : Presentation → Atom → Atom → Option (List Presentation)
   read : Presentation → Atom → Atom
+
+def Matcher.ofTotal {Presentation : Type} (empty : Presentation)
+    (reduced : Presentation → Atom → Atom → List Presentation) (read : Presentation → Atom → Atom) :
+    Matcher Presentation :=
+  ⟨empty,fun state actual formal => some (reduced state actual formal),read⟩
 
 abbrev ChildFamily := Atom × List Inferred
 
@@ -50,29 +56,30 @@ def acceptsByShape (subject formal : Atom) (types : List Inferred) : Bool :=
   types.isEmpty || formal == Atom.undefinedType || formal == Atom.atomType || formal == getMetaType subject
 
 def argumentTypes {Presentation : Type} (matcher : Matcher Presentation) (expression arrow range : Atom) :
-    Nat → Presentation → List (ChildFamily × Atom) → List Inferred
-  | _, state, [] => [.type (matcher.read state range)]
+    Nat → Presentation → List (ChildFamily × Atom) → Option (List Inferred)
+  | _, state, [] => some [.type (matcher.read state range)]
   | position, state, ((child, family), formal) :: remaining =>
     if acceptsByShape child formal family then
       argumentTypes matcher expression arrow range (position + 1) state remaining
     else
       let types := validTypes family
-      if types.isEmpty then family else
-        let states := types.flatMap fun actual => matcher.reduced state actual formal
+      if types.isEmpty then some family else do
+        let words ← types.mapM fun actual => matcher.reduced state actual formal
+        let states := words.flatten
         if states.isEmpty then
-          types.map fun actual => .failure arrow (mkError expression (.badArgType position formal actual))
-        else states.flatMap fun reached =>
-          argumentTypes matcher expression arrow range (position + 1) reached remaining
+          some (types.map fun actual => .failure arrow (mkError expression (.badArgType position formal actual)))
+        else (states.mapM (fun reached =>
+          argumentTypes matcher expression arrow range (position + 1) reached remaining)).map List.flatten
 
 def applicationTypes {Presentation : Type} (matcher : Matcher Presentation)
-    (expression : Atom) (children : List ChildFamily) (operator : Inferred) : List Inferred :=
+    (expression : Atom) (children : List ChildFamily) (operator : Inferred) : Option (List Inferred) :=
   match FirstSuccessRecursiveStrategy.readPolicy (ascribed operator) with
-  | none => []
+  | none => some []
   | some signature =>
     if children.length = signature.argumentTypes.length then
       argumentTypes matcher expression signature.functionType signature.returnType 1 matcher.empty
         (children.zip signature.argumentTypes)
-    else [.failure signature.functionType (mkError expression .incorrectNumberOfArguments)]
+    else some [.failure signature.functionType (mkError expression .incorrectNumberOfArguments)]
 
 def isArrow (inferred : Inferred) : Bool :=
   (FirstSuccessRecursiveStrategy.readPolicy (ascribed inferred)).isSome
@@ -85,9 +92,10 @@ def tupleSeeds (values : List Inferred) (children : List ChildFamily) : List Ato
   (product (values.map ascribed :: children.map (fun child => child.2.map ascribed))).map Atom.expression
 
 abbrev Answer := Option (List Inferred) × Supply
+abbrev Declarations := Option (List Atom) × Supply
 
 structure SourceReads (Key Value : Type) where
-  declared : Supply → Atom → Program Key Value (List Atom × Supply)
+  declared : Supply → Atom → Program Key Value Declarations
   intrinsic : Supply → GroundedValue → Program Key Value (Option Atom × Supply)
   close : Supply → Atom → List Atom → Program Key Value Answer
 
@@ -99,8 +107,9 @@ def tuples {Key Value : Type} (source : SourceReads Key Value) (expression : Ato
     Program Key Value Answer :=
   let limits := (values ++ arrows ++ children.flatMap Prod.snd).filter searchLimit
   if limits.isEmpty then
-    bind (source.declared supply expression) fun written =>
-      bind (source.close written.2 expression written.1) fun declared =>
+    bind (source.declared supply expression) fun
+      | (none,reached) => .pure (none,reached)
+      | (some written,reached) => bind (source.close reached expression written) fun declared =>
         match declared.1 with
         | none => .pure (none, declared.2)
         | some family =>
@@ -113,8 +122,9 @@ def expressionTypes {Key Value Presentation : Type} (source : SourceReads Key Va
     (children : List ChildFamily) (supply : Supply) : Program Key Value Answer :=
   let values := heads.filter (fun answer => !isArrow answer)
   let arrows := heads.filter isArrow
-  map (fun (tuples, after) => (tuples.map (fun family => preferSearchLimits
-    (family ++ arrows.flatMap (applicationTypes matcher expression children))), after))
+  map (fun (tuples, after) => (tuples.bind (fun family =>
+    (arrows.mapM (applicationTypes matcher expression children)).map fun words =>
+      preferSearchLimits (family ++ words.flatten)), after))
     (tuples source expression values arrows children supply)
 
 def visitChildren {Key Value : Type} (child : Supply → Atom → Program Key Value Answer) :
@@ -171,7 +181,9 @@ def infer {Key Value Presentation : Type} (source : SourceReads Key Value) (matc
       map (fun answer => (some (answer.1.toList.map Inferred.type), answer.2))
         (source.intrinsic supply grounded)
     | .symbol _ =>
-      bind (source.declared supply subject) fun seeds => source.close seeds.2 subject seeds.1
+      bind (source.declared supply subject) fun
+        | (none,reached) => .pure (none,reached)
+        | (some seeds,reached) => source.close reached subject seeds
     | .expression (head :: arguments) =>
       bind (infer source matcher depth supply head) fun operator =>
         match operator.1 with
@@ -236,7 +248,7 @@ theorem arrow_arity_is_a_type_diagnostic {Presentation : Type} (matcher : Matche
     (arrow : FirstSuccessRecursiveStrategy.readPolicy (ascribed operator) = some signature)
     (wrong : children.length ≠ signature.argumentTypes.length) :
     applicationTypes matcher expression children operator =
-      [.failure signature.functionType (mkError expression .incorrectNumberOfArguments)] := by
+      some [.failure signature.functionType (mkError expression .incorrectNumberOfArguments)] := by
   simp [applicationTypes, arrow, wrong]
 
 #print axioms untyped_argument_gate

@@ -95,15 +95,15 @@ collection of a universal premise with the variables of its body other than its 
 A freshness premise is a test and sorts nothing. -/
 def premiseTypedVariables : Premise → List String
   | .freshness _ => []
-  | .congruence source target => source.schemaVariables ++ target.schemaVariables
-  | .scopedStep step => step.source.schemaVariables ++ step.target.schemaVariables
-  | .relationQuery _ arguments => Pattern.schemaVariablesList arguments
+  | .congruence source target => source.freeFvarNames ++ target.freeFvarNames
+  | .scopedStep step => step.source.freeFvarNames ++ step.target.freeFvarNames
+  | .relationQuery _ arguments => Pattern.freeFvarNamesList arguments
   | .forAll collection parameter body =>
       collection :: (premiseTypedVariables body).filter fun name => name != parameter
 
 /-- **The variables of a schema**, each once, in order: those of its sides, then those its premises sort. -/
 def Schema.variables (schema : Schema) : List String :=
-  (schema.left.schemaVariables ++ schema.right.schemaVariables ++
+  (schema.left.freeFvarNames ++ schema.right.freeFvarNames ++
     schema.premises.flatMap premiseTypedVariables).eraseDups
 
 /-- **The context occurrences give a schema**: its declarations, then each undeclared variable at the sort of its first
@@ -303,7 +303,7 @@ def inferRuleTypeContext (language : LanguageDef) (signatures : List LogicRelati
 /-- The variables of a pattern that its positions are sure to record: all of them when it holds no explicit
 substitution, none otherwise. -/
 def plainVariables (pattern : Pattern) : List String :=
-  if noExplicitSubst pattern then pattern.schemaVariables else []
+  if noExplicitSubst pattern then pattern.freeFvarNames else []
 
 /-- Whether every variable a root reads is among the known names. -/
 def rootKnown (known : List String) (pattern : Pattern) : Bool :=
@@ -546,7 +546,7 @@ end Descent
 
 theorem rootVariables_subset :
     ∀ (pattern : Pattern) {names : List String}, rootVariables pattern = some names →
-      ∀ name ∈ names, name ∈ pattern.schemaVariables := by
+      ∀ name ∈ names, name ∈ pattern.freeFvarNames := by
   intro pattern
   induction pattern using Pattern.inductionOn with
   | hbvar _ => intro _ found; simp [rootVariables] at found
@@ -554,7 +554,7 @@ theorem rootVariables_subset :
       intro names found
       simp only [rootVariables, Option.some.injEq] at found
       subst found
-      simp [Pattern.schemaVariables]
+      simp [Pattern.freeFvarNames]
   | happly _ _ _ =>
       intro names found
       simp only [rootVariables, Option.some.injEq] at found
@@ -566,7 +566,7 @@ theorem rootVariables_subset :
   | hcollection kind elements rest recurse =>
       intro names found name member
       rw [rootVariables.eq_def] at found
-      simp only [Pattern.schemaVariables, List.mem_append]
+      simp only [Pattern.freeFvarNames, List.mem_append]
       cases rest with
       | some rest =>
           simp only [Option.some.injEq] at found
@@ -579,7 +579,7 @@ theorem rootVariables_subset :
           | nil => simp at found
           | cons element others =>
               refine .inl ?_
-              simp only [Pattern.schemaVariablesList, List.mem_append]
+              simp only [Pattern.freeFvarNamesList, List.mem_append]
               exact .inl (recurse element List.mem_cons_self found name member)
 
 /-- **A root's sorts read only its root variables.** -/
@@ -646,7 +646,7 @@ theorem mem_rootSorts {language : LanguageDef} {metaContext : MetaContext}
     {context reading : List (String × TypeExpr)} (answers : Answers metaContext context) {bound : List TypeExpr}
     {pattern : Pattern} {type : TypeExpr} (typed : ScopedHasType language metaContext bound pattern type)
     (sorted : rootSorted reading pattern = true)
-    (agree : ∀ name ∈ pattern.schemaVariables, ∀ sort,
+    (agree : ∀ name ∈ pattern.freeFvarNames, ∀ sort,
       FreeTypeContext.ofList reading name = some sort → FreeTypeContext.ofList context name = some sort) :
     type ∈ (rootSorts language reading pattern).getD [] := by
   unfold rootSorted at sorted
@@ -669,7 +669,7 @@ theorem mem_rootCandidates {language : LanguageDef} {metaContext : MetaContext}
     {context reading : List (String × TypeExpr)} (answers : Answers metaContext context) {bound : List TypeExpr}
     {pattern : Pattern} {type : TypeExpr} (typed : ScopedHasType language metaContext bound pattern type)
     (sorted : rootSorted reading pattern = true)
-    (agree : ∀ name ∈ pattern.schemaVariables, ∀ sort,
+    (agree : ∀ name ∈ pattern.freeFvarNames, ∀ sort,
       FreeTypeContext.ofList reading name = some sort → FreeTypeContext.ofList context name = some sort) :
     type ∈ rootCandidates language reading pattern := by
   unfold rootCandidates
@@ -691,7 +691,7 @@ theorem mem_stepCandidates {language : LanguageDef} {first second : MetaContext}
     (secondAnswers : Answers second context) {bound : List TypeExpr} {source target : Pattern} {type : TypeExpr}
     (sourceTyped : ScopedHasType language first bound source type)
     (targetTyped : ScopedHasType language second bound target type)
-    (agree : ∀ name ∈ source.schemaVariables ++ target.schemaVariables, ∀ sort,
+    (agree : ∀ name ∈ source.freeFvarNames ++ target.freeFvarNames, ∀ sort,
       FreeTypeContext.ofList reading name = some sort → FreeTypeContext.ofList context name = some sort)
     (sorted : rootSorted reading source = true ∨ rootSorted reading target = true) :
     type ∈ stepCandidates language reading source target := by
@@ -884,16 +884,16 @@ theorem argumentReading_typed (valid : language.validate = []) (choice : Collect
     {metaContext : MetaContext} {context reading : List (String × TypeExpr)} (answers : Answers metaContext context)
     {argument : RelationArgument} {known : Option TypeExpr} {pattern : Pattern} {type : TypeExpr}
     (typed : ScopedHasType language metaContext [] pattern type) (knownType : ∀ sort, known = some sort → sort = type)
-    (agree : ∀ name ∈ pattern.schemaVariables, ∀ sort,
+    (agree : ∀ name ∈ pattern.freeFvarNames, ∀ sort,
       FreeTypeContext.ofList reading name = some sort → FreeTypeContext.ofList context name = some sort)
     {knownNames : List String}
     (knownSorted : ∀ name ∈ knownNames, (FreeTypeContext.ofList reading name).isSome = true) :
     ∃ found, .ok found ∈ argumentReading language reading argument known pattern ∧ Sorted context found ∧
       ((known.isSome || rootKnown knownNames pattern) = true →
         ∀ name ∈ plainVariables pattern, ∃ occurrence ∈ found, occurrence.name = name) ∧
-      ∀ occurrence ∈ found, occurrence.name ∈ pattern.schemaVariables := by
+      ∀ occurrence ∈ found, occurrence.name ∈ pattern.freeFvarNames := by
   obtain ⟨sorted, covers⟩ := occurrences_typed valid choice answers typed
-  have names : ∀ occurrence ∈ occurrences language [] type pattern, occurrence.name ∈ pattern.schemaVariables :=
+  have names : ∀ occurrence ∈ occurrences language [] type pattern, occurrence.name ∈ pattern.freeFvarNames :=
     occurrences_names language pattern
   have candidate : ∀ {candidates : List TypeExpr},
       (rootCandidates language reading pattern).eraseDups = candidates → candidates ≠ [] → type ∈ candidates := by
@@ -936,20 +936,20 @@ theorem argumentReadings_typed (valid : language.validate = []) (choice : Collec
     ∀ {index : Nat} {patterns : List Pattern} {types : List TypeExpr},
       List.Forall₂ (ScopedHasType language metaContext []) patterns types →
       (∀ offset sort, relationSorts ⟨relation, arity, index + offset⟩ = some sort → types[offset]? = some sort) →
-      (∀ name ∈ Pattern.schemaVariablesList patterns, ∀ sort,
+      (∀ name ∈ Pattern.freeFvarNamesList patterns, ∀ sort,
         FreeTypeContext.ofList reading name = some sort → FreeTypeContext.ofList context name = some sort) →
       ∃ more, .ok more ∈ argumentReadings language relationSorts reading relation arity index patterns ∧
         Sorted context more ∧
         (∀ name ∈ argumentAnchors relationSorts knownNames relation arity index patterns,
           ∃ occurrence ∈ more, occurrence.name = name) ∧
-        ∀ occurrence ∈ more, occurrence.name ∈ Pattern.schemaVariablesList patterns
+        ∀ occurrence ∈ more, occurrence.name ∈ Pattern.freeFvarNamesList patterns
   | _, [], [], .nil, _, _ => ⟨[], List.mem_singleton_self _, fun _ member => (nomatch member),
       fun _ member => (nomatch member), fun _ member => (nomatch member)⟩
   | index, pattern :: patterns, type :: types, .cons head tail, known, agree => by
-      have headAgree : ∀ name ∈ pattern.schemaVariables, ∀ sort,
+      have headAgree : ∀ name ∈ pattern.freeFvarNames, ∀ sort,
           FreeTypeContext.ofList reading name = some sort → FreeTypeContext.ofList context name = some sort :=
         fun name member => agree name (by
-          simp only [Pattern.schemaVariablesList, List.mem_append]
+          simp only [Pattern.freeFvarNamesList, List.mem_append]
           exact .inl member)
       obtain ⟨found, read, sorted, covers, names⟩ := argumentReading_typed valid choice answers
         (argument := ⟨relation, arity, index⟩) head
@@ -963,7 +963,7 @@ theorem argumentReadings_typed (valid : language.validate = []) (choice : Collec
             have shifted := known (offset + 1) sort (by rwa [show index + (offset + 1) = index + 1 + offset by omega])
             simpa using shifted)
           (fun name member => agree name (by
-            simp only [Pattern.schemaVariablesList, List.mem_append]
+            simp only [Pattern.freeFvarNamesList, List.mem_append]
             exact .inr member))
       refine ⟨found ++ later, ?_, sorted.append sortedLater, fun name member => ?_, fun occurrence member => ?_⟩
       · simp only [argumentReadings]
@@ -977,7 +977,7 @@ theorem argumentReadings_typed (valid : language.validate = []) (choice : Collec
           · cases here
         · obtain ⟨occurrence, recorded, named⟩ := coversLater name there
           exact ⟨occurrence, List.mem_append_right _ recorded, named⟩
-      · simp only [Pattern.schemaVariablesList, List.mem_append] at member ⊢
+      · simp only [Pattern.freeFvarNamesList, List.mem_append] at member ⊢
         rcases member with here | there
         · exact .inl (names occurrence here)
         · exact .inr (namesLater occurrence there)
@@ -988,13 +988,13 @@ theorem stepReadings_typed (valid : language.validate = []) (choice : Collection
     {scope : BinderScope} {context : List (String × TypeExpr)} {bound : List TypeExpr} {type : TypeExpr}
     {source target : Pattern} (stepTyped : StepPremiseTyping language scope context bound type source target)
     {reading : List (String × TypeExpr)} {known : List String}
-    (agree : ∀ name ∈ source.schemaVariables ++ target.schemaVariables, ∀ sort,
+    (agree : ∀ name ∈ source.freeFvarNames ++ target.freeFvarNames, ∀ sort,
       FreeTypeContext.ofList reading name = some sort → FreeTypeContext.ofList context name = some sort)
     (knownSorted : ∀ name ∈ known, (FreeTypeContext.ofList reading name).isSome = true) :
     ∃ more, .ok more ∈ stepReadings language reading source target ∧ Sorted context more ∧
       ((rootKnown known source || rootKnown known target) = true →
         ∀ name ∈ plainVariables source ++ plainVariables target, ∃ occurrence ∈ more, occurrence.name = name) ∧
-      ∀ occurrence ∈ more, occurrence.name ∈ source.schemaVariables ++ target.schemaVariables := by
+      ∀ occurrence ∈ more, occurrence.name ∈ source.freeFvarNames ++ target.freeFvarNames := by
   obtain ⟨sourceSorted, sourceCovers⟩ := occurrences_typed valid choice captureContext_sound stepTyped.sourceTyped
   obtain ⟨targetSorted, targetCovers⟩ := occurrences_typed valid choice captureContext_sound stepTyped.targetTyped
   by_cases sorted : rootSorted reading source = true ∨ rootSorted reading target = true
@@ -1421,7 +1421,7 @@ theorem inferTypeContext_untyped (valid : language.validate = [])
 theorem stepPremiseTyping_congr {scope : BinderScope} {first second : List (String × TypeExpr)}
     {bound : List TypeExpr} {type : TypeExpr} {source target : Pattern}
     (typed : StepPremiseTyping language scope first bound type source target)
-    (agree : ∀ name ∈ source.schemaVariables ++ target.schemaVariables,
+    (agree : ∀ name ∈ source.freeFvarNames ++ target.freeFvarNames,
       FreeTypeContext.ofList second name = FreeTypeContext.ofList first name) :
     StepPremiseTyping language scope second bound type source target where
   sourceTyped := scopedHasType_congr typed.sourceTyped fun name member _ => by
@@ -1433,17 +1433,17 @@ theorem stepPremiseTyping_congr {scope : BinderScope} {first second : List (Stri
 theorem queryTyping_congr {scope : BinderScope} {first second : List (String × TypeExpr)} :
     ∀ {arguments : List Pattern} {types : List TypeExpr},
       List.Forall₂ (ScopedHasType language (captureContext scope first) []) arguments types →
-      (∀ name ∈ Pattern.schemaVariablesList arguments,
+      (∀ name ∈ Pattern.freeFvarNamesList arguments,
         FreeTypeContext.ofList second name = FreeTypeContext.ofList first name) →
       List.Forall₂ (ScopedHasType language (captureContext scope second) []) arguments types
   | [], [], .nil, _ => .nil
   | _ :: _, _ :: _, .cons head tail, agree =>
       .cons (scopedHasType_congr head fun name member _ => by
           simp only [captureContext, agree name (by
-            simp only [Pattern.schemaVariablesList, List.mem_append]
+            simp only [Pattern.freeFvarNamesList, List.mem_append]
             exact .inl member)])
         (queryTyping_congr tail fun name member => agree name (by
-          simp only [Pattern.schemaVariablesList, List.mem_append]
+          simp only [Pattern.freeFvarNamesList, List.mem_append]
           exact .inr member))
 
 /-- **A premise's typing reads its context only at the premise's variables.** -/
@@ -1493,7 +1493,7 @@ theorem schemaTyping_of_equationTyping {equation : Equation} {context : List (St
   ⟨⟨_, weakeningContext_sound, typed.left⟩, ⟨_, weakeningContext_sound, typed.right⟩, ⟨scope, premisesTyped⟩⟩
 
 theorem mem_variables_of_side {schema : Schema} {name : String}
-    (member : name ∈ schema.left.schemaVariables ++ schema.right.schemaVariables) : name ∈ schema.variables := by
+    (member : name ∈ schema.left.freeFvarNames ++ schema.right.freeFvarNames) : name ∈ schema.variables := by
   unfold Schema.variables
   rw [List.mem_eraseDups]
   exact List.mem_append_left _ member
@@ -1562,7 +1562,7 @@ theorem schemaTyping_of_ruleTyping {rule : RewriteRule} {context : List (String 
 /-- **A rule's typing reads its context only at the variables of its sides.** -/
 theorem ruleTyping_congr {rule : RewriteRule} {first second : List (String × TypeExpr)} {scope : BinderScope}
     {type : TypeExpr} (typed : RuleTyping language { rule with typeContext := first } scope type)
-    (agree : ∀ name ∈ rule.left.schemaVariables ++ rule.right.schemaVariables,
+    (agree : ∀ name ∈ rule.left.freeFvarNames ++ rule.right.freeFvarNames,
       FreeTypeContext.ofList (instanceContext { rule with typeContext := second }) name =
         FreeTypeContext.ofList (instanceContext { rule with typeContext := first }) name) :
     RuleTyping language { rule with typeContext := second } scope type where

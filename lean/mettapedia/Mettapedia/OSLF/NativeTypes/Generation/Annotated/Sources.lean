@@ -25,8 +25,6 @@ open Mettapedia.OSLF.MeTTaIL.GeneralExecutionAdmission
 open Mettapedia.GSLT.LanguageDef.WellSorted
 open Mettapedia.OSLF.NativeTypes.Modal.Annotations
 
-deriving instance DecidableEq for RewriteRule
-
 /-- Data choices only: no typing, soundness, or operational admission field. -/
 structure SourceAnnotation where
   bound : List TypeExpr

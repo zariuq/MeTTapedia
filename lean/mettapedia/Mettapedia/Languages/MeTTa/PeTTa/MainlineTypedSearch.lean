@@ -28,6 +28,7 @@ variable {Code World Fault Result Effect Goal Resolved : Type}
 
 abbrev Flow (A World Fault Result : Type) := MainlineClauseExecution.Offers A World Fault Result
 abbrev Evaluate (World Fault Result : Type) := List TypeTerm → TypeTerm → Flow (Answer World) World Fault Result
+abbrev Planning (Code World Fault Result : Type) := List TypeTerm → TypeTerm → Flow (Plan Code) World Fault Result
 
 structure Services (Code World Fault Result : Type) where
   type : Query World (Exit World Fault)
@@ -118,17 +119,36 @@ def runPlan (services : Services Code World Fault Result) (reenter : Evaluate Wo
   | .refused => refuse
   | .suspendedDeclaration raw => readWorld fun session => raise (.openDeclaration session.world raw)
 
-def evaluate (services : Services Code World Fault Result) : Nat → Evaluate World Fault Result
+def purePlans (services : Services Code World Fault Result) : Planning Code World Fault Result :=
+  fun live expression => readWorld fun session => pureTrace (services.translate session.world live expression)
+
+/-- Effectful source planning and the pure plan profile share the same
+recursive evaluator, argument checks, and body/return continuation. -/
+def evaluateWithPlans (services : Services Code World Fault Result)
+    (plan : Planning Code World Fault Result) : Nat → Evaluate World Fault Result
   | 0, _, expression => readWorld fun session => raise (.unfoldingLimit session.world expression)
-  | depth + 1, live, expression => readWorld fun session =>
+  | depth + 1, live, expression =>
+      bind (plan live expression) (runPlan services (evaluateWithPlans services plan depth) live)
+
+def evaluate (services : Services Code World Fault Result) : Nat → Evaluate World Fault Result :=
+  evaluateWithPlans services (purePlans services)
+
+theorem pure_evaluation_enters_the_reached_translation (services : Services Code World Fault Result)
+    (depth : Nat) (live : List TypeTerm) (expression : TypeTerm) :
+    evaluate services (depth + 1) live expression = (readWorld fun session =>
       bind (pureTrace (services.translate session.world live expression))
-        (runPlan services (evaluate services depth) live)
+        (runPlan services (evaluate services depth) live)) := rfl
+
+def runWithPlans (services : Services Code World Fault (Trace (Answer World) (Exit World Fault) Effect))
+    (plan : Planning Code World Fault (Trace (Answer World) (Exit World Fault) Effect)) (fuel : Nat)
+    (world : World) (live : List TypeTerm) (expression : TypeTerm) : Trace (Answer World) (Exit World Fault) Effect :=
+  observe (fun answer (session : Session World) => {answer with world := session.world})
+    (fun stopped session => .constraintDelay session.world stopped)
+    (evaluateWithPlans services plan fuel live expression)
+    ⟨world, FiniteNameFloor.floor (σ := signature) id (expression :: live)⟩
 
 def run (services : Services Code World Fault (Trace (Answer World) (Exit World Fault) Effect))
     (fuel : Nat) (world : World) (live : List TypeTerm) (expression : TypeTerm) : Trace (Answer World) (Exit World Fault) Effect :=
-  observe (fun answer (session : Session World) => {answer with world := session.world})
-    (fun stopped session => .constraintDelay session.world stopped)
-    (evaluate services fuel live expression)
-    ⟨world, FiniteNameFloor.floor (σ := signature) id (expression :: live)⟩
+  runWithPlans services (purePlans services) fuel world live expression
 
 end Mettapedia.Languages.MeTTa.PeTTa.MainlineTypedSearch

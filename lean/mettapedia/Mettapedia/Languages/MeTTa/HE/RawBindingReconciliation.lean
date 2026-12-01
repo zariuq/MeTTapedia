@@ -24,11 +24,33 @@ namespace Mettapedia.Languages.MeTTa.HE.RawBindingReconciliation
 
 open Mettapedia.Languages.MeTTa.OSLFCore (GroundedValue)
 open Spec.Eval.Entry (Value)
-open RawBindingScopeExit (Class Frame names)
+open RawBindingScopeExit (Class Frame graph names)
 open Mettapedia.Machines.ReadOnlyQuery
 
 def classOf (frame : Frame) (name : String) : Option Class :=
   frame.find? (fun group => group.members.contains name)
+
+/-- Inspect cycles through the reached classes, including compound
+payloads. Each operation decides at which boundary to use this check. -/
+def looping (frame : Frame) : Bool :=
+  (names frame).any fun name => match RawBindingReadout.resolve (graph frame) ⟨[],name⟩ with
+    | .cycle => true
+    | _ => false
+
+theorem looping_iff (frame : Frame) : looping frame = true ↔
+    ∃ name ∈ names frame, RawBindingReadout.Resolves (graph frame) ⟨[],name⟩ .cycle := by
+  rw [looping,List.any_eq_true]
+  apply exists_congr
+  intro name
+  apply and_congr_right
+  intro _
+  rw [RawBindingReadout.resolves_iff]
+  cases RawBindingReadout.resolve (graph frame) ⟨[],name⟩ <;> simp
+
+def nonLooping (word : List Frame) : List Frame := word.filter fun frame => !looping frame
+
+theorem mem_nonLooping (frame : Frame) (word : List Frame) :
+    frame ∈ nonLooping word ↔ frame ∈ word ∧ looping frame = false := by simp [nonLooping]
 
 /-- A constructed frame is a partition of its known names; each class
 has a survivor among its own members. No condition on term cycles. -/
@@ -48,7 +70,18 @@ def structural : Profile := ⟨names,fun _ => .refl _,fun left right => some (le
 
 def Profile.atSnapshots (profile : Profile) (compareGround : RawBindingSnapshots.Equality.GroundDecision)
     (store : RawBindingSnapshots.Store) (depth : Nat) : Profile :=
-  { profile with sameAtom := RawBindingSnapshots.Equality.compare compareGround store depth }
+  { profile with
+    sameAtom := RawBindingSnapshots.Equality.compare compareGround store depth
+    matchGrounded := fun token other =>
+      if RawBindingSnapshots.Equality.snapshotTag token then none else profile.matchGrounded token other }
+
+/-- A captured binding value has payload comparison, not a custom
+grounded matching hook. Other grounded values retain their own hook. -/
+theorem captured_snapshot_has_no_matching_hook (profile : Profile)
+    (compareGround : RawBindingSnapshots.Equality.GroundDecision) (store : RawBindingSnapshots.Store)
+    (depth index : Nat) (other : Value) :
+    (profile.atSnapshots compareGround store depth).matchGrounded (RawBindingSnapshots.handle index) other = none := by
+  simp [Profile.atSnapshots,RawBindingSnapshots.Equality.handle_has_snapshot_tag]
 
 def newlyAssigned (name : String) (value : Value) : Class :=
   ⟨[name],name,some value⟩
@@ -170,7 +203,28 @@ theorem every_collected_word_completed {A B : Type} {items : List A} {fetch : A 
     · exact ⟨initial,read⟩
     · exact ih reached item later
 
-private def groundedBody (profile : Profile) (left right : Value) : Reply :=
+/-- A standalone match checks loops before merging its occurrences on
+the left of the reached caller. The requesting operation decides what
+to retain from each finished merge. -/
+def matchAndMerge (caller : Frame) (left right : Value) (afterMerge : List Frame → List Frame) : Query Reply :=
+  continueWith (ask (.atoms left right)) fun candidates =>
+    traverseWord (nonLooping candidates) fun matched => map (Option.map afterMerge) (ask (.merge matched caller))
+
+theorem run_matchAndMerge (read : Request → Reply) (caller : Frame) (left right : Value)
+    (afterMerge : List Frame → List Frame) :
+    (run read (matchAndMerge caller left right afterMerge)).answer = (read (.atoms left right)).bind fun candidates =>
+      collectWords (nonLooping candidates) fun matched => (read (.merge matched caller)).map afterMerge := by
+  rw [matchAndMerge,continueWith,run_bind]
+  cases got : read (.atoms left right) with
+  | none => simp [ask,run,got]
+  | some candidates =>
+    have reached := run_traverse_word read (nonLooping candidates)
+      (fun matched => map (Option.map afterMerge) (ask (.merge matched caller)))
+    simpa [ask,run,run_map,got] using reached
+
+/-- Grounded matching selects the first applicable hook; only an
+ordinary pair without a hook falls back to the comparison profile. -/
+def groundedBody (profile : Profile) (left right : Value) : Reply :=
   match left,right with
   | .grounded l,.grounded r =>
     match profile.matchGrounded l right with
@@ -294,9 +348,12 @@ theorem missing_value_comparison_suspends (profile : Profile) (frame : Frame) (n
   simp [editBody,known,hasValue,undecided]
 
 #print axioms scan_visits_each_name
+#print axioms looping_iff
+#print axioms captured_snapshot_has_no_matching_hook
 #print axioms run_traverse_word
 #print axioms collected_word_occurs
 #print axioms every_collected_word_completed
+#print axioms run_matchAndMerge
 #print axioms query_replay
 #print axioms query_covered_later
 #print axioms reconcile_answer

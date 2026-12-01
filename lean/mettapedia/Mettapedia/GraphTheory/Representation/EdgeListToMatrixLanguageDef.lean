@@ -88,28 +88,8 @@ theorem language_rewrites : language.rewrites = [writeRule, finishRule] := by
 
 set_option maxHeartbeats 4000000 in
 set_option maxRecDepth 100000 in
-private theorem rewrites_validate :
-    ∀ rule ∈ language.rewrites,
-      LanguageDef.validateRewrite language rule = [] := by
-  intro rule membership
-  rw [language_rewrites] at membership
-  simp only [List.mem_cons, List.mem_nil_iff, or_false] at membership
-  rcases membership with rfl | rfl
-  all_goals
-    simp +decide [LanguageDef.validateRewrite, language, types, terms,
-      constructor, parameter, writeRule, finishRule,
-      LanguageDef.validatePatternConstructors,
-      LanguageDef.validateRulePatterns, LanguageDef.patternFvarNames,
-      LanguageDef.patternBinderNames, Pattern.constructorRefs,
-      Pattern.constructorRefsList, Pattern.freeFvarNames,
-      LanguageDef.typeNames]
-
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 100000 in
 theorem language_validates : language.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorAndRewrites
-  all_goals try decide +kernel
-  exact rewrites_validate
+  decide +kernel
 
 /-! ## Typed algebraic construction and independent denotation -/
 

@@ -1,0 +1,14 @@
+{
+  "Mettapedia/GSLT/Core/Composition.lean": "c0274802f576ec05b2cd89102e3ac14e0c44ed77f9a5e1c650c44a3d37478f51",
+  "Mettapedia/GSLT/LanguageDef/ModuleAlgebra/Authoring.lean": "a65ad20504c857adf59a440a1c8c060706bac5b60dcdfb840f6ca4725d390f3c",
+  "Mettapedia/GSLT/LanguageDef/ModuleAlgebra/Controls.lean": "4d662920c20ff0360ee6592ce18dee353ded32d1fbeece0de8673269c22be114",
+  "Mettapedia/GSLT/LanguageDef/ModuleAlgebra/Gluing.lean": "137a39950641a04e0548c2571d252d3b8d1278c89c98da81cdd73c2f72eabf27",
+  "Mettapedia/GSLT/LanguageDef/ModuleAlgebra/Presentation.lean": "c05df3f37a9face07fc4942c2eaad21a9fa28af6f4b450d4f269d86a011ba98f",
+  "Mettapedia/GSLT/LanguageDef/ModuleAlgebra/Semantics.lean": "4420bdfef4ede6be506b2fc2d876c9c9b246f36b7b1dbfd8c30d143d8060a019",
+  "Mettapedia/GSLT/LanguageDef/ModuleAlgebra.lean": "f1bc5a40cf50bac2b74d2e4e638b637a9f594b064bb05965debb8ce82279c44b",
+  "Mettapedia/GSLT/LanguageDef/ModuleFormat/DependencyAdmission.lean": "989c60ce6eb15a0bc3a6b77aa689e1b613289e27213690a134bebcfd9798c505",
+  "Mettapedia/GSLT/Scope/Arrows.lean": "003e67967607ea6afc049e53333a434129a30c7f2e88dab34f93ee6237946d5a",
+  "lean-toolchain": "3aac669c7a910ec2389f4e4f921b605adf6ebf2d1e0c9b9cd0be4d33f3f5db71",
+  "lakefile.lean": "7370352f5d3e76051d5c1a5e93426844b41aafe6f5219c735b2ea75f2cc262c5",
+  "lake-manifest.json": "a060e0d6950abffed018e8b71e9c1520708320c145d1d480dfb67d7ce57e7a26"
+}

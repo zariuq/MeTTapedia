@@ -203,6 +203,54 @@ theorem substitute_wellScoped {source target : Nat}
         inductionHypothesis element membership wellScoped
           (isWellScopedListAt_mem termScoped membership)
 
+/-- Assignments that agree on a context agree, after a lift, on the lifted context. -/
+theorem lift_congr_below {first second : Assignment} {source : Nat}
+    (agree : ∀ index, index < source → first index = second index) (arity : Nat) :
+    ∀ index, index < source + arity → lift arity first index = lift arity second index := by
+  intro index below
+  simp only [lift]
+  split
+  · rfl
+  · rw [agree (index - arity) (by omega)]
+
+/-- **Substitution reads only the variables in scope**: assignments that agree on a scoped term's context
+substitute it alike. -/
+theorem substitute_congr_of_isWellScopedAt {pattern : Pattern} :
+    ∀ {first second : Assignment} {source : Nat},
+      (∀ index, index < source → first index = second index) →
+      pattern.isWellScopedAt source = true →
+      substitute first pattern = substitute second pattern := by
+  induction pattern using Pattern.inductionOn with
+  | hbvar index =>
+      intro first second source agree termScoped
+      simp only [Pattern.isWellScopedAt, decide_eq_true_eq] at termScoped
+      exact agree index termScoped
+  | hfvar _ => intro _ _ _ _ _; rfl
+  | happly constructor arguments ih =>
+      intro first second source agree termScoped
+      simp only [Pattern.isWellScopedAt] at termScoped
+      simp only [substitute, substituteList_eq_map]
+      exact congrArg (Pattern.apply constructor) (List.map_congr_left fun argument member =>
+        ih argument member agree (isWellScopedListAt_mem termScoped member))
+  | hlambda name body ih =>
+      intro first second source agree termScoped
+      simp only [Pattern.isWellScopedAt] at termScoped
+      simp only [substitute, ih (lift_congr_below agree 1) termScoped]
+  | hmultiLambda arity names body ih =>
+      intro first second source agree termScoped
+      simp only [Pattern.isWellScopedAt] at termScoped
+      simp only [substitute, ih (lift_congr_below agree arity) termScoped]
+  | hsubst body replacement ihBody ihReplacement =>
+      intro first second source agree termScoped
+      simp only [Pattern.isWellScopedAt, Bool.and_eq_true] at termScoped
+      simp only [substitute, ihBody (lift_congr_below agree 1) termScoped.1, ihReplacement agree termScoped.2]
+  | hcollection kind elements rest ih =>
+      intro first second source agree termScoped
+      simp only [Pattern.isWellScopedAt] at termScoped
+      simp only [substitute, substituteList_eq_map]
+      exact congrArg (fun xs => Pattern.collection kind xs rest) (List.map_congr_left fun element member =>
+        ih element member agree (isWellScopedListAt_mem termScoped member))
+
 @[simp] theorem substitute_id (pattern : Pattern) :
     substitute Pattern.bvar pattern = pattern := by
   induction pattern using Pattern.inductionOn with
@@ -414,7 +462,8 @@ theorem substitute_free_names (pattern : Pattern) (assignment : ContextSubstitut
   | hbvar index => simpa only [ContextSubstitution.substitute, Pattern.freeFvarNames] using empty index
   | hfvar name => rfl
   | happly constructor arguments ih =>
-      simp only [ContextSubstitution.substitute, ContextSubstitution.substituteList_eq_map, Pattern.freeFvarNames, List.flatMap_map]
+      simp only [ContextSubstitution.substitute, ContextSubstitution.substituteList_eq_map, Pattern.freeFvarNames,
+        Pattern.freeFvarNamesList_eq_flatMap, List.flatMap_map]
       exact List.flatMap_congr (fun pattern member => ih pattern member assignment empty)
   | hlambda name body ih =>
       simp only [ContextSubstitution.substitute, Pattern.freeFvarNames]
@@ -426,7 +475,8 @@ theorem substitute_free_names (pattern : Pattern) (assignment : ContextSubstitut
       simp only [ContextSubstitution.substitute, Pattern.freeFvarNames]
       rw [ihBody _ (lift_assignment_free_empty assignment 1 empty), ihReplacement assignment empty]
   | hcollection kind elements rest ih =>
-      simp only [ContextSubstitution.substitute, ContextSubstitution.substituteList_eq_map, Pattern.freeFvarNames, List.flatMap_map]
+      simp only [ContextSubstitution.substitute, ContextSubstitution.substituteList_eq_map, Pattern.freeFvarNames,
+        Pattern.freeFvarNamesList_eq_flatMap, List.flatMap_map]
       exact congrArg (· ++ rest.toList) (List.flatMap_congr (fun pattern member => ih pattern member assignment empty))
 theorem lift_assignment_free_within (footprint : List String)
     (assignment : ContextSubstitution.Assignment) (arity : Nat)
@@ -450,10 +500,10 @@ theorem substitute_free_within (footprint : List String) (pattern : Pattern)
   | hbvar index => exact images index
   | hfvar name => simpa only [ContextSubstitution.substitute, Substitution.instantiateBVarAt] using original
   | happly constructor arguments ih =>
-      simp only [Pattern.freeFvarNames] at original
+      simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap] at original
       intro name occurs
       simp only [ContextSubstitution.substitute, ContextSubstitution.substituteList_eq_map,
-        Pattern.freeFvarNames, List.flatMap_map, List.mem_flatMap] at occurs
+        Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.flatMap_map, List.mem_flatMap] at occurs
       rcases occurs with ⟨argument, member, occurs⟩
       apply ih argument member assignment images _ name occurs
       intro free present
@@ -476,10 +526,11 @@ theorem substitute_free_within (footprint : List String) (pattern : Pattern)
       · exact ihReplacement assignment images
           (fun free present => original free (List.mem_append_right _ present)) name occurs
   | hcollection kind elements rest ih =>
-      simp only [Pattern.freeFvarNames] at original
+      simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap] at original
       intro name occurs
       simp only [ContextSubstitution.substitute, ContextSubstitution.substituteList_eq_map,
-        Pattern.freeFvarNames, List.flatMap_map, List.mem_append, List.mem_flatMap] at occurs
+        Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.flatMap_map, List.mem_append,
+        List.mem_flatMap] at occurs
       rcases occurs with ⟨element, member, occurs⟩ | occurs
       · apply ih element member assignment images _ name occurs
         intro free present

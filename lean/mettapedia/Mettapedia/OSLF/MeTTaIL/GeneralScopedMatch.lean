@@ -591,7 +591,9 @@ mutual
   | constructor arguments =>
       apply arguments_free_within arguments footprint before
       intro target member name occurs
-      exact covered name (by simpa only [Pattern.freeFvarNames] using List.mem_flatMap.mpr ⟨target, member, occurs⟩)
+      exact covered name (by
+        simpa only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap] using
+          List.mem_flatMap.mpr ⟨target, member, occurs⟩)
   | binder body => exact matched_free_within body footprint before (by simpa only [Pattern.freeFvarNames] using covered)
   | binders body => exact matched_free_within body footprint before (by simpa only [Pattern.freeFvarNames] using covered)
   | substitution body replacement =>
@@ -604,18 +606,24 @@ mutual
   | bag _ bag =>
       apply bag_free_within bag footprint before
       intro target member name occurs
-      exact covered name (by simp only [Pattern.freeFvarNames, Option.toList_none, List.append_nil]; exact List.mem_flatMap.mpr ⟨target, member, occurs⟩)
+      exact covered name (by simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, Option.toList_none,
+                               List.append_nil]; exact List.mem_flatMap.mpr ⟨target, member, occurs⟩)
   | vector arguments =>
       apply arguments_free_within arguments footprint before
       intro target member name occurs
-      exact covered name (by simp only [Pattern.freeFvarNames, Option.toList_none, List.append_nil]; exact List.mem_flatMap.mpr ⟨target, member, occurs⟩)
+      exact covered name (by simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, Option.toList_none,
+                               List.append_nil]; exact List.mem_flatMap.mpr ⟨target, member, occurs⟩)
   | vectorRest arguments captured =>
       apply capture_rest_free_within footprint rule spec ambient depth site _ _ final _ .vec _ _ _ captured
       · apply arguments_free_within arguments footprint before
         intro target member name occurs
-        exact covered name (by simp only [Pattern.freeFvarNames, Option.toList_none, List.append_nil]; exact List.mem_flatMap.mpr ⟨target, List.mem_of_mem_take member, occurs⟩)
+        exact covered name (by simp only [Pattern.freeFvarNames,
+                                 Pattern.freeFvarNamesList_eq_flatMap,
+                                 Option.toList_none, List.append_nil]; exact List.mem_flatMap.mpr ⟨target, List.mem_of_mem_take member, occurs⟩)
       · intro target member name occurs
-        exact covered name (by simp only [Pattern.freeFvarNames, Option.toList_none, List.append_nil]; exact List.mem_flatMap.mpr ⟨target, List.mem_of_mem_drop member, occurs⟩)
+        exact covered name (by simp only [Pattern.freeFvarNames,
+                                 Pattern.freeFvarNamesList_eq_flatMap,
+                                 Option.toList_none, List.append_nil]; exact List.mem_flatMap.mpr ⟨target, List.mem_of_mem_drop member, occurs⟩)
  termination_by sizeOf schema
 
  theorem arguments_free_within {rule : RewriteRule} {spec : RuleBindingSpec} {ambient : Nat}

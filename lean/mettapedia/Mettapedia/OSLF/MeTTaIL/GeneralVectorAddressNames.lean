@@ -18,9 +18,11 @@ theorem vector_address_names {pattern : Pattern} (shape : VectorFirstOrder patte
   cases shape with
   | metavariable name => simp only [addresses, Pattern.freeFvarNames, List.map_cons, List.map_nil]
   | constructor label arguments children =>
-    simpa only [addresses, Pattern.freeFvarNames] using vector_argument_address_names children site path 0
+    simpa only [addresses, Pattern.freeFvarNames,
+      Pattern.freeFvarNamesList_eq_flatMap] using vector_argument_address_names children site path 0
   | vector arguments children =>
     simpa only [addresses, Option.toList_none, List.map_nil, List.append_nil, Pattern.freeFvarNames,
+      Pattern.freeFvarNamesList_eq_flatMap,
       List.nil_append, List.append_nil] using vector_argument_address_names children site path 0
 termination_by sizeOf pattern
 

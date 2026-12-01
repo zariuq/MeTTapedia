@@ -1,0 +1,394 @@
+{
+  "schema": 1,
+  "date": "2026-10-02",
+  "engine": "codex",
+  "toolchain": "leanprover/lean4:v4.33.1",
+  "scope": "Turing-table equation execution in PeTTa and source computation preservation in canonical rho",
+  "source_lines": 2347,
+  "named_theorems_and_lemmas": 173,
+  "warnings_as_errors": true,
+  "raised_heartbeat_limits": false,
+  "raised_recursion_limits": false,
+  "qualified_modules": [
+    {
+      "module": "Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RuleEvaluation",
+      "source": "Mettapedia/Languages/MeTTa/PeTTa/Bridges/MeTTaIL/RuleEvaluation.lean",
+      "source_sha256": "b9cdafbf5e143e9f10f7fe544aa5baa38d69f95c4b91be9d79c5de31bb6846eb",
+      "artifact_sha256": "606ce19b7743b0970281a25cfb664a81f3fe63e8e7fe090c82aa310ef4629656",
+      "exit": 0,
+      "seconds": 1.113,
+      "charged_peak_bytes": 307777536,
+      "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n"
+    },
+    {
+      "module": "Mettapedia.Languages.MeTTa.PeTTa.Bridges.TuringMachine.Tables",
+      "source": "Mettapedia/Languages/MeTTa/PeTTa/Bridges/TuringMachine/Tables.lean",
+      "source_sha256": "183bb5366196ab5c3f3948b1f97d37c00f88a181f74fc8b0b314f110c51c2e9b",
+      "artifact_sha256": "75f0eb3d4d1113e7112e4efdf21ffdbd097e7c4b330688087a3ba01dfbac692d",
+      "exit": 0,
+      "seconds": 2.198,
+      "charged_peak_bytes": 524759040,
+      "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n"
+    },
+    {
+      "module": "Mettapedia.Languages.MeTTa.PeTTa.Bridges.TuringMachine.Execution",
+      "source": "Mettapedia/Languages/MeTTa/PeTTa/Bridges/TuringMachine/Execution.lean",
+      "source_sha256": "7b85ae5a643807470a3d0fa42a40c53a54b6bb32534f0ab744084841856ab3ea",
+      "artifact_sha256": "8423f9a182a60b6988a7074f477cd211123e9e73c7f508b6dd2ef7668e24a6bf",
+      "exit": 0,
+      "seconds": 2.571,
+      "charged_peak_bytes": 516157440,
+      "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n"
+    },
+    {
+      "module": "Mettapedia.Languages.MeTTa.PeTTa.Bridges.TuringMachine.Universal",
+      "source": "Mettapedia/Languages/MeTTa/PeTTa/Bridges/TuringMachine/Universal.lean",
+      "source_sha256": "e7943820899d870122715c9df4fe16818b9a6f72d91cc0873d2350123feea68a",
+      "artifact_sha256": "7dc7f976f73d5cb933e4f8e6d067a1818eaa32d5656ac3e69d4f0f600cb157c8",
+      "exit": 0,
+      "seconds": 2.238,
+      "charged_peak_bytes": 525344768,
+      "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n"
+    },
+    {
+      "module": "Mettapedia.Languages.MeTTa.PeTTa.Bridges.TuringMachine.Controls",
+      "source": "Mettapedia/Languages/MeTTa/PeTTa/Bridges/TuringMachine/Controls.lean",
+      "source_sha256": "7c2a9231b2fc43bc75be7f7f69c01d9a14f6d298ee7592569f500ec68ad48361",
+      "artifact_sha256": "c4666202c0ef26a57f155cd648484087229395172cc0fbd3d2a2d5ad72ace942",
+      "exit": 0,
+      "seconds": 2.403,
+      "charged_peak_bytes": 512069632,
+      "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n"
+    },
+    {
+      "module": "Mettapedia.Languages.MeTTa.PeTTa.Bridges.TuringMachine",
+      "source": "Mettapedia/Languages/MeTTa/PeTTa/Bridges/TuringMachine.lean",
+      "source_sha256": "f3a78e3274b1962b3491c3312512d893315c281fd997651a663bc17becae654f",
+      "artifact_sha256": "6ab2cc5b53c95cccc65c21729d911b08a28a07508923e578ae4a915e7b7c1231",
+      "exit": 0,
+      "seconds": 2.93,
+      "charged_peak_bytes": 502263808,
+      "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n"
+    },
+    {
+      "module": "Mettapedia.Languages.ProcessCalculi.RhoCalculus.ReductionPaths",
+      "source": "Mettapedia/Languages/ProcessCalculi/RhoCalculus/ReductionPaths.lean",
+      "source_sha256": "97e7d7b85949ef616f1ec5a2db07cf612d42963f66419b57cf6887da19828d86",
+      "artifact_sha256": "4fde1264f21db8027e199b170ceec69dec51f92d0c18509ffd4d702b62347452",
+      "exit": 0,
+      "seconds": 1.161,
+      "charged_peak_bytes": 301432832,
+      "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n"
+    },
+    {
+      "module": "Mettapedia.Languages.ProcessCalculi.RhoCalculus.ParallelContextPaths",
+      "source": "Mettapedia/Languages/ProcessCalculi/RhoCalculus/ParallelContextPaths.lean",
+      "source_sha256": "63083522544591c1d51fba743087b3e260e15cb551304d7442e462eafaa5bbf8",
+      "artifact_sha256": "865b9ecf68af6f1ad69c2d4f7912cc01c2709ca2b99299c26a39e525ad497290",
+      "exit": 0,
+      "seconds": 1.151,
+      "charged_peak_bytes": 303271936,
+      "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n"
+    },
+    {
+      "module": "Mettapedia.Languages.ProcessCalculi.RhoCalculus.ChannelPartition",
+      "source": "Mettapedia/Languages/ProcessCalculi/RhoCalculus/ChannelPartition.lean",
+      "source_sha256": "c9e261ff5a098733356fe1f7ec87c26ec52c22ed73a01e502f57b3c7dfa7dbd1",
+      "artifact_sha256": "bf6b8aafcd97eee4f347c14fb353b810ce017c1aed3a2eafe303787d2cfecebd",
+      "exit": 0,
+      "seconds": 1.775,
+      "charged_peak_bytes": 291434496,
+      "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n"
+    },
+    {
+      "module": "Mettapedia.Languages.ProcessCalculi.RhoCalculus.GuardedReplication",
+      "source": "Mettapedia/Languages/ProcessCalculi/RhoCalculus/GuardedReplication.lean",
+      "source_sha256": "5af46dc37b068c9b414bedc783e84d72d9bc86c4d1b4016cd7cf4efdeb0603fb",
+      "artifact_sha256": "a488904020b4486942d85b6333cc8f1605b7557f86addb8e9ff6339800064561",
+      "exit": 0,
+      "seconds": 1.575,
+      "charged_peak_bytes": 300642304,
+      "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n"
+    },
+    {
+      "module": "Mettapedia.Languages.ProcessCalculi.RhoCalculus.Bridges.TuringMachine.Stack",
+      "source": "Mettapedia/Languages/ProcessCalculi/RhoCalculus/Bridges/TuringMachine/Stack.lean",
+      "source_sha256": "b49b8e6507fe38638c9bbaf659c557c182a2fd9bd0d387eeadb3896d3803a104",
+      "artifact_sha256": "44ed35ecc4f2bed73d57bbfb26088ce2c081633d664351ead914ef26db9ac1a9",
+      "exit": 0,
+      "seconds": 2.323,
+      "charged_peak_bytes": 311496704,
+      "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n"
+    },
+    {
+      "module": "Mettapedia.Languages.ProcessCalculi.RhoCalculus.Bridges.TuringMachine.TapeActions",
+      "source": "Mettapedia/Languages/ProcessCalculi/RhoCalculus/Bridges/TuringMachine/TapeActions.lean",
+      "source_sha256": "125be00c499af0f3ce11e911abedaa16bb3c57d2eac0808e29db273165119042",
+      "artifact_sha256": "b665418f4b55742146d1e6f3a939296fa89638d6da1150ae409345b98065e34e",
+      "exit": 0,
+      "seconds": 2.462,
+      "charged_peak_bytes": 516448256,
+      "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n"
+    },
+    {
+      "module": "Mettapedia.Languages.ProcessCalculi.RhoCalculus.Bridges.TuringMachine.RowProgram",
+      "source": "Mettapedia/Languages/ProcessCalculi/RhoCalculus/Bridges/TuringMachine/RowProgram.lean",
+      "source_sha256": "ddc514915d88a94b007c6bb0c069506ed6221d4b07fb6069962cc03638e81e82",
+      "artifact_sha256": "87c8449760ffad97b75fc2ad059998fea60ab1fa576d93fe960bc919d39f0d24",
+      "exit": 0,
+      "seconds": 2.565,
+      "charged_peak_bytes": 530026496,
+      "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n"
+    },
+    {
+      "module": "Mettapedia.Languages.ProcessCalculi.RhoCalculus.Bridges.TuringMachine.LookupKey",
+      "source": "Mettapedia/Languages/ProcessCalculi/RhoCalculus/Bridges/TuringMachine/LookupKey.lean",
+      "source_sha256": "fc575b95f34848e2e0c1828d5c3aaeb03e5f39c430277dbd8eab0862e5e5b07b",
+      "artifact_sha256": "1006b3775e2bebd26157fe0e5fddd4153205f214901b5e3b0c64bc38033ef5c8",
+      "exit": 0,
+      "seconds": 1.388,
+      "charged_peak_bytes": 307556352,
+      "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n"
+    },
+    {
+      "module": "Mettapedia.Languages.ProcessCalculi.RhoCalculus.Bridges.TuringMachine.Dispatch",
+      "source": "Mettapedia/Languages/ProcessCalculi/RhoCalculus/Bridges/TuringMachine/Dispatch.lean",
+      "source_sha256": "b43d2decfafe97d9c7c41c6d58491d24072dfc00ce6dd359cb9dc909fb8bd8ec",
+      "artifact_sha256": "64120a4575e75aba9fac55d37396f5316dfd816618fcbfffa06246c2edb8ad26",
+      "exit": 0,
+      "seconds": 2.379,
+      "charged_peak_bytes": 519942144,
+      "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n"
+    },
+    {
+      "module": "Mettapedia.Languages.ProcessCalculi.RhoCalculus.Bridges.TuringMachine.OneShot",
+      "source": "Mettapedia/Languages/ProcessCalculi/RhoCalculus/Bridges/TuringMachine/OneShot.lean",
+      "source_sha256": "29cff19be93c33f8ce64e8bb742b19d399c2436ec0c2c420719e9213953b5fd9",
+      "artifact_sha256": "fd70230f5a21426a137219744fdd819fca6df7cc82ffc83fe59bcbc83dd8f6ae",
+      "exit": 0,
+      "seconds": 2.312,
+      "charged_peak_bytes": 504733696,
+      "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n"
+    },
+    {
+      "module": "Mettapedia.Languages.ProcessCalculi.RhoCalculus.Bridges.TuringMachine.Persistent",
+      "source": "Mettapedia/Languages/ProcessCalculi/RhoCalculus/Bridges/TuringMachine/Persistent.lean",
+      "source_sha256": "5ed4b280a6479abb08eab8924e77686ae525e670b5ebafa3d7a9e0d6e906f678",
+      "artifact_sha256": "4059d83918e4b933f6d6597dbf38a370fa790e0916f30adb7b9a5386395bf5f5",
+      "exit": 0,
+      "seconds": 2.338,
+      "charged_peak_bytes": 534478848,
+      "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n"
+    },
+    {
+      "module": "Mettapedia.Languages.ProcessCalculi.RhoCalculus.Bridges.TuringMachine.Halting",
+      "source": "Mettapedia/Languages/ProcessCalculi/RhoCalculus/Bridges/TuringMachine/Halting.lean",
+      "source_sha256": "b080c45ea81a920490bb76c6cad50c0a8e3cc86fbfaa9a680601967727648014",
+      "artifact_sha256": "76854827d6048de37b561d93657ee2eb7c4a7a62d75764187aac34edfae7e5f5",
+      "exit": 0,
+      "seconds": 2.104,
+      "charged_peak_bytes": 526651392,
+      "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n"
+    },
+    {
+      "module": "Mettapedia.Languages.ProcessCalculi.RhoCalculus.Bridges.TuringMachine.UniversalOutputs",
+      "source": "Mettapedia/Languages/ProcessCalculi/RhoCalculus/Bridges/TuringMachine/UniversalOutputs.lean",
+      "source_sha256": "463f0a417b4a3bb01c5096fb2931e6253c3fe894ad618522c2ed60cef5ccda18",
+      "artifact_sha256": "848645c0276b24d45d54ca2502b7caee21eb9ff024ca24a19bc66cef128191ec",
+      "exit": 0,
+      "seconds": 2.125,
+      "charged_peak_bytes": 521031680,
+      "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n"
+    },
+    {
+      "module": "Mettapedia.Languages.ProcessCalculi.RhoCalculus.Bridges.TuringMachine.Controls",
+      "source": "Mettapedia/Languages/ProcessCalculi/RhoCalculus/Bridges/TuringMachine/Controls.lean",
+      "source_sha256": "d689e137f6d34f3f81b501ab70f871dbc4ee7813df8758cb10f3eda935c11ab4",
+      "artifact_sha256": "51a639deb9c865f9a892afdaacc4996da60453f3e0ea724072f10d896376a015",
+      "exit": 0,
+      "seconds": 2.355,
+      "charged_peak_bytes": 517107712,
+      "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n"
+    },
+    {
+      "module": "Mettapedia.Languages.ProcessCalculi.RhoCalculus.Bridges.TuringMachine",
+      "source": "Mettapedia/Languages/ProcessCalculi/RhoCalculus/Bridges/TuringMachine.lean",
+      "source_sha256": "f4eba1b6852ad29b919e6e0e394d404acd8917718846f10ad6ea8c74648033c9",
+      "artifact_sha256": "dbbc24d2862b14efe7e51efa478fdabac5981f63391fc63f70e23d0adb868570",
+      "exit": 0,
+      "seconds": 2.018,
+      "charged_peak_bytes": 523227136,
+      "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n"
+    }
+  ],
+  "axiom_audit": {
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "declarations": 648,
+    "per_module": [
+      {
+        "declarations": 4,
+        "module": "Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RuleEvaluation"
+      },
+      {
+        "declarations": 18,
+        "module": "Mettapedia.Languages.MeTTa.PeTTa.Bridges.TuringMachine.Tables"
+      },
+      {
+        "declarations": 3,
+        "module": "Mettapedia.Languages.MeTTa.PeTTa.Bridges.TuringMachine.Execution"
+      },
+      {
+        "declarations": 7,
+        "module": "Mettapedia.Languages.MeTTa.PeTTa.Bridges.TuringMachine.Universal"
+      },
+      {
+        "declarations": 15,
+        "module": "Mettapedia.Languages.MeTTa.PeTTa.Bridges.TuringMachine.Controls"
+      },
+      {
+        "declarations": 10,
+        "module": "Mettapedia.Languages.ProcessCalculi.RhoCalculus.ReductionPaths"
+      },
+      {
+        "declarations": 3,
+        "module": "Mettapedia.Languages.ProcessCalculi.RhoCalculus.ParallelContextPaths"
+      },
+      {
+        "declarations": 31,
+        "module": "Mettapedia.Languages.ProcessCalculi.RhoCalculus.ChannelPartition"
+      },
+      {
+        "declarations": 41,
+        "module": "Mettapedia.Languages.ProcessCalculi.RhoCalculus.GuardedReplication"
+      },
+      {
+        "declarations": 138,
+        "module": "Mettapedia.Languages.ProcessCalculi.RhoCalculus.Bridges.TuringMachine.Stack"
+      },
+      {
+        "declarations": 58,
+        "module": "Mettapedia.Languages.ProcessCalculi.RhoCalculus.Bridges.TuringMachine.TapeActions"
+      },
+      {
+        "declarations": 70,
+        "module": "Mettapedia.Languages.ProcessCalculi.RhoCalculus.Bridges.TuringMachine.RowProgram"
+      },
+      {
+        "declarations": 30,
+        "module": "Mettapedia.Languages.ProcessCalculi.RhoCalculus.Bridges.TuringMachine.LookupKey"
+      },
+      {
+        "declarations": 65,
+        "module": "Mettapedia.Languages.ProcessCalculi.RhoCalculus.Bridges.TuringMachine.Dispatch"
+      },
+      {
+        "declarations": 18,
+        "module": "Mettapedia.Languages.ProcessCalculi.RhoCalculus.Bridges.TuringMachine.OneShot"
+      },
+      {
+        "declarations": 67,
+        "module": "Mettapedia.Languages.ProcessCalculi.RhoCalculus.Bridges.TuringMachine.Persistent"
+      },
+      {
+        "declarations": 25,
+        "module": "Mettapedia.Languages.ProcessCalculi.RhoCalculus.Bridges.TuringMachine.Halting"
+      },
+      {
+        "declarations": 6,
+        "module": "Mettapedia.Languages.ProcessCalculi.RhoCalculus.Bridges.TuringMachine.UniversalOutputs"
+      },
+      {
+        "declarations": 39,
+        "module": "Mettapedia.Languages.ProcessCalculi.RhoCalculus.Bridges.TuringMachine.Controls"
+      }
+    ],
+    "exit": 0,
+    "seconds": 2.462,
+    "charged_peak_bytes": 534728704,
+    "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+    "includes_private_and_generated_constants": true,
+    "checks_transitive_axiom_dependencies": true
+  },
+  "source_scan": {
+    "placeholders": 0,
+    "custom_axioms": 0,
+    "native_decision_procedures": 0,
+    "raised_limits": 0
+  },
+  "subject_boundary_check": {
+    "exit": 0,
+    "modules": 1318,
+    "relocation_entries": 681,
+    "findings": 0,
+    "controls_passed": 8
+  },
+  "parent_sources_preserved": [
+    {
+      "receipt": "artifacts/chaitin/2026-10-02-semantic-package-qualification.json",
+      "sha256": "40492717b4d50e2308fb66f5885b419ed23d1d4c0ece12b84c9d167874d0f030",
+      "unchanged_source_count": 18
+    },
+    {
+      "receipt": "artifacts/chaitin/2026-10-02-metta-prime-data-qualification.json",
+      "sha256": "3cf9af52885e93dc368788d763124d2ad3594973bfe50ce9c6e226ef2c2c876f",
+      "unchanged_source_count": 2
+    }
+  ],
+  "native_smoke": {
+    "runtime": "PeTTa",
+    "fixture": "artifacts/turing-machine-metta-rho/examples/busy-beaver2.metta",
+    "runtime_revision": "b74af1bc26aff59636548ba7cde479ec16624577",
+    "exit": 0,
+    "checks": 2,
+    "seconds": 0.065,
+    "fixture_sha256": "775105241930510092a5c49bbe80938f3bf53cfe5302daa660ec5421550cb38e",
+    "transcript_sha256": "df4808b89adea264fff0dc58348795028d0542cda5f10e066cda0402be129e10",
+    "memory_peak_bytes": 45031424,
+    "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+    "observation": "Both assertions printed success between the BEGIN/END markers.",
+    "scope": "Manually written deterministic table driver; this is a runtime smoke check, not a verified source-code compiler."
+  },
+  "literature": [
+    {
+      "file": "Baeten_Luttik_van_Tilburg_2013_Reactive_Turing_Machines_arXiv_1104_1738.pdf",
+      "source": "https://arxiv.org/pdf/1104.1738",
+      "sha256": "7b2a52c165fb4a0036cae7ce5a2993be462b8074ac925d1fc48692590593c2e7",
+      "bytes": 403728
+    },
+    {
+      "file": "Luttik_Yang_2015_Executable_Behaviour_and_the_Pi_Calculus_arXiv_1508_04850.pdf",
+      "source": "https://arxiv.org/pdf/1508.04850",
+      "sha256": "98ce5bea5e2706b45233090ebca7402fd23ebb339c85fb40bdaa89a79a184b23",
+      "bytes": 162704
+    },
+    {
+      "file": "Luttik_Yang_2020_The_Pi_Calculus_is_Behaviourally_Complete_and_Orbit_Finitely_Executable_arXiv_1410_4512.pdf",
+      "source": "https://arxiv.org/pdf/1410.4512",
+      "sha256": "d4abc343691b819d31bda4a474b8aa19cd3c37b33aa4da1e1f1972b2a2bc5fda",
+      "bytes": 463214
+    }
+  ],
+  "supported_comparisons": [
+    "PeTTa equation answers, finite paths, terminal configurations and halting reflect authored table execution.",
+    "One fixed finite PeTTa equation program preserves every partial-recursive output and has an undecidable halting family.",
+    "Each source transition has a fifteen-COMM canonical-rho path restoring the same finite controller and the complete next configuration.",
+    "Every finite source run is preserved in rho without an execution fuel bound.",
+    "Five further COMM steps finish dispatch; at that query boundary, target normality is equivalent to source halting.",
+    "Every defined partial-recursive output has a quiescent rho execution retaining the source terminal representation.",
+    "Encoding and query states satisfy canonical rho core shape and quotation binder safety."
+  ],
+  "not_established": [
+    "Reflection and divergence comparison for arbitrary target rho schedules.",
+    "A full rho universality equivalence or undecidability theorem for its halting set.",
+    "Computable structural coding and decoding for the complete rho translation.",
+    "Isolation of simultaneously running unrelated machines using shared protocol ports.",
+    "The historical Chaitin Lisp interpreter compiled to this table or target execution in Prime.",
+    "A streaming read-once input protocol or semimeasure comparison inside the target languages.",
+    "Full recursive native PeTTa/CeTTa evaluator equivalence, C memory correctness or a runtime speedup.",
+    "A funded cost-rho comparison or full-library aggregate build."
+  ]
+}

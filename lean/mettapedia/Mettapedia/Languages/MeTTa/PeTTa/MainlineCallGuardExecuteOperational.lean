@@ -1253,74 +1253,8 @@ theorem language_inventory :
 
 /-! ## Validation -/
 
-private theorem labels_nodup : (language.terms.map (·.label)).Nodup := by
-  decide +kernel
-
-set_option linter.unusedSimpArgs false in
-set_option maxHeartbeats 4000000 in
-private theorem rewrites_check :
-    ∀ rewrite ∈ transitions, RewriteValidationCertificate.check language rewrite = true := by
-  intro rewrite member
-  simp only [transitions, List.mem_cons, List.mem_nil_iff, or_false] at member
-  rcases member with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
-    rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  all_goals
-    simp +decide [
-      RewriteValidationCertificate.check, RewriteValidationCertificate.contextTypesCheck,
-      RewriteValidationCertificate.patternDeclaredCheck,
-      RewriteValidationCertificate.premisesDeclaredCheck,
-      RewriteValidationCertificate.allPatternsScopedCheck,
-      RewriteValidationCertificate.fvarsAvoidConstructorsCheck,
-      RewriteValidationCertificate.bindersAvoidConstructorsCheck,
-      RewriteValidationCertificate.contextAvoidsConstructorsCheck,
-      RewriteValidationCertificate.rightBoundCheck,
-      RewriteValidationCertificate.constructorSignatures,
-      RewriteValidationCertificate.constructorLabels, language, terms, ctor, typed,
-      requestOutsideFragmentRule, requestForeignOwnerRule, requestStaleRevisionRule,
-      requestWrongHeadRule, requestWrongArityRule, requestCurrentRule, plansFinishedRule,
-      planHeadMismatchRule, planHeadMatchesRule, argumentsFinishedRule,
-      rawArgumentAcceptedRule, rawArgumentRejectedRule, uncheckedArgumentRule,
-      checkedArgumentExactRule, checkedArgumentMetatypeAcceptedRule,
-      checkedArgumentMetatypeRejectedRule, argumentShapeMismatchRule,
-      uncheckedResultRule, checkedResultExactRule, checkedResultMetatypeAcceptedRule,
-      checkedResultMetatypeRejectedRule, argumentSource, argumentAdvance, argumentReject,
-      resultSource, resultInstall, resultReject, requestShape, callShape, familyShape,
-      planShape, declarationShape, fallbackHalted, requestContext, plansContext,
-      argumentContext, resultContext,
-      indexZero, indexSucc, truePattern, falsePattern, namesNil, namesCons,
-      annotationPattern, annotationsNil, annotationsCons, snapshotPattern, ownedPattern,
-      callPattern, modesNil, modesCons, planPattern, plansNil, plansCons, familyPattern,
-      compiledPattern, outsideFragmentPattern, acceptedNil, acceptedSnoc,
-      reasonOutsideFragment, reasonForeignOwner, reasonStaleRevision, reasonWrongHead,
-      reasonWrongArity, eventBeginPlan, eventUseRawArgument, eventEvaluateArgument,
-      eventQueryExactType, eventQueryMetatype, eventArgumentShapeMismatch,
-      eventEvaluateCall, eventQueryResultType, eventQueryResultMetatype,
-      eventInstallOccurrence, eventRejectOccurrence, eventFallback, eventsNil, eventsSnoc,
-      executedPattern, fallbackPattern, observationPattern, requestPattern, plansPattern,
-      argumentsPattern, resultPattern, haltedPattern, declarationPattern, termsNil,
-      termsCons, rawArgMode, uncheckedArgMode, checkedArgMode, uncheckedResultMode,
-      checkedResultMode, a, v, query, foreignOwnerRelation, staleRevisionRelation,
-      wrongHeadRelation, wrongArityRelation, currentFamilyRelation,
-      planHeadMatchesRelation, planHeadDiffersRelation, rawEqualRelation,
-      rawDiffersRelation, exactTypeRelation, metatypeAcceptsRelation,
-      metatypeRejectsRelation, argumentShapeMismatchRelation,
-      LanguageDef.typeNames, LanguageDef.patternFvarNames,
-      LanguageDef.patternBinderNames, Pattern.constructorRefs, Pattern.constructorRefsList,
-      Pattern.isWellScoped, Pattern.isWellScopedAt, Pattern.isWellScopedListAt,
-      Pattern.freeFvarNames, TypeExpr.baseNames, TypeDecl.plain,
-      LanguageDef.premisePatterns, LanguageDef.premiseFvarNames,
-      LanguageDef.premiseProducedFvarNames, LanguageDef.premiseForAllParams]
-
-private theorem rewrites_validate :
-    ∀ rewrite ∈ language.rewrites, LanguageDef.validateRewrite language rewrite = [] := by
-  intro rewrite member
-  exact RewriteValidationCertificate.validateRewrite_eq_nil_of_check labels_nodup
-    (rewrites_check rewrite member)
-
 theorem language_validate : language.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorAndRewrites
-  all_goals try decide
-  exact rewrites_validate
+  decide +kernel
 
 def validated : ValidatedLanguageDef := ⟨language, language_validate⟩
 

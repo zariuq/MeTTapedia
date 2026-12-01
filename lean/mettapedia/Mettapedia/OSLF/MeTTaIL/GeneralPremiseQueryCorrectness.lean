@@ -939,7 +939,7 @@ theorem finite_collection_free_within (footprint : List String) (ambient : Nat)
   split at concrete <;> cases concrete
   intro element member free occurs
   apply covered free
-  simp only [Pattern.freeFvarNames, Option.toList_none, List.append_nil]
+  simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, Option.toList_none, List.append_nil]
   exact List.mem_flatMap.mpr ⟨element, member, occurs⟩
 
 /-- Each registered primitive response supplies its own object-value

@@ -17,25 +17,10 @@ namespace Mettapedia.Languages.MeTTa.SpaceTheory.HERawSnapshotRestore
 
 open Mettapedia.Languages.MeTTa.HE
 open Mettapedia.Machines.ReadOnlyQuery
-open Spec.Eval.Entry (Value)
-open RawBindingScopeExit (Frame graph names)
+open Spec.Eval.Entry (Value Status)
+open RawBindingScopeExit (Frame)
 open RawBindingSnapshots (Result Store ReadsPacket readPacket read_packet_iff)
-open RawBindingReconciliation (Profile Query Request Reply ask evaluate queryCovered traverseWord collectWords)
-
-def looping (frame : Frame) : Bool :=
-  (names frame).any fun name => match RawBindingReadout.resolve (graph frame) ⟨[],name⟩ with
-    | .cycle => true
-    | _ => false
-
-theorem looping_iff (frame : Frame) : looping frame = true ↔
-    ∃ name ∈ names frame, RawBindingReadout.Resolves (graph frame) ⟨[],name⟩ .cycle := by
-  rw [looping,List.any_eq_true]
-  apply exists_congr
-  intro name
-  apply and_congr_right
-  intro _
-  rw [RawBindingReadout.resolves_iff]
-  cases RawBindingReadout.resolve (graph frame) ⟨[],name⟩ <;> simp
+open RawBindingReconciliation (Profile Query Request Reply ask evaluate queryCovered traverseWord collectWords looping)
 
 def accept (value : Value) (frame : Frame) : Option Result :=
   if looping frame then none else some (value,frame)
@@ -147,7 +132,119 @@ theorem captured_word_restores (profile : Profile) (depth : Nat) (store : Store)
   dsimp only
   simp [restore,RawBindingSnapshots.read_capture,license,prepare_word]
 
-#print axioms looping_iff
+/-- The explicitly selected reading of opaque values. The renderer is
+only used to formulate the diagnostic, and reads the same history. -/
+structure Access where
+  profile : Profile
+  compareGround : RawBindingSnapshots.Equality.GroundDecision
+  equalityDepth : Nat
+  display : Store → Value → Option String
+
+def Recognizes (input : Value) : Prop :=
+  ∃ status args, input = .expression status (.symbol "superpose-bind" :: args)
+
+theorem Recognizes.embedded {input : Value} (entered : Recognizes input) :
+    Spec.Eval.Minimal.embeddedInstruction input.erase = true := by
+  obtain ⟨_,_,rfl⟩ := entered
+  simp [Value.erase,Spec.Eval.Minimal.embeddedInstruction]
+
+def disassemble : Value → Option (List Value)
+  | .expression _ (.symbol "superpose-bind" :: args) => some args
+  | _ => none
+
+theorem disassemble_exact (input : Value) (args : List Value) : disassemble input = some args ↔
+    ∃ status, input = .expression status (.symbol "superpose-bind" :: args) := by
+  constructor
+  · intro reading
+    cases input with
+    | symbol _ | var _ | grounded _ => cases reading
+    | expression status children =>
+      cases children with
+      | nil => cases reading
+      | cons head tail =>
+        cases head with
+        | var _ | grounded _ | expression _ _ => cases reading
+        | symbol name =>
+          by_cases isHead : name = "superpose-bind"
+          · subst name
+            have same : tail = args := Option.some.inj reading
+            exact ⟨status,by rw [same]⟩
+          · simp [disassemble,isHead] at reading
+  · rintro ⟨_,rfl⟩
+    rfl
+
+def inspect (access : Access) (depth : Nat) (store : Store) (caller : Frame) : List Value → Option Outcome
+  | [packet] => restoreAt access.profile access.compareGround depth access.equalityDepth store caller packet
+  | _ => some .malformed
+
+def Invalid (store : Store) (args : List Value) : Prop :=
+  ¬ ∃ packet word, args = [packet] ∧ ReadsPacket store packet word
+
+theorem inspect_malformed_iff (access : Access) (depth : Nat) (store : Store) (caller : Frame)
+    (args : List Value) : inspect access depth store caller args = some .malformed ↔ Invalid store args := by
+  rcases args with _ | ⟨first,_ | ⟨second,rest⟩⟩
+  · simp [inspect,Invalid]
+  · simp [inspect,Invalid,restoreAt,malformed_iff]
+  · simp [inspect,Invalid]
+
+def malformedMessage (displayed : String) : String :=
+  "expected: (superpose-bind (: <collapsed> Expression)), where <collapsed> is a list of (<atom> <bindings>) pairs, found: " ++ displayed
+
+/-- The actual input, including its annotations, is the error subject. -/
+def malformedValue (input : Value) (displayed : String) : Value :=
+  .expression .active [.symbol "Error",input,.symbol (malformedMessage displayed)]
+
+/-- This is a completed primitive result word, before either publication
+or a parent's normal scope exit. No prefix is returned on an open read. -/
+def readCall (access : Access) (depth : Nat) (store : Store) (caller : Frame) (input : Value) : Option (List Result) :=
+  (disassemble input).bind fun args =>
+    (inspect access depth store caller args).bind fun
+      | .ready word => some word
+      | .malformed => (access.display store input).map fun shown => [(malformedValue input shown,caller)]
+
+theorem completed_call_exact {access : Access} {depth : Nat} {store : Store} {caller : Frame}
+    {input : Value} {word : List Result} : readCall access depth store caller input = some word ↔
+      ∃ status args, input = .expression status (.symbol "superpose-bind" :: args) ∧
+        ((∃ packet, args = [packet] ∧ restoreAt access.profile access.compareGround depth access.equalityDepth
+            store caller packet = some (.ready word)) ∨
+          (Invalid store args ∧ ∃ displayed, access.display store input = some displayed ∧
+            word = [(malformedValue input displayed,caller)])) := by
+  constructor
+  · intro read
+    obtain ⟨args,parsed,inspected⟩ := Option.bind_eq_some_iff.mp read
+    obtain ⟨status,shape⟩ := (disassemble_exact ..).mp parsed
+    obtain ⟨verdict,done,offered⟩ := Option.bind_eq_some_iff.mp inspected
+    refine ⟨status,args,shape,?_⟩
+    cases verdict with
+    | malformed =>
+      obtain ⟨displayed,available,same⟩ := Option.map_eq_some_iff.mp offered
+      exact .inr ⟨(inspect_malformed_iff ..).mp done,displayed,available,same.symm⟩
+    | ready result =>
+      have same : result = word := Option.some.inj offered
+      subst result
+      rcases args with _ | ⟨first,_ | ⟨second,later⟩⟩
+      · cases done
+      · exact .inl ⟨first,rfl,done⟩
+      · cases done
+  · rintro ⟨status,args,shape,ready | ⟨invalid,displayed,available,rfl⟩⟩
+    · obtain ⟨packet,rfl,ready⟩ := ready
+      simp [readCall,shape,disassemble,inspect,ready]
+    · have verdict := (inspect_malformed_iff access depth store caller args).mpr invalid
+      have known := (disassemble_exact input args).mpr ⟨status,shape⟩
+      simp [readCall,known,verdict,available]
+
+theorem completed_call_recognized {access : Access} {depth : Nat} {store : Store} {caller : Frame}
+    {input : Value} {word : List Result} (done : readCall access depth store caller input = some word) :
+    Recognizes input := by
+  obtain ⟨status,args,shape,_⟩ := completed_call_exact.mp done
+  exact ⟨status,args,shape⟩
+
+theorem incomplete_packet_does_not_return {access : Access} {depth : Nat} {store : Store} {caller : Frame}
+    {status : Status} {packet : Value} (waiting : restoreAt access.profile access.compareGround depth
+      access.equalityDepth store caller packet = none) :
+    readCall access depth store caller (.expression status [.symbol "superpose-bind",packet]) = none := by
+  simp [readCall,disassemble,inspect,waiting]
+
 #print axioms prepare_word
 #print axioms ready_iff
 #print axioms malformed_iff
@@ -155,5 +252,10 @@ theorem captured_word_restores (profile : Profile) (depth : Nat) (store : Store)
 #print axioms published_value_is_unread
 #print axioms ready_stable
 #print axioms captured_word_restores
+#print axioms Recognizes.embedded
+#print axioms disassemble_exact
+#print axioms inspect_malformed_iff
+#print axioms completed_call_exact
+#print axioms incomplete_packet_does_not_return
 
 end Mettapedia.Languages.MeTTa.SpaceTheory.HERawSnapshotRestore

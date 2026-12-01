@@ -117,7 +117,7 @@ def evalSort (alg : SortAlgebra) (relies : List String)
 
 /-- The variables of an equation. -/
 def equationVars (eq : Equation) : List String :=
-  (fvarNames eq.left ++ fvarNames eq.right).eraseDups
+  (eq.left.freeFvarNames ++ eq.right.freeFvarNames).eraseDups
 
 /-- Every map from a list of variables to the rely parameters. -/
 def allInstantiations (vars relies : List String) :

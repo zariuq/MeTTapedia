@@ -147,18 +147,7 @@ private def active : LanguageDef :=
 
 private def idle : LanguageDef := { active with name := "Idle", rewrites := [] }
 
-private theorem active_validates : active.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorAndRewrites
-  all_goals try decide +kernel
-  intro rule member
-  simp only [active, List.mem_cons, List.not_mem_nil, or_false] at member
-  subst rule
-  simp [LanguageDef.validateRewrite, LanguageDef.validateRulePatterns,
-    LanguageDef.validatePatternConstructors,
-    LanguageDef.patternFvarNames, LanguageDef.patternBinderNames,
-    Pattern.constructorRefs, Pattern.constructorRefsList, Pattern.freeFvarNames,
-    Pattern.isWellScoped, Pattern.isWellScopedAt, Pattern.isWellScopedListAt,
-    LanguageDef.typeNames, advance, active, ready, done]
+private theorem active_validates : active.validate = [] := by decide +kernel
 
 private theorem idle_validates : idle.validate = [] := by decide +kernel
 

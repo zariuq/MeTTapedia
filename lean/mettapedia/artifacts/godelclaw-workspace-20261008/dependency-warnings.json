@@ -1,0 +1,16 @@
+[
+  "Mettapedia/PLN/RuleFamilies/FirstOrder/PLNNegation.lean:143:6: `push_neg` has been deprecated. Prefer using `push Not` instead.",
+  "Mettapedia/PLN/Bridges/ProbabilityTheory/EvidenceNormalGamma.lean:33:0: 'Mathlib.Algebra.Order.GroupWithZero.Unbundled.Basic' has been deprecated: please replace this import by",
+  "Mettapedia/GSLT/Core/ReproducibleBuild.lean:298:0: Definition `toFactors` is a proposition; use `theorem` instead of `def`",
+  "Mettapedia/GSLT/ReproducibleBuild/TrajectoryReplay.lean:171:2: Try this: ",
+  "Mettapedia/Enactive/ProtectedFreedom.lean:50:0: `ExecutionDiscipline`: universes `uAuthority`, `uEvidence`, `uRevision`, `uSource` only occur together. This usually means there is a `max` expression in the type where none of these universes appear on their own.",
+  "Mettapedia/CognitiveArchitecture/Agent/PatienthoodWellbeing.lean:30:0: `WellbeingJudgment`: universes `uEvidence`, `uValue` only occur together. This usually means there is a `max` expression in the type where none of these universes appear on their own.",
+  "Mettapedia/GSLT/Core/ControlInfluenceSeparation.lean:200:0: `AdvisoryReadout`: universes `uPolicy`, `uReadout`, `uResult` only occur together. This usually means there is a `max` expression in the type where none of these universes appear on their own.",
+  "Mettapedia/GSLT/Dynamics/ObservationDiscipline.lean:103:0: `ObservationDiscipline`: universes `uContainer`, `uValue` only occur together. This usually means there is a `max` expression in the type where none of these universes appear on their own.",
+  "Mettapedia/GSLT/Dynamics/ObservationDiscipline.lean:110:0: `GSLTObservation`: universes `u_2`, `u_3` only occur together. This usually means there is a `max` expression in the type where none of these universes appear on their own.",
+  "Mettapedia/GSLT/Dynamics/ObservationDiscipline.lean:115:0: `PresentedObservation`: universes `uContainer`, `uEvent`, `uValue` only occur together. This usually means there is a `max` expression in the type where none of these universes appear on their own.",
+  "Mettapedia/GSLT/Dynamics/ObservationPolicyFactorization.lean:172:2: Try this: ",
+  "Mettapedia/GSLT/Dynamics/ObservationPolicyFactorization.lean:191:2: Try this: ",
+  "Mettapedia/GSLT/Dynamics/CapabilityIndexedObservationArchitecture.lean:37:0: `CapabilityIndexedObservationArchitecture`: universes `uContainer`, `uEvent`, `uValue` only occur together. This usually means there is a `max` expression in the type where none of these universes appear on their own.",
+  "Mettapedia/GSLT/Dynamics/ObserverRelativeTransformationCrown.lean:457:0: `Requests`: universes `uActivationReceipt`, `uCompact`, `uPruningReceipt`, `uQuestion` only occur together. This usually means there is a `max` expression in the type where none of these universes appear on their own."
+]

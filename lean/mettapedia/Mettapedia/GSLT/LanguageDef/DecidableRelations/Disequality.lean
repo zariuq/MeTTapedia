@@ -298,9 +298,12 @@ theorem stepValid_of_rule {relEnv : RelationEnv} {language : LanguageDef} {rule 
     (right : rule.right = yes) : ∃ witness, StepValid relEnv language term witness yes := by
   obtain ⟨index, found⟩ := List.mem_iff_getElem?.mp member
   have reduced : ruleReduct? rule final = some yes := by
-    unfold ruleReduct?
+    unfold ruleReduct? Mettapedia.OSLF.MeTTaIL.DeclaredInstantiation.declaredReduct?
+      Mettapedia.OSLF.MeTTaIL.ScopedRuleMatching.reduct? Mettapedia.OSLF.MeTTaIL.ScopedRuleMatching.instantiateAt?
     rw [right]
-    split <;> rfl
+    split
+    · split <;> rfl
+    · rfl
   exact ⟨_, StepValid.rule (relEnv := relEnv) (language := language) found
     (by rw [matchPatternForRule_eq_syntactic]; exact matched) premises reduced⟩
 

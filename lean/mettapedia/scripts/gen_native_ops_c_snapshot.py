@@ -372,11 +372,37 @@ class FunctionPayload:
         ]
 
 
-def render(native):
+@dataclass(frozen=True)
+class ParsedNativeC:
+    header: bytes
+    body: bytes
+    header_syntax: tuple
+    type_names: set[str]
+    header_tokens: list[Token]
+    body_tokens: list[Token]
+    functions: list[tuple]
+    spans: list[tuple[int, int]]
+
+    def function_span(self, index: int) -> tuple[int, int]:
+        first, last = self.spans[index]
+        start = self.body_tokens[first].begin
+        end = self.body_tokens[last - 1].end
+        if self.body.isascii():
+            return start, end
+        text = self.body.decode("utf-8")
+        return len(text[:start].encode("utf-8")), len(text[:end].encode("utf-8"))
+
+    def function_text(self, index: int) -> str:
+        start, end = self.function_span(index)
+        return self.body[start:end].decode("utf-8")
+
+
+def parse_native_c(native: Path) -> ParsedNativeC:
+    """Read the generated C without opening the independent source guest."""
     header_path = native / "src/generated/vibe_itp_native_kernel_v1.generated.h"
     c_path = native / "src/generated/vibe_itp_native_kernel_v1.generated.c"
-    htext, ctext = header_path.read_text(), c_path.read_text()
-    htoks, ctoks = tokens(htext), tokens(ctext)
+    header, body = header_path.read_bytes(), c_path.read_bytes()
+    htoks, ctoks = tokens(header.decode("utf-8")), tokens(body.decode("utf-8"))
     hsyntax = Parser(htoks).header()
     names = {"void", "uint64_t", "uint8_t", "bool", "CettaGsltNativeOpsContextV1", "CettaGsltNativeOpsBytesV1"}
     for item in hsyntax[1]:
@@ -386,7 +412,7 @@ def render(native):
         if item[0] == "prototype":
             names.add(item[1][0]); names.update(p[0][0] for p in item[3])
     parser = Parser(ctoks, names)
-    parser.take("#"); parser.take("include"); include = parser.take(kind="quoted")
+    parser.take("#"); parser.take("include"); parser.take(kind="quoted")
     functions, spans = [], []
     while parser.position < len(ctoks):
         first = parser.position
@@ -395,6 +421,13 @@ def render(native):
         spans.append((first,last))
     if len(functions) != 53:
         raise ValueError(f"live guest function count changed: {len(functions)}")
+    return ParsedNativeC(header, body, hsyntax, names, htoks, ctoks, functions, spans)
+
+
+def render(native):
+    parsed = parse_native_c(native)
+    hsyntax, names = parsed.header_syntax, parsed.type_names
+    htoks, ctoks = parsed.header_tokens, parsed.body_tokens
     sys.path.insert(0, str(native / "tools"))
     from compile_gslt_native_ops_v1 import compile_source, Type
     from gen_native_ops_source_snapshot import ty
@@ -435,7 +468,7 @@ def render(native):
         "end "+NS, ""]
     output[DESTINATION / "NativeOpsCGuestRepresentation.lean"]="\n".join(representation_lines)
     manifest_functions = []
-    for i,(fn,(first,last)) in enumerate(zip(functions,spans)):
+    for i,(fn,(first,last)) in enumerate(zip(parsed.functions,parsed.spans)):
         sid=f"{i:03d}"
         lines = [
             "import Mettapedia.GSLT.LanguageDef.NativeOpsCGuestHeaderSnapshot", "",
@@ -455,9 +488,10 @@ def render(native):
         lines += ["", "end " + NS, ""]
         destination = DESTINATION / ("NativeOpsCGuestFunction" + sid + ".lean")
         output[destination]="\n".join(lines)
-        manifest_functions.append({"index":i,"symbol":fn[1],"tokens":last-first,"byte_start":ctoks[first].begin,"byte_end":ctoks[last-1].end})
-    manifest={"kind":"untrusted-generated-C-syntax-candidates","header_sha256":hashlib.sha256(header_path.read_bytes()).hexdigest(),
-        "c_sha256":hashlib.sha256(c_path.read_bytes()).hexdigest(),"function_count":len(functions),"header_tokens":len(htoks),"c_tokens":len(ctoks),"functions":manifest_functions,
+        start, end = parsed.function_span(i)
+        manifest_functions.append({"index":i,"symbol":fn[1],"tokens":last-first,"byte_start":start,"byte_end":end})
+    manifest={"kind":"untrusted-generated-C-syntax-candidates","header_sha256":hashlib.sha256(parsed.header).hexdigest(),
+        "c_sha256":hashlib.sha256(parsed.body).hexdigest(),"function_count":len(parsed.functions),"header_tokens":len(htoks),"c_tokens":len(ctoks),"functions":manifest_functions,
         "qualification":"Candidate transcriptions only; original lexer/parser, typed layout, control normalization and evaluator adequacy are separate checks."}
     return output,manifest
 

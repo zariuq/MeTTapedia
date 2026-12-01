@@ -1149,13 +1149,13 @@ mutual
   theorem rhoShaped_freeFvarNames : ∀ {pattern : Pattern}, RhoShaped pattern → pattern.freeFvarNames = []
     | _, .bvar _ => by simp [Pattern.freeFvarNames]
     | _, .apply _ argumentsShaped => by
-        simp only [Pattern.freeFvarNames]
+        simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap]
         exact rhoShapedList_freeFvarNames argumentsShaped
     | _, .lambda bodyShaped => by
         simp only [Pattern.freeFvarNames]
         exact rhoShaped_freeFvarNames bodyShaped
     | _, .bag elementsShaped => by
-        simp only [Pattern.freeFvarNames, Option.toList_none, List.append_nil]
+        simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, Option.toList_none, List.append_nil]
         exact rhoShapedList_freeFvarNames elementsShaped
 
   theorem rhoShapedList_freeFvarNames : ∀ {patterns : List Pattern}, RhoShapedList patterns →

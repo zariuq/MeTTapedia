@@ -37,8 +37,7 @@ no sort its root determines.
 
 **Evaluation.** The checks evaluate by `decide_cbv`. On a large presentation `wellFormed_of_checks` and
 `compilable_of_checks` take the parts one at a time, each decided by `decide +kernel`, or by `decide_cbv` where a
-well-founded definition stops the kernel (validation, `LanguageDef.eraseBinderMetadata`, the variables of a step
-premise's source).
+well-founded definition stops the kernel (validation, `LanguageDef.eraseBinderMetadata`).
 -/
 
 set_option autoImplicit false
@@ -175,11 +174,16 @@ def ruleSorts (language : LanguageDef) (rule : RewriteRule) : List TypeExpr :=
   ((rootSorts language (instanceContext rule) rule.left).getD [] ++
     (rootSorts language (instanceContext rule) rule.right).getD []).eraseDups
 
+/-- **The scope a rule's sides give it at a sort**: the binders above the first occurrence of each variable
+(`SchemaSortInference.pairOccurrences`). -/
+def ruleScope (language : LanguageDef) (rule : RewriteRule) (type : TypeExpr) : BinderScope :=
+  scopeOf (pairOccurrences language rule.left rule.right type)
+
 /-- **A check that a rule is well-formed**: matching sorts it at a sort its sides determine, at the scope their first
 occurrences give. -/
 def checkRuleWellFormed (signatures : List LogicRelationDecl) (language : LanguageDef) (rule : RewriteRule) : Bool :=
   (ruleSorts language rule).any fun type =>
-    checkMatchSorted signatures language rule (scopeOf (pairOccurrences language rule.left rule.right type)) type
+    checkMatchSorted signatures language rule (ruleScope language rule type) type
 
 theorem ruleWellFormed_of_check {signatures : List LogicRelationDecl} {language : LanguageDef} {rule : RewriteRule}
     (checked : checkRuleWellFormed signatures language rule = true) : RuleWellFormed signatures language rule := by
@@ -401,7 +405,7 @@ def rootsApart (language : LanguageDef) (rule : RewriteRule) : Bool :=
 /-- **A left side with no variables is typed at none of the sorts its root determines**, in the empty context, which
 answers what every context answers on it. -/
 def closedLeftUntyped (language : LanguageDef) (rule : RewriteRule) : Bool :=
-  rule.left.schemaVariables.isEmpty && noExplicitSubst rule.left &&
+  rule.left.freeFvarNames.isEmpty && noExplicitSubst rule.left &&
     match rootSorts language (instanceContext rule) rule.left with
     | some lefts => lefts.all fun type =>
         !checkScopedHasType language (fun _ => FreeTypeContext.empty) [] rule.left type

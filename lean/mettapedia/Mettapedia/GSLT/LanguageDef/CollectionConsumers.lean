@@ -1,4 +1,6 @@
 import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
+import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
+import Mettapedia.GSLT.LanguageDef.ModuleSource.Elaborate
 import Mettapedia.OSLF.MeTTaIL.CoreLanguageDef
 import Mettapedia.OSLF.MeTTaIL.CollectionExecutionAdmission
 import Mettapedia.OSLF.MeTTaIL.EquationalScopedMatching
@@ -22,6 +24,7 @@ set_option autoImplicit false
 namespace Mettapedia.GSLT.LanguageDef.CollectionConsumers
 
 open Mettapedia.OSLF.MeTTaIL Syntax
+open Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
 
 def petri? : Except ModuleSource.Error LanguageDef := CollectionPetri.language
 def reachability? : Except ModuleSource.Error LanguageDef := CollectionReachability.language
@@ -31,10 +34,19 @@ private def emptyLanguage : LanguageDef :=
 
 def petriSource : LanguageDef := petri?.toOption.getD emptyLanguage
 def reachabilitySource : LanguageDef := reachability?.toOption.getD emptyLanguage
-def petri : LanguageDef :=
-  ((petriSource.toCore.toOption).map (·.language)).getD emptyLanguage
-def reachability : LanguageDef :=
-  ((reachabilitySource.toCore.toOption).map (·.language)).getD emptyLanguage
+
+/-- The core of the Petri presentation, a closed term (`petri_core`). -/
+def petri : LanguageDef := module_language_view% ((petriSource.toCore.toOption).map (·.language))
+
+/-- The core of the graph presentation, a closed term (`reachability_core`). -/
+def reachability : LanguageDef := module_language_view% ((reachabilitySource.toCore.toOption).map (·.language))
+
+/-- `petri` is the core of the Petri presentation. -/
+theorem petri_core : (petriSource.toCore.toOption).map (·.language) = some petri := by decide +kernel
+
+/-- `reachability` is the core of the graph presentation. -/
+theorem reachability_core : (reachabilitySource.toCore.toOption).map (·.language) = some reachability := by
+  decide +kernel
 
 theorem petri_loaded : petri? = .ok petriSource := by rfl
 theorem reachability_loaded : reachability? = .ok reachabilitySource := by rfl

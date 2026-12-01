@@ -32,29 +32,28 @@ set_option autoImplicit false
 namespace Mettapedia.OSLF.NativeTypes.SortProfiles.SiteInterfaces
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
-open Mettapedia.OSLF.Framework.RedexPosition (fvarNames)
 open Mettapedia.OSLF.Framework.ModalHypercube (HSort)
 open Mettapedia.OSLF.NativeTypes.Generation.Occurrences
 
 /-- Variables shared by the focus and its context. -/
 def indexNames (site : Site) : List String :=
-  ((fvarNames site.focus).filter fun name => (contextNames site.context).contains name).eraseDups
+  ((site.focus.freeFvarNames).filter fun name => (contextNames site.context).contains name).eraseDups
 
 /-- Variables of the target that the source does not mention. -/
 def targetOnlyNames (site : Site) : List String :=
-  ((fvarNames site.rule.right).filter fun name => !(fvarNames site.rule.left).contains name).eraseDups
+  ((site.rule.right.freeFvarNames).filter fun name => !(site.rule.left.freeFvarNames).contains name).eraseDups
 
 /-- Parameters of the focus or the target that the context does not supply. -/
 def ambientNames (site : Site) : List String :=
   (site.hiddenNames ++ targetOnlyNames site).eraseDups
 
 theorem index_names_spec (site : Site) (name : String) :
-    name ∈ indexNames site ↔ name ∈ fvarNames site.focus ∧ name ∈ contextNames site.context := by
+    name ∈ indexNames site ↔ name ∈ site.focus.freeFvarNames ∧ name ∈ contextNames site.context := by
   simp [indexNames, List.mem_filter]
 
 theorem target_only_names_spec (site : Site) (name : String) :
     name ∈ targetOnlyNames site ↔
-      name ∈ fvarNames site.rule.right ∧ name ∉ fvarNames site.rule.left := by
+      name ∈ site.rule.right.freeFvarNames ∧ name ∉ site.rule.left.freeFvarNames := by
   simp [targetOnlyNames, List.mem_filter]
 
 theorem ambient_names_spec (site : Site) (name : String) :
@@ -65,7 +64,7 @@ theorem ambient_names_spec (site : Site) (name : String) :
 theorem context_name_split (site : Site) (name : String) :
     name ∈ contextNames site.context ↔ name ∈ indexNames site ∨ name ∈ site.relyNames := by
   rw [index_names_spec, rely_names_spec]
-  by_cases focus : name ∈ fvarNames site.focus <;> simp [focus]
+  by_cases focus : name ∈ site.focus.freeFvarNames <;> simp [focus]
 
 theorem index_not_rely {site : Site} {name : String} (index : name ∈ indexNames site) :
     name ∉ site.relyNames := by
@@ -74,7 +73,7 @@ theorem index_not_rely {site : Site} {name : String} (index : name ∈ indexName
 
 /-- Every focus variable is an index variable or a hidden (ambient) variable. -/
 theorem focus_name_split (site : Site) (name : String) :
-    name ∈ fvarNames site.focus ↔ name ∈ indexNames site ∨ name ∈ site.hiddenNames := by
+    name ∈ site.focus.freeFvarNames ↔ name ∈ indexNames site ∨ name ∈ site.hiddenNames := by
   rw [index_names_spec, hidden_names_spec]
   by_cases context : name ∈ contextNames site.context <;> simp [context]
 

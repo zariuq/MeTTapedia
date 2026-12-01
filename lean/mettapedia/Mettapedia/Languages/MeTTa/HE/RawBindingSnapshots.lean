@@ -15,7 +15,7 @@ set_option autoImplicit false
 namespace Mettapedia.Languages.MeTTa.HE.RawBindingSnapshots
 
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom GroundedValue)
-open Spec.Eval.Entry (Value)
+open Spec.Eval.Entry (Value Status)
 open RawBindingScopeExit (Frame)
 
 abbrev Result := Value × Frame
@@ -220,6 +220,45 @@ theorem capture_preserves_old_reads {store : Store} {token : GroundedValue} {fra
     (was : Loads store token frame) (word : List Result) : Loads (capture store word).2 token frame := by
   rw [capture_store]
   exact was.append _
+
+/-- The saved atom of a live capture includes its current packet and the
+binding frame taken at entry. Snapshot handles name these payloads in the
+reached history. This is only needed when a child reads its parent atom. -/
+def captureParent (status : Status) (store : Store) (caller : Frame) (word : List Result)
+    (surplus : List Value := []) : Value × Store :=
+  let packed := capture store word
+  (.expression status (.symbol "collapse-bind" :: packed.1 :: (surplus ++ [.grounded (handle packed.2.length)])),
+    packed.2 ++ [caller])
+
+theorem ReadsPacket.append {store : Store} {packet : Value} {word : List Result}
+    (reads : ReadsPacket store packet word) (suffix : Store) : ReadsPacket (store ++ suffix) packet word := by
+  obtain ⟨status,pairs,shape,reads⟩ := reads
+  refine ⟨status,pairs,shape,?_⟩
+  clear shape
+  induction reads with
+  | nil => exact .nil
+  | cons read _ more =>
+    obtain ⟨status,token,shape,loaded⟩ := read
+    exact .cons ⟨status,token,shape,loaded.append suffix⟩ more
+
+theorem capture_parent_exact (status : Status) (store : Store) (caller : Frame) (word : List Result)
+    (surplus : List Value := []) :
+    let parent := captureParent status store caller word surplus
+    ∃ packet token, parent.1 = .expression status (.symbol "collapse-bind" :: packet :: (surplus ++ [.grounded token])) ∧
+      ReadsPacket parent.2 packet (survivors word) ∧ Loads parent.2 token caller := by
+  obtain ⟨pairs,shape,reads⟩ := capture_reads_exact store word
+  have packed : ReadsPacket (capture store word).2 (capture store word).1 (survivors word) :=
+    ⟨.active,pairs,shape,reads⟩
+  exact ⟨_,_,rfl,packed.append [caller],load_latest _ caller⟩
+
+theorem capture_parent_preserves_old_reads {store : Store} {token : GroundedValue} {frame : Frame}
+    (loaded : Loads store token frame) (status : Status) (caller : Frame) (word : List Result)
+    (surplus : List Value := []) :
+    Loads (captureParent status store caller word surplus).2 token frame :=
+  (capture_preserves_old_reads loaded word).append [caller]
+
+#print axioms capture_parent_exact
+#print axioms capture_parent_preserves_old_reads
 
 theorem integer_is_not_a_snapshot (store : Store) (index : Int) (frame : Frame) :
     ¬ Loads store (.int index) frame := by

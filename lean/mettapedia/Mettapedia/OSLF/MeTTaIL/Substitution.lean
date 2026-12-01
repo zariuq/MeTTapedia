@@ -1704,14 +1704,16 @@ theorem lift_free_names (pattern : Pattern) (cutoff shift : Nat) :
   | hbvar index => simp only [Substitution.liftBVars]; split <;> simp only [Pattern.freeFvarNames]
   | hfvar name => rfl
   | happly constructor arguments ih =>
-      simp only [Substitution.liftBVars, Substitution.liftBVarsList_eq_map, Pattern.freeFvarNames, List.flatMap_map]
+      simp only [Substitution.liftBVars, Substitution.liftBVarsList_eq_map, Pattern.freeFvarNames,
+        Pattern.freeFvarNamesList_eq_flatMap, List.flatMap_map]
       exact List.flatMap_congr (fun pattern member => ih pattern member cutoff)
   | hlambda name body ih => simp only [Substitution.liftBVars, Pattern.freeFvarNames, ih]
   | hmultiLambda arity names body ih => simp only [Substitution.liftBVars, Pattern.freeFvarNames, ih]
   | hsubst body replacement ihBody ihReplacement =>
       simp only [Substitution.liftBVars, Pattern.freeFvarNames, ihBody, ihReplacement]
   | hcollection kind elements rest ih =>
-      simp only [Substitution.liftBVars, Substitution.liftBVarsList_eq_map, Pattern.freeFvarNames, List.flatMap_map]
+      simp only [Substitution.liftBVars, Substitution.liftBVarsList_eq_map, Pattern.freeFvarNames,
+        Pattern.freeFvarNamesList_eq_flatMap, List.flatMap_map]
       exact congrArg (· ++ rest.toList) (List.flatMap_congr (fun pattern member => ih pattern member cutoff))
 theorem instantiate_bvar_at_free_within (footprint : List String)
     (depth : Nat) (replacement body : Pattern)
@@ -1731,9 +1733,9 @@ theorem instantiate_bvar_at_free_within (footprint : List String)
         · simp only [Pattern.freeFvarNames, List.not_mem_nil] at occurs
   | hfvar name => simpa only [Substitution.instantiateBVarAt] using original
   | happly constructor arguments ih =>
-      simp only [Pattern.freeFvarNames] at original
+      simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap] at original
       intro name occurs
-      simp only [Substitution.instantiateBVarAt, Pattern.freeFvarNames,
+      simp only [Substitution.instantiateBVarAt, Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap,
         List.flatMap_map, List.mem_flatMap] at occurs
       rcases occurs with ⟨argument, member, occurs⟩
       exact ih argument member depth
@@ -1752,9 +1754,9 @@ theorem instantiate_bvar_at_free_within (footprint : List String)
       · exact ihBody _ (fun free present => original free (List.mem_append_left _ present)) name occurs
       · exact ihValue _ (fun free present => original free (List.mem_append_right _ present)) name occurs
   | hcollection kind elements rest ih =>
-      simp only [Pattern.freeFvarNames] at original
+      simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap] at original
       intro name occurs
-      simp only [Substitution.instantiateBVarAt, Pattern.freeFvarNames,
+      simp only [Substitution.instantiateBVarAt, Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap,
         List.flatMap_map, List.mem_append, List.mem_flatMap] at occurs
       rcases occurs with ⟨element, member, occurs⟩ | occurs
       · exact ih element member depth
@@ -1787,7 +1789,7 @@ theorem ground_free_names (pattern : Pattern) (depth : Nat)
   | hbvar index => simp only [Pattern.freeFvarNames]
   | hfvar name => cases ground
   | happly constructor arguments ih =>
-      simp only [Pattern.freeFvarNames]
+      simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap]
       apply List.flatMap_eq_nil_iff.mpr
       intro argument member
       exact ih argument member depth (ground_list_each depth arguments ground argument member)
@@ -1798,7 +1800,8 @@ theorem ground_free_names (pattern : Pattern) (depth : Nat)
       simp only [Pattern.freeFvarNames, ihBody _ ground.1, ihReplacement _ ground.2, List.append_nil]
   | hcollection kind elements rest ih =>
       simp only [Pattern.isGroundAt, Bool.and_eq_true, Option.isNone_iff_eq_none] at ground
-      simp only [Pattern.freeFvarNames, ground.2, Option.toList_none, List.append_nil]
+      simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, ground.2, Option.toList_none,
+        List.append_nil]
       apply List.flatMap_eq_nil_iff.mpr
       intro element member
       exact ih element member depth (ground_list_each depth elements ground.1 element member)

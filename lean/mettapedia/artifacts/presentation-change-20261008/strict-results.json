@@ -1,0 +1,32 @@
+[
+  {
+    "module": "Mettapedia.GSLT.Core.PresentationChange",
+    "exit_code": 0,
+    "log": "PresentationChange-strict.log"
+  },
+  {
+    "module": "Mettapedia.GSLT.Parsing.GrammarPresentationTransport",
+    "exit_code": 0,
+    "log": "GrammarPresentationTransport-strict.log"
+  },
+  {
+    "module": "Mettapedia.GSLT.LanguageDef.ModuleAlgebra.PresentationTransport",
+    "exit_code": 0,
+    "log": "PresentationTransport-strict.log"
+  },
+  {
+    "module": "Mettapedia.GSLT.LanguageDef.ModuleAlgebra.PresentationTransportControls",
+    "exit_code": 0,
+    "log": "PresentationTransportControls-strict.log"
+  },
+  {
+    "module": "Mettapedia.GSLT.Parsing.EquationAuthoringPilot",
+    "exit_code": 0,
+    "log": "EquationAuthoringPilot-strict.log"
+  },
+  {
+    "module": "Mettapedia.GSLT.LanguageDef.ModuleAlgebra",
+    "exit_code": 0,
+    "log": "ModuleAlgebra-strict.log"
+  }
+]

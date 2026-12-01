@@ -42,11 +42,12 @@ mutual
         (declared name (by simp [Pattern.freeFvarNames])) coherent.fvar rfl)
     | constructor label arguments shapes =>
       simpa only [checkRootProjectionSchema] using vector_projection_arguments shapes coherent.arguments
-        (by simpa only [Pattern.freeFvarNames] using declared)
+        (by simpa only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap] using declared)
     | vector arguments shapes =>
       simpa only [checkRootProjectionSchema,Option.isNone_none,Bool.true_and] using
         vector_projection_arguments shapes coherent.collection_arguments
-          (by simpa only [Pattern.freeFvarNames,Option.toList_none,List.append_nil] using declared)
+          (by simpa only [Pattern.freeFvarNames,Pattern.freeFvarNamesList_eq_flatMap,Option.toList_none,
+                List.append_nil] using declared)
   termination_by sizeOf schema
 
   theorem vector_projection_arguments {rule : RewriteRule} {site : RulePatternSite}

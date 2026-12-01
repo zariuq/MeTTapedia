@@ -1,4 +1,6 @@
 import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawBodies
+import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawSharedEvalFrames
+import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawEquationFixtures
 import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEImportedPullControls
 
 /-!
@@ -57,50 +59,57 @@ private def foreignEquation := equation resolved (code nativeBinder)
 private def home : Space := .ofList [homeEquation]
 private def foreignSpace : Space := .ofList [foreignEquation,foreignProbe]
 
-private def env : WorldEnvironment Bool Unit where
+private def env : Environment Bool Unit where
   view _ label := if label then foreignSpace else home
   services := {contextPayload := address, nativeCall := fun _ _ _ _ _ _ _ _ => False}
   dispatch := {executable := fun _ => False, outcome := fun _ _ _ => False}
   lookup := scopedLookup
+  equations _ label := HELiveRawEquationFixtures.authored
+    (if label then [foreignEquation,foreignProbe] else [homeEquation])
+  classes := fun _ _ => RawBindingReconciliation.structural
 
 private def snapshot : HEImportedSymbolTypes.Snapshot := ⟨⟨⟨home,[]⟩,fun _ => .ofList []⟩,1⟩
-private def casts : CastReads Unit := ⟨TypeSubst,HEImportedPullControls.source,⟨8,10⟩,fun _ => snapshot.read⟩
+private def casts : CastReads Unit := ⟨TypeSubst,HEImportedPullControls.source,⟨8,10⟩,fun _ => snapshot.read,none⟩
 private def bounds := 9
-private def incoming := Bindings.empty.assign route target
 private def routeClass : RawBindingScopeExit.Class := ⟨[route],route,some routeValue⟩
 private def frame : RawBindingScopeExit.Frame := [routeClass]
-private def start : Session Unit Nat := ⟨(),⟨[],0⟩,fun _ => some scope,[]⟩
+private def start : Session Unit Nat := { ambient := (), names := ⟨[],0⟩, parentScope := fun _ => some scope }
 private def root : Value := .expression .active [.symbol "caller"]
-private def outerDemand : ReturnDemand := ⟨root.erase,root,Atom.atomType,[]⟩
+private def outerDemand : ReturnDemand := ⟨root.erase,root,Atom.atomType,[],none⟩
 private def signature : SelectedTypePolicy := ⟨.expression [.symbol "->",Atom.atomType],[],Atom.atomType,rfl⟩
 private def site : Site Bool Nat :=
-  ⟨0,.head ⟨⟨[],scope,.active,.symbol "caller",[],Atom.undefinedType⟩,signature⟩,false,[],[],none⟩
+  ⟨0,.head ⟨⟨[],scope,.active,.symbol "caller",[],Atom.undefinedType⟩,signature⟩,false,[],[],none,none⟩
 private def template (binder : String) : Value := .expression .active [.symbol "return",.var binder]
-private def outerChain : Chain := ⟨"outer",template "outer",scope⟩
+private def outerChain : Chain := ⟨"outer",template "outer",scope,.active⟩
 private def outer : Cursor := ⟨.expression .active [.symbol "evalc",argument,.grounded (address true)],
   scope,[outerChain],.functionResult⟩
 private def outerReceiver : Receiver := .minimal outerDemand outer []
 private def foreignCall := evalCall outerDemand outer argument frame
-private def foreignNames := (HERawEquationEntry.prepare foreignCall incoming foreignSpace start.names).2
-private def afterNamed : Session Unit Nat := {start with names := foreignNames}
+private def foreignTarget := HERawSpaceQuery.queryTarget foreignCall start.names
+private def foreignNames := (IndexedSpaceQuery.allocate
+  (IndexedSpaceQuery.beginQuery foreignTarget.supply foreignTarget.term) nativeBinder).supply
+private def innerScope := evalInvocationScope foreignCall outerReceiver
 private def codeKey := "query-result#0"
-private def codeRecord := Bindings.empty.assign codeKey (code instantiatedBinder)
-private def codeMerged := codeRecord.assign route target
 private def codeFrame : RawBindingScopeExit.Frame := ⟨[codeKey],codeKey,some (.ofAtom (code instantiatedBinder))⟩ :: frame
-private def foreignHit : HERawEquationEntry.Match := ⟨0,code instantiatedBinder,codeMerged⟩
+private def foreignHit : HERawSpaceQuery.Hit := ⟨0,.ofAtom (code instantiatedBinder),codeFrame⟩
+private def afterNamed : Session Unit Nat :=
+  installEvalScopes {start with names := foreignNames} foreignCall outerReceiver
+    (opened site foreignCall outerReceiver (.bodies Atom.undefinedType foreignHit []))
 private def innerDemand := ReturnDemand.ofCall foreignCall foreignCall.range
-private def innerScope := scope ++ scope ++ atomVariables innerDemand.caller
-private def innerChain : Chain := ⟨instantiatedBinder,template instantiatedBinder,innerScope⟩
+private def innerChain : Chain := ⟨instantiatedBinder,template instantiatedBinder,innerScope,.active⟩
 private def inner : Cursor := ⟨.expression .active [.symbol "eval",probe],innerScope,[innerChain],.functionResult⟩
-private def parents : FunctionParents := [(outerDemand,outer)]
+private def invocationFrame : Cursor :=
+  ⟨(HERawFunctionFrames.WrapperFrame.function .active innerScope).savedAtom,innerScope,[],
+    .callResult foreignCall.input start.sharedScopes.length⟩
+private def parents : LocalParents := [(innerDemand,invocationFrame),(outerDemand,outer)]
 private def homeReceiver : Receiver := .minimal innerDemand inner parents
 private def homeCall := evalCall innerDemand inner probe frame
-private def homeNames := (HERawEquationEntry.prepare homeCall incoming home afterNamed.names).2
+private def homeTarget := HERawSpaceQuery.queryTarget homeCall afterNamed.names
+private def homeNames := (IndexedSpaceQuery.beginQuery homeTarget.supply homeTarget.term).supply
 private def afterCurrent : Session Unit Nat := {afterNamed with names := homeNames}
-private def valueKey := "query-result#3"
-private def homeMerged := (Bindings.empty.assign valueKey fromHere.erase).assign route target
+private def valueKey := "query-result#2"
 private def homeFrame : RawBindingScopeExit.Frame := ⟨[valueKey],valueKey,some fromHere⟩ :: frame
-private def homeHit : HERawEquationEntry.Match := ⟨0,fromHere.erase,homeMerged⟩
+private def homeHit : HERawSpaceQuery.Hit := ⟨0,fromHere,homeFrame⟩
 private def homeDemand := ReturnDemand.ofCall homeCall homeCall.range
 private def completed : Value := .expression .active [.symbol "return",fromHere]
 private def innerDone : Cursor := ⟨completed,innerScope ++ innerScope,[],.functionResult⟩
@@ -113,112 +122,69 @@ private theorem identifies_foreign : Identifies address (address true) true := b
   | false => exact ((by decide : address false ≠ address true) matchesToken).elim
   | true => rfl
 
-private theorem input_classes : Presents incoming frame := by
-  have graph : RawBindingReadout.ofRecord incoming = RawBindingScopeExit.graph frame := by cbv
-  refine ⟨by decide +kernel,?_,fun name => congrArg (List.lookup name) graph⟩
-  intro group found
-  rcases List.mem_singleton.mp found with rfl
-  exact ⟨by decide +kernel,by decide +kernel⟩
-
-private theorem code_classes : Presents codeMerged codeFrame := by
-  have graph : RawBindingReadout.ofRecord codeMerged = RawBindingScopeExit.graph codeFrame := by cbv
-  refine ⟨by decide +kernel,?_,fun name => congrArg (List.lookup name) graph⟩
-  intro group found
-  simp only [codeFrame,frame,List.mem_cons,List.not_mem_nil,or_false] at found
-  rcases found with rfl | rfl <;> exact ⟨by decide +kernel,by decide +kernel⟩
-
-private theorem home_classes : Presents homeMerged homeFrame := by
-  have graph : RawBindingReadout.ofRecord homeMerged = RawBindingScopeExit.graph homeFrame := by cbv
-  refine ⟨by decide +kernel,?_,fun name => congrArg (List.lookup name) graph⟩
-  intro group found
-  simp only [homeFrame,frame,List.mem_cons,List.not_mem_nil,or_false] at found
-  rcases found with rfl | rfl <;> exact ⟨by decide +kernel,by decide +kernel⟩
-
 theorem binding_read_can_enable_lookup :
     refusesQuery argument.erase = true ∧ foreignCall.input.erase = resolved ∧
       refusesQuery foreignCall.input.erase = false := by cbv
 
-private def namedInput :=
-  HERawEquationEntry.inputData foreignCall resolved incoming foreignSpace start.names
-private def namedPattern := equation resolved (.var codeKey)
-private def namedRow := equation resolved (code instantiatedBinder)
-private def namedPlan := HERawEquationEntry.queryRows namedPattern codeKey incoming [(namedRow,0),(foreignProbe,1)]
+private def foreignOffer : OrderedSpaceReads.Offer :=
+  ⟨0,[RawBindingReconciliation.newlyAssigned codeKey (.ofAtom (code instantiatedBinder))]⟩
 
-private theorem named_plan :
-    (HERawEquationEntry.prepare foreignCall incoming foreignSpace start.names).1 = namedPlan := by
-  rw [HERawEquationEntry.prepare,binding_read_can_enable_lookup.2.1]
-  change HERawEquationEntry.queryRows namedInput.query namedInput.output incoming namedInput.rows = _
-  rw [show namedInput.query = namedPattern from by cbv, show namedInput.output = codeKey from by cbv,
-    show namedInput.rows = [(namedRow,0),(foreignProbe,1)] from by cbv]
-  rfl
+set_option maxHeartbeats 5000000 in
+private theorem named_space_reply :
+    env.equations () true RawBindingReconciliation.structural bounds foreignTarget = some ([foreignOffer],foreignNames) := by cbv
 
-private theorem named_match : evalMatch bounds (.atoms namedPattern namedRow) = [codeRecord] := by cbv
-private theorem named_match_covered : matchCovered bounds (.atoms namedPattern namedRow) = true := by cbv
-private theorem named_miss : evalMatch bounds (.atoms namedPattern foreignProbe) = [] := by cbv
-private theorem named_miss_covered : matchCovered bounds (.atoms namedPattern foreignProbe) = true := by cbv
-private theorem code_merge : evalMatch bounds (.merge codeRecord incoming) = [codeMerged] := by cbv
-private theorem code_merge_covered : matchCovered bounds (.merge codeRecord incoming) = true := by cbv
-private theorem code_finished : HERawEquationEntry.finish codeKey 0 codeMerged = some foreignHit := by
-  have value : HERawEquationEntry.resolveOutput codeMerged codeKey = some (code instantiatedBinder) := by
-    unfold HERawEquationEntry.resolveOutput
+private theorem one_body_after_merge {called : Call} {query : OrderedSpaceReads.QueryTarget}
+    {offer : OrderedSpaceReads.Offer} {merged : RawBindingScopeExit.Frame} {hit : HERawSpaceQuery.Hit}
+    (joined : RawBindingReconciliation.evaluate RawBindingReconciliation.structural bounds (.merge offer.frame called.frame) =
+      some [merged])
+    (finished : HERawSpaceQuery.finish query.output offer.position merged = some hit) :
+    HERawSpaceQuery.receive RawBindingReconciliation.structural bounds called query (some [offer]) =
+      some (.bodies called.range hit []) := by
+  have captured : HERawSpaceQuery.capture RawBindingReconciliation.structural bounds called.frame query.output (some [offer]) =
+      some [hit] := by
+    refine (HERawSpaceQuery.capture_exact _ _ _ _ _ _).mpr ⟨[offer],rfl,?_⟩
+    simp [RawBindingReconciliation.collectWords,joined,finished]
+  simp [HERawSpaceQuery.receive,HERawSpaceQuery.afterQuery,captured]
+
+private theorem one_body_with_supply {called : Call} {query : OrderedSpaceReads.QueryTarget}
+    {offer : OrderedSpaceReads.Offer} {merged : RawBindingScopeExit.Frame} {hit : HERawSpaceQuery.Hit}
+    {supply : TypeReadSupply.Supply}
+    (joined : RawBindingReconciliation.evaluate RawBindingReconciliation.structural bounds (.merge offer.frame called.frame) =
+      some [merged])
+    (finished : HERawSpaceQuery.finish query.output offer.position merged = some hit)
+    (kept : (IndexedSpaceQuery.reserveRead ⟨[],supply⟩ (.merge offer.frame called.frame) (some [merged])).supply = supply) :
+    HERawSpaceQuery.receiveAfter RawBindingReconciliation.structural bounds called query [offer] supply =
+      some (.bodies called.range hit [],supply) := by
+  apply (HERawSpaceQuery.receiveAfter_exact _ _ _ _ _ _ _ _).mpr
+  refine ⟨one_body_after_merge joined finished,?_⟩
+  have trace : (run (RawBindingReconciliation.evaluate RawBindingReconciliation.structural bounds)
+      (HERawSpaceQuery.prepare called.frame query.output [offer])).reads = [(.merge offer.frame called.frame,some [merged])] := by
+    simp [HERawSpaceQuery.prepare, RawBindingReconciliation.traverseWord, RawBindingReconciliation.continueWith,
+      RawBindingReconciliation.ask, run_bind, run_map, run, joined]
+  rw [trace]
+  exact kept.symm
+
+private theorem code_finishes : HERawSpaceQuery.finish codeKey 0 codeFrame = some foreignHit := by
+  apply (HERawSpaceQuery.finish_exact _ _ _ _).mpr
+  refine ⟨.ofAtom (code instantiatedBinder),?_,?_,rfl⟩
+  · apply (RawBindingReadout.resolves_iff ..).mpr
     rw [RawBindingReadout.resolve_unfold]
     cbv
-  have noLoop : codeMerged.hasLoop = false := by cbv
-  simp [HERawEquationEntry.finish,value,noLoop,foreignHit]
+  · cbv
 
 private theorem named_query :
-    HERawEquationEntry.Enter foreignCall foreignSpace start.names bounds
-      (.bodies Atom.undefinedType [foreignHit]) foreignNames := by
-  change HERawEquationEntry.Enter foreignCall foreignSpace start.names bounds
-    (HERawEquationEntry.afterQuery foreignCall [foreignHit]) foreignNames
-  apply HERawEquationEntry.Enter.opened (incoming := incoming) input_classes
-  have covered : MatchDepth.queryCovered bounds namedPlan = true := by
-    simp [namedPlan,HERawEquationEntry.queryRows,flatTraverse,MatchDepth.queryCovered,run_bind,run_map,run,
-      named_match,named_miss,named_match_covered,named_miss_covered,code_merge,code_merge_covered]
-  have ran : (run (evalMatch bounds) namedPlan).answer = [foreignHit] := by
-    simp [namedPlan,HERawEquationEntry.queryRows,flatTraverse,run_bind,run_map,run,
-      named_match,named_miss,code_merge,code_finished]
-  exact HERawEquationEntry.preparedCapture named_plan covered ran
-
-private def currentInput :=
-  HERawEquationEntry.inputData homeCall probe.erase incoming home afterNamed.names
-private def homePattern := equation probe.erase (.var valueKey)
-private def homePlan := HERawEquationEntry.queryRows homePattern valueKey incoming [(homeEquation,0)]
-private def homeRecord := Bindings.empty.assign valueKey fromHere.erase
-
-private theorem current_plan :
-    (HERawEquationEntry.prepare homeCall incoming home afterNamed.names).1 = homePlan := by
-  rw [HERawEquationEntry.prepare, show homeCall.input.erase = probe.erase from by cbv]
-  change HERawEquationEntry.queryRows currentInput.query currentInput.output incoming currentInput.rows = _
-  rw [show currentInput.query = homePattern from by cbv, show currentInput.output = valueKey from by cbv,
-    show currentInput.rows = [(homeEquation,0)] from by cbv]
-  rfl
-
-private theorem current_match : evalMatch bounds (.atoms homePattern homeEquation) = [homeRecord] := by cbv
-private theorem current_match_covered : matchCovered bounds (.atoms homePattern homeEquation) = true := by cbv
-private theorem current_merge : evalMatch bounds (.merge homeRecord incoming) = [homeMerged] := by cbv
-private theorem current_merge_covered : matchCovered bounds (.merge homeRecord incoming) = true := by cbv
-private theorem current_finished : HERawEquationEntry.finish valueKey 0 homeMerged = some homeHit := by
-  have value : HERawEquationEntry.resolveOutput homeMerged valueKey = some fromHere.erase := by
-    unfold HERawEquationEntry.resolveOutput
-    rw [RawBindingReadout.resolve_unfold]
-    cbv
-  have noLoop : homeMerged.hasLoop = false := by cbv
-  simp [HERawEquationEntry.finish,value,noLoop,homeHit]
+    env.readEquation start true bounds foreignCall = some (.bodies Atom.undefinedType foreignHit [],foreignNames) := by
+  apply (HERawSpaceQuery.dispatchFrom_exact _ _ _ _ _ _ _).mpr
+  refine ⟨[foreignOffer],foreignNames,named_space_reply,?_⟩
+  apply one_body_with_supply (merged := codeFrame)
+  · cbv
+  · change HERawSpaceQuery.finish foreignTarget.output 0 codeFrame = some foreignHit
+    rw [show foreignTarget.output = codeKey from by cbv]
+    exact code_finishes
+  · cbv
 
 private theorem current_query :
-    HERawEquationEntry.Enter homeCall home afterNamed.names bounds
-      (.bodies Atom.undefinedType [homeHit]) homeNames := by
-  change HERawEquationEntry.Enter homeCall home afterNamed.names bounds
-    (HERawEquationEntry.afterQuery homeCall [homeHit]) homeNames
-  apply HERawEquationEntry.Enter.opened (incoming := incoming) input_classes
-  have covered : MatchDepth.queryCovered bounds homePlan = true := by
-    simp [homePlan,HERawEquationEntry.queryRows,flatTraverse,MatchDepth.queryCovered,run_bind,run_map,run,
-      current_match,current_match_covered,current_merge,current_merge_covered]
-  have ran : (run (evalMatch bounds) homePlan).answer = [homeHit] := by
-    simp [homePlan,HERawEquationEntry.queryRows,flatTraverse,run_bind,run_map,run,
-      current_match,current_merge,current_finished]
-  exact HERawEquationEntry.preparedCapture current_plan covered ran
+    env.readEquation afterNamed false bounds homeCall = some (.bodies Atom.undefinedType homeHit [],homeNames) := by cbv
 
 private abbrev State := Session Unit Nat
 private abbrev Task := Work Bool Nat
@@ -247,44 +213,30 @@ theorem named_query_does_not_change_a_functions_current_context : Path starts en
   have requestForeign : Step starts (pending start namedRequest) :=
     move (Instruction.functionInvoke (.evalc identifies_foreign))
   have forForeign : Step (pending start namedRequest)
-      (pending afterNamed (.equationResult site innerDemand foreignHit outerReceiver)) := by
+      (pending afterNamed (.functionBody site innerDemand inner frame parents)) := by
     apply move
     refine Instruction.query (env := env) (policy := .ready) (casts := fun _ => casts) (bounds := bounds)
       (site := site) (call := foreignCall) (receiver := outerReceiver) (targetSpace := .named true)
-      (before := start) (decision := .bodies Atom.undefinedType [foreignHit])
-      True.intro ?_ binding_read_can_enable_lookup.2.2 named_query
-    rw [binding_read_can_enable_lookup.2.1]
-    simp [NonGroundedCallRel,Spec.Eval.Minimal.HostCall,Spec.Eval.Minimal.embeddedInstruction,resolved,env]
-  have seeCode : Step (pending afterNamed (.equationResult site innerDemand foreignHit outerReceiver))
-      (pending afterNamed (.produced site outerReceiver innerDemand .emitted (.ofAtom (code instantiatedBinder)) codeFrame)) :=
-    move (Instruction.equationResult code_classes)
-  have enterBody : Step (pending afterNamed (.produced site outerReceiver innerDemand .emitted
-      (.ofAtom (code instantiatedBinder)) codeFrame))
-      (pending afterNamed (.functionBody site innerDemand inner frame parents)) := by
-    apply move
-    refine Instruction.emittedFunction (env := env) (policy := .ready) (casts := fun _ => casts) (bounds := bounds)
-      (site := site) (receiver := outerReceiver) (demand := innerDemand) (before := afterNamed)
-      (frame := codeFrame) (status := .active) (bodyStatus := .active)
-      (children := [.symbol "chain",inner.atom,.var instantiatedBinder,template instantiatedBinder])
-      (visible := scope) (cursor := inner) (leaf := inner.atom) (kept := frame)
-      (schedule := ⟨[codeKey,route],[⟨codeKey,[]⟩]⟩) (by cbv) rfl (by cbv)
-      ((RawBindingScopeExit.exit_exact ..).mpr (by cbv))
+      (before := start) (entered := ⟨site,outerReceiver,start,true⟩) (decision := .bodies Atom.undefinedType foreignHit [])
+      True.intro ?_ binding_read_can_enable_lookup.2.2 rfl named_query ?_
+    · rw [binding_read_can_enable_lookup.2.1]
+      simp [NonGroundedCallRel,Spec.Eval.Minimal.HostCall,Spec.Eval.Minimal.embeddedInstruction,resolved,env]
+    · exact .cons (PreparesEvalOffer.function (activation := ⟨.pending inner.atom,innerDemand,inner,parents⟩)
+        (schedule := ⟨[codeKey,route],[⟨codeKey,[]⟩]⟩) (by cbv) (by cbv)
+        ((RawBindingScopeExit.exit_exact ..).mpr (by cbv))) .nil
   have requestHome : Step (pending afterNamed (.functionBody site innerDemand inner frame parents))
       (pending afterNamed currentRequest) := move (Instruction.functionInvoke .eval)
   have forHome : Step (pending afterNamed currentRequest)
       (pending afterCurrent (.equationResult site homeDemand homeHit homeReceiver)) := by
     apply move
-    refine Instruction.query (env := env) (policy := .ready) (casts := fun _ => casts) (bounds := bounds)
+    refine Instruction.queryPlain (env := env) (policy := .ready) (casts := fun _ => casts) (bounds := bounds)
       (site := site) (call := homeCall) (receiver := homeReceiver) (targetSpace := .current)
-      (before := afterNamed) (decision := .bodies Atom.undefinedType [homeHit]) True.intro ?_ (by cbv) current_query
+      (before := afterNamed) (decision := .bodies Atom.undefinedType homeHit []) True.intro ?_ (by cbv) rfl current_query (by cbv)
     rw [show homeCall.input.erase = .symbol "probe" from by cbv]
     simp [NonGroundedCallRel,Spec.Eval.Minimal.HostCall,Spec.Eval.Minimal.embeddedInstruction]
   have seeValue : Step (pending afterCurrent (.equationResult site homeDemand homeHit homeReceiver))
-      (pending afterCurrent (.produced site homeReceiver homeDemand .emitted fromHere homeFrame)) := by
-    have raw := Instruction.equationResult (env := env) (policy := .ready) (casts := fun _ => casts) (bounds := bounds)
-      (site := site) (demand := homeDemand) (work := homeHit) (receiver := homeReceiver) (before := afterCurrent) home_classes
-    rw [show Value.ofAtom homeHit.result = fromHere from by cbv] at raw
-    exact move raw
+      (pending afterCurrent (.produced site homeReceiver homeDemand .emitted fromHere homeFrame)) :=
+    move Instruction.equationResult
   have receiveValue : Step (pending afterCurrent (.produced site homeReceiver homeDemand .emitted fromHere homeFrame))
       (pending afterCurrent (.functionValue site innerDemand inner fromHere homeFrame parents)) :=
     move (Instruction.emittedValue (by simp [functionHead,fromHere,Value.erase]))
@@ -292,28 +244,39 @@ theorem named_query_does_not_change_a_functions_current_context : Path starts en
       (pending afterCurrent (.functionChild site innerDemand inner fromHere frame parents)) :=
     move (Instruction.functionValue (schedule := ⟨[valueKey,route],[⟨valueKey,[]⟩]⟩)
       ((RawBindingScopeExit.exit_exact ..).mpr (by cbv)))
-  have beforeChaining := (((((((((Relation.ReflTransGen.single requestForeign).tail forForeign).tail seeCode).tail enterBody).tail requestHome).tail forHome).tail seeValue).tail receiveValue).tail projectValue)
+  have beforeChaining := ((((((Relation.ReflTransGen.single requestForeign).tail forForeign).tail requestHome).tail
+    forHome).tail seeValue).tail receiveValue).tail projectValue
   have innerInstalls : Step (pending afterCurrent (.functionChild site innerDemand inner fromHere frame parents))
       (pending afterCurrent (.functionBody site innerDemand innerDone frame parents)) :=
-    move (Instruction.chainNext (chain := innerChain) (remaining := []) rfl (by cbv))
+    move (Instruction.chainNext (chain := innerChain) (remaining := [])
+      (activation := ⟨.pending innerDone.atom,innerDemand,innerDone,parents⟩) rfl (by cbv))
   have innerEnds : Step (pending afterCurrent (.functionBody site innerDemand innerDone frame parents))
       (pending afterCurrent (.functionChild site innerDemand innerDone completed frame parents)) :=
-    move (Instruction.bodyTerminal (schedule := ⟨scope,[]⟩) (by cbv) ((RawBindingScopeExit.exit_exact ..).mpr (by cbv)))
-  have resumesOuter : Step (pending afterCurrent (.functionChild site innerDemand innerDone completed frame parents))
+    move (Instruction.bodyTerminal (schedule := ⟨scope,[]⟩) (body_depth_unbounded ..) (by cbv) ((RawBindingScopeExit.exit_exact ..).mpr (by cbv)))
+  have leavesFunction : Step (pending afterCurrent (.functionChild site innerDemand innerDone completed frame parents))
+      (pending afterCurrent (.functionValue site innerDemand invocationFrame fromHere frame [(outerDemand,outer)])) :=
+    move (Instruction.frameDoneInside rfl rfl (ReturnDemand.complete_returns_without_reading_again _ _ _))
+  have readsInvocation : Step (pending afterCurrent (.functionValue site innerDemand invocationFrame fromHere frame [(outerDemand,outer)]))
+      (pending afterCurrent (.functionChild site innerDemand invocationFrame fromHere frame [(outerDemand,outer)])) :=
+    move (Instruction.functionValue (schedule := ⟨scope,[]⟩)
+      (exit_through_reached_eval_scope (scope := innerScope) rfl (by cbv)
+        ((RawBindingScopeExit.exit_exact ..).mpr (by cbv))))
+  have resumesOuter : Step (pending afterCurrent (.functionChild site innerDemand invocationFrame fromHere frame [(outerDemand,outer)]))
       (pending afterCurrent (.functionValue site outerDemand outer fromHere frame)) :=
-    move (Instruction.functionDoneInside rfl rfl (HERawFunctionFrames.complete_returns_without_reading_again _ _ _))
+    move (Instruction.frameDoneInside rfl rfl rfl)
   have outerSeesValue : Step (pending afterCurrent (.functionValue site outerDemand outer fromHere frame))
       (pending afterCurrent (.functionChild site outerDemand outer fromHere frame)) :=
     move (Instruction.functionValue (schedule := ⟨scope,[]⟩) ((RawBindingScopeExit.exit_exact ..).mpr (by cbv)))
   have outerInstalls : Step (pending afterCurrent (.functionChild site outerDemand outer fromHere frame))
       (pending afterCurrent (.functionBody site outerDemand outerDone frame)) :=
-    move (Instruction.chainNext (chain := outerChain) (remaining := []) rfl (by cbv))
+    move (Instruction.chainNext (chain := outerChain) (remaining := [])
+      (activation := ⟨.pending outerDone.atom,outerDemand,outerDone,[]⟩) rfl (by cbv))
   have outerReturns : Step (pending afterCurrent (.functionBody site outerDemand outerDone frame))
       (pending afterCurrent (.functionChild site outerDemand outerDone completed frame)) :=
-    move (Instruction.bodyTerminal (schedule := ⟨scope,[]⟩) (by cbv) ((RawBindingScopeExit.exit_exact ..).mpr (by cbv)))
+    move (Instruction.bodyTerminal (schedule := ⟨scope,[]⟩) (body_depth_unbounded ..) (by cbv) ((RawBindingScopeExit.exit_exact ..).mpr (by cbv)))
   have reachesType : Step (pending afterCurrent (.functionChild site outerDemand outerDone completed frame))
       (pending afterCurrent (.returned site outerDemand fromHere frame)) :=
-    move (Instruction.functionDone rfl rfl (HERawFunctionFrames.complete_returns_without_reading_again _ _ _))
+    move (Instruction.frameDone rfl rfl (ReturnDemand.complete_returns_without_reading_again _ _ _))
   have acceptsType : Step (pending afterCurrent (.returned site outerDemand fromHere frame))
       (pending afterCurrent (.entry site outerDemand fromHere frame)) := by
     have raw := Instruction.projectReturn (env := env) (policy := .ready) (casts := fun _ => casts) (bounds := bounds)
@@ -324,7 +287,9 @@ theorem named_query_does_not_change_a_functions_current_context : Path starts en
     exact move raw
   have published : Step (pending afterCurrent (.entry site outerDemand fromHere frame)) ends :=
     emit (Instruction.deliver (Spec.Eval.Entry.atom_demand _ _ _))
-  exact (((((((((beforeChaining.tail innerInstalls).tail innerEnds).tail resumesOuter).tail outerSeesValue).tail outerInstalls).tail outerReturns).tail reachesType).tail acceptsType).tail published)
+  have returned := (((beforeChaining.tail innerInstalls).tail innerEnds).tail leavesFunction).tail readsInvocation
+  exact (((((((returned.tail resumesOuter).tail outerSeesValue).tail outerInstalls).tail outerReturns).tail
+    reachesType).tail acceptsType).tail published)
 
 theorem the_named_query_fires_but_the_current_answer_publishes :
     ∃ (first last : Fired (ScheduledAlternatives.machine Unit instruction)) (path : Quiver.Path first last),
@@ -334,66 +299,55 @@ theorem the_named_query_fires_but_the_current_answer_publishes :
   ScheduledAlternatives.source_run_fires Unit named_query_does_not_change_a_functions_current_context
 
 private def unresolved : Call := {foreignCall with frame := []}
-private def unresolvedInput :=
-  HERawEquationEntry.inputData unresolved argument.erase Bindings.empty foreignSpace start.names
-private def variablePattern := equation argument.erase (.var codeKey)
-private def variablePlan :=
-  HERawEquationEntry.queryRows variablePattern codeKey Bindings.empty [(namedRow,0),(foreignProbe,1)]
-private def variableRecord := incoming.assign codeKey (code instantiatedBinder)
-private def variableHit : HERawEquationEntry.Match := ⟨0,code instantiatedBinder,variableRecord⟩
 
-private theorem variable_plan :
-    (HERawEquationEntry.prepare unresolved Bindings.empty foreignSpace start.names).1 = variablePlan := by
-  rw [HERawEquationEntry.prepare, show unresolved.input.erase = argument.erase from by cbv]
-  change HERawEquationEntry.queryRows unresolvedInput.query unresolvedInput.output Bindings.empty unresolvedInput.rows = _
-  rw [show unresolvedInput.query = variablePattern from by cbv, show unresolvedInput.output = codeKey from by cbv,
-    show unresolvedInput.rows = [(namedRow,0),(foreignProbe,1)] from by cbv]
-  rfl
+private def unresolvedTarget := HERawSpaceQuery.queryTarget unresolved start.names
+private def unresolvedNames := (IndexedSpaceQuery.allocate
+  (IndexedSpaceQuery.beginQuery unresolvedTarget.supply unresolvedTarget.term) nativeBinder).supply
+private def unresolvedOffer : OrderedSpaceReads.Offer :=
+  ⟨0,routeClass :: foreignOffer.frame⟩
+private def unresolvedHit : HERawSpaceQuery.Hit := ⟨0,foreignHit.result,unresolvedOffer.frame⟩
+private def refused := enterTypedEvalc env site true start scope unresolved
 
-private theorem variable_match : evalMatch bounds (.atoms variablePattern namedRow) = [variableRecord] := by cbv
-private theorem variable_match_covered : matchCovered bounds (.atoms variablePattern namedRow) = true := by cbv
-private theorem variable_miss : evalMatch bounds (.atoms variablePattern foreignProbe) = [] := by cbv
-private theorem variable_miss_covered : matchCovered bounds (.atoms variablePattern foreignProbe) = true := by cbv
-private theorem variable_merge : evalMatch bounds (.merge variableRecord Bindings.empty) = [variableRecord] := by cbv
-private theorem variable_merge_covered : matchCovered bounds (.merge variableRecord Bindings.empty) = true := by cbv
-private theorem variable_finished : HERawEquationEntry.finish codeKey 0 variableRecord = some variableHit := by
-  have value : HERawEquationEntry.resolveOutput variableRecord codeKey = some (code instantiatedBinder) := by
-    unfold HERawEquationEntry.resolveOutput
-    rw [RawBindingReadout.resolve_unfold]
-    cbv
-  have noLoop : variableRecord.hasLoop = false := by cbv
-  simp [HERawEquationEntry.finish,value,noLoop,variableHit]
+set_option maxHeartbeats 5000000 in
+private theorem unrestricted_space_reply :
+    env.equations () true RawBindingReconciliation.structural bounds unresolvedTarget = some ([unresolvedOffer],unresolvedNames) := by cbv
 
-private theorem variable_capture :
-    HERawEquationEntry.capture unresolved Bindings.empty foreignSpace start.names bounds =
-      some ([variableHit], (HERawEquationEntry.prepare unresolved Bindings.empty foreignSpace start.names).2) := by
-  apply HERawEquationEntry.preparedCapture variable_plan
-  · simp [variablePlan,HERawEquationEntry.queryRows,flatTraverse,MatchDepth.queryCovered,run_bind,run_map,run,
-      variable_match,variable_miss,variable_match_covered,variable_miss_covered,variable_merge,variable_merge_covered]
-  · simp [variablePlan,HERawEquationEntry.queryRows,flatTraverse,run_bind,run_map,run,
-      variable_match,variable_miss,variable_merge,variable_finished]
+private theorem unrestricted_query : env.readEquation start true bounds unresolved =
+    some (.bodies Atom.undefinedType unresolvedHit [],unresolvedNames) := by
+  apply (HERawSpaceQuery.dispatchFrom_exact _ _ _ _ _ _ _).mpr
+  refine ⟨[unresolvedOffer],unresolvedNames,unrestricted_space_reply,?_⟩
+  apply one_body_with_supply (merged := unresolvedOffer.frame)
+  · cbv
+  · change HERawSpaceQuery.finish unresolvedTarget.output 0 unresolvedOffer.frame = some unresolvedHit
+    rw [show unresolvedTarget.output = codeKey from by cbv]
+    apply (HERawSpaceQuery.finish_exact _ _ _ _).mpr
+    refine ⟨foreignHit.result,?_,?_,rfl⟩
+    · apply (RawBindingReadout.resolves_iff ..).mpr
+      rw [RawBindingReadout.resolve_unfold]
+      cbv
+    · cbv
+  · cbv
 
 /-- The absent binding is not evidence that the space has no matching
 definition. A raw unification query could match, but the default
 interpreter refuses to issue it on an unresolved variable operator. -/
 theorem unresolved_operator_refuses_even_if_a_definition_could_match :
-    (HERawEquationEntry.capture unresolved Bindings.empty foreignSpace start.names bounds).map
-      (fun answer => answer.1.length) = some 1 ∧
+    (env.readEquation start true bounds unresolved).map (fun (decision,_) => match decision with
+      | .unchanged _ => 0
+      | .bodies _ _ rest => 1 + rest.length) = some 1 ∧
     instruction (.invoke site unresolved .typed (.named true)) start
-      [.pending (.returnValue site argument [])] start := by
-  refine ⟨by rw [variable_capture]; rfl,?_⟩
+      [.pending (terminalResult refused.site unresolved (.ofAtom Atom.notReducible) refused.receiver)] refused.state := by
+  refine ⟨by rw [unrestricted_query]; rfl,?_⟩
   have eligible : NonGroundedCallRel env.dispatch unresolved.input.erase := by
     rw [show unresolved.input.erase = argument.erase from by cbv]
     simp [NonGroundedCallRel,Spec.Eval.Minimal.HostCall,Spec.Eval.Minimal.embeddedInstruction,argument,Value.erase,env]
   have safe : Receiver.mayInvoke unresolved.reduced .typed := by
     change ¬IsErrorRel argument.erase
     simp [argument,Value.erase,IsErrorRel]
-  have step := Instruction.variableRefusal (env := env) (policy := .ready) (casts := fun _ => casts) (bounds := bounds)
+  exact Instruction.variableRefusal
+    (env := env) (policy := .ready) (casts := fun _ => casts) (bounds := bounds)
     (site := site) (call := unresolved) (receiver := .typed) (targetSpace := .named true) (before := start)
-    safe eligible (by cbv)
-  change instruction (.invoke site unresolved .typed (.named true)) start
-    [.pending (.returnValue site unresolved.reduced unresolved.frame)] start
-  simpa only [terminalResult,Value.erase_ofAtom,if_true] using step
+    (entered := refused) safe eligible (by cbv) rfl
 
 theorem a_variable_atom_or_argument_is_not_a_variable_operation (name : String) :
     refusesQuery (.var name) = false ∧ refusesQuery (.expression [.symbol "f",.var name]) = false :=

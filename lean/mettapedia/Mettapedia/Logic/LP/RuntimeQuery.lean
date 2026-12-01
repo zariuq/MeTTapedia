@@ -2,6 +2,7 @@ import Mettapedia.Logic.LP.RuntimeMaterialize
 import Mettapedia.Logic.LP.RuntimeClauseEntry
 import Mettapedia.Logic.LP.RuntimeException
 import Mettapedia.Logic.LP.RuntimeTermHash
+import Mettapedia.Logic.LP.RuntimeTermAcyclic
 import Mettapedia.Machines.ScopedCommit
 
 /-!
@@ -74,6 +75,7 @@ inductive QueryError where
   | termVariantBudgetExhausted
   | termGroundBudgetExhausted
   | termListBudgetExhausted
+  | termAcyclicBudgetExhausted
   | termVariablesBudgetExhausted
   | numberVariablesBudgetExhausted
   | numberVariablesStartUnbound
@@ -992,12 +994,12 @@ structure ClauseEncoding (σ : LPSignature) where
   expose a constructor for values in this image. -/
   referenceConstant : Nat → σ.constants
 
-/-- Whether a term test inspects only the dereferenced root or traverses the
-reachable graph looking for an unbound variable. -/
+/-- Which read-only observation a term test makes of the reached heap. -/
 inductive TermTestMode (σ : LPSignature) where
   | shallow
   | ground
   | properList (encoding : CollectionEncoding σ)
+  | acyclic (expected : Bool)
 
 /-- A read-only predicate on canonical heap terms.  A language realization may
 classify its own constant payloads or select the engine-owned ground traversal,
@@ -1048,7 +1050,35 @@ def isProperList (encoding : CollectionEncoding σ) : TermTest σ where
   acceptsConstant _ := false
   acceptsApplication := false
 
+def acyclic (expected : Bool) : TermTest σ where
+  mode := .acyclic expected
+  acceptsVariable := false
+  acceptsConstant _ := false
+  acceptsApplication := false
+
 end TermTest
+
+/-- Inspect the graph, not its finite readback. A corrupt address or an
+unfinished scan is neither a finite tree nor a cycle witness. -/
+def termAcyclic {σ : LPSignature} (heap : Heap σ.scoped) (root : Addr) : Except QueryError Bool :=
+  match RuntimeTermAcyclic.check heap root with
+  | .clear => .ok true
+  | .cycle _ => .ok false
+  | .badAddress address => .error (.memory (.invalidAddress address))
+  | .depthLimit => .error .termAcyclicBudgetExhausted
+
+theorem termAcyclic_true_iff {σ : LPSignature} (heap : Heap σ.scoped) (root : Addr) :
+    termAcyclic heap root = .ok true ↔ RuntimeTermAcyclic.Clear heap [] root := by
+  rw [← RuntimeTermAcyclic.check_clear_iff]
+  unfold termAcyclic
+  cases RuntimeTermAcyclic.check heap root <;> simp
+
+theorem termAcyclic_false_iff {σ : LPSignature} (heap : Heap σ.scoped) (root : Addr)
+    (formed : heap.WellFormed) (live : root < heap.size) :
+    termAcyclic heap root = .ok false ↔ ∃ loop, RuntimeTermAcyclic.BackEdge heap [] root loop := by
+  rw [← RuntimeTermAcyclic.check_cycle_iff heap root formed live]
+  unfold termAcyclic
+  cases RuntimeTermAcyclic.check heap root <;> simp
 
 /-! ## Read-only groundness -/
 
@@ -3841,6 +3871,13 @@ def termTestStep {σ : LPSignature}
     (address : Addr) (test : TermTest σ) (rest : List Instruction) :
     StepResultCore σ Instruction SourceClause :=
   match test.mode with
+  | .acyclic expected =>
+      match termAcyclic state.memory.heap address with
+      | .error error => failWith state error
+      | .ok actual =>
+          if actual == expected then
+            .next { state with control := { state.control with current := rest } } none
+          else .next { state with phase := .backtrack } none
   | .properList encoding =>
       match termProperList encoding state.memory.heap address with
       | .error error => failWith state error

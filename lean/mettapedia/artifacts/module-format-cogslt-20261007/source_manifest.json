@@ -1,0 +1,31 @@
+{
+  "new_sources": {
+    "Mettapedia/GSLT/LanguageDef/ModuleFormat/Authoring.lean": "1c6065eb1dcfad344bbd09bec151dda87df517558b83496b534778574d139157",
+    "Mettapedia/GSLT/LanguageDef/ModuleFormat/Catalog.lean": "6e68a9462cc5f0412dfd8b9af0d87ef5af4515c792cefcc8fcada1c157e90e05",
+    "Mettapedia/GSLT/LanguageDef/ModuleFormat/Controls.lean": "23639bdce420d16e417ccfcda67c08bc0616fa5fa8138c4e418fa689a9329d3c",
+    "Mettapedia/GSLT/LanguageDef/ModuleFormat/DependencyAdmission.lean": "989c60ce6eb15a0bc3a6b77aa689e1b613289e27213690a134bebcfd9798c505",
+    "Mettapedia/GSLT/LanguageDef/ModuleFormat/Envelope.lean": "6304dc596eaaa503d2d3dfd2dafad70d5fc150b17e8977e5495efd58f2b9e471",
+    "Mettapedia/GSLT/LanguageDef/ModuleFormat/Exports.lean": "31c2a841576cae5417792b2daa453c608c1d8802b05cb1ddb7f71514ebc8138f",
+    "Mettapedia/GSLT/LanguageDef/ModuleFormat/Linking.lean": "5f5d7fdb6ba9f18cfa7151c027e421aa24e598d2fb563cfa385a50fbc1a409e0",
+    "Mettapedia/GSLT/LanguageDef/ModuleFormat/Value.lean": "8019c5d8e66a170a03c597c87128a1f32a91fac68c16431b62df440a94fd9c2e",
+    "Mettapedia/GSLT/LanguageDef/ModuleFormat.lean": "ab27cb3151dfd343e3fe4c3859a423fa50fdcb7e3a3cec18d22ed4f88a7d1a34"
+  },
+  "existing_local_import_closure": {
+    "Mettapedia/GSLT/Core/Composition.lean": "c0274802f576ec05b2cd89102e3ac14e0c44ed77f9a5e1c650c44a3d37478f51",
+    "Mettapedia/GSLT/Core/FreeDocumentComposition.lean": "ae2ead2aee9952098a512f80eea620ceba587014e1fb5df923c93814c3fcdbcf",
+    "Mettapedia/GSLT/Core/FreeDocumentNormalization.lean": "9369891e652527047fde24be921d60ea952dfcf9109c2d94859e7416dc08c39a",
+    "Mettapedia/GSLT/Core/GSLT.lean": "c889aa844f6e860d56be284d878065a9df82f629eeb9b786e67a24909edbee9d",
+    "Mettapedia/GSLT/Core/NonFactorization.lean": "329dd7bcee61b94efc32871412c50781ce84b1c2d35be68a20af92982aac65c6",
+    "Mettapedia/GSLT/Core/StructuralIsomorphism.lean": "366a9de778f545c81d83152ae463fa106ed35424de3bedb9496557a3fd4daeba",
+    "Mettapedia/GSLT/LanguageDef/Extension.lean": "46e9f9d6390881e141aa1c29db1175c4ff1066d1d17c025484fc9393d5176ebe",
+    "Mettapedia/GSLT/LanguageDef/ExtensionComposition.lean": "ce8bbb61ed84828cd603beb7b2a8148fd0078c2e01fb0f36190a24fd164e7b5f",
+    "Mettapedia/GSLT/LanguageDef/InferenceExtension.lean": "fcd8c2d021c78c0ffc88ebdac5bd0b825061e1a46a4508ff94a71a93a630177f",
+    "Mettapedia/OSLF/MeTTaIL/Syntax.lean": "b46ed5a80f4d711ac9da511399458a2d9662cf3afab14fca7ebba575970d61ba",
+    "Mettapedia/Util/LinearHash.lean": "d9943063e7796d76dd0aefb89fc3d7f72c53a3de08772a003bfa776aa9897cfe"
+  },
+  "project_config": {
+    "lean-toolchain": "3aac669c7a910ec2389f4e4f921b605adf6ebf2d1e0c9b9cd0be4d33f3f5db71",
+    "lakefile.lean": "7370352f5d3e76051d5c1a5e93426844b41aafe6f5219c735b2ea75f2cc262c5",
+    "lake-manifest.json": "a060e0d6950abffed018e8b71e9c1520708320c145d1d480dfb67d7ce57e7a26"
+  }
+}

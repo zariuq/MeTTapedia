@@ -284,8 +284,8 @@ theorem duplicate_traces :
     List.getElem?_cons_succ] at first second
   rw [occurrence_found true ⟨0, by decide⟩, Option.map_some] at first
   rw [occurrence_found true ⟨1, by decide⟩, Option.map_some] at second
-  exact ⟨congrArg FrontierControls.Readout.matcherTrace (Option.some.inj first),
-    congrArg FrontierControls.Readout.matcherTrace (Option.some.inj second)⟩
+  simp only [FrontierControls.rawReadout, Option.some.injEq, FrontierControls.Readout.mk.injEq] at first second
+  exact ⟨first.2.2.2.1, second.2.2.2.1⟩
 
 theorem distinct_duplicate_occurrences :
     occurrence true ⟨0, by decide⟩ ≠ occurrence true ⟨1, by decide⟩ := by
@@ -304,11 +304,16 @@ theorem duplicate_equal_targets :
 theorem duplicate_distinct_native_origins :
     (paid true ⟨0, by decide⟩).native ≠ (paid true ⟨1, by decide⟩).native := by
   intro same
-  exact distinct_duplicate_occurrences (congrArg Sigma.fst same)
+  have origins := congrArg Sigma.fst same
+  rw [PaidFiring.native_retains_origin, PaidFiring.native_retains_origin, paid_retains_occurrence,
+    paid_retains_occurrence] at origins
+  exact distinct_duplicate_occurrences origins
 
 theorem duplicate_distinct_funded_origins :
     introduceFunded (paid true ⟨0, by decide⟩) 5 (by decide) ≠
-      introduceFunded (paid true ⟨1, by decide⟩) 5 (by decide) :=
-  equal_answers_distinct_origins _ _ distinct_duplicate_occurrences 5 (by decide) (by decide)
+      introduceFunded (paid true ⟨1, by decide⟩) 5 (by decide) := by
+  apply equal_answers_distinct_origins
+  rw [paid_retains_occurrence, paid_retains_occurrence]
+  exact distinct_duplicate_occurrences
 
 end Mettapedia.OSLF.MeTTaIL.GeneralRho.PaidControls

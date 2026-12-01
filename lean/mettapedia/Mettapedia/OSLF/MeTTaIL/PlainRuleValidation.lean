@@ -1,14 +1,13 @@
 import Mettapedia.OSLF.MeTTaIL.GeneratedRuleValidation
-import Mettapedia.OSLF.MeTTaIL.SchemaVariables
 import Mettapedia.OSLF.MeTTaIL.Match
 
 /-!
 # Validating premise-free binder-free rules by evaluation
 
-`LanguageDef.validate` reads the metavariables and binder names of a rule
-through functions defined by well-founded recursion, which the kernel does
-not unfold on a literal rule.  For a rule that carries no premise and whose
-two sides contain no binder, the same conditions can be stated with
+`LanguageDef.validate` reads the binder names of a rule through
+`patternBinderNames`, a function defined by well-founded recursion, which the
+kernel does not unfold on a literal rule.  For a rule that carries no premise
+and whose two sides contain no binder, the same conditions can be stated with
 structurally recursive functions alone.
 
 This module states them as two tests, one for an equation and one for a
@@ -46,8 +45,8 @@ theorem patternBinderNames_eq_nil_of_binderFree (pattern : Pattern)
   | hfvar name => simp [patternBinderNames]
   | happly constructor arguments recurse =>
       simp only [binderFree] at free
-      simp only [patternBinderNames, List.flatMap_eq_nil_iff]
-      rintro ⟨argument, membership⟩ -
+      simp only [patternBinderNames, patternBinderNamesList_eq_flatMap, List.flatMap_eq_nil_iff]
+      intro argument membership
       exact recurse argument membership
         (binderFree_of_mem_binderFreeList free argument membership)
   | hlambda binderName body _ => simp [binderFree] at free
@@ -55,25 +54,25 @@ theorem patternBinderNames_eq_nil_of_binderFree (pattern : Pattern)
   | hsubst body replacement _ _ => simp [binderFree] at free
   | hcollection collectionType elements rest recurse =>
       simp only [binderFree] at free
-      simp only [patternBinderNames, List.flatMap_eq_nil_iff]
-      rintro ⟨element, membership⟩ -
+      simp only [patternBinderNames, patternBinderNamesList_eq_flatMap, List.flatMap_eq_nil_iff]
+      intro element membership
       exact recurse element membership
         (binderFree_of_mem_binderFreeList free element membership)
 
-/-- With no bound name to exclude, the metavariables of a rule side are its
-schema variables. -/
+/-- With no bound name to exclude, the metavariables of a rule side are all
+its free metavariable names. -/
 theorem patternFvarNames_nil (pattern : Pattern) :
-    patternFvarNames [] pattern = pattern.schemaVariables := by
-  simp [patternFvarNames, Pattern.schemaVariables_eq_freeFvarNames]
+    patternFvarNames [] pattern = pattern.freeFvarNames := by
+  simp [patternFvarNames]
 
 /-- The scope and naming conditions of a premise-free rule between
 binder-free sides, as a test the kernel evaluates. -/
 def plainRulePatternsOk (labels : List String)
     (typeContext : List (String × TypeExpr)) (left right : Pattern) : Bool :=
   left.isWellScoped && right.isWellScoped && binderFree left && binderFree right &&
-    (left.schemaVariables ++ right.schemaVariables).all (fun name => !labels.contains name) &&
+    (left.freeFvarNames ++ right.freeFvarNames).all (fun name => !labels.contains name) &&
     typeContext.all (fun entry => !labels.contains entry.1) &&
-    right.schemaVariables.all (fun name => left.schemaVariables.contains name)
+    right.freeFvarNames.all (fun name => left.freeFvarNames.contains name)
 
 /-- A rule passing the test has no scope, naming or dangling-variable error. -/
 theorem validateRulePatterns_eq_nil_of_plainRulePatternsOk
@@ -158,14 +157,14 @@ left, and an equation has the same variables on both sides. -/
 def plainFlowOk (lang : LanguageDef) : Bool :=
   lang.rewrites.all (fun rewrite =>
       rewrite.premises.isEmpty &&
-        rewrite.right.schemaVariables.all fun name =>
-          rewrite.left.schemaVariables.contains name) &&
+        rewrite.right.freeFvarNames.all fun name =>
+          rewrite.left.freeFvarNames.contains name) &&
     lang.equations.all (fun equation =>
       equation.premises.isEmpty &&
-        (equation.right.schemaVariables.all fun name =>
-          equation.left.schemaVariables.contains name) &&
-        equation.left.schemaVariables.all fun name =>
-          equation.right.schemaVariables.contains name)
+        (equation.right.freeFvarNames.all fun name =>
+          equation.left.freeFvarNames.contains name) &&
+        equation.left.freeFvarNames.all fun name =>
+          equation.right.freeFvarNames.contains name)
 
 /-- A language passing the flow test passes the ordered binding-flow gate
 under every relation-mode table. -/
@@ -173,7 +172,7 @@ theorem executionFlowErrors_eq_nil_of_plainFlowOk {lang : LanguageDef}
     (ok : plainFlowOk lang = true) (modes : RelationModeTable) :
     lang.executionFlowErrors modes = [] := by
   simp only [plainFlowOk, Bool.and_eq_true, List.all_eq_true, List.isEmpty_iff,
-    List.contains_iff_mem, Pattern.schemaVariables_eq_freeFvarNames] at ok
+    List.contains_iff_mem] at ok
   obtain ⟨rewrites, equations⟩ := ok
   exact executionFlowErrors_eq_nil_of_premiseFree_withEquations lang modes
     (fun rule membership => (rewrites rule membership).1)

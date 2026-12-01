@@ -35,6 +35,13 @@ namespace DefinitionalExtension
 
 variable {base : GSLT.{uBase}} {extended : GSLT.{uExtended}}
 
+private theorem step_resp_left {theory : GSLT} {source redex target : theory.Term}
+    (before : theory.Equiv source redex) (step : theory.Step redex target) :
+    theory.Step source target := by
+  obtain ⟨next, moved, equivalent⟩ :=
+    theory.rewrites_resp_left (theory.equations.iseqv.symm before) step
+  exact theory.rewrites_resp_right moved (theory.equations.iseqv.symm equivalent)
+
 theorem inclusion_injective (extension : DefinitionalExtension base extended) :
     Function.Injective extension.inclusion.mapTerm :=
   extension.expand_inclusion.injective
@@ -46,7 +53,9 @@ theorem inclusion_equiv_iff (extension : DefinitionalExtension base extended)
       base.Equiv source target := by
   constructor
   · intro equivalent
-    simpa only [extension.expand_inclusion] using extension.expansion.mapEquiv equivalent
+    have expanded := extension.expansion.mapEquiv equivalent
+    rw [extension.expand_inclusion source, extension.expand_inclusion target] at expanded
+    exact expanded
   · exact extension.inclusion.mapEquiv
 
 /-- Even paths using new rules have a base execution between the same old
@@ -57,8 +66,24 @@ theorem inclusion_multiStep_iff (extension : DefinitionalExtension base extended
       base.MultiStep source target := by
   constructor
   · intro path
-    simpa only [extension.expand_inclusion] using extension.expansion.mapMultiStep path
+    have expanded := extension.expansion.mapMultiStep path
+    rw [extension.expand_inclusion source, extension.expand_inclusion target] at expanded
+    exact expanded
   · exact (OperationalRealization.ofTranslation extension.inclusion).mapMultiStep
+
+/-- Every finite base path out of an expansion lifts to the defined
+expression and retains its exact endpoint under expansion. -/
+theorem lift_expansion_path (extension : DefinitionalExtension base extended)
+    {source : extended.Term} {target : base.Term}
+    (path : base.MultiStep (extension.expansion.mapTerm source) target) :
+    ∃ final, extended.MultiStep source final ∧ extension.expansion.mapTerm final = target := by
+  cases path with
+  | refl => exact ⟨source, .refl _, rfl⟩
+  | step edge rest =>
+      exact ⟨extension.inclusion.mapTerm target,
+        .step (step_resp_left (extension.unfold_equiv source) (extension.inclusion.mapStep edge))
+          ((OperationalRealization.ofTranslation extension.inclusion).mapMultiStep rest),
+        extension.expand_inclusion target⟩
 
 /-- Two expressions are definitionally equal exactly when their expansions
 are equal in the base equation theory. -/
@@ -75,22 +100,19 @@ theorem expansion_equiv_iff (extension : DefinitionalExtension base extended)
 
 /-- Expansion and folding preserve reachability of base observations. The
 reverse uses the defining equation at the actual source expression. -/
-theorem expansion_reachable_iff (extension : DefinitionalExtension base extended)
+theorem expansion_reachable_iff {extended : GSLT.{uBase}}
+    (extension : DefinitionalExtension base extended)
     (observation : EquationPredicate base) (source : extended.Term) :
     semanticReach extended (extension.expansion.equationMap.pullback observation) source ↔
       semanticReach base observation (extension.expansion.mapTerm source) := by
   constructor
   · exact extension.expansion.preserves_semanticReach observation source
   · rintro ⟨target, path, observed⟩
-    have folded :
-        semanticReach extended (extension.expansion.equationMap.pullback observation)
-          (extension.inclusion.mapTerm (extension.expansion.mapTerm source)) := by
-      refine ⟨extension.inclusion.mapTerm target,
-        (OperationalRealization.ofTranslation extension.inclusion).mapMultiStep path, ?_⟩
-      change observation (extension.expansion.mapTerm (extension.inclusion.mapTerm target))
-      simpa only [extension.expand_inclusion] using observed
-    exact ((semanticReach extended (extension.expansion.equationMap.pullback observation)).2
-      (extension.unfold_equiv source)).mpr folded
+    obtain ⟨final, lifted, expanded⟩ := extension.lift_expansion_path path
+    refine ⟨final, lifted, ?_⟩
+    change observation (extension.expansion.mapTerm final)
+    rw [expanded]
+    exact observed
 
 /-- Successive definitions expand in reverse order to their inclusions. -/
 def comp {further : GSLT.{uFurther}} (first : DefinitionalExtension base extended)
@@ -138,13 +160,6 @@ theorem primitive_step {expand : Term → base.Term} {primitive : Term → Term 
     (withDefinitions base expand primitive).Step source target :=
   ⟨source, target, base.equations.iseqv.refl _, .inr rule, base.equations.iseqv.refl _⟩
 
-private theorem step_resp_left {source redex target : base.Term}
-    (before : base.Equiv source redex) (step : base.Step redex target) :
-    base.Step source target := by
-  obtain ⟨next, moved, equivalent⟩ :=
-    base.rewrites_resp_left (base.equations.iseqv.symm before) step
-  exact base.rewrites_resp_right moved (base.equations.iseqv.symm equivalent)
-
 private theorem nonemptyPath_resp_left {source redex target : base.Term}
     (before : base.Equiv source redex) (path : Relation.TransGen base.Step redex target) :
     Relation.TransGen base.Step source target := by
@@ -157,13 +172,60 @@ private theorem nonemptyPath_resp_right {source contractum target : base.Term}
     (after : base.Equiv contractum target) : Relation.TransGen base.Step source target := by
   cases path with
   | single step => exact .single (base.rewrites_resp_right step after)
-  | tail prefix step => exact .tail prefix (base.rewrites_resp_right step after)
+  | tail previous step => exact .tail previous (base.rewrites_resp_right step after)
 
-private theorem multiStep_of_nonemptyPath {source target : base.Term}
-    (path : Relation.TransGen base.Step source target) : base.MultiStep source target := by
+private theorem executionPath_of_nonemptyPath {source target : base.Term}
+    (path : Relation.TransGen base.Step source target) : Nonempty (ExecutionPath base source target) := by
   induction path with
-  | single step => exact .step step (.refl _)
-  | tail _ step ih => exact multiStepAppend ih (.step step (.refl _))
+  | single step => exact ⟨.cons ⟨step⟩ (.refl _)⟩
+  | tail _ step ih =>
+      obtain ⟨previous⟩ := ih
+      exact ⟨previous.append (.cons ⟨step⟩ (.refl _))⟩
+
+theorem step_expands {expand : Term → base.Term} {primitive : Term → Term → Prop}
+    (realize : ∀ {source target}, primitive source target →
+      Relation.TransGen base.Step (expand source) (expand target))
+    {source target : Term} (step : (withDefinitions base expand primitive).Step source target) :
+    Relation.TransGen base.Step (expand source) (expand target) := by
+  obtain ⟨_, _, before, rule, after⟩ := step
+  exact nonemptyPath_resp_right (nonemptyPath_resp_left before
+    (rule.elim Relation.TransGen.single realize)) after
+
+private theorem reverse_nonemptyPath {source target : base.Term}
+    (path : Relation.TransGen base.Step source target) :
+    Relation.TransGen (fun next state => base.Step state next) target source := by
+  induction path with
+  | single step => exact .single step
+  | tail _ step ih => exact Relation.TransGen.head step ih
+
+/-- Fusing nonempty paths preserves strong normalization. The base steps
+remain available and each new step is a strict descent in the base path
+relation. -/
+theorem accessibility_iff_ofRules (embed : base.Term → Term) (expand : Term → base.Term)
+    (retract : Function.LeftInverse expand embed) (primitive : Term → Term → Prop)
+    (realize : ∀ {source target}, primitive source target →
+      Relation.TransGen base.Step (expand source) (expand target)) (term : Term) :
+    Acc (fun next state => (withDefinitions base expand primitive).Step state next) term ↔
+      Acc (fun next state => base.Step state next) (expand term) := by
+  constructor
+  · intro accessible
+    induction accessible with
+    | intro state _ ih =>
+        refine Acc.intro (expand state) ?_
+        intro next step
+        have extendedStep : (withDefinitions base expand primitive).Step state (embed next) := by
+          refine ⟨state, embed next, base.equations.iseqv.refl _, .inl ?_, base.equations.iseqv.refl _⟩
+          rw [retract next]
+          exact step
+        have result := ih (embed next) extendedStep
+        rw [retract next] at result
+        exact result
+  · intro accessible
+    have lifted := InvImage.accessible expand accessible.transGen
+    refine Subrelation.accessible (a := term) ?_ lifted
+    intro next state step
+    exact reverse_nonemptyPath (step_expands (expand := expand) (primitive := primitive)
+      (source := state) (target := next) realize step)
 
 /-- The primitive rules are derived when each executes by an actual
 nonempty base path. This supplies the conservative extension and the
@@ -175,20 +237,20 @@ noncomputable def ofRules (embed : base.Term → Term) (expand : Term → base.T
     DefinitionalExtension base (withDefinitions base expand primitive) where
   inclusion :=
     { mapTerm := embed
-      mapEquiv := fun equivalent => by
-        change base.Equiv (expand (embed _)) (expand (embed _))
-        simpa only [retract] using equivalent
-      mapStep := fun {_ _} step => by
+      mapEquiv := fun {source target} equivalent => by
+        change base.Equiv (expand (embed source)) (expand (embed target))
+        rw [retract source, retract target]
+        exact equivalent
+      mapStep := fun {source target} step => by
         refine ⟨_, _, base.equations.iseqv.refl _, .inl ?_, base.equations.iseqv.refl _⟩
-        simpa only [retract] using step }
+        rw [retract source, retract target]
+        exact step }
   expansion :=
     { mapTerm := expand
       mapEquiv := fun equivalent => equivalent
-      mapStep := fun step => Classical.choice (by
-        obtain ⟨redex, contractum, before, rule, after⟩ := step
-        have path := rule.elim Relation.TransGen.single realize
-        exact (executionPath_nonempty_iff_multiStep _ _ _).mpr
-          (multiStep_of_nonemptyPath (nonemptyPath_resp_right (nonemptyPath_resp_left before path) after))) }
+      mapStep := fun {source target} step => Classical.choice (executionPath_of_nonemptyPath
+        (step_expands (expand := expand) (primitive := primitive)
+          (source := source) (target := target) realize step)) }
   expand_inclusion := retract
   unfold_equiv term := by
     change base.Equiv (expand term) (expand (embed (expand term)))

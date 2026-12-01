@@ -62,22 +62,26 @@ mutual
     | bound => exact unassigned
     | constructor arguments =>
       exact arguments_unassigned arguments (fun schema member inside => outside (by
-        simp only [Pattern.freeFvarNames, List.mem_flatMap]; exact ⟨schema, member, inside⟩)) unassigned
+        simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap,
+          List.mem_flatMap]; exact ⟨schema, member, inside⟩)) unassigned
     | binder body => exact matches_unassigned body (by simpa [Pattern.freeFvarNames] using outside) unassigned
     | binders body => exact matches_unassigned body (by simpa [Pattern.freeFvarNames] using outside) unassigned
     | substitution body replacement =>
       simp only [Pattern.freeFvarNames, List.mem_append, not_or] at outside
       exact matches_unassigned replacement outside.2 (matches_unassigned body outside.1 unassigned)
     | bag _ bag =>
-      simp only [Pattern.freeFvarNames, List.mem_append, List.mem_flatMap, not_or, not_exists, not_and] at outside
+      simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.mem_append, List.mem_flatMap, not_or,
+        not_exists, not_and] at outside
       exact bag_unassigned bag (fun schema member inside => outside.1 schema member inside)
         (fun same => outside.2 (by rw [same]; simp)) unassigned
     | vector arguments =>
       exact arguments_unassigned arguments (fun schema member inside => outside (by
-        simp only [Pattern.freeFvarNames, List.mem_append, List.mem_flatMap]; exact .inl ⟨schema, member, inside⟩))
+        simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.mem_append,
+          List.mem_flatMap]; exact .inl ⟨schema, member, inside⟩))
         unassigned
     | vectorRest arguments captured =>
-      simp only [Pattern.freeFvarNames, List.mem_append, List.mem_flatMap, not_or, not_exists, not_and] at outside
+      simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.mem_append, List.mem_flatMap, not_or,
+        not_exists, not_and] at outside
       have middle := arguments_unassigned arguments (fun schema member inside => outside.1 schema member inside) unassigned
       unfold captureRest? at captured
       rw [capture?_other captured (fun same => outside.2 (by rw [same]; simp)), middle]
@@ -220,7 +224,8 @@ mutual
     | .apply label arguments, site, path, depth, outside => by
       rw [instantiateWith?, instantiateWith?, instantiateArgs_irrelevant operation rule spec ambient value value' assignment
         arguments site path depth 0 (fun schema member inside => outside (by
-          simp only [Pattern.freeFvarNames, List.mem_flatMap]; exact ⟨schema, member, inside⟩))]
+          simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap,
+            List.mem_flatMap]; exact ⟨schema, member, inside⟩))]
     | .lambda binder body, site, path, depth, outside => by
       rw [instantiateWith?, instantiateWith?, instantiate_irrelevant operation rule spec ambient value value' assignment body
         site (path ++ [0]) (depth + 1) (by simpa [Pattern.freeFvarNames] using outside)]
@@ -233,7 +238,8 @@ mutual
         site (path ++ [0]) (depth + 1) outside.1, instantiate_irrelevant operation rule spec ambient value value' assignment
         replacement site (path ++ [1]) depth outside.2]
     | .collection kind elements rest, site, path, depth, outside => by
-      simp only [Pattern.freeFvarNames, List.mem_append, List.mem_flatMap, not_or, not_exists, not_and] at outside
+      simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.mem_append, List.mem_flatMap, not_or,
+        not_exists, not_and] at outside
       rw [instantiateWith?, instantiateWith?, instantiateArgs_irrelevant operation rule spec ambient value value' assignment
         elements site path depth 0 (fun schema member inside => outside.1 schema member inside)]
       cases rest with

@@ -17,9 +17,12 @@ PETTA_RUNNERS ?=
 GATE := tools/test_gslt_match_automata.sh
 OUT := out
 
-.PHONY: gate gate-cetta gate-petta gate-all
+.PHONY: gate gate-cetta gate-petta gate-all gate-inference
 
 gate: gate-cetta
+
+gate-inference:
+	python3 tools/test_finite_inference.py --cetta "$(CETTA)"
 
 $(OUT):
 	mkdir -p $(OUT)

@@ -1,0 +1,58 @@
+[
+  {
+    "source": "Mettapedia/GSLT/LanguageDef/ModuleAlgebra/UpstreamTheoryQuotation.lean",
+    "exit": 0,
+    "expected": 0,
+    "passed": true,
+    "log": "UpstreamTheoryQuotation.log"
+  },
+  {
+    "source": "Mettapedia/GSLT/LanguageDef/ModuleAlgebra/UpstreamTheoryQuotationControls.lean",
+    "exit": 0,
+    "expected": 0,
+    "passed": true,
+    "log": "UpstreamTheoryQuotationControls.log"
+  },
+  {
+    "source": "artifacts/natural-authoring-20261008/Example.lean",
+    "exit": 0,
+    "expected": 0,
+    "passed": true,
+    "log": "example.log"
+  },
+  {
+    "source": "artifacts/natural-authoring-20261008/UnsupportedQuantifier.lean",
+    "exit": 1,
+    "expected": 1,
+    "passed": true,
+    "log": "unsupported-quantifier.log"
+  },
+  {
+    "source": "artifacts/natural-authoring-20261008/MissingSentenceBoundary.lean",
+    "exit": 1,
+    "expected": 1,
+    "passed": true,
+    "log": "missing-sentence-boundary.log"
+  },
+  {
+    "source": "Mettapedia/GSLT/Examples/ScopedPremiseAuthoring.lean",
+    "exit": 0,
+    "expected": 0,
+    "passed": true,
+    "log": "scoped-premise-consumer.log"
+  },
+  {
+    "source": "Mettapedia/GSLT/LanguageDef/DerivedHosting.lean",
+    "exit": 0,
+    "expected": 0,
+    "passed": true,
+    "log": "derived-hosting-consumer.log"
+  },
+  {
+    "source": "artifacts/natural-authoring-20261008/Audit.lean",
+    "exit": 0,
+    "expected": 0,
+    "passed": true,
+    "log": "axioms.log"
+  }
+]

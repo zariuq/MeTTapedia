@@ -39,6 +39,7 @@
     },
     {
       "file": "Mettapedia/MachineLearning/NeuralNetworks/CreditTransport/Float32AuthenticatedAffineReplayChunkedGeneratedFixture.lean",
+      "stored_file": "artifacts/generated_lean_fixtures/CreditTransport/Float32AuthenticatedAffineReplayChunkedGeneratedFixture.lean",
       "sha256": "ec615fff159eeb29ea65cad7496cacfaa336f3581fb1795893d443598c9af9bc"
     }
   ],

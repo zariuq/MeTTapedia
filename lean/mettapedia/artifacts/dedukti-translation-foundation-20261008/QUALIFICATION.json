@@ -1,0 +1,110 @@
+{
+  "scope": "Modular typed Dedukti interpretations, verified return laws and authored GSLT-ML controls",
+  "sources": {
+    "Mettapedia/GSLT/Dedukti/Interpretation.lean": "a2a090b0edef9bc4bbe6b9f0d90a570cf09561f6971b18ef13ca5f703b121f32",
+    "Mettapedia/GSLT/Dedukti/TypingSubstitution.lean": "f984d088fcb682e48f46b6c61ea86f3ab2471a657023d8fd6459312318674381",
+    "Mettapedia/GSLT/LanguageDef/ModuleAlgebra/ClosedTermGluing.lean": "5f6f07043c2789c156856638b17fffe76d54ce69c49e1a2ea56b531574f94af5",
+    "Mettapedia/GSLT/LanguageDef/ModuleAlgebra/DeduktiTranslationControls.lean": "a52145fa531f34e7d9a07ce61cee2f8212b5a74dd9db670580ce94d814d34329"
+  },
+  "local_sources_stable": 440,
+  "compiled_modules_stable": 440,
+  "strict_results": [
+    {
+      "source": "Mettapedia/GSLT/Dedukti/Interpretation.lean",
+      "exit": 0,
+      "log": "strict-Interpretation.log",
+      "passed": true
+    },
+    {
+      "source": "Mettapedia/GSLT/Dedukti/TypingSubstitution.lean",
+      "exit": 0,
+      "log": "strict-TypingSubstitution.log",
+      "passed": true
+    },
+    {
+      "source": "Mettapedia/GSLT/LanguageDef/ModuleAlgebra/ClosedTermGluing.lean",
+      "exit": 0,
+      "log": "strict-ClosedTermGluing.log",
+      "passed": true
+    },
+    {
+      "source": "Mettapedia/GSLT/LanguageDef/ModuleAlgebra/DeduktiTranslationControls.lean",
+      "exit": 0,
+      "log": "strict-DeduktiTranslationControls.log",
+      "passed": true
+    },
+    {
+      "source": "Mettapedia/GSLT/LanguageDef/ModuleAlgebra/DeduktiModuleInterpretations.lean",
+      "exit": 0,
+      "log": "strict-DeduktiModuleInterpretations.log",
+      "passed": true
+    },
+    {
+      "source": "Mettapedia/GSLT/Dedukti/TypedPresentation.lean",
+      "exit": 0,
+      "log": "strict-TypedPresentation.log",
+      "passed": true
+    },
+    {
+      "source": "Mettapedia/GSLT/Dedukti/LanguageDefExamples.lean",
+      "exit": 0,
+      "log": "strict-LanguageDefExamples.log",
+      "passed": true
+    },
+    {
+      "source": "Mettapedia/GSLT/LanguageDef/ModuleAlgebra/UpstreamTheoryQuotation.lean",
+      "exit": 0,
+      "log": "strict-UpstreamTheoryQuotation.log",
+      "passed": true
+    },
+    {
+      "source": "Mettapedia/GSLT/LanguageDef/ModuleAlgebra/UpstreamTheoryQuotationControls.lean",
+      "exit": 0,
+      "log": "strict-UpstreamTheoryQuotationControls.log",
+      "passed": true
+    },
+    {
+      "source": "artifacts/dedukti-translation-foundation-20261008/Audit.lean",
+      "exit": 0,
+      "log": "strict-axioms.log",
+      "passed": true
+    }
+  ],
+  "joined_build": {
+    "jobs": 4435,
+    "exit": 0,
+    "dependency_warning_lines": 25,
+    "log": "joined-build.log"
+  },
+  "audit": {
+    "modules": 4,
+    "kernel_declarations": 501,
+    "theorems": 369,
+    "compiler_only_names": 168
+  },
+  "allowed_transitive_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "source_scan": "source-scan.json",
+  "prior_priority_audit_sha256": "c8b8e909f59eba0dfbe5928f12b16f8dbe79b08efe57ba03ccaeb9061034c65a",
+  "evidence": {
+    "Audit.lean": "f5b39a1b2401139e111bfa04dc97275c40cbe83c0a6dd05440ec3280277d28ca",
+    "lean_check.py": "861ff53e4150c5ef95624daa641d8624c4ac22adc0ba1a5667e48e2ecf515a2b",
+    "qualification-source-start.json": "0f212da39f30155d36740a18706e9cfc5b0cee6a2c7df57944319ef7f85f97d0",
+    "compiled-before.json": "c9772b9e5ef53aff591a50f8ac9df7c0c28d724431d33637014ede2d8817a842",
+    "strict-axioms.log": "f4e8227960be746fc894da1608f9cb4bba7234cadd80de87e401afbe93e6172c",
+    "joined-build.log": "882abc1f3f4e632550b13de2364c484922166672f177dad7b67f04a4954ec2b1"
+  },
+  "limits": [
+    "Four changed modules and named consumers qualified; complete package root not qualified",
+    "Quotation and finite token parsing controls are not a complete byte frontend",
+    "Partial surface adapter receives an explicit source signature",
+    "No arbitrary Dedukti-to-Lean inverse, proof-provenance identity, or generic conservativity",
+    "Existing GSLT-ML covered executor applies here to equation-free nonrecursive rules",
+    "Full Dedukti recursive premises fail that executor's applicability hypothesis",
+    "No new ordered conversion theory or repair of the LeanMinus encoding",
+    "Joined dependencies emit warnings; scoped strict checks are warning-free"
+  ]
+}

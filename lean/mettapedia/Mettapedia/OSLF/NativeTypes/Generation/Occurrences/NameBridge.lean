@@ -56,41 +56,35 @@ private theorem indexed_siblings_zero {α : Type} (before : List α) (focus : α
       before.flatMap names ++ after.flatMap names := by
   simpa only [Nat.zero_add] using indexed_siblings before focus after 0 names
 
-private theorem fvarNamesList_flatMap (patterns : List Pattern) :
-    fvarNamesList patterns = patterns.flatMap fvarNames := by
-  induction patterns with
-  | nil => rfl
-  | cons pattern patterns ih => simp only [fvarNamesList, List.flatMap_cons, ih]
-
 /-- This fact holds for every structural context and every focus, rather
 than only the fixed-arity communication examples. -/
 theorem context_freevars_member (context : OneHoleContext) (focus : Pattern) (name : String) :
     name ∈ contextFreeVars (context.fill focus) (contextAddress context) ↔
       name ∈ contextNames context := by
   induction context generalizing focus with
-  | hole => simp [contextAddress, contextFreeVars, contextNames, OneHoleContext.fill, fvarNames]
+  | hole => simp [contextAddress, contextFreeVars, contextNames, OneHoleContext.fill, Pattern.freeFvarNames]
   | apply constructor before inner after ih =>
       simp only [contextAddress, contextFreeVars, contextNames, OneHoleContext.fill, localVars,
         children, childAt]
       rw [indexed_siblings_zero]
-      simp [fvarNames, fvarNamesList_flatMap, ih, contextNames, or_left_comm, or_comm]
+      simp [Pattern.freeFvarNames, ih, contextNames, or_left_comm, or_comm]
   | lambda binder inner ih =>
       simpa [contextAddress, contextFreeVars, contextNames, OneHoleContext.fill, localVars,
-        children, childAt, fvarNames] using ih focus
+        children, childAt, Pattern.freeFvarNames] using ih focus
   | multiLambda arity binders inner ih =>
       simpa [contextAddress, contextFreeVars, contextNames, OneHoleContext.fill, localVars,
-        children, childAt, fvarNames] using ih focus
+        children, childAt, Pattern.freeFvarNames] using ih focus
   | substBody inner replacement ih =>
       simp [contextAddress, contextFreeVars, contextNames, OneHoleContext.fill, localVars,
-        children, childAt, fvarNames, ih, or_comm]
+        children, childAt, Pattern.freeFvarNames, ih, or_comm]
   | substReplacement body inner ih =>
       simp [contextAddress, contextFreeVars, contextNames, OneHoleContext.fill, localVars,
-        children, childAt, fvarNames, ih]
+        children, childAt, Pattern.freeFvarNames, ih]
   | collection kind before inner after rest ih =>
       simp only [contextAddress, contextFreeVars, contextNames, OneHoleContext.fill, localVars,
         children, childAt]
       rw [indexed_siblings_zero]
-      simp [fvarNames, fvarNamesList_flatMap, ih, contextNames, or_left_comm, or_comm]
+      simp [Pattern.freeFvarNames, ih, contextNames, or_left_comm, or_comm]
 
 theorem selected_context_freevars_member {focus host : Pattern} {context : OneHoleContext}
     (selected : Selects focus context host) (name : String) :
@@ -101,7 +95,7 @@ theorem selected_context_freevars_member {focus host : Pattern} {context : OneHo
 theorem selected_rely_member {focus host : Pattern} {context : OneHoleContext}
     (selected : Selects focus context host) (name : String) :
     name ∈ relyVars host (contextAddress context) ↔
-      name ∈ contextNames context ∧ name ∉ fvarNames focus := by
+      name ∈ contextNames context ∧ name ∉ focus.freeFvarNames := by
   simp [relyVars, focusFreeVars, selected_subtermAt selected,
     selected_context_freevars_member selected name]
 

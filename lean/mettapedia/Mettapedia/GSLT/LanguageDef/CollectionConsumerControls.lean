@@ -519,9 +519,14 @@ def producedPetriRun (permitted : Bool) :=
   StructuralDescent.Scheduled.run (GeneralPlanEnvironment.environment (producedPetriPlan permitted))
     (producedPetriGoal permitted) 30 (producedPetriScheduled permitted)
 
+/-- The reduct of a root firing, for any root goal. -/
+private def rootTarget {environment : GeneralPremise.Environment} {depth : Nat} {bound : List TypeExpr}
+    {type : TypeExpr} {source : Pattern} {index : Nat} :
+    StructuralDescent.Scheduled.Result environment (.root depth bound type source index) → Pattern
+  | .root _ _ _ _ target _ => target
+
 def producedPetriTargets (permitted : Bool) : List Pattern :=
-  (producedPetriRun permitted).answers.map fun
-    | .root _ _ _ _ target _ => target
+  (producedPetriRun permitted).answers.map rootTarget
 
 #guard (ScopedCollectionMachine.firings (producedPetriEntry true).2
   (resume (producedPetriEntry true).2 30 (start (producedPetriEntry true).2))).isEmpty

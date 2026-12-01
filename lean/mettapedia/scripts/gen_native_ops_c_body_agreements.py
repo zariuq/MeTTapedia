@@ -8,7 +8,6 @@ lowerings. These certificates do not supply execution correspondence.
 from __future__ import annotations
 import argparse
 import re
-from collections.abc import Callable
 from pathlib import Path
 from gen_native_ops_c_snapshot import (
     NATIVE_ROOT, charlist, parse_native_c, q, seq, tokens,
@@ -29,13 +28,12 @@ def render_lex_rows(command: str, rows: list[str]) -> list[str]:
     return blocks
 
 
-def balanced_join(nodes: list[str], join: Callable[[str, str], str]) -> str:
-    if len(nodes) == 1:
-        return nodes[0]
-    middle = len(nodes) // 2
-    left = balanced_join(nodes[:middle], join)
-    right = balanced_join(nodes[middle:], join)
-    return join(left, right)
+def render_literal_table(command: str, rows: list[str], columns: int, suffix: str = "") -> list[str]:
+    lines = [f"{command} ["]
+    for start in range(0, len(rows), columns):
+        group = ", ".join(rows[start:start + columns])
+        lines.append("  " + group + ("," if start + columns < len(rows) else ""))
+    return lines + ["]" + suffix]
 
 
 def index_intervals(indices: set[int]) -> list[tuple[int, int]]:
@@ -56,7 +54,7 @@ def segmented_lexer(index: int, characters: str) -> str:
     rows, emitted = [], []
     token_names = {}
     local_indices = set()
-    declarations = []
+    token_rows = []
     for number, start in enumerate(range(0, len(characters), SEGMENT_SIZE)):
         piece = characters[start:start + SEGMENT_SIZE]
         before = lean_point(point) if number == 0 else f"{stem}_lexPiece_{number - 1:03d}_after"
@@ -75,8 +73,7 @@ def segmented_lexer(index: int, characters: str) -> str:
             if key not in token_names:
                 name = f"{stem}_lexToken_{len(token_names):03d}"
                 token_names[key] = name
-                declarations.append(
-                    f"private def {name} : Token := .{kind} (native_c_characters% {q(spelling)})")
+                token_rows.append(f"{kind} {q(spelling)}")
             names.append(token_names[key])
         name = f"{stem}_lexPiece_{number:03d}"
         characters_name = f"{stem}_characters_block_{number:03d}"
@@ -89,7 +86,7 @@ def segmented_lexer(index: int, characters: str) -> str:
 
     root = f"{stem}_lexJoin_{len(rows) - 2:03d}"
     lines = ["attribute [local irreducible] LexSegmentAgreement", ""]
-    lines += declarations + [""]
+    lines += render_literal_table(f"native_c_lex_tokens {stem}_lexToken", token_rows, 6) + [""]
     if local_indices:
         spans = ", ".join(f"{start} to {end}" for start, end in index_intervals(local_indices))
         lines += [f"native_c_local_tokens {stem}_local [{spans}]", ""]
@@ -111,15 +108,10 @@ def segmented_lexer(index: int, characters: str) -> str:
 def render_characters(name: str, characters: str, segmented: bool) -> str:
     if not segmented:
         return f"def {name} : List Char := {charlist(characters)}"
-    lines, names = [], []
-    for start in range(0, len(characters), SEGMENT_SIZE):
-        block = f"{name}_block_{len(names):03d}"
-        contents = characters[start:start + SEGMENT_SIZE]
-        lines.append(f"private def {block} : List Char := native_c_characters% {q(contents)}")
-        names.append(block)
-    original = balanced_join(names, lambda left, right: f"({left} ++ {right})")
-    lines.extend(["", f"def {name} : List Char := {original}"])
-    return "\n".join(lines)
+    chunk_size = 4 * SEGMENT_SIZE
+    chunks = [q(characters[start:start + chunk_size]) for start in range(0, len(characters), chunk_size)]
+    return "\n".join(render_literal_table(f"native_c_character_blocks {name} from", chunks, 1,
+                                         f" with {SEGMENT_SIZE}"))
 
 
 def render(index: int, characters: str) -> str:

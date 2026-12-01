@@ -1,0 +1,234 @@
+{
+  "status": "pass",
+  "module_count": 26,
+  "unique_kernel_declarations": 2733,
+  "unique_theorems": 1495,
+  "unique_runtime_implementations": 7,
+  "unique_compiler_only_declarations": 1543,
+  "transitive_axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "module_name_coverage": [
+    {
+      "module": "Mettapedia.OSLF.Framework.FiniteEquationCoverage",
+      "kernel": 78,
+      "runtime": 2,
+      "compiler_only": 48,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.Framework.ResumableEquationOccurrenceFrontier",
+      "kernel": 238,
+      "runtime": 2,
+      "compiler_only": 154,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.Framework.ResumableEquationCoverage",
+      "kernel": 60,
+      "runtime": 0,
+      "compiler_only": 14,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.Framework.EquationFrontierBinderProfileGenerated",
+      "kernel": 131,
+      "runtime": 0,
+      "compiler_only": 11,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.ConditionalEquationExecution",
+      "kernel": 578,
+      "runtime": 3,
+      "compiler_only": 310,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.TypedContextualEquationExecution",
+      "kernel": 127,
+      "runtime": 0,
+      "compiler_only": 94,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.ContextualAuthoredEquationExecution",
+      "kernel": 239,
+      "runtime": 0,
+      "compiler_only": 141,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.AuthoredEquationOccurrenceSearch",
+      "kernel": 85,
+      "runtime": 0,
+      "compiler_only": 55,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.AuthoredEquationOccurrenceSemantics",
+      "kernel": 17,
+      "runtime": 0,
+      "compiler_only": 1,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.EquationOccurrenceNativeReceipts",
+      "kernel": 26,
+      "runtime": 0,
+      "compiler_only": 20,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.EquationFrontierAdmissionControls",
+      "kernel": 47,
+      "runtime": 0,
+      "compiler_only": 52,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.EquationFrontierBinderProfile",
+      "kernel": 297,
+      "runtime": 0,
+      "compiler_only": 294,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.EquationFrontierBinderProfileExecution",
+      "kernel": 196,
+      "runtime": 0,
+      "compiler_only": 27,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.EquationFrontierBinderProfileRuntime",
+      "kernel": 47,
+      "runtime": 0,
+      "compiler_only": 12,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.EquationFrontierBinderProfileBatches",
+      "kernel": 44,
+      "runtime": 0,
+      "compiler_only": 9,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.EquationFrontierBinderProfileComparisons",
+      "kernel": 32,
+      "runtime": 0,
+      "compiler_only": 6,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.EquationFrontierBinderProfileCoverage",
+      "kernel": 63,
+      "runtime": 0,
+      "compiler_only": 61,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.EquationFrontierBinderCertifiedRuntime",
+      "kernel": 83,
+      "runtime": 0,
+      "compiler_only": 42,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.EquationFrontierBinderSearch",
+      "kernel": 63,
+      "runtime": 0,
+      "compiler_only": 52,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.EquationFrontierBinderCertifiedSearch",
+      "kernel": 122,
+      "runtime": 0,
+      "compiler_only": 39,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.EquationFrontierBinderContexts",
+      "kernel": 22,
+      "runtime": 0,
+      "compiler_only": 10,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.EquationFrontierBinderContextSearch",
+      "kernel": 72,
+      "runtime": 0,
+      "compiler_only": 65,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.EquationFrontierBinderRunControls",
+      "kernel": 48,
+      "runtime": 0,
+      "compiler_only": 11,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.EquationFrontierSettingControls",
+      "kernel": 14,
+      "runtime": 0,
+      "compiler_only": 5,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.Framework.EquationAwareOccurrenceFrontiers",
+      "kernel": 0,
+      "runtime": 0,
+      "compiler_only": 0,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.TypeTheory.DisplayedFamilyObservation",
+      "kernel": 15,
+      "runtime": 0,
+      "compiler_only": 10,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    }
+  ],
+  "audit_summary": {
+    "compilerOnlyDeclarations": 1543,
+    "containsAdmission": false,
+    "inventoryCount": 4283,
+    "kind": "summary",
+    "modules": 26,
+    "repeatedModuleEntries": 11,
+    "safeKernelDeclarations": 2733,
+    "separateRuntimeImplementations": 7,
+    "theorems": 1495
+  }
+}

@@ -51,7 +51,8 @@ mutual
   | constructor label arguments shapes =>
     simp only [instantiateWith?, Option.bind_eq_bind, Option.bind_eq_some_iff] at read
     obtain ⟨results, read, _⟩ := read
-    simpa only [Pattern.freeFvarNames] using instantiation_arguments_bound shapes read
+    simpa only [Pattern.freeFvarNames,
+      Pattern.freeFvarNamesList_eq_flatMap] using instantiation_arguments_bound shapes read
  termination_by sizeOf schema
 
  theorem instantiation_arguments_bound {operation : Pattern → Pattern → Pattern}
@@ -208,7 +209,8 @@ mutual
   | constructor label arguments shapes =>
     cases matched with
     | apply argumentsMatched _ =>
-      simpa only [Pattern.freeFvarNames] using matchArgsRel_names shapes argumentsMatched
+      simpa only [Pattern.freeFvarNames,
+        Pattern.freeFvarNamesList_eq_flatMap] using matchArgsRel_names shapes argumentsMatched
  termination_by sizeOf schema
 
  theorem matchArgsRel_names {schemas targets : List Pattern} {bindings : Bindings}
@@ -886,7 +888,8 @@ theorem applyBindings_eq_of_lookup_agreement {first second : Bindings} (schema :
     apply List.map_congr_left
     intro child member
     exact ih child member (fun name occurs => same name (by
-      simpa only [Pattern.freeFvarNames] using List.mem_flatMap.mpr ⟨child,member,occurs⟩))
+      simpa only [Pattern.freeFvarNames,
+        Pattern.freeFvarNamesList_eq_flatMap] using List.mem_flatMap.mpr ⟨child,member,occurs⟩))
   | hlambda name body ih =>
     simp only [Pattern.freeFvarNames] at same
     simpa only [applyBindings] using congrArg (Pattern.lambda name) (ih same)
@@ -903,7 +906,7 @@ theorem applyBindings_eq_of_lookup_agreement {first second : Bindings} (schema :
       apply List.map_congr_left
       intro child member
       exact ih child member (fun name occurs => same name (by
-        simp only [Pattern.freeFvarNames,List.mem_append]
+        simp only [Pattern.freeFvarNames,Pattern.freeFvarNamesList_eq_flatMap,List.mem_append]
         exact Or.inl (List.mem_flatMap.mpr ⟨child,member,occurs⟩)))
     cases rest with
     | none => simp only [applyBindings,children]

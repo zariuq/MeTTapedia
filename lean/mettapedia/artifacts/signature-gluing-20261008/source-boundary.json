@@ -1,0 +1,25 @@
+{
+  "owned_checks": [
+    {
+      "file": "Mettapedia/GSLT/LanguageDef/ModuleAlgebra/Gluing.lean",
+      "matches": []
+    },
+    {
+      "file": "Mettapedia/GSLT/LanguageDef/ModuleAlgebra/SignatureGluing.lean",
+      "matches": []
+    },
+    {
+      "file": "Mettapedia/GSLT/LanguageDef/ModuleAlgebra/SignatureGluingControls.lean",
+      "matches": []
+    },
+    {
+      "file": "Mettapedia/GSLT/LanguageDef/ModuleAlgebra/ClosedTermGluing.lean",
+      "matches": []
+    },
+    {
+      "file": "Mettapedia/GSLT/LanguageDef/ModuleAlgebra/DeduktiModuleInterpretations.lean",
+      "matches": []
+    }
+  ],
+  "imported_wanted": []
+}

@@ -11,6 +11,7 @@
 \usepackage{mathpartir}
 \usepackage{tikz-cd}
 \usepackage{booktabs}
+\usepackage{longtable}
 \usepackage{array}
 \usepackage{listings}
 \usepackage{xstring}
@@ -110,7 +111,13 @@ compilation of MeTTa equations to rules, queries over the space and the contract
 a result computed on a snapshot may be used later, and grades on runs. We compare the step with
 the $\rho$-calculus, constraint handling rules and concurrent constraint programming, and show
 that a predicate query asking that \emph{no} occurrence match separates the step from every
-calculus with a parallel context rule. The results marked in footnotes are formalized in Lean~4.
+calculus with a parallel context rule. A compiler that reads no language name hosts on the step
+the presentations of graph-structured lambda theories that pass its checks, strictly at the layer
+of moves and with a compositional translation of terms; the $\rho$- and $\pi$-calculi, CCS and
+mobile ambients are instances, and PeTTa's evaluator is hosted one firing per transition. By
+contrast, the encoding of the $\pi$-calculus in the $\rho$-calculus is not a map of signatures, and
+a definitional extension of $\rho$ by the operations of $\pi$ corresponds to $\rho$ only weakly.
+The results marked in footnotes are formalized in Lean~4.
 An appendix states the open problems.
 \end{abstract}
 
@@ -182,6 +189,9 @@ do not claim that any implementation realizes the step exactly.
   (Section~\ref{sec:runs}).
 \item Comparisons with the $\rho$-calculus, constraint handling rules and concurrent constraint
   programming, including a strict separation (Section~\ref{sec:compare}).
+\item A compiler that hosts presentations of graph-structured lambda theories on the step,
+  strictly at the layer of moves, with instances from the $\rho$- and $\pi$-calculi to PeTTa's
+  evaluator, and a comparison with encoding $\pi$ in $\rho$ (Section~\ref{sec:hosting}).
 \end{itemize}
 
 \paragraph{What we claim, and what we do not.} We claim the theorems as stated, each with its
@@ -751,7 +761,7 @@ the declaration, answers.\footnote{\lean{DialectsAsStrategies.TriangleFootprints
 \lean{DialectsAsStrategies.TriangleFootprints.IfDifference.if\_non\_boolean\_differs},
 \lean{DialectsAsStrategies.TriangleFootprints.DeclaredEveryRun.declared\_every\_run}.} These models are the step
 restricted to each dialect's machine; placing HE with one rule per rule of its specification is
-open.
+open, and PeTTa's evaluator is placed rule for rule in Section~\ref{sec:hosting}.
 
 %======================================================================
 \section{Queries, snapshots and publication}\label{sec:queries}
@@ -1043,6 +1053,199 @@ work done while rewriting~\cite{mork-sources-sinks}; on the step the first is th
 the guard, and the second is the edit of the space.
 
 %======================================================================
+\section{Hosting presentations on the step}\label{sec:hosting}
+%======================================================================
+
+Languages are often given by presentations of graph-structured lambda theories (GSLTs): sorts,
+constructors whose arguments may bind names or be collections, rewrite rules with premises, and
+equations~\cite{stay-meredith-lawvere}. A compiler that reads a presentation and no language name
+hosts on the step every presentation that passes its checks.
+
+\paragraph{Object terms, rows and moves.} Fix a presentation, a sort $\tau$ and a context $\Theta$
+of bound variables. An \emph{object term} is a term of sort $\tau$ whose free variables are bound
+in $\Theta$. A \emph{move} $s\to t$ is a sorted step, an instance of a rule at a redex typed at its
+sort, or a sorted equation step in either direction, an instance of an equation at a place of its
+own sort inside the term. The \emph{sorted GSLT} rewrites object terms by sorted steps modulo the
+equations. The compiler reads the \emph{canonical} form of the presentation, whose binders carry no
+display names. The row $\ulcorner t\urcorner$ of $t$ holds $\Theta$, $\tau$ and $t$, each
+constructor written as one fixed row context around the rows of its arguments, so distinct terms
+have distinct rows. Rules and both orientations of equations become clauses on rows, which the
+demand transformation of deductive databases~\cite{bancilhon-magic,beeri-ramakrishnan-magic} turns
+into rules of the step that only read rows and make rows: they ask for answers, give them, and
+record partial instances of clauses.
+A run adds one \emph{current} row, which a commit, the one rule that takes, replaces by an answer.
+We write $x\rightsquigarrow y$ when the clauses derive a move from $x$ to
+$y$.\footnote{\lean{TypedEquations.ObjectMove}, \lean{EquationRules.compile},
+\lean{EquationRules.placeRow\_inj}, \lean{DemandTransformation.runRules}. In this section, Lean
+names are relative to \lean{Mettapedia.GSLT.Compilation.Uniform} unless they begin with
+\lean{Mettapedia} or the footnote names another prefix.}
+
+\paragraph{The checks.} Decided on the canonical form at a sort $\tau$ and a supply of labels, they
+ask that it be well formed, aligned and in the compiler's fragment, with one element sort per
+collection kind and category and the built-in equality undeclared; that its redexes be typed, and
+its equations read on object terms, at every sort the run from $\tau$ reads; that the supply hold the
+constructor labels wherever an equation read in one direction chooses names; and that no binder
+have a collection type. Each check is sound for the condition it
+decides.\footnote{\lean{CompiledGSLT.checks};
+\lean{WellFormedCheck.wellFormed\_of\_check}, \lean{WellFormedCheck.compilable\_iff\_check},
+\lean{TypesRedexesCheck.typesRedexesOn\_of\_check}, \lean{CompiledGSLT.onObjects\_of\_check},
+\lean{CompiledGSLT.suppliesChoices\_iff\_check}, \lean{CompiledGSLT.bindersClosed\_of\_check}.}
+
+\begin{theorem}[Hosting]\label{thm:hosting}
+Let a presentation pass the checks at a sort $\tau$ and a supply, and let a relation environment
+answer its relation queries with rows of object terms of the declared sorts, and queries asked with
+data with data. Then the compiler's output is the run of the clauses of the canonical form, and in
+every context $\Theta$ with no variable of a collection type, for object terms $s$ and $t$ of sort
+$\tau$ in $\Theta$:
+\begin{enumerate}
+\item $\ulcorner s\urcorner\rightsquigarrow w$ exactly when $w=\ulcorner u\urcorner$ for an object
+  term $u$ with $s\to u$;
+\item the run reaches $\ulcorner t\urcorner$ from $\ulcorner s\urcorner$ exactly when the sorted
+  GSLT rewrites $s$ to a term equal to $t$ modulo the equations;
+\item for every infinite set of identities, the object terms with their moves correspond
+  operationally to the step of the compiled program, a term related to the states of the run at its
+  row.
+\end{enumerate}
+The sorted GSLT is that of the canonical form, whose object terms are those of the
+presentation.\footnote{\lean{CompiledGSLT.compile\_correct}, \lean{CompiledGSLT.RunsAsSortedGSLT};
+the items are \lean{TypedEquations.compiledMove\_iff}, \lean{TypedEquations.compiledReach\_iff},
+\lean{TypedEquations.objectMoveCorrespondence}; object terms
+\lean{CompiledGSLT.openPatternWellSorted\_eraseBinderMetadata}.}
+\end{theorem}
+
+An \emph{operational correspondence} relates source and target states so that a target step from a
+related state reads back as no source step or as one, and a source step is matched by a finite
+target run~\cite{gorla-encodability}. It is \emph{strict} when each step is matched by exactly one
+step both ways, and \emph{weak} otherwise, the target steps that read back as none being
+\emph{administrative}.\footnote{\lean{Mettapedia.GSLT.IndexedOperational.OperationalCorrespondence}.}
+Item~1 is strict. Item~3 is weak, its administrative firings being the demand bookkeeping: from a
+state whose one current row is $\ulcorner s\urcorner$, every firing keeps that row or is a commit
+that replaces it by $\ulcorner u\urcorner$ with $s\to u$.\footnote{\lean{DemandTransformation.readStep},
+\lean{DemandTransformation.stepCorrespondence}.}
+
+\begin{corollary}[The image is a restriction of the step]\label{cor:image}
+Under the hypotheses of Theorem~\ref{thm:hosting}, every row that the run reaches from the row of an
+object term is the row of an object term that a path of moves reaches. So the rows of object terms
+are closed under the run, $t\mapsto\ulcorner t\urcorner$ is injective, and
+$\ulcorner s\urcorner\rightsquigarrow\ulcorner t\urcorner$ exactly when $s\to t$: restricted to these
+rows, the moves of the run form a transition system isomorphic to the moves of the sorted
+GSLT.\footnote{\lean{TypedEquations.compiledReach\_rows},
+\lean{CompiledGSLT.RunsAsSortedGSLT.reached\_rows}, \lean{EquationRules.placeRow\_inj}.}
+\end{corollary}
+
+As in the placement of $\rho$ in Section~\ref{sec:compare}, every source term is represented; but
+structural congruence belongs to the source, as equation moves, so no move is administrative.
+
+\paragraph{Instances.} We write $\mset{P_1,\dots,P_n}$ for a parallel composition, a bag in these
+presentations. With the empty relation environment, the following pass the checks at their sorts of
+processes: the $\rho$-calculus with ordinary substitution of the quoted message and the equation
+QuoteDrop, $@({*}N)=N$ at names, unlike the calculus with semantic substitution of
+Section~\ref{sec:compare}; the
+$\pi$-calculus with restriction and replication, modulo eight equations, among them scope
+extrusion; CCS with restriction and with replication~\cite{milner-ccs}; and mobile ambients with
+restriction, and with communication besides~\cite{cardelli-gordon-ambients}. So does CCS with
+recursion, for every environment of constant bodies that meets the hypotheses. In $\pi$, CCS and the
+ambients, the exchange $\nu x_0.\nu x_1.P=\nu x_1.\nu x_0.P$ is read under its binding declaration,
+the one its binder names give, so that it swaps the body's references to the two binders. In $\pi$
+the run exchanges $\nu x.\nu y.(y(w).0\mid\overline{y}\langle x\rangle)$ into
+$\nu x.\nu y.(x(w).0\mid\overline{x}\langle y\rangle)$, which communicates. Read by the capture
+convention, which erases the names, the two sides are one pattern, and the run from
+$\nu x.\nu y.\,\overline{y}\langle x\rangle$ never reaches $\nu x.\nu y.\,\overline{x}\langle y\rangle$,
+which the declared run reaches in one
+move.\footnote{\lean{TypedEquationsProcessCalculi.rho\_compiledGSLT},
+\lean{TypedEquationsPiCalculus.pi\_compiledGSLT},
+\lean{TypedEquationsPiCalculus.piDeclaredCanonical\_declarations},
+\lean{TypedEquationsProcessCalculi.ccs\_compiledGSLT},
+\lean{TypedEquationsReplicatedCCS.ccsRep\_compiledGSLT},
+\lean{TypedEquationsRecursiveCCS.ccsRec\_compiledGSLT},
+\lean{TypedEquationsAmbients.ambientNu\_compiledGSLT},
+\lean{TypedEquationsAmbients.ambientComm\_compiledGSLT}; the exchange
+\lean{DeclaredExchangeControls.exchange\_communicates},
+\lean{DeclaredExchangeControls.capture\_never\_exchanges},
+\lean{DeclaredExchangeControls.declared\_exchanges}.}
+
+\begin{example}[Communication modulo QuoteDrop]\label{ex:quotedrop}
+In $\rho$, a receiver on $@({*}@0)$ and a sender on $@0$, names equal only modulo QuoteDrop,
+communicate. The run makes an equation move at the receiver's channel and then the communication,
+\[
+\ulcorner\mset{\mathit{for}(y\leftarrow @({*}@0))\{0\},\ @0!(0)}\urcorner
+\ \rightsquigarrow\ \ulcorner\mset{\mathit{for}(y\leftarrow @0)\{0\},\ @0!(0)}\urcorner
+\ \rightsquigarrow\ \ulcorner\mset{0}\urcorner,
+\]
+and in the sorted GSLT the first process rewrites to
+$\mset{0}$.\footnote{\lean{TypedEquationsProcessCalculi.quoteDrop\_communicates}.}
+\end{example}
+
+\paragraph{PeTTa.} PeTTa's evaluator is a presentation over configurations, which hold a store, a
+control, continuation frames, input and output; its premises query its data operations
+(substitution, argument demand, ordered matching and the primitives) as relations. The lowering of
+rules with query premises, which also reads no language name, compiles it rule for rule into $41$
+rules of the step, each relation held at its graph and not compiled. On encoded configurations the
+evaluator and the compiled program correspond strictly, one transition for one firing, and a call
+returns a list of answers, in order and with repetitions, and a final store exactly when a run of
+firings from a state that shows the call reaches a state that shows the finished
+configuration.\footnote{The lowering is \lean{QueryRulesOnTheStep.compile}, with
+\lean{QueryRulesOnTheStep.stepCorrespondence}. Relative to
+\lean{Mettapedia.Languages.MeTTa.PeTTa.EvalOnTheStep}: \lean{evaluator\_compiles},
+\lean{evalOnTheStep}, \lean{returns\_on\_the\_step}.} The
+matching is a query here, not the knowledge.
+
+\subsection{Hosting $\pi$ and encoding it in $\rho$}\label{sec:pirho}
+
+Lybech analyses the translation of $\pi$ into $\rho$ by Meredith and
+Radestock~\cite{meredith-radestock-rho} and replaces it by one indexed by a namespace $n$ and a value
+channel $v$, beside a name server: a restriction sends a request on $v$, receives the restricted
+name on $n$, and translates its body at a new namespace~\cite{lybech-rho}. For the formalized
+translation of this form, three facts show that it is not a map of signatures. On no process and at
+no choice of the two names is it the action of a renaming of constructors, so no morphism of
+interactive GSLTs out of $\pi$ acts as it; the translation of a restriction determines both names,
+so no function of the $\pi$ term alone gives it at every choice of them; and its image is not in
+$\rho$ as presented, using a replication constructor that $\rho$ does not declare and free names as
+channels.\footnote{Relative
+to \lean{Mettapedia.Languages.ProcessCalculi.PiCalculus}: the translation \lean{encode};
+\lean{encode\_not\_signatureMap}, \lean{encode\_not\_igsltMorphism},
+\lean{no\_parameter\_free\_translation}, \lean{encode\_replicate\_untypable},
+\lean{encode\_output\_not\_closed}.}
+
+A definitional extension of $\rho$ over atomic free names makes the operations of monadic $\pi$ with
+input-guarded replication primitive: allocating a private name, installing a server, and receiving
+on a server, which rearms it. Each primitive step expands to $4$, $4$ and $2$ communications of
+$\rho$ respectively, and runs correspond both ways.\footnote{Relative to
+\lean{Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges}: the primitive steps
+\lean{RhoUnaryDefinitionalExtension.primitive\_realized}, by
+\lean{RhoUnaryAuthoredExecution.private\_scope\_path},
+\lean{RhoUnaryAuthoredExecution.persistent\_install\_path},
+\lean{RhoUnaryAuthoredExecution.persistent\_path};
+\lean{RhoUnaryDefinitionalExtension.reflect\_run}, \lean{RhoUnaryDefinitionalExtension.realize\_run};
+the notion \lean{Mettapedia.GSLT.DefinitionalExtension}.} The correspondence of $\pi$ with $\rho$
+itself is therefore weak: it holds only up to the administrative reductions among these
+communications, and since $\rho$ has a parallel context rule, any process beside the translation can
+interleave its reductions with them.
+
+\paragraph{The difference.} Hosting is strict at the layer of moves, where the source is read, on an
+image closed under the run (Corollary~\ref{cor:image}), and for PeTTa's evaluator at the layer of
+firings; below the moves, its administrative firings take nothing, and along a run from the row of an
+object term the current row, which only commits change, is the row of an object term. The
+correspondence of $\pi$ with $\rho$ is weak at $\rho$'s own reductions, whose administrative steps
+are communications of the target. Hosting
+translates terms compositionally and injectively, by one fixed row context per constructor with no
+parameter. The translation of $\pi$ into $\rho$ is not compositional in this strict sense: as a
+family indexed by two names it is given by no function of the term alone, and no member of the
+family is the action of a renaming of constructors on any process. Lybech's encodability criteria
+adapt compositionality to such name-indexed families~\cite{lybech-rho}.
+
+\paragraph{Names.} Occurrence identities on the step are physical: the identities a firing makes are
+absent from the space, equivalence of states fixes only those visible outside
+(Definition~\ref{def:identity}), and no rule mentions an identity, the parts of a rule being terms.
+Each firing also opens its rule with unknowns fresh for the state and the rule
+(Definition~\ref{def:information}). In pure $\rho$ every name is the quote $@P$ of a process, and
+the context $@P!(0)\mid[\,\cdot\,]$ writes a closed name $@P$, so every closed name that a
+translation uses can be used by some context. The hosting of $\pi$ keeps restriction as a binder of
+the row and uses neither identities nor fresh unknowns for it. Whether a compositional translation
+of $\pi$ with restriction into pure $\rho$ can preserve barbed congruence against every $\rho$
+context is open (Appendix~\ref{app:open}).
+
+%======================================================================
 \section{What is shown and what is not}\label{sec:shown}
 %======================================================================
 
@@ -1052,9 +1255,22 @@ general interface, the identities of states and their relation to bisimilarity, 
 frames up to the fibre theorem, the correspondences for the hosted source fragment, for equations
 under binders and for call by need, the one-match costs, the HE and PeTTa models and their named
 differences, the certain-check calculus, the snapshot obstruction, graded runs, races, rounds and
-the hollow cube, the $\rho$ placements and the separation theorem. Every footnoted declaration is
-checked by Lean's kernel with at most the standard axioms, and none relies on an unproved
-statement.
+the hollow cube, the $\rho$ placements and the separation theorem, the hosting theorem with its
+corollary and instances, PeTTa's evaluator on the step, the three facts about the translation of
+$\pi$ into $\rho$, and the definitional extension of $\rho$ by the operations of $\pi$. Every
+footnoted declaration is checked by Lean's kernel with at most the standard axioms, and none relies
+on an unproved statement.
+
+\paragraph{What the hosting theorem covers.} Presentations that pass the checks, and object terms in
+contexts with no variable of a collection type. The theorem reads the canonical form, whose binders
+carry no display names, so an equation whose meaning lies in its display names transports only
+through the canonical form: clauses are not computed from the equations of CCS as written, and the
+exchange of two restrictions keeps its meaning only through the binding declaration its binder names
+give, without which it relates each process only to
+itself.\footnote{\lean{Mettapedia.GSLT.Compilation.Uniform.TypedEquationsProcessCalculi.ccs\_refused},
+\lean{Mettapedia.GSLT.Compilation.Uniform.DeclaredExchangeControls.capture\_never\_exchanges}.} The
+theorem states no congruence for programs that run beside the compiled one, and below the moves its
+correspondence is weak.
 
 \paragraph{Illustrated but not formalized.} The worker example of Section~\ref{sec:queries} and
 the contracts of Definition~\ref{def:contracts} are stated here, and the theorems that support
@@ -1063,9 +1279,10 @@ replay of read-only queries.
 
 \paragraph{Not claimed.} That the dependent solver decides the whole dynamic pattern fragment;
 that bisimilarity is a congruence for programs; a congruence that counts answers; a fibration of
-language profiles; a probability semantics for runs beyond finite races; and placements of HE and
-PeTTa with one rule per rule of their specifications. Appendix~\ref{app:open} states each as an
-open problem.
+language profiles; a probability semantics for runs beyond finite races; placements of HE and
+PeTTa with one rule per rule of their specifications and the knowledge doing the matching; and a
+separation of $\pi$ with restriction from pure $\rho$ under barbed congruence.
+Appendix~\ref{app:open} states each as an open problem.
 
 %======================================================================
 \appendix
@@ -1098,11 +1315,19 @@ translated program when rules repeat, given rules that are told apart?
 
 \paragraph{Dialects by their specifications.} Can HE and PeTTa be placed with one rule per rule of
 their specifications, with the knowledge doing the matching, rather than one ground rule per
-machine transition?
+machine transition? PeTTa's evaluator is placed rule for rule (Section~\ref{sec:hosting}), its
+matching a query.
 
 \paragraph{The $\rho$-calculus in full.} Can the placement admit quotes that hold a bound name?
 Does the renaming clause of the usual encodability criteria hold? Is there a separation under a
 criterion with a context per operator, or with divergence reflection?
+
+\paragraph{Restriction in pure $\rho$.} Every name of pure $\rho$ is the quote of a process, which
+any context can write (Section~\ref{sec:hosting}). Does any compositional translation of $\pi$ with
+restriction into pure $\rho$ preserve barbed congruence against every $\rho$ context, or is there a
+separation in the manner of Theorem~\ref{thm:separation}? Does a compositional placement of $\pi$
+on the step that uses its fresh identities or unknowns preserve barbed congruence against every
+context of the step?
 
 \paragraph{Validation of queries at publication.} Lift the versioned publication result to
 queries over dependent views. Derive the sufficient validation footprint for each contract of
@@ -1139,11 +1364,14 @@ overhead on the deterministic fragment; code size linear in the program.
 \section{Formalization index}\label{app:index}
 %======================================================================
 
-\begin{center}\small
-\begin{tabular}{@{}L{0.42\textwidth}L{0.52\textwidth}@{}}
+{\small
+\begin{longtable}{@{}L{0.42\textwidth}L{0.52\textwidth}@{}}
 \toprule
 Concept & Lean declaration \\
 \midrule
+\endhead
+\bottomrule
+\endfoot
 frame action, solutions, principal answers & \lean{Interface.Frames}, \lean{Interface.Frames.Principal} \\
 rule, firing, information & \lean{RuleSyntax.Rule}, \lean{RuleSyntax.Firing}, \lean{RuleSyntax.Firing.information} \\
 the step and its admission & \lean{RuleSyntax.step}, \lean{RuleSyntax.admits\_iff} \\
@@ -1160,9 +1388,17 @@ races & \lean{Race.prob} \\
 rounds & \lean{AnnotatedRuns.Round.executable\_perm} \\
 $\rho$ on the step & \lean{FragmentsOfTheStep.ReflectiveCalculus.reflective\_calculus\_on\_the\_step} \\
 separation & \lean{NullsOnTheStep.ParallelClosed.no\_uniformTranslation\_presentation} \\
-\bottomrule
-\end{tabular}
-\end{center}
+hosting theorem & \lean{Mettapedia.GSLT.Compilation.Uniform.CompiledGSLT.compile\_correct} \\*
+the image is a restriction & \lean{Mettapedia.GSLT.Compilation.Uniform.TypedEquations.compiledReach\_rows} \\*
+hosted $\rho$, $\pi$, CCS and ambients, modules of \lean{Mettapedia.GSLT.Compilation.Uniform} &
+  \lean{TypedEquationsProcessCalculi}, \lean{TypedEquationsPiCalculus},
+  \lean{TypedEquationsReplicatedCCS}, \lean{TypedEquationsRecursiveCCS},
+  \lean{TypedEquationsAmbients} \\*
+PeTTa's evaluator on the step & \lean{Mettapedia.Languages.MeTTa.PeTTa.EvalOnTheStep.evalOnTheStep} \\*
+$\pi$ into $\rho$ is not a map of signatures & \lean{Mettapedia.Languages.ProcessCalculi.PiCalculus.encode\_not\_signatureMap} \\*
+$\pi$'s operations in an extension of $\rho$ &
+  \lean{Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryDefinitionalExtension} \\
+\end{longtable}}
 
 %======================================================================
 \begin{thebibliography}{99}
@@ -1173,10 +1409,25 @@ Jean-Pierre Ban\^atre and Daniel Le M\'etayer.
 Programming by multiset transformation.
 \emph{Communications of the ACM}, 36(1):98--111, 1993.
 
+\bibitem{bancilhon-magic}
+Fran\c{c}ois Bancilhon, David Maier, Yehoshua Sagiv and Jeffrey D. Ullman.
+Magic sets and other strange ways to implement logic programs.
+In \emph{Proceedings of PODS}, pages 1--15, 1986.
+
+\bibitem{beeri-ramakrishnan-magic}
+Catriel Beeri and Raghu Ramakrishnan.
+On the power of magic.
+\emph{Journal of Logic Programming}, 10(3--4):255--299, 1991.
+
 \bibitem{berry-boudol-cham}
 G\'erard Berry and G\'erard Boudol.
 The chemical abstract machine.
 \emph{Theoretical Computer Science}, 96(1):217--248, 1992.
+
+\bibitem{cardelli-gordon-ambients}
+Luca Cardelli and Andrew D. Gordon.
+Mobile ambients.
+\emph{Theoretical Computer Science}, 240(1):177--213, 2000.
 
 \bibitem{eswaran-predicate-locks}
 Kapali P. Eswaran, Jim N. Gray, Raymond A. Lorie and Irving L. Traiger.
@@ -1198,10 +1449,21 @@ What is unification? A categorical view of substitution, equation and solution.
 In \emph{Resolution of Equations in Algebraic Structures}, volume~1, pages 217--261.
 Academic Press, 1989.
 
+\bibitem{gorla-encodability}
+Daniele Gorla.
+Towards a unified approach to encodability and separation results for process calculi.
+\emph{Information and Computation}, 208(9):1031--1053, 2010.
+
 \bibitem{launchbury-lazy}
 John Launchbury.
 A natural semantics for lazy evaluation.
 In \emph{Proceedings of POPL}, pages 144--154, 1993.
+
+\bibitem{lybech-rho}
+Stian Lybech.
+The reflective higher-order calculus: encodability, typability and separation.
+\emph{Information and Computation}, 297:105138, 2024.
+\url{https://doi.org/10.1016/j.ic.2024.105138}.
 
 \bibitem{meredith-radestock-rho}
 L. Gregory Meredith and Matthias Radestock.
@@ -1223,6 +1485,11 @@ Dale Miller.
 A logic programming language with lambda-abstraction, function variables, and simple
 unification.
 \emph{Journal of Logic and Computation}, 1(4):497--536, 1991.
+
+\bibitem{milner-ccs}
+Robin Milner.
+\emph{Communication and Concurrency}.
+Prentice Hall, 1989.
 
 \bibitem{milner-parrow-walker}
 Robin Milner, Joachim Parrow and David Walker.

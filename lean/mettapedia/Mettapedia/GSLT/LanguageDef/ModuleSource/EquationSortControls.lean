@@ -110,11 +110,6 @@ open Mettapedia.GSLT.LanguageDef.EquationSemantics (BinderScope EquationTyping)
 open Mettapedia.GSLT.LanguageDef.EquationSortInference
 open scoped Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
 
-private instance : DecidableEq LanguageDef := fun first second => by
-  cases first
-  cases second
-  exact decidable_of_iff' _ (Iff.of_eq (LanguageDef.mk.injEq _ _ _ _ _ _ _ _ _ _))
-
 def natSort : TypeExpr := .base "Nat"
 def intSort : TypeExpr := .base "Int"
 def procSort : TypeExpr := .base "Proc"

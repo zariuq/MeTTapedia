@@ -1,4 +1,5 @@
 import Mettapedia.OSLF.MeTTaIL.ContextSubstitution
+import Mettapedia.OSLF.MeTTaIL.ScopedPattern
 
 /-!
 # Rule occurrence contexts
@@ -261,6 +262,82 @@ theorem arguments?_explicit_contract (rule : RewriteRule)
     simpa [occurrenceDeclared, hname, hsiteEq, hpath] using hdeclared
   simp [arguments?, hdeps, hrows, hdeclared, harity, hsite]
 
+/-- **The arguments a declaration supplies are one per dependency** of the metavariable, which it declares. -/
+theorem arguments?_length {rule : RewriteRule} {spec : RuleBindingSpec} {name : String} {site : RulePatternSite}
+    {path : List Nat} {arguments : List Pattern} (supplied : arguments? rule spec name site path = some arguments) :
+    ∃ dependencies, dependencies? spec name = some dependencies ∧ arguments.length = dependencies.length := by
+  unfold arguments? at supplied
+  simp only [Option.bind_eq_bind, Option.bind_eq_some_iff] at supplied
+  obtain ⟨dependencies, found, -, -, chosen⟩ := supplied
+  refine ⟨dependencies, found, ?_⟩
+  split at chosen
+  · split at chosen
+    · rename_i empty
+      simp only [Option.some.injEq] at chosen
+      subst chosen
+      simp [List.isEmpty_iff.mp empty]
+    · cases chosen
+  · split at chosen
+    · rename_i _ checked
+      simp only [Bool.and_eq_true, beq_iff_eq] at checked
+      simp only [Option.some.injEq] at chosen
+      subst chosen
+      exact checked.2
+    · cases chosen
+  · cases chosen
+
+/-- Occurrence lookup reads a rule's sides and premises only. -/
+theorem arguments?_same_body (first second : RewriteRule) (spec : RuleBindingSpec)
+    (same : first.left = second.left ∧ first.right = second.right ∧ first.premises = second.premises)
+    (name : String) (site : RulePatternSite) (path : List Nat) :
+    arguments? first spec name site path = arguments? second spec name site path := by
+  cases first
+  cases second
+  rcases same with ⟨left, right, premises⟩
+  cases left
+  cases right
+  cases premises
+  rfl
+
+/-- **An admitted declaration supplies local arguments**: at an occurrence `depth` binders deep, each argument the
+declaration gives is a binder of the occurrence. -/
+theorem arguments?_local {rule : RewriteRule} {spec : RuleBindingSpec} (admitted : admittedFor rule spec = true)
+    {name : String} {site : RulePatternSite} {path : List Nat} {arguments : List Pattern} {depth : Nat}
+    (supplied : arguments? rule spec name site path = some arguments)
+    (deep : occurrenceDepthAtSite? rule site path = some depth) :
+    arguments.all (fun argument => argument.isWellScopedAt depth) = true := by
+  unfold arguments? at supplied
+  simp only [Option.bind_eq_bind, Option.bind_eq_some_iff] at supplied
+  obtain ⟨dependencies, _, _, _, chosen⟩ := supplied
+  split at chosen
+  · split at chosen
+    · cases chosen
+      rfl
+    · cases chosen
+  · rename_i row selected
+    split at chosen
+    · cases chosen
+      have member : row ∈ spec.occurrences.filter
+          (fun candidate => candidate.name == name && candidate.site == site && candidate.path == path) := by
+        rw [selected]
+        exact List.mem_singleton_self row
+      obtain ⟨inSpec, atRow⟩ := List.mem_filter.mp member
+      simp only [Bool.and_eq_true, beq_iff_eq] at atRow
+      obtain ⟨⟨-, rowSite⟩, rowPath⟩ := atRow
+      have rows := admitted
+      simp only [admittedFor, Bool.and_eq_true] at rows
+      have checked := List.all_eq_true.mp rows.2 row inSpec
+      simp only [Bool.and_eq_true] at checked
+      rw [rowSite, rowPath, deep] at checked
+      cases rowDependencies : dependencies? spec row.name with
+      | none => simp [rowDependencies] at checked
+      | some rowSorts =>
+          simp only [rowDependencies, Bool.and_eq_true] at checked
+          exact List.all_eq_true.mpr fun argument inside =>
+            Substitution.isWellScopedAt_of_isGroundAt (List.all_eq_true.mp checked.2.2 argument inside)
+    · cases chosen
+  · cases chosen
+
 /-- The erased runtime value carries its dependency context and ambient
 context explicitly. Its body is read in `dependencies ++ ambient`. -/
 structure ContextualValue where
@@ -369,6 +446,292 @@ theorem recoverValue?_context (dependencies : List TypeExpr) (ambient depth : Na
   split at h <;> try cases h
   split at h <;> cases h
   exact ⟨rfl, rfl⟩
+
+/-! ## Recovery inverts instantiation -/
+
+/-- A variable spine is distinct local binders, read as their indices. -/
+theorem variableSpine?_arguments {depth : Nat} {arguments : List Pattern} {indices : List Nat}
+    (spine : variableSpine? depth arguments = some indices) :
+    arguments = indices.map Pattern.bvar ∧ (∀ index ∈ indices, index < depth) ∧ indices.Nodup := by
+  unfold variableSpine? at spine
+  simp only [Option.bind_eq_bind, Option.bind_eq_some_iff] at spine
+  obtain ⟨found, read, checked⟩ := spine
+  split at checked
+  · rename_i nodup
+    cases checked
+    have each : ∀ (arguments : List Pattern) (found : List Nat),
+        arguments.mapM (fun argument => match argument with
+          | .bvar index => if index < depth then some index else none
+          | _ => none) = some found →
+        arguments = found.map Pattern.bvar ∧ ∀ index ∈ found, index < depth := by
+      intro arguments
+      induction arguments with
+      | nil => intro found read; simp at read; subst read; simp
+      | cons argument rest inner =>
+          intro found read
+          simp only [List.mapM_cons, Option.bind_eq_bind, Option.bind_eq_some_iff, Option.pure_def,
+            Option.some.injEq] at read
+          obtain ⟨head, headRead, tail, tailRead, rfl⟩ := read
+          obtain ⟨restEq, restBelow⟩ := inner tail tailRead
+          cases argument with
+          | bvar index =>
+              simp only at headRead
+              split at headRead
+              · rename_i below
+                cases headRead
+                refine ⟨by simp [restEq], ?_⟩
+                intro other member
+                rcases List.mem_cons.mp member with rfl | member
+                · exact below
+                · exact restBelow other member
+              · cases headRead
+          | _ => simp at headRead
+    obtain ⟨equal, below⟩ := each arguments _ read
+    exact ⟨equal, below, nodup⟩
+  · cases checked
+
+/-- **Recovery inverts instantiation along a distinct spine**: a body in its context, instantiated at an occurrence
+whose arguments are distinct local binders, is recovered from the instance. -/
+theorem recoverValue?_substitute {dependencies : List TypeExpr} {ambient depth : Nat} {arguments : List Pattern}
+    {indices : List Nat} (spine : variableSpine? depth arguments = some indices)
+    (arity : indices.length = dependencies.length) {body : Pattern}
+    (inScope : body.isWellScopedAt (dependencies.length + ambient) = true) :
+    recoverValue? dependencies ambient depth arguments
+        (substitute (occurrenceAssignment dependencies.length depth arguments) body) =
+      some ⟨dependencies, ambient, body⟩ := by
+  obtain ⟨rfl, below, nodup⟩ := variableSpine?_arguments spine
+  have occurrenceScoped : WellScopedAssignment (dependencies.length + ambient) (depth + ambient)
+      (occurrenceAssignment dependencies.length depth (indices.map Pattern.bvar)) := by
+    intro index inside
+    simp only [occurrenceAssignment]
+    split
+    · rename_i dependency
+      have within : index < indices.length := by omega
+      rw [List.getD_eq_getElem?_getD, List.getElem?_map, List.getElem?_eq_getElem within]
+      simp only [Option.map_some, Option.getD_some, Pattern.isWellScopedAt, decide_eq_true_eq]
+      have := below _ (List.getElem_mem within)
+      omega
+    · simp only [Pattern.isWellScopedAt, decide_eq_true_eq]
+      omega
+  have targetScoped := substitute_wellScoped occurrenceScoped inScope
+  have composite : ∀ index, index < dependencies.length + ambient →
+      substitute (recoveryAssignment depth dependencies.length ambient indices)
+          (occurrenceAssignment dependencies.length depth (indices.map Pattern.bvar) index) = Pattern.bvar index := by
+    intro index inside
+    simp only [occurrenceAssignment]
+    split
+    · rename_i dependency
+      have within : index < indices.length := by omega
+      rw [List.getD_eq_getElem?_getD, List.getElem?_map, List.getElem?_eq_getElem within]
+      simp only [Option.map_some, Option.getD_some, substitute, recoveryAssignment,
+        below _ (List.getElem_mem within), if_true, List.getElem_mem within]
+      rw [List.Nodup.idxOf_getElem nodup index within]
+    · simp only [substitute, recoveryAssignment]
+      rw [if_neg (by omega)]
+      congr 1
+      omega
+  have recovered : substitute (recoveryAssignment depth dependencies.length ambient indices)
+      (substitute (occurrenceAssignment dependencies.length depth (indices.map Pattern.bvar)) body) = body := by
+    rw [substitute_comp, substitute_congr_of_isWellScopedAt composite inScope, substitute_id]
+  have argumentsScoped : (indices.map Pattern.bvar).all (fun argument => argument.isWellScopedAt (depth + ambient)) =
+      true := by
+    simp only [List.all_map, List.all_eq_true, Function.comp_apply, Pattern.isWellScopedAt, decide_eq_true_eq]
+    intro index member
+    have := below index member
+    omega
+  have instantiated : instantiateValue? ⟨dependencies, ambient, body⟩ ambient depth (indices.map Pattern.bvar) =
+      some (substitute (occurrenceAssignment dependencies.length depth (indices.map Pattern.bvar)) body) := by
+    unfold instantiateValue?
+    simp only [bne_self_eq_false, Bool.false_eq_true, ↓reduceIte, List.length_map, arity, inScope, Bool.not_true,
+      argumentsScoped, targetScoped]
+  unfold recoverValue?
+  simp only [targetScoped, Bool.not_true, Bool.false_eq_true, ↓reduceIte, spine, Option.bind_eq_bind,
+    Option.bind_some, arity, bne_self_eq_false, recovered, instantiated, beq_self_eq_true]
+
+/-- **A recovered value is the body its instance substitutes**, in its context, with the declared dependencies and
+the ambient context, recovered along a distinct spine. -/
+theorem recoverValue?_instance {dependencies : List TypeExpr} {ambient depth : Nat} {arguments : List Pattern}
+    {target : Pattern} {value : ContextualValue}
+    (recovered : recoverValue? dependencies ambient depth arguments target = some value) :
+    value = ⟨dependencies, ambient, value.body⟩ ∧
+      value.body.isWellScopedAt (dependencies.length + ambient) = true ∧
+      (∃ indices, variableSpine? depth arguments = some indices ∧ indices.length = dependencies.length) ∧
+      substitute (occurrenceAssignment dependencies.length depth arguments) value.body = target := by
+  obtain ⟨sameDependencies, sameAmbient⟩ := recoverValue?_context dependencies ambient depth arguments target value
+    recovered
+  have forward := recoverValue?_forward dependencies ambient depth arguments target value recovered
+  have spine : ∃ indices, variableSpine? depth arguments = some indices ∧ indices.length = dependencies.length := by
+    unfold recoverValue? at recovered
+    split at recovered
+    · cases recovered
+    · simp only [Option.bind_eq_bind, Option.bind_eq_some_iff] at recovered
+      obtain ⟨indices, found, rest⟩ := recovered
+      split at rest
+      · cases rest
+      · rename_i lengths
+        exact ⟨indices, found, by simpa using lengths⟩
+  unfold instantiateValue? at forward
+  split at forward
+  · cases forward
+  split at forward
+  · cases forward
+  split at forward
+  · cases forward
+  · rename_i _ _ bodyScoped
+    split at forward
+    · cases forward
+    · dsimp only at forward
+      split at forward
+      · cases forward
+        refine ⟨?_, ?_, spine, ?_⟩
+        · cases value; simp_all
+        · simpa [sameDependencies, sameAmbient] using bodyScoped
+        · rw [← sameDependencies]
+      · cases forward
+
+/-- **A recovered value lives in every larger ambient context**: the instance is recovered there with the same
+body. -/
+theorem recoverValue?_weaken {dependencies : List TypeExpr} {small large depth : Nat} {arguments : List Pattern}
+    {target : Pattern} {value : ContextualValue}
+    (recovered : recoverValue? dependencies small depth arguments target = some value) (grows : small ≤ large) :
+    recoverValue? dependencies large depth arguments target = some ⟨dependencies, large, value.body⟩ := by
+  obtain ⟨-, inScope, ⟨indices, spine, arity⟩, substituted⟩ := recoverValue?_instance recovered
+  rw [← substituted]
+  exact recoverValue?_substitute spine arity (ScopedPattern.isWellScopedAt_mono inScope (by omega))
+
+/-- **An instance does not depend on the ambient context it is read in**: a body in its context, instantiated with
+arguments local to the occurrence, gives one instance in every ambient context it fits in. -/
+theorem instantiateValue?_ambient {dependencies : List TypeExpr} {body : Pattern} {first second reach depth : Nat}
+    {arguments : List Pattern} (fits : body.isWellScopedAt (dependencies.length + reach) = true)
+    (locals : arguments.all (fun argument => argument.isWellScopedAt depth) = true)
+    (firstFits : reach ≤ first) (secondFits : reach ≤ second) :
+    instantiateValue? ⟨dependencies, first, body⟩ first depth arguments =
+      instantiateValue? ⟨dependencies, second, body⟩ second depth arguments := by
+  by_cases lengths : arguments.length = dependencies.length
+  · have resultScoped : (substitute (occurrenceAssignment dependencies.length depth arguments) body).isWellScopedAt
+        (depth + reach) = true := by
+      refine substitute_wellScoped (source := dependencies.length + reach) ?_ fits
+      intro index inside
+      simp only [occurrenceAssignment]
+      split
+      · rename_i dependency
+        rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by omega), Option.getD_some]
+        exact ScopedPattern.isWellScopedAt_mono (List.all_eq_true.mp locals _ (List.getElem_mem _)) (by omega)
+      · simp only [Pattern.isWellScopedAt, decide_eq_true_eq]
+        omega
+    have argumentsAt : ∀ ambient, arguments.all (fun argument => argument.isWellScopedAt (depth + ambient)) = true :=
+      fun ambient => List.all_eq_true.mpr fun argument member =>
+        ScopedPattern.isWellScopedAt_mono (List.all_eq_true.mp locals argument member) (by omega)
+    unfold instantiateValue?
+    simp only [bne_self_eq_false, Bool.false_eq_true, ↓reduceIte, lengths,
+      ScopedPattern.isWellScopedAt_mono fits (by omega : dependencies.length + reach ≤ dependencies.length + first),
+      ScopedPattern.isWellScopedAt_mono fits (by omega : dependencies.length + reach ≤ dependencies.length + second),
+      Bool.not_true, argumentsAt,
+      ScopedPattern.isWellScopedAt_mono resultScoped (by omega : depth + reach ≤ depth + first),
+      ScopedPattern.isWellScopedAt_mono resultScoped (by omega : depth + reach ≤ depth + second)]
+  · unfold instantiateValue?
+    simp [lengths]
+
+section ScopeReflection
+
+open Mettapedia.OSLF.MeTTaIL.Substitution (liftBVars liftBVarsList_eq_map)
+
+/-- **Lifting reflects scope**: a pattern whose lift above a cutoff within its scope fits the lifted scope fits its
+own. -/
+theorem isWellScopedAt_of_liftBVars {pattern : Pattern} : ∀ {cutoff shift scope : Nat}, cutoff ≤ scope →
+    (liftBVars cutoff shift pattern).isWellScopedAt (scope + shift) = true → pattern.isWellScopedAt scope = true := by
+  induction pattern using Pattern.inductionOn with
+  | hbvar index =>
+      intro cutoff shift scope below lifted
+      simp only [liftBVars] at lifted
+      split at lifted <;> simp only [Pattern.isWellScopedAt, decide_eq_true_eq] at lifted ⊢ <;> omega
+  | hfvar _ => intro _ _ _ _ _; rfl
+  | happly label arguments recurse =>
+      intro cutoff shift scope below lifted
+      simp only [liftBVars, liftBVarsList_eq_map, Pattern.isWellScopedAt, ScopedPattern.isWellScopedListAt_eq_true_iff,
+        List.mem_map, forall_exists_index, and_imp, forall_apply_eq_imp_iff₂] at lifted ⊢
+      exact fun argument member => recurse argument member below (lifted argument member)
+  | hlambda _ body recurse =>
+      intro cutoff shift scope below lifted
+      simp only [liftBVars, Pattern.isWellScopedAt] at lifted ⊢
+      exact recurse (cutoff := cutoff + 1) (by omega) (by simpa [Nat.add_right_comm] using lifted)
+  | hmultiLambda arity _ body recurse =>
+      intro cutoff shift scope below lifted
+      simp only [liftBVars, Pattern.isWellScopedAt] at lifted ⊢
+      exact recurse (cutoff := cutoff + arity) (by omega) (by simpa [Nat.add_right_comm] using lifted)
+  | hsubst body replacement recurseBody recurseReplacement =>
+      intro cutoff shift scope below lifted
+      simp only [liftBVars, Pattern.isWellScopedAt, Bool.and_eq_true] at lifted ⊢
+      exact ⟨recurseBody (cutoff := cutoff + 1) (by omega) (by simpa [Nat.add_right_comm] using lifted.1),
+        recurseReplacement below lifted.2⟩
+  | hcollection kind elements rest recurse =>
+      intro cutoff shift scope below lifted
+      simp only [liftBVars, liftBVarsList_eq_map, Pattern.isWellScopedAt, ScopedPattern.isWellScopedListAt_eq_true_iff,
+        List.mem_map, forall_exists_index, and_imp, forall_apply_eq_imp_iff₂] at lifted ⊢
+      exact fun element member => recurse element member below (lifted element member)
+
+/-- **An occurrence's instance reflects its body's scope**: a body whose instance at an occurrence fits the
+occurrence's binders and an ambient context fits its dependencies and that ambient context. -/
+theorem isWellScopedAt_of_substitute_occurrenceAssignment {dependencies depth ambient : Nat}
+    {arguments : List Pattern} {body : Pattern} : ∀ {binders : Nat},
+    (substitute (lift binders (occurrenceAssignment dependencies depth arguments)) body).isWellScopedAt
+        (depth + ambient + binders) = true →
+      body.isWellScopedAt (dependencies + ambient + binders) = true := by
+  induction body using Pattern.inductionOn with
+  | hbvar index =>
+      intro binders instantiated
+      simp only [substitute, lift] at instantiated
+      simp only [Pattern.isWellScopedAt, decide_eq_true_eq]
+      split at instantiated
+      · omega
+      · have reflected := isWellScopedAt_of_liftBVars (cutoff := 0) (Nat.zero_le _) instantiated
+        simp only [occurrenceAssignment] at reflected
+        split at reflected
+        · omega
+        · simp only [Pattern.isWellScopedAt, decide_eq_true_eq] at reflected
+          omega
+  | hfvar _ => intro _ _; rfl
+  | happly label arguments' recurse =>
+      intro binders instantiated
+      simp only [substitute, substituteList_eq_map, Pattern.isWellScopedAt, ScopedPattern.isWellScopedListAt_eq_true_iff,
+        List.mem_map, forall_exists_index, and_imp, forall_apply_eq_imp_iff₂] at instantiated ⊢
+      exact fun argument member => recurse argument member (instantiated argument member)
+  | hlambda _ body recurse =>
+      intro binders instantiated
+      simp only [substitute, Pattern.isWellScopedAt, lift_lift] at instantiated ⊢
+      exact recurse (binders := binders + 1) (by simpa [Nat.add_assoc, Nat.add_comm 1 binders] using instantiated)
+  | hmultiLambda arity _ body recurse =>
+      intro binders instantiated
+      simp only [substitute, Pattern.isWellScopedAt, lift_lift] at instantiated ⊢
+      have reflected := recurse (binders := binders + arity) (by simpa [Nat.add_assoc] using instantiated)
+      simpa [Nat.add_assoc] using reflected
+  | hsubst body replacement recurseBody recurseReplacement =>
+      intro binders instantiated
+      simp only [substitute, Pattern.isWellScopedAt, Bool.and_eq_true, lift_lift] at instantiated ⊢
+      exact ⟨recurseBody (binders := binders + 1) (by simpa [Nat.add_assoc, Nat.add_comm 1 binders] using
+        instantiated.1), recurseReplacement instantiated.2⟩
+  | hcollection kind elements rest recurse =>
+      intro binders instantiated
+      simp only [substitute, substituteList_eq_map, Pattern.isWellScopedAt, ScopedPattern.isWellScopedListAt_eq_true_iff,
+        List.mem_map, forall_exists_index, and_imp, forall_apply_eq_imp_iff₂] at instantiated ⊢
+      exact fun element member => recurse element member (instantiated element member)
+
+/-- **A recovered value lives in every ambient context its instance fits**: the instance is recovered there with
+the same body. -/
+theorem recoverValue?_strengthen {dependencies : List TypeExpr} {small large depth : Nat} {arguments : List Pattern}
+    {target : Pattern} {value : ContextualValue}
+    (recovered : recoverValue? dependencies large depth arguments target = some value)
+    (fits : target.isWellScopedAt (depth + small) = true) :
+    recoverValue? dependencies small depth arguments target = some ⟨dependencies, small, value.body⟩ := by
+  obtain ⟨-, -, ⟨indices, spine, arity⟩, substituted⟩ := recoverValue?_instance recovered
+  have reflected := isWellScopedAt_of_substitute_occurrenceAssignment (binders := 0)
+    (dependencies := dependencies.length) (depth := depth) (ambient := small) (arguments := arguments)
+    (body := value.body)
+    (by simpa [lift_zero, substituted] using fits)
+  rw [← substituted]
+  exact recoverValue?_substitute spine arity (by simpa using reflected)
+
+end ScopeReflection
 
 /-- Actual occurrence-depth lookup at every suffix of the current authored
 address. This is a structural invariant, not a matching or permission judgment. -/

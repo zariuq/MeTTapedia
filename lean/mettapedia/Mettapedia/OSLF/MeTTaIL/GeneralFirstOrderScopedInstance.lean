@@ -277,7 +277,8 @@ mutual
   | constructor label arguments shapes =>
     cases matched with
     | apply argumentsMatched _ =>
-      simpa only [Pattern.freeFvarNames] using raw_matching_arguments_defined shapes argumentsMatched
+      simpa only [Pattern.freeFvarNames,
+        Pattern.freeFvarNamesList_eq_flatMap] using raw_matching_arguments_defined shapes argumentsMatched
  termination_by sizeOf schema
 
  theorem raw_matching_arguments_defined {schemas targets : List Pattern} {bindings : Bindings}
@@ -325,7 +326,7 @@ mutual
     simpa only [apply_variable, read, Option.getD_some] using Matches.capture captured
   | constructor label arguments shapes =>
     obtain ⟨final, matched, compatible⟩ := scoped_arguments_instance shapes coherent.arguments
-      (by simpa only [Pattern.freeFvarNames] using defined) typed unique before
+      (by simpa only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap] using defined) typed unique before
     refine ⟨final, ?_, compatible⟩
     simpa only [applyBindings] using (Matches.constructor matched :
       Matches rule (GeneralRuleBindingInference.inferredSpec rule) bound.length site path 0 initial
@@ -447,8 +448,8 @@ mutual
       Option.bind_some, root_value_readout (roots name value found)]⟩
   | constructor label arguments shapes =>
     obtain ⟨targets, read⟩ := instantiation_arguments_total (operation := operation) shapes coherent.arguments
-      (by simpa only [Pattern.freeFvarNames] using defined) roots
-      (by simpa only [Pattern.freeFvarNames] using declared)
+      (by simpa only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap] using defined) roots
+      (by simpa only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap] using declared)
     exact ⟨.apply label targets, by simp only [instantiateWith?, read, Option.bind_eq_bind, Option.bind_some]⟩
  termination_by sizeOf schema
 
@@ -610,7 +611,7 @@ theorem binderFree_scoped_of_matchRel_with_arguments {rule : RewriteRule} {spec 
     cases matched with
     | apply children _ =>
       obtain ⟨final,scopeMatch,after⟩ := binderFree_scoped_of_matchArgsRel_with_arguments occurrencesReady shape coherent.arguments
-        (by simpa only [Pattern.freeFvarNames] using declared) children compatible
+        (by simpa only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap] using declared) children compatible
         (wellScopedList_members scope) (objectList_members object) before
       exact ⟨final,.constructor scopeMatch,after⟩
   | lambda | multiLambda | subst => simp only [binderFree,Bool.false_eq_true] at shape
@@ -626,14 +627,15 @@ theorem binderFree_scoped_of_matchRel_with_arguments {rule : RewriteRule} {spec 
       subst actualRest
       obtain ⟨final,scopeMatch,after⟩ := binderFree_scoped_of_matchBagRel_with_arguments occurrencesReady shape coherent.collection_arguments
         (fun name same => by subst rest; simpa only [Nat.zero_add] using coherent.collection_rest)
-        (by simpa only [Pattern.freeFvarNames] using declared) children compatible
+        (by simpa only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap] using declared) children compatible
         (wellScopedList_members scope) (objectList_members (Bool.and_eq_true_iff.mp object).2) before
       exact ⟨final,.bag nonvector scopeMatch,after⟩
     | @vector _ targets _ actualRest children =>
       have restEq : actualRest = none := noRest rfl
       subst actualRest
       obtain ⟨final,scopeMatch,after⟩ := binderFree_scoped_of_matchArgsRel_with_arguments occurrencesReady shape coherent.collection_arguments
-        (by simpa only [Pattern.freeFvarNames,Option.toList_none,List.append_nil] using declared)
+        (by simpa only [Pattern.freeFvarNames,Pattern.freeFvarNamesList_eq_flatMap,Option.toList_none,
+              List.append_nil] using declared)
         children compatible (wellScopedList_members scope)
         (objectList_members (Bool.and_eq_true_iff.mp object).2) before
       exact ⟨final,.vector scopeMatch,after⟩
@@ -845,17 +847,21 @@ theorem raw_matching_names_recursive {schema target : Pattern} {bindings : Bindi
   match matched with
   | .fvar => by simp [SameNames,Pattern.freeFvarNames]
   | .bvar => by simp [SameNames,Pattern.freeFvarNames]
-  | .apply children _ => by simpa only [Pattern.freeFvarNames] using raw_matching_arguments_names_recursive children
+  | .apply children _ => by
+      simpa only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap] using
+        raw_matching_arguments_names_recursive children
   | .lambda body => by simpa only [Pattern.freeFvarNames] using raw_matching_names_recursive body
   | .multiLambda body => by simpa only [Pattern.freeFvarNames] using raw_matching_names_recursive body
-  | .collection _ children => by simpa only [Pattern.freeFvarNames] using raw_matching_bag_names_recursive children
+  | .collection _ children => by simpa only [Pattern.freeFvarNames,
+                                   Pattern.freeFvarNamesList_eq_flatMap] using raw_matching_bag_names_recursive children
   | .vector children => by
-    simpa only [Pattern.freeFvarNames,Option.toList_none,List.append_nil] using raw_matching_arguments_names_recursive children
+    simpa only [Pattern.freeFvarNames,Pattern.freeFvarNamesList_eq_flatMap,Option.toList_none,
+      List.append_nil] using raw_matching_arguments_names_recursive children
   | .vectorRest children merged => by
     intro name
     rw [mergeBindings_name_union merged,raw_matching_arguments_names_recursive children name]
-    simp only [Pattern.freeFvarNames,Option.toList_some,List.map_cons,List.map_nil,List.mem_cons,
-      List.not_mem_nil,or_false,List.mem_append]
+    simp only [Pattern.freeFvarNames,Pattern.freeFvarNamesList_eq_flatMap,Option.toList_some,List.map_cons,List.map_nil,
+      List.mem_cons,List.not_mem_nil,or_false,List.mem_append]
   | .subst body replacement merged => by
     intro name
     rw [mergeBindings_name_union merged,raw_matching_names_recursive body name,
@@ -1020,7 +1026,7 @@ theorem binderFree_instantiation_total_open {environment : GeneralPremise.Enviro
     | constructor declared ordinary schemasTyped =>
       obtain ⟨targets,read,targetsTyped,targetsCanonical,targetsObjects⟩ :=
         binderFree_instantiation_arguments_total_open (operation := operation) admitted zero typed canonical shape coherent.arguments schemasTyped
-          (by simpa only [Pattern.freeFvarNames] using defined)
+          (by simpa only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap] using defined)
           (by simpa only [GeneralPremise.restCaptureNames] using finite)
       have targetTyped := HasType.constructor declared ordinary targetsTyped
       refine ⟨_,?_,targetTyped,targetsCanonical,targetsObjects,targetTyped.isWellScopedAt⟩
@@ -1039,7 +1045,9 @@ theorem binderFree_instantiation_total_open {environment : GeneralPremise.Enviro
         exact ⟨_,children,restRole,fun _ children => .collectionConstructor declared signature children⟩
     obtain ⟨explicit,read,explicitTyped,explicitCanonical,explicitObjects⟩ :=
       binderFree_instantiation_elements_total_open (operation := operation) admitted zero typed canonical shape coherent.collection_arguments schemasTyped
-        (fun name member => defined name (by simp only [Pattern.freeFvarNames]; exact List.mem_append_left _ member))
+        (fun name member => defined name (by
+          simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap]
+          exact List.mem_append_left _ member))
         (fun name member => finite name (by simp only [GeneralPremise.restCaptureNames]; exact List.mem_append_left _ member))
     cases rest with
     | none =>

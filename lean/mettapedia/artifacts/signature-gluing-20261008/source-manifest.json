@@ -1,0 +1,15 @@
+{
+  "Mettapedia/GSLT/LanguageDef/ModuleAlgebra/ClosedTermGluing.lean": "29a4b67654352106ddd06c4116123278422dd46000af79b9bdcd17f3c106e236",
+  "Mettapedia/GSLT/LanguageDef/ModuleAlgebra/Controls.lean": "78891d96f1ddad797c1951501ad4bcf1c298cbc077b4f1d7141c571a56b9a59b",
+  "Mettapedia/GSLT/LanguageDef/ModuleAlgebra/DeduktiModuleInterpretations.lean": "acdcbfba0b7e90e5de93f0de3d4b92882247b4a31b86a7d892d70353710d7fba",
+  "Mettapedia/GSLT/LanguageDef/ModuleAlgebra/Gluing.lean": "76df4b6dfa2105d8acee0216a2b4744ddc973d4784478a3426768a4ac14688e1",
+  "Mettapedia/GSLT/LanguageDef/ModuleAlgebra/PresentationTransport.lean": "68479cac0abfb1012203a0d50035131fa2b7285c5bde285bc155f36f6b6e7205",
+  "Mettapedia/GSLT/LanguageDef/ModuleAlgebra/PresentationTransportControls.lean": "b75ebddac570ff0676f77f20c87eb0eb1b269d3c6c9b3aab90da4d1bb8a67766",
+  "Mettapedia/GSLT/LanguageDef/ModuleAlgebra/SemanticGluing.lean": "b0f49c1efb53ef7d2b84f546d5640a5b7e8a40885a8cf5259cf94ea1cb7ddaa3",
+  "Mettapedia/GSLT/LanguageDef/ModuleAlgebra/SemanticGluingControls.lean": "062476a37195ccd080df5fa64636ceb4f1b4b728a74a7c0d5d46034cfd64a3b9",
+  "Mettapedia/GSLT/LanguageDef/ModuleAlgebra/SignatureGluing.lean": "61ec6d09a1057ab4676831de0042b123fd9e3993ebe60398ecaab99ad772c02b",
+  "Mettapedia/GSLT/LanguageDef/ModuleAlgebra/SignatureGluingControls.lean": "b0492c29fa7aedb9f84a238f71862efd8fd8722c12fea72b3509eac732594e2a",
+  "Mettapedia/GSLT/LanguageDef/ModuleAlgebra.lean": "6fce9e4c30c4428de5b8617590dd6b525918573499153e24ad472352b6da5fcf",
+  "Mettapedia/GSLT/LanguageDef/ScopePolicies/Composition.lean": "47c81d68150e980c6c6d983ed99eaf189356bc58cecb2b25c7e0e3964c5230e5",
+  "Mettapedia/GSLT/Parsing/EquationAuthoringPilot.lean": "cdfdd5aa1a0cf97ec55637066cefee976e4dedad4a650396d59b6fa557102fa6"
+}

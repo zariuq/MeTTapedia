@@ -1,0 +1,850 @@
+{
+  "source_files_scanned": 18506,
+  "main_library_source_files_scanned": 17693,
+  "excluded": [
+    "Archive",
+    "MessyWIP",
+    "_achrive",
+    "_archive"
+  ],
+  "main_library_sorry_tokens": 45,
+  "main_library_files_with_sorries": [
+    {
+      "path": "lean/mettapedia/Mettapedia/AutoBooks/ClaudeProcWam/WAM/Unification.lean",
+      "hits": [
+        {
+          "line": 718,
+          "token": "sorry"
+        },
+        {
+          "line": 3644,
+          "token": "sorry"
+        }
+      ]
+    },
+    {
+      "path": "lean/mettapedia/Mettapedia/AutoBooks/ClaudeProcWam/WAM/Semantics.lean",
+      "hits": [
+        {
+          "line": 1019,
+          "token": "sorry"
+        },
+        {
+          "line": 1387,
+          "token": "sorry"
+        },
+        {
+          "line": 1543,
+          "token": "sorry"
+        }
+      ]
+    },
+    {
+      "path": "lean/mettapedia/Mettapedia/AutoBooks/ClaudeProcWam/ProcessCalculi/PropositionsAsSessions.lean",
+      "hits": [
+        {
+          "line": 652,
+          "token": "sorry"
+        },
+        {
+          "line": 786,
+          "token": "sorry"
+        },
+        {
+          "line": 1594,
+          "token": "sorry"
+        },
+        {
+          "line": 1621,
+          "token": "sorry"
+        },
+        {
+          "line": 1762,
+          "token": "sorry"
+        },
+        {
+          "line": 1789,
+          "token": "sorry"
+        },
+        {
+          "line": 1797,
+          "token": "sorry"
+        },
+        {
+          "line": 1971,
+          "token": "sorry"
+        },
+        {
+          "line": 1989,
+          "token": "sorry"
+        },
+        {
+          "line": 1996,
+          "token": "sorry"
+        },
+        {
+          "line": 2104,
+          "token": "sorry"
+        },
+        {
+          "line": 2122,
+          "token": "sorry"
+        },
+        {
+          "line": 2129,
+          "token": "sorry"
+        },
+        {
+          "line": 2364,
+          "token": "sorry"
+        },
+        {
+          "line": 2377,
+          "token": "sorry"
+        },
+        {
+          "line": 2509,
+          "token": "sorry"
+        },
+        {
+          "line": 2525,
+          "token": "sorry"
+        },
+        {
+          "line": 2659,
+          "token": "sorry"
+        },
+        {
+          "line": 2677,
+          "token": "sorry"
+        },
+        {
+          "line": 2758,
+          "token": "sorry"
+        },
+        {
+          "line": 2803,
+          "token": "sorry"
+        },
+        {
+          "line": 2955,
+          "token": "sorry"
+        },
+        {
+          "line": 2993,
+          "token": "sorry"
+        },
+        {
+          "line": 3015,
+          "token": "sorry"
+        },
+        {
+          "line": 3052,
+          "token": "sorry"
+        },
+        {
+          "line": 3073,
+          "token": "sorry"
+        },
+        {
+          "line": 3110,
+          "token": "sorry"
+        },
+        {
+          "line": 3203,
+          "token": "sorry"
+        },
+        {
+          "line": 3312,
+          "token": "sorry"
+        },
+        {
+          "line": 3527,
+          "token": "sorry"
+        },
+        {
+          "line": 3538,
+          "token": "sorry"
+        },
+        {
+          "line": 3883,
+          "token": "sorry"
+        },
+        {
+          "line": 4095,
+          "token": "sorry"
+        },
+        {
+          "line": 4097,
+          "token": "sorry"
+        }
+      ]
+    },
+    {
+      "path": "lean/mettapedia/Mettapedia/UniversalAI/UniversalHyperprior/ApproximationBounds.lean",
+      "hits": [
+        {
+          "line": 32,
+          "token": "sorry"
+        }
+      ]
+    },
+    {
+      "path": "lean/mettapedia/Mettapedia/UniversalAI/UniversalHyperprior/DyadicArithmetic.lean",
+      "hits": [
+        {
+          "line": 45,
+          "token": "sorry"
+        },
+        {
+          "line": 65,
+          "token": "sorry"
+        },
+        {
+          "line": 68,
+          "token": "sorry"
+        },
+        {
+          "line": 98,
+          "token": "sorry"
+        }
+      ]
+    },
+    {
+      "path": "lean/mettapedia/Mettapedia/ProbabilityTheory/FreeProbability/Basic.lean",
+      "hits": [
+        {
+          "line": 998,
+          "token": "sorry"
+        }
+      ]
+    }
+  ],
+  "other_visible_source_sorry_tokens": 118,
+  "other_visible_files_with_sorries": [
+    {
+      "path": "lean/ramsey36/SumFiberwiseProof.lean",
+      "hits": [
+        {
+          "line": 26,
+          "token": "sorry"
+        },
+        {
+          "line": 35,
+          "token": "sorry"
+        }
+      ]
+    },
+    {
+      "path": "lean/fourcolor/FourColor/KempeExistence.lean",
+      "hits": [
+        {
+          "line": 149,
+          "token": "sorry"
+        },
+        {
+          "line": 152,
+          "token": "sorry"
+        },
+        {
+          "line": 155,
+          "token": "sorry"
+        },
+        {
+          "line": 169,
+          "token": "sorry"
+        },
+        {
+          "line": 170,
+          "token": "sorry"
+        },
+        {
+          "line": 216,
+          "token": "sorry"
+        },
+        {
+          "line": 228,
+          "token": "sorry"
+        }
+      ]
+    },
+    {
+      "path": "lean/fourcolor/FourColor/KempeAPI.lean",
+      "hits": [
+        {
+          "line": 320,
+          "token": "sorry"
+        }
+      ]
+    },
+    {
+      "path": "lean/fourcolor/FourColor/InductiveFourColor.lean",
+      "hits": [
+        {
+          "line": 109,
+          "token": "sorry"
+        },
+        {
+          "line": 111,
+          "token": "sorry"
+        },
+        {
+          "line": 120,
+          "token": "sorry"
+        },
+        {
+          "line": 263,
+          "token": "sorry"
+        },
+        {
+          "line": 294,
+          "token": "sorry"
+        },
+        {
+          "line": 480,
+          "token": "sorry"
+        },
+        {
+          "line": 523,
+          "token": "sorry"
+        },
+        {
+          "line": 548,
+          "token": "sorry"
+        },
+        {
+          "line": 702,
+          "token": "sorry"
+        }
+      ]
+    },
+    {
+      "path": "lean/fourcolor/FourColor/FourColorTheorem.lean",
+      "hits": [
+        {
+          "line": 60,
+          "token": "sorry"
+        },
+        {
+          "line": 82,
+          "token": "sorry"
+        },
+        {
+          "line": 88,
+          "token": "sorry"
+        },
+        {
+          "line": 97,
+          "token": "sorry"
+        },
+        {
+          "line": 109,
+          "token": "sorry"
+        },
+        {
+          "line": 125,
+          "token": "sorry"
+        },
+        {
+          "line": 137,
+          "token": "sorry"
+        }
+      ]
+    },
+    {
+      "path": "lean/fourcolor/FourColor/Test/HammerBreakdownDemo.lean",
+      "hits": [
+        {
+          "line": 30,
+          "token": "sorry"
+        },
+        {
+          "line": 48,
+          "token": "sorry"
+        },
+        {
+          "line": 63,
+          "token": "sorry"
+        },
+        {
+          "line": 114,
+          "token": "sorry"
+        },
+        {
+          "line": 134,
+          "token": "sorry"
+        }
+      ]
+    },
+    {
+      "path": "lean/fourcolor/FourColor/Kempe/SpanningProofCore.lean",
+      "hits": [
+        {
+          "line": 103,
+          "token": "sorry"
+        },
+        {
+          "line": 106,
+          "token": "sorry"
+        },
+        {
+          "line": 124,
+          "token": "sorry"
+        }
+      ]
+    },
+    {
+      "path": "lean/fourcolor/FourColor/Kempe/SpanningProof.lean",
+      "hits": [
+        {
+          "line": 55,
+          "token": "sorry"
+        },
+        {
+          "line": 83,
+          "token": "sorry"
+        },
+        {
+          "line": 85,
+          "token": "sorry"
+        },
+        {
+          "line": 99,
+          "token": "sorry"
+        },
+        {
+          "line": 118,
+          "token": "sorry"
+        },
+        {
+          "line": 124,
+          "token": "sorry"
+        },
+        {
+          "line": 126,
+          "token": "sorry"
+        },
+        {
+          "line": 136,
+          "token": "sorry"
+        },
+        {
+          "line": 137,
+          "token": "sorry"
+        },
+        {
+          "line": 160,
+          "token": "sorry"
+        },
+        {
+          "line": 161,
+          "token": "sorry"
+        },
+        {
+          "line": 170,
+          "token": "sorry"
+        },
+        {
+          "line": 173,
+          "token": "sorry"
+        },
+        {
+          "line": 188,
+          "token": "sorry"
+        },
+        {
+          "line": 193,
+          "token": "sorry"
+        },
+        {
+          "line": 203,
+          "token": "sorry"
+        },
+        {
+          "line": 232,
+          "token": "sorry"
+        },
+        {
+          "line": 256,
+          "token": "sorry"
+        },
+        {
+          "line": 279,
+          "token": "sorry"
+        },
+        {
+          "line": 305,
+          "token": "sorry"
+        },
+        {
+          "line": 307,
+          "token": "sorry"
+        },
+        {
+          "line": 313,
+          "token": "sorry"
+        }
+      ]
+    },
+    {
+      "path": "lean/fourcolor/FourColor/Kempe/Spanning.lean",
+      "hits": [
+        {
+          "line": 128,
+          "token": "sorry"
+        },
+        {
+          "line": 163,
+          "token": "sorry"
+        },
+        {
+          "line": 165,
+          "token": "sorry"
+        },
+        {
+          "line": 171,
+          "token": "sorry"
+        },
+        {
+          "line": 192,
+          "token": "sorry"
+        },
+        {
+          "line": 213,
+          "token": "sorry"
+        },
+        {
+          "line": 214,
+          "token": "sorry"
+        },
+        {
+          "line": 216,
+          "token": "sorry"
+        },
+        {
+          "line": 234,
+          "token": "sorry"
+        },
+        {
+          "line": 235,
+          "token": "sorry"
+        },
+        {
+          "line": 243,
+          "token": "sorry"
+        },
+        {
+          "line": 243,
+          "token": "sorry"
+        },
+        {
+          "line": 245,
+          "token": "sorry"
+        },
+        {
+          "line": 255,
+          "token": "sorry"
+        },
+        {
+          "line": 278,
+          "token": "sorry"
+        },
+        {
+          "line": 279,
+          "token": "sorry"
+        },
+        {
+          "line": 281,
+          "token": "sorry"
+        },
+        {
+          "line": 309,
+          "token": "sorry"
+        },
+        {
+          "line": 311,
+          "token": "sorry"
+        }
+      ]
+    },
+    {
+      "path": "lean/fourcolor/FourColor/Kempe/Edge.lean",
+      "hits": [
+        {
+          "line": 220,
+          "token": "sorry"
+        }
+      ]
+    },
+    {
+      "path": "lean/fourcolor/FourColor/GraphTheory/SpanningForest.lean",
+      "hits": [
+        {
+          "line": 116,
+          "token": "sorry"
+        }
+      ]
+    },
+    {
+      "path": "lean/fourcolor/FourColor/Curriculum/PathXOR.lean",
+      "hits": [
+        {
+          "line": 109,
+          "token": "sorry"
+        },
+        {
+          "line": 121,
+          "token": "sorry"
+        }
+      ]
+    },
+    {
+      "path": "lean/fourcolor/FourColor/Curriculum/F2Parity.lean",
+      "hits": [
+        {
+          "line": 154,
+          "token": "sorry"
+        },
+        {
+          "line": 176,
+          "token": "sorry"
+        }
+      ]
+    },
+    {
+      "path": "lean/fourcolor/FourColor/Geometry/DynamicForest.lean",
+      "hits": [
+        {
+          "line": 81,
+          "token": "sorry"
+        },
+        {
+          "line": 104,
+          "token": "sorry"
+        }
+      ]
+    },
+    {
+      "path": "lean/fourcolor/FourColor/Geometry/Disk.lean",
+      "hits": [
+        {
+          "line": 244,
+          "token": "sorry"
+        },
+        {
+          "line": 319,
+          "token": "sorry"
+        }
+      ]
+    },
+    {
+      "path": "lean/fourcolor/FourColor/Geometry/PlanarityHelpers.lean",
+      "hits": [
+        {
+          "line": 147,
+          "token": "sorry"
+        }
+      ]
+    },
+    {
+      "path": "lean/fourcolor/FourColor/Examples/Tetrahedron.lean",
+      "hits": [
+        {
+          "line": 159,
+          "token": "sorry"
+        }
+      ]
+    },
+    {
+      "path": "lean/fourcolor/FourColor/Algebra/KempeCycles.lean",
+      "hits": [
+        {
+          "line": 64,
+          "token": "sorry"
+        }
+      ]
+    },
+    {
+      "path": "lean/fourcolor/FourColor/Algebra/BlockerTheorem.lean",
+      "hits": [
+        {
+          "line": 394,
+          "token": "sorry"
+        }
+      ]
+    },
+    {
+      "path": "MettaKernel/Curriculum/Lean/neg_sorry.lean",
+      "hits": [
+        {
+          "line": 3,
+          "token": "sorry"
+        }
+      ]
+    },
+    {
+      "path": "lean/mettapedia/mm2_evalMemo_help/EvalIR.lean",
+      "hits": [
+        {
+          "line": 404,
+          "token": "sorry"
+        },
+        {
+          "line": 411,
+          "token": "sorry"
+        },
+        {
+          "line": 417,
+          "token": "sorry"
+        },
+        {
+          "line": 516,
+          "token": "sorry"
+        },
+        {
+          "line": 523,
+          "token": "sorry"
+        }
+      ]
+    },
+    {
+      "path": "lean/mettapedia/CheckCostQuantale2.lean",
+      "hits": [
+        {
+          "line": 9,
+          "token": "sorry"
+        }
+      ]
+    },
+    {
+      "path": "lean/mettapedia/leanPeTTa/Session_R2_EXCERPT.lean",
+      "hits": [
+        {
+          "line": 88,
+          "token": "sorry"
+        }
+      ]
+    },
+    {
+      "path": "lean/mettapedia/mm2_eval_trace_review/EvalIR.lean",
+      "hits": [
+        {
+          "line": 244,
+          "token": "sorry"
+        },
+        {
+          "line": 251,
+          "token": "sorry"
+        },
+        {
+          "line": 356,
+          "token": "sorry"
+        },
+        {
+          "line": 364,
+          "token": "sorry"
+        }
+      ]
+    },
+    {
+      "path": "lean/mettapedia/mm2_eval_sound_help/EvalIR.lean",
+      "hits": [
+        {
+          "line": 281,
+          "token": "sorry"
+        },
+        {
+          "line": 296,
+          "token": "sorry"
+        },
+        {
+          "line": 303,
+          "token": "sorry"
+        },
+        {
+          "line": 309,
+          "token": "sorry"
+        },
+        {
+          "line": 408,
+          "token": "sorry"
+        },
+        {
+          "line": 415,
+          "token": "sorry"
+        }
+      ]
+    },
+    {
+      "path": "lean/mettapedia/scratch/KimiGateAlpha.lean",
+      "hits": [
+        {
+          "line": 205,
+          "token": "sorry"
+        }
+      ]
+    },
+    {
+      "path": "lean/mettapedia/scratch/ClaudeDescend.lean",
+      "hits": [
+        {
+          "line": 864,
+          "token": "sorry"
+        }
+      ]
+    },
+    {
+      "path": "lean/mettapedia/scratch/ProbeDescend.lean",
+      "hits": [
+        {
+          "line": 79,
+          "token": "sorry"
+        },
+        {
+          "line": 139,
+          "token": "sorry"
+        },
+        {
+          "line": 158,
+          "token": "sorry"
+        },
+        {
+          "line": 160,
+          "token": "sorry"
+        }
+      ]
+    },
+    {
+      "path": "lean/mettapedia/scratch/ProbeCrossLeft.lean",
+      "hits": [
+        {
+          "line": 49,
+          "token": "sorry"
+        },
+        {
+          "line": 84,
+          "token": "sorry"
+        },
+        {
+          "line": 92,
+          "token": "sorry"
+        },
+        {
+          "line": 100,
+          "token": "sorry"
+        }
+      ]
+    },
+    {
+      "path": "lean/mettapedia/scratch/FableForeignResidual.lean",
+      "hits": [
+        {
+          "line": 53,
+          "token": "sorry"
+        }
+      ]
+    }
+  ],
+  "ordinary_admit_identifiers_ignored": 530,
+  "scope": "Comments and strings stripped. Only sorry placeholders are counted; ordinary admission-function and field identifiers are not proof gaps. Standalone libraries, scratch and intentional negative tests outside the main library are inventoried separately, without a claim that every occurrence is an unfinished theorem."
+}

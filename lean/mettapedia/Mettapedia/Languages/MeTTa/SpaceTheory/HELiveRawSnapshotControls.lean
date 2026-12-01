@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawBodies
+import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawPublicReports
+import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedEquation
+import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawEmbeddedMetta
 
 /-!
 # A raw HE binding capture through the shared collector
@@ -23,7 +25,7 @@ open Mettapedia.Languages.MeTTa.OSLFCore (Atom GroundedValue)
 open Mettapedia.Machines.ProgressObservation (observePath)
 open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.HEOnTheStep
 open Spec.Eval (IsErrorRel IsEmptyOrErrorRel SelectedTypePolicy)
-open Spec.Eval.Entry (Value)
+open Spec.Eval.Entry (Value Status)
 open Spec.Eval.Completed (Policy WorldEnvironment scopedLookup)
 open Spec.Type.Presentation (TypeSubst)
 open HERawTypedPreparation (CastReads)
@@ -41,51 +43,62 @@ private def held : Value := .expression .held [.symbol "return",.var "x"]
 private def failure : Value := .ofAtom (Atom.error (.symbol "operand") (.symbol "failed"))
 private def missing : Value := .ofAtom Atom.empty
 private def offers : List Value := [held,held,failure,missing]
-private def nativeWord := offers.map (fun value => (value,Bindings.empty))
-private def nativeReply : GroundedResult Value := .ok nativeWord
-private def pendingWord : List HERawGroundedInvocation.NativeOccurrence :=
-  offers.map (fun value => (value,none))
+private def nativeReply : HERawGroundedInvocation.PrimitiveReply := .ok (offers.map (fun value => (value,none)))
 
 private def cycle : Value := .expression .held [.symbol "F",.var "loop"]
 private def bound : Value := .expression .held [.symbol "Stored",.expression .held [.symbol "child"]]
 private def kept : RawBindingScopeExit.Frame :=
   [⟨["x","alias"],"x",some bound⟩,⟨["loop"],"loop",some cycle⟩]
 private def caller : RawBindingScopeExit.Frame := kept ++ [⟨["caller-only"],"caller-only",some (.symbol "outer")⟩]
+private def pendingWord : List HERawGroundedInvocation.NativeOccurrence := offers.map (fun value => (value,caller))
 private def scope : List String := ["x","alias","loop"]
 private def schedule : RawBindingScopeExit.Schedule :=
   ⟨["x","alias","loop","caller-only"],[⟨"caller-only",[]⟩]⟩
 
-private def env : WorldEnvironment Unit Nat where
+private def env : Environment Unit Nat where
   view _ _ := Space.empty
   services := {
     contextPayload := fun _ => .custom "Space" "home"
-    nativeCall := fun _ _ _ _ _ _ _ _ => False
-    groundedCall := fun _ world value outcome after =>
-      value = subject ∧ outcome = nativeReply ∧ after = world + 1 }
+    nativeCall := fun _ _ _ _ _ _ _ _ => False }
   dispatch := {
     executable := fun op => op = .grounded hook
     outcome := fun _ _ _ => False
     valueProvenance := fun _ _ => .completed }
   lookup := scopedLookup
+  equations := fun _ _ _ _ _ => none
+  classes := fun _ _ => RawBindingReconciliation.structural
+  produceGrounded := fun _ world value outcome after =>
+    value = subject ∧ outcome = nativeReply ∧ after = world + 1
 
 private def typeSource : HEImportedPullApplicability.TypeSource TypeSubst where
   external := fun kind key => .grounded (.custom kind key)
   freshName := "subtype"
-  alpha := (· == ·)
+  comparisons := .structural (· == ·)
   probes := 2
-  matcher := ⟨[],fun frame actual expected => if actual = expected then [frame] else [],TypeSubst.apply⟩
+  matcher := HEInferenceFamilies.Matcher.ofTotal [] (fun frame actual expected => if actual = expected then [frame] else []) TypeSubst.apply
 
 private def snapshot : HEImportedSymbolTypes.Snapshot := ⟨⟨⟨Space.empty,[]⟩,fun _ => Space.empty⟩,1⟩
-private def views : Unit → CastReads Nat := fun _ => ⟨TypeSubst,typeSource,⟨10,10⟩,fun _ => snapshot.read⟩
+private def views : Unit → CastReads Nat := fun _ => ⟨TypeSubst,typeSource,⟨10,10⟩,fun _ => snapshot.read,none⟩
 private def depth := 10
 private def sig : SelectedTypePolicy := ⟨.expression [.symbol "->",Atom.atomType],[],Atom.atomType,rfl⟩
-private def site : Site Unit Nat :=
-  ⟨0,.head ⟨⟨[],scope,.active,.symbol "outer",[],Atom.atomType⟩,sig⟩,(),[],[],none⟩
-private def initial : Session Nat Nat := ⟨0,⟨[],0⟩,fun _ => some scope,[[]]⟩
-private def reached : Session Nat Nat := {initial with ambient := 1}
+private def callerSite : Site Unit Nat :=
+  ⟨0,.head ⟨⟨[],scope,.active,.symbol "outer",[],Atom.atomType⟩,sig⟩,(),[],[],none,none⟩
+private def beforeInvocation : Session Nat Nat :=
+  { ambient := 0
+    names := ⟨[],0⟩
+    parentScope := fun _ => some scope
+    snapshots := [[]] }
 private def invocation : Call := ⟨collapsed,Atom.atomType,[],[],caller⟩
 private def demand := ReturnDemand.ofCall invocation Atom.atomType
-private def child : Cursor := ⟨operand,scope,[],.operandResult⟩
+private def typedEntry := typedPrimitiveReplacement env callerSite () beforeInvocation scope invocation
+private def site := typedEntry.evalc.site
+private def captureCursor := typedEntry.activation.cursor
+private def initial := typedEntry.evalc.state
+private def reached : Session Nat Nat := afterGrounded initial 1 (.occurrences pendingWord)
+private def captureRange := prepareTypedRange (env.services.contextPayload ()) env.rangeReturnToken
+  beforeInvocation.names scope invocation
+private def savedRange := captureRange.saved
+private def child : Cursor := ⟨operand,scope,[],.operandResult (some .capture)⟩
 private def receiver : Receiver := .minimal demand child []
 private def query := evalCall demand child subject caller
 private def rows : List RawBindingSnapshots.Result := [(missing,kept),(failure,kept),(held,kept),(held,kept)]
@@ -102,8 +115,46 @@ private abbrev instruction : ScheduledAlternatives.Instruction State Job Answer 
   machineInstruction env .ready views depth
 private abbrev Step := SourceStep instruction
 private abbrev Path := Relation.ReflTransGen Step
+private abbrev CaptureStep (resume : List Answer → Task) (frame : RawBindingScopeExit.Frame) :=
+  ExpressionCollection.ChildStep instruction (.batch resume (observeCapture .active frame))
+private abbrev CapturePath (resume : List Answer → Task) (frame : RawBindingScopeExit.Frame) :=
+  Relation.ReflTransGen (CaptureStep resume frame)
 
 private def pending (state : State) (work : Task) : Conf := ⟨state,[.ordinary work],[]⟩
+private def captureReceiver := Receiver.minimal demand captureCursor []
+private def captureResume := Work.captureBindings site demand captureReceiver caller
+
+private theorem capture_pending {theory : Environment Unit Nat} {resume : List Answer → Task}
+    {status : Status} {capturing : RawBindingScopeExit.Frame} {before after : State} {work next : Task}
+    (waiting : List Job) (past : List Answer)
+    (event : Instruction theory .ready views depth work before [.pending next] after)
+    (same : observeCapture status capturing past work = work := by rfl) :
+    ExpressionCollection.ChildStep (machineInstruction theory .ready views depth)
+      (.batch resume (observeCapture status capturing))
+      ⟨before,waiting ++ [.ordinary work],past⟩ ⟨after,waiting ++ [.ordinary next],past⟩ := by
+  let completion := ExpressionCollection.Completion.batch resume (observeCapture status capturing)
+  have active : machineInstruction theory .ready views depth (completion.atChild past (.ordinary work)) before
+      [.pending (.ordinary next)] after := by
+    rw [show completion.atChild past (.ordinary work) = ExpressionCollection.Job.ordinary work by
+      simp only [completion,ExpressionCollection.Completion.atChild,same]]
+    exact ExpressionCollection.Instruction.ordinary event
+  exact ExpressionCollection.ChildStep.pop (inside := waiting) (work := ExpressionCollection.Job.ordinary work) active
+
+private theorem capture_return {theory : Environment Unit Nat} {resume : List Answer → Task}
+    {status : Status} {capturing : RawBindingScopeExit.Frame} {state : State} {work : Task} {answer : Answer}
+    (waiting : List Job) (past : List Answer)
+    (event : Instruction theory .ready views depth work state [.finished answer] state)
+    (same : observeCapture status capturing past work = work := by rfl) :
+    ExpressionCollection.ChildStep (machineInstruction theory .ready views depth)
+      (.batch resume (observeCapture status capturing))
+      ⟨state,waiting ++ [.ordinary work],past⟩ ⟨state,waiting,past ++ [answer]⟩ := by
+  let completion := ExpressionCollection.Completion.batch resume (observeCapture status capturing)
+  have active : machineInstruction theory .ready views depth (completion.atChild past (.ordinary work)) state
+      [.finished answer] state := by
+    rw [show completion.atChild past (.ordinary work) = ExpressionCollection.Job.ordinary work by
+      simp only [completion,ExpressionCollection.Completion.atChild,same]]
+    exact ExpressionCollection.Instruction.ordinary event
+  exact ExpressionCollection.ChildStep.pop (inside := waiting) (work := ExpressionCollection.Job.ordinary work) active
 
 private theorem lifted {work : Task} {before after : State} {word : List (Offer Task Answer)}
     (event : base work before word after) :
@@ -116,25 +167,22 @@ private theorem move {work next : Task} {before after : State}
   SourceStep.pop (waiting := []) (past := []) (lifted event)
 
 private theorem native_enter :
-    HERawGroundedInvocation.Enter env () initial.ambient query depth .raw .completed
+    env.groundedAt initial () query depth .raw .completed
       (.occurrences pendingWord) reached.ambient := by
-  refine ⟨rfl,hook,[],nativeReply,Bindings.empty,?_,rfl,rfl,rfl,?_,?_,?_⟩
+  refine ⟨rfl,hook,[],nativeReply,?_,rfl,rfl,rfl,?_,?_⟩
   · have input : query.input = subject := by cbv
     simpa only [input] using (show subject.erase = .expression [.grounded hook] by cbv)
   · exact ⟨by cbv,rfl,rfl⟩
-  · rintro ⟨word,value,patch,same,member,nonempty⟩
-    cases same
-    obtain ⟨_,_,selected⟩ := List.mem_map.mp member
-    exact (nonempty (congrArg Prod.snd selected).symm).elim
   · cbv
 
 private theorem run_occurrence (value : Value) (waiting : List Job) (past : List Answer)
     (projected : RawBindingScopeExit.Exits caller scope.contains schedule value value kept) :
-    Path ⟨reached,waiting ++ [.ordinary (.nativeOccurrence site receiver query .raw .completed (value,none))],past⟩
+    CapturePath captureResume caller
+      ⟨reached,waiting ++ [.ordinary (.nativeOccurrence site receiver query .raw .completed (value,caller))],past⟩
       ⟨reached,waiting,past ++ [.raw (value,kept)]⟩ := by
-  have native : base (.nativeOccurrence site receiver query .raw .completed (value,none)) reached
+  have native : base (.nativeOccurrence site receiver query .raw .completed (value,caller)) reached
       [.pending (.produced site receiver (ReturnDemand.ofCall query query.range) .completed value caller)] reached :=
-    Instruction.nativeOccurrence .original
+    Instruction.nativeOccurrence
   have result : base (.produced site receiver (ReturnDemand.ofCall query query.range) .completed value caller) reached
       [.pending (.functionValue site demand child value caller)] reached :=
     Instruction.completedMinimal
@@ -143,22 +191,43 @@ private theorem run_occurrence (value : Value) (waiting : List Job) (past : List
     Instruction.functionValue projected
   have emit : base (.functionChild site demand child value kept) reached [.finished (.raw (value,kept))] reached :=
     Instruction.operandDone rfl rfl
-  exact (((Relation.ReflTransGen.single (SourceStep.pop (waiting := waiting) (past := past) (lifted native))).tail
-    (SourceStep.pop (lifted result))).tail (SourceStep.pop (lifted leave))).tail (SourceStep.pop (lifted emit))
+  have first : CaptureStep captureResume caller
+      ⟨reached,waiting ++ [.ordinary (.nativeOccurrence site receiver query .raw .completed (value,caller))],past⟩
+      ⟨reached,waiting ++ [.ordinary (.produced site receiver (ReturnDemand.ofCall query query.range) .completed value caller)],past⟩ :=
+    capture_pending waiting past native
+  have second : CaptureStep captureResume caller
+      ⟨reached,waiting ++ [.ordinary (.produced site receiver (ReturnDemand.ofCall query query.range) .completed value caller)],past⟩
+      ⟨reached,waiting ++ [.ordinary (.functionValue site demand child value caller)],past⟩ :=
+    capture_pending waiting past result
+  have third : CaptureStep captureResume caller
+      ⟨reached,waiting ++ [.ordinary (.functionValue site demand child value caller)],past⟩
+      ⟨reached,waiting ++ [.ordinary (.functionChild site demand child value kept)],past⟩ :=
+    capture_pending waiting past leave
+  have last : CaptureStep captureResume caller
+      ⟨reached,waiting ++ [.ordinary (.functionChild site demand child value kept)],past⟩
+      ⟨reached,waiting,past ++ [.raw (value,kept)]⟩ :=
+    capture_return waiting past emit
+  exact (((Relation.ReflTransGen.single first).tail second).tail third).tail last
 
 private def native (value : Value) : Job :=
-  .ordinary (.nativeOccurrence site receiver query .raw .completed (value,none))
+  .ordinary (.nativeOccurrence site receiver query .raw .completed (value,caller))
 
-private def children := pending initial (.functionBody site demand child caller)
+private def captureEntry := Work.openCaptureOperand site demand scope operand caller
+private def children := pending initial captureEntry
 
-private theorem child_run : Path children ⟨reached,[],rows.map Answer.raw⟩ := by
-  have eval : Step children (pending initial (.invoke site query receiver)) := move (Instruction.functionInvoke .eval)
-  have issued : Step (pending initial (.invoke site query receiver))
+private theorem child_run : CapturePath captureResume caller children ⟨reached,[],rows.map Answer.raw⟩ := by
+  have prepared : CaptureStep captureResume caller children (pending initial (.functionBody site demand child caller)) :=
+    capture_pending [] [] (Instruction.openCaptureOperand (activation := ⟨.pending operand,demand,child,[]⟩) (by cbv))
+  have eval : CaptureStep captureResume caller (pending initial (.functionBody site demand child caller))
+      (pending initial (.invoke site query receiver)) :=
+    capture_pending [] [] (Instruction.functionInvoke .eval)
+  have issued : CaptureStep captureResume caller (pending initial (.invoke site query receiver))
       ⟨reached,offers.map native,[]⟩ := by
     have entered : base (.invoke site query receiver) initial
         (nativeOffers site receiver query .raw .completed (.occurrences pendingWord)) reached :=
-      Instruction.grounded True.intro native_enter
-    exact SourceStep.pop (waiting := []) (past := []) (lifted entered)
+      Instruction.groundedPlain (entered := ⟨site,receiver,initial,()⟩) True.intro rfl native_enter rfl
+    exact ExpressionCollection.ChildStep.pop (completion := .batch captureResume (observeCapture .active caller))
+      (inside := []) (received := []) (work := ExpressionCollection.Job.ordinary (.invoke site query receiver)) (lifted entered)
   have empty := run_occurrence missing [native held,native held,native failure] []
     ((RawBindingScopeExit.exit_exact ..).mpr (by cbv))
   have error := run_occurrence failure [native held,native held] [.raw (missing,kept)]
@@ -167,57 +236,95 @@ private theorem child_run : Path children ⟨reached,[],rows.map Answer.raw⟩ :
     ((RawBindingScopeExit.exit_exact ..).mpr (by cbv))
   have second := run_occurrence held [] [.raw (missing,kept),.raw (failure,kept),.raw (held,kept)]
     ((RawBindingScopeExit.exit_exact ..).mpr (by cbv))
-  exact (((((Relation.ReflTransGen.single eval).tail issued).trans empty).trans error).trans first).trans second
+  exact ((((((Relation.ReflTransGen.single prepared).tail eval).tail issued).trans empty).trans error).trans first).trans second
 
 theorem capture_resumes_with_the_original_frame_in_the_reached_world :
-    Path (pending initial (.invoke site invocation))
-      (pending closed (.returned site demand packed caller)) := by
+    Path (pending beforeInvocation (.invoke callerSite invocation))
+      (pending closed (.functionValue site demand captureCursor packed caller)) := by
   have parsed : invocation.input = collapsed := by cbv
-  have before : Step (pending initial (.invoke site invocation))
-      (ExpressionCollection.enclose [] operand.erase [] children (.batch (.captureBindings site demand .typed caller))) := by
-    have opened : Opens .ready env.dispatch initial (.invoke site invocation)
-        ⟨operand.erase,[.functionBody site demand child caller],.batch (.captureBindings site demand .typed caller)⟩ initial := by
-      refine Opens.invokedCapture (visible := scope) (installed := ⟨operand,scope,[],.functionResult⟩)
-        ?_ ?_ parsed rfl ?_
-      · simp [Receiver.mayInvoke,invocation,collapsed,Value.erase,IsErrorRel]
-      · rw [parsed]
-        rintro ⟨operator,args,shape,nativeOp⟩
-        have h : Atom.symbol "collapse-bind" = operator := (List.cons.inj (Atom.expression.inj
-          ((show collapsed.erase = .expression [.symbol "collapse-bind",operand.erase] by cbv).symm.trans shape))).1
-        change operator = .grounded hook at nativeOp
-        cases h.trans nativeOp
-      · cbv
+  have stackInput : EmbeddedStackInput invocation.input := by rw [parsed]; exact .capture
+  have installs : enterEmbedded env callerSite .typed .current beforeInvocation invocation = some typedEntry := by
+    have primitive : HERawFunctionFrames.opening invocation.input = .primitive := by rw [parsed]; rfl
+    rw [enter_typed_primitive_exact _ _ _ _ _ primitive]
+    rfl
+  have entered : Step (pending beforeInvocation (.invoke callerSite invocation))
+      (pending initial (.functionBody site demand captureCursor caller)) := by
+    apply move
+    refine Instruction.invokeEmbedded (receiver := .typed) (call := invocation) ?_ ?_ stackInput installs
+    · simp [Receiver.mayInvoke,invocation,collapsed,Value.erase,IsErrorRel]
+    · rw [parsed]
+      rintro ⟨operator,args,shape,nativeOp⟩
+      have h : Atom.symbol "collapse-bind" = operator := (List.cons.inj (Atom.expression.inj
+        ((show collapsed.erase = .expression [.symbol "collapse-bind",operand.erase] by cbv).symm.trans shape))).1
+      change operator = .grounded hook at nativeOp
+      cases h.trans nativeOp
+  have before : Step (pending initial (.functionBody site demand captureCursor caller))
+      (ExpressionCollection.enclose [] operand.erase [] children (.batch captureResume (observeCapture .active caller))) := by
+    have opened : Opens .ready env.dispatch initial (.functionBody site demand captureCursor caller)
+        (captureRegion site demand captureReceiver scope .active operand caller) initial := by
+      have shape : captureCursor.atom = .expression .active [.symbol "collapse-bind",operand] := parsed
+      have liveScope : captureCursor.scope = scope := by cbv
+      have anchor : pendingBodyDepth (initial.parentSourceDepth site.parent) captureCursor [] = none := by cbv
+      have actual := Opens.bodyCapture (dispatch := env.dispatch) (policy := .ready) (before := initial)
+        (site := site) (demand := demand) (frame := caller) (parents := []) shape
+      rw [liveScope,anchor] at actual
+      exact actual
     exact SourceStep.pop (waiting := []) (past := []) (ExpressionCollection.Instruction.enter opened)
-  have events := ExpressionCollection.completed_batch [] operand.erase [] (.captureBindings site demand .typed caller) child_run
-  have packedReply : Step (pending reached (.captureBindings site demand .typed caller (rows.map Answer.raw)))
-      (pending closed (.returned site demand packed caller)) :=
+  have events := ExpressionCollection.completed_observed_batch [] operand.erase [] captureResume (observeCapture .active caller) child_run
+  have packedReply : Step (pending reached (captureResume (rows.map Answer.raw)))
+      (pending closed (.functionValue site demand captureCursor packed caller)) :=
     move (Instruction.captureBindings (snapshot_rows_from_raw rows))
-  exact ((Relation.ReflTransGen.single before).trans events).tail packedReply
+  exact (((Relation.ReflTransGen.single entered).tail before).trans events).tail packedReply
 
-private def published : Conf := ⟨closed,[],[.raw (packed,kept)]⟩
+private def packetArgs : HERawRangeContinuation.Args :=
+  ⟨invocation.reduced,packed,.ofAtom Atom.atomType,env.services.contextPayload ()⟩
+private def packetResumption : HERawRangeContinuation.Resumption :=
+  ⟨packetArgs,captureRange.allocation.names.returned,env.rangeReturnToken⟩
+private def packetLayout := packetResumption.layout savedRange.scope savedRange.scope
+private def checkedPacket := prepareRangeCheck site packetResumption packetLayout kept closed
+private def published : Conf := ⟨checkedPacket.2,[],[.raw (packed,kept)]⟩
 
 theorem capture_publishes_through_its_caller :
-    Path (pending initial (.invoke site invocation)) published := by
-  have projected : RawBindingScopeExit.Exits caller scope.contains schedule packed packed kept :=
+    Path (pending beforeInvocation (.invoke callerSite invocation)) published := by
+  have projected : captureCursor.Exits closed.sharedScopes caller schedule packed packed kept :=
     (RawBindingScopeExit.exit_exact ..).mpr (by cbv)
-  have returned : Step (pending closed (.returned site demand packed caller)) (pending closed (.entry site demand packed kept)) := by
+  have resumes : HERawRangeContinuation.reachedReadback savedRange closed.sharedScopes 0 packed =
+      some (packetResumption,packetLayout) := by cbv
+  have returned : Path (pending closed (.functionValue site demand captureCursor packed caller))
+      (pending checkedPacket.2 (.rangeCheck site demand checkedPacket.1 kept)) :=
+    range_receives_at_suffix (env := env) (saved := savedRange) (address := 0) [] [] rfl rfl projected
+      (resume_range_exact.mpr ⟨packetResumption,packetLayout,resumes,rfl,prepare_checked_range (by cbv)⟩)
+  have guard : Step (pending checkedPacket.2 (.rangeCheck site demand checkedPacket.1 kept))
+      (pending checkedPacket.2 (checkedPacket.1.enter site demand kept)) :=
+    move (Instruction.rangeGuard (pending_range_unbounded ..))
+  have checks : Step (pending checkedPacket.2 (checkedPacket.1.enter site demand kept))
+      (pending checkedPacket.2 (.rangeReadback site checkedPacket.1.readback packed kept)) := by
     apply move
-    have event := Instruction.projectReturn (env := env) (policy := .ready) (casts := views) (bounds := depth)
-      (site := site) (demand := demand) (visible := scope) (before := closed) rfl projected
-    rw [show afterReturn site demand packed kept = [.pending (.entry site demand packed kept)] by cbv] at event
-    exact event
-  have delivers : base (.entry site demand packed kept) closed [.finished (.raw (packed,kept))] closed :=
-    Instruction.deliver (origin := .callReturn) (Spec.Eval.Entry.atom_demand ..)
-  have emit : Step (pending closed (.entry site demand packed kept)) published :=
-    SourceStep.pop (waiting := []) (past := []) (lifted delivers)
-  exact (capture_resumes_with_the_original_frame_in_the_reached_world.tail returned).tail emit
+    exact Instruction.deliver (origin := .primitiveMetta) (by
+      unfold EntryOrigin.Allows
+      change HERawInvocationSyntax.mettaEntryAction Policy.ready.reentry packed.status packed.erase packetArgs.range.erase = .deliver
+      rw [show packetArgs.range.erase = Atom.atomType from Value.erase_ofAtom _]
+      exact HERawInvocationSyntax.metta_atom_demand ..)
+  have readback : Path (pending checkedPacket.2 (.rangeReadback site checkedPacket.1.readback packed kept))
+      (pending checkedPacket.2 (.returnValue site packed kept)) := fixed_range_readback_at_suffix [] [] (by cbv)
+  have finalExit : RawBindingScopeExit.Exits kept scope.contains ⟨scope,[]⟩ packed packed kept :=
+    (RawBindingScopeExit.exit_exact ..).mpr (by cbv)
+  have emit : Step (pending checkedPacket.2 (.returnValue site packed kept)) published :=
+    SourceStep.pop (waiting := []) (past := []) (lifted (Instruction.returnValue rfl finalExit))
+  exact ((((capture_resumes_with_the_original_frame_in_the_reached_world.trans returned).tail guard).tail checks).trans readback).tail emit
 
 theorem the_snapshot_packet_is_a_transform_publication :
     ∃ (first last : Fired (ScheduledAlternatives.machine Unit instruction)) (path : Quiver.Path first last),
-      Represents first (ScheduledAlternatives.quiescent Unit (pending initial (.invoke site invocation))) ∧
+      Represents first (ScheduledAlternatives.quiescent Unit (pending beforeInvocation (.invoke callerSite invocation))) ∧
       Represents last (ScheduledAlternatives.quiescent Unit published) ∧
       observePath (publication (ScheduledAlternatives.machine Unit instruction)) path = [.raw (packed,kept)] :=
   ScheduledAlternatives.source_run_fires Unit capture_publishes_through_its_caller
+
+theorem capture_recovers_its_completed_source_evaluation :
+    ExpressionCollection.CompletedCall base expression (Opens .ready env.dispatch)
+      beforeInvocation (.invoke callerSite invocation) [.raw (packed,kept)] checkedPacket.2 :=
+  (completed_call_firings_iff Unit env .ready views depth beforeInvocation checkedPacket.2 _ [.raw (packed,kept)]).mpr
+    the_snapshot_packet_is_a_transform_publication
 
 /-- The one ignored occurrence was Empty, not the error. Different
 physical occurrences of the same held term receive different handles. -/
@@ -241,7 +348,7 @@ theorem the_snapshot_history_does_not_replace_the_reached_world : closed.ambient
 
 private def emptyBody : Cursor :=
   ⟨.expression .active [.symbol "collapse-bind",missing],scope,[],.functionResult⟩
-private def emptyOperand : Cursor := ⟨missing,scope,[],.operandResult⟩
+private def emptyOperand : Cursor := ⟨missing,scope,[],.operandResult (some .capture)⟩
 private def emptyReceiver : Receiver := .minimal demand emptyBody []
 private def emptyReply := RawBindingSnapshots.capture initial.snapshots [(missing,kept)]
 
@@ -251,21 +358,26 @@ parent; returning no answers instead would change the program. -/
 theorem a_body_capture_of_empty_returns_one_empty_packet :
     Path (pending initial (.functionBody site demand emptyBody caller))
       (pending initial (.functionValue site demand emptyBody (.expression .active []) caller)) := by
-  let childRun := pending initial (.functionBody site demand emptyOperand caller)
+  let entry := Work.openCaptureOperand site demand scope missing caller
+  let childRun := pending initial entry
   let receive := Work.captureBindings site demand emptyReceiver caller
   have opens : Step (pending initial (.functionBody site demand emptyBody caller))
-      (ExpressionCollection.enclose [] missing.erase [] childRun (.batch receive)) := by
+      (ExpressionCollection.enclose [] missing.erase [] childRun (.batch receive (observeCapture .active caller))) := by
     have opened : Opens .ready env.dispatch initial (.functionBody site demand emptyBody caller)
-        ⟨missing.erase,[.functionBody site demand emptyOperand caller],.batch receive⟩ initial :=
-      Opens.bodyCapture (installed := ⟨missing,scope,[],.functionResult⟩) rfl (by cbv)
+        (captureRegion site demand emptyReceiver scope .active missing caller) initial :=
+      Opens.bodyCapture rfl
     exact SourceStep.pop (waiting := []) (past := []) (ExpressionCollection.Instruction.enter opened)
-  have terminal : Step childRun (pending initial (.functionChild site demand emptyOperand missing kept)) :=
-    move (Instruction.bodyTerminal (schedule := schedule) (by cbv) ((RawBindingScopeExit.exit_exact ..).mpr (by cbv)))
-  have collected : Step (pending initial (.functionChild site demand emptyOperand missing kept))
+  have prepared : CaptureStep receive caller childRun (pending initial (.functionBody site demand emptyOperand caller)) :=
+    capture_pending [] [] (Instruction.openCaptureOperand (activation := ⟨.pending missing,demand,emptyOperand,[]⟩) (by cbv))
+  have terminal : CaptureStep receive caller (pending initial (.functionBody site demand emptyOperand caller))
+      (pending initial (.functionChild site demand emptyOperand missing kept)) :=
+    capture_pending [] []
+      (Instruction.bodyTerminal (schedule := schedule) (body_depth_unbounded ..) (by cbv) ((RawBindingScopeExit.exit_exact ..).mpr (by cbv)))
+  have collected : CaptureStep receive caller (pending initial (.functionChild site demand emptyOperand missing kept))
       ⟨initial,[],[.raw (missing,kept)]⟩ :=
-    SourceStep.pop (waiting := []) (past := []) (lifted (Instruction.operandDone rfl rfl))
-  have all := ExpressionCollection.completed_batch [] missing.erase [] receive
-    ((Relation.ReflTransGen.single terminal).tail collected)
+    capture_return [] [] (Instruction.operandDone rfl rfl)
+  have all := ExpressionCollection.completed_observed_batch [] missing.erase [] receive (observeCapture .active caller)
+    (((Relation.ReflTransGen.single prepared).tail terminal).tail collected)
   have returns : Step (pending initial (receive [.raw (missing,kept)]))
       (pending ({initial with snapshots := emptyReply.2})
         (.functionValue site demand emptyBody emptyReply.1 caller)) :=
@@ -276,13 +388,507 @@ theorem a_body_capture_of_empty_returns_one_empty_packet :
   rw [packet,state] at returns
   exact ((Relation.ReflTransGen.single opens).trans all).tail returns
 
+namespace Restore
+
+open RawBindingSnapshots (handle)
+open RawBindingScopeExit (Frame)
+
+private def access : HERawSnapshotRestore.Access :=
+  ⟨RawBindingReconciliation.structural,
+    fun a b => some ((Value.grounded a).erase == (Value.grounded b).erase),24,
+    fun _ input => some (Atom.toString input.erase)⟩
+
+private def receipt (index : Nat) : RawBindingScopeExit.Class :=
+  ⟨["receipt"],"receipt",some (.grounded (handle index))⟩
+
+private def savedAliases : Frame := [⟨["a","b"],"a",none⟩]
+private def distinctAliases : Frame := [⟨["a"],"a",none⟩,⟨["b"],"b",none⟩]
+private def olderHistory : RawBindingSnapshots.Store := [savedAliases,distinctAliases,[receipt 0],[receipt 1]]
+private def savedCaller : Frame := [receipt 3]
+private def firstFrame : Frame := [⟨["x"],"x",some bound⟩,receipt 2]
+private def lastFrame : Frame := [receipt 2]
+private def firstRow : RawBindingSnapshots.Result := (.var "x",firstFrame)
+private def lastRow : RawBindingSnapshots.Result := (.symbol "last",lastFrame)
+private def restoreWord : List RawBindingSnapshots.Result := [firstRow,firstRow,lastRow]
+private def payload := RawBindingSnapshots.capture olderHistory restoreWord
+private def restoreInput : Value := .expression .active [.symbol "superpose-bind",payload.1]
+private def restoreScope : List String := ["x","receipt"]
+private def restoreSchedule : RawBindingScopeExit.Schedule := ⟨restoreScope,[]⟩
+private def reachedRead : State :=
+  { reached with
+    snapshots := payload.2
+    snapshotAccess := some access
+    parentScope := fun _ => some restoreScope }
+private def earlierRead : State := { reachedRead with ambient := 0, snapshots := olderHistory }
+
+private theorem reads_word :
+    HERawSnapshotRestore.readCall access depth reachedRead.snapshots savedCaller restoreInput = some restoreWord := by cbv
+
+private def restoreInvocation : Call := ⟨restoreInput,Atom.atomType,[],[],savedCaller⟩
+private def restoreDemand : ReturnDemand := ReturnDemand.ofCall restoreInvocation restoreInvocation.range
+private def restoreCursor : Cursor := ⟨restoreInput,restoreScope,[],.operandResult⟩
+private def restoreReceiver : Receiver := .minimal restoreDemand restoreCursor []
+private def restoreDestination : Destination Unit Nat := .resume site restoreDemand restoreReceiver
+private def restoreTask : Task := .restoreBindings restoreDestination restoreInput savedCaller
+
+private theorem invoked_input : restoreInvocation.input = restoreInput := by cbv
+
+private theorem not_a_host_call : ¬Spec.Eval.Minimal.HostCall env.dispatch restoreInvocation.input.erase := by
+  rw [invoked_input]
+  rintro ⟨operator,arguments,shape,nativeOp⟩
+  have head : Atom.symbol "superpose-bind" = operator := (List.cons.inj (Atom.expression.inj
+    ((show restoreInput.erase = .expression [.symbol "superpose-bind",payload.1.erase] by cbv).symm.trans shape))).1
+  change operator = .grounded hook at nativeOp
+  cases head.trans nativeOp
+
+private theorem body_enters (state : State) :
+    Step (pending state (.functionBody site restoreDemand restoreCursor savedCaller)) (pending state restoreTask) :=
+  move (Instruction.functionRestore ⟨.active,[payload.1],rfl⟩)
+
+private theorem invoke_enters (state : State) :
+    Step (pending state (.invoke site restoreInvocation restoreReceiver)) (pending state restoreTask) := by
+  have entered : base (.invoke site restoreInvocation restoreReceiver) state
+      [.pending (.restoreBindings restoreDestination restoreInvocation.input savedCaller)] state :=
+    Instruction.invokeRestore True.intro not_a_host_call (invoked_input.symm ▸ ⟨.active,[payload.1],rfl⟩)
+  rw [invoked_input] at entered
+  exact move entered
+
+private def nextResult (saved : RawBindingSnapshots.Result) : Job :=
+  .ordinary (.functionValue site restoreDemand restoreCursor saved.1 saved.2)
+
+theorem body_and_invocation_use_the_same_reached_read :
+    Step (pending earlierRead (.functionBody site restoreDemand restoreCursor savedCaller)) (pending earlierRead restoreTask) ∧
+    Step (pending earlierRead (.invoke site restoreInvocation restoreReceiver)) (pending earlierRead restoreTask) ∧
+    Step (pending reachedRead restoreTask) ⟨reachedRead,restoreWord.map nextResult,[]⟩ ∧
+    ¬RawBindingSnapshots.ReadsPacket earlierRead.snapshots payload.1 restoreWord := by
+  refine ⟨body_enters earlierRead,invoke_enters earlierRead,?_,?_⟩
+  · have restored : base restoreTask reachedRead (restorationOffers restoreDestination restoreWord) reachedRead :=
+      Instruction.restoreBindings rfl reads_word
+    exact SourceStep.pop (waiting := []) (past := []) (lifted restored)
+  · intro impossible
+    have old := (RawBindingSnapshots.read_packet_iff ..).mpr impossible
+    have absent : RawBindingSnapshots.readPacket earlierRead.snapshots payload.1 = none := by cbv
+    rw [absent] at old
+    cases old
+
+private theorem finish_saved (saved : RawBindingSnapshots.Result) (waiting : List Job) (past : List Answer)
+    (throughScope : RawBindingScopeExit.Exits saved.2 restoreScope.contains restoreSchedule saved.1 saved.1 saved.2) :
+    Path ⟨reachedRead,waiting ++ [nextResult saved],past⟩ ⟨reachedRead,waiting,past ++ [.raw saved]⟩ := by
+  have leave : base (.functionValue site restoreDemand restoreCursor saved.1 saved.2) reachedRead
+      [.pending (.functionChild site restoreDemand restoreCursor saved.1 saved.2)] reachedRead :=
+    Instruction.functionValue throughScope
+  have complete : base (.functionChild site restoreDemand restoreCursor saved.1 saved.2) reachedRead
+      [.finished (.raw saved)] reachedRead := Instruction.operandDone rfl rfl
+  exact (Relation.ReflTransGen.single (SourceStep.pop (waiting := waiting) (past := past) (lifted leave))).tail
+    (SourceStep.pop (lifted complete))
+
+private theorem return_first : RawBindingScopeExit.Exits firstFrame restoreScope.contains restoreSchedule
+    firstRow.1 firstRow.1 firstFrame := (RawBindingScopeExit.exit_exact ..).mpr (by cbv)
+private theorem return_last : RawBindingScopeExit.Exits lastFrame restoreScope.contains restoreSchedule
+    lastRow.1 lastRow.1 lastFrame := (RawBindingScopeExit.exit_exact ..).mpr (by cbv)
+
+theorem nested_restore_is_unread_and_pops_last_first :
+    Path (pending reachedRead (.invoke site restoreInvocation restoreReceiver))
+      ⟨reachedRead,[],[.raw lastRow,.raw firstRow,.raw firstRow]⟩ := by
+  have restored : base restoreTask reachedRead (restorationOffers restoreDestination restoreWord) reachedRead :=
+    Instruction.restoreBindings rfl reads_word
+  have issue : Step (pending reachedRead restoreTask) ⟨reachedRead,restoreWord.map nextResult,[]⟩ :=
+    SourceStep.pop (waiting := []) (past := []) (lifted restored)
+  have last := finish_saved lastRow [nextResult firstRow,nextResult firstRow] [] return_last
+  have first := finish_saved firstRow [nextResult firstRow] [.raw lastRow] return_first
+  have repeated := finish_saved firstRow [] [.raw lastRow,.raw firstRow] return_first
+  exact (((Relation.ReflTransGen.single (invoke_enters reachedRead)).tail issue).trans last).trans
+    (first.trans repeated)
+
+private def rootRestoreTask : Task := .restoreBindings .report restoreInput savedCaller
+private def rootWord : List Answer := restoreWord.map Answer.raw
+private def rootReports : List HECanonicalReports.Presented :=
+  [(bound.withStatus .active,[]),(bound.withStatus .active,[]),(lastRow.1,[])]
+
+private theorem root_step : Step (pending reachedRead rootRestoreTask) ⟨reachedRead,[],rootWord⟩ := by
+  have restored : base rootRestoreTask reachedRead (restorationOffers .report restoreWord) reachedRead :=
+    Instruction.restoreBindings rfl reads_word
+  have offered : restorationOffers (.report : Destination Unit Nat) restoreWord = rootWord.map Offer.finished := by cbv
+  rw [offered] at restored
+  exact SourceStep.pop (waiting := []) (past := []) (lifted restored)
+
+theorem top_level_readout_is_ordered_transform_publication :
+    ∃ (first last : Fired (ScheduledAlternatives.machine Unit instruction)) (path : Quiver.Path first last),
+      Represents first (ScheduledAlternatives.quiescent Unit (pending reachedRead rootRestoreTask)) ∧
+      Represents last (ScheduledAlternatives.quiescent Unit ⟨reachedRead,[],rootWord⟩) ∧
+      let published := observePath (publication (ScheduledAlternatives.machine Unit instruction)) path
+      published = rootWord ∧ HELiveRawPublicReports.word .ready [] published = rootReports := by
+  obtain ⟨first,last,path,start,done,observed⟩ :=
+    ScheduledAlternatives.source_run_fires Unit (Relation.ReflTransGen.single root_step)
+  refine ⟨first,last,path,start,done,observed,?_⟩
+  rw [observed]
+  cbv
+
+theorem top_level_readout_recovers_the_completed_source_word :
+    ∃ occurrences, ExpressionCollection.CompletedCall base expression (Opens .ready env.dispatch)
+      reachedRead rootRestoreTask occurrences reachedRead ∧
+      HELiveRawPublicReports.word .ready [] occurrences = rootReports := by
+  obtain ⟨first,last,path,start,finish,observed,read⟩ := top_level_readout_is_ordered_transform_publication
+  apply (HELiveRawPublicReports.completed_public_word_iff Unit env .ready views depth
+    reachedRead reachedRead rootRestoreTask [] rootReports).mpr
+  refine ⟨first,last,path,start,?_,read⟩
+  simpa only [observed] using finish
+
+private def unreadable : Value := .expression .held [.symbol "superpose-bind",.symbol "bad"]
+private def diagnosticText : String :=
+  "expected: (superpose-bind (: <collapsed> Expression)), where <collapsed> is a list of (<atom> <bindings>) pairs, found: (superpose-bind bad)"
+private def diagnostic : Value := .expression .active [.symbol "Error",unreadable,.symbol diagnosticText]
+
+theorem bad_packet_returns_its_actual_subject_and_original_caller :
+    base (.restoreBindings restoreDestination unreadable savedCaller) reachedRead
+      [.pending (receiveProduced site restoreDemand diagnostic savedCaller restoreReceiver)] reachedRead := by
+  have shown : access.display reachedRead.snapshots unreadable = some "(superpose-bind bad)" := by
+    simp [access,unreadable,Value.erase,Atom.toString]
+  have parsed : HERawSnapshotRestore.disassemble unreadable = some [.symbol "bad"] := rfl
+  have rejected : HERawSnapshotRestore.inspect access depth reachedRead.snapshots savedCaller [.symbol "bad"] =
+      some .malformed := by cbv
+  have text : HERawSnapshotRestore.malformedMessage "(superpose-bind bad)" = diagnosticText := by decide
+  have subject : HERawSnapshotRestore.malformedValue unreadable "(superpose-bind bad)" = diagnostic := by
+    simp [HERawSnapshotRestore.malformedValue,text,diagnostic]
+  have invalid : HERawSnapshotRestore.readCall access depth reachedRead.snapshots savedCaller unreadable =
+      some [(diagnostic,savedCaller)] := by simp [HERawSnapshotRestore.readCall,parsed,rejected,shown,subject]
+  exact Instruction.restoreBindings rfl invalid
+
+theorem an_empty_packet_has_no_branches :
+    base (.restoreBindings .report (.expression .active [.symbol "superpose-bind",.expression .held []]) savedCaller)
+      reachedRead [] reachedRead := Instruction.restoreBindings (word := []) rfl (by cbv)
+
+private def tightAccess : HERawSnapshotRestore.Access := {access with equalityDepth := 2}
+private def tightSession : State := {reachedRead with snapshotAccess := some tightAccess}
+
+theorem unfinished_equality_is_not_a_finished_agenda :
+    ∀ offers after, ¬ instruction (.ordinary rootRestoreTask) tightSession offers after := by
+  intro offers after ran
+  cases ran with
+  | ordinary primitive => exact unfinished_restoration_cannot_take_a_step (access := tightAccess) rfl (by cbv) primitive
+  | enter opened => cases opened
+
+private def chainTemplate : Value := .expression .active [.symbol "superpose-bind",.var "packet"]
+private def chainSlot : HERawFunctionFrames.Chain := ⟨"packet",chainTemplate,[],.active⟩
+private def captureValue : Value := .expression .active [.symbol "collapse-bind",bound]
+private def chainProgram : Value := .expression .active [.symbol "chain",captureValue,.var "packet",chainTemplate]
+private def chainCursor : Cursor := ⟨captureValue,[],[chainSlot],.operandResult⟩
+private def captureOperand : Cursor := ⟨bound,[],[],.operandResult (some .capture)⟩
+private def chainStart : State :=
+  { reachedRead with
+    snapshots := []
+    parentScope := fun _ => some [] }
+private def newPacket := RawBindingSnapshots.capture chainStart.snapshots [(bound,[])]
+private def chainReached : State := {chainStart with snapshots := newPacket.2}
+private def nextInput : Value := .expression .active [.symbol "superpose-bind",newPacket.1]
+private def nextCursor : Cursor := ⟨nextInput,[],[],.operandResult⟩
+private def captureReceiver : Receiver := .minimal demand chainCursor []
+private def nextReceiver : Receiver := .minimal demand nextCursor []
+private def nextDestination : Destination Unit Nat := .resume site demand nextReceiver
+private def captureReply := Work.captureBindings site demand captureReceiver []
+private def emptyExit : RawBindingScopeExit.Schedule := ⟨[],[]⟩
+
+private theorem chain_is_installed :
+    activateInstallation (env.diagnostics.display chainStart.ambient) [] .operandResult demand []
+      (HERawFunctionFrames.plan .throughFunctions [] chainProgram []) =
+        some ⟨.pending captureValue,demand,chainCursor,[]⟩ := by cbv
+
+private theorem no_scope_edit (value : Value) : RawBindingScopeExit.Exits [] ([].contains) emptyExit value value [] := by
+  have complete : RawBindingScopeExit.complete [] ([].contains) emptyExit := by
+    simp [RawBindingScopeExit.complete,RawBindingScopeExit.names,emptyExit]
+  refine .returnToParent complete ?_ (.nil []) .nil
+  exact (RawBindingScopeExit.exposes_iff ..).mpr (by
+    simp [RawBindingScopeExit.expose,RawBindingScopeExit.departing,RawBindingScopeExit.names,Value.substitute_identity])
+
+private def chainCaptureEntry := Work.openCaptureOperand site demand [] bound []
+
+private theorem capture_child_terminates : CapturePath captureReply []
+    (pending chainStart chainCaptureEntry)
+    ⟨chainStart,[],[.raw (bound,[])]⟩ := by
+  have prepared : CaptureStep captureReply [] (pending chainStart chainCaptureEntry)
+      (pending chainStart (.functionBody site demand captureOperand [])) :=
+    capture_pending [] [] (Instruction.openCaptureOperand (activation := ⟨.pending bound,demand,captureOperand,[]⟩) (by cbv))
+  have leave : CaptureStep captureReply [] (pending chainStart (.functionBody site demand captureOperand []))
+      (pending chainStart (.functionChild site demand captureOperand bound [])) :=
+    capture_pending [] [] (Instruction.bodyTerminal (body_depth_unbounded ..) (by cbv) (no_scope_edit bound))
+  have done : CaptureStep captureReply [] (pending chainStart (.functionChild site demand captureOperand bound []))
+      ⟨chainStart,[],[.raw (bound,[])]⟩ :=
+    capture_return [] [] (Instruction.operandDone rfl rfl)
+  exact ((Relation.ReflTransGen.single prepared).tail leave).tail done
+
+theorem a_chain_captures_then_restores_a_fresh_packet_in_one_run :
+    activateInstallation (env.diagnostics.display chainStart.ambient) [] .operandResult demand []
+      (HERawFunctionFrames.plan .throughFunctions [] chainProgram []) =
+        some ⟨.pending captureValue,demand,chainCursor,[]⟩ ∧
+    Path (pending chainStart (.functionBody site demand chainCursor []))
+      ⟨chainReached,[],[.raw (bound,[])]⟩ ∧ chainReached.snapshots = [[]] := by
+  refine ⟨chain_is_installed,?_,by cbv⟩
+  let childRun := pending chainStart chainCaptureEntry
+  have opens : Step (pending chainStart (.functionBody site demand chainCursor []))
+      (ExpressionCollection.enclose [] bound.erase [] childRun (.batch captureReply (observeCapture .active []))) :=
+    SourceStep.pop (waiting := []) (past := []) (ExpressionCollection.Instruction.enter
+      (Opens.bodyCapture rfl))
+  have child := ExpressionCollection.completed_observed_batch [] bound.erase [] captureReply
+    (observeCapture .active []) capture_child_terminates
+  have captureStep : Step (pending chainStart (captureReply [.raw (bound,[])]))
+      (pending chainReached (.functionValue site demand chainCursor newPacket.1 [])) :=
+    move (Instruction.captureBindings (snapshot_rows_from_raw [(bound,[])]))
+  have passes : Step (pending chainReached (.functionValue site demand chainCursor newPacket.1 []))
+      (pending chainReached (.functionChild site demand chainCursor newPacket.1 [])) :=
+    move (Instruction.functionValue (no_scope_edit newPacket.1))
+  have fills : Step (pending chainReached (.functionChild site demand chainCursor newPacket.1 []))
+      (pending chainReached (.functionBody site demand nextCursor [])) :=
+    move (Instruction.chainNext (chain := chainSlot) (remaining := [])
+      (activation := ⟨.pending nextInput,demand,nextCursor,[]⟩) rfl (by cbv))
+  have schedules : Step (pending chainReached (.functionBody site demand nextCursor []))
+      (pending chainReached (.restoreBindings nextDestination nextInput [])) :=
+    move (Instruction.functionRestore ⟨.active,[newPacket.1],rfl⟩)
+  have reads : HERawSnapshotRestore.readCall access depth chainReached.snapshots [] nextInput = some [(bound,[])] := by cbv
+  have restores : Step (pending chainReached (.restoreBindings nextDestination nextInput []))
+      (pending chainReached (.functionValue site demand nextCursor bound [])) :=
+    move (Instruction.restoreBindings rfl reads)
+  have exits : Step (pending chainReached (.functionValue site demand nextCursor bound []))
+      (pending chainReached (.functionChild site demand nextCursor bound [])) :=
+    move (Instruction.functionValue (no_scope_edit bound))
+  have done : Step (pending chainReached (.functionChild site demand nextCursor bound []))
+      ⟨chainReached,[],[.raw (bound,[])]⟩ := SourceStep.pop (waiting := []) (past := [])
+    (lifted (Instruction.operandDone rfl rfl))
+  exact (((((((Relation.ReflTransGen.single opens).trans child).tail captureStep).tail passes).tail fills).tail schedules).tail
+    restores).tail exits |>.tail done
+
+#print axioms body_and_invocation_use_the_same_reached_read
+#print axioms nested_restore_is_unread_and_pops_last_first
+#print axioms top_level_readout_is_ordered_transform_publication
+#print axioms top_level_readout_recovers_the_completed_source_word
+#print axioms bad_packet_returns_its_actual_subject_and_original_caller
+#print axioms an_empty_packet_has_no_branches
+#print axioms unfinished_equality_is_not_a_finished_agenda
+#print axioms a_chain_captures_then_restores_a_fresh_packet_in_one_run
+
+end Restore
+
 #print axioms capture_resumes_with_the_original_frame_in_the_reached_world
 #print axioms capture_publishes_through_its_caller
 #print axioms the_snapshot_packet_is_a_transform_publication
+#print axioms capture_recovers_its_completed_source_evaluation
 #print axioms the_packet_preserves_order_marks_aliases_and_cycles
 #print axioms an_older_snapshot_is_still_available
 #print axioms the_stored_cycle_still_has_cyclic_readout
 #print axioms the_snapshot_history_does_not_replace_the_reached_world
 #print axioms a_body_capture_of_empty_returns_one_empty_packet
+
+namespace ReachedParent
+
+private def firstValue : Value := .expression .held [.symbol "retained",.expression .held [.symbol "mark"]]
+private def explicitReturn : Value := .expression .active [.symbol "return",firstValue]
+private def missingReturn : Value := .expression .held [.symbol "no-explicit-return"]
+private def body : Value := .expression .held [.symbol "function",operand]
+private def shell : Cursor :=
+  ⟨.expression .held [.symbol "collapse-bind",body],scope,[],.operandResult⟩
+private def saved : Cursor :=
+  ⟨(HERawFunctionFrames.WrapperFrame.function .held scope).savedAtom,scope,[],.operandResult (some .capture)⟩
+private def inner : Cursor := ⟨operand,scope,[],.functionResult .held⟩
+private def innerDemand : ReturnDemand := {demand with savedParent := some .capture}
+private def parents : LocalParents := [(demand,saved)]
+private def receives : Receiver := .minimal innerDemand inner parents
+private def reads := evalCall innerDemand inner subject caller
+private def alternatives : List HERawGroundedInvocation.NativeOccurrence := [(missingReturn,caller),(explicitReturn,caller)]
+private def reached : State := afterGrounded initial 1 (.occurrences alternatives)
+private def reply : HERawGroundedInvocation.PrimitiveReply := .ok [(missingReturn,none),(explicitReturn,none)]
+private def program : Environment Unit Nat :=
+  {env with produceGrounded := fun _ world value outcome next =>
+    value = subject ∧ outcome = reply ∧ next = world + 1}
+private def pack := Work.captureBindings site demand (.minimal demand shell []) caller
+private def completion := ExpressionCollection.Completion.batch pack (observeCapture .held caller)
+private def initialTask := Work.functionBody site demand shell caller
+private def openingTask := Work.openCaptureOperand site demand scope body caller
+private def firstWord : List RawBindingSnapshots.Result := [(firstValue,kept)]
+private def savedParent := RawBindingSnapshots.captureParent .held reached.snapshots caller firstWord
+private def failed := HERawFunctionFrames.noReturn savedParent.1
+private def inspected : State := {reached with snapshots := savedParent.2}
+private def finalWord := firstWord ++ [(failed,kept)]
+private def collected := RawBindingSnapshots.capture inspected.snapshots finalWord
+private def finalState : State := {inspected with snapshots := collected.2}
+private def finalAnswer : Answer := .raw (collected.1,kept)
+private def retained : RawBindingScopeExit.Schedule := ⟨scope,[]⟩
+
+private abbrev core := Instruction program .ready views depth (Parent := Nat)
+private abbrev machine := machineInstruction (Parent := Nat) program .ready views depth
+private abbrev Child := ExpressionCollection.ChildStep machine completion
+private abbrev Outer := SourceStep machine
+
+private def atWork (world : State) (work : Task) (waiting : List Job) (past : List Answer) : Conf :=
+  ⟨world,waiting ++ [.ordinary work],past⟩
+
+private theorem child_pending {world nextWorld : State} {work next : Task}
+    (waiting : List Job) (past : List Answer) (event : core work world [.pending next] nextWorld)
+    (unchanged : observeCapture .held caller past work = work := by rfl) :
+    Child (atWork world work waiting past) (atWork nextWorld next waiting past) :=
+  capture_pending waiting past event unchanged
+
+private theorem child_return {world : State} {work : Task} {answer : Answer}
+    (waiting : List Job) (past : List Answer) (event : core work world [.finished answer] world)
+    (unchanged : observeCapture .held caller past work = work := by rfl) :
+    Child (atWork world work waiting past) ⟨world,waiting,past ++ [answer]⟩ :=
+  capture_return waiting past event unchanged
+
+private def nativeTask (value : Value) : Task :=
+  .nativeOccurrence site receives reads .raw .completed (value,caller)
+private def functionReturn (value : Value) : Task := .functionChild site innerDemand inner value kept parents
+
+private theorem produces_two_alternatives :
+    program.groundedAt initial () reads depth .raw .completed
+      (.occurrences alternatives) reached.ambient := by
+  refine ⟨rfl,hook,[],reply,?_,rfl,rfl,rfl,?_,?_⟩
+  · have input : reads.input = subject := by cbv
+    simpa only [input] using (show subject.erase = .expression [.grounded hook] by cbv)
+  · exact ⟨by cbv,rfl,rfl⟩
+  · cbv
+
+private theorem enter_child :
+    Relation.ReflTransGen Child (pending initial openingTask)
+      ⟨reached,[.ordinary (nativeTask missingReturn),.ordinary (nativeTask explicitReturn)],[]⟩ := by
+  have prepares : Child (pending initial openingTask) (pending initial (.functionBody site innerDemand inner caller parents)) :=
+    child_pending [] [] (Instruction.openCaptureOperand (activation := ⟨.pending operand,innerDemand,inner,parents⟩) (by cbv))
+  have enters : Child (pending initial (.functionBody site innerDemand inner caller parents))
+      (pending initial (.invoke site reads receives)) :=
+    child_pending [] [] (Instruction.functionInvoke .eval)
+  have issued : core (.invoke site reads receives) initial (nativeOffers site receives reads .raw .completed
+      (.occurrences alternatives)) reached :=
+    Instruction.groundedPlain (entered := ⟨site,receives,initial,()⟩) True.intro rfl produces_two_alternatives rfl
+  have splits : Child (pending initial (.invoke site reads receives))
+      ⟨reached,[.ordinary (nativeTask missingReturn),.ordinary (nativeTask explicitReturn)],[]⟩ :=
+    ExpressionCollection.ChildStep.pop (completion := completion) (inside := []) (received := [])
+      (work := ExpressionCollection.Job.ordinary (.invoke site reads receives))
+      (ExpressionCollection.Instruction.ordinary issued)
+  exact ((Relation.ReflTransGen.single prepares).tail enters).tail splits
+
+private theorem to_function_return (value : Value) (waiting : List Job) (past : List Answer)
+    (projects : RawBindingScopeExit.Exits caller scope.contains schedule value value kept) :
+    Relation.ReflTransGen Child (atWork reached (nativeTask value) waiting past)
+      (atWork reached (functionReturn value) waiting past) := by
+  have offers : Child (atWork reached (nativeTask value) waiting past)
+      (atWork reached (.produced site receives (ReturnDemand.ofCall reads reads.range) .completed value caller) waiting past) :=
+    child_pending waiting past Instruction.nativeOccurrence
+  have completes : Child
+      (atWork reached (.produced site receives (ReturnDemand.ofCall reads reads.range) .completed value caller) waiting past)
+      (atWork reached (.functionValue site innerDemand inner value caller parents) waiting past) :=
+    child_pending waiting past Instruction.completedMinimal
+  have exits : Child (atWork reached (.functionValue site innerDemand inner value caller parents) waiting past)
+      (atWork reached (functionReturn value) waiting past) :=
+    child_pending waiting past (Instruction.functionValue projects)
+  exact ((Relation.ReflTransGen.single offers).tail completes).tail exits
+
+private theorem first_reaches_capture :
+    Relation.ReflTransGen Child (pending initial openingTask)
+      ⟨reached,[.ordinary (nativeTask missingReturn)],firstWord.map Answer.raw⟩ := by
+  let waiting : List Job := [.ordinary (nativeTask missingReturn)]
+  have pendingReturn := to_function_return explicitReturn waiting []
+    ((RawBindingScopeExit.exit_exact ..).mpr (by cbv))
+  have usesExplicit : Child (atWork reached (functionReturn explicitReturn) waiting [])
+      (atWork reached (.functionValue site demand saved firstValue kept) waiting []) :=
+    child_pending waiting [] (Instruction.frameDoneInside rfl rfl
+      (ReturnDemand.complete_returns_without_reading_again innerDemand .active firstValue))
+  have exits : Child (atWork reached (.functionValue site demand saved firstValue kept) waiting [])
+      (atWork reached (.functionChild site demand saved firstValue kept) waiting []) :=
+    child_pending waiting [] (Instruction.functionValue (schedule := retained)
+      ((RawBindingScopeExit.exit_exact ..).mpr (by cbv)))
+  have receivesFirst : Child (atWork reached (.functionChild site demand saved firstValue kept) waiting [])
+      ⟨reached,waiting,firstWord.map Answer.raw⟩ :=
+    child_return waiting [] (Instruction.operandDone rfl rfl)
+  exact ((((enter_child.trans pendingReturn).tail usesExplicit).tail exits).tail receivesFirst)
+
+private theorem requests_live_parent : innerDemand.complete missingReturn = .needsCapture := by cbv
+
+private theorem children_finish : Relation.ReflTransGen Child (pending initial openingTask)
+    ⟨inspected,[],finalWord.map Answer.raw⟩ := by
+  let received := firstWord.map Answer.raw
+  have pendingReturn := to_function_return missingReturn [] received
+    ((RawBindingScopeExit.exit_exact ..).mpr (by cbv))
+  have looks : Child (atWork reached (functionReturn missingReturn) [] received)
+      (atWork inspected (.functionValue site demand saved failed kept) [] received) :=
+    capture_parent_step rfl rfl requests_live_parent rfl rfl (snapshot_rows_from_raw firstWord)
+  have exits : Child (atWork inspected (.functionValue site demand saved failed kept) [] received)
+      (atWork inspected (.functionChild site demand saved failed kept) [] received) :=
+    child_pending [] received (Instruction.functionValue (schedule := retained)
+      ((RawBindingScopeExit.exit_exact ..).mpr (by cbv)))
+  have keepsError : Child (atWork inspected (.functionChild site demand saved failed kept) [] received)
+      ⟨inspected,[],finalWord.map Answer.raw⟩ :=
+    child_return [] received (Instruction.operandDone rfl rfl)
+  exact (((first_reaches_capture.trans pendingReturn).tail looks).tail exits).tail keepsError
+
+theorem the_error_names_the_marked_parent_with_exactly_the_earlier_answer :
+    ∃ packet token, failed =
+        HERawFunctionFrames.noReturn (.expression .held [.symbol "collapse-bind",packet,.grounded token]) ∧
+      RawBindingSnapshots.ReadsPacket finalState.snapshots packet firstWord ∧
+      RawBindingSnapshots.Loads finalState.snapshots token caller ∧
+      ¬ RawBindingSnapshots.ReadsPacket finalState.snapshots packet [] := by
+  obtain ⟨packet,token,shape,earlier,entry⟩ :=
+    RawBindingSnapshots.capture_parent_exact .held reached.snapshots caller firstWord
+  have keeps : RawBindingSnapshots.survivors firstWord = firstWord := by cbv
+  have exactRead : RawBindingSnapshots.ReadsPacket inspected.snapshots packet firstWord := keeps ▸ earlier
+  have retainedRead : RawBindingSnapshots.ReadsPacket finalState.snapshots packet firstWord := by
+    change RawBindingSnapshots.ReadsPacket (RawBindingSnapshots.capture inspected.snapshots finalWord).2 packet firstWord
+    rw [RawBindingSnapshots.capture_store]
+    exact exactRead.append _
+  refine ⟨packet,token,congrArg HERawFunctionFrames.noReturn shape,retainedRead,
+    RawBindingSnapshots.capture_preserves_old_reads entry finalWord,?_⟩
+  intro missing
+  have a := (RawBindingSnapshots.read_packet_iff ..).mpr retainedRead
+  have b := (RawBindingSnapshots.read_packet_iff ..).mpr missing
+  have same := Option.some.inj (a.symm.trans b)
+  cases same
+
+theorem the_same_request_outside_capture_has_no_instruction {offers : List (Offer Job Answer)} {after : State} :
+    ¬ machine (.ordinary (functionReturn missingReturn)) reached offers after := by
+  intro ran
+  cases ran with
+  | ordinary returned => exact a_capture_request_cannot_return_without_its_parent rfl rfl requests_live_parent returned
+  | enter opened => cases opened
+
+private theorem completes : Relation.ReflTransGen Outer (pending initial initialTask)
+    ⟨finalState,[],[finalAnswer]⟩ := by
+  have opened : Outer (pending initial initialTask)
+      (ExpressionCollection.enclose [] body.erase [] (pending initial openingTask) completion) :=
+    SourceStep.pop (waiting := []) (past := [])
+      (ExpressionCollection.Instruction.enter (Opens.bodyCapture rfl))
+  have closed := ExpressionCollection.completed_observed_batch [] body.erase [] pack (observeCapture .held caller) children_finish
+  have packet : Outer (pending inspected (pack (finalWord.map Answer.raw)))
+      (pending finalState (.functionValue site demand shell collected.1 caller)) :=
+    SourceStep.pop (waiting := []) (past := []) (ExpressionCollection.Instruction.ordinary
+      (Instruction.captureBindings (snapshot_rows_from_raw finalWord)))
+  have projected : Outer (pending finalState (.functionValue site demand shell collected.1 caller))
+      (pending finalState (.functionChild site demand shell collected.1 kept)) :=
+    SourceStep.pop (waiting := []) (past := []) (ExpressionCollection.Instruction.ordinary
+      (Instruction.functionValue (cursor := shell) (schedule := schedule)
+        ((RawBindingScopeExit.exit_exact caller shell.scope.contains schedule collected.1 collected.1 kept).mpr (by cbv))))
+  have emits : Outer (pending finalState (.functionChild site demand shell collected.1 kept))
+      ⟨finalState,[],[finalAnswer]⟩ :=
+    SourceStep.pop (waiting := []) (past := []) (ExpressionCollection.Instruction.ordinary
+      (Instruction.operandDone rfl rfl))
+  exact ((((Relation.ReflTransGen.single opened).trans closed).tail packet).tail projected).tail emits
+
+theorem the_live_capture_publishes_only_its_packet_on_transform :
+    ∃ (first last : Fired (ScheduledAlternatives.machine Unit machine)) (path : Quiver.Path first last),
+      Represents first (ScheduledAlternatives.quiescent Unit (pending initial initialTask)) ∧
+      Represents last (ScheduledAlternatives.quiescent Unit ⟨finalState,[],[finalAnswer]⟩) ∧
+      observePath (publication (ScheduledAlternatives.machine Unit machine)) path = [finalAnswer] :=
+  ScheduledAlternatives.source_run_fires Unit completes
+
+theorem the_packet_and_reached_program_recover_the_source_completion :
+    ExpressionCollection.CompletedCall core expression (Opens .ready program.dispatch)
+      initial initialTask [finalAnswer] finalState ∧
+    RawBindingSnapshots.ReadsPacket finalState.snapshots collected.1 finalWord ∧ finalState.ambient = 1 := by
+  refine ⟨(completed_call_firings_iff Unit program .ready views depth initial finalState initialTask
+      [finalAnswer]).mpr the_live_capture_publishes_only_its_packet_on_transform,?_,rfl⟩
+  have keeps : RawBindingSnapshots.survivors finalWord = finalWord := by cbv
+  exact (RawBindingSnapshots.read_packet_iff ..).mp (keeps ▸ RawBindingSnapshots.read_capture inspected.snapshots finalWord)
+
+#print axioms the_error_names_the_marked_parent_with_exactly_the_earlier_answer
+#print axioms the_same_request_outside_capture_has_no_instruction
+#print axioms the_live_capture_publishes_only_its_packet_on_transform
+#print axioms the_packet_and_reached_program_recover_the_source_completion
+
+end ReachedParent
 
 end Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawSnapshotControls

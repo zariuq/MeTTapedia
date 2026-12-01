@@ -1,0 +1,283 @@
+{
+  "programme": "Collections theory follow-up",
+  "status": "complete_within_stated_scopes",
+  "closed_items": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "open_items": [],
+  "qualification": {
+    "source_modules": 16,
+    "checked_bodies": 671,
+    "nonlogical_companions": 5,
+    "receipt_controls": 14,
+    "transitive_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "prime_draft_dependencies": 0,
+    "package_root": "Mettapedia.GSLT.LanguageDef.Collections",
+    "strict_importer": "Mettapedia.GSLT.LanguageDef",
+    "strict_importer_status": "passed",
+    "foundation_receipt": "20261104-collections-phase2-foundation-r2-check.json",
+    "importer_log": "20261104-collections-phase2-joined-r2.log",
+    "declaration_repairs": "31 proof-valued def declarations changed to theorem in three previously clean dependencies; names, statements and proof bodies unchanged."
+  },
+  "items": [
+    {
+      "id": 1,
+      "name": "Bounded symbolic sequence unification",
+      "status": "complete",
+      "acceptance": "Actual finite symbolic candidate enumeration, sound under residual instantiation and complete for bounded images of original active input variables; no finite ambient alphabet or variable-universe assumption; Plotkin, clash, zero-bound and residual-expansion controls.",
+      "evidence": [
+        "BoundedSequence.solveBounded_spec",
+        "NamedBoundedSequence.sound",
+        "NamedBoundedSequence.complete",
+        "BoundedSequence.Controls.bounded_plotkin_iff",
+        "BoundedSequence.Controls.infinitely_many_bounded_ground_answers"
+      ],
+      "limits": [
+        "Reference enumeration, not an efficient production solver",
+        "Concrete instances retain their active-image bound check",
+        "No minimal-family claim"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Linear sequence-pattern regular recognition",
+      "status": "complete",
+      "acceptance": "Regex erasure accepts exactly when the existing matcher finds a capture for linear patterns, including empty alphabets; repeated-variable negative control.",
+      "evidence": [
+        "LinearPatterns.listMatch_iff_matchFrom_ne_nil"
+      ],
+      "limits": [
+        "Recognition equivalence, not capture-order or performance equivalence",
+        "Total assignments have a separate Nonempty alphabet condition"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Complete irredundant flat-bag unifier families",
+      "status": "complete_for_independent_flat_rests",
+      "acceptance": "Symbolic family enumeration with soundness, completeness, finiteness, deterministic representative order and no strict subsumption between retained answers.",
+      "evidence": [
+        "FlatBagUnifiers.solves_iff",
+        "FlatBagSubsumption.check_iff",
+        "FlatBagBasis.executable_irredundant",
+        "FlatBagBasis.exists_minimal_complete",
+        "FlatBagBasis.permutation_preserves_solutions"
+      ],
+      "limits": [
+        "Flat constant/element-variable terms and two independent rest slots",
+        "Executable pruning on finite declared active variable contexts; arbitrary-variable finite-basis existence is classical",
+        "No automatic active-name adapter for an arbitrary variable universe",
+        "No raw derivation-multiplicity or identical representative-order preservation under input permutation",
+        "Not nested AC or a minimum physical-cost theorem"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "Tuple/list unification in the general framework",
+      "status": "complete",
+      "acceptance": "Actual occurs-check solver implies Unitary; unsatisfiable cases have no solution and solvable cases have one most-general class, with constructor-clash and cyclic-binding controls.",
+      "evidence": [
+        "SyntacticUnification.unitary",
+        "SyntacticUnification.basis_empty_iff_unsatisfiable",
+        "SyntacticUnification.solver_mgu_unique_up_to_factorization"
+      ],
+      "limits": [
+        "Most-general class, not uniqueness of raw substitutions",
+        "Existing splice-equivalence and occurs-check semantics"
+      ]
+    },
+    {
+      "id": 5,
+      "name": "Functional evaluation determinism",
+      "status": "complete_for_declared_fragment",
+      "acceptance": "Uniqueness derived from independently stated functional rules, matching and native conditions; remaining probe rows exact; no assumed evaluator determinism or termination.",
+      "evidence": [
+        "FunctionalEvaluation.eval_unique",
+        "UnificationRestriction.unifyTotal_respects",
+        "FunctionalEvaluation.clean_solve",
+        "FunctionalEvaluationControls.difference_list_append_exact",
+        "FunctionalEvaluationControls.occurs_failure_is_functional",
+        "FunctionalEvaluation.receive_unique",
+        "FunctionalEvaluation.return_unique",
+        "FunctionalEvaluation.evalAll_unique",
+        "FunctionalEvaluation.evalEach_unique",
+        "FunctionalEvaluationControls.program_functional",
+        "FunctionalEvaluationControls.probe_p1_exact",
+        "FunctionalEvaluationControls.probe_p3_exact",
+        "FunctionalEvaluationControls.probe_p4_exact"
+      ],
+      "limits": [
+        "Hereditary clean syntax excludes superpose and stored match; pure unify is included via actual global-MGU constant restriction",
+        "Uniqueness of successful values, not termination or derivation-count preservation",
+        "Model theorem, not native HE interpreter correspondence"
+      ]
+    },
+    {
+      "id": 6,
+      "name": "Wire-format printing law",
+      "status": "complete",
+      "acceptance": "Exact ordered rendering law for existing LCons/LNil encoder and printer, composed with the CoreList wire manifestation; delimiter, order, duplicate and collision controls.",
+      "evidence": [
+        "WirePrinting.encoded_fold",
+        "WirePrinting.core_wire_fold"
+      ],
+      "limits": [
+        "Not a parser round-trip or unrestricted text-injectivity theorem",
+        "Concrete reprStr escaping cases are executable controls, not kernel reduction proofs"
+      ]
+    },
+    {
+      "id": 7,
+      "name": "Actual and skew-binary list layout instances",
+      "status": "complete",
+      "acceptance": "Concrete representation abstraction and operation correspondence for CeTTa's actual layout and the skew-binary forest; sharing and open-tail controls; correctness separate from worst-case costs and native lifetime obligations.",
+      "evidence": [
+        "NativeLayout.native",
+        "NativeLayout.readRoot_toRoot_reading",
+        "NativeLayout.readRoot_layout_native",
+        "NativeLayout.toTerm_ofTerm",
+        "NativeLayout.prepend_realizes",
+        "NativeLayout.prepend_keeps",
+        "NativeLayout.prepend_claim_cost",
+        "NativeLayout.prepend_copy_cost",
+        "SkewLayout.skew",
+        "SkewLayout.valid_cons",
+        "SkewLayout.valid_tail",
+        "SkewLayout.consCost_le",
+        "SkewLayout.nthCost_le",
+        "SkewLayout.sharedSkew_total",
+        "SkewLayout.flat_exceeds_skew",
+        "SkewLayout.Controls.six_prepends",
+        "SkewLayout.Controls.depth_not_abstract",
+        "SkewLayout.Controls.chain_lookup_linear",
+        "SkewLayout.Controls.deltas_lookup_linear"
+      ],
+      "limits": [
+        "A Lean model of CeTTa's representation (flat arrays for complete lists, cells before open or improper rests) tied to the existing root-field model; the C implementation is not verified against it",
+        "The prefix-buffer protocol is sequential; ownership, arena lifetimes and reclamation are not modelled",
+        "Costs are step counts of a model kept apart from correctness, not measured running times"
+      ]
+    },
+    {
+      "id": 8,
+      "name": "HE evaluation-model correspondence",
+      "status": "complete_for_call_fragment",
+      "acceptance": "Explicit interpreter/model comparison at held arguments and result re-evaluation; proved correspondence for the stated fragment or a concrete counterexample and repair.",
+      "evidence": [
+        "HECorrespondence.Counterexample.model_w",
+        "HECorrespondence.Counterexample.twice_w",
+        "HECorrespondence.Interpreter.he_w",
+        "HECorrespondence.Interpreter.he_w_least",
+        "HECorrespondence.eval_inst",
+        "HECorrespondence.return_once_iff_inst",
+        "HECorrespondence.he_atom_demand",
+        "HECorrespondence.Counterexample.model_first",
+        "HECorrespondence.Interpreter.he_first",
+        "HECorrespondence.Interpreter.he_first_atom",
+        "HECorrespondence.Counterexample.petta_first",
+        "HECorrespondence.Interpreter.he_q",
+        "HECorrespondence.Interpreter.he_probe_table"
+      ],
+      "repair": "The model's HE result rule evaluated a body and then its value again; HE evaluates a call's raw result once at the declared type, returns it as written at Atom, and re-evaluates native outputs the same way. Returning is now asWritten or once, with a separate native output rule.",
+      "limits": [
+        "Call fragment with Atom and undefined result types, compared with the Lean executable HE model; agreement of that model with hyperon-experimental rests on the recorded probes, not on a proof",
+        "Interpreter answers are proved for every budget from a stated least one, with the budget symbolic; there is no general fuel-monotonicity theorem for the interpreter",
+        "Not an adequacy theorem for the whole HE language"
+      ]
+    },
+    {
+      "id": 9,
+      "name": "Nested AC unification",
+      "status": "complete_for_root_bags_of_first_order_terms",
+      "acceptance": "Beyond-flat symbolic unifiers with substitution/occurs-check semantics, soundness, completeness, finiteness where justified and redundancy control.",
+      "evidence": [
+        "TermBagUnifiers.realizes_iff",
+        "TermBagUnifiers.solves_iff",
+        "TermBagUnifiers.finite_families",
+        "TermBagSubsumption.check_iff",
+        "TermBagSubsumption.clipped_checks",
+        "TermBagBasis.solves_iff",
+        "TermBagBasis.no_subsumption",
+        "TermBagBasis.minimal_complete",
+        "TermBagBasis.finitary",
+        "TermBagBasis.exists_minimal_complete",
+        "TermBagBasis.executable_irredundant",
+        "TermBagBasis.closed_solves_iff",
+        "TermBagBasis.right_closed_solves_iff",
+        "TermBagBasis.shared_rest_solves_iff",
+        "TermBagBasis.permutation_preserves_solutions",
+        "TermBagFunctionFree.select_map",
+        "TermBagFunctionFree.families_encode",
+        "TermBagFunctionFree.flat_basis_eq",
+        "TermBagFunctionFree.flat_executable_eq",
+        "TermBagBasis.Controls.pair_basis",
+        "TermBagBasis.Controls.clash_basis",
+        "TermBagBasis.Controls.clash_rest_keeps_pair",
+        "TermBagBasis.Controls.occurs_basis",
+        "TermBagBasis.Controls.deep_pairing",
+        "TermBagBasis.Controls.no_family_covers_both",
+        "TermBagBasis.Controls.swap_not_unitary",
+        "TermBagBasis.Controls.inner_bag_is_not_free_syntax",
+        "TermBagBasis.Controls.aliased_rests_reject"
+      ],
+      "limits": [
+        "One bag at the root whose elements are first-order terms over free symbols; bags below the root of an element are not covered, and reading them as free syntax loses solutions (control)",
+        "At most one rest a side: independent, one-sided, closed and shared rests are covered; several rests a side are not",
+        "Executable generality checker on finite variable types; for arbitrary variable types the finite basis exists classically",
+        "Reference enumeration over partial matchings, not an efficient production solver; families are finite, their instances are not",
+        "No raw derivation-multiplicity or identical representative-order preservation under input permutation"
+      ]
+    }
+  ],
+  "external_work_untouched": [
+    "CeTTa C changes",
+    "merge conflict resolution",
+    "commit/staging operations",
+    "Prime semantic adoption decision"
+  ],
+  "phase3_qualification": {
+    "items": [
+      7,
+      8,
+      9
+    ],
+    "source_modules": 15,
+    "checked_bodies": 2439,
+    "transitive_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "admissions": 0,
+    "strict_importer": "Mettapedia.GSLT.LanguageDef",
+    "strict_importer_status": "passed",
+    "importer_log": "20261104-collections-phase3-joined-r4.log",
+    "foundation_audit_log": "20261104-collections-phase3-foundation-r1-check.json",
+    "symbolic_budget_method": "HE interpreter answers are proved with the budget a variable by the core cbv tactic; its proof terms are kernel-checked and use only the standard axioms"
+  },
+  "follow_up": [
+    {
+      "name": "AC unification with bags below the root",
+      "plan": "Closed inner bags: enumerate argument-permutation variants of the commutative occurrences of the input and solve each variant with the total unifier; completeness by a hereditarily canonical instance of any solution; then root families, generality and the checker modulo the permutation congruence. Inner bags with rests need solved-form rests below the root.",
+      "estimated_passes": "6-10",
+      "success_estimate": 0.6
+    },
+    {
+      "name": "Recognized structural recursion from the evaluation semantics",
+      "plan": "A syntactic recognition check on a function's equations (one equation per cell head whose right-hand side is the step applied to the recursive call on the rest, and no overlapping equation) should give the relational law: the call on a cell evaluates to v exactly when the call on the rest evaluates to some u with v the step of u. With FunctionalEvaluation.eval_unique the answers are at most one, which instantiates StructureByProof.Recognized with bags of size at most one. Multiplicities of nondeterministic answers need a derivation-counting semantics, which Collections.Evaluation does not have.",
+      "status": "not_started"
+    }
+  ]
+}

@@ -21,7 +21,7 @@ set_option autoImplicit false
 
 namespace Mettapedia.Machines.MarkedUndoLog
 
-universe u v
+universe u v w
 
 variable {Slot : Type u} {Payload : Type v} [DecidableEq Slot]
 
@@ -100,6 +100,44 @@ theorem coalesce_length_le (log : List (Slot × Payload)) :
     (coalesce log).length ≤ log.length :=
   coalesceFrom_length_le log []
 
+/-- Coalescing compares only slots, so it commutes with any change of
+payload representation. -/
+theorem coalesceFrom_map_payload {Stored : Type w} (encode : Payload → Stored)
+    (seen : List Slot) (log : List (Slot × Payload)) :
+    (coalesceFrom seen log).map (fun entry => (entry.1, encode entry.2)) =
+      coalesceFrom seen (log.map fun entry => (entry.1, encode entry.2)) := by
+  induction log generalizing seen with
+  | nil => rfl
+  | cons entry rest ih =>
+    by_cases found : entry.1 ∈ seen <;> simp [coalesceFrom, found, ih]
+
+theorem coalesce_map_payload {Stored : Type w} (encode : Payload → Stored)
+    (log : List (Slot × Payload)) :
+    (coalesce log).map (fun entry => (entry.1, encode entry.2)) =
+      coalesce (log.map fun entry => (entry.1, encode entry.2)) :=
+  coalesceFrom_map_payload encode [] log
+
+/-- A coalesced interval still records every distinct written slot.
+It preserves address-only tests; it does not preserve write counts. -/
+theorem coalesceFrom_slot_support (log : List (Slot × Payload)) (seen : List Slot) (slot : Slot) :
+    slot ∈ (coalesceFrom seen log).map Prod.fst ↔ slot ∉ seen ∧ slot ∈ log.map Prod.fst := by
+  induction log generalizing seen with
+  | nil => simp [coalesceFrom]
+  | cons entry rest ih =>
+    by_cases old : entry.1 ∈ seen
+    · by_cases same : slot = entry.1
+      · subst slot
+        simp [coalesceFrom, old, ih]
+      · simp [coalesceFrom, old, same, ih]
+    · by_cases same : slot = entry.1
+      · subst slot
+        simp [coalesceFrom, old]
+      · simp [coalesceFrom, old, same, ih]
+
+theorem coalesce_slot_support (log : List (Slot × Payload)) (slot : Slot) :
+    slot ∈ (coalesce log).map Prod.fst ↔ slot ∈ log.map Prod.fst := by
+  simpa [coalesce] using coalesceFrom_slot_support log [] slot
+
 /-- Coalescing only removes whole historical entries, preserving the order and
 complete payloads of those retained. -/
 theorem coalesceFrom_sublist (log : List (Slot × Payload)) (seen : List Slot) :
@@ -156,7 +194,7 @@ theorem rollback_coalesceIntervals (intervals : List (List (Slot × Payload)))
       exact congrArg (rollback interval) ih
 
 /-- A mark is the number of entries before an interval boundary. -/
-def boundaryMark (intervals : List (List (Slot × Payload))) (boundary : Nat) : Nat :=
+def boundaryMark {Entry : Type w} (intervals : List (List Entry)) (boundary : Nat) : Nat :=
   ((intervals.take boundary).flatten).length
 
 /-- Store observation after undoing the suffix. The correspondence theorems
@@ -165,8 +203,7 @@ def rollbackAt (log : List (Slot × Payload)) (mark : Nat)
     (store : Slot → Payload) : Slot → Payload :=
   rollback (log.drop mark) store
 
-omit [DecidableEq Slot] in
-theorem drop_boundaryMark (intervals : List (List (Slot × Payload))) (boundary : Nat) :
+theorem drop_boundaryMark {Entry : Type w} (intervals : List (List Entry)) (boundary : Nat) :
     intervals.flatten.drop (boundaryMark intervals boundary) =
       (intervals.drop boundary).flatten := by
   have split : (intervals.take boundary).flatten ++ (intervals.drop boundary).flatten =
@@ -176,8 +213,7 @@ theorem drop_boundaryMark (intervals : List (List (Slot × Payload))) (boundary 
   rw [← split]
   simp
 
-omit [DecidableEq Slot] in
-theorem boundaryMark_le (intervals : List (List (Slot × Payload))) (boundary : Nat) :
+theorem boundaryMark_le {Entry : Type w} (intervals : List (List Entry)) (boundary : Nat) :
     boundaryMark intervals boundary ≤ intervals.flatten.length := by
   have split : (intervals.take boundary).flatten ++ (intervals.drop boundary).flatten =
       intervals.flatten := by

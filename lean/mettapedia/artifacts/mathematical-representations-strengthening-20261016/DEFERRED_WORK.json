@@ -1,0 +1,44 @@
+{
+  "items": [
+    {
+      "path": "Mettapedia/ProbabilityTheory/FreeProbability/Basic.lean",
+      "issue": "freeCumulant explicitly returns zero for orders>=6; hole-free additivity above that order therefore does not formalize genuine all-order free cumulants. Scaling hole also lacks scalar/multiplication compatibility in its Module-only interface.",
+      "action": "No speculative patch; needs noncrossing partition/cumulant specification and a lawful algebra scalar action.",
+      "suggested_owner": "FreeProbability maintainer; no active owner found"
+    },
+    {
+      "path": "Mettapedia/UniversalAI/UniversalHyperprior/DyadicArithmetic.lean",
+      "issue": "Four executable gaps remain. Exact normal-normal posterior precision and mean are not generally dyadic (examples 4/3 and 2/3). Approximate algorithms remain possible; the current missing work is implementing them with explicit accuracy semantics, including a chosen grid when precision is input-derived. Log marginal likelihood also needs certified transcendental approximation.",
+      "action": "Do not fill as exact dyadic arithmetic or claim a convergent approximate implementation without its error contract. This batch repairs the separate base division algorithm and reconstructed moment validity.",
+      "suggested_owner": "UniversalHyperprior approximation maintainer; no active owner established"
+    },
+    {
+      "path": "Mettapedia/AutoBooks/ClaudeProcWam",
+      "issue": "39 executable/proof sorry tokens across session types, WAM semantics and unification in the comment/string-aware intake scan.",
+      "action": "Separate source-faithful theorem inventory and algorithm audit; no edits in this batch.",
+      "suggested_owner": "AutoBooks/ClaudeProcWam maintainer; no active owner established"
+    },
+    {
+      "path": "Mettapedia/UniversalAI/UniversalHyperprior/ApproximationBounds.lean",
+      "remaining_sorry_tokens": 1,
+      "issue": "One posterior-mean accuracy obligation depends on unfinished DyadicArithmetic. Four actual approximation gaps moved to the qualified DyadicApproximation leaf and proved. The former precision-free convergence statement was disproved and removed, not counted as proved.",
+      "action": "Implement posterior arithmetic with explicit accuracy semantics before completing its error contract.",
+      "suggested_owner": "UniversalHyperprior approximation maintainer; no active owner established"
+    },
+    {
+      "path": "Imported lint diagnostics",
+      "issue": "327 warnings across 71 imported modules remain outside the 23 strictly qualified source modules.",
+      "action": "Use BUILD_WARNING_INVENTORY.json for a dedicated cleanup batch, respecting active worker exclusions.",
+      "suggested_owner": "Owning module workers where identified in ACTIVE_AREAS.json; otherwise unassigned"
+    }
+  ],
+  "active_work_deferrals": "See ACTIVE_AREAS.json for active-file exclusions and available worker associations.",
+  "completed": {
+    "existing_sorry_tokens_proved": 10,
+    "false_unproved_claims_removed": 1,
+    "main_library_remaining_sorry_tokens": 45,
+    "remaining_file_count": 6,
+    "completed_semantic_module": "Mettapedia.UniversalAI.UniversalHyperprior",
+    "qualified_clean_leaf": "Mettapedia.UniversalAI.UniversalHyperprior.DyadicApproximation"
+  }
+}

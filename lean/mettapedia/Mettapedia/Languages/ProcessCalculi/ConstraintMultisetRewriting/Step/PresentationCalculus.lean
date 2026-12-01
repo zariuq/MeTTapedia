@@ -49,22 +49,7 @@ theorem extracted : language.rewrites.mapM extractRule = some rules := by decide
 
 theorem base_valid : language.validate = [] := by
   apply LanguageDef.validate_eq_nil_of_concreteSyntaxAndCertifiedRewrites
-  all_goals first | decide +kernel | skip
-  change (LanguageDef.validateRewrite language
-    { name := "Execute", typeContext := [],
-      premises := [.relationQuery "prepared" [.fvar "s", .fvar "f", .fvar "t"],
-        .relationQuery "permitted" [.fvar "s", .fvar "f"]],
-      left := .apply "Request" [.fvar "s", .fvar "f"],
-      right := .apply "At" [.fvar "t"] }).isEmpty && true = true
-  simp [LanguageDef.validateRewrite,
-    LanguageDef.validatePatternConstructors, LanguageDef.validateRulePatterns,
-    Pattern.constructorRefs, Pattern.constructorRefsList,
-    Pattern.freeFvarNames, LanguageDef.patternBinderNames,
-    LanguageDef.patternFvarNames, LanguageDef.premisePatterns,
-    LanguageDef.premiseLocallyScoped, LanguageDef.premiseStepTypeExprs,
-    LanguageDef.premiseFvarNames, LanguageDef.premiseProducedFvarNames,
-    LanguageDef.premiseForAllParams]
-  decide +kernel
+  all_goals decide +kernel
 
 theorem admitted : definition.isValid = true := by
   unfold CalculusLanguageDef.isValid CalculusLanguageDef.hasValidLocalRules

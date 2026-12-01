@@ -1,0 +1,16 @@
+{
+  "self_tests": 14,
+  "source_modules": 6,
+  "import_nodes": 210,
+  "prime_draft_dependencies": 0,
+  "foundations": {
+    "modules": 6,
+    "checked_bodies": 257,
+    "nonlogical_companions": 3,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  }
+}

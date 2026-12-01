@@ -91,11 +91,37 @@ theorem the_legal_schedule_has_a_source_run :
     simp only [closes, List.mem_cons, List.not_mem_nil, or_false] at present
     rcases present with rfl | rfl <;> exact member
 
+private def linkedNames : Frame := [⟨["exiting","retained"],"exiting",none⟩]
+private def retainedName : Frame := [⟨["retained"],"retained",none⟩]
+private def heldName (name : String) : Value := .expression .held [.symbol "Reply",.var name]
+private def firstExit : Schedule := ⟨["exiting","retained"],[⟨"exiting",["retained"]⟩]⟩
+private def lastExit : Schedule := ⟨["retained"],[⟨"retained",[]⟩]⟩
+private def oneExit : Schedule := ⟨["exiting","retained"],[⟨"exiting",["retained"]⟩,⟨"retained",[]⟩]⟩
+
+/-- Both routes discard the same names, but the intermediate handler
+can select an alias that is no longer available at the outer handler. -/
+theorem omitting_an_intermediate_scope_can_change_the_returned_name :
+    Exits linkedNames (· == "retained") firstExit (heldName "exiting") (heldName "retained") retainedName ∧
+    Exits retainedName (fun _ => false) lastExit (heldName "retained") (heldName "retained") [] ∧
+    Exits linkedNames (fun _ => false) oneExit (heldName "exiting") (heldName "exiting") [] ∧
+    (heldName "retained").erase ≠ (heldName "exiting").erase := by
+  refine ⟨(exit_exact ..).mpr ?_,(exit_exact ..).mpr ?_,(exit_exact ..).mpr ?_,?_⟩
+  · cbv
+  · cbv
+  · cbv
+  · intro same
+    have erased (name : String) : (heldName name).erase = .expression [.symbol "Reply",.var name] := by
+      simp only [heldName,Value.erase,List.map_cons,List.map_nil]
+    rw [erased,erased] at same
+    have name := OSLFCore.Atom.var.inj (List.cons.inj (List.cons.inj (OSLFCore.Atom.expression.inj same)).2).1
+    exact (by decide : ("retained" : String) ≠ "exiting") name
+
 #print axioms exposing_locals_reselects_the_alias_without_reopening_its_parent
 #print axioms the_parent_has_exactly_its_visible_members
 #print axioms skipping_one_departing_name_is_not_a_completed_exit
 #print axioms two_eligible_surviving_aliases_are_not_a_single_spelling
 #print axioms last_departing_alias_changes_a_later_read
 #print axioms the_legal_schedule_has_a_source_run
+#print axioms omitting_an_intermediate_scope_can_change_the_returned_name
 
 end Mettapedia.Languages.MeTTa.HE.RawBindingScopeExit.Controls

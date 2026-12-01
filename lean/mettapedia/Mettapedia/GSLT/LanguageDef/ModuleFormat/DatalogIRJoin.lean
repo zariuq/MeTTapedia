@@ -27,11 +27,6 @@ open Mettapedia.OSLF.MeTTaIL Syntax
 open Mettapedia.Languages.Datalog
 open scoped Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
 
-private instance : DecidableEq LanguageDef := fun first second => by
-  cases first
-  cases second
-  exact decidable_of_iff' _ (Iff.of_eq (LanguageDef.mk.injEq _ _ _ _ _ _ _ _ _ _))
-
 def baseLanguage? : Option LanguageDef := DatalogJoinAuthoring.DatalogIRJoin.language.toOption
 def baseLanguage : LanguageDef := module_language_view% baseLanguage?
 theorem baseLanguage_exact : baseLanguage? = some baseLanguage := by decide +kernel

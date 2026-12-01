@@ -1,0 +1,58 @@
+{
+  "production_modules_reachable_from_default_root": [
+    "Mettapedia.Algorithms.Retrieval",
+    "Mettapedia.Algorithms.Retrieval.NativeTensorRetrieval",
+    "Mettapedia.Algorithms.Retrieval.RetrievalContract",
+    "Mettapedia.Algorithms.Retrieval.SelectorContract",
+    "Mettapedia.Algorithms.Retrieval.TopKSelection",
+    "Mettapedia.CognitiveArchitecture.Attention",
+    "Mettapedia.CognitiveArchitecture.Attention.Equilibrium",
+    "Mettapedia.CognitiveArchitecture.Attention.PremiseActivation",
+    "Mettapedia.CognitiveArchitecture.Attention.Relevance",
+    "Mettapedia.CognitiveArchitecture.Attention.Spreading",
+    "Mettapedia.CognitiveArchitecture.Attention.SpreadingExamples",
+    "Mettapedia.CognitiveArchitecture.Attention.ThreeTimescale",
+    "Mettapedia.CognitiveArchitecture.Memory",
+    "Mettapedia.CognitiveArchitecture.Memory.BitemporalClaims",
+    "Mettapedia.CognitiveArchitecture.Memory.EventSourcedMemory",
+    "Mettapedia.CognitiveArchitecture.Memory.HierarchicalSummary",
+    "Mettapedia.CognitiveArchitecture.Memory.MemoryRefinement",
+    "Mettapedia.CognitiveArchitecture.Memory.WorkingMemory",
+    "Mettapedia.Logic.MarkovLogicLocalQueryApproximation",
+    "Mettapedia.PLN.Bridges.CognitiveArchitecture",
+    "Mettapedia.PLN.Bridges.CognitiveArchitecture.AttentionEvidence",
+    "Mettapedia.PLN.Bridges.CognitiveArchitecture.DerivedBeliefs",
+    "Mettapedia.PLN.Bridges.CognitiveArchitecture.EvidenceRevision",
+    "Mettapedia.ProbabilityTheory.MarkovChain",
+    "Mettapedia.ProbabilityTheory.MarkovChain.FiniteMassTransport",
+    "Mettapedia.ProbabilityTheory.MarkovChain.Restart"
+  ],
+  "audit_modules_excluded_from_production_imports": true,
+  "preserved_overlaps": [
+    {
+      "path": "Mettapedia.lean",
+      "disposition": "additive import insertion; starting content preserved exactly",
+      "deferred": false
+    },
+    {
+      "path": "Mettapedia/CognitiveArchitecture/Main.lean",
+      "disposition": "additive import insertion; starting content preserved exactly",
+      "deferred": false
+    },
+    {
+      "path": "Mettapedia/PLN/Bridges.lean",
+      "disposition": "additive import insertion; starting content preserved exactly",
+      "deferred": false
+    }
+  ],
+  "dependency_pins_unchanged": true,
+  "concurrent_configuration_edits": [
+    {
+      "path": "lakefile.lean",
+      "worker": "main:14 Co VibeITP / native-kernel-restructure",
+      "worker_evidence": "Read-only pane capture shows rho native checker and candidate/comparison extraction in progress.",
+      "disposition": "Preserved untouched; executable target reorganization is independent of the imported library modules.",
+      "diff": "--- \n+++ \n@@ -349,10 +349,16 @@\n   root := `Mettapedia.Languages.GuardedAtomRule.CheckEvidence\n \n lean_exe rhoNativeServices where\n-  root := `Mettapedia.Languages.MeTTa.PrimeCandidates.CheckRhoNativeServices\n+  root := `Mettapedia.Languages.ProcessCalculi.RhoCalculus.CheckScopedNativeServices\n \n lean_exe authoredBindingEquations where\n   root := `Mettapedia.GSLT.LanguageDef.CheckAuthoredBindingEquations\n \n lean_exe authoredPremises where\n   root := `Mettapedia.OSLF.MeTTaIL.CheckAuthoredPremises\n+\n+lean_exe candidateBindingEquations where\n+  root := `Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CheckCandidateBindingEquations\n+\n+lean_exe rhoCandidateServices where\n+  root := `Mettapedia.Languages.MeTTa.PrimeComparisons.Rho.CheckCandidateServices\n"
+    }
+  ]
+}

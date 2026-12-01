@@ -15,6 +15,15 @@ VIEW_IMPORTS = [
 CHUNK_SIZE = 256
 
 
+def source_literal(value: str) -> str:
+    """Escape a chunk without changing the source's Unicode characters."""
+    escapes = {"\\": "\\\\", '"': '\\"', "\n": "\\n", "\r": "\\r", "\t": "\\t"}
+    return '"' + "".join(
+        escapes.get(char, f"\\x{ord(char):02x}" if ord(char) < 32 else char)
+        for char in value
+    ) + '"'
+
+
 def component_span(text: str, start: int) -> tuple[int, int]:
     """Locate a balanced source span; Lean checks the exported text separately."""
     depth = 0
@@ -67,18 +76,22 @@ class GuestSourceSlices:
 
     def render_table(self) -> str:
         lines = [
-            "import Init", "",
+            VIEW_IMPORTS[0], "",
             "/-! Character slices of the authored VibeITP guest source. The cuts refine",
             "both the binary reader and the operational reader's source views. -/", "",
             f"namespace {SLICE_MODULE}", "",
+            "source_character_slices sourceSlice_ from [",
         ]
-        for char in sorted(set(self.text)):
-            code = ord(char)
-            lines.append(f"private def character_{code} : Char := Char.ofNat {code}")
-        lines.append("")
-        for index, (start, end) in enumerate(zip(self.cuts, self.cuts[1:])):
-            values = ", ".join(f"character_{ord(c)}" for c in self.text[start:end])
-            lines.append(f"def sourceSlice_{index:03d} : List Char := [{values}]")
+        chunk_size = 4 * CHUNK_SIZE
+        chunks = [self.text[start:start + chunk_size] for start in range(0, len(self.text), chunk_size)]
+        lines.extend(f"  {source_literal(chunk)}{',' if index + 1 < len(chunks) else ''}"
+                     for index, chunk in enumerate(chunks))
+        lines.append("] cuts [")
+        cuts = self.cuts[1:]
+        for row in range(0, len(cuts), 16):
+            group = ", ".join(map(str, cuts[row:row + 16]))
+            lines.append("  " + group + ("," if row + 16 < len(cuts) else ""))
+        lines.append("]")
         lines += ["", f'def sourceSHA256 : String := "{self.digest}"',
                   "", f"end {SLICE_MODULE}", ""]
         return "\n".join(lines)

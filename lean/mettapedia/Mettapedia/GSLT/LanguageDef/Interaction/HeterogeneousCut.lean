@@ -32,12 +32,12 @@ open Mettapedia.OSLF.MeTTaIL.DerivedContexts
 /-- The variables of the environment operand that the program operand does
 not share. -/
 def environmentOwned (program environment : Pattern) : List String :=
-  environment.schemaVariables.filter fun name => !program.schemaVariables.contains name
+  environment.freeFvarNames.filter fun name => !program.freeFvarNames.contains name
 
 /-- The observed residual mentions a variable the environment brought. -/
 def readsOwned (program environment observed : Pattern) : Bool :=
   (environmentOwned program environment).any fun name =>
-    observed.schemaVariables.contains name
+    observed.freeFvarNames.contains name
 
 /-- The position of an observed residual on the data axis: binding when it
 reads the environment, none when it does not. -/
@@ -67,26 +67,26 @@ structure HeterogeneousCutReading (language : LanguageDef) where
   selects : position.fill observed = rule.right
 
 /-- Filling a context keeps every schema variable of the inserted pattern. -/
-theorem mem_schemaVariables_fill (context : OneHoleContext) {pattern : Pattern}
-    {name : String} (membership : name ∈ pattern.schemaVariables) :
-    name ∈ (context.fill pattern).schemaVariables := by
+theorem mem_freeFvarNames_fill (context : OneHoleContext) {pattern : Pattern}
+    {name : String} (membership : name ∈ pattern.freeFvarNames) :
+    name ∈ (context.fill pattern).freeFvarNames := by
   induction context with
   | hole => exact membership
   | apply constructor before inner after recurse =>
-      simp only [OneHoleContext.fill, Pattern.schemaVariables,
-        Pattern.schemaVariablesList_eq_flatMap, List.mem_flatMap]
+      simp only [OneHoleContext.fill, Pattern.freeFvarNames,
+        Pattern.freeFvarNamesList_eq_flatMap, List.mem_flatMap]
       exact ⟨inner.fill pattern, by simp, recurse⟩
   | lambda binder inner recurse =>
-      simpa [OneHoleContext.fill, Pattern.schemaVariables] using recurse
+      simpa [OneHoleContext.fill, Pattern.freeFvarNames] using recurse
   | multiLambda arity binders inner recurse =>
-      simpa [OneHoleContext.fill, Pattern.schemaVariables] using recurse
+      simpa [OneHoleContext.fill, Pattern.freeFvarNames] using recurse
   | substBody inner replacement recurse =>
-      simpa [OneHoleContext.fill, Pattern.schemaVariables] using Or.inl recurse
+      simpa [OneHoleContext.fill, Pattern.freeFvarNames] using Or.inl recurse
   | substReplacement body inner recurse =>
-      simpa [OneHoleContext.fill, Pattern.schemaVariables] using Or.inr recurse
+      simpa [OneHoleContext.fill, Pattern.freeFvarNames] using Or.inr recurse
   | collection collectionType before inner after rest recurse =>
-      simp only [OneHoleContext.fill, Pattern.schemaVariables,
-        Pattern.schemaVariablesList_eq_flatMap, List.mem_append, List.mem_flatMap]
+      simp only [OneHoleContext.fill, Pattern.freeFvarNames,
+        Pattern.freeFvarNamesList_eq_flatMap, List.mem_append, List.mem_flatMap]
       exact Or.inl ⟨inner.fill pattern, by simp, recurse⟩
 
 namespace HeterogeneousCutReading
@@ -122,10 +122,8 @@ theorem observed_independent_of_environment
   apply agree
   intro environmental
   have reads : reading.readsEnvironment = true := by
-    simp only [readsEnvironment, readsOwned, List.any_eq_true, List.contains_iff_mem,
-      Pattern.schemaVariables_eq_freeFvarNames]
-    exact ⟨name, by simpa [environmentVariables, environmentOwned,
-      Pattern.schemaVariables_eq_freeFvarNames] using environmental, membership⟩
+    simp only [readsEnvironment, readsOwned, List.any_eq_true, List.contains_iff_mem]
+    exact ⟨name, by simpa [environmentVariables, environmentOwned] using environmental, membership⟩
   rw [silent] at reads
   cases reads
 
@@ -145,10 +143,10 @@ theorem contact_not_selected (reading : HeterogeneousCutReading language)
 /-- Every variable of the observed residual is a variable of the authored
 contractum. -/
 theorem observed_variables_in_contractum (reading : HeterogeneousCutReading language)
-    {name : String} (membership : name ∈ reading.observed.schemaVariables) :
-    name ∈ reading.rule.right.schemaVariables := by
+    {name : String} (membership : name ∈ reading.observed.freeFvarNames) :
+    name ∈ reading.rule.right.freeFvarNames := by
   rw [← reading.selects]
-  exact mem_schemaVariables_fill reading.position membership
+  exact mem_freeFvarNames_fill reading.position membership
 
 /-- A reading in binding mode has a residual that reads the environment. -/
 theorem readsEnvironment_of_binding (reading : HeterogeneousCutReading language)
@@ -168,7 +166,7 @@ read it**: some variable that only the environment operand binds occurs in
 the right side of the rule. -/
 theorem contractum_reads_environment (reading : HeterogeneousCutReading language)
     (reads : reading.readsEnvironment = true) :
-    ∃ name ∈ reading.environmentVariables, name ∈ reading.rule.right.schemaVariables := by
+    ∃ name ∈ reading.environmentVariables, name ∈ reading.rule.right.freeFvarNames := by
   simp only [readsEnvironment, readsOwned, List.any_eq_true, List.contains_iff_mem] at reads
   obtain ⟨name, owned, observed⟩ := reads
   exact ⟨name, owned, reading.observed_variables_in_contractum observed⟩

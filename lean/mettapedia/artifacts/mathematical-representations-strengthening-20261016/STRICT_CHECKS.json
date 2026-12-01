@@ -1,0 +1,163 @@
+[
+  {
+    "module": "Mettapedia.CategoryTheory.SliceObservation",
+    "exit_code": 0,
+    "seconds": 1.216,
+    "source_sha256": "03b1948799c928ffee78b46b7aba5e9a6abf25838479433c91f587e101d6363d",
+    "log": "artifacts/mathematical-representations-strengthening-20261016/Mettapedia.CategoryTheory.SliceObservation.strict.log"
+  },
+  {
+    "module": "Mettapedia.CategoryTheory.SliceObservationControls",
+    "exit_code": 0,
+    "seconds": 1.325,
+    "source_sha256": "46adfc9d58c7f030b2f54cf032f45aa7ebc5da5c5172b7e808a5f26cbbd3df8f",
+    "log": "artifacts/mathematical-representations-strengthening-20261016/Mettapedia.CategoryTheory.SliceObservationControls.strict.log"
+  },
+  {
+    "module": "Mettapedia.GraphTheory.Representation.SliceSemantics",
+    "exit_code": 0,
+    "seconds": 1.195,
+    "source_sha256": "62d819533637d3c5a565403c0ed25197132b075266ace6614f1b3db5cd72ef66",
+    "log": "artifacts/mathematical-representations-strengthening-20261016/Mettapedia.GraphTheory.Representation.SliceSemantics.strict.log"
+  },
+  {
+    "module": "Mettapedia.GraphTheory.Representation.CostModel",
+    "exit_code": 0,
+    "seconds": 1.528,
+    "source_sha256": "9efb441f1e43c5381d052e1df2f6f042e4cc327f6d46d33910e6549c8d4c3648",
+    "log": "artifacts/mathematical-representations-strengthening-20261016/Mettapedia.GraphTheory.Representation.CostModel.strict.log"
+  },
+  {
+    "module": "Mettapedia.GraphTheory.Representation.MatrixSemantics",
+    "exit_code": 0,
+    "seconds": 1.652,
+    "source_sha256": "0a38f6359eb62bd1a00321196c83b487abcad2a042e4d6d44b4c838971c7d77c",
+    "log": "artifacts/mathematical-representations-strengthening-20261016/Mettapedia.GraphTheory.Representation.MatrixSemantics.strict.log"
+  },
+  {
+    "module": "Mettapedia.GraphTheory.Representation.EdgeListToMatrixModule",
+    "exit_code": 0,
+    "seconds": 3.161,
+    "source_sha256": "a60db889934c40592382d509665cab7305e044abf27df2c68e4b111220948955",
+    "log": "artifacts/mathematical-representations-strengthening-20261016/Mettapedia.GraphTheory.Representation.EdgeListToMatrixModule.strict.log"
+  },
+  {
+    "module": "Mettapedia.GraphTheory.Representation",
+    "exit_code": 0,
+    "seconds": 2.55,
+    "source_sha256": "bb0cb80862a091f5b114328ed456a85b8393c81791cfc2e0f954bd5ea4d9203b",
+    "log": "artifacts/mathematical-representations-strengthening-20261016/Mettapedia.GraphTheory.Representation.strict.log"
+  },
+  {
+    "module": "Mettapedia.Algebra.SplitComplex",
+    "exit_code": 0,
+    "seconds": 2.886,
+    "source_sha256": "75f0d85f0ef2ef1e11ad4b92f5dc4bc2500f13bb6ec63c0f6556dda8c6dff5cc",
+    "log": "artifacts/mathematical-representations-strengthening-20261016/Mettapedia.Algebra.SplitComplex.strict.log"
+  },
+  {
+    "module": "Mettapedia.ProbabilityTheory.OptimalTransport.FiniteCoupling",
+    "exit_code": 0,
+    "seconds": 2.465,
+    "source_sha256": "19823a7a62275a987ecc3848a574e9da22b4726642a76799c10e47c1b81ec467",
+    "log": "artifacts/mathematical-representations-strengthening-20261016/Mettapedia.ProbabilityTheory.OptimalTransport.FiniteCoupling.strict.log"
+  },
+  {
+    "module": "Mettapedia.ProbabilityTheory.OptimalTransport",
+    "exit_code": 0,
+    "seconds": 2.174,
+    "source_sha256": "f0153e433d62a70531974cef69e821801f09af1ad1fbf6df6a85bc0638c11317",
+    "log": "artifacts/mathematical-representations-strengthening-20261016/Mettapedia.ProbabilityTheory.OptimalTransport.strict.log"
+  },
+  {
+    "module": "Mettapedia.UniversalAI.UniversalHyperprior.DyadicRealization",
+    "exit_code": 0,
+    "seconds": 2.384,
+    "source_sha256": "c2293714da309a69ff29ff3e6141bfc04a86ee88c812028f374d14e015d7b0ef",
+    "log": "artifacts/mathematical-representations-strengthening-20261016/Mettapedia.UniversalAI.UniversalHyperprior.DyadicRealization.strict.log"
+  },
+  {
+    "module": "Mettapedia.UniversalAI.UniversalHyperprior.DyadicDivisionControls",
+    "exit_code": 0,
+    "seconds": 2.018,
+    "source_sha256": "6114dcc72d3426812ebb398583924e3e693780f27176aad93d497c1ecc0b8af1",
+    "log": "artifacts/mathematical-representations-strengthening-20261016/Mettapedia.UniversalAI.UniversalHyperprior.DyadicDivisionControls.strict.log"
+  },
+  {
+    "module": "Mettapedia.GraphTheory.Representation.EdgeListToMatrixCost",
+    "exit_code": 0,
+    "seconds": 1.602,
+    "source_sha256": "32a4cd0e34f2f443638148ae14286e9cc04ee73aae36c8ce952c80c9c34a73f3",
+    "log": "artifacts/mathematical-representations-strengthening-20261016/Mettapedia.GraphTheory.Representation.EdgeListToMatrixCost.strict.log"
+  },
+  {
+    "module": "Mettapedia.GraphTheory.Representation.FrontierAffine",
+    "exit_code": 0,
+    "seconds": 2.059,
+    "source_sha256": "f51da784453fc89049f42c978e6a1e162d57ec900d06cb2e6ff2ad3fd74e9a61",
+    "log": "artifacts/mathematical-representations-strengthening-20261016/Mettapedia.GraphTheory.Representation.FrontierAffine.strict.log"
+  },
+  {
+    "module": "Mettapedia.UniversalAI.UniversalHyperprior",
+    "exit_code": 0,
+    "seconds": 2.705,
+    "source_sha256": "9f0a2dea437b9b8ffd0b474de6548689a0021ebaf75e496c6ed266f7d2881504",
+    "log": "artifacts/mathematical-representations-strengthening-20261016/Mettapedia.UniversalAI.UniversalHyperprior.strict.log"
+  },
+  {
+    "module": "Mettapedia.UniversalAI",
+    "exit_code": 0,
+    "seconds": 2.402,
+    "source_sha256": "4c625c68cbb633ee02f72b108a8d22ee40d853e9a7e22879f861a04208734b9b",
+    "log": "artifacts/mathematical-representations-strengthening-20261016/Mettapedia.UniversalAI.strict.log"
+  },
+  {
+    "module": "Mettapedia.UniversalAI.UniversalHyperprior.DyadicApproximationControls",
+    "exit_code": 0,
+    "seconds": 2.403,
+    "source_sha256": "c24f1b734dec7aa786769c05a272c018a7251aeac6bfbe5683878c968a63b85b",
+    "log": "artifacts/mathematical-representations-strengthening-20261016/Mettapedia.UniversalAI.UniversalHyperprior.DyadicApproximationControls.strict.log"
+  },
+  {
+    "module": "Mettapedia.Algebra.QuadraticPresentation",
+    "exit_code": 0,
+    "seconds": 2.279,
+    "source_sha256": "114b8a8d3a656e25883fb4f8e7aa9db4b8ceaacc6a1b2757c8668e90d756d76f",
+    "log": "artifacts/mathematical-representations-strengthening-20261016/Mettapedia.Algebra.QuadraticPresentation.strict.log"
+  },
+  {
+    "module": "Mettapedia.Algebra.QuadraticPolynomialPresentation",
+    "exit_code": 0,
+    "seconds": 1.958,
+    "source_sha256": "525ff45b68f3dd499f4c1fa1fe3fca25c9d3383cf36bdd70d6d2b17d850cadca",
+    "log": "artifacts/mathematical-representations-strengthening-20261016/Mettapedia.Algebra.QuadraticPolynomialPresentation.strict.log"
+  },
+  {
+    "module": "Mettapedia.Algebra.TwoDimClassification",
+    "exit_code": 0,
+    "seconds": 3.267,
+    "source_sha256": "1f30456a24f4d00f92a650558b7535a5c27a890d186e490bdc8f816d0cf4590f",
+    "log": "artifacts/mathematical-representations-strengthening-20261016/Mettapedia.Algebra.TwoDimClassification.strict.log"
+  },
+  {
+    "module": "Mettapedia.UniversalAI.UniversalHyperprior.DyadicApproximation",
+    "exit_code": 0,
+    "seconds": 2.018,
+    "source_sha256": "b171f2818257310891aee340c01d8f5ef5410d662464df4cbec27e73d7998860",
+    "log": "artifacts/mathematical-representations-strengthening-20261016/Mettapedia.UniversalAI.UniversalHyperprior.DyadicApproximation.strict.log"
+  },
+  {
+    "module": "Mettapedia.GraphTheory.Representation.MatrixBridge",
+    "exit_code": 0,
+    "seconds": 1.632,
+    "source_sha256": "422a8a9fb5f59e7db5b11dc2bb41a00582b769cd895ea9865cb6ef329c0d8cc6",
+    "log": "artifacts/mathematical-representations-strengthening-20261016/Mettapedia.GraphTheory.Representation.MatrixBridge.strict.log"
+  },
+  {
+    "module": "Mettapedia.GraphTheory.HamiltonianDegree",
+    "exit_code": 0,
+    "seconds": 2.179,
+    "source_sha256": "c5aa89edefb1913458b6eca1811c6787affd1e41851918a7c1cdae85f71c0686",
+    "log": "artifacts/mathematical-representations-strengthening-20261016/Mettapedia.GraphTheory.HamiltonianDegree.strict.log"
+  }
+]

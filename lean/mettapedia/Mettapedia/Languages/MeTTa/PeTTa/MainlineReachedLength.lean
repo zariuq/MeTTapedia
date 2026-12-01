@@ -51,6 +51,8 @@ def actualException (raised : Fault → Bool) : Issue Fault → Bool
 structure OpenCall (σ : LPSignature) where
   head : String
   arguments : FreeSpine σ
+  /-- Original list root, which can differ from its free tail. -/
+  spine : Addr
 
 inductive Plan (σ : LPSignature) where
   | ordinary
@@ -59,22 +61,27 @@ inductive Plan (σ : LPSignature) where
   | listType (root : Addr)
   | spine (reason : QueryError)
 
-def prepare [DecidableEq σ.constants] [DecidableEq σ.functionSymbols]
-    (encoding : CollectionEncoding σ) (registry : Registry) (head : String)
+def prepareAfterRegistration [DecidableEq σ.constants] [DecidableEq σ.functionSymbols]
+    (encoding : CollectionEncoding σ) (registered : Bool) (head : String)
     (memory : Memory σ.scoped) (args : Addr) : Plan σ :=
-  if (registry head).registered then
+  if registered then
     match found : inspect encoding memory.heap args with
     | .error reason => .spine reason
     | .ok ⟨known, .nil⟩ => .sized head memory known
     | .ok ⟨known, .free root identity⟩ => .free ⟨head,
-      FreeSpine.ofInspection encoding memory args known root identity found⟩
+      FreeSpine.ofInspection encoding memory args known root identity found, args⟩
     | .ok ⟨_, .improper _⟩ | .ok ⟨_, .cycle _⟩ => .listType args
   else .ordinary
+
+def prepare [DecidableEq σ.constants] [DecidableEq σ.functionSymbols]
+    (encoding : CollectionEncoding σ) (registry : Registry) (head : String)
+    (memory : Memory σ.scoped) (args : Addr) : Plan σ :=
+  prepareAfterRegistration encoding (registry head).registered head memory args
 
 theorem unregistered_does_not_count [DecidableEq σ.constants] [DecidableEq σ.functionSymbols]
     (encoding : CollectionEncoding σ) (registry : Registry) (head : String)
     (memory : Memory σ.scoped) (args : Addr) (unknown : (registry head).registered = false) :
-    prepare encoding registry head memory args = .ordinary := by simp [prepare, unknown]
+    prepare encoding registry head memory args = .ordinary := by simp [prepare, prepareAfterRegistration, unknown]
 
 abbrev Body (σ : LPSignature) (World Answer Fault Effect : Type) :=
   World → String → Memory σ.scoped → List Addr → Round World Answer (Stop World Fault) Effect
@@ -124,9 +131,13 @@ abbrev Names (σ : LPSignature) := Nat → Nat → ScopedVar σ.vars
 def fields (names : Names σ) (extra : Nat) : List (ScopedVar σ.vars) :=
   (List.range extra).map (names extra)
 
+def completeLength (encoding : CollectionEncoding σ) (call : OpenCall σ) (names : Names σ) (extra : Nat) :
+    Except MemoryError (RuntimeListCompletion.Completion σ) :=
+  complete encoding call.arguments (fields names extra)
+
 def visit (encoding : CollectionEncoding σ) (service : Service σ World Answer Fault Effect)
     (call : OpenCall σ) (names : Names σ) : Visit World Answer (Stop World Fault) Effect := fun world extra =>
-  match complete encoding call.arguments (fields names extra) with
+  match completeLength encoding call names extra with
   | .error reason => ⟨.fault (.source (.allocation reason)), world⟩
   | .ok completed => dispatchAfterCommit service world call.head completed.memory completed.operands
 

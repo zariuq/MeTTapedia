@@ -26,24 +26,26 @@ open TypeReadSupply (Supply fresh)
 open Spec.Eval (invocationTypeScope)
 open Spec.Eval.Completed (Policy Result WorldEnvironment CallSite)
 
-def close (external : ExternalView) (freshName : String) (alpha : Atom → Atom → Bool) (probes : Nat)
+def close (external : ExternalView) (freshName : String) (comparison : SubtypeClosureRounds.Comparisons) (probes : Nat)
     (supply : Supply) (subject : Atom) (seeds : List Atom) : Program Key Value HEInferenceFamilies.Answer :=
   if seeds.isEmpty then .pure (some [], supply) else
     .read .searchDepth fun setting =>
       substitute (subtypeAsk external freshName)
         (map (fun result => (HESubtypeDemands.internalFamily subject .operator result, result.cursor.supply))
-          (ScopedSubtypeSearch.drive alpha setting.asDepth (fun _ => (none : Option Unit)) probes
+          (ScopedSubtypeSearch.drive comparison setting.asDepth (fun _ => (none : Option Unit)) probes
             (ScopedSubtypeSearch.start seeds supply)))
 
-def sourceReads (external : ExternalView) (freshName : String) (alpha : Atom → Atom → Bool) (probes : Nat) :
+def sourceReads (external : ExternalView) (freshName : String) (comparison : SubtypeClosureRounds.Comparisons) (probes : Nat) :
     HEInferenceFamilies.SourceReads Key Value where
-  declared := fun supply subject => map (instantiate supply subject) (annotated subject)
+  declared := fun supply subject =>
+    map (fun written => let seeds := instantiate supply subject written; (some seeds.1,seeds.2))
+      (annotated subject)
   intrinsic := fun supply grounded =>
     let type_ := getGroundedType grounded
     if type_ == Atom.undefinedType then .pure (none, supply) else
       let renamed := fresh supply type_
       .pure (some renamed.1, renamed.2)
-  close := close external freshName alpha probes
+  close := close external freshName comparison probes
 
 def inquiry {Presentation : Type} (matcher : HEInferenceFamilies.Matcher Presentation)
     (external : ExternalView) (freshName : String) (alpha : Atom → Atom → Bool) (probes : Nat)
@@ -54,7 +56,7 @@ def inquiry {Presentation : Type} (matcher : HEInferenceFamilies.Matcher Present
     | .iterator, .symbol _ =>
       HEImportedSymbolTypes.inquiry external freshName alpha probes names .iterator bindings subject expected
     | _, _ =>
-      HEInferenceFamilies.publicQuery (sourceReads external freshName alpha probes) matcher
+      HEInferenceFamilies.publicQuery (sourceReads external freshName (.structural alpha) probes) matcher
         (HEInferenceFamilies.syntaxHeight subject)
         ⟨invocationTypeScope names [] subject expected bindings, 0⟩ subject
 
@@ -119,21 +121,21 @@ def arrow (formal result : Atom) : Atom := .expression [.symbol "->", formal, re
 
 /-- Closed symbolic comparisons in these probes require literal equality;
 the general source interface supplies its own ordered reduced matcher. -/
-def scalar : Matcher TypeSubst := ⟨[], fun before actual expected => if actual == expected then [before] else [],
-  TypeSubst.apply⟩
+def scalar : Matcher TypeSubst := Matcher.ofTotal [] (fun before actual expected => if actual == expected then [before] else [])
+  TypeSubst.apply
 
 theorem scalar_symbol_comparison_exact (before after : TypeSubst) (actual formal : String)
     (source : Atom.symbol actual ≠ Atom.undefinedType) (target : Atom.symbol formal ≠ Atom.undefinedType) :
-    after ∈ scalar.reduced before (.symbol actual) (.symbol formal) ↔
+    (∃ word, scalar.reduced before (.symbol actual) (.symbol formal) = some word ∧ after ∈ word) ↔
       ReducedTypePresentationMatchRel before (.symbol actual) (.symbol formal) after := by
   constructor
   · intro found
     by_cases equal : actual = formal
     · subst formal
-      have unchanged : after = before := by simpa [scalar] using found
+      have unchanged : after = before := by simpa [scalar, Matcher.ofTotal] using found
       subst after
       exact .ordinary source target (by simp [ReducedTypeLeafShape]) rfl rfl (.identical _ _)
-    · simp [scalar, equal] at found
+    · simp [scalar, Matcher.ofTotal, equal] at found
   · intro seen
     obtain ⟨left, right, readLeft, readRight, checked⟩ :=
       seen.ordinary_of_nonUndefined source target (by simp [ReducedTypeLeafShape])
@@ -141,7 +143,7 @@ theorem scalar_symbol_comparison_exact (before after : TypeSubst) (actual formal
     have fixedRight : right = Atom.symbol formal := by simpa only [TypeSubst.apply] using readRight.symm
     rw [fixedLeft, fixedRight] at checked
     cases checked
-    simp [scalar]
+    simp [scalar, Matcher.ofTotal]
 
 def snapshot (imported : List Atom) (limit : Nat) (outerFormal : Atom) : HEImportedSymbolTypes.Snapshot :=
   ⟨⟨⟨Space.ofList [assignment (.symbol "inner") (arrow b middle), assignment (.symbol "inner") tupleHead,

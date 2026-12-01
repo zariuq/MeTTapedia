@@ -1240,23 +1240,9 @@ def relationEnv (relations : RelationEnv) (source : LanguageDef) : RelationEnv w
 
 /-! ## Validation, one certificate per rule -/
 
-private theorem labels_nodup : (language.terms.map (·.label)).Nodup := by
-  decide
-
-private theorem rewrite_checks :
-    language.rewrites.all (RewriteValidationCertificate.check language) = true :=
-  (RewriteValidationCertificate.check_all_eq_checkByNameTraversal language _).trans
-    (by decide +kernel)
-
-private theorem rewrites_validate :
-    ∀ rewrite ∈ language.rewrites, language.validateRewrite rewrite = [] :=
-  RewriteValidationCertificate.validateRewrite_eq_nil_of_all labels_nodup rewrite_checks
-
 /-- The authored definition passes the ordinary structural validator. -/
 theorem language_validate : language.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorAndRewrites
-  all_goals try decide
-  exact rewrites_validate
+  decide +kernel
 
 def validatedLanguage : ValidatedLanguageDef := ⟨language, language_validate⟩
 

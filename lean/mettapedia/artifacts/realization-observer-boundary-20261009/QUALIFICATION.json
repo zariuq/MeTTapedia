@@ -1,0 +1,117 @@
+{
+  "qualified_at": "2026-10-09T00:55:44.819554+02:00",
+  "scope": "Realization, observer readouts, formula-generated OSLF native types, and population-derivative abstraction controls",
+  "source_modules": {
+    "Mettapedia/GSLT/Logic/ObserverRefinement.lean": {
+      "pre_edit_sha256": "a6df572bfb43fbc461609cf4242dd826068c795cbeeca57ed2a3275f020d201f",
+      "verified_sha256": "c95d1af8c805a7770cdbda52ba2405261dd02c79793fb5c9fa12d94207eed71a",
+      "new_named_theorems": [
+        "toBehavioralClass_surjective",
+        "factors_behavioralClass_iff",
+        "classMap_surjective",
+        "classMap_injective_iff_reflects_bisimilar",
+        "readout_factors_fine",
+        "readout_descends",
+        "classMap_injective_iff_all_readouts_descend"
+      ]
+    },
+    "Mettapedia/GSLT/Core/SemanticImplementation.lean": {
+      "pre_edit_sha256": "710d49782078e2b498a45b28a7526d1fadd3d5eee7602f4b16845c9d22e46186",
+      "verified_sha256": "3850b26ea5e9bcd246adfd33f9d93f6baa030fc2f3c6b6b294b2fba22bb5fe14",
+      "new_named_theorems": [
+        "observedSystem_sat_iff"
+      ]
+    },
+    "Mettapedia/OSLF/Framework/HennessyMilnerNativeTypes.lean": {
+      "pre_edit_sha256": "3dc9faba3e21d3e20c94c92784007d7ec26c56cdd16899546edca552a601631c",
+      "verified_sha256": "1c57f93f202c2f6430995f393fd5cd44c74efbf5d13f51ce7668e365276a95d1",
+      "new_named_theorems": [
+        "systemCover_formulaNativeType_iff",
+        "systemCover_positiveFormulaNativeType_iff"
+      ]
+    },
+    "Mettapedia/CognitiveArchitecture/Consciousness/TraceAndImplementation.lean": {
+      "pre_edit_sha256": "51a36d1b6e84342e845c0aebb800dfbf07c6fa387007b1301b90c5f487044110",
+      "verified_sha256": "20cce86680ae51fa510487237fc7fbf7433bbd6c713271e3e9eff5233e2baf04",
+      "new_named_theorems": [
+        "signalObservation_resp",
+        "signal_formulaNativeType_iff",
+        "signal_low_reaches_high",
+        "signal_high_cannot_advance",
+        "not_all_intervention_readouts_passive"
+      ]
+    },
+    "Mettapedia/GSLT/Weighting/QuantumJump.lean": {
+      "pre_edit_sha256": "ecc16a5c59a8217b0cc962632d9ba46e9a75c6f5f9e70c4f43bb12f387d1da52",
+      "verified_sha256": "b96e8af749d7d1efb334ef5fcf0a94c0bc28ba85bfc3d96d189b053342c15b0b",
+      "new_named_theorems": [
+        "channel_population_derivative_not_factors",
+        "source_population_derivative_factors"
+      ]
+    }
+  },
+  "new_named_theorems": 17,
+  "build": {
+    "exit_code": 0,
+    "jobs": 8811,
+    "targets": [
+      "Mettapedia.GSLT.Logic.ObserverRefinement",
+      "Mettapedia.GSLT.Core.SemanticImplementation",
+      "Mettapedia.OSLF.Framework.HennessyMilnerNativeTypes",
+      "Mettapedia.GSLT.Weighting.QuantumJump",
+      "Mettapedia.CognitiveArchitecture.Consciousness.TraceAndImplementation",
+      "Mettapedia.CognitiveArchitecture.GodelClaw.GlobalWorkspace",
+      "Mettapedia.CognitiveArchitecture.Consciousness.ArchitecturalIndicators"
+    ],
+    "log": "verified-scoped-build.log",
+    "warnings": 0
+  },
+  "strict_checks": {
+    "strict-implementation.log": {
+      "exit_code": 0,
+      "warnings_as_errors": true
+    },
+    "strict-native-types.log": {
+      "exit_code": 0,
+      "warnings_as_errors": true
+    },
+    "strict-observer.log": {
+      "exit_code": 0,
+      "warnings_as_errors": true
+    },
+    "strict-quantum.log": {
+      "exit_code": 0,
+      "warnings_as_errors": true
+    },
+    "strict-trace.log": {
+      "exit_code": 0,
+      "warnings_as_errors": true
+    }
+  },
+  "kernel_audit": {
+    "exit_code": 0,
+    "modules": 5,
+    "kernel_declarations": 448,
+    "theorems_including_generated_and_private": 276,
+    "compiler_only_names": 104,
+    "allowed_axioms": [
+      "propext",
+      "Quot.sound",
+      "Classical.choice"
+    ],
+    "runtime_recursion_helper_policy": "Skipped only after matching a safe kernel parent with the same type; unavailable names only if designated extra compiler names",
+    "imported_local_modules": 106,
+    "source_and_compiled_snapshot_stable": true,
+    "audited_sources_equal_current_sources": true,
+    "log": "audit.log"
+  },
+  "source_placeholder_scan": "no sorry, admit, theorem_wanted, native_decide, new axiom, unsafe, or partial source declarations in the five modules",
+  "diff_check_exit_code": 0,
+  "literature_receipts": "literature-receipts.json",
+  "limitations": [
+    "Does not qualify the complete Mettapedia root.",
+    "Does not establish physical adequacy of a host, a consciousness assignment, or equivalence of entire presheaf topoi.",
+    "Modal transport is restricted to the declared atom and labeled interaction language and its generated native types.",
+    "Population controls concern matrix population derivatives for the specified operators, not all quantum dynamics."
+  ]
+}

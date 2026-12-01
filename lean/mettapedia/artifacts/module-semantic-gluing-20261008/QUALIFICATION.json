@@ -1,0 +1,99 @@
+{
+  "subject": "Module algebra semantic gluing over a fixed shared binding signature",
+  "date": "2026-10-08T15:45:46.634395+02:00",
+  "agent": "Oru\u017ei, codex, main:0 Co-HS",
+  "lean": "4.33.1; 819816b2e0a3bf405af45ae5c7af2491d8f5bee6",
+  "source_changes": {
+    "new_modules": 2,
+    "existing_import_lines_added": 2,
+    "existing_statements_changed": 0
+  },
+  "new_named_theorems": 44,
+  "new_control_theorems": 26,
+  "qualification": {
+    "build_jobs": 4260,
+    "strict_modules": 8,
+    "kernel_declarations": 404,
+    "kernel_theorems_including_generated_helpers": 241,
+    "compiler_only_generated_names": 268,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "reused_controls_explicitly_axiom_audited": 4,
+    "source_and_olean_closure_stable": true,
+    "local_imported_modules": 332,
+    "tree_wanted_matches": 38,
+    "imported_closure_wanted_matches": 0,
+    "new_source_placeholders": 0,
+    "new_source_limit_overrides": 0,
+    "dependency_build_warning_lines": [
+      "warning: Mettapedia/Logic/Institution.lean:31:0: `Institution`: universes `uModel`, `uModelHom`, `uSentence` only occur together. This usually means there is a `max` expression in the type where none of these universes appear on their own.",
+      "warning: Mettapedia/OSLF/Framework/ConstructorFibration.lean:45:5: Ambiguous namespace `CategoryTheory`: it is interpreted as `_root_.Mettapedia.CategoryTheory` because this `open` occurs inside `namespace Mettapedia.OSLF.Framework.ConstructorFibration`, while `_root_.CategoryTheory` is silently not opened. Specify the namespace unambiguously, e.g. `_root_.Mettapedia.CategoryTheory`. The warning can sometimes also be addressed by moving the `open` outside of the surrounding `namespace`.",
+      "warning: Mettapedia/OSLF/Framework/LanguageIndexedModalFunctor.lean:46:5: Ambiguous namespace `CategoryTheory`: it is interpreted as `_root_.Mettapedia.CategoryTheory` because this `open` occurs inside `namespace Mettapedia.OSLF.Framework.LanguageIndexedModalFunctor`, while `_root_.CategoryTheory` is silently not opened. Specify the namespace unambiguously, e.g. `_root_.Mettapedia.CategoryTheory`. The warning can sometimes also be addressed by moving the `open` outside of the surrounding `namespace`.",
+      "warning: Mettapedia/OSLF/Framework/LanguageIndexedModalFunctor.lean:47:12: Ambiguous namespace `CategoryTheory`: it is interpreted as `_root_.Mettapedia.CategoryTheory` because this `open` occurs inside `namespace Mettapedia.OSLF.Framework.LanguageIndexedModalFunctor`, while `_root_.CategoryTheory` is silently not opened. Specify the namespace unambiguously, e.g. `_root_.Mettapedia.CategoryTheory`. The warning can sometimes also be addressed by moving the `open` outside of the surrounding `namespace`.",
+      "warning: Mettapedia/OSLF/Framework/LanguageIndexedModalFunctor.lean:413:0: Definition `coverOfDiamondCommutation` is a proposition; use `theorem` instead of `def`",
+      "warning: Mettapedia/OSLF/Framework/IndexedModalFunctor.lean:27:5: Ambiguous namespace `CategoryTheory`: it is interpreted as `_root_.Mettapedia.CategoryTheory` because this `open` occurs inside `namespace Mettapedia.OSLF.Framework.IndexedModalFunctor`, while `_root_.CategoryTheory` is silently not opened. Specify the namespace unambiguously, e.g. `_root_.Mettapedia.CategoryTheory`. The warning can sometimes also be addressed by moving the `open` outside of the surrounding `namespace`.",
+      "warning: Mettapedia/OSLF/Framework/IndexedModalFunctor.lean:28:12: Ambiguous namespace `CategoryTheory`: it is interpreted as `_root_.Mettapedia.CategoryTheory` because this `open` occurs inside `namespace Mettapedia.OSLF.Framework.IndexedModalFunctor`, while `_root_.CategoryTheory` is silently not opened. Specify the namespace unambiguously, e.g. `_root_.Mettapedia.CategoryTheory`. The warning can sometimes also be addressed by moving the `open` outside of the surrounding `namespace`.",
+      "warning: Mettapedia/Coalgebra/StreamFinality.lean:33:2: The namespace `Coalgebra` is duplicated in the declaration `Mettapedia.Coalgebra.StreamFinality.Coalgebra.Carrier`.",
+      "warning: Mettapedia/Coalgebra/StreamFinality.lean:32:10: The namespace `Coalgebra` is duplicated in the declaration `Mettapedia.Coalgebra.StreamFinality.Coalgebra.mk`.",
+      "warning: Mettapedia/Coalgebra/StreamFinality.lean:32:10: The namespace `Coalgebra` is duplicated in the declaration `Mettapedia.Coalgebra.StreamFinality.Coalgebra`.",
+      "warning: Mettapedia/Coalgebra/StreamFinality.lean:34:2: The namespace `Coalgebra` is duplicated in the declaration `Mettapedia.Coalgebra.StreamFinality.Coalgebra.observe`.",
+      "warning: Mettapedia/Coalgebra/StreamFinality.lean:35:2: The namespace `Coalgebra` is duplicated in the declaration `Mettapedia.Coalgebra.StreamFinality.Coalgebra.next`."
+    ]
+  },
+  "proved": [
+    "Pointwise contextual satisfaction agrees with the existing body-theory model class",
+    "Joined equation models are equivalent to pairs agreeing on their complete shared binding algebra",
+    "Model restrictions form a Types pullback and satisfy both observer-presheaf Beck-Chevalley laws",
+    "Canonical equation-quotient inclusions preserve substitution and obey identity, composition, and interpretation naturality",
+    "Observable equation constraints imply readout-image gluing; actual model controls refute coarse-observer gluing",
+    "Connected invertible model-chart gluing is equivalent to trivial holonomy; concrete private-operator swaps distinguish charts from sections",
+    "Pre-elaborated fresh private operators remain independently valued; shared-instance joining is idempotent",
+    "A declaration join can fail to have a model in a specified Boolean scope; its unrestricted free equation quotient still exists"
+  ],
+  "reused_interfaces": [
+    "FreeBindingEquationModel.Model; presented; interpretHom; hom_unique",
+    "BindingCloneAlgebra.Algebra; FreeBindingClone.Hom",
+    "ModuleAlgebra.join; models_join; TheoryModel.models",
+    "Scope.isSaturated_models_of_observable",
+    "AdmissibleContextCongruence.IsWeakPullback; beckChevalley_exists_iff; beckChevalley_forall_iff",
+    "PrivilegedView.wordBehaviour",
+    "Scope.ViewSystem; ViewSystem.nonempty_gluing_iff",
+    "ScopePolicies.join_not_conservative; ModuleAlgebra.Controls"
+  ],
+  "scope": {
+    "signature": "one fixed binding signature; list of contextual metavariable arities fixed",
+    "agreement": "equality of complete binding algebra; common ancestor retains all signature parameters",
+    "no_model_control": "specified pointAlgebra Boolean scope, not all unrestricted algebras",
+    "holonomy": "connected invertible model coordinate systems; not arbitrary reduct maps",
+    "instances": "operators and names already elaborated into the common signature"
+  },
+  "not_qualified": [
+    "General signature-changing or many-sorted generative module elaboration and its reducts",
+    "Full ordered upstream Rust Presentation or module-byte decoder adequacy",
+    "Prime/HE native modules, mutable storage, import lifecycle, or C runtime refinement",
+    "Automatic derivation of chart-coordinate transitions from origin-sensitive module imports",
+    "Whole Mettapedia root"
+  ],
+  "evidence": {
+    "Audit.lean": "9f5ca319d3fb01f2ed75706259b256d0f41552a14172d91c1d1cfd33602d45d4",
+    "Authoring-strict.log": "ccb6c9db6c1ef5c8f747743fe4801ae2f05a228d5cc6f013c3b61091abeed553",
+    "Controls-strict.log": "ccb6c9db6c1ef5c8f747743fe4801ae2f05a228d5cc6f013c3b61091abeed553",
+    "Gluing-strict.log": "ccb6c9db6c1ef5c8f747743fe4801ae2f05a228d5cc6f013c3b61091abeed553",
+    "ModuleAlgebra-strict.log": "ccb6c9db6c1ef5c8f747743fe4801ae2f05a228d5cc6f013c3b61091abeed553",
+    "Presentation-strict.log": "ccb6c9db6c1ef5c8f747743fe4801ae2f05a228d5cc6f013c3b61091abeed553",
+    "SemanticGluing-strict.log": "ccb6c9db6c1ef5c8f747743fe4801ae2f05a228d5cc6f013c3b61091abeed553",
+    "SemanticGluingControls-strict.log": "9ab4b51be114a720db969c9d0d2712105ef767583ba7ed4ae1bc51ba3674f0ec",
+    "Semantics-strict.log": "ccb6c9db6c1ef5c8f747743fe4801ae2f05a228d5cc6f013c3b61091abeed553",
+    "axioms.log": "8864f1b87c826d82402a22a6a5074c1eabdacc5489ecdef546d0010485967f6d",
+    "build.log": "9876f54f5be9863f2e212bb39a1d87414f68f382060441d142663fd8c4580c38",
+    "configuration-manifest.json": "8ff12852adf9d8891bb3c12665b711decb2d5460cd6495a789bda2f6ec6b2edc",
+    "dependency-olean-manifest.json": "d0905d8ecc030a35363ccf246351a9391bd15f637d092f0a1dcb6905b21819ef",
+    "dependency-source-manifest.json": "f614c57520b015f723bbd223935b396286403974f6e60d16ce4f7d41028ab0ff",
+    "source-manifest.json": "7b8b2970fd058971a8bcc789dbf4b205564d84d1c3a460e64e9b7d959f9b57f6",
+    "strict-results.json": "1af2d5f14d9e1447da02b4c1806d0a913e0a261fc31604a5733c7198d97f2460",
+    "tree-wanted-scan.log": "d553eddd80bdc909ccd260798ac40af4238cc91bb2475d1fd440c2038ce44c8e"
+  }
+}

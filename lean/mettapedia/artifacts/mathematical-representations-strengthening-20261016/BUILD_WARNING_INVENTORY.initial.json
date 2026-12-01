@@ -1,0 +1,1979 @@
+{
+  "count": 329,
+  "warnings": [
+    {
+      "path": "Mettapedia/GraphTheory/HamiltonianDegree.lean",
+      "line": 783,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/GraphTheory/Representation/MatrixBridge.lean",
+      "line": 103,
+      "column": 0,
+      "message": "Definition `mathlibAdjacencyIsAdjMatrix` is a proposition; use `theorem` instead of `def`"
+    },
+    {
+      "path": "Mettapedia/GSLT/Dynamics/ContextualCandidateValuation.lean",
+      "line": 364,
+      "column": 0,
+      "message": "`AnnotationSchema`: universes `uChannel`, `uPayload` only occur together. This usually means there is a `max` expression in the type where none of these universes appear on their own."
+    },
+    {
+      "path": "Mettapedia/UniversalAI/UniversalPrediction/Convergence.lean",
+      "line": 228,
+      "column": 4,
+      "message": "`push_neg` has been deprecated. Prefer using `push Not` instead."
+    },
+    {
+      "path": "Mettapedia/UniversalAI/UniversalPrediction/ErrorBounds.lean",
+      "line": 151,
+      "column": 6,
+      "message": "`push_neg` has been deprecated. Prefer using `push Not` instead."
+    },
+    {
+      "path": "Mettapedia/UniversalAI/UniversalPrediction/ErrorBounds.lean",
+      "line": 457,
+      "column": 8,
+      "message": "`push_neg` has been deprecated. Prefer using `push Not` instead."
+    },
+    {
+      "path": "Mettapedia/UniversalAI/UniversalPrediction/ErrorBounds.lean",
+      "line": 620,
+      "column": 6,
+      "message": "`push_neg` has been deprecated. Prefer using `push Not` instead."
+    },
+    {
+      "path": "Mettapedia/UniversalAI/UniversalPrediction/ErrorBounds.lean",
+      "line": 774,
+      "column": 2,
+      "message": "`push_neg` has been deprecated. Prefer using `push Not` instead."
+    },
+    {
+      "path": "Mettapedia/UniversalAI/UniversalPrediction/LossBounds.lean",
+      "line": 338,
+      "column": 4,
+      "message": "`push_neg` has been deprecated. Prefer using `push Not` instead."
+    },
+    {
+      "path": "Mettapedia/UniversalAI/UniversalPrediction/LossBounds.lean",
+      "line": 750,
+      "column": 23,
+      "message": "`push_neg` has been deprecated. Prefer using `push Not` instead."
+    },
+    {
+      "path": "Mettapedia/UniversalAI/UniversalPrediction/LossBounds.lean",
+      "line": 753,
+      "column": 8,
+      "message": "`push_neg` has been deprecated. Prefer using `push Not` instead."
+    },
+    {
+      "path": "Mettapedia/UniversalAI/UniversalPrediction/LossBounds.lean",
+      "line": 755,
+      "column": 23,
+      "message": "`push_neg` has been deprecated. Prefer using `push Not` instead."
+    },
+    {
+      "path": "Mettapedia/UniversalAI/UniversalPrediction/LossBounds.lean",
+      "line": 761,
+      "column": 6,
+      "message": "`push_neg` has been deprecated. Prefer using `push Not` instead."
+    },
+    {
+      "path": "Mettapedia/UniversalAI/UniversalPrediction/LossBounds.lean",
+      "line": 771,
+      "column": 23,
+      "message": "`push_neg` has been deprecated. Prefer using `push Not` instead."
+    },
+    {
+      "path": "Mettapedia/UniversalAI/UniversalPrediction/LossBounds.lean",
+      "line": 774,
+      "column": 8,
+      "message": "`push_neg` has been deprecated. Prefer using `push Not` instead."
+    },
+    {
+      "path": "Mettapedia/UniversalAI/UniversalPrediction/LossBounds.lean",
+      "line": 776,
+      "column": 23,
+      "message": "`push_neg` has been deprecated. Prefer using `push Not` instead."
+    },
+    {
+      "path": "Mettapedia/UniversalAI/UniversalPrediction/LossBounds.lean",
+      "line": 792,
+      "column": 8,
+      "message": "`push_neg` has been deprecated. Prefer using `push Not` instead."
+    },
+    {
+      "path": "Mettapedia/UniversalAI/UniversalPrediction/LossBounds.lean",
+      "line": 796,
+      "column": 6,
+      "message": "`push_neg` has been deprecated. Prefer using `push Not` instead."
+    },
+    {
+      "path": "Mettapedia/UniversalAI/UniversalPrediction/LossBounds.lean",
+      "line": 802,
+      "column": 8,
+      "message": "`push_neg` has been deprecated. Prefer using `push Not` instead."
+    },
+    {
+      "path": "Mettapedia/UniversalAI/UniversalPrediction/LossBounds.lean",
+      "line": 803,
+      "column": 4,
+      "message": "`push_neg` has been deprecated. Prefer using `push Not` instead."
+    },
+    {
+      "path": "Mettapedia/UniversalAI/UniversalPrediction/LossBounds.lean",
+      "line": 809,
+      "column": 8,
+      "message": "`push_neg` has been deprecated. Prefer using `push Not` instead."
+    },
+    {
+      "path": "Mettapedia/UniversalAI/UniversalPrediction/LossBounds.lean",
+      "line": 813,
+      "column": 6,
+      "message": "`push_neg` has been deprecated. Prefer using `push Not` instead."
+    },
+    {
+      "path": "Mettapedia/UniversalAI/UniversalPrediction/LossBounds.lean",
+      "line": 818,
+      "column": 8,
+      "message": "`push_neg` has been deprecated. Prefer using `push Not` instead."
+    },
+    {
+      "path": "Mettapedia/UniversalAI/UniversalPrediction/LossBounds.lean",
+      "line": 916,
+      "column": 6,
+      "message": "`push_neg` has been deprecated. Prefer using `push Not` instead."
+    },
+    {
+      "path": "Mettapedia/UniversalAI/BayesianAgents/InfiniteHistoryCompat.lean",
+      "line": 515,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/UniversalAI/BayesianAgents/InfiniteHistoryCompat.lean",
+      "line": 537,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/UniversalAI/BayesianAgents/InfiniteHistoryCompat.lean",
+      "line": 539,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/UniversalAI/BayesianAgents/InfiniteHistoryCompat.lean",
+      "line": 577,
+      "column": 4,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/UniversalAI/BayesianAgents/InfiniteHistoryCompat.lean",
+      "line": 635,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/UniversalAI/BayesianAgents/InfiniteHistoryCompat.lean",
+      "line": 1032,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/UniversalAI/BayesianAgents/InfiniteHistoryCompat.lean",
+      "line": 1037,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/UniversalAI/BayesianAgents/InfiniteHistoryCompat.lean",
+      "line": 1133,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/UniversalAI/BayesianAgents/InfiniteHistoryCompat.lean",
+      "line": 1135,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/UniversalAI/BayesianAgents/InfiniteHistoryCompat.lean",
+      "line": 1323,
+      "column": 4,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/UniversalAI/BayesianAgents/InfiniteHistoryCompat.lean",
+      "line": 1325,
+      "column": 4,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/UniversalAI/BayesianAgents/InfiniteHistoryCompat.lean",
+      "line": 1330,
+      "column": 4,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/UniversalAI/ProblemClasses.lean",
+      "line": 950,
+      "column": 0,
+      "message": "`FunctionMinimizationProblem`: universes `u_1`, `u_2`, `u_3` only occur together. This usually means there is a `max` expression in the type where none of these universes appear on their own."
+    },
+    {
+      "path": "Mettapedia/UniversalAI/ProblemClasses.lean",
+      "line": 1250,
+      "column": 0,
+      "message": "`SupervisedLearningProblem`: universes `u_1`, `u_2`, `u_3` only occur together. This usually means there is a `max` expression in the type where none of these universes appear on their own."
+    },
+    {
+      "path": "Mettapedia/UniversalAI/ProblemClasses.lean",
+      "line": 1829,
+      "column": 26,
+      "message": "This simp argument is unused:"
+    },
+    {
+      "path": "Mettapedia/UniversalAI/ProblemClasses.lean",
+      "line": 1805,
+      "column": 16,
+      "message": "Unused tactic linter: `change"
+    },
+    {
+      "path": "Mettapedia/UniversalAI/TimeBoundedAIXI/ToPartrecEncodable.lean",
+      "line": 1,
+      "column": 0,
+      "message": "'Mathlib.Computability.TMConfig' has been deprecated: please replace this import by"
+    },
+    {
+      "path": "Mettapedia/UniversalAI/TimeBoundedAIXI.lean",
+      "line": 1,
+      "column": 0,
+      "message": "'Mathlib.Computability.TuringMachine' has been deprecated: please replace this import by"
+    },
+    {
+      "path": "Mettapedia/UniversalAI/TimeBoundedAIXI.lean",
+      "line": 1,
+      "column": 0,
+      "message": "'Mathlib.Computability.TMConfig' has been deprecated: please replace this import by"
+    },
+    {
+      "path": "Mettapedia/UniversalAI/TimeBoundedAIXI.lean",
+      "line": 1707,
+      "column": 86,
+      "message": "This simp argument is unused:"
+    },
+    {
+      "path": "Mettapedia/UniversalAI/TimeBoundedAIXI.lean",
+      "line": 1716,
+      "column": 57,
+      "message": "This simp argument is unused:"
+    },
+    {
+      "path": "Mettapedia/UniversalAI/TimeBoundedAIXI/CoreToPartrec.lean",
+      "line": 1,
+      "column": 0,
+      "message": "'Mathlib.Computability.TMConfig' has been deprecated: please replace this import by"
+    },
+    {
+      "path": "Mettapedia/CognitiveArchitecture/ProblemSolvingMethods.lean",
+      "line": 28,
+      "column": 0,
+      "message": "`Registry`: universes `uAdmission`, `uRealization` only occur together. This usually means there is a `max` expression in the type where none of these universes appear on their own."
+    },
+    {
+      "path": "Mettapedia/CognitiveArchitecture/ProblemSolvingMethods.lean",
+      "line": 89,
+      "column": 0,
+      "message": "`ReferenceMachineFamily`: universes `uAdmission`, `uRealization` only occur together. This usually means there is a `max` expression in the type where none of these universes appear on their own."
+    },
+    {
+      "path": "Mettapedia/CognitiveArchitecture/ProblemSolvingMethods.lean",
+      "line": 108,
+      "column": 0,
+      "message": "`MultiMachineMemory`: universes `uAdmission`, `uRealization` only occur together. This usually means there is a `max` expression in the type where none of these universes appear on their own."
+    },
+    {
+      "path": "Mettapedia/UniversalAI/SelfModification/CompactnessBridge.lean",
+      "line": 197,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "KnuthSkilling/Core/Algebra.lean",
+      "line": 747,
+      "column": 0,
+      "message": "Definition `KnuthSkilling.KSSeparation_of_KSSeparationSemigroup` of class type is semireducible. Most type class instances should be instance-reducible, so consider marking this"
+    },
+    {
+      "path": "KnuthSkilling/Core/Algebra.lean",
+      "line": 747,
+      "column": 0,
+      "message": "Definition `KSSeparation_of_KSSeparationSemigroup` is a proposition; use `theorem` instead of `def`"
+    },
+    {
+      "path": "KnuthSkilling/Core/Algebra.lean",
+      "line": 768,
+      "column": 0,
+      "message": "Definition `KnuthSkilling.KSSeparationStrict_of_KSSeparationSemigroupStrict` of class type is semireducible. Most type class instances should be instance-reducible, so consider marking this"
+    },
+    {
+      "path": "KnuthSkilling/Core/Algebra.lean",
+      "line": 768,
+      "column": 0,
+      "message": "Definition `KSSeparationStrict_of_KSSeparationSemigroupStrict` is a proposition; use `theorem` instead of `def`"
+    },
+    {
+      "path": "KnuthSkilling/Additive/Proofs/DirectCuts/DirectCuts.lean",
+      "line": 52,
+      "column": 0,
+      "message": "'Mathlib.Data.Real.CompleteField' has been deprecated: please replace this import by"
+    },
+    {
+      "path": "KnuthSkilling/Additive/Proofs/DirectCuts/DirectCuts.lean",
+      "line": 180,
+      "column": 21,
+      "message": "`Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead"
+    },
+    {
+      "path": "KnuthSkilling/Additive/Proofs/DirectCuts/DirectCuts.lean",
+      "line": 245,
+      "column": 21,
+      "message": "`Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead"
+    },
+    {
+      "path": "KnuthSkilling/Additive/Proofs/DirectCuts/DirectCuts.lean",
+      "line": 255,
+      "column": 4,
+      "message": "`push_neg` has been deprecated. Prefer using `push Not` instead."
+    },
+    {
+      "path": "KnuthSkilling/Additive/Proofs/DirectCuts/DirectCuts.lean",
+      "line": 297,
+      "column": 25,
+      "message": "`Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead"
+    },
+    {
+      "path": "KnuthSkilling/Additive/Proofs/DirectCuts/DirectCuts.lean",
+      "line": 303,
+      "column": 25,
+      "message": "`Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead"
+    },
+    {
+      "path": "KnuthSkilling/Additive/Proofs/DirectCuts/DirectCuts.lean",
+      "line": 322,
+      "column": 21,
+      "message": "`Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead"
+    },
+    {
+      "path": "KnuthSkilling/Additive/Proofs/DirectCuts/DirectCuts.lean",
+      "line": 324,
+      "column": 13,
+      "message": "`Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead"
+    },
+    {
+      "path": "KnuthSkilling/Additive/Proofs/DirectCuts/DirectCuts.lean",
+      "line": 332,
+      "column": 4,
+      "message": "`push_neg` has been deprecated. Prefer using `push Not` instead."
+    },
+    {
+      "path": "KnuthSkilling/Additive/Proofs/DirectCuts/DirectCuts.lean",
+      "line": 342,
+      "column": 13,
+      "message": "`Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead"
+    },
+    {
+      "path": "KnuthSkilling/Additive/Proofs/DirectCuts/DirectCuts.lean",
+      "line": 344,
+      "column": 21,
+      "message": "`Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead"
+    },
+    {
+      "path": "KnuthSkilling/Additive/Proofs/DirectCuts/DirectCuts.lean",
+      "line": 394,
+      "column": 32,
+      "message": "`Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead"
+    },
+    {
+      "path": "KnuthSkilling/Additive/Proofs/DirectCuts/DirectCuts.lean",
+      "line": 397,
+      "column": 32,
+      "message": "`Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead"
+    },
+    {
+      "path": "KnuthSkilling/Additive/Proofs/DirectCuts/DirectCuts.lean",
+      "line": 405,
+      "column": 32,
+      "message": "`Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead"
+    },
+    {
+      "path": "KnuthSkilling/Additive/Proofs/DirectCuts/DirectCuts.lean",
+      "line": 409,
+      "column": 32,
+      "message": "`Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead"
+    },
+    {
+      "path": "KnuthSkilling/Additive/Proofs/DirectCuts/DirectCuts.lean",
+      "line": 447,
+      "column": 23,
+      "message": "`Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead"
+    },
+    {
+      "path": "KnuthSkilling/Additive/Proofs/DirectCuts/DirectCuts.lean",
+      "line": 498,
+      "column": 23,
+      "message": "`Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead"
+    },
+    {
+      "path": "KnuthSkilling/Additive/Proofs/DirectCuts/DirectCuts.lean",
+      "line": 510,
+      "column": 23,
+      "message": "`Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead"
+    },
+    {
+      "path": "KnuthSkilling/Additive/Proofs/DirectCuts/DirectCuts.lean",
+      "line": 536,
+      "column": 27,
+      "message": "`Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead"
+    },
+    {
+      "path": "KnuthSkilling/Additive/Proofs/DirectCuts/DirectCuts.lean",
+      "line": 683,
+      "column": 8,
+      "message": "Overlapping instance parameters in `\u0398_cuts_strictMono`:"
+    },
+    {
+      "path": "KnuthSkilling/Additive/Proofs/DirectCuts/DirectCuts.lean",
+      "line": 834,
+      "column": 7,
+      "message": "Overlapping instance parameters in `cutSetReal`:"
+    },
+    {
+      "path": "KnuthSkilling/Additive/Proofs/DirectCuts/DirectCuts.lean",
+      "line": 971,
+      "column": 25,
+      "message": "`Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead"
+    },
+    {
+      "path": "KnuthSkilling/Additive/Proofs/DirectCuts/DirectCuts.lean",
+      "line": 977,
+      "column": 25,
+      "message": "`Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead"
+    },
+    {
+      "path": "KnuthSkilling/Additive/Proofs/DirectCuts/DirectCuts.lean",
+      "line": 1193,
+      "column": 2,
+      "message": "`push_neg` has been deprecated. Prefer using `push Not` instead."
+    },
+    {
+      "path": "KnuthSkilling/Additive/Proofs/DirectCuts/DirectCuts.lean",
+      "line": 1210,
+      "column": 37,
+      "message": "`PNat.one_le` has been deprecated: use `one_le`"
+    },
+    {
+      "path": "KnuthSkilling/Additive/Proofs/DirectCuts/DirectCuts.lean",
+      "line": 1222,
+      "column": 2,
+      "message": "`push_neg` has been deprecated. Prefer using `push Not` instead."
+    },
+    {
+      "path": "KnuthSkilling/Additive/Proofs/DirectCuts/DirectCuts.lean",
+      "line": 1237,
+      "column": 26,
+      "message": "`Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead"
+    },
+    {
+      "path": "KnuthSkilling/Additive/Proofs/DirectCuts/DirectCuts.lean",
+      "line": 1250,
+      "column": 26,
+      "message": "`Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead"
+    },
+    {
+      "path": "KnuthSkilling/Additive/Proofs/DirectCuts/DirectCuts.lean",
+      "line": 1335,
+      "column": 26,
+      "message": "`Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead"
+    },
+    {
+      "path": "KnuthSkilling/Additive/Proofs/DirectCuts/DirectCuts.lean",
+      "line": 1351,
+      "column": 4,
+      "message": "`push_neg` has been deprecated. Prefer using `push Not` instead."
+    },
+    {
+      "path": "KnuthSkilling/Additive/Proofs/DirectCuts/DirectCuts.lean",
+      "line": 1461,
+      "column": 28,
+      "message": "`Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead"
+    },
+    {
+      "path": "KnuthSkilling/Additive/Proofs/DirectCuts/DirectCuts.lean",
+      "line": 1481,
+      "column": 26,
+      "message": "`Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead"
+    },
+    {
+      "path": "KnuthSkilling/Additive/Proofs/DirectCuts/DirectCuts.lean",
+      "line": 1540,
+      "column": 28,
+      "message": "`Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead"
+    },
+    {
+      "path": "KnuthSkilling/Additive/Proofs/DirectCuts/DirectCuts.lean",
+      "line": 1529,
+      "column": 8,
+      "message": "Overlapping instance parameters in `\u0398_cuts_pnat_strictMono`:"
+    },
+    {
+      "path": "KnuthSkilling/Additive/Proofs/DirectCuts/DirectCuts.lean",
+      "line": 1993,
+      "column": 8,
+      "message": "`push_neg` has been deprecated. Prefer using `push Not` instead."
+    },
+    {
+      "path": "KnuthSkilling/Additive/Proofs/DirectCuts/DirectCuts.lean",
+      "line": 1986,
+      "column": 18,
+      "message": "Overlapping instance parameters in `cuts_representation`:"
+    },
+    {
+      "path": "KnuthSkilling/Additive/Proofs/DirectCuts/DirectCuts.lean",
+      "line": 2006,
+      "column": 8,
+      "message": "`push_neg` has been deprecated. Prefer using `push Not` instead."
+    },
+    {
+      "path": "KnuthSkilling/Additive/Proofs/DirectCuts/DirectCuts.lean",
+      "line": 1999,
+      "column": 18,
+      "message": "Overlapping instance parameters in `cuts_normalized_representation`:"
+    },
+    {
+      "path": "KnuthSkilling/Additive/Proofs/DirectCuts/DirectCuts.lean",
+      "line": 2056,
+      "column": 8,
+      "message": "`push_neg` has been deprecated. Prefer using `push Not` instead."
+    },
+    {
+      "path": "KnuthSkilling/Additive/Proofs/DirectCuts/Main.lean",
+      "line": 99,
+      "column": 2,
+      "message": "`push_neg` has been deprecated. Prefer using `push Not` instead."
+    },
+    {
+      "path": "KnuthSkilling/Additive/Proofs/DirectCuts/Main.lean",
+      "line": 85,
+      "column": 8,
+      "message": "Overlapping instance parameters in `associativity_representation_cuts`:"
+    },
+    {
+      "path": "KnuthSkilling/Additive/Proofs/DirectCuts/Main.lean",
+      "line": 121,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "KnuthSkilling/Additive/Axioms/AnomalousPairs.lean",
+      "line": 111,
+      "column": 6,
+      "message": "`push_neg` has been deprecated. Prefer using `push Not` instead."
+    },
+    {
+      "path": "KnuthSkilling/Additive/Axioms/AnomalousPairs.lean",
+      "line": 124,
+      "column": 4,
+      "message": "Try this: "
+    },
+    {
+      "path": "KnuthSkilling/Additive/Axioms/AnomalousPairs.lean",
+      "line": 141,
+      "column": 23,
+      "message": "`PNat.one_lt_of_lt` has been deprecated: Use `one_lt_of_gt` instead"
+    },
+    {
+      "path": "KnuthSkilling/Additive/Axioms/AnomalousPairs.lean",
+      "line": 169,
+      "column": 6,
+      "message": "`push_neg` has been deprecated. Prefer using `push Not` instead."
+    },
+    {
+      "path": "OrderedSemigroups/SemigroupToGroup/SemigroupToMonoid.lean",
+      "line": 30,
+      "column": 22,
+      "message": "`Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead"
+    },
+    {
+      "path": "OrderedSemigroups/OrderedGroup/Basic.lean",
+      "line": 164,
+      "column": 0,
+      "message": "Definition `pos_normal_ordered` is a proposition; use `theorem` instead of `def`"
+    },
+    {
+      "path": "OrderedSemigroups/OrderedGroup/ArchimedeanGroup.lean",
+      "line": 139,
+      "column": 0,
+      "message": "Definition `left_arch_ordered_group` is a proposition; use `theorem` instead of `def`"
+    },
+    {
+      "path": "OrderedSemigroups/OrderedGroup/Convergence.lean",
+      "line": 136,
+      "column": 64,
+      "message": "`Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead"
+    },
+    {
+      "path": "KnuthSkilling/Additive/Proofs/OrderedSemigroupEmbedding/HolderEmbedding.lean",
+      "line": 83,
+      "column": 4,
+      "message": "`push_neg` has been deprecated. Prefer using `push Not` instead."
+    },
+    {
+      "path": "KnuthSkilling/Additive/Proofs/OrderedSemigroupEmbedding/HolderEmbedding.lean",
+      "line": 96,
+      "column": 4,
+      "message": "`push_neg` has been deprecated. Prefer using `push Not` instead."
+    },
+    {
+      "path": "KnuthSkilling/Additive/Proofs/OrderedSemigroupEmbedding/HolderEmbedding.lean",
+      "line": 614,
+      "column": 2,
+      "message": "`push_neg` has been deprecated. Prefer using `push Not` instead."
+    },
+    {
+      "path": "KnuthSkilling/Additive/Main.lean",
+      "line": 51,
+      "column": 9,
+      "message": "Overlapping instance parameters in `cuts_hasRepresentationTheorem`:"
+    },
+    {
+      "path": "Mettapedia/PLN/WorldModel/SufficientStatisticEncoder.lean",
+      "line": 96,
+      "column": 0,
+      "message": "Definition `Mettapedia.PLN.WorldModel.SufficientStatisticEncoder.inducedWorldModel` of class type is semireducible. Most type class instances should be instance-reducible, so consider marking this"
+    },
+    {
+      "path": "Mettapedia/PLN/WorldModel/SufficientStatisticEncoder.lean",
+      "line": 111,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/PLN/WorldModel/SufficientStatisticEncoder.lean",
+      "line": 112,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/PLN/WorldModel/SufficientStatisticEncoder.lean",
+      "line": 131,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/PLN/WorldModel/SufficientStatisticEncoder.lean",
+      "line": 150,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/PLN/WorldModel/SufficientStatisticEncoder.lean",
+      "line": 172,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/PLN/WorldModel/SufficientStatisticEncoder.lean",
+      "line": 228,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/PLN/WorldModel/SufficientStatisticEncoder.lean",
+      "line": 229,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/PLN/WorldModel/SufficientStatisticEncoder.lean",
+      "line": 257,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/PLN/WorldModel/SufficientStatisticEncoder.lean",
+      "line": 258,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/PLN/WorldModel/SufficientStatisticEncoder.lean",
+      "line": 309,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/PLN/WorldModel/SufficientStatisticEncoder.lean",
+      "line": 346,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/PLN/WorldModel/SufficientStatisticEncoder.lean",
+      "line": 347,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/PLN/WorldModel/SufficientStatisticEncoder.lean",
+      "line": 348,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/PLN/WorldModel/SufficientStatisticEncoder.lean",
+      "line": 362,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/PLN/WorldModel/SufficientStatisticEncoder.lean",
+      "line": 363,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/PLN/WorldModel/SufficientStatisticEncoder.lean",
+      "line": 364,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/PLN/WorldModel/SufficientStatisticEncoder.lean",
+      "line": 379,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/PLN/WorldModel/SufficientStatisticEncoder.lean",
+      "line": 380,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/PLN/WorldModel/SufficientStatisticEncoder.lean",
+      "line": 381,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/PLN/WorldModel/SufficientStatisticEncoder.lean",
+      "line": 505,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/PLN/WorldModel/SufficientStatisticEncoder.lean",
+      "line": 506,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/PLN/WorldModel/SufficientStatisticEncoder.lean",
+      "line": 574,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/PLN/WorldModel/SufficientStatisticEncoder.lean",
+      "line": 575,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/PLN/WorldModel/SufficientStatisticEncoder.lean",
+      "line": 667,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/PLN/WorldModel/SufficientStatisticEncoder.lean",
+      "line": 668,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/PLN/WorldModel/SufficientStatisticEncoder.lean",
+      "line": 681,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/PLN/WorldModel/SufficientStatisticEncoder.lean",
+      "line": 682,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/PLN/WorldModel/SufficientStatisticEncoder.lean",
+      "line": 695,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/PLN/WorldModel/SufficientStatisticEncoder.lean",
+      "line": 696,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/PLN/WorldModel/SufficientStatisticEncoder.lean",
+      "line": 709,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/PLN/WorldModel/SufficientStatisticEncoder.lean",
+      "line": 710,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/PLN/WorldModel/SufficientStatisticEncoder.lean",
+      "line": 722,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/PLN/WorldModel/SufficientStatisticEncoder.lean",
+      "line": 723,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/PLN/WorldModel/SufficientStatisticEncoder.lean",
+      "line": 739,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/PLN/WorldModel/SufficientStatisticEncoder.lean",
+      "line": 740,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/PLN/WorldModel/SufficientStatisticEncoder.lean",
+      "line": 760,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/PLN/WorldModel/SufficientStatisticEncoder.lean",
+      "line": 761,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/PLN/WorldModel/SufficientStatisticEncoder.lean",
+      "line": 778,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/PLN/WorldModel/SufficientStatisticEncoder.lean",
+      "line": 779,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/PLN/WorldModel/SufficientStatisticEncoder.lean",
+      "line": 799,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/PLN/WorldModel/SufficientStatisticEncoder.lean",
+      "line": 800,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/PLN/WorldModel/SufficientStatisticEncoder.lean",
+      "line": 823,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/PLN/WorldModel/SufficientStatisticEncoder.lean",
+      "line": 824,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/PLN/WorldModel/SufficientStatisticEncoder.lean",
+      "line": 846,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/PLN/WorldModel/SufficientStatisticEncoder.lean",
+      "line": 847,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/PLN/WorldModel/SufficientStatisticEncoder.lean",
+      "line": 868,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/PLN/WorldModel/SufficientStatisticEncoder.lean",
+      "line": 869,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/PLN/WorldModel/SufficientStatisticEncoder.lean",
+      "line": 883,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/PLN/WorldModel/SufficientStatisticEncoder.lean",
+      "line": 884,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/PLN/WorldModel/SufficientStatisticEncoder.lean",
+      "line": 906,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/PLN/WorldModel/SufficientStatisticEncoder.lean",
+      "line": 907,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/PLN/WorldModel/SufficientStatisticEncoder.lean",
+      "line": 920,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/PLN/WorldModel/SufficientStatisticEncoder.lean",
+      "line": 921,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/PLN/WorldModel/SufficientStatisticEncoder.lean",
+      "line": 1325,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/PLN/WorldModel/SufficientStatisticEncoder.lean",
+      "line": 1326,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/PLN/WorldModel/SufficientStatisticEncoder.lean",
+      "line": 1350,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/PLN/WorldModel/SufficientStatisticEncoder.lean",
+      "line": 1351,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/PLN/WorldModel/SufficientStatisticEncoder.lean",
+      "line": 1419,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/PLN/WorldModel/SufficientStatisticEncoder.lean",
+      "line": 1420,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/PLN/WorldModel/SufficientStatisticEncoder.lean",
+      "line": 1467,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/PLN/WorldModel/SufficientStatisticEncoder.lean",
+      "line": 1468,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/PLN/WorldModel/SufficientStatisticEncoder.lean",
+      "line": 1839,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/PLN/WorldModel/SufficientStatisticEncoder.lean",
+      "line": 1840,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/PLN/WorldModel/SufficientStatisticEncoder.lean",
+      "line": 1879,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/PLN/WorldModel/SufficientStatisticEncoder.lean",
+      "line": 1880,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/PLN/WorldModel/SufficientStatisticEncoder.lean",
+      "line": 2253,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/PLN/WorldModel/SufficientStatisticEncoder.lean",
+      "line": 2254,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/ProbabilityTheory/ImpreciseProbability/DesirableGambles.lean",
+      "line": 1,
+      "column": 0,
+      "message": "'Mathlib.Data.Real.Archimedean' has been deprecated: please replace this import by"
+    },
+    {
+      "path": "KnuthSkilling/Counterexamples/RegradeCounterexample.lean",
+      "line": 147,
+      "column": 6,
+      "message": "`push_neg` has been deprecated. Prefer using `push Not` instead."
+    },
+    {
+      "path": "KnuthSkilling/Counterexamples/RegradeCounterexample.lean",
+      "line": 166,
+      "column": 6,
+      "message": "`push_neg` has been deprecated. Prefer using `push Not` instead."
+    },
+    {
+      "path": "Mettapedia/PLN/RuleFamilies/FirstOrder/PLNDerivation.lean",
+      "line": 35,
+      "column": 19,
+      "message": "Ambiguous namespace `ProbabilityTheory`: it is interpreted as `_root_.Mettapedia.ProbabilityTheory` because this `open` occurs inside `namespace Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDerivation`, while `_root_.ProbabilityTheory` is silently not opened. Specify the namespace unambiguously, e.g. `_root_.Mettapedia.ProbabilityTheory`. The warning can sometimes also be addressed by moving the `open` outside of the surrounding `namespace`."
+    },
+    {
+      "path": "Mettapedia/PLN/RuleFamilies/FirstOrder/PLNInferenceRules.lean",
+      "line": 134,
+      "column": 6,
+      "message": "`push_neg` has been deprecated. Prefer using `push Not` instead."
+    },
+    {
+      "path": "Mettapedia/PLN/RuleFamilies/FirstOrder/PLNInferenceRules.lean",
+      "line": 166,
+      "column": 4,
+      "message": "`push_neg` has been deprecated. Prefer using `push Not` instead."
+    },
+    {
+      "path": "Mettapedia/PLN/RuleFamilies/FirstOrder/PLNInferenceRules.lean",
+      "line": 208,
+      "column": 6,
+      "message": "`push_neg` has been deprecated. Prefer using `push Not` instead."
+    },
+    {
+      "path": "Mettapedia/KR/ConceptOntology/Basic.lean",
+      "line": 50,
+      "column": 0,
+      "message": "Definition `Mettapedia.KR.ConceptOntology.EvidenceMembershipContext.toAdditiveWorldModel` of class type is semireducible. Most type class instances should be instance-reducible, so consider marking this"
+    },
+    {
+      "path": "Mettapedia/KR/ConceptOntology/Basic.lean",
+      "line": 142,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/KR/ConceptOntology/CredalFormation.lean",
+      "line": 1073,
+      "column": 0,
+      "message": "Definition `credalConceptFormationProfile` is a proposition; use `theorem` instead of `def`"
+    },
+    {
+      "path": "Mettapedia/KR/ConceptOntology/ConstructionBase.lean",
+      "line": 27,
+      "column": 0,
+      "message": "`ConstructionBase`: universes `u`, `v`, `w` only occur together. This usually means there is a `max` expression in the type where none of these universes appear on their own."
+    },
+    {
+      "path": "Mettapedia/KR/ConceptOntology/ConstructionBasePredictive.lean",
+      "line": 1154,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/ProbabilityTheory/BayesianNetworks/DirectedGraph.lean",
+      "line": 95,
+      "column": 13,
+      "message": "`Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead"
+    },
+    {
+      "path": "Mettapedia/ProbabilityTheory/BayesianNetworks/DirectedGraph.lean",
+      "line": 106,
+      "column": 13,
+      "message": "`Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead"
+    },
+    {
+      "path": "Mettapedia/ProbabilityTheory/BayesianNetworks/DirectedGraph.lean",
+      "line": 246,
+      "column": 2,
+      "message": "`push_neg` has been deprecated. Prefer using `push Not` instead."
+    },
+    {
+      "path": "Mettapedia/ProbabilityTheory/BayesianNetworks/DirectedGraph.lean",
+      "line": 252,
+      "column": 4,
+      "message": "`push_neg` has been deprecated. Prefer using `push Not` instead."
+    },
+    {
+      "path": "Mettapedia/ProbabilityTheory/BayesianNetworks/DirectedGraph.lean",
+      "line": 272,
+      "column": 4,
+      "message": "`push_neg` has been deprecated. Prefer using `push Not` instead."
+    },
+    {
+      "path": "Mettapedia/ProbabilityTheory/BayesianNetworks/FactorGraph.lean",
+      "line": 52,
+      "column": 0,
+      "message": "`FactorGraph`: universes `u_3`, `u_4` only occur together. This usually means there is a `max` expression in the type where none of these universes appear on their own."
+    },
+    {
+      "path": "Mettapedia/ProbabilityTheory/BayesianNetworks/FactorGraph.lean",
+      "line": 192,
+      "column": 0,
+      "message": "`ProbFactorGraph`: universes `u_2`, `u_3` only occur together. This usually means there is a `max` expression in the type where none of these universes appear on their own."
+    },
+    {
+      "path": "Mettapedia/ProbabilityTheory/BayesianNetworks/FactorGraph.lean",
+      "line": 195,
+      "column": 0,
+      "message": "`KSFactorGraph`: universes `u_2`, `u_3` only occur together. This usually means there is a `max` expression in the type where none of these universes appear on their own."
+    },
+    {
+      "path": "Mettapedia/ProbabilityTheory/BayesianNetworks/FactorGraph.lean",
+      "line": 255,
+      "column": 24,
+      "message": "`Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead"
+    },
+    {
+      "path": "Mettapedia/ProbabilityTheory/BayesianNetworks/EventSets.lean",
+      "line": 72,
+      "column": 29,
+      "message": "`Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead"
+    },
+    {
+      "path": "Mettapedia/ProbabilityTheory/BayesianNetworks/DiscreteSemantics.lean",
+      "line": 31,
+      "column": 19,
+      "message": "Ambiguous namespace `ProbabilityTheory`: it is interpreted as `_root_.Mettapedia.ProbabilityTheory` because this `open` occurs inside `namespace Mettapedia.ProbabilityTheory.BayesianNetworks.BayesianNetwork`, while `_root_.ProbabilityTheory` is silently not opened. Specify the namespace unambiguously, e.g. `_root_.Mettapedia.ProbabilityTheory`. The warning can sometimes also be addressed by moving the `open` outside of the surrounding `namespace`."
+    },
+    {
+      "path": "Mettapedia/ProbabilityTheory/BayesianNetworks/DiscreteSemantics.lean",
+      "line": 162,
+      "column": 4,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/ProbabilityTheory/BayesianNetworks/DiscreteSemantics.lean",
+      "line": 172,
+      "column": 61,
+      "message": "`Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead"
+    },
+    {
+      "path": "Mettapedia/ProbabilityTheory/BayesianNetworks/DiscreteSemantics.lean",
+      "line": 243,
+      "column": 4,
+      "message": "`push_neg` has been deprecated. Prefer using `push Not` instead."
+    },
+    {
+      "path": "Mettapedia/ProbabilityTheory/BayesianNetworks/DiscreteSemantics.lean",
+      "line": 254,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/ProbabilityTheory/BayesianNetworks/DiscreteSemantics.lean",
+      "line": 411,
+      "column": 16,
+      "message": "`Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead"
+    },
+    {
+      "path": "Mettapedia/ProbabilityTheory/BayesianNetworks/VariableElimination.lean",
+      "line": 623,
+      "column": 6,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/ProbabilityTheory/BayesianNetworks/VariableElimination.lean",
+      "line": 643,
+      "column": 6,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/ProbabilityTheory/BayesianNetworks/VariableElimination.lean",
+      "line": 871,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/ProbabilityTheory/BayesianNetworks/VEBridge.lean",
+      "line": 23,
+      "column": 5,
+      "message": "Ambiguous namespace `FactorGraph`: it is interpreted as `_root_.Mettapedia.ProbabilityTheory.BayesianNetworks.VariableElimination.FactorGraph` because this `open` occurs inside `namespace Mettapedia.ProbabilityTheory.BayesianNetworks.VariableElimination`, while `_root_.Mettapedia.ProbabilityTheory.BayesianNetworks.FactorGraph` is silently not opened. Specify the namespace unambiguously, e.g. `_root_.Mettapedia.ProbabilityTheory.BayesianNetworks.VariableElimination.FactorGraph`. The warning can sometimes also be addressed by moving the `open` outside of the surrounding `namespace`."
+    },
+    {
+      "path": "Mettapedia/Logic/MarkovLogicInfiniteWorldMeasures.lean",
+      "line": 171,
+      "column": 11,
+      "message": "`Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead"
+    },
+    {
+      "path": "Mettapedia/Logic/MarkovLogicInfiniteDLR.lean",
+      "line": 68,
+      "column": 4,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/Logic/MarkovLogicInfiniteCompactness.lean",
+      "line": 93,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/Logic/MarkovLogicCountableProjectiveExtension.lean",
+      "line": 103,
+      "column": 32,
+      "message": "This simp argument is unused:"
+    },
+    {
+      "path": "Mettapedia/Logic/MarkovLogicCountableProjectiveExtension.lean",
+      "line": 109,
+      "column": 32,
+      "message": "This simp argument is unused:"
+    },
+    {
+      "path": "Mettapedia/Logic/MarkovLogicCountableProjectiveLimit.lean",
+      "line": 24,
+      "column": 5,
+      "message": "Ambiguous namespace `ProbabilityTheory`: it is interpreted as `_root_.Mettapedia.ProbabilityTheory` because this `open` occurs inside `namespace Mettapedia.Logic.MarkovLogicCountableProjectiveLimit`, while `_root_.ProbabilityTheory` is silently not opened. Specify the namespace unambiguously, e.g. `_root_.Mettapedia.ProbabilityTheory`. The warning can sometimes also be addressed by moving the `open` outside of the surrounding `namespace`."
+    },
+    {
+      "path": "Mettapedia/Logic/MarkovLogicCountableProjectiveLimit.lean",
+      "line": 323,
+      "column": 6,
+      "message": "try 'simp' instead of 'simpa'"
+    },
+    {
+      "path": "Mettapedia/Logic/MarkovLogicInfiniteLimitFamily.lean",
+      "line": 72,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/Logic/MarkovLogicInfiniteLimitFamily.lean",
+      "line": 77,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/Logic/MarkovLogicInfiniteLimitFamily.lean",
+      "line": 199,
+      "column": 4,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/Logic/MarkovLogicInfiniteFixedRegionDLR.lean",
+      "line": 1306,
+      "column": 9,
+      "message": "`tendsto_finset_sum` has been deprecated: Use `tendsto_finsetSum` instead"
+    },
+    {
+      "path": "Mettapedia/Logic/MarkovLogicInfiniteExistence.lean",
+      "line": 103,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/Logic/MarkovLogicInfiniteUniqueness.lean",
+      "line": 5853,
+      "column": 4,
+      "message": "Unused tactic linter: `change"
+    },
+    {
+      "path": "Mettapedia/Logic/MarkovLogicInfiniteCredalBridge.lean",
+      "line": 652,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/Logic/MarkovLogicInfiniteCredalBridge.lean",
+      "line": 702,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/Logic/MarkovLogicInfiniteCredalBridge.lean",
+      "line": 2069,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/Logic/MarkovLogicInfiniteCredalBridge.lean",
+      "line": 3146,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/Logic/MarkovLogicInfiniteCredalBridge.lean",
+      "line": 3180,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/Logic/MarkovLogicInfiniteCredalBridge.lean",
+      "line": 3368,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/Logic/MarkovLogicInfiniteCredalBridge.lean",
+      "line": 3371,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/Logic/MarkovLogicInfiniteCredalBridge.lean",
+      "line": 5002,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/Logic/MarkovLogicInfiniteCredalBridge.lean",
+      "line": 5601,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/Logic/MarkovLogicInfiniteCredalBridge.lean",
+      "line": 5603,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/Logic/MarkovLogicInfiniteCredalBridge.lean",
+      "line": 7055,
+      "column": 0,
+      "message": "`InfiniteMLNCredalBridgeProfile`: universes `u_152`, `u_153` only occur together. This usually means there is a `max` expression in the type where none of these universes appear on their own."
+    },
+    {
+      "path": "Mettapedia/Logic/MarkovLogicInfiniteGridExample.lean",
+      "line": 667,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/Logic/MarkovLogicInfiniteReinforcedLineExample.lean",
+      "line": 1633,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/Logic/MarkovLogicInfiniteReinforcedLineExample.lean",
+      "line": 1637,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/Logic/MarkovLogicInfiniteSymmetricGridExample.lean",
+      "line": 245,
+      "column": 68,
+      "message": "`Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead"
+    },
+    {
+      "path": "Mettapedia/Logic/MarkovLogicInfiniteSymmetricGridExample.lean",
+      "line": 731,
+      "column": 10,
+      "message": "`Symmetric` has been deprecated: Use `Std.Symm` instead"
+    },
+    {
+      "path": "Mettapedia/Logic/MarkovLogicInfiniteSymmetricGridExample.lean",
+      "line": 1735,
+      "column": 4,
+      "message": "`Symmetric` has been deprecated: Use `Std.Symm` instead"
+    },
+    {
+      "path": "Mettapedia/Logic/MarkovLogicInfiniteSymmetricGridExample.lean",
+      "line": 2165,
+      "column": 10,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/Logic/MarkovLogicInfiniteSymmetricGridExample.lean",
+      "line": 2173,
+      "column": 10,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/Logic/MarkovLogicInfiniteSymmetricGridExample.lean",
+      "line": 2176,
+      "column": 10,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/Logic/MarkovLogicInfiniteSymmetricGridExample.lean",
+      "line": 2188,
+      "column": 12,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/Logic/MarkovLogicInfiniteSymmetricGridExample.lean",
+      "line": 2254,
+      "column": 12,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/Logic/MarkovLogicInfiniteSymmetricGridExample.lean",
+      "line": 2323,
+      "column": 4,
+      "message": "try 'simp' instead of 'simpa'"
+    },
+    {
+      "path": "Mettapedia/Logic/MarkovLogicInfiniteSymmetricGridExample.lean",
+      "line": 2645,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/Logic/MarkovLogicInfiniteSymmetricGridExample.lean",
+      "line": 3050,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/Logic/MarkovLogicInfiniteSymmetricGridExample.lean",
+      "line": 4384,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/Logic/MarkovLogicInfiniteSymmetricGridExample.lean",
+      "line": 4439,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/Logic/MarkovLogicInfiniteSymmetricGridExample.lean",
+      "line": 4544,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/Logic/MarkovLogicInfiniteSymmetricGridExample.lean",
+      "line": 5321,
+      "column": 6,
+      "message": "`Symmetric` has been deprecated: Use `Std.Symm` instead"
+    },
+    {
+      "path": "Mettapedia/Logic/MarkovLogicInfiniteSymmetricGridExample.lean",
+      "line": 5409,
+      "column": 6,
+      "message": "`Symmetric` has been deprecated: Use `Std.Symm` instead"
+    },
+    {
+      "path": "Mettapedia/Logic/MarkovLogicInfiniteSymmetricGridExample.lean",
+      "line": 8638,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/Logic/MarkovLogicInfiniteSymmetricGridExample.lean",
+      "line": 8792,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/Logic/MarkovLogicInfiniteSymmetricGridExample.lean",
+      "line": 18563,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/Logic/MarkovLogicInfiniteSymmetricGridExample.lean",
+      "line": 18810,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/Logic/MarkovLogicInfiniteSymmetricGridExample.lean",
+      "line": 19160,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/Logic/MarkovLogicInfiniteSymmetricGridExample.lean",
+      "line": 19162,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/Logic/MarkovLogicInfiniteSymmetricGridExample.lean",
+      "line": 19217,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/Logic/MarkovLogicInfiniteSymmetricGridExample.lean",
+      "line": 19219,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/Logic/MarkovLogicInfiniteSymmetricGridExample.lean",
+      "line": 19349,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/Logic/MarkovLogicInfiniteSymmetricGridExample.lean",
+      "line": 19351,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/Logic/MarkovLogicInfiniteSymmetricGridExample.lean",
+      "line": 25068,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/Logic/MarkovLogicInfiniteSymmetricGridExample.lean",
+      "line": 25072,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/Logic/MarkovLogicInfiniteSymmetricGridExample.lean",
+      "line": 25482,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/Logic/MarkovLogicInfiniteSymmetricGridExample.lean",
+      "line": 25557,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/Logic/MarkovLogicInfiniteSymmetricGridExample.lean",
+      "line": 25619,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/PLN/RuleFamilies/FirstOrder/PLNInferenceCalculus.lean",
+      "line": 856,
+      "column": 6,
+      "message": "`push_neg` has been deprecated. Prefer using `push Not` instead."
+    },
+    {
+      "path": "Mettapedia/PLN/RuleFamilies/FirstOrder/PLNLinkCalculusSoundness.lean",
+      "line": 23,
+      "column": 19,
+      "message": "Ambiguous namespace `ProbabilityTheory`: it is interpreted as `_root_.Mettapedia.ProbabilityTheory` because this `open` occurs inside `namespace Mettapedia.PLN.RuleFamilies.FirstOrder.PLNLinkCalculus.Soundness`, while `_root_.ProbabilityTheory` is silently not opened. Specify the namespace unambiguously, e.g. `_root_.Mettapedia.ProbabilityTheory`. The warning can sometimes also be addressed by moving the `open` outside of the surrounding `namespace`."
+    },
+    {
+      "path": "Mettapedia/KR/ConceptGeometry/AbstractInheritanceWitness.lean",
+      "line": 260,
+      "column": 16,
+      "message": "The namespace `Mettapedia` is duplicated in the declaration `Mettapedia.KR.ConceptGeometry.AbstractInheritance.Mettapedia.NARS.Logic.Inheritance.Frame.positiveExtensionalWitnesses_eq_finite`."
+    },
+    {
+      "path": "Mettapedia/KR/ConceptGeometry/AbstractInheritanceWitness.lean",
+      "line": 271,
+      "column": 16,
+      "message": "The namespace `Mettapedia` is duplicated in the declaration `Mettapedia.KR.ConceptGeometry.AbstractInheritance.Mettapedia.NARS.Logic.Inheritance.Frame.negativeExtensionalWitnesses_eq_finite`."
+    },
+    {
+      "path": "Mettapedia/KR/ConceptGeometry/AbstractInheritanceWitness.lean",
+      "line": 282,
+      "column": 16,
+      "message": "The namespace `Mettapedia` is duplicated in the declaration `Mettapedia.KR.ConceptGeometry.AbstractInheritance.Mettapedia.NARS.Logic.Inheritance.Frame.positiveIntensionalWitnesses_eq_finite`."
+    },
+    {
+      "path": "Mettapedia/KR/ConceptGeometry/AbstractInheritanceWitness.lean",
+      "line": 293,
+      "column": 16,
+      "message": "The namespace `Mettapedia` is duplicated in the declaration `Mettapedia.KR.ConceptGeometry.AbstractInheritance.Mettapedia.NARS.Logic.Inheritance.Frame.negativeIntensionalWitnesses_eq_finite`."
+    },
+    {
+      "path": "Mettapedia/KR/ConceptGeometry/AbstractInheritanceWitness.lean",
+      "line": 311,
+      "column": 8,
+      "message": "The namespace `Mettapedia` is duplicated in the declaration `Mettapedia.KR.ConceptGeometry.AbstractInheritance.Mettapedia.NARS.Bridges.PLN.InheritanceEvidence.evidence_eq_finiteInheritanceEvidence`."
+    },
+    {
+      "path": "Mettapedia/PLN/ConceptGeometry/AssocPat/PLNIntensionalWorldModel.lean",
+      "line": 61,
+      "column": 0,
+      "message": "Definition `Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel.worldModelSigmaInheritanceFromUntyped` of class type is semireducible. Most type class instances should be instance-reducible, so consider marking this"
+    },
+    {
+      "path": "Mettapedia/PLN/ConceptGeometry/AssocPat/PLNIntensionalWorldModel.lean",
+      "line": 622,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/PLN/ConceptGeometry/AssocPat/PLNIntensionalWorldModel.lean",
+      "line": 642,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/KR/ConceptGeometry/AbstractInheritanceStampedWitness.lean",
+      "line": 730,
+      "column": 5,
+      "message": "Ambiguous namespace `Mettapedia.NARS.Logic.Inheritance`: it is interpreted as `_root_.Mettapedia.KR.ConceptGeometry.AbstractInheritance.Mettapedia.NARS.Logic.Inheritance` because this `open` occurs inside `namespace Mettapedia.KR.ConceptGeometry.AbstractInheritance.Interpretation`, while `_root_.Mettapedia.NARS.Logic.Inheritance` is silently not opened. Specify the namespace unambiguously, e.g. `_root_.Mettapedia.KR.ConceptGeometry.AbstractInheritance.Mettapedia.NARS.Logic.Inheritance`. The warning can sometimes also be addressed by moving the `open` outside of the surrounding `namespace`."
+    },
+    {
+      "path": "Mettapedia/KR/ConceptGeometry/Bridges/PLN/AbstractInheritanceOverlap.lean",
+      "line": 884,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/KR/ConceptGeometry/Bridges/PLN/AbstractInheritanceOverlap.lean",
+      "line": 886,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/KR/ConceptGeometry/Bridges/PLN/AbstractInheritanceOverlap.lean",
+      "line": 913,
+      "column": 27,
+      "message": "Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice"
+    },
+    {
+      "path": "Mettapedia/KR/ConceptOntology/Examples.lean",
+      "line": 152,
+      "column": 2,
+      "message": "`push_neg` has been deprecated. Prefer using `push Not` instead."
+    },
+    {
+      "path": "Mettapedia/KR/ConceptGeometry/ExtensionalIntensionalDivergence.lean",
+      "line": 100,
+      "column": 52,
+      "message": "`Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead"
+    },
+    {
+      "path": "Mettapedia/KR/ConceptGeometry/ExtensionalIntensionalDivergence.lean",
+      "line": 104,
+      "column": 52,
+      "message": "`Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead"
+    },
+    {
+      "path": "Mettapedia/KR/ConceptGeometry/ExtensionalIntensionalDivergence.lean",
+      "line": 624,
+      "column": 54,
+      "message": "This simp argument is unused:"
+    },
+    {
+      "path": "Mettapedia/KR/ConceptGeometry/ExtensionalIntensionalDivergence.lean",
+      "line": 634,
+      "column": 54,
+      "message": "This simp argument is unused:"
+    },
+    {
+      "path": "Mettapedia/PLN/Bridges/HOL/PLNWorldModelHOLCore.lean",
+      "line": 248,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/PLN/Bridges/HOL/PLNWorldModelHOLCore.lean",
+      "line": 249,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/PLN/Bridges/CategoryTheory/WorldModel/PLNWorldModelHyperdoctrine.lean",
+      "line": 62,
+      "column": 0,
+      "message": "`WMHyperdoctrine`: universes `u`, `v`, `w`, `w'` only occur together. This usually means there is a `max` expression in the type where none of these universes appear on their own."
+    },
+    {
+      "path": "Mettapedia/PLN/ConceptGeometry/AssocPat/AbstractInheritanceIntensionalDemo.lean",
+      "line": 723,
+      "column": 16,
+      "message": "`Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead"
+    },
+    {
+      "path": "Mettapedia/PLN/ConceptGeometry/AssocPat/AbstractInheritanceIntensionalDemo.lean",
+      "line": 807,
+      "column": 16,
+      "message": "`Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead"
+    },
+    {
+      "path": "Mettapedia/PLN/ConceptGeometry/AssocPat/AbstractInheritanceIntensionalDemo.lean",
+      "line": 825,
+      "column": 16,
+      "message": "`Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead"
+    },
+    {
+      "path": "Mettapedia/KR/ConceptGeometry/EmpiricalIntensionalInformation.lean",
+      "line": 122,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/KR/ConceptGeometry/Bridges/ProbabilityTheory/EmpiricalIntensionalFactorGraphBridge.lean",
+      "line": 37,
+      "column": 27,
+      "message": "Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice"
+    },
+    {
+      "path": "Mettapedia/KR/ConceptGeometry/Bridges/ProbabilityTheory/EmpiricalIntensionalFactorGraphBridge.lean",
+      "line": 286,
+      "column": 14,
+      "message": "This simp argument is unused:"
+    },
+    {
+      "path": "Mettapedia/KR/ConceptGeometry/Bridges/ProbabilityTheory/EmpiricalIntensionalFactorGraphBridge.lean",
+      "line": 294,
+      "column": 14,
+      "message": "This simp argument is unused:"
+    },
+    {
+      "path": "Mettapedia/KR/ConceptGeometry/Bridges/ProbabilityTheory/EmpiricalIntensionalFactorGraphBridge.lean",
+      "line": 306,
+      "column": 22,
+      "message": "This simp argument is unused:"
+    },
+    {
+      "path": "Mettapedia/KR/ConceptGeometry/Bridges/ProbabilityTheory/EmpiricalIntensionalFactorGraphBridge.lean",
+      "line": 318,
+      "column": 6,
+      "message": "This simp argument is unused:"
+    },
+    {
+      "path": "Mettapedia/KR/ConceptGeometry/Bridges/ProbabilityTheory/EmpiricalIntensionalFactorGraphBridge.lean",
+      "line": 318,
+      "column": 50,
+      "message": "This simp argument is unused:"
+    },
+    {
+      "path": "Mettapedia/KR/ConceptGeometry/Bridges/ProbabilityTheory/EmpiricalIntensionalFactorGraphBridge.lean",
+      "line": 319,
+      "column": 6,
+      "message": "This simp argument is unused:"
+    },
+    {
+      "path": "Mettapedia/KR/ConceptGeometry/Bridges/ProbabilityTheory/EmpiricalIntensionalFactorGraphBridge.lean",
+      "line": 339,
+      "column": 22,
+      "message": "This simp argument is unused:"
+    },
+    {
+      "path": "Mettapedia/KR/ConceptGeometry/Bridges/ProbabilityTheory/EmpiricalIntensionalFactorGraphBridge.lean",
+      "line": 351,
+      "column": 6,
+      "message": "This simp argument is unused:"
+    },
+    {
+      "path": "Mettapedia/KR/ConceptGeometry/Bridges/ProbabilityTheory/EmpiricalIntensionalFactorGraphBridge.lean",
+      "line": 351,
+      "column": 50,
+      "message": "This simp argument is unused:"
+    },
+    {
+      "path": "Mettapedia/KR/ConceptGeometry/Bridges/ProbabilityTheory/EmpiricalIntensionalFactorGraphBridge.lean",
+      "line": 352,
+      "column": 6,
+      "message": "This simp argument is unused:"
+    },
+    {
+      "path": "Mettapedia/KR/ConceptGeometry/Bridges/ProbabilityTheory/EmpiricalIntensionalFactorGraphBridge.lean",
+      "line": 600,
+      "column": 27,
+      "message": "Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice"
+    },
+    {
+      "path": "Mettapedia/KR/ConceptGeometry/Bridges/ProbabilityTheory/EmpiricalIntensionalFactorGraphBridge.lean",
+      "line": 750,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/KR/ConceptGeometry/Bridges/ProbabilityTheory/EmpiricalIntensionalFactorGraphBridge.lean",
+      "line": 845,
+      "column": 52,
+      "message": "Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice"
+    },
+    {
+      "path": "Mettapedia/KR/ConceptGeometry/Bridges/ProbabilityTheory/EmpiricalIntensionalFactorGraphBridge.lean",
+      "line": 963,
+      "column": 4,
+      "message": "This simp argument is unused:"
+    },
+    {
+      "path": "Mettapedia/KR/ConceptGeometry/Bridges/ProbabilityTheory/EmpiricalIntensionalFactorGraphBridge.lean",
+      "line": 963,
+      "column": 48,
+      "message": "This simp argument is unused:"
+    },
+    {
+      "path": "Mettapedia/KR/ConceptGeometry/Bridges/ProbabilityTheory/EmpiricalIntensionalFactorGraphBridge.lean",
+      "line": 964,
+      "column": 4,
+      "message": "This simp argument is unused:"
+    },
+    {
+      "path": "Mettapedia/KR/ConceptGeometry/Bridges/ProbabilityTheory/EmpiricalIntensionalFactorGraphBridge.lean",
+      "line": 985,
+      "column": 4,
+      "message": "This simp argument is unused:"
+    },
+    {
+      "path": "Mettapedia/KR/ConceptGeometry/Bridges/ProbabilityTheory/EmpiricalIntensionalFactorGraphBridge.lean",
+      "line": 985,
+      "column": 48,
+      "message": "This simp argument is unused:"
+    },
+    {
+      "path": "Mettapedia/KR/ConceptGeometry/Bridges/ProbabilityTheory/EmpiricalIntensionalFactorGraphBridge.lean",
+      "line": 986,
+      "column": 4,
+      "message": "This simp argument is unused:"
+    },
+    {
+      "path": "Mettapedia/KR/ConceptGeometry/Bridges/ProbabilityTheory/EmpiricalIntensionalFactorGraphBridge.lean",
+      "line": 3552,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/KR/ConceptGeometry/Bridges/ProbabilityTheory/EmpiricalIntensionalFactorGraphBridge.lean",
+      "line": 3591,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/KR/ConceptGeometry/Bridges/ProbabilityTheory/EmpiricalIntensionalFactorGraphBridge.lean",
+      "line": 3640,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/Logic/HOL/Probabilistic/ModelSpace.lean",
+      "line": 28,
+      "column": 0,
+      "message": "`ModelSpace`: universes `w`, `x` only occur together. This usually means there is a `max` expression in the type where none of these universes appear on their own."
+    },
+    {
+      "path": "Mettapedia/Logic/HOL/Probabilistic/Semantics.lean",
+      "line": 39,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/Logic/HOL/Probabilistic/Semantics.lean",
+      "line": 59,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/Logic/HOL/Probabilistic/Semantics.lean",
+      "line": 96,
+      "column": 2,
+      "message": "Try this: "
+    },
+    {
+      "path": "Mettapedia/Logic/HOL/Probabilistic/HierarchicalState.lean",
+      "line": 35,
+      "column": 0,
+      "message": "`HierarchicalState`: universes `w`, `x` only occur together. This usually means there is a `max` expression in the type where none of these universes appear on their own."
+    },
+    {
+      "path": "Mettapedia/ProbabilityTheory/HigherOrderProbability/KyburgFlattening.lean",
+      "line": 44,
+      "column": 19,
+      "message": "Ambiguous namespace `ProbabilityTheory`: it is interpreted as `_root_.Mettapedia.ProbabilityTheory` because this `open` occurs inside `namespace Mettapedia.ProbabilityTheory.HigherOrderProbability`, while `_root_.ProbabilityTheory` is silently not opened. Specify the namespace unambiguously, e.g. `_root_.Mettapedia.ProbabilityTheory`. The warning can sometimes also be addressed by moving the `open` outside of the surrounding `namespace`."
+    },
+    {
+      "path": "Mettapedia/PLN/RuleFamilies/FirstOrder/Quantifiers/QuantifierSemantics.lean",
+      "line": 168,
+      "column": 8,
+      "message": "`Set.setOf_exists` has been deprecated: Use `Set.ofPred_exists` instead"
+    },
+    {
+      "path": "Mettapedia/PLN/RuleFamilies/FirstOrder/Quantifiers/QuantifierSemantics.lean",
+      "line": 176,
+      "column": 8,
+      "message": "`Set.setOf_false` has been deprecated: Use `Set.ofPred_false` instead"
+    },
+    {
+      "path": "Mettapedia/PLN/RuleFamilies/FirstOrder/Quantifiers/QuantifierSemantics.lean",
+      "line": 176,
+      "column": 8,
+      "message": "This simp argument is unused:"
+    },
+    {
+      "path": "Mettapedia/ProbabilityTheory/HigherOrderProbability/GiryMonad.lean",
+      "line": 68,
+      "column": 19,
+      "message": "Ambiguous namespace `ProbabilityTheory`: it is interpreted as `_root_.Mettapedia.ProbabilityTheory` because this `open` occurs inside `namespace Mettapedia.ProbabilityTheory.HigherOrderProbability`, while `_root_.ProbabilityTheory` is silently not opened. Specify the namespace unambiguously, e.g. `_root_.Mettapedia.ProbabilityTheory`. The warning can sometimes also be addressed by moving the `open` outside of the surrounding `namespace`."
+    },
+    {
+      "path": "Mettapedia/ProbabilityTheory/ImpreciseProbability/CredalSets.lean",
+      "line": 1,
+      "column": 0,
+      "message": "'Mathlib.Data.Real.Archimedean' has been deprecated: please replace this import by"
+    },
+    {
+      "path": "Mettapedia/ProbabilityTheory/ImpreciseProbability/CredalSets.lean",
+      "line": 341,
+      "column": 4,
+      "message": "`push_neg` has been deprecated. Prefer using `push Not` instead."
+    },
+    {
+      "path": "Mettapedia/PLN/Bridges/KR/ConceptClosure/CredalConceptFullInheritanceClosureBridge.lean",
+      "line": 1187,
+      "column": 0,
+      "message": "Definition `credalConceptFullInheritanceClosureBridgeProfile` is a proposition; use `theorem` instead of `def`"
+    },
+    {
+      "path": "Mettapedia/PLN/ConceptGeometry/AssocPat/PLNTypedSemanticLayerConceptClosureBridge.lean",
+      "line": 1565,
+      "column": 0,
+      "message": "Definition `semanticLayerConceptClosureBridgeProfile` is a proposition; use `theorem` instead of `def`"
+    }
+  ]
+}

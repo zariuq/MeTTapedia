@@ -37,74 +37,11 @@ theorem overlapOnly_terms :
       coreTerms ++ [overlapMergeDecl, overlapFactorDecl,
         overlapCorrectDecl] := rfl
 
-private def checkedLanguage : LanguageDef :=
-  LanguageDef.ofCore "WMCalculus"
-    ["State", "Query", "BinaryEvidence", "Overlap"]
-    (coreTerms ++ [overlapMergeDecl, overlapFactorDecl, overlapCorrectDecl])
-    [] (coreRules ++ [ruleOverlapExtract])
-
-private theorem checkedLanguage_eq :
-    wmExtVertexLanguageDef overlapOnlyVertex = checkedLanguage := rfl
-
 set_option maxHeartbeats 2000000
-
-private theorem checked_evidenceAdd :
-    checkedLanguage.validateRewrite ruleEvidenceAdd = [] := by
-  simp only [LanguageDef.validateRewrite, LanguageDef.validateRulePatterns,
-    ruleEvidenceAdd, LanguageDef.patternFvarNames,
-    ← fvarNames_eq, ← binderNames_eq, ← binderNamesList_eq]
-  decide +kernel
-
-private theorem checked_revisionComm :
-    checkedLanguage.validateRewrite ruleRevisionComm = [] := by
-  simp only [LanguageDef.validateRewrite, LanguageDef.validateRulePatterns,
-    ruleRevisionComm, LanguageDef.patternFvarNames,
-    ← fvarNames_eq, ← binderNames_eq, ← binderNamesList_eq]
-  decide +kernel
-
-private theorem checked_revisionAssoc :
-    checkedLanguage.validateRewrite ruleRevisionAssoc = [] := by
-  simp only [LanguageDef.validateRewrite, LanguageDef.validateRulePatterns,
-    ruleRevisionAssoc, LanguageDef.patternFvarNames,
-    ← fvarNames_eq, ← binderNames_eq, ← binderNamesList_eq]
-  decide +kernel
-
-private theorem checked_combineComm :
-    checkedLanguage.validateRewrite ruleCombineComm = [] := by
-  simp only [LanguageDef.validateRewrite, LanguageDef.validateRulePatterns,
-    ruleCombineComm, LanguageDef.patternFvarNames,
-    ← fvarNames_eq, ← binderNames_eq, ← binderNamesList_eq]
-  decide +kernel
-
-private theorem checked_combineZero :
-    checkedLanguage.validateRewrite ruleCombineZero = [] := by
-  simp only [LanguageDef.validateRewrite, LanguageDef.validateRulePatterns,
-    ruleCombineZero, LanguageDef.patternFvarNames,
-    ← fvarNames_eq, ← binderNames_eq, ← binderNamesList_eq]
-  decide +kernel
-
-private theorem checked_overlapExtract :
-    checkedLanguage.validateRewrite ruleOverlapExtract = [] := by
-  simp only [LanguageDef.validateRewrite, LanguageDef.validateRulePatterns,
-    ruleOverlapExtract, LanguageDef.patternFvarNames,
-    ← fvarNames_eq, ← binderNames_eq, ← binderNamesList_eq]
-  decide +kernel
 
 theorem overlapOnly_validation :
     (wmExtVertexLanguageDef overlapOnlyVertex).validate = [] := by
-  rw [checkedLanguage_eq]
-  have coreRows : coreRules.flatMap (LanguageDef.validateRewrite checkedLanguage) = [] := by
-    simp only [coreRules, List.flatMap_cons, List.flatMap_nil,
-      checked_evidenceAdd, checked_revisionComm, checked_revisionAssoc,
-      checked_combineComm, checked_combineZero, List.nil_append]
-  rw [LanguageDef.validate]
-  simp only [List.append_eq_nil_iff, and_assoc]
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  all_goals try decide +kernel
-  change (coreRules ++ [ruleOverlapExtract]).flatMap
-    (LanguageDef.validateRewrite checkedLanguage) = []
-  simp only [List.flatMap_append, coreRows, List.flatMap_cons,
-    checked_overlapExtract, List.flatMap_nil, List.nil_append]
+  decide +kernel
 
 set_option maxHeartbeats 2000000 in
 theorem overlapOnly_rewrites_checked :

@@ -134,6 +134,8 @@ lean/mettapedia/scripts/conformance/*
 !lean/mettapedia/scripts/conformance/check_pc_authenticated_affine_replay.py
 !lean/mettapedia/scripts/conformance/check_pc_authenticated_hidden_stage_replay.py
 !lean/mettapedia/scripts/conformance/check_pc_authenticated_full_residual_replay.py
+!lean/mettapedia/scripts/conformance/float32_fixture_encoding.py
+!lean/mettapedia/scripts/conformance/test_float32_fixture_encoding.py
 !lean/mettapedia/scripts/conformance/check_tgad_unified_carrier_source_conformance.py
 !lean/mettapedia/scripts/conformance/check_petta_mainline_call_guard_reference.py
 !lean/mettapedia/scripts/conformance/petta_mainline_call_guard_reference.metta

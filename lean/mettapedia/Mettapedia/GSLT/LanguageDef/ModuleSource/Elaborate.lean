@@ -71,6 +71,12 @@ of an abstraction, `(subst ^x.p (NQuote q))`, is the substitution it denotes, `[
 literal is read at the kind of the position it fills: `{(A), (B)}` at a parameter `nodes:HashSet(Node)` is the
 set `#{A, B}` (`CollectionLiteralKinds.rekindLanguage`). Sort inference reads the rows so.
 
+Each rule and equation then carries the binding declaration its binder names give, as the core reads it at the inferred
+sorts, in canonical form (`CoreReduction.withReadDeclarations`, `elaborateValue`): none when it is the capture
+convention, which a row without a declaration is read by, the declaration itself otherwise. π's restriction exchange
+`(PiNu ^x0.(PiNu ^x1.P)) == (PiNu ^x1.(PiNu ^x0.P))` carries the swap of its two binders, and every row of a language
+with a core carries its core row's declaration (`ElaboratedRows.elaborate_declarations`).
+
 Facts:
 - `joinValues_isSome_iff`: a join succeeds exactly when the two fragments are compatible;
 - `joinEntries_presentation`: a computed join is `Presentation.join`, a pushout over the shared
@@ -82,7 +88,8 @@ Facts:
   context inferred for it, over the same grammar and signatures;
 - `inferSorts_spec`: an elaborated language's logic layer declares the signatures inferred for it;
 - `ElaboratedRows`: an elaborated language's abstraction slots are eta-long, its binder names used in their bodies
-  are the binders, its applications are explicit substitutions and its literals are at the kinds of their positions.
+  are the binders, its applications are explicit substitutions, its literals are at the kinds of their positions, and
+  its rows carry their cores' declarations.
 -/
 
 set_option autoImplicit false
@@ -91,16 +98,6 @@ namespace Mettapedia.GSLT.LanguageDef.ModuleSource
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.GSLT.LanguageDef.ModuleAlgebra (Entry)
-
-instance : DecidableEq Equation := fun first second => by
-  cases first
-  cases second
-  exact decidable_of_iff' _ (Iff.of_eq (Equation.mk.injEq _ _ _ _ _ _ _ _ _ _ _ _))
-
-instance : DecidableEq RewriteRule := fun first second => by
-  cases first
-  cases second
-  exact decidable_of_iff' _ (Iff.of_eq (RewriteRule.mk.injEq _ _ _ _ _ _ _ _ _ _ _ _))
 
 /-! ## Builders, for the readers -/
 
@@ -1176,13 +1173,26 @@ def applyTheory (library : List (String × Module)) (module : Module) (path : Pa
   let value ← (evalExpr { theories } 0 (.apply path args)).run' 0
   pure (made.name, value)
 
-/-- **A module's `LanguageDef` with its logic layer**: its entry theory, elaborated, and the signatures inferred for
-the relations its premises query, declared by the layer. -/
+/-- **The language of a module value, with its logic layer**: the language its rows denote (`represent`), the sorts of
+its variables and the signatures of the relations its premises query inferred (`inferSorts`), and each rule and
+equation carrying the declaration its binder names give, in canonical form (`CoreReduction.withReadDeclarations`):
+none when that is the capture convention, which a row without a declaration is read by, the declaration the core reads
+otherwise. -/
+def elaborateValue (name : String) (value : Value) : Except Error LogicExtension.layer.Total :=
+  (inferSorts (represent name value)).map fun total =>
+    ⟨Mettapedia.OSLF.MeTTaIL.CoreReduction.withReadDeclarations total.1, total.2.1,
+      (LogicExtension.LogicProgram.admissibleFor_congr total.2.1
+        (first := Mettapedia.OSLF.MeTTaIL.CoreReduction.withReadDeclarations total.1) (second := total.1) rfl
+        (by simp [Mettapedia.OSLF.MeTTaIL.CoreReduction.withReadDeclarations, Function.comp_def])
+        (by simp [Mettapedia.OSLF.MeTTaIL.CoreReduction.withReadDeclarations, Function.comp_def])).trans total.2.2⟩
+
+/-- **A module's `LanguageDef` with its logic layer**: its entry theory, elaborated (`elaborateValue`), and the
+signatures inferred for the relations its premises query, declared by the layer. -/
 def elaborateWithLogic (library : List (String × Module)) (module : Module) :
     Except Error LogicExtension.layer.Total := do
   let some (path, args) := module.entry | throw .noEntry
   let (name, value) ← applyTheory library module path args
-  inferSorts (represent name value)
+  elaborateValue name value
 
 /-- **A module's `LanguageDef`**: its entry theory, elaborated, without its logic layer. -/
 def elaborate (library : List (String × Module)) (module : Module) : Except Error LanguageDef :=
@@ -1192,7 +1202,7 @@ def elaborate (library : List (String × Module)) (module : Module) : Except Err
 entry is read, as CeTTa's core modules are. -/
 def elaborateTheory (library : List (String × Module)) (module : Module) (path : Path) : Except Error LanguageDef := do
   let (name, value) ← applyTheory library module path []
-  (inferSorts (represent name value)).map Sigma.fst
+  (elaborateValue name value).map Sigma.fst
 
 /-! ## Authored names
 
@@ -1212,14 +1222,14 @@ def authoredNames (value : Value) : Value :=
 def elaborateAuthored (library : List (String × Module)) (module : Module) : Except Error LanguageDef := do
   let some (path, args) := module.entry | throw .noEntry
   let (_, value) ← applyTheory library module path args
-  (inferSorts (represent (path.foldl (fun name part => if name.isEmpty then part else name ++ "." ++ part) "")
-    (authoredNames value))).map Sigma.fst
+  (elaborateValue (path.foldl (fun name part => if name.isEmpty then part else name ++ "." ++ part) "")
+    (authoredNames value)).map Sigma.fst
 
 /-- **The language of one theory of a module under its authored names**: `elaborateTheory`, named as written. -/
 def elaborateTheoryAuthored (library : List (String × Module)) (module : Module) (path : Path) :
     Except Error LanguageDef := do
   let (_, value) ← applyTheory library module path []
-  (inferSorts (represent (path.foldl (fun name part => if name.isEmpty then part else name ++ "." ++ part) "")
-    (authoredNames value))).map Sigma.fst
+  (elaborateValue (path.foldl (fun name part => if name.isEmpty then part else name ++ "." ++ part) "")
+    (authoredNames value)).map Sigma.fst
 
 end Mettapedia.GSLT.LanguageDef.ModuleSource

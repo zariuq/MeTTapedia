@@ -104,6 +104,22 @@ theorem extendLeft_exact {encoding : CollectionEncoding σ} {left : FreeSpine σ
     refine ⟨reached, rfl, join_preserves_the_supplied_root returned, known, length, ?_⟩
     exact (RuntimeListCompletion.segment_keeps_old_cells joined left.tail tailLive).trans bound
 
+/-- The result spine is allocated after binding the captured free tail.
+Undo still restores the input heap, not just the closed intermediate
+prefix. In particular the original base and supplied roots are restored. -/
+theorem backtrack_after_extension {encoding : CollectionEncoding σ} {left : FreeSpine σ}
+    {newFields : List (ScopedVar σ.vars)} {right : Addr} {result : Joined σ}
+    (returned : extendLeft encoding left newFields right = .ok result)
+    (formed : left.memory.heap.checkWellFormed = true) (shaped : left.memory.heap.checkWellShaped = true) :
+    result.memory.restore left.memory.checkpoint = .ok left.memory := by
+  unfold extendLeft at returned
+  cases completed : complete encoding left newFields with
+  | error _ => simp [completed] at returned
+  | ok reached =>
+      simp only [completed] at returned
+      exact RuntimeListCompletion.segment_preserves_restore (join_iff.mp returned)
+        (RuntimeListCompletion.backtrack_after_completion completed formed shaped)
+
 theorem each_extension_exists (encoding : CollectionEncoding σ) (left : FreeSpine σ)
     (newFields : List (ScopedVar σ.vars)) (right : Addr) (rightLive : right < left.memory.heap.size)
     (leftLive : ∀ root ∈ left.known, root < left.memory.heap.size) :

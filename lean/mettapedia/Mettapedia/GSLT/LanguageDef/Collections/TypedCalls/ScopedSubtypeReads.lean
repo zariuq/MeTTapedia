@@ -53,7 +53,7 @@ def discoveries (world : ExternalView) (sourceRows : List Atom) (base : String)
   | (entry, index) :: rest, supply =>
       if entry.error then discoveries world sourceRows base alpha before rest supply else
         let response := query world sourceRows base entry.type_ supply
-        let accepted := (response.1.filter (SubtypeClosureRounds.accept alpha before index)).map
+        let accepted := (response.1.filter (SubtypeClosureRounds.accept (.structural alpha) before index)).map
           (fun type_ => (⟨type_, some index, false⟩ : SubtypeClosureRounds.Entry))
         let later := discoveries world sourceRows base alpha before rest response.2
         (accepted ++ later.1, later.2)

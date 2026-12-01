@@ -1,7 +1,9 @@
 import Mettapedia.GSLT.Compilation.Uniform.TypedEquations
 import Mettapedia.GSLT.Compilation.Uniform.TypedCorrespondenceControls
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
 import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
+import Mettapedia.GSLT.Corpus.Aliased
+import Mettapedia.GSLT.Corpus.Rho
+import Mettapedia.GSLT.Corpus.UnivAlg
 
 /-!
 # Controls: the compiled equation steps at typed places
@@ -33,12 +35,6 @@ Equations that move a value across a binder, scope extrusion among them, are con
 set_option autoImplicit false
 set_option maxRecDepth 16384
 
-open Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
-
-#module_file "../../../../artifacts/oslf-languages/Aliased.module"
-#module_file "../../../../artifacts/oslf-languages/Rho.module"
-#module_file "../../../../artifacts/upstream-authoring-20261008/UnivAlg.module"
-
 namespace Mettapedia.GSLT.Compilation.Uniform.TypedEquationsControls
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
@@ -59,12 +55,8 @@ open DemandRules (premiseRelations stepRelation)
 open EquationRules (clausesOf clausesOf_spec equationRelation moves placeRow)
 open TypedEquations
 open TypedCorrespondenceControls (empty_rows empty_builtinRows)
+open Mettapedia.GSLT.Corpus (aliased rho univAlg)
 open scoped Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
-
-private instance : DecidableEq LanguageDef := fun first second => by
-  cases first
-  cases second
-  exact decidable_of_iff' _ (Iff.of_eq (LanguageDef.mk.injEq _ _ _ _ _ _ _ _ _ _))
 
 /-- The labels of a presentation's constructors, the supply of its runs. -/
 def labelsOf (language : LanguageDef) : List String := language.terms.map (·.label)
@@ -82,11 +74,6 @@ theorem typesRedexesOn_of_ruleFree {language : LanguageDef} (ruleFree : language
 
 /-! ## A real presentation with an equation -/
 
-/-- The authored presentation `AliasedAsWritten`, quoted. -/
-def aliasedLanguage : LanguageDef := module_language_view% AliasedAsWritten.language.toOption
-
-theorem aliasedLanguage_loaded : AliasedAsWritten.language.toOption = some aliasedLanguage := by decide +kernel
-
 /-- The sort of the presentation. -/
 def termSort : TypeExpr := .base "Term"
 
@@ -94,38 +81,38 @@ def aTerm : Pattern := .apply "A" []
 def bTerm : Pattern := .apply "B" []
 def cTerm : Pattern := .apply "C" []
 
-theorem aliased_valid : aliasedLanguage.validate = [] := by decide_cbv
+theorem aliased_valid : aliased.validate = [] := by decide_cbv
 
-theorem aliased_choice : CollectionChoiceDeterministic aliasedLanguage :=
+theorem aliased_choice : CollectionChoiceDeterministic aliased :=
   collectionChoiceDeterministic_of_check (by decide +kernel)
 
-theorem aliased_aligned : ReferenceProfile aliasedLanguage := by
+theorem aliased_aligned : ReferenceProfile aliased := by
   unfold ReferenceProfile
   decide +kernel
 
-theorem aliased_typesRedexes : TypesRedexes [] aliasedLanguage FreeTypeContext.empty Set.univ := by
+theorem aliased_typesRedexes : TypesRedexes [] aliased FreeTypeContext.empty Set.univ := by
   intro rule member
-  simp only [aliasedLanguage, List.mem_singleton] at member
+  simp only [aliased, List.mem_singleton] at member
   subst member
   exact ruleTypesRedexes_of_headed aliased_valid (scope := BinderScope.empty) (ruleType := termSort)
     (MatchSorted.of_premiseFree (ruleTyping_of_check (by decide +kernel)) rfl (by decide +kernel)
       (by decide +kernel) (fun _ inside => by simp [restNames, restNamesList] at inside))
     (exists_apply_of_constructorHeaded (by decide +kernel))
 
-theorem aliased_onObjects : EquationsOnObjects [] aliasedLanguage Set.univ Set.univ where
+theorem aliased_onObjects : EquationsOnObjects [] aliased Set.univ Set.univ where
   aligned := by
     intro equation member _ orientation
-    simp only [aliasedLanguage, List.mem_singleton] at member
+    simp only [aliased, List.mem_singleton] at member
     subst member
     cases orientation <;> decide +kernel
   matchSorted := by
     intro equation member raw
-    simp only [aliasedLanguage, List.mem_singleton] at member
+    simp only [aliased, List.mem_singleton] at member
     subst member
     exact orientationsMatchSorted_of_premiseFree raw rfl (by decide +kernel) (by decide +kernel)
   steps := by
     intro equation member
-    simp only [aliasedLanguage, List.mem_singleton] at member
+    simp only [aliased, List.mem_singleton] at member
     subst member
     exact orientationStepsIn_of_premiseFree rfl
   plain := by decide +kernel
@@ -136,19 +123,19 @@ theorem aliased_onObjects : EquationsOnObjects [] aliasedLanguage Set.univ Set.u
 
 /-- A closed object term of the presentation's sort. -/
 theorem object_of_check {pattern : Pattern}
-    (checked : checkOpenPatternWellSorted aliasedLanguage FreeTypeContext.empty [] termSort pattern = true) :
-    OpenPatternWellSorted aliasedLanguage FreeTypeContext.empty [] termSort pattern :=
+    (checked : checkOpenPatternWellSorted aliased FreeTypeContext.empty [] termSort pattern = true) :
+    OpenPatternWellSorted aliased FreeTypeContext.empty [] termSort pattern :=
   checkOpenPatternWellSorted_sound checked
 
-def aObject : ObjectTerm aliasedLanguage [] termSort := ⟨aTerm, object_of_check (by decide +kernel)⟩
-def bObject : ObjectTerm aliasedLanguage [] termSort := ⟨bTerm, object_of_check (by decide +kernel)⟩
-def cObject : ObjectTerm aliasedLanguage [] termSort := ⟨cTerm, object_of_check (by decide +kernel)⟩
+def aObject : ObjectTerm aliased [] termSort := ⟨aTerm, object_of_check (by decide +kernel)⟩
+def bObject : ObjectTerm aliased [] termSort := ⟨bTerm, object_of_check (by decide +kernel)⟩
+def cObject : ObjectTerm aliased [] termSort := ⟨cTerm, object_of_check (by decide +kernel)⟩
 
 /-- The equation step `A = B` at the root, a sorted step at the sort of its place. -/
 theorem alias_step :
-    SortedEquationContextStep (engineBasePremises RelationEnv.empty) aliasedLanguage [] termSort aTerm bTerm :=
+    SortedEquationContextStep (engineBasePremises RelationEnv.empty) aliased [] termSort aTerm bTerm :=
   .inContext .hole (.here aObject.2.1) (representationCompatible_apply "A" "B" [] [])
-    (.inl ⟨0, .oriented (equation := aliasedLanguage.equations.head (by decide)) (orientation := .forward)
+    (.inl ⟨0, .oriented (equation := aliased.equations.head (by decide)) (orientation := .forward)
       (scope := BinderScope.empty)
       (initialBindings := []) (finalBindings := []) (List.Mem.head _) rfl aObject.2
       (by decide +kernel) (.nil _) (ruleTyping_of_check (by decide +kernel))
@@ -157,28 +144,28 @@ theorem alias_step :
 
 /-- The step `B ~> C`, sorted at the presentation's sort: the reference step there. -/
 theorem fire_step :
-    SortedStep (engineBasePremises RelationEnv.empty) aliasedLanguage FreeTypeContext.empty [] termSort bTerm cTerm :=
+    SortedStep (engineBasePremises RelationEnv.empty) aliased FreeTypeContext.empty [] termSort bTerm cTerm :=
   ((aliased_typesRedexes.typesRedexesAt termSort).step_iff_sortedStep aliased_valid aliased_choice
     (engineBasePremises_sorted (empty_rows _ _) (empty_builtinRows _ _)) (Set.mem_univ []) bObject.2).mp
-    ((contextualStep_iff_step RelationEnv.empty aliasedLanguage aliased_aligned).mpr
-      ⟨_, (Mettapedia.OSLF.MeTTaIL.ReferenceStep.checkStep_eq_some_iff _ aliasedLanguage (.rule 0 [] [])).mp
+    ((contextualStep_iff_step RelationEnv.empty aliased aliased_aligned).mpr
+      ⟨_, (Mettapedia.OSLF.MeTTaIL.ReferenceStep.checkStep_eq_some_iff _ aliased (.rule 0 [] [])).mp
         (by decide +kernel)⟩)
 
 /-- **Positive, a real presentation with an equation.** The presentation compiles, the moves of its compiled run from
 each closed object term of its sort, at its place, are exactly the moves of its sorted theory, and among them are the
 equation step from `A` to `B` and the sorted step from `B` to `C`. -/
-theorem aliased_compiled : ∃ program, clausesOf aliasedLanguage (labelsOf aliasedLanguage) = .ok program ∧
-    (∀ (s : ObjectTerm aliasedLanguage [] termSort) (w : Expr),
-      Moves (premiseRelations RelationEnv.empty aliasedLanguage) program moves (placeRow [] termSort s.1) w ↔
-        ∃ t : ObjectTerm aliasedLanguage [] termSort, w = placeRow [] termSort t.1 ∧
-          ObjectMove RelationEnv.empty aliasedLanguage [] termSort s t) ∧
-    Moves (premiseRelations RelationEnv.empty aliasedLanguage) program moves (placeRow [] termSort aTerm)
+theorem aliased_compiled : ∃ program, clausesOf aliased (labelsOf aliased) = .ok program ∧
+    (∀ (s : ObjectTerm aliased [] termSort) (w : Expr),
+      Moves (premiseRelations RelationEnv.empty aliased) program moves (placeRow [] termSort s.1) w ↔
+        ∃ t : ObjectTerm aliased [] termSort, w = placeRow [] termSort t.1 ∧
+          ObjectMove RelationEnv.empty aliased [] termSort s t) ∧
+    Moves (premiseRelations RelationEnv.empty aliased) program moves (placeRow [] termSort aTerm)
       (placeRow [] termSort bTerm) ∧
-    Moves (premiseRelations RelationEnv.empty aliasedLanguage) program moves (placeRow [] termSort bTerm)
+    Moves (premiseRelations RelationEnv.empty aliased) program moves (placeRow [] termSort bTerm)
       (placeRow [] termSort cTerm) := by
-  obtain ⟨program, computed⟩ : ∃ program, clausesOf aliasedLanguage (labelsOf aliasedLanguage) = .ok program :=
+  obtain ⟨program, computed⟩ : ∃ program, clausesOf aliased (labelsOf aliased) = .ok program :=
     ⟨_, rfl⟩
-  have compiled := fun (s : ObjectTerm aliasedLanguage [] termSort) (w : Expr) =>
+  have compiled := fun (s : ObjectTerm aliased [] termSort) (w : Expr) =>
     compiledMove_iff (signatures := []) aliased_valid aliased_choice aliased_aligned (empty_rows _ _)
       (empty_builtinRows _ _) (EquationRules.Controls.empty_dataRows _) (typesRedexesOn_univ.mpr aliased_typesRedexes)
       aliased_onObjects (suppliesChoices_of_labels (labelsOf_supplied _)) computed (Set.mem_univ [])
@@ -186,30 +173,25 @@ theorem aliased_compiled : ∃ program, clausesOf aliasedLanguage (labelsOf alia
   exact ⟨program, computed, compiled,
     (compiled aObject (placeRow [] termSort bTerm)).mpr
       ⟨bObject, rfl,
-        (.inr (.inl alias_step) : ObjectMove RelationEnv.empty aliasedLanguage [] termSort aObject bObject)⟩,
+        (.inr (.inl alias_step) : ObjectMove RelationEnv.empty aliased [] termSort aObject bObject)⟩,
     (compiled bObject (placeRow [] termSort cTerm)).mpr
-      ⟨cObject, rfl, (.inl fire_step : ObjectMove RelationEnv.empty aliasedLanguage [] termSort bObject cObject)⟩⟩
+      ⟨cObject, rfl, (.inl fire_step : ObjectMove RelationEnv.empty aliased [] termSort bObject cObject)⟩⟩
 
 /-- **Positive.** `A` reaches `C` in the sorted GSLT of the presentation modulo its equations: `A` is equivalent to
 `B`, which steps to `C`. -/
 theorem aliased_reaches : ∃ u, Relation.ReflTransGen
-      (objectGSLT (engineBasePremises RelationEnv.empty) aliasedLanguage [] termSort).Step aObject u ∧
-    (objectEquations (engineBasePremises RelationEnv.empty) aliasedLanguage [] termSort).r u cObject := by
-  have first : ObjectMove RelationEnv.empty aliasedLanguage [] termSort aObject bObject := Or.inr (Or.inl alias_step)
-  have second : ObjectMove RelationEnv.empty aliasedLanguage [] termSort bObject cObject := Or.inl fire_step
-  have path : Relation.ReflTransGen (ObjectMove RelationEnv.empty aliasedLanguage [] termSort) aObject cObject :=
+      (objectGSLT (engineBasePremises RelationEnv.empty) aliased [] termSort).Step aObject u ∧
+    (objectEquations (engineBasePremises RelationEnv.empty) aliased [] termSort).r u cObject := by
+  have first : ObjectMove RelationEnv.empty aliased [] termSort aObject bObject := Or.inr (Or.inl alias_step)
+  have second : ObjectMove RelationEnv.empty aliased [] termSort bObject cObject := Or.inl fire_step
+  have path : Relation.ReflTransGen (ObjectMove RelationEnv.empty aliased [] termSort) aObject cObject :=
     (Relation.ReflTransGen.single first).tail second
   exact objectMoves_iff.mp path
 
 /-! ## ρ: a bare-variable side read only at its sort -/
 
-/-- The authored ρ-calculus presentation, quoted. -/
-def rhoLanguage : LanguageDef := module_language_view% RhoCalc.language.toOption
-
-theorem rhoLanguage_loaded : RhoCalc.language.toOption = some rhoLanguage := by decide +kernel
-
 /-- ρ's equational presentation: its grammar, with the laws of `PPar`, and `QuoteDrop`. -/
-def rhoEquational : LanguageDef := { rhoLanguage with «rewrites» := [] }
+def rhoEquational : LanguageDef := { rho with «rewrites» := [] }
 
 def procSort : TypeExpr := .base "Proc"
 def nameSort : TypeExpr := .base "Name"
@@ -221,12 +203,12 @@ def quotedZero : Pattern := .apply "NQuote" [zeroProcess]
 def quotedDropName : Pattern := .apply "NQuote" [.apply "PDrop" [quotedZero]]
 
 /-- `@(*0)` is no term at any sort: `*` asks a name and `0` is a process. -/
-theorem quotedDrop_untyped {language : LanguageDef} (sameTerms : language.terms = rhoLanguage.terms)
+theorem quotedDrop_untyped {language : LanguageDef} (sameTerms : language.terms = rho.terms)
     (type : TypeExpr) : ¬ HasType language FreeTypeContext.empty [] quotedDrop type := by
   intro typed
   obtain ⟨quote, quoteMember, quoteLabel, -, -, quoteArguments⟩ := hasType_apply_inversion typed
   rw [sameTerms] at quoteMember
-  simp only [rhoLanguage, List.mem_cons, List.not_mem_nil, or_false] at quoteMember
+  simp only [rho, List.mem_cons, List.not_mem_nil, or_false] at quoteMember
   rcases quoteMember with rfl | rfl | rfl | rfl | rfl | rfl <;> simp at quoteLabel
   cases quoteArguments with
   | cons _ quoteExpected dropTyped _ =>
@@ -234,7 +216,7 @@ theorem quotedDrop_untyped {language : LanguageDef} (sameTerms : language.terms 
       subst quoteExpected
       obtain ⟨drop, dropMember, dropLabel, -, -, dropArguments⟩ := hasType_apply_inversion dropTyped
       rw [sameTerms] at dropMember
-      simp only [rhoLanguage, List.mem_cons, List.not_mem_nil, or_false] at dropMember
+      simp only [rho, List.mem_cons, List.not_mem_nil, or_false] at dropMember
       rcases dropMember with rfl | rfl | rfl | rfl | rfl | rfl <;> simp at dropLabel
       cases dropArguments with
       | cons _ dropExpected zeroTyped _ =>
@@ -242,7 +224,7 @@ theorem quotedDrop_untyped {language : LanguageDef} (sameTerms : language.terms 
           subst dropExpected
           obtain ⟨zero, zeroMember, zeroLabel, -, zeroSort, -⟩ := hasType_apply_inversion zeroTyped
           rw [sameTerms] at zeroMember
-          simp only [rhoLanguage, List.mem_cons, List.not_mem_nil, or_false] at zeroMember
+          simp only [rho, List.mem_cons, List.not_mem_nil, or_false] at zeroMember
           rcases zeroMember with rfl | rfl | rfl | rfl | rfl | rfl <;> simp_all
 
 theorem rho_valid : rhoEquational.validate = [] := by decide_cbv
@@ -257,17 +239,17 @@ theorem rho_aligned : ReferenceProfile rhoEquational := by
 theorem rho_onObjects : EquationsOnObjects [] rhoEquational Set.univ Set.univ where
   aligned := by
     intro equation member _ orientation
-    simp only [rhoEquational, rhoLanguage, List.mem_singleton] at member
+    simp only [rhoEquational, rho, List.mem_singleton] at member
     subst member
     cases orientation <;> decide +kernel
   matchSorted := by
     intro equation member raw
-    simp only [rhoEquational, rhoLanguage, List.mem_singleton] at member
+    simp only [rhoEquational, rho, List.mem_singleton] at member
     subst member
     exact orientationsMatchSorted_of_premiseFree raw rfl (by decide +kernel) (by decide +kernel)
   steps := by
     intro equation member
-    simp only [rhoEquational, rhoLanguage, List.mem_singleton] at member
+    simp only [rhoEquational, rho, List.mem_singleton] at member
     subst member
     exact orientationStepsIn_of_premiseFree rfl
   plain := by decide +kernel
@@ -347,55 +329,52 @@ theorem zero_stays_at_its_sort {program : List Clause}
 theory, which places a generator wherever one of its sides matches, relates the process `0` to `@(*0)`, a term of no
 sort. -/
 theorem quoteDrop_leaves_carrier :
-    EquationStep RelationEnv.empty rhoLanguage zeroProcess quotedDrop ∧
-      OpenPatternWellSorted rhoLanguage FreeTypeContext.empty [] procSort zeroProcess ∧
-      ∀ type, ¬ OpenPatternWellSorted rhoLanguage FreeTypeContext.empty [] type quotedDrop := by
-  have reverse : Mettapedia.OSLF.MeTTaIL.ReferenceStep.AuthoredEquation RelationEnv.empty rhoLanguage zeroProcess
-      (applyBindingsScoped (captureSitesOf (rhoLanguage.equations.head (by decide)).right
-        (rhoLanguage.equations.head (by decide)).premises) [("N", zeroProcess)] 0
-        (rhoLanguage.equations.head (by decide)).left) :=
+    EquationStep RelationEnv.empty rho zeroProcess quotedDrop ∧
+      OpenPatternWellSorted rho FreeTypeContext.empty [] procSort zeroProcess ∧
+      ∀ type, ¬ OpenPatternWellSorted rho FreeTypeContext.empty [] type quotedDrop := by
+  have reverse : Mettapedia.OSLF.MeTTaIL.ReferenceStep.AuthoredEquation RelationEnv.empty rho zeroProcess
+      (applyBindingsScoped (captureSitesOf (rho.equations.head (by decide)).right
+        (rho.equations.head (by decide)).premises) [("N", zeroProcess)] 0
+        (rho.equations.head (by decide)).left) :=
     .reverse (List.head_mem _) (by decide) (by decide +kernel) (.nil _)
-  have instantiated : applyBindingsScoped (captureSitesOf (rhoLanguage.equations.head (by decide)).right
-      (rhoLanguage.equations.head (by decide)).premises) [("N", zeroProcess)] 0
-      (rhoLanguage.equations.head (by decide)).left = quotedDrop := by decide +kernel
+  have instantiated : applyBindingsScoped (captureSitesOf (rho.equations.head (by decide)).right
+      (rho.equations.head (by decide)).premises) [("N", zeroProcess)] 0
+      (rho.equations.head (by decide)).left = quotedDrop := by decide +kernel
   rw [instantiated] at reverse
   exact ⟨.inContext .hole (.inl reverse), checkOpenPatternWellSorted_sound (by decide +kernel),
     fun type object => quotedDrop_untyped rfl type object.1⟩
 
 /-! ## UnivAlg -/
 
-/-- The authored universal-algebra tower, quoted. -/
-def univAlgLanguage : LanguageDef := module_language_view% UnivAlg.language.toOption
-
 def elemSort : TypeExpr := .base "Elem"
 
 /-- The variables of an equation's sides, each at the sort `Elem`. -/
 def elemContext (equation : Equation) : List (String × TypeExpr) :=
-  ((equation.left.schemaVariables ++ equation.right.schemaVariables).eraseDups).map fun schemaName =>
+  ((equation.left.freeFvarNames ++ equation.right.freeFvarNames).eraseDups).map fun schemaName =>
     (schemaName, elemSort)
 
 /-- **The authored equations declare no sort, and their variables are sorted by their positions**: each at the one
 sort `Elem`, the parameter sort of every operation of the tower. -/
-theorem univAlg_inferred : ∀ e ∈ univAlgLanguage.equations, e.typeContext = elemContext e := by decide +kernel
+theorem univAlg_inferred : ∀ e ∈ univAlg.equations, e.typeContext = elemContext e := by decide +kernel
 
 /-- **Every authored equation is typed**, at its one sort `Elem`. -/
-theorem univAlg_typed : ∀ e ∈ univAlgLanguage.equations,
-    EquationSorts.equationSorts univAlgLanguage e = some [elemSort] := by decide +kernel
+theorem univAlg_typed : ∀ e ∈ univAlg.equations,
+    EquationSorts.equationSorts univAlg e = some [elemSort] := by decide +kernel
 
-theorem univAlg_valid : univAlgLanguage.validate = [] := by decide_cbv
+theorem univAlg_valid : univAlg.validate = [] := by decide_cbv
 
-theorem univAlg_choice : CollectionChoiceDeterministic univAlgLanguage :=
+theorem univAlg_choice : CollectionChoiceDeterministic univAlg :=
   collectionChoiceDeterministic_of_check (by decide +kernel)
 
-theorem univAlg_aligned : ReferenceProfile univAlgLanguage := by
+theorem univAlg_aligned : ReferenceProfile univAlg := by
   unfold ReferenceProfile
   decide +kernel
 
-theorem univAlg_premiseFree : ∀ e ∈ univAlgLanguage.equations, e.premises = [] := by
-  have empty : ∀ e ∈ univAlgLanguage.equations, e.premises.isEmpty = true := by decide +kernel
+theorem univAlg_premiseFree : ∀ e ∈ univAlg.equations, e.premises = [] := by
+  have empty : ∀ e ∈ univAlg.equations, e.premises.isEmpty = true := by decide +kernel
   exact fun e member => List.isEmpty_iff.mp (empty e member)
 
-theorem univAlg_onObjects : EquationsOnObjects [] univAlgLanguage Set.univ Set.univ where
+theorem univAlg_onObjects : EquationsOnObjects [] univAlg Set.univ Set.univ where
   aligned := by
     intro equation member _ orientation
     revert equation
@@ -413,25 +392,25 @@ theorem univAlg_onObjects : EquationsOnObjects [] univAlgLanguage Set.univ Set.u
 def multOneOne : Pattern := .apply "Mult" [.apply "One" [], .apply "One" []]
 def oneTerm : Pattern := .apply "One" []
 
-theorem multOneOne_object : OpenPatternWellSorted univAlgLanguage FreeTypeContext.empty [] elemSort multOneOne :=
+theorem multOneOne_object : OpenPatternWellSorted univAlg FreeTypeContext.empty [] elemSort multOneOne :=
   checkOpenPatternWellSorted_sound (by decide +kernel)
 
-theorem oneTerm_object : OpenPatternWellSorted univAlgLanguage FreeTypeContext.empty [] elemSort oneTerm :=
+theorem oneTerm_object : OpenPatternWellSorted univAlg FreeTypeContext.empty [] elemSort oneTerm :=
   checkOpenPatternWellSorted_sound (by decide +kernel)
 
 /-- **Positive: the authored UnivAlg, sorted by positions.** At the sort `Elem`, the compiled relation of the authored
 module, which declares no sort for any variable, relates `Mult(1, 1)` to `1` by `Mult x One = x`, whose side `x` is a
 bare variable. -/
-theorem univAlg_absorbs_one : ∃ program, clausesOf univAlgLanguage (labelsOf univAlgLanguage) = .ok program ∧
-    Derives (premiseRelations RelationEnv.empty univAlgLanguage) program equationRelation
+theorem univAlg_absorbs_one : ∃ program, clausesOf univAlg (labelsOf univAlg) = .ok program ∧
+    Derives (premiseRelations RelationEnv.empty univAlg) program equationRelation
       (placeRow [] elemSort multOneOne) (encode oneTerm) := by
-  obtain ⟨program, computed⟩ : ∃ program, clausesOf univAlgLanguage (labelsOf univAlgLanguage) = .ok program :=
+  obtain ⟨program, computed⟩ : ∃ program, clausesOf univAlg (labelsOf univAlg) = .ok program :=
     ⟨_, rfl⟩
   obtain ⟨rules, equationClauses, dataClauses, -⟩ := clausesOf_spec computed
-  have step : SortedEquationContextStep (engineBasePremises RelationEnv.empty) univAlgLanguage [] elemSort
+  have step : SortedEquationContextStep (engineBasePremises RelationEnv.empty) univAlg [] elemSort
       multOneOne oneTerm :=
     .inContext .hole (.here multOneOne_object.1) (representationCompatible_apply "Mult" "One" _ _)
-      (.inl ⟨0, .oriented (equation := univAlgLanguage.equations[5]'(by decide)) (orientation := .forward)
+      (.inl ⟨0, .oriented (equation := univAlg.equations[5]'(by decide)) (orientation := .forward)
         (scope := BinderScope.empty)
         (initialBindings := [("x", oneTerm)]) (finalBindings := [("x", oneTerm)]) (List.getElem_mem _) rfl
         multOneOne_object (by decide +kernel) (.nil _) (ruleTyping_of_check (by decide +kernel))
@@ -652,5 +631,3 @@ end Mettapedia.GSLT.Compilation.Uniform.TypedEquationsControls
 #print axioms Mettapedia.GSLT.Compilation.Uniform.TypedEquations.objectMoves_iff
 #print axioms Mettapedia.GSLT.Compilation.Uniform.TypedEquations.compiledReach_iff
 #print axioms Mettapedia.GSLT.Compilation.Uniform.TypedEquations.compiledReach_rows
-#print axioms Mettapedia.GSLT.Compilation.Uniform.TypedEquations.onObjects_of_readPlainly
-#print axioms Mettapedia.GSLT.Compilation.Uniform.TypedEquations.suppliesChoices_of_readPlainly

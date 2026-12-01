@@ -189,7 +189,7 @@ theorem substituteAt_eq_of_inputsAgreeOn
       apply inductionHypothesis argument membership
       intro name nameMembership
       apply agree name
-      simp only [Pattern.freeFvarNames, List.mem_flatMap]
+      simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.mem_flatMap]
       exact ⟨argument, membership, nameMembership⟩
   | hlambda binder body inductionHypothesis =>
       simp only [substituteAt]
@@ -224,7 +224,7 @@ theorem substituteAt_eq_of_inputsAgreeOn
       apply inductionHypothesis element membership
       intro name nameMembership
       apply agree name
-      simp only [Pattern.freeFvarNames, List.mem_append,
+      simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.mem_append,
         List.mem_flatMap]
       exact Or.inl ⟨element, membership, nameMembership⟩
 

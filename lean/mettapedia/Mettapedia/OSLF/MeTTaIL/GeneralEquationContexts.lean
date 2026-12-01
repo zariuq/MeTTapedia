@@ -52,8 +52,8 @@ theorem fill_support_sources (context : OneHoleContext) (source target : Pattern
   induction context with
   | hole => exact ⟨fun _ member => Or.inr member, fun _ member => Or.inr member, fun _ member => Or.inr member⟩
   | apply label before inner after ih =>
-      simp only [OneHoleContext.fill, constructors, Pattern.freeFvarNames, arities,
-        List.flatMap_append, List.flatMap_cons, List.mem_cons, List.mem_append] at *
+      simp only [OneHoleContext.fill, constructors, Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap,
+        arities, List.flatMap_append, List.flatMap_cons, List.mem_cons, List.mem_append] at *
       refine ⟨?_, ?_, ?_⟩
       · intro label member
         have available := ih.1 label
@@ -102,8 +102,8 @@ theorem fill_support_sources (context : OneHoleContext) (source target : Pattern
         have available := ih.2.2 arity
         tauto
   | collection kind before inner after rest ih =>
-      simp only [OneHoleContext.fill, constructors, Pattern.freeFvarNames, arities,
-        List.flatMap_append, List.flatMap_cons, List.mem_append] at *
+      simp only [OneHoleContext.fill, constructors, Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap,
+        arities, List.flatMap_append, List.flatMap_cons, List.mem_append] at *
       refine ⟨?_, ?_, ?_⟩
       · intro label member
         have available := ih.1 label
@@ -122,8 +122,8 @@ theorem fill_contains_source (context : OneHoleContext) (source : Pattern) :
   induction context with
   | hole => exact ⟨fun _ member => member, fun _ member => member, fun _ member => member⟩
   | apply label before inner after ih =>
-      simp only [OneHoleContext.fill, constructors, Pattern.freeFvarNames, arities,
-        List.flatMap_append, List.flatMap_cons, List.mem_cons, List.mem_append] at *
+      simp only [OneHoleContext.fill, constructors, Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap,
+        arities, List.flatMap_append, List.flatMap_cons, List.mem_cons, List.mem_append] at *
       aesop
   | lambda display inner ih => simpa only [OneHoleContext.fill, constructors, Pattern.freeFvarNames, arities] using ih
   | multiLambda arity display inner ih =>
@@ -136,8 +136,8 @@ theorem fill_contains_source (context : OneHoleContext) (source : Pattern) :
       simp only [OneHoleContext.fill, constructors, Pattern.freeFvarNames, arities, List.mem_append] at *
       aesop
   | collection kind before inner after rest ih =>
-      simp only [OneHoleContext.fill, constructors, Pattern.freeFvarNames, arities,
-        List.flatMap_append, List.flatMap_cons, List.mem_append] at *
+      simp only [OneHoleContext.fill, constructors, Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap,
+        arities, List.flatMap_append, List.flatMap_cons, List.mem_append] at *
       aesop
 
 theorem supported_redex {alphabet : Alphabet} {context : OneHoleContext} {source : Pattern}

@@ -99,11 +99,6 @@ open Mettapedia.GSLT.LanguageDef.SchemaSortInference
 open Mettapedia.GSLT.LanguageDef.ModuleSource.BareCollectionSpelling (writtenLanguage)
 open scoped Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
 
-private instance : DecidableEq LanguageDef := fun first second => by
-  cases first
-  cases second
-  exact decidable_of_iff' _ (Iff.of_eq (LanguageDef.mk.injEq _ _ _ _ _ _ _ _ _ _))
-
 def natSort : TypeExpr := .base "Nat"
 def intSort : TypeExpr := .base "Int"
 def tickSort : TypeExpr := .base "Tick"
@@ -201,7 +196,7 @@ theorem premiseSorts_loaded : PremiseSorts.language.toOption = some premiseSorts
 def settle : RewriteRule := premiseSorts.rewrites[1]'(by decide +kernel)
 
 /-- `y` is no variable of either side of `Settle`. -/
-theorem settle_sides : "y" ∉ settle.left.schemaVariables ++ settle.right.schemaVariables := by decide +kernel
+theorem settle_sides : "y" ∉ settle.left.freeFvarNames ++ settle.right.freeFvarNames := by decide +kernel
 
 /-- **Positive: the premise sorts `y`**, at the sort of its source `x`. -/
 theorem premiseSorts_inferred :

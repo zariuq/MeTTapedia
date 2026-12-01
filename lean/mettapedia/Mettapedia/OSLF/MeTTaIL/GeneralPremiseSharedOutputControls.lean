@@ -231,13 +231,12 @@ def unsafeLanguage : LanguageDef := {language with rewrites := [unsafeRule]}
 def unsafeSnapshot : Snapshot := {snapshot with language := unsafeLanguage}
 
 theorem empty_capable_output_cannot_supply_required_binding :
-    (GeneralExecutionTotalAdmission.compile unsafeSnapshot permissions).complete = false := by cbv
+    (GeneralExecutionTotalAdmission.compile unsafeSnapshot permissions).complete = false := by decide +kernel
 
 theorem unsafe_rule_retains_actual_flow_obligation :
     GeneralExecutionAdmission.Obligation.rulePremises 0 ∈
       (GeneralExecutionAdmission.compile unsafeSnapshot permissions).obligations := by
-  cbv
-  exact List.mem_cons_of_mem _ List.mem_cons_self
+  decide +kernel
 
 theorem actual_compiler_executes_shared_output_origins :
     (run (GeneralPlanEnvironment.environment plan) (rootGoal [zero, zero]) 400
@@ -2177,7 +2176,7 @@ theorem nested_ordinary_to_scoped :
         0 .left [] 0 [] nestedRule.left nestedTarget final ∧ ScopedCompatible 0 nestedBindings final := by
   apply binderFree_scoped_of_matchRel nested_schema_binderFree (NameCoherent.left nestedRule)
   · intro name occurs
-    simp only [nestedRule,Pattern.freeFvarNames,List.flatMap_cons,List.flatMap_nil,
+    simp only [nestedRule,Pattern.freeFvarNames,Pattern.freeFvarNamesList_eq_flatMap,List.flatMap_cons,List.flatMap_nil,
       List.append_nil,Option.toList_some,List.mem_append,List.mem_cons,
       List.not_mem_nil,or_false] at occurs
     rcases occurs with ((rfl | rfl) | rfl) | rfl <;> cbv
@@ -3550,7 +3549,7 @@ theorem abstract_body_open : OpenPatternWellSorted abstractLanguage abstractFree
 
 theorem abstract_capture_bound : BoundNames abstractAssignment abstractRule.right.freeFvarNames := by
   intro name member
-  have same : name = "rest" := by simpa only [abstractRule,Pattern.freeFvarNames,List.flatMap_nil,List.nil_append,
+  have same : name = "rest" := by simpa only [abstractRule,Pattern.freeFvarNames,Pattern.freeFvarNamesList,List.nil_append,
     Option.toList_some,List.mem_singleton] using member
   subst name
   exact ⟨rootValue 0 (.fvar "abstract-bag"),rfl⟩

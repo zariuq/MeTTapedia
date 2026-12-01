@@ -1,0 +1,629 @@
+-- MeTTaCore: operational semantics, typing syntax, and purity/determinism classifier for the
+-- executable programming core of MeTTa, parameterized over KernelPrim.Prim as a GSLT vertex.
+--
+-- Semantics:
+--   * Expressions evaluate to a list of values (MVals): singleton for deterministic functions,
+--     empty for (empty), multi-element for (superpose ...) or overlapping equations.
+--   * Pattern matching (mc.match) enforces consistent bindings for repeated variables.
+--   * A call (f a0 ... ak) evaluates its arguments left-to-right (lifting over MVals), then tries
+--     all matching (= (f p0 ... pk) rhs) equations in the program; if none match, it remains as
+--     a constructor value (f v0 ... vk).
+--   * Purity / determinism (mc.prog-det) separates pure deterministic programs (mdet.det -> Lean
+--     A -> B), pure nondeterministic programs (mdet.nondet -> Lean A -> List B), and host/space
+--     effectful programs (mdet.impure -> refused by pure Lean reflection).
+import "KernelPrim.module" as prim
+
+Module MeTTaCore {
+  -- Pure syntax + classifier signature of MeTTaCore (zero rewrite rules, for lightweight functor inclusion).
+  Theory Syntax(p: prim.Prim) {
+    p
+    Types {
+      MNat; MNats; MPrim; MAtom; MAtoms; MCase; MCases;
+      MType; MTypes; MCtor; MCtors; MDecl; MProg; MDet;
+    }
+    Terms {
+      "mn.small". k:Nat |- "mn.small" k : MNat;
+      "mn.digit". q:MNat, d:Nat |- "mn.digit" q d : MNat;
+      "mns.nil". |- "mns.nil" : MNats;
+      "mns.cons". v:Nat, rest:MNats |- "mns.cons" v rest : MNats;
+      "mp.add". |- "mp.add" : MPrim;
+      "mp.sub". |- "mp.sub" : MPrim;
+      "mp.mul". |- "mp.mul" : MPrim;
+      "mp.eq". |- "mp.eq" : MPrim;
+      "mp.lt". |- "mp.lt" : MPrim;
+      "mp.le". |- "mp.le" : MPrim;
+      "mp.and". |- "mp.and" : MPrim;
+      "mp.or". |- "mp.or" : MPrim;
+      "mp.not". |- "mp.not" : MPrim;
+      "ma.sym". nm:Name |- "ma.sym" nm : MAtom;
+      "ma.var". id:Nat |- "ma.var" id : MAtom;
+      "ma.nat". n:Nat |- "ma.nat" n : MAtom;
+      "ma.bignat". n:MNat |- "ma.bignat" n : MAtom;
+      "ma.str". s:Name |- "ma.str" s : MAtom;
+      "ma.bool". b:Bool |- "ma.bool" b : MAtom;
+      "ma.unit". |- "ma.unit" : MAtom;
+      "ma.call". hd:MAtom, args:MAtoms |- "ma.call" hd args : MAtom;
+      "ma.let". v:Nat, rhs:MAtom, body:MAtom |- "ma.let" v rhs body : MAtom;
+      "ma.if". c:MAtom, th:MAtom, el:MAtom |- "ma.if" c th el : MAtom;
+      "ma.case". sc:MAtom, bs:MCases |- "ma.case" sc bs : MAtom;
+      "ma.lam". v:Nat, body:MAtom |- "ma.lam" v body : MAtom;
+      "ma.mlam". vs:MNats, body:MAtom |- "ma.mlam" vs body : MAtom;
+      "ma.ap". f:MAtom, a:MAtom |- "ma.ap" f a : MAtom;
+      "ma.prim". op:MPrim, args:MAtoms |- "ma.prim" op args : MAtom;
+      "ma.superpose". alts:MAtoms |- "ma.superpose" alts : MAtom;
+      "ma.empty". |- "ma.empty" : MAtom;
+      "ma.effect". nm:Name, args:MAtoms |- "ma.effect" nm args : MAtom;
+      "mas.nil". |- "mas.nil" : MAtoms;
+      "mas.cons". x:MAtom, xs:MAtoms |- "mas.cons" x xs : MAtoms;
+      "mcase.br". pat:MAtom, rhs:MAtom |- "mcase.br" pat rhs : MCase;
+      "mcases.nil". |- "mcases.nil" : MCases;
+      "mcases.cons". c:MCase, cs:MCases |- "mcases.cons" c cs : MCases;
+      "mt.atom". |- "mt.atom" : MType;
+      "mt.nat". |- "mt.nat" : MType;
+      "mt.str". |- "mt.str" : MType;
+      "mt.bool". |- "mt.bool" : MType;
+      "mt.unit". |- "mt.unit" : MType;
+      "mt.var". i:Nat |- "mt.var" i : MType;
+      "mt.con". nm:Name, args:MTypes |- "mt.con" nm args : MType;
+      "mt.arr". a:MType, b:MType |- "mt.arr" a b : MType;
+      "mt.list". a:MType |- "mt.list" a : MType;
+      "mts.nil". |- "mts.nil" : MTypes;
+      "mts.cons". t:MType, ts:MTypes |- "mts.cons" t ts : MTypes;
+      "mc.ctor". nm:Name, fields:MTypes |- "mc.ctor" nm fields : MCtor;
+      "mcs.nil". |- "mcs.nil" : MCtors;
+      "mcs.cons". c:MCtor, cs:MCtors |- "mcs.cons" c cs : MCtors;
+      "md.data". nm:Name, nparams:Nat, ctors:MCtors |- "md.data" nm nparams ctors : MDecl;
+      "md.type". nm:Name, tp:MType |- "md.type" nm tp : MDecl;
+      "md.eq". hd:Name, pats:MAtoms, rhs:MAtom |- "md.eq" hd pats rhs : MDecl;
+      "md.eval". expr:MAtom |- "md.eval" expr : MDecl;
+      "mp.nil". |- "mp.nil" : MProg;
+      "mp.cons". d:MDecl, rest:MProg |- "mp.cons" d rest : MProg;
+      "mdet.det". |- "mdet.det" : MDet;
+      "mdet.nondet". |- "mdet.nondet" : MDet;
+      "mdet.impure". |- "mdet.impure" : MDet;
+      "mc.expr-det". e:MAtom |- "mc.expr-det" e : MDet;
+      "mc.prog-det". p:MProg |- "mc.prog-det" p : MDet;
+    }
+  }
+
+  Theory Core(p: prim.Prim) {
+    p
+    Types {
+      MNat; MNats; MPrim; MAtom; MAtoms; MCase; MCases;
+      MType; MTypes; MCtor; MCtors; MDecl; MProg;
+      MBind; MSubst; MOptSubst; MOptAtom;
+      MVals; MAtomLists; MEvalRes; MDet;
+    }
+    Terms {
+      -- ── extra arithmetic on KernelPrim.Nat ────────────────────────────────────────────────────
+      "nat.sub". a:Nat, b:Nat |- "nat.sub" a b : Nat;
+      "nat.mul". a:Nat, b:Nat |- "nat.mul" a b : Nat;
+
+      -- ── arbitrary-precision decimal naturals & parameter lists ────────────────────────────────
+      "mn.small". k:Nat |- "mn.small" k : MNat;
+      "mn.digit". q:MNat, d:Nat |- "mn.digit" q d : MNat;
+      "mnat.eq". a:MNat, b:MNat |- "mnat.eq" a b : Bool;
+      "mns.nil". |- "mns.nil" : MNats;
+      "mns.cons". v:Nat, rest:MNats |- "mns.cons" v rest : MNats;
+      "mc.nats-eq". a:MNats, b:MNats |- "mc.nats-eq" a b : Bool;
+      "mc.drop-vars". s:MSubst, vs:MNats |- "mc.drop-vars" s vs : MSubst;
+      "mc.bind-args". vs:MNats, args:MAtoms |- "mc.bind-args" vs args : MOptSubst;
+      "mc.bind-args-step". v:Nat, a:MAtom, os:MOptSubst |- "mc.bind-args-step" v a os : MOptSubst;
+      "mc.eval-call-mlam". p:MProg, f:Nat, vs:MNats, b:MAtom, args:MAtoms, os:MOptSubst |- "mc.eval-call-mlam" p f vs b args os : MVals;
+
+      -- ── pure builtin primitives ───────────────────────────────────────────────────────────────
+      "mp.add". |- "mp.add" : MPrim;
+      "mp.sub". |- "mp.sub" : MPrim;
+      "mp.mul". |- "mp.mul" : MPrim;
+      "mp.eq". |- "mp.eq" : MPrim;
+      "mp.lt". |- "mp.lt" : MPrim;
+      "mp.le". |- "mp.le" : MPrim;
+      "mp.and". |- "mp.and" : MPrim;
+      "mp.or". |- "mp.or" : MPrim;
+      "mp.not". |- "mp.not" : MPrim;
+
+      -- ── MeTTa expressions and values ──────────────────────────────────────────────────────────
+      "ma.sym". nm:Name |- "ma.sym" nm : MAtom;
+      "ma.var". id:Nat |- "ma.var" id : MAtom;
+      "ma.nat". n:Nat |- "ma.nat" n : MAtom;
+      "ma.bignat". n:MNat |- "ma.bignat" n : MAtom;
+      "ma.str". s:Name |- "ma.str" s : MAtom;
+      "ma.bool". b:Bool |- "ma.bool" b : MAtom;
+      "ma.unit". |- "ma.unit" : MAtom;
+      "ma.call". hd:MAtom, args:MAtoms |- "ma.call" hd args : MAtom;
+      "ma.let". v:Nat, rhs:MAtom, body:MAtom |- "ma.let" v rhs body : MAtom;
+      "ma.if". c:MAtom, th:MAtom, el:MAtom |- "ma.if" c th el : MAtom;
+      "ma.case". sc:MAtom, bs:MCases |- "ma.case" sc bs : MAtom;
+      "ma.lam". v:Nat, body:MAtom |- "ma.lam" v body : MAtom;
+      "ma.mlam". vs:MNats, body:MAtom |- "ma.mlam" vs body : MAtom;
+      "ma.ap". f:MAtom, a:MAtom |- "ma.ap" f a : MAtom;
+      "ma.prim". op:MPrim, args:MAtoms |- "ma.prim" op args : MAtom;
+      "ma.superpose". alts:MAtoms |- "ma.superpose" alts : MAtom;
+      "ma.empty". |- "ma.empty" : MAtom;
+      "ma.effect". nm:Name, args:MAtoms |- "ma.effect" nm args : MAtom;
+      "mas.nil". |- "mas.nil" : MAtoms;
+      "mas.cons". x:MAtom, xs:MAtoms |- "mas.cons" x xs : MAtoms;
+      "mcase.br". pat:MAtom, rhs:MAtom |- "mcase.br" pat rhs : MCase;
+      "mcases.nil". |- "mcases.nil" : MCases;
+      "mcases.cons". c:MCase, cs:MCases |- "mcases.cons" c cs : MCases;
+
+      -- ── MeTTa types and declarations ──────────────────────────────────────────────────────────
+      "mt.atom". |- "mt.atom" : MType;
+      "mt.nat". |- "mt.nat" : MType;
+      "mt.str". |- "mt.str" : MType;
+      "mt.bool". |- "mt.bool" : MType;
+      "mt.unit". |- "mt.unit" : MType;
+      "mt.var". i:Nat |- "mt.var" i : MType;
+      "mt.con". nm:Name, args:MTypes |- "mt.con" nm args : MType;
+      "mt.arr". a:MType, b:MType |- "mt.arr" a b : MType;
+      "mt.list". a:MType |- "mt.list" a : MType;
+      "mts.nil". |- "mts.nil" : MTypes;
+      "mts.cons". t:MType, ts:MTypes |- "mts.cons" t ts : MTypes;
+      "mc.ctor". nm:Name, fields:MTypes |- "mc.ctor" nm fields : MCtor;
+      "mcs.nil". |- "mcs.nil" : MCtors;
+      "mcs.cons". c:MCtor, cs:MCtors |- "mcs.cons" c cs : MCtors;
+      "md.data". nm:Name, nparams:Nat, ctors:MCtors |- "md.data" nm nparams ctors : MDecl;
+      "md.type". nm:Name, tp:MType |- "md.type" nm tp : MDecl;
+      "md.eq". hd:Name, pats:MAtoms, rhs:MAtom |- "md.eq" hd pats rhs : MDecl;
+      "md.eval". expr:MAtom |- "md.eval" expr : MDecl;
+      "mp.nil". |- "mp.nil" : MProg;
+      "mp.cons". d:MDecl, rest:MProg |- "mp.cons" d rest : MProg;
+
+      -- ── substitutions, evaluation results, and determinism classification ─────────────────────
+      "mb.bind". v:Nat, val:MAtom |- "mb.bind" v val : MBind;
+      "ms.nil". |- "ms.nil" : MSubst;
+      "ms.cons". b:MBind, rest:MSubst |- "ms.cons" b rest : MSubst;
+      "mos.none". |- "mos.none" : MOptSubst;
+      "mos.some". s:MSubst |- "mos.some" s : MOptSubst;
+      "moa.none". |- "moa.none" : MOptAtom;
+      "moa.some". a:MAtom |- "moa.some" a : MOptAtom;
+      "mvs.nil". |- "mvs.nil" : MVals;
+      "mvs.cons". v:MAtom, rest:MVals |- "mvs.cons" v rest : MVals;
+      "mals.nil". |- "mals.nil" : MAtomLists;
+      "mals.cons". xs:MAtoms, rest:MAtomLists |- "mals.cons" xs rest : MAtomLists;
+      "mer.res". matched:Bool, vals:MVals |- "mer.res" matched vals : MEvalRes;
+      "mdet.det". |- "mdet.det" : MDet;
+      "mdet.nondet". |- "mdet.nondet" : MDet;
+      "mdet.impure". |- "mdet.impure" : MDet;
+
+      -- ── judgments ─────────────────────────────────────────────────────────────────────────────
+      "mc.prim-tag". a:MPrim |- "mc.prim-tag" a : Nat;
+      "mc.atom-tag". a:MAtom |- "mc.atom-tag" a : Nat;
+      "mc.atom-eq". a:MAtom, b:MAtom |- "mc.atom-eq" a b : Bool;
+      "mc.atom-eq-same". eq:Bool, a:MAtom, b:MAtom |- "mc.atom-eq-same" eq a b : Bool;
+      "mc.atoms-eq". xs:MAtoms, ys:MAtoms |- "mc.atoms-eq" xs ys : Bool;
+      "mc.prim-eq". a:MPrim, b:MPrim |- "mc.prim-eq" a b : Bool;
+      "mc.bool-eq". a:Bool, b:Bool |- "mc.bool-eq" a b : Bool;
+      "mc.cases-eq". a:MCases, b:MCases |- "mc.cases-eq" a b : Bool;
+
+      "mc.lookup". s:MSubst, v:Nat |- "mc.lookup" s v : MOptAtom;
+      "mc.lookup-eq". b:Bool, val:MAtom, rest:MSubst, v:Nat |- "mc.lookup-eq" b val rest v : MOptAtom;
+      "mc.match". pat:MAtom, val:MAtom, s:MSubst |- "mc.match" pat val s : MOptSubst;
+      "mc.match-var". v:Nat, val:MAtom, s:MSubst, oa:MOptAtom |- "mc.match-var" v val s oa : MOptSubst;
+      "mc.match-check". b:Bool, s:MSubst |- "mc.match-check" b s : MOptSubst;
+      "mc.match-opt". pat:MAtom, val:MAtom, os:MOptSubst |- "mc.match-opt" pat val os : MOptSubst;
+      "mc.match-list". pats:MAtoms, vals:MAtoms, os:MOptSubst |- "mc.match-list" pats vals os : MOptSubst;
+
+      "mc.subst". s:MSubst, e:MAtom |- "mc.subst" s e : MAtom;
+      "mc.subst-var". v:Nat, oa:MOptAtom |- "mc.subst-var" v oa : MAtom;
+      "mc.subst-list". s:MSubst, xs:MAtoms |- "mc.subst-list" s xs : MAtoms;
+      "mc.subst-cases". s:MSubst, cs:MCases |- "mc.subst-cases" s cs : MCases;
+      "mc.drop-var". s:MSubst, v:Nat |- "mc.drop-var" s v : MSubst;
+      "mc.drop-var-eq". b:Bool, hd:MBind, rest:MSubst, v:Nat |- "mc.drop-var-eq" b hd rest v : MSubst;
+      "mc.drop-pat". s:MSubst, pat:MAtom |- "mc.drop-pat" s pat : MSubst;
+      "mc.drop-pat-list". s:MSubst, pats:MAtoms |- "mc.drop-pat-list" s pats : MSubst;
+
+      "mc.vals-append". xs:MVals, ys:MVals |- "mc.vals-append" xs ys : MVals;
+      "mc.atoms-append". xs:MAtoms, ys:MAtoms |- "mc.atoms-append" xs ys : MAtoms;
+      "mc.mals-append". xs:MAtomLists, ys:MAtomLists |- "mc.mals-append" xs ys : MAtomLists;
+      "mc.cons-each". x:MAtom, xss:MAtomLists |- "mc.cons-each" x xss : MAtomLists;
+      "mc.cross-args". vs:MVals, xss:MAtomLists |- "mc.cross-args" vs xss : MAtomLists;
+
+      "mc.eval". p:MProg, fuel:Nat, e:MAtom |- "mc.eval" p fuel e : MVals;
+      "mc.eval-args". p:MProg, fuel:Nat, xs:MAtoms |- "mc.eval-args" p fuel xs : MAtomLists;
+      "mc.eval-superpose". p:MProg, fuel:Nat, alts:MAtoms |- "mc.eval-superpose" p fuel alts : MVals;
+      "mc.eval-let". p:MProg, fuel:Nat, v:Nat, vals:MVals, body:MAtom |- "mc.eval-let" p fuel v vals body : MVals;
+      "mc.eval-if". p:MProg, fuel:Nat, cvals:MVals, th:MAtom, el:MAtom |- "mc.eval-if" p fuel cvals th el : MVals;
+      "mc.eval-case-vals". p:MProg, fuel:Nat, vals:MVals, cs:MCases |- "mc.eval-case-vals" p fuel vals cs : MVals;
+      "mc.eval-case". p:MProg, fuel:Nat, val:MAtom, cs:MCases |- "mc.eval-case" p fuel val cs : MVals;
+      "mc.eval-case-try". p:MProg, fuel:Nat, val:MAtom, rhs:MAtom, rest:MCases, os:MOptSubst |- "mc.eval-case-try" p fuel val rhs rest os : MVals;
+      "mc.eval-ap-fs". p:MProg, fuel:Nat, fs:MVals, avs:MVals |- "mc.eval-ap-fs" p fuel fs avs : MVals;
+      "mc.eval-ap-one". p:MProg, fuel:Nat, f:MAtom, avs:MVals |- "mc.eval-ap-one" p fuel f avs : MVals;
+      "mc.eval-prim-list". op:MPrim, xss:MAtomLists |- "mc.eval-prim-list" op xss : MVals;
+      "mc.eval-prim". op:MPrim, args:MAtoms |- "mc.eval-prim" op args : MAtom;
+      "mc.cmp-lt". c:Cmp |- "mc.cmp-lt" c : Bool;
+      "mc.cmp-le". c:Cmp |- "mc.cmp-le" c : Bool;
+      "mc.eval-call-heads". p:MProg, fuel:Nat, hds:MVals, xss:MAtomLists |- "mc.eval-call-heads" p fuel hds xss : MVals;
+      "mc.eval-call-one". p:MProg, fuel:Nat, hd:MAtom, xss:MAtomLists |- "mc.eval-call-one" p fuel hd xss : MVals;
+      "mc.eval-call-sym". p:MProg, fuel:Nat, nm:Name, args:MAtoms |- "mc.eval-call-sym" p fuel nm args : MVals;
+      "mc.call-fallback". nm:Name, args:MAtoms, res:MEvalRes |- "mc.call-fallback" nm args res : MVals;
+      "mc.try-rules". full:MProg, cur:MProg, fuel:Nat, nm:Name, args:MAtoms |- "mc.try-rules" full cur fuel nm args : MEvalRes;
+      "mc.try-rule-name". b:Bool, full:MProg, rest:MProg, fuel:Nat, nm:Name, pats:MAtoms, rhs:MAtom, args:MAtoms |- "mc.try-rule-name" b full rest fuel nm pats rhs args : MEvalRes;
+      "mc.try-rule-match". full:MProg, rest:MProg, fuel:Nat, nm:Name, rhs:MAtom, args:MAtoms, os:MOptSubst |- "mc.try-rule-match" full rest fuel nm rhs args os : MEvalRes;
+      "mc.merge-res". vs:MVals, r:MEvalRes |- "mc.merge-res" vs r : MEvalRes;
+
+      -- determinism / purity classifier
+      "mc.det-join". a:MDet, b:MDet |- "mc.det-join" a b : MDet;
+      "mc.expr-det". e:MAtom |- "mc.expr-det" e : MDet;
+      "mc.atoms-det". xs:MAtoms |- "mc.atoms-det" xs : MDet;
+      "mc.cases-det". cs:MCases |- "mc.cases-det" cs : MDet;
+      "mc.prog-det". p:MProg |- "mc.prog-det" p : MDet;
+      "mc.prog-det-go". full:MProg, cur:MProg |- "mc.prog-det-go" full cur : MDet;
+      "mc.pats-overlap". xs:MAtoms, ys:MAtoms |- "mc.pats-overlap" xs ys : Bool;
+      "mc.pat-overlap". a:MAtom, b:MAtom |- "mc.pat-overlap" a b : Bool;
+      "mc.pat-overlap-var". isv:Bool, a:MAtom, b:MAtom |- "mc.pat-overlap-var" isv a b : Bool;
+      "mc.pat-overlap-same". same:Bool, a:MAtom, b:MAtom |- "mc.pat-overlap-same" same a b : Bool;
+      "mc.head-overlaps". nm:Name, pats:MAtoms, rest:MProg |- "mc.head-overlaps" nm pats rest : Bool;
+      "mc.head-overlaps-eq". b:Bool, nm:Name, p1:MAtoms, p2:MAtoms, rest:MProg |- "mc.head-overlaps-eq" b nm p1 p2 rest : Bool;
+      "mc.det-if-overlap". ov:Bool, d:MDet |- "mc.det-if-overlap" ov d : MDet;
+    }
+    Rewrites {
+      -- ── extra arithmetic on KernelPrim.Nat ────────────────────────────────────────────────────
+      "NAT-SUB-Z". a:Nat |- "nat.sub"(a, "nat.z"()) ~> a;
+      "NAT-SUB-ZS". b:Nat |- "nat.sub"("nat.z"(), "nat.s"(b)) ~> "nat.z"();
+      "NAT-SUB-SS". a:Nat, b:Nat, c:Nat | "nat.sub"(a, b) ~> c |- "nat.sub"("nat.s"(a), "nat.s"(b)) ~> c;
+      "NAT-MUL-Z". b:Nat |- "nat.mul"("nat.z"(), b) ~> "nat.z"();
+      "NAT-MUL-S". a:Nat, b:Nat, p:Nat, r:Nat | "nat.mul"(a, b) ~> p, "nat.add"(b, p) ~> r |- "nat.mul"("nat.s"(a), b) ~> r;
+      "MNAT-EQ-SS". a:Nat, b:Nat, q:Bool | "nat.eq"(a, b) ~> q |- "mnat.eq"("mn.small"(a), "mn.small"(b)) ~> q;
+      "MNAT-EQ-SD". a:Nat, qb:MNat, db:Nat |- "mnat.eq"("mn.small"(a), "mn.digit"(qb, db)) ~> "bool.f"();
+      "MNAT-EQ-DS". qa:MNat, da:Nat, b:Nat |- "mnat.eq"("mn.digit"(qa, da), "mn.small"(b)) ~> "bool.f"();
+      "MNAT-EQ-DD". qa:MNat, da:Nat, qb:MNat, db:Nat, q1:Bool, q2:Bool, q:Bool | "mnat.eq"(qa, qb) ~> q1, "nat.eq"(da, db) ~> q2, "bool.and"(q1, q2) ~> q |- "mnat.eq"("mn.digit"(qa, da), "mn.digit"(qb, db)) ~> q;
+
+      -- ── syntactic equality on atoms (also bindable via `equal` on interned MAtom) ─────────────
+      "BOOL-EQ-TT". |- "mc.bool-eq"("bool.t"(), "bool.t"()) ~> "bool.t"();
+      "BOOL-EQ-TF". |- "mc.bool-eq"("bool.t"(), "bool.f"()) ~> "bool.f"();
+      "BOOL-EQ-FT". |- "mc.bool-eq"("bool.f"(), "bool.t"()) ~> "bool.f"();
+      "BOOL-EQ-FF". |- "mc.bool-eq"("bool.f"(), "bool.f"()) ~> "bool.t"();
+      "PRIM-TAG-ADD". |- "mc.prim-tag"("mp.add"()) ~> "nat.z"();
+      "PRIM-TAG-SUB". |- "mc.prim-tag"("mp.sub"()) ~> "nat.s"("nat.z"());
+      "PRIM-TAG-MUL". |- "mc.prim-tag"("mp.mul"()) ~> "nat.s"("nat.s"("nat.z"()));
+      "PRIM-TAG-EQ". |- "mc.prim-tag"("mp.eq"()) ~> "nat.s"("nat.s"("nat.s"("nat.z"())));
+      "PRIM-TAG-LT". |- "mc.prim-tag"("mp.lt"()) ~> "nat.s"("nat.s"("nat.s"("nat.s"("nat.z"()))));
+      "PRIM-TAG-LE". |- "mc.prim-tag"("mp.le"()) ~> "nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.z"())))));
+      "PRIM-TAG-AND". |- "mc.prim-tag"("mp.and"()) ~> "nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.z"()))))));
+      "PRIM-TAG-OR". |- "mc.prim-tag"("mp.or"()) ~> "nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.z"())))))));
+      "PRIM-TAG-NOT". |- "mc.prim-tag"("mp.not"()) ~> "nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.z"()))))))));
+      "PRIM-EQ". a:MPrim, b:MPrim, t1:Nat, t2:Nat, q:Bool | "mc.prim-tag"(a) ~> t1, "mc.prim-tag"(b) ~> t2, "nat.eq"(t1, t2) ~> q |- "mc.prim-eq"(a, b) ~> q;
+
+      "ATOM-TAG-SYM". nm:Name |- "mc.atom-tag"("ma.sym"(nm)) ~> "nat.z"();
+      "ATOM-TAG-VAR". v:Nat |- "mc.atom-tag"("ma.var"(v)) ~> "nat.s"("nat.z"());
+      "ATOM-TAG-NAT". n:Nat |- "mc.atom-tag"("ma.nat"(n)) ~> "nat.s"("nat.s"("nat.z"()));
+      "ATOM-TAG-BIGNAT". n:MNat |- "mc.atom-tag"("ma.bignat"(n)) ~> "nat.s"("nat.s"("nat.s"("nat.z"())));
+      "ATOM-TAG-STR". s:Name |- "mc.atom-tag"("ma.str"(s)) ~> "nat.s"("nat.s"("nat.s"("nat.s"("nat.z"()))));
+      "ATOM-TAG-BOOL". b:Bool |- "mc.atom-tag"("ma.bool"(b)) ~> "nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.z"())))));
+      "ATOM-TAG-UNIT". |- "mc.atom-tag"("ma.unit"()) ~> "nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.z"()))))));
+      "ATOM-TAG-CALL". h:MAtom, xs:MAtoms |- "mc.atom-tag"("ma.call"(h, xs)) ~> "nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.z"())))))));
+      "ATOM-TAG-LET". v:Nat, r:MAtom, b:MAtom |- "mc.atom-tag"("ma.let"(v, r, b)) ~> "nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.z"()))))))));
+      "ATOM-TAG-IF". c:MAtom, t:MAtom, e:MAtom |- "mc.atom-tag"("ma.if"(c, t, e)) ~> "nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.z"())))))))));
+      "ATOM-TAG-CASE". s:MAtom, cs:MCases |- "mc.atom-tag"("ma.case"(s, cs)) ~> "nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.z"()))))))))));
+      "ATOM-TAG-LAM". v:Nat, b:MAtom |- "mc.atom-tag"("ma.lam"(v, b)) ~> "nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.z"())))))))))));
+      "ATOM-TAG-AP". f:MAtom, a:MAtom |- "mc.atom-tag"("ma.ap"(f, a)) ~> "nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.z"()))))))))))));
+      "ATOM-TAG-PRIM". op:MPrim, xs:MAtoms |- "mc.atom-tag"("ma.prim"(op, xs)) ~> "nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.z"())))))))))))));
+      "ATOM-TAG-SUPER". xs:MAtoms |- "mc.atom-tag"("ma.superpose"(xs)) ~> "nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.z"()))))))))))))));
+      "ATOM-TAG-EMPTY". |- "mc.atom-tag"("ma.empty"()) ~> "nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.z"())))))))))))))));
+      "ATOM-TAG-EFF". nm:Name, xs:MAtoms |- "mc.atom-tag"("ma.effect"(nm, xs)) ~> "nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.z"()))))))))))))))));
+      "ATOM-TAG-MLAM". vs:MNats, b:MAtom |- "mc.atom-tag"("ma.mlam"(vs, b)) ~> "nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.z"())))))))))))))))));
+      "NATS-EQ-NN". |- "mc.nats-eq"("mns.nil"(), "mns.nil"()) ~> "bool.t"();
+      "NATS-EQ-NC". y:Nat, ys:MNats |- "mc.nats-eq"("mns.nil"(), "mns.cons"(y, ys)) ~> "bool.f"();
+      "NATS-EQ-CN". x:Nat, xs:MNats |- "mc.nats-eq"("mns.cons"(x, xs), "mns.nil"()) ~> "bool.f"();
+      "NATS-EQ-CC". x:Nat, xs:MNats, y:Nat, ys:MNats, q1:Bool, q2:Bool, q:Bool | "nat.eq"(x, y) ~> q1, "mc.nats-eq"(xs, ys) ~> q2, "bool.and"(q1, q2) ~> q |- "mc.nats-eq"("mns.cons"(x, xs), "mns.cons"(y, ys)) ~> q;
+
+      "ATOM-EQ". a:MAtom, b:MAtom, t1:Nat, t2:Nat, same:Bool, q:Bool | "mc.atom-tag"(a) ~> t1, "mc.atom-tag"(b) ~> t2, "nat.eq"(t1, t2) ~> same, "mc.atom-eq-same"(same, a, b) ~> q |- "mc.atom-eq"(a, b) ~> q;
+      "ATOM-EQ-DIFF". a:MAtom, b:MAtom |- "mc.atom-eq-same"("bool.f"(), a, b) ~> "bool.f"();
+      "ATOM-EQ-SYM". a:Name, b:Name, q:Bool | "name.eq"(a, b) ~> q |- "mc.atom-eq-same"("bool.t"(), "ma.sym"(a), "ma.sym"(b)) ~> q;
+      "ATOM-EQ-VAR". a:Nat, b:Nat, q:Bool | "nat.eq"(a, b) ~> q |- "mc.atom-eq-same"("bool.t"(), "ma.var"(a), "ma.var"(b)) ~> q;
+      "ATOM-EQ-NAT". a:Nat, b:Nat, q:Bool | "nat.eq"(a, b) ~> q |- "mc.atom-eq-same"("bool.t"(), "ma.nat"(a), "ma.nat"(b)) ~> q;
+      "ATOM-EQ-BIGNAT". a:MNat, b:MNat, q:Bool | "mnat.eq"(a, b) ~> q |- "mc.atom-eq-same"("bool.t"(), "ma.bignat"(a), "ma.bignat"(b)) ~> q;
+      "ATOM-EQ-STR". a:Name, b:Name, q:Bool | "name.eq"(a, b) ~> q |- "mc.atom-eq-same"("bool.t"(), "ma.str"(a), "ma.str"(b)) ~> q;
+      "ATOM-EQ-BOOL". a:Bool, b:Bool, q:Bool | "mc.bool-eq"(a, b) ~> q |- "mc.atom-eq-same"("bool.t"(), "ma.bool"(a), "ma.bool"(b)) ~> q;
+      "ATOM-EQ-UNIT". |- "mc.atom-eq-same"("bool.t"(), "ma.unit"(), "ma.unit"()) ~> "bool.t"();
+      "ATOM-EQ-CALL". h1:MAtom, xs1:MAtoms, h2:MAtom, xs2:MAtoms, q1:Bool, q2:Bool, q:Bool | "mc.atom-eq"(h1, h2) ~> q1, "mc.atoms-eq"(xs1, xs2) ~> q2, "bool.and"(q1, q2) ~> q |- "mc.atom-eq-same"("bool.t"(), "ma.call"(h1, xs1), "ma.call"(h2, xs2)) ~> q;
+      "ATOM-EQ-LET". v1:Nat, r1:MAtom, b1:MAtom, v2:Nat, r2:MAtom, b2:MAtom, q1:Bool, q2:Bool, q3:Bool, q12:Bool, q:Bool | "nat.eq"(v1, v2) ~> q1, "mc.atom-eq"(r1, r2) ~> q2, "mc.atom-eq"(b1, b2) ~> q3, "bool.and"(q1, q2) ~> q12, "bool.and"(q12, q3) ~> q |- "mc.atom-eq-same"("bool.t"(), "ma.let"(v1, r1, b1), "ma.let"(v2, r2, b2)) ~> q;
+      "ATOM-EQ-IF". c1:MAtom, t1:MAtom, e1:MAtom, c2:MAtom, t2:MAtom, e2:MAtom, q1:Bool, q2:Bool, q3:Bool, q12:Bool, q:Bool | "mc.atom-eq"(c1, c2) ~> q1, "mc.atom-eq"(t1, t2) ~> q2, "mc.atom-eq"(e1, e2) ~> q3, "bool.and"(q1, q2) ~> q12, "bool.and"(q12, q3) ~> q |- "mc.atom-eq-same"("bool.t"(), "ma.if"(c1, t1, e1), "ma.if"(c2, t2, e2)) ~> q;
+      "ATOM-EQ-CASE". s1:MAtom, c1:MCases, s2:MAtom, c2:MCases, q1:Bool, q2:Bool, q:Bool | "mc.atom-eq"(s1, s2) ~> q1, "mc.cases-eq"(c1, c2) ~> q2, "bool.and"(q1, q2) ~> q |- "mc.atom-eq-same"("bool.t"(), "ma.case"(s1, c1), "ma.case"(s2, c2)) ~> q;
+      "ATOM-EQ-LAM". v1:Nat, b1:MAtom, v2:Nat, b2:MAtom, q1:Bool, q2:Bool, q:Bool | "nat.eq"(v1, v2) ~> q1, "mc.atom-eq"(b1, b2) ~> q2, "bool.and"(q1, q2) ~> q |- "mc.atom-eq-same"("bool.t"(), "ma.lam"(v1, b1), "ma.lam"(v2, b2)) ~> q;
+      "ATOM-EQ-AP". f1:MAtom, a1:MAtom, f2:MAtom, a2:MAtom, q1:Bool, q2:Bool, q:Bool | "mc.atom-eq"(f1, f2) ~> q1, "mc.atom-eq"(a1, a2) ~> q2, "bool.and"(q1, q2) ~> q |- "mc.atom-eq-same"("bool.t"(), "ma.ap"(f1, a1), "ma.ap"(f2, a2)) ~> q;
+      "ATOM-EQ-PRIM". o1:MPrim, xs1:MAtoms, o2:MPrim, xs2:MAtoms, q1:Bool, q2:Bool, q:Bool | "mc.prim-eq"(o1, o2) ~> q1, "mc.atoms-eq"(xs1, xs2) ~> q2, "bool.and"(q1, q2) ~> q |- "mc.atom-eq-same"("bool.t"(), "ma.prim"(o1, xs1), "ma.prim"(o2, xs2)) ~> q;
+      "ATOM-EQ-SUPER". xs1:MAtoms, xs2:MAtoms, q:Bool | "mc.atoms-eq"(xs1, xs2) ~> q |- "mc.atom-eq-same"("bool.t"(), "ma.superpose"(xs1), "ma.superpose"(xs2)) ~> q;
+      "ATOM-EQ-EMPTY". |- "mc.atom-eq-same"("bool.t"(), "ma.empty"(), "ma.empty"()) ~> "bool.t"();
+      "ATOM-EQ-EFF". n1:Name, xs1:MAtoms, n2:Name, xs2:MAtoms, q1:Bool, q2:Bool, q:Bool | "name.eq"(n1, n2) ~> q1, "mc.atoms-eq"(xs1, xs2) ~> q2, "bool.and"(q1, q2) ~> q |- "mc.atom-eq-same"("bool.t"(), "ma.effect"(n1, xs1), "ma.effect"(n2, xs2)) ~> q;
+      "ATOM-EQ-MLAM". v1:MNats, b1:MAtom, v2:MNats, b2:MAtom, q1:Bool, q2:Bool, q:Bool | "mc.nats-eq"(v1, v2) ~> q1, "mc.atom-eq"(b1, b2) ~> q2, "bool.and"(q1, q2) ~> q |- "mc.atom-eq-same"("bool.t"(), "ma.mlam"(v1, b1), "ma.mlam"(v2, b2)) ~> q;
+      "ATOMS-EQ-NN". |- "mc.atoms-eq"("mas.nil"(), "mas.nil"()) ~> "bool.t"();
+      "ATOMS-EQ-NC". y:MAtom, ys:MAtoms |- "mc.atoms-eq"("mas.nil"(), "mas.cons"(y, ys)) ~> "bool.f"();
+      "ATOMS-EQ-CN". x:MAtom, xs:MAtoms |- "mc.atoms-eq"("mas.cons"(x, xs), "mas.nil"()) ~> "bool.f"();
+      "ATOMS-EQ-CC". x:MAtom, xs:MAtoms, y:MAtom, ys:MAtoms, q1:Bool, q2:Bool, q:Bool | "mc.atom-eq"(x, y) ~> q1, "mc.atoms-eq"(xs, ys) ~> q2, "bool.and"(q1, q2) ~> q |- "mc.atoms-eq"("mas.cons"(x, xs), "mas.cons"(y, ys)) ~> q;
+      "CASES-EQ-NN". |- "mc.cases-eq"("mcases.nil"(), "mcases.nil"()) ~> "bool.t"();
+      "CASES-EQ-NC". c:MCase, cs:MCases |- "mc.cases-eq"("mcases.nil"(), "mcases.cons"(c, cs)) ~> "bool.f"();
+      "CASES-EQ-CN". c:MCase, cs:MCases |- "mc.cases-eq"("mcases.cons"(c, cs), "mcases.nil"()) ~> "bool.f"();
+      "CASES-EQ-CC". p1:MAtom, r1:MAtom, cs1:MCases, p2:MAtom, r2:MAtom, cs2:MCases, q1:Bool, q2:Bool, q3:Bool, q12:Bool, q:Bool | "mc.atom-eq"(p1, p2) ~> q1, "mc.atom-eq"(r1, r2) ~> q2, "mc.cases-eq"(cs1, cs2) ~> q3, "bool.and"(q1, q2) ~> q12, "bool.and"(q12, q3) ~> q |- "mc.cases-eq"("mcases.cons"("mcase.br"(p1, r1), cs1), "mcases.cons"("mcase.br"(p2, r2), cs2)) ~> q;
+
+      -- ── substitution lookup and pattern matching ──────────────────────────────────────────────
+      "LOOKUP-NIL". v:Nat |- "mc.lookup"("ms.nil"(), v) ~> "moa.none"();
+      "LOOKUP-CONS". k:Nat, val:MAtom, rest:MSubst, v:Nat, b:Bool, oa:MOptAtom | "nat.eq"(k, v) ~> b, "mc.lookup-eq"(b, val, rest, v) ~> oa |- "mc.lookup"("ms.cons"("mb.bind"(k, val), rest), v) ~> oa;
+      "LOOKUP-EQ-T". val:MAtom, rest:MSubst, v:Nat |- "mc.lookup-eq"("bool.t"(), val, rest, v) ~> "moa.some"(val);
+      "LOOKUP-EQ-F". val:MAtom, rest:MSubst, v:Nat, oa:MOptAtom | "mc.lookup"(rest, v) ~> oa |- "mc.lookup-eq"("bool.f"(), val, rest, v) ~> oa;
+
+      "MATCH-VAR". v:Nat, val:MAtom, s:MSubst, oa:MOptAtom, os:MOptSubst | "mc.lookup"(s, v) ~> oa, "mc.match-var"(v, val, s, oa) ~> os |- "mc.match"("ma.var"(v), val, s) ~> os;
+      "MATCH-VAR-FRESH". v:Nat, val:MAtom, s:MSubst |- "mc.match-var"(v, val, s, "moa.none"()) ~> "mos.some"("ms.cons"("mb.bind"(v, val), s));
+      "MATCH-VAR-BOUND". v:Nat, val:MAtom, s:MSubst, prev:MAtom, b:Bool, os:MOptSubst | "mc.atom-eq"(prev, val) ~> b, "mc.match-check"(b, s) ~> os |- "mc.match-var"(v, val, s, "moa.some"(prev)) ~> os;
+      "MATCH-CHECK-T". s:MSubst |- "mc.match-check"("bool.t"(), s) ~> "mos.some"(s);
+      "MATCH-CHECK-F". s:MSubst |- "mc.match-check"("bool.f"(), s) ~> "mos.none"();
+      "MATCH-SYM". a:Name, val:MAtom, s:MSubst, b:Bool, os:MOptSubst | "mc.atom-eq"("ma.sym"(a), val) ~> b, "mc.match-check"(b, s) ~> os |- "mc.match"("ma.sym"(a), val, s) ~> os;
+      "MATCH-NAT". a:Nat, val:MAtom, s:MSubst, b:Bool, os:MOptSubst | "mc.atom-eq"("ma.nat"(a), val) ~> b, "mc.match-check"(b, s) ~> os |- "mc.match"("ma.nat"(a), val, s) ~> os;
+      "MATCH-BIGNAT". a:MNat, val:MAtom, s:MSubst, b:Bool, os:MOptSubst | "mc.atom-eq"("ma.bignat"(a), val) ~> b, "mc.match-check"(b, s) ~> os |- "mc.match"("ma.bignat"(a), val, s) ~> os;
+      "MATCH-STR". a:Name, val:MAtom, s:MSubst, b:Bool, os:MOptSubst | "mc.atom-eq"("ma.str"(a), val) ~> b, "mc.match-check"(b, s) ~> os |- "mc.match"("ma.str"(a), val, s) ~> os;
+      "MATCH-BOOL". a:Bool, val:MAtom, s:MSubst, b:Bool, os:MOptSubst | "mc.atom-eq"("ma.bool"(a), val) ~> b, "mc.match-check"(b, s) ~> os |- "mc.match"("ma.bool"(a), val, s) ~> os;
+      "MATCH-UNIT". val:MAtom, s:MSubst, b:Bool, os:MOptSubst | "mc.atom-eq"("ma.unit"(), val) ~> b, "mc.match-check"(b, s) ~> os |- "mc.match"("ma.unit"(), val, s) ~> os;
+      "MATCH-CALL-CALL". ph:MAtom, ps:MAtoms, vh:MAtom, vs:MAtoms, s:MSubst, os1:MOptSubst, os2:MOptSubst | "mc.match"(ph, vh, s) ~> os1, "mc.match-list"(ps, vs, os1) ~> os2 |- "mc.match"("ma.call"(ph, ps), "ma.call"(vh, vs), s) ~> os2;
+      "MATCH-CALL-SYM". ph:MAtom, ps:MAtoms, nm:Name, s:MSubst |- "mc.match"("ma.call"(ph, ps), "ma.sym"(nm), s) ~> "mos.none"();
+      "MATCH-CALL-VAR". ph:MAtom, ps:MAtoms, id:Nat, s:MSubst |- "mc.match"("ma.call"(ph, ps), "ma.var"(id), s) ~> "mos.none"();
+      "MATCH-CALL-NAT". ph:MAtom, ps:MAtoms, n:Nat, s:MSubst |- "mc.match"("ma.call"(ph, ps), "ma.nat"(n), s) ~> "mos.none"();
+      "MATCH-CALL-BIGNAT". ph:MAtom, ps:MAtoms, n:MNat, s:MSubst |- "mc.match"("ma.call"(ph, ps), "ma.bignat"(n), s) ~> "mos.none"();
+      "MATCH-CALL-STR". ph:MAtom, ps:MAtoms, st:Name, s:MSubst |- "mc.match"("ma.call"(ph, ps), "ma.str"(st), s) ~> "mos.none"();
+      "MATCH-CALL-BOOL". ph:MAtom, ps:MAtoms, b:Bool, s:MSubst |- "mc.match"("ma.call"(ph, ps), "ma.bool"(b), s) ~> "mos.none"();
+      "MATCH-CALL-UNIT". ph:MAtom, ps:MAtoms, s:MSubst |- "mc.match"("ma.call"(ph, ps), "ma.unit"(), s) ~> "mos.none"();
+      "MATCH-CALL-LET". ph:MAtom, ps:MAtoms, v:Nat, r:MAtom, bd:MAtom, s:MSubst |- "mc.match"("ma.call"(ph, ps), "ma.let"(v, r, bd), s) ~> "mos.none"();
+      "MATCH-CALL-IF". ph:MAtom, ps:MAtoms, c:MAtom, t:MAtom, e:MAtom, s:MSubst |- "mc.match"("ma.call"(ph, ps), "ma.if"(c, t, e), s) ~> "mos.none"();
+      "MATCH-CALL-CASE". ph:MAtom, ps:MAtoms, sc:MAtom, cs:MCases, s:MSubst |- "mc.match"("ma.call"(ph, ps), "ma.case"(sc, cs), s) ~> "mos.none"();
+      "MATCH-CALL-LAM". ph:MAtom, ps:MAtoms, v:Nat, bd:MAtom, s:MSubst |- "mc.match"("ma.call"(ph, ps), "ma.lam"(v, bd), s) ~> "mos.none"();
+      "MATCH-CALL-MLAM". ph:MAtom, ps:MAtoms, vs:MNats, bd:MAtom, s:MSubst |- "mc.match"("ma.call"(ph, ps), "ma.mlam"(vs, bd), s) ~> "mos.none"();
+      "MATCH-CALL-AP". ph:MAtom, ps:MAtoms, f:MAtom, a:MAtom, s:MSubst |- "mc.match"("ma.call"(ph, ps), "ma.ap"(f, a), s) ~> "mos.none"();
+      "MATCH-CALL-PRIM". ph:MAtom, ps:MAtoms, op:MPrim, xs:MAtoms, s:MSubst |- "mc.match"("ma.call"(ph, ps), "ma.prim"(op, xs), s) ~> "mos.none"();
+      "MATCH-CALL-SUPER". ph:MAtom, ps:MAtoms, xs:MAtoms, s:MSubst |- "mc.match"("ma.call"(ph, ps), "ma.superpose"(xs), s) ~> "mos.none"();
+      "MATCH-CALL-EMPTY". ph:MAtom, ps:MAtoms, s:MSubst |- "mc.match"("ma.call"(ph, ps), "ma.empty"(), s) ~> "mos.none"();
+      "MATCH-CALL-EFF". ph:MAtom, ps:MAtoms, nm:Name, xs:MAtoms, s:MSubst |- "mc.match"("ma.call"(ph, ps), "ma.effect"(nm, xs), s) ~> "mos.none"();
+      "MATCH-OTHER-LET". v:Nat, r:MAtom, bd:MAtom, val:MAtom, s:MSubst |- "mc.match"("ma.let"(v, r, bd), val, s) ~> "mos.none"();
+      "MATCH-OTHER-IF". c:MAtom, t:MAtom, e:MAtom, val:MAtom, s:MSubst |- "mc.match"("ma.if"(c, t, e), val, s) ~> "mos.none"();
+      "MATCH-OTHER-CASE". sc:MAtom, cs:MCases, val:MAtom, s:MSubst |- "mc.match"("ma.case"(sc, cs), val, s) ~> "mos.none"();
+      "MATCH-OTHER-LAM". v:Nat, bd:MAtom, val:MAtom, s:MSubst |- "mc.match"("ma.lam"(v, bd), val, s) ~> "mos.none"();
+      "MATCH-OTHER-MLAM". vs:MNats, bd:MAtom, val:MAtom, s:MSubst |- "mc.match"("ma.mlam"(vs, bd), val, s) ~> "mos.none"();
+      "MATCH-OTHER-AP". f:MAtom, a:MAtom, val:MAtom, s:MSubst |- "mc.match"("ma.ap"(f, a), val, s) ~> "mos.none"();
+      "MATCH-OTHER-PRIM". op:MPrim, xs:MAtoms, val:MAtom, s:MSubst |- "mc.match"("ma.prim"(op, xs), val, s) ~> "mos.none"();
+      "MATCH-OTHER-SUPER". xs:MAtoms, val:MAtom, s:MSubst |- "mc.match"("ma.superpose"(xs), val, s) ~> "mos.none"();
+      "MATCH-OTHER-EMPTY". val:MAtom, s:MSubst |- "mc.match"("ma.empty"(), val, s) ~> "mos.none"();
+      "MATCH-OTHER-EFF". nm:Name, xs:MAtoms, val:MAtom, s:MSubst |- "mc.match"("ma.effect"(nm, xs), val, s) ~> "mos.none"();
+
+      "MATCH-OPT-NONE". pat:MAtom, val:MAtom |- "mc.match-opt"(pat, val, "mos.none"()) ~> "mos.none"();
+      "MATCH-OPT-SOME". pat:MAtom, val:MAtom, s:MSubst, os:MOptSubst | "mc.match"(pat, val, s) ~> os |- "mc.match-opt"(pat, val, "mos.some"(s)) ~> os;
+      "MATCH-LIST-NN". os:MOptSubst |- "mc.match-list"("mas.nil"(), "mas.nil"(), os) ~> os;
+      "MATCH-LIST-NC". v:MAtom, vs:MAtoms, os:MOptSubst |- "mc.match-list"("mas.nil"(), "mas.cons"(v, vs), os) ~> "mos.none"();
+      "MATCH-LIST-CN". p:MAtom, ps:MAtoms, os:MOptSubst |- "mc.match-list"("mas.cons"(p, ps), "mas.nil"(), os) ~> "mos.none"();
+      "MATCH-LIST-CC". p:MAtom, ps:MAtoms, v:MAtom, vs:MAtoms, os:MOptSubst, os1:MOptSubst, os2:MOptSubst | "mc.match-opt"(p, v, os) ~> os1, "mc.match-list"(ps, vs, os1) ~> os2 |- "mc.match-list"("mas.cons"(p, ps), "mas.cons"(v, vs), os) ~> os2;
+
+      -- ── capture-aware substitution (drops shadowed variables under let/lam/case) ──────────────
+      "DROP-VAR-NIL". v:Nat |- "mc.drop-var"("ms.nil"(), v) ~> "ms.nil"();
+      "DROP-VAR-CONS". k:Nat, val:MAtom, rest:MSubst, v:Nat, b:Bool, s1:MSubst | "nat.eq"(k, v) ~> b, "mc.drop-var-eq"(b, "mb.bind"(k, val), rest, v) ~> s1 |- "mc.drop-var"("ms.cons"("mb.bind"(k, val), rest), v) ~> s1;
+      "DROP-VAR-EQ-T". hd:MBind, rest:MSubst, v:Nat, s1:MSubst | "mc.drop-var"(rest, v) ~> s1 |- "mc.drop-var-eq"("bool.t"(), hd, rest, v) ~> s1;
+      "DROP-VAR-EQ-F". hd:MBind, rest:MSubst, v:Nat, s1:MSubst | "mc.drop-var"(rest, v) ~> s1 |- "mc.drop-var-eq"("bool.f"(), hd, rest, v) ~> "ms.cons"(hd, s1);
+      "DROP-PAT-VAR". s:MSubst, v:Nat, s1:MSubst | "mc.drop-var"(s, v) ~> s1 |- "mc.drop-pat"(s, "ma.var"(v)) ~> s1;
+      "DROP-PAT-CALL". s:MSubst, hd:MAtom, xs:MAtoms, s1:MSubst, s2:MSubst | "mc.drop-pat"(s, hd) ~> s1, "mc.drop-pat-list"(s1, xs) ~> s2 |- "mc.drop-pat"(s, "ma.call"(hd, xs)) ~> s2;
+      "DROP-PAT-SYM". s:MSubst, nm:Name |- "mc.drop-pat"(s, "ma.sym"(nm)) ~> s;
+      "DROP-PAT-NAT". s:MSubst, n:Nat |- "mc.drop-pat"(s, "ma.nat"(n)) ~> s;
+      "DROP-PAT-BIGNAT". s:MSubst, n:MNat |- "mc.drop-pat"(s, "ma.bignat"(n)) ~> s;
+      "DROP-PAT-STR". s:MSubst, st:Name |- "mc.drop-pat"(s, "ma.str"(st)) ~> s;
+      "DROP-PAT-BOOL". s:MSubst, b:Bool |- "mc.drop-pat"(s, "ma.bool"(b)) ~> s;
+      "DROP-PAT-UNIT". s:MSubst |- "mc.drop-pat"(s, "ma.unit"()) ~> s;
+      "DROP-PAT-LET". s:MSubst, v:Nat, r:MAtom, b:MAtom |- "mc.drop-pat"(s, "ma.let"(v, r, b)) ~> s;
+      "DROP-PAT-IF". s:MSubst, c:MAtom, t:MAtom, e:MAtom |- "mc.drop-pat"(s, "ma.if"(c, t, e)) ~> s;
+      "DROP-PAT-CASE". s:MSubst, sc:MAtom, cs:MCases |- "mc.drop-pat"(s, "ma.case"(sc, cs)) ~> s;
+      "DROP-PAT-LAM". s:MSubst, v:Nat, b:MAtom |- "mc.drop-pat"(s, "ma.lam"(v, b)) ~> s;
+      "DROP-PAT-MLAM". s:MSubst, vs:MNats, b:MAtom |- "mc.drop-pat"(s, "ma.mlam"(vs, b)) ~> s;
+      "DROP-VARS-NIL". s:MSubst |- "mc.drop-vars"(s, "mns.nil"()) ~> s;
+      "DROP-VARS-CONS". s:MSubst, v:Nat, rest:MNats, s1:MSubst, s2:MSubst | "mc.drop-var"(s, v) ~> s1, "mc.drop-vars"(s1, rest) ~> s2 |- "mc.drop-vars"(s, "mns.cons"(v, rest)) ~> s2;
+      "DROP-PAT-AP". s:MSubst, f:MAtom, a:MAtom |- "mc.drop-pat"(s, "ma.ap"(f, a)) ~> s;
+      "DROP-PAT-PRIM". s:MSubst, op:MPrim, xs:MAtoms |- "mc.drop-pat"(s, "ma.prim"(op, xs)) ~> s;
+      "DROP-PAT-SUPER". s:MSubst, xs:MAtoms |- "mc.drop-pat"(s, "ma.superpose"(xs)) ~> s;
+      "DROP-PAT-EMPTY". s:MSubst |- "mc.drop-pat"(s, "ma.empty"()) ~> s;
+      "DROP-PAT-EFF". s:MSubst, nm:Name, xs:MAtoms |- "mc.drop-pat"(s, "ma.effect"(nm, xs)) ~> s;
+      "DROP-PAT-LIST-NIL". s:MSubst |- "mc.drop-pat-list"(s, "mas.nil"()) ~> s;
+      "DROP-PAT-LIST-CONS". s:MSubst, x:MAtom, xs:MAtoms, s1:MSubst, s2:MSubst | "mc.drop-pat"(s, x) ~> s1, "mc.drop-pat-list"(s1, xs) ~> s2 |- "mc.drop-pat-list"(s, "mas.cons"(x, xs)) ~> s2;
+
+      "SUBST-SYM". s:MSubst, nm:Name |- "mc.subst"(s, "ma.sym"(nm)) ~> "ma.sym"(nm);
+      "SUBST-VAR". s:MSubst, v:Nat, oa:MOptAtom, r:MAtom | "mc.lookup"(s, v) ~> oa, "mc.subst-var"(v, oa) ~> r |- "mc.subst"(s, "ma.var"(v)) ~> r;
+      "SUBST-VAR-NONE". v:Nat |- "mc.subst-var"(v, "moa.none"()) ~> "ma.var"(v);
+      "SUBST-VAR-SOME". v:Nat, val:MAtom |- "mc.subst-var"(v, "moa.some"(val)) ~> val;
+      "SUBST-NAT". s:MSubst, n:Nat |- "mc.subst"(s, "ma.nat"(n)) ~> "ma.nat"(n);
+      "SUBST-BIGNAT". s:MSubst, n:MNat |- "mc.subst"(s, "ma.bignat"(n)) ~> "ma.bignat"(n);
+      "SUBST-STR". s:MSubst, st:Name |- "mc.subst"(s, "ma.str"(st)) ~> "ma.str"(st);
+      "SUBST-BOOL". s:MSubst, b:Bool |- "mc.subst"(s, "ma.bool"(b)) ~> "ma.bool"(b);
+      "SUBST-UNIT". s:MSubst |- "mc.subst"(s, "ma.unit"()) ~> "ma.unit"();
+      "SUBST-CALL". s:MSubst, hd:MAtom, xs:MAtoms, hd1:MAtom, xs1:MAtoms | "mc.subst"(s, hd) ~> hd1, "mc.subst-list"(s, xs) ~> xs1 |- "mc.subst"(s, "ma.call"(hd, xs)) ~> "ma.call"(hd1, xs1);
+      "SUBST-LET". s:MSubst, v:Nat, r:MAtom, b:MAtom, r1:MAtom, s1:MSubst, b1:MAtom | "mc.subst"(s, r) ~> r1, "mc.drop-var"(s, v) ~> s1, "mc.subst"(s1, b) ~> b1 |- "mc.subst"(s, "ma.let"(v, r, b)) ~> "ma.let"(v, r1, b1);
+      "SUBST-IF". s:MSubst, c:MAtom, t:MAtom, e:MAtom, c1:MAtom, t1:MAtom, e1:MAtom | "mc.subst"(s, c) ~> c1, "mc.subst"(s, t) ~> t1, "mc.subst"(s, e) ~> e1 |- "mc.subst"(s, "ma.if"(c, t, e)) ~> "ma.if"(c1, t1, e1);
+      "SUBST-CASE". s:MSubst, sc:MAtom, cs:MCases, sc1:MAtom, cs1:MCases | "mc.subst"(s, sc) ~> sc1, "mc.subst-cases"(s, cs) ~> cs1 |- "mc.subst"(s, "ma.case"(sc, cs)) ~> "ma.case"(sc1, cs1);
+      "SUBST-LAM". s:MSubst, v:Nat, b:MAtom, s1:MSubst, b1:MAtom | "mc.drop-var"(s, v) ~> s1, "mc.subst"(s1, b) ~> b1 |- "mc.subst"(s, "ma.lam"(v, b)) ~> "ma.lam"(v, b1);
+      "SUBST-MLAM". s:MSubst, vs:MNats, b:MAtom, s1:MSubst, b1:MAtom | "mc.drop-vars"(s, vs) ~> s1, "mc.subst"(s1, b) ~> b1 |- "mc.subst"(s, "ma.mlam"(vs, b)) ~> "ma.mlam"(vs, b1);
+      "SUBST-AP". s:MSubst, f:MAtom, a:MAtom, f1:MAtom, a1:MAtom | "mc.subst"(s, f) ~> f1, "mc.subst"(s, a) ~> a1 |- "mc.subst"(s, "ma.ap"(f, a)) ~> "ma.ap"(f1, a1);
+      "SUBST-PRIM". s:MSubst, op:MPrim, xs:MAtoms, xs1:MAtoms | "mc.subst-list"(s, xs) ~> xs1 |- "mc.subst"(s, "ma.prim"(op, xs)) ~> "ma.prim"(op, xs1);
+      "SUBST-SUPER". s:MSubst, xs:MAtoms, xs1:MAtoms | "mc.subst-list"(s, xs) ~> xs1 |- "mc.subst"(s, "ma.superpose"(xs)) ~> "ma.superpose"(xs1);
+      "SUBST-EMPTY". s:MSubst |- "mc.subst"(s, "ma.empty"()) ~> "ma.empty"();
+      "SUBST-EFF". s:MSubst, nm:Name, xs:MAtoms, xs1:MAtoms | "mc.subst-list"(s, xs) ~> xs1 |- "mc.subst"(s, "ma.effect"(nm, xs)) ~> "ma.effect"(nm, xs1);
+      "SUBST-LIST-NIL". s:MSubst |- "mc.subst-list"(s, "mas.nil"()) ~> "mas.nil"();
+      "SUBST-LIST-CONS". s:MSubst, x:MAtom, xs:MAtoms, x1:MAtom, xs1:MAtoms | "mc.subst"(s, x) ~> x1, "mc.subst-list"(s, xs) ~> xs1 |- "mc.subst-list"(s, "mas.cons"(x, xs)) ~> "mas.cons"(x1, xs1);
+      "SUBST-CASES-NIL". s:MSubst |- "mc.subst-cases"(s, "mcases.nil"()) ~> "mcases.nil"();
+      "SUBST-CASES-CONS". s:MSubst, pat:MAtom, rhs:MAtom, rest:MCases, s1:MSubst, rhs1:MAtom, rest1:MCases | "mc.drop-pat"(s, pat) ~> s1, "mc.subst"(s1, rhs) ~> rhs1, "mc.subst-cases"(s, rest) ~> rest1 |- "mc.subst-cases"(s, "mcases.cons"("mcase.br"(pat, rhs), rest)) ~> "mcases.cons"("mcase.br"(pat, rhs1), rest1);
+
+      -- ── list / nondeterminism combinators ─────────────────────────────────────────────────────
+      "VALS-APP-NIL". ys:MVals |- "mc.vals-append"("mvs.nil"(), ys) ~> ys;
+      "VALS-APP-CONS". x:MAtom, xs:MVals, ys:MVals, zs:MVals | "mc.vals-append"(xs, ys) ~> zs |- "mc.vals-append"("mvs.cons"(x, xs), ys) ~> "mvs.cons"(x, zs);
+      "ATOMS-APP-NIL". ys:MAtoms |- "mc.atoms-append"("mas.nil"(), ys) ~> ys;
+      "ATOMS-APP-CONS". x:MAtom, xs:MAtoms, ys:MAtoms, zs:MAtoms | "mc.atoms-append"(xs, ys) ~> zs |- "mc.atoms-append"("mas.cons"(x, xs), ys) ~> "mas.cons"(x, zs);
+      "MALS-APP-NIL". ys:MAtomLists |- "mc.mals-append"("mals.nil"(), ys) ~> ys;
+      "MALS-APP-CONS". x:MAtoms, xs:MAtomLists, ys:MAtomLists, zs:MAtomLists | "mc.mals-append"(xs, ys) ~> zs |- "mc.mals-append"("mals.cons"(x, xs), ys) ~> "mals.cons"(x, zs);
+      "CONS-EACH-NIL". x:MAtom |- "mc.cons-each"(x, "mals.nil"()) ~> "mals.nil"();
+      "CONS-EACH-CONS". x:MAtom, ys:MAtoms, yss:MAtomLists, zss:MAtomLists | "mc.cons-each"(x, yss) ~> zss |- "mc.cons-each"(x, "mals.cons"(ys, yss)) ~> "mals.cons"("mas.cons"(x, ys), zss);
+      "CROSS-NIL". xss:MAtomLists |- "mc.cross-args"("mvs.nil"(), xss) ~> "mals.nil"();
+      "CROSS-CONS". v:MAtom, vs:MVals, xss:MAtomLists, r1:MAtomLists, r2:MAtomLists, r:MAtomLists | "mc.cons-each"(v, xss) ~> r1, "mc.cross-args"(vs, xss) ~> r2, "mc.mals-append"(r1, r2) ~> r |- "mc.cross-args"("mvs.cons"(v, vs), xss) ~> r;
+
+      -- ── operational semantics (mc.eval) ───────────────────────────────────────────────────────
+      "EVAL-OUT-OF-FUEL". p:MProg, e:MAtom |- "mc.eval"(p, "nat.z"(), e) ~> "mvs.cons"(e, "mvs.nil"());
+      "EVAL-SYM". p:MProg, f:Nat, nm:Name, vs:MVals | "mc.eval-call-sym"(p, f, nm, "mas.nil"()) ~> vs |- "mc.eval"(p, "nat.s"(f), "ma.sym"(nm)) ~> vs;
+      "EVAL-VAR". p:MProg, f:Nat, v:Nat |- "mc.eval"(p, "nat.s"(f), "ma.var"(v)) ~> "mvs.cons"("ma.var"(v), "mvs.nil"());
+      "EVAL-NAT". p:MProg, f:Nat, n:Nat |- "mc.eval"(p, "nat.s"(f), "ma.nat"(n)) ~> "mvs.cons"("ma.nat"(n), "mvs.nil"());
+      "EVAL-BIGNAT". p:MProg, f:Nat, n:MNat |- "mc.eval"(p, "nat.s"(f), "ma.bignat"(n)) ~> "mvs.cons"("ma.bignat"(n), "mvs.nil"());
+      "EVAL-STR". p:MProg, f:Nat, st:Name |- "mc.eval"(p, "nat.s"(f), "ma.str"(st)) ~> "mvs.cons"("ma.str"(st), "mvs.nil"());
+      "EVAL-BOOL". p:MProg, f:Nat, b:Bool |- "mc.eval"(p, "nat.s"(f), "ma.bool"(b)) ~> "mvs.cons"("ma.bool"(b), "mvs.nil"());
+      "EVAL-UNIT". p:MProg, f:Nat |- "mc.eval"(p, "nat.s"(f), "ma.unit"()) ~> "mvs.cons"("ma.unit"(), "mvs.nil"());
+      "EVAL-LAM". p:MProg, f:Nat, v:Nat, b:MAtom |- "mc.eval"(p, "nat.s"(f), "ma.lam"(v, b)) ~> "mvs.cons"("ma.lam"(v, b), "mvs.nil"());
+      "EVAL-MLAM". p:MProg, f:Nat, vs:MNats, b:MAtom |- "mc.eval"(p, "nat.s"(f), "ma.mlam"(vs, b)) ~> "mvs.cons"("ma.mlam"(vs, b), "mvs.nil"());
+      "EVAL-EMPTY". p:MProg, f:Nat |- "mc.eval"(p, "nat.s"(f), "ma.empty"()) ~> "mvs.nil"();
+      "EVAL-EFF". p:MProg, f:Nat, nm:Name, xs:MAtoms |- "mc.eval"(p, "nat.s"(f), "ma.effect"(nm, xs)) ~> "mvs.cons"("ma.effect"(nm, xs), "mvs.nil"());
+      "EVAL-SUPER". p:MProg, f:Nat, alts:MAtoms, vs:MVals | "mc.eval-superpose"(p, f, alts) ~> vs |- "mc.eval"(p, "nat.s"(f), "ma.superpose"(alts)) ~> vs;
+      "EVAL-SUPER-NIL". p:MProg, f:Nat |- "mc.eval-superpose"(p, f, "mas.nil"()) ~> "mvs.nil"();
+      "EVAL-SUPER-CONS". p:MProg, f:Nat, a:MAtom, alts:MAtoms, v1:MVals, v2:MVals, vs:MVals | "mc.eval"(p, f, a) ~> v1, "mc.eval-superpose"(p, f, alts) ~> v2, "mc.vals-append"(v1, v2) ~> vs |- "mc.eval-superpose"(p, f, "mas.cons"(a, alts)) ~> vs;
+
+      "EVAL-LET". p:MProg, f:Nat, v:Nat, r:MAtom, b:MAtom, rvs:MVals, vs:MVals | "mc.eval"(p, f, r) ~> rvs, "mc.eval-let"(p, f, v, rvs, b) ~> vs |- "mc.eval"(p, "nat.s"(f), "ma.let"(v, r, b)) ~> vs;
+      "EVAL-LET-NIL". p:MProg, f:Nat, v:Nat, b:MAtom |- "mc.eval-let"(p, f, v, "mvs.nil"(), b) ~> "mvs.nil"();
+      "EVAL-LET-CONS". p:MProg, f:Nat, v:Nat, val:MAtom, rest:MVals, b:MAtom, b1:MAtom, v1:MVals, v2:MVals, vs:MVals | "mc.subst"("ms.cons"("mb.bind"(v, val), "ms.nil"()), b) ~> b1, "mc.eval"(p, f, b1) ~> v1, "mc.eval-let"(p, f, v, rest, b) ~> v2, "mc.vals-append"(v1, v2) ~> vs |- "mc.eval-let"(p, f, v, "mvs.cons"(val, rest), b) ~> vs;
+
+      "EVAL-IF". p:MProg, f:Nat, c:MAtom, th:MAtom, el:MAtom, cvs:MVals, vs:MVals | "mc.eval"(p, f, c) ~> cvs, "mc.eval-if"(p, f, cvs, th, el) ~> vs |- "mc.eval"(p, "nat.s"(f), "ma.if"(c, th, el)) ~> vs;
+      "EVAL-IF-NIL". p:MProg, f:Nat, th:MAtom, el:MAtom |- "mc.eval-if"(p, f, "mvs.nil"(), th, el) ~> "mvs.nil"();
+      "EVAL-IF-T". p:MProg, f:Nat, rest:MVals, th:MAtom, el:MAtom, v1:MVals, v2:MVals, vs:MVals | "mc.eval"(p, f, th) ~> v1, "mc.eval-if"(p, f, rest, th, el) ~> v2, "mc.vals-append"(v1, v2) ~> vs |- "mc.eval-if"(p, f, "mvs.cons"("ma.bool"("bool.t"()), rest), th, el) ~> vs;
+      "EVAL-IF-F". p:MProg, f:Nat, rest:MVals, th:MAtom, el:MAtom, v1:MVals, v2:MVals, vs:MVals | "mc.eval"(p, f, el) ~> v1, "mc.eval-if"(p, f, rest, th, el) ~> v2, "mc.vals-append"(v1, v2) ~> vs |- "mc.eval-if"(p, f, "mvs.cons"("ma.bool"("bool.f"()), rest), th, el) ~> vs;
+
+      "EVAL-CASE". p:MProg, f:Nat, sc:MAtom, cs:MCases, svs:MVals, vs:MVals | "mc.eval"(p, f, sc) ~> svs, "mc.eval-case-vals"(p, f, svs, cs) ~> vs |- "mc.eval"(p, "nat.s"(f), "ma.case"(sc, cs)) ~> vs;
+      "EVAL-CASE-VALS-NIL". p:MProg, f:Nat, cs:MCases |- "mc.eval-case-vals"(p, f, "mvs.nil"(), cs) ~> "mvs.nil"();
+      "EVAL-CASE-VALS-CONS". p:MProg, f:Nat, val:MAtom, rest:MVals, cs:MCases, v1:MVals, v2:MVals, vs:MVals | "mc.eval-case"(p, f, val, cs) ~> v1, "mc.eval-case-vals"(p, f, rest, cs) ~> v2, "mc.vals-append"(v1, v2) ~> vs |- "mc.eval-case-vals"(p, f, "mvs.cons"(val, rest), cs) ~> vs;
+      "EVAL-CASE-NIL". p:MProg, f:Nat, val:MAtom |- "mc.eval-case"(p, f, val, "mcases.nil"()) ~> "mvs.nil"();
+      "EVAL-CASE-CONS". p:MProg, f:Nat, val:MAtom, pat:MAtom, rhs:MAtom, rest:MCases, os:MOptSubst, vs:MVals | "mc.match"(pat, val, "ms.nil"()) ~> os, "mc.eval-case-try"(p, f, val, rhs, rest, os) ~> vs |- "mc.eval-case"(p, f, val, "mcases.cons"("mcase.br"(pat, rhs), rest)) ~> vs;
+      "EVAL-CASE-TRY-NONE". p:MProg, f:Nat, val:MAtom, rhs:MAtom, rest:MCases, vs:MVals | "mc.eval-case"(p, f, val, rest) ~> vs |- "mc.eval-case-try"(p, f, val, rhs, rest, "mos.none"()) ~> vs;
+      "EVAL-CASE-TRY-SOME". p:MProg, f:Nat, val:MAtom, rhs:MAtom, rest:MCases, s:MSubst, rhs1:MAtom, vs:MVals | "mc.subst"(s, rhs) ~> rhs1, "mc.eval"(p, f, rhs1) ~> vs |- "mc.eval-case-try"(p, f, val, rhs, rest, "mos.some"(s)) ~> vs;
+
+      "EVAL-AP". p:MProg, f:Nat, fn:MAtom, arg:MAtom, fvs:MVals, avs:MVals, vs:MVals | "mc.eval"(p, f, fn) ~> fvs, "mc.eval"(p, f, arg) ~> avs, "mc.eval-ap-fs"(p, f, fvs, avs) ~> vs |- "mc.eval"(p, "nat.s"(f), "ma.ap"(fn, arg)) ~> vs;
+      "EVAL-AP-FS-NIL". p:MProg, f:Nat, avs:MVals |- "mc.eval-ap-fs"(p, f, "mvs.nil"(), avs) ~> "mvs.nil"();
+      "EVAL-AP-FS-CONS". p:MProg, f:Nat, fn:MAtom, rest:MVals, avs:MVals, v1:MVals, v2:MVals, vs:MVals | "mc.eval-ap-one"(p, f, fn, avs) ~> v1, "mc.eval-ap-fs"(p, f, rest, avs) ~> v2, "mc.vals-append"(v1, v2) ~> vs |- "mc.eval-ap-fs"(p, f, "mvs.cons"(fn, rest), avs) ~> vs;
+      "EVAL-AP-ONE-NIL". p:MProg, f:Nat, fn:MAtom |- "mc.eval-ap-one"(p, f, fn, "mvs.nil"()) ~> "mvs.nil"();
+      "EVAL-AP-ONE-LAM". p:MProg, f:Nat, v:Nat, body:MAtom, a:MAtom, rest:MVals, b1:MAtom, v1:MVals, v2:MVals, vs:MVals | "mc.subst"("ms.cons"("mb.bind"(v, a), "ms.nil"()), body) ~> b1, "mc.eval"(p, f, b1) ~> v1, "mc.eval-ap-one"(p, f, "ma.lam"(v, body), rest) ~> v2, "mc.vals-append"(v1, v2) ~> vs |- "mc.eval-ap-one"(p, f, "ma.lam"(v, body), "mvs.cons"(a, rest)) ~> vs;
+      "EVAL-AP-ONE-SYM". p:MProg, f:Nat, nm:Name, a:MAtom, rest:MVals, v1:MVals, v2:MVals, vs:MVals | "mc.eval-call-sym"(p, f, nm, "mas.cons"(a, "mas.nil"())) ~> v1, "mc.eval-ap-one"(p, f, "ma.sym"(nm), rest) ~> v2, "mc.vals-append"(v1, v2) ~> vs |- "mc.eval-ap-one"(p, f, "ma.sym"(nm), "mvs.cons"(a, rest)) ~> vs;
+      "EVAL-AP-ONE-CALL-SYM". p:MProg, f:Nat, nm:Name, xs:MAtoms, a:MAtom, rest:MVals, xs1:MAtoms, v1:MVals, v2:MVals, vs:MVals | "mc.atoms-append"(xs, "mas.cons"(a, "mas.nil"())) ~> xs1, "mc.eval-call-sym"(p, f, nm, xs1) ~> v1, "mc.eval-ap-one"(p, f, "ma.call"("ma.sym"(nm), xs), rest) ~> v2, "mc.vals-append"(v1, v2) ~> vs |- "mc.eval-ap-one"(p, f, "ma.call"("ma.sym"(nm), xs), "mvs.cons"(a, rest)) ~> vs;
+      "EVAL-AP-ONE-VAR". p:MProg, f:Nat, v:Nat, a:MAtom, rest:MVals, v2:MVals | "mc.eval-ap-one"(p, f, "ma.var"(v), rest) ~> v2 |- "mc.eval-ap-one"(p, f, "ma.var"(v), "mvs.cons"(a, rest)) ~> "mvs.cons"("ma.ap"("ma.var"(v), a), v2);
+      "EVAL-AP-ONE-AP". p:MProg, f:Nat, g:MAtom, b:MAtom, a:MAtom, rest:MVals, v2:MVals | "mc.eval-ap-one"(p, f, "ma.ap"(g, b), rest) ~> v2 |- "mc.eval-ap-one"(p, f, "ma.ap"(g, b), "mvs.cons"(a, rest)) ~> "mvs.cons"("ma.ap"("ma.ap"(g, b), a), v2);
+      "EVAL-AP-ONE-UNIT". p:MProg, f:Nat, a:MAtom, rest:MVals, v2:MVals | "mc.eval-ap-one"(p, f, "ma.unit"(), rest) ~> v2 |- "mc.eval-ap-one"(p, f, "ma.unit"(), "mvs.cons"(a, rest)) ~> "mvs.cons"("ma.unit"(), v2);
+
+      "EVAL-ARGS-NIL". p:MProg, f:Nat |- "mc.eval-args"(p, f, "mas.nil"()) ~> "mals.cons"("mas.nil"(), "mals.nil"());
+      "EVAL-ARGS-CONS". p:MProg, f:Nat, x:MAtom, xs:MAtoms, xvs:MVals, xss:MAtomLists, res:MAtomLists | "mc.eval"(p, f, x) ~> xvs, "mc.eval-args"(p, f, xs) ~> xss, "mc.cross-args"(xvs, xss) ~> res |- "mc.eval-args"(p, f, "mas.cons"(x, xs)) ~> res;
+
+      "EVAL-PRIM". p:MProg, f:Nat, op:MPrim, xs:MAtoms, xss:MAtomLists, vs:MVals | "mc.eval-args"(p, f, xs) ~> xss, "mc.eval-prim-list"(op, xss) ~> vs |- "mc.eval"(p, "nat.s"(f), "ma.prim"(op, xs)) ~> vs;
+      "EVAL-PRIM-LIST-NIL". op:MPrim |- "mc.eval-prim-list"(op, "mals.nil"()) ~> "mvs.nil"();
+      "EVAL-PRIM-LIST-CONS". op:MPrim, args:MAtoms, rest:MAtomLists, v:MAtom, vs:MVals | "mc.eval-prim"(op, args) ~> v, "mc.eval-prim-list"(op, rest) ~> vs |- "mc.eval-prim-list"(op, "mals.cons"(args, rest)) ~> "mvs.cons"(v, vs);
+      "PRIM-ADD". a:Nat, b:Nat, c:Nat | "nat.add"(a, b) ~> c |- "mc.eval-prim"("mp.add"(), "mas.cons"("ma.nat"(a), "mas.cons"("ma.nat"(b), "mas.nil"()))) ~> "ma.nat"(c);
+      "PRIM-SUB". a:Nat, b:Nat, c:Nat | "nat.sub"(a, b) ~> c |- "mc.eval-prim"("mp.sub"(), "mas.cons"("ma.nat"(a), "mas.cons"("ma.nat"(b), "mas.nil"()))) ~> "ma.nat"(c);
+      "PRIM-MUL". a:Nat, b:Nat, c:Nat | "nat.mul"(a, b) ~> c |- "mc.eval-prim"("mp.mul"(), "mas.cons"("ma.nat"(a), "mas.cons"("ma.nat"(b), "mas.nil"()))) ~> "ma.nat"(c);
+      "EVAL-PRIM-EQ". a:MAtom, b:MAtom, q:Bool | "mc.atom-eq"(a, b) ~> q |- "mc.eval-prim"("mp.eq"(), "mas.cons"(a, "mas.cons"(b, "mas.nil"()))) ~> "ma.bool"(q);
+      "PRIM-LT". a:Nat, b:Nat, c:Cmp, q:Bool | "nat.cmp"(a, b) ~> c, "mc.cmp-lt"(c) ~> q |- "mc.eval-prim"("mp.lt"(), "mas.cons"("ma.nat"(a), "mas.cons"("ma.nat"(b), "mas.nil"()))) ~> "ma.bool"(q);
+      "PRIM-LE". a:Nat, b:Nat, c:Cmp, q:Bool | "nat.cmp"(a, b) ~> c, "mc.cmp-le"(c) ~> q |- "mc.eval-prim"("mp.le"(), "mas.cons"("ma.nat"(a), "mas.cons"("ma.nat"(b), "mas.nil"()))) ~> "ma.bool"(q);
+      "PRIM-AND". a:Bool, b:Bool, q:Bool | "bool.and"(a, b) ~> q |- "mc.eval-prim"("mp.and"(), "mas.cons"("ma.bool"(a), "mas.cons"("ma.bool"(b), "mas.nil"()))) ~> "ma.bool"(q);
+      "PRIM-OR". a:Bool, b:Bool, q:Bool | "bool.or"(a, b) ~> q |- "mc.eval-prim"("mp.or"(), "mas.cons"("ma.bool"(a), "mas.cons"("ma.bool"(b), "mas.nil"()))) ~> "ma.bool"(q);
+      "PRIM-NOT". a:Bool, q:Bool | "bool.not"(a) ~> q |- "mc.eval-prim"("mp.not"(), "mas.cons"("ma.bool"(a), "mas.nil"())) ~> "ma.bool"(q);
+      "CMP-LT-LT". |- "mc.cmp-lt"("cmp.lt"()) ~> "bool.t"();
+      "CMP-LT-EQ". |- "mc.cmp-lt"("cmp.eq"()) ~> "bool.f"();
+      "CMP-LT-GT". |- "mc.cmp-lt"("cmp.gt"()) ~> "bool.f"();
+      "CMP-LE-LT". |- "mc.cmp-le"("cmp.lt"()) ~> "bool.t"();
+      "CMP-LE-EQ". |- "mc.cmp-le"("cmp.eq"()) ~> "bool.t"();
+      "CMP-LE-GT". |- "mc.cmp-le"("cmp.gt"()) ~> "bool.f"();
+
+      "EVAL-CALL". p:MProg, f:Nat, hd:MAtom, xs:MAtoms, hvs:MVals, xss:MAtomLists, vs:MVals | "mc.eval"(p, f, hd) ~> hvs, "mc.eval-args"(p, f, xs) ~> xss, "mc.eval-call-heads"(p, f, hvs, xss) ~> vs |- "mc.eval"(p, "nat.s"(f), "ma.call"(hd, xs)) ~> vs;
+      "EVAL-CALL-HDS-NIL". p:MProg, f:Nat, xss:MAtomLists |- "mc.eval-call-heads"(p, f, "mvs.nil"(), xss) ~> "mvs.nil"();
+      "EVAL-CALL-HDS-CONS". p:MProg, f:Nat, hd:MAtom, rest:MVals, xss:MAtomLists, v1:MVals, v2:MVals, vs:MVals | "mc.eval-call-one"(p, f, hd, xss) ~> v1, "mc.eval-call-heads"(p, f, rest, xss) ~> v2, "mc.vals-append"(v1, v2) ~> vs |- "mc.eval-call-heads"(p, f, "mvs.cons"(hd, rest), xss) ~> vs;
+      "EVAL-CALL-ONE-NIL". p:MProg, f:Nat, hd:MAtom |- "mc.eval-call-one"(p, f, hd, "mals.nil"()) ~> "mvs.nil"();
+      "EVAL-CALL-ONE-SYM". p:MProg, f:Nat, nm:Name, args:MAtoms, rest:MAtomLists, v1:MVals, v2:MVals, vs:MVals | "mc.eval-call-sym"(p, f, nm, args) ~> v1, "mc.eval-call-one"(p, f, "ma.sym"(nm), rest) ~> v2, "mc.vals-append"(v1, v2) ~> vs |- "mc.eval-call-one"(p, f, "ma.sym"(nm), "mals.cons"(args, rest)) ~> vs;
+      "BIND-ARGS-NN". |- "mc.bind-args"("mns.nil"(), "mas.nil"()) ~> "mos.some"("ms.nil"());
+      "BIND-ARGS-NC". a:MAtom, xs:MAtoms |- "mc.bind-args"("mns.nil"(), "mas.cons"(a, xs)) ~> "mos.none"();
+      "BIND-ARGS-CN". v:Nat, vs:MNats |- "mc.bind-args"("mns.cons"(v, vs), "mas.nil"()) ~> "mos.none"();
+      "BIND-ARGS-CC". v:Nat, vs:MNats, a:MAtom, xs:MAtoms, os:MOptSubst, r:MOptSubst | "mc.bind-args"(vs, xs) ~> os, "mc.bind-args-step"(v, a, os) ~> r |- "mc.bind-args"("mns.cons"(v, vs), "mas.cons"(a, xs)) ~> r;
+      "BIND-ARGS-STEP-NONE". v:Nat, a:MAtom |- "mc.bind-args-step"(v, a, "mos.none"()) ~> "mos.none"();
+      "BIND-ARGS-STEP-SOME". v:Nat, a:MAtom, s:MSubst |- "mc.bind-args-step"(v, a, "mos.some"(s)) ~> "mos.some"("ms.cons"("mb.bind"(v, a), s));
+      "EVAL-CALL-MLAM-NONE". p:MProg, f:Nat, vs:MNats, b:MAtom, args:MAtoms |- "mc.eval-call-mlam"(p, f, vs, b, args, "mos.none"()) ~> "mvs.cons"("ma.call"("ma.mlam"(vs, b), args), "mvs.nil"());
+      "EVAL-CALL-MLAM-SOME". p:MProg, f:Nat, vs:MNats, b:MAtom, args:MAtoms, s:MSubst, b1:MAtom, r:MVals | "mc.subst"(s, b) ~> b1, "mc.eval"(p, f, b1) ~> r |- "mc.eval-call-mlam"(p, f, vs, b, args, "mos.some"(s)) ~> r;
+      "EVAL-CALL-ONE-LAM-ONE". p:MProg, f:Nat, v:Nat, b:MAtom, a:MAtom, rest:MAtomLists, b1:MAtom, v1:MVals, v2:MVals, vs:MVals | "mc.subst"("ms.cons"("mb.bind"(v, a), "ms.nil"()), b) ~> b1, "mc.eval"(p, f, b1) ~> v1, "mc.eval-call-one"(p, f, "ma.lam"(v, b), rest) ~> v2, "mc.vals-append"(v1, v2) ~> vs |- "mc.eval-call-one"(p, f, "ma.lam"(v, b), "mals.cons"("mas.cons"(a, "mas.nil"()), rest)) ~> vs;
+      "EVAL-CALL-ONE-LAM-NIL". p:MProg, f:Nat, v:Nat, b:MAtom, rest:MAtomLists, v2:MVals | "mc.eval-call-one"(p, f, "ma.lam"(v, b), rest) ~> v2 |- "mc.eval-call-one"(p, f, "ma.lam"(v, b), "mals.cons"("mas.nil"(), rest)) ~> "mvs.cons"("ma.call"("ma.lam"(v, b), "mas.nil"()), v2);
+      "EVAL-CALL-ONE-LAM-MANY". p:MProg, f:Nat, v:Nat, b:MAtom, a1:MAtom, a2:MAtom, more:MAtoms, rest:MAtomLists, v2:MVals | "mc.eval-call-one"(p, f, "ma.lam"(v, b), rest) ~> v2 |- "mc.eval-call-one"(p, f, "ma.lam"(v, b), "mals.cons"("mas.cons"(a1, "mas.cons"(a2, more)), rest)) ~> "mvs.cons"("ma.call"("ma.lam"(v, b), "mas.cons"(a1, "mas.cons"(a2, more))), v2);
+      "EVAL-CALL-ONE-MLAM". p:MProg, f:Nat, vs:MNats, b:MAtom, args:MAtoms, rest:MAtomLists, os:MOptSubst, v1:MVals, v2:MVals, res:MVals | "mc.bind-args"(vs, args) ~> os, "mc.eval-call-mlam"(p, f, vs, b, args, os) ~> v1, "mc.eval-call-one"(p, f, "ma.mlam"(vs, b), rest) ~> v2, "mc.vals-append"(v1, v2) ~> res |- "mc.eval-call-one"(p, f, "ma.mlam"(vs, b), "mals.cons"(args, rest)) ~> res;
+      "EVAL-CALL-SYM". p:MProg, f:Nat, nm:Name, args:MAtoms, res:MEvalRes, vs:MVals | "mc.try-rules"(p, p, f, nm, args) ~> res, "mc.call-fallback"(nm, args, res) ~> vs |- "mc.eval-call-sym"(p, f, nm, args) ~> vs;
+      "CALL-FALLBACK-T". nm:Name, args:MAtoms, vs:MVals |- "mc.call-fallback"(nm, args, "mer.res"("bool.t"(), vs)) ~> vs;
+      "CALL-FALLBACK-F-NIL". nm:Name, vs:MVals |- "mc.call-fallback"(nm, "mas.nil"(), "mer.res"("bool.f"(), vs)) ~> "mvs.cons"("ma.sym"(nm), "mvs.nil"());
+      "CALL-FALLBACK-F-CONS". nm:Name, x:MAtom, xs:MAtoms, vs:MVals |- "mc.call-fallback"(nm, "mas.cons"(x, xs), "mer.res"("bool.f"(), vs)) ~> "mvs.cons"("ma.call"("ma.sym"(nm), "mas.cons"(x, xs)), "mvs.nil"());
+
+      "TRY-RULES-NIL". full:MProg, f:Nat, nm:Name, args:MAtoms |- "mc.try-rules"(full, "mp.nil"(), f, nm, args) ~> "mer.res"("bool.f"(), "mvs.nil"());
+      "TRY-RULES-DATA". full:MProg, n:Name, np:Nat, cs:MCtors, rest:MProg, f:Nat, nm:Name, args:MAtoms, res:MEvalRes | "mc.try-rules"(full, rest, f, nm, args) ~> res |- "mc.try-rules"(full, "mp.cons"("md.data"(n, np, cs), rest), f, nm, args) ~> res;
+      "TRY-RULES-TYPE". full:MProg, n:Name, tp:MType, rest:MProg, f:Nat, nm:Name, args:MAtoms, res:MEvalRes | "mc.try-rules"(full, rest, f, nm, args) ~> res |- "mc.try-rules"(full, "mp.cons"("md.type"(n, tp), rest), f, nm, args) ~> res;
+      "TRY-RULES-EVAL". full:MProg, e:MAtom, rest:MProg, f:Nat, nm:Name, args:MAtoms, res:MEvalRes | "mc.try-rules"(full, rest, f, nm, args) ~> res |- "mc.try-rules"(full, "mp.cons"("md.eval"(e), rest), f, nm, args) ~> res;
+      "TRY-RULES-EQ". full:MProg, hd:Name, pats:MAtoms, rhs:MAtom, rest:MProg, f:Nat, nm:Name, args:MAtoms, b:Bool, res:MEvalRes | "name.eq"(hd, nm) ~> b, "mc.try-rule-name"(b, full, rest, f, nm, pats, rhs, args) ~> res |- "mc.try-rules"(full, "mp.cons"("md.eq"(hd, pats, rhs), rest), f, nm, args) ~> res;
+      "TRY-RULE-NAME-F". full:MProg, rest:MProg, f:Nat, nm:Name, pats:MAtoms, rhs:MAtom, args:MAtoms, res:MEvalRes | "mc.try-rules"(full, rest, f, nm, args) ~> res |- "mc.try-rule-name"("bool.f"(), full, rest, f, nm, pats, rhs, args) ~> res;
+      "TRY-RULE-NAME-T". full:MProg, rest:MProg, f:Nat, nm:Name, pats:MAtoms, rhs:MAtom, args:MAtoms, os:MOptSubst, res:MEvalRes | "mc.match-list"(pats, args, "mos.some"("ms.nil"())) ~> os, "mc.try-rule-match"(full, rest, f, nm, rhs, args, os) ~> res |- "mc.try-rule-name"("bool.t"(), full, rest, f, nm, pats, rhs, args) ~> res;
+      "TRY-RULE-MATCH-NONE". full:MProg, rest:MProg, f:Nat, nm:Name, rhs:MAtom, args:MAtoms, res:MEvalRes | "mc.try-rules"(full, rest, f, nm, args) ~> res |- "mc.try-rule-match"(full, rest, f, nm, rhs, args, "mos.none"()) ~> res;
+      "TRY-RULE-MATCH-SOME". full:MProg, rest:MProg, f:Nat, nm:Name, rhs:MAtom, args:MAtoms, s:MSubst, rhs1:MAtom, v1:MVals, r2:MEvalRes, res:MEvalRes | "mc.subst"(s, rhs) ~> rhs1, "mc.eval"(full, f, rhs1) ~> v1, "mc.try-rules"(full, rest, f, nm, args) ~> r2, "mc.merge-res"(v1, r2) ~> res |- "mc.try-rule-match"(full, rest, f, nm, rhs, args, "mos.some"(s)) ~> res;
+      "MERGE-RES". v1:MVals, m2:Bool, v2:MVals, vs:MVals | "mc.vals-append"(v1, v2) ~> vs |- "mc.merge-res"(v1, "mer.res"(m2, v2)) ~> "mer.res"("bool.t"(), vs);
+
+      -- ── determinism and purity classifier ─────────────────────────────────────────────────────
+      "DET-JOIN-DET". b:MDet |- "mc.det-join"("mdet.det"(), b) ~> b;
+      "DET-JOIN-ND-DET". |- "mc.det-join"("mdet.nondet"(), "mdet.det"()) ~> "mdet.nondet"();
+      "DET-JOIN-ND-ND". |- "mc.det-join"("mdet.nondet"(), "mdet.nondet"()) ~> "mdet.nondet"();
+      "DET-JOIN-ND-IMP". |- "mc.det-join"("mdet.nondet"(), "mdet.impure"()) ~> "mdet.impure"();
+      "DET-JOIN-IMP". b:MDet |- "mc.det-join"("mdet.impure"(), b) ~> "mdet.impure"();
+
+      "EXPR-DET-SYM". nm:Name |- "mc.expr-det"("ma.sym"(nm)) ~> "mdet.det"();
+      "EXPR-DET-VAR". v:Nat |- "mc.expr-det"("ma.var"(v)) ~> "mdet.det"();
+      "EXPR-DET-NAT". n:Nat |- "mc.expr-det"("ma.nat"(n)) ~> "mdet.det"();
+      "EXPR-DET-BIGNAT". n:MNat |- "mc.expr-det"("ma.bignat"(n)) ~> "mdet.det"();
+      "EXPR-DET-STR". st:Name |- "mc.expr-det"("ma.str"(st)) ~> "mdet.det"();
+      "EXPR-DET-BOOL". b:Bool |- "mc.expr-det"("ma.bool"(b)) ~> "mdet.det"();
+      "EXPR-DET-UNIT". |- "mc.expr-det"("ma.unit"()) ~> "mdet.det"();
+      "EXPR-DET-CALL". hd:MAtom, xs:MAtoms, d1:MDet, d2:MDet, d:MDet | "mc.expr-det"(hd) ~> d1, "mc.atoms-det"(xs) ~> d2, "mc.det-join"(d1, d2) ~> d |- "mc.expr-det"("ma.call"(hd, xs)) ~> d;
+      "EXPR-DET-LET". v:Nat, r:MAtom, b:MAtom, d1:MDet, d2:MDet, d:MDet | "mc.expr-det"(r) ~> d1, "mc.expr-det"(b) ~> d2, "mc.det-join"(d1, d2) ~> d |- "mc.expr-det"("ma.let"(v, r, b)) ~> d;
+      "EXPR-DET-IF". c:MAtom, t:MAtom, e:MAtom, d1:MDet, d2:MDet, d3:MDet, d12:MDet, d:MDet | "mc.expr-det"(c) ~> d1, "mc.expr-det"(t) ~> d2, "mc.expr-det"(e) ~> d3, "mc.det-join"(d1, d2) ~> d12, "mc.det-join"(d12, d3) ~> d |- "mc.expr-det"("ma.if"(c, t, e)) ~> d;
+      "EXPR-DET-CASE". sc:MAtom, cs:MCases, d1:MDet, d2:MDet, d:MDet | "mc.expr-det"(sc) ~> d1, "mc.cases-det"(cs) ~> d2, "mc.det-join"(d1, d2) ~> d |- "mc.expr-det"("ma.case"(sc, cs)) ~> d;
+      "EXPR-DET-LAM". v:Nat, b:MAtom, d:MDet | "mc.expr-det"(b) ~> d |- "mc.expr-det"("ma.lam"(v, b)) ~> d;
+      "EXPR-DET-MLAM". vs:MNats, b:MAtom, d:MDet | "mc.expr-det"(b) ~> d |- "mc.expr-det"("ma.mlam"(vs, b)) ~> d;
+      "EXPR-DET-AP". f:MAtom, a:MAtom, d1:MDet, d2:MDet, d:MDet | "mc.expr-det"(f) ~> d1, "mc.expr-det"(a) ~> d2, "mc.det-join"(d1, d2) ~> d |- "mc.expr-det"("ma.ap"(f, a)) ~> d;
+      "EXPR-DET-PRIM". op:MPrim, xs:MAtoms, d:MDet | "mc.atoms-det"(xs) ~> d |- "mc.expr-det"("ma.prim"(op, xs)) ~> d;
+      "EXPR-DET-SUPER". xs:MAtoms, d1:MDet, d:MDet | "mc.atoms-det"(xs) ~> d1, "mc.det-join"("mdet.nondet"(), d1) ~> d |- "mc.expr-det"("ma.superpose"(xs)) ~> d;
+      "EXPR-DET-EMPTY". |- "mc.expr-det"("ma.empty"()) ~> "mdet.nondet"();
+      "EXPR-DET-EFF". nm:Name, xs:MAtoms |- "mc.expr-det"("ma.effect"(nm, xs)) ~> "mdet.impure"();
+
+      "ATOMS-DET-NIL". |- "mc.atoms-det"("mas.nil"()) ~> "mdet.det"();
+      "ATOMS-DET-CONS". x:MAtom, xs:MAtoms, d1:MDet, d2:MDet, d:MDet | "mc.expr-det"(x) ~> d1, "mc.atoms-det"(xs) ~> d2, "mc.det-join"(d1, d2) ~> d |- "mc.atoms-det"("mas.cons"(x, xs)) ~> d;
+      "CASES-DET-NIL". |- "mc.cases-det"("mcases.nil"()) ~> "mdet.det"();
+      "CASES-DET-CONS". pat:MAtom, rhs:MAtom, rest:MCases, d1:MDet, d2:MDet, d:MDet | "mc.expr-det"(rhs) ~> d1, "mc.cases-det"(rest) ~> d2, "mc.det-join"(d1, d2) ~> d |- "mc.cases-det"("mcases.cons"("mcase.br"(pat, rhs), rest)) ~> d;
+
+      -- conservative syntactic pattern-overlap check (var overlaps anything; distinct tags disjoint)
+      "PAT-OV-SAME-CALL". h1:MAtom, xs1:MAtoms, h2:MAtom, xs2:MAtoms, q1:Bool, q2:Bool, q:Bool | "mc.pat-overlap"(h1, h2) ~> q1, "mc.pats-overlap"(xs1, xs2) ~> q2, "bool.and"(q1, q2) ~> q |- "mc.pat-overlap-same"("bool.t"(), "ma.call"(h1, xs1), "ma.call"(h2, xs2)) ~> q;
+      "PAT-OV-SAME-SYM". a:Name, b:Name, q:Bool | "name.eq"(a, b) ~> q |- "mc.pat-overlap-same"("bool.t"(), "ma.sym"(a), "ma.sym"(b)) ~> q;
+      "PAT-OV-SAME-NAT". a:Nat, b:Nat, q:Bool | "nat.eq"(a, b) ~> q |- "mc.pat-overlap-same"("bool.t"(), "ma.nat"(a), "ma.nat"(b)) ~> q;
+      "PAT-OV-SAME-BIGNAT". a:MNat, b:MNat, q:Bool | "mnat.eq"(a, b) ~> q |- "mc.pat-overlap-same"("bool.t"(), "ma.bignat"(a), "ma.bignat"(b)) ~> q;
+      "PAT-OV-SAME-STR". a:Name, b:Name, q:Bool | "name.eq"(a, b) ~> q |- "mc.pat-overlap-same"("bool.t"(), "ma.str"(a), "ma.str"(b)) ~> q;
+      "PAT-OV-SAME-BOOL". a:Bool, b:Bool, q:Bool | "mc.bool-eq"(a, b) ~> q |- "mc.pat-overlap-same"("bool.t"(), "ma.bool"(a), "ma.bool"(b)) ~> q;
+      "PAT-OV-SAME-UNIT". |- "mc.pat-overlap-same"("bool.t"(), "ma.unit"(), "ma.unit"()) ~> "bool.t"();
+      "PAT-OV-DIFF". a:MAtom, b:MAtom |- "mc.pat-overlap-same"("bool.f"(), a, b) ~> "bool.f"();
+      "PAT-OV-CHECK-T". a:MAtom, b:MAtom |- "mc.pat-overlap-var"("bool.t"(), a, b) ~> "bool.t"();
+      "PAT-OV-CHECK-F". a:MAtom, b:MAtom, t1:Nat, t2:Nat, same:Bool, q:Bool | "mc.atom-tag"(a) ~> t1, "mc.atom-tag"(b) ~> t2, "nat.eq"(t1, t2) ~> same, "mc.pat-overlap-same"(same, a, b) ~> q |- "mc.pat-overlap-var"("bool.f"(), a, b) ~> q;
+      "PAT-OV". a:MAtom, b:MAtom, t1:Nat, t2:Nat, v1:Bool, v2:Bool, isv:Bool, q:Bool | "mc.atom-tag"(a) ~> t1, "mc.atom-tag"(b) ~> t2, "nat.eq"(t1, "nat.s"("nat.z"())) ~> v1, "nat.eq"(t2, "nat.s"("nat.z"())) ~> v2, "bool.or"(v1, v2) ~> isv, "mc.pat-overlap-var"(isv, a, b) ~> q |- "mc.pat-overlap"(a, b) ~> q;
+      "PATS-OV-NN". |- "mc.pats-overlap"("mas.nil"(), "mas.nil"()) ~> "bool.t"();
+      "PATS-OV-NC". y:MAtom, ys:MAtoms |- "mc.pats-overlap"("mas.nil"(), "mas.cons"(y, ys)) ~> "bool.f"();
+      "PATS-OV-CN". x:MAtom, xs:MAtoms |- "mc.pats-overlap"("mas.cons"(x, xs), "mas.nil"()) ~> "bool.f"();
+      "PATS-OV-CC". x:MAtom, xs:MAtoms, y:MAtom, ys:MAtoms, q1:Bool, q2:Bool, q:Bool | "mc.pat-overlap"(x, y) ~> q1, "mc.pats-overlap"(xs, ys) ~> q2, "bool.and"(q1, q2) ~> q |- "mc.pats-overlap"("mas.cons"(x, xs), "mas.cons"(y, ys)) ~> q;
+
+      "HEAD-OV-NIL". nm:Name, pats:MAtoms |- "mc.head-overlaps"(nm, pats, "mp.nil"()) ~> "bool.f"();
+      "HEAD-OV-DATA". nm:Name, pats:MAtoms, n:Name, np:Nat, cs:MCtors, rest:MProg, q:Bool | "mc.head-overlaps"(nm, pats, rest) ~> q |- "mc.head-overlaps"(nm, pats, "mp.cons"("md.data"(n, np, cs), rest)) ~> q;
+      "HEAD-OV-TYPE". nm:Name, pats:MAtoms, n:Name, tp:MType, rest:MProg, q:Bool | "mc.head-overlaps"(nm, pats, rest) ~> q |- "mc.head-overlaps"(nm, pats, "mp.cons"("md.type"(n, tp), rest)) ~> q;
+      "HEAD-OV-EVAL". nm:Name, pats:MAtoms, e:MAtom, rest:MProg, q:Bool | "mc.head-overlaps"(nm, pats, rest) ~> q |- "mc.head-overlaps"(nm, pats, "mp.cons"("md.eval"(e), rest)) ~> q;
+      "HEAD-OV-EQ". nm:Name, p1:MAtoms, hd:Name, p2:MAtoms, rhs:MAtom, rest:MProg, b:Bool, q:Bool | "name.eq"(nm, hd) ~> b, "mc.head-overlaps-eq"(b, nm, p1, p2, rest) ~> q |- "mc.head-overlaps"(nm, p1, "mp.cons"("md.eq"(hd, p2, rhs), rest)) ~> q;
+      "HEAD-OV-EQ-F". nm:Name, p1:MAtoms, p2:MAtoms, rest:MProg, q:Bool | "mc.head-overlaps"(nm, p1, rest) ~> q |- "mc.head-overlaps-eq"("bool.f"(), nm, p1, p2, rest) ~> q;
+      "HEAD-OV-EQ-T". nm:Name, p1:MAtoms, p2:MAtoms, rest:MProg, q1:Bool, q2:Bool, q:Bool | "mc.pats-overlap"(p1, p2) ~> q1, "mc.head-overlaps"(nm, p1, rest) ~> q2, "bool.or"(q1, q2) ~> q |- "mc.head-overlaps-eq"("bool.t"(), nm, p1, p2, rest) ~> q;
+
+      "DET-IF-OV-T". d:MDet, r:MDet | "mc.det-join"("mdet.nondet"(), d) ~> r |- "mc.det-if-overlap"("bool.t"(), d) ~> r;
+      "DET-IF-OV-F". d:MDet |- "mc.det-if-overlap"("bool.f"(), d) ~> d;
+
+      "PROG-DET". p:MProg, d:MDet | "mc.prog-det-go"(p, p) ~> d |- "mc.prog-det"(p) ~> d;
+      "PROG-DET-NIL". full:MProg |- "mc.prog-det-go"(full, "mp.nil"()) ~> "mdet.det"();
+      "PROG-DET-DATA". full:MProg, n:Name, np:Nat, cs:MCtors, rest:MProg, d:MDet | "mc.prog-det-go"(full, rest) ~> d |- "mc.prog-det-go"(full, "mp.cons"("md.data"(n, np, cs), rest)) ~> d;
+      "PROG-DET-TYPE". full:MProg, n:Name, tp:MType, rest:MProg, d:MDet | "mc.prog-det-go"(full, rest) ~> d |- "mc.prog-det-go"(full, "mp.cons"("md.type"(n, tp), rest)) ~> d;
+      "PROG-DET-EVAL". full:MProg, e:MAtom, rest:MProg, d1:MDet, d2:MDet, d:MDet | "mc.expr-det"(e) ~> d1, "mc.prog-det-go"(full, rest) ~> d2, "mc.det-join"(d1, d2) ~> d |- "mc.prog-det-go"(full, "mp.cons"("md.eval"(e), rest)) ~> d;
+      "PROG-DET-EQ". full:MProg, hd:Name, pats:MAtoms, rhs:MAtom, rest:MProg, d1:MDet, ov:Bool, d1a:MDet, d2:MDet, d:MDet | "mc.expr-det"(rhs) ~> d1, "mc.head-overlaps"(hd, pats, rest) ~> ov, "mc.det-if-overlap"(ov, d1) ~> d1a, "mc.prog-det-go"(full, rest) ~> d2, "mc.det-join"(d1a, d2) ~> d |- "mc.prog-det-go"(full, "mp.cons"("md.eq"(hd, pats, rhs), rest)) ~> d;
+    }
+  }
+  Theory Standalone() {
+    Core(prim.Prim())
+  }
+  theory Standalone()
+}

@@ -44,8 +44,8 @@ private theorem rewrites_valid : ∀ index : Fin compiledLanguage.rewrites.lengt
   all_goals
     conv_lhs => arg 2; cbv
     simp only [LanguageDef.validateRewrite,LanguageDef.validateRulePatterns,
-      LanguageDef.patternFvarNames,Pattern.freeFvarNames,LanguageDef.patternBinderNames,
-      LanguageDef.premisePatterns,LanguageDef.premiseFvarNames,
+      LanguageDef.patternFvarNames,Pattern.freeFvarNames,Pattern.freeFvarNamesList_eq_flatMap,
+      LanguageDef.patternBinderNames,LanguageDef.premisePatterns,LanguageDef.premiseFvarNames,
       LanguageDef.premiseProducedFvarNames,List.attach_cons,List.attach_nil,
       List.map_cons,List.map_nil,List.flatMap_cons,List.flatMap_nil,List.flatMap_append,
       List.append_nil,List.nil_append]

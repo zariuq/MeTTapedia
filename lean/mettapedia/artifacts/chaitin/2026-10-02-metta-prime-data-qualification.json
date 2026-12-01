@@ -1,0 +1,73 @@
+{
+  "schema": 1,
+  "date": "2026-10-02",
+  "engine": "codex",
+  "scope": "Lossless historical Lisp data in the shared MeTTa wire carrier and declaration-based Prime",
+  "toolchain": "leanprover/lean4:v4.33.1",
+  "qualified_modules": [
+    {
+      "module": "Mettapedia/Languages/Chaitin/Bridges/MeTTa/WireData.lean",
+      "source_sha256": "9a104f0913b6b918629ae14e993a855f4adbc666fc4b1f541a34022e949e14c2",
+      "artifact_sha256": "111a2e373bfd7c0468895014a230a8afb989349f74cc2a11d789a350dc38fa7d",
+      "seconds": 1.342,
+      "exit": 0,
+      "charged_peak_bytes": 250036224,
+      "process_peak_rss_kib": 985312,
+      "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n"
+    },
+    {
+      "module": "Mettapedia/Languages/MeTTa/PrimeCandidates/DeclarationBased/Bridges/Chaitin/Data.lean",
+      "source_sha256": "1dcef7d78eb6b254bd81dfc9e10f92f91b773b8bcfb1614f64b61233b01f06da",
+      "artifact_sha256": "ea11b875114e0b2cd256fd739656c74166fff1e6f21edea04c6d0b42faa7ee86",
+      "seconds": 4.539,
+      "exit": 0,
+      "charged_peak_bytes": 769810432,
+      "process_peak_rss_kib": 7053516,
+      "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n"
+    }
+  ],
+  "warnings_as_errors": true,
+  "raised_heartbeat_limits": false,
+  "raised_recursion_limits": false,
+  "axiom_audit": {
+    "declarations": 137,
+    "includes_private_and_generated": true,
+    "explicit_imports": [
+      "Mettapedia/Languages/Chaitin/Bridges/MeTTa/WireData.lean",
+      "Mettapedia/Languages/MeTTa/PrimeCandidates/DeclarationBased/Bridges/Chaitin/Data.lean"
+    ],
+    "per_module": {
+      "Mettapedia/Languages/Chaitin/Bridges/MeTTa/WireData.lean": 118,
+      "Mettapedia/Languages/MeTTa/PrimeCandidates/DeclarationBased/Bridges/Chaitin/Data.lean": 19
+    },
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "seconds": 4.181,
+    "charged_peak_bytes": 813334528,
+    "process_peak_rss_kib": 7065180,
+    "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n"
+  },
+  "source_scan": {
+    "sorry": 0,
+    "admit": 0,
+    "custom_axiom": 0,
+    "native_decide": 0,
+    "wanted": 0
+  },
+  "subject_boundary_check": {
+    "findings": 0,
+    "parser_and_graph_controls": 8
+  },
+  "parent_qualification_sha256": "40492717b4d50e2308fb66f5885b419ed23d1d4c0ece12b84c9d167874d0f030",
+  "parent_18_source_hashes_unchanged": true,
+  "not_established": [
+    "Native execution of a hosted Lisp interpreter",
+    "C runtime implementation correspondence",
+    "Text serialization and parser roundtrip",
+    "Chaitin computational universality",
+    "Operational translations to and from canonical rho"
+  ]
+}

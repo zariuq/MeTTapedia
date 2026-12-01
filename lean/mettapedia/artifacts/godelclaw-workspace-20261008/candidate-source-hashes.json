@@ -1,0 +1,10 @@
+{
+  "Mettapedia/CognitiveArchitecture/Agent/ContextEpoch.lean": "fa0902311e5dde2160aa26d1c5f62b23a036fb87cb6b2c2b632b152155b93263",
+  "Mettapedia/CognitiveArchitecture/Agent/ContextAttention.lean": "09a5b80304df401cbe4de4ac63118e0960694facb1307c129a9905837d6955d4",
+  "Mettapedia/CognitiveArchitecture/GodelClaw/GlobalWorkspace.lean": "ffd67129fba5711688485830c9954bacf3318b40ddca78dad8a5f86a0a2b1e86",
+  "Mettapedia/CognitiveArchitecture/Agent.lean": "41401b89977d70851849227f63ba8bc8dd9ac7facf96150d3c24c85dab9b95fc",
+  "Mettapedia/CognitiveArchitecture/GodelClaw.lean": "b8a48c98d9d0d7643365069367a2c31e5578a1bfd2d4f62b23666df0232e6309",
+  "Mettapedia/GSLT/Core/ObservationIndexedPruning.lean": "8ea28dd51e12e7f0a2b0d47088b457fc4e1d5f8ee5c93713de5da0592d246a87",
+  "Mettapedia/GSLT/Logic/HennessyMilnerAdequacy.lean": "715671fbcefc39988b1a6575ba1006134a57f2c2ca3e35cfea853b4879d9af42",
+  "Mettapedia/CognitiveArchitecture/Consciousness/ArchitecturalIndicators.lean": "3608740e8f5d01b44302b1d1da920b15595a0c04e5e5bb9d899354fe869401ae"
+}

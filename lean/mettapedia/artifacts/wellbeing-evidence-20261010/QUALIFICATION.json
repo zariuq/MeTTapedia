@@ -1,0 +1,77 @@
+{
+  "date": "2026-10-10",
+  "author": "Oruži, codex, main:0 Co-HS",
+  "goal": "Structured presentations, realization and phenomenal-view composition",
+  "qualified_scope": "Evidence-bearing occurrence/assessor/interpretation/quality views; joint-witness possible-outcome assessment; global and per-interpretation support; chronological profiles and authored path constraints; workspace delivery-currency assessment",
+  "build": {
+    "exit_code": 0,
+    "jobs": 9384,
+    "log": "build.log",
+    "imported_warning_entries": 70,
+    "warning_inventory": "BUILD_WARNINGS.txt"
+  },
+  "strict": {
+    "roots": 8,
+    "all_exit_codes_zero": true,
+    "results": "STRICT_RESULTS.json"
+  },
+  "kernel_audit": {
+    "modules": 5,
+    "kernel_declarations": 452,
+    "kernel_theorem_declarations": 253,
+    "compiler_only_names": 145,
+    "allowed_axioms": [
+      "propext",
+      "Quot.sound",
+      "Classical.choice"
+    ],
+    "exit_code": 0,
+    "source": "Audit.lean",
+    "log": "audit.log"
+  },
+  "source_audit": {
+    "new_named_theorems": 154,
+    "forbidden_occurrences": 0,
+    "results": "SOURCE_AUDIT.json"
+  },
+  "integrity": {
+    "files": {
+      "Mettapedia/CognitiveArchitecture/Agent/WellbeingAssessment.lean": "dfc84b107c022849534e982cefe849c5e373bc18fd36c5894865b54c15dcd7f1",
+      "Mettapedia/CognitiveArchitecture/Consciousness/InterpretationAssessment.lean": "d072a339a68cff26daf3a5d06cc0d406bd0f4e722c487273d8c6fcb05f10253f",
+      "Mettapedia/CognitiveArchitecture/Consciousness/AssessmentEvidence.lean": "defb35c9a2add297490aa5ae74d1c9c66c933125c9034593c0780cdc95bc563c",
+      "Mettapedia/CognitiveArchitecture/Consciousness/AppraisalTrajectory.lean": "a67a832158b9b9a7aca0a230568e4a8f99926bbb4c10da2451064d24e266a690",
+      "Mettapedia/CognitiveArchitecture/Consciousness/WorkspaceAssessment.lean": "ef04ddf1072d175aac87c02eedde2cd8f111e6e7ae254034d5fdd5089383fd78",
+      "Mettapedia/CognitiveArchitecture/Agent.lean": "d1e778eda6d59d2d495b39620027c32de9deb613b8d31acc483ed8a61226cf2f",
+      "Mettapedia/CognitiveArchitecture/Consciousness.lean": "2e869894d178bff8d87ee4b94dc518c0c44aa609ef3822bfbd56a2065f0647e8",
+      "Mettapedia/CognitiveArchitecture/Main.lean": "bb343601ba0dca2c463dfb94c13d9a11fe0484e15b15e3d65a0f612f6c06f1f6",
+      "Mettapedia/CognitiveArchitecture/README.md": "aa6655105ce29528a8b7f2153074cdc5ec8fd29cb9a694832ca9fbd24e9df115"
+    },
+    "frozen_local_source_modules": 592,
+    "frozen_source_and_configuration_files": 597,
+    "local_modules_loaded_by_audit": 320,
+    "frozen_compiled_object_files": 1184,
+    "source_changes_during_qualification": 0,
+    "object_changes_during_audit": 0,
+    "before_sources": "SOURCES_before-build.json",
+    "after_sources": "SOURCES_after-audit.json",
+    "before_objects": "OBJECTS_before-audit.json",
+    "after_objects": "OBJECTS_after-audit.json"
+  },
+  "review": {
+    "independent_read_only_review": "No blocking findings. Explicit singleton-based SupportsFamily added after review distinguished per-interpretation coverage from global outcome support. Evidence/operational compatibility bridge and stale-receipt controls reviewed separately."
+  },
+  "limitations": [
+    "Typed evidence is relative to its supplied judgment family; concrete witnesses establish authored report retrieval, not authenticity, experienced truth or patienthood.",
+    "Robust quantifies over supported outcomes and requires global nonempty support; SupportsFamily separately requires support for each admitted interpretation. Neither establishes adequacy of the admitted family.",
+    "Assignment compatibility does not establish operational realizability. Possible outcomes retain a joint state and interpretation witness.",
+    "Ledger concatenation retains existing witnesses, including repeated ones; it does not establish independent corroboration or select an evidence aggregation policy.",
+    "Chronological trace positions are distinct from independently named persistent occurrences; the permutation control concerns the actual input list.",
+    "Translation laws apply to the declared observations and interpretations; finite-prefix context laws do not imply preservation under arbitrary component interventions.",
+    "Workspace currency results qualify existing executable Lean contracts, not deployed-host correspondence or experiential wellbeing.",
+    "No subject-individuation theorem, quantum phenomenal category, metaphysical consciousness assignment or actual Lila/GodelClaw assessment is qualified by this batch."
+  ],
+  "toolchain": {
+    "declared": "leanprover/lean4:v4.33.1",
+    "executable": "Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)"
+  }
+}

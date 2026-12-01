@@ -1,5 +1,5 @@
 import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.LanguageEquality
+import Mettapedia.OSLF.MeTTaIL.Syntax
 
 /-!
 # Controls for the format's faithful spellings

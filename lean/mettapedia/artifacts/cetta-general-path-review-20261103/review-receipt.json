@@ -1,0 +1,43 @@
+{
+  "date": "2026-11-03",
+  "kind": "read-only-source-review-and-bounded-diagnostics",
+  "source_repository": "hyperon/cetta-shared-opt-audit-20260807",
+  "head": "d32e909d608e41d9bd80c427853cbfcfdcb1a0ef",
+  "live_tree": true,
+  "correctness_binary_sha256": "0ba1b5fcbebefad361a415e0878e7ab031be75eec2be5948b02c94a92b10aa21",
+  "counter_probe_binary_sha256": "d0dfb3ac26b0404d450379873ee48aa20255e8e7aeb55be7be2b34ba8ed131e4",
+  "source_sha256_at_review": {
+    "src/eval.c": "19bb5b6f1ed9673591e76c58ce3883559595626eb0c07f12260217f5f1b21af9",
+    "src/petta_search_machine.c": "d140ec578d038d9113a573c09aca1b760cd1989c51f5e3a05f29588662162e97",
+    "src/open_equation_machine.c": "a21fa109a493c29db39ba8ca6e55b464041d548e00da82c2f0f8d535a2fdeb67",
+    "src/petta_search_machine.h": "4edb2d69117979d61df8732573d2e878b1b44681635127610b15ebdbbcdbc384"
+  },
+  "diagnostics": [
+    {
+      "source": "bounded-body-loop.metta",
+      "arguments": ["--lang", "petta", "--fuel", "10"],
+      "candidate": {"exit": 124, "timeout_seconds": 2, "stdout": "", "stderr": ""},
+      "forced_reference": {"environment": {"CETTA_OPEN_EQUATIONS_REFERENCE": "1"}, "exit": 1, "stderr": "error: observation incomplete: fuel-exhausted"},
+      "independent_review": "CETTA_OPEN_QUERY_BODIES=0 stops; =1 times out. Same distinction with CETTA_PETTA_MACHINE_TRANSITION_LIMIT=10."
+    },
+    {
+      "source": "wrapped-select-witnesses.metta",
+      "arguments": ["--profile", "extended", "--lang", "petta"],
+      "candidate": {"exit": 124, "timeout_seconds": 2, "stdout": "", "stderr": ""},
+      "frozen_he14a": {"exit": 0, "stdout": "(x x)"},
+      "independent_review": "Current candidate with CETTA_OPEN_QUERY_BODIES=0 returns (x x); =1 times out."
+    }
+  ],
+  "counter_probes": [
+    {"fixture": "fanout_3", "transitions": 2687, "host_goals": 0, "answer": 2685},
+    {"fixture": "m_fanout_3", "transitions": 2688, "host_goals": 0, "answer": 2685},
+    {"fixture": "agg_5", "transitions": 6291469, "host_goals": 1048576, "child_machines": 209717, "answer": 209716},
+    {"fixture": "m_agg_5", "transitions": 1258304, "host_goals": 0, "child_machines": 209717, "answer": 209716}
+  ],
+  "limitations": [
+    "Live source and executable changed during the review; the two binary identities are not one frozen qualification campaign.",
+    "Counter probes are diagnostics, not qualified runtime speed comparisons.",
+    "No C implementation changes, builds, staging or commits were performed by this review.",
+    "All subprocess diagnostics were bounded; no full benchmark sweep was run."
+  ]
+}

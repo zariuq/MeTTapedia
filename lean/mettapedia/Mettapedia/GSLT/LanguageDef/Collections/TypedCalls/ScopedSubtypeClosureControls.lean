@@ -75,8 +75,8 @@ theorem a_growing_prefix_is_still_unfinished :
 def nameSensitive (left : Atom) (_ : Atom) : Bool := left == .var "caller"
 
 theorem a_name_sensitive_ancestor_test_changes_admission :
-    accept nameSensitive (start [.var "caller"]) 0 (.var "other") = false ∧
-    accept nameSensitive (renameState (Equiv.swap "caller" "renamed") (start [.var "caller"]))
+    accept (.structural nameSensitive) (start [.var "caller"]) 0 (.var "other") = false ∧
+    accept (.structural nameSensitive) (renameState (Equiv.swap "caller" "renamed") (start [.var "caller"]))
       0 (renameAtom (Equiv.swap "caller" "renamed") (.var "other")) = true := by decide
 
 theorem name_sensitive_is_not_equivariant : ¬ AlphaEquivariant nameSensitive := by

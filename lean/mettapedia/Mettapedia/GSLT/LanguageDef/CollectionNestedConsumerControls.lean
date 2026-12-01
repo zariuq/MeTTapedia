@@ -34,6 +34,10 @@ open Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
 
 set_option autoImplicit false
 
+/- The authored module's elaborated language is evaluated by `cbv` and by the kernel only:
+unification during elaboration does not unfold it. -/
+attribute [local irreducible] CollectionNestedGuardedPetri.language
+
 namespace Mettapedia.GSLT.LanguageDef.CollectionNestedConsumerControls
 
 open Mettapedia.OSLF.MeTTaIL Syntax RuleBinding ScopedRuleMatching CanonicalBags
@@ -2938,6 +2942,7 @@ open Mettapedia.GSLT.LanguageDef.WellSorted
 set_option Elab.async false
 set_option maxRecDepth 100000
 set_option maxHeartbeats 4000000
+set_option cbv.maxSteps 3000000
 
 open Mettapedia.GSLT.LanguageDef.ModuleSource
 

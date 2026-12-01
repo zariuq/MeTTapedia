@@ -211,14 +211,8 @@ def checkSpineOrder (arguments : List Pattern) : Bool :=
 private theorem checkSpineOrder_sound {arguments : List Pattern} {depth : Nat} {indices : List Nat}
     (checked : checkSpineOrder arguments = true)
     (spine : variableSpine? depth arguments = some indices) : indices.Pairwise (· < ·) := by
-  have distinct : indices.Nodup := by
-    unfold variableSpine? at spine
-    simp only [Option.bind_eq_bind, Option.bind_eq_some_iff] at spine
-    obtain ⟨found, _, rest⟩ := spine
-    split at rest
-    · cases rest; assumption
-    · cases rest
-  rw [variableSpine?_arguments spine] at checked
+  obtain ⟨argumentsIs, -, distinct⟩ := RuleBinding.variableSpine?_arguments spine
+  rw [argumentsIs] at checked
   simpa only [checkSpineOrder, spineIndices_bvars, distinct, decide_true, Bool.not_true,
     Bool.false_or, decide_eq_true_eq] using checked
 

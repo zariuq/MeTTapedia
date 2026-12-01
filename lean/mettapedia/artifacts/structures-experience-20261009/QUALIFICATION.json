@@ -1,0 +1,228 @@
+{
+  "created": "2026-10-09T00:07:09.163299+00:00",
+  "scope": "Seven implementation modules and the architectural-indicator/GodelClaw workspace consumers. No full umbrella qualification.",
+  "build_jobs": 8883,
+  "build_exit_code": 0,
+  "strict": [
+    {
+      "file": "Mettapedia/GSLT/Core/ProofRelevantTranslationCategory.lean",
+      "exit_code": 0,
+      "seconds": 2.35563,
+      "log": "ProofRelevantTranslationCategory-strict.log"
+    },
+    {
+      "file": "Mettapedia/GSLT/Dynamics/ScriptedBackup.lean",
+      "exit_code": 0,
+      "seconds": 4.372495,
+      "log": "ScriptedBackup-strict.log"
+    },
+    {
+      "file": "Mettapedia/GSLT/LanguageDef/BindingSignatureEquationPresentation.lean",
+      "exit_code": 0,
+      "seconds": 2.352557,
+      "log": "BindingSignatureEquationPresentation-strict.log"
+    },
+    {
+      "file": "Mettapedia/GSLT/LanguageDef/BindingSignatureNotation.lean",
+      "exit_code": 0,
+      "seconds": 2.358923,
+      "log": "BindingSignatureNotation-strict.log"
+    },
+    {
+      "file": "Mettapedia/GSLT/LanguageDef/BindingSignatureReificationControls.lean",
+      "exit_code": 0,
+      "seconds": 2.355673,
+      "log": "BindingSignatureReificationControls-strict.log"
+    },
+    {
+      "file": "Mettapedia/CategoryTheory/LocalSections.lean",
+      "exit_code": 0,
+      "seconds": 2.35665,
+      "log": "LocalSections-strict.log"
+    },
+    {
+      "file": "Mettapedia/CognitiveArchitecture/Consciousness/TraceAndImplementation.lean",
+      "exit_code": 0,
+      "seconds": 2.351795,
+      "log": "TraceAndImplementation-strict.log"
+    }
+  ],
+  "kernel_audit": {
+    "modules": 7,
+    "kernel_declarations": 578,
+    "theorems_including_generated_and_existing": 366,
+    "compiler_only_names": 296,
+    "allowed_axioms": [
+      "propext",
+      "Quot.sound",
+      "Classical.choice"
+    ],
+    "exit_code": 0
+  },
+  "added_named_theorems": 91,
+  "changes": [
+    {
+      "file": "Mettapedia/GSLT/Core/ProofRelevantTranslationCategory.lean",
+      "new_file": false,
+      "added_named_theorems": [
+        "Mettapedia.GSLT.ProofRelevant.OccurrenceControls.exchange_changes_occurrence",
+        "Mettapedia.GSLT.ProofRelevant.OccurrenceControls.exchange_ne_identity",
+        "Mettapedia.GSLT.ProofRelevant.OccurrenceControls.exchange_twice",
+        "Mettapedia.GSLT.ProofRelevant.OccurrenceControls.forget_exchange_eq_identity",
+        "Mettapedia.GSLT.ProofRelevant.OccurrenceControls.forgetEvidence_not_faithful",
+        "Mettapedia.GSLT.ProofRelevant.OccurrenceControls.full_probes_separate_exchange"
+      ],
+      "added_named_theorem_count": 6,
+      "sha256": "d5f460f6fc86970722c447987782e87955a034da4c661c998db74477544a32eb"
+    },
+    {
+      "file": "Mettapedia/GSLT/Dynamics/ScriptedBackup.lean",
+      "new_file": true,
+      "added_named_theorems": [
+        "Mettapedia.GSLT.ScriptedBackup.record_valid",
+        "Mettapedia.GSLT.ScriptedBackup.record_inputs",
+        "Mettapedia.GSLT.ScriptedBackup.verifyRun?_isSome_iff",
+        "Mettapedia.GSLT.ScriptedBackup.verifyRun?_valid_result",
+        "Mettapedia.GSLT.ScriptedBackup.advance_current",
+        "Mettapedia.GSLT.ScriptedBackup.advance_coherent",
+        "Mettapedia.GSLT.ScriptedBackup.run_current",
+        "Mettapedia.GSLT.ScriptedBackup.all_input_futures",
+        "Mettapedia.GSLT.ScriptedBackup.recorded_activities",
+        "Mettapedia.GSLT.ScriptedBackup.recorded_run",
+        "Mettapedia.GSLT.ScriptedBackup.fixed_record_run",
+        "Mettapedia.GSLT.ScriptedBackup.fixed_record_activities",
+        "Mettapedia.GSLT.ScriptedBackup.exhausted_evaluates",
+        "Mettapedia.GSLT.ScriptedBackup.deviation_evaluates",
+        "Mettapedia.GSLT.ScriptedBackup.table_read_ignores_evaluator",
+        "Mettapedia.GSLT.ScriptedBackup.direct_execution_separates_evaluators",
+        "Mettapedia.GSLT.ScriptedBackup.replay_recorded_run",
+        "Mettapedia.GSLT.ScriptedBackup.modal_iff",
+        "Mettapedia.GSLT.ScriptedBackup.Controls.replay_agrees_on_recorded_input",
+        "Mettapedia.GSLT.ScriptedBackup.Controls.replay_fails_on_changed_input",
+        "Mettapedia.GSLT.ScriptedBackup.Controls.backup_handles_changed_input",
+        "Mettapedia.GSLT.ScriptedBackup.Controls.backup_passes_every_input_future",
+        "Mettapedia.GSLT.ScriptedBackup.Controls.corrupt_record_invalid",
+        "Mettapedia.GSLT.ScriptedBackup.Controls.checked_protocol_accepts_and_rejects",
+        "Mettapedia.GSLT.ScriptedBackup.Controls.dormant_backup_distinction"
+      ],
+      "added_named_theorem_count": 25,
+      "sha256": "288ae76b38c8b9204993f1aa0f1aa56b4dd1235bb5900aaf91268b78fb2d14c7"
+    },
+    {
+      "file": "Mettapedia/GSLT/LanguageDef/BindingSignatureEquationPresentation.lean",
+      "new_file": false,
+      "added_named_theorems": [
+        "Mettapedia.GSLT.LanguageDef.BindingSyntax.EquationPresentation.CompiledRow.contextPresentation_preservesFiniteProducts",
+        "Mettapedia.GSLT.LanguageDef.BindingSyntax.EquationPresentation.CompiledRow.equation_arrows_equal",
+        "Mettapedia.GSLT.LanguageDef.BindingSyntax.EquationPresentation.CompiledRow.equation_arrows_after_substitution"
+      ],
+      "added_named_theorem_count": 3,
+      "sha256": "7414aebb82b0e1d51a40b901e50e664eb21faaabf99f1ec37d34c0ba69a747ba"
+    },
+    {
+      "file": "Mettapedia/GSLT/LanguageDef/BindingSignatureNotation.lean",
+      "new_file": true,
+      "added_named_theorems": [
+        "Mettapedia.GSLT.LanguageDef.BindingSyntax.Notation.inverse_member",
+        "Mettapedia.GSLT.LanguageDef.BindingSyntax.Notation.unmap_map_operator",
+        "Mettapedia.GSLT.LanguageDef.BindingSyntax.Notation.map_unmap_operator",
+        "Mettapedia.GSLT.LanguageDef.BindingSyntax.Notation.forward_backward",
+        "Mettapedia.GSLT.LanguageDef.BindingSyntax.Notation.backward_forward",
+        "Mettapedia.GSLT.LanguageDef.BindingSyntax.Notation.untransport_transport",
+        "Mettapedia.GSLT.LanguageDef.BindingSyntax.Notation.transport_untransport",
+        "Mettapedia.GSLT.LanguageDef.BindingSyntax.Notation.transport_bind",
+        "Mettapedia.GSLT.LanguageDef.BindingSyntax.Notation.transport_substVar",
+        "Mettapedia.GSLT.LanguageDef.BindingSyntax.Notation.positions_agree",
+        "Mettapedia.GSLT.LanguageDef.BindingSyntax.Notation.contextFunctor_preservesFiniteProducts",
+        "Mettapedia.GSLT.LanguageDef.BindingSyntax.Notation.contextFunctor_obj_surjective"
+      ],
+      "added_named_theorem_count": 12,
+      "sha256": "63406ad473e9a2468b68ba85cb5b8fea2edb5d3b12b2211dc62aa97aee5d1824"
+    },
+    {
+      "file": "Mettapedia/GSLT/LanguageDef/BindingSignatureReificationControls.lean",
+      "new_file": false,
+      "added_named_theorems": [
+        "Mettapedia.GSLT.LanguageDef.BindingSyntax.Reification.Controls.compiled_equation_is_authored",
+        "Mettapedia.GSLT.LanguageDef.BindingSyntax.Reification.Controls.compiled_terms_distinct",
+        "Mettapedia.GSLT.LanguageDef.BindingSyntax.Reification.Controls.raw_arrows_distinct",
+        "Mettapedia.GSLT.LanguageDef.BindingSyntax.Reification.Controls.actual_quotient_identifies_authored_equation",
+        "Mettapedia.GSLT.LanguageDef.BindingSyntax.Reification.Controls.equation_wrong_sort_rejected",
+        "Mettapedia.GSLT.LanguageDef.BindingSyntax.Reification.Controls.erased_schema_context_rejected",
+        "Mettapedia.GSLT.LanguageDef.BindingSyntax.Reification.Controls.side_condition_not_silently_erased",
+        "Mettapedia.GSLT.LanguageDef.BindingSyntax.Reification.Controls.binding_metadata_not_silently_erased",
+        "Mettapedia.GSLT.LanguageDef.BindingSyntax.Reification.Controls.concrete_notation_really_changes",
+        "Mettapedia.GSLT.LanguageDef.BindingSyntax.Reification.Controls.binding_and_free_schema_survive_notation"
+      ],
+      "added_named_theorem_count": 10,
+      "sha256": "98ad5464e398111acfb6a1106ce3e84381e13e66c75928f7de5cd9fa2ae603d5"
+    },
+    {
+      "file": "Mettapedia/CategoryTheory/LocalSections.lean",
+      "new_file": true,
+      "added_named_theorems": [
+        "Mettapedia.CategoryTheory.LocalSections.restrict_identity",
+        "Mettapedia.CategoryTheory.LocalSections.restrict_comp",
+        "Mettapedia.CategoryTheory.LocalSections.glue_left",
+        "Mettapedia.CategoryTheory.LocalSections.glue_right",
+        "Mettapedia.CategoryTheory.LocalSections.restrictions_compatible",
+        "Mettapedia.CategoryTheory.LocalSections.section_ext",
+        "Mettapedia.CategoryTheory.LocalSections.gluing_iff",
+        "Mettapedia.CategoryTheory.LocalSections.map_restrict",
+        "Mettapedia.CategoryTheory.LocalSections.map_glue",
+        "Mettapedia.CategoryTheory.LocalSections.Controls.compatible_distinct_contexts",
+        "Mettapedia.CategoryTheory.LocalSections.Controls.glued_retains_both_sides",
+        "Mettapedia.CategoryTheory.LocalSections.Controls.conflict_prevents_gluing",
+        "Mettapedia.CategoryTheory.LocalSections.Controls.copied_section_not_token_identity",
+        "Mettapedia.CategoryTheory.LocalSections.glueFamily_restrict",
+        "Mettapedia.CategoryTheory.LocalSections.family_section_ext",
+        "Mettapedia.CategoryTheory.LocalSections.family_gluing_iff",
+        "Mettapedia.CategoryTheory.LocalSections.map_glueFamily",
+        "Mettapedia.CategoryTheory.LocalSections.uniform_restrict",
+        "Mettapedia.CategoryTheory.LocalSections.uniform_glue_of_overlap",
+        "Mettapedia.CategoryTheory.LocalSections.DisconnectedControls.compatible_uniform_locals",
+        "Mettapedia.CategoryTheory.LocalSections.DisconnectedControls.no_uniform_global_extension"
+      ],
+      "added_named_theorem_count": 21,
+      "sha256": "5848cf227ce5b5fd4ace37aa0dbd6798a3c7c031d3a9a86d51abd6ba801489c9"
+    },
+    {
+      "file": "Mettapedia/CognitiveArchitecture/Consciousness/TraceAndImplementation.lean",
+      "new_file": false,
+      "added_named_theorems": [
+        "Mettapedia.CognitiveArchitecture.Consciousness.TraceAndImplementation.WorkspaceControl.localDescription_restrict",
+        "Mettapedia.CognitiveArchitecture.Consciousness.TraceAndImplementation.WorkspaceControl.localDescriptions_compatible",
+        "Mettapedia.CognitiveArchitecture.Consciousness.TraceAndImplementation.WorkspaceControl.localDescriptions_glue",
+        "Mettapedia.CognitiveArchitecture.Consciousness.TraceAndImplementation.WorkspaceControl.gluing_passive_descriptions_does_not_supply_causal_equivalence",
+        "Mettapedia.CognitiveArchitecture.Consciousness.TraceAndImplementation.PremiseComparison.same_subject_of_individuation_descent",
+        "Mettapedia.CognitiveArchitecture.Consciousness.TraceAndImplementation.PremiseComparison.OriginControls.every_appearance_has_experiential_origin",
+        "Mettapedia.CognitiveArchitecture.Consciousness.TraceAndImplementation.PremiseComparison.OriginControls.reflective_requires_subject",
+        "Mettapedia.CognitiveArchitecture.Consciousness.TraceAndImplementation.PremiseComparison.OriginControls.experiential_origin_does_not_force_individuation",
+        "Mettapedia.CognitiveArchitecture.Consciousness.TraceAndImplementation.PremiseComparison.OriginControls.individuation_does_not_force_reflective_awareness",
+        "Mettapedia.CognitiveArchitecture.Consciousness.TraceAndImplementation.PremiseComparison.CopyControls.property_descends",
+        "Mettapedia.CognitiveArchitecture.Consciousness.TraceAndImplementation.PremiseComparison.CopyControls.shared_subject_descends",
+        "Mettapedia.CognitiveArchitecture.Consciousness.TraceAndImplementation.PremiseComparison.CopyControls.separate_subject_does_not_descend",
+        "Mettapedia.CognitiveArchitecture.Consciousness.TraceAndImplementation.PremiseComparison.CopyControls.copied_property_does_not_determine_subject_identity",
+        "Mettapedia.CognitiveArchitecture.Consciousness.TraceAndImplementation.PremiseComparison.DormantBackupControl.all_inputs_do_not_determine_evaluator_activity"
+      ],
+      "added_named_theorem_count": 14,
+      "sha256": "066df49e4ab26d2dcf55625d0b9bfcda7bf1857830a1934de1b4d9a0f8ba66d1"
+    }
+  ],
+  "dependency_modules": 178,
+  "unchanged_frozen_files": 537,
+  "source_and_dependency_freeze": "dependency-freeze-before.json",
+  "log_receipts": {
+    "artifacts/structures-experience-20261009/scoped-build.log": "0afbc633a76c06b6f92430c7fd401245482f90508ec8b53c3a4ce475d9088479",
+    "artifacts/structures-experience-20261009/axiom-audit-v2.log": "c39cab854f9ec16ba09eb15852e26bc13f7b9d3a90c43c0c69a23ac32f231b60",
+    "artifacts/structures-experience-20261009/changes.patch": "33912edc8104dccd7bfcbc5b5df61a4db5b30832046172aae957e4d9853ea22c",
+    "artifacts/structures-experience-20261009/ProofRelevantTranslationCategory-strict.log": "ddb6c70d2cd6c2f69412f16c185df631de6ff1ca7a753aaf77c0d14de62f0dab",
+    "artifacts/structures-experience-20261009/ScriptedBackup-strict.log": "dcf2a5caaa4588f9fd9c8106d7070e69584a38400d6a92505ddaf1c28fa6634c",
+    "artifacts/structures-experience-20261009/BindingSignatureEquationPresentation-strict.log": "dcf2a5caaa4588f9fd9c8106d7070e69584a38400d6a92505ddaf1c28fa6634c",
+    "artifacts/structures-experience-20261009/BindingSignatureNotation-strict.log": "dcf2a5caaa4588f9fd9c8106d7070e69584a38400d6a92505ddaf1c28fa6634c",
+    "artifacts/structures-experience-20261009/BindingSignatureReificationControls-strict.log": "dcf2a5caaa4588f9fd9c8106d7070e69584a38400d6a92505ddaf1c28fa6634c",
+    "artifacts/structures-experience-20261009/LocalSections-strict.log": "dcf2a5caaa4588f9fd9c8106d7070e69584a38400d6a92505ddaf1c28fa6634c",
+    "artifacts/structures-experience-20261009/TraceAndImplementation-strict.log": "336d6570cd8415483aaeb81bd88add60b76e7ffeab125c2cb456019c003aa147"
+  },
+  "passed": true
+}

@@ -1,0 +1,448 @@
+{
+  "modules": [
+    {
+      "module": "Mettapedia.CognitiveArchitecture.Agent.WorldState",
+      "source": "Mettapedia/CognitiveArchitecture/Agent/WorldState.lean",
+      "source_sha256": "582f2aadbecb531f26c571128c6aff7b4e40f1799aadf61ba7de51aba7de286e",
+      "olean_sha256": "1b2be87de47af76b5a89ed61c59f060900302cc0576bb5f0b23e49d132d95c41"
+    },
+    {
+      "module": "Mettapedia.GSLT.Core.NonFactorization",
+      "source": "Mettapedia/GSLT/Core/NonFactorization.lean",
+      "source_sha256": "329dd7bcee61b94efc32871412c50781ce84b1c2d35be68a20af92982aac65c6",
+      "olean_sha256": "4aba1efd2b5ab2ee18889adf3ff55d74bbc8a1882a897acd941b7c1dd7d8fd58"
+    },
+    {
+      "module": "Mettapedia.GSLT.Core.PredicateInvariance",
+      "source": "Mettapedia/GSLT/Core/PredicateInvariance.lean",
+      "source_sha256": "0a4786841759390eae0525d4326e5371fb8d9dc43aabb97859cf256a9cd85367",
+      "olean_sha256": "d33341c892d93d60c80fcdf4ba28fd0eab981ad5ecee5878a4165fcc63481592"
+    },
+    {
+      "module": "Mettapedia.GSLT.Core.GSLT",
+      "source": "Mettapedia/GSLT/Core/GSLT.lean",
+      "source_sha256": "c889aa844f6e860d56be284d878065a9df82f629eeb9b786e67a24909edbee9d",
+      "olean_sha256": "c9375dcf1c5a3f7e67538812a2974c53b325ceaa18365c6d6ee014420ad54e8c"
+    },
+    {
+      "module": "Mettapedia.GSLT.Core.ObservedBisimulation",
+      "source": "Mettapedia/GSLT/Core/ObservedBisimulation.lean",
+      "source_sha256": "7addeb4f7a20344e55306261fe3c4aa66e8714e7558bd5b15f5557a31e9e2313",
+      "olean_sha256": "8603e48f77689a300a86e834612b64bfa81a78b9a3190282b874428607416f12"
+    },
+    {
+      "module": "Mettapedia.GSLT.Logic.HennessyMilnerAdequacy",
+      "source": "Mettapedia/GSLT/Logic/HennessyMilnerAdequacy.lean",
+      "source_sha256": "7c05dfb46ff34ae75705506b7a32a3aba612a3dc5c45239d94f3bc0941612e41",
+      "olean_sha256": "e41d1b4e39f0b8b8a4f658dd4b6fbab44aa1675da154bf780b46a56fd575168f"
+    },
+    {
+      "module": "Mettapedia.GSLT.Logic.MinimalEnablingContext",
+      "source": "Mettapedia/GSLT/Logic/MinimalEnablingContext.lean",
+      "source_sha256": "7d38cdf5ad2f0418d20ffe9e3f51ba8c982f1133aec4ecf4d3eade43e2b50e5d",
+      "olean_sha256": "83e2e75cf62618926ac36346d0bd2a85472e90a98ab7d4f891cc23758f6ddc33"
+    },
+    {
+      "module": "Mettapedia.GSLT.Logic.AdmissibleContextCongruence",
+      "source": "Mettapedia/GSLT/Logic/AdmissibleContextCongruence.lean",
+      "source_sha256": "3ecd447ad7ea00be5edb2e5fe8c8cd35b19b7d429476d89312c318d484bc853b",
+      "olean_sha256": "af4be763f6d062f383ac2d2dfbc412d831888275eea5463b385405422715e795"
+    },
+    {
+      "module": "Mettapedia.GSLT.Meredith.GSLT",
+      "source": "Mettapedia/GSLT/Meredith/GSLT.lean",
+      "source_sha256": "4fcd1883b4e5766e8faad1e5e65a1ab494bbf414e33291004ad8c9e6c8e80545",
+      "olean_sha256": "7f9b222ccf780cd63f4999e0794090475c6aadd0dabe105eb5f8d33e6c60c46b"
+    },
+    {
+      "module": "Mettapedia.GSLT.Meredith.Bisimulation",
+      "source": "Mettapedia/GSLT/Meredith/Bisimulation.lean",
+      "source_sha256": "2a3e47d9d0aaeabb61b53ac3ebc85c9fd874c46b8057790a334ffda323f3f87d",
+      "olean_sha256": "9576a1cc7c33b95ceaf585e60a30167066828264c34515d532e9c4d32cd79113"
+    },
+    {
+      "module": "Mettapedia.Logic.GunkyMereology",
+      "source": "Mettapedia/Logic/GunkyMereology.lean",
+      "source_sha256": "a8314571b18091087dfe6d1674fc00e2adc2ac83258f57da2e4a0412483dbc0d",
+      "olean_sha256": "ef2cc162d467707c0a3d605b3e67d7d55843e6aef797dc09a00cb3bff3df7b40"
+    },
+    {
+      "module": "Mettapedia.Logic.Metaphysics.UltrainfinitismCore",
+      "source": "Mettapedia/Logic/Metaphysics/UltrainfinitismCore.lean",
+      "source_sha256": "4b93b51b8abbe1b8a5f671e9b193f824e0e535c25005cec5c51535be1bab418b",
+      "olean_sha256": "623a196ded75be992c16381ebdc014a98b2bec3504c5c3fa280a2e469246d177"
+    },
+    {
+      "module": "Mettapedia.GSLT.Core.Ultrainfinite",
+      "source": "Mettapedia/GSLT/Core/Ultrainfinite.lean",
+      "source_sha256": "5f7460e70222439890f4be79e648337e46391820c45289d5420850af80586db1",
+      "olean_sha256": "7a93c86e7bac86e1db6703ce76355c022001d97b119d938f70afc2f2a0bbe363"
+    },
+    {
+      "module": "Mettapedia.GSLT.Core.UltrainfiniteTransport",
+      "source": "Mettapedia/GSLT/Core/UltrainfiniteTransport.lean",
+      "source_sha256": "9fa217deac33bcfa23e2e880db6d723b4e62173811f5184cf7b799cfb8ed0be4",
+      "olean_sha256": "a84e41eecd31aeb83e007c5ee0e0c3291b01ca2a810f1b8de8ffefdc1b695bb5"
+    },
+    {
+      "module": "Mettapedia.GSLT.Logic.HennessyMilnerTransport",
+      "source": "Mettapedia/GSLT/Logic/HennessyMilnerTransport.lean",
+      "source_sha256": "18e8ee7d88330726ed11f0af9a87d992579bb84deb5b5d663e5633c93f258284",
+      "olean_sha256": "54e1ca7ceb05daf09970d4a03dd535ca0611e3251ffa9907351a5fcbdc4bd22c"
+    },
+    {
+      "module": "Mettapedia.GSLT.Logic.ObserverRefinement",
+      "source": "Mettapedia/GSLT/Logic/ObserverRefinement.lean",
+      "source_sha256": "a6df572bfb43fbc461609cf4242dd826068c795cbeeca57ed2a3275f020d201f",
+      "olean_sha256": "58e1ccb23e99e8a280e6b0df113c0bf3d44751631af337a59a13dd0bb348db10"
+    },
+    {
+      "module": "Mettapedia.GSLT.Logic.SaturatedRelativeBisimilarity",
+      "source": "Mettapedia/GSLT/Logic/SaturatedRelativeBisimilarity.lean",
+      "source_sha256": "164498ef5e7dc21ee0565184472ef0863289f0be9e983dc00cd02e3f96dc326d",
+      "olean_sha256": "85ea7038f74cc1392c467d1115fe73cab006cb69f75f8764ba2cbc4e283e44cb"
+    },
+    {
+      "module": "Mettapedia.GSLT.Logic.ObserverDetermination",
+      "source": "Mettapedia/GSLT/Logic/ObserverDetermination.lean",
+      "source_sha256": "2e4e43edb0e38fc8a4650d2e131b4421acb1b03da3a448c40d392b217e653faf",
+      "olean_sha256": "40c53042f652decd8bf7989088927629405bc9fcd85d21a53ac88a80b8db752d"
+    },
+    {
+      "module": "Mettapedia.Logic.TheoryModel.Basic",
+      "source": "Mettapedia/Logic/TheoryModel/Basic.lean",
+      "source_sha256": "431410d44bc85f5ea82cd921a426b090d73c72bc2269f179dae942cb7be43e06",
+      "olean_sha256": "8b97201f4a9c1ecc99351e36a5607ba9ac8a75f3767465d2ee62002979922be8"
+    },
+    {
+      "module": "Mettapedia.Logic.TheoryModel.Universe",
+      "source": "Mettapedia/Logic/TheoryModel/Universe.lean",
+      "source_sha256": "8fc67164548076be61bd5554611ea5fe8f995f62dd2eb13da9da7e038945445d",
+      "olean_sha256": "18737848805716bc633bf03964058601ce50d74c21fff3b415dca693b5208852"
+    },
+    {
+      "module": "Mettapedia.Logic.TheoryModel.Forgetting",
+      "source": "Mettapedia/Logic/TheoryModel/Forgetting.lean",
+      "source_sha256": "5193c2ccd6796da7a8cb30f0914ca13d1b2c55946f54840a04dbd58f9df3a0c8",
+      "olean_sha256": "cb430686f68d8087c9a1f54e0e4e73711eb58705b3a4039eaed88c9fc5afdee7"
+    },
+    {
+      "module": "Mettapedia.GSLT.Logic.ObserverPresheaf",
+      "source": "Mettapedia/GSLT/Logic/ObserverPresheaf.lean",
+      "source_sha256": "8d266f186075500ae51e471abc0f9e704b5ba9eb8c958c382a0efbc89539dddc",
+      "olean_sha256": "2f5f2b09bc6dcc57c8e92c985063778537f2bfa2f18b4fcc1e0fd710c3da00a4"
+    },
+    {
+      "module": "Mettapedia.GSLT.Logic.TypedObservationRelation",
+      "source": "Mettapedia/GSLT/Logic/TypedObservationRelation.lean",
+      "source_sha256": "a66f47f197417f1b348fb89012e86d0cc181b0fe2bd18fa2b835f81356d4dc9f",
+      "olean_sha256": "2db86385882b60ca469bfb6b755457eae7b6c4fe435db764f85ae0ad30576a89"
+    },
+    {
+      "module": "Mettapedia.Logic.TheoryModel.IdentityProofs",
+      "source": "Mettapedia/Logic/TheoryModel/IdentityProofs.lean",
+      "source_sha256": "51e361b0f822d2b06a247ca2c77b17adc532fe8bb72ab4ca853ff8e0b9531580",
+      "olean_sha256": "0b53246a8cc388ad9dc70de9c589af88f3c5736fed5037091e015afb95d72e0b"
+    },
+    {
+      "module": "Mettapedia.Logic.TheoryModel.IdentityCarve",
+      "source": "Mettapedia/Logic/TheoryModel/IdentityCarve.lean",
+      "source_sha256": "638191661253cdcc1663ef3885e0b3fe9cf5e48278f21ca22721fd43b4bb8422",
+      "olean_sha256": "84bebad6a2310ef1bdb702ee079a77731cd7bdba52ad7eac58b06e0c1170ffc6"
+    },
+    {
+      "module": "Mettapedia.TypeTheory.Calculi.BooleanSTLC.Syntax",
+      "source": "Mettapedia/TypeTheory/Calculi/BooleanSTLC/Syntax.lean",
+      "source_sha256": "0aa66189e84de20ed23da863d92e828145956a3ba654e6e7a2020e941d739dc0",
+      "olean_sha256": "3420e85a11453dbe769a53bab31c5a67386c1c2fba11aad73d6563995b832341"
+    },
+    {
+      "module": "Mettapedia.TypeTheory.Calculi.BooleanSTLC.Evaluation",
+      "source": "Mettapedia/TypeTheory/Calculi/BooleanSTLC/Evaluation.lean",
+      "source_sha256": "b171c443d1c7a0833f8611cdf948b9ce8778d5ca1c779420fa1eb07e1d62a2d4",
+      "olean_sha256": "a9aa21acfd7be6f7c15c4ff27b409a975f9ea1543c6880bba67880c045632f0a"
+    },
+    {
+      "module": "Mettapedia.TypeTheory.Calculi.BooleanSTLC.ObservationalEquality",
+      "source": "Mettapedia/TypeTheory/Calculi/BooleanSTLC/ObservationalEquality.lean",
+      "source_sha256": "5be1a33f21506e89da5e00fa3415b4ccf90d7847499bd24ce785b3f2b0ae1314",
+      "olean_sha256": "4f99a6d5092c04823fa3ddd2c8dda63f2239858767830e08336773180718bcaa"
+    },
+    {
+      "module": "Mettapedia.GSLT.Logic.EliminatorObservers",
+      "source": "Mettapedia/GSLT/Logic/EliminatorObservers.lean",
+      "source_sha256": "f9f4b924af3aa4c60a8d89453f4cb4af05e65c6d80117bb8e8c0cad07774b17f",
+      "olean_sha256": "d5d9ecf78338c77c1125b32a923e63a5428b6fa01738fabe5f7eeebbcf764be5"
+    },
+    {
+      "module": "Mettapedia.TypeTheory.Calculi.BooleanSTLC.ProofRelevance",
+      "source": "Mettapedia/TypeTheory/Calculi/BooleanSTLC/ProofRelevance.lean",
+      "source_sha256": "14005a5648f78c3bd5c4ca25a9fe4f20592cab43ca739f61fca4f833c60675cb",
+      "olean_sha256": "8c0420a7436ad28391ec423134837b541c6a79416ddd38653af60aadea37971c"
+    },
+    {
+      "module": "Mettapedia.GSLT.Logic.QuotientObservers",
+      "source": "Mettapedia/GSLT/Logic/QuotientObservers.lean",
+      "source_sha256": "a08f0df73b853ec5b28ce9ddf968b9b2e9c62b7602766f637cffdf1da6118305",
+      "olean_sha256": "b5f129f9d3ff6a1894a6ccfab507d5f4aadc5aff49e8bf9c9554074a503bd4b5"
+    },
+    {
+      "module": "Mettapedia.Cybernetics.ObservedVariety",
+      "source": "Mettapedia/Cybernetics/ObservedVariety.lean",
+      "source_sha256": "75e09650e8988e6e0ff5fab795b11ee384392cb3e2df5e7747f3fab9ed6ccf37",
+      "olean_sha256": "8a6b2850937ab70b1590c7321004127a4b40afd66b5ee242e2ec3516b6ae2752"
+    },
+    {
+      "module": "Mettapedia.Cybernetics.DistinctionConservation",
+      "source": "Mettapedia/Cybernetics/DistinctionConservation.lean",
+      "source_sha256": "5569da5a34fd25a79554366f79de067fccafd26b0369137f94dfaf0bac5f1558",
+      "olean_sha256": "b1ed4120cf55dd8957746d9261457f483aa03da371f967a0f2ac0d67fdc15ff4"
+    },
+    {
+      "module": "Mettapedia.GSLT.Logic.Views",
+      "source": "Mettapedia/GSLT/Logic/Views.lean",
+      "source_sha256": "1b4708eee04a851063599faa61eedd3643125b747852330b20c1ca0038a03254",
+      "olean_sha256": "0288313d620a960cdd9c2527a42b09ad7e019d59515aa0afa539370c269804e4"
+    },
+    {
+      "module": "Mettapedia.Coalgebra.StreamFinality",
+      "source": "Mettapedia/Coalgebra/StreamFinality.lean",
+      "source_sha256": "cd3fd97b9a18465ccefe780e80272ee3bce0c3e8db094c5636cce342fd39cccf",
+      "olean_sha256": "8e28f24946eb4f65721dac9c57697b47a7e39e184aabb65ce2fd51af30a0a53b"
+    },
+    {
+      "module": "Mettapedia.TypeTheory.MaterialSets.MembershipEvidence",
+      "source": "Mettapedia/TypeTheory/MaterialSets/MembershipEvidence.lean",
+      "source_sha256": "f6e710e2fc9d9a1b91b5f87c6b610002b89131c6562c04770ca0078707da0152",
+      "olean_sha256": "2005d63c6379cca74394d89ee119bc825e204b3d48b29b707f79bad1469ad721"
+    },
+    {
+      "module": "Mettapedia.TypeTheory.MaterialSets.Hypersets.Bisimulation",
+      "source": "Mettapedia/TypeTheory/MaterialSets/Hypersets/Bisimulation.lean",
+      "source_sha256": "90d44ed0e5614098656d6522827db3238345963fbc10bacb9781e9573c555d99",
+      "olean_sha256": "d51022ed207c01fbe6b31780ba79070c8c2b9f59a7648a63a4c3e8d668fee7b0"
+    },
+    {
+      "module": "Mettapedia.TypeTheory.MaterialSets.Hypersets.AccessiblePointedGraph",
+      "source": "Mettapedia/TypeTheory/MaterialSets/Hypersets/AccessiblePointedGraph.lean",
+      "source_sha256": "fa86516c046d5b3e0478cfcb31575d2e4e5b5607223accdf7ed5b95bd3dc8194",
+      "olean_sha256": "a9bf19f6319946fa607847717967c687c1d24034c3d0803ae222017b6a912453"
+    },
+    {
+      "module": "Mettapedia.TypeTheory.MaterialSets.Hypersets.Hyperset",
+      "source": "Mettapedia/TypeTheory/MaterialSets/Hypersets/Hyperset.lean",
+      "source_sha256": "f74db824947a1b9ad4315704d3feb307ad6967e3b4b474eb7acd85de044ded7a",
+      "olean_sha256": "af882ae2f7462fcc80884eea2084a821a017d4d3b65c85d961d935f017688293"
+    },
+    {
+      "module": "Mettapedia.TypeTheory.MaterialSets.Hypersets.Operations",
+      "source": "Mettapedia/TypeTheory/MaterialSets/Hypersets/Operations.lean",
+      "source_sha256": "7453acc42a400331b0d5d8c436653ede837ac3b3a586da26299c3ad26d0a4ace",
+      "olean_sha256": "a2ccb87db14a5e029c93091e61ef05e25cbe4132ab40d8aceaa664142d933ac8"
+    },
+    {
+      "module": "Mettapedia.TypeTheory.MaterialSets.Hypersets.AntiFoundation",
+      "source": "Mettapedia/TypeTheory/MaterialSets/Hypersets/AntiFoundation.lean",
+      "source_sha256": "eeb3c6b823ff6a64ede6bab4bf09d82e7ed16d9a8b8f78266c7309d1c6c716b4",
+      "olean_sha256": "002fbf661d5acbae5d0faecc3ad262453bac08341e70ea88848517be1034f58c"
+    },
+    {
+      "module": "Mettapedia.TypeTheory.MaterialSets.Hypersets.Finality",
+      "source": "Mettapedia/TypeTheory/MaterialSets/Hypersets/Finality.lean",
+      "source_sha256": "f6512cb5a1bf499894cf206d6c11fa59483bbeefcb6f1d975437ddb50811adba",
+      "olean_sha256": "3348e93f225a6a1b8da9c534c572fc6d4e34cfdf9230ada47c51b0a901c712ae"
+    },
+    {
+      "module": "Mettapedia.GSLT.Logic.PrivilegedView",
+      "source": "Mettapedia/GSLT/Logic/PrivilegedView.lean",
+      "source_sha256": "a7fabd2fa24665973e3d366a6e04ebf84fa661bf236148de07a0d636b1503767",
+      "olean_sha256": "4909188f5216163a8440a7a7c4fb4dccc3d01dbc733b0a629198c6a85d872dc8"
+    },
+    {
+      "module": "Mettapedia.Logic.AnytimeEvidence",
+      "source": "Mettapedia/Logic/AnytimeEvidence.lean",
+      "source_sha256": "97610fc981d0c47aa2f79335f957ce7988726a43c21e85f17c4f2ac1d2fdd6aa",
+      "olean_sha256": "b4e6a916c645904cc3cd5a05eac46605d73ae1ba1c5aa2db646e8d7bf2ce1fc6"
+    },
+    {
+      "module": "Mettapedia.Logic.DisplayedAnytimeEvidence",
+      "source": "Mettapedia/Logic/DisplayedAnytimeEvidence.lean",
+      "source_sha256": "f96737867c27a6b23b6550efea55052577a660d51d9510fc9189210b5f8d465e",
+      "olean_sha256": "91799c2b6679ffd031a05278de168512a40d45ffd0123c70b81d7203f5ddc9fe"
+    },
+    {
+      "module": "Mettapedia.GSLT.Logic.RelativePushout",
+      "source": "Mettapedia/GSLT/Logic/RelativePushout.lean",
+      "source_sha256": "07c1fe26636a8c83f31a5af3823d5a0fc251b4f78b9c5852b4dc6ddf20e07439",
+      "olean_sha256": "f8819753cbc15b299025c22e90c716512210cd19ddb95a2ed633efe9bbd0c01d"
+    },
+    {
+      "module": "Mettapedia.GSLT.Logic.IPOSystem",
+      "source": "Mettapedia/GSLT/Logic/IPOSystem.lean",
+      "source_sha256": "9cc123899138381ce3b6ffc2bb1a6fd8c20ac9ba57ef189f02ab2cdb5de4f49c",
+      "olean_sha256": "bf5870143551b30b9af936f6961ca4bece1300376e83d85c6c99fd4f40187e47"
+    },
+    {
+      "module": "Mettapedia.GSLT.Logic.HigherOrderBisimulation",
+      "source": "Mettapedia/GSLT/Logic/HigherOrderBisimulation.lean",
+      "source_sha256": "aa78f1bfbb7e8889a2c9b0aa9fba62acca9fea3dc919eae8cf36b0fa38767562",
+      "olean_sha256": "78b428958f29fddf1b5387f076c05866bb077a0efe9ef915b508417e6ec41891"
+    },
+    {
+      "module": "Mettapedia.GSLT.Logic.HigherOrderHML",
+      "source": "Mettapedia/GSLT/Logic/HigherOrderHML.lean",
+      "source_sha256": "933f14b05445a9280889df273bf02834926373e204f4efcdbde30f539a1f779a",
+      "olean_sha256": "f0743d4e072f4895520e0903d4dee98d4db9eef8ab0aa1dd4331064442db22bc"
+    },
+    {
+      "module": "Mettapedia.OSLF.Framework.DerivedModalities",
+      "source": "Mettapedia/OSLF/Framework/DerivedModalities.lean",
+      "source_sha256": "d3c71c5930614be0c59add02bf8873ccea719a49eb2d6ee3cebff0839c4bd5a2",
+      "olean_sha256": "0e0bcf7e51b56826e4fbc87d5d96268b6dbd0c9fdfb5f7136ba3a34067f53b4e"
+    },
+    {
+      "module": "Mettapedia.OSLF.Framework.RewriteSystem",
+      "source": "Mettapedia/OSLF/Framework/RewriteSystem.lean",
+      "source_sha256": "b421f407b8b0528d12776dc3d8ae97822a7bdd0f470002cbe60b71b32c35c78e",
+      "olean_sha256": "fc3f110bdb8a72b544b588d91c57213646ec03e47b747c49f1d7b86fd7b70e67"
+    },
+    {
+      "module": "Mettapedia.OSLF.Syntax.ObservationClosure",
+      "source": "Mettapedia/OSLF/Syntax/ObservationClosure.lean",
+      "source_sha256": "468a38e568fd30d1e665a0a49c930c6193c57f4933077e9e0a276d9ff26bf920",
+      "olean_sha256": "60b3588537991ed728afa95da161b926d6803c4da7ec60905b02abe5dd57b4ae"
+    },
+    {
+      "module": "Mettapedia.OSLF.Framework.GSLTTypeSynthesis",
+      "source": "Mettapedia/OSLF/Framework/GSLTTypeSynthesis.lean",
+      "source_sha256": "4f21c1b0cbf2eb66ec7ffa11015f6354bd1da78008e9d44c0802025a2cf88295",
+      "olean_sha256": "c6a37e9d6ee4b75cf29060ad62b81f316cf74ff086cc31319e98d78dccfb29fb"
+    },
+    {
+      "module": "Mettapedia.OSLF.Framework.HennessyMilnerNativeTypes",
+      "source": "Mettapedia/OSLF/Framework/HennessyMilnerNativeTypes.lean",
+      "source_sha256": "3dc9faba3e21d3e20c94c92784007d7ec26c56cdd16899546edca552a601631c",
+      "olean_sha256": "10b26d23a8ac43110780b51ace12a8cc4e909a6ce7477211f93bbd37d176692e"
+    },
+    {
+      "module": "Mettapedia.CognitiveArchitecture.Consciousness.ArchitecturalIndicators",
+      "source": "Mettapedia/CognitiveArchitecture/Consciousness/ArchitecturalIndicators.lean",
+      "source_sha256": "646961220e564b496632983c99c4a96e9066e625f30752247e664f69003d2fc7",
+      "olean_sha256": "65da6e2ebcb2bd1d8c58de1ca7a5c68342afa857bf7474cac0ffe44ff0096bcf"
+    },
+    {
+      "module": "Mettapedia.GSLT.Core.Composition",
+      "source": "Mettapedia/GSLT/Core/Composition.lean",
+      "source_sha256": "c0274802f576ec05b2cd89102e3ac14e0c44ed77f9a5e1c650c44a3d37478f51",
+      "olean_sha256": "2afde06f9c2330c3a72b5164962a785271e9f300ff984bd91c07895350af2692"
+    },
+    {
+      "module": "Mettapedia.GSLT.Core.ClosureCriteria",
+      "source": "Mettapedia/GSLT/Core/ClosureCriteria.lean",
+      "source_sha256": "07d67bfd6e2f6aa95cdee6aa5467baff234704bd351a4e3eaf2097189781a8d1",
+      "olean_sha256": "ccbd9092642ad5777dea7069e0bb0bf846a416de88c3d09125bed201b642ad17"
+    },
+    {
+      "module": "Mettapedia.GSLT.Core.IndexedOperational",
+      "source": "Mettapedia/GSLT/Core/IndexedOperational.lean",
+      "source_sha256": "0b033f6ea07c8edb138b249368aba69426cfc94f40fc6740347e1c990049fc6b",
+      "olean_sha256": "dd9faa422d6ab779d62013c685faf14c03f7d3d4b88833953a80e971ff025b4f"
+    },
+    {
+      "module": "Mettapedia.GSLT.Core.SemanticImplementation",
+      "source": "Mettapedia/GSLT/Core/SemanticImplementation.lean",
+      "source_sha256": "710d49782078e2b498a45b28a7526d1fadd3d5eee7602f4b16845c9d22e46186",
+      "olean_sha256": "600731b55f7f916c4926a7aca5bdfe09e2012780fd18111d09b55dd95677cee7"
+    },
+    {
+      "module": "Mettapedia.GSLT.Core.ImplementationRecoding",
+      "source": "Mettapedia/GSLT/Core/ImplementationRecoding.lean",
+      "source_sha256": "ed4e3a9a3b8b823361e434572d80ed21288a358660fe113ccf40250810c7232c",
+      "olean_sha256": "1edd29297cd403201e5b175ebf2c6e38ab1ef9c9e0edecc8c047a50f4700032a"
+    },
+    {
+      "module": "Mettapedia.Cybernetics.DistinctionCalculus.Basic",
+      "source": "Mettapedia/Cybernetics/DistinctionCalculus/Basic.lean",
+      "source_sha256": "c1f9e613fb396cc1cf0024ac7c2cb411537e1f8e9b71c25deb66d2b8c97470a2",
+      "olean_sha256": "cfeca3bbb5c823eae8026714ac3c4bf52fc23a445b1151304605679423942da0"
+    },
+    {
+      "module": "Mettapedia.GSLT.Distinction.BehaviouralMetric",
+      "source": "Mettapedia/GSLT/Distinction/BehaviouralMetric.lean",
+      "source_sha256": "f552c3482b62f075c847fca5b131efa0f3d63b740c74fcc538cf6313bfae71d8",
+      "olean_sha256": "0c000ffbccd2f7ad4b9109bde0f6025efda9a4cdc3c762de2bc28e5cf4814d22"
+    },
+    {
+      "module": "Mettapedia.Cybernetics.DistinctionCalculus.ProofSystem",
+      "source": "Mettapedia/Cybernetics/DistinctionCalculus/ProofSystem.lean",
+      "source_sha256": "bac55feed562e3482e9f2ce1c1bd9076d172313188141007fb15fbb95f67f77a",
+      "olean_sha256": "e43969ce6a668277e33436e972d1a2dffa9cb20da848b543cc6db0010beebd40"
+    },
+    {
+      "module": "Mettapedia.Cybernetics.DistinctionCalculus.Finite",
+      "source": "Mettapedia/Cybernetics/DistinctionCalculus/Finite.lean",
+      "source_sha256": "67f0edd62be858bf62a09162a9f72b64501e8db83a6a31475a7cb720ffe35da3",
+      "olean_sha256": "d3628c4d5b0e8f81d8dcba2f447da37b6260d6d9aa1662f806310039e1a73571"
+    },
+    {
+      "module": "Mettapedia.Cybernetics.DistinctionCalculus.Completeness",
+      "source": "Mettapedia/Cybernetics/DistinctionCalculus/Completeness.lean",
+      "source_sha256": "9fffeb335eb6d9e734fef8f01979e66e423eb6279f7d4efa719830403497b0de",
+      "olean_sha256": "510e74fad5a9df1c039a9389aed58ebeaa3778b915c61f2cc5e20efa60e504be"
+    },
+    {
+      "module": "Mettapedia.Cybernetics.DistinctionCalculus.Weighted",
+      "source": "Mettapedia/Cybernetics/DistinctionCalculus/Weighted.lean",
+      "source_sha256": "81bb3c8d0089e885f72002ab02647ef650af36b3c48423a9ddd3b1f4f15b6cba",
+      "olean_sha256": "9018816d21d642faa87371fe36d26b2f26ec200634f3be430042b2118ef0786e"
+    },
+    {
+      "module": "Mettapedia.Cybernetics.DistinctionCalculus.Ledger",
+      "source": "Mettapedia/Cybernetics/DistinctionCalculus/Ledger.lean",
+      "source_sha256": "43e70c93340ff3ca01ce6dafda79003885c230ad275d00a74662f23bb6174305",
+      "olean_sha256": "07400fb5614cfc24068ad21ae747e45fc4e76cf25c6e79c071ba42c4c7327760"
+    },
+    {
+      "module": "Mettapedia.Cybernetics.DistinctionCalculus.GradedCongruence",
+      "source": "Mettapedia/Cybernetics/DistinctionCalculus/GradedCongruence.lean",
+      "source_sha256": "2d5c249f3393c0db2825b0be1dd126552245cb37e6f18ab7cc2788408e14f693",
+      "olean_sha256": "85550e0082cd292a6c64d9a34fff2495948a9c3fbf58864d50b1482deeb85215"
+    },
+    {
+      "module": "Mettapedia.GSLT.Distinction.GradedCongruence",
+      "source": "Mettapedia/GSLT/Distinction/GradedCongruence.lean",
+      "source_sha256": "e2eebe9e7ccbc0f3d780ac19ab2518a639e1908199ae86ac9f2b8fc2b343a856",
+      "olean_sha256": "dcb90ed7fe9b64c5ccafa8bea3e5cd60056e6150b10798cc2ffef163560055db"
+    },
+    {
+      "module": "Mettapedia.Cybernetics.DistinctionCalculus.PreservationGrade",
+      "source": "Mettapedia/Cybernetics/DistinctionCalculus/PreservationGrade.lean",
+      "source_sha256": "0e088342553e41137155e2a97522f2dd9fe25dfd3b144973fc2041893ad45454",
+      "olean_sha256": "0c00fd241a44ca1784f1634d0fe4c7f4de15ed3baaa7ffcdee06979fc12273b0"
+    },
+    {
+      "module": "Mettapedia.GSLT.Distinction.RouteGrades",
+      "source": "Mettapedia/GSLT/Distinction/RouteGrades.lean",
+      "source_sha256": "e9f3bf6ae2833f89a0fbd78ed0431e905ba14ba1d599f1799d21d0d54f4895cf",
+      "olean_sha256": "fa0e03561d7cfccebcbe522403a9ec7bff484d7ac71ac5ac1802b8172d602042"
+    },
+    {
+      "module": "Mettapedia.GSLT.Distinction.Isometry",
+      "source": "Mettapedia/GSLT/Distinction/Isometry.lean",
+      "source_sha256": "f8b769f5d3c6fbc1b1bc5ca55bd67dbcb5b36fae88b1b37213d2fb9ebc7325b8",
+      "olean_sha256": "164d28629bf67a6287166ec0ca9c1a27054d819a444000b9b7b63268946ca6d2"
+    },
+    {
+      "module": "Mettapedia.GSLT.Causality.Hierarchy",
+      "source": "Mettapedia/GSLT/Causality/Hierarchy.lean",
+      "source_sha256": "2747c4e902ca9275ba3f7ba04fed17de7e409986cc0f3fe4e646012f8cb18b49",
+      "olean_sha256": "56288390a8ec3163cd5151e157fb838473f9a1b6d9066fa5e5ffdc405570df68"
+    },
+    {
+      "module": "Mettapedia.CognitiveArchitecture.Consciousness.TraceAndImplementation",
+      "source": "Mettapedia/CognitiveArchitecture/Consciousness/TraceAndImplementation.lean",
+      "source_sha256": "51a36d1b6e84342e845c0aebb800dfbf07c6fa387007b1301b90c5f487044110",
+      "olean_sha256": "d0d74d977bf37bf41a19223e364582a5b18d74ff3fbf8090a665f31c4788bf7d"
+    }
+  ]
+}

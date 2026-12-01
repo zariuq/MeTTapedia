@@ -1486,7 +1486,8 @@ mutual
         simp only [Pattern.hasCanonicalBinderMetadata] at canonical
         obtain ⟨argumentsTyped, argumentsCanonical, argumentsObject⟩ :=
           applyBindings_scoped_arguments typedArguments canonical
-            (fun name member => values name (by simpa only [Pattern.freeFvarNames] using member))
+            (fun name member => values name (by simpa only [Pattern.freeFvarNames,
+                                                  Pattern.freeFvarNamesList_eq_flatMap] using member))
             (fun name member => spliced name (by simpa only [restNames] using member))
         rw [applyBindings]
         exact carrier_of (.constructor membership shape argumentsTyped)

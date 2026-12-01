@@ -13,6 +13,7 @@ import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolCon
 import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingMonadicControls
 import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingChannelRolesControls
 import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingSpineControls
+import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryDefinitionalExtension
 import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingObserverControls
 import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingObserverFunctor
 import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingMetricControls

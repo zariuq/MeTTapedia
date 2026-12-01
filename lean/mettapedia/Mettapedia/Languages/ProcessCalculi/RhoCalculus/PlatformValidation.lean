@@ -10,13 +10,10 @@ generated presentation is what makes "this is a presentation" a theorem rather
 than a convention, and the platform's arity-indexed bundle former exists
 precisely so that this check can pass.
 
-**Why the check needs help.**  Two of the validator's helpers do not reduce in
-the kernel: `Pattern.freeFvarNames` recurses over a nested `List Pattern` by
-well-founded recursion, and `patternBinderNames` recurses through `List.attach`.
-`RedexPosition` supplies structurally recursive counterparts for both, with the
-agreement theorems, so a validation run is turned into a kernel computation
-without introducing a second convention.  That is what the rewriting below
-does; everything after it is `decide +kernel`.
+**The check is a kernel computation.**  The validator's helpers recurse
+structurally, `Pattern.freeFvarNames` and `LanguageDef.patternBinderNames`
+through their list forms, so after the generated premises are exposed the
+validation run is `decide +kernel`.
 -/
 
 set_option autoImplicit false
@@ -45,7 +42,7 @@ theorem persistentJoinRule_premises (arity : Nat) :
 theorem validateEquation_quoteDrop :
     LanguageDef.validateEquation (rhoPlatform [2]) quoteDropEquation = [] := by
   simp only [LanguageDef.validateEquation, LanguageDef.validateRulePatterns,
-    LanguageDef.patternFvarNames, ← fvarNames_eq, ← binderNames_eq]
+    LanguageDef.patternFvarNames]
   decide +kernel
 
 /-- **The join of arity two validates.** -/
@@ -55,8 +52,7 @@ theorem validateRewrite_join :
     joinRule_premises, List.flatMap_cons, List.flatMap_nil, List.append_nil,
     LanguageDef.premisePatterns, LanguageDef.premiseFvarNames,
     LanguageDef.premiseProducedFvarNames, LanguageDef.premiseForAllParams,
-    patternFvarNames_nil, flatMap_patternFvarNames_nil,
-    ← binderNames_eq, ← binderNamesList_eq]
+    patternFvarNames_nil, flatMap_patternFvarNames_nil]
   decide +kernel
 
 /-- **And so does the persistent join**, whose right-hand side keeps the
@@ -67,8 +63,7 @@ theorem validateRewrite_persistentJoin :
     persistentJoinRule_premises, List.flatMap_cons, List.flatMap_nil, List.append_nil,
     LanguageDef.premisePatterns, LanguageDef.premiseFvarNames,
     LanguageDef.premiseProducedFvarNames, LanguageDef.premiseForAllParams,
-    patternFvarNames_nil, flatMap_patternFvarNames_nil,
-    ← binderNames_eq, ← binderNamesList_eq]
+    patternFvarNames_nil, flatMap_patternFvarNames_nil]
   decide +kernel
 
 /-! ## The whole presentation -/

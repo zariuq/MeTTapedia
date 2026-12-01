@@ -349,19 +349,23 @@ theorem step_any_iff_ambientEvaluator {source target : Pattern} :
   · rintro ⟨fuel, step⟩
     refine ⟨fuel, StepAt.transport (fun _ member => member) ?_ step⟩
     intro rule member premise inRule bindings result answered
-    rcases ambient_premises premise
-        (List.mem_append_left _ (List.mem_flatMap.mpr ⟨rule, member, inRule⟩)) with
+    obtain ⟨authored, inAuthored, asked⟩ := List.mem_flatMap.mp inRule
+    rcases ambient_premises authored
+        (List.mem_append_left _ (List.mem_flatMap.mpr ⟨rule, member, inAuthored⟩)) with
       rfl | ⟨left, right, rfl⟩
-    · exact answered
-    · cases answered
+    · obtain rfl : premise = rootPremise := by simpa [rootPremise, baseQueries] using asked
+      exact answered
+    · simp [baseQueries] at asked
   · rintro ⟨fuel, step⟩
     refine ⟨fuel, StepAt.transport (fun _ member => member) ?_ step⟩
     intro rule member premise inRule bindings result answered
-    rcases ambient_premises premise
-        (List.mem_append_left _ (List.mem_flatMap.mpr ⟨rule, member, inRule⟩)) with
+    obtain ⟨authored, inAuthored, asked⟩ := List.mem_flatMap.mp inRule
+    rcases ambient_premises authored
+        (List.mem_append_left _ (List.mem_flatMap.mpr ⟨rule, member, inAuthored⟩)) with
       rfl | ⟨left, right, rfl⟩
-    · exact answered
-    · simp [ambientEvaluator] at answered
+    · obtain rfl : premise = rootPremise := by simpa [rootPremise, baseQueries] using asked
+      exact answered
+    · simp [baseQueries] at asked
 
 /-- A step of the ambient presentation under a guard is a step of the member
 of the ambient family. -/

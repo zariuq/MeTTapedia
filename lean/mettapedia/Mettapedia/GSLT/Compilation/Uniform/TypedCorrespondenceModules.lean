@@ -1,4 +1,8 @@
 import Mettapedia.GSLT.Compilation.Uniform.TypedCorrespondenceControls
+import Mettapedia.GSLT.Compilation.Uniform.WellFormedCheck
+import Mettapedia.GSLT.Corpus.CollectionPetri
+import Mettapedia.GSLT.Corpus.FullLambda
+import Mettapedia.GSLT.Corpus.Rho
 
 /-!
 # The compiled step on object terms of authored modules, typed by inference
@@ -34,12 +38,6 @@ types its redexes: `TypedCorrespondenceProcessCalculi` reads ρ, π and CCS ther
 set_option autoImplicit false
 set_option maxRecDepth 16384
 
-open Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
-
-#module_file "../../../../../../metta/gslt/module/CollectionPetri.module"
-#module_file "../../../../artifacts/oslf-languages/FullLambda.module"
-#module_file "../../../../artifacts/oslf-languages/Rho.module"
-
 namespace Mettapedia.GSLT.Compilation.Uniform.TypedCorrespondenceModules
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
@@ -60,16 +58,9 @@ open DemandRules (premiseRelations stepRelation)
 open EquationRules (clausesOf clausesOf_spec)
 open TypedCorrespondence (derives_step_iff_typed)
 open TypedCorrespondenceControls (empty_rows empty_builtinRows)
+open WellFormedCheck (ruleScope)
+open Mettapedia.GSLT.Corpus (petri fullLambda rho)
 open scoped Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
-
-private instance : DecidableEq LanguageDef := fun first second => by
-  cases first
-  cases second
-  exact decidable_of_iff' _ (Iff.of_eq (LanguageDef.mk.injEq _ _ _ _ _ _ _ _ _ _))
-
-/-- The scope a rule's sides give it at a sort: the binders of the first occurrence of each variable. -/
-def ruleScope (language : LanguageDef) (rule : RewriteRule) (type : TypeExpr) : BinderScope :=
-  scopeOf (pairOccurrences language rule.left rule.right type)
 
 /-- **A premise-free rule that the checker types is match-sorted** at the scope its sides give: its instance variables
 declared once and on its left side, and its right rests matched by its left side. -/
@@ -77,18 +68,14 @@ theorem matchSorted_of_check {signatures : List LogicRelationDecl} {language : L
     {free : FreeTypeContext} {contexts : Set (List TypeExpr)} {rule : RewriteRule} {type : TypeExpr}
     (checked : checkRuleTyping language rule (ruleScope language rule type) type = true)
     (premiseFree : rule.premises = []) (distinct : ((instanceContext rule).map Prod.fst).Nodup)
-    (declaredOnLeft : ∀ entry ∈ instanceContext rule, entry.1 ∈ rule.left.schemaVariables)
+    (declaredOnLeft : ∀ entry ∈ instanceContext rule, entry.1 ∈ rule.left.freeFvarNames)
     (rests : ∀ key ∈ restNames rule.right, key ∈ restNames rule.left) :
     MatchSorted signatures language free contexts rule (ruleScope language rule type) type :=
   MatchSorted.of_premiseFree (ruleTyping_of_check checked) premiseFree distinct
-    (fun entry member => (Pattern.schemaVariables_eq_freeFvarNames rule.left) ▸ declaredOnLeft entry member)
+    declaredOnLeft
     fun key member => .inl (rests key member)
 
 /-! ## A Petri net over a bag of places -/
-
-def petri : LanguageDef := module_language_view% CollectionPetri.language.toOption
-
-theorem petri_loaded : CollectionPetri.language.toOption = some petri := by decide +kernel
 
 theorem petri_valid : petri.validate = [] := by decide_cbv
 
@@ -121,7 +108,7 @@ theorem petri_matchSorted : ∀ rule ∈ petri.rewrites, ∀ type ∈ [TypeExpr.
   have facts : ∀ rule ∈ petri.rewrites, ∀ type ∈ [TypeExpr.collection .hashBag placeSort, markingSort],
       checkRuleTyping petri rule (ruleScope petri rule type) type = true ∧ rule.premises = [] ∧
         ((instanceContext rule).map Prod.fst).Nodup ∧
-        (∀ entry ∈ instanceContext rule, entry.1 ∈ rule.left.schemaVariables) ∧
+        (∀ entry ∈ instanceContext rule, entry.1 ∈ rule.left.freeFvarNames) ∧
         ∀ key ∈ restNames rule.right, key ∈ restNames rule.left := by
     decide +kernel
   intro rule member type sort
@@ -187,10 +174,6 @@ theorem petri_fires : ∃ program, clausesOf petri [] = .ok program ∧
   · exact checkOpenPatternWellSorted_sound (by decide +kernel)
 
 /-! ## The λ-calculus with congruences under a binder -/
-
-def fullLambda : LanguageDef := module_language_view% FullLambda.language.toOption
-
-theorem fullLambda_loaded : FullLambda.language.toOption = some fullLambda := by decide +kernel
 
 theorem fullLambda_valid : fullLambda.validate = [] := by decide_cbv
 
@@ -274,10 +257,6 @@ theorem fullLambda_compiled : ∃ program, clausesOf fullLambda [] = .ok program
 
 /-! ## ρ-calculus communication -/
 
-def rho : LanguageDef := module_language_view% RhoCalc.language.toOption
-
-theorem rho_loaded : RhoCalc.language.toOption = some rho := by decide +kernel
-
 /-- The authored ρ-calculus' grammar with its communication rule. -/
 def comm : LanguageDef := module_language_view% (some (restrictTo rho ["Comm"]))
 
@@ -315,7 +294,7 @@ theorem comm_matchSorted : ∀ rule ∈ comm.rewrites, ∀ type ∈ [TypeExpr.co
   have facts : ∀ rule ∈ comm.rewrites, ∀ type ∈ [TypeExpr.collection .hashBag procSort, procSort],
       checkRuleTyping comm rule (ruleScope comm rule type) type = true ∧ rule.premises = [] ∧
         ((instanceContext rule).map Prod.fst).Nodup ∧
-        (∀ entry ∈ instanceContext rule, entry.1 ∈ rule.left.schemaVariables) ∧
+        (∀ entry ∈ instanceContext rule, entry.1 ∈ rule.left.freeFvarNames) ∧
         ∀ key ∈ restNames rule.right, key ∈ restNames rule.left := by
     decide +kernel
   intro rule member type sort

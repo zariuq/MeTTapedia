@@ -1,0 +1,372 @@
+-- MeTTaToLean: directed GSLT translation arrow (MeTTaCore ──▶ Lean).
+--
+-- Reflects pure MeTTaCore programs into surface `Lean.module` declarations (distinct from
+-- kernel-level `LeanExport.module`) with two soundness gates:
+--   1. Purity / determinism gate (via MeTTaCore.mc.prog-det):
+--        * mdet.det    -> pure Lean function `A -> B`
+--        * mdet.nondet -> list-monadic Lean function `A -> List B` (superpose / overlapping rules)
+--        * mdet.impure -> honestly refused (`m2lp.err`, negative control for add-atom! etc.)
+--   2. Structural termination classification (via m2l.prog-rec -> Lean.LRecKind):
+--        * lrec.nonrec     (no self-calls, e.g. add_ten, coin, step)     -> transparent `def`
+--        * lrec.structural (self-calls strictly on constructor subterms) -> transparent `def`
+--        * lrec.general    (general arithmetic recursion, e.g. (- n 1))  -> `partial def`
+--
+-- Exposes `OverLean(base: ln.Syntax)` so downstream arrow composition (`MeTTaToMegalodon`)
+-- chains `MeTTaCore ──(MeTTaToLean)──▶ Lean ──(LeanToLeanExport)──▶ LeanExport ──(LeanExportToMegalodon)──▶ MegalodonKernel`.
+import "KernelPrim.module" as prim
+import "MeTTaCore.module" as mt
+import "Lean.module" as ln
+
+Module MeTTaToLean {
+  -- Minimal interface contract for attaching MeTTaToLean onto an existing MeTTaCore + Lean presentation.
+  Theory CoreLeanSig() {
+    Empty
+    Types {
+      Nat; Bool; Name; MNat; MNats; MPrim; MAtom; MAtoms; MCase; MCases;
+      MType; MTypes; MCtor; MCtors; MDecl; MProg; MDet;
+      LSNat; LSExpr; LSExprs; LRecKind; LPatEq; LPatEqs; LCtor; LCtors; LDecl; LDecls;
+    }
+    Terms {
+      "mc.expr-det". e:MAtom |- "mc.expr-det" e : MDet;
+      "mc.prog-det". p:MProg |- "mc.prog-det" p : MDet;
+    }
+  }
+
+  Theory RulesOver(base: CoreLeanSig) {
+    base
+    Types {
+      M2LEnv; M2LOptNat; M2LMode; M2LRes; M2LProgRes; M2LNats;
+    }
+    Terms {
+      -- de Bruijn variable environment (MeTTa var ID -> depth)
+      "m2le.nil". |- "m2le.nil" : M2LEnv;
+      "m2le.cons". v:Nat, rest:M2LEnv |- "m2le.cons" v rest : M2LEnv;
+      "m2lon.none". |- "m2lon.none" : M2LOptNat;
+      "m2lon.some". i:Nat |- "m2lon.some" i : M2LOptNat;
+
+      -- strict constructor-subterm variable IDs for structural termination check
+      "m2lns.nil". |- "m2lns.nil" : M2LNats;
+      "m2lns.cons". v:Nat, rest:M2LNats |- "m2lns.cons" v rest : M2LNats;
+
+      -- translation mode and result sorts
+      "m2lm.det". |- "m2lm.det" : M2LMode;
+      "m2lm.nondet". |- "m2lm.nondet" : M2LMode;
+      "m2lr.ok". e:LSExpr |- "m2lr.ok" e : M2LRes;
+      "m2lr.err". |- "m2lr.err" : M2LRes;
+      "m2lp.ok". mode:M2LMode, ds:LDecls |- "m2lp.ok" mode ds : M2LProgRes;
+      "m2lp.err". |- "m2lp.err" : M2LProgRes;
+
+      -- standard surface Lean constant name tokens
+      "m2l.nm-nat". |- "m2l.nm-nat" : Name;
+      "m2l.nm-bool". |- "m2l.nm-bool" : Name;
+      "m2l.nm-string". |- "m2l.nm-string" : Name;
+      "m2l.nm-unit". |- "m2l.nm-unit" : Name;
+      "m2l.nm-true". |- "m2l.nm-true" : Name;
+      "m2l.nm-false". |- "m2l.nm-false" : Name;
+      "m2l.nm-list". |- "m2l.nm-list" : Name;
+      "m2l.nm-list-nil". |- "m2l.nm-list-nil" : Name;
+      "m2l.nm-list-cons". |- "m2l.nm-list-cons" : Name;
+      "m2l.nm-list-append". |- "m2l.nm-list-append" : Name;
+      "m2l.nm-list-flatmap". |- "m2l.nm-list-flatmap" : Name;
+      "m2l.nm-ite". |- "m2l.nm-ite" : Name;
+      "m2l.nm-prim". op:MPrim |- "m2l.nm-prim" op : Name;
+
+      -- de Bruijn environment lookup & pattern variable collection
+      "m2l.env-find". env:M2LEnv, v:Nat |- "m2l.env-find" env v : M2LOptNat;
+      "m2l.env-find-step". eq:Bool, rest:M2LEnv, v:Nat |- "m2l.env-find-step" eq rest v : M2LOptNat;
+      "m2l.opt-inc". o:M2LOptNat |- "m2l.opt-inc" o : M2LOptNat;
+      "m2l.pat-env". pat:MAtom, env:M2LEnv |- "m2l.pat-env" pat env : M2LEnv;
+      "m2l.pats-env". pats:MAtoms, env:M2LEnv |- "m2l.pats-env" pats env : M2LEnv;
+
+      -- structural-termination classifier (nonrec / structural / general)
+      "m2l.nats-has". xs:M2LNats, v:Nat |- "m2l.nats-has" xs v : Bool;
+      "m2l.nats-append". xs:M2LNats, ys:M2LNats |- "m2l.nats-append" xs ys : M2LNats;
+      "m2l.pat-all-vars". pat:MAtom |- "m2l.pat-all-vars" pat : M2LNats;
+      "m2l.pats-all-vars". pats:MAtoms |- "m2l.pats-all-vars" pats : M2LNats;
+      "m2l.pat-subvars". pat:MAtom |- "m2l.pat-subvars" pat : M2LNats;
+      "m2l.pats-subvars". pats:MAtoms |- "m2l.pats-subvars" pats : M2LNats;
+      "m2l.rec-join". a:LRecKind, b:LRecKind |- "m2l.rec-join" a b : LRecKind;
+      "m2l.args-has-subvar". sub:M2LNats, args:MAtoms |- "m2l.args-has-subvar" sub args : Bool;
+      "m2l.rec-call-kind". is_self:Bool, has_sub:Bool |- "m2l.rec-call-kind" is_self has_sub : LRecKind;
+      "m2l.expr-rec". fn:Name, sub:M2LNats, e:MAtom |- "m2l.expr-rec" fn sub e : LRecKind;
+      "m2l.atoms-rec". fn:Name, sub:M2LNats, xs:MAtoms |- "m2l.atoms-rec" fn sub xs : LRecKind;
+      "m2l.cases-rec". fn:Name, sub:M2LNats, cs:MCases |- "m2l.cases-rec" fn sub cs : LRecKind;
+      "m2l.call-rec". fn:Name, sub:M2LNats, hd:MAtom, args:MAtoms |- "m2l.call-rec" fn sub hd args : LRecKind;
+      "m2l.prog-rec". fn:Name, p:MProg |- "m2l.prog-rec" fn p : LRecKind;
+      "m2l.prog-rec-eq". eq:Bool, fn:Name, pats:MAtoms, rhs:MAtom, rest:MProg |- "m2l.prog-rec-eq" eq fn pats rhs rest : LRecKind;
+
+      -- type, constructor, expression, and program reflection into surface `Lean`
+      "m2l.type". tp:MType |- "m2l.type" tp : LSExpr;
+      "m2l.type-apps". f:LSExpr, args:MTypes |- "m2l.type-apps" f args : LSExpr;
+      "m2l.type-nd". tp:MType |- "m2l.type-nd" tp : LSExpr;
+      "m2l.types". ts:MTypes |- "m2l.types" ts : LSExprs;
+      "m2l.ctors". cs:MCtors |- "m2l.ctors" cs : LCtors;
+      "m2l.mnat". n:MNat |- "m2l.mnat" n : LSNat;
+      "m2l.expr". env:M2LEnv, e:MAtom |- "m2l.expr" env e : LSExpr;
+      "m2l.expr-var". o:M2LOptNat, v:Nat |- "m2l.expr-var" o v : LSExpr;
+      "m2l.apps". f:LSExpr, env:M2LEnv, args:MAtoms |- "m2l.apps" f env args : LSExpr;
+      "m2l.pats". env:M2LEnv, pats:MAtoms |- "m2l.pats" env pats : LSExprs;
+
+      -- nondeterministic (List-monadic) reflection
+      "m2l.nd-expr". env:M2LEnv, e:MAtom |- "m2l.nd-expr" env e : LSExpr;
+      "m2l.nd-superpose". env:M2LEnv, alts:MAtoms |- "m2l.nd-superpose" env alts : LSExpr;
+
+      -- program-level reflection guarded by mc.prog-det
+      "m2l.prog". p:MProg |- "m2l.prog" p : M2LProgRes;
+      "m2l.prog-with-det". d:MDet, p:MProg |- "m2l.prog-with-det" d p : M2LProgRes;
+      "m2l.collect-eqs". nm:Name, nd:Bool, p:MProg |- "m2l.collect-eqs" nm nd p : LPatEqs;
+      "m2l.collect-eq-if". eq:Bool, nm:Name, nd:Bool, pats:MAtoms, rhs:MAtom, rest:MProg |- "m2l.collect-eq-if" eq nm nd pats rhs rest : LPatEqs;
+      "m2l.collect-rhs". nd:Bool, env:M2LEnv, rhs:MAtom |- "m2l.collect-rhs" nd env rhs : LSExpr;
+      "m2l.decls". full:MProg, cur:MProg, nd:Bool |- "m2l.decls" full cur nd : LDecls;
+      "m2l.type-for-mode". nd:Bool, tp:MType |- "m2l.type-for-mode" nd tp : LSExpr;
+    }
+    Rewrites {
+      -- standard surface Lean constant names
+      "M2L-NM-NAT". |- "m2l.nm-nat"() ~> "nm.o"("nm.nil"());
+      "M2L-NM-BOOL". |- "m2l.nm-bool"() ~> "nm.i"("nm.nil"());
+      "M2L-NM-STR". |- "m2l.nm-string"() ~> "nm.o"("nm.o"("nm.nil"()));
+      "M2L-NM-UNIT". |- "m2l.nm-unit"() ~> "nm.i"("nm.o"("nm.nil"()));
+      "M2L-NM-TRUE". |- "m2l.nm-true"() ~> "nm.o"("nm.i"("nm.nil"()));
+      "M2L-NM-FALSE". |- "m2l.nm-false"() ~> "nm.i"("nm.i"("nm.nil"()));
+      "M2L-NM-LIST". |- "m2l.nm-list"() ~> "nm.o"("nm.o"("nm.o"("nm.nil"())));
+      "M2L-NM-LNIL". |- "m2l.nm-list-nil"() ~> "nm.i"("nm.o"("nm.o"("nm.nil"())));
+      "M2L-NM-LCONS". |- "m2l.nm-list-cons"() ~> "nm.o"("nm.i"("nm.o"("nm.nil"())));
+      "M2L-NM-LAPP". |- "m2l.nm-list-append"() ~> "nm.i"("nm.i"("nm.o"("nm.nil"())));
+      "M2L-NM-LFLAT". |- "m2l.nm-list-flatmap"() ~> "nm.o"("nm.o"("nm.i"("nm.nil"())));
+      "M2L-NM-ITE". |- "m2l.nm-ite"() ~> "nm.i"("nm.o"("nm.i"("nm.nil"())));
+
+      "M2L-NM-ADD". |- "m2l.nm-prim"("mp.add"()) ~> "nm.o"("nm.i"("nm.i"("nm.nil"())));
+      "M2L-NM-SUB". |- "m2l.nm-prim"("mp.sub"()) ~> "nm.i"("nm.i"("nm.i"("nm.nil"())));
+      "M2L-NM-MUL". |- "m2l.nm-prim"("mp.mul"()) ~> "nm.o"("nm.o"("nm.o"("nm.o"("nm.nil"()))));
+      "M2L-NM-EQ". |- "m2l.nm-prim"("mp.eq"()) ~> "nm.i"("nm.o"("nm.o"("nm.o"("nm.nil"()))));
+      "M2L-NM-LT". |- "m2l.nm-prim"("mp.lt"()) ~> "nm.o"("nm.i"("nm.o"("nm.o"("nm.nil"()))));
+      "M2L-NM-LE". |- "m2l.nm-prim"("mp.le"()) ~> "nm.i"("nm.i"("nm.o"("nm.o"("nm.nil"()))));
+      "M2L-NM-AND". |- "m2l.nm-prim"("mp.and"()) ~> "nm.o"("nm.o"("nm.i"("nm.o"("nm.nil"()))));
+      "M2L-NM-OR". |- "m2l.nm-prim"("mp.or"()) ~> "nm.i"("nm.o"("nm.i"("nm.o"("nm.nil"()))));
+      "M2L-NM-NOT". |- "m2l.nm-prim"("mp.not"()) ~> "nm.o"("nm.i"("nm.i"("nm.o"("nm.nil"()))));
+
+      -- de Bruijn environment lookup & pattern variable collection
+      "M2L-EF-NIL". v:Nat |- "m2l.env-find"("m2le.nil"(), v) ~> "m2lon.none"();
+      "M2L-EF-CONS". u:Nat, rest:M2LEnv, v:Nat, eq:Bool, r:M2LOptNat | "nat.eq"(u, v) ~> eq, "m2l.env-find-step"(eq, rest, v) ~> r |- "m2l.env-find"("m2le.cons"(u, rest), v) ~> r;
+      "M2L-EF-HIT". rest:M2LEnv, v:Nat |- "m2l.env-find-step"("bool.t"(), rest, v) ~> "m2lon.some"("nat.z"());
+      "M2L-EF-MISS". rest:M2LEnv, v:Nat, o:M2LOptNat, r:M2LOptNat | "m2l.env-find"(rest, v) ~> o, "m2l.opt-inc"(o) ~> r |- "m2l.env-find-step"("bool.f"(), rest, v) ~> r;
+      "M2L-OINC-NONE". |- "m2l.opt-inc"("m2lon.none"()) ~> "m2lon.none"();
+      "M2L-OINC-SOME". i:Nat |- "m2l.opt-inc"("m2lon.some"(i)) ~> "m2lon.some"("nat.s"(i));
+
+      "M2L-PE-VAR". v:Nat, env:M2LEnv |- "m2l.pat-env"("ma.var"(v), env) ~> "m2le.cons"(v, env);
+      "M2L-PE-CALL". hd:MAtom, args:MAtoms, env:M2LEnv, env1:M2LEnv | "m2l.pats-env"(args, env) ~> env1 |- "m2l.pat-env"("ma.call"(hd, args), env) ~> env1;
+      "M2L-PE-SYM". nm:Name, env:M2LEnv |- "m2l.pat-env"("ma.sym"(nm), env) ~> env;
+      "M2L-PE-NAT". n:Nat, env:M2LEnv |- "m2l.pat-env"("ma.nat"(n), env) ~> env;
+      "M2L-PE-BIGNAT". n:MNat, env:M2LEnv |- "m2l.pat-env"("ma.bignat"(n), env) ~> env;
+      "M2L-PE-STR". s:Name, env:M2LEnv |- "m2l.pat-env"("ma.str"(s), env) ~> env;
+      "M2L-PE-BOOL". b:Bool, env:M2LEnv |- "m2l.pat-env"("ma.bool"(b), env) ~> env;
+      "M2L-PE-UNIT". env:M2LEnv |- "m2l.pat-env"("ma.unit"(), env) ~> env;
+      "M2L-PSE-NIL". env:M2LEnv |- "m2l.pats-env"("mas.nil"(), env) ~> env;
+      "M2L-PSE-CONS". p:MAtom, ps:MAtoms, env:M2LEnv, e1:M2LEnv, e2:M2LEnv | "m2l.pat-env"(p, env) ~> e1, "m2l.pats-env"(ps, e1) ~> e2 |- "m2l.pats-env"("mas.cons"(p, ps), env) ~> e2;
+
+      -- structural-termination classifier (nonrec / structural / general)
+      "M2L-NH-NIL". v:Nat |- "m2l.nats-has"("m2lns.nil"(), v) ~> "bool.f"();
+      "M2L-NH-CONS". u:Nat, rest:M2LNats, v:Nat, q1:Bool, q2:Bool, q:Bool | "nat.eq"(u, v) ~> q1, "m2l.nats-has"(rest, v) ~> q2, "bool.or"(q1, q2) ~> q |- "m2l.nats-has"("m2lns.cons"(u, rest), v) ~> q;
+      "M2L-NA-NIL". ys:M2LNats |- "m2l.nats-append"("m2lns.nil"(), ys) ~> ys;
+      "M2L-NA-CONS". x:Nat, xs:M2LNats, ys:M2LNats, zs:M2LNats | "m2l.nats-append"(xs, ys) ~> zs |- "m2l.nats-append"("m2lns.cons"(x, xs), ys) ~> "m2lns.cons"(x, zs);
+
+      "M2L-PAV-VAR". v:Nat |- "m2l.pat-all-vars"("ma.var"(v)) ~> "m2lns.cons"(v, "m2lns.nil"());
+      "M2L-PAV-CALL". hd:MAtom, args:MAtoms, vs:M2LNats | "m2l.pats-all-vars"(args) ~> vs |- "m2l.pat-all-vars"("ma.call"(hd, args)) ~> vs;
+      "M2L-PAV-SYM". nm:Name |- "m2l.pat-all-vars"("ma.sym"(nm)) ~> "m2lns.nil"();
+      "M2L-PAV-NAT". n:Nat |- "m2l.pat-all-vars"("ma.nat"(n)) ~> "m2lns.nil"();
+      "M2L-PAV-BIGNAT". n:MNat |- "m2l.pat-all-vars"("ma.bignat"(n)) ~> "m2lns.nil"();
+      "M2L-PAV-STR". s:Name |- "m2l.pat-all-vars"("ma.str"(s)) ~> "m2lns.nil"();
+      "M2L-PAV-BOOL". b:Bool |- "m2l.pat-all-vars"("ma.bool"(b)) ~> "m2lns.nil"();
+      "M2L-PAV-UNIT". |- "m2l.pat-all-vars"("ma.unit"()) ~> "m2lns.nil"();
+      "M2L-PSAV-NIL". |- "m2l.pats-all-vars"("mas.nil"()) ~> "m2lns.nil"();
+      "M2L-PSAV-CONS". p:MAtom, ps:MAtoms, v1:M2LNats, v2:M2LNats, vs:M2LNats | "m2l.pat-all-vars"(p) ~> v1, "m2l.pats-all-vars"(ps) ~> v2, "m2l.nats-append"(v1, v2) ~> vs |- "m2l.pats-all-vars"("mas.cons"(p, ps)) ~> vs;
+
+      "M2L-PSUB-VAR". v:Nat |- "m2l.pat-subvars"("ma.var"(v)) ~> "m2lns.nil"();
+      "M2L-PSUB-CALL". hd:MAtom, args:MAtoms, vs:M2LNats | "m2l.pats-all-vars"(args) ~> vs |- "m2l.pat-subvars"("ma.call"(hd, args)) ~> vs;
+      "M2L-PSUB-SYM". nm:Name |- "m2l.pat-subvars"("ma.sym"(nm)) ~> "m2lns.nil"();
+      "M2L-PSUB-NAT". n:Nat |- "m2l.pat-subvars"("ma.nat"(n)) ~> "m2lns.nil"();
+      "M2L-PSUB-BIGNAT". n:MNat |- "m2l.pat-subvars"("ma.bignat"(n)) ~> "m2lns.nil"();
+      "M2L-PSUB-STR". s:Name |- "m2l.pat-subvars"("ma.str"(s)) ~> "m2lns.nil"();
+      "M2L-PSUB-BOOL". b:Bool |- "m2l.pat-subvars"("ma.bool"(b)) ~> "m2lns.nil"();
+      "M2L-PSUB-UNIT". |- "m2l.pat-subvars"("ma.unit"()) ~> "m2lns.nil"();
+      "M2L-PSSUB-NIL". |- "m2l.pats-subvars"("mas.nil"()) ~> "m2lns.nil"();
+      "M2L-PSSUB-CONS". p:MAtom, ps:MAtoms, v1:M2LNats, v2:M2LNats, vs:M2LNats | "m2l.pat-subvars"(p) ~> v1, "m2l.pats-subvars"(ps) ~> v2, "m2l.nats-append"(v1, v2) ~> vs |- "m2l.pats-subvars"("mas.cons"(p, ps)) ~> vs;
+
+      "M2L-RJ-NR". b:LRecKind |- "m2l.rec-join"("lrec.nonrec"(), b) ~> b;
+      "M2L-RJ-ST-NR". |- "m2l.rec-join"("lrec.structural"(), "lrec.nonrec"()) ~> "lrec.structural"();
+      "M2L-RJ-ST-ST". |- "m2l.rec-join"("lrec.structural"(), "lrec.structural"()) ~> "lrec.structural"();
+      "M2L-RJ-ST-GN". |- "m2l.rec-join"("lrec.structural"(), "lrec.general"()) ~> "lrec.general"();
+      "M2L-RJ-GN". b:LRecKind |- "m2l.rec-join"("lrec.general"(), b) ~> "lrec.general"();
+
+      "M2L-AHS-NIL". sub:M2LNats |- "m2l.args-has-subvar"(sub, "mas.nil"()) ~> "bool.f"();
+      "M2L-AHS-VAR". sub:M2LNats, v:Nat, rest:MAtoms, q1:Bool, q2:Bool, q:Bool | "m2l.nats-has"(sub, v) ~> q1, "m2l.args-has-subvar"(sub, rest) ~> q2, "bool.or"(q1, q2) ~> q |- "m2l.args-has-subvar"(sub, "mas.cons"("ma.var"(v), rest)) ~> q;
+      "M2L-AHS-SYM". sub:M2LNats, nm:Name, rest:MAtoms, q:Bool | "m2l.args-has-subvar"(sub, rest) ~> q |- "m2l.args-has-subvar"(sub, "mas.cons"("ma.sym"(nm), rest)) ~> q;
+      "M2L-AHS-NAT". sub:M2LNats, n:Nat, rest:MAtoms, q:Bool | "m2l.args-has-subvar"(sub, rest) ~> q |- "m2l.args-has-subvar"(sub, "mas.cons"("ma.nat"(n), rest)) ~> q;
+      "M2L-AHS-BIGNAT". sub:M2LNats, n:MNat, rest:MAtoms, q:Bool | "m2l.args-has-subvar"(sub, rest) ~> q |- "m2l.args-has-subvar"(sub, "mas.cons"("ma.bignat"(n), rest)) ~> q;
+      "M2L-AHS-STR". sub:M2LNats, s:Name, rest:MAtoms, q:Bool | "m2l.args-has-subvar"(sub, rest) ~> q |- "m2l.args-has-subvar"(sub, "mas.cons"("ma.str"(s), rest)) ~> q;
+      "M2L-AHS-BOOL". sub:M2LNats, b:Bool, rest:MAtoms, q:Bool | "m2l.args-has-subvar"(sub, rest) ~> q |- "m2l.args-has-subvar"(sub, "mas.cons"("ma.bool"(b), rest)) ~> q;
+      "M2L-AHS-UNIT". sub:M2LNats, rest:MAtoms, q:Bool | "m2l.args-has-subvar"(sub, rest) ~> q |- "m2l.args-has-subvar"(sub, "mas.cons"("ma.unit"(), rest)) ~> q;
+      "M2L-AHS-CALL". sub:M2LNats, h:MAtom, xs:MAtoms, rest:MAtoms, q:Bool | "m2l.args-has-subvar"(sub, rest) ~> q |- "m2l.args-has-subvar"(sub, "mas.cons"("ma.call"(h, xs), rest)) ~> q;
+      "M2L-AHS-PRIM". sub:M2LNats, op:MPrim, xs:MAtoms, rest:MAtoms, q:Bool | "m2l.args-has-subvar"(sub, rest) ~> q |- "m2l.args-has-subvar"(sub, "mas.cons"("ma.prim"(op, xs), rest)) ~> q;
+      "M2L-AHS-LET". sub:M2LNats, v:Nat, r:MAtom, b:MAtom, rest:MAtoms, q:Bool | "m2l.args-has-subvar"(sub, rest) ~> q |- "m2l.args-has-subvar"(sub, "mas.cons"("ma.let"(v, r, b), rest)) ~> q;
+      "M2L-AHS-IF". sub:M2LNats, c:MAtom, th:MAtom, el:MAtom, rest:MAtoms, q:Bool | "m2l.args-has-subvar"(sub, rest) ~> q |- "m2l.args-has-subvar"(sub, "mas.cons"("ma.if"(c, th, el), rest)) ~> q;
+      "M2L-AHS-CASE". sub:M2LNats, sc:MAtom, cs:MCases, rest:MAtoms, q:Bool | "m2l.args-has-subvar"(sub, rest) ~> q |- "m2l.args-has-subvar"(sub, "mas.cons"("ma.case"(sc, cs), rest)) ~> q;
+      "M2L-AHS-LAM". sub:M2LNats, v:Nat, b:MAtom, rest:MAtoms, q:Bool | "m2l.args-has-subvar"(sub, rest) ~> q |- "m2l.args-has-subvar"(sub, "mas.cons"("ma.lam"(v, b), rest)) ~> q;
+      "M2L-AHS-MLAM". sub:M2LNats, vs:MNats, b:MAtom, rest:MAtoms, q:Bool | "m2l.args-has-subvar"(sub, rest) ~> q |- "m2l.args-has-subvar"(sub, "mas.cons"("ma.mlam"(vs, b), rest)) ~> q;
+      "M2L-AHS-AP". sub:M2LNats, f:MAtom, a:MAtom, rest:MAtoms, q:Bool | "m2l.args-has-subvar"(sub, rest) ~> q |- "m2l.args-has-subvar"(sub, "mas.cons"("ma.ap"(f, a), rest)) ~> q;
+      "M2L-AHS-SUP". sub:M2LNats, alts:MAtoms, rest:MAtoms, q:Bool | "m2l.args-has-subvar"(sub, rest) ~> q |- "m2l.args-has-subvar"(sub, "mas.cons"("ma.superpose"(alts), rest)) ~> q;
+      "M2L-AHS-EMP". sub:M2LNats, rest:MAtoms, q:Bool | "m2l.args-has-subvar"(sub, rest) ~> q |- "m2l.args-has-subvar"(sub, "mas.cons"("ma.empty"(), rest)) ~> q;
+      "M2L-AHS-EFF". sub:M2LNats, nm:Name, xs:MAtoms, rest:MAtoms, q:Bool | "m2l.args-has-subvar"(sub, rest) ~> q |- "m2l.args-has-subvar"(sub, "mas.cons"("ma.effect"(nm, xs), rest)) ~> q;
+
+      "M2L-RCK-NO". hs:Bool |- "m2l.rec-call-kind"("bool.f"(), hs) ~> "lrec.nonrec"();
+      "M2L-RCK-YES-T". |- "m2l.rec-call-kind"("bool.t"(), "bool.t"()) ~> "lrec.structural"();
+      "M2L-RCK-YES-F". |- "m2l.rec-call-kind"("bool.t"(), "bool.f"()) ~> "lrec.general"();
+
+      "M2L-ER-SYM". fn:Name, sub:M2LNats, nm:Name |- "m2l.expr-rec"(fn, sub, "ma.sym"(nm)) ~> "lrec.nonrec"();
+      "M2L-ER-VAR". fn:Name, sub:M2LNats, v:Nat |- "m2l.expr-rec"(fn, sub, "ma.var"(v)) ~> "lrec.nonrec"();
+      "M2L-ER-NAT". fn:Name, sub:M2LNats, n:Nat |- "m2l.expr-rec"(fn, sub, "ma.nat"(n)) ~> "lrec.nonrec"();
+      "M2L-ER-BIGNAT". fn:Name, sub:M2LNats, n:MNat |- "m2l.expr-rec"(fn, sub, "ma.bignat"(n)) ~> "lrec.nonrec"();
+      "M2L-ER-STR". fn:Name, sub:M2LNats, s:Name |- "m2l.expr-rec"(fn, sub, "ma.str"(s)) ~> "lrec.nonrec"();
+      "M2L-ER-BOOL". fn:Name, sub:M2LNats, b:Bool |- "m2l.expr-rec"(fn, sub, "ma.bool"(b)) ~> "lrec.nonrec"();
+      "M2L-ER-UNIT". fn:Name, sub:M2LNats |- "m2l.expr-rec"(fn, sub, "ma.unit"()) ~> "lrec.nonrec"();
+      "M2L-ER-EMP". fn:Name, sub:M2LNats |- "m2l.expr-rec"(fn, sub, "ma.empty"()) ~> "lrec.nonrec"();
+      "M2L-ER-EFF". fn:Name, sub:M2LNats, nm:Name, xs:MAtoms, r:LRecKind | "m2l.atoms-rec"(fn, sub, xs) ~> r |- "m2l.expr-rec"(fn, sub, "ma.effect"(nm, xs)) ~> r;
+      "M2L-ER-SUP". fn:Name, sub:M2LNats, xs:MAtoms, r:LRecKind | "m2l.atoms-rec"(fn, sub, xs) ~> r |- "m2l.expr-rec"(fn, sub, "ma.superpose"(xs)) ~> r;
+      "M2L-ER-PRIM". fn:Name, sub:M2LNats, op:MPrim, xs:MAtoms, r:LRecKind | "m2l.atoms-rec"(fn, sub, xs) ~> r |- "m2l.expr-rec"(fn, sub, "ma.prim"(op, xs)) ~> r;
+      "M2L-ER-LET". fn:Name, sub:M2LNats, v:Nat, r:MAtom, b:MAtom, k1:LRecKind, k2:LRecKind, k:LRecKind | "m2l.expr-rec"(fn, sub, r) ~> k1, "m2l.expr-rec"(fn, sub, b) ~> k2, "m2l.rec-join"(k1, k2) ~> k |- "m2l.expr-rec"(fn, sub, "ma.let"(v, r, b)) ~> k;
+      "M2L-ER-IF". fn:Name, sub:M2LNats, c:MAtom, th:MAtom, el:MAtom, k1:LRecKind, k2:LRecKind, k3:LRecKind, k12:LRecKind, k:LRecKind | "m2l.expr-rec"(fn, sub, c) ~> k1, "m2l.expr-rec"(fn, sub, th) ~> k2, "m2l.expr-rec"(fn, sub, el) ~> k3, "m2l.rec-join"(k1, k2) ~> k12, "m2l.rec-join"(k12, k3) ~> k |- "m2l.expr-rec"(fn, sub, "ma.if"(c, th, el)) ~> k;
+      "M2L-ER-CASE". fn:Name, sub:M2LNats, sc:MAtom, cs:MCases, k1:LRecKind, k2:LRecKind, k:LRecKind | "m2l.expr-rec"(fn, sub, sc) ~> k1, "m2l.cases-rec"(fn, sub, cs) ~> k2, "m2l.rec-join"(k1, k2) ~> k |- "m2l.expr-rec"(fn, sub, "ma.case"(sc, cs)) ~> k;
+      "M2L-ER-LAM". fn:Name, sub:M2LNats, v:Nat, b:MAtom, k:LRecKind | "m2l.expr-rec"(fn, sub, b) ~> k |- "m2l.expr-rec"(fn, sub, "ma.lam"(v, b)) ~> k;
+      "M2L-ER-MLAM". fn:Name, sub:M2LNats, vs:MNats, b:MAtom, k:LRecKind | "m2l.expr-rec"(fn, sub, b) ~> k |- "m2l.expr-rec"(fn, sub, "ma.mlam"(vs, b)) ~> k;
+      "M2L-ER-AP". fn:Name, sub:M2LNats, f:MAtom, a:MAtom, k1:LRecKind, k2:LRecKind, k:LRecKind | "m2l.expr-rec"(fn, sub, f) ~> k1, "m2l.expr-rec"(fn, sub, a) ~> k2, "m2l.rec-join"(k1, k2) ~> k |- "m2l.expr-rec"(fn, sub, "ma.ap"(f, a)) ~> k;
+      "M2L-ER-CALL". fn:Name, sub:M2LNats, hd:MAtom, args:MAtoms, k:LRecKind | "m2l.call-rec"(fn, sub, hd, args) ~> k |- "m2l.expr-rec"(fn, sub, "ma.call"(hd, args)) ~> k;
+
+      "M2L-CR-SYM". fn:Name, sub:M2LNats, nm:Name, args:MAtoms, is_s:Bool, hs:Bool, k1:LRecKind, k2:LRecKind, k:LRecKind | "name.eq"(fn, nm) ~> is_s, "m2l.args-has-subvar"(sub, args) ~> hs, "m2l.rec-call-kind"(is_s, hs) ~> k1, "m2l.atoms-rec"(fn, sub, args) ~> k2, "m2l.rec-join"(k1, k2) ~> k |- "m2l.call-rec"(fn, sub, "ma.sym"(nm), args) ~> k;
+      "M2L-CR-VAR". fn:Name, sub:M2LNats, v:Nat, args:MAtoms, k:LRecKind | "m2l.atoms-rec"(fn, sub, args) ~> k |- "m2l.call-rec"(fn, sub, "ma.var"(v), args) ~> k;
+      "M2L-CR-CALL". fn:Name, sub:M2LNats, h:MAtom, xs:MAtoms, args:MAtoms, k1:LRecKind, k2:LRecKind, k:LRecKind | "m2l.expr-rec"(fn, sub, "ma.call"(h, xs)) ~> k1, "m2l.atoms-rec"(fn, sub, args) ~> k2, "m2l.rec-join"(k1, k2) ~> k |- "m2l.call-rec"(fn, sub, "ma.call"(h, xs), args) ~> k;
+
+      "M2L-AR-NIL". fn:Name, sub:M2LNats |- "m2l.atoms-rec"(fn, sub, "mas.nil"()) ~> "lrec.nonrec"();
+      "M2L-AR-CONS". fn:Name, sub:M2LNats, x:MAtom, xs:MAtoms, k1:LRecKind, k2:LRecKind, k:LRecKind | "m2l.expr-rec"(fn, sub, x) ~> k1, "m2l.atoms-rec"(fn, sub, xs) ~> k2, "m2l.rec-join"(k1, k2) ~> k |- "m2l.atoms-rec"(fn, sub, "mas.cons"(x, xs)) ~> k;
+      "M2L-CSR-NIL". fn:Name, sub:M2LNats |- "m2l.cases-rec"(fn, sub, "mcases.nil"()) ~> "lrec.nonrec"();
+      "M2L-CSR-CONS". fn:Name, sub:M2LNats, pat:MAtom, rhs:MAtom, rest:MCases, k1:LRecKind, k2:LRecKind, k:LRecKind | "m2l.expr-rec"(fn, sub, rhs) ~> k1, "m2l.cases-rec"(fn, sub, rest) ~> k2, "m2l.rec-join"(k1, k2) ~> k |- "m2l.cases-rec"(fn, sub, "mcases.cons"("mcase.br"(pat, rhs), rest)) ~> k;
+
+      "M2L-PR-NIL". fn:Name |- "m2l.prog-rec"(fn, "mp.nil"()) ~> "lrec.nonrec"();
+      "M2L-PR-DATA". fn:Name, n:Name, np:Nat, cs:MCtors, rest:MProg, k:LRecKind | "m2l.prog-rec"(fn, rest) ~> k |- "m2l.prog-rec"(fn, "mp.cons"("md.data"(n, np, cs), rest)) ~> k;
+      "M2L-PR-TYPE". fn:Name, n:Name, tp:MType, rest:MProg, k:LRecKind | "m2l.prog-rec"(fn, rest) ~> k |- "m2l.prog-rec"(fn, "mp.cons"("md.type"(n, tp), rest)) ~> k;
+      "M2L-PR-EVAL". fn:Name, e:MAtom, rest:MProg, k:LRecKind | "m2l.prog-rec"(fn, rest) ~> k |- "m2l.prog-rec"(fn, "mp.cons"("md.eval"(e), rest)) ~> k;
+      "M2L-PR-EQ". fn:Name, hd:Name, pats:MAtoms, rhs:MAtom, rest:MProg, eq:Bool, k:LRecKind | "name.eq"(fn, hd) ~> eq, "m2l.prog-rec-eq"(eq, fn, pats, rhs, rest) ~> k |- "m2l.prog-rec"(fn, "mp.cons"("md.eq"(hd, pats, rhs), rest)) ~> k;
+      "M2L-PRE-F". fn:Name, pats:MAtoms, rhs:MAtom, rest:MProg, k:LRecKind | "m2l.prog-rec"(fn, rest) ~> k |- "m2l.prog-rec-eq"("bool.f"(), fn, pats, rhs, rest) ~> k;
+      "M2L-PRE-T". fn:Name, pats:MAtoms, rhs:MAtom, rest:MProg, sub:M2LNats, k1:LRecKind, k2:LRecKind, k:LRecKind | "m2l.pats-subvars"(pats) ~> sub, "m2l.expr-rec"(fn, sub, rhs) ~> k1, "m2l.prog-rec"(fn, rest) ~> k2, "m2l.rec-join"(k1, k2) ~> k |- "m2l.prog-rec-eq"("bool.t"(), fn, pats, rhs, rest) ~> k;
+
+      -- types and constructors (pure surface Lean `lsx.*`)
+      "M2L-TY-ATOM". nm:Name | "m2l.nm-nat"() ~> nm |- "m2l.type"("mt.atom"()) ~> "lsx.const"(nm);
+      "M2L-TY-NAT". nm:Name | "m2l.nm-nat"() ~> nm |- "m2l.type"("mt.nat"()) ~> "lsx.const"(nm);
+      "M2L-TY-BOOL". nm:Name | "m2l.nm-bool"() ~> nm |- "m2l.type"("mt.bool"()) ~> "lsx.const"(nm);
+      "M2L-TY-STR". nm:Name | "m2l.nm-string"() ~> nm |- "m2l.type"("mt.str"()) ~> "lsx.const"(nm);
+      "M2L-TY-UNIT". nm:Name | "m2l.nm-unit"() ~> nm |- "m2l.type"("mt.unit"()) ~> "lsx.const"(nm);
+      "M2L-TY-VAR". i:Nat |- "m2l.type"("mt.var"(i)) ~> "lsx.bvar"(i);
+      "M2L-TY-CON". nm:Name, args:MTypes, e:LSExpr | "m2l.type-apps"("lsx.const"(nm), args) ~> e |- "m2l.type"("mt.con"(nm, args)) ~> e;
+      "M2L-TY-ARR". a:MType, b:MType, la:LSExpr, lb:LSExpr | "m2l.type"(a) ~> la, "m2l.type"(b) ~> lb |- "m2l.type"("mt.arr"(a, b)) ~> "lsx.pi"(la, lb);
+      "M2L-TY-LIST". a:MType, lnm:Name, la:LSExpr | "m2l.nm-list"() ~> lnm, "m2l.type"(a) ~> la |- "m2l.type"("mt.list"(a)) ~> "lsx.app"("lsx.const"(lnm), la);
+      "M2L-TY-APPS-NIL". f:LSExpr |- "m2l.type-apps"(f, "mts.nil"()) ~> f;
+      "M2L-TY-APPS-CONS". f:LSExpr, a:MType, as1:MTypes, la:LSExpr, r:LSExpr | "m2l.type"(a) ~> la, "m2l.type-apps"("lsx.app"(f, la), as1) ~> r |- "m2l.type-apps"(f, "mts.cons"(a, as1)) ~> r;
+
+      "M2L-TND-ARR". a:MType, b:MType, la:LSExpr, lb:LSExpr | "m2l.type"(a) ~> la, "m2l.type-nd"(b) ~> lb |- "m2l.type-nd"("mt.arr"(a, b)) ~> "lsx.pi"(la, lb);
+      "M2L-TND-ATOM". lnm:Name, lt:LSExpr | "m2l.nm-list"() ~> lnm, "m2l.type"("mt.atom"()) ~> lt |- "m2l.type-nd"("mt.atom"()) ~> "lsx.app"("lsx.const"(lnm), lt);
+      "M2L-TND-NAT". lnm:Name, lt:LSExpr | "m2l.nm-list"() ~> lnm, "m2l.type"("mt.nat"()) ~> lt |- "m2l.type-nd"("mt.nat"()) ~> "lsx.app"("lsx.const"(lnm), lt);
+      "M2L-TND-BOOL". lnm:Name, lt:LSExpr | "m2l.nm-list"() ~> lnm, "m2l.type"("mt.bool"()) ~> lt |- "m2l.type-nd"("mt.bool"()) ~> "lsx.app"("lsx.const"(lnm), lt);
+      "M2L-TND-STR". lnm:Name, lt:LSExpr | "m2l.nm-list"() ~> lnm, "m2l.type"("mt.str"()) ~> lt |- "m2l.type-nd"("mt.str"()) ~> "lsx.app"("lsx.const"(lnm), lt);
+      "M2L-TND-UNIT". lnm:Name, lt:LSExpr | "m2l.nm-list"() ~> lnm, "m2l.type"("mt.unit"()) ~> lt |- "m2l.type-nd"("mt.unit"()) ~> "lsx.app"("lsx.const"(lnm), lt);
+      "M2L-TND-VAR". i:Nat, lnm:Name, lt:LSExpr | "m2l.nm-list"() ~> lnm, "m2l.type"("mt.var"(i)) ~> lt |- "m2l.type-nd"("mt.var"(i)) ~> "lsx.app"("lsx.const"(lnm), lt);
+      "M2L-TND-CON". nm:Name, args:MTypes, lnm:Name, lt:LSExpr | "m2l.nm-list"() ~> lnm, "m2l.type"("mt.con"(nm, args)) ~> lt |- "m2l.type-nd"("mt.con"(nm, args)) ~> "lsx.app"("lsx.const"(lnm), lt);
+      "M2L-TND-LIST". a:MType, lnm:Name, lt:LSExpr | "m2l.nm-list"() ~> lnm, "m2l.type"("mt.list"(a)) ~> lt |- "m2l.type-nd"("mt.list"(a)) ~> "lsx.app"("lsx.const"(lnm), lt);
+
+      "M2L-TYS-NIL". |- "m2l.types"("mts.nil"()) ~> "lsxs.nil"();
+      "M2L-TYS-CONS". t:MType, ts:MTypes, lt:LSExpr, lts:LSExprs | "m2l.type"(t) ~> lt, "m2l.types"(ts) ~> lts |- "m2l.types"("mts.cons"(t, ts)) ~> "lsxs.cons"(lt, lts);
+      "M2L-CTORS-NIL". |- "m2l.ctors"("mcs.nil"()) ~> "lctors.nil"();
+      "M2L-CTORS-CONS". nm:Name, fs:MTypes, rest:MCtors, lfs:LSExprs, lrest:LCtors | "m2l.types"(fs) ~> lfs, "m2l.ctors"(rest) ~> lrest |- "m2l.ctors"("mcs.cons"("mc.ctor"(nm, fs), rest)) ~> "lctors.cons"("lctor.mk"(nm, lfs), lrest);
+
+      "M2L-MNAT-SMALL". k:Nat |- "m2l.mnat"("mn.small"(k)) ~> "lsn.small"(k);
+      "M2L-MNAT-DIGIT". q:MNat, d:Nat, lq:LSNat | "m2l.mnat"(q) ~> lq |- "m2l.mnat"("mn.digit"(q, d)) ~> "lsn.digit"(lq, d);
+
+      -- deterministic expression reflection into surface `Lean`
+      "M2L-E-SYM". env:M2LEnv, nm:Name |- "m2l.expr"(env, "ma.sym"(nm)) ~> "lsx.const"(nm);
+      "M2L-E-VAR". env:M2LEnv, v:Nat, o:M2LOptNat, e:LSExpr | "m2l.env-find"(env, v) ~> o, "m2l.expr-var"(o, v) ~> e |- "m2l.expr"(env, "ma.var"(v)) ~> e;
+      "M2L-EV-SOME". i:Nat, v:Nat |- "m2l.expr-var"("m2lon.some"(i), v) ~> "lsx.bvar"(i);
+      "M2L-EV-NONE". v:Nat |- "m2l.expr-var"("m2lon.none"(), v) ~> "lsx.fvar"(v);
+      "M2L-E-NAT". env:M2LEnv, n:Nat |- "m2l.expr"(env, "ma.nat"(n)) ~> "lsx.nat"("lsn.small"(n));
+      "M2L-E-BIGNAT". env:M2LEnv, n:MNat, ln:LSNat | "m2l.mnat"(n) ~> ln |- "m2l.expr"(env, "ma.bignat"(n)) ~> "lsx.nat"(ln);
+      "M2L-E-STR". env:M2LEnv, s:Name |- "m2l.expr"(env, "ma.str"(s)) ~> "lsx.str"(s);
+      "M2L-E-BOOL-T". env:M2LEnv, nm:Name | "m2l.nm-true"() ~> nm |- "m2l.expr"(env, "ma.bool"("bool.t"())) ~> "lsx.const"(nm);
+      "M2L-E-BOOL-F". env:M2LEnv, nm:Name | "m2l.nm-false"() ~> nm |- "m2l.expr"(env, "ma.bool"("bool.f"())) ~> "lsx.const"(nm);
+      "M2L-E-UNIT". env:M2LEnv, nm:Name | "m2l.nm-unit"() ~> nm |- "m2l.expr"(env, "ma.unit"()) ~> "lsx.const"(nm);
+      "M2L-E-CALL". env:M2LEnv, hd:MAtom, args:MAtoms, lh:LSExpr, e:LSExpr | "m2l.expr"(env, hd) ~> lh, "m2l.apps"(lh, env, args) ~> e |- "m2l.expr"(env, "ma.call"(hd, args)) ~> e;
+      "M2L-E-AP". env:M2LEnv, f:MAtom, a:MAtom, lf:LSExpr, la:LSExpr | "m2l.expr"(env, f) ~> lf, "m2l.expr"(env, a) ~> la |- "m2l.expr"(env, "ma.ap"(f, a)) ~> "lsx.app"(lf, la);
+      "M2L-E-LAM". env:M2LEnv, v:Nat, b:MAtom, nty:Name, lb:LSExpr | "m2l.nm-nat"() ~> nty, "m2l.expr"("m2le.cons"(v, env), b) ~> lb |- "m2l.expr"(env, "ma.lam"(v, b)) ~> "lsx.lam"("lsx.const"(nty), lb);
+      "M2L-E-MLAM-NIL". env:M2LEnv, b:MAtom, lb:LSExpr | "m2l.expr"(env, b) ~> lb |- "m2l.expr"(env, "ma.mlam"("mns.nil"(), b)) ~> lb;
+      "M2L-E-MLAM-CONS". env:M2LEnv, v:Nat, vs:MNats, b:MAtom, nty:Name, lb:LSExpr | "m2l.nm-nat"() ~> nty, "m2l.expr"("m2le.cons"(v, env), "ma.mlam"(vs, b)) ~> lb |- "m2l.expr"(env, "ma.mlam"("mns.cons"(v, vs), b)) ~> "lsx.lam"("lsx.const"(nty), lb);
+      "M2L-E-LET". env:M2LEnv, v:Nat, r:MAtom, b:MAtom, nty:Name, lr:LSExpr, lb:LSExpr | "m2l.nm-nat"() ~> nty, "m2l.expr"(env, r) ~> lr, "m2l.expr"("m2le.cons"(v, env), b) ~> lb |- "m2l.expr"(env, "ma.let"(v, r, b)) ~> "lsx.let"("lsx.const"(nty), lr, lb);
+      "M2L-E-IF". env:M2LEnv, c:MAtom, th:MAtom, el:MAtom, inm:Name, lc:LSExpr, lt:LSExpr, le1:LSExpr | "m2l.nm-ite"() ~> inm, "m2l.expr"(env, c) ~> lc, "m2l.expr"(env, th) ~> lt, "m2l.expr"(env, el) ~> le1 |- "m2l.expr"(env, "ma.if"(c, th, el)) ~> "lsx.app"("lsx.app"("lsx.app"("lsx.const"(inm), lc), lt), le1);
+      "M2L-E-PRIM". env:M2LEnv, op:MPrim, args:MAtoms, pnm:Name, e:LSExpr | "m2l.nm-prim"(op) ~> pnm, "m2l.apps"("lsx.const"(pnm), env, args) ~> e |- "m2l.expr"(env, "ma.prim"(op, args)) ~> e;
+
+      "M2L-APPS-NIL". f:LSExpr, env:M2LEnv |- "m2l.apps"(f, env, "mas.nil"()) ~> f;
+      "M2L-APPS-CONS". f:LSExpr, env:M2LEnv, x:MAtom, xs:MAtoms, lx:LSExpr, e:LSExpr | "m2l.expr"(env, x) ~> lx, "m2l.apps"("lsx.app"(f, lx), env, xs) ~> e |- "m2l.apps"(f, env, "mas.cons"(x, xs)) ~> e;
+
+      "M2L-PATS-NIL". env:M2LEnv |- "m2l.pats"(env, "mas.nil"()) ~> "lsxs.nil"();
+      "M2L-PATS-CONS". env:M2LEnv, p:MAtom, ps:MAtoms, lp:LSExpr, lps:LSExprs | "m2l.expr"(env, p) ~> lp, "m2l.pats"(env, ps) ~> lps |- "m2l.pats"(env, "mas.cons"(p, ps)) ~> "lsxs.cons"(lp, lps);
+
+      -- nondeterministic (List-monadic) reflection into surface `Lean`
+      "M2L-ND-EMPTY". env:M2LEnv, nm:Name | "m2l.nm-list-nil"() ~> nm |- "m2l.nd-expr"(env, "ma.empty"()) ~> "lsx.const"(nm);
+      "M2L-ND-SUPER". env:M2LEnv, alts:MAtoms, e:LSExpr | "m2l.nd-superpose"(env, alts) ~> e |- "m2l.nd-expr"(env, "ma.superpose"(alts)) ~> e;
+      "M2L-ND-SUP-NIL". env:M2LEnv, nm:Name | "m2l.nm-list-nil"() ~> nm |- "m2l.nd-superpose"(env, "mas.nil"()) ~> "lsx.const"(nm);
+      "M2L-ND-SUP-CONS". env:M2LEnv, a:MAtom, alts:MAtoms, anm:Name, la:LSExpr, lrest:LSExpr | "m2l.nm-list-append"() ~> anm, "m2l.nd-expr"(env, a) ~> la, "m2l.nd-superpose"(env, alts) ~> lrest |- "m2l.nd-superpose"(env, "mas.cons"(a, alts)) ~> "lsx.app"("lsx.app"("lsx.const"(anm), la), lrest);
+      "M2L-ND-LET". env:M2LEnv, v:Nat, r:MAtom, b:MAtom, fnm:Name, lr:LSExpr, lb:LSExpr, nty:Name | "m2l.nm-list-flatmap"() ~> fnm, "m2l.nm-nat"() ~> nty, "m2l.nd-expr"(env, r) ~> lr, "m2l.nd-expr"("m2le.cons"(v, env), b) ~> lb |- "m2l.nd-expr"(env, "ma.let"(v, r, b)) ~> "lsx.app"("lsx.app"("lsx.const"(fnm), "lsx.lam"("lsx.const"(nty), lb)), lr);
+      "M2L-ND-IF". env:M2LEnv, c:MAtom, th:MAtom, el:MAtom, inm:Name, lc:LSExpr, lt:LSExpr, le1:LSExpr | "m2l.nm-ite"() ~> inm, "m2l.expr"(env, c) ~> lc, "m2l.nd-expr"(env, th) ~> lt, "m2l.nd-expr"(env, el) ~> le1 |- "m2l.nd-expr"(env, "ma.if"(c, th, el)) ~> "lsx.app"("lsx.app"("lsx.app"("lsx.const"(inm), lc), lt), le1);
+      "M2L-ND-SYM". env:M2LEnv, nm:Name, e:LSExpr, cnm:Name, nnm:Name | "m2l.expr"(env, "ma.sym"(nm)) ~> e, "m2l.nm-list-cons"() ~> cnm, "m2l.nm-list-nil"() ~> nnm |- "m2l.nd-expr"(env, "ma.sym"(nm)) ~> "lsx.app"("lsx.app"("lsx.const"(cnm), e), "lsx.const"(nnm));
+      "M2L-ND-VAR". env:M2LEnv, v:Nat, e:LSExpr, cnm:Name, nnm:Name | "m2l.expr"(env, "ma.var"(v)) ~> e, "m2l.nm-list-cons"() ~> cnm, "m2l.nm-list-nil"() ~> nnm |- "m2l.nd-expr"(env, "ma.var"(v)) ~> "lsx.app"("lsx.app"("lsx.const"(cnm), e), "lsx.const"(nnm));
+      "M2L-ND-NAT". env:M2LEnv, n:Nat, e:LSExpr, cnm:Name, nnm:Name | "m2l.expr"(env, "ma.nat"(n)) ~> e, "m2l.nm-list-cons"() ~> cnm, "m2l.nm-list-nil"() ~> nnm |- "m2l.nd-expr"(env, "ma.nat"(n)) ~> "lsx.app"("lsx.app"("lsx.const"(cnm), e), "lsx.const"(nnm));
+      "M2L-ND-BIGNAT". env:M2LEnv, n:MNat, e:LSExpr, cnm:Name, nnm:Name | "m2l.expr"(env, "ma.bignat"(n)) ~> e, "m2l.nm-list-cons"() ~> cnm, "m2l.nm-list-nil"() ~> nnm |- "m2l.nd-expr"(env, "ma.bignat"(n)) ~> "lsx.app"("lsx.app"("lsx.const"(cnm), e), "lsx.const"(nnm));
+      "M2L-ND-STR". env:M2LEnv, s:Name, e:LSExpr, cnm:Name, nnm:Name | "m2l.expr"(env, "ma.str"(s)) ~> e, "m2l.nm-list-cons"() ~> cnm, "m2l.nm-list-nil"() ~> nnm |- "m2l.nd-expr"(env, "ma.str"(s)) ~> "lsx.app"("lsx.app"("lsx.const"(cnm), e), "lsx.const"(nnm));
+      "M2L-ND-BOOL". env:M2LEnv, b:Bool, e:LSExpr, cnm:Name, nnm:Name | "m2l.expr"(env, "ma.bool"(b)) ~> e, "m2l.nm-list-cons"() ~> cnm, "m2l.nm-list-nil"() ~> nnm |- "m2l.nd-expr"(env, "ma.bool"(b)) ~> "lsx.app"("lsx.app"("lsx.const"(cnm), e), "lsx.const"(nnm));
+      "M2L-ND-UNIT". env:M2LEnv, e:LSExpr, cnm:Name, nnm:Name | "m2l.expr"(env, "ma.unit"()) ~> e, "m2l.nm-list-cons"() ~> cnm, "m2l.nm-list-nil"() ~> nnm |- "m2l.nd-expr"(env, "ma.unit"()) ~> "lsx.app"("lsx.app"("lsx.const"(cnm), e), "lsx.const"(nnm));
+      "M2L-ND-PRIM". env:M2LEnv, op:MPrim, args:MAtoms, e:LSExpr, cnm:Name, nnm:Name | "m2l.expr"(env, "ma.prim"(op, args)) ~> e, "m2l.nm-list-cons"() ~> cnm, "m2l.nm-list-nil"() ~> nnm |- "m2l.nd-expr"(env, "ma.prim"(op, args)) ~> "lsx.app"("lsx.app"("lsx.const"(cnm), e), "lsx.const"(nnm));
+      "M2L-ND-CALL". env:M2LEnv, hd:MAtom, args:MAtoms, e:LSExpr, cnm:Name, nnm:Name | "m2l.expr"(env, "ma.call"(hd, args)) ~> e, "m2l.nm-list-cons"() ~> cnm, "m2l.nm-list-nil"() ~> nnm |- "m2l.nd-expr"(env, "ma.call"(hd, args)) ~> "lsx.app"("lsx.app"("lsx.const"(cnm), e), "lsx.const"(nnm));
+      "M2L-ND-AP". env:M2LEnv, f:MAtom, a:MAtom, e:LSExpr, cnm:Name, nnm:Name | "m2l.expr"(env, "ma.ap"(f, a)) ~> e, "m2l.nm-list-cons"() ~> cnm, "m2l.nm-list-nil"() ~> nnm |- "m2l.nd-expr"(env, "ma.ap"(f, a)) ~> "lsx.app"("lsx.app"("lsx.const"(cnm), e), "lsx.const"(nnm));
+      "M2L-ND-LAM". env:M2LEnv, v:Nat, b:MAtom, e:LSExpr, cnm:Name, nnm:Name | "m2l.expr"(env, "ma.lam"(v, b)) ~> e, "m2l.nm-list-cons"() ~> cnm, "m2l.nm-list-nil"() ~> nnm |- "m2l.nd-expr"(env, "ma.lam"(v, b)) ~> "lsx.app"("lsx.app"("lsx.const"(cnm), e), "lsx.const"(nnm));
+      "M2L-ND-MLAM". env:M2LEnv, vs:MNats, b:MAtom, e:LSExpr, cnm:Name, nnm:Name | "m2l.expr"(env, "ma.mlam"(vs, b)) ~> e, "m2l.nm-list-cons"() ~> cnm, "m2l.nm-list-nil"() ~> nnm |- "m2l.nd-expr"(env, "ma.mlam"(vs, b)) ~> "lsx.app"("lsx.app"("lsx.const"(cnm), e), "lsx.const"(nnm));
+
+      -- program-level reflection guarded by mc.prog-det and annotated with Lean.LRecKind
+      "M2L-PROG". p:MProg, d:MDet, r:M2LProgRes | "mc.prog-det"(p) ~> d, "m2l.prog-with-det"(d, p) ~> r |- "m2l.prog"(p) ~> r;
+      "M2L-PD-IMPURE". p:MProg |- "m2l.prog-with-det"("mdet.impure"(), p) ~> "m2lp.err"();
+      "M2L-PD-DET". p:MProg, ds:LDecls | "m2l.decls"(p, p, "bool.f"()) ~> ds |- "m2l.prog-with-det"("mdet.det"(), p) ~> "m2lp.ok"("m2lm.det"(), ds);
+      "M2L-PD-NONDET". p:MProg, ds:LDecls | "m2l.decls"(p, p, "bool.t"()) ~> ds |- "m2l.prog-with-det"("mdet.nondet"(), p) ~> "m2lp.ok"("m2lm.nondet"(), ds);
+
+      "M2L-TFM-DET". tp:MType, lt:LSExpr | "m2l.type"(tp) ~> lt |- "m2l.type-for-mode"("bool.f"(), tp) ~> lt;
+      "M2L-TFM-ND". tp:MType, lt:LSExpr | "m2l.type-nd"(tp) ~> lt |- "m2l.type-for-mode"("bool.t"(), tp) ~> lt;
+
+      "M2L-CRHS-DET". env:M2LEnv, rhs:MAtom, lr:LSExpr | "m2l.expr"(env, rhs) ~> lr |- "m2l.collect-rhs"("bool.f"(), env, rhs) ~> lr;
+      "M2L-CRHS-ND". env:M2LEnv, rhs:MAtom, lr:LSExpr | "m2l.nd-expr"(env, rhs) ~> lr |- "m2l.collect-rhs"("bool.t"(), env, rhs) ~> lr;
+
+      "M2L-CE-NIL". nm:Name, nd:Bool |- "m2l.collect-eqs"(nm, nd, "mp.nil"()) ~> "lpes.nil"();
+      "M2L-CE-DATA". nm:Name, nd:Bool, n:Name, np:Nat, cs:MCtors, rest:MProg, es:LPatEqs | "m2l.collect-eqs"(nm, nd, rest) ~> es |- "m2l.collect-eqs"(nm, nd, "mp.cons"("md.data"(n, np, cs), rest)) ~> es;
+      "M2L-CE-TYPE". nm:Name, nd:Bool, n:Name, tp:MType, rest:MProg, es:LPatEqs | "m2l.collect-eqs"(nm, nd, rest) ~> es |- "m2l.collect-eqs"(nm, nd, "mp.cons"("md.type"(n, tp), rest)) ~> es;
+      "M2L-CE-EVAL". nm:Name, nd:Bool, e:MAtom, rest:MProg, es:LPatEqs | "m2l.collect-eqs"(nm, nd, rest) ~> es |- "m2l.collect-eqs"(nm, nd, "mp.cons"("md.eval"(e), rest)) ~> es;
+      "M2L-CE-EQ". nm:Name, nd:Bool, hd:Name, pats:MAtoms, rhs:MAtom, rest:MProg, eq:Bool, es:LPatEqs | "name.eq"(nm, hd) ~> eq, "m2l.collect-eq-if"(eq, nm, nd, pats, rhs, rest) ~> es |- "m2l.collect-eqs"(nm, nd, "mp.cons"("md.eq"(hd, pats, rhs), rest)) ~> es;
+      "M2L-CEI-F". nm:Name, nd:Bool, pats:MAtoms, rhs:MAtom, rest:MProg, es:LPatEqs | "m2l.collect-eqs"(nm, nd, rest) ~> es |- "m2l.collect-eq-if"("bool.f"(), nm, nd, pats, rhs, rest) ~> es;
+      "M2L-CEI-T". nm:Name, nd:Bool, pats:MAtoms, rhs:MAtom, rest:MProg, env:M2LEnv, lpats:LSExprs, lrhs:LSExpr, more:LPatEqs | "m2l.pats-env"(pats, "m2le.nil"()) ~> env, "m2l.pats"(env, pats) ~> lpats, "m2l.collect-rhs"(nd, env, rhs) ~> lrhs, "m2l.collect-eqs"(nm, nd, rest) ~> more |- "m2l.collect-eq-if"("bool.t"(), nm, nd, pats, rhs, rest) ~> "lpes.cons"("lpe.eq"(lpats, lrhs), more);
+
+      "M2L-DS-NIL". full:MProg, nd:Bool |- "m2l.decls"(full, "mp.nil"(), nd) ~> "lds.nil"();
+      "M2L-DS-DATA". full:MProg, nm:Name, np:Nat, cs:MCtors, rest:MProg, nd:Bool, lcs:LCtors, more:LDecls | "m2l.ctors"(cs) ~> lcs, "m2l.decls"(full, rest, nd) ~> more |- "m2l.decls"(full, "mp.cons"("md.data"(nm, np, cs), rest), nd) ~> "lds.cons"("ld.data"(nm, lcs), more);
+      "M2L-DS-TYPE". full:MProg, nm:Name, tp:MType, rest:MProg, nd:Bool, rk:LRecKind, lty:LSExpr, eqs:LPatEqs, more:LDecls | "m2l.prog-rec"(nm, full) ~> rk, "m2l.type-for-mode"(nd, tp) ~> lty, "m2l.collect-eqs"(nm, nd, full) ~> eqs, "m2l.decls"(full, rest, nd) ~> more |- "m2l.decls"(full, "mp.cons"("md.type"(nm, tp), rest), nd) ~> "lds.cons"("ld.def"(nm, rk, lty, eqs), more);
+      "M2L-DS-EQ". full:MProg, hd:Name, pats:MAtoms, rhs:MAtom, rest:MProg, nd:Bool, more:LDecls | "m2l.decls"(full, rest, nd) ~> more |- "m2l.decls"(full, "mp.cons"("md.eq"(hd, pats, rhs), rest), nd) ~> more;
+      "M2L-DS-EVAL". full:MProg, e:MAtom, rest:MProg, nd:Bool, more:LDecls | "m2l.decls"(full, rest, nd) ~> more |- "m2l.decls"(full, "mp.cons"("md.eval"(e), rest), nd) ~> more;
+    }
+  }
+  Theory OverLean(base: ln.Syntax) {
+    RulesOver(mt.Core(base))
+  }
+  Theory Bridge() {
+    RulesOver(mt.Core(ln.Syntax(prim.Prim())))
+  }
+  theory Bridge()
+}

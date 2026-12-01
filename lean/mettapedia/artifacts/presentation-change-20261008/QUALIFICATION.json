@@ -1,0 +1,87 @@
+{
+  "subject": "Verified interface changes, origin-preserving module transport, and token-level equation authoring",
+  "date": "2026-10-08T17:05:08.484604+02:00",
+  "agent": "Oruži, codex, main:0 Co-HS",
+  "source_changes": {
+    "new_modules": 5,
+    "entry_point_imports_added_this_batch": 3,
+    "existing_statements_changed": 0
+  },
+  "named_theorems": 77,
+  "named_theorems_by_file": {
+    "PresentationChange.lean": 14,
+    "GrammarPresentationTransport.lean": 16,
+    "PresentationTransport.lean": 12,
+    "PresentationTransportControls.lean": 15,
+    "EquationAuthoringPilot.lean": 20
+  },
+  "qualification": {
+    "strict_modules": 6,
+    "kernel_declarations": 290,
+    "kernel_theorems_including_helpers": 170,
+    "compiler_only_names": 185,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "local_modules": 344,
+    "sources_stable": true,
+    "dependency_oleans_stable": true,
+    "new_source_placeholders": 0,
+    "new_source_proof_limit_overrides": 0,
+    "tree_wanted_match_lines": 38,
+    "dependency_closure_wanted_files": []
+  },
+  "reused_interfaces": [
+    "GSLT.ExactElaboration and CompositionalElaboration",
+    "SemanticInvariant and ExecutionPath",
+    "LanguageDef and GrammarDerives.enumDerives",
+    "LanguageDefSyntaxCompiler.compileRules? and sourceRules preservation",
+    "ModuleAlgebra origin-sensitive Presentation and join",
+    "SemanticGluing model pullbacks",
+    "FreeBindingEquationModel initiality and binding-clone morphisms"
+  ],
+  "proved": [
+    "Interface translations compose, preserve rejection and complete payload, and normalize idempotently",
+    "Composition commutes with elaboration for interfaces sharing a partial merge",
+    "Origin-preserving presentation bijections compose and invert; checked joins and collisions are preserved",
+    "Independently established contextual equation satisfaction transports full binding models and gives natural free-quotient isomorphisms",
+    "Terminal bijections preserve and reflect grammar trees, bounded enumeration membership and uniqueness",
+    "A reified terminal-swap GSLT edits LanguageDef data, has an exact executable step function, and preserves every original-vocabulary parse",
+    "English and symbolic equation declarations lower to the same body, compile through the existing syntax compiler with all authored rows retained, and feed the existing module join",
+    "Controls cover missing and additional parses, equation-side reversal, changed equation meaning, and distinct fused/staged paths"
+  ],
+  "scope": {
+    "grammar": "terminal/first-order-nonterminal derivation fragment; terminal changes retain constructor trees",
+    "reflection": "reified terminal-swap command lists and LanguageDef descriptors; general self-hosting remains open",
+    "english": "token-level declarations over four named operators, with complete reference enumeration and explicit singleton selection",
+    "model_transport": "one fixed binding signature and independently proved generator-satisfaction equivalence",
+    "parser_observation": "complete tree may-set; general packed-forest provenance and multiplicity correspondence remain open"
+  },
+  "not_qualified": [
+    "Byte lexer and scannerless packed-forest realization with full source adequacy",
+    "General typed English operators, quantifiers and binder lowering",
+    "Reflective grammar expansion, rule/equation edits and compiler self-hosting",
+    "Signature-changing module gluing",
+    "Full upstream .module decoder and Prime/HE runtime adapters",
+    "Whole Mettapedia root"
+  ],
+  "evidence": {
+    "Audit.lean": "e045c329f1becb6c41eca7bd38624de697107b3e499f8df72fb62888bb17b419",
+    "EquationAuthoringPilot-strict.log": "7d32c88f1437425117f0329c3507d28c067a7df52671a497500358fcef6927b1",
+    "GrammarPresentationTransport-strict.log": "ba410c74ce94cb65dbf519a1b4337ac1f055256f3afb96841410abbced910741",
+    "ModuleAlgebra-strict.log": "ba410c74ce94cb65dbf519a1b4337ac1f055256f3afb96841410abbced910741",
+    "PresentationChange-strict.log": "ba410c74ce94cb65dbf519a1b4337ac1f055256f3afb96841410abbced910741",
+    "PresentationTransport-strict.log": "ba410c74ce94cb65dbf519a1b4337ac1f055256f3afb96841410abbced910741",
+    "PresentationTransportControls-strict.log": "ba410c74ce94cb65dbf519a1b4337ac1f055256f3afb96841410abbced910741",
+    "axioms.log": "243fbf7b46fcaa39b845d2d6263663247bfdf10b25b59a1ed9d1d41bb316258f",
+    "dependency-olean-manifest.json": "4120d6a937c703e9e5586dff1d3d28720e9678712e2cbcb25a996e200adb0b8c",
+    "dependency-source-manifest.json": "2ae7cafd7bfacf4ac3dae71515fafee7dda68285d5c49e7edb1f16ee854eae0f",
+    "qualify.py": "a12320ab92494fc18b4fd09837d0468dbbdc964a90f5ea7a43bf59ec0b54b72d",
+    "source-manifest.json": "b45f1580be0a4b88e473b61ffada6b7fd88eb6ba933719298a13d79d61fb38e2",
+    "source-stability.json": "308bea9b187d51ac75f8bb7741d71bc5fb2bfee33720c0e1a1b8617b14a4ae9c",
+    "strict-results.json": "a1e461cd89cf4039e064f13c4f3ee26fa873566b65d2c5fff7d2bb1a713906c3",
+    "tree-wanted-scan.log": "d553eddd80bdc909ccd260798ac40af4238cc91bb2475d1fd440c2038ce44c8e"
+  }
+}

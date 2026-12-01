@@ -89,14 +89,18 @@ def rawAnswers (graphFuel : Nat) (call : Call) (live : List TypeTerm) (library :
   let frame : Frame := ⟨[], Subst.id signature, next + 1⟩
   read graphFuel frame call.head.carrier.base (.var next) library
 
+def compileCompleted (openStop : TypeTerm → Fault) (window : Nat) (call : Call)
+    (live : List TypeTerm) (headGoals : Option Code) (ordinary : Code) (word : List TypeTerm) :
+    Trace (Plan Code) Fault Effect :=
+  let copies := copyWord (MainlineDeclarationAlternatives.firstName call word live) word
+  MainlineDeclarationAlternatives.planWindow openStop window call copies live headGoals ordinary
+
 def compileRead (lookupStop : Issue → Fault) (openStop : TypeTerm → Fault) (window : Nat) (call : Call)
     (live : List TypeTerm) (headGoals : Option Code) (ordinary : Code) (lookup : Trace TypeTerm Issue Empty) :
     Trace (Plan Code) Fault Effect :=
   match lookup.terminalFault with
   | some issue => .fault (lookupStop issue)
-  | none =>
-    let copies := copyWord (MainlineDeclarationAlternatives.firstName call lookup.answers live) lookup.answers
-    MainlineDeclarationAlternatives.planWindow openStop window call copies live headGoals ordinary
+  | none => compileCompleted openStop window call live headGoals ordinary lookup.answers
 
 theorem stopped_lookup_does_not_compile_a_prefix (lookupStop : Issue → Fault) (openStop : TypeTerm → Fault)
     (window : Nat) (call : Call) (live : List TypeTerm) (headGoals : Option Code) (ordinary : Code)

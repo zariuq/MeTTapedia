@@ -1,15 +1,13 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HERawGroundedInvocation
 import Mettapedia.Languages.MeTTa.HE.AnnotatedRawMatching
 import Mettapedia.Languages.MeTTa.HE.AnnotatedRawFrameReadout
 
 /-!
 # Preparing the record word of raw snapshot restoration
 
-Each loaded snapshot is conjoined on the left of the reached caller
-with the same raw patch preparation used by grounded dispatch. Unlike
-grounded dispatch, restoration rejects loops after that merge and leaves
-the returned atom unread. The annotated replay projects to exactly that
-record word and preserves its complete read certificate.
+This record projection conjoins each loaded snapshot on the left of the
+caller. It rejects loops after the merge and leaves the returned atom
+unread. Annotated record replay projects to exactly that word and
+preserves its complete read certificate. Live dispatch uses classes.
 -/
 
 set_option autoImplicit false
@@ -19,36 +17,44 @@ namespace Mettapedia.Languages.MeTTa.SpaceTheory.HERawSnapshotRestoreRecords
 open Mettapedia.Languages.MeTTa.HE
 open Mettapedia.Machines.ReadOnlyQuery
 open Spec.Eval.Entry (Value)
-open HERawGroundedInvocation (NativeOccurrence prepare)
 
 abbrev Row := Value × Bindings
+abbrev RecordOccurrence := Value × Option Bindings
 
-def accept (caller : Bindings) (reached : NativeOccurrence) : Option Row :=
+def prepareRecord (caller : Bindings) (row : Row) : MatchDepth.Query (List RecordOccurrence) :=
+  if row.2 = Bindings.empty then .pure [(row.1,none)]
+  else if caller = Bindings.empty then .pure [(row.1,some row.2)]
+  else .read (.merge row.2 caller) fun rows => .pure (rows.map fun record => (row.1,some record))
+
+def prepareRecords (caller : Bindings) (loaded : List Row) : MatchDepth.Query (List RecordOccurrence) :=
+  flatTraverse loaded (prepareRecord caller)
+
+def accept (caller : Bindings) (reached : RecordOccurrence) : Option Row :=
   let merged := reached.2.getD caller
   if merged.hasLoop then none else some (reached.1,merged)
 
-theorem accept_exact (caller : Bindings) (reached : NativeOccurrence) (output : Row) :
+theorem accept_exact (caller : Bindings) (reached : RecordOccurrence) (output : Row) :
     accept caller reached = some output ↔
       (reached.2.getD caller).hasLoop = false ∧ output = (reached.1,reached.2.getD caller) := by
   cases loops : (reached.2.getD caller).hasLoop <;> simp [accept,loops,eq_comm]
 
 def restoreRecords (caller : Bindings) (bounds : Nat) (loaded : List Row) : Option (List Row) :=
-  let query := prepare caller loaded
+  let query := prepareRecords caller loaded
   if MatchDepth.queryCovered bounds query then
     some ((run (evalMatch bounds) query).answer.filterMap (accept caller))
   else none
 
 theorem read_exact (caller : Bindings) (bounds : Nat) (loaded emitted : List Row) :
     restoreRecords caller bounds loaded = some emitted ↔
-      MatchDepth.queryCovered bounds (prepare caller loaded) = true ∧
-      (run (evalMatch bounds) (prepare caller loaded)).answer.filterMap (accept caller) = emitted := by
-  cases covered : MatchDepth.queryCovered bounds (prepare caller loaded) <;>
+      MatchDepth.queryCovered bounds (prepareRecords caller loaded) = true ∧
+      (run (evalMatch bounds) (prepareRecords caller loaded)).answer.filterMap (accept caller) = emitted := by
+  cases covered : MatchDepth.queryCovered bounds (prepareRecords caller loaded) <;>
     simp [restoreRecords,covered]
 
 theorem the_returned_atom_has_not_been_read {caller : Bindings} {bounds : Nat}
     {loaded emitted : List Row} (read : restoreRecords caller bounds loaded = some emitted)
     {output : Row} (present : output ∈ emitted) :
-    ∃ reached ∈ (run (evalMatch bounds) (prepare caller loaded)).answer,
+    ∃ reached ∈ (run (evalMatch bounds) (prepareRecords caller loaded)).answer,
       output.1 = reached.1 ∧ output.2.hasLoop = false := by
   have word := ((read_exact ..).mp read).2
   rw [← word] at present
@@ -60,14 +66,14 @@ theorem deeper_reads_preserve_the_word {caller : Bindings} {bounds : Nat} {loade
     (read : restoreRecords caller bounds loaded = some emitted) (extra : Nat) :
     restoreRecords caller (bounds + extra) loaded = some emitted := by
   obtain ⟨covered,observed⟩ := (read_exact ..).mp read
-  let query := prepare caller loaded
+  let query := prepareRecords caller loaded
   have same := MatchDepth.queryCovered_stable bounds extra query covered
   have stillCovered : MatchDepth.queryCovered (bounds + extra) query = true := by
     unfold MatchDepth.queryCovered at covered ⊢
     rw [same]
     exact List.all_eq_true.mpr fun asked present =>
       matchCovered_mono bounds extra asked.1 (List.all_eq_true.mp covered asked present)
-  exact (read_exact ..).mpr ⟨stillCovered,by rw [show prepare caller loaded = query from rfl,same]; exact observed⟩
+  exact (read_exact ..).mpr ⟨stillCovered,by rw [show prepareRecords caller loaded = query from rfl,same]; exact observed⟩
 
 open AnnotatedRawMatching (Record Request evaluate)
 
@@ -76,7 +82,7 @@ abbrev AnnotatedOccurrence := Value × Option Record
 
 def eraseRow (row : AnnotatedRow) : Row := (row.1,row.2.erase)
 
-def eraseOccurrence (row : AnnotatedOccurrence) : NativeOccurrence := (row.1,row.2.map Record.erase)
+def eraseOccurrence (row : AnnotatedOccurrence) : RecordOccurrence := (row.1,row.2.map Record.erase)
 
 def prepareAnnotatedOne (caller : Record) (row : AnnotatedRow) :
     AnnotatedRawMatching.Query (List AnnotatedOccurrence) :=
@@ -94,7 +100,7 @@ private abbrev Projection (bounds : Nat) :=
     (List.map eraseOccurrence)
 
 private theorem prepare_annotated_one_projects (bounds : Nat) (caller : Record) (row : AnnotatedRow) :
-    Projection bounds (prepareAnnotatedOne caller row) (HERawGroundedInvocation.prepareOne caller.erase (eraseRow row)) := by
+    Projection bounds (prepareAnnotatedOne caller row) (prepareRecord caller.erase (eraseRow row)) := by
   change Projection bounds (prepareAnnotatedOne caller row)
     (if row.2.erase = Bindings.empty then .pure [(row.1,none)]
       else if caller.erase = Bindings.empty then .pure [(row.1,some row.2.erase)]
@@ -119,7 +125,7 @@ private theorem prepare_annotated_one_projects (bounds : Nat) (caller : Record) 
       exact mapped
 
 theorem prepare_annotated_projects (bounds : Nat) (caller : Record) (loaded : List AnnotatedRow) :
-    Projection bounds (prepareAnnotated caller loaded) (prepare caller.erase (loaded.map eraseRow)) :=
+    Projection bounds (prepareAnnotated caller loaded) (prepareRecords caller.erase (loaded.map eraseRow)) :=
   Projects.traverse loaded eraseRow eraseOccurrence (prepare_annotated_one_projects bounds caller)
 
 def acceptAnnotated (caller : Record) (occurrence : AnnotatedOccurrence) : Option AnnotatedRow :=
@@ -146,27 +152,27 @@ private theorem filter_annotated_erases (caller : Record) (word : List Annotated
   exact accept_annotated_erases caller occurrence
 
 def restoreAnnotated (caller : Record) (bounds : Nat) (loaded : List AnnotatedRow) : Option (List AnnotatedRow) :=
-  if MatchDepth.queryCovered bounds (prepare caller.erase (loaded.map eraseRow)) then
+  if MatchDepth.queryCovered bounds (prepareRecords caller.erase (loaded.map eraseRow)) then
     some ((run (evaluate bounds) (prepareAnnotated caller loaded)).answer.filterMap (acceptAnnotated caller))
   else none
 
 theorem restore_annotated_erases (caller : Record) (bounds : Nat) (loaded : List AnnotatedRow) :
     (restoreAnnotated caller bounds loaded).map (List.map eraseRow) =
       restoreRecords caller.erase bounds (loaded.map eraseRow) := by
-  cases covered : MatchDepth.queryCovered bounds (prepare caller.erase (loaded.map eraseRow)) with
+  cases covered : MatchDepth.queryCovered bounds (prepareRecords caller.erase (loaded.map eraseRow)) with
   | false => simp [restoreAnnotated,restoreRecords,covered]
   | true =>
     simp only [restoreAnnotated,restoreRecords,covered,if_true,Option.map_some]
     rw [filter_annotated_erases,(prepare_annotated_projects bounds caller loaded).result]
 
 private theorem annotated_reads_stable (caller : Record) (loaded : List AnnotatedRow) (bounds extra : Nat)
-    (licensed : MatchDepth.queryCovered bounds (prepare caller.erase (loaded.map eraseRow)) = true) :
+    (licensed : MatchDepth.queryCovered bounds (prepareRecords caller.erase (loaded.map eraseRow)) = true) :
     run (evaluate (bounds + extra)) (prepareAnnotated caller loaded) =
       run (evaluate bounds) (prepareAnnotated caller loaded) := by
   apply run_eq_of_agrees
   intro visited present
   have erased : (visited.1.erase,visited.2.map Record.erase) ∈
-      (run (evalMatch bounds) (prepare caller.erase (loaded.map eraseRow))).reads := by
+      (run (evalMatch bounds) (prepareRecords caller.erase (loaded.map eraseRow))).reads := by
     rw [← (prepare_annotated_projects bounds caller loaded).trace]
     exact List.mem_map.mpr ⟨visited,present,rfl⟩
   have coveredRead := List.all_eq_true.mp licensed _ erased

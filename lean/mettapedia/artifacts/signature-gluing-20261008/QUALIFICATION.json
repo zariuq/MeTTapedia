@@ -1,0 +1,161 @@
+{
+  "date": "2026-10-08",
+  "agent": "codex",
+  "tmux": "main:0 Co-HS",
+  "goal": "Signature-changing semantic gluing and a Dedukti interpretation application",
+  "source_hashes": {
+    "Mettapedia/GSLT/LanguageDef/ModuleAlgebra/Gluing.lean": "76df4b6dfa2105d8acee0216a2b4744ddc973d4784478a3426768a4ac14688e1",
+    "Mettapedia/GSLT/LanguageDef/ModuleAlgebra/SignatureGluing.lean": "61ec6d09a1057ab4676831de0042b123fd9e3993ebe60398ecaab99ad772c02b",
+    "Mettapedia/GSLT/LanguageDef/ModuleAlgebra/SignatureGluingControls.lean": "b0492c29fa7aedb9f84a238f71862efd8fd8722c12fea72b3509eac732594e2a",
+    "Mettapedia/GSLT/LanguageDef/ModuleAlgebra/ClosedTermGluing.lean": "29a4b67654352106ddd06c4116123278422dd46000af79b9bdcd17f3c106e236",
+    "Mettapedia/GSLT/LanguageDef/ModuleAlgebra/DeduktiModuleInterpretations.lean": "acdcbfba0b7e90e5de93f0de3d4b92882247b4a31b86a7d892d70353710d7fba",
+    "Mettapedia/GSLT/LanguageDef/ModuleAlgebra.lean": "6fce9e4c30c4428de5b8617590dd6b525918573499153e24ad472352b6da5fcf"
+  },
+  "new_modules": 4,
+  "modified_shared_core_modules": 2,
+  "new_named_theorems": 59,
+  "strict_checks": [
+    {
+      "module": "Mettapedia.GSLT.LanguageDef.ModuleAlgebra.Gluing",
+      "exit_code": 0,
+      "log": "Gluing-strict.log"
+    },
+    {
+      "module": "Mettapedia.GSLT.LanguageDef.ModuleAlgebra.Controls",
+      "exit_code": 0,
+      "log": "Controls-strict.log"
+    },
+    {
+      "module": "Mettapedia.GSLT.LanguageDef.ScopePolicies.Composition",
+      "exit_code": 0,
+      "log": "Composition-strict.log"
+    },
+    {
+      "module": "Mettapedia.GSLT.LanguageDef.ModuleAlgebra.SemanticGluing",
+      "exit_code": 0,
+      "log": "SemanticGluing-strict.log"
+    },
+    {
+      "module": "Mettapedia.GSLT.LanguageDef.ModuleAlgebra.SemanticGluingControls",
+      "exit_code": 0,
+      "log": "SemanticGluingControls-strict.log"
+    },
+    {
+      "module": "Mettapedia.GSLT.LanguageDef.ModuleAlgebra.PresentationTransport",
+      "exit_code": 0,
+      "log": "PresentationTransport-strict.log"
+    },
+    {
+      "module": "Mettapedia.GSLT.LanguageDef.ModuleAlgebra.PresentationTransportControls",
+      "exit_code": 0,
+      "log": "PresentationTransportControls-strict.log"
+    },
+    {
+      "module": "Mettapedia.GSLT.Parsing.EquationAuthoringPilot",
+      "exit_code": 0,
+      "log": "EquationAuthoringPilot-strict.log"
+    },
+    {
+      "module": "Mettapedia.GSLT.LanguageDef.ModuleAlgebra.SignatureGluing",
+      "exit_code": 0,
+      "log": "SignatureGluing-strict.log"
+    },
+    {
+      "module": "Mettapedia.GSLT.LanguageDef.ModuleAlgebra.SignatureGluingControls",
+      "exit_code": 0,
+      "log": "SignatureGluingControls-strict.log"
+    },
+    {
+      "module": "Mettapedia.GSLT.LanguageDef.ModuleAlgebra.ClosedTermGluing",
+      "exit_code": 0,
+      "log": "ClosedTermGluing-strict.log"
+    },
+    {
+      "module": "Mettapedia.GSLT.LanguageDef.ModuleAlgebra.DeduktiModuleInterpretations",
+      "exit_code": 0,
+      "log": "DeduktiModuleInterpretations-strict.log"
+    },
+    {
+      "module": "Mettapedia.GSLT.LanguageDef.ModuleAlgebra",
+      "exit_code": 0,
+      "log": "ModuleAlgebra-strict.log"
+    }
+  ],
+  "source_stability": {
+    "local_modules": 415,
+    "sources_stable": true,
+    "dependency_oleans_stable": true
+  },
+  "post_build_sources_stable": true,
+  "audit": {
+    "modules": 6,
+    "kernel_declarations": 296,
+    "theorems_including_generated": 155,
+    "compiler_only_names": 215
+  },
+  "allowed_transitive_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "new_unsafe_or_partial_kernel_declarations": 0,
+  "new_source_placeholders_or_limit_overrides": 0,
+  "imported_wanted": 0,
+  "joined_build": {
+    "module": "Mettapedia.GSLT.LanguageDef.ModuleAlgebra",
+    "exit_code": 0,
+    "jobs": 4385,
+    "dependency_warnings": 28,
+    "warning_files": {
+      "Mettapedia/Logic/Institution.lean": 1,
+      "Mettapedia/OSLF/Framework/ConstructorFibration.lean": 1,
+      "Mettapedia/OSLF/Framework/LanguageIndexedModalFunctor.lean": 3,
+      "Mettapedia/OSLF/Framework/IndexedModalFunctor.lean": 2,
+      "Mettapedia/Coalgebra/StreamFinality.lean": 5,
+      "Mettapedia/Logic/HOL/WitnessedSaturation.lean": 11,
+      "Mettapedia/Logic/HOL/IntuitionisticWorld.lean": 5
+    },
+    "warnings_in_changed_modules": 0
+  },
+  "scope": {
+    "signature_universal_property": "Different operator inventories, shared source sorts, arbitrary common target sort map; includes sort identification",
+    "semantic_models": "Full binding-clone algebras over a shared semantic substitution algebra, equivalent to compatible dependent operation assignments",
+    "dedukti": "Independently defined constant fragments reconstruct the existing back interpretation; preserve Cousineau-Dowek conversions and Holide-fragment typing",
+    "not_claimed": [
+      "General carrier amalgamation along sort-changing spans",
+      "Complete typed theory-presentation pushout",
+      "Native OpenTheory-to-Dedukti translation",
+      "Whole Mettapedia root qualification",
+      "Executable semantic-model adapter"
+    ]
+  },
+  "evidence_hashes": {
+    "ApiCheck.lean": "905f21df96a676c6d7659dc362078c11f2fa296bd6be500c25928b9f4bcac836",
+    "Audit.lean": "711fa8603ec5f2b29f440582badac6c5e322698ae545f294f636c602feba344c",
+    "ClosedTermGluing-strict.log": "ba410c74ce94cb65dbf519a1b4337ac1f055256f3afb96841410abbced910741",
+    "Composition-strict.log": "d815f1d59803d95bce95d2f7aa905d4cf22b254e550105b26dc53b041e4c7755",
+    "Controls-strict.log": "ba410c74ce94cb65dbf519a1b4337ac1f055256f3afb96841410abbced910741",
+    "DeduktiModuleInterpretations-strict.log": "ba410c74ce94cb65dbf519a1b4337ac1f055256f3afb96841410abbced910741",
+    "EquationAuthoringPilot-strict.log": "ba410c74ce94cb65dbf519a1b4337ac1f055256f3afb96841410abbced910741",
+    "Gluing-strict.log": "ba410c74ce94cb65dbf519a1b4337ac1f055256f3afb96841410abbced910741",
+    "ModuleAlgebra-strict.log": "ba410c74ce94cb65dbf519a1b4337ac1f055256f3afb96841410abbced910741",
+    "PresentationTransport-strict.log": "ba410c74ce94cb65dbf519a1b4337ac1f055256f3afb96841410abbced910741",
+    "PresentationTransportControls-strict.log": "ba410c74ce94cb65dbf519a1b4337ac1f055256f3afb96841410abbced910741",
+    "SemanticGluing-strict.log": "ba410c74ce94cb65dbf519a1b4337ac1f055256f3afb96841410abbced910741",
+    "SemanticGluingControls-strict.log": "849e8c3dfb4ed9084b03082364929778db7bfd30e2f776787bdce87b777cf2e9",
+    "SignatureGluing-strict.log": "ba410c74ce94cb65dbf519a1b4337ac1f055256f3afb96841410abbced910741",
+    "SignatureGluingControls-strict.log": "ba410c74ce94cb65dbf519a1b4337ac1f055256f3afb96841410abbced910741",
+    "axioms-after-build.log": "4a51b93e231132ff278a9f7f122b42366cf5e27b6c8149a5fd4807f7e442e2b6",
+    "axioms.log": "4a51b93e231132ff278a9f7f122b42366cf5e27b6c8149a5fd4807f7e442e2b6",
+    "dependency-olean-manifest.json": "4e73115733bccf92cdf62b5a2ada2d32382f8fa13ce16bcad46cb6d1ba1388fa",
+    "dependency-source-manifest.json": "dc5845bff80b6a32e73bcd353a9776235414591a6b5c8d2c59092a9140ac3e87",
+    "final-dependency-olean-manifest.json": "6c0787842a5b4f8dc502788c203ec2e777078da490f6ee4215593f9287b57afb",
+    "joined-build.log": "b97a5e1e01769c77c58891deb89d1e2e720b9f83ab746c227367a278203d50d2",
+    "qualification-run.log": "58681146214cae771d3fb4f8d043ed588223f5860adf12445b65ce11b3f5303f",
+    "qualify.py": "22108641fa5650b2c9a9e3ccff483f65f1e429f04947dd5ce76bdcaec11d7d08",
+    "source-boundary.json": "5f3da7890bedad0453221a5d110e5747d3054071ce8c8bbdb34100cb68164665",
+    "source-manifest.json": "f94d4422532702f55d2312ce6db601546adfbe92849a8c045d82ce1f0da39ca7",
+    "source-stability.json": "73d8f13151f51e90c4cd11d0571eaac23da2eed1e79985b9f1fc86960f942f32",
+    "strict-results.json": "e79068c6fbf87d37dfcef80b904f8cce4616aea03fa0c18f3e9ed521d72306e2"
+  }
+}

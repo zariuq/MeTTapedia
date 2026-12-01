@@ -19,15 +19,18 @@ theorem vector_missing_visible {schema : Pattern} (shape : VectorFirstOrder sche
   | metavariable other =>
       have same : name = other := by simpa only [Pattern.freeFvarNames, List.mem_singleton] using present
       subst other
-      simp only [apply_variable, missing, Option.getD_none, Pattern.freeFvarNames, List.mem_singleton]
+      simp only [apply_variable, missing, Option.getD_none, Pattern.freeFvarNames,
+        List.mem_singleton]
   | constructor label arguments children =>
-      simpa only [applyBindings, Pattern.freeFvarNames] using
+      simpa only [applyBindings, Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap] using
         vector_arguments_missing_visible children assignment name
-          (by simpa only [Pattern.freeFvarNames] using present) missing
+          (by simpa only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap] using present) missing
   | vector arguments children =>
-      simpa only [applyBindings, List.append_nil, Pattern.freeFvarNames, Option.toList_none] using
+      simpa only [applyBindings, List.append_nil, Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap,
+        Option.toList_none] using
         vector_arguments_missing_visible children assignment name
-          (by simpa only [Pattern.freeFvarNames, Option.toList_none, List.append_nil] using present) missing
+          (by simpa only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, Option.toList_none,
+                List.append_nil] using present) missing
 termination_by sizeOf schema
 
 theorem vector_arguments_missing_visible {schemas : List Pattern}

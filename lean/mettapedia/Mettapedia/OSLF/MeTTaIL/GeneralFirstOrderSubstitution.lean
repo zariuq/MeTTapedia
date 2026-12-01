@@ -53,7 +53,7 @@ mutual
     cases schemaTyped with
     | constructor declared ordinary argumentsTyped =>
       obtain ⟨transformed, canonical, objects⟩ := substituted_arguments shapes argumentsTyped
-        (by simpa only [Pattern.freeFvarNames] using defined) typed
+        (by simpa only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap] using defined) typed
       have sorted := HasType.constructor declared ordinary transformed
       simp only [OpenPatternWellSorted, applyBindings, Pattern.hasCanonicalBinderMetadata, isObjectPattern]
       exact ⟨sorted, canonical, objects, sorted.isWellScopedAt⟩

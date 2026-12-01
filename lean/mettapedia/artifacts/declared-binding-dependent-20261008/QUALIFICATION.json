@@ -1,0 +1,305 @@
+{
+  "schemaVersion": 1,
+  "goal": "Contextual bridge from declared binding languages to dependent evidence consumption",
+  "status": "qualified",
+  "timestampUTC": "2026-10-08T20:01:13.847097+00:00",
+  "theoremScope": {
+    "source": "Declared single-name lambda/where/result wrappers with scoped core payloads",
+    "contexts": "Arbitrary finite well-formed private-identity telescopes",
+    "laws": [
+      "context formation",
+      "independent source typing preservation",
+      "injective private-identity renaming",
+      "substitution identity and composition",
+      "lifting under binders",
+      "commuting interpretation square",
+      "binding occurrence and receipt preservation",
+      "actual HOL proof-consumer compilation and set-family interpretation"
+    ],
+    "constructedModel": "Existing uniform-List ZFSet contextual trace interpretation; discrete contextual identity",
+    "foundationSelection": "open",
+    "identityBoundary": "No global UIP or native equality reflection; contextual identity used at the constructed model profile"
+  },
+  "joinedLeanBuild": {
+    "targets": [
+      "Mettapedia.OSLF.Syntax.DeclaredBindingDependentInterpretation",
+      "Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.DeclaredBindingProofModel"
+    ],
+    "jobs": 9007,
+    "exitCode": 0,
+    "evidence": "Completed tool build receipt; six strict file rechecks included below"
+  },
+  "strictChecks": [
+    {
+      "file": "Mettapedia/TypeTheory/Calculi/ParameterizedPiSigmaId/PrivateIdentityContexts.lean",
+      "exitCode": 0,
+      "seconds": 2.35,
+      "log": "PrivateIdentityContexts.strict.log"
+    },
+    {
+      "file": "Mettapedia/TypeTheory/Calculi/ParameterizedPiSigmaId/DeclaredBindingDependent.lean",
+      "exitCode": 0,
+      "seconds": 2.35,
+      "log": "DeclaredBindingDependent.strict.log"
+    },
+    {
+      "file": "Mettapedia/OSLF/Syntax/DeclaredBindingDependentInterpretation.lean",
+      "exitCode": 0,
+      "seconds": 2.36,
+      "log": "DeclaredBindingDependentInterpretation.strict.log"
+    },
+    {
+      "file": "Mettapedia/TypeTheory/Calculi/CumulativePiSigmaId/Models/DeclaredBindingTraceSemantics.lean",
+      "exitCode": 0,
+      "seconds": 4.37,
+      "log": "DeclaredBindingTraceSemantics.strict.log"
+    },
+    {
+      "file": "Mettapedia/TypeTheory/Calculi/CumulativePiSigmaId/HOL/DeclaredBindingProofConsumption.lean",
+      "exitCode": 0,
+      "seconds": 4.38,
+      "log": "DeclaredBindingProofConsumption.strict.log"
+    },
+    {
+      "file": "Mettapedia/TypeTheory/Calculi/CumulativePiSigmaId/HOL/DeclaredBindingProofModel.lean",
+      "exitCode": 0,
+      "seconds": 4.37,
+      "log": "DeclaredBindingProofModel.strict.log"
+    },
+    {
+      "file": "scripts/audit_declared_binding_dependent_bridge.lean",
+      "exitCode": 0,
+      "seconds": 4.37,
+      "log": "audit_declared_binding_dependent_bridge.strict.log"
+    }
+  ],
+  "kernelAudit": {
+    "choiceFreeDeclarations": 452,
+    "containsAdmission": false,
+    "hostChoiceDeclarations": 48,
+    "kind": "summary",
+    "modules": 6,
+    "safeKernelDeclarations": 500,
+    "separateRuntimeImplementations": 14,
+    "theorems": 241
+  },
+  "runtimeEvidence": {
+    "binarySha256": "abb1d4d32c5e303ffe6091f0b404e90dc1cd3450ad4055e94b57463699228202",
+    "checks": [
+      {
+        "fixture": "examples/prime/declared_binding_set_evidence.metta",
+        "route": "default",
+        "exitCode": 0,
+        "observations": 37,
+        "exactExpectedOutput": true,
+        "stderrEmpty": true,
+        "passed": true
+      },
+      {
+        "fixture": "examples/prime/declared_binding_set_evidence.metta",
+        "route": "reference",
+        "exitCode": 0,
+        "observations": 37,
+        "exactExpectedOutput": true,
+        "stderrEmpty": true,
+        "passed": true
+      },
+      {
+        "fixture": "examples/prime/declared_binding_set_evidence.metta",
+        "route": "fuel",
+        "exitCode": 0,
+        "observations": 37,
+        "exactExpectedOutput": true,
+        "stderrEmpty": true,
+        "passed": true
+      },
+      {
+        "fixture": "tests/prime/routes/declared_binding_dependent.metta",
+        "route": "default",
+        "exitCode": 0,
+        "observations": 14,
+        "exactExpectedOutput": true,
+        "stderrEmpty": true,
+        "passed": true
+      },
+      {
+        "fixture": "tests/prime/routes/declared_binding_dependent.metta",
+        "route": "reference",
+        "exitCode": 0,
+        "observations": 14,
+        "exactExpectedOutput": true,
+        "stderrEmpty": true,
+        "passed": true
+      },
+      {
+        "fixture": "tests/prime/routes/declared_binding_dependent.metta",
+        "route": "fuel",
+        "exitCode": 0,
+        "observations": 14,
+        "exactExpectedOutput": true,
+        "stderrEmpty": true,
+        "passed": true
+      }
+    ],
+    "replays": 6,
+    "observations": 153
+  },
+  "regressionGates": {
+    "primeRouteAgreement": {
+      "replays": 153,
+      "failed": 0
+    },
+    "abtCore": {
+      "passed": 205,
+      "failed": 0
+    },
+    "abtMutations": {
+      "rejected": 31,
+      "survived": 0
+    },
+    "abtMm2Boundary": {
+      "passed": 10,
+      "failed": 0
+    },
+    "rhoCoreCorrespondence": {
+      "passed": 2,
+      "failed": 0
+    },
+    "parseAbtBridge": {
+      "admitted": 18,
+      "rejected": 5,
+      "preserved": 2
+    },
+    "integrationLedger": {
+      "passed": 3,
+      "mutationsRejected": 5
+    },
+    "primaryBinaryUnchanged": true
+  },
+  "subjectBoundaries": {
+    "modules": 2485,
+    "relocations": 681,
+    "findings": 0,
+    "controls": 8,
+    "evidence": "Completed subject-boundary tool receipt"
+  },
+  "sources": [
+    {
+      "repository": "Mettapedia/lean/mettapedia",
+      "file": "Mettapedia/TypeTheory/Calculi/ParameterizedPiSigmaId/PrivateIdentityContexts.lean",
+      "sha256": "63468e238e5e9df098c3aaffdec61b3aa403dffee1f8bef00aa6cc7192155b59",
+      "lines": 273
+    },
+    {
+      "repository": "Mettapedia/lean/mettapedia",
+      "file": "Mettapedia/TypeTheory/Calculi/ParameterizedPiSigmaId/DeclaredBindingDependent.lean",
+      "sha256": "64d9726d5574498d45c7d9802e118961f30ad122d264f392868fc1c0b7e4264f",
+      "lines": 354
+    },
+    {
+      "repository": "Mettapedia/lean/mettapedia",
+      "file": "Mettapedia/OSLF/Syntax/DeclaredBindingDependentInterpretation.lean",
+      "sha256": "5bb73c56e64a81c9c918e5cfef974ff71a75e86a5d81553a2ee79a473143411e",
+      "lines": 96
+    },
+    {
+      "repository": "Mettapedia/lean/mettapedia",
+      "file": "Mettapedia/TypeTheory/Calculi/CumulativePiSigmaId/Models/DeclaredBindingTraceSemantics.lean",
+      "sha256": "9789d371ed40d67bc9f382b47917e1eee445b96c0102ecdcf94551ec1bca8521",
+      "lines": 130
+    },
+    {
+      "repository": "Mettapedia/lean/mettapedia",
+      "file": "Mettapedia/TypeTheory/Calculi/CumulativePiSigmaId/HOL/DeclaredBindingProofConsumption.lean",
+      "sha256": "e3460e5099c13917b3db83bd45423bd3a53fb0eaab1962b729abe851b741309f",
+      "lines": 357
+    },
+    {
+      "repository": "Mettapedia/lean/mettapedia",
+      "file": "Mettapedia/TypeTheory/Calculi/CumulativePiSigmaId/HOL/DeclaredBindingProofModel.lean",
+      "sha256": "50d18cf902ed7a30dd3ca96ecfd50d32dbacea5609dc56a629065bdf84813e9e",
+      "lines": 374
+    },
+    {
+      "repository": "Mettapedia/lean/mettapedia",
+      "file": "scripts/audit_declared_binding_dependent_bridge.lean",
+      "sha256": "3dd06761cd00cabaac3c043f219b3cace1b07adf7be22312f52718af251e4152",
+      "lines": 63
+    },
+    {
+      "repository": "hyperon/cetta-prime-2.0-draft-20260910",
+      "file": "src/abt.c",
+      "sha256": "6d567539cb4e6855e9bf30f428ff84845513916e9ecbf620d544e980d1a89368"
+    },
+    {
+      "repository": "hyperon/cetta-prime-2.0-draft-20260910",
+      "file": "src/abt.h",
+      "sha256": "caeee7f9a911a3f84d5c0222ab0c0c4a7ebbaa6af80f1f37260b994c8d089b95"
+    },
+    {
+      "repository": "hyperon/cetta-prime-2.0-draft-20260910",
+      "file": "src/symbol.h",
+      "sha256": "bef4492ad1539be513d6969c7fea91a1bb582e44fbdf0858137df8186e8c64d3"
+    },
+    {
+      "repository": "hyperon/cetta-prime-2.0-draft-20260910",
+      "file": "lib/langdef.metta",
+      "sha256": "92295bfaa8857a7fe26741dffaa155acd2ae1f614bb8d492cf05320eb8b1e183"
+    },
+    {
+      "repository": "hyperon/cetta-prime-2.0-draft-20260910",
+      "file": "lib/prime/langdef.metta",
+      "sha256": "80fa63acb46e7ab9475c4e2bd17c381b8bc442a5b8e450b1e601a2f84360ce8a"
+    },
+    {
+      "repository": "hyperon/cetta-prime-2.0-draft-20260910",
+      "file": "langdef/prime/declared_binding_dependent_v1.metta",
+      "sha256": "5076d7ae76f0ac92096a72c45f1bf0ffc2dd2affb77d99fabfeeae4c76ab07ba"
+    },
+    {
+      "repository": "hyperon/cetta-prime-2.0-draft-20260910",
+      "file": "langdef/prime/declared_binding_dependent_package_v1.metta",
+      "sha256": "ee97394832132a2929027f9767ff10ac49e6d79a6016f1565ed18d4fb9c3ab68"
+    },
+    {
+      "repository": "hyperon/cetta-prime-2.0-draft-20260910",
+      "file": "examples/prime/declared_binding_set_evidence.metta",
+      "sha256": "ea22fd3d8c6de60009b653cbcd97c34987ee1bc29287ab8e52ee1c615e87ffa3"
+    },
+    {
+      "repository": "hyperon/cetta-prime-2.0-draft-20260910",
+      "file": "examples/prime/declared_binding_set_evidence.expected",
+      "sha256": "f18d94ad8bb0a229e1c13c35d07f786ef40393cce1dd21bd236b583e7f246fc4"
+    },
+    {
+      "repository": "hyperon/cetta-prime-2.0-draft-20260910",
+      "file": "tests/prime/routes/declared_binding_dependent.metta",
+      "sha256": "1627916f5cc2818817448364ababde6a854d59d7906fb8baeb53659d9ab9910e"
+    },
+    {
+      "repository": "hyperon/cetta-prime-2.0-draft-20260910",
+      "file": "tests/prime/routes/declared_binding_dependent.expected",
+      "sha256": "20c93d7dad791782f3fc5ffdb01c26794c5ccc25326e0121875bffa861d24f0b"
+    },
+    {
+      "repository": "hyperon/cetta-prime-2.0-draft-20260910",
+      "file": "tests/prime/routes/declared_binding_typed.metta",
+      "sha256": "ee4f61078ed457875732400d96ebd56ebe96e42861fa4d6068a77559c0d80e7c"
+    }
+  ],
+  "evidenceHashes": {
+    "strict-checks.json": "467d0ec0ac5c43487aabfcabe619092d8d22aaba27cc56ade082ae7be7e95ff8",
+    "kernel-audit-manifests.json": "773b0939eea23a9bf0275864d71ba8e4a05262d2057810fb583781ffce7ad1ce",
+    "native-bridge-replays.json": "454a73ff32c514055275596d669013516a30e37c6211d84f527919b1d5ff8ee8",
+    "route-agreement.log": "ba7c7816a7a37e668b6df7eb8b23eadaf09cee32c260470556e9f79cc27fbff7",
+    "abt-gates.log": "853277381c974bddf6a79b91057ee5f9d5ad2611eedc618f416ff81eecb1cdc6",
+    "langdef-migration.json": "ac7c86466b309da2b2689524c55e74f59128750e61d540f2bb89d5e407338ccd"
+  },
+  "acceptanceBoundaries": [
+    "Kernel theorems are distinct from native replay evidence",
+    "Set-model identity interpretation does not select the native foundation",
+    "The exact-pair consumer theorem joins its actual beta law to the compiled proof section and contextual Sigma/Id output; it does not claim semantics of every native identity extension",
+    "Hyperset observation/descent is a subsequent integration package",
+    "No commits or pushes"
+  ]
+}

@@ -781,7 +781,7 @@ theorem betaNormal_of_noAbstractionApplied (pattern : Pattern) :
       obtain ⟨node, each⟩ := applied
       have fixed : arguments.map betaNormal = arguments :=
         (List.map_congr_left fun argument member => ih argument member (each argument member)).trans (List.map_id _)
-      rw [betaNormal, fixed]
+      rw [betaNormal, betaNormalList_eq_map, fixed]
       split
       · rename_i evaluation
         have same := eq_of_beq evaluation
@@ -809,7 +809,7 @@ theorem betaNormal_of_noAbstractionApplied (pattern : Pattern) :
   | hcollection kind elements rest ih =>
       intro applied
       simp only [noAbstractionApplied, noAbstractionAppliedList_eq_all, List.all_eq_true] at applied
-      rw [betaNormal]
+      rw [betaNormal, betaNormalList_eq_map]
       congr 1
       exact (List.map_congr_left fun element member => ih element member (applied element member)).trans
         (List.map_id _)

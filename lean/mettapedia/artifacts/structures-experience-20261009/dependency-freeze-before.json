@@ -1,0 +1,2344 @@
+{
+  "at": "2026-10-09T00:03:05.258650+00:00",
+  "roots": [
+    "Mettapedia.GSLT.Core.ProofRelevantTranslationCategory",
+    "Mettapedia.GSLT.Dynamics.ScriptedBackup",
+    "Mettapedia.GSLT.LanguageDef.BindingSignatureEquationPresentation",
+    "Mettapedia.GSLT.LanguageDef.BindingSignatureNotation",
+    "Mettapedia.GSLT.LanguageDef.BindingSignatureReificationControls",
+    "Mettapedia.CategoryTheory.LocalSections",
+    "Mettapedia.CognitiveArchitecture.Consciousness.TraceAndImplementation",
+    "Mettapedia.CognitiveArchitecture.Consciousness.ArchitecturalIndicators",
+    "Mettapedia.CognitiveArchitecture.GodelClaw.GlobalWorkspace"
+  ],
+  "local_modules": [
+    "Mettapedia.Algebra.WorkSpan",
+    "Mettapedia.CategoryTheory.LambdaTheory",
+    "Mettapedia.CategoryTheory.LocalSections",
+    "Mettapedia.Coalgebra.StreamFinality",
+    "Mettapedia.CognitiveArchitecture.Agent.ContextAttention",
+    "Mettapedia.CognitiveArchitecture.Agent.ContextEpoch",
+    "Mettapedia.CognitiveArchitecture.Agent.EffectBrokerNoninterference",
+    "Mettapedia.CognitiveArchitecture.Agent.EffectReceiptProjection",
+    "Mettapedia.CognitiveArchitecture.Agent.WorldState",
+    "Mettapedia.CognitiveArchitecture.Consciousness.ArchitecturalIndicators",
+    "Mettapedia.CognitiveArchitecture.Consciousness.TraceAndImplementation",
+    "Mettapedia.CognitiveArchitecture.GodelClaw.GateChain",
+    "Mettapedia.CognitiveArchitecture.GodelClaw.GlobalWorkspace",
+    "Mettapedia.CognitiveArchitecture.GodelClaw.PolicyKernel",
+    "Mettapedia.CognitiveArchitecture.GodelClaw.ToolBroker",
+    "Mettapedia.Cybernetics.DistinctionCalculus.Basic",
+    "Mettapedia.Cybernetics.DistinctionCalculus.Completeness",
+    "Mettapedia.Cybernetics.DistinctionCalculus.Finite",
+    "Mettapedia.Cybernetics.DistinctionCalculus.GradedCongruence",
+    "Mettapedia.Cybernetics.DistinctionCalculus.Ledger",
+    "Mettapedia.Cybernetics.DistinctionCalculus.PreservationGrade",
+    "Mettapedia.Cybernetics.DistinctionCalculus.ProofSystem",
+    "Mettapedia.Cybernetics.DistinctionCalculus.Weighted",
+    "Mettapedia.Cybernetics.DistinctionConservation",
+    "Mettapedia.Cybernetics.ObservedVariety",
+    "Mettapedia.GSLT.Causality.Hierarchy",
+    "Mettapedia.GSLT.Core.AgePrioritySchedule",
+    "Mettapedia.GSLT.Core.AgeProtectedSchedule",
+    "Mettapedia.GSLT.Core.AtomicSnapshotTransaction",
+    "Mettapedia.GSLT.Core.BranchingTemporal",
+    "Mettapedia.GSLT.Core.ClosureCriteria",
+    "Mettapedia.GSLT.Core.Composition",
+    "Mettapedia.GSLT.Core.GSLT",
+    "Mettapedia.GSLT.Core.GivenClauseLoop",
+    "Mettapedia.GSLT.Core.ImplementationRecoding",
+    "Mettapedia.GSLT.Core.IndexedOperational",
+    "Mettapedia.GSLT.Core.InferenceControl",
+    "Mettapedia.GSLT.Core.LooseRelationEquipment",
+    "Mettapedia.GSLT.Core.NonFactorization",
+    "Mettapedia.GSLT.Core.ObservationControlContract",
+    "Mettapedia.GSLT.Core.ObservationDemandControl",
+    "Mettapedia.GSLT.Core.ObservationIndexedPruning",
+    "Mettapedia.GSLT.Core.ObservedBisimulation",
+    "Mettapedia.GSLT.Core.OperationalPathFibration",
+    "Mettapedia.GSLT.Core.PredicateInvariance",
+    "Mettapedia.GSLT.Core.ProofRelevantGSLT",
+    "Mettapedia.GSLT.Core.ProofRelevantTranslationCategory",
+    "Mettapedia.GSLT.Core.RelationPresentation",
+    "Mettapedia.GSLT.Core.ResourceAwareControl",
+    "Mettapedia.GSLT.Core.SemanticImplementation",
+    "Mettapedia.GSLT.Core.SemanticInvariant",
+    "Mettapedia.GSLT.Core.Ultrainfinite",
+    "Mettapedia.GSLT.Core.UltrainfiniteTransport",
+    "Mettapedia.GSLT.Core.WeightedOccurrenceControl",
+    "Mettapedia.GSLT.Distinction.BehaviouralMetric",
+    "Mettapedia.GSLT.Distinction.GradedCongruence",
+    "Mettapedia.GSLT.Distinction.Isometry",
+    "Mettapedia.GSLT.Distinction.RouteGrades",
+    "Mettapedia.GSLT.Dynamics.CollapseAlgebra",
+    "Mettapedia.GSLT.Dynamics.IndexedEventValuation",
+    "Mettapedia.GSLT.Dynamics.ScriptedBackup",
+    "Mettapedia.GSLT.Dynamics.UnfoldingTraversal",
+    "Mettapedia.GSLT.LanguageDef.BindingSignature",
+    "Mettapedia.GSLT.LanguageDef.BindingSignatureEquationPresentation",
+    "Mettapedia.GSLT.LanguageDef.BindingSignatureNotation",
+    "Mettapedia.GSLT.LanguageDef.BindingSignatureOpenReification",
+    "Mettapedia.GSLT.LanguageDef.BindingSignatureReification",
+    "Mettapedia.GSLT.LanguageDef.BindingSignatureReificationControls",
+    "Mettapedia.GSLT.LanguageDef.BindingSignatureSameTerms",
+    "Mettapedia.GSLT.LanguageDef.BindingSignatureTransport",
+    "Mettapedia.GSLT.LanguageDef.MeTTaILFirstOrderRuleCompilation",
+    "Mettapedia.GSLT.LanguageDef.MultiSortedClone",
+    "Mettapedia.GSLT.LanguageDef.MultiSortedCloneFiniteProducts",
+    "Mettapedia.GSLT.LanguageDef.MultiSortedCloneTranslation",
+    "Mettapedia.GSLT.LanguageDef.NamedFreeContext",
+    "Mettapedia.GSLT.LanguageDef.StructuralCategory",
+    "Mettapedia.GSLT.LanguageDef.WellSorted",
+    "Mettapedia.GSLT.LanguageDef.WellSortedChecker",
+    "Mettapedia.GSLT.Logic.AdmissibleContextCongruence",
+    "Mettapedia.GSLT.Logic.EliminatorObservers",
+    "Mettapedia.GSLT.Logic.HennessyMilnerAdequacy",
+    "Mettapedia.GSLT.Logic.HennessyMilnerTransport",
+    "Mettapedia.GSLT.Logic.HigherOrderBisimulation",
+    "Mettapedia.GSLT.Logic.HigherOrderHML",
+    "Mettapedia.GSLT.Logic.IPOSystem",
+    "Mettapedia.GSLT.Logic.MinimalEnablingContext",
+    "Mettapedia.GSLT.Logic.ObserverDetermination",
+    "Mettapedia.GSLT.Logic.ObserverPresheaf",
+    "Mettapedia.GSLT.Logic.ObserverRefinement",
+    "Mettapedia.GSLT.Logic.PrivilegedView",
+    "Mettapedia.GSLT.Logic.QuotientObservers",
+    "Mettapedia.GSLT.Logic.RelativePushout",
+    "Mettapedia.GSLT.Logic.SaturatedRelativeBisimilarity",
+    "Mettapedia.GSLT.Logic.TypedObservationRelation",
+    "Mettapedia.GSLT.Logic.Views",
+    "Mettapedia.GSLT.Meredith.Bisimulation",
+    "Mettapedia.GSLT.Meredith.GSLT",
+    "Mettapedia.GSLT.Parsing.GrammarPresentationTransport",
+    "Mettapedia.Languages.ProcessCalculi.RhoCalculus.Engine",
+    "Mettapedia.Languages.ProcessCalculi.RhoCalculus.Reduction",
+    "Mettapedia.Languages.ProcessCalculi.RhoCalculus.RhoOpening",
+    "Mettapedia.Languages.ProcessCalculi.RhoCalculus.SemanticSubstitution",
+    "Mettapedia.Languages.ProcessCalculi.RhoCalculus.StructuralCongruence",
+    "Mettapedia.Languages.ProcessCalculi.RhoCalculus.SubjectEquiv",
+    "Mettapedia.Languages.ProcessCalculi.RhoCalculus.Types",
+    "Mettapedia.Logic.AnytimeEvidence",
+    "Mettapedia.Logic.DisplayedAnytimeEvidence",
+    "Mettapedia.Logic.GunkyMereology",
+    "Mettapedia.Logic.Metaphysics.UltrainfinitismCore",
+    "Mettapedia.Logic.TheoryModel.Basic",
+    "Mettapedia.Logic.TheoryModel.Forgetting",
+    "Mettapedia.Logic.TheoryModel.IdentityCarve",
+    "Mettapedia.Logic.TheoryModel.IdentityProofs",
+    "Mettapedia.Logic.TheoryModel.Universe",
+    "Mettapedia.Machines.ConeDuality",
+    "Mettapedia.Machines.FunctionalCorrespondence",
+    "Mettapedia.Machines.MachineRefinement",
+    "Mettapedia.Machines.MachineSubstrate",
+    "Mettapedia.Machines.OccurrenceCone",
+    "Mettapedia.Machines.OccurrenceMachine",
+    "Mettapedia.Machines.SnapshotBatch",
+    "Mettapedia.OSLF.Framework.ConstructorCategory",
+    "Mettapedia.OSLF.Framework.DerivedModalities",
+    "Mettapedia.OSLF.Framework.GSLTTypeSynthesis",
+    "Mettapedia.OSLF.Framework.GrammarDerives",
+    "Mettapedia.OSLF.Framework.HennessyMilnerNativeTypes",
+    "Mettapedia.OSLF.Framework.RewriteSystem",
+    "Mettapedia.OSLF.MeTTaIL.ContextualStep",
+    "Mettapedia.OSLF.MeTTaIL.DerivedContexts",
+    "Mettapedia.OSLF.MeTTaIL.Engine",
+    "Mettapedia.OSLF.MeTTaIL.InterpretedContextualStep",
+    "Mettapedia.OSLF.MeTTaIL.Match",
+    "Mettapedia.OSLF.MeTTaIL.MatchSpec",
+    "Mettapedia.OSLF.MeTTaIL.PatternCode",
+    "Mettapedia.OSLF.MeTTaIL.ReflectionProfile",
+    "Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical",
+    "Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution",
+    "Mettapedia.OSLF.MeTTaIL.ScopedPattern",
+    "Mettapedia.OSLF.MeTTaIL.Semantics",
+    "Mettapedia.OSLF.MeTTaIL.Substitution",
+    "Mettapedia.OSLF.MeTTaIL.Syntax",
+    "Mettapedia.OSLF.Syntax.BindingCloneAlgebra",
+    "Mettapedia.OSLF.Syntax.BindingCloneContextComparison",
+    "Mettapedia.OSLF.Syntax.BindingCloneFoldSubstitution",
+    "Mettapedia.OSLF.Syntax.BindingContextualEquationInterpretation",
+    "Mettapedia.OSLF.Syntax.BindingEquationInterpretation",
+    "Mettapedia.OSLF.Syntax.BindingEquationQuotientModel",
+    "Mettapedia.OSLF.Syntax.BindingEquationQuotientSubstitution",
+    "Mettapedia.OSLF.Syntax.BindingEquationalModels",
+    "Mettapedia.OSLF.Syntax.BindingSchemaInterpretation",
+    "Mettapedia.OSLF.Syntax.BindingSignature",
+    "Mettapedia.OSLF.Syntax.BindingSubstitutionAlgebra",
+    "Mettapedia.OSLF.Syntax.ContextualMetavariableAssignment",
+    "Mettapedia.OSLF.Syntax.EquationalQuotient",
+    "Mettapedia.OSLF.Syntax.FreeBindingClone",
+    "Mettapedia.OSLF.Syntax.FreeBindingEquationModel",
+    "Mettapedia.OSLF.Syntax.FreeBindingTerms",
+    "Mettapedia.OSLF.Syntax.ObservationClosure",
+    "Mettapedia.OSLF.Syntax.PositionEnumeration",
+    "Mettapedia.OSLF.Syntax.RedexPositionIsExtraInput",
+    "Mettapedia.OSLF.Syntax.SemanticContextualMetavariables",
+    "Mettapedia.OSLF.Syntax.SemanticSchemaNaturality",
+    "Mettapedia.OSLF.Syntax.SignatureMorphism",
+    "Mettapedia.OSLF.Syntax.SyntacticCategory",
+    "Mettapedia.OSLF.Syntax.TermClone",
+    "Mettapedia.OSLF.Syntax.TermCloneCategoryComparison",
+    "Mettapedia.TypeTheory.Calculi.BooleanSTLC.Evaluation",
+    "Mettapedia.TypeTheory.Calculi.BooleanSTLC.ObservationalEquality",
+    "Mettapedia.TypeTheory.Calculi.BooleanSTLC.ProofRelevance",
+    "Mettapedia.TypeTheory.Calculi.BooleanSTLC.Syntax",
+    "Mettapedia.TypeTheory.MaterialSets.Hypersets.AccessiblePointedGraph",
+    "Mettapedia.TypeTheory.MaterialSets.Hypersets.AntiFoundation",
+    "Mettapedia.TypeTheory.MaterialSets.Hypersets.Bisimulation",
+    "Mettapedia.TypeTheory.MaterialSets.Hypersets.Finality",
+    "Mettapedia.TypeTheory.MaterialSets.Hypersets.Hyperset",
+    "Mettapedia.TypeTheory.MaterialSets.Hypersets.Operations",
+    "Mettapedia.TypeTheory.MaterialSets.MembershipEvidence",
+    "Mettapedia.Util.LinearHash"
+  ],
+  "files": {
+    "Mettapedia/CognitiveArchitecture/GodelClaw/GlobalWorkspace.lean": {
+      "sha256": "ffd67129fba5711688485830c9954bacf3318b40ddca78dad8a5f86a0a2b1e86",
+      "bytes": 34136
+    },
+    ".lake/build/lib/lean/Mettapedia/CognitiveArchitecture/GodelClaw/GlobalWorkspace.olean": {
+      "sha256": "21e52bc6c89e896bdeda670eecb5a09de39c964d1ab75db319775a948330c87c",
+      "bytes": 1120328
+    },
+    ".lake/build/lib/lean/Mettapedia/CognitiveArchitecture/GodelClaw/GlobalWorkspace.ilean": {
+      "sha256": "c9fbf413225233b51aa018d3397f4665341853f2cd80e99e8c168eb86ad58d93",
+      "bytes": 160943
+    },
+    "Mettapedia/CognitiveArchitecture/Consciousness/ArchitecturalIndicators.lean": {
+      "sha256": "3608740e8f5d01b44302b1d1da920b15595a0c04e5e5bb9d899354fe869401ae",
+      "bytes": 28785
+    },
+    ".lake/build/lib/lean/Mettapedia/CognitiveArchitecture/Consciousness/ArchitecturalIndicators.olean": {
+      "sha256": "4e270506bf7fde1ff80b07ccc1ba8299443c9afa357ceb1519483d3c0378812e",
+      "bytes": 1292512
+    },
+    ".lake/build/lib/lean/Mettapedia/CognitiveArchitecture/Consciousness/ArchitecturalIndicators.ilean": {
+      "sha256": "9f3b4a2c11734febb34de4d41a1fe230868ff063db90315cdb2e972858347fba",
+      "bytes": 179318
+    },
+    "Mettapedia/OSLF/Framework/HennessyMilnerNativeTypes.lean": {
+      "sha256": "1c57f93f202c2f6430995f393fd5cd44c74efbf5d13f51ce7668e365276a95d1",
+      "bytes": 12998
+    },
+    ".lake/build/lib/lean/Mettapedia/OSLF/Framework/HennessyMilnerNativeTypes.olean": {
+      "sha256": "ba0551b04f0f2bffddcfdbc86f0d365e7eb0f2d7b6163f1cbd1f106167e7876a",
+      "bytes": 82568
+    },
+    ".lake/build/lib/lean/Mettapedia/OSLF/Framework/HennessyMilnerNativeTypes.ilean": {
+      "sha256": "cc4cac89d28ddd98b745e08e48064fd35de33ac829b4adfc34acd164403c13bd",
+      "bytes": 49649
+    },
+    "Mettapedia/OSLF/Framework/GSLTTypeSynthesis.lean": {
+      "sha256": "4f21c1b0cbf2eb66ec7ffa11015f6354bd1da78008e9d44c0802025a2cf88295",
+      "bytes": 23266
+    },
+    ".lake/build/lib/lean/Mettapedia/OSLF/Framework/GSLTTypeSynthesis.olean": {
+      "sha256": "c6a37e9d6ee4b75cf29060ad62b81f316cf74ff086cc31319e98d78dccfb29fb",
+      "bytes": 346448
+    },
+    ".lake/build/lib/lean/Mettapedia/OSLF/Framework/GSLTTypeSynthesis.ilean": {
+      "sha256": "b42644b8122821b27360afef2c3c7849dd711374eecb6b7bfdbd5175bbbbcc79",
+      "bytes": 64161
+    },
+    "Mettapedia/OSLF/Syntax/ObservationClosure.lean": {
+      "sha256": "468a38e568fd30d1e665a0a49c930c6193c57f4933077e9e0a276d9ff26bf920",
+      "bytes": 6544
+    },
+    ".lake/build/lib/lean/Mettapedia/OSLF/Syntax/ObservationClosure.olean": {
+      "sha256": "60b3588537991ed728afa95da161b926d6803c4da7ec60905b02abe5dd57b4ae",
+      "bytes": 43936
+    },
+    ".lake/build/lib/lean/Mettapedia/OSLF/Syntax/ObservationClosure.ilean": {
+      "sha256": "35ae1186826e55ef9db235930a91219e6fa8af0f75e9419df5a414ecbb5454f1",
+      "bytes": 8575
+    },
+    "Mettapedia/OSLF/Framework/RewriteSystem.lean": {
+      "sha256": "b421f407b8b0528d12776dc3d8ae97822a7bdd0f470002cbe60b71b32c35c78e",
+      "bytes": 8088
+    },
+    ".lake/build/lib/lean/Mettapedia/OSLF/Framework/RewriteSystem.olean": {
+      "sha256": "fc3f110bdb8a72b544b588d91c57213646ec03e47b747c49f1d7b86fd7b70e67",
+      "bytes": 217016
+    },
+    ".lake/build/lib/lean/Mettapedia/OSLF/Framework/RewriteSystem.ilean": {
+      "sha256": "df4b11b204b8cf333a5627fcac82644e42bf6da9b4c840a502b90d89cce1ec51",
+      "bytes": 10253
+    },
+    "Mettapedia/OSLF/Framework/DerivedModalities.lean": {
+      "sha256": "d3c71c5930614be0c59add02bf8873ccea719a49eb2d6ee3cebff0839c4bd5a2",
+      "bytes": 8450
+    },
+    ".lake/build/lib/lean/Mettapedia/OSLF/Framework/DerivedModalities.olean": {
+      "sha256": "0e0bcf7e51b56826e4fbc87d5d96268b6dbd0c9fdfb5f7136ba3a34067f53b4e",
+      "bytes": 94792
+    },
+    ".lake/build/lib/lean/Mettapedia/OSLF/Framework/DerivedModalities.ilean": {
+      "sha256": "796e3c81071d990d9b54a141fd51b673afd5db6b706acbb14a56c41337bfd370",
+      "bytes": 8471
+    },
+    "Mettapedia/GSLT/Core/GSLT.lean": {
+      "sha256": "c889aa844f6e860d56be284d878065a9df82f629eeb9b786e67a24909edbee9d",
+      "bytes": 12373
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/Core/GSLT.olean": {
+      "sha256": "c9375dcf1c5a3f7e67538812a2974c53b325ceaa18365c6d6ee014420ad54e8c",
+      "bytes": 544080
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/Core/GSLT.ilean": {
+      "sha256": "27df9465c38d00410b6f8ad0d519a3270767e76e804fd3d0986e6966ae02d54c",
+      "bytes": 20900
+    },
+    "Mettapedia/GSLT/Logic/HigherOrderHML.lean": {
+      "sha256": "933f14b05445a9280889df273bf02834926373e204f4efcdbde30f539a1f779a",
+      "bytes": 12855
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/Logic/HigherOrderHML.olean": {
+      "sha256": "f0743d4e072f4895520e0903d4dee98d4db9eef8ab0aa1dd4331064442db22bc",
+      "bytes": 390800
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/Logic/HigherOrderHML.ilean": {
+      "sha256": "735ed4f39c16b60b6347d74191e247ca51a2f2e2903a31aa5debbac84b559d05",
+      "bytes": 29828
+    },
+    "Mettapedia/GSLT/Logic/HennessyMilnerAdequacy.lean": {
+      "sha256": "715671fbcefc39988b1a6575ba1006134a57f2c2ca3e35cfea853b4879d9af42",
+      "bytes": 38199
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/Logic/HennessyMilnerAdequacy.olean": {
+      "sha256": "791ffcec4758569d2bac47c062929f527e2bde302cfe7289677e5bc50db3218d",
+      "bytes": 1050328
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/Logic/HennessyMilnerAdequacy.ilean": {
+      "sha256": "6722079d1ff9df6750fb8013edc9d91e26ecf2d7319aa02e4ce5191da345f3de",
+      "bytes": 86340
+    },
+    "Mettapedia/GSLT/Core/ObservedBisimulation.lean": {
+      "sha256": "7addeb4f7a20344e55306261fe3c4aa66e8714e7558bd5b15f5557a31e9e2313",
+      "bytes": 7630
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/Core/ObservedBisimulation.olean": {
+      "sha256": "8603e48f77689a300a86e834612b64bfa81a78b9a3190282b874428607416f12",
+      "bytes": 142424
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/Core/ObservedBisimulation.ilean": {
+      "sha256": "cad2279ceae22a69568d8bbb040616e0bd57e1c27573569c6729ff4d4b901a06",
+      "bytes": 11459
+    },
+    "Mettapedia/GSLT/Logic/HigherOrderBisimulation.lean": {
+      "sha256": "aa78f1bfbb7e8889a2c9b0aa9fba62acca9fea3dc919eae8cf36b0fa38767562",
+      "bytes": 35676
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/Logic/HigherOrderBisimulation.olean": {
+      "sha256": "78b428958f29fddf1b5387f076c05866bb077a0efe9ef915b508417e6ec41891",
+      "bytes": 1283112
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/Logic/HigherOrderBisimulation.ilean": {
+      "sha256": "9978f0f54a0907d0efa4b5c7d7f45fc23a2f15d183ba633f48c8ef25b5308256",
+      "bytes": 104012
+    },
+    "Mettapedia/GSLT/Logic/IPOSystem.lean": {
+      "sha256": "9cc123899138381ce3b6ffc2bb1a6fd8c20ac9ba57ef189f02ab2cdb5de4f49c",
+      "bytes": 2788
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/Logic/IPOSystem.olean": {
+      "sha256": "bf5870143551b30b9af936f6961ca4bece1300376e83d85c6c99fd4f40187e47",
+      "bytes": 78584
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/Logic/IPOSystem.ilean": {
+      "sha256": "e1b54a7f19fd8f826e7f3e54dcc11204739590852eb1862e63fd65bf3ea103a0",
+      "bytes": 2996
+    },
+    "Mettapedia/GSLT/Logic/RelativePushout.lean": {
+      "sha256": "07c1fe26636a8c83f31a5af3823d5a0fc251b4f78b9c5852b4dc6ddf20e07439",
+      "bytes": 29031
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/Logic/RelativePushout.olean": {
+      "sha256": "f8819753cbc15b299025c22e90c716512210cd19ddb95a2ed633efe9bbd0c01d",
+      "bytes": 1215992
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/Logic/RelativePushout.ilean": {
+      "sha256": "2bc05ce35317ee6bed3cceaee8963b6ff4e7cadaa1d04213994a48e911186bcd",
+      "bytes": 58335
+    },
+    "Mettapedia/GSLT/Logic/HennessyMilnerTransport.lean": {
+      "sha256": "18e8ee7d88330726ed11f0af9a87d992579bb84deb5b5d663e5633c93f258284",
+      "bytes": 15357
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/Logic/HennessyMilnerTransport.olean": {
+      "sha256": "ccd1abbce510f9920c6b9cb5dbea335626202fafe4fe5d99a03bc3aa2bfb51bb",
+      "bytes": 631352
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/Logic/HennessyMilnerTransport.ilean": {
+      "sha256": "bd3445c225cc4ab8415179e4f580799c7c6d3ea88e2df29a62dae53ed7905ae7",
+      "bytes": 39082
+    },
+    "Mettapedia/GSLT/Core/UltrainfiniteTransport.lean": {
+      "sha256": "9fa217deac33bcfa23e2e880db6d723b4e62173811f5184cf7b799cfb8ed0be4",
+      "bytes": 11705
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/Core/UltrainfiniteTransport.olean": {
+      "sha256": "a84e41eecd31aeb83e007c5ee0e0c3291b01ca2a810f1b8de8ffefdc1b695bb5",
+      "bytes": 316224
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/Core/UltrainfiniteTransport.ilean": {
+      "sha256": "91f892bce095bdd211ac0bbf58fdf91a27d1edc70b0aa23d167957b514840e8a",
+      "bytes": 24746
+    },
+    "Mettapedia/GSLT/Core/Ultrainfinite.lean": {
+      "sha256": "5f7460e70222439890f4be79e648337e46391820c45289d5420850af80586db1",
+      "bytes": 24620
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/Core/Ultrainfinite.olean": {
+      "sha256": "7a93c86e7bac86e1db6703ce76355c022001d97b119d938f70afc2f2a0bbe363",
+      "bytes": 1604648
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/Core/Ultrainfinite.ilean": {
+      "sha256": "8fc25538b1481900deaebdb64e0a5b0cd582b5d852229b48c8b69ffa6e7d41f8",
+      "bytes": 44771
+    },
+    "Mettapedia/Logic/Metaphysics/UltrainfinitismCore.lean": {
+      "sha256": "4b93b51b8abbe1b8a5f671e9b193f824e0e535c25005cec5c51535be1bab418b",
+      "bytes": 8285
+    },
+    ".lake/build/lib/lean/Mettapedia/Logic/Metaphysics/UltrainfinitismCore.olean": {
+      "sha256": "623a196ded75be992c16381ebdc014a98b2bec3504c5c3fa280a2e469246d177",
+      "bytes": 104080
+    },
+    ".lake/build/lib/lean/Mettapedia/Logic/Metaphysics/UltrainfinitismCore.ilean": {
+      "sha256": "af0ce60b03ebbced31d05358a0dbbd5c967ac29bed737be54743e85109e1376f",
+      "bytes": 14254
+    },
+    "Mettapedia/Logic/GunkyMereology.lean": {
+      "sha256": "a8314571b18091087dfe6d1674fc00e2adc2ac83258f57da2e4a0412483dbc0d",
+      "bytes": 11316
+    },
+    ".lake/build/lib/lean/Mettapedia/Logic/GunkyMereology.olean": {
+      "sha256": "ef2cc162d467707c0a3d605b3e67d7d55843e6aef797dc09a00cb3bff3df7b40",
+      "bytes": 282560
+    },
+    ".lake/build/lib/lean/Mettapedia/Logic/GunkyMereology.ilean": {
+      "sha256": "bb006419ff47630f572079aeb384da2c8da41693ab34237bf341935b4612bd36",
+      "bytes": 26209
+    },
+    "Mettapedia/GSLT/Meredith/Bisimulation.lean": {
+      "sha256": "2a3e47d9d0aaeabb61b53ac3ebc85c9fd874c46b8057790a334ffda323f3f87d",
+      "bytes": 15886
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/Meredith/Bisimulation.olean": {
+      "sha256": "9576a1cc7c33b95ceaf585e60a30167066828264c34515d532e9c4d32cd79113",
+      "bytes": 141392
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/Meredith/Bisimulation.ilean": {
+      "sha256": "a0baac3717af4dd34a4d8280394234545df92fe49aeae60f86ff4986ba5371a9",
+      "bytes": 46684
+    },
+    "Mettapedia/GSLT/Meredith/GSLT.lean": {
+      "sha256": "4fcd1883b4e5766e8faad1e5e65a1ab494bbf414e33291004ad8c9e6c8e80545",
+      "bytes": 3596
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/Meredith/GSLT.olean": {
+      "sha256": "7f9b222ccf780cd63f4999e0794090475c6aadd0dabe105eb5f8d33e6c60c46b",
+      "bytes": 40800
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/Meredith/GSLT.ilean": {
+      "sha256": "81ce489cf5d1270e06300b35f323e50ab8dc2d64bc644815e38bad523c42c644",
+      "bytes": 7250
+    },
+    "Mettapedia/Logic/DisplayedAnytimeEvidence.lean": {
+      "sha256": "f96737867c27a6b23b6550efea55052577a660d51d9510fc9189210b5f8d465e",
+      "bytes": 6411
+    },
+    ".lake/build/lib/lean/Mettapedia/Logic/DisplayedAnytimeEvidence.olean": {
+      "sha256": "91799c2b6679ffd031a05278de168512a40d45ffd0123c70b81d7203f5ddc9fe",
+      "bytes": 131336
+    },
+    ".lake/build/lib/lean/Mettapedia/Logic/DisplayedAnytimeEvidence.ilean": {
+      "sha256": "cd75627565d62c4dc3f527584ec16b0c20b87e9ba2cf336d00938d179337af55",
+      "bytes": 16082
+    },
+    "Mettapedia/Logic/AnytimeEvidence.lean": {
+      "sha256": "97610fc981d0c47aa2f79335f957ce7988726a43c21e85f17c4f2ac1d2fdd6aa",
+      "bytes": 5198
+    },
+    ".lake/build/lib/lean/Mettapedia/Logic/AnytimeEvidence.olean": {
+      "sha256": "b4e6a916c645904cc3cd5a05eac46605d73ae1ba1c5aa2db646e8d7bf2ce1fc6",
+      "bytes": 92000
+    },
+    ".lake/build/lib/lean/Mettapedia/Logic/AnytimeEvidence.ilean": {
+      "sha256": "0fcdd97236d3206247cb76eec96c69b5dd6b7d77606061c7e51648bd2cd087b7",
+      "bytes": 9563
+    },
+    "Mettapedia/GSLT/Logic/ObserverRefinement.lean": {
+      "sha256": "c95d1af8c805a7770cdbda52ba2405261dd02c79793fb5c9fa12d94207eed71a",
+      "bytes": 18503
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/Logic/ObserverRefinement.olean": {
+      "sha256": "d1099c9c7da8fa42254ff77107ce5eefacede6e2e6f7c31aec4000f2146519d1",
+      "bytes": 410896
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/Logic/ObserverRefinement.ilean": {
+      "sha256": "c34877e44d2f202b98bea94f9ad478cac021cc0dabd35e0510ad4f35303b6aae",
+      "bytes": 54013
+    },
+    "Mettapedia/GSLT/Core/NonFactorization.lean": {
+      "sha256": "329dd7bcee61b94efc32871412c50781ce84b1c2d35be68a20af92982aac65c6",
+      "bytes": 10072
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/Core/NonFactorization.olean": {
+      "sha256": "4aba1efd2b5ab2ee18889adf3ff55d74bbc8a1882a897acd941b7c1dd7d8fd58",
+      "bytes": 172840
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/Core/NonFactorization.ilean": {
+      "sha256": "fdcb4fb3d1f65f80214c7f2b092652a5d711786be05631010658306e45ca67ba",
+      "bytes": 11223
+    },
+    "Mettapedia/GSLT/Logic/PrivilegedView.lean": {
+      "sha256": "a7fabd2fa24665973e3d366a6e04ebf84fa661bf236148de07a0d636b1503767",
+      "bytes": 21204
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/Logic/PrivilegedView.olean": {
+      "sha256": "945a42477a0cdf2b2262582df2bab120cb4b6a128b6c51adf63855aed3544a09",
+      "bytes": 377072
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/Logic/PrivilegedView.ilean": {
+      "sha256": "abaf7baf23487fc577b41817f31f78491f8145498de9c161701337363d34c785",
+      "bytes": 43652
+    },
+    "Mettapedia/TypeTheory/MaterialSets/Hypersets/Finality.lean": {
+      "sha256": "f6512cb5a1bf499894cf206d6c11fa59483bbeefcb6f1d975437ddb50811adba",
+      "bytes": 14399
+    },
+    ".lake/build/lib/lean/Mettapedia/TypeTheory/MaterialSets/Hypersets/Finality.olean": {
+      "sha256": "3348e93f225a6a1b8da9c534c572fc6d4e34cfdf9230ada47c51b0a901c712ae",
+      "bytes": 186088
+    },
+    ".lake/build/lib/lean/Mettapedia/TypeTheory/MaterialSets/Hypersets/Finality.ilean": {
+      "sha256": "8a62dcc677f9e566addde7b6135b4a2af01390beeb29f66bf42c16e3e53e0b61",
+      "bytes": 47537
+    },
+    "Mettapedia/TypeTheory/MaterialSets/Hypersets/AntiFoundation.lean": {
+      "sha256": "eeb3c6b823ff6a64ede6bab4bf09d82e7ed16d9a8b8f78266c7309d1c6c716b4",
+      "bytes": 7167
+    },
+    ".lake/build/lib/lean/Mettapedia/TypeTheory/MaterialSets/Hypersets/AntiFoundation.olean": {
+      "sha256": "002fbf661d5acbae5d0faecc3ad262453bac08341e70ea88848517be1034f58c",
+      "bytes": 119464
+    },
+    ".lake/build/lib/lean/Mettapedia/TypeTheory/MaterialSets/Hypersets/AntiFoundation.ilean": {
+      "sha256": "63398c4e25124c20527553aafa54d7b7c2c791b0beb72d2829a2012feb57a562",
+      "bytes": 32389
+    },
+    "Mettapedia/TypeTheory/MaterialSets/Hypersets/Operations.lean": {
+      "sha256": "7453acc42a400331b0d5d8c436653ede837ac3b3a586da26299c3ad26d0a4ace",
+      "bytes": 15371
+    },
+    ".lake/build/lib/lean/Mettapedia/TypeTheory/MaterialSets/Hypersets/Operations.olean": {
+      "sha256": "a2ccb87db14a5e029c93091e61ef05e25cbe4132ab40d8aceaa664142d933ac8",
+      "bytes": 373632
+    },
+    ".lake/build/lib/lean/Mettapedia/TypeTheory/MaterialSets/Hypersets/Operations.ilean": {
+      "sha256": "efc98c4a5c5bb0f11a2272776f3a39d0552f0070a42bdc32cf7799323f7f268f",
+      "bytes": 79657
+    },
+    "Mettapedia/TypeTheory/MaterialSets/Hypersets/Hyperset.lean": {
+      "sha256": "f74db824947a1b9ad4315704d3feb307ad6967e3b4b474eb7acd85de044ded7a",
+      "bytes": 7131
+    },
+    ".lake/build/lib/lean/Mettapedia/TypeTheory/MaterialSets/Hypersets/Hyperset.olean": {
+      "sha256": "af882ae2f7462fcc80884eea2084a821a017d4d3b65c85d961d935f017688293",
+      "bytes": 124808
+    },
+    ".lake/build/lib/lean/Mettapedia/TypeTheory/MaterialSets/Hypersets/Hyperset.ilean": {
+      "sha256": "1d8128aeb9d5f2d54aca547fcc0ed88cd457d866082781cc66bc7ec7f9226e32",
+      "bytes": 26357
+    },
+    "Mettapedia/TypeTheory/MaterialSets/Hypersets/AccessiblePointedGraph.lean": {
+      "sha256": "fa86516c046d5b3e0478cfcb31575d2e4e5b5607223accdf7ed5b95bd3dc8194",
+      "bytes": 9716
+    },
+    ".lake/build/lib/lean/Mettapedia/TypeTheory/MaterialSets/Hypersets/AccessiblePointedGraph.olean": {
+      "sha256": "a9bf19f6319946fa607847717967c687c1d24034c3d0803ae222017b6a912453",
+      "bytes": 302112
+    },
+    ".lake/build/lib/lean/Mettapedia/TypeTheory/MaterialSets/Hypersets/AccessiblePointedGraph.ilean": {
+      "sha256": "3102cadea49bdeae72cf7e1fd3ae97a1c190a5acca2f5a9423f9b948db60a8de",
+      "bytes": 44698
+    },
+    "Mettapedia/TypeTheory/MaterialSets/Hypersets/Bisimulation.lean": {
+      "sha256": "90d44ed0e5614098656d6522827db3238345963fbc10bacb9781e9573c555d99",
+      "bytes": 5632
+    },
+    ".lake/build/lib/lean/Mettapedia/TypeTheory/MaterialSets/Hypersets/Bisimulation.olean": {
+      "sha256": "d51022ed207c01fbe6b31780ba79070c8c2b9f59a7648a63a4c3e8d668fee7b0",
+      "bytes": 115816
+    },
+    ".lake/build/lib/lean/Mettapedia/TypeTheory/MaterialSets/Hypersets/Bisimulation.ilean": {
+      "sha256": "29124b22011ad08d844fb32156a5cfc094e9eac7fed286af887c01b7c12972ff",
+      "bytes": 9779
+    },
+    "Mettapedia/TypeTheory/MaterialSets/MembershipEvidence.lean": {
+      "sha256": "f6e710e2fc9d9a1b91b5f87c6b610002b89131c6562c04770ca0078707da0152",
+      "bytes": 9511
+    },
+    ".lake/build/lib/lean/Mettapedia/TypeTheory/MaterialSets/MembershipEvidence.olean": {
+      "sha256": "2005d63c6379cca74394d89ee119bc825e204b3d48b29b707f79bad1469ad721",
+      "bytes": 167280
+    },
+    ".lake/build/lib/lean/Mettapedia/TypeTheory/MaterialSets/MembershipEvidence.ilean": {
+      "sha256": "7fdf0b017432220bcedc3d54b141f43490dd8d4dfc59d7a953fa7c0fde23b931",
+      "bytes": 23451
+    },
+    "Mettapedia/Coalgebra/StreamFinality.lean": {
+      "sha256": "cd3fd97b9a18465ccefe780e80272ee3bce0c3e8db094c5636cce342fd39cccf",
+      "bytes": 10802
+    },
+    ".lake/build/lib/lean/Mettapedia/Coalgebra/StreamFinality.olean": {
+      "sha256": "8e28f24946eb4f65721dac9c57697b47a7e39e184aabb65ce2fd51af30a0a53b",
+      "bytes": 291456
+    },
+    ".lake/build/lib/lean/Mettapedia/Coalgebra/StreamFinality.ilean": {
+      "sha256": "d3df5e00351e5beca6508d6eaea486c809bdace0041a9345f16255729d497eec",
+      "bytes": 25110
+    },
+    "Mettapedia/GSLT/Logic/Views.lean": {
+      "sha256": "1b4708eee04a851063599faa61eedd3643125b747852330b20c1ca0038a03254",
+      "bytes": 18591
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/Logic/Views.olean": {
+      "sha256": "59f8a4a257aab17925b82fff971f923d949193223b2a1dd4de552df252aba6bc",
+      "bytes": 173888
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/Logic/Views.ilean": {
+      "sha256": "6dc558dacf666e7141b5915563bb7b05cb328b2311a7b62b7d9feca621eb7380",
+      "bytes": 29937
+    },
+    "Mettapedia/Cybernetics/DistinctionConservation.lean": {
+      "sha256": "5569da5a34fd25a79554366f79de067fccafd26b0369137f94dfaf0bac5f1558",
+      "bytes": 4701
+    },
+    ".lake/build/lib/lean/Mettapedia/Cybernetics/DistinctionConservation.olean": {
+      "sha256": "b1ed4120cf55dd8957746d9261457f483aa03da371f967a0f2ac0d67fdc15ff4",
+      "bytes": 32576
+    },
+    ".lake/build/lib/lean/Mettapedia/Cybernetics/DistinctionConservation.ilean": {
+      "sha256": "6a4abf955188c51bde8cdf631481ee9db0295e79185f5e0a29e458dc952eb497",
+      "bytes": 5983
+    },
+    "Mettapedia/Cybernetics/ObservedVariety.lean": {
+      "sha256": "75e09650e8988e6e0ff5fab795b11ee384392cb3e2df5e7747f3fab9ed6ccf37",
+      "bytes": 8171
+    },
+    ".lake/build/lib/lean/Mettapedia/Cybernetics/ObservedVariety.olean": {
+      "sha256": "8a6b2850937ab70b1590c7321004127a4b40afd66b5ee242e2ec3516b6ae2752",
+      "bytes": 362704
+    },
+    ".lake/build/lib/lean/Mettapedia/Cybernetics/ObservedVariety.ilean": {
+      "sha256": "7277b56f5f16580790040cc34ea712c43e9c83cf28657d422099cad5c1c80c4f",
+      "bytes": 23788
+    },
+    "Mettapedia/GSLT/Logic/QuotientObservers.lean": {
+      "sha256": "a08f0df73b853ec5b28ce9ddf968b9b2e9c62b7602766f637cffdf1da6118305",
+      "bytes": 13237
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/Logic/QuotientObservers.olean": {
+      "sha256": "7ee8bc44682bac07ab37cf45f10d3ff10b4d9c53755aac73079c8bde4b19a85c",
+      "bytes": 176256
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/Logic/QuotientObservers.ilean": {
+      "sha256": "39de9501befd264ebf662e9e5e2f3bdb87dfc821e805fa4fd7fe4ece96590ac8",
+      "bytes": 43930
+    },
+    "Mettapedia/TypeTheory/Calculi/BooleanSTLC/ProofRelevance.lean": {
+      "sha256": "14005a5648f78c3bd5c4ca25a9fe4f20592cab43ca739f61fca4f833c60675cb",
+      "bytes": 11910
+    },
+    ".lake/build/lib/lean/Mettapedia/TypeTheory/Calculi/BooleanSTLC/ProofRelevance.olean": {
+      "sha256": "8c0420a7436ad28391ec423134837b541c6a79416ddd38653af60aadea37971c",
+      "bytes": 890744
+    },
+    ".lake/build/lib/lean/Mettapedia/TypeTheory/Calculi/BooleanSTLC/ProofRelevance.ilean": {
+      "sha256": "e695f303e7485b30e4ca1fe7a709d8e246c0466b26a1ab88acfe3d6f9ae7a0f1",
+      "bytes": 48909
+    },
+    "Mettapedia/TypeTheory/Calculi/BooleanSTLC/ObservationalEquality.lean": {
+      "sha256": "5be1a33f21506e89da5e00fa3415b4ccf90d7847499bd24ce785b3f2b0ae1314",
+      "bytes": 16176
+    },
+    ".lake/build/lib/lean/Mettapedia/TypeTheory/Calculi/BooleanSTLC/ObservationalEquality.olean": {
+      "sha256": "4f99a6d5092c04823fa3ddd2c8dda63f2239858767830e08336773180718bcaa",
+      "bytes": 319496
+    },
+    ".lake/build/lib/lean/Mettapedia/TypeTheory/Calculi/BooleanSTLC/ObservationalEquality.ilean": {
+      "sha256": "db3f82839387793a6e9cdaae63096e51815684ec22037f1754cdb10b1dc6d7ff",
+      "bytes": 67686
+    },
+    "Mettapedia/TypeTheory/Calculi/BooleanSTLC/Evaluation.lean": {
+      "sha256": "b171c443d1c7a0833f8611cdf948b9ce8778d5ca1c779420fa1eb07e1d62a2d4",
+      "bytes": 8963
+    },
+    ".lake/build/lib/lean/Mettapedia/TypeTheory/Calculi/BooleanSTLC/Evaluation.olean": {
+      "sha256": "a9aa21acfd7be6f7c15c4ff27b409a975f9ea1543c6880bba67880c045632f0a",
+      "bytes": 402248
+    },
+    ".lake/build/lib/lean/Mettapedia/TypeTheory/Calculi/BooleanSTLC/Evaluation.ilean": {
+      "sha256": "3e6024888ea77d92db7801debd41fcb3db4def1f860fb2bdf21fe177c77a9b20",
+      "bytes": 38103
+    },
+    "Mettapedia/TypeTheory/Calculi/BooleanSTLC/Syntax.lean": {
+      "sha256": "0aa66189e84de20ed23da863d92e828145956a3ba654e6e7a2020e941d739dc0",
+      "bytes": 7128
+    },
+    ".lake/build/lib/lean/Mettapedia/TypeTheory/Calculi/BooleanSTLC/Syntax.olean": {
+      "sha256": "3420e85a11453dbe769a53bab31c5a67386c1c2fba11aad73d6563995b832341",
+      "bytes": 1734576
+    },
+    ".lake/build/lib/lean/Mettapedia/TypeTheory/Calculi/BooleanSTLC/Syntax.ilean": {
+      "sha256": "b5c60a6009b4515d11bbc78e70eb8899abd19a2a090b853a2ccc66ec42699d5b",
+      "bytes": 36212
+    },
+    "Mettapedia/GSLT/Logic/EliminatorObservers.lean": {
+      "sha256": "f9f4b924af3aa4c60a8d89453f4cb4af05e65c6d80117bb8e8c0cad07774b17f",
+      "bytes": 37793
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/Logic/EliminatorObservers.olean": {
+      "sha256": "d5d9ecf78338c77c1125b32a923e63a5428b6fa01738fabe5f7eeebbcf764be5",
+      "bytes": 1000704
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/Logic/EliminatorObservers.ilean": {
+      "sha256": "704d7dede951bb84d271f4f6c9894242064060ca5fc7c8d50c81d4e77ce63bd1",
+      "bytes": 149538
+    },
+    "Mettapedia/Logic/TheoryModel/IdentityCarve.lean": {
+      "sha256": "638191661253cdcc1663ef3885e0b3fe9cf5e48278f21ca22721fd43b4bb8422",
+      "bytes": 25879
+    },
+    ".lake/build/lib/lean/Mettapedia/Logic/TheoryModel/IdentityCarve.olean": {
+      "sha256": "84bebad6a2310ef1bdb702ee079a77731cd7bdba52ad7eac58b06e0c1170ffc6",
+      "bytes": 502488
+    },
+    ".lake/build/lib/lean/Mettapedia/Logic/TheoryModel/IdentityCarve.ilean": {
+      "sha256": "c4ba2f72fc6acd00dc051aef8a01cca8762fe31a4f28a94b7a6636c900332754",
+      "bytes": 100584
+    },
+    "Mettapedia/Logic/TheoryModel/IdentityProofs.lean": {
+      "sha256": "51e361b0f822d2b06a247ca2c77b17adc532fe8bb72ab4ca853ff8e0b9531580",
+      "bytes": 30912
+    },
+    ".lake/build/lib/lean/Mettapedia/Logic/TheoryModel/IdentityProofs.olean": {
+      "sha256": "0b53246a8cc388ad9dc70de9c589af88f3c5736fed5037091e015afb95d72e0b",
+      "bytes": 879472
+    },
+    ".lake/build/lib/lean/Mettapedia/Logic/TheoryModel/IdentityProofs.ilean": {
+      "sha256": "8d1d88c503ab49ec57710ed777adef385c955868c880b68285decb547c9e3016",
+      "bytes": 134613
+    },
+    "Mettapedia/Logic/TheoryModel/Forgetting.lean": {
+      "sha256": "5193c2ccd6796da7a8cb30f0914ca13d1b2c55946f54840a04dbd58f9df3a0c8",
+      "bytes": 19141
+    },
+    ".lake/build/lib/lean/Mettapedia/Logic/TheoryModel/Forgetting.olean": {
+      "sha256": "cb430686f68d8087c9a1f54e0e4e73711eb58705b3a4039eaed88c9fc5afdee7",
+      "bytes": 250464
+    },
+    ".lake/build/lib/lean/Mettapedia/Logic/TheoryModel/Forgetting.ilean": {
+      "sha256": "e31f6b46c60840af0f01ce74657e05d6adde287c02ccbf7885490351c16c157f",
+      "bytes": 52686
+    },
+    "Mettapedia/Logic/TheoryModel/Universe.lean": {
+      "sha256": "8fc67164548076be61bd5554611ea5fe8f995f62dd2eb13da9da7e038945445d",
+      "bytes": 7637
+    },
+    ".lake/build/lib/lean/Mettapedia/Logic/TheoryModel/Universe.olean": {
+      "sha256": "18737848805716bc633bf03964058601ce50d74c21fff3b415dca693b5208852",
+      "bytes": 80112
+    },
+    ".lake/build/lib/lean/Mettapedia/Logic/TheoryModel/Universe.ilean": {
+      "sha256": "8ce41cd25c5c6d3df4621b79a705fde7087371dbca0dfe7bb271b24109a421bd",
+      "bytes": 15540
+    },
+    "Mettapedia/Logic/TheoryModel/Basic.lean": {
+      "sha256": "431410d44bc85f5ea82cd921a426b090d73c72bc2269f179dae942cb7be43e06",
+      "bytes": 15285
+    },
+    ".lake/build/lib/lean/Mettapedia/Logic/TheoryModel/Basic.olean": {
+      "sha256": "8b97201f4a9c1ecc99351e36a5607ba9ac8a75f3767465d2ee62002979922be8",
+      "bytes": 221176
+    },
+    ".lake/build/lib/lean/Mettapedia/Logic/TheoryModel/Basic.ilean": {
+      "sha256": "5f1ce7edfc1bd159ba3b93aaf765c417d62c1a14fd6979d0151005639ece3d3b",
+      "bytes": 41841
+    },
+    "Mettapedia/GSLT/Logic/TypedObservationRelation.lean": {
+      "sha256": "a66f47f197417f1b348fb89012e86d0cc181b0fe2bd18fa2b835f81356d4dc9f",
+      "bytes": 11643
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/Logic/TypedObservationRelation.olean": {
+      "sha256": "2db86385882b60ca469bfb6b755457eae7b6c4fe435db764f85ae0ad30576a89",
+      "bytes": 315304
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/Logic/TypedObservationRelation.ilean": {
+      "sha256": "0fd83355ed1886e4e134e9ca0a301e9124967c65bafa17175205507468e419d8",
+      "bytes": 27608
+    },
+    "Mettapedia/GSLT/Logic/ObserverPresheaf.lean": {
+      "sha256": "8d266f186075500ae51e471abc0f9e704b5ba9eb8c958c382a0efbc89539dddc",
+      "bytes": 30960
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/Logic/ObserverPresheaf.olean": {
+      "sha256": "2f5f2b09bc6dcc57c8e92c985063778537f2bfa2f18b4fcc1e0fd710c3da00a4",
+      "bytes": 465688
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/Logic/ObserverPresheaf.ilean": {
+      "sha256": "693ea01084eeb2635b10f0a91c388a412c9d0669888882ede281f04a9ec8ad61",
+      "bytes": 80752
+    },
+    "Mettapedia/GSLT/Logic/ObserverDetermination.lean": {
+      "sha256": "2e4e43edb0e38fc8a4650d2e131b4421acb1b03da3a448c40d392b217e653faf",
+      "bytes": 11782
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/Logic/ObserverDetermination.olean": {
+      "sha256": "40c53042f652decd8bf7989088927629405bc9fcd85d21a53ac88a80b8db752d",
+      "bytes": 98056
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/Logic/ObserverDetermination.ilean": {
+      "sha256": "7821e4091ea79c597f01c37b0a0caf8359c878dbce0513612ed81a21564d2bc6",
+      "bytes": 30215
+    },
+    "Mettapedia/GSLT/Logic/SaturatedRelativeBisimilarity.lean": {
+      "sha256": "164498ef5e7dc21ee0565184472ef0863289f0be9e983dc00cd02e3f96dc326d",
+      "bytes": 33982
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/Logic/SaturatedRelativeBisimilarity.olean": {
+      "sha256": "ce41a8e5662c0128eea94a3e1eeaf3b51d345dede0d4beb80f1c422dc081c3e5",
+      "bytes": 517416
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/Logic/SaturatedRelativeBisimilarity.ilean": {
+      "sha256": "7e2f49887f626a0f1152240a21b9ee997eea33996b5d2d87a78a1232998d4bc5",
+      "bytes": 101798
+    },
+    "Mettapedia/GSLT/Logic/AdmissibleContextCongruence.lean": {
+      "sha256": "3ecd447ad7ea00be5edb2e5fe8c8cd35b19b7d429476d89312c318d484bc853b",
+      "bytes": 26555
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/Logic/AdmissibleContextCongruence.olean": {
+      "sha256": "ea2344ecc3c859dfc835c2dd6d59adb29417784db30b3355b44ac6f93e3dfdca",
+      "bytes": 514000
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/Logic/AdmissibleContextCongruence.ilean": {
+      "sha256": "4d5d494c6fdee3ad3894a417bb08291fa532b95cc5a9dc0cf227ac1590daf418",
+      "bytes": 75373
+    },
+    "Mettapedia/GSLT/Logic/MinimalEnablingContext.lean": {
+      "sha256": "7d38cdf5ad2f0418d20ffe9e3f51ba8c982f1133aec4ecf4d3eade43e2b50e5d",
+      "bytes": 12910
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/Logic/MinimalEnablingContext.olean": {
+      "sha256": "83e2e75cf62618926ac36346d0bd2a85472e90a98ab7d4f891cc23758f6ddc33",
+      "bytes": 282168
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/Logic/MinimalEnablingContext.ilean": {
+      "sha256": "10be9c46c88ea38f5456529ef9a37e3f6bf5c3087aba5ec0100444ce49e97470",
+      "bytes": 34285
+    },
+    "Mettapedia/GSLT/Core/PredicateInvariance.lean": {
+      "sha256": "0a4786841759390eae0525d4326e5371fb8d9dc43aabb97859cf256a9cd85367",
+      "bytes": 3413
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/Core/PredicateInvariance.olean": {
+      "sha256": "d33341c892d93d60c80fcdf4ba28fd0eab981ad5ecee5878a4165fcc63481592",
+      "bytes": 24360
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/Core/PredicateInvariance.ilean": {
+      "sha256": "002cc046d594a8438dc46415fd50babd9c618ed7feae2b25a804adbd023ef598",
+      "bytes": 4104
+    },
+    "Mettapedia/CognitiveArchitecture/Agent/WorldState.lean": {
+      "sha256": "582f2aadbecb531f26c571128c6aff7b4e40f1799aadf61ba7de51aba7de286e",
+      "bytes": 7129
+    },
+    ".lake/build/lib/lean/Mettapedia/CognitiveArchitecture/Agent/WorldState.olean": {
+      "sha256": "1b2be87de47af76b5a89ed61c59f060900302cc0576bb5f0b23e49d132d95c41",
+      "bytes": 230736
+    },
+    ".lake/build/lib/lean/Mettapedia/CognitiveArchitecture/Agent/WorldState.ilean": {
+      "sha256": "cc6819f0d6b3f70c53efe8e9c77c14826ca6809daf90cc196511f2411ef1163d",
+      "bytes": 12396
+    },
+    "Mettapedia/CognitiveArchitecture/GodelClaw/ToolBroker.lean": {
+      "sha256": "0c93f8180f8a020a8062a44f089675afa4a8f377c5b973caa9a8fbd442eb4324",
+      "bytes": 4994
+    },
+    ".lake/build/lib/lean/Mettapedia/CognitiveArchitecture/GodelClaw/ToolBroker.olean": {
+      "sha256": "f8cb9ba9144b72939f4fa5d69aa8a27696850ce736f82f39cc1a34a077c9a455",
+      "bytes": 52136
+    },
+    ".lake/build/lib/lean/Mettapedia/CognitiveArchitecture/GodelClaw/ToolBroker.ilean": {
+      "sha256": "0450556f28abd7abff542f900ae3736cad996b59196b4c045d8cb14b01efde9b",
+      "bytes": 15732
+    },
+    "Mettapedia/CognitiveArchitecture/GodelClaw/GateChain.lean": {
+      "sha256": "fd37d253936a75469ba0f4a687c507fdd14801e129ded58dedce45d14cef4bb1",
+      "bytes": 2801
+    },
+    ".lake/build/lib/lean/Mettapedia/CognitiveArchitecture/GodelClaw/GateChain.olean": {
+      "sha256": "abc06a4f1b4499d8bdfec359c46e3a50df67365c14a57ff0f7caf8b136b04333",
+      "bytes": 234544
+    },
+    ".lake/build/lib/lean/Mettapedia/CognitiveArchitecture/GodelClaw/GateChain.ilean": {
+      "sha256": "cfec1f441bc5726f061cc913b850e21ad2576723b1d1ea9ec88fe8b260a49c23",
+      "bytes": 8498
+    },
+    "Mettapedia/CognitiveArchitecture/GodelClaw/PolicyKernel.lean": {
+      "sha256": "52177827fa76de00551d2482b66bdbbd5ee4bdd835dfa3db25402a8986eca976",
+      "bytes": 5386
+    },
+    ".lake/build/lib/lean/Mettapedia/CognitiveArchitecture/GodelClaw/PolicyKernel.olean": {
+      "sha256": "5e040c29d67dac2620e242ee087cb65bc2dd12f63bd2d0a3bcc561419015467a",
+      "bytes": 549080
+    },
+    ".lake/build/lib/lean/Mettapedia/CognitiveArchitecture/GodelClaw/PolicyKernel.ilean": {
+      "sha256": "3f7f34906d4a6a80f18f632da99423b5431d94c774f62fd8026fc7d47b822c0f",
+      "bytes": 33618
+    },
+    "Mettapedia/CognitiveArchitecture/Agent/EffectBrokerNoninterference.lean": {
+      "sha256": "7c75aa29d2c05605ae19b3adb28ecaf5ff2e4783ef9f8ba628799a385e0ddd16",
+      "bytes": 3537
+    },
+    ".lake/build/lib/lean/Mettapedia/CognitiveArchitecture/Agent/EffectBrokerNoninterference.olean": {
+      "sha256": "0558bc3e0793b8e19885d29b4e9e591da7625c2aeae0a070bbc7693291a88f2c",
+      "bytes": 179264
+    },
+    ".lake/build/lib/lean/Mettapedia/CognitiveArchitecture/Agent/EffectBrokerNoninterference.ilean": {
+      "sha256": "3f5a4d1f8ac773845e33e7af2ec3f4ece259d76c15afc2fd5092ef297fc59407",
+      "bytes": 12399
+    },
+    "Mettapedia/CognitiveArchitecture/Agent/EffectReceiptProjection.lean": {
+      "sha256": "c29ac8126e983187718c0ff172bc54711871bd600a0ddfcd37ecd4102ac41a98",
+      "bytes": 4996
+    },
+    ".lake/build/lib/lean/Mettapedia/CognitiveArchitecture/Agent/EffectReceiptProjection.olean": {
+      "sha256": "517d397eed2b4a1dbd4a7554cf23178ad7816b98a6ccefcfafbb981e0daf89a9",
+      "bytes": 323744
+    },
+    ".lake/build/lib/lean/Mettapedia/CognitiveArchitecture/Agent/EffectReceiptProjection.ilean": {
+      "sha256": "da2e7f691eb2873964400689a15dfd73e51ccf44b47e2659eeb61cdd82431238",
+      "bytes": 23550
+    },
+    "Mettapedia/CognitiveArchitecture/Agent/ContextAttention.lean": {
+      "sha256": "09a5b80304df401cbe4de4ac63118e0960694facb1307c129a9905837d6955d4",
+      "bytes": 10913
+    },
+    ".lake/build/lib/lean/Mettapedia/CognitiveArchitecture/Agent/ContextAttention.olean": {
+      "sha256": "e91aa703d211d4126c106bcd225e79f1a7c5a5876014a572ed79d01067beec7a",
+      "bytes": 711168
+    },
+    ".lake/build/lib/lean/Mettapedia/CognitiveArchitecture/Agent/ContextAttention.ilean": {
+      "sha256": "f10ee45c53f64deb064b818e1a0e3459480d65b55a698b028961d8dd19d30e2e",
+      "bytes": 46876
+    },
+    "Mettapedia/CognitiveArchitecture/Agent/ContextEpoch.lean": {
+      "sha256": "fa0902311e5dde2160aa26d1c5f62b23a036fb87cb6b2c2b632b152155b93263",
+      "bytes": 9477
+    },
+    ".lake/build/lib/lean/Mettapedia/CognitiveArchitecture/Agent/ContextEpoch.olean": {
+      "sha256": "61e88b74c083f8536e198f4e440228d8e06e5c700bb4141fb9011794f341e53f",
+      "bytes": 847296
+    },
+    ".lake/build/lib/lean/Mettapedia/CognitiveArchitecture/Agent/ContextEpoch.ilean": {
+      "sha256": "3d83a007b4bc9fe38b7ca808f580ca1d4ae6db618acc038eca8546234ffbb80b",
+      "bytes": 27599
+    },
+    "Mettapedia/GSLT/Core/AtomicSnapshotTransaction.lean": {
+      "sha256": "4395bd2a7fc745ce9de74d41e77890159898793d50e97e541db53aeb3771b22a",
+      "bytes": 28039
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/Core/AtomicSnapshotTransaction.olean": {
+      "sha256": "9a11368641200b27678b56a3ce53acc960e68cecd8bd2d4f9d72ecb551d3ecca",
+      "bytes": 913352
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/Core/AtomicSnapshotTransaction.ilean": {
+      "sha256": "ff2a29c3c064f20c0171966cd78d4a5ec2dac787f85a3ad32520b5db5ce607f9",
+      "bytes": 71570
+    },
+    "Mettapedia/GSLT/Core/ResourceAwareControl.lean": {
+      "sha256": "685bd1eff9d947a119aba2d9787c74d3b5d6ca5f09d33d97d2f6c73d3755a89b",
+      "bytes": 24815
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/Core/ResourceAwareControl.olean": {
+      "sha256": "4be5b2dbb87aa487f6158a92dc27054ccc25cc4aa55fdb172a88dc21494c7974",
+      "bytes": 903264
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/Core/ResourceAwareControl.ilean": {
+      "sha256": "7ad5d1b9fd0922ea492ff6a5851abceb6eeb74e4b5eb90b96f6b5a00f824e39e",
+      "bytes": 79502
+    },
+    "Mettapedia/GSLT/Dynamics/IndexedEventValuation.lean": {
+      "sha256": "86caf2439e1cc2f1ac0385ee9924f9829b62de429bd25ebfaf251db0afe41f5f",
+      "bytes": 10982
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/Dynamics/IndexedEventValuation.olean": {
+      "sha256": "5f5d3a172975a50780bd19545883b353d64e8ea8b5aa99d57ce5b6cadfebb53a",
+      "bytes": 397360
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/Dynamics/IndexedEventValuation.ilean": {
+      "sha256": "83c429e8a9c065d01becbf9eb8c312aad5ceb7b2a3a08ebce71443f5d9ba2b2b",
+      "bytes": 33297
+    },
+    "Mettapedia/GSLT/Core/Composition.lean": {
+      "sha256": "c0274802f576ec05b2cd89102e3ac14e0c44ed77f9a5e1c650c44a3d37478f51",
+      "bytes": 74325
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/Core/Composition.olean": {
+      "sha256": "2afde06f9c2330c3a72b5164962a785271e9f300ff984bd91c07895350af2692",
+      "bytes": 2102056
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/Core/Composition.ilean": {
+      "sha256": "5ee7d240ea6e57626af1bf620e0a9c29ec52a1cb7df78f207ebb43a822b9d466",
+      "bytes": 160935
+    },
+    "Mettapedia/GSLT/Core/ObservationControlContract.lean": {
+      "sha256": "6266df2a7f97ddebda6141935451420ef93f4abf8d33e9e8cc0ed231d54e49f5",
+      "bytes": 20304
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/Core/ObservationControlContract.olean": {
+      "sha256": "97fd522b2ebc9c34ed6a6b03036072eb74382dbb08339398d627b50b99283a80",
+      "bytes": 482176
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/Core/ObservationControlContract.ilean": {
+      "sha256": "f0f47e86f8cd804bb34c27fcb37b2647bb7ef8453a971d606296247febcf5a01",
+      "bytes": 82999
+    },
+    "Mettapedia/GSLT/Core/ObservationIndexedPruning.lean": {
+      "sha256": "8ea28dd51e12e7f0a2b0d47088b457fc4e1d5f8ee5c93713de5da0592d246a87",
+      "bytes": 15323
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/Core/ObservationIndexedPruning.olean": {
+      "sha256": "43c7a88b5a93ba93233cd89ab8b2becd0630be72f0a84e236b49639c393cfb92",
+      "bytes": 605456
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/Core/ObservationIndexedPruning.ilean": {
+      "sha256": "cc10c8f9a425b7d4c067f6a5c22aabf3e3f20b367bfaab1d567110063edb54cd",
+      "bytes": 49117
+    },
+    "Mettapedia/GSLT/Core/ObservationDemandControl.lean": {
+      "sha256": "e1994aebffeedffc40d647ff765dc374f57c19020cb826d95fb04b6cf0af2667",
+      "bytes": 12105
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/Core/ObservationDemandControl.olean": {
+      "sha256": "8ba47d808fa45d2a99f3bfd98357838c17455098a8d6b97f54d731ac7e12c5a1",
+      "bytes": 710696
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/Core/ObservationDemandControl.ilean": {
+      "sha256": "236a672d5b5d4d36e160571c8f741a09f9ba079b71269c7fb0c836748a76e003",
+      "bytes": 35411
+    },
+    "Mettapedia/GSLT/Core/GivenClauseLoop.lean": {
+      "sha256": "3eaeeee0a3c1e39a1ce0cdfcbdb38524a3bd63197e2f13821d1b2ff0b7290213",
+      "bytes": 16370
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/Core/GivenClauseLoop.olean": {
+      "sha256": "49a7daf67fd3ec9f298f78022064dcadef6b61a45c9ce9dd71f0c2dcc8761bdf",
+      "bytes": 552216
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/Core/GivenClauseLoop.ilean": {
+      "sha256": "0f60a1b1bc1506dcfa00f65c84fa667e3f06085179f2ce640ee9741d430f40d3",
+      "bytes": 41967
+    },
+    "Mettapedia/GSLT/Core/AgePrioritySchedule.lean": {
+      "sha256": "4ecb701a449df9b8f51962ca5b396e42fe04f2546a8ba2de5fd1bc506c77ebbd",
+      "bytes": 9411
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/Core/AgePrioritySchedule.olean": {
+      "sha256": "9dbaa23af700a01a057c2ce8b68d52bae2ed3d73cba44936c7f02225e465dd17",
+      "bytes": 228104
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/Core/AgePrioritySchedule.ilean": {
+      "sha256": "6c1c6ecf713b3b5e6f0b9d1c21db4b5e4701d6adc4b5e5472566f379f001af19",
+      "bytes": 29593
+    },
+    "Mettapedia/GSLT/Core/AgeProtectedSchedule.lean": {
+      "sha256": "13e4e353f38dff7baa16242d7a4b6a4697622b4ab43acb15da305143733de643",
+      "bytes": 8660
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/Core/AgeProtectedSchedule.olean": {
+      "sha256": "f4193bf9c06281870fecb69b8cb3e0f2658a939d50e82350954e487c99c74780",
+      "bytes": 137792
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/Core/AgeProtectedSchedule.ilean": {
+      "sha256": "b0feea8d68962e1cad643ee5e19b9f0c7099e3a1237c95534bdc06f7f0f846a8",
+      "bytes": 22924
+    },
+    "Mettapedia/GSLT/Core/WeightedOccurrenceControl.lean": {
+      "sha256": "281641d25f96efb5eec889f42d9bd6b6ae61a6e1bdf18b84cd601c8eba5758a0",
+      "bytes": 61579
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/Core/WeightedOccurrenceControl.olean": {
+      "sha256": "970918cb0185593551df6801a43a5c7ee297a7f20683aafe406bc7a4ef48f533",
+      "bytes": 1683328
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/Core/WeightedOccurrenceControl.ilean": {
+      "sha256": "f8134c72d6c86926f47749c15fbd4fdf9e61fd937c6a486bb8fcfc286bd66581",
+      "bytes": 211616
+    },
+    "Mettapedia/GSLT/Dynamics/CollapseAlgebra.lean": {
+      "sha256": "471f561d3f0a7bf5116679466a2c391e57fd5db6ac2b1638c31c873240acd4a6",
+      "bytes": 15617
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/Dynamics/CollapseAlgebra.olean": {
+      "sha256": "9dd66e0eebe0a743e463beb376fc5af4ab4f7e4c6da5427dcf37950280b378b4",
+      "bytes": 409024
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/Dynamics/CollapseAlgebra.ilean": {
+      "sha256": "6a7d6eebc50864f1158ea38a2d966f2098c21d65e158c29bba892c55690d58cd",
+      "bytes": 42131
+    },
+    "Mettapedia/GSLT/Dynamics/UnfoldingTraversal.lean": {
+      "sha256": "1ee5ee34af5864d81887e7ff23b0f274d28d4c6fa88e88cab789e7a78f4da1a6",
+      "bytes": 10474
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/Dynamics/UnfoldingTraversal.olean": {
+      "sha256": "dbf64c1b53848ccc5abd80d008cf4931358c53e7f53c2658a0f9b19e10ba2118",
+      "bytes": 465272
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/Dynamics/UnfoldingTraversal.ilean": {
+      "sha256": "9d7ff27eb05adfd6284de0004ef12e29bc286540772c2d20ec300a1988a40dc3",
+      "bytes": 23743
+    },
+    "Mettapedia/GSLT/Core/InferenceControl.lean": {
+      "sha256": "309329fbb67ac6cdd66233f645bd1cfe167a1986ab99cb210f008ef583c751d7",
+      "bytes": 99648
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/Core/InferenceControl.olean": {
+      "sha256": "3024b485676168a98174c4b46eb0263e731e5ca94dc99c97d445dd62d341d0b7",
+      "bytes": 2285808
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/Core/InferenceControl.ilean": {
+      "sha256": "97365c1b4050f313a5c96903b321d5b91f58d4403427db21f3a559ca900bbad4",
+      "bytes": 281263
+    },
+    "Mettapedia/Machines/SnapshotBatch.lean": {
+      "sha256": "e90e025c752f0b9556ffde28543ccacfbb25319f41ecfff83beef85cbb8455c4",
+      "bytes": 13910
+    },
+    ".lake/build/lib/lean/Mettapedia/Machines/SnapshotBatch.olean": {
+      "sha256": "2a8490cc2d6ed889592224c37243792af1334011550176bf79c8d0dcbb292f25",
+      "bytes": 428536
+    },
+    ".lake/build/lib/lean/Mettapedia/Machines/SnapshotBatch.ilean": {
+      "sha256": "8fa7eb0044a8c90b12072fce91694a0b52ffd5734afccd4bb545e16f40354642",
+      "bytes": 34497
+    },
+    "Mettapedia/Machines/OccurrenceCone.lean": {
+      "sha256": "620b07db08f0f720dacf890497cba3eff7d1e9c8a9d9c9f0397c86110ec4557e",
+      "bytes": 5658
+    },
+    ".lake/build/lib/lean/Mettapedia/Machines/OccurrenceCone.olean": {
+      "sha256": "177035e44f55f4ec4e92a21ac93def4158200ce0ddb28d541c62bc354a441f28",
+      "bytes": 81008
+    },
+    ".lake/build/lib/lean/Mettapedia/Machines/OccurrenceCone.ilean": {
+      "sha256": "dbfa180391b7dc0a8b025d086fda17e88e35f05b66880cd1ca8ec66459087c6a",
+      "bytes": 14601
+    },
+    "Mettapedia/Machines/OccurrenceMachine.lean": {
+      "sha256": "c17ad9461e9c91b27c82717ecfbd6fd26c930badd50e453eec11abfba3b59baa",
+      "bytes": 30181
+    },
+    ".lake/build/lib/lean/Mettapedia/Machines/OccurrenceMachine.olean": {
+      "sha256": "88fd4874bf75915c3180e060652ece1aa8778ed136339c93f47e54d992a2d609",
+      "bytes": 1018288
+    },
+    ".lake/build/lib/lean/Mettapedia/Machines/OccurrenceMachine.ilean": {
+      "sha256": "b02cf2f1023cd8bb5ec0166b7d55a722ff5c453dcda034dee6b34cd3df7094ee",
+      "bytes": 74145
+    },
+    "Mettapedia/Machines/MachineRefinement.lean": {
+      "sha256": "246f844ca20deb840f0cf83f3140f1125fbe6e2e79ef7a60b17b2c48b4ab8a89",
+      "bytes": 6112
+    },
+    ".lake/build/lib/lean/Mettapedia/Machines/MachineRefinement.olean": {
+      "sha256": "591114f4d05e9b5bdf966952bdde2b665149c0f64de5ffdbe2ea1fa32e584fc1",
+      "bytes": 377376
+    },
+    ".lake/build/lib/lean/Mettapedia/Machines/MachineRefinement.ilean": {
+      "sha256": "7264a6e40ecb0b6d80a0ea4970e8df2d7b60680c3d8521e87c46f03676199c31",
+      "bytes": 17023
+    },
+    "Mettapedia/Machines/MachineSubstrate.lean": {
+      "sha256": "e3c7b25e92fe596c86e1a94044cf5e226e861426179847d677a15719a0f35ed4",
+      "bytes": 5007
+    },
+    ".lake/build/lib/lean/Mettapedia/Machines/MachineSubstrate.olean": {
+      "sha256": "c05009aadacb79f2e2c6f1201f8d2e29ac4fbaf42e63e0565205e574a5f61ee6",
+      "bytes": 117712
+    },
+    ".lake/build/lib/lean/Mettapedia/Machines/MachineSubstrate.ilean": {
+      "sha256": "0dc516960f0cd85080f6025263622dad0a95bd67751be58aaedae2e8853e40a8",
+      "bytes": 12206
+    },
+    "Mettapedia/Machines/FunctionalCorrespondence.lean": {
+      "sha256": "c1cce22499634ffb7a5a1806584ca465b02ab28bbbccbe223897973a03f61a0e",
+      "bytes": 11992
+    },
+    ".lake/build/lib/lean/Mettapedia/Machines/FunctionalCorrespondence.olean": {
+      "sha256": "e969b02c57a10b9486cfc3bb2f4d841f97772d38dfa17d9bfbbe55ac015441de",
+      "bytes": 879648
+    },
+    ".lake/build/lib/lean/Mettapedia/Machines/FunctionalCorrespondence.ilean": {
+      "sha256": "b837360d69ed06552ad922b71f669260252dfd7278f7f4ca202118296041cba7",
+      "bytes": 33396
+    },
+    "Mettapedia/Machines/ConeDuality.lean": {
+      "sha256": "763884a6c1ecd53a16851ebfcc364f2aca2a76e12721bb649e6537732a178d00",
+      "bytes": 9120
+    },
+    ".lake/build/lib/lean/Mettapedia/Machines/ConeDuality.olean": {
+      "sha256": "3aaeef79305022a69fd14e9a079c3e8ddc85eb3e9b3b673dcb01b3a564a1830e",
+      "bytes": 119312
+    },
+    ".lake/build/lib/lean/Mettapedia/Machines/ConeDuality.ilean": {
+      "sha256": "af062b4f2741881adeba1f3c9f3315e9781f8a894856061058a7883e4bc2be9b",
+      "bytes": 14557
+    },
+    "Mettapedia/GSLT/Core/BranchingTemporal.lean": {
+      "sha256": "df00a7efb2eeb3cb8f38ae664e34c31270ca89627a6eaf2c4effde6b48c5f5d5",
+      "bytes": 41913
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/Core/BranchingTemporal.olean": {
+      "sha256": "179a85d9244c5f02e41db207a09082ff8399b56c66c3489acebc76f4f2bb8791",
+      "bytes": 1702120
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/Core/BranchingTemporal.ilean": {
+      "sha256": "82dc0b3c1a196ca96783b019687cbe58a61d7ef6ef37a56adaa7366cd2d9bb28",
+      "bytes": 122224
+    },
+    "Mettapedia/Algebra/WorkSpan.lean": {
+      "sha256": "c521ef234690d28a75c4fa18085f1507ae9b8560700faa84b27a42ee34a5f694",
+      "bytes": 11914
+    },
+    ".lake/build/lib/lean/Mettapedia/Algebra/WorkSpan.olean": {
+      "sha256": "e01e1d5fa37f2d2833bc15eed20812a4677be28892dc154ffb7399a84817611d",
+      "bytes": 390008
+    },
+    ".lake/build/lib/lean/Mettapedia/Algebra/WorkSpan.ilean": {
+      "sha256": "0d5723f6b0968bb33ee94c1df9c66ab3d59ece88e70342bbbf0d2fa2a626f60c",
+      "bytes": 35237
+    },
+    "Mettapedia/CognitiveArchitecture/Consciousness/TraceAndImplementation.lean": {
+      "sha256": "066df49e4ab26d2dcf55625d0b9bfcda7bf1857830a1934de1b4d9a0f8ba66d1",
+      "bytes": 26016
+    },
+    ".lake/build/lib/lean/Mettapedia/CognitiveArchitecture/Consciousness/TraceAndImplementation.olean": {
+      "sha256": "35c431749888ca72d6e02260a40b94a6b958e939d541d9a1a58c2926eacbb6ae",
+      "bytes": 274192
+    },
+    ".lake/build/lib/lean/Mettapedia/CognitiveArchitecture/Consciousness/TraceAndImplementation.ilean": {
+      "sha256": "d7321f0f0d43f3105963782700ae5bf09b24d38ab43f8742e1203872556810b5",
+      "bytes": 128624
+    },
+    "Mettapedia/CategoryTheory/LocalSections.lean": {
+      "sha256": "5848cf227ce5b5fd4ace37aa0dbd6798a3c7c031d3a9a86d51abd6ba801489c9",
+      "bytes": 13369
+    },
+    ".lake/build/lib/lean/Mettapedia/CategoryTheory/LocalSections.olean": {
+      "sha256": "ea2d87566d45ccee8d59f43fc10d7ef32b921d8e486e762459c5bc42209b5273",
+      "bytes": 259728
+    },
+    ".lake/build/lib/lean/Mettapedia/CategoryTheory/LocalSections.ilean": {
+      "sha256": "5d35b5e626d6b98a78c22c2dd9574560f0739ced972244793a36d959e9881a1c",
+      "bytes": 40202
+    },
+    "Mettapedia/GSLT/Dynamics/ScriptedBackup.lean": {
+      "sha256": "288ae76b38c8b9204993f1aa0f1aa56b4dd1235bb5900aaf91268b78fb2d14c7",
+      "bytes": 17352
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/Dynamics/ScriptedBackup.olean": {
+      "sha256": "f3d36ac31d3ddb55eb96960a4c0ede5f8ed7b518d4756bdb8d10b62b47c243da",
+      "bytes": 759680
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/Dynamics/ScriptedBackup.ilean": {
+      "sha256": "bf40d65f1dab164c4756afb93607d6e39fe4b9077877e2e250a71f93d88a1741",
+      "bytes": 48613
+    },
+    "Mettapedia/GSLT/Core/RelationPresentation.lean": {
+      "sha256": "a58aea6b4465ee1554e14f24372d2b91354426e291e7a3f6a2eb00ff026fe058",
+      "bytes": 7356
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/Core/RelationPresentation.olean": {
+      "sha256": "379cc0df296392ef9f1a9a252ad0abf1f85f2cdeb6b2f608e35e49de7dbab357",
+      "bytes": 150616
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/Core/RelationPresentation.ilean": {
+      "sha256": "9b208e343539fe9876ff0d06752c8cd4e5e00106ff53781c84f5bad9c1693784",
+      "bytes": 23716
+    },
+    "Mettapedia/GSLT/Core/LooseRelationEquipment.lean": {
+      "sha256": "cf14974314cb2e516f86c871ce657b26986e7892a5de8293d22e29bb40bdc331",
+      "bytes": 19293
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/Core/LooseRelationEquipment.olean": {
+      "sha256": "97a9fe8dbe8d8278aecb4ce52a235fca03f3135aa3530bfe53cae1ef0c0867bb",
+      "bytes": 676728
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/Core/LooseRelationEquipment.ilean": {
+      "sha256": "85ae72b95a3a0021993ee3e3e9c48edc4f8fcdb581776d8c82b6f51e12437340",
+      "bytes": 45564
+    },
+    "Mettapedia/GSLT/Causality/Hierarchy.lean": {
+      "sha256": "2747c4e902ca9275ba3f7ba04fed17de7e409986cc0f3fe4e646012f8cb18b49",
+      "bytes": 44232
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/Causality/Hierarchy.olean": {
+      "sha256": "e47cddfb103f900e7833115e89bb015d441d8234b9ec10ed4a8758efe699c19f",
+      "bytes": 1086544
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/Causality/Hierarchy.ilean": {
+      "sha256": "a6586dabceebdfbb6838ada0f43337f1a3fef35c6286b731a7bf9d311ba00405",
+      "bytes": 150040
+    },
+    "Mettapedia/GSLT/Distinction/Isometry.lean": {
+      "sha256": "f8b769f5d3c6fbc1b1bc5ca55bd67dbcb5b36fae88b1b37213d2fb9ebc7325b8",
+      "bytes": 17045
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/Distinction/Isometry.olean": {
+      "sha256": "35f65cda899957a0bab0c9c855e4bd00ffc8e1814d1ccadbb637711b04d6febe",
+      "bytes": 646216
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/Distinction/Isometry.ilean": {
+      "sha256": "fc022534043bf1b539fdc8efc3a052a373b7be4ecf97597a8c1bd3a04e8f0435",
+      "bytes": 51486
+    },
+    "Mettapedia/GSLT/Core/IndexedOperational.lean": {
+      "sha256": "0b033f6ea07c8edb138b249368aba69426cfc94f40fc6740347e1c990049fc6b",
+      "bytes": 26892
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/Core/IndexedOperational.olean": {
+      "sha256": "dd9faa422d6ab779d62013c685faf14c03f7d3d4b88833953a80e971ff025b4f",
+      "bytes": 872528
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/Core/IndexedOperational.ilean": {
+      "sha256": "345d392ce1a5ba407c9433b4689f2b236789008e338df92dd5318b352edcd683",
+      "bytes": 77686
+    },
+    "Mettapedia/GSLT/Core/ClosureCriteria.lean": {
+      "sha256": "07d67bfd6e2f6aa95cdee6aa5467baff234704bd351a4e3eaf2097189781a8d1",
+      "bytes": 23795
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/Core/ClosureCriteria.olean": {
+      "sha256": "ccbd9092642ad5777dea7069e0bb0bf846a416de88c3d09125bed201b642ad17",
+      "bytes": 878104
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/Core/ClosureCriteria.ilean": {
+      "sha256": "c3758739164fd53786cb8bae148468fdcba691e4f67f24b3b451aad560a29ba2",
+      "bytes": 77510
+    },
+    "Mettapedia/GSLT/Distinction/RouteGrades.lean": {
+      "sha256": "e9f3bf6ae2833f89a0fbd78ed0431e905ba14ba1d599f1799d21d0d54f4895cf",
+      "bytes": 18696
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/Distinction/RouteGrades.olean": {
+      "sha256": "fa0e03561d7cfccebcbe522403a9ec7bff484d7ac71ac5ac1802b8172d602042",
+      "bytes": 645976
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/Distinction/RouteGrades.ilean": {
+      "sha256": "2ec42fb55026d61dc7f6a72928c5b727a98f9781738b0606be7d4709f2bf8e26",
+      "bytes": 49644
+    },
+    "Mettapedia/Cybernetics/DistinctionCalculus/PreservationGrade.lean": {
+      "sha256": "0e088342553e41137155e2a97522f2dd9fe25dfd3b144973fc2041893ad45454",
+      "bytes": 6867
+    },
+    ".lake/build/lib/lean/Mettapedia/Cybernetics/DistinctionCalculus/PreservationGrade.olean": {
+      "sha256": "0c00fd241a44ca1784f1634d0fe4c7f4de15ed3baaa7ffcdee06979fc12273b0",
+      "bytes": 187248
+    },
+    ".lake/build/lib/lean/Mettapedia/Cybernetics/DistinctionCalculus/PreservationGrade.ilean": {
+      "sha256": "22196d1f51001a2a9c3502a2560edbf3ee1dee945f4177e4f9148834ff248e00",
+      "bytes": 22092
+    },
+    "Mettapedia/Cybernetics/DistinctionCalculus/Basic.lean": {
+      "sha256": "c1f9e613fb396cc1cf0024ac7c2cb411537e1f8e9b71c25deb66d2b8c97470a2",
+      "bytes": 6783
+    },
+    ".lake/build/lib/lean/Mettapedia/Cybernetics/DistinctionCalculus/Basic.olean": {
+      "sha256": "cfeca3bbb5c823eae8026714ac3c4bf52fc23a445b1151304605679423942da0",
+      "bytes": 474272
+    },
+    ".lake/build/lib/lean/Mettapedia/Cybernetics/DistinctionCalculus/Basic.ilean": {
+      "sha256": "2ac2f86345716440bff4e97aa14b846b76e4602dbd491d4554334645236dd3f9",
+      "bytes": 22902
+    },
+    "Mettapedia/GSLT/Distinction/BehaviouralMetric.lean": {
+      "sha256": "f552c3482b62f075c847fca5b131efa0f3d63b740c74fcc538cf6313bfae71d8",
+      "bytes": 48660
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/Distinction/BehaviouralMetric.olean": {
+      "sha256": "6d0ddcdec9920b8634aadcae600ea4f40977343fbd88568270608390c84fb958",
+      "bytes": 1364568
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/Distinction/BehaviouralMetric.ilean": {
+      "sha256": "2bd19326d6db3c6d2b01baefd1a4a637e4204275d0b5c92224fcd71741469e36",
+      "bytes": 132541
+    },
+    "Mettapedia/GSLT/Distinction/GradedCongruence.lean": {
+      "sha256": "e2eebe9e7ccbc0f3d780ac19ab2518a639e1908199ae86ac9f2b8fc2b343a856",
+      "bytes": 25592
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/Distinction/GradedCongruence.olean": {
+      "sha256": "dcb90ed7fe9b64c5ccafa8bea3e5cd60056e6150b10798cc2ffef163560055db",
+      "bytes": 791176
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/Distinction/GradedCongruence.ilean": {
+      "sha256": "7e43c36c9d4adb2a0bad2b88a418a92d8233fd6e4beb9274e2cacef7cf175571",
+      "bytes": 73565
+    },
+    "Mettapedia/Cybernetics/DistinctionCalculus/GradedCongruence.lean": {
+      "sha256": "2d5c249f3393c0db2825b0be1dd126552245cb37e6f18ab7cc2788408e14f693",
+      "bytes": 33106
+    },
+    ".lake/build/lib/lean/Mettapedia/Cybernetics/DistinctionCalculus/GradedCongruence.olean": {
+      "sha256": "85550e0082cd292a6c64d9a34fff2495948a9c3fbf58864d50b1482deeb85215",
+      "bytes": 1002008
+    },
+    ".lake/build/lib/lean/Mettapedia/Cybernetics/DistinctionCalculus/GradedCongruence.ilean": {
+      "sha256": "917e20da5f2bfe21587d59a3726922234c5087f62c2f7a0f4336eb8cf3c93620",
+      "bytes": 117941
+    },
+    "Mettapedia/Cybernetics/DistinctionCalculus/Ledger.lean": {
+      "sha256": "43e70c93340ff3ca01ce6dafda79003885c230ad275d00a74662f23bb6174305",
+      "bytes": 38364
+    },
+    ".lake/build/lib/lean/Mettapedia/Cybernetics/DistinctionCalculus/Ledger.olean": {
+      "sha256": "07400fb5614cfc24068ad21ae747e45fc4e76cf25c6e79c071ba42c4c7327760",
+      "bytes": 1174496
+    },
+    ".lake/build/lib/lean/Mettapedia/Cybernetics/DistinctionCalculus/Ledger.ilean": {
+      "sha256": "49ceeee119aa69e271ff38196165e84fa647c5fda1cbe1526501226d0119b4f8",
+      "bytes": 124778
+    },
+    "Mettapedia/Cybernetics/DistinctionCalculus/Weighted.lean": {
+      "sha256": "81bb3c8d0089e885f72002ab02647ef650af36b3c48423a9ddd3b1f4f15b6cba",
+      "bytes": 6767
+    },
+    ".lake/build/lib/lean/Mettapedia/Cybernetics/DistinctionCalculus/Weighted.olean": {
+      "sha256": "9018816d21d642faa87371fe36d26b2f26ec200634f3be430042b2118ef0786e",
+      "bytes": 373472
+    },
+    ".lake/build/lib/lean/Mettapedia/Cybernetics/DistinctionCalculus/Weighted.ilean": {
+      "sha256": "094fd71dba65a8fbf76555059b61800c1f3524bd33f72ff50fc69bf80551a141",
+      "bytes": 27106
+    },
+    "Mettapedia/Cybernetics/DistinctionCalculus/Completeness.lean": {
+      "sha256": "9fffeb335eb6d9e734fef8f01979e66e423eb6279f7d4efa719830403497b0de",
+      "bytes": 26460
+    },
+    ".lake/build/lib/lean/Mettapedia/Cybernetics/DistinctionCalculus/Completeness.olean": {
+      "sha256": "510e74fad5a9df1c039a9389aed58ebeaa3778b915c61f2cc5e20efa60e504be",
+      "bytes": 1361736
+    },
+    ".lake/build/lib/lean/Mettapedia/Cybernetics/DistinctionCalculus/Completeness.ilean": {
+      "sha256": "ae8e1f156bd3a015a844f69c5049cd340a73660b3487257e3ec9d56d51067450",
+      "bytes": 99485
+    },
+    "Mettapedia/Cybernetics/DistinctionCalculus/Finite.lean": {
+      "sha256": "67f0edd62be858bf62a09162a9f72b64501e8db83a6a31475a7cb720ffe35da3",
+      "bytes": 6020
+    },
+    ".lake/build/lib/lean/Mettapedia/Cybernetics/DistinctionCalculus/Finite.olean": {
+      "sha256": "d3628c4d5b0e8f81d8dcba2f447da37b6260d6d9aa1662f806310039e1a73571",
+      "bytes": 281808
+    },
+    ".lake/build/lib/lean/Mettapedia/Cybernetics/DistinctionCalculus/Finite.ilean": {
+      "sha256": "7959e0d0cd69b3864f3829d7ea24c5066995e5850329eb4ba0b6b19dc6c99f0b",
+      "bytes": 22402
+    },
+    "Mettapedia/Cybernetics/DistinctionCalculus/ProofSystem.lean": {
+      "sha256": "bac55feed562e3482e9f2ce1c1bd9076d172313188141007fb15fbb95f67f77a",
+      "bytes": 8730
+    },
+    ".lake/build/lib/lean/Mettapedia/Cybernetics/DistinctionCalculus/ProofSystem.olean": {
+      "sha256": "e43969ce6a668277e33436e972d1a2dffa9cb20da848b543cc6db0010beebd40",
+      "bytes": 721472
+    },
+    ".lake/build/lib/lean/Mettapedia/Cybernetics/DistinctionCalculus/ProofSystem.ilean": {
+      "sha256": "a3538d7e5cfaa7b9655be16a7ac563d8bf7464f773d958ea50d9a3d483e3768e",
+      "bytes": 29675
+    },
+    "Mettapedia/GSLT/Core/ImplementationRecoding.lean": {
+      "sha256": "ed4e3a9a3b8b823361e434572d80ed21288a358660fe113ccf40250810c7232c",
+      "bytes": 2709
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/Core/ImplementationRecoding.olean": {
+      "sha256": "f27d7eda901d373e7441d617af040081fd21c28dd4d553634f8ef2804732e327",
+      "bytes": 49000
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/Core/ImplementationRecoding.ilean": {
+      "sha256": "3be25650ae5ae22369ba0d0768f0fbf9642392c6ffb16a39a1bc98edcc3465d2",
+      "bytes": 6505
+    },
+    "Mettapedia/GSLT/Core/SemanticImplementation.lean": {
+      "sha256": "3850b26ea5e9bcd246adfd33f9d93f6baa030fc2f3c6b6b294b2fba22bb5fe14",
+      "bytes": 25749
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/Core/SemanticImplementation.olean": {
+      "sha256": "238b1cb8847f920fef9a196b176ad3e984222d08a4acd86c59138469f12399a0",
+      "bytes": 551080
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/Core/SemanticImplementation.ilean": {
+      "sha256": "f786c010665a8c5e9618e8a1da4d53e0724ea0bc26f7dbb802df646b4f27dae5",
+      "bytes": 86753
+    },
+    "Mettapedia/GSLT/LanguageDef/BindingSignatureReificationControls.lean": {
+      "sha256": "98ad5464e398111acfb6a1106ce3e84381e13e66c75928f7de5cd9fa2ae603d5",
+      "bytes": 9733
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/LanguageDef/BindingSignatureReificationControls.olean": {
+      "sha256": "f3355e3a071b5feeb8b713b76aa0c4471cd61c727f7875372661d6a9093bdab2",
+      "bytes": 1263880
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/LanguageDef/BindingSignatureReificationControls.ilean": {
+      "sha256": "10c35bf9ce42b676453edfa0857b8de0873964a21857625336ec03188a11fb42",
+      "bytes": 78170
+    },
+    "Mettapedia/GSLT/LanguageDef/BindingSignatureNotation.lean": {
+      "sha256": "63406ad473e9a2468b68ba85cb5b8fea2edb5d3b12b2211dc62aa97aee5d1824",
+      "bytes": 14045
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/LanguageDef/BindingSignatureNotation.olean": {
+      "sha256": "78f0ee065ace3fbbc11be28321786390c5d903be50bd2804a498101c447b1479",
+      "bytes": 587632
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/LanguageDef/BindingSignatureNotation.ilean": {
+      "sha256": "21433e860d3e68343001574d61ee2ba9fc7a540e197b2b78518acce7e301bd40",
+      "bytes": 59765
+    },
+    "Mettapedia/OSLF/Syntax/BindingCloneContextComparison.lean": {
+      "sha256": "64d4ae1ca72155c5b3f0765319a3a5c169754a79e5e3bf1ab73c2cdb6a16eb31",
+      "bytes": 11802
+    },
+    ".lake/build/lib/lean/Mettapedia/OSLF/Syntax/BindingCloneContextComparison.olean": {
+      "sha256": "22ed6f01d1057727922a55fb70e7195e3d5042b942a0508fd40ea74b96d4abf5",
+      "bytes": 243528
+    },
+    ".lake/build/lib/lean/Mettapedia/OSLF/Syntax/BindingCloneContextComparison.ilean": {
+      "sha256": "5fbf28aaa1ca2b3a99529fc1a9732b14724df905dad90f2deafe3e7bba4a5ce1",
+      "bytes": 47289
+    },
+    "Mettapedia/OSLF/Syntax/TermCloneCategoryComparison.lean": {
+      "sha256": "98e9b3aefa7a5f753fb5f4f93aef38f14034eb489fd3e79f72d7baefd95053ed",
+      "bytes": 3897
+    },
+    ".lake/build/lib/lean/Mettapedia/OSLF/Syntax/TermCloneCategoryComparison.olean": {
+      "sha256": "eb331e6ab938b91446d6cc414b82a585fab910e3670cee3b8406313370a040c7",
+      "bytes": 65744
+    },
+    ".lake/build/lib/lean/Mettapedia/OSLF/Syntax/TermCloneCategoryComparison.ilean": {
+      "sha256": "a937d63cd6cfd6751d680c69ff504c884a83c060f3e3791e01be471428262f5c",
+      "bytes": 11799
+    },
+    "Mettapedia/GSLT/LanguageDef/MultiSortedCloneFiniteProducts.lean": {
+      "sha256": "a559ad36ef31eba49d95bd02b83b92347da2c05da1067dc36e2c291fd8a5491b",
+      "bytes": 11322
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/LanguageDef/MultiSortedCloneFiniteProducts.olean": {
+      "sha256": "cbf2305dd4333e5f2b63d8aa99307cbc6c8c5c85bb24c4d72f7111233d6b3fae",
+      "bytes": 392192
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/LanguageDef/MultiSortedCloneFiniteProducts.ilean": {
+      "sha256": "fa690ab7fccad60db8022cafec7a74df773439c57df3fd3513f1d97b97620c4b",
+      "bytes": 25412
+    },
+    "Mettapedia/GSLT/LanguageDef/MultiSortedClone.lean": {
+      "sha256": "3738ec9b4e64dc3847ca66b9c129624f377e5ff0dffa9e67901c910f6ef43482",
+      "bytes": 4353
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/LanguageDef/MultiSortedClone.olean": {
+      "sha256": "cbae8eb7a624a1c92081e336b1f9d472e3898468bc650a739a225f466d523389",
+      "bytes": 198144
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/LanguageDef/MultiSortedClone.ilean": {
+      "sha256": "9cf2d9e4c1f48181fe02e21220e70e96109e23d9f36e74862ac7de3e42a59e0c",
+      "bytes": 10372
+    },
+    "Mettapedia/OSLF/Syntax/TermClone.lean": {
+      "sha256": "dff6667a7bf0e44a26e7e322e39399d8b47355d6180e5daaccb2564b9d78745f",
+      "bytes": 7718
+    },
+    ".lake/build/lib/lean/Mettapedia/OSLF/Syntax/TermClone.olean": {
+      "sha256": "99f21b15dde5af5293becd4c210025806bfd15e92517a51530edb558fd7cb803",
+      "bytes": 339040
+    },
+    ".lake/build/lib/lean/Mettapedia/OSLF/Syntax/TermClone.ilean": {
+      "sha256": "fd8c50280432e3fe5e3a4745589f7c7455f00305ea3341f2389225980c14b46e",
+      "bytes": 18484
+    },
+    "Mettapedia/OSLF/Syntax/SyntacticCategory.lean": {
+      "sha256": "eb678096428fb6ee257aded9d1ed4d4aca559c5454f993cd15c98183053beb17",
+      "bytes": 5581
+    },
+    ".lake/build/lib/lean/Mettapedia/OSLF/Syntax/SyntacticCategory.olean": {
+      "sha256": "e7c34acd097c03cfe05e38da82f7920fb8652d9ad83567d2e125c4559c82e4d9",
+      "bytes": 189152
+    },
+    ".lake/build/lib/lean/Mettapedia/OSLF/Syntax/SyntacticCategory.ilean": {
+      "sha256": "5c58d3d25200a05efba2ade687869eafec17265adb41bd98c6f22c1ca2aa47af",
+      "bytes": 13966
+    },
+    "Mettapedia/OSLF/Syntax/BindingSignature.lean": {
+      "sha256": "5724b70b7769394b69ace61f4a88702a72de56c21e132ea3ee6d7974f2473bdb",
+      "bytes": 123048
+    },
+    ".lake/build/lib/lean/Mettapedia/OSLF/Syntax/BindingSignature.olean": {
+      "sha256": "7cc061b7d247a9dee76b934fe73c3bf9b828bd01f2ea2546911207915ae80b27",
+      "bytes": 10965568
+    },
+    ".lake/build/lib/lean/Mettapedia/OSLF/Syntax/BindingSignature.ilean": {
+      "sha256": "cc37ddb830dd94394ae0de74809a46aeaaa415515fbbe15db382b4282312bb35",
+      "bytes": 309809
+    },
+    "Mettapedia/OSLF/Syntax/FreeBindingEquationModel.lean": {
+      "sha256": "fa9d392b07d137ac6524a91c0ea64e6680e0545d26e1b56a9623c6303d38ac3c",
+      "bytes": 6273
+    },
+    ".lake/build/lib/lean/Mettapedia/OSLF/Syntax/FreeBindingEquationModel.olean": {
+      "sha256": "b3a8f4d76f3dbf2a414f5ca48cdc9a29bb34b4597c367c1c59a7545f3f88a6c7",
+      "bytes": 245136
+    },
+    ".lake/build/lib/lean/Mettapedia/OSLF/Syntax/FreeBindingEquationModel.ilean": {
+      "sha256": "4924edefd37e4919cd0c8674eea93ba937f5750433dd57fe4a76832cb71a606b",
+      "bytes": 24346
+    },
+    "Mettapedia/OSLF/Syntax/BindingEquationQuotientModel.lean": {
+      "sha256": "dfb71448c3156401adfec8cb9a47df16225adeadf40d6623b1ce20762866b654",
+      "bytes": 12214
+    },
+    ".lake/build/lib/lean/Mettapedia/OSLF/Syntax/BindingEquationQuotientModel.olean": {
+      "sha256": "c0acd6491faf4fe41613fc47cfb4a5f09e63b6421beddd2539efdb3cdc6a1003",
+      "bytes": 221568
+    },
+    ".lake/build/lib/lean/Mettapedia/OSLF/Syntax/BindingEquationQuotientModel.ilean": {
+      "sha256": "6bf1c7d4f8a587fca5bbdfbb19162fa7131560493e066b638336475b7309187f",
+      "bytes": 45149
+    },
+    "Mettapedia/OSLF/Syntax/BindingEquationQuotientSubstitution.lean": {
+      "sha256": "d3cc4cb7a7401123fff314334737aeb83793845f5f3b4b347d0eaf50ef1f7ff7",
+      "bytes": 8391
+    },
+    ".lake/build/lib/lean/Mettapedia/OSLF/Syntax/BindingEquationQuotientSubstitution.olean": {
+      "sha256": "8ff32da33a436c6c3714fedd8a0ab64286df34ad3ce3f0d6c9b55e548f2039d4",
+      "bytes": 132144
+    },
+    ".lake/build/lib/lean/Mettapedia/OSLF/Syntax/BindingEquationQuotientSubstitution.ilean": {
+      "sha256": "f11430834b34e494e45755dd180c67066f6179e489c93aa625729d1c56fe57c8",
+      "bytes": 34782
+    },
+    "Mettapedia/OSLF/Syntax/BindingEquationInterpretation.lean": {
+      "sha256": "5581c0aac8b753ba0a82ccbc88dc85ab60a86793168044ea538bfae6a2753d20",
+      "bytes": 9127
+    },
+    ".lake/build/lib/lean/Mettapedia/OSLF/Syntax/BindingEquationInterpretation.olean": {
+      "sha256": "e1cd23adbe18bbce42c60a861a8543a6c3e5cd4cb9707f1812a44e077f6223bb",
+      "bytes": 528056
+    },
+    ".lake/build/lib/lean/Mettapedia/OSLF/Syntax/BindingEquationInterpretation.ilean": {
+      "sha256": "dad28eb3928674f80070119ce5881e39604c85c6e91483d43e1157abcb44764b",
+      "bytes": 36986
+    },
+    "Mettapedia/OSLF/Syntax/EquationalQuotient.lean": {
+      "sha256": "cb2975e803cdcff6ac9fe5529eb7ec686db6e3b9abdc63ef2033becc8468e2bb",
+      "bytes": 17758
+    },
+    ".lake/build/lib/lean/Mettapedia/OSLF/Syntax/EquationalQuotient.olean": {
+      "sha256": "3e20785d564a73262ec82d232fd85d86aad23756e6e5a12a63260bb21118c9c4",
+      "bytes": 1808984
+    },
+    ".lake/build/lib/lean/Mettapedia/OSLF/Syntax/EquationalQuotient.ilean": {
+      "sha256": "493ba33070f736975fefa6632209a63f6e237238a3d61fc954b0e06d43461b87",
+      "bytes": 67907
+    },
+    "Mettapedia/OSLF/Syntax/ContextualMetavariableAssignment.lean": {
+      "sha256": "c7c94a20aab889327c97623d7e2dd113c4778df74d166c820b6fcad2d2a21e6d",
+      "bytes": 23744
+    },
+    ".lake/build/lib/lean/Mettapedia/OSLF/Syntax/ContextualMetavariableAssignment.olean": {
+      "sha256": "aa1dcd66497e66c353a8aa54b55b1bf776594eba3f6b0e033f97697c12ff5e65",
+      "bytes": 1478344
+    },
+    ".lake/build/lib/lean/Mettapedia/OSLF/Syntax/ContextualMetavariableAssignment.ilean": {
+      "sha256": "5d2d9c7778ade8a9a1520aaf864486af663fd9ce8c07b3ae6a0d59426218a3d2",
+      "bytes": 86672
+    },
+    "Mettapedia/OSLF/Syntax/PositionEnumeration.lean": {
+      "sha256": "41fb76c9d9c19d024f29f3eea0619b8c5955a03f774b43f56c3f97ff63dd1f83",
+      "bytes": 23215
+    },
+    ".lake/build/lib/lean/Mettapedia/OSLF/Syntax/PositionEnumeration.olean": {
+      "sha256": "3bc9e066d0270c4017857bca9857710506505c6ede508fcf1a9b7eddec88e46c",
+      "bytes": 3644032
+    },
+    ".lake/build/lib/lean/Mettapedia/OSLF/Syntax/PositionEnumeration.ilean": {
+      "sha256": "4a2c8be668378f45b84503bdc3da792ed633bd129d23594954c0f4cb165c3324",
+      "bytes": 73992
+    },
+    "Mettapedia/OSLF/Syntax/BindingContextualEquationInterpretation.lean": {
+      "sha256": "f1cf8672716dfad4335a1a813102103b19f4de0042dec15e6ddc6b82cd2aa864",
+      "bytes": 13513
+    },
+    ".lake/build/lib/lean/Mettapedia/OSLF/Syntax/BindingContextualEquationInterpretation.olean": {
+      "sha256": "b228505bd749a19cef0dfa7beab685966e966aa6b240afb330e211758032f1bd",
+      "bytes": 220456
+    },
+    ".lake/build/lib/lean/Mettapedia/OSLF/Syntax/BindingContextualEquationInterpretation.ilean": {
+      "sha256": "ecc57268198ad9d155c51c586ac27ffa6fcbdc545d80f8fa90f489c7834488b8",
+      "bytes": 55362
+    },
+    "Mettapedia/OSLF/Syntax/SemanticContextualMetavariables.lean": {
+      "sha256": "5e99965037df5d010b4c2952094072f03096ab7b4498300e8b2431828a5661c6",
+      "bytes": 19093
+    },
+    ".lake/build/lib/lean/Mettapedia/OSLF/Syntax/SemanticContextualMetavariables.olean": {
+      "sha256": "161b1a86213723b1be7c3990ca84793d5251b5b758197b09428265c9f60dd6fc",
+      "bytes": 1335408
+    },
+    ".lake/build/lib/lean/Mettapedia/OSLF/Syntax/SemanticContextualMetavariables.ilean": {
+      "sha256": "9c64de764c1bc1ad69bf9a2313373d4c7e5c720774a26bd1024df67f79a7451a",
+      "bytes": 64237
+    },
+    "Mettapedia/OSLF/Syntax/SemanticSchemaNaturality.lean": {
+      "sha256": "0f3061e80c1548e2b890092e1dd152fc2d50122b239c948fd8977fbb223d2dbb",
+      "bytes": 7830
+    },
+    ".lake/build/lib/lean/Mettapedia/OSLF/Syntax/SemanticSchemaNaturality.olean": {
+      "sha256": "d0adee203a289e386af6278533f302ffec797ed4da7f2d01062d481acf8d5809",
+      "bytes": 433344
+    },
+    ".lake/build/lib/lean/Mettapedia/OSLF/Syntax/SemanticSchemaNaturality.ilean": {
+      "sha256": "4f37d6b411dbf57ed3e26683497ecce66e9f649100e5e71a546269b9829b15ba",
+      "bytes": 31214
+    },
+    "Mettapedia/OSLF/Syntax/BindingSchemaInterpretation.lean": {
+      "sha256": "46a3a279023e074515a305836edeacf95b26ab73cb4f5dad8c405981bceb7796",
+      "bytes": 5045
+    },
+    ".lake/build/lib/lean/Mettapedia/OSLF/Syntax/BindingSchemaInterpretation.olean": {
+      "sha256": "b31abd0c7459590c805f8731a6cb8999491dbc08c29560bc8f3f76dbaaf4a5c8",
+      "bytes": 655952
+    },
+    ".lake/build/lib/lean/Mettapedia/OSLF/Syntax/BindingSchemaInterpretation.ilean": {
+      "sha256": "172a6c39f06b71ec2b87ae81cdc2be2a1156729e9932e510242d7d34345e6dbe",
+      "bytes": 22715
+    },
+    "Mettapedia/OSLF/Syntax/BindingEquationalModels.lean": {
+      "sha256": "37bd0eb65c5faae4aea4a4c6caaf38391d78b1b6ce7d73cbf866bab5e2e1723a",
+      "bytes": 12428
+    },
+    ".lake/build/lib/lean/Mettapedia/OSLF/Syntax/BindingEquationalModels.olean": {
+      "sha256": "19c13ede9e91c1c6bc81dfb9e8242b381dd5c7a8114c0a53dda217d86154015e",
+      "bytes": 675704
+    },
+    ".lake/build/lib/lean/Mettapedia/OSLF/Syntax/BindingEquationalModels.ilean": {
+      "sha256": "a8a2a1d5341efa89226bc6c399ef120389c9e8d2669936ab9b4628e47786fa64",
+      "bytes": 45839
+    },
+    "Mettapedia/OSLF/Syntax/FreeBindingClone.lean": {
+      "sha256": "cb1f734dd94597c7954568d46b3ffdc7c44179c7a93056898cac85916f08a45e",
+      "bytes": 3991
+    },
+    ".lake/build/lib/lean/Mettapedia/OSLF/Syntax/FreeBindingClone.olean": {
+      "sha256": "634e0269befd1b319f14d4b6d224a2de27bf32ab50981a1576be9ea382a4abf6",
+      "bytes": 215304
+    },
+    ".lake/build/lib/lean/Mettapedia/OSLF/Syntax/FreeBindingClone.ilean": {
+      "sha256": "43addb7c740c6805709033868289c0e1e12b786d30b0df50c3f7ff5a62131f0e",
+      "bytes": 14192
+    },
+    "Mettapedia/OSLF/Syntax/BindingCloneFoldSubstitution.lean": {
+      "sha256": "bf6aa912224d4a101a0b9d42d44924d338224ee7518f18f49b0a1f7d7377710f",
+      "bytes": 8894
+    },
+    ".lake/build/lib/lean/Mettapedia/OSLF/Syntax/BindingCloneFoldSubstitution.olean": {
+      "sha256": "62ae0fdb8b1ae5672afd786ed9ff810c32f6d8940e424358e85ef1049b71ca1b",
+      "bytes": 244960
+    },
+    ".lake/build/lib/lean/Mettapedia/OSLF/Syntax/BindingCloneFoldSubstitution.ilean": {
+      "sha256": "a97b9a2c85b05c634fc881fdddbaf8d37e199c2023cbf36510c2c2cad97c4c34",
+      "bytes": 33179
+    },
+    "Mettapedia/OSLF/Syntax/BindingCloneAlgebra.lean": {
+      "sha256": "7ff9eea1acc691c3fd68f2c9c5bad852c1acd3eaf02b9e9f2ed9ce5b315dba75",
+      "bytes": 3757
+    },
+    ".lake/build/lib/lean/Mettapedia/OSLF/Syntax/BindingCloneAlgebra.olean": {
+      "sha256": "3b3613c685f5194f88344f328ed9d944b3353af8444017e2e838a21c7829e62e",
+      "bytes": 241320
+    },
+    ".lake/build/lib/lean/Mettapedia/OSLF/Syntax/BindingCloneAlgebra.ilean": {
+      "sha256": "039b7134c2f1b93b374c75745c550d2b294d92a4078307f751abc7f5aeb5c2aa",
+      "bytes": 12604
+    },
+    "Mettapedia/OSLF/Syntax/BindingSubstitutionAlgebra.lean": {
+      "sha256": "ecfd68a69f794113b1e84439b1513b69e29134d612e1d7e1a8f1245b557ff38f",
+      "bytes": 10435
+    },
+    ".lake/build/lib/lean/Mettapedia/OSLF/Syntax/BindingSubstitutionAlgebra.olean": {
+      "sha256": "320851610cd230754ef57fc0df351de941293a715b9f23c98a0507f0590ed372",
+      "bytes": 806760
+    },
+    ".lake/build/lib/lean/Mettapedia/OSLF/Syntax/BindingSubstitutionAlgebra.ilean": {
+      "sha256": "f53d4ea63bca897192f616fc15068146757e7e4144be3ceb28f7ef826ed8e4db",
+      "bytes": 39081
+    },
+    "Mettapedia/OSLF/Syntax/FreeBindingTerms.lean": {
+      "sha256": "8cf2797c5c4f8ce294bbdcec534bb7c49e58ecc22ac9518e206302e7ad063341",
+      "bytes": 10958
+    },
+    ".lake/build/lib/lean/Mettapedia/OSLF/Syntax/FreeBindingTerms.olean": {
+      "sha256": "a87117b611533b497fe78b12b7be39381b7fc2519d80dacc9720a54a1aa5c9b4",
+      "bytes": 787672
+    },
+    ".lake/build/lib/lean/Mettapedia/OSLF/Syntax/FreeBindingTerms.ilean": {
+      "sha256": "abf86d2c80e4fa16abfef6edb76d5c1d550adc926c9e7b29af9e74ae926bdc16",
+      "bytes": 42140
+    },
+    "Mettapedia/GSLT/LanguageDef/MultiSortedCloneTranslation.lean": {
+      "sha256": "e552255eda6197b87b690902ed34df0c61a177b53bac620ccf8685e7319abf62",
+      "bytes": 13948
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/LanguageDef/MultiSortedCloneTranslation.olean": {
+      "sha256": "a09b78651013013352d983bfa5eeacb93232afbd6264bbd0d2685ff5ccb4f7d3",
+      "bytes": 294016
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/LanguageDef/MultiSortedCloneTranslation.ilean": {
+      "sha256": "d9dea641d438bae2a4e0284bfa8457690cd5c64adc792ad0d0c3f71aba0e12d8",
+      "bytes": 36602
+    },
+    "Mettapedia/GSLT/Parsing/GrammarPresentationTransport.lean": {
+      "sha256": "15f89fb1ed76293b373487376ba2a5657503acec2c2724602fbf12a934034d83",
+      "bytes": 10792
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/Parsing/GrammarPresentationTransport.olean": {
+      "sha256": "69c3b0cff828f9086481f6bb88ca54b3fc7ecb8f9653223508da7c1e2e1206d0",
+      "bytes": 307024
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/Parsing/GrammarPresentationTransport.ilean": {
+      "sha256": "d2a966ab75fd824278b566eb483390a001247b0b2095d764f0870095a99235de",
+      "bytes": 47696
+    },
+    "Mettapedia/GSLT/Core/SemanticInvariant.lean": {
+      "sha256": "47449efc729a35245ad68d4012063efd7c3f6283e70b31a12734878d60b83e94",
+      "bytes": 8942
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/Core/SemanticInvariant.olean": {
+      "sha256": "8e0ef5db637cb6cc22af40c494151da0ea96b2b4a7d58ce36b7978ef8c0c2995",
+      "bytes": 288848
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/Core/SemanticInvariant.ilean": {
+      "sha256": "b7db84f35c65a9596fe7c7c70cf1500a2d8598ba1a2e41fe6baa7bb2fa817b34",
+      "bytes": 20088
+    },
+    "Mettapedia/GSLT/Core/OperationalPathFibration.lean": {
+      "sha256": "361637b30ed3daaad9b6d2ec77a069ea5e1414f1a9e67a73bc5e52e2faf4a843",
+      "bytes": 7349
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/Core/OperationalPathFibration.olean": {
+      "sha256": "019175fa093f8bcc69c88e2a3f083924292c4eaeda858b27ef6cd98d43a2459b",
+      "bytes": 295704
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/Core/OperationalPathFibration.ilean": {
+      "sha256": "4e85132e840506b0d0d3c352b18fb509b1b709e1ae27474c457ce289fb0fdc65",
+      "bytes": 25776
+    },
+    "Mettapedia/OSLF/Framework/GrammarDerives.lean": {
+      "sha256": "5a22cba006027a4af5f371a44626f070f91d30613a766f536663d7f37f89c058",
+      "bytes": 23913
+    },
+    ".lake/build/lib/lean/Mettapedia/OSLF/Framework/GrammarDerives.olean": {
+      "sha256": "dae245cd951f33ffef4a5e0197471422f8821509dd00cbc4dbdb3de4fb245215",
+      "bytes": 1301584
+    },
+    ".lake/build/lib/lean/Mettapedia/OSLF/Framework/GrammarDerives.ilean": {
+      "sha256": "128ebf091c5e3c5c61e7eab7404a8fb76cecac45068d50bfc9aa7a2fe3e486c2",
+      "bytes": 58367
+    },
+    "Mettapedia/OSLF/MeTTaIL/Syntax.lean": {
+      "sha256": "b46ed5a80f4d711ac9da511399458a2d9662cf3afab14fca7ebba575970d61ba",
+      "bytes": 197280
+    },
+    ".lake/build/lib/lean/Mettapedia/OSLF/MeTTaIL/Syntax.olean": {
+      "sha256": "98736db3e33d720786c727d2d17f78568eef3b2a55ac4faf39dc397ccaccc052",
+      "bytes": 12212720
+    },
+    ".lake/build/lib/lean/Mettapedia/OSLF/MeTTaIL/Syntax.ilean": {
+      "sha256": "b4d10c388bb35ee7962fd15d58fa4c299139d24a3d6b5541bace83ed47ea10cc",
+      "bytes": 591853
+    },
+    "Mettapedia/Util/LinearHash.lean": {
+      "sha256": "d9943063e7796d76dd0aefb89fc3d7f72c53a3de08772a003bfa776aa9897cfe",
+      "bytes": 11002
+    },
+    ".lake/build/lib/lean/Mettapedia/Util/LinearHash.olean": {
+      "sha256": "3e1c5082b5ac2abc5042ad6e1bfeb93bb434f207fcbf761451c35628b61fb53b",
+      "bytes": 367864
+    },
+    ".lake/build/lib/lean/Mettapedia/Util/LinearHash.ilean": {
+      "sha256": "8883192577c4b4ef69b2974a85af244b22ebf900cc9026053976c12e274399a2",
+      "bytes": 31484
+    },
+    "Mettapedia/GSLT/LanguageDef/BindingSignatureSameTerms.lean": {
+      "sha256": "55a8902681100999b1e0e921d3456d8bd9220432e032ed2ffbca043afdf72f60",
+      "bytes": 12804
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/LanguageDef/BindingSignatureSameTerms.olean": {
+      "sha256": "916dd866eb1e0d68ba50ddab8981d265def4a216d362ca911ac575cd27c47822",
+      "bytes": 851120
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/LanguageDef/BindingSignatureSameTerms.ilean": {
+      "sha256": "1f30a47a81a1f25c0e684ac82652e4e4bdcdde581b706f7c0f578679acb31a07",
+      "bytes": 58886
+    },
+    "Mettapedia/GSLT/LanguageDef/BindingSignatureTransport.lean": {
+      "sha256": "215126db7ae46d844124bb165d93cb86c384d059fce62b9f02d9b702dca1b551",
+      "bytes": 25173
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/LanguageDef/BindingSignatureTransport.olean": {
+      "sha256": "b2b135610d49ba96027b39b27999934738d041b0cb9ebbf6a3e112f491fdb5f7",
+      "bytes": 3137432
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/LanguageDef/BindingSignatureTransport.ilean": {
+      "sha256": "6b8604df8fba9019635aad56dbd3dc0356dbe5d2e91de1e4c903cfcec947bb9c",
+      "bytes": 120002
+    },
+    "Mettapedia/OSLF/Syntax/SignatureMorphism.lean": {
+      "sha256": "479367d8b262105cf9a66df39ab8977024cd3a9ddd7708a4692a286d1f6cfc5b",
+      "bytes": 37947
+    },
+    ".lake/build/lib/lean/Mettapedia/OSLF/Syntax/SignatureMorphism.olean": {
+      "sha256": "e011c136ce9e812ecebe4d22599ed5e8c4d2767d43de28d14570bb72c9d753f9",
+      "bytes": 1758152
+    },
+    ".lake/build/lib/lean/Mettapedia/OSLF/Syntax/SignatureMorphism.ilean": {
+      "sha256": "2386e5a8b35d623739cf2d270664779ae9b8b483a94da2a077b5280363ff360f",
+      "bytes": 112814
+    },
+    "Mettapedia/OSLF/Syntax/RedexPositionIsExtraInput.lean": {
+      "sha256": "ecd3aa562121e159f6717c80933bf1ceb9ea824177b7c234951999ee51a5fde9",
+      "bytes": 6943
+    },
+    ".lake/build/lib/lean/Mettapedia/OSLF/Syntax/RedexPositionIsExtraInput.olean": {
+      "sha256": "10825ba46dc9cf7cc826bf0978237a91227d77ba958a3ba2f20045821a0af556",
+      "bytes": 256856
+    },
+    ".lake/build/lib/lean/Mettapedia/OSLF/Syntax/RedexPositionIsExtraInput.ilean": {
+      "sha256": "6a08fe944385d1446d1c6e497d7fae3c99a7ac9626b28ea25efcde29619447d4",
+      "bytes": 28583
+    },
+    "Mettapedia/GSLT/LanguageDef/BindingSignature.lean": {
+      "sha256": "928762eacd0f5cd9f9aff50506f8285fd577ade1645b9dfcc66bfb0cdf641af1",
+      "bytes": 12104
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/LanguageDef/BindingSignature.olean": {
+      "sha256": "8895868db024ab44bfa5be8ceffa52d8a87cba960027a7f0c2ce5ca8dbb32cec",
+      "bytes": 2208192
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/LanguageDef/BindingSignature.ilean": {
+      "sha256": "f0b5c4aed5a57f920650017a268c4bebb01cf20d0851d0618264ffe03192d277",
+      "bytes": 48030
+    },
+    "Mettapedia/GSLT/LanguageDef/WellSorted.lean": {
+      "sha256": "0675a268f67b7ebbe8922ce779005f204edbaa675e45b02c7f1096ca2ead9484",
+      "bytes": 84635
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/LanguageDef/WellSorted.olean": {
+      "sha256": "7aca4d65b0badcbbe7763b4ad0ffeec09dc5b5d5da89d21472a0cfb443d9fbba",
+      "bytes": 2398928
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/LanguageDef/WellSorted.ilean": {
+      "sha256": "a74f949238fcd863d8bc1b618d09cad44e0c6df6adf13a8043bd9435d2d1a9bd",
+      "bytes": 237532
+    },
+    "Mettapedia/OSLF/MeTTaIL/ScopedPattern.lean": {
+      "sha256": "ee97eedda188868b4e44e90e538c767e2045fe759c38840dacdb655529709703",
+      "bytes": 17001
+    },
+    ".lake/build/lib/lean/Mettapedia/OSLF/MeTTaIL/ScopedPattern.olean": {
+      "sha256": "bdfaa4f2de10977b515ff1f6fd5b8789bd84650bf22bbe482a9bd125dbb00506",
+      "bytes": 467864
+    },
+    ".lake/build/lib/lean/Mettapedia/OSLF/MeTTaIL/ScopedPattern.ilean": {
+      "sha256": "3097cf57ec163e316b78f39707144ddc4aa1bd89389508385565fa4e0b93f25a",
+      "bytes": 31508
+    },
+    "Mettapedia/OSLF/MeTTaIL/Substitution.lean": {
+      "sha256": "b9a1c79cf60a0b117948c63971b9761dee86da1750cfc08fb4b011ffb7c56c8c",
+      "bytes": 73934
+    },
+    ".lake/build/lib/lean/Mettapedia/OSLF/MeTTaIL/Substitution.olean": {
+      "sha256": "86c58814a14fd00e5b9d72f7ba239dec2cc4050fa917dbe2df20f073623e2f17",
+      "bytes": 2215616
+    },
+    ".lake/build/lib/lean/Mettapedia/OSLF/MeTTaIL/Substitution.ilean": {
+      "sha256": "28ee4f370ebe2878b56a0027eca849046d8e0feb283851acaad6b85cec3c0d2d",
+      "bytes": 207589
+    },
+    "Mettapedia/OSLF/Framework/ConstructorCategory.lean": {
+      "sha256": "66bb97e14bcb249c742e9c3cf37220e2835b118994683e9771ac4fd7083a2bf4",
+      "bytes": 18818
+    },
+    ".lake/build/lib/lean/Mettapedia/OSLF/Framework/ConstructorCategory.olean": {
+      "sha256": "b5aaa7451b3f9384e54bcda4ec29b30a7c34ebec28a9b232d2d9cb15da46d162",
+      "bytes": 929992
+    },
+    ".lake/build/lib/lean/Mettapedia/OSLF/Framework/ConstructorCategory.ilean": {
+      "sha256": "330df166c447f36139f336a7e7f89ebbdf15a7ff2b9eab1cd266589d42a17974",
+      "bytes": 50364
+    },
+    "Mettapedia/GSLT/LanguageDef/StructuralCategory.lean": {
+      "sha256": "84907950a7e69df090573f45d518b165c03e00819c1e9ee4682cfd6498ae6c7d",
+      "bytes": 41325
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/LanguageDef/StructuralCategory.olean": {
+      "sha256": "9117b6ecf3ed7c7af538d1dbf80b9bdbffb62759d1cbd3728aa889b47cba2066",
+      "bytes": 1299024
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/LanguageDef/StructuralCategory.ilean": {
+      "sha256": "5ae446585d03db1360b0bfa7e4d57dac88579db50425d513c12e71a0a7ad0f45",
+      "bytes": 114899
+    },
+    "Mettapedia/OSLF/MeTTaIL/DerivedContexts.lean": {
+      "sha256": "3250d71f18b8a3b7daaf22ed561773200a2798ad38faefd36e329372b123b8fe",
+      "bytes": 27167
+    },
+    ".lake/build/lib/lean/Mettapedia/OSLF/MeTTaIL/DerivedContexts.olean": {
+      "sha256": "a46773a6b3b16602aa21633a9ea834da781c18f415eacd56d3b97d644fda26bd",
+      "bytes": 1978832
+    },
+    ".lake/build/lib/lean/Mettapedia/OSLF/MeTTaIL/DerivedContexts.ilean": {
+      "sha256": "27666e27755266d2bcb38aaf46111d44724436e0e1d857fcab6b12d7ae9eac34",
+      "bytes": 68112
+    },
+    "Mettapedia/GSLT/LanguageDef/BindingSignatureEquationPresentation.lean": {
+      "sha256": "7414aebb82b0e1d51a40b901e50e664eb21faaabf99f1ec37d34c0ba69a747ba",
+      "bytes": 7740
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/LanguageDef/BindingSignatureEquationPresentation.olean": {
+      "sha256": "6145a2c04b0049b214207f96ed96b7dd94a54d510e00520884624330aa2ee257",
+      "bytes": 236320
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/LanguageDef/BindingSignatureEquationPresentation.ilean": {
+      "sha256": "a7a5fec1e111a7384ec99f81fcbff64ca09758ae640a913dac9d2354e88f675e",
+      "bytes": 32745
+    },
+    "Mettapedia/GSLT/LanguageDef/BindingSignatureOpenReification.lean": {
+      "sha256": "df3f0bd791e0c2c5c4a5f256fe1e2655c3f7b6b262d677cbba12a8620635185a",
+      "bytes": 35903
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/LanguageDef/BindingSignatureOpenReification.olean": {
+      "sha256": "1f85b7aec16c629daa75dd3ee71fcda440ee110ac5e79a249968d9adf5da4f25",
+      "bytes": 4305880
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/LanguageDef/BindingSignatureOpenReification.ilean": {
+      "sha256": "5e0a71d12318bb44bffebb3e73f9c312367bda823eafaa229a6599315df49cca",
+      "bytes": 111481
+    },
+    "Mettapedia/OSLF/MeTTaIL/Match.lean": {
+      "sha256": "1912e68173c90952a28f1a697ea1665b9d545119107ee4b93f94492337c6f2d9",
+      "bytes": 66478
+    },
+    ".lake/build/lib/lean/Mettapedia/OSLF/MeTTaIL/Match.olean": {
+      "sha256": "9ed4a7f8a3340ccfb139426bd9ddd46fa4193b0f1a15c077d499f3fc003e830a",
+      "bytes": 3127800
+    },
+    ".lake/build/lib/lean/Mettapedia/OSLF/MeTTaIL/Match.ilean": {
+      "sha256": "aae9573f6a229860fe22d1cf635f6358e6884ae5d2768754ded070c94b135c06",
+      "bytes": 167006
+    },
+    "Mettapedia/GSLT/LanguageDef/NamedFreeContext.lean": {
+      "sha256": "e659eecfec5242f5d1e3a7a4d0606135d197bb7ac6173f4aaca16633223edaa2",
+      "bytes": 11297
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/LanguageDef/NamedFreeContext.olean": {
+      "sha256": "672769e5f1859e98c20d7e45132adad8ee93256743910c17d9d74e88e0fcb4c2",
+      "bytes": 363832
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/LanguageDef/NamedFreeContext.ilean": {
+      "sha256": "bf15791c4914d5534e4a998a9dacd08a93d601a3f1acbd1e1403c974a92a9b35",
+      "bytes": 28049
+    },
+    "Mettapedia/GSLT/LanguageDef/BindingSignatureReification.lean": {
+      "sha256": "6d5b45034199701d3a93ea969771190eee8c81ba6fc5d60428dc526a1a5ff9e3",
+      "bytes": 15234
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/LanguageDef/BindingSignatureReification.olean": {
+      "sha256": "84623a55b552b2fbba7ab03959b93c1bf5de7870d973c54566f4521015d63475",
+      "bytes": 1891984
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/LanguageDef/BindingSignatureReification.ilean": {
+      "sha256": "cf36ac92514eee1ea41bee0ff07731fbc4eb7dc8373c561443dfacdff2f7e1d0",
+      "bytes": 50348
+    },
+    "Mettapedia/GSLT/LanguageDef/WellSortedChecker.lean": {
+      "sha256": "614c5a9c061c60754a59f5a38adb70d0d766de490f3a71480929f21203f726f2",
+      "bytes": 23689
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/LanguageDef/WellSortedChecker.olean": {
+      "sha256": "b9f75adf7689d6145251f5676b268d1f66e43b4c59bfeb8cb4549283802bf574",
+      "bytes": 1439312
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/LanguageDef/WellSortedChecker.ilean": {
+      "sha256": "fa8882e09a8c6475f7e3e25c457ee87214875b6be019a829c0c59d4c384cf9d8",
+      "bytes": 58317
+    },
+    "Mettapedia/GSLT/LanguageDef/MeTTaILFirstOrderRuleCompilation.lean": {
+      "sha256": "c2af7497a389d9d078adde1345372af4262dacac15dcb704fd16d847eedf0f98",
+      "bytes": 32235
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/LanguageDef/MeTTaILFirstOrderRuleCompilation.olean": {
+      "sha256": "7a7acdf9a0ec25b19863e77b3d6482f1fab2f81088d88d82cb777e254adb6df3",
+      "bytes": 1699600
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/LanguageDef/MeTTaILFirstOrderRuleCompilation.ilean": {
+      "sha256": "99649f7ba31c425cadd021de0d72a25424aa361ec2f1665990b5b5d6c1003526",
+      "bytes": 115368
+    },
+    "Mettapedia/OSLF/MeTTaIL/MatchSpec.lean": {
+      "sha256": "2dadee0fc80b0208cbb95b5d186d3cbe7c6d648afead1992395355fb4e40b7ed",
+      "bytes": 37800
+    },
+    ".lake/build/lib/lean/Mettapedia/OSLF/MeTTaIL/MatchSpec.olean": {
+      "sha256": "7ca8aa4c8191caad81239d29ab5353647bb90febd96ecd5ecb41e633715f7543",
+      "bytes": 1877448
+    },
+    ".lake/build/lib/lean/Mettapedia/OSLF/MeTTaIL/MatchSpec.ilean": {
+      "sha256": "bf3465fbb049e15f7eaa011783215d7dc8ee5f408248499f606dc8b7f84f1a5f",
+      "bytes": 115858
+    },
+    "Mettapedia/OSLF/MeTTaIL/InterpretedContextualStep.lean": {
+      "sha256": "c6d14046b8eb0e9444a4f53d9eccd738fdd392eb43f2f618ffb8367b721c73fa",
+      "bytes": 16541
+    },
+    ".lake/build/lib/lean/Mettapedia/OSLF/MeTTaIL/InterpretedContextualStep.olean": {
+      "sha256": "3dacdaf2fc7266e8388396e8229161e18aaf3b67198bda63a5ca5321ce60ae09",
+      "bytes": 693136
+    },
+    ".lake/build/lib/lean/Mettapedia/OSLF/MeTTaIL/InterpretedContextualStep.ilean": {
+      "sha256": "fc25ac59e00c6707cf9293f1feb4ec74fe97c060f36a68ab714cf51d567810d3",
+      "bytes": 47324
+    },
+    "Mettapedia/OSLF/MeTTaIL/ReflectionProfile.lean": {
+      "sha256": "88429a1647462e5c31eeaf759136f4c4110e7e0706d9a60d62cfa7d097025f94",
+      "bytes": 5699
+    },
+    ".lake/build/lib/lean/Mettapedia/OSLF/MeTTaIL/ReflectionProfile.olean": {
+      "sha256": "9881e9a2eef4b5a0c6203b204c978d2f43de1fcbd600577153c378787ff453f6",
+      "bytes": 264384
+    },
+    ".lake/build/lib/lean/Mettapedia/OSLF/MeTTaIL/ReflectionProfile.ilean": {
+      "sha256": "a8bbeb67395d7a6a1d2924a4b1908344ea34a260674d52664ed49413eb70b758",
+      "bytes": 20773
+    },
+    "Mettapedia/OSLF/MeTTaIL/ContextualStep.lean": {
+      "sha256": "74613ecbf04c7a1a016091909e21db3c58e118c8ba04d9521cdbe551e9c2d2f5",
+      "bytes": 31975
+    },
+    ".lake/build/lib/lean/Mettapedia/OSLF/MeTTaIL/ContextualStep.olean": {
+      "sha256": "6532d39af5464ddf0e1aeb789cf133365aedd821919abf7df4d25cb16b8f085c",
+      "bytes": 1160064
+    },
+    ".lake/build/lib/lean/Mettapedia/OSLF/MeTTaIL/ContextualStep.ilean": {
+      "sha256": "efdb32f3d0020418be23add121449426b3b1662c54e45707cc854780e171e781",
+      "bytes": 79044
+    },
+    "Mettapedia/OSLF/MeTTaIL/Engine.lean": {
+      "sha256": "685e1ba4880d0c3859051ff7f78f7561d90a1e9764fe0b2e0c5ce60083a0ff15",
+      "bytes": 29763
+    },
+    ".lake/build/lib/lean/Mettapedia/OSLF/MeTTaIL/Engine.olean": {
+      "sha256": "7ec50eb841717d593f2e127edff48eefc0181f329ef52c41e9b1c42300121b06",
+      "bytes": 903472
+    },
+    ".lake/build/lib/lean/Mettapedia/OSLF/MeTTaIL/Engine.ilean": {
+      "sha256": "c85b33029d00d6a6d4c604c8c1a1557c4623a347ef4005d0c37c447e31e34eb8",
+      "bytes": 73891
+    },
+    "Mettapedia/Languages/ProcessCalculi/RhoCalculus/Engine.lean": {
+      "sha256": "5261c9ff151df40743b9f7922ed19a8eac5c801a1cd2738b369c3f712c26a037",
+      "bytes": 29028
+    },
+    ".lake/build/lib/lean/Mettapedia/Languages/ProcessCalculi/RhoCalculus/Engine.olean": {
+      "sha256": "572db142d2f5566a9edb94398d2e1b3ce855540f341c135c9fb5f6f7b4fba411",
+      "bytes": 1371360
+    },
+    ".lake/build/lib/lean/Mettapedia/Languages/ProcessCalculi/RhoCalculus/Engine.ilean": {
+      "sha256": "b5b31e816ec79c7b04a333a19a00961f7afdce98279a58dedee092319d85e633",
+      "bytes": 124258
+    },
+    "Mettapedia/Languages/ProcessCalculi/RhoCalculus/SemanticSubstitution.lean": {
+      "sha256": "390462aba3be959987193321b65b616c483f59a077771ee989f18d109472190a",
+      "bytes": 64939
+    },
+    ".lake/build/lib/lean/Mettapedia/Languages/ProcessCalculi/RhoCalculus/SemanticSubstitution.olean": {
+      "sha256": "af2fb11539c29233192df929ab2919c274111fb67bbb7437e3bcbe19b6b99da7",
+      "bytes": 4839240
+    },
+    ".lake/build/lib/lean/Mettapedia/Languages/ProcessCalculi/RhoCalculus/SemanticSubstitution.ilean": {
+      "sha256": "fe2ea69235ed056843be7f2676801b1cdf44fba2b3c42423cf706598f77c6983",
+      "bytes": 242625
+    },
+    "Mettapedia/Languages/ProcessCalculi/RhoCalculus/SubjectEquiv.lean": {
+      "sha256": "4608441bd267d022d4006333e9774436bcb747316f223af8cf35e0830886f278",
+      "bytes": 6619
+    },
+    ".lake/build/lib/lean/Mettapedia/Languages/ProcessCalculi/RhoCalculus/SubjectEquiv.olean": {
+      "sha256": "7af9169bf7944afc7aa87fcd8b1bbcf8e9b005bd4392af7a1172b734456cb9cc",
+      "bytes": 189720
+    },
+    ".lake/build/lib/lean/Mettapedia/Languages/ProcessCalculi/RhoCalculus/SubjectEquiv.ilean": {
+      "sha256": "bb99673215a43b3924764d5555b7352b1ba4d2edb6a504535ea651232516eb7b",
+      "bytes": 29321
+    },
+    "Mettapedia/Languages/ProcessCalculi/RhoCalculus/StructuralCongruence.lean": {
+      "sha256": "870b5498aecfb5b5d282c15e65b28791dc7567c12362acd86f4fd67f204b550b",
+      "bytes": 11070
+    },
+    ".lake/build/lib/lean/Mettapedia/Languages/ProcessCalculi/RhoCalculus/StructuralCongruence.olean": {
+      "sha256": "12240be76a66fbac0fec79fbcb24d8dd9eceaad53221fdcea528e17e59128033",
+      "bytes": 416936
+    },
+    ".lake/build/lib/lean/Mettapedia/Languages/ProcessCalculi/RhoCalculus/StructuralCongruence.ilean": {
+      "sha256": "7c793443951fd0f215c7d3f20f389b47964fe70f9098b52418e8ffea46988237",
+      "bytes": 35965
+    },
+    "Mettapedia/Languages/ProcessCalculi/RhoCalculus/Types.lean": {
+      "sha256": "044d8f738005d6bd68aabfddd46a9ccb14f6754d7f5e01ec00e9642693cc1141",
+      "bytes": 7058
+    },
+    ".lake/build/lib/lean/Mettapedia/Languages/ProcessCalculi/RhoCalculus/Types.olean": {
+      "sha256": "b24fc2fba6f9e1f678dc62728510bd7a1f51426b1c3e47f843a9d2aeb0610828",
+      "bytes": 127016
+    },
+    ".lake/build/lib/lean/Mettapedia/Languages/ProcessCalculi/RhoCalculus/Types.ilean": {
+      "sha256": "0f60a4a742a64dc0b8c57d75f4871e76f78fc52a5907760f53f038d65f114719",
+      "bytes": 11606
+    },
+    "Mettapedia/OSLF/MeTTaIL/Semantics.lean": {
+      "sha256": "7a9bda8b2f5b85932fce16c0beac1f1f23721bca485c4e8d8fd208ea4d858c10",
+      "bytes": 3984
+    },
+    ".lake/build/lib/lean/Mettapedia/OSLF/MeTTaIL/Semantics.olean": {
+      "sha256": "e47e1f6e6452e0b8f62dd5387ea2814b706398867cef279df8bea57721c94980",
+      "bytes": 271848
+    },
+    ".lake/build/lib/lean/Mettapedia/OSLF/MeTTaIL/Semantics.ilean": {
+      "sha256": "eefcec0ee3faae35272b8b8ccf58b6d549a026b8e481ae0a927c568318bb9e23",
+      "bytes": 15346
+    },
+    "Mettapedia/CategoryTheory/LambdaTheory.lean": {
+      "sha256": "d8c9dda6233ee5b81a409a41720e432c950bce93417048e3e13c87490510e7ad",
+      "bytes": 7733
+    },
+    ".lake/build/lib/lean/Mettapedia/CategoryTheory/LambdaTheory.olean": {
+      "sha256": "3950f9ca44bcc02ddbadf865b06ce8664634efe38c361a21dc3da6b9b846cf74",
+      "bytes": 213896
+    },
+    ".lake/build/lib/lean/Mettapedia/CategoryTheory/LambdaTheory.ilean": {
+      "sha256": "eb09399c1d8cf720edd8eddceb8874531c2df16150c1f115ea27442c96eb85d9",
+      "bytes": 17040
+    },
+    "Mettapedia/Languages/ProcessCalculi/RhoCalculus/RhoOpening.lean": {
+      "sha256": "11a0c44fa6df09e3fd0d67adc583596fc51a5073b59e16b83591c1399887c3be",
+      "bytes": 10939
+    },
+    ".lake/build/lib/lean/Mettapedia/Languages/ProcessCalculi/RhoCalculus/RhoOpening.olean": {
+      "sha256": "419d13ef263927cec935e79b5c4047f4ff2a0d82f2901c47ee1f8316e5443914",
+      "bytes": 672192
+    },
+    ".lake/build/lib/lean/Mettapedia/Languages/ProcessCalculi/RhoCalculus/RhoOpening.ilean": {
+      "sha256": "1cb3b7ee3360e7057ac0c081b62bb72bf2480a5a5580d29c08a7c2e01bd331c7",
+      "bytes": 40078
+    },
+    "Mettapedia/Languages/ProcessCalculi/RhoCalculus/Reduction.lean": {
+      "sha256": "9380b0b33c163237e90d21ec237c377fa6b5bf43255ef9c45549a1be51b10f71",
+      "bytes": 16496
+    },
+    ".lake/build/lib/lean/Mettapedia/Languages/ProcessCalculi/RhoCalculus/Reduction.olean": {
+      "sha256": "f8425fe5278a59451d4ea7b65ed2dbd9b5dff564d055abbac29356df9a65048d",
+      "bytes": 1156888
+    },
+    ".lake/build/lib/lean/Mettapedia/Languages/ProcessCalculi/RhoCalculus/Reduction.ilean": {
+      "sha256": "07d9cf9ee6b942aaac293600461d7b5618d8132c75de101c6b0eb067158f502f",
+      "bytes": 63159
+    },
+    "Mettapedia/OSLF/MeTTaIL/ReflectiveSubstitution.lean": {
+      "sha256": "949c1de081883fbd43ac30f68c1cf78e3593b9643b16e487cdab6929acedb58c",
+      "bytes": 19888
+    },
+    ".lake/build/lib/lean/Mettapedia/OSLF/MeTTaIL/ReflectiveSubstitution.olean": {
+      "sha256": "ad099f56dfe2ee579db93736e846a198c03d5c3449ee416df218c7f7f37a2dc2",
+      "bytes": 444912
+    },
+    ".lake/build/lib/lean/Mettapedia/OSLF/MeTTaIL/ReflectiveSubstitution.ilean": {
+      "sha256": "2a086b8de218e9af19c0fe353928a0addeb1f0f3aae464da8dc7605fa623fe5f",
+      "bytes": 54864
+    },
+    "Mettapedia/OSLF/MeTTaIL/ReflectiveCanonical.lean": {
+      "sha256": "d278a52aedd87fa7aa69b898618514992e7f7aaabcb5a937756c78daa04c0e39",
+      "bytes": 60435
+    },
+    ".lake/build/lib/lean/Mettapedia/OSLF/MeTTaIL/ReflectiveCanonical.olean": {
+      "sha256": "8f1c2a5ceb660bf70ae217dbcb699a8062d06af82288acb200f7d32dc33bc888",
+      "bytes": 1388248
+    },
+    ".lake/build/lib/lean/Mettapedia/OSLF/MeTTaIL/ReflectiveCanonical.ilean": {
+      "sha256": "2a490cc816ff0d3a488d7a69775676427ab27be4598c54690ad8f264200cc862",
+      "bytes": 160660
+    },
+    "Mettapedia/OSLF/MeTTaIL/PatternCode.lean": {
+      "sha256": "d9fc96abc42c9211cae6f460e0e655a3a8e3bfd61dbb0e809607c008cd3b2016",
+      "bytes": 16377
+    },
+    ".lake/build/lib/lean/Mettapedia/OSLF/MeTTaIL/PatternCode.olean": {
+      "sha256": "086fe7a27ef5eb5a1e9e34210e61ce4347cb5a4f46ef98fe121956f2b9951475",
+      "bytes": 588576
+    },
+    ".lake/build/lib/lean/Mettapedia/OSLF/MeTTaIL/PatternCode.ilean": {
+      "sha256": "b30d55121e26348e0e9bc7268fcb2dbad7f66e713cbce24d9b1fe672b573e64f",
+      "bytes": 48655
+    },
+    "Mettapedia/GSLT/Core/ProofRelevantTranslationCategory.lean": {
+      "sha256": "d5f460f6fc86970722c447987782e87955a034da4c661c998db74477544a32eb",
+      "bytes": 8758
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/Core/ProofRelevantTranslationCategory.olean": {
+      "sha256": "be81d2d48db5c8b578837e6ba1454bd826f43d8eaf011cb7c63c7087473acd94",
+      "bytes": 310744
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/Core/ProofRelevantTranslationCategory.ilean": {
+      "sha256": "94923b8f278bd63f61a9fbde4054bab4f62323b7f7123c15d25fcf095e72b6ba",
+      "bytes": 27381
+    },
+    "Mettapedia/GSLT/Core/ProofRelevantGSLT.lean": {
+      "sha256": "37574c9cc84b109af0984b5723859348df4ea3a9e53eb2fab20eedbf90790446",
+      "bytes": 13800
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/Core/ProofRelevantGSLT.olean": {
+      "sha256": "01a6f17f2e9456c77ddb6bde8580ad5d69577c81aadb5bff72c414a5be1dac50",
+      "bytes": 456016
+    },
+    ".lake/build/lib/lean/Mettapedia/GSLT/Core/ProofRelevantGSLT.ilean": {
+      "sha256": "22a2d53a252021191ec66bd34db5e3adeb05edd07d85bda2a0c9c64c4f250cb3",
+      "bytes": 39668
+    },
+    "lean-toolchain": {
+      "sha256": "3aac669c7a910ec2389f4e4f921b605adf6ebf2d1e0c9b9cd0be4d33f3f5db71",
+      "bytes": 25
+    },
+    "lake-manifest.json": {
+      "sha256": "a060e0d6950abffed018e8b71e9c1520708320c145d1d480dfb67d7ce57e7a26",
+      "bytes": 9110
+    },
+    "artifacts/structures-experience-20261009/Audit.lean": {
+      "sha256": "1a3979165842ac115ac9d7ea950dc6a941481c0c363f62a3543bf32a32e21037",
+      "bytes": 3662
+    }
+  }
+}

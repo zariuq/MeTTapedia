@@ -1761,8 +1761,8 @@ theorem plain_applier_rebuilds_redex :
   refine applyBindings_scoped_typed (ambient := []) typed.left (by decide +kernel) ?_
     (fun name member => by simp [deepenRule, restNames, restNamesList] at member)
   intro name member type declared
-  simp only [deepenRule, Pattern.freeFvarNames, List.flatMap_cons, List.flatMap_nil,
-    List.append_nil, List.mem_singleton] at member
+  simp only [deepenRule, Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.flatMap_cons,
+    List.flatMap_nil, List.append_nil, List.mem_singleton] at member
   subst member
   have declared := instanceContext_sound declared
   simp [deepenRule, FreeTypeContext.ofList] at declared

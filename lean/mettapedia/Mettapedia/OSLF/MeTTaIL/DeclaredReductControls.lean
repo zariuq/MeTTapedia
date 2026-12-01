@@ -19,6 +19,10 @@ right.
   (`ReferenceStep.ruleReduct?_of_readsByCapture`).
 - **Compiler.** The uniform compiler reads metavariables by the capture convention, so it refuses the declared
   exchange by name (`declaredBinding`) and compiles a rule whose declaration reads as capture.
+- **The ambient context.** A value of `P` may use a variable of the context around the redex: `PiOut (#0, #2)` under
+  its two capture binders reaches one ambient binder, its support (`DeclaredInstantiation.support`). The reduct
+  exchanges the two local binders and keeps the ambient variable; every ambient context that contains the support gives
+  that reduct, and a smaller one gives none.
 -/
 
 set_option autoImplicit false
@@ -96,8 +100,7 @@ theorem capture_occurrences_read :
 /-- **Agreement instance**: declaring the capture convention keeps the undeclared rule's reduct at every binding. -/
 theorem capture_declaration_agrees (bindings : Match.Bindings) :
     ReferenceStep.ruleReduct? captureDeclared bindings = ReferenceStep.ruleReduct? captureRule bindings :=
-  ReferenceStep.ruleReduct?_captureBindingSpec rfl (by decide +kernel)
-    fun entry member _ => capture_occurrences_read entry member
+  ReferenceStep.ruleReduct?_captureBindingSpec rfl (by decide +kernel) capture_occurrences_read
 
 /-- The capture declaration is not the exchange declaration. -/
 theorem capture_declaration_ne_exchange : captureDeclared.bindings ≠ forward.bindings := by decide +kernel
@@ -124,6 +127,42 @@ open Mettapedia.GSLT.Compilation.Uniform.DemandRules in
 theorem compiler_reads_capture_declaration : (ruleClause captureDeclared).isOk = true := by
   decide +kernel
 
+/-! ## The ambient context -/
+
+/-- The captured value of `P` with an ambient variable: `PiOut (#0, #2)` under its two capture binders, `#2` the
+variable just outside the redex. -/
+def outValueOpen : Pattern := .apply "PiOut" [.bvar 0, .bvar 2]
+
+/-- The exchange with the ambient variable kept: `PiNu (λ. PiNu (λ. PiOut (#1, #2)))`. -/
+def exchangedOpen : Pattern :=
+  .apply "PiNu" [.lambda none (.apply "PiNu" [.lambda none (.apply "PiOut" [.bvar 1, .bvar 2])])]
+
+/-- **The support of the open value is the one ambient binder it reaches.** -/
+theorem open_support :
+    DeclaredInstantiation.support (ReferenceStep.captureSites forward) [("P", outValueOpen)] = 1 := by
+  decide +kernel
+
+/-- **The reference reduct exchanges the local binders and keeps the ambient variable.** -/
+theorem open_reduct_exchanges : ReferenceStep.ruleReduct? forward [("P", outValueOpen)] = some exchangedOpen := by
+  decide +kernel
+
+/-- **A larger ambient context gives the same declared reduct**: at five ambient binders it is the reduct at the
+support. -/
+theorem open_reduct_ambient :
+    ∃ spec, forward.bindings = some spec ∧
+      DeclaredInstantiation.declaredReduct? forward spec (ReferenceStep.captureSites forward) 5
+          [("P", outValueOpen)] =
+        DeclaredInstantiation.declaredReduct? forward spec (ReferenceStep.captureSites forward) 1
+          [("P", outValueOpen)] :=
+  ⟨_, rfl, by decide +kernel⟩
+
+/-- **Negative control: an ambient context smaller than the support gives no declared reduct.** -/
+theorem open_reduct_beyond :
+    ∃ spec, forward.bindings = some spec ∧
+      DeclaredInstantiation.declaredReduct? forward spec (ReferenceStep.captureSites forward) 0
+        [("P", outValueOpen)] = none :=
+  ⟨_, rfl, by decide +kernel⟩
+
 /-! ## Coded computability -/
 
 /-- The declared reduct is computable on codes, as a function of the bindings. -/
@@ -144,5 +183,9 @@ theorem exchange_reduct_computable : Mettapedia.Computability.CodeComputable (Re
 #print axioms compiler_refuses_exchange
 #print axioms compiler_reads_capture_declaration
 #print axioms exchange_reduct_computable
+#print axioms open_support
+#print axioms open_reduct_exchanges
+#print axioms open_reduct_ambient
+#print axioms open_reduct_beyond
 
 end Mettapedia.OSLF.MeTTaIL.DeclaredReductControls

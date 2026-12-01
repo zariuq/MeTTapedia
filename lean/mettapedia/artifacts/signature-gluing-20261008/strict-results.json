@@ -1,0 +1,67 @@
+[
+  {
+    "module": "Mettapedia.GSLT.LanguageDef.ModuleAlgebra.Gluing",
+    "exit_code": 0,
+    "log": "Gluing-strict.log"
+  },
+  {
+    "module": "Mettapedia.GSLT.LanguageDef.ModuleAlgebra.Controls",
+    "exit_code": 0,
+    "log": "Controls-strict.log"
+  },
+  {
+    "module": "Mettapedia.GSLT.LanguageDef.ScopePolicies.Composition",
+    "exit_code": 0,
+    "log": "Composition-strict.log"
+  },
+  {
+    "module": "Mettapedia.GSLT.LanguageDef.ModuleAlgebra.SemanticGluing",
+    "exit_code": 0,
+    "log": "SemanticGluing-strict.log"
+  },
+  {
+    "module": "Mettapedia.GSLT.LanguageDef.ModuleAlgebra.SemanticGluingControls",
+    "exit_code": 0,
+    "log": "SemanticGluingControls-strict.log"
+  },
+  {
+    "module": "Mettapedia.GSLT.LanguageDef.ModuleAlgebra.PresentationTransport",
+    "exit_code": 0,
+    "log": "PresentationTransport-strict.log"
+  },
+  {
+    "module": "Mettapedia.GSLT.LanguageDef.ModuleAlgebra.PresentationTransportControls",
+    "exit_code": 0,
+    "log": "PresentationTransportControls-strict.log"
+  },
+  {
+    "module": "Mettapedia.GSLT.Parsing.EquationAuthoringPilot",
+    "exit_code": 0,
+    "log": "EquationAuthoringPilot-strict.log"
+  },
+  {
+    "module": "Mettapedia.GSLT.LanguageDef.ModuleAlgebra.SignatureGluing",
+    "exit_code": 0,
+    "log": "SignatureGluing-strict.log"
+  },
+  {
+    "module": "Mettapedia.GSLT.LanguageDef.ModuleAlgebra.SignatureGluingControls",
+    "exit_code": 0,
+    "log": "SignatureGluingControls-strict.log"
+  },
+  {
+    "module": "Mettapedia.GSLT.LanguageDef.ModuleAlgebra.ClosedTermGluing",
+    "exit_code": 0,
+    "log": "ClosedTermGluing-strict.log"
+  },
+  {
+    "module": "Mettapedia.GSLT.LanguageDef.ModuleAlgebra.DeduktiModuleInterpretations",
+    "exit_code": 0,
+    "log": "DeduktiModuleInterpretations-strict.log"
+  },
+  {
+    "module": "Mettapedia.GSLT.LanguageDef.ModuleAlgebra",
+    "exit_code": 0,
+    "log": "ModuleAlgebra-strict.log"
+  }
+]

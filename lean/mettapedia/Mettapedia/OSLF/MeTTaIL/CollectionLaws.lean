@@ -95,7 +95,7 @@ theorem normalize_freeFvarNames (laws : List Laws) (pattern : Pattern) (name : S
   | hbvar index => simp [normalize]
   | hfvar other => simp [normalize]
   | happly label arguments ih =>
-    simp only [normalize, Pattern.freeFvarNames, List.mem_flatMap, List.mem_map]
+    simp only [normalize, Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.mem_flatMap, List.mem_map]
     constructor
     · rintro ⟨_, ⟨argument, member, rfl⟩, inside⟩
       exact ⟨argument, member, (ih argument member name).mp inside⟩
@@ -118,7 +118,7 @@ theorem normalize_freeFvarNames (laws : List Laws) (pattern : Pattern) (name : S
     simp only [normalize]
     split
     · rename_i law _
-      simp only [Pattern.freeFvarNames, List.mem_append]
+      simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.mem_append]
       rw [← inner]
       have spliced : name ∈ ((elements.map (normalize laws)).flatMap (splice law)).flatMap Pattern.freeFvarNames ↔
           name ∈ (elements.map (normalize laws)).flatMap Pattern.freeFvarNames := by
@@ -131,7 +131,7 @@ theorem normalize_freeFvarNames (laws : List Laws) (pattern : Pattern) (name : S
           simp only [List.mem_flatMap] at back
           exact ⟨item, member, back⟩
       rw [spliced]
-    · simp only [Pattern.freeFvarNames, List.mem_append]
+    · simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.mem_append]
       rw [inner]
 
 /-! ## A normal form is normal -/
@@ -365,7 +365,8 @@ theorem liftBVars_freeFvarNames (pattern : Pattern) :
   | hfvar name => intro cutoff shift; simp [liftBVars, Pattern.freeFvarNames]
   | happly label arguments ih =>
     intro cutoff shift
-    simp only [liftBVars, liftBVarsList_eq_map, Pattern.freeFvarNames, List.flatMap_map]
+    simp only [liftBVars, liftBVarsList_eq_map, Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap,
+      List.flatMap_map]
     exact List.flatMap_congr fun argument member => ih argument member cutoff shift
   | hlambda binder body ih => intro cutoff shift; simp [liftBVars, Pattern.freeFvarNames, ih]
   | hmultiLambda arity binders body ih => intro cutoff shift; simp [liftBVars, Pattern.freeFvarNames, ih]
@@ -373,7 +374,8 @@ theorem liftBVars_freeFvarNames (pattern : Pattern) :
     intro cutoff shift; simp [liftBVars, Pattern.freeFvarNames, bodyIH, replacementIH]
   | hcollection kind elements rest ih =>
     intro cutoff shift
-    simp only [liftBVars, liftBVarsList_eq_map, Pattern.freeFvarNames, List.flatMap_map]
+    simp only [liftBVars, liftBVarsList_eq_map, Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap,
+      List.flatMap_map]
     rw [List.flatMap_congr fun element member => ih element member cutoff shift]
 
 theorem lifted_names (items : List Pattern) (name : String) :
@@ -397,11 +399,11 @@ theorem hoist_names (extrusion : Extrusion) (name : String) :
           | lambda display body =>
             have body_names := bodyItems_names extrusion.kind body name
             by_cases same : label = extrusion.binder
-            · simp only [hoist, same, if_true, Pattern.freeFvarNames, List.flatMap_cons, List.flatMap_nil,
-                List.append_nil]
+            · simp only [hoist, same, if_true, Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap,
+                List.flatMap_cons, List.flatMap_nil, List.append_nil]
               rw [later]
               simp only [List.flatMap_append, List.mem_append, lifted_names, List.flatMap_cons, List.flatMap_nil,
-                List.append_nil, body_names, Pattern.freeFvarNames]
+                List.append_nil, body_names, Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap]
             · simp only [hoist, same, if_false]
               rw [later]
               simp [List.mem_append]
@@ -416,7 +418,7 @@ theorem extrude_freeFvarNames (extrusions : List Extrusion) (pattern : Pattern) 
   | hbvar index => simp [extrude]
   | hfvar other => simp [extrude]
   | happly label arguments ih =>
-    simp only [extrude, Pattern.freeFvarNames, List.mem_flatMap, List.mem_map]
+    simp only [extrude, Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.mem_flatMap, List.mem_map]
     constructor
     · rintro ⟨_, ⟨argument, member, rfl⟩, inside⟩
       exact ⟨argument, member, (ih argument member name).mp inside⟩
@@ -439,13 +441,13 @@ theorem extrude_freeFvarNames (extrusions : List Extrusion) (pattern : Pattern) 
     cases rest with
     | some other =>
       rw [extrude]
-      simp only [Pattern.freeFvarNames, List.mem_append]
+      simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.mem_append]
       rw [inner]
     | none =>
       cases found : extrusions.find? (·.kind = kind) with
       | none =>
         rw [extrude]
-        simp only [found, Pattern.freeFvarNames, List.mem_append]
+        simp only [found, Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.mem_append]
         rw [inner]
       | some extrusion =>
         rw [extrude]

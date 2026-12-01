@@ -261,7 +261,7 @@ theorem argumentEvidence_sound {metaContext : MetaContext} {context reading : Li
     (answers : Answers metaContext context) {relation : String} {arity : Nat} :
     ∀ {index : Nat} {patterns : List Pattern} {types : List TypeExpr},
       List.Forall₂ (ScopedHasType language metaContext []) patterns types →
-      (∀ name ∈ Pattern.schemaVariablesList patterns, ∀ sort,
+      (∀ name ∈ Pattern.freeFvarNamesList patterns, ∀ sort,
         FreeTypeContext.ofList reading name = some sort → FreeTypeContext.ofList context name = some sort) →
       ∀ entry ∈ argumentEvidence language relationSorts reading relation arity index patterns,
         ∃ offset, entry.1 = ⟨relation, arity, index + offset⟩ ∧ types[offset]? = some entry.2
@@ -286,12 +286,12 @@ theorem argumentEvidence_sound {metaContext : MetaContext} {context reading : Li
                       cases computed
                     have member := mem_rootCandidates answers head (rootSorted_of_rootCandidates present)
                       fun name inside => agree name (by
-                        simp only [Pattern.schemaVariablesList, List.mem_append]
+                        simp only [Pattern.freeFvarNamesList, List.mem_append]
                         exact .inl inside)
                     rw [← List.mem_eraseDups, computed, List.mem_singleton] at member
                     exact ⟨0, rfl, by simp [member]⟩
       · obtain ⟨offset, named, typedAt⟩ := argumentEvidence_sound answers tail (fun name inside => agree name (by
-          simp only [Pattern.schemaVariablesList, List.mem_append]
+          simp only [Pattern.freeFvarNamesList, List.mem_append]
           exact .inr inside)) entry there
         exact ⟨offset + 1, by rw [named, Nat.add_assoc, Nat.add_comm 1 offset], by simpa using typedAt⟩
 

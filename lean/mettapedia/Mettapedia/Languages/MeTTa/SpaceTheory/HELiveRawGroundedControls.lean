@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawBodies
+import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawGroundedEvaluation
+import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedEquation
+import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawSharedEvalFrames
 import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEImportedPullControls
 
 /-!
@@ -54,49 +56,60 @@ private def operand : Value := .expression .active [.grounded operator,.var slot
 private def input : Value := .expression .active [.grounded operator,bound]
 
 private def incoming := (Bindings.empty.assign slot stored).assign loop cyclic
-private def patch := Bindings.empty.assign code function.erase
-private def merged := (patch.assign slot stored).assign loop cyclic
+private def merged := ((Bindings.empty.assign code function.erase).assign slot stored).assign loop cyclic
 private def retained : RawBindingScopeExit.Frame := [⟨[slot],slot,some bound⟩,⟨[loop],loop,some looping⟩]
 private def expanded : RawBindingScopeExit.Frame := ⟨[code],code,some function⟩ :: retained
-private def primitive : GroundedResult Value := .ok [(.var code,patch)]
-private def choice : HERawGroundedInvocation.Outcome := .occurrences [(.var code,some merged)]
+private def patch : RawBindingScopeExit.Frame := [⟨[code],code,some function⟩]
+private def primitive : HERawGroundedInvocation.PrimitiveReply := .ok [(.var code,some patch)]
+private def choice : HERawGroundedInvocation.Outcome := .occurrences [(.var code,expanded)]
 private def depth := 10
 
-private def environment (answer : GroundedResult Value) : WorldEnvironment Unit Nat where
+private def baseEnvironment : Environment Unit Nat where
   view _ _ := .ofList []
   services := {
     contextPayload := fun _ => .int 0
-    nativeCall := fun _ _ _ _ _ _ _ _ => False
-    groundedCall := fun _ world value outcome reached =>
-      value = input ∧ outcome = answer ∧ reached = world + 1 }
+    nativeCall := fun _ _ _ _ _ _ _ _ => False }
   dispatch := {
     executable := fun value => value = .grounded operator
     outcome := fun _ _ _ => False
     bindingMode := fun _ _ => .materialized
     valueProvenance := fun _ _ => .emitted }
   lookup := scopedLookup
+  equations := fun _ _ _ _ _ => none
+  classes := fun _ _ => RawBindingReconciliation.structural
+
+private def execute (answer : HERawGroundedInvocation.PrimitiveReply) : HERawGroundedInvocation.ExecuteBindings Unit Nat :=
+  fun _ world applied args outcome reached => applied = operator ∧ args = [bound] ∧ outcome = answer ∧ reached = world + 1
+
+private def environment (answer : HERawGroundedInvocation.PrimitiveReply) : Environment Unit Nat :=
+  HERawGroundedInvocation.installExecution baseEnvironment (execute answer)
 
 private def env := environment primitive
 
 private def visible : HEImportedSymbolTypes.Snapshot := ⟨⟨⟨.ofList [],[]⟩,fun _ => .ofList []⟩,1⟩
-private def casts : CastReads Nat := ⟨TypeSubst,HEImportedPullControls.source,⟨8,10⟩,fun _ => visible.read⟩
+private def casts : CastReads Nat := ⟨TypeSubst,HEImportedPullControls.source,⟨8,10⟩,fun _ => visible.read,none⟩
 private def root : Value := .expression .active [.symbol "outer"]
-private def demand : ReturnDemand := ⟨root.erase,root,Atom.atomType,[]⟩
+private def demand : ReturnDemand := ⟨root.erase,root,Atom.atomType,[],none⟩
 private def signature : SelectedTypePolicy := ⟨.expression [.symbol "->",Atom.atomType],[],Atom.atomType,rfl⟩
 private def site : Site Unit Nat :=
-  ⟨0,.head ⟨⟨[],scope,.active,.symbol "outer",[],Atom.undefinedType⟩,signature⟩,(),[],[],none⟩
+  ⟨0,.head ⟨⟨[],scope,.active,.symbol "outer",[],Atom.undefinedType⟩,signature⟩,(),[],[],none,none⟩
 private def template : Value := .expression .active [.symbol "return",.var key]
-private def chain : Chain := ⟨key,template,scope⟩
+private def chain : Chain := ⟨key,template,scope,.active⟩
 private def outer : Cursor := ⟨.expression .active [.symbol "eval",operand],scope,[chain],.functionResult⟩
 private def call := evalCall demand outer operand retained
 private def waiting : Receiver := .minimal demand outer []
-private def innerScope := scope ++ waiting.localScope ++ atomVariables call.input.erase
+private def innerScope := evalInvocationScope call waiting
 private def inner : Cursor := ⟨body,innerScope,[],.functionResult⟩
 private def innerDemand := ReturnDemand.ofCall call call.range
 private def next : Cursor := ⟨body,scope ++ scope,[],.functionResult⟩
-private def parents : FunctionParents := [(demand,outer)]
-private def start : Session Nat Nat := ⟨0,⟨[],0⟩,fun _ => some scope,[]⟩
+private def start : Session Nat Nat := { ambient := 0, names := ⟨[],0⟩, parentScope := fun _ => some scope }
 private def reached : Session Nat Nat := {start with ambient := 1}
+private def invocationFrame : Cursor :=
+  ⟨(HERawFunctionFrames.WrapperFrame.function .active innerScope).savedAtom,innerScope,[],
+    .callResult call.input start.sharedScopes.length⟩
+private def parents : LocalParents := [(innerDemand,invocationFrame),(demand,outer)]
+private def nativeReached :=
+  installEvalScopes (afterGrounded start reached.ambient choice) call waiting (nativeOffers site waiting call .materialized .emitted choice)
 
 private theorem incoming_classes : Presents incoming retained := by
   have same : RawBindingReadout.ofRecord incoming = RawBindingScopeExit.graph retained := by cbv
@@ -114,23 +127,13 @@ private theorem merged_classes : Presents merged expanded := by
 
 private theorem exact_input : call.input = input := by cbv
 
-private theorem merge_word : evalMatch depth (.merge patch incoming) = [merged] := by cbv
-private theorem merge_covered : matchCovered depth (.merge patch incoming) = true := by cbv
-
 theorem a_native_patch_keeps_a_cyclic_occurrence :
-    HERawGroundedInvocation.capture input incoming depth primitive = some choice ∧ merged.hasLoop = true := by
-  constructor
-  · apply (HERawGroundedInvocation.completed_ok_exact ..).mpr
-    have patchNonempty : patch ≠ Bindings.empty := by intro same; cases congrArg Bindings.assignments same
-    have incomingNonempty : incoming ≠ Bindings.empty := by intro same; cases congrArg Bindings.assignments same
-    simp [HERawGroundedInvocation.prepare, HERawGroundedInvocation.prepareOne, patchNonempty, incomingNonempty,
-      Mettapedia.Machines.ReadOnlyQuery.flatTraverse, Mettapedia.Machines.ReadOnlyQuery.run_bind,
-      Mettapedia.Machines.ReadOnlyQuery.run_map, Mettapedia.Machines.ReadOnlyQuery.run, MatchDepth.queryCovered,
-      merge_word, merge_covered, HERawGroundedInvocation.completedWord, choice]
-  · cbv
+    HERawGroundedInvocation.capture RawBindingReconciliation.structural input retained depth primitive = some choice ∧
+      RawBindingReconciliation.looping expanded = true := by constructor <;> cbv
 
 theorem the_reached_native_record_has_no_finite_model :
-    ¬ ∃ valuation : String → Atom, TypeBindingSatisfied valuation merged := by
+    Presents merged expanded ∧ ¬ ∃ valuation : String → Atom, TypeBindingSatisfied valuation merged := by
+  refine ⟨merged_classes,?_⟩
   rintro ⟨valuation, assignments, _⟩
   have present : (loop,cyclic) ∈ merged.assignments := by
     cbv
@@ -142,14 +145,41 @@ theorem the_reached_native_record_has_no_finite_model :
     omega
   exact (Nat.lt_irrefl _) (congrArg sizeOf impossible ▸ grows)
 
-private theorem native_read : HERawGroundedInvocation.Enter env site.label start.ambient call
+private theorem native_read : env.groundedAt start site.label call
     depth .materialized .emitted choice reached.ambient := by
-  refine ⟨rfl, operator,[stored],primitive,incoming,?_,rfl,rfl,rfl,?_,fun _ => incoming_classes,?_⟩
-  · rw [exact_input]
-    simp [input,bound,Value.erase,Value.erase_ofAtom]
-  · exact ⟨exact_input,rfl,rfl⟩
-  · rw [exact_input]
-    exact a_native_patch_keeps_a_cyclic_occurrence.1
+  refine (HERawGroundedInvocation.reached_source_entry_exact baseEnvironment (execute primitive)
+    start site.label call depth .materialized .emitted choice reached.ambient).mpr
+      ⟨rfl,rfl,rfl,.active,operator,[bound],primitive,exact_input,rfl,⟨rfl,rfl,rfl,rfl⟩,?_⟩
+  rw [exact_input]
+  exact a_native_patch_keeps_a_cyclic_occurrence.1
+
+theorem the_ordinary_source_does_not_use_the_completed_result_protocol
+    (answer : HERawGroundedInvocation.Outcome) (after : Nat) :
+    ¬ env.groundedAt start site.label call depth .materialized .completed answer after := by
+  intro accepted
+  have fixed := (HERawGroundedInvocation.reached_source_entry_exact baseEnvironment (execute primitive)
+    start site.label call depth .materialized .completed answer after).mp accepted
+  cases fixed.2.2.1
+
+private def lateReply : HERawGroundedInvocation.PrimitiveReply :=
+  .ok [(result,some [RawBindingReconciliation.newlyAssigned slot bound])]
+private def lateBase : Environment Unit Nat :=
+  {baseEnvironment with classes := fun world _ => if world = 0 then
+    {RawBindingReconciliation.structural with sameAtom := fun _ _ => none}
+    else RawBindingReconciliation.structural}
+private def lateEnv := HERawGroundedInvocation.installExecution lateBase (execute lateReply)
+
+theorem a_patch_can_compare_in_the_world_reached_by_the_primitive :
+    lateEnv.groundedAt start site.label call depth .materialized .emitted
+        (.occurrences [(result,retained)]) reached.ambient ∧
+      HERawGroundedInvocation.capture (lateEnv.bindingProfile start site.label) input retained depth lateReply = none := by
+  constructor
+  · refine (HERawGroundedInvocation.reached_source_entry_exact lateBase (execute lateReply)
+      start site.label call depth .materialized .emitted (.occurrences [(result,retained)]) reached.ambient).mpr
+      ⟨rfl,rfl,rfl,.active,operator,[bound],lateReply,exact_input,rfl,⟨rfl,rfl,rfl,rfl⟩,?_⟩
+    rw [exact_input]
+    cbv
+  · cbv
 
 private theorem reads_function :
     HERawGroundedInvocation.readValue .materialized expanded (.var code) = function := by cbv
@@ -157,22 +187,37 @@ private theorem reads_function :
 theorem no_patch_preserves_a_marked_stored_child :
     let held : Value := .expression .held [.symbol "payload"]
     let frame : RawBindingScopeExit.Frame := [⟨[slot],slot,some held⟩]
-    HERawGroundedInvocation.Reached frame none frame ∧
+    HERawGroundedInvocation.capture RawBindingReconciliation.structural input frame 0 (.ok [(result,none)]) =
+      some (.occurrences [(result,frame)]) ∧
       HERawGroundedInvocation.readValue .materialized frame (.expression .held [.symbol "wrap",.var slot]) =
         .expression .active [.symbol "wrap",held] := by
-  exact ⟨.original,by cbv⟩
+  exact ⟨rfl,by cbv⟩
+
+theorem a_nonempty_patch_preserves_both_annotated_payloads :
+    let saved : Value := .expression .held [.symbol "saved"]
+    let emitted : Value := .expression .held [.symbol "emitted"]
+    let caller := [RawBindingReconciliation.newlyAssigned slot saved]
+    let supplied := [RawBindingReconciliation.newlyAssigned code emitted]
+    let value : Value := .expression .held [.symbol "pair",.var slot,.var code]
+    HERawGroundedInvocation.capture RawBindingReconciliation.structural input caller depth (.ok [(value,some supplied)]) =
+      some (.occurrences [(value,supplied ++ caller)]) ∧
+    HERawGroundedInvocation.readValue .materialized (supplied ++ caller) value =
+      .expression .active [.symbol "pair",saved,emitted] := by
+  constructor <;> cbv
 
 theorem an_unfinished_native_merge_is_not_a_completed_empty_result :
-    HERawGroundedInvocation.capture input incoming 0 primitive = none := by cbv
+    HERawGroundedInvocation.capture RawBindingReconciliation.structural input retained 0 primitive = none := by cbv
 
 theorem a_completed_incompatible_patch_makes_empty_not_refusal :
-    let rejected := GroundedResult.ok [(result,Bindings.empty.assign slot (.symbol "different"))]
-    HERawGroundedInvocation.capture input incoming depth rejected = some (.terminal (.ofAtom Atom.empty)) := by cbv
+    let rejected := HERawGroundedInvocation.PrimitiveReply.ok
+      [(result,some [RawBindingReconciliation.newlyAssigned slot (.symbol "different")])]
+    HERawGroundedInvocation.capture RawBindingReconciliation.structural input retained depth rejected =
+      some (.terminal (.ofAtom Atom.empty)) := by cbv
 
 theorem equal_native_occurrences_keep_their_positions :
-    let replies := [(result,Bindings.empty),(result,Bindings.empty),(.symbol "last",Bindings.empty)]
-    HERawGroundedInvocation.capture input incoming 0 (.ok replies) =
-      some (.occurrences [(result,none),(result,none),(.symbol "last",none)]) := by cbv
+    let replies : List HERawGroundedInvocation.Emission := [(result,none),(result,some []),(.symbol "last",none)]
+    HERawGroundedInvocation.capture RawBindingReconciliation.structural input retained 0 (.ok replies) =
+      some (.occurrences [(result,retained),(result,retained),(.symbol "last",retained)]) := by cbv
 
 private abbrev State := Session Nat Nat
 private abbrev Task := Work Unit Nat
@@ -192,74 +237,110 @@ private theorem publish {before after : State} {work : Task} {result : Answer}
     (ran : instruction work before [.finished result] after) : Step (pending before work) (finished after result) :=
   SourceStep.pop (waiting := []) (past := []) ran
 
-private def candidate : Task := .nativeOccurrence site waiting call .materialized .emitted (.var code,some merged)
-private def sent : Task := .produced site waiting innerDemand .emitted function expanded
+private def candidate : Task := .functionBody site innerDemand inner retained parents
 
-theorem nested_grounded_result_uses_the_actual_function_receiver :
-    Path (pending start (.functionBody site demand outer retained))
-      (finished reached (.raw (result,retained))) := by
-  have openedEval : Step (pending start (.functionBody site demand outer retained))
-      (pending start (.invoke site call waiting)) := enqueue (Instruction.functionInvoke .eval)
-  have invoked : Step (pending start (.invoke site call waiting)) (pending reached candidate) :=
+private theorem native_application_runs :
+    Path (pending start (.invoke site call waiting))
+      (finished nativeReached (.raw (result,retained))) := by
+  have prepared : PreparesEvalWord (env.diagnostics.display reached.ambient) start.sharedScopes.length site call waiting
+      (nativeOffers site waiting call .materialized .emitted choice) [.pending candidate] := by
+    exact .cons (PreparesEvalOffer.function (activation := ⟨.pending body,innerDemand,inner,parents⟩)
+      (schedule := ⟨[code,slot,loop],[⟨code,[]⟩]⟩) (by cbv) (by cbv)
+      ((RawBindingScopeExit.exit_exact ..).mpr (by cbv))) .nil
+  have invoked : Step (pending start (.invoke site call waiting)) (pending nativeReached candidate) :=
     enqueue (Instruction.grounded (env := env) (policy := Policy.ready) (casts := fun _ => casts) (bounds := depth)
-      (site := site) (receiver := waiting) (targetSpace := .current) (before := start) True.intro native_read)
-  have delivered : Step (pending reached candidate) (pending reached sent) := by
-    have raw := Instruction.nativeOccurrence (env := env) (policy := Policy.ready) (casts := fun _ => casts) (bounds := depth)
-      (site := site) (receiver := waiting) (call := call) (before := reached) (mode := .materialized)
-      (provenance := .emitted) (reply := (.var code,some merged)) (.merged merged_classes)
-    change instruction candidate reached
-      [.pending (.produced site waiting innerDemand .emitted (HERawGroundedInvocation.readValue .materialized expanded (.var code))
-        expanded)] reached at raw
-    rw [reads_function] at raw
-    exact enqueue raw
-  have started : Step (pending reached sent) (pending reached (.functionBody site innerDemand inner retained parents)) := by
-    have opened := Instruction.emittedFunction (env := env) (policy := Policy.ready) (casts := fun _ => casts) (bounds := depth)
-      (site := site) (receiver := waiting) (demand := innerDemand) (before := reached) (value := function) (frame := expanded)
-      (visible := scope) (status := .active) (bodyStatus := .active) (children := [.symbol "return",result])
-      (cursor := inner) (schedule := ⟨[code,slot,loop],[⟨code,[]⟩]⟩) (leaf := body) (kept := retained)
-      rfl rfl (by cbv) ((RawBindingScopeExit.exit_exact ..).mpr (by cbv))
-    exact enqueue opened
-  have terminal : Step (pending reached (.functionBody site innerDemand inner retained parents))
-      (pending reached (.functionChild site innerDemand inner body retained parents)) :=
-    enqueue (Instruction.bodyTerminal (schedule := ⟨scope,[]⟩) (by cbv) ((RawBindingScopeExit.exit_exact ..).mpr (by cbv)))
-  have rejoined : Step (pending reached (.functionChild site innerDemand inner body retained parents))
-      (pending reached (.functionValue site demand outer result retained)) :=
-    enqueue (Instruction.functionDoneInside rfl rfl (HERawFunctionFrames.complete_returns_without_reading_again _ _ _))
-  have projected : Step (pending reached (.functionValue site demand outer result retained))
-      (pending reached (.functionChild site demand outer result retained)) :=
+      (site := site) (call := call) (receiver := waiting) (targetSpace := .current) (before := start)
+      (entered := ⟨site,waiting,start,site.label⟩) True.intro rfl native_read prepared)
+  have terminal : Step (pending nativeReached candidate)
+      (pending nativeReached (.functionChild site innerDemand inner body retained parents)) :=
+    enqueue (Instruction.bodyTerminal (schedule := ⟨scope,[]⟩) (body_depth_unbounded ..) (by cbv) ((RawBindingScopeExit.exit_exact ..).mpr (by cbv)))
+  have rejoined : Step (pending nativeReached (.functionChild site innerDemand inner body retained parents))
+      (pending nativeReached (.functionValue site innerDemand invocationFrame result retained [(demand,outer)])) :=
+    enqueue (Instruction.frameDoneInside rfl rfl (ReturnDemand.complete_returns_without_reading_again _ _ _))
+  have readsShared : Step (pending nativeReached (.functionValue site innerDemand invocationFrame result retained [(demand,outer)]))
+      (pending nativeReached (.functionChild site innerDemand invocationFrame result retained [(demand,outer)])) :=
+    enqueue (Instruction.functionValue (schedule := ⟨scope,[]⟩)
+      (exit_through_reached_eval_scope (scope := innerScope) rfl (by cbv)
+        ((RawBindingScopeExit.exit_exact ..).mpr (by cbv))))
+  have forwarded : Step (pending nativeReached (.functionChild site innerDemand invocationFrame result retained [(demand,outer)]))
+      (pending nativeReached (.functionValue site demand outer result retained)) :=
+    enqueue (Instruction.frameDoneInside rfl rfl rfl)
+  have projected : Step (pending nativeReached (.functionValue site demand outer result retained))
+      (pending nativeReached (.functionChild site demand outer result retained)) :=
     enqueue (Instruction.functionValue (schedule := ⟨scope,[]⟩) ((RawBindingScopeExit.exit_exact ..).mpr (by cbv)))
-  have installed : Step (pending reached (.functionChild site demand outer result retained))
-      (pending reached (.functionBody site demand next retained)) :=
-    enqueue (Instruction.chainNext (chain := chain) (remaining := []) rfl (by cbv))
-  have stopped : Step (pending reached (.functionBody site demand next retained))
-      (pending reached (.functionChild site demand next body retained)) :=
-    enqueue (Instruction.bodyTerminal (schedule := ⟨scope,[]⟩) (by cbv) ((RawBindingScopeExit.exit_exact ..).mpr (by cbv)))
-  have returned : Step (pending reached (.functionChild site demand next body retained))
-      (pending reached (.returned site demand result retained)) :=
-    enqueue (Instruction.functionDone rfl rfl (HERawFunctionFrames.complete_returns_without_reading_again _ _ _))
-  have range : Step (pending reached (.returned site demand result retained))
-      (pending reached (.entry site demand result retained)) := by
+  have installed : Step (pending nativeReached (.functionChild site demand outer result retained))
+      (pending nativeReached (.functionBody site demand next retained)) :=
+    enqueue (Instruction.chainNext (chain := chain) (remaining := [])
+      (activation := ⟨.pending next.atom,demand,next,[]⟩) rfl (by cbv))
+  have stopped : Step (pending nativeReached (.functionBody site demand next retained))
+      (pending nativeReached (.functionChild site demand next body retained)) :=
+    enqueue (Instruction.bodyTerminal (schedule := ⟨scope,[]⟩) (body_depth_unbounded ..) (by cbv) ((RawBindingScopeExit.exit_exact ..).mpr (by cbv)))
+  have returned : Step (pending nativeReached (.functionChild site demand next body retained))
+      (pending nativeReached (.returned site demand result retained)) :=
+    enqueue (Instruction.frameDone rfl rfl (ReturnDemand.complete_returns_without_reading_again _ _ _))
+  have range : Step (pending nativeReached (.returned site demand result retained))
+      (pending nativeReached (.entry site demand result retained)) := by
     have moved := Instruction.projectReturn (env := env) (policy := .ready) (casts := fun _ => casts) (bounds := depth)
-      (site := site) (demand := demand) (value := result) (frame := retained) (before := reached)
+      (site := site) (demand := demand) (value := result) (frame := retained) (before := nativeReached)
       (visible := scope) (schedule := ⟨scope,[]⟩) (projected := result) (kept := retained) rfl
       ((RawBindingScopeExit.exit_exact ..).mpr (by cbv))
     have resumed : afterReturn site demand result retained = [.pending (.entry site demand result retained)] := by cbv
     rw [resumed] at moved
     exact enqueue moved
-  have reports : Step (pending reached (.entry site demand result retained)) (finished reached (.raw (result,retained))) := by
+  have reports : Step (pending nativeReached (.entry site demand result retained)) (finished nativeReached (.raw (result,retained))) := by
     apply publish
     apply Instruction.deliver
     simp only [result, demand, Value.status, Value.erase]
     exact .pass (by simp [IsEmptyOrErrorRel,IsErrorRel,Atom.empty]) (.symbol "accepted") (.inl rfl)
-  exact (((((((((((Relation.ReflTransGen.single openedEval).tail invoked).tail delivered).tail started).tail terminal).tail rejoined).tail
-    projected).tail installed).tail stopped).tail returned).tail range).tail reports
+  have read := (((Relation.ReflTransGen.single invoked).tail terminal).tail rejoined).tail readsShared
+  have resumed := ((read.tail forwarded).tail projected).tail installed
+  exact (((resumed.tail stopped).tail returned).tail range).tail reports
+
+theorem nested_grounded_result_uses_the_actual_function_receiver :
+    Path (pending start (.functionBody site demand outer retained))
+      (finished nativeReached (.raw (result,retained))) := by
+  have openedEval : Step (pending start (.functionBody site demand outer retained))
+      (pending start (.invoke site call waiting)) := enqueue (Instruction.functionInvoke .eval)
+  exact (Relation.ReflTransGen.single openedEval).trans native_application_runs
 
 theorem nested_grounded_result_publishes_on_transform :
     ∃ (first last : Fired (ScheduledAlternatives.machine Unit instruction)) (path : Quiver.Path first last),
       Represents first (ScheduledAlternatives.quiescent Unit (pending start (.functionBody site demand outer retained))) ∧
-      Represents last (ScheduledAlternatives.quiescent Unit (finished reached (.raw (result,retained)))) ∧
+      Represents last (ScheduledAlternatives.quiescent Unit (finished nativeReached (.raw (result,retained)))) ∧
       observePath (publication (ScheduledAlternatives.machine Unit instruction)) path = [.raw (result,retained)] :=
   ScheduledAlternatives.source_run_fires Unit nested_grounded_result_uses_the_actual_function_receiver
+
+theorem nested_grounded_result_recovers_completed_source_evaluation :
+    ExpressionCollection.CompletedCall instruction expression (Opens .ready env.dispatch)
+      start (.functionBody site demand outer retained) [.raw (result,retained)] nativeReached := by
+  have lifted := ExpressionCollection.lift_ordinary_run expression (Opens .ready env.dispatch)
+    nested_grounded_result_uses_the_actual_function_receiver
+  apply (completed_call_firings_iff Unit env .ready (fun _ => casts) depth start nativeReached _ [.raw (result,retained)]).mpr
+  exact ScheduledAlternatives.source_run_fires Unit lifted
+
+theorem the_complete_native_call_recovers_the_reached_continuation :
+    ∃ offers, PreparesEvalWord (env.diagnostics.display reached.ambient) start.sharedScopes.length site call waiting
+      (nativeOffers site waiting call .materialized .emitted choice) offers ∧
+      ScheduledAlternatives.EvalAgenda (machineInstruction env .ready (fun _ => casts) depth)
+        nativeReached ((offers.filterMap Offer.work?).map ExpressionCollection.Job.ordinary).reverse
+        [.raw (result,retained)] nativeReached := by
+  have lifted := ExpressionCollection.lift_ordinary_run expression (Opens .ready env.dispatch) native_application_runs
+  have completed := (completed_call_firings_iff Unit env .ready (fun _ => casts) depth start nativeReached
+    (.invoke site call waiting) [.raw (result,retained)]).mpr (ScheduledAlternatives.source_run_fires Unit lifted)
+  obtain ⟨_,entry,after,_,operator,arguments,reply,outcome,offers,later,installed,_,_,produced,renewed,prepared,continuation,reports⟩ :=
+    (completed_grounded_source_exact baseEnvironment (execute primitive) .ready (fun _ => casts) depth site call
+      waiting .current start nativeReached [.raw (result,retained)] True.intro native_read.host).mp completed
+  have sameEntry : (⟨site,waiting,start,site.label⟩ : EnteredEvalc Unit Nat Nat) = entry :=
+    Option.some.inj installed
+  subst entry
+  obtain ⟨_,_,replyExact,worldExact⟩ := produced
+  have afterExact : after = reached.ambient := worldExact
+  rw [replyExact,afterExact,exact_input] at renewed
+  have outcomeExact : outcome = choice := Option.some.inj (renewed.symm.trans a_native_patch_keeps_a_cyclic_occurrence.1)
+  rw [afterExact,outcomeExact] at prepared continuation
+  rw [preparing_eval_word_keeps_ready_answers prepared,native_offers_do_not_publish _ _ _ _ _ _ (by rfl),List.nil_append] at reports
+  subst later
+  exact ⟨offers,prepared,continuation⟩
 
 theorem completed_function_syntax_remains_data {after : State} {word : List (Offer Task Answer)}
     (ran : instruction (.produced site waiting innerDemand .completed function expanded) reached word after) :
@@ -269,46 +350,75 @@ theorem completed_function_syntax_remains_data {after : State} {word : List (Off
 
 private def declaredCall : Call := {call with range := .symbol "Unrelated"}
 private abbrev refusal := Instruction (environment .noReduce) (Parent := Nat) .ready (fun _ => casts) depth
+private def refusalEntry := enterTypedEvalc (environment .noReduce) site site.typeContext start scope declaredCall
+private def refusalFrame := prepareTypedRange (.int 0) (environment .noReduce).rangeReturnToken start.names scope declaredCall
+private def refusalCursor := refusalFrame.cursor declaredCall (.int 0) start.sharedScopes.length
+private def refusalDemand := ReturnDemand.ofCall declaredCall declaredCall.range
+private def refusalReached : State := afterGrounded refusalEntry.state reached.ambient (.terminal (.ofAtom Atom.notReducible))
+private def refusedValue := Value.ofAtom Atom.notReducible
 
 /-- The reached primitive receives the materialized operand. Its refusal
 restores the reduced invocation (not the materialized input), keeps the
 world change, and never enters the unrelated result demand. -/
 theorem typed_native_refusal_restores_the_reduced_call :
     Relation.ReflTransGen (SourceStep refusal) (pending start (.invoke site declaredCall))
-      (finished reached (.raw (operand,retained))) := by
-  have read : HERawGroundedInvocation.Enter (environment .noReduce) site.label start.ambient declaredCall
+      (finished refusalReached (.raw (operand,retained))) := by
+  have read : (environment .noReduce).groundedAt refusalEntry.state refusalEntry.lookup declaredCall
       depth .materialized .emitted (.terminal (.ofAtom Atom.notReducible)) reached.ambient := by
-    refine ⟨rfl,operator,[stored],.noReduce,Bindings.empty,?_,rfl,rfl,rfl,?_,?_ ,rfl⟩
-    · have actual : declaredCall.input = input := exact_input
-      rw [actual]
-      simp [input,bound,Value.erase,Value.erase_ofAtom]
-    · exact ⟨exact_input,rfl,rfl⟩
-    · rintro ⟨_,_,_,impossible,_,_⟩
-      cases impossible
+    apply (HERawGroundedInvocation.reached_source_entry_exact baseEnvironment (execute .noReduce)
+      refusalEntry.state refusalEntry.lookup declaredCall depth .materialized .emitted
+      (.terminal (.ofAtom Atom.notReducible)) reached.ambient).mpr
+    exact ⟨rfl,rfl,rfl,.active,operator,[bound],.noReduce,exact_input,rfl,⟨rfl,rfl,rfl,rfl⟩,rfl⟩
   have safe : ¬IsErrorRel declaredCall.reduced.erase := by
     simp [declaredCall,call,evalCall,operand,Value.erase,IsErrorRel]
-  have refused := Instruction.grounded (env := environment .noReduce) (policy := Policy.ready) (casts := fun _ => casts)
-    (site := site) (receiver := .typed) (targetSpace := .current) (before := start) safe read
-  have restore : refusal (.invoke site declaredCall) start [.pending (.returnValue site operand retained)] reached := by
-    change Instruction (environment .noReduce) Policy.ready (fun _ => casts) depth (.invoke site declaredCall) start
-      [.pending (.returnValue site declaredCall.reduced declaredCall.frame)] {start with ambient := reached.ambient}
-    simpa only [nativeOffers, terminalResult, Value.erase_ofAtom, if_true] using refused
-  have exited : refusal (.returnValue site operand retained) reached [.finished (.raw (operand,retained))] reached :=
+  have issued : refusal (.invoke site declaredCall) start
+      [.pending (.functionValue refusalEntry.site refusalDemand refusalCursor refusedValue retained)] refusalReached :=
+    Instruction.groundedPlain (site := site) (call := declaredCall) (receiver := .typed) (targetSpace := .current)
+      (before := start) (entered := refusalEntry) safe rfl read rfl
+  have project : refusal (.functionValue refusalEntry.site refusalDemand refusalCursor refusedValue retained) refusalReached
+      [.pending (.functionChild refusalEntry.site refusalDemand refusalCursor refusedValue retained)] refusalReached :=
+    Instruction.functionValue (schedule := ⟨scope,[]⟩) ((RawBindingScopeExit.exit_exact ..).mpr (by cbv))
+  let stop : HERawRangeContinuation.Resumption := ⟨⟨operand,refusedValue,.ofAtom declaredCall.range,.int 0⟩,
+    refusalFrame.allocation.names.returned,(environment .noReduce).rangeReturnToken⟩
+  let layout := stop.layout refusalFrame.saved.scope refusalFrame.saved.scope
+  have decoded : HERawRangeContinuation.reachedReadback refusalFrame.saved refusalReached.sharedScopes
+      start.sharedScopes.length refusedValue = some (stop,layout) := by dsimp only [stop,layout]; cbv
+  have resumed : refusal (.functionChild refusalEntry.site refusalDemand refusalCursor refusedValue retained) refusalReached
+      [.pending (.rangeReadback refusalEntry.site layout.shortcutWord operand retained)] refusalReached :=
+    .rangeDone rfl rfl (resume_range_exact.mpr ⟨stop,layout,decoded,rfl,prepare_stopped_range (by dsimp only [stop]; cbv)⟩)
+  have readback : Relation.ReflTransGen (SourceStep refusal)
+      (pending refusalReached (.rangeReadback refusalEntry.site layout.shortcutWord operand retained))
+      (pending refusalReached (.returnValue refusalEntry.site operand retained)) :=
+    fixed_raw_range_readback_at_suffix [] [] (by dsimp only [layout,stop]; cbv)
+  have exited : refusal (.returnValue refusalEntry.site operand retained) refusalReached
+      [.finished (.raw (operand,retained))] refusalReached :=
     Instruction.returnValue (schedule := ⟨scope,[]⟩) rfl ((RawBindingScopeExit.exit_exact ..).mpr (by cbv))
-  exact (Relation.ReflTransGen.single (SourceStep.pop (waiting := []) (past := []) restore)).tail
-    (SourceStep.pop (waiting := []) (past := []) exited)
+  exact ((((Relation.ReflTransGen.single (SourceStep.pop (waiting := []) (past := []) issued)).tail
+    (SourceStep.pop (waiting := []) (past := []) project)).tail
+    (SourceStep.pop (waiting := []) (past := []) resumed)).trans readback).tail (SourceStep.pop (waiting := []) (past := []) exited)
 
 theorem runtime_fault_keeps_the_materialized_subject :
-    HERawGroundedInvocation.capture call.input incoming depth (.runtimeError "native failure") =
-      some (.terminal (.ofAtom (Atom.error input.erase (.symbol "native failure")))) := by
+    HERawGroundedInvocation.capture RawBindingReconciliation.structural call.input retained depth (.runtimeError "native failure") =
+      some (.terminal (.expression .active [.symbol "Error",input,.symbol "native failure"])) := by
   rw [exact_input]
   rfl
+
+theorem a_grounded_fault_keeps_the_materialized_subject_mark :
+    let written : Value := .expression .active [.grounded operator,.expression .held [.symbol "saved"]]
+    let observed : Value := .expression .active [.symbol "Error",written,.symbol "native failure"]
+    HERawGroundedInvocation.capture RawBindingReconciliation.structural written [] depth (.runtimeError "native failure") =
+      some (.terminal observed) ∧
+    Value.ofAtom (Atom.error written.erase (.symbol "native failure")) ≠ observed := by
+  refine ⟨rfl,?_⟩
+  intro altered
+  cbv at altered
+  cases altered
 
 private def readyType : Atom := .symbol "Ready"
 private def staleType : Atom := .symbol "Stale"
 private def changedCall : Call := {call with range := readyType}
-private def completedReply : GroundedResult Value := .ok [(result,Bindings.empty)]
-private def effectfulEnv : WorldEnvironment Unit Nat :=
+private def completedReply : HERawGroundedInvocation.PrimitiveReply := .ok [(result,none)]
+private def effectfulEnv : Environment Unit Nat :=
   let base := environment completedReply
   {base with dispatch := {base.dispatch with valueProvenance := fun _ _ => .completed}}
 
@@ -316,27 +426,28 @@ private def typesAt (world : Nat) : HEImportedSymbolTypes.Snapshot :=
   let declarations := Space.ofList [.expression [.symbol ":",result.erase,if world = 0 then staleType else readyType]]
   ⟨⟨⟨declarations,[]⟩,fun _ => .ofList []⟩,1⟩
 
-private def changing : CastReads Nat := {casts with snapshot := fun world => (typesAt world).read}
+private def changing : CastReads Nat := {casts with snapshot := fun world => (typesAt world).read, execution := none}
 private def changedDemand := ReturnDemand.ofCall changedCall changedCall.range
 private def castRequest := changedDemand.request scope result incoming
-private def checkedWorld (world : Nat) :=
-  (run (typesAt world).read (HEPullRawCast.plan changing.source changing.bounds castRequest 24 start.names)).answer.2
-private def checked : State := {reached with names := checkedWorld 1}
+private def effectReached : State := afterGrounded start reached.ambient (.occurrences [(result,retained)])
+private def checkedWorld (world : Nat) (names : TypeReadSupply.Supply) :=
+  (run (typesAt world).read (HEPullRawCast.plan changing.source changing.bounds castRequest 24 names)).answer.2
+private def checked : State := {effectReached with names := checkedWorld 1 effectReached.names}
 private def failure : Value := .ofAtom (mkError result.erase (.badType readyType staleType))
 
 private theorem updated_read : HEPullRawCast.Read (typesAt 1).read changing.source changing.bounds
-    castRequest reached.names checked.names [(result,incoming)] := by
+    castRequest effectReached.names checked.names [(result,incoming)] := by
   apply (HEPullRawCast.read_exact ..).mpr
   exact ⟨24,.selected (.matched readyType incoming []),by cbv,rfl⟩
 
 private theorem original_read : HEPullRawCast.Read (typesAt 0).read changing.source changing.bounds
-    castRequest start.names (checkedWorld 0) [(failure,incoming)] := by
+    castRequest start.names (checkedWorld 0 start.names) [(failure,incoming)] := by
   apply (HEPullRawCast.read_exact ..).mpr
   exact ⟨24,.exhausted [staleType],by cbv,rfl⟩
 
 theorem the_result_cast_does_not_reuse_the_old_world (names : TypeReadSupply.Supply) :
     ¬ HEPullRawCast.Read (typesAt 1).read changing.source changing.bounds
-      castRequest reached.names names [(failure,incoming)] := by
+      castRequest effectReached.names names [(failure,incoming)] := by
   intro stale
   have same := (HEPullRawCast.read_unique updated_read stale).1
   change [(result,incoming)] = [(failure,incoming)] at same
@@ -351,37 +462,39 @@ theorem a_grounded_change_is_visible_to_its_completed_result_cast :
     Relation.ReflTransGen (SourceStep withEffects) (pending start (.invoke site changedCall))
       (finished checked (.raw (result,retained))) ∧
       HEPullRawCast.Read (typesAt 0).read changing.source changing.bounds
-        castRequest start.names (checkedWorld 0) [(failure,incoming)] := by
+        castRequest start.names (checkedWorld 0 start.names) [(failure,incoming)] := by
   refine ⟨?_,original_read⟩
-  have served : HERawGroundedInvocation.Enter effectfulEnv site.label start.ambient changedCall
-      depth .materialized .completed (.occurrences [(result,none)]) reached.ambient := by
-    refine ⟨rfl,operator,[stored],completedReply,incoming,?_,rfl,rfl,rfl,?_,fun _ => incoming_classes,?_⟩
+  have served : effectfulEnv.groundedAt start site.label changedCall
+      depth .materialized .completed (.occurrences [(result,retained)]) reached.ambient := by
+    refine ⟨rfl,operator,[stored],completedReply,?_,rfl,rfl,rfl,?_,?_⟩
     · have actual : changedCall.input = input := exact_input
       rw [actual]
       simp [input,bound,Value.erase,Value.erase_ofAtom]
-    · exact ⟨exact_input,rfl,rfl⟩
+    · exact ⟨.active,operator,[bound],exact_input,rfl,rfl,rfl,rfl⟩
     · cbv
   have safe : ¬IsErrorRel changedCall.reduced.erase := by simp [changedCall,call,evalCall,operand,Value.erase,IsErrorRel]
   have invoked : withEffects (.invoke site changedCall) start
-      [.pending (.nativeOccurrence site .typed changedCall .materialized .completed (result,none))] reached :=
-    Instruction.grounded (site := site) (receiver := .typed) (targetSpace := .current) (before := start) safe served
-  have value : withEffects (.nativeOccurrence site .typed changedCall .materialized .completed (result,none)) reached
-      [.pending (.produced site .typed changedDemand .completed result retained)] reached := by
+      [.pending (.nativeOccurrence site .typed changedCall .materialized .completed (result,retained))] effectReached :=
+    Instruction.groundedPlain (env := effectfulEnv) (policy := .ready) (casts := fun _ => changing) (bounds := depth)
+      (site := site) (call := changedCall) (receiver := .typed) (targetSpace := .current) (before := start)
+      (entered := ⟨site,.typed,start,site.typeContext⟩) safe rfl served rfl
+  have value : withEffects (.nativeOccurrence site .typed changedCall .materialized .completed (result,retained)) effectReached
+      [.pending (.produced site .typed changedDemand .completed result retained)] effectReached := by
     have raw := Instruction.nativeOccurrence (env := effectfulEnv) (policy := Policy.ready) (casts := fun _ => changing)
-      (bounds := depth) (site := site) (receiver := .typed) (call := changedCall) (before := reached)
-      (mode := .materialized) (provenance := .completed) (reply := (result,none)) .original
-    change withEffects (.nativeOccurrence site .typed changedCall .materialized .completed (result,none)) reached
+      (bounds := depth) (site := site) (receiver := .typed) (call := changedCall) (before := effectReached)
+      (mode := .materialized) (provenance := .completed) (reply := (result,retained))
+    change withEffects (.nativeOccurrence site .typed changedCall .materialized .completed (result,retained)) effectReached
       [.pending (.produced site .typed changedDemand .completed
-        (HERawGroundedInvocation.readValue .materialized retained result) retained)] reached at raw
+        (HERawGroundedInvocation.readValue .materialized retained result) retained)] effectReached at raw
     rw [show HERawGroundedInvocation.readValue .materialized retained result = result by cbv] at raw
     exact raw
   have needsCast : ¬CompletedNativeKeepRel result.erase changedCall.range := by
     simp [CompletedNativeKeepRel, IsEmptyOrErrorRel, IsErrorRel, changedCall, readyType, result, Value.erase,
       Spec.Eval.metaTypeRel_iff, getMetaType, Atom.empty, Atom.undefinedType, Atom.atomType, Atom.symbolType, Atom.variableType]
-  have read : withEffects (.produced site .typed changedDemand .completed result retained) reached
+  have read : withEffects (.produced site .typed changedDemand .completed result retained) effectReached
       [.pending (.castReturn site (result,incoming))] checked :=
     Instruction.completedCast (env := effectfulEnv) (policy := Policy.ready) (casts := fun _ => changing) (bounds := depth)
-      (site := site) (before := reached) (record := incoming) (visible := scope) (word := [(result,incoming)])
+      (site := site) (before := effectReached) (record := incoming) (visible := scope) (word := [(result,incoming)])
       (reached := checked.names) needsCast rfl incoming_classes updated_read
   have exited : withEffects (.castReturn site (result,incoming)) checked [.finished (.raw (result,retained))] checked :=
     Instruction.finishCast (schedule := ⟨scope,[]⟩) rfl incoming_classes
@@ -391,16 +504,22 @@ theorem a_grounded_change_is_visible_to_its_completed_result_cast :
     (SourceStep.pop (waiting := []) (past := []) read)).tail (SourceStep.pop (waiting := []) (past := []) exited)
 
 #print axioms a_native_patch_keeps_a_cyclic_occurrence
+#print axioms the_ordinary_source_does_not_use_the_completed_result_protocol
+#print axioms a_patch_can_compare_in_the_world_reached_by_the_primitive
 #print axioms the_reached_native_record_has_no_finite_model
 #print axioms no_patch_preserves_a_marked_stored_child
+#print axioms a_nonempty_patch_preserves_both_annotated_payloads
 #print axioms an_unfinished_native_merge_is_not_a_completed_empty_result
 #print axioms a_completed_incompatible_patch_makes_empty_not_refusal
 #print axioms equal_native_occurrences_keep_their_positions
 #print axioms nested_grounded_result_uses_the_actual_function_receiver
 #print axioms nested_grounded_result_publishes_on_transform
+#print axioms nested_grounded_result_recovers_completed_source_evaluation
+#print axioms the_complete_native_call_recovers_the_reached_continuation
 #print axioms completed_function_syntax_remains_data
 #print axioms typed_native_refusal_restores_the_reduced_call
 #print axioms runtime_fault_keeps_the_materialized_subject
+#print axioms a_grounded_fault_keeps_the_materialized_subject_mark
 #print axioms the_result_cast_does_not_reuse_the_old_world
 #print axioms a_grounded_change_is_visible_to_its_completed_result_cast
 

@@ -7,10 +7,11 @@ import Mettapedia.GSLT.Compilation.Uniform.RenamingClauses
 
 A binding declaration gives each occurrence of a metavariable the arguments its value's dependencies receive there
 (`RuleBindingSpec`). Where the binding occurrence names every capture binder once and the other occurrences supply
-bound variables, the instance at an occurrence is a renaming of the value (`DeclaredOccurrences.valueAt?_renaming`). A
-triple read under such a declaration instantiates its produced side by holding each occurrence's instance under a name
-of its own (`rewriteOccurrences`): the produced side with those names read by the capture convention is the produced
-side read under the declaration (`instantiate?_rewrite`).
+bound variables of their context, the instance at an occurrence of a value's contextual value is a renaming of the
+value (`DeclaredOccurrences.instantiateValue?_renaming`, `occurrenceRenaming?_value`). A triple read under such a
+declaration instantiates its produced side by holding each occurrence's instance under a name of its own
+(`rewriteOccurrences`): the produced side with those names read by the capture convention is the produced side's
+scoped instantiation (`instantiateWith?_rewrite`).
 -/
 
 set_option autoImplicit false
@@ -20,12 +21,14 @@ namespace Mettapedia.GSLT.Compilation.Uniform.DeclaredTriples
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.MeTTaIL.Match
 open Mettapedia.OSLF.MeTTaIL.Substitution (noExplicitSubst allNoExplicitSubst)
-open Mettapedia.OSLF.MeTTaIL.DeclaredInstantiation (instantiate? instantiateList? occurrenceValue?)
+open Mettapedia.OSLF.MeTTaIL.Substitution (instantiateBVar)
+open Mettapedia.OSLF.MeTTaIL.ScopedRuleMatching (instantiateWith? instantiateArgsWith?)
 open Mettapedia.GSLT.LanguageDef.SortedRewriting (restNames restNamesList)
-open Mettapedia.OSLF.MeTTaIL.RuleBinding (arguments?)
-open Mettapedia.OSLF.MeTTaIL.DeclaredInstantiation (bindingArguments?)
+open Mettapedia.OSLF.MeTTaIL.RuleBinding (arguments? arguments?_length)
+open Mettapedia.OSLF.MeTTaIL.DeclaredInstantiation (bindingArguments? assignment lookup_assignment)
 open Mettapedia.GSLT.LanguageDef.ContextSubstitution (renameAmbientBVarsAt)
-open Mettapedia.GSLT.LanguageDef.DeclaredOccurrences (occurrenceIndex valueAt?_renaming)
+open Mettapedia.GSLT.LanguageDef.DeclaredOccurrences (occurrenceIndex length_of_perm_range contextualValue?_permutation
+  instantiateValue?_renaming)
 open Mettapedia.GSLT.LanguageDef.DeclaredSchemaTypingCheck (boundSpine? boundSpine?_eq_some)
 open OrderedMatching (names namesList)
 open MatchesAndInstances (vectorRests vectorRestsList bagRests bagRestsList)
@@ -159,22 +162,18 @@ theorem rewriteOccurrences_fresh_not_mem (avoid bound : List String) (path : Lis
 
 section Rewrite
 
-variable {rule : RewriteRule} {spec : RuleBindingSpec} {sites : Pattern} {bindings fresh : Bindings}
+variable {rule : RewriteRule} {spec : RuleBindingSpec} {sites : Pattern} {ambient : Nat}
+  {assigned : Mettapedia.OSLF.MeTTaIL.ScopedRuleMatching.Assignment} {bindings fresh : Bindings}
   {avoid bound : List String}
 
-/-- **What the rewritten side reads**: the triple's bindings bind exactly the metavariables of `bound` among its
-names, the names of the occurrences are bound nowhere else and captured nowhere. -/
-structure RewriteReads (sites : Pattern) (bindings fresh : Bindings) (avoid bound : List String) : Prop where
-  keys : ∀ name ∈ avoid, (bindings.find? (·.1 == name)).isSome = true ↔ name ∈ bound
-  freshKeys : ∀ name ∈ avoid, fresh.find? (·.1 == name) = none
-  freshUncaptured : ∀ index, captureDepth (freshName avoid index) 0 sites = none
-
-/-- An occurrence whose instance the fresh bindings hold under its name. -/
-def OccurrenceHeld (rule : RewriteRule) (spec : RuleBindingSpec) (sites : Pattern) (bindings fresh : Bindings)
+/-- **An occurrence whose instance the fresh bindings hold under its name**: the scoped instantiation at an assignment
+gives the occurrence that instance. -/
+def OccurrenceHeld (rule : RewriteRule) (spec : RuleBindingSpec) (ambient : Nat)
+    (assigned : Mettapedia.OSLF.MeTTaIL.ScopedRuleMatching.Assignment) (fresh : Bindings)
     (occurrence : RenamedOccurrence) : Prop :=
-  ∃ key value instance', bindings.find? (·.1 == occurrence.name) = some (key, value) ∧
-    fresh.find? (·.1 == occurrence.fresh) = some (occurrence.fresh, instance') ∧
-    occurrenceValue? rule spec sites .right occurrence.name occurrence.path occurrence.depth value = some instance'
+  ∃ instance', fresh.find? (·.1 == occurrence.fresh) = some (occurrence.fresh, instance') ∧
+    instantiateWith? instantiateBVar rule spec ambient .right occurrence.path occurrence.depth assigned
+      (.fvar occurrence.name) = some instance'
 
 theorem find?_append_of_none {first second : Bindings} {name : String}
     (absent : first.find? (·.1 == name) = none) :
@@ -187,84 +186,82 @@ theorem find?_append_of_some {first second : Bindings} {name : String} {entry : 
   rw [List.find?_append, found, Option.some_or]
 
 mutual
-  /-- **The produced side read under the declaration is the rewritten side read by the capture convention**, its
-  occurrences' names bound to their instances. -/
-  theorem instantiate?_rewrite (reads : RewriteReads sites bindings fresh avoid bound) :
+  /-- **The produced side's scoped instantiation is the rewritten side read by the capture convention**, its
+  occurrences' names bound to their instances, when the side holds only metavariables held under names of their own,
+  and those names are captured nowhere. -/
+  theorem instantiateWith?_rewrite (uncaptured : ∀ index, captureDepth (freshName avoid index) 0 sites = none) :
       ∀ (path : List Nat) (depth next : Nat) (pattern : Pattern),
         noExplicitSubst pattern = true → restNames pattern = [] →
-        (∀ name ∈ pattern.schemaVariables, name ∈ avoid) →
+        (∀ name ∈ pattern.freeFvarNames, name ∈ bound) →
         (∀ occurrence ∈ (rewriteOccurrences avoid bound path depth next pattern).2.1,
-          OccurrenceHeld rule spec sites bindings fresh occurrence) →
-        instantiate? rule spec sites bindings .right path depth pattern =
+          OccurrenceHeld rule spec ambient assigned fresh occurrence) →
+        instantiateWith? instantiateBVar rule spec ambient .right path depth assigned pattern =
           some (applyBindingsScoped sites (fresh ++ bindings) depth
             (rewriteOccurrences avoid bound path depth next pattern).1)
-    | _, _, _, .bvar _, _, _, _, _ => by simp [instantiate?, rewriteOccurrences]
+    | _, _, _, .bvar _, _, _, _, _ => by simp [instantiateWith?, rewriteOccurrences]
     | path, depth, next, .fvar name, _, _, named, held => by
-        have avoided := named name (by simp [Pattern.schemaVariables])
-        by_cases inside : name ∈ bound
-        · obtain ⟨key, value, instance', found, freshFound, valued⟩ :=
-            held ⟨freshName avoid next, name, path, depth⟩ (by simp [rewriteOccurrences, inside])
-          simp only [rewriteOccurrences, inside, if_true, instantiate?, found, valued, applyBindingsScoped,
-            find?_append_of_some freshFound, reads.freshUncaptured next]
-        · have absent : bindings.find? (·.1 == name) = none := by
-            cases found : bindings.find? (·.1 == name) with
-            | none => rfl
-            | some _ => exact absurd ((reads.keys name avoided).mp (by simp [found])) inside
-          simp only [rewriteOccurrences, inside, if_false, instantiate?, absent, applyBindingsScoped,
-            find?_append_of_none (reads.freshKeys name avoided)]
+        have inside := named name (by simp [Pattern.freeFvarNames])
+        obtain ⟨instance', freshFound, valued⟩ :=
+          held ⟨freshName avoid next, name, path, depth⟩ (by simp [rewriteOccurrences, inside])
+        simp only [rewriteOccurrences, inside, if_true, applyBindingsScoped, find?_append_of_some freshFound,
+          uncaptured next]
+        exact valued
     | path, depth, next, .apply label arguments, plain, rests, named, held => by
         simp only [noExplicitSubst] at plain
         simp only [restNames] at rests
-        have listed := instantiateList?_rewrite reads path depth next 0 arguments plain rests
-          (fun name inside => named name (by simpa only [Pattern.schemaVariables] using inside))
+        have listed := instantiateArgsWith?_rewrite uncaptured path depth next 0 arguments plain rests
+          (fun name inside => named name (by simpa only [Pattern.freeFvarNames] using inside))
           (fun occurrence inside => held occurrence (by simpa only [rewriteOccurrences] using inside))
-        simp only [instantiate?, listed, Option.map_some, rewriteOccurrences, applyBindingsScoped]
+        simp only [instantiateWith?, listed, Option.bind_eq_bind, Option.bind_some, rewriteOccurrences,
+          applyBindingsScoped]
     | path, depth, next, .lambda binder body, plain, rests, named, held => by
         simp only [noExplicitSubst] at plain
         simp only [restNames] at rests
-        have inner := instantiate?_rewrite reads (path ++ [0]) (depth + 1) next body plain rests
-          (fun name inside => named name (by simpa only [Pattern.schemaVariables] using inside))
+        have inner := instantiateWith?_rewrite uncaptured (path ++ [0]) (depth + 1) next body plain rests
+          (fun name inside => named name (by simpa only [Pattern.freeFvarNames] using inside))
           (fun occurrence inside => held occurrence (by simpa only [rewriteOccurrences] using inside))
-        simp only [instantiate?, inner, Option.map_some, rewriteOccurrences, applyBindingsScoped]
+        simp only [instantiateWith?, inner, Option.bind_eq_bind, Option.bind_some, rewriteOccurrences,
+          applyBindingsScoped]
     | path, depth, next, .multiLambda arity binders body, plain, rests, named, held => by
         simp only [noExplicitSubst] at plain
         simp only [restNames] at rests
-        have inner := instantiate?_rewrite reads (path ++ [0]) (depth + arity) next body plain rests
-          (fun name inside => named name (by simpa only [Pattern.schemaVariables] using inside))
+        have inner := instantiateWith?_rewrite uncaptured (path ++ [0]) (depth + arity) next body plain rests
+          (fun name inside => named name (by simpa only [Pattern.freeFvarNames] using inside))
           (fun occurrence inside => held occurrence (by simpa only [rewriteOccurrences] using inside))
-        simp only [instantiate?, inner, Option.map_some, rewriteOccurrences, applyBindingsScoped]
+        simp only [instantiateWith?, inner, Option.bind_eq_bind, Option.bind_some, rewriteOccurrences,
+          applyBindingsScoped]
     | _, _, _, .subst _ _, plain, _, _, _ => by simp [noExplicitSubst] at plain
     | path, depth, next, .collection kind elements rest, plain, rests, named, held => by
         simp only [noExplicitSubst] at plain
         simp only [restNames, List.append_eq_nil_iff, Option.toList_eq_nil_iff] at rests
         obtain ⟨elementRests, rfl⟩ := rests
-        have listed := instantiateList?_rewrite reads path depth next 0 elements plain elementRests
-          (fun name inside => named name (by simp [Pattern.schemaVariables, inside]))
+        have listed := instantiateArgsWith?_rewrite uncaptured path depth next 0 elements plain elementRests
+          (fun name inside => named name (List.mem_append_left _ inside))
           (fun occurrence inside => held occurrence (by simpa only [rewriteOccurrences] using inside))
-        simp only [instantiate?, listed, Option.bind_eq_bind, Option.bind_some, rewriteOccurrences,
+        simp only [instantiateWith?, listed, Option.bind_eq_bind, Option.bind_some, rewriteOccurrences,
           applyBindingsScoped, restSplice, List.append_nil]
 
-  theorem instantiateList?_rewrite (reads : RewriteReads sites bindings fresh avoid bound) :
+  theorem instantiateArgsWith?_rewrite (uncaptured : ∀ index, captureDepth (freshName avoid index) 0 sites = none) :
       ∀ (path : List Nat) (depth next index : Nat) (patterns : List Pattern),
         allNoExplicitSubst patterns = true → restNamesList patterns = [] →
-        (∀ name ∈ Pattern.schemaVariablesList patterns, name ∈ avoid) →
+        (∀ name ∈ Pattern.freeFvarNamesList patterns, name ∈ bound) →
         (∀ occurrence ∈ (rewriteOccurrencesList avoid bound path depth next index patterns).2.1,
-          OccurrenceHeld rule spec sites bindings fresh occurrence) →
-        instantiateList? rule spec sites bindings .right path depth index patterns =
+          OccurrenceHeld rule spec ambient assigned fresh occurrence) →
+        instantiateArgsWith? instantiateBVar rule spec ambient .right path depth assigned index patterns =
           some (applyBindingsScopedList sites (fresh ++ bindings) depth
             (rewriteOccurrencesList avoid bound path depth next index patterns).1)
-    | _, _, _, _, [], _, _, _, _ => by simp [instantiateList?, rewriteOccurrencesList]
+    | _, _, _, _, [], _, _, _, _ => by simp [instantiateArgsWith?, rewriteOccurrencesList]
     | path, depth, next, index, pattern :: patterns, plain, rests, named, held => by
         simp only [allNoExplicitSubst, Bool.and_eq_true] at plain
         simp only [restNamesList, List.append_eq_nil_iff] at rests
-        have head := instantiate?_rewrite reads (path ++ [index]) depth next pattern plain.1 rests.1
-          (fun name inside => named name (by simp [Pattern.schemaVariablesList, inside]))
+        have head := instantiateWith?_rewrite uncaptured (path ++ [index]) depth next pattern plain.1 rests.1
+          (fun name inside => named name (List.mem_append_left _ inside))
           (fun occurrence inside => held occurrence (by simp [rewriteOccurrencesList, inside]))
-        have tail := instantiateList?_rewrite reads path depth
+        have tail := instantiateArgsWith?_rewrite uncaptured path depth
           (rewriteOccurrences avoid bound (path ++ [index]) depth next pattern).2.2 (index + 1) patterns plain.2
-          rests.2 (fun name inside => named name (by simp [Pattern.schemaVariablesList, inside]))
+          rests.2 (fun name inside => named name (List.mem_append_right _ inside))
           (fun occurrence inside => held occurrence (by simp [rewriteOccurrencesList, inside]))
-        simp only [instantiateList?, head, tail, Option.bind_eq_bind, Option.bind_some, rewriteOccurrencesList,
+        simp only [instantiateArgsWith?, head, tail, Option.bind_eq_bind, Option.bind_some, rewriteOccurrencesList,
           applyBindingsScopedList]
 end
 
@@ -592,7 +589,8 @@ end
 /-! ## The renaming an occurrence applies -/
 
 /-- **The renaming an occurrence applies under a declaration**, when it is one: its metavariable's binding
-occurrence names every capture binder once, and the occurrence supplies one bound variable per dependency. -/
+occurrence names every capture binder once, and the occurrence supplies one bound variable of its binders per
+dependency. -/
 def occurrenceRenaming? (rule : RewriteRule) (spec : RuleBindingSpec) (sites : Pattern)
     (occurrence : RenamedOccurrence) : Option Renaming := do
   let capture := (captureDepth occurrence.name 0 sites).getD 0
@@ -600,7 +598,8 @@ def occurrenceRenaming? (rule : RewriteRule) (spec : RuleBindingSpec) (sites : P
   let bindingSpine ← boundSpine? binding
   let use ← arguments? rule spec occurrence.name .right occurrence.path
   let useSpine ← boundSpine? use
-  if bindingSpine.Perm (List.range capture) ∧ useSpine.length = bindingSpine.length then
+  if bindingSpine.Perm (List.range capture) ∧ useSpine.length = bindingSpine.length ∧
+      ∀ index ∈ useSpine, index < occurrence.depth then
     some ⟨(List.range capture).map (occurrenceIndex capture occurrence.depth bindingSpine useSpine),
       occurrence.depth⟩
   else none
@@ -618,11 +617,15 @@ theorem renaming_apply_occurrenceIndex (capture depth : ℕ) (binding use : List
     simp only [Option.getD_none, occurrenceIndex, below, if_false]
     omega
 
-/-- **An occurrence with a renaming instantiates every value by renaming it.** -/
+/-- **An occurrence with a renaming instantiates the contextual value of a binding by renaming the value**, in every
+ambient context the value's reach past its capture binders fits in. -/
 theorem occurrenceRenaming?_value {rule : RewriteRule} {spec : RuleBindingSpec} {sites : Pattern}
     {occurrence : RenamedOccurrence} {ρ : Renaming} (renamed : occurrenceRenaming? rule spec sites occurrence = some ρ)
-    (value : Pattern) :
-    occurrenceValue? rule spec sites .right occurrence.name occurrence.path occurrence.depth value =
+    {bindings : Bindings} {ambient : ℕ} {key : String} {value : Pattern}
+    (found : bindings.find? (·.1 == occurrence.name) = some (key, value))
+    (fits : value.looseBVarRange - (captureDepth occurrence.name 0 sites).getD 0 ≤ ambient) :
+    instantiateWith? instantiateBVar rule spec ambient .right occurrence.path occurrence.depth
+        (assignment rule spec sites ambient bindings) (.fvar occurrence.name) =
       some (renameAmbientBVarsAt ρ.apply 0 value) := by
   unfold occurrenceRenaming? at renamed
   simp only [Option.bind_eq_bind, Option.bind_eq_some_iff] at renamed
@@ -631,12 +634,20 @@ theorem occurrenceRenaming?_value {rule : RewriteRule} {spec : RuleBindingSpec} 
   split at decided
   · rename_i conditions
     cases decided
-    obtain ⟨permutation, lengths⟩ := conditions
+    obtain ⟨permutation, lengths, inBinders⟩ := conditions
     rw [boundSpine?_eq_some bindingSpineIs] at bindingFound
     rw [boundSpine?_eq_some useSpineIs] at useFound
-    unfold occurrenceValue?
-    simp only [bindingFound, useFound, Option.bind_eq_bind, Option.bind_some]
-    rw [valueAt?_renaming permutation lengths, renaming_apply_occurrenceIndex]
+    obtain ⟨dependencies, declared, arity⟩ := arguments?_length useFound
+    have arityCapture : dependencies.length = (captureDepth occurrence.name 0 sites).getD 0 := by
+      rw [← arity, List.length_map, lengths, length_of_perm_range permutation]
+    have inScope : value.isWellScopedAt ((captureDepth occurrence.name 0 sites).getD 0 + ambient) = true :=
+      (Pattern.isWellScopedAt_iff_looseBVarRange_le _ _).mpr (by omega)
+    have inContext : ∀ index ∈ useSpine, index < occurrence.depth + ambient := fun index inside => by
+      have := inBinders index inside
+      omega
+    simp only [instantiateWith?, lookup_assignment, found, Option.bind_eq_bind, Option.bind_some,
+      contextualValue?_permutation rfl declared bindingFound permutation arityCapture fits, useFound]
+    rw [instantiateValue?_renaming permutation lengths arityCapture inContext inScope, renaming_apply_occurrenceIndex]
   · cases decided
 
 /-! ## The produced side of a declared triple -/

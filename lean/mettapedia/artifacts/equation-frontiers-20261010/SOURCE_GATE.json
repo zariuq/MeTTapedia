@@ -1,0 +1,6 @@
+{
+  "affected_modules": 26,
+  "findings": [],
+  "aggregate_imports_every_new_module": true,
+  "final_sources_precede_successful_strict_checks": true
+}

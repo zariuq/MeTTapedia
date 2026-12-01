@@ -1,0 +1,50 @@
+[
+  {
+    "module": "Mettapedia.Cybernetics.ReflexiveValence",
+    "exit_code": 0,
+    "seconds": 1.77,
+    "log": "strict-ReflexiveValence.log"
+  },
+  {
+    "module": "Mettapedia.Cybernetics.FeedbackDynamics",
+    "exit_code": 0,
+    "seconds": 2.05,
+    "log": "strict-FeedbackDynamics.log"
+  },
+  {
+    "module": "Mettapedia.Cybernetics.ReflexiveValenceDynamics",
+    "exit_code": 0,
+    "seconds": 1.95,
+    "log": "strict-ReflexiveValenceDynamics.log"
+  },
+  {
+    "module": "Mettapedia.Cybernetics.IntentionCoherence",
+    "exit_code": 0,
+    "seconds": 1.73,
+    "log": "strict-IntentionCoherence.log"
+  },
+  {
+    "module": "Mettapedia.Ethics.RecipientCenteredCare",
+    "exit_code": 0,
+    "seconds": 2.68,
+    "log": "strict-RecipientCenteredCare.log"
+  },
+  {
+    "module": "Mettapedia.Ethics.CareScopeDynamics",
+    "exit_code": 0,
+    "seconds": 2.63,
+    "log": "strict-CareScopeDynamics.log"
+  },
+  {
+    "module": "Mettapedia.CognitiveArchitecture.Consciousness.Valence",
+    "exit_code": 0,
+    "seconds": 4.62,
+    "log": "strict-Valence.log"
+  },
+  {
+    "module": "Mettapedia.CognitiveArchitecture.Consciousness.TraceAndImplementation",
+    "exit_code": 0,
+    "seconds": 4.67,
+    "log": "strict-TraceAndImplementation.log"
+  }
+]

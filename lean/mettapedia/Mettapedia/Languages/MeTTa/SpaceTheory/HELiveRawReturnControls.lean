@@ -39,14 +39,14 @@ private def visible := snapshot c 1 [upper a b]
 private def label := visible.visible.node.toSpace visible.visible.source
 private def env := HEReachedRawTypeReturnOnTransform.environment
 private def limits : HEPullRawCast.Limits := ⟨16,20⟩
-private def reads : CastReads Unit := ⟨TypeSubst,source,limits,fun _ => visible.read⟩
+private def reads : CastReads Unit := ⟨TypeSubst,source,limits,fun _ => visible.read,none⟩
 private def operator : Value := .symbol "f"
 private def saved : Value := .symbol "earlier"
 private def target : ReturnTo := .operand
   ⟨⟨[], [], .active, operator, [.ofAtom x], Atom.undefinedType⟩, signature c⟩
   operator [saved] ⟨.ofAtom x, .ofAtom c⟩ []
-private def site : Site Space Nat := ⟨0,target,label,[.argumentTail saved],[],none⟩
-private def start : Session Unit Nat := ⟨(),thread,fun _ => some [],[]⟩
+private def site : Site Space Nat := ⟨0,target,label,[.argumentTail saved],[],none,none⟩
+private def start : Session Unit Nat := { ambient := (), names := thread, parentScope := fun _ => some [] }
 private def reached := (run visible.read (HEPullRawCast.plan source limits (target.requestAt Bindings.empty []) 40 thread)).answer.2
 private def resumed := {start with names := reached}
 
@@ -203,11 +203,11 @@ private def editEnv : WorldEnvironment Space Store where
   dispatch := env.dispatch
   lookup := scopedLookup
 
-private def editReads : CastReads Store := ⟨TypeSubst,source,limits,HEImportedSymbolTypes.Snapshot.read⟩
+private def editReads : CastReads Store := ⟨TypeSubst,source,limits,HEImportedSymbolTypes.Snapshot.read,none⟩
 private def editor : Task := .ordinary label
   (.work (.minimal [] [] none (.expression .active [.symbol "call-native", .symbol "type-space", .symbol "declare",
     .ofAtom assignment]) Frame.empty)) []
-private def cold : Session Store Nat := ⟨visible,thread,start.parentScope,[]⟩
+private def cold : Session Store Nat := { ambient := visible, names := thread, parentScope := start.parentScope }
 private def warm : Session Store Nat := { cold with ambient := edited }
 private def advanced := (run edited.read (HEPullRawCast.plan source limits (target.requestAt Bindings.empty []) 40 thread)).answer.2
 private def accepted : HEPullRawCast.Result := (.ofAtom x, Bindings.empty)

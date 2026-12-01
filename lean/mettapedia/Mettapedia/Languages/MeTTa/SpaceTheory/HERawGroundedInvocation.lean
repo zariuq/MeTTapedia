@@ -1,13 +1,16 @@
 import Mettapedia.Languages.MeTTa.SpaceTheory.HERawEquationEntry
+import Mettapedia.Languages.MeTTa.HE.RawBindingReconciliationReplay
+import Mettapedia.Languages.MeTTa.HE.RawBindingReadoutSupport
+import Mettapedia.Machines.FirstAppearanceOrdinal
 
 /-!
-# Grounded HE outcomes on raw bindings
+# Grounded HE outcomes on reached classes
 
-The primitive returns an occurrence word, not evaluated bodies. A binding
-patch is merged on the left of the reached caller record, without the
-equation query's subsequent loop filter. An empty patch uses the caller
-classes themselves. Coverage is required before declaring the whole
-native result empty.
+A primitive returns values with optional class patches. Renewal uses
+the same annotated reconciliation as the other raw HE operations.
+The patch is on the left. No patch retains the caller's classes;
+there is no loop filter at this operation. An open merge cannot
+be observed as an empty grounded result.
 -/
 
 set_option autoImplicit false
@@ -20,148 +23,214 @@ open Spec.Eval (NativeBindingMode NativeValueProvenance)
 open Spec.Eval.Entry (Value)
 open Spec.Eval.Completed (WorldEnvironment)
 open Mettapedia.Machines.ReadOnlyQuery
-open HERawTypedPreparation (Presents)
+open Mettapedia.Machines.FirstAppearanceOrdinal (remember mem_scan)
+open Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeReadSupply (Supply)
 open HERawEquationEntry (Call)
+open RawBindingScopeExit (Frame graph)
+open RawBindingReconciliation (Profile Query Reply Request evaluate ask traverseWord collectWords termSupport frameSupport)
+open RawBindingReconciliation.Replay (Ready Extends completed_query_replays completed_query_covered)
 
-abbrev NativeOccurrence := Value × Option Bindings
+abbrev Emission := Value × Option Frame
+abbrev NativeOccurrence := Value × Frame
 
-def needsRecord (outcome : GroundedResult Value) : Prop :=
-  ∃ word value patch, outcome = .ok word ∧ (value,patch) ∈ word ∧ patch ≠ Bindings.empty
+inductive PrimitiveReply where
+  | ok (word : List Emission)
+  | runtimeError (message : String)
+  | noReduce
+  | incorrectArgument
 
-/-- With no patch, keep the original classes, including annotated stored
-values. An explicit empty patch and no patch have the same merge. -/
-def prepareOne (before : Bindings) (row : Value × Bindings) : MatchDepth.Query (List NativeOccurrence) :=
-  if row.2 = Bindings.empty then .pure [(row.1,none)]
-  else if before = Bindings.empty then .pure [(row.1,some row.2)]
-  else .read (.merge row.2 before) fun rows => .pure (rows.map fun record => (row.1,some record))
+/-- Default evaluation executes the already materialized application.
+The primitive cannot receive the caller's continuation or return demand. -/
+abbrev Production (Context World : Type) := Context → World → Value → PrimitiveReply → World → Prop
 
-def prepare (before : Bindings) (word : List (Value × Bindings)) : MatchDepth.Query (List NativeOccurrence) :=
-  flatTraverse word (prepareOne before)
+def renew (caller : Frame) : Option Frame → Query Reply
+  | none | some [] => .pure (some [caller])
+  | some patch@(_ :: _) => match caller with
+    | [] => .pure (some [patch])
+    | _ :: _ => ask (.merge patch caller)
+
+def answerRenewal (read : Request → Reply) (caller : Frame) : Option Frame → Reply
+  | none | some [] => some [caller]
+  | some patch@(_ :: _) => match caller with
+    | [] => some [patch]
+    | _ :: _ => read (.merge patch caller)
+
+theorem renewal_answer (read : Request → Reply) (caller : Frame) (patch : Option Frame) :
+    (run read (renew caller patch)).answer = answerRenewal read caller patch := by
+  cases patch with
+  | none => rfl
+  | some sent => cases sent <;> cases caller <;> rfl
+
+theorem renewal_ready (caller : Frame) (patch : Option Frame) : Ready (renew caller patch) := by
+  cases patch with
+  | none => exact .pure _
+  | some sent =>
+    cases sent with
+    | nil => exact .pure _
+    | cons _ _ => cases caller with
+      | nil => exact .pure _
+      | cons _ _ => exact .ask _
+
+def prepareOne (caller : Frame) (one : Emission) : Query (Option (List NativeOccurrence)) :=
+  map (Option.map (List.map (one.1, ·))) (renew caller one.2)
+
+def prepare (caller : Frame) (word : List Emission) : Query (Option (List NativeOccurrence)) :=
+  traverseWord word (prepareOne caller)
+
+theorem prepared_word (read : Request → Reply) (caller : Frame) (word : List Emission) :
+    (run read (prepare caller word)).answer =
+      collectWords word (fun one => (answerRenewal read caller one.2).map (List.map (one.1, ·))) := by
+  rw [prepare,RawBindingReconciliation.run_traverse_word]
+  simp only [prepareOne,run_map,renewal_answer]
+
+theorem prepare_ready (caller : Frame) (word : List Emission) : Ready (prepare caller word) :=
+  Ready.traverse word _ (fun one => (renewal_ready caller one.2).map _)
+
+theorem no_patch_keeps_the_caller (value : Value) (caller : Frame) :
+    prepareOne caller (value,none) = .pure (some [(value,caller)]) ∧
+    prepareOne caller (value,some []) = .pure (some [(value,caller)]) := ⟨rfl,rfl⟩
+
+theorem nonempty_patch_reads_the_left_merge (value : Value) (patch caller : Frame)
+    (hasPatch : patch ≠ []) (hasCaller : caller ≠ []) :
+    prepareOne caller (value,some patch) =
+      map (Option.map (List.map (value, ·))) (ask (.merge patch caller)) := by
+  cases patch <;> cases caller <;> simp_all [prepareOne,renew]
 
 inductive Outcome where
   | terminal (value : Value)
   | occurrences (word : List NativeOccurrence)
 
+def occurrenceSupport (one : NativeOccurrence) : List String :=
+  termSupport one.1 ++ frameSupport one.2
+
+def Outcome.support : Outcome → List String
+  | .terminal value => termSupport value
+  | .occurrences word => word.flatMap occurrenceSupport
+
+/-- Record the whole admitted reply before its first continuation can
+allocate. Recording a known name changes neither the supply nor a reply;
+recording a new one does not consume an allocation counter. -/
+def Outcome.reserve (outcome : Outcome) (before : Supply) : Supply :=
+  {before with used := outcome.support.foldl remember before.used}
+
+theorem Outcome.mem_reserved (outcome : Outcome) (before : Supply) (name : String) :
+    name ∈ (outcome.reserve before).used ↔ name ∈ before.used ∨ name ∈ outcome.support :=
+  mem_scan before.used outcome.support name
+
+@[simp] theorem Outcome.reserve_next (outcome : Outcome) (before : Supply) : (outcome.reserve before).next = before.next := rfl
+
+private theorem remember_known (before names : List String) (known : names ⊆ before) :
+    names.foldl remember before = before := by
+  induction names with
+  | nil => rfl
+  | cons name tail ih =>
+    simp only [List.foldl_cons,remember,if_pos (known List.mem_cons_self)]
+    exact ih fun _ member => known (List.mem_cons_of_mem _ member)
+
+theorem Outcome.reserve_known (outcome : Outcome) (before : Supply) (known : outcome.support ⊆ before.used) :
+    outcome.reserve before = before := by
+  unfold Outcome.reserve
+  rw [remember_known before.used outcome.support known]
+
 def completedWord : List NativeOccurrence → Outcome
   | [] => .terminal (.ofAtom Atom.empty)
   | first :: rest => .occurrences (first :: rest)
 
-def capture (subject : Value) (before : Bindings) (bounds : Nat) : GroundedResult Value → Option Outcome
-  | .ok word =>
-    let prepared := prepare before word
-    if MatchDepth.queryCovered bounds prepared then
-      some (completedWord (run (evalMatch bounds) prepared).answer)
-    else none
-  | .runtimeError message => some (.terminal (.ofAtom (Atom.error subject.erase (.symbol message))))
+/-- A fresh diagnostic wraps the materialized application without
+rebuilding its marked children. -/
+def runtimeFault (subject : Value) (message : String) : Value :=
+  .expression .active [.symbol "Error",subject,.symbol message]
+
+theorem runtime_fault_erases (subject : Value) (message : String) :
+    (runtimeFault subject message).erase = Atom.error subject.erase (.symbol message) := by
+  simp [runtimeFault,Value.erase,Atom.error]
+
+def capture (profile : Profile) (subject : Value) (caller : Frame) (bounds : Nat) : PrimitiveReply → Option Outcome
+  | .ok word => ((run (evaluate profile bounds) (prepare caller word)).answer).map completedWord
+  | .runtimeError message => some (.terminal (runtimeFault subject message))
   | .noReduce | .incorrectArgument => some (.terminal (.ofAtom Atom.notReducible))
 
-theorem empty_patch_is_independent (before : Bindings) (value : Value) :
-    prepareOne before (value,Bindings.empty) = .pure [(value,none)] := by simp [prepareOne]
+theorem completed_ok_exact (profile : Profile) (subject : Value) (caller : Frame) (bounds : Nat)
+    (word : List Emission) (answer : Outcome) :
+    capture profile subject caller bounds (.ok word) = some answer ↔
+      ∃ reached, collectWords word (fun one =>
+        (answerRenewal (evaluate profile bounds) caller one.2).map (List.map (one.1, ·))) = some reached ∧
+        completedWord reached = answer := by
+  simp only [capture,prepared_word,Option.map_eq_some_iff]
 
-theorem no_patch_reads_no_record (word : List (Value × Bindings))
-    (empty : ∀ row ∈ word, row.2 = Bindings.empty) (before : Bindings) :
-    prepare before word = .pure (word.map fun row => (row.1,none)) := by
-  induction word with
-  | nil => rfl
-  | cons first rest ih =>
-    have head := empty first List.mem_cons_self
-    have tail := ih (fun row present => empty row (List.mem_cons_of_mem _ present))
-    change bind (prepareOne before first) (fun one => map (one ++ ·) (prepare before rest)) = _
-    rw [show prepareOne before first = .pure [(first.1,none)] by simp [prepareOne,head]]
-    change map (fun tail => (first.1,none) :: tail) (prepare before rest) = _
-    rw [tail]
-    rfl
+theorem completed_capture_covered {profile : Profile} {subject : Value} {caller : Frame} {bounds : Nat}
+    {word : List Emission} {answer : Outcome}
+    (read : capture profile subject caller bounds (.ok word) = some answer) :
+    RawBindingReconciliation.queryCovered profile bounds (prepare caller word) = true := by
+  obtain ⟨_,compiled,_⟩ := Option.map_eq_some_iff.mp read
+  exact completed_query_covered profile bounds (prepare_ready caller word) compiled
 
-theorem completed_ok_exact (subject : Value) (before : Bindings) (bounds : Nat)
-    (word : List (Value × Bindings)) (answer : Outcome) :
-    capture subject before bounds (.ok word) = some answer ↔
-      MatchDepth.queryCovered bounds (prepare before word) = true ∧
-      completedWord (run (evalMatch bounds) (prepare before word)).answer = answer := by
-  cases covered : MatchDepth.queryCovered bounds (prepare before word) <;> simp [capture, covered]
-
-theorem covered_capture_stable {subject : Value} {before : Bindings} {bounds : Nat}
-    {outcome : GroundedResult Value} {answer : Outcome}
-    (read : capture subject before bounds outcome = some answer) (extra : Nat) :
-    capture subject before (bounds + extra) outcome = some answer := by
+theorem covered_capture_stable {profile later : Profile} (extension : Extends profile later)
+    {subject : Value} {caller : Frame} {bounds : Nat} {outcome : PrimitiveReply} {answer : Outcome}
+    (read : capture profile subject caller bounds outcome = some answer) (extra : Nat) :
+    capture later subject caller (bounds + extra) outcome = some answer := by
   cases outcome with
   | ok word =>
-    obtain ⟨covered,wordExact⟩ := (completed_ok_exact subject before bounds word answer).mp read
-    have same := MatchDepth.queryCovered_stable bounds extra _ covered
-    have later : MatchDepth.queryCovered (bounds + extra) (prepare before word) = true := by
-      unfold MatchDepth.queryCovered at covered ⊢
-      rw [same]
-      exact List.all_eq_true.mpr fun visited present =>
-        matchCovered_mono bounds extra visited.1 (List.all_eq_true.mp covered visited present)
-    exact (completed_ok_exact subject before (bounds + extra) word answer).mpr
-      ⟨later, congrArg (fun observed => completedWord observed.answer) same |>.trans wordExact⟩
+    obtain ⟨reached,compiled,done⟩ := Option.map_eq_some_iff.mp read
+    have same := completed_query_replays extension bounds extra (prepare_ready caller word) compiled
+    exact Option.map_eq_some_iff.mpr ⟨reached,(congrArg (·.answer) same).trans compiled,done⟩
   | runtimeError _ | noReduce | incorrectArgument => exact read
 
-/-- Record construction is required only when a real patch consults it.
-Dropping a producer occurrence is not a way to avoid constructing it. -/
-def Licensed (frame : RawBindingScopeExit.Frame) (outcome : GroundedResult Value) (before : Bindings) : Prop :=
-  needsRecord outcome → Presents before frame
-
-theorem capture_ignores_unneeded_record (subject : Value) (first second : Bindings) (bounds : Nat)
-    (outcome : GroundedResult Value) (unused : ¬ needsRecord outcome) :
-    capture subject first bounds outcome = capture subject second bounds outcome := by
-  cases outcome with
-  | ok word =>
-    have noPatch : ∀ row ∈ word, row.2 = Bindings.empty := by
-      intro row found
-      by_contra ne
-      exact unused ⟨word,row.1,row.2,rfl,found,ne⟩
-    simp only [capture, no_patch_reads_no_record word noPatch]
-  | runtimeError _ | noReduce | incorrectArgument => rfl
-
-inductive Reached (caller : RawBindingScopeExit.Frame) : Option Bindings → RawBindingScopeExit.Frame → Prop where
-  | original : Reached caller none caller
-  | merged {record frame} : Presents record frame → Reached caller (some record) frame
-
-def readValue (mode : NativeBindingMode) (frame : RawBindingScopeExit.Frame) (value : Value) : Value :=
+def readValue (mode : NativeBindingMode) (frame : Frame) (value : Value) : Value :=
   match mode with
   | .raw => value
-  | .materialized => RawBindingReadout.materialize (RawBindingScopeExit.graph frame) value
+  | .materialized => RawBindingReadout.materialize (graph frame) value
 
-theorem no_patch_cannot_replace_classes {caller frame : RawBindingScopeExit.Frame}
-    (reached : Reached caller none frame) : frame = caller := by cases reached; rfl
+theorem readValue_supported (mode : NativeBindingMode) (one : NativeOccurrence) :
+    termSupport (readValue mode one.2 one.1) ⊆ occurrenceSupport one := by
+  cases mode with
+  | raw => exact fun _ found => List.mem_append_left _ found
+  | materialized =>
+    exact RawBindingReadout.materialize_support (graph one.2) one.1
+      (fun name slot look _ present => List.mem_append_right _
+        (RawBindingReadout.frame_slots_bounded one.2 name slot look present))
+      (fun _ found => List.mem_append_left _ found)
 
 variable {Context World : Type}
 
-/-- One execution at the already materialized call. The plain grounded
-service consumes no finite valuation or return type. A configured scoped
-service is not silently replaced by the plain service. -/
-structure Enter (env : WorldEnvironment Context World) (label : Context) (world : World)
-    (call : Call) (bounds : Nat) (mode : NativeBindingMode) (provenance : NativeValueProvenance)
-    (answer : Outcome) (reached : World) : Prop where
+/-- The source executes one grounded operator. A separate scoped producer
+cannot be replaced silently by the plain read used here. -/
+structure Enter (env : WorldEnvironment Context World) (produce : Production Context World)
+    (profile : Profile) (label : Context) (world : World) (call : Call) (bounds : Nat)
+    (mode : NativeBindingMode) (provenance : NativeValueProvenance) (answer : Outcome) (reached : World) : Prop where
   authorized : env.services.scopedGroundedCall = none
-  primitive : ∃ grounded arguments outcome before,
+  primitive : ∃ grounded arguments outcome,
     call.input.erase = .expression (.grounded grounded :: arguments) ∧
     env.dispatch.executable (.grounded grounded) ∧
     mode = env.dispatch.bindingMode (.grounded grounded) arguments ∧
     provenance = env.dispatch.valueProvenance (.grounded grounded) arguments ∧
-    env.services.groundedCall label world call.input outcome reached ∧
-    Licensed call.frame outcome before ∧ capture call.input before bounds outcome = some answer
+    produce label world call.input outcome reached ∧
+    capture profile call.input call.frame bounds outcome = some answer
 
-theorem Enter.host {env : WorldEnvironment Context World} {label : Context} {world reached : World}
-    {call : Call} {bounds : Nat} {mode : NativeBindingMode} {provenance : NativeValueProvenance} {answer : Outcome}
-    (source : Enter env label world call bounds mode provenance answer reached) :
+theorem Enter.host {env : WorldEnvironment Context World} {produce : Production Context World} {profile : Profile}
+    {label : Context} {world reached : World} {call : Call} {bounds : Nat} {mode : NativeBindingMode}
+    {provenance : NativeValueProvenance} {answer : Outcome}
+    (source : Enter env produce profile label world call bounds mode provenance answer reached) :
     Spec.Eval.Minimal.HostCall env.dispatch call.input.erase := by
-  obtain ⟨grounded,arguments,_,_,shaped,executable,_,_,_,_,_⟩ := source.primitive
+  obtain ⟨grounded,arguments,_,shaped,executable,_,_,_,_⟩ := source.primitive
   exact ⟨.grounded grounded,arguments,shaped,executable⟩
 
-theorem no_reduce_is_not_empty (subject : Value) (before : Bindings) (bounds : Nat) :
-    capture subject before bounds .noReduce = some (.terminal (.ofAtom Atom.notReducible)) ∧
-    capture subject before bounds .incorrectArgument = some (.terminal (.ofAtom Atom.notReducible)) ∧
-    capture subject before bounds (.ok []) = some (.terminal (.ofAtom Atom.empty)) :=
+theorem no_reduce_is_not_empty (profile : Profile) (subject : Value) (caller : Frame) (bounds : Nat) :
+    capture profile subject caller bounds .noReduce = some (.terminal (.ofAtom Atom.notReducible)) ∧
+    capture profile subject caller bounds .incorrectArgument = some (.terminal (.ofAtom Atom.notReducible)) ∧
+    capture profile subject caller bounds (.ok []) = some (.terminal (.ofAtom Atom.empty)) :=
   ⟨rfl,rfl,rfl⟩
 
-#print axioms empty_patch_is_independent
-#print axioms no_patch_reads_no_record
+#print axioms no_patch_keeps_the_caller
+#print axioms nonempty_patch_reads_the_left_merge
 #print axioms completed_ok_exact
+#print axioms completed_capture_covered
+#print axioms runtime_fault_erases
 #print axioms covered_capture_stable
-#print axioms capture_ignores_unneeded_record
-#print axioms no_patch_cannot_replace_classes
 #print axioms Enter.host
 #print axioms no_reduce_is_not_empty
+#print axioms Outcome.mem_reserved
+#print axioms Outcome.reserve_known
+#print axioms readValue_supported
 
 end Mettapedia.Languages.MeTTa.SpaceTheory.HERawGroundedInvocation

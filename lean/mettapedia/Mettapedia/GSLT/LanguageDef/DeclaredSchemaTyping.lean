@@ -17,10 +17,12 @@ occurrence. This module types a rule against its declaration.
 * **A typing of a rule against its declaration** (`DeclaredTyping`): the matched side captures every metavariable
   exactly in its scope, as a capture-convention typing's does; every metavariable has a binding occurrence there, which
   names each capture binder once, as a dependency of the binder's sort; and the produced side is typed as above.
-* **The reduct is an object term of the place** (`DeclaredTyping.reduct_wellSorted`): instantiating the produced side
-  under the declaration (`ReferenceStep.ruleReduct?`), at values that are object terms of their sorts in their scopes,
-  renames each value's binders as its occurrence states (`DeclaredOccurrences.valueAt?_renaming`), and a renaming that
-  keeps the binders' sorts keeps an object term's sort.
+* **The reduct is an object term of the place** (`DeclaredTyping.reduct_wellSorted`): the reduct of the rule
+  (`ReferenceStep.ruleReduct?`), at values that are object terms of their sorts in their scopes, renames each value's
+  binders as its occurrence states, and a renaming that keeps the binders' sorts keeps an object term's sort. Read as
+  the scoped instantiation at the contextual values, an occurrence's instance is the renaming its index map gives
+  (`DeclaredOccurrences.instantiateValue?_renaming`); read by capture (`ReadsByCaptureAt`), it is the lift across the
+  binders the occurrence adds (`capture_preserves`).
 -/
 
 set_option autoImplicit false
@@ -29,11 +31,15 @@ namespace Mettapedia.GSLT.LanguageDef.DeclaredSchemaTyping
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.MeTTaIL.Match
-open Mettapedia.OSLF.MeTTaIL.RuleBinding (dependencies? arguments?)
-open Mettapedia.OSLF.MeTTaIL.DeclaredInstantiation (instantiate? instantiateList? occurrenceValue? bindingArguments?
-  firstOccurrence? splice? spliceMembers? valueAt?)
-open Mettapedia.OSLF.MeTTaIL.ReferenceStep (ruleReduct? captureSites captureSitesOf captureDepth_captureSitesOf)
-open Mettapedia.GSLT.LanguageDef.ContextSubstitution (renameAmbientBVarsAt)
+open Mettapedia.OSLF.MeTTaIL.Substitution (instantiateBVar liftBVars)
+open Mettapedia.OSLF.MeTTaIL.RuleBinding (dependencies? arguments? ContextualValue instantiateValue?)
+open Mettapedia.OSLF.MeTTaIL.DeclaredInstantiation (bindingArguments? firstOccurrence? contextualValue? assignment
+  declaredReduct? lookup_assignment contextualValue?_fits)
+open Mettapedia.OSLF.MeTTaIL.CaptureBindingSpec (captureSpine SpineOccurrence spineOccurrences spineOccurrencesList)
+open Mettapedia.OSLF.MeTTaIL.ScopedRuleMatching (instantiateWith? instantiateArgsWith?)
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep (ruleReduct? captureSites captureSitesOf captureDepth_captureSitesOf
+  captureOf readsByCapture ruleReduct?_of_declared ruleReduct?_of_readsByCapture)
+open Mettapedia.GSLT.LanguageDef.ContextSubstitution (renameAmbientBVarsAt renameAmbientBVarsAt_add_eq_liftBVars)
 open Mettapedia.GSLT.LanguageDef.WellSorted
 open Mettapedia.GSLT.LanguageDef.SortedRewriting
 open Mettapedia.GSLT.LanguageDef.EquationSemantics (BinderScope)
@@ -252,15 +258,41 @@ theorem occurrenceIndex_preserves {capturedBinders binders : List TypeExpr} {bin
     rw [List.getElem?_append_right (by omega)]
     simpa using lookup
 
+/-- Typed arguments of an occurrence are bound variables among the binders above it. -/
+theorem lt_length_of_forall₂ {binders : List TypeExpr} :
+    ∀ {indices : List ℕ} {dependencies : List TypeExpr},
+      List.Forall₂ (fun index dependency => binders[index]? = some dependency) indices dependencies →
+        ∀ index ∈ indices, index < binders.length
+  | [], [], .nil, _, inside => absurd inside List.not_mem_nil
+  | _ :: _, _ :: _, .cons typed rest, index, inside => by
+      rcases List.mem_cons.mp inside with rfl | later
+      · exact (List.getElem?_eq_some_iff.mp typed).1
+      · exact lt_length_of_forall₂ rest index later
+
+/-! ### The declared reading -/
+
+/-- **The contextual value the declared reading gives a name** is that of its first binding. -/
+theorem lookup_assignment_eq_some {sites : Pattern} {ambient : ℕ} {name : String} {contextual : ContextualValue}
+    (found : Mettapedia.OSLF.MeTTaIL.ScopedRuleMatching.lookup (assignment rule spec sites ambient bindings) name =
+      some contextual) :
+    ∃ key value, bindings.find? (·.1 == name) = some (key, value) ∧
+      contextualValue? rule spec sites ambient name value = some contextual := by
+  rw [lookup_assignment, Option.bind_eq_some_iff] at found
+  obtain ⟨⟨key, value⟩, entryFound, read⟩ := found
+  exact ⟨key, value, entryFound, read⟩
+
 /-- **A metavariable occurrence of a produced side is a renaming of its value** that keeps the sorts of the binders
-it moves, from the value's scope to the binders above the occurrence. -/
+it moves, from the value's scope to the binders above the occurrence: the instance there of the value's contextual
+value. -/
 theorem occurrence_renames {sites : Pattern} (read : ValuesRead language rule spec scope free bound sites bindings)
     {path : List Nat} {binders : List TypeExpr} {name : String} {sort : TypeExpr} {dependencies : List TypeExpr}
     {arguments : List Pattern} (declaredSort : FreeTypeContext.ofList (instanceContext rule) name = some sort)
     (declaredDependencies : dependencies? spec name = some dependencies)
     (declaredArguments : arguments? rule spec name .right path = some arguments)
-    (argumentsTyped : ArgumentsTyped binders arguments dependencies) {value result : Pattern}
-    (instantiated : occurrenceValue? rule spec sites .right name path binders.length value = some result) :
+    (argumentsTyped : ArgumentsTyped binders arguments dependencies) {ambient : ℕ} {value : Pattern}
+    {contextual : ContextualValue}
+    (contextualIs : contextualValue? rule spec sites ambient name value = some contextual) {result : Pattern}
+    (instantiated : instantiateValue? contextual ambient binders.length arguments = some result) :
     ∃ rename, result = renameAmbientBVarsAt rename 0 value ∧
       PreservesBoundTypes (scope name ++ bound) (binders ++ bound) rename := by
   have member := mem_of_ofList_eq_some declaredSort
@@ -276,11 +308,24 @@ theorem occurrence_renames {sites : Pattern} (read : ValuesRead language rule sp
   subst sameBinding
   have lengths : use.length = binding.length := by
     rw [useTyped.length_eq, bindingIndicesTyped.length_eq]
-  unfold occurrenceValue? at instantiated
-  simp only [sitesCaptured, Option.getD_some, bindingArguments?, first, bindingArgs, declaredArguments,
-    Option.bind_eq_bind, Option.bind_some] at instantiated
-  rw [valueAt?_renaming permutation lengths] at instantiated
-  cases instantiated
+  have arity : dependencies.length = (scope name).length := by
+    rw [← bindingIndicesTyped.length_eq, length_of_perm_range permutation]
+  have captureIs : (captureDepth name 0 sites).getD 0 = (scope name).length := by
+    rw [sitesCaptured, Option.getD_some]
+  have bindingFound : bindingArguments? rule spec (scope name).length name = some (binding.map .bvar) := by
+    simp only [bindingArguments?, first, bindingArgs]
+  obtain ⟨-, fits, -⟩ := contextualValue?_fits contextualIs
+  rw [captureIs] at fits
+  rw [contextualValue?_permutation captureIs declaredDependencies bindingFound permutation arity fits,
+    Option.some.injEq] at contextualIs
+  subst contextualIs
+  have inScope : value.isWellScopedAt ((scope name).length + ambient) = true :=
+    (Pattern.isWellScopedAt_iff_looseBVarRange_le _ _).mpr (by omega)
+  have inContext : ∀ index ∈ use, index < binders.length + ambient := fun index inside => by
+    have := lt_length_of_forall₂ useTyped index inside
+    omega
+  rw [instantiateValue?_renaming permutation lengths arity inContext inScope, Option.some.injEq] at instantiated
+  subst instantiated
   exact ⟨_, rfl, occurrenceIndex_preserves permutation bindingIndicesTyped useTyped⟩
 
 /-- A metavariable occurrence of a produced side instantiates to an object term of its sort under the binders above
@@ -290,12 +335,13 @@ theorem occurrence_wellSorted {sites : Pattern} (read : ValuesRead language rule
     {arguments : List Pattern} (declaredSort : FreeTypeContext.ofList (instanceContext rule) name = some sort)
     (declaredDependencies : dependencies? spec name = some dependencies)
     (declaredArguments : arguments? rule spec name .right path = some arguments)
-    (argumentsTyped : ArgumentsTyped binders arguments dependencies) {value result : Pattern}
-    (valued : applyBindings bindings (.fvar name) = value)
-    (instantiated : occurrenceValue? rule spec sites .right name path binders.length value = some result) :
+    (argumentsTyped : ArgumentsTyped binders arguments dependencies) {ambient : ℕ} {value : Pattern}
+    (valued : applyBindings bindings (.fvar name) = value) {contextual : ContextualValue}
+    (contextualIs : contextualValue? rule spec sites ambient name value = some contextual) {result : Pattern}
+    (instantiated : instantiateValue? contextual ambient binders.length arguments = some result) :
     OpenPatternWellSorted language free (binders ++ bound) sort result := by
   obtain ⟨rename, rfl, preserves⟩ := occurrence_renames read declaredSort declaredDependencies declaredArguments
-    argumentsTyped instantiated
+    argumentsTyped contextualIs instantiated
   have valueSorted := read.sorted name sort (mem_of_ofList_eq_some declaredSort)
   rw [valued] at valueSorted
   exact renameAmbientBVarsAt_wellSorted valueSorted rename preserves
@@ -342,9 +388,45 @@ theorem canonical_arguments {label : String} {arguments : List Pattern}
     Pattern.hasCanonicalBinderMetadataList arguments = true := by
   simpa only [Pattern.hasCanonicalBinderMetadata] using canonical
 
+/-- **The elements of a collection value with more elements appended**, of an element type, are typed, canonical
+and object terms when the two parts are. -/
+theorem collection_items {binders : List TypeExpr} {kind : CollType} {elementType : TypeExpr}
+    {explicit values : List Pattern} {rename : ℕ → ℕ}
+    (explicitTyped : ElementsHaveType language free (binders ++ bound) explicit elementType ∧
+      Pattern.hasCanonicalBinderMetadataList explicit = true ∧ isObjectPatternList explicit = true)
+    (renamedSorted : OpenPatternWellSorted language free (binders ++ bound) (.collection kind elementType)
+      (.collection kind (values.map (renameAmbientBVarsAt rename 0)) none)) :
+    ElementsHaveType language free (binders ++ bound) (explicit ++ values.map (renameAmbientBVarsAt rename 0))
+        elementType ∧
+      Pattern.hasCanonicalBinderMetadataList (explicit ++ values.map (renameAmbientBVarsAt rename 0)) = true ∧
+      isObjectPatternList (explicit ++ values.map (renameAmbientBVarsAt rename 0)) = true := by
+  obtain ⟨renamedTyped, renamedCanonical, renamedObject, -⟩ := renamedSorted
+  rcases hasType_collection_inversion renamedTyped with ⟨_, sameType, renamedElements⟩ |
+      ⟨_, _, _, _, _, wrongType, _⟩
+  · cases sameType
+    refine ⟨?_, ?_, ?_⟩
+    · rw [elementsHaveType_iff]
+      intro item inside
+      rcases List.mem_append.mp inside with fromExplicit | fromRest
+      · exact elementsHaveType_iff.mp explicitTyped.1 item fromExplicit
+      · exact elementsHaveType_iff.mp renamedElements item fromRest
+    · simp only [Pattern.hasCanonicalBinderMetadata] at renamedCanonical
+      rw [hasCanonicalBinderMetadataList_iff] at renamedCanonical ⊢
+      intro item inside
+      rcases List.mem_append.mp inside with fromExplicit | fromRest
+      · exact hasCanonicalBinderMetadataList_iff.mp explicitTyped.2.1 item fromExplicit
+      · exact renamedCanonical item fromRest
+    · simp only [isObjectPattern, Option.isNone_none, Bool.true_and] at renamedObject
+      rw [isObjectPatternList_iff] at renamedObject ⊢
+      intro item inside
+      rcases List.mem_append.mp inside with fromExplicit | fromRest
+      · exact isObjectPatternList_iff.mp explicitTyped.2.2 item fromExplicit
+      · exact renamedObject item fromRest
+  · cases wrongType
+
 /-- **A collection of a produced side instantiates to a closed collection of object terms** of its element type, when
 its elements do and its rest is typed against the declaration and bound to a closed collection. -/
-theorem collection_instantiate {sites : Pattern}
+theorem collection_instantiate {sites : Pattern} {ambient : ℕ}
     (read : ValuesRead language rule spec scope free bound sites bindings)
     {path : List Nat} {binders : List TypeExpr} {kind : CollType} {elements : List Pattern} {rest : Option String}
     {elementType : TypeExpr} {explicit : List Pattern}
@@ -352,80 +434,55 @@ theorem collection_instantiate {sites : Pattern}
       Pattern.hasCanonicalBinderMetadataList explicit = true ∧ isObjectPatternList explicit = true)
     (restTyped : DeclaredRestHasType rule spec (path ++ [elements.length]) binders kind elementType rest)
     (spliced : RestsSpliced (.collection kind elements rest) bindings) {result : Pattern}
-    (listed : instantiateList? rule spec sites bindings .right path binders.length 0 elements = some explicit)
-    (instantiated : instantiate? rule spec sites bindings .right path binders.length (.collection kind elements rest) =
-      some result) :
+    (listed : instantiateArgsWith? instantiateBVar rule spec ambient .right path binders.length
+      (assignment rule spec sites ambient bindings) 0 elements = some explicit)
+    (instantiated : instantiateWith? instantiateBVar rule spec ambient .right path binders.length
+      (assignment rule spec sites ambient bindings) (.collection kind elements rest) = some result) :
     ∃ items, result = .collection kind items none ∧
       ElementsHaveType language free (binders ++ bound) items elementType ∧
       Pattern.hasCanonicalBinderMetadataList items = true ∧ isObjectPatternList items = true := by
-  simp only [instantiate?, listed, Option.bind_eq_bind, Option.bind_some] at instantiated
+  simp only [instantiateWith?, listed, Option.bind_eq_bind, Option.bind_some] at instantiated
   cases restTyped with
   | none =>
-      cases instantiated
+      simp only [Option.some.injEq] at instantiated
+      subst instantiated
       exact ⟨explicit, rfl, explicitTyped⟩
   | @some name dependencies arguments declaredSort declaredDependencies declaredArguments argumentsTyped =>
       obtain ⟨actual, values, valued⟩ := restsSpliced_rest spliced
-      cases found : bindings.find? (·.1 == name) with
-      | none =>
-          rw [applyBindings_fvar_of_find_none found] at valued
-          cases valued
-      | some entry =>
-          obtain ⟨key, value⟩ := entry
-          have valueIs := applyBindings_fvar_of_find found
-          rw [valueIs] at valued
-          subst valued
-          simp only [found] at instantiated
-          have valueSorted := read.sorted name _ (mem_of_ofList_eq_some declaredSort)
-          rw [valueIs] at valueSorted
-          rcases hasType_collection_inversion valueSorted.1 with ⟨_, sameType, _⟩ |
-              ⟨_, _, _, _, _, wrongType, _⟩
-          · cases sameType
-            simp only [splice?, beq_self_eq_true, if_true, Option.bind_eq_some_iff] at instantiated
-            obtain ⟨renamed, renamedValue, spliceIs⟩ := instantiated
-            obtain ⟨rename, rfl, preserves⟩ := occurrence_renames read declaredSort declaredDependencies
-              declaredArguments argumentsTyped renamedValue
-            have renamedSorted := renameAmbientBVarsAt_wellSorted valueSorted rename preserves
-            simp only [renameAmbientBVarsAt] at spliceIs renamedSorted
-            simp only [spliceMembers?, Option.some.injEq] at spliceIs
-            subst spliceIs
-            obtain ⟨renamedTyped, renamedCanonical, renamedObject, -⟩ := renamedSorted
-            rcases hasType_collection_inversion renamedTyped with ⟨_, sameType', renamedElements⟩ |
-                ⟨_, _, _, _, _, wrongType', _⟩
-            · cases sameType'
-              refine ⟨explicit ++ values.map (renameAmbientBVarsAt rename 0), rfl, ?_, ?_, ?_⟩
-              · rw [elementsHaveType_iff]
-                intro item inside
-                rcases List.mem_append.mp inside with fromExplicit | fromRest
-                · exact elementsHaveType_iff.mp explicitTyped.1 item fromExplicit
-                · exact elementsHaveType_iff.mp renamedElements item fromRest
-              · simp only [Pattern.hasCanonicalBinderMetadata] at renamedCanonical
-                rw [hasCanonicalBinderMetadataList_iff] at renamedCanonical ⊢
-                intro item inside
-                rcases List.mem_append.mp inside with fromExplicit | fromRest
-                · exact hasCanonicalBinderMetadataList_iff.mp explicitTyped.2.1 item fromExplicit
-                · exact renamedCanonical item fromRest
-              · simp only [isObjectPattern, Option.isNone_none, Bool.true_and] at renamedObject
-                rw [isObjectPatternList_iff] at renamedObject ⊢
-                intro item inside
-                rcases List.mem_append.mp inside with fromExplicit | fromRest
-                · exact isObjectPatternList_iff.mp explicitTyped.2.2 item fromExplicit
-                · exact renamedObject item fromRest
-            · cases wrongType'
-          · cases wrongType
+      simp only [declaredArguments, Option.bind_some, Option.bind_eq_some_iff] at instantiated
+      obtain ⟨contextual, assigned, instance', instanceIs, spliceIs⟩ := instantiated
+      obtain ⟨key, value, found, contextualIs⟩ := lookup_assignment_eq_some assigned
+      have valueIs := applyBindings_fvar_of_find found
+      rw [valueIs] at valued
+      subst valued
+      have valueSorted := read.sorted name _ (mem_of_ofList_eq_some declaredSort)
+      rw [valueIs] at valueSorted
+      rcases hasType_collection_inversion valueSorted.1 with ⟨_, sameType, _⟩ |
+          ⟨_, _, _, _, _, wrongType, _⟩
+      · cases sameType
+        obtain ⟨rename, rfl, preserves⟩ := occurrence_renames read declaredSort declaredDependencies
+          declaredArguments argumentsTyped contextualIs instanceIs
+        have renamedSorted := renameAmbientBVarsAt_wellSorted valueSorted rename preserves
+        simp only [renameAmbientBVarsAt] at spliceIs renamedSorted
+        simp only [beq_self_eq_true, if_true, Option.some.injEq] at spliceIs
+        subst spliceIs
+        exact ⟨_, rfl, collection_items explicitTyped renamedSorted⟩
+      · cases wrongType
 
 mutual
   /-- **A produced side typed against its declaration instantiates to an object term of its sort**, at values that
-  are object terms of their sorts in their scopes, under the binders above it. -/
-  theorem DeclaredHasType.instantiate_wellSorted {sites : Pattern}
+  are object terms of their sorts in their scopes, under the binders above it, in every ambient context. -/
+  theorem DeclaredHasType.instantiate_wellSorted {sites : Pattern} {ambient : ℕ}
       (read : ValuesRead language rule spec scope free bound sites bindings) :
       ∀ {path : List Nat} {binders : List TypeExpr} {pattern : Pattern} {type : TypeExpr},
         DeclaredHasType language rule spec path binders pattern type →
         pattern.hasCanonicalBinderMetadata = true → RestsSpliced pattern bindings →
         ∀ {result : Pattern},
-          instantiate? rule spec sites bindings .right path binders.length pattern = some result →
+          instantiateWith? instantiateBVar rule spec ambient .right path binders.length
+              (assignment rule spec sites ambient bindings) pattern = some result →
           OpenPatternWellSorted language free (binders ++ bound) type result
     | _, binders, _, _, @DeclaredHasType.bvar _ _ _ _ _ index _ lookup, _, _, result, instantiated => by
-        simp only [instantiate?, Option.some.injEq] at instantiated
+        simp only [instantiateWith?, Option.some.injEq] at instantiated
         subst instantiated
         have inside : index < binders.length := (List.getElem?_eq_some_iff.mp lookup).1
         have typed : HasType language free (binders ++ bound) (.bvar index) _ :=
@@ -433,26 +490,16 @@ mutual
         exact ⟨typed, rfl, rfl, typed.isWellScopedAt⟩
     | path, binders, _, _, @DeclaredHasType.fvar _ _ _ _ _ name sort dependencies arguments declaredSort
         declaredDependencies declaredArguments argumentsTyped, _, _, result, instantiated => by
-        simp only [instantiate?] at instantiated
-        cases found : bindings.find? (·.1 == name) with
-        | none =>
-            rw [found] at instantiated
-            cases instantiated
-            have valueSorted := read.sorted name sort (mem_of_ofList_eq_some declaredSort)
-            rw [applyBindings_fvar_of_find_none found] at valueSorted
-            obtain ⟨valueTyped, -, -, -⟩ := valueSorted
-            cases valueTyped with
-            | fvar lookup =>
-                have typed : HasType language free (binders ++ bound) (.fvar name) sort := .fvar lookup
-                exact ⟨typed, rfl, rfl, typed.isWellScopedAt⟩
-        | some entry =>
-            obtain ⟨key, value⟩ := entry
-            rw [found] at instantiated
-            exact occurrence_wellSorted read declaredSort declaredDependencies declaredArguments argumentsTyped
-              (applyBindings_fvar_of_find found) instantiated
+        simp only [instantiateWith?, declaredArguments, Option.bind_eq_bind, Option.bind_some,
+          Option.bind_eq_some_iff] at instantiated
+        obtain ⟨contextual, assigned, instanceIs⟩ := instantiated
+        obtain ⟨key, value, found, contextualIs⟩ := lookup_assignment_eq_some assigned
+        exact occurrence_wellSorted read declaredSort declaredDependencies declaredArguments argumentsTyped
+          (applyBindings_fvar_of_find found) contextualIs instanceIs
     | path, binders, _, _, @DeclaredHasType.constructor _ _ _ _ _ grammarRule arguments member notBare
         argumentsTyped, canonical, spliced, result, instantiated => by
-        simp only [instantiate?, Option.map_eq_some_iff] at instantiated
+        simp only [instantiateWith?, Option.bind_eq_bind, Option.bind_eq_some_iff,
+          Option.some.injEq] at instantiated
         obtain ⟨results, listed, rfl⟩ := instantiated
         obtain ⟨typed, canonicalResults, objectResults⟩ := DeclaredArgumentsHaveTypes.instantiate_wellSorted read
           argumentsTyped (canonical_arguments canonical) (restsSpliced_arguments spliced) listed
@@ -462,7 +509,8 @@ mutual
           by simpa only [isObjectPattern] using objectResults, resultTyped.isWellScopedAt⟩
     | path, binders, _, _, @DeclaredHasType.lambda _ _ _ _ _ binder body domain codomain bodyTyped, canonical,
         spliced, result, instantiated => by
-        simp only [instantiate?, Option.map_eq_some_iff] at instantiated
+        simp only [instantiateWith?, Option.bind_eq_bind, Option.bind_eq_some_iff,
+          Option.some.injEq] at instantiated
         obtain ⟨body', instantiatedBody, rfl⟩ := instantiated
         simp only [Pattern.hasCanonicalBinderMetadata, Bool.and_eq_true, Option.isNone_iff_eq_none] at canonical
         obtain ⟨rfl, bodyCanonical⟩ := canonical
@@ -475,7 +523,8 @@ mutual
           by simpa [isObjectPattern] using bodyResultObject, resultTyped.isWellScopedAt⟩
     | path, binders, _, _, @DeclaredHasType.multiLambda _ _ _ _ _ arity binderNames body domain codomain bodyTyped,
         canonical, spliced, result, instantiated => by
-        simp only [instantiate?, Option.map_eq_some_iff] at instantiated
+        simp only [instantiateWith?, Option.bind_eq_bind, Option.bind_eq_some_iff,
+          Option.some.injEq] at instantiated
         obtain ⟨body', instantiatedBody, rfl⟩ := instantiated
         simp only [Pattern.hasCanonicalBinderMetadata, Bool.and_eq_true, List.isEmpty_iff] at canonical
         obtain ⟨rfl, bodyCanonical⟩ := canonical
@@ -494,7 +543,7 @@ mutual
     | path, binders, _, _, @DeclaredHasType.collection _ _ _ _ _ kind elements rest elementType elementsTyped
         restTyped, canonical, spliced, result, instantiated => by
         have original := instantiated
-        simp only [instantiate?, Option.bind_eq_bind, Option.bind_eq_some_iff] at instantiated
+        simp only [instantiateWith?, Option.bind_eq_bind, Option.bind_eq_some_iff] at instantiated
         obtain ⟨explicit, listed, -⟩ := instantiated
         have explicitTyped := DeclaredElementsHaveType.instantiate_wellSorted read elementsTyped
           (by simpa only [Pattern.hasCanonicalBinderMetadata] using canonical) (restsSpliced_elements spliced) listed
@@ -507,7 +556,7 @@ mutual
     | path, binders, _, _, @DeclaredHasType.collectionConstructor _ _ _ _ _ grammarRule parameterName kind elements
         rest elementType member shape elementsTyped restTyped, canonical, spliced, result, instantiated => by
         have original := instantiated
-        simp only [instantiate?, Option.bind_eq_bind, Option.bind_eq_some_iff] at instantiated
+        simp only [instantiateWith?, Option.bind_eq_bind, Option.bind_eq_some_iff] at instantiated
         obtain ⟨explicit, listed, -⟩ := instantiated
         have explicitTyped := DeclaredElementsHaveType.instantiate_wellSorted read elementsTyped
           (by simpa only [Pattern.hasCanonicalBinderMetadata] using canonical) (restsSpliced_elements spliced) listed
@@ -519,7 +568,7 @@ mutual
           by simpa [isObjectPattern] using itemsObject, resultTyped.isWellScopedAt⟩
 
   /-- The ordered companion: constructor arguments instantiate to object terms of their parameters' sorts. -/
-  theorem DeclaredArgumentsHaveTypes.instantiate_wellSorted {sites : Pattern}
+  theorem DeclaredArgumentsHaveTypes.instantiate_wellSorted {sites : Pattern} {ambient : ℕ}
       (read : ValuesRead language rule spec scope free bound sites bindings) :
       ∀ {path : List Nat} {binders : List TypeExpr} {index : Nat} {arguments : List Pattern}
         {parameters : List TermParam},
@@ -527,17 +576,19 @@ mutual
         Pattern.hasCanonicalBinderMetadataList arguments = true →
         (∀ argument ∈ arguments, RestsSpliced argument bindings) →
         ∀ {results : List Pattern},
-          instantiateList? rule spec sites bindings .right path binders.length index arguments = some results →
+          instantiateArgsWith? instantiateBVar rule spec ambient .right path binders.length
+              (assignment rule spec sites ambient bindings) index arguments = some results →
           ArgumentsHaveTypes language free (binders ++ bound) results parameters ∧
             Pattern.hasCanonicalBinderMetadataList results = true ∧ isObjectPatternList results = true
     | _, _, _, _, _, .nil, _, _, results, instantiated => by
-        simp only [instantiateList?, Option.some.injEq] at instantiated
+        simp only [instantiateArgsWith?, Option.some.injEq] at instantiated
         subst instantiated
         exact ⟨.nil, rfl, rfl⟩
     | path, binders, index, _, _, @DeclaredArgumentsHaveTypes.cons _ _ _ _ _ _ argument arguments parameter
         parameters expected representation parameterTyped argumentTyped argumentsTyped, canonical, spliced,
         results, instantiated => by
-        simp only [instantiateList?, Option.bind_eq_bind, Option.bind_eq_some_iff, Option.some.injEq] at instantiated
+        simp only [instantiateArgsWith?, Option.bind_eq_bind, Option.bind_eq_some_iff,
+          Option.some.injEq] at instantiated
         obtain ⟨head, headInstantiated, tail, tailInstantiated, rfl⟩ := instantiated
         simp only [Pattern.hasCanonicalBinderMetadataList, Bool.and_eq_true] at canonical
         obtain ⟨headTyped, headCanonical, headObject, -⟩ := DeclaredHasType.instantiate_wellSorted read
@@ -549,11 +600,13 @@ mutual
           refine representation_of_instantiate representation (fun binder body same => ?_)
             (fun arity binderNames body same => ?_)
           · subst same
-            simp only [instantiate?, Option.map_eq_some_iff] at headInstantiated
+            simp only [instantiateWith?, Option.bind_eq_bind, Option.bind_eq_some_iff,
+              Option.some.injEq] at headInstantiated
             obtain ⟨body', -, rfl⟩ := headInstantiated
             exact ⟨body', rfl⟩
           · subst same
-            simp only [instantiate?, Option.map_eq_some_iff] at headInstantiated
+            simp only [instantiateWith?, Option.bind_eq_bind, Option.bind_eq_some_iff,
+              Option.some.injEq] at headInstantiated
             obtain ⟨body', -, rfl⟩ := headInstantiated
             exact ⟨body', rfl⟩
         exact ⟨.cons headRepresented parameterTyped headTyped tailTyped,
@@ -561,7 +614,7 @@ mutual
           by simp [isObjectPatternList, headObject, tailObject]⟩
 
   /-- Collection elements instantiate to object terms of the element type. -/
-  theorem DeclaredElementsHaveType.instantiate_wellSorted {sites : Pattern}
+  theorem DeclaredElementsHaveType.instantiate_wellSorted {sites : Pattern} {ambient : ℕ}
       (read : ValuesRead language rule spec scope free bound sites bindings) :
       ∀ {path : List Nat} {binders : List TypeExpr} {index : Nat} {elements : List Pattern}
         {elementType : TypeExpr},
@@ -569,16 +622,18 @@ mutual
         Pattern.hasCanonicalBinderMetadataList elements = true →
         (∀ element ∈ elements, RestsSpliced element bindings) →
         ∀ {results : List Pattern},
-          instantiateList? rule spec sites bindings .right path binders.length index elements = some results →
+          instantiateArgsWith? instantiateBVar rule spec ambient .right path binders.length
+              (assignment rule spec sites ambient bindings) index elements = some results →
           ElementsHaveType language free (binders ++ bound) results elementType ∧
             Pattern.hasCanonicalBinderMetadataList results = true ∧ isObjectPatternList results = true
     | _, _, _, _, _, .nil, _, _, results, instantiated => by
-        simp only [instantiateList?, Option.some.injEq] at instantiated
+        simp only [instantiateArgsWith?, Option.some.injEq] at instantiated
         subst instantiated
         exact ⟨.nil _ _, rfl, rfl⟩
     | path, binders, index, _, _, @DeclaredElementsHaveType.cons _ _ _ _ _ _ element elements elementType
         elementTyped elementsTyped, canonical, spliced, results, instantiated => by
-        simp only [instantiateList?, Option.bind_eq_bind, Option.bind_eq_some_iff, Option.some.injEq] at instantiated
+        simp only [instantiateArgsWith?, Option.bind_eq_bind, Option.bind_eq_some_iff,
+          Option.some.injEq] at instantiated
         obtain ⟨head, headInstantiated, tail, tailInstantiated, rfl⟩ := instantiated
         simp only [Pattern.hasCanonicalBinderMetadataList, Bool.and_eq_true] at canonical
         obtain ⟨headTyped, headCanonical, headObject, -⟩ := DeclaredHasType.instantiate_wellSorted read
@@ -591,9 +646,323 @@ mutual
           by simp [isObjectPatternList, headObject, tailObject]⟩
 end
 
+/-! ### The reading by capture -/
+
+/-- **An occurrence of the produced side read by the capture convention**: the declaration gives it the capture spine
+of its metavariable's capture, and the metavariable all its capture binders, in order, at its binding occurrence,
+used under at least as many binders as it is captured under. -/
+def ReadsByCaptureAt (rule : RewriteRule) (spec : RuleBindingSpec) (entry : SpineOccurrence) : Prop :=
+  arguments? rule spec entry.occurrence.name .right entry.occurrence.path =
+      some (captureSpine (captureOf rule entry.occurrence.name) entry.depth) ∧
+    bindingArguments? rule spec (captureOf rule entry.occurrence.name) entry.occurrence.name =
+      some (captureSpine (captureOf rule entry.occurrence.name) (captureOf rule entry.occurrence.name)) ∧
+    captureOf rule entry.occurrence.name ≤ entry.depth
+
+/-- **A declaration that reads by capture reads every occurrence of the produced side by capture.** -/
+theorem readsByCaptureAt_of_readsByCapture (declared : rule.bindings = some spec)
+    (reads : readsByCapture rule = true) :
+    ∀ entry ∈ spineOccurrences (captureOf rule) .right [] 0 rule.right, ReadsByCaptureAt rule spec entry := by
+  simp only [readsByCapture, declared, List.all_eq_true, Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq] at reads
+  intro entry inside
+  obtain ⟨⟨⟨atUse, atBinding⟩, -⟩, fits⟩ := reads entry inside
+  exact ⟨atUse, atBinding, fits⟩
+
+/-- A capture spine is the bound variables after the binders it skips. -/
+theorem captureSpine_eq_map (capture depth : ℕ) :
+    captureSpine capture depth = ((List.range capture).map (depth - capture + ·)).map Pattern.bvar := by
+  simp only [captureSpine, List.map_map]
+  rfl
+
+/-- **An occurrence read by capture lifts its value across the binders above it**, keeping the sorts of the binders
+it moves: the binding occurrence names the capture binders in order, so each dependency has the sort of its capture
+binder, and the occurrence supplies the binders of those sorts just above its capture. -/
+theorem capture_preserves (read : ValuesRead language rule spec scope free bound (captureSites rule) bindings)
+    {binders : List TypeExpr} {name : String} {sort : TypeExpr} {dependencies : List TypeExpr}
+    (declaredSort : FreeTypeContext.ofList (instanceContext rule) name = some sort)
+    (declaredDependencies : dependencies? spec name = some dependencies)
+    (argumentsTyped : ArgumentsTyped binders (captureSpine (captureOf rule name) binders.length) dependencies)
+    (atBinding : bindingArguments? rule spec (captureOf rule name) name =
+      some (captureSpine (captureOf rule name) (captureOf rule name)))
+    (fits : captureOf rule name ≤ binders.length) :
+    captureDepth name 0 (captureSites rule) = some (scope name).length ∧
+      PreservesBoundTypes (scope name ++ bound) (binders ++ bound) (· + (binders.length - (scope name).length)) := by
+  obtain ⟨firstPath, first, bindingTyped, captured⟩ := read.binding name sort (mem_of_ofList_eq_some declaredSort)
+  refine ⟨captured, ?_⟩
+  have captureIs : captureOf rule name = (scope name).length := by
+    simp only [captureOf, captured, Option.getD_some]
+  rw [captureIs] at argumentsTyped atBinding fits
+  obtain ⟨bindingDependencies, binding, bindingDeclared, bindingArgs, -, bindingArgsTyped⟩ := bindingTyped.spine
+  rw [declaredDependencies] at bindingDeclared
+  cases bindingDeclared
+  have atFirst : bindingArguments? rule spec (scope name).length name = some (binding.map .bvar) := by
+    simp only [bindingArguments?, first, bindingArgs]
+  rw [atFirst, Option.some.injEq, captureSpine_eq_map, Nat.sub_self] at atBinding
+  have bindingIs : binding = List.range (scope name).length := by
+    simpa using List.map_injective_iff.mpr (fun _ _ same => Pattern.bvar.inj same) atBinding
+  subst bindingIs
+  obtain ⟨bindingIndices, bindingIndicesIs, bindingIndicesTyped⟩ := bindingArgsTyped.spine
+  have sameIndices : List.range (scope name).length = bindingIndices :=
+    List.map_injective_iff.mpr (fun _ _ same => Pattern.bvar.inj same) bindingIndicesIs
+  rw [← sameIndices] at bindingIndicesTyped
+  rw [captureSpine_eq_map] at argumentsTyped
+  obtain ⟨use, useIs, useTyped⟩ := argumentsTyped.spine
+  have sameUse : (List.range (scope name).length).map (binders.length - (scope name).length + ·) = use :=
+    List.map_injective_iff.mpr (fun _ _ same => Pattern.bvar.inj same) useIs
+  rw [← sameUse] at useTyped
+  have preserves : PreservesBoundTypes (scope name ++ bound) (binders ++ bound)
+      (occurrenceIndex (scope name).length binders.length (List.range (scope name).length)
+        ((List.range (scope name).length).map (binders.length - (scope name).length + ·))) :=
+    occurrenceIndex_preserves (List.Perm.refl _) bindingIndicesTyped useTyped
+  rwa [occurrenceIndex_captureSpine fits] at preserves
+
+/-- **A collection of a produced side read by capture applies to a closed collection of object terms** of its element
+type, when its elements do and its rest is typed against the declaration, read by capture and bound to a closed
+collection. -/
+theorem collection_applyBindingsScoped
+    (read : ValuesRead language rule spec scope free bound (captureSites rule) bindings)
+    {path : List Nat} {binders : List TypeExpr} {kind : CollType} {elements : List Pattern} {rest : Option String}
+    {elementType : TypeExpr}
+    (explicitTyped : ElementsHaveType language free (binders ++ bound)
+        (elements.map (applyBindingsScoped (captureSites rule) bindings binders.length)) elementType ∧
+      Pattern.hasCanonicalBinderMetadataList
+        (elements.map (applyBindingsScoped (captureSites rule) bindings binders.length)) = true ∧
+      isObjectPatternList (elements.map (applyBindingsScoped (captureSites rule) bindings binders.length)) = true)
+    (restTyped : DeclaredRestHasType rule spec (path ++ [elements.length]) binders kind elementType rest)
+    (spliced : RestsSpliced (.collection kind elements rest) bindings)
+    (reads : ∀ name ∈ rest.toList, ReadsByCaptureAt rule spec
+      ⟨⟨name, .right, path ++ [elements.length], captureSpine (captureOf rule name) binders.length⟩, binders.length,
+        some kind⟩) :
+    ∃ items, applyBindingsScoped (captureSites rule) bindings binders.length (.collection kind elements rest) =
+        .collection kind items none ∧
+      ElementsHaveType language free (binders ++ bound) items elementType ∧
+      Pattern.hasCanonicalBinderMetadataList items = true ∧ isObjectPatternList items = true := by
+  cases restTyped with
+  | none =>
+      exact ⟨_, by simp [applyBindingsScoped, restSplice], explicitTyped⟩
+  | @some name dependencies arguments declaredSort declaredDependencies declaredArguments argumentsTyped =>
+      obtain ⟨atUse, atBinding, fits⟩ := reads name (by simp)
+      dsimp only at atUse atBinding fits
+      rw [declaredArguments, Option.some.injEq] at atUse
+      subst atUse
+      obtain ⟨actual, values, valued⟩ := restsSpliced_rest spliced
+      cases found : bindings.find? (·.1 == name) with
+      | none =>
+          rw [applyBindings_fvar_of_find_none found] at valued
+          cases valued
+      | some entry =>
+          obtain ⟨key, value⟩ := entry
+          have valueIs := applyBindings_fvar_of_find found
+          rw [valueIs] at valued
+          subst valued
+          have valueSorted := read.sorted name _ (mem_of_ofList_eq_some declaredSort)
+          rw [valueIs] at valueSorted
+          rcases hasType_collection_inversion valueSorted.1 with ⟨_, sameType, _⟩ |
+              ⟨_, _, _, _, _, wrongType, _⟩
+          · cases sameType
+            obtain ⟨captured, preserves⟩ := capture_preserves read declaredSort declaredDependencies argumentsTyped
+              atBinding fits
+            have renamedSorted := renameAmbientBVarsAt_wellSorted valueSorted _ preserves
+            simp only [renameAmbientBVarsAt] at renamedSorted
+            refine ⟨_, ?_, collection_items explicitTyped renamedSorted⟩
+            simp only [applyBindingsScoped, applyBindingsScopedList_eq_map, restSplice, found, beq_self_eq_true,
+              ↓reduceIte, captured]
+            congr 2
+            exact List.map_congr_left fun item _ => (renameAmbientBVarsAt_add_eq_liftBVars 0 _ item).symm
+          · cases wrongType
+
+mutual
+  /-- **A produced side typed against its declaration, read by capture, applies to an object term of its sort**, at
+  values that are object terms of their sorts in their scopes, under the binders above it: each value is lifted
+  across the binders its occurrence adds. -/
+  theorem DeclaredHasType.applyBindingsScoped_wellSorted
+      (read : ValuesRead language rule spec scope free bound (captureSites rule) bindings) :
+      ∀ {path : List Nat} {binders : List TypeExpr} {pattern : Pattern} {type : TypeExpr},
+        DeclaredHasType language rule spec path binders pattern type →
+        pattern.hasCanonicalBinderMetadata = true → RestsSpliced pattern bindings →
+        (∀ entry ∈ spineOccurrences (captureOf rule) .right path binders.length pattern,
+          ReadsByCaptureAt rule spec entry) →
+        OpenPatternWellSorted language free (binders ++ bound) type
+          (applyBindingsScoped (captureSites rule) bindings binders.length pattern)
+    | _, binders, _, _, @DeclaredHasType.bvar _ _ _ _ _ index _ lookup, _, _, _ => by
+        have inside : index < binders.length := (List.getElem?_eq_some_iff.mp lookup).1
+        have typed : HasType language free (binders ++ bound) (.bvar index) _ :=
+          .bvar (by rw [List.getElem?_append_left inside]; exact lookup)
+        exact ⟨typed, rfl, rfl, typed.isWellScopedAt⟩
+    | path, binders, _, _, @DeclaredHasType.fvar _ _ _ _ _ name sort dependencies arguments declaredSort
+        declaredDependencies declaredArguments argumentsTyped, _, _, reads => by
+        obtain ⟨atUse, atBinding, fits⟩ := reads _ (List.mem_singleton_self _)
+        dsimp only at atUse atBinding fits
+        rw [declaredArguments, Option.some.injEq] at atUse
+        subst atUse
+        have valueSorted := read.sorted name sort (mem_of_ofList_eq_some declaredSort)
+        cases found : bindings.find? (·.1 == name) with
+        | none =>
+            rw [applyBindings_fvar_of_find_none found] at valueSorted
+            obtain ⟨valueTyped, -, -, -⟩ := valueSorted
+            simp only [applyBindingsScoped, found]
+            cases valueTyped with
+            | fvar lookup =>
+                have typed : HasType language free (binders ++ bound) (.fvar name) sort := .fvar lookup
+                exact ⟨typed, rfl, rfl, typed.isWellScopedAt⟩
+        | some entry =>
+            obtain ⟨key, value⟩ := entry
+            obtain ⟨captured, preserves⟩ := capture_preserves read declaredSort declaredDependencies argumentsTyped
+              atBinding fits
+            rw [applyBindings_fvar_of_find found] at valueSorted
+            simp only [applyBindingsScoped, found, captured]
+            rw [← renameAmbientBVarsAt_add_eq_liftBVars]
+            exact renameAmbientBVarsAt_wellSorted valueSorted _ preserves
+    | path, binders, _, _, @DeclaredHasType.constructor _ _ _ _ _ grammarRule arguments member notBare
+        argumentsTyped, canonical, spliced, reads => by
+        simp only [spineOccurrences] at reads
+        obtain ⟨typed, canonicalResults, objectResults⟩ := DeclaredArgumentsHaveTypes.applyBindingsScoped_wellSorted
+          read argumentsTyped (canonical_arguments canonical) (restsSpliced_arguments spliced) reads
+        rw [applyBindingsScoped_apply]
+        have resultTyped : HasType language free (binders ++ bound)
+            (.apply grammarRule.label (arguments.map (applyBindingsScoped (captureSites rule) bindings binders.length)))
+            (.base grammarRule.category) := .constructor member notBare typed
+        exact ⟨resultTyped, by simpa only [Pattern.hasCanonicalBinderMetadata] using canonicalResults,
+          by simpa only [isObjectPattern] using objectResults, resultTyped.isWellScopedAt⟩
+    | path, binders, _, _, @DeclaredHasType.lambda _ _ _ _ _ binder body domain codomain bodyTyped, canonical,
+        spliced, reads => by
+        simp only [spineOccurrences] at reads
+        simp only [Pattern.hasCanonicalBinderMetadata, Bool.and_eq_true, Option.isNone_iff_eq_none] at canonical
+        obtain ⟨rfl, bodyCanonical⟩ := canonical
+        obtain ⟨bodyResultTyped, bodyResultCanonical, bodyResultObject, -⟩ :=
+          DeclaredHasType.applyBindingsScoped_wellSorted read bodyTyped bodyCanonical (restsSpliced_lambda spliced)
+            reads
+        simp only [applyBindingsScoped]
+        have resultTyped : HasType language free (binders ++ bound)
+            (.lambda none (applyBindingsScoped (captureSites rule) bindings (binders.length + 1) body))
+            (.arrow domain codomain) := .lambda bodyResultTyped
+        exact ⟨resultTyped, by simpa [Pattern.hasCanonicalBinderMetadata] using bodyResultCanonical,
+          by simpa [isObjectPattern] using bodyResultObject, resultTyped.isWellScopedAt⟩
+    | path, binders, _, _, @DeclaredHasType.multiLambda _ _ _ _ _ arity binderNames body domain codomain bodyTyped,
+        canonical, spliced, reads => by
+        simp only [spineOccurrences] at reads
+        simp only [Pattern.hasCanonicalBinderMetadata, Bool.and_eq_true, List.isEmpty_iff] at canonical
+        obtain ⟨rfl, bodyCanonical⟩ := canonical
+        have lengthIs : (List.replicate arity domain ++ binders).length = binders.length + arity := by
+          simp only [List.length_append, List.length_replicate]
+          omega
+        obtain ⟨bodyResultTyped, bodyResultCanonical, bodyResultObject, -⟩ :=
+          DeclaredHasType.applyBindingsScoped_wellSorted read bodyTyped bodyCanonical
+            (restsSpliced_multiLambda spliced) (by rw [lengthIs]; exact reads)
+        rw [lengthIs] at bodyResultTyped bodyResultCanonical bodyResultObject
+        have bodyAt : HasType language free (List.replicate arity domain ++ (binders ++ bound))
+            (applyBindingsScoped (captureSites rule) bindings (binders.length + arity) body) codomain := by
+          simpa only [List.append_assoc] using bodyResultTyped
+        simp only [applyBindingsScoped]
+        have resultTyped : HasType language free (binders ++ bound)
+            (.multiLambda arity [] (applyBindingsScoped (captureSites rule) bindings (binders.length + arity) body))
+            (.arrow (.multiBinder domain) codomain) := .multiLambda bodyAt
+        exact ⟨resultTyped, by simpa [Pattern.hasCanonicalBinderMetadata] using bodyResultCanonical,
+          by simpa [isObjectPattern] using bodyResultObject, resultTyped.isWellScopedAt⟩
+    | path, binders, _, _, @DeclaredHasType.collection _ _ _ _ _ kind elements rest elementType elementsTyped
+        restTyped, canonical, spliced, reads => by
+        simp only [spineOccurrences, List.mem_append, List.mem_map] at reads
+        have explicitTyped := DeclaredElementsHaveType.applyBindingsScoped_wellSorted read elementsTyped
+          (by simpa only [Pattern.hasCanonicalBinderMetadata] using canonical) (restsSpliced_elements spliced)
+          fun entry inside => reads entry (.inl inside)
+        obtain ⟨items, itemsIs, itemsTyped, itemsCanonical, itemsObject⟩ :=
+          collection_applyBindingsScoped read explicitTyped restTyped spliced
+            fun name inside => reads _ (.inr ⟨name, inside, rfl⟩)
+        rw [itemsIs]
+        have resultTyped : HasType language free (binders ++ bound) (.collection kind items none)
+            (.collection kind elementType) := .collection itemsTyped
+        exact ⟨resultTyped, by simpa only [Pattern.hasCanonicalBinderMetadata] using itemsCanonical,
+          by simpa [isObjectPattern] using itemsObject, resultTyped.isWellScopedAt⟩
+    | path, binders, _, _, @DeclaredHasType.collectionConstructor _ _ _ _ _ grammarRule parameterName kind elements
+        rest elementType member shape elementsTyped restTyped, canonical, spliced, reads => by
+        simp only [spineOccurrences, List.mem_append, List.mem_map] at reads
+        have explicitTyped := DeclaredElementsHaveType.applyBindingsScoped_wellSorted read elementsTyped
+          (by simpa only [Pattern.hasCanonicalBinderMetadata] using canonical) (restsSpliced_elements spliced)
+          fun entry inside => reads entry (.inl inside)
+        obtain ⟨items, itemsIs, itemsTyped, itemsCanonical, itemsObject⟩ :=
+          collection_applyBindingsScoped read explicitTyped restTyped spliced
+            fun name inside => reads _ (.inr ⟨name, inside, rfl⟩)
+        rw [itemsIs]
+        have resultTyped : HasType language free (binders ++ bound) (.collection kind items none)
+            (.base grammarRule.category) := .collectionConstructor member shape itemsTyped
+        exact ⟨resultTyped, by simpa only [Pattern.hasCanonicalBinderMetadata] using itemsCanonical,
+          by simpa [isObjectPattern] using itemsObject, resultTyped.isWellScopedAt⟩
+
+  /-- The ordered companion: constructor arguments apply to object terms of their parameters' sorts. -/
+  theorem DeclaredArgumentsHaveTypes.applyBindingsScoped_wellSorted
+      (read : ValuesRead language rule spec scope free bound (captureSites rule) bindings) :
+      ∀ {path : List Nat} {binders : List TypeExpr} {index : Nat} {arguments : List Pattern}
+        {parameters : List TermParam},
+        DeclaredArgumentsHaveTypes language rule spec path binders index arguments parameters →
+        Pattern.hasCanonicalBinderMetadataList arguments = true →
+        (∀ argument ∈ arguments, RestsSpliced argument bindings) →
+        (∀ entry ∈ spineOccurrencesList (captureOf rule) .right path binders.length index arguments,
+          ReadsByCaptureAt rule spec entry) →
+        ArgumentsHaveTypes language free (binders ++ bound)
+            (arguments.map (applyBindingsScoped (captureSites rule) bindings binders.length)) parameters ∧
+          Pattern.hasCanonicalBinderMetadataList
+            (arguments.map (applyBindingsScoped (captureSites rule) bindings binders.length)) = true ∧
+          isObjectPatternList (arguments.map (applyBindingsScoped (captureSites rule) bindings binders.length)) = true
+    | _, _, _, _, _, .nil, _, _, _ => ⟨.nil, rfl, rfl⟩
+    | path, binders, index, _, _, @DeclaredArgumentsHaveTypes.cons _ _ _ _ _ _ argument arguments parameter
+        parameters expected representation parameterTyped argumentTyped argumentsTyped, canonical, spliced,
+        reads => by
+        simp only [spineOccurrencesList, List.mem_append] at reads
+        simp only [Pattern.hasCanonicalBinderMetadataList, Bool.and_eq_true] at canonical
+        obtain ⟨headTyped, headCanonical, headObject, -⟩ := DeclaredHasType.applyBindingsScoped_wellSorted read
+          argumentTyped canonical.1 (spliced argument List.mem_cons_self) fun entry inside => reads entry (.inl inside)
+        obtain ⟨tailTyped, tailCanonical, tailObject⟩ := DeclaredArgumentsHaveTypes.applyBindingsScoped_wellSorted
+          read argumentsTyped canonical.2 (fun other member => spliced other (List.mem_cons_of_mem _ member))
+          fun entry inside => reads entry (.inr inside)
+        have headRepresented : MatchesParameterRepresentation parameter
+            (applyBindingsScoped (captureSites rule) bindings binders.length argument) := by
+          refine representation_of_instantiate representation (fun binder body same => ?_)
+            (fun arity binderNames body same => ?_)
+          · subst same
+            exact ⟨applyBindingsScoped (captureSites rule) bindings (binders.length + 1) body,
+              by simp only [applyBindingsScoped]⟩
+          · subst same
+            exact ⟨applyBindingsScoped (captureSites rule) bindings (binders.length + arity) body,
+              by simp only [applyBindingsScoped]⟩
+        refine ⟨.cons headRepresented parameterTyped headTyped tailTyped, ?_, ?_⟩
+        · simp only [List.map_cons, Pattern.hasCanonicalBinderMetadataList, headCanonical, tailCanonical,
+            Bool.and_self]
+        · simp only [List.map_cons, isObjectPatternList, headObject, tailObject, Bool.and_self]
+
+  /-- Collection elements apply to object terms of the element type. -/
+  theorem DeclaredElementsHaveType.applyBindingsScoped_wellSorted
+      (read : ValuesRead language rule spec scope free bound (captureSites rule) bindings) :
+      ∀ {path : List Nat} {binders : List TypeExpr} {index : Nat} {elements : List Pattern}
+        {elementType : TypeExpr},
+        DeclaredElementsHaveType language rule spec path binders index elements elementType →
+        Pattern.hasCanonicalBinderMetadataList elements = true →
+        (∀ element ∈ elements, RestsSpliced element bindings) →
+        (∀ entry ∈ spineOccurrencesList (captureOf rule) .right path binders.length index elements,
+          ReadsByCaptureAt rule spec entry) →
+        ElementsHaveType language free (binders ++ bound)
+            (elements.map (applyBindingsScoped (captureSites rule) bindings binders.length)) elementType ∧
+          Pattern.hasCanonicalBinderMetadataList
+            (elements.map (applyBindingsScoped (captureSites rule) bindings binders.length)) = true ∧
+          isObjectPatternList (elements.map (applyBindingsScoped (captureSites rule) bindings binders.length)) = true
+    | _, _, _, _, _, .nil, _, _, _ => ⟨.nil _ _, rfl, rfl⟩
+    | path, binders, index, _, _, @DeclaredElementsHaveType.cons _ _ _ _ _ _ element elements elementType
+        elementTyped elementsTyped, canonical, spliced, reads => by
+        simp only [spineOccurrencesList, List.mem_append] at reads
+        simp only [Pattern.hasCanonicalBinderMetadataList, Bool.and_eq_true] at canonical
+        obtain ⟨headTyped, headCanonical, headObject, -⟩ := DeclaredHasType.applyBindingsScoped_wellSorted read
+          elementTyped canonical.1 (spliced element List.mem_cons_self) fun entry inside => reads entry (.inl inside)
+        obtain ⟨tailTyped, tailCanonical, tailObject⟩ := DeclaredElementsHaveType.applyBindingsScoped_wellSorted
+          read elementsTyped canonical.2 (fun other member => spliced other (List.mem_cons_of_mem _ member))
+          fun entry inside => reads entry (.inr inside)
+        refine ⟨.cons headTyped tailTyped, ?_, ?_⟩
+        · simp only [List.map_cons, Pattern.hasCanonicalBinderMetadataList, headCanonical, tailCanonical,
+            Bool.and_self]
+        · simp only [List.map_cons, isObjectPatternList, headObject, tailObject, Bool.and_self]
+end
+
 /-- **The reduct of a premise-free rule read under its declaration is an object term of the place**, when the rule is
 typed against the declaration and its values are object terms of their sorts in their scopes, its rests bound to
-closed collections. -/
+closed collections. A declaration that reads by capture lifts each value across the binders its occurrence adds; any
+other is read as the scoped instantiation at the contextual values of the bindings. -/
 theorem DeclaredTyping.reduct_wellSorted {type : TypeExpr} (typed : DeclaredTyping language rule spec scope type)
     (premiseFree : rule.premises = []) (declared : rule.bindings = some spec)
     (sorted : ∀ name sort, (name, sort) ∈ instanceContext rule →
@@ -609,9 +978,18 @@ theorem DeclaredTyping.reduct_wellSorted {type : TypeExpr} (typed : DeclaredTypi
     simp only [captureSites, premiseFree]
     rw [captureDepth_captureSitesOf first]
     exact bindingTyped.captured
-  simp only [ruleReduct?, declared] at reduct
-  simpa using DeclaredHasType.instantiate_wellSorted read typed.right typed.canonical spliced (binders := [])
-    reduct
+  cases reads : readsByCapture rule with
+  | false =>
+      rw [ruleReduct?_of_declared declared reads] at reduct
+      simp only [declaredReduct?, Mettapedia.OSLF.MeTTaIL.ScopedRuleMatching.reduct?,
+        Mettapedia.OSLF.MeTTaIL.ScopedRuleMatching.instantiateAt?] at reduct
+      simpa using DeclaredHasType.instantiate_wellSorted read typed.right typed.canonical spliced (binders := [])
+        reduct
+  | true =>
+      rw [ruleReduct?_of_readsByCapture reads, Option.some.injEq] at reduct
+      subst reduct
+      simpa using DeclaredHasType.applyBindingsScoped_wellSorted read typed.right typed.canonical spliced
+        (binders := []) (readsByCaptureAt_of_readsByCapture declared reads)
 
 end Reduct
 

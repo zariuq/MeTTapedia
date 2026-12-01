@@ -1,0 +1,135 @@
+T : Type.
+tau : (x0 : T -> Type).
+C_code : T.
+def C : Type := (tau C_code).
+lt : C.
+eq : C.
+gt : C.
+def case : (x0 : T -> (x1 : C -> (x2 : (tau x0) -> (x3 : (tau x0) -> (x4 : (tau x0) -> (tau x0)))))).
+[p3, p2, p1, p0] (((((case p0) lt) p1) p2) p3) --> p1.
+[p3, p2, p1, p0] (((((case p0) eq) p1) p2) p3) --> p2.
+[p3, p2, p1, p0] (((((case p0) gt) p1) p2) p3) --> p3.
+B_code : T.
+def B : Type := (tau B_code).
+true : B.
+false : B.
+def and : (x0 : B -> (x1 : B -> B)).
+def if : (x0 : T -> (x1 : B -> (x2 : (tau x0) -> (x3 : (tau x0) -> (tau x0))))).
+[] ((and true) true) --> true.
+[p0] ((and false) p0) --> false.
+[p0] ((and p0) false) --> false.
+[p2, p1, p0] ((((if p0) true) p1) p2) --> p1.
+[p2, p1, p0] ((((if p0) false) p1) p2) --> p2.
+N_code : T.
+def N : Type := (tau N_code).
+0 : N.
+s : (x0 : N -> N).
+def cmpN : (x0 : N -> (x1 : N -> C)).
+def eqN : (x0 : N -> (x1 : N -> B)) := (x0 : N => (x1 : N => (((((case B_code) ((cmpN x0) x1)) false) true) false))).
+def leN : (x0 : N -> (x1 : N -> B)) := (x0 : N => (x1 : N => (((((case B_code) ((cmpN x0) x1)) true) true) false))).
+[] ((cmpN 0) 0) --> eq.
+[p0] ((cmpN (s p0)) 0) --> gt.
+[p0] ((cmpN 0) (s p0)) --> lt.
+[p1, p0] ((cmpN (s p0)) (s p1)) --> ((cmpN p0) p1).
+set : (x0 : T -> T).
+nil : (x0 : T -> (tau (set x0))).
+cons : (x0 : T -> (x1 : (tau x0) -> (x2 : (tau (set x0)) -> (tau (set x0))))).
+def fold : (x0 : T -> (x1 : T -> (x2 : (x3 : (tau x0) -> (x4 : (tau x1) -> (tau x1))) -> (x3 : (tau (set x0)) -> (x4 : (tau x1) -> (tau x1)))))).
+def add : (x0 : T -> (x1 : (x2 : (tau x0) -> (x3 : (tau x0) -> C)) -> (x2 : (tau x0) -> (x3 : (tau (set x0)) -> (tau (set x0)))))).
+def union : (x0 : T -> (x1 : (x2 : (tau x0) -> (x3 : (tau x0) -> C)) -> (x2 : (tau (set x0)) -> (x3 : (tau (set x0)) -> (tau (set x0)))))).
+def incl : (x0 : T -> (x1 : (x2 : (tau x0) -> (x3 : (tau x0) -> C)) -> (x2 : (tau (set x0)) -> (x3 : (tau (set x0)) -> B)))).
+def cmpset : (x0 : T -> (x1 : (x2 : (tau x0) -> (x3 : (tau x0) -> C)) -> (x2 : (tau (set x0)) -> (x3 : (tau (set x0)) -> C)))).
+[p4, p3, p2, p1, p0] (((((fold p0) p1) p2) (nil p3)) p4) --> p4.
+[p6, p5, p4, p3, p2, p1, p0] (((((fold p0) p1) p2) (((cons p3) p4) p5)) p6) --> (((((fold p0) p1) p2) p5) ((p2 p4) p6)).
+[p3, p2, p1, p0] ((((add p0) p1) p2) (nil p3)) --> (((cons p0) p2) (nil p0)).
+[p5, p4, p3, p2, p1, p0] ((((add p0) p1) p2) (((cons p3) p4) p5)) --> (((((case (set p0)) ((p1 p2) p4)) (((cons p0) p2) (((cons p3) p4) p5))) (((cons p3) p4) p5)) (((cons p0) p4) ((((add p0) p1) p2) p5))).
+[p3, p2, p1, p0] ((((union p0) p1) (nil p2)) p3) --> p3.
+[p5, p4, p3, p2, p1, p0] ((((union p0) p1) (((cons p2) p3) p4)) p5) --> ((((add p0) p1) p3) ((((union p0) p1) p4) p5)).
+[p3, p2, p1, p0] ((((incl p0) p1) (nil p2)) p3) --> true.
+[p5, p4, p3, p2, p1, p0] ((((incl p0) p1) (((cons p2) p3) p4)) (nil p5)) --> false.
+[p7, p6, p5, p4, p3, p2, p1, p0] ((((incl p0) p1) (((cons p2) p3) p4)) (((cons p5) p6) p7)) --> (((((case B_code) ((p1 p3) p6)) false) ((((incl p0) p1) p4) p7)) ((((incl p0) p1) (((cons p2) p3) p4)) p7)).
+[p3, p2, p1, p0] ((((cmpset p0) p1) (nil p2)) (nil p3)) --> eq.
+[p5, p4, p3, p2, p1, p0] ((((cmpset p0) p1) (nil p2)) (((cons p3) p4) p5)) --> lt.
+[p5, p4, p3, p2, p1, p0] ((((cmpset p0) p1) (((cons p2) p3) p4)) (nil p5)) --> gt.
+[p7, p6, p5, p4, p3, p2, p1, p0] ((((cmpset p0) p1) (((cons p2) p3) p4)) (((cons p5) p6) p7)) --> (((((case C_code) ((p1 p3) p6)) lt) ((((cmpset p0) p1) p4) p7)) gt).
+def G_code : T := (set N_code).
+def G : Type := (tau G_code).
+def cmpG : (x0 : G -> (x1 : G -> C)) := ((cmpset N_code) cmpN).
+S_code : T.
+def S : Type := (tau S_code).
+var : (x0 : G -> (x1 : N -> (x2 : N -> S))).
+cst : (x0 : G -> (x1 : N -> S)).
+def cmpS : (x0 : S -> (x1 : S -> C)).
+def guard : (x0 : S -> G).
+def addguard : (x0 : S -> (x1 : S -> S)).
+def incr : (x0 : S -> S).
+def leS : (x0 : S -> (x1 : S -> B)).
+[p4, p3, p2, p1, p0] ((cmpS ((cst p0) p1)) (((var p2) p3) p4)) --> lt.
+[p4, p3, p2, p1, p0] ((cmpS (((var p0) p1) p2)) ((cst p3) p4)) --> gt.
+[p3, p2, p1, p0] ((cmpS ((cst p0) p1)) ((cst p2) p3)) --> (((((case C_code) ((cmpG p0) p2)) lt) ((cmpN p1) p3)) gt).
+[p5, p4, p3, p2, p1, p0] ((cmpS (((var p0) p1) p2)) (((var p3) p4) p5)) --> (((((case C_code) ((cmpG p0) p3)) lt) (((((case C_code) ((cmpN p1) p4)) lt) ((cmpN p2) p5)) gt)) gt).
+[p2, p1, p0] (guard (((var p0) p1) p2)) --> p0.
+[p1, p0] (guard ((cst p0) p1)) --> p0.
+[p2, p1, p0] ((addguard ((cst p0) p1)) p2) --> ((cst ((((union N_code) cmpN) p0) (guard p2))) p1).
+[p3, p2, p1, p0] ((addguard (((var p0) p1) p2)) p3) --> (((var ((((union N_code) cmpN) p0) (guard p3))) p1) p2).
+[p2, p1, p0] (incr (((var p0) p1) p2)) --> (((var p0) p1) (s p2)).
+[p1, p0] (incr ((cst p0) p1)) --> ((cst p0) (s p1)).
+[p4, p3, p2, p1, p0] ((leS (((var p0) p1) p2)) ((cst p3) p4)) --> false.
+[p3, p2, p1, p0] ((leS ((cst p0) p1)) ((cst p2) p3)) --> ((and ((((incl N_code) cmpN) p2) p0)) ((leN p1) p3)).
+[p4, p3, p2, p1, p0] ((leS ((cst p0) p1)) (((var p2) p3) p4)) --> ((and ((((incl N_code) cmpN) p2) p0)) ((leN p1) (s p4))).
+[p5, p4, p3, p2, p1, p0] ((leS (((var p0) p1) p2)) (((var p3) p4) p5)) --> ((and ((((incl N_code) cmpN) p3) p0)) ((and ((eqN p1) p4)) ((leN p2) p5))).
+def E : Type := (tau (set S_code)).
+def Incr : (x0 : E -> E).
+def Add : (x0 : S -> (x1 : E -> E)).
+[p0] (Incr (nil p0)) --> (nil S_code).
+[p2, p1, p0] (Incr (((cons p0) p1) p2)) --> (((cons S_code) (incr p1)) (Incr p2)).
+[p1, p0] ((Add p0) (nil p1)) --> (((cons S_code) p0) (nil S_code)).
+[p3, p2, p1, p0] ((Add p0) (((cons p1) p2) p3)) --> ((((if (set S_code)) ((leS p0) p2)) (((cons p1) p2) p3)) ((((if (set S_code)) ((leS p2) p0)) ((((add S_code) cmpS) p0) p3)) ((((add S_code) cmpS) p2) ((Add p0) p3)))).
+L : Type.
+def zero : L.
+def succ : (x0 : L -> L).
+def max : (x0 : L -> (x1 : L -> L)).
+def imax : (x0 : L -> (x1 : L -> L)).
+Max : (x0 : E -> L).
+def Fold : (x0 : (x1 : S -> (x2 : E -> E)) -> (x1 : E -> (x2 : E -> E))) := ((fold S_code) (set S_code)).
+def Addguard : (x0 : S -> (x1 : S -> (x2 : E -> E))) := (x0 : S => (x1 : S => (Add ((addguard x0) x1)))).
+def FoldAddguard : (x0 : E -> (x1 : S -> (x2 : E -> E))) := (x0 : E => (x1 : S => ((Fold (Addguard x1)) x0))).
+[] zero --> (Max (nil S_code)).
+[p0] (succ (Max p0)) --> (Max ((Add ((cst (nil N_code)) (s 0))) (Incr p0))).
+[p1, p0] ((max (Max p0)) (Max p1)) --> (Max (((Fold Add) p0) p1)).
+[p1, p0] ((imax (Max p0)) (Max (nil p1))) --> (Max (nil S_code)).
+[p3, p2, p1, p0] ((imax (Max p0)) (Max (((cons p1) p2) p3))) --> (Max (((Fold (FoldAddguard (((cons p1) p2) p3))) p0) (((cons p1) p2) p3))).
+U : (x0 : L -> Type).
+def eps : (x0 : L -> (x1 : (U x0) -> Type)).
+u : (x0 : L -> (U (succ x0))).
+pi : (x0 : L -> (x1 : L -> (x2 : (U x0) -> (x3 : (x4 : ((eps x0) x2) -> (U x1)) -> (U ((imax x0) x1)))))).
+[p1, p0] ((eps p0) (u p1)) --> (U p1).
+[p4, p3, p2, p1, p0] ((eps p0) ((((pi p1) p2) p3) p4)) --> (x0 : ((eps p1) p3) -> ((eps p2) (p4 x0))).
+def v : (x0 : L -> (x1 : N -> L)).
+inst : (x0 : L -> L).
+[p1, p0] ((v (inst p0)) p1) --> p0.
+
+Eq : (x0 : L -> (x1 : (U ((v x0) 0)) -> (x2 : ((eps ((v x0) 0)) x1) -> (x3 : ((eps ((v x0) 0)) x1) -> (U zero))))).
+Eq_refl : (x0 : L -> (x1 : (U ((v x0) 0)) -> (x2 : ((eps ((v x0) 0)) x1) -> ((eps zero) ((((Eq (inst ((v x0) 0))) x1) x2) x2))))).
+def Eq_rec : (x0 : L -> (x1 : L -> (x2 : (U ((v x0) 0)) -> (x3 : ((eps ((v x0) 0)) x2) -> (x4 : (x5 : ((eps ((v x0) 0)) x2) -> (x6 : ((eps zero) ((((Eq (inst ((v x0) 0))) x2) x3) x5)) -> (U ((v x1) (s 0))))) -> (x5 : ((eps ((v x1) (s 0))) ((x4 x3) (((Eq_refl (inst ((v x0) 0))) x2) x3))) -> (x6 : ((eps ((v x0) 0)) x2) -> (x7 : ((eps zero) ((((Eq (inst ((v x0) 0))) x2) x3) x6)) -> ((eps ((v x1) (s 0))) ((x4 x6) x7)))))))))).
+PUnit : (x0 : L -> (U ((v x0) 0))).
+PUnit_unit : (x0 : L -> ((eps ((v x0) 0)) (PUnit (inst ((v x0) 0))))).
+def PUnit_rec : (x0 : L -> (x1 : L -> (x2 : (x3 : ((eps ((v x0) 0)) (PUnit (inst ((v x0) 0)))) -> (U ((v x1) (s 0)))) -> (x3 : ((eps ((v x1) (s 0))) (x2 (PUnit_unit (inst ((v x0) 0))))) -> (x4 : ((eps ((v x0) 0)) (PUnit (inst ((v x0) 0)))) -> ((eps ((v x1) (s 0))) (x2 x4))))))).
+Quot : (x0 : L -> (x1 : (U ((v x0) 0)) -> (x2 : (x3 : ((eps ((v x0) 0)) x1) -> (x4 : ((eps ((v x0) 0)) x1) -> (U zero))) -> (U ((v x0) 0))))).
+Quot_mk : (x0 : L -> (x1 : (U ((v x0) 0)) -> (x2 : (x3 : ((eps ((v x0) 0)) x1) -> (x4 : ((eps ((v x0) 0)) x1) -> (U zero))) -> (x3 : ((eps ((v x0) 0)) x1) -> ((eps ((v x0) 0)) (((Quot (inst ((v x0) 0))) x1) x2)))))).
+def Quot_lift : (x0 : L -> (x1 : L -> (x2 : (U ((v x0) 0)) -> (x3 : (x4 : ((eps ((v x0) 0)) x2) -> (x5 : ((eps ((v x0) 0)) x2) -> (U zero))) -> (x4 : (U ((v x1) (s 0))) -> (x5 : (x6 : ((eps ((v x0) 0)) x2) -> ((eps ((v x1) (s 0))) x4)) -> (x6 : (x7 : ((eps ((v x0) 0)) x2) -> (x8 : ((eps ((v x0) 0)) x2) -> (x9 : ((eps zero) ((x3 x7) x8)) -> ((eps zero) ((((Eq (inst ((v x1) (s 0)))) x4) (x5 x7)) (x5 x8)))))) -> (x7 : ((eps ((v x0) 0)) (((Quot (inst ((v x0) 0))) x2) x3)) -> ((eps ((v x1) (s 0))) x4))))))))).
+#EVAL (v (inst zero) 0).
+#EVAL (v (inst (succ zero)) 0).
+#ASSERT (v (inst zero) 0) == zero.
+#ASSERTNOT (v (inst zero) 0) == (Max (cons S_code (var (nil N_code) 0 0) (nil S_code))).
+#ASSERTNOT zero == (succ zero).
+
+AuditEmpty : Type.
+def AuditF : L -> Type.
+[] AuditF (Max (nil S_code)) --> N.
+[] AuditF (Max (cons S_code (var (nil N_code) 0 0) (nil S_code))) --> AuditEmpty.
+def auditCast : x : L -> AuditF (v x 0) -> AuditEmpty := x : L => y : AuditF (v x 0) => y.
+def auditEmptyProof : AuditEmpty := auditCast (inst zero) 0.
+#CHECK auditEmptyProof : AuditEmpty.
+#ASSERTNOT N == AuditEmpty.
+#EVAL auditCast (inst zero) 0.

@@ -147,7 +147,7 @@ theorem the_scheduler_keeps_the_whole_chosen_match_word :
     (run (fun _ => ()) (HEPullCast.plan repeatedMatches Bindings.empty x b 40 thread)).answer.1 =
       .decided (.selected (.matched a Bindings.empty [Bindings.empty])) := by cbv
 
-private def service : CastReads Unit := ⟨TypeSubst, source, bounds, fun _ => doubled.read⟩
+private def service : CastReads Unit := ⟨TypeSubst, source, bounds, fun _ => doubled.read,none⟩
 private def target := request c
 private def diagnostic : Value := .ofAtom (mkError x (.badType c a))
 private def returned : Returned := target.deliver diagnostic []

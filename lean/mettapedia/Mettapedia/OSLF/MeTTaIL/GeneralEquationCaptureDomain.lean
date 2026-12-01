@@ -46,7 +46,8 @@ mutual
         subst name
         exact capture_captures captured
     | bound => simp [Captures, Pattern.freeFvarNames]
-    | constructor arguments => simpa only [Pattern.freeFvarNames] using matchedArguments_captures arguments
+    | constructor arguments => simpa only [Pattern.freeFvarNames,
+                                 Pattern.freeFvarNamesList_eq_flatMap] using matchedArguments_captures arguments
     | binder body => simpa only [Pattern.freeFvarNames] using matched_captures body
     | binders body => simpa only [Pattern.freeFvarNames] using matched_captures body
     | substitution body replacement =>
@@ -55,13 +56,16 @@ mutual
         intro name member
         simp only [Pattern.freeFvarNames, List.mem_append] at member
         exact member.elim (first name) (second name)
-    | bag _ bag => simpa only [Pattern.freeFvarNames] using matchedBag_captures bag
-    | vector arguments => simpa only [Pattern.freeFvarNames, Option.toList_none, List.append_nil] using matchedArguments_captures arguments
+    | bag _ bag => simpa only [Pattern.freeFvarNames,
+                     Pattern.freeFvarNamesList_eq_flatMap] using matchedBag_captures bag
+    | vector arguments => simpa only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, Option.toList_none,
+                            List.append_nil] using matchedArguments_captures arguments
     | vectorRest arguments captured =>
         have first := (matchedArguments_captures arguments).extend (capture_extends captured)
         have second := capture_captures captured
         intro name member
-        simp only [Pattern.freeFvarNames, Option.toList_some, List.mem_append, List.mem_singleton] at member
+        simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, Option.toList_some, List.mem_append,
+          List.mem_singleton] at member
         rcases member with ordinary | rfl
         · exact first name ordinary
         · exact second
@@ -119,7 +123,8 @@ mutual
     | apply label arguments =>
         simp only [checkSide] at ready
         have same := instantiateArguments_lookup_congr rule spec ambient site path depth initial final
-          0 arguments ready (by intro name member; exact agree name (by simpa only [Pattern.freeFvarNames] using member))
+          0 arguments ready (by intro name member; exact agree name (by simpa only [Pattern.freeFvarNames,
+                                                                          Pattern.freeFvarNamesList_eq_flatMap] using member))
         simpa only [instantiateAt?, instantiateWith?, Option.bind_eq_bind] using congrArg
           (fun results => results.bind (fun values => some (Pattern.apply label values))) same
     | lambda display body =>
@@ -142,12 +147,15 @@ mutual
             have same := instantiateArguments_lookup_congr rule spec ambient site path depth initial final
               0 elements ready.2 (by
                 intro other member
-                exact agree other (by simp only [Pattern.freeFvarNames, List.mem_append]; exact Or.inl member))
+                exact agree other (by simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap,
+                                        List.mem_append]; exact Or.inl member))
             have restSame := agree name (by simp [Pattern.freeFvarNames])
             simp only [instantiateAt?, instantiateWith?, same, restSame]
         | none =>
             have same := instantiateArguments_lookup_congr rule spec ambient site path depth initial final
-              0 elements ready.2 (by intro name member; exact agree name (by simpa only [Pattern.freeFvarNames, Option.toList_none, List.append_nil] using member))
+              0 elements ready.2 (by intro name member; exact agree name (by simpa only [Pattern.freeFvarNames,
+                                                                               Pattern.freeFvarNamesList_eq_flatMap,
+                                                                               Option.toList_none, List.append_nil] using member))
             simpa only [instantiateAt?, instantiateWith?, Option.bind_eq_bind] using congrArg
               (fun result => result.bind (fun values => some (Pattern.collection kind values none))) same
   termination_by sizeOf pattern

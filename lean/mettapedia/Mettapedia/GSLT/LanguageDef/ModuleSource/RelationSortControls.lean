@@ -107,11 +107,6 @@ open Mettapedia.GSLT.LanguageDef.LanguageSortInference
 open Mettapedia.GSLT.LanguageDef.ModuleSource.BareCollectionSpelling (writtenLanguage)
 open scoped Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
 
-private instance : DecidableEq LanguageDef := fun first second => by
-  cases first
-  cases second
-  exact decidable_of_iff' _ (Iff.of_eq (LanguageDef.mk.injEq _ _ _ _ _ _ _ _ _ _))
-
 def aSort : TypeExpr := .base "A"
 def bSort : TypeExpr := .base "B"
 def outSort : TypeExpr := .base "Out"

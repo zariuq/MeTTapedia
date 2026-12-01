@@ -1,0 +1,261 @@
+{
+  "schema": "lean-self-extending-frontend-qualification-v1",
+  "date": "2026-11-06",
+  "leanToolchain": "leanprover/lean4:v4.33.1",
+  "gitBase": "517c5fcff70545c2ca325326e3769ae6e6bc377b",
+  "workingTree": "uncommitted source inventory; source digests identify the tested implementation",
+  "profile": {
+    "commands": [
+      "namespace",
+      "section",
+      "end",
+      "open",
+      "open scoped",
+      "import",
+      "infix",
+      "infixl",
+      "infixr",
+      "syntax",
+      "notation",
+      "#check"
+    ],
+    "declarations": "explicit names and numeric precedences/priorities; local, scoped and global registration",
+    "categories": [
+      "term"
+    ],
+    "terms": [
+      "decimal numeral",
+      "declared identifier alphabet",
+      "parentheses",
+      "compiled token-led descriptor bodies"
+    ],
+    "descriptorBodies": [
+      "symbol",
+      "resolved num/ident primitive",
+      "term category call",
+      "andthen",
+      "group"
+    ],
+    "strings": "unescaped single-line string literals",
+    "freshness": "extension dispatch tokens must not collide with an unrepresented base Lean parser",
+    "imports": "declarative parsers and their co-scoped token/kind registrations",
+    "hostBoundary": "Lean elaborates grammar-changing GSLT-produced Syntax and supplies real ParserDescr values",
+    "commandBoundaries": "GSLT only",
+    "selection": "explicit local Pratt control; endpoint, success/error and priority; nested exact ties retained",
+    "qualificationBoundary": "Lean 4.33.1 syntax-tree agreement on these fixtures; not a proof of the whole Lean parser or native C backend"
+  },
+  "proofs": {
+    "descriptor": "ParserDescriptorLowering.correspondence",
+    "stateUpdates": "ParserRegistrationCompiler.effect_commutes and effects_commute",
+    "imports": "ParserRegistrationCompiler.compile_imports",
+    "liveState": "ParserHostEffects4331.State.coherent, constructed by initial, advance and loadModule",
+    "progress": "ParserDescriptorProgress.compiled_progress and remaining_input_decreases",
+    "nativeResults": "PresentationReplay.observe_sound",
+    "newAxioms": 0,
+    "proofHoles": 0,
+    "foundationalAxioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  "checks": [
+    {
+      "backend": "gll",
+      "fixture": "import",
+      "status": "complete",
+      "commandsCompared": 3,
+      "sha256": "b9344be55266355315a78a66d44cbe3a9eacd28820f2adfc89ad73f2e2befd8f"
+    },
+    {
+      "backend": "gll",
+      "fixture": "scope",
+      "status": "complete",
+      "commandsCompared": 13,
+      "sha256": "dafcae0ef4770c374dbfffb3ea2de94a47a6935d47e7d446c97038633e803318"
+    },
+    {
+      "backend": "gll",
+      "fixture": "forms",
+      "status": "complete",
+      "commandsCompared": 8,
+      "sha256": "760751ddc6052d88fa09024a14c45d7eed6d94f71aa6dafcf51a3780cffe78b6"
+    },
+    {
+      "backend": "gll",
+      "fixture": "priority",
+      "status": "complete",
+      "commandsCompared": 15,
+      "sha256": "eb4e7811b35fa998acc3709849dacb307bfae6a0ffce997f830da950385f073c"
+    },
+    {
+      "backend": "gll",
+      "fixture": "lexical",
+      "status": "complete",
+      "commandsCompared": 9,
+      "sha256": "6984464e55f8b9dcb3b81720cf6938276fa1b85456491481d2b245c7bded67cc"
+    },
+    {
+      "backend": "gll",
+      "fixture": "local-dropped",
+      "status": "refused",
+      "commandsCompared": 4,
+      "sha256": "e2d045b7f8306ccef0e97856158d3b9214d8ec9c859c415840d6a2ed1e1e824f"
+    },
+    {
+      "backend": "gll",
+      "fixture": "not-installed",
+      "status": "refused",
+      "commandsCompared": 0,
+      "sha256": "f3f66845c80662b23bab0ee3b8053f8de7dc31c5a8c687c10e58d7a1b4c1def0"
+    },
+    {
+      "backend": "gll",
+      "fixture": "scoped-inactive",
+      "status": "refused",
+      "commandsCompared": 4,
+      "sha256": "2d5dfb07fc0c864e7d6098af5f2ae7d468bf503d5596fa0166757699bf844964"
+    },
+    {
+      "backend": "gll",
+      "fixture": "failed-competitor",
+      "status": "refused",
+      "commandsCompared": 3,
+      "sha256": "7abad9b76a1debdf1b02ae5caf477fb6e4f914deb72aceed30009393b0a70ac9"
+    },
+    {
+      "backend": "gll",
+      "fixture": "keyword-incomplete",
+      "status": "refused",
+      "commandsCompared": 3,
+      "sha256": "f157dc1b9017a45934d97038d1725a6df991b37d4589c9bca49f35ea5cc3af87"
+    },
+    {
+      "backend": "gll",
+      "fixture": "consuming-failure-choice",
+      "status": "refused",
+      "commandsCompared": 3,
+      "sha256": "fcf85a1b842b1f317a4bc942396f38a82cc3224589fbeaa8bf72fa2e909416a6"
+    },
+    {
+      "backend": "glr",
+      "fixture": "import",
+      "status": "complete",
+      "commandsCompared": 3,
+      "sha256": "67685fb721be0a0f495283335b226c50c533d0d568c66da182847902298792aa"
+    },
+    {
+      "backend": "glr",
+      "fixture": "scope",
+      "status": "complete",
+      "commandsCompared": 13,
+      "sha256": "b43d256b6b4b3d19a0b3627ae1fb419b921579a355f91ece221a632b0d4d44ce"
+    },
+    {
+      "backend": "glr",
+      "fixture": "forms",
+      "status": "complete",
+      "commandsCompared": 8,
+      "sha256": "8caa2918dc91b34421913cb5cee84de8397c68e3cdf24742082611f373255b39"
+    },
+    {
+      "backend": "glr",
+      "fixture": "priority",
+      "status": "complete",
+      "commandsCompared": 15,
+      "sha256": "a3be412bcff605f2f11214c00a81077c35ebf672e6b8134974f21d900c222ea6"
+    },
+    {
+      "backend": "glr",
+      "fixture": "lexical",
+      "status": "complete",
+      "commandsCompared": 9,
+      "sha256": "4807d32335354b624a532aa7f2290e769df1ffc94c3ed504c8421e1b0b6e14a9"
+    },
+    {
+      "backend": "glr",
+      "fixture": "local-dropped",
+      "status": "refused",
+      "commandsCompared": 4,
+      "sha256": "46502415486744823442edaa43f25304d22cf32a5f665006647459eaa9a02cce"
+    },
+    {
+      "backend": "glr",
+      "fixture": "not-installed",
+      "status": "refused",
+      "commandsCompared": 0,
+      "sha256": "0b1e4a3828e22562f43a25f7dc7d2d61e8df0c0e12a534f2944b075556c8f8c2"
+    },
+    {
+      "backend": "glr",
+      "fixture": "scoped-inactive",
+      "status": "refused",
+      "commandsCompared": 4,
+      "sha256": "042da874fb9a9bde6cf443acaa8bf398f0874e529dfef0ff391d368e08ca0133"
+    },
+    {
+      "backend": "glr",
+      "fixture": "failed-competitor",
+      "status": "refused",
+      "commandsCompared": 3,
+      "sha256": "e51ccaf3e286a775405a468144797a124f7f4478a27edd9bfae36d5ea4048ef0"
+    },
+    {
+      "backend": "glr",
+      "fixture": "keyword-incomplete",
+      "status": "refused",
+      "commandsCompared": 3,
+      "sha256": "d29d68e8c7ee8be50ee09148ec314dd311e203702758725a9534af11199b6457"
+    },
+    {
+      "backend": "glr",
+      "fixture": "consuming-failure-choice",
+      "status": "refused",
+      "commandsCompared": 3,
+      "sha256": "f4077817c33e090a050f99310f42fab5fe5feeca817a3f9cb9e69e23a21ee580"
+    }
+  ],
+  "strictLeanFiles": 13,
+  "proofCarryingStateRegressionCases": 4,
+  "referenceDisabledOutputIdentical": true,
+  "nativeLibrarySha256": "11d24ec679c2b427a513b486963b6677b31a7d3fc2bb5edbb2da0223de0ec627",
+  "sourceFiles": {
+    "Mettapedia/Languages/Lean/ParserDescriptorLowering.lean": "9e2f16891265b28d77ffc3a6882fef37833fc7ce50f992b42366c312e2bff953",
+    "Mettapedia/Languages/Lean/ParserRegistrationCompiler.lean": "afd392934a37d2a95567536e958dd501670926c5476ae0762356d363887f097d",
+    "Mettapedia/Languages/Lean/ParserDescriptorProgress.lean": "46ee0d65ca15966bc568174177aa007cb6c81f84eb459faf7ac0f2f469ce464a",
+    "Mettapedia/Languages/Lean/LeanSyntaxBootstrap.lean": "069be3b6b11266fd864394ddd7acef57bbd53fa9b028749de6d1f4347c628492",
+    "Mettapedia/Languages/Lean/LeanSyntaxReadback4331.lean": "855a7c73f39ef7ba66de75434b6143e04c5709a649868990f5f9cabeb4a50020",
+    "Mettapedia/Languages/Lean/ParserHostEffects4331.lean": "dcb1e6bf3878266d9392451248a9fcdd5426b1ba1ed9622848bd472bff3c22a9",
+    "Mettapedia/Languages/Lean/CompiledParserSelection.lean": "524e7394daaaf8d3d96d6039e69edc8e2b837decc4d6f99d16b314a1cce2a5ed",
+    "Mettapedia/Languages/Lean/SelfExtendingFrontend4331.lean": "08e12a364a42c036752fc79521cc99e66c8fd9bb68b6372fb76af136ebf0364e",
+    "Mettapedia/Languages/Lean/FrontendImportedSyntax4331.lean": "5623ad31c8f61995e2a2689a84645b80666a12b02516305c4a8096ec4259ff41",
+    "Mettapedia/GSLT/Parsing/ScopedGrammarTranslation.lean": "534190016c809a96688ba8884fc4a7971c1bcb6105d1b0f0fe983abdc7c6e16c",
+    "Mettapedia/GSLT/Parsing/PresentationReplay.lean": "f2051dd2f23b27b57b3e52078b130b7b3d760bf34d24967db999c64546d70894",
+    "Mettapedia/GSLT/Parsing/PresentationWire.lean": "ac0db2b243e59a7d38a2c3cf86e43797b21618072192de016aff8c05facf6902",
+    "Mettapedia/GSLT/Parsing/PresentationNative.lean": "66e0a1649bfb2d3e968b7cc95333b4561cd30f96cc179778e1b3a8e6dec9b337",
+    "scripts/QualifySelfExtendingFrontend.lean": "b18092a775281ffeb171daf9b29a268b1713a4081a7f15ff2e219fb5d07daaaf",
+    "scripts/lean_frontend_native.py": "c4d84d6ba5982f96eb16623eeb6b9456be68c593ecbecf696947f5c66816f06b",
+    "artifacts/lean-frontend/self-extending/consuming-failure-choice.lean": "862554d208b30b663ef0ca2a4a0750b14baf5ef2b45aac51d5f9e69bed2f42b9",
+    "artifacts/lean-frontend/self-extending/failed-competitor.lean": "f9bcbd40ddb00e39a5ef89850e9e39a442606459c224c76f79c3cd0c1d9646b6",
+    "artifacts/lean-frontend/self-extending/forms.lean": "676a30602650f274c964aaea81b704241ee26855464d779b86646b0ba1e1ee5c",
+    "artifacts/lean-frontend/self-extending/import.lean": "dd2dc9818d431549225ff5f25dcf528b942943468cd1f83bd5f161cf70644a45",
+    "artifacts/lean-frontend/self-extending/keyword-incomplete.lean": "cfbb5119f0dcf04edf1de7a778a94237d575e12edb008330259fc4f7bd8ba51e",
+    "artifacts/lean-frontend/self-extending/lexical.lean": "e1fc2006054496b23e231a54f5a39696e538828ad11b80726f9ee84dd1c039a7",
+    "artifacts/lean-frontend/self-extending/local-dropped.lean": "7a97e6b37e9d5188b087ae51857a55118b37b5e43d925954c8a8b10a416fb519",
+    "artifacts/lean-frontend/self-extending/not-installed.lean": "115893712fb02534edb7486957a717aec57595f6fc3732e429fce80b6196cb36",
+    "artifacts/lean-frontend/self-extending/priority.lean": "b5480cf6b323ce123c4b1e7fd4c1ef7e62009a6a2d3d273b6d624ddedd3e4ab8",
+    "artifacts/lean-frontend/self-extending/scope.lean": "b18f1824436d8688cef9a0e0b9710ac21936d390bd98d33993fa1064e6e58961",
+    "artifacts/lean-frontend/self-extending/scoped-inactive.lean": "7b6165c26860f3cce146a3ea946e9992037148338ea234f99156c48f40fb3d70"
+  },
+  "sourceDigest": "2e2a0c6bf922755ffa6e802906a9a26d230828f8b92390c5427f2faccc945509",
+  "ignoredScriptsNeedingInclusion": [
+    "scripts/QualifySelfExtendingFrontend.lean",
+    "scripts/lean_frontend_native.py"
+  ],
+  "remainingBoundaries": [
+    "general Lean syntax and layout-sensitive parser combinators",
+    "arbitrary parser/elaborator metaprograms",
+    "native rejection/completeness proof",
+    "production streaming and cache performance"
+  ]
+}

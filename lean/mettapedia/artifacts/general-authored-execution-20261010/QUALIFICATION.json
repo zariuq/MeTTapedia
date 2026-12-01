@@ -1,0 +1,1616 @@
+{
+  "schema_version": 1,
+  "status": "qualified",
+  "created_at_utc": "2026-10-10T17:53:46.450220+00:00",
+  "author": {
+    "engine": "codex",
+    "session": "main:12",
+    "window": "Co FM"
+  },
+  "goal": "General authored-language typed, interruptible, equation-aware exhaustive occurrence execution",
+  "parent": "Comprehensive executable Lean OSLF/GSLT-ML/NTT/FM before C implementation",
+  "aggregate": "Mettapedia.OSLF.Framework.GeneralAuthoredExecution",
+  "owned_modules": 155,
+  "owned_source_lines": 29149,
+  "strict_owned_module_checks": 155,
+  "aggregate_build_jobs": 3511,
+  "admission": {
+    "input": "Actual LanguageDef, binding metadata, free context, finite sorted providers/modes and permissions",
+    "foundation": "Checked typed structural grammar, scope/binding flow, schema-balanced finite equations and premise admission",
+    "totality": "Computed static rule/premise and stratified child checks, or fully recognized proved guarded-binder/rho families",
+    "generic_static_binding_class": "Zero metavariable input dependencies, with proved projection and ordered representation-flow checks",
+    "nonzero_binding_class": "Exact whole guarded-binder and original-COMM rho companion families recognized from their complete authored snapshots",
+    "sources": "Every typed object source of an accepted snapshot, arbitrary size and binder depth",
+    "finite_carrier": "Source/schema/provider-derived canonical alphabet and structural bound; no supplied carrier or cutoff",
+    "completion": "Actual proof-internal executeCertified? saturation and checked occurrence certificate; no caller completion proof/rank"
+  },
+  "principal_and_consumer_contracts": [
+    "Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceFrontier.compiled_total_finish_complete",
+    "Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceFrontier.compiled_total_finish_certificate",
+    "Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceFrontier.executeCertified?_complete",
+    "Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceFrontier.executeCertified?_exists",
+    "Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceFrontier.certified_successor_classes",
+    "Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceFrontier.certified_outgoing_diamond",
+    "Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceFrontier.certified_outgoing_universal",
+    "Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceFrontier.certified_absence",
+    "Mettapedia.OSLF.MeTTaIL.GeneralTypedSites.generate_complete",
+    "Mettapedia.OSLF.MeTTaIL.GeneralTypedSites.generate_sound",
+    "Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceFrontier.run_add",
+    "Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceFrontier.work_add",
+    "Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceFrontier.certified_physical_occurrence",
+    "Mettapedia.OSLF.MeTTaIL.GeneralEquationSeparators.unit_raw_representatives_unbounded",
+    "Mettapedia.OSLF.MeTTaIL.GeneralEquationSeparators.unit_context_occurrences_unbounded",
+    "Mettapedia.OSLF.MeTTaIL.GeneralPremise.Static.root_resolved",
+    "Mettapedia.OSLF.MeTTaIL.GeneralAuthoredExecutionControls.every_typed_input_certified",
+    "Mettapedia.OSLF.MeTTaIL.GeneralAuthoredExecutionControls.actual_scoped_directed_child",
+    "Mettapedia.OSLF.MeTTaIL.GeneralAuthoredExecutionControls.directed_child_failure_resolved",
+    "Mettapedia.OSLF.MeTTaIL.GeneralAuthoredExecutionControls.resumed_hidden_firing",
+    "Mettapedia.OSLF.MeTTaIL.GeneralPremise.SharedOutputControls.actual_compiler_executes_shared_output_origins",
+    "Mettapedia.OSLF.MeTTaIL.GeneralPremise.SharedOutputControls.unsafe_rule_retains_actual_flow_obligation",
+    "Mettapedia.OSLF.MeTTaIL.GeneralCaptureAdmissionControls.actual_local_capture_rejected",
+    "Mettapedia.OSLF.MeTTaIL.GeneralCaptureAdmissionControls.same_scoped_value_needs_the_right_sort",
+    "Mettapedia.OSLF.MeTTaIL.GeneralGuardedBinderFrontierComparison.whole_original_frontier_complete",
+    "Mettapedia.OSLF.MeTTaIL.GeneralGuardedBinderFrontierComparison.whole_original_physical_firing_coverage",
+    "Mettapedia.OSLF.MeTTaIL.GeneralGuardedBinderFrontierControls.equation_enabled_four_actual_origins",
+    "Mettapedia.OSLF.MeTTaIL.GeneralGuardedBinderFrontierControls.nested_actual_origins",
+    "Mettapedia.OSLF.MeTTaIL.GeneralGuardedBinderFrontierControls.multiple_actual_origins",
+    "Mettapedia.OSLF.MeTTaIL.GeneralGuardedBinderFrontierControls.both_extrusion_orientations_and_provider_rows",
+    "Mettapedia.OSLF.MeTTaIL.GeneralGuardedBinderFrontierControls.pauses_inside_original_matcher",
+    "Mettapedia.OSLF.MeTTaIL.GeneralGuardedBinderFrontierControls.whole_state_resume",
+    "Mettapedia.OSLF.MeTTaIL.GeneralGuardedBinderFrontierControls.tucked_root_requires_equation",
+    "Mettapedia.OSLF.MeTTaIL.GeneralGuardedBinderFrontierControls.disabled_provider_has_no_query",
+    "Mettapedia.OSLF.MeTTaIL.GeneralGuardedBinderFrontierControls.duplicate_primitive_origins_distinct",
+    "Mettapedia.OSLF.MeTTaIL.GeneralGuardedBinderFrontierControls.multiple_sites_distinct",
+    "Mettapedia.OSLF.MeTTaIL.GeneralRho.arbitrary_original_comm_in_actual_frontier",
+    "Mettapedia.OSLF.MeTTaIL.GeneralRho.FrontierControls.actual_input_context_and_outer_name",
+    "Mettapedia.OSLF.MeTTaIL.GeneralRho.FrontierControls.actual_parallel_context",
+    "Mettapedia.OSLF.MeTTaIL.GeneralRho.FrontierControls.actual_duplicate_bag_origins",
+    "Mettapedia.OSLF.MeTTaIL.GeneralRho.PaidControls.current_target_native_certificate",
+    "Mettapedia.OSLF.MeTTaIL.GeneralRho.PaidControls.original_comm_target",
+    "Mettapedia.OSLF.MeTTaIL.GeneralRho.PaidControls.actual_primitive_history",
+    "Mettapedia.OSLF.MeTTaIL.GeneralRho.PaidControls.exact_spend_and_balance",
+    "Mettapedia.OSLF.MeTTaIL.GeneralRho.PaidControls.actual_delivery_and_inspection",
+    "Mettapedia.OSLF.MeTTaIL.GeneralRho.PaidControls.one_below_price_delivery_only",
+    "Mettapedia.OSLF.MeTTaIL.GeneralRho.PaidControls.one_below_price_silent",
+    "Mettapedia.OSLF.MeTTaIL.GeneralRho.PaidControls.one_below_price_keeps_candidates",
+    "Mettapedia.OSLF.MeTTaIL.GeneralRho.PaidControls.paused_paid_silent",
+    "Mettapedia.OSLF.MeTTaIL.GeneralRho.PaidControls.paused_keeps_candidates",
+    "Mettapedia.OSLF.MeTTaIL.GeneralRho.PaidControls.whole_state_resume",
+    "Mettapedia.OSLF.MeTTaIL.GeneralRho.PaidControls.duplicate_equal_targets",
+    "Mettapedia.OSLF.MeTTaIL.GeneralRho.PaidControls.duplicate_distinct_native_origins",
+    "Mettapedia.OSLF.MeTTaIL.GeneralRho.PaidControls.duplicate_distinct_funded_origins",
+    "Mettapedia.OSLF.MeTTaIL.GeneralCompletedFrontierControls.completed_certificate",
+    "Mettapedia.OSLF.MeTTaIL.GeneralCompletedFrontierControls.no_rows_certified_absence",
+    "Mettapedia.OSLF.MeTTaIL.GeneralCompletedFrontierControls.completed_actual_finite_run",
+    "Mettapedia.OSLF.MeTTaIL.GeneralCompletedFrontierControls.completed_occurrence_exists",
+    "Mettapedia.OSLF.MeTTaIL.GeneralCompletedFrontierControls.completed_equation_occurrence",
+    "Mettapedia.OSLF.MeTTaIL.GeneralCompletedFrontierControls.actual_completed_run_contains_both_origins",
+    "Mettapedia.OSLF.MeTTaIL.GeneralCompletedFrontierControls.distinct_actual_origins",
+    "Mettapedia.OSLF.MeTTaIL.GeneralCompletedFrontierControls.outgoing_modal_separation",
+    "Mettapedia.OSLF.MeTTaIL.GeneralOccurrencePaidReadouts.incomplete_empty_no_elimination",
+    "Mettapedia.OSLF.MeTTaIL.GeneralOccurrencePaidReadouts.underfunded_no_elimination",
+    "Mettapedia.OSLF.MeTTaIL.GeneralCompletedPaidControls.actual_delivery_and_inspection",
+    "Mettapedia.OSLF.MeTTaIL.GeneralCompletedPaidControls.current_target_native_certificate",
+    "Mettapedia.OSLF.MeTTaIL.GeneralCompletedPaidControls.separate_work_and_payment",
+    "Mettapedia.OSLF.MeTTaIL.GeneralCompletedPaidControls.one_below_price_keeps_candidates",
+    "Mettapedia.OSLF.MeTTaIL.GeneralCompletedPaidControls.genuine_refutation",
+    "Mettapedia.OSLF.MeTTaIL.GeneralCompletedPaidControls.correct_hypothesis_retained",
+    "Mettapedia.OSLF.MeTTaIL.GeneralCompletedPaidControls.equal_answer_distinct_native_origins"
+  ],
+  "runtime_readout_contract": "Compiled executable observations; concrete numerical work counts are diagnostic, while completion, certificate soundness and origin membership have kernel proofs",
+  "exhaustive_runtime_controls": [
+    {
+      "provider": "two duplicate allowed rows",
+      "complete": true,
+      "certificate": true,
+      "physical_receipts": 2,
+      "observed_machine_steps": 207
+    },
+    {
+      "provider": "empty",
+      "complete": true,
+      "certificate": true,
+      "physical_receipts": 0,
+      "observed_machine_steps": 68
+    }
+  ],
+  "kernel_audit": {
+    "status": "pass",
+    "module_count": 155,
+    "unique_kernel_declarations": 12970,
+    "unique_theorems": 8433,
+    "unique_runtime_implementations": 82,
+    "unique_compiler_only_declarations": 4474,
+    "transitive_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "audit_summary": {
+      "compilerOnlyDeclarations": 4474,
+      "containsAdmission": false,
+      "inventoryCount": 17526,
+      "kind": "summary",
+      "modules": 155,
+      "repeatedModuleEntries": 404,
+      "safeKernelDeclarations": 12970,
+      "separateRuntimeImplementations": 82,
+      "theorems": 8433
+    }
+  },
+  "qualification_gates": {
+    "status": "pass",
+    "owned_modules": 155,
+    "findings": [],
+    "aggregate_imports_every_owned_module": true,
+    "successful_strict_checks_match_all_final_source_hashes": true
+  },
+  "verification_logs": [
+    {
+      "log": "aggregate-build-final-clean.log",
+      "sha256": "e654bcaae07755da27ccb9009b3f66ed9e8b5fcb0a0da43c8a80afae34b1e64c",
+      "exit_code": 0
+    },
+    {
+      "log": "complete-declaration-audit-final.log",
+      "sha256": "010f39413dedf804c68415a978e73b4d078766caf43606dd30436fe76c5302bc",
+      "exit_code": 0
+    },
+    {
+      "log": "executable-consumers-checked.log",
+      "sha256": "ad7147ebc8ad8a8b0a79460e35ae469f065ff08ec16e0d445f7f77e58b91de02",
+      "exit_code": 0
+    },
+    {
+      "log": "metamath-proof-declaration-strict.log",
+      "sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a",
+      "exit_code": 0
+    },
+    {
+      "log": "metamath-proof-declaration-consumer.log",
+      "sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a",
+      "exit_code": 0
+    }
+  ],
+  "declaration_archive": {
+    "file": "DECLARATION_AUDIT.jsonl.gz",
+    "sha256": "f2160e1d015352bff884d3cfc060d8dadc730f90cea5050afa85220f26e5a4b7"
+  },
+  "sources": [
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralTypedSites",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralTypedSites.lean",
+      "source_sha256": "f6a0e2fe4b4a39d82f62f76e39027deda4d92d514fbe6fbe54b0c31f16f5384e",
+      "lines": 131,
+      "olean_sha256": "3c5a20d3a55bfa187d3eaaf909208c1d9b15fc9a3d4a62825b50e6ac671d738f",
+      "strict_log": "final-strict-001.log",
+      "strict_log_sha256": "e94fe7f3461fd203bdd939c4d59ea4a32db9b140927fe5c044811a21361f6951"
+    },
+    {
+      "module": "Mettapedia.GSLT.LanguageDef.GeneralTypedOccurrence",
+      "source": "Mettapedia/GSLT/LanguageDef/GeneralTypedOccurrence.lean",
+      "source_sha256": "205d7e41077b8a2ae7c45af6a5952d5a70f47884c004023fe344fd0fc59b7bed",
+      "lines": 236,
+      "olean_sha256": "41036a9d775bdfd568c0a0fc017d7e949da16953af2bc0ed91036040d1b4286b",
+      "strict_log": "final-strict-002.log",
+      "strict_log_sha256": "e94fe7f3461fd203bdd939c4d59ea4a32db9b140927fe5c044811a21361f6951"
+    },
+    {
+      "module": "Mettapedia.GSLT.LanguageDef.GeneralTypedOccurrenceCompleteness",
+      "source": "Mettapedia/GSLT/LanguageDef/GeneralTypedOccurrenceCompleteness.lean",
+      "source_sha256": "5d89502f7bc77ce9e06ce6b78589b44483c607a6d5a95d3be2ca29a804d8620e",
+      "lines": 123,
+      "olean_sha256": "05a6a4aa4b9d61227a9fa01bdf4d0c312b64df516bd246d25f42b49a14222202",
+      "strict_log": "final-strict-003.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.GSLT.LanguageDef.GeneralTypedOccurrenceReplacement",
+      "source": "Mettapedia/GSLT/LanguageDef/GeneralTypedOccurrenceReplacement.lean",
+      "source_sha256": "f9ebf899e5c9793c04b366cc234146ffe486affbcec2e43366821dbfc8efa630",
+      "lines": 143,
+      "olean_sha256": "1cbcb8593e5090f7ac68ac7ade7831d1b8c65e72c95fa0b9c68e35047a17c653",
+      "strict_log": "final-strict-004.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralPremiseProvider",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralPremiseProvider.lean",
+      "source_sha256": "54c4bd911db445e11d464d8c650b1dcc7a7ec43464226610928eb310cc9124e2",
+      "lines": 204,
+      "olean_sha256": "fcb7f1f6635f128ff68767337ace3cdd769fbfc8c9fb5363afa9bc85a2c9c306",
+      "strict_log": "final-strict-005.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralPremiseWeakening",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralPremiseWeakening.lean",
+      "source_sha256": "bd066db68b388d1c87e9663b44af3d107aacccc03465b3ba6275290abd10ab9d",
+      "lines": 83,
+      "olean_sha256": "9c972ecced90e91e14e1ad441c5db25fea70b393832bfbca2c0a7898b2f284b7",
+      "strict_log": "final-strict-006.log",
+      "strict_log_sha256": "e94fe7f3461fd203bdd939c4d59ea4a32db9b140927fe5c044811a21361f6951"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralScopedMatch",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralScopedMatch.lean",
+      "source_sha256": "e5c9a6f335ac5d1d159e352a9c10c97bced8bd733eb2106f66c6361f19bf7d11",
+      "lines": 537,
+      "olean_sha256": "abe70506898d6938e20aa465ba37ab41e39842ca7e56548c6b9fb7e32c9affc1",
+      "strict_log": "final-strict-007.log",
+      "strict_log_sha256": "69c6d4bd1731cbf1f50b0213fa27e47760430e336af5b06f58a53de2b77ae3a9"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralPremiseSchemaTyping",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralPremiseSchemaTyping.lean",
+      "source_sha256": "277612a26c9fe214fdb7f04e6e6b544aa6fb1a7bceaf917d5a6d19b0e84c7e06",
+      "lines": 395,
+      "olean_sha256": "cae4e4784ba0c80fe756f9000f349ffd70f0ef18fdc77065f2500227b9fc78ac",
+      "strict_log": "final-strict-008.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralPremiseAdmission",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralPremiseAdmission.lean",
+      "source_sha256": "02ab11d0b3c88410b1afe68e59525f42703a70f76b6c450e84b1f2284a5222c4",
+      "lines": 207,
+      "olean_sha256": "f8b722a376553d2cbfe4bb84f12307581621a4f8a68ce36a1d8380c9525d2453",
+      "strict_log": "final-strict-009.log",
+      "strict_log_sha256": "e94fe7f3461fd203bdd939c4d59ea4a32db9b140927fe5c044811a21361f6951"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralPremiseLocal",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralPremiseLocal.lean",
+      "source_sha256": "2dc5e888822de6b0112ab9d5e0a8b4327b340a51675c73de13d77ffaa7562211",
+      "lines": 154,
+      "olean_sha256": "d99c8c25edc8b31f41f6112aba5100c3d7713664fbaf5ef6e744a74cc6cbd846",
+      "strict_log": "final-strict-010.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchMachine",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralScopedMatchMachine.lean",
+      "source_sha256": "ef55a468bd7deb98e859702e9235e59623fcb86e372ccc29ece63236389dbdae",
+      "lines": 316,
+      "olean_sha256": "b4a1259c38b2eefeb3ccd7e1d036dd7d3a2f11422ec02198cf7d1857cc9f1d54",
+      "strict_log": "final-strict-011.log",
+      "strict_log_sha256": "efcd6bef1e893581c88fd8eade8990848678e411841179c3f58b76e1233cc630"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralPremiseSemantics",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralPremiseSemantics.lean",
+      "source_sha256": "e81489dd9abdad4a770280f99f00f54de1fe47232d3bc138b5a36c25c855c438",
+      "lines": 330,
+      "olean_sha256": "e510bfbc0aa16a243fd581f0c2b0948dd7d51dcfcd2795e465dc089e8855d4db",
+      "strict_log": "final-strict-012.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralPremiseScheduler",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralPremiseScheduler.lean",
+      "source_sha256": "bd7af8c1b8a23cd49702a8998fbf5a55ce56a06c3c0306bcd5679f6af24619a4",
+      "lines": 155,
+      "olean_sha256": "3ef2b19ab69334361b1889cddd73f84ea2e07991ad4809599aaab9263b69a91d",
+      "strict_log": "final-strict-013.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralPremiseFiniteWork",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralPremiseFiniteWork.lean",
+      "source_sha256": "334c601b2fbfb31241468c1b9ff66dc9e4a4c073028dc3cfa872fb25690c0572",
+      "lines": 138,
+      "olean_sha256": "733ad8648fe48097dbb63cbf81c98004b411cb9172fab05588add1320b95bf94",
+      "strict_log": "final-strict-014.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.Framework.GeneralFiniteWorkReadout",
+      "source": "Mettapedia/OSLF/Framework/GeneralFiniteWorkReadout.lean",
+      "source_sha256": "aab86dd1b3dfe528f039917ee911204e071825ccf4d1f0cc66325f1588e79031",
+      "lines": 144,
+      "olean_sha256": "b970aa2662d6b6ab18345c73de20ca23d2f8fbf418136505fc63a9a7ed967a60",
+      "strict_log": "final-strict-015.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.Framework.GeneralFiniteCursorWork",
+      "source": "Mettapedia/OSLF/Framework/GeneralFiniteCursorWork.lean",
+      "source_sha256": "39b31801e386dd27490f67581c601b43c880c981cf1c9f90570ef5e8c64b5f43",
+      "lines": 80,
+      "olean_sha256": "7b7def12c1a1a5f6544292c2acdcf2c9ea4505c97c7bd8bedecbc559628393c7",
+      "strict_log": "final-strict-016.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.Framework.GeneralFiniteSaturation",
+      "source": "Mettapedia/OSLF/Framework/GeneralFiniteSaturation.lean",
+      "source_sha256": "d9939fae88400f6458066d378704593b1ee9f617eefdcb82cb9d5206b713ac21",
+      "lines": 163,
+      "olean_sha256": "30683ff6d900a3f6537d29f206a72eb3d29a748e449a8f837421f1ba65c081af",
+      "strict_log": "final-strict-017.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralEquationMeasures",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralEquationMeasures.lean",
+      "source_sha256": "cdd33e0098c43a2273dd1c1f309459d85111d24ea18b87795723848568a74372",
+      "lines": 203,
+      "olean_sha256": "a3a03c63be70c02cc144ed11aea3ae53aa89f58b46338ca65dd5f54428cea003",
+      "strict_log": "final-strict-018.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.Framework.GeneralFiniteTermUniverse",
+      "source": "Mettapedia/OSLF/Framework/GeneralFiniteTermUniverse.lean",
+      "source_sha256": "7e901f210e9ac48fd2ce4edb64d246651f8edf840ee9ae02648e4e4955296cd2",
+      "lines": 402,
+      "olean_sha256": "7526f95890fef8d2a4caf3c102257a9707e866517a3f6b0d87fb987f2d6405f6",
+      "strict_log": "final-strict-019.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralEquationAdmission",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralEquationAdmission.lean",
+      "source_sha256": "c38ecd2ea98616632829a4e76714672087b02bcf5034e52787f3421601322b75",
+      "lines": 172,
+      "olean_sha256": "3a8a8e683f59ef026acffca74cd6a2b6d1845d8e17b5ba12a06ecd650f4240cf",
+      "strict_log": "final-strict-020.log",
+      "strict_log_sha256": "efcd6bef1e893581c88fd8eade8990848678e411841179c3f58b76e1233cc630"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralEquationSupport",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralEquationSupport.lean",
+      "source_sha256": "247f2acac6ff049c5922e4f4b38f94bbc53428649f253521965882813d13ccd0",
+      "lines": 405,
+      "olean_sha256": "fb87e3370c09fc7bdb7fa7d5c69815504eddda1b9f9c5179fda1a7cc56e2d1b0",
+      "strict_log": "final-strict-021.log",
+      "strict_log_sha256": "69c6d4bd1731cbf1f50b0213fa27e47760430e336af5b06f58a53de2b77ae3a9"
+    },
+    {
+      "module": "Mettapedia.OSLF.Framework.GeneralFiniteTermUniverseSupport",
+      "source": "Mettapedia/OSLF/Framework/GeneralFiniteTermUniverseSupport.lean",
+      "source_sha256": "74fb80e090d176d677df8f37e4e5727a7298cf6185137d8222436d2138acbd84",
+      "lines": 75,
+      "olean_sha256": "6bdc94883718f1e18065682d22184130a8703c4d120db9f7cfbbed2ba89dfa86",
+      "strict_log": "final-strict-022.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.Framework.GeneralFiniteWorkUniqueness",
+      "source": "Mettapedia/OSLF/Framework/GeneralFiniteWorkUniqueness.lean",
+      "source_sha256": "598aebd38773eb7966c3399129a5bbbe36eb5a9062329a1722784a6b77a3f8be",
+      "lines": 45,
+      "olean_sha256": "caaef615e2dabef9ee735cc3e55deb6e21253ef85c01bfa883c6992a7e8c8c14",
+      "strict_log": "final-strict-023.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralRuleBindingInference",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralRuleBindingInference.lean",
+      "source_sha256": "f42cc0bd0c193a5a208846be5d5c8d7a4e9c50f032e479240436c556d6a4c415",
+      "lines": 151,
+      "olean_sha256": "7a6bb7fe2a296e76840873c7e1eef32680ef6e55eedc07bac58c70e03ae293b3",
+      "strict_log": "final-strict-024.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralEquationCanonicalSyntax",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralEquationCanonicalSyntax.lean",
+      "source_sha256": "fe249f98672be0ae579febc13acea231a4fccd9b80fabebbf63bfafc6dd11427",
+      "lines": 126,
+      "olean_sha256": "d40c9e2ffb6dac710042dfe9b2fabb1b4424ae1a04109abb0267f54402137527",
+      "strict_log": "final-strict-025.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralTypedSitesGenerator",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralTypedSitesGenerator.lean",
+      "source_sha256": "6b26dfdcb6254465a0d2182c1571647dea4d9b3a0884b5adc57a1ea2c2e0a54f",
+      "lines": 422,
+      "olean_sha256": "facc92c17f226436072ca9145372618cecca6e87caa92d84a085e003fec2907b",
+      "strict_log": "final-strict-026.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralExecutionAdmission",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralExecutionAdmission.lean",
+      "source_sha256": "287c22d4a2e915ffd18b9c12fe5853a7f4fb983f8d4d8fa71e8f54a3a086079b",
+      "lines": 472,
+      "olean_sha256": "7ff4e1d8551c2c26faa8d5f767ce2559f32ab4e3b6771777e10b2a6aca6dd540",
+      "strict_log": "final-strict-027.log",
+      "strict_log_sha256": "69c6d4bd1731cbf1f50b0213fa27e47760430e336af5b06f58a53de2b77ae3a9"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralLanguageTyping",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralLanguageTyping.lean",
+      "source_sha256": "c833412fbfbb4ef7c7d1e81682efad292ebd5cf1aeed3aa31a88b1dd561e717c",
+      "lines": 70,
+      "olean_sha256": "52c2d0e960edc2b3efe7e4c5d9716b5ce3d361775fdb411d1cb89a8b9380b2ca",
+      "strict_log": "final-strict-028.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralPlanEnvironment",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralPlanEnvironment.lean",
+      "source_sha256": "66bb058d0e9f72899a1be8a25a847899832af7f0cf636078ebd3a4ad0b6ae7e1",
+      "lines": 77,
+      "olean_sha256": "c7aab05bbb5204fa90325f46d9842a30a49a0629737ea31f52497430b69a7dbf",
+      "strict_log": "final-strict-029.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralEquationCanonical",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralEquationCanonical.lean",
+      "source_sha256": "67d3952bf20dd2996518e6577612a8acc1c1bc90a033f82990c936d3c9f94dc0",
+      "lines": 215,
+      "olean_sha256": "88f627c5e99e31a7b9293389e9df00a1a4277e1c8dfdce4302804ccd177dbc33",
+      "strict_log": "final-strict-030.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralEquationCaptureDomain",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralEquationCaptureDomain.lean",
+      "source_sha256": "592e9d7d174a71014985cba42dc17c80d0c938db0c137a550696613dd05c1b07",
+      "lines": 191,
+      "olean_sha256": "edd431a293bbd697482716141f55ed9a865d2dbd44969182e1a2808f217e5331",
+      "strict_log": "final-strict-031.log",
+      "strict_log_sha256": "efcd6bef1e893581c88fd8eade8990848678e411841179c3f58b76e1233cc630"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchMeasures",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralScopedMatchMeasures.lean",
+      "source_sha256": "2d6ebdc6c1b7fd33cdef7eb14908c190933e134ccc8554047020c5c7b403e5b5",
+      "lines": 130,
+      "olean_sha256": "ca6effe1c7630bb23cb402351b24ade37a9dd053ea9cb5e72791de73b74a2fbf",
+      "strict_log": "final-strict-032.log",
+      "strict_log_sha256": "2f5038d2c0fc678940ff56cb9ab8531db2961301cbeed4a407552c0b4324b522"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralEquationContexts",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralEquationContexts.lean",
+      "source_sha256": "7112de21b66ab5e068abc169f226a3c97c720c4520b0c67e4eeabcf5f61a4ff1",
+      "lines": 233,
+      "olean_sha256": "5afcf48c7f81cb1a93571d5056bdd078166466052bd9c86a07ef6917b606be27",
+      "strict_log": "final-strict-033.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralEquationAnnotations",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralEquationAnnotations.lean",
+      "source_sha256": "5d1ff647dccc5726e6fdc4fdfbba599d0eafa2f1f70dc909fa9c3398b1d120ca",
+      "lines": 86,
+      "olean_sha256": "0134d737900f8a55f0b4bdd0754111d37b30e0b61ff083c50ec0c5ea20bbbdf8",
+      "strict_log": "final-strict-034.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralEquationJobs",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralEquationJobs.lean",
+      "source_sha256": "0417ddf2ea14117fca18b45c0f5f1b4f13a4b3ff5fe6249d5fc63b435da9dd2f",
+      "lines": 293,
+      "olean_sha256": "72e36a54d59f6a2563aee1daabdec88df645394699dcff5ef2c54bbd7421b61c",
+      "strict_log": "final-strict-035.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralPremiseQueryFrames",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralPremiseQueryFrames.lean",
+      "source_sha256": "2852fba3a2340a2a6c69c6b3d001f9e1e3fc88713d0c6bce7438d212121b5171",
+      "lines": 89,
+      "olean_sha256": "d6326c3a47aea9b312bf43b088cd75672c5ecbdfcea0fe2bafc1ca73e3185f09",
+      "strict_log": "final-strict-036.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralPremiseExecutionFrames",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralPremiseExecutionFrames.lean",
+      "source_sha256": "5774de5b3a76e7b7bb51af2d6b6fa2fc2f75f85cc0a6c0d3838a07549b9d0d0f",
+      "lines": 195,
+      "olean_sha256": "83c1b9b80ba2513d0adab8404355673f6aab3de38458a50247e1723ee14c85aa",
+      "strict_log": "final-strict-037.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchMachineCorrectness",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralScopedMatchMachineCorrectness.lean",
+      "source_sha256": "f65984205911baa9374efe96c1b76a6408e943c69f1a85f5493b5b90371c114c",
+      "lines": 578,
+      "olean_sha256": "2e14b380bae73bcc6ad68df36481e9063271b98a8136091a3b829a637ad17a30",
+      "strict_log": "final-strict-038.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralPremiseQuery",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralPremiseQuery.lean",
+      "source_sha256": "d8840a2c107305051c305272fa8872ad0f51907935c8f1a2dff416eed0e7bdd6",
+      "lines": 187,
+      "olean_sha256": "22449c4f978cb87811600742d6d128e1a6502a69a813a3f7b3f1be9fdb6e6d5d",
+      "strict_log": "final-strict-039.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralPremiseExecution",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralPremiseExecution.lean",
+      "source_sha256": "bbdd7474e558e8c2cce3807d60abea32bc0bcc1175a701c2c4035979b80dcce5",
+      "lines": 326,
+      "olean_sha256": "ddeee931c2169bc2378f7a0453f65a617def892e8b63760e45e01ffc4b21862f",
+      "strict_log": "final-strict-040.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchMachineTermination",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralScopedMatchMachineTermination.lean",
+      "source_sha256": "574e3094c9899a4b4338810a99e46cb2fe233f88bafd2353b0a905d8e9c9349d",
+      "lines": 257,
+      "olean_sha256": "ad296cffe2df093101526db981747c67a7a04321131feca01b35392603326ea6",
+      "strict_log": "final-strict-041.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchMachineComparison",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralScopedMatchMachineComparison.lean",
+      "source_sha256": "dc045ddb3995de10adfb7265587f0f614a0a1c1ef4285f3ea5ec173b85f91ce4",
+      "lines": 93,
+      "olean_sha256": "85a15fb480e6c5ed3e3f46f287f9e152b11ddce3e7bb4e7553911335628af177",
+      "strict_log": "final-strict-042.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchMachineCertified",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralScopedMatchMachineCertified.lean",
+      "source_sha256": "3051a7a9606a54f11d3ba3133aa2997590562025e2fdfaa575d8f923828487fb",
+      "lines": 65,
+      "olean_sha256": "1673019254e3d11dd431e8ff717e33c20e99b3f0b22c78b39bdd4b0f8df90ac3",
+      "strict_log": "final-strict-043.log",
+      "strict_log_sha256": "6c1ba26c43fc94f76b3715d5418981a0316221b6a5855970f52e2645f810c1b4"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralEquationJobExecution",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralEquationJobExecution.lean",
+      "source_sha256": "df24da46cec9a06e06764c7abe7b2e7309cd39642841dd8a738ff180b020d29f",
+      "lines": 198,
+      "olean_sha256": "453ae8e75e96d5d7a32cc089d0413cf790fcf3ff87b8b1b3b3daec691eb072c7",
+      "strict_log": "final-strict-044.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralRuleJobs",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralRuleJobs.lean",
+      "source_sha256": "8f309de53843b147141674370f93ef02858f68f935b18eca2d4ce548bfa96d73",
+      "lines": 172,
+      "olean_sha256": "baa2d88639f2d1a87b710d30f65414609eae7868cdd28a99c1285e09c1a147e3",
+      "strict_log": "final-strict-045.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralRuleJobExecution",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralRuleJobExecution.lean",
+      "source_sha256": "fc4b8d3d743969197dc57ef863c9f5d7843ddbed286c67f72b73671209e3db25",
+      "lines": 165,
+      "olean_sha256": "6b3934b7f48decb3ca7c9d4ca4d9751583804b7afa36fc49039e839cd6a4c50d",
+      "strict_log": "final-strict-046.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceSemantics",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralOccurrenceSemantics.lean",
+      "source_sha256": "9341d7f8a9f6c6018e90e24ef06d6d05f44b197fb47542392c39137423961976",
+      "lines": 104,
+      "olean_sha256": "31010ef6a77102ab90491a2e9860f7b3ba4ce8666c2d69589722cf96a4dbba54",
+      "strict_log": "final-strict-047.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceNativeReceipts",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralOccurrenceNativeReceipts.lean",
+      "source_sha256": "18a9bcde3664a8ebd7e77559c9f04415b37dffb9fe2e0a8078e2c08d450bf22c",
+      "lines": 90,
+      "olean_sha256": "8486af05886a39ab1156b1d8053ca58c0e92b91f7a95ee0cbe235a0dc51443e3",
+      "strict_log": "final-strict-048.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceFrontier",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralOccurrenceFrontier.lean",
+      "source_sha256": "e188906a95f7b742c8a5ee286f6a1d815fc3393d28b7509a7a39fa94760b98c2",
+      "lines": 328,
+      "olean_sha256": "d22afd87dc776d20e054ccc18665d8464439d6c945a161260cac0c37dae5e214",
+      "strict_log": "final-strict-049.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralPremiseEventEquality",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralPremiseEventEquality.lean",
+      "source_sha256": "4a21dd2ee9e89f83861682f8c26bec3291051e8254bdcddcbf8e4a7a1fdab97f",
+      "lines": 66,
+      "olean_sha256": "656a343dbd365101b0933bc9e71070ec02f8de88a64d825f234b7ebe85cccc28",
+      "strict_log": "final-strict-050.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceReceiptKeys",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralOccurrenceReceiptKeys.lean",
+      "source_sha256": "66e2b472286c9ebe310187fefb14f67b8c1a9c65252602b3c87a5b0d1651e87b",
+      "lines": 130,
+      "olean_sha256": "528323f07a6bb1de6dbc1c4b1aec21ecc01a2a50a96a00db12bc6b00b6823d63",
+      "strict_log": "final-strict-051.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralEquationReverseBounds",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralEquationReverseBounds.lean",
+      "source_sha256": "529f59e67bd2200ad72087dab2eb52b1011e9356b45d6818de81e0e67e55b48b",
+      "lines": 368,
+      "olean_sha256": "db29ebdaa9f872d482843ad2d2f6635aa297063e70c73deb412c83f153af1c4b",
+      "strict_log": "final-strict-052.log",
+      "strict_log_sha256": "69c6d4bd1731cbf1f50b0213fa27e47760430e336af5b06f58a53de2b77ae3a9"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceFiniteCarrier",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralOccurrenceFiniteCarrier.lean",
+      "source_sha256": "511bda11e945516165be479d37cfc9e746b545d5007fb6e5af801cf778a4a286",
+      "lines": 106,
+      "olean_sha256": "5e9bca3d0ce54fa42f2ecda3137f5871e2bcc0965cebce578def17d337016350",
+      "strict_log": "final-strict-053.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralPremiseQueryTermination",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralPremiseQueryTermination.lean",
+      "source_sha256": "f2cd73b2bc1a08b5240fbc35eccc6fa82cfded09ff8ccc72a3ef3cbef9142363",
+      "lines": 202,
+      "olean_sha256": "a3d979ce69a900a1a187e0087ded3a7d11e63d825b4b3ddf8ca2423bea468673",
+      "strict_log": "final-strict-054.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralPremiseMachineDebt",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralPremiseMachineDebt.lean",
+      "source_sha256": "69fc3c714404b6167c8b3bf36fca0a57b5a1bd20fbe65e07e5cc8d1cac2fec16",
+      "lines": 107,
+      "olean_sha256": "93763943067f5365ae589b52c45231d64d8ac49f3df9e6973f57c62e2517c44a",
+      "strict_log": "final-strict-055.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralEquationJobFiniteWork",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralEquationJobFiniteWork.lean",
+      "source_sha256": "3a04e4e23569dfd3a46a418c88d0c3040eca261c162bdccf399a8c259fe91744",
+      "lines": 135,
+      "olean_sha256": "54409159d5cff263e4a2eb173150fcc06489805bab58e23a2de8b56b688c7bc1",
+      "strict_log": "final-strict-056.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralPremiseExecutionTrees",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralPremiseExecutionTrees.lean",
+      "source_sha256": "8b63fb238f284b63360d5306ee0c8705af94137a41d736e03e144156accfce8c",
+      "lines": 133,
+      "olean_sha256": "9e714b123afe0066d02e3892c32c072c6f363949a65630ee4d7c4d675167e51b",
+      "strict_log": "final-strict-057.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralPremiseExecutionTermination",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralPremiseExecutionTermination.lean",
+      "source_sha256": "5456ec50644e185d464f551052950bf5b53b42efc552e22b2e295ff5090aa703",
+      "lines": 198,
+      "olean_sha256": "fae7fa6ecf7a00cf51a504489a19553f4a80af813b6a30f6b98d049737152920",
+      "strict_log": "final-strict-058.log",
+      "strict_log_sha256": "69c6d4bd1731cbf1f50b0213fa27e47760430e336af5b06f58a53de2b77ae3a9"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralEquationJobCertifiedWork",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralEquationJobCertifiedWork.lean",
+      "source_sha256": "85021162025dfc892060f1b5e7ab3867d42e86c07388c7392c65b6f332e2e377",
+      "lines": 80,
+      "olean_sha256": "a8b2535f4c192f08d352691754f8b6a1778858820055eaf838615eda3e04b4d0",
+      "strict_log": "final-strict-059.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralRuleJobFiniteWork",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralRuleJobFiniteWork.lean",
+      "source_sha256": "2b3d008198a243b72cd5d5a16e4df3c9f49870e4e8e744e8d9ce753099bee696",
+      "lines": 96,
+      "olean_sha256": "2ea30b30e2b0ce9f792ff932052f96becf09317ddd78080f48c972edde79e4ec",
+      "strict_log": "final-strict-060.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceDebt",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralOccurrenceDebt.lean",
+      "source_sha256": "480b51de7c1dc5af8428e73bf2b83b276a996e43c8abeb98cdbc1a99345e2933",
+      "lines": 226,
+      "olean_sha256": "e8e3518b32427eb486c1e37239516000b42fa09a7478c53cc0097c8f5db56290",
+      "strict_log": "final-strict-061.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceTermination",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralOccurrenceTermination.lean",
+      "source_sha256": "c794c92ff917c2ab310b04f3e11282c3527a5b7107a9efb70eddea775359b3f1",
+      "lines": 171,
+      "olean_sha256": "865ee08d6789ea56f249d1a13ee2b1b6cdf4a8bab2e2c7ee4acb3409161c6598",
+      "strict_log": "final-strict-062.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceCertificate",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralOccurrenceCertificate.lean",
+      "source_sha256": "cdf92946a71aff36ce4cd08708e71644f46f09c67e305f2480d1e428c725e51d",
+      "lines": 130,
+      "olean_sha256": "49502a5c4429bd137f1cc1998529fb77425886c6c581106f16d90b327b3249a2",
+      "strict_log": "final-strict-063.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralEquationJobReadout",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralEquationJobReadout.lean",
+      "source_sha256": "f8a32da2f3072ba9859e874581823f7979710191090d3e0c6ec5845cee623784",
+      "lines": 78,
+      "olean_sha256": "14526600934b75f1b67b2e221e987654c7dffdea72d1b921060ea2e8eb04fafc",
+      "strict_log": "final-strict-064.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralEquationJobCoverage",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralEquationJobCoverage.lean",
+      "source_sha256": "1cdc03f15ecf390c8896e754ec5b9ccef4f896e0c41c38db79595f7d5402c8c7",
+      "lines": 137,
+      "olean_sha256": "b250e69e8af8ad09a1975345d747577e687bf9083fbc33f17576dec4f5195c21",
+      "strict_log": "final-strict-065.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralEquationMatcherWork",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralEquationMatcherWork.lean",
+      "source_sha256": "4bc493b455f4394dcd302cf512bb38365ecae9210d578bf5581d912160310363",
+      "lines": 96,
+      "olean_sha256": "e99474a34e971c33c624b8e4a6057737622b42f860cdcd80809f10bbb8d286b6",
+      "strict_log": "final-strict-066.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralPremiseOrder",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralPremiseOrder.lean",
+      "source_sha256": "11b2872e0aba7c4e4f9a225fc37d1ea0ba3bcfd7a14bab5d18e6c42596c155fa",
+      "lines": 48,
+      "olean_sha256": "86948dae0e853b51dd3b63ca3a2907bd96e5e89d964971f3e18a06940d50db58",
+      "strict_log": "final-strict-067.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralPremiseContinuationSemantics",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralPremiseContinuationSemantics.lean",
+      "source_sha256": "6c8ca89e32e02c73314ca3123191ec7f09652860606085130d5dffbf2e799ca1",
+      "lines": 87,
+      "olean_sha256": "0931d893462f48488770119c1862ec64448f4514a7141c30eeea877a16d85f20",
+      "strict_log": "final-strict-068.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchMachineCursor",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralScopedMatchMachineCursor.lean",
+      "source_sha256": "5922d0189eea1bd9b99b5d9461998d7e59434b9e2a6ba777e2ff4bec875778bb",
+      "lines": 88,
+      "olean_sha256": "c54fc0181ca33b8434a38ae6a2e0d1b30a21b4136aaf45fa99daba15e2dc328c",
+      "strict_log": "final-strict-069.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralPremiseQueryCorrectness",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralPremiseQueryCorrectness.lean",
+      "source_sha256": "8efbb706e7ed88aa1ad09be707c19193d06c828f90fef5bc3d9062e2227b8e75",
+      "lines": 569,
+      "olean_sha256": "1364978075d17da23805045780f1cd5c204eed7d434395060a256cc2f2785e9f",
+      "strict_log": "final-strict-070.log",
+      "strict_log_sha256": "07b8f3958a5f970fa83f6c21e403dd073f2bb76796a2ea54af182da8dcee6dcd"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralPremiseExecutionCoverage",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralPremiseExecutionCoverage.lean",
+      "source_sha256": "f3e86725de9bef413b56b134112d5b10e727edc56ea693355bc28567361c4bdb",
+      "lines": 496,
+      "olean_sha256": "a24a791379ae25a9052e2e28f3cfea4eea8feb2617d41ec4f59b42731e5e621f",
+      "strict_log": "final-strict-071.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralRuleMatchingHeads",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralRuleMatchingHeads.lean",
+      "source_sha256": "f751bff44a12a455eae7f8b8351ac4fd0c0dc486e8a554bb3c53b62706434944",
+      "lines": 65,
+      "olean_sha256": "0e6dd3b9d9ca4ac2e4ebc686ad9588cd4d34a5c626c8cfee8032155750b933f9",
+      "strict_log": "final-strict-072.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralPremiseOrderedAdmission",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralPremiseOrderedAdmission.lean",
+      "source_sha256": "7ccff28eb091a7d1377022b897b1af862c2d6718069fbefac7f04e41d117b255",
+      "lines": 130,
+      "olean_sha256": "2e4b1408596d3fd1c85e792c1bd1db266975b117ff7d0c7ae92210256dac6f9d",
+      "strict_log": "final-strict-073.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralEquationJobSemanticCoverage",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralEquationJobSemanticCoverage.lean",
+      "source_sha256": "afd64c4e9c0dddf05a45fd13814d26236c7efdc14b649d55b127b4ca6d7822ff",
+      "lines": 182,
+      "olean_sha256": "9d5cf3c5da317f0babd60b7b726730477adfba3e695f5471431c431f4ed8a2fb",
+      "strict_log": "final-strict-074.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralEquationPremiseOrder",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralEquationPremiseOrder.lean",
+      "source_sha256": "b90877f4763f8b92eb2ba15fa7f5191d62ade0cd218bab82f34514af34ba7877",
+      "lines": 91,
+      "olean_sha256": "f6c4dd417b09ca7a594b0f1573877645f446e4262ec144db3809a0891ade4fde",
+      "strict_log": "final-strict-075.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralEquationJobArchiveCoverage",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralEquationJobArchiveCoverage.lean",
+      "source_sha256": "401599e7ea28fb8caf4f9b9be01adf259ac752383585efde0fed029121e0d59a",
+      "lines": 110,
+      "olean_sha256": "3afa85728c9605146ded8b003c02ea3de70d4f7db40e5ac0f456198b5c36da50",
+      "strict_log": "final-strict-076.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralRuleJobCoverage",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralRuleJobCoverage.lean",
+      "source_sha256": "fbb28ffeec4ece95130e66161348a16b3c82bb8693480415a4cfcd983830e33a",
+      "lines": 245,
+      "olean_sha256": "0c366d220b89f4d1904fbf6064bce82c12c6be714ec5a36352abae0e24b3c661",
+      "strict_log": "final-strict-077.log",
+      "strict_log_sha256": "e388d1210b421fd2f7051f6b7712fdb98648d2d172bbef92980b5e751202eb7d"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceCertificateSound",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralOccurrenceCertificateSound.lean",
+      "source_sha256": "1ce09b80a2e97a4ebcc2fb02a1051ec76d5570877e4d5a3958efbaaa3abbbefc",
+      "lines": 144,
+      "olean_sha256": "178c4ffdb6bf6c665e7d48fee214ca0c5d20eeaa38548d368cbcec78c1e7f8f3",
+      "strict_log": "final-strict-078.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceModalReadouts",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralOccurrenceModalReadouts.lean",
+      "source_sha256": "01b7d926e49d87fd16f60ee307bcbfb6bd6f1a79c5f1ecaeeeeee7090a2f6c6e",
+      "lines": 110,
+      "olean_sha256": "c73d276b51ca33e951a461124f632d3aaec482e9c91a51742c72c708720bdc86",
+      "strict_log": "final-strict-079.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralOccurrencePaidReadouts",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralOccurrencePaidReadouts.lean",
+      "source_sha256": "8be35815fb56113a112b074d345f12679d2d163606ede0f22cb05ee0e4736d34",
+      "lines": 231,
+      "olean_sha256": "6ed3c06f2918645f4235a08fde5343735340d60fa4c45fd3dcd4b450bb66b718",
+      "strict_log": "final-strict-080.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralPremiseFlow",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralPremiseFlow.lean",
+      "source_sha256": "918a3e30a3b0eb47f2413a00757e2b903dcd018596aa38b5864a8eaef8fc33c2",
+      "lines": 178,
+      "olean_sha256": "254a3e6c2a5eba2419cccb01bced8968e8c75515d95ac3383f7a2cf84a008ca6",
+      "strict_log": "final-strict-081.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralPremiseTyping",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralPremiseTyping.lean",
+      "source_sha256": "709a8e5e4c32b28367087de4444c0401442eb982b3e11af89677e3f5098ea991",
+      "lines": 124,
+      "olean_sha256": "74005a2d22ccace1406f8f5e8f14ae448e034b09d2650e0e31a720053cbea1e8",
+      "strict_log": "final-strict-082.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralPremiseProjectionTotality",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralPremiseProjectionTotality.lean",
+      "source_sha256": "73072bab9f080a17dc912a8a1ba1dcd2466612a4725898ead40b77779dca986d",
+      "lines": 178,
+      "olean_sha256": "cf51a171ae64df47bc850be114b4806ac23e397af5bee16882500e81b9bf25a4",
+      "strict_log": "final-strict-083.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralPremiseSchemaProjection",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralPremiseSchemaProjection.lean",
+      "source_sha256": "414c64b4efbda0d9ff6ae19a3dab3a283963866cd8806e8cd7e66c50b592d4ad",
+      "lines": 114,
+      "olean_sha256": "944ed5b72d70df3be6a2ede88dfc4fac16a66ac69a1bd1fcd902fa94df84f971",
+      "strict_log": "final-strict-084.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralPremiseCaptureRepresentations",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralPremiseCaptureRepresentations.lean",
+      "source_sha256": "e9e84f68c71ab50cc46b73b050b0bd165dc9df2915ec4ab90ced6fcbf325def7",
+      "lines": 205,
+      "olean_sha256": "8efb5aa3e1982a09ffb5238f1836b1f43f8912935715b6cb7841a13e9db2cf1d",
+      "strict_log": "final-strict-085.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralPremiseStaticAdmission",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralPremiseStaticAdmission.lean",
+      "source_sha256": "f84f61b531aabec81fc69599ae208a4c9dd6254a0fe96d183851a94de6d740ef",
+      "lines": 196,
+      "olean_sha256": "acfb62c43ce38ad672d89d5cd4c3edd0e1afc1e61dbc40ffc2b6b8a70a40ed0c",
+      "strict_log": "final-strict-086.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralPremiseControls",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralPremiseControls.lean",
+      "source_sha256": "39b49360188b2e6b3c8293ffe2a35aed0042f37dc9a52e5162945e2ccc15ce47",
+      "lines": 148,
+      "olean_sha256": "b91c394d7bc860826a22a1ad40730335be89364851f9cd77001632c7c6da647e",
+      "strict_log": "final-strict-087.log",
+      "strict_log_sha256": "2f5038d2c0fc678940ff56cb9ab8531db2961301cbeed4a407552c0b4324b522"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralFamilySnapshotKeys",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralFamilySnapshotKeys.lean",
+      "source_sha256": "a272ce252d7fa109621135413771f5afe44a30f8d42c3c8c92dda2ee682274d2",
+      "lines": 119,
+      "olean_sha256": "76a425335c6aecd780717fb3af981b7c98267add0776e00dcebd267b229b2519",
+      "strict_log": "final-strict-098.log",
+      "strict_log_sha256": "78f3914b97f3224ccf2347e11f7668fbb9f7064c7b94e434581c9012f0efa14f"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralGuardedBinderAdmission",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralGuardedBinderAdmission.lean",
+      "source_sha256": "6708cbae0078276b88eb3bdde1de59b56a44c296e26dc73bf5fa8ecf2e12bdc2",
+      "lines": 88,
+      "olean_sha256": "2f2075da82b76525b942c66a45b87ba04b3c3870b623cbb213d8b6a388cc4f74",
+      "strict_log": "final-strict-091.log",
+      "strict_log_sha256": "69c6d4bd1731cbf1f50b0213fa27e47760430e336af5b06f58a53de2b77ae3a9"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralRhoBinding",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralRhoBinding.lean",
+      "source_sha256": "f49f689804d5fab5fe2f12d6f372d27924273b6a6cee4416b774a3dda3e67df7",
+      "lines": 214,
+      "olean_sha256": "f983a01a8128aa7576a6a596494d75b206ef6a74545bcd7c6eb49fdfd6936549",
+      "strict_log": "final-strict-092.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralFamilyRecognition",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralFamilyRecognition.lean",
+      "source_sha256": "09bcb0e0f5c6b41fa5ddf051297c8a1a448881e60e0ac2f877887a50ccfff678",
+      "lines": 105,
+      "olean_sha256": "d255370677f91deb419f994bb2b7551587ffb4b49fc9ff79d19e970b8c2040e2",
+      "strict_log": "final-strict-099.log",
+      "strict_log_sha256": "1da1f60fc6ab408ec3090a20c9e4c8ec606c53e54c296cc6ff2c0fe5eb30cfd5"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralExecutionTotalAdmission",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralExecutionTotalAdmission.lean",
+      "source_sha256": "4420e20869a87e6607e143f579c6e0ae4d719499c5b9034641e29b478710a92f",
+      "lines": 201,
+      "olean_sha256": "31045004ef380f2cb52e765b461ec36ae03c97682d3d9aaa880c74a88f791722",
+      "strict_log": "final-strict-100.log",
+      "strict_log_sha256": "2d8a57e19563217c86b8f85f9d0a94c8defb12ec34e6943382ab995968f56204"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralPremiseStaticFlow",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralPremiseStaticFlow.lean",
+      "source_sha256": "f50311d301324a004276c564d36e87ce3553e4792230eac919387ca4a34984b4",
+      "lines": 203,
+      "olean_sha256": "0454aa57f71653c72960410a06ad950b2cac43234d3842ec89585c0a27f85e53",
+      "strict_log": "final-strict-124.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralPremiseSchemaInstantiationTyping",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralPremiseSchemaInstantiationTyping.lean",
+      "source_sha256": "dfe69088bc5db125e1bb5a3225893dfac6218462e95abe677d2fa0707f7e636d",
+      "lines": 244,
+      "olean_sha256": "9f5b2542c4d0a8a0e0cb0d8e5a2bdcdce773ef00e65c2e6cfcf6991d4d300b02",
+      "strict_log": "final-strict-125.log",
+      "strict_log_sha256": "ea5a0fb0dea2323f10ab7787c7d14793e0a0dc1956f6f87a0766c8f34bd3e409"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralPremiseQuantifierTotality",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralPremiseQuantifierTotality.lean",
+      "source_sha256": "bdd528336463683a39c959ecb5d26b8d5155199d45e7092f419b3b55ee4451a9",
+      "lines": 119,
+      "olean_sha256": "4232d57275984d3176b44e6bc279ed9aa55f2e59a850d9a23169e78b32e952c4",
+      "strict_log": "final-strict-126.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralPremiseFinishReadout",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralPremiseFinishReadout.lean",
+      "source_sha256": "bfac63222698784072f73638f87de26c77c22a924dc7c4068d9a065287aa4a6b",
+      "lines": 33,
+      "olean_sha256": "520f3628f3e6c4d0bd139dbb430da7fd1529a85164d6597e396d4b12b98ecf15",
+      "strict_log": "final-strict-095.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralPremiseTotalityReadiness",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralPremiseTotalityReadiness.lean",
+      "source_sha256": "aa48975109ca6f3bc743bfc309be620b1e870288f9a47bd8000070c39193f675",
+      "lines": 287,
+      "olean_sha256": "f695ae1229a9f533978d62b3024e3532567385d269e87aaa0b72c48c911be7b4",
+      "strict_log": "final-strict-104.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralPremiseStaticReadiness",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralPremiseStaticReadiness.lean",
+      "source_sha256": "0a1e8212ca92ae04b0180c7fea546cadd7b93d38083ef63393d1d825645f27c1",
+      "lines": 133,
+      "olean_sha256": "84b9dc6c53aa41c1157cff6435de42a6098851c49253af9e11b5033dd6fd7351",
+      "strict_log": "final-strict-127.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralPremiseSchemaInstantiationObjects",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralPremiseSchemaInstantiationObjects.lean",
+      "source_sha256": "d64250357fb9f918518910271369a315fa1192fae9cdca55bd03e6301f994fb4",
+      "lines": 200,
+      "olean_sha256": "564a4a4f3c967bfe3dbbc13bed84382e523c9f317973d3cfcb9c436f36fef7c4",
+      "strict_log": "final-strict-128.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralPremiseCanonicalProjection",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralPremiseCanonicalProjection.lean",
+      "source_sha256": "c6d105bce75f180616ce4612af53444e2269f611a033075a8d3a67fd184b8c62",
+      "lines": 224,
+      "olean_sha256": "2c5aa6f8585b7ecd4f3d09eff676e1f058668c1b4dc9b150421c7ccc448fdc62",
+      "strict_log": "final-strict-129.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralPremiseCanonicalCaptures",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralPremiseCanonicalCaptures.lean",
+      "source_sha256": "c105b492a9e654104d54a7d9f81ab89a4b0fd844e19dd6014576801e68c0069c",
+      "lines": 158,
+      "olean_sha256": "e71b1f819598889fd42538e03c68594ac0088588dc1b7637a9c0a95061059cd5",
+      "strict_log": "final-strict-130.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralPremiseCanonicalFlow",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralPremiseCanonicalFlow.lean",
+      "source_sha256": "0514731ec3db030ec0cc5ac153b0a5c88cae62050e7fc78c4e4f4f4d4f2db8f1",
+      "lines": 130,
+      "olean_sha256": "d09469409021d5a10a685918b6a3387cd9d109a01c77cd13538a9f112142260d",
+      "strict_log": "final-strict-131.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralPremiseStaticContracts",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralPremiseStaticContracts.lean",
+      "source_sha256": "3d557dbb848291122c043b7046bff70d17c3ccd87d27a30dc3a864ec48f39548",
+      "lines": 170,
+      "olean_sha256": "3a3cf6354031dd3e967b5e4c7d7e5aa083edc6ac9062561a5eba9403150b22e7",
+      "strict_log": "final-strict-132.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralPremiseQueryTotality",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralPremiseQueryTotality.lean",
+      "source_sha256": "003f30135146eaaddd8090bf38a0e9e0c44e2eadd259a653b2e4ec38360c4bab",
+      "lines": 226,
+      "olean_sha256": "2323fb27f23634cc5c601f9406bb2fa57e3bfde5fe7dac3c4eb5008df4573330",
+      "strict_log": "final-strict-106.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralPremiseResolvedTrees",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralPremiseResolvedTrees.lean",
+      "source_sha256": "050f1854094724e1b78825b71711dd45a7a3613f946ce6775ece940c25935ce4",
+      "lines": 193,
+      "olean_sha256": "665c440205010106fb4f032ed2893991450434dd7e3b5fccc429ed78f1f90088",
+      "strict_log": "final-strict-107.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralPremiseStaticResolution",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralPremiseStaticResolution.lean",
+      "source_sha256": "08fe0d838aeccee777584f78c969ace5bd4720065f470a2e8192cf6967107937",
+      "lines": 303,
+      "olean_sha256": "4750259482e0f3e79b54ff433ff4f5e77559a6939cdb18fffc39e07d8efbb1c9",
+      "strict_log": "final-strict-133.log",
+      "strict_log_sha256": "ff93e50556c97d2699bad45b1aa034a5574a579c86d9b70f9edf644dc9ebe4d7"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceStepReadouts",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralOccurrenceStepReadouts.lean",
+      "source_sha256": "8cda4aead91e3f4806b23b9748ef1dcd87f512a7e5ce068534dd3ab7a7c21b20",
+      "lines": 109,
+      "olean_sha256": "3156540ef6b7dad5244398554fabb4fc940a273f787ccbc26ec2c0f180abb7ab",
+      "strict_log": "final-strict-101.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceEquationSourceTyping",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralOccurrenceEquationSourceTyping.lean",
+      "source_sha256": "4e41a9262f66d48deebcf6b70fac1d43c36aeaeb7b725d3288ccd2dec71d86ba",
+      "lines": 261,
+      "olean_sha256": "bad2296ff7aed9e5a8b759fbd03ce68843f81d8116fb41f03aea603062a006a9",
+      "strict_log": "final-strict-118.log",
+      "strict_log_sha256": "56d9d1929cf1b91dc7552cf09711ef7214bdcdc92e06d1ee4962efe0fc4c65ce"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceLocalSourceTyping",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralOccurrenceLocalSourceTyping.lean",
+      "source_sha256": "4b21492577911a5e358f4f8a0e29bc808eb39e0b53f87ce3b307d60d5e2c3438",
+      "lines": 62,
+      "olean_sha256": "e8d3401582832699f1d382e4fec08b431009dc86f67363898120ea697ace7453",
+      "strict_log": "final-strict-123.log",
+      "strict_log_sha256": "fa56b50d71cb7fdced4940e99ad6902377cb31e1ba1f806223efbd0fe7617957"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceEquationArchives",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralOccurrenceEquationArchives.lean",
+      "source_sha256": "d3a1cb785b0fe157f772e9506e7afd377cb869e4cdf86a2d122d73f836997b96",
+      "lines": 223,
+      "olean_sha256": "d30996ef32eef809469eb7f278a3cc61ce975938f6e331f56ec4add3ab7ec492",
+      "strict_log": "final-strict-111.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceEquationReadouts",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralOccurrenceEquationReadouts.lean",
+      "source_sha256": "1fbcabbe9c956ff40acc64e82b92341f34cebda47107b1ec03f8cd84044e7733",
+      "lines": 208,
+      "olean_sha256": "72e0ef3426983b0fb861e9a0e23d8429f3e0d1ed91a9cea9cfc279a9c94d8921",
+      "strict_log": "final-strict-112.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceEquationArchiveCompleteness",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralOccurrenceEquationArchiveCompleteness.lean",
+      "source_sha256": "dc390853123d61c61e008451e6e775700d5a83c742d01363ee5548c784b05c6d",
+      "lines": 111,
+      "olean_sha256": "08891a9bacea9636ea2a7259245549bcb9cf558becdbec6e5f77cddf8bb10782",
+      "strict_log": "final-strict-113.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceArchiveCoverage",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralOccurrenceArchiveCoverage.lean",
+      "source_sha256": "58918408f982544086ba5a40eb2f776d9df0bd8d795a49102eca3f740ca3e6ff",
+      "lines": 580,
+      "olean_sha256": "c51a8220dcc135f4f6e7c046be63776c142903476634ad8220b0aab116c0c682",
+      "strict_log": "final-strict-102.log",
+      "strict_log_sha256": "ebd0211cf26193e400f0ef35486fe95b5a9c8ebc7cc8dc736faccdfceb650a6a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceAdjacencyTracking",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralOccurrenceAdjacencyTracking.lean",
+      "source_sha256": "453cc2789e535a8a330e86e662a176591784882eb967c7bea63b184d8776fc5f",
+      "lines": 153,
+      "olean_sha256": "f9d3b8ca8842567b76ae91c6e8045d900f4d83832a7f4df0f45d69fdc28b54f2",
+      "strict_log": "final-strict-114.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceAdjacencyCoverage",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralOccurrenceAdjacencyCoverage.lean",
+      "source_sha256": "682af28ec1b6d80dd97e13c808815a1704ec0069faf01bbcfce92899b9fe51aa",
+      "lines": 187,
+      "olean_sha256": "c6e861dbd7bd32ccd8072865e80a1fa4534e7b72f680d5426a966602256d415b",
+      "strict_log": "final-strict-115.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceAdmissionState",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralOccurrenceAdmissionState.lean",
+      "source_sha256": "5f8d132db8c2485c1bb01bdbd1175cbfb19f6985d573f335a210590d24a2cb1b",
+      "lines": 171,
+      "olean_sha256": "63ec1d12a95a5fea6701dc4b9e0e8c8df4eea1db7018918219cafbd16a9d24a3",
+      "strict_log": "final-strict-116.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceCompletedCertificate",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralOccurrenceCompletedCertificate.lean",
+      "source_sha256": "d6a7a94bcca9888d1fcd6061782a0bba2c06d18923df73dbc959929a7e6a1d38",
+      "lines": 43,
+      "olean_sha256": "5226964966ea5d76823678a9038c8dda35ff59b69b299db6939b9a7951f3fb53",
+      "strict_log": "final-strict-117.log",
+      "strict_log_sha256": "abd5669962afefde08728111762be636c16ec67d960e6f22709fc7dce96f6e76"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceResolvedLifting",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralOccurrenceResolvedLifting.lean",
+      "source_sha256": "884c58694b7efacb7be8b0e8397c4ff02e3b845cd0458fcb5b4ce425f034f0ef",
+      "lines": 111,
+      "olean_sha256": "c7f3c56e2fa36cd56477a9b78b1ba3edaf6cfb07e2324836f611c64e2c5bfb68",
+      "strict_log": "final-strict-119.log",
+      "strict_log_sha256": "4e8093e3b82b2b7170322d92ebb0ea7f502ea0bf3f51eced352db7c9c4b6ebe9"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralEquationJobObligations",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralEquationJobObligations.lean",
+      "source_sha256": "b5629ee38da863b3a011ca5a5ad99d6e4d8068b3126bab890308902dd40a66fd",
+      "lines": 114,
+      "olean_sha256": "17635525d3f5876448de50289b2969fcc461307d431d12d7dac2568e1c72f49a",
+      "strict_log": "final-strict-094.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralEquationJobResolution",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralEquationJobResolution.lean",
+      "source_sha256": "4930786bf60613c3e3b41be73cdcaceca11d1915bf1802aaa3d196314c97556c",
+      "lines": 215,
+      "olean_sha256": "5061416e207fcb387dd14bab0b9d4800e24cc886ff16aadaff7d3193b35826d2",
+      "strict_log": "final-strict-096.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralRuleJobResolution",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralRuleJobResolution.lean",
+      "source_sha256": "02dfafcc3c8a1316f2e50a57bbe5da94e92d5c701a7d7a537876dc5a461b131a",
+      "lines": 136,
+      "olean_sha256": "674e4b45dda012f3f99b841c600f6b6b5c0181ccea16b81318ee47700f59176c",
+      "strict_log": "final-strict-108.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralGuardedBinderExecution",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralGuardedBinderExecution.lean",
+      "source_sha256": "80ea47cddb146f7ece55ae6c05cc5f5ca3287ed25760a8715af25c9fb7c9e8aa",
+      "lines": 292,
+      "olean_sha256": "34b6013fef9b71fb845ebe556e45f48a54065c06f3bcacfd0c8d3b2e40b56e59",
+      "strict_log": "final-strict-103.log",
+      "strict_log_sha256": "63a3fc96de2baffd3f2e639038c57b23f1b86f3fd142251ac1949c7217fdc79f"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralGuardedBinderQueryTotality",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralGuardedBinderQueryTotality.lean",
+      "source_sha256": "5e3176b43c0a98a23fe1372741cd6f29a75b54ecef8875b3db62938a55c59003",
+      "lines": 195,
+      "olean_sha256": "2e86bd8b4b01dabe14199346aea48d3a989918d80c0ebb2fc0fb1958e083fa0f",
+      "strict_log": "final-strict-105.log",
+      "strict_log_sha256": "64057c3f33a459fbdd9e97afce732a67a54b8a0be4a8143ca79acf23c2fdf9ea"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralGuardedBinderTotality",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralGuardedBinderTotality.lean",
+      "source_sha256": "42eea6099ed2a4fbf05891a965dfe54a1218c15fb77041815a59d27b18e1069a",
+      "lines": 190,
+      "olean_sha256": "55c3f8a1264187e864929d83be7c2d7456688e417022934b36ff04b8a1e3aaf6",
+      "strict_log": "final-strict-109.log",
+      "strict_log_sha256": "b26982d105faccb6439a97d6d328ff36fe7c1244ce3a970f53f5a865361e4acd"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralTypedSitesFocus",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralTypedSitesFocus.lean",
+      "source_sha256": "a8ec623a08e2ee82d0b8c43b0566a2d9b91cf9b192aee62628158351427aaac4",
+      "lines": 39,
+      "olean_sha256": "11581a66070acb790de2de9d2f035a27fc427afafa91d1ec3ccbf89b5d167d9b",
+      "strict_log": "final-strict-110.log",
+      "strict_log_sha256": "e5e27d1137bc23abf5016e00a6add89ecb77eddbc8e90e757ae401fc98cf7852"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralGuardedBinderJobTotality",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralGuardedBinderJobTotality.lean",
+      "source_sha256": "8e2c2e8d015a0ec708eb39282a372c6a24e0e50d99b7a7a676b7e02e791f75ec",
+      "lines": 157,
+      "olean_sha256": "ce359ea25b57be421f99524acd588553b42c897e7ed319c21f3ce6afb534fe79",
+      "strict_log": "final-strict-120.log",
+      "strict_log_sha256": "f79fa991e3fd0416a846a2fac7115ad2c58e1bb420b3c3b171a05078adb55584"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralRhoRuntime",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralRhoRuntime.lean",
+      "source_sha256": "a8a3ed8f5e2fa95a431f2dab7a3e743d5c579cf8b0c155d9139a5b4c8c0884e1",
+      "lines": 221,
+      "olean_sha256": "933b6eaa36b43b926d758591f4fa9cf7721a5863a7a83b29ad296b60c73870fe",
+      "strict_log": "final-strict-134.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralRhoTyping",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralRhoTyping.lean",
+      "source_sha256": "2a77277942d917e1ccb586f7c5dba7cc8545ae0458b7ea940209100269929507",
+      "lines": 163,
+      "olean_sha256": "9c70fa1f6e1e0ff80b9e83785f2e4e0a43cb2243823059f6a840f6a7e7cd0071",
+      "strict_log": "final-strict-135.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralRhoRepresentation",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralRhoRepresentation.lean",
+      "source_sha256": "6e52ad660dcb29638c7422a3f8c0bc62ca0b3eefc379e44e54aac067d3cf7b6d",
+      "lines": 318,
+      "olean_sha256": "c0ebf49e93a517a6500823863a0528e387acf565861afb580c3e48f9663c9d51",
+      "strict_log": "final-strict-136.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralRhoReflection",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralRhoReflection.lean",
+      "source_sha256": "731ec07f382578ec3e5a38083310973b6532cfad6f190426132a9f9a8081633e",
+      "lines": 182,
+      "olean_sha256": "37910b3fe2e78cb98118ec76398790d81cf3325d3b185f0793d68e5f894f3c57",
+      "strict_log": "final-strict-137.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralRhoExecution",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralRhoExecution.lean",
+      "source_sha256": "6ff05049bcc72d2c985a894b4e39fdd51ecf41a1f5d2e2f07b3d23085528aae7",
+      "lines": 215,
+      "olean_sha256": "19a395eb1e81c43c9542911138e5dc2fc84e5bdaa3808cdbeebe10825fc87ea8",
+      "strict_log": "final-strict-138.log",
+      "strict_log_sha256": "50f9877ac66d7484711b910d5de2293cf658dfb167ce06c08a75770f33b6875a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralRhoSites",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralRhoSites.lean",
+      "source_sha256": "fd534f1f142cee60c0ec5f1e84822b8ed5598489156265a15ed03c7aa8053c9c",
+      "lines": 153,
+      "olean_sha256": "e12eca0c549e9edb5b8c852dc5c643dca011f14f3dd4448918b9e13da8a9dfc1",
+      "strict_log": "final-strict-139.log",
+      "strict_log_sha256": "b51050fd275285c823fc240698dda1353af1b13756522ace819220d7c7a9a502"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralRhoTotality",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralRhoTotality.lean",
+      "source_sha256": "6c842b9376857a2e16a44887915a2b2651ad6532939386a6f6ea1e0f3da31f77",
+      "lines": 240,
+      "olean_sha256": "d6fefc9a37a4c64dc6fe1e6ae9c5899d9fe3bc6fe797f09e8de154c91d0ef37e",
+      "strict_log": "final-strict-140.log",
+      "strict_log_sha256": "03ff85fc0fcb0562b39efda6c63992d97fa633da58c3ab2c14b56b92253137fd"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceUniversalCompletion",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralOccurrenceUniversalCompletion.lean",
+      "source_sha256": "c138b59cb6987a608337bb644bfbc03f80a513772de92adb7180da74cf81a0df",
+      "lines": 272,
+      "olean_sha256": "f39d9458935e7260b1dec5564017957506f4d301283a6038172fabf8f915a89e",
+      "strict_log": "final-strict-141.log",
+      "strict_log_sha256": "58af6fc6345d3fa8769d1afb624c9f333c1c535ad53ccff9023f345230617f0a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralAuthoredExecutionControls",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralAuthoredExecutionControls.lean",
+      "source_sha256": "50d173212b9725ca8fe0f41eed78e6f3686ee901037d342ff700590448f61742",
+      "lines": 214,
+      "olean_sha256": "32380ae0d3faf405be11ebe700550dafc43441f33d67cfd5d21d6bbf47a0fab7",
+      "strict_log": "final-strict-refresh-135.log",
+      "strict_log_sha256": "8462897c96b5c744c0d93deebd0a7feab2157f097904d4d7779065cbf20d51f1"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralCaptureAdmissionControls",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralCaptureAdmissionControls.lean",
+      "source_sha256": "0ee1a53b2c295708155c0d10cc7f0e23d5d2e13c56ce8217293be038c15097b1",
+      "lines": 102,
+      "olean_sha256": "b8c36bbf49d347d2c57bcccf8187ab07998a9820613d78454a1f1afa250f749e",
+      "strict_log": "final-strict-refresh-136.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralCompletedExecutionProfile",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralCompletedExecutionProfile.lean",
+      "source_sha256": "b223a3f5d7f9bf8faa2839f7c300092e2daa2b4a43b04d1d929607c08b8ed252",
+      "lines": 144,
+      "olean_sha256": "3a0ca67be522e78cda1bcbff449c52a573ef92dfe089c88f7d9129785edda195",
+      "strict_log": "final-strict-refresh-137.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralCompletedFrontierControls",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralCompletedFrontierControls.lean",
+      "source_sha256": "405138a7fd10c4554795833a976d6985d309fc11d5b42e3b06c618d94f4b12a2",
+      "lines": 341,
+      "olean_sha256": "38872eb0f09257897676e79d8ac9da7e153a1e4d4ec69c8e681599b8d06b0269",
+      "strict_log": "final-strict-refresh-138.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralCompletedPaidControls",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralCompletedPaidControls.lean",
+      "source_sha256": "40e8bb75d669b4bb1d82f861d9b8b59d41d06d6185287efc507e4a08768ebcc1",
+      "lines": 267,
+      "olean_sha256": "1de1e10ac93fd75d9acdb376b3e6767e8bc54c7d591b9e3a34c732effe7639e3",
+      "strict_log": "final-strict-refresh-139.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralEquationCanonicalAdmissionControls",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralEquationCanonicalAdmissionControls.lean",
+      "source_sha256": "dfb0d3288d4139336062b41ded18989e25f5c334aa6f97da7102d61b8aadec63",
+      "lines": 87,
+      "olean_sha256": "18bf167104826be46565f19a341bbd8378fff89290433974ca5cf2e108575b89",
+      "strict_log": "final-strict-refresh-140.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralEquationCanonicalTemplates",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralEquationCanonicalTemplates.lean",
+      "source_sha256": "8194f0572b64d504b989b7ac4ab6af36a18d78858d2f8c6a347af73ab2f5a569",
+      "lines": 65,
+      "olean_sha256": "ad7ce350e7c27d243b78d07f4c074903cc0c6bdcaf3af9f018bea04033f01095",
+      "strict_log": "final-strict-090.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralEquationCanonicalConsumers",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralEquationCanonicalConsumers.lean",
+      "source_sha256": "6e26b2e6eed8600bb6596b5328e18b6ae66eac0a09a7a6b9bf6d1b32a6d41c9c",
+      "lines": 30,
+      "olean_sha256": "57f0c58d900a5959e011a051df63363ab5a08e81b4e384aa5377aa733708efca",
+      "strict_log": "final-strict-093.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralEquationSeparators",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralEquationSeparators.lean",
+      "source_sha256": "70ba814070b60d05641ee4aaa23f2a00d26d046d4eb3a2999b28f3f9dcac2bce",
+      "lines": 177,
+      "olean_sha256": "dae9d7255cb0a15d6e4e3c73f559ab0c2952dababd1a72899842faf59ab2184c",
+      "strict_log": "final-strict-097.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralGuardedBinderFrontierComparison",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralGuardedBinderFrontierComparison.lean",
+      "source_sha256": "cf7dda43ff8eef8cd2422626182e43f3e11a92fef202f8044367fd447c2fbaef",
+      "lines": 94,
+      "olean_sha256": "db15a6f9e64883930a88aca6461f4bd4e6b8c2c774b1d51872ffbde4fb67fc90",
+      "strict_log": "final-strict-refresh-144.log",
+      "strict_log_sha256": "d49238563b4c91054df7d86da6b99ae85ac38547c780373893f436020fca7ed7"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralGuardedBinderFrontierControls",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralGuardedBinderFrontierControls.lean",
+      "source_sha256": "40efa0073cfbf9dcc1a52dd8ba71db21f590e0c14af5754ddf23a3ffaaf1fe21",
+      "lines": 870,
+      "olean_sha256": "b1d3edf71626568c1f32652fdf6514c992f68bfc305844470f27cc54af14be81",
+      "strict_log": "final-strict-refresh-145.log",
+      "strict_log_sha256": "6d90c4113385b260edfe95f52837a445e16a1ea9434afa5b093fc24ce054d0da"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralGuardedOccurrenceControls",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralGuardedOccurrenceControls.lean",
+      "source_sha256": "7a9c8ef661b04d7a07cdf961bd59f45b07e749cfdfa1089292115291a0b0c937",
+      "lines": 249,
+      "olean_sha256": "599a1bb0dfbd53b81cef50089da5ac518e15eeaae3f8ea67176af2bd807aa706",
+      "strict_log": "final-strict-122.log",
+      "strict_log_sha256": "7f8a6da763f6d3c4b7d308fa7ac87d8ecaa8ba3afea1a71e73957b6b65032ab1"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralPremiseSharedOutputControls",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralPremiseSharedOutputControls.lean",
+      "source_sha256": "a5584e350310f35a0f44f4808a047a310b59938fb513a78dced0d20f3f4c90e6",
+      "lines": 240,
+      "olean_sha256": "a895b833e2539f3ec64ba6550deea8e387b733cecdca3f03f63e943bcc6c2fa8",
+      "strict_log": "final-strict-refresh-147.log",
+      "strict_log_sha256": "32ea250da169739d02fc95c12c56b0f39651abf3d4286f834e5a6702d9ff5dd1"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralRhoOrigins",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralRhoOrigins.lean",
+      "source_sha256": "2c9bf437923b9802daa3db39532994928031cbaf84797ef39328cdb4097a1e1e",
+      "lines": 93,
+      "olean_sha256": "5389ec9ab3c7e5fabc85a9f872a817040bb4a4cda7f109680a4e039dddf27056",
+      "strict_log": "final-strict-142.log",
+      "strict_log_sha256": "8b340316fdd9d96b7581ba5c9b62ce6d641493ebf4bcc3123c1dfdec90a31252"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralRhoControls",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralRhoControls.lean",
+      "source_sha256": "d32a47ebc5931fe29de3ea2a2f0a5ff44980b88d3364d612b8dd9833d00cca77",
+      "lines": 116,
+      "olean_sha256": "108e6313bfc928222149df202108af543fcab84d4b16b67eb93df38b34f1af40",
+      "strict_log": "final-strict-143.log",
+      "strict_log_sha256": "dc69c588d651e9ddad70f0116122553f5a1d00c8d1a2198446843d5f1439e36a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralRhoFrontierComparison",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralRhoFrontierComparison.lean",
+      "source_sha256": "7f423808b3dd5f9470ea2bda38d7e0bf60a81f4959d5eefc77b37d01092b82f7",
+      "lines": 117,
+      "olean_sha256": "a171d8154a544fbf1c0fb639db2fd0e3128467bef9ebc852bab3325a1252b718",
+      "strict_log": "final-strict-refresh-150.log",
+      "strict_log_sha256": "03dd6610a559853662a67831b3444441726439c72f50d5af5bb2932eecc82ece"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralRhoFrontierControls",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralRhoFrontierControls.lean",
+      "source_sha256": "66ab60f96e71210c1485e6002d24fc941a2633db8136104b17f15c6cf332b7b4",
+      "lines": 203,
+      "olean_sha256": "c36d80d70eb85881c34a1cd1a4323af50b74f65eaff58aa7f44b8678eed1fd46",
+      "strict_log": "final-strict-refresh-151.log",
+      "strict_log_sha256": "bfa05f3aa7c825b6039c84a594c63a13608de0dbbbaa08dfdd1b7981a852e58f"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralRhoPaidControls",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralRhoPaidControls.lean",
+      "source_sha256": "a4135f921c8e4a59d64adf4f6baec0bdc84bd59f15f2531afbc796f590c61b90",
+      "lines": 314,
+      "olean_sha256": "aa2a9d1afb43f6ea96fd45945656160e17b0b9c8a19096be90569bb899792203",
+      "strict_log": "final-strict-refresh-152.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchMachineControls",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralScopedMatchMachineControls.lean",
+      "source_sha256": "90d8bcecf42dd90ee5410f039abab00ba9c2b86b5b5541309a0cef64772ef905",
+      "lines": 90,
+      "olean_sha256": "81d768dc65a381bb27c4a73015cd21392e8d42ebda99209ca9777b4f56bdfbe9",
+      "strict_log": "final-strict-144.log",
+      "strict_log_sha256": "1a8c7d644cf48f386b27ac0a9e05abad63f334a701a4072a42bcc7ee9185d178"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralTypedSitesControls",
+      "source": "Mettapedia/OSLF/MeTTaIL/GeneralTypedSitesControls.lean",
+      "source_sha256": "8b541da80ce9ce8cf2fabf956d8cfe2e8ed9379c5a6d781ef2948f7d3547c701",
+      "lines": 151,
+      "olean_sha256": "8c8feb3439e7010409580be78b451c422e5f277c81aa02a02fc7fddb59ebf9ad",
+      "strict_log": "final-strict-145.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.Framework.GeneralAuthoredExecution",
+      "source": "Mettapedia/OSLF/Framework/GeneralAuthoredExecution.lean",
+      "source_sha256": "29bea3e72326716339e85fa65b0410cfa8a3010a033513c89d0115be0928e885",
+      "lines": 162,
+      "olean_sha256": "7c0d30e9f8bc48803f0a72bb8fe2f74c90edb8ba214b23674afa2715cf984ee7",
+      "strict_log": "final-strict-refresh-155.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    }
+  ],
+  "boundaries": [
+    "Only snapshots admitted by the computational checker obtain the exhaustive contract; rejected forms retain explicit obligations",
+    "Guarded concrete origins occur in a proved actual finite completed run; rho concrete runs are discovery prefixes, with arbitrary-source total completion proved separately",
+    "The raw finite carrier overgenerates and needs a more efficient certified enumeration before broad practical execution",
+    "Rho companion retains original COMM; full structural ACU equations and their occurrence quotient are unresolved",
+    "Syntactic freshness/guards are representative-level; no unrestricted equation-class invariance is claimed",
+    "Machine work, equation administration, primitive firings and paid-delivery charges are separate accounts",
+    "Outgoing universal modality is distinct from the incoming OSLF adjoint box",
+    "Textual front ends, unrestricted higher-order/ACU matching, global native generation, stochastic execution and causal undo remain separate",
+    "This packet does not establish complete upstream coverage, C readiness or whole-FM completion"
+  ],
+  "source_ledger_credit": "No paper anchor standings changed by this executable packet",
+  "dependency_repairs": [
+    {
+      "module": "Metamath.DeclarativeSpec",
+      "declaration": "Metamath.Expr.ty",
+      "change": "Declare the existing proof projection as a theorem; its type and proof are unchanged",
+      "source_sha256": "fda326b8b9e1f7744ae07ce2eee4f593cb87491759f3ba430fac671322aecabe"
+    }
+  ],
+  "commits": 0,
+  "pushes": 0,
+  "evidence_files": [
+    {
+      "file": "OWNED_MODULES.json",
+      "sha256": "2ee9841c54c2ab849a186a845488d37a57301abf678ff59caed014ff55f94edb"
+    },
+    {
+      "file": "STRICT_RESULTS.json",
+      "sha256": "2229f97ec83e5d100573b4cecf2742c96838086ca3c682f774b5bb6b43840aa9"
+    },
+    {
+      "file": "INVENTORY_GATE.json",
+      "sha256": "a40602a37c8d793d776adb75db5048e21786fbb64e3546b07cc0c42989557ee3"
+    },
+    {
+      "file": "SOURCE_GATE.json",
+      "sha256": "12302f58bedc6f13ebd4eba8aff00ee5ae4f9a20cd955ddafb7a39a0eb6e5e67"
+    }
+  ]
+}

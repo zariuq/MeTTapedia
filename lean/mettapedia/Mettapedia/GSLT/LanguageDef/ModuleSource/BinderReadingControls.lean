@@ -76,11 +76,6 @@ open Mettapedia.GSLT.LanguageDef.ModuleSource.CollectionLiteralKinds (rekindLang
 open Mettapedia.GSLT.LanguageDef.ModuleSource.BareCollectionSpelling (writtenLanguage)
 open scoped Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
 
-private instance : DecidableEq LanguageDef := fun first second => by
-  cases first
-  cases second
-  exact decidable_of_iff' _ (Iff.of_eq (LanguageDef.mk.injEq _ _ _ _ _ _ _ _ _ _))
-
 /-- **A module's entry theory read without its binders' reading**: its rows with explicit substitutions and literal
 kinds only, their sorts inferred, as elaboration read them before reading binder names and abstraction slots. -/
 def unboundReading (library : List (String × ModuleData)) (module : ModuleData) : Option LanguageDef :=

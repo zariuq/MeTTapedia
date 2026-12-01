@@ -1,0 +1,51 @@
+[
+  {
+    "source_path": "lean/mettapedia/Mettapedia/PLN/Bridges/CogArch.lean",
+    "target_path": "Mettapedia/PLN/Bridges/CognitiveArchitecture.lean",
+    "source_sha256": "ac15f9de3ddd59e611f1720bc4e7b5b4cb29c8b056ffaa947ccccd2e542361e6",
+    "target_sha256": "0cfe152ec602027833c5bdc9d693b37c5a62fc4c9ff29de365a266e05d71a8cc",
+    "transformation": "CogArch -> CognitiveArchitecture"
+  },
+  {
+    "source_path": "lean/mettapedia/Mettapedia/PLN/Bridges/CogArch/AttentionEvidence.lean",
+    "target_path": "Mettapedia/PLN/Bridges/CognitiveArchitecture/AttentionEvidence.lean",
+    "source_sha256": "a0b6d8efcfd7047e00949230ab822610c07db8783b1244f2907858d3d4e15c8d",
+    "target_sha256": "52ff4cfbf8699478cec91e14dbc64f77a0cdb68c4f72c7bc18907e7330a13d01",
+    "transformation": "CogArch -> CognitiveArchitecture"
+  },
+  {
+    "source_path": "lean/mettapedia/Mettapedia/PLN/Bridges/CogArch/DerivedBeliefs.lean",
+    "target_path": "Mettapedia/PLN/Bridges/CognitiveArchitecture/DerivedBeliefs.lean",
+    "source_sha256": "0c5bb94b5ad78e8c928f9e329338cd7bc9c5e4ab1fafce2097fbcb19a7ad2f83",
+    "target_sha256": "f0555530cf5cb153b3ea76497928d8b4b7ce2b67751bb8f3827a910a82382f1b",
+    "transformation": "CogArch -> CognitiveArchitecture"
+  },
+  {
+    "source_path": "lean/mettapedia/Mettapedia/PLN/Bridges/CogArch/EvidenceRevision.lean",
+    "target_path": "Mettapedia/PLN/Bridges/CognitiveArchitecture/EvidenceRevision.lean",
+    "source_sha256": "02581abe8bb6556e093d821281d36fc154a47a587d72d65aa1c8e7a3d2ccae29",
+    "target_sha256": "8f97d2b5f0e1381c60ca542526e87bdaae1d6720aa0e801832f256d425b45afc",
+    "transformation": "CogArch -> CognitiveArchitecture"
+  },
+  {
+    "source_path": "lean/mettapedia/Mettapedia/PLN/Bridges/CogArch/README.md",
+    "target_path": "Mettapedia/PLN/Bridges/CognitiveArchitecture/README.md",
+    "source_sha256": "3a2a05c7b0fc844cfa4bb62ea736368526f4a5b8ed83b0380255ad19fb76cf3f",
+    "target_sha256": "3a2a05c7b0fc844cfa4bb62ea736368526f4a5b8ed83b0380255ad19fb76cf3f",
+    "transformation": "CogArch -> CognitiveArchitecture"
+  },
+  {
+    "source_path": "lean/mettapedia/Mettapedia/Logic/MarkovLogicLocalQueryApproximation.lean",
+    "target_path": "Mettapedia/Logic/MarkovLogicLocalQueryApproximation.lean",
+    "source_sha256": "f841cb22a14d3167b3cf608c48d0a99ca17b660fe142016b7d739b62c0a3f450",
+    "target_sha256": "f841cb22a14d3167b3cf608c48d0a99ca17b660fe142016b7d739b62c0a3f450",
+    "transformation": "CogArch -> CognitiveArchitecture"
+  },
+  {
+    "source_path": "lean/mettapedia/Mettapedia/Logic/MarkovLogicLocalQueryAudit.lean",
+    "target_path": "Mettapedia/Logic/MarkovLogicLocalQueryAudit.lean",
+    "source_sha256": "38f1a14b11697c5ac7fa8c9d2f484a08fd355f296d2c271323780be4727d243c",
+    "target_sha256": "38f1a14b11697c5ac7fa8c9d2f484a08fd355f296d2c271323780be4727d243c",
+    "transformation": "CogArch -> CognitiveArchitecture"
+  }
+]

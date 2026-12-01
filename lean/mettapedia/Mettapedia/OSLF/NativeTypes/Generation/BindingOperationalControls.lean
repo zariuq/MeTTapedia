@@ -196,26 +196,7 @@ theorem family_environment_original (rows : List ProviderRow) (freeTypes : List 
       (fun (rule, index) => (index, rule.binding.spec)) =
         language.rewrites.zipIdx.filterMap (fun (rule, index) => rule.bindings.map (fun spec => (index, spec)))
     rw [rule_plans_rows]
-    simp +decide [GeneralExecutionAdmission.rules, selectedRules, GeneralExecutionAdmission.selected,
-      chosen, BindingPipeline.Controls.fragment, snapshot, provider, List.zipIdx,
-      rulePlan?, GeneralRuleBindingInference.compile?, GeneralRuleBindingInference.BindingPlan.elaborate,
-      GeneralRuleBindingInference.BindingPlan.implicitTypes,
-      language, BindingPipeline.Controls.originalLambda,
-      Mettapedia.OSLF.Binding.LambdaAuthoredFullRuleProfile.language,
-      Mettapedia.GSLT.Examples.ScopedLamCongExecution.language,
-      Mettapedia.GSLT.Examples.ScopedLamCongExecution.betaRule,
-      Mettapedia.GSLT.Examples.ScopedLamCongExecution.lamCongRule,
-      Mettapedia.OSLF.Binding.LambdaAuthoredFullRuleProfile.appCongLRule,
-      Mettapedia.OSLF.Binding.LambdaAuthoredFullRuleProfile.appCongRRule,
-      Mettapedia.OSLF.Binding.LambdaAuthoredFullRuleProfile.appCongLSpec,
-      Mettapedia.OSLF.Binding.LambdaAuthoredFullRuleProfile.appCongRSpec,
-      Mettapedia.OSLF.Binding.LambdaAuthoredFullRuleProfile.appCongLStep,
-      Mettapedia.OSLF.Binding.LambdaAuthoredFullRuleProfile.appCongRStep,
-      probeRule, equalRule, sealRule, probe, equalPair, closedBinder, term,
-      GeneralEquationCanonicalTemplates.checkRule, GeneralEquationCanonicalTemplates.checkBinding,
-      Pattern.freeFvarNames, GeneralPremise.rulePremisesAdmitted, GeneralPremise.premisesFlow,
-      GeneralPremise.premiseFlow, GeneralPremise.schemaValuesChecked, GeneralPremise.signature?,
-      GeneralPremise.queryInputNames, GeneralPremise.queryOutputNames, GeneralPremise.namesAvailable]
+    simp +decide
   · rfl
   · rfl
 

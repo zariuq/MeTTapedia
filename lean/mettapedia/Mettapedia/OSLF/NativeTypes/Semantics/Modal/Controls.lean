@@ -62,8 +62,8 @@ theorem emptyRequest (anchor : ScopedRuleMatching.Assignment) :
     intro name present
     rw [names] at present
     exact False.elim (List.not_mem_nil present)
-  · have names : RedexPosition.fvarNames schema.declaration.rule.left ++
-        RedexPosition.fvarNames schema.declaration.rule.right = [] := by cbv
+  · have names : schema.declaration.rule.left.freeFvarNames ++
+        schema.declaration.rule.right.freeFvarNames = [] := by cbv
     intro name present
     rw [names] at present
     exact False.elim (List.not_mem_nil present)
@@ -119,17 +119,24 @@ theorem complete_target_readout (duplicate : Bool) (slot : Fin (count duplicate)
     (family duplicate slot).eliminate.1 = target duplicate :=
   occurrence_target duplicate slot
 
+/-- A family's receipt is the occurrence it introduces. -/
+theorem family_occurrence (duplicate : Bool) (slot : Fin (count duplicate)) :
+    (family duplicate slot).1 = occurrence duplicate slot := rfl
+
 theorem equal_targets_distinct_native_receipts :
     (family true ⟨0, by decide⟩).eliminate.1 = (family true ⟨1, by decide⟩).eliminate.1 ∧
       family true ⟨0, by decide⟩ ≠ family true ⟨1, by decide⟩ := by
   refine ⟨(complete_target_readout true _).trans (complete_target_readout true _).symm, ?_⟩
   intro same
-  exact distinct_duplicate_occurrences (congrArg Sigma.fst same)
+  have origins := congrArg Sigma.fst same
+  rw [family_occurrence, family_occurrence] at origins
+  exact distinct_duplicate_occurrences origins
 
 theorem actual_distinct_matcher_origins :
     (family true ⟨0, by decide⟩).1.val.firing.matcherTrace = GeneralRho.firstInputTrace ∧
-      (family true ⟨1, by decide⟩).1.val.firing.matcherTrace = GeneralRho.secondInputTrace :=
-  duplicate_traces
+      (family true ⟨1, by decide⟩).1.val.firing.matcherTrace = GeneralRho.secondInputTrace := by
+  rw [family_occurrence, family_occurrence]
+  exact duplicate_traces
 
 theorem receipt_history_remains_one_event (duplicate : Bool) (slot : Fin (count duplicate)) :
     (GeneralOccurrenceNativeReceipts.history (request duplicate).plan (request duplicate).bound

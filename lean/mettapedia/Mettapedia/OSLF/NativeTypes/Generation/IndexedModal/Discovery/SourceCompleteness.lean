@@ -89,7 +89,7 @@ theorem context_parameter_names (operational : BindingPipeline.Installed)
     name ∈ header.indices.map (fun parameter => parameter.slot.name) ∨
       name ∈ operational.modal[header.origin].rely.map (fun parameter => parameter.slot.name) := by
   let raw : Occurrences.Site := (Occurrences.generate (NativeCubeProfile.language operational)).get header.site
-  by_cases shared : name ∈ fvarNames raw.focus
+  by_cases shared : name ∈ raw.focus.freeFvarNames
   · apply Or.inl
     rw [header.index_names]
     exact (SortProfiles.DisplayedGraph.index_names_exact _ _).mpr ⟨present, shared⟩

@@ -335,14 +335,14 @@ theorem BagStep.freeFvarNames_mem {left right : Pattern} (step : BagStep left ri
     name ∈ left.freeFvarNames ↔ name ∈ right.freeFvarNames := by
   induction step with
   | permute _ permutation =>
-    simp only [Pattern.freeFvarNames, List.mem_append, List.mem_flatMap]
+    simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.mem_append, List.mem_flatMap]
     constructor <;> rintro (⟨item, member, inside⟩ | inRest)
     · exact .inl ⟨item, permutation.subset member, inside⟩
     · exact .inr inRest
     · exact .inl ⟨item, permutation.symm.subset member, inside⟩
     · exact .inr inRest
   | members same =>
-    simp only [Pattern.freeFvarNames, List.mem_append, List.mem_flatMap]
+    simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.mem_append, List.mem_flatMap]
     constructor <;> rintro (⟨item, member, inside⟩ | inRest)
     · exact .inl ⟨item, (same item).mp member, inside⟩
     · exact .inr inRest

@@ -1,4 +1,5 @@
 import Mettapedia.Logic.LP.RuntimeListSpine
+import Mettapedia.Logic.LP.RuntimeRetainedCheckpoint
 
 /-!
 # Completing one alternative of a free list tail
@@ -14,6 +15,7 @@ set_option autoImplicit false
 namespace Mettapedia.Logic.LP.RuntimeListCompletion
 
 open RuntimeTerm
+open RuntimeRetainedCheckpoint (allocation_layout)
 open RuntimeQuery (CollectionEncoding allocateAddressList allocateAddressSegment)
 open RuntimeListSpine (inspect inspect_iff)
 
@@ -25,6 +27,13 @@ structure FreeSpine (σ : LPSignature) where
   tail : Addr
   identity : ScopedVar σ.vars
   free : memory.heap[tail]? = some (.var identity none)
+
+/-- Resume the same free tail in a protected restore. Its known roots,
+tail address and variable identity need not be recalculated. -/
+def FreeSpine.inRetained {entry : FreeSpine σ} {retained : Memory σ.scoped}
+    (cert : RuntimeRetainedCheckpoint.Extends entry.memory retained) : FreeSpine σ :=
+  ⟨retained, entry.known, entry.tail, entry.identity,
+    (cert.cell entry.tail (Array.getElem?_eq_some_iff.mp entry.free).1).trans entry.free⟩
 
 def FreeSpine.ofInspection [DecidableEq σ.constants] [DecidableEq σ.functionSymbols]
     (encoding : CollectionEncoding σ) (memory : Memory σ.scoped) (root : Addr) (known : List Addr)
@@ -45,17 +54,6 @@ private theorem Allocation.trans {before middle after : Memory σ.scoped}
   ⟨first.grows.trans second.grows, fun addr live =>
     (second.keeps addr (lt_of_lt_of_le live first.grows)).trans (first.keeps addr live),
     second.trail.trans first.trail⟩
-
-private theorem allocation_layout {before after : Memory σ.scoped} {cell : Cell σ.scoped} {addr : Addr}
-    (allocated : before.allocate cell = .ok (addr, after)) :
-    addr = before.heap.size ∧ after.heap = before.heap.push cell ∧ after.trail = before.trail := by
-  unfold Memory.allocate at allocated
-  split at allocated
-  · split at allocated
-    · cases allocated
-      exact ⟨rfl, rfl, rfl⟩
-    · split at allocated <;> cases allocated
-  · cases allocated
 
 private theorem singleAllocation {before after : Memory σ.scoped} {cell : Cell σ.scoped} {addr : Addr}
     (allocated : before.allocate cell = .ok (addr, after)) : Allocation before after := by
@@ -244,15 +242,86 @@ theorem completion_exists (encoding : CollectionEncoding σ) (entry : FreeSpine 
     simp [Memory.write, tailLive, Cell.checkShape, Cell.references, bound, rootLive, final]
   exact ⟨⟨final, entry.known ++ roots, root⟩, by simp only [complete, fresh, packed, ← show bound = .var entry.identity (some root) from rfl, assign]⟩
 
-private theorem Allocation.extract {before after : Memory σ.scoped}
-    (allocated : Allocation before after) : after.heap.extract 0 before.heap.size = before.heap := by
+private theorem Allocation.extractBelow {before after : Memory σ.scoped}
+    (allocation : Allocation before after) (top : Nat) (bound : top ≤ before.heap.size) :
+    after.heap.extract 0 top = before.heap.extract 0 top := by
   apply Array.ext
-  · simp [Array.size_extract, Nat.min_eq_left allocated.grows]
-  · intro addr left right
-    have keeps := allocated.keeps addr right
-    simp only [Array.getElem?_eq_getElem right, Array.getElem?_eq_getElem (lt_of_lt_of_le right allocated.grows),
-      Option.some.injEq] at keeps
-    simpa using keeps
+  · simp [Array.size_extract, Nat.min_eq_left bound, Nat.min_eq_left (bound.trans allocation.grows)]
+  · intro addr _ right
+    have within : addr < top := by simpa [Array.size_extract, Nat.min_eq_left bound] using right
+    have live := within.trans_le bound
+    have same := allocation.keeps addr live
+    simp only [Array.getElem?_eq_getElem live, Array.getElem?_eq_getElem (live.trans_le allocation.grows),
+      Option.some.injEq] at same
+    simpa using same
+
+private theorem Allocation.extract {before after : Memory σ.scoped}
+    (allocation : Allocation before after) : after.heap.extract 0 before.heap.size = before.heap := by
+  simpa using allocation.extractBelow before.heap.size (Nat.le_refl _)
+
+theorem address_list_extends {encoding : CollectionEncoding σ} {before after : Memory σ.scoped}
+    {items : List Addr} {root : Addr}
+    (built : allocateAddressList encoding before items = .ok (root, after)) :
+    RuntimeRetainedCheckpoint.Extends before after :=
+  let allocation := consAllocation built
+  ⟨allocation.extract, allocation.trail⟩
+
+private theorem Allocation.writeBoth {before after : Memory σ.scoped}
+    (allocation : Allocation before after) (address : Addr) (cell : Cell σ.scoped)
+    (live : address < before.heap.size) (trail : Array (TrailEntry σ.scoped)) :
+    Allocation ⟨before.heap.set address cell live, trail⟩
+      ⟨after.heap.set address cell (live.trans_le allocation.grows), trail⟩ := by
+  refine ⟨by simpa using allocation.grows, ?_, rfl⟩
+  intro atAddress bound
+  have old : atAddress < before.heap.size := by simpa using bound
+  simp only [Array.getElem?_set live, Array.getElem?_set (live.trans_le allocation.grows), allocation.keeps _ old]
+
+private theorem Allocation.unwindLoop {before after unwound : Memory σ.scoped} {count : Nat}
+    (allocation : Allocation before after)
+    (accepted : Memory.unwindLoop count before = .ok unwound) :
+    ∃ moved, Memory.unwindLoop count after = .ok moved ∧ Allocation unwound moved := by
+  induction count generalizing before after unwound with
+  | zero =>
+      cases accepted
+      exact ⟨after, rfl, allocation⟩
+  | succ count ih =>
+      cases latest : before.trail.back? with
+      | none => simp [Memory.unwindLoop, latest] at accepted
+      | some entry =>
+          by_cases live : entry.address < before.heap.size
+          · simp only [Memory.unwindLoop, latest, dif_pos live] at accepted
+            obtain ⟨moved, undo, preserves⟩ := ih
+              (allocation.writeBoth entry.address entry.previous live before.trail.pop) accepted
+            have afterLive := live.trans_le allocation.grows
+            exact ⟨moved, by
+              simp only [Memory.unwindLoop, allocation.trail, latest, dif_pos afterLive, undo],
+              preserves⟩
+          · simp [Memory.unwindLoop, latest, live] at accepted
+
+private theorem Allocation.unwind {before after unwound : Memory σ.scoped} {mark : Nat}
+    (allocation : Allocation before after) (accepted : before.unwindTrail mark = .ok unwound) :
+    ∃ moved, after.unwindTrail mark = .ok moved ∧ Allocation unwound moved := by
+  by_cases valid : mark ≤ before.trail.size
+  · simp only [Memory.unwindTrail, dif_pos valid] at accepted
+    obtain ⟨moved, operations, same⟩ := allocation.unwindLoop accepted
+    exact ⟨moved, by simpa [Memory.unwindTrail, allocation.trail, valid] using operations, same⟩
+  · simp [Memory.unwindTrail, valid] at accepted
+
+private theorem Allocation.restore {before after restored : Memory σ.scoped} {saved : Memory.Checkpoint}
+    (allocation : Allocation before after) (accepted : before.restore saved = .ok restored) :
+    after.restore saved = .ok restored := by
+  by_cases valid : saved.heapSize ≤ before.heap.size
+  · rw [Memory.restore, if_pos valid] at accepted
+    cases untrailed : before.unwindTrail saved.trailSize with
+    | error _ => simp [untrailed] at accepted
+    | ok unwound =>
+        simp only [untrailed] at accepted
+        obtain ⟨moved, operations, same⟩ := allocation.unwind untrailed
+        have fits : saved.heapSize ≤ unwound.heap.size := by
+          rwa [Memory.unwindTrail_heap_size untrailed]
+        simpa only [Memory.restore, if_pos (valid.trans allocation.grows), operations,
+          same.extractBelow _ fits, same.trail] using accepted
+  · simp [Memory.restore, valid] at accepted
 
 /-- Undo the tail binding before dropping its newly allocated cells. This
 restores the exact entry graph, including any preceding alias links and the
@@ -319,6 +388,14 @@ theorem segment_keeps_old_cells {encoding : CollectionEncoding σ} {before after
     (built : allocateAddressSegment encoding before items supplied = .ok (output, after))
     (address : Addr) (allocated : address < before.heap.size) : after.heap[address]? = before.heap[address]? :=
   (segment_allocation built).1.keeps address allocated
+
+/-- Allocating a cons segment does not change a successful rollback to a
+checkpoint of the previous heap. This also preserves the exact trail. -/
+theorem segment_preserves_restore {encoding : CollectionEncoding σ} {before after restored : Memory σ.scoped}
+    {items : List Addr} {supplied output : Addr} {saved : Memory.Checkpoint}
+    (built : allocateAddressSegment encoding before items supplied = .ok (output, after))
+    (accepted : before.restore saved = .ok restored) : after.restore saved = .ok restored :=
+  (segment_allocation built).1.restore accepted
 
 theorem allocateAddressSegment_exists (encoding : CollectionEncoding σ) (memory : Memory σ.scoped)
     (items : List Addr) (supplied : Addr) (rightLive : supplied < memory.heap.size)

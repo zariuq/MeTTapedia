@@ -42,7 +42,7 @@ theorem freeFvarNames_thickenAmbientBVars
   | hfvar name =>
       simp [thickenAmbientBVars_fvar, Pattern.freeFvarNames]
   | happly constructor arguments inductionHypothesis =>
-      simp only [thickenAmbientBVars_apply, Pattern.freeFvarNames,
+      simp only [thickenAmbientBVars_apply, Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap,
         List.flatMap_map]
       exact List.flatMap_congr fun argument membership =>
         inductionHypothesis argument membership depth
@@ -56,7 +56,7 @@ theorem freeFvarNames_thickenAmbientBVars
       simp [thickenAmbientBVars_subst, Pattern.freeFvarNames,
         bodyInduction (depth + 1), replacementInduction depth]
   | hcollection collectionType elements rest inductionHypothesis =>
-      simp only [thickenAmbientBVars_collection, Pattern.freeFvarNames,
+      simp only [thickenAmbientBVars_collection, Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap,
         List.flatMap_map]
       rw [List.flatMap_congr fun element membership =>
         inductionHypothesis element membership depth]
@@ -117,6 +117,21 @@ def reifyName {source : CIGSLT} {color : CostStaticColor}
   match environment.slotOfName? name with
   | some slot => environment.atomName slot
   | none => name
+
+/-- At a name the inventory selects, reification is that slot's atom name. -/
+theorem reifyName_of_slotOfName?_eq_some {source : CIGSLT} {color : CostStaticColor}
+    {targetFree : WellSorted.FreeTypeContext}
+    {occurrences : List CostRegionOccurrence}
+    {table : TypedCostRegionBoundaryTable source color targetFree occurrences}
+    {values : TypedCostRegionBoundaryTable.Values source color targetFree table}
+    {root : Pattern}
+    {inventory : CostStaticParameterInventory source color targetFree table
+      values root}
+    (environment : CostStaticAtomEnvironment source color targetFree inventory)
+    {name : String} {slot : Fin environment.atomCount}
+    (selected : environment.slotOfName? name = some slot) :
+    environment.reifyName name = environment.atomName slot := by
+  simp [reifyName, selected]
 
 /-- Structural assignment underlying atom reification.  Its values are rigid
 free variables, so de Bruijn weakening and quote-depth resets leave them
@@ -1566,7 +1581,7 @@ theorem restoreAt_reify_eq_substituteAt
       apply inductionHypothesis argument membership
       intro name nameMembership
       apply covered name
-      simp only [Pattern.freeFvarNames, List.mem_flatMap]
+      simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.mem_flatMap]
       exact ⟨argument, membership, nameMembership⟩
   | hlambda binder body inductionHypothesis =>
       simp only [reify, restoreAt, ReflectiveContextSupport.substituteAt]
@@ -1602,7 +1617,7 @@ theorem restoreAt_reify_eq_substituteAt
       apply inductionHypothesis element membership
       intro name nameMembership
       apply covered name
-      simp only [Pattern.freeFvarNames, List.mem_append, List.mem_flatMap]
+      simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.mem_append, List.mem_flatMap]
       exact Or.inl ⟨element, membership, nameMembership⟩
 
 end CostStaticAtomEnvironment

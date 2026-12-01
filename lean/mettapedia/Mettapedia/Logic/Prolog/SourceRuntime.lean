@@ -1158,6 +1158,10 @@ def termTest? (goal : RuntimeAtom Sigma.scoped) :
       else none
   | "ground", [root] =>
       if goal.symbol.arity = 1 then some (root, .isGround) else none
+  | "acyclic_term", [root] =>
+      if goal.symbol.arity = 1 then some (root, .acyclic true) else none
+  | "cyclic_term", [root] =>
+      if goal.symbol.arity = 1 then some (root, .acyclic false) else none
   | "is_list", [root] =>
       if goal.symbol.arity = 1 then
         some (root, .isProperList collectionEncoding)
@@ -1514,7 +1518,7 @@ def services : RuntimeControl.Services Sigma where
   listLength? := listLength?
   currentPredicate? := currentPredicate?
   predicateIndicatorEncoding := some predicateIndicatorEncoding
-  runtimePredicates := [copyTermPredicate, termVariablesPredicate,
+  runtimePredicates := [⟨"acyclic_term", 1⟩, ⟨"cyclic_term", 1⟩, copyTermPredicate, termVariablesPredicate,
     numberVariablesPredicateThree, numberVariablesPredicateFour,
     termHashPredicate, functorPredicate, nbSetvalPredicate, nbGetvalPredicate,
     nbDeletePredicate]
@@ -1586,7 +1590,7 @@ theorem services_copyTerm : services.copyTerm? = copyTerm? := rfl
 
 @[simp]
 theorem services_runtimePredicates :
-    services.runtimePredicates = [copyTermPredicate, termVariablesPredicate,
+    services.runtimePredicates = [⟨"acyclic_term", 1⟩, ⟨"cyclic_term", 1⟩, copyTermPredicate, termVariablesPredicate,
       numberVariablesPredicateThree, numberVariablesPredicateFour,
       termHashPredicate, functorPredicate, nbSetvalPredicate, nbGetvalPredicate,
       nbDeletePredicate] := rfl

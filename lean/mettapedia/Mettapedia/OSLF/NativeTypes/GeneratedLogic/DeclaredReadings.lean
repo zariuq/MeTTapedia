@@ -2,7 +2,7 @@ import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetReadings
 import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Search
 import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetDriver
 import Mettapedia.OSLF.NativeTypes.GeneratedLogic.RelationFreeReadings
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.LanguageEquality
+import Mettapedia.OSLF.MeTTaIL.Syntax
 
 /-!
 # Set readings declared with a language

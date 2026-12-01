@@ -31,13 +31,45 @@ structure Policy (Original Answer : Type) where
 
 inductive Completion (Work Answer : Type) where
   | selected (resume : Option (Answer → Work))
-  | batch (resume : List Answer → Work)
+  | batch (resume : List Answer → Work) (observe : List Answer → Work → Work := fun _ => id)
+      (interrupt : List Answer → Option Work := fun _ => none)
 
 inductive Job (Work Original Answer : Type) where
   | ordinary (work : Work)
   | collect (original : Original) (inside : List (Job Work Original Answer)) (received : List Answer)
       (completion : Completion Work Answer := .selected none)
   | deliver (answer : Answer)
+
+/-- A batch can expose its reached, still private word to a direct child.
+A batch can also ask to act on that word before running another child.
+Unless interrupted, a nested collection retains its own boundary. This
+selection does not rewrite the suspended tasks or publish the prefix. -/
+def Completion.atChild (completion : Completion Work Answer) (received : List Answer) :
+    Job Work Original Answer → Job Work Original Answer :=
+  match completion with
+  | .selected _ => id
+  | .batch _ observe interrupt => fun job =>
+    match interrupt received with
+    | some pending => .ordinary pending
+    | none =>
+      match job with
+      | .ordinary work => .ordinary (observe received work)
+      | other => other
+
+theorem Completion.interrupts_child {resume : List Answer → Work} {observe : List Answer → Work → Work}
+    {interrupt : List Answer → Option Work} {received : List Answer} {pending : Work}
+    (stops : interrupt received = some pending) (job : Job Work Original Answer) :
+    (Completion.batch resume observe interrupt).atChild received job = .ordinary pending := by
+  simp only [Completion.atChild,stops]
+
+def Completion.Plain (Original : Type) (completion : Completion Work Answer) : Prop :=
+  ∀ received (job : Job Work Original Answer), completion.atChild received job = job
+
+theorem Completion.selected_plain (Original : Type) (resume : Option (Answer → Work)) :
+    (Completion.selected resume).Plain Original := by intro _ job; cases job <;> rfl
+
+theorem Completion.batch_plain (Original : Type) (resume : List Answer → Work) :
+    (Completion.batch resume).Plain Original := by intro _ job; cases job <;> rfl
 
 structure Region (Work Original Answer : Type) where
   original : Original
@@ -69,7 +101,7 @@ inductive Instruction (underlying : ScheduledAlternatives.Instruction World Work
       Instruction underlying policy opening (.ordinary work) before
         [.pending (.collect region.original (region.agenda.map Job.ordinary) [] region.completion)] after
   | child {original before after inside work received completion word} :
-      Instruction underlying policy opening work before word after →
+      Instruction underlying policy opening (completion.atChild received work) before word after →
       Instruction underlying policy opening (.collect original (inside ++ [work]) received completion) before
         [.pending (.collect original (word.foldl ScheduledAlternatives.push (inside, received)).1
           (word.foldl ScheduledAlternatives.push (inside, received)).2 completion)] after
@@ -77,8 +109,8 @@ inductive Instruction (underlying : ScheduledAlternatives.Instruction World Work
       SuccessPriorityRel policy.isError (received.filter policy.keep) selected →
       Instruction underlying policy opening (.collect original [] received (.selected resume)) world
         (release policy.mark original selected resume) world
-  | closeBatch {original world received resume} :
-      Instruction underlying policy opening (.collect original [] received (.batch resume)) world
+  | closeBatch {original world received resume observe interrupt} :
+      Instruction underlying policy opening (.collect original [] received (.batch resume observe interrupt)) world
         [.pending (.ordinary (resume received))] world
   | deliver {answer world} :
       Instruction underlying policy opening (.deliver answer) world [.finished answer] world
@@ -99,27 +131,76 @@ def enclose (older : List (Job Work Original Answer)) (original : Original) (pas
     Source World (Job Work Original Answer) Answer :=
   ⟨child.world,older ++ [.collect original child.agenda child.reports completion],past⟩
 
+/-- The private agenda takes a step at its reached answer word. The
+context is read for the active job only; the next agenda is not stamped
+with that word. -/
+inductive ChildStep (semantics : ScheduledAlternatives.Instruction World (Job Work Original Answer) Answer)
+    (completion : Completion Work Answer) :
+    Source World (Job Work Original Answer) Answer → Source World (Job Work Original Answer) Answer → Prop where
+  | pop {before after inside work received offers} :
+      semantics (completion.atChild received work) before offers after →
+      ChildStep semantics completion ⟨before,inside ++ [work],received⟩
+        ⟨after,(offers.foldl ScheduledAlternatives.push (inside,received)).1,
+          (offers.foldl ScheduledAlternatives.push (inside,received)).2⟩
+
+theorem ChildStep.of_plain {semantics : ScheduledAlternatives.Instruction World (Job Work Original Answer) Answer}
+    {completion : Completion Work Answer} {before after : Source World (Job Work Original Answer) Answer}
+    (plain : completion.Plain Original) (step : SourceStep semantics before after) :
+    ChildStep semantics completion before after := by
+  cases step with
+  | pop fired => exact .pop (by rwa [plain])
+
+theorem ChildStep.to_plain {semantics : ScheduledAlternatives.Instruction World (Job Work Original Answer) Answer}
+    {completion : Completion Work Answer} {before after : Source World (Job Work Original Answer) Answer}
+    (step : ChildStep semantics completion before after) (plain : completion.Plain Original) :
+    SourceStep semantics before after := by
+  cases step with
+  | pop fired =>
+    rw [plain _ _] at fired
+    exact .pop fired
+
+theorem collect_observed_step {underlying : ScheduledAlternatives.Instruction World Work Answer}
+    {policy : Policy Original Answer} {opening : Opening World Work Original Answer}
+    (older : List (Job Work Original Answer)) (original : Original) (past : List Answer)
+    {before after : Source World (Job Work Original Answer) Answer} {completion : Completion Work Answer}
+    (ran : ChildStep (Instruction underlying policy opening) completion before after) :
+    SourceStep (Instruction underlying policy opening) (enclose older original past before completion)
+      (enclose older original past after completion) := by
+  cases ran with
+  | pop next => exact SourceStep.pop (Instruction.child next)
+
+theorem collect_observed_run {underlying : ScheduledAlternatives.Instruction World Work Answer}
+    {policy : Policy Original Answer} {opening : Opening World Work Original Answer}
+    (older : List (Job Work Original Answer)) (original : Original) (past : List Answer)
+    {before after : Source World (Job Work Original Answer) Answer} {completion : Completion Work Answer}
+    (ran : Relation.ReflTransGen (ChildStep (Instruction underlying policy opening) completion) before after) :
+    Relation.ReflTransGen (SourceStep (Instruction underlying policy opening))
+      (enclose older original past before completion) (enclose older original past after completion) :=
+  Relation.ReflTransGen.lift (fun child => enclose older original past child completion)
+    (fun _ _ next => collect_observed_step older original past next) _ _ ran
+
 theorem collect_step {underlying : ScheduledAlternatives.Instruction World Work Answer} {policy : Policy Original Answer}
     {opening : Opening World Work Original Answer}
     (older : List (Job Work Original Answer)) (original : Original) (past : List Answer)
     {before after : Source World (Job Work Original Answer) Answer}
     (ran : SourceStep (Instruction underlying policy opening) before after)
-    (completion : Completion Work Answer := .selected none) :
+    (completion : Completion Work Answer := .selected none)
+    (plain : completion.Plain Original := by intro _ job; cases job <;> rfl) :
     SourceStep (Instruction underlying policy opening) (enclose older original past before completion)
       (enclose older original past after completion) := by
-  cases ran with
-  | pop next => exact SourceStep.pop (Instruction.child next)
+  exact collect_observed_step older original past (ChildStep.of_plain plain ran)
 
 theorem collect_run {underlying : ScheduledAlternatives.Instruction World Work Answer} {policy : Policy Original Answer}
     {opening : Opening World Work Original Answer}
     (older : List (Job Work Original Answer)) (original : Original) (past : List Answer)
     {before after : Source World (Job Work Original Answer) Answer}
     (ran : Relation.ReflTransGen (SourceStep (Instruction underlying policy opening)) before after)
-    (completion : Completion Work Answer := .selected none) :
+    (completion : Completion Work Answer := .selected none)
+    (plain : completion.Plain Original := by intro _ job; cases job <;> rfl) :
     Relation.ReflTransGen (SourceStep (Instruction underlying policy opening))
       (enclose older original past before completion) (enclose older original past after completion) :=
   Relation.ReflTransGen.lift (fun child => enclose older original past child completion)
-    (fun _ _ next => collect_step older original past next completion) _ _ ran
+    (fun _ _ next => collect_step older original past next completion plain) _ _ ran
 
 /-- A nonempty child cannot take the closing step, even if the received
 prefix already includes a successful value. -/
@@ -128,7 +209,7 @@ theorem unfinished_requires_child {underlying : ScheduledAlternatives.Instructio
     {original inside received completion before after word}
     (ran : Instruction underlying policy opening (.collect original inside received completion) before word after)
     (pending : inside ≠ []) :
-    ∃ next reports, SourceStep (Instruction underlying policy opening) ⟨before,inside,received⟩ ⟨after,next,reports⟩ ∧
+    ∃ next reports, ChildStep (Instruction underlying policy opening) completion ⟨before,inside,received⟩ ⟨after,next,reports⟩ ∧
       word = [.pending (.collect original next reports completion)] := by
   cases ran with
   | child childStep => exact ⟨_,_,.pop childStep,rfl⟩
@@ -152,8 +233,9 @@ theorem close_exact {underlying : ScheduledAlternatives.Instruction World Work A
 
 theorem close_batch_exact {underlying : ScheduledAlternatives.Instruction World Work Answer}
     {policy : Policy Original Answer} {opening : Opening World Work Original Answer}
-    {original received before after word} {resume : List Answer → Work} :
-    Instruction underlying policy opening (.collect original [] received (.batch resume)) before word after ↔
+    {original received before after word} {resume : List Answer → Work} {observe : List Answer → Work → Work}
+    {interrupt : List Answer → Option Work} :
+    Instruction underlying policy opening (.collect original [] received (.batch resume observe interrupt)) before word after ↔
       after = before ∧ word = [.pending (.ordinary (resume received))] := by
   constructor
   · intro done
@@ -229,9 +311,26 @@ theorem completed_nested_expression {underlying : ScheduledAlternatives.Instruct
   rw [release_pending policy.mark original chosen (some resume)] at issue
   simpa only [List.map_map, Function.comp_def, receive] using collect.tail issue
 
-/-- The same child run can hand its whole word to one continuation.
-Neither membership proofs, error priority nor deduplication enter the
-closing step, and the continuation starts in the reached world. -/
+/-- The child run hands its whole word to one continuation. The
+continuation starts in the reached world, with occurrence order intact. -/
+theorem completed_observed_batch {underlying : ScheduledAlternatives.Instruction World Work Answer}
+    {policy : Policy Original Answer} {opening : Opening World Work Original Answer}
+    (older : List (Job Work Original Answer)) (original : Original) (past : List Answer)
+    (resume : List Answer → Work) (observe : List Answer → Work → Work)
+    {interrupt : List Answer → Option Work}
+    {before : Source World (Job Work Original Answer) Answer}
+    {world received} (ran : Relation.ReflTransGen
+      (ChildStep (Instruction underlying policy opening) (.batch resume observe interrupt)) before ⟨world,[],received⟩) :
+    Relation.ReflTransGen (SourceStep (Instruction underlying policy opening))
+      (enclose older original past before (.batch resume observe interrupt))
+      ⟨world,older ++ [.ordinary (resume received)],past⟩ := by
+  have children := collect_observed_run older original past ran
+  have finish : SourceStep (Instruction underlying policy opening)
+      (enclose older original past ⟨world,[],received⟩ (.batch resume observe interrupt))
+      ⟨world,older ++ [.ordinary (resume received)],past⟩ :=
+    SourceStep.pop (waiting := older) (past := past) Instruction.closeBatch
+  exact children.tail finish
+
 theorem completed_batch {underlying : ScheduledAlternatives.Instruction World Work Answer}
     {policy : Policy Original Answer} {opening : Opening World Work Original Answer}
     (older : List (Job Work Original Answer)) (original : Original) (past : List Answer)
@@ -240,13 +339,9 @@ theorem completed_batch {underlying : ScheduledAlternatives.Instruction World Wo
       before ⟨world,[],received⟩) :
     Relation.ReflTransGen (SourceStep (Instruction underlying policy opening))
       (enclose older original past before (.batch resume))
-      ⟨world,older ++ [.ordinary (resume received)],past⟩ := by
-  have children := collect_run older original past ran (.batch resume)
-  have finish : SourceStep (Instruction underlying policy opening)
-      (enclose older original past ⟨world,[],received⟩ (.batch resume))
       ⟨world,older ++ [.ordinary (resume received)],past⟩ :=
-    SourceStep.pop (waiting := older) (past := past) Instruction.closeBatch
-  exact children.tail finish
+  completed_observed_batch older original past resume _ (Relation.ReflTransGen.mono
+    (fun _ _ step => ChildStep.of_plain (Completion.batch_plain _ resume) step) _ _ ran)
 
 #print axioms collection_is_private
 #print axioms collect_run
@@ -256,6 +351,7 @@ theorem completed_batch {underlying : ScheduledAlternatives.Instruction World Wo
 #print axioms release_pending
 #print axioms completed_expression
 #print axioms completed_nested_expression
+#print axioms completed_observed_batch
 #print axioms completed_batch
 
 namespace Controls

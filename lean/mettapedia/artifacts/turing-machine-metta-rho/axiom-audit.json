@@ -1,0 +1,86 @@
+{
+  "allowed_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "declarations": 648,
+  "per_module": [
+    {
+      "declarations": 4,
+      "module": "Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RuleEvaluation"
+    },
+    {
+      "declarations": 18,
+      "module": "Mettapedia.Languages.MeTTa.PeTTa.Bridges.TuringMachine.Tables"
+    },
+    {
+      "declarations": 3,
+      "module": "Mettapedia.Languages.MeTTa.PeTTa.Bridges.TuringMachine.Execution"
+    },
+    {
+      "declarations": 7,
+      "module": "Mettapedia.Languages.MeTTa.PeTTa.Bridges.TuringMachine.Universal"
+    },
+    {
+      "declarations": 15,
+      "module": "Mettapedia.Languages.MeTTa.PeTTa.Bridges.TuringMachine.Controls"
+    },
+    {
+      "declarations": 10,
+      "module": "Mettapedia.Languages.ProcessCalculi.RhoCalculus.ReductionPaths"
+    },
+    {
+      "declarations": 3,
+      "module": "Mettapedia.Languages.ProcessCalculi.RhoCalculus.ParallelContextPaths"
+    },
+    {
+      "declarations": 31,
+      "module": "Mettapedia.Languages.ProcessCalculi.RhoCalculus.ChannelPartition"
+    },
+    {
+      "declarations": 41,
+      "module": "Mettapedia.Languages.ProcessCalculi.RhoCalculus.GuardedReplication"
+    },
+    {
+      "declarations": 138,
+      "module": "Mettapedia.Languages.ProcessCalculi.RhoCalculus.Bridges.TuringMachine.Stack"
+    },
+    {
+      "declarations": 58,
+      "module": "Mettapedia.Languages.ProcessCalculi.RhoCalculus.Bridges.TuringMachine.TapeActions"
+    },
+    {
+      "declarations": 70,
+      "module": "Mettapedia.Languages.ProcessCalculi.RhoCalculus.Bridges.TuringMachine.RowProgram"
+    },
+    {
+      "declarations": 30,
+      "module": "Mettapedia.Languages.ProcessCalculi.RhoCalculus.Bridges.TuringMachine.LookupKey"
+    },
+    {
+      "declarations": 65,
+      "module": "Mettapedia.Languages.ProcessCalculi.RhoCalculus.Bridges.TuringMachine.Dispatch"
+    },
+    {
+      "declarations": 18,
+      "module": "Mettapedia.Languages.ProcessCalculi.RhoCalculus.Bridges.TuringMachine.OneShot"
+    },
+    {
+      "declarations": 67,
+      "module": "Mettapedia.Languages.ProcessCalculi.RhoCalculus.Bridges.TuringMachine.Persistent"
+    },
+    {
+      "declarations": 25,
+      "module": "Mettapedia.Languages.ProcessCalculi.RhoCalculus.Bridges.TuringMachine.Halting"
+    },
+    {
+      "declarations": 6,
+      "module": "Mettapedia.Languages.ProcessCalculi.RhoCalculus.Bridges.TuringMachine.UniversalOutputs"
+    },
+    {
+      "declarations": 39,
+      "module": "Mettapedia.Languages.ProcessCalculi.RhoCalculus.Bridges.TuringMachine.Controls"
+    }
+  ]
+}

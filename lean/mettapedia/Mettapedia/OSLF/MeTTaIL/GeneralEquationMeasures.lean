@@ -153,7 +153,7 @@ theorem evaluate_affine (weights : String → Nat) (pattern : Pattern) :
         simp only [evaluateList, List.flatMap_cons, List.map_append, List.sum_append,
           firstIH, constantContribution, tail]
         omega
-    simp only [evaluate, constantContribution, Pattern.freeFvarNames, lists]
+    simp only [evaluate, constantContribution, Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, lists]
     omega
   | hlambda name body ih => simp only [evaluate, constantContribution, Pattern.freeFvarNames] at *; omega
   | hmultiLambda arity names body ih => simp only [evaluate, constantContribution, Pattern.freeFvarNames] at *; omega
@@ -171,7 +171,8 @@ theorem evaluate_affine (weights : String → Nat) (pattern : Pattern) :
         simp only [evaluateList, List.flatMap_cons, List.map_append, List.sum_append,
           firstIH, constantContribution, later]
         omega
-    simp only [evaluate, constantContribution, Pattern.freeFvarNames, List.map_append, List.sum_append, lists]
+    simp only [evaluate, constantContribution, Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap,
+      List.map_append, List.sum_append, lists]
     have zero : (rest.toList.map (fun _ : String => 0)).sum = 0 := by cases rest <;> simp
     omega
 
@@ -191,13 +192,13 @@ theorem eraseBinderMetadata_nodes (pattern : Pattern) :
   | hbvar index => simp only [Pattern.eraseBinderMetadata, nodes]
   | hfvar name => simp only [Pattern.eraseBinderMetadata, nodes]
   | happly constructor arguments ih =>
-    simp only [Pattern.eraseBinderMetadata, nodes]
+    simp only [Pattern.eraseBinderMetadata, Pattern.eraseBinderMetadataList_eq_map, nodes]
     rw [listNodes_map_eq _ arguments ih]
   | hlambda name body ih => simp only [Pattern.eraseBinderMetadata, nodes, ih]
   | hmultiLambda arity names body ih => simp only [Pattern.eraseBinderMetadata, nodes, ih]
   | hsubst body replacement bodyIH replacementIH => simp only [Pattern.eraseBinderMetadata, nodes, bodyIH, replacementIH]
   | hcollection kind elements rest ih =>
-    simp only [Pattern.eraseBinderMetadata, nodes]
+    simp only [Pattern.eraseBinderMetadata, Pattern.eraseBinderMetadataList_eq_map, nodes]
     rw [listNodes_map_eq _ elements ih]
 
 end Mettapedia.OSLF.MeTTaIL.GeneralEquationMeasures

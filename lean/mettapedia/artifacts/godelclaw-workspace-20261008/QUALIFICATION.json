@@ -1,0 +1,85 @@
+{
+  "qualified_at": "2026-10-08T22:24:44.662772+00:00",
+  "scope": "Shared Lean recurrent workspace contracts; no runtime adequacy or consciousness criterion claimed",
+  "source_repository": "zariuq/MeTTapedia",
+  "source_hashes": {
+    "Mettapedia/CognitiveArchitecture/Agent/ContextEpoch.lean": "fa0902311e5dde2160aa26d1c5f62b23a036fb87cb6b2c2b632b152155b93263",
+    "Mettapedia/CognitiveArchitecture/Agent/ContextAttention.lean": "09a5b80304df401cbe4de4ac63118e0960694facb1307c129a9905837d6955d4",
+    "Mettapedia/CognitiveArchitecture/GodelClaw/GlobalWorkspace.lean": "ffd67129fba5711688485830c9954bacf3318b40ddca78dad8a5f86a0a2b1e86",
+    "Mettapedia/CognitiveArchitecture/Agent.lean": "41401b89977d70851849227f63ba8bc8dd9ac7facf96150d3c24c85dab9b95fc",
+    "Mettapedia/CognitiveArchitecture/GodelClaw.lean": "b8a48c98d9d0d7643365069367a2c31e5578a1bfd2d4f62b23666df0232e6309",
+    "Mettapedia/GSLT/Core/ObservationIndexedPruning.lean": "8ea28dd51e12e7f0a2b0d47088b457fc4e1d5f8ee5c93713de5da0592d246a87",
+    "Mettapedia/GSLT/Logic/HennessyMilnerAdequacy.lean": "715671fbcefc39988b1a6575ba1006134a57f2c2ca3e35cfea853b4879d9af42",
+    "Mettapedia/CognitiveArchitecture/Consciousness/ArchitecturalIndicators.lean": "3608740e8f5d01b44302b1d1da920b15595a0c04e5e5bb9d899354fe869401ae"
+  },
+  "upstream_source_ledger": "upstream/SOURCES.json",
+  "upstream_commit": "1c6751ed18a6c16b7ffb3e86ef97b892041ccb06",
+  "new_named_theorems": 73,
+  "kernel_audit": {
+    "modules": 8,
+    "kernel_declarations": 1433,
+    "theorems_including_generated": 622,
+    "compiler_only_names": 796,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "exit": 0
+  },
+  "strict_checks": {
+    "context-epoch": {
+      "exit": 0,
+      "log": "context-epoch-strict.log",
+      "sha256": "b71134ae31a21fd9dd807aeaeddf145f549d144cdaef305abcc9de2fe28faec1"
+    },
+    "context-attention": {
+      "exit": 0,
+      "log": "context-attention-strict.log",
+      "sha256": "2ac8472fd248e7cd7f441fb17ccc8f8aaf998c870f282865ccd07a238c53c0e2"
+    },
+    "workspace": {
+      "exit": 0,
+      "log": "workspace-strict.log",
+      "sha256": "8f53d822a163dd3c2bc33fea3577a03db86691c27b900b4059321718e93f7544"
+    },
+    "indicators": {
+      "exit": 0,
+      "log": "indicators-strict.log",
+      "sha256": "4d39ca3fa5030a90dd657c26068e30519fb36146f0635b410ee97f12590a8bf6"
+    },
+    "godelclaw": {
+      "exit": 0,
+      "log": "godelclaw-strict.log",
+      "sha256": "8f53d822a163dd3c2bc33fea3577a03db86691c27b900b4059321718e93f7544"
+    },
+    "agent": {
+      "exit": 0,
+      "log": "agent-strict.log",
+      "sha256": "4d39ca3fa5030a90dd657c26068e30519fb36146f0635b410ee97f12590a8bf6"
+    },
+    "hml": {
+      "exit": 0,
+      "log": "hml-strict.log",
+      "sha256": "dcf2a5caaa4588f9fd9c8106d7070e69584a38400d6a92505ddaf1c28fa6634c"
+    },
+    "pruning": {
+      "exit": 0,
+      "log": "pruning-strict.log",
+      "sha256": "60aa8989648df12711f2ccfae1326ffa55198509adbba16ac7b1eb5f85ddbe3a"
+    }
+  },
+  "joined_build": {
+    "jobs": 8957,
+    "exit": 0,
+    "dependency_warnings": 14,
+    "warning_ledger": "dependency-warnings.json"
+  },
+  "stable_local_source_and_compiled_modules": 248,
+  "placeholder_scan": "passed on comment/string-stripped changed sources",
+  "limits": [
+    "Published-epoch comparison does not prove source discovery or live runtime revision tracking correct.",
+    "Discrete split-route/feedback contracts do not formalize the linear GMW index or establish experience.",
+    "Broader library root not qualified; wider dependency warnings retained in ledger."
+  ]
+}

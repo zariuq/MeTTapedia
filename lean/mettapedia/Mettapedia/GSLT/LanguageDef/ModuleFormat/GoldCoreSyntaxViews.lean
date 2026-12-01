@@ -20,11 +20,6 @@ open Mettapedia.GSLT.Parsing ParserProfileSemantics GrammarArgumentLayout
 open ScalarSyntaxCore
 open scoped Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
 
-private instance : DecidableEq LanguageDef := fun first second => by
-  cases first
-  cases second
-  exact decidable_of_iff' _ (Iff.of_eq (LanguageDef.mk.injEq _ _ _ _ _ _ _ _ _ _))
-
 def profile : ParserProfileLayer := module_profile_view% (GoldCoreSyntax.OCaml.description?.map (·.profile))
 def ocamlGrammar : LanguageDef := module_language_view% (GoldCoreSyntax.OCaml.description?.map (·.grammar))
 def maudeGrammar : LanguageDef := module_language_view% (GoldCoreSyntax.Maude.description?.map (·.grammar))

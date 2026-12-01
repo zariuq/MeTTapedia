@@ -581,41 +581,9 @@ projection from the combined definition. -/
     language.rewrites = [queryRewrite, evaluationRewrite] :=
   rfl
 
-private theorem rewrites_validate :
-  ∀ rewrite ∈ language.rewrites,
-      LanguageDef.validateRewrite language rewrite = [] := by
-  intro rewrite rewriteMember
-  change rewrite ∈ [queryRewrite, evaluationRewrite] at rewriteMember
-  simp only [List.mem_cons, List.mem_nil_iff, or_false] at rewriteMember
-  rcases rewriteMember with rfl | rfl
-  all_goals
-    dsimp only [LanguageDef.validateRewrite, language, definition,
-      ExtendedLanguageDef.toLanguageDef, ExtendedLanguageDef.addLayer, queryRewrite, evaluationRewrite]
-    simp [queryRequestPattern, queryAnswerPattern,
-      evaluationRequestPattern, evaluationAnswerPattern, metavariable,
-      atomType, spaceType, processType, alternativesType,
-      equationConstructor, queryRequestConstructor, queryAnswerConstructor,
-      evaluationRequestConstructor, evaluationAnswerConstructor, constructor,
-      LanguageDef.validatePatternConstructors,
-      LanguageDef.validateRulePatterns, LanguageDef.patternFvarNames,
-      LanguageDef.patternBinderNames, LanguageDef.premisePatterns,
-      LanguageDef.premiseFvarNames,
-      LanguageDef.premiseProducedFvarNames, LanguageDef.premiseStepTypeExprs,
-      LanguageDef.premiseLocallyScoped,
-      LanguageDef.premiseForAllParams, Pattern.constructorRefs,
-      Pattern.constructorRefsList, Pattern.freeFvarNames,
-      Pattern.isWellScoped, Pattern.isWellScopedAt,
-      Pattern.isWellScopedListAt, LanguageDef.typeNames]
-  all_goals
-    constructor <;>
-      apply LanguageDef.validateTypeExpr_eq_nil_of_baseNames <;>
-      simp [TypeDecl.plain, TypeExpr.baseNames]
-
-/-- The authored root passes the ordinary five-field language validator. -/
+/-- The authored root passes the ordinary five-field language validator, as the kernel evaluates it. -/
 theorem language_validate : language.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorAndRewrites
-  all_goals try decide
-  exact rewrites_validate
+  decide +kernel
 
 def admittedLogic : AdmittedProgram language :=
   ⟨logicDeclarations, by decide⟩

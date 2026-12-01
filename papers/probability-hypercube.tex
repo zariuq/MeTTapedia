@@ -1,0 +1,537 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newcommand{\Prob}{\mathsf{Prob}}
+\newcommand{\Bel}{\operatorname{Bel}}
+\newcommand{\Pl}{\operatorname{Pl}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\lean}[1]{\texttt{#1}}
+\setlength{\emergencystretch}{1em}
+\title{The Probability Hypercube\\
+\large Models, comparison maps, and operational inference}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{Idea}
+
+A probability theory supplies a carrier of events, states or valuations on
+that carrier, and operations that can change states or combine evidence.
+The probability hypercube records choices of laws on these operations. A
+vertex is interpreted by a family of models of its laws. Strengthening the
+laws gives a restriction on models, and forgetting a law gives a reduct.
+Other edges are actual comparisons between models. Their meaning depends on
+what the comparison preserves.
+
+A comparison can preserve single observations while losing the dynamics.
+For a state map \(r:S\to C\), a fine update \(F:S\to S\) induces a coarse update
+\(\bar F\) on the image of \(r\) exactly when
+\[
+  r(s)=r(t)\ \Longrightarrow\ r(F(s))=r(F(t)).
+\]
+Then \(\bar F(r(s))=r(F(s))\). This construction gives the commuting square
+\[
+\begin{array}{ccc}
+ S & \xrightarrow{\ F\ } & S\\
+ \downarrow r && \downarrow r\\
+ r(S) & \xrightarrow{\ \bar F\ } & r(S).
+\end{array}
+\]
+With probabilities, there is an additional question of whether the induced
+update is stochastic or affine. The examples below construct the coarse
+kernel when it exists.
+
+\section{The laws and their carriers}
+
+\begin{center}
+\begin{tabular}{@{}p{.23\linewidth}p{.71\linewidth}@{}}
+\toprule
+Axis & Interpretation\\
+\midrule
+Commutativity & Commutativity of the chosen combination, such as scale addition,
+event intersection, or projection multiplication.\\
+Distributivity & Distributivity of the event lattice. Boolean and
+orthomodular choices also specify laws for complementation.\\
+Precision & Equality of lower and upper valuations. A strict gap witnesses
+imprecision.\\
+Order & Totality or partiality of the specified plausibility order.\\
+Density & Existence of a scale value strictly between any two distinct
+comparable values.\\
+Completeness & Existence of least upper and greatest lower bounds for
+nonempty bounded sets in the scale.\\
+Separation & The weak or strict iterate separation of the ordered
+Knuth--Skilling combination.\\
+Additivity & Addition on a compatible join. Compatibility can mean
+disjointness or orthogonality. The lower and upper inequalities for
+imprecise states have opposite directions.\\
+Invertibility & Associativity, identity and two-sided inverses of the
+chosen scale operation, according to the declared law.\\
+Determinism & Sharp valuations take values in \(\{0,1\}\).
+Fuzzy conjunction specifies its own truth operation.\\
+Support & A finite or countable measurable set can carry the whole state.
+The unrestricted case includes atomless states.\\
+Regularity & Finite additivity on declared events, extension to a Borel
+probability, or a locally finite inner-regular extension.\\
+Independence & A rule for products of states and mixed moments.
+The choice determines which joints are permitted.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Weak law labels can include models satisfying stronger laws. Strict claims
+need a witness. For example, every Boolean event algebra is orthomodular.
+Subspace meet commutes in every Hilbert space, while projections onto
+incompatible lines need not commute as operators. A finite outcome set
+can use the dense real scale. The integer scale separates density from
+associativity and invertibility. A point mass gives a sharp valuation.
+Minimum gives G\"odel conjunction on the unit interval.
+
+The syntactic enumeration of \lean{ProbabilityVertex} is an index of prompts
+for model theory. Its exclusion tests also record collapses. The laws in
+\lean{Hypercube.AxisLaws} refer to operations and their carriers, so an
+interpretation can distinguish a collapse from an inconsistent hypothesis.
+The additive representation results use the stated scale hypotheses in the
+Cox and Knuth--Skilling developments. For instance an injective additive
+representation forces commutativity. Conditional completeness by itself
+gives neither separation nor a unique choice of valuation
+\cite{knuthskilling}.
+
+\paragraph{Reading the named cases.}
+Finite, discrete and Radon probability have representative states on finite
+sets, \(\mathbb N\), and \([0,1]\), respectively. The Borel case uses
+normalized measures on the Borel events. The de Finetti row has a strict
+finite-additivity witness on \(\mathbb N\). The Cox and Knuth--Skilling rows
+refer to representation theorems with their own hypotheses. The
+Dempster--Shafer row uses focal masses. Classical logic has Dirac valuations,
+and the fuzzy case uses an explicit truth operation. The quantum row uses
+Born valuations on projection events. The independence choice is a further
+law on products of states in each case.
+
+\paragraph{Reading the exclusions.}
+The compatibility of Boolean events concerns their lattice operations.
+Combination operations on other carriers, such as sequential stochastic
+maps, can fail to commute in a model with Boolean events. Boolean algebras
+already satisfy the orthomodular law, so the combination of commutative
+lattice operations and orthomodularity can describe a familiar case.
+Sharp precise states can also have an imprecise observer that reports
+the infimum and supremum over a family of such states. For example,
+the two point masses on a two-element set have lower and upper readings
+of zero and one on either singleton.
+
+The Knuth--Skilling exclusions depend on which scale structure is
+required. Separation uses an ordered combination with an identity and
+the relevant total-order hypotheses. A profile that leaves order or
+identity optional still admits a scale with these properties. Under
+the actual separation hypotheses the combination commutes. Finally,
+finite support collapses the distinction between finite and countable
+additivity on the supported events. These facts distinguish witnesses of
+inconsistency from the consequences of strengthening a law.
+
+\section{Finite classical, credal, and belief models}
+
+Write \(\Prob(X)\) for the finite simplex and \(K(y\mid x)\) for a
+stochastic matrix. Prediction is \((pK)(y)=\sum_x p(x)K(y\mid x)\).
+Composition of these maps gives the state functor on finite stochastic
+maps \cite{fritz}. A credal state is the convex hull of a nonempty finite
+family of distributions \(p_i\). Prediction sends it to the hull of the
+\(p_i K\). The inclusion \(p\mapsto\{p\}\) commutes with prediction. Event
+bounds are attained at generators since evaluation of an event is affine.
+
+For conditioning on \(E\), discard each generator with \(p_i(E)=0\).
+If none remains, the evidence is impossible. For
+\(p=\sum_i w_i p_i\) with \(p(E)>0\), the weights after conditioning are
+\[
+ w_i'=\frac{w_i p_i(E)}{\sum_j w_j p_j(E)}.
+\]
+Conversely every normalized weighting \(w_i'\) of the possible conditional
+states comes from weights proportional to \(w_i'/p_i(E)\).
+This proves equality of the entire posterior hull, not just its bounds.
+For an unknown fixed kernel its choice index is retained in the transition
+state. In a model with independently selectable rows one can minimize each
+row's expectation and assemble a single minimizing kernel. The two
+assumptions give different iterated predictions \cite{imprecisemarkov}.
+These results are in \lean{Hypercube.FiniteCredal}.
+
+A Dempster--Shafer mass \(m\) on nonempty subsets is an uncertainty model of
+a different form \cite{dempster}. Its precise realizations distribute
+\(m(A)\) among the members of \(A\), independently for each focal set \(A\).
+For an event \(E\), the optimal lower allocation must put all of \(m(A)\) in
+\(E\) when \(A\subseteq E\), and can put the whole mass outside otherwise.
+The dual choice gives the upper bound:
+\[
+ \Bel_m(E)=\sum_{A\subseteq E}m(A), \qquad
+ \Pl_m(E)=\sum_{A\cap E\ne\varnothing}m(A).
+\]
+Both are attained. Under a function \(f:X\to Y\), sum focal rows with the
+same image \(f(A)\) and push each allocation along \(f\). For the converse,
+split a row for \(B\) proportionally to the original masses of the
+\(A\)'s with \(f(A)=B\). Choose a preimage within each \(A\) for every
+allocated outcome in \(B\). This lifts the entire image credal set.
+
+Stochastic prediction can leave the belief family. Start from one focal set
+of three outcomes with mass one. Give the \(i\)-th kernel row probability
+\(1/2\) on each outcome other than \(i\). The image has lower probability zero
+on singletons, one half on each pair, and one on the full set. A belief
+representation would need focal mass \(1/2\) on each of three pairs. Hence
+there is no such belief representation. The allocation theorem and this
+separation are checked in \lean{Hypercube.FiniteBelief} and
+\lean{Hypercube.BeliefControls}.
+
+\section{Evidence and measurable models}
+
+Dempster combination takes two independent focal draws, intersects their
+sets, and conditions on a nonempty intersection. A unit mass on the whole
+space is vacuous evidence. Total conflict has no normalized result.
+Deterministic merging of outcomes preserves allocation bounds under pullback.
+It can change combination, since \(f(A\cap B)\) can be strictly smaller than
+\(f(A)\cap f(B)\). Two distinct singleton sources show this effect when both
+outcomes map to the same point.
+
+Identified evidence has a separate revision law. Each source identity has
+one payload and an activity flag. Replay preserves the stored result.
+A conflicting payload is rejected. Withdrawal removes exactly that source
+from the active sum while retaining its identity. An algebraic product of
+likelihoods additionally asserts a coupling law, which must be justified
+by the probabilistic model. The ordered-list implementation agrees with the
+existing evidence ledger in \lean{FiniteInference.Revision}.
+
+The simplex embeds in discrete probability mass functions and normalized
+measurable kernel rows. This embedding preserves prediction. A geometric
+law on \(\mathbb N\) has infinitely many positive atoms. The uniform law
+on \([0,1]\) is a Radon probability and vanishes on every countable set.
+On a finite space any countable disjoint family has finitely many nonempty
+members, so finite and countable additivity coincide. The cofinite
+ultrafilter on \(\mathbb N\) gives a normalized charge with each singleton
+of mass zero and the whole space of mass one.
+
+A measurable experiment can also return a nonempty finite family of
+measurable alternatives. The lower and upper probabilities of an event
+are the measures of the latent worlds whose alternatives are all inside,
+or some inside, the event. Selecting the first alternative which hits the
+event is measurable and attains the upper bound. Applying the same
+construction to the complement attains the lower bound. These event maps
+commute with pullback along measurable outcome maps. See
+\lean{Hypercube.MeasurableModels} and \lean{Hypercube.MeasurableBelief}.
+For projective credal systems, compatible finite windows give a global
+completion under the existing compactness and finite-intersection
+hypotheses. Compatibility must be checked jointly on the windows
+\cite{imprecisemarkov}, as in \lean{ProjectiveFiniteWindowRealization}.
+
+For normalized algebraic states on word algebras, tensor moments group
+letters by source. Boolean moments multiply the local moments of consecutive
+runs. Monotone moments remove runs of the greatest current source, joining
+adjacent runs of the surviving word. Reversing the source order gives
+anti-monotone moments. Free moments sum noncrossing diagrams with vanishing
+mixed cumulants. The word order matters, as can be seen from the two
+three-letter words \(xyx\) and \(yxy\). The constructions in
+\lean{Hypercube.IndependentProducts} concern algebraic states.
+\(C^*\)-positivity and universal classification have further hypotheses
+\cite{muraki}.
+
+\section{Quantum observation and classical evolution}
+
+For a density matrix \(\rho\) the basis readout is
+\(r(\rho)_i=\rho_{ii}\). Let
+\(\Phi(\rho)=\sum_a V_a\rho V_a^\dagger\) with
+\(\sum_a V_a^\dagger V_a=I\). For the basis projection \(P_j\) the output
+probability is
+\[
+ r(\Phi(\rho))_j
+ =\tr(\rho E_j), \qquad E_j=\Phi^\dagger(P_j)=\sum_a V_a^\dagger P_jV_a.
+\]
+\begin{theorem}
+The readout \(r\) intertwines \(\Phi\) with a classical stochastic kernel
+exactly when each \(E_j\) is diagonal. The kernel is unique.
+\end{theorem}
+\begin{proof}
+When \(E_j\) is diagonal the expression depends on the input populations
+through \(K(j\mid i)=(E_j)_{ii}\). Positivity and the channel normalization
+make these rows stochastic. Conversely the pure states on
+\((e_i\pm e_k)/\sqrt2\) have equal input populations. Equal output
+probabilities imply that the real part of \((E_j)_{ik}\) vanishes.
+Replacing \(e_k\) by \(ie_k\) gives the imaginary part. Basis-state inputs
+force each row of any proposed kernel.
+\end{proof}
+
+The conditional post-state for an observed projection \(P\) is
+\(P\rho P/\tr(P\rho P)\) on positive mass. The trace identity, positivity,
+and channel criterion are checked in \lean{Hypercube.FiniteQuantum}.
+The rational rotation with first column \((3/5,4/5)\) sends the two input
+vectors \((3/5,\pm4/5)\) to states with different readouts. Their input
+populations agree. The rail swap preserves them up to permutation.
+
+\section{From inferential rules to executable Transform}
+
+Give inference a typed source reduction judgment and a separate readout.
+In Finding Mind, grades weight individual opportunities to fire
+\cite{findingmind}. The underlying step can carry a semantic relation,
+while the finite programs here compute with exact rational inputs.
+A genuine forward possibility for a stochastic support span is equivalent
+to positive probability of the target event. For amplitudes, nonzero
+contributions can sum to zero. Multiplying sequential amplitudes and
+summing coherent alternatives precedes applying the Born readout.
+
+The normalization rule has a displayed numerator site and a positive
+evidence-mass premise. That site generates a contextual possibility
+type by the Stay--Meredith--Wells construction \cite{stay}. The instantiated
+placement steps to a division expression. Zero evidence mass gives no
+normalization step. The density and weight semantics explain the positive
+premise, while the instantiated source grammar fixes the context and
+substitution.
+
+Finite prediction, conditioning, extrema, focal combinations and complex
+matrix operations compile to explicit scalar expressions. Postfix
+translation then uses a bounded stack discipline with literal, arithmetic
+and comparison instructions. Each Transform firing consumes a private
+instruction state fact and makes its continuation or answer. The compiler
+proves the stack effect and preserves and reflects terminal observations,
+including undefined division. This gives a no-invention result for the
+declared Transform rules. The CeTTa gate checks emitted syntax and exact
+results against Lean at the runtime boundary. It exercises a distinct
+implementation of the arithmetic and store rules.
+
+The models are available through \lean{ProbabilityTheory.Hypercube}.
+The execution results are in \lean{GSLT.Compilation.FiniteInference}.
+The compiler's terminal-observation theorem is
+\lean{Transform.compiled\_answer\_iff}. The rule-site theorem is
+\lean{ConditioningModal.step\_iff}. The finite support comparison is
+\lean{diamond\_iff\_positive}. Build the Lean imports, then run the
+emitted controls from the GSLT directory with the selected CeTTa executable.
+\begin{verbatim}
+make gate-inference CETTA=/path/to/cetta
+\end{verbatim}
+
+\section{What an observer can learn from a run}
+\label{sec:stopping}
+
+A closing time belongs to a particular question. A computation may produce
+the witness \(7\) while continuing to enumerate natural numbers forever.
+For a finite observation \(u\), let \(C(u)\) be its possible complete
+executions. Let \(A(\omega)\) be the set of answers permitted on a complete
+execution \(\omega\). On a realizable prefix, \(C(u)\ne\varnothing\), an
+answer \(a\) may already be published precisely when
+\[
+                   a\in\bigcap_{\omega\in C(u)} A(\omega).
+\]
+A realizable prefix settles a single-valued question precisely when every
+compatible execution gives the same answer. For a witness query the answer
+sets can differ and still share a witness. An empty \(C(u)\) records an
+inconsistent report. Information refinement shrinks \(C(u)\) and preserves
+every previously guaranteed answer. This is the right adjoint to sending a
+published answer to each compatible execution
+(\lean{PrefixVerdicts.earlyAnswer\_adjoint}).
+
+The word observers form a category over observation alphabets. An object
+over \(A\) consists of states \(Q\), a start \(q_0\), an update
+\(\delta:Q\times A\to Q\), and an accepting subset \(F\subseteq Q\).
+A morphism has letter and state maps \(f:A\to B\), \(g:Q\to Q'\) with
+\[
+  g(q_0)=q'_0,\qquad g(\delta(q,a))=\delta'(g(q),f(a)),\qquad
+  q\in F\ \Longleftrightarrow\ g(q)\in F'.
+\]
+Given a sensor \(f:A\to B\), a monitor over \(B\) pulls back to one
+over \(A\) by updating on \(f(a)\). This reindexing has the cartesian
+lifting property, so the projection to alphabets is a fibration
+(\lean{StoppingMonitorCategory}). Its fibers allow arbitrary memory.
+Finite reachable memory is sufficient for a finite executable table.
+
+\subsection{Finite evidence and infinite behaviour}
+
+On the space of infinite words over a discrete alphabet, fixing an initial
+word gives a cylinder. A property has a finite positive witness on each
+satisfying run exactly when it is a union of cylinders, hence open.
+Finite negative witnesses on every violating run characterize closed
+properties. Thus a definitive Boolean answer occurs on every run exactly
+for clopen properties. On a finite alphabet, compactness gives a uniform
+bound on the necessary prefix length. In contrast, ``eventually one''
+admits a decisive extension of every binary prefix while the all-zero run
+can wait forever. These are different monitoring requirements
+(\lean{PrefixTopology.clopen\_iff\_uniform}) \cite{alpern,runtime}.
+
+When a model admits only a set \(D\) of streams, use the subspace
+topology on \(D\). Relative clopenness characterizes a finite verdict on
+every admissible stream. Compactness of \(D\) yields a common lookahead
+bound. The infinite paths of an exactly enumerated finite closed GSLT
+region supply such a domain (\lean{ModelPrefixTopology.source\_monitor}).
+A binary domain that promises a delimiter will eventually arrive can lose
+compactness. The letter after the first delimiter is decided separately
+on every such stream, with no bound on the wait.
+
+On a finite transition graph one can test the two polarities of a future
+linear temporal logic (LTL) formula after each report. For the
+infinite-execution reading, a compatible infinite continuation satisfying
+the formula alone gives yes, one satisfying its negation alone gives no,
+and continuations of both kinds give pending. If neither kind exists,
+the report has no compatible infinite continuation. A legitimate finite
+execution can already have ended there.
+The two generalized B\"uchi products keep the possible object states and
+formula states together. All recurrence obligations must be witnessed
+along one path. This construction specializes to the good and bad prefixes
+of an unrestricted word \cite{runtime}.
+
+For a physical Transform run, count the initial object and each committed
+destination as observations. A new commit counts even when it returns to
+the same object. Demand bookkeeping between commits uses physical firings.
+On a closed finite region whose successor table is exact, the LTL checker
+decides may and must for its maximal visible executions. A finite execution
+ends where no further commit is possible after any silent work. An infinite
+one has infinitely many commits. At a deadlock the strong next operator is
+false. Repeating the terminal state forever gives a different convention
+on which strong next of truth is true. The public compilation theorem
+and this observation are connected in \lean{MaximalCommitExecutions.compiled}.
+
+\subsection{A probability for a question}
+
+Consider a state \(r\) with probabilities \(1/2\) of retrying, \(1/3\) of
+arriving, and \(1/6\) of falling into a trap. Arrival and the trap are
+absorbing. The probability \(h\) of eventually arriving satisfies
+\(h=1/3+h/2\), hence \(h=2/3\). Starting at \(r\), a monitor can report
+retry followed by arrival. Arrival followed by retry has probability zero.
+For these same five authored rewrite rows, the process compiler admits a
+physical witness for the first order and excludes every witness for the
+second. The arithmetic compiler emits both rational answers.
+See \lean{RetryProcess.physical\_order} and
+\lean{RegularFirstPassage.Controls.ordered\_firings}.
+
+For these two queries, three of the nine process--observer pairs are
+reachable in each product. Restricting the arithmetic to that closed
+support copies each transition weight, including each self-loop. In both
+cases the smaller program executes 123 instructions. The proved size
+recurrence for the full determinant program gives 7,891,275 instructions
+per query. These counts measure emitted code size. Restricting the chain
+preserves every finite-horizon hitting probability. For each ordering the
+reduced and full compilers give the same original-stream probability,
+respectively \(2/3\) and \(0\)
+(\lean{ReachableFirstPassage.compiled\_regular}).
+
+More generally, a deterministic observer with memory \(q\) updates it to
+\(\delta(q,y)\) after seeing state \(y\). Pairing the chain with its observer
+routes each mass \(K(x,y)\) to the unique successor
+\((y,\delta(q,y))\). Deterministic annotation pushes the entire source path
+measure forward to the product law. Writing \(q_0\) for the observer's
+state before its first reading gives
+\[
+  (\operatorname{ann}_{\delta,q_0})_*\mathbb P_{K,s}
+    = \mathbb P_{K\ltimes\delta,\,(s,\delta(q_0,s))}.
+\]
+For rational finite chains the
+probability of an accepted finite prefix is therefore an executable
+first-passage query (\lean{RegularObservationLaw.dfa}). A substochastic
+row has a further interpretation. Its missing mass ends the live word.
+The terminal payload is read once and the subsequent cemetery state
+contributes no letters (\lean{EndedStochasticObservation.dfa}).
+
+The probability of satisfying a temporal formula and the probability of
+ever obtaining a definitive verdict can differ. A fair binary chain with
+both successors available at every tick visits one infinitely often with
+probability one. After every finite word there is still a supported
+all-zero continuation. The probability of ever obtaining a finite yes
+verdict for this property is zero. The monitor for a specified verdict can
+itself be compiled to rational first passage
+(\lean{TemporalVerdictProbability.temporal}).
+
+A deterministic infinite-word monitor can also accept by a Muller
+condition, an arbitrary family of sets of recurring memory states. Almost
+every finite-chain trajectory reaches a bottom strongly connected component
+and visits each of its states infinitely often. The probability that the
+monitor accepts equals the probability of reaching one of the corresponding
+bottom components. This licenses an exact Transform arithmetic program
+(\lean{MullerObservationLaw.compiled}). Finite-time recognition of the
+property is a separate question. For general unambiguous B\"uchi automata,
+Baier and colleagues use normalization equations in the product
+\cite{bustan,unambiguous}.
+
+\subsection{Uncertainty and repeated measurement}
+
+For the retry example, an initial belief mass concentrated on the focal
+set \(\{r,\mathrm{trap}\}\) allows any allocation of that mass to its two
+elements. Its range of arrival probabilities is the full interval
+\([0,2/3]\). A specified half-and-half prior gives \(1/3\).
+Uncertainty about transition rows has different dynamics. Under rectangular
+finite row choices, deterministic stationary selections attain both eventual
+reachability extrema. A history-dependent randomized policy can mix the
+extrema, so the arithmetic bounds are attained and every intermediate
+probability is realizable (\lean{RectangularReach.path\_range\_from\_runs}).
+
+For a repeated quantum instrument, let \(S\) sum the completely positive
+operations for outcomes classified as misses. With initial density matrix
+\(\rho\), the surviving weight after \(k\) measurements is
+\(s_k=\tr(S^k(\rho))\). Each first detection at measurement \(k+1\) has
+mass \(s_k-s_{k+1}\). Summing gives
+\[
+  \Pr(\text{ever detected})=1-\lim_{k\to\infty}s_k .
+\]
+For a two-rail system starting on rail zero, a detector on rail one has
+total detection probability zero. Rotating once by the \(3/5,4/5\)
+rotation and then measuring repeatedly gives total \(16/25\). Applying
+the same rotation before every measurement gives \(s_k=(9/25)^k\) and
+eventual detection probability one. Each experiment specifies its state
+update on a missed detection. The finite records and the probability
+mass assigned to never being detected are related in
+\lean{RepeatedDetection} \cite{firstdetection}.
+
+Measuring the full basis initially and after each application of a fixed
+channel also gives a comparison with classical dynamics. Each positive
+posterior at rail \(i\) is its basis state. The transition row is therefore
+\(K(i,j)=\tr(P_j\Phi(P_i))\). For an arbitrary initial density, eventual
+detection is the initial population-weighted sum of the classical hitting
+probabilities. For a known starting rail and rational \(K\), the existing
+Markov arithmetic program computes this measured quantum experiment's
+exact answer (\lean{MeasuredMarkovPassage.compiled}).
+
+\section{Scope of the comparison}
+
+The model families above give explicit interpretations of the laws and
+comparison maps under stated hypotheses. The general classification of
+all tuples, the extension to arbitrary measurable random closed sets, and
+analytic and algebraic representation beyond the listed carriers are open
+parts of the hypercube. The finite executable rules have an analytic
+interpretation through their mathematical semantics.
+
+\begin{thebibliography}{99}
+\bibitem{dempster}
+A.~P. Dempster, \emph{Upper and lower probabilities induced by a
+multivalued mapping}, Annals of Mathematical Statistics, 1967.
+\bibitem{fritz}
+T.~Fritz, \emph{A synthetic approach to Markov kernels, conditional
+independence and theorems on sufficient statistics}, Advances in Mathematics,
+2020, \href{https://arxiv.org/abs/1908.07021}{arXiv:1908.07021}.
+\bibitem{imprecisemarkov}
+G.~de Cooman, F.~Hermans and E.~Quaeghebeur, \emph{Imprecise Markov chains
+and their limit behaviour}, 2009,
+\href{https://arxiv.org/abs/0801.0980}{arXiv:0801.0980}.
+\bibitem{knuthskilling}
+K.~H. Knuth and J.~Skilling, \emph{Foundations of inference}, Axioms, 2012.
+\bibitem{muraki}
+N.~Muraki, \emph{The five independences as quasi-universal products}, 2002.
+\bibitem{findingmind}
+L.~G. Meredith, \emph{Finding Mind}, working draft, chapters 14 and 39.
+\bibitem{stay}
+M.~Stay, L.~G. Meredith and C.~Wells, \emph{Deriving Hypercubes of Type
+Systems}, \href{https://github.com/F1R3FLY-io/publications/blob/443ba4505e60acde139009f2a14b8c71bd288fa7/drafts/Hypercube/hypercube_v6.tex}{working draft}.
+\bibitem{alpern}
+B.~Alpern and F.~B.~Schneider, \emph{Defining liveness}, Information
+Processing Letters 21 (1985), 181--185,
+\href{https://doi.org/10.1016/0020-0190(85)90056-0}{published article}.
+\bibitem{runtime}
+A.~Bauer, M.~Leucker and C.~Schallhart, \emph{Runtime verification for
+LTL and TLTL}, ACM Transactions on Software Engineering and Methodology,
+2011, \href{https://christian.schallhart.net/publications/2011--tosem--runtime-verification-for-ltl-and-tltl.pdf}{author copy}.
+\bibitem{bustan}
+D.~Bustan, S.~Rubin and M.~Y.~Vardi, \emph{Verifying $\omega$-regular
+properties of Markov chains}, CAV, 2004,
+\href{https://www.cs.rice.edu/~vardi/papers/cav04r1.pdf}{author copy}.
+\bibitem{unambiguous}
+C.~Baier, S.~Kiefer, J.~Klein, S.~Kl\"uppelholz, D.~M\"uller and J.~Worrell,
+\emph{Markov chains and unambiguous B\"uchi automata}, CAV, 2016,
+\href{https://ora.ox.ac.uk/objects/uuid%3A77f47690-52a3-4b1b-8a45-3cb69e3cbe75}{author record}.
+\bibitem{firstdetection}
+H.~Friedman, D.~A.~Kessler and E.~Barkai, \emph{Quantum walks: the first
+detected passage time problem}, Physical Review E 95 (2017), 032141,
+\href{https://arxiv.org/abs/1611.05676}{arXiv:1611.05676}.
+\end{thebibliography}
+\end{document}

@@ -380,9 +380,18 @@ REPLAY_MODULE = f"{DECLARATIONS}.NativeVectorReplayTemplates"
 REPLAY_KEY = r"replay_[0-9a-f]{20}"
 REPLAY_REF = rf"(?:{re.escape(REPLAY_MODULE)}\.)?({REPLAY_KEY})"
 REPLAY_NAME = re.compile(rf"(?<![\w.]){REPLAY_REF}\b")
-REPLAY_LOCAL_DECLARATION = r"^private def (e\d+) : ([SCTX]) (\d+) :=\n(\.[^\n]+)\n\n"
-REPLAY_LOCAL = re.compile(REPLAY_LOCAL_DECLARATION, re.M)
-REPLAY_LOCAL_RUN = re.compile(rf"(?:{REPLAY_LOCAL_DECLARATION})+", re.M)
+REPLAY_LOCAL_HEADER = r"^private def (e\d+) : ([SCTX]) (\d+) :=\n"
+REPLAY_LOCAL = re.compile(REPLAY_LOCAL_HEADER + r"(\.[^\n]+)\n\n", re.M)
+TEMPLATES = DECLARATIONS + ".NativeVectorTypingContexts"
+# Packing can store a plan application. Constructor discovery still reads
+# individual constructor nodes and stops at a call to an existing plan.
+REPLAY_STORED_BODY = (
+    rf"(\.[^\n]+|{re.escape(TEMPLATES)}\.assemble_[0-9a-f]{{20}}"
+    r"(?: \d+)?(?: \([\w.]+\))*)"
+)
+REPLAY_STORED_DECLARATION = REPLAY_LOCAL_HEADER + REPLAY_STORED_BODY + r"\n\n"
+REPLAY_STORED = re.compile(REPLAY_STORED_DECLARATION, re.M)
+REPLAY_STORED_RUN = re.compile(rf"(?:{REPLAY_STORED_DECLARATION})+", re.M)
 REPLAY_ENTRY = re.compile(
     rf"(?m)^def ({REPLAY_KEY}) : ([SCTX]) RootCode (\d+) :=\n(\.[^\n]+)\n\n"
 )
@@ -397,7 +406,7 @@ REPLAY_ROWS_IMPORT = f"import {PRESENTATION.rsplit('.', 1)[0]}.StructuralReplayR
 REPLAY_TEMPLATE_ROWS = re.compile(r"(?m)^declare_scoped_replay \(RootCode\) \[\n((?:  [^\n]+\n)+)\]\n\n")
 REPLAY_PRIVATE_ROWS = re.compile(r"(?m)^declare_private_scoped_replay \[\n((?:  [^\n]+\n)+)\]\n\n")
 REPLAY_TEMPLATE_ROW = re.compile(rf"  ({REPLAY_KEY}) : ([SCTX]) (\d+) := (\.[^\n]+)")
-REPLAY_PRIVATE_ROW = re.compile(r"  (e\d+) : ([SCTX]) (\d+) := (\.[^\n]+)")
+REPLAY_PRIVATE_ROW = re.compile(r"  (e\d+) : ([SCTX]) (\d+) := " + REPLAY_STORED_BODY)
 REPLAY_MODULE_HEADER = f"""import {MODULE}
 import {PRESENTATION.rsplit('.', 1)[0]}.StructuralConversionCode
 import {PRESENTATION.rsplit('.', 1)[0]}.StructuralTypingReplayFormation
@@ -461,13 +470,13 @@ def expand_private_replay(source):
 
 def format_private_replay(source):
     def format_run(run):
-        entries = REPLAY_LOCAL.findall(run[0])
+        entries = REPLAY_STORED.findall(run[0])
         if len(entries) < 2:
             return run[0]
         rows = [f"  {name} : {kind} {scope} := {value}" for name, kind, scope, value in entries]
         return format_row_blocks("declare_private_scoped_replay", rows)
 
-    formatted = REPLAY_LOCAL_RUN.sub(format_run, source)
+    formatted = REPLAY_STORED_RUN.sub(format_run, source)
     if formatted != source and REPLAY_ROWS_IMPORT not in source:
         line, remainder = formatted.split("\n", 1)
         formatted = f"{line}\n{REPLAY_ROWS_IMPORT}{remainder}"
@@ -546,7 +555,6 @@ def share_replay(bundles, previous_module):
     return output, REPLAY_MODULE_HEADER + table + f"end {REPLAY_MODULE}\n"
 
 
-TEMPLATES = DECLARATIONS + ".NativeVectorTypingContexts"
 # These replay clients normalize the stored evidence. Keep local constructor
 # boundaries for their witnesses to preserve sharing during normalization.
 DIRECT_TYPING_BUNDLES = frozenset((

@@ -67,10 +67,7 @@ private theorem authored_terms_valid :
   intro term membership
   simp only [authored, List.mem_cons, List.mem_nil_iff, or_false] at membership
   rcases membership with rfl | rfl
-  · simp +decide [LanguageDef.validateTerm, authored, LanguageDef.typeNames,
-      m, TermParam.bodyName, TermParam.binderNames, TermParam.typeExpr]
-  · simp +decide [LanguageDef.validateTerm, authored, LanguageDef.typeNames,
-      m, TermParam.bodyName, TermParam.binderNames, TermParam.typeExpr]
+  all_goals decide +kernel
 
 private theorem authored_equations_valid :
     ∀ equation ∈ authored.equations,
@@ -78,13 +75,7 @@ private theorem authored_equations_valid :
   intro equation membership
   simp only [authored, List.mem_cons, List.mem_nil_iff, or_false] at membership
   rcases membership with rfl | rfl | rfl
-  all_goals simp +decide [LanguageDef.validateEquation, authored,
-    authoredAssoc, authoredLeftUnit, authoredRightUnit,
-    LanguageDef.typeNames, LanguageDef.validatePatternConstructors,
-    LanguageDef.validateRulePatterns, LanguageDef.patternFvarNames,
-    LanguageDef.patternBinderNames, Pattern.constructorRefs,
-    Pattern.constructorRefsList, Pattern.freeFvarNames,
-    m, mul, unit, metaVar]
+  all_goals decide +kernel
 
 theorem authored_valid : authored.validate = [] := by
   apply LanguageDef.validate_eq_nil_of_rows

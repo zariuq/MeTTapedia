@@ -1,0 +1,50 @@
+[
+  {
+    "target": "Mettapedia.CognitiveArchitecture.Agent.WellbeingAssessment",
+    "exit_code": 0,
+    "seconds": 3.43,
+    "log": "strict-WellbeingAssessment.log"
+  },
+  {
+    "target": "Mettapedia.CognitiveArchitecture.Consciousness.InterpretationAssessment",
+    "exit_code": 0,
+    "seconds": 1.169,
+    "log": "strict-InterpretationAssessment.log"
+  },
+  {
+    "target": "Mettapedia.CognitiveArchitecture.Consciousness.AssessmentEvidence",
+    "exit_code": 0,
+    "seconds": 3.171,
+    "log": "strict-AssessmentEvidence.log"
+  },
+  {
+    "target": "Mettapedia.CognitiveArchitecture.Consciousness.AppraisalTrajectory",
+    "exit_code": 0,
+    "seconds": 3.173,
+    "log": "strict-AppraisalTrajectory.log"
+  },
+  {
+    "target": "Mettapedia.CognitiveArchitecture.Consciousness.WorkspaceAssessment",
+    "exit_code": 0,
+    "seconds": 3.341,
+    "log": "strict-WorkspaceAssessment.log"
+  },
+  {
+    "target": "Mettapedia.CognitiveArchitecture.Agent",
+    "exit_code": 0,
+    "seconds": 3.224,
+    "log": "strict-Agent.log"
+  },
+  {
+    "target": "Mettapedia.CognitiveArchitecture.Consciousness",
+    "exit_code": 0,
+    "seconds": 2.853,
+    "log": "strict-Consciousness.log"
+  },
+  {
+    "target": "Mettapedia.CognitiveArchitecture.Main",
+    "exit_code": 0,
+    "seconds": 2.923,
+    "log": "strict-Main.log"
+  }
+]

@@ -295,44 +295,9 @@ def externalCallLanguage : LanguageDef := {
   rewrites := externalCallLanguageTransitions
 }
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 100000 in
-private theorem externalCallLanguage_rewrites_validate :
-    ∀ rewrite ∈ externalCallLanguage.rewrites,
-      LanguageDef.validateRewrite externalCallLanguage rewrite = [] := by
-  intro rewrite membership
-  change rewrite ∈ externalCallLanguageTransitions at membership
-  simp only [externalCallLanguageTransitions, List.mem_cons, List.mem_nil_iff,
-    or_false] at membership
-  rcases membership with
-    rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  all_goals
-    simp [LanguageDef.validateRewrite, LanguageDef.validateTypeExpr_eq_nil_iff, externalCallLanguage, externalCallLanguageTransitions, ctor,
-      typed, v, a, query, run, halted, stepReceipt, externalReceipt,
-      commonContext, consumeFuel, fetch, branchRule, callRule,
-      returnFaultRule, fuelExhaustedRule, branchZeroTransition,
-      branchNonzeroTransition, callValueTransition,
-      callLanguageFaultTransition, callEngineFaultTransition,
-      callResourceFaultTransition, returnValueTransition,
-      returnDeclinedTransition, returnLanguageFaultTransition,
-      returnEngineFaultTransition, returnResourceFaultTransition,
-      LanguageDef.validatePatternConstructors,
-      LanguageDef.validateRulePatterns, LanguageDef.patternFvarNames,
-      LanguageDef.patternBinderNames, LanguageDef.premisePatterns,
-      LanguageDef.premiseFvarNames,
-      LanguageDef.premiseProducedFvarNames, LanguageDef.premiseStepTypeExprs,
-      LanguageDef.premiseLocallyScoped,
-      LanguageDef.premiseForAllParams, Pattern.constructorRefs,
-      Pattern.constructorRefsList, Pattern.freeFvarNames,
-      Pattern.isWellScoped, Pattern.isWellScopedAt,
-      Pattern.isWellScopedListAt, LanguageDef.typeNames, TypeDecl.plain,
-      TypeExpr.baseNames]
-
 /-- The exact authored ExternalCall presentation passes the shared validation gate. -/
 theorem externalCallLanguage_validate : externalCallLanguage.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_concreteSyntaxAndRewrites
-  all_goals try decide
-  exact externalCallLanguage_rewrites_validate
+  decide +kernel
 
 theorem externalCallLanguage_wire_isSome :
     (CanonicalWire.renderLanguage? externalCallLanguage).isSome := by

@@ -127,8 +127,7 @@ theorem prefix_presentations_validate :
   simp only [LanguageDef.validate, singleRuleLanguage, prefixedLanguage,
     wmCoreLanguageDef, List.flatMap_cons, List.flatMap_nil]
   simp only [LanguageDef.validateRewrite, LanguageDef.validateRulePatterns,
-    ruleEvidenceAdd, ruleCombineZero, LanguageDef.patternFvarNames,
-    ← fvarNames_eq, ← binderNames_eq, ← binderNamesList_eq]
+    ruleEvidenceAdd, ruleCombineZero, LanguageDef.patternFvarNames]
   decide +kernel
 
 private def singleValidated : ValidatedLanguageDef :=

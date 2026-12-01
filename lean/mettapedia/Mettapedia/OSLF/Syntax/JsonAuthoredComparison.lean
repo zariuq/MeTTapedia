@@ -97,9 +97,7 @@ private theorem authored_terms_valid :
   intro term membership
   simp only [authored, List.mem_cons, List.mem_nil_iff, or_false] at membership
   rcases membership with rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  all_goals simp +decide [LanguageDef.validateTerm, authored,
-    LanguageDef.typeNames, value, field, bool, bigRat, str,
-    TermParam.bodyName, TermParam.binderNames, TermParam.typeExpr]
+  all_goals decide +kernel
 
 /-- The authored record passes the canonical structural validation gate. -/
 theorem authored_valid : authored.validate = [] := by

@@ -37,6 +37,12 @@ structure State where
 
 def start (types : List Atom) : State := ⟨types.map (fun type_ => ⟨type_, none, false⟩), 0⟩
 
+structure Comparisons where
+  literal : Atom → Atom → Bool
+  ancestor : Atom → Atom → Bool
+
+def Comparisons.structural (alpha : Atom → Atom → Bool) : Comparisons := ⟨(· == ·), alpha⟩
+
 def repeatsAncestor (alpha : Atom → Atom → Bool) (known : List Entry)
     (type_ : Atom) : Nat → Nat → Bool
   | 0, _ => false
@@ -47,14 +53,14 @@ def repeatsAncestor (alpha : Atom → Atom → Bool) (known : List Entry)
           | none => false
           | some parent => repeatsAncestor alpha known type_ fuel parent
 
-def accept (alpha : Atom → Atom → Bool) (state : State) (parent : Nat) (type_ : Atom) : Bool :=
-  !(state.known.any fun entry => entry.type_ == type_) &&
-    !repeatsAncestor alpha state.known type_ state.known.length parent
+def accept (comparison : Comparisons) (state : State) (parent : Nat) (type_ : Atom) : Bool :=
+  !(state.known.any fun entry => comparison.literal entry.type_ type_) &&
+    !repeatsAncestor comparison.ancestor state.known type_ state.known.length parent
 
 def discoveries (alpha : Atom → Atom → Bool) (supers : Atom → List Atom) (state : State) : List Entry :=
   (state.known.zipIdx.drop state.frontier).flatMap fun (entry, index) =>
     if entry.error then [] else
-      ((supers entry.type_).filter (accept alpha state index)).map
+      ((supers entry.type_).filter (accept (.structural alpha) state index)).map
         (fun type_ => ⟨type_, some index, false⟩)
 
 theorem discovery_origin (alpha : Atom → Atom → Bool) (supers : Atom → List Atom)
@@ -82,6 +88,84 @@ theorem discovery_origin (alpha : Atom → Atom → Bool) (supers : Atom → Lis
 def ParentsBefore (known : List Entry) : Prop :=
   ∀ (index : Nat) (entry : Entry), known[index]? = some entry →
     ∀ parent, entry.parent = some parent → parent < index
+
+/-- A comparison may use the candidate's parent and the successive
+parents of that occurrence. Other entries are not ancestors. -/
+inductive Ancestor (known : List Entry) : Nat → Entry → Prop where
+  | here {index entry} : known[index]? = some entry → Ancestor known index entry
+  | previous {index here parent entry} : known[index]? = some here → here.parent = some parent →
+      Ancestor known parent entry → Ancestor known index entry
+
+theorem ancestor_cases (known : List Entry) (index : Nat) {root entry : Entry}
+    (found : known[index]? = some root) :
+    Ancestor known index entry ↔ entry = root ∨ ∃ parent, root.parent = some parent ∧ Ancestor known parent entry := by
+  constructor
+  · intro visit
+    cases visit with
+    | here read => exact .inl (Option.some.inj (read.symm.trans found))
+    | previous read edge prior =>
+      have same := Option.some.inj (read.symm.trans found)
+      subst root
+      exact .inr ⟨_,edge,prior⟩
+  · rintro (rfl | ⟨parent,edge,prior⟩)
+    · exact .here found
+    · exact .previous found edge prior
+
+theorem repeats_ancestor_exact (alpha : Atom → Atom → Bool) (known : List Entry)
+    (valid : ParentsBefore known) (candidate : Atom) (fuel index : Nat) (enough : index < fuel) :
+    repeatsAncestor alpha known candidate fuel index = true ↔
+      ∃ entry, Ancestor known index entry ∧ alpha entry.type_ candidate = true := by
+  induction fuel generalizing index with
+  | zero => omega
+  | succ fuel ih =>
+    cases root : known[index]? with
+    | none =>
+      simp only [repeatsAncestor,root,Bool.false_eq_true,false_iff]
+      rintro ⟨entry,visit,_⟩
+      cases visit with
+      | here read => rw [root] at read; cases read
+      | previous read _ _ => rw [root] at read; cases read
+    | some current =>
+      by_cases recognized : alpha current.type_ candidate = true
+      · constructor
+        · intro _
+          exact ⟨current,.here root,recognized⟩
+        · intro _
+          simp [repeatsAncestor,root,recognized]
+      · have misses := Bool.eq_false_of_not_eq_true recognized
+        simp only [repeatsAncestor,root,misses,Bool.false_or]
+        cases edge : current.parent with
+        | none =>
+          simp only [Bool.false_eq_true,false_iff]
+          rintro ⟨entry,visit,matched⟩
+          rcases (ancestor_cases known index root).mp visit with (rfl | ⟨_,parentExists,_⟩)
+          · exact recognized matched
+          · rw [edge] at parentExists
+            cases parentExists
+        | some parent =>
+          have earlier := valid index current root parent edge
+          simp only [edge,ih parent (by omega),ancestor_cases known index root]
+          constructor
+          · rintro ⟨entry,visit,matched⟩
+            exact ⟨entry,.inr ⟨parent,rfl,visit⟩,matched⟩
+          · rintro ⟨entry, (rfl | ⟨p,earlier,visit⟩), matched⟩
+            · exact False.elim (recognized matched)
+            · obtain rfl := Option.some.inj earlier
+              exact ⟨entry,visit,matched⟩
+
+private theorem not_true_iff (answer : Bool) : (!answer) = true ↔ ¬ answer = true := by
+  cases answer <;> decide
+
+theorem accept_exact (comparison : Comparisons) (state : State) (parent : Nat) (candidate : Atom)
+    (valid : ParentsBefore state.known) (reached : parent < state.known.length) :
+    accept comparison state parent candidate = true ↔
+      (¬ ∃ entry ∈ state.known, comparison.literal entry.type_ candidate = true) ∧
+        (¬ ∃ entry, Ancestor state.known parent entry ∧ comparison.ancestor entry.type_ candidate = true) := by
+  simp only [accept,Bool.and_eq_true,not_true_iff,List.any_eq_true,
+    repeats_ancestor_exact comparison.ancestor state.known valid candidate _ _ reached]
+
+#print axioms repeats_ancestor_exact
+#print axioms accept_exact
 
 theorem start_parents (types : List Atom) : ParentsBefore (start types).known := by
   intro index entry found parent linked

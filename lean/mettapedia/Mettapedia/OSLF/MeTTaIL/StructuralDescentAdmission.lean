@@ -91,7 +91,7 @@ theorem fvarCount_eq (pattern : Pattern) : fvarCount pattern = pattern.freeFvarN
       | cons first rest tail =>
         simp only [fvarCountList, List.flatMap_cons, List.length_append, each first (by simp),
           tail (fun item member => each item (by simp [member]))]
-    simp only [fvarCount, Pattern.freeFvarNames]
+    simp only [fvarCount, Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap]
     exact lists arguments ih
   | hlambda binder body ih => simp [fvarCount, Pattern.freeFvarNames, ih]
   | hmultiLambda arity binders body ih => simp [fvarCount, Pattern.freeFvarNames, ih]
@@ -106,7 +106,7 @@ theorem fvarCount_eq (pattern : Pattern) : fvarCount pattern = pattern.freeFvarN
       | cons first rest tail =>
         simp only [fvarCountList, List.flatMap_cons, List.length_append, each first (by simp),
           tail (fun item member => each item (by simp [member]))]
-    simp only [fvarCount, Pattern.freeFvarNames, List.length_append]
+    simp only [fvarCount, Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.length_append]
     rw [lists elements ih]
 
 /-- Strict descent when every metavariable of the parent weighs at least one node: the child's
@@ -169,7 +169,7 @@ mutual
     | bound => intro name member; simp [Pattern.freeFvarNames] at member
     | constructor arguments =>
       intro name member
-      simp only [Pattern.freeFvarNames] at member
+      simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap] at member
       exact arguments.captures name member
     | binder body => intro name member; exact body.captures name (by simpa [Pattern.freeFvarNames] using member)
     | binders body => intro name member; exact body.captures name (by simpa [Pattern.freeFvarNames] using member)
@@ -182,15 +182,17 @@ mutual
       · exact replacement.captures name inReplacement
     | bag _ elements =>
       intro name member
-      simp only [Pattern.freeFvarNames] at member
+      simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap] at member
       exact elements.captures name member
     | vector arguments =>
       intro name member
-      simp only [Pattern.freeFvarNames, Option.toList_none, List.append_nil] at member
+      simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, Option.toList_none,
+        List.append_nil] at member
       exact arguments.captures name member
     | vectorRest arguments captured =>
       intro name member
-      simp only [Pattern.freeFvarNames, Option.toList_some, List.mem_append, List.mem_singleton] at member
+      simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, Option.toList_some, List.mem_append,
+        List.mem_singleton] at member
       rcases member with inElements | same
       · obtain ⟨value, found⟩ := arguments.captures name inElements
         exact ⟨value, GeneralScopedMatch.capture_extends captured name value found⟩

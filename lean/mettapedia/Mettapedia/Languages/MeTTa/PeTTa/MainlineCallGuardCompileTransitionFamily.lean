@@ -83,18 +83,6 @@ def orderedFamilies : List CompileTransitionFamily :=
 theorem orderedFamilies_nodup : orderedFamilies.Nodup := by
   decide
 
-/-- Executable equality for complete rewrite rows. The name, metavariable
-context, ordered premises, left pattern, right pattern, and binding declaration
-are compared. This is local to source authentication; it does not change the
-global `RewriteRule` API. -/
-def rewriteRuleDecidableEq : DecidableEq RewriteRule := fun left right => by
-  cases left
-  cases right
-  rw [RewriteRule.mk.injEq]
-  infer_instance
-
-local instance : DecidableEq RewriteRule := rewriteRuleDecidableEq
-
 /-- A Boolean audit surface for the exact structural comparison used by the
 decoder. -/
 def rewriteRulesEqual (left right : RewriteRule) : Bool :=

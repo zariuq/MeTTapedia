@@ -21,7 +21,7 @@ theorem validated_premise_free_bound (language : LanguageDef) (rule : RewriteRul
   rw [premiseFree] at patterns
   unfold validateRulePatterns at patterns
   simp only [List.flatMap_nil, List.append_nil, List.append_eq_nil_iff,
-    patternFvarNames_nil, Pattern.schemaVariables_eq_freeFvarNames] at patterns
+    patternFvarNames_nil] at patterns
   intro name present
   have listed : name ∈ (rule.left.freeFvarNames ++ rule.right.freeFvarNames).eraseDups :=
     List.mem_eraseDups.mpr (List.mem_append_right _ present)

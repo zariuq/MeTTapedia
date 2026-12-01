@@ -128,8 +128,8 @@ theorem free_context_exact_readback :
     BindingCarrierSemantics.openFree 0 declaredFree
       (toPattern (encodeAuthored lambdaSemantic lambdaLabels declaredFree [] "Term" freeLambda)) =
       .apply "Lam" [.lambda none (.fvar "external")] := by
-  simpa only [freeLambda, Pattern.eraseBinderMetadata, List.map_cons, List.map_nil,
-    List.length_nil] using
+  simpa only [freeLambda, Pattern.eraseBinderMetadata, Pattern.eraseBinderMetadataList_eq_map, List.map_cons,
+    List.map_nil, List.length_nil] using
     encodeAuthored_readback lambdaSemantic lambdaLabels declaredFree [] "Term" freeLambda
 
 theorem ordinary_arrow_headers_form_but_meaning_refused :

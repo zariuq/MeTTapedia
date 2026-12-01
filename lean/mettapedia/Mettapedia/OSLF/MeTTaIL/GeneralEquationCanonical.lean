@@ -26,12 +26,13 @@ theorem erase_support (pattern : Pattern) :
   | hbvar index => simp [Pattern.eraseBinderMetadata, constructors, Pattern.freeFvarNames, arities]
   | hfvar name => simp [Pattern.eraseBinderMetadata, constructors, Pattern.freeFvarNames, arities]
   | happly label arguments ih =>
-      simp only [Pattern.eraseBinderMetadata, constructors, Pattern.freeFvarNames, arities]
+      simp only [Pattern.eraseBinderMetadata, Pattern.eraseBinderMetadataList_eq_map, constructors, Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap,
+        arities]
       rw [flatMap_map_eq _ constructors arguments (by intro pattern member; exact (ih pattern member).1),
         flatMap_map_eq _ Pattern.freeFvarNames arguments (by intro pattern member; exact (ih pattern member).2.1),
         flatMap_map_eq _ arities arguments (by intro pattern member; exact (ih pattern member).2.2)]
       simp
-  | hlambda display body ih => simpa only [Pattern.eraseBinderMetadata, constructors, Pattern.freeFvarNames, arities] using ih
+  | hlambda display body ih => simpa only [Pattern.eraseBinderMetadata, Pattern.eraseBinderMetadataList_eq_map, constructors, Pattern.freeFvarNames, arities] using ih
   | hmultiLambda arity display body ih =>
       simp only [Pattern.eraseBinderMetadata, constructors, Pattern.freeFvarNames, arities, ih.1, ih.2.1, ih.2.2]
       simp
@@ -40,7 +41,8 @@ theorem erase_support (pattern : Pattern) :
         bodyIH.1, bodyIH.2.1, bodyIH.2.2, replacementIH.1, replacementIH.2.1, replacementIH.2.2]
       simp
   | hcollection kind elements rest ih =>
-      simp only [Pattern.eraseBinderMetadata, constructors, Pattern.freeFvarNames, arities]
+      simp only [Pattern.eraseBinderMetadata, Pattern.eraseBinderMetadataList_eq_map, constructors, Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap,
+        arities]
       rw [flatMap_map_eq _ constructors elements (by intro pattern member; exact (ih pattern member).1),
         flatMap_map_eq _ Pattern.freeFvarNames elements (by intro pattern member; exact (ih pattern member).2.1),
         flatMap_map_eq _ arities elements (by intro pattern member; exact (ih pattern member).2.2)]
@@ -61,17 +63,17 @@ mutual
       {pattern : Pattern} {type : TypeExpr} (typed : HasType language free bound pattern type) :
       HasType language free bound pattern.eraseBinderMetadata type := by
     cases typed with
-    | bvar found => simpa only [Pattern.eraseBinderMetadata] using HasType.bvar found
-    | fvar found => simpa only [Pattern.eraseBinderMetadata] using HasType.fvar found
+    | bvar found => simpa only [Pattern.eraseBinderMetadata, Pattern.eraseBinderMetadataList_eq_map] using HasType.bvar found
+    | fvar found => simpa only [Pattern.eraseBinderMetadata, Pattern.eraseBinderMetadataList_eq_map] using HasType.fvar found
     | constructor authored ordinary arguments =>
-        simpa only [Pattern.eraseBinderMetadata] using HasType.constructor authored ordinary (arguments_typed_erase arguments)
-    | lambda body => simpa only [Pattern.eraseBinderMetadata] using HasType.lambda (binder := none) (typed_erase body)
-    | multiLambda body => simpa only [Pattern.eraseBinderMetadata] using HasType.multiLambda (binders := []) (typed_erase body)
-    | subst body replacement => simpa only [Pattern.eraseBinderMetadata] using HasType.subst (typed_erase body) (typed_erase replacement)
+        simpa only [Pattern.eraseBinderMetadata, Pattern.eraseBinderMetadataList_eq_map] using HasType.constructor authored ordinary (arguments_typed_erase arguments)
+    | lambda body => simpa only [Pattern.eraseBinderMetadata, Pattern.eraseBinderMetadataList_eq_map] using HasType.lambda (binder := none) (typed_erase body)
+    | multiLambda body => simpa only [Pattern.eraseBinderMetadata, Pattern.eraseBinderMetadataList_eq_map] using HasType.multiLambda (binders := []) (typed_erase body)
+    | subst body replacement => simpa only [Pattern.eraseBinderMetadata, Pattern.eraseBinderMetadataList_eq_map] using HasType.subst (typed_erase body) (typed_erase replacement)
     | @collection bound kind elements rest type typedElements =>
-        simpa only [Pattern.eraseBinderMetadata] using HasType.collection (rest := rest) (elements_typed_erase typedElements)
+        simpa only [Pattern.eraseBinderMetadata, Pattern.eraseBinderMetadataList_eq_map] using HasType.collection (rest := rest) (elements_typed_erase typedElements)
     | @collectionConstructor bound rule parameter kind elements rest type authored shape typedElements =>
-        simpa only [Pattern.eraseBinderMetadata] using HasType.collectionConstructor (rest := rest) authored shape (elements_typed_erase typedElements)
+        simpa only [Pattern.eraseBinderMetadata, Pattern.eraseBinderMetadataList_eq_map] using HasType.collectionConstructor (rest := rest) authored shape (elements_typed_erase typedElements)
 
   theorem arguments_typed_erase {language : LanguageDef} {free : FreeTypeContext} {bound : List TypeExpr}
       {arguments : List Pattern} {parameters : List TermParam}
@@ -97,13 +99,13 @@ mutual
     cases pattern with
     | bvar index => simp only [Pattern.eraseBinderMetadata]
     | fvar name => simp only [Pattern.eraseBinderMetadata]
-    | apply label arguments => simpa only [Pattern.eraseBinderMetadata, Pattern.isWellScopedAt] using scopedList_erase arguments depth
-    | lambda display body => simpa only [Pattern.eraseBinderMetadata, Pattern.isWellScopedAt] using scoped_erase body (depth + 1)
-    | multiLambda arity display body => simpa only [Pattern.eraseBinderMetadata, Pattern.isWellScopedAt] using scoped_erase body (depth + arity)
+    | apply label arguments => simpa only [Pattern.eraseBinderMetadata, Pattern.eraseBinderMetadataList_eq_map, Pattern.isWellScopedAt] using scopedList_erase arguments depth
+    | lambda display body => simpa only [Pattern.eraseBinderMetadata, Pattern.eraseBinderMetadataList_eq_map, Pattern.isWellScopedAt] using scoped_erase body (depth + 1)
+    | multiLambda arity display body => simpa only [Pattern.eraseBinderMetadata, Pattern.eraseBinderMetadataList_eq_map, Pattern.isWellScopedAt] using scoped_erase body (depth + arity)
     | subst body replacement =>
         simp only [Pattern.eraseBinderMetadata, Pattern.isWellScopedAt,
           scoped_erase body (depth + 1), scoped_erase replacement depth]
-    | collection kind elements rest => simpa only [Pattern.eraseBinderMetadata, Pattern.isWellScopedAt] using scopedList_erase elements depth
+    | collection kind elements rest => simpa only [Pattern.eraseBinderMetadata, Pattern.eraseBinderMetadataList_eq_map, Pattern.isWellScopedAt] using scopedList_erase elements depth
   termination_by sizeOf pattern
 
   theorem scopedList_erase (patterns : List Pattern) (depth : Nat) :
@@ -122,12 +124,12 @@ mutual
     cases pattern with
     | bvar index => simp only [Pattern.eraseBinderMetadata]
     | fvar name => simp only [Pattern.eraseBinderMetadata]
-    | apply label arguments => simpa only [Pattern.eraseBinderMetadata, isObjectPattern] using objectList_erase arguments
-    | lambda display body => simpa only [Pattern.eraseBinderMetadata, isObjectPattern] using object_erase body
-    | multiLambda arity display body => simpa only [Pattern.eraseBinderMetadata, isObjectPattern] using object_erase body
+    | apply label arguments => simpa only [Pattern.eraseBinderMetadata, Pattern.eraseBinderMetadataList_eq_map, isObjectPattern] using objectList_erase arguments
+    | lambda display body => simpa only [Pattern.eraseBinderMetadata, Pattern.eraseBinderMetadataList_eq_map, isObjectPattern] using object_erase body
+    | multiLambda arity display body => simpa only [Pattern.eraseBinderMetadata, Pattern.eraseBinderMetadataList_eq_map, isObjectPattern] using object_erase body
     | subst body replacement => simp only [Pattern.eraseBinderMetadata, isObjectPattern]
     | collection kind elements rest =>
-        simp only [Pattern.eraseBinderMetadata, isObjectPattern, objectList_erase elements]
+        simp only [Pattern.eraseBinderMetadata, Pattern.eraseBinderMetadataList_eq_map, isObjectPattern, objectList_erase elements]
   termination_by sizeOf pattern
 
   theorem objectList_erase (patterns : List Pattern) :

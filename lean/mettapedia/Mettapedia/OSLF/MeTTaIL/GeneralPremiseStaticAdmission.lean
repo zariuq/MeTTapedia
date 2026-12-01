@@ -221,7 +221,7 @@ mutual
         (declared name (by simp [Pattern.freeFvarNames])) coherent.fvar rfl)
     | constructor label arguments shapes =>
       simpa only [checkRootProjectionSchema] using firstOrder_projection_arguments shapes coherent.arguments
-        (by simpa only [Pattern.freeFvarNames] using declared)
+        (by simpa only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap] using declared)
   termination_by sizeOf schema
 
   theorem firstOrder_projection_arguments {rule : RewriteRule} {site : RulePatternSite}

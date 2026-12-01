@@ -429,8 +429,8 @@ theorem mem_freeFvarNames_liftBVars_iff
         simp [liftBVars, Pattern.freeFvarNames, shifted]
   | hfvar variableName => simp [liftBVars, Pattern.freeFvarNames]
   | happly constructor arguments inductionHypothesis =>
-      simp only [liftBVars, liftBVarsList_eq_map, Pattern.freeFvarNames, List.mem_flatMap,
-        List.mem_map]
+      simp only [liftBVars, liftBVarsList_eq_map, Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap,
+        List.mem_flatMap, List.mem_map]
       constructor
       · rintro ⟨normalized, ⟨argument, membership, rfl⟩, support⟩
         exact ⟨argument, membership,
@@ -449,8 +449,8 @@ theorem mem_freeFvarNames_liftBVars_iff
       simp [liftBVars, Pattern.freeFvarNames,
         bodyInduction (cutoff + 1), replacementInduction cutoff]
   | hcollection collectionType elements rest inductionHypothesis =>
-      simp only [liftBVars, liftBVarsList_eq_map, Pattern.freeFvarNames, List.mem_append,
-        List.mem_flatMap, List.mem_map]
+      simp only [liftBVars, liftBVarsList_eq_map, Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap,
+        List.mem_append, List.mem_flatMap, List.mem_map]
       constructor
       · rintro (⟨normalized, ⟨element, membership, rfl⟩, support⟩ | support)
         · exact Or.inl ⟨element, membership,
@@ -520,7 +520,7 @@ private theorem HasType.ReflectiveSupportSafeAt.insertAvailablePrefixAt
         ordinary (argumentsIH inside root inserted availableShape (by
           intro name nameMembership
           apply suffixes name
-          simpa only [Pattern.freeFvarNames] using nameMembership)))
+          simpa only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap] using nameMembership)))
     (by
       intro bound binder body domain codomain bodyTyped available binderImage
         bodySafe bodyIH inside root inserted availableShape suffixes
@@ -577,7 +577,7 @@ private theorem HasType.ReflectiveSupportSafeAt.insertAvailablePrefixAt
       exact .collection (elementsIH inside root inserted availableShape (by
         intro name nameMembership
         apply suffixes name
-        simp only [Pattern.freeFvarNames, List.mem_append]
+        simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.mem_append]
         exact Or.inl nameMembership)))
     (by
       intro bound rule parameterName collectionType elements rest elementType
@@ -588,7 +588,7 @@ private theorem HasType.ReflectiveSupportSafeAt.insertAvailablePrefixAt
         (elementsIH inside root inserted availableShape (by
           intro name nameMembership
           apply suffixes name
-          simp only [Pattern.freeFvarNames, List.mem_append]
+          simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.mem_append]
           exact Or.inl nameMembership)))
     (by
       intro bound available binderImage inside root inserted availableShape

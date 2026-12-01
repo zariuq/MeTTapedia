@@ -334,7 +334,7 @@ theorem exists_of_mem_freeFvarNames_of_object {root : Pattern} {name : String}
       subst existing
       exact ⟨⟨name, .hole, .here⟩, rfl⟩
   | happly constructor arguments inductionHypothesis =>
-      simp only [Pattern.freeFvarNames, List.mem_flatMap] at membership
+      simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.mem_flatMap] at membership
       obtain ⟨argument, argumentMembership, nameMembership⟩ := membership
       have argumentsObject :
           WellSorted.isObjectPatternList arguments = true := by
@@ -386,7 +386,7 @@ theorem exists_of_mem_freeFvarNames_of_object {root : Pattern} {name : String}
         simpa [WellSorted.isObjectPattern] using object
       have restEquality := objectParts.1
       cases restEquality
-      simp only [Pattern.freeFvarNames, Option.toList_none,
+      simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, Option.toList_none,
         List.append_nil, List.mem_flatMap] at membership
       obtain ⟨element, elementMembership, nameMembership⟩ := membership
       have elementObject : WellSorted.isObjectPattern element = true :=

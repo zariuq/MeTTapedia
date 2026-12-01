@@ -767,7 +767,7 @@ theorem not_mem_freeFvarNames_of_count_zero (name : String) :
   | happly constructor arguments recurse =>
       intro zero nameIn
       simp only [fvarOccurrenceCount] at zero
-      simp only [Pattern.freeFvarNames] at nameIn
+      simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap] at nameIn
       obtain ⟨argument, argumentIn, nameInArgument⟩ :=
         List.mem_flatMap.mp nameIn
       exact recurse argument argumentIn
@@ -793,7 +793,7 @@ theorem not_mem_freeFvarNames_of_count_zero (name : String) :
   | hcollection collectionType elements rest recurse =>
       intro zero nameIn
       simp only [fvarOccurrenceCount, Nat.add_eq_zero_iff] at zero
-      simp only [Pattern.freeFvarNames, List.mem_append] at nameIn
+      simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.mem_append] at nameIn
       rcases nameIn with inElements | inRest
       · obtain ⟨element, elementIn, nameInElement⟩ :=
           List.mem_flatMap.mp inElements

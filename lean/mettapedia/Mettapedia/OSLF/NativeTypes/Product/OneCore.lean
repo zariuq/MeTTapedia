@@ -50,8 +50,7 @@ theorem reduceRewrite_directRow (grammar : LanguageDef) (row result : RewriteRul
       .ok result) :
     reduceRewrite grammar result = reduceRewrite grammar row := by
   split at read
-  · obtain ⟨spec, declared⟩ := Option.isSome_iff_exists.mp (reduceRewrite_declared grammar read)
-    rw [reduceRewrite_of_declared grammar declared, read]
+  · rw [reduceRewrite_of_core grammar (reduceRewrite_core grammar read), read]
   · cases read
     rfl
 
@@ -61,8 +60,7 @@ theorem reduceEquation_directRow (grammar : LanguageDef) (row result : Equation)
       .ok result) :
     reduceEquation grammar result = reduceEquation grammar row := by
   split at read
-  · obtain ⟨spec, declared⟩ := Option.isSome_iff_exists.mp (reduceEquation_declared grammar read)
-    rw [reduceEquation_of_declared grammar declared, read]
+  · rw [reduceEquation_of_core grammar (reduceEquation_core grammar read), read]
   · cases read
     rfl
 
@@ -103,18 +101,6 @@ theorem reduce_directReading {language direct : LanguageDef} (read : directReadi
     (reduceEquation_directRow (canonicalGrammar language)) _ _ equated
   rw [sameRewrites, sameEquations]
   rfl
-
-/-- What has a core reduces to it. -/
-theorem reduce_of_toCore {language : LanguageDef} {core : CoreLanguageDef} (cored : language.toCore = .ok core) :
-    reduce language = .ok core.language := by
-  unfold LanguageDef.toCore at cored
-  cases reduced : reduce language with
-  | error problem => simp only [reduced, bind, Except.bind] at cored; cases cored
-  | ok result =>
-      simp only [reduced, bind, Except.bind] at cored
-      split at cored
-      · cases cored; rfl
-      · cases cored
 
 /-- Whether sorting the variables of a language's rows, as elaboration does (`ModuleSource.inferSorts`), keeps its
 core. -/

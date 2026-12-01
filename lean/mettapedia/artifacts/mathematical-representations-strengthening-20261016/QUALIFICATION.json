@@ -1,0 +1,101 @@
+{
+  "qualified_at": "2026-10-16T02:02:44.945911+02:00",
+  "goal": "Inactive-area mathematical strengthening and integration of representations, executions and standard semantics",
+  "git_head": "b749881912bfa35a7ad5cf5fb939f463f45420db",
+  "toolchain": "leanprover/lean4:v4.33.1",
+  "qualified_module_count": 23,
+  "qualified_modules": [
+    "Mettapedia.CategoryTheory.SliceObservation",
+    "Mettapedia.CategoryTheory.SliceObservationControls",
+    "Mettapedia.GraphTheory.Representation.SliceSemantics",
+    "Mettapedia.GraphTheory.Representation.CostModel",
+    "Mettapedia.GraphTheory.Representation.MatrixSemantics",
+    "Mettapedia.GraphTheory.Representation.EdgeListToMatrixModule",
+    "Mettapedia.GraphTheory.Representation",
+    "Mettapedia.Algebra.SplitComplex",
+    "Mettapedia.ProbabilityTheory.OptimalTransport.FiniteCoupling",
+    "Mettapedia.ProbabilityTheory.OptimalTransport",
+    "Mettapedia.UniversalAI.UniversalHyperprior.DyadicRealization",
+    "Mettapedia.UniversalAI.UniversalHyperprior.DyadicDivisionControls",
+    "Mettapedia.GraphTheory.Representation.EdgeListToMatrixCost",
+    "Mettapedia.GraphTheory.Representation.FrontierAffine",
+    "Mettapedia.UniversalAI.UniversalHyperprior",
+    "Mettapedia.UniversalAI",
+    "Mettapedia.UniversalAI.UniversalHyperprior.DyadicApproximationControls",
+    "Mettapedia.Algebra.QuadraticPresentation",
+    "Mettapedia.Algebra.QuadraticPolynomialPresentation",
+    "Mettapedia.Algebra.TwoDimClassification",
+    "Mettapedia.UniversalAI.UniversalHyperprior.DyadicApproximation",
+    "Mettapedia.GraphTheory.Representation.MatrixBridge",
+    "Mettapedia.GraphTheory.HamiltonianDegree"
+  ],
+  "source_and_dependency_hash_count": 469,
+  "local_dependency_hashes_unchanged_during_and_after_checks": true,
+  "kernel_audit": {
+    "declarations": 1372,
+    "theorem_declarations_including_existing_and_generated": 938,
+    "compiler_only_names_recorded_separately": 551,
+    "allowed_axiom_dependencies": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "forbidden_axioms_or_source_unsafe_or_partial_declarations": 0
+  },
+  "strict_checks": {
+    "all_passed": true,
+    "count": 23,
+    "warnings_as_errors": true,
+    "receipt": "STRICT_CHECKS.json"
+  },
+  "scoped_build": {
+    "jobs": 4796,
+    "passed": true,
+    "scope": "Graph representation umbrella, observation controls, two-dimensional classification, finite transport umbrella, UniversalAI umbrella, dyadic controls, representation switching and all three direct PLN consumers. Includes cached replayed jobs; no root build.",
+    "log": "scoped-build.log"
+  },
+  "module_file": {
+    "path": "EdgeListToMatrix.module",
+    "bytes": 9338,
+    "sha256": "98a64a07318b86c52252000dee756603084117f222a50a66662667a4dd9a0c51",
+    "canonical_text_and_utf8_file_roundtrip_passed": true,
+    "scope": "Lean moduleTheory! quotation and canonical portable module document; not historical external .module source syntax"
+  },
+  "proof_gap_changes": {
+    "existing_sorry_tokens_proved": 10,
+    "disproved_unproved_statements_removed": 1,
+    "main_library_remaining_sorry_tokens": 45,
+    "main_library_remaining_files": 6,
+    "receipt": "PROOF_HOLE_INVENTORY.after.json"
+  },
+  "unqualified_modified_legacy_file": {
+    "path": "Mettapedia/UniversalAI/UniversalHyperprior/ApproximationBounds.lean",
+    "sha256": "3823df1e25bbb96cb42898c2e681289f37a3460338922e4c90bdacdb5f59ec29",
+    "remaining_sorry_tokens": 1,
+    "scope": "Retains unresolved posterior-mean approximation obligation against unfinished DyadicArithmetic; excluded from qualified modules"
+  },
+  "boundaries": [
+    "Exact finite mathematical semantics; native storage and concrete execution implementations not verified",
+    "Declared event costs do not establish hardware time",
+    "Algebra basis construction is noncomputable",
+    "Hyperprior closed formulas qualified; no Gaussian integral or full conjugacy theorem",
+    "327 imported build warnings across 71 other paths retained in BUILD_WARNING_INVENTORY.json"
+  ],
+  "no_commits_pushes_worktrees_stashes_or_file_deletions": true,
+  "receipts": [
+    "Audit.lean",
+    "kernel-audit.log",
+    "SourceAudit.py",
+    "SOURCE_AUDIT.json",
+    "SOURCE_HASHES.before.json",
+    "SOURCE_HASHES.after.json",
+    "SOURCE_CHANGES.json",
+    "DEFERRED_WORK.json",
+    "ACTIVE_AREAS.json",
+    "BUILD_WARNING_INVENTORY.json"
+  ],
+  "report": {
+    "filename": "2026-10-16-codex-inactive-area-strengthening-qualified.md",
+    "sha256": "247d0c51e2ffe9ff08c34d1251774b4961a291ebfdf4eee696d555ab80029200"
+  }
+}

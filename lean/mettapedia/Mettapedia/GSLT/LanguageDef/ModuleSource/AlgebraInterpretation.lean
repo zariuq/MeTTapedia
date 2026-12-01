@@ -369,7 +369,7 @@ mutual
           congrArg some (consistent identifier (by simp [Pattern.freeFvarNames])).symm
     | constructor label arguments children =>
         have mapped := read_arguments base language assignment environment children
-          (by simpa only [Pattern.freeFvarNames] using consistent)
+          (by simpa only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap] using consistent)
         simpa only [read?, mapped, Option.map_some, applyBindings, List.map_map, Function.comp_def] using
           congrArg some (operations_classOf base language label
             (arguments.map (applyBindings environment)))

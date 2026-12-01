@@ -1,6 +1,6 @@
 import Mettapedia.GSLT.LanguageDef.ModuleSource.Printer
 import Mettapedia.OSLF.MeTTaIL.CoreLanguageDef
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.LanguageEquality
+import Mettapedia.OSLF.MeTTaIL.Syntax
 
 /-!
 # Languages as `.module` files

@@ -136,26 +136,7 @@ theorem lambda_plan_complete : lambdaPlan.complete = true := by
   simp only [GeneralExecutionAdmission.compile, snapshot,
     Mettapedia.OSLF.Binding.LambdaAuthoredFullRuleProfile.authored_language_valid,
     List.isEmpty_nil, if_true]
-  simp +decide [List.zipIdx,
-    selectedRules, selected, rootPermissions,
-    GeneralRuleBindingInference.compile?, GeneralRuleBindingInference.BindingPlan.elaborate,
-    GeneralRuleBindingInference.BindingPlan.implicitTypes,
-    Mettapedia.OSLF.Binding.LambdaAuthoredFullRuleProfile.language,
-    Mettapedia.GSLT.Examples.ScopedLamCongExecution.language,
-    Mettapedia.GSLT.Examples.ScopedLamCongExecution.betaRule,
-    Mettapedia.GSLT.Examples.ScopedLamCongExecution.lamCongRule,
-    Mettapedia.OSLF.Binding.LambdaAuthoredFullRuleProfile.appCongLRule,
-    Mettapedia.OSLF.Binding.LambdaAuthoredFullRuleProfile.appCongRRule,
-    Mettapedia.OSLF.Binding.LambdaAuthoredFullRuleProfile.appCongLSpec,
-    Mettapedia.OSLF.Binding.LambdaAuthoredFullRuleProfile.appCongRSpec,
-    Mettapedia.OSLF.Binding.LambdaAuthoredFullRuleProfile.appCongLStep,
-    Mettapedia.OSLF.Binding.LambdaAuthoredFullRuleProfile.appCongRStep,
-    GeneralEquationCanonicalTemplates.checkRule,
-    GeneralEquationCanonicalTemplates.checkBinding,
-    Pattern.freeFvarNames, GeneralPremise.rulePremisesAdmitted, GeneralPremise.premisesFlow,
-    GeneralPremise.premiseFlow, GeneralPremise.schemaValuesChecked,
-    ruleObligations]
-  exact stratification_only _
+  decide
 
 theorem letCase_plan_complete : letCasePlan.complete = true := by
   have ready : Plan.structuralReady (GeneralExecutionAdmission.compile
@@ -165,26 +146,7 @@ theorem letCase_plan_complete : letCasePlan.complete = true := by
   simp only [Plan.complete, letCasePlan, Plan.compile, Plan.refine, ready, ite_true]
   simp only [GeneralExecutionAdmission.compile, snapshot,
     AuthoredValidity.letCase_valid, List.isEmpty_nil, if_true]
-  simp +decide [List.zipIdx,
-    selectedRules, selected, rootPermissions,
-    GeneralRuleBindingInference.compile?, GeneralRuleBindingInference.BindingPlan.elaborate,
-    GeneralRuleBindingInference.BindingPlan.implicitTypes,
-    Mettapedia.OSLF.NativeTypes.Instances.LetCase.language,
-    Mettapedia.OSLF.NativeTypes.Instances.LetCase.letRule,
-    Mettapedia.OSLF.NativeTypes.Instances.LetCase.caseRule,
-    Mettapedia.OSLF.NativeTypes.Instances.LetCase.letInitialCongruence,
-    Mettapedia.OSLF.NativeTypes.Instances.LetCase.letBodyCongruence,
-    Mettapedia.OSLF.NativeTypes.Instances.LetCase.caseBodyCongruence,
-    Mettapedia.OSLF.NativeTypes.Instances.LetCase.letTerm,
-    Mettapedia.OSLF.NativeTypes.Instances.LetCase.returnValue,
-    Mettapedia.OSLF.NativeTypes.Instances.LetCase.caseTerm,
-    Mettapedia.OSLF.NativeTypes.Instances.LetCase.pair,
-    GeneralEquationCanonicalTemplates.checkRule,
-    GeneralEquationCanonicalTemplates.checkBinding,
-    Pattern.freeFvarNames, GeneralPremise.rulePremisesAdmitted, GeneralPremise.premisesFlow,
-    GeneralPremise.premiseFlow, GeneralPremise.schemaValuesChecked,
-    ruleObligations]
-  exact stratification_only _
+  decide
 
 theorem partrec_premise_free :
     ∀ rule ∈ Mettapedia.Languages.PartrecMachine.partrecMachine.rewrites, rule.premises = [] := by
@@ -213,8 +175,7 @@ theorem partrec_plan_complete : partrecPlan.complete = true := by
     GeneralRuleBindingInference.BindingPlan.implicitTypes,
     GeneralEquationCanonicalTemplates.checkRule,
     GeneralEquationCanonicalTemplates.checkBinding,
-    Pattern.freeFvarNames, GeneralPremise.rulePremisesAdmitted, GeneralPremise.premisesFlow,
-    ruleObligations]
+    Pattern.freeFvarNames, GeneralPremise.rulePremisesAdmitted, ruleObligations]
   exact stratification_only _
 
 #eval lambdaPlan.obligations

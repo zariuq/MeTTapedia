@@ -677,9 +677,9 @@ mutual
               smallEnvironment largeEnvironment sourceLeaf boundaryLeaf
               arguments
               (fun name membership => smallMem name (by
-                simpa only [Pattern.freeFvarNames] using membership))
+                simpa only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap] using membership))
               (fun name membership => largeMem name (by
-                simpa only [Pattern.freeFvarNames] using membership))))
+                simpa only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap] using membership))))
     | _, _, _, .lambda regime binder body, smallMem, largeMem => by
         simpa only [CostStaticAtomEnvironment.reify] using
           (ReflectiveContextSupport.AvailabilityTransposedRestoresTogether.AvailabilityTransposedPatternAligned.lambda
@@ -709,10 +709,10 @@ mutual
               smallEnvironment largeEnvironment sourceLeaf boundaryLeaf
               elements
               (fun name membership => smallMem name (by
-                simp only [Pattern.freeFvarNames, List.mem_append]
+                simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.mem_append]
                 exact Or.inl membership))
               (fun name membership => largeMem name (by
-                simp only [Pattern.freeFvarNames, List.mem_append]
+                simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.mem_append]
                 exact Or.inl membership))))
 
   /-- Ordered-list companion of `reifyAligned`. -/

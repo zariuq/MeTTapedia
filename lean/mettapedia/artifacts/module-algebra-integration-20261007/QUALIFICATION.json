@@ -1,0 +1,159 @@
+{
+  "subject": "Module declaration algebra integration audit and refactor",
+  "date": "2026-10-07",
+  "source": "F1R3FLY-io/mettail-rust",
+  "upstream_commit": "8c1bb3b0ef3890406e375c2c5387dc9a3cdf0439",
+  "upstream_source_hashes": {
+    "pres.rs": "045ebd8e7660e98d24e1f9adab4b30c7482a4e0d17d841e4a8db7a9344979366",
+    "UnivAlg.module": "8787199024fdc71031ff8ab9072792ec09e7f8db88a7b0c498718f8814da0b66"
+  },
+  "new_lean_modules_this_turn": 0,
+  "audited_lean_modules": 6,
+  "modified_existing_sources": [
+    "Mettapedia/GSLT/LanguageDef/ModuleAlgebra/Authoring.lean",
+    "Mettapedia/GSLT/LanguageDef/ModuleAlgebra/Controls.lean",
+    "Mettapedia/GSLT/LanguageDef/ModuleAlgebra/Gluing.lean",
+    "Mettapedia/GSLT/LanguageDef/ModuleAlgebra/Semantics.lean"
+  ],
+  "source_lines": 919,
+  "reused_interfaces": {
+    "fragment_folding": [
+      "List.foldr",
+      "List.foldr_append",
+      "List.foldr_assoc"
+    ],
+    "declaration_amalgamation": [
+      "CategoryTheory.Limits.IsPushout",
+      "CategoryTheory.Limits.Types.isPushout_of_isPullback_of_mono'",
+      "Mettapedia.GSLT.RelativePushout.isIdemPushout_of_isPushout",
+      "CategoryTheory.Limits.IsPushout.hom_ext"
+    ],
+    "operational_realization": [
+      "Mettapedia.GSLT.GSLT.StepFilter",
+      "Mettapedia.GSLT.GSLT.restrict",
+      "Mettapedia.GSLT.IndexedOperational.OperationalTranslation",
+      "Mettapedia.GSLT.IndexedOperational.OperationalRealization.ofTranslation",
+      "Mettapedia.GSLT.IndexedOperational.OperationalRealization.mapMultiStep"
+    ],
+    "declaration_evidence": [
+      "Mettapedia.GSLT.ProofRelevant.ProofRelevantGSLT",
+      "Mettapedia.GSLT.ProofRelevant.StepEvidence"
+    ],
+    "retained_prior_integrations": [
+      "CompositionalElaboration.toPartialMonoid",
+      "CompositionalLayer.toCoGSLTLayer",
+      "CompositionalLayer.product",
+      "GSLT.ContextualAdmission",
+      "Scope.carve_carve",
+      "Scope.carve_conservative_iff"
+    ]
+  },
+  "remaining_domain_specific_constructions": [
+    "Origin/label compatibility and checked finite presentation operations",
+    "Adapters selecting rule meanings and retaining declaration provenance",
+    "Computable finite mediator for compatible presentations"
+  ],
+  "excluded": [
+    "Full ordered Rust Presentation refinement",
+    ".module byte-level parser",
+    "language/2 export decoder",
+    "Global typing/dependency admission",
+    "Semantic linking between envelopes and declaration bodies",
+    "Runtime realization and performance"
+  ],
+  "checks": {
+    "joined_build_jobs": 4131,
+    "owned_warnings_as_errors": [
+      {
+        "file": "Mettapedia/GSLT/LanguageDef/ModuleAlgebra.lean",
+        "exit_code": 0
+      },
+      {
+        "file": "Mettapedia/GSLT/LanguageDef/ModuleAlgebra/Authoring.lean",
+        "exit_code": 0
+      },
+      {
+        "file": "Mettapedia/GSLT/LanguageDef/ModuleAlgebra/Controls.lean",
+        "exit_code": 0
+      },
+      {
+        "file": "Mettapedia/GSLT/LanguageDef/ModuleAlgebra/Gluing.lean",
+        "exit_code": 0
+      },
+      {
+        "file": "Mettapedia/GSLT/LanguageDef/ModuleAlgebra/Presentation.lean",
+        "exit_code": 0
+      },
+      {
+        "file": "Mettapedia/GSLT/LanguageDef/ModuleAlgebra/Semantics.lean",
+        "exit_code": 0
+      }
+    ],
+    "kernel_declarations": 243,
+    "kernel_theorems_including_generated": 150,
+    "compiler_only_names": 161,
+    "partial_declaration_allowlist": [],
+    "allowed_transitive_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "named_controls": [
+      "shared_ancestor_join",
+      "shared_ancestor_count",
+      "shared_ancestor_meet",
+      "shared_ancestor_difference",
+      "inconsistent_shared_interpretations_cannot_glue",
+      "self_sharing",
+      "identical_content_collision",
+      "divergent_shared_replacement",
+      "replacement_keeps_origin",
+      "incompatible_meet_not_commutative",
+      "difference_uses_origin",
+      "generative_rig_join",
+      "generative_rig_count",
+      "additive_replacements",
+      "incorrectly_shared_monoid_rejected",
+      "generative_same_labels_rejected",
+      "nested_authoring",
+      "conflict_rejects_document",
+      "failure_associativity",
+      "same_endpoints_distinct_origins",
+      "retained_evidence_erases_to_actual_step",
+      "component_step",
+      "other_component_step",
+      "join_has_mixed_path",
+      "compatible_join_not_conservative",
+      "reflection_on_closed_region"
+    ],
+    "source_placeholders_custom_axioms_explicit_unsafe_partial_limit_overrides": 0,
+    "frozen_transitive_local_source_and_olean_modules": 206,
+    "actual_import_closure_matches_frozen_sources": true,
+    "subject_and_evidence_drift_check": "passed"
+  },
+  "dependency_build_warnings": [
+    "Mettapedia/Logic/Institution.lean:31:0: `Institution`: universes `uModel`, `uModelHom`, `uSentence` only occur together. This usually means there is a `max` expression in the type where none of these universes appear on their own.",
+    "Mettapedia/OSLF/Framework/ConstructorFibration.lean:45:5: Ambiguous namespace `CategoryTheory`: it is interpreted as `_root_.Mettapedia.CategoryTheory` because this `open` occurs inside `namespace Mettapedia.OSLF.Framework.ConstructorFibration`, while `_root_.CategoryTheory` is silently not opened. Specify the namespace unambiguously, e.g. `_root_.Mettapedia.CategoryTheory`. The warning can sometimes also be addressed by moving the `open` outside of the surrounding `namespace`.",
+    "Mettapedia/OSLF/Framework/LanguageIndexedModalFunctor.lean:46:5: Ambiguous namespace `CategoryTheory`: it is interpreted as `_root_.Mettapedia.CategoryTheory` because this `open` occurs inside `namespace Mettapedia.OSLF.Framework.LanguageIndexedModalFunctor`, while `_root_.CategoryTheory` is silently not opened. Specify the namespace unambiguously, e.g. `_root_.Mettapedia.CategoryTheory`. The warning can sometimes also be addressed by moving the `open` outside of the surrounding `namespace`.",
+    "Mettapedia/OSLF/Framework/LanguageIndexedModalFunctor.lean:47:12: Ambiguous namespace `CategoryTheory`: it is interpreted as `_root_.Mettapedia.CategoryTheory` because this `open` occurs inside `namespace Mettapedia.OSLF.Framework.LanguageIndexedModalFunctor`, while `_root_.CategoryTheory` is silently not opened. Specify the namespace unambiguously, e.g. `_root_.Mettapedia.CategoryTheory`. The warning can sometimes also be addressed by moving the `open` outside of the surrounding `namespace`.",
+    "Mettapedia/OSLF/Framework/LanguageIndexedModalFunctor.lean:413:0: Definition `coverOfDiamondCommutation` is a proposition; use `theorem` instead of `def`",
+    "Mettapedia/OSLF/Framework/IndexedModalFunctor.lean:27:5: Ambiguous namespace `CategoryTheory`: it is interpreted as `_root_.Mettapedia.CategoryTheory` because this `open` occurs inside `namespace Mettapedia.OSLF.Framework.IndexedModalFunctor`, while `_root_.CategoryTheory` is silently not opened. Specify the namespace unambiguously, e.g. `_root_.Mettapedia.CategoryTheory`. The warning can sometimes also be addressed by moving the `open` outside of the surrounding `namespace`.",
+    "Mettapedia/OSLF/Framework/IndexedModalFunctor.lean:28:12: Ambiguous namespace `CategoryTheory`: it is interpreted as `_root_.Mettapedia.CategoryTheory` because this `open` occurs inside `namespace Mettapedia.OSLF.Framework.IndexedModalFunctor`, while `_root_.CategoryTheory` is silently not opened. Specify the namespace unambiguously, e.g. `_root_.Mettapedia.CategoryTheory`. The warning can sometimes also be addressed by moving the `open` outside of the surrounding `namespace`."
+  ],
+  "prior_qualification_sha256": "786c409cce198d2e27b31ff0d61c3dbcf7dd052bccf91c8fc0fae15e632c61e0",
+  "evidence_hashes": {
+    "Audit.lean": "a6300bcd096a274f371bc35726b07d4d214337fe2d9cad737ab75cf29ad43caa",
+    "Authoring-strict.log": "ccb6c9db6c1ef5c8f747743fe4801ae2f05a228d5cc6f013c3b61091abeed553",
+    "Controls-strict.log": "ccb6c9db6c1ef5c8f747743fe4801ae2f05a228d5cc6f013c3b61091abeed553",
+    "Gluing-strict.log": "ccb6c9db6c1ef5c8f747743fe4801ae2f05a228d5cc6f013c3b61091abeed553",
+    "ModuleAlgebra-strict.log": "ccb6c9db6c1ef5c8f747743fe4801ae2f05a228d5cc6f013c3b61091abeed553",
+    "Presentation-strict.log": "ccb6c9db6c1ef5c8f747743fe4801ae2f05a228d5cc6f013c3b61091abeed553",
+    "Semantics-strict.log": "ccb6c9db6c1ef5c8f747743fe4801ae2f05a228d5cc6f013c3b61091abeed553",
+    "axioms.log": "b6f63c23556fc16053fbd92927dff27db1fc150e4e4bb681f9c3aec7475ffa5c",
+    "build.log": "69f36a294047e913fd4528deb415ebee2f69bd31fbf4564ceeabe3db3884944f",
+    "dependency-olean-manifest.json": "a212e4adde8433384366862fbd148df967896b402cd1b811ea7852822c52c39d",
+    "dependency-source-manifest.json": "c6acee52298495b264dec2d4eee627efaba8501ffc59809c59b776cc187edf5e",
+    "source-manifest.json": "50d7276561670258f81fdc144ecd8fc0a1c1a30660e97450aab68b89ea8c86d7",
+    "strict-results.json": "828bc4dc3c8556b6004ba91787b6d324104c1c7c59b6ba6d60b3db7c56dda54e"
+  }
+}

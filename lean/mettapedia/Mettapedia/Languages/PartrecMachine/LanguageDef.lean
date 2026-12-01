@@ -216,30 +216,10 @@ theorem partrecMachine_rewrites : partrecMachine.rewrites = rewrites := rfl
 
 /-! ## Structural admission -/
 
-set_option maxHeartbeats 6000000 in
 set_option maxRecDepth 100000 in
-private theorem rewrites_validate :
-    ∀ rule ∈ partrecMachine.rewrites,
-      LanguageDef.validateRewrite partrecMachine rule = [] := by
-  intro rule membership
-  simp only [partrecMachine_rewrites, rewrites, List.mem_cons, List.mem_nil_iff,
-    or_false] at membership
-  rcases membership with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  all_goals
-    simp +decide [LanguageDef.validateRewrite, partrecMachine, LanguageDef.ofCore, terms,
-      LanguageDef.validatePatternConstructors,
-      LanguageDef.validateRulePatterns, LanguageDef.patternFvarNames,
-      LanguageDef.patternBinderNames, Pattern.constructorRefs,
-      Pattern.constructorRefsList, Pattern.freeFvarNames,
-      LanguageDef.typeNames]
-
-set_option maxHeartbeats 6000000 in
-set_option maxRecDepth 100000 in
-/-- The definition passes the structural declaration gate. -/
+/-- The definition passes the structural declaration gate, as the kernel evaluates it. -/
 theorem partrecMachine_validate_eq_nil : partrecMachine.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorAndRewrites
-  all_goals try decide +kernel
-  exact rewrites_validate
+  decide +kernel
 
 /-- No rule needs an external relation mode. -/
 theorem partrecMachine_executionFlowErrors_eq_nil :
@@ -300,14 +280,9 @@ theorem succ_on_empty_steps : Step base partrecMachine succOnEmptySource succOnE
 def withoutSuccOnEmpty : LanguageDef :=
   partrecMachine.restrictRewrites fun rule => rule.name != "SuccOnEmpty"
 
-set_option maxHeartbeats 6000000 in
 set_option maxRecDepth 100000 in
 theorem withoutSuccOnEmpty_validate_eq_nil : withoutSuccOnEmpty.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorAndRewrites
-  all_goals try decide +kernel
-  intro rule membership
-  have inMachine : rule ∈ partrecMachine.rewrites := (List.mem_filter.mp membership).1
-  exact rewrites_validate rule inMachine
+  decide +kernel
 
 theorem withoutSuccOnEmpty_stuck (target : Pattern) :
     ¬ Step base withoutSuccOnEmpty succOnEmptySource target := by

@@ -477,50 +477,50 @@ def checkDeclaredTyping (language : LanguageDef) (rule : RewriteRule) (spec : Ru
     checkDeclaredHasType language rule spec [] [] rule.right type &&
     rule.right.hasCanonicalBinderMetadata &&
     (instanceContext rule).all (fun entry => (firstOccurrence? entry.1 rule.left).isSome) &&
-    rule.left.schemaVariables.all fun name =>
+    rule.left.freeFvarNames.all fun name =>
       match firstOccurrence? name rule.left with
       | some path => bindingCheck rule spec scope name path
       | none => true
 
 mutual
   /-- A metavariable with a first occurrence is a metavariable of the pattern. -/
-  theorem mem_schemaVariables_of_firstOccurrence? (name : String) :
+  theorem mem_freeFvarNames_of_firstOccurrence? (name : String) :
       ∀ (pattern : Pattern) {path : List Nat}, firstOccurrence? name pattern = some path →
-        name ∈ pattern.schemaVariables
+        name ∈ pattern.freeFvarNames
     | .bvar _, _, found => by simp [firstOccurrence?] at found
     | .fvar other, _, found => by
         simp only [firstOccurrence?] at found
         split at found
         · rename_i same
-          simp [Pattern.schemaVariables, beq_iff_eq.mp same]
+          simp [Pattern.freeFvarNames, beq_iff_eq.mp same]
         · cases found
     | .apply _ arguments, _, found => by
         simp only [firstOccurrence?] at found
-        simpa only [Pattern.schemaVariables] using
-          mem_schemaVariablesList_of_firstOccurrenceList? name 0 arguments found
+        simpa only [Pattern.freeFvarNames] using
+          mem_freeFvarNamesList_of_firstOccurrenceList? name 0 arguments found
     | .lambda _ body, _, found => by
         simp only [firstOccurrence?, Option.map_eq_some_iff] at found
         obtain ⟨inner, innerFound, -⟩ := found
-        simpa only [Pattern.schemaVariables] using mem_schemaVariables_of_firstOccurrence? name body innerFound
+        simpa only [Pattern.freeFvarNames] using mem_freeFvarNames_of_firstOccurrence? name body innerFound
     | .multiLambda _ _ body, _, found => by
         simp only [firstOccurrence?, Option.map_eq_some_iff] at found
         obtain ⟨inner, innerFound, -⟩ := found
-        simpa only [Pattern.schemaVariables] using mem_schemaVariables_of_firstOccurrence? name body innerFound
+        simpa only [Pattern.freeFvarNames] using mem_freeFvarNames_of_firstOccurrence? name body innerFound
     | .subst body replacement, _, found => by
         simp only [firstOccurrence?] at found
-        simp only [Pattern.schemaVariables, List.mem_append]
+        simp only [Pattern.freeFvarNames, List.mem_append]
         split at found
         · rename_i inner innerFound
-          exact .inl (mem_schemaVariables_of_firstOccurrence? name body innerFound)
+          exact .inl (mem_freeFvarNames_of_firstOccurrence? name body innerFound)
         · simp only [Option.map_eq_some_iff] at found
           obtain ⟨inner, innerFound, -⟩ := found
-          exact .inr (mem_schemaVariables_of_firstOccurrence? name replacement innerFound)
+          exact .inr (mem_freeFvarNames_of_firstOccurrence? name replacement innerFound)
     | .collection _ elements rest, _, found => by
         simp only [firstOccurrence?] at found
-        simp only [Pattern.schemaVariables, List.mem_append]
+        simp only [Pattern.freeFvarNames, List.mem_append]
         split at found
         · rename_i inner innerFound
-          exact .inl (mem_schemaVariablesList_of_firstOccurrenceList? name 0 elements innerFound)
+          exact .inl (mem_freeFvarNamesList_of_firstOccurrenceList? name 0 elements innerFound)
         · cases rest with
           | none => cases found
           | some other =>
@@ -530,18 +530,18 @@ mutual
                 exact .inr (by simp [beq_iff_eq.mp same])
               · cases found
 
-  theorem mem_schemaVariablesList_of_firstOccurrenceList? (name : String) :
+  theorem mem_freeFvarNamesList_of_firstOccurrenceList? (name : String) :
       ∀ (start : Nat) (patterns : List Pattern) {path : List Nat},
         Mettapedia.OSLF.MeTTaIL.DeclaredInstantiation.firstOccurrenceList? name start patterns = some path →
-          name ∈ Pattern.schemaVariablesList patterns
+          name ∈ Pattern.freeFvarNamesList patterns
     | _, [], _, found => by simp [Mettapedia.OSLF.MeTTaIL.DeclaredInstantiation.firstOccurrenceList?] at found
     | start, pattern :: patterns, _, found => by
         simp only [Mettapedia.OSLF.MeTTaIL.DeclaredInstantiation.firstOccurrenceList?] at found
-        simp only [Pattern.schemaVariablesList, List.mem_append]
+        simp only [Pattern.freeFvarNamesList, List.mem_append]
         split at found
         · rename_i inner innerFound
-          exact .inl (mem_schemaVariables_of_firstOccurrence? name pattern innerFound)
-        · exact .inr (mem_schemaVariablesList_of_firstOccurrenceList? name (start + 1) patterns found)
+          exact .inl (mem_freeFvarNames_of_firstOccurrence? name pattern innerFound)
+        · exact .inr (mem_freeFvarNamesList_of_firstOccurrenceList? name (start + 1) patterns found)
 end
 
 /-- **A successful check is a typing against the declaration.** -/
@@ -552,7 +552,7 @@ theorem declaredTyping_of_check {language : LanguageDef} {rule : RewriteRule} {s
   obtain ⟨⟨⟨⟨leftChecked, rightChecked⟩, canonical⟩, bound⟩, binding⟩ := checked
   refine ⟨checkScopedHasType_sound leftChecked, checkDeclaredHasType_sound rightChecked, canonical,
     fun entry member => bound entry member, fun name path found => ?_⟩
-  have checkedHere := binding name (mem_schemaVariables_of_firstOccurrence? name rule.left found)
+  have checkedHere := binding name (mem_freeFvarNames_of_firstOccurrence? name rule.left found)
   rw [found] at checkedHere
   exact bindingTyped_of_check checkedHere
 

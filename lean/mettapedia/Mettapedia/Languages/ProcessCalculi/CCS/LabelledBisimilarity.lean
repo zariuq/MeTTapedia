@@ -191,7 +191,8 @@ theorem freeFvarNames_liftBVars : ∀ (pattern : Pattern) (cutoff shift : Nat),
   | hfvar name => intro _ _; simp [liftBVars, Pattern.freeFvarNames]
   | happly label arguments recurse =>
       intro cutoff shift
-      simp only [liftBVars, liftBVarsList_eq_map, Pattern.freeFvarNames, List.flatMap_map]
+      simp only [liftBVars, liftBVarsList_eq_map, Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap,
+        List.flatMap_map]
       exact List.flatMap_congr fun argument member => recurse argument member cutoff shift
   | hlambda binder body recurse =>
       intro cutoff shift
@@ -207,7 +208,8 @@ theorem freeFvarNames_liftBVars : ∀ (pattern : Pattern) (cutoff shift : Nat),
       rw [recurseBody, recurseReplacement]
   | hcollection kind elements rest recurse =>
       intro cutoff shift
-      simp only [liftBVars, liftBVarsList_eq_map, Pattern.freeFvarNames, List.flatMap_map]
+      simp only [liftBVars, liftBVarsList_eq_map, Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap,
+        List.flatMap_map]
       rw [List.flatMap_congr fun element member => recurse element member cutoff shift]
 
 /-- **A substitution's free names** are the pattern's or the assignment's. -/

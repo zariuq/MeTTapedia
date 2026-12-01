@@ -1,0 +1,62 @@
+[
+  {
+    "source": "Mettapedia/GSLT/Dedukti/Interpretation.lean",
+    "exit": 0,
+    "log": "strict-Interpretation.log",
+    "passed": true
+  },
+  {
+    "source": "Mettapedia/GSLT/Dedukti/TypingSubstitution.lean",
+    "exit": 0,
+    "log": "strict-TypingSubstitution.log",
+    "passed": true
+  },
+  {
+    "source": "Mettapedia/GSLT/LanguageDef/ModuleAlgebra/ClosedTermGluing.lean",
+    "exit": 0,
+    "log": "strict-ClosedTermGluing.log",
+    "passed": true
+  },
+  {
+    "source": "Mettapedia/GSLT/LanguageDef/ModuleAlgebra/DeduktiTranslationControls.lean",
+    "exit": 0,
+    "log": "strict-DeduktiTranslationControls.log",
+    "passed": true
+  },
+  {
+    "source": "Mettapedia/GSLT/LanguageDef/ModuleAlgebra/DeduktiModuleInterpretations.lean",
+    "exit": 0,
+    "log": "strict-DeduktiModuleInterpretations.log",
+    "passed": true
+  },
+  {
+    "source": "Mettapedia/GSLT/Dedukti/TypedPresentation.lean",
+    "exit": 0,
+    "log": "strict-TypedPresentation.log",
+    "passed": true
+  },
+  {
+    "source": "Mettapedia/GSLT/Dedukti/LanguageDefExamples.lean",
+    "exit": 0,
+    "log": "strict-LanguageDefExamples.log",
+    "passed": true
+  },
+  {
+    "source": "Mettapedia/GSLT/LanguageDef/ModuleAlgebra/UpstreamTheoryQuotation.lean",
+    "exit": 0,
+    "log": "strict-UpstreamTheoryQuotation.log",
+    "passed": true
+  },
+  {
+    "source": "Mettapedia/GSLT/LanguageDef/ModuleAlgebra/UpstreamTheoryQuotationControls.lean",
+    "exit": 0,
+    "log": "strict-UpstreamTheoryQuotationControls.log",
+    "passed": true
+  },
+  {
+    "source": "artifacts/dedukti-translation-foundation-20261008/Audit.lean",
+    "exit": 0,
+    "log": "strict-axioms.log",
+    "passed": true
+  }
+]

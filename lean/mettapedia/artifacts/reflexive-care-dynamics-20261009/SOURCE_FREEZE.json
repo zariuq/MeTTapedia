@@ -1,0 +1,27 @@
+{
+  "modules": [
+    "Mettapedia.Cybernetics.ReflexiveValence",
+    "Mettapedia.Cybernetics.FeedbackDynamics",
+    "Mettapedia.Cybernetics.ReflexiveValenceDynamics",
+    "Mettapedia.Cybernetics.IntentionCoherence",
+    "Mettapedia.Ethics.RecipientCenteredCare",
+    "Mettapedia.Ethics.CareScopeDynamics",
+    "Mettapedia.CognitiveArchitecture.Consciousness.Valence",
+    "Mettapedia.CognitiveArchitecture.Consciousness.TraceAndImplementation"
+  ],
+  "source_sha256": {
+    "Mettapedia/Cybernetics/ReflexiveValence.lean": "c6235bb38649cda33e177720040f61f37a182ca0d1291879388a3de81cbc364a",
+    "Mettapedia/Cybernetics/FeedbackDynamics.lean": "0f09f4ffb5175f2cae743f4f0a62a1148a0febc516595666650ead7530d2df15",
+    "Mettapedia/Cybernetics/ReflexiveValenceDynamics.lean": "e27d117580224a876e4f0bf86403d6089494941ecef6f1b90af674ac646f88a5",
+    "Mettapedia/Cybernetics/IntentionCoherence.lean": "712c70291275d9759c9f2d8e5a14a9a21a3515787654b88e76fe3f53d50b1320",
+    "Mettapedia/Ethics/RecipientCenteredCare.lean": "e4b3f8eac8f0019eb6e1db8dc648ca3071c524bb1866085e7ade7a70571eab94",
+    "Mettapedia/Ethics/CareScopeDynamics.lean": "6541dce83f255538faa6991b2bd951e9909e361d3f5e4f91ac5a164e3d7118ac",
+    "Mettapedia/CognitiveArchitecture/Consciousness/Valence.lean": "1c6198f07ff3c52a564e2baf94167f396d0729b349ba072959f91ab8f17e17d9",
+    "Mettapedia/CognitiveArchitecture/Consciousness/TraceAndImplementation.lean": "6d357942d1e2dc4ebbfb94a07db224b8d95f4a135ce8a80c5f36ca4cf4fc214f",
+    "Mettapedia/Cybernetics.lean": "70fd70be200b6cc36a8d166aa0d6f7328bd00bb161dd5d5ab218e592ac1a7415",
+    "Mettapedia/Ethics.lean": "2381abec9a48b6bb70f39dec3fd822d7811fb03e1351dc2026dbe3788ec28c39",
+    "Mettapedia/Cybernetics/README.md": "b8a29d8404d0957fe5f2a58204af2ef0c669aac31669d884588d6808a19229b8",
+    "Mettapedia/Ethics/README.md": "f9831e3880646849d94437a06e4f49e1e29b6f29a196e147e5063af1a8750687",
+    "Mettapedia/CognitiveArchitecture/README.md": "a44f83bd8a9279ad1466d64f1447f333db7b7d281c2cddd60b58542f2b8d1f7a"
+  }
+}

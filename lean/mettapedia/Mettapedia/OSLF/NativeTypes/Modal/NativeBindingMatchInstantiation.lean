@@ -45,7 +45,8 @@ mutual
         rename_i label patterns targets
         obtain ⟨results, instantiated, erased⟩ := arguments_reconstructs (operation := operation) arguments shape extension
         exact ⟨.apply label results, by simp only [instantiateWith?, instantiated]; rfl,
-          by simpa only [Pattern.eraseBinderMetadata] using congrArg (Pattern.apply label) erased⟩
+          by simpa only [Pattern.eraseBinderMetadata, Pattern.eraseBinderMetadataList_eq_map] using
+            congrArg (Pattern.apply label) erased⟩
     | binder body =>
         rename_i display actualDisplay pattern target
         obtain ⟨result, instantiated, erased⟩ := matching_reconstructs (operation := operation) body shape extension

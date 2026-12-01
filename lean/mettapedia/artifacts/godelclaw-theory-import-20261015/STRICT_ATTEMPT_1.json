@@ -1,0 +1,50 @@
+[
+  {
+    "path": "Mettapedia/Algorithms/Retrieval.lean",
+    "exit_code": 0,
+    "seconds": 1.845,
+    "log": "strict-Mettapedia_Algorithms_Retrieval.lean.log"
+  },
+  {
+    "path": "Mettapedia/Algorithms/Retrieval/Audit.lean",
+    "exit_code": 0,
+    "seconds": 1.718,
+    "log": "strict-Mettapedia_Algorithms_Retrieval_Audit.lean.log"
+  },
+  {
+    "path": "Mettapedia/Algorithms/Retrieval/NativeTensorRetrieval.lean",
+    "exit_code": 0,
+    "seconds": 1.424,
+    "log": "strict-Mettapedia_Algorithms_Retrieval_NativeTensorRetrieval.lean.log"
+  },
+  {
+    "path": "Mettapedia/Algorithms/Retrieval/RetrievalContract.lean",
+    "exit_code": 0,
+    "seconds": 1.785,
+    "log": "strict-Mettapedia_Algorithms_Retrieval_RetrievalContract.lean.log"
+  },
+  {
+    "path": "Mettapedia/Algorithms/Retrieval/SelectorContract.lean",
+    "exit_code": 0,
+    "seconds": 1.416,
+    "log": "strict-Mettapedia_Algorithms_Retrieval_SelectorContract.lean.log"
+  },
+  {
+    "path": "Mettapedia/Algorithms/Retrieval/TopKSelection.lean",
+    "exit_code": 0,
+    "seconds": 1.871,
+    "log": "strict-Mettapedia_Algorithms_Retrieval_TopKSelection.lean.log"
+  },
+  {
+    "path": "Mettapedia/CognitiveArchitecture/Attention.lean",
+    "exit_code": 0,
+    "seconds": 2.072,
+    "log": "strict-Mettapedia_CognitiveArchitecture_Attention.lean.log"
+  },
+  {
+    "path": "Mettapedia/CognitiveArchitecture/Attention/Audit.lean",
+    "exit_code": 1,
+    "seconds": 0.736,
+    "log": "strict-Mettapedia_CognitiveArchitecture_Attention_Audit.lean.log"
+  }
+]

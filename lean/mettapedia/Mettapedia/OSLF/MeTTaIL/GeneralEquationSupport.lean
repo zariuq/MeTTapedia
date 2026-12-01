@@ -40,7 +40,7 @@ theorem support_substitute_variables (assignment : ContextSubstitution.Assignmen
   | hfvar name => simp only [ContextSubstitution.substitute]; simp
   | happly label arguments ih =>
     simp only [ContextSubstitution.substitute, ContextSubstitution.substituteList_eq_map,
-      constructors, Pattern.freeFvarNames, arities]
+      constructors, Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, arities]
     rw [flatMap_map_eq _ constructors arguments (by intro pattern member; exact (ih pattern member assignment onlyVariables).1),
       flatMap_map_eq _ Pattern.freeFvarNames arguments (by intro pattern member; exact (ih pattern member assignment onlyVariables).2.1),
       flatMap_map_eq _ arities arguments (by intro pattern member; exact (ih pattern member assignment onlyVariables).2.2)]
@@ -61,7 +61,7 @@ theorem support_substitute_variables (assignment : ContextSubstitution.Assignmen
     simp
   | hcollection kind elements rest ih =>
     simp only [ContextSubstitution.substitute, ContextSubstitution.substituteList_eq_map,
-      constructors, Pattern.freeFvarNames, arities]
+      constructors, Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, arities]
     rw [flatMap_map_eq _ constructors elements (by intro pattern member; exact (ih pattern member assignment onlyVariables).1),
       flatMap_map_eq _ Pattern.freeFvarNames elements (by intro pattern member; exact (ih pattern member assignment onlyVariables).2.1),
       flatMap_map_eq _ arities elements (by intro pattern member; exact (ih pattern member assignment onlyVariables).2.2)]
@@ -100,7 +100,7 @@ theorem supported_apply (alphabet : Alphabet) (label : String) (arguments : List
     · obtain ⟨child, member, contains⟩ := List.mem_flatMap.mp childOccurrence
       exact (children child member).1 constructor contains
   · intro name occurs
-    simp only [Pattern.freeFvarNames] at occurs
+    simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap] at occurs
     obtain ⟨child, member, contains⟩ := List.mem_flatMap.mp occurs
     exact (children child member).2.1 name contains
   · intro arity occurs
@@ -117,7 +117,8 @@ theorem supported_collection (alphabet : Alphabet) (kind : CollType) (elements :
     obtain ⟨child, member, contains⟩ := List.mem_flatMap.mp occurs
     exact (children child member).1 constructor contains
   · intro name occurs
-    simp only [Pattern.freeFvarNames, Option.toList_none, List.append_nil] at occurs
+    simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, Option.toList_none,
+      List.append_nil] at occurs
     obtain ⟨child, member, contains⟩ := List.mem_flatMap.mp occurs
     exact (children child member).2.1 name contains
   · intro arity occurs
@@ -132,7 +133,8 @@ theorem supported_argument (alphabet : Alphabet) (label : String) (arguments : L
   · intro constructor occurs
     exact support.1 constructor (by simp only [constructors, List.mem_cons, List.mem_flatMap]; exact Or.inr ⟨argument, member, occurs⟩)
   · intro name occurs
-    exact support.2.1 name (by simp only [Pattern.freeFvarNames, List.mem_flatMap]; exact ⟨argument, member, occurs⟩)
+    exact support.2.1 name (by simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap,
+                                 List.mem_flatMap]; exact ⟨argument, member, occurs⟩)
   · intro arity occurs
     exact support.2.2 arity (by simp only [arities, List.mem_flatMap]; exact ⟨argument, member, occurs⟩)
 
@@ -143,7 +145,8 @@ theorem supported_element (alphabet : Alphabet) (kind : CollType) (elements : Li
   · intro constructor occurs
     exact support.1 constructor (by simp only [constructors, List.mem_flatMap]; exact ⟨element, member, occurs⟩)
   · intro name occurs
-    exact support.2.1 name (by simp only [Pattern.freeFvarNames, List.mem_append, List.mem_flatMap]; exact Or.inl ⟨element, member, occurs⟩)
+    exact support.2.1 name (by simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.mem_append,
+                                 List.mem_flatMap]; exact Or.inl ⟨element, member, occurs⟩)
   · intro arity occurs
     exact support.2.2 arity (by simp only [arities, List.mem_flatMap]; exact ⟨element, member, occurs⟩)
 

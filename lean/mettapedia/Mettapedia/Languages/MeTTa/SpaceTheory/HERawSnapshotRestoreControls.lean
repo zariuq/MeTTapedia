@@ -16,7 +16,7 @@ open Mettapedia.Languages.MeTTa.HE
 open Mettapedia.Languages.MeTTa.OSLFCore (GroundedValue)
 open Spec.Eval.Entry (Value)
 open RawBindingSnapshots (capture handle pair)
-open RawBindingReconciliation (Edit Profile Request evaluate mergeEdits newlyAssigned structural)
+open RawBindingReconciliation (Edit Profile Request evaluate mergeEdits newlyAssigned structural looping)
 open RawBindingScopeExit (Frame names graph)
 
 private def heldLeaf : Value := .expression .held [.symbol "Leaf"]

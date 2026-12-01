@@ -1,0 +1,236 @@
+{
+  "schema": 1,
+  "date": "2026-10-02",
+  "engine": "codex",
+  "scope": "Historical Chaitin Lisp: streaming semantics and row/move procedure comparisons",
+  "toolchain": "leanprover/lean4:v4.33.1",
+  "warnings_as_errors": true,
+  "raised_heartbeat_limits": false,
+  "raised_recursion_limits": false,
+  "qualified_modules": [
+    {
+      "module": "Mettapedia/Computability/StreamingInput.lean",
+      "source_sha256": "c4c27292ad0a6cc06f6b9ecc8928be4d0cf1617f7840591a42ae4def0e2b2e27",
+      "artifact_sha256": "68f75e762767716635b9d580ac40ada40f95ec702019110dec85bf1241ee0036",
+      "exit": 0,
+      "seconds": 1.345,
+      "process_peak_rss_kib": 1502424,
+      "charged_peak_bytes": 299847680,
+      "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n"
+    },
+    {
+      "module": "Mettapedia/Computability/StreamingComposition.lean",
+      "source_sha256": "4a9f69e74a6cf4c5cd292c2339b615e3b5feccab09ef7545075eb7f28e95a382",
+      "artifact_sha256": "cf9b55d975da28daf1d538b00d710b3d203fa42c42f5b50e4de7828f5d6b514c",
+      "exit": 0,
+      "seconds": 1.336,
+      "process_peak_rss_kib": 1490008,
+      "charged_peak_bytes": 290385920,
+      "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n"
+    },
+    {
+      "module": "Mettapedia/Languages/Chaitin/Syntax.lean",
+      "source_sha256": "58704932d99ad301e1fb9c0c7f0db33882ec13c6ec77a03d081276f2d313de8f",
+      "artifact_sha256": "af347588448060a042aaa1cea70c5c842ca61ff9619a7f1a56f712530e2b6b04",
+      "exit": 0,
+      "seconds": 0.944,
+      "process_peak_rss_kib": 842432,
+      "charged_peak_bytes": 190611456,
+      "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n"
+    },
+    {
+      "module": "Mettapedia/Languages/Chaitin/Expressions.lean",
+      "source_sha256": "e0742381e89f3d30e3ad59113d4cf3aeb872e9ab5a5e4c90e63ad1091073c157",
+      "artifact_sha256": "c8904b16668e625e3b86b12f5ef979be64ab9de825fd80a1d291508bad5a9d1a",
+      "exit": 0,
+      "seconds": 0.633,
+      "process_peak_rss_kib": 843916,
+      "charged_peak_bytes": 193949696,
+      "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n"
+    },
+    {
+      "module": "Mettapedia/Languages/Chaitin/Reader.lean",
+      "source_sha256": "58d7ee22d97d7634d19dc43a28b7048ff2661ebf76e328aa4a2e6262434ca977",
+      "artifact_sha256": "ada2c317bec2e2044056476b6ffcfe8f394dead26985422c3ac4859d0c90210f",
+      "exit": 0,
+      "seconds": 1.341,
+      "process_peak_rss_kib": 1035856,
+      "charged_peak_bytes": 264167424,
+      "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n"
+    },
+    {
+      "module": "Mettapedia/Languages/Chaitin/Frontend.lean",
+      "source_sha256": "b25bdbdf8f86291f97fb5c5cc73314811a030c08e96397b97ff2218d728a9261",
+      "artifact_sha256": "7b426cbc7e702fff1039389f24b9a021510f44d78b1fb8f0cd8abac2758902d1",
+      "exit": 0,
+      "seconds": 2.975,
+      "process_peak_rss_kib": 1087404,
+      "charged_peak_bytes": 325750784,
+      "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n"
+    },
+    {
+      "module": "Mettapedia/Languages/Chaitin/Evaluator.lean",
+      "source_sha256": "e5e59ce266dddf84206c7528b9335c0bbc58d84d547558cfa24ead5195238de0",
+      "artifact_sha256": "fb8110f1424cb93618d789b283e2d980630a95ff96c451b4029c42708dcf550c",
+      "exit": 0,
+      "seconds": 1.6,
+      "process_peak_rss_kib": 1728712,
+      "charged_peak_bytes": 342822912,
+      "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n"
+    },
+    {
+      "module": "Mettapedia/Languages/Chaitin/RuntimeControls.lean",
+      "source_sha256": "79d0ba6f41c62711775a66e002fbfa9695cd086761a7707f86470b6da431c247",
+      "artifact_sha256": "1499671a966fc8ee147377274449c02943dcbaf22126705e135c34a3b70ef16e",
+      "exit": 0,
+      "seconds": 1.942,
+      "process_peak_rss_kib": 1706056,
+      "charged_peak_bytes": 314523648,
+      "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n"
+    },
+    {
+      "module": "Mettapedia/Languages/Chaitin/PureEvaluation.lean",
+      "source_sha256": "d4771a39cc120203c4e10f0e33097e2239a81aa9a488a0c20253a007cc72c0f1",
+      "artifact_sha256": "5ebed0eac72466f24dc5320e98dde76acc3c23eaeabb7f876b751b9bc5d21814",
+      "exit": 0,
+      "seconds": 3.14,
+      "process_peak_rss_kib": 1712464,
+      "charged_peak_bytes": 305717248,
+      "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n"
+    },
+    {
+      "module": "Mettapedia/Languages/Chaitin/EvaluationLaws.lean",
+      "source_sha256": "9b17f770c7d358482fdd9c6fef2b283b8f3e9d5a82acae2304dbcf36aff779ac",
+      "artifact_sha256": "1214ae7ec103d850e0b5f299ebb0eebf11a536da2238640ccf061753f164d046",
+      "exit": 0,
+      "seconds": 1.079,
+      "process_peak_rss_kib": 1695844,
+      "charged_peak_bytes": 305639424,
+      "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n"
+    },
+    {
+      "module": "Mettapedia/Languages/Chaitin/ExpressionLaws.lean",
+      "source_sha256": "27ebfaf5bb71d4f1d4e598d373b2ee3c835de6f62240eb1afb1fb52454a0f2e9",
+      "artifact_sha256": "2a8ceb7c3f084126a3384ce79e9b078f9adfbfd5ce79adfdbc723fce360c30cd",
+      "exit": 0,
+      "seconds": 1.309,
+      "process_peak_rss_kib": 1699724,
+      "charged_peak_bytes": 310964224,
+      "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n"
+    },
+    {
+      "module": "Mettapedia/Languages/Chaitin/EnvironmentLaws.lean",
+      "source_sha256": "ee32fc9820b36332f99db35420446c723c9856c8b916e2359b2906ebb57b7be9",
+      "artifact_sha256": "79db8acf6bc74a5c7f2051396f58ba23aac71934ac2a1e27dc608d5f10b176dd",
+      "exit": 0,
+      "seconds": 0.719,
+      "process_peak_rss_kib": 843880,
+      "charged_peak_bytes": 197525504,
+      "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n"
+    },
+    {
+      "module": "Mettapedia/Languages/Chaitin/TuringPrograms.lean",
+      "source_sha256": "296af24a57806775c30f187d70d0611a2ec9c68aaf8726249645a9e717f4b815",
+      "artifact_sha256": "b53b32ea78a4778934a659702726dcab180968a4be2f5553561264bec88d4aa0",
+      "exit": 0,
+      "seconds": 2.476,
+      "process_peak_rss_kib": 4089740,
+      "charged_peak_bytes": 534327296,
+      "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n"
+    },
+    {
+      "module": "Mettapedia/Languages/Chaitin/RowSearch.lean",
+      "source_sha256": "87fb5d9f9dc351b875625d96589d5e26841ea3083a97d3fd5991243c41045d7b",
+      "artifact_sha256": "003c48086ad6941535a16ea08e757763713a354d3f52a895eb2bab6a5a0cf7a5",
+      "exit": 0,
+      "seconds": 2.292,
+      "process_peak_rss_kib": 4094952,
+      "charged_peak_bytes": 535523328,
+      "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n"
+    },
+    {
+      "module": "Mettapedia/Languages/Chaitin/TransitionEvaluation.lean",
+      "source_sha256": "134015fc3644013030cc01bd86a1d6e206ed75791d164c5165387d4902661d91",
+      "artifact_sha256": "c09717189089d503cf7ac960fdfbb010a1fcbcf7f987eb5420eb6176ee3b1a3d",
+      "exit": 0,
+      "seconds": 2.252,
+      "process_peak_rss_kib": 4090228,
+      "charged_peak_bytes": 530575360,
+      "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n"
+    },
+    {
+      "module": "Mettapedia/Languages/Chaitin/ProgramInput.lean",
+      "source_sha256": "f684bcd158f0359afdb15e14d824e791e7320643dd21f0c812c4758305697e06",
+      "artifact_sha256": "913569a738e8356181c51da4176185337b836a26319f3c2626eb1ead5ceb3f05",
+      "exit": 0,
+      "seconds": 1.972,
+      "process_peak_rss_kib": 1707920,
+      "charged_peak_bytes": 318066688,
+      "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n"
+    },
+    {
+      "module": "Mettapedia/Languages/Chaitin/ProgramMass.lean",
+      "source_sha256": "c2836340f7a02de388fdb8cb87c3a5f4952b4096878498fe2d1acc3c4c50e349",
+      "artifact_sha256": "46178111e671d7971d12d24bd2bc8c49756010fdfb9b8f43a0953bcb201b543c",
+      "exit": 0,
+      "seconds": 1.81,
+      "process_peak_rss_kib": 2905496,
+      "charged_peak_bytes": 396083200,
+      "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n"
+    },
+    {
+      "module": "Mettapedia/Languages/Chaitin.lean",
+      "source_sha256": "05f83759d79e4e2925be8bb26bd673f9e8e0f9e480fa89b252054dc54731316d",
+      "artifact_sha256": "fb3cd914213c37aa4361e889ba990125e04ec3c704c1714c897c7c77c270978f",
+      "exit": 0,
+      "seconds": 2.116,
+      "process_peak_rss_kib": 4056824,
+      "charged_peak_bytes": 517095424,
+      "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n"
+    }
+  ],
+  "axiom_audit": {
+    "declarations": 1571,
+    "includes_private_and_generated": true,
+    "per_module": {
+      "Mettapedia/Computability/StreamingInput.lean": 113,
+      "Mettapedia/Computability/StreamingComposition.lean": 38,
+      "Mettapedia/Languages/Chaitin/Syntax.lean": 132,
+      "Mettapedia/Languages/Chaitin/Expressions.lean": 18,
+      "Mettapedia/Languages/Chaitin/Reader.lean": 143,
+      "Mettapedia/Languages/Chaitin/Frontend.lean": 353,
+      "Mettapedia/Languages/Chaitin/Evaluator.lean": 304,
+      "Mettapedia/Languages/Chaitin/RuntimeControls.lean": 24,
+      "Mettapedia/Languages/Chaitin/PureEvaluation.lean": 141,
+      "Mettapedia/Languages/Chaitin/EvaluationLaws.lean": 12,
+      "Mettapedia/Languages/Chaitin/ExpressionLaws.lean": 14,
+      "Mettapedia/Languages/Chaitin/EnvironmentLaws.lean": 35,
+      "Mettapedia/Languages/Chaitin/TuringPrograms.lean": 124,
+      "Mettapedia/Languages/Chaitin/RowSearch.lean": 34,
+      "Mettapedia/Languages/Chaitin/TransitionEvaluation.lean": 29,
+      "Mettapedia/Languages/Chaitin/ProgramInput.lean": 50,
+      "Mettapedia/Languages/Chaitin/ProgramMass.lean": 7
+    },
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "seconds": 32.44
+  },
+  "scan": {
+    "sorry": 0,
+    "admit": 0,
+    "native_decide": 0,
+    "custom_axiom": 0,
+    "wanted": 0
+  },
+  "remaining": [
+    "Recursive interpreter adequacy and reflection",
+    "Printable historical-word and reader roundtrip contract",
+    "Effective Lisp universality and output decoding",
+    "Fixed-prefix composition and computational universality",
+    "Authored LanguageDef and generated-logic comparison",
+    "Independent historical/semantic review"
+  ]
+}

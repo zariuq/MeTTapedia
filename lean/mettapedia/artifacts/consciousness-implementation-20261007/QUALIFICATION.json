@@ -1,0 +1,38 @@
+{
+  "date": "2026-10-07",
+  "agent": "Oruzi / codex",
+  "tmux": "main:0 Co-HS",
+  "toolchain": "leanprover/lean4:v4.33.1",
+  "source_basis": "public literature only; no private manuscript content incorporated",
+  "entry_module": "Mettapedia.CognitiveArchitecture.Consciousness.TraceAndImplementation",
+  "targeted_lake_build_jobs": 3107,
+  "warnings_as_errors": "passed for all three new modules",
+  "kernel_declarations_audited_transitively": 56,
+  "kernel_theorems_including_generated": 28,
+  "compiler_only_names_not_counted_as_proofs": 28,
+  "axiom_dependencies": [
+    "Quot.sound",
+    "propext"
+  ],
+  "new_axioms": 0,
+  "proof_placeholders": 0,
+  "source_sha256": {
+    "Mettapedia/GSLT/Core/PredicateInvariance.lean": "0a4786841759390eae0525d4326e5371fb8d9dc43aabb97859cf256a9cd85367",
+    "Mettapedia/GSLT/Core/ImplementationRecoding.lean": "ed4e3a9a3b8b823361e434572d80ed21288a358660fe113ccf40250810c7232c",
+    "Mettapedia/CognitiveArchitecture/Consciousness/TraceAndImplementation.lean": "656d62c36b4bce2a67f6b99f5792870d132255670756b297fa5986f056d0574e"
+  },
+  "evidence_sha256": {
+    "build.log": "7eecf34cdc4f6fb292b6a9690e0e2491e8a97e20d00e0789826237ccd39cd98b",
+    "predicate-check.log": "940d8d2bdc9a97989645b87c0e20a1d8559bd048af0da126db6116b6bff1b408",
+    "recoding-check.log": "4e943be40afefe4d4d572214c13672af9446dad11e5f61980a4e4311df886ada",
+    "comparison-check.log": "6501fd83efb0cb43e8032035dd81ad923537b9da604d4a5370f8588835f7be6d",
+    "axioms.log": "46bc48fca866c4165c3cec19126a4b1a1f8cbda721b2a9ee42550614f45535c8",
+    "Audit.lean": "aedde8d44026898183af818be2f4c2ad889c050409082ea6a3e6d89b1b4236e3"
+  },
+  "limits": [
+    "abstract models do not establish physical adequacy or consciousness",
+    "not the full Olympia machine construction or complete Chalmers CSA implementation account",
+    "targeted dependency build, not a whole-repository build",
+    "root umbrella file was not changed"
+  ]
+}

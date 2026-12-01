@@ -71,7 +71,8 @@ theorem atom_provides (pools : Join.Pools) (position : Nat) (source : Mettapedia
     obtain ⟨index,atArgument⟩ := List.mem_iff_getElem?.mp present
     exact List.mem_flatMap.mpr ⟨(argument,index),List.mk_mem_zipIdx_iff_getElem?.mpr atArgument,used⟩
   have actual := provided name sourceNames
-  simp only [Pattern.freeFvarNames,List.flatMap_cons,List.flatMap_nil,List.append_nil,Join.vector,Option.toList_none] at *
+  simp only [Pattern.freeFvarNames,Pattern.freeFvarNamesList_eq_flatMap,List.flatMap_cons,List.flatMap_nil,
+    List.append_nil,Join.vector,Option.toList_none] at *
   exact List.mem_append_right _ actual
 
 theorem output_variables (pools : Join.Pools) (position : Nat) (source : Mettapedia.Languages.Datalog.Atom)
@@ -86,8 +87,8 @@ theorem request_pools (pools : Join.Pools) (assignment : ScopedRuleMatching.Assi
     (bound : GeneralPremise.BoundNames assignment (RequestInstances.schema pools).freeFvarNames) :
     PoolsBound pools assignment := by
   simpa only [PoolsBound,RequestInstances.schema,Join.poolPattern,Join.vector,Pattern.freeFvarNames,
-    List.flatMap_cons,List.flatMap_nil,List.flatMap_map,Function.comp_def,List.flatMap_singleton',
-    Option.toList_none,List.append_nil] using bound
+    Pattern.freeFvarNamesList_eq_flatMap,List.flatMap_cons,List.flatMap_nil,List.flatMap_map,Function.comp_def,
+    List.flatMap_singleton',Option.toList_none,List.append_nil] using bound
 
 theorem argument_bound (pools : Join.Pools) (position index : Nat) (argument : Argument)
     (code : Pattern) (compiled : Join.argument? pools position index argument = some code)
@@ -175,7 +176,8 @@ theorem atom_bound (pools : Join.Pools) (position : Nat) (source : Mettapedia.La
     simpa only [List.flatMap_map,Function.comp_def,Atom.variables] using mapped
   have argumentBound := arguments_bound pools position source.arguments.zipIdx arguments (mapM_relation _ _ _ argsCompiled)
     (fun entry member => named entry.1 (List.fst_mem_of_mem_zipIdx member)) assignment poolsBound (variableNames ▸ variablesBound)
-  simpa only [Pattern.freeFvarNames,List.flatMap_cons,List.flatMap_nil,List.append_nil,Join.vector,Option.toList_none] using
+  simpa only [Pattern.freeFvarNames,Pattern.freeFvarNamesList_eq_flatMap,List.flatMap_cons,List.flatMap_nil,
+    List.append_nil,Join.vector,Option.toList_none] using
     relationBound.append argumentBound
 
 theorem head_bound (pools : Join.Pools) (clause : Clause) (restricted : clause.RangeRestricted)

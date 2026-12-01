@@ -1,0 +1,317 @@
+{
+  "slice": "core",
+  "binary": {
+    "name": "cetta",
+    "version": [
+      "cetta 1.5.0-dev (python)"
+    ],
+    "revision": "43ea5908ab68a52e37b6260a6b98df65fca5c504",
+    "tracked_changes": 314
+  },
+  "timeout_seconds": 60.0,
+  "memory_mb": 4096,
+  "agree": 30,
+  "total": 30,
+  "tests": [
+    {
+      "index": 1,
+      "lean_source": "List.map (fun x => x + 1) [1, 2, 3]",
+      "lean_value": "[2, 3, 4]",
+      "expected": "((List.cons 2 (List.cons 3 (List.cons 4 List.nil))))",
+      "answer": "((List.cons 2 (List.cons 3 (List.cons 4 List.nil))))",
+      "status": "agree",
+      "seconds": 0.005,
+      "detail": ""
+    },
+    {
+      "index": 2,
+      "lean_source": "List.foldl (fun a b => a + b) 0 [1, 2, 3, 4]",
+      "lean_value": "10",
+      "expected": "(10)",
+      "answer": "(10)",
+      "status": "agree",
+      "seconds": 0.004,
+      "detail": ""
+    },
+    {
+      "index": 3,
+      "lean_source": "List.foldr (fun a b => a :: a :: b) [] [1, 2]",
+      "lean_value": "[1, 1, 2, 2]",
+      "expected": "((List.cons 1 (List.cons 1 (List.cons 2 (List.cons 2 List.nil)))))",
+      "answer": "((List.cons 1 (List.cons 1 (List.cons 2 (List.cons 2 List.nil)))))",
+      "status": "agree",
+      "seconds": 0.004,
+      "detail": ""
+    },
+    {
+      "index": 4,
+      "lean_source": "List.reverse [1, 2, 3, 4]",
+      "lean_value": "[4, 3, 2, 1]",
+      "expected": "((List.cons 4 (List.cons 3 (List.cons 2 (List.cons 1 List.nil)))))",
+      "answer": "((List.cons 4 (List.cons 3 (List.cons 2 (List.cons 1 List.nil)))))",
+      "status": "agree",
+      "seconds": 0.004,
+      "detail": ""
+    },
+    {
+      "index": 5,
+      "lean_source": "[1, 2] ++ [3, 4]",
+      "lean_value": "[1, 2, 3, 4]",
+      "expected": "((List.cons 1 (List.cons 2 (List.cons 3 (List.cons 4 List.nil)))))",
+      "answer": "((List.cons 1 (List.cons 2 (List.cons 3 (List.cons 4 List.nil)))))",
+      "status": "agree",
+      "seconds": 0.004,
+      "detail": ""
+    },
+    {
+      "index": 6,
+      "lean_source": "List.length [5, 6, 7]",
+      "lean_value": "3",
+      "expected": "(3)",
+      "answer": "(3)",
+      "status": "agree",
+      "seconds": 0.004,
+      "detail": ""
+    },
+    {
+      "index": 7,
+      "lean_source": "List.filter (fun x => x % 2 == 0) (List.range 10)",
+      "lean_value": "[0, 2, 4, 6, 8]",
+      "expected": "((List.cons 0 (List.cons 2 (List.cons 4 (List.cons 6 (List.cons 8 List.nil))))))",
+      "answer": "((List.cons 0 (List.cons 2 (List.cons 4 (List.cons 6 (List.cons 8 List.nil))))))",
+      "status": "agree",
+      "seconds": 0.004,
+      "detail": ""
+    },
+    {
+      "index": 8,
+      "lean_source": "List.zip [1, 2, 3] [true, false, true]",
+      "lean_value": "[(1, true), (2, false), (3, true)]",
+      "expected": "((List.cons (Prod.mk 1 true) (List.cons (Prod.mk 2 false) (List.cons (Prod.mk 3 true) List.nil))))",
+      "answer": "((List.cons (Prod.mk 1 true) (List.cons (Prod.mk 2 false) (List.cons (Prod.mk 3 true) List.nil))))",
+      "status": "agree",
+      "seconds": 0.004,
+      "detail": ""
+    },
+    {
+      "index": 9,
+      "lean_source": "List.sum [1, 2, 3, 4, 5]",
+      "lean_value": "15",
+      "expected": "(15)",
+      "answer": "(15)",
+      "status": "agree",
+      "seconds": 0.004,
+      "detail": ""
+    },
+    {
+      "index": 10,
+      "lean_source": "List.mergeSort [5, 3, 8, 1, 9, 2, 7] (fun a b => decide (a \u2264 b))",
+      "lean_value": "[1, 2, 3, 5, 7, 8, 9]",
+      "expected": "((List.cons 1 (List.cons 2 (List.cons 3 (List.cons 5 (List.cons 7 (List.cons 8 (List.cons 9 List.nil))))))))",
+      "answer": "((List.cons 1 (List.cons 2 (List.cons 3 (List.cons 5 (List.cons 7 (List.cons 8 (List.cons 9 List.nil))))))))",
+      "status": "agree",
+      "seconds": 0.005,
+      "detail": ""
+    },
+    {
+      "index": 11,
+      "lean_source": "List.max? [3, 7, 2]",
+      "lean_value": "some 7",
+      "expected": "((Option.some 7))",
+      "answer": "((Option.some 7))",
+      "status": "agree",
+      "seconds": 0.004,
+      "detail": ""
+    },
+    {
+      "index": 12,
+      "lean_source": "Option.map (fun x => x * 2) (some 21)",
+      "lean_value": "some 42",
+      "expected": "((Option.some 42))",
+      "answer": "((Option.some 42))",
+      "status": "agree",
+      "seconds": 0.003,
+      "detail": ""
+    },
+    {
+      "index": 13,
+      "lean_source": "Option.bind (some 3) (fun x => if x > 2 then some (x + 1) else none)",
+      "lean_value": "some 4",
+      "expected": "((Option.some 4))",
+      "answer": "((Option.some 4))",
+      "status": "agree",
+      "seconds": 0.004,
+      "detail": ""
+    },
+    {
+      "index": 14,
+      "lean_source": "(none : Option Nat).getD 7",
+      "lean_value": "7",
+      "expected": "(7)",
+      "answer": "(7)",
+      "status": "agree",
+      "seconds": 0.004,
+      "detail": ""
+    },
+    {
+      "index": 15,
+      "lean_source": "Nat.gcd 1071 462",
+      "lean_value": "21",
+      "expected": "(21)",
+      "answer": "(21)",
+      "status": "agree",
+      "seconds": 0.004,
+      "detail": ""
+    },
+    {
+      "index": 16,
+      "lean_source": "Nat.lcm 4 6",
+      "lean_value": "12",
+      "expected": "(12)",
+      "answer": "(12)",
+      "status": "agree",
+      "seconds": 0.004,
+      "detail": ""
+    },
+    {
+      "index": 17,
+      "lean_source": "compare 3 5",
+      "lean_value": "Ordering.lt",
+      "expected": "(Ordering.lt)",
+      "answer": "(Ordering.lt)",
+      "status": "agree",
+      "seconds": 0.004,
+      "detail": ""
+    },
+    {
+      "index": 18,
+      "lean_source": "2 ^ 100",
+      "lean_value": "1267650600228229401496703205376",
+      "expected": "(1267650600228229401496703205376)",
+      "answer": "(1267650600228229401496703205376)",
+      "status": "agree",
+      "seconds": 0.004,
+      "detail": ""
+    },
+    {
+      "index": 19,
+      "lean_source": "123456789012345678901234567890 / 7",
+      "lean_value": "17636684144620811271604938270",
+      "expected": "(17636684144620811271604938270)",
+      "answer": "(17636684144620811271604938270)",
+      "status": "agree",
+      "seconds": 0.004,
+      "detail": ""
+    },
+    {
+      "index": 20,
+      "lean_source": "123456789012345678901234567890 % 7",
+      "lean_value": "0",
+      "expected": "(0)",
+      "answer": "(0)",
+      "status": "agree",
+      "seconds": 0.004,
+      "detail": ""
+    },
+    {
+      "index": 21,
+      "lean_source": "10 - 25",
+      "lean_value": "0",
+      "expected": "(0)",
+      "answer": "(0)",
+      "status": "agree",
+      "seconds": 0.004,
+      "detail": ""
+    },
+    {
+      "index": 22,
+      "lean_source": "7 / 0",
+      "lean_value": "0",
+      "expected": "(0)",
+      "answer": "(0)",
+      "status": "agree",
+      "seconds": 0.004,
+      "detail": ""
+    },
+    {
+      "index": 23,
+      "lean_source": "Nat.factorial 20",
+      "lean_value": "2432902008176640000",
+      "expected": "(2432902008176640000)",
+      "answer": "(2432902008176640000)",
+      "status": "agree",
+      "seconds": 0.004,
+      "detail": ""
+    },
+    {
+      "index": 24,
+      "lean_source": "Nat.choose 20 10",
+      "lean_value": "184756",
+      "expected": "(184756)",
+      "answer": "(184756)",
+      "status": "agree",
+      "seconds": 0.284,
+      "detail": ""
+    },
+    {
+      "index": 25,
+      "lean_source": "Nat.fib 50",
+      "lean_value": "12586269025",
+      "expected": "(12586269025)",
+      "answer": "(12586269025)",
+      "status": "agree",
+      "seconds": 0.005,
+      "detail": ""
+    },
+    {
+      "index": 26,
+      "lean_source": "Nat.primeFactorsList 360",
+      "lean_value": "[2, 2, 2, 3, 3, 5]",
+      "expected": "((List.cons 2 (List.cons 2 (List.cons 2 (List.cons 3 (List.cons 3 (List.cons 5 List.nil)))))))",
+      "answer": "((List.cons 2 (List.cons 2 (List.cons 2 (List.cons 3 (List.cons 3 (List.cons 5 List.nil)))))))",
+      "status": "agree",
+      "seconds": 0.004,
+      "detail": ""
+    },
+    {
+      "index": 27,
+      "lean_source": "decide (Nat.Prime 97)",
+      "lean_value": "true",
+      "expected": "(true)",
+      "answer": "(true)",
+      "status": "agree",
+      "seconds": 0.006,
+      "detail": ""
+    },
+    {
+      "index": 28,
+      "lean_source": "decide (Nat.Prime 91)",
+      "lean_value": "false",
+      "expected": "(false)",
+      "answer": "(false)",
+      "status": "agree",
+      "seconds": 0.004,
+      "detail": ""
+    },
+    {
+      "index": 29,
+      "lean_source": "(Finset.range 11).sum id",
+      "lean_value": "55",
+      "expected": "(55)",
+      "answer": "(55)",
+      "status": "agree",
+      "seconds": 0.004,
+      "detail": ""
+    },
+    {
+      "index": 30,
+      "lean_source": "(Finset.filter (fun x => x % 3 = 0) (Finset.range 20)).card",
+      "lean_value": "7",
+      "expected": "(7)",
+      "answer": "(7)",
+      "status": "agree",
+      "seconds": 0.005,
+      "detail": ""
+    }
+  ]
+}

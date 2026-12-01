@@ -324,38 +324,8 @@ theorem language_rewrites : language.rewrites = rewrites := rfl
 
 set_option maxHeartbeats 6000000 in
 set_option maxRecDepth 100000 in
-private theorem rewrites_validate :
-    ∀ rule ∈ language.rewrites,
-      LanguageDef.validateRewrite language rule = [] := by
-  intro rule membership
-  simp only [language_rewrites, rewrites, List.mem_cons, List.mem_nil_iff,
-    or_false] at membership
-  rcases membership with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
-    rfl | rfl | rfl | rfl | rfl
-  all_goals
-    simp +decide [LanguageDef.validateRewrite, language, types, terms,
-      constructor, parameter, context, vertexContext,
-      appendStartRule, appendScanConsRule, appendScanNilRule,
-      appendRebuildConsRule, appendRebuildNilRule,
-      reverseStartRule, reverseScanConsRule, reverseScanNilRule,
-      mapStartRule, mapScanConsRule, mapScanNilRule,
-      mapRebuildConsRule, mapRebuildNilRule, sourceAdjacent,
-      targetAdjacent, mapVertex,
-      LanguageDef.validatePatternConstructors,
-      LanguageDef.validateRulePatterns, LanguageDef.patternFvarNames,
-      LanguageDef.premiseFvarNames,
-      LanguageDef.premiseProducedFvarNames, LanguageDef.premisePatterns,
-      LanguageDef.premiseForAllParams,
-      LanguageDef.patternBinderNames, Pattern.constructorRefs,
-      Pattern.constructorRefsList, Pattern.freeFvarNames,
-      LanguageDef.typeNames]
-
-set_option maxHeartbeats 6000000 in
-set_option maxRecDepth 100000 in
 theorem language_validates : language.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorAndRewrites
-  all_goals try decide +kernel
-  exact rewrites_validate
+  decide +kernel
 
 /-! ## Finite graph relation environment -/
 

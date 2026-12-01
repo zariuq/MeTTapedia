@@ -894,7 +894,7 @@ mutual
         exact matchArgsRel_coversPatterns arguments name
           (by simpa [Pattern.freeFvarNames] using membership)
     | vectorRest prefixMatch mergeEquality =>
-        simp only [Pattern.freeFvarNames, List.mem_append,
+        simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.mem_append,
           Option.toList_some, List.mem_singleton] at membership
         rcases membership with prefixMembership | rfl
         · rcases matchArgsRel_coversPatterns prefixMatch name prefixMembership
@@ -1107,7 +1107,7 @@ theorem applyBindings_mapCostStatic (source : CIGSLT)
       · exact schemaInstantiationStable_of_mem argumentsStable membership
       · intro name nameMembership
         apply covered name
-        simp only [Pattern.freeFvarNames, List.mem_flatMap]
+        simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.mem_flatMap]
         exact ⟨argument, membership, nameMembership⟩
   | hlambda binder body inductionHypothesis =>
       cases binder with
@@ -1176,7 +1176,7 @@ theorem applyBindings_mapCostStatic (source : CIGSLT)
           · exact schemaInstantiationStable_of_mem elementsStable membership
           · intro name nameMembership
             apply covered name
-            simp only [Pattern.freeFvarNames, Option.toList_none,
+            simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, Option.toList_none,
               List.append_nil, List.mem_flatMap]
             exact ⟨element, membership, nameMembership⟩
       | some restName =>
@@ -3202,7 +3202,7 @@ theorem restoreCostRegionFreeVariables_exists_of_all_decodable
                       some sourceName := by
               intro name membership
               apply decodes name
-              simp only [Pattern.freeFvarNames, List.mem_flatMap]
+              simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.mem_flatMap]
               exact ⟨argument, by simp, membership⟩
             rcases inductionHypothesis argument (by simp) argumentDecodes with
               ⟨sourceArgument, argumentResult⟩
@@ -3213,7 +3213,7 @@ theorem restoreCostRegionFreeVariables_exists_of_all_decodable
                       some sourceName := by
               intro name membership
               apply decodes name
-              simp only [Pattern.freeFvarNames, List.mem_flatMap] at membership ⊢
+              simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.mem_flatMap] at membership ⊢
               rcases membership with ⟨other, otherMembership, nameMembership⟩
               exact ⟨other, by simp [otherMembership], nameMembership⟩
             rcases listInduction
@@ -3281,7 +3281,7 @@ theorem restoreCostRegionFreeVariables_exists_of_all_decodable
                       some sourceName := by
               intro name membership
               apply decodes name
-              simp only [Pattern.freeFvarNames, List.mem_append,
+              simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.mem_append,
                 List.mem_flatMap]
               exact Or.inl ⟨element, by simp, membership⟩
             rcases inductionHypothesis element (by simp) elementDecodes with
@@ -3293,7 +3293,7 @@ theorem restoreCostRegionFreeVariables_exists_of_all_decodable
                       some sourceName := by
               intro name membership
               apply decodes name
-              simp only [Pattern.freeFvarNames, List.mem_append,
+              simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.mem_append,
                 List.mem_flatMap] at membership ⊢
               rcases membership with tailMembership | restMembership
               · left

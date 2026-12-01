@@ -9,10 +9,11 @@ import Mettapedia.OSLF.Syntax.RestrictionExchangeControls
   which communicates to `ν x. ν y. {0}`. The compiled run of π with its exchange declared moves from the first row to
   the second by an equation move, from there to the third by a step move, and reaches the third
   (`exchange_communicates`).
-* **Negative: the capture convention reads the exchange as the identity.** π's canonical presentation reads the
-  exchange by the capture convention (`piCanonical`). Every sorted equation instance from `ν x. ν y. y<x>`, at every
-  place, is the term itself (`capture_instances_identity`): the exchange is the one equation whose matched side
-  matches it, and its two sides are one pattern. Under the declaration the instance exchanges the two names, to
+* **Negative: the capture convention reads the exchange as the identity.** π read by the capture convention is its
+  canonical presentation without declarations (`piCapture`); elaboration declares the exchange, so π's own canonical
+  presentation is not it. Every sorted equation instance from `ν x. ν y. y<x>`, at every place, is the term itself
+  (`capture_instances_identity`): the exchange is the one equation whose matched side matches it, and its two sides
+  are one pattern. Under the declaration the instance exchanges the two names, to
   `ν x. ν y. x<y>` (`declared_instance_exchanges`), and the declared run moves there in one move
   (`declared_exchanges`).
 * **Negative: the capture convention never reaches the exchanged term.** A term is in order (`inOrder`) when it holds
@@ -22,8 +23,8 @@ import Mettapedia.OSLF.Syntax.RestrictionExchangeControls
   exactly when the matched term is, and the produced term holds each value lifted, which keeps the order of bound
   indices (`rule_inOrder`, `inOrder_lift`). The laws of parallel composition permute, splice and drop components and
   keep the order too, and so every equation step does (`equationStep_inOrder`). A term in order takes no sorted step:
-  it holds no input (`inOrder_no_sortedStepAt`). So the compiled run of the canonical presentation from the row of
-  `ν x. ν y. y<x>` reaches exactly the rows of the processes equal to it modulo the equations, never the row of
+  it holds no input (`inOrder_no_sortedStepAt`). So the compiled run of π read by the capture convention from the row
+  of `ν x. ν y. y<x>` reaches exactly the rows of the processes equal to it modulo the equations, never the row of
   `ν x. ν y. x<y>`, which is not in order, and no move takes it there (`capture_never_exchanges`,
   `capture_no_exchange_move`); the declared run moves there in one move.
 -/
@@ -59,7 +60,8 @@ open EquationRules (clausesOf moves placeRow)
 open TypedEquations
 open TypedCorrespondenceControls (empty_rows empty_builtinRows)
 open TypedCorrespondenceModules (procSort)
-open TypedCorrespondenceProcessCalculi (pi typesRedexesOn_proc)
+open Mettapedia.GSLT.Corpus (piCanonical)
+open CompiledGSLT (RunsAsSortedGSLT compile_correct)
 open MatchesAndInstances (mem_of_mergeBindings)
 open TypedEquationsPiCalculus
 open scoped Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
@@ -122,8 +124,8 @@ sorted at `Proc`. -/
 theorem swapped_sortedStep :
     SortedStep (engineBasePremises RelationEnv.empty) piDeclaredCanonical FreeTypeContext.empty [] procSort swapped
       communicated :=
-  (TypesRedexesAt.step_iff_sortedStep ⟨{procSort}, Set.mem_singleton _, piDeclaredCanonical_typesRedexesOn⟩
-    piDeclaredCanonical_valid piDeclaredCanonical_choice
+  (TypesRedexesAt.step_iff_sortedStep (TypesRedexesCheck.typesRedexesAt_of_check (by decide_cbv)) (by decide_cbv)
+    (collectionChoiceDeterministic_of_check (by decide +kernel))
     (engineBasePremises_sorted (empty_rows piDeclaredCanonical _) (empty_builtinRows piDeclaredCanonical _))
     nil_mem_collectionFreeContexts_empty swappedObject.2).mp
     ⟨3, mem_rewriteAt_iff_stepAt.mp (by decide +kernel)⟩
@@ -142,7 +144,7 @@ theorem exchange_communicates : ∃ program, clausesOf piDeclaredCanonical [] = 
       (placeRow [] procSort communicated) ∧
     Relation.ReflTransGen (Moves (premiseRelations RelationEnv.empty piDeclaredCanonical) program moves)
       (placeRow [] procSort written) (placeRow [] procSort communicated) := by
-  obtain ⟨program, computed, compiled⟩ := pi_compiledGSLT
+  obtain ⟨program, computed, -, compiled⟩ := pi_compiledGSLT
   obtain ⟨move, -⟩ := compiled nil_mem_collectionFreeContexts_empty
   have rewritten : (objectGSLT (engineBasePremises RelationEnv.empty) piDeclaredCanonical [] procSort).Step
       writtenObject communicatedObject :=
@@ -152,60 +154,41 @@ theorem exchange_communicates : ∃ program, clausesOf piDeclaredCanonical [] = 
   have reacted := (move swappedObject _).mpr ⟨communicatedObject, rfl, .inl swapped_sortedStep⟩
   exact ⟨program, computed, rewritten, exchanged, reacted, (Relation.ReflTransGen.single exchanged).tail reacted⟩
 
-/-! ## The capture convention -/
+/-! ## The capture convention
 
-/-- **π's canonical presentation**, which reads the restriction exchange by the capture convention. -/
-def piCanonical : LanguageDef := module_language_view% (some pi.eraseBinderMetadata)
+π read by the capture convention is its canonical presentation with no declarations (`piCapture`): each row is read as
+a row without a declaration is, and the exchange's two sides are one pattern. -/
 
-theorem pi_canonical : pi.eraseBinderMetadata = piCanonical := by decide_cbv
+/-- **π read by the capture convention**: its canonical presentation, its rows without declarations. -/
+def piCapture : LanguageDef :=
+  { piCanonical with «equations» := piCanonical.equations.map fun equation => { equation with bindings := none } }
 
-theorem piCanonical_valid : piCanonical.validate = [] := by decide_cbv
+/-- **The compiled run of π read by the capture convention is its sorted GSLT**, a corollary of the checks
+(`CompiledGSLT.compile_correct`); its binders carry no display names, so it is its own canonical presentation. -/
+theorem capture_compiledGSLT : RunsAsSortedGSLT RelationEnv.empty piCapture piCapture procSort [] :=
+  compile_correct (by decide +kernel) (by decide_cbv) (empty_rows _ _) (EquationRules.Controls.empty_dataRows _)
 
-theorem piCanonical_choice : CollectionChoiceDeterministic piCanonical :=
-  collectionChoiceDeterministic_of_check (by decide +kernel)
-
-theorem piCanonical_aligned : ReferenceProfile piCanonical := by
-  unfold ReferenceProfile
-  decide +kernel
-
-theorem piCanonical_typesRedexesOn :
-    TypesRedexesOn [] piCanonical FreeTypeContext.empty (collectionFreeContexts FreeTypeContext.empty) {procSort} :=
-  typesRedexesOn_proc piCanonical_valid (by decide +kernel) (by decide_cbv) (by decide_cbv)
-
-theorem piCanonical_readPlainly : ∀ e ∈ piCanonical.equations, EquationReadPlainly e := by decide_cbv
-
-theorem piCanonical_bindersClosed :
-    BindersClosed piCanonical procSort (collectionFreeContexts FreeTypeContext.empty) :=
-  bindersClosed_collectionFree (by decide_cbv)
-
-theorem piCanonical_compiles : ∃ program, clausesOf piCanonical [] = .ok program := by
-  have compiles : (clausesOf piCanonical []).isOk = true := by decide +kernel
-  cases outcome : clausesOf piCanonical [] with
-  | ok program => exact ⟨program, rfl⟩
-  | error _ => rw [outcome] at compiles; cases compiles
-
-/-- `ν x. ν y. y<x>`, a process of the canonical presentation. -/
-def sourceObject : ObjectTerm piCanonical [] procSort :=
+def sourceObject : ObjectTerm piCapture [] procSort :=
   ⟨exchangeSource, checkOpenPatternWellSorted_sound (by decide +kernel)⟩
 
-/-- `ν x. ν y. x<y>`, a process of the canonical presentation. -/
-def exchangedObject : ObjectTerm piCanonical [] procSort :=
+/-- `ν x. ν y. x<y>`, a process of π read by the capture convention. -/
+def exchangedObject : ObjectTerm piCapture [] procSort :=
   ⟨exchangedSource, checkOpenPatternWellSorted_sound (by decide +kernel)⟩
 
-/-- **The equations of the canonical presentation are read by the capture convention**, premise-free, and from
+/-- **The equations of π read by the capture convention are read so**, premise-free, and from
 `ν x. ν y. y<x>` each orientation of each returns the term itself. -/
-theorem capture_reducts : ∀ e ∈ piCanonical.equations, readsRaw e = true ∧ e.premises = [] ∧
+theorem capture_reducts : ∀ e ∈ piCapture.equations, readsRaw e = true ∧ e.premises = [] ∧
     (∀ bindings ∈ matchPattern (orientedRule e .forward).left exchangeSource,
-      applyBindingsForRule piCanonical (orientedRule e .forward) bindings = exchangeSource) ∧
+      applyBindingsForRule piCapture (orientedRule e .forward) bindings = exchangeSource) ∧
     ∀ bindings ∈ matchPattern (orientedRule e .reverse).left exchangeSource,
-      applyBindingsForRule piCanonical (orientedRule e .reverse) bindings = exchangeSource := by
+      applyBindingsForRule piCapture (orientedRule e .reverse) bindings = exchangeSource := by
   decide +kernel
 
 /-- **Negative: under the capture convention every sorted equation instance from `ν x. ν y. y<x>` is the
 identity**, at every place: the restriction exchange is the one equation whose matched side matches it, and its two
 sides, their binder names erased, are one pattern. -/
 theorem capture_instances_identity {bound : List TypeExpr} {type : TypeExpr} {target : Pattern}
-    (instance' : SortedEquationInstance (engineBasePremises RelationEnv.empty) piCanonical bound type exchangeSource
+    (instance' : SortedEquationInstance (engineBasePremises RelationEnv.empty) piCapture bound type exchangeSource
       target) :
     target = exchangeSource := by
   obtain ⟨_, instance'⟩ := instance'
@@ -238,7 +221,7 @@ theorem declared_instance_exchanges :
 theorem declared_exchanges : ∃ program, clausesOf piDeclaredCanonical [] = .ok program ∧
     Moves (premiseRelations RelationEnv.empty piDeclaredCanonical) program moves (placeRow [] procSort exchangeSource)
       (placeRow [] procSort exchangedSource) := by
-  obtain ⟨program, computed, compiled⟩ := pi_compiledGSLT
+  obtain ⟨program, computed, -, compiled⟩ := pi_compiledGSLT
   have source : OpenPatternWellSorted piDeclaredCanonical FreeTypeContext.empty [] procSort exchangeSource :=
     checkOpenPatternWellSorted_sound (by decide +kernel)
   have step : SortedEquationContextStep (engineBasePremises RelationEnv.empty) piDeclaredCanonical [] procSort
@@ -755,7 +738,7 @@ theorem rule_inOrder {rule : RewriteRule} {source : Pattern} {bindings : Binding
 
 /-- **π's equations, read by the capture convention**: by the ordinary matcher, premise-free, with silent sides
 headed by a constructor or a collection, each holding the metavariables of the other. -/
-theorem capture_equations : ∀ e ∈ piCanonical.equations, readsRaw e = true ∧ e.premises = [] ∧
+theorem capture_equations : ∀ e ∈ piCapture.equations, readsRaw e = true ∧ e.premises = [] ∧
     silent e.left = true ∧ silent e.right = true ∧ headed e.left = true ∧ headed e.right = true ∧
     (∀ occurrence ∈ metavariables e.left, occurrence ∈ metavariables e.right) ∧
     ∀ occurrence ∈ metavariables e.right, occurrence ∈ metavariables e.left := by
@@ -773,7 +756,7 @@ theorem applyScoped_not_bvar (lhs : Pattern) (bindings : Bindings) (depth : ℕ)
 
 /-- **An instance read by the capture convention keeps a term in order**, and relates no bound variables. -/
 theorem instance_inOrder {bound : List TypeExpr} {type : TypeExpr} {fuel : ℕ} {redex contractum : Pattern}
-    (instance' : SortedEquationInstanceAt (engineBasePremises RelationEnv.empty) piCanonical bound type fuel redex
+    (instance' : SortedEquationInstanceAt (engineBasePremises RelationEnv.empty) piCapture bound type fuel redex
       contractum) :
     inOrder redex = inOrder contractum ∧ isBVar redex = false ∧ isBVar contractum = false := by
   cases instance' with
@@ -796,14 +779,14 @@ theorem instance_inOrder {bound : List TypeExpr} {type : TypeExpr} {fuel : ℕ} 
   | declared member notRaw => exact absurd (capture_equations _ member).1 (by simp [notRaw])
 
 /-- **π's grammar**: its nullary constructors are no input, and its collection algebra is not of the names. -/
-theorem capture_grammar : (∀ rule ∈ piCanonical.terms, rule.params = [] → rule.label ≠ "PiInp") ∧
-    ∀ rule ∈ piCanonical.terms, rule.algebra?.isSome = true → rule.category ≠ "Name" := by
+theorem capture_grammar : (∀ rule ∈ piCapture.terms, rule.params = [] → rule.label ≠ "PiInp") ∧
+    ∀ rule ∈ piCapture.terms, rule.algebra?.isSome = true → rule.category ≠ "Name" := by
   decide +kernel
 
 /-- A term of a sort other than `Name`, in a context of names, is no bound variable. -/
 theorem not_bvar_of_typed {bound : List TypeExpr} {element : Pattern} {category : String}
     (names : ∀ binder ∈ bound, binder = .base "Name") (other : category ≠ "Name")
-    (typed : HasType piCanonical FreeTypeContext.empty bound element (.base category)) : isBVar element = false := by
+    (typed : HasType piCapture FreeTypeContext.empty bound element (.base category)) : isBVar element = false := by
   cases element with
   | bvar index =>
       cases typed with
@@ -815,7 +798,7 @@ theorem not_bvar_of_typed {bound : List TypeExpr} {element : Pattern} {category 
 
 /-- The unit of π's collection algebra is a node in order. -/
 theorem unit_inOrder {rule : GrammarRule} {kind : CollType} {algebra : CollectionAlgebra} {unit : String}
-    (algebraRule : AlgebraRule piCanonical rule kind algebra) (declared : algebra.unit = some unit) :
+    (algebraRule : AlgebraRule piCapture rule kind algebra) (declared : algebra.unit = some unit) :
     nodeInOrder unit [] = true := by
   obtain ⟨unitRule, member, labelIs, -, parameters⟩ := algebraRule.unitAuthored unit declared
   have notInput := capture_grammar.1 unitRule member parameters
@@ -825,7 +808,7 @@ theorem unit_inOrder {rule : GrammarRule} {kind : CollType} {algebra : Collectio
 /-- **A law of parallel composition keeps a term in order**, and relates no bound variables in a context of names. -/
 theorem derived_inOrder {holeBound : List TypeExpr} {holeType : TypeExpr} {redex contractum : Pattern}
     (names : ∀ binder ∈ holeBound, binder = .base "Name")
-    (derived : SortedDerivedInstance piCanonical holeBound holeType redex contractum) :
+    (derived : SortedDerivedInstance piCapture holeBound holeType redex contractum) :
     inOrder redex = inOrder contractum ∧ isBVar redex = false ∧ isBVar contractum = false := by
   cases derived with
   | bagPerm _ _ permutation => exact ⟨by simp only [inOrder]; exact inOrderList_perm permutation, rfl, rfl⟩
@@ -844,7 +827,7 @@ theorem derived_inOrder {holeBound : List TypeExpr} {holeType : TypeExpr} {redex
 /-- **A generator of the capture convention keeps a term in order**, in a context of names. -/
 theorem generator_inOrder {holeBound : List TypeExpr} {holeType : TypeExpr} {redex contractum : Pattern}
     (names : ∀ binder ∈ holeBound, binder = .base "Name")
-    (generator : SortedEquationGenerator (engineBasePremises RelationEnv.empty) piCanonical holeBound holeType redex
+    (generator : SortedEquationGenerator (engineBasePremises RelationEnv.empty) piCapture holeBound holeType redex
       contractum) :
     inOrder redex = inOrder contractum ∧ isBVar redex = false ∧ isBVar contractum = false := by
   rcases generator with ⟨_, instance'⟩ | derived
@@ -853,13 +836,13 @@ theorem generator_inOrder {holeBound : List TypeExpr} {holeType : TypeExpr} {red
 
 /-- The binders of the processes and of π's grammar are names. -/
 theorem capture_binders :
-    ∀ binder ∈ binderTypes procSort ++ grammarBinderTypes piCanonical, binder = .base "Name" := by
+    ∀ binder ∈ binderTypes procSort ++ grammarBinderTypes piCapture, binder = .base "Name" := by
   decide +kernel
 
 /-- **Every equation step of the capture convention keeps a process in order**: the place of the step is under
 binders of names, and the generator there keeps the order of its redex and is no bound variable. -/
 theorem equationStep_inOrder {source target : Pattern}
-    (step : SortedEquationContextStep (engineBasePremises RelationEnv.empty) piCanonical [] procSort source target)
+    (step : SortedEquationContextStep (engineBasePremises RelationEnv.empty) piCapture [] procSort source target)
     (object : isObjectPattern source = true) : inOrder source = inOrder target := by
   cases step with
   | inContext context selected _ generator =>
@@ -869,8 +852,8 @@ theorem equationStep_inOrder {source target : Pattern}
       exact fill_inOrder same redexFree contractumFree context
 
 /-- **The equations of the capture convention keep processes in order.** -/
-theorem equivalent_inOrder {first second : ObjectTerm piCanonical [] procSort}
-    (equivalent : (objectEquations (engineBasePremises RelationEnv.empty) piCanonical [] procSort).r first second) :
+theorem equivalent_inOrder {first second : ObjectTerm piCapture [] procSort}
+    (equivalent : (objectEquations (engineBasePremises RelationEnv.empty) piCapture [] procSort).r first second) :
     inOrder first.1 = inOrder second.1 := by
   induction equivalent with
   | rel x _ step => exact equationStep_inOrder step x.2.2.2.1
@@ -882,7 +865,7 @@ theorem equivalent_inOrder {first second : ObjectTerm piCanonical [] procSort}
 
 /-- π's rules: `Comm`, premise-free, and the congruences `ParCong` and `ResCong`, which step a component or the body
 of a restriction. -/
-theorem capture_rules : ∀ rule ∈ piCanonical.rewrites,
+theorem capture_rules : ∀ rule ∈ piCapture.rewrites,
     rule.left = .collection .hashBag [.apply "PiInp" [.fvar "x", .lambda none (.fvar "body")],
         .apply "PiOut" [.fvar "x", .fvar "z"]] (some "rest") ∨
       ((rule.left = .collection .hashBag [.fvar "S"] (some "rest") ∨
@@ -911,7 +894,7 @@ theorem matchBag_head {schema : Pattern} {schemas : List Pattern} {rest : Option
 of the body of a restriction, which is in order too. -/
 theorem inOrder_no_sortedStepAt : ∀ (fuel : ℕ) {bound : List TypeExpr} {type : TypeExpr} {source target : Pattern},
     inOrder source = true →
-      ¬ SortedStepAt (engineBasePremises RelationEnv.empty) piCanonical FreeTypeContext.empty fuel bound type source
+      ¬ SortedStepAt (engineBasePremises RelationEnv.empty) piCapture FreeTypeContext.empty fuel bound type source
         target := by
   intro fuel
   induction fuel with
@@ -968,28 +951,28 @@ theorem inOrder_no_sortedStepAt : ∀ (fuel : ℕ) {bound : List TypeExpr} {type
 
 /-! ## Negative: the capture convention never exchanges the restricted names -/
 
-/-- **Negative: the capture convention never exchanges the restricted names.** The compiled run of π's canonical
-presentation from the row of `ν x. ν y. y<x>` reaches exactly the rows of the processes equal to it modulo the
+/-- **Negative: the capture convention never exchanges the restricted names.** The compiled run of π read by the
+capture convention from the row of `ν x. ν y. y<x>` reaches exactly the rows of the processes equal to it modulo the
 equations: every term equal to it is in order, so none takes a sorted step, and the sorted GSLT takes no rewrite from
 it. It never reaches the row of `ν x. ν y. x<y>`, whose output is not in order, while the declared run moves there in
 one move (`declared_exchanges`). -/
-theorem capture_never_exchanges : ∃ program, clausesOf piCanonical [] = .ok program ∧
-    (∀ t : ObjectTerm piCanonical [] procSort,
-      Relation.ReflTransGen (Moves (premiseRelations RelationEnv.empty piCanonical) program moves)
+theorem capture_never_exchanges : ∃ program, clausesOf piCapture [] = .ok program ∧
+    (∀ t : ObjectTerm piCapture [] procSort,
+      Relation.ReflTransGen (Moves (premiseRelations RelationEnv.empty piCapture) program moves)
           (placeRow [] procSort exchangeSource) (placeRow [] procSort t.1) ↔
-        (objectEquations (engineBasePremises RelationEnv.empty) piCanonical [] procSort).r sourceObject t) ∧
-    ¬ Relation.ReflTransGen (Moves (premiseRelations RelationEnv.empty piCanonical) program moves)
+        (objectEquations (engineBasePremises RelationEnv.empty) piCapture [] procSort).r sourceObject t) ∧
+    ¬ Relation.ReflTransGen (Moves (premiseRelations RelationEnv.empty piCapture) program moves)
       (placeRow [] procSort exchangeSource) (placeRow [] procSort exchangedSource) := by
   have sourceInOrder : inOrder exchangeSource = true := by decide +kernel
   have noRewrite : ∀ u,
-      ¬ (objectGSLT (engineBasePremises RelationEnv.empty) piCanonical [] procSort).Step sourceObject u := by
+      ¬ (objectGSLT (engineBasePremises RelationEnv.empty) piCapture [] procSort).Step sourceObject u := by
     rintro u ⟨redex, _, equivalent, ⟨fuel, sorted⟩, _⟩
     have redexInOrder : inOrder redex.1 = true := by
       rw [← equivalent_inOrder equivalent]
       exact sourceInOrder
     exact inOrder_no_sortedStepAt fuel redexInOrder sorted
   have stays : ∀ u,
-      Relation.ReflTransGen (objectGSLT (engineBasePremises RelationEnv.empty) piCanonical [] procSort).Step
+      Relation.ReflTransGen (objectGSLT (engineBasePremises RelationEnv.empty) piCapture [] procSort).Step
         sourceObject u → u = sourceObject := by
     intro u path
     induction path with
@@ -997,17 +980,13 @@ theorem capture_never_exchanges : ∃ program, clausesOf piCanonical [] = .ok pr
     | tail _ rewritten inductionHypothesis =>
         subst inductionHypothesis
         exact absurd rewritten (noRewrite _)
-  obtain ⟨program, computed⟩ := piCanonical_compiles
-  have reaches : ∀ t : ObjectTerm piCanonical [] procSort,
-      Relation.ReflTransGen (Moves (premiseRelations RelationEnv.empty piCanonical) program moves)
+  obtain ⟨program, computed, -, compiled⟩ := capture_compiledGSLT
+  have reaches : ∀ t : ObjectTerm piCapture [] procSort,
+      Relation.ReflTransGen (Moves (premiseRelations RelationEnv.empty piCapture) program moves)
           (placeRow [] procSort exchangeSource) (placeRow [] procSort t.1) ↔
-        (objectEquations (engineBasePremises RelationEnv.empty) piCanonical [] procSort).r sourceObject t := by
+        (objectEquations (engineBasePremises RelationEnv.empty) piCapture [] procSort).r sourceObject t := by
     intro t
-    refine (compiledReach_iff (signatures := []) piCanonical_valid piCanonical_choice piCanonical_aligned
-      (empty_rows _ _) (empty_builtinRows _ _) (EquationRules.Controls.empty_dataRows _) piCanonical_typesRedexesOn
-      (onObjects_of_readPlainly piCanonical_readPlainly) (suppliesChoices_of_readPlainly piCanonical_readPlainly [])
-      computed nil_mem_collectionFreeContexts_empty (Set.mem_singleton _) piCanonical_bindersClosed
-      (s := sourceObject) (t := t)).trans
+    refine ((compiled nil_mem_collectionFreeContexts_empty).2.1 sourceObject t).trans
       ⟨fun ⟨u, path, equivalent⟩ => ?_, fun equivalent => ⟨sourceObject, .refl, equivalent⟩⟩
     obtain rfl := stays u path
     exact equivalent
@@ -1018,8 +997,8 @@ theorem capture_never_exchanges : ∃ program, clausesOf piCanonical [] = .ok pr
 
 /-- **Negative: no compiled move of the capture convention exchanges the restricted names**, from the row of
 `ν x. ν y. y<x>` to the row of `ν x. ν y. x<y>`. -/
-theorem capture_no_exchange_move : ∃ program, clausesOf piCanonical [] = .ok program ∧
-    ¬ Moves (premiseRelations RelationEnv.empty piCanonical) program moves (placeRow [] procSort exchangeSource)
+theorem capture_no_exchange_move : ∃ program, clausesOf piCapture [] = .ok program ∧
+    ¬ Moves (premiseRelations RelationEnv.empty piCapture) program moves (placeRow [] procSort exchangeSource)
       (placeRow [] procSort exchangedSource) := by
   obtain ⟨program, computed, -, never⟩ := capture_never_exchanges
   exact ⟨program, computed, fun moved => never (.single moved)⟩
@@ -1028,10 +1007,8 @@ end Mettapedia.GSLT.Compilation.Uniform.DeclaredExchangeControls
 
 #print axioms Mettapedia.GSLT.Compilation.Uniform.TypedEquationsPiCalculus.piCore_canonical
 #print axioms Mettapedia.GSLT.Compilation.Uniform.TypedEquationsPiCalculus.piDeclaredCanonical_declarations
-#print axioms Mettapedia.GSLT.Compilation.Uniform.TypedEquationsPiCalculus.piDeclaredCanonical_compiles
 #print axioms Mettapedia.GSLT.Compilation.Uniform.TypedEquationsPiCalculus.pi_compiledGSLT
-#print axioms Mettapedia.GSLT.Compilation.Uniform.TypedEquationsPiCalculus.pi_compile
-#print axioms Mettapedia.GSLT.Compilation.Uniform.TypedEquationsPiCalculus.pi_transformStep
+#print axioms Mettapedia.GSLT.Compilation.Uniform.DeclaredExchangeControls.capture_compiledGSLT
 #print axioms Mettapedia.GSLT.Compilation.Uniform.DeclaredExchangeControls.exchange_instance
 #print axioms Mettapedia.GSLT.Compilation.Uniform.DeclaredExchangeControls.swapped_sortedStep
 #print axioms Mettapedia.GSLT.Compilation.Uniform.DeclaredExchangeControls.exchange_communicates

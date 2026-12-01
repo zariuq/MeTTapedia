@@ -62,7 +62,8 @@ mutual
     | bvar => simp only [Pattern.freeFvarNames, freeVars]
     | fvar => simp only [Pattern.freeFvarNames, freeVars]
     | apply constructor arguments =>
-        simpa only [Pattern.freeFvarNames, freeVars] using object_free_names_list arguments object
+        simpa only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap,
+          freeVars] using object_free_names_list arguments object
     | lambda binder body => simpa only [Pattern.freeFvarNames, freeVars] using object_free_names body object
     | multiLambda arity binders body => simpa only [Pattern.freeFvarNames, freeVars] using object_free_names body object
     | subst => simp [isObjectPattern] at object
@@ -70,7 +71,7 @@ mutual
         have absent : rest = none := by
           cases rest <;> simp [isObjectPattern] at object ⊢
         subst rest
-        simpa only [Pattern.freeFvarNames, freeVars, Option.toList_none,
+        simpa only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, freeVars, Option.toList_none,
           List.append_nil] using object_free_names_list elements object
   termination_by sizeOf pattern
 

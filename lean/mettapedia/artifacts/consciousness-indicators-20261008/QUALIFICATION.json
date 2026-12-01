@@ -1,0 +1,103 @@
+{
+  "qualified_at": "2026-10-08T20:38:19.276030+00:00",
+  "goal": "Public architectural indicators and causal realization integrated with cognitive architecture, GSLT, OSLF and observer-relative compression",
+  "scope": {
+    "architecture": "Two Boolean processing modules; workspace and report; state-dependent selection; workspace interventions; event counter; connected and shadow realization modes",
+    "contracts": [
+      "broadcast",
+      "feedback with workspace clearing before return",
+      "state-dependent selection"
+    ],
+    "preserved": "All HML formulas over the declared three fields and full command interface, their generated OSLF native types, and all workspace-query answers",
+    "receipts": "Concrete indexed endpoints and unlabelled GSLT paths with checked length; the canonical constructor follows the selected command word",
+    "limits": [
+      "Not a completed formalization of all fourteen indicators",
+      "No phenomenal-consciousness diagnosis",
+      "No Hyperon runtime or physical-hardware refinement",
+      "No qualification of the full Mettapedia root"
+    ]
+  },
+  "sources": [
+    {
+      "file": "Mettapedia/CognitiveArchitecture/Consciousness/ArchitecturalIndicators.lean",
+      "sha256": "646961220e564b496632983c99c4a96e9066e625f30752247e664f69003d2fc7",
+      "bytes": 28988
+    },
+    {
+      "file": "Mettapedia/CognitiveArchitecture/Consciousness/TraceAndImplementation.lean",
+      "sha256": "51a36d1b6e84342e845c0aebb800dfbf07c6fa387007b1301b90c5f487044110",
+      "bytes": 13669
+    },
+    {
+      "file": "Mettapedia/Coalgebra/StreamFinality.lean",
+      "sha256": "cd3fd97b9a18465ccefe780e80272ee3bce0c3e8db094c5636cce342fd39cccf",
+      "bytes": 10802
+    }
+  ],
+  "new_named_theorems": 48,
+  "validation": {
+    "joined_build_jobs": 3152,
+    "warnings_as_errors": true,
+    "source_placeholder_scan": true,
+    "no_limit_overrides": true,
+    "private_material_boundary": true,
+    "local_dependency_hashes_stable": 74,
+    "axioms_allowed": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "audit": {
+      "modules": 3,
+      "kernel_declarations": 587,
+      "theorems_including_generated": 248,
+      "compiler_only_names": 347
+    },
+    "module_kernel_declarations": {
+      "Mettapedia.CognitiveArchitecture.Consciousness.ArchitecturalIndicators": 442,
+      "Mettapedia.CognitiveArchitecture.Consciousness.TraceAndImplementation": 48,
+      "Mettapedia.Coalgebra.StreamFinality": 97
+    },
+    "logs": {
+      "indicators-strict": {
+        "file": "indicators-strict.log",
+        "sha256": "4d39ca3fa5030a90dd657c26068e30519fb36146f0635b410ee97f12590a8bf6",
+        "passed": true
+      },
+      "trace-strict": {
+        "file": "trace-strict.log",
+        "sha256": "c5cf51d82a84987b7c4202cf6a82b534fb6bf209caf9825aee8ddbe0bea85d70",
+        "passed": true
+      },
+      "stream-strict": {
+        "file": "stream-strict.log",
+        "sha256": "a078fc86f13af3702670b66aeeec4aff738c78678ca6685ebeb33ec6a86d1b78",
+        "passed": true
+      },
+      "audit": {
+        "file": "audit.log",
+        "sha256": "0587235c13bb43859d1c6b4da7c7f3f799df8c700183c55a770cfe12b64985c3",
+        "passed": true
+      },
+      "joined-build": {
+        "file": "joined-build.log",
+        "sha256": "26c6c35e4a63e8c4e8fe3e9df5ebbe4b6d3b53e82f4f4cc51e57c471ad2dc611",
+        "passed": true
+      }
+    }
+  },
+  "dependency_snapshot": {
+    "file": "dependency-snapshot.json",
+    "sha256": "f15bd3a40d04c1ee9c56eb10091d497e5ae670a8cc347f303ed7df97e785d435"
+  },
+  "audit_source": {
+    "file": "Audit.lean",
+    "sha256": "341d8232fcc08dbb4d81de448187a726e86f047ee8252de09403e429252160ff"
+  },
+  "repository": {
+    "branch": "main",
+    "head": "6b27e8362801d7499f26bf78239a534238f95b51",
+    "committed_or_pushed": false
+  },
+  "support_change": "Scoped duplicate-namespace linter exception for the intentionally named Coalgebra structure in the shared stream foundation; no mathematical declarations changed"
+}

@@ -1,0 +1,404 @@
+{
+  "schema_version": 1,
+  "status": "qualified",
+  "created_at_utc": "2026-10-10T11:48:52.481455+00:00",
+  "author": {
+    "engine": "codex",
+    "session": "main:12",
+    "window": "Co FM"
+  },
+  "goal": "Typed equation-aware occurrence frontiers with resumable search and earned finite coverage",
+  "parent": "Comprehensive executable Lean OSLF/GSLT-ML/NTT/FM before C implementation",
+  "aggregate": "Mettapedia.OSLF.Framework.EquationAwareOccurrenceFrontiers",
+  "new_modules": 25,
+  "new_source_lines": 8582,
+  "affected_modules": 26,
+  "existing_dependency_change": "DisplayedFamilyObservation: replace deprecated letI with let",
+  "aggregate_build_jobs": 3115,
+  "strict_affected_module_checks": 26,
+  "admitted_profile": {
+    "signature": "Name/Proc; tokens, Guard, Cell, Pair, Nu, Done",
+    "carrier": "State ambient for every natural ambient context; all finite provider snapshots",
+    "equation": "Guarded binder extrusion in both orientations, with a real allow relation query",
+    "rules": "Two separate authored consume declarations retaining their indices",
+    "query_admission": "Ordered finite relation queries with supported metavariable arguments and checked projections",
+    "sites": "Licensed typed root sites; retained typed Nu-body sites for the contextual consumer",
+    "raw_comparison": "Generated GSLT semantics compared through proved binder-metadata alpha admission",
+    "completion": "Computed completionFuel; completedCertificate checked and whole-family quiescence proved"
+  },
+  "principal_contracts": [
+    "ResumableEquationOccurrenceFrontier.run_add",
+    "EquationFrontierBinderCertifiedSearch.authored_run_sound",
+    "EquationFrontierBinderCertifiedSearch.exact_resume",
+    "EquationFrontierBinderCertifiedSearch.preserves_complete_receipt",
+    "EquationFrontierBinderCertifiedSearch.completion_quiescent",
+    "EquationFrontierBinderCertifiedSearch.completed_certificate_checked",
+    "EquationFrontierBinderCertifiedSearch.completed_representative_coverage",
+    "EquationFrontierBinderCertifiedSearch.completed_occurrence_coverage",
+    "EquationFrontierBinderCertifiedSearch.completed_generated_endpoint_coverage",
+    "EquationFrontierBinderCertifiedSearch.completed_generated_class_coverage",
+    "EquationFrontierBinderCertifiedSearch.completed_diamond",
+    "EquationFrontierBinderCertifiedSearch.completed_outgoing_universal",
+    "EquationFrontierBinderCertifiedSearch.completed_empty_iff_absent",
+    "EquationFrontierBinderCertifiedSearch.emitted_target_sorted",
+    "EquationFrontierBinderCertifiedSearch.emitted_complete_origin_readout"
+  ],
+  "kernel_audit": {
+    "status": "pass",
+    "module_count": 26,
+    "unique_kernel_declarations": 2733,
+    "unique_theorems": 1495,
+    "unique_runtime_implementations": 7,
+    "unique_compiler_only_declarations": 1543,
+    "transitive_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "audit_summary": {
+      "compilerOnlyDeclarations": 1543,
+      "containsAdmission": false,
+      "inventoryCount": 4283,
+      "kind": "summary",
+      "modules": 26,
+      "repeatedModuleEntries": 11,
+      "safeKernelDeclarations": 2733,
+      "separateRuntimeImplementations": 7,
+      "theorems": 1495
+    }
+  },
+  "separating_controls": [
+    "Equation transport enables a reduction unavailable in the tucked presentation",
+    "Partial empty search has a genuine hidden step and discovers it after resumption",
+    "Successful, failed, duplicate and under-binder finite relation query occurrences",
+    "Scope capture and ill-sorted assignment rejection",
+    "Equal targets retain separate declaration and premise origins",
+    "Disabled equations and altered providers affect actual execution",
+    "Unknown and unsupported obligations remain unresolved",
+    "Raw binder metadata prevents naive literal representative equality",
+    "Equation administration, primitive events and premise readouts have separate accounts"
+  ],
+  "qualification_gates": {
+    "affected_modules": 26,
+    "findings": [],
+    "aggregate_imports_every_new_module": true,
+    "final_sources_precede_successful_strict_checks": true
+  },
+  "verification_logs": [
+    {
+      "log": "aggregate-build-final.log",
+      "sha256": "a1ecca894fd0c34c3f038da2b652ea96bd179bd68bb8951fdb93212ef0826d4b",
+      "exit_code": 0
+    },
+    {
+      "log": "complete-declaration-audit-final.log",
+      "sha256": "5c0a82e8042e89ca76ec30a97df382bd03dce0074457e2688e227776f7656d8c",
+      "exit_code": 0
+    },
+    {
+      "log": "executable-consumers-checked.log",
+      "sha256": "5d66337e09589a897b0850f9d728f4e62443074ed271a5c04ae622c1265deb5e",
+      "exit_code": 0
+    }
+  ],
+  "declaration_archive": {
+    "file": "DECLARATION_AUDIT.jsonl.gz",
+    "sha256": "de7fba38f42bd859ddf9333130e8757c2a070684f7ed1c95689df74ac4e7ca41"
+  },
+  "sources": [
+    {
+      "module": "Mettapedia.OSLF.Framework.FiniteEquationCoverage",
+      "new": true,
+      "source": "Mettapedia/OSLF/Framework/FiniteEquationCoverage.lean",
+      "source_sha256": "2a7bf3d44b21a831c26a79698ba72e57d7c6707671eed2ab6af10ad33eb23075",
+      "lines": 406,
+      "olean_sha256": "f1a91b3c7fc38ea57c2aacc5c597d75b73ce79ddc007eaf73955c390f1e28451",
+      "strict_log": "final-strict-01.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.Framework.ResumableEquationOccurrenceFrontier",
+      "new": true,
+      "source": "Mettapedia/OSLF/Framework/ResumableEquationOccurrenceFrontier.lean",
+      "source_sha256": "d6107ca0b1af4caa15d66b6f37b29a5385994637b0456b3a8e02e6d734e34124",
+      "lines": 375,
+      "olean_sha256": "3d552e63d9d21f49c400122bed20421c8cc2c3c59d9334d375cff7a8a1c7752e",
+      "strict_log": "final-strict-02.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.Framework.ResumableEquationCoverage",
+      "new": true,
+      "source": "Mettapedia/OSLF/Framework/ResumableEquationCoverage.lean",
+      "source_sha256": "d140f4cf915cc1a8f609063eaa15ce6d697980c9973ae552d5ec9681f0393d20",
+      "lines": 626,
+      "olean_sha256": "5f15edca76520066bac44c2492b28b7ff677e5aa79ca930a766f389b563eef73",
+      "strict_log": "final-strict-03.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.Framework.EquationFrontierBinderProfileGenerated",
+      "new": true,
+      "source": "Mettapedia/OSLF/Framework/EquationFrontierBinderProfileGenerated.lean",
+      "source_sha256": "b4064add6dae0e5c8820a0535d2549276b918377c351c17bd0cdf38cbd48c8f9",
+      "lines": 1053,
+      "olean_sha256": "220d14f27dc1cfae3c1ae820ed77acf4a8cde00ce71f08da4d982b29606c6eab",
+      "strict_log": "final-strict-08.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.ConditionalEquationExecution",
+      "new": true,
+      "source": "Mettapedia/OSLF/MeTTaIL/ConditionalEquationExecution.lean",
+      "source_sha256": "e87f58e5a0db5dcab9a4a9444540bdf43eab8362f841520ab87c216685f04024",
+      "lines": 1076,
+      "olean_sha256": "fd8e265d2ec0ac703da0d61f7f6d4687d9518aac29e6fe62fe4824d946fac060",
+      "strict_log": "final-strict-05.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.TypedContextualEquationExecution",
+      "new": true,
+      "source": "Mettapedia/OSLF/MeTTaIL/TypedContextualEquationExecution.lean",
+      "source_sha256": "f7e27c0afea34901fa631a46462acfbc87218bff051d9a9ff212733cee83264f",
+      "lines": 188,
+      "olean_sha256": "c185390c80492ec9b092876c5c537d8f06d2d3e811fa40a063cfa3c04ee05886",
+      "strict_log": "final-strict-09.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.ContextualAuthoredEquationExecution",
+      "new": true,
+      "source": "Mettapedia/OSLF/MeTTaIL/ContextualAuthoredEquationExecution.lean",
+      "source_sha256": "8ee3b87aae1a0a65bfe61d58aebc4917a82687f32e18e778d1ba56c8974a9dd5",
+      "lines": 444,
+      "olean_sha256": "d0eedd50d0ab3f8ba250eba68aebffb1445b5dc1fd1b8ecb30e4277dbb7a2a7e",
+      "strict_log": "final-strict-10.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.AuthoredEquationOccurrenceSearch",
+      "new": true,
+      "source": "Mettapedia/OSLF/MeTTaIL/AuthoredEquationOccurrenceSearch.lean",
+      "source_sha256": "acb42101f37cc1cbab7ff36e1bb19cc47a379d14ac5aab6466062bf1f1817770",
+      "lines": 131,
+      "olean_sha256": "b10ce88cf91ef3e00b9afcef064d2317875c54331739b1a226986de2b0a91c59",
+      "strict_log": "final-strict-11.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.AuthoredEquationOccurrenceSemantics",
+      "new": true,
+      "source": "Mettapedia/OSLF/MeTTaIL/AuthoredEquationOccurrenceSemantics.lean",
+      "source_sha256": "6031e8e552f8dc02d1c1ef86c328248bbfda478895fb90b8dd505fc52abc16be",
+      "lines": 154,
+      "olean_sha256": "21fcce2b97fcb21899e410e5abe59b05d754fb82c22571087a5b13773befe8a3",
+      "strict_log": "final-strict-12.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.EquationOccurrenceNativeReceipts",
+      "new": true,
+      "source": "Mettapedia/OSLF/MeTTaIL/EquationOccurrenceNativeReceipts.lean",
+      "source_sha256": "cd15cfb89325d3873f5dddb550e7179b4acbf67dd8a419c4478d0ff3795e405a",
+      "lines": 160,
+      "olean_sha256": "9b36279cdd905f57aa897b80ef0a88104cf95a862654853a9b042589e9a7da02",
+      "strict_log": "final-strict-13.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.EquationFrontierAdmissionControls",
+      "new": true,
+      "source": "Mettapedia/OSLF/MeTTaIL/EquationFrontierAdmissionControls.lean",
+      "source_sha256": "fe8f36af0871989a46760c9afc40835c910ff1508dfddedb6cd0e75661b74cd1",
+      "lines": 163,
+      "olean_sha256": "2bf8e426315ac95e1f6b58e0caadcd10e849932b9f96fe14005d655643af318b",
+      "strict_log": "final-strict-14.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.EquationFrontierBinderProfile",
+      "new": true,
+      "source": "Mettapedia/OSLF/MeTTaIL/EquationFrontierBinderProfile.lean",
+      "source_sha256": "4c41063f077c8de97a61e0ddb3dc8087ab6f592968d91c643b4059cdffc74eeb",
+      "lines": 341,
+      "olean_sha256": "64fc9ef9734656a10d772c1de44ae055968d1b919555c1213fd7ce4c41bca34c",
+      "strict_log": "final-strict-04.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.EquationFrontierBinderProfileExecution",
+      "new": true,
+      "source": "Mettapedia/OSLF/MeTTaIL/EquationFrontierBinderProfileExecution.lean",
+      "source_sha256": "468f8ab985886027dbdc5b9f687570292cad2d03b953567e5f31dcf0bec587de",
+      "lines": 356,
+      "olean_sha256": "2ee5eaf0f08677ccb5be2c193ba25681f2288c88cf1883cbbaea09c49426669c",
+      "strict_log": "final-strict-06.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.EquationFrontierBinderProfileRuntime",
+      "new": true,
+      "source": "Mettapedia/OSLF/MeTTaIL/EquationFrontierBinderProfileRuntime.lean",
+      "source_sha256": "062cefd090d7269f42f41cfe76d1bd83f5d82e9fff99763458f606f11e24b647",
+      "lines": 290,
+      "olean_sha256": "7167a74bb711c8bb03c78a1d4cc33168ac8b637ab84498d0f179d18e053bdc95",
+      "strict_log": "final-strict-15.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.EquationFrontierBinderProfileBatches",
+      "new": true,
+      "source": "Mettapedia/OSLF/MeTTaIL/EquationFrontierBinderProfileBatches.lean",
+      "source_sha256": "a581d13a60a4a47b5c522c3f1f21096cc078a06c3d2bdb04653f1773d63e126c",
+      "lines": 91,
+      "olean_sha256": "5accf6ea84690532e6f3fb08c9bf55ec3cd8e68aebdfb5c45f1c5258786a1ea2",
+      "strict_log": "final-strict-16.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.EquationFrontierBinderProfileComparisons",
+      "new": true,
+      "source": "Mettapedia/OSLF/MeTTaIL/EquationFrontierBinderProfileComparisons.lean",
+      "source_sha256": "3a4b69c7a4c3aa6781d8474f2607c090647e884b7bfff8b1bea583d9a89c91b8",
+      "lines": 257,
+      "olean_sha256": "14111c3cb08c9e7789cfd543c3a2efaaab9390b39cdbde1f338199296c6db18e",
+      "strict_log": "final-strict-17.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.EquationFrontierBinderProfileCoverage",
+      "new": true,
+      "source": "Mettapedia/OSLF/MeTTaIL/EquationFrontierBinderProfileCoverage.lean",
+      "source_sha256": "d144b8598556f7136963f584f8dd486c0180a0f62cfb01cfddcf04788198bd82",
+      "lines": 166,
+      "olean_sha256": "1fc1e0067f648979f086998eeaf1cb3d3a26280f2225b5609469b9a87d4aecb0",
+      "strict_log": "final-strict-07.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.EquationFrontierBinderCertifiedRuntime",
+      "new": true,
+      "source": "Mettapedia/OSLF/MeTTaIL/EquationFrontierBinderCertifiedRuntime.lean",
+      "source_sha256": "9820e19556a8fe10005633e2c13a14149e6f3f9cca5587dea5f37c14092d9764",
+      "lines": 532,
+      "olean_sha256": "fc872235dfa0ebb5018b53f74df32d0285e317dc16b0261e13946ec5154ca940",
+      "strict_log": "final-strict-18.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.EquationFrontierBinderSearch",
+      "new": true,
+      "source": "Mettapedia/OSLF/MeTTaIL/EquationFrontierBinderSearch.lean",
+      "source_sha256": "fe2ca692ef6d900fd8ffdb6d329c232da23974b26e32ad6bb244c664ebfd5513",
+      "lines": 109,
+      "olean_sha256": "dde264e9c23fb84e623ba23a1e580f80dbb7c8f1a54c43d3953f205f6d0673f3",
+      "strict_log": "final-strict-19.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.EquationFrontierBinderCertifiedSearch",
+      "new": true,
+      "source": "Mettapedia/OSLF/MeTTaIL/EquationFrontierBinderCertifiedSearch.lean",
+      "source_sha256": "ded0a833422bdea35c7407d1856fa656517fb4cbe1110d43d44ee3c826b2291e",
+      "lines": 770,
+      "olean_sha256": "c997fced622e74b5b405664d0dfb604c72aadee408ff4312e18df351ceda8922",
+      "strict_log": "final-strict-20.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.EquationFrontierBinderContexts",
+      "new": true,
+      "source": "Mettapedia/OSLF/MeTTaIL/EquationFrontierBinderContexts.lean",
+      "source_sha256": "44e88eb2780b77947f3a89fe2dff6c62d9d7f06e823c9e5a78aa7a062b3e1d97",
+      "lines": 150,
+      "olean_sha256": "cf660e8b931a1d4f2b9b3a8dab16045c0a7bbc162069a09368ebd55d76c1652f",
+      "strict_log": "final-strict-21.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.EquationFrontierBinderContextSearch",
+      "new": true,
+      "source": "Mettapedia/OSLF/MeTTaIL/EquationFrontierBinderContextSearch.lean",
+      "source_sha256": "42e8bab7d4fe02dbce6a6b679a2098593196db59c2f1b7818c59318472bbd9a6",
+      "lines": 403,
+      "olean_sha256": "d71b6df440a84026ff3b8f4c78f67e9041f713882b7eaa15c2b27ba750350036",
+      "strict_log": "final-strict-22.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.EquationFrontierBinderRunControls",
+      "new": true,
+      "source": "Mettapedia/OSLF/MeTTaIL/EquationFrontierBinderRunControls.lean",
+      "source_sha256": "bada4ea1edbbe5dc8b8ef4afd9aa2b283dd3dacab67df9e0374fb1ab2c14b0a3",
+      "lines": 194,
+      "olean_sha256": "5614385ecfd3ef9290ef6cd103827c1f1c1bb61f7806901114796b9cbf616f53",
+      "strict_log": "binder-run-controls-final.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.EquationFrontierSettingControls",
+      "new": true,
+      "source": "Mettapedia/OSLF/MeTTaIL/EquationFrontierSettingControls.lean",
+      "source_sha256": "f42af3909af22bdfd06c0e6d97c9d46da0eea2cd0fd5f2a104ac483878d0c3da",
+      "lines": 109,
+      "olean_sha256": "6b03f0cf7462a13fd6042a0448c74b1990bee7dbc412b87aa7d6ebcf2a4f6ba7",
+      "strict_log": "final-strict-24.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.OSLF.Framework.EquationAwareOccurrenceFrontiers",
+      "new": true,
+      "source": "Mettapedia/OSLF/Framework/EquationAwareOccurrenceFrontiers.lean",
+      "source_sha256": "a2d30a8871d4a9dc16579b0f90085e43fbcc1a640f533188c756b29210c646b7",
+      "lines": 38,
+      "olean_sha256": "034df54e9eb7fe0770470269512adac4f8fb7fcfd1a273bcbb67a06b7990afaa",
+      "strict_log": "final-strict-25.log",
+      "strict_log_sha256": "749fbbdcb17d82482919b187131eff09a1738d900e9d94950f415fed29b83e1a"
+    },
+    {
+      "module": "Mettapedia.TypeTheory.DisplayedFamilyObservation",
+      "new": false,
+      "source": "Mettapedia/TypeTheory/DisplayedFamilyObservation.lean",
+      "source_sha256": "9c2adae128853ddb9bb0d5ed2a26ef26d3c9f91f3d598bcc4910c7b31b36124c",
+      "lines": 160,
+      "olean_sha256": "a4dc741cece0a201855978acb0c1a0693d1844931053bd6814201431ea6b2bcc",
+      "strict_log": "dependency-warning-strict.log",
+      "strict_log_sha256": "69c9756116be52ce7a0f7bede53cc3e652889dc615c7dc1f0684f0b00fbd6c31"
+    }
+  ],
+  "boundaries": [
+    "Completeness is proved for the explicitly admitted carrier and licensed sites, not all LanguageDef terms",
+    "Additional premise forms and unadmitted term/site inputs retain obligations",
+    "Search fuel counts queue work, not funding, communication cost or execution fairness",
+    "Outgoing universal readout is distinct from the incoming OSLF adjoint box",
+    "Equation proofs justify conversion and are not extra physical firings",
+    "Global native-logic generation, stochastic execution and causal undo remain separate",
+    "This qualification does not establish complete upstream coverage or C readiness"
+  ],
+  "source_ledger_credit": "No paper anchor standings changed by this executable package",
+  "commits": 0,
+  "pushes": 0,
+  "evidence_files": [
+    {
+      "file": "OWNED_MODULES.json",
+      "sha256": "6d6071f4c17519e2cb758ce835ec61eef151fabc39aff2739ca0244841ab5a44"
+    },
+    {
+      "file": "AFFECTED_MODULES.json",
+      "sha256": "e505fb4acadf503e888b40adde100681324624c532531bd2ace12fa4bb66f110"
+    },
+    {
+      "file": "AFFECTED_STRICT_RESULTS.json",
+      "sha256": "edd8afb1cd5807b7076c6a72dda6e99b305817c348153a12f30ba6923f68b385"
+    },
+    {
+      "file": "INVENTORY_GATE.json",
+      "sha256": "5f4786a76349ce3701bc8e3545c8b40461a023aeb0610e8aa26ec3c2af1c601c"
+    },
+    {
+      "file": "SOURCE_GATE.json",
+      "sha256": "e1584274b140fd5147482bf9c83049b755ecc8058618ed5a51187c447a37f122"
+    }
+  ]
+}

@@ -31,11 +31,13 @@ mutual
   cases shape with
   | metavariable name => rw [apply_variable,apply_variable,restricted_lookup names bindings name (included name (by simp [Pattern.freeFvarNames]))]
   | constructor label arguments children =>
-    have same := restricted_vector_arguments names bindings children (by simpa only [Pattern.freeFvarNames] using included)
+    have same := restricted_vector_arguments names bindings children (by
+      simpa only [Pattern.freeFvarNames,Pattern.freeFvarNamesList_eq_flatMap] using included)
     simpa only [applyBindings] using congrArg (Pattern.apply label) same
   | vector arguments children =>
     have same := restricted_vector_arguments names bindings children (by
-      simpa only [Pattern.freeFvarNames,Option.toList_none,List.append_nil] using included)
+      simpa only [Pattern.freeFvarNames,Pattern.freeFvarNamesList_eq_flatMap,Option.toList_none,
+        List.append_nil] using included)
     simpa only [applyBindings,List.append_nil] using congrArg (fun values => Pattern.collection .vec values none) same
  termination_by sizeOf schema
 

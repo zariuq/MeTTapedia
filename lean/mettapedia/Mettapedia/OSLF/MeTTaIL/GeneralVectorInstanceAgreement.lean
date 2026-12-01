@@ -22,10 +22,11 @@ theorem vector_input_agreement {schema : Pattern} (shape : VectorFirstOrder sche
     simpa only [equal] using same
   | constructor label arguments children =>
     have mapped := (Pattern.apply.inj (by simpa only [applyBindings] using same)).2
-    simpa only [Pattern.freeFvarNames] using vector_arguments_input_agreement children first second mapped
+    simpa only [Pattern.freeFvarNames,
+      Pattern.freeFvarNamesList_eq_flatMap] using vector_arguments_input_agreement children first second mapped
   | vector arguments children =>
     have mapped := (Pattern.collection.inj (by simpa only [applyBindings, List.append_nil] using same)).2.1
-    simpa only [Pattern.freeFvarNames, Option.toList_none, List.append_nil] using
+    simpa only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, Option.toList_none, List.append_nil] using
       vector_arguments_input_agreement children first second mapped
 termination_by sizeOf schema
 
@@ -55,11 +56,12 @@ theorem vector_output_agreement {schema : Pattern} (shape : VectorFirstOrder sch
   | metavariable name => exact same name (by simp [Pattern.freeFvarNames])
   | constructor label arguments children =>
     have mapped := vector_arguments_output_agreement children first second (by
-      simpa only [Pattern.freeFvarNames] using same)
+      simpa only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap] using same)
     simpa only [applyBindings] using congrArg (Pattern.apply label) mapped
   | vector arguments children =>
     have mapped := vector_arguments_output_agreement children first second (by
-      simpa only [Pattern.freeFvarNames, Option.toList_none, List.append_nil] using same)
+      simpa only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, Option.toList_none,
+        List.append_nil] using same)
     simpa only [applyBindings, List.append_nil] using
       congrArg (fun items => Pattern.collection .vec items none) mapped
 termination_by sizeOf schema

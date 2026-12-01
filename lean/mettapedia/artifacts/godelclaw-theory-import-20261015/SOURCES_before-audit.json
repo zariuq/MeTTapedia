@@ -1,0 +1,366 @@
+{
+  "Mettapedia.ProbabilityTheory.MarkovChain.Restart": {
+    "path": "Mettapedia/ProbabilityTheory/MarkovChain/Restart.lean",
+    "sha256": "8c328d9583a6b021e5209475de33559d0c1e7f3f43f2bb03388138c63ba8e15b"
+  },
+  "Mettapedia.ProbabilityTheory.MarkovChain.FiniteMassTransport": {
+    "path": "Mettapedia/ProbabilityTheory/MarkovChain/FiniteMassTransport.lean",
+    "sha256": "ff557ddd0350fe3ccb90c5be8ad58164732a10fae5ef6d05a9e31aa674a05d4a"
+  },
+  "Mettapedia.ProbabilityTheory.MarkovChain": {
+    "path": "Mettapedia/ProbabilityTheory/MarkovChain.lean",
+    "sha256": "c3d45a1794fad71f2b7c55aeb51c67adc4cc486745a7682101e7ba7e76a3509a"
+  },
+  "Mettapedia.PLN.Bridges.CognitiveArchitecture.EvidenceRevision": {
+    "path": "Mettapedia/PLN/Bridges/CognitiveArchitecture/EvidenceRevision.lean",
+    "sha256": "c1b077d4a6975de7b7210a231ee60672d0efe82ad39d559818aa25737e542d8e"
+  },
+  "Mettapedia.PLN.Bridges.CognitiveArchitecture.DerivedBeliefs": {
+    "path": "Mettapedia/PLN/Bridges/CognitiveArchitecture/DerivedBeliefs.lean",
+    "sha256": "1c59ee171d1c1e2f20c4a884110164f1a87eedbed0d3da7cefaf6f7312317e20"
+  },
+  "Mettapedia.PLN.Bridges.CognitiveArchitecture.AttentionEvidence": {
+    "path": "Mettapedia/PLN/Bridges/CognitiveArchitecture/AttentionEvidence.lean",
+    "sha256": "52ff4cfbf8699478cec91e14dbc64f77a0cdb68c4f72c7bc18907e7330a13d01"
+  },
+  "Mettapedia.PLN.InferenceControl.PremiseSelection.RankingStability": {
+    "path": "Mettapedia/PLN/InferenceControl/PremiseSelection/RankingStability.lean",
+    "sha256": "979a045ae874a4671ddc9b40df0b79cb1608913858ba2496e3dd95e4516a5020"
+  },
+  "Mettapedia.PLN.InferenceControl.PremiseSelection.PUCalibration": {
+    "path": "Mettapedia/PLN/InferenceControl/PremiseSelection/PUCalibration.lean",
+    "sha256": "101cf3240b6b6ae5ce4ac2a48bfe1fefcc675767dcb07b6e280a3c3dbf875fa2"
+  },
+  "Mettapedia.PLN.InferenceControl.PremiseSelection.Optimality": {
+    "path": "Mettapedia/PLN/InferenceControl/PremiseSelection/Optimality.lean",
+    "sha256": "6475830c39a8a2768c347960bd9cd479acfbc282fa04426dc66520807f5a8f60"
+  },
+  "Mettapedia.PLN.InferenceControl.PremiseSelection.ExternalBayesianity": {
+    "path": "Mettapedia/PLN/InferenceControl/PremiseSelection/ExternalBayesianity.lean",
+    "sha256": "aaa173d227122f72c63ee02771825dfb2ec95042ffa8ce88ee452fd2b1215046"
+  },
+  "Mettapedia.PLN.InferenceControl.PremiseSelection.Fusion": {
+    "path": "Mettapedia/PLN/InferenceControl/PremiseSelection/Fusion.lean",
+    "sha256": "c3a26d9025fc0b5d8844273c8f0dd9ef0a4573cd5a651b5f7803386836b2170e"
+  },
+  "Mettapedia.PLN.Evidence.EvidenceQuantale": {
+    "path": "Mettapedia/PLN/Evidence/EvidenceQuantale.lean",
+    "sha256": "7fe149818b1c8495539b11b27726ff82ceaf6b1e4d24f79a4feaaf4e5e9a8ddc"
+  },
+  "Mettapedia.PLN.Evidence.BinaryEvidence": {
+    "path": "Mettapedia/PLN/Evidence/BinaryEvidence.lean",
+    "sha256": "a264185919d48c39c1b116e2f68400667227207354ed664875f45899d60fc3b2"
+  },
+  "Mettapedia.Algebra.QuantaleWeakness": {
+    "path": "Mettapedia/Algebra/QuantaleWeakness.lean",
+    "sha256": "3262ab939baf86e39c02e757ba5ca7752a292506f0d0706904e3135096653f03"
+  },
+  "Mettapedia.PLN.TruthValues.PLNWeightTV": {
+    "path": "Mettapedia/PLN/TruthValues/PLNWeightTV.lean",
+    "sha256": "986ec338057f0016863ee7b79606d2e7847c7888b9b03d81d904a1fa818e84c8"
+  },
+  "Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDeduction": {
+    "path": "Mettapedia/PLN/RuleFamilies/FirstOrder/PLNDeduction.lean",
+    "sha256": "b290302ae1f23c0f010a13257320e5cde179172a8f01901b50db5696e4a9211b"
+  },
+  "Mettapedia.PLN.Evidence.EvidenceClass": {
+    "path": "Mettapedia/PLN/Evidence/EvidenceClass.lean",
+    "sha256": "5dc45f15d3cf2fc0c9fc2e4344c5a465a4a6e15667558d750ad2b9ce28a4357f"
+  },
+  "Mettapedia.PLN.InferenceControl.PremiseSelection.KNN_PLNBridge": {
+    "path": "Mettapedia/PLN/InferenceControl/PremiseSelection/KNN_PLNBridge.lean",
+    "sha256": "229b1135f33b108262981af179f5c85412c0abf93dcab5d00a5355b5a6de5ddb"
+  },
+  "Mettapedia.PLN.InferenceControl.PremiseSelection.KNN": {
+    "path": "Mettapedia/PLN/InferenceControl/PremiseSelection/KNN.lean",
+    "sha256": "33d0c2d5ddc8f66f04e3e4c783d854afb2a332e8a41d7e5920063a1779368fb1"
+  },
+  "Mettapedia.PLN.WorldModel.WorldModelOverlap": {
+    "path": "Mettapedia/PLN/WorldModel/WorldModelOverlap.lean",
+    "sha256": "f6a441e254aed750bfbdf36b3e744e3cca4f2be237f3f86672d4c5d820fbd190"
+  },
+  "Mettapedia.PLN.WorldModel.PLNWorldModelGeneric": {
+    "path": "Mettapedia/PLN/WorldModel/PLNWorldModelGeneric.lean",
+    "sha256": "1a40ec522df6dae40af5bf52153beb4d69e37b73164282899db074b4bdc98560"
+  },
+  "Mettapedia.PLN.Bridges.ProbabilityTheory.ConjugateEvidenceCore": {
+    "path": "Mettapedia/PLN/Bridges/ProbabilityTheory/ConjugateEvidenceCore.lean",
+    "sha256": "15b45ad945710be78d4acd88883ab16fa4d9a8818b69e583b96cf0b32bef1765"
+  },
+  "Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceNormalGamma": {
+    "path": "Mettapedia/PLN/Bridges/ProbabilityTheory/EvidenceNormalGamma.lean",
+    "sha256": "1e8df92047bc3cfe70b3b12da90ad13ea60118de52b113178dea2d930861c1c3"
+  },
+  "Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceDirichlet": {
+    "path": "Mettapedia/PLN/Bridges/ProbabilityTheory/EvidenceDirichlet.lean",
+    "sha256": "6e9437aa91c3a3d1030265766543d38f2fb95bd55fd301f5ef8b4a0334682ef9"
+  },
+  "Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceBeta": {
+    "path": "Mettapedia/PLN/Bridges/ProbabilityTheory/EvidenceBeta.lean",
+    "sha256": "f6321fad30b5c90f91a571a1997bb91c18a76b8b1e9fa1d39eec39d81e8c5f0f"
+  },
+  "Mettapedia.ProbabilityTheory.Distributions.BetaBernoulli": {
+    "path": "Mettapedia/ProbabilityTheory/Distributions/BetaBernoulli.lean",
+    "sha256": "e6915dabcf08fc8da2fa997b9917263bacec81cb4399ad6ebfb6464bcbed12c4"
+  },
+  "Mettapedia.ProbabilityTheory.Distributions.Bernoulli": {
+    "path": "Mettapedia/ProbabilityTheory/Distributions/Bernoulli.lean",
+    "sha256": "5706179ecd4825a9b2c3b18923a98f56cdad56df84323bd7a526c591c7c8d347"
+  },
+  "Mettapedia.PLN.Evidence.EvidenceCounts": {
+    "path": "Mettapedia/PLN/Evidence/EvidenceCounts.lean",
+    "sha256": "e7dd56254534b859d12815d297ab93e2697777a01add8e7f8197b8c5ccca8a43"
+  },
+  "Mettapedia.ProbabilityTheory.Exchangeability.Core": {
+    "path": "Mettapedia/ProbabilityTheory/Exchangeability/Core.lean",
+    "sha256": "746e65bf1a685a5bd0aa42af8344034ca8dd0ab54237f5cfc7c66770f07d2603"
+  },
+  "Mettapedia.PLN.RuleFamilies.FirstOrder.PLNRevision": {
+    "path": "Mettapedia/PLN/RuleFamilies/FirstOrder/PLNRevision.lean",
+    "sha256": "3e56413b71d80b3d14c9c21a8124a4cd705b9427218cc57bf336ce761c49dd14"
+  },
+  "Mettapedia.PLN.WorldModel.PLNWorldModelAdditiveNoGo": {
+    "path": "Mettapedia/PLN/WorldModel/PLNWorldModelAdditiveNoGo.lean",
+    "sha256": "6af2e52f9f7c79122f6466979333191c2bda74785fbfc7420255183904bb83f5"
+  },
+  "Mettapedia.PLN.WorldModel.PLNWorldModel": {
+    "path": "Mettapedia/PLN/WorldModel/PLNWorldModel.lean",
+    "sha256": "05fee54b0b0b4d3eafd82df9d21167b8dd5b36860f3cd34e35ac29d33952b8c7"
+  },
+  "Mettapedia.PLN.WorldModel.BinaryWorldModel": {
+    "path": "Mettapedia/PLN/WorldModel/BinaryWorldModel.lean",
+    "sha256": "0120831d43b050c9165ac8f63069d83fcc95ca22d47a9bca23f9f6d5d61faaad"
+  },
+  "Mettapedia.PLN.WorldModel.PLNWorldModelAdditive": {
+    "path": "Mettapedia/PLN/WorldModel/PLNWorldModelAdditive.lean",
+    "sha256": "426775c9299baa15e61b50115c49afafe9f04ee27b0de5f8e3874129edb76d2d"
+  },
+  "Mettapedia.PLN.WorldModel.WorldModelAdditive": {
+    "path": "Mettapedia/PLN/WorldModel/WorldModelAdditive.lean",
+    "sha256": "f480ba1ddac491cebd4d349eeb1db97c2219d356b2eefdafe460d8a7622b4391"
+  },
+  "Mettapedia.CognitiveArchitecture.Attention.Spreading": {
+    "path": "Mettapedia/CognitiveArchitecture/Attention/Spreading.lean",
+    "sha256": "c913a56dfb40ec30cbf4d49bfbc89922813685c1de5f4de17f31a032f268bbd9"
+  },
+  "Mettapedia.CognitiveArchitecture.Attention.ThreeTimescale": {
+    "path": "Mettapedia/CognitiveArchitecture/Attention/ThreeTimescale.lean",
+    "sha256": "70695d93dbc9a2b61b8ccd9ccb0fdaeda8e97e33389f3c57e4e44300e687886c"
+  },
+  "Mettapedia.PLN.Bridges.CognitiveArchitecture": {
+    "path": "Mettapedia/PLN/Bridges/CognitiveArchitecture.lean",
+    "sha256": "0cfe152ec602027833c5bdc9d693b37c5a62fc4c9ff29de365a266e05d71a8cc"
+  },
+  "Mettapedia.Logic.MarkovLogicLocalQueryApproximation": {
+    "path": "Mettapedia/Logic/MarkovLogicLocalQueryApproximation.lean",
+    "sha256": "f841cb22a14d3167b3cf608c48d0a99ca17b660fe142016b7d739b62c0a3f450"
+  },
+  "Mettapedia.Logic.MarkovLogicFiniteVolumeContraction": {
+    "path": "Mettapedia/Logic/MarkovLogicFiniteVolumeContraction.lean",
+    "sha256": "e598dcf86f2df5e0429c94efcad4f49ef3ecd9733cd708899c51ed5fc471147b"
+  },
+  "Mettapedia.Logic.MarkovLogicInfiniteUniqueness": {
+    "path": "Mettapedia/Logic/MarkovLogicInfiniteUniqueness.lean",
+    "sha256": "0f4e514770bb89d88cb14089f58aebf28131a8f8908b469ac72456d17483f1a0"
+  },
+  "Mettapedia.Logic.MarkovLogicInfiniteExistence": {
+    "path": "Mettapedia/Logic/MarkovLogicInfiniteExistence.lean",
+    "sha256": "eda39e9dfd1cc5e8b33c73af23c9212c115dfed9f27ccc4b57be58b4a176ab73"
+  },
+  "Mettapedia.Logic.MarkovLogicInfiniteFixedRegionDLR": {
+    "path": "Mettapedia/Logic/MarkovLogicInfiniteFixedRegionDLR.lean",
+    "sha256": "0ba8ca86d89f34e0918e3ca07cfc8c8373195548e76ac6e4ff79a965588e11f4"
+  },
+  "Mettapedia.Logic.MarkovLogicInfiniteCylinderDLR": {
+    "path": "Mettapedia/Logic/MarkovLogicInfiniteCylinderDLR.lean",
+    "sha256": "32ab8c69fb6cffef1afc76b998de2fd0270ed6c257586b5ee08682d456d2c590"
+  },
+  "Mettapedia.Logic.MarkovLogicInfiniteCylinders": {
+    "path": "Mettapedia/Logic/MarkovLogicInfiniteCylinders.lean",
+    "sha256": "3a50c6b3fd5ac66152ccac0c29e15d4029d6940b483584a5fc3367c0883af6f3"
+  },
+  "Mettapedia.Logic.MarkovLogicInfiniteProjective": {
+    "path": "Mettapedia/Logic/MarkovLogicInfiniteProjective.lean",
+    "sha256": "bd5dfa8b1664bb3f37e1ea22a259ad33b7a99855911249f2c429cf609568b7c0"
+  },
+  "Mettapedia.Logic.MarkovLogicInfiniteExhaustion": {
+    "path": "Mettapedia/Logic/MarkovLogicInfiniteExhaustion.lean",
+    "sha256": "c7f14b46da7633654de7cba38421a70a22895a12856001a29e5017e173e003ac"
+  },
+  "Mettapedia.Logic.MarkovLogicInfinitePositive": {
+    "path": "Mettapedia/Logic/MarkovLogicInfinitePositive.lean",
+    "sha256": "74f2494e6ae22b956ff40a4f170f855eabef869c6cc5897dac7d07e007fb5c34"
+  },
+  "Mettapedia.Logic.MarkovLogicInfiniteDLR": {
+    "path": "Mettapedia/Logic/MarkovLogicInfiniteDLR.lean",
+    "sha256": "cd1396378f04a62407bec0e0921a4f190b899ccaa633bd444fae05257d3cf2b2"
+  },
+  "Mettapedia.Logic.MarkovLogicInfiniteWorldMeasures": {
+    "path": "Mettapedia/Logic/MarkovLogicInfiniteWorldMeasures.lean",
+    "sha256": "197fa351fc05d08a49b43e9b4060b2f19888d310ed6d88a51c9dd5af658f0473"
+  },
+  "Mettapedia.Logic.MarkovLogicInfiniteFiniteVolume": {
+    "path": "Mettapedia/Logic/MarkovLogicInfiniteFiniteVolume.lean",
+    "sha256": "6d2b67fc80bbe2181ca8733fd50dcc68606b51e83fc0fd478737010a6e6161ec"
+  },
+  "Mettapedia.Logic.MarkovLogicInfiniteSpecification": {
+    "path": "Mettapedia/Logic/MarkovLogicInfiniteSpecification.lean",
+    "sha256": "1447f2227e5ce5793bd0b0bcf26641e0d81fb3ddab4084900a38d98bcdb595e9"
+  },
+  "Mettapedia.Logic.MarkovLogicClauseFactorGraph": {
+    "path": "Mettapedia/Logic/MarkovLogicClauseFactorGraph.lean",
+    "sha256": "f074dc8a4f5d7db419e949fd6e6c839bfae9c499e6c415e5d7eefd89ddf9c3ed"
+  },
+  "Mettapedia.ProbabilityTheory.BayesianNetworks.VEBridge": {
+    "path": "Mettapedia/ProbabilityTheory/BayesianNetworks/VEBridge.lean",
+    "sha256": "6b093d3258607ff44e3b5eadefc491e405065ef9d53635a9d8300251a596b6cd"
+  },
+  "Mettapedia.ProbabilityTheory.BayesianNetworks.EventSets": {
+    "path": "Mettapedia/ProbabilityTheory/BayesianNetworks/EventSets.lean",
+    "sha256": "7d375609bda29263487c1755383cf8679c0314dbca4c33dd56a75fd1073ca251"
+  },
+  "Mettapedia.ProbabilityTheory.BayesianNetworks.BayesianNetwork": {
+    "path": "Mettapedia/ProbabilityTheory/BayesianNetworks/BayesianNetwork.lean",
+    "sha256": "8fcae8a9eddb9e080505ce6e4711442b342535826ace7bc794a10d575e09a55c"
+  },
+  "Mettapedia.ProbabilityTheory.BayesianNetworks.DirectedGraph": {
+    "path": "Mettapedia/ProbabilityTheory/BayesianNetworks/DirectedGraph.lean",
+    "sha256": "01294008e3710d1d6f5bf77c7d4696935a439f7f23864f7c1334094ac1b433f6"
+  },
+  "Mettapedia.ProbabilityTheory.BayesianNetworks.DiscreteSemantics": {
+    "path": "Mettapedia/ProbabilityTheory/BayesianNetworks/DiscreteSemantics.lean",
+    "sha256": "0afff1c92f147523d4a38139ff061a447c0bad4909870eecff68edcb45ba847b"
+  },
+  "Mettapedia.ProbabilityTheory.BayesianNetworks.FactorGraph": {
+    "path": "Mettapedia/ProbabilityTheory/BayesianNetworks/FactorGraph.lean",
+    "sha256": "f3659316363ec764454ab466e4c6de0979eebea154fe629c4bb5d57484aab77b"
+  },
+  "Mettapedia.ProbabilityTheory.BayesianNetworks.VariableElimination": {
+    "path": "Mettapedia/ProbabilityTheory/BayesianNetworks/VariableElimination.lean",
+    "sha256": "7256107eb31948121ce349f34f3ace8793531b16d90514d00270184185f6f741"
+  },
+  "Mettapedia.ProbabilityTheory.BayesianNetworks.ValuationAlgebra": {
+    "path": "Mettapedia/ProbabilityTheory/BayesianNetworks/ValuationAlgebra.lean",
+    "sha256": "cc3aa3443b632c969e78718ccd7cb87e6da4cea4eec42fa4968cd49e43ffd17c"
+  },
+  "Mettapedia.Logic.MarkovLogicClauseSemantics": {
+    "path": "Mettapedia/Logic/MarkovLogicClauseSemantics.lean",
+    "sha256": "ce9bdf234d6e857cc7cd0c5dcf761481ffbafaf6c0cc38997a5b4bb3a725dc9e"
+  },
+  "Mettapedia.Logic.MarkovLogicFiniteRestriction": {
+    "path": "Mettapedia/Logic/MarkovLogicFiniteRestriction.lean",
+    "sha256": "e5601b8c6efe8288a25a0af71a18ec4488891061be09d20b3eb28be79df326d6"
+  },
+  "Mettapedia.Logic.MarkovLogicCountable": {
+    "path": "Mettapedia/Logic/MarkovLogicCountable.lean",
+    "sha256": "624563b724db1117e68204f2d3a476b91332d830fbb90a0d4ac0dc04e1f8166a"
+  },
+  "Mettapedia.Logic.MarkovLogicAbstract": {
+    "path": "Mettapedia/Logic/MarkovLogicAbstract.lean",
+    "sha256": "a2e61e8a517acb0c769a7fdd12eeadc84155fe068e6fc5f2c7877c0beef4c895"
+  },
+  "Mettapedia.Logic.MarkovLogicInfiniteGlobalDLR": {
+    "path": "Mettapedia/Logic/MarkovLogicInfiniteGlobalDLR.lean",
+    "sha256": "0420ddbac316bb0af6bec187ab78952bb013703d52983d08b0a934e2a7bb08fc"
+  },
+  "Mettapedia.Logic.MarkovLogicInfiniteLimitFamily": {
+    "path": "Mettapedia/Logic/MarkovLogicInfiniteLimitFamily.lean",
+    "sha256": "8ae7bb47d9998885b68e899cee851e8b18ae552db8370b039b24d332bb3d2850"
+  },
+  "Mettapedia.Logic.MarkovLogicCountableProjectiveLimit": {
+    "path": "Mettapedia/Logic/MarkovLogicCountableProjectiveLimit.lean",
+    "sha256": "4b0f79ea8469aae38d52f85806932bfa6848f82b363e36048e5188213abadac3"
+  },
+  "Mettapedia.Logic.MarkovLogicCountableProjectiveExtension": {
+    "path": "Mettapedia/Logic/MarkovLogicCountableProjectiveExtension.lean",
+    "sha256": "ef3426e6b63cf2631e27df81bfc245c4b77adcd3e55197ac544ebf26fb31a359"
+  },
+  "Mettapedia.Logic.MarkovLogicInfiniteClusterFrontend": {
+    "path": "Mettapedia/Logic/MarkovLogicInfiniteClusterFrontend.lean",
+    "sha256": "ed2f09b7adc74cf8fddf0239d58f7c89e05fddea136fe7dba0eefa472c792188"
+  },
+  "Mettapedia.Logic.MarkovLogicInfiniteContent": {
+    "path": "Mettapedia/Logic/MarkovLogicInfiniteContent.lean",
+    "sha256": "1c8bae03ee0d3b1e55fadafbb8e141027c3149b798276d05ed02473bf781d8bd"
+  },
+  "Mettapedia.Logic.MarkovLogicInfiniteCompactness": {
+    "path": "Mettapedia/Logic/MarkovLogicInfiniteCompactness.lean",
+    "sha256": "b3b8473fdadde5b0c492bada594d656d72da10613834f6eaae214eaba2075164"
+  },
+  "Mettapedia.CognitiveArchitecture.Memory.WorkingMemory": {
+    "path": "Mettapedia/CognitiveArchitecture/Memory/WorkingMemory.lean",
+    "sha256": "db5966f22d5b1ba74a6c761ee95a127c45857a1396a581a30d38f5365b498fa6"
+  },
+  "Mettapedia.CognitiveArchitecture.Memory.MemoryRefinement": {
+    "path": "Mettapedia/CognitiveArchitecture/Memory/MemoryRefinement.lean",
+    "sha256": "04a7353a938490c3d2a27adf5b5c9c4258aeb3ffdff977a1c07f765318368c4f"
+  },
+  "Mettapedia.CognitiveArchitecture.Memory.HierarchicalSummary": {
+    "path": "Mettapedia/CognitiveArchitecture/Memory/HierarchicalSummary.lean",
+    "sha256": "b7896284ca0129adaf1a20203a412679514c5257359e4d8cd31c39f838badd04"
+  },
+  "Mettapedia.CognitiveArchitecture.Memory.EventSourcedMemory": {
+    "path": "Mettapedia/CognitiveArchitecture/Memory/EventSourcedMemory.lean",
+    "sha256": "6daed2ccfdc17f68bc8049e83a5e97e512ca470d47b90c7961e4485e4dd3cde6"
+  },
+  "Mettapedia.CognitiveArchitecture.Memory.BitemporalClaims": {
+    "path": "Mettapedia/CognitiveArchitecture/Memory/BitemporalClaims.lean",
+    "sha256": "306a9cff0fe8562647fb46e44def19008b4e272284bfb8e41f568e0140faa6c3"
+  },
+  "Mettapedia.CognitiveArchitecture.Memory": {
+    "path": "Mettapedia/CognitiveArchitecture/Memory.lean",
+    "sha256": "8e50dcb3931ef1093a4bfe5bcbac2f351dfd50e56fc35cf4fc621f6330ae3f44"
+  },
+  "Mettapedia.CognitiveArchitecture.Attention.SpreadingExamples": {
+    "path": "Mettapedia/CognitiveArchitecture/Attention/SpreadingExamples.lean",
+    "sha256": "48adf75345159fedfeba094afddead56c96f752cd49b08082967aed6aaff4584"
+  },
+  "Mettapedia.Algorithms.Retrieval.RetrievalContract": {
+    "path": "Mettapedia/Algorithms/Retrieval/RetrievalContract.lean",
+    "sha256": "91b052eb8eba556dfbe930fbaebfee5e5fa34ed3bb17cb1d42b0ac6695591609"
+  },
+  "Mettapedia.CognitiveArchitecture.Attention.PremiseActivation": {
+    "path": "Mettapedia/CognitiveArchitecture/Attention/PremiseActivation.lean",
+    "sha256": "7a53d0f3ae90fca5552667e6043111944e343ab5a89f6afcda79867a8f382a2e"
+  },
+  "Mettapedia.CognitiveArchitecture.Attention.Relevance": {
+    "path": "Mettapedia/CognitiveArchitecture/Attention/Relevance.lean",
+    "sha256": "300b0d8f5f763f00d55f8901e5d34e376e8141558cde990fb421943e1f204f4a"
+  },
+  "Mettapedia.Algorithms.Retrieval.TopKSelection": {
+    "path": "Mettapedia/Algorithms/Retrieval/TopKSelection.lean",
+    "sha256": "e5e19f45ab83ece544e2ba3b9d30a1f6cb9db9ae3d6d04ef746a18992c9997d1"
+  },
+  "Mettapedia.CognitiveArchitecture.Attention.Equilibrium": {
+    "path": "Mettapedia/CognitiveArchitecture/Attention/Equilibrium.lean",
+    "sha256": "cd527b554fa34af2da4a79656a712e084f63ad624025fa9c6b8cb51221af1804"
+  },
+  "Mettapedia.CognitiveArchitecture.Attention": {
+    "path": "Mettapedia/CognitiveArchitecture/Attention.lean",
+    "sha256": "aedfc0b0e02d36f8280452f923afc79658339593a5bffb2f723440e49dd62eeb"
+  },
+  "Mettapedia.Algorithms.Retrieval.SelectorContract": {
+    "path": "Mettapedia/Algorithms/Retrieval/SelectorContract.lean",
+    "sha256": "09943f6031109fd03535ec066220acf1ddfd66199a1567a237f1244a477f5580"
+  },
+  "Mettapedia.Algorithms.Retrieval.NativeTensorRetrieval": {
+    "path": "Mettapedia/Algorithms/Retrieval/NativeTensorRetrieval.lean",
+    "sha256": "00f3d6d2de37159d747854ce3e5e69dc6d01fe4cb9b462d0a69bc90d9c9c63d3"
+  },
+  "Mettapedia.Algorithms.Retrieval": {
+    "path": "Mettapedia/Algorithms/Retrieval.lean",
+    "sha256": "dcb720f06b321ebd68216d3fd5897ec98bfac7460fa42e112e6dc4b90e774a6a"
+  },
+  "lakefile.lean": {
+    "path": "lakefile.lean",
+    "sha256": "319b17ed07ca68eed5b20be1497c2eb53554ba8368a33131c0e08dc21724b741"
+  },
+  "lake-manifest.json": {
+    "path": "lake-manifest.json",
+    "sha256": "5be588cef0b932298e67f65dbf100ad7849f25830fcaa4dfed003544daf7e9b2"
+  },
+  "lean-toolchain": {
+    "path": "lean-toolchain",
+    "sha256": "3aac669c7a910ec2389f4e4f921b605adf6ebf2d1e0c9b9cd0be4d33f3f5db71"
+  }
+}

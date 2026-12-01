@@ -2,13 +2,20 @@
 """Capture a Lean import closure for isolated source checks.
 
 Run under the intended Lake environment or select its Lean with --lean. The
-manifest records the pinned binary, copied artifacts, input sources, and any
+manifest records the pinned binary, compiled artifacts, input sources, and any
 requested Lake freshness check.
 Run rechecks with the recorded Lean binary and LEAN_SYSROOT, LEAN_PATH set to
 the snapshot's objects directory, and --root set to the recorded copied root.
 Use --workspace-root to preserve known source-relative literal file reads.
 Pass other inputs explicitly with --elaboration-input. Native plugins and custom
 module setups need separate capture.
+
+Use --reference-imports to record compiled imports in the current cache
+without copying them. Replay validates those paths before and after checking.
+Use --reference-sources to record source identities in place. With
+--workspace-root, modules that read literal files are copied with their inputs.
+Use --defer-file-reader-sources on a referenced snapshot to copy those Lean
+sources only during their checks. Their elaboration inputs are still captured.
 """
 
 import argparse
@@ -39,6 +46,10 @@ FILE_READ_TOKEN = re.compile(
     r'metta_sexpr_(?:(?:pinned|program|commands|command_chunks|lines)_)?file%\s+(?:petta|he)|'
     r'include_str|include_bytes)'
     r'\s+(?P<path>' + STRING_LITERAL + r')|' + OTHER_STRING,
+    re.DOTALL,
+)
+SOURCE_LOCATION_TOKEN = re.compile(
+    FILE_TRIVIA + r'(?<![\w.])(?P<location>__FILE__|__DIR__|__dir__)(?!\w)|' + OTHER_STRING,
     re.DOTALL,
 )
 MODULE_IMPORT_TOKEN = re.compile(
@@ -119,6 +130,14 @@ def literal_elaboration_inputs(source, workspace_root=None, *, text=None):
                 yield included
 
 
+def reads_elaboration_files(text):
+    return any(match["path"] for match in file_tokens(text, FILE_READ_TOKEN))
+
+
+def observes_source_location(text):
+    return any(match["location"] for match in file_tokens(text, SOURCE_LOCATION_TOKEN))
+
+
 def run_text(command, env=None):
     return subprocess.check_output(command, env=env, text=True).strip()
 
@@ -135,11 +154,13 @@ def stamp(path):
     return (stat.st_dev, stat.st_ino, stat.st_size, stat.st_mtime_ns, stat.st_ctime_ns)
 
 
-def import_graph(lean, helper, sources, env=None, source_only=()):
+def import_graph(lean, helper, sources, env=None, source_only=(), *, object_overrides=None):
     bootstrap = dict(os.environ if env is None else env)
     payload = {"searchPath": bootstrap.pop("LEAN_PATH", ""),
                "sourceOnly": sorted(source_only),
-               "sources": [os.fspath(source) for source in sources]}
+               "sources": [os.fspath(source) for source in sources],
+               "objectOverrides": [[name, os.fspath(path)]
+                                   for name, path in (object_overrides or {}).items()]}
     with TemporaryDirectory(prefix="lean-import-graph-") as temporary:
         request = Path(temporary) / "request.json"
         request.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
@@ -231,12 +252,18 @@ def retained_imports(parent, files, device):
 
 
 def capture(args):
+    if args.reference_imports and (args.seal_imports or args.reuse_imports is not None):
+        raise ValueError("referenced imports cannot be combined with sealed import copies")
+    defer_readers = getattr(args, "defer_file_reader_sources", False)
+    if defer_readers and not (args.reference_sources and args.workspace_root):
+        raise ValueError("deferred file readers require --reference-sources and --workspace-root")
     cwd = Path.cwd()
     sources = [file.resolve(strict=True) for file in args.sources]
     output = args.output.resolve()
     helper = Path(__file__).with_name("lean_import_graph.lean").resolve()
     prefix = Path(run_text([args.lean, "--print-prefix"])).resolve(strict=True)
     lean = prefix / "bin" / "lean"
+    lean_identity = stamp(lean)
     lean_env = {**os.environ, "LEAN_SYSROOT": str(prefix)}
     source_root = args.source_root.resolve(strict=True) if args.source_root else cwd
     if not source_root.is_dir():
@@ -258,9 +285,18 @@ def capture(args):
     elaboration_inputs = {Path(os.path.abspath(path)) for path in args.elaboration_input}
     if elaboration_inputs and workspace_root is None:
         raise ValueError("--elaboration-input requires --workspace-root")
-    if workspace_root is not None:
+    if args.reference_sources and elaboration_inputs:
+        raise ValueError("explicit elaboration inputs require copied sources")
+    file_readers = set()
+    if workspace_root is not None or args.reference_sources:
         for source in sources:
-            elaboration_inputs.update(literal_elaboration_inputs(source, workspace_root))
+            text = source.read_text()
+            if reads_elaboration_files(text):
+                file_readers.add(source)
+                elaboration_inputs.update(literal_elaboration_inputs(source, workspace_root, text=text))
+    if args.reference_sources and file_readers and workspace_root is None:
+        raise ValueError("referenced sources require --workspace-root to capture elaboration file inputs")
+    if workspace_root is not None:
         elaboration_inputs.update(path.resolve(strict=True) for path in tuple(elaboration_inputs))
         for path in [source_root, *sources, *elaboration_inputs]:
             if not path.is_relative_to(workspace_root) or not path.resolve().is_relative_to(workspace_root):
@@ -297,8 +333,9 @@ def capture(args):
     fresh = files
     if retained:
         fresh = {relative: item for relative, item in files.items() if relative not in retained}
-    copy_artifacts(fresh, objects)
-    copy_artifacts(retained, objects, link=True)
+    if not args.reference_imports:
+        copy_artifacts(fresh, objects)
+        copy_artifacts(retained, objects, link=True)
     if args.seal_imports or args.reuse_imports is not None:
         for relative, (_, identity) in fresh.items():
             if identity is not None:
@@ -312,13 +349,21 @@ def capture(args):
         copied_root = (source_area / root.relative_to(workspace_root) if workspace_root is not None
                        else source_area / f"{index:03d}")
         saved = copied_root / path.relative_to(root)
-        saved.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(path, saved)
-        recorded_sources.append({
+        record = {
             "source": str(path), "copy": str(saved.relative_to(output)),
             "root": str(copied_root.relative_to(output)),
-            "sha256": contents_digest(saved),
-        })
+        }
+        deferred = defer_readers and path in file_readers and path not in elaboration_inputs
+        if args.reference_sources and (path not in file_readers or deferred):
+            record["reference"] = {"root": str(root), "identity": initial_inputs[path]}
+            record["sha256"] = contents_digest(path)
+            if deferred:
+                record["deferred_copy"] = True
+        else:
+            saved.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(path, saved)
+            record["sha256"] = contents_digest(saved)
+        recorded_sources.append(record)
     recorded_inputs = []
     for path in elaboration_inputs:
         if path in input_links:
@@ -354,25 +399,35 @@ def capture(args):
     for path, target in input_links.items():
         if path.resolve(strict=True) != target:
             raise RuntimeError(f"elaboration input target changed during capture: {path}")
-    for path, identity in initial_inputs.items():
-        if stamp(path) != identity:
-            raise RuntimeError(f"input changed during capture: {path}")
     for path in package_files:
         if contents_digest(path) != package_digests[path.relative_to(cwd).as_posix()]:
             raise RuntimeError(f"package configuration changed during capture: {path}")
-    if import_graph(lean, helper, sources, lean_env, source_only) != modules:
+    revalidated = import_graph(lean, helper, sources, lean_env, source_only)
+    if revalidated != modules:
         raise RuntimeError("live import resolution changed during capture")
 
-    frozen_env = {**lean_env, "LEAN_PATH": str(objects)}
-    frozen_sources = [output / record["copy"] for record in recorded_sources]
-    frozen = import_graph(lean, helper, frozen_sources, frozen_env, source_only)
-    if len(frozen) != len(modules):
-        raise RuntimeError("the frozen dependency closure has a different size")
-    for recorded, actual in zip(modules, frozen, strict=True):
-        if actual["object"] != str(objects / actual["relative"]):
-            raise RuntimeError(f"compiled import resolved outside the snapshot: {actual['name']}")
-        if {**actual, "object": recorded["object"]} != recorded:
-            raise RuntimeError(f"compiled import header changed during capture: {actual['name']}")
+    frozen_env = lean_env if args.reference_imports else {**lean_env, "LEAN_PATH": str(objects)}
+    frozen_sources = [Path(record["source"]) if "reference" in record else output / record["copy"]
+                      for record in recorded_sources]
+    if args.reference_imports and frozen_sources == sources:
+        frozen = revalidated
+    else:
+        frozen = import_graph(lean, helper, frozen_sources, frozen_env, source_only)
+    if args.reference_imports:
+        if frozen != modules or stamp(lean) != lean_identity:
+            raise RuntimeError("referenced import resolution or Lean executable changed during capture")
+    else:
+        if len(frozen) != len(modules):
+            raise RuntimeError("the frozen dependency closure has a different size")
+        for recorded, actual in zip(modules, frozen, strict=True):
+            if actual["object"] != str(objects / actual["relative"]):
+                raise RuntimeError(f"compiled import resolved outside the snapshot: {actual['name']}")
+            if {**actual, "object": recorded["object"]} != recorded:
+                raise RuntimeError(f"compiled import header changed during capture: {actual['name']}")
+
+    for path, identity in initial_inputs.items():
+        if stamp(path) != identity:
+            raise RuntimeError(f"input changed during capture: {path}")
 
     for relative, identity in copied_identities.items():
         status = (objects / relative).stat()
@@ -398,8 +453,15 @@ def capture(args):
         manifest["sealed_artifacts"] = {str(path): identity for path, identity in sorted(copied_identities.items())}
     if args.reuse_imports is not None:
         manifest["retained_imports"] = len(retained)
+    if args.reference_imports:
+        manifest["reference_imports"] = {"lean_identity": lean_identity}
+        manifest["files"] = [
+            {"path": str(path), "root": str(directory), "identity": identity}
+            for path, (directory, identity) in sorted(files.items())
+        ]
     (output / "snapshot.json").write_text(json.dumps(manifest, indent=2) + "\n")
-    print(f"Captured {len(modules)} modules and {len(manifest['files'])} artifact parts")
+    parts = sum(record["identity"] is not None for record in manifest["files"])
+    print(f"Captured {len(modules)} modules and {parts} artifact parts")
     if code is not None:
         print(f"Lake freshness check exit status {code}. See lake-freshness.log.")
 
@@ -420,6 +482,12 @@ def main():
                         help="make copied compiled imports read-only for shared rechecks")
     parser.add_argument("--reuse-imports", type=Path, metavar="SNAPSHOT",
                         help="link matching imports from a sealed snapshot and seal the remaining copies")
+    parser.add_argument("--reference-imports", action="store_true",
+                        help="record the current compiled imports without creating copies")
+    parser.add_argument("--reference-sources", action="store_true",
+                        help="reference sources that can be checked without copying elaboration inputs")
+    parser.add_argument("--defer-file-reader-sources", action="store_true",
+                        help="defer each referenced reader's source copy until its check")
     parser.add_argument("--elaboration-input", type=Path, action="append", default=[],
                         help="file read by the source during elaboration, such as include_str")
     parser.add_argument("--fresh-target", action="append", default=[],

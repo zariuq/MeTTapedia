@@ -87,22 +87,26 @@
     },
     {
       "file": "Mettapedia/MachineLearning/NeuralNetworks/CreditTransport/Float32HiddenStageReplayCertificate.lean",
-      "sha256": "1411d9ae2b067659abf81406ef215880cdff80cc6322763f589f51da6a83d00b"
+      "sha256": "d88a3c9662814649557ed8ef191b3d442f1733fd0f6b9d37efeb9e4377e12e02"
     },
     {
       "file": "Mettapedia/MachineLearning/NeuralNetworks/CreditTransport/Float32AuthenticatedAffineReplayChunkedGeneratedFixture.lean",
+      "stored_file": "artifacts/generated_lean_fixtures/CreditTransport/Float32AuthenticatedAffineReplayChunkedGeneratedFixture.lean",
       "sha256": "ec615fff159eeb29ea65cad7496cacfaa336f3581fb1795893d443598c9af9bc"
     },
     {
       "file": "Mettapedia/MachineLearning/NeuralNetworks/CreditTransport/Float32AuthenticatedActivationReplaySite1Invocation0GeneratedFixture.lean",
+      "stored_file": "artifacts/generated_lean_fixtures/CreditTransport/Float32AuthenticatedActivationReplaySite1Invocation0GeneratedFixture.lean",
       "sha256": "7e67312d7a1abbaae1f662de97779f3073310276c67c38b8a67a5ef85190280e"
     },
     {
       "file": "Mettapedia/MachineLearning/NeuralNetworks/CreditTransport/Float32AuthenticatedAffineSiLUReplaySite1Invocation0GeneratedFixture.lean",
+      "stored_file": "artifacts/generated_lean_fixtures/CreditTransport/Float32AuthenticatedAffineSiLUReplaySite1Invocation0GeneratedFixture.lean",
       "sha256": "4f4199a596a92ab7da326cf0881dfcdebc104d201a86a781e9895f0d0478dcf5"
     },
     {
       "file": "Mettapedia/MachineLearning/NeuralNetworks/CreditTransport/Float32AuthenticatedHiddenStageReplaySite1Invocation0GeneratedFixture.lean",
+      "stored_file": "artifacts/generated_lean_fixtures/CreditTransport/Float32AuthenticatedHiddenStageReplaySite1Invocation0GeneratedFixture.lean",
       "sha256": "613226cba854a9870bdf95714bb89036ada2434db1f7ffc75f66af8beb45474c"
     }
   ],

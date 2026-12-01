@@ -1,5 +1,6 @@
 import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationCalculus
 import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationPayloadInterpretation
+import Mettapedia.OSLF.MeTTaIL.OraclePremiseTransport
 
 /-! # The composed authored transform language
 
@@ -12,7 +13,6 @@ interface; the module entry is its concrete syntactic extension. The authored
 
 set_option autoImplicit false
 set_option maxRecDepth 4096
-set_option maxHeartbeats 1000000
 
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Presentation
 
@@ -24,11 +24,6 @@ open scoped Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
 
 /-- The actual module entry, including structural state/candidate syntax. -/
 def authoredLanguage : LanguageDef := module_language_view% Tcalc.language.toOption
-
-local instance : DecidableEq LanguageDef := fun first second => by
-  cases first
-  cases second
-  exact decidable_of_iff' _ (Iff.of_eq (LanguageDef.mk.injEq _ _ _ _ _ _ _ _ _ _))
 
 theorem authored_elaborates : Tcalc.language = .ok authoredLanguage := by
   have exactView : Tcalc.language.toOption = some authoredLanguage := by decide +kernel
@@ -52,7 +47,7 @@ two quantifier rows `TcAny` and `TcNone` of predicate queries). -/
 theorem structural_prefix : authoredLanguage.terms.take 27 = Payloads.dataLanguage.terms := rfl
 
 /-- The only executable rewrite is exactly the authored transition interface's rule. -/
-theorem authored_rewrites : authoredLanguage.rewrites = language.rewrites := rfl
+theorem authored_rewrites : authoredLanguage.rewrites = language.rewrites := by decide +kernel
 
 theorem authored_equation_free : authoredLanguage.isEquationFree = true := by decide +kernel
 
@@ -62,27 +57,13 @@ def tcalcLanguageDef : CalculusLanguageDef :=
 
 /-- Inference rules are still extracted from the composed entry's actual rewrite rows. -/
 theorem authored_inference_extraction :
-    authoredLanguage.rewrites.mapM Calculus.extractRule = some tcalcLanguageDef.rules :=
-  Calculus.extracted
+    authoredLanguage.rewrites.mapM Calculus.extractRule = some tcalcLanguageDef.rules := by
+  rw [authored_rewrites]
+  exact Calculus.extracted
 
 theorem authored_base_valid : authoredLanguage.validate = [] := by
   apply LanguageDef.validate_eq_nil_of_concreteSyntaxAndCertifiedRewrites
-  all_goals first | decide +kernel | skip
-  change (LanguageDef.validateRewrite authoredLanguage
-    { name := "Execute", typeContext := [],
-      premises := [.relationQuery "prepared" [.fvar "s", .fvar "f", .fvar "t"],
-        .relationQuery "permitted" [.fvar "s", .fvar "f"]],
-      left := .apply "Request" [.fvar "s", .fvar "f"],
-      right := .apply "At" [.fvar "t"] }).isEmpty && true = true
-  simp [LanguageDef.validateRewrite,
-    LanguageDef.validatePatternConstructors, LanguageDef.validateRulePatterns,
-    Pattern.constructorRefs, Pattern.constructorRefsList,
-    Pattern.freeFvarNames, LanguageDef.patternBinderNames,
-    LanguageDef.patternFvarNames, LanguageDef.premisePatterns,
-    LanguageDef.premiseLocallyScoped, LanguageDef.premiseStepTypeExprs,
-    LanguageDef.premiseFvarNames, LanguageDef.premiseProducedFvarNames,
-    LanguageDef.premiseForAllParams]
-  decide +kernel
+  all_goals decide +kernel
 
 theorem tcalcLanguageDef_valid : tcalcLanguageDef.isValid = true := by
   unfold CalculusLanguageDef.isValid CalculusLanguageDef.hasValidLocalRules
@@ -96,11 +77,15 @@ theorem tcalcLanguageDef_valid : tcalcLanguageDef.isValid = true := by
 def validatedTcalcLanguageDef : ValidatedCalculusLanguageDef :=
   ⟨tcalcLanguageDef, tcalcLanguageDef_valid⟩
 
+open Mettapedia.OSLF.MeTTaIL in
 /-- Adding the declared state/candidate constructors does not grant any new
 root execution. This compares two independently elaborated module theories. -/
 theorem authored_root_execution (queries : Queries) (source : Pattern) :
     rewriteStepWithPremisesUsing queries.relations authoredLanguage source =
-      rewriteStepWithPremisesUsing queries.relations language source := rfl
+      rewriteStepWithPremisesUsing queries.relations language source := by
+  simp only [rewriteStepWithPremisesUsing, applyRuleWithPremisesUsing, applyPremisesWithEnv,
+    ReflectiveCanonical.matchPatternForRule, ReflectiveSubstitution.applyBindingsForRule, authored_rewrites,
+    OraclePremiseTransport.premiseStepWithEnv_language_independent _ authoredLanguage language]
 
 theorem authored_request_execution (queries : Queries) (source firing : Pattern) :
     rewriteStepWithPremisesUsing queries.relations authoredLanguage (request source firing) =

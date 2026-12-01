@@ -447,7 +447,7 @@ private theorem substituteResolved_free_within (footprint : List String)
       · exact ihValue _ (fun name member => original name (List.mem_append_right _ member)) free occurs
   | hcollection kind elements rest ih =>
       simp only [substituteResolved, substituteResolvedList_eq_map, Pattern.freeFvarNames,
-        List.flatMap_map] at original ⊢
+        Pattern.freeFvarNamesList_eq_flatMap, List.flatMap_map] at original ⊢
       intro free occurs
       rcases List.mem_append.mp occurs with occurs | occurs
       · rcases List.mem_flatMap.mp occurs with ⟨element, member, occurs⟩
@@ -459,13 +459,14 @@ private theorem substituteResolved_free_within (footprint : List String)
       have each : ∀ argument ∈ arguments, ∀ free ∈ argument.freeFvarNames, free ∈ footprint := by
         intro argument member free occurs
         apply original free
-        simpa only [Pattern.freeFvarNames] using List.mem_flatMap.mpr ⟨argument, member, occurs⟩
+        simpa only [Pattern.freeFvarNames,
+          Pattern.freeFvarNamesList_eq_flatMap] using List.mem_flatMap.mpr ⟨argument, member, occurs⟩
       match arguments, each, ih with
       | [], _, _ => intro free occurs; simp [substituteResolved, Pattern.freeFvarNames] at occurs
       | first :: second :: rest, each, ih =>
           intro free occurs
           simp only [substituteResolved, substituteResolvedList_eq_map, Pattern.freeFvarNames,
-            List.flatMap_map, List.mem_flatMap] at occurs
+            Pattern.freeFvarNamesList_eq_flatMap, List.flatMap_map, List.mem_flatMap] at occurs
           obtain ⟨argument, member, occurs⟩ := occurs
           exact ih argument member depth (each argument member) free occurs
       | [payload], each, ih =>
@@ -540,7 +541,7 @@ private theorem substituteViewed_free_within (footprint : List String)
   | hcollection kind elements rest ih =>
       intro outside outsideWithin depth
       simp only [substituteViewed, substituteViewedList_eq_map, Pattern.freeFvarNames,
-        List.flatMap_map] at original ⊢
+        Pattern.freeFvarNamesList_eq_flatMap, List.flatMap_map] at original ⊢
       intro free occurs
       rcases List.mem_append.mp occurs with occurs | occurs
       · rcases List.mem_flatMap.mp occurs with ⟨element, member, occurs⟩
@@ -552,13 +553,14 @@ private theorem substituteViewed_free_within (footprint : List String)
       have each : ∀ argument ∈ arguments, ∀ free ∈ argument.freeFvarNames, free ∈ footprint := by
         intro argument member free occurs
         apply original free
-        simpa only [Pattern.freeFvarNames] using List.mem_flatMap.mpr ⟨argument, member, occurs⟩
+        simpa only [Pattern.freeFvarNames,
+          Pattern.freeFvarNamesList_eq_flatMap] using List.mem_flatMap.mpr ⟨argument, member, occurs⟩
       match arguments, each, ih with
       | [], _, _ => intro free occurs; simp [substituteViewed, Pattern.freeFvarNames] at occurs
       | first :: second :: rest, each, ih =>
           intro free occurs
           simp only [substituteViewed, substituteViewedList_eq_map, Pattern.freeFvarNames,
-            List.flatMap_map, List.mem_flatMap] at occurs
+            Pattern.freeFvarNamesList_eq_flatMap, List.flatMap_map, List.mem_flatMap] at occurs
           obtain ⟨argument, member, occurs⟩ := occurs
           exact ih argument member (each argument member) outside outsideWithin depth free occurs
       | [payload], each, ih =>
@@ -607,7 +609,8 @@ theorem reflective_instantiateDeclared_free_within (footprint : List String)
           simp only [QuoteView.inside]
           split
           · intro free occurs
-            simp only [Pattern.freeFvarNames, List.flatMap_cons, List.flatMap_nil, List.append_nil] at occurs
+            simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.flatMap_cons, List.flatMap_nil,
+              List.append_nil] at occurs
             exact lowered level level free occurs
           · exact lowered level index
 

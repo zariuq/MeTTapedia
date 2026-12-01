@@ -138,8 +138,8 @@ private theorem reflexive_request (implementation : Evidence schema (fun _ _ => 
     intro name present
     rw [relies] at present
     exact False.elim (List.not_mem_nil present)
-  · have names : RedexPosition.fvarNames schema.declaration.rule.left ++
-        RedexPosition.fvarNames schema.declaration.rule.right = schema.matchedNames := by cbv
+  · have names : schema.declaration.rule.left.freeFvarNames ++
+        schema.declaration.rule.right.freeFvarNames = schema.matchedNames := by cbv
     intro name present
     rw [names] at present
     exact implementation.anchorPresent name present

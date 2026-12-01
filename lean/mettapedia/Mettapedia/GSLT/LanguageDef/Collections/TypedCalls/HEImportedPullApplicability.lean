@@ -17,7 +17,7 @@ namespace Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEImportedPullAppli
 open Mettapedia.Languages.MeTTa.HE
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
 open Mettapedia.Machines.ReadOnlyQuery
-open Mettapedia.Machines.ReadOnlyQueryExpansion (substitute substitute_observation)
+open Mettapedia.Machines.ReadOnlyQueryExpansion (substitute substitute_observation expandState)
 open Spec.Eval (invocationTypeScope)
 open Spec.Eval.Completed (Frame CallSite)
 open HEOrderedApplicability (Inferred)
@@ -26,12 +26,16 @@ open HEPullApplicability (Ports Pull pullList)
 open RetainedTypePayloads (ExternalView)
 open TypeReadSupply (Supply)
 
+abbrev Lookup := RawTypeQueries.Kind → Supply → Atom →
+  Program Key Value HEInferenceFamilies.Declarations
+
 structure TypeSource (Presentation : Type) where
   external : ExternalView
   freshName : String
-  alpha : Atom → Atom → Bool
+  comparisons : SubtypeClosureRounds.Comparisons
   probes : Nat
   matcher : HEInferenceFamilies.Matcher Presentation
+  lookup : Option Lookup := none
 
 inductive Cursor where
   | family (remaining : List Inferred)
@@ -45,12 +49,36 @@ theorem protected_supply_keeps_names (site : CallSite) (before : Frame) (subject
   intro name known
   exact List.mem_append_right _ known
 
+def runSubtypeQueries {Answer : Type} (lookup : Lookup)
+    (program : Program ScopedSubtypeSearch.Key ScopedSubtypeSearch.Reply Answer) (names : Supply) :
+    Program Key Value (Option Answer × Supply) :=
+  expandState (fun _ (supply,subject) =>
+    map (fun (types,reached) => (types.map (·,reached),reached)) (lookup .supertype supply subject)) program names
+
+def closeWithQueries (lookup : Lookup) (comparison : SubtypeClosureRounds.Comparisons) (probes : Nat)
+    (names : Supply) (subject : Atom) (seeds : List Atom) : Program Key Value HEInferenceFamilies.Answer :=
+  if seeds.isEmpty then .pure (some [],names) else
+    .read .searchDepth fun setting =>
+      let opened := ScopedSubtypeSearch.start seeds names
+      map (fun
+        | (none,reached) => (none,reached)
+        | (some result,_) => (HESubtypeDemands.internalFamily subject .operator result,result.cursor.supply))
+        (runSubtypeQueries lookup
+          (ScopedSubtypeSearch.drive comparison setting.asDepth (fun _ => (none : Option Unit)) probes opened) opened.supply)
+
+def inferenceReads {Presentation : Type} (source : TypeSource Presentation) : HEInferenceFamilies.SourceReads Key Value :=
+  let literal := HEImportedRecursiveTypes.sourceReads source.external source.freshName source.comparisons source.probes
+  match source.lookup with
+  | none => literal
+  | some lookup =>
+    {literal with declared := lookup .assignment, close := closeWithQueries lookup source.comparisons source.probes}
+
 def completeTypes {Presentation : Type} (source : TypeSource Presentation)
     (names : Supply) (subject : Atom) :
     Program Key Value (Option (List Inferred) × Supply) :=
   map (fun (family, reached) => (family.map HESubtypeDemands.publicFamily, reached))
     (HEInferenceFamilies.infer
-      (HEImportedRecursiveTypes.sourceReads source.external source.freshName source.alpha source.probes)
+      (inferenceReads source)
       source.matcher (HEInferenceFamilies.syntaxHeight subject)
       names subject)
 
@@ -59,17 +87,25 @@ def complete {Presentation : Type} (source : TypeSource Presentation)
     Program Key Value (Option (List Inferred) × Supply) :=
   completeTypes source (protectedSupply site before subject expected thread) subject
 
+def seedsToCursor {ReadKey ReadReply : Type} (subject : Atom) (limit : Nat) (seeds : List Atom) (names : Supply) :
+    Program ReadKey ReadReply (Option Cursor × Supply) :=
+  match seeds with
+  | [] => .pure (some (.family [.type Atom.undefinedType]),names)
+  | _ :: _ =>
+    let cursor := ScopedSubtypeSearch.start seeds names
+    .pure (some (.symbolic subject limit cursor),cursor.supply)
+
 def beginTypes {Presentation : Type} (source : TypeSource Presentation)
     (names : Supply) (subject : Atom) :
     Program Key Value (Option Cursor × Supply) :=
   match subject with
   | .symbol _ =>
-    HEImportedSymbolTypes.symbol source.external source.freshName subject names fun limit seeds supply =>
-        match seeds with
-        | [] => .pure (some (.family [.type Atom.undefinedType]), supply)
-        | _ :: _ =>
-          let cursor := ScopedSubtypeSearch.start seeds supply
-          .pure (some (.symbolic subject limit cursor), cursor.supply)
+    match source.lookup with
+    | none => HEImportedSymbolTypes.symbol source.external source.freshName subject names (seedsToCursor subject)
+    | some lookup => .read .searchDepth fun setting =>
+      bind (lookup .assignment names subject) fun
+        | (none,reached) => .pure (none,reached)
+        | (some seeds,reached) => seedsToCursor subject setting.asDepth seeds reached
   | _ =>
     map (fun (family, reached) => (family.map Cursor.family, reached))
       (completeTypes source names subject)
@@ -93,18 +129,25 @@ def step {Presentation : Type} (source : TypeSource Presentation) (thread : Supp
   | .family [] => .pure (.endOfStream, thread)
   | .family (first :: remaining) => .pure (.item first (.family remaining), thread)
   | .symbolic subject limit cursor =>
-    map (decode subject limit)
-      (substitute (HEImportedSymbolTypes.subtypeAsk source.external source.freshName)
-        (ScopedSubtypeSearch.pull source.alpha limit {cursor with supply := thread}))
+    let next := ScopedSubtypeSearch.pull source.comparisons limit {cursor with supply := thread}
+    match source.lookup with
+    | none => map (decode subject limit)
+        (substitute (HEImportedSymbolTypes.subtypeAsk source.external source.freshName) next)
+    | some lookup =>
+      map (fun
+        | (none,reached) => (.unavailable,reached)
+        | (some result,_) => decode subject limit result)
+        (runSubtypeQueries lookup next thread)
 
 theorem symbolic_step_exact {Presentation : Type} (source : TypeSource Presentation)
+    (literal : source.lookup = none)
     (snapshot : HEImportedSymbolTypes.Snapshot) (thread : Supply) (subject : Atom)
     (limit : Nat) (cursor : ScopedSubtypeSearch.Cursor) :
     (run snapshot.read (step source thread (.symbolic subject limit cursor))).answer =
       decode subject limit (run (ScopedSubtypeSearch.sourceRead source.external
         (snapshot.visible.node.view snapshot.visible.source) source.freshName)
-        (ScopedSubtypeSearch.pull source.alpha limit {cursor with supply := thread})).answer := by
-  simp only [step, run_map, substitute_observation, HEImportedSymbolTypes.subtype_ask_exact]
+        (ScopedSubtypeSearch.pull source.comparisons limit {cursor with supply := thread})).answer := by
+  simp only [step, literal, run_map, substitute_observation, HEImportedSymbolTypes.subtype_ask_exact]
 
 theorem symbolic_pending_reads_nothing {Presentation : Type} (source : TypeSource Presentation)
     (snapshot : HEImportedSymbolTypes.Snapshot) (thread : Supply) (subject : Atom)
@@ -112,12 +155,15 @@ theorem symbolic_pending_reads_nothing {Presentation : Type} (source : TypeSourc
     (ready : cursor.pending = first :: later) :
     run snapshot.read (step source thread (.symbolic subject limit cursor)) =
       ⟨(.item (.type first) (.symbolic subject limit {cursor with supply := thread, pending := later}), thread), []⟩ := by
-  simp only [step, run_map, substitute_observation, HEImportedSymbolTypes.subtype_ask_exact]
-  have one := ScopedSubtypeSearch.pull_pending (ScopedSubtypeSearch.sourceRead source.external
-    (snapshot.visible.node.view snapshot.visible.source) source.freshName)
-    source.alpha limit {cursor with supply := thread} first later ready
-  rw [one]
-  rfl
+  have pending : ({cursor with supply := thread} : ScopedSubtypeSearch.Cursor).pending.findSome? some = some first := by
+    simp [ready]
+  have next : ScopedSubtypeSearch.pull source.comparisons limit {cursor with supply := thread} =
+      .pure ⟨.selected first, {cursor with supply := thread, pending := later}⟩ := by
+    rw [ScopedSubtypeSearch.pull,ScopedSubtypeSearch.drive,pending]
+    simp [map,Mettapedia.Machines.ReadOnlyQuery.bind,ready]
+  simp only [step,next]
+  cases source.lookup <;>
+    rfl
 
 structure Comparison (State : Type) (Presented : Type := Frame) where
   begin : Supply → Presented → Atom → Atom → Program Key Value (Option State × Supply)

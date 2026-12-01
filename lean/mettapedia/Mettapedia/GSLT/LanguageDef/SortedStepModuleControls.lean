@@ -53,11 +53,6 @@ open Mettapedia.GSLT.LanguageDef.SortedRewritingControls (base base_sorted)
 open Mettapedia.GSLT.LanguageDef.ModuleFormat (CHRKernel.language CHRKernel.restore)
 open scoped Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
 
-private instance : DecidableEq LanguageDef := fun first second => by
-  cases first
-  cases second
-  exact decidable_of_iff' _ (Iff.of_eq (LanguageDef.mk.injEq _ _ _ _ _ _ _ _ _ _))
-
 /-- A presentation's grammar with those of its rules that carry the given names. -/
 def restrictTo (language : LanguageDef) (names : List String) : LanguageDef :=
   { language with rewrites := language.rewrites.filter fun rule => names.contains rule.name }

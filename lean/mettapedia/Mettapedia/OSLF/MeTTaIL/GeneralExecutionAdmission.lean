@@ -72,7 +72,7 @@ structure RulePlan where
   declarationIndex : Nat
   authored : RewriteRule
   binding : GeneralRuleBindingInference.BindingPlan
-  deriving Repr
+  deriving DecidableEq, Repr
 
 def RulePlan.rule (plan : RulePlan) : RewriteRule :=
   plan.binding.elaborate plan.authored
@@ -83,7 +83,7 @@ structure EquationPlan where
   direction : ScopedEquationExecution.Orientation
   binding : GeneralRuleBindingInference.BindingPlan
   coverageReady : Bool
-  deriving Repr
+  deriving DecidableEq, Repr
 
 def EquationPlan.rule (plan : EquationPlan) : RewriteRule :=
   plan.binding.elaborate (ScopedEquationExecution.orientedRule plan.authored plan.direction)

@@ -30,6 +30,8 @@ set_option autoImplicit false
 
 namespace Mettapedia.OSLF.MeTTaIL.Distributive
 
+open Mettapedia.OSLF.MeTTaIL.Syntax.Pattern (restFree restFreeList restFreeList_iff)
+
 open Syntax CanonicalBags PatternLexOrder
 
 /-- A composition distributing over an idempotent sum, with an element absorbing both. -/
@@ -176,22 +178,6 @@ The calculus's summation has no unit, so every sum has a summand and the empty s
 (`plain`). The congruence of processes relates processes by moves between processes (`Congruent`);
 equality in the model (`Equal`) may also pass through patterns that are not processes. -/
 
-mutual
-  /-- A term without collection rests: an object term. -/
-  def restFree : Pattern → Bool
-    | .bvar _ => true
-    | .fvar _ => true
-    | .apply _ arguments => restFreeList arguments
-    | .lambda _ body => restFree body
-    | .multiLambda _ _ body => restFree body
-    | .subst body replacement => restFree body && restFree replacement
-    | .collection _ elements rest => rest.isNone && restFreeList elements
-
-  /-- Every term of a list is an object term. -/
-  def restFreeList : List Pattern → Bool
-    | [] => true
-    | pattern :: patterns => restFree pattern && restFreeList patterns
-end
 
 mutual
   /-- A process: an object term whose sums all have a summand. -/
@@ -218,10 +204,6 @@ def MoveOn (left right : Pattern) : Prop := plain decl left = true ∧ plain dec
 abbrev Congruent (left right : Pattern) : Prop := Relation.EqvGen (MoveOn decl) left right
 
 variable {decl}
-
-theorem restFreeList_iff : ∀ {items : List Pattern}, restFreeList items = true ↔ ∀ item ∈ items, restFree item = true
-  | [] => by simp [restFreeList]
-  | item :: items => by simp [restFreeList, restFreeList_iff]
 
 theorem restFree_collection {kind : CollType} {elements : List Pattern} {rest : Option String}
     (isFree : restFree (.collection kind elements rest) = true) :

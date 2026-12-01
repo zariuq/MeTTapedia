@@ -26,18 +26,20 @@ mutual
     | metavariable name => exact match_instance environment (.metavariable name) defined
     | constructor label arguments children =>
       obtain ⟨bindings,matched,compatible,unique,names⟩ := vector_arguments_instance environment children
-        (by simpa only [Pattern.freeFvarNames] using defined)
+        (by simpa only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap] using defined)
       refine ⟨bindings,?_,compatible,unique,?_⟩
       · simpa only [applyBindings] using (MatchRel.apply matched (by simp) :
           MatchRel (.apply label arguments) (.apply label (arguments.map (applyBindings environment))) bindings)
-      · simpa only [Pattern.freeFvarNames] using names
+      · simpa only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap] using names
     | vector arguments children =>
       obtain ⟨bindings,matched,compatible,unique,names⟩ := vector_arguments_instance environment children
-        (by simpa only [Pattern.freeFvarNames,Option.toList_none,List.append_nil] using defined)
+        (by simpa only [Pattern.freeFvarNames,Pattern.freeFvarNamesList_eq_flatMap,Option.toList_none,
+              List.append_nil] using defined)
       refine ⟨bindings,?_,compatible,unique,?_⟩
       · simpa only [applyBindings,List.append_nil] using (MatchRel.vector matched :
           MatchRel (.collection .vec arguments none) (.collection .vec (arguments.map (applyBindings environment)) none) bindings)
-      · simpa only [Pattern.freeFvarNames,Option.toList_none,List.append_nil] using names
+      · simpa only [Pattern.freeFvarNames,Pattern.freeFvarNamesList_eq_flatMap,Option.toList_none,
+          List.append_nil] using names
   termination_by sizeOf schema
 
   theorem vector_arguments_instance (environment : Bindings) {schemas : List Pattern}

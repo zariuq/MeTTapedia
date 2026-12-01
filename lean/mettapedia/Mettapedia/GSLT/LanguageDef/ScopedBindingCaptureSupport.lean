@@ -513,20 +513,6 @@ theorem captureViewIndex_injective (rule : RewriteRule) : Function.Injective (ca
   have positions := congrArg (fun original => (usedRows rule).idxOf original) same
   simpa only [captureViewIndex, List.get_idxOf (usedRows_nodup rule)] using positions
 
-/-- Raw occurrence lookup observes these three source fields, not the
-metadata ordinal used internally by an intrinsic compiler. -/
-theorem arguments?_same_body (first second : RewriteRule) (spec : RuleBindingSpec)
-    (same : first.left = second.left ∧ first.right = second.right ∧ first.premises = second.premises)
-    (name : String) (site : RulePatternSite) (path : List Nat) :
-    arguments? first spec name site path = arguments? second spec name site path := by
-  cases first
-  cases second
-  rcases same with ⟨left, right, premises⟩
-  cases left
-  cases right
-  cases premises
-  rfl
-
 theorem arguments?_captureView (rule : RewriteRule) (spec : RuleBindingSpec)
     (name : String) (site : RulePatternSite) (path : List Nat) :
     arguments? (captureView rule) spec name site path = arguments? rule spec name site path :=
@@ -643,104 +629,6 @@ set_option autoImplicit false
 namespace Mettapedia.OSLF.MeTTaIL.ScopedRuleMatching
 open Mettapedia.OSLF.MeTTaIL.Syntax RuleBinding
 
-/-- Agreement is required only at the actual named occurrences. Literal
-free names inside captured bodies remain data of the retained value. -/
-def AgreeOn (first second : Assignment) (names : List String) : Prop :=
-  ∀ name ∈ names, lookup first name = lookup second name
-
-theorem AgreeOn.mono {first second : Assignment} {small large : List String}
-    (agree : AgreeOn first second large) (within : ∀ name ∈ small, name ∈ large) :
-    AgreeOn first second small := fun name member => agree name (within name member)
-
-theorem AgreeOn.append {first second : Assignment} {front back : List String} :
-    AgreeOn first second (front ++ back) ↔ AgreeOn first second front ∧ AgreeOn first second back := by
-  constructor
-  · intro agree
-    exact ⟨agree.mono (fun _ member => List.mem_append_left _ member),
-      agree.mono (fun _ member => List.mem_append_right _ member)⟩
-  · rintro ⟨frontAgree, backAgree⟩ name member
-    rcases List.mem_append.mp member with member | member
-    · exact frontAgree name member
-    · exact backAgree name member
-
-mutual
-/-- The original instantiator depends only on the original operational rule
-fields and actual source-name lookups. It retains site/path/binder depth and
-the original binder-elimination operation, including collection rest. -/
-theorem instantiateWith?_congr (operation : Pattern → Pattern → Pattern)
-    (firstRule secondRule : RewriteRule) (spec : RuleBindingSpec)
-    (sameBody : firstRule.left = secondRule.left ∧ firstRule.right = secondRule.right ∧
-      firstRule.premises = secondRule.premises)
-    (ambient : Nat) (site : RulePatternSite) (first second : Assignment) :
-    ∀ (pattern : Pattern) (path : List Nat) (depth : Nat),
-      AgreeOn first second pattern.freeFvarNames →
-      instantiateWith? operation firstRule spec ambient site path depth first pattern =
-        instantiateWith? operation secondRule spec ambient site path depth second pattern
-  | .bvar _, _, _, _ => by simp only [instantiateWith?]
-  | .fvar name, path, depth, agree => by
-      simp only [instantiateWith?, agree name (by simp [Pattern.freeFvarNames]),
-        arguments?_same_body firstRule secondRule spec sameBody name site path]
-  | .apply constructor arguments, path, depth, agree => by
-      simp only [Pattern.freeFvarNames] at agree
-      simp only [instantiateWith?, instantiateArgsWith?_congr operation firstRule secondRule spec sameBody ambient site
-        first second arguments path depth 0 agree]
-  | .lambda binder body, path, depth, agree => by
-      simp only [Pattern.freeFvarNames] at agree
-      simp only [instantiateWith?, instantiateWith?_congr operation firstRule secondRule spec sameBody ambient site
-        first second body (path ++ [0]) (depth + 1) agree]
-  | .multiLambda count binders body, path, depth, agree => by
-      simp only [Pattern.freeFvarNames] at agree
-      simp only [instantiateWith?, instantiateWith?_congr operation firstRule secondRule spec sameBody ambient site
-        first second body (path ++ [0]) (depth + count) agree]
-  | .subst body replacement, path, depth, agree => by
-      simp only [Pattern.freeFvarNames] at agree
-      obtain ⟨bodyAgree, replacementAgree⟩ := AgreeOn.append.mp agree
-      simp only [instantiateWith?, instantiateWith?_congr operation firstRule secondRule spec sameBody ambient site
-        first second body (path ++ [0]) (depth + 1) bodyAgree,
-        instantiateWith?_congr operation firstRule secondRule spec sameBody ambient site
-          first second replacement (path ++ [1]) depth replacementAgree]
-  | .collection kind elements rest, path, depth, agree => by
-      simp only [Pattern.freeFvarNames] at agree
-      obtain ⟨elementsAgree, restAgree⟩ := AgreeOn.append.mp agree
-      have sameElements := instantiateArgsWith?_congr operation firstRule secondRule spec sameBody ambient site
-        first second elements path depth 0 elementsAgree
-      cases rest with
-      | none => simp only [instantiateWith?, sameElements]
-      | some name =>
-          simp only [instantiateWith?, sameElements,
-            restAgree name (by simp [Option.toList_some]),
-            arguments?_same_body firstRule secondRule spec sameBody name site (path ++ [elements.length])]
-termination_by pattern => sizeOf pattern
-
-/-- Argument iteration reads every original position at its original address. -/
-theorem instantiateArgsWith?_congr (operation : Pattern → Pattern → Pattern)
-    (firstRule secondRule : RewriteRule) (spec : RuleBindingSpec)
-    (sameBody : firstRule.left = secondRule.left ∧ firstRule.right = secondRule.right ∧
-      firstRule.premises = secondRule.premises)
-    (ambient : Nat) (site : RulePatternSite) (first second : Assignment) :
-    ∀ (patterns : List Pattern) (path : List Nat) (depth index : Nat),
-      AgreeOn first second (patterns.flatMap Pattern.freeFvarNames) →
-      instantiateArgsWith? operation firstRule spec ambient site path depth first index patterns =
-        instantiateArgsWith? operation secondRule spec ambient site path depth second index patterns
-  | [], _, _, _, _ => by simp only [instantiateArgsWith?]
-  | pattern :: patterns, path, depth, index, agree => by
-      simp only [List.flatMap_cons] at agree
-      obtain ⟨headAgree, tailAgree⟩ := AgreeOn.append.mp agree
-      simp only [instantiateArgsWith?, instantiateWith?_congr operation firstRule secondRule spec sameBody ambient site
-        first second pattern (path ++ [index]) depth headAgree,
-        instantiateArgsWith?_congr operation firstRule secondRule spec sameBody ambient site
-          first second patterns path depth (index + 1) tailAgree]
-termination_by patterns => sizeOf patterns
-end
-
-theorem instantiateAt?_congr (rule : RewriteRule) (spec : RuleBindingSpec)
-    (ambient : Nat) (site : RulePatternSite) (path : List Nat) (depth : Nat)
-    (first second : Assignment) (pattern : Pattern)
-    (agree : AgreeOn first second pattern.freeFvarNames) :
-    instantiateAt? rule spec ambient site path depth first pattern =
-      instantiateAt? rule spec ambient site path depth second pattern :=
-  instantiateWith?_congr _ rule rule spec ⟨rfl, rfl, rfl⟩ ambient site first second pattern path depth agree
-
 /-- Changing only the internal metadata view cannot change source execution.
 Original admission and typed-assignment checks still use the original rule. -/
 theorem instantiateWith?_captureView (operation : Pattern → Pattern → Pattern)
@@ -748,8 +636,9 @@ theorem instantiateWith?_captureView (operation : Pattern → Pattern → Patter
     (path : List Nat) (depth : Nat) (assignment : Assignment) (pattern : Pattern) :
     instantiateWith? operation (captureView rule) spec ambient site path depth assignment pattern =
       instantiateWith? operation rule spec ambient site path depth assignment pattern :=
-  instantiateWith?_congr operation (captureView rule) rule spec ⟨rfl, rfl, rfl⟩ ambient site assignment assignment pattern path depth
-    (fun _ _ => rfl)
+  instantiateWith?_congr operation (captureView rule) rule spec ambient site
+    (fun name path => arguments?_same_body _ _ spec ⟨rfl, rfl, rfl⟩ name site path) assignment assignment pattern path
+    depth (fun _ _ => rfl)
 
 theorem instantiateAt?_captureView (rule : RewriteRule) (spec : RuleBindingSpec)
     (ambient : Nat) (site : RulePatternSite) (path : List Nat) (depth : Nat)
@@ -2211,8 +2100,9 @@ theorem selected_named_outputFor_instantiates (positions : List (Fin rule.typeCo
     (closeAssignment ambient.length (entries.map Prod.fst) raw)
     (captureBodiesFor positions family.bodies) (family.capturesOutputsFor positions compiled.occurrences)
   have sameRun := ScopedRuleMatching.instantiateWith?_congr Substitution.instantiateBVar
-    (captureViewFor rule positions) rule spec ⟨rfl, rfl, rfl⟩
+    (captureViewFor rule positions) rule spec
     (ambient ++ NamedFreeContext.contextSorts entries).length site
+    (fun name path => RuleBinding.arguments?_same_body _ _ spec ⟨rfl, rfl, rfl⟩ name site path)
     (closeAssignment ambient.length (entries.map Prod.fst) raw)
     (closeAssignment ambient.length (entries.map Prod.fst) raw) source path locals.length
     (fun _ _ => rfl)
@@ -2286,7 +2176,7 @@ theorem instantiateWith?_requires (operation : Pattern → Pattern → Pattern)
   | .apply head arguments, path, depth, result, success => by
     simp only [instantiateWith?, Option.bind_eq_bind, Option.bind_eq_some_iff] at success
     obtain ⟨values, run, _⟩ := success
-    simpa only [Pattern.freeFvarNames] using
+    simpa only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap] using
       instantiateArgsWith?_requires operation rule spec ambient site raw arguments path depth 0 values run
   | .lambda display body, path, depth, result, success => by
     simp only [instantiateWith?, Option.bind_eq_bind, Option.bind_eq_some_iff] at success
@@ -2312,11 +2202,13 @@ theorem instantiateWith?_requires (operation : Pattern → Pattern → Pattern)
     have front := instantiateArgsWith?_requires operation rule spec ambient site raw
       elements path depth 0 explicit explicitRun
     cases rest with
-    | none => simpa only [Pattern.freeFvarNames, Option.toList_none, List.append_nil] using front
+    | none =>
+      simpa only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, Option.toList_none,
+        List.append_nil] using front
     | some name =>
       simp only [Option.bind_eq_some_iff] at success
       rcases success with ⟨value, stored, _⟩
-      simp only [Pattern.freeFvarNames]
+      simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap]
       apply front.append
       intro selected member
       have same : selected = name := by simpa only [Option.toList_some, List.mem_singleton] using member

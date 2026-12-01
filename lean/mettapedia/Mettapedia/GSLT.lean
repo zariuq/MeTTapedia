@@ -35,6 +35,7 @@ import Mettapedia.GSLT.Core.ObservationIndexedPruning
 import Mettapedia.GSLT.Core.Web
 import Mettapedia.GSLT.Core.ChangeOfBase
 import Mettapedia.GSLT.Core.Composition
+import Mettapedia.GSLT.Core.DefinitionalExtension
 import Mettapedia.GSLT.Core.GSLTConstructions
 import Mettapedia.GSLT.Core.CostedOperational
 import Mettapedia.GSLT.Core.SemanticInvariant

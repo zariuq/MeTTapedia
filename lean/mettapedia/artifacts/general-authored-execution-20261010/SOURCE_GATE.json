@@ -1,0 +1,7 @@
+{
+  "status": "pass",
+  "owned_modules": 155,
+  "findings": [],
+  "aggregate_imports_every_owned_module": true,
+  "successful_strict_checks_match_all_final_source_hashes": true
+}

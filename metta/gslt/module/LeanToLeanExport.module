@@ -1,0 +1,355 @@
+-- LeanToLeanExport: directed GSLT translation arrow (Lean ──▶ LeanExport).
+--
+-- Elaborates / lowers surface Lean 4 expressions (`Lean.module`: `LSExpr`, `LSNat`, named
+-- constant references `lsx.const nm`) into kernel-level `lean4export` expressions
+-- (`LeanExport.module`: `LExpr`, `LNat`, elaborated `LConst` with kernel types and reading tags).
+--
+-- Exposes `OverExport(base: le.Syntax)` so downstream arrow composition (`MeTTaToMegalodon`)
+-- can chain `MeTTaCore ──(MeTTaToLean)──▶ Lean ──(LeanToLeanExport)──▶ LeanExport ──(LeanExportToMegalodon)──▶ MegalodonKernel`
+-- with zero duplicated vertex syntax or elaboration rules.
+import "KernelPrim.module" as prim
+import "Lean.module" as ln
+import "LeanExport.module" as le
+
+Module LeanToLeanExport {
+  -- Minimal interface contract for attaching LeanToLeanExport onto an existing Lean + LeanExport presentation.
+  Theory ExportLeanSig() {
+    Empty
+    Types {
+      Nat; Bool; Name; LSNat; LSExpr; LSExprs; LRecKind; LPatEq; LPatEqs; LCtor; LCtors; LDecl; LDecls;
+      LLevel; LLevels; LNat; LOptExpr; LExpr; LExprs; LRead; LConst; LECtor; LECtors; LEDecl; LEDecls;
+    }
+    Terms {
+      "nat.eq". a:Nat, b:Nat |- "nat.eq" a b : Bool;
+      "nat.add". a:Nat, b:Nat |- "nat.add" a b : Nat;
+      "name.eq". a:Name, b:Name |- "name.eq" a b : Bool;
+    }
+  }
+
+  Theory RulesOver(base: ExportLeanSig) {
+    base
+    Types {
+      L2LEEnv;
+      L2LEField; L2LEFields; L2LECtorSpec; L2LECtorSpecs; L2LEOptInd; L2LEOptHead;
+      L2LEIHMap; L2LEFieldInfo; L2LEOptNat; L2LEOptPatEq;
+    }
+    Terms {
+      -- elaboration environment:
+      --   l2le.cons   : surface Lean constant Name -> elaborated kernel LExpr (may include universe levels & implicit type args)
+      --   l2le.ind    : inductive Name -> universe-instantiated recursor LExpr + ordered constructor specs
+      --   l2le.append : nondet overlapping-equation combiner LExpr (e.g. List.append.{0} Nat)
+      "l2le.nil". |- "l2le.nil" : L2LEEnv;
+      "l2le.cons". nm:Name, val:LExpr, rest:L2LEEnv |- "l2le.cons" nm val rest : L2LEEnv;
+      "l2le.ind". tnm:Name, rec:LExpr, ctors:L2LECtorSpecs, rest:L2LEEnv |- "l2le.ind" tnm rec ctors rest : L2LEEnv;
+      "l2le.append". app:LExpr, rest:L2LEEnv |- "l2le.append" app rest : L2LEEnv;
+
+      -- inductive constructor & recursor specs (supports concrete, parametric, and self-recursive fields)
+      "l2f.nonrec". ty:LExpr |- "l2f.nonrec" ty : L2LEField;
+      "l2f.param". idx:Nat |- "l2f.param" idx : L2LEField;
+      "l2f.rec". ty:LExpr |- "l2f.rec" ty : L2LEField;
+      "l2f.self". |- "l2f.self" : L2LEField;
+      "l2fs.nil". |- "l2fs.nil" : L2LEFields;
+      "l2fs.cons". f:L2LEField, rest:L2LEFields |- "l2fs.cons" f rest : L2LEFields;
+      "l2cs.mk". cnm:Name, fields:L2LEFields |- "l2cs.mk" cnm fields : L2LECtorSpec;
+      "l2css.nil". |- "l2css.nil" : L2LECtorSpecs;
+      "l2css.cons". c:L2LECtorSpec, rest:L2LECtorSpecs |- "l2css.cons" c rest : L2LECtorSpecs;
+      "l2oi.none". |- "l2oi.none" : L2LEOptInd;
+      "l2oi.some". rec:LExpr, ctors:L2LECtorSpecs |- "l2oi.some" rec ctors : L2LEOptInd;
+      "l2oh.none". |- "l2oh.none" : L2LEOptHead;
+      "l2oh.some". tnm:Name, params:LExprs |- "l2oh.some" tnm params : L2LEOptHead;
+      "l2ih.nil". |- "l2ih.nil" : L2LEIHMap;
+      "l2ih.cons". oldb:Nat, ihb:Nat, rest:L2LEIHMap |- "l2ih.cons" oldb ihb rest : L2LEIHMap;
+      "l2fi.mk". len:Nat, nihs:Nat, ihs:L2LEIHMap |- "l2fi.mk" len nihs ihs : L2LEFieldInfo;
+      "l2on.none". |- "l2on.none" : L2LEOptNat;
+      "l2on.some". n:Nat |- "l2on.some" n : L2LEOptNat;
+      "l2ope.none". |- "l2ope.none" : L2LEOptPatEq;
+      "l2ope.some". eq:LPatEq |- "l2ope.some" eq : L2LEOptPatEq;
+
+      -- lowering judgments (Lean ──▶ LeanExport)
+      "l2le.lookup". env:L2LEEnv, nm:Name |- "l2le.lookup" env nm : LExpr;
+      "l2le.lookup-step". eq:Bool, hit:LExpr, rest:L2LEEnv, nm:Name |- "l2le.lookup-step" eq hit rest nm : LExpr;
+      "l2le.lookup-ind". env:L2LEEnv, nm:Name |- "l2le.lookup-ind" env nm : L2LEOptInd;
+      "l2le.lookup-ind-step". eq:Bool, rec:LExpr, cs:L2LECtorSpecs, rest:L2LEEnv, nm:Name |- "l2le.lookup-ind-step" eq rec cs rest nm : L2LEOptInd;
+      "l2le.lookup-append". env:L2LEEnv |- "l2le.lookup-append" env : LOptExpr;
+      "l2le.nat". n:LSNat |- "l2le.nat" n : LNat;
+      "l2le.expr". env:L2LEEnv, e:LSExpr |- "l2le.expr" env e : LExpr;
+
+      -- declaration-level lowering (surface Lean LDecl ──▶ lean4export LEDecl)
+      "l2le.ctor-ty". env:L2LEEnv, res:LExpr, fields:LSExprs |- "l2le.ctor-ty" env res fields : LExpr;
+      "l2le.ctors". env:L2LEEnv, res:LExpr, cs:LCtors |- "l2le.ctors" env res cs : LECtors;
+      "l2le.wrap-lams". pats:LSExprs, ty:LExpr, body:LExpr |- "l2le.wrap-lams" pats ty body : LOptExpr;
+      "l2le.wrap-one". pat:LSExpr, rest:LSExprs, ty:LExpr, body:LExpr |- "l2le.wrap-one" pat rest ty body : LOptExpr;
+      "l2le.wrap-finish". dom:LExpr, inner:LOptExpr |- "l2le.wrap-finish" dom inner : LOptExpr;
+      "l2le.def-from-opt". nm:Name, lty:LExpr, oval:LOptExpr |- "l2le.def-from-opt" nm lty oval : LEDecl;
+      "l2le.combine-many". env:L2LEEnv, nm:Name, lty:LExpr, ps:LSExprs, eqs:LPatEqs, oapp:LOptExpr |- "l2le.combine-many" env nm lty ps eqs oapp : LEDecl;
+      "l2le.combine-rhs". env:L2LEEnv, appf:LExpr, eqs:LPatEqs |- "l2le.combine-rhs" env appf eqs : LExpr;
+      "l2le.def". env:L2LEEnv, nm:Name, rk:LRecKind, lty:LExpr, eqs:LPatEqs |- "l2le.def" env nm rk lty eqs : LEDecl;
+      "l2le.decl". env:L2LEEnv, d:LDecl |- "l2le.decl" env d : LEDecl;
+      "l2le.decls". env:L2LEEnv, ds:LDecls |- "l2le.decls" env ds : LEDecls;
+
+      -- general parametric & multi-argument structural recursor compilation (lrec.structural -> T.rec application)
+      "l2le.nth-opt". n:Nat, xs:LExprs |- "l2le.nth-opt" n xs : LOptExpr;
+      "l2le.ind-spine". e:LExpr, acc:LExprs |- "l2le.ind-spine" e acc : L2LEOptHead;
+      "l2le.apply-args". f:LExpr, args:LExprs |- "l2le.apply-args" f args : LExpr;
+      "l2le.pats-len". ps:LSExprs |- "l2le.pats-len" ps : Nat;
+      "l2le.sub-opt". depth:Nat, i:Nat |- "l2le.sub-opt" depth i : L2LEOptNat;
+      "l2le.ih-find". m:L2LEIHMap, k:Nat |- "l2le.ih-find" m k : L2LEOptNat;
+      "l2le.ih-find-step". eq:Bool, ihb:Nat, rest:L2LEIHMap, k:Nat |- "l2le.ih-find-step" eq ihb rest k : L2LEOptNat;
+      "l2le.analyze-fields". fs:L2LEFields |- "l2le.analyze-fields" fs : L2LEFieldInfo;
+      "l2le.analyze-step". f:L2LEField, info:L2LEFieldInfo |- "l2le.analyze-step" f info : L2LEFieldInfo;
+      "l2le.pat-head". p:LSExpr |- "l2le.pat-head" p : Name;
+      "l2le.find-eq". cnm:Name, eqs:LPatEqs |- "l2le.find-eq" cnm eqs : L2LEOptPatEq;
+      "l2le.find-eq-step". eq:Bool, hit:LPatEq, cnm:Name, rest:LPatEqs |- "l2le.find-eq-step" eq hit cnm rest : L2LEOptPatEq;
+      "l2le.rec-bvar". depth:Nat, nihs:Nat, i:Nat, diff:L2LEOptNat |- "l2le.rec-bvar" depth nihs i diff : LExpr;
+      "l2le.rec-expr". env:L2LEEnv, fn:Name, depth:Nat, nihs:Nat, ihs:L2LEIHMap, e:LSExpr |- "l2le.rec-expr" env fn depth nihs ihs e : LExpr;
+      "l2le.rec-app". env:L2LEEnv, fn:Name, depth:Nat, nihs:Nat, ihs:L2LEIHMap, f:LSExpr, a:LSExpr |- "l2le.rec-app" env fn depth nihs ihs f a : LExpr;
+      "l2le.rec-self". is_fn:Bool, env:L2LEEnv, fn:Name, depth:Nat, nihs:Nat, ihs:L2LEIHMap, hd:Name, i:Nat |- "l2le.rec-self" is_fn env fn depth nihs ihs hd i : LExpr;
+      "l2le.rec-self-sub". env:L2LEEnv, depth:Nat, nihs:Nat, ihs:L2LEIHMap, hd:Name, i:Nat, diff:L2LEOptNat |- "l2le.rec-self-sub" env depth nihs ihs hd i diff : LExpr;
+      "l2le.rec-self-ih". env:L2LEEnv, depth:Nat, nihs:Nat, hd:Name, i:Nat, oih:L2LEOptNat |- "l2le.rec-self-ih" env depth nihs hd i oih : LExpr;
+      "l2le.wrap-ihs". n:Nat, cod:LExpr, body:LExpr |- "l2le.wrap-ihs" n cod body : LExpr;
+      "l2le.wrap-fields". dom:LExpr, params:LExprs, fs:L2LEFields, body:LExpr |- "l2le.wrap-fields" dom params fs body : LOptExpr;
+      "l2le.wrap-field-opt". oty:LOptExpr, inner:LOptExpr |- "l2le.wrap-field-opt" oty inner : LOptExpr;
+      "l2le.minor". env:L2LEEnv, fn:Name, dom:LExpr, params:LExprs, cod:LExpr, fs:L2LEFields, oeq:L2LEOptPatEq |- "l2le.minor" env fn dom params cod fs oeq : LOptExpr;
+      "l2le.minor-with-info". env:L2LEEnv, fn:Name, dom:LExpr, params:LExprs, cod:LExpr, fs:L2LEFields, extra:LSExprs, rhs:LSExpr, info:L2LEFieldInfo |- "l2le.minor-with-info" env fn dom params cod fs extra rhs info : LOptExpr;
+      "l2le.minor-finish". dom:LExpr, params:LExprs, cod:LExpr, fs:L2LEFields, nihs:Nat, obody:LOptExpr |- "l2le.minor-finish" dom params cod fs nihs obody : LOptExpr;
+      "l2le.apply-minors". env:L2LEEnv, fn:Name, dom:LExpr, params:LExprs, cod:LExpr, eqs:LPatEqs, cs:L2LECtorSpecs, acc:LExpr |- "l2le.apply-minors" env fn dom params cod eqs cs acc : LOptExpr;
+      "l2le.apply-minors-step". env:L2LEEnv, fn:Name, dom:LExpr, params:LExprs, cod:LExpr, eqs:LPatEqs, rest:L2LECtorSpecs, acc:LExpr, omin:LOptExpr |- "l2le.apply-minors-step" env fn dom params cod eqs rest acc omin : LOptExpr;
+      "l2le.struct-def". env:L2LEEnv, nm:Name, lty:LExpr, eqs:LPatEqs |- "l2le.struct-def" env nm lty eqs : LOptExpr;
+      "l2le.struct-with-head". env:L2LEEnv, nm:Name, dom:LExpr, cod:LExpr, eqs:LPatEqs, oh:L2LEOptHead |- "l2le.struct-with-head" env nm dom cod eqs oh : LOptExpr;
+      "l2le.struct-with-ind". env:L2LEEnv, nm:Name, dom:LExpr, params:LExprs, cod:LExpr, eqs:LPatEqs, oi:L2LEOptInd |- "l2le.struct-with-ind" env nm dom params cod eqs oi : LOptExpr;
+      "l2le.struct-finish". dom:LExpr, oapp:LOptExpr |- "l2le.struct-finish" dom oapp : LOptExpr;
+    }
+    Rewrites {
+      -- constant / inductive / append elaboration lookups
+      "L2LE-LK-NIL". nm:Name |- "l2le.lookup"("l2le.nil"(), nm) ~> "lx.const"("lc.const"(nm, "lx.sort"("ll.succ"("ll.zero"())), "lr.unread"()), "lls.nil"());
+      "L2LE-LK-CONS". k:Name, val:LExpr, rest:L2LEEnv, nm:Name, eq:Bool, res:LExpr | "name.eq"(k, nm) ~> eq, "l2le.lookup-step"(eq, val, rest, nm) ~> res |- "l2le.lookup"("l2le.cons"(k, val, rest), nm) ~> res;
+      "L2LE-LK-IND". tnm:Name, rec:LExpr, cs:L2LECtorSpecs, rest:L2LEEnv, nm:Name, res:LExpr | "l2le.lookup"(rest, nm) ~> res |- "l2le.lookup"("l2le.ind"(tnm, rec, cs, rest), nm) ~> res;
+      "L2LE-LK-APP". app:LExpr, rest:L2LEEnv, nm:Name, res:LExpr | "l2le.lookup"(rest, nm) ~> res |- "l2le.lookup"("l2le.append"(app, rest), nm) ~> res;
+      "L2LE-LK-HIT". hit:LExpr, rest:L2LEEnv, nm:Name |- "l2le.lookup-step"("bool.t"(), hit, rest, nm) ~> hit;
+      "L2LE-LK-MISS". hit:LExpr, rest:L2LEEnv, nm:Name, res:LExpr | "l2le.lookup"(rest, nm) ~> res |- "l2le.lookup-step"("bool.f"(), hit, rest, nm) ~> res;
+
+      "L2LE-LKI-NIL". nm:Name |- "l2le.lookup-ind"("l2le.nil"(), nm) ~> "l2oi.none"();
+      "L2LE-LKI-CONS". k:Name, val:LExpr, rest:L2LEEnv, nm:Name, r:L2LEOptInd | "l2le.lookup-ind"(rest, nm) ~> r |- "l2le.lookup-ind"("l2le.cons"(k, val, rest), nm) ~> r;
+      "L2LE-LKI-APP". app:LExpr, rest:L2LEEnv, nm:Name, r:L2LEOptInd | "l2le.lookup-ind"(rest, nm) ~> r |- "l2le.lookup-ind"("l2le.append"(app, rest), nm) ~> r;
+      "L2LE-LKI-IND". tnm:Name, rec:LExpr, cs:L2LECtorSpecs, rest:L2LEEnv, nm:Name, eq:Bool, r:L2LEOptInd | "name.eq"(tnm, nm) ~> eq, "l2le.lookup-ind-step"(eq, rec, cs, rest, nm) ~> r |- "l2le.lookup-ind"("l2le.ind"(tnm, rec, cs, rest), nm) ~> r;
+      "L2LE-LKI-HIT". rec:LExpr, cs:L2LECtorSpecs, rest:L2LEEnv, nm:Name |- "l2le.lookup-ind-step"("bool.t"(), rec, cs, rest, nm) ~> "l2oi.some"(rec, cs);
+      "L2LE-LKI-MISS". rec:LExpr, cs:L2LECtorSpecs, rest:L2LEEnv, nm:Name, r:L2LEOptInd | "l2le.lookup-ind"(rest, nm) ~> r |- "l2le.lookup-ind-step"("bool.f"(), rec, cs, rest, nm) ~> r;
+
+      "L2LE-LKA-NIL". |- "l2le.lookup-append"("l2le.nil"()) ~> "loe.none"();
+      "L2LE-LKA-CONS". k:Name, val:LExpr, rest:L2LEEnv, r:LOptExpr | "l2le.lookup-append"(rest) ~> r |- "l2le.lookup-append"("l2le.cons"(k, val, rest)) ~> r;
+      "L2LE-LKA-IND". tnm:Name, rec:LExpr, cs:L2LECtorSpecs, rest:L2LEEnv, r:LOptExpr | "l2le.lookup-append"(rest) ~> r |- "l2le.lookup-append"("l2le.ind"(tnm, rec, cs, rest)) ~> r;
+      "L2LE-LKA-HIT". app:LExpr, rest:L2LEEnv |- "l2le.lookup-append"("l2le.append"(app, rest)) ~> "loe.some"(app);
+
+      -- natural literals
+      "L2LE-NAT-SMALL". k:Nat |- "l2le.nat"("lsn.small"(k)) ~> "ln.small"(k);
+      "L2LE-NAT-DIGIT". q:LSNat, d:Nat, lq:LNat | "l2le.nat"(q) ~> lq |- "l2le.nat"("lsn.digit"(q, d)) ~> "ln.digit"(lq, d);
+
+      -- surface Lean expressions -> lean4export kernel expressions
+      "L2LE-BVAR". env:L2LEEnv, i:Nat |- "l2le.expr"(env, "lsx.bvar"(i)) ~> "lx.bvar"(i);
+      "L2LE-FVAR". env:L2LEEnv, k:Nat |- "l2le.expr"(env, "lsx.fvar"(k)) ~> "lx.fvar"(k, "lx.sort"("ll.succ"("ll.zero"())));
+      "L2LE-CONST". env:L2LEEnv, nm:Name, e:LExpr | "l2le.lookup"(env, nm) ~> e |- "l2le.expr"(env, "lsx.const"(nm)) ~> e;
+      "L2LE-APP". env:L2LEEnv, f:LSExpr, a:LSExpr, lf:LExpr, la:LExpr | "l2le.expr"(env, f) ~> lf, "l2le.expr"(env, a) ~> la |- "l2le.expr"(env, "lsx.app"(f, a)) ~> "lx.app"(lf, la);
+      "L2LE-LAM". env:L2LEEnv, t:LSExpr, b:LSExpr, lt:LExpr, lb:LExpr | "l2le.expr"(env, t) ~> lt, "l2le.expr"(env, b) ~> lb |- "l2le.expr"(env, "lsx.lam"(t, b)) ~> "lx.lam"(lt, lb);
+      "L2LE-PI". env:L2LEEnv, a:LSExpr, b:LSExpr, la:LExpr, lb:LExpr | "l2le.expr"(env, a) ~> la, "l2le.expr"(env, b) ~> lb |- "l2le.expr"(env, "lsx.pi"(a, b)) ~> "lx.pi"(la, lb);
+      "L2LE-LET". env:L2LEEnv, t:LSExpr, v:LSExpr, b:LSExpr, lt:LExpr, lv:LExpr, lb:LExpr | "l2le.expr"(env, t) ~> lt, "l2le.expr"(env, v) ~> lv, "l2le.expr"(env, b) ~> lb |- "l2le.expr"(env, "lsx.let"(t, v, b)) ~> "lx.let"(lt, lv, lb);
+      "L2LE-NAT". env:L2LEEnv, n:LSNat, ln:LNat | "l2le.nat"(n) ~> ln |- "l2le.expr"(env, "lsx.nat"(n)) ~> "lx.nat"(ln);
+      "L2LE-STR". env:L2LEEnv, s:Name |- "l2le.expr"(env, "lsx.str"(s)) ~> "lx.str"(s);
+
+      -- surface Lean declarations -> lean4export kernel declarations
+      -- inductive constructor type: f1 -> f2 -> ... -> T
+      "L2LE-CTY-NIL". env:L2LEEnv, res:LExpr |- "l2le.ctor-ty"(env, res, "lsxs.nil"()) ~> res;
+      "L2LE-CTY-CONS". env:L2LEEnv, res:LExpr, f:LSExpr, more:LSExprs, lf:LExpr, tail:LExpr | "l2le.expr"(env, f) ~> lf, "l2le.ctor-ty"(env, res, more) ~> tail |- "l2le.ctor-ty"(env, res, "lsxs.cons"(f, more)) ~> "lx.pi"(lf, tail);
+      "L2LE-CTORS-NIL". env:L2LEEnv, res:LExpr |- "l2le.ctors"(env, res, "lctors.nil"()) ~> "lectors.nil"();
+      "L2LE-CTORS-CONS". env:L2LEEnv, res:LExpr, cnm:Name, fs:LSExprs, more:LCtors, cty:LExpr, rest:LECtors | "l2le.ctor-ty"(env, res, fs) ~> cty, "l2le.ctors"(env, res, more) ~> rest |- "l2le.ctors"(env, res, "lctors.cons"("lctor.mk"(cnm, fs), more)) ~> "lectors.cons"("lector.mk"(cnm, cty), rest);
+
+      -- wrap variable-pattern equations into kernel lx.lam telescopes matching the Pi type
+      "L2LE-WL-NIL". ty:LExpr, body:LExpr |- "l2le.wrap-lams"("lsxs.nil"(), ty, body) ~> "loe.some"(body);
+      "L2LE-WL-CONS". p:LSExpr, more:LSExprs, ty:LExpr, body:LExpr, r:LOptExpr | "l2le.wrap-one"(p, more, ty, body) ~> r |- "l2le.wrap-lams"("lsxs.cons"(p, more), ty, body) ~> r;
+      "L2LE-WO-BVAR-PI". i:Nat, more:LSExprs, a:LExpr, b:LExpr, body:LExpr, inner:LOptExpr, r:LOptExpr | "l2le.wrap-lams"(more, b, body) ~> inner, "l2le.wrap-finish"(a, inner) ~> r |- "l2le.wrap-one"("lsx.bvar"(i), more, "lx.pi"(a, b), body) ~> r;
+      "L2LE-WO-BVAR-NONPI". i:Nat, j:Nat, more:LSExprs, body:LExpr |- "l2le.wrap-one"("lsx.bvar"(i), more, "lx.bvar"(j), body) ~> "loe.none"();
+      "L2LE-WO-BVAR-SORT". i:Nat, more:LSExprs, l:LLevel, body:LExpr |- "l2le.wrap-one"("lsx.bvar"(i), more, "lx.sort"(l), body) ~> "loe.none"();
+      "L2LE-WO-BVAR-CONST". i:Nat, more:LSExprs, c:LConst, us:LLevels, body:LExpr |- "l2le.wrap-one"("lsx.bvar"(i), more, "lx.const"(c, us), body) ~> "loe.none"();
+      "L2LE-WO-BVAR-APP". i:Nat, more:LSExprs, f:LExpr, a:LExpr, body:LExpr |- "l2le.wrap-one"("lsx.bvar"(i), more, "lx.app"(f, a), body) ~> "loe.none"();
+      "L2LE-WO-BVAR-LAM". i:Nat, more:LSExprs, a:LExpr, b:LExpr, body:LExpr |- "l2le.wrap-one"("lsx.bvar"(i), more, "lx.lam"(a, b), body) ~> "loe.none"();
+      "L2LE-WO-BVAR-LET". i:Nat, more:LSExprs, t:LExpr, v:LExpr, b:LExpr, body:LExpr |- "l2le.wrap-one"("lsx.bvar"(i), more, "lx.let"(t, v, b), body) ~> "loe.none"();
+      "L2LE-WO-BVAR-FVAR". i:Nat, more:LSExprs, k:Nat, t:LExpr, body:LExpr |- "l2le.wrap-one"("lsx.bvar"(i), more, "lx.fvar"(k, t), body) ~> "loe.none"();
+      "L2LE-WO-BVAR-NAT". i:Nat, more:LSExprs, n:LNat, body:LExpr |- "l2le.wrap-one"("lsx.bvar"(i), more, "lx.nat"(n), body) ~> "loe.none"();
+      "L2LE-WO-BVAR-STR". i:Nat, more:LSExprs, s:Name, body:LExpr |- "l2le.wrap-one"("lsx.bvar"(i), more, "lx.str"(s), body) ~> "loe.none"();
+      "L2LE-WO-BVAR-PROJ". i:Nat, more:LSExprs, pk:LProjKind, j:Nat, e:LExpr, body:LExpr |- "l2le.wrap-one"("lsx.bvar"(i), more, "lx.proj"(pk, j, e), body) ~> "loe.none"();
+      "L2LE-WO-FVAR". k:Nat, more:LSExprs, ty:LExpr, body:LExpr |- "l2le.wrap-one"("lsx.fvar"(k), more, ty, body) ~> "loe.none"();
+      "L2LE-WO-CONST". nm:Name, more:LSExprs, ty:LExpr, body:LExpr |- "l2le.wrap-one"("lsx.const"(nm), more, ty, body) ~> "loe.none"();
+      "L2LE-WO-APP". f:LSExpr, a:LSExpr, more:LSExprs, ty:LExpr, body:LExpr |- "l2le.wrap-one"("lsx.app"(f, a), more, ty, body) ~> "loe.none"();
+      "L2LE-WO-LAM". t:LSExpr, b:LSExpr, more:LSExprs, ty:LExpr, body:LExpr |- "l2le.wrap-one"("lsx.lam"(t, b), more, ty, body) ~> "loe.none"();
+      "L2LE-WO-PI". a:LSExpr, b:LSExpr, more:LSExprs, ty:LExpr, body:LExpr |- "l2le.wrap-one"("lsx.pi"(a, b), more, ty, body) ~> "loe.none"();
+      "L2LE-WO-LET". t:LSExpr, v:LSExpr, b:LSExpr, more:LSExprs, ty:LExpr, body:LExpr |- "l2le.wrap-one"("lsx.let"(t, v, b), more, ty, body) ~> "loe.none"();
+      "L2LE-WO-NAT". n:LSNat, more:LSExprs, ty:LExpr, body:LExpr |- "l2le.wrap-one"("lsx.nat"(n), more, ty, body) ~> "loe.none"();
+      "L2LE-WO-STR". s:Name, more:LSExprs, ty:LExpr, body:LExpr |- "l2le.wrap-one"("lsx.str"(s), more, ty, body) ~> "loe.none"();
+      "L2LE-WF-NONE". a:LExpr |- "l2le.wrap-finish"(a, "loe.none"()) ~> "loe.none"();
+      "L2LE-WF-SOME". a:LExpr, b:LExpr |- "l2le.wrap-finish"(a, "loe.some"(b)) ~> "loe.some"("lx.lam"(a, b));
+
+      "L2LE-DFO-SOME". nm:Name, lty:LExpr, val:LExpr |- "l2le.def-from-opt"(nm, lty, "loe.some"(val)) ~> "led.def"(nm, lty, val);
+      "L2LE-DFO-NONE". nm:Name, lty:LExpr |- "l2le.def-from-opt"(nm, lty, "loe.none"()) ~> "led.opaque"(nm, lty);
+
+      -- overlapping nonrec equations (nondet) -> combine RHSs via List.append into transparent led.def
+      "L2LE-CM-NONE". env:L2LEEnv, nm:Name, lty:LExpr, ps:LSExprs, eqs:LPatEqs |- "l2le.combine-many"(env, nm, lty, ps, eqs, "loe.none"()) ~> "led.opaque"(nm, lty);
+      "L2LE-CM-SOME". env:L2LEEnv, nm:Name, lty:LExpr, ps:LSExprs, eqs:LPatEqs, appf:LExpr, body:LExpr, ov:LOptExpr, r:LEDecl | "l2le.combine-rhs"(env, appf, eqs) ~> body, "l2le.wrap-lams"(ps, lty, body) ~> ov, "l2le.def-from-opt"(nm, lty, ov) ~> r |- "l2le.combine-many"(env, nm, lty, ps, eqs, "loe.some"(appf)) ~> r;
+      "L2LE-CR-ONE". env:L2LEEnv, appf:LExpr, ps:LSExprs, rhs:LSExpr, lrhs:LExpr | "l2le.expr"(env, rhs) ~> lrhs |- "l2le.combine-rhs"(env, appf, "lpes.cons"("lpe.eq"(ps, rhs), "lpes.nil"())) ~> lrhs;
+      "L2LE-CR-MORE". env:L2LEEnv, appf:LExpr, ps:LSExprs, rhs:LSExpr, e2:LPatEq, more:LPatEqs, lrhs:LExpr, rest:LExpr | "l2le.expr"(env, rhs) ~> lrhs, "l2le.combine-rhs"(env, appf, "lpes.cons"(e2, more)) ~> rest |- "l2le.combine-rhs"(env, appf, "lpes.cons"("lpe.eq"(ps, rhs), "lpes.cons"(e2, more))) ~> "lx.app"("lx.app"(appf, lrhs), rest);
+
+      -- nonrec -> transparent led.def (single or overlapping); structural -> T.rec led.def; general -> led.opaque
+      "L2LE-DEF-NONREC-ONE". env:L2LEEnv, nm:Name, lty:LExpr, ps:LSExprs, rhs:LSExpr, lrhs:LExpr, ov:LOptExpr, r:LEDecl | "l2le.expr"(env, rhs) ~> lrhs, "l2le.wrap-lams"(ps, lty, lrhs) ~> ov, "l2le.def-from-opt"(nm, lty, ov) ~> r |- "l2le.def"(env, nm, "lrec.nonrec"(), lty, "lpes.cons"("lpe.eq"(ps, rhs), "lpes.nil"())) ~> r;
+      "L2LE-DEF-NONREC-NIL". env:L2LEEnv, nm:Name, lty:LExpr |- "l2le.def"(env, nm, "lrec.nonrec"(), lty, "lpes.nil"()) ~> "led.opaque"(nm, lty);
+      "L2LE-DEF-NONREC-MANY". env:L2LEEnv, nm:Name, lty:LExpr, ps:LSExprs, rhs:LSExpr, e2:LPatEq, more:LPatEqs, oapp:LOptExpr, r:LEDecl | "l2le.lookup-append"(env) ~> oapp, "l2le.combine-many"(env, nm, lty, ps, "lpes.cons"("lpe.eq"(ps, rhs), "lpes.cons"(e2, more)), oapp) ~> r |- "l2le.def"(env, nm, "lrec.nonrec"(), lty, "lpes.cons"("lpe.eq"(ps, rhs), "lpes.cons"(e2, more))) ~> r;
+      "L2LE-DEF-STRUCT". env:L2LEEnv, nm:Name, lty:LExpr, eqs:LPatEqs, ov:LOptExpr, r:LEDecl | "l2le.struct-def"(env, nm, lty, eqs) ~> ov, "l2le.def-from-opt"(nm, lty, ov) ~> r |- "l2le.def"(env, nm, "lrec.structural"(), lty, eqs) ~> r;
+      "L2LE-DEF-GENERAL". env:L2LEEnv, nm:Name, lty:LExpr, eqs:LPatEqs |- "l2le.def"(env, nm, "lrec.general"(), lty, eqs) ~> "led.opaque"(nm, lty);
+
+      -- ── general parametric & multi-argument structural recursor compilation ─────────────────
+      "L2LE-NTH-NIL". n:Nat |- "l2le.nth-opt"(n, "lxs.nil"()) ~> "loe.none"();
+      "L2LE-NTH-Z". x:LExpr, xs:LExprs |- "l2le.nth-opt"("nat.z"(), "lxs.cons"(x, xs)) ~> "loe.some"(x);
+      "L2LE-NTH-S". n:Nat, x:LExpr, xs:LExprs, r:LOptExpr | "l2le.nth-opt"(n, xs) ~> r |- "l2le.nth-opt"("nat.s"(n), "lxs.cons"(x, xs)) ~> r;
+
+      -- unwind parametric inductive domain `T p1 ... pk` -> l2oh.some(T, [p1, ..., pk])
+      "L2LE-IS-CONST". tnm:Name, tty:LExpr, trd:LRead, us:LLevels, acc:LExprs |- "l2le.ind-spine"("lx.const"("lc.const"(tnm, tty, trd), us), acc) ~> "l2oh.some"(tnm, acc);
+      "L2LE-IS-APP". f:LExpr, a:LExpr, acc:LExprs, r:L2LEOptHead | "l2le.ind-spine"(f, "lxs.cons"(a, acc)) ~> r |- "l2le.ind-spine"("lx.app"(f, a), acc) ~> r;
+      "L2LE-IS-BVAR". i:Nat, acc:LExprs |- "l2le.ind-spine"("lx.bvar"(i), acc) ~> "l2oh.none"();
+      "L2LE-IS-FVAR". k:Nat, ty:LExpr, acc:LExprs |- "l2le.ind-spine"("lx.fvar"(k, ty), acc) ~> "l2oh.none"();
+      "L2LE-IS-SORT". l:LLevel, acc:LExprs |- "l2le.ind-spine"("lx.sort"(l), acc) ~> "l2oh.none"();
+      "L2LE-IS-LAM". a:LExpr, b:LExpr, acc:LExprs |- "l2le.ind-spine"("lx.lam"(a, b), acc) ~> "l2oh.none"();
+      "L2LE-IS-PI". a:LExpr, b:LExpr, acc:LExprs |- "l2le.ind-spine"("lx.pi"(a, b), acc) ~> "l2oh.none"();
+      "L2LE-IS-LET". a:LExpr, v:LExpr, b:LExpr, acc:LExprs |- "l2le.ind-spine"("lx.let"(a, v, b), acc) ~> "l2oh.none"();
+      "L2LE-IS-NAT". n:LNat, acc:LExprs |- "l2le.ind-spine"("lx.nat"(n), acc) ~> "l2oh.none"();
+      "L2LE-IS-STR". s:Name, acc:LExprs |- "l2le.ind-spine"("lx.str"(s), acc) ~> "l2oh.none"();
+      "L2LE-IS-PROJ". pk:LProjKind, i:Nat, e:LExpr, acc:LExprs |- "l2le.ind-spine"("lx.proj"(pk, i, e), acc) ~> "l2oh.none"();
+
+      "L2LE-AA-NIL". f:LExpr |- "l2le.apply-args"(f, "lxs.nil"()) ~> f;
+      "L2LE-AA-CONS". f:LExpr, a:LExpr, rest:LExprs, r:LExpr | "l2le.apply-args"("lx.app"(f, a), rest) ~> r |- "l2le.apply-args"(f, "lxs.cons"(a, rest)) ~> r;
+
+      "L2LE-PL-NIL". |- "l2le.pats-len"("lsxs.nil"()) ~> "nat.z"();
+      "L2LE-PL-CONS". p:LSExpr, rest:LSExprs, n:Nat | "l2le.pats-len"(rest) ~> n |- "l2le.pats-len"("lsxs.cons"(p, rest)) ~> "nat.s"(n);
+
+      -- sub-opt(depth, i) = some(i - depth) when i >= depth, else none
+      "L2LE-SUB-Z". i:Nat |- "l2le.sub-opt"("nat.z"(), i) ~> "l2on.some"(i);
+      "L2LE-SUB-SZ". d:Nat |- "l2le.sub-opt"("nat.s"(d), "nat.z"()) ~> "l2on.none"();
+      "L2LE-SUB-SS". d:Nat, i:Nat, r:L2LEOptNat | "l2le.sub-opt"(d, i) ~> r |- "l2le.sub-opt"("nat.s"(d), "nat.s"(i)) ~> r;
+
+      "L2LE-IHF-NIL". k:Nat |- "l2le.ih-find"("l2ih.nil"(), k) ~> "l2on.none"();
+      "L2LE-IHF-CONS". ob:Nat, ihb:Nat, rest:L2LEIHMap, k:Nat, eq:Bool, r:L2LEOptNat | "nat.eq"(ob, k) ~> eq, "l2le.ih-find-step"(eq, ihb, rest, k) ~> r |- "l2le.ih-find"("l2ih.cons"(ob, ihb, rest), k) ~> r;
+      "L2LE-IHF-HIT". ihb:Nat, rest:L2LEIHMap, k:Nat |- "l2le.ih-find-step"("bool.t"(), ihb, rest, k) ~> "l2on.some"(ihb);
+      "L2LE-IHF-MISS". ihb:Nat, rest:L2LEIHMap, k:Nat, r:L2LEOptNat | "l2le.ih-find"(rest, k) ~> r |- "l2le.ih-find-step"("bool.f"(), ihb, rest, k) ~> r;
+
+      -- compute field count, IH count, and (old_bvar -> ih_bvar) map from constructor field list
+      "L2LE-AF-NIL". |- "l2le.analyze-fields"("l2fs.nil"()) ~> "l2fi.mk"("nat.z"(), "nat.z"(), "l2ih.nil"());
+      "L2LE-AF-CONS". f:L2LEField, rest:L2LEFields, info:L2LEFieldInfo, r:L2LEFieldInfo | "l2le.analyze-fields"(rest) ~> info, "l2le.analyze-step"(f, info) ~> r |- "l2le.analyze-fields"("l2fs.cons"(f, rest)) ~> r;
+      "L2LE-AS-NONREC". ty:LExpr, len:Nat, nihs:Nat, ihs:L2LEIHMap |- "l2le.analyze-step"("l2f.nonrec"(ty), "l2fi.mk"(len, nihs, ihs)) ~> "l2fi.mk"("nat.s"(len), nihs, ihs);
+      "L2LE-AS-PARAM". idx:Nat, len:Nat, nihs:Nat, ihs:L2LEIHMap |- "l2le.analyze-step"("l2f.param"(idx), "l2fi.mk"(len, nihs, ihs)) ~> "l2fi.mk"("nat.s"(len), nihs, ihs);
+      "L2LE-AS-REC". ty:LExpr, len:Nat, nihs:Nat, ihs:L2LEIHMap |- "l2le.analyze-step"("l2f.rec"(ty), "l2fi.mk"(len, nihs, ihs)) ~> "l2fi.mk"("nat.s"(len), "nat.s"(nihs), "l2ih.cons"(len, nihs, ihs));
+      "L2LE-AS-SELF". len:Nat, nihs:Nat, ihs:L2LEIHMap |- "l2le.analyze-step"("l2f.self"(), "l2fi.mk"(len, nihs, ihs)) ~> "l2fi.mk"("nat.s"(len), "nat.s"(nihs), "l2ih.cons"(len, nihs, ihs));
+
+      -- extract constructor head name from first pattern (supporting 0+ extra arguments!)
+      "L2LE-PH-CONST". nm:Name |- "l2le.pat-head"("lsx.const"(nm)) ~> nm;
+      "L2LE-PH-APP". f:LSExpr, a:LSExpr, nm:Name | "l2le.pat-head"(f) ~> nm |- "l2le.pat-head"("lsx.app"(f, a)) ~> nm;
+      "L2LE-FEQ-NIL". cnm:Name |- "l2le.find-eq"(cnm, "lpes.nil"()) ~> "l2ope.none"();
+      "L2LE-FEQ-CONS". cnm:Name, p:LSExpr, extra:LSExprs, rhs:LSExpr, rest:LPatEqs, hd:Name, eq:Bool, r:L2LEOptPatEq | "l2le.pat-head"(p) ~> hd, "name.eq"(cnm, hd) ~> eq, "l2le.find-eq-step"(eq, "lpe.eq"("lsxs.cons"(p, extra), rhs), cnm, rest) ~> r |- "l2le.find-eq"(cnm, "lpes.cons"("lpe.eq"("lsxs.cons"(p, extra), rhs), rest)) ~> r;
+      "L2LE-FEQ-NILP". cnm:Name, rhs:LSExpr, rest:LPatEqs, r:L2LEOptPatEq | "l2le.find-eq"(cnm, rest) ~> r |- "l2le.find-eq"(cnm, "lpes.cons"("lpe.eq"("lsxs.nil"(), rhs), rest)) ~> r;
+      "L2LE-FEQ-HIT". hit:LPatEq, cnm:Name, rest:LPatEqs |- "l2le.find-eq-step"("bool.t"(), hit, cnm, rest) ~> "l2ope.some"(hit);
+      "L2LE-FEQ-MISS". hit:LPatEq, cnm:Name, rest:LPatEqs, r:L2LEOptPatEq | "l2le.find-eq"(cnm, rest) ~> r |- "l2le.find-eq-step"("bool.f"(), hit, cnm, rest) ~> r;
+
+      -- lower RHS replacing self-calls `fn (bvar i)` with the corresponding IH binder, shifting field bvars by +nihs
+      "L2LE-RB-LOCAL". depth:Nat, nihs:Nat, i:Nat |- "l2le.rec-bvar"(depth, nihs, i, "l2on.none"()) ~> "lx.bvar"(i);
+      "L2LE-RB-FIELD". depth:Nat, nihs:Nat, i:Nat, k:Nat, j:Nat | "nat.add"(i, nihs) ~> j |- "l2le.rec-bvar"(depth, nihs, i, "l2on.some"(k)) ~> "lx.bvar"(j);
+
+      "L2LE-RE-BVAR". env:L2LEEnv, fn:Name, d:Nat, nihs:Nat, ihs:L2LEIHMap, i:Nat, diff:L2LEOptNat, r:LExpr | "l2le.sub-opt"(d, i) ~> diff, "l2le.rec-bvar"(d, nihs, i, diff) ~> r |- "l2le.rec-expr"(env, fn, d, nihs, ihs, "lsx.bvar"(i)) ~> r;
+      "L2LE-RE-FVAR". env:L2LEEnv, fn:Name, d:Nat, nihs:Nat, ihs:L2LEIHMap, k:Nat |- "l2le.rec-expr"(env, fn, d, nihs, ihs, "lsx.fvar"(k)) ~> "lx.fvar"(k, "lx.sort"("ll.succ"("ll.zero"())));
+      "L2LE-RE-CONST". env:L2LEEnv, fn:Name, d:Nat, nihs:Nat, ihs:L2LEIHMap, nm:Name, e:LExpr | "l2le.lookup"(env, nm) ~> e |- "l2le.rec-expr"(env, fn, d, nihs, ihs, "lsx.const"(nm)) ~> e;
+      "L2LE-RE-APP". env:L2LEEnv, fn:Name, d:Nat, nihs:Nat, ihs:L2LEIHMap, f:LSExpr, a:LSExpr, r:LExpr | "l2le.rec-app"(env, fn, d, nihs, ihs, f, a) ~> r |- "l2le.rec-expr"(env, fn, d, nihs, ihs, "lsx.app"(f, a)) ~> r;
+      "L2LE-RE-LAM". env:L2LEEnv, fn:Name, d:Nat, nihs:Nat, ihs:L2LEIHMap, t:LSExpr, b:LSExpr, lt:LExpr, lb:LExpr | "l2le.rec-expr"(env, fn, d, nihs, ihs, t) ~> lt, "l2le.rec-expr"(env, fn, "nat.s"(d), nihs, ihs, b) ~> lb |- "l2le.rec-expr"(env, fn, d, nihs, ihs, "lsx.lam"(t, b)) ~> "lx.lam"(lt, lb);
+      "L2LE-RE-PI". env:L2LEEnv, fn:Name, d:Nat, nihs:Nat, ihs:L2LEIHMap, a:LSExpr, b:LSExpr, la:LExpr, lb:LExpr | "l2le.rec-expr"(env, fn, d, nihs, ihs, a) ~> la, "l2le.rec-expr"(env, fn, "nat.s"(d), nihs, ihs, b) ~> lb |- "l2le.rec-expr"(env, fn, d, nihs, ihs, "lsx.pi"(a, b)) ~> "lx.pi"(la, lb);
+      "L2LE-RE-LET". env:L2LEEnv, fn:Name, d:Nat, nihs:Nat, ihs:L2LEIHMap, t:LSExpr, v:LSExpr, b:LSExpr, lt:LExpr, lv:LExpr, lb:LExpr | "l2le.rec-expr"(env, fn, d, nihs, ihs, t) ~> lt, "l2le.rec-expr"(env, fn, d, nihs, ihs, v) ~> lv, "l2le.rec-expr"(env, fn, "nat.s"(d), nihs, ihs, b) ~> lb |- "l2le.rec-expr"(env, fn, d, nihs, ihs, "lsx.let"(t, v, b)) ~> "lx.let"(lt, lv, lb);
+      "L2LE-RE-NAT". env:L2LEEnv, fn:Name, d:Nat, nihs:Nat, ihs:L2LEIHMap, n:LSNat, ln:LNat | "l2le.nat"(n) ~> ln |- "l2le.rec-expr"(env, fn, d, nihs, ihs, "lsx.nat"(n)) ~> "lx.nat"(ln);
+      "L2LE-RE-STR". env:L2LEEnv, fn:Name, d:Nat, nihs:Nat, ihs:L2LEIHMap, s:Name |- "l2le.rec-expr"(env, fn, d, nihs, ihs, "lsx.str"(s)) ~> "lx.str"(s);
+
+      -- detect self-call `lsx.app(lsx.const(hd), lsx.bvar(i))` where hd == fn
+      "L2LE-RA-CB". env:L2LEEnv, fn:Name, d:Nat, nihs:Nat, ihs:L2LEIHMap, hd:Name, i:Nat, eq:Bool, r:LExpr | "name.eq"(fn, hd) ~> eq, "l2le.rec-self"(eq, env, fn, d, nihs, ihs, hd, i) ~> r |- "l2le.rec-app"(env, fn, d, nihs, ihs, "lsx.const"(hd), "lsx.bvar"(i)) ~> r;
+      "L2LE-RA-CF". env:L2LEEnv, fn:Name, d:Nat, nihs:Nat, ihs:L2LEIHMap, hd:Name, k:Nat, lf:LExpr, la:LExpr | "l2le.rec-expr"(env, fn, d, nihs, ihs, "lsx.const"(hd)) ~> lf, "l2le.rec-expr"(env, fn, d, nihs, ihs, "lsx.fvar"(k)) ~> la |- "l2le.rec-app"(env, fn, d, nihs, ihs, "lsx.const"(hd), "lsx.fvar"(k)) ~> "lx.app"(lf, la);
+      "L2LE-RA-CC". env:L2LEEnv, fn:Name, d:Nat, nihs:Nat, ihs:L2LEIHMap, hd:Name, nm:Name, lf:LExpr, la:LExpr | "l2le.rec-expr"(env, fn, d, nihs, ihs, "lsx.const"(hd)) ~> lf, "l2le.rec-expr"(env, fn, d, nihs, ihs, "lsx.const"(nm)) ~> la |- "l2le.rec-app"(env, fn, d, nihs, ihs, "lsx.const"(hd), "lsx.const"(nm)) ~> "lx.app"(lf, la);
+      "L2LE-RA-CA". env:L2LEEnv, fn:Name, d:Nat, nihs:Nat, ihs:L2LEIHMap, hd:Name, f1:LSExpr, a1:LSExpr, lf:LExpr, la:LExpr | "l2le.rec-expr"(env, fn, d, nihs, ihs, "lsx.const"(hd)) ~> lf, "l2le.rec-expr"(env, fn, d, nihs, ihs, "lsx.app"(f1, a1)) ~> la |- "l2le.rec-app"(env, fn, d, nihs, ihs, "lsx.const"(hd), "lsx.app"(f1, a1)) ~> "lx.app"(lf, la);
+      "L2LE-RA-CL". env:L2LEEnv, fn:Name, d:Nat, nihs:Nat, ihs:L2LEIHMap, hd:Name, t:LSExpr, b:LSExpr, lf:LExpr, la:LExpr | "l2le.rec-expr"(env, fn, d, nihs, ihs, "lsx.const"(hd)) ~> lf, "l2le.rec-expr"(env, fn, d, nihs, ihs, "lsx.lam"(t, b)) ~> la |- "l2le.rec-app"(env, fn, d, nihs, ihs, "lsx.const"(hd), "lsx.lam"(t, b)) ~> "lx.app"(lf, la);
+      "L2LE-RA-CP". env:L2LEEnv, fn:Name, d:Nat, nihs:Nat, ihs:L2LEIHMap, hd:Name, t:LSExpr, b:LSExpr, lf:LExpr, la:LExpr | "l2le.rec-expr"(env, fn, d, nihs, ihs, "lsx.const"(hd)) ~> lf, "l2le.rec-expr"(env, fn, d, nihs, ihs, "lsx.pi"(t, b)) ~> la |- "l2le.rec-app"(env, fn, d, nihs, ihs, "lsx.const"(hd), "lsx.pi"(t, b)) ~> "lx.app"(lf, la);
+      "L2LE-RA-CE". env:L2LEEnv, fn:Name, d:Nat, nihs:Nat, ihs:L2LEIHMap, hd:Name, t:LSExpr, v:LSExpr, b:LSExpr, lf:LExpr, la:LExpr | "l2le.rec-expr"(env, fn, d, nihs, ihs, "lsx.const"(hd)) ~> lf, "l2le.rec-expr"(env, fn, d, nihs, ihs, "lsx.let"(t, v, b)) ~> la |- "l2le.rec-app"(env, fn, d, nihs, ihs, "lsx.const"(hd), "lsx.let"(t, v, b)) ~> "lx.app"(lf, la);
+      "L2LE-RA-CN". env:L2LEEnv, fn:Name, d:Nat, nihs:Nat, ihs:L2LEIHMap, hd:Name, n:LSNat, lf:LExpr, la:LExpr | "l2le.rec-expr"(env, fn, d, nihs, ihs, "lsx.const"(hd)) ~> lf, "l2le.rec-expr"(env, fn, d, nihs, ihs, "lsx.nat"(n)) ~> la |- "l2le.rec-app"(env, fn, d, nihs, ihs, "lsx.const"(hd), "lsx.nat"(n)) ~> "lx.app"(lf, la);
+      "L2LE-RA-CS". env:L2LEEnv, fn:Name, d:Nat, nihs:Nat, ihs:L2LEIHMap, hd:Name, s:Name, lf:LExpr, la:LExpr | "l2le.rec-expr"(env, fn, d, nihs, ihs, "lsx.const"(hd)) ~> lf, "l2le.rec-expr"(env, fn, d, nihs, ihs, "lsx.str"(s)) ~> la |- "l2le.rec-app"(env, fn, d, nihs, ihs, "lsx.const"(hd), "lsx.str"(s)) ~> "lx.app"(lf, la);
+      "L2LE-RA-B". env:L2LEEnv, fn:Name, d:Nat, nihs:Nat, ihs:L2LEIHMap, j:Nat, a:LSExpr, lf:LExpr, la:LExpr | "l2le.rec-expr"(env, fn, d, nihs, ihs, "lsx.bvar"(j)) ~> lf, "l2le.rec-expr"(env, fn, d, nihs, ihs, a) ~> la |- "l2le.rec-app"(env, fn, d, nihs, ihs, "lsx.bvar"(j), a) ~> "lx.app"(lf, la);
+      "L2LE-RA-F". env:L2LEEnv, fn:Name, d:Nat, nihs:Nat, ihs:L2LEIHMap, k:Nat, a:LSExpr, lf:LExpr, la:LExpr | "l2le.rec-expr"(env, fn, d, nihs, ihs, "lsx.fvar"(k)) ~> lf, "l2le.rec-expr"(env, fn, d, nihs, ihs, a) ~> la |- "l2le.rec-app"(env, fn, d, nihs, ihs, "lsx.fvar"(k), a) ~> "lx.app"(lf, la);
+      "L2LE-RA-A". env:L2LEEnv, fn:Name, d:Nat, nihs:Nat, ihs:L2LEIHMap, f1:LSExpr, a1:LSExpr, a:LSExpr, lf:LExpr, la:LExpr | "l2le.rec-expr"(env, fn, d, nihs, ihs, "lsx.app"(f1, a1)) ~> lf, "l2le.rec-expr"(env, fn, d, nihs, ihs, a) ~> la |- "l2le.rec-app"(env, fn, d, nihs, ihs, "lsx.app"(f1, a1), a) ~> "lx.app"(lf, la);
+      "L2LE-RA-L". env:L2LEEnv, fn:Name, d:Nat, nihs:Nat, ihs:L2LEIHMap, t:LSExpr, b:LSExpr, a:LSExpr, lf:LExpr, la:LExpr | "l2le.rec-expr"(env, fn, d, nihs, ihs, "lsx.lam"(t, b)) ~> lf, "l2le.rec-expr"(env, fn, d, nihs, ihs, a) ~> la |- "l2le.rec-app"(env, fn, d, nihs, ihs, "lsx.lam"(t, b), a) ~> "lx.app"(lf, la);
+      "L2LE-RA-P". env:L2LEEnv, fn:Name, d:Nat, nihs:Nat, ihs:L2LEIHMap, t:LSExpr, b:LSExpr, a:LSExpr, lf:LExpr, la:LExpr | "l2le.rec-expr"(env, fn, d, nihs, ihs, "lsx.pi"(t, b)) ~> lf, "l2le.rec-expr"(env, fn, d, nihs, ihs, a) ~> la |- "l2le.rec-app"(env, fn, d, nihs, ihs, "lsx.pi"(t, b), a) ~> "lx.app"(lf, la);
+      "L2LE-RA-E". env:L2LEEnv, fn:Name, d:Nat, nihs:Nat, ihs:L2LEIHMap, t:LSExpr, v:LSExpr, b:LSExpr, a:LSExpr, lf:LExpr, la:LExpr | "l2le.rec-expr"(env, fn, d, nihs, ihs, "lsx.let"(t, v, b)) ~> lf, "l2le.rec-expr"(env, fn, d, nihs, ihs, a) ~> la |- "l2le.rec-app"(env, fn, d, nihs, ihs, "lsx.let"(t, v, b), a) ~> "lx.app"(lf, la);
+      "L2LE-RA-N". env:L2LEEnv, fn:Name, d:Nat, nihs:Nat, ihs:L2LEIHMap, n:LSNat, a:LSExpr, lf:LExpr, la:LExpr | "l2le.rec-expr"(env, fn, d, nihs, ihs, "lsx.nat"(n)) ~> lf, "l2le.rec-expr"(env, fn, d, nihs, ihs, a) ~> la |- "l2le.rec-app"(env, fn, d, nihs, ihs, "lsx.nat"(n), a) ~> "lx.app"(lf, la);
+      "L2LE-RA-S". env:L2LEEnv, fn:Name, d:Nat, nihs:Nat, ihs:L2LEIHMap, s:Name, a:LSExpr, lf:LExpr, la:LExpr | "l2le.rec-expr"(env, fn, d, nihs, ihs, "lsx.str"(s)) ~> lf, "l2le.rec-expr"(env, fn, d, nihs, ihs, a) ~> la |- "l2le.rec-app"(env, fn, d, nihs, ihs, "lsx.str"(s), a) ~> "lx.app"(lf, la);
+
+      "L2LE-RS-NO". env:L2LEEnv, fn:Name, d:Nat, nihs:Nat, ihs:L2LEIHMap, hd:Name, i:Nat, e:LExpr, diff:L2LEOptNat, la:LExpr | "l2le.lookup"(env, hd) ~> e, "l2le.sub-opt"(d, i) ~> diff, "l2le.rec-bvar"(d, nihs, i, diff) ~> la |- "l2le.rec-self"("bool.f"(), env, fn, d, nihs, ihs, hd, i) ~> "lx.app"(e, la);
+      "L2LE-RS-YES". env:L2LEEnv, fn:Name, d:Nat, nihs:Nat, ihs:L2LEIHMap, hd:Name, i:Nat, diff:L2LEOptNat, r:LExpr | "l2le.sub-opt"(d, i) ~> diff, "l2le.rec-self-sub"(env, d, nihs, ihs, hd, i, diff) ~> r |- "l2le.rec-self"("bool.t"(), env, fn, d, nihs, ihs, hd, i) ~> r;
+      "L2LE-RSS-LOCAL". env:L2LEEnv, d:Nat, nihs:Nat, ihs:L2LEIHMap, hd:Name, i:Nat, e:LExpr | "l2le.lookup"(env, hd) ~> e |- "l2le.rec-self-sub"(env, d, nihs, ihs, hd, i, "l2on.none"()) ~> "lx.app"(e, "lx.bvar"(i));
+      "L2LE-RSS-FIELD". env:L2LEEnv, d:Nat, nihs:Nat, ihs:L2LEIHMap, hd:Name, i:Nat, k:Nat, oih:L2LEOptNat, r:LExpr | "l2le.ih-find"(ihs, k) ~> oih, "l2le.rec-self-ih"(env, d, nihs, hd, i, oih) ~> r |- "l2le.rec-self-sub"(env, d, nihs, ihs, hd, i, "l2on.some"(k)) ~> r;
+      "L2LE-RSI-NONE". env:L2LEEnv, d:Nat, nihs:Nat, hd:Name, i:Nat, e:LExpr, j:Nat | "l2le.lookup"(env, hd) ~> e, "nat.add"(i, nihs) ~> j |- "l2le.rec-self-ih"(env, d, nihs, hd, i, "l2on.none"()) ~> "lx.app"(e, "lx.bvar"(j));
+      "L2LE-RSI-SOME". env:L2LEEnv, d:Nat, nihs:Nat, hd:Name, i:Nat, ihb:Nat, j:Nat | "nat.add"(d, ihb) ~> j |- "l2le.rec-self-ih"(env, d, nihs, hd, i, "l2on.some"(ihb)) ~> "lx.bvar"(j);
+
+      -- wrap IH lambdas inside field lambdas (supporting parametric & self-recursive fields)
+      "L2LE-WIHS-Z". cod:LExpr, body:LExpr |- "l2le.wrap-ihs"("nat.z"(), cod, body) ~> body;
+      "L2LE-WIHS-S". n:Nat, cod:LExpr, body:LExpr, inner:LExpr | "l2le.wrap-ihs"(n, cod, body) ~> inner |- "l2le.wrap-ihs"("nat.s"(n), cod, body) ~> "lx.lam"(cod, inner);
+      "L2LE-WFS-NIL". dom:LExpr, params:LExprs, body:LExpr |- "l2le.wrap-fields"(dom, params, "l2fs.nil"(), body) ~> "loe.some"(body);
+      "L2LE-WFS-NR". dom:LExpr, params:LExprs, ty:LExpr, rest:L2LEFields, body:LExpr, inner:LOptExpr, r:LOptExpr | "l2le.wrap-fields"(dom, params, rest, body) ~> inner, "l2le.wrap-finish"(ty, inner) ~> r |- "l2le.wrap-fields"(dom, params, "l2fs.cons"("l2f.nonrec"(ty), rest), body) ~> r;
+      "L2LE-WFS-PARAM". dom:LExpr, params:LExprs, idx:Nat, rest:L2LEFields, body:LExpr, oty:LOptExpr, inner:LOptExpr, r:LOptExpr | "l2le.nth-opt"(idx, params) ~> oty, "l2le.wrap-fields"(dom, params, rest, body) ~> inner, "l2le.wrap-field-opt"(oty, inner) ~> r |- "l2le.wrap-fields"(dom, params, "l2fs.cons"("l2f.param"(idx), rest), body) ~> r;
+      "L2LE-WFS-R". dom:LExpr, params:LExprs, ty:LExpr, rest:L2LEFields, body:LExpr, inner:LOptExpr, r:LOptExpr | "l2le.wrap-fields"(dom, params, rest, body) ~> inner, "l2le.wrap-finish"(ty, inner) ~> r |- "l2le.wrap-fields"(dom, params, "l2fs.cons"("l2f.rec"(ty), rest), body) ~> r;
+      "L2LE-WFS-SELF". dom:LExpr, params:LExprs, rest:L2LEFields, body:LExpr, inner:LOptExpr, r:LOptExpr | "l2le.wrap-fields"(dom, params, rest, body) ~> inner, "l2le.wrap-finish"(dom, inner) ~> r |- "l2le.wrap-fields"(dom, params, "l2fs.cons"("l2f.self"(), rest), body) ~> r;
+      "L2LE-WFO-NONE". inner:LOptExpr |- "l2le.wrap-field-opt"("loe.none"(), inner) ~> "loe.none"();
+      "L2LE-WFO-SOME". ty:LExpr, inner:LOptExpr, r:LOptExpr | "l2le.wrap-finish"(ty, inner) ~> r |- "l2le.wrap-field-opt"("loe.some"(ty), inner) ~> r;
+
+      -- build one minor premise for a constructor spec (handles 0+ extra arguments via wrap-lams)
+      "L2LE-MIN-NONE". env:L2LEEnv, fn:Name, dom:LExpr, params:LExprs, cod:LExpr, fs:L2LEFields |- "l2le.minor"(env, fn, dom, params, cod, fs, "l2ope.none"()) ~> "loe.none"();
+      "L2LE-MIN-NILP". env:L2LEEnv, fn:Name, dom:LExpr, params:LExprs, cod:LExpr, fs:L2LEFields, rhs:LSExpr |- "l2le.minor"(env, fn, dom, params, cod, fs, "l2ope.some"("lpe.eq"("lsxs.nil"(), rhs))) ~> "loe.none"();
+      "L2LE-MIN-SOME". env:L2LEEnv, fn:Name, dom:LExpr, params:LExprs, cod:LExpr, fs:L2LEFields, p:LSExpr, extra:LSExprs, rhs:LSExpr, info:L2LEFieldInfo, r:LOptExpr | "l2le.analyze-fields"(fs) ~> info, "l2le.minor-with-info"(env, fn, dom, params, cod, fs, extra, rhs, info) ~> r |- "l2le.minor"(env, fn, dom, params, cod, fs, "l2ope.some"("lpe.eq"("lsxs.cons"(p, extra), rhs))) ~> r;
+      "L2LE-MWI". env:L2LEEnv, fn:Name, dom:LExpr, params:LExprs, cod:LExpr, fs:L2LEFields, extra:LSExprs, rhs:LSExpr, len:Nat, nihs:Nat, ihs:L2LEIHMap, edepth:Nat, b0:LExpr, ob1:LOptExpr, r:LOptExpr | "l2le.pats-len"(extra) ~> edepth, "l2le.rec-expr"(env, fn, edepth, nihs, ihs, rhs) ~> b0, "l2le.wrap-lams"(extra, cod, b0) ~> ob1, "l2le.minor-finish"(dom, params, cod, fs, nihs, ob1) ~> r |- "l2le.minor-with-info"(env, fn, dom, params, cod, fs, extra, rhs, "l2fi.mk"(len, nihs, ihs)) ~> r;
+      "L2LE-MF-NONE". dom:LExpr, params:LExprs, cod:LExpr, fs:L2LEFields, nihs:Nat |- "l2le.minor-finish"(dom, params, cod, fs, nihs, "loe.none"()) ~> "loe.none"();
+      "L2LE-MF-SOME". dom:LExpr, params:LExprs, cod:LExpr, fs:L2LEFields, nihs:Nat, b1:LExpr, b2:LExpr, r:LOptExpr | "l2le.wrap-ihs"(nihs, cod, b1) ~> b2, "l2le.wrap-fields"(dom, params, fs, b2) ~> r |- "l2le.minor-finish"(dom, params, cod, fs, nihs, "loe.some"(b1)) ~> r;
+
+      -- fold minor premises in constructor order onto `T.rec params (fun _ : T params => cod)`
+      "L2LE-AM-NIL". env:L2LEEnv, fn:Name, dom:LExpr, params:LExprs, cod:LExpr, eqs:LPatEqs, acc:LExpr |- "l2le.apply-minors"(env, fn, dom, params, cod, eqs, "l2css.nil"(), acc) ~> "loe.some"(acc);
+      "L2LE-AM-CONS". env:L2LEEnv, fn:Name, dom:LExpr, params:LExprs, cod:LExpr, eqs:LPatEqs, cnm:Name, fs:L2LEFields, rest:L2LECtorSpecs, acc:LExpr, oeq:L2LEOptPatEq, omin:LOptExpr, r:LOptExpr | "l2le.find-eq"(cnm, eqs) ~> oeq, "l2le.minor"(env, fn, dom, params, cod, fs, oeq) ~> omin, "l2le.apply-minors-step"(env, fn, dom, params, cod, eqs, rest, acc, omin) ~> r |- "l2le.apply-minors"(env, fn, dom, params, cod, eqs, "l2css.cons"("l2cs.mk"(cnm, fs), rest), acc) ~> r;
+      "L2LE-AMS-NONE". env:L2LEEnv, fn:Name, dom:LExpr, params:LExprs, cod:LExpr, eqs:LPatEqs, rest:L2LECtorSpecs, acc:LExpr |- "l2le.apply-minors-step"(env, fn, dom, params, cod, eqs, rest, acc, "loe.none"()) ~> "loe.none"();
+      "L2LE-AMS-SOME". env:L2LEEnv, fn:Name, dom:LExpr, params:LExprs, cod:LExpr, eqs:LPatEqs, rest:L2LECtorSpecs, acc:LExpr, m:LExpr, r:LOptExpr | "l2le.apply-minors"(env, fn, dom, params, cod, eqs, rest, "lx.app"(acc, m)) ~> r |- "l2le.apply-minors-step"(env, fn, dom, params, cod, eqs, rest, acc, "loe.some"(m)) ~> r;
+
+      -- top-level structural def lowering: Pi (T p1 ... pk) (cod) where T is registered via l2le.ind
+      "L2LE-SD-PI". env:L2LEEnv, nm:Name, dom:LExpr, cod:LExpr, eqs:LPatEqs, oh:L2LEOptHead, r:LOptExpr | "l2le.ind-spine"(dom, "lxs.nil"()) ~> oh, "l2le.struct-with-head"(env, nm, dom, cod, eqs, oh) ~> r |- "l2le.struct-def"(env, nm, "lx.pi"(dom, cod), eqs) ~> r;
+      "L2LE-SD-BVAR". env:L2LEEnv, nm:Name, i:Nat, eqs:LPatEqs |- "l2le.struct-def"(env, nm, "lx.bvar"(i), eqs) ~> "loe.none"();
+      "L2LE-SD-FVAR". env:L2LEEnv, nm:Name, k:Nat, ty:LExpr, eqs:LPatEqs |- "l2le.struct-def"(env, nm, "lx.fvar"(k, ty), eqs) ~> "loe.none"();
+      "L2LE-SD-SORT". env:L2LEEnv, nm:Name, l:LLevel, eqs:LPatEqs |- "l2le.struct-def"(env, nm, "lx.sort"(l), eqs) ~> "loe.none"();
+      "L2LE-SD-CONST". env:L2LEEnv, nm:Name, c:LConst, us:LLevels, eqs:LPatEqs |- "l2le.struct-def"(env, nm, "lx.const"(c, us), eqs) ~> "loe.none"();
+      "L2LE-SD-APP". env:L2LEEnv, nm:Name, f:LExpr, a:LExpr, eqs:LPatEqs |- "l2le.struct-def"(env, nm, "lx.app"(f, a), eqs) ~> "loe.none"();
+      "L2LE-SD-LAM". env:L2LEEnv, nm:Name, a:LExpr, b:LExpr, eqs:LPatEqs |- "l2le.struct-def"(env, nm, "lx.lam"(a, b), eqs) ~> "loe.none"();
+      "L2LE-SD-LET". env:L2LEEnv, nm:Name, a:LExpr, v:LExpr, b:LExpr, eqs:LPatEqs |- "l2le.struct-def"(env, nm, "lx.let"(a, v, b), eqs) ~> "loe.none"();
+      "L2LE-SD-NAT". env:L2LEEnv, nm:Name, n:LNat, eqs:LPatEqs |- "l2le.struct-def"(env, nm, "lx.nat"(n), eqs) ~> "loe.none"();
+      "L2LE-SD-STR". env:L2LEEnv, nm:Name, s:Name, eqs:LPatEqs |- "l2le.struct-def"(env, nm, "lx.str"(s), eqs) ~> "loe.none"();
+      "L2LE-SD-PROJ". env:L2LEEnv, nm:Name, pk:LProjKind, i:Nat, e:LExpr, eqs:LPatEqs |- "l2le.struct-def"(env, nm, "lx.proj"(pk, i, e), eqs) ~> "loe.none"();
+      "L2LE-SWH-NONE". env:L2LEEnv, nm:Name, dom:LExpr, cod:LExpr, eqs:LPatEqs |- "l2le.struct-with-head"(env, nm, dom, cod, eqs, "l2oh.none"()) ~> "loe.none"();
+      "L2LE-SWH-SOME". env:L2LEEnv, nm:Name, dom:LExpr, cod:LExpr, eqs:LPatEqs, tnm:Name, params:LExprs, oi:L2LEOptInd, r:LOptExpr | "l2le.lookup-ind"(env, tnm) ~> oi, "l2le.struct-with-ind"(env, nm, dom, params, cod, eqs, oi) ~> r |- "l2le.struct-with-head"(env, nm, dom, cod, eqs, "l2oh.some"(tnm, params)) ~> r;
+      "L2LE-SWI-NONE". env:L2LEEnv, nm:Name, dom:LExpr, params:LExprs, cod:LExpr, eqs:LPatEqs |- "l2le.struct-with-ind"(env, nm, dom, params, cod, eqs, "l2oi.none"()) ~> "loe.none"();
+      "L2LE-SWI-SOME". env:L2LEEnv, nm:Name, dom:LExpr, params:LExprs, cod:LExpr, eqs:LPatEqs, rec:LExpr, cs:L2LECtorSpecs, recp:LExpr, oapp:LOptExpr, r:LOptExpr | "l2le.apply-args"(rec, params) ~> recp, "l2le.apply-minors"(env, nm, dom, params, cod, eqs, cs, "lx.app"(recp, "lx.lam"(dom, cod))) ~> oapp, "l2le.struct-finish"(dom, oapp) ~> r |- "l2le.struct-with-ind"(env, nm, dom, params, cod, eqs, "l2oi.some"(rec, cs)) ~> r;
+      "L2LE-SF-NONE". dom:LExpr |- "l2le.struct-finish"(dom, "loe.none"()) ~> "loe.none"();
+      "L2LE-SF-SOME". dom:LExpr, app:LExpr |- "l2le.struct-finish"(dom, "loe.some"(app)) ~> "loe.some"("lx.lam"(dom, "lx.app"(app, "lx.bvar"("nat.z"()))));
+
+      -- top-level declaration lowering
+      "L2LE-DECL-DATA". env:L2LEEnv, nm:Name, cs:LCtors, texpr:LExpr, lcs:LECtors | "l2le.lookup"(env, nm) ~> texpr, "l2le.ctors"(env, texpr, cs) ~> lcs |- "l2le.decl"(env, "ld.data"(nm, cs)) ~> "led.ind"(nm, "lx.sort"("ll.succ"("ll.zero"())), lcs);
+      "L2LE-DECL-DEF". env:L2LEEnv, nm:Name, rk:LRecKind, ty:LSExpr, eqs:LPatEqs, lty:LExpr, r:LEDecl | "l2le.expr"(env, ty) ~> lty, "l2le.def"(env, nm, rk, lty, eqs) ~> r |- "l2le.decl"(env, "ld.def"(nm, rk, ty, eqs)) ~> r;
+      "L2LE-DECLS-NIL". env:L2LEEnv |- "l2le.decls"(env, "lds.nil"()) ~> "leds.nil"();
+      "L2LE-DECLS-CONS". env:L2LEEnv, d:LDecl, rest:LDecls, ld:LEDecl, lrest:LEDecls | "l2le.decl"(env, d) ~> ld, "l2le.decls"(env, rest) ~> lrest |- "l2le.decls"(env, "lds.cons"(d, rest)) ~> "leds.cons"(ld, lrest);
+    }
+  }
+  Theory OverExport(base: le.Syntax) {
+    RulesOver(ln.Syntax(base))
+  }
+  Theory Bridge() {
+    OverExport(le.Syntax(prim.Prim()))
+  }
+  theory Bridge()
+}

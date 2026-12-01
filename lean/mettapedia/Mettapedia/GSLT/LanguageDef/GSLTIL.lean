@@ -166,40 +166,9 @@ def definition : ExtendedLanguageDef logicAuthoringLayer :=
 
 abbrev language : LanguageDef := definition.toLanguageDef
 
-private theorem rewrites_validate :
-    ∀ rewrite ∈ language.rewrites,
-      LanguageDef.validateRewrite language rewrite = [] := by
-  intro rewrite rewriteMember
-  change rewrite ∈
-    [fibreAtRewrite, fibreUnderViaRewrite, applyViaRewrite] at rewriteMember
-  simp only [List.mem_cons, List.mem_nil_iff, or_false] at rewriteMember
-  rcases rewriteMember with rfl | rfl | rfl
-  all_goals
-    dsimp only [LanguageDef.validateRewrite, language, definition,
-      ExtendedLanguageDef.toLanguageDef, fibreAtRewrite, fibreUnderViaRewrite, applyViaRewrite]
-    simp [
-      atPattern, viaPattern, metavariable, fibreStepRelation,
-      transportRelation, stageType, routeKindType, routeType, stateType,
-      commandType, atConstructor, viaConstructor, constructor,
-      LanguageDef.validatePatternConstructors,
-      LanguageDef.validateRulePatterns, LanguageDef.patternFvarNames,
-      LanguageDef.patternBinderNames, LanguageDef.premisePatterns,
-      LanguageDef.premiseFvarNames,
-      LanguageDef.premiseProducedFvarNames,
-      LanguageDef.premiseForAllParams,
-      LanguageDef.premiseStepTypeExprs, LanguageDef.premiseLocallyScoped,
-      Pattern.constructorRefs,
-      Pattern.constructorRefsList, Pattern.freeFvarNames,
-      Pattern.isWellScoped, Pattern.isWellScopedAt,
-      Pattern.isWellScopedListAt, LanguageDef.typeNames]
-  all_goals
-    repeat' constructor
-
 /-- The authored definition passes the ordinary structural validator. -/
 theorem language_validate : language.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorAndRewrites
-  all_goals try decide
-  exact rewrites_validate
+  decide +kernel
 
 def admittedLogic : AdmittedProgram language :=
   ⟨logicDeclarations, by decide⟩

@@ -7,15 +7,16 @@ The clause of a triple under a binding declaration (`DeclaredTriples.declaredTri
 occurrence of a metavariable on its produced side under a name of its own, as the renaming of the metavariable's
 value; its converse clause (`DeclaredTriples.declaredConverse`) reads each metavariable's value back as a preimage
 under the renaming of each of its occurrences. At a match, the rewritten produced side read by the capture convention,
-with each occurrence's name bound to its instance (`occurrenceInstances`), is the produced side instantiated under the
-declaration (`instantiate?_occurrenceInstances`).
+with each occurrence's name bound to its instance (`occurrenceInstances`), is the declared reduct at the match
+(`declaredReduct?_occurrenceInstances`): the produced side instantiated at the contextual values of the match, at its
+support. A match covers the produced side (`coverRight_of_match`).
 
 So the clauses derive exactly the instances of the triple. An instance of the clause whose goals hold relates a term
-the matched side matches to the produced side instantiated under the declaration at the match
-(`declaredTriple_sound`), and at data every such pair is an instance of the clause whose goals hold
-(`declaredTriple_complete`). The converse clause relates the same pairs taken back (`declaredConverse_sound`,
-`declaredConverse_complete`). The produced side holds no explicit substitution, so its instantiation lowering asks no
-instantiation (`buildRow_not_instantiate`) and the converse clause chooses no value.
+the matched side matches to the declared reduct at the match (`declaredTriple_sound`), and at data every such pair is
+an instance of the clause whose goals hold (`declaredTriple_complete`). The converse clause relates the same pairs
+taken back (`declaredConverse_sound`, `declaredConverse_complete`). The produced side holds no explicit substitution,
+so its instantiation lowering asks no instantiation (`buildRow_not_instantiate`) and the converse clause chooses no
+value.
 -/
 
 set_option autoImplicit false
@@ -26,8 +27,9 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.MeTTaIL.Match
 open Mettapedia.OSLF.MeTTaIL.MatchSpec (MatchRel BindingsExtends)
 open Mettapedia.OSLF.MeTTaIL.Substitution (noExplicitSubst allNoExplicitSubst)
-open Mettapedia.OSLF.MeTTaIL.DeclaredInstantiation (instantiate?)
-open Mettapedia.OSLF.MeTTaIL.ReferenceStep (captureSitesOf)
+open Mettapedia.OSLF.MeTTaIL.DeclaredInstantiation (declaredReduct? support reach_le_support)
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep (captureSitesOf CoverRight)
+open Mettapedia.OSLF.MeTTaIL.CaptureBindingSpec (spineOccurrences spineOccurrencesList)
 open Mettapedia.OSLF.Framework.PredFiniteSufficient (lookupOrFvar)
 open Mettapedia.GSLT.LanguageDef.SortedRewriting (restNames restNamesList)
 open Mettapedia.GSLT.LanguageDef.ContextSubstitution (renameAmbientBVarsAt)
@@ -51,25 +53,25 @@ open DeclaredTriples
 
 mutual
   /-- The metavariables of a pattern are its names. -/
-  theorem schemaVariables_eq_names : ∀ pattern : Pattern, pattern.schemaVariables = names pattern
+  theorem freeFvarNames_eq_names : ∀ pattern : Pattern, pattern.freeFvarNames = names pattern
     | .bvar _ => rfl
     | .fvar _ => rfl
     | .apply _ arguments => by
-        simp only [Pattern.schemaVariables, names, schemaVariablesList_eq_namesList arguments]
-    | .lambda _ body => by simp only [Pattern.schemaVariables, names, schemaVariables_eq_names body]
-    | .multiLambda _ _ body => by simp only [Pattern.schemaVariables, names, schemaVariables_eq_names body]
+        simp only [Pattern.freeFvarNames, names, freeFvarNamesList_eq_namesList arguments]
+    | .lambda _ body => by simp only [Pattern.freeFvarNames, names, freeFvarNames_eq_names body]
+    | .multiLambda _ _ body => by simp only [Pattern.freeFvarNames, names, freeFvarNames_eq_names body]
     | .subst body replacement => by
-        simp only [Pattern.schemaVariables, names, schemaVariables_eq_names body,
-          schemaVariables_eq_names replacement]
+        simp only [Pattern.freeFvarNames, names, freeFvarNames_eq_names body,
+          freeFvarNames_eq_names replacement]
     | .collection _ elements _ => by
-        simp only [Pattern.schemaVariables, names, schemaVariablesList_eq_namesList elements]
+        simp only [Pattern.freeFvarNames, names, freeFvarNamesList_eq_namesList elements]
 
-  theorem schemaVariablesList_eq_namesList : ∀ patterns : List Pattern,
-      Pattern.schemaVariablesList patterns = namesList patterns
+  theorem freeFvarNamesList_eq_namesList : ∀ patterns : List Pattern,
+      Pattern.freeFvarNamesList patterns = namesList patterns
     | [] => rfl
     | pattern :: patterns => by
-        simp only [Pattern.schemaVariablesList, namesList, schemaVariables_eq_names pattern,
-          schemaVariablesList_eq_namesList patterns]
+        simp only [Pattern.freeFvarNamesList, namesList, freeFvarNames_eq_names pattern,
+          freeFvarNamesList_eq_namesList patterns]
 end
 
 mutual
@@ -374,40 +376,98 @@ theorem produced_settled (reads : declaredReads rule spec = true) (witness : Bin
   rw [vectors, bags]
   exact ⟨fun _ inside => absurd inside List.not_mem_nil, fun _ inside => absurd inside List.not_mem_nil⟩
 
-/-- **At a match, the produced side instantiated under the declaration is the rewritten side read by the capture
-convention**, each occurrence's name bound to its instance. -/
-theorem instantiate?_occurrenceInstances (reads : declaredReads rule spec = true)
+/-- **At a match, the declared reduct is the rewritten side read by the capture convention**, each occurrence's name
+bound to its instance. -/
+theorem declaredReduct?_occurrenceInstances (reads : declaredReads rule spec = true)
     (renamedFound : renamedOccurrences? rule spec = some renamed) {s : Pattern} {initial : Bindings}
     (matched : MatchRel rule.left s initial) :
-    instantiate? rule spec (captureSitesOf rule.left []) initial .right [] 0 rule.right =
+    declaredReduct? rule spec (captureSitesOf rule.left []) (support (captureSitesOf rule.left []) initial) initial =
       some (applyBindingsScoped (captureSitesOf rule.left []) (occurrenceInstances initial renamed ++ initial) 0
         (producedOccurrences rule).1) := by
-  obtain ⟨-, -, rightRests, -, rightPlain, -⟩ := declaredReads_parts reads
+  obtain ⟨-, -, rightRests, -, rightPlain, -, -, rightNames, -⟩ := declaredReads_parts reads
   obtain ⟨covered, -, -⟩ := MatchesAndInstances.match_binds rule.left matched
-  obtain ⟨-, keys⟩ := MatchesAndInstances.match_functional rule.left matched
   obtain ⟨-, renamings⟩ := renamedOccurrences?_spec renamedFound
-  refine instantiate?_rewrite (rule := rule) (spec := spec)
-    ⟨fun name _ => ⟨fun found => ?_, fun inside => ?_⟩, fun name side => ?_, fun index => ?_⟩
-    [] 0 0 rule.right rightPlain rightRests (fun name inside => ?_) fun occurrence member => ?_
-  · obtain ⟨entry, entryFound⟩ := Option.isSome_iff_exists.mp found
-    rw [OrderedMatching.find_named entryFound] at entryFound
-    exact keys _ _ (List.mem_of_find?_eq_some entryFound)
-  · obtain ⟨value, found⟩ := covered name inside
-    simp [found]
-  · exact find?_occurrenceInstances_of_side renamedFound initial side
+  unfold declaredReduct? Mettapedia.OSLF.MeTTaIL.ScopedRuleMatching.reduct?
+    Mettapedia.OSLF.MeTTaIL.ScopedRuleMatching.instantiateAt?
+  refine instantiateWith?_rewrite (rule := rule) (spec := spec) (fun index => ?_) [] 0 0 rule.right rightPlain
+    rightRests (fun name inside => ?_) fun occurrence member => ?_
   · refine EquationSorts.captureDepth_eq_none _ 0 _ fun inside => ?_
-    rw [schemaVariables_eq_names] at inside
+    rw [freeFvarNames_eq_names] at inside
     simp only [captureSitesOf, List.foldl_nil, names, namesList, List.append_nil] at inside
     exact CollectionMatching.freshName_not_mem (sideNames rule) index (List.mem_append_left _ inside)
-  · rw [schemaVariables_eq_names] at inside
-    exact List.mem_append_right _ inside
+  · rw [freeFvarNames_eq_names] at inside
+    exact rightNames name inside
   · obtain ⟨entry, entryIn, rfl⟩ := exists_renamed renamedFound member
     obtain ⟨value, found⟩ := covered entry.1.name
       (rewriteOccurrences_occurrences _ _ _ _ _ _ _ (mem_produced_of_renamed renamedFound entryIn)).1
-    refine ⟨entry.1.name, value, _, found, find?_occurrenceInstances initial (nodup_renamed renamedFound) entryIn,
-      ?_⟩
-    rw [occurrenceRenaming?_value (renamings entry entryIn) value]
+    refine ⟨_, find?_occurrenceInstances initial (nodup_renamed renamedFound) entryIn, ?_⟩
+    rw [occurrenceRenaming?_value (renamings entry entryIn) found
+      (reach_le_support (sites := captureSitesOf rule.left []) (List.mem_of_find?_eq_some found))]
     simp [lookupOrFvar, applyBindings, found]
+
+mutual
+  /-- **The occurrences of a pattern are occurrences of its names**, and an occurrence as a collection's rest one of a
+  rest name. -/
+  theorem spineOccurrences_names (capture : String → Nat) (site : RulePatternSite) :
+      ∀ (path : List Nat) (depth : Nat) (pattern : Pattern),
+        ∀ entry ∈ spineOccurrences capture site path depth pattern,
+          entry.occurrence.name ∈ pattern.freeFvarNames ∧
+            ∀ kind, entry.restKind = some kind → entry.occurrence.name ∈ restNames pattern
+    | _, _, .bvar _, _, inside => absurd inside List.not_mem_nil
+    | _, _, .fvar name, entry, inside => by
+        simp only [spineOccurrences, List.mem_singleton] at inside
+        subst inside
+        exact ⟨List.mem_singleton_self name, fun _ restKind => by cases restKind⟩
+    | path, depth, .apply _ arguments, entry, inside =>
+        spineOccurrencesList_names capture site path depth 0 arguments entry inside
+    | path, depth, .lambda _ body, entry, inside =>
+        spineOccurrences_names capture site (path ++ [0]) (depth + 1) body entry inside
+    | path, depth, .multiLambda arity _ body, entry, inside =>
+        spineOccurrences_names capture site (path ++ [0]) (depth + arity) body entry inside
+    | path, depth, .subst body replacement, entry, inside => by
+        simp only [spineOccurrences, List.mem_append] at inside
+        rcases inside with inBody | inReplacement
+        · obtain ⟨named, rests⟩ := spineOccurrences_names capture site (path ++ [0]) (depth + 1) body entry inBody
+          exact ⟨List.mem_append_left _ named, fun kind restKind => List.mem_append_left _ (rests kind restKind)⟩
+        · obtain ⟨named, rests⟩ := spineOccurrences_names capture site (path ++ [1]) depth replacement entry
+            inReplacement
+          exact ⟨List.mem_append_right _ named, fun kind restKind => List.mem_append_right _ (rests kind restKind)⟩
+    | path, depth, .collection kind elements rest, entry, inside => by
+        simp only [spineOccurrences, List.mem_append, List.mem_map] at inside
+        rcases inside with inElements | ⟨name, inRest, rfl⟩
+        · obtain ⟨named, rests⟩ := spineOccurrencesList_names capture site path depth 0 elements entry inElements
+          exact ⟨List.mem_append_left _ named, fun kind restKind => List.mem_append_left _ (rests kind restKind)⟩
+        · exact ⟨List.mem_append_right _ inRest, fun _ _ => List.mem_append_right _ inRest⟩
+
+  theorem spineOccurrencesList_names (capture : String → Nat) (site : RulePatternSite) :
+      ∀ (path : List Nat) (depth start : Nat) (patterns : List Pattern),
+        ∀ entry ∈ spineOccurrencesList capture site path depth start patterns,
+          entry.occurrence.name ∈ Pattern.freeFvarNamesList patterns ∧
+            ∀ kind, entry.restKind = some kind → entry.occurrence.name ∈ restNamesList patterns
+    | _, _, _, [], _, inside => absurd inside List.not_mem_nil
+    | path, depth, start, pattern :: patterns, entry, inside => by
+        simp only [spineOccurrencesList, List.mem_append] at inside
+        rcases inside with here | later
+        · obtain ⟨named, rests⟩ := spineOccurrences_names capture site (path ++ [start]) depth pattern entry here
+          exact ⟨List.mem_append_left _ named, fun kind restKind => List.mem_append_left _ (rests kind restKind)⟩
+        · obtain ⟨named, rests⟩ := spineOccurrencesList_names capture site path depth (start + 1) patterns entry later
+          exact ⟨List.mem_append_right _ named, fun kind restKind => List.mem_append_right _ (rests kind restKind)⟩
+end
+
+/-- **A match covers the produced side of a rule its clauses under a declaration read**: the produced side holds only
+names the matched side binds, and no rest. -/
+theorem coverRight_of_match (reads : declaredReads rule spec = true) {s : Pattern} {initial : Bindings}
+    (matched : MatchRel rule.left s initial) : CoverRight rule initial := by
+  obtain ⟨-, -, rightRests, -, -, -, -, rightNames, -⟩ := declaredReads_parts reads
+  obtain ⟨covered, -, -⟩ := MatchesAndInstances.match_binds rule.left matched
+  intro entry inside
+  obtain ⟨named, rests⟩ := spineOccurrences_names _ .right [] 0 rule.right entry inside
+  rw [freeFvarNames_eq_names] at named
+  obtain ⟨value, found⟩ := covered _ (rightNames _ named)
+  refine ⟨value, by simp [Bindings.lookup, found], fun kind restKind => ?_⟩
+  have restNamed := rests kind restKind
+  rw [rightRests] at restNamed
+  exact absurd restNamed List.not_mem_nil
 
 /-- **The names of the rewritten side hold the instances of the occurrences** at an instantiation that gives each
 occurrence's name the row of its instance. -/
@@ -478,7 +538,8 @@ theorem declaredTriple_sound (collections : CollectionMatching.CollectionProgram
     {c : Clause} (lowered : declaredTriple relation rule spec = some c) {θ : ℕ → Expr} {s : Pattern}
     (input : inst θ c.input = encode s) (goals : ∀ g ∈ c.body, goalHolds R (Derives R program) θ g) :
     ∃ t, inst θ c.output = encode t ∧ ∃ initial, MatchRel rule.left s initial ∧
-      instantiate? rule spec (captureSitesOf rule.left []) initial .right [] 0 rule.right = some t := by
+      declaredReduct? rule spec (captureSitesOf rule.left []) (support (captureSitesOf rule.left []) initial) initial =
+        some t := by
   simp only [declaredTriple, Option.bind_eq_some_iff, Option.map_eq_some_iff] at lowered
   obtain ⟨renamed, renamedFound, ⟨inputRow, matchGoals, next⟩, inputLowered, ⟨outputRow, buildGoals, last⟩,
     outputLowered, rfl⟩ := lowered
@@ -497,7 +558,7 @@ theorem declaredTriple_sound (collections : CollectionMatching.CollectionProgram
     exact holds_nil.mp (holds _ inLeft)
   exact ⟨_, Instantiation.buildRow_sound build _ outputLowered (holds_produced reads renamedFound rows)
     fun g inside => goals g (List.mem_append_right _ (List.mem_append_right _ inside)),
-    initial, matched, instantiate?_occurrenceInstances reads renamedFound matched⟩
+    initial, matched, declaredReduct?_occurrenceInstances reads renamedFound matched⟩
 
 /-- **At data, an instance of a triple under a binding declaration is an instance of its clause whose goals
 hold.** -/
@@ -506,14 +567,15 @@ theorem declaredTriple_complete (collections : CollectionMatching.CollectionProg
     {relation : ℕ} {rule : RewriteRule} {spec : RuleBindingSpec} (reads : declaredReads rule spec = true)
     {c : Clause} (lowered : declaredTriple relation rule spec = some c) {s : Pattern} (data : isData s = true)
     {initial : Bindings} (matched : MatchRel rule.left s initial) {t : Pattern}
-    (reduct : instantiate? rule spec (captureSitesOf rule.left []) initial .right [] 0 rule.right = some t) :
+    (reduct : declaredReduct? rule spec (captureSitesOf rule.left [])
+      (support (captureSitesOf rule.left []) initial) initial = some t) :
     ∃ θ : ℕ → Expr, inst θ c.input = encode s ∧ inst θ c.output = encode t ∧
       ∀ g ∈ c.body, goalHolds R (Derives R program) θ g := by
   simp only [declaredTriple, Option.bind_eq_some_iff, Option.map_eq_some_iff] at lowered
   obtain ⟨renamed, renamedFound, ⟨inputRow, matchGoals, next⟩, inputLowered, ⟨outputRow, buildGoals, last⟩,
     outputLowered, rfl⟩ := lowered
   dsimp only at outputLowered ⊢
-  rw [instantiate?_occurrenceInstances reads renamedFound matched, Option.some.injEq] at reduct
+  rw [declaredReduct?_occurrenceInstances reads renamedFound matched, Option.some.injEq] at reduct
   subst reduct
   have leftNamed : ∀ name ∈ names rule.left, name ∈ declaredNames rule :=
     fun _ inside => mem_declaredNames_of_left inside
@@ -555,7 +617,8 @@ theorem declaredConverse_sound (collections : CollectionMatching.CollectionProgr
     {c : Clause} (lowered : declaredConverse relation rule spec = some c) {θ : ℕ → Expr} {t : Pattern}
     (input : inst θ c.input = encode t) (goals : ∀ g ∈ c.body, goalHolds R (Derives R program) θ g) :
     ∃ s, inst θ c.output = encode s ∧ ∃ initial, MatchRel rule.left s initial ∧
-      instantiate? rule spec (captureSitesOf rule.left []) initial .right [] 0 rule.right = some t := by
+      declaredReduct? rule spec (captureSitesOf rule.left []) (support (captureSitesOf rule.left []) initial) initial =
+        some t := by
   obtain ⟨-, -, rightRests, -, -, -, leftNames, -⟩ := declaredReads_parts reads
   simp only [declaredConverse, Option.bind_eq_some_iff, Option.map_eq_some_iff] at lowered
   obtain ⟨renamed, renamedFound, ⟨inputRow, buildGoals, next⟩, inputLowered, inverse, inverseFound,
@@ -600,7 +663,7 @@ theorem declaredConverse_sound (collections : CollectionMatching.CollectionProgr
   have sourceIs := Instantiation.buildRow_sound build _ inputLowered (holds_produced reads renamedFound rows)
     buildHold
   refine ⟨s, outputIs, initial, matched, ?_⟩
-  rw [instantiate?_occurrenceInstances reads renamedFound matched, encode_injective (input.symm.trans sourceIs)]
+  rw [declaredReduct?_occurrenceInstances reads renamedFound matched, encode_injective (input.symm.trans sourceIs)]
 
 /-- **At data, an instance of a triple under a binding declaration taken back is an instance of its converse clause
 whose goals hold.** -/
@@ -610,14 +673,15 @@ theorem declaredConverse_complete (collections : CollectionMatching.CollectionPr
     {relation : ℕ} {rule : RewriteRule} {spec : RuleBindingSpec} (reads : declaredReads rule spec = true)
     {c : Clause} (lowered : declaredConverse relation rule spec = some c) {s : Pattern} (data : isData s = true)
     {initial : Bindings} (matched : MatchRel rule.left s initial) {t : Pattern}
-    (reduct : instantiate? rule spec (captureSitesOf rule.left []) initial .right [] 0 rule.right = some t) :
+    (reduct : declaredReduct? rule spec (captureSitesOf rule.left [])
+      (support (captureSitesOf rule.left []) initial) initial = some t) :
     ∃ θ : ℕ → Expr, inst θ c.input = encode t ∧ inst θ c.output = encode s ∧
       ∀ g ∈ c.body, goalHolds R (Derives R program) θ g := by
   simp only [declaredConverse, Option.bind_eq_some_iff, Option.map_eq_some_iff] at lowered
   obtain ⟨renamed, renamedFound, ⟨inputRow, buildGoals, next⟩, inputLowered, inverse, inverseFound,
     ⟨outputRow, leftGoals, last⟩, outputLowered, rfl⟩ := lowered
   dsimp only at outputLowered ⊢
-  rw [instantiate?_occurrenceInstances reads renamedFound matched, Option.some.injEq] at reduct
+  rw [declaredReduct?_occurrenceInstances reads renamedFound matched, Option.some.injEq] at reduct
   subst reduct
   have leftNamed : ∀ name ∈ names rule.left, name ∈ declaredNames rule :=
     fun _ inside => mem_declaredNames_of_left inside

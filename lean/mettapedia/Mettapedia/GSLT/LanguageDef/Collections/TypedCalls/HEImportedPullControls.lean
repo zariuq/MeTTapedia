@@ -55,10 +55,10 @@ def thread : Supply := ⟨["already-allocated"], 4⟩
 def source : TypeSource TypeSubst where
   external := fun kind key => .grounded (.custom kind key)
   freshName := "upper"
-  alpha := (· == ·)
+  comparisons := .structural (· == ·)
   probes := 3
-  matcher := ⟨[], fun substitution actual formal => if actual = formal then [substitution] else [],
-    TypeSubst.apply⟩
+  matcher := HEInferenceFamilies.Matcher.ofTotal [] (fun substitution actual formal =>
+    if actual = formal then [substitution] else []) TypeSubst.apply
 
 def plan (fuel : Nat) : Program Key Value (PlanResult × Supply) :=
   HEPullApplicability.plan Policy.ready site (ports source site HEPullSymbolComparison.comparison) fuel thread
@@ -75,7 +75,7 @@ theorem checked_witness_does_not_probe_the_later_limit :
     let visible := snapshot b 1 [upper a b, upper b c]
     let pulled := run visible.read (plan 20)
     let eager := run visible.read (HEImportedSymbolTypes.family source.external source.freshName
-      source.alpha source.probes x thread .operator)
+      source.comparisons.ancestor source.probes x thread .operator)
     pulled.answer.1 = .decided [.invoke (signature b) Frame.empty] ∧
       subtypeVisits pulled = 2 ∧
       eager.answer = some [HESubtypeDemands.depthFailure x 1] ∧ subtypeVisits eager = 2 := by
@@ -89,7 +89,7 @@ theorem a_witness_precedes_the_growing_suffix_without_a_semantic_limit :
     let visible := snapshot a 0 growingSuffix
     let pulled := run visible.read (plan 20)
     let eager := run visible.read (HEImportedSymbolTypes.family source.external source.freshName
-      source.alpha source.probes x thread .iterator)
+      source.comparisons.ancestor source.probes x thread .iterator)
     pulled.answer.1 = .decided [.invoke (signature a) Frame.empty] ∧
       subtypeVisits pulled = 1 ∧ eager.answer = none ∧ subtypeVisits eager = 3 := by
   cbv
@@ -124,7 +124,7 @@ def visible := snapshot b 1 [upper a b, upper b c]
 
 def family (mode : HESubtypeDemands.FamilyDemand) (bindings : Bindings) (subject formal : Atom) :
     Option (List Inferred) :=
-  (run visible.read (HEImportedSymbolTypes.inquiry source.external source.freshName source.alpha source.probes
+  (run visible.read (HEImportedSymbolTypes.inquiry source.external source.freshName source.comparisons.ancestor source.probes
     site.typeScope mode bindings subject formal)).answer
 
 def ports : HEPullApplicability.Ports (List Inferred) (List Frame) Unit Unit where

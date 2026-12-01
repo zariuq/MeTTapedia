@@ -45,13 +45,13 @@ theorem matching_present {rule : RewriteRule} {spec : RuleBindingSpec} {ambient 
     {site : RulePatternSite} {path : List Nat} {depth : Nat} {initial final : Assignment}
     {pattern target : Pattern}
     (matched : GeneralScopedMatch.Matches rule spec ambient site path depth initial pattern target final) :
-    Present final (fvarNames pattern) := by
+    Present final (pattern.freeFvarNames) := by
   cases matched with
   | capture captured => exact capture_present captured
   | bound => intro name impossible; cases impossible
   | constructor arguments => exact arguments_present arguments
-  | binder body => simpa only [fvarNames] using matching_present body
-  | binders body => simpa only [fvarNames] using matching_present body
+  | binder body => simpa only [Pattern.freeFvarNames] using matching_present body
+  | binders body => simpa only [Pattern.freeFvarNames] using matching_present body
   | substitution body replacement =>
       intro name member
       rcases List.mem_append.mp member with left | right
@@ -59,7 +59,7 @@ theorem matching_present {rule : RewriteRule} {spec : RuleBindingSpec} {ambient 
       · exact matching_present replacement name right
   | bag _ bag => exact bag_present bag
   | vector arguments =>
-      simpa only [fvarNames, Option.toList_none, List.append_nil] using arguments_present arguments
+      simpa only [Pattern.freeFvarNames, Option.toList_none, List.append_nil] using arguments_present arguments
   | vectorRest arguments captured =>
       intro name member
       rcases List.mem_append.mp member with left | right
@@ -71,7 +71,7 @@ theorem arguments_present {rule : RewriteRule} {spec : RuleBindingSpec} {ambient
     {site : RulePatternSite} {path : List Nat} {depth index : Nat} {initial final : Assignment}
     {patterns targets : List Pattern}
     (matched : GeneralScopedMatch.Arguments rule spec ambient site path depth initial index patterns targets final) :
-    Present final (fvarNamesList patterns) := by
+    Present final (Pattern.freeFvarNamesList patterns) := by
   cases matched with
   | nil => intro name impossible; cases impossible
   | cons head tail =>
@@ -85,7 +85,7 @@ theorem bag_present {rule : RewriteRule} {spec : RuleBindingSpec} {ambient : Nat
     {site : RulePatternSite} {path : List Nat} {depth index : Nat} {initial final : Assignment}
     {patterns targets : List Pattern} {rest : Option String} {kind : CollType}
     (matched : GeneralScopedMatch.Bag rule spec ambient site path depth initial index patterns rest kind targets final) :
-    Present final (fvarNamesList patterns ++ rest.toList) := by
+    Present final (Pattern.freeFvarNamesList patterns ++ rest.toList) := by
   cases matched with
   | nil => intro name impossible; cases impossible
   | rest captured => exact capture_present captured
@@ -105,21 +105,21 @@ theorem firing_present {environment : GeneralPremise.Environment} {bound : List 
     {history : List GeneralPremise.Event}
     (firing : GeneralPremise.RootFiring environment bound carrier source index trace captured completed history target) :
     ∃ rule, environment.language.rewrites[index]? = some rule ∧
-      Present completed (fvarNames rule.left) := by
+      Present completed (rule.left.freeFvarNames) := by
   cases firing with
   | fire declared _ _ _ matching _ premises _ _ =>
       exact ⟨_, declared, (matching_present matching.matching).extend premises.extension⟩
 
 private theorem child_names {host child : Pattern} (member : child ∈ children host) :
-    ∀ name ∈ fvarNames child, name ∈ fvarNames host := by
+    ∀ name ∈ child.freeFvarNames, name ∈ host.freeFvarNames := by
   cases host with
   | bvar _ => cases member
   | fvar _ => cases member
   | apply _ arguments =>
       intro name present
-      change name ∈ fvarNamesList arguments
-      rw [fvarNamesList_eq]
-      exact List.mem_flatMap.mpr ⟨child, member, by simpa only [fvarNames_eq] using present⟩
+      change name ∈ Pattern.freeFvarNamesList arguments
+      rw [Pattern.freeFvarNamesList_eq_flatMap]
+      exact List.mem_flatMap.mpr ⟨child, member, present⟩
   | lambda _ body =>
       have same : child = body := List.mem_singleton.mp member
       subst child
@@ -136,11 +136,11 @@ private theorem child_names {host child : Pattern} (member : child ∈ children 
   | collection _ elements rest =>
       intro name present
       apply List.mem_append_left
-      rw [fvarNamesList_eq]
-      exact List.mem_flatMap.mpr ⟨child, member, by simpa only [fvarNames_eq] using present⟩
+      rw [Pattern.freeFvarNamesList_eq_flatMap]
+      exact List.mem_flatMap.mpr ⟨child, member, present⟩
 
 theorem focus_names_subset (host : Pattern) (position : Position) :
-    ∀ name ∈ focusFreeVars host position, name ∈ fvarNames host := by
+    ∀ name ∈ focusFreeVars host position, name ∈ host.freeFvarNames := by
   induction position generalizing host with
   | nil => exact fun _ present => present
   | cons childIndex rest ih =>
@@ -154,14 +154,14 @@ theorem focus_names_subset (host : Pattern) (position : Position) :
           exact child_names (List.mem_of_getElem? selected) name (ih child name inFocus)
 
 theorem context_names_subset (host : Pattern) (position : Position) :
-    ∀ name ∈ contextFreeVars host position, name ∈ fvarNames host := by
+    ∀ name ∈ contextFreeVars host position, name ∈ host.freeFvarNames := by
   induction position generalizing host with
   | nil => intro name impossible; cases impossible
   | cons childIndex rest ih =>
       intro name present
       simp only [contextFreeVars, List.mem_append] at present
       rcases present with (owned | sibling) | deeper
-      · cases host <;> simp_all [localVars, fvarNames]
+      · cases host <;> simp_all [localVars, Pattern.freeFvarNames]
       · obtain ⟨entry, member, present⟩ := List.mem_flatMap.mp sibling
         split at present
         · cases present
@@ -179,7 +179,7 @@ theorem context_names_subset (host : Pattern) (position : Position) :
 variable {plan : Plan} {schema : Schema plan}
 
 theorem Event.left_present (event : Event schema) :
-    Present event.assignment (fvarNames schema.declaration.rule.left) := by
+    Present event.assignment (schema.declaration.rule.left.freeFvarNames) := by
   obtain ⟨rule, declared, present⟩ := firing_present (event.root_firing schema)
   rw [event.ordinal] at declared
   have authored := GeneralPlanEnvironment.selected_rule plan

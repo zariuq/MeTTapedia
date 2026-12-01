@@ -27,23 +27,104 @@ private theorem size_children (f : σ.functionSymbols)
     patternListSize (finToList args ++ ps) < patternListSize (.app f args :: ps) := by
   simp [patternListSize, finToList, Term.size, List.map_map, Fin.sum_univ_def, Function.comp_def]
 
-/-- Collect the variable pairs forced by equal constructor structure. -/
+/-- Collect the variable pairs forced by matching constructor structure.
+Leaves may use a declared comparison; arities and function symbols still
+have to coincide. The ordinary variant solver uses literal constants
+and allows every variable pair before checking their shared map. -/
 def collect [DecidableEq σ.constants] [DecidableEq σ.functionSymbols]
-    (ps qs : List (Term σ)) : Option (List (σ.vars × σ.vars)) :=
+    (ps qs : List (Term σ))
+    (constants : σ.constants → σ.constants → Bool := fun c d => decide (c = d))
+    (namesAgree : σ.vars → σ.vars → Bool := fun _ _ => true) :
+    Option (List (σ.vars × σ.vars)) :=
   match ps, qs with
   | [], [] => some []
-  | .var x :: rest, .var y :: tail => do
-    let pairs ← collect rest tail
-    return (x, y) :: pairs
+  | .var x :: rest, .var y :: tail =>
+    if namesAgree x y then
+      (collect rest tail constants namesAgree).map ((x, y) :: ·)
+    else none
   | .const c :: rest, .const d :: tail =>
-    if c = d then collect rest tail else none
+    if constants c d then collect rest tail constants namesAgree else none
   | .app f args :: rest, .app g targets :: tail =>
     if h : f = g then
-      collect (finToList args ++ rest) (finToList (h ▸ targets) ++ tail)
+      collect (finToList args ++ rest) (finToList (h ▸ targets) ++ tail) constants namesAgree
     else none
   | _, _ => none
 termination_by patternListSize ps
 decreasing_by all_goals first | exact size_tail _ _ | exact size_children _ _ _
+
+/-- The structural requirements of a declared comparison, retaining a
+variable-pair occurrence at every paired variable visit. -/
+inductive Alignment (constantEq : σ.constants → σ.constants → Bool)
+    (namesAgree : σ.vars → σ.vars → Bool) :
+    List (Term σ) → List (Term σ) → List (σ.vars × σ.vars) → Prop where
+  | empty : Alignment constantEq namesAgree [] [] []
+  | names {x y rest tail pairs} : namesAgree x y = true →
+      Alignment constantEq namesAgree rest tail pairs →
+      Alignment constantEq namesAgree (.var x :: rest) (.var y :: tail) ((x,y) :: pairs)
+  | constant {first second rest tail pairs} : constantEq first second = true →
+      Alignment constantEq namesAgree rest tail pairs →
+      Alignment constantEq namesAgree (.const first :: rest) (.const second :: tail) pairs
+  | application {f : σ.functionSymbols} {first second : Fin (σ.functionArity f) → Term σ}
+      {rest tail pairs} :
+      Alignment constantEq namesAgree (finToList first ++ rest) (finToList second ++ tail) pairs →
+      Alignment constantEq namesAgree (.app f first :: rest) (.app f second :: tail) pairs
+
+theorem collected_aligns [DecidableEq σ.constants] [DecidableEq σ.functionSymbols]
+    (constantEq : σ.constants → σ.constants → Bool) (namesAgree : σ.vars → σ.vars → Bool)
+    (ps qs : List (Term σ)) (pairs : List (σ.vars × σ.vars))
+    (done : collect ps qs constantEq namesAgree = some pairs) :
+    Alignment constantEq namesAgree ps qs pairs := by
+  match ps,qs with
+  | [],[] =>
+    obtain rfl : [] = pairs := by simpa [collect] using done
+    exact .empty
+  | .var x :: rest,.var y :: tail =>
+    by_cases accepted : namesAgree x y = true
+    · have checked : (collect rest tail constantEq namesAgree).map ((x,y) :: ·) = some pairs := by
+        simpa [collect,accepted] using done
+      obtain ⟨earlier,passed,rfl⟩ := Option.map_eq_some_iff.mp checked
+      exact .names accepted (collected_aligns constantEq namesAgree rest tail earlier passed)
+    · simp [collect,accepted] at done
+  | .const first :: rest,.const second :: tail =>
+    by_cases accepted : constantEq first second = true
+    · exact .constant accepted (collected_aligns constantEq namesAgree rest tail pairs
+        (by simpa [collect,accepted] using done))
+    · simp [collect,accepted] at done
+  | .app f first :: rest,.app g second :: tail =>
+    by_cases accepted : f = g
+    · subst g
+      exact .application (collected_aligns constantEq namesAgree (finToList first ++ rest)
+        (finToList second ++ tail) pairs (by simpa [collect] using done))
+    · simp [collect,accepted] at done
+  | [],_ :: _ => simp [collect] at done
+  | _ :: _,[] => simp [collect] at done
+  | .var _ :: _,.const _ :: _ => simp [collect] at done
+  | .var _ :: _,.app _ _ :: _ => simp [collect] at done
+  | .const _ :: _,.var _ :: _ => simp [collect] at done
+  | .const _ :: _,.app _ _ :: _ => simp [collect] at done
+  | .app _ _ :: _,.var _ :: _ => simp [collect] at done
+  | .app _ _ :: _,.const _ :: _ => simp [collect] at done
+termination_by patternListSize ps
+decreasing_by all_goals first | exact size_tail _ _ | exact size_children _ _ _
+
+theorem Alignment.collects [DecidableEq σ.constants] [DecidableEq σ.functionSymbols]
+    {constantEq : σ.constants → σ.constants → Bool} {namesAgree : σ.vars → σ.vars → Bool}
+    {ps qs : List (Term σ)} {pairs : List (σ.vars × σ.vars)}
+    (aligned : Alignment constantEq namesAgree ps qs pairs) :
+    collect ps qs constantEq namesAgree = some pairs := by
+  induction aligned with
+  | empty => simp [collect]
+  | names accepted _ ih => simp [collect,accepted,ih]
+  | constant accepted _ ih => simp [collect,accepted,ih]
+  | application _ ih => simpa [collect] using ih
+
+theorem collect_alignment_iff [DecidableEq σ.constants] [DecidableEq σ.functionSymbols]
+    (constantEq : σ.constants → σ.constants → Bool) (namesAgree : σ.vars → σ.vars → Bool)
+    (ps qs : List (Term σ)) (pairs : List (σ.vars × σ.vars)) :
+    collect ps qs constantEq namesAgree = some pairs ↔ Alignment constantEq namesAgree ps qs pairs :=
+  ⟨collected_aligns constantEq namesAgree ps qs pairs,Alignment.collects⟩
+
+#print axioms collect_alignment_iff
 
 def Agrees (pairs : List (σ.vars × σ.vars)) (r : σ.vars → σ.vars) : Prop :=
   ∀ x y, (x, y) ∈ pairs → r x = y
@@ -255,9 +336,10 @@ theorem lookup_injective [DecidableEq σ.vars] (pairs : List (σ.vars × σ.vars
 /-- The executable interface publishes a witness only after both directions
     of the finite-map consistency check pass. -/
 def solve [DecidableEq σ.vars] [DecidableEq σ.constants]
-    [DecidableEq σ.functionSymbols] (ps qs : List (Term σ)) :
+    [DecidableEq σ.functionSymbols] (ps qs : List (Term σ))
+    (constants : σ.constants → σ.constants → Bool := fun c d => decide (c = d)) :
     Option (List (σ.vars × σ.vars)) := do
-  let pairs ← collect ps qs
+  let pairs ← collect ps qs constants
   if partialBijection? pairs then some pairs else none
 
 def VariantBatch [DecidableEq σ.vars] (ps qs : List (Term σ)) : Prop :=

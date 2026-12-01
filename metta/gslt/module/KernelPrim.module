@@ -1,0 +1,74 @@
+-- Shared primitive data theory for the GSLT kernel and translation module category:
+-- unary naturals, Booleans, three-way comparison, unit witness, bit-string names, and name lists.
+--
+-- Matches the primitive prefix of MegalodonKernel.module row-for-row so that
+-- MegalodonKernel.Kernel() satisfies KernelPrim.Prim via IdentityInclusionV1 without modifying
+-- MegalodonKernel.module, enabling diamond theory joins (\/) across language and translation
+-- modules that share one base instance.
+Module KernelPrim {
+  Theory Prim() {
+    Empty
+    Types {
+      Nat; Bool; Cmp; Yes; Name; Names;
+    }
+    Terms {
+      -- naturals, booleans, comparisons
+      "nat.z". |- "nat.z" : Nat;
+      "nat.s". n:Nat |- "nat.s" n : Nat;
+      "bool.t". |- "bool.t" : Bool;
+      "bool.f". |- "bool.f" : Bool;
+      "cmp.lt". |- "cmp.lt" : Cmp;
+      "cmp.eq". |- "cmp.eq" : Cmp;
+      "cmp.gt". |- "cmp.gt" : Cmp;
+      "yes". |- "yes" : Yes;
+      "nat.cmp". a:Nat, b:Nat |- "nat.cmp" a b : Cmp;
+      "nat.eq". a:Nat, b:Nat |- "nat.eq" a b : Bool;
+      "nat.add". a:Nat, b:Nat |- "nat.add" a b : Nat;
+      "bool.and". a:Bool, b:Bool |- "bool.and" a b : Bool;
+      "bool.or". a:Bool, b:Bool |- "bool.or" a b : Bool;
+      "bool.not". a:Bool |- "bool.not" a : Bool;
+
+      -- names
+      "nm.nil". |- "nm.nil" : Name;
+      "nm.o". n:Name |- "nm.o" n : Name;
+      "nm.i". n:Name |- "nm.i" n : Name;
+      "name.eq". a:Name, b:Name |- "name.eq" a b : Bool;
+      "names.nil". |- "names.nil" : Names;
+      "names.cons". n:Name, rest:Names |- "names.cons" n rest : Names;
+      "names.has". l:Names, n:Name |- "names.has" l n : Bool;
+    }
+    Rewrites {
+      -- naturals and booleans
+      "NAT-CMP-ZZ". |- "nat.cmp"("nat.z"(), "nat.z"()) ~> "cmp.eq"();
+      "NAT-CMP-ZS". b:Nat |- "nat.cmp"("nat.z"(), "nat.s"(b)) ~> "cmp.lt"();
+      "NAT-CMP-SZ". a:Nat |- "nat.cmp"("nat.s"(a), "nat.z"()) ~> "cmp.gt"();
+      "NAT-CMP-SS". a:Nat, b:Nat, r:Cmp | "nat.cmp"(a, b) ~> r |- "nat.cmp"("nat.s"(a), "nat.s"(b)) ~> r;
+      "NAT-EQ-EQ". a:Nat, b:Nat | "nat.cmp"(a, b) ~> "cmp.eq"() |- "nat.eq"(a, b) ~> "bool.t"();
+      "NAT-EQ-LT". a:Nat, b:Nat | "nat.cmp"(a, b) ~> "cmp.lt"() |- "nat.eq"(a, b) ~> "bool.f"();
+      "NAT-EQ-GT". a:Nat, b:Nat | "nat.cmp"(a, b) ~> "cmp.gt"() |- "nat.eq"(a, b) ~> "bool.f"();
+      "NAT-ADD-Z". b:Nat |- "nat.add"("nat.z"(), b) ~> b;
+      "NAT-ADD-S". a:Nat, b:Nat, c:Nat | "nat.add"(a, b) ~> c |- "nat.add"("nat.s"(a), b) ~> "nat.s"(c);
+      "AND-T". b:Bool |- "bool.and"("bool.t"(), b) ~> b;
+      "AND-F". b:Bool |- "bool.and"("bool.f"(), b) ~> "bool.f"();
+      "OR-T". b:Bool |- "bool.or"("bool.t"(), b) ~> "bool.t"();
+      "OR-F". b:Bool |- "bool.or"("bool.f"(), b) ~> b;
+      "NOT-T". |- "bool.not"("bool.t"()) ~> "bool.f"();
+      "NOT-F". |- "bool.not"("bool.f"()) ~> "bool.t"();
+
+      -- names
+      "NAME-EQ-NN". |- "name.eq"("nm.nil"(), "nm.nil"()) ~> "bool.t"();
+      "NAME-EQ-NO". b:Name |- "name.eq"("nm.nil"(), "nm.o"(b)) ~> "bool.f"();
+      "NAME-EQ-NI". b:Name |- "name.eq"("nm.nil"(), "nm.i"(b)) ~> "bool.f"();
+      "NAME-EQ-ON". a:Name |- "name.eq"("nm.o"(a), "nm.nil"()) ~> "bool.f"();
+      "NAME-EQ-OO". a:Name, b:Name, r:Bool | "name.eq"(a, b) ~> r |- "name.eq"("nm.o"(a), "nm.o"(b)) ~> r;
+      "NAME-EQ-OI". a:Name, b:Name |- "name.eq"("nm.o"(a), "nm.i"(b)) ~> "bool.f"();
+      "NAME-EQ-IN". a:Name |- "name.eq"("nm.i"(a), "nm.nil"()) ~> "bool.f"();
+      "NAME-EQ-IO". a:Name, b:Name |- "name.eq"("nm.i"(a), "nm.o"(b)) ~> "bool.f"();
+      "NAME-EQ-II". a:Name, b:Name, r:Bool | "name.eq"(a, b) ~> r |- "name.eq"("nm.i"(a), "nm.i"(b)) ~> r;
+      "NAMES-HAS-NIL". n:Name |- "names.has"("names.nil"(), n) ~> "bool.f"();
+      "NAMES-HAS-HIT". m:Name, rest:Names, n:Name | "name.eq"(n, m) ~> "bool.t"() |- "names.has"("names.cons"(m, rest), n) ~> "bool.t"();
+      "NAMES-HAS-NEXT". m:Name, rest:Names, n:Name, r:Bool | "name.eq"(n, m) ~> "bool.f"(), "names.has"(rest, n) ~> r |- "names.has"("names.cons"(m, rest), n) ~> r;
+    }
+  }
+  theory Prim()
+}

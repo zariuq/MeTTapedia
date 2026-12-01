@@ -118,14 +118,14 @@ def Site.position (site : Site) : Position := contextAddress site.context
 /-- Exactly the free metavariable names of the context, with no free name
 contributed by the placeholder used to read the hole. -/
 def contextNames (context : OneHoleContext) : List String :=
-  fvarNames (context.fill (.bvar 0))
+  (context.fill (.bvar 0)).freeFvarNames
 
 def Site.relyNames (site : Site) : List String :=
   ((contextNames site.context).filter fun name =>
-    !(fvarNames site.focus).contains name).eraseDups
+    !(site.focus.freeFvarNames).contains name).eraseDups
 
 def Site.hiddenNames (site : Site) : List String :=
-  ((fvarNames site.focus).filter fun name =>
+  ((site.focus.freeFvarNames).filter fun name =>
     !(contextNames site.context).contains name).eraseDups
 
 inductive LocalSlot where
@@ -138,11 +138,11 @@ def Site.localSlots (site : Site) : List LocalSlot :=
 
 theorem rely_names_spec (site : Site) (name : String) :
     name ∈ site.relyNames ↔ name ∈ contextNames site.context ∧
-      name ∉ fvarNames site.focus := by
+      name ∉ site.focus.freeFvarNames := by
   simp [Site.relyNames, List.mem_filter]
 
 theorem hidden_names_spec (site : Site) (name : String) :
-    name ∈ site.hiddenNames ↔ name ∈ fvarNames site.focus ∧
+    name ∈ site.hiddenNames ↔ name ∈ site.focus.freeFvarNames ∧
       name ∉ contextNames site.context := by
   simp [Site.hiddenNames, List.mem_filter]
 

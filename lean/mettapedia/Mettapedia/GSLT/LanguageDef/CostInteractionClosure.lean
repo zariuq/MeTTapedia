@@ -213,8 +213,7 @@ theorem rightFvar_mem_left_of_validatedRewrite_noPremises
   have patternClean := validateRulePatterns_eq_nil_of_validateRewrite_eq_nil
     language rewrite rewriteClean
   rw [premisesEmpty] at patternClean
-  exact rightFvar_mem_left_of_validateRulePatterns_noPremises_eq_nil
-    s!"rewrite {rewrite.name}" (language.terms.map (·.label))
+  exact rightFvar_mem_left_of_validateRulePatterns_noPremises_eq_nil _ _
     rewrite.typeContext rewrite.left rewrite.right patternClean name rightMembership
 
 /-- Variable coverage of the selected contraction follows from source
@@ -249,8 +248,7 @@ theorem rightFvar_mem_left_of_validatedEquation_noPremises
         equation.premises equation.left equation.right = [] := by
     aesop
   rw [premisesEmpty] at patternsClean
-  exact rightFvar_mem_left_of_validateRulePatterns_noPremises_eq_nil
-    s!"equation {equation.name}" (language.terms.map (·.label))
+  exact rightFvar_mem_left_of_validateRulePatterns_noPremises_eq_nil _ _
     equation.typeContext equation.left equation.right patternsClean
     name rightMembership
 
@@ -266,14 +264,14 @@ theorem mapPattern_freeFvarNames (symbols : LanguageDefSymbolMap)
   | hfvar => rfl
   | happly constructor arguments inductionHypothesis =>
       simp only [mapPattern, mapPatternList_eq_map,
-        Pattern.freeFvarNames, List.flatMap_map]
+        Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.flatMap_map]
       exact List.flatMap_congr inductionHypothesis
   | hlambda => simp_all [mapPattern, Pattern.freeFvarNames]
   | hmultiLambda => simp_all [mapPattern, Pattern.freeFvarNames]
   | hsubst => simp_all [mapPattern, Pattern.freeFvarNames]
   | hcollection collectionType elements rest inductionHypothesis =>
       simp only [mapPattern, mapPatternList_eq_map,
-        Pattern.freeFvarNames, List.flatMap_map]
+        Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.flatMap_map]
       rw [List.flatMap_congr inductionHypothesis]
 
 /-- Structural presentation maps preserve binder metadata. -/
@@ -287,9 +285,8 @@ theorem mapPattern_patternBinderNames (symbols : LanguageDefSymbolMap)
   | hfvar => rfl
   | happly constructor arguments inductionHypothesis =>
       simp only [mapPattern, mapPatternList_eq_map,
-        LanguageDef.patternBinderNames]
-      rw [Mettapedia.GSLT.LanguageDef.attach_flatMap_value,
-        Mettapedia.GSLT.LanguageDef.attach_flatMap_value, List.flatMap_map]
+        LanguageDef.patternBinderNames, LanguageDef.patternBinderNamesList_eq_flatMap]
+      rw [List.flatMap_map]
       exact List.flatMap_congr inductionHypothesis
   | hlambda binder body inductionHypothesis =>
       cases binder <;>
@@ -305,9 +302,9 @@ theorem mapPattern_patternBinderNames (symbols : LanguageDefSymbolMap)
   | hcollection collectionType elements rest inductionHypothesis =>
       rw [mapPattern, mapPatternList_eq_map,
         LanguageDef.patternBinderNames.eq_8,
-        LanguageDef.patternBinderNames.eq_8]
-      rw [Mettapedia.GSLT.LanguageDef.attach_flatMap_value,
-        Mettapedia.GSLT.LanguageDef.attach_flatMap_value, List.flatMap_map]
+        LanguageDef.patternBinderNames.eq_8,
+        LanguageDef.patternBinderNamesList_eq_flatMap,
+        LanguageDef.patternBinderNamesList_eq_flatMap, List.flatMap_map]
       exact List.flatMap_congr inductionHypothesis
 
 end StructuralMorphism

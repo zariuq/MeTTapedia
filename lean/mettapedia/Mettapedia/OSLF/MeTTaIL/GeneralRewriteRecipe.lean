@@ -23,26 +23,6 @@ open GeneralOccurrenceSemantics
 open Mettapedia.GSLT.LanguageDef.WellSorted
 open Mettapedia.GSLT.LanguageDef.GeneralTypedOccurrence
 
-private local instance : DecidableEq RewriteRule := fun first second => by
-  cases first
-  cases second
-  exact decidable_of_iff' _ (Iff.of_eq (RewriteRule.mk.injEq _ _ _ _ _ _ _ _ _ _ _ _))
-
-private local instance : DecidableEq Syntax.Equation := fun first second => by
-  cases first
-  cases second
-  exact decidable_of_iff' _ (Iff.of_eq (Syntax.Equation.mk.injEq _ _ _ _ _ _ _ _ _ _ _ _))
-
-private local instance : DecidableEq RulePlan := fun first second => by
-  cases first
-  cases second
-  exact decidable_of_iff' _ (Iff.of_eq (RulePlan.mk.injEq _ _ _ _ _ _))
-
-private local instance : DecidableEq EquationPlan := fun first second => by
-  cases first
-  cases second
-  exact decidable_of_iff' _ (Iff.of_eq (EquationPlan.mk.injEq _ _ _ _ _ _ _ _ _ _))
-
 /-- Check the selected declaration by position and replay its supplied typed
 site. Other source sites are not generated. -/
 def checkRuleJob (plan : Plan) (bound : List TypeExpr) (type : TypeExpr)

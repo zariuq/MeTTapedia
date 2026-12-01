@@ -1,4 +1,5 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawBodies
+import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawEmbeddedMetta
+import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawRangeSchedule
 
 /-!
 # Typed HE entry names a space without moving the current context
@@ -39,41 +40,43 @@ private def chosen : Atom := .symbol "RemoteType"
 private def localType : Atom := .symbol "HomeType"
 private def spaceAt (label : Bool) : Space :=
   .ofList [.expression [.symbol ":",subject.erase,if label then chosen else localType]]
-private def env : WorldEnvironment Bool Unit where
+private def env : Environment Bool Unit where
   view _ := spaceAt
   services := {contextPayload := address, nativeCall := fun _ _ _ _ _ _ _ _ => False}
   dispatch := {executable := fun _ => False, outcome := fun _ _ _ => False}
   lookup := scopedLookup
+  equations := fun _ _ _ _ _ => none
+  classes := fun _ _ => RawBindingReconciliation.structural
 
 private def source : HEImportedPullApplicability.TypeSource TypeSubst where
   external := fun kind key => .grounded (.custom kind key)
   freshName := "subtype"
-  alpha := (· == ·)
+  comparisons := .structural (· == ·)
   probes := 2
-  matcher := ⟨[],fun frame actual expected => if actual = expected then [frame] else [],TypeSubst.apply⟩
+  matcher := HEInferenceFamilies.Matcher.ofTotal [] (fun frame actual expected => if actual = expected then [frame] else []) TypeSubst.apply
 
 private def snapshot (label : Bool) : HEImportedSymbolTypes.Snapshot :=
   ⟨⟨⟨spaceAt label,[]⟩,fun _ => Space.empty⟩,1⟩
 private def limits : HEPullRawCast.Limits := ⟨10,10⟩
-private def views (label : Bool) : CastReads Unit := ⟨TypeSubst,source,limits,fun _ => (snapshot label).read⟩
+private def views (label : Bool) : CastReads Unit := ⟨TypeSubst,source,limits,fun _ => (snapshot label).read,none⟩
 private def depth := 10
 private def sig : SelectedTypePolicy := ⟨.expression [.symbol "->",Atom.atomType],[],Atom.atomType,rfl⟩
 private def site : Site Bool Nat :=
-  ⟨0,.head ⟨⟨[],[],.active,.symbol "outer",[],Atom.atomType⟩,sig⟩,false,[],[],none⟩
-private def start : Session Unit Nat := ⟨(),⟨[],0⟩,fun _ => some [],[]⟩
-private def demand : ReturnDemand := ⟨.symbol "outer",.symbol "outer",Atom.atomType,[]⟩
+  ⟨0,.head ⟨⟨[],[],.active,.symbol "outer",[],Atom.atomType⟩,sig⟩,false,[],[],none,none⟩
+private def start : Session Unit Nat := { ambient := (), names := ⟨[],0⟩, parentScope := fun _ => some [] }
+private def demand : ReturnDemand := ⟨.symbol "outer",.symbol "outer",Atom.atomType,[],none⟩
 private def form : Value := .expression .active [.symbol "metta",subject,.ofAtom chosen,.grounded (address true)]
 private def contextOp : Value := .expression .active [.symbol "context-space"]
 private def finishTemplate (item : Value) : Value :=
   .expression .active [.symbol "return",.expression .active [.symbol "Pair",item,.var "where"]]
-private def nextChain (item : Value) : Chain := ⟨"where",finishTemplate item,[]⟩
+private def nextChain (item : Value) : Chain := ⟨"where",finishTemplate item,[],.active⟩
 private def chain : Chain := ⟨"value",.expression .active [.symbol "chain",contextOp,.var "where",
-  finishTemplate (.var "value")],[]⟩
+  finishTemplate (.var "value")],[],.active⟩
 private def cursor : Cursor := ⟨form,[],[chain],.functionResult⟩
 private def receiver : Receiver := .minimal demand cursor []
 private def saved : Destination Bool Nat := .resume site demand receiver
 private def childSite := (site.withTypeContext true).retaining []
-private def childDemand : ReturnDemand := ⟨subject.erase,subject,chosen,[form.erase,demand.caller]⟩
+private def childDemand : ReturnDemand := ⟨subject.erase,subject,chosen,[form.erase,demand.caller],none⟩
 private def request := childDemand.request [] subject Bindings.empty
 private def readBudget := 30
 private def readAt (label : Bool) := (run (snapshot label).read
@@ -146,7 +149,7 @@ private theorem casts_then_resumes :
     have named : TypedMetta address form subject (Value.ofAtom chosen).erase true :=
       TypedMetta.named (expected := .ofAtom chosen) identifies_remote
     rw [Value.erase_ofAtom] at named
-    exact move (Instruction.functionMetta named)
+    exact move (Instruction.functionMetta named rfl)
   have casts : Step (pending start (.entry childSite childDemand subject [] saved .primitiveMetta))
       (pending checked (.castReturn childSite (subject,Bindings.empty) saved)) := by
     apply move
@@ -165,7 +168,8 @@ theorem the_body_uses_the_named_type_and_the_current_context :
     move (Instruction.functionValue (schedule := ⟨[],[]⟩) (no_locals subject))
   have chainNext : Step (pending checked (.functionChild site demand cursor subject []))
       (pending checked (.functionBody site demand continued [])) :=
-    move (Instruction.chainNext (chain := chain) (remaining := []) rfl (by cbv))
+    move (Instruction.chainNext (chain := chain) (remaining := [])
+      (activation := ⟨.pending continued.atom,demand,continued,[]⟩) rfl (by cbv))
   have reads : Step (pending checked (.functionBody site demand continued []))
       (pending checked (.functionValue site demand continued addressValue [])) :=
     move (Instruction.functionLocal LocalMinimal.contextSpace)
@@ -174,13 +178,14 @@ theorem the_body_uses_the_named_type_and_the_current_context :
     move (Instruction.functionValue (schedule := ⟨[],[]⟩) (no_locals addressValue))
   have fills : Step (pending checked (.functionChild site demand continued addressValue []))
       (pending checked (.functionBody site demand done [])) :=
-    move (Instruction.chainNext (chain := nextChain subject) (remaining := []) rfl (by cbv))
+    move (Instruction.chainNext (chain := nextChain subject) (remaining := [])
+      (activation := ⟨.pending done.atom,demand,done,[]⟩) rfl (by cbv))
   have completes : Step (pending checked (.functionBody site demand done []))
       (pending checked (.functionChild site demand done terminal [])) :=
-    move (Instruction.bodyTerminal (schedule := ⟨[],[]⟩) (by cbv) (no_locals terminal))
+    move (Instruction.bodyTerminal (schedule := ⟨[],[]⟩) (body_depth_unbounded ..) (by cbv) (no_locals terminal))
   have returns : Step (pending checked (.functionChild site demand done terminal []))
       (pending checked (.returned site demand answer [])) :=
-    move (Instruction.functionDone rfl rfl rfl)
+    move (Instruction.frameDone rfl rfl rfl)
   have seesParent : Step (pending checked (.returned site demand answer []))
       (pending checked (.entry site demand answer [])) := by
     apply move
@@ -218,7 +223,7 @@ theorem the_child_keeps_two_distinct_addresses :
 
 theorem even_an_empty_frame_cannot_drop_the_childs_type_space (after : State)
     (word : List (ScheduledAlternatives.Offer (HELiveRawReturns.Work Bool Nat) Spec.Eval.Completed.Result)) :
-    ¬ HELiveRawReturns.Instruction env .ready views
+    ¬ HELiveRawReturns.Instruction env.toWorldEnvironment .ready views
       (.resumeParent childSite ⟨subject,[],false⟩) checked word after := by
   apply HELiveRawReturns.cannot_discard_typing_context
   intro collapsed
@@ -253,7 +258,7 @@ theorem an_explicit_atom_demand_keeps_the_application :
     TypedMetta.named (expected := .ofAtom Atom.atomType) identifies_remote
   rw [Value.erase_ofAtom] at named
   have typed : Step (pending start (.functionBody site demand holding [])) (pending start heldChild) :=
-    move (Instruction.functionMetta named)
+    move (Instruction.functionMetta named rfl)
   have delivers : Step (pending start heldChild)
       (pending start (.functionValue site demand holding expressionOperand [])) :=
     move (Instruction.deliver (origin := .primitiveMetta) (HERawInvocationSyntax.metta_atom_demand ..))
@@ -272,30 +277,64 @@ theorem an_atom_demand_cannot_open_the_collection
 
 private def invoked : HERawEquationEntry.Call := ⟨heldForm,Atom.symbolType,[],[],[]⟩
 private def invokedDemand := ReturnDemand.ofCall invoked invoked.range
+private def invokedEntry := typedPrimitiveReplacement env site false start [] invoked
+private def invokedState := invokedEntry.evalc.state
+private def invokedSite := invokedEntry.evalc.site
+private def invokedCursor := invokedEntry.activation.cursor
 private def invokedChild :=
-  mettaChild site invokedDemand .typed invoked.input expressionOperand Atom.atomType true []
+  mettaChild invokedSite invokedDemand (.minimal invokedDemand invokedCursor []) invoked.input
+    expressionOperand Atom.atomType true []
+private def invocationRange := prepareTypedRange (address false) env.rangeReturnToken start.names [] invoked
+private def invocationArgs : HERawRangeContinuation.Args :=
+  ⟨invoked.reduced,expressionOperand,.ofAtom Atom.symbolType,address false⟩
+private def resumedInvocation : HERawRangeContinuation.Resumption :=
+  ⟨invocationArgs,invocationRange.allocation.names.returned,env.rangeReturnToken⟩
+private def invocationLayout := resumedInvocation.layout invocationRange.saved.scope invocationRange.saved.scope
+private def pendingInvocation := prepareRangeCheck invokedSite resumedInvocation invocationLayout [] invokedState
 
 /-- Materialized invocation uses the same typed entry and subsequently
 returns to the invoking call's range, not to the child's demand. -/
 theorem an_invoking_call_keeps_its_own_range :
     Path (pending start (.invoke site invoked))
-      (pending start (.returned site invokedDemand expressionOperand [])) := by
+      (pending pendingInvocation.2 (pendingInvocation.1.enter invokedSite invokedDemand [])) := by
   have input : invoked.input = heldForm := by cbv
+  have metta : HERawStackDepth.mettaHead invoked.input = true := by rw [input]; rfl
   have named : TypedMetta address heldForm expressionOperand (Value.ofAtom Atom.atomType).erase true :=
     TypedMetta.named (expected := .ofAtom Atom.atomType) identifies_remote
   rw [Value.erase_ofAtom] at named
-  have enters : Step (pending start (.invoke site invoked)) (pending start invokedChild) := by
+  have enters : Step (pending start (.invoke site invoked))
+      (pending invokedState (.functionBody invokedSite invokedDemand invokedCursor [])) := by
     apply move
-    refine Instruction.invokeMetta (site := site) (call := invoked) (receiver := .typed)
-      (targetSpace := .current) (before := start) (context := true) ?_ ?_ ?_
+    refine Instruction.invokeEmbedded (site := site) (call := invoked) (receiver := .typed)
+      (targetSpace := .current) (before := start) (entered := invokedEntry) ?_ ?_ (.metta metta) ?_
     · simp [Receiver.mayInvoke,invoked,heldForm,Value.erase,IsErrorRel]
     · rintro ⟨_,_,_,falsehood⟩
       exact falsehood
-    · rw [input]
-      exact named
-  have delivers : Step (pending start invokedChild) (pending start (.returned site invokedDemand expressionOperand [])) :=
+    · rw [enter_typed_primitive_exact _ _ _ _ _ (metta_opens_as_primitive metta)]
+      rfl
+  have installed : TypedMetta env.services.contextPayload invokedCursor.atom expressionOperand Atom.atomType true := by
+    change TypedMetta address invoked.input expressionOperand Atom.atomType true
+    rwa [input]
+  have checks : Step (pending invokedState (.functionBody invokedSite invokedDemand invokedCursor []))
+      (pending invokedState invokedChild) := move (Instruction.functionMetta installed (body_depth_unbounded ..))
+  have delivers : Step (pending invokedState invokedChild)
+      (pending invokedState (.functionValue invokedSite invokedDemand invokedCursor expressionOperand [])) :=
     move (Instruction.deliver (origin := .primitiveMetta) (HERawInvocationSyntax.metta_atom_demand ..))
-  exact (Relation.ReflTransGen.single enters).tail delivers
+  have exits : Step (pending invokedState (.functionValue invokedSite invokedDemand invokedCursor expressionOperand []))
+      (pending invokedState (.functionChild invokedSite invokedDemand invokedCursor expressionOperand [])) := by
+    apply move
+    apply Instruction.functionValue (schedule := ⟨[],[]⟩)
+    exact (RawBindingScopeExit.exit_exact ..).mpr (by cbv)
+  have decoded : HERawRangeContinuation.reachedReadback invocationRange.saved invokedState.sharedScopes 0 expressionOperand =
+      some (resumedInvocation,invocationLayout) := by cbv
+  have range : Step (pending invokedState (.functionChild invokedSite invokedDemand invokedCursor expressionOperand []))
+      (pending pendingInvocation.2 (.rangeCheck invokedSite invokedDemand pendingInvocation.1 [])) :=
+    move (Instruction.rangeDone rfl rfl (resume_range_exact.mpr
+      ⟨resumedInvocation,invocationLayout,decoded,rfl,prepare_checked_range (by cbv)⟩))
+  have guard : Step (pending pendingInvocation.2 (.rangeCheck invokedSite invokedDemand pendingInvocation.1 []))
+      (pending pendingInvocation.2 (pendingInvocation.1.enter invokedSite invokedDemand [])) :=
+    move (Instruction.rangeGuard (pending_range_unbounded ..))
+  exact (((((Relation.ReflTransGen.single enters).tail checks).tail delivers).tail exits).tail range).tail guard
 
 #print axioms the_current_space_cannot_offer_the_named_success
 #print axioms the_body_uses_the_named_type_and_the_current_context

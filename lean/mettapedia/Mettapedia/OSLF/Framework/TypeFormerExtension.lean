@@ -182,10 +182,7 @@ theorem rhoOnce_terms_valid :
   rcases member with authored | ⟨site, -, rfl⟩
   · simp only [rhoCalc, List.mem_cons, List.mem_nil_iff, or_false] at authored
     rcases authored with rfl | rfl | rfl | rfl | rfl | rfl
-    all_goals
-      simp +decide [LanguageDef.validateTerm, rhoOnce, typeFormerExtension, rhoCalc,
-        LanguageDef.typeNames, TypeDecl.plain, TermParam.bodyName, TermParam.binderNames,
-        TermParam.typeExpr]
+    all_goals decide +kernel
   · simp +decide only [LanguageDef.validateTerm, modalityDeclaration, rhoOnce, typeFormerExtension,
       LanguageDef.typeNames, TypeDecl.plain, TermParam.bodyName, TermParam.binderNames,
       TermParam.typeExpr, List.map_append, List.mem_append, List.append_eq_nil_iff,
@@ -199,24 +196,14 @@ theorem rhoOnce_rewrites_valid :
   intro rewrite member
   simp only [rhoOnce, typeFormerExtension, rhoCalc, List.mem_cons, List.mem_nil_iff, or_false] at member
   rcases member with rfl | rfl
-  all_goals
-    simp +decide [LanguageDef.validateRewrite, rhoOnce, typeFormerExtension, rhoCalc,
-      rhoCommRewrite, rhoParCongRewrite, LanguageDef.typeNames,
-      LanguageDef.validatePatternConstructors, LanguageDef.validateRulePatterns,
-      LanguageDef.patternFvarNames, LanguageDef.patternBinderNames,
-      LanguageDef.premiseProducedFvarNames, LanguageDef.premisePatterns,
-      LanguageDef.premiseFvarNames, LanguageDef.premiseForAllParams, Pattern.constructorRefs,
-      Pattern.constructorRefsList, Pattern.freeFvarNames]
+  all_goals decide +kernel
 
 theorem rhoOnce_equations_valid :
     ∀ equation ∈ rhoOnce.equations, LanguageDef.validateEquation rhoOnce equation = [] := by
   intro equation member
   simp only [rhoOnce, typeFormerExtension, rhoCalc, List.mem_cons, List.mem_nil_iff, or_false] at member
   subst member
-  simp +decide [LanguageDef.validateEquation, rhoOnce, typeFormerExtension, rhoCalc,
-    LanguageDef.typeNames, LanguageDef.validatePatternConstructors, LanguageDef.validateRulePatterns,
-    LanguageDef.patternFvarNames, LanguageDef.patternBinderNames, Pattern.constructorRefs,
-    Pattern.constructorRefsList, Pattern.freeFvarNames]
+  decide +kernel
 
 /-- **The extension is a language definition**: extending the reflective calculus
 once passes the validation gate. -/

@@ -12,7 +12,7 @@ the core exchange, the compiled triple relates the source `ν ν PiOut(#0, #1)` 
 the source itself (`exchange_triple_never_identity`). A declaration on a side with a collection rest is outside the
 clauses' fragment (`extrusion_not_read`), so the core of π, whose rows all carry declarations, is refused at its
 scope extrusion (`piCore_refused`); a row in canonical form carries none for the capture convention
-(`CoreDeclarations.canonicalDeclaration`).
+(`CaptureBindingSpec.canonicalDeclaration`).
 -/
 
 set_option autoImplicit false
@@ -24,7 +24,7 @@ open Mettapedia.OSLF.MeTTaIL.Match
 open Mettapedia.OSLF.MeTTaIL.MatchSpec (MatchRel matchPattern_sound matchPattern_iff_matchRel)
 open Mettapedia.OSLF.MeTTaIL.ScopedEquationExecution (Orientation orientedRule)
 open Mettapedia.OSLF.MeTTaIL.ReferenceStep (captureSitesOf)
-open Mettapedia.OSLF.MeTTaIL.DeclaredInstantiation (instantiate?)
+open Mettapedia.OSLF.MeTTaIL.DeclaredInstantiation (declaredReduct? support)
 open Mettapedia.OSLF.Binding.RestrictionExchangeControls (exchangeSource exchangedSource)
 open Mettapedia.GSLT.Compilation.Uniform.ScopeExtrusionControls (piCore piCoreExchange piCoreForward)
 open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting
@@ -55,10 +55,10 @@ def sourceBindings : Bindings := [("P", .apply "PiOut" [.bvar 0, .bvar 1])]
 
 theorem exchange_matches : matchPattern piCoreForward.left exchangeSource = [sourceBindings] := by decide +kernel
 
-/-- **Under its declaration, the exchange's produced side at the match is the exchanged term.** -/
+/-- **Under its declaration, the exchange's declared reduct at the match is the exchanged term.** -/
 theorem exchange_instantiates :
-    instantiate? piCoreForward exchangeSpec (captureSitesOf piCoreForward.left []) sourceBindings .right [] 0
-      piCoreForward.right = some exchangedSource := by
+    declaredReduct? piCoreForward exchangeSpec (captureSitesOf piCoreForward.left [])
+      (support (captureSitesOf piCoreForward.left []) sourceBindings) sourceBindings = some exchangedSource := by
   decide +kernel
 
 /-- π's grammar with the core exchange as its one equation. -/
@@ -129,13 +129,14 @@ end Mettapedia.GSLT.Compilation.Uniform.DeclaredTriplesControls
 
 #print axioms Mettapedia.GSLT.Compilation.Uniform.DeclaredTriples.declaredTriple_moded
 #print axioms Mettapedia.GSLT.Compilation.Uniform.DeclaredTriples.declaredConverse_moded
-#print axioms Mettapedia.GSLT.Compilation.Uniform.DeclaredTriples.instantiate?_rewrite
+#print axioms Mettapedia.GSLT.Compilation.Uniform.DeclaredTriples.instantiateWith?_rewrite
 #print axioms Mettapedia.GSLT.Compilation.Uniform.DeclaredTripleInstances.declaredTriple_sound
 #print axioms Mettapedia.GSLT.Compilation.Uniform.DeclaredTripleInstances.declaredTriple_complete
 #print axioms Mettapedia.GSLT.Compilation.Uniform.DeclaredTripleInstances.declaredConverse_sound
 #print axioms Mettapedia.GSLT.Compilation.Uniform.DeclaredTripleInstances.declaredConverse_complete
 #print axioms Mettapedia.GSLT.Compilation.Uniform.DeclaredTriplesControls.exchange_reads
 #print axioms Mettapedia.GSLT.Compilation.Uniform.DeclaredTriplesControls.exchange_renaming
+#print axioms Mettapedia.GSLT.Compilation.Uniform.DeclaredTriplesControls.exchange_instantiates
 #print axioms Mettapedia.GSLT.Compilation.Uniform.DeclaredTriplesControls.exchange_triple_swaps
 #print axioms Mettapedia.GSLT.Compilation.Uniform.DeclaredTriplesControls.exchange_triple_never_identity
 #print axioms Mettapedia.GSLT.Compilation.Uniform.DeclaredTriplesControls.extrusion_not_read

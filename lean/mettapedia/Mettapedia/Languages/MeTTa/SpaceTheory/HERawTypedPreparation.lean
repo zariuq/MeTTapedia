@@ -2,7 +2,8 @@ import Mettapedia.Languages.MeTTa.HE.RawBindingScopeExit
 import Mettapedia.Languages.MeTTa.HE.RawSingletonCast
 import Mettapedia.Languages.MeTTa.HE.FirstSuccessRecursiveStrategy
 import Mettapedia.Languages.MeTTa.HE.Spec.Type.Conformance
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPullRawCast
+import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPullRawApplicability
+import Mettapedia.Machines.ReadOnlyQueryExecution
 import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.HEOnTheStep.HEMachine
 import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.HEOnTheStep.FramedPreparation
 
@@ -130,17 +131,59 @@ structure CastReads (World : Type) where
   source : HEImportedPullApplicability.TypeSource Inference
   bounds : HEPullRawCast.Limits
   snapshot : World → HEPullRawCast.Key → HEPullRawCast.Reply
+  execution : Option (Mettapedia.Machines.ReadOnlyQuery.Execution.{0,0,0,0} snapshot) := none
+
+def CastReads.withoutReuse {World : Type} (service : CastReads World) : CastReads World :=
+  { service with execution := none }
+
+def CastReads.Casts {World : Type} (service : CastReads World) (world : World) (request : HEPullRawCast.Request)
+    (names reached : Supply) (word : List HEPullRawCast.Result) : Prop :=
+  match service.execution with
+  | none => HEPullRawCast.Read (service.snapshot world) service.source service.bounds request names reached word
+  | some evaluator =>
+    ∃ allowance decision,
+      (evaluator.observe world (HEPullRawCast.plan service.source service.bounds request allowance names)).answer =
+        (.decided decision,reached) ∧ word = HEPullRawCast.reports request decision
+
+def CastReads.Selects {World : Type} (service : CastReads World) (world : World) (request : HEPullRawApplicability.Request)
+    (names reached : Supply) (word : List HEPullRawApplicability.Offer) : Prop :=
+  match service.execution with
+  | none => HEPullRawApplicability.Reads (service.snapshot world) service.source service.bounds request names word reached
+  | some evaluator =>
+    ∃ allowance,
+      (evaluator.observe world (HEPullRawApplicability.plan service.source service.bounds request allowance names)).answer =
+        (.decided word,reached)
+
+theorem CastReads.casts_exact {World : Type} (service : CastReads World) (world : World) (request : HEPullRawCast.Request)
+    (names reached : Supply) (word : List HEPullRawCast.Result) :
+    service.Casts world request names reached word ↔
+      HEPullRawCast.Read (service.snapshot world) service.source service.bounds request names reached word := by
+  cases mode : service.execution with
+  | none => simp only [Casts,mode]
+  | some evaluator =>
+    simp only [Casts,mode,evaluator.exact]
+    exact (HEPullRawCast.read_exact ..).symm
+
+theorem CastReads.selects_exact {World : Type} (service : CastReads World) (world : World) (request : HEPullRawApplicability.Request)
+    (names reached : Supply) (word : List HEPullRawApplicability.Offer) :
+    service.Selects world request names reached word ↔
+      HEPullRawApplicability.Reads (service.snapshot world) service.source service.bounds request names word reached := by
+  cases mode : service.execution with
+  | none => simp only [Selects,mode]
+  | some evaluator =>
+    simp only [Selects,mode,evaluator.exact]
+    exact (HEPullRawApplicability.read_exact ..).symm
 
 def CastReads.Read {World : Type} (service : CastReads World) (world : World) (target : ReturnTo)
     (before : Bindings) (names reached : Supply) (word : List HEPullRawCast.Result) : Prop :=
-  HEPullRawCast.Read (service.snapshot world) service.source service.bounds (target.request before) names reached word
+  service.Casts world (target.request before) names reached word
 
 def ReturnTo.requestAt (target : ReturnTo) (before : Bindings) (visible : List String) : HEPullRawCast.Request :=
   { target.request before with scope := visible }
 
 def CastReads.ReadAt {World : Type} (service : CastReads World) (world : World) (target : ReturnTo)
     (visible : List String) (before : Bindings) (names reached : Supply) (word : List HEPullRawCast.Result) : Prop :=
-  HEPullRawCast.Read (service.snapshot world) service.source service.bounds (target.requestAt before visible) names reached word
+  service.Casts world (target.requestAt before visible) names reached word
 
 theorem CastReads.readAt_static {World : Type} (service : CastReads World) (world : World) (target : ReturnTo)
     (before : Bindings) (names reached : Supply) (word : List HEPullRawCast.Result) :
@@ -401,5 +444,7 @@ theorem source_of_ordered_cast_returns {ordinary : FramedMachine World (Recursiv
 #print axioms cannot_return_without_a_read
 #print axioms ReturnTo.stops_exact
 #print axioms CastReads.readAt_static
+#print axioms CastReads.casts_exact
+#print axioms CastReads.selects_exact
 
 end Mettapedia.Languages.MeTTa.SpaceTheory.HERawTypedPreparation

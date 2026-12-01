@@ -1,0 +1,26 @@
+{
+  "retrieved": "2026-10-09T00:54:44.187660+02:00",
+  "papers": [
+    {
+      "filename": "Phillips_Tsuchiya_2025_Universal_Mapping_Properties_of_Experience_arXiv_2412.12179v2.pdf",
+      "url": "https://arxiv.org/pdf/2412.12179v2",
+      "status": "retrieved",
+      "bytes": 516549,
+      "sha256": "a0b02984485d3e57ac3d8872075f04bde1c2c84cdb4c3745a2893d6af2391cfa"
+    },
+    {
+      "filename": "Kleiner_Tull_2020_The_Mathematical_Structure_of_Integrated_Information_Theory_arXiv_2002.07655.pdf",
+      "url": "https://arxiv.org/pdf/2002.07655",
+      "status": "retrieved",
+      "bytes": 322866,
+      "sha256": "c2c6e51751280c44d618150f4d8264d54cb0a888d902705de67fb25e400a3571"
+    },
+    {
+      "filename": "Tull_Kleiner_2020_Integrated_Information_in_Process_Theories_arXiv_2002.07654.pdf",
+      "url": "https://arxiv.org/pdf/2002.07654",
+      "status": "retrieved",
+      "bytes": 243202,
+      "sha256": "1b849e94fc70e386eed9256b5ab4ec4d3d7fe799e963ac442f25179d7b502f75"
+    }
+  ]
+}

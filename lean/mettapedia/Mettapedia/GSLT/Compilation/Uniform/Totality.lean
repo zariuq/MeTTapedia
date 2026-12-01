@@ -672,12 +672,16 @@ mutual
   theorem names_eq_freeFvarNames : ∀ p : Pattern, names p = p.freeFvarNames
     | .bvar _ => by simp [names, Pattern.freeFvarNames]
     | .fvar _ => by simp [names, Pattern.freeFvarNames]
-    | .apply _ arguments => by simp only [names, Pattern.freeFvarNames, namesList_eq_flatMap arguments]
+    | .apply _ arguments => by
+        simp only [names, Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap,
+          namesList_eq_flatMap arguments]
     | .lambda _ body => by simp only [names, Pattern.freeFvarNames, names_eq_freeFvarNames body]
     | .multiLambda _ _ body => by simp only [names, Pattern.freeFvarNames, names_eq_freeFvarNames body]
     | .subst body value => by
         simp only [names, Pattern.freeFvarNames, names_eq_freeFvarNames body, names_eq_freeFvarNames value]
-    | .collection _ elements _ => by simp only [names, Pattern.freeFvarNames, namesList_eq_flatMap elements]
+    | .collection _ elements _ => by
+        simp only [names, Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap,
+          namesList_eq_flatMap elements]
 
   theorem namesList_eq_flatMap : ∀ ps : List Pattern, namesList ps = ps.flatMap Pattern.freeFvarNames
     | [] => rfl

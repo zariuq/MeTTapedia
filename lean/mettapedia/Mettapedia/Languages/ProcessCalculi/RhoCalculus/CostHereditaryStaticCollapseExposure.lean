@@ -49,7 +49,7 @@ theorem reify_eq_self_of_freeFvarNames_eq_nil
       simp [Pattern.freeFvarNames] at noFree
   | happly constructor arguments inductionHypothesis =>
       intro noFree
-      simp only [Pattern.freeFvarNames, List.flatMap_eq_nil_iff] at noFree
+      simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.flatMap_eq_nil_iff] at noFree
       simp only [CostStaticAtomEnvironment.reify, Pattern.apply.injEq, true_and]
       exact (List.map_congr_left fun argument membership =>
           inductionHypothesis argument membership
@@ -69,7 +69,7 @@ theorem reify_eq_self_of_freeFvarNames_eq_nil
         replacementInduction noFree.2]
   | hcollection collectionType elements rest inductionHypothesis =>
       intro noFree
-      simp only [Pattern.freeFvarNames, List.append_eq_nil_iff,
+      simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.append_eq_nil_iff,
         List.flatMap_eq_nil_iff] at noFree
       simp only [CostStaticAtomEnvironment.reify, Pattern.collection.injEq,
         true_and, and_true]

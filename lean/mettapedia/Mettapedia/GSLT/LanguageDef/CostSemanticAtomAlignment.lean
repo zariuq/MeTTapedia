@@ -2054,7 +2054,7 @@ theorem reifyWith_reify_eq_reifyWith
       apply inductionHypothesis argument membership
       intro name nameMembership
       apply covered name
-      simp only [Pattern.freeFvarNames, List.mem_flatMap]
+      simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.mem_flatMap]
       exact ⟨argument, membership, nameMembership⟩
   | hlambda binder body inductionHypothesis =>
       simp only [CostStaticAtomEnvironment.reify,
@@ -2093,7 +2093,7 @@ theorem reifyWith_reify_eq_reifyWith
         apply inductionHypothesis element membership
         intro name nameMembership
         apply covered name
-        simp only [Pattern.freeFvarNames, List.mem_append, List.mem_flatMap]
+        simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.mem_append, List.mem_flatMap]
         exact Or.inl ⟨element, membership, nameMembership⟩
       · trivial
 
@@ -2716,7 +2716,7 @@ theorem substituteAt_reifyAtomsWith_eq_restoreAt
       apply inductionHypothesis argument membership
       intro name nameMembership
       apply covered name
-      simp only [Pattern.freeFvarNames, List.mem_flatMap]
+      simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.mem_flatMap]
       exact ⟨argument, membership, nameMembership⟩
   | hlambda binder body inductionHypothesis =>
       simp only [CostStaticAtomKeyCospan.reifyWith,
@@ -2755,7 +2755,7 @@ theorem substituteAt_reifyAtomsWith_eq_restoreAt
       apply inductionHypothesis element membership
       intro name nameMembership
       apply covered name
-      simp only [Pattern.freeFvarNames, List.mem_append, List.mem_flatMap]
+      simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.mem_append, List.mem_flatMap]
       exact Or.inl ⟨element, membership, nameMembership⟩
 
 /-- On an atom-covered frame, the endpoint semantic ordering key is exactly
@@ -2915,7 +2915,7 @@ theorem reifyWith_canonicalizeByDepths_semanticPatternKeyAt
             environment.Covers argument := by
           intro argument argumentMembership name nameMembership
           apply covered name
-          simp only [Pattern.freeFvarNames, List.mem_flatMap]
+          simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.mem_flatMap]
           exact ⟨argument, argumentMembership, nameMembership⟩
         have listFactor :
             (canonicalizeListByDepths
@@ -2985,7 +2985,7 @@ theorem reifyWith_canonicalizeByDepths_semanticPatternKeyAt
             environment.Covers element := by
           intro element elementMembership name nameMembership
           apply covered name
-          simp only [Pattern.freeFvarNames, List.mem_append, List.mem_flatMap]
+          simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.mem_append, List.mem_flatMap]
           exact Or.inl ⟨element, elementMembership, nameMembership⟩
         let endpointKey : Nat -> Nat -> Pattern -> Nat :=
           fun availableDepth _ pattern =>
@@ -3380,7 +3380,7 @@ theorem substituteAt_reifyWith_eq_substituteAt
       apply inductionHypothesis argument membership
       intro name nameMembership
       apply covered name
-      simp only [Pattern.freeFvarNames, List.mem_flatMap]
+      simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.mem_flatMap]
       exact ⟨argument, membership, nameMembership⟩
   | hlambda binder body inductionHypothesis =>
       simp only [CostStaticAtomKeyCospan.reifyWith,
@@ -3419,7 +3419,7 @@ theorem substituteAt_reifyWith_eq_substituteAt
       apply inductionHypothesis element membership
       intro name nameMembership
       apply covered name
-      simp only [Pattern.freeFvarNames, List.mem_append, List.mem_flatMap]
+      simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.mem_append, List.mem_flatMap]
       exact Or.inl ⟨element, membership, nameMembership⟩
 
 /-- Left-leg specialization of the common restoration factorization. -/

@@ -1,0 +1,26 @@
+{
+  "Mettapedia.Cybernetics.ReflexiveValence": {
+    "forbidden_tokens": []
+  },
+  "Mettapedia.Cybernetics.FeedbackDynamics": {
+    "forbidden_tokens": []
+  },
+  "Mettapedia.Cybernetics.ReflexiveValenceDynamics": {
+    "forbidden_tokens": []
+  },
+  "Mettapedia.Cybernetics.IntentionCoherence": {
+    "forbidden_tokens": []
+  },
+  "Mettapedia.Ethics.RecipientCenteredCare": {
+    "forbidden_tokens": []
+  },
+  "Mettapedia.Ethics.CareScopeDynamics": {
+    "forbidden_tokens": []
+  },
+  "Mettapedia.CognitiveArchitecture.Consciousness.Valence": {
+    "forbidden_tokens": []
+  },
+  "Mettapedia.CognitiveArchitecture.Consciousness.TraceAndImplementation": {
+    "forbidden_tokens": []
+  }
+}

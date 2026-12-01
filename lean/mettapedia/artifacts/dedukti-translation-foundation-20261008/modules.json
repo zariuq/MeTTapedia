@@ -1,0 +1,7 @@
+[
+  "Mettapedia.GSLT.Dedukti.Interpretation",
+  "Mettapedia.GSLT.Dedukti.TypingSubstitution",
+  "Mettapedia.GSLT.LanguageDef.ModuleAlgebra.ClosedTermGluing",
+  "Mettapedia.GSLT.LanguageDef.ModuleAlgebra.DeduktiTranslationControls",
+  "Mettapedia.GSLT.LanguageDef.ModuleAlgebra.UpstreamTheoryQuotation"
+]

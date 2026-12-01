@@ -33,14 +33,16 @@ theorem freeFvarNames_erase (pattern : Pattern) :
   | hbvar index => simp [Pattern.eraseBinderMetadata, Pattern.freeFvarNames]
   | hfvar name => simp [Pattern.eraseBinderMetadata, Pattern.freeFvarNames]
   | happly label arguments ih =>
-    simp only [Pattern.eraseBinderMetadata, Pattern.freeFvarNames, List.flatMap_map]
+    simp only [Pattern.eraseBinderMetadata, Pattern.eraseBinderMetadataList_eq_map, Pattern.freeFvarNames,
+      Pattern.freeFvarNamesList_eq_flatMap, List.flatMap_map]
     exact List.flatMap_congr ih
   | hlambda binder body ih => simpa [Pattern.eraseBinderMetadata, Pattern.freeFvarNames] using ih
   | hmultiLambda arity binders body ih => simpa [Pattern.eraseBinderMetadata, Pattern.freeFvarNames] using ih
   | hsubst body replacement bodyIH replacementIH =>
     simp [Pattern.eraseBinderMetadata, Pattern.freeFvarNames, bodyIH, replacementIH]
   | hcollection kind elements rest ih =>
-    simp only [Pattern.eraseBinderMetadata, Pattern.freeFvarNames, List.flatMap_map]
+    simp only [Pattern.eraseBinderMetadata, Pattern.eraseBinderMetadataList_eq_map, Pattern.freeFvarNames,
+      Pattern.freeFvarNamesList_eq_flatMap, List.flatMap_map]
     rw [List.flatMap_congr ih]
 
 /-- An equation job as MeTTa data: `(EquationJob position rule spec site)`. -/

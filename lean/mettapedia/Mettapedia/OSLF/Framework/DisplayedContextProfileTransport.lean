@@ -28,14 +28,14 @@ theorem mapPattern_preserves_freeFvarNames
   | hfvar => rfl
   | happly constructor arguments inductionHypothesis =>
       simp only [mapPattern, mapPatternList_eq_map,
-        Pattern.freeFvarNames, List.flatMap_map]
+        Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.flatMap_map]
       exact List.flatMap_congr inductionHypothesis
   | hlambda => simp_all [mapPattern, Pattern.freeFvarNames]
   | hmultiLambda => simp_all [mapPattern, Pattern.freeFvarNames]
   | hsubst => simp_all [mapPattern, Pattern.freeFvarNames]
   | hcollection collectionType elements rest inductionHypothesis =>
       simp only [mapPattern, mapPatternList_eq_map,
-        Pattern.freeFvarNames, List.flatMap_map]
+        Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.flatMap_map]
       rw [List.flatMap_congr inductionHypothesis]
 
 /-- Structural context mapping preserves the fixed-frame variable support

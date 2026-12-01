@@ -1,0 +1,19 @@
+{
+  "modules": [
+    "Mettapedia.CognitiveArchitecture.Agent.WellbeingAssessment",
+    "Mettapedia.CognitiveArchitecture.Consciousness.InterpretationAssessment",
+    "Mettapedia.CognitiveArchitecture.Consciousness.AssessmentEvidence",
+    "Mettapedia.CognitiveArchitecture.Consciousness.AppraisalTrajectory",
+    "Mettapedia.CognitiveArchitecture.Consciousness.WorkspaceAssessment"
+  ],
+  "targets": [
+    "Mettapedia.CognitiveArchitecture.Agent.WellbeingAssessment",
+    "Mettapedia.CognitiveArchitecture.Consciousness.InterpretationAssessment",
+    "Mettapedia.CognitiveArchitecture.Consciousness.AssessmentEvidence",
+    "Mettapedia.CognitiveArchitecture.Consciousness.AppraisalTrajectory",
+    "Mettapedia.CognitiveArchitecture.Consciousness.WorkspaceAssessment",
+    "Mettapedia.CognitiveArchitecture.Agent",
+    "Mettapedia.CognitiveArchitecture.Consciousness",
+    "Mettapedia.CognitiveArchitecture.Main"
+  ]
+}

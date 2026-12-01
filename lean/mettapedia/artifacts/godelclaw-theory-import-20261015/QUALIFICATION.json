@@ -1,0 +1,54 @@
+{
+  "status": "qualified",
+  "goal": "Import the complete selected godelclaw theory bundle into canonical MeTTapedia",
+  "source_commit": "57b38e6b7862c90f5a9016922653619ef2d2bfd6",
+  "target_branch": "main",
+  "source_files_added": 35,
+  "production_modules": 26,
+  "explicit_named_theorems_transferred": 391,
+  "kernel_declarations_checked": 1870,
+  "kernel_theorem_declarations_including_generated": 986,
+  "compiler_only_names_recorded_separately": 655,
+  "allowed_axiom_dependencies": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "build_jobs": 10432,
+  "strict_checks": 32,
+  "frozen_local_dependency_modules": 88,
+  "frozen_objects": 176,
+  "source_and_object_freeze_verified": true,
+  "imported_module_warnings": 0,
+  "dependency_warning_occurrences": 909,
+  "dependency_warning_inventory": "DEPENDENCY_WARNINGS.json",
+  "shared_dependencies_identical": 59,
+  "shared_dependencies_comments_only": 3,
+  "code_change_from_pinned_source": "Namespace adaptation only; five files also have comment clarifications.",
+  "all_production_modules_reachable_from_default_root": true,
+  "deferred_theory_files": [],
+  "active_worker_follow_ups": [
+    {
+      "path": "Mettapedia/Languages/MeTTa/PrimeCandidates/DeclarationBased/FirstClassGSLT.lean",
+      "worker": "main:15 CC FM",
+      "worker_evidence": "Read-only pane capture records an active +8/-348 update of FirstClassGSLT.lean.",
+      "category": "formatting follow-up outside the imported theory bundle",
+      "diagnostic": "lean/mettapedia/Mettapedia/Languages/MeTTa/PrimeCandidates/DeclarationBased/FirstClassGSLT.lean:2039: new blank line at EOF.",
+      "disposition": "Left untouched for the active worker; remove the trailing blank line and rerun the owner scoped check.",
+      "blocks_theory_import": false
+    }
+  ],
+  "repository_wide_diff_check_exit_code": 2,
+  "conflict_ledger": "CONFLICT_LEDGER.json",
+  "proof_placeholders_or_custom_axioms": 0,
+  "no_commits_or_pushes": true,
+  "scope_limits": [
+    "Exact mathematical arithmetic, not certified floating point.",
+    "Model contracts do not prove deployed agent conformance or empirical retrieval superiority.",
+    "No consciousness or experienced-wellbeing assignment is established."
+  ],
+  "qualification_notes": [
+    "The first strict attempt lacked audit-module object files; building the audit dependencies resolved it.",
+    "Editorial review changes were followed by a fresh frozen build, all strict checks and a complete kernel audit."
+  ]
+}

@@ -1,6 +1,5 @@
 import Mettapedia.GSLT.LanguageDef.InteractionCut
 import Mettapedia.OSLF.MeTTaIL.BindingAgreement
-import Mettapedia.OSLF.MeTTaIL.SchemaVariables
 
 /-!
 # What a contraction moves
@@ -86,7 +85,7 @@ whose replacement mentions one of the listed variables. -/
 def bindsInto (pattern : Pattern) (name : String) (sources : List String) : Bool :=
   (zippersAt (.fvar name) pattern).any fun context =>
     context.substitutions.any fun replacement =>
-      sources.any fun source => replacement.schemaVariables.contains source
+      sources.any fun source => replacement.freeFvarNames.contains source
 
 /-- The reduction positions above each occurrence of the schema variable. -/
 def locationsAbove (locations : List (String × Nat)) (pattern : Pattern)
@@ -110,8 +109,7 @@ theorem exists_subst_of_bindsInto {pattern : Pattern} {name : String}
     ∃ (outer inner : OneHoleContext) (replacement : Pattern),
       pattern = outer.fill (.subst (inner.fill (.fvar name)) replacement) ∧
         ∃ source ∈ sources, source ∈ replacement.freeFvarNames := by
-  simp only [bindsInto, List.any_eq_true, List.contains_iff_mem,
-    Pattern.schemaVariables_eq_freeFvarNames] at binds
+  simp only [bindsInto, List.any_eq_true, List.contains_iff_mem] at binds
   obtain ⟨context, occurrence, replacement, substituted, source, listed, mentioned⟩ := binds
   have selected := (zippersAt_sound occurrence).fill_eq
   obtain ⟨outer, inner, equation⟩ :=
@@ -222,15 +220,15 @@ namespace InteractionCutPresentation
 does not share. -/
 def environmentVariables {theory : IGSLT} (cut : InteractionCutPresentation theory) :
     List String :=
-  cut.environment.schemaTerm.schemaVariables.filter fun name =>
-    !cut.program.schemaTerm.schemaVariables.contains name
+  cut.environment.schemaTerm.freeFvarNames.filter fun name =>
+    !cut.program.schemaTerm.freeFvarNames.contains name
 
 /-- The variables the program operand brings that the environment operand
 does not share. -/
 def programVariables {theory : IGSLT} (cut : InteractionCutPresentation theory) :
     List String :=
-  cut.program.schemaTerm.schemaVariables.filter fun name =>
-    !cut.environment.schemaTerm.schemaVariables.contains name
+  cut.program.schemaTerm.freeFvarNames.filter fun name =>
+    !cut.environment.schemaTerm.freeFvarNames.contains name
 
 /-- The contraction of a cut, as authored: the two sides of the selected
 interaction rewrite and the two continuation variables the cut names. -/

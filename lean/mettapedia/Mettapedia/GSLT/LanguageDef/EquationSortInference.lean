@@ -1,5 +1,4 @@
 import Mettapedia.GSLT.LanguageDef.SortedStep
-import Mettapedia.OSLF.MeTTaIL.SchemaVariables
 
 /-!
 # The positions of an equation's variables
@@ -244,7 +243,7 @@ inductive SortInferenceError where
 
 /-- The variables of an equation's sides, each once, in order of first occurrence. -/
 def sideVariables (equation : Equation) : List String :=
-  (equation.left.schemaVariables ++ equation.right.schemaVariables).eraseDups
+  (equation.left.freeFvarNames ++ equation.right.freeFvarNames).eraseDups
 
 /-- The sort the first occurrence of a name gives it. -/
 def firstSort (found : List Occurrence) (name : String) : Option TypeExpr :=
@@ -264,7 +263,7 @@ theorem ofList_append (first second : List (String × TypeExpr)) (name : String)
       · simp [FreeTypeContext.ofList, same, inductionHypothesis]
 
 theorem mem_sideVariables {equation : Equation} {name : String} :
-    name ∈ sideVariables equation ↔ name ∈ equation.left.schemaVariables ++ equation.right.schemaVariables :=
+    name ∈ sideVariables equation ↔ name ∈ equation.left.freeFvarNames ++ equation.right.freeFvarNames :=
   List.mem_eraseDups
 
 /-! ## The candidates hold every typing's sort -/
@@ -432,30 +431,30 @@ mutual
       ∀ {bound : List TypeExpr} {pattern : Pattern} {type : TypeExpr},
         ScopedHasType language metaContext bound pattern type →
         noExplicitSubst pattern = true →
-        Recorded metaContext (occurrences language bound type pattern) pattern.schemaVariables
-    | _, _, _, .bvar _, _ => ⟨by simp [occurrences], by simp [Pattern.schemaVariables]⟩
+        Recorded metaContext (occurrences language bound type pattern) pattern.freeFvarNames
+    | _, _, _, .bvar _, _ => ⟨by simp [occurrences], by simp [Pattern.freeFvarNames]⟩
     | bound, .fvar name, type, .fvar lookup, _ => by
         refine ⟨fun occurrence member => ?_, fun other member => ?_⟩
         · simp only [occurrences, List.mem_singleton] at member
           subst member
           exact lookup
-        · simp only [Pattern.schemaVariables, List.mem_singleton] at member
+        · simp only [Pattern.freeFvarNames, List.mem_singleton] at member
           subst member
           simp [occurrences]
     | _, _, _, .constructor member _ arguments, plain => by
         simp only [noExplicitSubst] at plain
-        simp only [occurrences, constructorRule?_eq valid member, Pattern.schemaVariables]
+        simp only [occurrences, constructorRule?_eq valid member, Pattern.freeFvarNames]
         exact argumentOccurrences_recorded valid choice arguments plain
     | _, _, _, .lambda body, plain => by
         simp only [noExplicitSubst] at plain
-        simpa only [occurrences, Pattern.schemaVariables] using occurrences_recorded valid choice body plain
+        simpa only [occurrences, Pattern.freeFvarNames] using occurrences_recorded valid choice body plain
     | _, _, _, .multiLambda body, plain => by
         simp only [noExplicitSubst] at plain
-        simpa only [occurrences, Pattern.schemaVariables] using occurrences_recorded valid choice body plain
+        simpa only [occurrences, Pattern.freeFvarNames] using occurrences_recorded valid choice body plain
     | _, _, _, .subst _ _, plain => by simp [noExplicitSubst] at plain
     | bound, _, _, @ScopedHasType.collection _ _ _ kind _ rest _ elements restTyped, plain => by
         simp only [noExplicitSubst] at plain
-        simp only [occurrences, collectionSort?_collection, Pattern.schemaVariables]
+        simp only [occurrences, collectionSort?_collection, Pattern.freeFvarNames]
         refine (elementOccurrences_recorded valid choice elements plain).append ⟨fun occurrence member => ?_,
           fun name member => ?_⟩
         · cases rest with
@@ -468,7 +467,7 @@ mutual
     | bound, _, _, @ScopedHasType.collectionConstructor _ _ _ rule _ kind _ rest _ member shape elements restTyped,
         plain => by
         simp only [noExplicitSubst] at plain
-        simp only [occurrences, collectionSort?_eq choice member shape, Pattern.schemaVariables]
+        simp only [occurrences, collectionSort?_eq choice member shape, Pattern.freeFvarNames]
         refine (elementOccurrences_recorded valid choice elements plain).append ⟨fun occurrence member => ?_,
           fun name member => ?_⟩
         · cases rest with
@@ -485,11 +484,11 @@ mutual
         ScopedArgumentsHaveTypes language metaContext bound arguments parameters →
         allNoExplicitSubst arguments = true →
         Recorded metaContext (argumentOccurrences language bound arguments parameters)
-          (Pattern.schemaVariablesList arguments)
-    | _, _, _, .nil, _ => ⟨by simp [argumentOccurrences], by simp [Pattern.schemaVariablesList]⟩
+          (Pattern.freeFvarNamesList arguments)
+    | _, _, _, .nil, _ => ⟨by simp [argumentOccurrences], by simp [Pattern.freeFvarNamesList]⟩
     | _, _, _, .cons _ expected argument arguments, plain => by
         simp only [allNoExplicitSubst, Bool.and_eq_true] at plain
-        simp only [argumentOccurrences, expected, Pattern.schemaVariablesList]
+        simp only [argumentOccurrences, expected, Pattern.freeFvarNamesList]
         exact (occurrences_recorded valid choice argument plain.1).append
           (argumentOccurrences_recorded valid choice arguments plain.2)
 
@@ -499,11 +498,11 @@ mutual
         ScopedElementsHaveType language metaContext bound elements element →
         allNoExplicitSubst elements = true →
         Recorded metaContext (elementOccurrences language bound element elements)
-          (Pattern.schemaVariablesList elements)
-    | _, _, _, .nil _ _, _ => ⟨by simp [elementOccurrences], by simp [Pattern.schemaVariablesList]⟩
+          (Pattern.freeFvarNamesList elements)
+    | _, _, _, .nil _ _, _ => ⟨by simp [elementOccurrences], by simp [Pattern.freeFvarNamesList]⟩
     | _, _, _, .cons first others, plain => by
         simp only [allNoExplicitSubst, Bool.and_eq_true] at plain
-        simp only [elementOccurrences, Pattern.schemaVariablesList]
+        simp only [elementOccurrences, Pattern.freeFvarNamesList]
         exact (occurrences_recorded valid choice first plain.1).append
           (elementOccurrences_recorded valid choice others plain.2)
 end
@@ -514,37 +513,37 @@ mutual
   /-- Every occurrence the descent records is of a variable of the schema. -/
   theorem occurrences_names (language : LanguageDef) :
       ∀ (pattern : Pattern) {bound : List TypeExpr} {expected : TypeExpr},
-        ∀ occurrence ∈ occurrences language bound expected pattern, occurrence.name ∈ pattern.schemaVariables
+        ∀ occurrence ∈ occurrences language bound expected pattern, occurrence.name ∈ pattern.freeFvarNames
     | .bvar _, _, _ => by simp [occurrences]
     | .fvar name, _, _ => by
         intro occurrence member
         simp only [occurrences, List.mem_singleton] at member
         subst member
-        simp [Pattern.schemaVariables]
+        simp [Pattern.freeFvarNames]
     | .apply label arguments, bound, _ => by
         intro occurrence member
         simp only [occurrences] at member
         split at member
-        · simpa only [Pattern.schemaVariables] using argumentOccurrences_names language arguments _ occurrence member
+        · simpa only [Pattern.freeFvarNames] using argumentOccurrences_names language arguments _ occurrence member
         · cases member
     | .lambda _ body, bound, expected => by
         intro occurrence member
         simp only [occurrences] at member
         split at member
-        · simpa only [Pattern.schemaVariables] using occurrences_names language body occurrence member
+        · simpa only [Pattern.freeFvarNames] using occurrences_names language body occurrence member
         · cases member
     | .multiLambda _ _ body, bound, expected => by
         intro occurrence member
         simp only [occurrences] at member
         split at member
-        · simpa only [Pattern.schemaVariables] using occurrences_names language body occurrence member
+        · simpa only [Pattern.freeFvarNames] using occurrences_names language body occurrence member
         · cases member
     | .subst _ _, _, _ => by simp [occurrences]
     | .collection kind elements rest, bound, expected => by
         intro occurrence member
         simp only [occurrences] at member
         split at member
-        · simp only [Pattern.schemaVariables, List.mem_append]
+        · simp only [Pattern.freeFvarNames, List.mem_append]
           rcases List.mem_append.mp member with inElements | inRest
           · exact .inl (elementOccurrences_names language elements occurrence inElements)
           · obtain ⟨name, named, rfl⟩ := List.mem_map.mp inRest
@@ -554,13 +553,13 @@ mutual
   theorem argumentOccurrences_names (language : LanguageDef) :
       ∀ (arguments : List Pattern) (parameters : List TermParam) {bound : List TypeExpr},
         ∀ occurrence ∈ argumentOccurrences language bound arguments parameters,
-          occurrence.name ∈ Pattern.schemaVariablesList arguments
+          occurrence.name ∈ Pattern.freeFvarNamesList arguments
     | [], _, _ => by simp [argumentOccurrences]
     | _ :: _, [], _ => by simp [argumentOccurrences]
     | argument :: arguments, parameter :: parameters, bound => by
         intro occurrence member
         simp only [argumentOccurrences, List.mem_append] at member
-        simp only [Pattern.schemaVariablesList, List.mem_append]
+        simp only [Pattern.freeFvarNamesList, List.mem_append]
         rcases member with here | later
         · refine .inl ?_
           split at here
@@ -571,12 +570,12 @@ mutual
   theorem elementOccurrences_names (language : LanguageDef) :
       ∀ (elements : List Pattern) {bound : List TypeExpr} {element : TypeExpr},
         ∀ occurrence ∈ elementOccurrences language bound element elements,
-          occurrence.name ∈ Pattern.schemaVariablesList elements
+          occurrence.name ∈ Pattern.freeFvarNamesList elements
     | [], _, _ => by simp [elementOccurrences]
     | first :: others, bound, element => by
         intro occurrence member
         simp only [elementOccurrences, List.mem_append] at member
-        simp only [Pattern.schemaVariablesList, List.mem_append]
+        simp only [Pattern.freeFvarNamesList, List.mem_append]
         rcases member with here | later
         · exact .inl (occurrences_names language first occurrence here)
         · exact .inr (elementOccurrences_names language others occurrence later)
@@ -765,71 +764,71 @@ mutual
   theorem scopedHasType_congr {language : LanguageDef} {first second : MetaContext} :
       ∀ {bound : List TypeExpr} {pattern : Pattern} {type : TypeExpr},
         ScopedHasType language first bound pattern type →
-        (∀ name ∈ pattern.schemaVariables, ∀ binders, second binders name = first binders name) →
+        (∀ name ∈ pattern.freeFvarNames, ∀ binders, second binders name = first binders name) →
         ScopedHasType language second bound pattern type
     | _, _, _, .bvar lookup, _ => .bvar lookup
     | bound, .fvar name, _, .fvar lookup, agree => .fvar (by
-        rw [agree name (by simp [Pattern.schemaVariables]) bound]
+        rw [agree name (by simp [Pattern.freeFvarNames]) bound]
         exact lookup)
     | _, _, _, .constructor member notBare arguments, agree =>
         .constructor member notBare (scopedArgumentsHaveTypes_congr arguments (by
-          simpa only [Pattern.schemaVariables] using agree))
+          simpa only [Pattern.freeFvarNames] using agree))
     | _, _, _, .lambda body, agree =>
-        .lambda (scopedHasType_congr body (by simpa only [Pattern.schemaVariables] using agree))
+        .lambda (scopedHasType_congr body (by simpa only [Pattern.freeFvarNames] using agree))
     | _, _, _, .multiLambda body, agree =>
-        .multiLambda (scopedHasType_congr body (by simpa only [Pattern.schemaVariables] using agree))
+        .multiLambda (scopedHasType_congr body (by simpa only [Pattern.freeFvarNames] using agree))
     | _, _, _, .subst body replacement, agree =>
         .subst (scopedHasType_congr body fun name member => agree name (by
-            simp only [Pattern.schemaVariables, List.mem_append]
+            simp only [Pattern.freeFvarNames, List.mem_append]
             exact .inl member))
           (scopedHasType_congr replacement fun name member => agree name (by
-            simp only [Pattern.schemaVariables, List.mem_append]
+            simp only [Pattern.freeFvarNames, List.mem_append]
             exact .inr member))
     | _, _, _, .collection elements rest, agree =>
         .collection
           (scopedElementsHaveType_congr elements fun name member => agree name (by
-            simp only [Pattern.schemaVariables, List.mem_append]
+            simp only [Pattern.freeFvarNames, List.mem_append]
             exact .inl member))
           (scopedRestHasType_congr (fun name member => agree name (by
-            simp only [Pattern.schemaVariables, List.mem_append]
+            simp only [Pattern.freeFvarNames, List.mem_append]
             exact .inr member)) rest)
     | _, _, _, .collectionConstructor member shape elements rest, agree =>
         .collectionConstructor member shape
           (scopedElementsHaveType_congr elements fun name member => agree name (by
-            simp only [Pattern.schemaVariables, List.mem_append]
+            simp only [Pattern.freeFvarNames, List.mem_append]
             exact .inl member))
           (scopedRestHasType_congr (fun name member => agree name (by
-            simp only [Pattern.schemaVariables, List.mem_append]
+            simp only [Pattern.freeFvarNames, List.mem_append]
             exact .inr member)) rest)
 
   theorem scopedArgumentsHaveTypes_congr {language : LanguageDef} {first second : MetaContext} :
       ∀ {bound : List TypeExpr} {arguments : List Pattern} {parameters : List TermParam},
         ScopedArgumentsHaveTypes language first bound arguments parameters →
-        (∀ name ∈ Pattern.schemaVariablesList arguments, ∀ binders, second binders name = first binders name) →
+        (∀ name ∈ Pattern.freeFvarNamesList arguments, ∀ binders, second binders name = first binders name) →
         ScopedArgumentsHaveTypes language second bound arguments parameters
     | _, _, _, .nil, _ => .nil
     | _, _, _, .cons represented expected argument arguments, agree =>
         .cons represented expected
           (scopedHasType_congr argument fun name member => agree name (by
-            simp only [Pattern.schemaVariablesList, List.mem_append]
+            simp only [Pattern.freeFvarNamesList, List.mem_append]
             exact .inl member))
           (scopedArgumentsHaveTypes_congr arguments fun name member => agree name (by
-            simp only [Pattern.schemaVariablesList, List.mem_append]
+            simp only [Pattern.freeFvarNamesList, List.mem_append]
             exact .inr member))
 
   theorem scopedElementsHaveType_congr {language : LanguageDef} {first second : MetaContext} :
       ∀ {bound : List TypeExpr} {elements : List Pattern} {element : TypeExpr},
         ScopedElementsHaveType language first bound elements element →
-        (∀ name ∈ Pattern.schemaVariablesList elements, ∀ binders, second binders name = first binders name) →
+        (∀ name ∈ Pattern.freeFvarNamesList elements, ∀ binders, second binders name = first binders name) →
         ScopedElementsHaveType language second bound elements element
     | _, _, _, .nil bound element, _ => .nil bound element
     | _, _, _, .cons head tail, agree =>
         .cons
           (scopedHasType_congr head fun name member => agree name (by
-            simp only [Pattern.schemaVariablesList, List.mem_append]
+            simp only [Pattern.freeFvarNamesList, List.mem_append]
             exact .inl member))
           (scopedElementsHaveType_congr tail fun name member => agree name (by
-            simp only [Pattern.schemaVariablesList, List.mem_append]
+            simp only [Pattern.freeFvarNamesList, List.mem_append]
             exact .inr member))
 end
 

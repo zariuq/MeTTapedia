@@ -64,11 +64,6 @@ open DemandRules (premiseRelations stepRelation)
 open EquationRules (clausesOf clausesOf_spec)
 open scoped Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
 
-private instance : DecidableEq LanguageDef := fun first second => by
-  cases first
-  cases second
-  exact decidable_of_iff' _ (Iff.of_eq (LanguageDef.mk.injEq _ _ _ _ _ _ _ _ _ _))
-
 theorem exists_of_isOk {ε α : Type} {r : Except ε α} (ok : r.isOk = true) : ∃ value, r = .ok value := by
   cases r with
   | ok value => exact ⟨value, rfl⟩

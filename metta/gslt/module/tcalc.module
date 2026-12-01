@@ -1,3 +1,5 @@
+import "TcalcCatalogue.module" as catalogue
+
 {- tcalc is a moving target. The name covers a family, a web, of transform steps that differ in a few
    choices: the store, how many matches one firing commits, whether guards are asked before or after a
    firing's own tells, where the rules live, and one store or several worlds. This module gives the
@@ -65,6 +67,7 @@ Module Tcalc {
       StateData . configuration:TcConfiguration |- "(" "state" configuration ")" : State;
     }
   }
+  Theory Catalogue() { catalogue.Catalogue() }
   Theory OccurrenceFirings(data: Syntax) {
     Firings() \/ data
     Terms {

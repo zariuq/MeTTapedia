@@ -628,8 +628,23 @@ theorem unwrapLanguage_elaborate {library : List (String × Module)} {module : M
           cases applied : applyTheory library module path arguments with
           | error failure => simp [entry, applied, bind, Except.bind] at logic
           | ok result =>
-              simp only [entry, applied, bind, Except.bind] at logic
-              exact unwrapLanguage_inferSorts logic (unwrapLanguage_represent _ _)
+              simp only [entry, applied, bind, Except.bind, elaborateValue] at logic
+              cases sorted : inferSorts (represent result.1 result.2) with
+              | error failure => simp [sorted, Except.map] at logic
+              | ok sortedTotal =>
+                  simp only [sorted, Except.map, Except.ok.injEq] at logic
+                  subst logic
+                  have fixed := unwrapLanguage_inferSorts sorted (unwrapLanguage_represent _ _)
+                  have rules : sortedTotal.1.rewrites.map (unwrapRule (bareLabels sortedTotal.1)) =
+                      sortedTotal.1.rewrites := by
+                    simpa only [unwrapLanguage] using congrArg LanguageDef.rewrites fixed
+                  have equations : sortedTotal.1.equations.map (unwrapEquation (bareLabels sortedTotal.1)) =
+                      sortedTotal.1.equations := by
+                    simpa only [unwrapLanguage] using congrArg LanguageDef.equations fixed
+                  obtain ⟨rules, equations⟩ :=
+                    Mettapedia.OSLF.MeTTaIL.CoreReduction.withReadDeclarations_rows (fun _ _ => rfl) (fun _ _ => rfl)
+                      rules equations
+                  exact unwrapLanguage_eq_self rules equations
 
 /-! ## Unwrapped patterns are typed where the applied spelling is -/
 

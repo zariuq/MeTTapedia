@@ -1,0 +1,37 @@
+[
+  {
+    "module": "Mettapedia.CategoryTheory.PartialSections",
+    "lines": 420,
+    "named_theorems": 34,
+    "source_declarations": 55,
+    "forbidden": []
+  },
+  {
+    "module": "Mettapedia.Logic.Propositions.ComponentBases",
+    "lines": 206,
+    "named_theorems": 16,
+    "source_declarations": 25,
+    "forbidden": []
+  },
+  {
+    "module": "Mettapedia.CognitiveArchitecture.Consciousness.PhenomenalContent",
+    "lines": 776,
+    "named_theorems": 61,
+    "source_declarations": 114,
+    "forbidden": []
+  },
+  {
+    "module": "Mettapedia.CognitiveArchitecture.Consciousness.PhenomenalRealization",
+    "lines": 364,
+    "named_theorems": 21,
+    "source_declarations": 38,
+    "forbidden": []
+  },
+  {
+    "module": "Mettapedia.CognitiveArchitecture.Consciousness.PhenomenalScrutability",
+    "lines": 605,
+    "named_theorems": 40,
+    "source_declarations": 69,
+    "forbidden": []
+  }
+]

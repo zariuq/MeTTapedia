@@ -1,0 +1,59 @@
+-- Lean: GSLT vertex for surface Lean 4 declarations and expressions (distinct from LeanExport).
+--
+-- Models surface-level Lean 4 constructs that do NOT exist in lean4export kernel terms:
+--   * named constant references (`lsx.const nm`) prior to kernel type/level elaboration
+--   * inductive ADT declarations (`ld.data`) and constructors (`lctor.mk`)
+--   * pattern-matching function equations (`lpe.eq`)
+--   * termination classification (`lrec.nonrec` / `lrec.structural` -> transparent `def`;
+--     `lrec.general` -> `partial def`)
+--
+-- Lowering from surface `Lean` to kernel-level `LeanExport` is an explicit directed arrow
+-- (`LeanToLeanExport.module : Lean ──▶ LeanExport`).
+import "KernelPrim.module" as prim
+
+Module Lean {
+  Theory Syntax(p: prim.Prim) {
+    p
+    Types {
+      LSNat; LSExpr; LSExprs;
+      LRecKind; LPatEq; LPatEqs; LCtor; LCtors; LDecl; LDecls;
+    }
+    Terms {
+      -- arbitrary-precision decimal natural literals
+      "lsn.small". k:Nat |- "lsn.small" k : LSNat;
+      "lsn.digit". q:LSNat, d:Nat |- "lsn.digit" q d : LSNat;
+
+      -- surface Lean 4 expressions and types
+      "lsx.bvar". i:Nat |- "lsx.bvar" i : LSExpr;
+      "lsx.fvar". k:Nat |- "lsx.fvar" k : LSExpr;
+      "lsx.const". nm:Name |- "lsx.const" nm : LSExpr;
+      "lsx.app". f:LSExpr, a:LSExpr |- "lsx.app" f a : LSExpr;
+      "lsx.lam". ty:LSExpr, b:LSExpr |- "lsx.lam" ty b : LSExpr;
+      "lsx.pi". a:LSExpr, b:LSExpr |- "lsx.pi" a b : LSExpr;
+      "lsx.let". ty:LSExpr, v:LSExpr, b:LSExpr |- "lsx.let" ty v b : LSExpr;
+      "lsx.nat". n:LSNat |- "lsx.nat" n : LSExpr;
+      "lsx.str". s:Name |- "lsx.str" s : LSExpr;
+      "lsxs.nil". |- "lsxs.nil" : LSExprs;
+      "lsxs.cons". e:LSExpr, rest:LSExprs |- "lsxs.cons" e rest : LSExprs;
+
+      -- surface Lean 4 top-level declarations (inductive ADTs & pattern-equation defs)
+      "lrec.nonrec". |- "lrec.nonrec" : LRecKind;
+      "lrec.structural". |- "lrec.structural" : LRecKind;
+      "lrec.general". |- "lrec.general" : LRecKind;
+      "lpe.eq". pats:LSExprs, rhs:LSExpr |- "lpe.eq" pats rhs : LPatEq;
+      "lpes.nil". |- "lpes.nil" : LPatEqs;
+      "lpes.cons". eq:LPatEq, rest:LPatEqs |- "lpes.cons" eq rest : LPatEqs;
+      "lctor.mk". nm:Name, fields:LSExprs |- "lctor.mk" nm fields : LCtor;
+      "lctors.nil". |- "lctors.nil" : LCtors;
+      "lctors.cons". c:LCtor, rest:LCtors |- "lctors.cons" c rest : LCtors;
+      "ld.data". nm:Name, ctors:LCtors |- "ld.data" nm ctors : LDecl;
+      "ld.def". nm:Name, rk:LRecKind, ty:LSExpr, eqs:LPatEqs |- "ld.def" nm rk ty eqs : LDecl;
+      "lds.nil". |- "lds.nil" : LDecls;
+      "lds.cons". d:LDecl, rest:LDecls |- "lds.cons" d rest : LDecls;
+    }
+  }
+  Theory Standalone() {
+    Syntax(prim.Prim())
+  }
+  theory Standalone()
+}

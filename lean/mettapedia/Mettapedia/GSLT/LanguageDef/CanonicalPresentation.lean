@@ -101,11 +101,11 @@ mutual
     | .subst _ _, free => by simp [binderFree] at free
 
   theorem Pattern.eraseBinderMetadataList_of_binderFree : ∀ {patterns : List Pattern}, binderFreeList patterns = true →
-      patterns.map Pattern.eraseBinderMetadata = patterns
+      Pattern.eraseBinderMetadataList patterns = patterns
     | [], _ => rfl
     | pattern :: patterns, free => by
         simp only [binderFreeList, Bool.and_eq_true] at free
-        simp only [List.map_cons, Pattern.eraseBinderMetadata_of_binderFree free.1,
+        simp only [Pattern.eraseBinderMetadataList, Pattern.eraseBinderMetadata_of_binderFree free.1,
           Pattern.eraseBinderMetadataList_of_binderFree free.2]
 end
 

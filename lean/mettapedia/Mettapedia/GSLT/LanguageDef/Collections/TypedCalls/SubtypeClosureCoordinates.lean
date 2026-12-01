@@ -96,12 +96,20 @@ theorem repeatsAncestor_rename (alpha : Atom → Atom → Bool) (equivariant : A
           simp only [Option.map_some, renameEntry, equivariant names]
           cases entry.parent <;> simp only [ih]
 
+theorem accept_rename_using (comparison : Comparisons)
+    (literal : AlphaEquivariant comparison.literal) (ancestor : AlphaEquivariant comparison.ancestor)
+    (names : Equiv.Perm String) (state : State) (parent : Nat) (type_ : Atom) :
+    accept comparison (renameState names state) parent (renameAtom names type_) =
+      accept comparison state parent type_ := by
+  simp only [accept, renameState, List.any_map, Function.comp_def, renameEntry,
+    literal names, List.length_map, repeatsAncestor_rename comparison.ancestor ancestor]
+
 theorem accept_rename (alpha : Atom → Atom → Bool) (equivariant : AlphaEquivariant alpha)
     (names : Equiv.Perm String) (state : State) (parent : Nat) (type_ : Atom) :
-    accept alpha (renameState names state) parent (renameAtom names type_) = accept alpha state parent type_ := by
-  simp only [accept, renameState, List.any_map, Function.comp_def, renameEntry,
-    TypeNormalizationNames.equality_equivariant names, List.length_map,
-    repeatsAncestor_rename alpha equivariant]
+    accept (.structural alpha) (renameState names state) parent (renameAtom names type_) =
+      accept (.structural alpha) state parent type_ :=
+  accept_rename_using (.structural alpha) TypeNormalizationNames.equality_equivariant equivariant
+    names state parent type_
 
 def attachParent (parent : Nat) (types : List Atom) : List Entry :=
   types.map fun type_ => ⟨type_, some parent, false⟩
@@ -121,8 +129,8 @@ theorem filtered_names (parent : Nat) (types : List Atom) (keep : Atom → Bool)
 theorem accepted_rename (alpha : Atom → Atom → Bool) (equivariant : AlphaEquivariant alpha)
     (names : Equiv.Perm String) (state : State) (parent : Nat) (types : List Atom) :
     attachParent parent ((types.map (renameAtom names)).filter
-      (accept alpha (renameState names state) parent)) =
-      (attachParent parent (types.filter (accept alpha state parent))).map (renameEntry names) := by
+      (accept (.structural alpha) (renameState names state) parent)) =
+      (attachParent parent (types.filter (accept (.structural alpha) state parent))).map (renameEntry names) := by
   simp only [List.filter_map, Function.comp_def, accept_rename alpha equivariant]
   simp [attachParent, List.map_map, renameEntry]
 
@@ -149,11 +157,11 @@ theorem accepted_related (alpha : Atom → Atom → Bool) (equivariant : AlphaEq
     (covered : entryNames before.known ⊆ live) (parent : Nat)
     (first second : List Atom × Supply) (related : TypeReadWorlds.ResultRelated previous live first second) :
     EntriesRelated previous live
-      (attachParent parent (first.1.filter (accept alpha before parent)), first.2)
-      (attachParent parent (second.1.filter (accept alpha (renameState previous before) parent)), second.2) := by
+      (attachParent parent (first.1.filter (accept (.structural alpha) before parent)), first.2)
+      (attachParent parent (second.1.filter (accept (.structural alpha) (renameState previous before) parent)), second.2) := by
   obtain ⟨next, agrees, carried, firstProtected, secondProtected⟩ := related
   have fixed := state_rename_agrees next previous live agrees before covered
-  have acceptedNames := filtered_names parent first.1 (accept alpha before parent)
+  have acceptedNames := filtered_names parent first.1 (accept (.structural alpha) before parent)
   refine ⟨next, agrees, ?_, ?_, ?_⟩
   · rw [carried, ← fixed]
     exact accepted_rename alpha equivariant next before parent first.1

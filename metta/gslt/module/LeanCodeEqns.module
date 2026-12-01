@@ -1,0 +1,93 @@
+-- LeanCodeEqns: canonical GSLT vertex for erased Lean code equations with proved theorem receipts,
+-- mirroring Mettapedia/Languages/Lean/CodeEquations/Erased.lean.
+--
+-- Every EBranch carries its proved Lean equality theorem receipt (EReceipt: erc.thm(name) or
+-- erc.none). Translation arrows (e.g. LeanCodeEqnsToMeTTa) refuse any equation lacking a theorem
+-- receipt, keeping forward Lean -> MeTTa extraction strictly equation-theorem backed rather than
+-- unfolding raw kernel recursors.
+import "KernelPrim.module" as prim
+
+Module LeanCodeEqns {
+  Theory IR(p: prim.Prim) {
+    p
+    Types {
+      ENats; EPrim; EPat; EPats; ETerm; ETerms;
+      EReceipt; EBranch; EBranches; EFunction; EProg;
+    }
+    Terms {
+      "ens.nil". |- "ens.nil" : ENats;
+      "ens.cons". v:Nat, rest:ENats |- "ens.cons" v rest : ENats;
+      -- pinned Lean arithmetic / boolean primitives (prelude.metta)
+      "epr.add". |- "epr.add" : EPrim;
+      "epr.sub". |- "epr.sub" : EPrim;
+      "epr.mul". |- "epr.mul" : EPrim;
+      "epr.eq". |- "epr.eq" : EPrim;
+      "epr.lt". |- "epr.lt" : EPrim;
+      "epr.le". |- "epr.le" : EPrim;
+      "epr.and". |- "epr.and" : EPrim;
+      "epr.or". |- "epr.or" : EPrim;
+      "epr.not". |- "epr.not" : EPrim;
+
+      -- erased patterns (CodeEquations.EPat)
+      "ep.var". v:Nat |- "ep.var" v : EPat;
+      "ep.wild". |- "ep.wild" : EPat;
+      "ep.nat". n:Nat |- "ep.nat" n : EPat;
+      "ep.succ". k:Nat, inner:EPat |- "ep.succ" k inner : EPat;
+      "ep.ctor". nm:Name, args:EPats |- "ep.ctor" nm args : EPat;
+      "eps.nil". |- "eps.nil" : EPats;
+      "eps.cons". x:EPat, xs:EPats |- "eps.cons" x xs : EPats;
+
+      -- erased terms (CodeEquations.ETerm)
+      "et.var". v:Nat |- "et.var" v : ETerm;
+      "et.nat". n:Nat |- "et.nat" n : ETerm;
+      "et.str". s:Name |- "et.str" s : ETerm;
+      "et.bool". b:Bool |- "et.bool" b : ETerm;
+      "et.erased". |- "et.erased" : ETerm;
+      "et.app". hd:Name, nullary:Bool, args:ETerms |- "et.app" hd nullary args : ETerm;
+      "et.apv". fn:ETerm, args:ETerms |- "et.apv" fn args : ETerm;
+      "et.lam". v:Nat, body:ETerm |- "et.lam" v body : ETerm;
+      "et.mlam". vs:ENats, body:ETerm |- "et.mlam" vs body : ETerm;
+      "et.ite". c:ETerm, t:ETerm, e:ETerm |- "et.ite" c t e : ETerm;
+      "et.let". v:Nat, val:ETerm, body:ETerm |- "et.let" v val body : ETerm;
+      "et.prim". op:EPrim, args:ETerms |- "et.prim" op args : ETerm;
+      "ets.nil". |- "ets.nil" : ETerms;
+      "ets.cons". x:ETerm, xs:ETerms |- "ets.cons" x xs : ETerms;
+
+      -- proved Lean equation theorem receipt (CodeEquations.EBranch.theorem_)
+      "erc.none". |- "erc.none" : EReceipt;
+      "erc.thm". nm:Name |- "erc.thm" nm : EReceipt;
+
+      -- functions and programs (CodeEquations.EBranch / EFunction)
+      "ebr.mk". pats:EPats, rhs:ETerm, rcpt:EReceipt |- "ebr.mk" pats rhs rcpt : EBranch;
+      "ebrs.nil". |- "ebrs.nil" : EBranches;
+      "ebrs.cons". b:EBranch, bs:EBranches |- "ebrs.cons" b bs : EBranches;
+      "efn.mk". nm:Name, arity:Nat, bs:EBranches |- "efn.mk" nm arity bs : EFunction;
+      "epg.nil". |- "epg.nil" : EProg;
+      "epg.cons". f:EFunction, fs:EProg |- "epg.cons" f fs : EProg;
+
+      -- receipt-checking judgments
+      "lce.name-nonempty". nm:Name |- "lce.name-nonempty" nm : Bool;
+      "lce.receipt-ok". r:EReceipt |- "lce.receipt-ok" r : Bool;
+      "lce.branches-ok". bs:EBranches |- "lce.branches-ok" bs : Bool;
+      "lce.prog-ok". p:EProg |- "lce.prog-ok" p : Bool;
+    }
+    Rewrites {
+      "LCE-NM-NIL". |- "lce.name-nonempty"("nm.nil"()) ~> "bool.f"();
+      "LCE-NM-O". n:Name |- "lce.name-nonempty"("nm.o"(n)) ~> "bool.t"();
+      "LCE-NM-I". n:Name |- "lce.name-nonempty"("nm.i"(n)) ~> "bool.t"();
+
+      "LCE-RCPT-NONE". |- "lce.receipt-ok"("erc.none"()) ~> "bool.f"();
+      "LCE-RCPT-THM". nm:Name, q:Bool | "lce.name-nonempty"(nm) ~> q |- "lce.receipt-ok"("erc.thm"(nm)) ~> q;
+
+      "LCE-BRS-NIL". |- "lce.branches-ok"("ebrs.nil"()) ~> "bool.t"();
+      "LCE-BRS-CONS". ps:EPats, rhs:ETerm, r:EReceipt, rest:EBranches, q1:Bool, q2:Bool, q:Bool | "lce.receipt-ok"(r) ~> q1, "lce.branches-ok"(rest) ~> q2, "bool.and"(q1, q2) ~> q |- "lce.branches-ok"("ebrs.cons"("ebr.mk"(ps, rhs, r), rest)) ~> q;
+
+      "LCE-PROG-NIL". |- "lce.prog-ok"("epg.nil"()) ~> "bool.t"();
+      "LCE-PROG-CONS". nm:Name, ar:Nat, bs:EBranches, rest:EProg, q1:Bool, q2:Bool, q:Bool | "lce.branches-ok"(bs) ~> q1, "lce.prog-ok"(rest) ~> q2, "bool.and"(q1, q2) ~> q |- "lce.prog-ok"("epg.cons"("efn.mk"(nm, ar, bs), rest)) ~> q;
+    }
+  }
+  Theory Standalone() {
+    IR(prim.Prim())
+  }
+  theory Standalone()
+}

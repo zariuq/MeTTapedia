@@ -1,0 +1,1266 @@
+{
+  "status": "pass",
+  "module_count": 155,
+  "unique_kernel_declarations": 12970,
+  "unique_theorems": 8433,
+  "unique_runtime_implementations": 82,
+  "unique_compiler_only_declarations": 4474,
+  "transitive_axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "module_name_coverage": [
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralTypedSites",
+      "kernel": 171,
+      "runtime": 2,
+      "compiler_only": 128,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.GSLT.LanguageDef.GeneralTypedOccurrence",
+      "kernel": 70,
+      "runtime": 0,
+      "compiler_only": 2,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.GSLT.LanguageDef.GeneralTypedOccurrenceCompleteness",
+      "kernel": 2,
+      "runtime": 0,
+      "compiler_only": 0,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.GSLT.LanguageDef.GeneralTypedOccurrenceReplacement",
+      "kernel": 46,
+      "runtime": 1,
+      "compiler_only": 4,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralPremiseProvider",
+      "kernel": 139,
+      "runtime": 1,
+      "compiler_only": 90,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralPremiseWeakening",
+      "kernel": 13,
+      "runtime": 0,
+      "compiler_only": 0,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralScopedMatch",
+      "kernel": 136,
+      "runtime": 0,
+      "compiler_only": 5,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralPremiseSchemaTyping",
+      "kernel": 91,
+      "runtime": 4,
+      "compiler_only": 24,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralPremiseAdmission",
+      "kernel": 87,
+      "runtime": 4,
+      "compiler_only": 60,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralPremiseLocal",
+      "kernel": 36,
+      "runtime": 1,
+      "compiler_only": 7,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchMachine",
+      "kernel": 263,
+      "runtime": 1,
+      "compiler_only": 157,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralPremiseSemantics",
+      "kernel": 230,
+      "runtime": 1,
+      "compiler_only": 103,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralPremiseScheduler",
+      "kernel": 79,
+      "runtime": 1,
+      "compiler_only": 12,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralPremiseFiniteWork",
+      "kernel": 97,
+      "runtime": 4,
+      "compiler_only": 31,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.Framework.GeneralFiniteWorkReadout",
+      "kernel": 47,
+      "runtime": 4,
+      "compiler_only": 12,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.Framework.GeneralFiniteCursorWork",
+      "kernel": 21,
+      "runtime": 1,
+      "compiler_only": 7,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.Framework.GeneralFiniteSaturation",
+      "kernel": 34,
+      "runtime": 0,
+      "compiler_only": 9,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralEquationMeasures",
+      "kernel": 61,
+      "runtime": 2,
+      "compiler_only": 9,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.Framework.GeneralFiniteTermUniverse",
+      "kernel": 166,
+      "runtime": 5,
+      "compiler_only": 71,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralEquationAdmission",
+      "kernel": 79,
+      "runtime": 2,
+      "compiler_only": 20,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralEquationSupport",
+      "kernel": 36,
+      "runtime": 0,
+      "compiler_only": 3,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.Framework.GeneralFiniteTermUniverseSupport",
+      "kernel": 14,
+      "runtime": 0,
+      "compiler_only": 0,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.Framework.GeneralFiniteWorkUniqueness",
+      "kernel": 9,
+      "runtime": 0,
+      "compiler_only": 0,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralRuleBindingInference",
+      "kernel": 99,
+      "runtime": 2,
+      "compiler_only": 50,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralEquationCanonicalSyntax",
+      "kernel": 46,
+      "runtime": 2,
+      "compiler_only": 29,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralTypedSitesGenerator",
+      "kernel": 70,
+      "runtime": 1,
+      "compiler_only": 42,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralExecutionAdmission",
+      "kernel": 294,
+      "runtime": 0,
+      "compiler_only": 233,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralLanguageTyping",
+      "kernel": 12,
+      "runtime": 0,
+      "compiler_only": 0,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralPlanEnvironment",
+      "kernel": 11,
+      "runtime": 0,
+      "compiler_only": 1,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralEquationCanonical",
+      "kernel": 36,
+      "runtime": 0,
+      "compiler_only": 1,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralEquationCaptureDomain",
+      "kernel": 15,
+      "runtime": 0,
+      "compiler_only": 0,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchMeasures",
+      "kernel": 8,
+      "runtime": 0,
+      "compiler_only": 0,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralEquationContexts",
+      "kernel": 14,
+      "runtime": 0,
+      "compiler_only": 0,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralEquationAnnotations",
+      "kernel": 25,
+      "runtime": 0,
+      "compiler_only": 3,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralEquationJobs",
+      "kernel": 86,
+      "runtime": 0,
+      "compiler_only": 64,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralPremiseQueryFrames",
+      "kernel": 190,
+      "runtime": 0,
+      "compiler_only": 60,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralPremiseExecutionFrames",
+      "kernel": 394,
+      "runtime": 0,
+      "compiler_only": 133,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchMachineCorrectness",
+      "kernel": 122,
+      "runtime": 0,
+      "compiler_only": 5,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralPremiseQuery",
+      "kernel": 30,
+      "runtime": 0,
+      "compiler_only": 11,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralPremiseExecution",
+      "kernel": 50,
+      "runtime": 0,
+      "compiler_only": 15,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchMachineTermination",
+      "kernel": 183,
+      "runtime": 5,
+      "compiler_only": 20,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchMachineComparison",
+      "kernel": 7,
+      "runtime": 0,
+      "compiler_only": 0,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchMachineCertified",
+      "kernel": 5,
+      "runtime": 0,
+      "compiler_only": 0,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralEquationJobExecution",
+      "kernel": 168,
+      "runtime": 0,
+      "compiler_only": 66,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralRuleJobs",
+      "kernel": 58,
+      "runtime": 0,
+      "compiler_only": 64,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralRuleJobExecution",
+      "kernel": 115,
+      "runtime": 0,
+      "compiler_only": 51,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceSemantics",
+      "kernel": 70,
+      "runtime": 0,
+      "compiler_only": 57,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceNativeReceipts",
+      "kernel": 19,
+      "runtime": 0,
+      "compiler_only": 17,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceFrontier",
+      "kernel": 381,
+      "runtime": 1,
+      "compiler_only": 104,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralPremiseEventEquality",
+      "kernel": 38,
+      "runtime": 3,
+      "compiler_only": 13,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceReceiptKeys",
+      "kernel": 79,
+      "runtime": 0,
+      "compiler_only": 9,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralEquationReverseBounds",
+      "kernel": 26,
+      "runtime": 0,
+      "compiler_only": 0,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceFiniteCarrier",
+      "kernel": 13,
+      "runtime": 0,
+      "compiler_only": 0,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralPremiseQueryTermination",
+      "kernel": 72,
+      "runtime": 1,
+      "compiler_only": 13,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralPremiseMachineDebt",
+      "kernel": 39,
+      "runtime": 0,
+      "compiler_only": 10,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralEquationJobFiniteWork",
+      "kernel": 202,
+      "runtime": 2,
+      "compiler_only": 11,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralPremiseExecutionTrees",
+      "kernel": 192,
+      "runtime": 3,
+      "compiler_only": 16,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralPremiseExecutionTermination",
+      "kernel": 727,
+      "runtime": 3,
+      "compiler_only": 57,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralEquationJobCertifiedWork",
+      "kernel": 10,
+      "runtime": 0,
+      "compiler_only": 2,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralRuleJobFiniteWork",
+      "kernel": 80,
+      "runtime": 1,
+      "compiler_only": 9,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceDebt",
+      "kernel": 98,
+      "runtime": 0,
+      "compiler_only": 11,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceTermination",
+      "kernel": 43,
+      "runtime": 1,
+      "compiler_only": 7,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceCertificate",
+      "kernel": 42,
+      "runtime": 0,
+      "compiler_only": 46,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralEquationJobReadout",
+      "kernel": 24,
+      "runtime": 0,
+      "compiler_only": 6,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralEquationJobCoverage",
+      "kernel": 24,
+      "runtime": 0,
+      "compiler_only": 7,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralEquationMatcherWork",
+      "kernel": 12,
+      "runtime": 1,
+      "compiler_only": 0,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralPremiseOrder",
+      "kernel": 35,
+      "runtime": 3,
+      "compiler_only": 9,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralPremiseContinuationSemantics",
+      "kernel": 13,
+      "runtime": 1,
+      "compiler_only": 0,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchMachineCursor",
+      "kernel": 13,
+      "runtime": 0,
+      "compiler_only": 0,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralPremiseQueryCorrectness",
+      "kernel": 103,
+      "runtime": 0,
+      "compiler_only": 7,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralPremiseExecutionCoverage",
+      "kernel": 137,
+      "runtime": 0,
+      "compiler_only": 38,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralRuleMatchingHeads",
+      "kernel": 28,
+      "runtime": 0,
+      "compiler_only": 2,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralPremiseOrderedAdmission",
+      "kernel": 50,
+      "runtime": 0,
+      "compiler_only": 4,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralEquationJobSemanticCoverage",
+      "kernel": 8,
+      "runtime": 0,
+      "compiler_only": 1,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralEquationPremiseOrder",
+      "kernel": 12,
+      "runtime": 0,
+      "compiler_only": 0,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralEquationJobArchiveCoverage",
+      "kernel": 13,
+      "runtime": 0,
+      "compiler_only": 2,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralRuleJobCoverage",
+      "kernel": 27,
+      "runtime": 0,
+      "compiler_only": 5,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceCertificateSound",
+      "kernel": 7,
+      "runtime": 0,
+      "compiler_only": 0,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceModalReadouts",
+      "kernel": 17,
+      "runtime": 0,
+      "compiler_only": 6,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralOccurrencePaidReadouts",
+      "kernel": 51,
+      "runtime": 0,
+      "compiler_only": 42,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralPremiseFlow",
+      "kernel": 44,
+      "runtime": 0,
+      "compiler_only": 7,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralPremiseTyping",
+      "kernel": 15,
+      "runtime": 0,
+      "compiler_only": 0,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralPremiseProjectionTotality",
+      "kernel": 27,
+      "runtime": 0,
+      "compiler_only": 4,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralPremiseSchemaProjection",
+      "kernel": 57,
+      "runtime": 2,
+      "compiler_only": 13,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralPremiseCaptureRepresentations",
+      "kernel": 59,
+      "runtime": 1,
+      "compiler_only": 7,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralPremiseStaticAdmission",
+      "kernel": 118,
+      "runtime": 5,
+      "compiler_only": 58,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralPremiseControls",
+      "kernel": 118,
+      "runtime": 0,
+      "compiler_only": 135,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralFamilySnapshotKeys",
+      "kernel": 135,
+      "runtime": 0,
+      "compiler_only": 15,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralGuardedBinderAdmission",
+      "kernel": 411,
+      "runtime": 0,
+      "compiler_only": 97,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralRhoBinding",
+      "kernel": 66,
+      "runtime": 0,
+      "compiler_only": 26,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralFamilyRecognition",
+      "kernel": 21,
+      "runtime": 0,
+      "compiler_only": 17,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralExecutionTotalAdmission",
+      "kernel": 115,
+      "runtime": 0,
+      "compiler_only": 77,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralPremiseStaticFlow",
+      "kernel": 76,
+      "runtime": 0,
+      "compiler_only": 12,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralPremiseSchemaInstantiationTyping",
+      "kernel": 21,
+      "runtime": 0,
+      "compiler_only": 4,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralPremiseQuantifierTotality",
+      "kernel": 12,
+      "runtime": 0,
+      "compiler_only": 1,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralPremiseFinishReadout",
+      "kernel": 7,
+      "runtime": 0,
+      "compiler_only": 0,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralPremiseTotalityReadiness",
+      "kernel": 161,
+      "runtime": 2,
+      "compiler_only": 46,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralPremiseStaticReadiness",
+      "kernel": 15,
+      "runtime": 0,
+      "compiler_only": 2,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralPremiseSchemaInstantiationObjects",
+      "kernel": 9,
+      "runtime": 0,
+      "compiler_only": 0,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralPremiseCanonicalProjection",
+      "kernel": 9,
+      "runtime": 0,
+      "compiler_only": 0,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralPremiseCanonicalCaptures",
+      "kernel": 15,
+      "runtime": 0,
+      "compiler_only": 0,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralPremiseCanonicalFlow",
+      "kernel": 22,
+      "runtime": 0,
+      "compiler_only": 1,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralPremiseStaticContracts",
+      "kernel": 70,
+      "runtime": 0,
+      "compiler_only": 19,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralPremiseQueryTotality",
+      "kernel": 82,
+      "runtime": 0,
+      "compiler_only": 9,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralPremiseResolvedTrees",
+      "kernel": 263,
+      "runtime": 4,
+      "compiler_only": 17,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralPremiseStaticResolution",
+      "kernel": 896,
+      "runtime": 1,
+      "compiler_only": 27,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceStepReadouts",
+      "kernel": 17,
+      "runtime": 0,
+      "compiler_only": 4,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceEquationSourceTyping",
+      "kernel": 39,
+      "runtime": 0,
+      "compiler_only": 4,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceLocalSourceTyping",
+      "kernel": 4,
+      "runtime": 0,
+      "compiler_only": 0,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceEquationArchives",
+      "kernel": 40,
+      "runtime": 0,
+      "compiler_only": 4,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceEquationReadouts",
+      "kernel": 40,
+      "runtime": 0,
+      "compiler_only": 6,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceEquationArchiveCompleteness",
+      "kernel": 16,
+      "runtime": 0,
+      "compiler_only": 2,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceArchiveCoverage",
+      "kernel": 83,
+      "runtime": 0,
+      "compiler_only": 7,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceAdjacencyTracking",
+      "kernel": 31,
+      "runtime": 0,
+      "compiler_only": 4,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceAdjacencyCoverage",
+      "kernel": 24,
+      "runtime": 0,
+      "compiler_only": 4,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceAdmissionState",
+      "kernel": 57,
+      "runtime": 0,
+      "compiler_only": 10,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceCompletedCertificate",
+      "kernel": 2,
+      "runtime": 0,
+      "compiler_only": 0,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceResolvedLifting",
+      "kernel": 8,
+      "runtime": 0,
+      "compiler_only": 0,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralEquationJobObligations",
+      "kernel": 9,
+      "runtime": 0,
+      "compiler_only": 3,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralEquationJobResolution",
+      "kernel": 9,
+      "runtime": 0,
+      "compiler_only": 1,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralRuleJobResolution",
+      "kernel": 8,
+      "runtime": 0,
+      "compiler_only": 2,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralGuardedBinderExecution",
+      "kernel": 297,
+      "runtime": 0,
+      "compiler_only": 154,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralGuardedBinderQueryTotality",
+      "kernel": 26,
+      "runtime": 0,
+      "compiler_only": 10,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralGuardedBinderTotality",
+      "kernel": 118,
+      "runtime": 1,
+      "compiler_only": 29,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralTypedSitesFocus",
+      "kernel": 2,
+      "runtime": 0,
+      "compiler_only": 0,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralGuardedBinderJobTotality",
+      "kernel": 63,
+      "runtime": 0,
+      "compiler_only": 8,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralRhoRuntime",
+      "kernel": 48,
+      "runtime": 0,
+      "compiler_only": 13,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralRhoTyping",
+      "kernel": 56,
+      "runtime": 0,
+      "compiler_only": 3,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralRhoRepresentation",
+      "kernel": 46,
+      "runtime": 0,
+      "compiler_only": 5,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralRhoReflection",
+      "kernel": 18,
+      "runtime": 0,
+      "compiler_only": 1,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralRhoExecution",
+      "kernel": 26,
+      "runtime": 0,
+      "compiler_only": 2,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralRhoSites",
+      "kernel": 14,
+      "runtime": 0,
+      "compiler_only": 5,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralRhoTotality",
+      "kernel": 102,
+      "runtime": 0,
+      "compiler_only": 12,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceUniversalCompletion",
+      "kernel": 22,
+      "runtime": 0,
+      "compiler_only": 0,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralAuthoredExecutionControls",
+      "kernel": 279,
+      "runtime": 0,
+      "compiler_only": 176,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralCaptureAdmissionControls",
+      "kernel": 161,
+      "runtime": 0,
+      "compiler_only": 96,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralCompletedExecutionProfile",
+      "kernel": 189,
+      "runtime": 0,
+      "compiler_only": 104,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralCompletedFrontierControls",
+      "kernel": 207,
+      "runtime": 0,
+      "compiler_only": 59,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralCompletedPaidControls",
+      "kernel": 47,
+      "runtime": 0,
+      "compiler_only": 27,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralEquationCanonicalAdmissionControls",
+      "kernel": 234,
+      "runtime": 0,
+      "compiler_only": 82,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralEquationCanonicalTemplates",
+      "kernel": 6,
+      "runtime": 0,
+      "compiler_only": 5,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralEquationCanonicalConsumers",
+      "kernel": 5,
+      "runtime": 0,
+      "compiler_only": 0,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralEquationSeparators",
+      "kernel": 90,
+      "runtime": 2,
+      "compiler_only": 71,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralGuardedBinderFrontierComparison",
+      "kernel": 6,
+      "runtime": 0,
+      "compiler_only": 0,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralGuardedBinderFrontierControls",
+      "kernel": 643,
+      "runtime": 0,
+      "compiler_only": 278,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralGuardedOccurrenceControls",
+      "kernel": 102,
+      "runtime": 0,
+      "compiler_only": 81,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralPremiseSharedOutputControls",
+      "kernel": 420,
+      "runtime": 0,
+      "compiler_only": 246,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralRhoOrigins",
+      "kernel": 7,
+      "runtime": 0,
+      "compiler_only": 8,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralRhoControls",
+      "kernel": 31,
+      "runtime": 0,
+      "compiler_only": 24,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralRhoFrontierComparison",
+      "kernel": 6,
+      "runtime": 0,
+      "compiler_only": 2,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralRhoFrontierControls",
+      "kernel": 102,
+      "runtime": 0,
+      "compiler_only": 87,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralRhoPaidControls",
+      "kernel": 56,
+      "runtime": 0,
+      "compiler_only": 32,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchMachineControls",
+      "kernel": 11,
+      "runtime": 0,
+      "compiler_only": 28,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.MeTTaIL.GeneralTypedSitesControls",
+      "kernel": 33,
+      "runtime": 0,
+      "compiler_only": 68,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    },
+    {
+      "module": "Mettapedia.OSLF.Framework.GeneralAuthoredExecution",
+      "kernel": 0,
+      "runtime": 0,
+      "compiler_only": 0,
+      "complete_name_agreement": true,
+      "complete_axiom_agreement": true
+    }
+  ],
+  "audit_summary": {
+    "compilerOnlyDeclarations": 4474,
+    "containsAdmission": false,
+    "inventoryCount": 17526,
+    "kind": "summary",
+    "modules": 155,
+    "repeatedModuleEntries": 404,
+    "safeKernelDeclarations": 12970,
+    "separateRuntimeImplementations": 82,
+    "theorems": 8433
+  }
+}

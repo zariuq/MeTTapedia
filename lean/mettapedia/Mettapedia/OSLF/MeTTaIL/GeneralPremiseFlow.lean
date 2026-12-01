@@ -49,7 +49,8 @@ mutual
       exact ⟨value, found⟩
   | .bound => by intro name member; simp [Pattern.freeFvarNames] at member
   | .constructor arguments => by
-      simpa only [Pattern.freeFvarNames] using matching_arguments_bound_names arguments
+      simpa only [Pattern.freeFvarNames,
+        Pattern.freeFvarNamesList_eq_flatMap] using matching_arguments_bound_names arguments
   | .binder body => by
       simpa only [Pattern.freeFvarNames] using matching_bound_names body
   | .binders body => by
@@ -59,16 +60,17 @@ mutual
         ((matching_bound_names body).extension replacement.extends).append
           (matching_bound_names replacement)
   | .bag _ bag => by
-      simpa only [Pattern.freeFvarNames] using matching_bag_bound_names bag
+      simpa only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap] using matching_bag_bound_names bag
   | .vector arguments => by
-      simpa only [Pattern.freeFvarNames, Option.toList_none, List.append_nil] using
+      simpa only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, Option.toList_none,
+        List.append_nil] using
         matching_arguments_bound_names arguments
   | .vectorRest arguments captured => by
       have before := (matching_arguments_bound_names arguments).extension
         (GeneralScopedMatch.capture_extends (by simpa [captureRest?] using captured))
       obtain ⟨_, _, value, _, _, _, found, _, _⟩ :=
         GeneralScopedMatch.capture_interpretation (by simpa [captureRest?] using captured)
-      simp only [Pattern.freeFvarNames]
+      simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap]
       apply before.append
       intro name member
       simp only [Option.toList_some, List.mem_singleton] at member

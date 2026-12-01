@@ -70,25 +70,8 @@ theorem communicationLanguage_rewrites :
 
 set_option maxHeartbeats 4000000 in
 set_option maxRecDepth 100000 in
-private theorem communicationRewrites_validate :
-    ∀ rule ∈ communicationLanguage.rewrites,
-      LanguageDef.validateRewrite communicationLanguage rule = [] := by
-  intro rule membership
-  simp only [communicationLanguage_rewrites, communicationRewrites, List.mem_cons,
-    List.mem_nil_iff, or_false] at membership
-  rcases membership with rfl | rfl
-  all_goals
-    simp +decide [LanguageDef.validateRewrite, communicationLanguage, LanguageDef.ofCore,
-      communicationTerms, LanguageDef.validatePatternConstructors, LanguageDef.validateRulePatterns,
-      LanguageDef.patternFvarNames, LanguageDef.patternBinderNames, Pattern.constructorRefs,
-      Pattern.constructorRefsList, Pattern.freeFvarNames, LanguageDef.typeNames]
-
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 100000 in
 theorem communicationLanguage_validate_eq_nil : communicationLanguage.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorAndRewrites
-  all_goals try decide +kernel
-  exact communicationRewrites_validate
+  decide +kernel
 
 theorem communicationLanguage_equationFree : communicationLanguage.isEquationFree = true := by
   decide +kernel

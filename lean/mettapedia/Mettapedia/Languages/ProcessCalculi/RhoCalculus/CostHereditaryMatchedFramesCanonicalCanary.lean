@@ -216,17 +216,18 @@ noncomputable def leftValues := leftChildren.normalizeValues
 noncomputable def rightValues := rightChildren.normalizeValues
   (normalizeStatic := rhoHereditaryStaticNormalizer)
 
-noncomputable def leftInventory :=
-  (leftNode.semanticAtomEnvironment leftValues).1
-
-noncomputable def rightInventory :=
-  (rightNode.semanticAtomEnvironment rightValues).1
-
+/-- The sealed endpoint's atom environment.  The inventory stays an inline
+projection: comparing a constant that names a projection of the concrete
+inventory with a projection expression makes the kernel evaluate the whole
+inventory, boundary-name codes included. -/
 noncomputable def leftEnvironment :=
-  CostStaticAtomEnvironment.ofInventory leftInventory
+  CostStaticAtomEnvironment.ofInventory
+    (leftNode.semanticAtomEnvironment leftValues).1
 
+/-- The exposed endpoint's atom environment, with its inventory inline. -/
 noncomputable def rightEnvironment :=
-  CostStaticAtomEnvironment.ofInventory rightInventory
+  CostStaticAtomEnvironment.ofInventory
+    (rightNode.semanticAtomEnvironment rightValues).1
 
 noncomputable def cospan :=
   leftEnvironment.semanticKeyCospan rightEnvironment
@@ -544,8 +545,9 @@ theorem left_common_source_frame
       congrArg (cospan.reifyWith leftEnvironment.slotOfName?
         cospan.leftSlot) leftNode_skeleton_pattern
     _ = _ := by
-      simp [Pattern.renameFVars, CostStaticAtomKeyCospan.reifyNameWith,
-        selected]
+      simp only [CostStaticAtomKeyCospan.reifyWith_eq_renameFVars, Pattern.renameFVars,
+        List.map_cons, List.map_nil,
+        CostStaticAtomKeyCospan.reifyNameWith_of_eq_some cospan cospan.leftSlot selected]
 
 theorem right_common_source_frame
     (rightSlot : Fin rightEnvironment.atomCount)
@@ -566,8 +568,9 @@ theorem right_common_source_frame
       congrArg (cospan.reifyWith rightEnvironment.slotOfName?
         cospan.rightSlot) rightNode_skeleton_pattern
     _ = _ := by
-      simp [Pattern.renameFVars, CostStaticAtomKeyCospan.reifyNameWith,
-        selected]
+      simp only [CostStaticAtomKeyCospan.reifyWith_eq_renameFVars, Pattern.renameFVars,
+        List.map_cons, List.map_nil,
+        CostStaticAtomKeyCospan.reifyNameWith_of_eq_some cospan cospan.rightSlot selected]
 
 set_option backward.isDefEq.respectTransparency false in
 /-- Endpoint-keyed form before common-cospan reification. -/
@@ -594,7 +597,9 @@ theorem left_endpoint_frame_keyed
                     leftBoundary.boundary)]]]) :=
         congrArg leftEnvironment.reify leftNode_skeleton_pattern
       _ = _ := by
-        simp [Pattern.renameFVars, CostStaticAtomEnvironment.reifyName, selected]
+        simp only [CostStaticAtomEnvironment.reify_eq_renameFVars, Pattern.renameFVars,
+          List.map_cons, List.map_nil,
+          CostStaticAtomEnvironment.reifyName_of_slotOfName?_eq_some leftEnvironment selected]
   unfold declaration
   rw [CostStaticRegionNode.canonicalizeReifiedTargetFrame_eq_map_sourceCanonicalize
     leftNode leftEnvironment, reifiedFrame]
@@ -626,7 +631,9 @@ theorem right_endpoint_frame_keyed
                 rightBoundary.boundary)]) :=
         congrArg rightEnvironment.reify rightNode_skeleton_pattern
       _ = _ := by
-        simp [Pattern.renameFVars, CostStaticAtomEnvironment.reifyName, selected]
+        simp only [CostStaticAtomEnvironment.reify_eq_renameFVars, Pattern.renameFVars,
+          List.map_cons, List.map_nil,
+          CostStaticAtomEnvironment.reifyName_of_slotOfName?_eq_some rightEnvironment selected]
   unfold declaration
   rw [CostStaticRegionNode.canonicalizeReifiedTargetFrame_eq_map_sourceCanonicalize
     rightNode rightEnvironment, reifiedFrame]
@@ -665,8 +672,9 @@ theorem left_source_frame_keyed
                     leftBoundary.boundary)]]]) :=
         congrArg leftEnvironment.reify leftNode_skeleton_pattern
       _ = _ := by
-        simp [Pattern.renameFVars, CostStaticAtomEnvironment.reifyName,
-          selected]
+        simp only [CostStaticAtomEnvironment.reify_eq_renameFVars, Pattern.renameFVars,
+          List.map_cons, List.map_nil,
+          CostStaticAtomEnvironment.reifyName_of_slotOfName?_eq_some leftEnvironment selected]
   rw [reifiedFrame]
   simp [rhoReflectivePresentation, canonicalizeByDepths,
     canonicalizeListByDepths,
@@ -697,8 +705,9 @@ theorem right_source_frame_keyed
                 rightBoundary.boundary)]) :=
         congrArg rightEnvironment.reify rightNode_skeleton_pattern
       _ = _ := by
-        simp [Pattern.renameFVars, CostStaticAtomEnvironment.reifyName,
-          selected]
+        simp only [CostStaticAtomEnvironment.reify_eq_renameFVars, Pattern.renameFVars,
+          List.map_cons, List.map_nil,
+          CostStaticAtomEnvironment.reifyName_of_slotOfName?_eq_some rightEnvironment selected]
   rw [reifiedFrame]
   simp [rhoReflectivePresentation, canonicalizeByDepths,
     canonicalizeListByDepths,
@@ -1046,9 +1055,7 @@ theorem aligned_views_have_restoration_alignment_via_source :
     RhoStaticFramesRestorationAligned leftView rightView := by
   apply RhoStaticFramesRestorationAligned.ofSourceCanonicalAlignment
     leftView rightView
-  simpa [leftView, rightView, leftValues, rightValues, leftInventory,
-    rightInventory, leftEnvironment, rightEnvironment, cospan] using
-      aligned_views_have_source_canonical_alignment
+  exact aligned_views_have_source_canonical_alignment
 
 /-- The refuting sealed/exposed pair still has the exact endpoint restoration
 alignment consumed by the corrected matched-frame adapter. -/

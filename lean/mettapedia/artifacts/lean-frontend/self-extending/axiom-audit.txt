@@ -1,0 +1,25 @@
+'Mettapedia.Languages.Lean.ParserDescriptorLowering.correspondence' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Mettapedia.Languages.Lean.ParserRegistrationCompiler.effect_commutes' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Mettapedia.Languages.Lean.ParserRegistrationCompiler.effects_commute' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Mettapedia.Languages.Lean.ParserRegistrationCompiler.compile_imports' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Mettapedia.Languages.Lean.ParserDescriptorProgress.compiled_progress' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Mettapedia.Languages.Lean.ParserDescriptorProgress.remaining_input_decreases' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Mettapedia.GSLT.Parsing.PresentationReplay.observe_sound' depends on axioms: [propext]
+'Mettapedia.GSLT.Parsing.PresentationReplay.Controls.changed_character_refused' depends on axioms: [propext]
+'Mettapedia.GSLT.Parsing.PresentationReplay.Controls.wrong_reference_refused' depends on axioms: [propext]
+'Mettapedia.GSLT.Parsing.PresentationReplay.Controls.zero_width_repeat_refused' depends on axioms: [propext]
+'Mettapedia.GSLT.Parsing.ParserAttemptSelection.no_invented_attempt' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

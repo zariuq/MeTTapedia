@@ -1,0 +1,100 @@
+import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEIndexedRawCastCoordinates
+import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEIndexedSubtypeCursorControls
+
+/-!
+# Casts over a live annotation and subtype index
+
+The local annotation introduces an open variable. Both the local and
+the imported subtype preserve that variable, adding new names of their
+own. Exhaustion retains the three conflicting types in order; an early
+match need not read either subtype. A missing import is not exhaustion.
+-/
+
+set_option autoImplicit false
+set_option maxHeartbeats 4000000
+set_option maxRecDepth 1800
+
+namespace Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEIndexedRawCastControls
+
+open Mettapedia.Languages.MeTTa.HE
+open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
+open Mettapedia.Machines.ReadOnlyQuery (run)
+open Spec.Eval.Entry (Value)
+open IndexedSpaceQuery (NameExtension)
+open HEPullRawCast
+open TypeReadSupply (Supply)
+open private view views source subject base ground external p live first second keep_first keep_second
+  from Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEIndexedSubtypeCursorControls
+
+private def request : Request :=
+  ⟨["only-request"],[.var "authored"],Value.ofAtom subject,.symbol "NoCompatibleType",Bindings.empty⟩
+
+private def limits : Limits := ⟨12,12⟩
+
+private def observed := (run view.read (plan source limits request 30 first)).answer
+
+private def rejected : List Atom :=
+  match observed.1 with
+  | .decided (.exhausted types) => types
+  | _ => []
+
+private def word := reports request (.exhausted rejected)
+
+private theorem exhausted : observed.1 = .decided (.exhausted rejected) := by cbv
+
+private theorem reached_read : Read view.read source limits request first observed.2 word :=
+  (read_exact view.read source limits request first observed.2 word).mpr
+    ⟨30,.exhausted rejected,Prod.ext exhausted rfl,rfl⟩
+
+private def headName : Atom → String
+  | .expression (.symbol head :: _) => head
+  | _ => ""
+
+private def shared : Option String := (rejected.head?.map fun atom => (atomVariables atom).head?).getD none
+
+theorem exhausted_diagnostics_keep_the_local_and_imported_types_in_order :
+    rejected.map headName = ["Root","Local","Imported"] ∧ word.length = 3 :=
+  ⟨by cbv,by cbv⟩
+
+theorem the_earlier_mismatch_shares_its_variable_with_later_types :
+    shared.isSome = true ∧ rejected.map (fun actual => (atomVariables actual).head?) = [shared,shared,shared] :=
+  ⟨by cbv,by cbv⟩
+
+theorem the_same_cast_reaches_an_ordered_word_with_a_grown_map :
+    ∃ (q : Equiv.Perm String) (reached : List String) (depth : Nat) (final : Supply),
+      NameExtension p (live ++ request.typeScope) q reached ∧ word.flatMap resultNames ⊆ reached ∧
+      reached ⊆ observed.2.used ∧ reached.map q ⊆ final.used ∧
+      Read view.read source ⟨limits.orderedDepth,depth⟩ (request.rename p) second final (word.map (renameResult q)) := by
+  obtain ⟨q,reached,depth,final,extension,wordKept,left,right,pull⟩ :=
+    indexed_symbol_cast_growing views ⟨"type-match"⟩ external base base ground 6 p live "task"
+      (by cbv) keep_first keep_second reached_read
+  exact ⟨q,reached,depth,final,extension,wordKept,left,right,pull depth (Nat.le_refl _)⟩
+
+private def accepted : HEPullCast.PlanResult Bindings → Bool
+  | .decided (.selected (.matched (.expression (.symbol "Root" :: _)) _ _)) => true
+  | _ => false
+
+private def inspectedSubtype : Key × Reply → Bool
+  | (.typeMatches _ .supertype _,_) => true
+  | _ => false
+
+private def early := (run view.read (plan source limits {request with expected := .var "wanted"} 30 first))
+
+theorem first_compatible_type_does_not_inspect_the_subtype_suffix :
+    accepted early.answer.1 = true ∧ early.reads.any inspectedSubtype = false :=
+  ⟨by cbv,by cbv⟩
+
+private def unavailableImport : Key → Reply
+  | .typeMatches (some _) .supertype _ => .typeMatches none
+  | key => view.read key
+
+theorem an_unavailable_later_import_does_not_publish_held_mismatches :
+    (run unavailableImport (plan source limits request 30 first)).answer.1 = .unavailable := by cbv
+
+#print axioms exhausted_diagnostics_keep_the_local_and_imported_types_in_order
+#print axioms the_earlier_mismatch_shares_its_variable_with_later_types
+#print axioms the_same_cast_reaches_an_ordered_word_with_a_grown_map
+#print axioms first_compatible_type_does_not_inspect_the_subtype_suffix
+#print axioms an_unavailable_later_import_does_not_publish_held_mismatches
+
+end Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEIndexedRawCastControls

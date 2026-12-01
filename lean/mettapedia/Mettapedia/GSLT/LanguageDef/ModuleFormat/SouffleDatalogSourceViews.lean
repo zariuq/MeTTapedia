@@ -15,11 +15,6 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.GSLT.Parsing.ParserProfileSemantics
 open scoped Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
 
-private instance : DecidableEq LanguageDef := fun first second => by
-  cases first
-  cases second
-  exact decidable_of_iff' _ (Iff.of_eq (LanguageDef.mk.injEq _ _ _ _ _ _ _ _ _ _))
-
 def grammar : LanguageDef := module_language_view% grammar?
 def profile : ParserProfileLayer := module_profile_view% (lexicalReply?.map (·.2))
 

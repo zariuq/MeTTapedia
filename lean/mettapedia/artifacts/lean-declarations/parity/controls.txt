@@ -1,0 +1,3 @@
+Mettapedia.Languages.Lean.Declarations.ParityBlockCorrespondence.odd_zero_false
+Mettapedia.Languages.Lean.Declarations.ParityBlockCorrespondence.odd_zero_has_no_value
+Mettapedia.Languages.Lean.Declarations.ParityBlockCorrespondence.even_zero_has_value

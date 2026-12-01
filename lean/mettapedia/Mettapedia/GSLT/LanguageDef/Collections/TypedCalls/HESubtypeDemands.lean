@@ -53,7 +53,7 @@ def family (alpha : Atom → Atom → Bool) (limit probes : Nat) (subject : Atom
     (demand : FamilyDemand) (seeds : List Atom) (supply : Supply) :
     Program Key Reply (Option (List Inferred)) :=
   map ((Option.map publicFamily) ∘ internalFamily subject demand)
-    (drive alpha limit (fun _ => (none : Option Unit)) probes (start seeds supply))
+    (drive (.structural alpha) limit (fun _ => (none : Option Unit)) probes (start seeds supply))
 
 def castChoice {Bindings : Type} (matchType : Atom → List Bindings) (type_ : Atom) : Option (List Bindings) :=
   match matchType type_ with
@@ -80,7 +80,7 @@ def cast {Bindings : Type} (alpha : Atom → Atom → Bool) (limit probes : Nat)
       | first :: rest => (first :: rest).map .inr))
   | first :: rest =>
     map (castReport subject expected)
-      (drive alpha limit (castChoice matchType) probes (start (first :: rest) supply))
+      (drive (.structural alpha) limit (castChoice matchType) probes (start (first :: rest) supply))
 
 theorem cast_reads_only_through_its_witness {Bindings : Type} (store : Key → Reply)
     (alpha : Atom → Atom → Bool) (limit probes : Nat) (subject expected : Atom)
@@ -93,7 +93,7 @@ theorem cast_reads_only_through_its_witness {Bindings : Type} (store : Key → R
       some (bindings :: others) := by
     simp [start, castChoice, accepted]
   simp only [cast, run_map]
-  rw [ScopedSubtypeSearch.selected_in_batch_reads_nothing store alpha limit probes
+  rw [ScopedSubtypeSearch.selected_in_batch_reads_nothing store (.structural alpha) limit probes
     (castChoice matchType) _ _ found]
   rfl
 

@@ -40,7 +40,7 @@ theorem encode_variables (term : Maude.Term) : (encode term).freeFvarNames = ter
   · intro name
     simp only [encode, Pattern.freeFvarNames, Maude.Term.variables]
   · intro id arguments ih
-    simpa only [encode, Pattern.freeFvarNames, Maude.Term.variables] using ih
+    simpa only [encode, Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, Maude.Term.variables] using ih
   · rfl
   · intro first rest firstIH restIH
     simp only [List.map_cons, List.flatMap_cons, firstIH, restIH]

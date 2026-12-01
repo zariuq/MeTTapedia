@@ -1,0 +1,319 @@
+-- LeanExportToMegalodon: directed GSLT translation arrow (LeanExport ──▶ MegalodonKernel).
+--
+-- Reads Lean 4 kernel export expressions (lean4export NDJSON, distinct from surface Lean.module)
+-- into Megalodon (Egal) set-model terms:
+--   Prop                 LeanProp;  Sort (L + 1)  LeanUniv L;  Sort L otherwise  LeanSort L
+--   a level              Empty, ordsucc, LeanLevelMax, LeanLevelIMax; a parameter is a variable
+--   fun x : A => b       Sigma A (fun x => b), the set function
+--   (x : A) -> B         Pi A (fun x => B)
+--   a constant           its Egal declaration applied to its arguments at the declaration's
+--                        argument types, set application ap past them; universe levels dropped
+--   a recursor / casesOn its Egal family eliminator at parameters, minor premises and major premise
+--   x.i                  Lean_RecordField i x (or Empty when proof-erased via LProjKind)
+--   a literal            LeanNum of arbitrary-precision base-10 LNat (NumD from 100 up)
+--   a proof              0 (Empty), wherever LeanExport's quick proof test (lx.proofq) holds
+--   let, beta redex      substituted in default mode (lm.term), preserved as ap(Sigma...) in lm.term-exact
+--
+-- Extends `LeanExport.AST(MegalodonKernel.Kernel())` (MegalodonKernel satisfies KernelPrim.Prim
+-- via IdentityInclusionV1), eliminating LeanExport AST duplication and composing cleanly with
+-- `LeanToLeanExport` and `MeTTaToLean` in `MeTTaToMegalodon`.
+import "KernelPrim.module" as prim
+import "LeanExport.module" as le
+import "MegalodonKernel.module" as mgk
+
+Module LeanExportToMegalodon {
+  -- Minimal zero-rule signature of MegalodonKernel rows referenced by LeanExportToMegalodon.
+  Theory MgSig() {
+    Empty
+    Types {
+      Nat; Bool; Cmp; Yes; Name; Names; Tp; Tm; Pf; TpList; Thy;
+    }
+    Terms {
+      "nat.z". |- "nat.z" : Nat;
+      "nat.s". n:Nat |- "nat.s" n : Nat;
+      "bool.t". |- "bool.t" : Bool;
+      "bool.f". |- "bool.f" : Bool;
+      "cmp.lt". |- "cmp.lt" : Cmp;
+      "cmp.eq". |- "cmp.eq" : Cmp;
+      "cmp.gt". |- "cmp.gt" : Cmp;
+      "yes". |- "yes" : Yes;
+      "nat.cmp". a:Nat, b:Nat |- "nat.cmp" a b : Cmp;
+      "nat.eq". a:Nat, b:Nat |- "nat.eq" a b : Bool;
+      "nat.add". a:Nat, b:Nat |- "nat.add" a b : Nat;
+      "bool.and". a:Bool, b:Bool |- "bool.and" a b : Bool;
+      "bool.or". a:Bool, b:Bool |- "bool.or" a b : Bool;
+      "bool.not". a:Bool |- "bool.not" a : Bool;
+      "nm.nil". |- "nm.nil" : Name;
+      "nm.o". n:Name |- "nm.o" n : Name;
+      "nm.i". n:Name |- "nm.i" n : Name;
+      "name.eq". a:Name, b:Name |- "name.eq" a b : Bool;
+      "names.nil". |- "names.nil" : Names;
+      "names.cons". n:Name, rest:Names |- "names.cons" n rest : Names;
+      "names.has". l:Names, n:Name |- "names.has" l n : Bool;
+      "Tp.prop". |- "Tp.prop" : Tp;
+      "Tp.base". i:Nat |- "Tp.base" i : Tp;
+      "Tp.arr". a:Tp, b:Tp |- "Tp.arr" a b : Tp;
+      "tps.nil". |- "tps.nil" : TpList;
+      "tps.cons". a:Tp, rest:TpList |- "tps.cons" a rest : TpList;
+      "Tm.db". i:Nat |- "Tm.db" i : Tm;
+      "Tm.named". n:Name |- "Tm.named" n : Tm;
+      "Tm.app". f:Tm, x:Tm |- "Tm.app" f x : Tm;
+      "Tm.lam". a:Tp, b:Tm |- "Tm.lam" a b : Tm;
+      "Tm.imp". p:Tm, q:Tm |- "Tm.imp" p q : Tm;
+      "Tm.all". a:Tp, b:Tm |- "Tm.all" a b : Tm;
+      "tm.shift". c:Nat, k:Nat, m:Tm |- "tm.shift" c k m : Tm;
+      "Pf.hyp". i:Nat |- "Pf.hyp" i : Pf;
+      "Pf.known". n:Name |- "Pf.known" n : Pf;
+      "Pf.termApp". d:Pf, m:Tm |- "Pf.termApp" d m : Pf;
+      "Pf.proofApp". d:Pf, e:Pf |- "Pf.proofApp" d e : Pf;
+      "Pf.proofLam". p:Tm, d:Pf |- "Pf.proofLam" p d : Pf;
+      "Pf.termLam". a:Tp, d:Pf |- "Pf.termLam" a d : Pf;
+      "thm.check". t:Thy, p:Tm, d:Pf |- "thm.check" t p d : Yes;
+    }
+  }
+
+  Theory ReadingOver(base: MgSig) {
+    le.AST(base)
+    Types {
+      LMode; LNames; LNamesA; LNamesB; LNamesC; LReading; LPair; LEqStep;
+    }
+    Terms {
+      -- reading mode for beta redexes
+      "lm.m-beta". |- "lm.m-beta" : LMode;
+      "lm.m-exact". |- "lm.m-exact" : LMode;
+
+      -- Megalodon constant reading tags extending LeanExport.LRead
+      "lr.plain". id:Name, tps:TpList |- "lr.plain" id tps : LRead;
+      "lr.rec". id:Name, tps:TpList, np:Nat, nmin:Nat, nidx:Nat |- "lr.rec" id tps np nmin nidx : LRead;
+      "lr.cases". id:Name, tps:TpList, np:Nat, nidx:Nat, nmin:Nat |- "lr.cases" id tps np nidx nmin : LRead;
+
+      -- Egal primitive declaration handles
+      "lm.names". a:LNamesA, b:LNamesB, c:LNamesC |- "lm.names" a b c : LNames;
+      "lm.names-a". sigma:Tm, pi:Tm, ap:Tm, prop:Tm |- "lm.names-a" sigma pi ap prop : LNamesA;
+      "lm.names-b". univ:Tm, sort:Tm, empty:Tm, succ:Tm |- "lm.names-b" univ sort empty succ : LNamesB;
+      "lm.names-c". max:Tm, imax:Tm, field:Tm, num:Tm, numd:Tm |- "lm.names-c" max imax field num numd : LNamesC;
+
+      -- reading context: Egal names, local count, binder depth, binder types, beta mode
+      "lm.ctx". ns:LNames, n:Nat, d:Nat, bs:LExprs |- "lm.ctx" ns n d bs : LReading;
+      "lm.ctx-exact". ns:LNames, n:Nat, d:Nat, bs:LExprs |- "lm.ctx-exact" ns n d bs : LReading;
+
+      -- judgments
+      "lm.n-sigma". ns:LNames |- "lm.n-sigma" ns : Tm;
+      "lm.n-pi". ns:LNames |- "lm.n-pi" ns : Tm;
+      "lm.n-ap". ns:LNames |- "lm.n-ap" ns : Tm;
+      "lm.n-prop". ns:LNames |- "lm.n-prop" ns : Tm;
+      "lm.n-univ". ns:LNames |- "lm.n-univ" ns : Tm;
+      "lm.n-sort". ns:LNames |- "lm.n-sort" ns : Tm;
+      "lm.n-empty". ns:LNames |- "lm.n-empty" ns : Tm;
+      "lm.n-succ". ns:LNames |- "lm.n-succ" ns : Tm;
+      "lm.n-max". ns:LNames |- "lm.n-max" ns : Tm;
+      "lm.n-imax". ns:LNames |- "lm.n-imax" ns : Tm;
+      "lm.n-field". ns:LNames |- "lm.n-field" ns : Tm;
+      "lm.n-num". ns:LNames |- "lm.n-num" ns : Tm;
+      "lm.n-numd". ns:LNames |- "lm.n-numd" ns : Tm;
+      "lm.under". r:LReading, t:LExpr |- "lm.under" r t : LReading;
+      "lm.binders". r:LReading |- "lm.binders" r : LExprs;
+      "lm.names-of". r:LReading |- "lm.names-of" r : LNames;
+      "lm.mode-of". r:LReading |- "lm.mode-of" r : LMode;
+      "lm.fvar-db". r:LReading, k:Nat |- "lm.fvar-db" r k : Nat;
+      "lm.lparam-db". r:LReading, j:Nat |- "lm.lparam-db" r j : Nat;
+      "lm.to-exact". r:LReading |- "lm.to-exact" r : LReading;
+
+      "lm.term". r:LReading, e:LExpr |- "lm.term" r e : Tm;
+      "lm.term-exact". r:LReading, e:LExpr |- "lm.term-exact" r e : Tm;
+      "lm.read". r:LReading, e:LExpr, q:Bool |- "lm.read" r e q : Tm;
+      "lm.spine". r:LReading, e:LExpr, args:LExprs |- "lm.spine" r e args : Tm;
+      "lm.spine-lam". m:LMode, r:LReading, a:LExpr, b:LExpr, x:LExpr, args:LExprs |- "lm.spine-lam" m r a b x args : Tm;
+      "lm.const-app". r:LReading, c:LConst, us:LLevels, args:LExprs |- "lm.const-app" r c us args : Tm;
+      "lm.const-at". r:LReading, c:LConst, us:LLevels, args:LExprs, rest:LRest |- "lm.const-at" r c us args rest : Tm;
+      "lm.apply". r:LReading, f:Tm, tps:TpList, args:LExprs |- "lm.apply" r f tps args : Tm;
+      "lm.at". r:LReading, tp:Tp, a:LExpr |- "lm.at" r tp a : Tm;
+      "lm.at-eta". r:LReading, ta:Tp, tb:Tp, e:LExpr |- "lm.at-eta" r ta tb e : Tm;
+      "lm.ap-all". r:LReading, f:Tm, args:LExprs |- "lm.ap-all" r f args : Tm;
+      "lm.level". r:LReading, l:LLevel |- "lm.level" r l : Tm;
+      "lm.sort". r:LReading, l:LLevel |- "lm.sort" r l : Tm;
+      "lm.literal". r:LReading, k:Nat |- "lm.literal" r k : Tm;
+      "lm.natural". r:LReading, k:LNat |- "lm.natural" r k : Tm;
+
+      -- Megalodon equality proof-term rules (checked by MegalodonKernel.thm.check)
+      "lpair.mk". a:Tm, b:Tm |- "lpair.mk" a b : LPair;
+      "lstep.refl". x:Tm |- "lstep.refl" x : LEqStep;
+      "lstep.symm". x:Tm, y:Tm, s:LEqStep |- "lstep.symm" x y s : LEqStep;
+      "lstep.trans". x:Tm, s1:LEqStep, s2:LEqStep |- "lstep.trans" x s1 s2 : LEqStep;
+      "lstep.congr1". ctx:Tm, a:Tm, s:LEqStep |- "lstep.congr1" ctx a s : LEqStep;
+      "lstep.bincong". op:Tm, x:Tm, x2:Tm, y:Tm, sx:LEqStep, sy:LEqStep |- "lstep.bincong" op x x2 y sx sy : LEqStep;
+      "lstep.appcong". f:Tm, f2:Tm, a:Tm, sf:LEqStep, sa:LEqStep |- "lstep.appcong" f f2 a sf sa : LEqStep;
+      "lstep.projcong". idx:Tm, e:Tm, se:LEqStep |- "lstep.projcong" idx e se : LEqStep;
+      "lstep.beta". bthm:Name, dom:Tm, fn:Tm, arg:Tm, ha:Pf |- "lstep.beta" bthm dom fn arg ha : LEqStep;
+      "lstep.forallcong". pthm:Name, doms:LPair, cods:LPair, sd:LEqStep, pc:Pf |- "lstep.forallcong" pthm doms cods sd pc : LEqStep;
+      "lstep.known". p:Pf |- "lstep.known" p : LEqStep;
+
+      "lm.eq-prop". lhs:Tm, rhs:Tm |- "lm.eq-prop" lhs rhs : Tm;
+      "lm.pf-refl". x:Tm |- "lm.pf-refl" x : Pf;
+      "lm.pf-symm". x:Tm, pxy:Pf |- "lm.pf-symm" x pxy : Pf;
+      "lm.pf-trans". x:Tm, pxy:Pf, pyz:Pf |- "lm.pf-trans" x pxy pyz : Pf;
+      "lm.pf-congr1". ctx:Tm, a:Tm, pab:Pf |- "lm.pf-congr1" ctx a pab : Pf;
+      "lm.pf-bincong". op:Tm, x:Tm, x2:Tm, y:Tm, pxx:Pf, pyy:Pf |- "lm.pf-bincong" op x x2 y pxx pyy : Pf;
+      "lm.pf-beta". bthm:Name, dom:Tm, fn:Tm, arg:Tm, ha:Pf |- "lm.pf-beta" bthm dom fn arg ha : Pf;
+      "lm.pf-forallcong". pthm:Name, pi:Tm, dom:Tm, dom2:Tm, cod:Tm, cod2:Tm, pdd:Pf, pc:Pf |- "lm.pf-forallcong" pthm pi dom dom2 cod cod2 pdd pc : Pf;
+      "lm.pf-step". r:LReading, s:LEqStep |- "lm.pf-step" r s : Pf;
+      "lm.close-eq". ts:TpList, claim:Tm |- "lm.close-eq" ts claim : Tm;
+      "lm.close-pf". ts:TpList, p:Pf |- "lm.close-pf" ts p : Pf;
+      "lm.check-eq". t:Thy, lhs:Tm, rhs:Tm, p:Pf |- "lm.check-eq" t lhs rhs p : Yes;
+      "lm.check-open-eq". t:Thy, ts:TpList, lhs:Tm, rhs:Tm, p:Pf |- "lm.check-open-eq" t ts lhs rhs p : Yes;
+    }
+    Rewrites {
+      -- extend LeanExport's lx.read-is-proof for Megalodon LRead constructors
+      "LM-READ-PLAIN". id:Name, tps:TpList |- "lx.read-is-proof"("lr.plain"(id, tps)) ~> "bool.f"();
+      "LM-READ-REC". id:Name, tps:TpList, np:Nat, nmin:Nat, nidx:Nat |- "lx.read-is-proof"("lr.rec"(id, tps, np, nmin, nidx)) ~> "bool.f"();
+      "LM-READ-CASES". id:Name, tps:TpList, np:Nat, nidx:Nat, nmin:Nat |- "lx.read-is-proof"("lr.cases"(id, tps, np, nidx, nmin)) ~> "bool.f"();
+
+      -- Egal name projections and context accessors
+      "READ-N-SIGMA". x0:Tm, x1:Tm, x2:Tm, x3:Tm, y:LNamesB, z:LNamesC |- "lm.n-sigma"("lm.names"("lm.names-a"(x0, x1, x2, x3), y, z)) ~> x0;
+      "READ-N-PI". x0:Tm, x1:Tm, x2:Tm, x3:Tm, y:LNamesB, z:LNamesC |- "lm.n-pi"("lm.names"("lm.names-a"(x0, x1, x2, x3), y, z)) ~> x1;
+      "READ-N-AP". x0:Tm, x1:Tm, x2:Tm, x3:Tm, y:LNamesB, z:LNamesC |- "lm.n-ap"("lm.names"("lm.names-a"(x0, x1, x2, x3), y, z)) ~> x2;
+      "READ-N-PROP". x0:Tm, x1:Tm, x2:Tm, x3:Tm, y:LNamesB, z:LNamesC |- "lm.n-prop"("lm.names"("lm.names-a"(x0, x1, x2, x3), y, z)) ~> x3;
+      "READ-N-UNIV". x0:Tm, x1:Tm, x2:Tm, x3:Tm, y:LNamesA, z:LNamesC |- "lm.n-univ"("lm.names"(y, "lm.names-b"(x0, x1, x2, x3), z)) ~> x0;
+      "READ-N-SORT". x0:Tm, x1:Tm, x2:Tm, x3:Tm, y:LNamesA, z:LNamesC |- "lm.n-sort"("lm.names"(y, "lm.names-b"(x0, x1, x2, x3), z)) ~> x1;
+      "READ-N-EMPTY". x0:Tm, x1:Tm, x2:Tm, x3:Tm, y:LNamesA, z:LNamesC |- "lm.n-empty"("lm.names"(y, "lm.names-b"(x0, x1, x2, x3), z)) ~> x2;
+      "READ-N-SUCC". x0:Tm, x1:Tm, x2:Tm, x3:Tm, y:LNamesA, z:LNamesC |- "lm.n-succ"("lm.names"(y, "lm.names-b"(x0, x1, x2, x3), z)) ~> x3;
+      "READ-N-MAX". x0:Tm, x1:Tm, x2:Tm, x3:Tm, x4:Tm, y:LNamesA, z:LNamesB |- "lm.n-max"("lm.names"(y, z, "lm.names-c"(x0, x1, x2, x3, x4))) ~> x0;
+      "READ-N-IMAX". x0:Tm, x1:Tm, x2:Tm, x3:Tm, x4:Tm, y:LNamesA, z:LNamesB |- "lm.n-imax"("lm.names"(y, z, "lm.names-c"(x0, x1, x2, x3, x4))) ~> x1;
+      "READ-N-FIELD". x0:Tm, x1:Tm, x2:Tm, x3:Tm, x4:Tm, y:LNamesA, z:LNamesB |- "lm.n-field"("lm.names"(y, z, "lm.names-c"(x0, x1, x2, x3, x4))) ~> x2;
+      "READ-N-NUM". x0:Tm, x1:Tm, x2:Tm, x3:Tm, x4:Tm, y:LNamesA, z:LNamesB |- "lm.n-num"("lm.names"(y, z, "lm.names-c"(x0, x1, x2, x3, x4))) ~> x3;
+      "READ-N-NUMD". x0:Tm, x1:Tm, x2:Tm, x3:Tm, x4:Tm, y:LNamesA, z:LNamesB |- "lm.n-numd"("lm.names"(y, z, "lm.names-c"(x0, x1, x2, x3, x4))) ~> x4;
+      "READ-UNDER". ns:LNames, n:Nat, d:Nat, bs:LExprs, t:LExpr |- "lm.under"("lm.ctx"(ns, n, d, bs), t) ~> "lm.ctx"(ns, n, "nat.s"(d), "lxs.cons"(t, bs));
+      "READ-UNDER-EXACT". ns:LNames, n:Nat, d:Nat, bs:LExprs, t:LExpr |- "lm.under"("lm.ctx-exact"(ns, n, d, bs), t) ~> "lm.ctx-exact"(ns, n, "nat.s"(d), "lxs.cons"(t, bs));
+      "READ-BINDERS". ns:LNames, n:Nat, d:Nat, bs:LExprs |- "lm.binders"("lm.ctx"(ns, n, d, bs)) ~> bs;
+      "READ-BINDERS-EXACT". ns:LNames, n:Nat, d:Nat, bs:LExprs |- "lm.binders"("lm.ctx-exact"(ns, n, d, bs)) ~> bs;
+      "READ-NAMES". ns:LNames, n:Nat, d:Nat, bs:LExprs |- "lm.names-of"("lm.ctx"(ns, n, d, bs)) ~> ns;
+      "READ-NAMES-EXACT". ns:LNames, n:Nat, d:Nat, bs:LExprs |- "lm.names-of"("lm.ctx-exact"(ns, n, d, bs)) ~> ns;
+      "READ-MODE-BETA". ns:LNames, n:Nat, d:Nat, bs:LExprs |- "lm.mode-of"("lm.ctx"(ns, n, d, bs)) ~> "lm.m-beta"();
+      "READ-MODE-EXACT". ns:LNames, n:Nat, d:Nat, bs:LExprs |- "lm.mode-of"("lm.ctx-exact"(ns, n, d, bs)) ~> "lm.m-exact"();
+      "READ-FVAR-DB". ns:LNames, n:Nat, d:Nat, bs:LExprs, k:Nat, i:Nat | "nat.add"(d, k) ~> i |- "lm.fvar-db"("lm.ctx"(ns, n, d, bs), k) ~> i;
+      "READ-FVAR-DB-EXACT". ns:LNames, n:Nat, d:Nat, bs:LExprs, k:Nat, i:Nat | "nat.add"(d, k) ~> i |- "lm.fvar-db"("lm.ctx-exact"(ns, n, d, bs), k) ~> i;
+      "READ-LPARAM-DB". ns:LNames, n:Nat, d:Nat, bs:LExprs, j:Nat, k:Nat, i:Nat | "nat.add"(d, n) ~> k, "nat.add"(k, j) ~> i |- "lm.lparam-db"("lm.ctx"(ns, n, d, bs), j) ~> i;
+      "READ-LPARAM-DB-EXACT". ns:LNames, n:Nat, d:Nat, bs:LExprs, j:Nat, k:Nat, i:Nat | "nat.add"(d, n) ~> k, "nat.add"(k, j) ~> i |- "lm.lparam-db"("lm.ctx-exact"(ns, n, d, bs), j) ~> i;
+      "READ-TO-EXACT". ns:LNames, n:Nat, d:Nat, bs:LExprs |- "lm.to-exact"("lm.ctx"(ns, n, d, bs)) ~> "lm.ctx-exact"(ns, n, d, bs);
+      "READ-TO-EXACT-ID". ns:LNames, n:Nat, d:Nat, bs:LExprs |- "lm.to-exact"("lm.ctx-exact"(ns, n, d, bs)) ~> "lm.ctx-exact"(ns, n, d, bs);
+
+      -- terms: proofs erase to Empty; non-proofs translate structurally
+      "READ". r:LReading, e:LExpr, bs:LExprs, q:Bool, t:Tm | "lm.binders"(r) ~> bs, "lx.proofq"(bs, e) ~> q, "lm.read"(r, e, q) ~> t |- "lm.term"(r, e) ~> t;
+      "READ-EXACT". r:LReading, e:LExpr, r1:LReading, t:Tm | "lm.to-exact"(r) ~> r1, "lm.term"(r1, e) ~> t |- "lm.term-exact"(r, e) ~> t;
+      "READ-PROOF". r:LReading, e:LExpr, ns:LNames, t:Tm | "lm.names-of"(r) ~> ns, "lm.n-empty"(ns) ~> t |- "lm.read"(r, e, "bool.t"()) ~> t;
+      "READ-BVAR". r:LReading, i:Nat |- "lm.read"(r, "lx.bvar"(i), "bool.f"()) ~> "Tm.db"(i);
+      "READ-FVAR". r:LReading, k:Nat, ty:LExpr, i:Nat | "lm.fvar-db"(r, k) ~> i |- "lm.read"(r, "lx.fvar"(k, ty), "bool.f"()) ~> "Tm.db"(i);
+      "READ-SORT". r:LReading, l:LLevel, t:Tm | "lm.sort"(r, l) ~> t |- "lm.read"(r, "lx.sort"(l), "bool.f"()) ~> t;
+      "READ-CONST". r:LReading, c:LConst, us:LLevels, t:Tm | "lm.const-app"(r, c, us, "lxs.nil"()) ~> t |- "lm.read"(r, "lx.const"(c, us), "bool.f"()) ~> t;
+      "READ-APP". r:LReading, f:LExpr, a:LExpr, t:Tm | "lm.spine"(r, f, "lxs.cons"(a, "lxs.nil"())) ~> t |- "lm.read"(r, "lx.app"(f, a), "bool.f"()) ~> t;
+      "READ-LAM". r:LReading, a:LExpr, b:LExpr, ns:LNames, s:Tm, ta:Tm, r1:LReading, tb:Tm | "lm.names-of"(r) ~> ns, "lm.n-sigma"(ns) ~> s, "lm.term"(r, a) ~> ta, "lm.under"(r, a) ~> r1, "lm.term"(r1, b) ~> tb |- "lm.read"(r, "lx.lam"(a, b), "bool.f"()) ~> "Tm.app"("Tm.app"(s, ta), "Tm.lam"("Tp.base"("nat.z"()), tb));
+      "READ-PI". r:LReading, a:LExpr, b:LExpr, ns:LNames, s:Tm, ta:Tm, r1:LReading, tb:Tm | "lm.names-of"(r) ~> ns, "lm.n-pi"(ns) ~> s, "lm.term"(r, a) ~> ta, "lm.under"(r, a) ~> r1, "lm.term"(r1, b) ~> tb |- "lm.read"(r, "lx.pi"(a, b), "bool.f"()) ~> "Tm.app"("Tm.app"(s, ta), "Tm.lam"("Tp.base"("nat.z"()), tb));
+      "READ-LET". r:LReading, a:LExpr, v:LExpr, b:LExpr, e:LExpr, t:Tm | "lx.inst"(b, v, "nat.z"()) ~> e, "lm.term"(r, e) ~> t |- "lm.read"(r, "lx.let"(a, v, b), "bool.f"()) ~> t;
+      "READ-NAT". r:LReading, k:LNat, ns:LNames, m:Tm, t:Tm | "lm.names-of"(r) ~> ns, "lm.n-num"(ns) ~> m, "lm.natural"(r, k) ~> t |- "lm.read"(r, "lx.nat"(k), "bool.f"()) ~> "Tm.app"(m, t);
+      "READ-PROJ". r:LReading, pk:LProjKind, i:Nat, e:LExpr, ns:LNames, f:Tm, ti:Tm, te:Tm | "lm.names-of"(r) ~> ns, "lm.n-field"(ns) ~> f, "lm.literal"(r, i) ~> ti, "lm.term"(r, e) ~> te |- "lm.read"(r, "lx.proj"(pk, i, e), "bool.f"()) ~> "Tm.app"("Tm.app"(f, ti), te);
+
+      -- application spines
+      "SPINE-APP". r:LReading, f:LExpr, a:LExpr, args:LExprs, t:Tm | "lm.spine"(r, f, "lxs.cons"(a, args)) ~> t |- "lm.spine"(r, "lx.app"(f, a), args) ~> t;
+      "SPINE-CONST". r:LReading, c:LConst, us:LLevels, args:LExprs, t:Tm | "lm.const-app"(r, c, us, args) ~> t |- "lm.spine"(r, "lx.const"(c, us), args) ~> t;
+      "SPINE-BETA". r:LReading, a:LExpr, b:LExpr, x:LExpr, args:LExprs, m:LMode, t:Tm | "lm.mode-of"(r) ~> m, "lm.spine-lam"(m, r, a, b, x, args) ~> t |- "lm.spine"(r, "lx.lam"(a, b), "lxs.cons"(x, args)) ~> t;
+      "SPINE-LAM-BETA". r:LReading, a:LExpr, b:LExpr, x:LExpr, args:LExprs, e:LExpr, t:Tm | "lx.inst"(b, x, "nat.z"()) ~> e, "lm.spine"(r, e, args) ~> t |- "lm.spine-lam"("lm.m-beta"(), r, a, b, x, args) ~> t;
+      "SPINE-LAM-EXACT". r:LReading, a:LExpr, b:LExpr, x:LExpr, args:LExprs, h:Tm, t:Tm | "lm.term"(r, "lx.lam"(a, b)) ~> h, "lm.ap-all"(r, h, "lxs.cons"(x, args)) ~> t |- "lm.spine-lam"("lm.m-exact"(), r, a, b, x, args) ~> t;
+      "SPINE-LET". r:LReading, a:LExpr, v:LExpr, b:LExpr, args:LExprs, e:LExpr, t:Tm | "lx.inst"(b, v, "nat.z"()) ~> e, "lm.spine"(r, e, args) ~> t |- "lm.spine"(r, "lx.let"(a, v, b), args) ~> t;
+      "SPINE-BVAR". r:LReading, i:Nat, args:LExprs, h:Tm, t:Tm | "lm.term"(r, "lx.bvar"(i)) ~> h, "lm.ap-all"(r, h, args) ~> t |- "lm.spine"(r, "lx.bvar"(i), args) ~> t;
+      "SPINE-FVAR". r:LReading, k:Nat, ty:LExpr, args:LExprs, h:Tm, t:Tm | "lm.term"(r, "lx.fvar"(k, ty)) ~> h, "lm.ap-all"(r, h, args) ~> t |- "lm.spine"(r, "lx.fvar"(k, ty), args) ~> t;
+      "SPINE-PROJ". r:LReading, pk:LProjKind, i:Nat, e:LExpr, args:LExprs, h:Tm, t:Tm | "lm.term"(r, "lx.proj"(pk, i, e)) ~> h, "lm.ap-all"(r, h, args) ~> t |- "lm.spine"(r, "lx.proj"(pk, i, e), args) ~> t;
+      "SPINE-LAM". r:LReading, a:LExpr, b:LExpr, t:Tm | "lm.term"(r, "lx.lam"(a, b)) ~> t |- "lm.spine"(r, "lx.lam"(a, b), "lxs.nil"()) ~> t;
+      "SPINE-SORT". r:LReading, l:LLevel, t:Tm | "lm.term"(r, "lx.sort"(l)) ~> t |- "lm.spine"(r, "lx.sort"(l), "lxs.nil"()) ~> t;
+      "SPINE-PI". r:LReading, a:LExpr, b:LExpr, t:Tm | "lm.term"(r, "lx.pi"(a, b)) ~> t |- "lm.spine"(r, "lx.pi"(a, b), "lxs.nil"()) ~> t;
+      "SPINE-NAT". r:LReading, k:LNat, t:Tm | "lm.term"(r, "lx.nat"(k)) ~> t |- "lm.spine"(r, "lx.nat"(k), "lxs.nil"()) ~> t;
+
+      -- constants applied (eta-expanding under-applied constants)
+      "CONST-APP". r:LReading, n:Name, ty:LExpr, rd:LRead, us:LLevels, args:LExprs, ti:LExpr, rest:LRest, t:Tm | "lx.lsubst"(us, ty) ~> ti, "lx.remaining"(ti, args) ~> rest, "lm.const-at"(r, "lc.const"(n, ty, rd), us, args, rest) ~> t |- "lm.const-app"(r, "lc.const"(n, ty, rd), us, args) ~> t;
+      "CONST-ETA". r:LReading, c:LConst, us:LLevels, args:LExprs, a:LExpr, ns:LNames, s:Tm, ta:Tm, e:LExpr, e1:LExpr, r1:LReading, tb:Tm | "lm.names-of"(r) ~> ns, "lm.n-sigma"(ns) ~> s, "lm.term"(r, a) ~> ta, "lx.rebuild"("lx.const"(c, us), args) ~> e, "lx.lift"(e, "nat.s"("nat.z"()), "nat.z"()) ~> e1, "lm.under"(r, a) ~> r1, "lm.term"(r1, "lx.app"(e1, "lx.bvar"("nat.z"()))) ~> tb |- "lm.const-at"(r, c, us, args, "rt.pi"(a)) ~> "Tm.app"("Tm.app"(s, ta), "Tm.lam"("Tp.base"("nat.z"()), tb));
+      "CONST-PLAIN". r:LReading, n:Name, ty:LExpr, id:Name, tps:TpList, us:LLevels, args:LExprs, t:Tm | "lm.apply"(r, "Tm.named"(id), tps, args) ~> t |- "lm.const-at"(r, "lc.const"(n, ty, "lr.plain"(id, tps)), us, args, "rt.other"()) ~> t;
+      "CONST-REC". r:LReading, n:Name, ty:LExpr, id:Name, tps:TpList, np:Nat, nmin:Nat, nidx:Nat, us:LLevels, args:LExprs, ps:LExprs, after:LExprs, ms:LExprs, k:Nat, fromv:LExprs, sel1:LExprs, sel:LExprs, t:Tm | "lx.take"(np, args) ~> ps, "lx.drop"("nat.s"(np), args) ~> after, "lx.take"(nmin, after) ~> ms, "nat.add"(nmin, nidx) ~> k, "lx.drop"(k, after) ~> fromv, "lx.append"(ms, fromv) ~> sel1, "lx.append"(ps, sel1) ~> sel, "lm.apply"(r, "Tm.named"(id), tps, sel) ~> t |- "lm.const-at"(r, "lc.const"(n, ty, "lr.rec"(id, tps, np, nmin, nidx)), us, args, "rt.other"()) ~> t;
+      "CONST-CASES". r:LReading, n:Name, ty:LExpr, id:Name, tps:TpList, np:Nat, nidx:Nat, nmin:Nat, us:LLevels, args:LExprs, ps:LExprs, after:LExprs, fromm:LExprs, major:LExpr, mins:LExprs, ms:LExprs, extra:LExprs, m1:LExprs, sel1:LExprs, sel2:LExprs, sel:LExprs, t:Tm | "lx.take"(np, args) ~> ps, "lx.drop"("nat.s"(np), args) ~> after, "lx.drop"(nidx, after) ~> fromm, "lx.nth"("nat.z"(), fromm) ~> major, "lx.drop"("nat.s"("nat.z"()), fromm) ~> mins, "lx.take"(nmin, mins) ~> ms, "lx.drop"(nmin, mins) ~> extra, "lx.one"(major) ~> m1, "lx.append"(m1, extra) ~> sel1, "lx.append"(ms, sel1) ~> sel2, "lx.append"(ps, sel2) ~> sel, "lm.apply"(r, "Tm.named"(id), tps, sel) ~> t |- "lm.const-at"(r, "lc.const"(n, ty, "lr.cases"(id, tps, np, nidx, nmin)), us, args, "rt.other"()) ~> t;
+      "CONST-PROOF". r:LReading, nm:Name, ty:LExpr, us:LLevels, args:LExprs, ns:LNames, t:Tm | "lm.names-of"(r) ~> ns, "lm.n-empty"(ns) ~> t |- "lm.const-at"(r, "lc.const"(nm, ty, "lr.proof"()), us, args, "rt.other"()) ~> t;
+
+      -- arguments at declaration argument types; set application past them
+      "APPLY-SET". r:LReading, f:Tm, args:LExprs, t:Tm | "lm.ap-all"(r, f, args) ~> t |- "lm.apply"(r, f, "tps.nil"(), args) ~> t;
+      "APPLY-ARG". r:LReading, f:Tm, tp:Tp, tps:TpList, a:LExpr, args:LExprs, ta:Tm, t:Tm | "lm.at"(r, tp, a) ~> ta, "lm.apply"(r, "Tm.app"(f, ta), tps, args) ~> t |- "lm.apply"(r, f, "tps.cons"(tp, tps), "lxs.cons"(a, args)) ~> t;
+      "AT-SET". r:LReading, i:Nat, a:LExpr, t:Tm | "lm.term"(r, a) ~> t |- "lm.at"(r, "Tp.base"(i), a) ~> t;
+      "AT-FUN-LAM". r:LReading, ta:Tp, tb:Tp, x:LExpr, b:LExpr, r1:LReading, t:Tm | "lm.under"(r, x) ~> r1, "lm.at"(r1, tb, b) ~> t |- "lm.at"(r, "Tp.arr"(ta, tb), "lx.lam"(x, b)) ~> "Tm.lam"(ta, t);
+      "AT-FUN-LET". r:LReading, ta:Tp, tb:Tp, x:LExpr, v:LExpr, b:LExpr, e:LExpr, t:Tm | "lx.inst"(b, v, "nat.z"()) ~> e, "lm.at"(r, "Tp.arr"(ta, tb), e) ~> t |- "lm.at"(r, "Tp.arr"(ta, tb), "lx.let"(x, v, b)) ~> t;
+      "AT-FUN-BVAR". r:LReading, ta:Tp, tb:Tp, i:Nat, t:Tm | "lm.at-eta"(r, ta, tb, "lx.bvar"(i)) ~> t |- "lm.at"(r, "Tp.arr"(ta, tb), "lx.bvar"(i)) ~> t;
+      "AT-FUN-FVAR". r:LReading, ta:Tp, tb:Tp, k:Nat, ty:LExpr, t:Tm | "lm.at-eta"(r, ta, tb, "lx.fvar"(k, ty)) ~> t |- "lm.at"(r, "Tp.arr"(ta, tb), "lx.fvar"(k, ty)) ~> t;
+      "AT-FUN-CONST". r:LReading, ta:Tp, tb:Tp, c:LConst, us:LLevels, t:Tm | "lm.at-eta"(r, ta, tb, "lx.const"(c, us)) ~> t |- "lm.at"(r, "Tp.arr"(ta, tb), "lx.const"(c, us)) ~> t;
+      "AT-FUN-APP". r:LReading, ta:Tp, tb:Tp, f:LExpr, a:LExpr, t:Tm | "lm.at-eta"(r, ta, tb, "lx.app"(f, a)) ~> t |- "lm.at"(r, "Tp.arr"(ta, tb), "lx.app"(f, a)) ~> t;
+      "AT-FUN-PROJ". r:LReading, ta:Tp, tb:Tp, pk:LProjKind, i:Nat, e:LExpr, t:Tm | "lm.at-eta"(r, ta, tb, "lx.proj"(pk, i, e)) ~> t |- "lm.at"(r, "Tp.arr"(ta, tb), "lx.proj"(pk, i, e)) ~> t;
+      "AT-ETA". r:LReading, ta:Tp, tb:Tp, e:LExpr, e1:LExpr, r1:LReading, t:Tm | "lx.lift"(e, "nat.s"("nat.z"()), "nat.z"()) ~> e1, "lm.under"(r, "lx.sort"("ll.succ"("ll.zero"()))) ~> r1, "lm.at"(r1, tb, "lx.app"(e1, "lx.bvar"("nat.z"()))) ~> t |- "lm.at-eta"(r, ta, tb, e) ~> "Tm.lam"(ta, t);
+      "AP-NIL". r:LReading, f:Tm |- "lm.ap-all"(r, f, "lxs.nil"()) ~> f;
+      "AP-CONS". r:LReading, f:Tm, a:LExpr, args:LExprs, ns:LNames, p:Tm, ta:Tm, t:Tm | "lm.names-of"(r) ~> ns, "lm.n-ap"(ns) ~> p, "lm.term"(r, a) ~> ta, "lm.ap-all"(r, "Tm.app"("Tm.app"(p, f), ta), args) ~> t |- "lm.ap-all"(r, f, "lxs.cons"(a, args)) ~> t;
+
+      -- levels, sorts, numerals
+      "LEVEL-ZERO". r:LReading, ns:LNames, t:Tm | "lm.names-of"(r) ~> ns, "lm.n-empty"(ns) ~> t |- "lm.level"(r, "ll.zero"()) ~> t;
+      "LEVEL-SUCC". r:LReading, l:LLevel, ns:LNames, s:Tm, t:Tm | "lm.names-of"(r) ~> ns, "lm.n-succ"(ns) ~> s, "lm.level"(r, l) ~> t |- "lm.level"(r, "ll.succ"(l)) ~> "Tm.app"(s, t);
+      "LEVEL-MAX". r:LReading, a:LLevel, b:LLevel, ns:LNames, m:Tm, ta:Tm, tb:Tm | "lm.names-of"(r) ~> ns, "lm.n-max"(ns) ~> m, "lm.level"(r, a) ~> ta, "lm.level"(r, b) ~> tb |- "lm.level"(r, "ll.max"(a, b)) ~> "Tm.app"("Tm.app"(m, ta), tb);
+      "LEVEL-IMAX". r:LReading, a:LLevel, b:LLevel, ns:LNames, m:Tm, ta:Tm, tb:Tm | "lm.names-of"(r) ~> ns, "lm.n-imax"(ns) ~> m, "lm.level"(r, a) ~> ta, "lm.level"(r, b) ~> tb |- "lm.level"(r, "ll.imax"(a, b)) ~> "Tm.app"("Tm.app"(m, ta), tb);
+      "LEVEL-PARAM". r:LReading, j:Nat, i:Nat | "lm.lparam-db"(r, j) ~> i |- "lm.level"(r, "ll.param"(j)) ~> "Tm.db"(i);
+      "SORT-PROP". r:LReading, ns:LNames, t:Tm | "lm.names-of"(r) ~> ns, "lm.n-prop"(ns) ~> t |- "lm.sort"(r, "ll.zero"()) ~> t;
+      "SORT-UNIV". r:LReading, l:LLevel, ns:LNames, u:Tm, t:Tm | "lm.names-of"(r) ~> ns, "lm.n-univ"(ns) ~> u, "lm.level"(r, l) ~> t |- "lm.sort"(r, "ll.succ"(l)) ~> "Tm.app"(u, t);
+      "SORT-MAX". r:LReading, a:LLevel, b:LLevel, ns:LNames, s:Tm, t:Tm | "lm.names-of"(r) ~> ns, "lm.n-sort"(ns) ~> s, "lm.level"(r, "ll.max"(a, b)) ~> t |- "lm.sort"(r, "ll.max"(a, b)) ~> "Tm.app"(s, t);
+      "SORT-IMAX". r:LReading, a:LLevel, b:LLevel, ns:LNames, s:Tm, t:Tm | "lm.names-of"(r) ~> ns, "lm.n-sort"(ns) ~> s, "lm.level"(r, "ll.imax"(a, b)) ~> t |- "lm.sort"(r, "ll.imax"(a, b)) ~> "Tm.app"(s, t);
+      "SORT-PARAM". r:LReading, j:Nat, ns:LNames, s:Tm, t:Tm | "lm.names-of"(r) ~> ns, "lm.n-sort"(ns) ~> s, "lm.level"(r, "ll.param"(j)) ~> t |- "lm.sort"(r, "ll.param"(j)) ~> "Tm.app"(s, t);
+      "LITERAL-Z". r:LReading, ns:LNames, t:Tm | "lm.names-of"(r) ~> ns, "lm.n-empty"(ns) ~> t |- "lm.literal"(r, "nat.z"()) ~> t;
+      "LITERAL-S". r:LReading, k:Nat, ns:LNames, s:Tm, t:Tm | "lm.names-of"(r) ~> ns, "lm.n-succ"(ns) ~> s, "lm.literal"(r, k) ~> t |- "lm.literal"(r, "nat.s"(k)) ~> "Tm.app"(s, t);
+      "NATURAL-SMALL". r:LReading, k:Nat, t:Tm | "lm.literal"(r, k) ~> t |- "lm.natural"(r, "ln.small"(k)) ~> t;
+      "NATURAL-DIGIT". r:LReading, q:LNat, d:Nat, ns:LNames, nd:Tm, tq:Tm, td:Tm | "lm.names-of"(r) ~> ns, "lm.n-numd"(ns) ~> nd, "lm.natural"(r, q) ~> tq, "lm.literal"(r, d) ~> td |- "lm.natural"(r, "ln.digit"(q, d)) ~> "Tm.app"("Tm.app"(nd, tq), td);
+
+      -- ── Megalodon proof-term construction (pure Leibniz equality + Egal theorems) ─────────────
+      -- Leibniz equality on sets: eq x y := forall P : set -> prop, P x -> P y
+      "PF-EQ-PROP". x:Tm, y:Tm, x1:Tm, y1:Tm | "tm.shift"("nat.z"(), "nat.s"("nat.z"()), x) ~> x1, "tm.shift"("nat.z"(), "nat.s"("nat.z"()), y) ~> y1 |- "lm.eq-prop"(x, y) ~> "Tm.all"("Tp.arr"("Tp.base"("nat.z"()), "Tp.prop"()), "Tm.imp"("Tm.app"("Tm.db"("nat.z"()), x1), "Tm.app"("Tm.db"("nat.z"()), y1)));
+
+      -- refl / alpha / delta-convertible equality (zero axioms; MegalodonKernel.thm.check normalizes)
+      "PF-REFL". x:Tm, x1:Tm | "tm.shift"("nat.z"(), "nat.s"("nat.z"()), x) ~> x1 |- "lm.pf-refl"(x) ~> "Pf.termLam"("Tp.arr"("Tp.base"("nat.z"()), "Tp.prop"()), "Pf.proofLam"("Tm.app"("Tm.db"("nat.z"()), x1), "Pf.hyp"("nat.z"())));
+
+      -- symm: instantiate pxy at P := fun u : set => eq u x, apply to refl(x)
+      "PF-SYMM". x:Tm, pxy:Pf, x1:Tm, eqbody:Tm, rx:Pf | "tm.shift"("nat.z"(), "nat.s"("nat.z"()), x) ~> x1, "lm.eq-prop"("Tm.db"("nat.z"()), x1) ~> eqbody, "lm.pf-refl"(x) ~> rx |- "lm.pf-symm"(x, pxy) ~> "Pf.proofApp"("Pf.termApp"(pxy, "Tm.lam"("Tp.base"("nat.z"()), eqbody)), rx);
+
+      -- trans: instantiate pyz at P := fun u : set => eq x u, apply to pxy
+      "PF-TRANS". x:Tm, pxy:Pf, pyz:Pf, x1:Tm, eqbody:Tm | "tm.shift"("nat.z"(), "nat.s"("nat.z"()), x) ~> x1, "lm.eq-prop"(x1, "Tm.db"("nat.z"())) ~> eqbody |- "lm.pf-trans"(x, pxy, pyz) ~> "Pf.proofApp"("Pf.termApp"(pyz, "Tm.lam"("Tp.base"("nat.z"()), eqbody)), pxy);
+
+      -- unary context congruence: from pab : a = b, prove (ctx a) = (ctx b)
+      "PF-CONGR1". ctx:Tm, a:Tm, pab:Pf, fa1:Tm, ctx1:Tm, eqbody:Tm, rfa:Pf | "tm.shift"("nat.z"(), "nat.s"("nat.z"()), "Tm.app"(ctx, a)) ~> fa1, "tm.shift"("nat.z"(), "nat.s"("nat.z"()), ctx) ~> ctx1, "lm.eq-prop"(fa1, "Tm.app"(ctx1, "Tm.db"("nat.z"()))) ~> eqbody, "lm.pf-refl"("Tm.app"(ctx, a)) ~> rfa |- "lm.pf-congr1"(ctx, a, pab) ~> "Pf.proofApp"("Pf.termApp"(pab, "Tm.lam"("Tp.base"("nat.z"()), eqbody)), rfa);
+
+      -- binary operator congruence: from pxx : x = x2 and pyy : y = y2, prove (op x y) = (op x2 y2)
+      "PF-BINCONG". op:Tm, x:Tm, x2:Tm, y:Tm, pxx:Pf, pyy:Pf, op1:Tm, y1:Tm, p1:Pf, p2:Pf, p:Pf | "tm.shift"("nat.z"(), "nat.s"("nat.z"()), op) ~> op1, "tm.shift"("nat.z"(), "nat.s"("nat.z"()), y) ~> y1, "lm.pf-congr1"("Tm.lam"("Tp.base"("nat.z"()), "Tm.app"("Tm.app"(op1, "Tm.db"("nat.z"())), y1)), x, pxx) ~> p1, "lm.pf-congr1"("Tm.app"(op, x2), y, pyy) ~> p2, "lm.pf-trans"("Tm.app"("Tm.app"(op, x), y), p1, p2) ~> p |- "lm.pf-bincong"(op, x, x2, y, pxx, pyy) ~> p;
+
+      -- Egal beta theorem instantiation: beta A F a ha : ap (Sigma A F) a = F a
+      "PF-BETA". bthm:Name, dom:Tm, fn:Tm, arg:Tm, ha:Pf |- "lm.pf-beta"(bthm, dom, fn, arg, ha) ~> "Pf.proofApp"("Pf.termApp"("Pf.termApp"("Pf.termApp"("Pf.known"(bthm), dom), fn), arg), ha);
+
+      -- Egal Pi congruence: Pi A B = Pi A' B' from pdd : A = A' and pc : forall x :e A', B x = B' x
+      "PF-FORALLCONG". pthm:Name, pi:Tm, dom:Tm, dom2:Tm, cod:Tm, cod2:Tm, pdd:Pf, pc:Pf, pi1:Tm, cod1:Tm, p1:Pf, p:Pf | "tm.shift"("nat.z"(), "nat.s"("nat.z"()), pi) ~> pi1, "tm.shift"("nat.z"(), "nat.s"("nat.z"()), cod) ~> cod1, "lm.pf-congr1"("Tm.lam"("Tp.base"("nat.z"()), "Tm.app"("Tm.app"(pi1, "Tm.db"("nat.z"())), cod1)), dom, pdd) ~> p1, "lm.pf-trans"("Tm.app"("Tm.app"(pi, dom), cod), p1, "Pf.proofApp"("Pf.termApp"("Pf.termApp"("Pf.termApp"("Pf.known"(pthm), dom2), cod), cod2), pc)) ~> p |- "lm.pf-forallcong"(pthm, pi, dom, dom2, cod, cod2, pdd, pc) ~> p;
+
+      -- derivation-step proof interpreter
+      "PF-STEP-REFL". r:LReading, x:Tm, p:Pf | "lm.pf-refl"(x) ~> p |- "lm.pf-step"(r, "lstep.refl"(x)) ~> p;
+      "PF-STEP-SYMM". r:LReading, x:Tm, y:Tm, s:LEqStep, ps:Pf, p:Pf | "lm.pf-step"(r, s) ~> ps, "lm.pf-symm"(x, ps) ~> p |- "lm.pf-step"(r, "lstep.symm"(x, y, s)) ~> p;
+      "PF-STEP-TRANS". r:LReading, x:Tm, s1:LEqStep, s2:LEqStep, p1:Pf, p2:Pf, p:Pf | "lm.pf-step"(r, s1) ~> p1, "lm.pf-step"(r, s2) ~> p2, "lm.pf-trans"(x, p1, p2) ~> p |- "lm.pf-step"(r, "lstep.trans"(x, s1, s2)) ~> p;
+      "PF-STEP-CONGR1". r:LReading, ctx:Tm, a:Tm, s:LEqStep, ps:Pf, p:Pf | "lm.pf-step"(r, s) ~> ps, "lm.pf-congr1"(ctx, a, ps) ~> p |- "lm.pf-step"(r, "lstep.congr1"(ctx, a, s)) ~> p;
+      "PF-STEP-BINCONG". r:LReading, op:Tm, x:Tm, x2:Tm, y:Tm, sx:LEqStep, sy:LEqStep, px:Pf, py:Pf, p:Pf | "lm.pf-step"(r, sx) ~> px, "lm.pf-step"(r, sy) ~> py, "lm.pf-bincong"(op, x, x2, y, px, py) ~> p |- "lm.pf-step"(r, "lstep.bincong"(op, x, x2, y, sx, sy)) ~> p;
+      "PF-STEP-APPCONG". r:LReading, f:Tm, f2:Tm, a:Tm, sf:LEqStep, sa:LEqStep, ns:LNames, ap:Tm, pf:Pf, pa:Pf, p:Pf | "lm.names-of"(r) ~> ns, "lm.n-ap"(ns) ~> ap, "lm.pf-step"(r, sf) ~> pf, "lm.pf-step"(r, sa) ~> pa, "lm.pf-bincong"(ap, f, f2, a, pf, pa) ~> p |- "lm.pf-step"(r, "lstep.appcong"(f, f2, a, sf, sa)) ~> p;
+      "PF-STEP-PROJCONG". r:LReading, idx:Tm, e:Tm, se:LEqStep, ns:LNames, fld:Tm, pe:Pf, p:Pf | "lm.names-of"(r) ~> ns, "lm.n-field"(ns) ~> fld, "lm.pf-step"(r, se) ~> pe, "lm.pf-congr1"("Tm.app"(fld, idx), e, pe) ~> p |- "lm.pf-step"(r, "lstep.projcong"(idx, e, se)) ~> p;
+      "PF-STEP-BETA". r:LReading, bthm:Name, dom:Tm, fn:Tm, arg:Tm, ha:Pf, p:Pf | "lm.pf-beta"(bthm, dom, fn, arg, ha) ~> p |- "lm.pf-step"(r, "lstep.beta"(bthm, dom, fn, arg, ha)) ~> p;
+      "PF-STEP-FORALLCONG". r:LReading, pthm:Name, dom:Tm, dom2:Tm, cod:Tm, cod2:Tm, sd:LEqStep, pc:Pf, ns:LNames, pi:Tm, pdd:Pf, p:Pf | "lm.names-of"(r) ~> ns, "lm.n-pi"(ns) ~> pi, "lm.pf-step"(r, sd) ~> pdd, "lm.pf-forallcong"(pthm, pi, dom, dom2, cod, cod2, pdd, pc) ~> p |- "lm.pf-step"(r, "lstep.forallcong"(pthm, "lpair.mk"(dom, dom2), "lpair.mk"(cod, cod2), sd, pc)) ~> p;
+      "PF-STEP-KNOWN". r:LReading, p:Pf |- "lm.pf-step"(r, "lstep.known"(p)) ~> p;
+
+      -- universal closure of open equality judgments + Megalodon kernel theorem checking
+      "LM-CLOSE-EQ-NIL". c:Tm |- "lm.close-eq"("tps.nil"(), c) ~> c;
+      "LM-CLOSE-EQ-CONS". a:Tp, rest:TpList, c:Tm, r:Tm | "lm.close-eq"(rest, "Tm.all"(a, c)) ~> r |- "lm.close-eq"("tps.cons"(a, rest), c) ~> r;
+      "LM-CLOSE-PF-NIL". p:Pf |- "lm.close-pf"("tps.nil"(), p) ~> p;
+      "LM-CLOSE-PF-CONS". a:Tp, rest:TpList, p:Pf, r:Pf | "lm.close-pf"(rest, "Pf.termLam"(a, p)) ~> r |- "lm.close-pf"("tps.cons"(a, rest), p) ~> r;
+      "LM-CHECK-EQ". t:Thy, lhs:Tm, rhs:Tm, p:Pf, claim:Tm, ok:Yes | "lm.eq-prop"(lhs, rhs) ~> claim, "thm.check"(t, claim, p) ~> ok |- "lm.check-eq"(t, lhs, rhs, p) ~> ok;
+      "LM-CHECK-OPEN-EQ". t:Thy, ts:TpList, lhs:Tm, rhs:Tm, p:Pf, c0:Tm, c:Tm, p1:Pf, ok:Yes | "lm.eq-prop"(lhs, rhs) ~> c0, "lm.close-eq"(ts, c0) ~> c, "lm.close-pf"(ts, p) ~> p1, "thm.check"(t, c, p1) ~> ok |- "lm.check-open-eq"(t, ts, lhs, rhs, p) ~> ok;
+    }
+  }
+  Theory Reading() {
+    ReadingOver(mgk.Kernel())
+  }
+  theory Reading()
+}

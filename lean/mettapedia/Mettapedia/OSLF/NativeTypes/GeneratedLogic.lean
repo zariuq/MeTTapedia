@@ -204,7 +204,7 @@ import Mettapedia.OSLF.NativeTypes.GeneratedLogic.HostEvaluation
 import Mettapedia.OSLF.NativeTypes.GeneratedLogic.HostEvaluationControls
 import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ServedRelations
 import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ServedRelationControls
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.LanguageEquality
+import Mettapedia.OSLF.MeTTaIL.Syntax
 import Mettapedia.OSLF.NativeTypes.GeneratedLogic.RelationFreeReadings
 import Mettapedia.OSLF.NativeTypes.GeneratedLogic.DeclaredReadings
 import Mettapedia.OSLF.NativeTypes.GeneratedLogic.DeclaredReadingControls

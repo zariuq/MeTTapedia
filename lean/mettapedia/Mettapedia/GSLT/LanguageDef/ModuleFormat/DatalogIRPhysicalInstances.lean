@@ -216,8 +216,8 @@ theorem atom_defined (pools : Join.Pools) (bindings : Bindings) (poolRead : Pool
   have argumentDefined := arguments_defined pools bindings poolRead model read position _ _ codes arguments indexed anonymousPairs
   intro queried member
   have places : queried ∈ name.freeFvarNames ∨ queried ∈ codes.flatMap Pattern.freeFvarNames := by
-    simpa only [Pattern.freeFvarNames,List.flatMap_cons,List.flatMap_nil,Join.vector,
-      Option.toList_none,List.append_nil,List.nil_append,List.mem_append] using member
+    simpa only [Pattern.freeFvarNames,Pattern.freeFvarNamesList_eq_flatMap,List.flatMap_cons,List.flatMap_nil,
+      Join.vector,Option.toList_none,List.append_nil,List.nil_append,List.mem_append] using member
   rcases places with left | right
   · exact relationDefined queried left
   · exact argumentDefined queried right

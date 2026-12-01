@@ -1,0 +1,49 @@
+{
+ "paper": "https://arxiv.org/abs/2609.24604v1",
+ "section": "5 (Sigma_poly: v, inst, two ordered rules)",
+ "checker": "Dedukti dk 0b67dab",
+ "expected": {
+  "paper_substitution.dk": 0,
+  "paper_reduct_rejected.dk": 255,
+  "paper_empty.dk": 0,
+  "paper_no_fallback.dk": 255,
+  "sigma_only_forged.dk": 0,
+  "sigma_only_reduct.dk": 255
+ },
+ "pairs": [
+  [
+   "paper_substitution.dk",
+   "paper_reduct_rejected.dk",
+   "cast at a level-indexed family: accepted term, rejected beta-reduct (added family AuditFamily and one constant)"
+  ],
+  [
+   "sigma_only_forged.dk",
+   "sigma_only_reduct.dk",
+   "same failure with nothing beyond the paper's theory and its own translation of PUnit"
+  ],
+  [
+   "paper_empty.dk",
+   "paper_no_fallback.dk",
+   "inhabitant of a constructor-less type via the fallback rule (added family AuditF with rules by cases on levels); rejected once the fallback rule is removed"
+  ]
+ ],
+ "theory_prefix": "rendering of Mettapedia.GSLT.Dedukti.LeanMinus.leanTheory (byte-identical across the six files, directives aside)",
+ "lean_counterparts": [
+  "Mettapedia.GSLT.Dedukti.LeanMinus.leanTheory_conv_all",
+  "Mettapedia.GSLT.Dedukti.LeanMinus.leanTheory_inhabited",
+  "scratch/dedukti-priority-audit-20261008/PriorityAudit.lean: selection_not_substitution_stable, priority_contextual_conversion_collapses"
+ ],
+ "origin": {
+  "paper_*.dk": "C0 peer review 2026-10-08 (scratch/dedukti-priority-audit-20261008)",
+  "sigma_only_*.dk": "Claude main:9 2026-10-08"
+ },
+ "sha256": {
+  "check.sh": "ac0fc26b6521ebfaf583de55ae934f9d531bf30d3bdfa8ce034fa33e564e9004",
+  "paper_empty.dk": "7dd9166e36997f98c8cefa45550541cd15cc397c6efef6f10b011f70ff508a39",
+  "paper_no_fallback.dk": "fbc060764bdb2ea13a0b27d945314a935c2cc759dc5b6db0478cac4f05957090",
+  "paper_reduct_rejected.dk": "eb80101d14a41e3874813bd3c985e54e18198c34c196903345ed86f1ffde877f",
+  "paper_substitution.dk": "c1b12851a52e8b84ec8e73f718744d88f92cef8b3e2cada2743b5f8eb0fdda9e",
+  "sigma_only_forged.dk": "a5cfd8ecb6138e7470583f3e147538c91a66a8b247153d5e17be18524dba3b45",
+  "sigma_only_reduct.dk": "4ba367dcc914706fce322865bd5aa5817da49c8a42bde49c0cc2f92a7f91acf5"
+ }
+}

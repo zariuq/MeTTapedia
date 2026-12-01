@@ -140,7 +140,7 @@ theorem mealy_emitted_depends_on_symbol :
 variable that only the stream binds occurs in the right side of the authored
 rule. -/
 theorem mealy_contractum_reads_stream (machine : Machine .mealy) :
-    ∃ name ∈ (["a", "rest"] : List String), name ∈ (feedRule .mealy).right.schemaVariables := by
+    ∃ name ∈ (["a", "rest"] : List String), name ∈ (feedRule .mealy).right.freeFvarNames := by
   have reads := (emissionReading machine).contractum_reads_environment
     ((emissionReading machine).readsEnvironment_of_binding (mealy_dataMode machine))
   rwa [emissionReading_environmentVariables] at reads

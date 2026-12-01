@@ -144,140 +144,19 @@ def localVars : Pattern → List String
   | .collection _ _ rest => rest.toList
   | _ => []
 
-/-! `Pattern.freeFvarNames` is the presentation validator's notion of a free
-metavariable position, and it is the one used here — but it is compiled by
-well-founded recursion over the nested `List Pattern`, so it does not reduce
-definitionally and no statement about it can be closed in the kernel.  The
-mutually structural implementation below does reduce, and `fvarNames_eq`
-proves the two agree, so the generated slot families can be checked by
-computation without introducing a second convention. -/
-
-mutual
-
-/-- Free metavariable positions of a pattern, by structural recursion. -/
-def fvarNames : Pattern → List String
-  | .bvar _ => []
-  | .fvar name => [name]
-  | .apply _ args => fvarNamesList args
-  | .lambda _ body => fvarNames body
-  | .multiLambda _ _ body => fvarNames body
-  | .subst body replacement => fvarNames body ++ fvarNames replacement
-  | .collection _ elements rest => fvarNamesList elements ++ rest.toList
-
-/-- Free metavariable positions of a list of patterns. -/
-def fvarNamesList : List Pattern → List String
-  | [] => []
-  | p :: ps => fvarNames p ++ fvarNamesList ps
-
-end
-
-mutual
-
-/-- The structural implementation agrees with the validator's notion. -/
-theorem fvarNames_eq : (p : Pattern) → fvarNames p = p.freeFvarNames
-  | .bvar _ => by simp [fvarNames, Pattern.freeFvarNames]
-  | .fvar _ => by simp [fvarNames, Pattern.freeFvarNames]
-  | .apply _ args => by
-      simp [fvarNames, Pattern.freeFvarNames, fvarNamesList_eq args]
-  | .lambda _ body => by
-      simp [fvarNames, Pattern.freeFvarNames, fvarNames_eq body]
-  | .multiLambda _ _ body => by
-      simp [fvarNames, Pattern.freeFvarNames, fvarNames_eq body]
-  | .subst body replacement => by
-      simp [fvarNames, Pattern.freeFvarNames, fvarNames_eq body,
-        fvarNames_eq replacement]
-  | .collection _ elements _ => by
-      simp [fvarNames, Pattern.freeFvarNames, fvarNamesList_eq elements]
-
-/-- The list form agrees with flattening the validator's notion. -/
-theorem fvarNamesList_eq :
-    (ps : List Pattern) → fvarNamesList ps = ps.flatMap Pattern.freeFvarNames
-  | [] => by simp [fvarNamesList]
-  | p :: ps => by
-      simp [fvarNamesList, fvarNames_eq p, fvarNamesList_eq ps]
-
-end
-
-/-- At the empty binder context the validator's free-variable notion is the
-structural one, so a statement about it reduces in the kernel. -/
+/-- At the empty binder context the validator's free-variable notion is
+`Pattern.freeFvarNames`. -/
 theorem patternFvarNames_nil (p : Pattern) :
-    Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.patternFvarNames [] p = fvarNames p := by
-  simp [Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.patternFvarNames, ← fvarNames_eq]
+    Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.patternFvarNames [] p = p.freeFvarNames := by
+  simp [Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.patternFvarNames]
 
 /-- The list form, which is the shape a validator's scan of a premise's
 arguments takes. -/
 theorem flatMap_patternFvarNames_nil (ps : List Pattern) :
     ps.flatMap (Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.patternFvarNames [])
-      = fvarNamesList ps := by
-  induction ps with
-  | nil => rfl
-  | cons pattern patterns inductionHypothesis =>
-      simp [fvarNamesList, patternFvarNames_nil, inductionHypothesis]
+      = ps.flatMap Pattern.freeFvarNames :=
+  congrArg ps.flatMap (funext patternFvarNames_nil)
 
-/-! `LanguageDef.patternBinderNames` is the presentation validator's notion of
-the binder names a rule introduces, and it is the one the validation gate uses —
-but it recurses through `List.attach`, so it does not reduce definitionally and
-no statement about it can be closed in the kernel either.  The mutually
-structural implementation below does reduce, and `binderNames_eq` proves the two
-agree, so a presentation's validation can be checked by computation without
-introducing a second convention. -/
-
-mutual
-
-/-- Binder names a pattern introduces, by structural recursion. -/
-def binderNames : Pattern → List String
-  | .bvar _ => []
-  | .fvar _ => []
-  | .apply _ arguments => binderNamesList arguments
-  | .lambda binder body =>
-      (match binder with | some name => [name] | none => []) ++ binderNames body
-  | .multiLambda _ binders body => binders ++ binderNames body
-  | .subst body replacement => binderNames body ++ binderNames replacement
-  | .collection _ elements _ => binderNamesList elements
-
-/-- Binder names of a list of patterns. -/
-def binderNamesList : List Pattern → List String
-  | [] => []
-  | pattern :: patterns => binderNames pattern ++ binderNamesList patterns
-
-end
-
-mutual
-
-/-- The structural implementation agrees with the validator's notion. -/
-theorem binderNames_eq :
-    (p : Pattern) → binderNames p = Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.patternBinderNames p
-  | .bvar _ => by
-      simp [binderNames, Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.patternBinderNames]
-  | .fvar _ => by
-      simp [binderNames, Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.patternBinderNames]
-  | .apply _ arguments => by
-      simp [binderNames, Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.patternBinderNames,
-        binderNamesList_eq arguments]
-  | .lambda binder body => by
-      cases binder <;>
-        simp [binderNames, Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.patternBinderNames,
-          binderNames_eq body]
-  | .multiLambda _ _ body => by
-      simp [binderNames, Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.patternBinderNames,
-        binderNames_eq body]
-  | .subst body replacement => by
-      simp [binderNames, Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.patternBinderNames,
-        binderNames_eq body, binderNames_eq replacement]
-  | .collection _ elements _ => by
-      simp [binderNames, Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.patternBinderNames,
-        binderNamesList_eq elements]
-
-/-- The list form agrees with flattening the validator's notion. -/
-theorem binderNamesList_eq :
-    (ps : List Pattern) →
-      binderNamesList ps
-        = ps.flatMap Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef.patternBinderNames
-  | [] => by simp [binderNamesList]
-  | pattern :: patterns => by
-      simp [binderNamesList, binderNames_eq pattern, binderNamesList_eq patterns]
-
-end
 
 /-- The free variables of the one-hole context `K_j[-]`: the free variables of
 the host that survive removing the subterm at the given position. -/
@@ -286,7 +165,7 @@ def contextFreeVars : Pattern → Position → List String
   | p, i :: rest =>
       let siblingVars :=
         (children p).zipIdx.flatMap fun ci =>
-          if ci.2 = i then [] else fvarNames ci.1
+          if ci.2 = i then [] else ci.1.freeFvarNames
       let deeper :=
         match childAt p i with
         | some c => contextFreeVars c rest
@@ -297,7 +176,7 @@ def contextFreeVars : Pattern → Position → List String
 invalid. -/
 def focusFreeVars (host : Pattern) (pos : Position) : List String :=
   match subtermAt host pos with
-  | some t => fvarNames t
+  | some t => t.freeFvarNames
   | none => []
 
 /-- The rely parameters `V_j = FV(K_j) \ FV(t_j)` of the modality generated at

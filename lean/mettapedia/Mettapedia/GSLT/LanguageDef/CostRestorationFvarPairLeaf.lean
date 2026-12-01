@@ -202,7 +202,7 @@ theorem CostStaticAtomKeyCospan.reifyWith_eq_of_free
       intro argument membership
       refine inductionHypothesis argument membership (fun name inArgument => ?_)
       exact names name (by
-        simp only [Pattern.freeFvarNames, List.mem_flatMap]
+        simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.mem_flatMap]
         exact ⟨argument, membership, inArgument⟩)
   | hlambda binder body inductionHypothesis =>
       intro names
@@ -230,7 +230,7 @@ theorem CostStaticAtomKeyCospan.reifyWith_eq_of_free
       intro element membership
       refine inductionHypothesis element membership (fun name inElement => ?_)
       exact names name (by
-        simp only [Pattern.freeFvarNames, List.mem_append, List.mem_flatMap]
+        simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.mem_append, List.mem_flatMap]
         exact .inl ⟨element, membership, inElement⟩)
 
 /-- **Thickening ambient binders leaves the free variables alone.**
@@ -252,7 +252,8 @@ theorem CostStaticTypeThinning.thickenAmbientBVars_freeFvarNames
   | hfvar name => intro depth; simp [thickenAmbientBVars_fvar, Pattern.freeFvarNames]
   | happly constructor arguments inductionHypothesis =>
       intro depth
-      simp only [thickenAmbientBVars_apply, Pattern.freeFvarNames, List.flatMap_map]
+      simp only [thickenAmbientBVars_apply, Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap,
+        List.flatMap_map]
       apply List.flatMap_congr
       intro argument membership
       exact inductionHypothesis argument membership depth
@@ -270,7 +271,8 @@ theorem CostStaticTypeThinning.thickenAmbientBVars_freeFvarNames
       rw [bodyHypothesis (depth + 1), replacementHypothesis depth]
   | hcollection collectionType elements rest inductionHypothesis =>
       intro depth
-      simp only [thickenAmbientBVars_collection, Pattern.freeFvarNames, List.flatMap_map]
+      simp only [thickenAmbientBVars_collection, Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap,
+        List.flatMap_map]
       congr 1
       apply List.flatMap_congr
       intro element membership

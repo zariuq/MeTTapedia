@@ -1,0 +1,32 @@
+[
+  {
+    "file": "Mettapedia/GSLT/Causality/Abstraction.lean",
+    "exit_code": 0,
+    "seconds": 4.37,
+    "log": "artifacts/context-realization-valence-20261009/strict-Abstraction.log"
+  },
+  {
+    "file": "Mettapedia/GSLT/Causality/ContextualRealization.lean",
+    "exit_code": 0,
+    "seconds": 2.35,
+    "log": "artifacts/context-realization-valence-20261009/strict-ContextualRealization.log"
+  },
+  {
+    "file": "Mettapedia/GSLT/Causality/ScriptedExecutionRecoding.lean",
+    "exit_code": 0,
+    "seconds": 2.35,
+    "log": "artifacts/context-realization-valence-20261009/strict-ScriptedExecutionRecoding.log"
+  },
+  {
+    "file": "Mettapedia/CognitiveArchitecture/Consciousness/Valence.lean",
+    "exit_code": 0,
+    "seconds": 6.38,
+    "log": "artifacts/context-realization-valence-20261009/strict-Valence.log"
+  },
+  {
+    "file": "Mettapedia/CognitiveArchitecture/Consciousness/TraceAndImplementation.lean",
+    "exit_code": 0,
+    "seconds": 6.4,
+    "log": "artifacts/context-realization-valence-20261009/strict-TraceAndImplementation.log"
+  }
+]

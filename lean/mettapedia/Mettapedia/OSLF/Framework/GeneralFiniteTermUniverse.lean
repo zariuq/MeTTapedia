@@ -193,7 +193,8 @@ theorem terms_complete (alphabet : Alphabet) (indexBound : Nat) (pattern : Patte
             · intro constructor occurs
               exact support.1 constructor (by simp only [constructors, List.mem_cons, List.mem_flatMap]; exact Or.inr ⟨argument, member, occurs⟩)
             · intro name occurs
-              exact support.2.1 name (by simp only [Pattern.freeFvarNames, List.mem_flatMap]; exact ⟨argument, member, occurs⟩)
+              exact support.2.1 name (by simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap,
+                                           List.mem_flatMap]; exact ⟨argument, member, occurs⟩)
             · intro arity occurs
               exact support.2.2 arity (by simp only [arities, List.mem_flatMap]; exact ⟨argument, member, occurs⟩)
           have canon := Pattern.hasCanonicalBinderMetadataList_eq_true_iff arguments |>.mp canonical
@@ -244,7 +245,9 @@ theorem terms_complete (alphabet : Alphabet) (indexBound : Nat) (pattern : Patte
             · intro constructor occurs
               exact support.1 constructor (by simp only [constructors, List.mem_flatMap]; exact ⟨element, member, occurs⟩)
             · intro name occurs
-              exact support.2.1 name (by simp only [Pattern.freeFvarNames, Option.toList_none, List.append_nil, List.mem_flatMap]; exact ⟨element, member, occurs⟩)
+              exact support.2.1 name (by simp only [Pattern.freeFvarNames,
+                                           Pattern.freeFvarNamesList_eq_flatMap, Option.toList_none, List.append_nil,
+                                           List.mem_flatMap]; exact ⟨element, member, occurs⟩)
             · intro arity occurs
               exact support.2.2 arity (by simp only [arities, List.mem_flatMap]; exact ⟨element, member, occurs⟩)
           have canon := Pattern.hasCanonicalBinderMetadataList_eq_true_iff elements |>.mp canonical

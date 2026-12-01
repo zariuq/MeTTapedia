@@ -184,7 +184,7 @@ theorem substituteAt_eq_of_freeFvarNames_scopedAtZero
       apply inductionHypothesis argument membership
       intro name nameMembership
       exact closed name (by
-        simp only [Pattern.freeFvarNames] at nameMembership ⊢
+        simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap] at nameMembership ⊢
         exact List.mem_flatMap.mpr ⟨argument, membership, nameMembership⟩)
   | hlambda binder body inductionHypothesis =>
       simp only [substituteAt, Pattern.lambda.injEq, true_and]
@@ -212,7 +212,7 @@ theorem substituteAt_eq_of_freeFvarNames_scopedAtZero
       apply inductionHypothesis element membership
       intro name nameMembership
       exact closed name (by
-        simp only [Pattern.freeFvarNames] at nameMembership ⊢
+        simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap] at nameMembership ⊢
         exact List.mem_append_left _
           (List.mem_flatMap.mpr ⟨element, membership, nameMembership⟩))
 
@@ -464,6 +464,20 @@ def reifyNameWith
   match resolve name with
   | some slot => cospan.commonAtomName (leg slot)
   | none => name
+
+/-- At a name the resolver selects, the spelling is the common atom name of the
+selected slot's leg. -/
+theorem reifyNameWith_of_eq_some
+    {leftCount rightCount endpointCount : Nat}
+    {leftKey : Fin leftCount → CostStaticAtomKey}
+    {rightKey : Fin rightCount → CostStaticAtomKey}
+    (cospan : CostStaticAtomKeyCospan leftKey rightKey)
+    {resolve : String → Option (Fin endpointCount)}
+    (leg : Fin endpointCount → Fin cospan.commonKeys.length)
+    {name : String} {slot : Fin endpointCount}
+    (selected : resolve name = some slot) :
+    cospan.reifyNameWith resolve leg name = cospan.commonAtomName (leg slot) := by
+  simp [reifyNameWith, selected]
 
 @[simp]
 theorem reifyWith_fvar

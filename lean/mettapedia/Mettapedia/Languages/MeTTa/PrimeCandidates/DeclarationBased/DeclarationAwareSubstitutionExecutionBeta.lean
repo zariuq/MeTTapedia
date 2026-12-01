@@ -73,24 +73,9 @@ private theorem fold_encodeNat_zero :
     Pattern.apply "prime-nat-zero" [] = encodeNat 0 := rfl
 
 set_option maxRecDepth 10000 in
-set_option maxHeartbeats 6000000 in
-set_option linter.unusedSimpArgs false in
 theorem execution_language_validate : language.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorAndRewrites <;> try decide
-  change ∀ rewrite ∈ rules, language.validateRewrite rewrite = []
-  unfold_binding_execution
-  repeat' apply And.intro
-  all_goals simp (config := { maxSteps := 1000000 })
-    [LanguageDef.validateRewrite, LanguageDef.validateRulePatterns,
-     LanguageDef.validatePatternConstructors, LanguageDef.patternBinderNames,
-     LanguageDef.patternFvarNames, LanguageDef.premiseFvarNames,
-     LanguageDef.premiseProducedFvarNames, LanguageDef.premiseStepTypeExprs, LanguageDef.premiseLocallyScoped,
-    LanguageDef.premisePatterns,
-     LanguageDef.premiseForAllParams, Pattern.freeFvarNames,
-     Pattern.constructorRefs, Pattern.constructorRefsList,
-     Pattern.isWellScoped, Pattern.isWellScopedAt, Pattern.isWellScopedListAt,
-     language, DeclarationAwareDataLanguage.language, DeclarationAwareDataLanguage.definition,
-     DeclarationAwareDataLanguage.constructorArities, DeclarationAwareDataLanguage.dataConstructor]
+  decide +kernel
+
 theorem intrinsic_weaken_exact {n : Nat}
     (term : Presentation.Tower.Tm n) (output : Pattern) :
     (∃ fuel, output ∈ execute fuel

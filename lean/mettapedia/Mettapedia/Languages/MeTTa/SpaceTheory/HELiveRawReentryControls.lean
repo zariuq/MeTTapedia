@@ -1,4 +1,5 @@
 import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawBodies
+import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawEquationFixtures
 import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEImportedPullControls
 
 /-!
@@ -39,19 +40,22 @@ open ScheduledAlternatives (Offer SourceStep Source)
 
 private def typestate := snapshot a 1 []
 private def context := typestate.visible.node.toSpace typestate.visible.source
-private def env : WorldEnvironment Space Unit := .readOnly ⟨fun _ => .int 0,fun _ => .int 0,fun _ _ _ _ _ => False⟩
-  {executable := fun _ => False,outcome := fun _ _ _ => False} scopedLookup
+private def env : Environment Space Unit where
+  toWorldEnvironment := .readOnly ⟨fun _ => .int 0,fun _ => .int 0,fun _ _ _ _ _ => False⟩
+    {executable := fun _ => False,outcome := fun _ _ _ => False} scopedLookup
+  equations := fun _ _ => HELiveRawEquationFixtures.authored []
+  classes := fun _ _ => RawBindingReconciliation.structural
 private def limits : HEPullRawCast.Limits := ⟨12,16⟩
-private def casts : CastReads Unit := ⟨TypeSubst,source,limits,fun _ => typestate.read⟩
+private def casts : CastReads Unit := ⟨TypeSubst,source,limits,fun _ => typestate.read,none⟩
 private def result : Value := .symbol "x"
 private def head : Value := .symbol "f"
 private def reach : HERawTypedPreparation.Site := ⟨[],["saved"],.active,head,[result],Atom.undefinedType⟩
 private def target : ReturnTo := .operand ⟨reach,signature a⟩ head [] ⟨result,.ofAtom a⟩ []
-private def site : Site Space Nat := ⟨0,target,context,[],[],none⟩
+private def site : Site Space Nat := ⟨0,target,context,[],[],none,none⟩
 private def scope : List String := ["saved"]
-private def start : Session Unit Nat := ⟨(),thread,fun _ => some scope,[]⟩
+private def start : Session Unit Nat := { ambient := (), names := thread, parentScope := fun _ => some scope }
 private def original : Value := .expression .active [.symbol "f",.var "saved"]
-private def demand : ReturnDemand := ⟨.expression [f,.symbol "written"],original,a,[]⟩
+private def demand : ReturnDemand := ⟨.expression [f,.symbol "written"],original,a,[],none⟩
 
 private def carried : Value := .symbol "kept"
 private def group : RawBindingScopeExit.Class := ⟨["saved"],"saved",some carried⟩
@@ -62,10 +66,9 @@ private def programArgs : List Atom := [.symbol "chain",x,.var "binder",template
 private def program : Atom := .expression programArgs
 private def function : Atom := .expression [.symbol "function",program]
 private def queryKey := "query-result#0"
-private def mergedRecord := (Bindings.empty.assign queryKey function).assign "saved" carried.erase
 private def mergedFrame : RawBindingScopeExit.Frame := [⟨[queryKey],queryKey,some (.ofAtom function)⟩,group]
-private def hit : HERawEquationEntry.Match := ⟨0,function,mergedRecord⟩
-private def chain : Chain := ⟨"binder",template,scope⟩
+private def hit : HERawSpaceQuery.Hit := ⟨0,.ofAtom function,mergedFrame⟩
+private def chain : Chain := ⟨"binder",template,scope,.active⟩
 private def first : Cursor := ⟨result,scope,[chain],.functionResult⟩
 private def terminal : Value := .expression .active [.symbol "return",result]
 private def last : Cursor := ⟨terminal,scope ++ scope,[],.functionResult⟩
@@ -76,13 +79,6 @@ private theorem presents : Presents record retained := by
   intro found foundIn
   rcases List.mem_singleton.mp foundIn with rfl
   exact ⟨by decide +kernel,by decide +kernel⟩
-
-private theorem merged_presents : Presents mergedRecord mergedFrame := by
-  have same : RawBindingReadout.ofRecord mergedRecord = RawBindingScopeExit.graph mergedFrame := by cbv
-  refine ⟨by decide +kernel, ?_, fun name => congrArg (List.lookup name) same⟩
-  intro found foundIn
-  simp only [mergedFrame,List.mem_cons,List.not_mem_nil,or_false] at foundIn
-  rcases foundIn with rfl | rfl <;> exact ⟨by decide +kernel,by decide +kernel⟩
 
 private def request := ReturnDemand.request demand scope result record
 private def reached := (run typestate.read (HEPullRawCast.plan source limits request 24 thread)).answer.2
@@ -113,11 +109,12 @@ private theorem pop {before after : State} {work : Task} {word : List (Offer Tas
 
 private theorem reads_body : instruction (.equationResult site demand hit) start
     [.pending (.produced site .typed demand .emitted (.ofAtom function) mergedFrame)] start :=
-  Instruction.equationResult (work := hit) (receiver := .typed) merged_presents
+  Instruction.equationResult (work := hit) (receiver := .typed)
 
 private theorem enters_function : instruction (.produced site .typed demand .emitted (.ofAtom function) mergedFrame) start
     [.pending (.functionBody site demand first retained)] start := by
-  refine Instruction.emittedFunction (visible := scope) (cursor := first) (status := .active) (bodyStatus := .active)
+  refine Instruction.emittedFunction (visible := scope) (activation := ⟨.pending first.atom,demand,first,[]⟩)
+    (status := .active) (bodyStatus := .active)
     (children := programArgs.map Value.ofAtom) (schedule := ⟨[queryKey,"saved"],[⟨queryKey,["saved"]⟩]⟩) ?_ rfl ?_ ?_
   · cbv
   · cbv
@@ -125,24 +122,25 @@ private theorem enters_function : instruction (.produced site .typed demand .emi
 
 private theorem finishes_child : instruction (.functionBody site demand first retained) start
     [.pending (.functionChild site demand first result retained)] start := by
-  refine Instruction.bodyTerminal (schedule := ⟨scope,[]⟩) ?_ ((RawBindingScopeExit.exit_exact ..).mpr ?_)
+  refine Instruction.bodyTerminal (schedule := ⟨scope,[]⟩) (body_depth_unbounded ..) ?_ ((RawBindingScopeExit.exit_exact ..).mpr ?_)
   · cbv
   · cbv
 
 private theorem inherits_chain : instruction (.functionChild site demand first result retained) start
     [.pending (.functionBody site demand last retained)] start := by
-  refine Instruction.chainNext (chain := chain) (remaining := []) rfl ?_
+  refine Instruction.chainNext (chain := chain) (remaining := [])
+    (activation := ⟨.pending last.atom,demand,last,[]⟩) rfl ?_
   cbv
 
 private theorem finishes_template : instruction (.functionBody site demand last retained) start
     [.pending (.functionChild site demand last terminal retained)] start := by
-  refine Instruction.bodyTerminal (schedule := ⟨scope,[]⟩) ?_ ((RawBindingScopeExit.exit_exact ..).mpr ?_)
+  refine Instruction.bodyTerminal (schedule := ⟨scope,[]⟩) (body_depth_unbounded ..) ?_ ((RawBindingScopeExit.exit_exact ..).mpr ?_)
   · cbv
   · cbv
 
 private theorem exits_function : instruction (.functionChild site demand last terminal retained) start
     [.pending (.returned site demand result retained)] start := by
-  exact Instruction.functionDone rfl rfl (HERawFunctionFrames.complete_returns_without_reading_again _ _ _)
+  exact Instruction.frameDone rfl rfl (ReturnDemand.complete_returns_without_reading_again _ _ _)
 
 private theorem sees_parent : instruction (.returned site demand result retained) start
     [.pending (.entry site demand result retained)] start := by
@@ -223,7 +221,8 @@ private def unknown : Value := .symbol "unmatched"
 private def sentinel : Value := .ofAtom Atom.notReducible
 private def evalCursor : Cursor := ⟨.expression .active [.symbol "eval",unknown],scope,[chain],.functionResult⟩
 private def lookupCall := HELiveRawBodies.evalCall demand evalCursor unknown retained
-private def evalReached := (HERawEquationEntry.prepare lookupCall record context thread).2
+private def evalTarget := HERawSpaceQuery.queryTarget lookupCall thread
+private def evalReached := (IndexedSpaceQuery.beginQuery evalTarget.supply evalTarget.term).supply
 private def afterEval : State := {start with names := evalReached}
 private def sentinelReturn : Value := .expression .active [.symbol "return",sentinel]
 private def returnCursor : Cursor := ⟨sentinelReturn,scope ++ scope,[],.functionResult⟩
@@ -236,14 +235,13 @@ private theorem eval_goes_to_invocation : instruction (.functionBody site demand
 
 private theorem eval_offers_its_sentinel : instruction evaluator start
     [.pending (.functionValue site demand evalCursor sentinel retained)] afterEval := by
-  have call := HERawEquationEntry.Enter.opened (call := lookupCall) (context := context) (names := thread) (bounds := 16)
-    (hits := []) (reached := evalReached) presents (by cbv)
-  refine Instruction.query (site := site) (call := lookupCall) (receiver := .minimal demand evalCursor [])
-    (targetSpace := .current) (before := start) (decision := .unchanged (unknown,retained)) True.intro ?_ ?_ call
+  refine Instruction.queryPlain (site := site) (call := lookupCall) (receiver := .minimal demand evalCursor [])
+    (targetSpace := .current) (before := start) (decision := .unchanged (unknown,retained)) True.intro ?_ ?_ rfl ?_ rfl
   · have input : lookupCall.input.erase = .symbol "unmatched" := by cbv
     change Spec.Eval.NonGroundedCallRel env.dispatch lookupCall.input.erase
     rw [input]
     simp [Spec.Eval.NonGroundedCallRel, Spec.Eval.Minimal.HostCall, Spec.Eval.Minimal.embeddedInstruction]
+  · cbv
   · cbv
 
 theorem eval_sentinel_is_consumed_by_chain_then_restores_the_call :
@@ -256,13 +254,14 @@ theorem eval_sentinel_is_consumed_by_chain_then_restores_the_call :
     Instruction.functionValue (schedule := ⟨scope,[]⟩) ((RawBindingScopeExit.exit_exact ..).mpr (by cbv))
   have assigned : instruction (.functionChild site demand evalCursor sentinel retained) afterEval
       [.pending (.functionBody site demand returnCursor retained)] afterEval :=
-    Instruction.chainNext (chain := chain) (remaining := []) rfl (by cbv)
+    Instruction.chainNext (chain := chain) (remaining := [])
+      (activation := ⟨.pending returnCursor.atom,demand,returnCursor,[]⟩) rfl (by cbv)
   have stopped : instruction (.functionBody site demand returnCursor retained) afterEval
       [.pending (.functionChild site demand returnCursor sentinelReturn retained)] afterEval :=
-    Instruction.bodyTerminal (schedule := ⟨scope,[]⟩) (by cbv) ((RawBindingScopeExit.exit_exact ..).mpr (by cbv))
+    Instruction.bodyTerminal (schedule := ⟨scope,[]⟩) (body_depth_unbounded ..) (by cbv) ((RawBindingScopeExit.exit_exact ..).mpr (by cbv))
   have closed : instruction (.functionChild site demand returnCursor sentinelReturn retained) afterEval
       [.pending (.returned site demand sentinel retained)] afterEval :=
-    Instruction.functionDone rfl rfl (HERawFunctionFrames.complete_returns_without_reading_again _ _ _)
+    Instruction.frameDone rfl rfl (ReturnDemand.complete_returns_without_reading_again _ _ _)
   have originalAgain : instruction (.returned site demand sentinel retained) afterEval [.finished (.raw (original,retained))] afterEval := by
     have projected := Instruction.projectReturn (env := env) (policy := .ready) (casts := fun _ => casts) (bounds := 16)
       (site := site) (demand := demand) (value := sentinel) (frame := retained) (before := afterEval)

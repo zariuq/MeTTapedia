@@ -23,10 +23,11 @@ theorem vector_name_address {schema : Pattern} (shape : VectorFirstOrder schema)
       exact ⟨⟨actual, site, path⟩, by simp only [addresses, List.mem_singleton], same.symm⟩
   | constructor label arguments children =>
       simpa only [addresses] using vector_arguments_name_address children name
-        (by simpa only [Pattern.freeFvarNames] using present) site path 0
+        (by simpa only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap] using present) site path 0
   | vector arguments children =>
       obtain ⟨address, member, same⟩ := vector_arguments_name_address children name
-        (by simpa only [Pattern.freeFvarNames, Option.toList_none, List.append_nil] using present) site path 0
+        (by simpa only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, Option.toList_none,
+              List.append_nil] using present) site path 0
       exact ⟨address, by simpa only [addresses] using List.mem_append_left _ member, same⟩
 termination_by sizeOf schema
 

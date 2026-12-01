@@ -415,13 +415,15 @@ theorem wrapperNormal_freeFvarNames (pattern : Pattern) (name : String) :
   | happly label arguments ih =>
     intro member
     rw [wrapperNormal_apply] at member
-    simp only [Pattern.freeFvarNames, List.mem_flatMap, List.mem_map] at member ⊢
+    simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.mem_flatMap, List.mem_map] at member ⊢
     obtain ⟨_, ⟨argument, argumentIn, rfl⟩, named⟩ := member
     exact ⟨argument, argumentIn, ih argument argumentIn name named⟩
   | hlambda binder body ih =>
-    intro member; rw [wrapperNormal_lambda] at member; simp only [Pattern.freeFvarNames] at member ⊢; exact ih name member
+    intro member; rw [wrapperNormal_lambda] at member
+    simp only [Pattern.freeFvarNames] at member ⊢; exact ih name member
   | hmultiLambda arity binders body ih =>
-    intro member; rw [wrapperNormal_multiLambda] at member; simp only [Pattern.freeFvarNames] at member ⊢
+    intro member; rw [wrapperNormal_multiLambda] at member
+    simp only [Pattern.freeFvarNames] at member ⊢
     exact ih name member
   | hsubst body replacement bodyIH replacementIH =>
     intro member
@@ -434,7 +436,8 @@ theorem wrapperNormal_freeFvarNames (pattern : Pattern) (name : String) :
       cases found : lawFor laws kind with
       | none => rwa [wrapperNormal_plain found] at member
       | some law => rw [wrapperNormal_law found] at member; exact wrapFinish_freeFvarNames kind _ rest name member
-    simp only [Pattern.freeFvarNames, List.mem_append, List.flatMap_map] at mapped ⊢
+    simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.mem_append,
+      List.flatMap_map] at mapped ⊢
     refine mapped.imp (fun inside => ?_) id
     obtain ⟨element, elementIn, named⟩ := List.mem_flatMap.mp inside
     exact List.mem_flatMap.mpr ⟨element, elementIn, ih element elementIn name named⟩

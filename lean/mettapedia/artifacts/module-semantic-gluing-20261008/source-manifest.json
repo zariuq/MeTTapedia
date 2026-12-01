@@ -1,0 +1,5 @@
+{
+  "Mettapedia/GSLT/LanguageDef/ModuleAlgebra.lean": "c8dda34736589e838fb47fc17a8342b3f08fb07b2f26d352809433ea02cf0ec4",
+  "Mettapedia/GSLT/LanguageDef/ModuleAlgebra/SemanticGluing.lean": "b0f49c1efb53ef7d2b84f546d5640a5b7e8a40885a8cf5259cf94ea1cb7ddaa3",
+  "Mettapedia/GSLT/LanguageDef/ModuleAlgebra/SemanticGluingControls.lean": "062476a37195ccd080df5fa64636ceb4f1b4b728a74a7c0d5d46034cfd64a3b9"
+}

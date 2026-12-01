@@ -1,0 +1,7 @@
+{
+  "repository": "https://github.com/medovina/natural_lean",
+  "commit": "27dd2e4465ebd91d1ecaa6b88534145a1be28460",
+  "readme_url": "https://raw.githubusercontent.com/medovina/natural_lean/27dd2e4465ebd91d1ecaa6b88534145a1be28460/README.md",
+  "readme_sha256": "6fe7a269c20513cc6519beb9f0fd694cd57137f2a5738b2309d9cc8db463275f",
+  "borrowed": "Controlled-English sentence style elaborating into existing native Lean structures; no implementation code or dependency imported."
+}

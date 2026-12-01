@@ -1,5 +1,6 @@
 import Mettapedia.ProbabilityTheory.QuantumProbability.Basic
 import Mettapedia.ProbabilityTheory.QuantumProbability.BornRule
+import Mettapedia.ProbabilityTheory.QuantumProbability.RepeatedDetection
 
 /-!
 # Quantum Probability
@@ -10,6 +11,7 @@ probability theory based on operator algebras.
 ## Files
 
 - `Basic.lean`: Core definitions (quantum algebras, states, observables, uncertainty)
+- `RepeatedDetection.lean` gives the first-detection law of a repeated finite instrument, including its mass at never.
 
 ## Connection to Other Modules
 

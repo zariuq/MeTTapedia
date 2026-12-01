@@ -1,0 +1,18 @@
+{
+  "date": "2026-11-03",
+  "binary_sha256": "4328dc86c382476d70aaa44d33fb11fbda08635eef10b310bc9068981c618150",
+  "petta_search_machine_sha256": "28d122c1a24e282679a8272ff32ff882b675bbbb5c51c28a77b06e2d6b17e41a",
+  "body_compilation": "explicitly enabled with CETTA_OPEN_QUERY_BODIES=1",
+  "bounded_body_loop": {"fuel": 10, "exit": 124, "timeout_seconds": 2, "stdout": ""},
+  "wrapped_select_witnesses": {"profile": "extended", "exit": 0, "stdout": "(x x)"},
+  "source_change_observed": "Body entry now requires machine->answers_are_values.",
+  "scope": "The specific wrapped-select control now passes; no general bounded-observer qualification is claimed.",
+  "review_mail": {
+    "sender": "aimama/co-nik",
+    "recipient": "aimama/cc-perf",
+    "id": "3ea42e497ecc44a0b2bb8d7ace8d08cf",
+    "status": "accepted",
+    "subject": "Consolidated Stage A/general-path review",
+    "reviewed_candidate": "0ba1b5fcbebefad361a415e0878e7ab031be75eec2be5948b02c94a92b10aa21"
+  }
+}

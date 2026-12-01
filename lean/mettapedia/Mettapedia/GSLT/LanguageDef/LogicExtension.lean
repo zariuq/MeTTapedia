@@ -116,6 +116,31 @@ def AdmissibleFor (program : LogicProgram) (language : LanguageDef) : Bool :=
     (language.rewrites.all fun rewrite =>
       program.premiseRelationsAdmitted rewrite.premises)
 
+/-- **Admission reads a language's sort names and the premises of its rows only.** -/
+theorem admissibleFor_congr (program : LogicProgram) {first second : LanguageDef}
+    (types : first.typeNames = second.typeNames)
+    (equations : first.equations.map (·.premises) = second.equations.map (·.premises))
+    (rewrites : first.rewrites.map (·.premises) = second.rewrites.map (·.premises)) :
+    program.AdmissibleFor first = program.AdmissibleFor second := by
+  have equationsAdmitted : (first.equations.all fun equation =>
+        program.premiseRelationsAdmitted equation.premises) =
+      second.equations.all fun equation => program.premiseRelationsAdmitted equation.premises := by
+    have mapped := congrArg (List.all · program.premiseRelationsAdmitted) equations
+    simpa only [List.all_map, Function.comp_def] using mapped
+  have rewritesAdmitted : (first.rewrites.all fun rewrite =>
+        program.premiseRelationsAdmitted rewrite.premises) =
+      second.rewrites.all fun rewrite => program.premiseRelationsAdmitted rewrite.premises := by
+    have mapped := congrArg (List.all · program.premiseRelationsAdmitted) rewrites
+    simpa only [List.all_map, Function.comp_def] using mapped
+  have declared : typeDeclaredBy first = typeDeclaredBy second := by
+    funext type
+    simp only [typeDeclaredBy, types]
+  have signatures : signatureAdmissible first = signatureAdmissible second := by
+    funext signature
+    simp only [signatureAdmissible, declared]
+  unfold AdmissibleFor
+  rw [equationsAdmitted, rewritesAdmitted, signatures]
+
 end LogicProgram
 
 abbrev AdmittedProgram (language : LanguageDef) :=

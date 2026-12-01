@@ -641,19 +641,19 @@ theorem restoresTogether_of_substituteAt_eq_of_rigidAtoms
                         name ∈ leftHead.freeFvarNames → atomName name := by
                       intro name membership
                       exact leftAtoms name (by
-                        simp only [Pattern.freeFvarNames, List.mem_flatMap]
+                        simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.mem_flatMap]
                         exact ⟨leftHead, List.mem_cons_self, membership⟩)
                     have rightHeadAtoms : ∀ name,
                         name ∈ rightHead.freeFvarNames → atomName name := by
                       intro name membership
                       exact rightAtoms name (by
-                        simp only [Pattern.freeFvarNames, List.mem_flatMap]
+                        simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.mem_flatMap]
                         exact ⟨rightHead, List.mem_cons_self, membership⟩)
                     have leftTailAtoms : ∀ pattern, pattern ∈ leftTail →
                         ∀ name, name ∈ pattern.freeFvarNames → atomName name := by
                       intro pattern patternMembership name nameMembership
                       exact leftAtoms name (by
-                        simp only [Pattern.freeFvarNames, List.mem_flatMap]
+                        simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.mem_flatMap]
                         exact ⟨pattern,
                           List.mem_cons_of_mem leftHead patternMembership,
                           nameMembership⟩)
@@ -661,7 +661,7 @@ theorem restoresTogether_of_substituteAt_eq_of_rigidAtoms
                         ∀ name, name ∈ pattern.freeFvarNames → atomName name := by
                       intro pattern patternMembership name nameMembership
                       exact rightAtoms name (by
-                        simp only [Pattern.freeFvarNames, List.mem_flatMap]
+                        simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.mem_flatMap]
                         exact ⟨pattern,
                           List.mem_cons_of_mem rightHead patternMembership,
                           nameMembership⟩)
@@ -681,7 +681,8 @@ theorem restoresTogether_of_substituteAt_eq_of_rigidAtoms
                         name ∈ (Pattern.apply leftConstructor leftTail).freeFvarNames →
                           atomName name := by
                       intro name membership
-                      simp only [Pattern.freeFvarNames, List.mem_flatMap] at membership
+                      simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap,
+                        List.mem_flatMap] at membership
                       rcases membership with ⟨pattern, patternMembership,
                         nameMembership⟩
                       exact leftTailAtoms pattern patternMembership name
@@ -690,7 +691,8 @@ theorem restoresTogether_of_substituteAt_eq_of_rigidAtoms
                         name ∈ (Pattern.apply leftConstructor rightTail).freeFvarNames →
                           atomName name := by
                       intro name membership
-                      simp only [Pattern.freeFvarNames, List.mem_flatMap] at membership
+                      simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap,
+                        List.mem_flatMap] at membership
                       rcases membership with ⟨pattern, patternMembership,
                         nameMembership⟩
                       exact rightTailAtoms pattern patternMembership name
@@ -904,21 +906,21 @@ theorem restoresTogether_of_substituteAt_eq_of_rigidAtoms
                         name ∈ leftHead.freeFvarNames → atomName name := by
                       intro name membership
                       exact leftAtoms name (by
-                        simp only [Pattern.freeFvarNames, List.mem_append,
+                        simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.mem_append,
                           List.mem_flatMap]
                         exact Or.inl ⟨leftHead, List.mem_cons_self, membership⟩)
                     have rightHeadAtoms : ∀ name,
                         name ∈ rightHead.freeFvarNames → atomName name := by
                       intro name membership
                       exact rightAtoms name (by
-                        simp only [Pattern.freeFvarNames, List.mem_append,
+                        simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.mem_append,
                           List.mem_flatMap]
                         exact Or.inl ⟨rightHead, List.mem_cons_self, membership⟩)
                     have leftTailAtoms : ∀ pattern, pattern ∈ leftTail →
                         ∀ name, name ∈ pattern.freeFvarNames → atomName name := by
                       intro pattern patternMembership name nameMembership
                       exact leftAtoms name (by
-                        simp only [Pattern.freeFvarNames, List.mem_append,
+                        simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.mem_append,
                           List.mem_flatMap]
                         exact Or.inl ⟨pattern,
                           List.mem_cons_of_mem leftHead patternMembership,
@@ -927,7 +929,7 @@ theorem restoresTogether_of_substituteAt_eq_of_rigidAtoms
                         ∀ name, name ∈ pattern.freeFvarNames → atomName name := by
                       intro pattern patternMembership name nameMembership
                       exact rightAtoms name (by
-                        simp only [Pattern.freeFvarNames, List.mem_append,
+                        simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.mem_append,
                           List.mem_flatMap]
                         exact Or.inl ⟨pattern,
                           List.mem_cons_of_mem rightHead patternMembership,
@@ -946,7 +948,7 @@ theorem restoresTogether_of_substituteAt_eq_of_rigidAtoms
                         name ∈ (Pattern.collection leftType leftTail leftRest).freeFvarNames →
                           atomName name := by
                       intro name membership
-                      simp only [Pattern.freeFvarNames, List.mem_append,
+                      simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.mem_append,
                         List.mem_flatMap] at membership
                       rcases membership with membership | membership
                       · rcases membership with ⟨pattern, patternMembership,
@@ -954,14 +956,14 @@ theorem restoresTogether_of_substituteAt_eq_of_rigidAtoms
                         exact leftTailAtoms pattern patternMembership name
                           nameMembership
                       · exact leftAtoms name (by
-                          simp only [Pattern.freeFvarNames, List.mem_append,
+                          simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.mem_append,
                             List.mem_flatMap]
                           exact Or.inr membership)
                     have rightTailFrameAtoms : ∀ name,
                         name ∈ (Pattern.collection leftType rightTail leftRest).freeFvarNames →
                           atomName name := by
                       intro name membership
-                      simp only [Pattern.freeFvarNames, List.mem_append,
+                      simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.mem_append,
                         List.mem_flatMap] at membership
                       rcases membership with membership | membership
                       · rcases membership with ⟨pattern, patternMembership,
@@ -969,7 +971,7 @@ theorem restoresTogether_of_substituteAt_eq_of_rigidAtoms
                         exact rightTailAtoms pattern patternMembership name
                           nameMembership
                       · exact rightAtoms name (by
-                          simp only [Pattern.freeFvarNames, List.mem_append,
+                          simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.mem_append,
                             List.mem_flatMap]
                           exact Or.inr membership)
                     have tailEqual :

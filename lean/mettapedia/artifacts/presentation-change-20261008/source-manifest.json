@@ -1,0 +1,8 @@
+{
+  "Mettapedia/GSLT/Core/PresentationChange.lean": "0fd3b0a926541951c5e9442f31613e9093345155d0b5820277d28a52cf532144",
+  "Mettapedia/GSLT/LanguageDef/ModuleAlgebra/PresentationTransport.lean": "68479cac0abfb1012203a0d50035131fa2b7285c5bde285bc155f36f6b6e7205",
+  "Mettapedia/GSLT/LanguageDef/ModuleAlgebra/PresentationTransportControls.lean": "b75ebddac570ff0676f77f20c87eb0eb1b269d3c6c9b3aab90da4d1bb8a67766",
+  "Mettapedia/GSLT/LanguageDef/ModuleAlgebra.lean": "d21172d502423e3806c72d341593e400413a717799de9279bab0a4f7647d646c",
+  "Mettapedia/GSLT/Parsing/EquationAuthoringPilot.lean": "cdfdd5aa1a0cf97ec55637066cefee976e4dedad4a650396d59b6fa557102fa6",
+  "Mettapedia/GSLT/Parsing/GrammarPresentationTransport.lean": "15f89fb1ed76293b373487376ba2a5657503acec2c2724602fbf12a934034d83"
+}

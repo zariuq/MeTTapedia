@@ -166,6 +166,140 @@ def spineOccurrencesList (capture : String → Nat) (site : RulePatternSite) :
         spineOccurrencesList capture site path depth (index + 1) patterns
 end
 
+mutual
+/-- The occurrences of a pattern read the capture of each metavariable occurring in it, and nothing else of it. -/
+theorem spineOccurrences_congr {first second : String → Nat} (site : RulePatternSite) :
+    ∀ (path : List Nat) (depth : Nat) (pattern : Pattern),
+      (∀ entry ∈ spineOccurrences second site path depth pattern,
+        first entry.occurrence.name = second entry.occurrence.name) →
+      spineOccurrences first site path depth pattern = spineOccurrences second site path depth pattern
+  | _, _, .bvar _, _ => rfl
+  | path, depth, .fvar name, agree => by
+      simp only [spineOccurrences, agree _ (List.mem_singleton_self _)]
+  | path, depth, .apply _ arguments, agree => by
+      simp only [spineOccurrences] at agree ⊢
+      exact spineOccurrencesList_congr site path depth 0 arguments agree
+  | path, depth, .lambda _ body, agree => by
+      simp only [spineOccurrences] at agree ⊢
+      exact spineOccurrences_congr site (path ++ [0]) (depth + 1) body agree
+  | path, depth, .multiLambda arity _ body, agree => by
+      simp only [spineOccurrences] at agree ⊢
+      exact spineOccurrences_congr site (path ++ [0]) (depth + arity) body agree
+  | path, depth, .subst body replacement, agree => by
+      simp only [spineOccurrences, List.mem_append] at agree ⊢
+      rw [spineOccurrences_congr site (path ++ [0]) (depth + 1) body fun entry inside => agree entry (.inl inside),
+        spineOccurrences_congr site (path ++ [1]) depth replacement fun entry inside => agree entry (.inr inside)]
+  | path, depth, .collection kind elements rest, agree => by
+      simp only [spineOccurrences, List.mem_append] at agree ⊢
+      rw [spineOccurrencesList_congr site path depth 0 elements fun entry inside => agree entry (.inl inside)]
+      congr 1
+      cases rest with
+      | none => rfl
+      | some name =>
+          have here := agree ⟨⟨name, site, path ++ [elements.length], captureSpine (second name) depth⟩, depth,
+            some kind⟩ (.inr (by simp))
+          simp only at here
+          simp [here]
+
+/-- The ordered companion. -/
+theorem spineOccurrencesList_congr {first second : String → Nat} (site : RulePatternSite) :
+    ∀ (path : List Nat) (depth index : Nat) (patterns : List Pattern),
+      (∀ entry ∈ spineOccurrencesList second site path depth index patterns,
+        first entry.occurrence.name = second entry.occurrence.name) →
+      spineOccurrencesList first site path depth index patterns =
+        spineOccurrencesList second site path depth index patterns
+  | _, _, _, [], _ => rfl
+  | path, depth, index, pattern :: patterns, agree => by
+      simp only [spineOccurrencesList, List.mem_append] at agree ⊢
+      rw [spineOccurrences_congr site (path ++ [index]) depth pattern fun entry inside => agree entry (.inl inside),
+        spineOccurrencesList_congr site path depth (index + 1) patterns fun entry inside => agree entry (.inr inside)]
+end
+
+mutual
+/-- **The scope-correct applier reads bindings only at the occurrences of a pattern**: bindings that give each
+metavariable occurring in it the same value apply alike. -/
+theorem applyBindingsScoped_congr {sites : Pattern} {first second : Bindings} (capture : String → Nat)
+    (site : RulePatternSite) :
+    ∀ (path : List Nat) (depth : Nat) (pattern : Pattern),
+      (∀ entry ∈ spineOccurrences capture site path depth pattern,
+        (first.find? (·.1 == entry.occurrence.name)).map (·.2) =
+          (second.find? (·.1 == entry.occurrence.name)).map (·.2)) →
+      applyBindingsScoped sites first depth pattern = applyBindingsScoped sites second depth pattern
+  | _, _, .bvar _, _ => rfl
+  | path, depth, .fvar name, agree => by
+      have same := agree _ (List.mem_singleton_self _)
+      simp only at same
+      simp only [applyBindingsScoped]
+      cases foundFirst : first.find? (·.1 == name) <;> cases foundSecond : second.find? (·.1 == name) <;>
+        simp only [foundFirst, foundSecond, Option.map_none, Option.map_some, reduceCtorEq, Option.some.injEq]
+          at same ⊢
+      rename_i firstEntry secondEntry
+      obtain ⟨_, firstValue⟩ := firstEntry
+      obtain ⟨_, secondValue⟩ := secondEntry
+      simp only at same ⊢
+      rw [same]
+  | path, depth, .apply label arguments, agree => by
+      simp only [spineOccurrences] at agree
+      simp only [applyBindingsScoped_apply]
+      rw [applyBindingsScopedList_congr capture site path depth 0 arguments agree]
+  | path, depth, .lambda _ body, agree => by
+      simp only [spineOccurrences] at agree
+      simp only [applyBindingsScoped]
+      rw [applyBindingsScoped_congr capture site (path ++ [0]) (depth + 1) body agree]
+  | path, depth, .multiLambda arity _ body, agree => by
+      simp only [spineOccurrences] at agree
+      simp only [applyBindingsScoped]
+      rw [applyBindingsScoped_congr capture site (path ++ [0]) (depth + arity) body agree]
+  | path, depth, .subst body replacement, agree => by
+      simp only [spineOccurrences, List.mem_append] at agree
+      simp only [applyBindingsScoped]
+      rw [applyBindingsScoped_congr capture site (path ++ [0]) (depth + 1) body fun entry inside =>
+          agree entry (.inl inside),
+        applyBindingsScoped_congr capture site (path ++ [1]) depth replacement fun entry inside =>
+          agree entry (.inr inside)]
+  | path, depth, .collection kind elements rest, agree => by
+      simp only [spineOccurrences, List.mem_append] at agree
+      have elementsSame := applyBindingsScopedList_congr (sites := sites) capture site path depth 0 elements
+        fun entry inside => agree entry (.inl inside)
+      have restSame : restSplice sites first depth kind rest = restSplice sites second depth kind rest := by
+        cases rest with
+        | none => rfl
+        | some name =>
+            have same := agree ⟨⟨name, site, path ++ [elements.length], captureSpine (capture name) depth⟩, depth,
+              some kind⟩ (.inr (by simp))
+            simp only at same
+            simp only [restSplice]
+            cases foundFirst : first.find? (·.1 == name) <;> cases foundSecond : second.find? (·.1 == name) <;>
+              simp only [foundFirst, foundSecond, Option.map_none, Option.map_some, reduceCtorEq, Option.some.injEq]
+                at same ⊢
+            rename_i firstEntry secondEntry
+            obtain ⟨_, firstValue⟩ := firstEntry
+            obtain ⟨_, secondValue⟩ := secondEntry
+            simp only at same
+            subst same
+            cases firstValue with
+            | collection boundKind members tail => cases tail <;> rfl
+            | _ => rfl
+      simp only [applyBindingsScoped, applyBindingsScopedList_eq_map, elementsSame, restSame]
+
+/-- The ordered companion. -/
+theorem applyBindingsScopedList_congr {sites : Pattern} {first second : Bindings} (capture : String → Nat)
+    (site : RulePatternSite) :
+    ∀ (path : List Nat) (depth index : Nat) (patterns : List Pattern),
+      (∀ entry ∈ spineOccurrencesList capture site path depth index patterns,
+        (first.find? (·.1 == entry.occurrence.name)).map (·.2) =
+          (second.find? (·.1 == entry.occurrence.name)).map (·.2)) →
+      patterns.map (applyBindingsScoped sites first depth) = patterns.map (applyBindingsScoped sites second depth)
+  | _, _, _, [], _ => rfl
+  | path, depth, index, pattern :: patterns, agree => by
+      simp only [spineOccurrencesList, List.mem_append] at agree
+      simp only [List.map_cons]
+      rw [applyBindingsScoped_congr capture site (path ++ [index]) depth pattern fun entry inside =>
+          agree entry (.inl inside),
+        applyBindingsScopedList_congr capture site path depth (index + 1) patterns fun entry inside =>
+          agree entry (.inr inside)]
+end
+
 /-- **The binding declaration of the capture convention**: each declared metavariable depends on binders of the
 sorts `sorts` gives it, and each of its occurrences on the two sides receives its capture spine. -/
 def captureBindingSpec (rule : RewriteRule) (sorts : String → List TypeExpr) : RuleBindingSpec where
@@ -439,6 +573,98 @@ theorem arguments?_captureBindingSpec {rule : RewriteRule} {sorts : String → L
   rw [arguments?, dependencies?_captureBindingSpec distinct declared]
   simp only [Option.bind_eq_bind, Option.bind_some, declaredHere, guard, ↓reduceIte, Option.pure_def, selected,
     declaredRow, spine, captureSpine_length, beq_self_eq_true, Bool.and_self]
+
+/-! ## The canonical form of a declaration
+
+A rule without a declaration is read by the capture convention (`ReferenceStep.ruleReduct?_captureBindingSpec`). So a
+declaration that is the capture convention says what no declaration says, and its canonical form is none. -/
+
+/-- **A declaration that is the capture convention of a rule**: each occurrence of a metavariable on either side
+receives the capture spine of its declared dependencies at its depth. -/
+def isCaptureConvention (rule : RewriteRule) (spec : RuleBindingSpec) : Bool :=
+  let capture := fun name => ((dependencies? spec name).getD []).length
+  (spineOccurrences capture .left [] 0 rule.left ++ spineOccurrences capture .right [] 0 rule.right).all fun entry =>
+    arguments? rule spec entry.occurrence.name entry.occurrence.site entry.occurrence.path ==
+      some entry.occurrence.arguments
+
+/-- **The canonical form of a rule's declaration**: none when it is the capture convention, the declaration
+otherwise. An equation's is that of its forward rule. -/
+def canonicalDeclaration (rule : RewriteRule) : Option RuleBindingSpec :=
+  match rule.bindings with
+  | some spec => if isCaptureConvention rule spec then none else some spec
+  | none => none
+
+/-- A declaration supplies the occurrences at a site as the site reads them. -/
+theorem arguments?_congr {first second : RewriteRule} {site : RulePatternSite}
+    (same : sitePattern? first site = sitePattern? second site) (spec : RuleBindingSpec) (name : String)
+    (path : List Nat) : arguments? first spec name site path = arguments? second spec name site path := by
+  have declared : ∀ row : MetavariableOccurrence, row.site = site →
+      occurrenceDeclared first row = occurrenceDeclared second row := by
+    intro row onSite
+    simp only [occurrenceDeclared, onSite, same]
+  unfold arguments?
+  cases dependencies? spec name with
+  | none => rfl
+  | some dependencies =>
+      simp only [Option.bind_eq_bind, Option.bind_some, declared ⟨name, site, path, []⟩ rfl]
+      cases selected : spec.occurrences.filter
+          (fun row => row.name == name && row.site == site && row.path == path) with
+      | nil => rfl
+      | cons row rest =>
+          cases rest with
+          | nil =>
+              have member : row ∈ spec.occurrences.filter
+                  (fun row => row.name == name && row.site == site && row.path == path) := by
+                rw [selected]
+                exact List.mem_singleton_self row
+              have onSite : row.site = site := by
+                simp only [List.mem_filter, Bool.and_eq_true, beq_iff_eq] at member
+                exact member.2.1.2
+              simp only [declared row onSite]
+          | cons _ _ => rfl
+
+/-- **Whether a declaration is the capture convention reads only the rule's sides.** -/
+theorem isCaptureConvention_congr {first second : RewriteRule} (left : first.left = second.left)
+    (right : first.right = second.right) (spec : RuleBindingSpec) :
+    isCaptureConvention first spec = isCaptureConvention second spec := by
+  unfold isCaptureConvention
+  rw [left, right]
+  have pointwise : ∀ entry ∈ spineOccurrences (fun name => ((dependencies? spec name).getD []).length) .left [] 0
+        second.left ++ spineOccurrences (fun name => ((dependencies? spec name).getD []).length) .right [] 0
+        second.right,
+      arguments? first spec entry.occurrence.name entry.occurrence.site entry.occurrence.path =
+        arguments? second spec entry.occurrence.name entry.occurrence.site entry.occurrence.path := by
+    intro entry member
+    rcases List.mem_append.mp member with onLeft | onRight
+    · rw [(spineOccurrences_address _ .left [] 0 second.left entry onLeft).1]
+      exact arguments?_congr (by simp only [sitePattern?, left]) spec _ _
+    · rw [(spineOccurrences_address _ .right [] 0 second.right entry onRight).1]
+      exact arguments?_congr (by simp only [sitePattern?, right]) spec _ _
+  apply Bool.eq_iff_iff.mpr
+  simp only [List.all_eq_true]
+  exact ⟨fun held entry member => pointwise entry member ▸ held entry member,
+    fun held entry member => (pointwise entry member).symm ▸ held entry member⟩
+
+/-- A declaration in canonical form is the rule's own. -/
+theorem canonicalDeclaration_bindings {rule : RewriteRule} {spec : RuleBindingSpec}
+    (canonical : canonicalDeclaration rule = some spec) : rule.bindings = some spec := by
+  unfold canonicalDeclaration at canonical
+  cases bound : rule.bindings with
+  | none => simp [bound] at canonical
+  | some declared =>
+      simp only [bound] at canonical
+      split at canonical
+      · cases canonical
+      · cases canonical
+        rfl
+
+/-- **A declaration's canonical form reads only the rule's sides and its declaration.** -/
+theorem canonicalDeclaration_congr {first second : RewriteRule} (left : first.left = second.left)
+    (right : first.right = second.right) (bindings : first.bindings = second.bindings) :
+    canonicalDeclaration first = canonicalDeclaration second := by
+  unfold canonicalDeclaration
+  rw [bindings]
+  simp only [isCaptureConvention_congr left right]
 
 /-! ## The core reading is the scope-correct applier -/
 

@@ -1,0 +1,26 @@
+[
+  {
+    "file": "Mettapedia/GSLT/LanguageDef/ModuleAlgebra/Authoring.lean",
+    "exit_code": 0
+  },
+  {
+    "file": "Mettapedia/GSLT/LanguageDef/ModuleAlgebra/Controls.lean",
+    "exit_code": 0
+  },
+  {
+    "file": "Mettapedia/GSLT/LanguageDef/ModuleAlgebra/Gluing.lean",
+    "exit_code": 0
+  },
+  {
+    "file": "Mettapedia/GSLT/LanguageDef/ModuleAlgebra/Presentation.lean",
+    "exit_code": 0
+  },
+  {
+    "file": "Mettapedia/GSLT/LanguageDef/ModuleAlgebra/Semantics.lean",
+    "exit_code": 0
+  },
+  {
+    "file": "Mettapedia/GSLT/LanguageDef/ModuleAlgebra.lean",
+    "exit_code": 0
+  }
+]

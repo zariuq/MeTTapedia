@@ -77,7 +77,7 @@ theorem vector_output_canonical {schema : Pattern} (shape : VectorFirstOrder sch
       simp only [applyBindings, Pattern.hasCanonicalBinderMetadata, isObjectPattern] at canonical objects
       intro name member
       obtain ⟨schema, present, member⟩ := List.mem_flatMap.mp
-        (by simpa only [Pattern.freeFvarNames] using member)
+        (by simpa only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap] using member)
       have selected := list_canonical_object_at canonical objects (List.mem_map_of_mem present)
       exact vector_output_canonical (children schema present) assignment selected.1 selected.2 name member
   | vector arguments children =>
@@ -85,7 +85,8 @@ theorem vector_output_canonical {schema : Pattern} (shape : VectorFirstOrder sch
         Option.isNone_none, Bool.true_and] at canonical objects
       intro name member
       obtain ⟨schema, present, member⟩ := List.mem_flatMap.mp
-        (by simpa only [Pattern.freeFvarNames, Option.toList_none, List.append_nil] using member)
+        (by simpa only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, Option.toList_none,
+              List.append_nil] using member)
       have selected := list_canonical_object_at canonical objects (List.mem_map_of_mem present)
       exact vector_output_canonical (children schema present) assignment selected.1 selected.2 name member
 termination_by sizeOf schema

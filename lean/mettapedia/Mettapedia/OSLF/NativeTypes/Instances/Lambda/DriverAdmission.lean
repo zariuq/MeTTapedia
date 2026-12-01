@@ -39,7 +39,7 @@ theorem beta_origin :
   simp only [betaRule, GeneralRuleBindingInference.BindingPlan.elaborate,
     GeneralRuleBindingInference.BindingPlan.implicitTypes,
     GeneralPremise.rulePremisesAdmitted, GeneralPremise.premisesFlow,
-    Pattern.freeFvarNames, List.flatMap_cons, List.flatMap_nil,
+    Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.flatMap_cons, List.flatMap_nil,
     List.append_nil, List.cons_append]
   decide +kernel
 
@@ -51,7 +51,7 @@ theorem lamCong_origin :
   simp only [lamCongRule, GeneralRuleBindingInference.BindingPlan.elaborate,
     GeneralRuleBindingInference.BindingPlan.implicitTypes,
     GeneralPremise.rulePremisesAdmitted, GeneralPremise.premisesFlow, GeneralPremise.premiseFlow,
-    Pattern.freeFvarNames, List.flatMap_cons, List.flatMap_nil,
+    Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.flatMap_cons, List.flatMap_nil,
     List.append_nil, List.cons_append]
   decide +kernel
 
@@ -64,7 +64,7 @@ theorem appCongL_origin :
     GeneralRuleBindingInference.BindingPlan.elaborate,
     GeneralRuleBindingInference.BindingPlan.implicitTypes,
     GeneralPremise.rulePremisesAdmitted, GeneralPremise.premisesFlow, GeneralPremise.premiseFlow,
-    Pattern.freeFvarNames, List.flatMap_cons, List.flatMap_nil,
+    Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.flatMap_cons, List.flatMap_nil,
     List.append_nil, List.cons_append]
   decide +kernel
 
@@ -77,7 +77,7 @@ theorem appCongR_origin :
     GeneralRuleBindingInference.BindingPlan.elaborate,
     GeneralRuleBindingInference.BindingPlan.implicitTypes,
     GeneralPremise.rulePremisesAdmitted, GeneralPremise.premisesFlow, GeneralPremise.premiseFlow,
-    Pattern.freeFvarNames, List.flatMap_cons, List.flatMap_nil,
+    Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.flatMap_cons, List.flatMap_nil,
     List.append_nil, List.cons_append]
   decide +kernel
 

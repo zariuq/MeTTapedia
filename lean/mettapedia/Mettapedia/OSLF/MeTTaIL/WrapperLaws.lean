@@ -316,7 +316,7 @@ theorem deepSplice_freeFvarNames (law : Laws) (pattern : Pattern) :
       rw [deepSplice] at member
       split at member
       · obtain ⟨element, elementIn, inside⟩ := List.mem_flatMap.mp member
-        simp only [Pattern.freeFvarNames, List.mem_append]
+        simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.mem_append]
         exact .inl (List.mem_flatMap.mpr ⟨element, elementIn, ih element elementIn item inside name named⟩)
       · rw [List.mem_singleton] at member
         subst member
@@ -371,7 +371,8 @@ theorem setForm_freeFvarNames (kind : CollType) (items : List Pattern) (rest : O
   | hashBag => exact id
   | hashSet =>
     intro member
-    simp only [setForm_set, Pattern.freeFvarNames, List.mem_append, List.mem_flatMap] at member ⊢
+    simp only [setForm_set, Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.mem_append,
+      List.mem_flatMap] at member ⊢
     refine member.imp (fun ⟨item, itemIn, named⟩ => ?_) id
     obtain ⟨original, originalIn, rfl⟩ := List.mem_map.mp (List.mem_dedup.mp itemIn)
     exact ⟨original, originalIn, (canon_freeFvarNames original name).mp named⟩
@@ -386,7 +387,7 @@ theorem modelNormal_freeFvarNames (pattern : Pattern) (name : String) :
     intro member
     rw [modelNormal] at member
     have inside := QuoteDrop.finish_freeFvarNames label _ name member
-    simp only [Pattern.freeFvarNames, List.mem_flatMap, List.mem_map] at inside ⊢
+    simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.mem_flatMap, List.mem_map] at inside ⊢
     obtain ⟨_, ⟨argument, argumentIn, rfl⟩, named⟩ := inside
     exact ⟨argument, argumentIn, ih argument argumentIn name named⟩
   | hlambda binder body ih =>
@@ -406,13 +407,14 @@ theorem modelNormal_freeFvarNames (pattern : Pattern) (name : String) :
       | some law =>
         rw [modelNormal, found] at member
         have inside := setForm_freeFvarNames kind _ rest name (wrapFinish_freeFvarNames kind _ rest name member)
-        simp only [Pattern.freeFvarNames, List.mem_append] at inside ⊢
+        simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.mem_append] at inside ⊢
         refine inside.imp (fun spliced => ?_) id
         obtain ⟨item, itemIn, named⟩ := List.mem_flatMap.mp spliced
         obtain ⟨original, originalIn, fromOriginal⟩ := List.mem_flatMap.mp itemIn
         exact List.mem_flatMap.mpr
           ⟨original, originalIn, deepSplice_freeFvarNames law original item fromOriginal name named⟩
-    simp only [Pattern.freeFvarNames, List.mem_append, List.flatMap_map] at mapped ⊢
+    simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.mem_append,
+      List.flatMap_map] at mapped ⊢
     refine mapped.imp (fun inside => ?_) id
     obtain ⟨element, elementIn, named⟩ := List.mem_flatMap.mp inside
     exact List.mem_flatMap.mpr ⟨element, elementIn, ih element elementIn name named⟩

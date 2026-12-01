@@ -1,0 +1,167 @@
+[
+  {
+    "module": "Mettapedia.Algorithms.Retrieval",
+    "named_theorems": 0,
+    "forbidden": [],
+    "admit_identifier_lines": []
+  },
+  {
+    "module": "Mettapedia.Algorithms.Retrieval.NativeTensorRetrieval",
+    "named_theorems": 21,
+    "forbidden": [],
+    "admit_identifier_lines": []
+  },
+  {
+    "module": "Mettapedia.Algorithms.Retrieval.RetrievalContract",
+    "named_theorems": 31,
+    "forbidden": [],
+    "admit_identifier_lines": []
+  },
+  {
+    "module": "Mettapedia.Algorithms.Retrieval.SelectorContract",
+    "named_theorems": 13,
+    "forbidden": [],
+    "admit_identifier_lines": [
+      47,
+      51,
+      52,
+      67,
+      75,
+      77,
+      91,
+      95
+    ]
+  },
+  {
+    "module": "Mettapedia.Algorithms.Retrieval.TopKSelection",
+    "named_theorems": 11,
+    "forbidden": [],
+    "admit_identifier_lines": []
+  },
+  {
+    "module": "Mettapedia.CognitiveArchitecture.Attention",
+    "named_theorems": 0,
+    "forbidden": [],
+    "admit_identifier_lines": []
+  },
+  {
+    "module": "Mettapedia.CognitiveArchitecture.Attention.Equilibrium",
+    "named_theorems": 13,
+    "forbidden": [],
+    "admit_identifier_lines": []
+  },
+  {
+    "module": "Mettapedia.CognitiveArchitecture.Attention.PremiseActivation",
+    "named_theorems": 7,
+    "forbidden": [],
+    "admit_identifier_lines": []
+  },
+  {
+    "module": "Mettapedia.CognitiveArchitecture.Attention.Relevance",
+    "named_theorems": 3,
+    "forbidden": [],
+    "admit_identifier_lines": []
+  },
+  {
+    "module": "Mettapedia.CognitiveArchitecture.Attention.Spreading",
+    "named_theorems": 1,
+    "forbidden": [],
+    "admit_identifier_lines": []
+  },
+  {
+    "module": "Mettapedia.CognitiveArchitecture.Attention.SpreadingExamples",
+    "named_theorems": 8,
+    "forbidden": [],
+    "admit_identifier_lines": []
+  },
+  {
+    "module": "Mettapedia.CognitiveArchitecture.Attention.ThreeTimescale",
+    "named_theorems": 20,
+    "forbidden": [],
+    "admit_identifier_lines": []
+  },
+  {
+    "module": "Mettapedia.CognitiveArchitecture.Memory",
+    "named_theorems": 0,
+    "forbidden": [],
+    "admit_identifier_lines": []
+  },
+  {
+    "module": "Mettapedia.CognitiveArchitecture.Memory.BitemporalClaims",
+    "named_theorems": 44,
+    "forbidden": [],
+    "admit_identifier_lines": []
+  },
+  {
+    "module": "Mettapedia.CognitiveArchitecture.Memory.EventSourcedMemory",
+    "named_theorems": 42,
+    "forbidden": [],
+    "admit_identifier_lines": []
+  },
+  {
+    "module": "Mettapedia.CognitiveArchitecture.Memory.HierarchicalSummary",
+    "named_theorems": 16,
+    "forbidden": [],
+    "admit_identifier_lines": []
+  },
+  {
+    "module": "Mettapedia.CognitiveArchitecture.Memory.MemoryRefinement",
+    "named_theorems": 14,
+    "forbidden": [],
+    "admit_identifier_lines": []
+  },
+  {
+    "module": "Mettapedia.CognitiveArchitecture.Memory.WorkingMemory",
+    "named_theorems": 17,
+    "forbidden": [],
+    "admit_identifier_lines": []
+  },
+  {
+    "module": "Mettapedia.Logic.MarkovLogicLocalQueryApproximation",
+    "named_theorems": 1,
+    "forbidden": [],
+    "admit_identifier_lines": []
+  },
+  {
+    "module": "Mettapedia.PLN.Bridges.CognitiveArchitecture",
+    "named_theorems": 0,
+    "forbidden": [],
+    "admit_identifier_lines": []
+  },
+  {
+    "module": "Mettapedia.PLN.Bridges.CognitiveArchitecture.AttentionEvidence",
+    "named_theorems": 20,
+    "forbidden": [],
+    "admit_identifier_lines": []
+  },
+  {
+    "module": "Mettapedia.PLN.Bridges.CognitiveArchitecture.DerivedBeliefs",
+    "named_theorems": 18,
+    "forbidden": [],
+    "admit_identifier_lines": []
+  },
+  {
+    "module": "Mettapedia.PLN.Bridges.CognitiveArchitecture.EvidenceRevision",
+    "named_theorems": 24,
+    "forbidden": [],
+    "admit_identifier_lines": []
+  },
+  {
+    "module": "Mettapedia.ProbabilityTheory.MarkovChain",
+    "named_theorems": 0,
+    "forbidden": [],
+    "admit_identifier_lines": []
+  },
+  {
+    "module": "Mettapedia.ProbabilityTheory.MarkovChain.FiniteMassTransport",
+    "named_theorems": 22,
+    "forbidden": [],
+    "admit_identifier_lines": []
+  },
+  {
+    "module": "Mettapedia.ProbabilityTheory.MarkovChain.Restart",
+    "named_theorems": 45,
+    "forbidden": [],
+    "admit_identifier_lines": []
+  }
+]

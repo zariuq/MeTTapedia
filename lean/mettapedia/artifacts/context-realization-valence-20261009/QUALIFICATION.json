@@ -1,0 +1,61 @@
+{
+  "qualified_at": "2026-10-09T02:19:11.548240+00:00",
+  "scope": "operational covers respecting admitted component interventions; all-rung and formula-generated OSLF transport; actual machine recoding; conditional transition appraisals and nonempty prefix assessment policy",
+  "roots": [
+    "Mettapedia.GSLT.Causality.Abstraction",
+    "Mettapedia.GSLT.Causality.ContextualRealization",
+    "Mettapedia.GSLT.Causality.ScriptedExecutionRecoding",
+    "Mettapedia.CognitiveArchitecture.Consciousness.Valence",
+    "Mettapedia.CognitiveArchitecture.Consciousness.TraceAndImplementation"
+  ],
+  "scoped_consumers": [
+    "Mettapedia.CognitiveArchitecture.GodelClaw.GlobalWorkspace"
+  ],
+  "new_named_theorems": 57,
+  "kernel_audit": "5 modules, 316 kernel declarations, 192 theorems, 123 compiler-only names",
+  "allowed_axiom_dependencies": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "source_scan_passed": true,
+  "tree_wanted_active_matches": 0,
+  "strict_checks": 5,
+  "scoped_build_jobs": 9157,
+  "frozen_local_modules": 365,
+  "frozen_files": 1095,
+  "changed_during_checks": [],
+  "audit_imported_modules_match_freeze": true,
+  "edited_files": [
+    "Mettapedia/GSLT/Causality/Abstraction.lean",
+    "Mettapedia/CognitiveArchitecture/Consciousness/TraceAndImplementation.lean",
+    "Mettapedia/GSLT/README.md",
+    "Mettapedia/CognitiveArchitecture/README.md",
+    "Mettapedia/GSLT/Causality/ContextualRealization.lean",
+    "Mettapedia/GSLT/Causality/ScriptedExecutionRecoding.lean",
+    "Mettapedia/CognitiveArchitecture/Consciousness/Valence.lean"
+  ],
+  "logs": {
+    "final-build.log": "792b2613f6e8ad7ea30c3340d8f6163039f262f226db1f1675b124b3c90ec206",
+    "kernel-audit.log": "4adfe279083e3296ebc9985430d559139fc33f71a255cca4c9fc627653dca382",
+    "strict-Abstraction.log": "dcf2a5caaa4588f9fd9c8106d7070e69584a38400d6a92505ddaf1c28fa6634c",
+    "strict-ContextualRealization.log": "dcf2a5caaa4588f9fd9c8106d7070e69584a38400d6a92505ddaf1c28fa6634c",
+    "strict-ScriptedExecutionRecoding.log": "dcf2a5caaa4588f9fd9c8106d7070e69584a38400d6a92505ddaf1c28fa6634c",
+    "strict-Valence.log": "b32e8fc105e7bb66055afdbe698e51ec9ac92484fb836286acf0166b585ec34f",
+    "strict-TraceAndImplementation.log": "e61d9af6f34769edd6e8840141400f452b44718c0738d3f5f5883f84e8cbec97"
+  },
+  "patch_sha256": "79cd0c1460599e01804d639499f1e5df58c16c6c18efef5b6c3f4afdb0f7f582",
+  "frozen_dependency_receipt_sha256": "f1feaae9b35cfb304cea7eae5eb2ae373f5a126db11be987aac360fc19d433a9",
+  "imported_lint_diagnostics_remaining": 15,
+  "notes": [
+    "Audit counts include existing declarations and generated safe kernel declarations in the five modules.",
+    "Compiler-only names are excluded; generated recursion helpers are checked against their matching safe kernel definitions.",
+    "Full causal-rung equivalence requires target observation and context coverage; translated formula satisfaction does not require that surjectivity.",
+    "The concrete recoding transports evaluators, table entries, activity labels and finite replacement/input command sequences.",
+    "The prefix policy is a conditional cumulative appraisal bound and can permit negative individual episodes.",
+    "Potential difference is a discrete reconstruction of one valence hypothesis, not empirical certification of consciousness or happiness.",
+    "Whole ambient native-type frames, physical realization, textual frontends, and deployed runtime conformance are not qualified by this batch.",
+    "No runtime, manuscript, toolchain, dependency pin, or git commit was changed.",
+    "Imported lint diagnostics are inventoried in freeze-comparison.json; the five audited source modules pass warnings-as-errors."
+  ]
+}

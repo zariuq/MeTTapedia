@@ -55,7 +55,7 @@ mutual
     | .apply constructor arguments => by
         obtain ⟨actual, read⟩ := checkRootProjectionArguments_sound operation (depth := depth)
           (by simpa only [checkRootProjectionSchema] using checked) values
-          (by simpa only [Pattern.freeFvarNames] using bound)
+          (by simpa only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap] using bound)
         exact ⟨.apply constructor actual, by simp only [instantiateWith?, Option.bind_eq_bind, read, Option.bind_some]⟩
     | .lambda binder body => by
         obtain ⟨actual, read⟩ := checkRootProjectionSchema_sound operation (schema := body) (depth := depth + 1)
@@ -85,7 +85,8 @@ mutual
     | .collection kind elements rest => by
         simp only [checkRootProjectionSchema, Bool.and_eq_true, Option.isNone_iff_eq_none] at checked
         obtain ⟨actual, read⟩ := checkRootProjectionArguments_sound operation (depth := depth) checked.2 values
-          (by simpa only [Pattern.freeFvarNames, checked.1, Option.toList_none, List.append_nil] using bound)
+          (by simpa only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, checked.1, Option.toList_none,
+                List.append_nil] using bound)
         exact ⟨.collection kind actual none, by
           simp only [instantiateWith?, Option.bind_eq_bind, checked.1, read, Option.bind_some]⟩
 

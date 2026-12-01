@@ -1,0 +1,38 @@
+{
+  "qualified_at": "2026-10-09T01:34:40.033324+00:00",
+  "scope": "admissible input/component contexts, causal-hierarchy strictness, terms-alone hosting and existing consciousness comparison",
+  "roots": [
+    "Mettapedia.GSLT.Causality.ScriptedExecution",
+    "Mettapedia.CognitiveArchitecture.Consciousness.TraceAndImplementation"
+  ],
+  "new_named_theorems": 32,
+  "kernel_audit": "2 modules, 202 kernel declarations, 104 theorems, 84 compiler-only names",
+  "source_scan_passed": true,
+  "strict_checks": 2,
+  "scoped_build_jobs": 3162,
+  "frozen_local_modules": 84,
+  "frozen_files": 252,
+  "changed_during_checks": [],
+  "audit_imported_modules_match_freeze": true,
+  "edited_files": [
+    "Mettapedia/GSLT/Causality/ScriptedExecution.lean",
+    "Mettapedia/CognitiveArchitecture/Consciousness/TraceAndImplementation.lean",
+    "Mettapedia/CognitiveArchitecture/README.md",
+    "Mettapedia/GSLT/README.md"
+  ],
+  "logs": {
+    "build-5.log": "1d05f6a32ef5f0d8c1d40edd4e4aaaaed79a1be95f4389fc38e6c55de7aba76e",
+    "strict-scripted.log": "dcf2a5caaa4588f9fd9c8106d7070e69584a38400d6a92505ddaf1c28fa6634c",
+    "strict-trace.log": "336d6570cd8415483aaeb81bd88add60b76e7ffeab125c2cb456019c003aa147",
+    "kernel-audit.log": "a81828d7d36b4cf6a02b811c6457b78d92b95bd0128951bf0ff54c667f9728bb"
+  },
+  "patch_sha256": "3a12cc742fc9104825eb8503bb3431ed13316b9e117c9ae144c787df21bc8c74",
+  "frozen_dependency_receipt_sha256": "3fb7ce11a1a81a97ee594f0ec33527782e3dadcbfd4dbd2046fa59f5e1ae8e24",
+  "notes": [
+    "The kernel audit includes existing declarations in the two modules.",
+    "Only propext, Quot.sound and Classical.choice are permitted axiom dependencies.",
+    "Compiler-only names are excluded; generated recursion helpers are checked against safe kernel definitions.",
+    "Context and activity declarations describe abstract operations, not physical causal realization.",
+    "No inbox or agent runtime was modified."
+  ]
+}

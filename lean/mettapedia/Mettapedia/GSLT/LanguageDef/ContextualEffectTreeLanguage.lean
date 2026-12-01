@@ -286,56 +286,9 @@ def language : LanguageDef where
   rewrites := [pureRewrite, chooseRewrite, readRewrite false, readRewrite true,
     writeRewrite, intentRewrite]
 
-local macro "validate_effect_tree_rule" : tactic =>
-  `(tactic| (
-    dsimp only [LanguageDef.validateRewrite, pureRewrite, chooseRewrite, readRewrite,
-      writeRewrite, intentRewrite, rule]
-    simp [language, runPattern, donePattern, purePattern, choosePattern, readPattern,
-      writePattern, intentPattern, worldPattern, consPattern, nilPattern, encodeBool,
-      metavariable, appendRelation, prefixRelation, constructor, dataType,
-      LanguageDef.validatePatternConstructors, LanguageDef.validateRulePatterns,
-      LanguageDef.patternFvarNames, LanguageDef.patternBinderNames,
-      LanguageDef.premisePatterns, LanguageDef.premiseFvarNames,
-      LanguageDef.premiseProducedFvarNames, LanguageDef.premiseForAllParams,
-      LanguageDef.premiseStepTypeExprs, LanguageDef.premiseLocallyScoped,
-      Pattern.constructorRefs, Pattern.constructorRefsList, Pattern.freeFvarNames,
-      Pattern.isWellScoped, Pattern.isWellScopedAt, Pattern.isWellScopedListAt,
-      LanguageDef.typeNames]
-    apply LanguageDef.validateTypeExpr_eq_nil_of_baseNames
-    simp [TypeDecl.plain, TypeExpr.baseNames]))
-
-private theorem pureRewrite_valid : language.validateRewrite pureRewrite = [] := by
-  validate_effect_tree_rule
-
-private theorem chooseRewrite_valid : language.validateRewrite chooseRewrite = [] := by
-  validate_effect_tree_rule
-
-private theorem readFalseRewrite_valid : language.validateRewrite (readRewrite false) = [] := by
-  validate_effect_tree_rule
-
-private theorem readTrueRewrite_valid : language.validateRewrite (readRewrite true) = [] := by
-  validate_effect_tree_rule
-
-private theorem writeRewrite_valid : language.validateRewrite writeRewrite = [] := by
-  validate_effect_tree_rule
-
-private theorem intentRewrite_valid : language.validateRewrite intentRewrite = [] := by
-  validate_effect_tree_rule
-
+/-- The authored definition passes the ordinary validator, as the kernel evaluates it. -/
 theorem language_validate : language.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorAndRewrites
-  all_goals try decide
-  intro rewrite member
-  change rewrite ∈ [pureRewrite, chooseRewrite, readRewrite false, readRewrite true,
-    writeRewrite, intentRewrite] at member
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at member
-  rcases member with rfl | rfl | rfl | rfl | rfl | rfl
-  · exact pureRewrite_valid
-  · exact chooseRewrite_valid
-  · exact readFalseRewrite_valid
-  · exact readTrueRewrite_valid
-  · exact writeRewrite_valid
-  · exact intentRewrite_valid
+  decide +kernel
 
 theorem language_equation_free : language.isEquationFree = true := by decide
 

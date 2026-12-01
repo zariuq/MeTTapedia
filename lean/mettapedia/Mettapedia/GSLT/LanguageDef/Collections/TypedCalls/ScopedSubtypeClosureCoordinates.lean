@@ -61,8 +61,8 @@ theorem discoveries_coordinates (world : ExternalView) (sourceRows : List Atom)
           ih previous live before beforeCovered restCovered restSafe first second firstProtected secondProtected
       · let firstQuery := ScopedSubtypeReads.query world sourceRows base entry.type_ first
         let secondQuery := ScopedSubtypeReads.query world sourceRows base (renameAtom previous entry.type_) second
-        let firstAdded := attachParent index (firstQuery.1.filter (accept alpha before index))
-        let secondAdded := attachParent index (secondQuery.1.filter (accept alpha (renameState previous before) index))
+        let firstAdded := attachParent index (firstQuery.1.filter (accept (.structural alpha) before index))
+        let secondAdded := attachParent index (secondQuery.1.filter (accept (.structural alpha) (renameState previous before) index))
         have queried : TypeReadWorlds.ResultRelated previous live firstQuery secondQuery :=
           (ScopedSubtypeReadWorlds.query_coordinates world sourceRows safe previous live base entry.type_
             entrySafe first second firstProtected secondProtected).restrict

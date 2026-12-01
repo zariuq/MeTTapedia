@@ -255,47 +255,9 @@ theorem deliberation_reaches (actionCount : ℕ) {agent : Code} {situation actio
 
 set_option maxHeartbeats 8000000 in
 set_option maxRecDepth 100000 in
-private theorem choiceRewrites_validate :
-    ∀ rule ∈ (choiceLanguage 2).rewrites,
-      LanguageDef.validateRewrite (choiceLanguage 2) rule = [] := by
-  intro rule membership
-  simp only [choiceLanguage_rewrites, choiceRewrites, List.mem_append, actionRules] at membership
-  rcases membership with (inMachine | inActions) | inWorld
-  · simp only [rewrites, List.mem_cons, List.mem_nil_iff, or_false] at inMachine
-    rcases inMachine with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
-      rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    all_goals
-      simp +decide [LanguageDef.validateRewrite, choiceLanguage, LanguageDef.ofCore, terms,
-        worldTerms, LanguageDef.validatePatternConstructors, LanguageDef.validateRulePatterns,
-        LanguageDef.patternFvarNames, LanguageDef.patternBinderNames, Pattern.constructorRefs,
-        Pattern.constructorRefsList, Pattern.freeFvarNames, LanguageDef.typeNames]
-  · simp only [List.range, List.range.loop, List.map_cons, List.map_nil, List.mem_cons,
-      List.mem_nil_iff, or_false] at inActions
-    rcases inActions with rfl | rfl
-    all_goals
-      simp +decide [LanguageDef.validateRewrite, choiceLanguage, LanguageDef.ofCore, terms,
-        worldTerms, chooseRule, encNat, LanguageDef.validatePatternConstructors,
-        LanguageDef.validateRulePatterns, LanguageDef.patternFvarNames,
-        LanguageDef.patternBinderNames, Pattern.constructorRefs, Pattern.constructorRefsList,
-        Pattern.freeFvarNames, LanguageDef.typeNames]
-  · simp only [List.mem_cons, List.mem_nil_iff, or_false] at inWorld
-    rcases inWorld with rfl | rfl | rfl
-    all_goals
-      simp +decide [LanguageDef.validateRewrite, choiceLanguage, LanguageDef.ofCore, terms,
-        worldTerms, deliberateRule, deliberationStepRule, decidedRule,
-        LanguageDef.validatePatternConstructors, LanguageDef.validateRulePatterns,
-        LanguageDef.patternFvarNames, LanguageDef.premiseFvarNames,
-        LanguageDef.premiseProducedFvarNames, LanguageDef.premisePatterns,
-        LanguageDef.premiseForAllParams, LanguageDef.patternBinderNames, Pattern.constructorRefs,
-        Pattern.constructorRefsList, Pattern.freeFvarNames, LanguageDef.typeNames]
-
-set_option maxHeartbeats 8000000 in
-set_option maxRecDepth 100000 in
 /-- The two-action choice language passes the structural declaration gate. -/
 theorem choiceLanguage_two_validate_eq_nil : (choiceLanguage 2).validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorAndRewrites
-  all_goals try decide +kernel
-  exact choiceRewrites_validate
+  decide +kernel
 
 /-! ## Rule-indexed modalities -/
 

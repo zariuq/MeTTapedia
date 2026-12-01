@@ -427,7 +427,7 @@ theorem name_mem_operand (slot : ContinuationDecorationSlot operand) :
       cases source
       all_goals try exact False.elim selected
       case apply label arguments =>
-        simpa only [Pattern.freeFvarNames] using List.mem_flatMap.mpr
+        simpa only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap] using List.mem_flatMap.mpr
           ⟨slot.pattern, List.mem_of_getElem? selected, variableMember⟩
   | direct same => simpa only [same] using variableMember
 

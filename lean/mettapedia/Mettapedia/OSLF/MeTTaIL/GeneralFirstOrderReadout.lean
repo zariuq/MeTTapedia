@@ -112,7 +112,8 @@ mutual
     | constructor label arguments shapes =>
       cases matched with
       | constructor children =>
-        simpa only [Pattern.freeFvarNames] using arguments_unique_names shapes children unique
+        simpa only [Pattern.freeFvarNames,
+          Pattern.freeFvarNamesList_eq_flatMap] using arguments_unique_names shapes children unique
   termination_by sizeOf schema
 
   theorem arguments_unique_names {rule : RewriteRule} {spec : RuleBindingSpec}
@@ -219,7 +220,8 @@ theorem matching_unique_names_recursive {rule : RewriteRule} {spec : RuleBinding
     exact ⟨result,by simpa only [Pattern.freeFvarNames,List.mem_singleton,or_comm] using names⟩
   | bound => exact ⟨unique,by simp [Pattern.freeFvarNames]⟩
   | constructor children =>
-    simpa only [Pattern.freeFvarNames] using arguments_unique_names_recursive children unique
+    simpa only [Pattern.freeFvarNames,
+      Pattern.freeFvarNamesList_eq_flatMap] using arguments_unique_names_recursive children unique
   | binder body => simpa only [Pattern.freeFvarNames] using matching_unique_names_recursive body unique
   | binders body => simpa only [Pattern.freeFvarNames] using matching_unique_names_recursive body unique
   | substitution body replacement =>
@@ -230,9 +232,10 @@ theorem matching_unique_names_recursive {rule : RewriteRule} {spec : RuleBinding
     rw [replacementNames,bodyNames]
     simp only [Pattern.freeFvarNames,List.mem_append,or_assoc]
   | bag _ children =>
-    simpa only [Pattern.freeFvarNames] using bag_unique_names_recursive children unique
+    simpa only [Pattern.freeFvarNames,
+      Pattern.freeFvarNamesList_eq_flatMap] using bag_unique_names_recursive children unique
   | vector children =>
-    simpa only [Pattern.freeFvarNames,Option.toList_none,List.append_nil] using
+    simpa only [Pattern.freeFvarNames,Pattern.freeFvarNamesList_eq_flatMap,Option.toList_none,List.append_nil] using
       arguments_unique_names_recursive children unique
   | vectorRest children captured =>
     obtain ⟨middleUnique,childNames⟩ := arguments_unique_names_recursive children unique
@@ -240,7 +243,8 @@ theorem matching_unique_names_recursive {rule : RewriteRule} {spec : RuleBinding
     refine ⟨finalUnique,?_⟩
     intro name
     rw [restNames,childNames]
-    simp only [Pattern.freeFvarNames,Option.toList_some,List.mem_append,List.mem_singleton]
+    simp only [Pattern.freeFvarNames,Pattern.freeFvarNamesList_eq_flatMap,Option.toList_some,List.mem_append,
+      List.mem_singleton]
     tauto
 termination_by sizeOf schema
 
@@ -333,7 +337,7 @@ theorem binderFree_matching_readback {rule : RewriteRule} {spec : RuleBindingSpe
       obtain ⟨bindings,raw,compatible,unique,names⟩ :=
         binderFree_arguments_readback shape children later roots
       exact ⟨bindings,.apply raw raw.length_eq,compatible,unique,by
-        simpa only [Pattern.freeFvarNames] using names⟩
+        simpa only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap] using names⟩
   | lambda | multiLambda | subst => simp only [binderFree,Bool.false_eq_true] at shape
   | collection kind schemas rest =>
     cases matched with
@@ -341,12 +345,13 @@ theorem binderFree_matching_readback {rule : RewriteRule} {spec : RuleBindingSpe
       obtain ⟨bindings,raw,compatible,unique,names⟩ :=
         binderFree_bag_readback shape children later roots
       exact ⟨bindings,.collection nonvector raw,compatible,unique,by
-        simpa only [Pattern.freeFvarNames] using names⟩
+        simpa only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap] using names⟩
     | vector children =>
       obtain ⟨bindings,raw,compatible,unique,names⟩ :=
         binderFree_arguments_readback shape children later roots
       exact ⟨bindings,.vector raw,compatible,unique,by
-        simpa only [Pattern.freeFvarNames,Option.toList_none,List.append_nil] using names⟩
+        simpa only [Pattern.freeFvarNames,Pattern.freeFvarNamesList_eq_flatMap,Option.toList_none,
+          List.append_nil] using names⟩
     | @vectorRest _ _ _ _ name targets middle _ children captured =>
       obtain ⟨frontBindings,raw,frontCompatible,frontUnique,frontNames⟩ :=
         binderFree_arguments_readback shape children (Extends.trans (capture_extends captured) later) roots
@@ -357,8 +362,8 @@ theorem binderFree_matching_readback {rule : RewriteRule} {spec : RuleBindingSpe
       refine ⟨bindings,.vectorRest raw merged,compatible,unique,?_⟩
       intro queried
       rw [names,frontNames queried]
-      simp only [Pattern.freeFvarNames,Option.toList_some,List.mem_append,List.map_cons,List.map_nil,
-        List.mem_singleton]
+      simp only [Pattern.freeFvarNames,Pattern.freeFvarNamesList_eq_flatMap,Option.toList_some,List.mem_append,
+        List.map_cons,List.map_nil,List.mem_singleton]
 termination_by sizeOf schema
 
 theorem binderFree_arguments_readback {rule : RewriteRule} {spec : RuleBindingSpec} {ambient index : Nat}
@@ -475,7 +480,7 @@ theorem binderFree_instantiation_matching {rule : RewriteRule} {spec : RuleBindi
     obtain ⟨bindings,raw,compatible,unique,names⟩ :=
       binderFree_instantiation_arguments_matching shape later roots read
     exact ⟨bindings,.apply raw raw.length_eq,compatible,unique,by
-      simpa only [Pattern.freeFvarNames] using names⟩
+      simpa only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap] using names⟩
   | lambda | multiLambda | subst => simp only [binderFree,Bool.false_eq_true] at shape
   | collection kind schemas rest =>
     simp only [instantiateWith?,Option.bind_eq_bind,Option.bind_eq_some_iff] at read
@@ -488,12 +493,13 @@ theorem binderFree_instantiation_matching {rule : RewriteRule} {spec : RuleBindi
         obtain ⟨bindings,raw,compatible,unique,names⟩ :=
           binderFree_instantiation_arguments_matching shape later roots explicitRead
         exact ⟨bindings,.vector raw,compatible,unique,by
-          simpa only [Pattern.freeFvarNames,Option.toList_none,List.append_nil] using names⟩
+          simpa only [Pattern.freeFvarNames,Pattern.freeFvarNamesList_eq_flatMap,Option.toList_none,
+            List.append_nil] using names⟩
       · obtain ⟨bindings,raw,compatible,unique,names⟩ :=
           binderFree_instantiation_bag_matching (residual := []) (restBindings := []) shape later roots
             explicitRead .nilNoRest (by simp [Compatible]) (by simp) (by simp [SameNames])
         exact ⟨bindings,.collection vector (by simpa only [List.append_nil] using raw),
-          compatible,unique,by simpa only [Pattern.freeFvarNames] using names⟩
+          compatible,unique,by simpa only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap] using names⟩
     | some name =>
       simp only [Option.bind_eq_some_iff] at read
       obtain ⟨value,found,arguments,occurrence,actual,projected,read⟩ := read
@@ -536,14 +542,14 @@ theorem binderFree_instantiation_matching {rule : RewriteRule} {spec : RuleBindi
               · simpa only [suffix] using merged
               · intro key
                 rw [combinedNames key,names key]
-                simp only [Pattern.freeFvarNames,Option.toList_some,List.mem_append,
-                  List.map_cons,List.map_nil,List.mem_singleton]
+                simp only [Pattern.freeFvarNames,Pattern.freeFvarNamesList_eq_flatMap,Option.toList_some,
+                  List.mem_append,List.map_cons,List.map_nil,List.mem_singleton]
             · obtain ⟨bindings,raw,compatible,unique,names⟩ :=
                 binderFree_instantiation_bag_matching shape later roots explicitRead
                   (.nilRest : MatchBagRel [] (some name) kind residual [(name,.collection kind residual none)])
                   residualCompatible (by simp) (by simp [SameNames])
               exact ⟨bindings,.collection vector raw,compatible,unique,by
-                simpa only [Pattern.freeFvarNames] using names⟩
+                simpa only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap] using names⟩
           · cases read
       | _ => simp only [stored] at read; cases read
 termination_by sizeOf schema

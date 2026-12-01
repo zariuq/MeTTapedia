@@ -724,7 +724,7 @@ local macro "validate_normalization_row" : tactic =>
   `(tactic|
     apply RewriteValidationCertificate.validateRewrite_eq_nil_of_check
       constructorLabels_nodup <;>
-    first
+    with_reducible first
     | exact positiveVerumRule_checked
     | exact negativeVerumRule_checked
     | exact positiveFalsumRule_checked
@@ -759,9 +759,8 @@ local macro "validate_normalization_row" : tactic =>
     | exact evidenceNegativeRule_checked)
 
 theorem language_validate : language.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_concreteSyntaxAndRewrites
-  all_goals try decide
-  intro rewrite membership
+  refine LanguageDef.validate_eq_nil_of_concreteSyntaxAndRewrites _ (by decide) (by decide) (by decide)
+    (by decide) (by decide) (by decide) (by decide) fun rewrite membership => ?_
   simp only [language_rewrites, rewrites, leafRules, unaryRules, binaryRules,
     evidenceRules,
     List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at membership

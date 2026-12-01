@@ -72,7 +72,7 @@ mutual
         simp only [instantiateAt?, instantiateWith?, Option.bind_eq_bind, Option.bind_eq_some_iff] at instantiated
         obtain ⟨results, interpreted, equal⟩ := instantiated
         cases Option.some.inj equal
-        simpa only [Pattern.freeFvarNames] using
+        simpa only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap] using
           instantiateArguments_relevant_support symbols rule spec ambient site path depth assignment 0
             arguments results ready (supported_argument symbols label results supported) interpreted
     | lambda display body =>
@@ -115,7 +115,8 @@ mutual
                 have bodySupported := (instantiateValue_support_iff symbols value ambient depth arguments _ spine.1
                   residual).mp residualSupported
                 intro actual occurs other otherFound
-                simp only [Pattern.freeFvarNames, List.mem_append, Option.toList_some, List.mem_singleton] at occurs
+                simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.mem_append,
+                  Option.toList_some, List.mem_singleton] at occurs
                 rcases occurs with inElements | rfl
                 · exact early actual inElements other otherFound
                 · cases Option.some.inj (otherFound.symm.trans found)
@@ -126,7 +127,8 @@ mutual
             simp only [instantiateAt?, instantiateWith?, Option.bind_eq_bind, Option.bind_eq_some_iff] at instantiated
             obtain ⟨results, interpreted, equal⟩ := instantiated
             cases Option.some.inj equal
-            simpa only [Pattern.freeFvarNames, Option.toList_none, List.append_nil] using
+            simpa only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, Option.toList_none,
+              List.append_nil] using
               instantiateArguments_relevant_support symbols rule spec ambient site path depth assignment 0
                 elements results ready.2 (supported_element symbols kind results none supported) interpreted
   termination_by sizeOf pattern
@@ -194,7 +196,7 @@ mutual
         simp only [checkSide] at ready
         exact supported_apply symbols _ _ (template.1 _ (by simp [constructors]))
           (matchedArguments_target_supported arguments ready (supported_argument _ _ _ template)
-            (by simpa only [Pattern.freeFvarNames] using bodies) extension)
+            (by simpa only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap] using bodies) extension)
     | binder body =>
         simp only [checkSide] at ready
         have support := matched_target_supported body ready (supported_binder_body template)
@@ -216,12 +218,13 @@ mutual
         simp only [checkSide, Bool.and_eq_true] at ready
         exact supported_collection symbols kind targets
           (matchedBag_target_supported bag ready.2 (by simpa using ready.1) (supported_element _ _ _ rest template)
-            (by simpa only [Pattern.freeFvarNames] using bodies) extension)
+            (by simpa only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap] using bodies) extension)
     | vector arguments =>
         simp only [checkSide, Bool.and_eq_true] at ready
         exact supported_collection symbols .vec _
           (matchedArguments_target_supported arguments ready.2 (supported_element _ _ _ none template)
-            (by simpa only [Pattern.freeFvarNames, Option.toList_none, List.append_nil] using bodies) extension)
+            (by simpa only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, Option.toList_none,
+                  List.append_nil] using bodies) extension)
     | vectorRest arguments captured =>
         rename_i patterns name targets middle
         simp only [checkSide, Bool.and_eq_true] at ready

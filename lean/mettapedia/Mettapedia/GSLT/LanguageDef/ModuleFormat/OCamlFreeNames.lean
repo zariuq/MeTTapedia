@@ -43,13 +43,16 @@ theorem vector_typed_closed {pattern : Pattern} {type : TypeExpr}
 @[simp] theorem linked_freeNames (cons nil : String) (items : List Pattern) :
     (linked cons nil items).freeFvarNames = items.flatMap Pattern.freeFvarNames := by
   induction items with
-  | nil => simp only [linked, List.foldr_nil, node, Pattern.freeFvarNames, List.flatMap_nil]
+  | nil => simp only [linked, List.foldr_nil, node, Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap,
+             List.flatMap_nil]
   | cons first rest ih =>
-      simpa only [linked, List.foldr_cons, node, Pattern.freeFvarNames, List.flatMap_cons, List.flatMap_nil,
+      simpa only [linked, List.foldr_cons, node, Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap,
+        List.flatMap_cons, List.flatMap_nil,
         List.append_nil] using congrArg (fun names => first.freeFvarNames ++ names) ih
 
 @[simp] theorem node_freeNames (label : String) (arguments : List Pattern) :
-    (node label arguments).freeFvarNames = arguments.flatMap Pattern.freeFvarNames := by simp only [node, Pattern.freeFvarNames]
+    (node label arguments).freeFvarNames = arguments.flatMap Pattern.freeFvarNames := by
+  simp only [node, Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap]
 
 @[simp] theorem hole_freeNames (label : String) : (hole label).freeFvarNames = ["ml:" ++ label] := by simp only [hole, Pattern.freeFvarNames]
 

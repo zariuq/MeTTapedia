@@ -1,0 +1,29 @@
+(gslt-presentation-v1 Journey
+  (signature
+    (operator train-running 3)
+    (operator valid-ticket 3)
+    (operator ferry 3)
+    (operator bus 3)
+    (operator rail 3)
+    (operator connection 3)
+    (operator reachable 3)
+    (operator rail-proof 2)
+    (operator via 3))
+  (equations)
+  (rewrites
+    (rule running-east-hub (head (train-running East Hub train-17)) (body))
+    (rule ticket-one (head (valid-ticket East Hub ticket-1)) (body))
+    (rule ticket-two (head (valid-ticket East Hub ticket-2)) (body))
+    (rule ferry-hub-west (head (ferry Hub West ferry-8)) (body))
+    (rule ferry-other-island (head (ferry Other Island ferry-9)) (body))
+    (rule bus-west-pier (head (bus West Pier bus-3)) (body))
+    (rule bus-island-cove (head (bus Island Cove bus-4)) (body))
+    (rule qualify-rail
+      (head (rail ?from ?hub (rail-proof ?service ?ticket)))
+      (body (train-running ?from ?hub ?service) (valid-ticket ?from ?hub ?ticket)))
+    (rule connect
+      (head (connection ?from ?west (via ?hub ?rail ?sailing)))
+      (body (rail ?from ?hub ?rail) (ferry ?hub ?west ?sailing)))
+    (rule reach
+      (head (reachable ?from ?dest (via ?west ?ride ?bus)))
+      (body (connection ?from ?west ?ride) (bus ?west ?dest ?bus)))))

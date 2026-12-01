@@ -148,13 +148,13 @@ theorem focus_typed :
   checked.typedAt.focus_typed
 
 theorem matched_variables_retained :
-    checked.schema.matchedNames = RedexPosition.fvarNames checked.source.site.focus := by
+    checked.schema.matchedNames = checked.source.site.focus.freeFvarNames := by
   unfold Schema.matchedNames
   change ((RedexPosition.subtermAt checked.schema.declaration.authored.left checked.schema.position).map
-    RedexPosition.fvarNames).getD [] = _
+    Pattern.freeFvarNames).getD [] = _
   rw [checked.original_authored]
   change ((RedexPosition.subtermAt checked.source.site.rule.left checked.source.site.position).map
-    RedexPosition.fvarNames).getD [] = _
+    Pattern.freeFvarNames).getD [] = _
   unfold Mettapedia.OSLF.NativeTypes.Generation.Occurrences.Site.position
   rw [Mettapedia.OSLF.NativeTypes.Generation.Occurrences.selected_subtermAt checked.source.selected]
   rfl
