@@ -722,21 +722,18 @@ theorem compileAppFuel_counter_step (fuel : Nat)
           .ok (term, goals, next) →
         start ≤ next := by
   intro env start head arguments term goals next compiled
-  rw [compileAppFuel.eq_def] at compiled
+  rw [compileAppFuel.eq_2] at compiled
   split at compiled
-  · contradiction
-  · simp_all only [Nat.succ.injEq]
-    split at compiled
-    · exact ih.expr _ _ _ _ _ _ compiled
-    · split at compiled
-      · simp only [Bind.bind, Except.bind] at compiled
-        split at compiled
-        · contradiction
-        · have argsMono := ih.argsAt _ _ _ _ _ _ _ _ (by assumption)
-          simp only [fresh, Except.ok.injEq] at compiled
-          rcases compiled with ⟨_, _, rfl⟩
-          omega
-      · exact ih.appCore _ _ _ _ _ _ _ compiled
+  · exact ih.expr _ _ _ _ _ _ compiled
+  · split at compiled
+    · simp only [Bind.bind, Except.bind] at compiled
+      split at compiled
+      · contradiction
+      · have argsMono := ih.argsAt _ _ _ _ _ _ _ _ (by assumption)
+        simp only [fresh, Except.ok.injEq] at compiled
+        rcases compiled with ⟨_, _, rfl⟩
+        omega
+    · exact ih.appCore _ _ _ _ _ _ _ compiled
 
 /-- The `translatePredicate` staging helper preserves the compiler counter
 lower bound supplied by its ordered argument traversal. -/

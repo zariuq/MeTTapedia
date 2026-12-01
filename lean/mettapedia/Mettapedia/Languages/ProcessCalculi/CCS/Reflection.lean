@@ -204,7 +204,7 @@ private theorem raw_of_stepAt_of {fuel : ℕ} {source target : Pattern}
     (step : StepAt (engineBasePremises RelationEnv.empty) language fuel source target) :
     CCSRawStep source target := by
   induction fuel using Nat.strong_induction_on generalizing source target with
-  | h fuel ih =>
+  | ind fuel ih =>
     cases step with
     | @rule innerFuel source target rule initial final member matching premises result =>
       rw [rewritesIs] at member

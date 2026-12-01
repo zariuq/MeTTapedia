@@ -55,8 +55,8 @@ theorem literal_kernel (point : D) (first second : A.obj point) :
 
 def classParameter : (parameters worlds arrows source atoms atomCoding).Elements ⥤
     (classes worlds arrows source atoms atomCoding).Elements where
-  obj point := ⟨point.1.down, point.2.1⟩
-  map step := CategoryOfElements.homMk _ _ step.1.down (congrArg Prod.fst step.2)
+  obj point := { obj := point.1.down, val := point.2.1 }
+  map step := Functor.Elements.homMk step.1.down (congrArg Prod.fst step.2)
   map_id _ := rfl
   map_comp _ _ := rfl
 

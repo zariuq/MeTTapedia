@@ -389,7 +389,6 @@ theorem pull_unread_subset (state : State Value clients) (client other : Fin cli
         intro item present
         exact List.mem_cons.mpr (Or.inr present)
       · rw [unread_setPosition_other state client other _ same]
-        exact List.Subset.refl _
   | paused => simp only [pull, reply]; exact List.Subset.refl _
   | completed => simp only [pull, reply]; exact List.Subset.refl _
   | cancelled => simp only [pull, reply]; exact List.Subset.refl _

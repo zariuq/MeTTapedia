@@ -158,8 +158,12 @@ theorem not_fixedPointFree (proposition : Prop) : (¬ proposition) ≠ propositi
 /-- **Cantor's theorem** from Lawvere's: no surjection onto the subsets.  This
 is Mathlib's `Function.cantor_surjective`, with `Set α = α → Prop` and `Not`
 as the fixed-point-free endomap. -/
-theorem cantor_surjective' {α : Type u} (e : α → Set α) : ¬ Function.Surjective e :=
-  not_surjective_of_fixedPointFree (f := Not) not_fixedPointFree e
+theorem cantor_surjective' {α : Type u} (e : α → Set α) : ¬ Function.Surjective e := by
+  intro h
+  refine not_surjective_of_fixedPointFree (f := Not) not_fixedPointFree (fun a b => b ∈ e a) ?_
+  intro P
+  obtain ⟨a, ha⟩ := h {x | P x}
+  exact ⟨a, funext fun x => propext (show x ∈ e a ↔ P x by rw [ha]; rfl)⟩
 
 /-- Boolean negation has no fixed point. -/
 theorem bool_not_fixedPointFree : ∀ value : Bool, (!value) ≠ value := by decide

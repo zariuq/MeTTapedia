@@ -32,11 +32,11 @@ def modelDiagram : Worlds ⥤ Algebra source :=
 def models : programs.Elements ⥤ Algebra source :=
   CategoryOfElements.π programs ⋙ walkingParallelPairOpEquiv.inverse ⋙ modelDiagram
 
-def upper : programs.Elements := ⟨Opposite.op .one, (7 : Nat)⟩
-def lower : programs.Elements := ⟨Opposite.op .zero, (7 : Nat)⟩
+def upper : programs.Elements := programs.elementsMk (Opposite.op .one) (7 : Nat)
+def lower : programs.Elements := programs.elementsMk (Opposite.op .zero) (7 : Nat)
 
 def route : upper ⟶ lower :=
-  ⟨(show (.zero : Worlds) ⟶ .one from WalkingParallelPairHom.left).op, rfl⟩
+  Functor.Elements.homMk (F := programs) (show (.zero : Worlds) ⟶ .one from WalkingParallelPairHom.left).op rfl
 
 theorem upper_interpretation (first second : Bool) :
     (interpretationMap models .unit).app upper (fork first second) = fork first second :=

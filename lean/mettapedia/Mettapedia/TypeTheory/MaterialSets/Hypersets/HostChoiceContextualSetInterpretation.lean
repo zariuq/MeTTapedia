@@ -64,13 +64,13 @@ def Member (point : D) (child parent : (sets (D := D)).obj point) : Prop :=
 
 def FutureMember {point target : D} (arrow : point ⟶ target)
     (child : (sets (D := D)).obj target) (parent : (sets (D := D)).obj point) : Prop :=
-  (unfold.app point parent).val.holds ⟨⟨target, arrow⟩, child⟩
+  (unfold.app point parent).val.holds { obj := ⟨target, arrow⟩, val := child }
 
 theorem futureMember_iff {point target : D} (arrow : point ⟶ target)
     (child : (sets (D := D)).obj target) (parent : (sets (D := D)).obj point) :
     FutureMember arrow child parent ↔ Member target child (sets.map arrow parent) :=
   CoveredFuturePowerClassifier.classified_future sets sets unfold point parent
-    ⟨⟨target, arrow⟩, child⟩
+    { obj := ⟨target, arrow⟩, val := child }
 
 theorem member_transport {point target : D} (arrow : point ⟶ target)
     {child parent : (sets (D := D)).obj point} (available : Member point child parent) :
@@ -78,15 +78,15 @@ theorem member_transport {point target : D} (arrow : point ⟶ target)
   apply (futureMember_iff arrow _ parent).mp
   exact (unfold.app point parent).val.closed
     (show current sets point child ⟶
-      (⟨⟨target, arrow⟩, sets.map arrow child⟩ : Arguments sets point) from
-        ⟨⟨arrow, Category.id_comp arrow⟩, rfl⟩) available
+      ({ obj := ⟨target, arrow⟩, val := sets.map arrow child } : Arguments sets point) from
+        Functor.Elements.homMk ⟨arrow, Category.id_comp arrow⟩ rfl) available
 
 def membershipRelation : Mettapedia.TypeTheory.HostChoiceContextualSmallMapClassifier.SmallRelation
     (sets (D := D)) (sets (D := D)) :=
   Mettapedia.TypeTheory.HostChoiceContextualSmallMapClassifier.classifiedRelation sets sets unfold
 
 theorem membershipRelation_truth (point : D) (parent child : (sets (D := D)).obj point) :
-    membershipRelation.predicate.holds ⟨point, (parent, child)⟩ ↔ Member point child parent :=
+    membershipRelation.predicate.holds { obj := point, val := (parent, child) } ↔ Member point child parent :=
   Iff.rfl
 
 /-- All future membership, rather than only present membership, reflects identity. -/
@@ -99,7 +99,9 @@ theorem internal_extensionality (point : D) (first second : (sets (D := D)).obj 
     have power : unfold.app point first = unfold.app point second := by
       apply Subtype.ext
       apply Predicate.ext
-      rintro ⟨⟨target, arrow⟩, child⟩
+      intro arg
+      cases arg; rename_i fut child
+      rcases fut with ⟨target, arrow⟩
       exact (futureMember_iff arrow child first).trans
         ((same target arrow child).trans (futureMember_iff arrow child second).symm)
     exact (assemble_unfold point first).symm.trans
@@ -130,22 +132,22 @@ theorem graph_future (nodes : D ⥤ Type v)
     (child : sets.obj target) :
     FutureMember arrow child ((decorate nodes relation).app point node) ↔
       ∃ other : nodes.obj target, (decorate nodes relation).app target other = child ∧
-        relation.predicate.holds ⟨target, (nodes.map arrow node, other)⟩ := by
+        relation.predicate.holds { obj := target, val := (nodes.map arrow node, other) } := by
   exact (ContextualCoalgebraBisimulation.coalgebra_map_truth _ (decorate nodes relation)
     unfold (decorate_square nodes relation) point node ⟨target, arrow⟩ child).trans
       ⟨fun ⟨other, same, available⟩ => ⟨other, same,
         (Mettapedia.TypeTheory.HostChoiceContextualSmallMapClassifier.classifier_future
-          nodes nodes relation point node ⟨⟨target, arrow⟩, other⟩).mp available⟩,
+          nodes nodes relation point node { obj := ⟨target, arrow⟩, val := other }).mp available⟩,
         fun ⟨other, same, available⟩ => ⟨other, same,
         (Mettapedia.TypeTheory.HostChoiceContextualSmallMapClassifier.classifier_future
-          nodes nodes relation point node ⟨⟨target, arrow⟩, other⟩).mpr available⟩⟩
+          nodes nodes relation point node { obj := ⟨target, arrow⟩, val := other }).mpr available⟩⟩
 
 theorem graph_current (nodes : D ⥤ Type v)
     (relation : Mettapedia.TypeTheory.HostChoiceContextualSmallMapClassifier.SmallRelation nodes nodes)
     (point : D) (node : nodes.obj point) (child : sets.obj point) :
     Member point child ((decorate nodes relation).app point node) ↔
       ∃ other : nodes.obj point, (decorate nodes relation).app point other = child ∧
-        relation.predicate.holds ⟨point, (node, other)⟩ := by
+        relation.predicate.holds { obj := point, val := (node, other) } := by
   have result := graph_future nodes relation point point (𝟙 point) node child
   rw [nodes.map_id] at result
   exact result
@@ -167,7 +169,7 @@ theorem graph_equations_iff_square (nodes : D ⥤ Type v)
     (∀ (point target : D) (arrow : point ⟶ target) (node : nodes.obj point) (child : sets.obj target),
       FutureMember arrow child (operation.app point node) ↔
         ∃ other : nodes.obj target, operation.app target other = child ∧
-          relation.predicate.holds ⟨target, (nodes.map arrow node, other)⟩) ↔
+          relation.predicate.holds { obj := target, val := (nodes.map arrow node, other) }) ↔
       (Mettapedia.TypeTheory.HostChoiceContextualSmallMapClassifier.classifier nodes nodes relation).comp
         (imageHom operation) = operation.comp unfold := by
   constructor
@@ -176,12 +178,14 @@ theorem graph_equations_iff_square (nodes : D ⥤ Type v)
     intro point node
     apply Subtype.ext
     apply Predicate.ext
-    rintro ⟨⟨target, arrow⟩, child⟩
+    intro arg
+    cases arg; rename_i fut child
+    rcases fut with ⟨target, arrow⟩
     change (∃ other, operation.app target other = child ∧
       ((Mettapedia.TypeTheory.HostChoiceContextualSmallMapClassifier.classifier nodes nodes relation).app
-        point node).val.holds ⟨⟨target, arrow⟩, other⟩) ↔ _
+        point node).val.holds { obj := ⟨target, arrow⟩, val := other }) ↔ _
     exact (show _ ↔ ∃ other : nodes.obj target, operation.app target other = child ∧
-        relation.predicate.holds ⟨target, (nodes.map arrow node, other)⟩ from Iff.rfl).trans
+        relation.predicate.holds { obj := target, val := (nodes.map arrow node, other) } from Iff.rfl).trans
       (equations point target arrow node child).symm
   · intro square point target arrow node child
     exact ContextualCoalgebraBisimulation.coalgebra_map_truth _ operation unfold square
@@ -194,7 +198,7 @@ theorem graph_antiFoundation (nodes : D ⥤ Type v)
       ∀ (point target : D) (arrow : point ⟶ target) (node : nodes.obj point) (child : sets.obj target),
         FutureMember arrow child (operation.app point node) ↔
           ∃ other : nodes.obj target, operation.app target other = child ∧
-            relation.predicate.holds ⟨target, (nodes.map arrow node, other)⟩ := by
+            relation.predicate.holds { obj := target, val := (nodes.map arrow node, other) } := by
   obtain ⟨operation, square, unique⟩ := graph_decoration_unique nodes relation
   refine ⟨operation, (graph_equations_iff_square nodes relation operation).mpr square, ?_⟩
   intro candidate equations
@@ -305,20 +309,20 @@ theorem member_pair (point : D) (child first second : sets.obj point) :
 
 /-- Both the outer and inner child receipts retain the original bound. -/
 def unionPredicate (point : D) (parent : sets.obj point) : Predicate sets point where
-  holds argument := ∃ middle : sets.obj argument.1.1,
-    (unfold.app point parent).val.holds ⟨argument.1, middle⟩ ∧
-      Member argument.1.1 argument.2 middle
+  holds argument := ∃ middle : sets.obj argument.obj.1,
+    (unfold.app point parent).val.holds { obj := argument.obj, val := middle } ∧
+      Member argument.obj.1 argument.val middle
   closed {first second} move available := by
     obtain ⟨middle, outer, inner⟩ := available
-    refine ⟨sets.map move.1.1 middle, ?_, ?_⟩
+    refine ⟨sets.map move.hom.1 middle, ?_, ?_⟩
     · exact (unfold.app point parent).val.closed
-        (first := ⟨first.1, middle⟩)
-        (second := ⟨second.1, sets.map move.1.1 middle⟩)
-        ⟨move.1, rfl⟩ outer
-    · have transported := member_transport move.1.1 inner
-      change Member second.1.1 (sets.map move.1.1 first.2) (sets.map move.1.1 middle) at transported
-      have valueEq : sets.map move.1.1 first.2 = second.2 := move.2
-      exact (congrArg (fun value => Member second.1.1 value (sets.map move.1.1 middle)) valueEq) ▸ transported
+        (first := { obj := first.obj, val := middle })
+        (second := { obj := second.obj, val := sets.map move.hom.1 middle })
+        (Functor.Elements.homMk move.hom rfl) outer
+    · have transported := member_transport move.hom.1 inner
+      change Member second.obj.1 (sets.map move.hom.1 first.val) (sets.map move.hom.1 middle) at transported
+      have valueEq : sets.map move.hom.1 first.val = second.val := move.map_val
+      exact (congrArg (fun value => Member second.obj.1 value (sets.map move.hom.1 middle)) valueEq) ▸ transported
 
 noncomputable def unionEnumeration (point : D) (parent : sets.obj point) :
     Enumeration (unionPredicate point parent) where
@@ -359,19 +363,19 @@ theorem unionPower_restrict {point target : D} (arrow : point ⟶ target)
   apply Predicate.ext
   intro argument
   change (∃ middle, (unfold.app point parent).val.holds
-    ⟨⟨argument.1.1, arrow ≫ argument.1.2⟩, middle⟩ ∧ Member _ argument.2 middle) ↔
+    { obj := ⟨argument.obj.1, arrow ≫ argument.obj.2⟩, val := middle } ∧ Member _ argument.val middle) ↔
       ∃ middle, (unfold.app target (sets.map arrow parent)).val.holds
-        ⟨argument.1, middle⟩ ∧ Member _ argument.2 middle
+        { obj := argument.obj, val := middle } ∧ Member _ argument.val middle
   have same := unfold.naturality arrow parent
   constructor
   · rintro ⟨middle, outer, inner⟩
     refine ⟨middle, ?_, inner⟩
     exact (congrArg (fun power : Power sets target =>
-      power.val.holds ⟨argument.1, middle⟩) same) ▸ outer
+      power.val.holds { obj := argument.obj, val := middle }) same) ▸ outer
   · rintro ⟨middle, outer, inner⟩
     refine ⟨middle, ?_, inner⟩
     exact (congrArg (fun power : Power sets target =>
-      power.val.holds ⟨argument.1, middle⟩) same).symm ▸ outer
+      power.val.holds { obj := argument.obj, val := middle }) same).symm ▸ outer
 
 noncomputable def unionPowerHom : NaturalHom (sets (D := D)) (family sets) where
   app := unionPower
@@ -412,8 +416,8 @@ theorem separationPower_restrict (parameters : D ⥤ Type v)
   have parentEq := congrArg (fun power : Power sets target => power.val.holds argument)
     (unfold.naturality arrow parent)
   change ((unfold.app point parent).val.holds
-    ⟨⟨argument.1.1, arrow ≫ argument.1.2⟩, argument.2⟩ ∧
-    test.holds ⟨argument.1.1, (parameters.map (arrow ≫ argument.1.2) parameter, argument.2)⟩) ↔ _
+    { obj := ⟨argument.obj.1, arrow ≫ argument.obj.2⟩, val := argument.val } ∧
+    test.holds { obj := argument.obj.1, val := (parameters.map (arrow ≫ argument.obj.2) parameter, argument.val) }) ↔ _
   rw [parameters.map_comp]
   exact and_congr (iff_of_eq parentEq) Iff.rfl
 
@@ -437,7 +441,7 @@ theorem future_separation (parameters : D ⥤ Type v)
     {point target : D} (arrow : point ⟶ target)
     (parameter : parameters.obj point) (parent : sets.obj point) (child : sets.obj target) :
     FutureMember arrow child ((separationSet parameters test).app point (parameter, parent)) ↔
-      FutureMember arrow child parent ∧ test.holds ⟨target, (parameters.map arrow parameter, child)⟩ := by
+      FutureMember arrow child parent ∧ test.holds { obj := target, val := (parameters.map arrow parameter, child) } := by
   change (unfold.app point (assemble.app point
     (separationPower parameters test point parameter parent))).val.holds _ ↔ _
   rw [unfold_assemble]
@@ -448,7 +452,7 @@ theorem member_separation (parameters : D ⥤ Type v)
       (CoveredFuturePowerClassifier.product parameters (sets (D := D))))
     (point : D) (parameter : parameters.obj point) (parent child : sets.obj point) :
     Member point child ((separationSet parameters test).app point (parameter, parent)) ↔
-      Member point child parent ∧ test.holds ⟨point, (parameter, child)⟩ := by
+      Member point child parent ∧ test.holds { obj := point, val := (parameter, child) } := by
   have result := future_separation parameters test (𝟙 point) parameter parent child
   rw [parameters.map_id] at result
   exact result

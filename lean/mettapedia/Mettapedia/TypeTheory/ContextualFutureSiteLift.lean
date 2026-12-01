@@ -33,14 +33,14 @@ def base (P : D ⥤ Type v) : Raised (D := D) ⥤ Type v :=
   PresheafSiteLift.compose PresheafSiteLift.Site.downFunctor P
 
 def elementsDown (P : D ⥤ Type v) : (base P).Elements ⥤ P.Elements where
-  obj point := ⟨point.1.down, point.2⟩
-  map step := ⟨step.1.down, step.2⟩
+  obj point := P.elementsMk point.obj.down point.val
+  map step := Functor.Elements.homMk (F := P) step.hom.down step.map_val
   map_id _ := rfl
   map_comp _ _ := rfl
 
 def elementsUp (P : D ⥤ Type v) : P.Elements ⥤ (base P).Elements where
-  obj point := ⟨PresheafSiteLift.Site.upFunctor.obj point.1, point.2⟩
-  map step := ⟨PresheafSiteLift.Site.upFunctor.map step.1, step.2⟩
+  obj point := (base P).elementsMk (PresheafSiteLift.Site.upFunctor.obj point.obj) point.val
+  map step := Functor.Elements.homMk (F := base P) (PresheafSiteLift.Site.upFunctor.map step.hom) step.map_val
   map_id _ := rfl
   map_comp _ _ := rfl
 
@@ -62,21 +62,21 @@ def family (P : D ⥤ Type v) (A : P.Elements ⥤ Type w) : (base P).Elements �
   map_id point := by
     apply ConcreteCategory.hom_ext
     intro code
-    exact ULift.ext _ _ (A.map_id_apply ((elementsDown P).obj point) code.down)
+    exact ULift.ext (A.map_id_apply ((elementsDown P).obj point) code.down)
   map_comp first later := by
     apply ConcreteCategory.hom_ext
     intro code
-    exact ULift.ext _ _ (A.map_comp_apply ((elementsDown P).map first) ((elementsDown P).map later) code.down)
+    exact ULift.ext (A.map_comp_apply ((elementsDown P).map first) ((elementsDown P).map later) code.down)
 
 def displayedDown (P : D ⥤ Type v) (A : P.Elements ⥤ Type w) : (family P A).Elements ⥤ A.Elements where
-  obj point := ⟨(elementsDown P).obj point.1, point.2.down⟩
-  map step := ⟨(elementsDown P).map step.1, congrArg ULift.down step.2⟩
+  obj point := A.elementsMk ((elementsDown P).obj point.obj) point.val.down
+  map step := Functor.Elements.homMk (F := A) ((elementsDown P).map step.hom) (congrArg ULift.down step.map_val)
   map_id _ := rfl
   map_comp _ _ := rfl
 
 def displayedUp (P : D ⥤ Type v) (A : P.Elements ⥤ Type w) : A.Elements ⥤ (family P A).Elements where
-  obj point := ⟨(elementsUp P).obj point.1, ULift.up point.2⟩
-  map step := ⟨(elementsUp P).map step.1, congrArg ULift.up step.2⟩
+  obj point := (family P A).elementsMk ((elementsUp P).obj point.obj) (ULift.up point.val)
+  map step := Functor.Elements.homMk (F := family P A) ((elementsUp P).map step.hom) (congrArg ULift.up step.map_val)
   map_id _ := rfl
   map_comp _ _ := rfl
 
@@ -100,11 +100,11 @@ def body (P : D ⥤ Type v) (A : P.Elements ⥤ Type w) (B : A.Elements ⥤ Type
   map_id point := by
     apply ConcreteCategory.hom_ext
     intro code
-    exact ULift.ext _ _ (B.map_id_apply ((displayedDown P A).obj point) code.down)
+    exact ULift.ext (B.map_id_apply ((displayedDown P A).obj point) code.down)
   map_comp first later := by
     apply ConcreteCategory.hom_ext
     intro code
-    exact ULift.ext _ _ (B.map_comp_apply ((displayedDown P A).map first) ((displayedDown P A).map later) code.down)
+    exact ULift.ext (B.map_comp_apply ((displayedDown P A).map first) ((displayedDown P A).map later) code.down)
 
 def raiseSection (P : D ⥤ Type v) (A : P.Elements ⥤ Type w) (term : A.sections) : (family P A).sections :=
   ⟨fun point => ULift.up (term.val ((elementsDown P).obj point)), by

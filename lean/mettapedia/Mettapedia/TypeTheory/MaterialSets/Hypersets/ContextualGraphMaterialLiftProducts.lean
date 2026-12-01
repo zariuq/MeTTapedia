@@ -168,15 +168,14 @@ theorem evaluation (point : (base original).Elements)
 def functionParameterChange : NaturalHom (total (upper domain body).native)
     (base (total (pi domain body).native)) where
   app point receipt := ULift.up
-    ⟨receipt.1.down, ((forward domain body).app ⟨point, receipt.1⟩ receipt.2).down⟩
+    ⟨receipt.1.down, ((forward domain body).app { obj := point, val := receipt.1 } receipt.2).down⟩
   naturality {first second} arrival receipt := by
     apply ULift.ext
     exact congrArg (fun function : (retained domain body).native.obj
-        ⟨second, (base original).map arrival receipt.1⟩ =>
+        { obj := second, val := (base original).map arrival receipt.1 } =>
       (⟨original.map arrival.down receipt.1.down, function.down⟩ :
         (total (pi domain body).native).obj second.down)) ((forward domain body).naturality
-      (CategoryOfElements.homMk (F := base original) ⟨first, receipt.1⟩
-        ⟨second, (base original).map arrival receipt.1⟩ arrival rfl) receipt.2)
+      (Functor.Elements.homMk (F := base original) (x := { obj := first, val := receipt.1 }) (y := { obj := second, val := (base original).map arrival receipt.1 }) arrival rfl) receipt.2)
 
 abbrev applicationFamily (first : Family original) (second : Family (total first.native)) :=
   ContextualGraphMaterialSubstitution.applicationFamily first second
@@ -200,14 +199,14 @@ def applicationsComparison (point : (total (upper domain body).native).Elements)
       (termValue (ContextualGraphMaterialSubstitution.applicationFamily
         (raise domain) (raisedBody domain body)) point argument)
       (termValue (retainedApplication domain body) point argument) := by
-  let parameter : (base original).Elements := ⟨point.1, point.2.1⟩
+  let parameter : (base original).Elements := { obj := point.1, val := point.2.1 }
   have results := congrArg (fun result => ContextualGraphOrderedPairs.orderedPair
     (termValue domain ((elementsDown original).obj parameter) argument.down)
-    (termValue body ⟨point.1.down, ⟨point.2.1.down, argument.down⟩⟩ result))
+    (termValue body { obj := point.1.down, val := ⟨point.2.1.down, argument.down⟩ } result))
     (evaluation domain body parameter point.2.2 argument)
   exact (ContextualGraphUniverseLiftPairs.orderedPairComparison
     (termValue domain ((elementsDown original).obj parameter) argument.down)
-    (termValue body ⟨point.1.down, ⟨point.2.1.down, argument.down⟩⟩
+    (termValue body { obj := point.1.down, val := ⟨point.2.1.down, argument.down⟩ }
       (evaluated (raise domain) (raisedBody domain body) parameter point.2.2 argument).down)).symm.trans
         (Equal.ofEq (congrArg ContextualGraphUniverseLift.value results))
 
@@ -220,9 +219,9 @@ def readingComparison (point : (base original).Elements) (function : (upper doma
     (argumentsForward domain body) (argumentsBackward domain body)
     (applicationsComparison domain body)
     (fun point argument => (applicationsComparison domain body point argument).symm)
-    ⟨point.1, ⟨point.2, function⟩⟩).trans
+    { obj := point.1, val := ⟨point.2, function⟩ }).trans
       ((ContextualGraphMaterialSubstitution.carrierUnder (raise (applicationFamily domain body))
-        (functionParameterChange domain body) ⟨point.1, ⟨point.2, function⟩⟩).trans
+        (functionParameterChange domain body) { obj := point.1, val := ⟨point.2, function⟩ }).trans
           (ContextualGraphMaterialLift.carrierComparison (applicationFamily domain body) point.1
             ⟨point.2.down, ((forward domain body).app point function).down⟩).symm)
 
@@ -271,7 +270,7 @@ theorem result_value (point : (base original).Elements)
         (resultValue domain body ((elementsDown original).obj point)
           ((forward domain body).app point function).down argument.down) :=
   congrArg (fun result => ContextualGraphUniverseLift.value
-    (termValue body ⟨point.1.down, ⟨point.2.down, argument.down⟩⟩ result))
+    (termValue body { obj := point.1.down, val := ⟨point.2.down, argument.down⟩ } result))
     (evaluation domain body point function argument)
 
 end Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphMaterialLiftProducts

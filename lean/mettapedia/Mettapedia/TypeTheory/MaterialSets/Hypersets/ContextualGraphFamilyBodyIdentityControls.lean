@@ -45,7 +45,7 @@ def J_retains_endpoint_body (point : (identityContext growing).Elements) :
     (ContextualGraphFamilyBodyComparison.sectionComparison motive motiveReading result point)
 
 def endpointPoint (stage : Nat) (term : Fin (stage+1)) : (identityContext growing).Elements :=
-  ⟨stage, ⟨⟨⟨PUnit.unit, term⟩, term⟩, PresheafIdentityWitness.encode rfl⟩⟩
+  { obj := stage, val := ⟨⟨⟨PUnit.unit, term⟩, term⟩, PresheafIdentityWitness.encode rfl⟩ }
 
 theorem J_material_is_nonconstant :
     ¬ Nonempty (Equal
@@ -71,7 +71,7 @@ theorem matching_does_not_form_identity :
 def reflexive_identity_member (point : unitBase.Elements) (term : growing.obj point) :
     Member (witnessValue point.1) (identityCarrier growing point term term) :=
   ContextualGraphFamilyBodyComparison.memberIntro (witnessFamily growing) (witnessReading growing)
-    ⟨point.1, ⟨⟨point.2, term⟩, term⟩⟩ _ (PresheafIdentityWitness.encode rfl) (Equal.refl _)
+    { obj := point.1, val := ⟨⟨point.2, term⟩, term⟩ } _ (PresheafIdentityWitness.encode rfl) (Equal.refl _)
 
 theorem J_computation :
     substituteSection motive motiveReading (diagonal growing) result = method :=

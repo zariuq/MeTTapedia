@@ -32,36 +32,36 @@ variable {H F}
 /-- Regard a predicate on pairs as a family at each parameter. -/
 def familyPredicate (predicate : Subfunctor (FunctorToTypes.prod H F)) :
     Subfunctor (overElements H F) where
-  obj X := {value | (X.2, value) ∈ predicate.obj X.1}
+  obj X := {value | (X.val, value) ∈ predicate.obj X.obj}
   map {X Y} restriction := by
     intro value member
-    have held := predicate.map restriction.val member
-    change (H.map restriction.val X.2, F.map restriction.val value) ∈ predicate.obj Y.1 at held
-    rw [restriction.property] at held
+    have held := predicate.map restriction.hom member
+    change (H.map restriction.hom X.val, F.map restriction.hom value) ∈ predicate.obj Y.obj at held
+    rw [restriction.map_val] at held
     exact held
 
 /-- Recover the joint predicate without choosing any parameter or value. -/
 def totalPredicate (predicate : Subfunctor (overElements H F)) :
     Subfunctor (FunctorToTypes.prod H F) where
-  obj X := {pair | pair.2 ∈ predicate.obj ⟨X, pair.1⟩}
+  obj X := {pair | pair.2 ∈ predicate.obj (H.elementsMk X pair.1)}
   map {X Y} restriction := by
     intro pair member
     exact predicate.map
-      (CategoryOfElements.homMk ⟨X, pair.1⟩ ⟨Y, H.map restriction pair.1⟩ restriction rfl) member
+      ({ hom := restriction, map_val := rfl } :
+        H.elementsMk X pair.1 ⟶ H.elementsMk Y (H.map restriction pair.1)) member
 
 theorem family_totalPredicate (predicate : Subfunctor (overElements H F)) :
     familyPredicate (totalPredicate predicate) = predicate := by
   apply Subfunctor.ext
   funext X
-  cases X
+  ext value
   rfl
 
 theorem total_familyPredicate (predicate : Subfunctor (FunctorToTypes.prod H F)) :
     totalPredicate (familyPredicate predicate) = predicate := by
   apply Subfunctor.ext
   funext X
-  funext pair
-  cases pair
+  ext pair
   rfl
 
 theorem familyPredicate_le_iff
@@ -69,9 +69,9 @@ theorem familyPredicate_le_iff
     familyPredicate left ≤ familyPredicate right ↔ left ≤ right := by
   constructor
   · intro held X pair member
-    exact held ⟨X, pair.1⟩ member
+    exact held (H.elementsMk X pair.1) member
   · intro held X value member
-    exact held X.1 member
+    exact held X.obj member
 
 /-- The parameterwise and joint descriptions carry precisely the same predicates. -/
 def predicateFamilyEquiv (H F : C ⥤ Type u) :
@@ -89,6 +89,6 @@ def supportedFamily (predicate : Subfunctor (FunctorToTypes.prod H F)) :
 theorem supportedFamily_map_value (predicate : Subfunctor (FunctorToTypes.prod H F))
     {X Y : H.Elements} (restriction : X ⟶ Y)
     (value : (supportedFamily predicate).obj X) :
-    ((supportedFamily predicate).map restriction value).val = F.map restriction.val value.val := rfl
+    ((supportedFamily predicate).map restriction value).val = F.map restriction.hom value.val := rfl
 
 end Mettapedia.GSLT.Topos.ConstructivePresheaf

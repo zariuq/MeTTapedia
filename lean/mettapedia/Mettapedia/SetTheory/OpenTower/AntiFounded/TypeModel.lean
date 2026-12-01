@@ -197,9 +197,10 @@ theorem mk_listGraphs_lt {μ κ : Cardinal.{u}} (hμ : ℵ₀ ≤ μ) (hμκ : �
     rw [mk_ord_toType]
     exact max_le hμ le_rfl
   have equal : #(List μ.ord.ToType → List μ.ord.ToType → Prop) =
-      #(Set (List μ.ord.ToType × List μ.ord.ToType)) :=
-    mk_congr (Equiv.curry _ _ _).symm
-  rw [equal, mk_set, mk_prod, lift_id]
+      (2 : Cardinal.{u}) ^ (#(List μ.ord.ToType) * #(List μ.ord.ToType)) := by
+    rw [mk_congr (Equiv.curry _ _ _).symm, mk_arrow, mk_Prop, mk_prod]
+    simp
+  rw [equal]
   calc (2 : Cardinal.{u}) ^ (#(List μ.ord.ToType) * #(List μ.ord.ToType))
       ≤ 2 ^ (μ * μ) := power_le_power_left two_ne_zero (mul_le_mul' list list)
     _ = 2 ^ μ := by rw [mul_eq_self hμ]

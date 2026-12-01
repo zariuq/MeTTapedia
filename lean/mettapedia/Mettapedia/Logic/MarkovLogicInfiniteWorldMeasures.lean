@@ -36,7 +36,7 @@ def worldRestriction {Atom : Type*}
 theorem measurable_worldRestriction {Atom : Type*} (Λ : Region Atom) :
     Measurable (worldRestriction (Atom := Atom) Λ) := by
   classical
-  refine measurable_pi_lambda _ ?_
+  refine Measurable.of_eval ?_
   intro a
   simpa [worldRestriction] using (measurable_pi_apply a.1)
 
@@ -133,7 +133,7 @@ theorem measurable_patch
     (Λ : Region Atom) (ξ : BoundaryCondition Atom) :
     Measurable (fun x : LocalAssignment Atom Λ => patch Λ x ξ) := by
   classical
-  refine measurable_pi_lambda _ ?_
+  refine Measurable.of_eval ?_
   intro a
   by_cases h : a ∈ Λ
   · have hregion : Measurable (fun x : LocalAssignment Atom Λ => x (⟨a, h⟩ : RegionAtom Atom Λ)) := by

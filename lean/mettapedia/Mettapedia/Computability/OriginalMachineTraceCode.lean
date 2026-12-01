@@ -74,7 +74,7 @@ decreasing_by
 
 theorem eval_literal (value input : Nat) : (literal value).eval input = Part.some value := by
   induction value using Nat.strong_induction_on with
-  | h value ih =>
+  | ind value ih =>
       cases value with
       | zero => simp only [literal, eval_zero]
       | succ value =>

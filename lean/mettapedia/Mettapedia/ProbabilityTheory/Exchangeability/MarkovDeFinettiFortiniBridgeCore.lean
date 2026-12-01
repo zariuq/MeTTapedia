@@ -919,7 +919,7 @@ def wordSuccessorTuple
 lemma measurable_wordSuccessorTupleMap
     (a : Fin k) (ys : List (Fin k)) :
     Measurable (wordSuccessorTupleMap (k := k) a ys) := by
-  refine measurable_pi_lambda _ ?_
+  refine Measurable.of_eval ?_
   intro j
   simpa [wordSuccessorTupleMap] using
     measurable_rowSuccessorAtNthVisit (k := k) ((a :: ys).getD j.1 a)
@@ -1039,7 +1039,7 @@ noncomputable def rowVisitCylinderEventUpToPrefixCarrier
     Finset (Fin (N + 1) → Fin k) := by
   classical
   exact (Finset.univ : Finset (Fin (N + 1) → Fin k)).filter
-    (fun xs => rowVisitCylinderEventUpTo (k := k) i S v N (prefixExtend (k := k) N xs))
+    (fun xs => prefixExtend (k := k) N xs ∈ rowVisitCylinderEventUpTo (k := k) i S v N)
 
 lemma rowVisitCylinderEventUpTo_eq_iUnion_cylinder
     (i : Fin k) (S : Finset ℕ) (v : ℕ → Fin k) (N : ℕ) :
@@ -1066,7 +1066,7 @@ lemma rowVisitCylinderEventUpTo_eq_iUnion_cylinder
     rcases Set.mem_iUnion.mp hω with ⟨xs, hω⟩
     rcases Set.mem_iUnion.mp hω with ⟨hxs, hmem⟩
     have hxs' :
-        rowVisitCylinderEventUpTo (k := k) i S v N (prefixExtend (k := k) N xs) := by
+        prefixExtend (k := k) N xs ∈ rowVisitCylinderEventUpTo (k := k) i S v N := by
       simpa [rowVisitCylinderEventUpToPrefixCarrier] using (Finset.mem_filter.mp hxs).2
     have hprefix : ∀ m ≤ N, ω m = prefixExtend (k := k) N xs m :=
       eq_prefixExtend_of_mem_cylinder (k := k) ω N xs hmem
@@ -1488,9 +1488,9 @@ theorem rowProcessLaw_exchangeable_of_perm_invariant
           rowProcessLaw (k := k) P i) :
     Exchangeability.Exchangeable (rowProcessLaw (k := k) P i)
       (fun n (r : ℕ → Fin k) => r n) := by
-  let : IsProbabilityMeasure (rowProcessLaw (k := k) P i) :=
-    Measure.isProbabilityMeasure_map
-      ((measurable_rowSuccessorVisitProcess (k := k) i).aemeasurable)
+  let : IsProbabilityMeasure (rowProcessLaw (k := k) P i) := by
+    unfold rowProcessLaw
+    infer_instance
   have hmeas : ∀ n : ℕ, Measurable (fun r : ℕ → Fin k => r n) := by
     intro n
     exact measurable_pi_apply n
@@ -1515,9 +1515,9 @@ theorem rowProcessLaw_conditionallyIID_of_perm_invariant
     Exchangeability.ConditionallyIID (rowProcessLaw (k := k) P i)
       (fun n (r : ℕ → Fin k) => r n) := by
   have : Nonempty (Fin k) := ⟨⟨0, hk⟩⟩
-  let : IsProbabilityMeasure (rowProcessLaw (k := k) P i) :=
-    Measure.isProbabilityMeasure_map
-      ((measurable_rowSuccessorVisitProcess (k := k) i).aemeasurable)
+  let : IsProbabilityMeasure (rowProcessLaw (k := k) P i) := by
+    unfold rowProcessLaw
+    infer_instance
   have hmeas : ∀ n : ℕ, Measurable (fun r : ℕ → Fin k => r n) := by
     intro n
     exact measurable_pi_apply n

@@ -33,7 +33,7 @@ variable (rely target focus : D.Carrier) (kind sort : HSort)
 
 noncomputable section
 
-attribute [local irreducible] Classifier.Model.model
+attribute [local irreducible] Classifier.Model.model NativeLocalTypeFormers.sigma
 
 abbrev interface : Interface D.Carrier := ⟨[], [(rely, kind)], target, focus, sort⟩
 
@@ -323,10 +323,11 @@ theorem certifiedRead_substitution {P Q : Wᵒᵖ ⥤ Type u}
   funext world
   apply ConcreteCategory.hom_ext
   intro parameter
-  have values : first.val ⟨world, mapping.app world parameter⟩ = second.val ⟨world, parameter⟩ :=
-    eq_of_heq (substitutedValue_point mapping related (⟨world, parameter⟩ : P.Elements))
+  have values : first.val { obj := world, val := mapping.app world parameter } =
+      second.val { obj := world, val := parameter } :=
+    eq_of_heq (substitutedValue_point mapping related ({ obj := world, val := parameter } : P.Elements))
   exact congrArg Subtype.val
-    (congrArg ((certifiedRead operational carrier selected).app ⟨world, PUnit.unit⟩) values)
+    (congrArg ((certifiedRead operational carrier selected).app { obj := world, val := PUnit.unit }) values)
 
 def relySection :
     (certifiedAt operational rely kind (pairScope operational rely target kind sort).1).decoded.sections :=
@@ -390,7 +391,7 @@ theorem pairMap_rely {P : Wᵒᵖ ⥤ Type u}
   apply ConcreteCategory.hom_ext
   intro parameter
   exact congrArg Subtype.val
-    (CertifiedSections.read_ofName operational rely kind relyName ⟨world, parameter⟩)
+    (CertifiedSections.read_ofName operational rely kind relyName { obj := world, val := parameter })
 
 
 abbrev valueScope : Scope W 3 :=
@@ -545,7 +546,7 @@ theorem pairMap_target {P : Wᵒᵖ ⥤ Type u}
   apply ConcreteCategory.hom_ext
   intro parameter
   exact congrArg Subtype.val
-    (CertifiedSections.read_ofName operational target sort targetName ⟨world, parameter⟩)
+    (CertifiedSections.read_ofName operational target sort targetName { obj := world, val := parameter })
 
 attribute [local irreducible] relySection relyClassifier pairMap
 
@@ -553,7 +554,7 @@ private def memberPoint {P : Wᵒᵖ ⥤ Type u} (carrier : D.Carrier)
     (value type : P ⟶ Carrier.presheaf operational carrier)
     (world : Wᵒᵖ) (parameter : P.obj world)
     (member : Code.Member (value.app world parameter) (type.app world parameter)) :
-    (typingAt operational carrier value type).decoded.obj ⟨world, parameter⟩ :=
+    (typingAt operational carrier value type).decoded.obj { obj := world, val := parameter } :=
   ⟨⟨(value.app world parameter, type.app world parameter), member⟩, rfl⟩
 
 
@@ -644,7 +645,7 @@ def inputPoint {P : Wᵒᵖ ⥤ Type u}
   let supplied : (valueScope operational rely target kind sort).1.obj world :=
     ⟨original, .operational value⟩
   let evidence : (membershipMeaning operational algebra vertex rely target kind sort).decoded.obj
-      ⟨world, supplied⟩ :=
+      { obj := world, val := supplied } :=
     memberPoint operational rely (valueName operational rely target kind sort)
       (valueProjection operational rely target kind sort ≫ relyClassifier operational algebra vertex rely target kind sort)
       world supplied actual

@@ -110,7 +110,7 @@ theorem refine_compare {P : Cᵒᵖ ⥤ Type u} (A : NativeType P)
       else none) =
     bindResult (check? result A) (fun value =>
       if satisfies : ∀ world (base : P.obj world),
-          (⟨base, value.val ⟨world, base⟩⟩ : (totalSpace A.decoded).obj world) ∈ predicate.obj world then
+          (⟨base, value.val { obj := world, val := base }⟩ : (totalSpace A.decoded).obj world) ∈ predicate.obj world then
         some (⟨PresheafNativeStableRefinement.chosen A predicate,
           PresheafNativeStableRefinement.intro A predicate value satisfies⟩ : NativeValue P) else none)
   apply congrArg (bindResult (check? result A))
@@ -119,7 +119,7 @@ theorem refine_compare {P : Cᵒᵖ ⥤ Type u} (A : NativeType P)
   · have satisfies := (PresheafNativePredicateCapabilities.section_guard_iff A predicate value).mp guard
     rw [dif_pos guard, dif_pos satisfies]
   · have absent : ¬ ∀ world (base : P.obj world),
-        (⟨base, value.val ⟨world, base⟩⟩ : (totalSpace A.decoded).obj world) ∈ predicate.obj world := by
+        (⟨base, value.val { obj := world, val := base }⟩ : (totalSpace A.decoded).obj world) ∈ predicate.obj world := by
       intro satisfies
       exact guard ((PresheafNativePredicateCapabilities.section_guard_iff A predicate value).mpr satisfies)
     rw [dif_neg guard, dif_neg absent]

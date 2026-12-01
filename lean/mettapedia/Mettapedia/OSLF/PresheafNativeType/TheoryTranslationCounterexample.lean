@@ -87,7 +87,7 @@ def terminalPresheaf_isTerminal : IsTerminal terminalPresheaf :=
 
 /-- The downward-closed predicate true only at the source of the arrow. -/
 def supportedAtSource : Subfunctor terminalPresheaf where
-  obj X := fun _ => X.unop = false
+  obj X := {_x | X.unop = false}
   map := by
     intro U V f x hx
     change V.unop = false

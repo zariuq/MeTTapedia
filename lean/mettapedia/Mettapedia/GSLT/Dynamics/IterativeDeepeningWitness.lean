@@ -402,7 +402,7 @@ theorem spent_lt (w : ℕ) (hw : 1 ≤ w) : spent (roundFor w) < 8 * w := by
   have hlt : 2 ^ roundFor w < 2 * w := by
     unfold roundFor
     rcases Nat.lt_or_ge 1 w with h1 | h1
-    · have hpred := Nat.pow_pred_clog_lt_self Nat.one_lt_two h1
+    · have hpred := Nat.pow_pred_clog_lt_self (b := 2) h1
       have hpos : 0 < Nat.clog 2 w := Nat.clog_pos Nat.one_lt_two h1
       obtain ⟨m, hm⟩ : ∃ m, Nat.clog 2 w = m + 1 :=
         ⟨_, (Nat.succ_pred_eq_of_pos hpos).symm⟩
@@ -477,7 +477,7 @@ theorem resumable_within (w : ℕ) (hw : 1 ≤ w) :
   obtain ⟨k, hk⟩ : ∃ k, Nat.clog 2 (w + 1) = k + 1 :=
     ⟨_, (Nat.succ_pred_eq_of_pos hpos).symm⟩
   have hge := Nat.le_pow_clog Nat.one_lt_two (w + 1)
-  have hlt := Nat.pow_pred_clog_lt_self Nat.one_lt_two h1
+  have hlt := Nat.pow_pred_clog_lt_self (b := 2) h1
   rw [hk] at hge hlt
   simp only [Nat.pred_succ] at hlt
   unfold cumulative resumableRoundFor

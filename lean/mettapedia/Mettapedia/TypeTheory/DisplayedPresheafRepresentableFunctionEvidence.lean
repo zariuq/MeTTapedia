@@ -38,7 +38,7 @@ def argumentValue (point : (totalSpace (arguments (Q := Q) Input)).Elements) : I
 
 theorem argument_preserved {before after : (totalSpace (arguments (Q := Q) Input)).Elements}
     (change : before ⟶ after) : argumentValue Input before = argumentValue Input after :=
-  congrArg (fun value : (totalSpace (arguments (Q := Q) Input)).obj after.1 => value.2) change.property
+  congrArg (fun value : (totalSpace (arguments (Q := Q) Input)).obj after.1 => value.2) change.map_val
 
 def answers : DisplayedFamily (totalSpace (arguments (Q := Q) Input)) where
   obj point := (origins (f.mapElements.obj root)).obj

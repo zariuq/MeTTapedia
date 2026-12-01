@@ -100,7 +100,7 @@ def formulaType {n : Nat} (formula : Formula Traversal n)
     (environment : Env (MaterialState readings) n) : GSLTNativeType S where
   sort := ()
   pred := pullNative readings
-    (sat (transitionSystem (ObservedFamilyEnclosure.Events.memberSpan readings occurrences))
+    (· ∈ sat (transitionSystem (ObservedFamilyEnclosure.Events.memberSpan readings occurrences))
       environment formula)
 
 theorem formulaType_invariant {n : Nat} (formula : Formula Traversal n)

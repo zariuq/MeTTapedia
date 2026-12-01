@@ -1,4 +1,4 @@
-import Mathlib.Combinatorics.SimpleGraph.ConcreteColorings
+import Mathlib.Combinatorics.SimpleGraph.Coloring.Constructions
 import FourColor.Curriculum.Actual.SevenVertexSixteenIsolatedSupport
 import FourColor.Curriculum.Actual.SevenVertexDisconnectedColoring
 

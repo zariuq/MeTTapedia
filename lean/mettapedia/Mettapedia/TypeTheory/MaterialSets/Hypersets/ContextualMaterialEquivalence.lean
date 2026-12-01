@@ -113,13 +113,12 @@ theorem carrier (equivalence : Equivalence first second) (point : context.base.E
       ((first.model point).value_mem _)
 
 def comprehension (equivalence : Equivalence first second) : NatTrans first.extension.base second.extension.base where
-  app world := TypeCat.ofHom fun receipt => ⟨receipt.1, equivalence.fibre ⟨world, receipt.1⟩ receipt.2⟩
+  app world := TypeCat.ofHom fun receipt => ⟨receipt.1, equivalence.fibre { obj := world, val := receipt.1 } receipt.2⟩
   naturality {world later} step := by
     apply ConcreteCategory.hom_ext
     intro receipt
     exact Sigma.ext rfl (heq_of_eq (equivalence.naturality
-      (CategoryOfElements.homMk ⟨world, receipt.1⟩
-        ⟨later, context.base.map step receipt.1⟩ step rfl) receipt.2))
+      (Functor.Elements.homMk (x := { obj := world, val := receipt.1 }) (y := { obj := later, val := context.base.map step receipt.1 }) step rfl) receipt.2))
 
 def comprehensionInverse (equivalence : Equivalence first second) : NatTrans second.extension.base first.extension.base :=
   equivalence.symm.comprehension
@@ -130,7 +129,7 @@ theorem comprehension_inverse (equivalence : Equivalence first second) :
   funext world
   apply ConcreteCategory.hom_ext
   intro receipt
-  exact Sigma.ext rfl (heq_of_eq ((equivalence.fibre ⟨world, receipt.1⟩).symm_apply_apply receipt.2))
+  exact Sigma.ext rfl (heq_of_eq ((equivalence.fibre { obj := world, val := receipt.1 }).symm_apply_apply receipt.2))
 
 theorem inverse_comprehension (equivalence : Equivalence first second) :
     compose equivalence.comprehensionInverse equivalence.comprehension = identity second.extension.base := by
@@ -138,7 +137,7 @@ theorem inverse_comprehension (equivalence : Equivalence first second) :
   funext world
   apply ConcreteCategory.hom_ext
   intro receipt
-  exact Sigma.ext rfl (heq_of_eq ((equivalence.fibre ⟨world, receipt.1⟩).apply_symm_apply receipt.2))
+  exact Sigma.ext rfl (heq_of_eq ((equivalence.fibre { obj := world, val := receipt.1 }).apply_symm_apply receipt.2))
 
 theorem comprehension_projection (equivalence : Equivalence first second) :
     compose equivalence.comprehension (PowerClassPresheafProducts.projection second.family) =
@@ -155,10 +154,11 @@ theorem comprehension_label (equivalence : Equivalence first second) (point : fi
   change HSet.mk (AccessiblePointedGraph.kpairGraph _ _) = HSet.mk (AccessiblePointedGraph.kpairGraph _ _)
   rw [AccessiblePointedGraph.mk_kpairGraph, AccessiblePointedGraph.mk_kpairGraph,
     PresentedType.mk_termGraph, PresentedType.mk_termGraph]
-  change (context.labels.reading ⟨point.1, point.2.1⟩).kpair
-    ((second.model ⟨point.1, point.2.1⟩).value (equivalence.fibre ⟨point.1, point.2.1⟩ point.2.2)) = _
-  exact congrArg (HSet.kpair (context.labels.reading ⟨point.1, point.2.1⟩))
-    (equivalence.value ⟨point.1, point.2.1⟩ point.2.2)
+  change (context.labels.reading { obj := point.obj, val := point.val.1 }).kpair
+    ((second.model { obj := point.obj, val := point.val.1 }).value
+      (equivalence.fibre { obj := point.obj, val := point.val.1 } point.val.2)) = _
+  exact congrArg (HSet.kpair (context.labels.reading { obj := point.obj, val := point.val.1 }))
+    (equivalence.value { obj := point.obj, val := point.val.1 } point.val.2)
 
 theorem comprehension_section (equivalence : Equivalence first second) (term : first.family.sections) :
     compose (PowerClassPresheafProducts.sectionMap first.family term) equivalence.comprehension =

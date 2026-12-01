@@ -103,12 +103,12 @@ def identityPiBody {context : Context.{u}}
     (domain : IndexedFamily context) :
     reindexFamily (unitFamily context) (weaken domain) ⟶
       reindexFamily domain (weaken domain) where
-  app point := TypeCat.ofHom fun _ => point.2
+  app point := TypeCat.ofHom fun _ => point.val
   naturality := by
     intro first second arrow
     apply ConcreteCategory.hom_ext
     intro _
-    exact arrow.property.symm
+    exact arrow.map_val.symm
 
 /-- A dependent identity function exists even when transport in its domain
 is noninvertible; its body is the retained variable, not chosen evidence. -/

@@ -34,9 +34,9 @@ theorem exactProof_displayedCwfVariable_retains
     (exactDerivationDisplayedFamily_at definition context goal ledger)
       (((presheafCwf (ClassifyingContext definition)).vz
         (exactDerivationDisplayedFamily definition)).val
-          ⟨Opposite.op context,
-            ⟨(goal, ledger),
-              (exactDerivationDisplayedFamily_at definition context goal ledger).symm proof⟩⟩) =
+          { obj := Opposite.op context,
+            val := ⟨(goal, ledger),
+              (exactDerivationDisplayedFamily_at definition context goal ledger).symm proof⟩ }) =
         proof := by
   exact (exactDerivationDisplayedFamily_at definition context goal ledger).apply_symm_apply proof
 
@@ -74,9 +74,9 @@ theorem exactProof_support_and_retained_variable
       (exactDerivationDisplayedFamily_at definition context goal ledger)
         (((presheafCwf (ClassifyingContext definition)).vz
           (exactDerivationDisplayedFamily definition)).val
-            ⟨Opposite.op context,
-              ⟨(goal, ledger),
-                (exactDerivationDisplayedFamily_at definition context goal ledger).symm proof⟩⟩) =
+            { obj := Opposite.op context,
+              val := ⟨(goal, ledger),
+                (exactDerivationDisplayedFamily_at definition context goal ledger).symm proof⟩ }) =
           proof :=
   ⟨⟨(exactDerivationDisplayedFamily_at definition context goal ledger).symm proof⟩,
     exactProof_displayedCwfVariable_retains definition context goal ledger proof⟩

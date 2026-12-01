@@ -49,7 +49,7 @@ end Predicate
 and the actual argument. -/
 def futurePrecompose (A : D ⥤ Type u) {first second : D} (step : first ⟶ second) :
     Arguments A second ⥤ Arguments A first where
-  obj argument := ⟨⟨argument.1.1, step ≫ argument.1.2⟩, argument.2⟩
+  obj argument := { obj := ⟨argument.1.1, step ≫ argument.1.2⟩, val := argument.2 }
   map move := ⟨⟨move.1.1, by rw [Category.assoc, move.1.2]⟩, move.2⟩
   map_id _ := rfl
   map_comp _ _ := rfl
@@ -62,24 +62,22 @@ def restrict (A : D ⥤ Type u) {first second : D} (step : first ⟶ second)
 theorem restrict_holds (A : D ⥤ Type u) {first second : D} (step : first ⟶ second)
     (predicate : Predicate A first) (argument : Arguments A second) :
     (restrict A step predicate).holds argument ↔
-      predicate.holds ⟨⟨argument.1.1, step ≫ argument.1.2⟩, argument.2⟩ := Iff.rfl
+      predicate.holds { obj := ⟨argument.1.1, step ≫ argument.1.2⟩, val := argument.2 } := Iff.rfl
 
 theorem restrict_identity (A : D ⥤ Type u) (point : D) (predicate : Predicate A point) :
     restrict A (𝟙 point) predicate = predicate := by
   apply Predicate.ext
   intro argument
-  change predicate.holds ⟨⟨argument.1.1, 𝟙 point ≫ argument.1.2⟩, argument.2⟩ ↔ _
+  change predicate.holds { obj := ⟨argument.1.1, 𝟙 point ≫ argument.1.2⟩, val := argument.2 } ↔ _
   rw [Category.id_comp]
-  rcases argument with ⟨⟨_, _⟩, _⟩
-  exact Iff.rfl
 
 theorem restrict_comp (A : D ⥤ Type u) {first middle last : D}
     (earlier : first ⟶ middle) (later : middle ⟶ last) (predicate : Predicate A first) :
     restrict A (earlier ≫ later) predicate = restrict A later (restrict A earlier predicate) := by
   apply Predicate.ext
   intro argument
-  change predicate.holds ⟨⟨argument.1.1, (earlier ≫ later) ≫ argument.1.2⟩, argument.2⟩ ↔
-    predicate.holds ⟨⟨argument.1.1, earlier ≫ (later ≫ argument.1.2)⟩, argument.2⟩
+  change predicate.holds { obj := ⟨argument.1.1, (earlier ≫ later) ≫ argument.1.2⟩, val := argument.2 } ↔
+    predicate.holds { obj := ⟨argument.1.1, earlier ≫ (later ≫ argument.1.2)⟩, val := argument.2 }
   rw [Category.assoc]
 
 def family (A : D ⥤ Type u) : D ⥤ Type u where
@@ -93,7 +91,7 @@ def family (A : D ⥤ Type u) : D ⥤ Type u where
     exact restrict_comp A first second
 
 def current (A : D ⥤ Type u) (point : D) (argument : A.obj point) : Arguments A point :=
-  ⟨⟨point, 𝟙 point⟩, argument⟩
+  { obj := ⟨point, 𝟙 point⟩, val := argument }
 
 structure StablePredicate (A : D ⥤ Type u) where
   holds : A.Elements → Prop
@@ -117,7 +115,7 @@ end StablePredicate
 
 def classify (A : D ⥤ Type u) (predicate : StablePredicate A) : (family A).sections :=
   ⟨fun point => {
-    holds argument := predicate.holds ⟨argument.1.1, argument.2⟩
+    holds argument := predicate.holds { obj := argument.1.1, val := argument.2 }
     closed move available := predicate.closed ((Future.argument A point).map move) available }, by
     intro first second step
     apply Predicate.ext
@@ -128,7 +126,7 @@ def classify (A : D ⥤ Type u) (predicate : StablePredicate A) : (family A).sec
 def classifiedPredicate (A : D ⥤ Type u) (term : (family A).sections) : StablePredicate A where
   holds argument := (term.val argument.1).holds (current A argument.1 argument.2)
   closed {first second} step available := by
-    let future : Arguments A first.1 := ⟨⟨second.1, step.1⟩, second.2⟩
+    let future : Arguments A first.1 := { obj := ⟨second.1, step.1⟩, val := second.2 }
     have movement : current A first.1 first.2 ⟶ future :=
       ⟨⟨step.1, Category.id_comp _⟩, step.2⟩
     have later := (term.val first.1).closed movement available
@@ -136,7 +134,7 @@ def classifiedPredicate (A : D ⥤ Type u) (term : (family A).sections) : Stable
     have truth := congrArg (fun predicate : Predicate A second.1 =>
       predicate.holds (current A second.1 second.2)) same
     change (term.val first.1).holds
-      ⟨⟨second.1, step.1 ≫ 𝟙 second.1⟩, second.2⟩ =
+      { obj := ⟨second.1, step.1 ≫ 𝟙 second.1⟩, val := second.2 } =
         (term.val second.1).holds (current A second.1 second.2) at truth
     rw [Category.comp_id] at truth
     exact truth ▸ later
@@ -145,6 +143,7 @@ theorem classified_classify (A : D ⥤ Type u) (predicate : StablePredicate A) :
     classifiedPredicate A (classify A predicate) = predicate := by
   apply StablePredicate.ext
   intro argument
+  cases argument
   exact Iff.rfl
 
 theorem classify_classified (A : D ⥤ Type u) (term : (family A).sections) :
@@ -157,10 +156,10 @@ theorem classify_classified (A : D ⥤ Type u) (term : (family A).sections) :
   have truth := congrArg (fun predicate : Predicate A argument.1.1 =>
     predicate.holds (current A argument.1.1 argument.2)) same
   change (term.val point).holds
-    ⟨⟨argument.1.1, argument.1.2 ≫ 𝟙 argument.1.1⟩, argument.2⟩ =
+    { obj := ⟨argument.1.1, argument.1.2 ≫ 𝟙 argument.1.1⟩, val := argument.2 } =
       (term.val argument.1.1).holds (current A argument.1.1 argument.2) at truth
   rw [Category.comp_id] at truth
-  rcases argument with ⟨⟨_, _⟩, _⟩
+  cases argument; rename_i f v; rcases f with ⟨_, _⟩
   exact (iff_of_eq truth).symm
 
 /-- Stable displayed subsets and compatible contextual power sections have
@@ -174,12 +173,12 @@ def classifierEquiv (A : D ⥤ Type u) : StablePredicate A ≃ (family A).sectio
 theorem classify_future (A : D ⥤ Type u) (predicate : StablePredicate A)
     (point : D) (argument : Arguments A point) :
     ((classifierEquiv A predicate).val point).holds argument ↔
-      predicate.holds ⟨argument.1.1, argument.2⟩ := Iff.rfl
+      predicate.holds { obj := argument.1.1, val := argument.2 } := Iff.rfl
 
 theorem classified_future (A : D ⥤ Type u) (term : (family A).sections)
     (point : D) (argument : Arguments A point) :
     (term.val point).holds argument ↔
-      (classifiedPredicate A term).holds ⟨argument.1.1, argument.2⟩ := by
+      (classifiedPredicate A term).holds { obj := argument.1.1, val := argument.2 } := by
   have same := congrArg (fun termValue : (family A).sections => termValue.val point)
     (classify_classified A term)
   rw [← same]

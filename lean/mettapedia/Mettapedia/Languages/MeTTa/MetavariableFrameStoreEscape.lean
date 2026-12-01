@@ -1,4 +1,5 @@
 import Mettapedia.Languages.MeTTa.MetavariableFrameStore
+import Batteries.Tactic.OpenPrivate
 
 /-!
 # Escape law for captured frame images

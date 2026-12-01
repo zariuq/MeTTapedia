@@ -151,7 +151,8 @@ theorem bayesianPosteriorWeight_le_one (prior : PriorOverClass) (envs : ℕ → 
       exact le_trans h_le prior.tsum_le_one
     have hden_ne_top : denom ≠ ∞ := (lt_of_le_of_lt hden_le_one ENNReal.one_lt_top).ne_top
     have h_num_le : numerator ≤ denom := by
-      simpa [numerator, denom, mixtureProbability] using ENNReal.le_tsum ν_idx
+      simpa [numerator, denom, mixtureProbability] using
+        le_tsum (fun i : EnvironmentIndex => prior.weight i * historyProbability (envs i) h) ν_idx
     have hdiv_le : numerator / denom ≤ (1 : ℝ≥0∞) := by
       exact (ENNReal.div_le_iff hden_ne0 hden_ne_top).2 (by simpa [one_mul] using h_num_le)
     simpa [bayesianPosteriorWeight, numerator, denom, hden] using hdiv_le

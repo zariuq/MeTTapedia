@@ -40,7 +40,7 @@ theorem independently_authored_type_reads_the_actual_native_family :
       (GuardedObject.typeCode naturalObject allTrue) = some guardedFamily :=
   GuardedObject.type_read naturalObject allTrue
 
-def positiveValue (value : Nat) : guardedFamily.decoded.obj ⟨op unitObject, argument true⟩ :=
+def positiveValue (value : Nat) : guardedFamily.decoded.obj { obj := op unitObject, val := argument true } :=
   GuardedObject.suppliedInhabitant naturalObject allTrue (op unitObject)
     (argument true) (naturalPoint value) positive_point
 
@@ -69,23 +69,23 @@ theorem nine_and_twelve_remain_distinct : positiveValue 9 ≠ positiveValue 12 :
   distinct_numbers_retain_distinct_native_witnesses (by decide)
 
 theorem positive_fibre_is_inhabited :
-    Nonempty (guardedFamily.decoded.obj ⟨op unitObject, argument true⟩) :=
+    Nonempty (guardedFamily.decoded.obj { obj := op unitObject, val := argument true }) :=
   ⟨positiveValue 9⟩
 
 theorem negative_fibre_is_empty :
-    IsEmpty (guardedFamily.decoded.obj ⟨op unitObject, argument false⟩) :=
+    IsEmpty (guardedFamily.decoded.obj { obj := op unitObject, val := argument false }) :=
   GuardedObject.failed_argument_has_no_inhabitant naturalObject allTrue
     (op unitObject) (argument false) negative_point
 
 theorem the_two_native_fibres_are_different :
-    guardedFamily.decoded.obj ⟨op unitObject, argument true⟩ ≠
-      guardedFamily.decoded.obj ⟨op unitObject, argument false⟩ := by
+    guardedFamily.decoded.obj { obj := op unitObject, val := argument true } ≠
+      guardedFamily.decoded.obj { obj := op unitObject, val := argument false } := by
   intro same
   exact negative_fibre_is_empty.false (same ▸ positiveValue 9)
 
 theorem restriction_retains_the_whole_number_arrow {world future : Baseᵒᵖ}
     (before : world ⟶ future) (acceptedArgument : (objectScope boolObject).1.obj world)
-    (value : guardedFamily.decoded.obj ⟨world, acceptedArgument⟩) :
+    (value : guardedFamily.decoded.obj { obj := world, val := acceptedArgument }) :
     (GuardedObject.fibreEquiv naturalObject allTrue future
       ((objectScope boolObject).1.map before acceptedArgument)
       (guardedFamily.decoded.map ⟨before, rfl⟩ value)).val =
@@ -117,14 +117,14 @@ theorem substituted_true_argument_is_rejected :
 
 theorem substituted_false_fibre_is_inhabited :
     Nonempty ((guardedFamily.reindex (originalPresheafArrow negation)).decoded.obj
-      ⟨op unitObject, argument false⟩) :=
+      { obj := op unitObject, val := argument false }) :=
   ⟨GuardedObject.suppliedInhabitant naturalObject allTrue (op unitObject)
     ((originalPresheafArrow negation).app (op unitObject) (argument false))
     (naturalPoint 12) substituted_false_argument_is_accepted⟩
 
 theorem substituted_true_fibre_is_empty :
     IsEmpty ((guardedFamily.reindex (originalPresheafArrow negation)).decoded.obj
-      ⟨op unitObject, argument true⟩) :=
+      { obj := op unitObject, val := argument true }) :=
   GuardedObject.failed_argument_has_no_inhabitant naturalObject allTrue (op unitObject)
     ((originalPresheafArrow negation).app (op unitObject) (argument true))
     substituted_true_argument_is_rejected

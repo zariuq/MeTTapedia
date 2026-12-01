@@ -621,22 +621,20 @@ theorem compileAppFuel_stable_step (fuel : Nat)
         compileAppFuel (fuel + 2) env start head args =
           .ok (term, goals, next) := by
   intro env start head args term goals next compiled
-  rw [compileAppFuel.eq_def] at compiled ⊢
+  rw [compileAppFuel.eq_2] at compiled
+  rw [show fuel + 2 = (fuel + 1) + 1 by omega, compileAppFuel.eq_2]
   split at compiled
-  · contradiction
-  · simp_all only [Nat.succ.injEq]
-    split at compiled
-    · exact ih.expr _ _ _ _ _ _ compiled
-    · split at compiled
-      · simp_all only [if_true]
-        simp only [Bind.bind, Except.bind] at compiled ⊢
-        split at compiled
-        · contradiction
-        · rename_i argsOutcome argsValue argsEq
-          rw [ih.argsAt _ _ _ _ _ _ _ _ argsEq]
-          exact compiled
-      · simp_all only
-        exact ih.appCore _ _ _ _ _ _ _ compiled
+  · exact ih.expr _ _ _ _ _ _ compiled
+  · split at compiled
+    · simp_all only [if_true]
+      simp only [Bind.bind, Except.bind] at compiled ⊢
+      split at compiled
+      · contradiction
+      · rename_i argsOutcome argsValue argsEq
+        rw [ih.argsAt _ _ _ _ _ _ _ _ argsEq]
+        exact compiled
+    · simp_all only
+      exact ih.appCore _ _ _ _ _ _ _ compiled
 
 theorem compilePatternFuel_stable_step (fuel : Nat)
     (ih : CompilerFuelStepAt fuel) :

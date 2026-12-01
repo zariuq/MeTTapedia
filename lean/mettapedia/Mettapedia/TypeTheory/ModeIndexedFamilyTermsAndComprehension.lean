@@ -36,11 +36,6 @@ open Mettapedia.TypeTheory.OperationalIntensionalExtensionalSemanticThinness
 universe w v uBase u
 universe uSource vSource uTarget vTarget uFamily
 
-local instance (context : Cat.{u, u + 1})
-    (family : context ⟶ Cat.of (Type u)) :
-    Category.{u} family.toFunctor.Elements :=
-  CategoryTheory.categoryOfElements family.toFunctor
-
 /-! ## Universe-polymorphic action on natural sections -/
 
 /-- Map a natural section along a morphism of covariant families. -/
@@ -211,7 +206,7 @@ def lastVariable
     {Context : Type uTarget} [Category.{vTarget} Context]
     (family : Context ⥤ Type uFamily) :
     (CategoryOfElements.π family ⋙ family).sections :=
-  ⟨fun point => point.2, fun route => route.property⟩
+  ⟨fun point => point.val, fun route => route.map_val⟩
 
 /-- Pull the family action back to the source comprehension. -/
 def variableFamilyAction
@@ -236,9 +231,7 @@ theorem comprehensionAction_lastVariable
       restrictSection (comprehensionAction cell family)
         (lastVariable (right ⋙ family)) := by
   apply (Functor.sections_ext_iff).2
-  rintro ⟨point, value⟩
-  change family.map (cell.app point) value =
-    family.map (cell.app point) value
+  intro point
   rfl
 
 /-! ## Action of a semantic mode 2-cell -/

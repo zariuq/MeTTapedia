@@ -30,32 +30,30 @@ abbrev receipts (domain : Family base) := GraphRealizedContextualFamilies.family
 abbrev receiptTotal (domain : Family base) := total (receipts domain)
 
 def toNative (domain : Family base) : NaturalHom (receiptTotal domain) domain.extension where
-  app point receipt := ⟨receipt.1, GraphRealizedContextualFamilies.decode domain ⟨point, receipt.1⟩ receipt.2⟩
+  app point receipt := ⟨receipt.1, GraphRealizedContextualFamilies.decode domain { obj := point, val := receipt.1 } receipt.2⟩
   naturality {first second} step receipt := by
     exact (congrArg (fun value => (⟨base.map step receipt.1, value⟩ : domain.extension.obj second))
       (GraphRealizedContextualFamilies.restriction_decode domain
-        (CategoryOfElements.homMk (F := base) ⟨first, receipt.1⟩
-          ⟨second, base.map step receipt.1⟩ step rfl) receipt.2)).symm
+        (Functor.Elements.homMk (F := base) (x := { obj := first, val := receipt.1 }) (y := { obj := second, val := base.map step receipt.1 }) step rfl) receipt.2)).symm
 
 def fromNative (domain : Family base) : NaturalHom domain.extension (receiptTotal domain) where
-  app point receipt := ⟨receipt.1, (GraphRealizedContextualFamilies.decode domain ⟨point, receipt.1⟩).symm receipt.2⟩
+  app point receipt := ⟨receipt.1, (GraphRealizedContextualFamilies.decode domain { obj := point, val := receipt.1 }).symm receipt.2⟩
   naturality {first second} step receipt := by
     exact congrArg (fun value =>
       (⟨base.map step receipt.1,
-        (GraphRealizedContextualFamilies.decode domain ⟨second, base.map step receipt.1⟩).symm
-          (domain.native.map (CategoryOfElements.homMk (F := base) ⟨first, receipt.1⟩
-            ⟨second, base.map step receipt.1⟩ step rfl) value)⟩ : (receiptTotal domain).obj second))
-      ((GraphRealizedContextualFamilies.decode domain ⟨first, receipt.1⟩).apply_symm_apply receipt.2)
+        (GraphRealizedContextualFamilies.decode domain { obj := second, val := base.map step receipt.1 }).symm
+          (domain.native.map (Functor.Elements.homMk (F := base) (x := { obj := first, val := receipt.1 }) (y := { obj := second, val := base.map step receipt.1 }) step rfl) value)⟩ : (receiptTotal domain).obj second))
+      ((GraphRealizedContextualFamilies.decode domain { obj := first, val := receipt.1 }).apply_symm_apply receipt.2)
 
 theorem native_receipt (domain : Family base) (point : D) (receipt : (receiptTotal domain).obj point) :
     (fromNative domain).app point ((toNative domain).app point receipt) = receipt :=
   congrArg (fun value => (⟨receipt.1, value⟩ : (receiptTotal domain).obj point))
-    ((GraphRealizedContextualFamilies.decode domain ⟨point, receipt.1⟩).symm_apply_apply receipt.2)
+    ((GraphRealizedContextualFamilies.decode domain { obj := point, val := receipt.1 }).symm_apply_apply receipt.2)
 
 theorem receipt_native (domain : Family base) (point : D) (receipt : domain.extension.obj point) :
     (toNative domain).app point ((fromNative domain).app point receipt) = receipt :=
   congrArg (fun value => (⟨receipt.1, value⟩ : domain.extension.obj point))
-    ((GraphRealizedContextualFamilies.decode domain ⟨point, receipt.1⟩).apply_symm_apply receipt.2)
+    ((GraphRealizedContextualFamilies.decode domain { obj := point, val := receipt.1 }).apply_symm_apply receipt.2)
 
 theorem native_receipt_map (domain : Family base) :
     (toNative domain).comp (fromNative domain) = ContextualSmallMapConstructions.identity (receiptTotal domain) := by
@@ -178,9 +176,9 @@ theorem materialSections_cumulative_comp (term : (receipts code.decode).sections
 theorem material_value (point : D) (receipt : (receiptTotal code.decode).obj point) :
     ((toMaterial code).app point receipt).2.val =
       HSet.enlarge.{u,max (u+1) (v+1)}
-        (HSet.mk ((GraphRealizedContextualFamilies.graph code.decode ⟨point, receipt.1⟩).repoint receipt.2.val)) :=
+        (HSet.mk ((GraphRealizedContextualFamilies.graph code.decode { obj := point, val := receipt.1 }).repoint receipt.2.val)) :=
   congrArg HSet.enlarge.{u,max (u+1) (v+1)}
-    (GraphRealizedContextualFamilies.receipt_value code.decode ⟨point, receipt.1⟩ receipt.2).symm
+    (GraphRealizedContextualFamilies.receipt_value code.decode { obj := point, val := receipt.1 } receipt.2).symm
 
 theorem materialSections_value (term : (receipts code.decode).sections) (point : base.Elements) :
     ((materialSections code term).val point).val =

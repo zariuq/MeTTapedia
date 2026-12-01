@@ -52,9 +52,17 @@ def futureWorldCoding (point : base.Elements) : ArgumentCoding (Future.Objects p
       (⟨future.1, future.2⟩ : Future.Objects point.1))
       ((worlds.sigma (arrows point.1)).injective same)
 
-def futureCoding (point : base.Elements) : ArgumentCoding (futureDomain domain point).Elements :=
-  (futureWorldCoding worlds arrows point).sigma fun future =>
-    termCoding domain models ((ContextualSmallFamilyUniverse.futureElement point.1 point.2).obj future)
+def futureCoding (point : base.Elements) : ArgumentCoding (futureDomain domain point).Elements where
+  graph arg := ((futureWorldCoding worlds arrows point).sigma fun future =>
+    termCoding domain models ((ContextualSmallFamilyUniverse.futureElement point.1 point.2).obj future)).graph
+      ⟨arg.obj, arg.val⟩
+  injective a b h := by
+    have hs := ((futureWorldCoding worlds arrows point).sigma fun future =>
+      termCoding domain models ((ContextualSmallFamilyUniverse.futureElement point.1 point.2).obj future)).injective h
+    cases a
+    cases b
+    cases hs
+    rfl
 
 def futureArrowCoding (point : base.Elements) (first second : Future.Objects point.1) :
     ArgumentCoding (first ⟶ second) :=
@@ -65,7 +73,7 @@ def outputModels (point : base.Elements) (argument : (futureDomain domain point)
   bodyModels ((futureArguments domain point).obj argument)
 
 def sigmaModel (point : base.Elements) : PresentedType ((sigma domain body).obj point) :=
-  PresentedType.sum (models point) (fun argument => bodyModels ⟨point, argument⟩)
+  PresentedType.sum (models point) (fun argument => bodyModels { obj := point, val := argument })
 
 def piModel (point : base.Elements) : PresentedType ((pi domain body).obj point) :=
   LabelledDependentProducts.compatibleProduct (futureCoding domain models worlds arrows point)
@@ -84,13 +92,13 @@ def wModel (point : base.Elements) : PresentedType ((ContextualSmallFamilyWTypes
 theorem sigma_first (point : base.Elements) (pair : (sigma domain body).obj point) :
     HSet.fst ((sigmaModel domain models body bodyModels point).value pair) = (models point).value pair.1 :=
   (congrArg HSet.fst (PresentedType.sum_value (models point)
-    (fun argument => bodyModels ⟨point, argument⟩) pair)).trans (HSet.fst_kpair _ _)
+    (fun argument => bodyModels { obj := point, val := argument }) pair)).trans (HSet.fst_kpair _ _)
 
 theorem sigma_second (point : base.Elements) (pair : (sigma domain body).obj point) :
     HSet.snd ((sigmaModel domain models body bodyModels point).value pair) =
-      (bodyModels ⟨point, pair.1⟩).value pair.2 :=
+      (bodyModels { obj := point, val := pair.1 }).value pair.2 :=
   (congrArg HSet.snd (PresentedType.sum_value (models point)
-    (fun argument => bodyModels ⟨point, argument⟩) pair)).trans (HSet.snd_kpair _ _)
+    (fun argument => bodyModels { obj := point, val := argument }) pair)).trans (HSet.snd_kpair _ _)
 
 theorem pi_entry (point : base.Elements) (function : (pi domain body).obj point)
     (argument : (futureDomain domain point).Elements) :

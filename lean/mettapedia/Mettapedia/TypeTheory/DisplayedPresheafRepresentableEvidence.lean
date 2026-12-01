@@ -46,8 +46,8 @@ It therefore does not identify two origins at a fixed source point. -/
 theorem originMap_injective (f : P ⟶ Q) (point current : P.Elements) :
     Function.Injective ((originMap f point).app current) := by
   intro first second same
-  apply Subtype.ext
-  exact congrArg (fun arrow => arrow.val) same
+  apply Functor.Elements.hom_ext
+  exact congrArg (fun arrow => arrow.hom) same
 
 theorem originReadout_distinguishes (f : P ⟶ Q) (point current : P.Elements)
     {first second : (origins point).obj current} (different : first ≠ second) :

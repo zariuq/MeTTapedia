@@ -169,23 +169,20 @@ theorem forgetMap_onClasses {A B : AdmissibleClass rules} (le : A ≤ B) :
 /-- **OSLF pullback along forgetting is reindexing.** -/
 theorem nativeStage_pullback {A B : AdmissibleClass rules} (le : A ≤ B)
     (φ : EquationPredicate (observedGSLT observations A)) :
-    (nativeStageOrderIso observations B ((forgetMap observations le).pullback φ) :
-        Set (Stage observations B)) =
-      reindex observations le (nativeStageOrderIso observations A φ) := by
-  funext x
+    Set.ofPred (nativeStageOrderIso observations B ((forgetMap observations le).pullback φ)) =
+      reindex observations le (Set.ofPred (nativeStageOrderIso observations A φ)) := by
+  ext x
   induction x using Quotient.inductionOn with
   | _ term => rfl
 
 /-- **OSLF direct image along forgetting is existential image.** -/
 theorem nativeStage_directImage {A B : AdmissibleClass rules} (le : A ≤ B)
     (ψ : EquationPredicate (observedGSLT observations B)) :
-    (nativeStageOrderIso observations A ((forgetMap observations le).directImage ψ) :
-        Set (Stage observations A)) =
-      existsAlong observations le (nativeStageOrderIso observations B ψ) := by
-  funext x
+    Set.ofPred (nativeStageOrderIso observations A ((forgetMap observations le).directImage ψ)) =
+      existsAlong observations le (Set.ofPred (nativeStageOrderIso observations B ψ)) := by
+  ext x
   induction x using Quotient.inductionOn with
   | _ term =>
-    apply propext
     change (∃ fine, restrict observations le fine = stageClass observations A term ∧
         nativeStageOrderIso observations B ψ fine) ↔
       ∃ fine, nativeStageOrderIso observations B ψ fine ∧
@@ -195,10 +192,9 @@ theorem nativeStage_directImage {A B : AdmissibleClass rules} (le : A ≤ B)
 /-- **OSLF universal image along forgetting is universal image.** -/
 theorem nativeStage_universalImage {A B : AdmissibleClass rules} (le : A ≤ B)
     (ψ : EquationPredicate (observedGSLT observations B)) :
-    (nativeStageOrderIso observations A ((forgetMap observations le).universalImage ψ) :
-        Set (Stage observations A)) =
-      forallAlong observations le (nativeStageOrderIso observations B ψ) := by
-  funext x
+    Set.ofPred (nativeStageOrderIso observations A ((forgetMap observations le).universalImage ψ)) =
+      forallAlong observations le (Set.ofPred (nativeStageOrderIso observations B ψ)) := by
+  ext x
   induction x using Quotient.inductionOn with
   | _ term => rfl
 

@@ -44,15 +44,15 @@ def liftIndexedSubstitution {source target : Context.{u}}
     (family : IndexedFamily target) :
     ContextHom (extend source (reindexFamily family substitution))
       (extend target family) where
-  obj point := ⟨substitution.obj point.1, point.2⟩
-  map route := CategoryOfElements.homMk _ _
-    (substitution.map route.val) route.property
+  obj point := family.elementsMk (substitution.obj point.obj) point.val
+  map route := Functor.Elements.homMk
+    (substitution.map route.hom) route.map_val
   map_id point := by
-    apply CategoryOfElements.ext family
-    exact substitution.map_id point.1
+    apply Functor.Elements.hom_ext
+    exact substitution.map_id point.obj
   map_comp earlier later := by
-    apply CategoryOfElements.ext family
-    exact substitution.map_comp earlier.val later.val
+    apply Functor.Elements.hom_ext
+    exact substitution.map_comp earlier.hom later.hom
 
 /-- The concrete lift is the generic CwF extension substitution. -/
 theorem liftIndexedSubstitution_eq_extensionSubstitution
@@ -138,18 +138,18 @@ theorem reindexDependentSecond_heq
 def elementLift {context : Context.{u}} (family : IndexedFamily context)
     {source target : context} (route : source ⟶ target)
     (value : family.obj source) :
-    (show extend context family from ⟨source, value⟩) ⟶
+    (show extend context family from family.elementsMk source value) ⟶
       (show extend context family from
-        ⟨target, family.map route value⟩) :=
-  CategoryOfElements.homMk _ _ route rfl
+        family.elementsMk target (family.map route value)) :=
+  Functor.Elements.homMk route rfl
 
 /-- The base arrow of an equality-induced morphism between elements is the
 equality-induced morphism between their base objects. -/
 private theorem elements_eqToHom_val
     {context : Context.{u}} {family : IndexedFamily context}
     {left right : family.Elements} (equality : left = right) :
-    (eqToHom equality : left ⟶ right).val =
-      eqToHom (congrArg Sigma.fst equality) := by
+    (eqToHom equality : left ⟶ right).hom =
+      eqToHom (congrArg Functor.Elements.obj equality) := by
   cases equality
   rfl
 
@@ -159,14 +159,15 @@ private theorem sigmaValue_eq_of_total_eq
     {context : Context.{u}} {domain : IndexedFamily context}
     {codomain : IndexedFamily (extend context domain)}
     {point : context} {leftArgument rightArgument : domain.obj point}
-    {leftResult : codomain.obj ⟨point, leftArgument⟩}
-    {rightResult : codomain.obj ⟨point, rightArgument⟩}
+    {leftResult : codomain.obj (domain.elementsMk point leftArgument)}
+    {rightResult : codomain.obj (domain.elementsMk point rightArgument)}
     (equality :
-      (⟨⟨point, leftArgument⟩, leftResult⟩ : codomain.Elements) =
-        ⟨⟨point, rightArgument⟩, rightResult⟩) :
+      (codomain.elementsMk (domain.elementsMk point leftArgument) leftResult :
+          codomain.Elements) =
+        codomain.elementsMk (domain.elementsMk point rightArgument) rightResult) :
     (⟨leftArgument, leftResult⟩ :
       Sigma fun argument : domain.obj point =>
-        codomain.obj ⟨point, argument⟩) =
+        codomain.obj (domain.elementsMk point argument)) =
       ⟨rightArgument, rightResult⟩ := by
   cases equality
   rfl
@@ -177,15 +178,16 @@ private theorem total_eq_of_sigmaValue_eq
     {context : Context.{u}} {domain : IndexedFamily context}
     {codomain : IndexedFamily (extend context domain)}
     {point : context} {leftArgument rightArgument : domain.obj point}
-    {leftResult : codomain.obj ⟨point, leftArgument⟩}
-    {rightResult : codomain.obj ⟨point, rightArgument⟩}
+    {leftResult : codomain.obj (domain.elementsMk point leftArgument)}
+    {rightResult : codomain.obj (domain.elementsMk point rightArgument)}
     (equality :
       (⟨leftArgument, leftResult⟩ :
         Sigma fun argument : domain.obj point =>
-          codomain.obj ⟨point, argument⟩) =
+          codomain.obj (domain.elementsMk point argument)) =
         ⟨rightArgument, rightResult⟩) :
-    (⟨⟨point, leftArgument⟩, leftResult⟩ : codomain.Elements) =
-      ⟨⟨point, rightArgument⟩, rightResult⟩ := by
+    (codomain.elementsMk (domain.elementsMk point leftArgument) leftResult :
+        codomain.Elements) =
+      codomain.elementsMk (domain.elementsMk point rightArgument) rightResult := by
   cases equality
   rfl
 
@@ -194,8 +196,8 @@ the equality-induced morphism between their indices. -/
 private theorem elements_snd_transport
     {base : Type u} [Category.{u} base] {family : base ⥤ Type u}
     {left right : family.Elements} (equality : left = right) :
-    family.map (eqToHom (congrArg Sigma.fst equality)) left.snd =
-      right.snd := by
+    family.map (eqToHom (congrArg Functor.Elements.obj equality)) left.val =
+      right.val := by
   cases equality
   exact family.map_id_apply _ _
 
@@ -217,7 +219,7 @@ def sigmaFamily {context : Context.{u}} (domain : IndexedFamily context)
     (codomain : IndexedFamily (extend context domain)) :
     IndexedFamily context where
   obj point := Sigma fun argument : domain.obj point =>
-    codomain.obj ⟨point, argument⟩
+    codomain.obj (domain.elementsMk point argument)
   map route := TypeCat.ofHom fun value =>
     ⟨domain.map route value.1,
       codomain.map (elementLift domain route value.1) value.2⟩
@@ -226,19 +228,19 @@ def sigmaFamily {context : Context.{u}} (domain : IndexedFamily context)
     apply TypeCat.Fun.ext
     funext value
     rcases value with ⟨argument, result⟩
-    let sourcePoint : domain.Elements := ⟨point, argument⟩
+    let sourcePoint : domain.Elements := domain.elementsMk point argument
     let mappedPoint : domain.Elements :=
-      ⟨point, domain.map (𝟙 point) argument⟩
+      domain.elementsMk point (domain.map (𝟙 point) argument)
     have pointIdentity : mappedPoint = sourcePoint := by
       apply Functor.Elements.ext mappedPoint sourcePoint rfl
       simp [mappedPoint, sourcePoint]
     have liftRoundtrip :
         elementLift domain (𝟙 point) argument ≫ eqToHom pointIdentity =
           𝟙 sourcePoint := by
-      apply CategoryOfElements.ext domain
-      change (𝟙 point) ≫ (eqToHom pointIdentity).val = 𝟙 point
+      apply Functor.Elements.hom_ext
+      change (𝟙 point) ≫ (eqToHom pointIdentity).hom = 𝟙 point
       rw [elements_eqToHom_val]
-      have baseEquality : congrArg Sigma.fst pointIdentity = rfl :=
+      have baseEquality : congrArg Functor.Elements.obj pointIdentity = rfl :=
         Subsingleton.elim _ _
       rw [baseEquality]
       simp [mappedPoint, sourcePoint]
@@ -261,9 +263,9 @@ def sigmaFamily {context : Context.{u}} (domain : IndexedFamily context)
     funext value
     rcases value with ⟨argument, result⟩
     let directPoint : domain.Elements :=
-      ⟨_, domain.map (earlier ≫ later) argument⟩
+      domain.elementsMk _ (domain.map (earlier ≫ later) argument)
     let sequentialPoint : domain.Elements :=
-      ⟨_, domain.map later (domain.map earlier argument)⟩
+      domain.elementsMk _ (domain.map later (domain.map earlier argument))
     have pointComposite : directPoint = sequentialPoint := by
       apply Functor.Elements.ext directPoint sequentialPoint rfl
       simp [directPoint, sequentialPoint]
@@ -272,12 +274,12 @@ def sigmaFamily {context : Context.{u}} (domain : IndexedFamily context)
             eqToHom pointComposite =
           elementLift domain earlier argument ≫
             elementLift domain later (domain.map earlier argument) := by
-      apply CategoryOfElements.ext domain
+      apply Functor.Elements.hom_ext
       change
-        (earlier ≫ later) ≫ (eqToHom pointComposite).val =
+        (earlier ≫ later) ≫ (eqToHom pointComposite).hom =
           earlier ≫ later
       rw [elements_eqToHom_val]
-      have baseEquality : congrArg Sigma.fst pointComposite = rfl :=
+      have baseEquality : congrArg Functor.Elements.obj pointComposite = rfl :=
         Subsingleton.elim _ _
       rw [baseEquality]
       simp [directPoint, sequentialPoint]
@@ -312,10 +314,10 @@ def sigmaPair {context : Context.{u}} {domain : IndexedFamily context}
     IndexedSection (sigmaFamily domain codomain) :=
   ⟨fun point => ⟨first.1 point, second.1 point⟩, by
     intro source target route
-    let sourcePoint : domain.Elements := ⟨source, first.1 source⟩
+    let sourcePoint : domain.Elements := domain.elementsMk source (first.1 source)
     let mappedPoint : domain.Elements :=
-      ⟨target, domain.map route (first.1 source)⟩
-    let targetPoint : domain.Elements := ⟨target, first.1 target⟩
+      domain.elementsMk target (domain.map route (first.1 source))
+    let targetPoint : domain.Elements := domain.elementsMk target (first.1 target)
     have pointNatural : mappedPoint = targetPoint := by
       apply Functor.Elements.ext mappedPoint targetPoint rfl
       simp [mappedPoint, targetPoint]
@@ -323,14 +325,14 @@ def sigmaPair {context : Context.{u}} {domain : IndexedFamily context}
         elementLift domain route (first.1 source) ≫
             eqToHom pointNatural =
           (selfExtend categoryIndexedCwf first).map route := by
-      apply CategoryOfElements.ext domain
-      change route ≫ (eqToHom pointNatural).val = route
+      apply Functor.Elements.hom_ext
+      change route ≫ (eqToHom pointNatural).hom = route
       have equalityBase :=
         elements_eqToHom_val (family := domain) pointNatural
-      have baseEquality : congrArg Sigma.fst pointNatural = rfl :=
+      have baseEquality : congrArg Functor.Elements.obj pointNatural = rfl :=
         Subsingleton.elim _ _
       calc
-        _ = route ≫ eqToHom (congrArg Sigma.fst pointNatural) :=
+        _ = route ≫ eqToHom (congrArg Functor.Elements.obj pointNatural) :=
           congrArg (fun baseRoute => route ≫ baseRoute) equalityBase
         _ = route ≫ eqToHom rfl := by rw [baseEquality]
         _ = route := by simp
@@ -380,19 +382,19 @@ def sigmaSnd {context : Context.{u}} {domain : IndexedFamily context}
     intro source target route
     have wholeNatural := value.2 route
     have totalNatural :
-        (⟨⟨target, domain.map route (value.1 source).1⟩,
-            codomain.map
+        (codomain.elementsMk (domain.elementsMk target (domain.map route (value.1 source).1))
+            (codomain.map
               (elementLift domain route (value.1 source).1)
-              (value.1 source).2⟩ : codomain.Elements) =
-          ⟨⟨target, (value.1 target).1⟩, (value.1 target).2⟩ :=
+              (value.1 source).2) : codomain.Elements) =
+          codomain.elementsMk (domain.elementsMk target (value.1 target).1) (value.1 target).2 :=
       total_eq_of_sigmaValue_eq wholeNatural
     let mappedPoint : extend context domain :=
-      ⟨target, domain.map route (value.1 source).1⟩
+      domain.elementsMk target (domain.map route (value.1 source).1)
     let targetPoint : extend context domain :=
-      ⟨target, (value.1 target).1⟩
+      domain.elementsMk target (value.1 target).1
     let pointNatural : mappedPoint = targetPoint := by
       simpa [mappedPoint, targetPoint] using
-        congrArg Sigma.fst totalNatural
+        congrArg Functor.Elements.obj totalNatural
     have resultNatural :
         codomain.map (eqToHom pointNatural)
             (codomain.map
@@ -406,14 +408,14 @@ def sigmaSnd {context : Context.{u}} {domain : IndexedFamily context}
         elementLift domain route (value.1 source).1 ≫
             eqToHom pointNatural =
           (selfExtend categoryIndexedCwf (sigmaFst value)).map route := by
-      apply CategoryOfElements.ext domain
-      change route ≫ (eqToHom pointNatural).val = route
+      apply Functor.Elements.hom_ext
+      change route ≫ (eqToHom pointNatural).hom = route
       have equalityBase :=
         elements_eqToHom_val (family := domain) pointNatural
-      have baseEquality : congrArg Sigma.fst pointNatural = rfl :=
+      have baseEquality : congrArg Functor.Elements.obj pointNatural = rfl :=
         Subsingleton.elim _ _
       calc
-        _ = route ≫ eqToHom (congrArg Sigma.fst pointNatural) :=
+        _ = route ≫ eqToHom (congrArg Functor.Elements.obj pointNatural) :=
           congrArg (fun baseRoute => route ≫ baseRoute) equalityBase
         _ = route ≫ eqToHom rfl := by rw [baseEquality]
         _ = route := by simp
@@ -782,9 +784,9 @@ def equivalenceElementLift {context : Context.{u}}
     {source target : context} (route : source ⟶ target)
     (targetValue : family.obj target) :
     (show extend context family from
-      ⟨source, action.inverse route targetValue⟩) ⟶
-      (show extend context family from ⟨target, targetValue⟩) :=
-  CategoryOfElements.homMk _ _ route
+      family.elementsMk source (action.inverse route targetValue)) ⟶
+      (show extend context family from family.elementsMk target targetValue) :=
+  Functor.Elements.homMk route
     (action.map_inverse route targetValue)
 
 /-- Pointwise dependent functions form a functor whenever every domain action
@@ -794,7 +796,7 @@ def piFamily {context : Context.{u}} (domain : IndexedFamily context)
     (codomain : IndexedFamily (extend context domain)) :
     IndexedFamily context where
   obj point := forall argument : domain.obj point,
-    codomain.obj ⟨point, argument⟩
+    codomain.obj (domain.elementsMk point argument)
   map route := TypeCat.ofHom fun function targetArgument =>
     codomain.map
       (equivalenceElementLift domainAction route targetArgument)
@@ -813,26 +815,26 @@ def piFamily {context : Context.{u}} (domain : IndexedFamily context)
             (domain.map_id_apply point argument).symm
         _ = argument := domainAction.inverse_map (𝟙 point) argument
     let inversePoint : extend context domain :=
-      ⟨point, inverseArgument⟩
-    let targetPoint : extend context domain := ⟨point, argument⟩
+      domain.elementsMk point inverseArgument
+    let targetPoint : extend context domain := domain.elementsMk point argument
     let pointIdentity : inversePoint = targetPoint :=
       congrArg
         (fun selectedArgument =>
-          (show extend context domain from ⟨point, selectedArgument⟩))
+          (show extend context domain from domain.elementsMk point selectedArgument))
         inverseIdentity
     have liftIdentity :
         equivalenceElementLift domainAction (𝟙 point) argument =
           eqToHom pointIdentity := by
-      apply CategoryOfElements.ext domain
-      change (𝟙 point) = (eqToHom pointIdentity).val
+      apply Functor.Elements.hom_ext
+      change (𝟙 point) = (eqToHom pointIdentity).hom
       have equalityBase :=
         elements_eqToHom_val (family := domain) pointIdentity
-      have baseEquality : congrArg Sigma.fst pointIdentity = rfl :=
+      have baseEquality : congrArg Functor.Elements.obj pointIdentity = rfl :=
         Subsingleton.elim _ _
       calc
         _ = eqToHom rfl := by simp [inversePoint]
-        _ = eqToHom (congrArg Sigma.fst pointIdentity) := by rw [baseEquality]
-        _ = (eqToHom pointIdentity).val := equalityBase.symm
+        _ = eqToHom (congrArg Functor.Elements.obj pointIdentity) := by rw [baseEquality]
+        _ = (eqToHom pointIdentity).hom := equalityBase.symm
     have functionIdentity : HEq (function inverseArgument) (function argument) :=
       congr_arg_heq function inverseIdentity
     calc
@@ -867,12 +869,12 @@ def piFamily {context : Context.{u}} (domain : IndexedFamily context)
       apply (domainAction.equivalence (earlier ≫ later)).injective
       rw [domainAction.apply_eq_map, domainAction.apply_eq_map]
       exact directForward.trans sequentialForward.symm
-    let directPoint : extend context domain := ⟨_, directInverse⟩
-    let sequentialPoint : extend context domain := ⟨_, sequentialInverse⟩
+    let directPoint : extend context domain := domain.elementsMk _ directInverse
+    let sequentialPoint : extend context domain := domain.elementsMk _ sequentialInverse
     let sourceEquality : directPoint = sequentialPoint :=
       congrArg
         (fun selectedArgument =>
-          (show extend context domain from ⟨_, selectedArgument⟩))
+          (show extend context domain from domain.elementsMk _ selectedArgument))
         inverseComposite
     have functionTransport :
         codomain.map (eqToHom sourceEquality) (function directInverse) =
@@ -885,15 +887,15 @@ def piFamily {context : Context.{u}} (domain : IndexedFamily context)
               (domainAction.inverse later argument) ≫
             equivalenceElementLift domainAction later argument =
           equivalenceElementLift domainAction (earlier ≫ later) argument := by
-      apply CategoryOfElements.ext domain
+      apply Functor.Elements.hom_ext
       change
-        (eqToHom sourceEquality).val ≫ earlier ≫ later = earlier ≫ later
+        (eqToHom sourceEquality).hom ≫ earlier ≫ later = earlier ≫ later
       have equalityBase :=
         elements_eqToHom_val (family := domain) sourceEquality
-      have baseEquality : congrArg Sigma.fst sourceEquality = rfl :=
+      have baseEquality : congrArg Functor.Elements.obj sourceEquality = rfl :=
         Subsingleton.elim _ _
       calc
-        _ = eqToHom (congrArg Sigma.fst sourceEquality) ≫
+        _ = eqToHom (congrArg Functor.Elements.obj sourceEquality) ≫
               earlier ≫ later :=
           congrArg
             (fun baseRoute => baseRoute ≫ earlier ≫ later)
@@ -933,7 +935,7 @@ def piLam {context : Context.{u}} {domain : IndexedFamily context}
     {codomain : IndexedFamily (extend context domain)}
     (body : IndexedSection codomain) :
     IndexedSection (piFamily domain domainAction codomain) :=
-  ⟨fun point argument => body.1 ⟨point, argument⟩, by
+  ⟨fun point argument => body.1 (domain.elementsMk point argument), by
     intro source target route
     funext targetArgument
     exact body.2
@@ -962,13 +964,13 @@ def piApp {context : Context.{u}} {domain : IndexedFamily context}
         _ = argument.1 source :=
           domainAction.inverse_map route (argument.1 source)
     let sourcePoint : extend context domain :=
-      ⟨source, argument.1 source⟩
+      domain.elementsMk source (argument.1 source)
     let inversePoint : extend context domain :=
-      ⟨source, inverseArgument⟩
+      domain.elementsMk source inverseArgument
     let sourceEquality : sourcePoint = inversePoint :=
       congrArg
         (fun selectedArgument =>
-          (show extend context domain from ⟨source, selectedArgument⟩))
+          (show extend context domain from domain.elementsMk source selectedArgument))
         inverseNatural.symm
     have argumentTransport :
         codomain.map (eqToHom sourceEquality)
@@ -981,14 +983,14 @@ def piApp {context : Context.{u}} {domain : IndexedFamily context}
             equivalenceElementLift domainAction route
               (argument.1 target) =
           (selfExtend categoryIndexedCwf argument).map route := by
-      apply CategoryOfElements.ext domain
-      change (eqToHom sourceEquality).val ≫ route = route
+      apply Functor.Elements.hom_ext
+      change (eqToHom sourceEquality).hom ≫ route = route
       have equalityBase :=
         elements_eqToHom_val (family := domain) sourceEquality
-      have baseEquality : congrArg Sigma.fst sourceEquality = rfl :=
+      have baseEquality : congrArg Functor.Elements.obj sourceEquality = rfl :=
         Subsingleton.elim _ _
       calc
-        _ = eqToHom (congrArg Sigma.fst sourceEquality) ≫ route :=
+        _ = eqToHom (congrArg Functor.Elements.obj sourceEquality) ≫ route :=
           congrArg (fun baseRoute => baseRoute ≫ route) equalityBase
         _ = eqToHom rfl ≫ route := by rw [baseEquality]
         _ = route := by simp
@@ -1104,11 +1106,11 @@ def directedVaryingDomain : IndexedFamily directedContext where
 
 /-- The source object in the category of elements. -/
 def sourceElement : extend directedContext directedVaryingDomain :=
-  ⟨.source, PUnit.unit⟩
+  directedVaryingDomain.elementsMk .source PUnit.unit
 
 /-- The target argument outside the image of forward domain transport. -/
 def missingElement : extend directedContext directedVaryingDomain :=
-  ⟨.target, true⟩
+  directedVaryingDomain.elementsMk .target true
 
 /-- No total-space morphism reaches the missing target argument from the
 source element. -/
@@ -1129,7 +1131,7 @@ def missingPreimageCodomain :
 /-- The raw pointwise carrier expected of a dependent product. -/
 def PointwisePiFibre (point : directedContext) : Type :=
   forall argument : directedVaryingDomain.obj point,
-    missingPreimageCodomain.obj ⟨point, argument⟩
+    missingPreimageCodomain.obj (directedVaryingDomain.elementsMk point argument)
 
 /-- The pointwise product at the source is inhabited by identity routes. -/
 def sourcePointwiseFunction : PointwisePiFibre .source := by

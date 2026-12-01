@@ -58,10 +58,10 @@ theorem evaluation_body
   ext world value
   have evaluated := ConcreteCategory.congr_hom
     (NatTrans.congr_app (fromDependent_evaluation P A (omegaFunctor (C := C)))
-      (show (totalSpace (domain P A)).Elements from ⟨world, value⟩))
-    (function.val ⟨world, value.1⟩)
-  change ((fromDependent P A (omegaFunctor (C := C))).app ⟨world, value.1⟩
-      (function.val ⟨world, value.1⟩)).app world (𝟙 world) value.2 = _ at evaluated
+      (show (totalSpace (domain P A)).Elements from { obj := world, val := value }))
+    (function.val { obj := world, val := value.1 })
+  change ((fromDependent P A (omegaFunctor (C := C))).app { obj := world, val := value.1 }
+      (function.val { obj := world, val := value.1 })).app world (𝟙 world) value.2 = _ at evaluated
   exact evaluated
 
 /-- The actual dependent evaluation body has the same truth readout as

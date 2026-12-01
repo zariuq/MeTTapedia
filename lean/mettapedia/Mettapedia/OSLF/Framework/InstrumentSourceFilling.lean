@@ -54,7 +54,7 @@ theorem source_context_fill_lift (suppliedContext : Context (signature arity) .b
       SourceContext.fill arity original first = second := by
   generalize counted : suppliedContext.length = count
   induction count using Nat.strong_induction_on generalizing suppliedContext first second with
-  | h count inductionHypothesis =>
+  | ind count inductionHypothesis =>
     cases suppliedContext with
     | nil => exact ⟨[], rfl, embedSource_injective arity readout⟩
     | @cons middle _ previous frame =>

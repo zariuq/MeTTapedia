@@ -356,7 +356,8 @@ theorem exists_limitMarginalCoupling_sup_le_pow_on
         rw [M.partialHeatBathSweepCouplingPMF_map_fst]
         rw [hqfstΔ]
         exact limitMarginal_toPMF_partialHeatBathSweepPMF_eq_of_interiorList_on
-          M l ξ (μ : Measure _) hμ hl_interior hl_Ω
+          (Atom := Atom) (ClauseId := ClauseId) M (Δ := Δ) l ξ
+          (μ : Measure (InfiniteWorld Atom)) (Ω := Ω) hμ hl_interior hl_Ω
       have hsnd_qs :
           qs.map Prod.snd =
             (limitMarginal (ν : Measure (InfiniteWorld Atom)) Δ).toPMF := by
@@ -364,7 +365,8 @@ theorem exists_limitMarginalCoupling_sup_le_pow_on
         rw [M.partialHeatBathSweepCouplingPMF_map_snd]
         rw [hqsndΔ]
         exact limitMarginal_toPMF_partialHeatBathSweepPMF_eq_of_interiorList_on
-          M l ξ (ν : Measure _) hν hl_interior hl_Ω
+          (Atom := Atom) (ClauseId := ClauseId) M (Δ := Δ) l ξ
+          (ν : Measure (InfiniteWorld Atom)) (Ω := Ω) hν hl_interior hl_Ω
       have hfst_qΛ :
           qΛ.map Prod.fst =
             (limitMarginal (μ : Measure (InfiniteWorld Atom)) Λ).toPMF := by

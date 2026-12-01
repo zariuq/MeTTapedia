@@ -168,7 +168,7 @@ theorem ranked_unfolds (heap : Heap α Name) (rank : Name → Nat)
     ∃ t, unfoldName heap (rank n + 1) n = some t := by
   generalize hsize : rank n = size
   induction size using Nat.strong_induction_on generalizing n body with
-  | h size ih =>
+  | ind size ih =>
       have available : ∀ child ∈ body.refs, ∃ t, unfoldName heap size child = some t := by
         intro child occurs
         obtain ⟨lower, childBody, childFound⟩ := valid n body found child occurs

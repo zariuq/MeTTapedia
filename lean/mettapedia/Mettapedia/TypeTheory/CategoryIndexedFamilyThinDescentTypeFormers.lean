@@ -55,14 +55,15 @@ private theorem sigmaValue_eq_of_nestedElement_eq
     {context : Context.{u}} {domain : IndexedFamily context}
     {codomain : IndexedFamily (extend context domain)}
     {point : context} {leftArgument rightArgument : domain.obj point}
-    {leftResult : codomain.obj ⟨point, leftArgument⟩}
-    {rightResult : codomain.obj ⟨point, rightArgument⟩}
+    {leftResult : codomain.obj (domain.elementsMk point leftArgument)}
+    {rightResult : codomain.obj (domain.elementsMk point rightArgument)}
     (equality :
-      (⟨⟨point, leftArgument⟩, leftResult⟩ : codomain.Elements) =
-        ⟨⟨point, rightArgument⟩, rightResult⟩) :
+      (codomain.elementsMk (domain.elementsMk point leftArgument) leftResult :
+          codomain.Elements) =
+        codomain.elementsMk (domain.elementsMk point rightArgument) rightResult) :
     (⟨leftArgument, leftResult⟩ :
       Sigma fun argument : domain.obj point =>
-        codomain.obj ⟨point, argument⟩) =
+        codomain.obj (domain.elementsMk point argument)) =
       ⟨rightArgument, rightResult⟩ := by
   cases equality
   rfl
@@ -90,9 +91,9 @@ theorem parallelInvariant_sigma
   intro source target left right value
   rcases value with ⟨argument, result⟩
   let leftPoint : domain.Elements :=
-    ⟨target, domain.map left argument⟩
+    domain.elementsMk target (domain.map left argument)
   let rightPoint : domain.Elements :=
-    ⟨target, domain.map right argument⟩
+    domain.elementsMk target (domain.map right argument)
   have argumentEquality :
       domain.map left argument = domain.map right argument :=
     domainInvariant left right argument
@@ -111,8 +112,8 @@ theorem parallelInvariant_sigma
       _ = codomain.map rightLift result :=
         codomainInvariant (leftLift ≫ eqToHom pointEquality) rightLift result
   have nestedEquality :
-      (⟨leftPoint, codomain.map leftLift result⟩ : codomain.Elements) =
-        ⟨rightPoint, codomain.map rightLift result⟩ :=
+      (codomain.elementsMk leftPoint (codomain.map leftLift result) : codomain.Elements) =
+        codomain.elementsMk rightPoint (codomain.map rightLift result) :=
     Functor.Elements.ext _ _ pointEquality resultEquality
   exact sigmaValue_eq_of_nestedElement_eq nestedEquality
 
@@ -184,12 +185,12 @@ theorem parallelInvariant_pi
   have inverseEquality : leftInverse = rightInverse :=
     inverse_eq_of_parallelInvariant
     domainAction domainInvariant left right targetArgument
-  let leftPoint : domain.Elements := ⟨source, leftInverse⟩
-  let rightPoint : domain.Elements := ⟨source, rightInverse⟩
+  let leftPoint : domain.Elements := domain.elementsMk source leftInverse
+  let rightPoint : domain.Elements := domain.elementsMk source rightInverse
   let pointEquality : leftPoint = rightPoint :=
     congrArg
       (fun argument =>
-        (show domain.Elements from ⟨source, argument⟩))
+        (show domain.Elements from domain.elementsMk source argument))
       inverseEquality
   have functionEquality :
       codomain.map (eqToHom pointEquality) (function leftInverse) =

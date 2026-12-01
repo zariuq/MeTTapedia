@@ -205,9 +205,9 @@ stage.  Incoming coverage, needed for exact box transport, is deliberately a
 separate obligation. -/
 theorem diamond_exact (reserve : Nat)
     (predicate : Set (State Key Value)) :
-    Set.preimage (mapState reserve) (gsltDiamond (gslt Key Value) predicate) =
-      gsltDiamond (FiniteOccurrenceLookup.gslt Key Value)
-        (Set.preimage (mapState reserve) predicate) :=
+    Set.preimage (mapState reserve) (Set.ofPred (gsltDiamond (gslt Key Value) (· ∈ predicate))) =
+      Set.ofPred (gsltDiamond (FiniteOccurrenceLookup.gslt Key Value)
+        (· ∈ Set.preimage (mapState reserve) predicate)) :=
   Mettapedia.OSLF.Framework.LanguageIndexedModalFunctor.CoveredTranslation.preimage_diamond
     (coveredTranslation reserve) predicate
 
@@ -411,15 +411,15 @@ def exactNTT (reserve : Nat) :
 theorem box_exact (reserve : Nat)
     (predicate : Set ((gslt Key Value).Term)) :
     (Set.preimage (mapState reserve)
-        (gsltBox (gslt Key Value) predicate) :
+        (Set.ofPred (gsltBox (gslt Key Value) (· ∈ predicate))) :
       Set ((FiniteOccurrenceLookup.gslt Key Value).Term)) =
-      gsltBox (FiniteOccurrenceLookup.gslt Key Value)
-        (Set.preimage (mapState reserve) predicate) := by
+      Set.ofPred (gsltBox (FiniteOccurrenceLookup.gslt Key Value)
+        (· ∈ Set.preimage (mapState reserve) predicate)) := by
   change
     Set.preimage (modalTranslation reserve).mapTerm
-        (gsltBox (gslt Key Value) predicate) =
-      gsltBox (FiniteOccurrenceLookup.gslt Key Value)
-        (Set.preimage (modalTranslation reserve).mapTerm predicate)
+        (Set.ofPred (gsltBox (gslt Key Value) (· ∈ predicate))) =
+      Set.ofPred (gsltBox (FiniteOccurrenceLookup.gslt Key Value)
+        (· ∈ Set.preimage (modalTranslation reserve).mapTerm predicate))
   exact
     Mettapedia.OSLF.Framework.LanguageIndexedModalFunctor.ModalTranslation.preimage_box
       (modalTranslation reserve) predicate

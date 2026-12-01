@@ -900,7 +900,7 @@ theorem separation_meaning
   constructor
   · intro valid left right leftTag rightTag same
     exact valid left trivial right trivial
-      ⟨ULift.ext _ _ leftTag, ULift.ext _ _ rightTag⟩ same
+      ⟨ULift.ext leftTag, ULift.ext rightTag⟩ same
   · intro valid left _ right _ tags same
     exact valid left right (congrArg ULift.down tags.1)
       (congrArg ULift.down tags.2) same

@@ -85,7 +85,7 @@ theorem codeValue_injective {P : Wᵒᵖ ⥤ Type u} (carrier : D.Carrier) :
   funext world
   apply ConcreteCategory.hom_ext
   intro value
-  exact congrArg (fun sectionValue => sectionValue.val ⟨world, value⟩) sections
+  exact congrArg (fun sectionValue => sectionValue.val { obj := world, val := value }) sections
 
 theorem vectorName_map {P : Wᵒᵖ ⥤ Type u} {n : Nat} (carriers : Fin n → D.Carrier)
     (arguments : ∀ position, P ⟶ CubePresheafCode.presheaf operational (carriers position))
@@ -110,7 +110,7 @@ theorem vectorLookup_value {P : Wᵒᵖ ⥤ Type u} {n : Nat} (carriers : Fin n 
     (arguments : ∀ position, P ⟶ CubePresheafCode.presheaf operational (carriers position))
     (position : Fin n) (world : Wᵒᵖ) (value : P.obj world) :
     (CubeNativeSemanticTelescopes.lookupSection (fun position => codeMeaning operational (carriers position)) position).val
-      ⟨world, (vectorMap operational carriers arguments).app world value⟩ =
+      { obj := world, val := (vectorMap operational carriers arguments).app world value } =
         (arguments position).app world value :=
   ConcreteCategory.congr_hom (NatTrans.congr_app (vectorName_map operational carriers arguments position) world) value
 

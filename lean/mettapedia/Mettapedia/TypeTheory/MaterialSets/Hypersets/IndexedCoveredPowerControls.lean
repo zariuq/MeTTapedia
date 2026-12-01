@@ -58,8 +58,8 @@ def futurePair (level : Nat) (argumentTag parameterTag : Bool) :
 
 def futureArgument (level : Nat) (argumentTag parameterTag : Bool) :
     Arguments (argumentFamily forgetTag forgetTag) (world 0) :=
-  ⟨⟨world level, (homOfLE (Nat.zero_le level)).op.op⟩,
-    futurePair level argumentTag parameterTag⟩
+  { obj := ⟨world level, (homOfLE (Nat.zero_le level)).op.op⟩,
+    val := futurePair level argumentTag parameterTag }
 
 theorem pulled_truth (bound level : Nat) (savedTag argumentTag parameterTag : Bool) :
     (pulled bound savedTag).val.2.val.holds (futureArgument level argumentTag parameterTag) ↔
@@ -127,8 +127,8 @@ theorem badPower_passes_every_present_support_test (argument : growingSource.obj
   exact (Nat.not_succ_le_zero 0 impossible).elim
 
 def incorrectlyIndexedFuture : Arguments growingSource (world 0) :=
-  ⟨⟨world 1, (homOfLE (show 0 ≤ 1 from Nat.zero_le 1)).op.op⟩,
-    stageValue 1 1 (by omega) false⟩
+  { obj := ⟨world 1, (homOfLE (show 0 ≤ 1 from Nat.zero_le 1)).op.op⟩,
+    val := stageValue 1 1 (by omega) false }
 
 theorem badPower_fails_future_support :
     ¬ IndexedCoveredPower.Supports forgetTag (world 0) zeroParameter badPower := by

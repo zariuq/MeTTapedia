@@ -56,8 +56,6 @@ theorem compiledJoint_eq_restrictedWorldWeight
   classical
   unfold compiledFactorGraph FactorGraph.unnormalizedJoint restrictedWorldWeight configOfWorld
   simp [FactorGraph.restrictToScope]
-  change M.worldWeight w.val ^ Fintype.card Unit = M.worldWeight w.val
-  simp
 
 /-- Query mass of the compiled factor graph, evaluated against the restricted query truth. -/
 noncomputable def compiledQueryMass

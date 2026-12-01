@@ -262,7 +262,7 @@ an erased support predicate. -/
 theorem introduction_action (F : C ⥤ D) (A : NativeType P)
     (selected : Subfunctor (totalSpace A.decoded)) (term : A.decoded.sections)
     (satisfies : ∀ world (base : P.obj world),
-      (⟨base, term.val ⟨world, base⟩⟩ : (totalSpace A.decoded).obj world) ∈ selected.obj world) :
+      (⟨base, term.val { obj := world, val := base }⟩ : (totalSpace A.decoded).obj world) ∈ selected.obj world) :
     PresheafNativeStableRefinement.forget (restrict F A) (predicate F A selected)
         (termAction F A selected (PresheafNativeStableRefinement.intro A selected term satisfies)) =
       ContextualLocalUniversesMorphism.termAction
@@ -272,17 +272,17 @@ theorem introduction_action (F : C ⥤ D) (A : NativeType P)
 theorem restricted_satisfaction (F : C ⥤ D) (A : NativeType P)
     (selected : Subfunctor (totalSpace A.decoded)) (term : A.decoded.sections)
     (satisfies : ∀ world (base : P.obj world),
-      (⟨base, term.val ⟨world, base⟩⟩ : (totalSpace A.decoded).obj world) ∈ selected.obj world) :
+      (⟨base, term.val { obj := world, val := base }⟩ : (totalSpace A.decoded).obj world) ∈ selected.obj world) :
     ∀ world (base : (F.op ⋙ P).obj world),
       (⟨base, (ContextualLocalUniversesMorphism.termAction
-        (DisplayedPresheafTheoryCwf.strictMorphism F) term).val ⟨world, base⟩⟩ :
+        (DisplayedPresheafTheoryCwf.strictMorphism F) term).val { obj := world, val := base }⟩ :
           (totalSpace (restrict F A).decoded).obj world) ∈ (predicate F A selected).obj world :=
   fun world base => satisfies (F.op.obj world) base
 
 theorem introduction_square (F : C ⥤ D) (A : NativeType P)
     (selected : Subfunctor (totalSpace A.decoded)) (term : A.decoded.sections)
     (satisfies : ∀ world (base : P.obj world),
-      (⟨base, term.val ⟨world, base⟩⟩ : (totalSpace A.decoded).obj world) ∈ selected.obj world) :
+      (⟨base, term.val { obj := world, val := base }⟩ : (totalSpace A.decoded).obj world) ∈ selected.obj world) :
     termAction F A selected (PresheafNativeStableRefinement.intro A selected term satisfies) =
       PresheafNativeStableRefinement.intro (restrict F A) (predicate F A selected)
         (ContextualLocalUniversesMorphism.termAction
@@ -295,10 +295,10 @@ theorem term_identity (A : NativeType P) (selected : Subfunctor (totalSpace A.de
     (term : (PresheafNativeStableRefinement.chosen A selected).decoded.sections) :
     termAction (𝟭 D) A selected term = term := by
   apply PresheafNativeStableRefinement.forget_injective
-  rw [forget_term_action]
-  apply Subtype.ext
-  funext point
-  rfl
+  exact (forget_term_action (𝟭 D) A selected term).trans (by
+    apply Subtype.ext
+    funext point
+    rfl)
 
 theorem term_composition (F : C ⥤ D) (G : D ⥤ E) {P : Eᵒᵖ ⥤ Type u}
     (A : NativeType P) (selected : Subfunctor (totalSpace A.decoded))
@@ -306,16 +306,21 @@ theorem term_composition (F : C ⥤ D) (G : D ⥤ E) {P : Eᵒᵖ ⥤ Type u}
     termAction (F ⋙ G) A selected term =
       termAction F (restrict G A) (predicate G A selected) (termAction G A selected term) := by
   apply PresheafNativeStableRefinement.forget_injective
-  rw [forget_term_action]
-  change ContextualLocalUniversesMorphism.termAction
+  have hL := forget_term_action (F ⋙ G) A selected term
+  have hR1 := forget_term_action F (restrict G A) (predicate G A selected) (termAction G A selected term)
+  have hR2 := forget_term_action G A selected term
+  have hMid : ContextualLocalUniversesMorphism.termAction
       (DisplayedPresheafTheoryCwf.strictMorphism (F ⋙ G))
       (PresheafNativeStableRefinement.forget A selected term) =
-    PresheafNativeStableRefinement.forget (restrict F (restrict G A))
-      (predicate F (restrict G A) (predicate G A selected))
-      (termAction F (restrict G A) (predicate G A selected) (termAction G A selected term))
-  rw [forget_term_action, forget_term_action]
-  apply Subtype.ext
-  funext point
-  rfl
+      ContextualLocalUniversesMorphism.termAction
+        (DisplayedPresheafTheoryCwf.strictMorphism F)
+        (ContextualLocalUniversesMorphism.termAction
+          (DisplayedPresheafTheoryCwf.strictMorphism G)
+          (PresheafNativeStableRefinement.forget A selected term)) := by
+    apply Subtype.ext
+    funext point
+    rfl
+  exact hL.trans (hMid.trans ((congrArg (ContextualLocalUniversesMorphism.termAction
+    (DisplayedPresheafTheoryCwf.strictMorphism F)) hR2.symm).trans hR1.symm))
 
 end Mettapedia.TypeTheory.PresheafNativeRefinementRestriction

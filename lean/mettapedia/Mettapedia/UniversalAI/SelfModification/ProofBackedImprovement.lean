@@ -1,4 +1,4 @@
-import Mathlib.Logic.IsEmpty.Basic
+import Mathlib.Basic.IsEmpty.Basic
 import Mathlib.Order.Defs.PartialOrder
 
 /-!

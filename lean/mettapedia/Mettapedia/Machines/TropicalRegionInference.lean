@@ -18,10 +18,10 @@ set_option autoImplicit false
 
 namespace Mettapedia.Machines.TropicalRegionInference
 
-open Mettapedia.Algebra Tropical
+open Mettapedia.Algebra MinTropical
 
 abbrev Value := WithTop Nat
-abbrev Code := AffineSummary (Tropical Value)
+abbrev Code := AffineSummary (MinTropical Value)
 
 inductive Expr
   | state

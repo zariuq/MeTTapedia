@@ -34,7 +34,7 @@ def identityHom (A : D ⥤ Type v) : NaturalHom A A where
 
 def futureArguments (operation : NaturalHom A B) (point : D) :
     Arguments A point ⥤ Arguments B point where
-  obj argument := ⟨argument.1, operation.app argument.1.1 argument.2⟩
+  obj argument := { obj := argument.1, val := operation.app argument.1.1 argument.2 }
   map step := ⟨step.1, (operation.naturality step.1.1 _).trans
     (congrArg (operation.app _) step.2)⟩
   map_id _ := rfl
@@ -50,14 +50,14 @@ def inverseImage (operation : NaturalHom A B) (point : D) (predicate : Predicate
 def image (operation : NaturalHom A B) (point : D) (predicate : Predicate A point) :
     Predicate B point where
   holds argument := ∃ value : A.obj argument.1.1,
-    operation.app argument.1.1 value = argument.2 ∧ predicate.holds ⟨argument.1, value⟩
+    operation.app argument.1.1 value = argument.2 ∧ predicate.holds { obj := argument.1, val := value }
   closed {first second} step available := by
     obtain ⟨value, mapped, holds⟩ := available
     refine ⟨A.map step.1.1 value, ?_, ?_⟩
     · exact (operation.naturality step.1.1 value).symm.trans
         ((congrArg (B.map step.1.1) mapped).trans step.2)
-    · let earlier : Arguments A point := ⟨first.1, value⟩
-      let later : Arguments A point := ⟨second.1, A.map step.1.1 value⟩
+    · let earlier : Arguments A point := { obj := first.1, val := value }
+      let later : Arguments A point := { obj := second.1, val := A.map step.1.1 value }
       let move : earlier ⟶ later := ⟨step.1, rfl⟩
       exact predicate.closed move holds
 
@@ -113,10 +113,10 @@ theorem image_inverseImage_adjunction (operation : NaturalHom A B) (point : D)
     exact bound ((futureArguments operation point).obj argument) ⟨argument.2, rfl, holds⟩
   · intro bound argument available
     obtain ⟨value, same, holds⟩ := available
-    have result := bound ⟨argument.1, value⟩ holds
-    change second.holds ⟨argument.1, operation.app argument.1.1 value⟩ at result
+    have result := bound { obj := argument.1, val := value } holds
+    change second.holds { obj := argument.1, val := operation.app argument.1.1 value } at result
     rw [same] at result
-    rcases argument with ⟨⟨_, _⟩, _⟩
+    cases argument
     exact result
 
 theorem image_identity (point : D) (predicate : Predicate A point) :
@@ -127,7 +127,7 @@ theorem image_identity (point : D) (predicate : Predicate A point) :
   · rintro ⟨value, same, holds⟩
     change value = argument.2 at same
     cases same
-    rcases argument with ⟨⟨_, _⟩, _⟩
+    cases argument
     exact holds
   · intro holds
     exact ⟨argument.2, rfl, holds⟩

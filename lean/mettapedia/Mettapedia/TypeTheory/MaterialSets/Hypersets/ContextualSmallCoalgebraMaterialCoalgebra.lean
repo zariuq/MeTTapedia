@@ -40,21 +40,21 @@ def children (point : D) (member : ContextualSmallCoalgebraMaterialCarrier.Membe
   holds argument :=
     ∃ source : (coproduct (D := D)).obj point, observe worlds arrows point source = member ∧
       ∃ child : (coproduct (D := D)).obj argument.1.1,
-        (coproductCoalgebra.app point source).val.holds ⟨argument.1, child⟩ ∧
+        (coproductCoalgebra.app point source).val.holds { obj := argument.1, val := child } ∧
           observe worlds arrows argument.1.1 child = argument.2
   closed {first second} move available := by
     obtain ⟨source, sourceValue, child, admitted, childValue⟩ := available
     refine ⟨source, sourceValue, (coproduct (D := D)).map move.1.1 child, ?_, ?_⟩
-    · exact (coproductCoalgebra.app point source).val.closed ⟨move.1, rfl⟩ admitted
+    · exact (coproductCoalgebra.app point source).val.closed (Functor.Elements.homMk move.1 rfl) admitted
     · exact ((observation worlds arrows).naturality move.1.1 child).symm.trans
         ((congrArg ((ContextualSmallCoalgebraMaterialCarrier.family worlds arrows).map move.1.1) childValue).trans
           move.2)
 
 theorem children_observe_iff (point : D) (argument : (coproduct (D := D)).obj point)
     (future : Future.Objects point) (member : ContextualSmallCoalgebraMaterialCarrier.Members worlds arrows future.1) :
-    (children worlds arrows point (observe worlds arrows point argument)).holds ⟨future, member⟩ ↔
+    (children worlds arrows point (observe worlds arrows point argument)).holds { obj := future, val := member } ↔
       ∃ child : (coproduct (D := D)).obj future.1, observe worlds arrows future.1 child = member ∧
-        (coproductCoalgebra.app point argument).val.holds ⟨future, child⟩ := by
+        (coproductCoalgebra.app point argument).val.holds { obj := future, val := child } := by
   constructor
   · rintro ⟨other, same, child, admitted, value⟩
     have related := (observe_eq_iff worlds arrows point other argument).mp same
@@ -86,10 +86,10 @@ theorem children_covered (point : D) (member : ContextualSmallCoalgebraMaterialC
 theorem coproduct_restrict_truth {first second : D} (step : first ⟶ second)
     (argument : (coproduct (D := D)).obj first) (future : Future.Objects second)
     (child : (coproduct (D := D)).obj future.1) :
-    (coproductCoalgebra.app first argument).val.holds ⟨⟨future.1, step ≫ future.2⟩, child⟩ ↔
-      (coproductCoalgebra.app second ((coproduct (D := D)).map step argument)).val.holds ⟨future, child⟩ := by
+    (coproductCoalgebra.app first argument).val.holds { obj := ⟨future.1, step ≫ future.2⟩, val := child } ↔
+      (coproductCoalgebra.app second ((coproduct (D := D)).map step argument)).val.holds { obj := future, val := child } := by
   have same := congrArg (fun power : CoveredFuturePowerFamilies.Power (coproduct (D := D)) second =>
-    power.val.holds ⟨future, child⟩) (coproductCoalgebra.naturality step argument)
+    power.val.holds { obj := future, val := child }) (coproductCoalgebra.naturality step argument)
   exact ⟨fun admitted => same ▸ admitted, fun admitted => same.symm ▸ admitted⟩
 
 theorem children_restrict {first second : D} (step : first ⟶ second)
@@ -100,12 +100,15 @@ theorem children_restrict {first second : D} (step : first ⟶ second)
   obtain ⟨argument, rfl⟩ := observe_surjective worlds arrows first member
   rw [transport_observe]
   apply CoveredFuturePowerFamilies.Predicate.ext
-  rintro ⟨⟨target, arrow⟩, child⟩
+  intro arg
+  cases arg
+  rename_i future child
+  obtain ⟨target, arrow⟩ := future
   change ContextualSmallCoalgebraMaterialCarrier.Members worlds arrows target at child
   change (children worlds arrows first (observe worlds arrows first argument)).holds
-      ⟨⟨target, step ≫ arrow⟩, child⟩ ↔
+      { obj := ⟨target, step ≫ arrow⟩, val := child } ↔
     (children worlds arrows second
-      (observe worlds arrows second ((coproduct (D := D)).map step argument))).holds ⟨⟨target, arrow⟩, child⟩
+      (observe worlds arrows second ((coproduct (D := D)).map step argument))).holds { obj := ⟨target, arrow⟩, val := child }
   rw [children_observe_iff, children_observe_iff]
   exact exists_congr fun original => and_congr_right fun _ =>
     coproduct_restrict_truth step argument ⟨target, arrow⟩ original
@@ -122,7 +125,9 @@ theorem observation_square :
   intro point argument
   apply Subtype.ext
   apply CoveredFuturePowerFamilies.Predicate.ext
-  rintro ⟨future, member⟩
+  intro arg
+  cases arg
+  rename_i future member
   exact (children_observe_iff worlds arrows point argument future member).symm
 
 theorem separated : ContextualCoalgebraQuotient.BehaviorallySeparated (coalgebra worlds arrows) := by

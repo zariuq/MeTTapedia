@@ -160,10 +160,10 @@ theorem derivationToGoal_not_injective_on_duplicates (goal : Pattern) :
 /-- Open derivations, displayed over a context and goal, with substitution
 given by the existing proof-term binder. -/
 def derivationFamily : DisplayedFamily (goalFace definition) where
-  obj value := OpenDerivation definition value.1.unop.judgments value.2
+  obj value := OpenDerivation definition value.obj.unop.judgments value.val
   map {source target} substitution := TypeCat.ofHom fun derivation => by
-    have goalEq : source.2 = target.2 := substitution.property
-    exact goalEq ▸ derivation.bind substitution.val.unop
+    have goalEq : source.val = target.val := substitution.map_val
+    exact goalEq ▸ derivation.bind substitution.hom.unop
   map_id value := by
     apply ConcreteCategory.hom_ext
     intro derivation
@@ -171,27 +171,22 @@ def derivationFamily : DisplayedFamily (goalFace definition) where
   map_comp {source middle target} earlier later := by
     apply ConcreteCategory.hom_ext
     intro derivation
-    have earlierGoal : source.2 = middle.2 := earlier.property
-    have laterGoal : middle.2 = target.2 := later.property
-    cases source with
-    | mk sourceContext sourceGoal =>
-      cases middle with
-      | mk middleContext middleGoal =>
-        cases target with
-        | mk targetContext targetGoal =>
-          dsimp at earlierGoal laterGoal
-          subst middleGoal
-          subst targetGoal
-          exact (OpenDerivation.bind_assoc derivation
-            earlier.val.unop later.val.unop).symm
+    have earlierGoal : source.val = middle.val := earlier.map_val
+    have laterGoal : middle.val = target.val := later.map_val
+    rcases source with @⟨sourceContext, sourceGoal⟩
+    rcases middle with @⟨middleContext, middleGoal⟩
+    rcases target with @⟨targetContext, targetGoal⟩
+    dsimp at earlierGoal laterGoal
+    subst middleGoal
+    subst targetGoal
+    exact (OpenDerivation.bind_assoc derivation
+      earlier.hom.unop later.hom.unop).symm
 
 /-- An actual context substitution, seen at one fixed judgment label in
 the category of elements of the goal presheaf. -/
 def goalSubstitution {source target : ClassifyingContext definition}
     (substitution : target ⟶ source) (goal : Pattern) :=
-  CategoryOfElements.homMk
-    (⟨Opposite.op source, goal⟩ : (goalFace definition).Elements)
-    (⟨Opposite.op target, goal⟩ : (goalFace definition).Elements)
+  Functor.Elements.homMk (x := ({ obj := Opposite.op source, val := goal } : (goalFace definition).Elements)) (y := ({ obj := Opposite.op target, val := goal } : (goalFace definition).Elements))
     (Quiver.Hom.op substitution) rfl
 
 /-- The displayed action is exactly the existing proof-term substitution,
@@ -222,7 +217,7 @@ def derivationPoint (context : ClassifyingContext definition)
     (derivation : OpenDerivation definition context.judgments goal) :
     (derivationFamily definition).Elements :=
   point (derivationFamily definition)
-    ⟨Opposite.op context, goal⟩ derivation
+    { obj := Opposite.op context, val := goal } derivation
 
 /-- Different premise occurrences of one goal are distinct displayed
 evidence, although their projection has the same context and goal. -/
@@ -236,7 +231,7 @@ theorem duplicate_assumptions_displayed_distinct (goal : Pattern) :
   intro same
   exact ClassifyingContext.duplicate_assumptions_distinct definition goal
     (point_injective (derivationFamily definition)
-      ⟨Opposite.op (⟨[goal, goal]⟩ : ClassifyingContext definition), goal⟩ same)
+      { obj := Opposite.op (⟨[goal, goal]⟩ : ClassifyingContext definition), val := goal } same)
 
 #print axioms derivationFamily
 #print axioms derivationTotalFace

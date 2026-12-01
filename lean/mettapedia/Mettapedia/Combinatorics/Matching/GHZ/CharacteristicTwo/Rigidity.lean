@@ -144,9 +144,9 @@ theorem exists_torus_ne_zero [Infinite F] (w w' : Fin 3 → F) (hw : w ≠ 0) (h
   have hL : ∀ v : Fin 3 → F, v ≠ 0 → L v ≠ 0 := by
     intro v hv h
     apply hv
-    have h0 := congrArg (fun f => Polynomial.coeff f 0) h
-    have h1 := congrArg (fun f => Polynomial.coeff f 1) h
-    have h2 := congrArg (fun f => Polynomial.coeff f 2) h
+    have h0 := congrArg (fun f => f.coeff 0) h
+    have h1 := congrArg (fun f => f.coeff 1) h
+    have h2 := congrArg (fun f => f.coeff 2) h
     simp [L, Polynomial.coeff_X_pow, Polynomial.coeff_X] at h0 h1 h2
     funext i
     fin_cases i

@@ -318,7 +318,7 @@ def reachesTargetSentence (theory : Theory.{u, u, u, u})
 /-- Reachability is invariant under the revision GSLT's equation theory. -/
 def reachesTargetEquationPredicate (theory : Theory.{u, u, u, u})
     (target : theory.World) : EquationPredicate (revisionGSLT theory) where
-  val := reachesTargetSentence theory target
+  val := (· ∈ reachesTargetSentence theory target)
   property := by
     intro left right equal
     cases equal
@@ -328,8 +328,8 @@ def reachesTargetEquationPredicate (theory : Theory.{u, u, u, u})
 def reachesTargetInstitutionSentence (theory : Theory.{u, u, u, u})
     (target : theory.World) :
     predicateSentence.obj (Opposite.op (revisionSignature theory)) :=
-  descendPredicate (revisionGSLT theory)
-    (reachesTargetEquationPredicate theory target)
+  Set.ofPred (descendPredicate (revisionGSLT theory)
+    (reachesTargetEquationPredicate theory target))
 
 /-- Every existing occurrence-retaining finite route projects to truth of the
 target reachability sentence, even though its execution path is only

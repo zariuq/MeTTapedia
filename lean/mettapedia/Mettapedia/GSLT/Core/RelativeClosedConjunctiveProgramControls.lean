@@ -34,6 +34,9 @@ instance diagonal_mono : Mono diagonal := by
   change Mono (prod.lift (𝟙 true) (𝟙 true))
   infer_instance
 
+instance diagonal_mono_bool : Mono (C := LambdaTheoryStructuredControls.boolTheory.Obj) diagonal :=
+  diagonal_mono
+
 abbrev sourceTheory : ProgramReductionTheory.Theory.{0,0} where
   closed := LambdaTheoryStructuredControls.boolTheory
   program := true
@@ -46,8 +49,12 @@ def topMap : ProgramReductionTheory.Map sourceTheory sourceTheory where
   closed := LambdaTheoryStructuredControls.topMap
   program := Iso.refl true
   reduction := (Subobject.underlyingIso diagonal).inv
-  source := Subsingleton.elim _ _
-  target := Subsingleton.elim _ _
+  source := by
+    dsimp only [sourceTheory, LambdaTheoryStructuredControls.boolTheory]
+    exact Subsingleton.elim _ _
+  target := by
+    dsimp only [sourceTheory, LambdaTheoryStructuredControls.boolTheory]
+    exact Subsingleton.elim _ _
 
 def topExtension : ConjunctiveProgramTheory.Map generated generated :=
   extension sourceTheory generated (ProgramReductionTheory.Map.compose topMap (unitMap sourceTheory))

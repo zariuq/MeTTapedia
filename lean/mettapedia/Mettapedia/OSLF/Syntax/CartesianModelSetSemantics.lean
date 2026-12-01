@@ -1,4 +1,5 @@
 import Mettapedia.OSLF.Syntax.CartesianModelFiniteGeneration
+import Mathlib.CategoryTheory.Functor.KanExtension.DenseIff
 import Mathlib.CategoryTheory.Limits.Yoneda
 
 /-!

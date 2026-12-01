@@ -395,7 +395,7 @@ variable (Item)
 /-- The result observer: the list each view's program returns. -/
 def resultObserver : (machine ⟶ machine) ⥤ Discrete (ListView Item → List Item) where
   obj implementation := ⟨fun view => (run (program implementation.as) view).1.toList⟩
-  map cell := ⟨⟨funext fun view => ((cell_improves cell) view).1.symm⟩⟩
+  map cell := Discrete.eqToHom (funext fun view => ((cell_improves cell) view).1.symm)
   map_id _ := Subsingleton.elim _ _
   map_comp _ _ := Subsingleton.elim _ _
 
@@ -411,7 +411,7 @@ def workObserver : (machine ⟶ machine) ⥤ (ListView Item → Nat)ᵒᵈ where
 theorem resultObserver_inverts :
     (everyComparison (machine ⟶ machine)).IsInvertedBy (resultObserver Item) :=
   fun _ _ cell _ =>
-    ⟨⟨⟨⟨((resultObserver Item).map cell).down.down.symm⟩⟩,
+    ⟨⟨Discrete.eqToHom (Discrete.eq_of_hom ((resultObserver Item).map cell)).symm,
       Subsingleton.elim _ _, Subsingleton.elim _ _⟩⟩
 
 /-- In particular it inverts the comparison `copy ⇒ suffix`. -/

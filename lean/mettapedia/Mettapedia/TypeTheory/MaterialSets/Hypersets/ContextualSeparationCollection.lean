@@ -208,18 +208,18 @@ def projection : NatTrans (rows domain body relation).family domain.family where
     rfl
 
 theorem row_value (point : context.base.Elements) (argument : domain.family.obj point)
-    (result : body.family.obj ⟨point.1, ⟨point.2, argument⟩⟩)
-    (related : relation.holds ⟨point.1, ⟨point.2, argument⟩⟩ result) :
+    (result : body.family.obj { obj := point.obj, val := ⟨point.val, argument⟩ })
+    (related : relation.holds { obj := point.obj, val := ⟨point.val, argument⟩ } result) :
     ((rows domain body relation).model point).value ⟨argument, ⟨result, related⟩⟩ =
       HSet.kpair ((domain.model point).value argument)
-        ((body.model ⟨point.1, ⟨point.2, argument⟩⟩).value result) :=
+        ((body.model { obj := point.obj, val := ⟨point.val, argument⟩ }).value result) :=
   PowerClassContextualMaterialization.sigmaModel_value _ _ _ _ _ _
 
 theorem mem_rows (point : context.base.Elements) (value : HSet.{u}) :
     value ∈ ((rows domain body relation).model point).carrier ↔
-      ∃ argument result, relation.holds ⟨point.1, ⟨point.2, argument⟩⟩ result ∧
+      ∃ argument result, relation.holds { obj := point.obj, val := ⟨point.val, argument⟩ } result ∧
         HSet.kpair ((domain.model point).value argument)
-          ((body.model ⟨point.1, ⟨point.2, argument⟩⟩).value result) = value := by
+          ((body.model { obj := point.obj, val := ⟨point.val, argument⟩ }).value result) = value := by
   constructor
   · intro member
     let witness := ((rows domain body relation).model point).decode ⟨value, member⟩
@@ -233,7 +233,7 @@ theorem mem_rows (point : context.base.Elements) (value : HSet.{u}) :
 /-- Logical totality proves coverage of the actual row projection. It does
 not choose a right inverse or a coherent natural section. -/
 theorem projection_surjective (point : context.base.Elements)
-    (covers : ∀ argument, ∃ result, relation.holds ⟨point.1, ⟨point.2, argument⟩⟩ result) :
+    (covers : ∀ argument, ∃ result, relation.holds { obj := point.obj, val := ⟨point.val, argument⟩ } result) :
     Function.Surjective ((projection domain body relation).app point) := by
   intro argument
   obtain ⟨result, related⟩ := covers argument
@@ -241,7 +241,7 @@ theorem projection_surjective (point : context.base.Elements)
 
 theorem projection_total_iff (point : context.base.Elements) :
     Function.Surjective ((projection domain body relation).app point) ↔
-      ∀ argument, ∃ result, relation.holds ⟨point.1, ⟨point.2, argument⟩⟩ result := by
+      ∀ argument, ∃ result, relation.holds { obj := point.obj, val := ⟨point.val, argument⟩ } result := by
   constructor
   · intro covers argument
     obtain ⟨witness, same⟩ := covers argument

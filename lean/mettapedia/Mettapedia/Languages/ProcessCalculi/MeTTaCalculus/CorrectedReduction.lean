@@ -685,7 +685,7 @@ theorem idxOf_map_of_injOn {α β : Type} [DecidableEq α] [DecidableEq β] (g :
         rw [List.map_cons, List.idxOf_cons, List.idxOf_cons]
         have b1 : (g a == g v) = false := by simpa using different
         have b2 : (a == v) = false := by simpa using same
-        rw [b1, b2]; simp only [cond_false]
+        rw [b1, b2]; simp only [ite_false, Bool.false_eq_true]
         exact congrArg Nat.succ (ih (fun x hx y hy =>
           inj x (List.mem_cons_of_mem _ hx) y (List.mem_cons_of_mem _ hy)) later)
 

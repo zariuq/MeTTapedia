@@ -163,8 +163,8 @@ def sectionEquiv : RaisedSection domain body point ≃
 private def uliftEquiv {A B : Type u} (comparison : A ≃ B) : ULift.{u + 1, u} A ≃ ULift.{u + 1, u} B where
   toFun term := ULift.up (comparison term.down)
   invFun term := ULift.up (comparison.symm term.down)
-  left_inv term := ULift.ext _ _ (comparison.symm_apply_apply term.down)
-  right_inv term := ULift.ext _ _ (comparison.apply_symm_apply term.down)
+  left_inv term := ULift.ext (comparison.symm_apply_apply term.down)
+  right_inv term := ULift.ext (comparison.apply_symm_apply term.down)
 
 /-- The upper product is independently constructed by range and compatible
 row separation, with its own unrestricted-function decoder. -/
@@ -207,7 +207,7 @@ variable (domain : MaterialFamily context) (body : MaterialFamily domain.extensi
 
 private def sigmaEquiv :
     (Σ first : ULift.{u + 1, u} (domain.family.obj point),
-      ULift.{u + 1, u} (body.family.obj ⟨point.1, ⟨point.2, first.down⟩⟩)) ≃
+      ULift.{u + 1, u} (body.family.obj { obj := point.obj, val := ⟨point.val, first.down⟩ })) ≃
         ULift.{u + 1, u} ((domain.sigma body).family.obj point) where
   toFun term := ULift.up ⟨term.1.down, term.2.down⟩
   invFun term := ⟨ULift.up term.down.1, ULift.up term.down.2⟩
@@ -217,7 +217,7 @@ private def sigmaEquiv :
 def sigmaModel : PresentedType (ULift.{u + 1, u} ((domain.sigma body).family.obj point)) :=
   PresentedType.relabel
     (PresentedType.sum (model domain point)
-      (fun first => model body ⟨point.1, ⟨point.2, first.down⟩⟩))
+      (fun first => model body { obj := point.obj, val := ⟨point.val, first.down⟩ }))
     (sigmaEquiv domain body point)
 
 theorem sigmaModel_value (term : ULift.{u + 1, u} ((domain.sigma body).family.obj point)) :
@@ -225,13 +225,13 @@ theorem sigmaModel_value (term : ULift.{u + 1, u} ((domain.sigma body).family.ob
   unfold sigmaModel
   rw [PresentedType.relabel_value, PresentedType.sum_value]
   change HSet.kpair (HSet.lift ((domain.model point).value term.down.1))
-    (HSet.lift ((body.model ⟨point.1, ⟨point.2, term.down.1⟩⟩).value term.down.2)) =
+    (HSet.lift ((body.model { obj := point.obj, val := ⟨point.val, term.down.1⟩ }).value term.down.2)) =
       HSet.lift ((PresentedType.sum (domain.model point)
-        (fun first => body.model ⟨point.1, ⟨point.2, first⟩⟩)).value term.down)
+        (fun first => body.model { obj := point.obj, val := ⟨point.val, first⟩ })).value term.down)
   exact (HSet.lift_kpair ((domain.model point).value term.down.1)
-    ((body.model ⟨point.1, ⟨point.2, term.down.1⟩⟩).value term.down.2)).symm.trans
+    ((body.model { obj := point.obj, val := ⟨point.val, term.down.1⟩ }).value term.down.2)).symm.trans
     (congrArg HSet.lift (PresentedType.sum_value (domain.model point)
-      (fun first => body.model ⟨point.1, ⟨point.2, first⟩⟩) term.down)).symm
+      (fun first => body.model { obj := point.obj, val := ⟨point.val, first⟩ }) term.down)).symm
 
 theorem sigmaModel_carrier :
     (sigmaModel domain body point).carrier = HSet.lift ((domain.sigma body).model point).carrier :=
@@ -333,7 +333,9 @@ theorem future_functions_differ :
     (HSet.lift_injective (first.symm.trans (same.trans second)))
 
 def currentIndex (argument : input.family.obj old) :
-    PowerClassContextualMaterialization.FutureArguments input.family old := ⟨⟨old, 𝟙 old⟩, argument⟩
+    PowerClassContextualMaterialization.FutureArguments input.family old :=
+  @Functor.Elements.mk _ (PowerClassPresheafBaseChange.Future.category old)
+    (PowerClassPresheafBaseChange.Future.domain input.family old) ⟨old, 𝟙 old⟩ argument
 
 def currentEvaluation (function : ULift.{1, 0} ((input.pi body arrows).family.obj old)) :
     input.family.obj old → HSet.{1} :=

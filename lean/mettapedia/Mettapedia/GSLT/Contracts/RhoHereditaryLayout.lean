@@ -150,7 +150,7 @@ private theorem transported_at {fuel : Nat} {source arranged target : Pattern}
     (layout : Same source arranged) (step : RhoStepAt fuel source target) :
     ∃ result, RhoStep arranged result ∧ form target = form result := by
   induction fuel using Nat.strong_induction_on generalizing source arranged target with
-  | h fuel ih =>
+  | ind fuel ih =>
     obtain ⟨pieces, rest, rfl⟩ := rhoStepAt_source_bag step
     cases layout with
     | collection _ _ aligned =>

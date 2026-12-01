@@ -56,7 +56,7 @@ theorem jointExtentCount_eq_ncard (I : Interpretation Carrier Obj Attr) (a b : C
   classical
   unfold jointExtentCount
   rw [← Nat.card_eq_fintype_card]
-  exact Nat.card_coe_set_eq _
+  exact Nat.card_coe_set_eq ((I.meaning a).extent ∩ (I.meaning b).extent)
 
 /-- **Bridge (#1):** the new pure extensional strength agrees exactly with the existing
 Chapter-12 extensional inheritance probability. The two frameworks compute the same

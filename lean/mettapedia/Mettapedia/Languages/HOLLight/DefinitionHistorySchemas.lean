@@ -473,7 +473,7 @@ private theorem translated_mono {first second : HOL.ClosedTheorySet Symbol}
     TranslatedProvable second sequent := by
   obtain ⟨formula, translation, derivation⟩ := proof
   exact ⟨formula, translation, HOL.ClosedTheorySet.provable_mono
-    (fun member => member.elim (fun earlier => Or.inl (subset earlier)) Or.inr) derivation⟩
+    (fun member => Set.union_subset_union_left _ subset member) derivation⟩
 
 /-- Each actual retained finite row is proved from the universal background.
 Earlier rows retain their exact identity; pointwise type rows are obtained by

@@ -112,21 +112,22 @@ def restrict {K : Type h} [Category.{u} K] (change : K ⥤ E) (family : E ⥤ Ty
   map_comp first second := by rw [change.map_comp, family.map_comp]
 
 def over (domain : E ⥤ Type w) (family : E ⥤ Type h) : domain.Elements ⥤ Type h :=
-  restrict (CategoryOfElements.π domain) family
+  restrict (Functor.Elements.π domain) family
 
 def overHom (domain : E ⥤ Type w) {first : E ⥤ Type h} {second : E ⥤ Type k}
     (operation : Hom first second) : Hom (over domain first) (over domain second) where
-  app point := operation.app point.1
-  naturality step value := operation.naturality step.val value
+  app point := operation.app point.obj
+  naturality step value := operation.naturality step.hom value
 
 variable (domain : E ⥤ Type w) (body : domain.Elements ⥤ Type z)
 
 def argumentMap {first second : E} (step : first ⟶ second) (argument : domain.obj first) :
     domain.elementsMk first argument ⟶ domain.elementsMk second (domain.map step argument) :=
-  CategoryOfElements.homMk _ _ step rfl
+  { hom := step, map_val := rfl }
 
 structure DependentSection (point : E) where
-  app : ∀ future, (point ⟶ future) → (argument : domain.obj future) → body.obj ⟨future, argument⟩
+  app : ∀ future, (point ⟶ future) → (argument : domain.obj future) →
+    body.obj (domain.elementsMk future argument)
   naturality : ∀ {first second} (step : first ⟶ second) (arrival : point ⟶ first)
       (argument : domain.obj first),
     body.map (argumentMap domain step argument) (app first arrival argument) =
@@ -198,7 +199,8 @@ variable {domain body}
 def curry {parameters : E ⥤ Type h} (operation : Hom (over domain parameters) body) :
     Hom parameters (dependentFunctions domain body) where
   app point parameter :=
-    { app future arrival argument := operation.app ⟨future, argument⟩ (parameters.map arrival parameter)
+    { app future arrival argument :=
+        operation.app (domain.elementsMk future argument) (parameters.map arrival parameter)
       naturality later arrival argument := by
         rw [parameters.map_comp_apply]
         exact operation.naturality (argumentMap domain later argument)
@@ -206,36 +208,40 @@ def curry {parameters : E ⥤ Type h} (operation : Hom (over domain parameters) 
   naturality step parameter := by
     apply DependentSection.ext
     intro future arrival argument
-    change operation.app ⟨future, argument⟩ (parameters.map (step ≫ arrival) parameter) =
-      operation.app ⟨future, argument⟩ (parameters.map arrival (parameters.map step parameter))
+    change operation.app (domain.elementsMk future argument) (parameters.map (step ≫ arrival) parameter) =
+      operation.app (domain.elementsMk future argument) (parameters.map arrival (parameters.map step parameter))
     rw [parameters.map_comp_apply]
 
 def uncurry {parameters : E ⥤ Type h} (operation : Hom parameters (dependentFunctions domain body)) :
     Hom (over domain parameters) body where
-  app point parameter := (operation.app point.1 parameter).app point.1 (𝟙 point.1) point.2
+  app point parameter := (operation.app point.obj parameter).app point.obj (𝟙 point.obj) point.val
   naturality {first second} step parameter := by
-    rcases first with ⟨first, argument⟩
-    rcases second with ⟨second, nextArgument⟩
-    rcases step with ⟨step, saved⟩
-    change first ⟶ second at step
-    change domain.map step argument = nextArgument at saved
-    subst nextArgument
-    change body.map (argumentMap domain step argument)
-        ((operation.app first parameter).app first (𝟙 first) argument) =
-      (operation.app second (parameters.map step parameter)).app second (𝟙 second)
-        (domain.map step argument)
-    rw [← operation.naturality step parameter]
-    change _ = (operation.app first parameter).app second (step ≫ 𝟙 second) (domain.map step argument)
-    rw [Category.comp_id]
-    have natural := (operation.app first parameter).naturality step (𝟙 first) argument
-    rw [Category.id_comp] at natural
-    exact natural
+    cases first with
+    | @mk first argument =>
+      cases second with
+      | @mk second nextArgument =>
+        rcases step with ⟨step, saved⟩
+        change first ⟶ second at step
+        change domain.map step argument = nextArgument at saved
+        subst nextArgument
+        change body.map (argumentMap domain step argument)
+            ((operation.app first parameter).app first (𝟙 first) argument) =
+          (operation.app second (parameters.map step parameter)).app second (𝟙 second)
+            (domain.map step argument)
+        rw [← operation.naturality step parameter]
+        change _ = (operation.app first parameter).app second (step ≫ 𝟙 second) (domain.map step argument)
+        rw [Category.comp_id]
+        have natural := (operation.app first parameter).naturality step (𝟙 first) argument
+        rw [Category.id_comp] at natural
+        exact natural
 
 theorem uncurry_curry {parameters : E ⥤ Type h} (operation : Hom (over domain parameters) body) :
     uncurry (curry operation) = operation := by
   apply Hom.ext
-  rintro ⟨point, argument⟩ parameter
-  exact congrArg (operation.app ⟨point, argument⟩) (parameters.map_id_apply point parameter)
+  intro x parameter
+  cases x with
+  | @mk point argument =>
+    exact congrArg (operation.app (domain.elementsMk point argument)) (parameters.map_id_apply point parameter)
 
 theorem curry_uncurry {parameters : E ⥤ Type h}
     (operation : Hom parameters (dependentFunctions domain body)) : curry (uncurry operation) = operation := by
@@ -279,7 +285,8 @@ theorem transpose_unique {parameters : E ⥤ Type h}
 def mapBody {other : domain.Elements ⥤ Type h} (operation : Hom body other) :
     Hom (dependentFunctions domain body) (dependentFunctions domain other) where
   app _ term :=
-    { app future arrival argument := operation.app ⟨future, argument⟩ (term.app future arrival argument)
+    { app future arrival argument :=
+        operation.app (domain.elementsMk future argument) (term.app future arrival argument)
       naturality step arrival argument :=
         (operation.naturality (argumentMap domain step argument) (term.app _ arrival argument)).trans
           (congrArg (operation.app _) (term.naturality step arrival argument)) }
@@ -295,7 +302,8 @@ theorem curry_natural_left {parameters : E ⥤ Type h} {other : E ⥤ Type k}
   intro point parameter
   apply DependentSection.ext
   intro future arrival argument
-  exact congrArg (operation.app ⟨future, argument⟩) (earlier.naturality arrival parameter).symm
+  exact congrArg (operation.app (domain.elementsMk future argument))
+    (earlier.naturality arrival parameter).symm
 
 theorem curry_natural_right {parameters : E ⥤ Type h} {other : domain.Elements ⥤ Type k}
     (operation : Hom (over domain parameters) body) (later : Hom body other) :

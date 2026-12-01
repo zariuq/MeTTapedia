@@ -95,7 +95,7 @@ abbrev Accepted (L : ModalLogic) (count : ℕ) (φ : ModalFormula) : Prop :=
 /-- **MM0 accepts exactly the theorems of the Hilbert system.** -/
 theorem accepted_iff_hilbert (L : ModalLogic) {count : ℕ} {φ : ModalFormula}
     (below : AtomsBelow count φ) :
-    Accepted L count φ ↔ Hilbert.WithRE (axioms L.extra) φ := by
+    Accepted L count φ ↔ φ ∈ Hilbert.WithRE (axioms L.extra) := by
   obtain ⟨sameLanguage, -, sameRules⟩ := L.presentation_retains
   have transported := Presentation.derivability_iff_of_equationFree
     (presentation := L.presentation) (by rw [sameLanguage]; rfl)

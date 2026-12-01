@@ -48,7 +48,7 @@ variable (algebra : Algebra operational)
 noncomputable def image {P : Wᵒᵖ ⥤ Type u} (declaration : D.Former)
     (arguments : ∀ position, P ⟶ Carrier.presheaf operational (D.input declaration position)) :
     Subfunctor (FunctorToTypes.prod (operational (D.output declaration)) P) where
-  obj world := fun pair => ∃ values : (operands operational declaration).obj world,
+  obj world := Set.ofPred fun pair => ∃ values : (operands operational declaration).obj world,
     (∀ position, Code.Member (.operational (values position)) ((arguments position).app world pair.2)) ∧
       (algebra.operation declaration).app world values = pair.1
   map arrow pair := by

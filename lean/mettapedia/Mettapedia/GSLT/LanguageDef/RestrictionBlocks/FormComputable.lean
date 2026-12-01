@@ -528,7 +528,9 @@ theorem lexLe_codeComputable : CodeComputable₂ Mettapedia.OSLF.MeTTaIL.Pattern
       ((Primrec.ofNat (List ℕ)).to_comp.comp (Primrec.fst.to_comp.comp Primrec.unpair.to_comp))
       ((Primrec.ofNat (List ℕ)).to_comp.comp (Primrec.snd.to_comp.comp Primrec.unpair.to_comp)))
       (Computable.const 1) (Computable.const 0),
-    fun pair => by simp [code_pair, ofNat_code_list]; rfl⟩
+    fun pair => by
+      simp [code_pair, ofNat_code_list]
+      cases Mettapedia.OSLF.MeTTaIL.PatternLexOrder.lexLe pair.1 pair.2 <;> rfl⟩
 
 theorem least_eq (candidates : List (List Pattern)) :
     least candidates = candidates.tail.foldl

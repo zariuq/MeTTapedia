@@ -178,7 +178,7 @@ def coalgebra : NaturalHom (states V) (CoveredFuturePowerFamilies.family (states
 
 theorem coalgebra_holds {point target : World} (state : Placed V point) (arrow : point ⟶ target)
     (child : Placed V target) :
-    ((coalgebra G code).app point state).val.holds ⟨⟨target, arrow⟩, child⟩ ↔
+    ((coalgebra G code).app point state).val.holds { obj := ⟨target, arrow⟩, val := child } ↔
       Emits G code state arrow child :=
   Iff.rfl
 

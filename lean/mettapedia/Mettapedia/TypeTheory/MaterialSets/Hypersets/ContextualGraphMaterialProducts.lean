@@ -39,7 +39,7 @@ def argumentTarget : NaturalHom (total (arguments domain body)) (total domain.na
 
 def evaluated (point : base.Elements) (function : (nativeProduct domain body).obj point)
     (argument : domain.native.obj point) :
-    body.native.obj ((flatten domain.native).obj ⟨point, argument⟩) :=
+    body.native.obj ((flatten domain.native).obj { obj := point, val := argument }) :=
   ContextualSmallFamilyTypeFormers.evaluateValue domain.native (indexedBody domain.native body.native)
     point function argument
 
@@ -55,17 +55,16 @@ theorem evaluated_natural {first second : base.Elements} (step : first ⟶ secon
 
 def resultTarget : NaturalHom (total (arguments domain body)) (total body.native) where
   app point receipt :=
-    ⟨⟨receipt.1.1, receipt.2⟩, evaluated domain body ⟨point, receipt.1.1⟩ receipt.1.2 receipt.2⟩
+    ⟨⟨receipt.1.1, receipt.2⟩, evaluated domain body { obj := point, val := receipt.1.1 } receipt.1.2 receipt.2⟩
   naturality {first second} arrival receipt := by
-    let step := CategoryOfElements.homMk (F := base) ⟨first, receipt.1.1⟩
-      ⟨second, base.map arrival receipt.1.1⟩ arrival rfl
+    let step := Functor.Elements.homMk (F := base) (x := { obj := first, val := receipt.1.1 }) (y := { obj := second, val := base.map arrival receipt.1.1 }) arrival rfl
     change (⟨⟨base.map arrival receipt.1.1, domain.native.map step receipt.2⟩,
       body.native.map ((flatten domain.native).map
         (ContextualSmallFamilyTypeFormers.argumentStep domain.native step receipt.2))
-        (evaluated domain body ⟨first, receipt.1.1⟩ receipt.1.2 receipt.2)⟩ :
+        (evaluated domain body { obj := first, val := receipt.1.1 } receipt.1.2 receipt.2)⟩ :
         (total body.native).obj second) =
       ⟨⟨base.map arrival receipt.1.1, domain.native.map step receipt.2⟩,
-        evaluated domain body ⟨second, base.map arrival receipt.1.1⟩
+        evaluated domain body { obj := second, val := base.map arrival receipt.1.1 }
           ((nativeProduct domain body).map step receipt.1.2) (domain.native.map step receipt.2)⟩
     exact congrArg (fun value =>
       (⟨⟨base.map arrival receipt.1.1, domain.native.map step receipt.2⟩, value⟩ :
@@ -101,35 +100,35 @@ theorem application_value (point : base.Elements) (function : (nativeProduct dom
     (argument : domain.native.obj point) :
     (applicationReading domain body).app point.1 ⟨⟨point.2, function⟩, argument⟩ =
       ContextualGraphOrderedPairs.orderedPair (termValue domain point argument)
-        (termValue body ((flatten domain.native).obj ⟨point, argument⟩)
+        (termValue body ((flatten domain.native).obj { obj := point, val := argument })
           (evaluated domain body point function argument)) := rfl
 
 def applicationMember (point : base.Elements) (function : (nativeProduct domain body).obj point)
     (argument : domain.native.obj point) :
     Member (ContextualGraphOrderedPairs.orderedPair (termValue domain point argument)
-      (termValue body ((flatten domain.native).obj ⟨point, argument⟩)
+      (termValue body ((flatten domain.native).obj { obj := point, val := argument })
         (evaluated domain body point function argument))) (productElement domain body point function) :=
   ContextualGraphFamilyBodyComparison.memberIntro (arguments domain body) (applicationReading domain body)
-    ⟨point.1, ⟨point.2, function⟩⟩ _ argument (Equal.refl _)
+    { obj := point.1, val := ⟨point.2, function⟩ } _ argument (Equal.refl _)
 
 def applicationDecode (point : base.Elements) (function : (nativeProduct domain body).obj point)
     (element : Value D point.1) (membership : Member element (productElement domain body point function)) :
     Σ argument : domain.native.obj point,
       Equal element (ContextualGraphOrderedPairs.orderedPair (termValue domain point argument)
-        (termValue body ((flatten domain.native).obj ⟨point, argument⟩)
+        (termValue body ((flatten domain.native).obj { obj := point, val := argument })
           (evaluated domain body point function argument))) :=
   ContextualGraphFamilyBodyComparison.memberDecode (arguments domain body) (applicationReading domain body)
-    ⟨point.1, ⟨point.2, function⟩⟩ element membership
+    { obj := point.1, val := ⟨point.2, function⟩ } element membership
 
 def futurePoint (point : base.Elements) (future : ContextualGraphRealizers.Future point.1) : base.Elements :=
-  ⟨future.1, base.map future.2 point.2⟩
+  { obj := future.1, val := base.map future.2 point.2 }
 
 def futureStep (point : base.Elements) (future : ContextualGraphRealizers.Future point.1) :
-    point ⟶ futurePoint point future := CategoryOfElements.homMk _ _ future.2 rfl
+    point ⟶ futurePoint point future := Functor.Elements.homMk future.2 rfl
 
 def resultValue (point : base.Elements) (function : (nativeProduct domain body).obj point)
     (argument : domain.native.obj point) : Value D point.1 :=
-  termValue body ((flatten domain.native).obj ⟨point, argument⟩)
+  termValue body ((flatten domain.native).obj { obj := point, val := argument })
     (evaluated domain body point function argument)
 
 /-- Every future application is matched by an actual argument receipt,

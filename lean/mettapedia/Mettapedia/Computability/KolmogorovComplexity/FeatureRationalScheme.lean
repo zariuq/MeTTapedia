@@ -88,7 +88,7 @@ theorem exists_rational_scheme (U : ConditionalAlgorithm) (universal : IsUnivers
       ∃ features final, RationalScheme U numerator denominator cutoff input features final := by
     intro size
     induction size using Nat.strong_induction_on with
-    | h size ih =>
+    | ind size ih =>
         intro input length
         by_cases small : input.length ≤ cutoff
         · exact ⟨[], input, .stop_small input small⟩

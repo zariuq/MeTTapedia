@@ -44,7 +44,6 @@ def predicateModel (carrier : Signature ⥤ Type uCarrier) :
     apply CategoryTheory.Discrete.ext
     ext element
     simp
-    rfl
   map_comp first second := by
     apply CategoryTheory.Cat.ext
     apply CategoryTheory.Discrete.functor_ext
@@ -52,7 +51,6 @@ def predicateModel (carrier : Signature ⥤ Type uCarrier) :
     apply CategoryTheory.Discrete.ext
     ext element
     simp
-    rfl
 
 /-- Satisfaction in the predicate model is membership in the selected
 predicate. -/

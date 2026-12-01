@@ -161,7 +161,7 @@ structure Value where
 inductive Error where
   | unknownName (name : String)
   | unknownTheory (path : Path)
-  | arity (theory : String) (expected given : Nat)
+  | arity (theory : String) (expected «given» : Nat)
   | notInstance (theory param : String) (expected : String)
   | collision (witness : Option (Item × Item))
   | replaceMissing (label : String)

@@ -30,7 +30,7 @@ def number (point : (objects C).Elements) : Nat := point.2
 def bounded : DisplayedFamily (objects C) where
   obj point := Fin (number C point + 1)
   map arrow := TypeCat.ofHom fun value =>
-    cast (congrArg (fun n : Nat => Fin (n + 1)) arrow.property) value
+    cast (congrArg (fun n : Nat => Fin (n + 1)) arrow.map_val) value
   map_id point := by ext value; rfl
   map_comp first second := by
     apply ConcreteCategory.hom_ext
@@ -62,7 +62,7 @@ def inputSection : (family (objects C) (constants C) (predicates C) input).secti
     exact ⟨point.2.2, Nat.lt_succ_self _⟩
   property := by
     intro source target arrow
-    have numbersAgree : source.2.2 = target.2.2 := congrArg Sigma.snd arrow.property
+    have numbersAgree : source.2.2 = target.2.2 := congrArg Sigma.snd arrow.map_val
     change cast _ (⟨source.2.2, Nat.lt_succ_self _⟩ : Fin (inputValue C source + 1)) =
       (⟨target.2.2, Nat.lt_succ_self _⟩ : Fin (inputValue C target + 1))
     exact maximal_cast numbersAgree
@@ -75,7 +75,7 @@ noncomputable def declarations : ∀ {n : Nat} {formula : Formula Nat PUnit n},
         (ObjectSubstitution.instantiate (.constant n)))
           (family (objects C) (constants C) (predicates C) input) (inputSection C)
 
-def point (world : Cᵒᵖ) : (context (objects C) 0).Elements := ⟨world, PUnit.unit⟩
+def point (world : Cᵒᵖ) : (context (objects C) 0).Elements := { obj := world, val := PUnit.unit }
 
 abbrev identityProof : Proof Primitive 0 (.pi input) := .lam (.declaration .boundedInput)
 

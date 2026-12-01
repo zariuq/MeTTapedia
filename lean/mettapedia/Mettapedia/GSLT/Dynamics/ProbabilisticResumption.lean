@@ -272,7 +272,6 @@ theorem pending_mass_is_retained :
   simp only [law_map_apply]
   norm_num [contributions, unequalDepth, WeightedResumption.sequence, completed,
     Option.some_ne_none]
-  simp only [reduceCtorEq, if_false, zero_add]
   have arithmetic : (4 : ℝ≥0)⁻¹ + 4⁻¹ = 2⁻¹ := by norm_num
   have lifted := congrArg (fun value : ℝ≥0 => (value : ℝ≥0∞)) arithmetic
   simpa only [ENNReal.coe_add, ENNReal.coe_inv (by norm_num : (4 : ℝ≥0) ≠ 0),

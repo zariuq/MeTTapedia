@@ -1,4 +1,5 @@
 import Mettapedia.Languages.MeTTa.HE.EvalSpec
+import Batteries.Tactic.OpenPrivate
 import Mettapedia.Languages.MeTTa.HE.SmallStepMaster
 import Mettapedia.Languages.MeTTa.HE.BindingComposition
 

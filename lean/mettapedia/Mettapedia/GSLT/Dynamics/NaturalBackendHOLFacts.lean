@@ -101,7 +101,7 @@ theorem fast_branch_host_exact (number : Nat)
     ∃ word, successorBackend.compile () number = .inl word ∧
       observeBackend (.inl word) = ⟨number + 1⟩ := by
   obtain ⟨word, compiled, decoded⟩ := successorBackend_uses_word number fits
-  exact ⟨word, compiled, ULift.ext _ _ decoded⟩
+  exact ⟨word, compiled, ULift.ext decoded⟩
 
 /-- Outside the word range the retained unbounded fallback supplies the exact
 same selected observation. -/

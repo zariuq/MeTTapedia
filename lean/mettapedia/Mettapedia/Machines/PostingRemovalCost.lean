@@ -174,8 +174,7 @@ theorem eagerRemove_nodup (l : List Nat) (x : Nat) (h : l.Nodup) :
     (eagerRemove l x).1 = l.filter (· ≠ x) := by
   simp only [eagerRemove]
   rw [h.erase_eq_filter]
-  congr 1; funext y
-  by_cases hyx : y = x <;> simp [hyx]
+  exact List.filter_congr fun y _ => by by_cases hy : y = x <;> simp [hy]
 
 /-- The posting read through its marks is the one eager removal leaves. -/
 theorem lazy_reads_eager (xs : List Nat) :

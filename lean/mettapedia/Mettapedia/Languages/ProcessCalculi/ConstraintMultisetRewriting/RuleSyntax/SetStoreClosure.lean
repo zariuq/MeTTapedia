@@ -135,7 +135,7 @@ theorem exists_terminal (rules : I → Instance G) (carrier : Finset G)
       ∃ after, Relation.ReflTransGen (Step rules) rows after ∧ Terminal rules after := by
     intro n
     induction n using Nat.strong_induction_on with
-    | h n ih =>
+    | ind n ih =>
       intro rows measure subset
       by_cases terminal : Terminal rules rows
       · exact ⟨rows, .refl, terminal⟩

@@ -230,11 +230,8 @@ noncomputable def higherOrderCylinderPrefixMeasure
           MarkovDeFinettiSequenceKernel.markovSequenceMeasure_isProbability
             (k := Fintype.card (Context k m))
             (θ := toMarkovParam (k := k) (m := m) θ)
-        exact Measure.isProbabilityMeasure_map
-          (MarkovDeFinettiHigherOrder.measurable_decodeContextSeq (k := k) (m := m)).aemeasurable
-      exact Measure.isProbabilityMeasure_map
-        (MarkovDeFinettiHigherOrder.measurable_symbolSequenceOfContextTrajectory
-          (k := k) (m := m)).aemeasurable
+        exact inferInstance
+      exact inferInstance
     rw [show MarkovDeFinettiRecurrence.cylinder (k := k) [] = Set.univ by
       ext ω
       simp [MarkovDeFinettiRecurrence.cylinder]]
@@ -325,8 +322,7 @@ noncomputable def finiteHigherOrderEncodedMixingLaw
   let μ : ProbabilityMeasure (Fin n) := ⟨p.toMeasure, PMF.toMeasure.isProbabilityMeasure _⟩
   let g : Fin n → MarkovParam (HigherOrderContextCard k m) :=
     fun i => toMarkovParam (k := k) (m := m) (Θ i)
-  let hg : Measurable g := measurable_of_finite g
-  μ.map hg.aemeasurable
+  μ.map g
 
 /-- The long-word weight of the encoded finite discrete mixture is exactly the
 weighted sum of the component higher-order long-word probabilities. -/

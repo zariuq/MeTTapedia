@@ -323,7 +323,7 @@ theorem pathProductStrength_mem_unit
   constructor
   · exact Finset.prod_nonneg (fun i _ => (links i).strength_mem_unit.1)
   · have hle : (∏ i, (links i).strength) ≤ ∏ _i : Fin (n + 1), (1 : ℝ) := by
-      exact Finset.prod_le_prod
+      exact Finset.prod_le_prod₀
         (fun i _ => (links i).strength_mem_unit.1)
         (fun i _ => (links i).strength_mem_unit.2)
     simpa using hle
@@ -469,7 +469,7 @@ theorem pathConfidenceProduct_mem_unit
   constructor
   · exact Finset.prod_nonneg (fun i _ => (links i).confidence_mem_unit.1)
   · have hle : (∏ i, (links i).confidence) ≤ ∏ _i : Fin (n + 1), (1 : ℝ) := by
-      exact Finset.prod_le_prod
+      exact Finset.prod_le_prod₀
         (fun i _ => (links i).confidence_mem_unit.1)
         (fun i _ => (links i).confidence_mem_unit.2)
     simpa using hle
@@ -485,7 +485,7 @@ theorem pathConfidenceProduct_le_link_confidence
     have hle :
         (∏ x ∈ Finset.univ.erase i, (links x).confidence) ≤
           ∏ _x ∈ Finset.univ.erase i, (1 : ℝ) := by
-      exact Finset.prod_le_prod
+      exact Finset.prod_le_prod₀
         (fun j _ => (links j).confidence_mem_unit.1)
         (fun j _ => (links j).confidence_mem_unit.2)
     simpa using hle

@@ -214,7 +214,7 @@ def natPeano : PeanoStructure.{max 1 w} where
   succ n := ⟨n.down + 1⟩
   succ_inj := by
     intro m n h
-    exact ULift.ext _ _ (Nat.succ_injective (congrArg ULift.down h))
+    exact ULift.ext (Nat.succ_injective (congrArg ULift.down h))
   succ_ne_zero := by
     intro n h
     exact Nat.succ_ne_zero n.down (congrArg ULift.down h)
@@ -302,7 +302,7 @@ theorem optionModel_succInjective : optionModel.models (succInjective PeanoConst
   rw [models_succInjective]
   rintro ⟨x⟩ ⟨y⟩ h
   have h' : x.map Nat.succ = y.map Nat.succ := congrArg ULift.down h
-  exact ULift.ext _ _ (Option.map_injective Nat.succ_injective h')
+  exact ULift.ext (Option.map_injective Nat.succ_injective h')
 
 theorem optionModel_not_induction :
     ¬ optionModel.models (induction PeanoConst.zero PeanoConst.succ) := by

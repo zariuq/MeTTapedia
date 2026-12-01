@@ -1,6 +1,6 @@
 import Mettapedia.GSLT.Core.ObservedBisimulation
 import Mathlib.Data.Set.Finite.Basic
-import Mathlib.Logic.Basic
+import Mathlib.Basic.Logic.Basic
 
 /-!
 # Hennessy–Milner adequacy over the equation quotient

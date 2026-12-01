@@ -171,7 +171,7 @@ theorem pack_first {n : Nat} (scope : Scope Constant Predicate n)
     (point : (context D constants predicates (scope.pair body)).Elements) :
     ((pairIso D constants predicates scope body).inv.app point.1 point.2).1 = point.2.1.1 := by
   exact totalCast_first _ _ (legacy_sigma D constants predicates scope body).symm
-    ⟨point.1, point.2.1.1⟩ ⟨point.2.1.2, point.2.2⟩
+    ((context D constants predicates scope).elementsMk point.obj point.val.1.1) ⟨point.2.1.2, point.2.2⟩
 
 set_option backward.isDefEq.respectTransparency false in
 theorem pack_pair {n : Nat} (scope : Scope Constant Predicate n)
@@ -180,9 +180,10 @@ theorem pack_pair {n : Nat} (scope : Scope Constant Predicate n)
     HEq ((pairIso D constants predicates scope body).inv.app point.1 point.2).2
       (⟨point.2.1.2, point.2.2⟩ :
         (sigmaDisplayed (ObjectInterpretation.objectFamily D (context D constants predicates scope))
-          (legacyFamily D constants predicates (.object scope) body)).obj ⟨point.1, point.2.1.1⟩) := by
+          (legacyFamily D constants predicates (.object scope) body)).obj
+            ((context D constants predicates scope).elementsMk point.obj point.val.1.1)) := by
   exact totalCast_witness _ _ (legacy_sigma D constants predicates scope body).symm
-    ⟨point.1, point.2.1.1⟩ ⟨point.2.1.2, point.2.2⟩
+    ((context D constants predicates scope).elementsMk point.obj point.val.1.1) ⟨point.2.1.2, point.2.2⟩
 
 noncomputable def substitution : {n m : Nat} → {source : Scope Constant Predicate n} →
     {target : Scope Constant Predicate m} → ContextSubstitution Declaration source target →

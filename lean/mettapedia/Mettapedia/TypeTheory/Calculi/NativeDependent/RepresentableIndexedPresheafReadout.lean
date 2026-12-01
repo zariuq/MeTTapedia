@@ -37,7 +37,7 @@ def argument {source target : Wᵒᵖ ⥤ Type u} (observation : source ⟶ targ
 abbrev NativeFibre {source target : Wᵒᵖ ⥤ Type u} (observation : source ⟶ target)
     (world : W) (value : target.obj (op world)) :=
   (fibreMeaning (indexed observation)).decoded.obj
-    ⟨op (worldObject world), argument observation world value⟩
+    { obj := op (worldObject world), val := argument observation world value }
 
 def decodePoint {source target : Wᵒᵖ ⥤ Type u} (observation : source ⟶ target)
     (world : W) (value : target.obj (op world)) (supplied : NativeFibre observation world value) :

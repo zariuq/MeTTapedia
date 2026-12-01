@@ -65,7 +65,7 @@ theorem mixedOutput_value (change : selectZero ⟶ selectOne) (number : Nat) :
     mixedOutput change number =
       (bodyChange change base witnesses witnessResults).app
         ((displayedToTotalElements (restrictFamily selectOne base witnesses)).obj
-          ⟨point selectOne, number⟩) number := by
+          { obj := point selectOne, val := number }) number := by
   have square := congrArg (fun operation =>
       (((nativeIso (restrictFamily selectOne base witnesses)).hom.app
         (displayedToTotalElements (restrictFamily selectOne base witnesses) ⋙
@@ -192,7 +192,7 @@ def scalarWitnesses : DisplayedFamily scalarBase := CategoryOfElements.π scalar
 def scalarResults : DisplayedFamily (totalSpace scalarWitnesses) :=
   (totalProjection scalarWitnesses).mapElements ⋙ scalarWitnesses
 
-def scalarPoint : scalarBase.Elements := ⟨Opposite.op (SingleObj.star Nat), PUnit.unit⟩
+def scalarPoint : scalarBase.Elements := { obj := Opposite.op (SingleObj.star Nat), val := PUnit.unit }
 
 /-- Multiplication gives a genuinely nonidentity theory endotransformation. -/
 def scale (factor : Nat) : 𝟭 ScalarWorlds ⟶ 𝟭 ScalarWorlds where
@@ -225,12 +225,12 @@ noncomputable instance scalarComposedFutureCoverage
 def raySection (parameter : Nat) :
     DependentSection scalarWitnesses (displayedToTotalElements scalarWitnesses ⋙ scalarResults)
       scalarPoint where
-  app _ arrow _ := Nat.mul arrow.val.unop parameter
+  app _ arrow _ := Nat.mul arrow.hom.unop parameter
   naturality later arrow _ := by
-    change Nat.mul later.val.unop (Nat.mul arrow.val.unop parameter) =
-      Nat.mul (Nat.mul arrow.val.unop later.val.unop) parameter
-    exact (Nat.mul_left_comm later.val.unop arrow.val.unop parameter).trans
-      (Nat.mul_assoc arrow.val.unop later.val.unop parameter).symm
+    change Nat.mul later.hom.unop (Nat.mul arrow.hom.unop parameter) =
+      Nat.mul (Nat.mul arrow.hom.unop later.hom.unop) parameter
+    exact (Nat.mul_left_comm later.hom.unop arrow.hom.unop parameter).trans
+      (Nat.mul_assoc arrow.hom.unop later.hom.unop parameter).symm
 
 noncomputable def rayFunction (parameter : Nat) : (piDisplayed scalarWitnesses scalarResults).obj scalarPoint :=
   ((nativeIso scalarWitnesses).inv.app (displayedToTotalElements scalarWitnesses ⋙ scalarResults)).app
@@ -239,14 +239,17 @@ noncomputable def rayFunction (parameter : Nat) : (piDisplayed scalarWitnesses s
 theorem rayFunction_readout (parameter : Nat) (future : scalarBase.Elements)
     (arrow : scalarPoint ⟶ future) (argument : scalarWitnesses.obj future) :
     ((((nativeIso scalarWitnesses).hom.app (displayedToTotalElements scalarWitnesses ⋙ scalarResults)).app
-      scalarPoint (rayFunction parameter)).app future arrow argument) = Nat.mul arrow.val.unop parameter := by
+      scalarPoint (rayFunction parameter)).app future arrow argument) = Nat.mul arrow.hom.unop parameter := by
   have inverse := congrArg (fun operation => operation.app scalarPoint (raySection parameter))
     ((nativeIso scalarWitnesses).inv_hom_id_app (displayedToTotalElements scalarWitnesses ⋙ scalarResults))
   exact congrArg (fun functionValue :
     DependentSection scalarWitnesses (displayedToTotalElements scalarWitnesses ⋙ scalarResults) scalarPoint =>
       functionValue.app future arrow argument) inverse
 
-set_option backward.isDefEq.respectTransparency false in
+section ScaleAction
+
+attribute [local irreducible] displayedProductFunctor
+
 theorem covered_scale_is_actual_action (factor : Nat) :
     coveredProductTotalTransformation (scale factor) scalarBase scalarWitnesses =
       Functor.whiskerLeft (displayedProductFunctor scalarWitnesses)
@@ -262,9 +265,16 @@ theorem covered_scale_is_actual_action (factor : Nat) :
     rw [coveredProductTotalIso_hom, comparison]
     rfl
   unfold coveredProductTotalTransformation
-  rw [iso, comparison]
-  simp only [Iso.refl_inv, Category.id_comp]
-  exact Category.comp_id _
+  rw [iso, comparison, Iso.refl_inv]
+  apply NatTrans.ext
+  funext B
+  apply NatTrans.ext
+  funext world
+  apply ConcreteCategory.hom_ext
+  intro receipt
+  rfl
+
+end ScaleAction
 
 noncomputable def scaleReadout (factor parameter : Nat) : Nat :=
   ((((nativeIso scalarWitnesses).hom.app (displayedToTotalElements scalarWitnesses ⋙ scalarResults)).app
@@ -294,7 +304,7 @@ theorem covered_scale_readout (factor parameter : Nat) : scaleReadout factor par
     (elementArrow (scale factor) scalarBase scalarPoint ≫ 𝟙 scalarPoint)
       (show scalarWitnesses.obj scalarPoint from (0 : Nat))).trans (by
         have arrow := congrArg (fun arrow : scalarPoint ⟶ scalarPoint =>
-          (show Nat from arrow.val.unop))
+          (show Nat from arrow.hom.unop))
             (Category.comp_id (elementArrow (scale factor) scalarBase scalarPoint))
         exact (congrArg (fun number => Nat.mul number parameter) arrow).trans (by rfl))
 

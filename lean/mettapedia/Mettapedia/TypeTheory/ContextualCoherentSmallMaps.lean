@@ -51,26 +51,26 @@ theorem cover_right_cancel {B : D ⥤ Type z} (operation : NaturalHom X A)
       (congrArg (second.app point) represents))
 
 def fibreMap (operation : NaturalHom X A) {first second : A.Elements}
-    (step : first ⟶ second) (receipt : Fibre operation first.1 first.2) :
-    Fibre operation second.1 second.2 :=
-  ⟨X.map step.1 receipt.val,
-    (operation.naturality step.1 receipt.val).symm.trans
-      ((congrArg (A.map step.1) receipt.property).trans step.2)⟩
+    (step : first ⟶ second) (receipt : Fibre operation first.obj first.val) :
+    Fibre operation second.obj second.val :=
+  ⟨X.map step.hom receipt.val,
+    (operation.naturality step.hom receipt.val).symm.trans
+      ((congrArg (A.map step.hom) receipt.property).trans step.map_val)⟩
 
 theorem fibreMap_id (operation : NaturalHom X A) (point : A.Elements)
-    (receipt : Fibre operation point.1 point.2) : fibreMap operation (𝟙 point) receipt = receipt := by
+    (receipt : Fibre operation point.obj point.val) : fibreMap operation (𝟙 point) receipt = receipt := by
   apply Subtype.ext
-  change X.map (𝟙 point.1) receipt.val = receipt.val
-  exact X.map_id_apply point.1 receipt.val
+  change X.map (𝟙 point.obj) receipt.val = receipt.val
+  exact X.map_id_apply point.obj receipt.val
 
 theorem fibreMap_comp (operation : NaturalHom X A) {first middle last : A.Elements}
     (earlier : first ⟶ middle) (later : middle ⟶ last)
-    (receipt : Fibre operation first.1 first.2) :
+    (receipt : Fibre operation first.obj first.val) :
     fibreMap operation (earlier ≫ later) receipt =
       fibreMap operation later (fibreMap operation earlier receipt) := by
   apply Subtype.ext
-  change X.map (earlier.1 ≫ later.1) receipt.val = X.map later.1 (X.map earlier.1 receipt.val)
-  exact X.map_comp_apply earlier.1 later.1 receipt.val
+  change X.map (earlier.hom ≫ later.hom) receipt.val = X.map later.hom (X.map earlier.hom receipt.val)
+  exact X.map_comp_apply earlier.hom later.hom receipt.val
 
 theorem fibreReceipt_heq (operation : NaturalHom X A) {first second : A.Elements}
     (same : first = second) (left : Fibre operation first.1 first.2)
@@ -100,9 +100,9 @@ namespace Data
 variable {operation : NaturalHom X A} (model : Data operation)
 
 def enumeration (point : D) (value : A.obj point) : Enumeration.{u, v} (Fibre operation point value) where
-  Carrier := model.family.obj ⟨point, value⟩
-  value := model.decoder ⟨point, value⟩
-  covered := (model.decoder ⟨point, value⟩).surjective
+  Carrier := model.family.obj (A.elementsMk point value)
+  value := model.decoder (A.elementsMk point value)
+  covered := (model.decoder (A.elementsMk point value)).surjective
 
 include model in
 theorem smallFibres : SmallFibres operation := fun point value => ⟨enumeration model point value⟩
@@ -112,36 +112,35 @@ def futureEnumerations (point : D) (value : A.obj point) :
   fun future => enumeration model future.1 (A.map future.2 value)
 
 def forward : NaturalHom (ContextualSmallFamilyUniverse.total model.family) X where
-  app point term := (model.decoder ⟨point, term.1⟩ term.2).val
+  app point term := (model.decoder (A.elementsMk point term.1) term.2).val
   naturality step term := congrArg Subtype.val
-    (model.naturality (CategoryOfElements.homMk (F := A)
-      ⟨_, term.1⟩ ⟨_, A.map step term.1⟩ step rfl) term.2)
+    (model.naturality (Functor.Elements.homMk (F := A) (x := A.elementsMk _ term.1) (y := A.elementsMk _ (A.map step term.1)) step rfl) term.2)
 
 def backwardValue (point : D) (argument : X.obj point) :
     (ContextualSmallFamilyUniverse.total model.family).obj point :=
   ⟨operation.app point argument,
-    (model.decoder (⟨point, operation.app point argument⟩ : A.Elements)).symm
+    (model.decoder (A.elementsMk point (operation.app point argument))).symm
       (⟨argument, rfl⟩ : Fibre operation point (operation.app point argument))⟩
 
 theorem forward_backward_value (point : D)
     (term : (ContextualSmallFamilyUniverse.total model.family).obj point) :
     model.backwardValue point (model.forward.app point term) = term := by
   rcases term with ⟨parameter, term⟩
-  have parameterLaw := (model.decoder ⟨point, parameter⟩ term).property
+  have parameterLaw := (model.decoder (A.elementsMk point parameter) term).property
   apply Sigma.ext parameterLaw
-  have target : (⟨point, operation.app point (model.decoder ⟨point, parameter⟩ term).val⟩ : A.Elements) =
-      ⟨point, parameter⟩ := congrArg (fun value => (⟨point, value⟩ : A.Elements)) parameterLaw
+  have target : A.elementsMk point (operation.app point (model.decoder (A.elementsMk point parameter) term).val) =
+      A.elementsMk point parameter := congrArg (A.elementsMk point) parameterLaw
   have receiptLaw : HEq
-      ((model.decoder ⟨point, operation.app point (model.decoder ⟨point, parameter⟩ term).val⟩).symm
-        ⟨(model.decoder ⟨point, parameter⟩ term).val, rfl⟩)
-      ((model.decoder ⟨point, parameter⟩).symm (model.decoder ⟨point, parameter⟩ term)) :=
+      ((model.decoder (A.elementsMk point (operation.app point (model.decoder (A.elementsMk point parameter) term).val))).symm
+        ⟨(model.decoder (A.elementsMk point parameter) term).val, rfl⟩)
+      ((model.decoder (A.elementsMk point parameter)).symm (model.decoder (A.elementsMk point parameter) term)) :=
     inverseDecoder_heq operation model.family.obj model.decoder target _ _
       (fibreReceipt_heq operation target _ _ HEq.rfl)
   exact receiptLaw.trans (heq_of_eq ((model.decoder _).symm_apply_apply term))
 
 theorem backward_forward_value (point : D) (argument : X.obj point) :
     model.forward.app point (model.backwardValue point argument) = argument :=
-  congrArg Subtype.val ((model.decoder (⟨point, operation.app point argument⟩ : A.Elements)).apply_symm_apply
+  congrArg Subtype.val ((model.decoder (A.elementsMk point (operation.app point argument))).apply_symm_apply
     (⟨argument, rfl⟩ : Fibre operation point (operation.app point argument)))
 
 theorem forward_injective (point : D) : Function.Injective (model.forward.app point) := by
@@ -171,7 +170,7 @@ theorem forward_parameter : model.forward.comp operation =
     ContextualSmallFamilyUniverse.projection model.family := by
   apply NaturalHom.ext
   rintro point ⟨parameter, term⟩
-  exact (model.decoder ⟨point, parameter⟩ term).property
+  exact (model.decoder (A.elementsMk point parameter) term).property
 
 def sectionEquiv : (ContextualSmallFamilyUniverse.total model.family).sections ≃ X.sections where
   toFun := model.forward.mapSection
@@ -228,14 +227,14 @@ def identityData (A : D ⥤ Type w) : Data (ContextualSmallMapConstructions.iden
       right_inv := fun receipt => Subtype.ext receipt.property.symm }
 
 def projectionFibreEquiv (family : A.Elements ⥤ Type u) (point : A.Elements) :
-    family.obj point ≃ Fibre (ContextualSmallFamilyUniverse.projection family) point.1 point.2 where
-  toFun term := ⟨⟨point.2, term⟩, rfl⟩
-  invFun receipt := cast (congrArg (fun value => family.obj (⟨point.1, value⟩ : A.Elements))
+    family.obj point ≃ Fibre (ContextualSmallFamilyUniverse.projection family) point.obj point.val where
+  toFun term := ⟨⟨point.val, term⟩, rfl⟩
+  invFun receipt := cast (congrArg (fun value => family.obj (A.elementsMk point.obj value))
     receipt.property) receipt.val.2
   left_inv _ := rfl
   right_inv := by
     rintro ⟨⟨value, term⟩, same⟩
-    change value = point.2 at same
+    change value = point.val at same
     cases same
     rfl
 
@@ -244,7 +243,12 @@ def projectionData (family : A.Elements ⥤ Type u) :
   family := family
   decoder := projectionFibreEquiv family
   naturality := by
-    rintro ⟨first, value⟩ ⟨second, nextValue⟩ ⟨step, follows⟩ term
+    intro first second step term
+    cases first
+    rename_i first value
+    cases second
+    rename_i second nextValue
+    rcases step with ⟨step, follows⟩
     change first ⟶ second at step
     change A.map step value = nextValue at follows
     subst nextValue
@@ -290,13 +294,13 @@ def sigmaDecoderEquiv {L : Type v} {R : Type w} {innerBody : L → Type z} {oute
 
 abbrev CompositeAt (point : B.Elements) : Type u :=
   Σ middle : outer.family.obj point,
-    inner.family.obj ⟨point.1, (outer.decoder point middle).val⟩
+    inner.family.obj (A.elementsMk point.obj (outer.decoder point middle).val)
 
 def compositeDecoder (point : B.Elements) :
-    CompositeAt first second inner outer point ≃ Fibre (first.comp second) point.1 point.2 :=
+    CompositeAt first second inner outer point ≃ Fibre (first.comp second) point.obj point.val :=
   (sigmaDecoderEquiv (outer.decoder point)
-    (fun middle => inner.decoder ⟨point.1, (outer.decoder point middle).val⟩)).trans
-      (compositeFibreEquiv first second point.1 point.2)
+    (fun middle => inner.decoder (A.elementsMk point.obj (outer.decoder point middle).val))).trans
+      (compositeFibreEquiv first second point.obj point.val)
 
 def composeData : Data (first.comp second) :=
   ofEquivs (first.comp second) (CompositeAt first second inner outer)
@@ -304,7 +308,7 @@ def composeData : Data (first.comp second) :=
 
 theorem composeData_value (point : B.Elements) (term : CompositeAt first second inner outer point) :
     (((composeData first second inner outer).decoder point) term).val =
-      (inner.decoder ⟨point.1, (outer.decoder point term.1).val⟩ term.2).val := rfl
+      (inner.decoder (A.elementsMk point.obj (outer.decoder point term.1).val) term.2).val := rfl
 
 end Composition
 
@@ -315,15 +319,15 @@ variable {B : D ⥤ Type z} (change : NaturalHom B A)
 
 def pullbackData : Data (pullbackSecond operation change) where
   family := ContextualSmallFamilyUniverse.substitutedFamily model.family change
-  decoder point := (model.decoder ⟨point.1, change.app point.1 point.2⟩).trans
-    (pullbackFibreEquiv operation change point.1 point.2).symm
+  decoder point := (model.decoder (A.elementsMk point.obj (change.app point.obj point.val))).trans
+    (pullbackFibreEquiv operation change point.obj point.val).symm
   naturality {first second} step term := by
     apply Subtype.ext
     apply Subtype.ext
     apply Prod.ext
     · exact congrArg Subtype.val (model.naturality
         ((ContextualSmallFamilyUniverse.elementMap change).map step) term)
-    · exact step.2
+    · exact step.map_val
 
 theorem pullbackData_family : (pullbackData operation model change).family =
     ContextualSmallFamilyUniverse.substitutedFamily model.family change := rfl
@@ -331,7 +335,7 @@ theorem pullbackData_family : (pullbackData operation model change).family =
 theorem pullbackData_value (point : B.Elements)
     (term : (pullbackData operation model change).family.obj point) :
     (((pullbackData operation model change).decoder point) term).val.val =
-      ((model.decoder ⟨point.1, change.app point.1 point.2⟩ term).val, point.2) := rfl
+      ((model.decoder (A.elementsMk point.obj (change.app point.obj point.val)) term).val, point.val) := rfl
 
 theorem pullbackData_identity_family :
     (pullbackData operation model (ContextualSmallMapConstructions.identity A)).family = model.family :=

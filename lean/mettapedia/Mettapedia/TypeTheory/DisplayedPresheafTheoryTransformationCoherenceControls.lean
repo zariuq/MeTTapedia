@@ -110,12 +110,18 @@ theorem horizontal_and_staged_agree :
 one at the lower world; both authored routes preserve its coherence. -/
 def contextualTerm : witnesses.sections where
   val point := by
-    rcases point with ⟨⟨world⟩, value⟩
+    cases point; rename_i w value
+    rcases w with ⟨world⟩
     cases world
     · exact (1 : Nat)
     · exact (0 : Nat)
   property := by
-    rintro ⟨⟨first⟩, x⟩ ⟨⟨second⟩, y⟩ ⟨⟨route⟩, follows⟩
+    intro p1 p2 s
+    cases p1; rename_i w1 x
+    cases p2; rename_i w2 y
+    rcases w1 with ⟨first⟩
+    rcases w2 with ⟨second⟩
+    rcases s with ⟨⟨route⟩, follows⟩
     change PUnit at x y
     cases x
     cases y

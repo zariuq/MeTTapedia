@@ -264,10 +264,12 @@ theorem comprehensionAction_lastVariable
       reindexSection (lastVariable (reindexFamily family right))
         (comprehensionAction cell family) := by
   apply (Functor.sections_ext_iff).2
-  rintro ⟨point, value⟩
-  change family.map (cell.app point) value =
-    family.map (cell.app point) value
-  rfl
+  intro elt
+  cases elt with
+  | @mk point value =>
+    change family.map (cell.app point) value =
+      family.map (cell.app point) value
+    rfl
 
 /-! ## Joint faithfulness -/
 

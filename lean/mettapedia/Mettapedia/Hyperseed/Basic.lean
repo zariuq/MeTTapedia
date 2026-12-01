@@ -82,7 +82,7 @@ abbrev RulePool
   letI : BinaryWorldModel (Multiset Obs) Query := worldModelOfAtomicEvidence S.observe
   RuleSet (Multiset Obs) Query
 
-section TraceClosure
+noncomputable section TraceClosure
 
 variable (S : SufficientStatisticEncoder Obs Query BinaryEvidence)
   (frontier : Obs → Set Query) (R : RulePool S) (σ : Multiset Obs)

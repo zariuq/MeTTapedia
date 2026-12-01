@@ -1,4 +1,5 @@
 import Mettapedia.Languages.OCaml.Primitives
+import Batteries.Tactic.OpenPrivate
 
 /-! Equations for the existing source byte-string comparison. No target
 encoding or implementation participates in these source laws.

@@ -59,19 +59,20 @@ def dropPrefix (p x : FreeMonoid α) : FreeMonoid α :=
 omit [DecidableEq α] in
 @[simp]
 theorem dropPrefix_mul (p y : FreeMonoid α) : dropPrefix p (p * y) = y :=
-  List.drop_left
+  FreeMonoid.toListEquiv.injective (by simp [dropPrefix, List.drop_left])
 
 omit [DecidableEq α] in
 /-- On a genuine prefix, `dropPrefix` is a right inverse to wrapping. -/
 theorem mul_dropPrefix {p x : FreeMonoid α} (h : PathPrefix p x) : p * dropPrefix p x = x := by
   obtain ⟨r, hr⟩ := h
-  show (FreeMonoid.toList p) ++ ((FreeMonoid.toList x).drop (FreeMonoid.toList p).length)
-      = FreeMonoid.toList x
+  apply FreeMonoid.toListEquiv.injective
+  simp only [FreeMonoid.toListEquiv, Equiv.coe_fn_mk, FreeMonoid.toList_mul, dropPrefix,
+    FreeMonoid.toList_ofList]
   rw [← hr, List.drop_left]
 
 omit [DecidableEq α] in
 @[simp]
-theorem pathPrefix_mul (p y : FreeMonoid α) : PathPrefix p (p * y) := ⟨y, rfl⟩
+theorem pathPrefix_mul (p y : FreeMonoid α) : PathPrefix p (p * y) := ⟨y.toList, by simp⟩
 
 omit [DecidableEq α] in
 @[simp]

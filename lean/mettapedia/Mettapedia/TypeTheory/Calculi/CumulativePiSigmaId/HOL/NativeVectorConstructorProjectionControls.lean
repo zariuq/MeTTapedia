@@ -66,7 +66,7 @@ theorem field_injective : model.models (HOL.ConstructorProjections.fieldInjectiv
   intro n _ h _ t _ n' _ h' _ t' _ same
   change (ULift.up (h'.down :: t'.down) : ULift.{1} (List Bool)) = ULift.up (h.down :: t.down) at same
   have fields := List.cons.inj (congrArg ULift.down same)
-  exact ⟨ULift.ext _ _ fields.1, ULift.ext _ _ fields.2⟩
+  exact ⟨ULift.ext fields.1, ULift.ext fields.2⟩
 
 theorem background_realizable :
     ∀ formula ∈ closedAssumptions operations choices, model.models formula := by

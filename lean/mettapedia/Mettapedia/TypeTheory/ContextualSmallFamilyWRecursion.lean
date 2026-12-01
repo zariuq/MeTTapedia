@@ -59,10 +59,11 @@ theorem target_rootMap_heq {first second : base.Elements} (step : first ⟶ seco
     HEq (target.map step left)
       ((futureDomain target first).map (ContextualSmallFamilyUniverse.rootArrow step.1) right) := by
   have source := ContextualSmallFamilyUniverse.evaluationPoint_eq first.1 first.2
-  have destination : (ContextualSmallFamilyUniverse.futureElement first.1 first.2).obj
-      ((ContextualSmallFamilyUniverse.futurePrefix step.1).obj (ContextualSmallFamilyUniverse.root second.1)) = second :=
-    Sigma.ext rfl (heq_of_eq ((congrArg (fun arrow => base.map arrow first.2)
-      (Category.comp_id step.1)).trans step.2))
+  have destination : (ContextualSmallFamilyUniverse.futureElement first.obj first.val).obj
+      ((ContextualSmallFamilyUniverse.futurePrefix step.hom).obj (ContextualSmallFamilyUniverse.root second.obj)) = second :=
+    ContextualSmallFamilyTypeFormers.elements_ext_heq rfl
+      (heq_of_eq ((congrArg (fun arrow => base.map arrow first.val)
+        (Category.comp_id step.hom)).trans step.map_val))
   exact (ContextualSmallFamilyUniverse.familyMap_heq target source destination
     ((ContextualSmallFamilyUniverse.futureElement first.1 first.2).map (ContextualSmallFamilyUniverse.rootArrow step.1)) step
     (ContextualSmallFamilyUniverse.elementsArrow_heq source destination _ _ HEq.rfl) right left values.symm).symm

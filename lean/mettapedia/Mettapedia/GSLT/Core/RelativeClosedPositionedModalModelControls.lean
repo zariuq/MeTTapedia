@@ -42,6 +42,8 @@ instance graph_mono : Mono graph := by
   unfold graph
   infer_instance
 
+instance graph_mono_closed : Mono (C := closed.Obj) graph := graph_mono
+
 abbrev source : Theory.{0,0} where
   closed := closed
   program := true

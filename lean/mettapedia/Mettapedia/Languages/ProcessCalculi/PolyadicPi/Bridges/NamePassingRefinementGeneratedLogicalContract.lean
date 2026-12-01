@@ -40,8 +40,6 @@ variable {type : Refinement.TypeExpr S n}
 
 variable (target : Interpretation D context term type compiledPrograms)
 
-local instance semanticCategory : Category target.semanticContext.1.Elements :=
-  categoryOfElements (target.semanticContext.1 : ContextCategoryᵒᵖ ⥤ Type)
 
 abbrev source : Interpretation D context term type sourcePrograms :=
   reindex target compilerMap

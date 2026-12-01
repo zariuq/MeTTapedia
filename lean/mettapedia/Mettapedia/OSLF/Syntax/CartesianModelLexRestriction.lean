@@ -1,5 +1,6 @@
 import Mettapedia.OSLF.Syntax.CartesianModelSetSemantics
 import Mathlib.CategoryTheory.Functor.TypeValuedFlat
+import Mathlib.CategoryTheory.Limits.Presheaf
 
 /-!
 # Restricting left-exact set semantics to authored contexts

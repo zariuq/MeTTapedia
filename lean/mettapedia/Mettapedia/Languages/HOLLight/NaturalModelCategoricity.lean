@@ -129,7 +129,7 @@ def peanoStructure
   induction := by
     intro predicate atZero atNext
     apply Set.eq_univ_of_forall
-    exact (signature.induction_meaning model full meanings).mp induction predicate atZero atNext
+    exact (signature.induction_meaning model full meanings).mp induction (· ∈ predicate) atZero atNext
 
 /-- The source carrier is identified with `Nat` through its interpreted
 operations, not through a choice of the source's Hilbert-choice witness. -/

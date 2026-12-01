@@ -61,9 +61,9 @@ theorem readout_future (source : NaturalHom A (CoveredFuturePowerFamilies.family
     (point : D) (argument : A.obj point) (future : PowerClassPresheafBaseChange.Future.Objects point)
     (child : (recipient worlds arrows).obj future.1) :
     ((unfold worlds arrows).app point ((readout worlds arrows source).app point argument)).val.holds
-        ⟨future, child⟩ ↔
+        { obj := future, val := child } ↔
       ∃ original : A.obj future.1, (readout worlds arrows source).app future.1 original = child ∧
-        (source.app point argument).val.holds ⟨future, original⟩ :=
+        (source.app point argument).val.holds { obj := future, val := original } :=
   ContextualCoalgebraBisimulation.coalgebra_map_truth source (readout worlds arrows source)
     (unfold worlds arrows) (readout_square worlds arrows source) point argument future child
 

@@ -241,7 +241,11 @@ theorem vars_subst (σ : V → Term F W) :
   | var x => simp
   | app f args ih =>
       simp only [subst_app, vars_app, List.flatMap_map, List.flatMap_assoc]
-      exact List.flatMap_congr fun a member => ih a member
+      induction args with
+      | nil => rfl
+      | cons a rest ihr =>
+          simp only [List.flatMap_cons]
+          rw [ih a (by simp), ihr (fun b hb => ih b (by simp [hb]))]
 
 /-- Renaming of variables. -/
 def rename (g : V → W) (t : Term F V) : Term F W := t.subst fun x => .var (g x)

@@ -177,7 +177,7 @@ theorem child_row_iff {source target : D} (arrow : source ⟶ target)
     HSet.kpair ((labels worlds arrows).reading (.child source target arrow))
         (value coalgebra worlds arrows ⟨target, next⟩) ∈
       value coalgebra worlds arrows ⟨source, argument⟩ ↔
-        ∃ matching, (coalgebra.app source argument).val.holds ⟨⟨target, arrow⟩, matching⟩ ∧
+        ∃ matching, (coalgebra.app source argument).val.holds { obj := ⟨target, arrow⟩, val := matching } ∧
           ContextualCoalgebraBisimulation.Bisimilar coalgebra target next matching := by
   rw [row_mem_iff]
   constructor

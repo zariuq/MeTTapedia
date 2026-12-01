@@ -27,7 +27,7 @@ variable {D : Type u} [Category.{u} D] {base : D ⥤ Type u}
 variable (domain : Family base) (body : Family (total domain.native))
 
 abbrev LocalData (point : D) (receipt : (total (nativeProduct domain body)).obj point) : Type u :=
-  ApplicationCompatible domain body ⟨point, receipt.1⟩ receipt.2
+  ApplicationCompatible domain body { obj := point, val := receipt.1 } receipt.2
 
 /-- A single retained strategy covers every future, including distinct
 arrows with the same endpoints. -/
@@ -54,13 +54,11 @@ theorem totalReceipt_move {first second : base.Elements} (step : first ⟶ secon
     (function : (nativeProduct domain body).obj first) :
     (total (nativeProduct domain body)).map step.1 ⟨first.2, function⟩ =
       ⟨second.2, (nativeProduct domain body).map step function⟩ := by
-  rcases first with ⟨first, parameter⟩
-  rcases second with ⟨second, next⟩
-  rcases step with ⟨arrival, follows⟩
-  change first ⟶ second at arrival
-  change base.map arrival parameter = next at follows
-  subst next
-  rfl
+  refine Sigma.ext step.2 ?_
+  have eqPt : ({ obj := second.1, val := base.map step.1 first.2 } : base.Elements) = second :=
+    congrArg (fun v => ({ obj := second.1, val := v } : base.Elements)) step.2
+  exact familyMap_heq (nativeProduct domain body) rfl eqPt _ step
+    (elementsArrow_heq rfl eqPt _ step HEq.rfl) function function HEq.rfl
 
 def restrictFunctionData {first second : base.Elements} (step : first ⟶ second)
     (function : (nativeProduct domain body).obj first)

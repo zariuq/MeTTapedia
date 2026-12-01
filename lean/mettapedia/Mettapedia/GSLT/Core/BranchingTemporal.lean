@@ -538,7 +538,7 @@ theorem breadthFirst_selects_member {Node Answer : Type*}
       (run system Scheduler.breadthFirst fuel snapshot).frontier = some node := by
   induction debtEq : snapshot.frontier.idxOf node using
       Nat.strong_induction_on generalizing snapshot with
-  | h debtEq inductionHypothesis =>
+  | ind debtEq inductionHypothesis =>
       cases frontierEq : snapshot.frontier with
       | nil => simp [frontierEq] at member
       | cons head tail =>

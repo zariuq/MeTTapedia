@@ -41,7 +41,7 @@ theorem eager_fusion (graph : DemandSummary.Graph Label)
     transform (DemandSummary.eager graph source root) =
       DemandSummary.eager graph target root := by
   induction root using Nat.strong_induction_on with
-  | h root ih =>
+  | ind root ih =>
       rw [DemandSummary.eager, DemandSummary.eager, homomorphism, List.map_map]
       congr 1
       apply List.map_congr_left
@@ -128,7 +128,7 @@ termination_by root
 theorem unfold_eq_eager (graph : DemandSummary.Graph (Label V L)) (root : Nat) :
     unfold graph root = DemandSummary.eager graph (algebra Term.var) root := by
   induction root using Nat.strong_induction_on with
-  | h root ih =>
+  | ind root ih =>
       rw [unfold, DemandSummary.eager]
       cases graph.label root with
       | var name => rfl

@@ -38,7 +38,7 @@ noncomputable def nativeSortSourceEquiv (admitted : Admitted language)
     (context : List String)
     (point : P.obj (Opposite.op (ContextObject.ofList (algebra language).substitution.toClone context))) :
     (carrierNativeType P (.sort position)).decoded.obj
-        ⟨Opposite.op (ContextObject.ofList (algebra language).substitution.toClone context), point⟩ ≃
+        { obj := Opposite.op (ContextObject.ofList (algebra language).substitution.toClone context), val := point } ≃
       Source language context language.types[position.val].name :=
   (nativeCarrierFibreEquiv P (.sort position) _).trans
     ((programsAtEquiv (algebra language) language.types[position.val].name _).trans
@@ -52,8 +52,8 @@ noncomputable def nativeSortNamedSourceEquiv (admitted : Admitted language)
     (point : P.obj (Opposite.op (ContextObject.ofList (algebra language).substitution.toClone
       (context ++ declarations.map Prod.snd)))) :
     (carrierNativeType P (.sort position)).decoded.obj
-        ⟨Opposite.op (ContextObject.ofList (algebra language).substitution.toClone
-          (context ++ declarations.map Prod.snd)), point⟩ ≃
+        { obj := Opposite.op (ContextObject.ofList (algebra language).substitution.toClone
+          (context ++ declarations.map Prod.snd)), val := point } ≃
       NamedSource language declarations context language.types[position.val].name :=
   (nativeCarrierFibreEquiv P (.sort position) _).trans
     ((programsAtEquiv (algebra language) language.types[position.val].name _).trans
@@ -69,7 +69,7 @@ noncomputable def nativeParameterSourceEquiv (admitted : Admitted language)
     (context : List String)
     (point : P.obj (Opposite.op (ContextObject.ofList (algebra language).substitution.toClone context))) :
     (carrierNativeType P carrier).decoded.obj
-        ⟨Opposite.op (ContextObject.ofList (algebra language).substitution.toClone context), point⟩ ≃
+        { obj := Opposite.op (ContextObject.ofList (algebra language).substitution.toClone context), val := point } ≃
       Source language (scope ++ context) result :=
   (nativeCarrierFibreEquiv P carrier _).trans
     (nativeParameterBodyEquiv admitted labels parameterMeaning carrier decoded context)

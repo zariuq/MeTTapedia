@@ -113,9 +113,9 @@ theorem coalgebra_square :
 
 theorem quotient_truth (point : D) (argument : A.obj point)
     (future : Future.Objects point) (child : (family original).obj future.1) :
-    ((coalgebra original).app point ((projection original).app point argument)).val.holds ⟨future, child⟩ ↔
+    ((coalgebra original).app point ((projection original).app point argument)).val.holds { obj := future, val := child } ↔
       ∃ originalChild, (projection original).app future.1 originalChild = child ∧
-        (original.app point argument).val.holds ⟨future, originalChild⟩ :=
+        (original.app point argument).val.holds { obj := future, val := originalChild } :=
   ContextualCoalgebraBisimulation.coalgebra_map_truth original (projection original)
     (coalgebra original) (coalgebra_square original) point argument future child
 

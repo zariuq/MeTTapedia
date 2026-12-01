@@ -51,7 +51,7 @@ its equation relation, so equivalent representatives have the same goal list. -/
 def derivabilityInstitutionSentence
     (definition : ValidatedCalculusLanguageDef) :
     predicateSentence.obj (Opposite.op (proofSearchSignature definition)) :=
-  fun state => Quotient.lift
+  Set.ofPred fun state => Quotient.lift
     (fun goals => goals ∈ derivabilitySentence definition)
     (by
       intro left right equal
@@ -61,8 +61,9 @@ def derivabilityInstitutionSentence
 
 @[simp] theorem mk_mem_derivabilityInstitutionSentence_iff
     (definition : ValidatedCalculusLanguageDef) (goals : GoalState) :
-    derivabilityInstitutionSentence definition
-      (Quotient.mk (proofSearchGSLT definition).equations goals) ↔
+    @Membership.mem _ (Set _) Set.instMembership
+        (derivabilityInstitutionSentence definition)
+        (Quotient.mk (proofSearchGSLT definition).equations goals) ↔
         goals ∈ derivabilitySentence definition :=
   Iff.rfl
 

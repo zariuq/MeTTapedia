@@ -27,7 +27,7 @@ private theorem digit_ne_separator (digit : Nat) (small : digit < 10) : Nat.digi
 
 private theorem repr_no_separator (number : Nat) : ':' ∉ number.repr.toList := by
   induction number using Nat.strong_induction_on with
-  | h number ih =>
+  | ind number ih =>
     by_cases small : number < 10
     · rw [Nat.repr_of_lt small]
       simp only [String.toList_singleton,List.mem_singleton]

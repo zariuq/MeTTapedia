@@ -29,8 +29,10 @@ def leaf (point : base.Elements) (term : native.obj point) : Value D point.1 :=
   ⟨diagram native, .inr ⟨point.2, term⟩⟩
 
 def leavesEqual (point : D) (parameter : base.obj point) (otherParameter : other.obj point)
-    (first : native.obj ⟨point, parameter⟩) (second : next.obj ⟨point, otherParameter⟩) :
-    Equal (leaf native ⟨point, parameter⟩ first) (leaf next ⟨point, otherParameter⟩ second) :=
+    (first : native.obj { obj := point, val := parameter })
+    (second : next.obj { obj := point, val := otherParameter }) :
+    Equal (leaf native { obj := point, val := parameter } first)
+      (leaf next { obj := point, val := otherParameter } second) :=
   ContextualGraphRealizers.roll (diagram native) (diagram next)
     (fun _ child => False.elim (by cases child.property))
     (fun _ child => False.elim (by cases child.property))
@@ -60,9 +62,9 @@ def growing : unitBase.Elements ⥤ Type where
   map_id _ := rfl
   map_comp _ _ := rfl
 
-def parameter (stage : Nat) : unitBase.Elements := ⟨stage, PUnit.unit⟩
+def parameter (stage : Nat) : unitBase.Elements := { obj := stage, val := PUnit.unit }
 def stageStep (stage : Nat) : parameter stage ⟶ parameter (stage+1) :=
-  ⟨homOfLE (Nat.le_succ stage), rfl⟩
+  Functor.Elements.homMk (homOfLE (Nat.le_succ stage)) rfl
 def newest (stage : Nat) : (literal growing).obj (parameter (stage+1)) :=
   encode growing (parameter (stage+1)) ⟨stage+1, Nat.lt_succ_self _⟩
 
@@ -118,9 +120,9 @@ def futureFunction : (literal (ContextualSmallFamilyComprehension.piDisplayed gr
   lambdaEquiv growing boolBody ((sectionDecoder boolBody).symm freshTrue)
 
 def futureArgument : (ContextualSmallFamilyTypeFormers.futureDomain growing (parameter 0)).Elements :=
-  ⟨⟨1, homOfLE (by decide : 0 ≤ 1)⟩, ⟨1, by decide⟩⟩
+  { obj := ⟨1, homOfLE (by decide : 0 ≤ 1)⟩, val := ⟨1, by decide⟩ }
 def currentArgument : (ContextualSmallFamilyTypeFormers.futureDomain growing (parameter 0)).Elements :=
-  ⟨⟨0, 𝟙 0⟩, ⟨0, by decide⟩⟩
+  { obj := ⟨0, 𝟙 0⟩, val := ⟨0, by decide⟩ }
 
 theorem current_product_readings_agree :
     (decode _ (parameter 0) (falseFunction.val (parameter 0))).val currentArgument =

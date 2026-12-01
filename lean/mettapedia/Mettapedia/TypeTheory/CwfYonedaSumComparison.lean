@@ -39,11 +39,11 @@ theorem representedSum_second_restriction {Γ : C.Ctx}
     {first second : (contextFace C Γ).Elements} (before : first ⟶ second)
     (receipt : (representedSumFamily C A B).obj first) :
     ((representedSumFamily C A B).map before receipt).2.val =
-      C.compS receipt.2.val before.val.unop := by
+      C.compS receipt.2.val before.hom.unop := by
   change C.compS receipt.2.val
     (((displayedToTotalElements (family C A)).map
       (elementLift (context := Cat.of (contextFace C Γ).Elements)
-        (family C A) before receipt.1)).val.unop) = _
+        (family C A) before receipt.1)).hom.unop) = _
   rw [displayedToTotalElements_underlying]
   rfl
 
@@ -65,19 +65,19 @@ def sumFamilyForward (sums : StableSums C) {Γ : C.Ctx}
         ⟨unpackArrow sums A B receipt.val, rfl⟩⟩
     apply Sigma.ext
     · apply Subtype.ext
-      change C.compS (C.wk B) (unpackArrow sums A B (C.compS receipt.val before.val.unop)) =
-        C.compS (C.compS (C.wk B) (unpackArrow sums A B receipt.val)) before.val.unop
+      change C.compS (C.wk B) (unpackArrow sums A B (C.compS receipt.val before.hom.unop)) =
+        C.compS (C.compS (C.wk B) (unpackArrow sums A B receipt.val)) before.hom.unop
       rw [unpackArrow_comp, C.comp_assoc]
     · apply (Subtype.heq_iff_coe_eq ?_).mpr
-      · change unpackArrow sums A B (C.compS receipt.val before.val.unop) =
+      · change unpackArrow sums A B (C.compS receipt.val before.hom.unop) =
           ((representedSumFamily C A B).map before paired).2.val
         rw [representedSum_second_restriction]
-        exact unpackArrow_comp sums A B receipt.val before.val.unop
+        exact unpackArrow_comp sums A B receipt.val before.hom.unop
       · intro candidate
         change (C.compS (C.wk B) candidate =
-          C.compS (C.wk B) (unpackArrow sums A B (C.compS receipt.val before.val.unop))) ↔
+          C.compS (C.wk B) (unpackArrow sums A B (C.compS receipt.val before.hom.unop))) ↔
           C.compS (C.wk B) candidate =
-            C.compS (C.compS (C.wk B) (unpackArrow sums A B receipt.val)) before.val.unop
+            C.compS (C.compS (C.wk B) (unpackArrow sums A B receipt.val)) before.hom.unop
         rw [unpackArrow_comp, C.comp_assoc]
 
 /-- Pair the supplied two complete witnesses using the original source
@@ -96,9 +96,9 @@ def sumFamilyBackward (sums : StableSums C) {Γ : C.Ctx}
     ext receipt
     apply Subtype.ext
     change packArrow sums A B ((representedSumFamily C A B).map before receipt).2.val =
-        C.compS (packArrow sums A B receipt.2.val) before.val.unop
+        C.compS (packArrow sums A B receipt.2.val) before.hom.unop
     rw [representedSum_second_restriction]
-    exact packArrow_comp sums A B receipt.2.val before.val.unop
+    exact packArrow_comp sums A B receipt.2.val before.hom.unop
 
 /-- The entire source sum family is the actual native dependent pair
 family, naturally over all original substitutions. -/

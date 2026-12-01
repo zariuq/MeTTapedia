@@ -1,4 +1,5 @@
 import Mettapedia.Languages.MeTTa.PeTTa.ReadAfterRender
+import Batteries.Tactic.OpenPrivate
 
 /-! Read after render, for data. The source reader reads one rendered
 expression, spelled as the renderer spells it and with nothing after it,

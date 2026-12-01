@@ -5,7 +5,7 @@ open System Lake DSL
 package Mettapedia where
   version := v!"0.1.0"
 
-require "leanprover-community" / mathlib @ git "0df444a360eaa60ab8c11dca51a86af692955474"
+require "leanprover-community" / mathlib @ git "v4.36.0"
 
 -- Editable local repos live in ../externals.
 require TauCeti from "../externals/TauCeti"
@@ -14,6 +14,7 @@ require ordered_semigroups from "../externals/ordered_semigroups"
 require Foundation from "../externals/Foundation"
 
 -- Polynomial functors and lenses (Spivak–Niu Poly); its cslib dependency is ../externals/cslib.
+require cslib from "../externals/cslib"
 require PolyFun from "../externals/PolyFun"
 
 require exchangeability from "../externals/exchangeability"

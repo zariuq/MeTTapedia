@@ -136,6 +136,9 @@ theorem sumReindex_selfExtend (σ : (NativeModel C).toCwf.Sub Δ Γ) (A : (Nativ
       (NativeModel C).toCwf.compS (selfExtend (NativeModel C).toCwf pair) σ :=
   ContextualSumSectionSubstitution.sumReindex_selfExtend model.sums σ A B pair
 
+section SumElimSub
+attribute [local irreducible] selfExtend pack
+
 set_option backward.isDefEq.respectTransparency false in
 theorem sumEliminate?_substitution (σ : (NativeModel C).toCwf.Sub Δ Γ) (A : (NativeModel C).toCwf.Ty Γ)
     (B : (NativeModel C).toCwf.Ty ((NativeModel C).toCwf.ext Γ A))
@@ -150,17 +153,20 @@ theorem sumEliminate?_substitution (σ : (NativeModel C).toCwf.Sub Δ Γ) (A : (
         ((NativeModel C).toCwf.tySub M (sumReindex model.sums σ A B))
         (some ⟨_, reindexBody model.sums σ A B M branch⟩)
         (some ⟨_, normalize model.sums σ ((NativeModel C).toCwf.tmSub pair σ)⟩) := by
-  rw [model.sumEliminate?_supplied A B M branch pair]
-  rw [Option.map_some]
-  have target := model.sumEliminate?_supplied
+  have lhs := model.sumEliminate?_supplied A B M branch pair
+  have rhs := model.sumEliminate?_supplied
     ((NativeModel C).toCwf.tySub A σ)
     ((NativeModel C).toCwf.tySub B (TypeOver.extensionSubstitution σ A))
     ((NativeModel C).toCwf.tySub M (sumReindex model.sums σ A B))
     (reindexBody model.sums σ A B M branch)
     (normalize model.sums σ ((NativeModel C).toCwf.tmSub pair σ))
-  rw [target]
-  exact congrArg some
-    (ContextualSumSectionSubstitution.eliminated_value_substitution model.sums σ A B M branch pair)
+  exact (congrArg (Option.map (fun value => value.substitute σ)) lhs).trans
+    ((Option.map_some ..).trans
+      ((congrArg some
+        (ContextualSumSectionSubstitution.eliminated_value_substitution model.sums σ A B M branch pair)).trans
+        rhs.symm))
+
+end SumElimSub
 
 /- Converted annotations transport an already checked section; equality
 proofs cannot select a different section. -/

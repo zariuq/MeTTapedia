@@ -439,7 +439,7 @@ theorem VisitedRelated.finiteEqual {σ : LPSignature}
         leftTerm = rightTerm := by
     intro measure
     induction measure using Nat.strong_induction_on with
-    | h measure ih =>
+    | ind measure ih =>
         intro left right leftTerm rightTerm hMeasure hRelated hLeft hRight
         rcases hRelated with hGood |
             ⟨leftFuel, rightFuel, leftRoot, rightRoot,
@@ -876,7 +876,7 @@ theorem VisitedRelated.finiteEqual_extension {σ : LPSignature}
         leftTerm = rightTerm := by
     intro measure
     induction measure using Nat.strong_induction_on with
-    | h measure ih =>
+    | ind measure ih =>
         intro left right leftTerm rightTerm hMeasure hRelated hLeft hRight
         rcases hRelated with hGood |
             ⟨leftFuel, rightFuel, leftRoot, rightRoot,

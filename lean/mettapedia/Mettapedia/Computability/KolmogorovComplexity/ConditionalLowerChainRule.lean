@@ -737,7 +737,7 @@ theorem boundedHead_of_lowerChainProgramEvent
         boundedConditionalOutputAt trimmedHeadOutputCode base count program =
           some head :=
       Nat.le_induction (m := (lowerChainCandidate index).1)
-        (P := fun stage _ =>
+        (motive := fun stage _ =>
           boundedConditionalOutputAt trimmedHeadOutputCode base stage program =
             some head)
         hEligible

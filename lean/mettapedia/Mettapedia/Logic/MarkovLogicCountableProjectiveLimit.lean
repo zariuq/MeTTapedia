@@ -100,8 +100,7 @@ noncomputable def initialBoolMeasure : Measure Bool :=
 instance initialBoolMeasure_isProbabilityMeasure :
     IsProbabilityMeasure (initialBoolMeasure μ) := by
   unfold initialBoolMeasure
-  exact Measure.isProbabilityMeasure_map
-    (MeasurableEquiv.piUnique (fun _ : Finset.Iic 0 => Bool)).measurable.aemeasurable
+  infer_instance
 
 /-- Recover the one-step kernel from the `n + 1` prefix law by conditioning the
 last coordinate on the first `n + 1` coordinates. -/
@@ -152,6 +151,7 @@ theorem nextKernel_compProd_eq_map
       (μ := μ (n + 1))
       (X := frestrictLe₂ (π := fun _ : ℕ => Bool) (Nat.le_succ n))
       (Y := lastCoord n)
+      (measurable_frestrictLe₂ _).aemeasurable
       ((measurable_lastCoord n).aemeasurable))
   rw [hμ n (n + 1) (Nat.le_succ n)] at hcond
   simpa [nextKernel] using hcond

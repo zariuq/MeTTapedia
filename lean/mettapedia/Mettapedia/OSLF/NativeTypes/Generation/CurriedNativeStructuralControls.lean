@@ -57,8 +57,8 @@ theorem source_variable_refused {language : LanguageDef}
       (Opposite.op (ContextObject.ofList (algebra language).substitution.toClone
         [language.terms[installed.origin constructor].category]))) :
     ¬ ∃ value : (structuralNative installed admitted constructor).decoded.obj
-        ⟨Opposite.op (ContextObject.ofList (algebra language).substitution.toClone
-          [language.terms[installed.origin constructor].category]), arguments⟩,
+        { obj := Opposite.op (ContextObject.ofList (algebra language).substitution.toClone
+          [language.terms[installed.origin constructor].category]), val := arguments },
       (structuralTermFibreEquiv installed admitted constructor _ arguments value).val = Term.var Var.zero := by
   rintro ⟨value, equal⟩
   have graph := (structuralTermFibreEquiv installed admitted constructor _ arguments value).property

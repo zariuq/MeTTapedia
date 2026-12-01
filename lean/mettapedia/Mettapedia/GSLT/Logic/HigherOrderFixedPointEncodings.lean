@@ -27,29 +27,34 @@ namespace System
 
 variable (system : System vocabulary State)
 
+def progressOnJudgmentSet : Set (Judgment State) →o Set (Judgment State) where
+  toFun candidate := {p | system.progressOnJudgments (· ∈ candidate) p}
+  monotone' _ _ included pair related :=
+    system.progressOnJudgments.monotone (fun p hp => included hp) pair related
+
 def leastRelation : RelationFamily State :=
-  unpack (PredicateFixedPointEncodings.least system.progressOnJudgments)
+  unpack (fun p => p ∈ PredicateFixedPointEncodings.least system.progressOnJudgmentSet)
 
 def greatestRelation : RelationFamily State :=
-  unpack (PredicateFixedPointEncodings.greatest system.progressOnJudgments)
+  unpack (fun p => p ∈ PredicateFixedPointEncodings.greatest system.progressOnJudgmentSet)
 
 theorem leastRelation_induction (relation : RelationFamily State)
     (closed : system.progress relation ≤ relation) : system.leastRelation ≤ relation := by
   intro interface first second related
-  exact related (pack relation) (fun pair => closed pair.1 pair.2.1 pair.2.2)
+  exact related {p | pack relation p} (fun pair => closed pair.1 pair.2.1 pair.2.2)
 
 theorem greatestRelation_coinduction (relation : RelationFamily State)
     (invariant : relation ≤ system.progress relation) : relation ≤ system.greatestRelation := by
   intro interface first second related
-  exact ⟨pack relation, (fun pair => invariant pair.1 pair.2.1 pair.2.2), related⟩
+  exact ⟨{p | pack relation p}, (fun pair => invariant pair.1 pair.2.1 pair.2.2), related⟩
 
 theorem leastRelation_unfold : system.progress system.leastRelation = system.leastRelation := by
-  have fixed := PredicateFixedPointEncodings.least_unfold system.progressOnJudgments
-  exact congrArg unpack fixed
+  have fixed := PredicateFixedPointEncodings.least_unfold system.progressOnJudgmentSet
+  exact congrArg (fun s => unpack (· ∈ s)) fixed
 
 theorem greatestRelation_unfold : system.progress system.greatestRelation = system.greatestRelation := by
-  have fixed := PredicateFixedPointEncodings.greatest_unfold system.progressOnJudgments
-  exact congrArg unpack fixed
+  have fixed := PredicateFixedPointEncodings.greatest_unfold system.progressOnJudgmentSet
+  exact congrArg (fun s => unpack (· ∈ s)) fixed
 
 theorem greatestRelation_iff_bisimilar {interface : Interface} (first second : State interface) :
     system.greatestRelation interface first second ↔ system.Bisimilar interface first second := by

@@ -108,8 +108,7 @@ instance observedSequenceMeasure_isProbability (θ : FiniteHMMParam latent obs) 
     Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiSequenceKernel.markovSequenceMeasure_isProbability
       (k := Fintype.card (PairState latent obs))
       (θ := pairedMarkovParam (latent := latent) (obs := obs) θ)
-  exact Measure.isProbabilityMeasure_map
-    (measurable_observationSequenceOfPairedTrajectory (latent := latent) (obs := obs)).aemeasurable
+  infer_instance
 
 @[simp] theorem emissionPMF_apply_eq
     (θ : FiniteHMMParam latent obs) (x : Fin latent) (y : Fin obs) :

@@ -40,10 +40,11 @@ theorem label_polynomialComparison (point : other.Elements)
 
 theorem evaluate_polynomialComparison (point : other.Elements)
     (node : ContextualSmallFamilyWPolynomial.At domain body target ((elementMap change).obj point))
-    (first : body.obj ⟨(elementMap change).obj point, rootLabel domain body target ((elementMap change).obj point) node⟩)
-    (second : (bodyUnder change domain body).obj ⟨point,
-      rootLabel (domainUnder change domain) (bodyUnder change domain body) (domainUnder change target) point
-        (polynomialComparison change domain body target point node)⟩) (branches : HEq first second) :
+    (first : body.obj { obj := (elementMap change).obj point, val := rootLabel domain body target ((elementMap change).obj point) node })
+    (second : (bodyUnder change domain body).obj {
+      obj := point
+      val := rootLabel (domainUnder change domain) (bodyUnder change domain body) (domainUnder change target) point
+        (polynomialComparison change domain body target point node) }) (branches : HEq first second) :
     evaluate domain body target ((elementMap change).obj point) node first =
       evaluate (domainUnder change domain) (bodyUnder change domain body) (domainUnder change target) point
         (polynomialComparison change domain body target point node) second := by
@@ -68,7 +69,7 @@ end Polynomial
 theorem evaluate_action {firstTarget secondTarget : base.Elements ⥤ Type u}
     (operation : NatTrans firstTarget secondTarget) (point : base.Elements)
     (node : ContextualSmallFamilyWPolynomial.At domain body firstTarget point)
-    (branch : body.obj ⟨point, rootLabel domain body firstTarget point node⟩) :
+    (branch : body.obj { obj := point, val := rootLabel domain body firstTarget point node }) :
     evaluate domain body secondTarget point (ContextualSmallFamilyWAction.mapValue domain body operation point node) branch =
       operation.app point (evaluate domain body firstTarget point node branch) :=
   evaluationEquiv_natural operation point _
@@ -100,13 +101,16 @@ theorem label_wComparison (point : other.Elements)
 
 theorem child_wComparison (point : other.Elements)
     (tree : WAt domain body ((elementMap change).obj point))
-    (first : body.obj ⟨(elementMap change).obj point, rootLabel domain body (w domain body)
-      ((elementMap change).obj point) (destructorValue domain body ((elementMap change).obj point) tree)⟩)
-    (second : (bodyUnder change domain body).obj ⟨point,
-      rootLabel (domainUnder change domain) (bodyUnder change domain body)
+    (first : body.obj {
+      obj := (elementMap change).obj point
+      val := rootLabel domain body (w domain body) ((elementMap change).obj point)
+        (destructorValue domain body ((elementMap change).obj point) tree) })
+    (second : (bodyUnder change domain body).obj {
+      obj := point
+      val := rootLabel (domainUnder change domain) (bodyUnder change domain body)
         (w (domainUnder change domain) (bodyUnder change domain body)) point
         (destructorValue (domainUnder change domain) (bodyUnder change domain body) point
-          (wComparison change domain body point tree))⟩) (branches : HEq first second) :
+          (wComparison change domain body point tree)) }) (branches : HEq first second) :
     wComparison change domain body point
       (evaluate domain body (w domain body) ((elementMap change).obj point)
         (destructorValue domain body ((elementMap change).obj point) tree) first) =
@@ -116,7 +120,7 @@ theorem child_wComparison (point : other.Elements)
         (wComparison change domain body point tree)) second := by
   let original := destructorValue domain body ((elementMap change).obj point) tree
   let converted := polynomialComparison change domain body (w domain body) point original
-  let branch := cast (congrArg (fun label => (bodyUnder change domain body).obj ⟨point, label⟩)
+  let branch := cast (congrArg (fun label => (bodyUnder change domain body).obj { obj := point, val := label })
     (label_polynomialComparison change domain body (w domain body) point original).symm) first
   have branchSame : HEq branch first := ContextualSmallFamilyUniverse.cast_heq _ _
   have evaluated := evaluate_polynomialComparison change domain body (w domain body) point original first branch branchSame.symm

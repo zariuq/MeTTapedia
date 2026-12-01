@@ -41,7 +41,7 @@ theorem distinct_assumption_positions : newestProof ≠ olderProof :=
 
 noncomputable def duplicatePoint (world : Cᵒᵖ) (n : Nat) (earlier later : Fin (n + 1)) :
     (context (objects C) (constants C) (predicates C) duplicateScope).Elements :=
-  ⟨world, ⟨⟨⟨PUnit.unit, n⟩, earlier⟩, later⟩⟩
+  { obj := world, val := ⟨⟨⟨PUnit.unit, n⟩, earlier⟩, later⟩ }
 
 theorem newest_witness (world : Cᵒᵖ) (n : Nat) (earlier later : Fin (n + 1)) :
     (hypothesis (objects C) (constants C) (predicates C) newestProof).val ((duplicatePoint C world) n earlier later) = later := rfl
@@ -93,7 +93,7 @@ private theorem maximal_cast {a b : Nat} (same : a = b) :
 
 def boundedSection : (BoundedNaturalModel.bounded C).sections where
   val point := ⟨point.2, Nat.lt_succ_self _⟩
-  property arrow := maximal_cast arrow.property
+  property arrow := maximal_cast arrow.map_val
 
 noncomputable def branchSection :
     (family (objects C) (constants C) (predicates C) (declarations C) (motives C) branchFamily).sections :=
@@ -152,11 +152,11 @@ theorem ambient_function_computes (world : Cᵒᵖ) (n argument : Nat)
 
 noncomputable def pairPoint (world : Cᵒᵖ) (a : Nat) (witness : Fin (a + 1)) :
     (context (objects C) (constants C) (predicates C) pairScope).Elements :=
-  ⟨world, ⟨⟨PUnit.unit, a⟩, witness⟩⟩
+  { obj := world, val := ⟨⟨PUnit.unit, a⟩, witness⟩ }
 
 noncomputable def sumPoint (world : Cᵒᵖ) (a : Nat) (witness : Fin (a + 1)) :
     (context (objects C) (constants C) (predicates C) sumScope).Elements :=
-  ⟨world, ⟨PUnit.unit, ⟨a, witness⟩⟩⟩
+  { obj := world, val := ⟨PUnit.unit, ⟨a, witness⟩⟩ }
 
 theorem full_motive_type (world : Cᵒᵖ) (a : Nat) (witness : Fin (a + 1)) :
     (fullMotive C).obj ((sumPoint C world) a witness) = Fin (a + witness.val + 1) := rfl
@@ -165,10 +165,10 @@ set_option backward.isDefEq.respectTransparency false in
 theorem branch_computes (world : Cᵒᵖ) (a : Nat) (witness : Fin (a + 1)) :
     ((term (objects C) (constants C) (predicates C) (declarations C) (motives C) (primitives C) branch).val ((pairPoint C world) a witness)).val =
       a + witness.val := by
-  change ((boundedSection C).val ⟨world, (pairCode C).app world
-    ((pairIso (objects C) (constants C) (predicates C) emptyScope input).inv.app world ((pairPoint C world) a witness).2)⟩).val = _
+  change ((boundedSection C).val { obj := world, val := ((pairCode C).app world
+    ((pairIso (objects C) (constants C) (predicates C) emptyScope input).inv.app world ((pairPoint C world) a witness).2)) }).val = _
   exact congrArg (fun value : (context (objects C) (constants C) (predicates C) sumScope).obj world =>
-    ((boundedSection C).val ⟨world, (pairCode C).app world value⟩).val)
+    ((boundedSection C).val { obj := world, val := (pairCode C).app world value }).val)
       (pack_value (objects C) (constants C) (predicates C) emptyScope input ((pairPoint C world) a witness))
 
 theorem branch_recovered :
@@ -181,10 +181,10 @@ theorem eliminated_computes (world : Cᵒᵖ) (a : Nat) (witness : Fin (a + 1)) 
       a + witness.val := by
   have computation := congrArg (fun s => (s.val ((pairPoint C world) a witness)).val) (branch_recovered C)
   change ((term (objects C) (constants C) (predicates C) (declarations C) (motives C) (primitives C) eliminated).val
-    ⟨world, (pairIso (objects C) (constants C) (predicates C) emptyScope input).inv.app world ((pairPoint C world) a witness).2⟩).val =
+    { obj := world, val := (pairIso (objects C) (constants C) (predicates C) emptyScope input).inv.app world ((pairPoint C world) a witness).2 }).val =
       ((term (objects C) (constants C) (predicates C) (declarations C) (motives C) (primitives C) branch).val ((pairPoint C world) a witness)).val at computation
   have packed := congrArg (fun value : (context (objects C) (constants C) (predicates C) sumScope).obj world =>
-    ((term (objects C) (constants C) (predicates C) (declarations C) (motives C) (primitives C) eliminated).val ⟨world, value⟩).val)
+    ((term (objects C) (constants C) (predicates C) (declarations C) (motives C) (primitives C) eliminated).val { obj := world, val := value }).val)
       (pack_value (objects C) (constants C) (predicates C) emptyScope input ((pairPoint C world) a witness))
   exact packed.symm.trans (computation.trans ((branch_computes C world) a witness))
 

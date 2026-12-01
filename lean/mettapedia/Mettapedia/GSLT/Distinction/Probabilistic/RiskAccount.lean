@@ -325,7 +325,6 @@ theorem request_risk (policy : Admission (Option Bool)) (bank : ℝ) :
   change mean hazard indicator = _
   rw [mean_eq_sum, Fintype.sum_option, Fintype.sum_bool]
   norm_num [hazard, hazardWeight, indicator, exampleSystem]
-  simp
 
 theorem exact_refusal_baseline : baseline.RefusalExact := by
   intro s bank level under

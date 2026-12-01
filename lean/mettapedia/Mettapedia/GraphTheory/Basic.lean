@@ -287,7 +287,7 @@ form is stronger and more compositional than quantifying only over cycles,
 and is Mathlib's executable coloring characterization. -/
 theorem bipartite_iff_all_closed_walks_even (G : SimpleGraph V) :
     G.IsBipartite ↔ ∀ (v : V) (walk : G.Walk v v), Even walk.length :=
-  SimpleGraph.two_colorable_iff_forall_loop_even
+  SimpleGraph.isBipartite_iff_forall_walk_even_length
 
 /-!
 ## Additional placeholders for future development

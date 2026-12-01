@@ -89,15 +89,19 @@ def power (code : ReceiptCode enumeration) : Power A point :=
   ⟨code.predicate, ⟨code.filteredEnumeration⟩⟩
 
 theorem bounded (code : ReceiptCode enumeration) : Included code.predicate original := by
-  rintro ⟨future, child⟩ ⟨receipt, same, _⟩
+  intro arg
+  cases arg
+  rename_i future child
+  rintro ⟨receipt, same, _⟩
   exact (enumeration.covered future child).mpr ⟨receipt, same⟩
 
 def classify (enumeration : CoveredFuturePowerFamilies.Enumeration original)
     (value : Predicate A point) : ReceiptCode enumeration where
-  holds receipt := value.holds ⟨receipt.1, enumeration.value receipt.1 receipt.2⟩
+  holds receipt := value.holds { obj := receipt.1, val := enumeration.value receipt.1 receipt.2 }
   closed {first second} move old next same available :=
-    value.closed (first := ⟨first, enumeration.value first old⟩)
-      (second := ⟨second, enumeration.value second next⟩) ⟨move, same⟩ available
+    value.closed (first := { obj := first, val := enumeration.value first old })
+      (second := { obj := second, val := enumeration.value second next })
+      (Functor.Elements.homMk move same) available
 
 theorem classify_power (code : ReceiptCode enumeration) :
     classify enumeration code.power.val = code := by
@@ -114,15 +118,17 @@ theorem power_classify (enumeration : CoveredFuturePowerFamilies.Enumeration ori
     (classify enumeration value.val).power = value := by
   apply Subtype.ext
   apply Predicate.ext
-  rintro ⟨future, child⟩
+  intro arg
+  cases arg
+  rename_i future child
   constructor
   · rintro ⟨receipt, same, truth⟩
-    exact (congrArg (fun child => value.val.holds ⟨future, child⟩) same) ▸ truth
+    exact (congrArg (fun child => value.val.holds { obj := future, val := child }) same) ▸ truth
   · intro belongs
-    obtain ⟨receipt, same⟩ := (enumeration.covered future child).mp (included ⟨future, child⟩ belongs)
+    obtain ⟨receipt, same⟩ := (enumeration.covered future child).mp (included { obj := future, val := child } belongs)
     refine ⟨receipt, same, ?_⟩
-    change value.val.holds ⟨future, enumeration.value future receipt⟩
-    exact (congrArg (fun child => value.val.holds ⟨future, child⟩) same).symm ▸ belongs
+    change value.val.holds { obj := future, val := enumeration.value future receipt }
+    exact (congrArg (fun child => value.val.holds { obj := future, val := child }) same).symm ▸ belongs
 
 def subpowerEquiv (enumeration : CoveredFuturePowerFamilies.Enumeration original) :
     ReceiptCode enumeration ≃ {value : Power A point // Included value.val original} where

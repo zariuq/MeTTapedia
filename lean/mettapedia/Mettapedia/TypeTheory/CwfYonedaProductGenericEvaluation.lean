@@ -27,7 +27,7 @@ variable (C : Cwf.{u, u, w, w'})
 
 theorem functionArgumentTypeEquality (products : StableProducts C) {Γ Δ : C.Ctx}
     (A : C.Ty Γ) (B : C.Ty (C.ext Γ A)) (σ : C.Sub Δ Γ)
-    (function : (family C (products.operations.pi A B)).obj ⟨op (context C Δ), σ⟩) :
+    (function : (family C (products.operations.pi A B)).obj { obj := op (context C Δ), val := σ }) :
     C.tySub A σ =
       C.tySub (C.tySub A (C.wk (products.operations.pi A B))) function.val := by
   have over := function.property
@@ -36,7 +36,7 @@ theorem functionArgumentTypeEquality (products : StableProducts C) {Γ Δ : C.Ct
 
 theorem genericEvaluatorArgumentLift (products : StableProducts C) {Γ Δ : C.Ctx}
     (A : C.Ty Γ) (B : C.Ty (C.ext Γ A)) (σ : C.Sub Δ Γ)
-    (function : (family C (products.operations.pi A B)).obj ⟨op (context C Δ), σ⟩) :
+    (function : (family C (products.operations.pi A B)).obj { obj := op (context C Δ), val := σ }) :
     evaluatorArgumentLift C products A B (genericArgument C A σ).right
         ((family C (products.operations.pi A B)).map (genericArgument C A σ).hom function) =
       C.compS
@@ -70,7 +70,7 @@ theorem genericEvaluatorArgumentLift (products : StableProducts C) {Γ Δ : C.Ct
 
 theorem genericEvaluatorBody (products : StableProducts C) {Γ Δ : C.Ctx}
     (A : C.Ty Γ) (B : C.Ty (C.ext Γ A)) (σ : C.Sub Δ Γ)
-    (function : (family C (products.operations.pi A B)).obj ⟨op (context C Δ), σ⟩) :
+    (function : (family C (products.operations.pi A B)).obj { obj := op (context C Δ), val := σ }) :
     HEq
       (genericSection products.operations products.substitution.1
         (cast (congrArg (C.Tm Δ) (products.substitution.1 σ A B))
@@ -130,7 +130,7 @@ theorem genericEvaluatorBody (products : StableProducts C) {Γ Δ : C.Ctx}
 fibre equivalence, including its entire dependent body display map. -/
 theorem sourceEvaluationBody_generic (products : StableProducts C) {Γ Δ : C.Ctx}
     (A : C.Ty Γ) (B : C.Ty (C.ext Γ A)) (σ : C.Sub Δ Γ)
-    (function : (family C (products.operations.pi A B)).obj ⟨op (context C Δ), σ⟩) :
+    (function : (family C (products.operations.pi A B)).obj { obj := op (context C Δ), val := σ }) :
     (sourceEvaluationBody C products A B).app (genericArgument C A σ).right
         ((family C (products.operations.pi A B)).map
           (genericArgument C A σ).hom function) =

@@ -28,9 +28,9 @@ structure Signature where
   shape_natural : ∀ {first second : E} (step : first ⟶ second) (label : shape.obj first),
     shapes second (shape.map step label) = nextShape.map step (shapes first label)
   positions : (point : E) → (label : shape.obj point) →
-    position.obj ⟨point, label⟩ ≃ nextPosition.obj ⟨point, shapes point label⟩
+    position.obj (shape.elementsMk point label) ≃ nextPosition.obj (nextShape.elementsMk point (shapes point label))
   position_natural : ∀ {first second : E} (step : first ⟶ second) (label : shape.obj first)
-    (value : position.obj ⟨first, label⟩),
+    (value : position.obj (shape.elementsMk first label)),
     HEq (positions second (shape.map step label) (position.map (argumentMap shape step label) value))
       (nextPosition.map (argumentMap nextShape step (shapes first label)) (positions first label value))
 
@@ -38,7 +38,7 @@ variable (signature : Signature (shape := shape) (nextShape := nextShape)
   (position := position) (nextPosition := nextPosition))
 
 theorem positions_heq {point : E} {first second : shape.obj point} (same : first = second)
-    (left : position.obj ⟨point, first⟩) (right : position.obj ⟨point, second⟩) (values : HEq left right) :
+    (left : position.obj (shape.elementsMk point first)) (right : position.obj (shape.elementsMk point second)) (values : HEq left right) :
     HEq (signature.positions point first left) (signature.positions point second right) := by
   cases same
   cases eq_of_heq values
@@ -54,19 +54,19 @@ private theorem equalityEquiv_value {A B : Type k} (same : A = B) (value : A) :
   rfl
 
 def positionsAtNew (point : E) (label : nextShape.obj point) :
-    position.obj ⟨point, (signature.shapes point).symm label⟩ ≃ nextPosition.obj ⟨point, label⟩ :=
+    position.obj (shape.elementsMk point ((signature.shapes point).symm label)) ≃ nextPosition.obj (nextShape.elementsMk point label) :=
   (signature.positions point ((signature.shapes point).symm label)).trans
-    (equalityEquiv (congrArg (fun value => nextPosition.obj ⟨point, value⟩)
+    (equalityEquiv (congrArg (fun value => nextPosition.obj (nextShape.elementsMk point value))
       ((signature.shapes point).apply_symm_apply label)))
 
 theorem positionsAtNew_heq (point : E) (label : nextShape.obj point)
-    (value : position.obj ⟨point, (signature.shapes point).symm label⟩) :
+    (value : position.obj (shape.elementsMk point ((signature.shapes point).symm label))) :
     HEq (positionsAtNew signature point label value)
       (signature.positions point ((signature.shapes point).symm label) value) :=
   equalityEquiv_value _ _
 
 def piApply {point : E} (function : DependentSection shape position point)
-    (future : E) (arrival : point ⟶ future) (label : nextShape.obj future) : nextPosition.obj ⟨future, label⟩ :=
+    (future : E) (arrival : point ⟶ future) (label : nextShape.obj future) : nextPosition.obj (nextShape.elementsMk future label) :=
   positionsAtNew signature future label
     (function.app future arrival ((signature.shapes future).symm label))
 
@@ -107,7 +107,7 @@ def piValue {point : E} (function : DependentSection shape position point) :
   naturality step arrival label := piApply_natural signature function step arrival label
 
 def inversePiApply {point : E} (function : DependentSection nextShape nextPosition point)
-    (future : E) (arrival : point ⟶ future) (label : shape.obj future) : position.obj ⟨future, label⟩ :=
+    (future : E) (arrival : point ⟶ future) (label : shape.obj future) : position.obj (shape.elementsMk future label) :=
   (signature.positions future label).symm (function.app future arrival (signature.shapes future label))
 
 theorem inversePiApply_natural {point first second : E}
@@ -190,13 +190,13 @@ def piSections : (dependentFunctions shape position).sections ≃ (dependentFunc
     funext point
     exact forward_inverse signature (term.val point)
 
-def sigmaValue (point : E) (term : Σ label : shape.obj point, position.obj ⟨point, label⟩) :
-    Σ label : nextShape.obj point, nextPosition.obj ⟨point, label⟩ :=
+def sigmaValue (point : E) (term : Σ label : shape.obj point, position.obj (shape.elementsMk point label)) :
+    Σ label : nextShape.obj point, nextPosition.obj (nextShape.elementsMk point label) :=
   ⟨signature.shapes point term.1, signature.positions point term.1 term.2⟩
 
 def inverseSigmaValue (point : E)
-    (term : Σ label : nextShape.obj point, nextPosition.obj ⟨point, label⟩) :
-    Σ label : shape.obj point, position.obj ⟨point, label⟩ :=
+    (term : Σ label : nextShape.obj point, nextPosition.obj (nextShape.elementsMk point label)) :
+    Σ label : shape.obj point, position.obj (shape.elementsMk point label) :=
   ⟨(signature.shapes point).symm term.1, (positionsAtNew signature point term.1).symm term.2⟩
 
 theorem sigmaValue_injective (point : E) : Function.Injective (sigmaValue signature point) := by
@@ -208,7 +208,7 @@ theorem sigmaValue_injective (point : E) : Function.Injective (sigmaValue signat
   exact congrArg (Sigma.mk first) ((signature.positions point first).injective values)
 
 theorem sigmaValue_inverse (point : E)
-    (term : Σ label : nextShape.obj point, nextPosition.obj ⟨point, label⟩) :
+    (term : Σ label : nextShape.obj point, nextPosition.obj (nextShape.elementsMk point label)) :
     sigmaValue signature point (inverseSigmaValue signature point term) = term := by
   refine Sigma.ext ((signature.shapes point).apply_symm_apply term.1) ?_
   exact (positionsAtNew_heq signature point term.1
@@ -216,12 +216,12 @@ theorem sigmaValue_inverse (point : E)
     (heq_of_eq ((positionsAtNew signature point term.1).apply_symm_apply term.2))
 
 theorem inverse_sigmaValue (point : E)
-    (term : Σ label : shape.obj point, position.obj ⟨point, label⟩) :
+    (term : Σ label : shape.obj point, position.obj (shape.elementsMk point label)) :
     inverseSigmaValue signature point (sigmaValue signature point term) = term :=
   sigmaValue_injective signature point (sigmaValue_inverse signature point (sigmaValue signature point term))
 
-def sigmaEquiv (point : E) : (Σ label : shape.obj point, position.obj ⟨point, label⟩) ≃
-    (Σ label : nextShape.obj point, nextPosition.obj ⟨point, label⟩) where
+def sigmaEquiv (point : E) : (Σ label : shape.obj point, position.obj (shape.elementsMk point label)) ≃
+    (Σ label : nextShape.obj point, nextPosition.obj (nextShape.elementsMk point label)) where
   toFun := sigmaValue signature point
   invFun := inverseSigmaValue signature point
   left_inv := inverse_sigmaValue signature point
@@ -229,31 +229,31 @@ def sigmaEquiv (point : E) : (Σ label : shape.obj point, position.obj ⟨point,
 
 private theorem sigmaMap_heq {A : E ⥤ Type w} (B : A.Elements ⥤ Type z)
     {first second other : A.Elements} (same : second = other)
-    (left : first ⟶ second) (right : first ⟶ other) (sameArrow : HEq left.1 right.1)
+    (left : first ⟶ second) (right : first ⟶ other) (sameArrow : HEq left.hom right.hom)
     (member : B.obj first) : HEq (B.map left member) (B.map right member) := by
   cases same
-  have arrows : left = right := Subtype.ext (eq_of_heq sameArrow)
+  have arrows : left = right := Functor.Elements.hom_ext (eq_of_heq sameArrow)
   cases arrows
   rfl
 
 def sigmaFamily (A : E ⥤ Type w) (B : A.Elements ⥤ Type z) : E ⥤ Type (max w z) where
-  obj point := Σ label : A.obj point, B.obj ⟨point, label⟩
+  obj point := Σ label : A.obj point, B.obj (A.elementsMk point label)
   map step := TypeCat.ofHom fun term => ⟨A.map step term.1, B.map (argumentMap A step term.1) term.2⟩
   map_id point := by
     apply ConcreteCategory.hom_ext
     rintro ⟨label, value⟩
     apply Sigma.ext (A.map_id_apply point label)
-    have target : (⟨point, A.map (𝟙 point) label⟩ : A.Elements) = ⟨point, label⟩ :=
-      Sigma.ext rfl (heq_of_eq (A.map_id_apply point label))
+    have target : A.elementsMk point (A.map (𝟙 point) label) = A.elementsMk point label :=
+      congrArg (A.elementsMk point) (A.map_id_apply point label)
     exact (sigmaMap_heq B target (argumentMap A (𝟙 point) label) (𝟙 _) HEq.rfl value).trans
       (heq_of_eq (B.map_id_apply _ value))
   map_comp {first middle last} earlier later := by
     apply ConcreteCategory.hom_ext
     rintro ⟨label, value⟩
     apply Sigma.ext (A.map_comp_apply earlier later label)
-    have target : (⟨last, A.map (earlier ≫ later) label⟩ : A.Elements) =
-        ⟨last, A.map later (A.map earlier label)⟩ :=
-      Sigma.ext rfl (heq_of_eq (A.map_comp_apply earlier later label))
+    have target : A.elementsMk last (A.map (earlier ≫ later) label) =
+        A.elementsMk last (A.map later (A.map earlier label)) :=
+      congrArg (A.elementsMk last) (A.map_comp_apply earlier later label)
     exact (sigmaMap_heq B target (argumentMap A (earlier ≫ later) label)
       (argumentMap A earlier label ≫ argumentMap A later (A.map earlier label)) HEq.rfl value).trans
         (heq_of_eq (B.map_comp_apply _ _ value))

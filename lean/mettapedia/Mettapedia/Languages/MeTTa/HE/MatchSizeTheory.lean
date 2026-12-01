@@ -2373,7 +2373,7 @@ theorem satisfiedMergeRelCompleteBelow
     ∀ bound, HESatisfiedMergeRelCompleteBelow valuation bound := by
   intro bound
   induction bound using Nat.strong_induction_on with
-  | h bound ih =>
+  | ind bound ih =>
       apply satisfiedMergeRelCompleteBelow_of_adds
       · intro seed key value hseed hseedNonvar hvalueNonvar hvalue
           hkeyBound hvalueBound

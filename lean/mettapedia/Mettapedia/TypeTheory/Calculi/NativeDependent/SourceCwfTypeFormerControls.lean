@@ -64,18 +64,18 @@ noncomputable def decodedFunction :
     generatedFunction
 
 theorem decoded_function_future :
-    decodedFunction.val ⟨op (⟨context⟩ : Base source), ⟨PUnit.unit, successor⟩⟩ =
+    decodedFunction.val { obj := op (⟨context⟩ : Base source), val := ⟨PUnit.unit, successor⟩ } =
       CwfYonedaComparisonControls.nativeCompleteFunction := by
   have decoded := generated_abstraction_decode body
   have original := CwfYoneda.productFamilyIso_abstraction source products domain codomain body
   exact (congrArg (fun sectionValue => sectionValue.val
-    ⟨op (⟨context⟩ : Base source), ⟨PUnit.unit, successor⟩⟩) decoded).trans
+    { obj := op (⟨context⟩ : Base source), val := ⟨PUnit.unit, successor⟩ }) decoded).trans
     (congrArg (fun sectionValue => sectionValue.val
-      ⟨op (⟨context⟩ : Base source), successor⟩) original).symm
+      { obj := op (⟨context⟩ : Base source), val := successor }) original).symm
 
 theorem decoded_lambda_retains_every_future_argument (n : Nat) (argument : Fin (n + 2)) :
     (((CwfYoneda.representedProductGenericIso source domain codomain successor).hom
-      (decodedFunction.val ⟨op (⟨context⟩ : Base source), ⟨PUnit.unit, successor⟩⟩)).val.down
+      (decodedFunction.val { obj := op (⟨context⟩ : Base source), val := ⟨PUnit.unit, successor⟩ })).val.down
         ⟨n, argument⟩).2.val = argument.val := by
   rw [decoded_function_future]
   exact CwfYonedaComparisonControls.native_generic_application n argument
@@ -84,7 +84,7 @@ def futureArgument : Fin 2 := ⟨1, by decide⟩
 
 theorem generated_lambda_rejects_wrong_future_witness :
     (((CwfYoneda.representedProductGenericIso source domain codomain successor).hom
-      (decodedFunction.val ⟨op (⟨context⟩ : Base source), ⟨PUnit.unit, successor⟩⟩)).val.down
+      (decodedFunction.val { obj := op (⟨context⟩ : Base source), val := ⟨PUnit.unit, successor⟩ })).val.down
         ⟨0, futureArgument⟩).2.val ≠ 0 := by
   intro wrong
   have reading := decoded_lambda_retains_every_future_argument 0 futureArgument
@@ -100,14 +100,14 @@ noncomputable def decodedPair :
     generatedPair
 
 theorem decoded_pair_future :
-    decodedPair.val ⟨op (⟨context⟩ : Base source), ⟨PUnit.unit, successor⟩⟩ =
+    decodedPair.val { obj := op (⟨context⟩ : Base source), val := ⟨PUnit.unit, successor⟩ } =
       CwfYonedaComparisonControls.nativePair :=
   congrArg (fun sectionValue => sectionValue.val
-    ⟨op (⟨context⟩ : Base source), ⟨PUnit.unit, successor⟩⟩)
+    { obj := op (⟨context⟩ : Base source), val := ⟨PUnit.unit, successor⟩ })
     (sourceSumTermEquiv_decode sums domain codomain paired)
 
 theorem generated_sum_retains_both_future_witnesses (n : Nat) :
-    let receipt := decodedPair.val ⟨op (⟨context⟩ : Base source), ⟨PUnit.unit, successor⟩⟩
+    let receipt := decodedPair.val { obj := op (⟨context⟩ : Base source), val := ⟨PUnit.unit, successor⟩ }
     (receipt.1.val.down n).2.val = n + 1 ∧ (receipt.2.val.down n).2.val = n + 1 := by
   change _ ∧ _
   rw [decoded_pair_future]

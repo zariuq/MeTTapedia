@@ -57,7 +57,7 @@ def naturals : ContextCategoryᵒᵖ ⥤ Type where
 
 def finiteFibre : DisplayedFamily naturals where
   obj point := Fin (Nat.succ point.2)
-  map arrow := TypeCat.ofHom (Fin.cast (congrArg (fun value : Nat => value + 1) arrow.property))
+  map arrow := TypeCat.ofHom (Fin.cast (congrArg (fun value : Nat => value + 1) arrow.map_val))
   map_id _ := by ext value; rfl
   map_comp _ _ := by ext value; rfl
 
@@ -85,7 +85,7 @@ def branch : tupleMotive.decoded.sections where
     intro first second arrow
     apply Fin.ext
     change first.2.2 = second.2.2
-    exact congrArg Sigma.snd arrow.property
+    exact congrArg Sigma.snd arrow.map_val
 
 noncomputable def pulledBranch :
     (motive.reindex (pack (stableSums ContextCategory) functionType fibre)).decoded.sections :=
@@ -104,7 +104,7 @@ def identityBody : scalarBody.decoded.sections where
   val point := point.2.2
   property := by
     intro first second arrow
-    exact congrArg Sigma.snd arrow.property
+    exact congrArg Sigma.snd arrow.map_val
 
 noncomputable def identityFunction : functionType.decoded.sections :=
   lam (A := scalar) (B := scalarBody) identityBody
@@ -112,7 +112,7 @@ noncomputable def identityFunction : functionType.decoded.sections :=
 /-- This is a genuine natural map to the two-variable semantic context,
 containing a function and the independently supplied second witness. -/
 noncomputable def interface (input : Nat) : sourcePrograms ⟶ tuple where
-  app world := TypeCat.ofHom fun _ => ⟨⟨PUnit.unit, identityFunction.val ⟨world, PUnit.unit⟩⟩, input⟩
+  app world := TypeCat.ofHom fun _ => ⟨⟨PUnit.unit, identityFunction.val { obj := world, val := PUnit.unit }⟩, input⟩
   naturality := by
     intro first second arrow
     apply ConcreteCategory.hom_ext
@@ -121,8 +121,7 @@ noncomputable def interface (input : Nat) : sourcePrograms ⟶ tuple where
     · apply Sigma.ext
       · rfl
       · exact heq_of_eq (identityFunction.property
-          (CategoryOfElements.homMk (F := empty)
-            ⟨first, PUnit.unit⟩ ⟨second, PUnit.unit⟩ arrow rfl)).symm
+          (Functor.Elements.homMk (F := empty) (x := { obj := first, val := PUnit.unit }) (y := { obj := second, val := PUnit.unit }) arrow rfl)).symm
     · rfl
 
 noncomputable def interpretation (input : Nat) :

@@ -1,6 +1,6 @@
 import Mettapedia.GraphTheory.PlanarEmbeddingWithBoundary
 import Mathlib.Data.List.Chain
-import Mathlib.Combinatorics.SimpleGraph.Connectivity.WalkCounting
+import Mathlib.Combinatorics.SimpleGraph.Walk.Counting
 import Mathlib.Data.List.Rotate
 
 namespace Mettapedia.GraphTheory

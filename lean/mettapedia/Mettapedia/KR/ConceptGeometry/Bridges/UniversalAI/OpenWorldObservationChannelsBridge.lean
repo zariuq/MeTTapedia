@@ -600,12 +600,12 @@ theorem mathematicalCanary_growthTranslation_not_covered :
 law in general. -/
 theorem mathematicalCanary_growthTranslation_diamond_lax
     (predicate : Set BinString) :
-    gsltDiamond
+    Set.ofPred (gsltDiamond
         (mathematicalCanary.implicationGSLTAt true)
-        (Set.preimage mathematicalCanaryGrowthTranslation.mapTerm predicate) ≤
+        (· ∈ Set.preimage mathematicalCanaryGrowthTranslation.mapTerm predicate)) ≤
       Set.preimage mathematicalCanaryGrowthTranslation.mapTerm
-        (gsltDiamond
-          (mathematicalCanary.implicationGSLTAt false) predicate) :=
+        (Set.ofPred (gsltDiamond
+          (mathematicalCanary.implicationGSLTAt false) (· ∈ predicate))) :=
   Mettapedia.OSLF.Framework.IndexedModalFunctor.OperationalTranslation.preimage_diamond_le
     mathematicalCanaryGrowthTranslation predicate
 

@@ -94,9 +94,10 @@ theorem label_inverse (point : (ContextualGraphMaterialLift.base base).Elements)
 
 theorem child_inverse (point : (ContextualGraphMaterialLift.base base).Elements)
     (tree : WAt domain body (originalPoint point))
-    (branch : body.obj ⟨originalPoint point, rootNative domain body (originalPoint point) tree⟩)
-    (raisedBranch : (upperBody domain body).obj ⟨point,
-      rootNative (upperDomain domain) (upperBody domain body) point ((equiv domain body point).symm tree)⟩)
+    (branch : body.obj { obj := originalPoint point, val := rootNative domain body (originalPoint point) tree })
+    (raisedBranch : (upperBody domain body).obj {
+      obj := point
+      val := rootNative (upperDomain domain) (upperBody domain body) point ((equiv domain body point).symm tree) })
     (positions : HEq raisedBranch (ULift.up branch : ULift.{u+1,u} _)) :
     childNative (upperDomain domain) (upperBody domain body) point ((equiv domain body point).symm tree) raisedBranch =
         (equiv domain body point).symm (childNative domain body (originalPoint point) tree branch) := by

@@ -3457,7 +3457,7 @@ theorem mergeSort_congr_of_nodup {α : Type _}
         simp [splitInTwo_fst]; omega
       have hlen₂ : (splitInTwo ⟨a :: b :: xs, rfl⟩).2.1.length <
           xs.length + 1 + 1 := by
-        simp [splitInTwo_snd]; omega
+        simp [splitInTwo_snd]
       have htake : (splitInTwo ⟨a :: b :: xs, rfl⟩).1.1 =
           (a :: b :: xs).take ((xs.length + 1 + 1 + 1) / 2) := by
         simp [splitInTwo_fst]

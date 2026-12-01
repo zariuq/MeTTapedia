@@ -271,7 +271,7 @@ theorem exists_simple_le [DecidableEq V] (a : Tolerance V R) (p : List V) :
       rawPathCost a q ≤ rawPathCost a p ∧ (p ≠ [] → q ≠ []) := by
   generalize hlen : p.length = n
   induction n using Nat.strong_induction_on generalizing p with
-  | h n ih =>
+  | ind n ih =>
       subst hlen
       by_cases hnd : p.Nodup
       · exact ⟨p, hnd, rfl, rfl, le_rfl, id⟩

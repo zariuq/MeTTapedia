@@ -297,8 +297,8 @@ theorem jordanTransientMatrix_spectrum (eigenvalue coupling : ℂ) :
 theorem jordanTransientMatrix_spectralRadius (eigenvalue coupling : ℂ) :
     spectralRadius ℂ (jordanTransientMatrix eigenvalue coupling) =
       ‖eigenvalue‖₊ := by
-  rw [spectralRadius, jordanTransientMatrix_spectrum]
-  simp
+  rw [spectralRadius, quasispectrum_eq_spectrum_union_zero, jordanTransientMatrix_spectrum]
+  simp [iSup_or, iSup_sup_eq]
 
 /-- Every nonzero coupling makes the Jordan family genuinely nonnormal. -/
 theorem jordanTransientMatrix_not_normal

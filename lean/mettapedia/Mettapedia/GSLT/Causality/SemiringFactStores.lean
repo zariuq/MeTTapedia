@@ -456,19 +456,19 @@ theorem presence_stage (n : ℕ) :
 abbrev Lengths := SetSemiring (Multiplicative ℕ)
 
 /-- One more step of derivation. -/
-def oneStep : Lengths := Set.up {Multiplicative.ofAdd 1}
+def oneStep : Lengths := SetSemiring.ofSet {Multiplicative.ofAdd 1}
 
 theorem lengths_stage (n : ℕ) :
-    (selfFeeding.kStage selfCatalogue (fun _ => (1 : Lengths)) (fun _ => oneStep) n ()).down =
+    (selfFeeding.kStage selfCatalogue (fun _ => (1 : Lengths)) (fun _ => oneStep) n ()).toSet =
       {x | Multiplicative.toAdd x < n} := by
   induction n with
   | zero =>
       simp [kStage_zero]
   | succ n ih =>
-      rw [kStage_succ, selfFeeding_kStep, SetSemiring.down_add, SetSemiring.down_mul, ih,
-        SetSemiring.down_one]
+      rw [kStage_succ, selfFeeding_kStep, SetSemiring.toSet_add, SetSemiring.toSet_mul, ih,
+        SetSemiring.toSet_one]
       ext x
-      simp only [oneStep, SetSemiring.down_up, Set.mem_union, Set.mem_one, Set.mem_mul,
+      simp only [oneStep, SetSemiring.toSet_ofSet, Set.mem_union, Set.mem_one, Set.mem_mul,
         Set.mem_singleton_iff, Set.mem_ofPred_eq, exists_eq_left]
       constructor
       · rintro (rfl | ⟨y, lt, rfl⟩)
@@ -491,7 +491,7 @@ theorem lengths_never_fixed (N : ℕ) :
     selfFeeding.kStage selfCatalogue (fun _ => (1 : Lengths)) (fun _ => oneStep) (N + 1) ≠
       selfFeeding.kStage selfCatalogue (fun _ => (1 : Lengths)) (fun _ => oneStep) N := by
   intro same
-  have downs := congrArg SetSemiring.down (congrFun same ())
+  have downs := congrArg SetSemiring.toSet (congrFun same ())
   rw [lengths_stage, lengths_stage] at downs
   have member : Multiplicative.ofAdd N ∈ {x : Multiplicative ℕ | Multiplicative.toAdd x < N + 1} := by
     simp

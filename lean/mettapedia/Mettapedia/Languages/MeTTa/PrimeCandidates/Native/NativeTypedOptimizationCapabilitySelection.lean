@@ -158,7 +158,7 @@ theorem eligibility_prepares_compiled {Source : Type}
 def semanticRequest {Source : Type} {spec : OptimizationSpec Source}
     {candidate : KeyedCandidate spec} (eligible : Eligibility spec candidate) :
     (family spec candidate eligible).CapabilityRequest where
-  required := fun capability => capability = .exactObservation
+  required := Set.ofPred fun capability : Capability => capability = .exactObservation
   candidates := {.ordinary, .compiled}
   candidates_exact := by
     intro face
@@ -167,6 +167,7 @@ def semanticRequest {Source : Type} {spec : OptimizationSpec Source}
       refine ⟨?_, ?_⟩
       · simpa [family] using member
       · intro capability required
+        change capability = .exactObservation at required
         subst capability
         trivial
     · intro data
@@ -199,7 +200,7 @@ theorem semanticRequest_has_no_strongest {Source : Type}
 def compiledRequest {Source : Type} {spec : OptimizationSpec Source}
     {candidate : KeyedCandidate spec} (eligible : Eligibility spec candidate) :
     (family spec candidate eligible).CapabilityRequest where
-  required := fun capability =>
+  required := Set.ofPred fun capability : Capability =>
     capability = .exactObservation ∨ capability = .compiledArtifact
   candidates := {.compiled}
   candidates_exact := by
@@ -211,6 +212,7 @@ def compiledRequest {Source : Type} {spec : OptimizationSpec Source}
       subst face
       refine ⟨by simp [family], ?_⟩
       intro capability required
+      change capability = .exactObservation ∨ capability = .compiledArtifact at required
       rcases required with rfl | rfl <;> trivial
     · intro data
       have artifactSupport :=

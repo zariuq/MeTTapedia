@@ -30,7 +30,7 @@ def actualApplication (world : Wᵒᵖ) : (CubePresheafCode.presheaf operational
 abbrev applicationFibre (vertex : CubeEnrichment.Vertex language) (world : Wᵒᵖ)
     (kind : Mettapedia.OSLF.Framework.ModalHypercube.HSort) :=
   (typingMeaning operational vertex true).decoded.obj
-    ⟨world, (pairNameInverse operational true).app world (actualApplication operational world, .sort kind)⟩
+    { obj := world, val := (pairNameInverse operational true).app world (actualApplication operational world, .sort kind) }
 
 theorem original_fibre_inhabited (world : Wᵒᵖ) :
     Nonempty (applicationFibre operational boxSlots world .box) := by
@@ -63,7 +63,7 @@ theorem authored_origin_preserved (carrier : language.Carrier) (world : Wᵒᵖ)
 theorem source_value_has_no_implicit_kind (carrier : language.Carrier) (world : Wᵒᵖ)
     (value : (operational carrier).obj world) (kind : Mettapedia.OSLF.Framework.ModalHypercube.HSort) :
     ¬ Nonempty ((typingMeaning operational boxSlots carrier).decoded.obj
-      ⟨world, (pairNameInverse operational carrier).app world (.operational value, .sort kind)⟩) :=
+      { obj := world, val := (pairNameInverse operational carrier).app world (.operational value, .sort kind) }) :=
   injected_untyped operational boxSlots carrier world value kind
 
 /-- The actual emitted complete native certificate has its independent

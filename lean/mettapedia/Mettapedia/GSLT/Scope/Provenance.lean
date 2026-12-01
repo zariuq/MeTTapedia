@@ -182,8 +182,8 @@ noncomputable def reachImage : MvPolynomial Road ℕ →+* Reach :=
   evaluate fun _ => 1
 
 /-- **Cheapest cost**. -/
-noncomputable def costImage : MvPolynomial Road ℕ →+* Tropical (WithTop ℕ) :=
-  evaluate fun r => Tropical.trop (cost r : WithTop ℕ)
+noncomputable def costImage : MvPolynomial Road ℕ →+* MinTropical (WithTop ℕ) :=
+  evaluate fun r => MinTropical.trop (cost r : WithTop ℕ)
 
 /-- Two routes lead from `a` to `d`. -/
 theorem count_a_d : countImage (provenance .a .d) = 2 := by
@@ -197,10 +197,10 @@ theorem reach_a_d : reachImage (provenance .a .d) = 1 := by
   rfl
 
 /-- The cheapest route from `a` to `d` costs `4`, through `c`. -/
-theorem cost_a_d : costImage (provenance .a .d) = Tropical.trop (4 : WithTop ℕ) := by
+theorem cost_a_d : costImage (provenance .a .d) = MinTropical.trop (4 : WithTop ℕ) := by
   rw [provenance_a_d]
-  simp only [costImage, map_add, map_mul, evaluate_X, cost, ← Tropical.trop_add,
-    Tropical.trop_add_def, Tropical.untrop_trop]
+  simp only [costImage, map_add, map_mul, evaluate_X, cost, ← MinTropical.trop_add,
+    MinTropical.trop_add_def, MinTropical.untrop_trop]
   rfl
 
 /-! ## Consumer descent -/
@@ -215,19 +215,19 @@ theorem reach_factors_count : Factors countImage reachImage := by
 
 /-- Whether a tropical cost is finite: a semiring homomorphism to the Boolean
 semiring. -/
-def finite : Tropical (WithTop ℕ) →+* Reach where
-  toFun x := ⟨decide (Tropical.untrop x ≠ ⊤)⟩
+def finite : MinTropical (WithTop ℕ) →+* Reach where
+  toFun x := ⟨decide (MinTropical.untrop x ≠ ⊤)⟩
   map_one' := rfl
   map_mul' x y := by
     ext
-    change decide (Tropical.untrop x + Tropical.untrop y ≠ ⊤) =
-      (decide (Tropical.untrop x ≠ ⊤) && decide (Tropical.untrop y ≠ ⊤))
+    change decide (MinTropical.untrop x + MinTropical.untrop y ≠ ⊤) =
+      (decide (MinTropical.untrop x ≠ ⊤) && decide (MinTropical.untrop y ≠ ⊤))
     simp [WithTop.add_eq_top]
   map_zero' := rfl
   map_add' x y := by
     ext
-    change decide (min (Tropical.untrop x) (Tropical.untrop y) ≠ ⊤) =
-      (decide (Tropical.untrop x ≠ ⊤) || decide (Tropical.untrop y ≠ ⊤))
+    change decide (min (MinTropical.untrop x) (MinTropical.untrop y) ≠ ⊤) =
+      (decide (MinTropical.untrop x ≠ ⊤) || decide (MinTropical.untrop y ≠ ⊤))
     simp
 
 /-- **Reachability descends to cost.** -/
@@ -254,7 +254,7 @@ theorem cost_not_factors_reach : ¬ Factors reachImage costImage := by
   · simp only [reachImage, evaluate_X]
   · simp only [costImage, evaluate_X, cost]
     intro equal
-    have := congrArg Tropical.untrop equal
+    have := congrArg MinTropical.untrop equal
     simp at this
 
 /-- **Control: counting does not descend to cost**: one route and the same
@@ -262,7 +262,7 @@ route twice cost the same. -/
 theorem count_not_factors_cost : ¬ Factors costImage countImage := by
   apply NonTrivialFiber.not_factors
   refine ⟨X .ab, X .ab + X .ab, ?_, ?_⟩
-  · simp only [costImage, map_add, evaluate_X, Tropical.add_self]
+  · simp only [costImage, map_add, evaluate_X, MinTropical.add_self]
   · simp [countImage]
 
 /-- **Control: cost does not descend to counting**: two single roads of
@@ -273,7 +273,7 @@ theorem cost_not_factors_count : ¬ Factors countImage costImage := by
   · simp [countImage]
   · simp only [costImage, evaluate_X, cost]
     intro equal
-    have := congrArg Tropical.untrop equal
+    have := congrArg MinTropical.untrop equal
     simp at this
 
 end Mettapedia.GSLT.Scope.Provenance

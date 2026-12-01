@@ -156,7 +156,7 @@ theorem sigma_first (body : Family domain.extension) (point : base.Elements)
 theorem sigma_second (body : Family domain.extension) (point : base.Elements)
     (term : (domain.sigma body).native.obj point) :
     HSet.snd (((domain.sigma body).models point).value term) =
-      (body.models ⟨point.1, ⟨point.2, term.1⟩⟩).value term.2 :=
+      (body.models { obj := point.1, val := ⟨point.2, term.1⟩ }).value term.2 :=
   ContextualReceiptFamilyModels.sigma_second domain.native domain.models
     (domain.bodyNative body) (domain.bodyModels body) point term
 
@@ -194,31 +194,31 @@ def relationRows (body : Family domain.extension)
 theorem relationRows_value (body : Family domain.extension)
     (relation : ContextualReceiptFamilyModels.StablePredicate body.native)
     (point : base.Elements) (argument : domain.native.obj point)
-    (witness : body.native.obj ⟨point.1, ⟨point.2, argument⟩⟩)
-    (related : relation.holds ⟨point.1, ⟨point.2, argument⟩⟩ witness) :
+    (witness : body.native.obj { obj := point.1, val := ⟨point.2, argument⟩ })
+    (related : relation.holds { obj := point.1, val := ⟨point.2, argument⟩ } witness) :
     ((domain.relationRows body relation).models point).value ⟨argument, witness, related⟩ =
       HSet.kpair ((domain.models point).value argument)
-        ((body.models ⟨point.1, ⟨point.2, argument⟩⟩).value witness) :=
+        ((body.models { obj := point.1, val := ⟨point.2, argument⟩ }).value witness) :=
   PresentedType.sum_value _ _ _
 
 theorem typed_strongCollection (body : Family domain.extension)
     (relation : ContextualReceiptFamilyModels.StablePredicate body.native)
     (total : ∀ point (argument : domain.native.obj point),
-      ∃ witness : body.native.obj ⟨point.1, ⟨point.2, argument⟩⟩,
-        relation.holds ⟨point.1, ⟨point.2, argument⟩⟩ witness)
+      ∃ witness : body.native.obj { obj := point.1, val := ⟨point.2, argument⟩ },
+        relation.holds { obj := point.1, val := ⟨point.2, argument⟩ } witness)
     (point : base.Elements) :
     (∀ argument : domain.native.obj point,
-      ∃ witness : body.native.obj ⟨point.1, ⟨point.2, argument⟩⟩,
-        relation.holds ⟨point.1, ⟨point.2, argument⟩⟩ witness ∧
+      ∃ witness : body.native.obj { obj := point.1, val := ⟨point.2, argument⟩ },
+        relation.holds { obj := point.1, val := ⟨point.2, argument⟩ } witness ∧
           HSet.kpair ((domain.models point).value argument)
-            ((body.models ⟨point.1, ⟨point.2, argument⟩⟩).value witness) ∈
+            ((body.models { obj := point.1, val := ⟨point.2, argument⟩ }).value witness) ∈
               ((domain.relationRows body relation).models point).carrier) ∧
       (∀ row, row ∈ ((domain.relationRows body relation).models point).carrier →
         ∃ argument : domain.native.obj point,
-        ∃ witness : body.native.obj ⟨point.1, ⟨point.2, argument⟩⟩,
-          relation.holds ⟨point.1, ⟨point.2, argument⟩⟩ witness ∧
+        ∃ witness : body.native.obj { obj := point.1, val := ⟨point.2, argument⟩ },
+          relation.holds { obj := point.1, val := ⟨point.2, argument⟩ } witness ∧
             HSet.kpair ((domain.models point).value argument)
-              ((body.models ⟨point.1, ⟨point.2, argument⟩⟩).value witness) = row) := by
+              ((body.models { obj := point.1, val := ⟨point.2, argument⟩ }).value witness) = row) := by
   constructor
   · intro argument
     obtain ⟨witness, related⟩ := total point argument

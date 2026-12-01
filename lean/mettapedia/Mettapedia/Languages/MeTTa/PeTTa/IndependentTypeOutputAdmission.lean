@@ -149,7 +149,7 @@ theorem arguments_excludes_name (query : Query) (path : Path) (excluded : Nat)
     (returned : Resolution.argumentsResolved query path position pending result = some answers) :
     ∀ answer ∈ answers, excluded ∉ answer.freeVars := by
   induction length : pending.length using Nat.strong_induction_on generalizing pending position result answers with
-  | h count ih =>
+  | ind count ih =>
       cases pending with
       | nil =>
           simp only [Resolution.argumentsResolved, Option.some.injEq] at returned
@@ -205,7 +205,7 @@ theorem arguments_result_excludes_name (query : Query) (path : Path) (excluded :
     ∀ answer ∈ answers, excluded ∉ answer.freeVars := by
   induction length : pending.length using Nat.strong_induction_on
       generalizing pending position result answers with
-  | h count ih =>
+  | ind count ih =>
       cases pending with
       | nil =>
           simp only [Resolution.argumentsResolved, Option.some.injEq] at returned
@@ -633,7 +633,7 @@ theorem arguments_variable_solved_form (query : Query) (path : Path) (name : Nat
     (returned : Resolution.argumentsResolved query path position pending (.var name) = some answers) :
     ∀ answer ∈ answers, answer = .var name ∨ name ∉ answer.freeVars := by
   induction length : pending.length using Nat.strong_induction_on generalizing pending position answers with
-  | h count ih =>
+  | ind count ih =>
       cases pending with
       | nil =>
           simp only [Resolution.argumentsResolved, Option.some.injEq] at returned

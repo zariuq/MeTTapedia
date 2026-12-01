@@ -37,7 +37,7 @@ variable (family : DisplayedFamily.{uContext, vContext, uBase, uFibre} base)
 evidence, rather than truncating the evidence to a proposition. -/
 def point (value : base.Elements) (evidence : family.obj value) :
     family.Elements :=
-  ⟨value, evidence⟩
+  family.elementsMk value evidence
 
 /-- Forget only the displayed evidence while retaining the contextual base
 value and its substitution action. -/
@@ -61,7 +61,7 @@ def transportArrow {source target : base.Elements}
     (substitution : source ⟶ target) (evidence : family.obj source) :
     point family source evidence ⟶
       transportPoint family substitution evidence :=
-  CategoryOfElements.homMk _ _ substitution rfl
+  Functor.Elements.homMk substitution rfl
 
 @[simp] theorem projection_transportArrow {source target : base.Elements}
     (substitution : source ⟶ target) (evidence : family.obj source) :
@@ -73,7 +73,8 @@ theorem point_injective (value : base.Elements)
     {first second : family.obj value}
     (same : point family value first = point family value second) :
     first = second := by
-  simpa [point] using (Sigma.mk.inj same).2
+  cases same
+  rfl
 
 /-- The projection identifies the base point of two different evidence
 values, but the evidence-bearing objects do not collapse. -/
@@ -92,7 +93,7 @@ section TotalPresheaf
 /-- Values and their dependent evidence at a fixed context. The total space
 uses the maximum of the base and fibre universes. -/
 abbrev TotalAt (context : Contextᵒᵖ) :=
-  Σ value : base.obj context, family.obj ⟨context, value⟩
+  Σ value : base.obj context, family.obj (base.elementsMk context value)
 
 /-- Substitution changes the base value and transports its actual evidence
 along the corresponding arrow of the category of elements. -/
@@ -101,16 +102,16 @@ def totalMap {source target : Contextᵒᵖ}
     TotalAt family target :=
   ⟨base.map substitution receipt.1,
     family.map
-      (CategoryOfElements.homMk _ _ substitution rfl) receipt.2⟩
+      (Functor.Elements.homMk substitution rfl) receipt.2⟩
 
 private theorem map_apply_heq_of_base_arrow
     {source target otherTarget : base.Elements}
     (sameTarget : target = otherTarget)
     (first : source ⟶ target) (second : source ⟶ otherTarget)
-    (sameArrow : HEq first.val second.val) (evidence : family.obj source) :
+    (sameArrow : HEq first.hom second.hom) (evidence : family.obj source) :
     HEq (family.map first evidence) (family.map second evidence) := by
   cases sameTarget
-  have same : first = second := Subtype.ext (eq_of_heq sameArrow)
+  have same : first = second := Functor.Elements.hom_ext (eq_of_heq sameArrow)
   cases same
   rfl
 
@@ -118,24 +119,24 @@ private theorem map_apply_heq_of_base_arrow
 actual endpoint and transported evidence. -/
 theorem totalMap_of_base_arrow {source target : base.Elements}
     (arrow : source ⟶ target) (evidence : family.obj source) :
-    totalMap family arrow.val ⟨source.2, evidence⟩ =
-      ⟨target.2, family.map arrow evidence⟩ := by
-  apply Sigma.ext arrow.property
+    totalMap family arrow.hom ⟨source.val, evidence⟩ =
+      ⟨target.val, family.map arrow evidence⟩ := by
+  apply Sigma.ext arrow.map_val
   exact map_apply_heq_of_base_arrow family
-    (congrArg (fun value => (⟨target.1, value⟩ : base.Elements)) arrow.property)
-    (CategoryOfElements.homMk _ _ arrow.val rfl) arrow (heq_of_eq rfl) evidence
+    (congrArg (fun value => (base.elementsMk target.obj value : base.Elements)) arrow.map_val)
+    (Functor.Elements.homMk arrow.hom rfl) arrow (heq_of_eq rfl) evidence
 
 theorem totalMap_id (context : Contextᵒᵖ) (receipt : TotalAt family context) :
     totalMap family (𝟙 context) receipt = receipt := by
   rcases receipt with ⟨value, evidence⟩
   apply Sigma.ext (by simp [totalMap])
   have transported := map_apply_heq_of_base_arrow family
-    (source := ⟨context, value⟩)
-    (target := ⟨context, base.map (𝟙 context) value⟩)
-    (otherTarget := ⟨context, value⟩)
-    (congrArg (fun value => (⟨context, value⟩ : base.Elements))
+    (source := base.elementsMk context value)
+    (target := base.elementsMk context (base.map (𝟙 context) value))
+    (otherTarget := base.elementsMk context value)
+    (congrArg (fun value => (base.elementsMk context value : base.Elements))
       (base.map_id_apply context value))
-    (CategoryOfElements.homMk _ _ (𝟙 context) rfl)
+    (Functor.Elements.homMk (𝟙 context) rfl)
     (𝟙 _) (heq_of_eq rfl) evidence
   exact transported.trans (heq_of_eq (family.map_id_apply _ evidence))
 
@@ -147,15 +148,14 @@ theorem totalMap_comp {first middle last : Contextᵒᵖ}
   rcases receipt with ⟨value, evidence⟩
   apply Sigma.ext (by simp [totalMap])
   have transported := map_apply_heq_of_base_arrow family
-    (source := ⟨first, value⟩)
-    (target := ⟨last, base.map (earlier ≫ later) value⟩)
-    (otherTarget := ⟨last, base.map later (base.map earlier value)⟩)
-    (congrArg (fun value => (⟨last, value⟩ : base.Elements))
+    (source := base.elementsMk first value)
+    (target := base.elementsMk last (base.map (earlier ≫ later) value))
+    (otherTarget := base.elementsMk last (base.map later (base.map earlier value)))
+    (congrArg (fun value => (base.elementsMk last value : base.Elements))
       (base.map_comp_apply earlier later value))
-    (CategoryOfElements.homMk _ _ (earlier ≫ later) rfl)
-    ((CategoryOfElements.homMk _
-      (⟨middle, base.map earlier value⟩ : base.Elements) earlier rfl) ≫
-        CategoryOfElements.homMk _ _ later rfl)
+    (Functor.Elements.homMk (earlier ≫ later) rfl)
+    ((Functor.Elements.homMk (y := ({ obj := middle, val := base.map earlier value } : base.Elements)) earlier rfl) ≫
+        Functor.Elements.homMk later rfl)
     (heq_of_eq rfl) evidence
   exact transported.trans (heq_of_eq (family.map_comp_apply _ _ evidence))
 
@@ -196,22 +196,21 @@ def sectionLift
     (sectionValue : smallFamily.sections) :
     smallBase ⟶ totalSpace smallFamily where
   app context := TypeCat.ofHom fun value =>
-    ⟨value, sectionValue.val ⟨context, value⟩⟩
+    ⟨value, sectionValue.val (smallBase.elementsMk context value)⟩
   naturality := by
     intro source target substitution
     apply ConcreteCategory.hom_ext
     intro value
     change (⟨smallBase.map substitution value,
-      sectionValue.val ⟨target, smallBase.map substitution value⟩⟩ :
+      sectionValue.val (smallBase.elementsMk target (smallBase.map substitution value))⟩ :
         TotalAt smallFamily target) =
       ⟨smallBase.map substitution value,
-        smallFamily.map (CategoryOfElements.homMk _ _ substitution rfl)
-          (sectionValue.val ⟨source, value⟩)⟩
+        smallFamily.map (Functor.Elements.homMk substitution rfl)
+          (sectionValue.val (smallBase.elementsMk source value))⟩
     exact congrArg (fun evidence =>
       (⟨smallBase.map substitution value, evidence⟩ : TotalAt smallFamily target))
       (sectionValue.property
-        (CategoryOfElements.homMk (F := smallBase)
-          ⟨source, value⟩ ⟨target, smallBase.map substitution value⟩
+        (Functor.Elements.homMk (F := smallBase) (x := { obj := source, val := value }) (y := { obj := target, val := smallBase.map substitution value })
           substitution rfl)).symm
 
 /-- The first comprehension projection has its expected section equation. -/
@@ -231,7 +230,7 @@ theorem sectionLift_injective
   intro first second same
   apply Subtype.ext
   funext point
-  rcases point with ⟨context, value⟩
+  rcases point with @⟨context, value⟩
   have samePoint := congrArg (fun map => map.app context value) same
   exact eq_of_heq (Sigma.mk.inj samePoint).2
 
@@ -239,7 +238,7 @@ private def evidenceAt
     (smallFamily : DisplayedFamily.{uContext, vContext, uBase, uBase} smallBase)
     {context : Contextᵒᵖ} {value : smallBase.obj context}
     (receipt : TotalAt smallFamily context) (same : receipt.1 = value) :
-    smallFamily.obj ⟨context, value⟩ :=
+    smallFamily.obj (smallBase.elementsMk context value) :=
   same ▸ receipt.2
 
 private theorem evidenceAt_pair
@@ -272,7 +271,7 @@ def sectionOfLift
   val point := evidenceAt smallFamily (lift.app point.1 point.2)
     (lift_base_value smallFamily lift splits point.1 point.2)
   property := by
-    rintro ⟨source, value⟩ ⟨target, otherValue⟩ ⟨substitution, follows⟩
+    rintro @⟨source, value⟩ @⟨target, otherValue⟩ ⟨substitution, follows⟩
     change source ⟶ target at substitution
     change smallBase.map substitution value = otherValue at follows
     subst otherValue
@@ -393,35 +392,35 @@ def totalReindexMap :
     change (⟨change.app target (replacementBase.map substitution value),
       originalFamily.map
         (change.mapElements.map
-          (CategoryOfElements.homMk (F := replacementBase)
-            ⟨source, value⟩
-            ⟨target, replacementBase.map substitution value⟩
+          (Functor.Elements.homMk (F := replacementBase)
+            (x := replacementBase.elementsMk source value)
+            (y := replacementBase.elementsMk target (replacementBase.map substitution value))
             substitution rfl)) evidence⟩ :
         TotalAt originalFamily target) =
       ⟨originalBase.map substitution (change.app source value),
         originalFamily.map
-          (CategoryOfElements.homMk (F := originalBase)
-            ⟨source, change.app source value⟩
-            ⟨target, originalBase.map substitution
-              (change.app source value)⟩ substitution rfl) evidence⟩
+          (Functor.Elements.homMk (F := originalBase)
+            (x := originalBase.elementsMk source (change.app source value))
+            (y := originalBase.elementsMk target (originalBase.map substitution (change.app source value)))
+            substitution rfl) evidence⟩
     apply Sigma.ext (change.naturality_apply substitution value)
     exact map_apply_heq_of_base_arrow originalFamily
-      (source := ⟨source, change.app source value⟩)
-      (target := ⟨target,
-        change.app target (replacementBase.map substitution value)⟩)
-      (otherTarget := ⟨target,
-        originalBase.map substitution (change.app source value)⟩)
-      (congrArg (fun value => (⟨target, value⟩ : originalBase.Elements))
+      (source := originalBase.elementsMk source (change.app source value))
+      (target := originalBase.elementsMk target
+        (change.app target (replacementBase.map substitution value)))
+      (otherTarget := originalBase.elementsMk target
+        (originalBase.map substitution (change.app source value)))
+      (congrArg (fun value => (originalBase.elementsMk target value : originalBase.Elements))
         (change.naturality_apply substitution value))
       (change.mapElements.map
-        (CategoryOfElements.homMk (F := replacementBase)
-          ⟨source, value⟩
-          ⟨target, replacementBase.map substitution value⟩
+        (Functor.Elements.homMk (F := replacementBase)
+          (x := replacementBase.elementsMk source value)
+          (y := replacementBase.elementsMk target (replacementBase.map substitution value))
           substitution rfl))
-      (CategoryOfElements.homMk (F := originalBase)
-        ⟨source, change.app source value⟩
-        ⟨target, originalBase.map substitution
-          (change.app source value)⟩ substitution rfl)
+      (Functor.Elements.homMk (F := originalBase)
+        (x := originalBase.elementsMk source (change.app source value))
+        (y := originalBase.elementsMk target (originalBase.map substitution (change.app source value)))
+        substitution rfl)
       (heq_of_eq rfl) evidence
 
 /-- The map of extended contexts for the identity base change is the
@@ -615,8 +614,8 @@ def reindexDisplayedSection (sectionValue : originalFamily.sections) :
     (sectionValue : originalFamily.sections)
     (context : Contextᵒᵖ) (value : replacementBase.obj context) :
     (reindexDisplayedSection change originalFamily sectionValue).val
-      ⟨context, value⟩ =
-    sectionValue.val ⟨context, change.app context value⟩ := rfl
+      (replacementBase.elementsMk context value) =
+    sectionValue.val (originalBase.elementsMk context (change.app context value)) := rfl
 
 @[simp] theorem reindexDisplayedSection_id
     {oneBase : Face.{uContext, vContext, uBase} Context}

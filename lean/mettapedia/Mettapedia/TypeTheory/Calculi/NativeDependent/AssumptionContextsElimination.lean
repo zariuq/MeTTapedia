@@ -151,7 +151,10 @@ noncomputable def frameMotiveComparison {n : Nat} {source target : Scope Constan
     (frame D constants predicates declarations (.proofLift change (.sigma body))).map
     (pack_frame_square D constants predicates declarations change body).symm motive
 
-set_option backward.isDefEq.respectTransparency false in
+section FrameElimination
+
+attribute [local irreducible] tuple
+
 /-- Restrict the complete two-variable branch along both independently
 generated frame lifts and the canonical motive comparison. -/
 noncomputable def frameBranch {n : Nat} {source target : Scope Constant Predicate n}
@@ -166,10 +169,6 @@ noncomputable def frameBranch {n : Nat} {source target : Scope Constant Predicat
     (reindexDisplayedSection
       (frame D constants predicates declarations (.proofLift (.objectLift change) body)).map
       (reindexDisplayed (pairIso D constants predicates target body).inv motive) branch)
-
-section FrameElimination
-
-attribute [local irreducible] tuple
 
 set_option backward.isDefEq.respectTransparency false in
 /-- Full dependent elimination commutes with the independently interpreted

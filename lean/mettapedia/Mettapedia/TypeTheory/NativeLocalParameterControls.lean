@@ -39,7 +39,7 @@ abbrev naturals : Face.{0, 0, 0} World := constant Nat
 abbrev finiteFibre : DisplayedFamily.{0, 0, 0, 0} naturals where
   obj point := Fin (point.2 + 1)
   map {source target} arrow := TypeCat.ofHom fun value =>
-    Fin.cast (congrArg (fun n : Nat => n + 1) arrow.property) value
+    Fin.cast (congrArg (fun n : Nat => n + 1) arrow.map_val) value
   map_id _ := by ext value; rfl
   map_comp _ _ := by ext value; rfl
 
@@ -56,14 +56,14 @@ def argumentName : totalSpace domain.decoded ⟶ naturals where
 abbrev codomain : NativeType (totalSpace domain.decoded) :=
   ⟨naturals, finiteFibre, argumentName⟩
 
-theorem domain_false : domain.decoded.obj ⟨world, false⟩ = Fin 1 := rfl
-theorem domain_true : domain.decoded.obj ⟨world, true⟩ = Fin 2 := rfl
+theorem domain_false : domain.decoded.obj (booleans.elementsMk world false) = Fin 1 := rfl
+theorem domain_true : domain.decoded.obj (booleans.elementsMk world true) = Fin 2 := rfl
 
 def trueOne : (totalSpace domain.decoded).obj world := ⟨true, ⟨1, by decide⟩⟩
 def trueZero : (totalSpace domain.decoded).obj world := ⟨true, ⟨0, by decide⟩⟩
 
-theorem dependent_codomain_one : codomain.decoded.obj ⟨world, trueOne⟩ = Fin 2 := rfl
-theorem dependent_codomain_zero : codomain.decoded.obj ⟨world, trueZero⟩ = Fin 1 := rfl
+theorem dependent_codomain_one : codomain.decoded.obj ((totalSpace domain.decoded).elementsMk world trueOne) = Fin 2 := rfl
+theorem dependent_codomain_zero : codomain.decoded.obj ((totalSpace domain.decoded).elementsMk world trueZero) = Fin 1 := rfl
 
 noncomputable def universalName := formerName domain codomain
 
@@ -89,8 +89,8 @@ def exchange : booleans ⟶ booleans where
   app _ := TypeCat.ofHom Bool.not
   naturality := by intros; rfl
 
-theorem exchanged_true_domain : (domain.reindex exchange).decoded.obj ⟨world, true⟩ = Fin 1 := rfl
-theorem exchanged_false_domain : (domain.reindex exchange).decoded.obj ⟨world, false⟩ = Fin 2 := rfl
+theorem exchanged_true_domain : (domain.reindex exchange).decoded.obj (booleans.elementsMk world true) = Fin 1 := rfl
+theorem exchanged_false_domain : (domain.reindex exchange).decoded.obj (booleans.elementsMk world false) = Fin 2 := rfl
 
 theorem name_substitution :
     formerName (domain.reindex exchange)
@@ -107,7 +107,7 @@ def erasedDomain : NativeType booleans := ⟨naturals, finiteFibre, erasedName�
 theorem erased_domain_changes_fibre : erasedDomain.decoded ≠ domain.decoded := by
   intro same
   have fibres := congrArg (fun family : DisplayedFamily.{0, 0, 0, 0} booleans =>
-    family.obj ⟨world, true⟩) same
+    family.obj (booleans.elementsMk world true)) same
   have cards := congrArg Nat.card fibres
   change Nat.card (Fin 1) = Nat.card (Fin 2) at cards
   norm_num [Nat.card_eq_fintype_card] at cards

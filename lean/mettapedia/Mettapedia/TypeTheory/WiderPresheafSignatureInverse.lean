@@ -32,21 +32,21 @@ theorem inverse_shape_natural {first second : E} (step : first ⟶ second) (labe
       (signature.shape_natural step ((signature.shapes first).symm label)).symm)
 
 theorem inverse_position_value_heq (point : E) (label : nextShape.obj point)
-    (value : nextPosition.obj ⟨point, label⟩) :
+    (value : nextPosition.obj (nextShape.elementsMk point label)) :
     HEq (signature.positions point ((signature.shapes point).symm label)
       ((positionsAtNew signature point label).symm value)) value :=
   (positionsAtNew_heq signature point label ((positionsAtNew signature point label).symm value)).symm.trans
     (heq_of_eq ((positionsAtNew signature point label).apply_symm_apply value))
 
 theorem positions_injective_heq {point : E} {first second : shape.obj point}
-    (same : first = second) (left : position.obj ⟨point, first⟩) (right : position.obj ⟨point, second⟩)
+    (same : first = second) (left : position.obj (shape.elementsMk point first)) (right : position.obj (shape.elementsMk point second))
     (images : HEq (signature.positions point first left) (signature.positions point second right)) : HEq left right := by
   cases same
   exact heq_of_eq ((signature.positions point first).injective (eq_of_heq images))
 
 set_option maxHeartbeats 1000000 in
 theorem inverse_position_natural {first second : E} (step : first ⟶ second) (label : nextShape.obj first)
-    (value : nextPosition.obj ⟨first, label⟩) :
+    (value : nextPosition.obj (nextShape.elementsMk first label)) :
     HEq ((positionsAtNew signature second (nextShape.map step label)).symm
       (nextPosition.map (argumentMap nextShape step label) value))
       (position.map (argumentMap shape step ((signature.shapes first).symm label))
@@ -57,11 +57,11 @@ theorem inverse_position_natural {first second : E} (step : first ⟶ second) (l
     (nextPosition.map (argumentMap nextShape step label) value)
   have forward := signature.position_natural step ((signature.shapes first).symm label)
     ((positionsAtNew signature first label).symm value)
-  have sources : (⟨first, signature.shapes first ((signature.shapes first).symm label)⟩ : nextShape.Elements) =
-      ⟨first, label⟩ := Sigma.ext rfl (heq_of_eq ((signature.shapes first).apply_symm_apply label))
-  have targets : (⟨second, nextShape.map step (signature.shapes first ((signature.shapes first).symm label))⟩ :
-      nextShape.Elements) = ⟨second, nextShape.map step label⟩ :=
-    Sigma.ext rfl (heq_of_eq (congrArg (nextShape.map step) ((signature.shapes first).apply_symm_apply label)))
+  have sources : nextShape.elementsMk first (signature.shapes first ((signature.shapes first).symm label)) =
+      nextShape.elementsMk first label := congrArg (nextShape.elementsMk first) ((signature.shapes first).apply_symm_apply label)
+  have targets : nextShape.elementsMk second (nextShape.map step (signature.shapes first ((signature.shapes first).symm label))) =
+      nextShape.elementsMk second (nextShape.map step label) :=
+    congrArg (nextShape.elementsMk second) (congrArg (nextShape.map step) ((signature.shapes first).apply_symm_apply label))
   have arrows := ContextualSmallFamilyTypeFormers.elementArrow_heq sources targets
     (argumentMap nextShape step (signature.shapes first ((signature.shapes first).symm label)))
     (argumentMap nextShape step label) HEq.rfl

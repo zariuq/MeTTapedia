@@ -1,4 +1,5 @@
 import Mettapedia.Languages.MeTTa.HE.RecursiveEncoding
+import Batteries.Tactic.OpenPrivate
 import Mettapedia.Languages.MeTTa.HE.EquationFreshening
 open Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
 open Mettapedia.Languages.MeTTa.HE.BindingComposition

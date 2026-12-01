@@ -64,7 +64,7 @@ def lambdaEquiv : QualifiedBody domain body ≃ (compatibleNative domain body).s
 
 theorem beta (term : QualifiedBody domain body) (point : base.Elements) (argument : domain.native.obj point) :
     evaluated domain body point ((abstract domain body term).val point).val argument =
-      term.val.val ((flatten domain.native).obj ⟨point, argument⟩) :=
+      term.val.val ((flatten domain.native).obj { obj := point, val := argument }) :=
   ContextualGraphMaterialSections.native_lambda_evaluation domain body term.val point argument
 
 abbrev QualifiedLiteralBody : Type u :=
@@ -91,7 +91,7 @@ theorem literal_beta (term : QualifiedLiteralBody domain body) (point : base.Ele
     (argument : domain.native.obj point) :
     evaluated domain body point
         (((sectionDecoder (functionalPi domain body) (literalLambdaEquiv domain body term)).val point).val) argument =
-      (sectionDecoder body term.val).val ((flatten domain.native).obj ⟨point, argument⟩) :=
+      (sectionDecoder body term.val).val ((flatten domain.native).obj { obj := point, val := argument }) :=
   beta domain body ((bodyDecoder domain body) term) point argument
 
 theorem literal_eta (term : (literal (functionalPi domain body)).sections) :

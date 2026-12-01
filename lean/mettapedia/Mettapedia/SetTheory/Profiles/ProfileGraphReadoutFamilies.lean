@@ -158,7 +158,7 @@ def pullbackFamily : (values D).Elements ⥤ Type v :=
 section, in their actual target-dependent fibres. -/
 def SectionCompatible (term : (pullbackFamily family).sections) : Prop :=
   ∀ (point : D) (first second : Value D point), Nonempty (Equal first second) →
-    HEq (term.val ⟨point, first⟩) (term.val ⟨point, second⟩)
+    HEq (term.val { obj := point, val := first }) (term.val { obj := point, val := second })
 
 def pullbackSection (term : family.sections) : (pullbackFamily family).sections :=
   ⟨fun point => term.val ((elementMap (reading D)).obj point),
@@ -167,21 +167,21 @@ def pullbackSection (term : family.sections) : (pullbackFamily family).sections 
 theorem pullbackSection_compatible (term : family.sections) :
     SectionCompatible family (pullbackSection family term) := by
   intro point first second matching
-  have same : (⟨point, readout D first⟩ : (materialValues D).Elements) =
-      ⟨point, readout D second⟩ := congrArg (fun value : Material D point =>
-        (⟨point, value⟩ : (materialValues D).Elements))
+  have same : ({ obj := point, val := readout D first } : (materialValues D).Elements) =
+      { obj := point, val := readout D second } := congrArg (fun value : Material D point =>
+        ({ obj := point, val := value } : (materialValues D).Elements))
         ((readout_kernel D first second).mpr matching)
-  change HEq (term.val ⟨point, readout D first⟩) (term.val ⟨point, readout D second⟩)
+  change HEq (term.val { obj := point, val := readout D first }) (term.val { obj := point, val := readout D second })
   rw [same]
 
 def descendSection (term : (pullbackFamily family).sections)
     (compatible : SectionCompatible family term) : family.sections :=
-  ⟨fun point => Quotient.hrecOn (motive := fun material => family.obj ⟨point.1, material⟩) point.2
-      (fun value => term.val ⟨point.1, value⟩) (compatible point.1), by
+  ⟨fun point => Quotient.hrecOn (motive := fun material => family.obj { obj := point.obj, val := material }) point.val
+      (fun value => term.val { obj := point.obj, val := value }) (compatible point.obj), by
     intro first second step
-    rcases first with ⟨first, firstValue⟩
-    rcases second with ⟨second, secondValue⟩
-    rcases step with ⟨arrival, arrives⟩
+    cases first; rename_i first firstValue
+    cases second; rename_i second secondValue
+    cases step; rename_i arrival arrives
     change Material D first at firstValue
     change Material D second at secondValue
     change first ⟶ second at arrival
@@ -189,8 +189,7 @@ def descendSection (term : (pullbackFamily family).sections)
     subst secondValue
     induction firstValue using Quotient.inductionOn with
     | h firstValue =>
-      exact term.property (CategoryOfElements.homMk (F := values D)
-        ⟨first, firstValue⟩ ⟨second, move D arrival firstValue⟩ arrival rfl)⟩
+      exact term.property (Functor.Elements.homMk (F := values D) (x := { obj := first, val := firstValue }) (y := { obj := second, val := move D arrival firstValue }) arrival rfl)⟩
 
 theorem pullback_descendSection (term : (pullbackFamily family).sections)
     (compatible : SectionCompatible family term) :
@@ -202,7 +201,7 @@ theorem descend_pullbackSection (term : family.sections) :
     descendSection family (pullbackSection family term) (pullbackSection_compatible family term) = term := by
   apply Subtype.ext
   funext point
-  rcases point with ⟨point, value⟩
+  cases point; rename_i point value
   induction value using Quotient.inductionOn with
   | h value => rfl
 

@@ -27,8 +27,7 @@ def nodeReading : NaturalHom (total (bodyNodes reading)) (values D) where
   app point receipt := ContextualGraphFamilyBodyNodes.reroot D (reading.app point receipt.1) receipt.2
   naturality {first second} arrival receipt :=
     (ContextualGraphFamilyBodyNodes.reroot_map D ((elementMap reading).map
-      (CategoryOfElements.homMk (F := base) ⟨first, receipt.1⟩
-        ⟨second, base.map arrival receipt.1⟩ arrival rfl)) receipt.2).symm
+      (Functor.Elements.homMk (F := base) (x := { obj := first, val := receipt.1 }) (y := { obj := second, val := base.map arrival receipt.1 }) arrival rfl)) receipt.2).symm
 
 variable (target : Diagram D)
 variable (embed : NaturalHom (total (bodyNodes reading)) target.nodes)

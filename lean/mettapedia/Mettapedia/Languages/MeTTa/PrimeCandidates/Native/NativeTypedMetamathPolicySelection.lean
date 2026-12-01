@@ -191,7 +191,7 @@ selects the strictly stronger prepared index. -/
 def lookupRequest (projection : PrefixProjection)
     (valid : prefixProjectionValid projection = true) :
     (lookupFamily projection valid).CapabilityRequest where
-  required := fun capability => capability = .exactOrderedObservations
+  required := Set.ofPred fun capability : LookupCapability => capability = .exactOrderedObservations
   candidates := Finset.univ
   candidates_exact := by
     intro candidate
@@ -200,6 +200,7 @@ def lookupRequest (projection : PrefixProjection)
       constructor
       · simp [lookupFamily]
       · intro capability required
+        change capability = .exactOrderedObservations at required
         subst capability
         cases candidate <;> trivial
     · intro _data
@@ -271,7 +272,7 @@ def resultOnlyCatalog :
     cases policy <;> exact supported
 
 def requiredReceiptPolicies : Set ReceiptPolicy :=
-  fun policy =>
+  Set.ofPred fun policy : ReceiptPolicy =>
     policy = .exactObservations ∨ policy = .occurrenceCount
 
 /-- Add exact-result and occurrence-count policies without changing the

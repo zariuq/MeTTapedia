@@ -18,7 +18,7 @@ open _root_.CategoryTheory Logic
 abbrev sections : Nat ⥤ Type := (Functor.const Nat).obj PUnit.{1}
 
 def later : Subfunctor sections where
-  obj stage := fun _ => 0 < stage
+  obj stage := { x | 0 < stage }
   map step _ holds := Nat.lt_of_lt_of_le holds (leOfHom step)
 
 def atoms : Unit → Subfunctor sections := fun _ => later

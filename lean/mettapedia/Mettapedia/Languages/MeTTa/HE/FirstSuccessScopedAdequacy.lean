@@ -1,4 +1,5 @@
 import Mettapedia.GSLT.Distinction.ProductiveBlockRunCongruence
+import Batteries.Tactic.OpenPrivate
 import Mettapedia.Languages.MeTTa.HE.FirstSuccessContinuationPaths
 import Mettapedia.Languages.MeTTa.HE.FirstSuccessSourceExecution
 import Mettapedia.Languages.MeTTa.HE.ExecutableBoundary

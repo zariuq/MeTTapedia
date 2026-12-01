@@ -111,24 +111,24 @@ theorem assignment_result_prefix_keeps_pending_store :
         ([(.left (.left (.leaf 0)), .value ⟨.int, 255⟩),
           (.left (.right (.leaf 0)), .value ⟨IntegerMemoryControls.characterType, -1⟩),
           (.right (.leaf 1), .value ⟨IntegerMemoryControls.characterType, -1⟩)],
-          [.right (.leaf 0)], encodeMemory memory) := by cbv
+          [.right (.leaf 0)], encodeMemory memory) := by decide +kernel
 
 theorem assignment_store_commits_the_converted_value :
     (advanceData intervalReductionPolicy 4 resultFirst).map (fun result => (result.2.state.pending, result.2.state.memory)) =
-      some ([], encodeMemory IntegerMemoryControls.afterCharacterMinusOne) := by cbv
+      some ([], encodeMemory IntegerMemoryControls.afterCharacterMinusOne) := by decide +kernel
 
 theorem store_first_order_retains_the_distinct_receipts :
     (advanceData intervalReductionPolicy 4 storeFirst).map (fun result => (result.1.drop 2, result.2.state.memory)) = some
       ([(.right (.leaf 0), .stored ⟨IntegerMemoryControls.characterType, -1⟩),
         (.right (.leaf 1), .value ⟨IntegerMemoryControls.characterType, -1⟩)],
-        encodeMemory IntegerMemoryControls.afterCharacterMinusOne) := by cbv
+        encodeMemory IntegerMemoryControls.afterCharacterMinusOne) := by decide +kernel
 
 theorem conversion_signal_retains_memory_and_halted_occurrence :
     (advanceData (signalingPolicy 9) 2 resultFirst).map (fun result => (result.2.state.memory, result.2.state.halted)) =
       some (encodeMemory memory, some (.left (.right (.leaf 0)), .conversionSignal 9)) := by cbv
 
 theorem selected_signal_cannot_then_commit_store :
-    (advanceData (signalingPolicy 9) 3 resultFirst) = none := by cbv
+    (advanceData (signalingPolicy 9) 3 resultFirst) = none := by decide +kernel
 
 theorem loaded_negative_zero_flag_is_retained : decodeOutcome model (.loaded ⟨.int, 0⟩ true) =
     some (.loaded ⟨.int, ⟨0, by decide⟩⟩ true) := by cbv

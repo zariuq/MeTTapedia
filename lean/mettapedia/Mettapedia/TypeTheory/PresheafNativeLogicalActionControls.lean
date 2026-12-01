@@ -159,11 +159,11 @@ def actualMappedDomain : NativeType (exchange.functor.op ⋙ NativeLocalTheoryRe
 /-- The actual structured native action changes a varying fibre. -/
 theorem action_reads_exchanged_fibre :
     actualMappedDomain.decoded.obj
-      ⟨falseWorld, PUnit.unit⟩ = Fin 2 := rfl
+      { obj := falseWorld, val := PUnit.unit } = Fin 2 := rfl
 
 theorem world_change_cannot_be_omitted :
     actualMappedDomain.decoded.obj
-      ⟨falseWorld, PUnit.unit⟩ ≠ domain.decoded.obj ⟨falseWorld, PUnit.unit⟩ :=
+      { obj := falseWorld, val := PUnit.unit } ≠ domain.decoded.obj { obj := falseWorld, val := PUnit.unit } :=
   omitting_the_world_change_changes_the_type
 
 /-- The canonical native display map and its slice image preserve

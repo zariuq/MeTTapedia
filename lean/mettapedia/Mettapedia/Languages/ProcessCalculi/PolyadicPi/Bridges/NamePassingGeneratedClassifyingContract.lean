@@ -36,8 +36,6 @@ variable {type : External.TypeExpr S n}
 variable (headers : External.HeaderFormation D)
 variable (target : Interpretation D context term type compiledPrograms)
 
-local instance semanticCategory : Category target.semanticContext.1.Elements :=
-  categoryOfElements (target.semanticContext.1 : ContextCategoryᵒᵖ ⥤ Type)
 
 /-- The actual universal target value receipt reads the complete image of
 the supplied source term under the classifying morphism. -/

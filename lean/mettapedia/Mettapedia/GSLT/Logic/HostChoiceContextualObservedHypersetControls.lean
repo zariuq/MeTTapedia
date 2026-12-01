@@ -57,11 +57,11 @@ noncomputable abbrev projection := structuredReadout dynamics atoms worlds arrow
 abbrev parent := materialProjection dynamics atoms worlds arrows atomCoding
 noncomputable abbrev members := HostChoiceContextualObservedHypersetTypes.members dynamics atoms worlds arrows atomCoding
 
-noncomputable def initial : parameters.Elements := ⟨world 0, projection.app (world 0) (stageValue 0 0 (by omega) false)⟩
+noncomputable def initial : parameters.Elements := { obj := world 0, val := projection.app (world 0) (stageValue 0 0 (by omega) false) }
 def arrow (stage : Nat) : world 0 ⟶ world stage := (homOfLE (Nat.zero_le stage)).op.op
 noncomputable def later (stage : Nat) : parameters.Elements :=
-  ⟨world stage, parameters.map (arrow stage) initial.2⟩
-noncomputable def initialToLater (stage : Nat) : initial ⟶ later stage := CategoryOfElements.homMk _ _ (arrow stage) rfl
+  { obj := world stage, val := parameters.map (arrow stage) initial.2 }
+noncomputable def initialToLater (stage : Nat) : initial ⟶ later stage := Functor.Elements.homMk (arrow stage) rfl
 
 theorem later_parent (stage : Nat) : parent.app (world stage) (later stage).2 =
     (setReadout dynamics).app (world stage) (stageValue stage 0 (by omega) false) := by
@@ -149,30 +149,30 @@ noncomputable abbrev selectedSet := HostChoiceContextualObservedHypersetTypes.se
 noncomputable abbrev singletonBody := HostChoiceContextualObservedHypersetTypes.singletonBody dynamics atoms worlds arrows atomCoding
 noncomputable abbrev singletonOfSelected := HostChoiceContextualObservedHypersetTypes.singletonOfSelected dynamics atoms worlds arrows atomCoding
 
-theorem terminal_selected_body_empty : ¬ Nonempty (selectedBody.obj ⟨later 2, terminalCode⟩) := by
+theorem terminal_selected_body_empty : ¬ Nonempty (selectedBody.obj { obj := later 2, val := terminalCode }) := by
   rintro ⟨code⟩
-  have available := (bodyDecoder parent selectedSet ⟨later 2, terminalCode⟩ code).property
+  have available := (bodyDecoder parent selectedSet { obj := later 2, val := terminalCode } code).property
   change Member (world 2) _
     (HostChoiceContextualObservedHypersetTypes.actualMembers dynamics atoms worlds arrows atomCoding (later 2) terminalCode).val at available
   rw [terminalCode_value] at available
   exact terminal_has_no_member _ available
 
-noncomputable def cyclicBodyMember : selectedBody.obj ⟨later 2, cyclicCode⟩ :=
-  (bodyDecoder parent selectedSet ⟨later 2, cyclicCode⟩).symm ⟨cyclicValue, by
+noncomputable def cyclicBodyMember : selectedBody.obj { obj := later 2, val := cyclicCode } :=
+  (bodyDecoder parent selectedSet { obj := later 2, val := cyclicCode }).symm ⟨cyclicValue, by
     change Member (world 2) cyclicValue
       (HostChoiceContextualObservedHypersetTypes.actualMembers dynamics atoms worlds arrows atomCoding (later 2) cyclicCode).val
     rw [cyclicCode_value]
     exact cyclic_is_own_member⟩
 
-theorem actual_body_depends_on_argument : ¬ Nonempty (selectedBody.obj ⟨later 2, terminalCode⟩) ∧
-    Nonempty (selectedBody.obj ⟨later 2, cyclicCode⟩) :=
+theorem actual_body_depends_on_argument : ¬ Nonempty (selectedBody.obj { obj := later 2, val := terminalCode }) ∧
+    Nonempty (selectedBody.obj { obj := later 2, val := cyclicCode }) :=
   ⟨terminal_selected_body_empty, ⟨cyclicBodyMember⟩⟩
 
 noncomputable def cyclicEndpoints : (ContextualSmallFamilyIdentity.endpoints members).Elements :=
-  ⟨world 2, ⟨⟨(later 2).2, cyclicCode⟩, cyclicCode⟩⟩
+  { obj := world 2, val := ⟨⟨(later 2).2, cyclicCode⟩, cyclicCode⟩ }
 
 noncomputable def differentEndpoints : (ContextualSmallFamilyIdentity.endpoints members).Elements :=
-  ⟨world 2, ⟨⟨(later 2).2, terminalCode⟩, cyclicCode⟩⟩
+  { obj := world 2, val := ⟨⟨(later 2).2, terminalCode⟩, cyclicCode⟩ }
 
 noncomputable def cyclicReflexivity : (ContextualSmallFamilyIdentity.witnessFamily members).obj cyclicEndpoints :=
   PresheafIdentityWitness.encode rfl
@@ -221,11 +221,11 @@ theorem terminal_shape_no_future_positions
   rintro ⟨position⟩
   let current := ContextualSmallFamilyTypeFormers.currentArgument members (later 2) terminalCode
   let next : (ContextualSmallFamilyTypeFormers.futureDomain members (later 2)).Elements :=
-    ⟨future, (ContextualSmallFamilyTypeFormers.futureDomain members (later 2)).map step current.2⟩
-  let elementStep : current ⟶ next := CategoryOfElements.homMk _ _ step rfl
+    { obj := future, val := (ContextualSmallFamilyTypeFormers.futureDomain members (later 2)).map step current.2 }
+  let elementStep : current ⟶ next := Functor.Elements.homMk step rfl
   let actualStep := (ContextualSmallFamilyTypeFormers.futureArguments members (later 2)).map elementStep
   have currentValue := eq_of_heq
-    (memberValue_heq (congrArg Sigma.fst
+    (memberValue_heq (congrArg Functor.Elements.obj
       (ContextualSmallFamilyTypeFormers.currentArgument_embedding members (later 2) terminalCode))
       current.2 terminalCode (ContextualSmallFamilyTypeFormers.currentArgument_value members (later 2) terminalCode))
   have moved := HostChoiceContextualObservedHypersetTypes.actualMembers_restriction
@@ -295,12 +295,12 @@ noncomputable def singletonFunction (point : parameters.Elements) :
 set_option maxHeartbeats 1000000 in
 theorem singletonFunction_beta (point : parameters.Elements) (argument : members.obj point) :
     ContextualSmallFamilyTypeFormers.evaluateValue members singletonBody point (singletonFunction point) argument =
-      singletonChild ⟨point, argument⟩ :=
+      singletonChild { obj := point, val := argument } :=
   HostChoiceContextualObservedHypersetTypes.smallLambda_beta (P := parameters) (consumer := unitParameters)
     members singletonBody singletonOperation point PUnit.unit argument
 
 theorem singletonFunction_cyclic_material_beta :
-    (bodyDecoder parent singletonOfSelected ⟨later 2, cyclicCode⟩
+    (bodyDecoder parent singletonOfSelected { obj := later 2, val := cyclicCode }
       (ContextualSmallFamilyTypeFormers.evaluateValue members singletonBody (later 2) (singletonFunction _) cyclicCode)).val =
       cyclicValue := by
   rw [singletonFunction_beta]
@@ -311,7 +311,7 @@ theorem initial_full_function_exists : Nonempty
   ⟨singletonFunction initial⟩
 
 noncomputable def futureTerminalArgument : (ContextualSmallFamilyTypeFormers.futureDomain members initial).Elements :=
-  ⟨⟨world 2, arrow 2⟩, terminalCode⟩
+  { obj := ⟨world 2, arrow 2⟩, val := terminalCode }
 
 theorem selected_full_product_empty : ¬ Nonempty
     ((HostChoiceContextualObservedHypersetTypes.productFamily dynamics atoms worlds arrows atomCoding).obj initial) := by
@@ -373,7 +373,7 @@ theorem same_terminal_set_different_observed_results :
   omega
 
 abbrev classProjection := observedProjection dynamics atoms worlds arrows atomCoding
-def continuationPoint : classes.Elements := ⟨world 3, classProjection.app (world 3) (stageValue 3 0 (by omega) false)⟩
+def continuationPoint : classes.Elements := { obj := world 3, val := classProjection.app (world 3) (stageValue 3 0 (by omega) false) }
 
 def terminalContinuation (reading : Fin 2) :
     HostChoiceContextualObservedHypersetContinuations.At dynamics atoms worlds arrows atomCoding continuationPoint :=

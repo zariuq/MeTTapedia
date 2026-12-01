@@ -26,7 +26,7 @@ abbrev AdjointAt (point : base.Elements) (future : Future.Objects point.1) : Typ
   Σ label : (futureDomain domain point).obj future,
     DependentSection (futureBody domain body point)
       (ContextualWComparison.branchTarget (futureDomain domain point) (futureBody domain body point)
-        (futureDomain target point)) ⟨future, label⟩
+        (futureDomain target point)) { obj := future, val := label }
 
 def polynomialAdjointEquiv (point : base.Elements) (future : Future.Objects point.1) :
     ContextualWPolynomialReindexing.At (ContextualSmallFamilyWPolynomial.signature domain body target point) future ≃
@@ -49,7 +49,7 @@ theorem polynomialAdjointEquiv_value (point : base.Elements) (future : Future.Ob
     (later : Future.Objects point.1) (arrow : future ⟶ later)
     (position : ContextualWTypes.Position (futureDomain domain point) (futureBody domain body point) node.1 arrow) :
     (polynomialAdjointEquiv domain body target point future node).2.app
-      ⟨later, (futureDomain domain point).map arrow node.1⟩
+      { obj := later, val := (futureDomain domain point).map arrow node.1 }
       (argumentMap (futureDomain domain point) arrow node.1) position = node.2.app later arrow position :=
   ContextualWComparison.branchEquiv_value (futureDomain domain point) (futureBody domain body point)
     (futureDomain target point) future node.1 node.2 later arrow position

@@ -1,4 +1,5 @@
 import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.NativeAuthoring
+import Batteries.Tactic.OpenPrivate
 import Mettapedia.OSLF.Framework.GeneralCanonicalQueryOccurrences
 import Mettapedia.GSLT.LanguageDef.MeTTaILFirstOrderRuleCompilation
 import Mettapedia.GSLT.LanguageDef.InferenceCettaWireFormat

@@ -119,7 +119,7 @@ end ProvablyEquivalent
 def carrierOfPFilter (T : ClosedTheorySet Const)
     (F : Order.PFilter (ProvablyEquivalent.LindenbaumSet (Const := Const) T)) :
     ClosedTheorySet Const :=
-  fun φ => (⟦φ⟧ : ProvablyEquivalent.LindenbaumSet (Const := Const) T) ∈ F
+  { φ | (⟦φ⟧ : ProvablyEquivalent.LindenbaumSet (Const := Const) T) ∈ F }
 
 theorem mem_carrierOfPFilter_iff
     {T : ClosedTheorySet Const}

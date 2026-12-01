@@ -296,7 +296,7 @@ def contextIndices (context : Context) : Finset Nat :=
   Finset.range context.length ∪ (context.map binderDependencies).foldr (· ∪ ·) ∅
 
 theorem card_foldr_union_le (sets : List (Finset Nat)) :
-    (sets.foldr (· ∪ ·) ∅).card ≤ (sets.map Finset.card).sum := by
+    (sets.foldr (fun (a b : Finset Nat) => a ∪ b) ∅).card ≤ (sets.map Finset.card).sum := by
   induction sets with
   | nil => simp
   | cons set sets ih =>

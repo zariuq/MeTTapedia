@@ -3384,7 +3384,7 @@ theorem dlrCompletionRegionPrevision_restrict
       @PrecisePrevision.FiniteWeights.ofFiniteProbabilityMeasurePrevision
           (LocalAssignment Atom Λ) _ _ _
           (Measure.map (restrictLocalAssignment hΛΔ) νΔ)
-          (Measure.isProbabilityMeasure_map Measurable.of_discrete.aemeasurable) X =
+          inferInstance X =
         PrecisePrevision.FiniteWeights.ofFiniteProbabilityMeasurePrevision νΔ
           (fun xΔ => X (restrictLocalAssignment hΛΔ xΔ)) :=
     PrecisePrevision.FiniteWeights.ofFiniteProbabilityMeasurePrevision_map_apply

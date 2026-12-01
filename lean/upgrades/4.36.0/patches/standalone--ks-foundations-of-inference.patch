@@ -1,0 +1,349 @@
+diff --git a/InformationTheory/ShannonEntropy/Faddeev.lean b/InformationTheory/ShannonEntropy/Faddeev.lean
+index 9427244..138b61f 100644
+--- a/InformationTheory/ShannonEntropy/Faddeev.lean
++++ b/InformationTheory/ShannonEntropy/Faddeev.lean
+@@ -2043,24 +2043,18 @@ theorem permute_swap02_ternary :
+     show (![1/2, 1/4, 1/4] : Fin 3 → ℝ) ((Equiv.swap 0 2)⁻¹ 0) =
+          (![1/4, 1/4, 1/2] : Fin 3 → ℝ) 0
+     simp only [Equiv.swap_inv, Equiv.swap_apply_left]
+-    -- Goal: ![1/2, 1/4, 1/4] 2 = ![1/4, 1/4, 1/2] 0
+-    -- Both sides equal 1/4
+-    rfl
++    simp
+   · -- i = 1: swap02⁻¹(1) = 1 (unchanged)
+     show (![1/2, 1/4, 1/4] : Fin 3 → ℝ) ((Equiv.swap 0 2)⁻¹ 1) =
+          (![1/4, 1/4, 1/2] : Fin 3 → ℝ) 1
+     have h1 : (Equiv.swap (0 : Fin 3) 2) 1 = 1 := by decide
+     simp only [Equiv.swap_inv, h1]
+-    -- Goal: ![1/2, 1/4, 1/4] 1 = ![1/4, 1/4, 1/2] 1
+-    -- Both sides equal 1/4
+-    rfl
++    simp
+   · -- i = 2: swap02⁻¹(2) = 0, so we get p[0] = 1/2
+     show (![1/2, 1/4, 1/4] : Fin 3 → ℝ) ((Equiv.swap 0 2)⁻¹ 2) =
+          (![1/4, 1/4, 1/2] : Fin 3 → ℝ) 2
+     simp only [Equiv.swap_inv, Equiv.swap_apply_right]
+-    -- Goal: ![1/2, 1/4, 1/4] 0 = ![1/4, 1/4, 1/2] 2
+-    -- Both sides equal 1/2
+-    rfl
++    simp
+ 
+ /-- H(1/4, 1/4, 1/2) = 3/2 for any Faddeev entropy.
+     Proof: Apply recursivity to group (1/4, 1/4) → 1/2
+@@ -3057,7 +3051,7 @@ theorem telescoping_nF_sum (E : FaddeevEntropy) (n : ℕ) (hn : 2 ≤ n) :
+     (n : ℝ) * F E n (Nat.lt_of_lt_of_le Nat.zero_lt_two hn) =
+     ∑ k ∈ Finset.Icc 2 n, (k : ℝ) * ηExt E k := by
+   induction n using Nat.strong_induction_on with
+-  | h n ih =>
++  | ind n ih =>
+     by_cases hn2 : n = 2
+     · -- n = 2: base case
+       subst hn2
+diff --git a/KnuthSkilling/Core/HeytingBounds.lean b/KnuthSkilling/Core/HeytingBounds.lean
+index aa21412..1e2a0b6 100644
+--- a/KnuthSkilling/Core/HeytingBounds.lean
++++ b/KnuthSkilling/Core/HeytingBounds.lean
+@@ -114,7 +114,7 @@ noncomputable def HeytingBounds.mk' (ν : ModularValuation α) : α → ℝ × 
+   fun a => (lowerBound ν a, upperBound ν a)
+ 
+ /-- The interval [lower(a), upper(a)] for an element. -/
+-def heytingInterval (ν : ModularValuation α) (a : α) : Set ℝ :=
++noncomputable def heytingInterval (ν : ModularValuation α) (a : α) : Set ℝ :=
+   Set.Icc (lowerBound ν a) (upperBound ν a)
+ 
+ /-- Intervals are non-empty. -/
+diff --git a/KnuthSkilling/Literature/ResiduatedHahnEmbedding.lean b/KnuthSkilling/Literature/ResiduatedHahnEmbedding.lean
+index f79e443..ab8c6ca 100644
+--- a/KnuthSkilling/Literature/ResiduatedHahnEmbedding.lean
++++ b/KnuthSkilling/Literature/ResiduatedHahnEmbedding.lean
+@@ -234,7 +234,7 @@ class OddFLeAlgebra (α : Type*) [FLeAlgebra α] : Prop where
+   one_eq_f : (1 : α) = FLeAlgebra.f
+ 
+ /-- “Chain” hypothesis: the order is total (Jenei: “chain” = linearly ordered). -/
+-def IsChain (α : Type*) [LE α] : Prop := IsTotal α (· ≤ ·)
++def IsChain (α : Type*) [LE α] : Prop := @Std.Total α (· ≤ ·)
+ 
+ /-!
+ ## Statement-only interfaces for Jenei’s main theorems
+diff --git a/KnuthSkilling/Multiplicative/DistributiveTensor.lean b/KnuthSkilling/Multiplicative/DistributiveTensor.lean
+index 58ab24a..6c8bc09 100644
+--- a/KnuthSkilling/Multiplicative/DistributiveTensor.lean
++++ b/KnuthSkilling/Multiplicative/DistributiveTensor.lean
+@@ -150,6 +150,7 @@ theorem g_equation
+   have hg (t : ℝ) : g t = t + Real.log (kPos tensor onePos : ℝ) := by
+     change Real.expOrderIso.symm (kPos tensor (Real.expOrderIso t)) = _
+     rw [← Real.log_of_pos (kPos tensor (Real.expOrderIso t)).2]
++    change Real.log (kPos tensor (Real.expOrderIso t) : ℝ) = _
+     rw [kPos_coe_eq_mul hTensor hDistrib, Real.coe_expOrderIso_apply,
+       Real.log_mul (ne_of_gt (Real.exp_pos t)) (ne_of_gt (kPos tensor onePos).2)]
+     simp
+diff --git a/KnuthSkilling/Multiplicative/Main.lean b/KnuthSkilling/Multiplicative/Main.lean
+index e202dfc..3d2d856 100644
+--- a/KnuthSkilling/Multiplicative/Main.lean
++++ b/KnuthSkilling/Multiplicative/Main.lean
+@@ -112,8 +112,10 @@ noncomputable def additiveOrderIsoRep_of_mul_div_const
+     change Real.expOrderIso.symm (tensor x y) + -Real.log C =
+       (Real.expOrderIso.symm x + -Real.log C) +
+         (Real.expOrderIso.symm y + -Real.log C)
+-    rw [← Real.log_of_pos (tensor x y).2, ← Real.log_of_pos x.2, ← Real.log_of_pos y.2,
+-      hMul, Real.log_div (mul_ne_zero (ne_of_gt x.2) (ne_of_gt y.2)) (ne_of_gt hC),
++    rw [← Real.log_of_pos (tensor x y).2, ← Real.log_of_pos x.2, ← Real.log_of_pos y.2]
++    change Real.log (tensor x y : ℝ) + -Real.log C =
++      (Real.log (x : ℝ) + -Real.log C) + (Real.log (y : ℝ) + -Real.log C)
++    rw [hMul, Real.log_div (mul_ne_zero (ne_of_gt x.2) (ne_of_gt y.2)) (ne_of_gt hC),
+       Real.log_mul (ne_of_gt x.2) (ne_of_gt y.2)]
+     ring
+ 
+diff --git a/KnuthSkilling/Multiplicative/Proofs/Direct/FibonacciProof.lean b/KnuthSkilling/Multiplicative/Proofs/Direct/FibonacciProof.lean
+index a3c8bee..7115ca7 100644
+--- a/KnuthSkilling/Multiplicative/Proofs/Direct/FibonacciProof.lean
++++ b/KnuthSkilling/Multiplicative/Proofs/Direct/FibonacciProof.lean
+@@ -5,6 +5,7 @@ import Mathlib.Topology.Algebra.Order.Floor
+ import Mathlib.NumberTheory.Real.GoldenRatio
+ import Mathlib.NumberTheory.DiophantineApproximation.Basic
+ import Mathlib.Topology.Algebra.Order.Archimedean
++import Mathlib.Topology.Algebra.Order.ArchimedeanDiscrete
+ import KnuthSkilling.Multiplicative.FunctionalEquation
+ 
+ /-!
+@@ -481,14 +482,18 @@ theorem irrational_linear_combination_dense
+     ext x
+     exact (mem_intLinCombSubgroup_iff r x).symm
+   rw [hset_eq']
+-  -- By AddSubgroup.dense_or_cyclic, it's either dense or cyclic
+-  rcases AddSubgroup.dense_or_cyclic (S := intLinCombSubgroup r) with hDense | ⟨g, hCyc⟩
++  -- By AddSubgroup.dense_or_isCyclic, it's either dense or cyclic
++  rcases AddSubgroup.dense_or_isCyclic (intLinCombSubgroup r) with hDense | hCyc
+   · exact hDense
+   · -- If cyclic, we have a contradiction via intLinCombSubgroup_not_cyclic
+     exfalso
++    obtain ⟨⟨g, hg⟩, hgen⟩ := hCyc
+     have heq : intLinCombSubgroup r = AddSubgroup.zmultiples g := by
+-      calc intLinCombSubgroup r = AddSubgroup.closure {g} := hCyc
+-        _ = AddSubgroup.zmultiples g := (AddSubgroup.zmultiples_eq_closure g).symm
++      ext x
++      simp only [AddSubgroup.mem_zmultiples_iff]
++      refine ⟨fun hx => ?_, fun ⟨k, hk⟩ => hk ▸ zsmul_mem hg k⟩
++      obtain ⟨k, hk⟩ := hgen ⟨x, hx⟩
++      exact ⟨k, congrArg Subtype.val hk⟩
+     exact intLinCombSubgroup_not_cyclic r hr g heq
+ 
+ /-! ## The 3-term Fibonacci recurrence -/
+diff --git a/KnuthSkilling/ShoreJohnson/RatioInvarianceCounterexample.lean b/KnuthSkilling/ShoreJohnson/RatioInvarianceCounterexample.lean
+index 7e1f768..465cca7 100644
+--- a/KnuthSkilling/ShoreJohnson/RatioInvarianceCounterexample.lean
++++ b/KnuthSkilling/ShoreJohnson/RatioInvarianceCounterexample.lean
+@@ -147,8 +147,6 @@ theorem pairwise_shift_test_insufficient :
+   have hq : q ∈ Constraints.toConstraintSet cs := by
+     norm_num [Constraints.toConstraintSet, Constraints.satisfiesSet, Constraints.satisfies,
+       cs, c, q, GradientSeparability.probDist3, Fin.sum_univ_succ]
+-    change (1/2 : ℝ) + (1/4)*2 = 1
+-    norm_num
+   refine ⟨p, q, cs, hq, ?_, ?_, ?_⟩
+   · intro i
+     fin_cases i <;> norm_num [q, GradientSeparability.probDist3]
+diff --git a/KnuthSkilling/ShoreJohnson/TheoremI.lean b/KnuthSkilling/ShoreJohnson/TheoremI.lean
+index 760b64c..84b6192 100644
+--- a/KnuthSkilling/ShoreJohnson/TheoremI.lean
++++ b/KnuthSkilling/ShoreJohnson/TheoremI.lean
+@@ -225,7 +225,7 @@ theorem stationaryEV_of_isMinimizer_directional {n : ℕ}
+           fun_prop
+         have h0 : 0 < qLine 0 i := by simpa [qLine] using hqPos i
+         have : ∀ᶠ t in nhds (0 : ℝ), qLine t i ∈ Set.Ioi (0 : ℝ) :=
+-          hcont.continuousAt.eventually (IsOpen.mem_nhds isOpen_Ioi h0)
++          (isOpen_Ioi.preimage hcont).mem_nhds h0
+         simpa [Set.mem_Ioi] using this
+       simpa using (Filter.eventually_all.2 hpos_i)
+     have hloc : IsLocalMin φLine 0 := by
+@@ -325,14 +325,18 @@ theorem hasDerivAt_atom_line {n : ℕ} (d g : ℝ → ℝ → ℝ)
+     (hp : ∀ i, 0 < p.p i) (hq : ∀ i, 0 < q.p i) (v : Fin n → ℝ) :
+     HasDerivAt (fun t => ∑ i, d (q.p i + t * v i) (p.p i))
+       (∑ i, v i * g (q.p i) (p.p i)) 0 := by
+-  apply HasDerivAt.fun_sum
+-  intro i _
+-  have hi : HasDerivAt (fun t : ℝ => q.p i + t * v i) (v i) 0 := by
+-    simpa using ((hasDerivAt_id (0 : ℝ)).mul_const (v i)).const_add (q.p i)
+-  have ho := hd (q.p i) (p.p i) (hq i) (hp i)
+-  have ho' : HasDerivAt (fun x => d x (p.p i)) (g (q.p i) (p.p i))
+-      (q.p i + (0 : ℝ) * v i) := by simpa using ho
+-  convert ho'.comp 0 hi using 1 <;> first | rfl | ring
++  have hterm : ∀ i ∈ (Finset.univ : Finset (Fin n)),
++      HasDerivAt (fun t : ℝ => d (q.p i + t * v i) (p.p i)) (v i * g (q.p i) (p.p i)) 0 := by
++    intro i _
++    have hi : HasDerivAt (fun t : ℝ => q.p i + t * v i) (v i) 0 := by
++      simpa using ((hasDerivAt_id (0 : ℝ)).mul_const (v i)).const_add (q.p i)
++    have ho : HasDerivAt (fun x => d x (p.p i)) (g (q.p i) (p.p i)) (q.p i + (0 : ℝ) * v i) := by
++      simpa using hd (q.p i) (p.p i) (hq i) (hp i)
++    have hcomp :
++        HasDerivAt (fun t : ℝ => d (q.p i + t * v i) (p.p i)) (g (q.p i) (p.p i) * v i) 0 :=
++      HasDerivAt.comp (h₂ := fun x => d x (p.p i)) (h := fun t => q.p i + t * v i) (0 : ℝ) ho hi
++    rwa [mul_comm]
++  exact HasDerivAt.fun_sum hterm
+ 
+ theorem stationaryEV_of_isMinimizer_ofAtom_general {n : ℕ}
+     (d g : ℝ → ℝ → ℝ) (hd : IsAntiderivative d g)
+diff --git a/ProbabilityTheory/Cox/ProductRuleDerivation.lean b/ProbabilityTheory/Cox/ProductRuleDerivation.lean
+index e2e873b..4b0c243 100644
+--- a/ProbabilityTheory/Cox/ProductRuleDerivation.lean
++++ b/ProbabilityTheory/Cox/ProductRuleDerivation.lean
+@@ -1655,7 +1655,7 @@ theorem normalizedMultRep_mul (C : CoxFullAxioms) (hM : MultiplicativeRepresenta
+ 
+ /-- The valid probability interval is invariant under the supplied conjunction. -/
+ def validValues (C : CoxFullAxioms) : Submonoid (Conjunction C) where
+-  carrier := fun x => x.val ∈ Set.Ioc (0 : ℝ) 1
++  carrier := {x | x.val ∈ Set.Ioc (0 : ℝ) 1}
+   one_mem' := ⟨zero_lt_one, le_rfl⟩
+   mul_mem' {x y} hx hy := C.F_range x.val y.val hx.1 hx.2 hy.1 hy.2
+ 
+diff --git a/lake-manifest.json b/lake-manifest.json
+deleted file mode 100644
+index 8712724..0000000
+--- a/lake-manifest.json
++++ /dev/null
+@@ -1,129 +0,0 @@
+-{
+-  "version": "1.2.0",
+-  "packagesDir": ".lake/packages",
+-  "packages": [
+-    {
+-      "url": "https://github.com/leanprover-community/mathlib4",
+-      "type": "git",
+-      "subDir": null,
+-      "scope": "leanprover-community",
+-      "rev": "0df444a360eaa60ab8c11dca51a86af692955474",
+-      "name": "mathlib",
+-      "manifestFile": "lake-manifest.json",
+-      "inputRev": "0df444a360eaa60ab8c11dca51a86af692955474",
+-      "inherited": false,
+-      "configFile": "lakefile.lean"
+-    },
+-    {
+-      "url": "https://github.com/zariuq/OrderedSemigroups.git",
+-      "type": "git",
+-      "subDir": null,
+-      "scope": "",
+-      "rev": "dd82826dfce02bedabbad75734e4f055939369f6",
+-      "name": "ordered_semigroups",
+-      "manifestFile": "lake-manifest.json",
+-      "inputRev": "dd82826dfce02bedabbad75734e4f055939369f6",
+-      "inherited": false,
+-      "configFile": "lakefile.lean"
+-    },
+-    {
+-      "url": "https://github.com/leanprover-community/plausible",
+-      "type": "git",
+-      "subDir": null,
+-      "scope": "leanprover-community",
+-      "rev": "b7eb3304aeae834b12dda98993a37f6a41f6f0bb",
+-      "name": "plausible",
+-      "manifestFile": "lake-manifest.json",
+-      "inputRev": "main",
+-      "inherited": true,
+-      "configFile": "lakefile.toml"
+-    },
+-    {
+-      "url": "https://github.com/leanprover-community/LeanSearchClient",
+-      "type": "git",
+-      "subDir": null,
+-      "scope": "leanprover-community",
+-      "rev": "5f4d51b81cbd3f6b32b156bfad9056621a040404",
+-      "name": "LeanSearchClient",
+-      "manifestFile": "lake-manifest.json",
+-      "inputRev": "main",
+-      "inherited": true,
+-      "configFile": "lakefile.toml"
+-    },
+-    {
+-      "url": "https://github.com/leanprover-community/import-graph",
+-      "type": "git",
+-      "subDir": null,
+-      "scope": "leanprover-community",
+-      "rev": "16f02aa7642864af59f1ff0e384a015994db9118",
+-      "name": "importGraph",
+-      "manifestFile": "lake-manifest.json",
+-      "inputRev": "main",
+-      "inherited": true,
+-      "configFile": "lakefile.toml"
+-    },
+-    {
+-      "url": "https://github.com/leanprover-community/ProofWidgets4",
+-      "type": "git",
+-      "subDir": null,
+-      "scope": "leanprover-community",
+-      "rev": "4be2e3d5087eeb272cf5a8853b8f9dd025ef5957",
+-      "name": "proofwidgets",
+-      "manifestFile": "lake-manifest.json",
+-      "inputRev": "main",
+-      "inherited": true,
+-      "configFile": "lakefile.lean"
+-    },
+-    {
+-      "url": "https://github.com/leanprover-community/aesop",
+-      "type": "git",
+-      "subDir": null,
+-      "scope": "leanprover-community",
+-      "rev": "3448c0bcc5ce01b2d1546e483ec3620e32df3d0e",
+-      "name": "aesop",
+-      "manifestFile": "lake-manifest.json",
+-      "inputRev": "master",
+-      "inherited": true,
+-      "configFile": "lakefile.toml"
+-    },
+-    {
+-      "url": "https://github.com/leanprover-community/quote4",
+-      "type": "git",
+-      "subDir": null,
+-      "scope": "leanprover-community",
+-      "rev": "92c15be17b7caf78c2ad767ec40f89052d908d81",
+-      "name": "Qq",
+-      "manifestFile": "lake-manifest.json",
+-      "inputRev": "master",
+-      "inherited": true,
+-      "configFile": "lakefile.toml"
+-    },
+-    {
+-      "url": "https://github.com/leanprover-community/batteries",
+-      "type": "git",
+-      "subDir": null,
+-      "scope": "leanprover-community",
+-      "rev": "4488d40d070b9700d4d5a6aa342f0d40c31b2a2d",
+-      "name": "batteries",
+-      "manifestFile": "lake-manifest.json",
+-      "inputRev": "main",
+-      "inherited": true,
+-      "configFile": "lakefile.toml"
+-    },
+-    {
+-      "url": "https://github.com/leanprover/lean4-cli",
+-      "type": "git",
+-      "subDir": null,
+-      "scope": "leanprover",
+-      "rev": "6130a47896ce867c6a4a55373441e59e565bad0f",
+-      "name": "Cli",
+-      "manifestFile": "lake-manifest.json",
+-      "inputRev": "v4.33.0",
+-      "inherited": true,
+-      "configFile": "lakefile.toml"
+-    }
+-  ],
+-  "name": "\u00abks-foundations-of-inference-lean\u00bb",
+-  "lakeDir": ".lake",
+-  "fixedToolchain": false
+-}
+diff --git a/lakefile.toml b/lakefile.toml
+index 9eddcd3..68b8748 100644
+--- a/lakefile.toml
++++ b/lakefile.toml
+@@ -63,4 +63,4 @@ rev = "dd82826dfce02bedabbad75734e4f055939369f6"
+ [[require]]
+ name = "mathlib"
+ scope = "leanprover-community"
+-rev = "0df444a360eaa60ab8c11dca51a86af692955474"
++rev = "v4.36.0"
+diff --git a/lean-toolchain b/lean-toolchain
+index a8afa7d..00f8483 100644
+--- a/lean-toolchain
++++ b/lean-toolchain
+@@ -1 +1 @@
+-leanprover/lean4:v4.33.1
++leanprover/lean4:v4.36.0

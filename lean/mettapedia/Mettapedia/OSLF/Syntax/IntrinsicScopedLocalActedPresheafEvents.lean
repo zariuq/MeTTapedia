@@ -100,8 +100,8 @@ theorem mem_genericReduction_iff (Γ : Ctx S) (s : S.Srt)
     exact ⟨e.down, congrArg ULift.down source, congrArg ULift.down target⟩
   · rintro ⟨e, source, target⟩
     refine ⟨ULift.up e, ?_, ?_⟩
-    · exact ULift.ext _ _ source
-    · exact ULift.ext _ _ target
+    · exact ULift.ext source
+    · exact ULift.ext target
 
 theorem genericReduction_factorization (Γ : Ctx S) (s : S.Srt) :
     Subfunctor.toRange (genericEndpointMap.{w} R equations Γ s) ≫

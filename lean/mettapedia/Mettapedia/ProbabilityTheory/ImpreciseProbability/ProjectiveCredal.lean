@@ -844,7 +844,7 @@ theorem abs_le_observableAbsBound (X : BoundedMeasurableGamble Ω) :
   (Classical.choose_spec X.exists_abs_bound).2
 
 /-- The product coordinate box cut out by the canonical observable bounds. -/
-def coordinateAbsBoundBox :
+noncomputable def coordinateAbsBoundBox :
     Set (BoundedMeasurableGamble Ω → ℝ) :=
   Set.pi Set.univ fun X : BoundedMeasurableGamble Ω =>
     Set.Icc (-(observableAbsBound X)) (observableAbsBound X)
@@ -959,7 +959,7 @@ theorem ofProbabilityMeasure_map_apply
     (f : Ω → Γ) (hf : Measurable f)
     (X : BoundedMeasurableGamble Γ) :
     @ofProbabilityMeasure Γ _
-        (Measure.map f μ) (Measure.isProbabilityMeasure_map hf.aemeasurable) X =
+        (Measure.map f μ) ((Measure.isProbabilityMeasure_map_iff hf.aemeasurable).mpr inferInstance) X =
       ofProbabilityMeasure μ (BoundedMeasurableGamble.pullback f hf X) := by
   simpa [ofProbabilityMeasure, BoundedMeasurableGamble.pullback] using
     (integral_map (μ := μ) hf.aemeasurable
@@ -3927,11 +3927,11 @@ theorem ofFiniteProbabilityMeasurePrevision_map_apply
     (μ : Measure Ω) [IsProbabilityMeasure μ]
     (f : Ω → Γ) (hf : Measurable f) (X : Gamble Γ) :
     @ofFiniteProbabilityMeasurePrevision Γ _ _ _
-        (Measure.map f μ) (Measure.isProbabilityMeasure_map hf.aemeasurable) X =
+        (Measure.map f μ) ((Measure.isProbabilityMeasure_map_iff hf.aemeasurable).mpr inferInstance) X =
       ofFiniteProbabilityMeasurePrevision μ (fun ω => X (f ω)) := by
   classical
   let : IsProbabilityMeasure (Measure.map f μ) :=
-    Measure.isProbabilityMeasure_map hf.aemeasurable
+    (Measure.isProbabilityMeasure_map_iff hf.aemeasurable).mpr inferInstance
   rw [ofFiniteProbabilityMeasurePrevision_eq_ofPMF_toPMF
       (Measure.map f μ)]
   rw [ofFiniteProbabilityMeasurePrevision_eq_ofPMF_toPMF μ]
@@ -9643,7 +9643,8 @@ theorem limitSet_nonempty
 theorem hasCompatibleCompletion
     (K : CompactConvexProjectiveCredalSystem S) :
     S.hasCompatibleCompletion :=
-  (K.limitSet_nonempty).mono fun _P hP => hP.2
+  let ⟨P, hP⟩ := K.limitSet_nonempty
+  ⟨P, hP.2⟩
 
 theorem limitSet_isConvex
     (K : CompactConvexProjectiveCredalSystem S) :

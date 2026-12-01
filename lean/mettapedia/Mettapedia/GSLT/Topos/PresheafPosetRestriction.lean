@@ -22,12 +22,12 @@ variable {C D : Type u} [PartialOrder C] [PartialOrder D]
 
 def lowerPredicate (y : D) :
     Subfunctor ((Functor.const Dᵒᵖ).obj PUnit.{u+1}) where
-  obj U := fun _ => U.unop ≤ y
+  obj U := { x | U.unop ≤ y }
   map i _ h := (leOfHom i.unop).trans h
 
 def strictLowerPredicate (y : D) :
     Subfunctor ((Functor.const Dᵒᵖ).obj PUnit.{u+1}) where
-  obj U := fun _ => U.unop < y
+  obj U := { x | U.unop < y }
   map i _ h := lt_of_le_of_lt (leOfHom i.unop) h
 
 theorem liftsRestrictions_iff_order_back (F : C ⥤ D) :

@@ -308,7 +308,7 @@ noncomputable def jointPrefixCarrier (W : Fin k → Finset ℕ) (v : Fin k → �
     (N : ℕ) : Finset (Fin (N + 1) → Fin k) := by
   classical
   exact (Finset.univ : Finset (Fin (N + 1) → Fin k)).filter
-    (fun xs => jointRowVisitCylinderEventUpTo W v N (prefixExtend (k := k) N xs))
+    (fun xs => prefixExtend (k := k) N xs ∈ jointRowVisitCylinderEventUpTo W v N)
 
 lemma jointRowVisitCylinderEventUpTo_eq_iUnion_cylinder
     (W : Fin k → Finset ℕ) (v : Fin k → ℕ → Fin k) (N : ℕ) :
@@ -331,7 +331,7 @@ lemma jointRowVisitCylinderEventUpTo_eq_iUnion_cylinder
   · intro hω
     rcases Set.mem_iUnion.mp hω with ⟨xs, hω⟩
     rcases Set.mem_iUnion.mp hω with ⟨hxs, hmem⟩
-    have hxs' : jointRowVisitCylinderEventUpTo W v N (prefixExtend (k := k) N xs) := by
+    have hxs' : prefixExtend (k := k) N xs ∈ jointRowVisitCylinderEventUpTo W v N := by
       simpa [jointPrefixCarrier] using (Finset.mem_filter.mp hxs).2
     have hprefix : ∀ m ≤ N, ω m = prefixExtend (k := k) N xs m :=
       eq_prefixExtend_of_mem_cylinder (k := k) ω N xs hmem
@@ -592,7 +592,7 @@ theorem mem_jointPrefixCarrier_iff {W : Fin k → Finset ℕ} {v' : Fin k → �
   classical
   constructor
   · intro h
-    have hmem : jointRowVisitCylinderEventUpTo W v' N (prefixExtend (k := k) N xs) := by
+    have hmem : prefixExtend (k := k) N xs ∈ jointRowVisitCylinderEventUpTo W v' N := by
       simpa [jointPrefixCarrier] using (Finset.mem_filter.mp h).2
     intro i
     exact Set.mem_iInter.mp hmem i

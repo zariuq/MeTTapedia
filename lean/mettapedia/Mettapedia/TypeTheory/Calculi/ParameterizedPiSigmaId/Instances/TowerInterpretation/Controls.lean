@@ -163,7 +163,7 @@ theorem setIdentity_mem_hsetFragment (X : ZFSet.{u}) : setIdentity X ∈ hsetFra
     exact setIdentity_sat_uip X
 
 /-- The identity structures of the set model. -/
-def setIdentities : Set IdStructure.{u + 1} := Set.range setIdentity
+noncomputable def setIdentities : Set IdStructure.{u + 1} := Set.range setIdentity
 
 theorem setIdentities_subset_thin : setIdentities.{u} ⊆ thin := by
   rintro _ ⟨X, rfl⟩

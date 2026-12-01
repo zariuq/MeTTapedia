@@ -319,7 +319,7 @@ def infinitySuccessor {point : D} {value : Value D point} (proof : Member value 
 theorem ordinal_irreflexive (point : D) (bound : Nat) :
     Member (ordinal point bound) (ordinal point bound) → False := by
   induction bound using Nat.strong_induction_on with
-  | h bound previous =>
+  | ind bound previous =>
     intro proof
     let decoded := ordinalEliminate bound proof
     let smaller := ordinalIntro decoded.1.isLt (Equal.refl (ordinal point decoded.1.val))

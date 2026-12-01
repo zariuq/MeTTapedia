@@ -160,7 +160,7 @@ theorem categoricalProductPMF_nonneg {k n : ℕ} (θ : ProbSimplex k) (xs : Fin 
 theorem categoricalProductPMF_le_one {k n : ℕ} (θ : ProbSimplex k) (xs : Fin n → Fin k) :
     categoricalProductPMF (θ : Fin k → ℝ) xs ≤ 1 := by
   rw [categoricalProductPMF_eq_power]
-  refine Finset.prod_le_one (fun a _ => ?_) (fun a _ => ?_)
+  refine Finset.prod_le_one₀ (fun a _ => ?_) (fun a _ => ?_)
   · exact pow_nonneg (probSimplex_nonneg θ a) _
   · exact pow_le_one₀ (probSimplex_nonneg θ a) (by
       have hsum := probSimplex_sum_one θ

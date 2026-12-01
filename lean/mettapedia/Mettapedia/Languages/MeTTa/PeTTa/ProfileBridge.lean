@@ -197,7 +197,6 @@ theorem rewriteRule_roundTrip (r : CRewriteRule) :
         Mettapedia.OSLF.MeTTaIL.CoreSyntaxBridge.checkFlatBindings,
         hTypes, pattern_roundTrip]
       rw [hPremises']
-      rfl
 
 theorem rewriteRule_list_roundTrip (rs : List CRewriteRule) :
     rs.mapM (fun r => specToCoreRewriteRule (coreToSpecRewriteRule r)) = .ok rs := by

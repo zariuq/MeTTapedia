@@ -129,7 +129,7 @@ theorem thresholdCrossed_mono
     (hle : first ≤ later) :
     ThresholdCrossed approximation condition later code threshold := by
   exact Nat.le_induction (m := first)
-    (P := fun stage _hle =>
+    (motive := fun stage _hle =>
       ThresholdCrossed approximation condition stage code threshold)
     h (fun _stage _hle crossed => thresholdCrossed_succ crossed) later hle
 

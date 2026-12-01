@@ -807,9 +807,7 @@ theorem lookupRule?_encoded (definition : CalculusLanguageDef) (id : RuleId) :
   funext rule
   obtain ⟨⟨ruleValue⟩, _, _, _, _⟩ := rule
   obtain ⟨idValue⟩ := id
-  rcases decEq ruleValue idValue with different | same
-  · simp [encodeRule, different]
-  · simp [encodeRule, same]
+  by_cases same : ruleValue = idValue <;> simp [encodeRule, same]
 
 theorem lookupRule?_member {definition : CalculusLanguageDef} {id : RuleId} {rule : RuleSchema}
     (lookup : definition.lookupRule? id = some rule) : rule ∈ definition.rules :=

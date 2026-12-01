@@ -14,7 +14,7 @@ theorem LogRel.renaming {bound : Nat} {Γ : RawContext n} {A : Ty n} {P : Pack n
     (related : LogRel bound Γ A P) {Δ : RawContext m} {ρ : Renaming n m}
     (world : World Γ Δ ρ) : ∃ Q, LogRel bound Δ (A.rename ρ) Q ∧ RenamePack ρ P Q := by
   induction bound using Nat.strong_induction_on generalizing n Γ A P m with
-  | h bound ih =>
+  | ind bound ih =>
       cases related with
       | «universe» less red =>
           rename_i k

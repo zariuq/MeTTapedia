@@ -70,7 +70,7 @@ theorem support_certificates (A : DisplayedFamily Q) :
 /-- Introduction and context substitution commute on the full receipt. -/
 theorem introduce_reindex_total (A : DisplayedFamily Q) {U V : Cᵒᵖ}
     (arrow : U ⟶ V) (event : span.events.obj U)
-    (evidence : A.obj ⟨U, span.target.app U event⟩) :
+    (evidence : A.obj (Q.elementsMk U (span.target.app U event))) :
     (totalSpace (span.certificates A)).map arrow
         ⟨span.source.app U event, span.introduce A U event evidence⟩ =
       (span.certificateTotalIso A).inv.app V

@@ -32,11 +32,11 @@ noncomputable section
 def sectionName {P : Wᵒᵖ ⥤ Type u} (carrier : D.Carrier)
     (value : (codeAt operational carrier P).decoded.sections) :
     P ⟶ Carrier.presheaf operational carrier where
-  app world := TypeCat.ofHom fun argument => value.val ⟨world, argument⟩
+  app world := TypeCat.ofHom fun argument => value.val { obj := world, val := argument }
   naturality first second arrow := by
     apply ConcreteCategory.hom_ext
     intro argument
-    exact (@value.property ⟨first, argument⟩ ⟨second, P.map arrow argument⟩ ⟨arrow, rfl⟩).symm
+    exact (@value.property { obj := first, val := argument } { obj := second, val := P.map arrow argument } (Functor.Elements.homMk arrow rfl)).symm
 
 def pairArguments {P : Wᵒᵖ ⥤ Type u} (carrier : D.Carrier)
     (code type : P ⟶ Carrier.presheaf operational carrier) :
@@ -127,21 +127,21 @@ def closedReadSection {P target : Wᵒᵖ ⥤ Type u}
       CategoryOfElements.π Families.emptyScope.1 ⋙ target)
     (value : (type.reindex ((NativeModel W).toEmpty P)).decoded.sections) : P ⟶ target where
   app world := TypeCat.ofHom fun argument =>
-    read.app ⟨world, PUnit.unit⟩ (value.val ⟨world, argument⟩)
+    read.app { obj := world, val := PUnit.unit } (value.val { obj := world, val := argument })
   naturality first second arrow := by
     apply ConcreteCategory.hom_ext
     intro argument
-    have valueNatural := @value.property ⟨first, argument⟩ ⟨second, P.map arrow argument⟩ ⟨arrow, rfl⟩
-    have readNatural := read.naturality_apply (X := ⟨first, PUnit.unit⟩) (Y := ⟨second, PUnit.unit⟩)
-      ⟨arrow, rfl⟩ (value.val ⟨first, argument⟩)
-    change read.app ⟨second, PUnit.unit⟩ (value.val ⟨second, P.map arrow argument⟩) =
-      target.map arrow (read.app ⟨first, PUnit.unit⟩ (value.val ⟨first, argument⟩))
+    have valueNatural := @value.property { obj := first, val := argument } { obj := second, val := P.map arrow argument } (Functor.Elements.homMk arrow rfl)
+    have readNatural := read.naturality_apply (X := { obj := first, val := PUnit.unit }) (Y := { obj := second, val := PUnit.unit })
+      (Functor.Elements.homMk arrow rfl) (value.val { obj := first, val := argument })
+    change read.app { obj := second, val := PUnit.unit } (value.val { obj := second, val := P.map arrow argument }) =
+      target.map arrow (read.app { obj := first, val := PUnit.unit } (value.val { obj := first, val := argument }))
     rw [← valueNatural]
     exact readNatural
 
 theorem typingAt_inhabited_iff {P : Wᵒᵖ ⥤ Type u} (carrier : D.Carrier)
     (value type : P ⟶ Carrier.presheaf operational carrier) (world : Wᵒᵖ) (parameter : P.obj world) :
-    Nonempty ((typingAt operational carrier value type).decoded.obj ⟨world, parameter⟩) ↔
+    Nonempty ((typingAt operational carrier value type).decoded.obj { obj := world, val := parameter }) ↔
       Code.Member (value.app world parameter) (type.app world parameter) :=
   Carrier.fibre_inhabited_iff operational carrier world _ _
 
@@ -157,10 +157,10 @@ def memberSection {P : Wᵒᵖ ⥤ Type u} (carrier : D.Carrier)
     apply Subtype.ext
     apply Subtype.ext
     apply Prod.ext
-    · exact (value.naturality_apply arrow.val first.2).symm.trans
-        (congrArg (value.app second.1) arrow.property)
-    · exact (type.naturality_apply arrow.val first.2).symm.trans
-        (congrArg (type.app second.1) arrow.property)
+    · exact (value.naturality_apply arrow.hom first.2).symm.trans
+        (congrArg (value.app second.1) arrow.map_val)
+    · exact (type.naturality_apply arrow.hom first.2).symm.trans
+        (congrArg (type.app second.1) arrow.map_val)
 
 end
 end Mettapedia.OSLF.NativeTypes.Semantics.Classifier.Operations

@@ -118,7 +118,7 @@ theorem of_computable_test₂ {test : ℕ → ℕ → Bool} (computable : Comput
   ⟨fun n => cond (test n.unpair.1 n.unpair.2) 1 0,
     Computable.cond (computable.comp (Primrec.fst.to_comp.comp Primrec.unpair.to_comp)
       (Primrec.snd.to_comp.comp Primrec.unpair.to_comp)) (Computable.const 1) (Computable.const 0),
-    fun pair => by simp [code_pair]; rfl⟩
+    fun pair => by simp [code_pair]; cases test pair.1 pair.2 <;> rfl⟩
 
 /-- **Choice by a test computable on codes.** -/
 theorem cond {test : α → Bool} {f g : α → β} (hTest : CodeComputable test) (hf : CodeComputable f)

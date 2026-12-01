@@ -79,7 +79,7 @@ theorem IsIncidenceCriticalNonColorable.card_edgeFinset_le_thirteen_of_card_eq_s
     G.edgeFinset.card ≤ 13 := by
   have hbound :=
     (SimpleGraph.CliqueFree.card_edgeFinset_le (G := G) (r := 4) hfree)
-  simpa [hcard] using hbound
+  simpa [hcard, SimpleGraph.turanNumber_eq] using hbound
 
 /-- On six vertices, `|E| = 14` is impossible for `K₅`-free incidence-critical non-4-colorable
 graphs.

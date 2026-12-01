@@ -22,6 +22,8 @@ open Calculi.NativeDependent.Refinement
 open CubeNativeDeclarations CubeNativeSemanticFamilies CubeNativeSemanticOperations
 open CubeNativeSemanticArguments CubeNativePresheafModel CubeNativePresheafReadout
 
+attribute [local irreducible] NativeLocalTypeFormers.sigma
+
 universe u
 variable {D : CubeEnrichment.Signature} {W : Type u} [Category.{u} W]
 variable (operational : D.Carrier → Wᵒᵖ ⥤ Type u) (vertex : Vertex D)
@@ -99,10 +101,10 @@ theorem first_exact {n : Nat} (context : Scope W n) (carrier : D.Carrier) (kind 
   have points : HEq
       ((NativeLocalTypeOperations.sumTermEquiv _ _ (sectionAt operational vertex context carrier kind value)).val point)
       (value.val point) := CubeNativeSemanticCasts.sectionValue_heq families sections point
-  change _ = ((certifiedDecodeIso operational vertex carrier kind).hom.app ⟨point.1, PUnit.unit⟩
+  change _ = ((certifiedDecodeIso operational vertex carrier kind).hom.app { obj := point.obj, val := PUnit.unit }
     (value.val point)).1
   have oldDecoded : HEq
-      ((certifiedDecodeIso operational vertex carrier kind).hom.app ⟨point.1, PUnit.unit⟩ (value.val point))
+      ((certifiedDecodeIso operational vertex carrier kind).hom.app { obj := point.obj, val := PUnit.unit } (value.val point))
       (value.val point) := by
     exact CubeNativeSemanticCasts.castIsoValue_heq
       (sigmaDecode (codeMeaning operational carrier) (certifiedBody operational vertex carrier kind)) _ _

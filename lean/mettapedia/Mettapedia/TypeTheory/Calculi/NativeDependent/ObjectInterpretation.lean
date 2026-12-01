@@ -193,12 +193,12 @@ theorem substitution_lift {n m : Nat} (replacements : ObjectSubstitution Constan
 /-- An object expression is also a natural term of the bound object family. -/
 def objectSection {n : Nat} (expression : ObjectTerm Constant n) :
     (objectFamily D (context D n)).sections where
-  val point := (term D constants expression).app point.1 point.2
+  val point := (term D constants expression).app point.obj point.val
   property := by
     intro source target arrow
-    change D.map arrow.val ((term D constants expression).app source.1 source.2) = _
-    rw [← (term D constants expression).naturality_apply arrow.val source.2]
-    exact congrArg ((term D constants expression).app target.1) arrow.property
+    change D.map arrow.hom ((term D constants expression).app source.obj source.val) = _
+    rw [← (term D constants expression).naturality_apply arrow.hom source.val]
+    exact congrArg ((term D constants expression).app target.obj) arrow.map_val
 
 /-- Opening the binder uses the original tuple and the exact supplied object. -/
 theorem substitution_instantiate {n : Nat} (argument : ObjectTerm Constant n) :

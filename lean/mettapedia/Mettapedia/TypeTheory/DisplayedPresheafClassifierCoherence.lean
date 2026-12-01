@@ -83,9 +83,9 @@ theorem predicate_restriction (F : C ⥤ D) (P : Dᵒᵖ ⥤ Type u)
       (LogicalTransport.restrictPredicate F (predicateEquiv A predicate)).preimage
         (totalComparison F P A).hom := by
   ext world value
-  change (predicate.app ⟨F.op.obj world, value.1⟩ value.2).arrows
+  change (predicate.app (P.elementsMk (F.op.obj world) value.1) value.2).arrows
       (F.map (𝟙 world.unop)) ↔
-    (predicate.app ⟨F.op.obj world, value.1⟩ value.2).arrows (𝟙 (F.obj world.unop))
+    (predicate.app (P.elementsMk (F.op.obj world) value.1) value.2).arrows (𝟙 (F.obj world.unop))
   rw [F.map_id]
 
 /-- Program substitution leaves the same theory truth comparison at

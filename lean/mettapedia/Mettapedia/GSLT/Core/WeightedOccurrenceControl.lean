@@ -879,7 +879,7 @@ theorem roundRobin_with_breadthFirst_fair_from_snapshot
   induction debtEq : QueueDiscipline.ageDebt
       (snapshot.frontier.queues ageLane) target using
       Nat.strong_induction_on generalizing snapshot with
-  | h debtEq inductionHypothesis =>
+  | ind debtEq inductionHypothesis =>
       obtain ⟨fuel, selected | ⟨targetLive, debtDecreases⟩⟩ :=
         breadthFirst_cycle_progress system disciplines ageLane ageDiscipline
           snapshot live

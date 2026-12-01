@@ -1,4 +1,5 @@
 import Mettapedia.Languages.MeTTa.PeTTa.Eval
+import Batteries.Tactic.OpenPrivate
 import Mettapedia.Languages.MeTTa.Translation.HEPeTTaNativeLoweringContracts
 import Mettapedia.Languages.MeTTa.HE.Spec.Eval.Minimal
 import Mettapedia.Languages.MeTTa.HE.Spec.Type.Conformance

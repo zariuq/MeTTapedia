@@ -592,7 +592,7 @@ theorem raw_of_stepAt {fuel : ℕ} {source target : Pattern}
     (step : StepAt (engineBasePremises (definitionsEnv definitions)) ccsRecCalc fuel source target) :
     RecRawStep definitions source target := by
   induction fuel using Nat.strong_induction_on generalizing source target with
-  | h fuel ih =>
+  | ind fuel ih =>
     cases step with
     | @rule innerFuel source target rule initial final member matching premises result =>
       rw [ccsRecCalc_rewrites] at member

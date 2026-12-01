@@ -245,14 +245,14 @@ and the independently supplied dependent postcondition witness. -/
 noncomputable def certificate
     (firing : Firing presentation worlds steps PremiseOrigins world operator action)
     (A : DisplayedFamily (terms worlds sort))
-    (evidence : A.obj ⟨world, (firing.conclusion consistent).target⟩) :=
+    (evidence : A.obj { obj := world, val := (firing.conclusion consistent).target }) :=
   (eventSpan presentation.toLaw worlds steps (presentation.Origin sort operator action) sort).introduce
     A world (firing.conclusion consistent) evidence
 
 theorem certificate_event
     (firing : Firing presentation worlds steps PremiseOrigins world operator action)
     (A : DisplayedFamily (terms worlds sort))
-    (evidence : A.obj ⟨world, (firing.conclusion consistent).target⟩) :
+    (evidence : A.obj { obj := world, val := (firing.conclusion consistent).target }) :
     ((eventSpan presentation.toLaw worlds steps (presentation.Origin sort operator action) sort).eventReadout A).app
       world ⟨(firing.conclusion consistent).source, firing.certificate consistent A evidence⟩ =
         firing.conclusion consistent := rfl
@@ -260,7 +260,7 @@ theorem certificate_event
 theorem certificate_result
     (firing : Firing presentation worlds steps PremiseOrigins world operator action)
     (A : DisplayedFamily (terms worlds sort))
-    (evidence : A.obj ⟨world, (firing.conclusion consistent).target⟩) :
+    (evidence : A.obj { obj := world, val := (firing.conclusion consistent).target }) :
     ((eventSpan presentation.toLaw worlds steps (presentation.Origin sort operator action) sort).resultReadout A).app
       world ⟨(firing.conclusion consistent).source, firing.certificate consistent A evidence⟩ =
         ⟨(firing.conclusion consistent).target, evidence⟩ := rfl
@@ -269,7 +269,7 @@ theorem certificate_result
 theorem certificate_event_natural {future : Cᵒᵖ} (change : world ⟶ future)
     (firing : Firing presentation worlds steps PremiseOrigins world operator action)
     (A : DisplayedFamily (terms worlds sort))
-    (evidence : A.obj ⟨world, (firing.conclusion consistent).target⟩) :
+    (evidence : A.obj { obj := world, val := (firing.conclusion consistent).target }) :
     ((eventSpan presentation.toLaw worlds steps (presentation.Origin sort operator action) sort).eventReadout A).app
       future ((totalSpace ((eventSpan presentation.toLaw worlds steps
         (presentation.Origin sort operator action) sort).certificates A)).map change
@@ -286,7 +286,7 @@ using the actual section action of the supplied target family. -/
 theorem certificate_result_natural {future : Cᵒᵖ} (change : world ⟶ future)
     (firing : Firing presentation worlds steps PremiseOrigins world operator action)
     (A : DisplayedFamily (terms worlds sort))
-    (evidence : A.obj ⟨world, (firing.conclusion consistent).target⟩) :
+    (evidence : A.obj { obj := world, val := (firing.conclusion consistent).target }) :
     ((eventSpan presentation.toLaw worlds steps (presentation.Origin sort operator action) sort).resultReadout A).app
       future ((totalSpace ((eventSpan presentation.toLaw worlds steps
         (presentation.Origin sort operator action) sort).certificates A)).map change

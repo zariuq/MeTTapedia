@@ -108,27 +108,27 @@ theorem diagonal_readLeft (domain : DisplayedFamily.{u, u, u, u} P) :
 private theorem diagonal_readLeft_point (domain : DisplayedFamily.{u, u, u, u} P)
     (point : (identityContext domain).Elements) :
     (elementMap (diagonal domain)).obj ((elementMap (readLeft domain)).obj point) = point :=
-  congrArg (fun receipt => (⟨point.1, receipt⟩ : (identityContext domain).Elements))
-    (diagonal_readLeft_value domain point.1 point.2)
+  congrArg ((identityContext domain).elementsMk point.obj)
+    (diagonal_readLeft_value domain point.obj point.val)
 
 private theorem mapFunctions_heq {base : Cᵒᵖ ⥤ Type u} (family : DisplayedFamily.{u, u, u, u} base)
     {first second otherFirst otherSecond : base.Elements}
     (sourceEq : first = otherFirst) (targetEq : second = otherSecond)
     (left : first ⟶ second) (right : otherFirst ⟶ otherSecond)
-    (sameArrow : HEq left.val right.val) : HEq (family.map left) (family.map right) := by
+    (sameArrow : HEq left.hom right.hom) : HEq (family.map left) (family.map right) := by
   cases sourceEq
   cases targetEq
-  have same : left = right := Subtype.ext (eq_of_heq sameArrow)
+  have same : left = right := Functor.Elements.hom_ext (eq_of_heq sameArrow)
   cases same
   rfl
 
 private theorem mapValues_heq {base : Cᵒᵖ ⥤ Type u} (family : DisplayedFamily.{u, u, u, u} base)
     {first second otherSecond : base.Elements} (targetEq : second = otherSecond)
     (left : first ⟶ second) (right : first ⟶ otherSecond)
-    (sameArrow : HEq left.val right.val) (member : family.obj first) :
+    (sameArrow : HEq left.hom right.hom) (member : family.obj first) :
     HEq (family.map left member) (family.map right member) := by
   cases targetEq
-  have same : left = right := Subtype.ext (eq_of_heq sameArrow)
+  have same : left = right := Functor.Elements.hom_ext (eq_of_heq sameArrow)
   cases same
   rfl
 
@@ -182,11 +182,9 @@ def totalReindex (change : NatTrans Q P) (domain : DisplayedFamily.{u, u, u, u} 
     rintro ⟨value, member⟩
     have same := congrArg (fun map => map value) (change.naturality step)
     apply Sigma.ext same
-    exact mapValues_heq domain (congrArg (fun value => (⟨Y, value⟩ : P.Elements)) same)
-      ((elementMap change).map (CategoryOfElements.homMk (F := Q)
-        ⟨X, value⟩ ⟨Y, Q.map step value⟩ step rfl))
-      (CategoryOfElements.homMk (F := P)
-        ⟨X, change.app X value⟩ ⟨Y, P.map step (change.app X value)⟩ step rfl) HEq.rfl member
+    exact mapValues_heq domain (congrArg (P.elementsMk Y) same)
+      ((elementMap change).map (Functor.Elements.homMk (F := Q) (x := { obj := X, val := value }) (y := { obj := Y, val := Q.map step value }) step rfl))
+      (Functor.Elements.homMk (F := P) (x := { obj := X, val := change.app X value }) (y := { obj := Y, val := P.map step (change.app X value) }) step rfl) HEq.rfl member
 
 theorem secondFamily_reindex (change : NatTrans Q P) (domain : DisplayedFamily.{u, u, u, u} P) :
     PowerClassPresheafProducts.reindex (totalReindex change domain) (secondFamily domain) =
@@ -316,7 +314,7 @@ theorem J_endpoint_value (domain : DisplayedFamily.{u, u, u, u} P)
 
 theorem offDiagonal_empty (domain : DisplayedFamily.{u, u, u, u} P)
     (point : P.Elements) (left right : domain.obj point) (different : left ≠ right) :
-    ¬ Nonempty ((witnessFamily domain).obj ⟨point.1, ⟨⟨point.2, left⟩, right⟩⟩) :=
+    ¬ Nonempty ((witnessFamily domain).obj ((endpoints domain).elementsMk point.obj ⟨⟨point.val, left⟩, right⟩)) :=
   PresheafIdentityWitness.witness_empty_of_distinct different
 
 theorem identitySection_endpoints (domain : DisplayedFamily.{u, u, u, u} P)

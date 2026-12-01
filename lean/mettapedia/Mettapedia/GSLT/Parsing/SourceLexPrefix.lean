@@ -1,4 +1,5 @@
 import Mettapedia.GSLT.Parsing.SourceAccumulatorLex
+import Batteries.Tactic.OpenPrivate
 
 /-! Executable prefix checks for the quoted lexer, preserving arbitrary following
 characters and preceding tokens. -/

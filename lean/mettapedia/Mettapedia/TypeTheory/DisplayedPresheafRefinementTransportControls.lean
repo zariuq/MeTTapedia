@@ -37,7 +37,7 @@ def erase : programs ⟶ targets where
 abbrev finiteFamily : DisplayedFamily programs where
   obj point := Fin (point.2 + 2)
   map arrow := TypeCat.ofHom fun witness =>
-    Fin.cast (congrArg (fun n : Nat => n + 2) arrow.property) witness
+    Fin.cast (congrArg (fun n : Nat => n + 2) arrow.map_val) witness
   map_id _ := by ext witness; rfl
   map_comp _ _ := by ext witness; rfl
 
@@ -55,12 +55,12 @@ def targetPredicate : Subfunctor (totalSpace targetFamily) where
 /-- The target family and its predicate are constructed independently
 of the compiler receipt. This implementation keeps the supplied index. -/
 def sourceImplementation : finiteFamily ⟶ reindexDisplayed erase targetFamily where
-  app point := TypeCat.ofHom fun witness => ⟨point.2, witness⟩
+  app point := TypeCat.ofHom fun witness => ⟨point.val, witness⟩
   naturality first second arrow := by
     ext witness
-    rcases first with ⟨firstWorld, firstProgram⟩
-    rcases second with ⟨secondWorld, secondProgram⟩
-    rcases arrow with ⟨arrow, same⟩
+    cases first; rename_i firstWorld firstProgram
+    cases second; rename_i secondWorld secondProgram
+    cases arrow; rename_i arrow same
     change firstProgram = secondProgram at same
     subst secondProgram
     rfl
@@ -76,34 +76,34 @@ def readout : transport erase (Refinement.displayed finiteFamily finalInhabitant
 
 def world : Worldᵒᵖ := Opposite.op (Discrete.mk ())
 
-def point (n : Nat) : programs.Elements := ⟨world, n⟩
+def point (n : Nat) : programs.Elements := { obj := world, val := n }
 
 def supplied (n : Nat) : (Refinement.displayed finiteFamily finalInhabitant).obj (point n) :=
   ⟨⟨n + 1, Nat.lt_succ_self (n + 1)⟩, rfl⟩
 
 def receipt (n : Nat) :
-    (transport erase (Refinement.displayed finiteFamily finalInhabitant)).obj ⟨world, ()⟩ :=
+    (transport erase (Refinement.displayed finiteFamily finalInhabitant)).obj { obj := world, val := () } :=
   (unit erase (Refinement.displayed finiteFamily finalInhabitant)).app (point n) (supplied n)
 
 /-- Both the actual dependent finite value and its source origin survive
 universal elimination into the independently formed target refinement. -/
 theorem readout_computes (n : Nat) :
-    (readout.app ⟨world, ()⟩ (receipt n)).val =
+    (readout.app { obj := world, val := () } (receipt n)).val =
       (⟨n, ⟨n + 1, Nat.lt_succ_self (n + 1)⟩⟩ : Sigma fun m : Nat => Fin (m + 2)) := by
   exact descendRefined_unit erase sourceImplementation finalInhabitant targetPredicate
     implementation_respects (point n) (supplied n)
 
 theorem readout_membership (n : Nat) :
-    (readout.app ⟨world, ()⟩ (receipt n)).val.2.val =
-      (readout.app ⟨world, ()⟩ (receipt n)).val.1 + 1 :=
-  (readout.app ⟨world, ()⟩ (receipt n)).property
+    (readout.app { obj := world, val := () } (receipt n)).val.2.val =
+      (readout.app { obj := world, val := () } (receipt n)).val.1 + 1 :=
+  (readout.app { obj := world, val := () } (receipt n)).property
 
 theorem comparison_keeps_origin (n : Nat) :
-    (((transportIso erase finiteFamily finalInhabitant).hom.app ⟨world, ()⟩
+    (((transportIso erase finiteFamily finalInhabitant).hom.app { obj := world, val := () }
       (receipt n)).val.val).1 = n := rfl
 
 theorem comparison_keeps_value (n : Nat) :
-    (((transportIso erase finiteFamily finalInhabitant).hom.app ⟨world, ()⟩
+    (((transportIso erase finiteFamily finalInhabitant).hom.app { obj := world, val := () }
       (receipt n)).val.val).2.val = n + 1 := rfl
 
 /-- The fibre is genuinely dependent; its two consecutive original
@@ -138,7 +138,7 @@ theorem erased_index_cannot_recover_origins :
 /-- Independent target specifications still separate the two actual
 certificates even though their compiled program indices coincide. -/
 theorem readouts_distinguish_origins :
-    readout.app ⟨world, ()⟩ (receipt 0) ≠ readout.app ⟨world, ()⟩ (receipt 1) := by
+    readout.app { obj := world, val := () } (receipt 0) ≠ readout.app { obj := world, val := () } (receipt 1) := by
   intro same
   have origins := congrArg (fun selected => selected.val.1) same
   rw [readout_computes, readout_computes] at origins

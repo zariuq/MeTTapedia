@@ -107,7 +107,7 @@ theorem sum_prod_rpow_le (A : Finset α) (S : Finset ι)
       intro a ha
       calc ∏ i ∈ S, (r a i) ^ (w i)
           ≤ ∏ i ∈ S, (r a i) ^ (w' i) := by
-            apply Finset.prod_le_prod
+            apply Finset.prod_le_prod₀
             · intro i hi; exact Real.rpow_nonneg (hr_nonneg a ha i hi) _
             · intro i hi
               by_cases hr0 : r a i = 0
@@ -523,7 +523,7 @@ theorem hypertree_bag_agm_bound [Fintype V] (d₀ : Dom) (B : Finset V) (hB : B.
   have hagm := agm_bound_subset d₀ B scope w hcover R hloc
   have hprod_le :
       ∏ e : E, (projCard d₀ B scope R e : ℝ) ^ (w e) ≤ ∏ e : E, (N : ℝ) ^ (w e) := by
-    apply Finset.prod_le_prod
+    apply Finset.prod_le_prod₀
     · intro e _; exact Real.rpow_nonneg (Nat.cast_nonneg _) _
     · intro e _
       exact Real.rpow_le_rpow (Nat.cast_nonneg _) (Nat.cast_le.mpr (hN e)) (hcover.1 e)

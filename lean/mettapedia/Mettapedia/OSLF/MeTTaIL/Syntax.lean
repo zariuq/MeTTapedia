@@ -3332,17 +3332,17 @@ second gate checks whether premise execution can obtain every binding before
 it is consumed. Relation argument modes are supplied by the execution
 profile; they are not guessed from relation names. -/
 
-private structure FlowState where
+structure FlowState where
   termAvail : List String
 
-private def FlowState.addBindings (state : FlowState) (names : List String) : FlowState :=
+def FlowState.addBindings (state : FlowState) (names : List String) : FlowState :=
   let names := names.eraseDups
   { termAvail := (names ++ state.termAvail).eraseDups }
 
-private def missingNames (available required : List String) : List String :=
+def missingNames (available required : List String) : List String :=
   required.eraseDups.filter fun name => !(available.contains name)
 
-private def availabilityErrors
+def availabilityErrors
     (ctx role : String) (available required : List String) : List ValidationError :=
   (missingNames available required).map fun name =>
     mkValidationError ctx s!"{role} uses `{name}` before it is bound"
@@ -3370,7 +3370,7 @@ private def relationModeErrors
           s!"relation mode `{mode.relation}/{mode.args.length}` has an ambiguous signature"]
   duplicateModeErrors ++ signatureErrors
 
-private def checkPremiseFlow
+def checkPremiseFlow
     (modes : RelationModeTable) (ruleCtx : String) :
     List Premise → Nat → FlowState → FlowState × List ValidationError
   | [], _, state => (state, [])
@@ -3417,7 +3417,7 @@ private def checkPremiseFlow
         checkPremiseFlow modes ruleCtx rest (index + 1) nextState
       (finalState, hereErrors ++ laterErrors)
 
-private def directedRuleFlowErrors
+def directedRuleFlowErrors
     (modes : RelationModeTable) (ctx : String)
     (premises : List Premise) (left right : Pattern) : List ValidationError :=
   let leftFvars := left.freeFvarNames.eraseDups

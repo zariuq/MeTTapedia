@@ -64,11 +64,12 @@ theorem beta (f : P ⟶ Q) {A : DisplayedFamily P} {B : DisplayedFamily Q}
 theorem eta (f : P ⟶ Q) {A : DisplayedFamily P} {B : DisplayedFamily Q}
     (target : transport f A ⟶ B) : descend f (restrict f target) = target := by
   ext point receipt
-  rcases point with ⟨world, targetProgram⟩
+  cases point
+  rename_i world targetProgram
   rcases receipt with ⟨⟨sourceProgram, evidence⟩, emitted⟩
   change f.app world sourceProgram = targetProgram at emitted
   change P.obj world at sourceProgram
-  change A.obj ⟨world, sourceProgram⟩ at evidence
+  change A.obj (P.elementsMk world sourceProgram) at evidence
   subst targetProgram
   rfl
 
@@ -92,11 +93,12 @@ theorem descend_naturality (f : P ⟶ Q)
     descend f (body ≫ (reindexFunctor f).map changeEvidence) =
       descend f body ≫ changeEvidence := by
   ext point receipt
-  rcases point with ⟨world, targetProgram⟩
+  cases point
+  rename_i world targetProgram
   rcases receipt with ⟨⟨sourceProgram, evidence⟩, emitted⟩
   change f.app world sourceProgram = targetProgram at emitted
   change P.obj world at sourceProgram
-  change A.obj ⟨world, sourceProgram⟩ at evidence
+  change A.obj (P.elementsMk world sourceProgram) at evidence
   subst targetProgram
   rfl
 
@@ -125,11 +127,12 @@ def receiptAdjunction (f : P ⟶ Q) : transportFunctor f ⊣ reindexFunctor f :=
       homEquiv_naturality_left_symm := by
         intro A D B changeEvidence body
         ext point receipt
-        rcases point with ⟨world, targetProgram⟩
+        cases point
+        rename_i world targetProgram
         rcases receipt with ⟨⟨sourceProgram, evidence⟩, emitted⟩
         change f.app world sourceProgram = targetProgram at emitted
         change P.obj world at sourceProgram
-        change A.obj ⟨world, sourceProgram⟩ at evidence
+        change A.obj (P.elementsMk world sourceProgram) at evidence
         subst targetProgram
         rfl
       homEquiv_naturality_right := restrict_naturality_right f }

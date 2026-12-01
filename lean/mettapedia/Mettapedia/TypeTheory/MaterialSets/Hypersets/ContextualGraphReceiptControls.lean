@@ -69,7 +69,7 @@ theorem parent_at_stage (label count : Nat) :
   exact (move_composition World (extension label) (continued label count) (root label)).symm
 
 def newestReceipt (label count : Nat) :
-    (along (parent label)).obj ⟨stage count, continued label count⟩ :=
+    (along (parent label)).obj { obj := stage count, val := continued label count } :=
   cast (congrArg (Child World) (parent_at_stage label count).symm) (newest label count)
 
 theorem continued_composition (label count : Nat) :
@@ -78,8 +78,7 @@ theorem continued_composition (label count : Nat) :
   exact List.replicate_succ'.symm
 
 def growth (label count : Nat) :=
-  CategoryOfElements.homMk (F := futures)
-    ⟨stage count, continued label count⟩ ⟨stage (count+1), continued label (count+1)⟩
+  Functor.Elements.homMk (F := futures) (x := { obj := stage count, val := continued label count }) (y := { obj := stage (count+1), val := continued label (count+1) })
     (grow label count) (continued_composition label count)
 
 theorem newestReceipt_value (label count : Nat) :
@@ -91,7 +90,7 @@ theorem newestReceipt_value (label count : Nat) :
 /-- At every stage the next fibre has an actual child receipt outside the
 image of the native context map. -/
 theorem later_receipt_not_in_image (label count : Nat)
-    (receipt : (along (parent label)).obj ⟨stage count, continued label count⟩) :
+    (receipt : (along (parent label)).obj { obj := stage count, val := continued label count }) :
     (along (parent label)).map (growth label count) receipt ≠ newestReceipt label (count+1) := by
   intro same
   let old := cast (congrArg (Child World) (parent_at_stage label count)) receipt
@@ -108,7 +107,7 @@ theorem later_receipt_not_in_image (label count : Nat)
     nodeEquality)
 
 theorem distinct_receipts (label : Nat) :
-    (zeroSection label).val ⟨stage 1, continued label 1⟩ ≠ newestReceipt label 1 := by
+    (zeroSection label).val { obj := stage 1, val := continued label 1 } ≠ newestReceipt label 1 := by
   intro same
   have readings := congrArg (childValue World
     ((parent label).app (stage 1) (continued label 1))) same

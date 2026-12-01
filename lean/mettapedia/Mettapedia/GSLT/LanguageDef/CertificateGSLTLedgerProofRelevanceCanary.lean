@@ -127,7 +127,7 @@ theorem predicate_support_map_not_injective :
       ((Mettapedia.GSLT.Topos.mapToTrivialFamily
         (exactDerivationDisplayedFamily validated)
         (Mettapedia.GSLT.Topos.support (exactDerivationDisplayedFamily validated))
-        le_rfl).app ⟨Opposite.op context, (judgment, [])⟩) := by
+        le_rfl).app { obj := Opposite.op context, val := (judgment, []) }) := by
   intro injective
   have same := injective
     (a₁ := (exactDerivationDisplayedFamily_at validated context judgment []).symm

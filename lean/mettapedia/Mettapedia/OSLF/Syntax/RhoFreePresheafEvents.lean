@@ -110,7 +110,7 @@ theorem free_endpoint_image_iff_reduction
       (freeObject sourceEvents (emptyGraph states)).graph.source.app X event =
         pair.1 ∧
       (freeObject sourceEvents (emptyGraph states)).graph.target.app X event =
-        pair.2) ↔ sourceReduction.obj X pair := by
+        pair.2) ↔ pair ∈ sourceReduction.obj X := by
   constructor
   · rintro ⟨event, before, after⟩
     cases event with

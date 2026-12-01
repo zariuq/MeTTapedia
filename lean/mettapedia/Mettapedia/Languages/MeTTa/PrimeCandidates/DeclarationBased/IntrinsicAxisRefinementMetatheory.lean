@@ -1807,20 +1807,15 @@ theorem axisRefinementSignatureVar_hasType :
   have lookupEquality :
       Presentation.Ctx.lookup axisRefinementContextS (0 : Fin 1) =
         liftClosed outcomeSignatureType := by
-    decide
+    unfold axisRefinementContextS Presentation.Ctx.lookup liftClosed
+    exact congrArg (fun f => Presentation.rename f outcomeSignatureType) (funext fun x => Fin.elim0 x)
   simpa only [lookupEquality] using variableTyping
 
 theorem axisRefinementSignatureVarInSA_hasType :
     AxisRefinementHasType axisRefinementContextSA (.var 1)
       (liftClosed outcomeSignatureType) := by
-  have variableTyping :=
-    (Presentation.HasType.var (R := axisRefinementRules)
-      (Γ := axisRefinementContextSA) (1 : Fin 2))
-  have lookupEquality :
-      Presentation.Ctx.lookup axisRefinementContextSA (1 : Fin 2) =
-        liftClosed outcomeSignatureType := by
-    decide
-  simpa only [lookupEquality] using variableTyping
+  have weakened := axisRefinementSignatureVar_hasType.weaken (extension := refinementAxisTm)
+  simpa [axisRefinementContextSA, Presentation.rename, rename_liftClosed, wk] using weakened
 
 theorem axisRefinementAxisVar_hasType :
     AxisRefinementHasType axisRefinementContextSA (.var 0)
@@ -3661,14 +3656,8 @@ def axisRefinementContextSM : Tower.Ctx 2 :=
 theorem axisRefinementSignatureVarInSM_hasType :
     AxisRefinementHasType axisRefinementContextSM (.var 1)
       (liftClosed outcomeSignatureType) := by
-  have variableTyping :=
-    (Presentation.HasType.var (R := axisRefinementRules)
-      (Γ := axisRefinementContextSM) (1 : Fin 2))
-  have lookupEquality :
-      Presentation.Ctx.lookup axisRefinementContextSM (1 : Fin 2) =
-        liftClosed outcomeSignatureType := by
-    decide
-  simpa only [lookupEquality] using variableTyping
+  have weakened := axisRefinementSignatureVar_hasType.weaken (extension := axisRefinementMotiveType)
+  simpa [axisRefinementContextSM, Presentation.rename, rename_liftClosed, wk] using weakened
 
 theorem axisRefinementMotiveVarInSM_hasType :
     AxisRefinementHasType axisRefinementContextSM (.var 0)

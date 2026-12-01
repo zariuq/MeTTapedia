@@ -1,4 +1,5 @@
 import Mettapedia.GSLT.LanguageDef.WellSortedClosing
+import Batteries.Tactic.OpenPrivate
 import Mettapedia.OSLF.MeTTaIL.ClosingRepresentation
 import Mettapedia.Languages.ProcessCalculi.PiCalculus.ForwardSimulation
 import Mettapedia.Languages.ProcessCalculi.PiCalculus.EncodingMorphism

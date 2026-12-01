@@ -551,8 +551,8 @@ theorem churchMapInner_rename :
       (arrow (churchList (.var 1) foldLevel) (churchList (.var 0) foldLevel) :
         Tower.Tm 2) =
     (arrow (churchList (.var 2) foldLevel) (churchList (.var 1) foldLevel) :
-      Tower.Tm 3) := by
-  decide
+      Tower.Tm 3) :=
+  rfl
 
 theorem churchMapInner_afterF_hasType :
     Tower.HasType churchMapCtxABF

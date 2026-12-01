@@ -103,7 +103,7 @@ theorem same_values_observed (point : Stagesᵒᵖ) (left right : source.obj poi
 
 theorem no_execution_children (point : Stagesᵒᵖ) (argument : source.obj point)
     (future : PowerClassPresheafBaseChange.Future.Objects point) (child : source.obj future.1) :
-    ¬ ((emptyCoalgebra source).app point argument).val.holds ⟨future, child⟩ := fun impossible => impossible.elim
+    ¬ ((emptyCoalgebra source).app point argument).val.holds { obj := future, val := child } := fun impossible => impossible.elim
 
 theorem reading_row (point : Stagesᵒᵖ) (argument : source.obj point) (field : Fin 3) (reading : Nat) :
     HSet.kpair ((ContextualObservedCoalgebra.readings (emptyCoalgebra source) observes worlds arrows atomCoding).taggedReading

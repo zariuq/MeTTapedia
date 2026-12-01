@@ -3138,12 +3138,13 @@ example : ReadRecord recordLimit holrSchema (.cons (Byte.ofWord 2) .nil) .needIn
 example : ReadRecord recordLimit holrSchema
     (.cons (Byte.ofWord 1) (.cons (Byte.ofWord 0x81) (.cons (Byte.ofWord 0x80)
       (.cons (Byte.ofWord 0x40) .nil)))) .limitExceeded := by
+  let overLimit : BinNat := BinNat.ofBits (Bit.bit1 :: List.replicate 19 Bit.bit0 ++ [Bit.bit1])
   have hl : LookupSchema (Byte.ofWord 1) holrSchema (.foundLayout (.fieldNext .bytes .fieldsEnd)) :=
     lookupSchema_iff.mpr (by decide)
   have hu : ReadULEB62 (.cons (Byte.ofWord 0x81) (.cons (Byte.ofWord 0x80)
-      (.cons (Byte.ofWord 0x40) .nil))) (.decodedWord (BinNat.ofNat 1048577) .nil) :=
+      (.cons (Byte.ofWord 0x40) .nil))) (.decodedWord overLimit .nil) :=
     readULEB62_iff.mpr (by decide)
-  have ho : NatCompare (BinNat.ofNat 1048577) recordLimit .greater :=
+  have ho : NatCompare overLimit recordLimit .greater :=
     natCompare_iff_fn.mpr (by decide)
   exact .recordStart hl
     (.recordKnown (.fieldsMore (.readBytes hu (.countValue ho .countLarge)) .fieldCarryLimitExceeded)

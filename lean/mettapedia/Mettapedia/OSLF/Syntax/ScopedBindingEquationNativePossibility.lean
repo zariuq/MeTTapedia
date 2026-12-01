@@ -63,7 +63,7 @@ def receiptTarget {point : (values E sort).Elements}
 
 def receiptCertificate {point : (values E sort).Elements}
     (receipt : (possibilities E rules permission sort postcondition).obj point) :
-    postcondition.obj ⟨point.1, receiptTarget postcondition receipt⟩ := receipt.val.2
+    postcondition.obj ((values E sort).elementsMk point.obj (receiptTarget postcondition receipt)) := receipt.val.2
 
 theorem receipt_source_square {point : (values E sort).Elements}
     (receipt : (possibilities E rules permission sort postcondition).obj point) :
@@ -85,16 +85,16 @@ theorem reindex_event {before after : (values E sort).Elements}
     (receipt : (possibilities E rules permission sort postcondition).obj before) :
     receiptEvent postcondition
         ((possibilities E rules permission sort postcondition).map change receipt) =
-      (receiptEvent postcondition receipt).map after.1.unop.vars change.val.unop := rfl
+      (receiptEvent postcondition receipt).map after.1.unop.vars change.hom.unop := rfl
 
 theorem reindex_target {before after : (values E sort).Elements}
     (change : before ⟶ after)
     (receipt : (possibilities E rules permission sort postcondition).obj before) :
     receiptTarget postcondition
         ((possibilities E rules permission sort postcondition).map change receipt) =
-      (values E sort).map change.val (receiptTarget postcondition receipt) :=
+      (values E sort).map change.hom (receiptTarget postcondition receipt) :=
   ConcreteCategory.congr_hom
-    ((targetNatural rules permission E sort).naturality change.val)
+    ((targetNatural rules permission E sort).naturality change.hom)
     (receiptEvent postcondition receipt)
 
 /-- The dependent certificate follows its actual arrow of event elements;
@@ -106,18 +106,16 @@ theorem reindex_certificate {before after : (values E sort).Elements}
       (receiptCertificate postcondition
         ((possibilities E rules permission sort postcondition).map change receipt))
       ((certified E rules permission sort postcondition).map
-        (CategoryOfElements.homMk
-          (⟨before.1, receipt.val.1⟩ : (eventPresheaf rules permission sort).Elements)
-          (⟨after.1, (eventPresheaf rules permission sort).map change.val receipt.val.1⟩ :
-            (eventPresheaf rules permission sort).Elements)
-          change.val rfl) receipt.val.2) := HEq.rfl
+        (Functor.Elements.homMk (x := ({ obj := before.1, val := receipt.val.1 } : (eventPresheaf rules permission sort).Elements)) (y := ({ obj := after.1, val := (eventPresheaf rules permission sort).map change.hom receipt.val.1 } :
+            (eventPresheaf rules permission sort).Elements))
+          change.hom rfl) receipt.val.2) := HEq.rfl
 
 theorem inhabited_iff (point : (values E sort).Elements) :
     Nonempty ((possibilities E rules permission sort postcondition).obj point) ↔
       ∃ event : (eventPresheaf rules permission sort).obj point.1,
         (sourceNatural rules permission E sort).app point.1 event = point.2 ∧
           Nonempty (postcondition.obj
-            ⟨point.1, (targetNatural rules permission E sort).app point.1 event⟩) := by
+            ((values E sort).elementsMk point.obj ((targetNatural rules permission E sort).app point.obj event))) := by
   constructor
   · rintro ⟨receipt⟩
     exact ⟨receiptEvent postcondition receipt, receipt_source_square postcondition receipt,

@@ -711,7 +711,7 @@ theorem retainedCall_djTerminator
   have arity' : 2 ≤ prior.length := by simpa using arity
   refine ⟨arity', ?_⟩
   rw [call.after_eq]
-  have notTooShort : ¬ prior.length ≤ 1 := by omega
+  have notTooShort : ¬ prior.length < 2 := by omega
   simp [ParserState.feedToken, beforeDb, beforeMode, notComment,
     notInclude, isEnd, notTooShort, parserObservedState,
     observedSemanticState, parserSemanticState, logicalTokenMode]

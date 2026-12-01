@@ -100,12 +100,12 @@ theorem receiptReadout_naturality (f : P ⟶ Q)
     receiptReadout f models j ≫ Functor.whiskerRight change (evaluationFunctor j) =
       receiptReadout f other j := by
   ext point receipt
-  rcases point with ⟨world, targetProgram⟩
+  cases point; rename_i world targetProgram
   rcases receipt with ⟨⟨sourceProgram, d⟩, emitted⟩
   change f.app world sourceProgram = targetProgram at emitted
   change P.obj world at sourceProgram
   subst targetProgram
-  exact interpret_naturality (change.app (f.mapElements.obj ⟨world, sourceProgram⟩)) d
+  exact interpret_naturality (change.app (f.mapElements.obj (P.elementsMk world sourceProgram))) d
 
 /-- Initiality determines a compatible local interpreter, rather than
 assuming that arbitrary pointwise semantic assignments form one. -/

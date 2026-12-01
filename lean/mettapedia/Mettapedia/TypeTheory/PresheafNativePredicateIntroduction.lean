@@ -85,10 +85,8 @@ theorem introTotal_unique (term : Q ⟶ totalSpace A)
 
 def introSection (term : A.sections)
     (satisfies : ∀ world (base : P.obj world),
-      (⟨base, term.val ⟨world, base⟩⟩ : (totalSpace A).obj world) ∈ predicate.obj world) : (displayed A predicate).sections where
-  val point := by
-    rcases point with ⟨world, base⟩
-    exact ⟨term.val ⟨world, base⟩, satisfies world base⟩
+      (⟨base, term.val (P.elementsMk world base)⟩ : (totalSpace A).obj world) ∈ predicate.obj world) : (displayed A predicate).sections where
+  val point := ⟨term.val point, satisfies point.obj point.val⟩
   property := by
     intro first second arrow
     apply Subtype.ext
@@ -100,21 +98,21 @@ def forgetSection (term : (displayed A predicate).sections) : A.sections where
 
 theorem introSection_beta (term : A.sections)
     (satisfies : ∀ world (base : P.obj world),
-      (⟨base, term.val ⟨world, base⟩⟩ : (totalSpace A).obj world) ∈ predicate.obj world) :
+      (⟨base, term.val (P.elementsMk world base)⟩ : (totalSpace A).obj world) ∈ predicate.obj world) :
     forgetSection A predicate (introSection A predicate term satisfies) = term := by
   apply Subtype.ext
   rfl
 
 theorem introSection_eta (term : (displayed A predicate).sections) :
     introSection A predicate (forgetSection A predicate term)
-      (fun world base => (term.val ⟨world, base⟩).property) = term := by
+      (fun world base => (term.val (P.elementsMk world base)).property) = term := by
   apply Subtype.ext
   rfl
 
 def introNative (type : NativeType P) (predicate : Subfunctor (totalSpace type.decoded))
     (term : type.decoded.sections)
     (satisfies : ∀ world (base : P.obj world),
-      (⟨base, term.val ⟨world, base⟩⟩ : (totalSpace type.decoded).obj world) ∈ predicate.obj world) : (refinement type predicate).decoded.sections :=
+      (⟨base, term.val (P.elementsMk world base)⟩ : (totalSpace type.decoded).obj world) ∈ predicate.obj world) : (refinement type predicate).decoded.sections :=
   introSection type.decoded predicate term satisfies
 
 def forgetNative (type : NativeType P) (predicate : Subfunctor (totalSpace type.decoded))
@@ -124,14 +122,14 @@ def forgetNative (type : NativeType P) (predicate : Subfunctor (totalSpace type.
 theorem native_beta (type : NativeType P) (predicate : Subfunctor (totalSpace type.decoded))
     (term : type.decoded.sections)
     (satisfies : ∀ world (base : P.obj world),
-      (⟨base, term.val ⟨world, base⟩⟩ : (totalSpace type.decoded).obj world) ∈ predicate.obj world) :
+      (⟨base, term.val (P.elementsMk world base)⟩ : (totalSpace type.decoded).obj world) ∈ predicate.obj world) :
     forgetNative type predicate (introNative type predicate term satisfies) = term :=
   introSection_beta type.decoded predicate term satisfies
 
 theorem native_eta (type : NativeType P) (predicate : Subfunctor (totalSpace type.decoded))
     (term : (refinement type predicate).decoded.sections) :
     introNative type predicate (forgetNative type predicate term)
-      (fun world base => (term.val ⟨world, base⟩).property) = term :=
+      (fun world base => (term.val (P.elementsMk world base)).property) = term :=
   introSection_eta type.decoded predicate term
 
 end Mettapedia.TypeTheory.PresheafNativePredicateRefinement

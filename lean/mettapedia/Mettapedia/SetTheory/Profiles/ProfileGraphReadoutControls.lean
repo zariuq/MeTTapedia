@@ -94,19 +94,19 @@ def zeroSupportSection (label : Nat) : (supportAlong (parent label)).sections :=
   supportAlongSection (parent label) (zeroSection label)
 
 theorem zeroSupportSection_value (label : Nat) (point : World) (history : next ⟶ point) :
-    ((zeroSupportSection label).val ⟨point, history⟩).val =
+    ((zeroSupportSection label).val { obj := point, val := history }).val =
       readout World (ordinalValue label point 0) := rfl
 
 theorem zeroSupportSection_computes (label : Nat) (point : World) (history : next ⟶ point) :
     member World (readout World (ordinalValue label point 0))
       (readout World ((parent label).app point history)) :=
-  ((zeroSupportSection label).val ⟨point, history⟩).property
+  ((zeroSupportSection label).val { obj := point, val := history }).property
 
 theorem ordinal_order (label : Nat) (point : World) (first second : Nat)
     (proof : Equal (ordinalValue label point first) (ordinalValue label point second)) :
     first ≤ second := by
   induction first using Nat.strong_induction_on generalizing second with
-  | h first previous =>
+  | ind first previous =>
     cases first with
     | zero => exact Nat.zero_le _
     | succ first =>
@@ -139,10 +139,10 @@ theorem infinitely_many_material_members (label : Nat) :
 
 theorem newest_support_not_from_previous (label count : Nat)
     (receipt : (ContextualGraphReceiptFamilies.along (parent label)).obj
-      ⟨stage count, continued label count⟩) :
+      { obj := stage count, val := continued label count }) :
     (supportAlong (parent label)).map (growth label count)
-        (literalSupportAlong (parent label) ⟨stage count, continued label count⟩ receipt) ≠
-      literalSupportAlong (parent label) ⟨stage (count+1), continued label (count+1)⟩
+        (literalSupportAlong (parent label) { obj := stage count, val := continued label count } receipt) ≠
+      literalSupportAlong (parent label) { obj := stage (count+1), val := continued label (count+1) }
         (newestReceipt label (count+1)) := by
   intro same
   let old := cast (congrArg (Child World) (parent_at_stage label count)) receipt
@@ -163,10 +163,10 @@ theorem genuine_support_growth (label count : Nat) :
     ¬ Function.Surjective ((supportAlong (parent label)).map (growth label count)) := by
   intro onto
   obtain ⟨previous, same⟩ := onto
-    (literalSupportAlong (parent label) ⟨stage (count+1), continued label (count+1)⟩
+    (literalSupportAlong (parent label) { obj := stage (count+1), val := continued label (count+1) }
       (newestReceipt label (count+1)))
   obtain ⟨literal, computes⟩ := literalSupport_surjective World
-    ((elementMap (parent label)).obj ⟨stage count, continued label count⟩) previous
+    ((elementMap (parent label)).obj { obj := stage count, val := continued label count }) previous
   exact newest_support_not_from_previous label count literal
     ((congrArg ((supportAlong (parent label)).map (growth label count)) computes).trans same)
 
@@ -187,7 +187,7 @@ namespace Provenance
 
 open LabelledContextPaths ContextualGraphCollectionControls
 
-def point : (values World).Elements := ⟨two, rootAtTwo⟩
+def point : (values World).Elements := { obj := two, val := rootAtTwo }
 
 theorem material_origin_receipts_identified :
     literalSupport World point earlyReceipt = literalSupport World point lateReceipt :=

@@ -164,22 +164,22 @@ variable {sort : S.Srt} {operator : S.Operator sort} {action : Actions sort}
 
 def certificate (firing : Firing authored worlds steps PremiseOrigins world operator action)
     (A : DisplayedFamily (terms worlds sort))
-    (evidence : A.obj ⟨world, firing.target⟩) :=
+    (evidence : A.obj { obj := world, val := firing.target }) :=
   (firingSpan authored worlds steps PremiseOrigins operator action).introduce A world firing evidence
 
 theorem certificate_event (firing : Firing authored worlds steps PremiseOrigins world operator action)
-    (A : DisplayedFamily (terms worlds sort)) (evidence : A.obj ⟨world, firing.target⟩) :
+    (A : DisplayedFamily (terms worlds sort)) (evidence : A.obj { obj := world, val := firing.target }) :
     ((firingSpan authored worlds steps PremiseOrigins operator action).eventReadout A).app world
       ⟨firing.source, firing.certificate A evidence⟩ = firing := rfl
 
 theorem certificate_result (firing : Firing authored worlds steps PremiseOrigins world operator action)
-    (A : DisplayedFamily (terms worlds sort)) (evidence : A.obj ⟨world, firing.target⟩) :
+    (A : DisplayedFamily (terms worlds sort)) (evidence : A.obj { obj := world, val := firing.target }) :
     ((firingSpan authored worlds steps PremiseOrigins operator action).resultReadout A).app world
       ⟨firing.source, firing.certificate A evidence⟩ = ⟨firing.target, evidence⟩ := rfl
 
 theorem certificate_event_substitution (change : world ⟶ future)
     (firing : Firing authored worlds steps PremiseOrigins world operator action)
-    (A : DisplayedFamily (terms worlds sort)) (evidence : A.obj ⟨world, firing.target⟩) :
+    (A : DisplayedFamily (terms worlds sort)) (evidence : A.obj { obj := world, val := firing.target }) :
     ((firingSpan authored worlds steps PremiseOrigins operator action).eventReadout A).app future
       ((totalSpace ((firingSpan authored worlds steps PremiseOrigins operator action).certificates A)).map
         change ⟨firing.source, firing.certificate A evidence⟩) = firing.map change := by
@@ -190,7 +190,7 @@ theorem certificate_event_substitution (change : world ⟶ future)
 
 theorem certificate_result_substitution (change : world ⟶ future)
     (firing : Firing authored worlds steps PremiseOrigins world operator action)
-    (A : DisplayedFamily (terms worlds sort)) (evidence : A.obj ⟨world, firing.target⟩) :
+    (A : DisplayedFamily (terms worlds sort)) (evidence : A.obj { obj := world, val := firing.target }) :
     ((firingSpan authored worlds steps PremiseOrigins operator action).resultReadout A).app future
       ((totalSpace ((firingSpan authored worlds steps PremiseOrigins operator action).certificates A)).map
         change ⟨firing.source, firing.certificate A evidence⟩) =

@@ -522,7 +522,7 @@ theorem diamond_pullback (observation : EventObservation A B) (lifts : observati
     observation.states.app X state ∈ (diamond B predicate).obj X ↔
       state ∈ (diamond A (preimage observation.states predicate)).obj X := by
   exact (exists_congr fun _ => and_comm).trans
-    (((observation.component X).diamond_pullback (lifts X) (predicate.obj X) state).trans
+    (((observation.component X).diamond_pullback (lifts X) (· ∈ predicate.obj X) state).trans
       (exists_congr fun _ => and_comm))
 
 theorem box_pullback (observation : EventObservation A B) (lifts : observation.TargetLifts)
@@ -532,21 +532,21 @@ theorem box_pullback (observation : EventObservation A B) (lifts : observation.T
   rw [box_spec, box_spec]
   refine forall_congr' fun Y => forall_congr' fun restriction => ?_
   rw [← observation.states_restrict restriction]
-  exact (observation.component Y).box_pullback (lifts Y) (predicate.obj Y) _
+  exact (observation.component Y).box_pullback (lifts Y) (· ∈ predicate.obj Y) _
 
 theorem diamond_preimage (observation : EventObservation A B) (lifts : observation.SourceLifts)
     (predicate : Subfunctor B.vertex) :
     preimage observation.states (diamond B predicate) =
       diamond A (preimage observation.states predicate) := by
-  apply Subfunctor.ext
-  exact funext fun X => funext fun state => propext (observation.diamond_pullback lifts predicate X state)
+  ext X state
+  exact observation.diamond_pullback lifts predicate X state
 
 theorem box_preimage (observation : EventObservation A B) (lifts : observation.TargetLifts)
     (predicate : Subfunctor B.vertex) :
     preimage observation.states (box B predicate) =
       box A (preimage observation.states predicate) := by
-  apply Subfunctor.ext
-  exact funext fun X => funext fun state => propext (observation.box_pullback lifts predicate X state)
+  ext X state
+  exact observation.box_pullback lifts predicate X state
 
 end EventObservation
 
@@ -564,7 +564,7 @@ theorem predicateDescends_iff_preimage {A B : EventGraph.{u, v, w} C}
       ∃ observed, preimage observation.states observed = predicate := by
   constructor
   · rintro ⟨observed, reflects⟩
-    exact ⟨observed, Subfunctor.ext (funext fun X => funext fun state => propext (reflects X state))⟩
+    exact ⟨observed, by ext X state; exact reflects X state⟩
   · rintro ⟨observed, rfl⟩
     exact ⟨observed, fun _ _ => Iff.rfl⟩
 
@@ -573,15 +573,15 @@ pointwise fibre constancy is an exact criterion even for genuine subfunctors. -/
 theorem predicateDescends_iff {A B : EventGraph.{u, v, w} C}
     (observation : EventObservation A B) (predicate : Subfunctor A.vertex) :
     PredicateDescends observation predicate ↔
-      ∀ X, ConstantOnFibers (observation.states.app X) (predicate.obj X) := by
+      ∀ X, ConstantOnFibers (observation.states.app X) (· ∈ predicate.obj X) := by
   constructor
   · rintro ⟨observed, reflects⟩ X
-    exact (ObservationSpans.predicateDescends_iff _ _).mp ⟨observed.obj X, reflects X⟩
+    exact (ObservationSpans.predicateDescends_iff _ _).mp ⟨(· ∈ observed.obj X), reflects X⟩
   · intro constant
     refine ⟨image observation.states predicate, ?_⟩
     intro X state
     exact (exists_congr fun _ => and_comm).trans
-      (descended_pullback (observation.states.app X) (predicate.obj X) (constant X) state)
+      (descended_pullback (observation.states.app X) (· ∈ predicate.obj X) (constant X) state)
 
 theorem diamond_descends {A B : EventGraph.{u, v, w} C}
     (observation : EventObservation A B) (lifts : observation.SourceLifts)

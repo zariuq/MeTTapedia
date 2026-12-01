@@ -30,8 +30,6 @@ variable {P : Cᵒᵖ ⥤ Type u}
 
 variable (interpretation : Interpretation D context term (.comprehension domain predicate) P)
 
-local instance semanticCategory : Category.{u} interpretation.semanticContext.1.Elements :=
-  categoryOfElements (interpretation.semanticContext.1 : Cᵒᵖ ⥤ Type u)
 
 variable (A : NativeType interpretation.semanticContext.1)
 variable (selected : Subfunctor ((Refinement.NativeModel C).toCwf.ext

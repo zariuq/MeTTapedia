@@ -41,10 +41,10 @@ the category of elements preserves the open term. -/
 private theorem routeFibre_natural
     {source target : valueRouteTerms.Elements}
     (substitution : source ⟶ target)
-    (point : target.1.unop.val) :
-    routeFibre source.2 (substitution.val.unop point) =
-      routeFibre target.2 point := by
-  have termAgreement := congrFun substitution.property point
+    (point : target.obj.unop.val) :
+    routeFibre source.val (substitution.hom.unop point) =
+      routeFibre target.val point := by
+  have termAgreement := congrFun substitution.map_val point
   exact congrArg (fun pair : Bool × Bool =>
     if pair.2 then Bool else PUnit) termAgreement
 
@@ -54,10 +54,10 @@ context substitution, followed by transport along term preservation. -/
 def routeSensitiveFamily :
     DisplayedFamily.{1, 0, 0, 0} valueRouteTerms where
   obj element :=
-    ∀ point : element.1.unop.val, routeFibre element.2 point
+    ∀ point : element.obj.unop.val, routeFibre element.val point
   map substitution := TypeCat.ofHom fun displayed point =>
     cast (routeFibre_natural substitution point)
-      (displayed (substitution.val.unop point))
+      (displayed (substitution.hom.unop point))
   map_id element := by
     apply ConcreteCategory.hom_ext
     intro displayed
@@ -69,8 +69,8 @@ def routeSensitiveFamily :
     apply ConcreteCategory.hom_ext
     intro displayed
     funext point
-    change cast _ (displayed (first.val.unop (second.val.unop point))) =
-      cast _ (cast _ (displayed (first.val.unop (second.val.unop point))))
+    change cast _ (displayed (first.hom.unop (second.hom.unop point))) =
+      cast _ (cast _ (displayed (first.hom.unop (second.hom.unop point))))
     simp only [cast_cast]
 
 /-- The route-sensitive family transported to the compatible joint-view

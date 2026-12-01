@@ -58,10 +58,10 @@ def bodyReading : NaturalHom (total bodyNative) (ContextualGraphDiagrams.values 
 
 def bodyFamily : Family (total domainFamily.native) := ⟨bodyNative, bodyReading⟩
 
-def parameter (stage : Nat) : parameters.Elements := ⟨world stage, PUnit.unit⟩
+def parameter (stage : Nat) : parameters.Elements := { obj := world stage, val := PUnit.unit }
 
 def parameterStep {first second : Nat} (order : first ≤ second) : parameter first ⟶ parameter second :=
-  CategoryOfElements.homMk _ _ ((homOfLE order).op.op) rfl
+  Functor.Elements.homMk ((homOfLE order).op.op) rfl
 
 theorem domain_grows (stage : Nat) :
     ¬ ∃ previous : domainFamily.native.obj (parameter stage),
@@ -75,10 +75,10 @@ theorem domain_grows (stage : Nat) :
   omega
 
 def bodyParameter (stage : Nat) : (total domainFamily.native).Elements :=
-  ⟨world stage, ⟨PUnit.unit, stageValue stage 0 (by omega) false⟩⟩
+  { obj := world stage, val := ⟨PUnit.unit, stageValue stage 0 (by omega) false⟩ }
 
 def bodyParameterStep {first second : Nat} (order : first ≤ second) : bodyParameter first ⟶ bodyParameter second :=
-  CategoryOfElements.homMk _ _ ((homOfLE order).op.op)
+  Functor.Elements.homMk ((homOfLE order).op.op)
     (congrArg (Sigma.mk PUnit.unit) (Prod.ext (Fin.ext rfl) rfl))
 
 def newBody (level : Nat) : bodyFamily.native.obj (bodyParameter (2*(level+1))) :=
@@ -97,7 +97,7 @@ theorem body_fibres_grow (level : Nat) :
   omega
 
 def dependent_result : bodyFamily.native.obj
-    ⟨world 2, ⟨PUnit.unit, stageValue 2 1 (by omega) false⟩⟩ :=
+    { obj := world 2, val := ⟨PUnit.unit, stageValue 2 1 (by omega) false⟩ } :=
   ⟨stageValue 2 2 (by omega) false, by decide⟩
 
 theorem dependent_fibre_distinguished :
@@ -122,15 +122,15 @@ theorem identity_evaluation (point : parameters.Elements) (argument : domainFami
   have same := ContextualGraphMaterialSections.native_application_value domainFamily bodyFamily identityFunction point argument
   have original := (ContextualGraphFamilyProducts.nativeLambda domainFamily.native bodyFamily.native).symm_apply_apply identityBody
   exact same.symm.trans (congrArg (fun whole : bodyFamily.native.sections =>
-    whole.val ((flatten domainFamily.native).obj ⟨point, argument⟩)) original)
+    whole.val ((flatten domainFamily.native).obj { obj := point, val := argument })) original)
 
 def identityCompatible (point : parameters.Elements) :
     ApplicationCompatible domainFamily bodyFamily point (identityFunction.val point) := by
   intro first second matching
-  exact (Equal.ofEq (congrArg (termValue bodyFamily ((flatten domainFamily.native).obj ⟨point, first⟩))
+  exact (Equal.ofEq (congrArg (termValue bodyFamily ((flatten domainFamily.native).obj { obj := point, val := first }))
     (identity_evaluation point first))).trans
       (matching.trans (Equal.ofEq (congrArg
-        (termValue bodyFamily ((flatten domainFamily.native).obj ⟨point, second⟩))
+        (termValue bodyFamily ((flatten domainFamily.native).obj { obj := point, val := second }))
         (identity_evaluation point second))).symm)
 
 def identityLiteral : (literal (pi domainFamily bodyFamily)).sections :=
@@ -152,7 +152,7 @@ def actual_product_application (stage index : Nat) (bound : index < stage+1) :
       (productElement domainFamily bodyFamily (parameter stage) (identityFunction.val (parameter stage))) :=
   Member.transportChild (ContextualGraphOrderedPairs.orderedPairCongr (Equal.refl _)
       (Equal.ofEq (congrArg (termValue bodyFamily
-        ((flatten domainFamily.native).obj ⟨parameter stage, stageValue stage index bound false⟩))
+        ((flatten domainFamily.native).obj { obj := parameter stage, val := stageValue stage index bound false }))
           (identity_evaluation (parameter stage) (stageValue stage index bound false)))))
     (applicationMember domainFamily bodyFamily (parameter stage) (identityFunction.val (parameter stage))
       (stageValue stage index bound false))
@@ -258,8 +258,8 @@ theorem sensitive_not_material_compatible :
   have secondValue := ContextualGraphMaterialSections.native_lambda_evaluation domainFamily bodyFamily
     sensitiveBody (parameter 3) second
   exact cyclic_terminal_distinct ⟨(Equal.ofEq (congrArg
-      (termValue bodyFamily ((flatten domainFamily.native).obj ⟨parameter 3, first⟩)) firstValue)).symm.trans
+      (termValue bodyFamily ((flatten domainFamily.native).obj { obj := parameter 3, val := first })) firstValue)).symm.trans
     (equalResults.trans (Equal.ofEq (congrArg
-      (termValue bodyFamily ((flatten domainFamily.native).obj ⟨parameter 3, second⟩)) secondValue)))⟩
+      (termValue bodyFamily ((flatten domainFamily.native).obj { obj := parameter 3, val := second })) secondValue)))⟩
 
 end Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphMaterialObservedControls

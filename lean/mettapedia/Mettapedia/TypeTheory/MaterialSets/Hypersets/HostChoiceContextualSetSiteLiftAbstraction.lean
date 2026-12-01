@@ -36,17 +36,17 @@ noncomputable def raiseOperation : Hom
 theorem operation_value (point : (ContextualFutureSiteLift.base P).Elements)
     (argument : (raisedDomain parent).obj point)
     (value : consumer.obj ((ContextualFutureSiteLift.elementsDown P).obj point)) :
-    (raiseOperation parent bodyMap operation).app ⟨point, domainEquiv parent point argument⟩ value =
-      bodyEquiv parent bodyMap ⟨point, argument⟩
-        (ULift.up (operation.app ⟨(ContextualFutureSiteLift.elementsDown P).obj point, argument.down⟩ value)) := by
+    (raiseOperation parent bodyMap operation).app { obj := point, val := domainEquiv parent point argument } value =
+      bodyEquiv parent bodyMap { obj := point, val := argument }
+        (ULift.up (operation.app { obj := (ContextualFutureSiteLift.elementsDown P).obj point, val := argument.down } value)) := by
   have result := Pi.native_evaluation parent bodyMap point point ((curry operation).app
     ((ContextualFutureSiteLift.elementsDown P).obj point) value) (𝟙 point) argument
-  change (raiseOperation parent bodyMap operation).app ⟨point, domainEquiv parent point argument⟩ value =
-    bodyEquiv parent bodyMap ⟨point, argument⟩
-      (ULift.up (operation.app ⟨(ContextualFutureSiteLift.elementsDown P).obj point, argument.down⟩
+  change (raiseOperation parent bodyMap operation).app { obj := point, val := domainEquiv parent point argument } value =
+    bodyEquiv parent bodyMap { obj := point, val := argument }
+      (ULift.up (operation.app { obj := (ContextualFutureSiteLift.elementsDown P).obj point, val := argument.down }
         (consumer.map (𝟙 _) value))) at result
-  exact result.trans (congrArg (fun parameter => bodyEquiv parent bodyMap ⟨point, argument⟩
-    (ULift.up (operation.app ⟨(ContextualFutureSiteLift.elementsDown P).obj point, argument.down⟩ parameter)))
+  exact result.trans (congrArg (fun parameter => bodyEquiv parent bodyMap { obj := point, val := argument }
+    (ULift.up (operation.app { obj := (ContextualFutureSiteLift.elementsDown P).obj point, val := argument.down } parameter)))
     (consumer.map_id_apply ((ContextualFutureSiteLift.elementsDown P).obj point) value))
 
 theorem native_abstraction_comparison :
@@ -112,11 +112,11 @@ noncomputable def raiseElimination : Hom (upperBody parent bodyMap)
 
 theorem elimination_value (point : (ContextualFutureSiteLift.base P).Elements)
     (argument : (raisedDomain parent).obj point)
-    (bodyValue : (raisedBody parent bodyMap).obj ⟨point, argument⟩) :
+    (bodyValue : (raisedBody parent bodyMap).obj { obj := point, val := argument }) :
     (raiseElimination parent bodyMap eliminate).app
-        ⟨point, domainEquiv parent point argument⟩
-        (bodyEquiv parent bodyMap ⟨point, argument⟩ bodyValue) =
-      eliminate.app ⟨(ContextualFutureSiteLift.elementsDown P).obj point, argument.down⟩ bodyValue.down := by
+        { obj := point, val := domainEquiv parent point argument }
+        (bodyEquiv parent bodyMap { obj := point, val := argument } bodyValue) =
+      eliminate.app { obj := (ContextualFutureSiteLift.elementsDown P).obj point, val := argument.down } bodyValue.down := by
   exact congrArg
     ((ContextualSmallFamilyNativeAdjunction.sigmaUncurry
       (lowerDomain parent) (lowerBody parent bodyMap) eliminate).app

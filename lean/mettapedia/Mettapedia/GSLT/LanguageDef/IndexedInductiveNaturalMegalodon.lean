@@ -170,7 +170,7 @@ theorem source_successor_formulas :
     exact Natural.succ_ne_zero number.down (congrArg ULift.down same)
   · apply (NaturalRecursion.denote_successorInjective model fullDomains _ _).mpr
     intro left right same
-    exact ULift.ext _ _ (Natural.succ_injective (congrArg ULift.down same))
+    exact ULift.ext (Natural.succ_injective (congrArg ULift.down same))
 
 /-- The chosen source carrier discharges the native successor interface. -/
 theorem source_successor_interface :

@@ -35,8 +35,10 @@ def WitnessPredicate (point : X.Elements) (witness : witnesses.obj point) : Prop
 theorem witnessPredicate_closed {first second : X.Elements} (step : first ⟶ second)
     (witness : witnesses.obj first) (valid : WitnessPredicate cover witnesses reading first witness) :
     WitnessPredicate cover witnesses reading second (witnesses.map step witness) := by
-  rcases first with ⟨first, argument⟩
-  rcases second with ⟨second, nextArgument⟩
+  cases first
+  rename_i first argument
+  cases second
+  rename_i second nextArgument
   rcases step with ⟨step, follows⟩
   change first ⟶ second at step
   change X.map step argument = nextArgument at follows
@@ -95,7 +97,7 @@ def collectedData : Data (collectedMap operation cover witnesses reading) :=
 
 abbrev CollectedFibre (point : A.Elements) : Type u :=
   Σ argument : model.family.obj point,
-    (goodWitnesses cover witnesses reading).obj ⟨point.1, (model.decoder point argument).val⟩
+    (goodWitnesses cover witnesses reading).obj (X.elementsMk point.obj (model.decoder point argument).val)
 
 theorem collectedData_fibre (point : A.Elements) :
     (collectedData operation model cover witnesses reading).family.obj point =
@@ -115,8 +117,8 @@ def comparison : NaturalHom (witnessObject cover witnesses reading)
       rfl)
 
 def BoundedTotal : Prop := ∀ point (argument : X.obj point),
-  ∃ witness : witnesses.obj ⟨point, argument⟩,
-    WitnessPredicate cover witnesses reading ⟨point, argument⟩ witness
+  ∃ witness : witnesses.obj (X.elementsMk point argument),
+    WitnessPredicate cover witnesses reading (X.elementsMk point argument) witness
 
 theorem source_cover_iff : Cover (source cover witnesses reading) ↔ BoundedTotal cover witnesses reading := by
   constructor

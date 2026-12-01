@@ -84,6 +84,10 @@ noncomputable def second? (model : ModelData S C) {P : Cᵒᵖ ⥤ Type u}
       (selfExtend (NativeModel C).toCwf (model.sums.operations.fst pair)),
       model.sums.operations.snd pair⟩)
 
+section SumEliminate
+
+attribute [local irreducible] selfExtend pack
+
 noncomputable def sumEliminate? (model : ModelData S C) {P : Cᵒᵖ ⥤ Type u}
     (A : NativeType P) (B : NativeType ((NativeModel C).toCwf.ext P A))
     (M : NativeType ((NativeModel C).toCwf.ext P (model.sums.operations.sigma A B)))
@@ -96,6 +100,8 @@ noncomputable def sumEliminate? (model : ModelData S C) {P : Cᵒᵖ ⥤ Type u}
         (NativeModel C).toCwf.tmSub (eliminate model.sums A B M branch)
           (selfExtend (NativeModel C).toCwf pair)⟩))
 
+end SumEliminate
+
 /-- Introduction preserves the supplied inhabitant and checks its full
 predicate at every point of the interpreted context. -/
 noncomputable def refine? {P : Cᵒᵖ ⥤ Type u} (A : NativeType P)
@@ -104,7 +110,7 @@ noncomputable def refine? {P : Cᵒᵖ ⥤ Type u} (A : NativeType P)
   classical
   exact bindResult (check? result A) (fun value =>
     if satisfies : ∀ world (base : P.obj world),
-      (⟨base, value.val ⟨world, base⟩⟩ : (totalSpace A.decoded).obj world) ∈ predicate.obj world then
+      (⟨base, value.val { obj := world, val := base }⟩ : (totalSpace A.decoded).obj world) ∈ predicate.obj world then
       some ⟨PresheafNativeStableRefinement.chosen A predicate,
         PresheafNativeStableRefinement.intro A predicate value satisfies⟩ else none)
 

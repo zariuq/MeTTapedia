@@ -273,7 +273,7 @@ theorem readerInComment_feedToken_outside_of_notOpen
       simp only [ParserState.feedToken, modeEq, commentOpenFalse,
         includeOpen, Bool.false_eq_true, if_false]
       by_cases endToken : token.eqArray "$.".toAscii = true
-      · by_cases tooShort : names.size ≤ 1
+      · by_cases tooShort : names.size < 2
         · simpa [endToken, tooShort, ParserState.mkErrorFromEvidence,
             ParserState.withDB] using outside
         · simp [endToken, tooShort, readerInComment]

@@ -95,7 +95,7 @@ def fibreEquiv (scope : Subfunctor observations) {source : C}
     (supplied : observations.obj (op source)) (valueObject : C)
     (world : C) (argument : world ⟶ source) :
     (GuardedObject.typeMeaning valueObject (predicate scope supplied)).decoded.obj
-      ⟨op world, (objectNameInverse source).app (op world) argument⟩ ≃
+      { obj := op world, val := (objectNameInverse source).app (op world) argument } ≃
         {_value : world ⟶ valueObject |
           observations.map argument.op supplied ∈ scope.obj (op world)} :=
   GuardedObject.fibreEquiv valueObject (predicate scope supplied) (op world)
@@ -105,7 +105,7 @@ theorem inhabited_iff_actual_value_and_scope (scope : Subfunctor observations) {
     (supplied : observations.obj (op source)) (valueObject : C)
     (world : C) (argument : world ⟶ source) :
     Nonempty ((GuardedObject.typeMeaning valueObject (predicate scope supplied)).decoded.obj
-      ⟨op world, (objectNameInverse source).app (op world) argument⟩) ↔
+      { obj := op world, val := (objectNameInverse source).app (op world) argument }) ↔
         ∃ _value : world ⟶ valueObject,
           observations.map argument.op supplied ∈ scope.obj (op world) := by
   constructor

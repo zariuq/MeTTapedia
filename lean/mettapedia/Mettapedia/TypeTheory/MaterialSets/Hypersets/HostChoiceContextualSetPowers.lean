@@ -39,9 +39,11 @@ theorem subset_iff_future_members (point : D) (first second : sets.obj point) :
   constructor
   · intro included target arrow child belongs
     exact (futureMember_iff arrow child second).mp
-      (included ⟨⟨target, arrow⟩, child⟩ ((futureMember_iff arrow child first).mpr belongs))
-  · intro included
-    rintro ⟨⟨target, arrow⟩, child⟩ belongs
+      (included { obj := ⟨target, arrow⟩, val := child } ((futureMember_iff arrow child first).mpr belongs))
+  · intro included arg belongs
+    cases arg
+    rename_i future child
+    obtain ⟨target, arrow⟩ := future
     exact (futureMember_iff arrow child second).mpr
       (included target arrow child ((futureMember_iff arrow child first).mp belongs))
 
@@ -139,7 +141,7 @@ noncomputable def value (code : BoundedCode enumeration) : sets.obj point :=
 
 theorem value_reading (code : BoundedCode enumeration) (future : Future.Objects point)
     (child : sets.obj future.1) :
-    (unfold.app point code.value).val.holds ⟨future, child⟩ ↔
+    (unfold.app point code.value).val.holds { obj := future, val := child } ↔
       ∃ receipt : enumeration.Carrier future,
         enumeration.value future receipt = child ∧ code.holds ⟨future, receipt⟩ := by
   rw [value, unfold_assemble]
@@ -147,17 +149,19 @@ theorem value_reading (code : BoundedCode enumeration) (future : Future.Objects 
 
 theorem value_bounded (code : BoundedCode enumeration) :
     ∀ argument, (unfold.app point code.value).val.holds argument → original.holds argument := by
-  rintro ⟨future, child⟩ available
+  intro argument available
+  cases argument
+  rename_i future child
   obtain ⟨receipt, same, _⟩ := (code.value_reading future child).mp available
   exact (enumeration.covered future child).mpr ⟨receipt, same⟩
 
 def classify (enumeration : Enumeration original) (value : sets.obj point) :
     BoundedCode enumeration where
-  holds receipt := (unfold.app point value).val.holds ⟨receipt.1, enumeration.value receipt.1 receipt.2⟩
+  holds receipt := (unfold.app point value).val.holds { obj := receipt.1, val := enumeration.value receipt.1 receipt.2 }
   closed {first second} move old next same available :=
     (unfold.app point value).val.closed
-      (first := ⟨first, enumeration.value first old⟩)
-      (second := ⟨second, enumeration.value second next⟩) ⟨move, same⟩ available
+      (first := { obj := first, val := enumeration.value first old })
+      (second := { obj := second, val := enumeration.value second next }) (Functor.Elements.homMk move same) available
 
 theorem classify_value (code : BoundedCode enumeration) : classify enumeration code.value = code := by
   apply ext
@@ -176,16 +180,18 @@ theorem value_classify (enumeration : Enumeration original)
   have powers : (classify enumeration value).power = unfold.app point value := by
     apply Subtype.ext
     apply Predicate.ext
-    rintro ⟨future, child⟩
+    intro arg
+    cases arg
+    rename_i future child
     constructor
     · rintro ⟨receipt, same, truth⟩
-      change (unfold.app point value).val.holds ⟨future, enumeration.value future receipt⟩ at truth
-      exact (congrArg (fun child => (unfold.app point value).val.holds ⟨future, child⟩) same) ▸ truth
+      change (unfold.app point value).val.holds { obj := future, val := enumeration.value future receipt } at truth
+      exact (congrArg (fun child => (unfold.app point value).val.holds { obj := future, val := child }) same) ▸ truth
     · intro belongs
-      obtain ⟨receipt, same⟩ := (enumeration.covered future child).mp (included ⟨future, child⟩ belongs)
+      obtain ⟨receipt, same⟩ := (enumeration.covered future child).mp (included { obj := future, val := child } belongs)
       refine ⟨receipt, same, ?_⟩
-      change (unfold.app point value).val.holds ⟨future, enumeration.value future receipt⟩
-      exact (congrArg (fun child => (unfold.app point value).val.holds ⟨future, child⟩) same).symm ▸ belongs
+      change (unfold.app point value).val.holds { obj := future, val := enumeration.value future receipt }
+      exact (congrArg (fun child => (unfold.app point value).val.holds { obj := future, val := child }) same).symm ▸ belongs
   exact (congrArg (assemble.app point) powers).trans (assemble_unfold point value)
 
 theorem value_injective : Function.Injective (value : BoundedCode enumeration → sets.obj point) := by

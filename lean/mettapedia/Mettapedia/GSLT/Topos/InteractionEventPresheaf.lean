@@ -53,7 +53,7 @@ structure CertifiedStep (A : DisplayedFamily (presentation.states (C := C)))
   target : theory.Term
   event : presentation.Enabled source
   endpoint : event.target = target
-  evidence : A.obj ⟨world, target⟩
+  evidence : A.obj { obj := world, val := target }
 
 theorem CertifiedStep.step {A : DisplayedFamily (presentation.states (C := C))}
     {world : Cᵒᵖ} {source : theory.Term}
@@ -65,7 +65,7 @@ theorem CertifiedStep.step {A : DisplayedFamily (presentation.states (C := C))}
 from the native source-indexed sum. -/
 def readCertificate (A : DisplayedFamily (presentation.states (C := C)))
     (world : Cᵒᵖ) (source : theory.Term)
-    (receipt : ((presentation.eventSpan (C := C)).certificates A).obj ⟨world, source⟩) :
+    (receipt : ((presentation.eventSpan (C := C)).certificates A).obj { obj := world, val := source }) :
     presentation.CertifiedStep A world source := by
   rcases receipt with ⟨⟨⟨initial, event⟩, evidence⟩, same⟩
   change initial = source at same
@@ -76,8 +76,8 @@ def readCertificate (A : DisplayedFamily (presentation.states (C := C)))
 witness, independently of event completeness. -/
 theorem certificate_sound (A : DisplayedFamily (presentation.states (C := C)))
     (world : Cᵒᵖ) (source : theory.Term)
-    (receipt : ((presentation.eventSpan (C := C)).certificates A).obj ⟨world, source⟩) :
-    ∃ target : theory.Term, theory.Step source target ∧ Nonempty (A.obj ⟨world, target⟩) := by
+    (receipt : ((presentation.eventSpan (C := C)).certificates A).obj { obj := world, val := source }) :
+    ∃ target : theory.Term, theory.Step source target ∧ Nonempty (A.obj { obj := world, val := target }) := by
   let actual := presentation.readCertificate A world source receipt
   exact ⟨actual.target, actual.step, ⟨actual.evidence⟩⟩
 
@@ -87,8 +87,8 @@ theorem certificate_nonempty_iff
     (complete : presentation.Complete)
     (A : DisplayedFamily (presentation.states (C := C)))
     (world : Cᵒᵖ) (source : theory.Term) :
-    Nonempty (((presentation.eventSpan (C := C)).certificates A).obj ⟨world, source⟩) ↔
-      ∃ target : theory.Term, theory.Step source target ∧ Nonempty (A.obj ⟨world, target⟩) := by
+    Nonempty (((presentation.eventSpan (C := C)).certificates A).obj { obj := world, val := source }) ↔
+      ∃ target : theory.Term, theory.Step source target ∧ Nonempty (A.obj { obj := world, val := target }) := by
   constructor
   · rintro ⟨receipt⟩
     exact presentation.certificate_sound A world source receipt

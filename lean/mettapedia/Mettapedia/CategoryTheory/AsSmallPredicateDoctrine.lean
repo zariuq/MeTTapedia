@@ -66,7 +66,7 @@ def higherOrder (original : HigherOrder.{u,v,p} C) : HigherOrder.{max u v,max u 
     characteristic := fun object predicate => ULift.up (original.generic.characteristic ((down C).obj object) predicate)
     classifies := fun object predicate => original.generic.classifies ((down C).obj object) predicate
     unique := fun object predicate arrow reading =>
-      ULift.ext _ _ (original.generic.unique ((down C).obj object) predicate arrow.down reading) }
+      ULift.ext (original.generic.unique ((down C).obj object) predicate arrow.down reading) }
 
 theorem characteristic_readout (original : HigherOrder.{u,v,p} C) (object : C)
     (predicate : original.Fiber object) :

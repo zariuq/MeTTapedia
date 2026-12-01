@@ -185,7 +185,7 @@ theorem child_row_iff {source target : D} (arrow : source ⟶ target)
     HSet.kpair ((readings coalgebra observes worlds arrows atoms).taggedReading
       (.inr (.child source target arrow))) (value coalgebra observes worlds arrows atoms ⟨target, next⟩) ∈
         value coalgebra observes worlds arrows atoms ⟨source, argument⟩ ↔
-      ∃ matching, (coalgebra.app source argument).val.holds ⟨⟨target, arrow⟩, matching⟩ ∧
+      ∃ matching, (coalgebra.app source argument).val.holds { obj := ⟨target, arrow⟩, val := matching } ∧
         value coalgebra observes worlds arrows atoms ⟨target, next⟩ =
           value coalgebra observes worlds arrows atoms ⟨target, matching⟩ := by
   constructor

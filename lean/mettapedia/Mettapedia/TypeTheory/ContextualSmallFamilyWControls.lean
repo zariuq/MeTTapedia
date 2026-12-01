@@ -45,12 +45,15 @@ def zeroLeaf (point : parameters.Elements) : WAt cyclicSmall growingPositions po
 
 theorem zeroLeaf_natural {first second : parameters.Elements} (step : first ⟶ second) :
     wMap cyclicSmall growingPositions step (zeroLeaf first) = zeroLeaf second := by
-  rcases first with ⟨first, material⟩
-  rcases second with ⟨second, otherMaterial⟩
-  rcases step with ⟨arrow, same⟩
+  cases first
+  rename_i first material
+  cases second
+  rename_i second otherMaterial
+  cases step
+  rename_i arrow same
   change material = otherMaterial at same
   subst otherMaterial
-  let step : parameter first material ⟶ parameter second material := ⟨arrow, rfl⟩
+  let step : parameter first material ⟶ parameter second material := Functor.Elements.homMk arrow rfl
   apply Subtype.ext
   apply eq_of_heq
   refine (wMap_raw cyclicSmall growingPositions step (zeroLeaf (parameter first material))).trans ?_
@@ -78,14 +81,17 @@ theorem zeroLeaf_heq {first second : parameters.Elements} (points : first = seco
 theorem starNode_natural {first second : parameters.Elements} (step : first ⟶ second) (label : cyclicSmall.obj first) :
     ContextualSmallFamilyWPolynomial.pMap cyclicSmall growingPositions (w cyclicSmall growingPositions) step
       (starNode first label) = starNode second (cyclicSmall.map step label) := by
-  rcases first with ⟨first, material⟩
-  rcases second with ⟨second, otherMaterial⟩
-  rcases step with ⟨arrow, same⟩
+  cases first
+  rename_i first material
+  cases second
+  rename_i second otherMaterial
+  cases step
+  rename_i arrow same
   change material = otherMaterial at same
   subst otherMaterial
   let firstPoint := parameter first material
   let secondPoint := parameter second material
-  let step : firstPoint ⟶ secondPoint := ⟨arrow, rfl⟩
+  let step : firstPoint ⟶ secondPoint := Functor.Elements.homMk arrow rfl
   let coneChange := ContextualSmallFamilyUniverse.futurePrefix arrow
   let root := ContextualSmallFamilyUniverse.root second
   let sourceNode := ContextualWPolynomialReindexing.pull coneChange
@@ -112,10 +118,8 @@ noncomputable def oneStar (stage : Nat) : WAt cyclicSmall growingPositions (para
   starValue (parameter stage HSet.quineAtom) (cyclicMember stage)
 
 theorem oneStar_natural {first second : Nat} (arrow : first ⟶ second) :
-    wMap cyclicSmall growingPositions (CategoryOfElements.homMk (F := parameters)
-      (parameter first HSet.quineAtom) (parameter second HSet.quineAtom) arrow rfl) (oneStar first) = oneStar second :=
-  (starValue_natural (CategoryOfElements.homMk (F := parameters)
-    (parameter first HSet.quineAtom) (parameter second HSet.quineAtom) arrow rfl) (cyclicMember first)).trans
+    wMap cyclicSmall growingPositions (Functor.Elements.homMk (F := parameters) (x := (parameter first HSet.quineAtom)) (y := (parameter second HSet.quineAtom)) arrow rfl) (oneStar first) = oneStar second :=
+  (starValue_natural (Functor.Elements.homMk (F := parameters) (x := (parameter first HSet.quineAtom)) (y := (parameter second HSet.quineAtom)) arrow rfl) (cyclicMember first)).trans
     (congrArg (starValue (parameter second HSet.quineAtom)) (Prod.ext (Fin.ext rfl) (Subtype.ext rfl)))
 
 theorem branching_tree_differs_from_leaf (stage : Nat) : oneStar stage ≠ zeroLeaf (parameter stage HSet.quineAtom) := by
@@ -156,8 +160,7 @@ noncomputable def futureBranchNode (bound : Nat) :
       if position.val.val ≤ bound then zeroLeaf (parameter future.1 HSet.quineAtom) else oneStar future.1
     naturality first second _earlier later position := by
       change wMap cyclicSmall growingPositions
-        (CategoryOfElements.homMk (F := parameters) (parameter first.1 HSet.quineAtom)
-          (parameter second.1 HSet.quineAtom) later.1 rfl)
+        (Functor.Elements.homMk (F := parameters) (x := (parameter first.1 HSet.quineAtom)) (y := (parameter second.1 HSet.quineAtom)) later.1 rfl)
         (if position.val.val ≤ bound then zeroLeaf (parameter first.1 HSet.quineAtom) else oneStar first.1) =
           (if position.val.val ≤ bound then zeroLeaf (parameter second.1 HSet.quineAtom) else oneStar second.1)
       by_cases small : position.val.val ≤ bound
@@ -254,14 +257,17 @@ def tagFamily : parameters.Elements ⥤ Type where
 def tagAlgebra : Algebra cyclicSmall growingPositions (target := tagFamily) where
   app _ := TypeCat.ofHom fun node => node.1.2.val
   naturality first second step := by
-    rcases first with ⟨first, material⟩
-    rcases second with ⟨second, otherMaterial⟩
-    rcases step with ⟨arrow, same⟩
+    cases first
+    rename_i first material
+    cases second
+    rename_i second otherMaterial
+    cases step
+    rename_i arrow same
     change material = otherMaterial at same
     subst otherMaterial
     let firstPoint := parameter first material
     let secondPoint := parameter second material
-    let step : firstPoint ⟶ secondPoint := ⟨arrow, rfl⟩
+    let step : firstPoint ⟶ secondPoint := Functor.Elements.homMk arrow rfl
     apply ConcreteCategory.hom_ext
     intro node
     have labels := ContextualWPolynomialReindexing.node_label_heq

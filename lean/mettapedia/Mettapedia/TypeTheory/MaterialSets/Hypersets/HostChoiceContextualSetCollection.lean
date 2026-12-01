@@ -35,7 +35,7 @@ def Total (point : D) (parameter : parameters.obj point) (parent : sets.obj poin
   ∀ (target : D) (arrow : point ⟶ target) (child : sets.obj target),
     Member target child (sets.map arrow parent) →
       ∃ witness : sets.obj target,
-        test.holds ⟨target, (parameters.map arrow parameter, (child, witness))⟩
+        test.holds { obj := target, val := (parameters.map arrow parameter, (child, witness)) }
 
 theorem total_transport {point target : D} (arrow : point ⟶ target)
     {parameter : parameters.obj point} {parent : sets.obj point}
@@ -47,7 +47,7 @@ theorem total_transport {point target : D} (arrow : point ⟶ target)
     ((congrArg (Member later child) parentEq).symm ▸ belongs)
   refine ⟨witness, ?_⟩
   have parameterEq := congrArg (fun map => map parameter) (parameters.map_comp arrow tail)
-  exact (congrArg (fun value => test.holds ⟨later, (value, (child, witness))⟩) parameterEq) ▸ witnessLaw
+  exact (congrArg (fun value => test.holds { obj := later, val := (value, (child, witness)) }) parameterEq) ▸ witnessLaw
 
 def inputs : D ⥤ Type (max v (u+1)) where
   obj point := {value : parameters.obj point × sets.obj point // Total parameters test point value.1 value.2}
@@ -110,10 +110,10 @@ theorem memberProjection_small : ContextualImageFactorization.SmallFibres (membe
 
 def witnesses : D ⥤ Type (max v (u+1)) where
   obj point := {value : (memberDomain parameters test).obj point × sets.obj point //
-    test.holds ⟨point, (value.1.val.1.val.1, (value.1.val.2, value.2))⟩}
+    test.holds { obj := point, val := (value.1.val.1.val.1, (value.1.val.2, value.2)) }}
   map step := TypeCat.ofHom fun value =>
     ⟨((memberDomain parameters test).map step value.val.1, sets.map step value.val.2),
-      test.closed (CategoryOfElements.homMk _ _ step rfl) value.property⟩
+      test.closed (Functor.Elements.homMk step rfl) value.property⟩
   map_id point := by
     apply ConcreteCategory.hom_ext
     intro value
@@ -143,7 +143,7 @@ theorem witnessCover_covered : ContextualCoherentSmallMaps.Cover (witnessCover p
       value.property)
   have parameterId := congrArg (fun map => map value.val.1.val.1) (parameters.map_id point)
   refine ⟨⟨(value, witness), ?_⟩, rfl⟩
-  exact (congrArg (fun parameter => test.holds ⟨point, (parameter, (value.val.2, witness))⟩)
+  exact (congrArg (fun parameter => test.holds { obj := point, val := (parameter, (value.val.2, witness)) })
     parameterId) ▸ law
 
 abbrev collectingParameters := ContextualCollectionGenerators.parameters
@@ -244,7 +244,7 @@ theorem collectingSet_members (point : D) (input : (collectingParameters paramet
   change ((CoveredFuturePowerClassifier.classifier (collectingParameters parameters test) sets
     (rowRelation parameters test)).app point input).val.holds (current sets point child) ↔
       (rowRelation parameters test).predicate.holds
-        ⟨point, ((collectingParameters parameters test).map (𝟙 point) input, child)⟩ at result
+        { obj := point, val := ((collectingParameters parameters test).map (𝟙 point) input, child) } at result
   rw [(collectingParameters parameters test).map_id] at result
   exact (iff_of_eq (congrArg (fun power : Power sets point => power.val.holds (current sets point child)) returns)).trans result
 
@@ -253,7 +253,7 @@ theorem collectingSet_covers (point : D) (input : (collectingParameters paramete
     (belongs : Member point child ((parameterMap parameters test).app point input).val.2) :
     ∃ witness : sets.obj point,
       Member point witness ((collectingSet parameters test).app point input) ∧
-        test.holds ⟨point, (((parameterMap parameters test).app point input).val.1, (child, witness))⟩ := by
+        test.holds { obj := point, val := (((parameterMap parameters test).app point input).val.1, (child, witness)) } := by
   let original : (memberDomain parameters test).obj point :=
     ⟨((parameterMap parameters test).app point input, child), belongs⟩
   let receipt : (ContextualImageFactorization.pullback (memberProjection parameters test)
@@ -267,7 +267,7 @@ theorem collectingSet_covers (point : D) (input : (collectingParameters paramete
   refine ⟨(collectedValue parameters test).app point row,
     (collectingSet_members parameters test point input _).mpr ⟨row, parameterEq, rfl⟩, ?_⟩
   exact (congrArg (fun value : (memberDomain parameters test).obj point =>
-    test.holds ⟨point, (value.val.1.val.1, (value.val.2, (collectedValue parameters test).app point row))⟩)
+    test.holds { obj := point, val := (value.val.1.val.1, (value.val.2, (collectedValue parameters test).app point row)) })
       sourceEq) ▸ ((rowWitness parameters test).app point row).property
 
 theorem collectingSet_contains (point : D) (input : (collectingParameters parameters test).obj point)
@@ -275,7 +275,7 @@ theorem collectingSet_contains (point : D) (input : (collectingParameters parame
     (belongs : Member point witness ((collectingSet parameters test).app point input)) :
     ∃ child : sets.obj point,
       Member point child ((parameterMap parameters test).app point input).val.2 ∧
-        test.holds ⟨point, (((parameterMap parameters test).app point input).val.1, (child, witness))⟩ := by
+        test.holds { obj := point, val := (((parameterMap parameters test).app point input).val.1, (child, witness)) } := by
   obtain ⟨row, parameterEq, valueEq⟩ := (collectingSet_members parameters test point input witness).mp belongs
   let original := (witnessCover parameters test).app point ((rowWitness parameters test).app point row)
   have inputEq : original.val.1 = (parameterMap parameters test).app point input :=
@@ -286,7 +286,7 @@ theorem collectingSet_contains (point : D) (input : (collectingParameters parame
   · exact (congrArg (fun value : (inputs parameters test).obj point =>
       Member point original.val.2 value.val.2) inputEq) ▸ original.property
   · have originalLaw := ((rowWitness parameters test).app point row).property
-    exact (congrArg₂ (fun parameter value => test.holds ⟨point, (parameter, (original.val.2, value))⟩)
+    exact (congrArg₂ (fun parameter value => test.holds { obj := point, val := (parameter, (original.val.2, value)) })
       (congrArg (fun value : (inputs parameters test).obj point => value.val.1) inputEq) valueEq) ▸ originalLaw
 
 theorem collectingSet_strong (point : D) (input : (collectingParameters parameters test).obj point) :
@@ -294,12 +294,12 @@ theorem collectingSet_strong (point : D) (input : (collectingParameters paramete
       Member point child ((parameterMap parameters test).app point input).val.2 →
         ∃ witness : sets.obj point,
           Member point witness ((collectingSet parameters test).app point input) ∧
-            test.holds ⟨point, (((parameterMap parameters test).app point input).val.1, (child, witness))⟩) ∧
+            test.holds { obj := point, val := (((parameterMap parameters test).app point input).val.1, (child, witness)) }) ∧
     (∀ witness : sets.obj point,
       Member point witness ((collectingSet parameters test).app point input) →
         ∃ child : sets.obj point,
           Member point child ((parameterMap parameters test).app point input).val.2 ∧
-            test.holds ⟨point, (((parameterMap parameters test).app point input).val.1, (child, witness))⟩) :=
+            test.holds { obj := point, val := (((parameterMap parameters test).app point input).val.1, (child, witness)) }) :=
   ⟨collectingSet_covers parameters test point input, collectingSet_contains parameters test point input⟩
 
 /-- The chosen covering receipt is eliminated only inside this existential
@@ -310,10 +310,10 @@ theorem internal_strongCollection (point : D) (parameter : parameters.obj point)
       ∀ (target : D) (arrow : point ⟶ target),
         (∀ child : sets.obj target, Member target child (sets.map arrow parent) →
           ∃ witness : sets.obj target, Member target witness (sets.map arrow collection) ∧
-            test.holds ⟨target, (parameters.map arrow parameter, (child, witness))⟩) ∧
+            test.holds { obj := target, val := (parameters.map arrow parameter, (child, witness)) }) ∧
         (∀ witness : sets.obj target, Member target witness (sets.map arrow collection) →
           ∃ child : sets.obj target, Member target child (sets.map arrow parent) ∧
-            test.holds ⟨target, (parameters.map arrow parameter, (child, witness))⟩) := by
+            test.holds { obj := target, val := (parameters.map arrow parameter, (child, witness)) }) := by
   let original : (inputs parameters test).obj point := ⟨(parameter, parent), total⟩
   obtain ⟨input, same⟩ := collectingParameter_cover parameters test point original
   refine ⟨(collectingSet parameters test).app point input, ?_⟩

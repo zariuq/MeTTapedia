@@ -46,8 +46,8 @@ theorem sumTotalMap_value (change : F ⟶ G) (P : Dᵒᵖ ⥤ Type u)
       ((codomainFunctor G P A).obj B))).obj world) :
     (sumTotalMap change P A B).app world receipt =
       (⟨(baseMap change P).app world receipt.1,
-        ⟨(familyMap change P A).app ⟨world, receipt.1⟩ receipt.2.1,
-          (bodyChange change P A B).app ⟨world, ⟨receipt.1, receipt.2.1⟩⟩ receipt.2.2⟩⟩ :
+        ⟨(familyMap change P A).app { obj := world, val := receipt.1 } receipt.2.1,
+          (bodyChange change P A B).app { obj := world, val := ⟨receipt.1, receipt.2.1⟩ } receipt.2.2⟩⟩ :
         (totalSpace (sigmaDisplayed (restrictFamily F P A)
           ((codomainFunctor F P A).obj B))).obj world) := rfl
 
@@ -64,14 +64,14 @@ theorem sumTotalMap_square (change : F ⟶ G) (P : Dᵒᵖ ⥤ Type u)
   apply heq_of_eq
   apply Sigma.ext (by rfl)
   apply heq_of_eq
-  change B.map (bodyElementArrow change P A ⟨world, ⟨receipt.1, receipt.2.1⟩⟩)
+  change B.map (bodyElementArrow change P A { obj := world, val := ⟨receipt.1, receipt.2.1⟩ })
       receipt.2.2 =
     B.map ((DisplayedPresheafIndexedCwfBridge.displayedToTotalElements A).map
       (argumentMap A
-        (elementArrow change P ⟨world, receipt.1⟩) receipt.2.1)) receipt.2.2
+        (elementArrow change P { obj := world, val := receipt.1 }) receipt.2.1)) receipt.2.2
   exact congrArg (fun route => B.map route receipt.2.2)
     (bodyElementArrow_argument change P A
-      (show (G.op ⋙ P).Elements from ⟨world, receipt.1⟩) receipt.2.1)
+      (show (G.op ⋙ P).Elements from { obj := world, val := receipt.1 }) receipt.2.1)
 
 set_option backward.isDefEq.respectTransparency false in
 theorem sumTotalMap_projection (change : F ⟶ G) (P : Dᵒᵖ ⥤ Type u)
@@ -126,7 +126,7 @@ theorem sumTotalMap_naturality (change : F ⟶ G) (P : Dᵒᵖ ⥤ Type u)
   apply Sigma.ext (by rfl)
   apply heq_of_eq
   exact (operation.naturality_apply
-    (bodyElementArrow change P A ⟨world, ⟨receipt.1, receipt.2.1⟩⟩) receipt.2.2).symm
+    (bodyElementArrow change P A { obj := world, val := ⟨receipt.1, receipt.2.1⟩ }) receipt.2.2).symm
 
 /-- A transformation on complete dependent-pair totals, natural in every
 map of the supplied dependent codomain. -/

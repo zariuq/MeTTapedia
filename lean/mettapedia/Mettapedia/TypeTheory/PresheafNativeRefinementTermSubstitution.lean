@@ -101,16 +101,16 @@ theorem forget_substitution (substitution : Q ⟶ P) (A : NativeType P)
 theorem substitutedSatisfaction (substitution : Q ⟶ P) (A : NativeType P)
     (predicate : Subfunctor (totalSpace A.decoded)) (term : A.decoded.sections)
     (satisfies : ∀ world (base : P.obj world),
-      (⟨base, term.val ⟨world, base⟩⟩ : (totalSpace A.decoded).obj world) ∈ predicate.obj world) :
+      (⟨base, term.val { obj := world, val := base }⟩ : (totalSpace A.decoded).obj world) ∈ predicate.obj world) :
     ∀ world (base : Q.obj world),
       (⟨base, (substituteTerm (C := presheafCwf C) (type := A) term substitution).val
-        ⟨world, base⟩⟩ : (totalSpace (A.reindex substitution).decoded).obj world) ∈
+        { obj := world, val := base }⟩ : (totalSpace (A.reindex substitution).decoded).obj world) ∈
         (predicate.preimage (totalReindexMap substitution A.decoded)).obj world := by
   intro world base
   have same := eq_of_heq (NativeLocalTypeOperations.substituteTerm_value A term substitution
-    ⟨world, base⟩)
+    { obj := world, val := base })
   change (⟨substitution.app world base,
-    (substituteTerm (C := presheafCwf C) (type := A) term substitution).val ⟨world, base⟩⟩ :
+    (substituteTerm (C := presheafCwf C) (type := A) term substitution).val { obj := world, val := base }⟩ :
       (totalSpace A.decoded).obj world) ∈ predicate.obj world
   rw [same]
   exact satisfies world (substitution.app world base)
@@ -119,7 +119,7 @@ set_option backward.isDefEq.respectTransparency false in
 theorem introduction_substitution (substitution : Q ⟶ P) (A : NativeType P)
     (predicate : Subfunctor (totalSpace A.decoded)) (term : A.decoded.sections)
     (satisfies : ∀ world (base : P.obj world),
-      (⟨base, term.val ⟨world, base⟩⟩ : (totalSpace A.decoded).obj world) ∈ predicate.obj world) :
+      (⟨base, term.val { obj := world, val := base }⟩ : (totalSpace A.decoded).obj world) ∈ predicate.obj world) :
     substituteChosen substitution A predicate (intro A predicate term satisfies) =
       intro (A.reindex substitution) (predicate.preimage (totalReindexMap substitution A.decoded))
         (substituteTerm (C := presheafCwf C) (type := A) term substitution)

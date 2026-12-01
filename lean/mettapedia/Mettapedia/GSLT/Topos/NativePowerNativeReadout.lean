@@ -40,11 +40,11 @@ sieve is maximal; the complete presentation cast retains the value. -/
 theorem nativeHolds_member (witness : (nativeOmega P).decoded.sections)
     (world : Cᵒᵖ) (parameter : P.obj world) :
     parameter ∈ (nativeHolds witness).obj world ↔
-      witness.val ⟨world, parameter⟩ = (⊤ : Sieve world.unop) := by
+      witness.val { obj := world, val := parameter } = (⊤ : Sieve world.unop) := by
   unfold nativeHolds
   exact (holds_member_iff (nativeTermEquiv P witness) world parameter).trans
     (Iff.of_eq (congrArg (fun sieve : Sieve world.unop => sieve = ⊤)
-      (nativeTermEquiv_value witness (show P.Elements from ⟨world, parameter⟩))))
+      (nativeTermEquiv_value witness (show P.Elements from { obj := world, val := parameter }))))
 
 /-- The native evaluator's returned truth object has the independent
 characteristic-map interpretation, including all complete section values. -/
@@ -53,7 +53,7 @@ theorem nativeHolds_characteristic (witness : (nativeOmega P).decoded.sections) 
       (sectionCharacteristic (nativeTermEquiv P witness)) := by
   ext world parameter
   change parameter ∈ (holds (nativeTermEquiv P witness)).obj world ↔
-    (nativeTermEquiv P witness).val ⟨world, parameter⟩ ∈ (truthPredicate C).obj world
+    (nativeTermEquiv P witness).val { obj := world, val := parameter } ∈ (truthPredicate C).obj world
   exact (holds_member_iff _ world parameter).trans (truth_iff_top _ _).symm
 
 theorem propositionFamilyEq (P : Cᵒᵖ ⥤ Type u) :
@@ -73,10 +73,10 @@ theorem nativeHolds_body (witness : (nativeOmega P).decoded.sections) :
     nativeHolds witness = (truthPredicate C).preimage (parameterName (propositionBody witness)) := by
   ext world parameter
   change parameter ∈ (nativeHolds witness).obj world ↔
-    (propositionBody witness).val ⟨world, parameter⟩ ∈ (truthPredicate C).obj world
+    (propositionBody witness).val { obj := world, val := parameter } ∈ (truthPredicate C).obj world
   exact (nativeHolds_member witness world parameter).trans
     ((Iff.of_eq (congrArg (fun sieve : Sieve world.unop => sieve = ⊤)
-      (propositionBody_value witness (show P.Elements from ⟨world, parameter⟩)))).symm.trans
+      (propositionBody_value witness (show P.Elements from { obj := world, val := parameter })))).symm.trans
         (truth_iff_top _ _).symm)
 
 private theorem inverse_body_cast (domain : DisplayedFamily P)

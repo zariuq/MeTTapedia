@@ -44,7 +44,7 @@ theorem LR.reflexive {bound : Nat} {lower : Nat → Relation}
 theorem LogRel.reflexive {bound : Nat} {Γ : RawContext n} {A : Ty n} {P : Pack n}
     (related : LogRel bound Γ A P) : Reflexive A P := by
   induction bound using Nat.strong_induction_on generalizing n Γ A P with
-  | h bound ih =>
+  | ind bound ih =>
       refine LR.reflexive ?_ related
       intro k less n Δ B Q relatedQ
       exact ih k less ((below_iff less).mp relatedQ)

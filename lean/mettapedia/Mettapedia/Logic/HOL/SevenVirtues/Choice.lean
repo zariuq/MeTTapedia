@@ -511,7 +511,7 @@ theorem permutationModel_not_choice : ¬ permutationModel.models choice := by
   let P : Atom → ULift.{1} Prop := fun a => .up (a ∉ S)
   have hPfix : ∀ π, Fixes S π → act (ι ⇒ .prop) π P = P := by
     intro π hπ
-    refine funext fun (a : Atom) => ULift.ext _ _ (propext ?_)
+    refine funext fun (a : Atom) => ULift.ext (propext ?_)
     change π⁻¹ a ∉ S ↔ a ∉ S
     exact not_congr (fixes_inv_mem hπ a)
   have hPadm : Adm (ι ⇒ .prop) P := by
@@ -650,7 +650,7 @@ theorem permutationModel_description : permutationModel.models (description (Con
   have hadm : Adm ((ι ⇒ .prop) ⇒ ι) descriptionOperator := by
     refine (adm_arr (σ := ι ⇒ .prop) (τ := ι) _).mpr ⟨fun _ _ => trivial, ?_, ?_⟩
     · intro P Q _ _ hPQ
-      have hEq : P = Q := funext fun a => ULift.ext _ _ (propext (hPQ a trivial))
+      have hEq : P = Q := funext fun a => ULift.ext (propext (hPQ a trivial))
       change descriptionOperator P = descriptionOperator Q
       rw [hEq]
     · refine ⟨{⟨0⟩}, fun π hπ => ?_⟩

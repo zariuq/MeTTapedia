@@ -126,7 +126,7 @@ theorem new_receipt_every_stage (stage base : Nat) :
 theorem new_receipt_admitted (stage base : Nat) :
     (underlying.app (world stage)
       (base, stageValue stage 0 (Nat.zero_lt_succ stage) false)).val.holds
-        ⟨⟨world (stage + 1), advance stage⟩, newReceipt stage base⟩ := rfl
+        { obj := ⟨world (stage + 1), advance stage⟩, val := newReceipt stage base } := rfl
 
 theorem whole_indexed_coalgebra_square :
     transition.comp (IndexedCoveredPower.image parameter

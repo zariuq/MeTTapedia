@@ -450,7 +450,7 @@ theorem error_accumulation_of_nonexpansive (δ L E : ℕ → ℝ) (hE0 : E 0 = 0
   intro T
   refine le_trans (error_accumulation δ L E hE0 hL0 hrec T) (Finset.sum_le_sum fun i _ => ?_)
   have hprod : ∏ j ∈ Finset.Ico (i + 1) T, L j ≤ 1 :=
-    Finset.prod_le_one (fun j _ => hL0 j) (fun j _ => hL1 j)
+    Finset.prod_le_one₀ (fun j _ => hL0 j) (fun j _ => hL1 j)
   calc δ i * ∏ j ∈ Finset.Ico (i + 1) T, L j ≤ δ i * 1 :=
         mul_le_mul_of_nonneg_left hprod (hδ i)
     _ = δ i := mul_one _

@@ -84,7 +84,7 @@ abbrev KleisliProbBoolObj : KleisliGiry :=
 /-- Measurability of the finitary-permutation action on binary sequences. -/
 lemma measurable_finSuppPermuteSeq (τ : FinSuppPermNat) :
     Measurable (finSuppPermuteSeq τ) := by
-  refine measurable_pi_lambda _ ?_
+  refine Measurable.of_eval ?_
   intro i
   simpa [finSuppPermuteSeq] using (measurable_pi_apply (a := (τ.1.symm i)))
 
@@ -137,10 +137,9 @@ lemma finSuppPermKleisliHom_comp (τ υ : FinSuppPermNat) :
 /-- Monoid action into endomorphisms of `Bool^ℕ` in `Kleisli(MeasCat.Giry)`. -/
 def finSuppPermKleisliEndMonoidHom :
     FinSuppPermNat →* CategoryTheory.End KleisliBinarySeqObj where
-  toFun := finSuppPermKleisliHom
-  map_one' := finSuppPermKleisliHom_one
-  map_mul' τ υ := by
-    exact (finSuppPermKleisliHom_comp τ υ).symm
+  toFun τ := CategoryTheory.End.of (finSuppPermKleisliHom τ)
+  map_one' := congrArg CategoryTheory.End.of finSuppPermKleisliHom_one
+  map_mul' τ υ := congrArg CategoryTheory.End.of (finSuppPermKleisliHom_comp τ υ).symm
 
 /-- True global finitary-permutation diagram functor in `Kleisli(MeasCat.Giry)`. -/
 def kleisliGiryGlobalDiagramFunctor :
@@ -236,7 +235,7 @@ noncomputable def thetaToPrefix0 : LatentTheta → ThetaBoolPrefix 0 :=
     simpa [ThetaBoolTimeline] using θ
 
 lemma measurable_thetaToPrefix0 : Measurable thetaToPrefix0 := by
-  refine measurable_pi_lambda _ ?_
+  refine Measurable.of_eval ?_
   intro i
   rcases i with ⟨j, hj⟩
   have hj0 : j = 0 := Nat.le_antisymm (Finset.mem_Iic.1 hj) (Nat.zero_le _)
@@ -264,7 +263,7 @@ def dropThetaHead (x : Π n, ThetaBoolTimeline n) : GlobalBinarySeq :=
   fun n => x (n + 1)
 
 lemma measurable_dropThetaHead : Measurable dropThetaHead := by
-  refine measurable_pi_lambda _ ?_
+  refine Measurable.of_eval ?_
   intro n
   exact measurable_pi_apply (a := (n + 1))
 
@@ -285,7 +284,7 @@ def seqPrefixProj (n : ℕ) : GlobalBinarySeq → (Fin n → Bool) :=
 
 lemma measurable_seqPrefixProj (n : ℕ) : Measurable (seqPrefixProj n) := by
   unfold seqPrefixProj
-  exact measurable_pi_lambda _ (fun i => measurable_pi_apply (a := i.1))
+  exact Measurable.of_eval (fun i => measurable_pi_apply (a := i.1))
 
 /-- Drop the latent head coordinate from a `Theta`-augmented prefix of length `n`. -/
 def dropThetaPrefix (n : ℕ) (x : ThetaBoolPrefix n) : Fin n → Bool :=
@@ -295,7 +294,7 @@ def dropThetaPrefix (n : ℕ) (x : ThetaBoolPrefix n) : Fin n → Bool :=
 
 lemma measurable_dropThetaPrefix (n : ℕ) : Measurable (dropThetaPrefix n) := by
   unfold dropThetaPrefix
-  refine measurable_pi_lambda _ ?_
+  refine Measurable.of_eval ?_
   intro i
   have hi : i.1 + 1 ≤ n := Nat.succ_le_of_lt i.2
   exact measurable_pi_apply (a := (⟨i.1 + 1, Finset.mem_Iic.2 hi⟩ : Finset.Iic n))
@@ -1628,7 +1627,7 @@ theorem coordPrefixInvariance_imp_globalFinitarySeqConeCommutes
         μ {ω : GlobalBinarySeq | ∀ i : Fin n, ω (σ i) = xs i} := by
       have hmeas :
           Measurable (fun ω : GlobalBinarySeq => fun i : Fin n => ω (σ i)) :=
-        measurable_pi_lambda _ (fun i => measurable_pi_apply (a := (σ i).1))
+        Measurable.of_eval (fun i => measurable_pi_apply (a := (σ i).1))
       have hpre :
           (fun ω : GlobalBinarySeq => fun i : Fin n => ω (σ i)) ⁻¹'
               ({xs} : Set (Fin n → Bool)) =
@@ -1648,7 +1647,7 @@ theorem coordPrefixInvariance_imp_globalFinitarySeqConeCommutes
         μ {ω : GlobalBinarySeq | ∀ i : Fin n, ω i = xs i} := by
       have hmeas :
           Measurable (fun ω : GlobalBinarySeq => fun i : Fin n => ω i) :=
-        measurable_pi_lambda _ (fun i => measurable_pi_apply (a := i.1))
+        Measurable.of_eval (fun i => measurable_pi_apply (a := i.1))
       have hpre :
           (fun ω : GlobalBinarySeq => fun i : Fin n => ω i) ⁻¹'
               ({xs} : Set (Fin n → Bool)) =
@@ -3300,6 +3299,7 @@ theorem allSourcesKleisli_finiteMass_of_allSourcesKleisli_markovOnly
     simp only [κ_norm_fn]; split
     · exact hglobal θ₀ τ
     · rw [Measure.map_smul, hfiber_perm a τ]
+      exact (measurable_finSuppPermuteSeq τ).aemeasurable
   -- ===== Apply Markov universality =====
   rcases huniv A κ_norm_hom (fun a => hκ_norm_prob a) hκ_norm_comm with
     ⟨m_norm, hm_norm_fac, hm_norm_uniq⟩

@@ -42,9 +42,7 @@ def restrict {source target : Wᵒᵖ ⥤ Type u} (observation : source ⟶ targ
     (supplied : NativeFibre observation world value) :
     NativeFibre observation future (target.map before.op value) :=
   (fibreMeaning (indexed observation)).decoded.map
-    (CategoryOfElements.homMk (F := (objectScope (indexed observation).target).1)
-      ⟨op (worldObject world), argument observation world value⟩
-      ⟨op (worldObject future), argument observation future (target.map before.op value)⟩
+    (Functor.Elements.homMk (F := (objectScope (indexed observation).target).1) (x := { obj := op (worldObject world), val := argument observation world value }) (y := { obj := op (worldObject future), val := argument observation future (target.map before.op value) })
       (worldArrow before).op (argument_restriction observation before value)) supplied
 
 theorem restrict_decode {source target : Wᵒᵖ ⥤ Type u} (observation : source ⟶ target)

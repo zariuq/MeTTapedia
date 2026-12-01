@@ -35,8 +35,8 @@ def elementTransformation (change : F ⟶ G) (P : Dᵒᵖ ⥤ Type u) :
       (baseMap change P).mapElements ⋙ Functor.Elements.precomp F.op P where
   app := elementArrow change P
   naturality _ _ arrow := by
-    apply CategoryOfElements.ext P
-    exact (NatTrans.op change).naturality arrow.val
+    apply Functor.Elements.hom_ext
+    exact (NatTrans.op change).naturality arrow.hom
 
 /-- The supplied argument is changed at its own contextual point. -/
 def argumentRoute (change : F ⟶ G) (P : Dᵒᵖ ⥤ Type u)
@@ -55,11 +55,11 @@ theorem argumentRoute_totalSquare (change : F ⟶ G) (P : Dᵒᵖ ⥤ Type u)
   refine Functor.hext (fun _ => rfl) ?_
   intro first second arrow
   apply heq_of_eq
-  apply CategoryOfElements.ext (totalSpace (restrictFamily F P A))
+  apply Functor.Elements.hom_ext
   erw [displayedToTotalElements_underlying]
-  change arrow.val.val =
+  change arrow.hom.hom =
     ((totalEvidenceMap change P A).mapElements.map
-      ((displayedToTotalElements (restrictFamily G P A)).map arrow)).val
+      ((displayedToTotalElements (restrictFamily G P A)).map arrow)).hom
   erw [displayedToTotalElements_underlying]
 
 theorem bodyChange_target (change : F ⟶ G) (P : Dᵒᵖ ⥤ Type u)
@@ -78,8 +78,8 @@ def bodyElementArrow (change : F ⟶ G) (P : Dᵒᵖ ⥤ Type u)
         Functor.Elements.precomp G.op (totalSpace A)).obj point ⟶
       ((totalEvidenceMap change P A).mapElements ⋙ (totalComparison F P A).hom.mapElements ⋙
         Functor.Elements.precomp F.op (totalSpace A)).obj point :=
-  CategoryOfElements.homMk _ _ ((NatTrans.op change).app point.1)
-    (totalMap_of_base_arrow A (elementArrow change P ⟨point.1, point.2.1⟩) point.2.2)
+  Functor.Elements.homMk ((NatTrans.op change).app point.1)
+    (totalMap_of_base_arrow A (elementArrow change P { obj := point.1, val := point.2.1 }) point.2.2)
 
 set_option backward.isDefEq.respectTransparency false in
 /-- Covariant transport of the complete dependent result witness. -/
@@ -99,17 +99,17 @@ def bodyChange (change : F ⟶ G) (P : Dᵒᵖ ⥤ Type u)
             (B.map (bodyElementArrow change P A first) evidence)
     rw [← B.map_comp_apply, ← B.map_comp_apply]
     apply congrArg (fun route => B.map route evidence)
-    apply CategoryOfElements.ext (totalSpace A)
-    exact (NatTrans.op change).naturality arrow.val
+    apply Functor.Elements.hom_ext
+    exact (NatTrans.op change).naturality arrow.hom
 
 theorem bodyElementArrow_argument (change : F ⟶ G) (P : Dᵒᵖ ⥤ Type u)
     (A : DisplayedFamily P) (point : (G.op ⋙ P).Elements)
     (argument : (restrictFamily G P A).obj point) :
     bodyElementArrow change P A
-        ((displayedToTotalElements (restrictFamily G P A)).obj ⟨point, argument⟩) =
+        ((displayedToTotalElements (restrictFamily G P A)).obj { obj := point, val := argument }) =
       (displayedToTotalElements A).map
         (argumentMap A (elementArrow change P point) argument) := by
-  apply CategoryOfElements.ext (totalSpace A)
+  apply Functor.Elements.hom_ext
   erw [displayedToTotalElements_underlying]
   rfl
 
@@ -119,8 +119,9 @@ theorem argumentBody_target (change : F ⟶ G) (P : Dᵒᵖ ⥤ Type u)
         (displayedToTotalElements (restrictFamily F P A) ⋙ (codomainFunctor F P A).obj B) =
       displayedToTotalElements (restrictFamily G P A) ⋙
         reindexDisplayed (totalEvidenceMap change P A) ((codomainFunctor F P A).obj B) :=
-  congrArg (fun route => route ⋙ (codomainFunctor F P A).obj B)
-    (argumentRoute_totalSquare change P A)
+  (Functor.assoc _ _ _).symm.trans
+    ((congrArg (fun route => route ⋙ (codomainFunctor F P A).obj B)
+      (argumentRoute_totalSquare change P A)).trans (Functor.assoc _ _ _))
 
 set_option backward.isDefEq.respectTransparency false in
 theorem argumentBody_target_app (change : F ⟶ G) (P : Dᵒᵖ ⥤ Type u)
@@ -182,17 +183,17 @@ theorem productArgumentMap_readout (change : F ⟶ G) (P : Dᵒᵖ ⥤ Type u)
       (displayedToTotalElements (restrictFamily G P A) ⋙
         reindexDisplayed (totalEvidenceMap change P A) ((codomainFunctor F P A).obj B)) point =>
       functionValue.app future arrow argument) square
-  change _ = (eqToHom (argumentBody_target change P A B)).app ⟨future, argument⟩
+  change _ = (eqToHom (argumentBody_target change P A B)).app { obj := future, val := argument }
     ((generalPiEvaluation (context := Cat.of (F.op ⋙ P).Elements)
       (restrictFamily F P A)
       (displayedToTotalElements (restrictFamily F P A) ⋙ (codomainFunctor F P A).obj B)).app
-        ((argumentRoute change P A).obj ⟨future, argument⟩)
+        ((argumentRoute change P A).obj { obj := future, val := argument })
           ((piDisplayed (restrictFamily F P A) ((codomainFunctor F P A).obj B)).map
             ((baseMap change P).mapElements.map arrow) function)) at readout
   rw [argumentBody_target_app] at readout
   have evaluation := ConcreteCategory.congr_hom (C := Type u)
     (congrArg (fun operation => operation.app
-      ((argumentRoute change P A).obj ⟨future, argument⟩))
+      ((argumentRoute change P A).obj { obj := future, val := argument }))
       (nativeIso_evaluation (restrictFamily F P A)
         (displayedToTotalElements (restrictFamily F P A) ⋙ (codomainFunctor F P A).obj B)))
       ((piDisplayed (restrictFamily F P A) ((codomainFunctor F P A).obj B)).map
@@ -260,7 +261,7 @@ theorem productArgumentMap_nativeFactorization (change : F ⟶ G) (P : Dᵒᵖ �
       (displayedToTotalElements (restrictFamily G P A) ⋙
         reindexDisplayed (totalEvidenceMap change P A) ((codomainFunctor F P A).obj B)) point =>
       functionValue.app future arrow argument) regroup
-  change _ = (eqToHom (argumentBody_target change P A B)).app ⟨future, argument⟩
+  change _ = (eqToHom (argumentBody_target change P A B)).app { obj := future, val := argument }
     (((((nativeIso (restrictFamily G P A)).hom.app
       (argumentRoute change P A ⋙
         (displayedToTotalElements (restrictFamily F P A) ⋙ (codomainFunctor F P A).obj B))).app
@@ -293,7 +294,7 @@ theorem productBodyMap_readout {Q : Cᵒᵖ ⥤ Type u} (A : DisplayedFamily Q)
     ((((nativeIso A).hom.app (displayedToTotalElements A ⋙ B')).app point
         (((displayedProductFunctor A).map operation).app point function)).app
       future arrow argument) =
-      operation.app ((displayedToTotalElements A).obj ⟨future, argument⟩)
+      operation.app ((displayedToTotalElements A).obj { obj := future, val := argument })
         (((((nativeIso A).hom.app (displayedToTotalElements A ⋙ B)).app point function).app
           future arrow argument)) := by
   have square := ConcreteCategory.congr_hom (C := Type u)
@@ -338,7 +339,7 @@ theorem product_mixed_square (change : F ⟶ G) (P : Dᵒᵖ ⥤ Type u)
   rw [productBodyMap_readout, productComparison_readout,
     productArgumentMap_readout, productComparison_readout]
   change B.map (bodyElementArrow change P A
-      ((displayedToTotalElements (restrictFamily G P A)).obj ⟨future, argument⟩))
+      ((displayedToTotalElements (restrictFamily G P A)).obj { obj := future, val := argument }))
       (((((nativeIso A).hom.app (displayedToTotalElements A ⋙ B)).app
         ((Functor.Elements.precomp G.op P).obj point) function).app
           ((Functor.Elements.precomp G.op P).obj future)

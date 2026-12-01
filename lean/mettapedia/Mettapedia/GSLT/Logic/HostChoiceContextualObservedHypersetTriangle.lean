@@ -58,7 +58,7 @@ theorem setReadout_future {B : D ⥤ Type v}
     (point target : D) (arrow : point ⟶ target) (argument : B.obj point) (child : sets.obj target) :
     FutureMember arrow child ((setReadout operation).app point argument) ↔
       ∃ original : B.obj target, (setReadout operation).app target original = child ∧
-        (operation.app point argument).val.holds ⟨⟨target, arrow⟩, original⟩ :=
+        (operation.app point argument).val.holds { obj := ⟨target, arrow⟩, val := original } :=
   ContextualCoalgebraBisimulation.coalgebra_map_truth operation (setReadout operation)
     unfold (setReadout_square operation) point argument ⟨target, arrow⟩ child
 
@@ -187,10 +187,9 @@ theorem classAtom_stable (atom : Atom) (stable : AtomStable atoms atom)
 def atomicTest (atom : Atom) (stable : AtomStable atoms atom) :
     CoveredFuturePowerClassifier.StablePredicate (CoveredFuturePowerClassifier.product
       (observedClasses source atoms worlds arrows atomCoding) (sets (D := D))) where
-  holds point := classAtom source atoms worlds arrows atomCoding atom ⟨point.1, point.2.1⟩
+  holds point := classAtom source atoms worlds arrows atomCoding atom { obj := point.1, val := point.2.1 }
   closed {first second} step available := classAtom_stable source atoms worlds arrows atomCoding atom stable
-    (CategoryOfElements.homMk (F := observedClasses source atoms worlds arrows atomCoding)
-      ⟨first.1, first.2.1⟩ ⟨second.1, second.2.1⟩ step.1 (congrArg Prod.fst step.2)) available
+    (Functor.Elements.homMk (F := observedClasses source atoms worlds arrows atomCoding) (x := { obj := first.1, val := first.2.1 }) (y := { obj := second.1, val := second.2.1 }) step.1 (congrArg Prod.fst step.2)) available
 
 noncomputable def markerInput : NaturalHom (observedClasses source atoms worlds arrows atomCoding)
     (CoveredFuturePowerClassifier.product (observedClasses source atoms worlds arrows atomCoding) sets) where
@@ -207,7 +206,7 @@ noncomputable def atomicEncoding (atom : Atom) (stable : AtomStable atoms atom) 
 theorem atomicEncoding_truth (atom : Atom) (stable : AtomStable atoms atom)
     (point : D) (receipt : (observedClasses source atoms worlds arrows atomCoding).obj point) :
     Member point (emptySet.val point) ((atomicEncoding source atoms worlds arrows atomCoding atom stable).app point receipt) ↔
-      classAtom source atoms worlds arrows atomCoding atom ⟨point, receipt⟩ := by
+      classAtom source atoms worlds arrows atomCoding atom { obj := point, val := receipt } := by
   refine (member_separation _ (atomicTest source atoms worlds arrows atomCoding atom stable)
     point receipt (singletonSet.app point (emptySet.val point)) (emptySet.val point)).trans ?_
   exact ⟨fun available => available.2,

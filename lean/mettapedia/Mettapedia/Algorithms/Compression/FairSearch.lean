@@ -90,7 +90,7 @@ theorem entry_serviced_within (cost : Node → Nat) (successors : Node → List 
       Valid q → entry ∈ q.pending → ∃ fuel ≤ bound, entry ∈ (run cost successors fuel q).1 := by
     intro bound
     induction bound using Nat.strong_induction_on with
-    | h bound ih =>
+    | ind bound ih =>
         intro q equal valid present
         obtain ⟨selected, remaining, popped⟩ :
             ∃ selected remaining, pop cost q = some (selected, remaining) := by

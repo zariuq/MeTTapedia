@@ -164,10 +164,10 @@ authored step relation modulo the authored equations. -/
 theorem closed_membership_iff_stepModE
     (presentation : UnpositionedPresentation S) (sort : S.Srt)
     (source target : Term S [] sort) :
-    (stepSubfunctor presentation sort).obj
-      (Opposite.op (Syntactic.Ctxt.mk ([] : Ctx S)))
-      (Quotient.mk (eqSetoid presentation.eqs [] sort) source,
-        Quotient.mk (eqSetoid presentation.eqs [] sort) target) ↔
+    (Quotient.mk (eqSetoid presentation.eqs [] sort) source,
+      Quotient.mk (eqSetoid presentation.eqs [] sort) target) ∈
+      (stepSubfunctor presentation sort).obj
+        (Opposite.op (Syntactic.Ctxt.mk ([] : Ctx S))) ↔
       presentation.StepModE source target := by
   exact authored_class_endpoints_iff_stepModE presentation sort source target
 
@@ -177,7 +177,7 @@ theorem no_membership_of_empty_rules
     (empty : presentation.rules = [])
     (X : (Syntactic.Ctxt S)ᵒᵖ) (sort : S.Srt)
     (pair : (pairPresheaf presentation sort).obj X) :
-    ¬ (stepSubfunctor presentation sort).obj X pair := by
+    pair ∉ (stepSubfunctor presentation sort).obj X := by
   rintro ⟨event, _, _⟩
   exact no_presentation_event_of_empty_rules presentation empty X.unop.vars sort
     ⟨event⟩
@@ -189,11 +189,11 @@ open Mettapedia.OSLF.Binding.RhoSchema
 /-- The authored communication belongs to the image-subobject, including
 the parallel equations used to recognize the source order. -/
 theorem source_order_communication_member :
-    (stepSubfunctor rho.toUnpositioned Srt.pr).obj
-      (Opposite.op (Syntactic.Ctxt.mk ([] : Ctx sig)))
-      (Quotient.mk (eqSetoid rho.toUnpositioned.eqs [] Srt.pr)
-          (parT commInput commOutput),
-        Quotient.mk (eqSetoid rho.toUnpositioned.eqs [] Srt.pr) commTarget) :=
+    (Quotient.mk (eqSetoid rho.toUnpositioned.eqs [] Srt.pr)
+        (parT commInput commOutput),
+      Quotient.mk (eqSetoid rho.toUnpositioned.eqs [] Srt.pr) commTarget) ∈
+      (stepSubfunctor rho.toUnpositioned Srt.pr).obj
+        (Opposite.op (Syntactic.Ctxt.mk ([] : Ctx sig))) :=
   (closed_membership_iff_stepModE rho.toUnpositioned Srt.pr
     (parT commInput commOutput) commTarget).mpr
       unpositioned_input_output_communicates

@@ -73,12 +73,16 @@ def witnesses : DisplayedFamily base := CategoryOfElements.π base ⋙ changingC
 their target; successor and reset both send that zero to one. -/
 def contextualTerm : witnesses.sections where
   val point := by
-    rcases point with ⟨⟨world⟩, value⟩
+    cases point; rename_i w value
+    rcases w with ⟨world⟩
     cases world
     · exact (1 : Nat)
     · exact (0 : Nat)
   property := by
-    rintro ⟨⟨first⟩, x⟩ ⟨⟨second⟩, y⟩ ⟨⟨route⟩, follows⟩
+    intro first second arrow
+    cases first; rename_i w1 x; rcases w1 with ⟨first⟩
+    cases second; rename_i w2 y; rcases w2 with ⟨second⟩
+    cases arrow; rename_i r follows; rcases r with ⟨route⟩
     change PUnit at x y
     cases x
     cases y
@@ -88,7 +92,7 @@ def selectZero : Callers ⥤ Worlds := (Functor.const Callers).obj .zero
 def selectOne : Callers ⥤ Worlds := (Functor.const Callers).obj .one
 
 def point (selection : Callers ⥤ Worlds) : (selection.op ⋙ base).Elements :=
-  ⟨Opposite.op (Discrete.mk ()), PUnit.unit⟩
+  (selection.op ⋙ base).elementsMk (Opposite.op (Discrete.mk ())) PUnit.unit
 
 theorem selection_zero_term :
     ((familyMorphism selectZero).mapTerm contextualTerm).val (point selectZero) = (1 : Nat) := rfl
@@ -103,7 +107,7 @@ theorem different_theory_objects_give_different_terms :
   exact Nat.one_ne_zero
 
 def receipt (number : Nat) : (selectZero.op ⋙ totalSpace witnesses).Elements :=
-  ⟨Opposite.op (Discrete.mk ()), ⟨PUnit.unit, number⟩⟩
+  (selectZero.op ⋙ totalSpace witnesses).elementsMk (Opposite.op (Discrete.mk ())) ⟨PUnit.unit, number⟩
 
 /-- The supplied receipt remains intact after theory change and native
 context comprehension. -/

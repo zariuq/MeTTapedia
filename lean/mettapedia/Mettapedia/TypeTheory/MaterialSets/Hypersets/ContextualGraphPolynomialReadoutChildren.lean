@@ -55,7 +55,7 @@ def branchChild (receipt : (total branches).obj point)
 
 def collectionChild (state : states.obj point)
     (child : Child D (value branches labels arguments successor (.collection state))) :
-    Σ branch : branches.obj ⟨point, state⟩, PLift (child.val = .branch ⟨state, branch⟩) := by
+    Σ branch : branches.obj { obj := point, val := state }, PLift (child.val = .branch ⟨state, branch⟩) := by
   rcases child with ⟨node, edge⟩
   cases node with
   | branch receipt =>

@@ -44,18 +44,18 @@ def observationFibreFamily
     (observation : source ⟶ target) :
     DisplayedFamily.{uContext, vContext, uBase, uBase} target where
   obj value :=
-    { candidate : source.obj value.1 //
-      observation.app value.1 candidate = value.2 }
+    { candidate : source.obj value.obj //
+      observation.app value.obj candidate = value.val }
   map {first second} substitution := TypeCat.ofHom fun receipt =>
-    ⟨source.map substitution.val receipt.val, by
+    ⟨source.map substitution.hom receipt.val, by
       calc
-        observation.app second.1 (source.map substitution.val receipt.val) =
-            target.map substitution.val
-              (observation.app first.1 receipt.val) := by
-                have natural := observation.naturality substitution.val
+        observation.app second.obj (source.map substitution.hom receipt.val) =
+            target.map substitution.hom
+              (observation.app first.obj receipt.val) := by
+                have natural := observation.naturality substitution.hom
                 exact congrArg (fun map => map receipt.val) natural
-        _ = target.map substitution.val first.2 := by rw [receipt.property]
-        _ = second.2 := substitution.property⟩
+        _ = target.map substitution.hom first.val := by rw [receipt.property]
+        _ = second.val := substitution.map_val⟩
   map_id value := by
     apply ConcreteCategory.hom_ext
     intro receipt

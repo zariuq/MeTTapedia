@@ -74,10 +74,7 @@ instance prefixFamily_isProbability
     IsProbabilityMeasure (prefixFamily e P n) := by
   classical
   unfold prefixFamily
-  exact Measure.isProbabilityMeasure_map
-    ((MeasurableEquiv.piCongrLeft
-      (fun i : ((Finset.Iic n).map e.toEmbedding) ↦ Bool)
-      (prefixEquiv e n)).symm.measurable.aemeasurable)
+  infer_instance
 
 /-- The reindexed prefix family satisfies the projective compatibility law on
 initial segments of `ℕ`. -/

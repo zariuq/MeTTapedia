@@ -213,8 +213,8 @@ theorem representedFamily_directed
   · cases second <;> trivial
 
 def exactSearchCapabilities : Set SearchCapability :=
-  fun capability =>
-    capability = .exactEvidenceFibre ∨ capability = .certificateFree
+  {capability |
+    capability = .exactEvidenceFibre ∨ capability = .certificateFree}
 
 def completeSearchRequest
     {Source Target : Type u} {relation : ProofRel Source Target}

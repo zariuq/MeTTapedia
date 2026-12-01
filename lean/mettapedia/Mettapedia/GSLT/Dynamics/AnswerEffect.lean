@@ -213,7 +213,7 @@ noncomputable def supportEffect : AnswerEffect.{u} := by
     { Carrier := Finset
       pure := fun value => {value}
       empty := Finset.empty
-      choice := fun first second => Union.union first second
+      choice := fun first second => first ∪ second
       bind := fun answers next => answers.biUnion next
       pure_bind := by
         intros
@@ -273,13 +273,13 @@ theorem support_choice_commutative : supportEffect.ChoiceCommutative := by
   classical
   intro alpha
   change forall first second : Finset alpha,
-    Union.union first second = Union.union second first
+    first ∪ second = second ∪ first
   exact fun first second => Finset.union_comm first second
 
 theorem support_choice_idempotent : supportEffect.ChoiceIdempotent := by
   classical
   intro alpha
-  change forall answers : Finset alpha, Union.union answers answers = answers
+  change forall answers : Finset alpha, answers ∪ answers = answers
   exact Finset.union_idempotent
 
 theorem support_bind_distributes_choice : supportEffect.BindDistributesChoice := by
@@ -288,8 +288,8 @@ theorem support_bind_distributes_choice : supportEffect.BindDistributesChoice :=
   change forall (answers : Finset alpha)
     (first second : alpha -> Finset beta),
     answers.biUnion
-        (fun answer => Union.union (first answer) (second answer)) =
-      Union.union (answers.biUnion first) (answers.biUnion second)
+        (fun answer => first answer ∪ second answer) =
+      answers.biUnion first ∪ answers.biUnion second
   exact fun _ _ _ => Finset.biUnion_union
 
 /-- Ordered list choice is not commutative. -/
@@ -359,7 +359,7 @@ noncomputable def bagToSupport :
         intro alpha first second
         change Multiset alpha at first second
         change (first + second).toFinset =
-          Union.union first.toFinset second.toFinset
+          first.toFinset ∪ second.toFinset
         exact Multiset.toFinset_add first second
       map_bind := by
         intro alpha beta answers next

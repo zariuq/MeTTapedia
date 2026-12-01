@@ -62,18 +62,18 @@ abbrev EvidenceFamily (P : C ⥤ Type w) := P.Elements ⥤ Type w
 
 /-- Support: the predicate holding exactly where evidence exists. -/
 def support (E : EvidenceFamily P) : Subfunctor P where
-  obj U := {x | Nonempty (E.obj ⟨U, x⟩)}
+  obj U := {x | Nonempty (E.obj (P.elementsMk U x))}
   map {U V} i := by
     rintro x ⟨evidence⟩
-    exact ⟨E.map (CategoryOfElements.homMk _ _ i rfl) evidence⟩
+    exact ⟨E.map (Functor.Elements.homMk i rfl) evidence⟩
 
 @[simp] theorem mem_support (E : EvidenceFamily P) (U : C) (x : P.obj U) :
-    x ∈ (support E).obj U ↔ Nonempty (E.obj ⟨U, x⟩) := Iff.rfl
+    x ∈ (support E).obj U ↔ Nonempty (E.obj (P.elementsMk U x)) := Iff.rfl
 
 /-- A fibrewise map of evidence families gives an
 entailment of supports. -/
 theorem support_mono {E E' : EvidenceFamily P}
-    (f : ∀ (U : C) (x : P.obj U), E.obj ⟨U, x⟩ → E'.obj ⟨U, x⟩) :
+    (f : ∀ (U : C) (x : P.obj U), E.obj (P.elementsMk U x) → E'.obj (P.elementsMk U x)) :
     support E ≤ support E' := by
   rintro U x ⟨evidence⟩
   exact ⟨f U x evidence⟩
@@ -81,7 +81,7 @@ theorem support_mono {E E' : EvidenceFamily P}
 /-- A natural transformation of coherent families entails their supports. -/
 theorem support_map {E E' : EvidenceFamily P} (f : E ⟶ E') :
     support E ≤ support E' :=
-  support_mono (fun U x => f.app ⟨U, x⟩)
+  support_mono (fun U x => f.app (P.elementsMk U x))
 
 /-- Support is unchanged by a natural isomorphism of evidence families. -/
 theorem support_iso {E E' : EvidenceFamily P} (f : E ≅ E') :
@@ -99,9 +99,9 @@ theorem support_reindex {Q : C ⥤ Type w} (f : P ⟶ Q)
 /-- The canonical proof-irrelevant family of a predicate: its evidence is the
 proposition that the section satisfies it. -/
 def trivialFamily (φ : Subfunctor P) : EvidenceFamily P where
-  obj value := ULift.{w, 0} (PLift (value.2 ∈ φ.obj value.1))
+  obj value := ULift.{w, 0} (PLift (value.val ∈ φ.obj value.obj))
   map {source target} i := TypeCat.ofHom fun e =>
-    ULift.up (PLift.up (i.property ▸ φ.map i.val e.down.down))
+    ULift.up (PLift.up (i.map_val ▸ φ.map i.hom e.down.down))
   map_id _ := by ext; rfl
   map_comp _ _ := by ext; rfl
 
@@ -118,7 +118,7 @@ theorem support_trivialFamily (φ : Subfunctor P) :
 
 /-- The canonical section lands in proof-irrelevant families. -/
 theorem trivialFamily_subsingleton (φ : Subfunctor P) (U : C) (x : P.obj U)
-    (e e' : (trivialFamily φ).obj ⟨U, x⟩) : e = e' := by
+    (e e' : (trivialFamily φ).obj (P.elementsMk U x)) : e = e' := by
   obtain ⟨⟨_⟩⟩ := e
   obtain ⟨⟨_⟩⟩ := e'
   rfl
@@ -128,7 +128,7 @@ proof-irrelevant family. The input evidence is used only for inhabitation. -/
 def mapToTrivialFamily (E : EvidenceFamily P) (φ : Subfunctor P)
     (held : support E ≤ φ) : E ⟶ trivialFamily φ where
   app value := TypeCat.ofHom fun evidence =>
-    ⟨⟨held value.1 ⟨evidence⟩⟩⟩
+    ⟨⟨held value.obj ⟨evidence⟩⟩⟩
   naturality := by intro source target arrow; ext; rfl
 
 /-- Support has the reflection universal property: natural maps into a
@@ -137,7 +137,7 @@ def supportHomEquiv (E : EvidenceFamily P) (φ : Subfunctor P) :
     (E ⟶ trivialFamily φ) ≃ (support E ≤ φ) where
   toFun f := by
     rintro U x ⟨evidence⟩
-    exact (f.app ⟨U, x⟩ evidence).down.down
+    exact (f.app (P.elementsMk U x) evidence).down.down
   invFun := mapToTrivialFamily E φ
   left_inv f := by ext; rfl
   right_inv _ := rfl
@@ -162,9 +162,9 @@ theorem support_pairEvidence : support (pairEvidence P) = ⊤ := by
 support, one with a single witness everywhere and one with two. -/
 theorem support_forgets_multiplicity :
     support (pointEvidence P) = support (pairEvidence P) ∧
-      (∀ (U : C) (x : P.obj U) (e e' : (pointEvidence P).obj ⟨U, x⟩), e = e') ∧
+      (∀ (U : C) (x : P.obj U) (e e' : (pointEvidence P).obj (P.elementsMk U x)), e = e') ∧
       (∀ (U : C) (x : P.obj U),
-        ∃ e e' : (pairEvidence P).obj ⟨U, x⟩, e ≠ e') := by
+        ∃ e e' : (pairEvidence P).obj (P.elementsMk U x), e ≠ e') := by
   refine ⟨by rw [support_pointEvidence, support_pairEvidence], ?_, ?_⟩
   · intro _ _ e e'
     rfl

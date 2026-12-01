@@ -49,14 +49,27 @@ private theorem output_support {actual : DeclName} {entry : Entry Tower.Head}
     some entry at known
   rw [Option.map_map] at known
   have original := mapped_entry_support (entries := NativeNaturalVectorFamilies.declarations) known
-  have selected : actual ∈ NativeNaturalVectorFamilies.declarations.map
-      (fun row => OriginalInputUniverses.names row.1) := by
-    obtain ⟨row, present, same⟩ := List.mem_map.mp original
-    apply List.mem_map.mpr
-    refine ⟨row, present, ?_⟩
-    rw [same]
-    exact OriginalInputUniverses.names.apply_symm_apply actual
-  exact covered_name (names := NativeNaturalVectorFamilies.declarations.map (fun row => OriginalInputUniverses.names row.1)) (by decide +kernel) selected
+  have hcases : OriginalInputUniverses.names.symm actual = natName ∨
+      OriginalInputUniverses.names.symm actual = zeroName ∨
+      OriginalInputUniverses.names.symm actual = succName ∨
+      OriginalInputUniverses.names.symm actual = natEliminateName ∨
+      OriginalInputUniverses.names.symm actual = vecName ∨
+      OriginalInputUniverses.names.symm actual = vnilName ∨
+      OriginalInputUniverses.names.symm actual = vconsName ∨
+      OriginalInputUniverses.names.symm actual = vecEliminateName := by
+    simpa [NativeNaturalVectorFamilies.declarations] using original
+  have happly : ∀ x, OriginalInputUniverses.names.symm actual = x →
+      actual = OriginalInputUniverses.names x := fun x hx => by
+    rw [← hx, OriginalInputUniverses.names.apply_symm_apply]
+  rcases hcases with h | h | h | h | h | h | h | h
+  · rw [happly _ h]; exact by simp [PrimitiveBase.primitiveNames, OriginalInputUniverses.names, Equiv.swap_apply_def, natName, vecName, vnilName, vconsName, vecEliminateName]
+  · rw [happly _ h]; exact by simp [PrimitiveBase.primitiveNames, OriginalInputUniverses.names, Equiv.swap_apply_def, zeroName, vecName, vnilName, vconsName, vecEliminateName]
+  · rw [happly _ h]; exact by simp [PrimitiveBase.primitiveNames, OriginalInputUniverses.names, Equiv.swap_apply_def, succName, vecName, vnilName, vconsName, vecEliminateName]
+  · rw [happly _ h]; exact by simp [PrimitiveBase.primitiveNames, OriginalInputUniverses.names, Equiv.swap_apply_def, natEliminateName, vecName, vnilName, vconsName, vecEliminateName]
+  · rw [happly _ h]; simp [PrimitiveBase.primitiveNames]
+  · rw [happly _ h]; simp [PrimitiveBase.primitiveNames]
+  · rw [happly _ h]; simp [PrimitiveBase.primitiveNames]
+  · rw [happly _ h]; simp [PrimitiveBase.primitiveNames]
 
 private theorem identity_support {actual : DeclName} {entry : Entry Tower.Head}
     (known : NativeVectorIdentityComparison.identitySignature.entries actual = some entry) :

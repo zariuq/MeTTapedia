@@ -26,7 +26,7 @@ structure FiniteViewSystem where
     (earlierMiddle : earlier ≤ middle) (middleLater : middle ≤ later)
     (view : View later),
     restrict earlierMiddle (restrict middleLater view) =
-      restrict (earlierMiddle.trans middleLater) view
+      restrict (Nat.le_trans earlierMiddle middleLater) view
 
 namespace FiniteViewSystem
 
@@ -134,7 +134,7 @@ end BehaviorObservation
 /-- The inverse system of finite label sequences. -/
 def streamPrefixSystem (Label : Type uLabel) : FiniteViewSystem.{uLabel} where
   View depth := Fin depth → Label
-  restrict bounded view index := view ⟨index.val, lt_of_lt_of_le index.isLt bounded⟩
+  restrict bounded view index := view ⟨index.val, Nat.lt_of_lt_of_le index.isLt bounded⟩
   restrict_refl _ _ := rfl
   restrict_trans _ _ _ := rfl
 

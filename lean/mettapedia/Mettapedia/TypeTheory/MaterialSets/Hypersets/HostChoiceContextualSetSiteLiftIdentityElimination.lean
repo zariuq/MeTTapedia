@@ -49,14 +49,14 @@ noncomputable def upperIdentityFunctor : (lowerContext parent).Elements ⥤ (upp
 
 theorem identity_roundtrip_point (point : (upperContext parent).Elements) :
     (upperIdentityFunctor parent).obj ((lowerIdentityFunctor parent).obj point) = point :=
-  Sigma.ext rfl (heq_of_eq
-    (congrArg (fun operation => operation.app point.1 point.2) (context_down_up parent)))
+  congrArg (fun v => ({ obj := point.1, val := v } : (upperContext parent).Elements))
+    (congrArg (fun operation => operation.app point.1 point.2) (context_down_up parent))
 
 theorem lower_roundtrip_point (point : (lowerContext parent).Elements) :
     (lowerIdentityFunctor parent).obj ((upperIdentityFunctor parent).obj point) = point :=
-  Sigma.ext rfl (heq_of_eq
+  congrArg (fun v => ({ obj := point.1, val := v } : (lowerContext parent).Elements))
     (congrArg (fun operation => operation.app (PresheafSiteLift.Site.upFunctor.obj point.1) point.2)
-      (context_up_down parent)))
+      (context_up_down parent))
 
 noncomputable def upperComprehensionFunctor :
     (HostChoiceContextualHypersetFamilyClosure.comprehension parent).Elements ⥤
@@ -70,9 +70,8 @@ theorem readLeft_roundtrip_point (point : (upperContext parent).Elements) :
         ((ContextualSmallFamilyUniverse.elementMap (ContextualSmallFamilyIdentity.readLeft (lowerDomain parent))).obj
           ((lowerIdentityFunctor parent).obj point)) =
       (ContextualSmallFamilyUniverse.elementMap (ContextualSmallFamilyIdentity.readLeft (upperDomain parent))).obj point := by
-  refine Sigma.ext rfl ?_
-  exact heq_of_eq (Sigma.ext rfl
-    (heq_of_eq (member_up_down parent ⟨point.1, point.2.1.1.1⟩ point.2.1.1.2)))
+  exact congrArg (fun v => ({ obj := point.1, val := v } : (ContextualSmallFamilyUniverse.total (upperDomain parent)).Elements))
+    (Sigma.ext rfl (heq_of_eq (member_up_down parent { obj := point.1, val := point.2.1.1.1 } point.2.1.1.2)))
 
 variable (motive : (upperContext parent).Elements ⥤ Type h)
 

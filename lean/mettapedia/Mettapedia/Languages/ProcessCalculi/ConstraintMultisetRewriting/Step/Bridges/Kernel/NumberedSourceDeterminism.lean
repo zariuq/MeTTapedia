@@ -44,7 +44,7 @@ theorem type_unique (symbols : ExportCodec.Symbols) (rows : Nat → Option Json)
     (index : Nat) (first second : Ty)
     (firstRead : TypeAt symbols rows index first) (secondRead : TypeAt symbols rows index second) : first = second := by
   induction index using Nat.strong_induction_on generalizing first second with
-  | h index ih =>
+  | ind index ih =>
       cases firstRead with
       | «variable» atRow parsed =>
           cases secondRead with
@@ -72,7 +72,7 @@ theorem term_unique (symbols : ExportCodec.Symbols) (types terms : Nat → Optio
     (firstRead : TermAt symbols types terms index first)
     (secondRead : TermAt symbols types terms index second) : first = second := by
   induction index using Nat.strong_induction_on generalizing first second with
-  | h index ih =>
+  | ind index ih =>
       cases firstRead with
       | «variable» atRow parsed typed =>
           cases secondRead with

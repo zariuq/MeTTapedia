@@ -55,7 +55,7 @@ set_option backward.isDefEq.respectTransparency false in
 theorem tuplePack_value (sourceTuple : P ⟶ ObjectInterpretation.context D n)
     (body : DisplayedFamily.{u,u,u,u} (ObjectInterpretation.context D (n + 1)))
     (world : Cᵒᵖ) (base : P.obj world) (argument : D.obj world)
-    (witness : body.obj ⟨world, ⟨sourceTuple.app world base, argument⟩⟩) :
+    (witness : body.obj ((ObjectInterpretation.context D (n + 1)).elementsMk world ⟨sourceTuple.app world base, argument⟩)) :
     (tuplePairIso D sourceTuple body).inv.app world ⟨⟨base, argument⟩, witness⟩ =
       ⟨base, ⟨argument, witness⟩⟩ := by
   exact eq_of_heq (totalCast_value _ _ (tupleSigmaComparison D sourceTuple body).symm
@@ -97,7 +97,7 @@ theorem tuplePack_square (change : P ⟶ Q)
     (reindexDisplayed (objectTuple D (change ≫ targetTuple)) body)
     (reindexDisplayed (objectTuple D targetTuple) body)
     (tupleBodyComparison D change (change ≫ targetTuple) targetTuple rfl body)
-    ⟨world, ⟨base, argument⟩⟩ witness
+    ((totalSpace (ObjectInterpretation.objectFamily D P)).elementsMk world ⟨base, argument⟩) witness
   change (liftAlong change _ _ (tupleSumComparison D change (change ≫ targetTuple) targetTuple rfl body)).app world
       ((tuplePairIso D (change ≫ targetTuple) body).inv.app world ⟨⟨base, argument⟩, witness⟩) =
     (tuplePairIso D targetTuple body).inv.app world

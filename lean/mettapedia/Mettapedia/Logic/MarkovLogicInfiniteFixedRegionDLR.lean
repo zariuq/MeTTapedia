@@ -1303,7 +1303,7 @@ theorem MarginalClusterPoint.tendsto_lintegral_stageMarginal
         ∑ x, g x * limitMarginal μ J ({x} : Set (LocalAssignment Atom J)) := by
     simpa using (MeasureTheory.lintegral_fintype (μ := limitMarginal μ J) g)
   rw [hleft, hright]
-  refine tendsto_finset_sum (s := Finset.univ)
+  refine tendsto_finsetSum (s := Finset.univ)
     (f := fun x n => g x * stageMarginal E M ξ n J ({x} : Set (LocalAssignment Atom J)))
     (a := fun x => g x * limitMarginal μ J ({x} : Set (LocalAssignment Atom J))) ?_
   intro x hx

@@ -108,8 +108,6 @@ theorem concrete_readouts :
   norm_num [readout, source, target, a, b, c, mul, add, PolynomialReadoutCalculus.read, app, polynomial,
     PolynomialObservations.observe, MvPolynomial.eval₂_rename,
     WorldModel.extract, base, state]
-  simp only [String.reduceEq, ↓reduceIte, Matrix.cons_val]
-  norm_num
 
 def invalidIdempotence : RawOpenProof := .node ⟨⟨"product-idempotent"⟩, [a]⟩ []
 

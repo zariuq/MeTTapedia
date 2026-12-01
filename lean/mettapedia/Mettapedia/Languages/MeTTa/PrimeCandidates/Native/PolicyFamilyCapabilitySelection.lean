@@ -174,10 +174,10 @@ capability-request interface used by every native selector. -/
 def toCapabilityRequest
     (request : PolicyCapabilityRequest catalog nativeRequest) :
     (policyAugmentedFamily base catalog).CapabilityRequest where
-  required := fun capability =>
+  required := {capability |
     match capability with
     | .inl native => native ∈ nativeRequest.required
-    | .inr policy => policy ∈ request.requiredPolicies
+    | .inr policy => policy ∈ request.requiredPolicies}
   candidates := request.candidates
   candidates_exact := by
     intro candidate
@@ -317,7 +317,7 @@ def catalog : PolicyReadoutCatalog Choice (Bool × Bool) policies where
 one realization that can execute it. -/
 def leftRequest :
     PolicyCapabilityRequest catalog NoGreatestCanary.neutralRequest where
-  requiredPolicies := fun policy => policy = Axis.left
+  requiredPolicies := {policy | policy = Axis.left}
   candidates := {NoGreatestCanary.Choice.left}
   candidates_exact := by
     intro candidate

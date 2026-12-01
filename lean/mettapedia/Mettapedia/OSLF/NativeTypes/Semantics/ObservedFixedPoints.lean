@@ -31,7 +31,7 @@ variable {X : Type u} {Y : Type v}
 
 /-- The body of `μ P. goal ∨ ◇ P`. -/
 def reachOperator (span : ReductionSpan X) (goal : Set X) : Set X →o Set X where
-  toFun candidate := {state | goal state ∨ derivedDiamond span candidate state}
+  toFun candidate := {state | state ∈ goal ∨ derivedDiamond span (· ∈ candidate) state}
   monotone' := by
     intro first second below state holds
     rcases holds with done | ⟨event, starts, later⟩
@@ -41,7 +41,7 @@ def reachOperator (span : ReductionSpan X) (goal : Set X) : Set X →o Set X whe
 /-- The body of `ν P. safe ∧ □ P`, using OSLF's incoming universal.
 This is a property of the past, not universal outgoing safety. -/
 def pastOperator (span : ReductionSpan X) (safe : Set X) : Set X →o Set X where
-  toFun candidate := {state | safe state ∧ derivedBox span candidate state}
+  toFun candidate := {state | state ∈ safe ∧ derivedBox span (· ∈ candidate) state}
   monotone' := by
     intro first second below state holds
     exact ⟨holds.1, fun event ends => below (holds.2 event ends)⟩
@@ -50,23 +50,35 @@ def pull (observe : X → Y) : Set Y →o Set X where
   toFun predicate := observe ⁻¹' predicate
   monotone' := by intro first second below state holds; exact below holds
 
+private def uiSet (observe : X → Y) : Set X →o Set Y where
+  toFun predicate := {y | ui observe (· ∈ predicate) y}
+  monotone' _ _ h y hy := (pb_ui_adj observe).monotone_u (fun _ hx => h hx) y hy
+
+private def diSet (observe : X → Y) : Set X →o Set Y where
+  toFun predicate := {y | di observe (· ∈ predicate) y}
+  monotone' _ _ h y hy := (di_pb_adj observe).monotone_l (fun _ hx => h hx) y hy
+
 /-- Reuse the existing native fixed-point transport with both adjoints of
 predicate substitution. Operators remain independently supplied. -/
 theorem least_preimage (observe : X → Y) (observed : Set Y →o Set Y)
     (source : Set X →o Set X)
     (commutes : ∀ candidate, observe ⁻¹' observed candidate = source (observe ⁻¹' candidate)) :
     observe ⁻¹' observed.lfp = source.lfp := by
+  have hadj : GaloisConnection (pull observe) (uiSet observe) :=
+    fun p q => pb_ui_adj observe (· ∈ p) (· ∈ q)
   simpa only [leastEncoding_eq_meaning, leastMeaning, pull, OrderHom.coe_mk] using
-    least_substitution observed source (pull observe) (ui observe)
-      (pb_ui_adj observe) commutes
+    least_substitution observed source (pull observe) (uiSet observe)
+      hadj commutes
 
 theorem greatest_preimage (observe : X → Y) (observed : Set Y →o Set Y)
     (source : Set X →o Set X)
     (commutes : ∀ candidate, observe ⁻¹' observed candidate = source (observe ⁻¹' candidate)) :
     observe ⁻¹' observed.gfp = source.gfp := by
+  have hadj : GaloisConnection (diSet observe) (pull observe) :=
+    fun p q => di_pb_adj observe (· ∈ p) (· ∈ q)
   simpa only [greatestEncoding_eq_meaning, greatestMeaning, pull, OrderHom.coe_mk] using
-    greatest_substitution observed source (pull observe) (di observe)
-      (di_pb_adj observe) commutes
+    greatest_substitution observed source (pull observe) (diSet observe)
+      hadj commutes
 
 variable {A : ReductionSpan.{u, e} X} {B : ReductionSpan.{v, f} Y}
 
@@ -75,14 +87,14 @@ theorem reach_commutes (observation : SpanMap A B) (coverage : observation.Sourc
     observation.states ⁻¹' reachOperator B goal candidate =
       reachOperator A (observation.states ⁻¹' goal) (observation.states ⁻¹' candidate) := by
   ext state
-  exact or_congr Iff.rfl (observation.diamond_pullback coverage candidate state)
+  exact or_congr Iff.rfl (observation.diamond_pullback coverage (· ∈ candidate) state)
 
 theorem past_commutes (observation : SpanMap A B) (coverage : observation.TargetLifts)
     (safe candidate : Set Y) :
     observation.states ⁻¹' pastOperator B safe candidate =
       pastOperator A (observation.states ⁻¹' safe) (observation.states ⁻¹' candidate) := by
   ext state
-  exact and_congr Iff.rfl (observation.box_pullback coverage candidate state)
+  exact and_congr Iff.rfl (observation.box_pullback coverage (· ∈ candidate) state)
 
 theorem reach_lfp (observation : SpanMap A B) (coverage : observation.SourceLifts)
     (goal : Set Y) :
@@ -103,7 +115,8 @@ variable (readings : LabelReadings M) (occurrences : ActionOccurrences M)
 
 private theorem action_diamond (complete : ActionsPresentSteps (M := M))
     (predicate : Set S.Term) (source : S.Term) :
-    derivedDiamond occurrences.sourceSpan predicate source ↔ gsltDiamond S predicate source := by
+    derivedDiamond occurrences.sourceSpan (· ∈ predicate) source ↔
+      gsltDiamond S (· ∈ predicate) source := by
   rw [gsltDiamond_spec]
   constructor
   · rintro ⟨event, starts, holds⟩
@@ -111,13 +124,14 @@ private theorem action_diamond (complete : ActionsPresentSteps (M := M))
   · rintro ⟨target, step, holds⟩
     obtain ⟨event, starts, ends⟩ := (actionSpan_step_iff occurrences complete _ _).mpr step
     refine ⟨event, starts, ?_⟩
-    change predicate (occurrences.sourceSpan.target event)
+    change occurrences.sourceSpan.target event ∈ predicate
     rw [ends]
     exact holds
 
 private theorem action_box (complete : ActionsPresentSteps (M := M))
     (predicate : Set S.Term) (target : S.Term) :
-    derivedBox occurrences.sourceSpan predicate target ↔ gsltBox S predicate target := by
+    derivedBox occurrences.sourceSpan (· ∈ predicate) target ↔
+      gsltBox S (· ∈ predicate) target := by
   rw [gsltBox_spec]
   constructor
   · intro holds source step
@@ -162,12 +176,12 @@ the existing equation-invariant predicate construction. -/
 noncomputable def materialReachType (goal : Set (MaterialState readings)) : GSLTNativeType S where
   sort := ()
   pred := pullNative readings
-    (reachOperator (ObservedFamilyEnclosure.Events.memberSpan readings occurrences) goal).lfp
+    (· ∈ (reachOperator (ObservedFamilyEnclosure.Events.memberSpan readings occurrences) goal).lfp)
 
 noncomputable def materialPastType (safe : Set (MaterialState readings)) : GSLTNativeType S where
   sort := ()
   pred := pullNative readings
-    (pastOperator (ObservedFamilyEnclosure.Events.memberSpan readings occurrences) safe).gfp
+    (· ∈ (pastOperator (ObservedFamilyEnclosure.Events.memberSpan readings occurrences) safe).gfp)
 
 theorem materialReachType_source (faithful : readings.Faithful)
     (complete : ActionsPresentSteps (M := M)) (goal : Set (MaterialState readings))

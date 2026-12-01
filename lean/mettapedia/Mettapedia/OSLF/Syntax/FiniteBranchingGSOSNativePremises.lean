@@ -50,11 +50,11 @@ variable (steps : worlds ⟶ worlds ⋙ behaviourFunctor S Actions)
 abbrev law : Law S Actions := Presentation.toLaw authored.readout
 
 def arguments (world : Cᵒᵖ) {sort : S.Srt} {operator : S.Operator sort}
-    (given : (children worlds operator).obj world) :
+    («given» : (children worlds operator).obj world) :
     S.Arguments ((sourceBehaviourFunctor S Actions).obj
       (S.polynomial.Free (worlds.obj world))) operator :=
-  fun position => (given position,
-    Operational.coalgebra (law authored) (steps.app world) PUnit.unit _ (given position))
+  fun position => («given» position,
+    Operational.coalgebra (law authored) (steps.app world) PUnit.unit _ («given» position))
 
 def childProjection {sort : S.Srt} (operator : S.Operator sort)
     (position : S.Position operator) : children worlds operator ⟶ terms worlds (S.argument operator position) where
@@ -196,20 +196,20 @@ end Firing
 matching successor; no existentially selected representative is substituted. -/
 def introduce (PremiseOrigins : Type u) (world : Cᵒᵖ)
     {sort : S.Srt} {operator : S.Operator sort} {action : Actions sort}
-    (given : (children worlds operator).obj world)
-    (firing : authored.Firing operator (arguments authored worlds steps world given) action)
+    («given» : (children worlds operator).obj world)
+    (firing : authored.Firing operator (arguments authored worlds steps world «given») action)
     (origins : (authored.rule sort operator action firing.origin).pattern.Occurrence → PremiseOrigins) :
     Firing authored worlds steps PremiseOrigins world operator action where
   origin := firing.origin
-  children := given
+  children := «given»
   positive occurrence :=
     { origin := origins occurrence
-      source := given ((authored.rule sort operator action firing.origin).pattern.address occurrence).1
+      source := «given» ((authored.rule sort operator action firing.origin).pattern.address occurrence).1
       target := firing.input.derivatives occurrence
       valid := firing.matching.2.1 occurrence }
   positive_source _ := rfl
   negative address member :=
-    (noAction_iff_empty (law authored) worlds steps _ address.2 world (given address.1)).mpr
+    (noAction_iff_empty (law authored) worlds steps _ address.2 world («given» address.1)).mpr
       (firing.matching.2.2 address member)
 
 theorem introduce_input (PremiseOrigins : Type u) (world : Cᵒᵖ)

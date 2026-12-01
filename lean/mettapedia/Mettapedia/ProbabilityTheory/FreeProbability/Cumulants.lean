@@ -35,7 +35,7 @@ instance : CoeFun (AlgebraicState R A) (fun _ => A → R) := ⟨fun φ => φ.toL
 @[simp] theorem AlgebraicState.apply_one (φ : AlgebraicState R A) : φ 1 = 1 := φ.map_one
 
 /-- Ordered word moment as a multilinear map, also for a noncommutative algebra. -/
-def wordMoment (φ : AlgebraicState R A) (n : ℕ) : MultilinearMap R (fun _ : Fin n => A) R :=
+def wordMoment (φ : AlgebraicState R A) (n : ℕ) : (Fin n → A) →ₘₗ[R] R :=
   φ.toLinearMap.compMultilinearMap (MultilinearMap.mkPiAlgebraFin R n A)
 
 @[simp] theorem wordMoment_apply (φ : AlgebraicState R A) {n : ℕ} (a : Fin n → A) :
@@ -43,19 +43,19 @@ def wordMoment (φ : AlgebraicState R A) (n : ℕ) : MultilinearMap R (fun _ : F
 
 /-- Ordered restrictions of a word are fed to one map per block. -/
 def partitionMultilinear {n : ℕ} (P : Partition n)
-    (k : (B : P.parts) → MultilinearMap R (fun _ : Fin B.val.card => A) R) :
-    MultilinearMap R (fun _ : Fin n => A) R :=
+    (k : (B : P.parts) → (Fin B.val.card → A) →ₘₗ[R] R) :
+    (Fin n → A) →ₘₗ[R] R :=
   ((MultilinearMap.mkPiAlgebra R P.parts R).compMultilinearMap k).domDomCongr P.coordinates
 
 @[simp] theorem partitionMultilinear_apply {n : ℕ} (P : Partition n)
-    (k : (B : P.parts) → MultilinearMap R (fun _ : Fin B.val.card => A) R) (a : Fin n → A) :
+    (k : (B : P.parts) → (Fin B.val.card → A) →ₘₗ[R] R) (a : Fin n → A) :
     partitionMultilinear P k a = ∏ B : P.parts, k B (fun i => a (blockPosition B.val i)) := by
   change (∏ B : P.parts, k B (fun i => a (P.coordinates ⟨B, i⟩))) = _
   simp only [Partition.coordinates_apply]
 
 /-- Every order is constructed from moments and strictly lower-order cumulants. -/
 def jointCumulant (φ : AlgebraicState R A) (n : ℕ) :
-    MultilinearMap R (fun _ : Fin n => A) R :=
+    (Fin n → A) →ₘₗ[R] R :=
   if n = 0 then 0 else wordMoment φ n - ∑ P : properNoncrossingPartitions n,
     partitionMultilinear P.val (fun B => jointCumulant φ B.val.card)
 termination_by n
@@ -226,7 +226,7 @@ theorem jointCumulant_unique {ι : Type*} (φ : AlgebraicState R A) (g : ι → 
     ∀ n (a : Fin n → ι), jointCumulant φ n (fun i => g (a i)) = k n a := by
   intro n
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
     intro a
     by_cases hn : n = 0
     · subst n
@@ -313,7 +313,8 @@ def wordState {ι : Type*} (weights : FreeMonoid ι → R) (hone : weights 1 = 1
   toLinearMap := (Finsupp.linearCombination R weights).comp
     (MonoidAlgebra.coeffLinearEquiv R).toLinearMap
   map_one := by
-    simp [MonoidAlgebra.one_def, MonoidAlgebra.coeffLinearEquiv, hone]
+    change Finsupp.linearCombination R weights (Finsupp.single (1 : FreeMonoid ι) (1 : R)) = 1
+    simp [hone]
 
 /-- Monomials corresponding to single letters of the free word algebra. -/
 def letter {ι : Type*} (i : ι) : MonoidAlgebra R (FreeMonoid ι) :=
@@ -322,13 +323,15 @@ def letter {ι : Type*} (i : ι) : MonoidAlgebra R (FreeMonoid ι) :=
 @[simp] theorem wordState_of {ι : Type*} (weights : FreeMonoid ι → R)
     (hone : weights 1 = 1) (w : FreeMonoid ι) :
     wordState weights hone (MonoidAlgebra.of R (FreeMonoid ι) w) = weights w := by
-  simp [wordState, MonoidAlgebra.of_apply, MonoidAlgebra.coeffLinearEquiv]
+  change Finsupp.linearCombination R weights (Finsupp.single w (1 : R)) = weights w
+  simp
 
 theorem wordState_word {ι : Type*} (weights : FreeMonoid ι → R)
     (hone : weights 1 = 1) (w : List ι) :
     wordState weights hone (w.map (letter (R := R))).prod = weights (FreeMonoid.ofList w) := by
   have hp : (w.map FreeMonoid.of).prod = FreeMonoid.ofList w := by
-    apply FreeMonoid.toList.injective
+    apply FreeMonoid.toListEquiv.injective
+    change ((w.map FreeMonoid.of).prod).toList = (FreeMonoid.ofList w).toList
     simp only [FreeMonoid.toList_prod, List.map_map, Function.comp_def,
       FreeMonoid.toList_of, FreeMonoid.toList_ofList]
     induction w with

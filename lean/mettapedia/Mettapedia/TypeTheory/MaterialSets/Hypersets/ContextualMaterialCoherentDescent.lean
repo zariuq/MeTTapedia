@@ -32,17 +32,17 @@ variable (covered : Cover cover) (model : Data (cover.comp operation))
 
 def enumeration (point : context.base.Elements) (parameter : A.obj point) :
     Enumeration.{u, u + 1} (Fibre operation point parameter) where
-  Carrier := model.family.obj ⟨point, parameter⟩
-  value code := ⟨cover.app point (model.decoder ⟨point, parameter⟩ code).val,
-    (model.decoder ⟨point, parameter⟩ code).property⟩
+  Carrier := model.family.obj (A.elementsMk point parameter)
+  value code := ⟨cover.app point (model.decoder (A.elementsMk point parameter) code).val,
+    (model.decoder (A.elementsMk point parameter) code).property⟩
   covered receipt := by
     obtain ⟨source, sourceLaw⟩ := covered point receipt.val
     let sourceReceipt : Fibre (cover.comp operation) point parameter :=
       ⟨source, (congrArg (operation.app point) sourceLaw).trans receipt.property⟩
-    refine ⟨(model.decoder ⟨point, parameter⟩).symm sourceReceipt, ?_⟩
+    refine ⟨(model.decoder (A.elementsMk point parameter)).symm sourceReceipt, ?_⟩
     apply Subtype.ext
     exact (congrArg (fun source : Fibre (cover.comp operation) point parameter => cover.app point source.val)
-      ((model.decoder ⟨point, parameter⟩).apply_symm_apply sourceReceipt)).trans sourceLaw
+      ((model.decoder (A.elementsMk point parameter)).apply_symm_apply sourceReceipt)).trans sourceLaw
 
 def descendedData : Data operation where
   family := ContextualMaterialSmallMapClassification.smallFamily domain operation

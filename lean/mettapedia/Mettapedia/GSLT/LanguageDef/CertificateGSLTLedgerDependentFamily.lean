@@ -153,8 +153,7 @@ def exactDerivationDisplayedFamily_at
     (goal : Pattern)
     (ledger : List (Fin context.judgments.length)) :
     (exactDerivationDisplayedFamily definition).obj
-        (⟨Opposite.op context, (goal, ledger)⟩ :
-          (goalLedgerFace definition).Elements) ≃
+        ((goalLedgerFace definition).elementsMk (Opposite.op context) (goal, ledger)) ≃
       exactDerivationFibre definition context goal ledger :=
   derivationToGoalLedger_fibre definition context goal ledger
 
@@ -164,9 +163,11 @@ def closedExactDisplayedPoint
     {definition : ValidatedCalculusLanguageDef} {goal : Pattern}
     (derivation : Derivation definition goal) :
     (exactDerivationDisplayedFamily definition).Elements :=
-  ⟨⟨Opposite.op (⟨[]⟩ : ClassifyingContext definition), (goal, [])⟩,
-    (exactDerivationDisplayedFamily_at definition ⟨[]⟩ goal []).symm
-      (closedExactDerivationFibre derivation)⟩
+  (exactDerivationDisplayedFamily definition).elementsMk
+    ((goalLedgerFace definition).elementsMk
+      (Opposite.op (⟨[]⟩ : ClassifyingContext definition)) (goal, []))
+    ((exactDerivationDisplayedFamily_at definition ⟨[]⟩ goal []).symm
+      (closedExactDerivationFibre derivation))
 
 /-- Contextual proof substitution acts on an exact-ledger fibre by binding
 the retained derivation; the ledger index transforms by `mapLedger`. -/
@@ -275,11 +276,9 @@ def goalLedgerSubstitution
     (substitution : target ⟶ source)
     (goal : Pattern)
     (ledger : List (Fin source.judgments.length)) :=
-  CategoryOfElements.homMk
-    (⟨Opposite.op source, (goal, ledger)⟩ :
-      (goalLedgerFace definition).Elements)
-    (⟨Opposite.op target, (goal, mapLedger substitution ledger)⟩ :
-      (goalLedgerFace definition).Elements)
+  Functor.Elements.homMk (x := ({ obj := Opposite.op source, val := (goal, ledger) } :
+      (goalLedgerFace definition).Elements)) (y := ({ obj := Opposite.op target, val := (goal, mapLedger substitution ledger) } :
+      (goalLedgerFace definition).Elements))
     (Quiver.Hom.op substitution) rfl
 
 /-- The generic displayed-family action is the direct retained-certificate
@@ -291,8 +290,7 @@ theorem exactDerivationDisplayedFamily_map
     (goal : Pattern)
     (ledger : List (Fin source.judgments.length))
     (receipt : (exactDerivationDisplayedFamily definition).obj
-      (⟨Opposite.op source, (goal, ledger)⟩ :
-        (goalLedgerFace definition).Elements)) :
+      ((goalLedgerFace definition).elementsMk (Opposite.op source) (goal, ledger))) :
     (exactDerivationDisplayedFamily definition).map
         (goalLedgerSubstitution definition substitution goal ledger)
         receipt =

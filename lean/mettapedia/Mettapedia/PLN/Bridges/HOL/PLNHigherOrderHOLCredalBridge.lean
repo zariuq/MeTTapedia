@@ -788,7 +788,7 @@ theorem productMultiJoin_monotone_on_unit {n : ℕ} :
     FiniteRuleMonotoneOnUnit (@productMultiJoin n) := by
   intro a b ha_nonneg _hb_le_one hle
   unfold productMultiJoin
-  exact Finset.prod_le_prod (fun j _hj => ha_nonneg j) (fun j _hj => hle j)
+  exact Finset.prod_le_prod₀ (fun j _hj => ha_nonneg j) (fun j _hj => hle j)
 
 theorem productMultiJoin_zero_nonneg {n : ℕ} :
     0 ≤ productMultiJoin (n := n) (fun _ => (0 : ℝ)) := by
@@ -835,7 +835,7 @@ theorem noisyOrMultiJoin_monotone_on_unit {n : ℕ} :
   intro a b _ha_nonneg hb_le_one hle
   unfold noisyOrMultiJoin
   have hprod : ∏ j, (1 - b j) ≤ ∏ j, (1 - a j) := by
-    exact Finset.prod_le_prod
+    exact Finset.prod_le_prod₀
       (fun j _hj => sub_nonneg.mpr (hb_le_one j))
       (fun j _hj => sub_le_sub_left (hle j) 1)
   linarith

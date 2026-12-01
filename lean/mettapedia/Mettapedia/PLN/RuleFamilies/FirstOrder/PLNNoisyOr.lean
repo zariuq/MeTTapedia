@@ -474,7 +474,7 @@ theorem noisyOrPartial_le_one {n : ℕ} (s : Fin n → ℝ) (m : Fin n)
     (hs : ∀ i, 0 ≤ s i) (hs' : ∀ i, s i ≤ 1) :
     noisyOrPartial s m ≤ 1 := by
   unfold noisyOrPartial
-  apply Finset.prod_le_one
+  apply Finset.prod_le_one₀
   · intro j _; linarith [hs' j]
   · intro j _; linarith [hs j]
 

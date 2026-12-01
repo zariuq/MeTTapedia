@@ -38,10 +38,10 @@ private theorem elementsHom_heq_of_val_heq
     {first second first' second' : family.Elements}
     (firstEq : first = first') (secondEq : second = second')
     (arrow : first ⟶ second) (arrow' : first' ⟶ second')
-    (underlyingEq : arrow.val ≍ arrow'.val) : arrow ≍ arrow' := by
+    (underlyingEq : arrow.hom ≍ arrow'.hom) : arrow ≍ arrow' := by
   cases firstEq
   cases secondEq
-  exact heq_of_eq (CategoryOfElements.ext family arrow arrow' (eq_of_heq underlyingEq))
+  exact heq_of_eq (Functor.Elements.hom_ext (eq_of_heq underlyingEq))
 
 /-- A locally ordered-linear rule interpretation commutes with reindexing
 an exact occurrence ledger along an authored proof-vector substitution. -/
@@ -100,24 +100,25 @@ def goalLedgerElementsFunctor
     (linear : interpretation.PreservesOrderedPremises) :
     (goalLedgerFace source.definition).Elements ⥤
       (goalLedgerFace target.definition).Elements where
-  obj point := ⟨interpretation.contextFunctor.op.obj point.1, point.2⟩
-  map {first second} arrow := CategoryOfElements.homMk _ _
-    (interpretation.contextFunctor.op.map arrow.val) (by
-      have follows := arrow.property
+  obj point := (goalLedgerFace target.definition).elementsMk
+    (interpretation.contextFunctor.op.obj point.obj) point.val
+  map {first second} arrow := Functor.Elements.homMk
+    (interpretation.contextFunctor.op.map arrow.hom) (by
+      have follows := arrow.map_val
       change
-        (first.2.1,
-          mapLedger (interpretation.mapOpenList arrow.val.unop) first.2.2) =
-          second.2
-      change (first.2.1, mapLedger arrow.val.unop first.2.2) =
-        second.2 at follows
-      rw [mapLedger_mapOpenList interpretation linear arrow.val.unop first.2.2]
+        (first.val.1,
+          mapLedger (interpretation.mapOpenList arrow.hom.unop) first.val.2) =
+          second.val
+      change (first.val.1, mapLedger arrow.hom.unop first.val.2) =
+        second.val at follows
+      rw [mapLedger_mapOpenList interpretation linear arrow.hom.unop first.val.2]
       exact follows)
   map_id point := by
-    apply CategoryOfElements.ext (goalLedgerFace target.definition)
-    exact interpretation.contextFunctor.op.map_id point.1
+    apply Functor.Elements.hom_ext
+    exact interpretation.contextFunctor.op.map_id point.obj
   map_comp first second := by
-    apply CategoryOfElements.ext (goalLedgerFace target.definition)
-    exact interpretation.contextFunctor.op.map_comp first.val second.val
+    apply Functor.Elements.hom_ext
+    exact interpretation.contextFunctor.op.map_comp first.hom second.hom
 
 /-- The context-level ledger functor is exactly the element-category action
 of the natural observation map, including its contextual arrows. -/
@@ -132,7 +133,7 @@ theorem goalLedgerElementsFunctor_from_face_map
   refine Functor.hext (fun _ => rfl) ?_
   intro first second arrow
   apply heq_of_eq
-  apply CategoryOfElements.ext (goalLedgerFace target.definition)
+  apply Functor.Elements.hom_ext
   rfl
 
 /-- Identity interpretation keeps every exact goal-and-ledger context and
@@ -144,9 +145,9 @@ theorem goalLedgerElementsFunctor_id (object : Object) :
   refine Functor.hext (fun _ => rfl) ?_
   intro first second arrow
   apply heq_of_eq
-  apply CategoryOfElements.ext (goalLedgerFace object.definition)
+  apply Functor.Elements.hom_ext
   exact congrArg Quiver.Hom.op
-    (Interpretation.id_contextFunctor_map object arrow.val.unop)
+    (Interpretation.id_contextFunctor_map object arrow.hom.unop)
 
 /-- Successive ordered-linear theory interpretations translate exact
 goal-and-ledger contexts in the same order as their composite. -/
@@ -163,9 +164,9 @@ theorem goalLedgerElementsFunctor_comp
   refine Functor.hext (fun _ => rfl) ?_
   intro source target arrow
   apply heq_of_eq
-  apply CategoryOfElements.ext (goalLedgerFace last.definition)
+  apply Functor.Elements.hom_ext
   exact congrArg Quiver.Hom.op
-    (Interpretation.comp_contextFunctor_map earlier later arrow.val.unop)
+    (Interpretation.comp_contextFunctor_map earlier later arrow.hom.unop)
 
 /-- A checked source derivation in an exact goal-and-ledger fibre translates
 to a target derivation in the corresponding exact fibre. Naturality says this
@@ -182,7 +183,7 @@ def exactDerivationFamilyMap
       have observed := receipt.property
       change
         (receipt.val.1,
-          holeOccurrences (interpretation.mapOpen receipt.val.2)) = index.2
+          holeOccurrences (interpretation.mapOpen receipt.val.2)) = index.val
       rw [interpretation.holeOccurrences_mapOpen linear]
       exact observed⟩
   naturality := by
@@ -191,7 +192,7 @@ def exactDerivationFamilyMap
     intro receipt
     apply Subtype.ext
     exact congrArg (Sigma.mk receipt.val.1)
-      (interpretation.mapOpen_bind receipt.val.2 arrow.val.unop)
+      (interpretation.mapOpen_bind receipt.val.2 arrow.hom.unop)
 
 /-- An ordered-linear theory translation acts on the actual category of
 exact proof-bearing dependent contexts, keeping each translated derivation. -/
@@ -236,16 +237,10 @@ theorem exactDerivationComprehensionFunctor_id_obj (object : Object)
     (point : (exactDerivationDisplayedFamily object.definition).Elements) :
     ((Interpretation.id object).exactDerivationComprehensionFunctor
       (id_preservesOrderedPremises object)).obj point = point := by
-  rcases point with ⟨index, receipt⟩
-  change
-    (⟨index, ⟨⟨receipt.val.1,
-      (Interpretation.id object).mapOpen receipt.val.2⟩, _⟩⟩ :
-      (exactDerivationDisplayedFamily object.definition).Elements) =
-      ⟨index, receipt⟩
-  congr 1
+  apply congrArg ((exactDerivationDisplayedFamily object.definition).elementsMk point.obj)
   apply Subtype.ext
-  exact congrArg (Sigma.mk receipt.val.1)
-    (Interpretation.id_mapOpen receipt.val.2)
+  exact congrArg (Sigma.mk point.val.val.1)
+    (Interpretation.id_mapOpen point.val.val.2)
 
 /-- Identity theory interpretation preserves arrows of the proof-bearing
 dependent context as well as its retained proof objects. -/
@@ -259,9 +254,9 @@ theorem exactDerivationComprehensionFunctor_id (object : Object) :
     (exactDerivationComprehensionFunctor_id_obj object first)
     (exactDerivationComprehensionFunctor_id_obj object second)
   apply heq_of_eq
-  apply CategoryOfElements.ext (goalLedgerFace object.definition)
+  apply Functor.Elements.hom_ext
   exact congrArg Quiver.Hom.op
-    (Interpretation.id_contextFunctor_map object arrow.val.val.unop)
+    (Interpretation.id_contextFunctor_map object arrow.hom.hom.unop)
 
 /-- The retained proof in a dependent context translates through two
 ordered-linear theory changes exactly as it does through their composite. -/
@@ -276,21 +271,12 @@ theorem exactDerivationComprehensionFunctor_comp_obj
       (comp_preservesOrderedPremises earlier later earlierLinear laterLinear)).obj point =
       (later.exactDerivationComprehensionFunctor laterLinear).obj
         ((earlier.exactDerivationComprehensionFunctor earlierLinear).obj point) := by
-  rcases point with ⟨index, receipt⟩
-  change
-    (⟨((Interpretation.comp earlier later).goalLedgerElementsFunctor
-        (comp_preservesOrderedPremises earlier later earlierLinear laterLinear)).obj index,
-      ⟨⟨receipt.val.1,
-      (Interpretation.comp earlier later).mapOpen receipt.val.2⟩, _⟩⟩ :
-      (exactDerivationDisplayedFamily last.definition).Elements) =
-    ⟨(later.goalLedgerElementsFunctor laterLinear).obj
-        ((earlier.goalLedgerElementsFunctor earlierLinear).obj index),
-      ⟨⟨receipt.val.1,
-      later.mapOpen (earlier.mapOpen receipt.val.2)⟩, _⟩⟩
-  congr 1
+  apply congrArg ((exactDerivationDisplayedFamily last.definition).elementsMk
+    ((later.goalLedgerElementsFunctor laterLinear).obj
+      ((earlier.goalLedgerElementsFunctor earlierLinear).obj point.obj)))
   apply Subtype.ext
-  exact congrArg (Sigma.mk receipt.val.1)
-    (Interpretation.comp_mapOpen earlier later receipt.val.2)
+  exact congrArg (Sigma.mk point.val.val.1)
+    (Interpretation.comp_mapOpen earlier later point.val.val.2)
 
 /-- Successive ordered-linear theory interpretations preserve the full
 proof-bearing dependent context functor, including contextual arrows. -/
@@ -311,9 +297,9 @@ theorem exactDerivationComprehensionFunctor_comp
     (exactDerivationComprehensionFunctor_comp_obj earlier later earlierLinear laterLinear source)
     (exactDerivationComprehensionFunctor_comp_obj earlier later earlierLinear laterLinear target)
   apply heq_of_eq
-  apply CategoryOfElements.ext (goalLedgerFace last.definition)
+  apply Functor.Elements.hom_ext
   exact congrArg Quiver.Hom.op
-    (Interpretation.comp_contextFunctor_map earlier later arrow.val.val.unop)
+    (Interpretation.comp_contextFunctor_map earlier later arrow.hom.hom.unop)
 
 #print axioms mapLedger_mapOpenList
 #print axioms goalLedgerFaceMap

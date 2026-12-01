@@ -118,7 +118,7 @@ theorem accepted_has_normalizing_representation {Γ : Context} (A : Ty Γ)
       ∀ (Δ : Context) (σ : Hom Δ Γ),
         normalizeTerm (CwfYoneda.decodeTerm cwf A σ
           ((normalizeSection (representedTermEquiv A (termOfChecked checked))).val
-            ⟨Opposite.op (CwfYoneda.context cwf Δ), σ⟩)) =
+            { obj := Opposite.op (CwfYoneda.context cwf Δ), val := σ })) =
           normalizeTerm (termSub (termOfChecked checked) σ) := by
   obtain ⟨checked, computed, _⟩ := accepted_has_represented_term A term accepted
   refine ⟨checked, computed, ?_⟩

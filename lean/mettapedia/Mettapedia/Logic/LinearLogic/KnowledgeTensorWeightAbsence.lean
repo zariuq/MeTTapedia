@@ -186,12 +186,12 @@ theorem idempotent_values (C : SumComplement K) (idempotent : ∀ x : K, x + x =
 
 /-- **On the tropical semiring every complement of the sum is crisp**: its values are the
 tropical one (cost `0`) and the tropical zero (cost `⊤`). -/
-theorem tropical_crisp (C : SumComplement (Tropical (WithTop ℕ))) (x : Tropical (WithTop ℕ)) :
+theorem tropical_crisp (C : SumComplement (MinTropical (WithTop ℕ))) (x : MinTropical (WithTop ℕ)) :
     C.complement x = 1 ∨ C.complement x = 0 := by
-  have idempotent := idempotent_values C Tropical.add_self x
-  have doubled : Tropical.untrop (C.complement x) + Tropical.untrop (C.complement x) =
-      Tropical.untrop (C.complement x) := by
-    rw [← Tropical.untrop_mul, idempotent]
+  have idempotent := idempotent_values C MinTropical.add_self x
+  have doubled : MinTropical.untrop (C.complement x) + MinTropical.untrop (C.complement x) =
+      MinTropical.untrop (C.complement x) := by
+    rw [← MinTropical.untrop_mul, idempotent]
   have key : ∀ a : WithTop ℕ, a + a = a → a = 0 ∨ a = ⊤ := by
     intro a same
     induction a using WithTop.recTopCoe with
@@ -204,10 +204,10 @@ theorem tropical_crisp (C : SumComplement (Tropical (WithTop ℕ))) (x : Tropica
         rfl
   rcases key _ doubled with zero | top
   · left
-    rw [← Tropical.trop_untrop (C.complement x), zero]
+    rw [← MinTropical.trop_untrop (C.complement x), zero]
     rfl
   · right
-    rw [← Tropical.trop_untrop (C.complement x), top]
+    rw [← MinTropical.trop_untrop (C.complement x), top]
     rfl
 
 end SumComplement

@@ -60,21 +60,23 @@ def extension : LabelledContext C where
   base := totalSpace domain.family
   labels := {
     graph := fun point => AccessiblePointedGraph.kpairGraph
-      (context.labels.graph ⟨point.1, point.2.1⟩)
-      ((domain.model ⟨point.1, point.2.1⟩).termGraph point.2.2)
+      (context.labels.graph { obj := point.1, val := point.2.1 })
+      ((domain.model { obj := point.1, val := point.2.1 }).termGraph point.2.2)
     injective := by
-      rintro ⟨X, first, firstMember⟩ ⟨Y, second, secondMember⟩ same
+      intro p1 p2 same
+      cases p1; rename_i X fp; rcases fp with ⟨first, firstMember⟩
+      cases p2; rename_i Y sp; rcases sp with ⟨second, secondMember⟩
       dsimp only at same
       rw [AccessiblePointedGraph.mk_kpairGraph, AccessiblePointedGraph.mk_kpairGraph,
         PresentedType.mk_termGraph, PresentedType.mk_termGraph] at same
-      have parents : (⟨X, first⟩ : context.base.Elements) = ⟨Y, second⟩ :=
+      have parents : ({ obj := X, val := first } : context.base.Elements) = { obj := Y, val := second } :=
         context.labels.injective (HSet.kpair_inj.mp same).1
-      have worlds : X = Y := congrArg Sigma.fst parents
+      have worlds : X = Y := congrArg Functor.Elements.obj parents
       subst Y
-      have values : first = second := eq_of_heq ((Sigma.mk.inj_iff.mp parents).2)
+      have values : first = second := eq_of_heq (by cases parents; rfl)
       subst second
       have members : firstMember = secondMember :=
-        (domain.model ⟨X, first⟩).value_injective (HSet.kpair_inj.mp same).2
+        (domain.model { obj := X, val := first }).value_injective (HSet.kpair_inj.mp same).2
       subst secondMember
       rfl }
 
@@ -103,12 +105,13 @@ def sigma : MaterialFamily context where
   family := PowerClassPresheafProducts.sigmaFamily domain.family body.family
   model point := PowerClassContextualMaterialization.sigmaModel domain.family
     (PowerClassPresheafProducts.indexedBody domain.family body.family) point
-    (domain.model point) (fun argument => body.model ⟨point.1, ⟨point.2, argument⟩⟩)
+    (domain.model point) (fun argument => body.model { obj := point.1, val := ⟨point.2, argument⟩ })
 
 variable (arrows : (first second : Cᵒᵖ) → ArgumentCoding (first ⟶ second))
 
-def elementArrowCoding (first second : context.base.Elements) : ArgumentCoding (first ⟶ second) :=
-  (arrows first.1 second.1).subtype (fun step => context.base.map step first.2 = second.2)
+def elementArrowCoding (first second : context.base.Elements) : ArgumentCoding (first ⟶ second) where
+  graph step := (arrows first.1 second.1).graph step.hom
+  injective _ _ same := Functor.Elements.hom_ext ((arrows first.1 second.1).injective same)
 
 /-- The labels preserve the world, the actual arrow and the complete
 generated argument value. No inverse for the context labels is introduced. -/
@@ -121,7 +124,7 @@ def futureOutputs (point : context.base.Elements)
     (argument : PowerClassContextualMaterialization.FutureArguments domain.family point) :
     PresentedType ((PowerClassPresheafBaseChange.Future.result domain.family
       (PowerClassPresheafProducts.indexedBody domain.family body.family) point).obj argument) :=
-  body.model ⟨argument.1.1.1, ⟨argument.1.1.2, argument.2⟩⟩
+  body.model { obj := argument.1.1.1, val := ⟨argument.1.1.2, argument.2⟩ }
 
 /-- Full future-dependent Pi formation constructs its entire material
 carrier and decoder from the generated output models. -/
@@ -139,7 +142,7 @@ def w : MaterialFamily context where
   model point := MaterialContextualWTypes.naturalModel domain.family
     (PowerClassPresheafProducts.indexedBody domain.family body.family) context.labels
     (elementArrowCoding arrows) domain.model
-    (fun argument => body.model ⟨argument.1.1, ⟨argument.1.2, argument.2⟩⟩) point
+    (fun argument => body.model { obj := argument.1.1, val := ⟨argument.1.2, argument.2⟩ }) point
 
 def reindex {other : LabelledContext C} (change : NatTrans other.base context.base) : MaterialFamily other where
   family := PowerClassPresheafProducts.reindex change domain.family
@@ -234,7 +237,7 @@ def sigmaUnder {other : LabelledContext C} (change : NatTrans other.base context
     (PowerClassPresheafBaseChange.bodyReindex change domain.family
       (PowerClassPresheafProducts.indexedBody domain.family body.family)) point
     (domain.model ((PowerClassPresheafProducts.elementMap change).obj point))
-    (fun argument => body.model ⟨point.1, ⟨change.app point.1 point.2, argument⟩⟩)
+    (fun argument => body.model { obj := point.1, val := ⟨change.app point.1 point.2, argument⟩ })
 
 theorem sigmaUnder_formation {other : LabelledContext C} (change : NatTrans other.base context.base) :
     ((domain.sigma body).reindex change).family = (domain.sigmaUnder body change).family :=
@@ -311,7 +314,7 @@ theorem sigma_first (point : context.base.Elements) (term : (domain.sigma body).
 
 theorem sigma_second (point : context.base.Elements) (term : (domain.sigma body).family.obj point) :
     HSet.snd (((domain.sigma body).model point).value term) =
-      (body.model ⟨point.1, ⟨point.2, term.1⟩⟩).value term.2 :=
+      (body.model { obj := point.1, val := ⟨point.2, term.1⟩ }).value term.2 :=
   PowerClassContextualMaterialization.sigmaModel_second_value _ _ _ _ _ _
 
 end MaterialFamily
@@ -556,8 +559,8 @@ theorem emptySection_value (raw : profile.sourceFace.Elements) :
     (Mettapedia.GSLT.ContextualObservedFamilyEnclosure.GrowthControls.FutureArguments.emptyDisplayed_value raw)
 
 def newRaw : profile.sourceFace.Elements :=
-  ⟨PowerClassPresheafDescent.Controls.world 1,
-    PowerClassPresheafDescent.Controls.stageValue 1 1 (by decide) true⟩
+  { obj := PowerClassPresheafDescent.Controls.world 1,
+    val := PowerClassPresheafDescent.Controls.stageValue 1 1 (by decide) true }
 
 def newPoint : context.base.Elements :=
   (classElements profile.sourceFace profile.classFace profile.observation).obj newRaw

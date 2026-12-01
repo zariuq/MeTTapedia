@@ -31,34 +31,42 @@ variable {C : Type u} [Category.{u} C]
 variable (profile : ContextualSystem C) (worlds : ArgumentCoding Cᵒᵖ)
 variable (domain : MaterialFamily (ObservedGeneratedModel.context profile worlds))
 
+private theorem elements_ext_heq {D : Type u} [Category.{u} D] {P : D ⥤ Type u}
+    {x y : P.Elements} (h₁ : x.1 = y.1) (h₂ : HEq x.2 y.2) : x = y := by
+  cases x
+  cases y
+  cases h₁
+  cases eq_of_heq h₂
+  rfl
+
 def rawGraphs (point : profile.sourceFace.Elements) : AccessiblePointedGraph.{u} :=
   (domain.model (observedPoint profile worlds point)).graph
 
 def rawArrow {X Y : Cᵒᵖ} (step : X ⟶ Y) (source : profile.sourceFace.obj X) :
-    observedPoint profile worlds ⟨X, source⟩ ⟶
-      observedPoint profile worlds ⟨Y, profile.sourceFace.map step source⟩ :=
+    observedPoint profile worlds { obj := X, val := source } ⟶
+      observedPoint profile worlds { obj := Y, val := profile.sourceFace.map step source } :=
   (classElements profile.sourceFace profile.classFace profile.observation).map
-    (CategoryOfElements.homMk ⟨X, source⟩ ⟨Y, profile.sourceFace.map step source⟩ step rfl)
+    (Functor.Elements.homMk (x := { obj := X, val := source }) (y := { obj := Y, val := profile.sourceFace.map step source }) step rfl)
 
 def rawMap {X Y : Cᵒᵖ} (step : X ⟶ Y) (source : profile.sourceFace.obj X)
-    (member : El (· ∈ ·) (HSet.mk (rawGraphs profile worlds domain ⟨X, source⟩))) :
-    El (· ∈ ·) (HSet.mk (rawGraphs profile worlds domain ⟨Y, profile.sourceFace.map step source⟩)) :=
+    (member : El (· ∈ ·) (HSet.mk (rawGraphs profile worlds domain { obj := X, val := source }))) :
+    El (· ∈ ·) (HSet.mk (rawGraphs profile worlds domain { obj := Y, val := profile.sourceFace.map step source })) :=
   let moved := domain.memberRestriction (rawArrow profile worlds step source) ⟨member.1, member.2⟩;
   ⟨moved.1, moved.2⟩
 
 theorem rawMap_value {X Y : Cᵒᵖ} (step : X ⟶ Y) (source : profile.sourceFace.obj X)
-    (member : El (· ∈ ·) (HSet.mk (rawGraphs profile worlds domain ⟨X, source⟩))) :
+    (member : El (· ∈ ·) (HSet.mk (rawGraphs profile worlds domain { obj := X, val := source }))) :
     (rawMap profile worlds domain step source member).1 =
-      (domain.model (observedPoint profile worlds ⟨Y, profile.sourceFace.map step source⟩)).value
+      (domain.model (observedPoint profile worlds { obj := Y, val := profile.sourceFace.map step source })).value
         (domain.family.map (rawArrow profile worlds step source)
-          ((domain.model (observedPoint profile worlds ⟨X, source⟩)).decode ⟨member.1, member.2⟩)) := rfl
+          ((domain.model (observedPoint profile worlds { obj := X, val := source })).decode ⟨member.1, member.2⟩)) := rfl
 
 private theorem arrow_heq {P : Cᵒᵖ ⥤ Type u}
     {first first' second second' : P.Elements} (sources : first = first') (targets : second = second')
     (left : first ⟶ second) (right : first' ⟶ second') (arrows : HEq left.1 right.1) : HEq left right := by
   cases sources
   cases targets
-  exact heq_of_eq (Subtype.ext (eq_of_heq arrows))
+  exact heq_of_eq (Functor.Elements.hom_ext (eq_of_heq arrows))
 
 private theorem familyMap_heq {D : Type u} [Category.{u} D] (family : D ⥤ Type u)
     {first first' second second' : D} (sources : first = first') (targets : second = second')
@@ -88,18 +96,18 @@ private theorem decode_heq {first second : (ObservedGeneratedModel.context profi
 
 theorem rawGraphs_invariant (X : Cᵒᵖ) :
     PowerClassFamilyDescent.FamilyInvariant (profile.observation.app X)
-      (fun value => rawGraphs profile worlds domain ⟨X, value⟩) := by
+      (fun value => rawGraphs profile worlds domain { obj := X, val := value }) := by
   intro left right same
   have points := (observedPoint_eq_iff profile worlds X left right).mpr
     ((profile.observation_eq_iff X left right).mp same)
   exact congrArg (fun point => (domain.model point).carrier) points
 
 theorem rawMap_id_value (X : Cᵒᵖ) (source : profile.sourceFace.obj X)
-    (member : El (· ∈ ·) (HSet.mk (rawGraphs profile worlds domain ⟨X, source⟩))) :
+    (member : El (· ∈ ·) (HSet.mk (rawGraphs profile worlds domain { obj := X, val := source }))) :
     (rawMap profile worlds domain (𝟙 X) source member).1 = member.1 := by
-  let point := observedPoint profile worlds ⟨X, source⟩
-  have targets : observedPoint profile worlds ⟨X, profile.sourceFace.map (𝟙 X) source⟩ = point :=
-    congrArg (observedPoint profile worlds) (Sigma.ext rfl (heq_of_eq (profile.sourceFace.map_id_apply X source)))
+  let point := observedPoint profile worlds { obj := X, val := source }
+  have targets : observedPoint profile worlds { obj := X, val := profile.sourceFace.map (𝟙 X) source } = point :=
+    congrArg (observedPoint profile worlds) (elements_ext_heq rfl (heq_of_eq (profile.sourceFace.map_id_apply X source)))
   have arrows := arrow_heq rfl targets (rawArrow profile worlds (𝟙 X) source) (𝟙 point) (heq_of_eq rfl)
   have mapped := familyMap_heq domain.family rfl targets _ _ arrows
     ((domain.model point).decode ⟨member.1, member.2⟩) _ (heq_of_eq rfl)
@@ -110,15 +118,15 @@ theorem rawMap_id_value (X : Cᵒᵖ) (source : profile.sourceFace.obj X)
 
 theorem rawMap_comp_value {X Y Z : Cᵒᵖ} (first : X ⟶ Y) (second : Y ⟶ Z)
     (source : profile.sourceFace.obj X)
-    (member : El (· ∈ ·) (HSet.mk (rawGraphs profile worlds domain ⟨X, source⟩))) :
+    (member : El (· ∈ ·) (HSet.mk (rawGraphs profile worlds domain { obj := X, val := source }))) :
     (rawMap profile worlds domain (first ≫ second) source member).1 =
       (rawMap profile worlds domain second (profile.sourceFace.map first source)
         (rawMap profile worlds domain first source member)).1 := by
-  let atSource := observedPoint profile worlds ⟨X, source⟩
-  let atMiddle := observedPoint profile worlds ⟨Y, profile.sourceFace.map first source⟩
-  let atEnd := observedPoint profile worlds ⟨Z, profile.sourceFace.map second (profile.sourceFace.map first source)⟩
-  have targets : observedPoint profile worlds ⟨Z, profile.sourceFace.map (first ≫ second) source⟩ = atEnd :=
-    congrArg (observedPoint profile worlds) (Sigma.ext rfl (heq_of_eq (profile.sourceFace.map_comp_apply first second source)))
+  let atSource := observedPoint profile worlds { obj := X, val := source }
+  let atMiddle := observedPoint profile worlds { obj := Y, val := profile.sourceFace.map first source }
+  let atEnd := observedPoint profile worlds { obj := Z, val := profile.sourceFace.map second (profile.sourceFace.map first source) }
+  have targets : observedPoint profile worlds { obj := Z, val := profile.sourceFace.map (first ≫ second) source } = atEnd :=
+    congrArg (observedPoint profile worlds) (elements_ext_heq rfl (heq_of_eq (profile.sourceFace.map_comp_apply first second source)))
   have arrows := arrow_heq rfl targets (rawArrow profile worlds (first ≫ second) source)
     (rawArrow profile worlds first source ≫ rawArrow profile worlds second (profile.sourceFace.map first source)) (heq_of_eq rfl)
   let decoded := (domain.model atSource).decode ⟨member.1, member.2⟩
@@ -139,8 +147,8 @@ theorem rawMap_comp_value {X Y Z : Cᵒᵖ} (first : X ⟶ Y) (second : Y ⟶ Z)
 
 theorem rawMap_compatible {X Y : Cᵒᵖ} (step : X ⟶ Y) :
     PowerClassPresheafDescent.MapCompatible (profile.observation.app X)
-      (fun value => rawGraphs profile worlds domain ⟨X, value⟩) (profile.sourceFace.map step)
-      (fun value => rawGraphs profile worlds domain ⟨Y, value⟩) (rawMap profile worlds domain step) := by
+      (fun value => rawGraphs profile worlds domain { obj := X, val := value }) (profile.sourceFace.map step)
+      (fun value => rawGraphs profile worlds domain { obj := Y, val := value }) (rawMap profile worlds domain step) := by
   intro left right related first second same
   have sourceEq := (observedPoint_eq_iff profile worlds X left right).mpr
     ((profile.observation_eq_iff X left right).mp related)
@@ -178,12 +186,12 @@ theorem rawSection_compatible (term : domain.family.sections) :
     exact modelValue_heq profile worlds domain points _ _
       (PowerClassPresheafBaseChange.Cat.dependentValue_heq term.val points)
   · intro X Y step source
-    exact (rawMap_value profile worlds domain step source (rawSection profile worlds domain term ⟨X, source⟩)).trans
+    exact (rawMap_value profile worlds domain step source (rawSection profile worlds domain term { obj := X, val := source })).trans
       ((congrArg (fun value =>
-        (domain.model (observedPoint profile worlds ⟨Y, profile.sourceFace.map step source⟩)).value
+        (domain.model (observedPoint profile worlds { obj := Y, val := profile.sourceFace.map step source })).value
           (domain.family.map (rawArrow profile worlds step source) value))
-        ((domain.model (observedPoint profile worlds ⟨X, source⟩)).decode_value _)).trans
-          (congrArg (domain.model (observedPoint profile worlds ⟨Y, profile.sourceFace.map step source⟩)).value
+        ((domain.model (observedPoint profile worlds { obj := X, val := source })).decode_value _)).trans
+          (congrArg (domain.model (observedPoint profile worlds { obj := Y, val := profile.sourceFace.map step source })).value
             (term.property (rawArrow profile worlds step source))))
 
 theorem rawSection_injective : Function.Injective (rawSection profile worlds domain) := by
@@ -191,9 +199,9 @@ theorem rawSection_injective : Function.Injective (rawSection profile worlds dom
   apply Subtype.ext
   funext point
   obtain ⟨source, sourceEq⟩ := PowerClassFamilyDescent.classOf_surjective (profile.observation.app point.1) point.2
-  have points : observedPoint profile worlds ⟨point.1, source⟩ = point := Sigma.ext rfl (heq_of_eq sourceEq)
-  have values := congrArg (fun term => (term ⟨point.1, source⟩).1) same
-  have terms := (domain.model (observedPoint profile worlds ⟨point.1, source⟩)).value_injective values
+  have points : observedPoint profile worlds { obj := point.1, val := source } = point := elements_ext_heq rfl (heq_of_eq sourceEq)
+  have values := congrArg (fun term => (term { obj := point.1, val := source }).1) same
+  have terms := (domain.model (observedPoint profile worlds { obj := point.1, val := source })).value_injective values
   exact eq_of_heq ((PowerClassPresheafBaseChange.Cat.dependentValue_heq left.val points).symm.trans
     ((heq_of_eq terms).trans (PowerClassPresheafBaseChange.Cat.dependentValue_heq right.val points)))
 
@@ -203,10 +211,10 @@ def reinterpret : MaterialFamily (ObservedGeneratedModel.context profile worlds)
 theorem reinterpret_carrier (point : (ObservedGeneratedModel.context profile worlds).base.Elements) :
     ((reinterpret profile worlds domain).model point).carrier = (domain.model point).carrier := by
   obtain ⟨source, sourceEq⟩ := PowerClassFamilyDescent.classOf_surjective (profile.observation.app point.1) point.2
-  have points : observedPoint profile worlds ⟨point.1, source⟩ = point := Sigma.ext rfl (heq_of_eq sourceEq)
+  have points : observedPoint profile worlds { obj := point.1, val := source } = point := elements_ext_heq rfl (heq_of_eq sourceEq)
   exact (congrArg (fun point => ((reinterpret profile worlds domain).model point).carrier) points).symm.trans
     ((input_source_carrier profile worlds (rawGraphs profile worlds domain)
-      (rawTransport profile worlds domain) ⟨point.1, source⟩).trans
+      (rawTransport profile worlds domain) { obj := point.1, val := source }).trans
       (congrArg (fun point => (domain.model point).carrier) points))
 
 private def sameCarrierEquiv {first second : HSet.{u}} (same : first = second) :
@@ -238,17 +246,17 @@ theorem fibreEquiv_natural {first second : (ObservedGeneratedModel.context profi
   obtain ⟨source, sourceEq⟩ := PowerClassFamilyDescent.classOf_surjective (profile.observation.app first.1) first.2
   let atSource : PowerClassPresheafDescent.ClassSources first.2 := ⟨source, by rw [← sourceEq]; rfl⟩
   let selected := PowerClassPresheafDescent.memberAt (profile.observation.app first.1)
-    (fun candidate => rawGraphs profile worlds domain ⟨first.1, candidate⟩)
+    (fun candidate => rawGraphs profile worlds domain { obj := first.1, val := candidate })
     ((rawTransport profile worlds domain).invariant first.1) first.2
     (contextualMemberEquiv profile.sourceFace profile.classFace profile.observation
       (rawGraphs profile worlds domain) first member) atSource
-  have firstPoint : observedPoint profile worlds ⟨first.1, source⟩ = first := Sigma.ext rfl (heq_of_eq sourceEq)
+  have firstPoint : observedPoint profile worlds { obj := first.1, val := source } = first := elements_ext_heq rfl (heq_of_eq sourceEq)
   have secondClass : PowerClassFamilyDescent.classOf (profile.observation.app second.1)
       (profile.sourceFace.map step.1 source) = second.2 :=
     (classFace_map_class profile.sourceFace profile.classFace profile.observation step.1 source).symm.trans
       ((congrArg ((ObservedGeneratedModel.context profile worlds).base.map step.1) sourceEq).trans step.2)
-  have secondPoint : observedPoint profile worlds ⟨second.1, profile.sourceFace.map step.1 source⟩ = second :=
-    Sigma.ext rfl (heq_of_eq secondClass)
+  have secondPoint : observedPoint profile worlds { obj := second.1, val := profile.sourceFace.map step.1 source } = second :=
+    elements_ext_heq rfl (heq_of_eq secondClass)
   have arrows := arrow_heq firstPoint secondPoint (rawArrow profile worlds step.1 source) step (heq_of_eq rfl)
   have selectedValue : selected.1 = (domain.model first).value (fibreEquiv profile worlds domain first member) :=
     (PowerClassPresheafDescent.memberAt_value _ _ _ _ _ _).trans
@@ -308,10 +316,10 @@ theorem pi_lambda_row (term : body.family.sections)
     (argument : PowerClassContextualMaterialization.FutureArguments domain.family point) :
     LabelledDependentProducts.evalValue (domain.futureCoding arrows point) (domain.futureOutputs body point)
       (((domain.pi body arrows).model point).value ((PowerClassPresheafProducts.piLambda term).val point)) argument =
-        (body.model ⟨argument.1.1.1, ⟨argument.1.1.2, argument.2⟩⟩).value
-          (term.val ⟨argument.1.1.1, ⟨argument.1.1.2, argument.2⟩⟩) :=
+        (body.model { obj := argument.1.1.1, val := ⟨argument.1.1.2, argument.2⟩ }).value
+          (term.val { obj := argument.1.1.1, val := ⟨argument.1.1.2, argument.2⟩ }) :=
   (domain.pi_evaluation body arrows point _ argument).trans
-    (congrArg (body.model ⟨argument.1.1.1, ⟨argument.1.1.2, argument.2⟩⟩).value
+    (congrArg (body.model { obj := argument.1.1.1, val := ⟨argument.1.1.2, argument.2⟩ }).value
       (PowerClassPresheafProducts.piLambda_value term point argument.1.1 argument.1.2 argument.2))
 
 /-- Application after abstraction preserves the arbitrary dependent result
@@ -322,10 +330,10 @@ theorem pi_application_source_beta (term : body.family.sections) (argument : dom
       (observedPoint profile worlds source)).value
       ((PowerClassPresheafProducts.piApply (PowerClassPresheafProducts.piLambda term) argument).val
         (observedPoint profile worlds source)) =
-      (body.model ⟨source.1, ⟨(observedPoint profile worlds source).2,
-        argument.val (observedPoint profile worlds source)⟩⟩).value
-        (term.val ⟨source.1, ⟨(observedPoint profile worlds source).2,
-          argument.val (observedPoint profile worlds source)⟩⟩) :=
+      (body.model { obj := source.1, val := ⟨(observedPoint profile worlds source).2,
+        argument.val (observedPoint profile worlds source)⟩ }).value
+        (term.val { obj := source.1, val := ⟨(observedPoint profile worlds source).2,
+          argument.val (observedPoint profile worlds source)⟩ }) :=
   congrArg (fun chosen => ((body.reindex (PowerClassPresheafProducts.sectionMap domain.family argument)).model
     (observedPoint profile worlds source)).value (chosen.val (observedPoint profile worlds source)))
       (PowerClassPresheafProducts.pi_beta term argument)
@@ -335,7 +343,7 @@ theorem sigma_source_coordinates (source : profile.sourceFace.Elements)
     HSet.fst (((domain.sigma body).model (observedPoint profile worlds source)).value pair) =
       (domain.model (observedPoint profile worlds source)).value pair.1 ∧
     HSet.snd (((domain.sigma body).model (observedPoint profile worlds source)).value pair) =
-      (body.model ⟨source.1, ⟨(observedPoint profile worlds source).2, pair.1⟩⟩).value pair.2 :=
+      (body.model { obj := source.1, val := ⟨(observedPoint profile worlds source).2, pair.1⟩ }).value pair.2 :=
   ⟨domain.sigma_first body _ pair, domain.sigma_second body _ pair⟩
 
 theorem pi_substitution_decoder {other : LabelledContext C}

@@ -47,9 +47,9 @@ def permitted : Expr N → Prop
   | .base _ => True
   | .chain r s => .chain r s ∈ declared ∧ permitted r ∧ permitted s
 
-def meaning : Set (Fact N K P) := fun fact => match fact with
+def meaning : Set (Fact N K P) := { fact | match fact with
   | .declare expr => expr ∈ declared
-  | .holds expr row => permitted declared expr ∧ Holds (provider inputs) expr row
+  | .holds expr row => permitted declared expr ∧ Holds (provider inputs) expr row }
 
 omit [DecidableEq K] [DecidableEq P] in
 theorem mem_provider_iff {name : N} {row : Row K P} :

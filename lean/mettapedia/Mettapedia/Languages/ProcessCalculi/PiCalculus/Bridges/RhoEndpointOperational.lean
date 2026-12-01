@@ -1,4 +1,5 @@
 import Mettapedia.Languages.ProcessCalculi.PiCalculus.Bridges.RhoEndpoint
+import Batteries.Tactic.OpenPrivate
 import Mettapedia.GSLT.Core.FunctionalBisimulation
 import Mettapedia.Languages.ProcessCalculi.RhoCalculus.HeaderInversion
 

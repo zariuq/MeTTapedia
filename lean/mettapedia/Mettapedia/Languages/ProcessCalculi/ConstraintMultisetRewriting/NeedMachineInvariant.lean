@@ -328,7 +328,7 @@ theorem Waiting.copy_to_completion {program : Program} {before : World} {job sou
     ∃ after, CopyPath job intent.plan.input intent.plan.reads source operation resume before after ∧
       Waiting after job stores intent source operation resume 0 := by
   induction rank using Nat.strong_induction_on generalizing before with
-  | h rank ih =>
+  | ind rank ih =>
       have waitingRow : Has before.present (.waiting job ⟨intent.plan.input,intent.plan.reads,.edit source operation resume⟩) := by
         rw [← plan_eq_edit waiting.edit]
         exact waiting.waiting

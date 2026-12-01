@@ -355,8 +355,7 @@ noncomputable def benchmarkLatentHierarchicalState
     mixingMeasure := benchmarkLatentMixingMeasure profile payload.weights hvalid.validWeights
     mixing_isProbability := by
       unfold benchmarkLatentMixingMeasure
-      exact MeasureTheory.Measure.isProbabilityMeasure_map
-        (measurable_attachBenchmarkProfile profile).aemeasurable
+      infer_instance
   }
 
 /-- Each guarded branch value is realized as a semantic sentence probability in

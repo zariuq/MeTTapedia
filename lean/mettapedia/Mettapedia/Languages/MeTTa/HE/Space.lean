@@ -1,5 +1,5 @@
 import Mettapedia.Languages.MeTTa.HE.Matching
-import Provenance.Util.ValueTypeString
+import Mettapedia.OSLF.MeTTaIL.DecimalNames
 
 /-!
 # A list representation of HE spaces
@@ -264,11 +264,11 @@ theorem chooseFreshName_hasCounterSuffix
   unfold chooseFreshName
   exact chooseFreshNameLoop_hasCounterSuffix base avoid _ counter
 
-private def decodeFreshName (s : String) : String × Nat :=
+private def decodeFreshName (s : String) : String × String :=
   let rs := s.toList.reverse
   let revDigits := rs.takeWhile (fun c => c != '#')
   let rest := rs.dropWhile (fun c => c != '#')
-  (String.ofList (rest.drop 1).reverse, natStringValue (String.ofList revDigits.reverse))
+  (String.ofList (rest.drop 1).reverse, String.ofList revDigits.reverse)
 
 private theorem digit_not_hash_of_mem_toDigits (n : Nat) :
     ∀ a ∈ (Nat.toDigits 10 n).reverse, (a != '#') = true := by
@@ -282,7 +282,7 @@ private theorem digit_not_hash_of_mem_toDigits (n : Nat) :
   simp [hneq]
 
 private theorem decodeFreshName_eq (v : String) (n : Nat) :
-    decodeFreshName (v ++ "#" ++ toString n) = (v, n) := by
+    decodeFreshName (v ++ "#" ++ toString n) = (v, toString n) := by
   unfold decodeFreshName
   rw [String.toList_append, String.toList_append, List.reverse_append, List.reverse_append]
   simp
@@ -299,23 +299,18 @@ private theorem decodeFreshName_eq (v : String) (n : Nat) :
       (p := fun c => c != '#')
       (digit_not_hash_of_mem_toDigits n)
   rw [htake, hdrop]
-  have hnat : natStringValue (String.ofList (Nat.toDigits 10 n)) = n := by
-    simpa [natStringValue, Nat.toList_repr] using natStringValue_repr n
-  simp [hnat]
+  simp [Nat.repr]
 
 private theorem freshName_injective :
     Function.Injective (fun p : String × Nat => p.1 ++ "#" ++ toString p.2) := by
   intro p q h
   have hp : decodeFreshName (p.1 ++ "#" ++ toString p.2) =
       decodeFreshName (q.1 ++ "#" ++ toString q.2) := congrArg decodeFreshName h
-  have hp' : decodeFreshName (p.1 ++ "#" ++ toString p.2) = p := by
-    simpa using (decodeFreshName_eq p.1 p.2)
-  have hq' : decodeFreshName (q.1 ++ "#" ++ toString q.2) = q := by
-    simpa using (decodeFreshName_eq q.1 q.2)
-  calc
-    p = decodeFreshName (p.1 ++ "#" ++ toString p.2) := hp'.symm
-    _ = decodeFreshName (q.1 ++ "#" ++ toString q.2) := hp
-    _ = q := hq'
+  rw [decodeFreshName_eq, decodeFreshName_eq] at hp
+  have h1 : p.1 = q.1 := (Prod.mk.inj hp).1
+  have h2 : p.2 = q.2 :=
+    Mettapedia.OSLF.MeTTaIL.DecimalNames.repr_injective (Prod.mk.inj hp).2
+  exact Prod.ext h1 h2
 
 private def candidateWindow (base : String) : Nat → Nat → List String
   | 0, counter => [s!"{base}#{counter}"]

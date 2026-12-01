@@ -78,7 +78,6 @@ theorem reindexReflexivity_compose (τ : E ⥤ D) (σ : D ⥤ C) (motive : Arrow
         (atReflexivity.value (σ.obj (τ.obj object)))) =
     motive.map (reflexivitySquare (τ ⋙₀ σ) object) (atReflexivity.value (σ.obj (τ.obj object)))
   rw [← ConcreteCategory.comp_apply, ← motive.map_comp, reflexivitySquare_compose]
-  rfl
 
 /-- **J through a composite in one step** is the reindexed `J`. -/
 theorem J_compose (τ : E ⥤ D) (σ : D ⥤ C) (motive : Arrow C ⥤ Type w)

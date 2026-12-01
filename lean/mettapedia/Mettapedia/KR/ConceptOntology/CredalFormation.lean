@@ -44,13 +44,13 @@ variable [Fintype Obj] [Fintype Attr]
 def upperConceptFamily
     (Γ : Gate → EvidenceGate Q) (M : Obj → Attr → Q) :
     Set (DualConcept Obj Attr) :=
-  fun A => ∃ g : Gate, A ∈ Mettapedia.KR.ConceptGeometry.AbstractInheritance.finiteConceptFamily (Γ g) M
+  { A | ∃ g : Gate, A ∈ Mettapedia.KR.ConceptGeometry.AbstractInheritance.finiteConceptFamily (Γ g) M }
 
 /-- Concepts formed under every admissible evidence gate. -/
 def lowerConceptFamily
     (Γ : Gate → EvidenceGate Q) (M : Obj → Attr → Q) :
     Set (DualConcept Obj Attr) :=
-  fun A => ∀ g : Gate, A ∈ Mettapedia.KR.ConceptGeometry.AbstractInheritance.finiteConceptFamily (Γ g) M
+  { A | ∀ g : Gate, A ∈ Mettapedia.KR.ConceptGeometry.AbstractInheritance.finiteConceptFamily (Γ g) M }
 
 /-- Bundle the lower and upper credal formation fronts into one public
 interface. -/
@@ -353,7 +353,7 @@ theorem conceptFormationGamble_in_unit
     simp [conceptFormationGamble, h]
 
 /-- Identity-window projective specification for gate uncertainty. -/
-def gateCredalProjectiveSpec :
+noncomputable def gateCredalProjectiveSpec :
     ProjectiveLocalCredalSpec PUnit Gate :=
   identityCredalProjectiveSpec (gateCredalSet (Gate := Gate))
 
@@ -641,13 +641,13 @@ noncomputable def credalConceptFamily
     Mettapedia.KR.ConceptOntology.CredalConceptFamily Obj Attr :=
   Mettapedia.KR.ConceptOntology.credalConceptFamily Γ (aggregate S σ)
 
-def lowerConceptFamily
+noncomputable def lowerConceptFamily
     (S : ObservationEncoder Obs Obj Attr Q)
     (Γ : Gate → EvidenceGate Q) (σ : Multiset Obs) :
     Set (DualConcept Obj Attr) :=
   Mettapedia.KR.ConceptOntology.lowerConceptFamily Γ (aggregate S σ)
 
-def upperConceptFamily
+noncomputable def upperConceptFamily
     (S : ObservationEncoder Obs Obj Attr Q)
     (Γ : Gate → EvidenceGate Q) (σ : Multiset Obs) :
     Set (DualConcept Obj Attr) :=

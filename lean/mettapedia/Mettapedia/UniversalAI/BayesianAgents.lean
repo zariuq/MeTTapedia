@@ -1976,7 +1976,7 @@ theorem mixture_prob_ge_weighted (ξ : BayesianMixture) (h : History) (x : Perce
   simp only [mixtureEnvironment]
   -- (∑' j, ξ.weights j * (ξ.envs j).prob h x) ≥ ξ.weights i * (ξ.envs i).prob h x
   -- This follows from non-negativity: the i-th term is in the sum
-  exact ENNReal.le_tsum i
+  exact le_tsum (fun j => ξ.weights j * (ξ.envs j).prob h x) i
 
 /-- AIXI Dominance Theorem (Theorem 5.21 consequence): The Bayes-optimal agent's value
     under the mixture equals the optimal value for the mixture.

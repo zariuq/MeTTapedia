@@ -80,8 +80,7 @@ theorem reroot_map {first second : (values D).Elements} (step : first ⟶ second
 def reading : NaturalHom (total (family D)) (values D) where
   app _ receipt := reroot D receipt.1 receipt.2
   naturality {first second} arrival receipt :=
-    (reroot_map D (CategoryOfElements.homMk (F := values D) ⟨first, receipt.1⟩
-      ⟨second, move D arrival receipt.1⟩ arrival rfl) receipt.2).symm
+    (reroot_map D (Functor.Elements.homMk (F := values D) (x := { obj := first, val := receipt.1 }) (y := { obj := second, val := move D arrival receipt.1 }) arrival rfl) receipt.2).symm
 
 theorem edge_cast {point : D} {first second : Value D point} (same : first = second)
     {left right : Nodes D first} (available : first.1.edge point left right) :

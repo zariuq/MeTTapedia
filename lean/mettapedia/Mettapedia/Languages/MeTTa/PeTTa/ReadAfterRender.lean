@@ -1,4 +1,5 @@
 import Mettapedia.Languages.MeTTa.PeTTa.SpaceSemantics
+import Batteries.Tactic.OpenPrivate
 import Mettapedia.GSLT.Parsing.SourceAccumulatorLex
 import Mettapedia.GSLT.Parsing.SourceAccumulatorScan
 import Mettapedia.GSLT.Parsing.SourceSExprAdmission
@@ -480,7 +481,7 @@ theorem lex_rendered_cases {atom : Atom} {characters : List Char} {expression : 
   | bool value =>
     refine .inr ⟨?_, by cases value <;> decide, rfl⟩
     have token : ∀ character ∈ (if value then "True".toList else "False".toList), tokenChar character := by
-      cases value <;> decide
+      cases value <;> (simp; decide)
     simpa [initialPoint] using lex_token_chars _ token []
   | expression children =>
     refine .inl ?_
@@ -978,7 +979,7 @@ private theorem int_token_chars (value : Int) : ∀ character ∈ intChars value
 
 private theorem bool_token_chars (value : Bool) :
     ∀ character ∈ (if value then "True".toList else "False".toList), tokenChar character := by
-  cases value <;> decide
+  cases value <;> (simp; decide)
 
 mutual
   /-- Inside a form, a rendered atom passes through the scanner whole. -/

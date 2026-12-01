@@ -1087,9 +1087,10 @@ theorem tokenText_byteClean (bs : List UInt8) :
 
 private theorem keywords_byteClean :
     ∀ s ∈ pipelineKeywords, ByteClean s := by
-  have h : ∀ s ∈ pipelineKeywords, ∀ c ∈ s.toList, c.toNat < 256 := by
-    decide
-  exact h
+  intro s hs
+  simp only [pipelineKeywords, List.mem_cons, List.not_mem_nil, or_false] at hs
+  rcases hs with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+    (intro c hc; simp at hc; first | (rcases hc with rfl | rfl <;> decide) | (subst hc; decide))
 
 /-- Every token string of an accepted stream is byte-clean. -/
 theorem statements_byteClean {tokens : List LocatedToken}

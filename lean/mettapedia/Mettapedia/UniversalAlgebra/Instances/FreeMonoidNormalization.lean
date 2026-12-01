@@ -144,9 +144,9 @@ noncomputable def quotientWordIso :
         exact (TermQuotient.classOf_eq_iff equationSystem _ _).mpr (normalizes term).symm
   inv_hom_id word := by
     change (reify word.toList).evaluate (mathlibModel (FreeMonoid Nat)) FreeMonoid.of = word
-    apply FreeMonoid.toList.injective
-    simp only [Term.toList_evaluate_freeMonoid, FreeMonoid.toList_of,
-      List.flatMap_singleton', variableWord_reify]
+    apply FreeMonoid.toListEquiv.injective
+    simp only [FreeMonoid.toListEquiv, Equiv.coe_fn_mk, Term.toList_evaluate_freeMonoid,
+      FreeMonoid.toList_of, List.flatMap_singleton', variableWord_reify]
 
 /-- Decidable equality of canonical words decides monoid consequence. -/
 def decideConversion (left right : Term signature) : Bool :=

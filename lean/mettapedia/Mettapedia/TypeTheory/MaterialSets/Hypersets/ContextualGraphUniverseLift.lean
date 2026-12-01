@@ -29,11 +29,11 @@ def diagram (original : Diagram D) : Diagram (Raised (D := D)) where
     map_id point := by
       apply ConcreteCategory.hom_ext
       intro node
-      exact ULift.ext _ _ (original.nodes.map_id_apply point.down node.down)
+      exact ULift.ext (original.nodes.map_id_apply point.down node.down)
     map_comp earlier later := by
       apply ConcreteCategory.hom_ext
       intro node
-      exact ULift.ext _ _ (original.nodes.map_comp_apply earlier.down later.down node.down) }
+      exact ULift.ext (original.nodes.map_comp_apply earlier.down later.down node.down) }
   edge point first second := original.edge point.down first.down second.down
   edge_transport := fun {_ _} arrival {_ _} available => original.edge_transport arrival.down available
 

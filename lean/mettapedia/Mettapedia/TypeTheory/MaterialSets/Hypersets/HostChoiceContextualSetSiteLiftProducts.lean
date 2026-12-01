@@ -107,7 +107,7 @@ theorem native_evaluation (point next : (ContextualFutureSiteLift.base P).Elemen
       ((ContextualFutureSiteLift.elementsDown P).obj point))
     (arrow : point ⟶ next) (argument : (raisedDomain parent).obj next) :
     ((nativeForward parent bodyMap).app point term).app next arrow (domainEquiv parent next argument) =
-      bodyEquiv parent bodyMap ⟨next, argument⟩
+      bodyEquiv parent bodyMap { obj := next, val := argument }
         (ULift.up (term.app ((ContextualFutureSiteLift.elementsDown P).obj next)
           ((ContextualFutureSiteLift.elementsDown P).map arrow) argument.down)) :=
   WiderPresheafSignatureEquivalence.piApply_on_shape (signature parent bodyMap)
@@ -120,15 +120,15 @@ theorem native_material_evaluation (point next : (ContextualFutureSiteLift.base 
     (arrow : point ⟶ next) (argument : (raisedDomain parent).obj next) :
     embedding.app next.1
       (HostChoiceContextualHypersetFamilyClosure.bodyDecoder parent bodyMap
-        ⟨(ContextualFutureSiteLift.elementsDown P).obj next, argument.down⟩
+        { obj := (ContextualFutureSiteLift.elementsDown P).obj next, val := argument.down }
         (term.app ((ContextualFutureSiteLift.elementsDown P).obj next)
           ((ContextualFutureSiteLift.elementsDown P).map arrow) argument.down)).val =
       (HostChoiceContextualHypersetFamilyClosure.bodyDecoder (upperParent parent) (upperBodyMap parent bodyMap)
-        ⟨next, domainEquiv parent next argument⟩
+        { obj := next, val := domainEquiv parent next argument }
         (((nativeForward parent bodyMap).app point term).app next arrow
           (domainEquiv parent next argument))).val := by
   rw [native_evaluation]
-  exact bodyEquiv_value parent bodyMap ⟨next, argument⟩ _
+  exact bodyEquiv_value parent bodyMap { obj := next, val := argument } _
 
 theorem small_native_square :
     (forward parent bodyMap).comp
@@ -146,13 +146,13 @@ theorem material_future_application (point next : (ContextualFutureSiteLift.base
     (arrow : point ⟶ next) (argument : (raisedDomain parent).obj next) :
     embedding.app next.1
       (HostChoiceContextualHypersetFamilyClosure.bodyDecoder parent bodyMap
-        ⟨(ContextualFutureSiteLift.elementsDown P).obj next, argument.down⟩
+        { obj := (ContextualFutureSiteLift.elementsDown P).obj next, val := argument.down }
         (((ContextualSmallFamilyNativeAdjunction.smallToNative (lowerDomain parent) (lowerBody parent bodyMap)).app
           ((ContextualFutureSiteLift.elementsDown P).obj point) term).app
             ((ContextualFutureSiteLift.elementsDown P).obj next)
             ((ContextualFutureSiteLift.elementsDown P).map arrow) argument.down)).val =
       (HostChoiceContextualHypersetFamilyClosure.bodyDecoder (upperParent parent) (upperBodyMap parent bodyMap)
-        ⟨next, domainEquiv parent next argument⟩
+        { obj := next, val := domainEquiv parent next argument }
         (((ContextualSmallFamilyNativeAdjunction.smallToNative (upperDomain parent) (upperBody parent bodyMap)).app point
           ((forward parent bodyMap).app point term)).app next arrow (domainEquiv parent next argument))).val := by
   have expanded :
@@ -165,7 +165,7 @@ theorem material_future_application (point next : (ContextualFutureSiteLift.base
   exact (native_material_evaluation parent bodyMap point next _ arrow argument).trans
     (congrArg (fun function : DependentSection (upperDomain parent) (upperBody parent bodyMap) point =>
       (HostChoiceContextualHypersetFamilyClosure.bodyDecoder (upperParent parent) (upperBodyMap parent bodyMap)
-        ⟨next, domainEquiv parent next argument⟩ (function.app next arrow (domainEquiv parent next argument))).val)
+        { obj := next, val := domainEquiv parent next argument } (function.app next arrow (domainEquiv parent next argument))).val)
       expanded).symm
 
 private theorem native_current {E : Type u} [Category.{u} E] {parameters : E ⥤ Type v}
@@ -183,16 +183,16 @@ theorem material_current_application (point : (ContextualFutureSiteLift.base P).
     (argument : (lowerDomain parent).obj ((ContextualFutureSiteLift.elementsDown P).obj point)) :
     embedding.app point.1
       (HostChoiceContextualHypersetFamilyClosure.bodyDecoder parent bodyMap
-        ⟨(ContextualFutureSiteLift.elementsDown P).obj point, argument⟩
+        { obj := (ContextualFutureSiteLift.elementsDown P).obj point, val := argument }
         (ContextualSmallFamilyTypeFormers.evaluateValue (lowerDomain parent) (lowerBody parent bodyMap)
           ((ContextualFutureSiteLift.elementsDown P).obj point) term argument)).val =
       (HostChoiceContextualHypersetFamilyClosure.bodyDecoder (upperParent parent) (upperBodyMap parent bodyMap)
-        ⟨point, domainEquiv parent point (ULift.up argument)⟩
+        { obj := point, val := domainEquiv parent point (ULift.up argument) }
         (ContextualSmallFamilyTypeFormers.evaluateValue (upperDomain parent) (upperBody parent bodyMap) point
           ((forward parent bodyMap).app point term) (domainEquiv parent point (ULift.up argument)))).val := by
   have result := material_future_application parent bodyMap point point term (𝟙 point) (ULift.up argument)
   change embedding.app point.1 (HostChoiceContextualHypersetFamilyClosure.bodyDecoder parent bodyMap
-      ⟨(ContextualFutureSiteLift.elementsDown P).obj point, argument⟩
+      { obj := (ContextualFutureSiteLift.elementsDown P).obj point, val := argument }
       (((ContextualSmallFamilyNativeAdjunction.smallToNative (lowerDomain parent) (lowerBody parent bodyMap)).app
         ((ContextualFutureSiteLift.elementsDown P).obj point) term).app
           ((ContextualFutureSiteLift.elementsDown P).obj point) (𝟙 _) argument)).val = _ at result
@@ -202,10 +202,10 @@ theorem material_current_application (point : (ContextualFutureSiteLift.base P).
     ((forward parent bodyMap).app point term) (domainEquiv parent point (ULift.up argument))
   exact (congrArg (fun code => embedding.app point.1
     (HostChoiceContextualHypersetFamilyClosure.bodyDecoder parent bodyMap
-      ⟨(ContextualFutureSiteLift.elementsDown P).obj point, argument⟩ code).val) oldValue).symm.trans
+      { obj := (ContextualFutureSiteLift.elementsDown P).obj point, val := argument } code).val) oldValue).symm.trans
         (result.trans (congrArg (fun code =>
           (HostChoiceContextualHypersetFamilyClosure.bodyDecoder (upperParent parent) (upperBodyMap parent bodyMap)
-            ⟨point, domainEquiv parent point (ULift.up argument)⟩ code).val) newValue))
+            { obj := point, val := domainEquiv parent point (ULift.up argument) } code).val) newValue))
 
 theorem upper_beta (consumer : (ContextualFutureSiteLift.base P).Elements ⥤ Type h)
     (operation : Hom (over (upperDomain parent) consumer) (upperBody parent bodyMap)) :
@@ -270,22 +270,22 @@ theorem first_member_value (point : (ContextualFutureSiteLift.base P).Elements)
     (term : (lower parent bodyMap).obj ((ContextualFutureSiteLift.elementsDown P).obj point)) :
     embedding.app point.1
       (HostChoiceContextualHypersetModel.memberDecoder
-        ⟨point.1.down, parent.app point.1.down point.2⟩ term.1).val =
+        { obj := point.1.down, val := parent.app point.1.down point.2 } term.1).val =
       (HostChoiceContextualHypersetModel.memberDecoder
-        ⟨point.1, (upperParent parent).app point.1 point.2⟩
+        { obj := point.1, val := (upperParent parent).app point.1 point.2 }
         ((forward parent bodyMap).app point term).1).val :=
   HostChoiceContextualSetSiteLiftCoherence.code_value
-    ⟨point.1, (raisedParent parent).app point.1 point.2⟩ term.1
+    { obj := point.1, val := (raisedParent parent).app point.1 point.2 } term.1
 
 theorem second_member_value (point : (ContextualFutureSiteLift.base P).Elements)
     (term : (lower parent bodyMap).obj ((ContextualFutureSiteLift.elementsDown P).obj point)) :
     embedding.app point.1
       (HostChoiceContextualHypersetFamilyClosure.bodyDecoder parent bodyMap
-        ⟨(ContextualFutureSiteLift.elementsDown P).obj point, term.1⟩ term.2).val =
+        { obj := (ContextualFutureSiteLift.elementsDown P).obj point, val := term.1 } term.2).val =
       (HostChoiceContextualHypersetFamilyClosure.bodyDecoder (upperParent parent) (upperBodyMap parent bodyMap)
-        ⟨point, ((forward parent bodyMap).app point term).1⟩
+        { obj := point, val := ((forward parent bodyMap).app point term).1 }
         ((forward parent bodyMap).app point term).2).val :=
-  bodyEquiv_value parent bodyMap ⟨point, ULift.up term.1⟩ (ULift.up term.2)
+  bodyEquiv_value parent bodyMap { obj := point, val := ULift.up term.1 } (ULift.up term.2)
 
 theorem upper_beta (result : (ContextualFutureSiteLift.base P).Elements ⥤ Type h)
     (operation : Hom (upper parent bodyMap) result) :

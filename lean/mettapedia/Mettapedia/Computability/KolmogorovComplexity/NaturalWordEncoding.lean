@@ -31,7 +31,7 @@ decreasing_by
 
 theorem encode_decode (n : Nat) : encode (decode n) = n := by
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
       cases n with
       | zero => simp [decode, encode]
       | succ n =>

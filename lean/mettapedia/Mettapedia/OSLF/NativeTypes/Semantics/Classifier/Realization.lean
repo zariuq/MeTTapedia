@@ -176,6 +176,8 @@ theorem sigma_at {n : Nat} (context : Scope W n) (carrier : D.Carrier) (kind : H
   NativeLocalTypeFormers.sigma_reindex ((NativeModel W).toEmpty context.1)
     (codeMeaning operational carrier) (certifiedBody operational carrier kind)
 
+attribute [local irreducible] NativeLocalTypeFormers.sigma
+
 def sectionAt {n : Nat} (context : Scope W n) (carrier : D.Carrier) (kind : HSort)
     (value : ((certifiedMeaning operational carrier kind).reindex
       ((NativeModel W).toEmpty context.1)).decoded.sections) :
@@ -209,10 +211,10 @@ theorem first_exact {n : Nat} (context : Scope W n) (carrier : D.Carrier) (kind 
   have points : HEq
       ((NativeLocalTypeOperations.sumTermEquiv _ _ (sectionAt operational context carrier kind value)).val point)
       (value.val point) := CubeNativeSemanticCasts.sectionValue_heq families sections point
-  change _ = ((certifiedDecodeIso operational carrier kind).hom.app ⟨point.1, PUnit.unit⟩
+  change _ = ((certifiedDecodeIso operational carrier kind).hom.app { obj := point.obj, val := PUnit.unit }
     (value.val point)).1
   have oldDecoded : HEq
-      ((certifiedDecodeIso operational carrier kind).hom.app ⟨point.1, PUnit.unit⟩ (value.val point))
+      ((certifiedDecodeIso operational carrier kind).hom.app { obj := point.obj, val := PUnit.unit } (value.val point))
       (value.val point) := by
     exact CubeNativeSemanticCasts.castIsoValue_heq
       (sigmaDecode (codeMeaning operational carrier) (certifiedBody operational carrier kind)) _ _

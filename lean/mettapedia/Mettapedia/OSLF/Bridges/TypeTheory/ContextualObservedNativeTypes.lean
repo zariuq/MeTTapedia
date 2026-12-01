@@ -306,7 +306,7 @@ theorem source_observed_support :
   ext X source
   change Nonempty _ ↔ Nonempty _
   exact (PowerClassPresheafDescent.sourceFibreEquiv profile.sourceFace profile.classFace
-    profile.observation graphs transport ⟨X, source⟩).nonempty_congr
+    profile.observation graphs transport (profile.sourceFace.elementsMk X source)).nonempty_congr
 
 theorem source_support_kernel (X : Cᵒᵖ) (left right : profile.sourceFace.obj X)
     (related : (profile.system X).Bisimilar left right) :
@@ -439,8 +439,8 @@ theorem sourceDiamond_native_step
     (agree : ∀ X, ObservedNativeTypes.ActionsPresentSteps (M := profile.system X))
     (predicate : Subfunctor profile.sourceFace) (X : Cᵒᵖ) (source : profile.sourceFace.obj X) :
     source ∈ (diamond (sourceGraph profile occurrences action) predicate).obj X ↔
-      Mettapedia.OSLF.Framework.GSLTTypeSynthesis.gsltDiamond (profile.theory X) (predicate.obj X) source := by
-  refine Iff.trans ?_ (Mettapedia.OSLF.Framework.GSLTTypeSynthesis.gsltDiamond_spec (profile.theory X) (predicate.obj X) source).symm
+      Mettapedia.OSLF.Framework.GSLTTypeSynthesis.gsltDiamond (profile.theory X) (fun s => s ∈ predicate.obj X) source := by
+  refine Iff.trans ?_ (Mettapedia.OSLF.Framework.GSLTTypeSynthesis.gsltDiamond_spec (profile.theory X) (fun s => s ∈ predicate.obj X) source).symm
   constructor
   · rintro ⟨event, holds, same⟩
     refine ⟨event.target, ?_, holds⟩
@@ -560,9 +560,9 @@ theorem phasePredicate_no_classifier_factor :
 The two starting states nevertheless have the same observed material value. -/
 theorem native_diamond_distinguishes_erased_phase :
     Mettapedia.OSLF.Framework.GSLTTypeSynthesis.gsltDiamond (theory (world 0))
-      (phasePredicate.obj (world 0)) (stageValue 0 0 (by omega) false) ∧
+      (fun s => s ∈ phasePredicate.obj (world 0)) (stageValue 0 0 (by omega) false) ∧
     ¬ Mettapedia.OSLF.Framework.GSLTTypeSynthesis.gsltDiamond (theory (world 0))
-      (phasePredicate.obj (world 0)) (stageValue 0 0 (by omega) true) := by
+      (fun s => s ∈ phasePredicate.obj (world 0)) (stageValue 0 0 (by omega) true) := by
   constructor
   · apply (gsltDiamond_spec (theory (world 0)) _ _).mpr
     exact ⟨flip (stageValue 0 0 (by omega) false), rfl, rfl⟩
@@ -625,7 +625,7 @@ theorem phaseFamily_support_top :
     trivial
   · intro _
     exact ⟨(PowerClassPresheafDescent.sourceMaterialMemberEquiv model.sourceFace alternativeGraphs
-      ⟨X, source⟩).symm (phaseTerm ⟨X, source⟩)⟩
+      (model.sourceFace.elementsMk X source)).symm (phaseTerm (model.sourceFace.elementsMk X source))⟩
 
 /-- Native image support is total, while the authored natural section still
 cannot be reified as a section of the observed family. -/

@@ -261,9 +261,9 @@ variable {ι : Type u} (r : ι → PBit R)
 def productScore (P : Finset ι) : PBit R :=
   ⟨∏ e ∈ P, (r e).support, ∏ e ∈ P, (r e).opposition,
     Finset.prod_nonneg fun e _ => (r e).support_nonneg,
-    Finset.prod_le_one (fun e _ => (r e).support_nonneg) fun e _ => (r e).support_le_one,
+    Finset.prod_le_one₀ (fun e _ => (r e).support_nonneg) fun e _ => (r e).support_le_one,
     Finset.prod_nonneg fun e _ => (r e).opposition_nonneg,
-    Finset.prod_le_one (fun e _ => (r e).opposition_nonneg) fun e _ => (r e).opposition_le_one⟩
+    Finset.prod_le_one₀ (fun e _ => (r e).opposition_nonneg) fun e _ => (r e).opposition_le_one⟩
 
 /-- **The truth conjunction** `L(r, P) = (min p_e, max n_e)`, with `L(r, ∅) = T`. -/
 def conjunctionScore (P : Finset ι) : PBit R :=
@@ -283,9 +283,9 @@ order. -/
 theorem pattern_extension {P Q : Finset ι} (sub : P ⊆ Q) :
     productScore r Q ≤ productScore r P ∧ (conjunctionScore r Q).TruthLE (conjunctionScore r P) := by
   refine ⟨⟨?_, ?_⟩, ?_, ?_⟩
-  · exact Finset.prod_le_prod_of_subset_of_le_one sub (fun e _ => (r e).support_nonneg)
+  · exact Finset.prod_le_prod_of_subset_of_le_one₀ sub (fun e _ => (r e).support_nonneg)
       (fun e _ _ => (r e).support_le_one)
-  · exact Finset.prod_le_prod_of_subset_of_le_one sub (fun e _ => (r e).opposition_nonneg)
+  · exact Finset.prod_le_prod_of_subset_of_le_one₀ sub (fun e _ => (r e).opposition_nonneg)
       (fun e _ _ => (r e).opposition_le_one)
   · exact (Finset.le_fold_min _).mpr ⟨(Finset.fold_min_le _).mpr (Or.inl le_rfl), fun e he =>
       (Finset.fold_min_le _).mpr (Or.inr ⟨e, sub he, le_rfl⟩)⟩
@@ -480,7 +480,7 @@ theorem oppositionGate_pattern_proxy (hk : ∀ q, (k q).support = 0) (P : Finset
   · unfold proxy productScore
     simp only [supp]
     have : ∏ q ∈ P, (t q).opposition ≤ ∏ q ∈ P, (gate s k t q).opposition :=
-      Finset.prod_le_prod (fun q _ => (t q).opposition_nonneg) fun q _ => opp q
+      Finset.prod_le_prod₀ (fun q _ => (t q).opposition_nonneg) fun q _ => opp q
     linarith
   · unfold proxy conjunctionScore
     simp only [supp]

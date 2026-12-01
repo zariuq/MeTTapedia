@@ -254,9 +254,9 @@ def loweringNTT (Value : Type) :
 reflection, not merely forward preservation. -/
 theorem lowering_diamond_exact (Value : Type)
     (predicate : Set (State Value)) :
-    Set.preimage lowerState (gsltDiamond (gslt Value) predicate) =
-      gsltDiamond (chronologicalGSLT Value)
-        (Set.preimage lowerState predicate) :=
+    Set.preimage lowerState (Set.ofPred (gsltDiamond (gslt Value) (· ∈ predicate))) =
+      Set.ofPred (gsltDiamond (chronologicalGSLT Value)
+        (· ∈ Set.preimage lowerState predicate)) :=
   Mettapedia.OSLF.Framework.LanguageIndexedModalFunctor.CoveredTranslation.preimage_diamond
     (lowering Value) predicate
 

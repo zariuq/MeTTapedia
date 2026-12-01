@@ -1,4 +1,5 @@
 import Mettapedia.Languages.MeTTa.PeTTa.Bridges.IntegerSortSource
+import Batteries.Tactic.OpenPrivate
 import Mettapedia.Languages.MeTTa.PeTTa.Bridges.AccountedFoldEntry
 
 /-!

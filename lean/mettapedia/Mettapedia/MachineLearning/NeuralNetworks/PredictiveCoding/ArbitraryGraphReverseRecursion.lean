@@ -78,7 +78,7 @@ theorem satisfiesDAGReverseRecursion_unique
         dagMaxRank G - G.rank u = measure → error₁ u = error₂ u := by
     intro measure
     induction measure using Nat.strong_induction_on with
-    | h measure ih =>
+    | ind measure ih =>
         intro u hmeasure
         by_cases hut : u ∈ terminal
         · rw [h₁.1 u hut, h₂.1 u hut]

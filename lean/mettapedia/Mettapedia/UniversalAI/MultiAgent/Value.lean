@@ -376,7 +376,7 @@ theorem othersProb_le_one {n : ℕ} (π : MultiAgentPolicy n)
     (h : MultiAgentHistory n) (ja : JointAction n) (i : Fin n)
     (hw : h.wellFormed = true) : othersProb π h ja i ≤ 1 := by
   simp only [othersProb]
-  apply Finset.prod_le_one
+  apply Finset.prod_le_one₀
   · intro j _; exact zero_le
   · intro j _hj
     have hpview := MultiAgentHistory.playerView_wellFormed j h hw

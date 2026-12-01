@@ -34,13 +34,13 @@ structure IsBisimulation
     relation second (A.map step left) (A.map step right)
   forth : ∀ {point left right}, relation point left right →
     ∀ (future : Future.Objects point) {child},
-      (coalgebra.app point left).val.holds ⟨future, child⟩ →
-      ∃ matching, (coalgebra.app point right).val.holds ⟨future, matching⟩ ∧
+      (coalgebra.app point left).val.holds { obj := future, val := child } →
+      ∃ matching, (coalgebra.app point right).val.holds { obj := future, val := matching } ∧
         relation future.1 child matching
   back : ∀ {point left right}, relation point left right →
     ∀ (future : Future.Objects point) {child},
-      (coalgebra.app point right).val.holds ⟨future, child⟩ →
-      ∃ matching, (coalgebra.app point left).val.holds ⟨future, matching⟩ ∧
+      (coalgebra.app point right).val.holds { obj := future, val := child } →
+      ∃ matching, (coalgebra.app point left).val.holds { obj := future, val := matching } ∧
         relation future.1 matching child
 
 variable (coalgebra : NaturalHom A (CoveredFuturePowerFamilies.family A))
@@ -134,9 +134,9 @@ theorem coalgebra_map_truth (operation : NaturalHom A B)
     (target : NaturalHom B (CoveredFuturePowerFamilies.family B))
     (square : coalgebra.comp (CoveredFuturePowerFunctor.imageHom operation) = operation.comp target)
     (point : D) (argument : A.obj point) (future : Future.Objects point) (child : B.obj future.1) :
-    (target.app point (operation.app point argument)).val.holds ⟨future, child⟩ ↔
+    (target.app point (operation.app point argument)).val.holds { obj := future, val := child } ↔
       ∃ original, operation.app future.1 original = child ∧
-        (coalgebra.app point argument).val.holds ⟨future, original⟩ := by
+        (coalgebra.app point argument).val.holds { obj := future, val := original } := by
   have same := congrArg (fun map : NaturalHom A (CoveredFuturePowerFamilies.family B) =>
     map.app point argument) square
   change CoveredFuturePowerFunctor.imagePower operation point (coalgebra.app point argument) =
@@ -256,7 +256,7 @@ theorem kernel_isBisimulation (operation : NaturalHom A B)
         map.app point right) square
       exact first.trans ((congrArg (target.app point) same).trans second.symm)
     have truth : (CoveredFuturePowerFunctor.imagePower operation point (coalgebra.app point left)).val.holds
-        ⟨future, operation.app future.1 child⟩ := ⟨child, rfl, available⟩
+        { obj := future, val := operation.app future.1 child } := ⟨child, rfl, available⟩
     rw [projected] at truth
     obtain ⟨matching, sameValue, matched⟩ := truth
     exact ⟨matching, matched, sameValue.symm⟩
@@ -270,7 +270,7 @@ theorem kernel_isBisimulation (operation : NaturalHom A B)
         map.app point left) square
       exact first.trans ((congrArg (target.app point) same.symm).trans second.symm)
     have truth : (CoveredFuturePowerFunctor.imagePower operation point (coalgebra.app point right)).val.holds
-        ⟨future, operation.app future.1 child⟩ := ⟨child, rfl, available⟩
+        { obj := future, val := operation.app future.1 child } := ⟨child, rfl, available⟩
     rw [projected] at truth
     obtain ⟨matching, sameValue, matched⟩ := truth
     exact ⟨matching, matched, sameValue⟩

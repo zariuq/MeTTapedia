@@ -26,10 +26,10 @@ def branchTarget (target : D ⥤ Type u) : position.Elements ⥤ Type u :=
 
 private theorem elementArrow_heq {X : shape.Elements} {Y : D}
     {first second : shape.obj Y} (same : first = second)
-    (left : X ⟶ (⟨Y, first⟩ : shape.Elements)) (right : X ⟶ (⟨Y, second⟩ : shape.Elements))
+    (left : X ⟶ ({ obj := Y, val := first } : shape.Elements)) (right : X ⟶ ({ obj := Y, val := second } : shape.Elements))
     (arrows : left.1 = right.1) : HEq left right := by
   cases same
-  exact heq_of_eq (Subtype.ext arrows)
+  exact heq_of_eq (Functor.Elements.hom_ext arrows)
 
 private theorem sectionApp_heq (target : D ⥤ Type u) {X : shape.Elements}
     (sectionValue : DependentSection position (branchTarget shape position target) X)
@@ -43,12 +43,12 @@ private theorem sectionApp_heq (target : D ⥤ Type u) {X : shape.Elements}
 
 def toSection (target : D ⥤ Type u) {X : D} {label : shape.obj X}
     (branches : Branches shape position target label) :
-    DependentSection position (branchTarget shape position target) ⟨X, label⟩ where
+    DependentSection position (branchTarget shape position target) { obj := X, val := label } where
   app point arrow argument := branches.app point.1 arrow.1
-    (cast (congrArg (fun value => position.obj ⟨point.1, value⟩) arrow.2.symm) argument)
+    (cast (congrArg (fun value => position.obj { obj := point.1, val := value }) arrow.2.symm) argument)
   naturality {first second} step restriction argument := by
-    rcases first with ⟨Y, firstLabel⟩
-    rcases second with ⟨Z, secondLabel⟩
+    cases first; rename_i Y firstLabel
+    cases second; rename_i Z secondLabel
     rcases step with ⟨later, laterLabel⟩
     rcases restriction with ⟨earlier, earlierLabel⟩
     change Y ⟶ Z at later
@@ -56,7 +56,7 @@ def toSection (target : D ⥤ Type u) {X : D} {label : shape.obj X}
     change shape.map later firstLabel = secondLabel at laterLabel
     change shape.map earlier label = firstLabel at earlierLabel
     subst secondLabel
-    let transported := cast (congrArg (fun value => position.obj ⟨Y, value⟩) earlierLabel.symm) argument
+    let transported := cast (congrArg (fun value => position.obj { obj := Y, val := value }) earlierLabel.symm) argument
     refine (branches.naturality Y Z earlier later transported).trans ?_
     apply branches.app_eq rfl
     exact (cast_heq _ _).trans
@@ -64,14 +64,14 @@ def toSection (target : D ⥤ Type u) {X : D} {label : shape.obj X}
         (cast_heq _ _).symm)
 
 def fromSection (target : D ⥤ Type u) {X : D} {label : shape.obj X}
-    (sectionValue : DependentSection position (branchTarget shape position target) ⟨X, label⟩) :
+    (sectionValue : DependentSection position (branchTarget shape position target) { obj := X, val := label }) :
     Branches shape position target label where
-  app Y arrow branch := sectionValue.app ⟨Y, shape.map arrow label⟩ (argumentMap shape arrow label) branch
+  app Y arrow branch := sectionValue.app { obj := Y, val := shape.map arrow label } (argumentMap shape arrow label) branch
   naturality Y Z first later branch := by
     refine (sectionValue.naturality (argumentMap shape later (shape.map first label))
       (argumentMap shape first label) branch).trans ?_
     exact eq_of_heq (sectionApp_heq shape position target sectionValue
-      (congrArg (Sigma.mk Z) (shape.map_comp_apply first later label).symm)
+      (congrArg (shape.elementsMk Z) (shape.map_comp_apply first later label).symm)
       ((argumentMap shape first label) ≫ (argumentMap shape later (shape.map first label)))
       (argumentMap shape (first ≫ later) label)
       (elementArrow_heq shape (shape.map_comp_apply first later label).symm _ _ rfl)
@@ -81,15 +81,17 @@ def fromSection (target : D ⥤ Type u) {X : D} {label : shape.obj X}
 family semantics, with its complete future-index naturality predicate. -/
 def branchEquiv (target : D ⥤ Type u) (X : D) (label : shape.obj X) :
     Branches shape position target label ≃
-      DependentSection position (branchTarget shape position target) ⟨X, label⟩ where
+      DependentSection position (branchTarget shape position target) { obj := X, val := label } where
   toFun := toSection shape position target
   invFun := fromSection shape position target
   left_inv branches := Branches.ext fun _ _ _ => rfl
   right_inv sectionValue := by
     apply DependentSection.ext
-    rintro ⟨Y, nextLabel⟩ ⟨arrow, labels⟩ argument
+    intro p arrowPair argument
+    cases p; rename_i Y nextLabel
+    rcases arrowPair with ⟨arrow, labels⟩
     exact eq_of_heq (sectionApp_heq shape position target sectionValue
-      (congrArg (Sigma.mk Y) labels)
+      (congrArg (shape.elementsMk Y) labels)
       (argumentMap shape arrow label) ⟨arrow, labels⟩
       (elementArrow_heq shape labels _ _ rfl) _ _ (cast_heq _ _))
 
@@ -97,7 +99,7 @@ theorem branchEquiv_value (target : D ⥤ Type u) (X : D) (label : shape.obj X)
     (branches : Branches shape position target label) (Y : D) (arrow : X ⟶ Y)
     (branch : Position shape position label arrow) :
     (branchEquiv shape position target X label branches).app
-      ⟨Y, shape.map arrow label⟩ (argumentMap shape arrow label) branch = branches.app Y arrow branch := rfl
+      { obj := Y, val := shape.map arrow label } (argumentMap shape arrow label) branch = branches.app Y arrow branch := rfl
 
 theorem branchEquiv_restrict (target : D ⥤ Type u) {X Y : D} (arrow : X ⟶ Y)
     (label : shape.obj X) (branches : Branches shape position target label) :
@@ -105,7 +107,9 @@ theorem branchEquiv_restrict (target : D ⥤ Type u) {X Y : D} (arrow : X ⟶ Y)
       DependentSection.restrict position (branchTarget shape position target)
         (argumentMap shape arrow label) (branchEquiv shape position target X label branches) := by
   apply DependentSection.ext
-  rintro ⟨Z, nextLabel⟩ ⟨later, labels⟩ argument
+  intro p arrowPair argument
+  cases p; rename_i Z nextLabel
+  rcases arrowPair with ⟨later, labels⟩
   apply branches.app_eq rfl
   exact (cast_heq _ _).trans ((cast_heq _ _).trans (cast_heq _ _).symm)
 

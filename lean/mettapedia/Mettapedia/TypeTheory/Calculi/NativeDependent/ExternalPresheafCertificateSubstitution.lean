@@ -47,8 +47,6 @@ def reindex (interpretation : Interpretation D context term type P) (f : Q ⟶ P
 
 variable (interpretation : Interpretation D context term type P) (f : Q ⟶ P)
 
-local instance semanticCategory : Category.{u} interpretation.semanticContext.1.Elements :=
-  categoryOfElements (interpretation.semanticContext.1 : Cᵒᵖ ⥤ Type u)
 
 theorem valueFamily_substitution :
     (reindex interpretation f).valueFamily = reindexDisplayed f interpretation.valueFamily :=
@@ -118,7 +116,8 @@ theorem native_value_substitution (point : Q.Elements)
     (tree : External.Derivation D (.term context term type)) :
     ((reindex interpretation f).valueSection tree).val point =
       (interpretation.nativeSection tree).val
-        (interpretation.interface.mapElements.obj (f.mapElements.obj point)) := rfl
+        ((show P ⟶ @id (Cᵒᵖ ⥤ Type u) interpretation.semanticContext.1 from interpretation.interface).mapElements.obj
+          (f.mapElements.obj point)) := rfl
 
 theorem tree_readout_square :
     (comparison interpretation f).hom ≫

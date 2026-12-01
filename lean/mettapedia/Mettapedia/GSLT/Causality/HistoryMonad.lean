@@ -169,7 +169,7 @@ theorem history_unique_parent (labels : EventLabels S E) (names : labels.NamesSo
   obtain ⟨before, last⟩ := List.append_inj' words rfl
   have events : event = event' := List.singleton_inj.mp last
   subst events
-  exact ⟨names labelled labelled', FreeMonoid.toList.injective before⟩
+  exact ⟨names labelled labelled', FreeMonoid.toListEquiv.injective before⟩
 
 /-- Every theory has a history theory in which every configuration has at most
 one parent. -/

@@ -25,9 +25,9 @@ variable (body : domain.Elements ⥤ Type u)
 abbrev domainUnder := ContextualSmallFamilyUniverse.substitutedFamily domain change
 
 def argumentsUnder : (domainUnder change domain).Elements ⥤ domain.Elements where
-  obj argument := ⟨(ContextualSmallFamilyUniverse.elementMap change).obj argument.1, argument.2⟩
-  map step := CategoryOfElements.homMk (F := domain) _ _
-    ((ContextualSmallFamilyUniverse.elementMap change).map step.1) step.2
+  obj argument := domain.elementsMk ((ContextualSmallFamilyUniverse.elementMap change).obj argument.1) argument.2
+  map step := Functor.Elements.homMk (F := domain)
+    ((ContextualSmallFamilyUniverse.elementMap change).map step.hom) step.map_val
   map_id _ := rfl
   map_comp _ _ := rfl
 
@@ -65,7 +65,7 @@ theorem changeFuturePoint_eq (point : other.Elements) (future : Future.Objects p
     (ContextualSmallFamilyUniverse.futureElement point.1 (change.app point.1 point.2)).obj future =
       (ContextualSmallFamilyUniverse.elementMap change).obj
         ((ContextualSmallFamilyUniverse.futureElement point.1 point.2).obj future) :=
-  congrArg (fun value : base.obj future.1 => (⟨future.1, value⟩ : base.Elements))
+  congrArg (base.elementsMk future.1)
     (change.naturality future.2 point.2)
 
 theorem futureArgumentChange_embedding (point : other.Elements)
@@ -73,7 +73,7 @@ theorem futureArgumentChange_embedding (point : other.Elements)
     (futureArguments domain ((ContextualSmallFamilyUniverse.elementMap change).obj point)).obj
         ((futureArgumentChange change domain point).obj argument) =
       (argumentsUnder change domain).obj ((futureArguments (domainUnder change domain) point).obj argument) := by
-  apply Sigma.ext
+  apply elements_ext_heq
     ((congrArg (ContextualSmallFamilyUniverse.futureElement point.1 (change.app point.1 point.2)).obj
       (futureArgumentChange_context change domain point argument)).trans (changeFuturePoint_eq change point argument.1))
   exact futureArgumentChange_value change domain point argument
@@ -93,8 +93,8 @@ theorem futureArgumentChange_embedding_arrow (point : other.Elements)
   apply elementArrow_heq (futureArgumentChange_embedding change domain point first)
     (futureArgumentChange_embedding change domain point second)
   exact ContextualSmallFamilyUniverse.elementsArrow_heq
-    (congrArg Sigma.fst (futureArgumentChange_embedding change domain point first))
-    (congrArg Sigma.fst (futureArgumentChange_embedding change domain point second)) _ _
+    (congrArg Functor.Elements.obj (futureArgumentChange_embedding change domain point first))
+    (congrArg Functor.Elements.obj (futureArgumentChange_embedding change domain point second)) _ _
     (futureArgumentChange_arrow change domain point step)
 
 theorem futureBody_change (point : other.Elements) :
@@ -164,7 +164,7 @@ theorem futureArgumentChange_prefix {first second : other.Elements} (step : firs
         (futureArgumentChange_context change domain second argument)).trans
         ((prefixArguments_context (domainUnder change domain) step argument).symm.trans
           (futureArgumentChange_context change domain first _).symm))
-  exact Sigma.ext context
+  exact elements_ext_heq context
     (((prefixArguments_value domain ((ContextualSmallFamilyUniverse.elementMap change).map step) _).trans
       (futureArgumentChange_value change domain second argument)).trans
         ((futureArgumentChange_value change domain first _).trans
@@ -228,7 +228,7 @@ theorem futureArgumentChange_current (point : other.Elements)
     (argument : (domainUnder change domain).obj point) :
     (futureArgumentChange change domain point).obj (currentArgument (domainUnder change domain) point argument) =
       currentArgument domain ((ContextualSmallFamilyUniverse.elementMap change).obj point) argument := by
-  apply Sigma.ext (futureArgumentChange_context change domain point _)
+  apply elements_ext_heq (futureArgumentChange_context change domain point _)
   exact ((futureArgumentChange_value change domain point _).trans
     (currentArgument_value (domainUnder change domain) point argument)).trans
       (currentArgument_value domain ((ContextualSmallFamilyUniverse.elementMap change).obj point) argument).symm

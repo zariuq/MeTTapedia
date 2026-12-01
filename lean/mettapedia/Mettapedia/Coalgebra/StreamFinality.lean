@@ -190,7 +190,7 @@ def restrictPrefix {earlier later : Nat}
     (bounded : earlier ≤ later) :
     Prefix Label later → Prefix Label earlier :=
   fun observation index =>
-    observation ⟨index.val, lt_of_lt_of_le index.isLt bounded⟩
+    observation ⟨index.val, Nat.lt_of_lt_of_le index.isLt bounded⟩
 
 @[simp]
 theorem restrictPrefix_finiteView

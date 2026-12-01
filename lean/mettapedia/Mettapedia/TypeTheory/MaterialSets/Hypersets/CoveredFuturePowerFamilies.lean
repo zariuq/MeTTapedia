@@ -62,14 +62,14 @@ structure Enumeration {A : D ⥤ Type v} {point : D} (predicate : Predicate A po
   Carrier : Future.Objects point → Type u
   value : (future : Future.Objects point) → Carrier future → A.obj future.1
   covered : ∀ future argument,
-    predicate.holds ⟨future, argument⟩ ↔ ∃ code, value future code = argument
+    predicate.holds { obj := future, val := argument } ↔ ∃ code, value future code = argument
 
 abbrev Power (A : D ⥤ Type v) (point : D) :=
   {predicate : Predicate A point // Nonempty (Enumeration predicate)}
 
 def futurePrecompose (A : D ⥤ Type v) {first second : D} (step : first ⟶ second) :
     Arguments A second ⥤ Arguments A first where
-  obj argument := ⟨⟨argument.1.1, step ≫ argument.1.2⟩, argument.2⟩
+  obj argument := { obj := ⟨argument.1.1, step ≫ argument.1.2⟩, val := argument.2 }
   map move := ⟨⟨move.1.1, by rw [Category.assoc, move.1.2]⟩, move.2⟩
   map_id _ := rfl
   map_comp _ _ := rfl
@@ -96,18 +96,16 @@ theorem restrict_identity (A : D ⥤ Type v) (point : D) (predicate : Predicate 
     restrict A (𝟙 point) predicate = predicate := by
   apply Predicate.ext
   intro argument
-  change predicate.holds ⟨⟨argument.1.1, 𝟙 point ≫ argument.1.2⟩, argument.2⟩ ↔ _
+  change predicate.holds { obj := ⟨argument.1.1, 𝟙 point ≫ argument.1.2⟩, val := argument.2 } ↔ _
   rw [Category.id_comp]
-  rcases argument with ⟨⟨_, _⟩, _⟩
-  exact Iff.rfl
 
 theorem restrict_comp (A : D ⥤ Type v) {first middle last : D}
     (earlier : first ⟶ middle) (later : middle ⟶ last) (predicate : Predicate A first) :
     restrict A (earlier ≫ later) predicate = restrict A later (restrict A earlier predicate) := by
   apply Predicate.ext
   intro argument
-  change predicate.holds ⟨⟨argument.1.1, (earlier ≫ later) ≫ argument.1.2⟩, argument.2⟩ ↔
-    predicate.holds ⟨⟨argument.1.1, earlier ≫ (later ≫ argument.1.2)⟩, argument.2⟩
+  change predicate.holds { obj := ⟨argument.1.1, (earlier ≫ later) ≫ argument.1.2⟩, val := argument.2 } ↔
+    predicate.holds { obj := ⟨argument.1.1, earlier ≫ (later ≫ argument.1.2)⟩, val := argument.2 }
   rw [Category.assoc]
 
 theorem restrictPower_identity (A : D ⥤ Type v) (point : D) (predicate : Power A point) :
@@ -133,12 +131,12 @@ def family (A : D ⥤ Type v) : D ⥤ Type (max u v) where
     exact restrictPower_comp A earlier later
 
 def current (A : D ⥤ Type v) (point : D) (argument : A.obj point) : Arguments A point :=
-  ⟨⟨point, 𝟙 point⟩, argument⟩
+  { obj := ⟨point, 𝟙 point⟩, val := argument }
 
 /-- The actual truth subtype enumerates every predicate on small arguments. -/
 def smallEnumeration {A : D ⥤ Type u} {point : D} (predicate : Predicate A point) :
     Enumeration predicate where
-  Carrier future := {argument : A.obj future.1 // predicate.holds ⟨future, argument⟩}
+  Carrier future := {argument : A.obj future.1 // predicate.holds { obj := future, val := argument }}
   value _ code := code.val
   covered _ _ := ⟨fun available => ⟨⟨_, available⟩, rfl⟩,
     fun ⟨code, same⟩ => same ▸ code.property⟩

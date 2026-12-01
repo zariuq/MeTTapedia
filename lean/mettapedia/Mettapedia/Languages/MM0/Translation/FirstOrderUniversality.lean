@@ -226,7 +226,7 @@ theorem code_numTerm (n : ℕ) :
 
 theorem code_haltsTerm (c : Code) (n : ℕ) :
     code (haltsTerm c n) = (0 :: 0 :: 38 :: code (codeTerm c)) ++ code (numTerm n) := by
-  simp [haltsTerm, judgmentTerm, Preterm.applyArgs, code]
+  simp [haltsTerm, judgmentTerm, Preterm.applyArgs, FirstOrderEnumeration.code]
 
 theorem haltsTerm_computable (c : Code) : Computable fun n => code (haltsTerm c n) := by
   have numerals : Primrec fun n : ℕ => (fun string : List ℕ => 0 :: 4 :: string)^[n] [2] :=
@@ -254,7 +254,7 @@ theorem re_iff_firstOrder_mm0 (p : ℕ → Prop) :
     rw [terms, definitions, theorems]
     exact (represents n).trans ((derives_halts_iff c n).trans (mm0_derives_iff (.halts c n)).symm)
   · rintro ⟨theory, firstOrder, expression, computable, represents⟩
-    have composed : REPred fun n => ∃ other, code other = code (expression n) ∧
+    have composed : REPred fun n => ∃ other, FirstOrderEnumeration.code other = FirstOrderEnumeration.code (expression n) ∧
         Kernel.Derives theory.termSignature theory.definitionSignature theory.theoremSignature
           [] [] other :=
       Partrec.comp (derives_re theory firstOrder [] []) computable

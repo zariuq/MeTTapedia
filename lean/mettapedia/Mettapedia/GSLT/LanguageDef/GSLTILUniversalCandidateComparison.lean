@@ -585,11 +585,11 @@ theorem exact_logic_reindexing_requires_bounded_route
     {source target : GSLT.{uTerm}}
     (translation : OperationalTranslation source target) :
     ((∀ predicate : Set target.Term,
-        Set.preimage translation.mapTerm (gsltDiamond target predicate) =
-          gsltDiamond source (Set.preimage translation.mapTerm predicate)) ∧
+        Set.preimage translation.mapTerm (Set.ofPred (gsltDiamond target (· ∈ predicate))) =
+          Set.ofPred (gsltDiamond source (· ∈ Set.preimage translation.mapTerm predicate))) ∧
       (∀ predicate : Set target.Term,
-        Set.preimage translation.mapTerm (gsltBox target predicate) =
-          gsltBox source (Set.preimage translation.mapTerm predicate))) ↔
+        Set.preimage translation.mapTerm (Set.ofPred (gsltBox target (· ∈ predicate))) =
+          Set.ofPred (gsltBox source (· ∈ Set.preimage translation.mapTerm predicate)))) ↔
       ∃ modal : ModalTranslation source target,
         modal.toCoveredTranslation.toOperational = translation :=
   exact_modal_reindexing_iff_bounded_extension translation

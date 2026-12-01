@@ -62,9 +62,9 @@ instance siteCategory : Category.{u} Site where
   Hom _ _ := ULift.{u, 0} Nat
   id _ := ⟨0⟩
   comp first second := ⟨first.down + second.down⟩
-  id_comp arrow := ULift.ext _ _ (Nat.zero_add arrow.down)
-  comp_id arrow := ULift.ext _ _ (Nat.add_zero arrow.down)
-  assoc first second third := ULift.ext _ _ (Nat.add_assoc first.down second.down third.down)
+  id_comp arrow := ULift.ext (Nat.zero_add arrow.down)
+  comp_id arrow := ULift.ext (Nat.add_zero arrow.down)
+  assoc first second third := ULift.ext (Nat.add_assoc first.down second.down third.down)
 
 def base : Siteᵒᵖ ⥤ Type u where
   obj _ := ULift.{u, 0} PUnit
@@ -76,23 +76,18 @@ def context : LabelledContext Site where
   base := base
   labels := {
     graph _ := AccessiblePointedGraph.empty
-    injective := by
-      rintro ⟨X, first⟩ ⟨Y, second⟩ _
-      have worlds : X = Y := Subsingleton.elim _ _
-      cases worlds
-      have terms : first = second := by
-        exact @Subsingleton.elim (ULift.{u, 0} PUnit) inferInstance first second
-      cases terms
-      rfl }
+    injective := fun p q _ =>
+      Functor.Elements.ext _ _ (Subsingleton.elim _ _)
+        (@Subsingleton.elim (ULift.{u, 0} PUnit) inferInstance _ _) }
 
-def point : context.base.Elements := ⟨Opposite.op ⟨PUnit.unit⟩, ⟨PUnit.unit⟩⟩
+def point : context.base.Elements := { obj := Opposite.op ⟨PUnit.unit⟩, val := ⟨PUnit.unit⟩ }
 
 def loop (atPoint : context.base.Elements) (number : Nat) : atPoint ⟶ atPoint :=
-  ⟨(show atPoint.1.unop ⟶ atPoint.1.unop from ULift.up number).op, rfl⟩
+  Functor.Elements.homMk (show atPoint.1.unop ⟶ atPoint.1.unop from ULift.up number).op rfl
 
 theorem distinct_loops : loop point 0 ≠ loop point 1 := by
   intro same
-  have numbers := congrArg (fun arrow : point ⟶ point => arrow.val.unop.down) same
+  have numbers := congrArg (fun arrow : point ⟶ point => arrow.1.unop.down) same
   exact Nat.zero_ne_one numbers
 
 def naturalGraph : AccessiblePointedGraph.{u} :=
@@ -142,15 +137,15 @@ theorem advanceClass_add (first second : Nat) (code : PowerMemberClass naturalGr
 def family : MaterialFamily context.{u} where
   family := {
     obj _ := PowerMemberClass naturalGraph
-    map arrow := TypeCat.ofHom (advanceClass arrow.val.unop.down)
+    map arrow := TypeCat.ofHom (advanceClass arrow.1.unop.down)
     map_id _ := by
       apply ConcreteCategory.hom_ext
       exact advanceClass_zero
     map_comp first second := by
       apply ConcreteCategory.hom_ext
       intro code
-      change advanceClass (second.val.unop.down + first.val.unop.down) code =
-        advanceClass second.val.unop.down (advanceClass first.val.unop.down code)
+      change advanceClass (second.1.unop.down + first.1.unop.down) code =
+        advanceClass second.1.unop.down (advanceClass first.1.unop.down code)
       rw [Nat.add_comm, advanceClass_add] }
   model _ := PowerClassContextualMaterialization.powerClassModel naturalGraph
 

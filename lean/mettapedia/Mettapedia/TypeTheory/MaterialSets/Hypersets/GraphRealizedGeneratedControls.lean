@@ -47,7 +47,7 @@ def endpointReceiptJ := literalJ.{1,1} active.decode endpointCode.decode endpoin
 theorem endpointJ_decodes (point : (receiptContext.{1,1} active.decode).Elements) :
     GraphRealizedContextualFamilies.decode.{1,1}
         (pulledMotive.{1,1} active.decode endpointCode.decode) point (endpointReceiptJ.val point) =
-      GraphRealizedContextualFamilies.decode.{1,1} active.decode ⟨point.1, point.2.1.1.1⟩ point.2.1.1.2 := by
+      GraphRealizedContextualFamilies.decode.{1,1} active.decode { obj := point.1, val := point.2.1.1.1 } point.2.1.1.2 := by
   have square := literalJ_native.{1,1} active.decode endpointCode.decode endpointReceiptMethod
   have decodedMethod := (GraphRealizedContextualFamilies.sectionEquiv.{1,1}
     (endpointCode.decode.reindex (diagonal active.decode.native))).apply_symm_apply
@@ -67,8 +67,9 @@ theorem endpointJ_decodes (point : (receiptContext.{1,1} active.decode).Elements
 def cyclicReceipt := (GraphRealizedContextualFamilies.decode.{1,1} active.decode (task 2)).symm cyclicChild
 
 def cyclicIdentityPoint : (receiptContext.{1,1} active.decode).Elements :=
-  ⟨(task 2).1, ⟨⟨⟨(task 2).2, cyclicReceipt⟩, cyclicReceipt⟩,
-    PresheafIdentityWitness.encode rfl⟩⟩
+  { obj := (task 2).1
+    val := ⟨⟨⟨(task 2).2, cyclicReceipt⟩, cyclicReceipt⟩,
+      PresheafIdentityWitness.encode rfl⟩ }
 
 theorem cyclicJ_decodes :
     GraphRealizedContextualFamilies.decode.{1,1} (pulledMotive.{1,1} active.decode endpointCode.decode)
@@ -93,12 +94,12 @@ theorem cyclicJ_material :
 
 theorem generated_diagonal_receipt :
     Nonempty ((GraphRealizedContextualFamilies.family.{1,1} (witnessCode.{1,1} active).decode).obj
-      ⟨(task 2).1, ⟨⟨(task 2).2, cyclicChild⟩, cyclicChild⟩⟩) :=
+      { obj := (task 2).1, val := ⟨⟨(task 2).2, cyclicChild⟩, cyclicChild⟩ }) :=
   ⟨reflexivityReceipt.{1,1} active (task 2) cyclicChild⟩
 
 theorem generated_offDiagonal_empty :
     ¬ Nonempty ((GraphRealizedContextualFamilies.family.{1,1} (witnessCode.{1,1} active).decode).obj
-      ⟨(task 2).1, ⟨⟨(task 2).2, cyclicChild⟩, terminalChild⟩⟩) := by
+      { obj := (task 2).1, val := ⟨⟨(task 2).2, cyclicChild⟩, terminalChild⟩ }) := by
   rintro ⟨receipt⟩
   have same := witnessReceiptEndpoints.{1,1} active (task 2) cyclicChild terminalChild receipt
   exact (by decide : ¬ (1 : Nat) = 2) ((child_eq_iff 2 1 2 (by decide) (by decide)
@@ -107,14 +108,14 @@ theorem generated_offDiagonal_empty :
 theorem generated_identity_graph_enclosed :
     HSet.enlarge.{1,2} (HSet.mk
       (GraphRealizedContextualFamilies.graph.{1,1} (witnessCode.{1,1} active).decode
-        ⟨(task 2).1, ⟨⟨(task 2).2, cyclicChild⟩, cyclicChild⟩⟩)) ∈
+        { obj := (task 2).1, val := ⟨⟨(task 2).2, cyclicChild⟩, cyclicChild⟩ })) ∈
       ContextualAuthoredGeneratedEnclosure.enclosure.{1,1}
         (base := endpoints active.decode.native)
         ConstructiveObservedGeneratedEnclosure.Controls.nativeWorlds
         ConstructiveObservedGeneratedEnclosure.Controls.nativeArrows
         ConstructiveObservedGeneratedEnclosure.Controls.nativeSeeds
         ConstructiveObservedGeneratedEnclosure.Controls.nativeModels
-        ⟨(task 2).1, ⟨⟨(task 2).2, cyclicChild⟩, cyclicChild⟩⟩ :=
+        { obj := (task 2).1, val := ⟨⟨(task 2).2, cyclicChild⟩, cyclicChild⟩ } :=
   witnessGraph_enclosed.{1,1} active _
 
 /-- The control is not a constant or finite terminal family: every stage

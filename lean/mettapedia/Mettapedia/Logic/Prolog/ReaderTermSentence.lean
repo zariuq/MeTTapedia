@@ -1,4 +1,5 @@
 import Mettapedia.Logic.Prolog.ReaderTerm
+import Batteries.Tactic.OpenPrivate
 
 /-! The reader reads exactly one sentence. No term consumes a full stop, so a
 text that `readOneWith` accepts lexes to tokens without a full stop followed

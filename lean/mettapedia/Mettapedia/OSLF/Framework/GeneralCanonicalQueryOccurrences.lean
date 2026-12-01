@@ -1,4 +1,5 @@
 import Mettapedia.OSLF.Framework.GeneralCanonicalCongruenceAgreement
+import Batteries.Tactic.OpenPrivate
 import Mettapedia.OSLF.MeTTaIL.GeneralPremiseExecutionOrder
 import Mettapedia.OSLF.MeTTaIL.GeneralPremiseQueryTotality
 import Mettapedia.OSLF.Syntax.CanonicalRelationQueryEvents

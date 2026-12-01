@@ -1171,8 +1171,8 @@ theorem step_forgetMemo (phase : Option Phase) (state : Option Alphabet)
     cases phase <;>
       simp [FinTM2.step, machine, original, config, forgetMemo,
         withStack, capture, afterRead, CertificateDataTraversal.machine, CertificateDataTraversal.config,
-        Turing.TM2.step, Turing.TM2.stepAux, Function.update]
-    all_goals simp only [Bool.cond_eq_ite]
+        Turing.TM2.step, Turing.TM2.stepAux]
+    all_goals try simp only [Bool.cond_eq_ite]
     all_goals repeat' split
     all_goals simp_all!
     all_goals first

@@ -243,7 +243,9 @@ theorem fibrePower_parameter_substitution :
   intro point parameter
   apply Subtype.ext
   apply CoveredFuturePowerFamilies.Predicate.ext
-  rintro ⟨future, argument⟩
+  intro arg
+  cases arg
+  rename_i future argument
   change (∃ receipt : (pullback operation change).obj future.1,
     receipt.val.1 = argument ∧ receipt.val.2 = F.map future.2 parameter) ↔
       operation.app future.1 argument = B.map future.2 (change.app point parameter)

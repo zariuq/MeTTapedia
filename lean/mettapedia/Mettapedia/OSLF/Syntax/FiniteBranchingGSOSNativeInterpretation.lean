@@ -88,7 +88,7 @@ def matchingTarget (receipt : MatchingReceipt authored worlds steps PremiseOrigi
 occurrence identifier and a witness at the rule's flattened target. -/
 abbrev MatchingEvidence (A : DisplayedFamily (terms worlds sort)) :=
   Σ receipt : MatchingReceipt authored worlds steps PremiseOrigins world operator action,
-    A.obj ⟨world, matchingTarget authored worlds steps PremiseOrigins world operator action receipt⟩
+    A.obj { obj := world, val := matchingTarget authored worlds steps PremiseOrigins world operator action receipt }
 
 /-- The actual chosen native dependent sum has both inverse readouts into
 the independently formed rule-and-witness domain, without normalizing it. -/

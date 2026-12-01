@@ -133,7 +133,7 @@ theorem ancestor_budget_stable (alpha : Atom → Atom → Bool) (known : List En
     repeatsAncestor alpha known type_ fuel index =
       repeatsAncestor alpha known type_ (index + 1) index := by
   induction index using Nat.strong_induction_on generalizing fuel with
-  | h index ih =>
+  | ind index ih =>
       cases fuel with
       | zero => omega
       | succ fuel =>

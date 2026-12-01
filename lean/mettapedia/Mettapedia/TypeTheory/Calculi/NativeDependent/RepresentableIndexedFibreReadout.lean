@@ -24,7 +24,7 @@ noncomputable section
 
 def decode (arrow : ArrowSymbol C) (world : Cᵒᵖ)
     (argument : (objectScope arrow.target).1.obj world)
-    (value : (fibreMeaning arrow).decoded.obj ⟨world, argument⟩) :
+    (value : (fibreMeaning arrow).decoded.obj { obj := world, val := argument }) :
     {source : world.unop ⟶ arrow.source |
       source ≫ arrow.arrow = (objectName arrow.target).app world argument} :=
   ⟨value.val, value.property⟩
@@ -33,7 +33,7 @@ def encode (arrow : ArrowSymbol C) (world : Cᵒᵖ)
     (argument : (objectScope arrow.target).1.obj world)
     (source : world.unop ⟶ arrow.source)
     (indexed : source ≫ arrow.arrow = (objectName arrow.target).app world argument) :
-    (fibreMeaning arrow).decoded.obj ⟨world, argument⟩ :=
+    (fibreMeaning arrow).decoded.obj { obj := world, val := argument } :=
   ⟨source, indexed⟩
 
 theorem decode_encode (arrow : ArrowSymbol C) (world : Cᵒᵖ)
@@ -43,7 +43,7 @@ theorem decode_encode (arrow : ArrowSymbol C) (world : Cᵒᵖ)
 
 theorem encode_decode (arrow : ArrowSymbol C) (world : Cᵒᵖ)
     (argument : (objectScope arrow.target).1.obj world)
-    (value : (fibreMeaning arrow).decoded.obj ⟨world, argument⟩) :
+    (value : (fibreMeaning arrow).decoded.obj { obj := world, val := argument }) :
     encode arrow world argument (decode arrow world argument value).val
       (decode arrow world argument value).property = value := by
   cases value
@@ -51,7 +51,7 @@ theorem encode_decode (arrow : ArrowSymbol C) (world : Cᵒᵖ)
 
 theorem inhabited_iff (arrow : ArrowSymbol C) (world : Cᵒᵖ)
     (argument : (objectScope arrow.target).1.obj world) :
-    Nonempty ((fibreMeaning arrow).decoded.obj ⟨world, argument⟩) ↔
+    Nonempty ((fibreMeaning arrow).decoded.obj { obj := world, val := argument }) ↔
       ∃ source : world.unop ⟶ arrow.source,
         source ≫ arrow.arrow = (objectName arrow.target).app world argument := by
   constructor
@@ -62,9 +62,12 @@ theorem inhabited_iff (arrow : ArrowSymbol C) (world : Cᵒᵖ)
 
 theorem restriction_complete (arrow : ArrowSymbol C) {world future : Cᵒᵖ}
     (before : world ⟶ future) (argument : (objectScope arrow.target).1.obj world)
-    (value : (fibreMeaning arrow).decoded.obj ⟨world, argument⟩) :
+    (value : (fibreMeaning arrow).decoded.obj { obj := world, val := argument }) :
     (decode arrow future ((objectScope arrow.target).1.map before argument)
-      ((fibreMeaning arrow).decoded.map ⟨before, rfl⟩ value)).val =
+      ((fibreMeaning arrow).decoded.map
+        (Functor.Elements.homMk (x := { obj := world, val := argument })
+          (y := { obj := future, val := (objectScope arrow.target).1.map before argument })
+          before rfl) value)).val =
         before.unop ≫ (decode arrow world argument value).val := rfl
 
 def fibreNameInverse (arrow : ArrowSymbol C) :
@@ -114,14 +117,14 @@ theorem comprehension_projection (arrow : ArrowSymbol C) :
 
 theorem forget_complete (arrow : ArrowSymbol C) (world : Cᵒᵖ)
     (argument : (objectScope arrow.target).1.obj world)
-    (value : (fibreMeaning arrow).decoded.obj ⟨world, argument⟩) :
-    (forgetValue arrow).val ⟨world, ⟨argument, value⟩⟩ =
+    (value : (fibreMeaning arrow).decoded.obj { obj := world, val := argument }) :
+    (forgetValue arrow).val { obj := world, val := ⟨argument, value⟩ } =
       (decode arrow world argument value).val := rfl
 
 theorem forget_restriction (arrow : ArrowSymbol C) {world future : Cᵒᵖ}
     (before : world ⟶ future) (value : (fibreScope arrow).1.obj world) :
-    (forgetValue arrow).val ⟨future, (fibreScope arrow).1.map before value⟩ =
-      before.unop ≫ (forgetValue arrow).val ⟨world, value⟩ := rfl
+    (forgetValue arrow).val { obj := future, val := (fibreScope arrow).1.map before value } =
+      before.unop ≫ (forgetValue arrow).val { obj := world, val := value } := rfl
 
 end
 

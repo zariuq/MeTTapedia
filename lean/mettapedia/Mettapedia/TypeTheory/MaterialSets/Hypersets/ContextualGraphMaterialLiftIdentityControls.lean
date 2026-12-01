@@ -34,13 +34,13 @@ def motiveReading : NaturalHom (total motive) (values (Upper (D := Nat))) :=
     (readLeft (native domain))
 
 def endpointPoint (stage : Nat) (term : Fin (stage+1)) : (identityContext (native domain)).Elements :=
-  ⟨PresheafSiteLift.Site.upFunctor.obj stage,
-    ⟨⟨⟨ULift.up PUnit.unit, ULift.up term⟩, ULift.up term⟩, PresheafIdentityWitness.encode rfl⟩⟩
+  { obj := PresheafSiteLift.Site.upFunctor.obj stage
+    val := ⟨⟨⟨ULift.up PUnit.unit, ULift.up term⟩, ULift.up term⟩, PresheafIdentityWitness.encode rfl⟩ }
 
 def stageStep (stage : Nat) :
     endpointPoint stage ⟨0, Nat.succ_pos _⟩ ⟶ endpointPoint (stage+1) ⟨0, Nat.succ_pos _⟩ :=
-  ⟨PresheafSiteLift.Site.upFunctor.map (homOfLE (Nat.le_succ stage)), by
-    apply receipt_ext (native domain) <;> rfl⟩
+  Functor.Elements.homMk (PresheafSiteLift.Site.upFunctor.map (homOfLE (Nat.le_succ stage)))
+    (by apply receipt_ext (native domain) <;> rfl)
 
 theorem motive_grows_at_every_stage (stage : Nat) :
     ¬ ∃ earlier : motive.obj (endpointPoint stage ⟨0, Nat.succ_pos _⟩),

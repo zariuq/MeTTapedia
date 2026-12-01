@@ -325,9 +325,9 @@ theorem cylinderMixingIdentity_of_directingRowKernel_of_markovExchangeable_stron
     intro i b
     let ρ : Measure (ℕ → Fin k) := rowProcessLaw (k := k) P i
     let : Nonempty (Fin k) := ⟨i⟩
-    let : IsProbabilityMeasure ρ :=
-      Measure.isProbabilityMeasure_map
-        ((measurable_rowSuccessorVisitProcess (k := k) i).aemeasurable)
+    let : IsProbabilityMeasure ρ := by
+      unfold ρ rowProcessLaw
+      infer_instance
     have hmeas :
         Measurable
           (fun r : ℕ → Fin k =>
@@ -349,9 +349,9 @@ theorem cylinderMixingIdentity_of_directingRowKernel_of_markovExchangeable_stron
     intro i
     let ρ : Measure (ℕ → Fin k) := rowProcessLaw (k := k) P i
     let : Nonempty (Fin k) := ⟨i⟩
-    let : IsProbabilityMeasure ρ :=
-      Measure.isProbabilityMeasure_map
-        ((measurable_rowSuccessorVisitProcess (k := k) i).aemeasurable)
+    let : IsProbabilityMeasure ρ := by
+      unfold ρ rowProcessLaw
+      infer_instance
     have hdir_eval_meas :
         ∀ B : Set (Fin k), MeasurableSet B →
           Measurable

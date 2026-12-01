@@ -267,13 +267,15 @@ def coalgebra : NaturalHom (placed G) (CoveredFuturePowerFamilies.family (placed
     apply Subtype.ext
     apply CoveredFuturePowerFamilies.Predicate.ext
     intro argument
-    obtain ⟨⟨target, arrow⟩, child⟩ := argument
+    cases argument
+    rename_i future child
+    obtain ⟨target, arrow⟩ := future
     change Emits profile state (step ≫ arrow) child ↔ Emits profile (transport step state) arrow child
     exact Iff.of_eq (congrArg (fun moved => Advances profile moved child) (transport_comp step arrow state))
 
 theorem coalgebra_holds {point target : World G} (state : Placed point) (arrow : point ⟶ target)
     (child : Placed target) :
-    ((coalgebra profile).app point state).val.holds ⟨⟨target, arrow⟩, child⟩ ↔ Emits profile state arrow child :=
+    ((coalgebra profile).app point state).val.holds { obj := ⟨target, arrow⟩, val := child } ↔ Emits profile state arrow child :=
   Iff.rfl
 
 /-- **Along one entry, a fresh configuration emits exactly the results of the

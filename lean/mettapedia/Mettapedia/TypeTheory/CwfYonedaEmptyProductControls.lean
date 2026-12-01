@@ -32,7 +32,7 @@ def varyingFunction : represented.Tm context (products.operations.pi domain codo
 abbrev unitContext : represented.Ctx := ⟨PUnit⟩
 def zeroEnvironment : represented.Sub unitContext context := ⟨fun _ => 0⟩
 abbrev zeroPoint : (CwfYoneda.contextFace represented context).Elements :=
-  ⟨op (CwfYoneda.context represented unitContext), zeroEnvironment⟩
+  { obj := op (CwfYoneda.context represented unitContext), val := zeroEnvironment }
 
 noncomputable def zeroNative := CwfYoneda.interpretFunction represented products zeroFunction
 noncomputable def varyingNative := CwfYoneda.interpretFunction represented products varyingFunction

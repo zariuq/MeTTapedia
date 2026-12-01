@@ -61,35 +61,31 @@ theorem member_down_natural {first second : (ContextualFutureSiteLift.base P).El
 
 noncomputable def contextUp : NaturalHom (ContextualFutureSiteLift.base (lowerContext parent)) (upperContext parent) where
   app point receipt :=
-    ⟨⟨⟨receipt.1.1.1, memberUp parent ⟨point, receipt.1.1.1⟩ receipt.1.1.2⟩,
-      memberUp parent ⟨point, receipt.1.1.1⟩ receipt.1.2⟩,
-      PresheafIdentityWitness.encode (congrArg (memberUp parent ⟨point, receipt.1.1.1⟩)
+    ⟨⟨⟨receipt.1.1.1, memberUp parent { obj := point, val := receipt.1.1.1 } receipt.1.1.2⟩,
+      memberUp parent { obj := point, val := receipt.1.1.1 } receipt.1.2⟩,
+      PresheafIdentityWitness.encode (congrArg (memberUp parent { obj := point, val := receipt.1.1.1 })
         (PresheafIdentityWitness.decode receipt.2))⟩
   naturality {first second} step receipt := by
     apply ContextualSmallFamilyIdentity.receipt_ext (upperDomain parent)
     · rfl
     · exact heq_of_eq (member_up_natural parent
-        (CategoryOfElements.homMk (F := ContextualFutureSiteLift.base P)
-          ⟨first, receipt.1.1.1⟩ ⟨second, P.map step.down receipt.1.1.1⟩ step rfl) receipt.1.1.2)
+        (Functor.Elements.homMk (F := ContextualFutureSiteLift.base P) (x := { obj := first, val := receipt.1.1.1 }) (y := { obj := second, val := P.map step.down receipt.1.1.1 }) step rfl) receipt.1.1.2)
     · exact heq_of_eq (member_up_natural parent
-        (CategoryOfElements.homMk (F := ContextualFutureSiteLift.base P)
-          ⟨first, receipt.1.1.1⟩ ⟨second, P.map step.down receipt.1.1.1⟩ step rfl) receipt.1.2)
+        (Functor.Elements.homMk (F := ContextualFutureSiteLift.base P) (x := { obj := first, val := receipt.1.1.1 }) (y := { obj := second, val := P.map step.down receipt.1.1.1 }) step rfl) receipt.1.2)
 
 noncomputable def contextDown : NaturalHom (upperContext parent) (ContextualFutureSiteLift.base (lowerContext parent)) where
   app point receipt :=
-    ⟨⟨⟨receipt.1.1.1, memberDown parent ⟨point, receipt.1.1.1⟩ receipt.1.1.2⟩,
-      memberDown parent ⟨point, receipt.1.1.1⟩ receipt.1.2⟩,
-      PresheafIdentityWitness.encode (congrArg (memberDown parent ⟨point, receipt.1.1.1⟩)
+    ⟨⟨⟨receipt.1.1.1, memberDown parent { obj := point, val := receipt.1.1.1 } receipt.1.1.2⟩,
+      memberDown parent { obj := point, val := receipt.1.1.1 } receipt.1.2⟩,
+      PresheafIdentityWitness.encode (congrArg (memberDown parent { obj := point, val := receipt.1.1.1 })
         (PresheafIdentityWitness.decode receipt.2))⟩
   naturality {first second} step receipt := by
     apply ContextualSmallFamilyIdentity.receipt_ext (lowerDomain parent)
     · rfl
     · exact heq_of_eq (member_down_natural parent
-        (CategoryOfElements.homMk (F := ContextualFutureSiteLift.base P)
-          ⟨first, receipt.1.1.1⟩ ⟨second, P.map step.down receipt.1.1.1⟩ step rfl) receipt.1.1.2)
+        (Functor.Elements.homMk (F := ContextualFutureSiteLift.base P) (x := { obj := first, val := receipt.1.1.1 }) (y := { obj := second, val := P.map step.down receipt.1.1.1 }) step rfl) receipt.1.1.2)
     · exact heq_of_eq (member_down_natural parent
-        (CategoryOfElements.homMk (F := ContextualFutureSiteLift.base P)
-          ⟨first, receipt.1.1.1⟩ ⟨second, P.map step.down receipt.1.1.1⟩ step rfl) receipt.1.2)
+        (Functor.Elements.homMk (F := ContextualFutureSiteLift.base P) (x := { obj := first, val := receipt.1.1.1 }) (y := { obj := second, val := P.map step.down receipt.1.1.1 }) step rfl) receipt.1.2)
 
 theorem context_up_down : (contextUp parent).comp (contextDown parent) =
     ContextualSmallMapConstructions.identity (ContextualFutureSiteLift.base (lowerContext parent)) := by
@@ -97,8 +93,8 @@ theorem context_up_down : (contextUp parent).comp (contextDown parent) =
   intro point receipt
   apply ContextualSmallFamilyIdentity.receipt_ext (lowerDomain parent)
   · rfl
-  · exact heq_of_eq (member_down_up parent ⟨point, receipt.1.1.1⟩ receipt.1.1.2)
-  · exact heq_of_eq (member_down_up parent ⟨point, receipt.1.1.1⟩ receipt.1.2)
+  · exact heq_of_eq (member_down_up parent { obj := point, val := receipt.1.1.1 } receipt.1.1.2)
+  · exact heq_of_eq (member_down_up parent { obj := point, val := receipt.1.1.1 } receipt.1.2)
 
 theorem context_down_up : (contextDown parent).comp (contextUp parent) =
     ContextualSmallMapConstructions.identity (upperContext parent) := by
@@ -106,8 +102,8 @@ theorem context_down_up : (contextDown parent).comp (contextUp parent) =
   intro point receipt
   apply ContextualSmallFamilyIdentity.receipt_ext (upperDomain parent)
   · rfl
-  · exact heq_of_eq (member_up_down parent ⟨point, receipt.1.1.1⟩ receipt.1.1.2)
-  · exact heq_of_eq (member_up_down parent ⟨point, receipt.1.1.1⟩ receipt.1.2)
+  · exact heq_of_eq (member_up_down parent { obj := point, val := receipt.1.1.1 } receipt.1.1.2)
+  · exact heq_of_eq (member_up_down parent { obj := point, val := receipt.1.1.1 } receipt.1.2)
 
 noncomputable def contextEquiv (point : UpperSite (D := D)) :
     (ContextualFutureSiteLift.base (lowerContext parent)).obj point ≃ (upperContext parent).obj point where

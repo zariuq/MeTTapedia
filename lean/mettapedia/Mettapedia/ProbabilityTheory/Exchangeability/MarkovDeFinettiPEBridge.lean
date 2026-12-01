@@ -60,7 +60,7 @@ def multiRowSelectionMap
 lemma measurable_multiRowSelectionMap
     {m : ℕ} (anchor : Fin m → Fin k) (idx : Fin m → ℕ) :
     Measurable (multiRowSelectionMap (k := k) anchor idx) := by
-  refine measurable_pi_lambda _ ?_
+  refine Measurable.of_eval ?_
   intro j
   simpa only [multiRowSelectionMap, Function.comp_def] using
     (measurable_pi_apply (idx j)).comp
@@ -113,7 +113,7 @@ def anchorFiberSelectionMapList
 lemma measurable_anchorFiberSelectionMap
     {m : ℕ} (anchor : Fin m → Fin k) (idx : Fin m → ℕ) (i : Fin k) :
     Measurable (anchorFiberSelectionMap (k := k) anchor idx i) := by
-  refine measurable_pi_lambda _ ?_
+  refine Measurable.of_eval ?_
   intro t
   simpa only [anchorFiberSelectionMap, Function.comp_def] using
     (measurable_pi_apply
@@ -123,7 +123,7 @@ lemma measurable_anchorFiberSelectionMap
 lemma measurable_anchorFiberSelectionMapList
     {m : ℕ} (anchor : Fin m → Fin k) (idx : Fin m → ℕ) (i : Fin k) :
     Measurable (anchorFiberSelectionMapList (k := k) anchor idx i) := by
-  refine measurable_pi_lambda _ ?_
+  refine Measurable.of_eval ?_
   intro t
   simpa only [anchorFiberSelectionMapList, Function.comp_def] using
     (measurable_pi_apply
@@ -1721,7 +1721,7 @@ theorem measure_start_inter_preimage_wordTupleFixedComplementSet_perm_eq
       wordSuccessorTupleMap_eq_multiRowSelectionMap (k := k) a ys]
     exact hPE_restrict j ys.length anchor idx σrow
   have hf : Measurable f := by
-    refine measurable_pi_lambda _ ?_
+    refine Measurable.of_eval ?_
     intro u
     exact (measurable_pi_apply ((σrow (anchor u)) (idx u))).comp
       (measurable_rowSuccessorVisitProcess (k := k) (anchor u))
@@ -2127,7 +2127,7 @@ theorem rowProcessLaw_permInvariant_of_markovExchangeability_rowRecurrence
       MarkovDeFinettiHard.rowProcessLaw (k := k) P i := by
   intro σ _
   have hmeas_rowPermute : Measurable (MarkovDeFinettiHard.rowPermute (k := k) σ) :=
-    measurable_pi_lambda _ (fun n => measurable_pi_apply (σ n))
+    Measurable.of_eval (fun n => measurable_pi_apply (σ n))
   have hExch :=
     exchangeable_rowProcess_of_rowRecurrence (k := k) μ hμ P hExt i hRowRec
   have hFull := (Exchangeability.exchangeable_iff_fullyExchangeable
@@ -2442,7 +2442,7 @@ theorem rowProcessLaw_restrict_permInvariant
   let Pa := P.restrict {ω : ℕ → Fin k | ω 0 = a}
   have hmeas_rsp := MarkovDeFinettiHard.measurable_rowSuccessorVisitProcess (k := k) i
   have hmeas_rowPermute : Measurable (MarkovDeFinettiHard.rowPermute (k := k) σ) :=
-    measurable_pi_lambda _ (fun n => measurable_pi_apply (σ n))
+    Measurable.of_eval (fun n => measurable_pi_apply (σ n))
   -- Show as map_map
   show Measure.map (MarkovDeFinettiHard.rowPermute (k := k) σ)
       (Measure.map (MarkovDeFinettiHard.rowSuccessorVisitProcess (k := k) i) Pa) =
@@ -2479,14 +2479,18 @@ theorem rowProcessLaw_restrict_permInvariant
         (fun n (ω : ℕ → Fin k) =>
           MarkovDeFinettiHard.rowSuccessorVisitProcess (k := k) i ω n) := by
       intro n' σ'
-      simp only [hQa_def, Measure.map_smul]
+      rw [hQa_def,
+        Measure.map_smul _ (Measurable.of_eval fun (j : Fin n') => hX_meas (σ' j : ℕ)).aemeasurable,
+        Measure.map_smul _ (Measurable.of_eval fun (j : Fin n') => hX_meas (j : ℕ)).aemeasurable]
       exact congr_arg (w⁻¹ • ·) (hExch n' σ')
     -- FullyExchangeable Qa X via exchangeable_iff_fullyExchangeable
     have hFull_Qa := (Exchangeability.exchangeable_iff_fullyExchangeable hX_meas).mp hExch_Qa
     -- FullyExchangeable Qa X for σ gives map equality for Qa
     have hσ_Qa := hFull_Qa σ
     -- Scale back: map f (w⁻¹ • Pa) = w⁻¹ • map f Pa, so w⁻¹ • LHS = w⁻¹ • RHS
-    simp only [hQa_def, Measure.map_smul] at hσ_Qa
+    rw [hQa_def,
+      Measure.map_smul _ (Measurable.of_eval fun j => hX_meas (σ j)).aemeasurable,
+      Measure.map_smul _ (Measurable.of_eval fun j => hX_meas j).aemeasurable] at hσ_Qa
     -- hσ_Qa : w⁻¹ • map (... σ ...) Pa = w⁻¹ • map (...) Pa
     -- Cancel w⁻¹ using Measure.ext + ENNReal.mul_right_inj
     ext s hs
@@ -2535,7 +2539,11 @@ theorem conditionallyIID_rowProcessLaw_restrict
         MarkovDeFinettiHard.rowProcessLaw (k := k) Qa i := by
       intro σ
       -- rowProcessLaw Qa = rowProcessLaw (w⁻¹ • Pa) = w⁻¹ • rowProcessLaw Pa
-      simp only [MarkovDeFinettiHard.rowProcessLaw, hQa_def, Measure.map_smul]
+      have hmeas_rp : Measurable (MarkovDeFinettiHard.rowPermute (k := k) σ) :=
+        Measurable.of_eval (fun n => measurable_pi_apply (σ n))
+      rw [MarkovDeFinettiHard.rowProcessLaw, hQa_def,
+        Measure.map_smul _ hmeas_rsp.aemeasurable,
+        Measure.map_smul _ hmeas_rp.aemeasurable]
       have hPa_perm := rowProcessLaw_restrict_permInvariant (k := k) μ hμ P hExt hStrRec i a σ
       -- hPa_perm : map(rowPermute σ)(rowProcessLaw Pa i) = rowProcessLaw Pa i
       -- Unfold rowProcessLaw in hPa_perm and use map_map
@@ -2556,17 +2564,18 @@ theorem conditionallyIID_rowProcessLaw_restrict
     -- rowProcessLaw Qa i = w⁻¹ • rowProcessLaw Pa i
     have hρ_scale : MarkovDeFinettiHard.rowProcessLaw (k := k) Qa i =
         w⁻¹ • MarkovDeFinettiHard.rowProcessLaw (k := k) Pa i := by
-      simp [MarkovDeFinettiHard.rowProcessLaw, hQa_def, Measure.map_smul]
+      rw [MarkovDeFinettiHard.rowProcessLaw, hQa_def,
+        Measure.map_smul _ hmeas_rsp.aemeasurable, MarkovDeFinettiHard.rowProcessLaw]
     rw [hρ_scale] at h_Qa
     -- h_Qa : map(proj_sel)(w⁻¹ • ρ) = (w⁻¹ • ρ).bind(pi(ν))
     -- LHS: map(f)(c • μ) = c • map(f)(μ)
-    rw [Measure.map_smul] at h_Qa
+    have hmeas_sel : Measurable (fun (r : ℕ → Fin k) (j : Fin m) => r (sel j)) :=
+      Measurable.of_eval (fun j => measurable_pi_apply (sel j))
+    rw [Measure.map_smul _ hmeas_sel.aemeasurable] at h_Qa
     -- RHS: (c • μ).bind(g) = c • μ.bind(g)
-    rw [show (w⁻¹ • MarkovDeFinettiHard.rowProcessLaw (k := k) Pa i).bind
-        (fun r => Measure.pi fun _ : Fin m => ν r) =
-      w⁻¹ • (MarkovDeFinettiHard.rowProcessLaw (k := k) Pa i).bind
-        (fun r => Measure.pi fun _ : Fin m => ν r) from by
-      simp [Measure.bind, Measure.map_smul, Measure.join_smul]] at h_Qa
+    have hmeas_pi : Measurable (fun r => Measure.pi fun _ : Fin m => ν r) :=
+      measurable_measure_pi ν hν_prob hν_meas
+    rw [Measure.bind_smul _ _ hmeas_pi.aemeasurable] at h_Qa
     -- h_Qa : w⁻¹ • map(proj)(ρ) = w⁻¹ • ρ.bind(pi(ν))
     -- Cancel w⁻¹
     have hw_inv_ne_zero : w⁻¹ ≠ (0 : ENNReal) := ENNReal.inv_ne_zero.mpr hw_ne_top

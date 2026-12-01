@@ -235,44 +235,45 @@ def conjunction {A : D ⥤ Type v} (first second : StablePredicate A) : StablePr
 
 def inverseImage {A : D ⥤ Type v} {B : D ⥤ Type w} (operation : NaturalHom A B)
     (predicate : StablePredicate B) : StablePredicate A where
-  holds point := predicate.holds ⟨point.1, operation.app point.1 point.2⟩
+  holds point := predicate.holds { obj := point.obj, val := operation.app point.obj point.val }
   closed {first second} step available := predicate.closed
-    (CategoryOfElements.homMk (F := B) _ _ step.1
-      ((operation.naturality step.1 first.2).trans (congrArg (operation.app second.1) step.2))) available
+    (Functor.Elements.homMk (F := B) step.hom
+      ((operation.naturality step.hom first.val).trans (congrArg (operation.app second.obj) step.map_val))) available
 
 def existsImage {A : D ⥤ Type v} {B : D ⥤ Type w} (operation : NaturalHom A B)
     (predicate : StablePredicate A) : StablePredicate B where
-  holds point := ∃ argument : A.obj point.1,
-    operation.app point.1 argument = point.2 ∧ predicate.holds ⟨point.1, argument⟩
+  holds point := ∃ argument : A.obj point.obj,
+    operation.app point.obj argument = point.val ∧ predicate.holds { obj := point.obj, val := argument }
   closed {first second} step available := by
     obtain ⟨argument, same, holds⟩ := available
-    exact ⟨A.map step.1 argument,
-      (operation.naturality step.1 argument).symm.trans
-        ((congrArg (B.map step.1) same).trans step.2),
-      predicate.closed (CategoryOfElements.homMk (F := A) _ _ step.1 rfl) holds⟩
+    exact ⟨A.map step.hom argument,
+      (operation.naturality step.hom argument).symm.trans
+        ((congrArg (B.map step.hom) same).trans step.map_val),
+      predicate.closed (Functor.Elements.homMk (F := A) step.hom rfl) holds⟩
 
 /-- All future arrows are necessary for a stable universal quantifier. -/
 def forallImage {A : D ⥤ Type v} {B : D ⥤ Type w} (operation : NaturalHom A B)
     (predicate : StablePredicate A) : StablePredicate B where
-  holds point := ∀ (future : D) (arrival : point.1 ⟶ future) (argument : A.obj future),
-    operation.app future argument = B.map arrival point.2 → predicate.holds ⟨future, argument⟩
+  holds point := ∀ (future : D) (arrival : point.obj ⟶ future) (argument : A.obj future),
+    operation.app future argument = B.map arrival point.val → predicate.holds { obj := future, val := argument }
   closed {first second} step available := by
     intro future arrival argument same
-    exact available future (step.1 ≫ arrival) argument
-      (same.trans ((congrArg (B.map arrival) step.2).symm.trans
-        (B.map_comp_apply step.1 arrival first.2).symm))
+    exact available future (step.hom ≫ arrival) argument
+      (same.trans ((congrArg (B.map arrival) step.map_val).symm.trans
+        (B.map_comp_apply step.hom arrival first.val).symm))
 
 theorem exists_inverse_adjunction {A : D ⥤ Type v} {B : D ⥤ Type w}
     (operation : NaturalHom A B) (first : StablePredicate A) (second : StablePredicate B) :
     Included (existsImage operation first) second ↔ Included first (inverseImage operation second) := by
   constructor
   · intro bound point available
-    exact bound ⟨point.1, operation.app point.1 point.2⟩ ⟨point.2, rfl, available⟩
+    exact bound { obj := point.obj, val := operation.app point.obj point.val } ⟨point.val, rfl, available⟩
   · intro bound point available
+    cases point; rename_i obj val
     obtain ⟨argument, same, holds⟩ := available
-    have truth := bound ⟨point.1, argument⟩ holds
-    change second.holds ⟨point.1, operation.app point.1 argument⟩ at truth
-    change second.holds ⟨point.1, point.2⟩
+    have truth := bound { obj := obj, val := argument } holds
+    change second.holds { obj := obj, val := operation.app obj argument } at truth
+    dsimp only at same
     exact same ▸ truth
 
 theorem inverse_forall_adjunction {A : D ⥤ Type v} {B : D ⥤ Type w}
@@ -281,13 +282,13 @@ theorem inverse_forall_adjunction {A : D ⥤ Type v} {B : D ⥤ Type w}
   constructor
   · intro bound point available future arrival argument same
     have transported := first.closed
-      (CategoryOfElements.homMk (F := B) point ⟨future, B.map arrival point.2⟩ arrival rfl) available
-    apply bound ⟨future, argument⟩
-    change first.holds ⟨future, operation.app future argument⟩
+      (Functor.Elements.homMk (F := B) (x := point) (y := { obj := future, val := B.map arrival point.val }) arrival rfl) available
+    apply bound { obj := future, val := argument }
+    change first.holds { obj := future, val := operation.app future argument }
     exact same.symm ▸ transported
   · intro bound point available
-    exact bound ⟨point.1, operation.app point.1 point.2⟩ available point.1 (𝟙 point.1) point.2
-      (B.map_id_apply point.1 (operation.app point.1 point.2)).symm
+    exact bound { obj := point.obj, val := operation.app point.obj point.val } available point.obj (𝟙 point.obj) point.val
+      (B.map_id_apply point.obj (operation.app point.obj point.val)).symm
 
 theorem existsInverseGalois {A : D ⥤ Type v} {B : D ⥤ Type w} (operation : NaturalHom A B) :
     GaloisConnection (existsImage operation) (inverseImage operation) :=
@@ -298,13 +299,14 @@ theorem inverseForallGalois {A : D ⥤ Type v} {B : D ⥤ Type w} (operation : N
   inverse_forall_adjunction operation
 
 def implication {A : D ⥤ Type v} (antecedent consequent : StablePredicate A) : StablePredicate A where
-  holds point := ∀ (future : D) (arrival : point.1 ⟶ future),
-    antecedent.holds ⟨future, A.map arrival point.2⟩ → consequent.holds ⟨future, A.map arrival point.2⟩
+  holds point := ∀ (future : D) (arrival : point.obj ⟶ future),
+    antecedent.holds { obj := future, val := A.map arrival point.val } →
+      consequent.holds { obj := future, val := A.map arrival point.val }
   closed {first second} step available := by
     intro future arrival holds
-    have equality : A.map (step.1 ≫ arrival) first.2 = A.map arrival second.2 :=
-      (A.map_comp_apply step.1 arrival first.2).trans (congrArg (A.map arrival) step.2)
-    have truth := available future (step.1 ≫ arrival) (equality.symm ▸ holds)
+    have equality : A.map (step.hom ≫ arrival) first.val = A.map arrival second.val :=
+      (A.map_comp_apply step.hom arrival first.val).trans (congrArg (A.map arrival) step.map_val)
+    have truth := available future (step.hom ≫ arrival) (equality.symm ▸ holds)
     exact equality ▸ truth
 
 theorem implication_adjunction {A : D ⥤ Type v}
@@ -312,13 +314,13 @@ theorem implication_adjunction {A : D ⥤ Type v}
     Included (conjunction first second) third ↔ Included first (implication second third) := by
   constructor
   · intro bound point available future arrival holds
-    exact bound ⟨future, A.map arrival point.2⟩
-      ⟨first.closed (CategoryOfElements.homMk (F := A) _ _ arrival rfl) available, holds⟩
+    exact bound { obj := future, val := A.map arrival point.val }
+      ⟨first.closed (Functor.Elements.homMk (F := A) arrival rfl) available, holds⟩
   · intro bound point available
-    have truth := bound point available.1 point.1 (𝟙 point.1)
-      ((A.map_id_apply point.1 point.2).symm ▸ available.2)
-    change third.holds ⟨point.1, point.2⟩
-    exact (A.map_id_apply point.1 point.2) ▸ truth
+    cases point; rename_i obj val
+    have truth := bound { obj := obj, val := val } available.1 obj (𝟙 obj)
+      ((A.map_id_apply obj val).symm ▸ available.2)
+    exact (A.map_id_apply obj val) ▸ truth
 
 theorem exists_frobenius {A : D ⥤ Type v} {B : D ⥤ Type w} (operation : NaturalHom A B)
     (first : StablePredicate A) (second : StablePredicate B) :
@@ -326,15 +328,15 @@ theorem exists_frobenius {A : D ⥤ Type v} {B : D ⥤ Type w} (operation : Natu
       conjunction (existsImage operation first) second := by
   apply StablePredicate.ext
   intro point
+  cases point; rename_i obj val
   constructor
   · rintro ⟨argument, same, available, truth⟩
     refine ⟨⟨argument, same, available⟩, ?_⟩
-    change second.holds ⟨point.1, point.2⟩
+    dsimp only at same
     exact same ▸ truth
   · rintro ⟨⟨argument, same, available⟩, truth⟩
     refine ⟨argument, same, available, ?_⟩
-    change second.holds ⟨point.1, operation.app point.1 argument⟩
-    change second.holds ⟨point.1, point.2⟩ at truth
+    change second.holds { obj := obj, val := operation.app obj argument }
     exact same.symm ▸ truth
 
 theorem exists_pullback {A : D ⥤ Type v} {B : D ⥤ Type w} {C : D ⥤ Type z}

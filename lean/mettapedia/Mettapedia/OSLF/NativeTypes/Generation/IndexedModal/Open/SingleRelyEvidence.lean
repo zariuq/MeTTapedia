@@ -231,7 +231,7 @@ theorem rely_member (position : Fin interface.relies.length) (world : Wᵒᵖ)
       (ContinuationSemantics.requests_read operational algebra vertex interface) memberRead
   exact (typingAt_inhabited_iff operational interface.relies[position].1 (actual.relies position)
     (actual.project ≫ parameterClassifier vertex operational algebra interface position) world request).mp
-    ⟨memberSection.val ⟨world, request⟩⟩
+    ⟨memberSection.val { obj := world, val := request }⟩
 
 end
 end Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Open.SingleRelyEvidence

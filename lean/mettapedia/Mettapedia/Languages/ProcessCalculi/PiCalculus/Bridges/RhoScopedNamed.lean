@@ -1,4 +1,5 @@
 import Mettapedia.Languages.ProcessCalculi.PiCalculus.Bridges.RhoScopedServers
+import Batteries.Tactic.OpenPrivate
 import Mettapedia.Languages.ProcessCalculi.PiCalculus.AuthoredSemantics
 
 /-!

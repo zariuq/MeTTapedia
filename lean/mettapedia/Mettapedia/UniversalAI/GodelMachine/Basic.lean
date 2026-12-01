@@ -1,5 +1,5 @@
 import Mettapedia.UniversalAI.SelfModification.Main
-import Mathlib.Logic.Basic
+import Mathlib.Basic.Logic.Basic
 
 /-!
 # Gödel Machine: Proof-Backed Improvement Core

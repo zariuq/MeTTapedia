@@ -79,10 +79,14 @@ def f₃ : Point → Point
   | a => a | b => a | c => c | d => c
 
 /-- A fair coin. -/
-noncomputable def coin : PMF Bool := PMF.uniformOfFintype Bool
+noncomputable def coin : PMF Bool :=
+  PMF.ofFintype (fun _ => (2 : ℝ≥0∞)⁻¹) (by
+    rw [Finset.sum_const, Finset.card_univ, Fintype.card_bool, nsmul_eq_mul]
+    exact ENNReal.mul_inv_cancel (by norm_num) (by norm_num))
 
-theorem support_coin : coin.support = Set.univ :=
-  PMF.support_uniformOfFintype Bool
+theorem support_coin : coin.support = Set.univ := by
+  ext b
+  simp [coin, PMF.mem_support_iff]
 
 /-- `Ξ = ½·{a, b} + ½·{c, d}`. -/
 noncomputable def Ξ : PMF (Finset Point) := coin.map fun bit => if bit then {a, b} else {c, d}

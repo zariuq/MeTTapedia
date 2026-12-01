@@ -91,16 +91,14 @@ def upperIdentityFunctor : (identityContext domain.native).Elements ⥤ (identit
     (elementMap (identityUp domain))
 
 theorem identity_roundtrip_point (point : (identityContext (native domain)).Elements) :
-    (upperIdentityFunctor domain).obj ((lowerIdentityFunctor domain).obj point) = point := by
-  refine Sigma.ext rfl ?_
-  apply heq_of_eq
-  apply receipt_ext (native domain) <;> rfl
+    (upperIdentityFunctor domain).obj ((lowerIdentityFunctor domain).obj point) = point :=
+  congrArg (fun v => ({ obj := point.1, val := v } : (identityContext (native domain)).Elements))
+    (by apply receipt_ext (native domain) <;> rfl)
 
 theorem lower_roundtrip_point (point : (identityContext domain.native).Elements) :
-    (lowerIdentityFunctor domain).obj ((upperIdentityFunctor domain).obj point) = point := by
-  refine Sigma.ext rfl ?_
-  apply heq_of_eq
-  apply receipt_ext domain.native <;> rfl
+    (lowerIdentityFunctor domain).obj ((upperIdentityFunctor domain).obj point) = point :=
+  congrArg (fun v => ({ obj := point.1, val := v } : (identityContext domain.native).Elements))
+    (by apply receipt_ext domain.native <;> rfl)
 
 def upperComprehensionFunctor : (total domain.native).Elements ⥤ (total (native domain)).Elements :=
   PresheafSiteLift.compose (elementsUp (total domain.native)) (elementMap (totalUp domain))
@@ -257,11 +255,11 @@ def identityForth (element : Value (Upper (D := D)) point.1)
   let child := ContextualGraphUniverseLift.childDecoder lower membership.1
   let decoded := ContextualGraphFamilyBodyComparison.memberDecode
     (witnessFamily domain.native) (ContextualGraphFamilyBodyIdentity.witnessReading domain.native)
-    ⟨point.1.down, ⟨⟨point.2.down, left.down⟩, right.down⟩⟩
+    { obj := point.1.down, val := ⟨⟨point.2.down, left.down⟩, right.down⟩ }
     (childValue D lower child) (Member.atChild lower child)
   exact ContextualGraphFamilyBodyComparison.memberIntro
     (witnessFamily (native domain)) (ContextualGraphFamilyBodyIdentity.witnessReading (native domain))
-    ⟨point.1, ⟨⟨point.2, left⟩, right⟩⟩ element (witnessUp domain point left right decoded.1)
+    { obj := point.1, val := ⟨⟨point.2, left⟩, right⟩ } element (witnessUp domain point left right decoded.1)
     (membership.2.trans ((ContextualGraphUniverseLift.preserve decoded.2).trans (witnessComparison point.1)))
 
 def identityBack (element : Value (Upper (D := D)) point.1)
@@ -272,10 +270,10 @@ def identityBack (element : Value (Upper (D := D)) point.1)
         ((elementsDown original).obj point) left.down right.down)) := by
   let decoded := ContextualGraphFamilyBodyComparison.memberDecode
     (witnessFamily (native domain)) (ContextualGraphFamilyBodyIdentity.witnessReading (native domain))
-    ⟨point.1, ⟨⟨point.2, left⟩, right⟩⟩ element membership
+    { obj := point.1, val := ⟨⟨point.2, left⟩, right⟩ } element membership
   let lowerMember := ContextualGraphFamilyBodyComparison.memberIntro
     (witnessFamily domain.native) (ContextualGraphFamilyBodyIdentity.witnessReading domain.native)
-    ⟨point.1.down, ⟨⟨point.2.down, left.down⟩, right.down⟩⟩
+    { obj := point.1.down, val := ⟨⟨point.2.down, left.down⟩, right.down⟩ }
     (ContextualGraphFamilyBodyIdentity.witnessValue point.1.down)
     (witnessDown domain point left right decoded.1) (Equal.refl _)
   exact Member.transportChild (decoded.2.trans (witnessComparison point.1).symm).symm
@@ -290,13 +288,13 @@ def identityCarrierComparison :
       (ContextualGraphFamilyBodyIdentity.identityCarrier (native domain) point left right) := by
   apply extensionality
   · intro target arrival element membership
-    let next : (base original).Elements := ⟨target, (base original).map arrival point.2⟩
-    let step : point ⟶ next := CategoryOfElements.homMk (F := base original) point next arrival rfl
+    let next : (base original).Elements := { obj := target, val := (base original).map arrival point.2 }
+    let step : point ⟶ next := Functor.Elements.homMk (F := base original) (x := point) (y := next) arrival rfl
     exact identityForth domain next ((native domain).map step left) ((native domain).map step right)
       element membership
   · intro target arrival element membership
-    let next : (base original).Elements := ⟨target, (base original).map arrival point.2⟩
-    let step : point ⟶ next := CategoryOfElements.homMk (F := base original) point next arrival rfl
+    let next : (base original).Elements := { obj := target, val := (base original).map arrival point.2 }
+    let step : point ⟶ next := Functor.Elements.homMk (F := base original) (x := point) (y := next) arrival rfl
     exact identityBack domain next ((native domain).map step left) ((native domain).map step right)
       element membership
 

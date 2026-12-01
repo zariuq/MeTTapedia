@@ -30,25 +30,25 @@ variable (M : Type u) [Monoid M]
 def freeObject (X : Type u) : Action (Type u) M where
   V := M × X
   ρ :=
-    { toFun := fun account => TypeCat.ofHom fun pair =>
-        (account * pair.1, pair.2)
+    { toFun := fun account => End.of (TypeCat.ofHom fun (pair : M × X) =>
+        (account * pair.1, pair.2))
       map_one' := by
         apply End.ext
         apply ConcreteCategory.ext_apply
-        intro pair
+        intro (pair : M × X)
         exact Prod.ext (one_mul pair.1) rfl
       map_mul' := by
         intro first second
         apply End.ext
         apply ConcreteCategory.ext_apply
-        intro pair
+        intro (pair : M × X)
         exact Prod.ext (mul_assoc first second pair.1) rfl }
 
 /-- Generator maps preserve the entire account coordinate. -/
 def freeFunctor : Type u ⥤ Action (Type u) M where
   obj := freeObject M
   map f :=
-    { hom := TypeCat.ofHom fun pair => (pair.1, f pair.2)
+    { hom := TypeCat.ofHom fun (pair : M × _) => (pair.1, f pair.2)
       comm := fun _ => by ext pair; rfl }
   map_id := fun _ => by ext pair; rfl
   map_comp := fun _ _ => by ext pair; rfl
@@ -56,11 +56,11 @@ def freeFunctor : Type u ⥤ Action (Type u) M where
 /-- Extend a generator map by the target's given monoid action. -/
 def extend {X : Type u} (target : Action (Type u) M)
     (generator : X ⟶ target.V) : freeObject M X ⟶ target where
-  hom := TypeCat.ofHom fun pair => (target.ρ pair.1) (generator pair.2)
+  hom := TypeCat.ofHom fun (pair : M × X) => (target.ρ pair.1).asHom (generator pair.2)
   comm := by
     intro account
     ext pair
-    exact congrArg (fun action : End target.V => action (generator pair.2))
+    exact congrArg (fun action : End target.V => action.asHom (generator pair.2))
       (target.ρ.map_mul account pair.1)
 
 /-- Restrict an equivariant map to the unit-account generators. -/

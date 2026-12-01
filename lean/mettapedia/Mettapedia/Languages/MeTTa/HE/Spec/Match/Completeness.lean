@@ -770,7 +770,7 @@ theorem specSatisfiedMergeRelCompleteBelow
     ∀ bound, SatisfiedMergeRelCompleteBelow valuation bound := by
   intro bound
   induction bound using Nat.strong_induction_on with
-  | h bound ih =>
+  | ind bound ih =>
       apply specMergeCompleteBelow_of_adds
       · intro ambientBound seed key value hboundAmbient
           hseed hseedNonvariable hseedBound hvalueNonvariable hvalue

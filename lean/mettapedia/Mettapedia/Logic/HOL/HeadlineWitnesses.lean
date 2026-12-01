@@ -77,7 +77,7 @@ theorem goedelDummett_all_intro_top :
       (insert (.top : ClosedFormula (WithParams Atom))
         (∅ ∪ HeytingSem.GoedelDummett.lcSchema (Base := AtomBase) Atom))
       (.all (.top : Formula (WithParams Atom) [propTy])) :=
-  HeytingSem.GoedelDummett.lc_all_intro_of_instances (fun _ h => h.elim)
+  HeytingSem.GoedelDummett.lc_all_intro_of_instances (fun _ h => (Set.notMem_empty _ h).elim)
     (fun _ => provable_top _)
 
 /-! ## Fresh constants -/
@@ -85,7 +85,7 @@ theorem goedelDummett_all_intro_top :
 /-- Generalization over a constant absent from the theory and the body. -/
 theorem all_intro_fresh_top :
     Provable (Const := Atom) ∅ (.all (.top : Formula Atom [propTy])) :=
-  provable_all_intro_fresh (Atom.atom 0) (fun _ h => h.elim) .top (provable_top _)
+  provable_all_intro_fresh (Atom.atom 0) (fun _ h => (Set.notMem_empty _ h).elim) .top (provable_top _)
 
 /-- Abstraction of a constant in a derivation. -/
 theorem abstractConst_top :

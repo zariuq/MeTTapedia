@@ -26,7 +26,7 @@ open NamePassingDependentEvidence NamePassingDependentRuntimeEvidence
 open NamePassingCompilerReadback.Controls NamePassingEnvironmentControls NamePassingSpineControls
 
 def startPoint : sourcePrograms.Elements :=
-  ⟨Opposite.op (Opposite.op (⟨names⟩ : SourceScope)), start⟩
+  { obj := Opposite.op (Opposite.op (⟨names⟩ : SourceScope)), val := start }
 
 theorem fetched_execution_keeps_native_origin :
     ∃ final, ∃ actual : ExecutionPath RhoUnaryReadback.Target (process start) final,
@@ -43,7 +43,7 @@ theorem fetched_execution_keeps_native_origin :
   exact ⟨final, actual, receipt, receipt.computed, receipt.public_return_reflected observed, observed⟩
 
 def loopPoint : sourcePrograms.Elements :=
-  ⟨Opposite.op (Opposite.op (⟨[]⟩ : SourceScope)), loopingDefinition⟩
+  { obj := Opposite.op (Opposite.op (⟨[]⟩ : SourceScope)), val := loopingDefinition }
 
 def loopPath : ExecutionPath (sourceTheory []) loopingDefinition loopingDefinition :=
   .cons ⟨⟨.environmentFetch, first_fetch.toModulo⟩⟩

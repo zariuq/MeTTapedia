@@ -219,9 +219,9 @@ def coherentGenerator (point : D) (parameter : A.obj point) : Generator operatio
   parameter := parameter
   enumerations := model.futureEnumerations point parameter
   witnessCarrier future code := coverModel.family.obj
-    ⟨future.1, ((model.enumeration future.1 (A.map future.2 parameter)).value code).val⟩
+    (X.elementsMk future.1 ((model.enumeration future.1 (A.map future.2 parameter)).value code).val)
   witness future code := coverModel.decoder
-    ⟨future.1, ((model.enumeration future.1 (A.map future.2 parameter)).value code).val⟩
+    (X.elementsMk future.1 ((model.enumeration future.1 (A.map future.2 parameter)).value code).val)
   inhabited future code := by
     obtain ⟨witness, represents⟩ := covered future.1
       ((model.enumeration future.1 (A.map future.2 parameter)).value code).val
@@ -253,7 +253,7 @@ def boundedGenerator (point : D) (parameter : A.obj point) : Generator operation
   enumerations := model.futureEnumerations point parameter
   witnessCarrier future code :=
     (ContextualBoundedCollection.goodWitnesses cover witnesses reading).obj
-      ⟨future.1, ((model.enumeration future.1 (A.map future.2 parameter)).value code).val⟩
+      (X.elementsMk future.1 ((model.enumeration future.1 (A.map future.2 parameter)).value code).val)
   witness future code witness :=
     ⟨reading.app future.1
       ⟨((model.enumeration future.1 (A.map future.2 parameter)).value code).val, witness.val⟩,

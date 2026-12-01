@@ -29,9 +29,9 @@ structure Signature where
   shape_natural : ∀ {X Y : D} (arrow : X ⟶ Y) (label : shape.obj X),
     shapes Y (shape.map arrow label) = nextShape.map arrow (shapes X label)
   positions : (X : D) → (label : shape.obj X) →
-    position.obj ⟨X, label⟩ ≃ nextPosition.obj ⟨X, shapes X label⟩
+    position.obj { obj := X, val := label } ≃ nextPosition.obj { obj := X, val := shapes X label }
   position_natural : ∀ {X Y : D} (arrow : X ⟶ Y) (label : shape.obj X)
-    (branch : position.obj ⟨X, label⟩),
+    (branch : position.obj { obj := X, val := label }),
     HEq (positions Y (shape.map arrow label) (position.map (argumentMap shape arrow label) branch))
       (nextPosition.map (argumentMap nextShape arrow (shapes X label)) (positions X label branch))
 
@@ -54,7 +54,7 @@ private theorem value_heq {A : Type u} (family : A → Type u) {first second : A
   rfl
 
 theorem positions_heq {X : D} {first second : shape.obj X} (same : first = second)
-    (left : position.obj ⟨X, first⟩) (right : position.obj ⟨X, second⟩) (branches : HEq left right) :
+    (left : position.obj { obj := X, val := first }) (right : position.obj { obj := X, val := second }) (branches : HEq left right) :
     HEq (signature.positions X first left) (signature.positions X second right) := by
   cases same
   cases eq_of_heq branches
@@ -66,7 +66,7 @@ def forwardPosition {X Y : D} (label : shape.obj X) (arrow : X ⟶ Y) :
     Position shape position label arrow ≃
       Position nextShape nextPosition (signature.shapes X label) arrow :=
   (signature.positions Y (shape.map arrow label)).trans
-    (equalityEquiv (congrArg (fun label => nextPosition.obj ⟨Y, label⟩) (signature.shape_natural arrow label)))
+    (equalityEquiv (congrArg (fun label => nextPosition.obj { obj := Y, val := label }) (signature.shape_natural arrow label)))
 
 theorem forwardPosition_heq {X Y : D} (label : shape.obj X) (arrow : X ⟶ Y)
     (branch : Position shape position label arrow) :

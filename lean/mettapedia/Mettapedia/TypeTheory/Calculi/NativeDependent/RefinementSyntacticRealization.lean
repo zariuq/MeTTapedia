@@ -79,7 +79,7 @@ theorem bounded_realization (headers : HeaderFormation D) :
     ∀ bound, BoundedRealization (data headers) D bound := by
   intro bound
   induction bound using Nat.strong_induction_on with
-  | h bound previous =>
+  | ind bound previous =>
       constructor
       · intro symbol earlier
         exact type_header_realized headers symbol (previous (D.typeRank symbol) earlier)

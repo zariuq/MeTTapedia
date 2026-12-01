@@ -227,7 +227,7 @@ theorem recursive_injectivity : (model 0 Nat.succ).models recursive.constructorI
     rw [recursive_constructor, recursive_constructor] at same
     obtain ⟨tags,values,recursive⟩ :=
       (Mettapedia.TypeTheory.RecursiveSpace.construct_injective _ _ _ _ _ _).mp (treeValues.injective same)
-    refine ⟨numberValues.symm.injective (ULift.ext _ _ tags), payloadValues.symm.injective values, ?_⟩
+    refine ⟨numberValues.symm.injective (ULift.ext tags), payloadValues.symm.injective values, ?_⟩
     funext n
     obtain ⟨⟨n⟩,rfl⟩ := numberValues.surjective n
     exact treeValues.symm.injective (congrFun recursive n)

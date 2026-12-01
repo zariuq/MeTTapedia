@@ -1,6 +1,6 @@
 import Mathlib.Data.List.Basic
 import Mathlib.Data.Finset.Basic
-import Mathlib.Logic.Basic
+import Mathlib.Basic.Logic.Basic
 import Mathlib.Probability.ConditionalProbability
 import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
 import KnuthSkilling.Core.Basic

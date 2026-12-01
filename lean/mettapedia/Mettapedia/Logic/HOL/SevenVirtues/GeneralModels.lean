@@ -239,7 +239,7 @@ theorem natModelAt_axioms (k : ℕ) : ∀ ψ ∈ axioms zero succ, (natModelAt k
   · intro x h
     exact Nat.succ_ne_zero x.down (congrArg ULift.down h)
   · intro x y h
-    exact ULift.ext _ _ (Nat.succ_injective (congrArg ULift.down h))
+    exact ULift.ext (Nat.succ_injective (congrArg ULift.down h))
   · intro p _ hzero hstep x
     obtain ⟨n⟩ := x
     induction n with

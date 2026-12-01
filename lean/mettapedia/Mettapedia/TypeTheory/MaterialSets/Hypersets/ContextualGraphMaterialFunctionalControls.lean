@@ -67,7 +67,7 @@ def indexMatching (point : Stagesᵒᵖ) (first second : raw.obj point)
 def flipResult (point : parameters.Elements) (argument : domainFamily.native.obj point) :
     Equal (resultValue domainFamily bodyFamily point (flipFunction.val point) argument)
       (termValue domainFamily point argument) :=
-  (Equal.ofEq (congrArg (termValue bodyFamily ((flatten domainFamily.native).obj ⟨point, argument⟩))
+  (Equal.ofEq (congrArg (termValue bodyFamily ((flatten domainFamily.native).obj { obj := point, val := argument }))
     (flip_evaluation point argument))).trans (indexMatching point.1 (flip.app point.1 argument) argument rfl)
 
 def flipCompatible (point : parameters.Elements) :
@@ -86,7 +86,7 @@ def identityFlipPointwise (point : parameters.Elements) :
   have flipFuture := flipFunction.property step
   exact (Equal.ofEq (congrArg (fun function => resultValue domainFamily bodyFamily next function argument)
     identityFuture)).trans
-    ((Equal.ofEq (congrArg (termValue bodyFamily ((flatten domainFamily.native).obj ⟨next, argument⟩))
+    ((Equal.ofEq (congrArg (termValue bodyFamily ((flatten domainFamily.native).obj { obj := next, val := argument }))
       (identity_evaluation next argument))).trans
       ((flipResult next argument).symm.trans
         (Equal.ofEq (congrArg (fun function => resultValue domainFamily bodyFamily next function argument)
@@ -110,9 +110,9 @@ theorem compatible_receipts_distinct : compatibleIdentity.val (parameter 0) ≠ 
   have evaluatedSame := congrArg
     (fun function : (compatibleNative domainFamily bodyFamily).obj (parameter 0) =>
       (evaluated domainFamily bodyFamily (parameter 0) function.val argument).val.2) same
-  have left := congrArg (fun result : bodyFamily.native.obj ((flatten domainFamily.native).obj ⟨parameter 0, argument⟩) => result.val.2)
+  have left := congrArg (fun result : bodyFamily.native.obj ((flatten domainFamily.native).obj { obj := parameter 0, val := argument }) => result.val.2)
     (identity_evaluation (parameter 0) argument)
-  have right := congrArg (fun result : bodyFamily.native.obj ((flatten domainFamily.native).obj ⟨parameter 0, argument⟩) => result.val.2)
+  have right := congrArg (fun result : bodyFamily.native.obj ((flatten domainFamily.native).obj { obj := parameter 0, val := argument }) => result.val.2)
     (flip_evaluation (parameter 0) argument)
   exact Bool.false_ne_true (left.symm.trans (evaluatedSame.trans right))
 

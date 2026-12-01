@@ -122,9 +122,9 @@ def childProjection {sort : S.Srt} (operator : S.Operator sort) (position : S.Po
 
 /-- Read actual child behavior, independently of a chosen rule. -/
 noncomputable def actualGuard {sort : S.Srt} {operator : S.Operator sort}
-    (world : Cᵒᵖ) (given : (children worlds operator).obj world) : Guard Actions operator :=
+    (world : Cᵒᵖ) («given» : (children worlds operator).obj world) : Guard Actions operator :=
   inputGuard Actions (fun position =>
-    (given position, Operational.coalgebra law (steps.app world) PUnit.unit _ (given position)))
+    («given» position, Operational.coalgebra law (steps.app world) PUnit.unit _ («given» position)))
 
 theorem actualGuard_map {sort : S.Srt} (operator : S.Operator sort)
     {world future : Cᵒᵖ} (change : world ⟶ future)

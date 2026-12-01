@@ -1,4 +1,5 @@
 import Mettapedia.OSLF.Syntax.LambdaExponentialComparison
+import Mathlib.CategoryTheory.Monoidal.Closed.FunctorToTypes
 import Mathlib.CategoryTheory.Monoidal.Closed.Types
 
 /-!

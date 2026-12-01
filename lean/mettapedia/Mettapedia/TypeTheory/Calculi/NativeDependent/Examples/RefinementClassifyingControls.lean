@@ -164,7 +164,7 @@ theorem canonical_map_retains_complete_conditional_value :
 theorem dependent_inputs_survive_classification (world : InterpretationControls.Worldᵒᵖ)
     (number : Nat) :
     InterpretationControls.fibreType.decoded.obj
-      ⟨world, (⟨PUnit.unit, number⟩ : AbstractInterpretationControls.scalarScope.1.obj world)⟩ =
+      { obj := world, val := (⟨PUnit.unit, number⟩ : AbstractInterpretationControls.scalarScope.1.obj world) } =
         Fin (Nat.succ number) :=
   AbstractModelMapControls.actual_fibre_depends_on_input world number
 

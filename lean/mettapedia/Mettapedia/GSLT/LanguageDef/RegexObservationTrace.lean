@@ -75,7 +75,7 @@ theorem spool_wordPath [Fintype α] (step : α → ObservedAction α) (origin ta
     WordPath (graph step) .dead (.spool origin index) (bits.drop index.val) (.main target) := by
   generalize remaining : bits.length - index.val = count
   induction count using Nat.strong_induction_on generalizing index with
-  | h count ih =>
+  | ind count ih =>
       by_cases atEnd : index.val = bits.length
       · have rest : bits.drop index.val = [] := by simp [atEnd]
         rw [rest]

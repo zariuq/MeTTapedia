@@ -150,8 +150,8 @@ variable {Parameter : Type} {source middle target : Parameter → Endpoint local
 data expansion. It does not assume guard acceptance or source execution. -/
 structure Family (source target : Parameter → Endpoint locals O Γ sort) : Type 1 where
   body : ∀ input, Plan locals Inputs activate (source input) (target input)
-  requires : List R
-  covers : ∀ input schema, schema ∈ (body input).prerequisites → schema ∈ requires
+  «requires» : List R
+  covers : ∀ input schema, schema ∈ (body input).prerequisites → schema ∈ «requires»
 
 namespace Family
 
@@ -160,14 +160,14 @@ def single (schema : R) (source : Parameter → Endpoint locals O Γ sort)
     (activated : ∀ input, activate (source input) schema (inputs input) = some (prepared input).rule) :
     Family (locals := locals) (Inputs := Inputs) (activate := activate) source (fun input => (prepared input).target) where
   body input := .snoc (.nil (source input)) ⟨schema, inputs input, prepared input, activated input⟩
-  requires := [schema]
+  «requires» := [schema]
   covers _ _ member := member
 
 def append (first : Family (locals := locals) (Inputs := Inputs) (activate := activate) source middle)
     (second : Family (locals := locals) (Inputs := Inputs) (activate := activate) middle target) :
     Family (locals := locals) (Inputs := Inputs) (activate := activate) source target where
   body input := (first.body input).append (second.body input)
-  requires := first.requires ++ second.requires
+  «requires» := first.«requires» ++ second.«requires»
   covers input schema member := by
     rw [Plan.prerequisites_append] at member
     rcases List.mem_append.mp member with left | right
@@ -179,7 +179,7 @@ does not associate the name with this definition; the typed definition
 registry supplies that lookup boundary. -/
 def Installed (process : SchemaPublicationAuthority.Process R N) (name : R)
     (family : Family (locals := locals) (Inputs := Inputs) (activate := activate) source target) : Prop :=
-  name ∈ process.schemas ∧ ∀ required ∈ family.requires, required ∈ process.schemas
+  name ∈ process.schemas ∧ ∀ required ∈ family.«requires», required ∈ process.schemas
 
 theorem ready_at_each_use (process : SchemaPublicationAuthority.Process R N) (name : R)
     (family : Family (locals := locals) (Inputs := Inputs) (activate := activate) source target)
@@ -211,7 +211,7 @@ structure Installation (process : SchemaPublicationAuthority.Process R N) (regis
     (family : Family (locals := locals) (Inputs := Inputs) (activate := activate) source target) : Prop where
   may_publish : process.rights registry .send = true
   fresh_name : name ∉ process.schemas
-  prerequisites : ∀ required ∈ family.requires, required ∈ process.schemas
+  prerequisites : ∀ required ∈ family.«requires», required ∈ process.schemas
 
 theorem installation_retains_prerequisites (process : SchemaPublicationAuthority.Process R N)
     (registry : N) (name : R)

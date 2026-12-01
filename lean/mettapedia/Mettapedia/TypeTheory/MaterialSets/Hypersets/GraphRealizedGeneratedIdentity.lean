@@ -33,40 +33,36 @@ abbrev receiptContext := identityContext (receipts domain)
 def toNativeIdentity : NaturalHom (receiptContext domain) (nativeContext domain) where
   app point receipt :=
     ⟨⟨⟨receipt.1.1.1,
-      GraphRealizedContextualFamilies.decode domain ⟨point, receipt.1.1.1⟩ receipt.1.1.2⟩,
-      GraphRealizedContextualFamilies.decode domain ⟨point, receipt.1.1.1⟩ receipt.1.2⟩,
+      GraphRealizedContextualFamilies.decode domain { obj := point, val := receipt.1.1.1 } receipt.1.1.2⟩,
+      GraphRealizedContextualFamilies.decode domain { obj := point, val := receipt.1.1.1 } receipt.1.2⟩,
       PresheafIdentityWitness.encode (congrArg
-        (GraphRealizedContextualFamilies.decode domain ⟨point, receipt.1.1.1⟩)
+        (GraphRealizedContextualFamilies.decode domain { obj := point, val := receipt.1.1.1 })
         (PresheafIdentityWitness.decode receipt.2))⟩
   naturality {first second} step receipt := by
     refine receipt_ext domain.native _ _ rfl ?_ ?_
     · exact heq_of_eq (GraphRealizedContextualFamilies.restriction_decode domain
-        (CategoryOfElements.homMk (F := base) ⟨first, receipt.1.1.1⟩
-          ⟨second, base.map step receipt.1.1.1⟩ step rfl) receipt.1.1.2).symm
+        (Functor.Elements.homMk (F := base) (x := { obj := first, val := receipt.1.1.1 }) (y := { obj := second, val := base.map step receipt.1.1.1 }) step rfl) receipt.1.1.2).symm
     · exact heq_of_eq (GraphRealizedContextualFamilies.restriction_decode domain
-        (CategoryOfElements.homMk (F := base) ⟨first, receipt.1.1.1⟩
-          ⟨second, base.map step receipt.1.1.1⟩ step rfl) receipt.1.2).symm
+        (Functor.Elements.homMk (F := base) (x := { obj := first, val := receipt.1.1.1 }) (y := { obj := second, val := base.map step receipt.1.1.1 }) step rfl) receipt.1.2).symm
 
 def fromNativeIdentity : NaturalHom (nativeContext domain) (receiptContext domain) where
   app point receipt :=
     ⟨⟨⟨receipt.1.1.1,
-      (GraphRealizedContextualFamilies.decode domain ⟨point, receipt.1.1.1⟩).symm receipt.1.1.2⟩,
-      (GraphRealizedContextualFamilies.decode domain ⟨point, receipt.1.1.1⟩).symm receipt.1.2⟩,
+      (GraphRealizedContextualFamilies.decode domain { obj := point, val := receipt.1.1.1 }).symm receipt.1.1.2⟩,
+      (GraphRealizedContextualFamilies.decode domain { obj := point, val := receipt.1.1.1 }).symm receipt.1.2⟩,
       PresheafIdentityWitness.encode (congrArg
-        (GraphRealizedContextualFamilies.decode domain ⟨point, receipt.1.1.1⟩).symm
+        (GraphRealizedContextualFamilies.decode domain { obj := point, val := receipt.1.1.1 }).symm
         (PresheafIdentityWitness.decode receipt.2))⟩
   naturality {first second} step receipt := by
     refine receipt_ext (receipts domain) _ _ rfl ?_ ?_
     · exact heq_of_eq (congrArg (fun value =>
-        (GraphRealizedContextualFamilies.decode domain ⟨second, base.map step receipt.1.1.1⟩).symm
-          (domain.native.map (CategoryOfElements.homMk (F := base) ⟨first, receipt.1.1.1⟩
-            ⟨second, base.map step receipt.1.1.1⟩ step rfl) value))
-        ((GraphRealizedContextualFamilies.decode domain ⟨first, receipt.1.1.1⟩).apply_symm_apply receipt.1.1.2))
+        (GraphRealizedContextualFamilies.decode domain { obj := second, val := base.map step receipt.1.1.1 }).symm
+          (domain.native.map (Functor.Elements.homMk (F := base) (x := { obj := first, val := receipt.1.1.1 }) (y := { obj := second, val := base.map step receipt.1.1.1 }) step rfl) value))
+        ((GraphRealizedContextualFamilies.decode domain { obj := first, val := receipt.1.1.1 }).apply_symm_apply receipt.1.1.2))
     · exact heq_of_eq (congrArg (fun value =>
-        (GraphRealizedContextualFamilies.decode domain ⟨second, base.map step receipt.1.1.1⟩).symm
-          (domain.native.map (CategoryOfElements.homMk (F := base) ⟨first, receipt.1.1.1⟩
-            ⟨second, base.map step receipt.1.1.1⟩ step rfl) value))
-        ((GraphRealizedContextualFamilies.decode domain ⟨first, receipt.1.1.1⟩).apply_symm_apply receipt.1.2))
+        (GraphRealizedContextualFamilies.decode domain { obj := second, val := base.map step receipt.1.1.1 }).symm
+          (domain.native.map (Functor.Elements.homMk (F := base) (x := { obj := first, val := receipt.1.1.1 }) (y := { obj := second, val := base.map step receipt.1.1.1 }) step rfl) value))
+        ((GraphRealizedContextualFamilies.decode domain { obj := first, val := receipt.1.1.1 }).apply_symm_apply receipt.1.2))
 
 theorem identity_native_receipt :
     (toNativeIdentity domain).comp (fromNativeIdentity domain) =
@@ -74,8 +70,8 @@ theorem identity_native_receipt :
   apply NaturalHom.ext
   intro point receipt
   refine receipt_ext (receipts domain) _ _ rfl ?_ ?_
-  · exact heq_of_eq ((GraphRealizedContextualFamilies.decode domain ⟨point, receipt.1.1.1⟩).symm_apply_apply receipt.1.1.2)
-  · exact heq_of_eq ((GraphRealizedContextualFamilies.decode domain ⟨point, receipt.1.1.1⟩).symm_apply_apply receipt.1.2)
+  · exact heq_of_eq ((GraphRealizedContextualFamilies.decode domain { obj := point, val := receipt.1.1.1 }).symm_apply_apply receipt.1.1.2)
+  · exact heq_of_eq ((GraphRealizedContextualFamilies.decode domain { obj := point, val := receipt.1.1.1 }).symm_apply_apply receipt.1.2)
 
 theorem identity_receipt_native :
     (fromNativeIdentity domain).comp (toNativeIdentity domain) =
@@ -83,8 +79,8 @@ theorem identity_receipt_native :
   apply NaturalHom.ext
   intro point receipt
   refine receipt_ext domain.native _ _ rfl ?_ ?_
-  · exact heq_of_eq ((GraphRealizedContextualFamilies.decode domain ⟨point, receipt.1.1.1⟩).apply_symm_apply receipt.1.1.2)
-  · exact heq_of_eq ((GraphRealizedContextualFamilies.decode domain ⟨point, receipt.1.1.1⟩).apply_symm_apply receipt.1.2)
+  · exact heq_of_eq ((GraphRealizedContextualFamilies.decode domain { obj := point, val := receipt.1.1.1 }).apply_symm_apply receipt.1.1.2)
+  · exact heq_of_eq ((GraphRealizedContextualFamilies.decode domain { obj := point, val := receipt.1.1.1 }).apply_symm_apply receipt.1.2)
 
 theorem diagonal_decoder_square :
     (diagonal (receipts domain)).comp (toNativeIdentity domain) =
@@ -288,18 +284,18 @@ def witnessCode : ContextualAuthoredGeneratedFamilies.Code worlds arrows seeds s
   endpoint.identity (leftEndpoint code.decode.native) (rightEndpoint code.decode.native)
 
 def reflexivityReceipt (point : base.Elements) (argument : code.decode.native.obj point) :
-    (receipts (witnessCode code).decode).obj ⟨point.1, ⟨⟨point.2, argument⟩, argument⟩⟩ :=
+    (receipts (witnessCode code).decode).obj { obj := point.1, val := ⟨⟨point.2, argument⟩, argument⟩ } :=
   (GraphRealizedContextualFamilies.decode (witnessCode code).decode _).symm
     (PresheafIdentityWitness.encode rfl)
 
 theorem reflexivityReceipt_decodes (point : base.Elements) (argument : code.decode.native.obj point) :
     GraphRealizedContextualFamilies.decode (witnessCode code).decode
-        ⟨point.1, ⟨⟨point.2, argument⟩, argument⟩⟩ (reflexivityReceipt code point argument) =
+        { obj := point.1, val := ⟨⟨point.2, argument⟩, argument⟩ } (reflexivityReceipt code point argument) =
       PresheafIdentityWitness.encode rfl :=
   (GraphRealizedContextualFamilies.decode (witnessCode code).decode _).apply_symm_apply _
 
 theorem witnessReceiptEndpoints (point : base.Elements) (left right : code.decode.native.obj point)
-    (receipt : (receipts (witnessCode code).decode).obj ⟨point.1, ⟨⟨point.2, left⟩, right⟩⟩) :
+    (receipt : (receipts (witnessCode code).decode).obj { obj := point.1, val := ⟨⟨point.2, left⟩, right⟩ }) :
     left = right :=
   PresheafIdentityWitness.decode (GraphRealizedContextualFamilies.decode (witnessCode code).decode _ receipt)
 

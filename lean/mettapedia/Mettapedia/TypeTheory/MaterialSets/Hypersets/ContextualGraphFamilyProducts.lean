@@ -44,10 +44,9 @@ theorem lambda_eta (function : (literal (piDisplayed domain body)).sections) :
   (lambdaEquiv domain body).apply_symm_apply function
 
 def argumentSubstitution (term : domain.sections) : NaturalHom base (total domain) where
-  app point parameter := ⟨parameter, term.val ⟨point, parameter⟩⟩
+  app point parameter := ⟨parameter, term.val { obj := point, val := parameter }⟩
   naturality {first second} step parameter :=
-    Sigma.ext rfl (heq_of_eq (term.property (CategoryOfElements.homMk (F := base)
-      ⟨first, parameter⟩ ⟨second, base.map step parameter⟩ step rfl)))
+    Sigma.ext rfl (heq_of_eq (term.property (Functor.Elements.homMk (F := base) (x := { obj := first, val := parameter }) (y := { obj := second, val := base.map step parameter }) step rfl)))
 
 def application (function : (literal (piDisplayed domain body)).sections) (argument : (literal domain).sections) :
     (literal (nativeUnder body (argumentSubstitution domain (sectionDecoder domain argument)))).sections :=
@@ -81,9 +80,9 @@ def nativeSigmaSecond (term : (sigmaDisplayed domain body).sections) :
     intro first second step
     have coordinates := term.property step
     have firstSame : domain.map step (term.val first).1 = (term.val second).1 := congrArg Sigma.fst coordinates
-    have target : (flatten domain).obj ⟨second, domain.map step (term.val first).1⟩ =
+    have target : (flatten domain).obj { obj := second, val := domain.map step (term.val first).1 } =
         (elementMap (argumentSubstitution domain (nativeSigmaFirst domain body term))).obj second :=
-      congrArg (fun argument => (⟨second.1, ⟨second.2, argument⟩⟩ : (total domain).Elements)) firstSame
+      congrArg (fun argument => ({ obj := second.obj, val := ⟨second.val, argument⟩ } : (total domain).Elements)) firstSame
     have arrows := elementsArrow_heq rfl target
       ((flatten domain).map (ContextualSmallFamilyTypeFormers.argumentStep domain step (term.val first).1))
       ((elementMap (argumentSubstitution domain (nativeSigmaFirst domain body term))).map step) HEq.rfl
@@ -96,9 +95,9 @@ def nativeSigmaPair (firstTerm : domain.sections)
   ⟨fun point => ⟨firstTerm.val point, secondTerm.val point⟩, by
     intro first second step
     apply Sigma.ext (firstTerm.property step)
-    have target : (flatten domain).obj ⟨second, domain.map step (firstTerm.val first)⟩ =
+    have target : (flatten domain).obj { obj := second, val := domain.map step (firstTerm.val first) } =
         (elementMap (argumentSubstitution domain firstTerm)).obj second :=
-      congrArg (fun argument => (⟨second.1, ⟨second.2, argument⟩⟩ : (total domain).Elements)) (firstTerm.property step)
+      congrArg (fun argument => ({ obj := second.obj, val := ⟨second.val, argument⟩ } : (total domain).Elements)) (firstTerm.property step)
     have arrows := elementsArrow_heq rfl target
       ((flatten domain).map (ContextualSmallFamilyTypeFormers.argumentStep domain step (firstTerm.val first)))
       ((elementMap (argumentSubstitution domain firstTerm)).map step) HEq.rfl

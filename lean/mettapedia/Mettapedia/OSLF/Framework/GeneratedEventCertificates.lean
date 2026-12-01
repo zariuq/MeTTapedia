@@ -95,9 +95,9 @@ def nativeCertificate
     (rely : RelySatisfied rule pos A bindings)
     (fires : RuleFires interpretation base lang rule bindings)
     (outcome : Outcome interpretation base lang rule pos term bindings
-      (fun target => B.obj ⟨world, target⟩)) :
+      (fun target => B.obj { obj := world, val := target })) :
     (((presentation interpretation base lang rule pos A term).eventSpan (C := C)).certificates B).obj
-      ⟨world, outcome.source⟩ :=
+      { obj := world, val := outcome.source } :=
   ((presentation interpretation base lang rule pos A term).eventSpan (C := C)).introduce B
     world ⟨outcome.source, enabled rely fires outcome⟩ outcome.evidence
 
@@ -109,7 +109,7 @@ theorem nativeCertificate_event
     (rely : RelySatisfied rule pos A bindings)
     (fires : RuleFires interpretation base lang rule bindings)
     (outcome : Outcome interpretation base lang rule pos term bindings
-      (fun target => B.obj ⟨world, target⟩)) :
+      (fun target => B.obj { obj := world, val := target })) :
     (((presentation interpretation base lang rule pos A term).eventSpan (C := C)).eventReadout B).app
       world ⟨outcome.source, nativeCertificate B world rely fires outcome⟩ =
         ⟨outcome.source, enabled rely fires outcome⟩ := rfl
@@ -122,7 +122,7 @@ theorem nativeCertificate_result
     (rely : RelySatisfied rule pos A bindings)
     (fires : RuleFires interpretation base lang rule bindings)
     (outcome : Outcome interpretation base lang rule pos term bindings
-      (fun target => B.obj ⟨world, target⟩)) :
+      (fun target => B.obj { obj := world, val := target })) :
     (((presentation interpretation base lang rule pos A term).eventSpan (C := C)).resultReadout B).app
       world ⟨outcome.source, nativeCertificate B world rely fires outcome⟩ =
         ⟨outcome.target, outcome.evidence⟩ := rfl
@@ -136,9 +136,9 @@ theorem nativeCertificate_sound
     (rely : RelySatisfied rule pos A bindings)
     (fires : RuleFires interpretation base lang rule bindings)
     (outcome : Outcome interpretation base lang rule pos term bindings
-      (fun target => B.obj ⟨world, target⟩)) :
+      (fun target => B.obj { obj := world, val := target })) :
     ∃ target, (operationalTheory interpretation base lang).Step outcome.source target ∧
-      Nonempty (B.obj ⟨world, target⟩) :=
+      Nonempty (B.obj { obj := world, val := target }) :=
   (presentation interpretation base lang rule pos A term).certificate_sound B world outcome.source
     (nativeCertificate B world rely fires outcome)
 

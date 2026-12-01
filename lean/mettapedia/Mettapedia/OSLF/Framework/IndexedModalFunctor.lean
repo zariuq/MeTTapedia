@@ -135,13 +135,13 @@ theorem preimage_diamond_le
     {source target : GSLT.{uTerm}}
     (translation : OperationalTranslation source target)
     (predicate : Set target.Term) :
-    gsltDiamond source (Set.preimage translation.mapTerm predicate) <=
-      Set.preimage translation.mapTerm (gsltDiamond target predicate) := by
+    Set.ofPred (gsltDiamond source (· ∈ Set.preimage translation.mapTerm predicate)) <=
+      Set.preimage translation.mapTerm (Set.ofPred (gsltDiamond target (· ∈ predicate))) := by
   intro sourceTerm sourceDiamond
   obtain ⟨sourceTarget, sourceStep, targetMeaning⟩ :=
     (gsltDiamond_spec source
-      (Set.preimage translation.mapTerm predicate) sourceTerm).mp sourceDiamond
-  apply (gsltDiamond_spec target predicate
+      (· ∈ Set.preimage translation.mapTerm predicate) sourceTerm).mp sourceDiamond
+  apply (gsltDiamond_spec target (· ∈ predicate)
     (translation.mapTerm sourceTerm)).mpr
   exact ⟨translation.mapTerm sourceTarget,
     translation.mapStep sourceStep, targetMeaning⟩
@@ -152,13 +152,13 @@ theorem preimage_box_le
     {source target : GSLT.{uTerm}}
     (translation : OperationalTranslation source target)
     (predicate : Set target.Term) :
-    Set.preimage translation.mapTerm (gsltBox target predicate) <=
-      gsltBox source (Set.preimage translation.mapTerm predicate) := by
+    Set.preimage translation.mapTerm (Set.ofPred (gsltBox target (· ∈ predicate))) <=
+      Set.ofPred (gsltBox source (· ∈ Set.preimage translation.mapTerm predicate)) := by
   intro sourceTerm targetBox
   apply (gsltBox_spec source
-    (Set.preimage translation.mapTerm predicate) sourceTerm).mpr
+    (· ∈ Set.preimage translation.mapTerm predicate) sourceTerm).mpr
   intro sourcePredecessor sourceStep
-  exact (gsltBox_spec target predicate
+  exact (gsltBox_spec target (· ∈ predicate)
     (translation.mapTerm sourceTerm)).mp targetBox
       (translation.mapTerm sourcePredecessor)
       (translation.mapStep sourceStep)
@@ -174,17 +174,17 @@ def pullbackLax
     translation.onSemanticTheories.mapTerm
   map_diamond_lax := by
     intro predicate
-    change gsltDiamond (semanticTheory source)
-        (Set.preimage translation.onSemanticTheories.mapTerm predicate) ≤
+    change Set.ofPred (gsltDiamond (semanticTheory source)
+        (· ∈ Set.preimage translation.onSemanticTheories.mapTerm predicate)) ≤
       Set.preimage translation.onSemanticTheories.mapTerm
-        (gsltDiamond (semanticTheory target) predicate)
+        (Set.ofPred (gsltDiamond (semanticTheory target) (· ∈ predicate)))
     exact preimage_diamond_le translation.onSemanticTheories predicate
   map_box_lax := by
     intro predicate
     change Set.preimage translation.onSemanticTheories.mapTerm
-        (gsltBox (semanticTheory target) predicate) ≤
-      gsltBox (semanticTheory source)
-        (Set.preimage translation.onSemanticTheories.mapTerm predicate)
+        (Set.ofPred (gsltBox (semanticTheory target) (· ∈ predicate))) ≤
+      Set.ofPred (gsltBox (semanticTheory source)
+        (· ∈ Set.preimage translation.onSemanticTheories.mapTerm predicate))
     exact preimage_box_le translation.onSemanticTheories predicate
 
 end OperationalTranslation
@@ -333,10 +333,10 @@ theorem modal_pullback_diamond_exact
     {source target : GSLT.{uTerm}}
     (translation : ModalTranslation source target)
     (predicate : Set (SemanticTerm target)) :
-    equationQuotientDiamond source
-        (Set.preimage translation.toOperational.mapSemantic predicate) =
+    Set.ofPred (equationQuotientDiamond source
+        (· ∈ Set.preimage translation.toOperational.mapSemantic predicate)) =
       Set.preimage translation.toOperational.mapSemantic
-        (equationQuotientDiamond target predicate) := by
+        (Set.ofPred (equationQuotientDiamond target (· ∈ predicate))) := by
   exact
     (Mettapedia.OSLF.Framework.LanguageIndexedModalFunctor.CoveredTranslation.preimage_diamond
       translation.onSemanticTheories.toCoveredTranslation predicate).symm
@@ -348,9 +348,9 @@ theorem modal_pullback_box_exact
     (translation : ModalTranslation source target)
     (predicate : Set (SemanticTerm target)) :
     Set.preimage translation.toOperational.mapSemantic
-        (equationQuotientBox target predicate) =
-      equationQuotientBox source
-        (Set.preimage translation.toOperational.mapSemantic predicate) :=
+        (Set.ofPred (equationQuotientBox target (· ∈ predicate))) =
+      Set.ofPred (equationQuotientBox source
+        (· ∈ Set.preimage translation.toOperational.mapSemantic predicate)) :=
   Mettapedia.OSLF.Framework.LanguageIndexedModalFunctor.ModalTranslation.preimage_box
     translation.onSemanticTheories predicate
 

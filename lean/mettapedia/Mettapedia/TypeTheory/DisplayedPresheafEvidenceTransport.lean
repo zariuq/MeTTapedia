@@ -29,18 +29,13 @@ set_option backward.isDefEq.respectTransparency false in
 /-- The native dependent sum includes every supplied certificate, with
 its original source index. -/
 def unit (f : P ⟶ Q) (A : DisplayedFamily P) : A ⟶ reindexDisplayed f (transport f A) where
-  app point := TypeCat.ofHom (fun evidence => ⟨⟨point.2, evidence⟩, rfl⟩)
+  app point := TypeCat.ofHom (fun evidence => ⟨⟨point.val, evidence⟩, rfl⟩)
   naturality X Y arrow := by
     ext evidence
     apply Subtype.ext
-    rcases X with ⟨X, x⟩
-    rcases Y with ⟨Y, y⟩
-    rcases arrow with ⟨arrow, same⟩
-    change P.obj Y at y
-    change P.map arrow x = y at same
-    change (⟨y, A.map ⟨arrow, same⟩ evidence⟩ : TotalAt A Y) =
-      totalMap A arrow ⟨x, evidence⟩
-    exact (totalMap_of_base_arrow A ⟨arrow, same⟩ evidence).symm
+    change (⟨Y.val, A.map arrow evidence⟩ : TotalAt A Y.obj) =
+      totalMap A arrow.hom ⟨X.val, evidence⟩
+    exact (totalMap_of_base_arrow A arrow evidence).symm
 
 theorem unit_injective (f : P ⟶ Q) (A : DisplayedFamily P) (point : P.Elements) :
     Function.Injective ((unit f A).app point) := by

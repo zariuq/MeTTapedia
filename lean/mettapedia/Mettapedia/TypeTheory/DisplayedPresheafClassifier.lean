@@ -30,27 +30,26 @@ def propositions (P : Cᵒᵖ ⥤ Type u) : DisplayedFamily P :=
 
 def truth (P : Cᵒᵖ ⥤ Type u) :
     (Functor.const P.Elements).obj PUnit ⟶ propositions P where
-  app point := TypeCat.ofHom (fun _ => (⊤ : Sieve point.1.unop))
+  app point := TypeCat.ofHom (fun _ => (⊤ : Sieve point.obj.unop))
   naturality _ _ arrow := by
     ext value
-    exact (sievePullback_top arrow.val.unop).symm
+    exact (sievePullback_top arrow.hom.unop).symm
 
 def totalCharacteristic {A : DisplayedFamily P}
     (predicate : A ⟶ propositions P) : totalSpace A ⟶ omegaFunctor where
-  app world := TypeCat.ofHom (fun value => predicate.app ⟨world, value.1⟩ value.2)
+  app world := TypeCat.ofHom (fun value => predicate.app (P.elementsMk world value.1) value.2)
   naturality first second arrow := by
     ext value
     exact predicate.naturality_apply
-      (CategoryOfElements.homMk (F := P) ⟨first, value.1⟩
-        ⟨second, P.map arrow value.1⟩ arrow rfl) value.2
+      (Functor.Elements.homMk (F := P) (x := P.elementsMk first value.1) (y := P.elementsMk second (P.map arrow value.1)) arrow rfl) value.2
 
 def familyCharacteristic {A : DisplayedFamily P}
     (predicate : totalSpace A ⟶ omegaFunctor) : A ⟶ propositions P where
-  app point := TypeCat.ofHom (fun evidence => predicate.app point.1 ⟨point.2, evidence⟩)
+  app point := TypeCat.ofHom (fun evidence => predicate.app point.obj ⟨point.val, evidence⟩)
   naturality first second arrow := by
     ext evidence
-    have natural := predicate.naturality_apply arrow.val ⟨first.2, evidence⟩
-    change predicate.app second.1 (totalMap A arrow.val ⟨first.2, evidence⟩) = _ at natural
+    have natural := predicate.naturality_apply arrow.hom ⟨first.val, evidence⟩
+    change predicate.app second.obj (totalMap A arrow.hom ⟨first.val, evidence⟩) = _ at natural
     rw [totalMap_of_base_arrow A arrow evidence] at natural
     exact natural
 

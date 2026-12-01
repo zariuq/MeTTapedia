@@ -660,7 +660,6 @@ theorem one_pass_misses_feedback :
       (2 : Fin 3) ∈ (Component.combine (implication 1 2) (implication 0 1)).closure {0} := by
   constructor
   · norm_num [implication_apply]
-    decide
   · let c := Component.combine (implication (1 : Fin 3) 2) (implication 0 1)
     have first : (1 : Fin 3) ∈ c.closure {0} :=
       c.rules_closed {0} [0] 1 (Or.inr ⟨rfl, rfl⟩)

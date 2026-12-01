@@ -122,16 +122,16 @@ def parallelFamily : DisplayedFamily.{0, 0, 0, 0}
       rhoCommRewrite rhoCommPos (fun _ _ => True) rhoCommFocus).states (C := C)) where
   obj point := ParallelCertificate point.2
   map {first second} move := TypeCat.ofHom fun certificate =>
-    (show first.2 = second.2 from move.property) ▸ certificate
+    (show first.val = second.val from move.map_val) ▸ certificate
   map_id _ := rfl
   map_comp {first middle last} earlier later := by
     apply ConcreteCategory.hom_ext
     intro certificate
-    rcases first with ⟨firstWorld, firstTarget⟩
-    rcases middle with ⟨middleWorld, middleTarget⟩
-    rcases last with ⟨lastWorld, lastTarget⟩
-    have firstSame : firstTarget = middleTarget := earlier.property
-    have lastSame : middleTarget = lastTarget := later.property
+    cases first; rename_i firstWorld firstTarget
+    cases middle; rename_i middleWorld middleTarget
+    cases last; rename_i lastWorld lastTarget
+    have firstSame : firstTarget = middleTarget := earlier.map_val
+    have lastSame : middleTarget = lastTarget := later.map_val
     subst middleTarget
     subst lastTarget
     rfl

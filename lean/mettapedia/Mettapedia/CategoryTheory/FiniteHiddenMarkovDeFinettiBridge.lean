@@ -464,8 +464,7 @@ noncomputable def finiteHMMLatentMixingLaw
   let p : PMF (Fin n) := PMF.ofFintype w (by simpa using hw)
   let μ : ProbabilityMeasure (Fin n) := ⟨p.toMeasure, PMF.toMeasure.isProbabilityMeasure _⟩
   let g : Fin n → MarkovParam latent := fun i => Θ i
-  let hg : Measurable g := measurable_of_finite g
-  μ.map hg.aemeasurable
+  μ.map g
 
 /-- The observed-word weight of the encoded finite discrete latent mixture is
 exactly the weighted sum of the component observed-word probabilities. -/

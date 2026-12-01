@@ -36,7 +36,7 @@ theorem result_comparison (point : other.Elements)
     (fun native => evaluated (domainUnder domain change) (bodyUnder domain body change) point native argument)
     ((productNativeComparison domain body change point).apply_symm_apply function)
   exact congrArg
-    (termValue body ((flatten domain.native).obj ⟨(elementMap change).obj point, argument⟩))
+    (termValue body ((flatten domain.native).obj { obj := (elementMap change).obj point, val := argument }))
     (normalized.symm.trans (product_evaluation domain body change point original argument))
 
 def newLocal (point : D)
@@ -44,18 +44,18 @@ def newLocal (point : D)
     (certificate : LocalData domain body point ((functionParameterChange domain body change).app point receipt)) :
     LocalData (domainUnder domain change) (bodyUnder domain body change) point receipt := by
   intro first second same
-  exact (Equal.ofEq (result_comparison domain body change ⟨point, receipt.1⟩ receipt.2 first)).trans
+  exact (Equal.ofEq (result_comparison domain body change { obj := point, val := receipt.1 } receipt.2 first)).trans
     ((certificate first second same).trans
-      (Equal.ofEq (result_comparison domain body change ⟨point, receipt.1⟩ receipt.2 second)).symm)
+      (Equal.ofEq (result_comparison domain body change { obj := point, val := receipt.1 } receipt.2 second)).symm)
 
 def oldLocal (point : D)
     (receipt : (total (nativeProduct (domainUnder domain change) (bodyUnder domain body change))).obj point)
     (certificate : LocalData (domainUnder domain change) (bodyUnder domain body change) point receipt) :
     LocalData domain body point ((functionParameterChange domain body change).app point receipt) := by
   intro first second same
-  exact (Equal.ofEq (result_comparison domain body change ⟨point, receipt.1⟩ receipt.2 first)).symm.trans
+  exact (Equal.ofEq (result_comparison domain body change { obj := point, val := receipt.1 } receipt.2 first)).symm.trans
     ((certificate first second same).trans
-      (Equal.ofEq (result_comparison domain body change ⟨point, receipt.1⟩ receipt.2 second)))
+      (Equal.ofEq (result_comparison domain body change { obj := point, val := receipt.1 } receipt.2 second)))
 
 /-- All future certificates are transported through the actual natural
 map on parameter/function receipts, without choosing matching strategies. -/
@@ -162,7 +162,7 @@ theorem application_comparison (point : other.Elements)
     resultValue (domainUnder domain change) (bodyUnder domain body change) point
         ((nativeComparison domain body change point) function).val argument =
       resultValue domain body ((elementMap change).obj point) function.val argument := by
-  exact congrArg (termValue body ((flatten domain.native).obj ⟨(elementMap change).obj point, argument⟩))
+  exact congrArg (termValue body ((flatten domain.native).obj { obj := (elementMap change).obj point, val := argument }))
     (product_evaluation domain body change point function.val argument)
 
 theorem classified_substitution (whole : (nativeProduct domain body).sections)

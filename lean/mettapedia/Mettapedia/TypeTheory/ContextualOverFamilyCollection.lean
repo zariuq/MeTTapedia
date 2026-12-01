@@ -31,21 +31,21 @@ variable (operation : NaturalHom (total source) (total target))
 variable (over : operation.comp (projection target) = projection source)
 
 include over in
-theorem source_parameter (point : D) (parameter : base.obj point) (term : source.obj ⟨point, parameter⟩) :
+theorem source_parameter (point : D) (parameter : base.obj point) (term : source.obj { obj := point, val := parameter }) :
     (operation.app point ⟨parameter, term⟩).1 = parameter :=
   congrArg (fun map : NaturalHom (total source) base => map.app point ⟨parameter, term⟩) over
 
 /-- A literal native source term is retained; the wider parameter is supplied
 by the target value and is not encoded or recovered from material labels. -/
 def Receipt (point : (total target).Elements) : Type u :=
-  {term : source.obj ⟨point.1, point.2.1⟩ // operation.app point.1 ⟨point.2.1, term⟩ = point.2}
+  {term : source.obj { obj := point.1, val := point.2.1 } // operation.app point.1 ⟨point.2.1, term⟩ = point.2}
 
 def fibreForward (point : (total target).Elements) (receipt : Receipt source target operation point) :
     Fibre operation point.1 point.2 := ⟨⟨point.2.1, receipt.val⟩, receipt.property⟩
 
 def fibreBackward (point : (total target).Elements) (receipt : Fibre operation point.1 point.2) :
     Receipt source target operation point := by
-  rcases point with ⟨point, parameter, term⟩
+  cases point; rename_i point p; rcases p with ⟨parameter, term⟩
   rcases receipt with ⟨⟨originalParameter, originalTerm⟩, same⟩
   have parameterLaw : originalParameter = parameter :=
     (source_parameter source target operation over point originalParameter originalTerm).symm.trans
@@ -55,13 +55,13 @@ def fibreBackward (point : (total target).Elements) (receipt : Fibre operation p
 
 theorem fibreBackward_forward (point : (total target).Elements) (receipt : Receipt source target operation point) :
     fibreBackward source target operation over point (fibreForward source target operation point receipt) = receipt := by
-  rcases point with ⟨point, parameter, term⟩
+  cases point; rename_i point p; rcases p with ⟨parameter, term⟩
   rcases receipt with ⟨receipt, same⟩
   rfl
 
 theorem fibreForward_backward (point : (total target).Elements) (receipt : Fibre operation point.1 point.2) :
     fibreForward source target operation point (fibreBackward source target operation over point receipt) = receipt := by
-  rcases point with ⟨point, parameter, term⟩
+  cases point; rename_i point p; rcases p with ⟨parameter, term⟩
   rcases receipt with ⟨⟨originalParameter, originalTerm⟩, same⟩
   have parameterLaw : originalParameter = parameter :=
     (source_parameter source target operation over point originalParameter originalTerm).symm.trans

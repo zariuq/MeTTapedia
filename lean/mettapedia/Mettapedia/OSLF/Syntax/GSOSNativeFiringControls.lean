@@ -190,7 +190,6 @@ noncomputable def bothFiring : Firing authored worlds steps (Fin 3) spot (sort :
   positive_source address := by
     have atLeft := positive_position_left address
     simp only [childEvent, bothChildren, atLeft, ↓reduceIte]
-    rfl
   positive_action _ := rfl
   negative address := by
     have impossible := address.property
@@ -262,7 +261,7 @@ theorem size_rename {X Y : signature.Families} (mapping : X ⟶ Y) (term : signa
 
 theorem size_elements {first second : programs.Elements} (arrow : first ⟶ second) :
     size first.2 = size second.2 :=
-  (size_rename (worlds.map arrow.val) first.2).symm.trans (congrArg size arrow.property)
+  (size_rename (worlds.map arrow.hom) first.2).symm.trans (congrArg size arrow.map_val)
 
 /-- The postcondition's bound depends on the whole actual target tree. -/
 noncomputable def targetFamily : DisplayedFamily programs where
@@ -271,7 +270,7 @@ noncomputable def targetFamily : DisplayedFamily programs where
   map_id _ := by ext value; rfl
   map_comp _ _ := by ext value; rfl
 
-noncomputable def suppliedWitness : targetFamily.obj ⟨spot, (bothFiring.conclusion consistent).target⟩ :=
+noncomputable def suppliedWitness : targetFamily.obj { obj := spot, val := (bothFiring.conclusion consistent).target } :=
   Fin.last (size (bothFiring.conclusion consistent).target)
 
 noncomputable def receipt := bothFiring.certificate consistent targetFamily suppliedWitness

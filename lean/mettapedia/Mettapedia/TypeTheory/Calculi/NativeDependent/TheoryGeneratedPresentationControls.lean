@@ -90,18 +90,18 @@ theorem no_false_equation_after_full_native_closure :
 
 theorem complete_retained_bounded_section (n : Nat) (position : Fin (n + 1)) :
     ((retainedForgetSection boundedIndex).val
-      ⟨op unitObject, ⟨RepresentableIndexedDeclarations.Controls.argument n,
-        RepresentableIndexedDeclarations.Controls.value n position⟩⟩).down PUnit.unit = ⟨n, position⟩ := by
+      { obj := op unitObject, val := ⟨RepresentableIndexedDeclarations.Controls.argument n,
+        RepresentableIndexedDeclarations.Controls.value n position⟩ }).down PUnit.unit = ⟨n, position⟩ := by
   rw [retained_forget_readout]
   rfl
 
 theorem equal_index_does_not_erase_positions :
     (retainedForgetSection boundedIndex).val
-      ⟨op unitObject, ⟨RepresentableIndexedDeclarations.Controls.argument 3,
-        RepresentableIndexedDeclarations.Controls.value 3 ⟨1, by decide⟩⟩⟩ ≠
+      { obj := op unitObject, val := ⟨RepresentableIndexedDeclarations.Controls.argument 3,
+        RepresentableIndexedDeclarations.Controls.value 3 ⟨1, by decide⟩⟩ } ≠
     (retainedForgetSection boundedIndex).val
-      ⟨op unitObject, ⟨RepresentableIndexedDeclarations.Controls.argument 3,
-        RepresentableIndexedDeclarations.Controls.value 3 ⟨2, by decide⟩⟩⟩ := by
+      { obj := op unitObject, val := ⟨RepresentableIndexedDeclarations.Controls.argument 3,
+        RepresentableIndexedDeclarations.Controls.value 3 ⟨2, by decide⟩⟩ } := by
   intro same
   have pairs := congrArg (fun arrow => arrow.down PUnit.unit) same
   have values := (complete_retained_bounded_section 3 ⟨1, by decide⟩).symm.trans
@@ -111,9 +111,9 @@ theorem equal_index_does_not_erase_positions :
 
 theorem generated_indexed_family_is_genuinely_dependent :
     (indexedFamilyReadout RepresentableIndexedDeclarations.Controls.successorIndexed).decoded.obj
-        ⟨op unitObject, RepresentableIndexedDeclarations.Controls.argument 0⟩ ≠
+        { obj := op unitObject, val := RepresentableIndexedDeclarations.Controls.argument 0 } ≠
       (indexedFamilyReadout RepresentableIndexedDeclarations.Controls.successorIndexed).decoded.obj
-        ⟨op unitObject, RepresentableIndexedDeclarations.Controls.argument 12⟩ := by
+        { obj := op unitObject, val := RepresentableIndexedDeclarations.Controls.argument 12 } := by
   rw [indexed_family_readout]
   exact RepresentableIndexedDeclarations.Controls.the_same_native_indexed_type_has_distinct_fibres
 

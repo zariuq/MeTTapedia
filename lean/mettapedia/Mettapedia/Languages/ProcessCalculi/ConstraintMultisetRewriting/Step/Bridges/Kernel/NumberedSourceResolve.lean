@@ -46,7 +46,7 @@ theorem term_unfold (symbols : ExportCodec.Symbols) (types terms : Nat → Optio
 theorem type_sound (symbols : ExportCodec.Symbols) (rows : Nat → Option Json) (index : Nat) (type : Ty)
     (found : type? symbols rows index = some type) : TypeAt symbols rows index type := by
   induction index using Nat.strong_induction_on generalizing type with
-  | h index ih =>
+  | ind index ih =>
       rw [type_unfold] at found
       cases atRow : rows index with
       | none => simp [atRow] at found
@@ -67,7 +67,7 @@ theorem term_sound (symbols : ExportCodec.Symbols) (types terms : Nat → Option
     (index : Nat) (term : SourceTerm) (found : term? symbols types terms index = some term) :
     TermAt symbols types terms index term := by
   induction index using Nat.strong_induction_on generalizing term with
-  | h index ih =>
+  | ind index ih =>
       rw [term_unfold] at found
       cases atRow : terms index with
       | none => simp [atRow] at found
@@ -145,7 +145,7 @@ theorem termStep_complete (symbols : ExportCodec.Symbols) (types terms : Nat →
 theorem type_complete (symbols : ExportCodec.Symbols) (rows : Nat → Option Json) (index : Nat) (type : Ty)
     (read : TypeAt symbols rows index type) : type? symbols rows index = some type := by
   induction index using Nat.strong_induction_on generalizing type with
-  | h index ih =>
+  | ind index ih =>
       have available : ∀ child, child < index → ∀ value,
           TypeAt symbols rows child value →
             (if child < index then type? symbols rows child else none) = some value := by
@@ -164,7 +164,7 @@ theorem term_complete (symbols : ExportCodec.Symbols) (types terms : Nat → Opt
     (index : Nat) (term : SourceTerm) (read : TermAt symbols types terms index term) :
     term? symbols types terms index = some term := by
   induction index using Nat.strong_induction_on generalizing term with
-  | h index ih =>
+  | ind index ih =>
       have available : ∀ child, child < index → ∀ value,
           TermAt symbols types terms child value →
             (if child < index then term? symbols types terms child else none) = some value := by

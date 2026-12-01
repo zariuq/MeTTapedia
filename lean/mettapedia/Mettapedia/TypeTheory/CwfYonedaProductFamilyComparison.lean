@@ -26,16 +26,16 @@ noncomputable section
 
 theorem productFamilyForward_generic (products : StableProducts C) {Γ Δ : C.Ctx}
     (A : C.Ty Γ) (B : C.Ty (C.ext Γ A)) (σ : C.Sub Δ Γ)
-    (function : (family C (products.operations.pi A B)).obj ⟨op (context C Δ), σ⟩) :
+    (function : (family C (products.operations.pi A B)).obj { obj := op (context C Δ), val := σ }) :
     (representedProductGenericIso C A B σ).hom
-        ((productFamilyForward C products A B).app ⟨op (context C Δ), σ⟩ function) =
+        ((productFamilyForward C products A B).app { obj := op (context C Δ), val := σ } function) =
       sourceFunctionGenericEquiv C products A B σ function := by
   have generic := RightKanInitialValue.comparison_evaluation
     (CategoryOfElements.π (family C A)) (indexedBodyFamily C A B)
-    (⟨op (context C Δ), σ⟩ : (contextFace C Γ).Elements)
+    ({ obj := op (context C Δ), val := σ } : (contextFace C Γ).Elements)
     (genericArgument C A σ) (genericArgumentInitial C A σ)
   have reading := ConcreteCategory.congr_hom generic
-    ((productFamilyForward C products A B).app ⟨op (context C Δ), σ⟩ function)
+    ((productFamilyForward C products A B).app { obj := op (context C Δ), val := σ } function)
   have natural := (productFamilyForward C products A B).naturality_apply
     (genericArgument C A σ).hom function
   have evaluated := ConcreteCategory.congr_hom
@@ -43,11 +43,11 @@ theorem productFamilyForward_generic (products : StableProducts C) {Γ Δ : C.Ct
       (genericArgument C A σ).right)
     ((family C (products.operations.pi A B)).map (genericArgument C A σ).hom function)
   change (representedProductGenericIso C A B σ).hom
-      ((productFamilyForward C products A B).app ⟨op (context C Δ), σ⟩ function) =
+      ((productFamilyForward C products A B).app { obj := op (context C Δ), val := σ } function) =
     (generalPiEvaluation (context := Cat.of (contextFace C Γ).Elements)
       (family C A) (indexedBodyFamily C A B)).app (genericArgument C A σ).right
       ((representedProductFamily C A B).map (genericArgument C A σ).hom
-        ((productFamilyForward C products A B).app ⟨op (context C Δ), σ⟩ function)) at reading
+        ((productFamilyForward C products A B).app { obj := op (context C Δ), val := σ } function)) at reading
   rw [← natural] at reading
   exact reading.trans (evaluated.trans (sourceEvaluationBody_generic C products A B σ function))
 
@@ -55,12 +55,12 @@ theorem productFamilyForward_generic (products : StableProducts C) {Γ Δ : C.Ct
 transpose of source evaluation. -/
 theorem productFamilyForward_fibre (products : StableProducts C) {Γ Δ : C.Ctx}
     (A : C.Ty Γ) (B : C.Ty (C.ext Γ A)) (σ : C.Sub Δ Γ)
-    (function : (family C (products.operations.pi A B)).obj ⟨op (context C Δ), σ⟩) :
-    (productFamilyForward C products A B).app ⟨op (context C Δ), σ⟩ function =
+    (function : (family C (products.operations.pi A B)).obj { obj := op (context C Δ), val := σ }) :
+    (productFamilyForward C products A B).app { obj := op (context C Δ), val := σ } function =
       productFibreEquiv C products A B σ function := by
   apply (representedProductGenericIso C A B σ).toEquiv.injective
   change (representedProductGenericIso C A B σ).hom
-      ((productFamilyForward C products A B).app ⟨op (context C Δ), σ⟩ function) =
+      ((productFamilyForward C products A B).app { obj := op (context C Δ), val := σ } function) =
     (representedProductGenericIso C A B σ).hom (productFibreEquiv C products A B σ function)
   rw [productFamilyForward_generic]
   exact ((representedProductGenericIso C A B σ).toEquiv.apply_symm_apply _).symm

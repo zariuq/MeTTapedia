@@ -109,9 +109,10 @@ theorem elaborateRewrites_isSome_iff (rewrites : List Rewrite) :
   induction rewrites with
   | nil => simp [elaborateRewrites?]
   | cons rewrite rewrites ih =>
+    simp only [elaborateRewrites?, List.mapM_cons] at ih ⊢
     cases head : elaborateRewrite? rewrite <;>
-      cases tail : elaborateRewrites? rewrites <;>
-      simp_all [elaborateRewrites?]
+      cases tail : rewrites.mapM elaborateRewrite? <;>
+      simp_all
 
 theorem elaborateRewrites_isSome_iff_indices (rewrites : List Rewrite) :
     (elaborateRewrites? rewrites).isSome = true ↔

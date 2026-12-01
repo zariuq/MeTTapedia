@@ -64,7 +64,6 @@ noncomputable def repeated : OccurrenceFiring authored inventories worlds steps 
   positive_source position := by
     have atLeft := positive_position_left (inventoryAddress position)
     simp only [childEvent, bothChildren, atLeft, ↓reduceIte]
-    rfl
   positive_action _ := rfl
   negative address := by
     have impossible := address.property
@@ -137,7 +136,7 @@ theorem repeated_target :
   rw [sourceEqual] at firstValid
   exact (Option.some.inj (firstValid.symm.trans secondValid)).trans both_target
 
-noncomputable def witness : targetFamily.obj ⟨spot, (repeated.conclusion consistent).target⟩ :=
+noncomputable def witness : targetFamily.obj { obj := spot, val := (repeated.conclusion consistent).target } :=
   Fin.last (size (repeated.conclusion consistent).target)
 
 noncomputable def receipt := repeated.certificate consistent targetFamily witness

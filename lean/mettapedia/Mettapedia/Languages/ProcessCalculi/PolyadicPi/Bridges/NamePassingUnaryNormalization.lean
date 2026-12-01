@@ -32,7 +32,7 @@ theorem strongly_normalizing {Γ : Ctx sig} {source : Expr Γ} {current : Proc (
           Acc (fun after state => (NativeTypes.operationalTheory (.nm :: Γ)).Step state after) state := by
         intro amount
         induction amount using Nat.strong_induction_on with
-        | h amount debtIH =>
+        | ind amount debtIH =>
             intro state witness debt
             apply Acc.intro state
             intro next actual

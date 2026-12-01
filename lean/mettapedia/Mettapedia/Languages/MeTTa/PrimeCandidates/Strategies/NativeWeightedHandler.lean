@@ -4678,7 +4678,8 @@ theorem history_factor_decoding (coefficient : Nat → Nat → V) (origin : Nat)
       (nativeBlock observe origin)).map (factorDecoder coefficient) =
     sourceAccount primitive authority required needed interpret reader notice origin base
       (factorBlock coefficient origin) := by
-  ext before after history
+  apply RunAccount.ext
+  funext before after history
   change factorDecoder coefficient
       ((sourceAccount primitive authority required needed interpret reader notice origin base
         (nativeBlock observe origin)).of history) =

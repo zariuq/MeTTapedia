@@ -79,7 +79,7 @@ def SourceResponse {world : Wᵒᵖ} (request : requests.values.obj world)
   Code.Member (.operational (observed.target.app world event)) (requests.target.app world request)
 
 noncomputable def accepted : Subfunctor (candidates requests observed) where
-  obj _ := fun value => SourceResponse requests observed value.1.2 value.1.1 value.2
+  obj _ := Set.ofPred fun value => SourceResponse requests observed value.1.2 value.1.1 value.2
   map arrow value := by
     rintro ⟨focused, indices, relies, target⟩
     refine ⟨?_, ?_, ?_, ?_⟩
@@ -175,8 +175,8 @@ theorem former_exact (world : Wᵒᵖ) (focus : (operational interface.focus).ob
     (parameters : requests.parameters.1.obj world) :
     Code.Member (.operational focus)
       (Classifier.CertifiedProjection.certifiedAtEquiv operational interface.focus interface.resultSort
-        requests.parameters.1 ⟨world, parameters⟩
-          ((former requests observed).val ⟨world, parameters⟩)).val ↔
+        requests.parameters.1 { obj := world, val := parameters }
+          ((former requests observed).val { obj := world, val := parameters })).val ↔
       SourceMeaning requests observed world focus parameters :=
   (Classifier.CertifiedSections.classifier_exact operational _ _ _ world parameters focus).trans
     (meaning_exact requests observed world focus parameters)

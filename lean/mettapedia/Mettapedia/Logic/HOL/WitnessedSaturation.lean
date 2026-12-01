@@ -506,7 +506,7 @@ namespace ClosedTheorySet
 /-- The deductive closure of a closed theory set, represented as all formulas
 provable from it. -/
 def provableClosure (T : ClosedTheorySet Const) : ClosedTheorySet Const :=
-  fun φ => Provable (Const := Const) T φ
+  { φ | Provable (Const := Const) T φ }
 
 /-- Every formula in a theory belongs to its deductive closure. -/
 theorem subset_provableClosure (T : ClosedTheorySet Const) :

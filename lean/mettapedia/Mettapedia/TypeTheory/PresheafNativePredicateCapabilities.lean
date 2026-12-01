@@ -114,7 +114,7 @@ theorem section_guard_iff (A : NativeType P)
     (predicate : Subfunctor (totalSpace A.decoded)) (term : A.decoded.sections) :
     (predicate.preimage (ContextualProductComparison.selfExtend (nativeLocalModel C).toCwf term) = ⊤) ↔
       ∀ world (base : P.obj world),
-        (⟨base, term.val ⟨world, base⟩⟩ : (totalSpace A.decoded).obj world) ∈ predicate.obj world := by
+        (⟨base, term.val { obj := world, val := base }⟩ : (totalSpace A.decoded).obj world) ∈ predicate.obj world := by
   constructor
   · intro guard world base
     exact guard_membership predicate (sectionLift A.decoded term) guard world base

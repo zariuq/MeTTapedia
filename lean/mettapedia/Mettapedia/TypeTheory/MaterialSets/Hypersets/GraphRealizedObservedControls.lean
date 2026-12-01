@@ -47,22 +47,23 @@ theorem receipt_family_grows (stage : Nat) :
     (decoded.trans ((decode.{1,1} domain _).apply_symm_apply _))
 
 def cyclicBodyReceipt : (family.{1,1} body).obj
-    ⟨(ConstructiveObservedMaterialControls.task 2).1, ⟨(ConstructiveObservedMaterialControls.task 2).2, ConstructiveObservedMaterialControls.cyclicChild⟩⟩ :=
+    { obj := (ConstructiveObservedMaterialControls.task 2).1, val := ⟨(ConstructiveObservedMaterialControls.task 2).2, ConstructiveObservedMaterialControls.cyclicChild⟩ } :=
   (decode.{1,1} body _).symm ConstructiveObservedMaterialControls.cyclicBodyMember
 
 theorem terminal_body_receipts_empty : ¬ Nonempty ((family.{1,1} body).obj
-    ⟨(ConstructiveObservedMaterialControls.task 2).1, ⟨(ConstructiveObservedMaterialControls.task 2).2, ConstructiveObservedMaterialControls.terminalChild⟩⟩) := by
+    { obj := (ConstructiveObservedMaterialControls.task 2).1, val := ⟨(ConstructiveObservedMaterialControls.task 2).2, ConstructiveObservedMaterialControls.terminalChild⟩ }) := by
   rintro ⟨receipt⟩
   exact ConstructiveObservedMaterialControls.terminal_body_empty ⟨decode.{1,1} body _ receipt⟩
 
 theorem actual_dependent_body_varies :
-    Nonempty ((family.{1,1} body).obj ⟨(ConstructiveObservedMaterialControls.task 2).1, ⟨(ConstructiveObservedMaterialControls.task 2).2, ConstructiveObservedMaterialControls.cyclicChild⟩⟩) ∧
-      ¬ Nonempty ((family.{1,1} body).obj ⟨(ConstructiveObservedMaterialControls.task 2).1, ⟨(ConstructiveObservedMaterialControls.task 2).2, ConstructiveObservedMaterialControls.terminalChild⟩⟩) :=
+    Nonempty ((family.{1,1} body).obj { obj := (ConstructiveObservedMaterialControls.task 2).1, val := ⟨(ConstructiveObservedMaterialControls.task 2).2, ConstructiveObservedMaterialControls.cyclicChild⟩ }) ∧
+      ¬ Nonempty ((family.{1,1} body).obj { obj := (ConstructiveObservedMaterialControls.task 2).1, val := ⟨(ConstructiveObservedMaterialControls.task 2).2, ConstructiveObservedMaterialControls.terminalChild⟩ }) :=
   ⟨⟨cyclicBodyReceipt⟩, terminal_body_receipts_empty⟩
 
 def presentProduct : (receipt : (family.{1,1} domain).obj (ConstructiveObservedMaterialControls.task 0)) →
-    (family.{1,1} body).obj ⟨(ConstructiveObservedMaterialControls.task 0).1,
-      ⟨(ConstructiveObservedMaterialControls.task 0).2, decode.{1,1} domain (ConstructiveObservedMaterialControls.task 0) receipt⟩⟩ :=
+    (family.{1,1} body).obj {
+      obj := (ConstructiveObservedMaterialControls.task 0).1
+      val := ⟨(ConstructiveObservedMaterialControls.task 0).2, decode.{1,1} domain (ConstructiveObservedMaterialControls.task 0) receipt⟩ } :=
   fun receipt => (initial_receipts_empty ⟨receipt⟩).elim
 
 theorem full_future_receipts_empty : ¬ Nonempty ((family.{1,1} product).obj (ConstructiveObservedMaterialControls.task 0)) := by

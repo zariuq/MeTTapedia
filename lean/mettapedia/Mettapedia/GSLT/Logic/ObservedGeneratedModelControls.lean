@@ -46,7 +46,7 @@ variable (graphs : profile.sourceFace.Elements → AccessiblePointedGraph.{u})
 variable (transport : MaterialTransport profile.sourceFace profile.classFace profile.observation graphs)
 
 def graphsUnder (point : (pullback profile along).sourceFace.Elements) : AccessiblePointedGraph.{u} :=
-  graphs ⟨along.obj point.1, point.2⟩
+  graphs { obj := along.obj point.1, val := point.2 }
 
 /-- The operational pullback derives material transport, including its
 exact fibre law, from the existing authored restriction action. -/
@@ -68,7 +68,7 @@ def transportUnder : MaterialTransport (pullback profile along).sourceFace
 
 def sectionUnder (term : RawSection profile.sourceFace graphs) :
     RawSection (pullback profile along).sourceFace (graphsUnder profile along graphs) :=
-  fun point => term ⟨along.obj point.1, point.2⟩
+  fun point => term { obj := along.obj point.1, val := point.2 }
 
 theorem sectionUnder_compatible (term : RawSection profile.sourceFace graphs)
     (compatible : ContextualCompatible profile.sourceFace profile.classFace profile.observation graphs transport term) :
@@ -141,8 +141,8 @@ def initial : Siteᵒᵖ := Opposite.op (Opposite.op LabelledContextPaths.initia
 def next : Siteᵒᵖ := Opposite.op (Opposite.op LabelledContextPaths.next)
 def extension (label : Nat) : initial ⟶ next := (LabelledContextPaths.extension label).op.op
 
-def oldRaw : model.sourceFace.Elements := ⟨initial, stageValue 0 0 (by decide) false⟩
-def newRaw : model.sourceFace.Elements := ⟨next, stageValue 1 1 (by decide) true⟩
+def oldRaw : model.sourceFace.Elements := { obj := initial, val := stageValue 0 0 (by decide) false }
+def newRaw : model.sourceFace.Elements := { obj := next, val := stageValue 1 1 (by decide) true }
 
 def observedInput := input model worldCoding familyGraphs familyTransport
 
@@ -233,8 +233,8 @@ def phaseTerm (point : model.sourceFace.Elements) : El (· ∈ ·) (HSet.mk (pha
     · exact HSet.mk_loop⟩
 
 theorem phaseTerm_natural {X Y : Siteᵒᵖ} (step : X ⟶ Y) (state : model.sourceFace.obj X) :
-    (phaseTransport.map step state (phaseTerm ⟨X, state⟩)).1 =
-      (phaseTerm ⟨Y, model.sourceFace.map step state⟩).1 := rfl
+    (phaseTransport.map step state (phaseTerm { obj := X, val := state })).1 =
+      (phaseTerm { obj := Y, val := model.sourceFace.map step state }).1 := rfl
 
 theorem phaseTerm_not_compatible :
     ¬ ContextualCompatible model.sourceFace model.classFace model.observation phaseGraphs phaseTransport phaseTerm := by
@@ -247,7 +247,7 @@ theorem phaseTerm_not_compatible :
   exact HSet.empty_ne_quineAtom same
 
 def fullSourcePredicate : Subfunctor model.sourceFace where
-  obj _ _ := True
+  obj _ := Set.univ
   map _ _ _ := True.intro
 
 /-- A supported source family can have a natural material section which
@@ -260,7 +260,7 @@ theorem phase_support_full :
   · intro _
     trivial
   · intro _
-    refine ⟨(sourceMaterialMemberEquiv model.sourceFace phaseGraphs ⟨X, state⟩).symm ⟨∅, ?_⟩⟩
+    refine ⟨(sourceMaterialMemberEquiv model.sourceFace phaseGraphs { obj := X, val := state }).symm ⟨∅, ?_⟩⟩
     exact HSet.mem_range.mpr ⟨false, HSet.mk_empty⟩
 
 theorem phaseTerm_no_observed_section :
@@ -308,12 +308,12 @@ def argumentBodyGenerated : ContextualGeneratedUniverse.Generation (Seeds model 
   .identity (bodyGenerated model worldCoding arrowCoding familyGraphs familyTransport) _ _
 
 def emptyPoint : observedInput.extension.base.Elements :=
-  ⟨next, ⟨(observedPoint model worldCoding newRaw).2,
-    emptySection.val (observedPoint model worldCoding newRaw)⟩⟩
+  { obj := next, val := ⟨(observedPoint model worldCoding newRaw).2,
+    emptySection.val (observedPoint model worldCoding newRaw)⟩ }
 
 def cyclicPoint : observedInput.extension.base.Elements :=
-  ⟨next, ⟨(observedPoint model worldCoding newRaw).2,
-    positiveSection.val (observedPoint model worldCoding newRaw)⟩⟩
+  { obj := next, val := ⟨(observedPoint model worldCoding newRaw).2,
+    positiveSection.val (observedPoint model worldCoding newRaw)⟩ }
 
 theorem empty_positions : (argumentBody.model emptyPoint).carrier = {∅} :=
   PresheafIdentityWitness.graph_reflexive _
@@ -348,7 +348,7 @@ theorem dependent_operations_enclosed (point : (context model worldCoding).base.
     ContextualGeneratedUniverse.generated_mem_enclosure _ _ _
       (.w (inputGenerated model worldCoding arrowCoding familyGraphs familyTransport) argumentBodyGenerated) point⟩
 
-def futureRaw : model.sourceFace.Elements := ⟨next, model.sourceFace.map (extension 0) oldRaw.2⟩
+def futureRaw : model.sourceFace.Elements := { obj := next, val := model.sourceFace.map (extension 0) oldRaw.2 }
 
 def futureArgument : observedInput.family.obj (observedPoint model worldCoding futureRaw) :=
   (observedInput.model (observedPoint model worldCoding futureRaw)).decode ⟨HSet.quineAtom, by
@@ -363,11 +363,11 @@ theorem futureArgument_value :
 
 def futureArrow : observedPoint model worldCoding oldRaw ⟶ observedPoint model worldCoding futureRaw :=
   (classElements model.sourceFace model.classFace model.observation).map
-    (CategoryOfElements.homMk oldRaw futureRaw (extension 0) rfl)
+    (Functor.Elements.homMk (x := oldRaw) (y := futureRaw) (extension 0) rfl)
 
 theorem initial_results_inhabited
     (argument : observedInput.family.obj (observedPoint model worldCoding oldRaw)) :
-    Nonempty (argumentBody.family.obj ⟨oldRaw.1, ⟨(observedPoint model worldCoding oldRaw).2, argument⟩⟩) := by
+    Nonempty (argumentBody.family.obj { obj := oldRaw.1, val := ⟨(observedPoint model worldCoding oldRaw).2, argument⟩ }) := by
   have carrier : (observedInput.model (observedPoint model worldCoding oldRaw)).carrier = {∅} :=
     (input_source_carrier model worldCoding familyGraphs familyTransport oldRaw).trans
       (OutcomeLabels.mk_chainGraph 1)

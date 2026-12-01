@@ -1,4 +1,5 @@
 import Mettapedia.OSLF.Framework.GeneralCanonicalAgreement
+import Batteries.Tactic.OpenPrivate
 
 /-!
 # Premise agreement between the general and canonical semantics

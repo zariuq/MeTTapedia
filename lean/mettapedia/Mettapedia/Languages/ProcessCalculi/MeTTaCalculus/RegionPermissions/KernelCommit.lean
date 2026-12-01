@@ -1259,8 +1259,8 @@ theorem apart_controls :
       EntriesIdentified resolve [(.pick .take .chanHolder 1 0 7 : Entry Loc ℕ (Option ℕ))] ∧
       ¬ EntriesIdentified resolve
         [(.pick .take .chanHolder 1 0 7 : Entry Loc ℕ (Option ℕ)), .pick .keep .chanHolder 1 0 7] := by
-  unfold EntriesApart EntriesIdentified Apart
-  decide
+  simp [EntriesApart, EntriesIdentified, Apart, Identified, takeKeys, keepKeys, Entry.takeKey,
+    Entry.keepKey, resolve]
 
 end Controls
 

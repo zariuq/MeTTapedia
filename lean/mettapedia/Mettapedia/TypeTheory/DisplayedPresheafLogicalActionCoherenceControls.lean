@@ -33,11 +33,11 @@ def arguments : DisplayedFamily base :=
 
 def results : DisplayedFamily (totalSpace arguments) := (Functor.const _).obj Bool
 
-def origin : base.Elements := ⟨Opposite.op (Opposite.op WalkingParallelPair.zero), PUnit.unit⟩
-def future : base.Elements := ⟨Opposite.op (Opposite.op WalkingParallelPair.one), PUnit.unit⟩
+def origin : base.Elements := { obj := Opposite.op (Opposite.op WalkingParallelPair.zero), val := PUnit.unit }
+def future : base.Elements := { obj := Opposite.op (Opposite.op WalkingParallelPair.one), val := PUnit.unit }
 
 def futureArrow : origin ⟶ future :=
-  CategoryOfElements.homMk _ _
+  Functor.Elements.homMk
     (Quiver.Hom.op (Quiver.Hom.op
       (WalkingParallelPairHom.left : WalkingParallelPair.zero ⟶ WalkingParallelPair.one))) rfl
 
@@ -73,7 +73,7 @@ def initialOnly : Callers ⥤ Worlds :=
   (Functor.const Callers).obj (Opposite.op WalkingParallelPair.zero)
 
 def caller : (initialOnly.op ⋙ base).Elements :=
-  ⟨Opposite.op (Discrete.mk ()), PUnit.unit⟩
+  { obj := Opposite.op (Discrete.mk ()), val := PUnit.unit }
 
 set_option backward.isDefEq.respectTransparency false in
 /-- The canonical selected product map loses information even though its

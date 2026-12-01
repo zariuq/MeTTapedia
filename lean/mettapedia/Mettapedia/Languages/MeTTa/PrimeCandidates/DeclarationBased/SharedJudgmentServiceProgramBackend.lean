@@ -299,7 +299,7 @@ theorem task_finite (assembly : Assembly) (task : Task m) :
         Reaches assembly (.running (task :: pending) completed) (.running pending (completed ++ outputs)) := by
     intro rank
     induction rank using Nat.strong_induction_on with
-    | h rank ih =>
+    | ind rank ih =>
         intro task weight pending completed
         obtain ⟨transition, step⟩ := local_progress assembly task
         cases transition with

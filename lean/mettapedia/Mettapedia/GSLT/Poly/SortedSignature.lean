@@ -130,7 +130,7 @@ theorem fillDerivative_map {Value Other : signature.Srt → Type*}
       (polynomial signature).map transform (fillDerivative context value) := by
   dsimp only [derivative, IPFunctor.Obj] at context
   rcases context with ⟨⟨constructor, position, rfl, rfl⟩, siblings⟩
-  simp only [fillDerivative, IPFunctor.map, polynomial]
+  simp only [fillDerivative, IPFunctor.map, polynomial, IPFunctor.Obj.mk, IPFunctor.Obj.fst, IPFunctor.Obj.snd]
   congr 1
   funext other
   by_cases same : other = position
@@ -196,7 +196,8 @@ theorem toFree_fill {source target : signature.Srt}
       IPFunctor.IFreeM.liftBind node.1 node.2 := by
   cases frame with
   | slot constructor position siblings =>
-    simp only [Frame.fill, toFree, fillDerivative, frameToDerivative, IPFunctor.map, polynomial]
+    simp only [Frame.fill, toFree, fillDerivative, frameToDerivative, IPFunctor.map, polynomial,
+      IPFunctor.Obj.mk, IPFunctor.Obj.fst, IPFunctor.Obj.snd]
     congr 1
     funext other
     by_cases same : other = position

@@ -214,7 +214,7 @@ theorem application_counit
   have matched : mapping.mapping.app point value =
       ⟨operation.app point value,
         (fromTotal operation (pi domain body) mapping).app
-          ⟨point, operation.app point value⟩ ⟨value, rfl⟩⟩ := by
+          { obj := point, val := operation.app point value } ⟨value, rfl⟩⟩ := by
     exact (congrArg (fun map => map.mapping.app point value)
       (to_fromTotal operation (pi domain body) mapping)).symm
   change (evaluation domain body).mapping.app point
@@ -225,7 +225,7 @@ theorem application_counit
           (pullbackFamily domain (ContextualSmallFamilyUniverse.projection (pi domain body))).obj point) =
         ⟨(⟨operation.app point value,
           (fromTotal operation (pi domain body) mapping).app
-            ⟨point, operation.app point value⟩ ⟨value, rfl⟩⟩,
+            { obj := point, val := operation.app point value } ⟨value, rfl⟩⟩,
           ⟨operation.app point value, argument⟩), rfl⟩ :=
     Subtype.ext (Prod.ext matched rfl)
   exact congrArg ((evaluation domain body).mapping.app point) samePair

@@ -451,15 +451,15 @@ abbrev origin : World grammar := ⟨0⟩
 abbrev growingEntry : Entry Node := (.forward, .evolve .task)
 
 /-- A pending task, placed fresh at the first world. -/
-def taskPoint : material.Elements := ⟨origin, observation.app origin (fresh origin (.task ::ₘ 0))⟩
+def taskPoint : material.Elements := { obj := origin, val := observation.app origin (fresh origin (.task ::ₘ 0)) }
 
 /-- The same member one script entry later. -/
 def laterPoint : material.Elements :=
-  ⟨next origin, observation.app (next origin) (transport (entryArrow origin growingEntry) (fresh origin (.task ::ₘ 0)))⟩
+  { obj := next origin, val := observation.app (next origin) (transport (entryArrow origin growingEntry) (fresh origin (.task ::ₘ 0))) }
 
 /-- The growing arrow between the two members. -/
 def advance : taskPoint ⟶ laterPoint :=
-  CategoryOfElements.homMk _ _ (entryArrow origin growingEntry)
+  Functor.Elements.homMk (entryArrow origin growingEntry)
     (observation.naturality (entryArrow origin growingEntry) (fresh origin (.task ::ₘ 0)))
 
 theorem task_result_zero : resultNumber (.task ::ₘ 0) = 0 := by
@@ -553,7 +553,7 @@ theorem trueProduct_beta (point : material.Elements) (argument : results.obj poi
       (trueProduct.app point PUnit.unit) argument = true :=
   congrArg (fun operation : NatTrans
     (Mettapedia.TypeTheory.ContextualSmallFamilyTypeFormers.overArguments results parameters) booleanBody =>
-      operation.app ⟨point, argument⟩ PUnit.unit)
+      operation.app { obj := point, val := argument } PUnit.unit)
         (Mettapedia.TypeTheory.ContextualSmallFamilyTypeFormers.pi_uncurry_curry results booleanBody alwaysTrue)
 
 theorem zeroProduct_beta (point : material.Elements) (argument : results.obj point) :
@@ -561,7 +561,7 @@ theorem zeroProduct_beta (point : material.Elements) (argument : results.obj poi
       (zeroProduct.app point PUnit.unit) argument = decide (argument.val = 0) :=
   congrArg (fun operation : NatTrans
     (Mettapedia.TypeTheory.ContextualSmallFamilyTypeFormers.overArguments results parameters) booleanBody =>
-      operation.app ⟨point, argument⟩ PUnit.unit)
+      operation.app { obj := point, val := argument } PUnit.unit)
         (Mettapedia.TypeTheory.ContextualSmallFamilyTypeFormers.pi_uncurry_curry results booleanBody onlyZero)
 
 /-- **The two products agree at every present argument.** -/

@@ -63,11 +63,11 @@ def carrierCongr (first second : Family base)
   extensionality
     (fun target arrival element membership =>
       Member.transportParent (Equal.ofEq ((carrier second).naturality arrival point.2)).symm
-        (membershipAction first second forward forth ⟨target, base.map arrival point.2⟩ element
+        (membershipAction first second forward forth { obj := target, val := base.map arrival point.2 } element
           (Member.transportParent (Equal.ofEq ((carrier first).naturality arrival point.2)) membership)))
     (fun target arrival element membership =>
       Member.transportParent (Equal.ofEq ((carrier first).naturality arrival point.2)).symm
-        (membershipAction second first backward back ⟨target, base.map arrival point.2⟩ element
+        (membershipAction second first backward back { obj := target, val := base.map arrival point.2 } element
           (Member.transportParent (Equal.ofEq ((carrier second).naturality arrival point.2)) membership)))
 
 variable (domain : Family base) (body : Family (total domain.native)) (change : NaturalHom other base)
@@ -174,11 +174,10 @@ theorem product_backward_forward : (productBackward domain body change).comp (pr
 
 def functionReceiptChange : NaturalHom
     (total (productUnder domain body change).native) (total (substitute (pi domain body) change).native) where
-  app point receipt := ⟨receipt.1, (productBackward domain body change).app ⟨point, receipt.1⟩ receipt.2⟩
+  app point receipt := ⟨receipt.1, (productBackward domain body change).app { obj := point, val := receipt.1 } receipt.2⟩
   naturality {first second} arrival receipt := congrArg (Sigma.mk (other.map arrival receipt.1))
     ((productBackward domain body change).naturality
-      (CategoryOfElements.homMk (F := other) ⟨first, receipt.1⟩
-        ⟨second, other.map arrival receipt.1⟩ arrival rfl) receipt.2)
+      (Functor.Elements.homMk (F := other) (x := { obj := first, val := receipt.1 }) (y := { obj := second, val := other.map arrival receipt.1 }) arrival rfl) receipt.2)
 
 def functionParameterChange : NaturalHom (total (productUnder domain body change).native) (total (pi domain body).native) :=
   (functionReceiptChange domain body change).comp (substitutedTotalMap (pi domain body).native change)
@@ -205,7 +204,7 @@ theorem applications_reading (point : (total (productUnder domain body change).n
     termValue (applicationFamily (domainUnder domain change) (bodyUnder domain body change)) point argument =
       termValue (substitute (applicationFamily domain body) (functionParameterChange domain body change)) point
         ((argumentsForward domain body change).app point argument) := by
-  let parameter : other.Elements := ⟨point.1, point.2.1⟩
+  let parameter : other.Elements := { obj := point.1, val := point.2.1 }
   let original := (productNativeComparison domain body change parameter).symm point.2.2
   have evaluatedSame := product_evaluation domain body change parameter original argument
   have normalized := congrArg
@@ -213,7 +212,7 @@ theorem applications_reading (point : (total (productUnder domain body change).n
     ((productNativeComparison domain body change parameter).apply_symm_apply point.2.2)
   exact congrArg (fun result => ContextualGraphOrderedPairs.orderedPair
       (termValue domain ((elementMap change).obj parameter) argument)
-      (termValue body ((flatten domain.native).obj ⟨(elementMap change).obj parameter, argument⟩) result))
+      (termValue body ((flatten domain.native).obj { obj := (elementMap change).obj parameter, val := argument }) result))
     (normalized.symm.trans evaluatedSame)
 
 def productReadingComparison (point : other.Elements)
@@ -227,9 +226,9 @@ def productReadingComparison (point : other.Elements)
     (argumentsForward domain body change) (argumentsBackward domain body change)
     (fun point argument => Equal.ofEq (applications_reading domain body change point argument))
     (fun point argument => (Equal.ofEq (applications_reading domain body change point argument)).symm)
-    ⟨point.1, ⟨point.2, function⟩⟩).trans
+    { obj := point.1, val := ⟨point.2, function⟩ }).trans
       (carrierUnder (applicationFamily domain body) (functionParameterChange domain body change)
-        ⟨point.1, ⟨point.2, function⟩⟩)
+        { obj := point.1, val := ⟨point.2, function⟩ })
 
 def productCarrierComparison (point : other.Elements) :
     Equal ((carrier (productUnder domain body change)).app point.1 point.2)

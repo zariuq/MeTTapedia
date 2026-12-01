@@ -36,7 +36,7 @@ def argument (n : Nat) : (objectScope naturalObject).1.obj (op unitObject) :=
   (objectNameInverse naturalObject).app (op unitObject) (point n)
 
 def value (n : Nat) (witness : Fin (n + 1)) :
-    (fibreMeaning indexed).decoded.obj ⟨op unitObject, argument n⟩ :=
+    (fibreMeaning indexed).decoded.obj { obj := op unitObject, val := argument n } :=
   encode indexed (op unitObject) (argument n) (valuePoint n witness) rfl
 
 theorem complete_bounded_readout (n : Nat) (witness : Fin (n + 1)) :
@@ -70,30 +70,30 @@ theorem generated_forget_has_the_actual_value_meaning :
       some ⟨forgetType indexed, forgetValue indexed⟩ := generic_forget_read indexed
 
 theorem the_generated_forget_retains_the_bounded_pair (n : Nat) (witness : Fin (n + 1)) :
-    ((forgetValue indexed).val ⟨op unitObject, ⟨argument n, value n witness⟩⟩).down PUnit.unit =
+    ((forgetValue indexed).val { obj := op unitObject, val := ⟨argument n, value n witness⟩ }).down PUnit.unit =
       ⟨n, witness⟩ := rfl
 
 def successor : naturalObject ⟶ naturalObject := ⟨↾Nat.succ⟩
 def successorIndexed : ArrowSymbol Base := ⟨naturalObject, naturalObject, successor⟩
 
 theorem zero_fibre_is_empty :
-    IsEmpty ((fibreMeaning successorIndexed).decoded.obj ⟨op unitObject, argument 0⟩) := by
+    IsEmpty ((fibreMeaning successorIndexed).decoded.obj { obj := op unitObject, val := argument 0 }) := by
   refine ⟨fun supplied => ?_⟩
   have indexed := (decode successorIndexed (op unitObject) (argument 0) supplied).property
   have read := congrArg (fun arrow : unitObject ⟶ naturalObject => arrow.down PUnit.unit) indexed
   exact Nat.succ_ne_zero _ read
 
 def twelveValue :
-    (fibreMeaning successorIndexed).decoded.obj ⟨op unitObject, argument 12⟩ :=
+    (fibreMeaning successorIndexed).decoded.obj { obj := op unitObject, val := argument 12 } :=
   encode successorIndexed (op unitObject) (argument 12) (point 11) rfl
 
 theorem twelve_fibre_is_inhabited :
-    Nonempty ((fibreMeaning successorIndexed).decoded.obj ⟨op unitObject, argument 12⟩) :=
+    Nonempty ((fibreMeaning successorIndexed).decoded.obj { obj := op unitObject, val := argument 12 }) :=
   ⟨twelveValue⟩
 
 theorem the_same_native_indexed_type_has_distinct_fibres :
-    (fibreMeaning successorIndexed).decoded.obj ⟨op unitObject, argument 0⟩ ≠
-      (fibreMeaning successorIndexed).decoded.obj ⟨op unitObject, argument 12⟩ := by
+    (fibreMeaning successorIndexed).decoded.obj { obj := op unitObject, val := argument 0 } ≠
+      (fibreMeaning successorIndexed).decoded.obj { obj := op unitObject, val := argument 12 } := by
   intro same
   exact zero_fibre_is_empty.false (same.symm ▸ twelveValue)
 

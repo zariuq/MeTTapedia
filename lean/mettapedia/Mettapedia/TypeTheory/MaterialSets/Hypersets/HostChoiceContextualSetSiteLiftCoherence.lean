@@ -79,8 +79,8 @@ theorem memberEquiv_inverse_value (point : UpperSite (D := D)) (parent : source.
   congrArg Subtype.val ((memberEquiv point parent).apply_symm_apply member)
 
 def lowerContext : (source (D := D)).Elements ⥤ (lowerSets (D := D)).Elements where
-  obj point := ⟨point.1.down, point.2⟩
-  map step := ⟨step.1.down, step.2⟩
+  obj point := { obj := point.obj.down, val := point.val }
+  map step := Functor.Elements.homMk step.hom.down step.map_val
   map_id _ := rfl
   map_comp _ _ := rfl
 

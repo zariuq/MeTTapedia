@@ -60,7 +60,7 @@ theorem polymorphic_specialization (context : Context Tower.rules) (level : Leve
     {Δ : Context Tower.rules} (σ : Hom Δ context) :
     (CwfYoneda.decodeTerm (asCwf Tower.rules) (polymorphicType context level) σ
       ((termEquiv _ (polymorphicTerm context level)).val
-        ⟨Opposite.op (CwfYoneda.context (asCwf Tower.rules) Δ), σ⟩)).code =
+        { obj := Opposite.op (CwfYoneda.context (asCwf Tower.rules) Δ), val := σ })).code =
       subst σ.substitution FormationSensitive.Examples.polymorphicIdentity := by
   rw [section_at]
   rfl

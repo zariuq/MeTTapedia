@@ -29,7 +29,7 @@ def argument : domain.decoded.sections where
     intro source target arrow
     apply Fin.ext
     change (if source.2 then 1 else 0) = (if target.2 then 1 else 0)
-    exact congrArg (fun value : Bool => if value then 1 else 0) arrow.property
+    exact congrArg (fun value : Bool => if value then 1 else 0) arrow.map_val
 
 def dependentBody : codomain.decoded.sections where
   val point := ⟨point.2.2.val, Nat.lt_succ_self _⟩
@@ -37,7 +37,7 @@ def dependentBody : codomain.decoded.sections where
     intro source target arrow
     apply Fin.ext
     change source.2.2.val = target.2.2.val
-    exact congrArg (fun receipt => receipt.2.val) arrow.property
+    exact congrArg (fun receipt => receipt.2.val) arrow.map_val
 
 noncomputable def function : (pi domain codomain).decoded.sections :=
   lam (A := domain) (B := codomain) dependentBody
@@ -48,16 +48,16 @@ theorem actual_application :
     returned = reindexDisplayedSection (sectionLift domain.decoded argument)
       codomain.decoded dependentBody := beta dependentBody argument
 
-theorem returned_false : (returned.val ⟨world, false⟩).val = 0 := by
+theorem returned_false : (returned.val { obj := world, val := false }).val = 0 := by
   rw [actual_application]
   rfl
 
-theorem returned_true : (returned.val ⟨world, true⟩).val = 1 := by
+theorem returned_true : (returned.val { obj := world, val := true }).val = 1 := by
   rw [actual_application]
   rfl
 
 theorem distinct_actual_readouts :
-    (returned.val ⟨world, false⟩).val ≠ (returned.val ⟨world, true⟩).val := by
+    (returned.val { obj := world, val := false }).val ≠ (returned.val { obj := world, val := true }).val := by
   rw [returned_false, returned_true]
   decide
 
@@ -73,12 +73,12 @@ noncomputable def exchangedReturn :=
   reindexDisplayedSection exchange
     (reindexDisplayed (sectionLift domain.decoded argument) codomain.decoded) returned
 
-theorem exchanged_return_true : (exchangedReturn.val ⟨world, true⟩).val = 0 := by
-  change (returned.val ⟨world, false⟩).val = 0
+theorem exchanged_return_true : (exchangedReturn.val { obj := world, val := true }).val = 0 := by
+  change (returned.val { obj := world, val := false }).val = 0
   exact returned_false
 
 theorem omitted_substitution_changes_answer :
-    (exchangedReturn.val ⟨world, true⟩).val ≠ (returned.val ⟨world, true⟩).val := by
+    (exchangedReturn.val { obj := world, val := true }).val ≠ (returned.val { obj := world, val := true }).val := by
   rw [exchanged_return_true, returned_true]
   decide
 

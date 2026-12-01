@@ -582,7 +582,8 @@ theorem authoritySignatureVar_hasType :
   have lookupEquality :
       Presentation.Ctx.lookup authorityContextS (0 : Fin 1) =
         liftClosed outcomeSignatureType := by
-    decide
+    unfold authorityContextS Presentation.Ctx.lookup liftClosed
+    exact congrArg (fun f => Presentation.rename f outcomeSignatureType) (funext fun x => Fin.elim0 x)
   simpa only [lookupEquality] using variableTyping
 
 theorem familyType_hasEmptyType {context : Tower.Ctx n}

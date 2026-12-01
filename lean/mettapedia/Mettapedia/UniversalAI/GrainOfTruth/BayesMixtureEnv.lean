@@ -70,7 +70,8 @@ noncomputable def bayesMixtureEnvironment
 theorem le_mixtureProbability
     (prior : PriorOverClass) (envs : ℕ → Environment) (ν_idx : EnvironmentIndex) (h : History) :
     prior.weight ν_idx * historyProbability (envs ν_idx) h ≤ mixtureProbability prior envs h := by
-  simpa [mixtureProbability] using (ENNReal.le_tsum ν_idx)
+  simpa [mixtureProbability] using
+    (le_tsum (fun i : EnvironmentIndex => prior.weight i * historyProbability (envs i) h) ν_idx)
 
 /-- If one component assigns positive probability, then so does the mixture. -/
 theorem mixtureProbability_pos_of_component_pos (prior : PriorOverClass) (envs : ℕ → Environment)

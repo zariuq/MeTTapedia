@@ -81,13 +81,13 @@ theorem productComparison_section (F : C ⥤ D) (P : Dᵒᵖ ⥤ Type u)
   let restricted := restrictFamily F P A
   let comparison := nativeRestriction route A codomain
   let sectionIso := nativeIso restricted
-  change (comparison ≫ (CategoryOfElements.π restricted).ran.map regrouping) ≫
+  change (comparison ≫ (Functor.Elements.π restricted).ran.map regrouping) ≫
       sectionIso.hom.app _ =
     (whiskerLeft route ((nativeIso A).hom.app codomain) ≫
       DependentProductRestriction.comparison route A codomain) ≫
         (sectionProduct restricted).map regrouping
   calc
-    _ = comparison ≫ ((CategoryOfElements.π restricted).ran.map regrouping ≫
+    _ = comparison ≫ ((Functor.Elements.π restricted).ran.map regrouping ≫
         sectionIso.hom.app _) := Category.assoc _ _ _
     _ = comparison ≫ (sectionIso.hom.app _ ≫
         (sectionProduct restricted).map regrouping) :=
@@ -119,7 +119,7 @@ theorem productComparison_readout (F : C ⥤ D) (P : Dᵒᵖ ⥤ Type u)
       DependentSection (restrictFamily F P A)
         (displayedToTotalElements (restrictFamily F P A) ⋙
           (codomainFunctor F P A).obj B) point => value.app future arrow argument) square
-  change _ = (codomainComparison F P A B).hom.app ⟨future, argument⟩
+  change _ = (codomainComparison F P A B).hom.app { obj := future, val := argument }
     (((((nativeIso A).hom.app (displayedToTotalElements A ⋙ B)).app
       ((Functor.Elements.precomp F.op P).obj point) function).app
         ((Functor.Elements.precomp F.op P).obj future)
@@ -197,11 +197,16 @@ theorem sumIso_identity (P : Cᵒᵖ ⥤ Type u) (A : DisplayedFamily P) :
   ext B point value
   rfl
 
-set_option backward.isDefEq.respectTransparency false in
+section ProductMapIdentity
+
+attribute [local irreducible] displayedProductFunctor
+
 theorem productMap_identity (P : Cᵒᵖ ⥤ Type u) (A : DisplayedFamily P) :
     productMap (𝟭 C) P A = 𝟙 (displayedProductFunctor A) := by
   apply NatTrans.ext
   funext B
   exact productComparison_identity P A B
+
+end ProductMapIdentity
 
 end Mettapedia.TypeTheory.DisplayedPresheafLogicalActionCoherence

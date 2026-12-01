@@ -1437,7 +1437,8 @@ theorem receiptSignatureVar_hasType :
   have lookupEquality :
       Presentation.Ctx.lookup receiptContextS (0 : Fin 1) =
         liftClosed receiptSignatureType := by
-    decide
+    unfold receiptContextS Presentation.Ctx.lookup liftClosed
+    exact congrArg (fun f => Presentation.rename f receiptSignatureType) (funext fun x => Fin.elim0 x)
   simpa only [lookupEquality] using variableTyping
 
 def receiptJudgmentTailLevel : LevelExpr Nat :=
@@ -1741,14 +1742,8 @@ def receiptContextSMKBJCPR : Tower.Ctx 8 :=
 theorem receiptSignatureVarInSM_hasType :
     ReceiptHasType receiptContextSM (.var 1)
       (liftClosed receiptSignatureType) := by
-  have variableTyping :=
-    (Presentation.HasType.var (R := receiptRules)
-      (Γ := receiptContextSM) (1 : Fin 2))
-  have lookupEquality :
-      Presentation.Ctx.lookup receiptContextSM (1 : Fin 2) =
-        liftClosed receiptSignatureType := by
-    decide
-  simpa only [lookupEquality] using variableTyping
+  have weakened := receiptSignatureVar_hasType.weaken (extension := receiptMotiveType)
+  simpa [receiptContextSM, Presentation.rename, rename_liftClosed, wk] using weakened
 
 theorem receiptMotiveVarInSM_hasType :
     ReceiptHasType receiptContextSM (.var 0)

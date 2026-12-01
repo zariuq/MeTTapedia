@@ -229,7 +229,7 @@ theorem runSlice_realizes_step_of_rank (source : MachineCore Term)
       decode (runSlice target ticks state).1 = next := by
   generalize rankState : rank state = remaining
   induction remaining using Nat.strong_induction_on generalizing state with
-  | h remaining ih =>
+  | ind remaining ih =>
       cases transition : target.step state with
       | none =>
           have stopped := reflectFinal state transition

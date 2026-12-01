@@ -1,7 +1,7 @@
 import Mettapedia.GSLT.LanguageDef.InferenceChecker
 import Mettapedia.GSLT.LanguageDef.InferenceCheckerDAG
 import Mettapedia.OSLF.Framework.GrammarDerives
-import Provenance.Util.ValueTypeString
+import Mettapedia.OSLF.MeTTaIL.DecimalNames
 
 /-!
 # Grammar derivations as generic inference definitions
@@ -96,12 +96,8 @@ This preserves injectivity while keeping each source position constant-sized. -/
 private def boundaryPattern (index : Nat) : Pattern :=
   literalPattern "boundary" (toString index)
 
-private theorem natRepr_injective : Function.Injective Nat.repr := by
-  intro first second equality
-  have firstRoundTrip := natStringValue_repr first
-  have secondRoundTrip := natStringValue_repr second
-  rw [equality] at firstRoundTrip
-  exact firstRoundTrip.symm.trans secondRoundTrip
+private theorem natRepr_injective : Function.Injective Nat.repr :=
+  Mettapedia.OSLF.MeTTaIL.DecimalNames.repr_injective
 
 private theorem boundaryPattern_injective :
     Function.Injective boundaryPattern := by

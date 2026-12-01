@@ -47,16 +47,19 @@ theorem two_mul_integral_cos_rpow_eq_beta {p : ℝ} (hp : 0 < p) :
       ProbabilityTheory.beta (1 / 2) ((p + 1) / 2) := by
   let kernel (u : ℝ) := u ^ ((1 : ℝ) / 2 - 1) * (1 - u) ^ ((p + 1) / 2 - 1)
   have hd (t : ℝ) : HasDerivAt (fun t : ℝ => sin t ^ 2) (2 * sin t * cos t) t := by
-    convert! (Real.hasDerivAt_sin t).pow 2 using 1
-    norm_num
+    have h1 : HasDerivAt (fun t : ℝ => sin t ^ 2) (((2 : ℕ) : ℝ) * sin t ^ (2 - 1) * cos t) t :=
+      (Real.hasDerivAt_sin t).pow 2
+    simpa [pow_one] using h1
   have hnonneg (t : ℝ) (ht : t ∈ Ioo (0 : ℝ) (π / 2)) : 0 ≤ 2 * sin t * cos t := by
     have hs := sin_pos_of_pos_of_lt_pi ht.1 (by linarith [ht.2, pi_pos])
     have hc := cos_pos_of_mem_Ioo (show t ∈ Ioo (-(π / 2)) (π / 2) from
       ⟨by linarith [ht.1, pi_pos], ht.2⟩)
     positivity
+  have hcont : ContinuousOn (fun t : ℝ => sin t ^ 2) (Icc 0 (π / 2)) := by fun_prop
   have hchange := integral_Icc_deriv_smul_of_deriv_nonneg
+    (a := 0) (b := π / 2)
     (f := fun t : ℝ => sin t ^ 2) (f' := fun t => 2 * sin t * cos t)
-    (g := kernel) (continuous_sin.pow 2).continuousOn (fun t _ => hd t)
+    (g := kernel) hcont (fun t _ => hd t)
     hnonneg (by positivity : (0 : ℝ) ≤ π / 2)
   simp only [sin_zero, zero_pow (by decide : (2 : ℕ) ≠ 0), sin_pi_div_two, one_pow,
     smul_eq_mul, integral_Icc_eq_integral_Ioo] at hchange
@@ -67,16 +70,19 @@ theorem two_mul_integral_cos_rpow_eq_beta {p : ℝ} (hp : 0 < p) :
     have hsq : 1 - sin t ^ 2 = cos t ^ 2 := by nlinarith [sin_sq_add_cos_sq t]
     dsimp [kernel]
     rw [hsq, ← Real.rpow_natCast (sin t) 2, ← Real.rpow_mul hs.le,
-      ← Real.rpow_natCast (cos t) 2, ← Real.rpow_mul hc.le]
-    norm_num only [Nat.cast_ofNat]
-    rw [show (2 : ℝ) * ((p + 1) / 2 - 1) = p - 1 by ring,
+      ← Real.rpow_natCast (cos t) 2, ← Real.rpow_mul hc.le,
+      show ((2 : ℕ) : ℝ) * ((1 : ℝ) / 2 - 1) = -1 by norm_num,
+      show ((2 : ℕ) : ℝ) * ((p + 1) / 2 - 1) = p - 1 by ring,
       Real.rpow_neg_one, Real.rpow_sub hc, Real.rpow_one]
-    field_simp
+    have hsin : sin t ≠ 0 := hs.ne'
+    have hcos : cos t ≠ 0 := hc.ne'
+    field_simp [hsin, hcos]
   rw [setIntegral_congr_fun measurableSet_Ioo hkernel] at hchange
-  rw [integral_const_mul, integral_betaKernel (by norm_num) (by linarith)] at hchange
+  dsimp only [kernel] at hchange
+  rw [integral_const_mul,
+    integral_betaKernel (a := (1 : ℝ) / 2) (b := (p + 1) / 2) (by norm_num) (by linarith)] at hchange
   rw [intervalIntegral.integral_of_le (by positivity : (0 : ℝ) ≤ π / 2),
-    integral_Ioc_eq_integral_Ioo]
-  exact hchange
+    integral_Ioc_eq_integral_Ioo, ← hchange]
 
 /-- A Gamma evaluation of every positive real cosine power. -/
 theorem integral_cos_rpow {p : ℝ} (hp : 0 < p) :

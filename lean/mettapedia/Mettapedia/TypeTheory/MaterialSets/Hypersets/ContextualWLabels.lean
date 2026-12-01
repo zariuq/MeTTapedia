@@ -36,14 +36,21 @@ def materialCoding {A : Type u} (model : PresentedType A) : ArgumentCoding A whe
     exact model.value_injective same
 
 abbrev Branch {X : D} (label : shape.obj X) :=
-  (Y : D) × (arrow : X ⟶ Y) × position.obj ⟨Y, shape.map arrow label⟩
+  (Y : D) × (arrow : X ⟶ Y) × position.obj (shape.elementsMk Y (shape.map arrow label))
 
 def shapeCoding : ArgumentCoding shape.Elements :=
-  worlds.sigma (fun X => materialCoding (shapes X))
+  let base := worlds.sigma (fun X => materialCoding (shapes X))
+  { graph := fun point => base.graph ⟨point.obj, point.val⟩
+    injective := by
+      intro first second same
+      have pairEq := base.injective same
+      cases first; cases second
+      cases pairEq
+      rfl }
 
 def branchCoding {X : D} (label : shape.obj X) : ArgumentCoding (Branch shape position label) :=
   worlds.sigma (fun Y => (arrows X Y).sigma
-    (fun arrow => materialCoding (positions ⟨Y, shape.map arrow label⟩)))
+    (fun arrow => materialCoding (positions (shape.elementsMk Y (shape.map arrow label)))))
 
 abbrev Label := Sum shape.Elements ((point : shape.Elements) × Branch shape position point.2)
 
@@ -120,7 +127,7 @@ theorem branchCoding_reading {X : D} (label : shape.obj X) (branch : Branch shap
     (branchCoding shape position worlds arrows positions label).reading branch =
       HSet.kpair (worlds.reading branch.1)
         (HSet.kpair ((arrows X branch.1).reading branch.2.1)
-          ((positions ⟨branch.1, shape.map branch.2.1 label⟩).value branch.2.2)) := by
+          ((positions (shape.elementsMk branch.1 (shape.map branch.2.1 label))).value branch.2.2)) := by
   dsimp only [ArgumentCoding.reading, branchCoding, ArgumentCoding.sigma, materialCoding]
   rw [mk_kpairGraph, mk_kpairGraph, PresentedType.mk_termGraph]
 
@@ -128,8 +135,8 @@ theorem branchCoding_reading {X : D} (label : shape.obj X) (branch : Branch shap
 shape and position values agree. -/
 theorem parallel_arrows_distinguished {X Y : D} (label : shape.obj X)
     (first second : X ⟶ Y) (different : first ≠ second)
-    (left : position.obj ⟨Y, shape.map first label⟩)
-    (right : position.obj ⟨Y, shape.map second label⟩) :
+    (left : position.obj (shape.elementsMk Y (shape.map first label)))
+    (right : position.obj (shape.elementsMk Y (shape.map second label))) :
     (branchCoding shape position worlds arrows positions label).reading ⟨Y, first, left⟩ ≠
       (branchCoding shape position worlds arrows positions label).reading ⟨Y, second, right⟩ := by
   intro same

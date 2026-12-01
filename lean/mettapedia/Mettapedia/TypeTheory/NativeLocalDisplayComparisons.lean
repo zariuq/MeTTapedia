@@ -43,7 +43,7 @@ def displayHom {P : Cᵒᵖ ⥤ Type u} (A B : NativeType P)
     (operation : A.decoded ⟶ B.decoded) (world : Cᵒᵖ)
     (receipt : (totalSpace A.decoded).obj world) :
     (displayHom A B operation).substitution.app world receipt =
-      ⟨receipt.1, operation.app ⟨world, receipt.1⟩ receipt.2⟩ := rfl
+      ⟨receipt.1, operation.app { obj := world, val := receipt.1 } receipt.2⟩ := rfl
 
 theorem displayHom_identity {P : Cᵒᵖ ⥤ Type u} (A : NativeType P) :
     displayHom A A (𝟙 A.decoded) = 𝟙 (⟨A⟩ :

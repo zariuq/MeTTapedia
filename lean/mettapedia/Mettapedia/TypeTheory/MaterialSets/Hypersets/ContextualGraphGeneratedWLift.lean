@@ -48,20 +48,20 @@ def enclosureDecoder (point : D) (parameter : base.obj point) :
       (ContextualGraphFamilyEnclosure.representedCode (PresheafSiteLift.Site.upFunctor.obj point)
         (familyCode (domain.w body).decode.native point parameter)) ≃
       (upperLiteral domain body domainReading bodyReading).obj
-        ((ContextualGraphMaterialLift.elementsUp base).obj ⟨point, parameter⟩) :=
+        ((ContextualGraphMaterialLift.elementsUp base).obj { obj := point, val := parameter }) :=
   (ContextualGraphGeneratedFamilies.enclosedDecoder (domain.w body) point parameter).trans
     (decoder domain body domainReading bodyReading
-      ((ContextualGraphMaterialLift.elementsUp base).obj ⟨point, parameter⟩)).symm
+      ((ContextualGraphMaterialLift.elementsUp base).obj { obj := point, val := parameter })).symm
 
 theorem enclosure_decoder_square (point : D) (parameter : base.obj point)
     (receipt : Child ContextualGraphFamilyEnclosure.UpperSite
       (ContextualGraphFamilyEnclosure.representedCode (PresheafSiteLift.Site.upFunctor.obj point)
         (familyCode (domain.w body).decode.native point parameter))) :
-    decoder domain body domainReading bodyReading ((ContextualGraphMaterialLift.elementsUp base).obj ⟨point, parameter⟩)
+    decoder domain body domainReading bodyReading ((ContextualGraphMaterialLift.elementsUp base).obj { obj := point, val := parameter })
       (enclosureDecoder domain body domainReading bodyReading point parameter receipt) =
         ContextualGraphGeneratedFamilies.enclosedDecoder (domain.w body) point parameter receipt :=
   (decoder domain body domainReading bodyReading
-    ((ContextualGraphMaterialLift.elementsUp base).obj ⟨point, parameter⟩)).apply_symm_apply _
+    ((ContextualGraphMaterialLift.elementsUp base).obj { obj := point, val := parameter })).apply_symm_apply _
 
 def sections : (ContextualGraphGeneratedWReadout.literal domain body domainReading bodyReading).sections ≃
     (upperLiteral domain body domainReading bodyReading).sections :=
@@ -95,10 +95,10 @@ def material_enclosure_square (point : D) (parameter : base.obj point)
         (enclosureDecoder domain body domainReading bodyReading point parameter receipt)) :=
   (ContextualGraphSmallWCarrierLift.forwardComparison domain.decode.native (domain.decode.bodyNative body.decode)
     domainReading (positions domain body bodyReading)
-    ((ContextualGraphMaterialLift.elementsUp base).obj ⟨point, parameter⟩)
+    ((ContextualGraphMaterialLift.elementsUp base).obj { obj := point, val := parameter })
     (ContextualGraphGeneratedFamilies.enclosedDecoder (domain.w body) point parameter receipt)).trans
       (ContextualGraphFamilyBodyComparison.childComparison (upperFamily domain body domainReading bodyReading).native
         (upperFamily domain body domainReading bodyReading).reading
-        ((ContextualGraphMaterialLift.elementsUp base).obj ⟨point, parameter⟩) _)
+        ((ContextualGraphMaterialLift.elementsUp base).obj { obj := point, val := parameter }) _)
 
 end Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphGeneratedWLift

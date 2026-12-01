@@ -59,6 +59,8 @@ theorem officialCompilation_exact :
       have valueEq : value = compiled := (Option.some.inj someEq).symm
       rw [valueEq]
 
+attribute [local irreducible] compiled ExecutionRepresentationClosed
+
 /-- The generic calculus-neutral stage retained inside the status-indexed
 compiler produced exactly the semantic artifact exposed by that compiler. -/
 theorem genericSemanticCompilation_exact :

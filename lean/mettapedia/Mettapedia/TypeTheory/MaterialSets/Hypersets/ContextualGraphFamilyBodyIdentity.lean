@@ -29,42 +29,37 @@ section Domain
 variable (domainReading : NaturalHom (total domain) (values D))
 
 def totalDecoder : NaturalHom (total (literal domain domainReading)) (total domain) where
-  app point receipt := ⟨receipt.1, decode domain domainReading ⟨point, receipt.1⟩ receipt.2⟩
+  app point receipt := ⟨receipt.1, decode domain domainReading { obj := point, val := receipt.1 } receipt.2⟩
   naturality {first second} step receipt :=
     (congrArg (fun value => (⟨base.map step receipt.1, value⟩ : (total domain).obj second))
       (decode_naturality domain domainReading
-        (CategoryOfElements.homMk (F := base) ⟨first, receipt.1⟩
-          ⟨second, base.map step receipt.1⟩ step rfl) receipt.2)).symm
+        (Functor.Elements.homMk (F := base) (x := { obj := first, val := receipt.1 }) (y := { obj := second, val := base.map step receipt.1 }) step rfl) receipt.2)).symm
 
 def toNativeIdentity : NaturalHom (identityContext (literal domain domainReading)) (identityContext domain) where
   app point receipt :=
-    ⟨⟨⟨receipt.1.1.1, decode domain domainReading ⟨point, receipt.1.1.1⟩ receipt.1.1.2⟩,
-      decode domain domainReading ⟨point, receipt.1.1.1⟩ receipt.1.2⟩,
-      PresheafIdentityWitness.encode (congrArg (decode domain domainReading ⟨point, receipt.1.1.1⟩)
+    ⟨⟨⟨receipt.1.1.1, decode domain domainReading { obj := point, val := receipt.1.1.1 } receipt.1.1.2⟩,
+      decode domain domainReading { obj := point, val := receipt.1.1.1 } receipt.1.2⟩,
+      PresheafIdentityWitness.encode (congrArg (decode domain domainReading { obj := point, val := receipt.1.1.1 })
         (PresheafIdentityWitness.decode receipt.2))⟩
   naturality {first second} step receipt := by
     refine receipt_ext domain _ _ rfl ?_ ?_
     · exact heq_of_eq (decode_naturality domain domainReading
-        (CategoryOfElements.homMk (F := base) ⟨first, receipt.1.1.1⟩
-          ⟨second, base.map step receipt.1.1.1⟩ step rfl) receipt.1.1.2).symm
+        (Functor.Elements.homMk (F := base) (x := { obj := first, val := receipt.1.1.1 }) (y := { obj := second, val := base.map step receipt.1.1.1 }) step rfl) receipt.1.1.2).symm
     · exact heq_of_eq (decode_naturality domain domainReading
-        (CategoryOfElements.homMk (F := base) ⟨first, receipt.1.1.1⟩
-          ⟨second, base.map step receipt.1.1.1⟩ step rfl) receipt.1.2).symm
+        (Functor.Elements.homMk (F := base) (x := { obj := first, val := receipt.1.1.1 }) (y := { obj := second, val := base.map step receipt.1.1.1 }) step rfl) receipt.1.2).symm
 
 def fromNativeIdentity : NaturalHom (identityContext domain) (identityContext (literal domain domainReading)) where
   app point receipt :=
-    ⟨⟨⟨receipt.1.1.1, encode domain domainReading ⟨point, receipt.1.1.1⟩ receipt.1.1.2⟩,
-      encode domain domainReading ⟨point, receipt.1.1.1⟩ receipt.1.2⟩,
-      PresheafIdentityWitness.encode (congrArg (encode domain domainReading ⟨point, receipt.1.1.1⟩)
+    ⟨⟨⟨receipt.1.1.1, encode domain domainReading { obj := point, val := receipt.1.1.1 } receipt.1.1.2⟩,
+      encode domain domainReading { obj := point, val := receipt.1.1.1 } receipt.1.2⟩,
+      PresheafIdentityWitness.encode (congrArg (encode domain domainReading { obj := point, val := receipt.1.1.1 })
         (PresheafIdentityWitness.decode receipt.2))⟩
   naturality {first second} step receipt := by
     refine receipt_ext (literal domain domainReading) _ _ rfl ?_ ?_
     · exact heq_of_eq (encode_naturality domain domainReading
-        (CategoryOfElements.homMk (F := base) ⟨first, receipt.1.1.1⟩
-          ⟨second, base.map step receipt.1.1.1⟩ step rfl) receipt.1.1.2)
+        (Functor.Elements.homMk (F := base) (x := { obj := first, val := receipt.1.1.1 }) (y := { obj := second, val := base.map step receipt.1.1.1 }) step rfl) receipt.1.1.2)
     · exact heq_of_eq (encode_naturality domain domainReading
-        (CategoryOfElements.homMk (F := base) ⟨first, receipt.1.1.1⟩
-          ⟨second, base.map step receipt.1.1.1⟩ step rfl) receipt.1.2)
+        (Functor.Elements.homMk (F := base) (x := { obj := first, val := receipt.1.1.1 }) (y := { obj := second, val := base.map step receipt.1.1.1 }) step rfl) receipt.1.2)
 
 theorem identity_decoder_inverse :
     (toNativeIdentity domain domainReading).comp (fromNativeIdentity domain domainReading) =
@@ -72,8 +67,8 @@ theorem identity_decoder_inverse :
   apply NaturalHom.ext
   intro point receipt
   refine receipt_ext (literal domain domainReading) _ _ rfl ?_ ?_
-  · exact heq_of_eq (encode_decode domain domainReading ⟨point, receipt.1.1.1⟩ receipt.1.1.2)
-  · exact heq_of_eq (encode_decode domain domainReading ⟨point, receipt.1.1.1⟩ receipt.1.2)
+  · exact heq_of_eq (encode_decode domain domainReading { obj := point, val := receipt.1.1.1 } receipt.1.1.2)
+  · exact heq_of_eq (encode_decode domain domainReading { obj := point, val := receipt.1.1.1 } receipt.1.2)
 
 theorem identity_encoder_inverse :
     (fromNativeIdentity domain domainReading).comp (toNativeIdentity domain domainReading) =
@@ -120,11 +115,11 @@ def identityCarrier (point : base.Elements) (left right : domain.obj point) : Va
   carrier (witnessFamily domain) (witnessReading domain) point.1 ⟨⟨point.2, left⟩, right⟩
 
 def reflexivityReceipt (point : base.Elements) (term : domain.obj point) :
-    (literal (witnessFamily domain) (witnessReading domain)).obj ⟨point.1, ⟨⟨point.2, term⟩, term⟩⟩ :=
+    (literal (witnessFamily domain) (witnessReading domain)).obj { obj := point.1, val := ⟨⟨point.2, term⟩, term⟩ } :=
   encode _ _ _ (PresheafIdentityWitness.encode rfl)
 
 theorem witness_receipt_endpoints (point : base.Elements) (left right : domain.obj point)
-    (receipt : (literal (witnessFamily domain) (witnessReading domain)).obj ⟨point.1, ⟨⟨point.2, left⟩, right⟩⟩) :
+    (receipt : (literal (witnessFamily domain) (witnessReading domain)).obj { obj := point.1, val := ⟨⟨point.2, left⟩, right⟩ }) :
     left = right := PresheafIdentityWitness.decode (decode _ _ _ receipt)
 
 theorem identity_membership_iff (point : base.Elements) (left right : domain.obj point) (element : Value D point.1) :
@@ -133,11 +128,11 @@ theorem identity_membership_iff (point : base.Elements) (left right : domain.obj
   constructor
   · rintro ⟨membership⟩
     let decoded := ContextualGraphFamilyBodyComparison.memberDecode
-      (witnessFamily domain) (witnessReading domain) ⟨point.1, ⟨⟨point.2, left⟩, right⟩⟩ element membership
+      (witnessFamily domain) (witnessReading domain) { obj := point.1, val := ⟨⟨point.2, left⟩, right⟩ } element membership
     exact ⟨PresheafIdentityWitness.decode decoded.1, ⟨decoded.2⟩⟩
   · rintro ⟨same, ⟨matching⟩⟩
     exact ⟨ContextualGraphFamilyBodyComparison.memberIntro (witnessFamily domain) (witnessReading domain)
-      ⟨point.1, ⟨⟨point.2, left⟩, right⟩⟩ element (PresheafIdentityWitness.encode same) matching⟩
+      { obj := point.1, val := ⟨⟨point.2, left⟩, right⟩ } element (PresheafIdentityWitness.encode same) matching⟩
 
 theorem identity_material_nonempty_iff (point : base.Elements) (left right : domain.obj point) :
     (∃ element : Value D point.1, Nonempty (Member element (identityCarrier domain point left right))) ↔ left = right :=

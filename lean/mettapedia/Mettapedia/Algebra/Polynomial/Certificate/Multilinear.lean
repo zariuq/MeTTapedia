@@ -810,7 +810,7 @@ theorem valid_node_closed
       certificate.closedState (R := R) certificate.nodes[position].state := by
   intro position
   induction position using Nat.strong_induction_on with
-  | h position earlier =>
+  | ind position earlier =>
       intro inBounds
       have positionInRange : position ∈ List.range certificate.nodes.size := by
         simp [inBounds]

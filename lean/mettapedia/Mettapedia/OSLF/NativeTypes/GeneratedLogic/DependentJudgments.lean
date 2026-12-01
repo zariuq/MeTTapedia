@@ -471,7 +471,7 @@ only through its negative occurrences. -/
 theorem covariantParamHolds_iff_bot {formula : Formula 1} {term : Pattern} :
     CovariantParamHolds T formula term ↔ T.sat Env.closed (formula.subst fun _ => .bot) term := by
   refine ⟨fun holds => covariantParamHolds_instantiate holds .bot, fun least predicate => ?_⟩
-  exact T.sat_mono formula (fun _ _ impossible => impossible.elim) term
+  exact T.sat_mono formula (fun _ _ impossible => by cases impossible) term
     ((T.sat_subst (fun _ => .bot) formula Env.closed term).mp least)
 
 end Parametric

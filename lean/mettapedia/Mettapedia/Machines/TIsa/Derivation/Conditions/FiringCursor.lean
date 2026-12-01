@@ -161,7 +161,7 @@ theorem exists_complete {a : Nat} {s : Store V} (state : Config F T V B)
     exact aux _ state rfl live
   intro n
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
     intro start size stays
     obtain ⟨threshold, stops⟩ := FiringFrontier.seeks_pause M A P start
     have ⟨atPoll, pending⟩ := FiringFrontier.slice_sound M A P threshold start stays

@@ -50,7 +50,7 @@ def Closed (component : Set V)
 
 theorem dependencyClosure_closed
     (old : EquationStore (Term (signature S declarations) Γ sort)) (roots : Set V) :
-    Closed (DependencyClosure old roots) old := by
+    Closed { name | DependencyClosure old roots name } old := by
   classical
   intro equation present
   by_cases touched : ∃ name ∈ equationNames equation, DependencyClosure old roots name
@@ -83,12 +83,12 @@ theorem dependencyClosure_nil_iff (roots : Set V) (name : V) :
   · exact DependencyClosure.root
 
 def observationRoots (observed : List (Observation S declarations)) : Set V :=
-  fun name => ∃ observation ∈ observed, name ∈ support observation.2.2
+  { name | ∃ observation ∈ observed, name ∈ support observation.2.2 }
 
 def protectedComponent
     (old : EquationStore (Term (signature S declarations) Γ sort))
     (observed : List (Observation S declarations)) : Set V :=
-  DependencyClosure old (observationRoots observed)
+  { name | DependencyClosure old (observationRoots observed) name }
 
 /-- Grants are explicit input. Passing a captured variable may grant it;
 ungranted protected components remain untouched. -/

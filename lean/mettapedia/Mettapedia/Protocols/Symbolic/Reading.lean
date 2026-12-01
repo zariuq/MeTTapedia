@@ -1,4 +1,4 @@
-import Mathlib.Logic.Denumerable
+import Mathlib.Basic.Denumerable
 import Mathlib.Logic.Equiv.Basic
 import Mettapedia.Protocols.Symbolic.Message
 

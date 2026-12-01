@@ -571,7 +571,6 @@ theorem observed_trace_history {Event : Type}
               (event.toPath ≫ history)) = _
         erw [Mettapedia.Effects.RunAccount.of_comp, FreeMonoid.toList_mul, events]
         rw [eventAccount_generator]
-        rfl
 
 /-- The ordered trace is an instance of the shared compositional run account.
 Its multiplication is concatenation, with no exchange law. -/
@@ -580,7 +579,7 @@ def traceAccount (machine : OccurrenceMachineCore Term State Answer) :
       (RewriteEventHistory.HistoryCategory (system machine)) (FreeMonoid Nat) where
   of history := FreeMonoid.ofList (indices machine history)
   of_id _ := rfl
-  of_comp first second := indices_comp machine first second
+  of_comp first second := congrArg FreeMonoid.ofList (indices_comp machine first second)
 
 /-- Recording successor indices is the free-monoid instance of event accounting. -/
 theorem eventAccount_trace (machine : OccurrenceMachineCore Term State Answer) :
@@ -1275,8 +1274,9 @@ theorem reversing_event_account_changes_observation :
     (eventAccount alternating (fun before _ _ => FreeMonoid.of before)).of twoEvents ≠
       FreeMonoid.ofList [true, false] := by
   rw [history_account_is_ordered]
-  change ([false, true] : List Bool) ≠ [true, false]
-  decide
+  intro h
+  have := congrArg FreeMonoid.toList h
+  simp at this
 
 /-- A vanishing coefficient does not erase the two physical events. -/
 theorem zero_account_keeps_both_events :

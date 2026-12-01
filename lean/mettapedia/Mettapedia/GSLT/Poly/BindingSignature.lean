@@ -506,7 +506,8 @@ theorem toFree_substIndex (σ : IndexPreserving S) :
       toFree (substIndex σ term) =
         (toFree term).bind fun index variable_ => toFree (σ index variable_)
   | _, _, .var variable_ => by
-      simp only [substIndex_var, toFree_var, IFreeM.bind_pure]
+      simp only [substIndex_var, toFree_var]
+      rfl
   | Γ, s, .op operator arguments => by
       rw [substIndex_op, toFree_op, toFree_op, IFreeM.bind_liftBind]
       exact congrArg

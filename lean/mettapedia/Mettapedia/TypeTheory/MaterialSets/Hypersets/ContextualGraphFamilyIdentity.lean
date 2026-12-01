@@ -29,41 +29,37 @@ abbrev receiptContext := identityContext (literal domain)
 
 def toNativeIdentity : NaturalHom (receiptContext domain) (nativeContext domain) where
   app point receipt :=
-    ⟨⟨⟨receipt.1.1.1, decode domain ⟨point, receipt.1.1.1⟩ receipt.1.1.2⟩,
-      decode domain ⟨point, receipt.1.1.1⟩ receipt.1.2⟩,
-      PresheafIdentityWitness.encode (congrArg (decode domain ⟨point, receipt.1.1.1⟩)
+    ⟨⟨⟨receipt.1.1.1, decode domain { obj := point, val := receipt.1.1.1 } receipt.1.1.2⟩,
+      decode domain { obj := point, val := receipt.1.1.1 } receipt.1.2⟩,
+      PresheafIdentityWitness.encode (congrArg (decode domain { obj := point, val := receipt.1.1.1 })
         (PresheafIdentityWitness.decode receipt.2))⟩
   naturality {first second} step receipt := by
     refine receipt_ext domain _ _ rfl ?_ ?_
     · exact heq_of_eq (decode_naturality domain
-        (CategoryOfElements.homMk (F := base) ⟨first, receipt.1.1.1⟩
-          ⟨second, base.map step receipt.1.1.1⟩ step rfl) receipt.1.1.2).symm
+        (Functor.Elements.homMk (F := base) (x := { obj := first, val := receipt.1.1.1 }) (y := { obj := second, val := base.map step receipt.1.1.1 }) step rfl) receipt.1.1.2).symm
     · exact heq_of_eq (decode_naturality domain
-        (CategoryOfElements.homMk (F := base) ⟨first, receipt.1.1.1⟩
-          ⟨second, base.map step receipt.1.1.1⟩ step rfl) receipt.1.2).symm
+        (Functor.Elements.homMk (F := base) (x := { obj := first, val := receipt.1.1.1 }) (y := { obj := second, val := base.map step receipt.1.1.1 }) step rfl) receipt.1.2).symm
 
 def fromNativeIdentity : NaturalHom (nativeContext domain) (receiptContext domain) where
   app point receipt :=
-    ⟨⟨⟨receipt.1.1.1, encode domain ⟨point, receipt.1.1.1⟩ receipt.1.1.2⟩,
-      encode domain ⟨point, receipt.1.1.1⟩ receipt.1.2⟩,
-      PresheafIdentityWitness.encode (congrArg (encode domain ⟨point, receipt.1.1.1⟩)
+    ⟨⟨⟨receipt.1.1.1, encode domain { obj := point, val := receipt.1.1.1 } receipt.1.1.2⟩,
+      encode domain { obj := point, val := receipt.1.1.1 } receipt.1.2⟩,
+      PresheafIdentityWitness.encode (congrArg (encode domain { obj := point, val := receipt.1.1.1 })
         (PresheafIdentityWitness.decode receipt.2))⟩
   naturality {first second} step receipt := by
     refine receipt_ext (literal domain) _ _ rfl ?_ ?_
     · exact heq_of_eq (encode_naturality domain
-        (CategoryOfElements.homMk (F := base) ⟨first, receipt.1.1.1⟩
-          ⟨second, base.map step receipt.1.1.1⟩ step rfl) receipt.1.1.2)
+        (Functor.Elements.homMk (F := base) (x := { obj := first, val := receipt.1.1.1 }) (y := { obj := second, val := base.map step receipt.1.1.1 }) step rfl) receipt.1.1.2)
     · exact heq_of_eq (encode_naturality domain
-        (CategoryOfElements.homMk (F := base) ⟨first, receipt.1.1.1⟩
-          ⟨second, base.map step receipt.1.1.1⟩ step rfl) receipt.1.2)
+        (Functor.Elements.homMk (F := base) (x := { obj := first, val := receipt.1.1.1 }) (y := { obj := second, val := base.map step receipt.1.1.1 }) step rfl) receipt.1.2)
 
 theorem identity_decoder_inverse : (toNativeIdentity domain).comp (fromNativeIdentity domain) =
     ContextualSmallMapConstructions.identity (receiptContext domain) := by
   apply NaturalHom.ext
   intro point receipt
   refine receipt_ext (literal domain) _ _ rfl ?_ ?_
-  · exact heq_of_eq (encode_decode domain ⟨point, receipt.1.1.1⟩ receipt.1.1.2)
-  · exact heq_of_eq (encode_decode domain ⟨point, receipt.1.1.1⟩ receipt.1.2)
+  · exact heq_of_eq (encode_decode domain { obj := point, val := receipt.1.1.1 } receipt.1.1.2)
+  · exact heq_of_eq (encode_decode domain { obj := point, val := receipt.1.1.1 } receipt.1.2)
 
 theorem identity_encoder_inverse : (fromNativeIdentity domain).comp (toNativeIdentity domain) =
     ContextualSmallMapConstructions.identity (nativeContext domain) := by
@@ -175,11 +171,11 @@ theorem nativeReceiptJ_square (method : (literal (ContextualSmallFamilyIdentity.
   rw [nativeReceiptJ, receiptJ_native, Equiv.apply_symm_apply, J_decoder_square]
 
 def reflexivityReceipt (point : base.Elements) (term : domain.obj point) :
-    (literal (witnessFamily domain)).obj ⟨point.1, ⟨⟨point.2, term⟩, term⟩⟩ :=
+    (literal (witnessFamily domain)).obj { obj := point.1, val := ⟨⟨point.2, term⟩, term⟩ } :=
   encode _ _ (PresheafIdentityWitness.encode rfl)
 
 theorem witness_receipt_endpoints (point : base.Elements) (left right : domain.obj point)
-    (receipt : (literal (witnessFamily domain)).obj ⟨point.1, ⟨⟨point.2, left⟩, right⟩⟩) : left = right :=
+    (receipt : (literal (witnessFamily domain)).obj { obj := point.1, val := ⟨⟨point.2, left⟩, right⟩ }) : left = right :=
   PresheafIdentityWitness.decode (decode _ _ receipt)
 
 end Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphFamilyIdentity

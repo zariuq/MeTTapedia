@@ -35,7 +35,7 @@ def inspect (graph : Graph Label) (predicate : Label → Bool) (root : Nat) : Bo
 theorem eager_source (graph : Graph Label) (predicate : Label → Bool) (root : Nat) :
     eager graph (combine predicate) root = true ↔ source graph predicate root := by
   induction root using Nat.strong_induction_on with
-  | h root ih =>
+  | ind root ih =>
     rw [eager, combine]
     constructor
     · intro found

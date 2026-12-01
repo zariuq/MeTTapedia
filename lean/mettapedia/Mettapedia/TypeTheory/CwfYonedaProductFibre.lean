@@ -27,18 +27,18 @@ noncomputable section
 
 def representedProductGenericIso {Γ Δ : C.Ctx}
     (A : C.Ty Γ) (B : C.Ty (C.ext Γ A)) (σ : C.Sub Δ Γ) :
-    (representedProductFamily C A B).obj ⟨op (context C Δ), σ⟩ ≅
+    (representedProductFamily C A B).obj { obj := op (context C Δ), val := σ } ≅
       (family C B).obj
-        ⟨op (context C (C.ext Δ (C.tySub A σ))), TypeOver.extensionSubstitution σ A⟩ :=
+        { obj := op (context C (C.ext Δ (C.tySub A σ))), val := TypeOver.extensionSubstitution σ A } :=
   RightKanInitialValue.comparison (CategoryOfElements.π (family C A))
     (displayedToTotalElements (family C A) ⋙ dependentBodyFamily C A B)
-    ⟨op (context C Δ), σ⟩ (genericArgument C A σ) (genericArgumentInitial C A σ)
+    { obj := op (context C Δ), val := σ } (genericArgument C A σ) (genericArgumentInitial C A σ)
 
 def sourceFunctionGenericEquiv (products : StableProducts C) {Γ Δ : C.Ctx}
     (A : C.Ty Γ) (B : C.Ty (C.ext Γ A)) (σ : C.Sub Δ Γ) :
-    (family C (products.operations.pi A B)).obj ⟨op (context C Δ), σ⟩ ≃
+    (family C (products.operations.pi A B)).obj { obj := op (context C Δ), val := σ } ≃
       (family C B).obj
-        ⟨op (context C (C.ext Δ (C.tySub A σ))), TypeOver.extensionSubstitution σ A⟩ :=
+        { obj := op (context C (C.ext Δ (C.tySub A σ))), val := TypeOver.extensionSubstitution σ A } :=
   (termFibreEquiv C (products.operations.pi A B) σ).symm.trans
     ((Equiv.cast (congrArg (C.Tm Δ) (products.substitution.1 σ A B))).trans
       ((bodyEquiv products (C.tySub A σ)
@@ -49,8 +49,8 @@ def sourceFunctionGenericEquiv (products : StableProducts C) {Γ Δ : C.Ctx}
 in bijection at every environment, through the complete generic body. -/
 def productFibreEquiv (products : StableProducts C) {Γ Δ : C.Ctx}
     (A : C.Ty Γ) (B : C.Ty (C.ext Γ A)) (σ : C.Sub Δ Γ) :
-    (family C (products.operations.pi A B)).obj ⟨op (context C Δ), σ⟩ ≃
-      (representedProductFamily C A B).obj ⟨op (context C Δ), σ⟩ :=
+    (family C (products.operations.pi A B)).obj { obj := op (context C Δ), val := σ } ≃
+      (representedProductFamily C A B).obj { obj := op (context C Δ), val := σ } :=
   (sourceFunctionGenericEquiv C products A B σ).trans
     (representedProductGenericIso C A B σ).toEquiv.symm
 

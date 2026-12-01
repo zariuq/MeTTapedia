@@ -96,7 +96,7 @@ ponens is implication elimination, and each scheme has a short natural
 deduction. -/
 theorem provable_of_hilbert {Ax : Axiom ℕ}
     (instances : ∀ ψ ∈ Ax, ∀ s : Substitution ℕ, Provable T (embedWith atom (ψ⟦s⟧)))
-    {φ : PropFormula} (proof : Hilbert.Standard Ax φ) : Provable T (embedWith atom φ) := by
+    {φ : PropFormula} (proof : Hilbert.StandardProv Ax φ) : Provable T (embedWith atom φ) := by
   induction proof with
   | axm s member => exact instances _ member s
   | mdp _ _ implication argument => exact provable_mp implication argument

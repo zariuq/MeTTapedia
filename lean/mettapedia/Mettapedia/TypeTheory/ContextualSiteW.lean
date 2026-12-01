@@ -26,14 +26,14 @@ def shapeUp (shape : D ⥤ Type u) : PresheafSiteLift.Site D ⥤ Type (u+1) wher
   map_id point := by
     apply ConcreteCategory.hom_ext
     intro code
-    exact ULift.ext _ _ (shape.map_id_apply point.down code.down)
+    exact ULift.ext (shape.map_id_apply point.down code.down)
   map_comp first later := by
     apply ConcreteCategory.hom_ext
     intro code
-    exact ULift.ext _ _ (shape.map_comp_apply first.down later.down code.down)
+    exact ULift.ext (shape.map_comp_apply first.down later.down code.down)
 
 def shapeElementsDown (shape : D ⥤ Type u) : (shapeUp shape).Elements ⥤ shape.Elements where
-  obj point := ⟨point.1.down, point.2.down⟩
+  obj point := { obj := point.1.down, val := point.2.down }
   map step := ⟨step.1.down, congrArg ULift.down step.2⟩
   map_id _ := rfl
   map_comp _ _ := rfl
@@ -45,11 +45,11 @@ def positionUp (shape : D ⥤ Type u) (position : shape.Elements ⥤ Type u) :
   map_id point := by
     apply ConcreteCategory.hom_ext
     intro code
-    exact ULift.ext _ _ (position.map_id_apply ((shapeElementsDown shape).obj point) code.down)
+    exact ULift.ext (position.map_id_apply ((shapeElementsDown shape).obj point) code.down)
   map_comp first later := by
     apply ConcreteCategory.hom_ext
     intro code
-    exact ULift.ext _ _ (position.map_comp_apply ((shapeElementsDown shape).map first) ((shapeElementsDown shape).map later) code.down)
+    exact ULift.ext (position.map_comp_apply ((shapeElementsDown shape).map first) ((shapeElementsDown shape).map later) code.down)
 
 variable (shape : D ⥤ Type u) (position : shape.Elements ⥤ Type u)
 

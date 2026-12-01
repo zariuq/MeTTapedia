@@ -52,7 +52,7 @@ noncomputable def weight (term : signature.Term naturals ()) : Nat :=
 
 theorem elements_endpoint {first second : programs.Elements} (change : first ⟶ second) :
     first.2 = second.2 :=
-  (programs_map first.1 second.1 change.val first.2).symm.trans change.property
+  (programs_map first.1 second.1 change.hom first.2).symm.trans change.map_val
 
 /-- The witness type varies with the actual complete target term. -/
 noncomputable abbrev targetFamily : DisplayedFamily programs where
@@ -77,12 +77,12 @@ noncomputable def secondEvent : Event law worlds variableSteps (Fin 2) () world 
 
 noncomputable abbrev span := eventSpan law worlds variableSteps (Fin 2) ()
 
-def suppliedWitness : targetFamily.obj ⟨world, Controls.pure (X := naturals) 10⟩ := ⟨11, by decide⟩
+def suppliedWitness : targetFamily.obj (programs.elementsMk world (Controls.pure (X := naturals) 10)) := ⟨11, by decide⟩
 
-noncomputable def firstReceipt : (span.certificates targetFamily).obj ⟨world, firstEvent.source⟩ :=
+noncomputable def firstReceipt : (span.certificates targetFamily).obj (programs.elementsMk world firstEvent.source) :=
   span.introduce targetFamily world firstEvent suppliedWitness
 
-noncomputable def secondReceipt : (span.certificates targetFamily).obj ⟨world, firstEvent.source⟩ :=
+noncomputable def secondReceipt : (span.certificates targetFamily).obj (programs.elementsMk world firstEvent.source) :=
   span.introduce targetFamily world secondEvent suppliedWitness
 
 /-- Universal native elimination reads the exact supplied operational occurrence. -/
@@ -109,7 +109,7 @@ theorem scalar_readouts_agree :
 
 /-- Erasing occurrence origin cannot recover both complete native receipts. -/
 theorem no_origin_recovery :
-    ¬ ∃ recover : Nat → (span.certificates targetFamily).obj ⟨world, firstEvent.source⟩,
+    ¬ ∃ recover : Nat → (span.certificates targetFamily).obj (programs.elementsMk world firstEvent.source),
       recover 11 = firstReceipt ∧ recover 11 = secondReceipt := by
   rintro ⟨recover, first, second⟩
   exact receipts_differ (first.symm.trans second)

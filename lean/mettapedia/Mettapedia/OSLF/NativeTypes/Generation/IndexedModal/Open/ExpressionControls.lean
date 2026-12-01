@@ -106,7 +106,7 @@ theorem target_membership_exact {P : Wᵒᵖ ⥤ Type u} (carrier : D.Carrier) (
     (predicate : Subfunctor (FunctorToTypes.prod (operational carrier) P))
     (value : P ⟶ operational carrier) (world : Wᵒᵖ) (parameter : P.obj world) :
     Nonempty ((typingAt operational carrier (value ≫ Carrier.injection operational carrier)
-      (targetName operational carrier kind predicate)).decoded.obj ⟨world, parameter⟩) ↔
+      (targetName operational carrier kind predicate)).decoded.obj { obj := world, val := parameter }) ↔
       (value.app world parameter, parameter) ∈ predicate.obj world := by
   rw [typingAt_inhabited_iff]
   exact FamilyNaming.member_name predicate world (value.app world parameter) parameter
@@ -114,7 +114,7 @@ theorem target_membership_exact {P : Wᵒᵖ ⥤ Type u} (carrier : D.Carrier) (
 /-- The target classifier depends on the supplied rely input. -/
 def identityPostcondition {P : Wᵒᵖ ⥤ Type u} (carrier : D.Carrier)
     (input : P ⟶ operational carrier) : Subfunctor (FunctorToTypes.prod (operational carrier) P) where
-  obj world pair := pair.1 = input.app world pair.2
+  obj world := Set.ofPred fun pair => pair.1 = input.app world pair.2
   map arrow pair equality := by
     change (operational carrier).map arrow pair.1 = input.app _ (P.map arrow pair.2)
     exact (congrArg ((operational carrier).map arrow) equality).trans
@@ -124,14 +124,14 @@ theorem identity_target_exact {P : Wᵒᵖ ⥤ Type u} (carrier : D.Carrier) (ki
     (input result : P ⟶ operational carrier) (world : Wᵒᵖ) (parameter : P.obj world) :
     Nonempty ((typingAt operational carrier (result ≫ Carrier.injection operational carrier)
       (targetName operational carrier kind (identityPostcondition operational carrier input))).decoded.obj
-        ⟨world, parameter⟩) ↔ result.app world parameter = input.app world parameter :=
+        { obj := world, val := parameter }) ↔ result.app world parameter = input.app world parameter :=
   target_membership_exact operational carrier kind _ result world parameter
 
 theorem identity_target_positive {P : Wᵒᵖ ⥤ Type u} (carrier : D.Carrier) (kind : HSort)
     (input : P ⟶ operational carrier) (world : Wᵒᵖ) (parameter : P.obj world) :
     Nonempty ((typingAt operational carrier (input ≫ Carrier.injection operational carrier)
       (targetName operational carrier kind (identityPostcondition operational carrier input))).decoded.obj
-        ⟨world, parameter⟩) :=
+        { obj := world, val := parameter }) :=
   (identity_target_exact operational carrier kind input input world parameter).mpr rfl
 
 theorem identity_target_wrong_result {P : Wᵒᵖ ⥤ Type u} (carrier : D.Carrier) (kind : HSort)
@@ -139,19 +139,19 @@ theorem identity_target_wrong_result {P : Wᵒᵖ ⥤ Type u} (carrier : D.Carri
     (different : result.app world parameter ≠ input.app world parameter) :
     ¬ Nonempty ((typingAt operational carrier (result ≫ Carrier.injection operational carrier)
       (targetName operational carrier kind (identityPostcondition operational carrier input))).decoded.obj
-        ⟨world, parameter⟩) :=
+        { obj := world, val := parameter }) :=
   fun member => different ((identity_target_exact operational carrier kind input result world parameter).mp member)
 
 theorem true_target_positive {P : Wᵒᵖ ⥤ Type u} (carrier : D.Carrier) (kind : HSort)
     (value : P ⟶ operational carrier) (world : Wᵒᵖ) (parameter : P.obj world) :
     Nonempty ((typingAt operational carrier (value ≫ Carrier.injection operational carrier)
-      (targetName operational carrier kind ⊤)).decoded.obj ⟨world, parameter⟩) :=
+      (targetName operational carrier kind ⊤)).decoded.obj { obj := world, val := parameter }) :=
   (target_membership_exact operational carrier kind ⊤ value world parameter).mpr trivial
 
 theorem false_target_negative {P : Wᵒᵖ ⥤ Type u} (carrier : D.Carrier) (kind : HSort)
     (value : P ⟶ operational carrier) (world : Wᵒᵖ) (parameter : P.obj world) :
     ¬ Nonempty ((typingAt operational carrier (value ≫ Carrier.injection operational carrier)
-      (targetName operational carrier kind ⊥)).decoded.obj ⟨world, parameter⟩) :=
+      (targetName operational carrier kind ⊥)).decoded.obj { obj := world, val := parameter }) :=
   fun member => (target_membership_exact operational carrier kind ⊥ value world parameter).mp member
 
 /-- The open native expression and its independently decoded membership
@@ -163,9 +163,10 @@ theorem open_target_exact {P : Wᵒᵖ ⥤ Type u} (carrier : D.Carrier) (kind :
     (ModalModel.model operational algebra vertex interfaces observed).evaluateType
       (typingScope operational carrier) (membershipExpr interfaces carrier) = some (typingMeaning operational carrier) ∧
     (Nonempty ((typingMeaning operational carrier).decoded.obj
-      ⟨world, (pairNameInverse operational carrier).app world
-        (.operational (value.app world parameter),
-          (targetName operational carrier kind predicate).app world parameter)⟩) ↔
+      { obj := world
+        val := (pairNameInverse operational carrier).app world
+          (.operational (value.app world parameter),
+            (targetName operational carrier kind predicate).app world parameter) }) ↔
       (value.app world parameter, parameter) ∈ predicate.obj world) := by
   refine ⟨membership_expr_read operational algebra vertex interfaces observed carrier, ?_⟩
   exact (typing_inhabited_iff operational carrier world _ _).trans
@@ -178,9 +179,10 @@ theorem open_identity_target_exact {P : Wᵒᵖ ⥤ Type u} (carrier : D.Carrier
     (ModalModel.model operational algebra vertex interfaces observed).evaluateType
       (typingScope operational carrier) (membershipExpr interfaces carrier) = some (typingMeaning operational carrier) ∧
     (Nonempty ((typingMeaning operational carrier).decoded.obj
-      ⟨world, (pairNameInverse operational carrier).app world
-        (.operational (result.app world parameter),
-          (targetName operational carrier kind (identityPostcondition operational carrier input)).app world parameter)⟩) ↔
+      { obj := world
+        val := (pairNameInverse operational carrier).app world
+          (.operational (result.app world parameter),
+            (targetName operational carrier kind (identityPostcondition operational carrier input)).app world parameter) }) ↔
       result.app world parameter = input.app world parameter) :=
   open_target_exact operational algebra vertex interfaces observed carrier kind
     (identityPostcondition operational carrier input) result world parameter
@@ -192,13 +194,15 @@ theorem open_true_false_targets (carrier : D.Carrier) (kind : HSort)
     (ModalModel.model operational algebra vertex interfaces observed).evaluateType
       (typingScope operational carrier) (membershipExpr interfaces carrier) = some (typingMeaning operational carrier) ∧
     Nonempty ((typingMeaning operational carrier).decoded.obj
-      ⟨world, (pairNameInverse operational carrier).app world
-        (.operational value, (targetName operational carrier kind
-          (⊤ : Subfunctor (FunctorToTypes.prod (operational carrier) (operational carrier)))).app world value)⟩) ∧
+      { obj := world
+        val := (pairNameInverse operational carrier).app world
+          (.operational value, (targetName operational carrier kind
+            (⊤ : Subfunctor (FunctorToTypes.prod (operational carrier) (operational carrier)))).app world value) }) ∧
     ¬ Nonempty ((typingMeaning operational carrier).decoded.obj
-      ⟨world, (pairNameInverse operational carrier).app world
-        (.operational value, (targetName operational carrier kind
-          (⊥ : Subfunctor (FunctorToTypes.prod (operational carrier) (operational carrier)))).app world value)⟩) := by
+      { obj := world
+        val := (pairNameInverse operational carrier).app world
+          (.operational value, (targetName operational carrier kind
+            (⊥ : Subfunctor (FunctorToTypes.prod (operational carrier) (operational carrier)))).app world value) }) := by
   refine ⟨membership_expr_read operational algebra vertex interfaces observed carrier, ?_, ?_⟩
   · exact (open_target_exact operational algebra vertex interfaces observed carrier kind ⊤
       (𝟙 (operational carrier)) world value).2.mpr trivial

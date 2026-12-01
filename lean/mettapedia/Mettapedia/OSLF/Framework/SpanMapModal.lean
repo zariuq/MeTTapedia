@@ -28,9 +28,9 @@ universe u e f
 /-- The OSLF modalities of a reduction span. -/
 def spanTheory {X : Type u} (span : ReductionSpan.{u, e} X) : ModalPredicateTheory.{u} where
   State := X
-  diamond := derivedDiamond span
-  box := derivedBox span
-  galois := derived_galois span
+  diamond p := Set.ofPred (derivedDiamond span (· ∈ p))
+  box p := Set.ofPred (derivedBox span (· ∈ p))
+  galois p q := derived_galois span (· ∈ p) (· ∈ q)
 
 namespace SpanMap
 
@@ -43,14 +43,14 @@ def laxModal (observation : SpanMap A B) :
   map_diamond_lax predicate := by
     rintro state ⟨event, starts, holds⟩
     refine ⟨observation.events event, (observation.source_comm event).trans (congrArg _ starts), ?_⟩
-    change predicate (B.target (observation.events event))
+    change B.target (observation.events event) ∈ predicate
     rw [observation.target_comm]
     exact holds
   map_box_lax predicate := by
     intro state holds event ends
     have observed := holds (observation.events event)
       ((observation.target_comm event).trans (congrArg _ ends))
-    change predicate (B.source (observation.events event)) at observed
+    change B.source (observation.events event) ∈ predicate at observed
     rw [observation.source_comm] at observed
     exact observed
 
@@ -60,10 +60,10 @@ def exactModal (observation : SpanMap A B) (outgoing : observation.SourceLifts)
   mapPred := CompleteLatticeHom.setPreimage observation.states
   map_diamond predicate := by
     ext state
-    exact observation.diamond_pullback outgoing predicate state
+    exact observation.diamond_pullback outgoing (· ∈ predicate) state
   map_box predicate := by
     ext state
-    exact observation.box_pullback incoming predicate state
+    exact observation.box_pullback incoming (· ∈ predicate) state
 
 end SpanMap
 

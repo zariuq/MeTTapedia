@@ -85,7 +85,7 @@ theorem mm0_derives_iff_hilbert {classical : Bool} {count : ℕ} {φ : Formula �
         (presentation classical).theory.definitionSignature
         (presentation classical).theory.theoremSignature
         (targetContext count) [] (encodeTerm φ) ↔
-      Hilbert.Standard (axioms classical) φ := by
+      φ ∈ Hilbert.Standard (axioms classical) := by
   obtain ⟨sameLanguage, -, sameRules⟩ := presentation_retains classical
   have transported := Presentation.derivability_iff_of_equationFree
     (presentation := presentation classical) (by rw [sameLanguage]; rfl)
@@ -104,7 +104,7 @@ theorem mm0_checks_iff_hilbert {classical : Bool} {count : ℕ} {φ : Formula �
         (presentation classical).theory.definitionSignature
         (presentation classical).theory.theoremSignature
         (targetContext count) [] witness (encodeTerm φ) = true) ↔
-      Hilbert.Standard (axioms classical) φ :=
+      φ ∈ Hilbert.Standard (axioms classical) :=
   (Kernel.derives_iff_checked _ _ _ _ _ _).symm.trans (mm0_derives_iff_hilbert below)
 
 /-! ## MM0 acceptance is validity -/
@@ -176,7 +176,7 @@ example (classical : Bool) : ¬ ∃ witness,
       (presentation classical).theory.theoremSignature
       (targetContext 0) [] witness (encodeTerm ⊥) = true := by
   intro accepted
-  have proved : Hilbert.Standard (axioms classical) (⊥ : Formula ℕ) :=
+  have proved : (⊥ : Formula ℕ) ∈ Hilbert.Standard (axioms classical) :=
     (mm0_checks_iff_hilbert (count := 0) (φ := ⊥) trivial).mp accepted
   have derived : Derives language (rules classical) (PropositionalHilbert.context 0) []
       (encode ⊥) := (derives_iff_hilbert (count := 0) (φ := ⊥) trivial).mpr proved

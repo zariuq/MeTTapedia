@@ -241,12 +241,13 @@ abstraction for discrete probability distributions on finite sets.
 -/
 
 /-- The uniform PMF on Fin 6: each outcome has probability 1/6. -/
-noncomputable def diePMF : PMF DieOutcome := PMF.uniformOfFintype DieOutcome
+noncomputable def diePMF : PMF DieOutcome :=
+  PMF.ofFintype (fun _ : DieOutcome => (Fintype.card DieOutcome : ENNReal)⁻¹) (by
+    simp [Fintype.card_fin, ENNReal.mul_inv_cancel])
 
 /-- Each outcome has probability 1/6. -/
 theorem diePMF_apply (k : DieOutcome) : diePMF k = 1 / 6 := by
-  simp only [diePMF, PMF.uniformOfFintype_apply, Fintype.card_fin]
-  norm_num
+  simp [diePMF, Fintype.card_fin]
 
 /-- The PMF sums to 1 (this is automatic from the PMF definition). -/
 theorem diePMF_tsum_eq_one : ∑' k : DieOutcome, diePMF k = 1 := by

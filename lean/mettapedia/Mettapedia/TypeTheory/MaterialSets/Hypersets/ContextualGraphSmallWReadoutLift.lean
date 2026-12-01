@@ -50,11 +50,10 @@ def rebuilt : System (ContextualGraphMaterialLift.Upper (D := D)) :=
 
 def project : NaturalHom (total (w (upperDomain domain) (upperBody domain body)))
     (ContextualFutureSiteLift.base (total (w domain body))) where
-  app point receipt := ⟨receipt.1.down, equiv domain body ⟨point, receipt.1⟩ receipt.2⟩
+  app point receipt := ⟨receipt.1.down, equiv domain body { obj := point, val := receipt.1 } receipt.2⟩
   naturality {first second} arrival receipt :=
     congrArg (Sigma.mk (base.map arrival.down receipt.1.down))
-      (equiv_natural domain body (CategoryOfElements.homMk (F := ContextualGraphMaterialLift.base base)
-        ⟨first, receipt.1⟩ ⟨second, (ContextualGraphMaterialLift.base base).map arrival receipt.1⟩ arrival rfl) receipt.2)
+      (equiv_natural domain body (Functor.Elements.homMk (F := ContextualGraphMaterialLift.base base) (x := { obj := first, val := receipt.1 }) (y := { obj := second, val := (ContextualGraphMaterialLift.base base).map arrival receipt.1 }) arrival rfl) receipt.2)
 
 theorem label_lower (point : (ContextualGraphMaterialLift.base base).Elements)
     (tree : WAt (upperDomain domain) (upperBody domain body) point) :
@@ -66,14 +65,14 @@ theorem label_lower (point : (ContextualGraphMaterialLift.base base).Elements)
 
 def branchComparison (point : (ContextualGraphMaterialLift.base base).Elements)
     (tree : WAt (upperDomain domain) (upperBody domain body) point) :
-    body.obj ⟨originalPoint point, (labelNative domain body).app (originalPoint point) (equiv domain body point tree)⟩ ≃
-      (upperBody domain body).obj ⟨point, (labelNative (upperDomain domain) (upperBody domain body)).app point tree⟩ :=
+    body.obj { obj := originalPoint point, val := (labelNative domain body).app (originalPoint point) (equiv domain body point tree) } ≃
+      (upperBody domain body).obj { obj := point, val := (labelNative (upperDomain domain) (upperBody domain body)).app point tree } :=
   Equiv.ulift.symm.trans (ContextualGraphSmallWReadoutSubstitution.castEquivalence
-    (congrArg (fun label => (upperBody domain body).obj ⟨point, label⟩) (label_lower domain body point tree).symm))
+    (congrArg (fun label => (upperBody domain body).obj { obj := point, val := label }) (label_lower domain body point tree).symm))
 
 theorem branch_value (point : (ContextualGraphMaterialLift.base base).Elements)
     (tree : WAt (upperDomain domain) (upperBody domain body) point)
-    (branch : body.obj ⟨originalPoint point, (labelNative domain body).app (originalPoint point) (equiv domain body point tree)⟩) :
+    (branch : body.obj { obj := originalPoint point, val := (labelNative domain body).app (originalPoint point) (equiv domain body point tree) }) :
     HEq (branchComparison domain body point tree branch) (ULift.up branch : ULift.{u+1,u} _) :=
   ContextualSmallFamilyUniverse.cast_heq _ _
 
@@ -85,16 +84,16 @@ theorem ulift_down_heq {A B : Type u} (types : A = B)
 
 theorem branch_down (point : (ContextualGraphMaterialLift.base base).Elements)
     (tree : WAt (upperDomain domain) (upperBody domain body) point)
-    (branch : body.obj ⟨originalPoint point, (labelNative domain body).app (originalPoint point) (equiv domain body point tree)⟩) :
+    (branch : body.obj { obj := originalPoint point, val := (labelNative domain body).app (originalPoint point) (equiv domain body point tree) }) :
     HEq (branchComparison domain body point tree branch).down branch := by
-  exact ulift_down_heq (congrArg (fun label => body.obj ⟨originalPoint point, label⟩)
+  exact ulift_down_heq (congrArg (fun label => body.obj { obj := originalPoint point, val := label })
     (congrArg ULift.down (label_lower domain body point tree)))
     (branchComparison domain body point tree branch) (ULift.up branch)
     (branch_value domain body point tree branch)
 
 theorem argument_comparison (point : (ContextualGraphMaterialLift.base base).Elements)
     (tree : WAt (upperDomain domain) (upperBody domain body) point)
-    (branch : (branches domain body).obj ⟨point.1.down, (project domain body).app point.1 ⟨point.2, tree⟩⟩) :
+    (branch : (branches domain body).obj { obj := point.1.down, val := (project domain body).app point.1 ⟨point.2, tree⟩ }) :
     ContextualGraphUniverseLift.value ((original domain body domainReading positionReading).arguments.app point.1.down
         ⟨(project domain body).app point.1 ⟨point.2, tree⟩, branch⟩) =
       (rebuilt domain body domainReading positionReading).arguments.app point.1
@@ -107,7 +106,7 @@ theorem argument_comparison (point : (ContextualGraphMaterialLift.base base).Ele
 
 theorem child_comparison (point : (ContextualGraphMaterialLift.base base).Elements)
     (tree : WAt (upperDomain domain) (upperBody domain body) point)
-    (branch : (branches domain body).obj ⟨point.1.down, (project domain body).app point.1 ⟨point.2, tree⟩⟩) :
+    (branch : (branches domain body).obj { obj := point.1.down, val := (project domain body).app point.1 ⟨point.2, tree⟩ }) :
     (childTarget domain body).app point.1.down ⟨(project domain body).app point.1 ⟨point.2, tree⟩, branch⟩ =
       (project domain body).app point.1
         ((childTarget (upperDomain domain) (upperBody domain body)).app point.1
@@ -116,7 +115,7 @@ theorem child_comparison (point : (ContextualGraphMaterialLift.base base).Elemen
   let oldTree := equiv domain body point tree
   let property := fun (nextTree : WAt (upperDomain domain) (upperBody domain body) point) =>
     ∀ (nextBranch : (upperBody domain body).obj
-      ⟨point, (labelNative (upperDomain domain) (upperBody domain body)).app point nextTree⟩),
+      { obj := point, val := (labelNative (upperDomain domain) (upperBody domain body)).app point nextTree }),
       HEq nextBranch (ULift.up branch : ULift.{u+1,u} _) →
         child (upperDomain domain) (upperBody domain body) point nextTree nextBranch =
           (equiv domain body point).symm (child domain body (originalPoint point) oldTree branch)
@@ -140,28 +139,28 @@ def matching : ContextualGraphPolynomialReadoutSiteMatching.Matching (original d
     subst left
     exact Equal.ofEq (congrArg ContextualGraphUniverseLift.value
       (congrArg (fun label => domainReading.app point.down ⟨parameter.down, label⟩)
-        (congrArg ULift.down (label_lower domain body ⟨point, parameter⟩ tree)).symm))
+        (congrArg ULift.down (label_lower domain body { obj := point, val := parameter } tree)).symm))
   forth := by
     intro point left right related branch
     rcases right with ⟨parameter, tree⟩
     rcases related with ⟨⟨same⟩⟩
     subst left
-    exact ⟨branchComparison domain body ⟨point, parameter⟩ tree branch,
-      Equal.ofEq (argument_comparison domain body domainReading positionReading ⟨point, parameter⟩ tree branch),
-      ⟨⟨child_comparison domain body ⟨point, parameter⟩ tree branch⟩⟩⟩
+    exact ⟨branchComparison domain body { obj := point, val := parameter } tree branch,
+      Equal.ofEq (argument_comparison domain body domainReading positionReading { obj := point, val := parameter } tree branch),
+      ⟨⟨child_comparison domain body { obj := point, val := parameter } tree branch⟩⟩⟩
   back := by
     intro point left right related branch
     rcases right with ⟨parameter, tree⟩
     rcases related with ⟨⟨same⟩⟩
     subst left
-    let recovered := (branchComparison domain body ⟨point, parameter⟩ tree).symm branch
-    have roundtrip := (branchComparison domain body ⟨point, parameter⟩ tree).apply_symm_apply branch
+    let recovered := (branchComparison domain body { obj := point, val := parameter } tree).symm branch
+    have roundtrip := (branchComparison domain body { obj := point, val := parameter } tree).apply_symm_apply branch
     refine ⟨recovered, ?_, ?_⟩
     · exact Equal.ofEq ((argument_comparison domain body domainReading positionReading
-        ⟨point, parameter⟩ tree recovered).trans
+        { obj := point, val := parameter } tree recovered).trans
           (congrArg (fun argument => (rebuilt domain body domainReading positionReading).arguments.app point
             ⟨⟨parameter, tree⟩, argument⟩) roundtrip))
-    · exact ⟨⟨(child_comparison domain body ⟨point, parameter⟩ tree recovered).trans
+    · exact ⟨⟨(child_comparison domain body { obj := point, val := parameter } tree recovered).trans
         (congrArg (fun argument => (project domain body).app point
           ((childTarget (upperDomain domain) (upperBody domain body)).app point
             ⟨⟨parameter, tree⟩, argument⟩)) roundtrip)⟩⟩

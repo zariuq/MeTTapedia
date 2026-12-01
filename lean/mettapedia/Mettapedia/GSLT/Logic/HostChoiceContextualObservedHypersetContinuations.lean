@@ -41,11 +41,10 @@ abbrev relation := CoveredFuturePowerClassifier.classifiedPredicate
 def relationFamily {P : D ⥤ Type u}
     (predicate : CoveredFuturePowerClassifier.StablePredicate (CoveredFuturePowerClassifier.product P P)) :
     P.Elements ⥤ Type u where
-  obj point := {child : P.obj point.1 // predicate.holds ⟨point.1, (point.2, child)⟩}
+  obj point := {child : P.obj point.1 // predicate.holds { obj := point.1, val := (point.2, child) }}
   map {first second} step := TypeCat.ofHom fun child =>
     ⟨P.map step.1 child.val, predicate.closed
-      (CategoryOfElements.homMk (F := CoveredFuturePowerClassifier.product P P)
-        ⟨first.1, (first.2, child.val)⟩ ⟨second.1, (second.2, P.map step.1 child.val)⟩
+      (Functor.Elements.homMk (F := CoveredFuturePowerClassifier.product P P) (x := { obj := first.1, val := (first.2, child.val) }) (y := { obj := second.1, val := (second.2, P.map step.1 child.val) })
         step.1 (Prod.ext step.2 rfl)) child.property⟩
   map_id point := by
     apply ConcreteCategory.hom_ext

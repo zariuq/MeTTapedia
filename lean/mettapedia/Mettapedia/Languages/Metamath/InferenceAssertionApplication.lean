@@ -171,7 +171,7 @@ private theorem length_eraseDups_le {alpha : Type} [BEq alpha]
     values.eraseDups.length ≤ values.length := by
   induction hlength : values.length using Nat.strong_induction_on
       generalizing values with
-  | h size ih =>
+  | ind size ih =>
       cases values with
       | nil => simp
       | cons value values =>

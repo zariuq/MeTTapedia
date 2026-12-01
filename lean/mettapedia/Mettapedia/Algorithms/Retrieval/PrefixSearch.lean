@@ -51,7 +51,7 @@ private theorem lowerBound_partition (read : Nat → Int) (cutoff : Int) (n : Na
         ∀ i, i < n → (read i < cutoff ↔ i < lowerBound read cutoff lo hi) := by
     intro width
     induction width using Nat.strong_induction_on with
-    | h width ih =>
+    | ind width ih =>
       intro lo hi size ordered bounded before after
       by_cases active : lo < hi
       · let middle := lo + (hi - lo) / 2

@@ -1,4 +1,5 @@
 import Mettapedia.GSLT.LanguageDef.Encodings.PatternShape
+import Batteries.Tactic.OpenPrivate
 import Mettapedia.Languages.ProcessCalculi.PiCalculus.EncodingMorphism
 import Mettapedia.Languages.ProcessCalculi.PiCalculus.PiCalcInstance
 import Mettapedia.Languages.ProcessCalculi.PiCalculus.Interaction

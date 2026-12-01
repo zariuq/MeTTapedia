@@ -26,19 +26,18 @@ variable {P Q : Cᵒᵖ ⥤ Type u}
 abbrev PropositionTerm (P : Cᵒᵖ ⥤ Type u) := (propositions P).sections
 
 def sectionCharacteristic (term : PropositionTerm P) : P ⟶ omegaFunctor where
-  app world := TypeCat.ofHom fun value => term.val ⟨world, value⟩
+  app world := TypeCat.ofHom fun value => term.val (P.elementsMk world value)
   naturality first second arrow := by
     apply ConcreteCategory.hom_ext
     intro value
-    exact (term.property (CategoryOfElements.homMk
-      (F := P) ⟨first, value⟩ ⟨second, P.map arrow value⟩ arrow rfl)).symm
+    exact (term.property (Functor.Elements.homMk (F := P) (x := { obj := first, val := value }) (y := { obj := second, val := P.map arrow value }) arrow rfl)).symm
 
 def characteristicSection (name : P ⟶ omegaFunctor (C := C)) : PropositionTerm P where
   val point := name.app point.1 point.2
   property := by
     intro first second arrow
-    have natural := name.naturality_apply arrow.val first.2
-    rw [arrow.property] at natural
+    have natural := name.naturality_apply arrow.hom first.val
+    rw [arrow.map_val] at natural
     exact natural.symm
 
 def sectionCharacteristicEquiv (P : Cᵒᵖ ⥤ Type u) :
@@ -65,7 +64,7 @@ theorem quote_holds (term : PropositionTerm P) : quote (holds term) = term :=
   (readoutEquiv P).symm_apply_apply term
 
 theorem holds_member_iff (term : PropositionTerm P) (world : Cᵒᵖ) (value : P.obj world) :
-    value ∈ (holds term).obj world ↔ term.val ⟨world, value⟩ = (⊤ : Sieve world.unop) :=
+    value ∈ (holds term).obj world ↔ term.val (P.elementsMk world value) = (⊤ : Sieve world.unop) :=
   Sieve.id_mem_iff_eq_top
 
 noncomputable def characteristic (predicate : Subfunctor P) : P ⟶ omegaFunctor :=
@@ -97,9 +96,9 @@ presheaf. Only this proposition-valued evidence is subsingleton. -/
 def truthFamily : DisplayedFamily (omegaFunctor (C := C)) where
   obj point := ULift.{u} (PLift (point.2 = (⊤ : Sieve point.1.unop)))
   map arrow := TypeCat.ofHom fun proof => ⟨⟨by
-    have transported := congrArg (fun sieve => omegaFunctor.map arrow.val sieve) proof.down.down
-    exact arrow.property.symm.trans
-      (transported.trans (sievePullback_top arrow.val.unop))⟩⟩
+    have transported := congrArg (fun sieve => omegaFunctor.map arrow.hom sieve) proof.down.down
+    exact arrow.map_val.symm.trans
+      (transported.trans (sievePullback_top arrow.hom.unop))⟩⟩
   map_id _ := by apply ConcreteCategory.hom_ext; intro proof; apply Subsingleton.elim
   map_comp _ _ := by apply ConcreteCategory.hom_ext; intro proof; apply Subsingleton.elim
 
@@ -163,8 +162,8 @@ def substituteProposition (substitution : Q ⟶ P) (term : PropositionTerm P) :
 
 theorem substituteProposition_value (substitution : Q ⟶ P)
     (term : PropositionTerm P) (world : Cᵒᵖ) (value : Q.obj world) :
-    (substituteProposition substitution term).val ⟨world, value⟩ =
-      term.val ⟨world, substitution.app world value⟩ := rfl
+    (substituteProposition substitution term).val (Q.elementsMk world value) =
+      term.val (P.elementsMk world (substitution.app world value)) := rfl
 
 theorem substituteProposition_quote (substitution : Q ⟶ P) (predicate : Subfunctor P) :
     substituteProposition substitution (quote predicate) =

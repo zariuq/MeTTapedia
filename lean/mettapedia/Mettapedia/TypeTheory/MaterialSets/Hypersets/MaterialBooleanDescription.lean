@@ -57,7 +57,7 @@ def describeBool (model : PresentedType (ULift.{u, 0} Bool)) (predicate : Bool �
     obtain ⟨value, satisfies, only⟩ := unique
     refine ⟨⟨value⟩, satisfies, ?_⟩
     intro other holds
-    exact ULift.ext _ _ (only other.down holds)
+    exact ULift.ext (only other.down holds)
   let result := describeUnique model (fun value => predicate value.down) liftedUnique
   ⟨result.1.down, result.2⟩
 

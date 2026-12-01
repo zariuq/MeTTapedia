@@ -38,15 +38,15 @@ def allClass {observe : Source → Target} (observed : ObservationClass observe)
   ⟨Set.univ, by
     obtain ⟨source, same⟩ := observed.2
     refine ⟨⟨source, by rw [same]; rfl⟩, ?_⟩
-    funext other
-    exact propext ⟨fun _ => rfl, fun _ => trivial⟩⟩
+    ext other
+    exact ⟨fun _ => rfl, fun _ => trivial⟩⟩
 
 theorem allClass_beta {observe : Source → Target} (observed : ObservationClass observe)
     (source : ClassSources observed) :
     allClass observed = classOf (fun _ : ClassSources observed => (PUnit.unit : PUnit.{1})) source := by
   apply Subtype.ext
-  funext other
-  exact propext ⟨fun _ => rfl, fun _ => trivial⟩
+  ext other
+  exact ⟨fun _ => rfl, fun _ => trivial⟩
 
 def memberAt (observe : Source → Target) (graphs : Source → AccessiblePointedGraph.{u})
     (invariant : FamilyInvariant observe graphs) (observed : ObservationClass observe)
@@ -271,117 +271,117 @@ variable (graphs : source.Elements → AccessiblePointedGraph.{u})
 /-- Authored material restriction on the retained source occurrences.
 The laws concern actual member values; no observed-family map is assumed. -/
 structure MaterialTransport where
-  invariant : ∀ X, FamilyInvariant (observation.app X) (fun value => graphs ⟨X, value⟩)
+  invariant : ∀ X, FamilyInvariant (observation.app X) (fun value => graphs (source.elementsMk X value))
   map : ∀ {X Y} (step : X ⟶ Y) (value : source.obj X),
-    El (· ∈ ·) (HSet.mk (graphs ⟨X, value⟩)) →
-      El (· ∈ ·) (HSet.mk (graphs ⟨Y, source.map step value⟩))
-  map_id_value : ∀ X (value : source.obj X) (member : El (· ∈ ·) (HSet.mk (graphs ⟨X, value⟩))),
+    El (· ∈ ·) (HSet.mk (graphs (source.elementsMk X value))) →
+      El (· ∈ ·) (HSet.mk (graphs (source.elementsMk Y (source.map step value))))
+  map_id_value : ∀ X (value : source.obj X) (member : El (· ∈ ·) (HSet.mk (graphs (source.elementsMk X value)))),
     (map (𝟙 X) value member).1 = member.1
   map_comp_value : ∀ {X Y Z} (first : X ⟶ Y) (second : Y ⟶ Z)
-    (value : source.obj X) (member : El (· ∈ ·) (HSet.mk (graphs ⟨X, value⟩))),
+    (value : source.obj X) (member : El (· ∈ ·) (HSet.mk (graphs (source.elementsMk X value)))),
     (map (first ≫ second) value member).1 =
       (map second (source.map first value) (map first value member)).1
   compatible : ∀ {X Y} (step : X ⟶ Y),
-    MapCompatible (observation.app X) (fun value => graphs ⟨X, value⟩)
-      (source.map step) (fun value => graphs ⟨Y, value⟩) (map step)
+    MapCompatible (observation.app X) (fun value => graphs (source.elementsMk X value))
+      (source.map step) (fun value => graphs (source.elementsMk Y value)) (map step)
 
 variable (transport : MaterialTransport source target observation graphs)
 
 def contextualMemberEquiv (point : (classFace source target observation).Elements) :
-    FamilyMemberModel (fun value => graphs ⟨point.1, value⟩) point.2 ≃
-      El (· ∈ ·) (decodedFamily (fun value => graphs ⟨point.1, value⟩) point.2) :=
+    FamilyMemberModel (fun value => graphs (source.elementsMk point.obj value)) point.val ≃
+      El (· ∈ ·) (decodedFamily (fun value => graphs (source.elementsMk point.obj value)) point.val) :=
   familyMemberEquiv _ _
 
 def contextualMemberMap {first second : (classFace source target observation).Elements}
     (step : first ⟶ second)
-    (member : FamilyMemberModel (fun value => graphs ⟨first.1, value⟩) first.2) :
-    FamilyMemberModel (fun value => graphs ⟨second.1, value⟩) second.2 :=
+    (member : FamilyMemberModel (fun value => graphs (source.elementsMk first.obj value)) first.val) :
+    FamilyMemberModel (fun value => graphs (source.elementsMk second.obj value)) second.val :=
   (contextualMemberEquiv source target observation graphs second).symm
     (equalityEquiv (congrArg (fun observed =>
-        El (· ∈ ·) (decodedFamily (fun value => graphs ⟨second.1, value⟩) observed)) step.2)
-      (mapMember (observation.app first.1) (observation.app second.1)
-        (source.map step.1) (target.map step.1) (observationSquare source target observation step.1)
-        (fun value => graphs ⟨first.1, value⟩) (transport.invariant first.1)
-        (fun value => graphs ⟨second.1, value⟩) (transport.invariant second.1)
-        (transport.map step.1) (transport.compatible step.1) first.2
+        El (· ∈ ·) (decodedFamily (fun value => graphs (source.elementsMk second.obj value)) observed)) step.map_val)
+      (mapMember (observation.app first.obj) (observation.app second.obj)
+        (source.map step.hom) (target.map step.hom) (observationSquare source target observation step.hom)
+        (fun value => graphs (source.elementsMk first.obj value)) (transport.invariant first.obj)
+        (fun value => graphs (source.elementsMk second.obj value)) (transport.invariant second.obj)
+        (transport.map step.hom) (transport.compatible step.hom) first.val
         (contextualMemberEquiv source target observation graphs first member)))
 
 theorem contextualMemberMap_value {first second : (classFace source target observation).Elements}
     (step : first ⟶ second)
-    (member : FamilyMemberModel (fun value => graphs ⟨first.1, value⟩) first.2)
-    (value : ClassSources first.2) :
+    (member : FamilyMemberModel (fun value => graphs (source.elementsMk first.obj value)) first.val)
+    (value : ClassSources first.val) :
     (contextualMemberEquiv source target observation graphs second
       (contextualMemberMap source target observation graphs transport step member)).1 =
-      (transport.map step.1 value.1
-        (memberAt (observation.app first.1) (fun candidate => graphs ⟨first.1, candidate⟩)
-          (transport.invariant first.1) first.2
+      (transport.map step.hom value.1
+        (memberAt (observation.app first.obj) (fun candidate => graphs (source.elementsMk first.obj candidate))
+          (transport.invariant first.obj) first.val
           (contextualMemberEquiv source target observation graphs first member) value)).1 := by
-  let mapped := mapMember (observation.app first.1) (observation.app second.1)
-    (source.map step.1) (target.map step.1) (observationSquare source target observation step.1)
-    (fun candidate => graphs ⟨first.1, candidate⟩) (transport.invariant first.1)
-    (fun candidate => graphs ⟨second.1, candidate⟩) (transport.invariant second.1)
-    (transport.map step.1) (transport.compatible step.1) first.2
+  let mapped := mapMember (observation.app first.obj) (observation.app second.obj)
+    (source.map step.hom) (target.map step.hom) (observationSquare source target observation step.hom)
+    (fun candidate => graphs (source.elementsMk first.obj candidate)) (transport.invariant first.obj)
+    (fun candidate => graphs (source.elementsMk second.obj candidate)) (transport.invariant second.obj)
+    (transport.map step.hom) (transport.compatible step.hom) first.val
     (contextualMemberEquiv source target observation graphs first member)
   let result := equalityEquiv (congrArg (fun observed =>
-    El (· ∈ ·) (decodedFamily (fun candidate => graphs ⟨second.1, candidate⟩) observed)) step.2) mapped
+    El (· ∈ ·) (decodedFamily (fun candidate => graphs (source.elementsMk second.obj candidate)) observed)) step.map_val) mapped
   change ((contextualMemberEquiv source target observation graphs second)
     ((contextualMemberEquiv source target observation graphs second).symm result)).1 = _
   have back := congrArg (fun output => output.1)
     ((contextualMemberEquiv source target observation graphs second).apply_symm_apply result)
   refine back.trans ?_
-  exact (transportValue (congrArg (decodedFamily (fun candidate => graphs ⟨second.1, candidate⟩)) step.2) _).trans
+  exact (transportValue (congrArg (decodedFamily (fun candidate => graphs (source.elementsMk second.obj candidate))) step.map_val) _).trans
     (mapMember_value_at _ _ _ _ _ _ _ _ _ _ _ _ _ value)
 
 theorem contextualMemberMap_id (point : (classFace source target observation).Elements)
-    (member : FamilyMemberModel (fun value => graphs ⟨point.1, value⟩) point.2) :
+    (member : FamilyMemberModel (fun value => graphs (source.elementsMk point.obj value)) point.val) :
     contextualMemberMap source target observation graphs transport (𝟙 point) member = member := by
   apply (contextualMemberEquiv source target observation graphs point).injective
   apply El.ext HSet.propositional
-  obtain ⟨value, same⟩ := classOf_surjective (observation.app point.1) point.2
-  let atPoint : ClassSources point.2 := ⟨value, by rw [← same]; rfl⟩
+  obtain ⟨value, same⟩ := classOf_surjective (observation.app point.obj) point.val
+  let atPoint : ClassSources point.val := ⟨value, by rw [← same]; rfl⟩
   exact (contextualMemberMap_value source target observation graphs transport (𝟙 _) member atPoint).trans
     ((transport.map_id_value _ _ _).trans (memberAt_value _ _ _ _ _ _))
 
 theorem contextualMemberMap_comp {first middle last : (classFace source target observation).Elements}
     (earlier : first ⟶ middle) (later : middle ⟶ last)
-    (member : FamilyMemberModel (fun value => graphs ⟨first.1, value⟩) first.2) :
+    (member : FamilyMemberModel (fun value => graphs (source.elementsMk first.obj value)) first.val) :
     contextualMemberMap source target observation graphs transport (earlier ≫ later) member =
       contextualMemberMap source target observation graphs transport later
         (contextualMemberMap source target observation graphs transport earlier member) := by
   apply (contextualMemberEquiv source target observation graphs last).injective
   apply El.ext HSet.propositional
-  obtain ⟨value, same⟩ := classOf_surjective (observation.app first.1) first.2
-  let atFirst : ClassSources first.2 := ⟨value, by
+  obtain ⟨value, same⟩ := classOf_surjective (observation.app first.obj) first.val
+  let atFirst : ClassSources first.val := ⟨value, by
     rw [← same]
     rfl⟩
-  have middleClass : classOf (observation.app middle.1) (source.map earlier.1 value) = middle.2 :=
-    (classFace_map_class source target observation earlier.1 value).symm.trans
-      ((congrArg ((classFace source target observation).map earlier.1) same).trans earlier.2)
-  let atMiddle : ClassSources middle.2 := ⟨source.map earlier.1 value, by
+  have middleClass : classOf (observation.app middle.obj) (source.map earlier.hom value) = middle.val :=
+    (classFace_map_class source target observation earlier.hom value).symm.trans
+      ((congrArg ((classFace source target observation).map earlier.hom) same).trans earlier.map_val)
+  let atMiddle : ClassSources middle.val := ⟨source.map earlier.hom value, by
     have predicates := congrArg Subtype.val middleClass
     rw [← predicates]
     rfl⟩
-  let input := memberAt (observation.app first.1) (fun candidate => graphs ⟨first.1, candidate⟩)
-    (transport.invariant first.1) first.2
+  let input := memberAt (observation.app first.obj) (fun candidate => graphs (source.elementsMk first.obj candidate))
+    (transport.invariant first.obj) first.val
     (contextualMemberEquiv source target observation graphs first member) atFirst
   have middleInput :
-      memberAt (observation.app middle.1) (fun candidate => graphs ⟨middle.1, candidate⟩)
-        (transport.invariant middle.1) middle.2
+      memberAt (observation.app middle.obj) (fun candidate => graphs (source.elementsMk middle.obj candidate))
+        (transport.invariant middle.obj) middle.val
         (contextualMemberEquiv source target observation graphs middle
           (contextualMemberMap source target observation graphs transport earlier member)) atMiddle =
-      transport.map earlier.1 value input :=
+      transport.map earlier.hom value input :=
     El.ext HSet.propositional ((memberAt_value _ _ _ _ _ _).trans
       (contextualMemberMap_value source target observation graphs transport earlier member atFirst))
   exact (contextualMemberMap_value source target observation graphs transport (earlier ≫ later) member atFirst).trans
-    ((transport.map_comp_value earlier.1 later.1 value input).trans
-      ((congrArg (fun candidate => (transport.map later.1 (source.map earlier.1 value) candidate).1)
+    ((transport.map_comp_value earlier.hom later.hom value input).trans
+      ((congrArg (fun candidate => (transport.map later.hom (source.map earlier.hom value) candidate).1)
         middleInput).symm.trans
           (contextualMemberMap_value source target observation graphs transport later _ atMiddle).symm))
 
 /-- A genuine displayed presheaf of actual material fibres, represented at
 the original graph universe by their canonical member-class carriers. -/
 def observedDisplayed : DisplayedFamily.{u, u, u, u} (classFace source target observation) where
-  obj point := FamilyMemberModel (fun value => graphs ⟨point.1, value⟩) point.2
+  obj point := FamilyMemberModel (fun value => graphs (source.elementsMk point.obj value)) point.val
   map step := TypeCat.ofHom (contextualMemberMap source target observation graphs transport step)
   map_id point := by
     apply ConcreteCategory.hom_ext
@@ -395,25 +395,26 @@ abbrev RawSection := (point : source.Elements) → El (· ∈ ·) (HSet.mk (grap
 /-- Both the selected-value fibre law and authored restriction naturality are
 required. Pointwise support, or family invariance alone, implies neither. -/
 def ContextualCompatible (term : RawSection source graphs) : Prop :=
-  (∀ X, TermCompatible (observation.app X) (fun value => graphs ⟨X, value⟩)
-    (fun value => term ⟨X, value⟩)) ∧
+  (∀ X, TermCompatible (observation.app X) (fun value => graphs (source.elementsMk X value))
+    (fun value => term (source.elementsMk X value))) ∧
   ∀ {X Y} (step : X ⟶ Y) (value : source.obj X),
-    (transport.map step value (term ⟨X, value⟩)).1 = (term ⟨Y, source.map step value⟩).1
+    (transport.map step value (term (source.elementsMk X value))).1 = (term (source.elementsMk Y (source.map step value))).1
 
 def pullContextualSection (term : (observedDisplayed source target observation graphs transport).sections) :
     RawSection source graphs :=
-  fun point => pullSection (observation.app point.1) (fun value => graphs ⟨point.1, value⟩)
-    (transport.invariant point.1)
-    (fun observed => contextualMemberEquiv source target observation graphs ⟨point.1, observed⟩
-      (term.val ⟨point.1, observed⟩)) point.2
+  fun point => pullSection (observation.app point.obj) (fun value => graphs (source.elementsMk point.obj value))
+    (transport.invariant point.obj)
+    (fun observed => contextualMemberEquiv source target observation graphs
+      ((classFace source target observation).elementsMk point.obj observed)
+      (term.val ((classFace source target observation).elementsMk point.obj observed))) point.val
 
 theorem pullContextualSection_value
     (term : (observedDisplayed source target observation graphs transport).sections)
     (point : source.Elements) :
     (pullContextualSection source target observation graphs transport term point).1 =
       (contextualMemberEquiv source target observation graphs
-        ⟨point.1, classOf (observation.app point.1) point.2⟩
-        (term.val ⟨point.1, classOf (observation.app point.1) point.2⟩)).1 :=
+        ((classFace source target observation).elementsMk point.obj (classOf (observation.app point.obj) point.val))
+        (term.val ((classFace source target observation).elementsMk point.obj (classOf (observation.app point.obj) point.val)))).1 :=
   pullSection_value _ _ _ _ _
 
 theorem pullContextualSection_compatible
@@ -422,46 +423,48 @@ theorem pullContextualSection_compatible
       (pullContextualSection source target observation graphs transport term) := by
   constructor
   · intro X
-    exact pullSection_compatible (observation.app X) (fun value => graphs ⟨X, value⟩)
+    exact pullSection_compatible (observation.app X) (fun value => graphs (source.elementsMk X value))
       (transport.invariant X) (fun observed => contextualMemberEquiv source target observation graphs
-        ⟨X, observed⟩ (term.val ⟨X, observed⟩))
+        ((classFace source target observation).elementsMk X observed)
+        (term.val ((classFace source target observation).elementsMk X observed)))
   · intro X Y step value
-    let first : (classFace source target observation).Elements := ⟨X, classOf (observation.app X) value⟩
+    let first : (classFace source target observation).Elements :=
+      (classFace source target observation).elementsMk X (classOf (observation.app X) value)
     let second : (classFace source target observation).Elements :=
-      ⟨Y, classOf (observation.app Y) (source.map step value)⟩
+      (classFace source target observation).elementsMk Y (classOf (observation.app Y) (source.map step value))
     let arrow : first ⟶ second :=
-      ⟨step, classFace_map_class source target observation step value⟩
+      Functor.Elements.homMk step (classFace_map_class source target observation step value)
     have sourceInput :
-        memberAt (observation.app X) (fun candidate => graphs ⟨X, candidate⟩)
-          (transport.invariant X) first.2
+        memberAt (observation.app X) (fun candidate => graphs (source.elementsMk X candidate))
+          (transport.invariant X) first.val
           (contextualMemberEquiv source target observation graphs first (term.val first)) ⟨value, rfl⟩ =
-        pullContextualSection source target observation graphs transport term ⟨X, value⟩ :=
+        pullContextualSection source target observation graphs transport term (source.elementsMk X value) :=
       El.ext HSet.propositional ((memberAt_value _ _ _ _ _ _).trans
-        (pullContextualSection_value source target observation graphs transport term ⟨X, value⟩).symm)
+        (pullContextualSection_value source target observation graphs transport term (source.elementsMk X value)).symm)
     have natural := congrArg (fun member =>
       (contextualMemberEquiv source target observation graphs second member).1) (term.property arrow)
     exact (congrArg (fun member => (transport.map step value member).1) sourceInput).symm.trans
       ((contextualMemberMap_value source target observation graphs transport arrow (term.val first)
         ⟨value, rfl⟩).symm.trans
           (natural.trans (pullContextualSection_value source target observation graphs transport term
-            ⟨Y, source.map step value⟩).symm))
+            (source.elementsMk Y (source.map step value))).symm))
 
 def decodedContextualTerm (term : RawSection source graphs)
     (compatible : ContextualCompatible source target observation graphs transport term)
     (point : (classFace source target observation).Elements) :
-    El (· ∈ ·) (decodedFamily (fun value => graphs ⟨point.1, value⟩) point.2) :=
-  descendTerm (observation.app point.1) (fun value => graphs ⟨point.1, value⟩)
-    (transport.invariant point.1) (fun value => term ⟨point.1, value⟩) (compatible.1 point.1) point.2
+    El (· ∈ ·) (decodedFamily (fun value => graphs (source.elementsMk point.obj value)) point.val) :=
+  descendTerm (observation.app point.obj) (fun value => graphs (source.elementsMk point.obj value))
+    (transport.invariant point.obj) (fun value => term (source.elementsMk point.obj value)) (compatible.1 point.obj) point.val
 
 theorem decodedContextualTerm_value_at (term : RawSection source graphs)
     (compatible : ContextualCompatible source target observation graphs transport term)
-    (point : (classFace source target observation).Elements) (value : ClassSources point.2) :
+    (point : (classFace source target observation).Elements) (value : ClassSources point.val) :
     (decodedContextualTerm source target observation graphs transport term compatible point).1 =
-      (term ⟨point.1, value.1⟩).1 := by
-  have same := classOf_of_mem (observation.app point.1) point.2 value.1 value.2
-  exact (congrArg (fun observed => (descendTerm (observation.app point.1)
-    (fun candidate => graphs ⟨point.1, candidate⟩) (transport.invariant point.1)
-    (fun candidate => term ⟨point.1, candidate⟩) (compatible.1 point.1) observed).1) same.symm).trans
+      (term (source.elementsMk point.obj value.1)).1 := by
+  have same := classOf_of_mem (observation.app point.obj) point.val value.1 value.2
+  exact (congrArg (fun observed => (descendTerm (observation.app point.obj)
+    (fun candidate => graphs (source.elementsMk point.obj candidate)) (transport.invariant point.obj)
+    (fun candidate => term (source.elementsMk point.obj candidate)) (compatible.1 point.obj) observed).1) same.symm).trans
       (descendTerm_beta_value _ _ _ _ _ value.1)
 
 def contextualTermModel (term : RawSection source graphs)
@@ -487,28 +490,28 @@ theorem contextualTermModel_natural (term : RawSection source graphs)
       contextualTermModel source target observation graphs transport term compatible second := by
   apply (contextualMemberEquiv source target observation graphs second).injective
   apply El.ext HSet.propositional
-  obtain ⟨value, same⟩ := classOf_surjective (observation.app first.1) first.2
-  let atFirst : ClassSources first.2 := ⟨value, by rw [← same]; rfl⟩
-  have secondClass : classOf (observation.app second.1) (source.map step.1 value) = second.2 :=
-    (classFace_map_class source target observation step.1 value).symm.trans
-      ((congrArg ((classFace source target observation).map step.1) same).trans step.2)
-  let atSecond : ClassSources second.2 := ⟨source.map step.1 value, by
+  obtain ⟨value, same⟩ := classOf_surjective (observation.app first.obj) first.val
+  let atFirst : ClassSources first.val := ⟨value, by rw [← same]; rfl⟩
+  have secondClass : classOf (observation.app second.obj) (source.map step.hom value) = second.val :=
+    (classFace_map_class source target observation step.hom value).symm.trans
+      ((congrArg ((classFace source target observation).map step.hom) same).trans step.map_val)
+  let atSecond : ClassSources second.val := ⟨source.map step.hom value, by
     have predicates := congrArg Subtype.val secondClass
     rw [← predicates]
     rfl⟩
   have sourceInput :
-      memberAt (observation.app first.1) (fun candidate => graphs ⟨first.1, candidate⟩)
-        (transport.invariant first.1) first.2
+      memberAt (observation.app first.obj) (fun candidate => graphs (source.elementsMk first.obj candidate))
+        (transport.invariant first.obj) first.val
         (contextualMemberEquiv source target observation graphs first
           (contextualTermModel source target observation graphs transport term compatible first)) atFirst =
-      term ⟨first.1, value⟩ :=
+      term (source.elementsMk first.obj value) :=
     El.ext HSet.propositional ((memberAt_value _ _ _ _ _ _).trans
       ((congrArg (fun member => member.1)
         (contextualTermModel_value source target observation graphs transport term compatible first)).trans
         (decodedContextualTerm_value_at source target observation graphs transport term compatible first atFirst)))
   exact (contextualMemberMap_value source target observation graphs transport step _ atFirst).trans
-    ((congrArg (fun member => (transport.map step.1 value member).1) sourceInput).trans
-      ((compatible.2 step.1 value).trans
+    ((congrArg (fun member => (transport.map step.hom value member).1) sourceInput).trans
+      ((compatible.2 step.hom value).trans
         ((decodedContextualTerm_value_at source target observation graphs transport term compatible second atSecond).symm.trans
           (congrArg (fun member => member.1)
             (contextualTermModel_value source target observation graphs transport term compatible second)).symm)))
@@ -528,12 +531,12 @@ theorem pull_descendContextualSection (term : RawSection source graphs)
   funext point
   apply El.ext HSet.propositional
   let observedPoint : (classFace source target observation).Elements :=
-    ⟨point.1, classOf (observation.app point.1) point.2⟩
+    (classFace source target observation).elementsMk point.obj (classOf (observation.app point.obj) point.val)
   exact (pullContextualSection_value source target observation graphs transport _ point).trans
     ((congrArg (fun member => member.1)
       (contextualTermModel_value source target observation graphs transport term compatible observedPoint)).trans
       (decodedContextualTerm_value_at source target observation graphs transport term compatible
-        ⟨point.1, classOf (observation.app point.1) point.2⟩ ⟨point.2, rfl⟩))
+        observedPoint ⟨point.val, rfl⟩))
 
 theorem descend_pullContextualSection
     (term : (observedDisplayed source target observation graphs transport).sections) :
@@ -544,18 +547,17 @@ theorem descend_pullContextualSection
   funext point
   apply (contextualMemberEquiv source target observation graphs point).injective
   apply El.ext HSet.propositional
-  obtain ⟨value, same⟩ := classOf_surjective (observation.app point.1) point.2
-  let atPoint : ClassSources point.2 := ⟨value, by rw [← same]; rfl⟩
+  obtain ⟨value, same⟩ := classOf_surjective (observation.app point.obj) point.val
+  let atPoint : ClassSources point.val := ⟨value, by rw [← same]; rfl⟩
   have observationPoint :
-      (⟨point.1, classOf (observation.app point.1) value⟩ :
-        (classFace source target observation).Elements) = point := by
-    exact Sigma.ext rfl (heq_of_eq same)
+      ((classFace source target observation).elementsMk point.obj (classOf (observation.app point.obj) value)) = point :=
+    congrArg ((classFace source target observation).elementsMk point.obj) same
   exact (congrArg (fun member => member.1)
     (contextualTermModel_value source target observation graphs transport
       (pullContextualSection source target observation graphs transport term)
       (pullContextualSection_compatible source target observation graphs transport term) point)).trans
     ((decodedContextualTerm_value_at source target observation graphs transport _ _ point atPoint).trans
-      ((pullContextualSection_value source target observation graphs transport term ⟨point.1, value⟩).trans
+      ((pullContextualSection_value source target observation graphs transport term (source.elementsMk point.obj value)).trans
         (congrArg (fun point => (contextualMemberEquiv source target observation graphs point (term.val point)).1)
           observationPoint)))
 
@@ -573,10 +575,10 @@ def contextualSectionEquiv :
 /-- Explicit source substitution on observation classes, with no selection
 helper from the functor-category infrastructure. -/
 def classElements : source.Elements ⥤ (classFace source target observation).Elements where
-  obj point := ⟨point.1, classOf (observation.app point.1) point.2⟩
-  map {first second} step := ⟨step.1,
-    (classFace_map_class source target observation step.1 first.2).trans
-      (congrArg (classOf (observation.app second.1)) step.2)⟩
+  obj point := (classFace source target observation).elementsMk point.obj (classOf (observation.app point.obj) point.val)
+  map {first second} step := Functor.Elements.homMk step.hom
+    ((classFace_map_class source target observation step.hom first.val).trans
+      (congrArg (classOf (observation.app second.obj)) step.map_val))
   map_id _ := rfl
   map_comp _ _ := rfl
 
@@ -592,8 +594,8 @@ def sourceFibreEquiv (point : source.Elements) :
       (observedDisplayed source target observation graphs transport).obj
         ((classElements source target observation).obj point) :=
   (sourceMaterialMemberEquiv source graphs point).trans
-    (((familyFactorization (observation.app point.1) (fun value => graphs ⟨point.1, value⟩)
-      (transport.invariant point.1)).identify point.2).trans
+    (((familyFactorization (observation.app point.obj) (fun value => graphs (source.elementsMk point.obj value))
+      (transport.invariant point.obj)).identify point.val).trans
         (contextualMemberEquiv source target observation graphs
           ((classElements source target observation).obj point)).symm)
 
@@ -606,8 +608,8 @@ theorem sourceFibreEquiv_value (point : source.Elements) (member : PowerMemberCl
     ((classElements source target observation).obj point))
     ((contextualMemberEquiv source target observation graphs
       ((classElements source target observation).obj point)).symm
-      ((familyFactorization (observation.app point.1) (fun value => graphs ⟨point.1, value⟩)
-        (transport.invariant point.1)).identify point.2
+      ((familyFactorization (observation.app point.obj) (fun value => graphs (source.elementsMk point.obj value))
+        (transport.invariant point.obj)).identify point.val
         (sourceMaterialMemberEquiv source graphs point member)))).1 = _
   exact (congrArg (fun result => result.1)
     ((contextualMemberEquiv source target observation graphs
@@ -693,13 +695,13 @@ theorem nativeSourceDisplayed_map_value {first second : source.Elements} (step :
     (member : PowerMemberClass (graphs first)) :
     (sourceMaterialMemberEquiv source graphs second
       ((nativeSourceDisplayed source target observation graphs transport).map step member)).1 =
-      (transport.map step.1 first.2 (sourceMaterialMemberEquiv source graphs first member)).1 := by
+      (transport.map step.hom first.val (sourceMaterialMemberEquiv source graphs first member)).1 := by
   have input :
-      memberAt (observation.app first.1) (fun value => graphs ⟨first.1, value⟩)
-        (transport.invariant first.1) (classOf (observation.app first.1) first.2)
+      memberAt (observation.app first.obj) (fun value => graphs (source.elementsMk first.obj value))
+        (transport.invariant first.obj) (classOf (observation.app first.obj) first.val)
         (contextualMemberEquiv source target observation graphs
           ((classElements source target observation).obj first)
-          (sourceFibreEquiv source target observation graphs transport first member)) ⟨first.2, rfl⟩ =
+          (sourceFibreEquiv source target observation graphs transport first member)) ⟨first.val, rfl⟩ =
       sourceMaterialMemberEquiv source graphs first member :=
     El.ext HSet.propositional ((memberAt_value _ _ _ _ _ _).trans
       (sourceFibreEquiv_value source target observation graphs transport first member))
@@ -710,18 +712,18 @@ theorem nativeSourceDisplayed_map_value {first second : source.Elements} (step :
         ((nativeToObservedReindex source target observation graphs transport).naturality step))).trans
       ((contextualMemberMap_value source target observation graphs transport
         ((classElements source target observation).map step)
-        (sourceFibreEquiv source target observation graphs transport first member) ⟨first.2, rfl⟩).trans
-          (congrArg (fun candidate => (transport.map step.1 first.2 candidate).1) input)))
+        (sourceFibreEquiv source target observation graphs transport first member) ⟨first.val, rfl⟩).trans
+          (congrArg (fun candidate => (transport.map step.hom first.val candidate).1) input)))
 
 private theorem observedMap_heq
     {first second other : (classFace source target observation).Elements}
     (same : second = other) (left : first ⟶ second) (right : first ⟶ other)
-    (sameArrow : HEq left.1 right.1)
+    (sameArrow : HEq left.hom right.hom)
     (member : (observedDisplayed source target observation graphs transport).obj first) :
     HEq ((observedDisplayed source target observation graphs transport).map left member)
       ((observedDisplayed source target observation graphs transport).map right member) := by
   cases same
-  have arrows : left = right := Subtype.ext (eq_of_heq sameArrow)
+  have arrows : left = right := Functor.Elements.hom_ext (eq_of_heq sameArrow)
   cases arrows
   rfl
 
@@ -732,23 +734,24 @@ def comprehensionReadout : NatTrans
     (totalSpace (observedDisplayed source target observation graphs transport)) where
   app X := TypeCat.ofHom (fun receipt =>
     ⟨classOf (observation.app X) receipt.1,
-      sourceFibreEquiv source target observation graphs transport ⟨X, receipt.1⟩ receipt.2⟩)
+      sourceFibreEquiv source target observation graphs transport (source.elementsMk X receipt.1) receipt.2⟩)
   naturality X Y step := by
     apply ConcreteCategory.hom_ext
     rintro ⟨value, member⟩
-    let sourceArrow := CategoryOfElements.homMk (F := source)
-      (source.elementsMk X value) (source.elementsMk Y (source.map step value)) step rfl
-    let first : (classFace source target observation).Elements := ⟨X, classOf (observation.app X) value⟩
+    let sourceArrow := Functor.Elements.homMk (F := source) (x := (source.elementsMk X value)) (y := (source.elementsMk Y (source.map step value))) step rfl
+    let first : (classFace source target observation).Elements :=
+      (classFace source target observation).elementsMk X (classOf (observation.app X) value)
     let afterMap : (classFace source target observation).Elements :=
-      ⟨Y, (classFace source target observation).map step first.2⟩
+      (classFace source target observation).elementsMk Y ((classFace source target observation).map step first.val)
     let afterObserve : (classFace source target observation).Elements :=
-      ⟨Y, classOf (observation.app Y) (source.map step value)⟩
+      (classFace source target observation).elementsMk Y (classOf (observation.app Y) (source.map step value))
     have same : afterMap = afterObserve :=
-      Sigma.ext rfl (heq_of_eq (classFace_map_class source target observation step value))
+      congrArg ((classFace source target observation).elementsMk Y)
+        (classFace_map_class source target observation step value)
     have transformed := observedMap_heq source target observation graphs transport same
-      (CategoryOfElements.homMk _ _ step rfl)
+      (Functor.Elements.homMk step rfl)
       ((classElements source target observation).map sourceArrow)
-      (heq_of_eq rfl) (sourceFibreEquiv source target observation graphs transport ⟨X, value⟩ member)
+      (heq_of_eq rfl) (sourceFibreEquiv source target observation graphs transport (source.elementsMk X value) member)
     have natural := congrArg (fun map => map member)
       ((nativeToObservedReindex source target observation graphs transport).naturality sourceArrow)
     exact Sigma.ext (classFace_map_class source target observation step value).symm
@@ -762,19 +765,19 @@ theorem comprehensionReadout_projection (X : Cᵒᵖ)
 theorem comprehensionReadout_member_value (X : Cᵒᵖ)
     (receipt : TotalAt (nativeSourceDisplayed source target observation graphs transport) X) :
     (contextualMemberEquiv source target observation graphs
-      ⟨X, classOf (observation.app X) receipt.1⟩
+      ((classFace source target observation).elementsMk X (classOf (observation.app X) receipt.1))
       ((comprehensionReadout source target observation graphs transport).app X receipt).2).1 =
-      (sourceMaterialMemberEquiv source graphs ⟨X, receipt.1⟩ receipt.2).1 :=
-  sourceFibreEquiv_value source target observation graphs transport ⟨X, receipt.1⟩ receipt.2
+      (sourceMaterialMemberEquiv source graphs (source.elementsMk X receipt.1) receipt.2).1 :=
+  sourceFibreEquiv_value source target observation graphs transport (source.elementsMk X receipt.1) receipt.2
 
 theorem comprehensionReadout_eq_iff (X : Cᵒᵖ)
     (left right : TotalAt (nativeSourceDisplayed source target observation graphs transport) X) :
     (comprehensionReadout source target observation graphs transport).app X left =
         (comprehensionReadout source target observation graphs transport).app X right ↔
       observation.app X left.1 = observation.app X right.1 ∧
-        (sourceMaterialMemberEquiv source graphs ⟨X, left.1⟩ left.2).1 =
-          (sourceMaterialMemberEquiv source graphs ⟨X, right.1⟩ right.2).1 := by
-  let decode := observedComprehensionEquiv (observation.app X) (fun value => graphs ⟨X, value⟩)
+        (sourceMaterialMemberEquiv source graphs (source.elementsMk X left.1) left.2).1 =
+          (sourceMaterialMemberEquiv source graphs (source.elementsMk X right.1) right.2).1 := by
+  let decode := observedComprehensionEquiv (observation.app X) (fun value => graphs (source.elementsMk X value))
   have injective :
       decode ((comprehensionReadout source target observation graphs transport).app X left) =
         decode ((comprehensionReadout source target observation graphs transport).app X right) ↔
@@ -782,11 +785,13 @@ theorem comprehensionReadout_eq_iff (X : Cᵒᵖ)
         (comprehensionReadout source target observation graphs transport).app X right :=
     decode.injective.eq_iff
   refine injective.symm.trans ?_
-  refine (totalElPair_eq_iff (decodedFamily (fun value => graphs ⟨X, value⟩)) _ _).trans ?_
+  refine (totalElPair_eq_iff (decodedFamily (fun value => graphs (source.elementsMk X value))) _ _).trans ?_
   change classOf (observation.app X) left.1 = classOf (observation.app X) right.1 ∧
-    (contextualMemberEquiv source target observation graphs ⟨X, classOf (observation.app X) left.1⟩
+    (contextualMemberEquiv source target observation graphs
+      ((classFace source target observation).elementsMk X (classOf (observation.app X) left.1))
       ((comprehensionReadout source target observation graphs transport).app X left).2).1 =
-    (contextualMemberEquiv source target observation graphs ⟨X, classOf (observation.app X) right.1⟩
+    (contextualMemberEquiv source target observation graphs
+      ((classFace source target observation).elementsMk X (classOf (observation.app X) right.1))
       ((comprehensionReadout source target observation graphs transport).app X right).2).1 ↔ _
   rw [classOf_eq_iff, comprehensionReadout_member_value, comprehensionReadout_member_value]
 
@@ -928,19 +933,19 @@ def growingTransport : MaterialTransport growingSource growingTarget growingObse
     exact same
 
 theorem growing_empty :
-    decodedFamily (fun value => growingGraphs ⟨world 0, value⟩)
+    decodedFamily (fun value => growingGraphs (growingSource.elementsMk (world 0) value))
       (classOf (growingObservation.app (world 0)) (stageValue 0 0 (by omega) true)) = ∅ := by
   exact (family_beta _ _ (growingTransport.invariant _) _).trans HSet.mk_empty
 
 theorem growing_cyclic :
-    decodedFamily (fun value => growingGraphs ⟨world 1, value⟩)
+    decodedFamily (fun value => growingGraphs (growingSource.elementsMk (world 1) value))
       (classOf (growingObservation.app (world 1)) (stageValue 1 1 (by omega) false)) = HSet.quineAtom := by
   exact (family_beta _ _ (growingTransport.invariant _) _).trans HSet.mk_loop
 
 theorem growing_family_nonconstant :
-    decodedFamily (fun value => growingGraphs ⟨world 0, value⟩)
+    decodedFamily (fun value => growingGraphs (growingSource.elementsMk (world 0) value))
         (classOf (growingObservation.app (world 0)) (stageValue 0 0 (by omega) true)) ≠
-      decodedFamily (fun value => growingGraphs ⟨world 1, value⟩)
+      decodedFamily (fun value => growingGraphs (growingSource.elementsMk (world 1) value))
         (classOf (growingObservation.app (world 1)) (stageValue 1 1 (by omega) false)) := by
   rw [growing_empty, growing_cyclic]
   exact HSet.empty_ne_quineAtom
@@ -971,8 +976,8 @@ def tagTerm (point : growingSource.Elements) : El (· ∈ ·) (HSet.mk (alternat
 
 theorem tagTerm_natural {first second : Stagesᵒᵖ} (step : first ⟶ second)
     (value : growingSource.obj first) :
-    (alternativeTransport.map step value (tagTerm ⟨first, value⟩)).1 =
-      (tagTerm ⟨second, growingSource.map step value⟩).1 := rfl
+    (alternativeTransport.map step value (tagTerm (growingSource.elementsMk first value))).1 =
+      (tagTerm (growingSource.elementsMk second (growingSource.map step value))).1 := rfl
 
 theorem tagTerm_not_contextually_compatible :
     ¬ ContextualCompatible growingSource growingTarget growingObservation alternativeGraphs
@@ -980,9 +985,9 @@ theorem tagTerm_not_contextually_compatible :
   intro compatible
   have same := compatible.1 (world 0)
     (left := stageValue 0 0 (by omega) true) (right := stageValue 0 0 (by omega) false) rfl
-  have trueValue : (tagTerm ⟨world 0, stageValue 0 0 (by omega) true⟩).1 = ({∅} : HSet) :=
+  have trueValue : (tagTerm (growingSource.elementsMk (world 0) (stageValue 0 0 (by omega) true))).1 = ({∅} : HSet) :=
     (picture_eq_mk _).symm.trans picture_oneChild_empty
-  have falseValue : (tagTerm ⟨world 0, stageValue 0 0 (by omega) false⟩).1 = (∅ : HSet) := HSet.mk_empty
+  have falseValue : (tagTerm (growingSource.elementsMk (world 0) (stageValue 0 0 (by omega) false))).1 = (∅ : HSet) := HSet.mk_empty
   exact HSet.empty_ne_singleton_empty (falseValue.symm.trans (same.symm.trans trueValue))
 
 def emptyTerm (point : growingSource.Elements) : El (· ∈ ·) (HSet.mk (alternativeGraphs point)) :=

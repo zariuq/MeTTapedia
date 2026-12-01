@@ -78,7 +78,7 @@ its actual ordered arguments, with no proposition-symbol interpretation. -/
 theorem typing_inhabited_iff (vertex : Vertex D) (carrier : D.Carrier) (world : Wᵒᵖ)
     (code : (CubePresheafCode.presheaf operational carrier).obj world) (kind : HSort) :
     Nonempty ((typingMeaning operational vertex carrier).decoded.obj
-      ⟨world, (pairNameInverse operational carrier).app world (code, .sort kind)⟩) ↔
+      { obj := world, val := (pairNameInverse operational carrier).app world (code, .sort kind) }) ↔
     Nonempty (CubeEnrichment.Kinded vertex code kind) :=
   CubePresheafCode.fibre_inhabited_iff operational vertex carrier world code kind
 
@@ -89,10 +89,10 @@ def codeSection {P : Wᵒᵖ ⥤ Type u} (carrier : D.Carrier)
   val point := name.app point.1 point.2
   property := by
     intro first second arrow
-    change (CubePresheafCode.presheaf operational carrier).map arrow.val
+    change (CubePresheafCode.presheaf operational carrier).map arrow.hom
       (name.app first.1 first.2) = name.app second.1 second.2
-    rw [← name.naturality_apply arrow.val first.2]
-    exact congrArg (name.app second.1) arrow.property
+    rw [← name.naturality_apply arrow.hom first.2]
+    exact congrArg (name.app second.1) arrow.map_val
 
 def sortName (carrier : D.Carrier) (kind : HSort) {P : Wᵒᵖ ⥤ Type u} :
     P ⟶ CubePresheafCode.presheaf operational carrier where
@@ -111,7 +111,7 @@ code kind merely because both occur in the same enriched carrier. -/
 theorem injected_untyped (vertex : Vertex D) (carrier : D.Carrier) (world : Wᵒᵖ)
     (value : (operational carrier).obj world) (kind : HSort) :
     ¬ Nonempty ((typingMeaning operational vertex carrier).decoded.obj
-      ⟨world, (pairNameInverse operational carrier).app world (.operational value, .sort kind)⟩) := by
+      { obj := world, val := (pairNameInverse operational carrier).app world (.operational value, .sort kind) }) := by
   rw [typing_inhabited_iff]
   exact CubeEnrichment.no_operational_kind (operational := fun carrier => (operational carrier).obj world) vertex value kind
 

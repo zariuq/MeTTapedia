@@ -63,7 +63,7 @@ def rootNative (point : base.Elements) (tree : WAt domain body point) : domain.o
   rootLabel domain body (w domain body) point (destructorValue domain body point tree)
 
 def childNative (point : base.Elements) (tree : WAt domain body point)
-    (branch : body.obj ⟨point, rootNative domain body point tree⟩) : WAt domain body point :=
+    (branch : body.obj { obj := point, val := rootNative domain body point tree }) : WAt domain body point :=
   evaluate domain body (w domain body) point (destructorValue domain body point tree) branch
 
 theorem native_label_raw (point : base.Elements) (tree : WAt domain body point) :
@@ -74,7 +74,7 @@ theorem native_label_raw (point : base.Elements) (tree : WAt domain body point) 
   | sup label children => exact rootLabel_heq domain body (w domain body) point _
 
 def nativePosition (point : base.Elements) (tree : WAt domain body point)
-    (branch : body.obj ⟨point, rootNative domain body point tree⟩) :
+    (branch : body.obj { obj := point, val := rootNative domain body point tree }) :
     ContextualWTypes.Position (futureDomain domain point) (futureBody domain body point)
       (Raw.label (futureDomain domain point) (futureBody domain body point) tree.val) (𝟙 (root point.1)) := by
   rcases tree with ⟨tree, natural⟩
@@ -84,14 +84,14 @@ def nativePosition (point : base.Elements) (tree : WAt domain body point)
       (destructorValue domain body point ⟨.sup label children, natural⟩) branch
 
 theorem nativePosition_heq (point : base.Elements) (tree : WAt domain body point)
-    (branch : body.obj ⟨point, rootNative domain body point tree⟩) :
+    (branch : body.obj { obj := point, val := rootNative domain body point tree }) :
     HEq (nativePosition domain body point tree branch) branch := by
   rcases tree with ⟨tree, natural⟩
   cases tree with
   | sup label children => exact rootPosition_heq domain body (w domain body) point _ branch
 
 theorem native_child_raw (point : base.Elements) (tree : WAt domain body point)
-    (branch : body.obj ⟨point, rootNative domain body point tree⟩) :
+    (branch : body.obj { obj := point, val := rootNative domain body point tree }) :
     HEq (childNative domain body point tree branch).val
       (Raw.child (futureDomain domain point) (futureBody domain body point) tree.val
         (nativePosition domain body point tree branch)) := by
@@ -179,10 +179,11 @@ theorem lifted_child (point : (ContextualFutureSiteLift.base base).Elements)
 
 theorem child_inverse (point : (ContextualFutureSiteLift.base base).Elements)
     (tree : WAt domain body (downPoint point))
-    (branch : body.obj ⟨downPoint point, rootNative domain body (downPoint point) tree⟩)
-    (raisedBranch : (raisedBody domain body).obj ⟨point,
-      rootNative (raisedDomain domain) (raisedBody domain body) point
-        ((ContextualFutureSiteWCones.equiv domain body point).symm tree)⟩)
+    (branch : body.obj { obj := downPoint point, val := rootNative domain body (downPoint point) tree })
+    (raisedBranch : (raisedBody domain body).obj {
+      obj := point
+      val := rootNative (raisedDomain domain) (raisedBody domain body) point
+        ((ContextualFutureSiteWCones.equiv domain body point).symm tree) })
     (positions : HEq raisedBranch (ULift.up branch : ULift.{u+1,u} _)) :
     childNative (raisedDomain domain) (raisedBody domain body) point
       ((ContextualFutureSiteWCones.equiv domain body point).symm tree) raisedBranch =

@@ -32,7 +32,7 @@ theorem section_at {Γ Δ : Context rules} {type : TypeOver Γ}
     (term : Term Γ type) (σ : Hom Δ Γ) :
     CwfYoneda.decodeTerm (asCwf rules) type σ
       ((termEquiv type term).val
-        ⟨Opposite.op (CwfYoneda.context (asCwf rules) Δ), σ⟩) = term.reindex σ :=
+        { obj := Opposite.op (CwfYoneda.context (asCwf rules) Δ), val := σ }) = term.reindex σ :=
   CwfYoneda.decode_encode (asCwf rules) type σ (term.reindex σ)
 
 /-- Forget retained code only at the existing, explicitly conversion-valued

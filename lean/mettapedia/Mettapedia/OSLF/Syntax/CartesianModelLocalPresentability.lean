@@ -1,4 +1,5 @@
 import Mettapedia.OSLF.Syntax.CartesianModelReflection
+import Mathlib.CategoryTheory.Functor.KanExtension.StrongGenerator
 import Mathlib.CategoryTheory.Presentable.Adjunction
 import Mathlib.CategoryTheory.Presentable.Type
 

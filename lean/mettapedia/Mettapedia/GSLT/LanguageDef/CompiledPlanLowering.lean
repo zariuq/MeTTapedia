@@ -1739,17 +1739,9 @@ theorem binary_typed_program_lowers_exactly :
       some { rules := [binaryAdmittedRule] } := by
   unfold lower?
   rw [compile_binary_typed_program]
-  have dense : denseVariables 2 [0, 1] = true := by decide
   have admitted :
       admit? binaryWireProgram = some { rules := [binaryAdmittedRule] } := by
-    simp [admit?, decodeRule?, decodeTerm?, decodeTerms?, slice?,
-      exactCover, ruleNamesUnique, Term.isApplication, DecodedTerm.leaf,
-      concatDecodedTerms, concatDecodedRules, ClaimRope.flatten,
-      ClaimRope.toListAcc, ClaimRope.ofList, decodedTerms, Terms.ofList,
-      maximumDepth, slotRange,
-      binaryWireProgram, binaryAdmittedRule, scalarNode,
-      Node.locallyValid, Rule.locallyValid, scalarNodeFieldsAreZero,
-      bytesNulFree, bytesNonempty, dense, List.range_succ]
+    decide
   have physical : binaryWireProgram.encodable? = true := by decide
   have meaning :
       binaryTypedProgram.toAdmitted =
@@ -1822,22 +1814,7 @@ theorem sparse_typed_program_rejected_by_physical_admission :
     (lower? [sparseTypedRule]).isSome = false := by
   unfold lower?
   rw [compile_sparse_typed_rule]
-  have denseReject : denseVariables 2 [1] = false :=
-    denseVariables_false_of_missing (slot := 0) (by decide) (by decide)
-  have ruleReject : decodeRule? sparseWireProgram sparseWireRule = none := by
-    simp [decodeRule?, decodeTerm?, decodeTerms?, slice?,
-      Term.isApplication, DecodedTerm.leaf, concatDecodedTerms,
-      ClaimRope.flatten, ClaimRope.toListAcc, ClaimRope.ofList, decodedTerms,
-      Terms.ofList, maximumDepth, slotRange, sparseWireProgram,
-      sparseWireRule, scalarNode, Node.locallyValid, Rule.locallyValid,
-      scalarNodeFieldsAreZero, bytesNulFree, bytesNonempty]
-    simp only [denseReject, ↓reduceIte]
-  have rejected : admit? sparseWireProgram = none := by
-    unfold admit?
-    rw [sparseWireProgram_rules]
-    simp only [List.mapM_cons, List.mapM_nil]
-    rw [ruleReject]
-    rfl
+  have rejected : admit? sparseWireProgram = none := by decide
   have physical : sparseWireProgram.encodable? = true := by decide
   simp [validate?, physical, rejected]
 

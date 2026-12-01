@@ -59,7 +59,7 @@ def readingComparison (point : (base original).Elements)
       (termValue (retained domain body) point ((forward domain body).app point term)) :=
   (ContextualGraphUniverseLiftPairs.orderedPairComparison
     (termValue domain ((elementsDown original).obj point) term.1.down)
-    (termValue body ⟨point.1.down, ⟨point.2.down, term.1.down⟩⟩ term.2.down)).symm
+    (termValue body { obj := point.1.down, val := ⟨point.2.down, term.1.down⟩ } term.2.down)).symm
 
 def carrierComparison (point : (base original).Elements) :
     Equal (ContextualGraphUniverseLift.value

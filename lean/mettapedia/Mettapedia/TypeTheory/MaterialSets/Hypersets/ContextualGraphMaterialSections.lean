@@ -83,23 +83,23 @@ theorem application_decode (function : (literal (pi domain body)).sections) (arg
 theorem native_application_value (function : (nativeProduct domain body).sections)
     (point : base.Elements) (argument : domain.native.obj point) :
     ((ContextualGraphFamilyProducts.nativeLambda domain.native body.native).symm function).val
-      ((flatten domain.native).obj ⟨point, argument⟩) =
+      ((flatten domain.native).obj { obj := point, val := argument }) =
         evaluated domain body point (function.val point) argument := by
   let indexedLambda := (ContextualAuthoredMaterialCwf.sectionHomEquiv (indexedBody domain.native body.native)).trans
     ((ContextualSmallFamilyNativeAdjunction.smallHomEquiv domain.native
       (indexedBody domain.native body.native) (ContextualAuthoredMaterialCwf.unitNative base.Elements)).trans
       (ContextualAuthoredMaterialCwf.sectionHomEquiv (nativeProduct domain body)).symm)
   have decoded := (bodySectionEquiv domain.native body.native).apply_symm_apply (indexedLambda.symm function)
-  exact congrArg (fun whole : (indexedBody domain.native body.native).sections => whole.val ⟨point, argument⟩) decoded
+  exact congrArg (fun whole : (indexedBody domain.native body.native).sections => whole.val { obj := point, val := argument }) decoded
 
 theorem native_lambda_evaluation (term : body.native.sections)
     (point : base.Elements) (argument : domain.native.obj point) :
     evaluated domain body point
         ((ContextualGraphFamilyProducts.nativeLambda domain.native body.native term).val point) argument =
-      term.val ((flatten domain.native).obj ⟨point, argument⟩) :=
+      term.val ((flatten domain.native).obj { obj := point, val := argument }) :=
   (native_application_value domain body
     (ContextualGraphFamilyProducts.nativeLambda domain.native body.native term) point argument).symm.trans
-      (congrArg (fun whole : body.native.sections => whole.val ((flatten domain.native).obj ⟨point, argument⟩))
+      (congrArg (fun whole : body.native.sections => whole.val ((flatten domain.native).obj { obj := point, val := argument }))
         ((ContextualGraphFamilyProducts.nativeLambda domain.native body.native).symm_apply_apply term))
 
 theorem application_value (function : (literal (pi domain body)).sections) (argument : (literal domain).sections)
@@ -112,7 +112,7 @@ theorem application_value (function : (literal (pi domain body)).sections) (argu
     (application_decode domain body function argument)
   exact (congrArg (termValue (substitutedBody domain body argument) point) decoded).trans
     (congrArg (termValue body ((flatten domain.native).obj
-      ⟨point, (sectionDecoder domain argument).val point⟩))
+      { obj := point, val := (sectionDecoder domain argument).val point }))
         (native_application_value domain body (sectionDecoder (pi domain body) function) point
           ((sectionDecoder domain argument).val point)))
 
@@ -171,7 +171,7 @@ def sumDecode (point : base.Elements) (element : Value D point.1)
     (membership : Member element ((carrier (sigma domain body)).app point.1 point.2)) :
     Σ term : (sigma domain body).native.obj point,
       Equal element (ContextualGraphOrderedPairs.orderedPair (termValue domain point term.1)
-        (termValue body ((flatten domain.native).obj ⟨point, term.1⟩) term.2)) :=
+        (termValue body ((flatten domain.native).obj { obj := point, val := term.1 }) term.2)) :=
   ContextualGraphFamilyBodyComparison.memberDecode (sigma domain body).native (sigma domain body).reading
     point element membership
 

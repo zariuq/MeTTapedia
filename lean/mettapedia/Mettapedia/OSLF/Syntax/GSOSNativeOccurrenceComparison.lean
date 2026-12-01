@@ -32,19 +32,19 @@ variable {presentation inventories worlds steps}
 variable {PremiseOrigins : Type u} {sort : S.Srt}
 variable {operator : S.Operator sort} {action : Actions sort} {world : Cᵒᵖ}
 
-private abbrev Packet (given : (NativeGuard.children worlds operator).obj world)
+private abbrev Packet («given» : (NativeGuard.children worlds operator).obj world)
     {rule : FiniteRule Actions operator} (address : PositiveAddress rule) :=
   {event : Event presentation.toLaw worlds steps PremiseOrigins
       (S.argument operator address.val.val.1) world //
-    event.source = given address.val.val.1 ∧ event.action = address.val.val.2}
+    event.source = «given» address.val.val.1 ∧ event.action = address.val.val.2}
 
 private noncomputable def mapPacket {future : Cᵒᵖ} (change : world ⟶ future)
-    {given : (NativeGuard.children worlds operator).obj world}
+    {«given» : (NativeGuard.children worlds operator).obj world}
     {rule : FiniteRule Actions operator} {address : PositiveAddress rule}
     (packet : Packet (presentation := presentation) (steps := steps) (PremiseOrigins := PremiseOrigins)
-      given address) :
+      «given» address) :
     Packet (presentation := presentation) (steps := steps) (PremiseOrigins := PremiseOrigins)
-      ((NativeGuard.children worlds operator).map change given) address :=
+      ((NativeGuard.children worlds operator).map change «given») address :=
   ⟨mapEvent presentation.toLaw worlds steps change packet.val,
     congrArg (S.rename (worlds.map change)) packet.property.1, packet.property.2⟩
 
@@ -201,12 +201,12 @@ the actual operational transition, independently at every position. -/
 noncomputable def realizeGuard (PremiseOrigins : Type u)
     {sort : S.Srt} (operator : S.Operator sort) (action : Actions sort)
     (origin : presentation.Origin sort operator action) (world : Cᵒᵖ)
-    (given : (NativeGuard.children worlds operator).obj world)
+    («given» : (NativeGuard.children worlds operator).obj world)
     (identifiers : (inventories sort operator action origin).Position → PremiseOrigins)
-    (holds : given ∈ (finiteGuard presentation.toLaw worlds steps SupportOrigin
+    (holds : «given» ∈ (finiteGuard presentation.toLaw worlds steps SupportOrigin
       (presentation.rule sort operator action origin)).obj world) :
     OccurrenceFiring presentation inventories worlds steps PremiseOrigins world operator action := by
-  have matching := (finiteGuard_iff_matches presentation.toLaw worlds steps _ world given).mp holds
+  have matching := (finiteGuard_iff_matches presentation.toLaw worlds steps _ world «given»).mp holds
   let positive : ∀ position : (inventories sort operator action origin).Position,
       Event presentation.toLaw worlds steps PremiseOrigins
         (S.argument operator ((inventories sort operator action origin).address position).val.val.1) world :=
@@ -214,15 +214,15 @@ noncomputable def realizeGuard (PremiseOrigins : Type u)
       let address := (inventories sort operator action origin).address position
       let available := (matching address.val.val address.val.property).trans address.property
       let input := Operational.coalgebra presentation.toLaw (steps.app world) PUnit.unit _
-        (given address.val.val.1) address.val.val.2
+        («given» address.val.val.1) address.val.val.2
       { origin := identifiers position
-        source := given address.val.val.1
+        source := «given» address.val.val.1
         action := address.val.val.2
         target := input.get available
         valid := (Option.some_get available).symm }
-  refine ⟨origin, given, positive, fun _ => rfl, fun _ => rfl, ?_⟩
+  refine ⟨origin, «given», positive, fun _ => rfl, fun _ => rfl, ?_⟩
   intro address
-  exact (premise_iff_guard presentation.toLaw worlds steps operator address.val.val false world given).mpr
+  exact (premise_iff_guard presentation.toLaw worlds steps operator address.val.val false world «given»).mpr
     ((matching address.val.val address.val.property).trans address.property)
 
 theorem realizeGuard_positive_origin (PremiseOrigins : Type u)
@@ -280,21 +280,21 @@ alongside the dependent witness at its exact operational target. -/
 noncomputable def certificate
     (firing : OccurrenceFiring presentation inventories worlds steps PremiseOrigins world operator action)
     (A : DisplayedFamily (terms worlds sort))
-    (evidence : A.obj ⟨world, (firing.conclusion consistent).target⟩) :=
+    (evidence : A.obj { obj := world, val := (firing.conclusion consistent).target }) :=
   (occurrenceSpan presentation inventories worlds steps consistent PremiseOrigins operator action).introduce
     A world firing evidence
 
 theorem certificate_firing
     (firing : OccurrenceFiring presentation inventories worlds steps PremiseOrigins world operator action)
     (A : DisplayedFamily (terms worlds sort))
-    (evidence : A.obj ⟨world, (firing.conclusion consistent).target⟩) :
+    (evidence : A.obj { obj := world, val := (firing.conclusion consistent).target }) :
     ((occurrenceSpan presentation inventories worlds steps consistent PremiseOrigins operator action).eventReadout A).app
       world ⟨(firing.conclusion consistent).source, firing.certificate consistent A evidence⟩ = firing := rfl
 
 theorem certificate_result
     (firing : OccurrenceFiring presentation inventories worlds steps PremiseOrigins world operator action)
     (A : DisplayedFamily (terms worlds sort))
-    (evidence : A.obj ⟨world, (firing.conclusion consistent).target⟩) :
+    (evidence : A.obj { obj := world, val := (firing.conclusion consistent).target }) :
     ((occurrenceSpan presentation inventories worlds steps consistent PremiseOrigins operator action).resultReadout A).app
       world ⟨(firing.conclusion consistent).source, firing.certificate consistent A evidence⟩ =
         ⟨(firing.conclusion consistent).target, evidence⟩ := rfl
@@ -304,7 +304,7 @@ rather than merely a chosen edge at each normalized address. -/
 theorem certificate_firing_natural {future : Cᵒᵖ} (change : world ⟶ future)
     (firing : OccurrenceFiring presentation inventories worlds steps PremiseOrigins world operator action)
     (A : DisplayedFamily (terms worlds sort))
-    (evidence : A.obj ⟨world, (firing.conclusion consistent).target⟩) :
+    (evidence : A.obj { obj := world, val := (firing.conclusion consistent).target }) :
     ((occurrenceSpan presentation inventories worlds steps consistent PremiseOrigins operator action).eventReadout A).app
       future ((totalSpace ((occurrenceSpan presentation inventories worlds steps consistent
         PremiseOrigins operator action).certificates A)).map change
@@ -318,7 +318,7 @@ theorem certificate_firing_natural {future : Cᵒᵖ} (change : world ⟶ future
 theorem certificate_result_natural {future : Cᵒᵖ} (change : world ⟶ future)
     (firing : OccurrenceFiring presentation inventories worlds steps PremiseOrigins world operator action)
     (A : DisplayedFamily (terms worlds sort))
-    (evidence : A.obj ⟨world, (firing.conclusion consistent).target⟩) :
+    (evidence : A.obj { obj := world, val := (firing.conclusion consistent).target }) :
     ((occurrenceSpan presentation inventories worlds steps consistent PremiseOrigins operator action).resultReadout A).app
       future ((totalSpace ((occurrenceSpan presentation inventories worlds steps consistent
         PremiseOrigins operator action).certificates A)).map change

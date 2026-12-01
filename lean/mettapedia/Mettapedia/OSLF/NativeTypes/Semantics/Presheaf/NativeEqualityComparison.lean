@@ -24,21 +24,19 @@ variable {C : Type u} [Category.{u} C] {P : Cᵒᵖ ⥤ Type u}
 variable {S : Symbols.{v}} {n : Nat}
 
 def diagonal (A : NativeType P) (first second : A.decoded.sections) : Subfunctor P where
-  obj world := {parameter | first.val ⟨world, parameter⟩ = second.val ⟨world, parameter⟩}
+  obj world := {parameter | first.val { obj := world, val := parameter } = second.val { obj := world, val := parameter }}
   map := by
     intro world future arrow parameter held
-    let lifted := CategoryOfElements.homMk (F := P) ⟨world, parameter⟩
-      ⟨future, P.map arrow parameter⟩ arrow rfl
+    let lifted := Functor.Elements.homMk (F := P) (x := { obj := world, val := parameter }) (y := { obj := future, val := P.map arrow parameter }) arrow rfl
     exact (first.property lifted).symm.trans
       ((congrArg (A.decoded.map lifted) held).trans (second.property lifted))
 
 def singleton (A : NativeType P) (value : A.decoded.sections) :
     Subfunctor (totalSpace A.decoded) where
-  obj world := {parameter | parameter.2 = value.val ⟨world, parameter.1⟩}
+  obj world := {parameter | parameter.2 = value.val { obj := world, val := parameter.1 }}
   map := by
     intro world future arrow parameter held
-    let lifted := CategoryOfElements.homMk (F := P) ⟨world, parameter.1⟩
-      ⟨future, P.map arrow parameter.1⟩ arrow rfl
+    let lifted := Functor.Elements.homMk (F := P) (x := { obj := world, val := parameter.1 }) (y := { obj := future, val := P.map arrow parameter.1 }) arrow rfl
     exact (congrArg (A.decoded.map lifted) held).trans (value.property lifted)
 
 noncomputable def leibniz (A : NativeType P) (first second : A.decoded.sections) :
@@ -48,25 +46,25 @@ noncomputable def leibniz (A : NativeType P) (first second : A.decoded.sections)
 
 theorem application_same_at (A : NativeType P) (function : (predicate A).decoded.sections)
     (first second : A.decoded.sections) (world : Cᵒᵖ) (parameter : P.obj world)
-    (same : first.val ⟨world, parameter⟩ = second.val ⟨world, parameter⟩) :
+    (same : first.val { obj := world, val := parameter } = second.val { obj := world, val := parameter }) :
     parameter ∈ (nativeHolds (FixedPointSyntax.applicationValue A function first)).obj world ↔
       parameter ∈ (nativeHolds (FixedPointSyntax.applicationValue A function second)).obj world := by
   rw [FixedPointSyntax.applicationValue_holds, FixedPointSyntax.applicationValue_holds]
   let meaning := nativeHolds ((functionEquiv A (nativeOmega (totalSpace A.decoded))).symm function)
-  change (⟨parameter, first.val ⟨world, parameter⟩⟩ : (totalSpace A.decoded).obj world) ∈ meaning.obj world ↔
-    (⟨parameter, second.val ⟨world, parameter⟩⟩ : (totalSpace A.decoded).obj world) ∈ meaning.obj world
+  change (⟨parameter, first.val { obj := world, val := parameter }⟩ : (totalSpace A.decoded).obj world) ∈ meaning.obj world ↔
+    (⟨parameter, second.val { obj := world, val := parameter }⟩ : (totalSpace A.decoded).obj world) ∈ meaning.obj world
   rw [same]
 
 theorem tested_same_at (A : NativeType P) (first second : A.decoded.sections)
     (world : Cᵒᵖ) (parameter : (totalSpace (predicate A).decoded).obj world)
-    (same : first.val ⟨world, parameter.1⟩ = second.val ⟨world, parameter.1⟩) :
+    (same : first.val { obj := world, val := parameter.1 } = second.val { obj := world, val := parameter.1 }) :
     parameter ∈ (testedMembership A first).obj world ↔
       parameter ∈ (testedMembership A second).obj world := by
   apply application_same_at
   have before := substituteTerm_value A first (totalProjection (predicate A).decoded)
-    (show (totalSpace (predicate A).decoded).Elements from ⟨world, parameter⟩)
+    (show (totalSpace (predicate A).decoded).Elements from { obj := world, val := parameter })
   have after := substituteTerm_value A second (totalProjection (predicate A).decoded)
-    (show (totalSpace (predicate A).decoded).Elements from ⟨world, parameter⟩)
+    (show (totalSpace (predicate A).decoded).Elements from { obj := world, val := parameter })
   exact eq_of_heq (before.trans ((heq_of_eq same).trans after.symm))
 
 theorem diagonal_le_leibniz (A : NativeType P) (first second : A.decoded.sections) :
@@ -88,7 +86,7 @@ theorem diagonal_le_leibniz (A : NativeType P) (first second : A.decoded.section
 theorem singleton_self (A : NativeType P) (first : A.decoded.sections) :
     (singleton A first).preimage (sectionLift A.decoded first) = ⊤ := by
   ext world parameter
-  change first.val ⟨world, parameter⟩ = first.val ⟨world, parameter⟩ ↔ True
+  change first.val { obj := world, val := parameter } = first.val { obj := world, val := parameter } ↔ True
   simp
 
 theorem singleton_other (A : NativeType P) (first second : A.decoded.sections) :

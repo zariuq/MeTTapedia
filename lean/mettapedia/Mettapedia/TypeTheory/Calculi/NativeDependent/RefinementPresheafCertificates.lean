@@ -58,8 +58,6 @@ namespace Interpretation
 
 variable (interpretation : Interpretation D context term type P)
 
-local instance semanticCategory : Category.{u} interpretation.semanticContext.1.Elements :=
-  categoryOfElements (interpretation.semanticContext.1 : Face.{u, u, u} C)
 
 abbrev Tree := Refinement.Derivation D (.term context term type)
 

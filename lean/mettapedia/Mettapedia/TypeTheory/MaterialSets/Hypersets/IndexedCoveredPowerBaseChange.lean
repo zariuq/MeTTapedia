@@ -42,11 +42,11 @@ theorem projected_support (point : D)
       (imagePower (argumentProjection operation change) point entry.val.2) := by
   intro argument available
   obtain ⟨pair, same, admitted⟩ := available
-  have parameter := entry.property ⟨argument.1, pair⟩ admitted
-  change pair.val.2 = F.map argument.1.2 entry.val.1 at parameter
-  change pair.val.1 = argument.2 at same
+  have parameter := entry.property { obj := argument.obj, val := pair } admitted
+  change pair.val.2 = F.map argument.obj.2 entry.val.1 at parameter
+  change pair.val.1 = argument.val at same
   rw [← same, pair.property, parameter]
-  exact (change.naturality argument.1.2 entry.val.1).symm
+  exact (change.naturality argument.obj.2 entry.val.1).symm
 
 def forward : NaturalHom (indexedFamily operation change) (baseFamily operation change) where
   app point entry :=
@@ -63,19 +63,19 @@ def forward : NaturalHom (indexedFamily operation change) (baseFamily operation 
 
 def liftPredicate (point : D) (parameter : F.obj point) (predicate : Power A point) :
     Predicate (argumentFamily operation change) point where
-  holds argument := predicate.val.holds ⟨argument.1, argument.2.val.1⟩ ∧
-    argument.2.val.2 = F.map argument.1.2 parameter
+  holds argument := predicate.val.holds { obj := argument.obj, val := argument.val.val.1 } ∧
+    argument.val.val.2 = F.map argument.obj.2 parameter
   closed {first second} move available := by
     refine ⟨predicate.val.closed
       ((futureArguments (argumentProjection operation change) point).map move) available.1, ?_⟩
     have parameterEq := congrArg
-      (fun pair : (argumentFamily operation change).obj second.1.1 => pair.val.2) move.2
-    change F.map move.1.1 first.2.val.2 = second.2.val.2 at parameterEq
-    have triangle := congrArg (fun arrow => F.map arrow parameter) move.1.2
-    have transported : F.map move.1.1 (F.map first.1.2 parameter) = F.map second.1.2 parameter :=
-      (F.map_comp_apply first.1.2 move.1.1 parameter).symm.trans triangle
+      (fun pair : (argumentFamily operation change).obj second.obj.1 => pair.val.2) move.map_val
+    change F.map move.hom.1 first.val.val.2 = second.val.val.2 at parameterEq
+    have triangle := congrArg (fun arrow => F.map arrow parameter) move.hom.2
+    have transported : F.map move.hom.1 (F.map first.obj.2 parameter) = F.map second.obj.2 parameter :=
+      (F.map_comp_apply first.obj.2 move.hom.1 parameter).symm.trans triangle
     exact parameterEq.symm.trans
-      ((congrArg (fun value => F.map move.1.1 value) available.2).trans transported)
+      ((congrArg (fun value => F.map move.hom.1 value) available.2).trans transported)
 
 def liftEnumeration (point : D) (parameter : F.obj point) (predicate : Power A point)
     (supported : IndexedCoveredPower.Supports operation point (change.app point parameter) predicate)
@@ -85,7 +85,7 @@ def liftEnumeration (point : D) (parameter : F.obj point) (predicate : Power A p
   value future receipt :=
     ⟨(enumeration.value future receipt, F.map future.2 parameter), by
       have admitted := (enumeration.covered future (enumeration.value future receipt)).mpr ⟨receipt, rfl⟩
-      exact (supported ⟨future, enumeration.value future receipt⟩ admitted).trans
+      exact (supported { obj := future, val := enumeration.value future receipt } admitted).trans
         (change.naturality future.2 parameter)⟩
   covered future argument := by
     constructor
@@ -130,11 +130,11 @@ def backward : NaturalHom (baseFamily operation change) (indexedFamily operation
       apply Predicate.ext
       intro argument
       change (entry.val.1.val.2).val.holds
-          ⟨⟨argument.1.1, step ≫ argument.1.2⟩, argument.2.val.1⟩ ∧
-        argument.2.val.2 = F.map (step ≫ argument.1.2) entry.val.2 ↔
+          { obj := ⟨argument.obj.1, step ≫ argument.obj.2⟩, val := argument.val.val.1 } ∧
+        argument.val.val.2 = F.map (step ≫ argument.obj.2) entry.val.2 ↔
         (entry.val.1.val.2).val.holds
-          ⟨⟨argument.1.1, step ≫ argument.1.2⟩, argument.2.val.1⟩ ∧
-        argument.2.val.2 = F.map argument.1.2 (F.map step entry.val.2)
+          { obj := ⟨argument.obj.1, step ≫ argument.obj.2⟩, val := argument.val.val.1 } ∧
+        argument.val.val.2 = F.map argument.obj.2 (F.map step entry.val.2)
       rw [F.map_comp_apply]
 
 theorem image_lift (point : D) (parameter : F.obj point) (predicate : Power A point)
@@ -146,13 +146,13 @@ theorem image_lift (point : D) (parameter : F.obj point) (predicate : Power A po
   intro argument
   constructor
   · rintro ⟨pair, same, admitted, _parameterEq⟩
-    change pair.val.1 = argument.2 at same
+    change pair.val.1 = argument.val at same
     rw [same] at admitted
-    rcases argument with ⟨⟨_, _⟩, _⟩
+    cases argument
     exact admitted
   · intro admitted
-    refine ⟨⟨(argument.2, F.map argument.1.2 parameter), ?_⟩, rfl, admitted, rfl⟩
-    exact (supported argument admitted).trans (change.naturality argument.1.2 parameter)
+    refine ⟨⟨(argument.val, F.map argument.obj.2 parameter), ?_⟩, rfl, admitted, rfl⟩
+    exact (supported argument admitted).trans (change.naturality argument.obj.2 parameter)
 
 theorem lift_image (point : D) (entry : (indexedFamily operation change).obj point) :
     liftPower operation change point entry.val.1
@@ -163,15 +163,15 @@ theorem lift_image (point : D) (entry : (indexedFamily operation change).obj poi
   intro argument
   constructor
   · rintro ⟨⟨other, same, admitted⟩, parameterEq⟩
-    have otherParameter := entry.property ⟨argument.1, other⟩ admitted
-    change other.val.2 = F.map argument.1.2 entry.val.1 at otherParameter
-    change other.val.1 = argument.2.val.1 at same
+    have otherParameter := entry.property { obj := argument.obj, val := other } admitted
+    change other.val.2 = F.map argument.obj.2 entry.val.1 at otherParameter
+    change other.val.1 = argument.val.val.1 at same
     have pairEq := Subtype.ext (Prod.ext same (otherParameter.trans parameterEq.symm))
     rw [pairEq] at admitted
-    rcases argument with ⟨⟨_, _⟩, _⟩
+    cases argument
     exact admitted
   · intro admitted
-    exact ⟨⟨argument.2, rfl, admitted⟩, entry.property argument admitted⟩
+    exact ⟨⟨argument.val, rfl, admitted⟩, entry.property argument admitted⟩
 
 theorem forward_backward (point : D) (entry : (baseFamily operation change).obj point) :
     (forward operation change).app point ((backward operation change).app point entry) = entry := by

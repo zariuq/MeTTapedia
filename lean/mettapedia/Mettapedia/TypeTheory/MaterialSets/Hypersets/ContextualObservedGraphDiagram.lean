@@ -37,8 +37,7 @@ theorem edge_transport {first second : D} (arrival : first ⟶ second)
     {parent child : A.obj first} (available : edge source first parent child) :
     edge source second (A.map arrival parent) (A.map arrival child) :=
   (CoveredFuturePowerClassifier.classifiedPredicate A A source).closed
-    (CategoryOfElements.homMk (F := CoveredFuturePowerClassifier.product A A)
-      ⟨first, (parent, child)⟩ ⟨second, (A.map arrival parent, A.map arrival child)⟩ arrival rfl)
+    (Functor.Elements.homMk (F := CoveredFuturePowerClassifier.product A A) (x := { obj := first, val := (parent, child) }) (y := { obj := second, val := (A.map arrival parent, A.map arrival child) }) arrival rfl)
     available
 
 def diagram : Diagram D where
@@ -62,9 +61,9 @@ theorem literal_kernel (point : D) (first second : A.obj point) :
 actual arrow, not by a pointwise change of context. -/
 theorem future_edge (point : D) (parent : A.obj point)
     (future : PowerClassPresheafBaseChange.Future.Objects point) (child : A.obj future.1) :
-    (source.app point parent).val.holds ⟨future, child⟩ ↔
+    (source.app point parent).val.holds { obj := future, val := child } ↔
       (diagram source).edge future.1 (A.map future.2 parent) child :=
-  CoveredFuturePowerClassifier.classified_future A A source point parent ⟨future, child⟩
+  CoveredFuturePowerClassifier.classified_future A A source point parent { obj := future, val := child }
 
 def successorFamily : A.Elements ⥤ Type u where
   obj point := {child : A.obj point.1 // edge source point.1 point.2 child}
@@ -113,7 +112,7 @@ theorem native_decoding : decodedFamily (nativeClassifier source) = successorFam
   decoded_classifier_eq _
 
 def successorMembership (point : D) (parent : A.obj point)
-    (child : (successorFamily source).obj ⟨point, parent⟩) :
+    (child : (successorFamily source).obj { obj := point, val := parent }) :
     ContextualRealizedGraphs.Member ((pointing source).app point child.val)
       ((pointing source).app point parent) :=
   ContextualRealizedGraphs.Member.atChild ((pointing source).app point parent) child
@@ -176,7 +175,7 @@ theorem authored_edge (point : D) (parent child : graph.nodes.obj point) :
 
 theorem authored_future (point : D) (parent : graph.nodes.obj point)
     (future : PowerClassPresheafBaseChange.Future.Objects point) (child : graph.nodes.obj future.1) :
-    ((authoredSource graph).app point parent).val.holds ⟨future, child⟩ ↔
+    ((authoredSource graph).app point parent).val.holds { obj := future, val := child } ↔
       graph.edge future.1 (graph.nodes.map future.2 parent) child := Iff.rfl
 
 end AuthoredDiagram

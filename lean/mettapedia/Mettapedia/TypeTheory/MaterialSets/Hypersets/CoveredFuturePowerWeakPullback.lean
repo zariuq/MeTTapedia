@@ -33,8 +33,8 @@ variable {A : D ⥤ Type v} {B : D ⥤ Type w} {F : D ⥤ Type t}
 
 def matchingPredicate (first : NaturalHom A B) (second : NaturalHom F B) (point : D)
     (left : Predicate A point) (right : Predicate F point) : Predicate (pullback first second) point where
-  holds argument := left.holds ⟨argument.1, argument.2.val.1⟩ ∧
-    right.holds ⟨argument.1, argument.2.val.2⟩
+  holds argument := left.holds { obj := argument.obj, val := argument.val.val.1 } ∧
+    right.holds { obj := argument.obj, val := argument.val.val.2 }
   closed move available :=
     ⟨left.closed ((futureArguments (pullbackFirst first second) point).map move) available.1,
       right.closed ((futureArguments (pullbackSecond first second) point).map move) available.2⟩
@@ -78,19 +78,19 @@ theorem matching_first (first : NaturalHom A B) (second : NaturalHom F B) (point
   intro argument
   constructor
   · rintro ⟨pair, same, holds⟩
-    change pair.val.1 = argument.2 at same
+    change pair.val.1 = argument.val at same
     have result := holds.1
     rw [same] at result
-    rcases argument with ⟨⟨_, _⟩, _⟩
+    cases argument
     exact result
   · intro holds
     have imageTruth := congrArg (fun predicate : Power B point =>
-      predicate.val.holds ⟨argument.1, first.app argument.1.1 argument.2⟩) sameImage
+      predicate.val.holds { obj := argument.obj, val := first.app argument.obj.1 argument.val }) sameImage
     have rightTruth := Eq.mp imageTruth
       (show (imagePower first point left).val.holds
-        ⟨argument.1, first.app argument.1.1 argument.2⟩ from ⟨argument.2, rfl, holds⟩)
+        { obj := argument.obj, val := first.app argument.obj.1 argument.val } from ⟨argument.val, rfl, holds⟩)
     obtain ⟨other, same, admitted⟩ := rightTruth
-    exact ⟨⟨(argument.2, other), same.symm⟩, rfl, holds, admitted⟩
+    exact ⟨⟨(argument.val, other), same.symm⟩, rfl, holds, admitted⟩
 
 theorem matching_second (first : NaturalHom A B) (second : NaturalHom F B) (point : D)
     (left : Power A point) (right : Power F point)
@@ -101,19 +101,19 @@ theorem matching_second (first : NaturalHom A B) (second : NaturalHom F B) (poin
   intro argument
   constructor
   · rintro ⟨pair, same, holds⟩
-    change pair.val.2 = argument.2 at same
+    change pair.val.2 = argument.val at same
     have result := holds.2
     rw [same] at result
-    rcases argument with ⟨⟨_, _⟩, _⟩
+    cases argument
     exact result
   · intro holds
     have imageTruth := congrArg (fun predicate : Power B point =>
-      predicate.val.holds ⟨argument.1, second.app argument.1.1 argument.2⟩) sameImage
+      predicate.val.holds { obj := argument.obj, val := second.app argument.obj.1 argument.val }) sameImage
     have leftTruth := Eq.mpr imageTruth
       (show (imagePower second point right).val.holds
-        ⟨argument.1, second.app argument.1.1 argument.2⟩ from ⟨argument.2, rfl, holds⟩)
+        { obj := argument.obj, val := second.app argument.obj.1 argument.val } from ⟨argument.val, rfl, holds⟩)
     obtain ⟨other, same, admitted⟩ := leftTruth
-    exact ⟨⟨(other, argument.2), same⟩, rfl, admitted, holds⟩
+    exact ⟨⟨(other, argument.val), same⟩, rfl, admitted, holds⟩
 
 def comparison (first : NaturalHom A B) (second : NaturalHom F B) :
     NaturalHom (family (pullback first second)) (pullback (imageHom first) (imageHom second)) where

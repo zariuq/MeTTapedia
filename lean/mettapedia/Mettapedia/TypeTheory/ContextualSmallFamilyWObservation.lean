@@ -53,34 +53,34 @@ def rootLabelMap : NatTrans (polynomial domain body target) domain where
 
 def rootArgument (point : base.Elements) (node : At domain body target point) : domain.Elements :=
   (futureArguments domain point).obj
-    ⟨root point.1, (futureDomain domain point).map (𝟙 (root point.1)) node.1⟩
+    { obj := root point.1, val := (futureDomain domain point).map (𝟙 (root point.1)) node.1 }
 
 theorem rootArgument_eq (point : base.Elements) (node : At domain body target point) :
-    rootArgument domain body target point node = ⟨point, rootLabel domain body target point node⟩ := by
-  apply Sigma.ext (evaluationPoint_eq point.1 point.2)
+    rootArgument domain body target point node = { obj := point, val := rootLabel domain body target point node } := by
+  apply ContextualSmallFamilyTypeFormers.elements_ext_heq (evaluationPoint_eq point.1 point.2)
   change HEq ((futureDomain domain point).map (𝟙 (root point.1)) node.1)
     (rootLabel domain body target point node)
   exact (heq_of_eq ((futureDomain domain point).map_id_apply (root point.1) node.1)).trans
     (rootLabel_heq domain body target point node).symm
 
 def rootPosition (point : base.Elements) (node : At domain body target point)
-    (branch : body.obj ⟨point, rootLabel domain body target point node⟩) :
+    (branch : body.obj { obj := point, val := rootLabel domain body target point node }) :
     ContextualWTypes.Position (futureDomain domain point) (futureBody domain body point)
       node.1 (𝟙 (root point.1)) :=
   cast (congrArg body.obj (rootArgument_eq domain body target point node).symm) branch
 
 theorem rootPosition_heq (point : base.Elements) (node : At domain body target point)
-    (branch : body.obj ⟨point, rootLabel domain body target point node⟩) :
+    (branch : body.obj { obj := point, val := rootLabel domain body target point node }) :
     HEq (rootPosition domain body target point node branch) branch :=
   ContextualSmallFamilyUniverse.cast_heq _ _
 
 def evaluate (point : base.Elements) (node : At domain body target point)
-    (branch : body.obj ⟨point, rootLabel domain body target point node⟩) : target.obj point :=
+    (branch : body.obj { obj := point, val := rootLabel domain body target point node }) : target.obj point :=
   evaluationEquiv target point.1 point.2
     (node.2.app (root point.1) (𝟙 (root point.1)) (rootPosition domain body target point node branch))
 
 theorem evaluate_heq (point : base.Elements) (node : At domain body target point)
-    (branch : body.obj ⟨point, rootLabel domain body target point node⟩) :
+    (branch : body.obj { obj := point, val := rootLabel domain body target point node }) :
     HEq (evaluate domain body target point node branch)
       (node.2.app (root point.1) (𝟙 (root point.1)) (rootPosition domain body target point node branch)) :=
   ContextualSmallFamilyUniverse.cast_heq _ _
@@ -113,7 +113,7 @@ theorem castPosition_heq {E : Type u} [Category.{u} E]
 
 theorem positionAlong_root_heq {first second : base.Elements} (step : first ⟶ second)
     (node : At domain body target first)
-    (branch : body.obj ⟨first, rootLabel domain body target first node⟩) :
+    (branch : body.obj { obj := first, val := rootLabel domain body target first node }) :
     HEq (ContextualWTypes.positionAlong (futureDomain domain first) (futureBody domain body first)
       node.1 (𝟙 (root first.1)) (rootArrow step.1) (rootPosition domain body target first node branch))
       (body.map (argumentStep domain step (rootLabel domain body target first node)) branch) := by
@@ -124,33 +124,33 @@ theorem positionAlong_root_heq {first second : base.Elements} (step : first ⟶ 
   have source := rootArgument_eq domain body target first node
   have destinationBase : (futureElement first.1 first.2).obj
       ((futurePrefix step.1).obj (root second.1)) = second :=
-    Sigma.ext rfl (heq_of_eq ((congrArg (fun arrow => base.map arrow first.2)
+    ContextualSmallFamilyTypeFormers.elements_ext_heq rfl (heq_of_eq ((congrArg (fun arrow => base.map arrow first.2)
       (Category.comp_id step.1)).trans step.2))
   have destination : (futureArguments domain first).obj
-      ⟨(futurePrefix step.1).obj (root second.1), (futureDomain domain first).map (rootArrow step.1) label⟩ =
-        ⟨second, domain.map step (rootLabel domain body target first node)⟩ := by
-    apply Sigma.ext destinationBase
+      { obj := (futurePrefix step.1).obj (root second.1), val := (futureDomain domain first).map (rootArrow step.1) label } =
+        { obj := second, val := domain.map step (rootLabel domain body target first node) } := by
+    apply ContextualSmallFamilyTypeFormers.elements_ext_heq destinationBase
     have labelSame : label = node.1 := (futureDomain domain first).map_id_apply _ _
     rw [labelSame]
     exact (ContextualSmallFamilyWRecursion.target_rootMap_heq (target := domain) step
       (rootLabel domain body target first node) node.1 (rootLabel_heq domain body target first node)).symm
   have arrows : HEq oldStep (argumentStep domain step (rootLabel domain body target first node)) :=
     elementArrow_heq source destination _ _
-      (elementsArrow_heq (congrArg Sigma.fst source) destinationBase _ _ HEq.rfl)
+      (elementsArrow_heq (congrArg Functor.Elements.obj source) destinationBase _ _ HEq.rfl)
   exact (ContextualSmallFamilyUniverse.cast_heq _ _).trans
     (familyMap_heq body source destination oldStep _ arrows
       (rootPosition domain body target first node branch) branch (rootPosition_heq domain body target first node branch))
 
 theorem evaluate_natural {first second : base.Elements} (step : first ⟶ second)
     (node : At domain body target first)
-    (branch : body.obj ⟨first, rootLabel domain body target first node⟩) :
+    (branch : body.obj { obj := first, val := rootLabel domain body target first node }) :
     target.map step (evaluate domain body target first node branch) =
       evaluate domain body target second (pMap domain body target step node)
-        (cast (congrArg (fun label => body.obj ⟨second, label⟩)
+        (cast (congrArg (fun label => body.obj { obj := second, val := label })
           (rootLabel_natural domain body target step node))
           (body.map (argumentStep domain step (rootLabel domain body target first node)) branch)) := by
   let newNode := pMap domain body target step node
-  let newBranch := cast (congrArg (fun label => body.obj ⟨second, label⟩)
+  let newBranch := cast (congrArg (fun label => body.obj { obj := second, val := label })
     (rootLabel_natural domain body target step node))
     (body.map (argumentStep domain step (rootLabel domain body target first node)) branch)
   let newPosition := rootPosition domain body target second newNode newBranch
@@ -186,8 +186,8 @@ theorem evaluate_natural {first second : base.Elements} (step : first ⟶ second
 
 theorem evaluate_node_congr (point : base.Elements) (first second : At domain body target point)
     (same : first = second)
-    (left : body.obj ⟨point, rootLabel domain body target point first⟩)
-    (right : body.obj ⟨point, rootLabel domain body target point second⟩)
+    (left : body.obj { obj := point, val := rootLabel domain body target point first })
+    (right : body.obj { obj := point, val := rootLabel domain body target point second })
     (branches : HEq left right) :
     evaluate domain body target point first left = evaluate domain body target point second right := by
   cases same

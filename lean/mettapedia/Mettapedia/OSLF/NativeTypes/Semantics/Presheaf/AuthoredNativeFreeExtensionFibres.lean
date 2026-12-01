@@ -49,9 +49,9 @@ theorem liftedSpan_predicate_read {C : Type u} [Category.{u} C]
 def refinementImageWitnessEquiv {C : Type u} [Category.{u} C] {P : Cᵒᵖ ⥤ Type u}
     (A : NativeType P) (guard : Subfunctor (totalSpace A.decoded)) (X : Cᵒᵖ)
     (input : P.obj X) :
-    (PresheafNativeStableRefinement.chosen A guard).decoded.obj ⟨X, input⟩ ≃
+    (PresheafNativeStableRefinement.chosen A guard).decoded.obj { obj := X, val := input } ≃
       {point : (totalSpace A.decoded).obj X | point ∈ guard.obj X ∧ point.1 = input} :=
-  ((PresheafNativeStableRefinement.decodeIso A guard).app ⟨X, input⟩).toEquiv.trans {
+  ((PresheafNativeStableRefinement.decodeIso A guard).app { obj := X, val := input }).toEquiv.trans {
     toFun := fun value => ⟨⟨input, value.val⟩, value.property, rfl⟩
     invFun := fun value => by
       rcases value with ⟨⟨base, event⟩, held, same⟩
@@ -67,7 +67,7 @@ theorem refinementImage_nonempty_iff {C : Type u} [Category.{u} C] {P : Cᵒᵖ 
     (A : NativeType P) (guard : Subfunctor (totalSpace A.decoded)) (X : Cᵒᵖ)
     (input : P.obj X) :
     input ∈ (guard.image (totalProjection A.decoded)).obj X ↔
-      Nonempty ((PresheafNativeStableRefinement.chosen A guard).decoded.obj ⟨X, input⟩) := by
+      Nonempty ((PresheafNativeStableRefinement.chosen A guard).decoded.obj { obj := X, val := input }) := by
   constructor
   · rintro ⟨point, held, same⟩
     exact ⟨(refinementImageWitnessEquiv A guard X input).symm ⟨point, held, same⟩⟩
@@ -86,7 +86,7 @@ private def genericResponseWitnessEquiv {plan : Plan}
     (function : (PredicateVariables.predicate
       (CurriedNativeModalResponse.programAtInput diagram index)).decoded.sections) :
     (CurriedNativeModalResponse.responseMeaning declarations admission diagram index function).decoded.obj
-      ⟨X, input⟩ ≃
+      { obj := X, val := input } ≃
       {point : (eventScope diagram index).1.obj X |
         point ∈ (CurriedNativeModalResponse.responseGuard declarations admission diagram index function).obj X ∧
           (totalProjection (eventNative diagram index).decoded).app X point = input} :=
@@ -106,7 +106,7 @@ private theorem genericResponse_nonempty_iff {plan : Plan}
     input ∈ ((CurriedNativeModalResponse.responseGuard declarations admission diagram index function).image
       (totalProjection (eventNative diagram index).decoded)).obj X ↔
       Nonempty ((CurriedNativeModalResponse.responseMeaning declarations admission diagram index function).decoded.obj
-        ⟨X, input⟩) :=
+        { obj := X, val := input }) :=
   refinementImage_nonempty_iff (eventNative diagram index)
     (CurriedNativeModalResponse.responseGuard declarations admission diagram index function) X input
 
@@ -128,13 +128,13 @@ def structuralPredicate (constructor : (constructors installed).Constructor) :
 theorem structural_predicate_iff (constructor : (constructors installed).Constructor)
     (X : AuthoredProgramReduction.Base installed)
     (arguments : ((constructorMeaning installed).termParameters constructor).1.obj X)
-    (candidate : ((constructorMeaning installed).termType constructor).decoded.obj ⟨X, arguments⟩) :
+    (candidate : ((constructorMeaning installed).termType constructor).decoded.obj { obj := X, val := arguments }) :
     (⟨arguments, candidate⟩ : (totalSpace ((constructorMeaning installed).termType constructor).decoded).obj X) ∈
       (structuralPredicate installed constructor).obj X ↔
-        candidate = ((constructorMeaning installed).termValue constructor).val ⟨X, arguments⟩ := by
+        candidate = ((constructorMeaning installed).termValue constructor).val { obj := X, val := arguments } := by
   change (∃ input, input ∈ (⊤ : Subfunctor
     ((constructorMeaning installed).termParameters constructor).1).obj X ∧
-      (⟨input, ((constructorMeaning installed).termValue constructor).val ⟨X, input⟩⟩ :
+      (⟨input, ((constructorMeaning installed).termValue constructor).val { obj := X, val := input }⟩ :
         (totalSpace ((constructorMeaning installed).termType constructor).decoded).obj X) =
           ⟨arguments, candidate⟩) ↔ _
   constructor
@@ -149,8 +149,8 @@ def structuralFibreEquiv (constructor : (constructors installed).Constructor)
     (X : AuthoredProgramReduction.Base installed)
     (arguments : ((constructorMeaning installed).termParameters constructor).1.obj X) :
     (CurriedBindingLanguage.structuralNative (constructors installed) (admitted installed) constructor).decoded.obj
-        ⟨X, arguments⟩ ≃
-      {candidate : ((constructorMeaning installed).termType constructor).decoded.obj ⟨X, arguments⟩ |
+        { obj := X, val := arguments } ≃
+      {candidate : ((constructorMeaning installed).termType constructor).decoded.obj { obj := X, val := arguments } |
         (⟨arguments, candidate⟩ :
           (totalSpace ((constructorMeaning installed).termType constructor).decoded).obj X) ∈
             (structuralPredicate installed constructor).obj X} :=
@@ -244,7 +244,7 @@ theorem response_predicate_iff (index : Fin installed.operational.modal.length)
       (programAtInput installed index)).decoded.sections) :
     input ∈ (responsePredicate installed index function).obj X ↔
       Nonempty ((CurriedNativeModalResponse.responseMeaning (constructors installed) (admitted installed)
-        installed.computedDiagram index function).decoded.obj ⟨X, input⟩) :=
+        installed.computedDiagram index function).decoded.obj { obj := X, val := input }) :=
   genericResponse_nonempty_iff (constructors installed) (admitted installed)
     installed.computedDiagram index X input function
 
@@ -264,7 +264,7 @@ def responseWitnessEquiv (index : Fin installed.operational.modal.length)
     (function : (Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.PredicateVariables.predicate
       (programAtInput installed index)).decoded.sections) :
     (CurriedNativeModalResponse.responseMeaning (constructors installed) (admitted installed)
-      installed.computedDiagram index function).decoded.obj ⟨X, input⟩ ≃
+      installed.computedDiagram index function).decoded.obj { obj := X, val := input } ≃
         responseWitness installed index X input function :=
   genericResponseWitnessEquiv (constructors installed) (admitted installed)
     installed.computedDiagram index X input function
@@ -272,7 +272,7 @@ def responseWitnessEquiv (index : Fin installed.operational.modal.length)
 theorem structural_constructor_present (constructor : (constructors installed).Constructor)
     (X : AuthoredProgramReduction.Base installed)
     (arguments : ((constructorMeaning installed).termParameters constructor).1.obj X) :
-    (⟨arguments, ((constructorMeaning installed).termValue constructor).val ⟨X, arguments⟩⟩ :
+    (⟨arguments, ((constructorMeaning installed).termValue constructor).val { obj := X, val := arguments }⟩ :
       (totalSpace ((constructorMeaning installed).termType constructor).decoded).obj X) ∈
         (structuralPredicate installed constructor).obj X :=
   (structural_predicate_iff installed constructor X arguments _).mpr rfl
@@ -280,8 +280,8 @@ theorem structural_constructor_present (constructor : (constructors installed).C
 theorem structural_wrong_candidate_refused (constructor : (constructors installed).Constructor)
     (X : AuthoredProgramReduction.Base installed)
     (arguments : ((constructorMeaning installed).termParameters constructor).1.obj X)
-    (candidate : ((constructorMeaning installed).termType constructor).decoded.obj ⟨X, arguments⟩)
-    (different : candidate ≠ ((constructorMeaning installed).termValue constructor).val ⟨X, arguments⟩) :
+    (candidate : ((constructorMeaning installed).termType constructor).decoded.obj { obj := X, val := arguments })
+    (different : candidate ≠ ((constructorMeaning installed).termValue constructor).val { obj := X, val := arguments }) :
     (⟨arguments, candidate⟩ : (totalSpace ((constructorMeaning installed).termType constructor).decoded).obj X) ∉
       (structuralPredicate installed constructor).obj X :=
   fun member => different ((structural_predicate_iff installed constructor X arguments candidate).mp member)

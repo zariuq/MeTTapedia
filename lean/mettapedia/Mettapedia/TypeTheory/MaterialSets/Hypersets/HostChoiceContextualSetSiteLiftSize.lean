@@ -63,13 +63,15 @@ theorem predicate_image_injective (point : UpperSite (D := D)) :
   intro first second same
   apply Subtype.ext
   apply Predicate.ext
-  rintro ⟨future, child⟩
+  intro arg
+  cases arg
+  rename_i future child
   have agrees : (imagePower embedding point first).val.holds
-      ⟨future, embedding.app future.1 child⟩ ↔
+      { obj := future, val := embedding.app future.1 child } ↔
     (imagePower embedding point second).val.holds
-      ⟨future, embedding.app future.1 child⟩ :=
+      { obj := future, val := embedding.app future.1 child } :=
     Iff.of_eq (congrArg (fun power : Power upperSets point =>
-      power.val.holds ⟨future, embedding.app future.1 child⟩) same)
+      power.val.holds { obj := future, val := embedding.app future.1 child }) same)
   constructor
   · intro available
     obtain ⟨original, observed, admitted⟩ := agrees.mp ⟨child, rfl, available⟩

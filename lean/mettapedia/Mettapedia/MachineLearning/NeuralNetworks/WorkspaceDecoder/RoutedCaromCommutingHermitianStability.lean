@@ -72,9 +72,10 @@ theorem activeCharacter_norm_le_of_spectralRadius_le
       character command ∈ spectrum ℂ (transition command) :=
     (activeCharacter_hasEigenvalue transition character active command).mem_spectrum
   have norm_le_radius :
-      (‖character command‖₊ : ENNReal) ≤ ENNReal.ofReal radius :=
-    (le_iSup₂ (α := ENNReal) (character command) spectrum_mem).trans
-      (spectral_bound command)
+      (‖character command‖₊ : ENNReal) ≤ ENNReal.ofReal radius := by
+    have hsb := spectral_bound command
+    rw [spectralRadius_eq_of_unital] at hsb
+    exact (le_iSup₂ (α := ENNReal) (character command) spectrum_mem).trans hsb
   have toReal_bound := ENNReal.toReal_mono ENNReal.ofReal_ne_top norm_le_radius
   simpa [ENNReal.toReal_ofReal radius_nonneg] using toReal_bound
 

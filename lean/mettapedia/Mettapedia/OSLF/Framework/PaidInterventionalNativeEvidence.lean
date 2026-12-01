@@ -151,7 +151,7 @@ def fundedFamily {Index : Type} (Evidence : Index → Type)
 def introduce {Index : Type} (Evidence : Index → Type)
     (initial : ∀ key, Evidence key → Nat) (allowance : Nat) (key : Index)
     (evidence : Evidence key) (affordable : initial key evidence ≤ allowance) :
-    (fundedFamily Evidence initial).obj ⟨Opposite.op allowance, key⟩ :=
+    (fundedFamily Evidence initial).obj { obj := Opposite.op allowance, val := key } :=
   ⟨⟨⟨key, evidence⟩, affordable⟩, rfl⟩
 
 theorem introduce_injective {Index : Type} (Evidence : Index → Type)
@@ -168,8 +168,7 @@ theorem introduced_substitution {Index : Type} (Evidence : Index → Type)
     (initial : ∀ key, Evidence key → Nat) (first second : Nat) (included : first ≤ second)
     (key : Index) (evidence : Evidence key) (affordable : initial key evidence ≤ first) :
     (fundedFamily Evidence initial).map
-      (CategoryOfElements.homMk (F := (Functor.const BudgetWorldᵒᵖ).obj Index)
-        ⟨Opposite.op first, key⟩ ⟨Opposite.op second, key⟩
+      (Functor.Elements.homMk (F := (Functor.const BudgetWorldᵒᵖ).obj Index) (x := { obj := Opposite.op first, val := key }) (y := { obj := Opposite.op second, val := key })
         (homOfLE (X := BudgetWorld) included).op rfl)
       (introduce Evidence initial first key evidence affordable) =
       introduce Evidence initial second key evidence (affordable.trans included) := rfl
@@ -199,7 +198,7 @@ def retainAnswer {Index : Type} (Evidence : Index → Type)
     (initial : ∀ key, Evidence key → Nat) (answer : Index → Bool)
     (allowance : Nat) (key : Index) (evidence : Evidence key)
     (affordable : initial key evidence ≤ allowance) :
-    (answerReceipts Evidence initial answer).obj ⟨Opposite.op allowance, answer key⟩ :=
+    (answerReceipts Evidence initial answer).obj { obj := Opposite.op allowance, val := answer key } :=
   (unit (answerMap answer) (fundedFamily Evidence initial)).app _
     (introduce Evidence initial allowance key evidence affordable)
 
@@ -223,29 +222,26 @@ def base (Snapshot Intervention Questions X Providers Clients : Type) :
 def family (protocol : Protocol Questions X) (Origin : (Key Snapshot Intervention Questions X Providers Clients) → Type)
     (priorCost : ∀ key, Origin key → Nat) :
     DisplayedFamily (base Snapshot Intervention Questions X Providers Clients) where
-  obj point := Within protocol Origin priorCost point.1.unop point.2
+  obj point := Within protocol Origin priorCost point.obj.unop point.val
   map {first second} arrow := TypeCat.ofHom fun evidence => by
-    rcases first with ⟨firstContext, firstKey⟩
-    rcases second with ⟨secondContext, secondKey⟩
-    have same : firstKey = secondKey := arrow.property
+    cases first
+    cases second
+    have same := arrow.map_val
     cases same
-    exact evidence.widen (leOfHom arrow.val.unop)
+    exact evidence.widen (leOfHom arrow.hom.unop)
   map_id point := by
     apply ConcreteCategory.hom_ext
     intro evidence
-    cases point with
-    | mk context key =>
-      exact Within.widen_identity evidence
+    cases point
+    exact Within.widen_identity evidence
   map_comp {first middle last} earlier later := by
     apply ConcreteCategory.hom_ext
     intro evidence
-    rcases first with ⟨firstContext, firstKey⟩
-    rcases middle with ⟨middleContext, middleKey⟩
-    rcases last with ⟨lastContext, lastKey⟩
+    cases first
+    cases middle
+    cases last
     rcases earlier with ⟨earlier, sameEarlier⟩
     rcases later with ⟨later, sameLater⟩
-    change firstKey = middleKey at sameEarlier
-    change middleKey = lastKey at sameLater
     cases sameEarlier
     cases sameLater
     rfl

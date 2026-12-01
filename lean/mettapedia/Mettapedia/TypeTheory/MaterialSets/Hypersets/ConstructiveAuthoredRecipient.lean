@@ -130,14 +130,14 @@ theorem generated_enclosed {base : World context ⥤ Type (u + 2)}
 
 theorem equalityBody_inhabited (term : (input context arrows).native.sections)
     (point : (parameters context).Elements) (argument : (input context arrows).native.obj point) :
-    Nonempty ((equalityBody context arrows term).decode.native.obj ⟨point.1, ⟨point.2, argument⟩⟩) ↔
+    Nonempty ((equalityBody context arrows term).decode.native.obj { obj := point.1, val := ⟨point.2, argument⟩ }) ↔
       ((input context arrows).models point).value argument =
         ((input context arrows).models point).value (term.val point) :=
   ContextualReceiptFamilyModels.identity_inhabited
     (bodyCode context arrows).decode.native (bodyCode context arrows).decode.models
     (ContextualSmallFamilyIdentity.lastVariable (input context arrows).native)
     (ContextualSmallFamilyIdentity.reindexSection (projection (input context arrows).native)
-      (input context arrows).native term) ⟨point.1, ⟨point.2, argument⟩⟩
+      (input context arrows).native term) { obj := point.1, val := ⟨point.2, argument⟩ }
 
 theorem wide_parameters_not_small (point : World context) :
     ¬ Small.{u + 1} ((parameters context).obj point) := UniverseSizeObstructions.ambient_not_small

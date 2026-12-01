@@ -24,26 +24,25 @@ variable {P Q R : Face.{u, u, u} C}
 
 def parameterFamily (base parameters : Face.{u, u, u} C) :
     DisplayedFamily.{u, u, u, u} base where
-  obj point := parameters.obj point.1
-  map arrow := parameters.map arrow.val
+  obj point := parameters.obj point.obj
+  map arrow := parameters.map arrow.hom
   map_id _ := parameters.map_id _
-  map_comp first second := parameters.map_comp first.val second.val
+  map_comp first second := parameters.map_comp first.hom second.hom
 
 def parameterSection (name : P ⟶ Q) : (parameterFamily P Q).sections where
-  val point := name.app point.1 point.2
+  val point := name.app point.obj point.val
   property := by
     intro source target arrow
-    change Q.map arrow.val (name.app source.1 source.2) = name.app target.1 target.2
-    rw [← name.naturality_apply arrow.val source.2, arrow.property]
+    change Q.map arrow.hom (name.app source.obj source.val) = name.app target.obj target.val
+    rw [← name.naturality_apply arrow.hom source.val, arrow.map_val]
 
 def parameterName (witness : (parameterFamily P Q).sections) : P ⟶ Q where
-  app world := TypeCat.ofHom fun value => witness.val ⟨world, value⟩
+  app world := TypeCat.ofHom fun value => witness.val (P.elementsMk world value)
   naturality := by
     intro source target arrow
     apply ConcreteCategory.hom_ext
     intro value
-    exact (witness.property (CategoryOfElements.homMk
-      (F := P) ⟨source, value⟩ ⟨target, P.map arrow value⟩ arrow rfl)).symm
+    exact (witness.property (Functor.Elements.homMk (F := P) (x := P.elementsMk source value) (y := P.elementsMk target (P.map arrow value)) arrow rfl)).symm
 
 theorem parameterName_section (name : P ⟶ Q) :
     parameterName (parameterSection name) = name := by

@@ -29,19 +29,23 @@ variable (domain : base.Elements ⥤ Type u) (body : domain.Elements ⥤ Type u)
 def argumentStep {first second : base.Elements} (step : first ⟶ second)
     (argument : domain.obj first) :
     domain.elementsMk first argument ⟶ domain.elementsMk second (domain.map step argument) :=
-  CategoryOfElements.homMk _ _ step rfl
+  Functor.Elements.homMk step rfl
 
 theorem elementArrow_heq {E : Type w} [Category.{u} E] {family : E ⥤ Type z}
     {first otherFirst second otherSecond : family.Elements}
     (source : first = otherFirst) (target : second = otherSecond)
     (left : first ⟶ second) (right : otherFirst ⟶ otherSecond)
-    (same : HEq left.val right.val) : HEq left right := by
+    (same : HEq left.hom right.hom) : HEq left right := by
   cases source
   cases target
-  exact heq_of_eq (Subtype.ext (eq_of_heq same))
+  exact heq_of_eq (Functor.Elements.hom_ext (eq_of_heq same))
+
+theorem elements_ext_heq {E : Type w} [Category.{u} E] {family : E ⥤ Type z}
+    {x y : family.Elements} (h₁ : x.obj = y.obj) (h₂ : HEq x.val y.val) : x = y := by
+  cases x; cases y; cases h₁; cases eq_of_heq h₂; rfl
 
 abbrev SumAt (point : base.Elements) : Type u :=
-  Σ argument : domain.obj point, body.obj ⟨point, argument⟩
+  Σ argument : domain.obj point, body.obj (domain.elementsMk point argument)
 
 def sumMap {first second : base.Elements} (step : first ⟶ second)
     (term : SumAt domain body first) : SumAt domain body second :=
@@ -51,8 +55,8 @@ theorem sumMap_id (point : base.Elements) (term : SumAt domain body point) :
     sumMap domain body (𝟙 point) term = term := by
   rcases term with ⟨argument, value⟩
   apply Sigma.ext (domain.map_id_apply point argument)
-  have target : (⟨point, domain.map (𝟙 point) argument⟩ : domain.Elements) = ⟨point, argument⟩ :=
-    congrArg (fun member => (⟨point, member⟩ : domain.Elements)) (domain.map_id_apply point argument)
+  have target : domain.elementsMk point (domain.map (𝟙 point) argument) = domain.elementsMk point argument :=
+    congrArg (domain.elementsMk point) (domain.map_id_apply point argument)
   exact (ContextualSmallFamilyUniverse.familyMap_heq body rfl target _ (𝟙 (domain.elementsMk point argument))
     (elementArrow_heq rfl target _ _ HEq.rfl) value value HEq.rfl).trans
       (heq_of_eq (body.map_id_apply _ value))
@@ -63,9 +67,9 @@ theorem sumMap_comp {first middle last : base.Elements}
       sumMap domain body later (sumMap domain body earlier term) := by
   rcases term with ⟨argument, value⟩
   apply Sigma.ext (domain.map_comp_apply earlier later argument)
-  have target : (⟨last, domain.map (earlier ≫ later) argument⟩ : domain.Elements) =
-      ⟨last, domain.map later (domain.map earlier argument)⟩ :=
-    congrArg (fun member => (⟨last, member⟩ : domain.Elements))
+  have target : domain.elementsMk last (domain.map (earlier ≫ later) argument) =
+      domain.elementsMk last (domain.map later (domain.map earlier argument)) :=
+    congrArg (domain.elementsMk last)
       (domain.map_comp_apply earlier later argument)
   exact (ContextualSmallFamilyUniverse.familyMap_heq body rfl target _
     (argumentStep domain earlier argument ≫ argumentStep domain later (domain.map earlier argument))
@@ -89,9 +93,9 @@ def sigmaCurry {result : base.Elements ⥤ Type u} (operation : NatTrans (sigma 
     NatTrans body (overArguments domain result) where
   app point := TypeCat.ofHom fun value => operation.app point.1 ⟨point.2, value⟩
   naturality first second step := by
-    rcases first with ⟨first, argument⟩
-    rcases second with ⟨second, nextArgument⟩
-    rcases step with ⟨step, follows⟩
+    cases first; rename_i first argument
+    cases second; rename_i second nextArgument
+    cases step; rename_i step follows
     change first ⟶ second at step
     change domain.map step argument = nextArgument at follows
     subst nextArgument
@@ -102,7 +106,7 @@ def sigmaCurry {result : base.Elements ⥤ Type u} (operation : NatTrans (sigma 
 
 def sigmaUncurry {result : base.Elements ⥤ Type u} (operation : NatTrans body (overArguments domain result)) :
     NatTrans (sigma domain body) result where
-  app point := TypeCat.ofHom fun term => operation.app ⟨point, term.1⟩ term.2
+  app point := TypeCat.ofHom fun term => operation.app (domain.elementsMk point term.1) term.2
   naturality first second step := by
     apply ConcreteCategory.hom_ext
     rintro ⟨argument, value⟩
@@ -140,9 +144,9 @@ abbrev futureDomain (point : base.Elements) :
 
 def futureArguments (point : base.Elements) :
     (futureDomain domain point).Elements ⥤ domain.Elements where
-  obj argument := ⟨(ContextualSmallFamilyUniverse.futureElement point.1 point.2).obj argument.1, argument.2⟩
-  map step := CategoryOfElements.homMk (F := domain) _ _
-    ((ContextualSmallFamilyUniverse.futureElement point.1 point.2).map step.1) step.2
+  obj argument := domain.elementsMk ((ContextualSmallFamilyUniverse.futureElement point.1 point.2).obj argument.1) argument.2
+  map step := Functor.Elements.homMk (F := domain)
+    ((ContextualSmallFamilyUniverse.futureElement point.1 point.2).map step.hom) step.map_val
   map_id _ := rfl
   map_comp _ _ := rfl
 
@@ -186,14 +190,14 @@ theorem prefixPoint_eq {first second : base.Elements} (step : first ⟶ second)
     (ContextualSmallFamilyUniverse.futureElement first.1 first.2).obj
         ((ContextualSmallFamilyUniverse.futurePrefix step.1).obj future) =
       (ContextualSmallFamilyUniverse.futureElement second.1 second.2).obj future := by
-  exact congrArg (fun value : base.obj future.1 => (⟨future.1, value⟩ : base.Elements))
+  exact congrArg (base.elementsMk future.1)
     ((base.map_comp_apply step.1 future.2 first.2).trans (congrArg (base.map future.2) step.2))
 
 theorem prefixArguments_embedding {first second : base.Elements} (step : first ⟶ second)
     (argument : (futureDomain domain second).Elements) :
     (futureArguments domain first).obj ((prefixArguments domain step).obj argument) =
       (futureArguments domain second).obj argument := by
-  apply Sigma.ext
+  apply elements_ext_heq
     ((congrArg (ContextualSmallFamilyUniverse.futureElement first.1 first.2).obj
       (prefixArguments_context domain step argument)).trans (prefixPoint_eq step argument.1))
   exact prefixArguments_value domain step argument
@@ -226,8 +230,8 @@ theorem prefixArguments_embedding_arrow {first second : base.Elements} (step : f
   apply elementArrow_heq (prefixArguments_embedding domain step source)
     (prefixArguments_embedding domain step target)
   exact ContextualSmallFamilyUniverse.elementsArrow_heq
-    (congrArg Sigma.fst (prefixArguments_embedding domain step source))
-    (congrArg Sigma.fst (prefixArguments_embedding domain step target))
+    (congrArg Functor.Elements.obj (prefixArguments_embedding domain step source))
+    (congrArg Functor.Elements.obj (prefixArguments_embedding domain step target))
     _ _ (prefixArguments_arrow domain step arrow)
 
 theorem futureBody_prefix {first second : base.Elements} (step : first ⟶ second) :
@@ -244,7 +248,7 @@ theorem prefixArguments_id (point : base.Elements) (argument : (futureDomain dom
   have context : ((prefixArguments domain (𝟙 point)).obj argument).1 = argument.1 :=
     (prefixArguments_context domain (𝟙 point) argument).trans
       (congrArg (fun change => change.obj argument.1) (ContextualSmallFamilyUniverse.prefix_id point.1))
-  exact Sigma.ext context (prefixArguments_value domain (𝟙 point) argument)
+  exact elements_ext_heq context (prefixArguments_value domain (𝟙 point) argument)
 
 theorem prefixArguments_comp {first middle last : base.Elements}
     (earlier : first ⟶ middle) (later : middle ⟶ last)
@@ -259,7 +263,7 @@ theorem prefixArguments_comp {first middle last : base.Elements}
         ((congrArg (ContextualSmallFamilyUniverse.futurePrefix earlier.1).obj
           (prefixArguments_context domain later argument)).symm.trans
           (prefixArguments_context domain earlier ((prefixArguments domain later).obj argument)).symm))
-  exact Sigma.ext context ((prefixArguments_value domain (earlier ≫ later) argument).trans
+  exact elements_ext_heq context ((prefixArguments_value domain (earlier ≫ later) argument).trans
     ((prefixArguments_value domain earlier ((prefixArguments domain later).obj argument)).trans
       (prefixArguments_value domain later argument)).symm)
 
@@ -309,13 +313,13 @@ def pi : base.Elements ⥤ Type u where
 
 def futureRootArrow (point : base.Elements) (argument : (futureDomain domain point).Elements) :
     point ⟶ ((futureArguments domain point).obj argument).1 :=
-  CategoryOfElements.homMk (F := base) _ _ argument.1.2 rfl
+  Functor.Elements.homMk (F := base) argument.1.2 rfl
 
 theorem futureRootArrow_triangle (point : base.Elements)
     {source target : (futureDomain domain point).Elements} (arrow : source ⟶ target) :
     futureRootArrow domain point source ≫ ((futureArguments domain point).map arrow).1 =
       futureRootArrow domain point target := by
-  apply CategoryOfElements.ext base
+  apply Functor.Elements.hom_ext
   exact arrow.1.2
 
 theorem futureSecond_heq {point : D}
@@ -329,7 +333,7 @@ theorem prefixRootArrow_heq {first second : base.Elements} (step : first ⟶ sec
     HEq (futureRootArrow domain first ((prefixArguments domain step).obj argument))
       (step ≫ futureRootArrow domain second argument) :=
   ContextualSmallFamilyUniverse.elementsArrow_heq rfl
-    (congrArg Sigma.fst (prefixArguments_embedding domain step argument)) _ _
+    (congrArg Functor.Elements.obj (prefixArguments_embedding domain step argument)) _ _
     (futureSecond_heq (prefixArguments_context domain step argument))
 
 theorem naturalApplication_heq {E : Type w} [Category.{u} E]
@@ -373,7 +377,7 @@ def piCurry {parameters : base.Elements ⥤ Type u}
     funext argument
     apply eq_of_heq
     have parameterEq := ContextualSmallFamilyUniverse.familyMap_heq parameters rfl
-      (congrArg Sigma.fst (prefixArguments_embedding domain step argument))
+      (congrArg Functor.Elements.obj (prefixArguments_embedding domain step argument))
       (futureRootArrow domain first ((prefixArguments domain step).obj argument))
       (step ≫ futureRootArrow domain second argument) (prefixRootArrow_heq domain step argument)
       parameter parameter HEq.rfl
@@ -387,16 +391,16 @@ def piCurry {parameters : base.Elements ⥤ Type u}
 
 def currentArgument (point : base.Elements) (argument : domain.obj point) :
     (futureDomain domain point).Elements :=
-  ⟨ContextualSmallFamilyUniverse.root point.1,
-    (ContextualSmallFamilyUniverse.evaluationEquiv domain point.1 point.2).symm argument⟩
+  (futureDomain domain point).elementsMk (ContextualSmallFamilyUniverse.root point.1)
+    ((ContextualSmallFamilyUniverse.evaluationEquiv domain point.1 point.2).symm argument)
 
 theorem currentArgument_value (point : base.Elements) (argument : domain.obj point) :
     HEq (currentArgument domain point argument).2 argument :=
   ContextualSmallFamilyUniverse.cast_heq _ _
 
 theorem currentArgument_embedding (point : base.Elements) (argument : domain.obj point) :
-    (futureArguments domain point).obj (currentArgument domain point argument) = ⟨point, argument⟩ :=
-  Sigma.ext (ContextualSmallFamilyUniverse.evaluationPoint_eq point.1 point.2)
+    (futureArguments domain point).obj (currentArgument domain point argument) = domain.elementsMk point argument :=
+  elements_ext_heq (ContextualSmallFamilyUniverse.evaluationPoint_eq point.1 point.2)
     (currentArgument_value domain point argument)
 
 theorem futureRootArrow_current (point : base.Elements) (argument : domain.obj point) :
@@ -405,7 +409,7 @@ theorem futureRootArrow_current (point : base.Elements) (argument : domain.obj p
     (ContextualSmallFamilyUniverse.evaluationPoint_eq point.1 point.2) _ _ HEq.rfl
 
 def evaluateValue (point : base.Elements) (term : ProductAt domain body point)
-    (argument : domain.obj point) : body.obj ⟨point, argument⟩ :=
+    (argument : domain.obj point) : body.obj (domain.elementsMk point argument) :=
   cast (congrArg body.obj (currentArgument_embedding domain point argument))
     (term.val (currentArgument domain point argument))
 
@@ -423,7 +427,7 @@ def currentFutureArrow {first second : base.Elements} (step : first ⟶ second)
     (ContextualSmallFamilyUniverse.rootArrow step.1)
 
 theorem currentFutureArrow_value {first second : base.Elements} (step : first ⟶ second)
-    (argument : domain.obj first) : HEq (currentFutureArrow domain step argument).val step.val :=
+    (argument : domain.obj first) : HEq (currentFutureArrow domain step argument).val step.hom :=
   futureArrow_value_heq rfl
     (prefixArguments_context domain step (currentArgument domain second (domain.map step argument)))
     _ _ (ContextualSmallFamilyUniverse.cast_heq _ _)
@@ -439,17 +443,17 @@ def currentArgumentStep {first second : base.Elements} (step : first ⟶ second)
     (argument : domain.obj first) :
     currentArgument domain first argument ⟶
       (prefixArguments domain step).obj (currentArgument domain second (domain.map step argument)) :=
-  CategoryOfElements.homMk (F := futureDomain domain first) _ _
+  Functor.Elements.homMk (F := futureDomain domain first)
     (currentFutureArrow domain step argument) (by
       apply eq_of_heq
       exact (ContextualSmallFamilyUniverse.familyMap_heq domain
-        (congrArg Sigma.fst (currentArgument_embedding domain first argument))
-        (congrArg Sigma.fst (prefixCurrent_embedding domain step argument))
+        (congrArg Functor.Elements.obj (currentArgument_embedding domain first argument))
+        (congrArg Functor.Elements.obj (prefixCurrent_embedding domain step argument))
         ((ContextualSmallFamilyUniverse.futureElement first.1 first.2).map
           (currentFutureArrow domain step argument)) step
         (ContextualSmallFamilyUniverse.elementsArrow_heq
-          (congrArg Sigma.fst (currentArgument_embedding domain first argument))
-          (congrArg Sigma.fst (prefixCurrent_embedding domain step argument)) _ _
+          (congrArg Functor.Elements.obj (currentArgument_embedding domain first argument))
+          (congrArg Functor.Elements.obj (prefixCurrent_embedding domain step argument)) _ _
           (currentFutureArrow_value domain step argument))
         (currentArgument domain first argument).2 argument (currentArgument_value domain first argument)).trans
           ((prefixArguments_value domain step (currentArgument domain second (domain.map step argument))).trans
@@ -462,8 +466,8 @@ theorem currentArgumentStep_embedding {first second : base.Elements} (step : fir
   elementArrow_heq (currentArgument_embedding domain first argument)
     (prefixCurrent_embedding domain step argument) _ _
     (ContextualSmallFamilyUniverse.elementsArrow_heq
-      (congrArg Sigma.fst (currentArgument_embedding domain first argument))
-      (congrArg Sigma.fst (prefixCurrent_embedding domain step argument)) _ _
+      (congrArg Functor.Elements.obj (currentArgument_embedding domain first argument))
+      (congrArg Functor.Elements.obj (prefixCurrent_embedding domain step argument)) _ _
       (currentFutureArrow_value domain step argument))
 
 theorem evaluateValue_natural {first second : base.Elements} (step : first ⟶ second)
@@ -487,9 +491,9 @@ def piUncurry {parameters : base.Elements ⥤ Type u} (operation : NatTrans para
     NatTrans (overArguments domain parameters) body where
   app point := TypeCat.ofHom fun parameter => evaluateValue domain body point.1 (operation.app point.1 parameter) point.2
   naturality first second step := by
-    rcases first with ⟨first, argument⟩
-    rcases second with ⟨second, nextArgument⟩
-    rcases step with ⟨step, follows⟩
+    cases first; rename_i first argument
+    cases second; rename_i second nextArgument
+    cases step; rename_i step follows
     change first ⟶ second at step
     change domain.map step argument = nextArgument at follows
     subst nextArgument
@@ -527,7 +531,7 @@ theorem prefixCurrent_returns (point : base.Elements) (argument : (futureDomain 
     (prefixArguments_context domain (futureRootArrow domain point argument) _).trans
       (MaterialSets.Hypersets.PowerClassPresheafBaseChange.Future.objects_ext rfl
         (heq_of_eq (Category.comp_id argument.1.2)))
-  exact Sigma.ext context
+  exact elements_ext_heq context
     ((prefixArguments_value domain (futureRootArrow domain point argument) _).trans
       (currentArgument_value domain ((futureArguments domain point).obj argument).1 argument.2))
 

@@ -107,7 +107,7 @@ private theorem settleFromRank (program : Program) (rank : Nat) :
     ∀ {world}, ∀ w : Witness program world, w.copyRank = rank →
       ∃ ready : ReadyState program, Settling program world ready.world ∧ ready.decode = w.decode := by
   induction rank using Nat.strong_induction_on with
-  | h rank ih =>
+  | ind rank ih =>
     intro world w size
     by_cases ready : w.copyRank = 0
     · exact ⟨⟨world, w, ready⟩, .refl, rfl⟩

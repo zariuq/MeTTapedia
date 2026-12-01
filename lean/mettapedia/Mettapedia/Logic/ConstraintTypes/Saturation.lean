@@ -149,7 +149,7 @@ variable {Q S : Type} {arity : S → Nat}
 
 /-- The standard monotone production operator on sets of grammar states. -/
 def productionOperator (grammar : Grammar Q S arity) : Set Q →o Set Q where
-  toFun states q := ∃ s fields, fields ∈ grammar.productions q s ∧ ∀ i, states (fields i)
+  toFun states := {q | ∃ s fields, fields ∈ grammar.productions q s ∧ ∀ i, fields i ∈ states}
   monotone' _ _ below _ witness := by
     obtain ⟨s, fields, rule, children⟩ := witness
     exact ⟨s, fields, rule, fun i => below (children i)⟩
@@ -161,11 +161,12 @@ theorem productive_eq_lfp (grammar : Grammar Q S arity) :
   apply le_antisymm
   · apply grammar.productive_least
     intro q s fields rule children
-    have generated : grammar.productionOperator grammar.productionOperator.lfp q :=
+    have generated : q ∈ grammar.productionOperator grammar.productionOperator.lfp :=
       ⟨s, fields, rule, children⟩
     rwa [OrderHom.map_lfp] at generated
   · apply OrderHom.lfp_le
-    rintro q ⟨s, fields, rule, children⟩
+    intro q hq
+    rcases hq with ⟨s, fields, rule, children⟩
     exact grammar.productive_closed q s fields rule children
 
 end Mettapedia.Logic.ConstraintTypes.Grammar

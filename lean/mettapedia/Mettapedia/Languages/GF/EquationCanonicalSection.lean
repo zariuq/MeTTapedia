@@ -201,7 +201,7 @@ theorem normalizeUseN_equivalent (term : Pattern) :
       gfLegacySemanticLanguageDef (normalizeUseN term) term := by
   generalize measureEquality : sizeOf term = measure
   induction measure using Nat.strong_induction_on generalizing term with
-  | h measure inductionHypothesis =>
+  | ind measure inductionHypothesis =>
     cases term with
     | fvar name =>
       simp only [normalizeUseN]

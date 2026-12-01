@@ -59,8 +59,8 @@ theorem termValue_move {first second : base.Elements} (step : first ⟶ second)
     (term : family.native.obj first) :
     move D step.1 (termValue family first term) =
       termValue family second (family.native.map step term) := by
-  rcases first with ⟨first, parameter⟩
-  rcases second with ⟨second, other⟩
+  cases first; rename_i first parameter
+  cases second; rename_i second other
   rcases step with ⟨arrival, follows⟩
   change first ⟶ second at arrival
   change base.map arrival parameter = other at follows
@@ -175,7 +175,7 @@ def sigma : Family base where
 theorem sum_value (point : base.Elements) (term : (sigma domain body).native.obj point) :
     termValue (sigma domain body) point term = ContextualGraphOrderedPairs.orderedPair
       (termValue domain point term.1)
-      (termValue body ((flatten domain.native).obj ⟨point, term.1⟩) term.2) := rfl
+      (termValue body ((flatten domain.native).obj { obj := point, val := term.1 }) term.2) := rfl
 
 /-- The ordered-pair observation identifies precisely its two component
 readings. Native body fibres are not transported across this equality. -/
@@ -183,8 +183,8 @@ theorem sum_kernel (point : base.Elements) (first second : (sigma domain body).n
     Nonempty (Equal (termValue (sigma domain body) point first) (termValue (sigma domain body) point second)) ↔
       Nonempty (Equal (termValue domain point first.1) (termValue domain point second.1)) ∧
         Nonempty (Equal
-          (termValue body ((flatten domain.native).obj ⟨point, first.1⟩) first.2)
-          (termValue body ((flatten domain.native).obj ⟨point, second.1⟩) second.2)) :=
+          (termValue body ((flatten domain.native).obj { obj := point, val := first.1 }) first.2)
+          (termValue body ((flatten domain.native).obj { obj := point, val := second.1 }) second.2)) :=
   ContextualGraphOrderedPairs.orderedPair_kernel
 
 end Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphMaterialFamilies

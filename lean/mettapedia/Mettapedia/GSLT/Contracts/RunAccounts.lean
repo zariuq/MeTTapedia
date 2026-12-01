@@ -69,7 +69,7 @@ inductive Event where
   deriving DecidableEq, Repr
 
 /-- Traces of events are compared as lists. -/
-instance : DecidableEq (FreeMonoid Event) := inferInstanceAs (DecidableEq (List Event))
+instance : DecidableEq (FreeMonoid Event) := FreeMonoid.toListEquiv.decidableEq
 
 /-- The observer keeping only the events a predicate selects. -/
 def keepOnly (keep : Event → Bool) : FreeMonoid Event →* FreeMonoid Event :=

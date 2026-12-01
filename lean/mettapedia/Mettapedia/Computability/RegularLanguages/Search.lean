@@ -361,9 +361,9 @@ theorem search_longest (input : List α) (span : MatchSpan)
 
 section Examples
 
-private def oneOrTwoA : Language Char := fun word => word = ['a'] ∨ word = ['a', 'a']
-private instance : DecidablePred (· ∈ oneOrTwoA) := fun _ => inferInstanceAs
-  (Decidable (_ = ['a'] ∨ _ = ['a', 'a']))
+private def oneOrTwoA : Language Char := {word | word = ['a'] ∨ word = ['a', 'a']}
+private instance : DecidablePred (· ∈ oneOrTwoA) := fun word =>
+  inferInstanceAs (Decidable (word = ['a'] ∨ word = ['a', 'a']))
 
 /-- Ordered alternatives do not override longest-match selection. -/
 theorem longestPrefix_oneOrTwoA : longestPrefix oneOrTwoA ['a', 'a'] = some 2 := by

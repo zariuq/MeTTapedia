@@ -200,8 +200,8 @@ theorem every_cycle_agent_steps {interface : WalkingParallelPair}
     | right => exact ⟨.one, 𝟙 _, WalkingParallelPairHom.left, cycle_return_step⟩
 
 theorem cycle_inductive_is_empty :
-    PredicateFixedPointEncodings.least (ipoSystem cycleRules).progressOnJudgments = ∅ := by
-  have closed : (ipoSystem cycleRules).progressOnJudgments
+    PredicateFixedPointEncodings.least (ipoSystem cycleRules).progressOnJudgmentSet = ∅ := by
+  have closed : (ipoSystem cycleRules).progressOnJudgmentSet
       (∅ : Set (Judgment (fun interface : WalkingParallelPair => WalkingParallelPair.zero ⟶ interface))) ≤
         (∅ : Set (Judgment (fun interface : WalkingParallelPair => WalkingParallelPair.zero ⟶ interface))) := by
     rintro ⟨interface, first, second⟩ progressed
@@ -221,8 +221,8 @@ theorem cycle_coinductive_contains_actual_agent :
 theorem cycle_inductive_cannot_be_bisimilarity :
     ¬(ipoSystem cycleRules).leastRelation WalkingParallelPair.one
       WalkingParallelPairHom.left WalkingParallelPairHom.left := by
-  change ¬PredicateFixedPointEncodings.least (ipoSystem cycleRules).progressOnJudgments
-    ⟨WalkingParallelPair.one, WalkingParallelPairHom.left, WalkingParallelPairHom.left⟩
+  change ¬(⟨WalkingParallelPair.one, WalkingParallelPairHom.left, WalkingParallelPairHom.left⟩ ∈
+    PredicateFixedPointEncodings.least (ipoSystem cycleRules).progressOnJudgmentSet)
   rw [cycle_inductive_is_empty]
   exact id
 

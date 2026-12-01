@@ -276,7 +276,7 @@ theorem log_reads_eq_iff {removal : End} (log : (logTheory removal).Holds B)
     have := log_reads_adds log [] w
     rwa [List.nil_append, empty, List.nil_append] at this
   rw [reads, reads]
-  exact toList.injective.eq_iff
+  exact FreeAddMonoid.toListEquiv.injective.eq_iff
 
 /-- **The bag adds the word**: after any history, an add history adds its
 word to the view. -/
@@ -574,7 +574,7 @@ theorem log_reads_commute_iff {removal : End} (log : (logTheory removal).Holds B
     rw [show ([] : List (Command α)) ++ [.add x, .add y] = adds (.ofList [x, y]) from rfl,
       show ([] : List (Command α)) ++ [.add y, .add x] = adds (.ofList [y, x]) from rfl,
       log_reads_eq_iff log] at this
-    exact (List.cons.inj (FreeAddMonoid.ofList.injective this)).1
+    exact (List.cons.inj (FreeAddMonoid.toListEquiv.symm.injective this)).1
   · intro all history x y
     rw [all x y]
 

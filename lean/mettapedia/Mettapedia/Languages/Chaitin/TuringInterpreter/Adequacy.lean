@@ -58,7 +58,7 @@ theorem loop_fuel_reflected (source : TuringMachine.Machine) (fuel : Nat) :
       ∃ final, final ∈ StateTransition.eval source.next? configuration ∧
         observation = ⟨.success (encodeConfiguration final), [], []⟩ ∧ rest = input := by
   induction fuel using Nat.strong_induction_on with
-  | h fuel recurse =>
+  | ind fuel recurse =>
       intro configuration environment contract input rest observation computed
       cases selected : source.entryFor configuration with
       | none =>

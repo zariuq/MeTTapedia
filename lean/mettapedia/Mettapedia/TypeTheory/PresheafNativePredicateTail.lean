@@ -98,8 +98,8 @@ theorem eliminateTerm_value (A : NativeType P)
     (B : NativeType (totalSpace A.decoded))
     (motive : NativeType (totalSpace B.decoded)) (term : motive.decoded.sections)
     (world : Cᵒᵖ) (receipt : (totalSpace (suffix A predicate B).decoded).obj world) :
-    (eliminateTerm A predicate B motive term).val ⟨world, receipt⟩ =
-      term.val ⟨world, (suffixMap A predicate B).app world receipt⟩ := rfl
+    (eliminateTerm A predicate B motive term).val { obj := world, val := receipt } =
+      term.val { obj := world, val := (suffixMap A predicate B).app world receipt } := rfl
 
 theorem suffix_reindex (A : NativeType P)
     (predicate : Subfunctor (totalSpace A.decoded))

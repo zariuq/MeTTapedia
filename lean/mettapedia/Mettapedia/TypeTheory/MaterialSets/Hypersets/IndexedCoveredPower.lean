@@ -82,7 +82,7 @@ theorem supports_image (first : NaturalHom A B) (second : NaturalHom F B)
   change second.app argument.1.1 (operation.app argument.1.1 source) =
     first.app argument.1.1 source at square
   rw [← same, square]
-  exact supported ⟨argument.1, source⟩ admitted
+  exact supported { obj := argument.obj, val := source } admitted
 
 def image (first : NaturalHom A B) (second : NaturalHom F B)
     (operation : NaturalHom A F) (commutes : operation.comp second = first) :

@@ -37,18 +37,18 @@ abbrev NativeCertificate (stage : Nat) :=
   PresheafReadout.NativeFibre certificateProjection (op stage) source
 
 def certificateEquiv (stage : Nat) :
-    NativeCertificate stage ≃ certificateFamily.obj ⟨world stage, source⟩ :=
+    NativeCertificate stage ≃ certificateFamily.obj { obj := world stage, val := source } :=
   (PresheafReadout.pointFibreEquiv certificateProjection (op stage) source).trans
-    (projectionFibreEquiv certificateFamily ⟨world stage, source⟩).symm
+    (projectionFibreEquiv certificateFamily { obj := world stage, val := source }).symm
 
-def nativeCertificate (stage : Nat) (certificate : certificateFamily.obj ⟨world stage, source⟩) :
+def nativeCertificate (stage : Nat) (certificate : certificateFamily.obj { obj := world stage, val := source }) :
     NativeCertificate stage :=
   PresheafReadout.encodePoint certificateProjection (op stage) source ⟨source, certificate⟩ rfl
 
 theorem complete_current_readout (stage : Nat)
-    (certificate : certificateFamily.obj ⟨world stage, source⟩) :
+    (certificate : certificateFamily.obj { obj := world stage, val := source }) :
     certificateEquiv stage (nativeCertificate stage certificate) = certificate := by
-  change (projectionFibreEquiv certificateFamily ⟨world stage, source⟩).symm
+  change (projectionFibreEquiv certificateFamily { obj := world stage, val := source }).symm
     (PresheafReadout.decodePoint certificateProjection (op stage) source
       (nativeCertificate stage certificate)) = certificate
   rw [nativeCertificate, PresheafReadout.decode_encode]
@@ -70,12 +70,12 @@ theorem initial_generated_fibre_is_empty : IsEmpty (NativeCertificate 0) :=
   ⟨fun supplied => no_scoped_certificate_initial ⟨certificateEquiv 0 supplied⟩⟩
 
 def firstScoped (stage : Nat) (witness : Fin (stage + 2)) :
-    certificateFamily.obj ⟨world (stage + 1), source⟩ :=
+    certificateFamily.obj { obj := world (stage + 1), val := source } :=
   scopedEvents.introduce postcondition (world (stage + 1))
     ⟨⟨source, firstEvent⟩, ⟨rfl, Nat.zero_lt_succ _⟩⟩ ⟨⟨rfl⟩, witness⟩
 
 def secondScoped (stage : Nat) (witness : Fin (stage + 2)) :
-    certificateFamily.obj ⟨world (stage + 1), source⟩ :=
+    certificateFamily.obj { obj := world (stage + 1), val := source } :=
   scopedEvents.introduce postcondition (world (stage + 1))
     ⟨⟨source, secondEvent⟩, ⟨rfl, Nat.zero_lt_succ _⟩⟩ ⟨⟨rfl⟩, witness⟩
 
@@ -90,7 +90,7 @@ theorem equal_endpoints_retain_distinct_generated_values (stage : Nat) (witness 
   have certificates := congrArg (certificateEquiv (stage + 1)) same
   rw [complete_current_readout, complete_current_readout] at certificates
   have positions := congrArg (fun certificate : certificateFamily.obj
-    ⟨world (stage + 1), source⟩ => certificate.val.1.val.2.evidence.selected.outputIndex) certificates
+    { obj := world (stage + 1), val := source } => certificate.val.1.val.2.evidence.selected.outputIndex) certificates
   exact Nat.zero_ne_one positions
 
 theorem actual_endpoint_readouts_agree (stage : Nat) (witness : Fin (stage + 2)) :
@@ -102,7 +102,7 @@ theorem actual_endpoint_readouts_agree (stage : Nat) (witness : Fin (stage + 2))
   rfl
 
 theorem complete_future_section_readout (stage : Nat)
-    (certificate : certificateFamily.obj ⟨world stage, source⟩) :
+    (certificate : certificateFamily.obj { obj := world stage, val := source }) :
     ((decode indexed (op (PresheafReadout.worldObject (op stage)))
       (PresheafReadout.argument certificateProjection (op stage) source)
       (nativeCertificate stage certificate)).val.down.app (world (stage + 1)))
@@ -114,7 +114,7 @@ theorem complete_future_section_readout (stage : Nat)
   exact futureRead.trans (congrArg (fun value => certificateValues.map (advance stage) value) initialRead)
 
 theorem wrong_complete_current_certificate_cannot_encode (stage : Nat)
-    (first second : certificateFamily.obj ⟨world stage, source⟩) (different : first ≠ second) :
+    (first second : certificateFamily.obj { obj := world stage, val := source }) (different : first ≠ second) :
     certificateEquiv stage (nativeCertificate stage first) ≠ second := by
   rw [complete_current_readout]
   exact different

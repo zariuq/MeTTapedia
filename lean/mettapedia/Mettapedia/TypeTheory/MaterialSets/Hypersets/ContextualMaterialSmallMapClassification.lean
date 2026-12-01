@@ -115,53 +115,50 @@ abbrev representedTotal := ContextualSmallFamilyUniverse.total (smallFamily doma
 def representedForward : NaturalHom (representedTotal domain operation change enumerations)
     (pullback operation change) where
   app point receipt :=
-    let decoded := fibreDecoder domain operation change enumerations ⟨point, receipt.1⟩ receipt.2
+    let decoded := fibreDecoder domain operation change enumerations (F.elementsMk point receipt.1) receipt.2
     ⟨(decoded.val, receipt.1), decoded.property⟩
   naturality {first second} step receipt := by
     apply Subtype.ext
     apply Prod.ext
     · exact (decode_restriction domain operation change enumerations
-        (CategoryOfElements.homMk (F := F) ⟨first, receipt.1⟩
-          ⟨second, F.map step receipt.1⟩ step rfl) receipt.2).symm
+        (Functor.Elements.homMk (F := F) (x := { obj := first, val := receipt.1 }) (y := { obj := second, val := F.map step receipt.1 }) step rfl) receipt.2).symm
     · rfl
 
 def representedBackward : NaturalHom (pullback operation change)
     (representedTotal domain operation change enumerations) where
   app point pair := ⟨pair.val.2,
-    (fibreDecoder domain operation change enumerations ⟨point, pair.val.2⟩).symm
+    (fibreDecoder domain operation change enumerations (F.elementsMk point pair.val.2)).symm
       ⟨pair.val.1, pair.property⟩⟩
   naturality {first second} step pair := by
     change (⟨F.map step pair.val.2,
       smallMap domain operation change enumerations
-        (CategoryOfElements.homMk (F := F) ⟨first, pair.val.2⟩
-          ⟨second, F.map step pair.val.2⟩ step rfl)
-        ((fibreDecoder domain operation change enumerations ⟨first, pair.val.2⟩).symm
+        (Functor.Elements.homMk (F := F) (x := { obj := first, val := pair.val.2 }) (y := { obj := second, val := F.map step pair.val.2 }) step rfl)
+        ((fibreDecoder domain operation change enumerations (F.elementsMk first pair.val.2)).symm
           ⟨pair.val.1, pair.property⟩)⟩ :
       (representedTotal domain operation change enumerations).obj second) = _
     apply congrArg (fun code =>
       (⟨F.map step pair.val.2, code⟩ : (representedTotal domain operation change enumerations).obj second))
     exact smallMap_encode domain operation change enumerations
-      (CategoryOfElements.homMk (F := F) ⟨first, pair.val.2⟩
-        ⟨second, F.map step pair.val.2⟩ step rfl) ⟨pair.val.1, pair.property⟩
+      (Functor.Elements.homMk (F := F) (x := { obj := first, val := pair.val.2 }) (y := { obj := second, val := F.map step pair.val.2 }) step rfl) ⟨pair.val.1, pair.property⟩
 
 theorem represented_forward_backward (point : context.base.Elements) (pair : (pullback operation change).obj point) :
     (representedForward domain operation change enumerations).app point
       ((representedBackward domain operation change enumerations).app point pair) = pair := by
   apply Subtype.ext
   exact Prod.ext (congrArg Subtype.val
-    ((fibreDecoder domain operation change enumerations ⟨point, pair.val.2⟩).apply_symm_apply
+    ((fibreDecoder domain operation change enumerations (F.elementsMk point pair.val.2)).apply_symm_apply
       ⟨pair.val.1, pair.property⟩)) rfl
 
 theorem represented_backward_forward (point : context.base.Elements)
     (receipt : (representedTotal domain operation change enumerations).obj point) :
     (representedBackward domain operation change enumerations).app point
       ((representedForward domain operation change enumerations).app point receipt) = receipt := by
-  change (⟨receipt.1, (fibreDecoder domain operation change enumerations ⟨point, receipt.1⟩).symm
-    (fibreDecoder domain operation change enumerations ⟨point, receipt.1⟩ receipt.2)⟩ :
+  change (⟨receipt.1, (fibreDecoder domain operation change enumerations (F.elementsMk point receipt.1)).symm
+    (fibreDecoder domain operation change enumerations (F.elementsMk point receipt.1) receipt.2)⟩ :
     (representedTotal domain operation change enumerations).obj point) = receipt
   exact congrArg (fun code =>
     (⟨receipt.1, code⟩ : (representedTotal domain operation change enumerations).obj point))
-    ((fibreDecoder domain operation change enumerations ⟨point, receipt.1⟩).symm_apply_apply receipt.2)
+    ((fibreDecoder domain operation change enumerations (F.elementsMk point receipt.1)).symm_apply_apply receipt.2)
 
 theorem represented_forward_backward_hom :
     (representedBackward domain operation change enumerations).comp

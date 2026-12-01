@@ -1256,7 +1256,7 @@ theorem prefix_of_program (steps : Nat)
       machines ((SharedContinuation.step (program spec))^[steps] state) =
         (expandFirst spec)^[count] (machines state) := by
   induction steps using Nat.strong_induction_on generalizing state with
-  | h steps ih =>
+  | ind steps ih =>
       rcases state with ⟨frontier, emitted⟩
       cases frontier with
       | nil =>

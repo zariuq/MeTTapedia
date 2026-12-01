@@ -123,16 +123,14 @@ theorem isProjectiveMeasureFamily_of_tendsto_stageProbabilityFamily
       Tendsto
         (fun n =>
           ProbabilityMeasure.map
-            (stageProbabilityFamily E M ξ (φ n) I)
-            hr_cont.measurable.aemeasurable)
+            (stageProbabilityFamily E M ξ (φ n) I) r)
         atTop
-        (𝓝 (ProbabilityMeasure.map (P I) hr_cont.measurable.aemeasurable)) := by
+        (𝓝 (ProbabilityMeasure.map (P I) r)) := by
     exact (ProbabilityMeasure.continuous_map hr_cont).continuousAt.tendsto.comp hI
   have hStageEq :
       (fun n =>
         ProbabilityMeasure.map
-          (stageProbabilityFamily E M ξ (φ n) I)
-          hr_cont.measurable.aemeasurable) =
+          (stageProbabilityFamily E M ξ (φ n) I) r) =
       (fun n => stageProbabilityFamily E M ξ (φ n) J) := by
     funext n
     apply ProbabilityMeasure.toMeasure_injective
@@ -144,10 +142,10 @@ theorem isProjectiveMeasureFamily_of_tendsto_stageProbabilityFamily
       Tendsto
         (fun n => stageProbabilityFamily E M ξ (φ n) J)
         atTop
-        (𝓝 (ProbabilityMeasure.map (P I) hr_cont.measurable.aemeasurable)) := by
+        (𝓝 (ProbabilityMeasure.map (P I) r)) := by
     simpa [hStageEq] using hMapJ
   have hEqProb :
-      ProbabilityMeasure.map (P I) hr_cont.measurable.aemeasurable = P J :=
+      ProbabilityMeasure.map (P I) r = P J :=
     tendsto_nhds_unique hMapI hJ
   simpa [r] using
     (congrArg (fun ν : ProbabilityMeasure (LocalAssignment Atom J) =>

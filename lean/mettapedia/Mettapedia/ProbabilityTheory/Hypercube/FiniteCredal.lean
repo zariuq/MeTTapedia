@@ -18,7 +18,7 @@ open scoped BigOperators
 variable {X Y I : Type*} [Fintype X] [Fintype Y] [Fintype I]
 
 /-- Distributions obtained by mixing the displayed generators. -/
-def generated (generators : I → Prob X) : Set (Prob X) :=
+noncomputable def generated (generators : I → Prob X) : Set (Prob X) :=
   Set.range fun weights : Prob I => Prob.bind weights generators
 
 theorem generated_contains [DecidableEq I] (generators : I → Prob X) (i : I) :
