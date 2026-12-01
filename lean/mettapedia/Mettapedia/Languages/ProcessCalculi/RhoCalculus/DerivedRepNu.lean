@@ -568,9 +568,9 @@ private theorem hasDerivedHead_semanticSubstName_false
     hasDerivedHead (semanticSubstName k replacementName name) = false := by
   unfold semanticSubstName semanticSubstNameMark
   by_cases hit : Canonical.canonicalize name = .bvar k
-  · rw [if_pos hit]
+  · rw [ite_eq_left hit]
     exact hrepl
-  · rw [if_neg hit]
+  · rw [ite_eq_right hit]
     exact hasDerivedHead_semanticNormalizeName_false hname
 
 mutual

@@ -49,7 +49,7 @@ theorem compose_apply (width : Nat) (outer inner : Assignment Head width) (term 
 /-- A loose index at the boundary remains a real substitution port. -/
 def atBoundary (width : Nat) (replacement : Term Head) : Assignment Head width :=
   ⟨fun index => if index = width then replacement else .idx index,
-    fun _index inside => if_neg (Nat.ne_of_lt inside)⟩
+    fun _index inside => ite_eq_right (Nat.ne_of_lt inside)⟩
 
 theorem atBoundary_apply (width : Nat) (replacement : Term Head) :
     Term.substituteMany (atBoundary width replacement).val (.idx width) = replacement := by

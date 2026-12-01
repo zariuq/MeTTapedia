@@ -94,8 +94,8 @@ theorem deliverAt_sound {index : Nat} {network rest : List (Envelope α)} {messa
   | cons head tail =>
       simp only [suffix] at selected
       by_cases earlier : (network.take index).any (fun other => decide (other.key = head.key)) = true
-      · simp only [earlier, if_true, reduceCtorEq] at selected
-      · rw [if_neg earlier] at selected
+      · simp only [earlier, ite_true, reduceCtorEq] at selected
+      · rw [ite_eq_right earlier] at selected
         obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Option.some.inj selected)
         have apart : ∀ other ∈ network.take index, other.key ≠ head.key := by
           simpa only [Bool.not_eq_true, List.any_eq_false, decide_eq_true_eq] using earlier

@@ -204,7 +204,7 @@ theorem beta_mean_formula (α β : ℝ) (hα : 0 < α) (hβ : 0 < β) :
   calc ∫ x in Ioo 0 1, x * betaPDFReal α β x
       = ∫ x in Ioo 0 1, (1 / beta α β) * (x ^ α * (1 - x) ^ (β - 1)) := by
         refine MeasureTheory.setIntegral_congr_fun measurableSet_Ioo (fun x hx ↦ ?_)
-        rw [betaPDFReal, if_pos ⟨hx.1, hx.2⟩]
+        rw [betaPDFReal, ite_eq_left ⟨hx.1, hx.2⟩]
         have hx_pos : 0 < x := hx.1
         -- x * (1/B * x^(α-1) * (1-x)^(β-1)) = (1/B) * (x^α * (1-x)^(β-1))
         have h_combine : x * x ^ (α - 1) = x ^ α := by

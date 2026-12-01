@@ -304,7 +304,7 @@ def diagonalOnlyBase
       (elimination.reflexivitySubstitution boolFamily endpoint).1.1.2 =
         (elimination.reflexivitySubstitution boolFamily endpoint).1.2
     then PUnit.{1} else Empty)
-  exact if_pos endpointsEqual ▸ PUnit.unit
+  exact ite_eq_left endpointsEqual ▸ PUnit.unit
 
 /-- Negative control: full contextual dependency can express a motive that
 rules out the indiscrete fake identity. -/

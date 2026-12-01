@@ -132,7 +132,7 @@ theorem totalize_immediate (sig : TreeSignature.{u}) {x y : ZFSet.{u}}
     (ih : ∀ z, Immediate sig z x → ZFSet.{u}) (h : Immediate sig y x) :
     totalize sig x ih y = ih y h := by
   unfold totalize
-  rw [dif_pos h]
+  rw [dite_eq_left h]
 
 noncomputable def recBody (sig : TreeSignature.{u})
     (step : ZFSet.{u} → ZFSet.{u} → ZFSet.{u} → ZFSet.{u})
@@ -269,14 +269,14 @@ theorem labelsOf_pos (sig : TreeSignature.{u}) (s sub : ZFSet.{u})
     labelsOf sig s sub (⟨p, hpos⟩ :: xs) =
       traceApp (traceApp sub p) (encode xs) := by
   conv_lhs => simp only [labelsOf]
-  rw [dif_pos hp]
+  rw [dite_eq_left hp]
 
 theorem labelsOf_neg (sig : TreeSignature.{u}) (s sub : ZFSet.{u})
     {p : ZFSet.{u}} (hp : p ∉ sig.pos s) (hpos : p ∈ positionSet sig)
     (xs : List (Elements (positionSet sig))) :
     labelsOf sig s sub (⟨p, hpos⟩ :: xs) = absentMark := by
   conv_lhs => simp only [labelsOf]
-  rw [dif_neg hp]
+  rw [dite_eq_right hp]
 
 noncomputable def labelAt (sig : TreeSignature.{u}) (s sub path : ZFSet.{u}) : ZFSet.{u} :=
   @dite _ (path ∈ paths sig) (Classical.propDecidable _)
@@ -287,7 +287,7 @@ theorem labelAt_encode (sig : TreeSignature.{u}) (s sub : ZFSet.{u})
     labelAt sig s sub (encode xs) = labelsOf sig s sub xs := by
   have hp : encode xs ∈ paths sig := ZFSet.mem_range_self xs
   unfold labelAt
-  rw [dif_pos hp, decode_encode_any xs hp]
+  rw [dite_eq_left hp, decode_encode_any xs hp]
 
 noncomputable def assembled (sig : TreeSignature.{u}) (s sub : ZFSet.{u}) : ZFSet.{u} :=
   traceLam (graph (paths sig) (fun path => labelAt sig s sub path))
@@ -349,7 +349,7 @@ theorem labelAt_mem (sig : TreeSignature.{u}) {s sub : ZFSet.{u}}
     (subMem : ∀ p, p ∈ sig.pos s → traceApp sub p ∈ codeSpace sig)
     {q : ZFSet.{u}} (hq : q ∈ paths sig) : labelAt sig s sub q ∈ labelSet sig := by
   unfold labelAt
-  rw [dif_pos hq]
+  rw [dite_eq_left hq]
   cases decode ⟨q, hq⟩ with
   | nil => exact shapeMark_mem sig hs
   | cons head rest =>
@@ -638,16 +638,16 @@ noncomputable def vectorPos (s : ZFSet.{u}) : ZFSet.{u} :=
 noncomputable def vectorNext (s _p : ZFSet.{u}) : ZFSet.{u} := first (second s)
 
 theorem vectorTarget_nil : vectorTarget vnil = numeral 0 := by
-  simp only [vectorTarget, vnil, first_pair, if_true]
+  simp only [vectorTarget, vnil, first_pair, ite_true]
 
 theorem vectorTarget_cons (n a : ZFSet.{u}) : vectorTarget (vcons n a) = insert n n := by
-  simp only [vectorTarget, vcons, first_pair, second_pair, if_neg numeral_one_ne_zero]
+  simp only [vectorTarget, vcons, first_pair, second_pair, ite_eq_right numeral_one_ne_zero]
 
 theorem vectorPos_nil : vectorPos vnil = ∅ := by
-  simp only [vectorPos, vnil, first_pair, if_true]
+  simp only [vectorPos, vnil, first_pair, ite_true]
 
 theorem vectorPos_cons (n a : ZFSet.{u}) : vectorPos (vcons n a) = ({∅} : ZFSet.{u}) := by
-  simp only [vectorPos, vcons, first_pair, if_neg numeral_one_ne_zero]
+  simp only [vectorPos, vcons, first_pair, ite_eq_right numeral_one_ne_zero]
 
 theorem vectorNext_cons (n a p : ZFSet.{u}) : vectorNext (vcons n a) p = n := by
   simp only [vectorNext, vcons, second_pair, first_pair]
@@ -882,13 +882,13 @@ noncomputable def ordPos (s : ZFSet.{u}) : ZFSet.{u} :=
   if s = numeral 0 then ∅ else if s = numeral 1 then {∅} else ZFSet.omega
 
 theorem ordPos_zero : ordPos (numeral 0) = ∅ := by
-  simp only [ordPos, if_true]
+  simp only [ordPos, ite_true]
 
 theorem ordPos_one : ordPos (numeral 1) = ({∅} : ZFSet.{u}) := by
-  simp only [ordPos, if_neg numeral_one_ne_zero, if_true]
+  simp only [ordPos, ite_eq_right numeral_one_ne_zero, ite_true]
 
 theorem ordPos_two : ordPos (numeral 2) = ZFSet.omega := by
-  simp only [ordPos, if_neg numeral_two_ne_zero, if_neg numeral_two_ne_one]
+  simp only [ordPos, ite_eq_right numeral_two_ne_zero, ite_eq_right numeral_two_ne_one]
 
 noncomputable def ordTreeSignature : TreeSignature.{u} where
   index := {numeral 3}
@@ -988,12 +988,12 @@ theorem toInd_node_zero :
     toInd (node (numeral 0) (∅ : ZFSet.{u})) =
       constructorValue (numeral 0) ([] : List ZFSet.{u}) := by
   rw [toInd, recursion_node ordTreeSignature toIndStep numeral_zero_mem_shapes ord_zero_hf]
-  simp only [toIndStep, if_true]
+  simp only [toIndStep, ite_true]
 
 theorem toInd_node_suc {r : ZFSet.{u}} (hr : r ∈ trees ordTreeSignature (numeral 3)) :
     toInd (node (numeral 1) (singletonFun r)) = constructorValue (numeral 1) [toInd r] := by
   rw [toInd, recursion_node ordTreeSignature toIndStep numeral_one_mem_shapes (ord_suc_hf hr)]
-  simp only [toIndStep, if_neg numeral_one_ne_zero, if_true, ordTree_pos, ordPos_one]
+  simp only [toIndStep, ite_eq_right numeral_one_ne_zero, ite_true, ordTree_pos, ordPos_one]
   rw [traceApp_graph_beta _ (ZFSet.mem_singleton.mpr rfl), singletonFun_beta]; rfl
 
 theorem toInd_node_limit {g : ZFSet.{u}}
@@ -1004,7 +1004,7 @@ theorem toInd_node_limit {g : ZFSet.{u}}
         [traceLam (graph ZFSet.omega (fun a => toInd (traceApp g a)))] := by
   rw [toInd, recursion_node ordTreeSignature toIndStep numeral_two_mem_shapes
     (ord_limit_hf hvalues htotal)]
-  simp only [toIndStep, if_neg numeral_two_ne_zero, if_neg numeral_two_ne_one,
+  simp only [toIndStep, ite_eq_right numeral_two_ne_zero, ite_eq_right numeral_two_ne_one,
     ordTree_pos, ordPos_two]; rfl
 
 theorem toTree_zero :

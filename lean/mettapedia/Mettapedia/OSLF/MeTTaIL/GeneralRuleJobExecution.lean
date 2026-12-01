@@ -100,7 +100,7 @@ theorem finishRootIn_complete {Choice : Type} {meaning : GeneralPremise.Matching
     have checked' : checkOpenPatternWellSorted request.environment.language request.environment.free
         request.bound request.expected (request.job.site.context.fill localTarget) = true := checked
     unfold finishRootIn
-    rw [dif_pos represented', dif_pos checked']
+    rw [dite_eq_left represented', dite_eq_left checked']
     exact ⟨_, rfl, rfl⟩
 
 /-- A genuine interpreted local firing supplies all checks omitted by the
@@ -164,7 +164,7 @@ theorem finishRootIn_some_iff {Choice : Type} (meaning : GeneralPremise.Matching
     · cases computed
   · rintro ⟨represented, typed⟩
     unfold finishRootIn
-    rw [dif_pos represented, dif_pos typed]
+    rw [dite_eq_left represented, dite_eq_left typed]
     exact ⟨_, rfl, rfl⟩
 
 theorem finishRootIn_none_iff {Choice : Type} (meaning : GeneralPremise.MatchingInterpretation Choice)

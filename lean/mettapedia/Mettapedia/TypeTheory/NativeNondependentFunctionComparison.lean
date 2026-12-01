@@ -28,7 +28,7 @@ variable {C : Type u} [Category.{u} C]
 variable {P : Cᵒᵖ ⥤ Type u}
 
 def constantFamily (P : Cᵒᵖ ⥤ Type u) (F : Cᵒᵖ ⥤ Type u) : DisplayedFamily P :=
-  CategoryOfElements.π P ⋙ F
+  Functor.Elements.π P ⋙ F
 
 def future (point : P.Elements) {world : Cᵒᵖ} (arrow : point.1 ⟶ world) : P.Elements :=
   P.elementsMk world (P.map arrow point.2)

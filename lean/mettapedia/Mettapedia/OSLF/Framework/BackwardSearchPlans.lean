@@ -390,7 +390,7 @@ theorem answer_complete (exact : ∀ node state, member node state = true ↔ pr
   obtain ⟨fuel, event, eventMember, holds⟩ := fair_complete allGood fair reaches
   refine ⟨fuel, ?_⟩
   unfold answer
-  rw [if_pos (List.any_eq_true.mpr ⟨event, eventMember, (exact _ _).mpr holds⟩)]
+  rw [ite_eq_left (List.any_eq_true.mpr ⟨event, eventMember, (exact _ _).mpr holds⟩)]
 
 
 end Presentation

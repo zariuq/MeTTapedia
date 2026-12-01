@@ -250,10 +250,10 @@ theorem decodeIndex_eq_some {α : Type} [DecidableEq α]
   | zero => exact Fin.elim0 index
   | succ count inductionHypothesis =>
       by_cases firstMatches : names 0 = name
-      · rw [decodeIndex?, if_pos firstMatches] at accepted
+      · rw [decodeIndex?, ite_eq_left firstMatches] at accepted
         cases accepted
         exact firstMatches
-      · rw [decodeIndex?, if_neg firstMatches] at accepted
+      · rw [decodeIndex?, ite_eq_right firstMatches] at accepted
         cases tailAccepted :
             decodeIndex? (fun i : Fin count => names i.succ) name with
         | none => simp [tailAccepted] at accepted

@@ -1058,7 +1058,7 @@ theorem inferType_guestTerm_sound {term : ContractTerm} (applicative : Applicati
                   simp only [functionComputed, argumentComputed, split, Option.bind_some]
                     at computed
                   by_cases same : Mettapedia.Languages.OpenTheory.Ty.same domain argumentTy = true
-                  · rw [if_pos same, Option.some.injEq] at computed
+                  · rw [ite_eq_left same, Option.some.injEq] at computed
                     subst computed
                     obtain ⟨functionType, functionReading, functionEq, functionTyped⟩ :=
                       functionIH functionNamed functionComputed
@@ -1079,7 +1079,7 @@ theorem inferType_guestTerm_sound {term : ContractTerm} (applicative : Applicati
                         subst typesEq
                         exact ⟨typeCodomain, codomainReading, codomainEq.symm,
                           .app functionTyped argumentTyped⟩
-                  · rw [if_neg same] at computed
+                  · rw [ite_eq_right same] at computed
                     cases computed
 
 variable (checker : CheckerSignature naming space leaves signature)

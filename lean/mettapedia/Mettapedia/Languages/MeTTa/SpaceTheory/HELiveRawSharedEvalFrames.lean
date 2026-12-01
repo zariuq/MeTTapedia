@@ -156,7 +156,7 @@ theorem one_eval_address_is_opened {shared : HERawFunctionFrames.SharedScopes}
     (needed : hasOfferedFunction word = true) :
     (scopesAfterEval shared call receiver word)[shared.length]? = some (evalInvocationScope call receiver) ∧
       (scopesAfterEval shared call receiver word).length = shared.length + 1 := by
-  rw [scopesAfterEval,if_pos needed]
+  rw [scopesAfterEval,ite_eq_left needed]
   exact ⟨HERawFunctionFrames.SharedScopes.append_opens_at_length _ _,by simp⟩
 
 theorem eval_installation_keeps_older_scopes {shared : HERawFunctionFrames.SharedScopes}
@@ -174,7 +174,7 @@ theorem exit_through_reached_eval_scope {cursor : Cursor} {shared : HERawFunctio
     (notRoot : cursor.atRoot = false) (reached : cursor.returnScope shared = some scope)
     (exposes : RawBindingScopeExit.Exits frame scope.contains schedule value projected kept) :
     cursor.Exits shared frame schedule value projected kept := by
-  simpa only [Cursor.Exits,notRoot,Bool.false_eq_true,if_false,reached] using exposes
+  simpa only [Cursor.Exits,notRoot,Bool.false_eq_true,ite_false,reached] using exposes
 
 theorem prepared_function_offer_keeps_the_invocation_address {render : Value → Option String} {address : Nat}
     {site : Site Context Parent} {call : Call} {receiver : Receiver}

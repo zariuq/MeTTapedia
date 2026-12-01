@@ -164,13 +164,13 @@ theorem color_column_span (W : Sym2 (V × Fin 3) → ℂ)
         = if a = k then amplitude W (Amplitude.const (V := V) k) else 0 := by
     intro a
     by_cases hak : a = k
-    · rw [if_pos hak, hak]; exact flip_diag_eq W x k
-    · rw [if_neg hak]; exact flip_orthogonal W hzero x k a hak hV
+    · rw [ite_eq_left hak, hak]; exact flip_diag_eq W x k
+    · rw [ite_eq_right hak]; exact flip_orthogonal W hzero x k a hak hV
   have hkey : ρ k * amplitude W (Amplitude.const (V := V) k) = 0 := by
     have hL : ∑ a : Fin 3, ρ a * (if a = k then amplitude W (Amplitude.const (V := V) k)
         else 0) = ρ k * amplitude W (Amplitude.const (V := V) k) := by
       rw [Finset.sum_eq_single_of_mem k (Finset.mem_univ k)
-        (fun a _ ha => by rw [if_neg ha, mul_zero]), if_pos rfl]
+        (fun a _ ha => by rw [ite_eq_right ha, mul_zero]), ite_eq_left rfl]
     rw [← hL]
     rw [Finset.sum_congr rfl fun a _ => by rw [← hrow a]]
     have hswap : ∑ a : Fin 3, ρ a * ∑ z ∈ Finset.univ.erase x, W s((x, a), (z, k)) * N z

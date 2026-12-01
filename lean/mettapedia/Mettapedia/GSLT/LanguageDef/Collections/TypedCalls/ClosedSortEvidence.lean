@@ -207,7 +207,7 @@ theorem match_ctor (c : String) (xs : List String) (args : List Atom)
       cases args with
       | nil => simp at lengths
       | cons a args =>
-          simp only [ctorPat, ctorTerm, Pat.match, if_true]
+          simp only [ctorPat, ctorTerm, Pat.match, ite_true]
           exact matchAll_vars (x :: xs) (a :: args) lengths
 
 /-- Whether a pattern can match an application of `c`: a constructor pattern of

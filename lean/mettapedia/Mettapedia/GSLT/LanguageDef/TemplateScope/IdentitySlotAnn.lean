@@ -462,10 +462,10 @@ theorem scVarHole_map [DecidableEq X] (env : REnv X) (envI : IEnv X) :
             cases hco : codeBound o
             · rfl
             · exact absurd (Or.inl hco) hb
-          simp only [codeMapHoles, if_neg hb, if_pos he, scVarHole, holeRecS, holeRecI]
+          simp only [codeMapHoles, ite_eq_right hb, ite_eq_left he, scVarHole, holeRecS, holeRecI]
           rw [hB]
           rfl
-        · simp only [codeMapHoles, if_neg hb, if_neg he, scVarHole, holeRecS, holeRecI]
+        · simp only [codeMapHoles, ite_eq_right hb, ite_eq_right he, scVarHole, holeRecS, holeRecI]
 
 /-- `codeMapHoles` sends parameters of code to parameters of the same owner,
 and every other name to a name that is not a parameter of code. -/
@@ -477,9 +477,9 @@ theorem scParOK_map [DecidableEq X] (env : REnv X) (envI : IEnv X) :
       · rw [codeMapHoles_owned hb]
         exact Or.inl ⟨hb, hb, rfl⟩
       · by_cases he : o = env y
-        · simp only [codeMapHoles, if_neg hb, if_pos he]
+        · simp only [codeMapHoles, ite_eq_right hb, ite_eq_left he]
           exact Or.inr ⟨fun h => hb h, fun h => h.elim⟩
-        · simp only [codeMapHoles, if_neg hb, if_neg he]
+        · simp only [codeMapHoles, ite_eq_right hb, ite_eq_right he]
           exact Or.inr ⟨fun h => hb h, fun h => hb h⟩
 
 /-- An activation copy of a related binder pair stays related. Both sides gain
@@ -530,13 +530,13 @@ theorem scBare_map [DecidableEq X] (env : REnv X) (envI : IEnv X) {x : Nm (Slot 
           · exact absurd (Or.inl hco) hb
         have hF : o ≠ codeFreeParam := fun h => hb (Or.inr h)
         by_cases he : o = env y
-        · simp only [codeMapHoles, if_neg hb, if_pos he]
+        · simp only [codeMapHoles, ite_eq_right hb, ite_eq_left he]
           refine Or.inl ⟨?_, rfl, Or.inr ⟨?_, rfl⟩, fun hcf => ?_, rfl⟩
           · rw [holeRecS, hB]; rfl
           · rw [codeFreeS]; exact decide_eq_false hF
           · rw [codeFreeS] at hcf
             exact absurd ((decide_eq_false hF).symm.trans hcf.1) Bool.false_ne_true
-        · simp only [codeMapHoles, if_neg hb, if_neg he]
+        · simp only [codeMapHoles, ite_eq_right hb, ite_eq_right he]
           refine Or.inl ⟨?_, ?_, Or.inr ⟨?_, ?_⟩, fun hcf => ?_, rfl⟩
           · rw [holeRecS, hB]; rfl
           · rw [holeRecI, hB]; rfl
@@ -585,19 +585,19 @@ def codeBack : Nm (BId X) → Nm (Slot X)
 /-- A name of code keeps its owner. -/
 theorem codeFwd_code {o : Owner} {y : X} (h : codeBound o = true ∨ o = codeFreeParam) :
     codeFwd (.src (o, y)) = .src (.code y o) := by
-  simp only [codeFwd, if_pos h]
+  simp only [codeFwd, ite_eq_left h]
 
 /-- A slot of a scope owner is that owner's head slot. -/
 theorem codeFwd_scope {o : Owner} {y : X} (h : scopeOwner o) :
     codeFwd (.src (o, y)) = .src (.slot ⟨y, o, o, .head⟩) := by
-  simp only [codeFwd, if_neg (not_code_of_scopeOwner h)]
+  simp only [codeFwd, ite_eq_right (not_code_of_scopeOwner h)]
 
 theorem codeBack_codeFwd : ∀ n : Nm (Slot X), codeBack (codeFwd n) = n
   | .src (o, y) => by
       by_cases h : codeBound o = true ∨ o = codeFreeParam
       · rw [codeFwd_code h]
         rfl
-      · simp only [codeFwd, if_neg h]
+      · simp only [codeFwd, ite_eq_right h]
         rfl
   | .inst _ n => by simp only [codeFwd, codeBack, codeBack_codeFwd n]
 
@@ -720,7 +720,7 @@ theorem bindν_off {ν : Nm (Slot X) → Nm (BId X)} {o : Owner} {ys : List X} {
   | src s =>
       obtain ⟨o', y⟩ := s
       rw [ownKey_map_src, decide_eq_false_iff_not] at h
-      simp only [bindν, if_neg h]
+      simp only [bindν, ite_eq_right h]
   | inst ρ n => rfl
 
 theorem bindν_on {ν : Nm (Slot X) → Nm (BId X)} {o : Owner} {ys : List X} {k : X → SlotId X}
@@ -730,7 +730,7 @@ theorem bindν_on {ν : Nm (Slot X) → Nm (BId X)} {o : Owner} {ys : List X} {k
 theorem bindν_not_mem {ν : Nm (Slot X) → Nm (BId X)} {o o' : Owner} {ys : List X}
     {k : X → SlotId X} {y : X} (h : y ∉ ys) : bindν ν o ys k (.src (o', y)) = ν (.src (o', y)) := by
   simp only [bindν]
-  rw [if_neg (fun h' => h h'.2)]
+  rw [ite_eq_right (fun h' => h h'.2)]
 
 /-! ## Free names and parameters of the slot model -/
 
@@ -958,7 +958,7 @@ theorem frame_of_mem_frameSlots {F : Owner} {b : Tm S (BId X)} {x : BId X}
       cases b with
       | slot k =>
           by_cases hk : k.frame = F
-          · simp only [frameSlotOf, if_pos hk, Option.some.injEq] at hn
+          · simp only [frameSlotOf, ite_eq_left hk, Option.some.injEq] at hn
             exact ⟨k, hn.symm, hk⟩
           · simp [frameSlotOf, hk] at hn
       | par _ _ => simp [frameSlotOf] at hn
@@ -2479,7 +2479,7 @@ theorem rel_ann {R : Owner} (hR : formRoot R) (t : Ann S X) :
         · have hne : (.src ([], z') : Nm (Slot X)) ≠ parName z := by
             simp [parName, hzz]
           rw [Function.update_of_ne hne]
-          simp only [pvSet, if_neg hzz]
+          simp only [pvSet, ite_eq_right hzz]
           exact hμ z' (by simp [Ann.freePars, hz', hzz])
       obtain ⟨Rb, hrel, hres⟩ := ih (k := .code) (env := env.update own (posS ++ [0]))
         (posS := posS ++ [0]) (envI := envI.set own key) (pv := pvSet pv z posI)

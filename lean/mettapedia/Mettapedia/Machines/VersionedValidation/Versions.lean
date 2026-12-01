@@ -164,8 +164,8 @@ theorem countingVersion_succ (i : Fin steps) (k : K) :
       ClassChangedAt store cls k i :=
     ⟨fun ⟨_, changed⟩ => changed, fun changed => ⟨i.isLt, changed⟩⟩
   by_cases changed : ClassChangedAt store cls k i
-  · rw [if_pos (here.mpr changed), if_pos changed]
-  · rw [if_neg (fun found => changed (here.mp found)), if_neg changed]
+  · rw [ite_eq_left (here.mpr changed), ite_eq_left changed]
+  · rw [ite_eq_right (fun found => changed (here.mp found)), ite_eq_right changed]
 
 theorem countingVersion_isVersioning : IsVersioning store cls (countingVersion store cls) :=
   IsVersioning.of_laws
@@ -173,13 +173,13 @@ theorem countingVersion_isVersioning : IsVersioning store cls (countingVersion s
       rw [countingVersion_succ]
       exact Nat.le_add_right _ _)
     (fun i n changed => by
-      rw [countingVersion_succ, if_pos ⟨n, rfl, changed⟩]
+      rw [countingVersion_succ, ite_eq_left ⟨n, rfl, changed⟩]
       exact Nat.lt_succ_self _)
 
 theorem countingVersion_isExact : IsExact store cls (countingVersion store cls) := by
   intro i k moved
   by_contra quiet
-  rw [countingVersion_succ, if_neg quiet, Nat.add_zero] at moved
+  rw [countingVersion_succ, ite_eq_right quiet, Nat.add_zero] at moved
   exact moved rfl
 
 /-- A counting counter is unchanged across a window exactly when no key of its

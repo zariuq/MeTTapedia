@@ -198,7 +198,7 @@ theorem par_congr {first first' partner : Pattern} (firstIn : processes first) (
     ObjectEquivalent RelationEnv.empty piCalc reading (par first partner) (par first' partner) := by
   refine equivalent_of_canon_eq (par_process firstIn partnerIn) (par_process firstIn' partnerIn) ?_
   unfold canon
-  rw [if_pos (par_process firstIn partnerIn), if_pos (par_process firstIn' partnerIn)]
+  rw [ite_eq_left (par_process firstIn partnerIn), ite_eq_left (par_process firstIn' partnerIn)]
   apply canonR_complete (language := piCalc) (block := piRepBlock) (isState_of_process (par_process firstIn partnerIn)).2
     (isState_of_process (par_process firstIn' partnerIn)).2
     (restrictionsBind_of_typed (block := piRepBlock) _ (typed_of_domain (par_process firstIn partnerIn)).1)
@@ -248,7 +248,7 @@ theorem reduces_canonical {source target : Pattern} (sourceIn : processes source
   have canonIs : canon source = canonR piRepBlock redex := by
     rw [canonical.same sourceIn before]
     unfold canon
-    rw [if_pos redexIn]
+    rw [ite_eq_left redexIn]
   have presentedHere : shown ∈ presentations (canon source) := by
     rw [canonIs]
     exact presented
@@ -258,7 +258,7 @@ theorem reduces_canonical {source target : Pattern} (sourceIn : processes source
   refine ⟨shown, presentedHere, next, mem_rawSuccessors raw', reduces_of_presented sourceIn presentedHere raw', ?_⟩
   refine .trans _ _ _ (.symm _ _ after) (equivalent_of_canon_eq contractumIn nextIn ?_)
   unfold canon
-  rw [if_pos contractumIn, if_pos nextIn]
+  rw [ite_eq_left contractumIn, ite_eq_left nextIn]
   exact (canonR_complete (block := piRepBlock) (typed_of_domain nextIn).2 (typed_of_domain contractumIn).2
     (restrictionsBind_of_typed (block := piRepBlock) _ (typed_of_domain nextIn).1) same).symm
 

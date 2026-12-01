@@ -787,7 +787,7 @@ theorem fullHistory?_readFullHistory [DecidableEq Origin]
           | some previous =>
               by_cases same : previous.origin = record.origin
               · simp only [readFullHistory, earlier, found, same,
-                  if_true, Option.some.injEq] at decoded
+                  ite_true, Option.some.injEq] at decoded
                 subst history
                 cases record
                 cases previous

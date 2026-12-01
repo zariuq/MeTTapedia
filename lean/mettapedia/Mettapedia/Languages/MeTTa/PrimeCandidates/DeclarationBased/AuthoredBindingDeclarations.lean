@@ -141,7 +141,7 @@ private theorem lookup_none {Head : Type} (entries : List (DeclName × Entry Hea
   | nil => rfl
   | cons entry entries inductionHypothesis =>
       simp only [Signature.ofList, List.foldr, Signature.insert]
-      rw [if_neg (missing entry List.mem_cons_self)]
+      rw [ite_eq_right (missing entry List.mem_cons_self)]
       exact inductionHypothesis (fun value member => missing value (List.mem_cons_of_mem _ member))
 
 theorem constructor_lookup (source : NativeSignature.Installation language) (position : source.Constructor) :
@@ -843,8 +843,8 @@ theorem install?_complete {language : LanguageDef} (sortNames : language.typeNam
     ∃ installed, install? language = some installed := by
   obtain ⟨original, decoded⟩ := NativeSignature.install?_complete headers
   unfold install?
-  rw [dif_pos sortNames, dif_pos constructorNames,
-    dif_pos ((BindingSemanticAdmission.check_exact language).mpr binding), decoded]
+  rw [dite_eq_left sortNames, dite_eq_left constructorNames,
+    dite_eq_left ((BindingSemanticAdmission.check_exact language).mpr binding), decoded]
   exact ⟨_, rfl⟩
 
 theorem install?_exact (language : LanguageDef) :
@@ -1761,18 +1761,18 @@ theorem operatorIntermediate_expands (source : NativeSignature.Installation lang
       operatorImage source operator sort resultRead := by
   cases operator with
   | constructor rule member ordinary parameters =>
-      exact if_neg (constructor_ne_identity (constructorIndex rule member))
+      exact ite_eq_right (constructor_ne_identity (constructorIndex rule member))
   | collectionConstructor rule member name kind element shape count =>
       exact False.elim (no_collection_constructor source rule member name kind element
         ((GrammarRule.bareParams_cons_iff _ _ _).mp shape).2)
-  | lambda domain codomain => exact if_pos rfl
+  | lambda domain codomain => exact ite_eq_left rfl
   | multiLambda domain codomain count =>
       cases sort with
       | sort position => cases resultRead
       | function first last =>
           have domains := (TypeExpr.arrow.inj resultRead).1
           cases first <;> cases domains
-  | subst domain codomain => exact if_pos rfl
+  | subst domain codomain => exact ite_eq_left rfl
   | collection kind element count => cases sort <;> cases resultRead
 
 theorem operators_expand (source : NativeSignature.Installation language)
@@ -3232,7 +3232,7 @@ theorem RuleMetavariables.fixedTemplate_typing
     (metadata.templateRules source ruleIndex []) .nil
     (.const (metadata.declarationName ruleIndex index)) type) typeEq).mp typed
   simpa only [ConstantExpansion.expand, expansion,
-    if_neg (metadata.declarationName_ne_identity ruleIndex index),
+    ite_eq_right (metadata.declarationName_ne_identity ruleIndex index),
     TelescopeAbstraction.liftClosed_zero] using typedActual
 
 /-- Original finite metadata now supplies both selector hypotheses of the
@@ -3350,7 +3350,7 @@ theorem RuleMetavariables.expand_specialization
     simp [expansion, ConstantSubstitution.specializedValues, metadata.positions_identity,
       ClosedOperators.Derived.identity, ConstantSubstitution.interpret,
       ConstantExpansion.expand, liftSub, liftClosed, rename, liftRen]
-  · simp only [expansion, if_neg derived, ConstantSubstitution.interpret]
+  · simp only [expansion, ite_eq_right derived, ConstantSubstitution.interpret]
     cases selected : metadata.positions ruleIndex [] name with
     | none => simp [ConstantSubstitution.specializedValues, selected,
         ConstantExpansion.expand, expansion, derived, liftClosed, rename]

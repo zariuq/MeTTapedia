@@ -1202,7 +1202,7 @@ theorem service_post_write (request : Request authority (size := size))
       ([Event.performed ⟨PUnit.unit,request.world,.write (.append request.reader [request.argument]),.ok ()⟩],
         .exhausted ⟨PUnit.unit,.ok (.ret [(.symbol "ack",request.frame)]),after⟩) := by
   have moved := service_request_step authority required request
-  simp only [OwnWrite.step,if_pos allowed,OrderedDependencyStore.step] at moved
+  simp only [OwnWrite.step,ite_eq_left allowed,OrderedDependencyStore.step] at moved
   rw [(service authority required).run_succ_publish moved]
   rfl
 
@@ -1215,7 +1215,7 @@ theorem service_completed (request : Request authority (size := size))
       ([Event.performed ⟨PUnit.unit,request.world,.write (.append request.reader [request.argument]),.ok ()⟩],
         .finished (.returned (after,[(.symbol "ack",request.frame)]))) := by
   have moved := service_request_step authority required request
-  simp only [OwnWrite.step,if_pos allowed,OrderedDependencyStore.step] at moved
+  simp only [OwnWrite.step,ite_eq_left allowed,OrderedDependencyStore.step] at moved
   rw [(service authority required).run_succ_publish moved]
   have terminal := service_terminal_step authority required
     {request.world with store := OrderedDependencyStore.appendOwn request.world.store request.reader [request.argument]}
@@ -1233,7 +1233,7 @@ theorem service_denied (request : Request authority (size := size))
       ([Event.performed ⟨PUnit.unit,request.world,.write (.append request.reader [request.argument]),
         .error .denied⟩], .finished (.faulted (request.world,.denied))) := by
   have moved := service_request_step authority required request
-  simp only [OwnWrite.step,if_neg denied] at moved
+  simp only [OwnWrite.step,ite_eq_right denied] at moved
   rw [(service authority required).run_succ_publish moved]
   have terminal := service_terminal_step authority required request.world (.error .denied)
   simp only [Except.map] at terminal
@@ -1299,7 +1299,7 @@ theorem handled_post_write (configuration : Configuration authority (size := siz
         .exhausted (.handling request (.enter configuration)
           ⟨PUnit.unit,.ok (.ret [(.symbol "ack",request.frame)]),after⟩)) := by
   have moved := service_request_step authority required request
-  simp only [OwnWrite.step,if_pos allowed,OrderedDependencyStore.step] at moved
+  simp only [OwnWrite.step,ite_eq_left allowed,OrderedDependencyStore.step] at moved
   have written : (handled authority required).step
       (.handling request (.enter configuration) (load authority required request)) =
       some (.publish
@@ -1364,7 +1364,7 @@ theorem handled_denied (configuration : Configuration authority (size := size))
         .performed ⟨PUnit.unit,request.world,.write (.append request.reader [request.argument]),.error .denied⟩,
         .replied (.faulted (request.world,.denied))],.finished (.faulted (request.world,.denied))) := by
   have moved := service_request_step authority required request
-  simp only [OwnWrite.step,if_neg denied] at moved
+  simp only [OwnWrite.step,ite_eq_right denied] at moved
   have written : (handled authority required).step
       (.handling request (.enter configuration) (load authority required request)) =
       some (.publish
@@ -1447,7 +1447,7 @@ theorem rebase_admitted (configuration : Configuration authority (size := size))
     (allowed : FrameUpdate current.point.authority
       (required (.append request.reader [request.argument]) current.point.world)) :
     rebase authority required configuration current = .ok {configuration with world := current} := by
-  simp only [rebase,found,valid,true_and,if_pos allowed]
+  simp only [rebase,found,valid,true_and,ite_eq_left allowed]
 
 theorem rebase_refused (configuration : Configuration authority (size := size))
     (request : Request authority (size := size)) (current : World authority (size := size))
@@ -1458,7 +1458,7 @@ theorem rebase_refused (configuration : Configuration authority (size := size))
         (required (.append request.reader [request.argument]) current.point.world)) :
     rebase authority required configuration current = .error configuration := by
   simp only [rebase,found]
-  apply if_neg
+  apply ite_eq_right
   rcases refused with stale | denied
   · simp only [stale,Bool.false_eq_true,false_and,not_false_eq_true]
   · exact fun admitted => denied admitted.2
@@ -2319,7 +2319,7 @@ theorem deliverRetainedChecked_admitted
       ((checkRead_iff_canPublish saved.world.store current.store request.reader).mp valid)
   refine ⟨next, cleared, ?_, ?_, ?_⟩
   · simp only [deliverRetainedChecked, found]
-    rw [if_pos matched, if_pos currentView, if_pos allowed, release]
+    rw [ite_eq_left matched, ite_eq_left currentView, ite_eq_left allowed, release]
   · exact IssuedReturn.releaseIssued_preserves_validity registry handle next cleared _
       registryValid release
   · have revoked := IssuedReturn.releaseIssued_revokes_old_and_cleared
@@ -2364,7 +2364,7 @@ theorem deliverRetainedChecked_unissued
     (CapturedReadView.validate_accepted_iff_canPublish _ _).2
       ((checkRead_iff_canPublish saved.world.store current.store request.reader).mp valid)
   simp only [deliverRetainedChecked, found]
-  rw [if_pos matched, if_pos currentView, if_pos allowed, release]
+  rw [ite_eq_left matched, ite_eq_left currentView, ite_eq_left allowed, release]
 
 /-- Stale reached dependencies refuse before inspecting or consuming the issued
 row. -/
@@ -2401,7 +2401,7 @@ theorem deliverRetainedChecked_stale
     intro accepted
     exact noPublish ((CapturedReadView.validate_accepted_iff_canPublish _ _).mp accepted)
   simp only [deliverRetainedChecked, found]
-  rw [if_pos matched, if_neg (by simp [currentView])]
+  rw [ite_eq_left matched, ite_eq_right (by simp [currentView])]
 
 /-- Current dependencies do not substitute for the current operation right;
 denial also happens before registry release. -/
@@ -2431,7 +2431,7 @@ theorem deliverRetainedChecked_denied
     (CapturedReadView.validate_accepted_iff_canPublish _ _).2
       ((checkRead_iff_canPublish saved.world.store current.store request.reader).mp valid)
   simp only [deliverRetainedChecked, found]
-  rw [if_pos matched, if_pos currentView, if_neg denied]
+  rw [ite_eq_left matched, ite_eq_left currentView, ite_eq_right denied]
 
 /-- Returning at the selected native site removes that site, including beneath
 arbitrary retained context frames. -/

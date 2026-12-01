@@ -188,11 +188,11 @@ theorem ResolutionScan.result_eq
       rfl
   | skipped clause clauses counter finalCounter alts skipped tail
       inductionHypothesis =>
-      simp only [scanResolution, skipped, Bool.false_eq_true, if_false]
+      simp only [scanResolution, skipped, Bool.false_eq_true, ite_false]
       exact inductionHypothesis
   | retained clause clauses counter finalCounter alts retained tail
       inductionHypothesis =>
-      simp only [scanResolution, retained, if_true]
+      simp only [scanResolution, retained, ite_true]
       rw [inductionHypothesis]
 
 /-- The certificate relation is deterministic on both the ordered
@@ -258,9 +258,9 @@ private theorem foldl_resolutionFoldStep_eq_scanResolution
       rw [resolutionFoldStep_eq]
       cases retained :
           resolutionClauseRetained argsv (Mettapedia.Languages.MeTTa.PLeaTTa.subst binding res) clause
-      · simp only [Bool.false_eq_true, if_false]
+      · simp only [Bool.false_eq_true, ite_false]
         exact inductionHypothesis reversed counter
-      · simp only [if_true]
+      · simp only [ite_true]
         rw [inductionHypothesis
           (resolutionAlt argsv args res rest binding qterm barrier counter
             clause :: reversed)
@@ -582,7 +582,7 @@ theorem incompatible_output_clause_is_dropped :
           incompatibleOutputClause = false := by
     rw [Mettapedia.Languages.MeTTa.PLeaTTa.subst_nil]
     rfl
-  simp only [scanResolution, dropped, Bool.false_eq_true, if_false]
+  simp only [scanResolution, dropped, Bool.false_eq_true, ite_false]
 
 /-- The two resolvers' freshness frontiers have genuinely different units.
 The independent call-start snapshot reserves a generated identity even for
@@ -625,7 +625,7 @@ theorem repeated_variable_doomed_alt_is_retained :
             repeatedVariableClause = true := by
       rw [Mettapedia.Languages.MeTTa.PLeaTTa.subst_nil]
       rfl
-    simp only [scanResolution, retained, if_true]
+    simp only [scanResolution, retained, ite_true]
   · simp [unifyB, unifyTopExact, Mettapedia.Languages.MeTTa.PLeaTTa.Source.Unify.unifyTopWith,
       Atom.size, Mettapedia.Languages.MeTTa.PLeaTTa.Source.Unify.unifyRoundsWith,
       Mettapedia.Languages.MeTTa.PLeaTTa.Source.Unify.decomposeAllWith,

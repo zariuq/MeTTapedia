@@ -214,7 +214,7 @@ theorem collectionRest_wrapper {rests : List String} {rule : RewriteRule} {spec 
     cases residualRest with
     | some _ => simp at finish
     | none =>
-      have inner : captureMap laws rests name = wrapperInner laws := by rw [captureMap, if_pos isRest]
+      have inner : captureMap laws rests name = wrapperInner laws := by rw [captureMap, ite_eq_left isRest]
       rw [inner] at producedEq'
       obtain ⟨residual', shape', residualForward⟩ := substitute_collection_inner (laws := laws)
         (declaration := declaration) producedEq.symm
@@ -399,7 +399,7 @@ mutual
         rw [ScopedRuleMatching.instantiateWith?]
         simp only [Option.bind_eq_bind, Option.bind_eq_some_iff]
         refine ⟨mapValue (captureMap laws rests name) value, lookup_mapped valueFound, arguments, argumentsFound, ?_⟩
-        rw [captureMap, if_neg notRest, instantiateValue?_map bodyMap_wrapperNormal bvars, instantiated]
+        rw [captureMap, ite_eq_right notRest, instantiateValue?_map bodyMap_wrapperNormal bvars, instantiated]
         rfl
       -- the replacement: an explicit quotation of a plain pattern
       rw [ScopedRuleMatching.instantiateWith?] at replacementFound

@@ -143,8 +143,8 @@ theorem mergeBindings_mapBindings_of_some (symbols : LanguageDefSymbolMap)
           simp only [found] at merged
           by_cases equality : existingValue = value
           · subst existingValue
-            simp only [beq_self_eq_true, if_true] at merged
-            simp only [lookup, beq_self_eq_true, if_true]
+            simp only [beq_self_eq_true, ite_true] at merged
+            simp only [lookup, beq_self_eq_true, ite_true]
             have step := recurse (left := left) (by simpa [mergeBindings] using merged)
             simpa [mergeBindings] using step
           · simp [equality] at merged
@@ -643,7 +643,7 @@ theorem mem_matchRelationArgument_map (symbols : LanguageDefSymbolMap) {seed : B
           rw [found] at member
           by_cases equal : existing = value
           · subst equal
-            simp only [if_true] at member
+            simp only [ite_true] at member
             obtain rfl := List.mem_singleton.mp member
             simp [mapBindings]
           · simp [equal] at member
@@ -779,15 +779,15 @@ theorem engineBasePremises_empty_maps_results (symbols : LanguageDefSymbolMap)
           simp only [resolved] at memberEval
           by_cases fresh :
               checkFreshness ⟨resolvedName, applyBindings bindings condition.term⟩
-          · rw [if_pos fresh] at memberEval
+          · rw [ite_eq_left fresh] at memberEval
             have resultEq : result = bindings :=
               List.mem_singleton.mp memberEval
             subst resultEq
             simp only [resolveFreshName_mapBindings, resolved,
               applyBindings_mapPattern, checkFreshness_mapPattern]
-            rw [if_pos fresh]
+            rw [ite_eq_left fresh]
             exact List.mem_singleton.mpr rfl
-          · rw [if_neg fresh] at memberEval
+          · rw [ite_eq_right fresh] at memberEval
             cases memberEval
   | relationQuery relation arguments =>
       have memberEval : result ∈ relationQueryStep RelationEnv.empty

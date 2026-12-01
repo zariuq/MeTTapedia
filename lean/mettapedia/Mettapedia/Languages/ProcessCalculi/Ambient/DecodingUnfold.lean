@@ -37,7 +37,7 @@ theorem marked_unfold {count copies : Nat} {components copy : List Pattern}
       | some child =>
           rw [found, Option.map_some, Option.some.injEq] at isChild
           obtain ⟨childIndex, below, rfl⟩ := childOf_bvar_of_kind (kinds original originalMember) found
-          simp only [rename_bvar, shiftAbove, Nat.not_lt_zero, if_false, Pattern.bvar.injEq] at isChild
+          simp only [rename_bvar, shiftAbove, Nat.not_lt_zero, ite_false, Pattern.bvar.injEq] at isChild
           subst isChild
           exact .inl ⟨by omega, original, originalMember, by rw [found]; simp⟩
     · obtain ⟨childIndex, below, same⟩ := childOf_bvar_of_kind (copyKinds component inCopy) isChild
@@ -47,7 +47,7 @@ theorem marked_unfold {count copies : Nat} {components copy : List Pattern}
   · rintro (⟨above, component, member, isChild⟩ | ⟨below, component, member, isChild⟩)
     · refine ⟨liftBVars 0 copies component, List.mem_append_left _ (List.mem_map.mpr ⟨component, member, rfl⟩), ?_⟩
       rw [liftBVars_eq_rename, childOf_rename, isChild, Option.map_some, rename_bvar]
-      simp only [shiftAbove, Nat.not_lt_zero, if_false]
+      simp only [shiftAbove, Nat.not_lt_zero, ite_false]
       congr 2
       omega
     · exact ⟨component, List.mem_append_right _ member, isChild⟩
@@ -68,16 +68,16 @@ theorem insideLoc_unfold {isLoc : Pattern → Prop} {count copies : Nat} {compon
   · intro pattern isVar
     cases pattern with
     | bvar index =>
-        simp only [rename_bvar, shiftAbove, Nat.not_lt_zero, if_false, insideLoc]
+        simp only [rename_bvar, shiftAbove, Nat.not_lt_zero, ite_false, insideLoc]
         by_cases below : index < count
-        · simp only [show index + copies < copies + count by omega, below, if_true, marked]
+        · simp only [show index + copies < copies + count by omega, below, ite_true, marked]
           constructor
           · rintro (⟨-, isMarked⟩ | ⟨tooSmall, -⟩)
             · simpa using isMarked
             · omega
           · intro isMarked
             exact .inl ⟨by omega, by simpa using isMarked⟩
-        · simp only [show ¬ index + copies < copies + count by omega, below, if_false]
+        · simp only [show ¬ index + copies < copies + count by omega, below, ite_false]
           rw [show index + copies - (copies + count) = index - count by omega]
     | fvar name => simp [rename_fvar, insideLoc]
     | _ => simp [isVariable] at isVar
@@ -86,23 +86,23 @@ theorem insideLoc_unfold {isLoc : Pattern → Prop} {count copies : Nat} {compon
     | bvar index =>
         simp only [insideLoc]
         by_cases below : index < copies
-        · simp only [below, if_true, show index < copies + count by omega, marked]
+        · simp only [below, ite_true, show index < copies + count by omega, marked]
           constructor
           · rintro (⟨tooBig, -⟩ | ⟨-, isMarked⟩)
             · omega
             · exact isMarked
           · intro isMarked
             exact .inr ⟨trivial, isMarked⟩
-        · simp only [below, if_false]
+        · simp only [below, ite_false]
           by_cases inside : index < copies + count
-          · simp only [inside, if_true, marked, show index - copies < count by omega]
+          · simp only [inside, ite_true, marked, show index - copies < count by omega]
             constructor
             · rintro (⟨-, isMarked⟩ | ⟨tooSmall, -⟩)
               · exact isMarked
               · omega
             · intro isMarked
               exact .inl ⟨by omega, isMarked⟩
-          · simp only [inside, if_false, show ¬ index - copies < count by omega]
+          · simp only [inside, ite_false, show ¬ index - copies < count by omega]
             rw [show index - copies - count = index - (copies + count) by omega]
     | fvar name => simp [insideLoc]
     | _ => simp [isVariable] at isVar
@@ -134,23 +134,23 @@ theorem Nested.unfold {count copies : Nat} {components copy : List Pattern}
         | some childPattern =>
             rw [found, Option.map_some, Option.some.injEq] at isChild
             obtain ⟨childIndex, childIn, rfl⟩ := childOf_bvar_of_kind (kinds original originalMember) found
-            simp only [rename_bvar, shiftAbove, Nat.not_lt_zero, if_false, Pattern.bvar.injEq] at isChild
+            simp only [rename_bvar, shiftAbove, Nat.not_lt_zero, ite_false, Pattern.bvar.injEq] at isChild
             subst isChild
             obtain ⟨placeIndex, rfl, mapped⟩ := rename_eq_bvar sits
-            simp only [shiftAbove, Nat.not_lt_zero, if_false] at mapped
+            simp only [shiftAbove, Nat.not_lt_zero, ite_false] at mapped
             subst mapped
             simp only [show ¬ placeIndex + copies < copies by omega, show ¬ childIndex + copies < copies by omega,
-              if_false, Nat.add_sub_cancel]
+              ite_false, Nat.add_sub_cancel]
             exact deeper original originalMember placeIndex childIndex (by omega) childIn placed found
   · obtain ⟨childIndex, childIn, same⟩ := childOf_bvar_of_kind (copyKinds component inCopy) isChild
     simp only [Pattern.bvar.injEq] at same
     subst same
-    simp only [childIn, if_true]
+    simp only [childIn, ite_true]
     by_cases placeIn : index < copies
-    · simp only [placeIn, if_true]
+    · simp only [placeIn, ite_true]
       have := copyDeeper component inCopy index child placeIn childIn sits isChild
       omega
-    · simp only [placeIn, if_false]
+    · simp only [placeIn, ite_false]
       have := belowCeiling (index - copies) (by omega)
       omega
 
@@ -178,7 +178,7 @@ theorem WellLocated.unfoldWith {isLoc : Pattern → Prop} {place : Pattern} {for
     well (shiftAbove_injective 0 copies)
     (.inl (by rw [← liftIs, liftBVars_zero_add])) (fun index below => by simp [shiftAbove]; omega)
     (fun index below => by
-      simp only [shiftAbove, Nat.not_lt_zero, if_false, marked]
+      simp only [shiftAbove, Nat.not_lt_zero, ite_false, marked]
       constructor
       · rintro (⟨-, isMarked⟩ | ⟨tooSmall, -⟩)
         · simpa using isMarked
@@ -238,7 +238,7 @@ theorem WellLocated.unfoldWith {isLoc : Pattern → Prop} {place : Pattern} {for
       | some child =>
           obtain ⟨childIndex, below, rfl⟩ := childOf_bvar_of_kind (kinds component member) found
           rw [Bool.eq_iff_iff]
-          simp only [Option.map_some, rename_bvar, shiftAbove, Nat.not_lt_zero, if_false, beq_iff_eq,
+          simp only [Option.map_some, rename_bvar, shiftAbove, Nat.not_lt_zero, ite_false, beq_iff_eq,
             Option.some.injEq, Pattern.bvar.injEq]
           constructor <;> intro same <;> omega
     · rw [List.filter_eq_nil_iff.mpr]

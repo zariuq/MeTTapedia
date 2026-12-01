@@ -96,14 +96,14 @@ noncomputable def listAdmissionOutputs (arity : Nat) (arguments : List Pattern) 
         20020 * ((CertificateRuleAdmission.ArgumentScope.vector arguments).length + 1)^2 + 1 else 2) := by
     by_cases same : arguments.length = arity
     · simpa only [ArgumentListRendering.middle,CertificateArgumentFraming.Execution.frameAtArity,
-        if_pos same,CertificateArgumentFraming.statusWire,admissionResult,
+        ite_eq_left same,CertificateArgumentFraming.statusWire,admissionResult,
         CertificateRuleAdmission.ArgumentScope.vector,scopeDispatch] using
         StackMachineComposition.Dispatch.outputs_success scopeProgram scopeAccepted [.inr false]
           (some (1 : Alphabet)) (CertificateRuleAdmission.ArgumentScope.vector arguments)
           (CertificateRuleAdmission.ArgumentScope.output arguments) _ (by decide)
           (CertificateRuleAdmission.ArgumentScope.outputs arguments)
     · simpa only [ArgumentListRendering.middle,CertificateArgumentFraming.Execution.frameAtArity,
-        if_neg same,CertificateArgumentFraming.statusWire,admissionResult,List.length_nil,Nat.zero_add,scopeDispatch] using
+        ite_eq_right same,CertificateArgumentFraming.statusWire,admissionResult,List.length_nil,Nat.zero_add,scopeDispatch] using
         StackMachineComposition.Dispatch.outputs_refused scopeProgram scopeAccepted [.inr false]
           (some (0 : Alphabet)) [] (by decide)
   exact StackMachineComposition.outputs (CertificateArgumentFraming.Execution.machine arity) scopeDispatch
@@ -256,7 +256,7 @@ noncomputable def selectedRawOutputs (arity : Nat) (arguments : List Pattern) (o
     (rawVector arguments) _ (by decide) (rawVectorOutputs arguments)
   have intermediate : ArgumentListRendering.output arity arguments =
       some 1 :: Indexed.frame (arguments.map fun pattern => encodeWith canonicalCodec (renderedArgument pattern)) := by
-    rw [ArgumentListRendering.output,if_pos same,CertificateArgumentFraming.statusWire,rendered_vector arguments valid]
+    rw [ArgumentListRendering.output,ite_eq_left same,CertificateArgumentFraming.statusWire,rendered_vector arguments valid]
   rw [← intermediate] at later
   have rendered := StackMachineComposition.outputs (ArgumentListRendering.machine arity)
     (StackMachineComposition.Dispatch.machine rawVectorMachine scopeAccepted []) (Equiv.refl _)
@@ -722,14 +722,14 @@ noncomputable def guardedOutputs (policy : AxiomPolicy) [DecidablePred policy] (
       (some (output policy rule prior within arguments origin)) (guardedClock rule prior within arguments origin) := by
   cases accepted : admitted (ScopedRuleSpecialization.rowArity rule) arguments with
   | false =>
-    simpa only [guardedMachine,output,guardedClock,accepted,Bool.false_eq_true,if_false] using
+    simpa only [guardedMachine,output,guardedClock,accepted,Bool.false_eq_true,ite_false] using
       StackMachineComposition.Dispatch.outputs_refused (successMachine rule prior within) scopeAccepted []
         (status false) (inputWire arguments origin) (by decide)
   | true =>
     have both : arguments.length = ScopedRuleSpecialization.rowArity rule ∧
         arguments.all (argumentValidAt 0) = true := by
       simpa only [admitted,Bool.and_eq_true,decide_eq_true_eq] using accepted
-    simpa only [guardedMachine,output,guardedClock,accepted,if_true] using
+    simpa only [guardedMachine,output,guardedClock,accepted,ite_true] using
       StackMachineComposition.Dispatch.outputs_success (successMachine rule prior within) scopeAccepted []
         (status true) (inputWire arguments origin) _ _ (by decide)
         (successOutputs policy rule prior within arguments origin both.1 both.2)
@@ -1089,14 +1089,14 @@ theorem clock_polynomial (rule : RuleSchema) (prior : Nat) (within : prior < Sco
     have success := success_clock_bound rule prior within arguments origin same
     change successClock rule prior within arguments origin ≤ (coefficient rule prior within-20106)*size^3 at success
     unfold clock guardedClock
-    simp only [accepted,if_true,List.length_cons]
+    simp only [accepted,ite_true,List.length_cons]
     change gateClock (ScopedRuleSpecialization.rowArity rule) arguments origin + 2*size+2+
       (successClock rule prior within arguments origin+1) ≤ coefficient rule prior within*size^3
     have restore : coefficient rule prior within-20106+20106=coefficient rule prior within := by omega
     nlinarith
   | false =>
     unfold clock guardedClock
-    simp only [accepted,Bool.false_eq_true,if_false,List.length_cons]
+    simp only [accepted,Bool.false_eq_true,ite_false,List.length_cons]
     change gateClock (ScopedRuleSpecialization.rowArity rule) arguments origin + 2*size+2+
       (size+1) ≤ coefficient rule prior within*size^3
     nlinarith

@@ -364,7 +364,7 @@ theorem parameterDecls_type (d : Datatype Head) :
       | mk count ctx =>
         simp only [parameterDecls, typeConstant]
         by_cases h : (count == 0 && opens.isEmpty) = true
-        · rw [if_pos h]
+        · rw [ite_eq_left h]
           simp only [inductiveDecls]
           have parts := Bool.and_eq_true_iff.mp h
           have hz : count = 0 := eq_of_beq parts.1
@@ -376,7 +376,7 @@ theorem parameterDecls_type (d : Datatype Head) :
           | cons _ _ =>
             simp only [List.isEmpty_cons] at hempty
             cases hempty
-        · rw [if_neg h, if_pos rfl]
+        · rw [ite_eq_right h, ite_eq_left rfl]
 
 /-- An open constructor, in a parameterization that is not the empty one, is declared
 at its type closed over the parameter telescope. -/
@@ -400,7 +400,7 @@ theorem parameterDecls_open_ctor {d : Datatype Head} {k : DeclName}
           rw [hcond] at ht
           cases ht
         simp only [parameterDecls]
-        rw [if_neg hnot, if_neg notType, found]
+        rw [ite_eq_right hnot, ite_eq_right notType, found]
 
 /-- The recursor, in a parameterization that is not the empty one and whose open
 constructors do not use the recursor's name, is declared at its type closed over the
@@ -426,9 +426,9 @@ theorem parameterDecls_recursor {d : Datatype Head}
           rw [hcond] at ht
           cases ht
         simp only [parameterDecls]
-        rw [if_neg hnot, if_neg notType]
+        rw [ite_eq_right hnot, ite_eq_right notType]
         simp only [notCtor]
-        rw [if_pos trivial]
+        rw [ite_eq_left trivial]
 
 /-! ## The type constant is a type -/
 
@@ -561,7 +561,7 @@ theorem dropParamSpine_ctor {n : Nat} (p : Nat) (k : DeclName)
   have hle : p ≤ params.length + args.length := by
     rw [hp]
     exact Nat.le_add_right _ _
-  simp [dropParamSpine, hargs, spineConst?, List.drop_left' hp, if_pos hle]
+  simp [dropParamSpine, hargs, spineConst?, List.drop_left' hp, ite_eq_left hle]
 
 /-- The scrutinee of a substituted parameterized computation rule is a constructor
 applied to the parameter instances and the field instances. Dropping the

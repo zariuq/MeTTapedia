@@ -208,7 +208,7 @@ theorem producer_tree (position remaining : Nat) :
       have same : (position + 1) + remaining + 1 = position + (remaining + 1) + 1 := by omega
       rw [same] at child
       have children : (producer (position + (remaining + 1) + 1)).successors position =
-          [position + 1] := by simp only [producer, live, if_pos]
+          [position + 1] := by simp only [producer, live, ite_eq_left]
       rw [FiniteSearchCertificate.build, children]
       simp [FiniteSearchCertificate.collect, child, completeTree]
 

@@ -120,7 +120,7 @@ theorem SlotsAuthorized.reserve {history slots : List Atom}
   cases save
   · exact authorized
   · intro slot member
-    simp only [reservedSlots, if_true, List.mem_append, List.mem_singleton] at member
+    simp only [reservedSlots, ite_true, List.mem_append, List.mem_singleton] at member
     rcases member with member | rfl
     · exact authorized slot member
     · exact .inl rfl
@@ -149,11 +149,11 @@ theorem finishedMatch_authorized {history slots after rest final unread : List A
     SlotsAuthorized history final := by
   cases save with
   | false =>
-      simp only [finishedMatch, Bool.false_eq_true, if_false, Option.some.injEq, Prod.mk.injEq] at accepted
+      simp only [finishedMatch, Bool.false_eq_true, ite_false, Option.some.injEq, Prod.mk.injEq] at accepted
       obtain ⟨rfl, rfl⟩ := accepted
       exact slotsAuthorized
   | true =>
-      simp only [finishedMatch, if_true] at accepted
+      simp only [finishedMatch, ite_true] at accepted
       cases found : after[slots.length]? with
       | none => simp [found] at accepted
       | some reserved =>
@@ -191,7 +191,7 @@ private theorem match_authority (history : List Atom) (built : ConstructedHistor
         | dummyApplication => simp at accepted
         | reference _ pointer index start endPointer stored _ unread expression node value shape found =>
             by_cases same : stored = pointer
-            · simp only [same, if_true, Option.some.injEq, Prod.mk.injEq] at accepted
+            · simp only [same, ite_true, Option.some.injEq, Prod.mk.injEq] at accepted
               obtain ⟨rfl, rfl⟩ := accepted
               exact authorized
             · simp [same] at accepted

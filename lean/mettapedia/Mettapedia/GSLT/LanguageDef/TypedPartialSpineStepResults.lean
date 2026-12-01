@@ -53,14 +53,14 @@ theorem stepResults_fvar_partialSpine_preserves_types {Evidence : Type}
   simp only [stepResults, sourceResult] at selected
   by_cases sourceScoped : instantiated.isWellScopedAt
       (locals.length + ambient.length) = true
-  · simp only [sourceScoped, if_true, List.mem_flatMap] at selected
+  · simp only [sourceScoped, ite_true, List.mem_flatMap] at selected
     obtain ⟨⟨⟨evidence, candidate⟩, ordinal⟩, oracleMember,
       resultMember⟩ := selected
     have candidateTyped := outputs evidence candidate
       (List.fst_mem_of_mem_zipIdx oracleMember)
     by_cases candidateScoped : candidate.isWellScopedAt
         (locals.length + ambient.length) = true
-    · simp only [candidateScoped, if_true, List.mem_map] at resultMember
+    · simp only [candidateScoped, ite_true, List.mem_map] at resultMember
       obtain ⟨completed, matchMember, resultEq⟩ := resultMember
       have finalEq : completed = final := (Prod.mk.inj resultEq).2
       subst final

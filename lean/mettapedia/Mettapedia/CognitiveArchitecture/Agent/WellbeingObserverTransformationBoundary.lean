@@ -177,7 +177,7 @@ def supportedAppraisal (mind : Mind) : Bool :=
 
 @[simp] theorem supportedAppraisal_right :
     supportedAppraisal rightCopy = false := by
-  simp [supportedAppraisal, if_neg (by decide : rightCopy.id ≠ leftCopy.id)]
+  simp [supportedAppraisal, ite_eq_right (by decide : rightCopy.id ≠ leftCopy.id)]
 
 /-- The Boolean appraisal is tied to the already-authored evidence family:
 the left copy has `supported` evidence and the equal-state right copy does

@@ -153,8 +153,8 @@ theorem input_elaborateRun (n : Nat) :
   | zero => rfl
   | succ n =>
     rw [ConversionElaboration.elaborateRun, pair]
-    simp only [Nat.succ_ne_zero, decide_false, Bool.false_eq_true, if_false,
-      ConversionElaboration.elaborateRun, expanded_elaboratePass, if_true, List.append_nil]
+    simp only [Nat.succ_ne_zero, decide_false, Bool.false_eq_true, ite_false,
+      ConversionElaboration.elaborateRun, expanded_elaboratePass, ite_true, List.append_nil]
 
 theorem input_elaboratePass_valid (n : Nat) :
     ConversionElaboration.Chain (input n)

@@ -76,10 +76,10 @@ theorem selectFresh_kernel {α β γ : Type u}
         exact ⟨value, present, (kernel value head).mpr paired⟩
     by_cases present : first head ∈ seen.map first
     · have secondPresent := same.mp present
-      simp only [selectFresh, if_pos present, if_pos secondPresent]
+      simp only [selectFresh, ite_eq_left present, ite_eq_left secondPresent]
       exact previous seen
     · have secondMissing : second head ∉ seen.map second := fun proof => present (same.mpr proof)
-      simp only [selectFresh, if_neg present, if_neg secondMissing]
+      simp only [selectFresh, ite_eq_right present, ite_eq_right secondMissing]
       exact congrArg (List.cons head) (previous (head :: seen))
 
 theorem members_before_stopped (presentation : ProfileGraphReadout.Presentations.Checked) (count : Nat)

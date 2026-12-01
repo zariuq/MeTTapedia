@@ -76,7 +76,6 @@ private theorem requests : RelatedRequest (Equiv.refl String) ["out"] (request f
   refine ⟨(Value.rename_id _).symm,rfl,?_,List.mem_cons_self,?_,?_⟩
   · have names : termSupport (request firstSupply).term = ["out"] := by cbv
     rw [names]
-    exact fun _ member => member
   · simp [request,firstSupply]
   · simp [request,secondSupply]
 

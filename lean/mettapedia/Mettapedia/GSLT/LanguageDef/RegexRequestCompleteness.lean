@@ -134,7 +134,7 @@ private theorem derivative_eventual (a : String) (p : Regex String) :
     have right := boundedResult_mono (large := fn + fp + fq + 1) (by omega) hq
     exact ⟨fn + fp + fq + 1 + 1, by
       simp only [boundedResult, empty, left]
-      cases hn : p.matchEpsilon <;> simp only [hn, Bool.false_eq_true, if_false, if_true,
+      cases hn : p.matchEpsilon <;> simp only [hn, Bool.false_eq_true, ite_false, ite_true,
         right, derivative] <;> rfl⟩
   | star p hp =>
     obtain ⟨fp, hp⟩ := hp

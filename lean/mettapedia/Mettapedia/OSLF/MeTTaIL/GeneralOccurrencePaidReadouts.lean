@@ -77,7 +77,7 @@ theorem underfunded_silent (request : GeneralOccurrenceFrontier.Request) (state 
     (underfunded : budget < protocol.deliveryCost question answer.val.target + protocol.inspectionCost question answer.val.target) :
     (paidRound request state protocol slot question session provider client budget).responses = 0 := by
   rw [paid_responses request state protocol slot question session provider client budget answer found,
-    if_neg (by omega)]
+    ite_eq_right (by omega)]
 
 structure PaidFiring (request : GeneralOccurrenceFrontier.Request) (state : State request)
     (protocol : Protocol) (question session provider client : Nat) (bit : Bool) where
@@ -181,7 +181,7 @@ def completedFiring (request : GeneralOccurrenceFrontier.Request) (state : State
     { round := paidRound request state protocol slot question session provider client budget
       response := (session, ComplementaryAssay.verdictOf (protocol.test question answer.val.target), client, answer.val.target)
       authenticated := by
-        rw [paid_responses request state protocol slot question session provider client budget answer found, if_pos affordable]
+        rw [paid_responses request state protocol slot question session provider client budget answer found, ite_eq_left affordable]
         exact Multiset.mem_singleton_self _
       readout := ComplementaryAssay.verdictOf_bit _ }
 

@@ -82,10 +82,10 @@ theorem swapped_rows (first second : Producer before) (empty : before.inventory.
   · have notSecond : occurrence ∉ second.made := by
       intro member
       exact Finset.disjoint_left.mp separate (by simpa using member) (by simpa using inFirst)
-    simp only [if_pos inFirst, if_neg notSecond, ContextualStoredRows.Row.map, swap_earlier_term]
+    simp only [ite_eq_left inFirst, ite_eq_right notSecond, ContextualStoredRows.Row.map, swap_earlier_term]
   · by_cases inSecond : occurrence ∈ second.made
-    · simp only [if_neg inFirst, if_pos inSecond, ContextualStoredRows.Row.map, swap_later_term]
-    · simp only [if_neg inFirst, if_neg inSecond]
+    · simp only [ite_eq_right inFirst, ite_eq_left inSecond, ContextualStoredRows.Row.map, swap_later_term]
+    · simp only [ite_eq_right inFirst, ite_eq_right inSecond]
       rw [ContextualStoredRows.Row.map_compose]
       exact congrArg (fun change => (before.inventory.rows occurrence).map locals change)
         (captures_fixed locals before.declarations (swapScopes before.occupied))

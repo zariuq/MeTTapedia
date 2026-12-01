@@ -80,9 +80,9 @@ theorem window_spec (goal : Fin k → Bool) (n : Nat) (past : List (Fin k)) (x :
   | zero =>
     rw [window]
     by_cases success : goal x = true
-    · rw [if_pos success]
+    · rw [ite_eq_left success]
       exact ⟨fun mem => ⟨mem,0,le_rfl,by simpa [(cylinder_snoc ω past x).mp mem |>.2] using success⟩,And.left⟩
-    · rw [if_neg success]
+    · rw [ite_eq_right success]
       refine ⟨False.elim,?_⟩
       rintro ⟨mem,j,hj,yes⟩
       obtain rfl : j = 0 := Nat.le_zero.mp hj
@@ -90,9 +90,9 @@ theorem window_spec (goal : Fin k → Bool) (n : Nat) (past : List (Fin k)) (x :
   | succ n ih =>
     rw [window]
     by_cases success : goal x = true
-    · rw [if_pos success]
+    · rw [ite_eq_left success]
       exact ⟨fun mem => ⟨mem,0,Nat.zero_le _,by simpa [((cylinder_snoc ω past x).mp mem).2] using success⟩,And.left⟩
-    · rw [if_neg success, Set.mem_iUnion]
+    · rw [ite_eq_right success, Set.mem_iUnion]
       constructor
       · rintro ⟨y,hit⟩
         obtain ⟨mem,j,hj,yes⟩ := (ih _ y).mp hit

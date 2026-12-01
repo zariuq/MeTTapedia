@@ -317,8 +317,8 @@ theorem lex_token_chars (characters : List Char) (allToken : ∀ character ∈ c
       remaining emitted
     simp only [SourceAccumulatorLex.run, List.cons_append] at later ⊢
     rw [tokenizeAux]
-    simp only [Option.some.injEq, white, Bool.false_eq_true, if_false]
-    rw [if_neg (Ne.symm comment), if_neg opening, if_neg closing, if_neg quote]
+    simp only [Option.some.injEq, white, Bool.false_eq_true, ite_false]
+    rw [ite_eq_right (Ne.symm comment), ite_eq_right opening, ite_eq_right closing, ite_eq_right quote]
     simpa [List.reverse_cons, List.append_assoc] using later
 
 /-- The tokens a pending token contributes when it ends. -/
@@ -331,8 +331,8 @@ theorem lex_space (current : List Char) :
   simp only [SourceAccumulatorLex.run, initialPoint, List.cons_append, List.nil_append]
   rw [tokenizeAux]
   simp only [Option.some.injEq]
-  rw [if_neg (by decide)]
-  simp only [show (' ' : Char).isWhitespace = true from rfl, if_true]
+  rw [ite_eq_right (by decide)]
+  simp only [show (' ' : Char).isWhitespace = true from rfl, ite_true]
   unfold flushed
   cases current <;> simp [flushToken]
 
@@ -342,9 +342,9 @@ theorem lex_close (current : List Char) :
   simp only [SourceAccumulatorLex.run, initialPoint, List.cons_append, List.nil_append]
   rw [tokenizeAux]
   simp only [Option.some.injEq]
-  rw [if_neg (by decide)]
-  simp only [show (')' : Char).isWhitespace = false from rfl, Bool.false_eq_true, if_false]
-  rw [if_neg (by decide), if_pos trivial]
+  rw [ite_eq_right (by decide)]
+  simp only [show (')' : Char).isWhitespace = false from rfl, Bool.false_eq_true, ite_false]
+  rw [ite_eq_right (by decide), ite_eq_left trivial]
   unfold flushed
   cases current <;> simp [flushToken]
 
@@ -353,9 +353,9 @@ theorem lex_open : Agreement initialPoint initialPoint ['('] ["("] := by
   simp only [SourceAccumulatorLex.run, initialPoint, List.cons_append, List.nil_append]
   rw [tokenizeAux]
   simp only [Option.some.injEq]
-  rw [if_neg (by decide)]
-  simp only [show ('(' : Char).isWhitespace = false from rfl, Bool.false_eq_true, if_false]
-  rw [if_pos trivial]
+  rw [ite_eq_right (by decide)]
+  simp only [show ('(' : Char).isWhitespace = false from rfl, Bool.false_eq_true, ite_false]
+  rw [ite_eq_left trivial]
   simp [flushToken]
 
 theorem lex_escaped_body {characters : List Char} (body : StringLiteral.EscapedBody characters)
@@ -368,16 +368,16 @@ theorem lex_escaped_body {characters : List Char} (body : StringLiteral.EscapedB
     have later := ih (character :: current) remaining emitted
     simp only [SourceAccumulatorLex.run, List.cons_append] at later ⊢
     rw [tokenizeAux]
-    simp only [Bool.false_eq_true, if_false]
-    rw [if_neg notEscape, if_neg notQuote]
+    simp only [Bool.false_eq_true, ite_false]
+    rw [ite_eq_right notEscape, ite_eq_right notQuote]
     simpa [List.reverse_cons, List.append_assoc] using later
   | @escape character rest _ _ ih =>
     intro remaining emitted
     have later := ih (character :: '\\' :: current) remaining emitted
     simp only [SourceAccumulatorLex.run, List.cons_append] at later ⊢
     rw [tokenizeAux]
-    simp only [Bool.false_eq_true, if_false]
-    rw [if_pos trivial]
+    simp only [Bool.false_eq_true, ite_false]
+    rw [ite_eq_left trivial]
     rw [tokenizeAux]
     simp only [↓reduceIte]
     simpa [List.reverse_cons, List.append_assoc] using later
@@ -390,17 +390,17 @@ theorem lex_string (value : String) :
     simp only [SourceAccumulatorLex.run, initialPoint, List.cons_append, List.nil_append]
     rw [tokenizeAux]
     simp only [Option.some.injEq]
-    rw [if_neg (by decide)]
-    simp only [show ('"' : Char).isWhitespace = false from rfl, Bool.false_eq_true, if_false]
-    rw [if_neg (by decide), if_neg (by decide), if_pos trivial]
+    rw [ite_eq_right (by decide)]
+    simp only [show ('"' : Char).isWhitespace = false from rfl, Bool.false_eq_true, ite_false]
+    rw [ite_eq_right (by decide), ite_eq_right (by decide), ite_eq_left trivial]
     simp [flushToken]
   have closing (current : List Char) :
       Agreement ⟨true, false, current⟩ initialPoint ['"'] [String.ofList ('"' :: current).reverse] := by
     intro rest emitted
     simp only [SourceAccumulatorLex.run, initialPoint, List.cons_append, List.nil_append]
     rw [tokenizeAux]
-    simp only [Bool.false_eq_true, if_false]
-    rw [if_neg (by decide), if_pos trivial]
+    simp only [Bool.false_eq_true, ite_false]
+    rw [ite_eq_right (by decide), ite_eq_left trivial]
     simp [flushToken]
   have whole := agreement_append _ _ _ _ _ _ _
     (agreement_append _ _ _ _ _ _ _ opening
@@ -861,7 +861,7 @@ private theorem step_inner_token {character : Char} (token : tokenChar character
   intro current forms
   simp only [List.foldl_cons, List.foldl_nil, inner, SourceAccumulatorScan.Point.state, SourceScanSegments.step]
   simp only [stepScan, makeScanState, dialect_comment, dialect_open, dialect_close, dialect_quote, dialect_escape,
-    pushChar, markStarted, Option.isSome_none, Bool.false_eq_true, if_false]
+    pushChar, markStarted, Option.isSome_none, Bool.false_eq_true, ite_false]
   simp [Ne.symm comment, newline, quote, opening, closing, white]
 
 private theorem step_inner_space (line depth start : Nat) :
@@ -869,7 +869,7 @@ private theorem step_inner_space (line depth start : Nat) :
   intro current forms
   simp only [List.foldl_cons, List.foldl_nil, inner, SourceAccumulatorScan.Point.state, SourceScanSegments.step]
   simp only [stepScan, makeScanState, dialect_comment, dialect_open, dialect_close, dialect_quote, dialect_escape,
-    pushChar, markStarted, Option.isSome_none, Bool.false_eq_true, if_false]
+    pushChar, markStarted, Option.isSome_none, Bool.false_eq_true, ite_false]
   simp
 
 private theorem step_inner_open (line depth start : Nat) :
@@ -877,7 +877,7 @@ private theorem step_inner_open (line depth start : Nat) :
   intro current forms
   simp only [List.foldl_cons, List.foldl_nil, inner, SourceAccumulatorScan.Point.state, SourceScanSegments.step]
   simp only [stepScan, makeScanState, dialect_comment, dialect_open, dialect_close, dialect_quote, dialect_escape,
-    pushChar, markStarted, Option.isSome_none, Bool.false_eq_true, if_false]
+    pushChar, markStarted, Option.isSome_none, Bool.false_eq_true, ite_false]
   simp
 
 private theorem step_inner_close (line depth start : Nat) (positive : 0 < depth) :
@@ -885,7 +885,7 @@ private theorem step_inner_close (line depth start : Nat) (positive : 0 < depth)
   intro current forms
   simp only [List.foldl_cons, List.foldl_nil, inner, SourceAccumulatorScan.Point.state, SourceScanSegments.step]
   simp only [stepScan, makeScanState, dialect_comment, dialect_open, dialect_close, dialect_quote, dialect_escape,
-    pushChar, markStarted, Option.isSome_none, Bool.false_eq_true, if_false]
+    pushChar, markStarted, Option.isSome_none, Bool.false_eq_true, ite_false]
   simp [Nat.pos_iff_ne_zero.mp positive]
 
 private theorem step_open_quote (line depth start : Nat) :
@@ -893,7 +893,7 @@ private theorem step_open_quote (line depth start : Nat) :
   intro current forms
   simp only [List.foldl_cons, List.foldl_nil, inner, quoted, SourceAccumulatorScan.Point.state, SourceScanSegments.step]
   simp only [stepScan, makeScanState, dialect_comment, dialect_open, dialect_close, dialect_quote, dialect_escape,
-    pushChar, markStarted, Option.isSome_none, Bool.false_eq_true, if_false]
+    pushChar, markStarted, Option.isSome_none, Bool.false_eq_true, ite_false]
   simp
 
 private theorem step_close_quote (line depth start : Nat) :
@@ -901,7 +901,7 @@ private theorem step_close_quote (line depth start : Nat) :
   intro current forms
   simp only [List.foldl_cons, List.foldl_nil, inner, quoted, SourceAccumulatorScan.Point.state, SourceScanSegments.step]
   simp only [stepScan, makeScanState, dialect_comment, dialect_open, dialect_close, dialect_quote, dialect_escape,
-    pushChar, markStarted, Option.isSome_none, Bool.false_eq_true, if_false]
+    pushChar, markStarted, Option.isSome_none, Bool.false_eq_true, ite_false]
   simp
 
 /-- Inside a string within a form, after an escape character. -/
@@ -913,7 +913,7 @@ private theorem step_quoted_escape (line depth start : Nat) :
   simp only [List.foldl_cons, List.foldl_nil, quoted, quotedEscaped, SourceAccumulatorScan.Point.state,
     SourceScanSegments.step]
   simp only [stepScan, makeScanState, dialect_comment, dialect_open, dialect_close, dialect_quote, dialect_escape,
-    pushChar, markStarted, Option.isSome_none, Bool.false_eq_true, if_false]
+    pushChar, markStarted, Option.isSome_none, Bool.false_eq_true, ite_false]
   simp
 
 private theorem step_escaped {character : Char} (newline : character ≠ '\n') (line depth start : Nat) :
@@ -922,7 +922,7 @@ private theorem step_escaped {character : Char} (newline : character ≠ '\n') (
   simp only [List.foldl_cons, List.foldl_nil, quoted, quotedEscaped, SourceAccumulatorScan.Point.state,
     SourceScanSegments.step]
   simp only [stepScan, makeScanState, dialect_comment, dialect_open, dialect_close, dialect_quote, dialect_escape,
-    pushChar, markStarted, Option.isSome_none, Bool.false_eq_true, if_false]
+    pushChar, markStarted, Option.isSome_none, Bool.false_eq_true, ite_false]
   simp [newline]
 
 private theorem step_quoted_plain {character : Char} (notEscape : character ≠ '\\') (notQuote : character ≠ '"')
@@ -931,7 +931,7 @@ private theorem step_quoted_plain {character : Char} (notEscape : character ≠ 
   intro current forms
   simp only [List.foldl_cons, List.foldl_nil, quoted, SourceAccumulatorScan.Point.state, SourceScanSegments.step]
   simp only [stepScan, makeScanState, dialect_comment, dialect_open, dialect_close, dialect_quote, dialect_escape,
-    pushChar, markStarted, Option.isSome_none, Bool.false_eq_true, if_false]
+    pushChar, markStarted, Option.isSome_none, Bool.false_eq_true, ite_false]
   simp [notEscape, notQuote, newline]
 
 private theorem scan_token_chars (characters : List Char) (allToken : ∀ character ∈ characters, tokenChar character)
@@ -1031,7 +1031,7 @@ private theorem step_top_open (line : Nat) :
   simp only [List.foldl_cons, List.foldl_nil, between, inner, SourceAccumulatorScan.Point.state,
     SourceScanSegments.step]
   simp only [stepScan, makeScanState, dialect_comment, dialect_open, dialect_close, dialect_quote, dialect_escape,
-    pushChar, markStarted, Option.isSome_none, Bool.false_eq_true, if_false]
+    pushChar, markStarted, Option.isSome_none, Bool.false_eq_true, ite_false]
   simp
 
 private theorem trimmed_form (characters : List Char) :
@@ -1061,7 +1061,7 @@ private theorem step_top_close (line : Nat) (inside : List Char) (forms : List (
     exact SourceScanSegments.ofList_nonempty _ (by simp)
   simp only [between, inner, SourceAccumulatorScan.Point.state, SourceScanSegments.step]
   simp only [stepScan, makeScanState, dialect_comment, dialect_open, dialect_close, dialect_quote, dialect_escape,
-    pushChar, finalizeCurr, Option.isSome_none, Bool.false_eq_true, if_false]
+    pushChar, finalizeCurr, Option.isSome_none, Bool.false_eq_true, ite_false]
   simp only [text, trimmed_form, nonempty]
   simp
 
@@ -1069,7 +1069,7 @@ private theorem step_newline (line : Nat) (forms : List (Nat × String)) :
     SourceScanSegments.step ((between line).state [] forms) '\n' = (between (line + 1)).state [] forms := by
   simp only [between, SourceAccumulatorScan.Point.state, SourceScanSegments.step]
   simp only [stepScan, makeScanState, dialect_comment, dialect_open, dialect_close, dialect_quote, dialect_escape,
-    pushChar, finalizeCurr, Option.isSome_none, Bool.false_eq_true, if_false]
+    pushChar, finalizeCurr, Option.isSome_none, Bool.false_eq_true, ite_false]
   simp [empty_trimmed]
 
 /-- **One rendered expression on one line is one form.** -/
@@ -1175,7 +1175,7 @@ private theorem go_keeps (cfg : _) (token : String) :
     obtain ⟨nextLine, nextText⟩ := next
     have notBang := different (line, text) List.mem_cons_self
     rw [coalesceEvalPrefixForms.go]
-    simp only [notBang, decide_false, Bool.and_false, Bool.false_eq_true, if_false]
+    simp only [notBang, decide_false, Bool.and_false, Bool.false_eq_true, ite_false]
     rw [ih _ _ fun form member => different form (List.mem_cons_of_mem _ member)]
     simp
 

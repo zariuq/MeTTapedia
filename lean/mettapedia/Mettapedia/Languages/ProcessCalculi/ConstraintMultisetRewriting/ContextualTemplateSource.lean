@@ -139,8 +139,8 @@ theorem assign_values_map {O : Type uO} {A : Type uA} {B : Type uB} [DecidableEq
   | _ :: _, [], _ => rfl
   | first :: rest, value :: values, key => by
       by_cases same : key = first
-      · simp only [assign, if_pos same, Option.map_some, List.map_cons]
-      · simp only [assign, if_neg same, List.map_cons]
+      · simp only [assign, ite_eq_left same, Option.map_some, List.map_cons]
+      · simp only [assign, ite_eq_right same, List.map_cons]
         exact assign_values_map f rest values key
 
 
@@ -153,7 +153,7 @@ theorem assign_mem {O : Type uO} {A : Type uA} [DecidableEq O] :
       by_cases same : selected = first
       · exact List.mem_cons.mpr (.inl same)
       · exact List.mem_cons.mpr (.inr (assign_mem rest values selected value
-          (by simpa only [assign, if_neg same] using found)))
+          (by simpa only [assign, ite_eq_right same] using found)))
 
 theorem assign_get {O : Type uO} {A : Type uA} [DecidableEq O] :
     ∀ (occurrences : List O) (values : List A) (_unique : occurrences.Nodup)
@@ -173,7 +173,7 @@ theorem assign_get {O : Type uO} {A : Type uA} [DecidableEq O] :
           have bound : port.val < values.length := restLength ▸ port.isLt
           change (if rest.get port = occurrence then some value else assign rest values (rest.get port)) =
             some (values.get ⟨port.val, bound⟩)
-          rw [if_neg different]
+          rw [ite_eq_right different]
           exact assign_get rest values (List.nodup_cons.mp unique).2 (Nat.succ.inj sameLength) port
 
 theorem assign_map {O : Type uO} {A : Type uA} [DecidableEq O] :
@@ -193,7 +193,7 @@ theorem assign_map {O : Type uO} {A : Type uA} [DecidableEq O] :
         have different : occurrence ≠ first := by
           intro same
           exact (List.nodup_cons.mp unique).1 (same ▸ member)
-        rw [if_neg different]
+        rw [ite_eq_right different]
       rw [tail, assign_map rest values fallback (List.nodup_cons.mp unique).2 (Nat.succ.inj lengths)]
 
 def Rule.descriptors {Γ : Ctx S} {sort : S.Srt} (rule : Rule locals inners captures Γ sort) :=
@@ -295,7 +295,7 @@ theorem stored_matches_iff {Names Future : Type} {next : Names → MetaArity S}
           change instantiate added.assignment (images identity) =
             if port = port then instantiate added.assignment (images identity)
               else generator added.declarations (.inl (.inr (port,identity)))
-          exact (if_pos rfl).symm
+          exact (ite_eq_left rfl).symm
       | inr identity =>
           exact instantiate_comp extension.assignment added.assignment
             ((Assignment.compose candidate captureValues) identity)

@@ -297,11 +297,11 @@ mutual
         split at held
         · rename_i inRests
           obtain ⟨tail, value, listed⟩ := held
-          simp only [if_pos inRests] at goals ⊢
+          simp only [ite_eq_left inRests] at goals ⊢
           rw [OrderedRows.inst_vectorTerm (liftedList_sound build.scope listed goals), value]
           simp [liftBVars]
         · rename_i outside
-          simp only [if_neg outside] at goals ⊢
+          simp only [ite_eq_right outside] at goals ⊢
           exact lifted_sound build.scope held goals
     | .bvar _, _, _, _, _, _, lowered, θ, _, _, _ => by
         simp only [buildRow, Option.some.injEq, Prod.mk.injEq] at lowered
@@ -356,7 +356,7 @@ mutual
           simp only [Option.map_eq_some_iff, Prod.mk.injEq] at lowered
           obtain ⟨⟨list, elementGoals, last⟩, found, rfl, rfl, rfl⟩ := lowered
           have restHolds := holds restName (by simp [names])
-          simp only [Holds, if_pos inRests] at restHolds
+          simp only [Holds, ite_eq_left inRests] at restHolds
           obtain ⟨tail, restValue, restListed⟩ := restHolds
           have closeIs := liftedList_sound build.scope restListed
             (fun g inside => goals g (List.mem_append_left _ inside))
@@ -373,7 +373,7 @@ mutual
             RootRewritesOnTheStep.inst_symTerm] at unwrapped
           have restRow := unwrap_sound build.onlyUnwraps unwrapped
           have restHolds := holds restName (by simp [names])
-          simp only [Holds, if_neg notRest] at restHolds
+          simp only [Holds, ite_eq_right notRest] at restHolds
           obtain ⟨items, restValue, listIs⟩ := encode_closed_inv (restHolds.symm.trans restRow).symm
           have closeIs := liftedList_sound build.scope listIs
             (fun g inside => goals g (List.mem_cons_of_mem _ (List.mem_append_left _ inside)))
@@ -401,7 +401,7 @@ mutual
             RootRewritesOnTheStep.inst_symTerm] at unwrapped
           have restRow := unwrap_sound build.onlyUnwraps unwrapped
           have restHolds := holds restName (by simp [names])
-          simp only [Holds, if_neg notRest] at restHolds
+          simp only [Holds, ite_eq_right notRest] at restHolds
           obtain ⟨items, restValue, listIs⟩ := encode_closed_inv (restHolds.symm.trans restRow).symm
           have closeIs := liftedList_sound build.scope listIs
             (fun g inside => goals g (List.mem_cons_of_mem _ (List.mem_append_left _ inside)))
@@ -430,7 +430,7 @@ mutual
             RootRewritesOnTheStep.inst_symTerm] at unwrapped
           have restRow := unwrap_sound build.onlyUnwraps unwrapped
           have restHolds := holds restName (by simp [names])
-          simp only [Holds, if_neg notRest] at restHolds
+          simp only [Holds, ite_eq_right notRest] at restHolds
           obtain ⟨items, restValue, listIs⟩ := encode_closed_inv (restHolds.symm.trans restRow).symm
           have closeIs := liftedList_sound build.scope listIs
             (fun g inside => goals g (List.mem_cons_of_mem _ (List.mem_append_left _ inside)))
@@ -475,7 +475,7 @@ theorem unwrapped_closed (build : BuildClauses program) {kind : CollType} {eleme
   simp only [goalHolds, DemandTransformation.inst_unknown, RootRewritesOnTheStep.inst_appTerm,
     RootRewritesOnTheStep.inst_symTerm] at unwrapped
   have restHolds := holds restName (by simp [names])
-  simp only [Holds, if_neg outside] at restHolds
+  simp only [Holds, ite_eq_right outside] at restHolds
   obtain ⟨items, restValue, -⟩ :=
     encode_closed_inv (restHolds.symm.trans (unwrap_sound build.onlyUnwraps unwrapped)).symm
   exact ⟨items, restValue⟩
@@ -535,7 +535,7 @@ mutual
             (fun name inside => holds name (by simp [names, inside]))
             (fun g inside => goals g (List.mem_append_right _ inside))
           have restHolds := holds restName (by simp [names])
-          simp only [Holds, if_pos inRests] at restHolds
+          simp only [Holds, ite_eq_left inRests] at restHolds
           obtain ⟨tail, restValue, -⟩ := restHolds
           refine ⟨fun rest inside => ?_, by simpa [bagRests] using elementsClose⟩
           simp only [vectorRests, List.mem_append, Option.toList_some, List.mem_singleton] at inside
@@ -924,7 +924,7 @@ theorem bagRest_complete (build : BuildClauses program) {kind : CollType}
   · rw [inst_collectionTerm, listed, applyBindingsScoped_collection, restSplice_bound bound, encode_collection]
   · rcases List.mem_cons.mp inside with rfl | later
     · have restHolds := holds restName (by simp [names])
-      simp only [Holds, if_neg outside] at restHolds
+      simp only [Holds, ite_eq_right outside] at restHolds
       have value : lookupOrFvar witness restName = .collection kind items none := by
         simp [lookupOrFvar, applyBindings, bound]
       have restKept : θ₃ (labelCode restName) = θ (labelCode restName) := by
@@ -959,7 +959,7 @@ mutual
           (listUnknown_ne (named name (by simp [names])) next).symm
         rw [applyBindingsScoped_fvar]
         by_cases inRests : name ∈ rests
-        · simp only [Holds, if_pos inRests] at held
+        · simp only [Holds, ite_eq_left inRests] at held
           obtain ⟨tail, value, listed⟩ := held
           obtain ⟨rowIs, goalsHold⟩ := liftedList_complete (R := R) build.scope (shift := shiftOf sites name depth)
             listed distinct
@@ -970,7 +970,7 @@ mutual
             rw [OrderedRows.inst_vectorTerm rowIs, value]
             simp [liftBVars]
           · simpa only [inRests, ↓reduceIte] using goalsHold
-        · simp only [Holds, if_neg inRests] at held
+        · simp only [Holds, ite_eq_right inRests] at held
           obtain ⟨rowIs, goalsHold⟩ := lifted_complete (R := R) build.scope (shift := shiftOf sites name depth)
             held distinct
           refine ⟨Function.update θ (listUnknown avoid next) (encode (liftBVars 0 (shiftOf sites name depth)
@@ -1087,7 +1087,7 @@ mutual
           dsimp only
           have restNamed := named restName (by simp [names])
           have restHolds := holds restName (by simp [names])
-          simp only [Holds, if_pos inRests] at restHolds
+          simp only [Holds, ite_eq_left inRests] at restHolds
           obtain ⟨tail, restValue, restListed⟩ := restHolds
           obtain ⟨closeIs, closeHolds⟩ := liftedList_complete (R := R) build.scope
             (shift := shiftOf sites restName depth) restListed (listUnknown_ne restNamed next).symm
@@ -2576,7 +2576,7 @@ theorem bagRest_captures (build : BuildClauses program) {kind : CollType} {eleme
       DemandTransformation.inst_unknown, tailIs] at unwrapped
     have value := CollectionMatching.unwrap_sound build.onlyUnwraps unwrapped
     unfold OrderedRows.Captured
-    rw [if_neg outside]
+    rw [ite_eq_right outside]
     exact ⟨.collection kind tail none, by rw [value, encode_collection]⟩
 
 mutual
@@ -2592,11 +2592,11 @@ mutual
         rw [show other = name by simpa [names] using inside]
         unfold OrderedRows.Captured
         by_cases inRests : name ∈ rests
-        · rw [if_pos inRests]
+        · rw [ite_eq_left inRests]
           simp only [inRests, ↓reduceIte] at rowIs goals
           obtain ⟨items, itemsIs⟩ := OrderedRows.list_of_vectorTerm rowIs
           exact liftedList_captures build itemsIs goals
-        · rw [if_neg inRests]
+        · rw [ite_eq_right inRests]
           simp only [inRests, ↓reduceIte] at rowIs goals
           exact lifted_captures build rowIs goals
     | .bvar _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, inside => by simp [names] at inside
@@ -2656,7 +2656,7 @@ mutual
               (read.mono fun _ inside' => List.mem_append_right _ inside') name inElements
           · obtain ⟨rest, restIs⟩ := buildRows_tail elements elementsFound itemsIs
             unfold OrderedRows.Captured
-            rw [if_pos inRests]
+            rw [ite_eq_left inRests]
             exact liftedList_captures build restIs fun g inside' => goals g (List.mem_append_left _ inside')
         · rename_i outside
           simp only [Option.map_eq_some_iff, Prod.mk.injEq] at lowered
@@ -2826,7 +2826,7 @@ theorem bagRest_data (build : BuildClauses program) {kind : CollType} {elements 
       DemandTransformation.inst_unknown, tailIs] at unwrapped
     have value := CollectionMatching.unwrap_sound build.onlyUnwraps unwrapped
     unfold DataHeld
-    rw [if_neg outside]
+    rw [ite_eq_right outside]
     intro held heldIs
     rw [value, ← encode_collection] at heldIs
     rw [RootRewritesOnTheStep.encode_injective heldIs.symm]
@@ -2845,13 +2845,13 @@ mutual
         rw [show other = name by simpa [names] using inside]
         unfold DataHeld
         by_cases inRests : name ∈ rests
-        · rw [if_pos inRests]
+        · rw [ite_eq_left inRests]
           simp only [inRests, ↓reduceIte] at rowIs goals
           simp only [vectorTerm, RootRewritesOnTheStep.inst_appTerm, RootRewritesOnTheStep.inst_symTerm] at rowIs
           obtain ⟨items, rfl, itemsIs⟩ := encode_closed_inv rowIs
           simp only [OrderedMatching.isData, Option.isNone_none, Bool.true_and] at data
           exact liftedList_data build itemsIs data goals
-        · rw [if_neg inRests]
+        · rw [ite_eq_right inRests]
           simp only [inRests, ↓reduceIte] at rowIs goals
           exact lifted_data build rowIs data goals
     | .bvar _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, inside => by simp [names] at inside
@@ -2921,7 +2921,7 @@ mutual
               (read.mono fun _ inside' => List.mem_append_right _ inside') name inElements
           · obtain ⟨rest, restIs, restData⟩ := buildRows_tail_data elements elementsFound itemsIs data
             unfold DataHeld
-            rw [if_pos inRests]
+            rw [ite_eq_left inRests]
             exact liftedList_data build restIs restData fun g inside' => goals g (List.mem_append_left _ inside')
         · rename_i outside
           simp only [Option.map_eq_some_iff, Prod.mk.injEq] at lowered

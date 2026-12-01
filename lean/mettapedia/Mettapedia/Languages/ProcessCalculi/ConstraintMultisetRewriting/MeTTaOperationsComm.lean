@@ -303,7 +303,7 @@ theorem dotted_resolves {t u : Pattern} {bs : Bindings} (gp : GroundPrincipal t 
   have inside := closed x member
   obtain ⟨v, found, _⟩ := gp.covers x inside
   have agree := gp.principal σ solved x inside v found
-  simp only [pcomp, quoteOn, if_pos inside, found, Option.map_some, psubst_nQuote, agree]
+  simp only [pcomp, quoteOn, ite_eq_left inside, found, Option.map_some, psubst_nQuote, agree]
 
 /-- The principal solution itself reads every dotted continuation as the dot
 substitution; continuation variables outside the patterns stay open. -/
@@ -315,10 +315,10 @@ theorem principal_dotted {t u : Pattern} {bs : Bindings} (gp : GroundPrincipal t
   intro x _
   by_cases inside : x ∈ pvars t ++ pvars u
   · obtain ⟨v, found, closedValue⟩ := gp.covers x inside
-    simp only [pcomp, quoteOn, if_pos inside, found, Option.map_some, psubst_nQuote]
+    simp only [pcomp, quoteOn, ite_eq_left inside, found, Option.map_some, psubst_nQuote]
     simp [psubst, found]
   · have none := lookup_eq_none_of_keys gp.keys inside
-    simp only [pcomp, quoteOn, if_neg inside, none, Option.map_none]
+    simp only [pcomp, quoteOn, ite_eq_right inside, none, Option.map_none]
 
 variable {O : Type*} [DecidableEq O]
 
@@ -426,7 +426,7 @@ theorem comm_adequacy (label : O → Pattern) (t u channel P Q : Pattern) (bs : 
       apply psubst_congr
       intro x member
       show (if x ∈ pvars t ++ pvars u then bs.lookup x else σ₀ x) = bs.lookup x
-      rw [if_pos (inside x member)]
+      rw [ite_eq_left (inside x member)]
     refine ⟨glued, ?_⟩
     intro e member
     simp only [List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at member
@@ -441,7 +441,7 @@ theorem comm_adequacy (label : O → Pattern) (t u channel P Q : Pattern) (bs : 
         intro x member
         have notPattern : x ∉ pvars t ++ pvars u := fun inPattern => apart x inPattern (inside x member)
         show (if x ∈ pvars t ++ pvars u then bs.lookup x else σ₀ x) = σ₀ x
-        rw [if_neg notPattern]
+        rw [ite_eq_right notPattern]
       rw [outside e.1 (fun x member => by simp only [storePVars, List.mem_flatMap, List.mem_append]; exact ⟨e, old, .inl member⟩),
         outside e.2 (fun x member => by simp only [storePVars, List.mem_flatMap, List.mem_append]; exact ⟨e, old, .inr member⟩)]
       exact equation

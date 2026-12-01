@@ -171,7 +171,7 @@ theorem activeProjection_preservesRelevant [DecidableEq Query]
       if member : query ∈ active then visible ⟨query, member⟩ else default
   refine ⟨decode, ?_⟩
   intro state query member
-  simp only [decode, dif_pos member, activeProjection]
+  simp only [decode, dite_eq_left member, activeProjection]
 
 /-- The canonical view is sufficient and no more informative than any other
 sufficient view. -/

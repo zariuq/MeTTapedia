@@ -177,7 +177,7 @@ theorem span_word (rule : Rule) {chars : List Char}
         | barPunctuation =>
             have notBar : c ≠ '|' := fun same => noBar rfl (by simp [same])
             simp [endsWord, cPlain.1, cPlain.2.1, cPlain.2.2, notBar]
-      simp only [List.cons_append, span, keeps, Bool.false_eq_true, if_false,
+      simp only [List.cons_append, span, keeps, Bool.false_eq_true, ite_false,
         ih restPlain restNoBar]
 
 /-- One printed lexeme is lexed in one step. -/
@@ -242,8 +242,8 @@ theorem lexFuel_printLexeme (rule : Rule) {lexeme : Lexeme} (clean : Clean rule 
               simp [standsAlone, dPlain.1, dPlain.2.1, dPlain.2.2] at alone
           | nil => exact notBarWord rfl
       simp only [printLexeme, List.cons_append, lexFuel, cPlain.1, cPlain.2.1, cPlain.2.2,
-        beq_iff_eq, if_false, Bool.and_eq_true, Bool.or_eq_true]
-      rw [if_neg notCloseBar, if_neg (by simpa using notStandalone)]
+        beq_iff_eq, ite_false, Bool.and_eq_true, Bool.or_eq_true]
+      rw [ite_eq_right notCloseBar, ite_eq_right (by simpa using notStandalone)]
       rw [← List.cons_append, spanned]
       simp
 

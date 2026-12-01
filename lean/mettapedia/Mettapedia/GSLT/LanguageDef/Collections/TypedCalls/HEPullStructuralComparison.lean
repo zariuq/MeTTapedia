@@ -122,7 +122,7 @@ theorem checkWord_eventually {p : Policy} {before : Frame} {left right : Atom}
         (source.negative empty)
       refine ⟨depth,work,fun d n low enough => ?_⟩
       obtain ⟨comparison,result,excluded⟩ := done d n low enough
-      simp only [checkWord, result, bind, Option.bind_some, dif_pos excluded]
+      simp only [checkWord, result, bind, Option.bind_some, dite_eq_left excluded]
       exact ⟨_,rfl,empty.symm⟩
   | cons first rest =>
       obtain ⟨depth,work,done⟩ := renewWord_eventually source.ordered
@@ -139,7 +139,7 @@ theorem check_eventually {p : Policy} {before : Frame} {left right : Atom} {orde
     ∃ depth work, ∀ d n, depth ≤ d → work ≤ n →
       ∃ checked, check ⟨orderedDepth,d,n⟩ p before left right = some checked ∧
         checked.frames = source.frames := by
-  simpa only [check, covered, if_true] using checkWord_eventually source
+  simpa only [check, covered, ite_true] using checkWord_eventually source
 
 theorem check_covered {limits : Limits} {p : Policy} {before : Frame} {left right : Atom}
     {answer : Verdict p before left right (matchTypes left right before.bindings limits.orderedDepth)}

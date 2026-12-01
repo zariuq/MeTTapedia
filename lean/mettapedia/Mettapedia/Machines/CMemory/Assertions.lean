@@ -97,11 +97,11 @@ theorem segment_singleton (start : ℕ) (x : L) :
 theorem segment_replicate (start n : ℕ) (x : L) (i : ℕ) :
     segment start (List.replicate n x) i = if start ≤ i ∧ i < start + n then x else 0 := by
   by_cases inside : start ≤ i ∧ i < start + n
-  · rw [if_pos inside]
+  · rw [ite_eq_left inside]
     obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le inside.1
     rw [segment_at start _ (by simp; omega)]
     simp
-  · rw [if_neg inside]
+  · rw [ite_eq_right inside]
     rcases Nat.lt_or_ge i start with before | after
     · exact segment_of_lt _ before
     · exact segment_of_le (start := start) (i := i) _ (by simp; omega)
@@ -184,12 +184,12 @@ theorem segment_append (start : ℕ) (xs ys : List L) :
       by_cases before : i < start
       · rw [segment_of_lt _ before, segment_of_lt _ before]
       · have offset : i - start < xs.length := by omega
-        simp only [segment, Nat.not_lt.mp before, if_true,
+        simp only [segment, Nat.not_lt.mp before, ite_true,
           List.getElem?_append_left offset]
     · rw [segment_of_le xs (Nat.not_lt.mp early), SepAlgebra.zero_add]
       have offset : xs.length ≤ i - start := by omega
       simp only [segment, show start ≤ i by omega, show start + xs.length ≤ i by omega,
-        if_true, List.getElem?_append_right offset, Nat.sub_sub]
+        ite_true, List.getElem?_append_right offset, Nat.sub_sub]
 
 end Exact
 
@@ -470,17 +470,17 @@ theorem grownBlock_atBlock (b : BlockId) (cs : List (Option V)) (live : Bool) (n
   simp only [Heap.grownBlock, atBlock_same]
   congr 1
   funext i
-  simp only [segment, Nat.zero_le, if_true, Nat.sub_zero, List.map_append]
+  simp only [segment, Nat.zero_le, ite_true, Nat.sub_zero, List.map_append]
   by_cases moved : i < cs.length ∧ i < n
-  · rw [if_pos moved, List.getElem?_append_left (by simp; omega)]
+  · rw [ite_eq_left moved, List.getElem?_append_left (by simp; omega)]
     simp [moved.2]
-  · rw [if_neg moved]
+  · rw [ite_eq_right moved]
     by_cases fresh : i < n
-    · rw [if_pos fresh, List.getElem?_append_right (by simp; omega)]
+    · rw [ite_eq_left fresh, List.getElem?_append_right (by simp; omega)]
       simp only [List.length_map, List.length_take, List.getElem?_map, List.getElem?_replicate]
-      rw [if_pos (by omega)]
+      rw [ite_eq_left (by omega)]
       rfl
-    · rw [if_neg fresh, List.getElem?_eq_none (by simp; omega)]
+    · rw [ite_eq_right fresh, List.getElem?_eq_none (by simp; omega)]
       rfl
 
 /-- Changing a block other than the only one held adds a separate block. -/

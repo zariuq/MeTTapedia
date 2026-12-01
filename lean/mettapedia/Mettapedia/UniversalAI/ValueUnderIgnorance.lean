@@ -1194,9 +1194,9 @@ theorem capacityAtLevel_le (ν : Semimeasure) (U : Utility) (hist : History) (t 
     capacityAtLevel ν U hist t ≤ perceptMass ν hist := by
   unfold capacityAtLevel
   by_cases ht : t < minNextUtility U hist
-  · simp only [if_pos ht]
+  · simp only [ite_eq_left ht]
     exact le_refl _
-  · simp only [if_neg ht]
+  · simp only [ite_eq_right ht]
     -- The filtered sum is at most the full sum, which is at most the total mass
     have h_step1 : ∑ p : Percept, (if t < U (hist ++ [HistElem.per p]) then
             (ν (encodeHistory hist ++ encodePerceptBin p)).toReal else 0)
@@ -1204,8 +1204,8 @@ theorem capacityAtLevel_le (ν : Semimeasure) (U : Utility) (hist : History) (t 
       apply Finset.sum_le_sum
       intro p _
       by_cases hp : t < U (hist ++ [HistElem.per p])
-      · simp only [if_pos hp]; exact le_refl _
-      · simp only [if_neg hp]; exact ENNReal.toReal_nonneg
+      · simp only [ite_eq_left hp]; exact le_refl _
+      · simp only [ite_eq_right hp]; exact ENNReal.toReal_nonneg
     -- sum ≤ loss + sum
     have h_step2 :
         ∑ p : Percept, (ν (encodeHistory hist ++ encodePerceptBin p)).toReal
@@ -1225,12 +1225,12 @@ theorem capacityAtLevel_mono (ν : Semimeasure) (U : Utility) (hist : History) :
   by_cases h2 : t2 < minNextUtility U hist
   · -- t2 < minU, so t1 < minU too (since t1 ≤ t2)
     have h1 : t1 < minNextUtility U hist := lt_of_le_of_lt ht h2
-    simp only [if_pos h1, if_pos h2]
+    simp only [ite_eq_left h1, ite_eq_left h2]
     exact le_refl _
   · -- t2 > minU
     by_cases h1 : t1 < minNextUtility U hist
     · -- t1 < minU but t2 ≥ minU
-      simp only [if_pos h1, if_neg h2]
+      simp only [ite_eq_left h1, ite_eq_right h2]
       -- capacity(t2) is a filtered sum, capacity(t1) = perceptMass
       -- Need: sum ≤ perceptMass
       have h_bound : ∑ p : Percept, (if t2 < U (hist ++ [HistElem.per p]) then
@@ -1242,8 +1242,8 @@ theorem capacityAtLevel_mono (ν : Semimeasure) (U : Utility) (hist : History) :
               apply Finset.sum_le_sum
               intro p _
               by_cases hp : t2 < U (hist ++ [HistElem.per p])
-              · simp only [if_pos hp]; exact le_refl _
-              · simp only [if_neg hp]; exact ENNReal.toReal_nonneg
+              · simp only [ite_eq_left hp]; exact le_refl _
+              · simp only [ite_eq_right hp]; exact ENNReal.toReal_nonneg
           _ ≤ perceptMass ν hist := by
               unfold perceptMass
               have h_loss_nonneg : 0 ≤ (semimeasureLoss ν (encodeHistory hist)).toReal :=
@@ -1251,7 +1251,7 @@ theorem capacityAtLevel_mono (ν : Semimeasure) (U : Utility) (hist : History) :
               linarith
       exact h_bound
     · -- Both t2 > minU and t1 > minU
-      simp only [if_neg h1, if_neg h2]
+      simp only [ite_eq_right h1, ite_eq_right h2]
       -- Both are sums, need: sum for t2 ≤ sum for t1
       -- Since t1 ≤ t2, the set {p : U>t2} ⊆ {p : U>t1}
       apply Finset.sum_le_sum
@@ -1259,13 +1259,13 @@ theorem capacityAtLevel_mono (ν : Semimeasure) (U : Utility) (hist : History) :
       by_cases hp2 : t2 < U (hist ++ [HistElem.per p])
       · -- U ≥ t2 ⟹ U ≥ t1 (since t1 ≤ t2)
         have hp1 : t1 < U (hist ++ [HistElem.per p]) := lt_of_le_of_lt ht hp2
-        simp only [if_pos hp2, if_pos hp1]
+        simp only [ite_eq_left hp2, ite_eq_left hp1]
         exact le_refl _
       · -- U < t2
-        simp only [if_neg hp2]
+        simp only [ite_eq_right hp2]
         by_cases hp1 : t1 < U (hist ++ [HistElem.per p])
-        · simp only [if_pos hp1]; exact ENNReal.toReal_nonneg
-        · simp only [if_neg hp1]; exact le_refl _
+        · simp only [ite_eq_left hp1]; exact ENNReal.toReal_nonneg
+        · simp only [ite_eq_right hp1]; exact le_refl _
 
 /-- Riemann lower sum approximation of the Choquet integral.
 

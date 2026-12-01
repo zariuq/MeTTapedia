@@ -282,7 +282,7 @@ theorem replay_diff [DecidableEq Ref] {refs : List Ref} {H H' : Heads Ref Sha} {
   rw [replay_of_new hnew H r]
   by_cases h : H r = H' r
   · split_ifs <;> simp [h]
-  · rw [if_pos (ref_mem_diff.mpr ⟨hcov r h, h⟩)]
+  · rw [ite_eq_left (ref_mem_diff.mpr ⟨hcov r h, h⟩)]
 
 end Diff
 

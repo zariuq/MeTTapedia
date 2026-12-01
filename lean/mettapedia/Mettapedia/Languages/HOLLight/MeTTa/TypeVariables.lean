@@ -42,8 +42,8 @@ theorem union_nodup (left right : List Atom) (distinct : right.Nodup) :
       simp only [List.foldl_cons]
       apply ih
       by_cases present : first ∈ right
-      · simpa only [if_pos present] using distinct
-      · simpa only [if_neg present, List.nodup_cons] using And.intro present distinct
+      · simpa only [ite_eq_left present] using distinct
+      · simpa only [ite_eq_right present, List.nodup_cons] using And.intro present distinct
 
 theorem types_atoms_nodup (types : List Ty) : (typesAtoms types).Nodup := by
   induction types with

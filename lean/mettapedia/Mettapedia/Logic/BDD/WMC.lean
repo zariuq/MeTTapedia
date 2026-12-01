@@ -24,10 +24,10 @@ noncomputable def assignmentWeight (env : Fin n → ℝ≥0∞) (a : Fin n → B
   Finset.univ.prod (fun i => varWeight env i (a i))
 
 @[simp] theorem varWeight_true (env : Fin n → ℝ≥0∞) (i : Fin n) :
-    varWeight env i true = env i := if_pos rfl
+    varWeight env i true = env i := ite_eq_left rfl
 
 @[simp] theorem varWeight_false (env : Fin n → ℝ≥0∞) (i : Fin n) :
-    varWeight env i false = 1 - env i := if_neg Bool.noConfusion
+    varWeight env i false = 1 - env i := ite_eq_right Bool.noConfusion
 
 noncomputable def bdd_wmc (f : BDD n) (env : Fin n → ℝ≥0∞) : ℝ≥0∞ :=
   match f with

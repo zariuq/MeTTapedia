@@ -330,7 +330,7 @@ theorem mem_replicatedOf_par {first second : Prenex} (firstAtomic : first.Atomic
       mentions_iff, liftBVars_eq_rename, freeIn_rename]
     constructor
     · rintro ⟨inRange, original, free, rfl⟩
-      simp only [shiftAbove, Nat.not_lt_zero, if_false] at inRange ⊢
+      simp only [shiftAbove, Nat.not_lt_zero, ite_false] at inRange ⊢
       exact ⟨original, ⟨by omega, free⟩, rfl⟩
     · rintro ⟨original, ⟨low, free⟩, rfl⟩
       exact ⟨by omega, original, free, by simp [shiftAbove]⟩
@@ -359,12 +359,12 @@ theorem mem_replicatedOf_par {first second : Prenex} (firstAtomic : first.Atomic
   -- each side reads as its block, renamed
   have leftPreserving : Preserving a (a + b) (shiftAbove 0 b) := by
     refine ⟨fun x y same => ?_, fun index below => ?_, fun index above => ?_⟩ <;>
-      simp only [shiftAbove, Nat.not_lt_zero, if_false] at * <;> omega
+      simp only [shiftAbove, Nat.not_lt_zero, ite_false] at * <;> omega
   have rightPreserving : Preserving b (a + b) (shiftAbove b a) := by
     refine ⟨fun x y same => ?_, fun index below => ?_, fun index above => ?_⟩ <;> simp only [shiftAbove] at *
     · split_ifs at same <;> omega
-    · rw [if_pos below]; omega
-    · rw [if_neg (by omega)]; omega
+    · rw [ite_eq_left below]; omega
+    · rw [ite_eq_right (by omega)]; omega
   have leftSide := isEntry_map (block := block) (form := ⟨a, firstComponents⟩) (form' := par)
     (live := places (Prenex.mk a firstComponents)) id (fun _ _ _ _ same => same)
     (fun x inX y inY => by
@@ -388,7 +388,7 @@ theorem mem_replicatedOf_par {first second : Prenex} (firstAtomic : first.Atomic
         have below : place < firstComponents.length := by simpa [places] using groupInside place member
         rw [Function.comp_apply, leftValue place below, liftBVars_eq_rename]
       rw [renamed, parCount, normal_rename_eq fresh restrictFresh leftPreserving
-        (fun index => by simp only [pruneRelabel, shiftAbove, Nat.not_lt_zero, if_false]; omega)
+        (fun index => by simp only [pruneRelabel, shiftAbove, Nat.not_lt_zero, ite_false]; omega)
         (fun component member => by
           obtain ⟨place, inGroup, rfl⟩ := List.mem_map.mp member
           exact firstAtomic _ (placeValue_mem (by simpa [places] using groupInside place inGroup)))])
@@ -410,7 +410,7 @@ theorem mem_replicatedOf_par {first second : Prenex} (firstAtomic : first.Atomic
       rw [renamed, parCount, normal_rename_eq fresh restrictFresh rightPreserving
         (fun index => by
           simp only [pruneRelabel, shiftAbove]
-          rw [if_neg (by omega)]
+          rw [ite_eq_right (by omega)]
           omega)
         (fun component member => by
           obtain ⟨place, inGroup, rfl⟩ := List.mem_map.mp member
@@ -453,9 +453,9 @@ theorem keysAt_renameOuter (form : Prenex) (relabel : Nat → Nat) :
   constructor
   · rintro ⟨original, free, maps⟩
     by_cases low : original < form.count
-    · simp only [Mettapedia.OSLF.MeTTaIL.CanonicalBags.liftIndex, if_pos low] at maps
+    · simp only [Mettapedia.OSLF.MeTTaIL.CanonicalBags.liftIndex, ite_eq_left low] at maps
       rwa [← maps]
-    · simp only [Mettapedia.OSLF.MeTTaIL.CanonicalBags.liftIndex, if_neg low] at maps
+    · simp only [Mettapedia.OSLF.MeTTaIL.CanonicalBags.liftIndex, ite_eq_right low] at maps
       omega
   · intro free
     exact ⟨index, free, by simp [Mettapedia.OSLF.MeTTaIL.CanonicalBags.liftIndex, below]⟩
@@ -495,7 +495,7 @@ theorem replicatedOf_renameOuter {form : Prenex} (atomic : form.Atomic block.toB
   have partIs : ∀ argument, partOf block block.replicate argument = canonicalOf block argument := by
     intro argument
     unfold partOf
-    rw [if_neg restrictFresh, if_neg multisetFresh]
+    rw [ite_eq_right restrictFresh, ite_eq_right multisetFresh]
   by_cases replicated : isReplicated block canonical = true
   · rw [bang_of_replicated replicated]
     have renamedAtom := replicated_atomic fresh restrictFresh (by rw [isReplicated_rename]; exact replicated)

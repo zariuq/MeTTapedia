@@ -82,7 +82,7 @@ theorem exists_program_of_conditionalComplexity
     (h : HasProgram U condition x) :
     ∃ p, IsProgram U p condition x ∧ p.length = Kc[U](x | condition) := by
   unfold conditionalComplexity minConditionalProgramLength
-  rw [dif_pos h]
+  rw [dite_eq_left h]
   have hfind := Nat.find_spec (p := HasShortProgram U condition x)
     (show ∃ n, HasShortProgram U condition x n by
       obtain ⟨p, hp⟩ := h
@@ -97,7 +97,7 @@ theorem conditionalComplexity_le_program_length
     (hp : IsProgram U p condition x) :
     Kc[U](x | condition) ≤ p.length := by
   unfold conditionalComplexity minConditionalProgramLength
-  rw [dif_pos ⟨p, hp⟩]
+  rw [dite_eq_left ⟨p, hp⟩]
   apply Nat.find_min'
   exact ⟨p, hp, le_rfl⟩
 
@@ -151,7 +151,7 @@ theorem conditionalComplexity_eq_kolmogorovComplexity_slice
         (conditionalSlice U condition).compute program = some output :=
       fun h => represented h
     unfold Mettapedia.UniversalAI.SolomonoffPrior.kolmogorovComplexity
-    rw [dif_neg absent]
+    rw [dite_eq_right absent]
 
 /-- An ordinary machine can be interpreted while ignoring the auxiliary input.
 This lift does not assert conditional universality. -/

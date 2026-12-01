@@ -215,7 +215,7 @@ theorem declared_cons {F : Family L} {Fs : List (Family L)} (fresh : declared Fs
     declared (F :: Fs) n = some T := by
   change (if n = F.name then some (.pi (levelsBelow (.const F.bound)) F.type)
     else declared Fs n) = some T
-  rw [if_neg, found]
+  rw [ite_eq_right, found]
   rintro rfl
   rw [fresh] at found
   cases found
@@ -290,11 +290,11 @@ theorem declared_closed (σ : Nat → LevelExpr L) :
     change (if n = F.name then some (.pi (levelsBelow (.const F.bound)) F.type)
       else declared Fs n) = some T at found
     by_cases isFamily : n = F.name
-    · rw [if_pos isFamily] at found
+    · rw [ite_eq_left isFamily] at found
       cases found
       show CTm.pi (levelsBelow (.const F.bound)) (F.type.mapHead (substLevelsHead σ)) = _
       rw [(stable F (.head _)).type_closed σ]
-    · rw [if_neg isFamily] at found
+    · rw [ite_eq_right isFamily] at found
       exact declared_closed σ (fun F' mem => stable F' (List.mem_cons_of_mem _ mem)) found
 
 /-- **An admissible level substitution is a morphism of the packages** of families that commute
@@ -391,9 +391,9 @@ theorem declared_ne_none_of_mem :
     change (if F.name = F'.name then some (.pi (levelsBelow (.const F'.bound)) F'.type)
       else declared Fs F.name) ≠ none
     by_cases same : F.name = F'.name
-    · rw [if_pos same]
+    · rw [ite_eq_left same]
       exact fun impossible => nomatch impossible
-    · rw [if_neg same]
+    · rw [ite_eq_right same]
       rcases List.mem_cons.mp mem with rfl | earlier
       · exact absurd rfl same
       · exact declared_ne_none_of_mem earlier
@@ -406,7 +406,7 @@ theorem declared_eq_none :
   | F :: Fs, n, others => by
     change (if n = F.name then some (.pi (levelsBelow (.const F.bound)) F.type)
       else declared Fs n) = none
-    rw [if_neg (others F (.head _))]
+    rw [ite_eq_right (others F (.head _))]
     exact declared_eq_none fun F' mem => others F' (List.mem_cons_of_mem _ mem)
 
 /-- **Two families of an admitted list with one name are one family.** -/
@@ -469,7 +469,7 @@ theorem family_const_typed (admitted : Admitted (F :: Fs)) {n : Nat} {Γ : CCtx 
         (CTm.liftClosed (.pi (levelsBelow (.const F.bound)) F.type))) := by
   obtain ⟨level, formed⟩ := familyType_typed (Δ := Δ) admitted
   have known : (church Δ (F :: Fs)).constantType F.name =
-      some (.pi (levelsBelow (.const F.bound)) F.type) := if_pos rfl
+      some (.pi (levelsBelow (.const F.bound)) F.type) := ite_eq_left rfl
   exact .const known formed (.tower (.sort _))
 
 /-- **A family is a function on the names of the levels below its bound.** -/

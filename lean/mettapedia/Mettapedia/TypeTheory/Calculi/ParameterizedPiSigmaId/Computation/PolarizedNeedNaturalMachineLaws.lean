@@ -173,11 +173,11 @@ theorem finalize_commit
               apply RunSegment.of_singleton (lookups := 1) (updates := 1) (receipts := 1) (allocations := 0) <;>
               intro work <;>
               simp only [NeedLocalSteps.step, NeedReference.step, present, cached,
-                dif_pos same, finalize, if_pos same, retryResult, retryMachine, finished, recorded]
+                dite_eq_left same, finalize, ite_eq_left same, retryResult, retryMachine, finished, recorded]
           · apply RunSegment.of_singleton (lookups := 1) (updates := 0) (receipts := 1) (allocations := 0)
             intro work
             simp only [NeedLocalSteps.step, NeedReference.step, present, cached,
-              dif_neg same, finalize, if_neg same, retryResult, retryMachine, finished, recorded]
+              dite_eq_right same, finalize, ite_eq_right same, retryResult, retryMachine, finished, recorded]
       | suspended | value _ | stableFault _ =>
           apply RunSegment.of_singleton (lookups := 1) (updates := 0) (receipts := 1) (allocations := 0)
           intro work
@@ -204,14 +204,14 @@ theorem finalize_successor
           by_cases same : actual = owner
           · cases outcome <;>
               simp only [NeedLocalSteps.step, control, NeedReference.step, present, cached,
-                dif_pos same, List.mem_singleton] at member <;>
+                dite_eq_left same, List.mem_singleton] at member <;>
               subst next <;>
-              simp only [finalize, present, cached, if_pos same, retryResult, retryMachine, finished,
+              simp only [finalize, present, cached, ite_eq_left same, retryResult, retryMachine, finished,
                 recorded, and_self]
           · simp only [NeedLocalSteps.step, control, NeedReference.step, present, cached,
-              dif_neg same, List.mem_singleton] at member
+              dite_eq_right same, List.mem_singleton] at member
             subst next
-            simp only [finalize, present, cached, if_neg same, retryResult, retryMachine, finished,
+            simp only [finalize, present, cached, ite_eq_right same, retryResult, retryMachine, finished,
               recorded, and_self]
       | suspended | value _ | stableFault _ =>
           simp only [NeedLocalSteps.step, control, NeedReference.step, present, cached,
@@ -246,8 +246,8 @@ theorem wrong_owner_successor
   obtain ⟨world, control⟩ := finalize_successor primitive control member
   constructor
   · rw [world]
-    simp only [finalize, present, if_neg different, retryResult, World.record]
-  · simpa only [finalize, present, if_neg different, retryResult] using control
+    simp only [finalize, present, ite_eq_right different, retryResult, World.record]
+  · simpa only [finalize, present, ite_eq_right different, retryResult] using control
 
 #print axioms Selection.alternativeAt
 #print axioms Selection.alternative_mem

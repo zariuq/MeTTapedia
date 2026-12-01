@@ -100,7 +100,7 @@ theorem Compiled.head_clash {codec : Codec Value} {names : Inventory String} {so
     (different : (.symbol compiled.head : Atom) ≠ actual) (bindings : Subst) :
     matchValue bindings source (.expression (actual :: tail)) = none := by
   rw [compiled.expression_match]
-  simp only [matchValue.matchValues, matchValue_literal (.symbol compiled.head), if_neg different]
+  simp only [matchValue.matchValues, matchValue_literal (.symbol compiled.head), ite_eq_right different]
   rfl
 
 theorem Compiled.wrong_arity {codec : Codec Value} {names : Inventory String} {source : Atom}

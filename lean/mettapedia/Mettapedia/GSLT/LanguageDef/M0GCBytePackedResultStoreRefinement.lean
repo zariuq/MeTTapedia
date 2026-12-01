@@ -364,7 +364,7 @@ theorem readAdmitted?_writeNext_at {store next : PackedResultStore}
             simp [writeNext?, room, addressResult, bytesResult] at accepted
             subst next
             simp only [readAdmitted?]
-            rw [dif_pos (by omega)]
+            rw [dite_eq_left (by omega)]
             have sameAddress :
                 ({ store with bytes := bytes, used := store.used + 1 } :
                     PackedResultStore).cellAddress? store.used =
@@ -398,7 +398,7 @@ theorem readAdmitted?_writeNext_before {store next : PackedResultStore}
               omega
             have nextBefore : index < store.used + 1 := by omega
             simp only [readAdmitted?]
-            rw [dif_pos nextBefore, dif_pos before]
+            rw [dite_eq_left nextBefore, dite_eq_left before]
             have sameAddress :
                 ({ store with bytes := bytes, used := store.used + 1 } :
                     PackedResultStore).cellAddress? index =

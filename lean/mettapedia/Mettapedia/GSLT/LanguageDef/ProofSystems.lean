@@ -752,7 +752,7 @@ def halving : Elaboration computingChecker.toChecker binaryChecker.toChecker whe
 theorem halving_traceBounded : halving.TraceBounded := by
   intro n _ k produced
   by_cases even : n % 2 = 0
-  · simp only [halving, even, if_true, Option.some.injEq] at produced
+  · simp only [halving, even, ite_true, Option.some.injEq] at produced
     subst produced
     simp only [binaryChecker, computingChecker, encodedSize_binary]
     exact (Nat.size_le_size (Nat.div_le_self n 2)).trans (Nat.le_succ _)

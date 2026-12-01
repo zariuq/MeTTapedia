@@ -217,7 +217,7 @@ theorem combine_iff (name : String) (left right result : Operand model) :
         simp only [combine, binaryOperator_complete _ _ head]
     | comparison name operator left right head =>
         simp only [combine, binaryOperator_none_of_comparison head, (comparison_iff _ _).mpr head, Option.map_some]
-    | offset | offsetCommuted => simp only [combine, if_true]
+    | offset | offsetCommuted => simp only [combine, ite_true]
 
 theorem not_combines_pointers (name : String) (type other : IntegerType IntegerExtension)
     (left right : Expression model) (result : Operand model) :
@@ -539,7 +539,7 @@ theorem readPointer_iff (model : Model) (scopes : Scopes) (type : IntegerType In
         unfold readPointer
         split
         · exact absurd reading (not_operandReading_zero_pointer _ _ _ _)
-        · simp only [readOperand_complete _ _ _ _ reading, Operand.pointer?, bind, Option.bind_some, if_true]
+        · simp only [readOperand_complete _ _ _ _ reading, Operand.pointer?, bind, Option.bind_some, ite_true]
 
 theorem readReleased_iff (model : Model) (scopes : Scopes) (term : CanonicalTerm) (pointer : Expression model) :
     readReleased model scopes term = some pointer ↔ ReleasedReading model scopes term pointer := by
@@ -649,10 +649,10 @@ theorem readCount_iff (model : Model) (scopes : Scopes) (type : IntegerType Inte
     cases reading with
     | single typeTerm one typed oneReading =>
         simp only [readCount, typeName_complete _ _ typed, literal_complete _ _ _ oneReading, bind,
-          Option.bind_some, if_true, Option.map_some]
+          Option.bind_some, ite_true, Option.map_some]
     | multiple count typeTerm amount typed countReading =>
         simp only [readCount, typeName_complete _ _ typed, readOperand_complete _ _ _ _ countReading, bind,
-          Option.bind_some, if_true, Operand.integer?]
+          Option.bind_some, ite_true, Operand.integer?]
 
 theorem readArguments_iff (model : Model) (scopes : Scopes) (slots : List Slot) (terms : List CanonicalTerm)
     (expressions : List (Expression model)) :
@@ -750,9 +750,9 @@ theorem callee_iff (context : Context) (name : String) (target : Target) (signat
   · intro callee
     cases callee with
     | program signature unbound notMalloc notFree defined =>
-        simp only [callee?, unbound, ne_eq, notMalloc, not_false_eq_true, notFree, and_self, if_true, defined]
+        simp only [callee?, unbound, ne_eq, notMalloc, not_false_eq_true, notFree, and_self, ite_true, defined]
     | service signature unbound notMalloc notFree undefined offered =>
-        simp only [callee?, unbound, ne_eq, notMalloc, not_false_eq_true, notFree, and_self, if_true, undefined,
+        simp only [callee?, unbound, ne_eq, notMalloc, not_false_eq_true, notFree, and_self, ite_true, undefined,
           offered, Option.map_some]
 
 theorem Callee.notMalloc {context : Context} {name : String} {target : Target} {signature : Signature}
@@ -930,7 +930,7 @@ theorem readCall_iff (model : Model) (context : Context) (result : Option String
     cases reading with
     | call target signature terms values callee accepted listed read =>
         simp only [readCall, (callee_iff _ _ _ _).mpr callee, (accepts_iff _ _).mpr accepted,
-          (argumentTerms_iff _ _).mpr listed, (readArguments_iff _ _ _ _ _).mpr read, bind, Option.bind_some, if_true]
+          (argumentTerms_iff _ _).mpr listed, (readArguments_iff _ _ _ _ _).mpr read, bind, Option.bind_some, ite_true]
 
 theorem CallReading.notMalloc {model : Model} {context : Context} {result : Option String}
     {expected : Option Slot} {name : String} {arguments : CanonicalTerm} {statement : Statement model}
@@ -970,10 +970,10 @@ theorem readCallInto_iff (model : Model) (context : Context) (name callee : Stri
   · intro reading
     cases reading with
     | allocate arguments count type amount bound unbound listed countReading =>
-        simp only [readCallInto, bound, unbound, and_self, if_true, (argumentTerms_iff _ _).mpr listed,
+        simp only [readCallInto, bound, unbound, and_self, ite_true, (argumentTerms_iff _ _).mpr listed,
           (readCount_iff _ _ _ _ _).mpr countReading, Option.map_some]
     | pointer callee arguments type statement bound call =>
-        simp only [readCallInto, bound, call.notMalloc, false_and, if_false, (readCall_iff _ _ _ _ _ _ _).mpr call]
+        simp only [readCallInto, bound, call.notMalloc, false_and, ite_false, (readCall_iff _ _ _ _ _ _ _).mpr call]
     | integer callee arguments type statement bound call =>
         simp only [readCallInto, bound, (readCall_iff _ _ _ _ _ _ _).mpr call]
 
@@ -1056,10 +1056,10 @@ theorem readEffect_iff (model : Model) (context : Context) (term : CanonicalTerm
         · rename_i _ catchAll _
           exact (catchAll _ _ rfl).elim
     | release arguments pointer released unbound listed reading =>
-        simp only [readEffect, unbound, and_self, if_true, (argumentTerms_iff _ _).mpr listed,
+        simp only [readEffect, unbound, and_self, ite_true, (argumentTerms_iff _ _).mpr listed,
           (readReleased_iff _ _ _ _).mpr reading, Option.map_some]
     | call callee arguments statement reading =>
-        simp only [readEffect, reading.notFree, false_and, if_false, (readCall_iff _ _ _ _ _ _ _).mpr reading]
+        simp only [readEffect, reading.notFree, false_and, ite_false, (readCall_iff _ _ _ _ _ _ _).mpr reading]
 
 /-! ## Declarations -/
 
@@ -1441,7 +1441,7 @@ theorem readStatement_complete (model : Model) (context : Context) (loop : Bool)
   | whileLoop context loop condition body test statement conditionReading bodyReading =>
       simp only [readStatement, readOperand_complete _ _ _ _ conditionReading, Operand.integer?,
         readStatement_complete _ _ _ _ _ bodyReading, bind, Option.bind_some]
-  | breakLoop | continueLoop => simp only [readStatement, if_true]
+  | breakLoop | continueLoop => simp only [readStatement, ite_true]
   | returnNothing context loop noResult => simp only [readStatement, noResult]
   | returnValue context loop slot value expression result reading =>
       simp only [readStatement, result, (readSlot_iff _ _ _ _ _).mpr reading, Option.map_some]
@@ -1701,8 +1701,8 @@ theorem finish_iff (model : Model) (header : Header) (body statement : Statement
   · intro finished
     cases finished with
     | main zero named returnsInt zeroReading =>
-        simp only [finish, named, returnsInt, and_self, if_true, literal_complete _ _ _ zeroReading, Option.map_some]
-    | other notMain => simp only [finish, notMain, if_false]
+        simp only [finish, named, returnsInt, and_self, ite_true, literal_complete _ _ _ zeroReading, Option.map_some]
+    | other notMain => simp only [finish, notMain, ite_false]
 
 def definition? : CanonicalTerm → Option (Header × List CanonicalTerm)
   | .node "ExternalFunction" [.node "FunctionDefinition" [specifiers, declarator, .seq [], .node "Block" [.seq items]]] =>
@@ -1854,7 +1854,7 @@ theorem readUnit_iff (model : Model) (services : List (String × Signature)) (te
   · intro reading
     cases reading with
     | unit externals definitions program listed admissible functions =>
-        simp only [readUnit, (definitions_iff _ _).mpr listed, bind, Option.bind_some, if_pos admissible,
+        simp only [readUnit, (definitions_iff _ _).mpr listed, bind, Option.bind_some, ite_eq_left admissible,
           (readFunctions_iff _ _ _ _ _).mpr functions]
 
 end Mettapedia.Languages.C11.CestaFixedCore

@@ -261,7 +261,7 @@ theorem addSet_rev_eq_iff (σ : Store L (Finset A)) (ℓ : L) (x : A) :
   | some s =>
       by_cases member : x ∈ s
       · simp [member]
-      · simp only [member, if_false, rev_write_self, snap_write_self]
+      · simp only [member, ite_false, rev_write_self, snap_write_self]
         simp only [snap, held, Option.map_some, Option.some.injEq]
         constructor
         · omega

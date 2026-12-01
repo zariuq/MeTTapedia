@@ -60,7 +60,7 @@ theorem root_tree_readouts (request : Request) (frame : Frame request)
             simp only [TaskForest.answers, forestEmpty, List.append_nil, List.drop_eq_nil_of_le past, List.filterMap_nil]
           · have tasks : (expand request (.root frame)).tasks =
                 [Task.root {frame with state := GeneralPremise.Execution.tick request.environment request.goal frame.state}] := by
-              simp only [expand, found, Bool.eq_false_iff.mpr idle, Bool.false_eq_true, if_false]
+              simp only [expand, found, Bool.eq_false_iff.mpr idle, Bool.false_eq_true, ite_false]
             let selectedChildren := tasks ▸ children
             have sameAnswers := TaskForest.answers_cast tasks children
             have sameCost := TaskForest.cost_cast tasks children
@@ -71,7 +71,7 @@ theorem root_tree_readouts (request : Request) (frame : Frame request)
                     state := GeneralPremise.Execution.tick request.environment request.goal frame.state}
                   (forest.advance frame.state) child
                 have noAnswers : (expand request (.root frame)).answers = [] := by
-                  simp only [expand, found, Bool.eq_false_iff.mpr idle, Bool.false_eq_true, if_false]
+                  simp only [expand, found, Bool.eq_false_iff.mpr idle, Bool.false_eq_true, ite_false]
                 simp only [TaskTree.answers, noAnswers, List.nil_append]
                 rw [← sameAnswers]
                 change selectedChildren.answers = _

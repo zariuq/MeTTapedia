@@ -883,16 +883,16 @@ theorem step_alignment {count : Nat} {own : List Nat} (ownNodup : own.Nodup) (ow
     simp only [highIs] at maps
     by_cases nameBelow : name < count
     · by_cases inOwn : name ∈ own
-      · rw [if_pos nameBelow, if_pos inOwn] at maps
+      · rw [ite_eq_left nameBelow, ite_eq_left inOwn] at maps
         omega
-      · rw [if_pos nameBelow, if_neg inOwn] at maps
+      · rw [ite_eq_left nameBelow, ite_eq_right inOwn] at maps
         subst maps
         rcases List.mem_append.mp inOriginal with inGroup | inContext
         · exact groupAttached original inGroup name free nameBelow inOwn
         · rcases contextAttached original inContext name free nameBelow with ⟨isOwn, _⟩ | ⟨_, attached⟩
           · exact absurd isOwn inOwn
           · exact attached
-    · rw [if_neg nameBelow] at maps
+    · rw [ite_eq_right nameBelow] at maps
       omega
   have restRenamedAtomic := renamedAtomic _ gi restAtomic
   have firstEq := aligned₁ extra₁ extra₁Atomic extra₁Attached
@@ -918,11 +918,11 @@ theorem step_alignment {count : Nat} {own : List Nat} (ownNodup : own.Nodup) (ow
       simp only [Function.comp_apply, mixedIs, liftIndex]
       by_cases below : index < count
       · have notOwn := restFree component member index free below
-        rw [if_pos below, if_neg notOwn, if_pos (giBelow index below notOwn)]
-      · rw [if_neg below, giAbove index (by omega), if_neg (by omega)]
+        rw [ite_eq_left below, ite_eq_right notOwn, ite_eq_left (giBelow index below notOwn)]
+      · rw [ite_eq_right below, giAbove index (by omega), ite_eq_right (by omega)]
         have := boundRest component member index free
         simp only [closeIs]
-        rw [if_pos (by omega)]
+        rw [ite_eq_left (by omega)]
         omega
     · congr 1 <;> refine List.map_congr_left fun component member => ?_ <;>
         simp only [Function.comp_apply, rename_comp] <;> apply rename_congr <;> intro index free <;>
@@ -931,27 +931,27 @@ theorem step_alignment {count : Nat} {own : List Nat} (ownNodup : own.Nodup) (ow
         by_cases below : index < count
         · by_cases inOwn : index ∈ own
           · have := List.idxOf_lt_length_of_mem inOwn
-            rw [if_pos below, if_pos inOwn, if_pos below, if_pos inOwn, if_neg (by omega)]
+            rw [ite_eq_left below, ite_eq_left inOwn, ite_eq_left below, ite_eq_left inOwn, ite_eq_right (by omega)]
             simp only [closeIs]
-            rw [if_neg (by omega), if_pos (by omega)]
+            rw [ite_eq_right (by omega), ite_eq_left (by omega)]
             omega
-          · rw [if_pos below, if_neg inOwn, if_pos below, if_neg inOwn, if_pos (giBelow index below inOwn)]
-        · rw [if_neg below, if_neg below, if_neg (by omega)]
+          · rw [ite_eq_left below, ite_eq_right inOwn, ite_eq_left below, ite_eq_right inOwn, ite_eq_left (giBelow index below inOwn)]
+        · rw [ite_eq_right below, ite_eq_right below, ite_eq_right (by omega)]
           simp only [closeIs]
-          rw [if_pos (by omega)]
+          rw [ite_eq_left (by omega)]
           omega
       · have := boundContext component member index free
         by_cases below : index < count
         · by_cases inOwn : index ∈ own
           · have := List.idxOf_lt_length_of_mem inOwn
-            rw [if_pos below, if_pos inOwn, if_pos below, if_pos inOwn, if_neg (by omega)]
+            rw [ite_eq_left below, ite_eq_left inOwn, ite_eq_left below, ite_eq_left inOwn, ite_eq_right (by omega)]
             simp only [closeIs]
-            rw [if_neg (by omega), if_pos (by omega)]
+            rw [ite_eq_right (by omega), ite_eq_left (by omega)]
             omega
-          · rw [if_pos below, if_neg inOwn, if_pos below, if_neg inOwn, if_pos (giBelow index below inOwn)]
-        · rw [if_neg below, if_neg below, if_neg (by omega)]
+          · rw [ite_eq_left below, ite_eq_right inOwn, ite_eq_left below, ite_eq_right inOwn, ite_eq_left (giBelow index below inOwn)]
+        · rw [ite_eq_right below, ite_eq_right below, ite_eq_right (by omega)]
           simp only [closeIs]
-          rw [if_pos (by omega)]
+          rw [ite_eq_left (by omega)]
           omega
   -- the block, the group's own restrictions moved past the others
   have mixedEq : normal block ⟨count, othersRest ++ othersGroup ++ context⟩ =
@@ -963,8 +963,8 @@ theorem step_alignment {count : Nat} {own : List Nat} (ownNodup : own.Nodup) (ow
     · intro a inA b inB same
       have aBelow : a < count := List.mem_range.mp (List.mem_filter.mp inA).1
       have bBelow : b < count := List.mem_range.mp (List.mem_filter.mp inB).1
-      simp only [mixedIs, if_pos aBelow, if_pos bBelow] at same
-      by_cases aOwn : a ∈ own <;> by_cases bOwn : b ∈ own <;> simp only [aOwn, bOwn, if_true, if_false] at same
+      simp only [mixedIs, ite_eq_left aBelow, ite_eq_left bBelow] at same
+      by_cases aOwn : a ∈ own <;> by_cases bOwn : b ∈ own <;> simp only [aOwn, bOwn, ite_true, ite_false] at same
       · exact (List.idxOf_inj aOwn).mp (by omega)
       · have := giBelow b bBelow bOwn
         omega
@@ -974,14 +974,14 @@ theorem step_alignment {count : Nat} {own : List Nat} (ownNodup : own.Nodup) (ow
         exact (List.idxOf_inj (mem_outsideOf.mpr ⟨aBelow, aOwn⟩)).mp same
     · intro index member
       have below : index < count := List.mem_range.mp (List.mem_filter.mp member).1
-      simp only [mixedIs, if_pos below]
+      simp only [mixedIs, ite_eq_left below]
       split_ifs with inOwn
       · have := List.idxOf_lt_length_of_mem inOwn
         omega
       · have := giBelow index below inOwn
         omega
     · intro index
-      simp only [mixedIs, if_neg (by omega : ¬ (count + index < count))]
+      simp only [mixedIs, ite_eq_right (by omega : ¬ (count + index < count))]
   -- the unfolding's restrictions moved past the group's own
   set moved := (second.renameOuter close).components with movedIs
   have movedAtomic : (Prenex.mk (unfolded₁ + own.length) moved).Atomic block.toBlock :=
@@ -1008,18 +1008,18 @@ theorem step_alignment {count : Nat} {own : List Nat} (ownNodup : own.Nodup) (ow
     · by_cases inOwn : index ∈ own
       · have idxBelow := List.idxOf_lt_length_of_mem inOwn
         have highIs' : high index = inner + (bound + own.idxOf index) := by
-          simp only [highIs, if_pos below, if_pos inOwn]
+          simp only [highIs, ite_eq_left below, ite_eq_left inOwn]
           omega
         rw [highIs', outer₁, rhoOwn index inOwn]
         simp only [liftIndex, closeIs, swapIs]
         split_ifs <;> omega
-      · have highIs' : high index = gi index := by simp only [highIs, if_pos below, if_neg inOwn]
+      · have highIs' : high index = gi index := by simp only [highIs, ite_eq_left below, ite_eq_right inOwn]
         have small := below₁ (gi index) (giBelow index below inOwn) (attachedIf below inOwn)
         rw [highIs', rhoOutside index below inOwn]
         simp only [liftIndex, swapIs]
         split_ifs
         omega
-    · have highIs' : high index = inner + (index - count) := by simp only [highIs, if_neg below]
+    · have highIs' : high index = inner + (index - count) := by simp only [highIs, ite_eq_right below]
       rw [highIs', outer₁, rhoAbove index (by omega)]
       simp only [liftIndex, closeIs, swapIs]
       split_ifs <;> omega
@@ -1035,7 +1035,7 @@ theorem step_alignment {count : Nat} {own : List Nat} (ownNodup : own.Nodup) (ow
       apply rename_congr
       intro index free
       have := boundRest₁ component member index free
-      simp only [Function.comp_apply, liftIndex, closeIs, swapIs, shiftAbove, Nat.not_lt_zero, if_false]
+      simp only [Function.comp_apply, liftIndex, closeIs, swapIs, shiftAbove, Nat.not_lt_zero, ite_false]
       split_ifs <;> omega
     · rw [extra₁Is, List.map_map, List.map_map, List.map_map]
       refine List.map_congr_left fun component member => ?_
@@ -1061,7 +1061,7 @@ theorem step_alignment {count : Nat} {own : List Nat} (ownNodup : own.Nodup) (ow
     · obtain ⟨original, _, rfl⟩ := List.mem_map.mp inRest
       rw [mentions_iff, freeIn_rename] at mentioned
       obtain ⟨name, _, maps⟩ := mentioned
-      simp only [shiftAbove, Nat.not_lt_zero, if_false] at maps
+      simp only [shiftAbove, Nat.not_lt_zero, ite_false] at maps
       omega
     · obtain ⟨original, inOriginal, rfl⟩ := List.mem_map.mp inContext
       rw [mentions_iff, freeIn_rename] at mentioned
@@ -1089,7 +1089,7 @@ theorem step_alignment {count : Nat} {own : List Nat} (ownNodup : own.Nodup) (ow
       simp only [Function.comp_apply, rename_comp]
       apply rename_congr
       intro index _
-      simp only [Function.comp_apply, shiftAbove, Nat.not_lt_zero, if_false]
+      simp only [Function.comp_apply, shiftAbove, Nat.not_lt_zero, ite_false]
       rw [Nat.add_comm, outerG]
       omega
     · refine List.map_congr_left fun component _ => ?_
@@ -1290,7 +1290,7 @@ theorem exposes_step {count ceiling : Nat} {tagged : List (Pattern × Role)}
     obtain ⟨place, inOut, rfl⟩ := (mem_restTagged item).mp member
     by_cases isQ : place = q
     · simp [isQ] at isPart
-    · simp only [isQ, if_false] at isPart ⊢
+    · simp only [isQ, ite_false] at isPart ⊢
       rw [isReplicated_rename]
       exact plain _ (taggedAt_mem ((mem_outList place).mp inOut).1) isPart
   have restAnchored : ∀ item ∈ restTagged, item.2 = .anchor → isReplicated block item.1 = true := by
@@ -1300,7 +1300,7 @@ theorem exposes_step {count ceiling : Nat} {tagged : List (Pattern × Role)}
     by_cases isQ : place = q
     · subst isQ
       exact qReplicated
-    · simp only [isQ, if_false] at isAnchor
+    · simp only [isQ, ite_false] at isAnchor
       exact anchored _ (taggedAt_mem ((mem_outList place).mp inOut).1) isAnchor
   have restLow : ∀ item ∈ restTagged, isReplicated block item.1 = true → height block item.1 < ceiling := by
     intro item member replicated
@@ -1359,19 +1359,19 @@ theorem exposes_step {count ceiling : Nat} {tagged : List (Pattern × Role)}
   have rhoOwn : ∀ index ∈ own, rho index = own.idxOf index := fun index member => by
     simp only [rhoIs, Function.comp_apply]
     rw [permute_split_inside member (ownBelow index member)]
-    simp only [liftIndex, if_pos (List.idxOf_lt_length_of_mem member)]
+    simp only [liftIndex, ite_eq_left (List.idxOf_lt_length_of_mem member)]
   have rhoOutside : ∀ index < count, index ∉ own → rho index = relabel₁ (gi index) + own.length :=
     fun index below notOwn => by
       simp only [rhoIs, Function.comp_apply]
       rw [permute_split_outside notOwn below, giInside index below]
       simp only [liftIndex]
-      rw [if_neg (by omega), Nat.add_sub_cancel_left]
+      rw [ite_eq_right (by omega), Nat.add_sub_cancel_left]
   have rhoAbove : ∀ index, count ≤ index → rho index = unfolded₁.count + (index - count) + own.length :=
     fun index above => by
       simp only [rhoIs, Function.comp_apply]
       rw [permute_split_above above]
       simp only [liftIndex]
-      rw [if_neg (by omega), show index - own.length = outside.length + (index - count) by omega, outer₁]
+      rw [ite_eq_right (by omega), show index - own.length = outside.length + (index - count) by omega, outer₁]
   set groupPlaces := group.sort (· ≤ ·) with groupPlacesIs
   have groupPlacesNodup : groupPlaces.Nodup := Finset.sort_nodup _ _
   have mem_groupPlaces : ∀ place, place ∈ groupPlaces ↔ place ∈ group := fun place => Finset.mem_sort _
@@ -1591,7 +1591,7 @@ theorem exposes_step {count ceiling : Nat} {tagged : List (Pattern × Role)}
     (groupItem := fun place => (rename rho (taggedAt block tagged place).1, (taggedAt block tagged place).2))
     placesPerm outListNodup qInOut
     (fun place inOut notQ => by
-      simp only [if_neg notQ]
+      simp only [ite_eq_right notQ]
       cases roleIs : (taggedAt block tagged place).2 with
       | part => simp only [weight, roleIs]
       | anchor =>
@@ -1653,7 +1653,7 @@ theorem exposes_step {count ceiling : Nat} {tagged : List (Pattern × Role)}
     rw [mentions_iff, freeIn_rename]
     exact ⟨index, free, rfl⟩
   have shiftInjective : ∀ shift, Function.Injective (shiftAbove 0 shift) := fun shift first second same => by
-    simp only [shiftAbove, Nat.not_lt_zero, if_false] at same
+    simp only [shiftAbove, Nat.not_lt_zero, ite_false] at same
     omega
   have restAlike : ∀ place ∈ outList, (taggedAt block tagged place).2 ≠ .other → ∀ shown₁,
       AlikeR block shown₁ (rename relabel₁ (rename gi (taggedAt block tagged place).1)) →
@@ -1665,7 +1665,7 @@ theorem exposes_step {count ceiling : Nat} {tagged : List (Pattern × Role)}
         rename (shiftAbove 0 unfoldedG.count ∘ relabel₁ ∘ gi) (taggedAt block tagged place).1 := by
       apply rename_congr
       intro index free
-      simp only [Function.comp_apply, shiftAbove, Nat.not_lt_zero, if_false]
+      simp only [Function.comp_apply, shiftAbove, Nat.not_lt_zero, ite_false]
       exact relabelRest index (restNames place inOut role index free)
     rw [same]
     exact lifted
@@ -1708,7 +1708,7 @@ theorem exposes_step {count ceiling : Nat} {tagged : List (Pattern × Role)}
     · subst isQ
       simp only [↓reduceIte]
       exact ⟨fun isPart => absurd isPart (by decide), fun isPart => absurd isPart qNotPart⟩
-    · simp only [if_neg isQ]
+    · simp only [ite_eq_right isQ]
   have groupParts : partsOf groupTagged = (partsOf (groupPlaces.map (taggedAt block tagged))).map (rename rho) := by
     rw [groupTaggedIs]
     exact partsOf_map_places (fun place _ => Iff.rfl) (fun place _ => rfl)
@@ -1748,8 +1748,8 @@ theorem exposes_step {count ceiling : Nat} {tagged : List (Pattern × Role)}
       have inRest : rename gi anchor ∈ anchorsOf restTagged := by
         refine mem_anchorsOf.mpr ((mem_restTagged _).mpr ⟨place, inOut, ?_⟩)
         by_cases isQ : place = q
-        · simp only [if_pos isQ, atPlace]
-        · simp only [if_neg isQ, atPlace]
+        · simp only [ite_eq_left isQ, atPlace]
+        · simp only [ite_eq_right isQ, atPlace]
       obtain ⟨shown₁, inRest₁, alike₁⟩ := anchors₁ _ inRest
       refine ⟨_, List.mem_append_left _ (List.mem_map_of_mem inRest₁), ?_⟩
       have alike := restAlike place inOut role shown₁ (by rw [atPlace]; exact alike₁)
@@ -1823,7 +1823,7 @@ theorem exposes_step {count ceiling : Nat} {tagged : List (Pattern × Role)}
       · subst isQ
         simp only [↓reduceIte]
         exact ⟨fun isPart => absurd isPart (by decide), fun isPart => absurd isPart qNotPart⟩
-      · simp only [if_neg isQ]
+      · simp only [ite_eq_right isQ]
     have groupOthers : othersOf groupTagged =
         (othersOf (groupPlaces.map (taggedAt block tagged))).map (rename rho) := by
       rw [groupTaggedIs]

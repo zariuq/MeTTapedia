@@ -82,7 +82,7 @@ theorem affordable_null_confirmation :
   rw [run, completedRound_responses]
   dsimp only [request]
   rw [AssayProbeDelivery.observed_some]
-  rw [if_pos (show scopeProtocol.deliveryCost .nullPair nullName +
+  rw [ite_eq_left (show scopeProtocol.deliveryCost .nullPair nullName +
     scopeProtocol.inspectionCost .nullPair nullName ≤ 5 by decide)]
   change {(0, ComplementaryAssay.verdictOf (guard (left .nullPair) (right .nullPair) nullName), 22, nullName)} = _
   rw [null_question_accepts]
@@ -93,7 +93,7 @@ theorem affordable_null_refutation :
   rw [run, completedRound_responses]
   dsimp only [request]
   rw [AssayProbeDelivery.observed_some]
-  rw [if_pos (show scopeProtocol.deliveryCost .outputPair nullName +
+  rw [ite_eq_left (show scopeProtocol.deliveryCost .outputPair nullName +
     scopeProtocol.inspectionCost .outputPair nullName ≤ 5 by decide)]
   change {(0, ComplementaryAssay.verdictOf (guard (left .outputPair) (right .outputPair) nullName), 22, nullName)} = _
   rw [output_question_rejects_null]
@@ -107,14 +107,14 @@ theorem underfunded_admitted_name_has_no_verdict :
   dsimp only [request]
   rw [AssayProbeDelivery.observed_some]
   change (if 2 + 3 ≤ 4 then _ else 0) = 0
-  exact if_neg (by decide)
+  exact ite_eq_right (by decide)
 
 theorem underfunded_inspection_retains_delivery :
     (run .nullPair (some nullName) 4).endpoint = AssayProbeDelivery.paidReceived 0 11 22 nullName 2 := by
   change (AssayProbeDelivery.execute (guard (left .nullPair) (right .nullPair))
     (fun _ => 2) (fun _ => 3) 0 11 22 (some nullName) 4).1 = _
-  simp only [AssayProbeDelivery.execute, dif_pos (show 2 ≤ 4 by decide),
-    dif_neg (show ¬ 3 ≤ 4 - 2 by decide)]
+  simp only [AssayProbeDelivery.execute, dite_eq_left (show 2 ≤ 4 by decide),
+    dite_eq_right (show ¬ 3 ≤ 4 - 2 by decide)]
   rfl
 
 theorem underfunded_delivery_receipt :

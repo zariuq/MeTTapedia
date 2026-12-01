@@ -354,7 +354,7 @@ theorem instanceType?_eq_some {word : List Char} (ascii : byteChars (String.ofLi
 theorem instanceType?_mkSimple_of_prefix {word : List Char} {spelling : String}
     (different : (byteChars spelling).take word.length ≠ word) :
     instanceType? word (.mkSimple spelling) = none := by
-  simp only [instanceType?, if_neg different]
+  simp only [instanceType?, ite_eq_right different]
 
 /-! ## The two quantifier prefixes -/
 

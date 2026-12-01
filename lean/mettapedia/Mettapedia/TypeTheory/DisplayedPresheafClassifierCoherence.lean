@@ -30,7 +30,7 @@ variable {C D E : Type u} [Category.{u} C] [Category.{u} D] [Category.{u} E]
 including all arrows of the source theory. -/
 def comparison (F : C ⥤ D) (P : Dᵒᵖ ⥤ Type u) :
     restrictFamily F P (propositions P) ⟶ propositions (F.op ⋙ P) :=
-  Functor.whiskerLeft (CategoryOfElements.π (F.op ⋙ P))
+  Functor.whiskerLeft (Functor.Elements.π (F.op ⋙ P))
     (ClassifierRestriction.comparison F)
 
 theorem comparison_apply (F : C ⥤ D) (P : Dᵒᵖ ⥤ Type u)

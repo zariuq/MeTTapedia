@@ -63,7 +63,7 @@ theorem tmSize_subst_rename {Y : Type v} [DecidableEq Y] :
       unfold Sub.hideParam
       by_cases hyx : y = x
       · simp [hyx]
-      · simp only [hyx, if_false]
+      · simp only [hyx, ite_false]
         exact hφ y (mem_freeParams_lam.2 ⟨hy, hyx⟩)
   | .app f a, θ, φ, hθ, hφ => by
       simp only [freeParams, List.mem_append] at hφ
@@ -408,7 +408,7 @@ theorem simI_app [CodeId X₁] [CodeId X₂] (hC : C.CodeAgree) (hA : C.PatAgree
               · cases hw
             · rw [freeParams_sealRen] at hx
               obtain rfl := hcl x hx
-              simp only [Sub.single, if_true] at hw
+              simp only [Sub.single, ite_true] at hw
               injection hw with hw
               subst hw
               exact Or.inl (hsv₂ m hmw)

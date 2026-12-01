@@ -164,7 +164,7 @@ theorem annotated_modal_former_status_eq_concrete {generated : Generated}
     (generated.annotatedModalFormer? checked inputs).isSome = (generated.modalFormer? checked.schema inputs).isSome := by
   unfold Generated.annotatedModalFormer? Generated.modalFormer?
   by_cases enabled : generated.equationAdmission = some true ∧ generated.logicFragment.core.modal = true
-  · rw [if_pos enabled, if_pos ⟨enabled.1, enabled.2, admitted⟩]
+  · rw [ite_eq_left enabled, ite_eq_left ⟨enabled.1, enabled.2, admitted⟩]
     split
     · rename_i missing
       split
@@ -178,7 +178,7 @@ theorem annotated_modal_former_status_eq_concrete {generated : Generated}
         rw [missing] at found
         contradiction
       · rfl
-  · rw [if_neg enabled, if_neg (by intro valid; exact enabled ⟨valid.1, valid.2.1⟩)]
+  · rw [ite_eq_right enabled, ite_eq_right (by intro valid; exact enabled ⟨valid.1, valid.2.1⟩)]
 
 /-- Both typing admission routes call the identical engine on the identical
 requests when the same schema is in the concrete catalogue. -/

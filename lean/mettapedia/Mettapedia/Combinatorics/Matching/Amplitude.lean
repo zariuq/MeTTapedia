@@ -428,7 +428,7 @@ def extendPairing {u v : V} (huv : u ≠ v) (ρ : Equiv.Perm (Rest u v))
     · by_cases h2 : x = v
       · subst h2; simp [h]
       · have hm := (ρ ⟨x, ⟨h, h2⟩⟩).2
-        simp only [dif_neg h, dif_neg h2, dif_neg hm.1, dif_neg hm.2]
+        simp only [dite_eq_right h, dite_eq_right h2, dite_eq_right hm.1, dite_eq_right hm.2]
         have : (⟨(ρ ⟨x, ⟨h, h2⟩⟩).1, hm⟩ : Rest u v) = ρ ⟨x, ⟨h, h2⟩⟩ := rfl
         rw [this, hρ]
   right_inv x := by
@@ -437,7 +437,7 @@ def extendPairing {u v : V} (huv : u ≠ v) (ρ : Equiv.Perm (Rest u v))
     · by_cases h2 : x = v
       · subst h2; simp [h]
       · have hm := (ρ ⟨x, ⟨h, h2⟩⟩).2
-        simp only [dif_neg h, dif_neg h2, dif_neg hm.1, dif_neg hm.2]
+        simp only [dite_eq_right h, dite_eq_right h2, dite_eq_right hm.1, dite_eq_right hm.2]
         have : (⟨(ρ ⟨x, ⟨h, h2⟩⟩).1, hm⟩ : Rest u v) = ρ ⟨x, ⟨h, h2⟩⟩ := rfl
         rw [this, hρ]
 
@@ -455,9 +455,9 @@ theorem extendPairing_mem_pairings {u v : V} (huv : u ≠ v) (ρ : Equiv.Perm (R
   · subst h; rw [extendPairing_u] at hc; exact huv hc.symm
   · by_cases h2 : x = v
     · subst h2
-      simp only [extendPairing, Equiv.coe_fn_mk, dif_neg h] at hc
+      simp only [extendPairing, Equiv.coe_fn_mk, dite_eq_right h] at hc
       exact huv hc
-    · simp only [extendPairing, Equiv.coe_fn_mk, dif_neg h, dif_neg h2] at hc
+    · simp only [extendPairing, Equiv.coe_fn_mk, dite_eq_right h, dite_eq_right h2] at hc
       exact hnf ⟨x, ⟨h, h2⟩⟩ (Subtype.ext hc)
 
 /-- Restricting an extension recovers the original matching: the two
@@ -469,7 +469,7 @@ theorem restrictPairing_extendPairing {u v : V} [DecidableEq (Rest u v)]
       (extendPairing_mem_pairings huv ρ hρ hnf) (extendPairing_u huv ρ hρ) = ρ := by
   ext x
   show ((extendPairing huv ρ hρ) x.1) = (ρ x).1
-  simp only [extendPairing, Equiv.coe_fn_mk, dif_neg x.2.1, dif_neg x.2.2]
+  simp only [extendPairing, Equiv.coe_fn_mk, dite_eq_right x.2.1, dite_eq_right x.2.2]
 
 /-- **The matchings that use a given edge correspond exactly to the matchings of
 the remaining vertices.**  Both directions are constructive, so a descent step
@@ -916,18 +916,18 @@ def glue (S : Finset V) (ρ : Equiv.Perm {x : V // x ∈ S})
   invFun x := if h : x ∈ S then (ρ.symm ⟨x, h⟩).1 else (τ.symm ⟨x, h⟩).1
   left_inv x := by
     by_cases h : x ∈ S
-    · simp only [dif_pos h, dif_pos (ρ ⟨x, h⟩).2]
+    · simp only [dite_eq_left h, dite_eq_left (ρ ⟨x, h⟩).2]
       have : (⟨(ρ ⟨x, h⟩).1, (ρ ⟨x, h⟩).2⟩ : {y : V // y ∈ S}) = ρ ⟨x, h⟩ := rfl
       rw [this, Equiv.symm_apply_apply]
-    · simp only [dif_neg h, dif_neg (τ ⟨x, h⟩).2]
+    · simp only [dite_eq_right h, dite_eq_right (τ ⟨x, h⟩).2]
       have : (⟨(τ ⟨x, h⟩).1, (τ ⟨x, h⟩).2⟩ : {y : V // y ∉ S}) = τ ⟨x, h⟩ := rfl
       rw [this, Equiv.symm_apply_apply]
   right_inv x := by
     by_cases h : x ∈ S
-    · simp only [dif_pos h, dif_pos (ρ.symm ⟨x, h⟩).2]
+    · simp only [dite_eq_left h, dite_eq_left (ρ.symm ⟨x, h⟩).2]
       have : (⟨(ρ.symm ⟨x, h⟩).1, (ρ.symm ⟨x, h⟩).2⟩ : {y : V // y ∈ S}) = ρ.symm ⟨x, h⟩ := rfl
       rw [this, Equiv.apply_symm_apply]
-    · simp only [dif_neg h, dif_neg (τ.symm ⟨x, h⟩).2]
+    · simp only [dite_eq_right h, dite_eq_right (τ.symm ⟨x, h⟩).2]
       have : (⟨(τ.symm ⟨x, h⟩).1, (τ.symm ⟨x, h⟩).2⟩ : {y : V // y ∉ S}) = τ.symm ⟨x, h⟩ := rfl
       rw [this, Equiv.apply_symm_apply]
 
@@ -944,27 +944,27 @@ theorem glue_mem_pairings (S : Finset V) [Fintype {x : V // x ∈ S}]
   obtain ⟨hτi, hτn⟩ := mem_pairings_iff.mp hτ
   refine mem_pairings_iff.mpr ⟨fun x => ?_, fun x hc => ?_⟩
   · by_cases h : x ∈ S
-    · simp only [glue, Equiv.coe_fn_mk, dif_pos h, dif_pos (ρ ⟨x, h⟩).2]
+    · simp only [glue, Equiv.coe_fn_mk, dite_eq_left h, dite_eq_left (ρ ⟨x, h⟩).2]
       have : (⟨(ρ ⟨x, h⟩).1, (ρ ⟨x, h⟩).2⟩ : {y : V // y ∈ S}) = ρ ⟨x, h⟩ := rfl
       rw [this, hρi]
-    · simp only [glue, Equiv.coe_fn_mk, dif_neg h, dif_neg (τ ⟨x, h⟩).2]
+    · simp only [glue, Equiv.coe_fn_mk, dite_eq_right h, dite_eq_right (τ ⟨x, h⟩).2]
       have : (⟨(τ ⟨x, h⟩).1, (τ ⟨x, h⟩).2⟩ : {y : V // y ∉ S}) = τ ⟨x, h⟩ := rfl
       rw [this, hτi]
   · by_cases h : x ∈ S
-    · exact hρn ⟨x, h⟩ (Subtype.ext (by simpa [glue, dif_pos h] using hc))
-    · exact hτn ⟨x, h⟩ (Subtype.ext (by simpa [glue, dif_neg h] using hc))
+    · exact hρn ⟨x, h⟩ (Subtype.ext (by simpa [glue, dite_eq_left h] using hc))
+    · exact hτn ⟨x, h⟩ (Subtype.ext (by simpa [glue, dite_eq_right h] using hc))
 
 omit [Fintype V] in
 @[simp] theorem glue_apply_mem (S : Finset V) (ρ : Equiv.Perm {x : V // x ∈ S})
     (τ : Equiv.Perm {x : V // x ∉ S}) {x : V} (h : x ∈ S) :
     glue S ρ τ x = (ρ ⟨x, h⟩).1 := by
-  simp [glue, dif_pos h]
+  simp [glue, dite_eq_left h]
 
 omit [Fintype V] in
 @[simp] theorem glue_apply_not_mem (S : Finset V) (ρ : Equiv.Perm {x : V // x ∈ S})
     (τ : Equiv.Perm {x : V // x ∉ S}) {x : V} (h : x ∉ S) :
     glue S ρ τ x = (τ ⟨x, h⟩).1 := by
-  simp [glue, dif_neg h]
+  simp [glue, dite_eq_right h]
 
 omit [Fintype V] in
 /-- A glued matching keeps exactly the glued set inside itself. -/
@@ -1319,13 +1319,13 @@ theorem mix_mem_pairings {σ τ : Equiv.Perm V} (hσ : σ ∈ pairings V)
   have hinv : ∀ x, mix σ τ A (mix σ τ A x) = x := by
     intro x
     by_cases h : x ∈ A
-    · simp only [mix, if_pos h, if_pos (hσA x h), hσi]
-    · simp only [mix, if_neg h, if_neg (hτA x h), hτi]
+    · simp only [mix, ite_eq_left h, ite_eq_left (hσA x h), hσi]
+    · simp only [mix, ite_eq_right h, ite_eq_right (hτA x h), hτi]
   refine ⟨⟨mix σ τ A, mix σ τ A, hinv, hinv⟩, ?_, fun _ => rfl⟩
   refine mem_pairings_iff.mpr ⟨hinv, fun x hx => ?_⟩
   by_cases h : x ∈ A
-  · exact hσn x (by simpa [mix, if_pos h] using hx)
-  · exact hτn x (by simpa [mix, if_neg h] using hx)
+  · exact hσn x (by simpa [mix, ite_eq_left h] using hx)
+  · exact hτn x (by simpa [mix, ite_eq_right h] using hx)
 
 /-- The mixture of two matchings on a region closed under both, as a
 permutation. -/
@@ -1335,24 +1335,24 @@ def mixPerm {σ τ : Equiv.Perm V} (hσ : σ ∈ pairings V) (hτ : τ ∈ pairi
   ⟨mix σ τ A, mix σ τ A,
     fun x => by
       by_cases h : x ∈ A
-      · simp only [mix, if_pos h, if_pos (hσA x h), (mem_pairings_iff.mp hσ).1]
-      · simp only [mix, if_neg h, if_neg (hτA x h), (mem_pairings_iff.mp hτ).1],
+      · simp only [mix, ite_eq_left h, ite_eq_left (hσA x h), (mem_pairings_iff.mp hσ).1]
+      · simp only [mix, ite_eq_right h, ite_eq_right (hτA x h), (mem_pairings_iff.mp hτ).1],
     fun x => by
       by_cases h : x ∈ A
-      · simp only [mix, if_pos h, if_pos (hσA x h), (mem_pairings_iff.mp hσ).1]
-      · simp only [mix, if_neg h, if_neg (hτA x h), (mem_pairings_iff.mp hτ).1]⟩
+      · simp only [mix, ite_eq_left h, ite_eq_left (hσA x h), (mem_pairings_iff.mp hσ).1]
+      · simp only [mix, ite_eq_right h, ite_eq_right (hτA x h), (mem_pairings_iff.mp hτ).1]⟩
 
 @[simp] theorem mixPerm_apply_mem {σ τ : Equiv.Perm V} (hσ : σ ∈ pairings V)
     (hτ : τ ∈ pairings V) (A : Finset V) (hσA : ∀ x ∈ A, σ x ∈ A)
     (hτA : ∀ x, x ∉ A → τ x ∉ A) {x : V} (h : x ∈ A) :
     mixPerm hσ hτ A hσA hτA x = σ x := by
-  simp [mixPerm, mix, if_pos h]
+  simp [mixPerm, mix, ite_eq_left h]
 
 @[simp] theorem mixPerm_apply_not_mem {σ τ : Equiv.Perm V} (hσ : σ ∈ pairings V)
     (hτ : τ ∈ pairings V) (A : Finset V) (hσA : ∀ x ∈ A, σ x ∈ A)
     (hτA : ∀ x, x ∉ A → τ x ∉ A) {x : V} (h : x ∉ A) :
     mixPerm hσ hτ A hσA hτA x = τ x := by
-  simp [mixPerm, mix, if_neg h]
+  simp [mixPerm, mix, ite_eq_right h]
 
 /-- **The exchange identity.**  A mixture's weight product is the first
 matching's product inside the region times the second's outside it.  Two

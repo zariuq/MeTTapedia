@@ -47,7 +47,7 @@ theorem live_path_witness (heap : Heap Address Value) (roots : Roots Owner Addre
         (heap.closed previous edgeCell found address reference)
       refine ⟨pair, member, valid, path ++ [address], cell, ?_⟩
       rw [walk_append_of_success heap path [address] reached]
-      simp only [walk, found, Option.bind_some, if_pos reference, atAddress, Option.map_some]
+      simp only [walk, found, Option.bind_some, ite_eq_left reference, atAddress, Option.map_some]
 
 /-- All finite path observations at source-valid roots are equal. Invalid
 source root addresses are not capabilities to newly allocated candidate cells. -/
@@ -298,9 +298,9 @@ theorem contextual_equivalent_iff [Nontrivial Value] (heap : Heap Address Value)
     apply (full_writeReadEq_iff heap left right leftLive rightLive).mp
     intro value anchor
     by_cases anchorLive : anchor ∈ heap.allocated
-    · simpa only [writeRead, leftLive, rightLive, anchorLive, and_self, if_true] using
+    · simpa only [writeRead, leftLive, rightLive, anchorLive, and_self, ite_true] using
         write_probe heap left right same value anchor
-    · simp only [writeRead, anchorLive, and_false, if_false]
+    · simp only [writeRead, anchorLive, and_false, ite_false]
   · rintro rfl policy
     rfl
 

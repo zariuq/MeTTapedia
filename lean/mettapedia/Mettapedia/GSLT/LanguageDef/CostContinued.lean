@@ -169,7 +169,7 @@ def costBaseOperand (source : WrappableIGSLT)
           some (.base costWrappedSortName)
         rw [costBaseConstructor_parameter source.cut constructor.1
           continuation.index continuation.inBounds]
-        simp only [costBaseParameter_def, selectedContinuation, if_true]
+        simp only [costBaseParameter_def, selectedContinuation, ite_true]
         exact continuationResult?_mapParameterType_costWrapped
           source.theory.presentation.interactingSort.1.name
           continuation.toConstructorParameter.parameter

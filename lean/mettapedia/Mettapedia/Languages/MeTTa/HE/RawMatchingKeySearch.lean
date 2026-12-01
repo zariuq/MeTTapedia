@@ -62,12 +62,12 @@ private theorem atoms_coupled (left right : Atom) : Agree (atoms left right) (at
   all_goals simp only [atoms]
   case symbol.symbol a b =>
     by_cases equal : a = b
-    · simp only [equal, if_true]; exact admit_coupled rfl
-    · simp only [equal, if_false]; exact .reject
+    · simp only [equal, ite_true]; exact admit_coupled rfl
+    · simp only [equal, ite_false]; exact .reject
   case grounded.grounded a b =>
     by_cases equal : a = b
-    · simp only [equal, if_true]; exact admit_coupled rfl
-    · simp only [equal, if_false]; exact .reject
+    · simp only [equal, ite_true]; exact admit_coupled rfl
+    · simp only [equal, ite_false]; exact .reject
   case expression.expression _ _ => exact .ask rfl (fun _ _ same => admit_coupled same)
   all_goals first | exact .reject | exact admit_coupled rfl
 
@@ -78,11 +78,11 @@ private theorem assignIn_coupled {one two : Bindings} (seeds : key one = key two
   | cons first rest =>
     simp only [assignIn]
     by_cases consistent : Bindings.valuesConsistent (first :: rest) = true
-    · simp only [if_pos consistent]
+    · simp only [ite_eq_left consistent]
       by_cases same : value = first
-      · simp only [if_pos same]; exact .give seeds
-      · simp only [if_neg same]; exact .ask rfl (fun _ _ related => merge_next seeds related)
-    · simp only [if_neg consistent]; exact .ask rfl (fun _ _ related => merge_next seeds related)
+      · simp only [ite_eq_left same]; exact .give seeds
+      · simp only [ite_eq_right same]; exact .ask rfl (fun _ _ related => merge_next seeds related)
+    · simp only [ite_eq_right consistent]; exact .ask rfl (fun _ _ related => merge_next seeds related)
 
 private theorem reconcile_coupled {one two : Bindings} (seeds : key one = key two) (order : List Atom) :
     Agree (reconcileEquality one order) (reconcileEquality two order) := by

@@ -256,7 +256,7 @@ theorem dataStageN_typedSoundN {allowed : DeclName → Bool} (hJ : allowed jName
   headEq' := id
   root := fun step => dataRootN hd avoid v facts lawsE reduceE (by
     show (if allowed jName then (dataRules d).constantType jName else none) = _
-    rw [if_pos hJ]
+    rw [ite_eq_left hJ]
     exact dataRules_declared_j) step
   constants := fun {name type} declared => by
     change (if allowed name then (dataRules d).constantType name else none) = some type at declared

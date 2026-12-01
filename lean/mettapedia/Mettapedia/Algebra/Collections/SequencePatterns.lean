@@ -226,7 +226,7 @@ theorem matchFrom_complete :
           have same : σ.elem y = c := agrees.1 y c bound
           obtain ⟨ρ', found, agrees'⟩ := matchFrom_complete pattern _ ρ σ agrees rfl
           refine ⟨ρ', ?_, agrees'⟩
-          simp only [instantiate, matchFrom, bound, same, if_true]
+          simp only [instantiate, matchFrom, bound, same, ite_true]
           exact found
       | none =>
           obtain ⟨ρ', found, agrees'⟩ :=
@@ -241,7 +241,7 @@ theorem matchFrom_complete :
           have same : σ.seq x = u := agrees.2 x u bound
           obtain ⟨ρ', found, agrees'⟩ := matchFrom_complete pattern _ ρ σ agrees rfl
           refine ⟨ρ', ?_, agrees'⟩
-          simp only [instantiate, matchFrom, bound, same, List.prefix_append, if_true,
+          simp only [instantiate, matchFrom, bound, same, List.prefix_append, ite_true,
             List.drop_left]
           exact found
       | none =>

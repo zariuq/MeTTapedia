@@ -166,7 +166,7 @@ theorem attempt_some_iff (role : Role) (pattern : T) (m m' : Match V B) (x : ℕ
       role.allows m x.1 = true ∧ ∃ θ, M.extend m.bindings pattern x.2 = some θ ∧ m' = m.select role x.1 θ := by
   unfold attempt
   by_cases allowed : role.allows m x.1 = true
-  · simp only [allowed, if_true, true_and, Option.map_eq_some_iff]
+  · simp only [allowed, ite_true, true_and, Option.map_eq_some_iff]
     constructor
     · rintro ⟨θ, extended, rfl⟩
       exact ⟨θ, extended, rfl⟩

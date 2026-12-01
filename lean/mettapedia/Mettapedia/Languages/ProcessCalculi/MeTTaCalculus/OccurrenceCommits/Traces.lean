@@ -412,7 +412,7 @@ theorem TraceEq.filter_eq {label : O → R} {l l' : List (Commit O R)} (eq : Tra
           have inC : c ∈ l := members c (by simp)
           have inD : d ∈ l := members d (by simp)
           by_cases hc : selected c = true <;> by_cases hd : selected d = true <;> simp only [hc, hd,
-            if_true, if_false, Bool.false_eq_true]
+            ite_true, ite_false, Bool.false_eq_true]
           by_cases same : c = d
           · subst same; rfl
           · exact absurd independent (dependent c inC d inD hc hd same)

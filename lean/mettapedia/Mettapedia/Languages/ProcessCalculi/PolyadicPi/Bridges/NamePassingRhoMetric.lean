@@ -50,8 +50,8 @@ private theorem values_agree {Γ : Ctx sig} (world : NamePassingSpine.World Γ)
     sourceObserver, System.ofObserved]
   have observed := NamePassingSpine.native_may_return_iff world related
   by_cases returned : NamePassingObserverAdequacy.MayReturn source
-  · simp only [returned, observed.mp returned, if_true]
-  · simp only [returned, mt observed.mpr returned, if_false]
+  · simp only [returned, observed.mp returned, ite_true]
+  · simp only [returned, mt observed.mpr returned, ite_false]
 
 noncomputable def comparison {Γ : Ctx sig} (world : NamePassingSpine.World Γ)
     (discount : ℝ) (nonneg : 0 ≤ discount) (bounded : discount ≤ 1) :=

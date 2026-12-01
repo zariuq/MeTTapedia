@@ -278,7 +278,7 @@ theorem chargeScopes_history (maximum : Nat) (scopes : List (Option Nat)) (event
     (store : Nat → Ledger) (location : Nat) (present : some location ∈ scopes) :
     RunLengthEvents.expand (chargeScopes maximum scopes event store location) =
       RunLengthEvents.expand (store location) ++ [event] := by
-  rw [chargeScopes_at, if_pos present, RunLengthEvents.expand_appendEvent]
+  rw [chargeScopes_at, ite_eq_left present, RunLengthEvents.expand_appendEvent]
 
 /-- A containing view charges only the new event, even when the same view
 occurs repeatedly in the dynamic scope chain. -/
@@ -286,7 +286,7 @@ theorem chargeScopes_snapshot (maximum : Nat) (scopes : List (Option Nat)) (even
     (store : Nat → Ledger) (location : Nat) (present : some location ∈ scopes) :
     snapshot (chargeScopes maximum scopes event store location) =
       snapshot (store location) + eventGrade event := by
-  rw [chargeScopes_at, if_pos present]
+  rw [chargeScopes_at, ite_eq_left present]
   exact snapshot_append_event _ _ _
 
 /-- Freshness is required only in ledgers receiving the event. This keeps
@@ -442,8 +442,8 @@ private theorem reservation_units_filter {Caller : Type*}
   | cons reservation rest ih =>
       rcases reservation with ⟨caller, identity⟩
       by_cases present : some location ∈ scopes caller
-      · simp only [List.filterMap_cons, if_pos present, List.map_cons, ih]
-      · simp only [List.filterMap_cons, if_neg present, ih]
+      · simp only [List.filterMap_cons, ite_eq_left present, List.map_cons, ih]
+      · simp only [List.filterMap_cons, ite_eq_right present, ih]
 
 /-- Work at one location in the successful chronology: inherited work plus
 the units of issued reservations that captured the location. A weak-CAS
@@ -528,7 +528,7 @@ theorem weak_reservation_miss_records_nothing {Caller : Type*} [DecidableEq Call
   have missedStep :
       (OccurrenceIdentity.WeakReservation.step identityMaximum protocolState
         (OccurrenceIdentity.WeakReservation.Request.attempt caller permitSuccess)).2 = none := by
-    simp only [OccurrenceIdentity.WeakReservation.step, checking, if_neg live, if_neg missed]
+    simp only [OccurrenceIdentity.WeakReservation.step, checking, ite_eq_right live, ite_eq_right missed]
   refine ⟨missedStep, ?_, ?_⟩
   · simp only [OccurrenceIdentity.WeakReservation.run, missedStep, Option.toList_none,
       List.nil_append]
@@ -696,7 +696,7 @@ theorem word_add_zero {width : Nat} (left : BitVec width) (previousOverflow : Bo
       exact BitVec.toNat_zero
     rw [BitVec.lt_def, zeroRead]
     exact Nat.not_lt_zero _
-  simp only [wordAddLowerBound, if_neg noOverflow]
+  simp only [wordAddLowerBound, ite_eq_right noOverflow]
   exact congrArg (fun value : BitVec width => (value, previousOverflow)) (add_zero left)
 
 /-- Exactly reaching the largest representable value is still exact. An
@@ -986,7 +986,7 @@ theorem append_work {width : Nat} (maximum : Nat) (state : State width)
       boundedTotal (2 ^ width - 1) (state.work.toNat + charge.units.toNat) := by
   by_cases zero : charge.units = 0
   · simp [append, zero, boundedTotal, Nat.min_eq_right (word_fits state.work)]
-  · simp only [append, if_neg zero]
+  · simp only [append, ite_eq_right zero]
     rw [wordAddLowerBound_value, addLowerBound_value _ _ _ (word_fits state.work)]
 
 theorem append_span {width : Nat} (maximum : Nat) (state : State width)
@@ -995,7 +995,7 @@ theorem append_span {width : Nat} (maximum : Nat) (state : State width)
       boundedTotal (2 ^ width - 1) (state.span.toNat + charge.units.toNat) := by
   by_cases zero : charge.units = 0
   · simp [append, zero, boundedTotal, Nat.min_eq_right (word_fits state.span)]
-  · simp only [append, if_neg zero]
+  · simp only [append, ite_eq_right zero]
     rw [wordAddLowerBound_value, addLowerBound_value _ _ _ (word_fits state.span)]
 
 theorem append_count {width : Nat} (maximum : Nat) (state : State width)
@@ -1005,13 +1005,13 @@ theorem append_count {width : Nat} (maximum : Nat) (state : State width)
         ((state.counts kind).toNat + if kind = charge.kind then charge.units.toNat else 0) := by
   by_cases zero : charge.units = 0
   · simp [append, zero, boundedTotal, Nat.min_eq_right (word_fits (state.counts kind))]
-  · simp only [append, if_neg zero]
+  · simp only [append, ite_eq_right zero]
     by_cases same : kind = charge.kind
     · subst kind
-      rw [if_pos (show charge.kind = charge.kind from rfl),
-        if_pos (show charge.kind = charge.kind from rfl)]
+      rw [ite_eq_left (show charge.kind = charge.kind from rfl),
+        ite_eq_left (show charge.kind = charge.kind from rfl)]
       rw [wordAddLowerBound_value, addLowerBound_value _ _ _ (word_fits _)]
-    · simp only [if_neg same, Nat.add_zero]
+    · simp only [ite_eq_right same, Nat.add_zero]
       exact (Nat.min_eq_right (word_fits _)).symm
 
 /-- A refusal permanently marks this receipt as incomplete, including on
@@ -1020,8 +1020,8 @@ theorem append_incomplete {width : Nat} (maximum : Nat) (state : State width)
     (charge : Charge width) (incomplete : state.traceIncomplete = true) :
     (append maximum state charge).traceIncomplete = true := by
   by_cases zero : charge.units = 0
-  · simpa only [append, if_pos zero] using incomplete
-  · simp only [append, if_neg zero, incomplete, Bool.true_or]
+  · simpa only [append, ite_eq_left zero] using incomplete
+  · simp only [append, ite_eq_right zero, incomplete, Bool.true_or]
 
 theorem run_incomplete {width : Nat} (maximum : Nat) (charges : List (Charge width))
     (state : State width) (incomplete : state.traceIncomplete = true) :
@@ -1034,8 +1034,8 @@ theorem append_incomplete_history {width : Nat} (maximum : Nat) (state : State w
     (charge : Charge width) (incomplete : state.traceIncomplete = true) :
     (append maximum state charge).history = state.history := by
   by_cases zero : charge.units = 0
-  · simp only [append, if_pos zero]
-  · simp only [append, if_neg zero, incomplete, Bool.true_or, if_true]
+  · simp only [append, ite_eq_left zero]
+  · simp only [append, ite_eq_right zero, incomplete, Bool.true_or, ite_true]
 
 /-- Receipt retention stays stopped after the first failure. This keeps
 the missing history explicit, instead of pretending later events repair it. -/
@@ -1059,8 +1059,8 @@ theorem append_zero_identity {width : Nat} (maximum : Nat) (state : State width)
     rw [zero, decide_eq_true (rfl : (0 : Nat) = 0)]
     cases state.traceIncomplete <;> cases charge.retained <;> rfl
   refine ⟨?_, ?_⟩
-  · simp only [append, if_neg nonzero, incomplete]
-  · simp only [append, if_neg nonzero, incomplete, if_true]
+  · simp only [append, ite_eq_right nonzero, incomplete]
+  · simp only [append, ite_eq_right nonzero, incomplete, ite_true]
 
 /-- Refused retention is a completed charge on the same `State`. The numeric
 update stands, `traceIncomplete` sticks, and history keeps its prefix. -/
@@ -1073,15 +1073,15 @@ theorem append_refused {width : Nat} (maximum : Nat) (state : State width)
     rw [refused]
     cases state.traceIncomplete <;> cases decide (charge.identity = 0) <;> rfl
   refine ⟨?_, ?_⟩
-  · simp only [append, if_neg nonzero, incomplete]
-  · simp only [append, if_neg nonzero, incomplete, if_true]
+  · simp only [append, ite_eq_right nonzero, incomplete]
+  · simp only [append, ite_eq_right nonzero, incomplete, ite_true]
 
 theorem append_overflow {width : Nat} (maximum : Nat) (state : State width)
     (charge : Charge width) (overflow : state.overflow = true) :
     (append maximum state charge).overflow = true := by
   by_cases zero : charge.units = 0
-  · simpa only [append, if_pos zero] using overflow
-  · simp only [append, if_neg zero, overflow, word_overflow_is_sticky]
+  · simpa only [append, ite_eq_left zero] using overflow
+  · simp only [append, ite_eq_right zero, overflow, word_overflow_is_sticky]
 
 theorem run_overflow {width : Nat} (maximum : Nat) (charges : List (Charge width))
     (state : State width) (overflow : state.overflow = true) :
@@ -1107,10 +1107,10 @@ theorem append_history_of_complete {width : Nat} (maximum : Nat) (state : State 
   · simp [append, zero, events]
   · have allowed :
         (state.traceIncomplete || decide (charge.identity = 0) || !charge.retained) = false := by
-      simpa only [append, if_neg zero] using complete
-    simp only [append, if_neg zero, allowed, Bool.false_eq_true, if_false,
+      simpa only [append, ite_eq_right zero] using complete
+    simp only [append, ite_eq_right zero, allowed, Bool.false_eq_true, ite_false,
       RunLengthEvents.expand_appendEvent]
-    simp only [events, List.filterMap_cons, if_neg zero, List.filterMap_nil]
+    simp only [events, List.filterMap_cons, ite_eq_right zero, List.filterMap_nil]
 
 /-- The entire state, including counters and sticky flags, composes across
 resumption. Retaining only the stored events is insufficient. -/
@@ -1200,7 +1200,7 @@ theorem completeHistory_of_run {width : Nat} (maximum : Nat) (charges : List (Ch
     (state : State width) (complete : (run maximum charges state).traceIncomplete = false) :
     completeHistory (run maximum charges state) =
       some (RunLengthEvents.expand state.history ++ events charges) := by
-  simp only [completeHistory, complete, Bool.false_eq_true, if_false]
+  simp only [completeHistory, complete, Bool.false_eq_true, ite_false]
   rw [run_history_of_complete _ _ _ complete]
 
 private theorem events_work {width : Nat} (charges : List (Charge width)) :
@@ -1210,11 +1210,11 @@ private theorem events_work {width : Nat} (charges : List (Charge width)) :
   | cons charge rest ih =>
       by_cases zero : charge.units = 0
       · have empty : events (charge :: rest) = events rest := by
-          simp only [events, List.filterMap_cons, if_pos zero]
+          simp only [events, List.filterMap_cons, ite_eq_left zero]
         have zeroNat : charge.units.toNat = 0 := by rw [zero]; rfl
         rw [empty]
         simpa only [List.map_cons, List.sum_cons, zeroNat, Nat.zero_add] using ih
-      · simp only [events, List.filterMap_cons, if_neg zero, totals,
+      · simp only [events, List.filterMap_cons, ite_eq_right zero, totals,
           List.map_cons, List.sum_cons, Prod.snd_add, eventGrade, Charge.event]
         exact congrArg (charge.units.toNat + ·) ih
 
@@ -1226,11 +1226,11 @@ private theorem events_count {width : Nat} (charges : List (Charge width)) (kind
   | cons charge rest ih =>
       by_cases zero : charge.units = 0
       · have empty : events (charge :: rest) = events rest := by
-          simp only [events, List.filterMap_cons, if_pos zero]
+          simp only [events, List.filterMap_cons, ite_eq_left zero]
         have zeroNat : charge.units.toNat = 0 := by rw [zero]; rfl
         rw [empty]
         simpa only [List.map_cons, List.sum_cons, zeroNat, ite_self, Nat.zero_add] using ih
-      · simp only [events, List.filterMap_cons, if_neg zero,
+      · simp only [events, List.filterMap_cons, ite_eq_right zero,
           totals, List.map_cons, List.sum_cons, Prod.fst_add, Pi.add_apply,
           eventGrade, Charge.event]
         rw [show (if charge.kind = kind then charge.units.toNat else 0) =
@@ -1326,7 +1326,7 @@ theorem inspect_count (maximum : Nat) (state : State 64)
     ((inspect maximum state identity origin occurrence retained).2.counts .costRead).toNat =
       boundedTotal (2 ^ 64 - 1) ((state.counts .costRead).toNat + 1) := by
   have counted := append_count maximum state (readCharge identity origin occurrence retained) .costRead
-  rw [if_pos (show Kind.costRead = (readCharge identity origin occurrence retained).kind from rfl)]
+  rw [ite_eq_left (show Kind.costRead = (readCharge identity origin occurrence retained).kind from rfl)]
     at counted
   exact counted
 
@@ -1347,7 +1347,7 @@ theorem inspect_history_of_complete (maximum : Nat) (state : State 64)
         identity origin occurrence).2 := by
   rw [inspect, append_history_of_complete _ _ _ complete]
   simp only [events, List.filterMap_cons, readCharge, List.filterMap_nil]
-  rw [if_neg (by decide : (1 : BitVec 64) ≠ 0)]
+  rw [ite_eq_right (by decide : (1 : BitVec 64) ≠ 0)]
   exact (RunLengthEvents.expand_appendEvent maximum state.history
     (readEvent identity origin occurrence)).symm
 
@@ -1430,9 +1430,9 @@ theorem chargeScopes_work {width : Nat} (maximum : Nat) (scopes : List (Option N
         ((store location).work.toNat + if some location ∈ scopes then charge.units.toNat else 0) := by
   rw [chargeScopes_at]
   by_cases present : some location ∈ scopes
-  · simpa only [if_pos present, localCharge] using
+  · simpa only [ite_eq_left present, localCharge] using
       append_work maximum (store location) (localCharge charge retained location)
-  · simp only [if_neg present, Nat.add_zero]
+  · simp only [ite_eq_right present, Nat.add_zero]
     exact (Nat.min_eq_right (word_fits (store location).work)).symm
 
 /-- Sequential span follows the same per-location saturation as work.
@@ -1445,9 +1445,9 @@ theorem chargeScopes_span {width : Nat} (maximum : Nat) (scopes : List (Option N
         ((store location).span.toNat + if some location ∈ scopes then charge.units.toNat else 0) := by
   rw [chargeScopes_at]
   by_cases present : some location ∈ scopes
-  · simpa only [if_pos present, localCharge] using
+  · simpa only [ite_eq_left present, localCharge] using
       append_span maximum (store location) (localCharge charge retained location)
-  · simp only [if_neg present, Nat.add_zero]
+  · simp only [ite_eq_right present, Nat.add_zero]
     exact (Nat.min_eq_right (word_fits (store location).span)).symm
 
 theorem chargeScopes_count {width : Nat} (maximum : Nat) (scopes : List (Option Nat))
@@ -1458,16 +1458,16 @@ theorem chargeScopes_count {width : Nat} (maximum : Nat) (scopes : List (Option 
         if some location ∈ scopes ∧ kind = charge.kind then charge.units.toNat else 0) := by
   rw [chargeScopes_at]
   by_cases present : some location ∈ scopes
-  · rw [if_pos present]
+  · rw [ite_eq_left present]
     have counted := append_count maximum (store location) (localCharge charge retained location) kind
     by_cases same : kind = charge.kind
-    · rw [if_pos ⟨present, same⟩]
-      rw [if_pos (show kind = (localCharge charge retained location).kind from same)] at counted
+    · rw [ite_eq_left ⟨present, same⟩]
+      rw [ite_eq_left (show kind = (localCharge charge retained location).kind from same)] at counted
       exact counted
-    · rw [if_neg (fun both => same both.2)]
-      rw [if_neg (show kind ≠ (localCharge charge retained location).kind from same)] at counted
+    · rw [ite_eq_right (fun both => same both.2)]
+      rw [ite_eq_right (show kind ≠ (localCharge charge retained location).kind from same)] at counted
       exact counted
-  · simp only [present, false_and, if_false, Nat.add_zero]
+  · simp only [present, false_and, ite_false, Nat.add_zero]
     exact (Nat.min_eq_right (word_fits ((store location).counts kind))).symm
 
 /-- A complete destination receives the same new event as every other
@@ -1478,7 +1478,7 @@ theorem chargeScopes_history_of_complete {width : Nat} (maximum : Nat)
     (complete : (chargeScopes maximum scopes charge retained store location).traceIncomplete = false) :
     RunLengthEvents.expand (chargeScopes maximum scopes charge retained store location).history =
       RunLengthEvents.expand (store location).history ++ events [charge] := by
-  rw [chargeScopes_at, if_pos present] at complete ⊢
+  rw [chargeScopes_at, ite_eq_left present] at complete ⊢
   rw [append_history_of_complete _ _ _ complete]
   have same : events [localCharge charge retained location] = events [charge] := by
     simp only [events, List.filterMap_cons, List.filterMap_nil, localCharge, Charge.event]
@@ -1550,11 +1550,11 @@ theorem chargeScopes_receipt_eq {width : Nat} (maximum : Nat)
   change first.charge = second.charge at charge
   rw [← scopes]
   by_cases present : some location ∈ first.scopes
-  · simp only [present, if_true]
+  · simp only [present, ite_true]
     rw [charge]
     have retained := receipt_retention_eq first second same location present
     simp only [localCharge, retained]
-  · simp only [present, if_false]
+  · simp only [present, ite_false]
 
 def runScopes {width : Nat} (maximum : Nat) :
     List (ScopedCharge width) → (Nat → State width) → Nat → State width
@@ -1647,7 +1647,7 @@ theorem runScopes_at {width : Nat} (maximum : Nat) (commands : List (ScopedCharg
   | cons command rest ih =>
       rw [runScopes, ih, chargeScopes_at]
       by_cases present : some location ∈ command.scopes <;>
-        simp only [List.filterMap_cons, present, if_true, if_false, run]
+        simp only [List.filterMap_cons, present, ite_true, ite_false, run]
 
 /-- Comparing the ordered finite receipts preserves the whole resumed
 account. Dropping, duplicating or reordering a command is not licensed by
@@ -2154,7 +2154,7 @@ theorem request?_stream [DecidableEq Node] [DecidableEq Answer]
         allowance snapshot) := by
   have boundary := Mettapedia.GSLT.Core.InferenceControl.Recording.stream_request_boundary
     system (scopedController maximum base commands initialStore) (observe commands) allowance snapshot
-  simp only [request?, run_stream, if_pos boundary]
+  simp only [request?, run_stream, ite_eq_left boundary]
 
 /-- A valid prefix with pending work does not authenticate a longer request,
 even when every retained phase and every retained charge is correct. -/
@@ -2615,7 +2615,7 @@ theorem inspectScopes_at_read_location (maximum : Nat) (store : Nat → State 64
       (inspectScopes maximum store (some location) outer identity origin occurrence retained).2 location) =
       inspect maximum (store location) identity origin occurrence (retained location) := by
   simp only [inspectScopes, Option.map_some, Option.getD_some, inspect]
-  rw [chargeScopes_at, if_pos (List.mem_cons_self)]
+  rw [chargeScopes_at, ite_eq_left (List.mem_cons_self)]
   rfl
 
 /-- The prefix scan's location equality, not an origin-identity equality,
@@ -2703,12 +2703,12 @@ def observeScopes {width : Nat} (runMaximum identityMaximum : Nat)
 theorem observeScopes_disabled {width : Nat} (runMaximum identityMaximum : Nat)
     (state : ScopeState width) (kind : Kind) (units : BitVec width) (disabled : state.scopes = []) :
     observeScopes runMaximum identityMaximum state kind units = (0, state) := by
-  simp only [observeScopes, disabled, true_or, if_true]
+  simp only [observeScopes, disabled, true_or, ite_true]
 
 theorem observeScopes_zero {width : Nat} (runMaximum identityMaximum : Nat)
     (state : ScopeState width) (kind : Kind) :
     observeScopes runMaximum identityMaximum state kind 0 = (0, state) := by
-  simp only [observeScopes, or_true, if_true]
+  simp only [observeScopes, or_true, ite_true]
 
 /-- The per-view numerical law is independent of successful issuance or
 retention. The reserved identifier is not used as a destination key. -/
@@ -2718,7 +2718,7 @@ theorem observeScopes_work {width : Nat} (runMaximum identityMaximum : Nat)
     ((observeScopes runMaximum identityMaximum state kind units).2.store location).work.toNat =
       boundedTotal (2 ^ width - 1) ((state.store location).work.toNat +
         if some location ∈ state.scopes.map Prod.fst then units.toNat else 0) := by
-  simp only [observeScopes, active, nonzero, false_or, if_false]
+  simp only [observeScopes, active, nonzero, false_or, ite_false]
   exact chargeScopes_work runMaximum _ _ _ _ location
 
 /-- An issued identifier is positive, below the namespace sentinel and
@@ -2736,7 +2736,7 @@ theorem observeScopes_issued {width : Nat} (runMaximum identityMaximum : Nat)
   have reserved := (OccurrenceIdentity.reserve_issued_iff identityMaximum
     state.nextIdentity state.nextIdentity (state.nextIdentity + 1)).mpr
       ⟨available.1, available.2, rfl, rfl⟩
-  simp only [observeScopes, active, nonzero, false_or, if_false, reserved, Option.getD_some]
+  simp only [observeScopes, active, nonzero, false_or, ite_false, reserved, Option.getD_some]
   exact ⟨trivial, trivial, available.1, available.2⟩
 
 /-- One successful observation is one issued reservation.
@@ -2766,13 +2766,13 @@ theorem observeScopes_writes_one {width : Nat} (runMaximum identityMaximum : Nat
         nextIdentity := state.nextIdentity + 1
         store := chargeScopes runMaximum (state.scopes.map Prod.fst)
           (scopeCharge state kind units state.nextIdentity) state.retained state.store }) := by
-    simp only [observeScopes, active, nonzero, false_or, if_false, reserved, Option.getD_some]
+    simp only [observeScopes, active, nonzero, false_or, ite_false, reserved, Option.getD_some]
   set issuedCharge := scopeCharge state kind units state.nextIdentity
   have atLocation :
       chargeScopes runMaximum (state.scopes.map Prod.fst) issuedCharge state.retained
         state.store location =
         append runMaximum (state.store location) (localCharge issuedCharge state.retained location) := by
-    rw [chargeScopes_at, if_pos present]
+    rw [chargeScopes_at, ite_eq_left present]
   have localUnits : (localCharge issuedCharge state.retained location).units ≠ 0 := by
     unfold issuedCharge
     simpa [localCharge, scopeCharge] using nonzero
@@ -2790,21 +2790,21 @@ theorem observeScopes_writes_one {width : Nat} (runMaximum identityMaximum : Nat
   have appendedComplete :
       (append runMaximum (state.store location)
         (localCharge issuedCharge state.retained location)).traceIncomplete = false := by
-    rw [append, if_neg localUnits]
+    rw [append, ite_eq_right localUnits]
     simp only [flag]
   have appendedHistory :
       RunLengthEvents.expand (append runMaximum (state.store location)
         (localCharge issuedCharge state.retained location)).history =
         RunLengthEvents.expand (state.store location).history ++
           [(localCharge issuedCharge state.retained location).event] := by
-    rw [append, if_neg localUnits]
-    simp only [flag, Bool.false_eq_true, if_false]
+    rw [append, ite_eq_right localUnits]
+    simp only [flag, Bool.false_eq_true, ite_false]
     exact RunLengthEvents.expand_appendEvent _ _ _
   simp only [reduced]
   refine ⟨?_, ?_⟩
   · simpa only [atLocation] using appendedComplete
   · rw [atLocation, appendedHistory, localCharge_event, writeReservations_history]
-    simp only [List.filterMap_cons, List.filterMap_nil, if_pos present]
+    simp only [List.filterMap_cons, List.filterMap_nil, ite_eq_left present]
     rfl
 
 /-- Payload of one captured frame. The identity word is not part of it:
@@ -2841,8 +2841,8 @@ theorem observeScopes_absent {width : Nat} (runMaximum identityMaximum : Nat)
     (absent : ¬ some location ∈ state.scopes.map Prod.fst) :
     (observeScopes runMaximum identityMaximum state kind units).2.store location =
       state.store location := by
-  simp only [observeScopes, active, nonzero, false_or, if_false]
-  rw [chargeScopes_at, if_neg absent]
+  simp only [observeScopes, active, nonzero, false_or, ite_false]
+  rw [chargeScopes_at, ite_eq_right absent]
 
 /-- Identity exhaustion is a completed charge. The returned word is zero and
 the counter stays where it refused. Each present destination still adds the
@@ -2871,13 +2871,13 @@ theorem observeScopes_exhausted {width : Nat} (runMaximum identityMaximum : Nat)
         nextIdentity := state.nextIdentity
         store := chargeScopes runMaximum (state.scopes.map Prod.fst)
           (scopeCharge state kind units 0) state.retained state.store }) := by
-    simp only [observeScopes, active, nonzero, false_or, if_false, refused, Option.getD_none]
+    simp only [observeScopes, active, nonzero, false_or, ite_false, refused, Option.getD_none]
   set issuedCharge := scopeCharge state kind units 0
   have atLocation :
       chargeScopes runMaximum (state.scopes.map Prod.fst) issuedCharge state.retained
         state.store location =
         append runMaximum (state.store location) (localCharge issuedCharge state.retained location) := by
-    rw [chargeScopes_at, if_pos present]
+    rw [chargeScopes_at, ite_eq_left present]
   have localUnits : (localCharge issuedCharge state.retained location).units ≠ 0 := by
     unfold issuedCharge
     simpa [localCharge, scopeCharge] using nonzero
@@ -2896,14 +2896,14 @@ theorem observeScopes_exhausted {width : Nat} (runMaximum identityMaximum : Nat)
   refine ⟨rfl, rfl, ?_, ?_, ?_, ?_, ?_⟩
   · simpa only [atLocation] using stuck.1
   · simpa only [atLocation] using stuck.2
-  · rw [worked, if_pos present]
+  · rw [worked, ite_eq_left present]
     unfold issuedCharge
     rfl
-  · rw [spanned, if_pos present]
+  · rw [spanned, ite_eq_left present]
     unfold issuedCharge
     rfl
   · have kindSame : kind = issuedCharge.kind := by unfold issuedCharge; rfl
-    rw [counted, if_pos ⟨present, kindSame⟩]
+    rw [counted, ite_eq_left ⟨present, kindSame⟩]
     unfold issuedCharge
     rfl
 
@@ -2934,13 +2934,13 @@ theorem observeScopes_refused {width : Nat} (runMaximum identityMaximum : Nat)
         nextIdentity := state.nextIdentity + 1
         store := chargeScopes runMaximum (state.scopes.map Prod.fst)
           (scopeCharge state kind units state.nextIdentity) state.retained state.store }) := by
-    simp only [observeScopes, active, nonzero, false_or, if_false, reserved, Option.getD_some]
+    simp only [observeScopes, active, nonzero, false_or, ite_false, reserved, Option.getD_some]
   set issuedCharge := scopeCharge state kind units state.nextIdentity
   have atLocation :
       chargeScopes runMaximum (state.scopes.map Prod.fst) issuedCharge state.retained
         state.store location =
         append runMaximum (state.store location) (localCharge issuedCharge state.retained location) := by
-    rw [chargeScopes_at, if_pos present]
+    rw [chargeScopes_at, ite_eq_left present]
   have localUnits : (localCharge issuedCharge state.retained location).units ≠ 0 := by
     unfold issuedCharge
     simpa [localCharge, scopeCharge] using nonzero
@@ -2958,14 +2958,14 @@ theorem observeScopes_refused {width : Nat} (runMaximum identityMaximum : Nat)
   refine ⟨rfl, ?_, ?_, ?_, ?_, ?_⟩
   · simpa only [atLocation] using stuck.1
   · simpa only [atLocation] using stuck.2
-  · rw [worked, if_pos present]
+  · rw [worked, ite_eq_left present]
     unfold issuedCharge
     rfl
-  · rw [spanned, if_pos present]
+  · rw [spanned, ite_eq_left present]
     unfold issuedCharge
     rfl
   · have kindSame : kind = issuedCharge.kind := by unfold issuedCharge; rfl
-    rw [counted, if_pos ⟨present, kindSame⟩]
+    rw [counted, ite_eq_left ⟨present, kindSame⟩]
     unfold issuedCharge
     rfl
 
@@ -2999,13 +2999,13 @@ theorem observeScopes_retained_event {width : Nat} (runMaximum identityMaximum :
         nextIdentity := state.nextIdentity + 1
         store := chargeScopes runMaximum (state.scopes.map Prod.fst)
           (scopeCharge state kind units state.nextIdentity) state.retained state.store }) := by
-    simp only [observeScopes, active, nonzero, false_or, if_false, reserved, Option.getD_some]
+    simp only [observeScopes, active, nonzero, false_or, ite_false, reserved, Option.getD_some]
   set issuedCharge := scopeCharge state kind units state.nextIdentity
   have atLocation :
       chargeScopes runMaximum (state.scopes.map Prod.fst) issuedCharge state.retained
         state.store location =
         append runMaximum (state.store location) (localCharge issuedCharge state.retained location) := by
-    rw [chargeScopes_at, if_pos present]
+    rw [chargeScopes_at, ite_eq_left present]
   have localUnits : (localCharge issuedCharge state.retained location).units ≠ 0 := by
     unfold issuedCharge
     simpa [localCharge, scopeCharge] using nonzero
@@ -3023,15 +3023,15 @@ theorem observeScopes_retained_event {width : Nat} (runMaximum identityMaximum :
   have appendedComplete :
       (append runMaximum (state.store location)
         (localCharge issuedCharge state.retained location)).traceIncomplete = false := by
-    rw [append, if_neg localUnits]
+    rw [append, ite_eq_right localUnits]
     simp only [flag]
   have appendedHistory :
       RunLengthEvents.expand (append runMaximum (state.store location)
         (localCharge issuedCharge state.retained location)).history =
         RunLengthEvents.expand (state.store location).history ++
           [(localCharge issuedCharge state.retained location).event] := by
-    rw [append, if_neg localUnits]
-    simp only [flag, Bool.false_eq_true, if_false]
+    rw [append, ite_eq_right localUnits]
+    simp only [flag, Bool.false_eq_true, ite_false]
     exact RunLengthEvents.expand_appendEvent _ _ _
   rw [reduced]
   refine ⟨rfl, rfl, rfl, rfl, rfl, ?_, ?_⟩
@@ -3094,9 +3094,9 @@ private theorem chronology_filter {width : Nat}
         chargedEvents commands state first else [] := by
   simp only [reservationChronology]
   by_cases member : some location ∈ state.scopes.map Prod.fst
-  · simp only [if_pos member]
+  · simp only [ite_eq_left member]
     exact chronology_present (chargedEvents commands state first)
-  · simp only [if_neg member]
+  · simp only [ite_eq_right member]
     exact chronology_absent (chargedEvents commands state first)
 
 /-- Fold `observeScopes`. Each command sees the external state left by the
@@ -3231,8 +3231,8 @@ theorem observeSequence_events {width : Nat} (runMaximum identityMaximum : Nat)
           exact (keptReady member).1
         have tail := ih stepped tailActive restNonzero tailAvailable tailReady
         simp only [observeSequence]
-        rw [tail, if_pos (show some location ∈ stepped.scopes.map Prod.fst from by
-          rw [scopesEq]; exact member), if_pos member, historyEq, nextEq]
+        rw [tail, ite_eq_left (show some location ∈ stepped.scopes.map Prod.fst from by
+          rw [scopesEq]; exact member), ite_eq_left member, historyEq, nextEq]
         have eventsEq : chargedEvents rest stepped (state.nextIdentity + 1) =
             chargedEvents rest state (state.nextIdentity + 1) :=
           chargedEvents_frame rest stepped state _ scopesEq originsEq
@@ -3247,8 +3247,8 @@ theorem observeSequence_events {width : Nat} (runMaximum identityMaximum : Nat)
           exact False.elim (member (by rw [← frame.1]; exact steppedMember))
         have tail := ih stepped tailActive restNonzero tailAvailable tailReady
         simp only [observeSequence]
-        rw [tail, if_neg (show ¬ some location ∈ stepped.scopes.map Prod.fst from by
-          rw [frame.1]; exact member), if_neg member, absentStore, List.append_nil]
+        rw [tail, ite_eq_right (show ¬ some location ∈ stepped.scopes.map Prod.fst from by
+          rw [frame.1]; exact member), ite_eq_right member, absentStore, List.append_nil]
 
 /-- The ordered writer account of one observation sequence. Each chronology
 entry is the identity and payload of one folded call. A location is charged
@@ -3820,14 +3820,14 @@ theorem importChild_work {width : Nat} (maximum : Nat) (parent : State width)
     (importChild maximum parent child).work.toNat =
       boundedTotal (2 ^ width - 1) (parent.work.toNat + child.state.work.toNat) := by
   cases complete : child.state.traceIncomplete with
-  | true => simpa only [importChild, complete, if_true] using importIncomplete_work parent child.state
+  | true => simpa only [importChild, complete, ite_true] using importIncomplete_work parent child.state
   | false =>
       have accounted := (child.measured complete).1
       have units : (child.replay.map fun charge => charge.units.toNat).sum =
           (snapshot child.state.history).2 :=
         (events_work child.replay).symm.trans
           (congrArg (fun occurrences => (totals occurrences).2) (child.replicated complete))
-      simp only [importChild, complete, Bool.false_eq_true, if_false]
+      simp only [importChild, complete, Bool.false_eq_true, ite_false]
       rw [run_work, units, accounted]
       simpa only [Nat.add_comm] using
         (boundedTotal_add (2 ^ width - 1) (snapshot child.state.history).2 parent.work.toNat).symm
@@ -3838,7 +3838,7 @@ theorem importChild_count {width : Nat} (maximum : Nat) (parent : State width)
       boundedTotal (2 ^ width - 1)
         ((parent.counts kind).toNat + (child.state.counts kind).toNat) := by
   cases complete : child.state.traceIncomplete with
-  | true => simpa only [importChild, complete, if_true] using
+  | true => simpa only [importChild, complete, ite_true] using
       importIncomplete_count parent child.state kind
   | false =>
       have accounted := (child.measured complete).2 kind
@@ -3847,7 +3847,7 @@ theorem importChild_count {width : Nat} (maximum : Nat) (parent : State width)
             (snapshot child.state.history).1 kind :=
         (events_count child.replay kind).symm.trans
           (congrArg (fun occurrences => (totals occurrences).1 kind) (child.replicated complete))
-      simp only [importChild, complete, Bool.false_eq_true, if_false]
+      simp only [importChild, complete, Bool.false_eq_true, ite_false]
       rw [run_count, units, accounted]
       simpa only [Nat.add_comm] using
         (boundedTotal_add (2 ^ width - 1) ((snapshot child.state.history).1 kind)
@@ -3857,16 +3857,16 @@ theorem importChild_incomplete {width : Nat} (maximum : Nat) (parent : State wid
     (child : Child width) (incomplete : parent.traceIncomplete = true) :
     (importChild maximum parent child).traceIncomplete = true := by
   cases complete : child.state.traceIncomplete with
-  | true => simp only [importChild, complete, if_true, importIncomplete_incomplete]
-  | false => simpa only [importChild, complete, Bool.false_eq_true, if_false] using
+  | true => simp only [importChild, complete, ite_true, importIncomplete_incomplete]
+  | false => simpa only [importChild, complete, Bool.false_eq_true, ite_false] using
       run_incomplete maximum child.replay parent incomplete
 
 theorem importChild_incomplete_history {width : Nat} (maximum : Nat) (parent : State width)
     (child : Child width) (incomplete : parent.traceIncomplete = true) :
     (importChild maximum parent child).history = parent.history := by
   cases complete : child.state.traceIncomplete with
-  | true => simp only [importChild, complete, if_true, importIncomplete_history]
-  | false => simpa only [importChild, complete, Bool.false_eq_true, if_false] using
+  | true => simp only [importChild, complete, ite_true, importIncomplete_history]
+  | false => simpa only [importChild, complete, Bool.false_eq_true, ite_false] using
       run_incomplete_history maximum child.replay parent incomplete
 
 /-- Import children in publication order, retaining the full accumulator.
@@ -4475,24 +4475,24 @@ theorem append_related {width : Nat} (mapping : Maps)
     rfl
   have sameUnits : (charge mapping value).units = value.units := rfl
   by_cases ignored : value.units = 0
-  · simpa only [Recording.append, charge, ignored, if_true] using related
+  · simpa only [Recording.append, charge, ignored, ite_true] using related
   · refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-    · simp only [Recording.append, charge, if_neg ignored, related.counts, related.overflow]
-    · simp only [Recording.append, charge, if_neg ignored, related.counts,
+    · simp only [Recording.append, charge, ite_eq_right ignored, related.counts, related.overflow]
+    · simp only [Recording.append, charge, ite_eq_right ignored, related.counts,
         related.work, related.overflow]
-    · simp only [Recording.append, charge, if_neg ignored, related.counts,
+    · simp only [Recording.append, charge, ite_eq_right ignored, related.counts,
         related.work, related.span, related.overflow]
-    · simp only [Recording.append, charge, if_neg ignored, related.parallel]
-    · simp only [Recording.append, charge, if_neg ignored, related.counts,
+    · simp only [Recording.append, charge, ite_eq_right ignored, related.parallel]
+    · simp only [Recording.append, charge, ite_eq_right ignored, related.counts,
         related.work, related.span, related.overflow]
-    · simp only [Recording.append, sameUnits, if_neg ignored, sameMissing]
+    · simp only [Recording.append, sameUnits, ite_eq_right ignored, sameMissing]
     · cases missing : (source.traceIncomplete || decide (value.identity = 0) || !value.retained) with
       | true =>
-          simpa only [Recording.append, sameUnits, if_neg ignored,
-            sameMissing, missing, if_true] using related.chronology
+          simpa only [Recording.append, sameUnits, ite_eq_right ignored,
+            sameMissing, missing, ite_true] using related.chronology
       | false =>
-          simp only [Recording.append, sameUnits, if_neg ignored,
-            sameMissing, missing, Bool.false_eq_true, if_false]
+          simp only [Recording.append, sameUnits, ite_eq_right ignored,
+            sameMissing, missing, Bool.false_eq_true, ite_false]
           rw [Mettapedia.Algebra.RunLengthEvents.expand_appendEvent,
             Mettapedia.Algebra.RunLengthEvents.expand_appendEvent, List.map_append,
             List.map_singleton, related.chronology, charge_event]
@@ -4545,7 +4545,7 @@ theorem chargeScopes_active_related {width : Nat} (mapping : Maps)
   simp only [Recording.chargeScopes_at,
     scoped_membership locations faithful scopes location]
   by_cases present : some location ∈ scopes
-  · simp only [if_pos present]
+  · simp only [ite_eq_left present]
     have sameCharge :
         Recording.localCharge (charge mapping value) targetRetained (locations location) =
           charge mapping (Recording.localCharge value sourceRetained location) := by
@@ -4554,7 +4554,7 @@ theorem chargeScopes_active_related {width : Nat} (mapping : Maps)
     exact append_related mapping events zero sourceMaximum targetMaximum
       (source location) (target (locations location))
       (Recording.localCharge value sourceRetained location) (related location)
-  · simp only [if_neg present]
+  · simp only [ite_eq_right present]
     exact related location
 
 /-- The actual scope dispatcher commutes with transport of each complete

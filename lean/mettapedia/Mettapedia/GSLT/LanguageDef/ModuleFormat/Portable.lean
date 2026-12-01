@@ -363,7 +363,7 @@ theorem readTheory_renderTheory_otherSchema
     readTheory? targetSchema targetCodec (renderTheory sourceSchema sourceCodec theory) = none := by
   unfold readTheory? renderTheory
   rw [Text.read_render]
-  simp only [theoryTerm, theory?, if_pos different]
+  simp only [theoryTerm, theory?, ite_eq_left different]
 
 /-- The decoded layer elaborates to exactly the original payload, over the
 same core. This invokes the layer's authored elaborator after the text proof. -/

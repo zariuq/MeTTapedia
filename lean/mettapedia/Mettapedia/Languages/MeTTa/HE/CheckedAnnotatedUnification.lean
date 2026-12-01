@@ -200,7 +200,7 @@ private theorem eventually_unification (policy : RebuildPolicy) :
       cases x <;> simp_all [variableName, Value.erase]
     have different : x.erase ≠ (Value.var v).erase := by simpa only [Value.erase] using plain v
     have rightVariable : variableName (.var v) = some v := rfl
-    exact ⟨0, fun _ _ => by simp only [reduced, reduceInto, different, if_false, noVariable, rightVariable, safe]⟩
+    exact ⟨0, fun _ _ => by simp only [reduced, reduceInto, different, ite_false, noVariable, rightVariable, safe]⟩
   have expression {e out xs ys o s} (proof : UnifyListRel policy e xs ys out) (ih : l e xs ys out proof) :
       a e (.expression o xs) (.expression s ys) out (.expression proof) := by
     by_cases same : (Value.expression o xs).erase = (Value.expression s ys).erase
@@ -208,7 +208,7 @@ private theorem eventually_unification (policy : RebuildPolicy) :
       subst out
       exact ⟨0, fun _ _ => by simp [reduced, reduceInto, same]⟩
     · obtain ⟨cutoff, atFuel⟩ := ih
-      exact ⟨cutoff, fun n enough => by simpa only [reduced, reduceInto, same, if_false, variableName] using atFuel n enough⟩
+      exact ⟨cutoff, fun n enough => by simpa only [reduced, reduceInto, same, ite_false, variableName] using atFuel n enough⟩
   have ordinary {e out x y} (proof : AppliedUnifyRel policy e
       (Value.substitute policy (Value.resolve e) x) (Value.substitute policy (Value.resolve e) y) out)
       (ih : a e _ _ out proof) : u e x y out (.ordinary proof) := by

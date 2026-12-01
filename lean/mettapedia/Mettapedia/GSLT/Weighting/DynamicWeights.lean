@@ -108,10 +108,10 @@ theorem same_term_two_rates :
   refine ⟨.step (augmented.step_of_event a01 _) (.step (augmented.step_of_event b13 _) (.refl _)),
     .step (augmented.step_of_event b02 _) (.step (augmented.step_of_event a23 _) (.refl _)),
     ?_, ?_⟩
-  · simp only [Augmented.redexWeight, Augmented.gate, if_pos trivial, mul_one]
+  · simp only [Augmented.redexWeight, Augmented.gate, ite_eq_left trivial, mul_one]
     change aThenB aKey * 1 = 4
     rw [mul_one, aThenB_a]
-  · simp only [Augmented.redexWeight, Augmented.gate, if_pos trivial, mul_one]
+  · simp only [Augmented.redexWeight, Augmented.gate, ite_eq_left trivial, mul_one]
     change bThenA aKey * 1 = 3
     rw [mul_one, bThenA_a]
 

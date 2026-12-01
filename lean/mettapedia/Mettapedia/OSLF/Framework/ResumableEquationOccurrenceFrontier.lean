@@ -299,9 +299,9 @@ theorem tick_valid [DecidableEq Node]
       intro next member
       exact before.pending next (by simp [pending, member])
     by_cases seen : entry.state ∈ snapshot.visited.map Entry.state
-    · simp only [tick, pending, seen, if_true]
+    · simp only [tick, pending, seen, ite_true]
       exact ⟨restValid, before.visited, before.conversions, before.receipts, before.parked⟩
-    · simp only [tick, pending, seen, if_false]
+    · simp only [tick, pending, seen, ite_false]
       have nextValid := discoveries_valid equation source entry
         (model.equations entry.state).answers entryValid (equations_sound entry.state)
       constructor

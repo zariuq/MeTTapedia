@@ -161,7 +161,7 @@ private theorem dispatch_private (rights : Authorities Actor Slot) (owner : Acto
   cases op with
   | expose source recipient key =>
       by_cases holds : key ∈ rights source
-      · rw [dispatch, if_pos holds]
+      · rw [dispatch, ite_eq_left holds]
         refine ⟨?_, rfl⟩
         intro actor received
         by_cases it : actor = recipient

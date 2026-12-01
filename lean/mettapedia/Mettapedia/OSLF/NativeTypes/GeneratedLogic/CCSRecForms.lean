@@ -144,7 +144,7 @@ theorem canonical : Canonical (definitionsEnv definitions) ccsRecCalc canon doma
     obtain ⟨typed, object⟩ := typed_of_domain admitted
     obtain ⟨canonTyped, equivalent⟩ := canon_sound (block := ccsBlock) names_context typed
     unfold canon
-    rw [if_pos admitted]
+    rw [ite_eq_left admitted]
     exact domain_of_typed canonTyped
       (by rw [← equationEquiv_isObject (block := ccsBlock) equivalent.toEquationEquiv]; exact object)
   invariant admitted equivalent := (domain_iff_of_equivalent equivalent).mp admitted
@@ -157,17 +157,17 @@ theorem canonical : Canonical (definitionsEnv definitions) ccsRecCalc canon doma
     obtain ⟨typed, object⟩ := typed_of_domain admitted
     obtain ⟨canonTyped, equivalent⟩ := canon_sound (block := ccsBlock) names_context typed
     unfold canon
-    rw [if_pos admitted]
+    rw [ite_eq_left admitted]
     exact objectEquivalent_of_sortedEquiv _ equivalent object
   same {first second} admitted equivalent := by
     have secondAdmitted := (domain_iff_of_equivalent equivalent).mp admitted
     unfold canon
-    rw [if_pos admitted, if_pos secondAdmitted]
+    rw [ite_eq_left admitted, ite_eq_left secondAdmitted]
     exact canon_complete (block := ccsBlock) (typed_of_domain admitted).2 (equationEquiv_of_objectEquivalent equivalent)
   closed {term} admitted := by
     obtain ⟨typed, object⟩ := typed_of_domain admitted
     unfold canon
-    rw [if_pos admitted]
+    rw [ite_eq_left admitted]
     have before := typed.isWellScopedAt
     have after := (canon_sound (block := ccsBlock) names_context typed).1.isWellScopedAt
     simp only [List.length_nil] at before after
@@ -194,10 +194,10 @@ theorem coherentPlain (fuel : ℕ) :
       exact domain_of_typed steppedTyped steppedObject
     refine ⟨witness', contractum', ?_, ?_⟩
     · unfold canon
-      rw [if_pos inDomain]
+      rw [ite_eq_left inDomain]
       exact valid'
     · unfold canon
-      rw [if_pos contractumAdmitted, if_pos contractum'Admitted]
+      rw [ite_eq_left contractumAdmitted, ite_eq_left contractum'Admitted]
       exact same
 
 /-- **The canonical forms of CCS with recursion, as the front door takes them**: in the environment of admitted

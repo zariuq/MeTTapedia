@@ -184,7 +184,7 @@ def SortsBy (key : Nat → Nat) (count : Nat) (order : List Nat) : Prop :=
 theorem mem_readingOrders_refined (refined : block.refined = true) {form : Prenex} {order : List Nat} :
     order ∈ readingOrders block form ↔ IsOrder form.count order ∧ SortsBy (signatureOf block form) form.count order := by
   unfold readingOrders
-  rw [if_pos refined]
+  rw [ite_eq_left refined]
   have spec := fun arrangement =>
     (mem_keyedArrangements (key := signatureOf block form) form.count (elements := List.range form.count)
       List.nodup_range (by simp) (arrangement := arrangement))
@@ -309,7 +309,7 @@ theorem readingOrders_transport {first second : Prenex} {order outer : List Nat}
   cases refined : block.refined with
   | false =>
       unfold readingOrders
-      rw [if_neg (by simp [refined])]
+      rw [ite_eq_right (by simp [refined])]
       exact orders_complete _ _ composite
   | true =>
       rw [mem_readingOrders_refined refined] at member ⊢
@@ -334,7 +334,7 @@ theorem readingOrders_transport_inverse {first second : Prenex} {order outer : L
   cases refined : block.refined with
   | false =>
       unfold readingOrders
-      rw [if_neg (by simp [refined]), ← sameCount]
+      rw [ite_eq_right (by simp [refined]), ← sameCount]
       exact orders_complete _ _ composite
   | true =>
       rw [mem_readingOrders_refined refined] at member ⊢

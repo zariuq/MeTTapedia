@@ -289,7 +289,7 @@ def run (request : Request) : Option (List (List NativeTerm)) := do
       MeTTaFiniteRevisionedKernel.AuthoredActivation.AtomServices.source_inputs_carrier source
     have computed :=
       (MeTTaFiniteRevisionedKernel.AuthoredActivation.AtomServices.rows_exact _ _ _).mpr source
-    simp only [run, (readPatterns_exact _ _).mpr decoded, carrier, if_true, computed,
+    simp only [run, (readPatterns_exact _ _).mpr decoded, carrier, ite_true, computed,
       bind, Option.bind, pure]
 
 /-- Missing native admission or a missing primitive response is unknown;

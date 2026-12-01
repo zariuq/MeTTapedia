@@ -203,7 +203,7 @@ noncomputable def fiber_negNeg_top : NonTrivialFiber (viewNegNeg (H := Perspecti
     show ((atomicSentence _).value)ᶜᶜ = ((atomicSentence _).value)ᶜᶜ
     rw [atomicSentence_value, atomicSentence_value, perspectives_compl_compl,
       perspectives_compl_compl, ennreal_compl_compl, ennreal_compl_compl,
-      if_neg one_ne_zero, if_neg ENNReal.top_ne_zero]
+      ite_eq_right one_ne_zero, ite_eq_right ENNReal.top_ne_zero]
   differentValue := by
     show (atomicSentence _).value ≠ (atomicSentence _).value
     rw [atomicSentence_value, atomicSentence_value]
@@ -350,7 +350,7 @@ theorem chainPoint_ne_regularAtomPoint {a : Perspectives} (ha : IsAtom a) :
   intro e
   have hchain : chainPoint.holds (Regular.toRegular ((⊥, (⊤, ⊥)) : Perspectives)) := by
     show 0 < ((⊥, (⊤, ⊥)) : Perspectives)ᶜᶜ.2.1
-    rw [perspectives_compl_compl, ennreal_compl_compl, if_neg ENNReal.top_ne_zero]
+    rw [perspectives_compl_compl, ennreal_compl_compl, ite_eq_right ENNReal.top_ne_zero]
     exact ENNReal.zero_lt_top
   rw [e] at hchain
   change a ≤ ((Regular.toRegular ((⊥, (⊤, ⊥)) : Perspectives)) : Perspectives) at hchain
@@ -382,8 +382,8 @@ noncomputable def fiber_ground_points : NonTrivialFiber (viewGround (H := Perspe
     change (0 < ((atomicSentence ((⊥, (0, ⊥)) : Perspectives)).value)ᶜᶜ.2.1) =
       (0 < ((atomicSentence ((⊥, (⊤, ⊥)) : Perspectives)).value)ᶜᶜ.2.1) at this
     rw [atomicSentence_value, atomicSentence_value, perspectives_compl_compl,
-      perspectives_compl_compl, ennreal_compl_compl, ennreal_compl_compl, if_pos rfl,
-      if_neg ENNReal.top_ne_zero] at this
+      perspectives_compl_compl, ennreal_compl_compl, ennreal_compl_compl, ite_eq_left rfl,
+      ite_eq_right ENNReal.top_ne_zero] at this
     exact lt_irrefl (0 : ℝ≥0∞) (this ▸ ENNReal.zero_lt_top)
 
 /-! ## The well-founded side -/

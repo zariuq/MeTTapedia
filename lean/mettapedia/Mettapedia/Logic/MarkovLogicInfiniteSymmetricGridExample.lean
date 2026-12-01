@@ -14648,7 +14648,7 @@ theorem CutWalkReplayPrefix.fresh_revisit_distinct_cuts
       (pref.appendTagged c .revisit hc).freshClauses := by
   have fresh := pref.freshClauses_appendTagged c .fresh hc
   have revisit := (pref.revisit_preserves_cut_with_extra_step c hc).1
-  rw [fresh, revisit, if_pos rfl]
+  rw [fresh, revisit, ite_eq_left rfl]
   intro same
   apply hnew
   rw [← same]
@@ -16653,7 +16653,7 @@ theorem cutWalkDecode_cutWalkEncode_of_exists {m i j : ℕ}
     (h : ∃ code : CutWalkCode m, cutWalkDecode m i j code = s.1) :
     cutWalkDecode m i j (cutWalkEncode (m := m) (i := i) (j := j) s) = s.1 := by
   unfold cutWalkEncode
-  rw [dif_pos h]
+  rw [dite_eq_left h]
   exact Classical.choose_spec h
 
 theorem cutWalkEncode_injective_of_decode_exists {m i j : ℕ}
@@ -18749,7 +18749,7 @@ theorem contourDecode_contourEncode_of_exists {κ m i j : ℕ}
     contourDecode κ m i j (contourEncode (κ := κ) (m := m) (i := i) (j := j) s) =
       s.1 := by
   unfold contourEncode
-  rw [dif_pos h]
+  rw [dite_eq_left h]
   exact Classical.choose_spec h
 
 theorem contourEncode_injective_of_decode_exists {κ m i j : ℕ}
@@ -20497,8 +20497,8 @@ private theorem le_discounted_geometric_tail_of_count (support : Finset ℕ)
       (Mettapedia.Analysis.sum_discounted_geometric_tail_le support scale growth discount cutoff))
   intro k hk
   by_cases h : cutoff ≤ k
-  · simpa only [if_pos h] using hlarge k hk h
-  · simp only [if_neg h, hsmall k hk (Nat.lt_of_not_ge h), le_refl]
+  · simpa only [ite_eq_left h] using hlarge k hk h
+  · simp only [ite_eq_right h, hsmall k hk (Nat.lt_of_not_ge h), le_refl]
 
 theorem sum_originSpinDownExtractedHulls_cutFactorInv_eq_sum_cutCardRange
     (w : ℝ) (n : ℕ) :

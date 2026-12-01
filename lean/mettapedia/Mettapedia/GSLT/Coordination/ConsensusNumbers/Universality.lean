@@ -230,7 +230,7 @@ theorem slotIn_singleton (inj : Function.Injective enc) (k : ℕ) (e : Entry n O
     slotIn enc k ({enc (.slot k e)} : Multiset A) = some e := by
   have ex : ∃ e', enc (.slot k e') ∈ ({enc (.slot k e)} : Multiset A) := ⟨e, by simp⟩
   unfold slotIn
-  rw [dif_pos ex]
+  rw [dite_eq_left ex]
   have spec := inj (Multiset.mem_singleton.mp ex.choose_spec)
   rw [Code.slot.injEq] at spec
   rw [spec.2]
@@ -240,7 +240,7 @@ theorem annIn_singleton (inj : Function.Injective enc) (i : Fin n) (t : ℕ) (op
     annIn enc i t ({enc (.ann i t op)} : Multiset A) = some op := by
   have ex : ∃ op', enc (.ann i t op') ∈ ({enc (.ann i t op)} : Multiset A) := ⟨op, by simp⟩
   unfold annIn
-  rw [dif_pos ex]
+  rw [dite_eq_left ex]
   have spec := inj (Multiset.mem_singleton.mp ex.choose_spec)
   rw [Code.ann.injEq] at spec
   rw [spec.2.2]
@@ -268,11 +268,11 @@ theorem slotIn_eq_none_iff (k : ℕ) (M : Multiset A) :
 
 theorem step_apply_pos {allowed : Rule A → Prop} {ρ : Rule A} (ok : allowed ρ) {M : Multiset A}
     (en : ρ.Enabled M) : (ruleSpace A allowed).apply M (.step ρ ok) = (ρ.result M, .fired true) :=
-  if_pos en
+  ite_eq_left en
 
 theorem step_apply_neg {allowed : Rule A → Prop} {ρ : Rule A} (ok : allowed ρ) {M : Multiset A}
     (en : ¬ ρ.Enabled M) : (ruleSpace A allowed).apply M (.step ρ ok) = (M, .fired false) :=
-  if_neg en
+  ite_eq_right en
 
 theorem claimRule_result (k : ℕ) (e : Entry n Op) (M : Multiset A) :
     (claimRule enc k e).result M = M + {enc (.slot k e)} := by
@@ -337,7 +337,7 @@ theorem claim_slot_view (inj : Function.Injective enc) {allowed : Rule A → Pro
     · subst hk
       rw [Function.update_self, (slotIn_eq_none_iff k' M).mpr none', Option.getD_none,
         Multiset.filter_add, filter_slot_eq_zero none', zero_add, Multiset.filter_singleton,
-        if_pos (isSlotAt_slot k' e)]
+        ite_eq_left (isSlotAt_slot k' e)]
       exact slotIn_singleton inj k' e
     · rw [Function.update_of_ne hk]
       exact slotIn_filter_add_other hk M inj
@@ -402,10 +402,10 @@ noncomputable def spaceBoard (inj : Function.Injective enc) (allowed : Rule A �
       rintro ⟨op', mem⟩
       have := pre t le_rfl
       unfold annIn at this
-      rw [dif_pos ⟨op', mem_filter_ann.mpr mem⟩] at this
+      rw [dite_eq_left ⟨op', mem_filter_ann.mpr mem⟩] at this
       cases this
     rw [step_apply_pos _ (writeRule_enabled i t op M), writeRule_result, Multiset.filter_add,
-      filter_ann_eq_zero absent, zero_add, Multiset.filter_singleton, if_pos (isAnnAt_ann i t op)]
+      filter_ann_eq_zero absent, zero_add, Multiset.filter_singleton, ite_eq_left (isAnnAt_ann i t op)]
     exact annIn_singleton inj i t op
   write_above M i t op pre t' lt := by
     show annIn enc i t' (((ruleSpace A allowed).apply M (.step (writeRule enc i t op) (hw i t op))).1.filter

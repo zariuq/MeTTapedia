@@ -136,7 +136,7 @@ theorem selectedAssignment_eq_some_of_requires
     selectedAssignment row query name = some value := by
   classical
   unfold selectedAssignment
-  rw [dif_pos ⟨value, required⟩]
+  rw [dite_eq_left ⟨value, required⟩]
   apply congrArg some
   exact requirements_unique row query consistent
     (Classical.choose_spec (show ∃ candidate,

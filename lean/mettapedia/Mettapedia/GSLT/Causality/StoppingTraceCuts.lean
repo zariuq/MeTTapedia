@@ -28,7 +28,7 @@ abbrev Prefix (I : SiteIndependence P) (s : S.Term) := Σ t : S.Term, TraceHom I
 
 /-- The continuation cylinder, restricted here to finite observations. -/
 def Cylinder (cut : Prefix I s) : Set (Prefix I s) :=
-  fun history => ∃ rest : TraceHom I cut.1 history.1, appendTrace cut.2 rest = history.2
+  {history | ∃ rest : TraceHom I cut.1 history.1, appendTrace cut.2 rest = history.2}
 
 theorem in_own_cylinder (p : Prefix I s) : p ∈ Cylinder p := by
   obtain ⟨t,trace⟩ := p
@@ -76,11 +76,11 @@ theorem selector_exists_iff (stops : Set (Prefix I s)) :
       if evidence : ∃ p, C h p then some (Classical.choose evidence) else none
     have correct (h p : Prefix I s) : select h = some p ↔ C h p := by
       by_cases has : ∃ p, C h p
-      · simp only [select,dif_pos has,Option.some.injEq]
+      · simp only [select,dite_eq_left has,Option.some.injEq]
         have chosen := Classical.choose_spec has
-        exact ⟨fun eq => eq ▸ chosen, fun given =>
-          unique _ chosen.1 _ given.1 h chosen.2 given.2⟩
-      · simp only [select,dif_neg has,reduceCtorEq,false_iff]
+        exact ⟨fun eq => eq ▸ chosen, fun «given» =>
+          unique _ chosen.1 _ «given».1 h chosen.2 «given».2⟩
+      · simp only [select,dite_eq_right has,reduceCtorEq,false_iff]
         exact fun hit => has ⟨p,hit⟩
     refine ⟨select,?_,?_⟩
     · intro h p wins
@@ -111,7 +111,7 @@ theorem grid_no_selector :
       ∀ p, select p = some p ↔ p = leftCut ∨ p = rightCut := by
   intro supported
   have unique := (selector_exists_iff (I := gridIndep) (s := gridOrigin)
-    (fun p => p = leftCut ∨ p = rightCut)).mp supported
+    {p | p = leftCut ∨ p = rightCut}).mp supported
   obtain ⟨hl,hr⟩ := grid_overlapping_cylinders
   have same := unique leftCut (Or.inl rfl) rightCut (Or.inr rfl) both hl hr
   have impossible : (true,false) = (false,true) := congrArg Sigma.fst same

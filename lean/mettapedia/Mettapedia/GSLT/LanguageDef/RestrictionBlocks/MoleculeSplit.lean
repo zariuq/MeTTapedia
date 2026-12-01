@@ -60,11 +60,11 @@ theorem molecule_relabel {count : Nat} {outer : List Nat} {group : Group}
   · have own := uses component member index freeHere inside
     have inOuter := within index own
     have position := List.idxOf_lt_length_of_mem inOuter
-    simp only [inside, position, if_true]
+    simp only [inside, position, ite_true]
     exact idxOf_map_of_injective (fun left leftIn right rightIn same =>
       SplitParts.eq_of_idxOf_eq (within left leftIn) (within right rightIn) same) own
-  · simp only [inside, if_false, List.length_map]
-    rw [if_neg (by omega)]
+  · simp only [inside, ite_false, List.length_map]
+    rw [ite_eq_right (by omega)]
     omega
 
 /-! ## Partitions -/

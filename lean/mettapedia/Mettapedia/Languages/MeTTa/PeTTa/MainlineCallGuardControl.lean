@@ -116,7 +116,7 @@ theorem compileOrdered_eq_reference
         | none =>
             simp [compileOrdered, compileRelevantGuards, relevant, compiled]
         | some plan =>
-            simp only [compileOrdered, relevant, if_pos, compiled,
+            simp only [compileOrdered, relevant, ite_eq_left, compiled,
               compileRelevantGuards]
             rw [inductionHypothesis]
             cases tailResult :
@@ -777,25 +777,25 @@ theorem executeStep_denote_preserved
               · by_cases arityMatches :
                     family.arity = call.sourceArguments.length
                 · simp only [executeStep?, ownerCurrent, revisionCurrent,
-                    headMatches, arityMatches, if_pos] at step
+                    headMatches, arityMatches, ite_eq_left] at step
                   cases Option.some.inj step
                   simp [ExecuteControl.denote, executeControl,
                     executeFamilyControl, plansObservation, ownerCurrent,
                     revisionCurrent, headMatches, arityMatches]
                 · simp only [executeStep?, ownerCurrent, revisionCurrent,
-                    headMatches, arityMatches, if_pos] at step
+                    headMatches, arityMatches, ite_eq_left] at step
                   cases Option.some.inj step
                   simp [ExecuteControl.denote, executeControl,
                     executeFamilyControl, ownerCurrent, revisionCurrent,
                     headMatches, arityMatches]
               · simp only [executeStep?, ownerCurrent, revisionCurrent,
-                  headMatches, if_pos] at step
+                  headMatches, ite_eq_left] at step
                 cases Option.some.inj step
                 simp [ExecuteControl.denote, executeControl,
                   executeFamilyControl, ownerCurrent, revisionCurrent,
                   headMatches]
             · simp only [executeStep?, ownerCurrent, revisionCurrent,
-                if_pos] at step
+                ite_eq_left] at step
               cases Option.some.inj step
               simp [ExecuteControl.denote, executeControl,
                 executeFamilyControl, ownerCurrent, revisionCurrent]
@@ -811,7 +811,7 @@ theorem executeStep_denote_preserved
           simp [ExecuteControl.denote, plansObservation, runPlanList]
       | cons plan remaining =>
           by_cases headMatches : plan.declaration.function = call.function
-          · simp only [executeStep?, headMatches, if_pos] at step
+          · simp only [executeStep?, headMatches, ite_eq_left] at step
             cases Option.some.inj step
             by_cases argumentsAccepted :
                 (runArguments snapshot 0 plan.argumentModes
@@ -861,7 +861,7 @@ theorem executeStep_denote_preserved
               | cons value values =>
                   by_cases currentAccepted :
                       (runArgMode snapshot index mode source value).accepted = true
-                  · simp only [executeStep?, currentAccepted, if_pos] at step
+                  · simp only [executeStep?, currentAccepted, ite_eq_left] at step
                     cases Option.some.inj step
                     simp [ExecuteControl.denote, argumentsObservation,
                       plansObservation, runArguments, currentAccepted,
@@ -874,7 +874,7 @@ theorem executeStep_denote_preserved
   | result snapshot call plan remaining accepted events =>
       by_cases checked :
           (runResultMode snapshot plan.resultMode call.result).accepted = true
-      · simp only [executeStep?, checked, if_pos] at step
+      · simp only [executeStep?, checked, ite_eq_left] at step
         cases Option.some.inj step
         simp [ExecuteControl.denote, resultObservation, checked]
       · simp only [executeStep?, checked] at step
@@ -1108,7 +1108,7 @@ theorem executeStep_argument_accepts
         modes sources values accepted
         (events ++ (runArgMode snapshot index mode source value).events)) := by
   simp only [executeStep?]
-  rw [if_pos ((runArgMode_accepted_iff snapshot index mode source value).2 accepts)]
+  rw [ite_eq_left ((runArgMode_accepted_iff snapshot index mode source value).2 accepts)]
 
 theorem executeStep_argument_rejects
     (snapshot : Snapshot) (call : Call) (plan : GuardPlan)
@@ -1123,7 +1123,7 @@ theorem executeStep_argument_rejects
         (events ++ (runArgMode snapshot index mode source value).events ++
           [.rejectOccurrence plan.declarationOccurrence])) := by
   simp only [executeStep?]
-  rw [if_neg]
+  rw [ite_eq_right]
   intro acceptedByMachine
   exact rejects
     ((runArgMode_accepted_iff snapshot index mode source value).1
@@ -1155,11 +1155,11 @@ theorem compileStep_denote_preserved
           by_cases relevant : Relevant declaration head arity
           · cases compiled : compileGuard declaration with
             | none =>
-                simp only [compileStep?, relevant, compiled, if_pos] at step
+                simp only [compileStep?, relevant, compiled, ite_eq_left] at step
                 cases Option.some.inj step
                 simp [CompileControl.denote, compileOrdered, relevant, compiled]
             | some plan =>
-                simp only [compileStep?, relevant, compiled, if_pos] at step
+                simp only [compileStep?, relevant, compiled, ite_eq_left] at step
                 cases Option.some.inj step
                 simp [CompileControl.denote, compileOrdered, relevant, compiled]
           · simp only [compileStep?, relevant] at step

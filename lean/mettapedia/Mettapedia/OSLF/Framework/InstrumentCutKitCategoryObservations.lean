@@ -146,7 +146,7 @@ theorem kit_category_interactive_view {Origins : Type w} (origin : Origins)
     by_cases permission : opened constructor
     · obtain ⟨compared, rfl, bundles⟩ := kit_category_opened_constructor_related arity origin opened proper
         constructor permission arguments second related
-      simp only [InstrumentObservations.view, if_pos permission]
+      simp only [InstrumentObservations.view, ite_eq_left permission]
       congr 1
       funext position
       exact inductionHypothesis position (compared position)
@@ -159,7 +159,7 @@ theorem kit_category_interactive_view {Origins : Type w} (origin : Origins)
           have same : constructor = other := congrArg
             (fun tree : InstrumentObservations.Tree Symbols arity => match tree with | .node head _ => head) shape
           exact (permission (same ▸ otherPermission)).elim
-        · simp only [InstrumentObservations.view, if_neg permission, if_neg otherPermission]
+        · simp only [InstrumentObservations.view, ite_eq_right permission, ite_eq_right otherPermission]
 
 theorem kit_category_interactive_reconstruction {Origins : Type w} (origin : Origins)
     (opened : InstrumentObservations.Policy Symbols) (proper : SourceRule arity → Prop)

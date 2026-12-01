@@ -94,7 +94,7 @@ theorem retry_once (d : ClawMail.Delivery) :
         (attempts d s bs).2 = .accepted :: ((bs.filter id).tail.map fun _ => .duplicate)
   | [], _, _, _, h => by simp at h
   | false :: rest, s, hv, hn, h => by
-    simp only [attempts, List.filter_cons, Bool.false_eq_true, if_false, id]
+    simp only [attempts, List.filter_cons, Bool.false_eq_true, ite_false, id]
     exact retry_once d rest s hv hn (by simpa using h)
   | true :: rest, s, hv, hn, _ => by
     have hst := attempts_stored rest (s.send d).2 (find_after_send hn)

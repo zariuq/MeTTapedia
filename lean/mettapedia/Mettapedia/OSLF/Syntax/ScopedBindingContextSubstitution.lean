@@ -63,7 +63,7 @@ theorem substituteFrameSlot_fill {context destination : Binding.Ctx S} {sort : S
   by_cases same : other = position
   · subst other
     simp only [dite_true]
-  · simp only [dif_neg same]
+  · simp only [dite_eq_right same]
 
 def fillContext {source target : Scope S} (context : BindingContext S source target)
     (supplied : Binding.Term S source.1 source.2) : Binding.Term S target.1 target.2 :=

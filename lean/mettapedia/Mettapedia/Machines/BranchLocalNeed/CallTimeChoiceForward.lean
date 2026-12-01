@@ -480,8 +480,8 @@ theorem prim_rel {φ : List CellId} (hφ : φ.Nodup) (op : Prim) {vs : List (Val
             refine ⟨_, rfl, ?_⟩
             simp only [primOutcome, Prim.apply]
             by_cases e : a = b
-            · rw [if_pos e, if_pos (hiff.mp e)]; exact .ok (.sym _)
-            · rw [if_neg e, if_neg (fun e' => e (hiff.mpr e'))]; exact .ok (.sym _)
+            · rw [ite_eq_left e, ite_eq_left (hiff.mp e)]; exact .ok (.sym _)
+            · rw [ite_eq_right e, ite_eq_right (fun e' => e (hiff.mpr e'))]; exact .ok (.sym _)
           · exact ⟨_, rfl, .failDomain⟩
 
 theorem fwd_prim (σ : Store) (ρ : List (Val Nat)) (op : Prim) (args : List VExp) :

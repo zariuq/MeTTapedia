@@ -41,15 +41,15 @@ theorem count_dedupReplicated (target : Pattern) : ∀ (components : List Patter
         · by_cases inRest : component ∈ rest
           · have drop : (isReplicated block component && rest.contains component) = true := by
               simp [replicated, inRest]
-            rw [if_pos drop, recurse]
+            rw [ite_eq_left drop, recurse]
             simp [replicated, inRest]
           · have keep : ¬ (isReplicated block component && rest.contains component) = true := by
               simp [inRest]
-            rw [if_neg keep, List.count_cons, recurse]
+            rw [ite_eq_right keep, List.count_cons, recurse]
             simp [replicated, inRest]
         · have keep : ¬ (isReplicated block component && rest.contains component) = true := by
             simp [replicated]
-          rw [if_neg keep, List.count_cons, recurse]
+          rw [ite_eq_right keep, List.count_cons, recurse]
           simp [replicated]
       · have memberIff : target ∈ component :: rest ↔ target ∈ rest := by
           simp only [List.mem_cons]

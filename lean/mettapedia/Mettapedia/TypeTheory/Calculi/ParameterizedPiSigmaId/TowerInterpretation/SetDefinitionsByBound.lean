@@ -736,7 +736,7 @@ noncomputable def envFun {n : Nat} (η : Env.{u} n) : Nat → ZFSet.{u} :=
   fun i => if h : i < n then η ⟨i, h⟩ else ∅
 
 private theorem envFun_fin {n : Nat} (η : Env.{u} n) (i : Fin n) : envFun η i.val = η i := by
-  rw [envFun, dif_pos i.isLt]
+  rw [envFun, dite_eq_left i.isLt]
 
 private theorem env_determined {n : Nat} {η η' : Env.{u} n} {p : CPat} (lin : Linear p)
     (complete : ∀ i : Fin n, i.val ∈ patVars p)
@@ -937,7 +937,7 @@ private theorem patSet_level (k : DeclName) {n : Nat} (η : Env.{u} n) :
         ((List.finRange n).reverse).map η := by
     refine List.map_congr_left fun i _ => ?_
     show patSet (envFun η) (CPat.var i.val) = η i
-    rw [patSet, envFun, dif_pos i.isLt]
+    rw [patSet, envFun, dite_eq_left i.isLt]
   rw [hmap]
   exact congrArg (constructorValue (nameCode k)) (map_finRange_reverse η)
 

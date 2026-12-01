@@ -139,14 +139,14 @@ theorem materializeTermsLoop_cons_of
             (structuralTermHash node.symbol node.arity childHashes) } := by
   rw [materializeTermsLoop, symbolResolves]
   dsimp
-  rw [if_pos arityMatches]
+  rw [ite_eq_left arityMatches]
   rw [sliceResolves]
   dsimp
   rw [patternsResolve]
   dsimp
   rw [hashesResolve]
   dsimp
-  rw [if_pos hashMatches]
+  rw [ite_eq_left hashMatches]
 
 def materializeTerms? (profile : RuntimeProfile)
     (certificate : Certificate) : Option TermState :=
@@ -253,12 +253,12 @@ theorem materializeProofsLoop_cons_of
                 premiseIds.map (OpenDAGReference.node ∘ UInt32.toNat) }
           results := state.results.push expectedConclusion } := by
   rw [materializeProofsLoop]
-  rw [if_pos opcodeMatches]
+  rw [ite_eq_left opcodeMatches]
   rw [ruleResolves]
   dsimp
-  rw [if_pos fingerprintMatches]
-  rw [if_pos argumentCountMatches]
-  rw [if_pos premiseCountMatches]
+  rw [ite_eq_left fingerprintMatches]
+  rw [ite_eq_left argumentCountMatches]
+  rw [ite_eq_left premiseCountMatches]
   rw [argumentSliceResolves]
   dsimp
   rw [premiseSliceResolves]
@@ -271,8 +271,8 @@ theorem materializeProofsLoop_cons_of
   dsimp
   rw [ruleInstantiates]
   dsimp
-  rw [if_pos premisesMatch]
-  rw [if_pos conclusionMatches]
+  rw [ite_eq_left premisesMatch]
+  rw [ite_eq_left conclusionMatches]
 
 /-- Even when every physical reference and source-rule premise resolves, an
 explicit result that differs from the independently reconstructed conclusion
@@ -308,12 +308,12 @@ theorem materializeProofsLoop_conclusion_mismatch
     materializeProofsLoop definition profile terms arguments premiseReferences
         (proof :: proofs) state = none := by
   rw [materializeProofsLoop]
-  rw [if_pos opcodeMatches]
+  rw [ite_eq_left opcodeMatches]
   rw [ruleResolves]
   dsimp
-  rw [if_pos fingerprintMatches]
-  rw [if_pos argumentCountMatches]
-  rw [if_pos premiseCountMatches]
+  rw [ite_eq_left fingerprintMatches]
+  rw [ite_eq_left argumentCountMatches]
+  rw [ite_eq_left premiseCountMatches]
   rw [argumentSliceResolves]
   dsimp
   rw [premiseSliceResolves]
@@ -326,8 +326,8 @@ theorem materializeProofsLoop_conclusion_mismatch
   dsimp
   rw [ruleInstantiates]
   dsimp
-  rw [if_pos premisesMatch]
-  rw [if_neg conclusionMismatch]
+  rw [ite_eq_left premisesMatch]
+  rw [ite_eq_right conclusionMismatch]
 
 def materializeProofs? (definition : ValidatedCalculusLanguageDef)
     (profile : RuntimeProfile) (terms : Array Pattern)

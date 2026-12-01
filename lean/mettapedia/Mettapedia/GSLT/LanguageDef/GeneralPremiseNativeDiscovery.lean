@@ -87,7 +87,7 @@ theorem original_article_proposed (dynamic : DynamicProvider) (plan : Plan)
     article ∈ proposals dynamic plan bound type claim (2 * Encodable.encode article + 1) := by
   have odd : ¬ (2 * Encodable.encode article + 1) % 2 = 0 := by omega
   have divided : (2 * Encodable.encode article + 1) / 2 = Encodable.encode article := by omega
-  simp only [proposals, odd, if_false, divided, Encodable.decode₂_encode, Option.toList_some,
+  simp only [proposals, odd, ite_false, divided, Encodable.decode₂_encode, Option.toList_some,
     List.mem_singleton]
 
 def initial : State := FiniteCertificateSearch.Retained.initial

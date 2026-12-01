@@ -89,8 +89,8 @@ theorem restore_one_query (profile : Profile) (depth : Nat) (history : Store) (c
     · simp [HERawSnapshotRestore.restore,decoded,enough]
     · have same := congrArg (Option.map HERawSnapshotRestore.Outcome.ready)
         (coverage_guard_exact profile depth (restoration_query_checked caller rows))
-      simp only [HERawSnapshotRestore.restore,decoded,if_neg enough]
-      simpa only [if_neg enough,Option.map_none] using same
+      simp only [HERawSnapshotRestore.restore,decoded,ite_eq_right enough]
+      simpa only [ite_eq_right enough,Option.map_none] using same
 
 theorem completed_restore_survives_append (profile : Profile) (ordinary : GroundDecision) (history suffix : Store)
     (comparison moreComparison depth extra : Nat) (caller : Frame) (packet : Value) {word : List Result}

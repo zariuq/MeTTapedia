@@ -251,7 +251,7 @@ theorem edit_is_versioning (before later : Snapshot) :
     subst time
     change later.read key ≠ before.read key at changed
     change 0 < (if before.read key = later.read key then 0 else 1)
-    rw [if_neg changed.symm]
+    rw [ite_eq_right changed.symm]
     decide
 
 theorem unrelated_edit_earns_exact_stamp_and_reuse :

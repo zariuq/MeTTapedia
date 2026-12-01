@@ -118,7 +118,7 @@ theorem funded_search_discovers_reduction : possibilityResult other 40 = .decide
       (GeneralOccurrenceFrontier.run (request other) 40
         (GeneralOccurrenceFrontier.start (request other)))).any (fun _ => true) = true :=
     List.any_eq_true.mpr ⟨alpha, funded_target_persists 24, rfl⟩
-  simp only [modalReadout, found, if_true]
+  simp only [modalReadout, found, ite_true]
 
 theorem resumed_query_preserves_actual_state :
     generated.execute [] carrier other 40 =

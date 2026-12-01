@@ -72,7 +72,7 @@ private theorem frame_child_fill (constructor : (signature source Parallel).Cons
   by_cases same : other = position
   · subst other
     simp only [RawContext.fill, RawContext.insert, dite_true]
-  · simp only [RawContext.fill, RawContext.insert, dif_neg same]
+  · simp only [RawContext.fill, RawContext.insert, dite_eq_right same]
 
 theorem sourceChildContext_fill (head : SourceHead source Parallel) (arguments : Arguments head)
     (position : Fin (headArity head)) :

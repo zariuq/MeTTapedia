@@ -118,7 +118,7 @@ theorem search_isSome_succ (library : List (Candidate definition)) :
       refine ⟨candidate, member, ?_⟩
       unfold tryCandidate at tried ⊢
       by_cases concludes : candidate.conclusion = goal
-      · simp only [concludes, dif_pos, Option.isSome_map] at tried ⊢
+      · simp only [concludes, dite_eq_left, Option.isSome_map] at tried ⊢
         exact searchPremises_isSome_mono (search_isSome_succ library fuel) _ tried
       · simp [concludes] at tried
 
@@ -168,7 +168,7 @@ theorem search_complete (library : List (Candidate definition)) :
           simp only [search, List.findSome?_isSome_iff]
           refine ⟨candidate, member, ?_⟩
           unfold tryCandidate
-          simp only [sameConclusion, dif_pos, Option.isSome_map]
+          simp only [sameConclusion, dite_eq_left, Option.isSome_map]
           subst samePremises
           exact searchPremises_complete library children inside
 
@@ -227,7 +227,7 @@ theorem search_isSome_perm {library library' : List (Candidate definition)}
         intro candidate
         unfold tryCandidate
         by_cases concludes : candidate.conclusion = goal
-        · simp only [concludes, dif_pos, Option.isSome_map]
+        · simp only [concludes, dite_eq_left, Option.isSome_map]
           exact searchPremises_isSome_congr (search_isSome_perm permuted fuel) _
         · simp [concludes]
       constructor

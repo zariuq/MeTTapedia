@@ -355,7 +355,7 @@ theorem HOLReading.identityRaw_not_ofLegacy {ρ : HOLReading Tower.Head Base Con
     ops.symmetry (n := 0) τ (.const .anonymous) (.const `left) (.const .anonymous)) same
   have second := congrArg (fun ops : EqualityRaw Tower.Head Base =>
     ops.symmetry (n := 0) τ (.const .anonymous) (.const `right) (.const .anonymous)) same
-  simp only [PointedRaw.forget, identityRaw, identity, if_true, EqualityRaw.ofLegacy] at first second
+  simp only [PointedRaw.forget, identityRaw, identity, ite_true, EqualityRaw.ofLegacy] at first second
   rw [← second] at first
   simp only [Option.some.injEq, transport, Tm.app.injEq, Tm.const.injEq, and_true, true_and]
     at first

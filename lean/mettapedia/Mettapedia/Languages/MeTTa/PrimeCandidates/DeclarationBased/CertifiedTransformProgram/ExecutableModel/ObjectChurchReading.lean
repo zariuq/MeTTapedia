@@ -333,7 +333,7 @@ theorem valUpTo_stable {k : Nat} {tag : ObjConst} (hs : tag.stage ≤ k) :
   | base => rfl
   | succ j hkj ih =>
       show (if tag.stage ≤ j then valUpTo j tag else _) = _
-      rw [if_pos (Nat.le_trans hs hkj), ih]
+      rw [ite_eq_left (Nat.le_trans hs hkj), ih]
 
 /-! ## The fixed point -/
 
@@ -451,7 +451,7 @@ theorem objectChurchReading_const (c : DeclName) :
         rfl tag fun c' h => absurd (hs ▸ h) (Nat.not_lt_zero _)
   | k + 1 =>
       show (if tag.stage ≤ k then valUpTo k tag else stageValue (tagReading (valUpTo k)) tag) = _
-      rw [if_neg (by omega)]
+      rw [ite_eq_right (by omega)]
       exact stageValue_congr (Rd := tagReading (valUpTo k)) (Rd' := objectChurchReading) rfl tag
         fun c' h => agreeUpTo k (by omega) c' (by omega)
 
@@ -652,31 +652,31 @@ theorem objectRules_constantType_cases {c : DeclName} {T : Tower.Tm 0}
   | none =>
       rw [hcode] at h
       change (if true = true then allTypes c else none) = some T at h
-      rw [if_pos rfl] at h
+      rw [ite_eq_left rfl] at h
       exact .inr (.inr (List.mem_append_right _ (mem_of_lookup h)))
   | some T' =>
       rw [hcode] at h
       obtain rfl : T' = T := Option.some.inj h
       simp only [Impredicative.Codes.codeType] at hcode
       by_cases hp : c = programCodes.prop
-      · rw [if_pos hp] at hcode
+      · rw [ite_eq_left hp] at hcode
         obtain rfl := Option.some.inj hcode
         subst hp
         exact .inr (.inr (List.mem_append_left _ List.mem_cons_self))
-      rw [if_neg hp] at hcode
+      rw [ite_eq_right hp] at hcode
       by_cases hh : c = programCodes.holds
-      · rw [if_pos hh] at hcode
+      · rw [ite_eq_left hh] at hcode
         obtain rfl := Option.some.inj hcode
         subst hh
         exact .inr (.inr (List.mem_append_left _ (List.mem_cons_of_mem _ List.mem_cons_self)))
-      rw [if_neg hh] at hcode
+      rw [ite_eq_right hh] at hcode
       by_cases hi : c = programCodes.imp
-      · rw [if_pos hi] at hcode
+      · rw [ite_eq_left hi] at hcode
         obtain rfl := Option.some.inj hcode
         subst hi
         exact .inr (.inr (List.mem_append_left _
           (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ List.mem_cons_self))))
-      rw [if_neg hi] at hcode
+      rw [ite_eq_right hi] at hcode
       cases hq : programCodes.quantifiers c with
       | some A =>
           rw [hq] at hcode
@@ -692,7 +692,7 @@ theorem objectRules_constantType_cases {c : DeclName} {T : Tower.Tm 0}
           rw [hq] at hcode
           change ((if true = true then (SetProfile.eqInstance? c).map typeTerm else none).map
             programCodes.eqType) = some T' at hcode
-          rw [if_pos rfl] at hcode
+          rw [ite_eq_left rfl] at hcode
           cases heq : SetProfile.eqInstance? c with
           | none => rw [heq] at hcode; cases hcode
           | some type =>

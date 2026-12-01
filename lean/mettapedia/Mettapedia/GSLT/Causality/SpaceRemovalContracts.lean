@@ -214,7 +214,7 @@ theorem removeOne_bind_removeOne {M N P : Multiset R} {a b : R} (first : removeO
   obtain ⟨_, rfl⟩ := (removeOne_eq_some_iff _ _ _).mp second
   have pair : ({a, b} : Multiset R) = a ::ₘ b ::ₘ 0 := rfl
   unfold removeBag
-  rw [if_pos (by rw [pair]; exact Multiset.cons_le_cons a (Multiset.cons_le_cons b (Multiset.zero_le P)))]
+  rw [ite_eq_left (by rw [pair]; exact Multiset.cons_le_cons a (Multiset.cons_le_cons b (Multiset.zero_le P)))]
   rw [pair, Multiset.sub_cons, Multiset.erase_cons_head, Multiset.sub_cons, Multiset.erase_cons_head,
     tsub_zero]
 
@@ -227,7 +227,7 @@ theorem sequential_removal_not_atomic {a b : R} (different : a ≠ b) :
   refine ⟨?_, by simp [removeOne], ?_⟩
   · simp [removeOne]
   · unfold removeBag
-    rw [if_neg]
+    rw [ite_eq_right]
     intro le
     have count := Multiset.count_le_of_le b le
     simp [different.symm] at count

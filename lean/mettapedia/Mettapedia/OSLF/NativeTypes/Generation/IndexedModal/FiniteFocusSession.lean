@@ -109,7 +109,7 @@ theorem proved (session : Session parameters focus certificate) (read : session.
   have accepted : session.state.accepted = true := by
     cases value : session.state.accepted <;> simp_all [verdict, readout]
   have empty : session.state.pending = [] := by
-    simp only [verdict, readout, accepted, Bool.not_true, Bool.false_eq_true, if_false] at read
+    simp only [verdict, readout, accepted, Bool.not_true, Bool.false_eq_true, ite_false] at read
     split at read
     · rename_i empty
       exact List.isEmpty_iff.mp empty
@@ -127,7 +127,7 @@ theorem rejected (session : Session parameters focus certificate) (read : sessio
     cases value : session.state.accepted with
     | false => rfl
     | true =>
-        simp only [verdict, readout, value, Bool.not_true, Bool.false_eq_true, if_false] at read
+        simp only [verdict, readout, value, Bool.not_true, Bool.false_eq_true, ite_false] at read
         split at read <;> cases read
   have earned : residual parameters focus certificate session.state = check parameters focus certificate := by
     rw [session.replay, residual_run]
@@ -162,7 +162,7 @@ theorem check_decided (fuel : Nat) (enough : (requests parameters).length ≤ fu
   have accepted : session.state.accepted = check parameters focus certificate := by
     simpa only [residual, empty, List.all_nil, Bool.and_true] using earned
   change readout session.state = _
-  simp only [readout, accepted, empty, List.isEmpty_nil, if_true]
+  simp only [readout, accepted, empty, List.isEmpty_nil, ite_true]
   cases check parameters focus certificate <;> rfl
 
 end Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.FiniteFocusChecking

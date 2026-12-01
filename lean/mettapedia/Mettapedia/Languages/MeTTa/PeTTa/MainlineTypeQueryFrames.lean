@@ -63,9 +63,9 @@ def Frame.activate (frame : Frame) (fact : Annotation) : Annotation × Frame :=
   (⟨fact.occurrence, shift fact.subject, shift fact.type⟩, {frame with nextName := frame.nextName + span})
 
 theorem entry_names_are_reserved (live : List TypeTerm) (subject wanted term : TypeTerm) {name : Nat}
-    (given : term ∈ subject :: wanted :: live) (present : name ∈ term.freeVars) :
+    («given» : term ∈ subject :: wanted :: live) (present : name ∈ term.freeVars) :
     name < (Frame.start live subject wanted).nextName :=
-  FiniteNameFloor.below (σ := signature) (coordinate := id) given present
+  FiniteNameFloor.below (σ := signature) (coordinate := id) «given» present
 
 theorem activated_field_names_are_private (frame : Frame) (fact : Annotation) (field : TypeTerm) (name : Nat)
     (belongs : field ∈ [fact.subject, fact.type])

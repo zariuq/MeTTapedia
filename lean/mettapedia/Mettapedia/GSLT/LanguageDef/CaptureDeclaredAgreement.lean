@@ -396,12 +396,12 @@ theorem weakeningRest_of_declared
         arguments? rule spec name .right path = some (captureSpine (sorts name).length bound.length)) →
       ScopedRestHasType (weakeningContext sorts (instanceContext rule)) bound kind elementType rest
   | none, _, _ => trivial
-  | some name, @DeclaredRestHasType.some _ _ _ _ _ _ _ deps args declaredSort found given typed, spines => by
+  | some name, @DeclaredRestHasType.some _ _ _ _ _ _ _ deps args declaredSort found «given» typed, spines => by
       have isDeclared := declared_of_instanceContext declaredSort
       rw [dependencies _ isDeclared] at found
       cases found
-      rw [spines name rfl isDeclared] at given
-      cases given
+      rw [spines name rfl isDeclared] at «given»
+      cases «given»
       exact weakeningContext_of_suffix (suffix_of_argumentsTyped_captureSpine typed) declaredSort
 
 mutual
@@ -505,13 +505,13 @@ theorem weakening_of_declaredHasType
             some (captureSpine (sorts entry.occurrence.name).length entry.depth)) →
       ScopedHasType language (weakeningContext sorts (instanceContext rule)) bound pattern type
   | _, _, _, _, .bvar lookup, _ => .bvar lookup
-  | path, bound, _, _, @DeclaredHasType.fvar _ _ _ _ _ name _ deps args declaredSort found given typed, spines => by
+  | path, bound, _, _, @DeclaredHasType.fvar _ _ _ _ _ name _ deps args declaredSort found «given» typed, spines => by
       have isDeclared := declared_of_instanceContext declaredSort
       rw [dependencies _ isDeclared] at found
       cases found
       rw [show arguments? rule spec name .right path = some (captureSpine (sorts name).length bound.length) from
-        spines _ (List.mem_singleton_self _) isDeclared] at given
-      cases given
+        spines _ (List.mem_singleton_self _) isDeclared] at «given»
+      cases «given»
       exact .fvar (weakeningContext_of_suffix (suffix_of_argumentsTyped_captureSpine typed) declaredSort)
   | _, _, _, _, .constructor member notBare arguments, spines =>
       .constructor member notBare (weakeningArguments_of_declared dependencies arguments

@@ -294,15 +294,15 @@ theorem length_filter_le_of_imp {α : Type} {first second : α → Bool} :
   | value :: values, rise => by
     have rest := length_filter_le_of_imp (values := values) fun other inside => rise other (List.mem_cons_of_mem _ inside)
     by_cases firstHolds : first value = true
-    · simp only [List.filter_cons, firstHolds, rise value List.mem_cons_self firstHolds, if_true, List.length_cons]
+    · simp only [List.filter_cons, firstHolds, rise value List.mem_cons_self firstHolds, ite_true, List.length_cons]
       omega
     · simp only [Bool.not_eq_true] at firstHolds
-      simp only [List.filter_cons, firstHolds, Bool.false_eq_true, if_false]
+      simp only [List.filter_cons, firstHolds, Bool.false_eq_true, ite_false]
       by_cases secondHolds : second value = true
-      · simp only [secondHolds, if_true, List.length_cons]
+      · simp only [secondHolds, ite_true, List.length_cons]
         omega
       · simp only [Bool.not_eq_true] at secondHolds
-        simp only [secondHolds, Bool.false_eq_true, if_false]
+        simp only [secondHolds, Bool.false_eq_true, ite_false]
         exact rest
 
 /-- A strict rise at some element makes a filter longer. -/
@@ -316,20 +316,20 @@ theorem length_filter_lt {α : Type} {first second : α → Bool} :
       fun other inside => rise other (List.mem_cons_of_mem _ inside)
     rcases List.mem_cons.mp member with rfl | inRest
     · have restLe := length_filter_le_of_imp restRise
-      simp only [List.filter_cons, low, high, if_true, Bool.false_eq_true, if_false, List.length_cons]
+      simp only [List.filter_cons, low, high, ite_true, Bool.false_eq_true, ite_false, List.length_cons]
       omega
     · have restLt := length_filter_lt restRise ⟨witness, inRest, low, high⟩
       by_cases firstHolds : first value = true
-      · simp only [List.filter_cons, firstHolds, rise value List.mem_cons_self firstHolds, if_true,
+      · simp only [List.filter_cons, firstHolds, rise value List.mem_cons_self firstHolds, ite_true,
           List.length_cons]
         omega
       · simp only [Bool.not_eq_true] at firstHolds
-        simp only [List.filter_cons, firstHolds, Bool.false_eq_true, if_false]
+        simp only [List.filter_cons, firstHolds, Bool.false_eq_true, ite_false]
         by_cases secondHolds : second value = true
-        · simp only [secondHolds, if_true, List.length_cons]
+        · simp only [secondHolds, ite_true, List.length_cons]
           omega
         · simp only [Bool.not_eq_true] at secondHolds
-          simp only [secondHolds, Bool.false_eq_true, if_false]
+          simp only [secondHolds, Bool.false_eq_true, ite_false]
           exact restLt
 
 /-- **A chain that rises pointwise stops rising within the number of points.** -/
@@ -586,11 +586,11 @@ theorem eliminate_spec : ∀ (formula : Formula 0) {result : Formula 0}, elimina
 theorem eliminate_isSome : ∀ (formula : Formula 0), crossing formula = true → (eliminate formula).isSome = true
   | .mu body, fragment => by
     simp only [crossing, crossingAt] at fragment
-    simp only [eliminate, eliminateAt, fragment, if_true, Option.isSome_map]
+    simp only [eliminate, eliminateAt, fragment, ite_true, Option.isSome_map]
     exact stableIndex_isSome_bot fragment
   | .nu body, fragment => by
     simp only [crossing, crossingAt] at fragment
-    simp only [eliminate, eliminateAt, fragment, if_true, Option.isSome_map]
+    simp only [eliminate, eliminateAt, fragment, ite_true, Option.isSome_map]
     exact stableIndex_isSome_top fragment
   | .top, _ | .bot, _ | .empty _, _ | .nonEmpty _, _ | .is _, _ | .isNot _, _ => by simp [eliminate, eliminateAt]
   | .and left right, fragment | .or left right, fragment | .split _ left right, fragment

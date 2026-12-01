@@ -65,7 +65,6 @@ private theorem keep_first : live ⊆ first.used := fun _ member => member
 private theorem keep_second : live.map p ⊆ second.used := by
   have shape : live.map p = second.used := by cbv
   rw [shape]
-  exact fun _ member => member
 
 private theorem views : RelatedViews view view :=
   ⟨rfl,rfl,related_reader own,fun names keeping => .cons (related_reader imported names keeping) .nil⟩

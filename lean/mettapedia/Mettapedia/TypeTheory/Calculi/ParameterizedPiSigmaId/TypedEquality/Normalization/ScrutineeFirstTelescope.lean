@@ -52,7 +52,7 @@ theorem rotate_succ (s : Nat) :
       rw [swap01_succ_succ]
       show (rotate s k.succ).val + 1 = (rotate (s + 1) k.succ.succ).val
       simp only [rotate, Fin.val_succ]
-      rw [dif_neg (by omega), dif_neg (by omega)]
+      rw [dite_eq_right (by omega), dite_eq_right (by omega)]
       dsimp only
       omega
 
@@ -116,7 +116,7 @@ theorem liftRenN_rotate_val (s : Nat) :
       rw [teleMove_val]
       rcases Fin.eq_zero_or_eq_succ i with rfl | ⟨j, rfl⟩
       · show (0 : Nat) = _
-        rw [if_pos (by simp)]
+        rw [ite_eq_left (by simp)]
         rfl
       · show (liftRenN (rotate s) d j).val + 1 = _
         rw [liftRenN_rotate_val s d j, teleMove_val]

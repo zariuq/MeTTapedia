@@ -168,7 +168,7 @@ theorem objectSchemas_template {R' : Rules Tower.Head} {P : ChurchRules R'}
           exact ⟨(fun _ h => nomatch h), ((all_templateTyped type).mono sub).templateTypedEq⟩
     · change (if true = true then (SetProfile.eqInstance? e).map typeTerm else none) = some A
         at carrier
-      rw [if_pos rfl] at carrier
+      rw [ite_eq_left rfl] at carrier
       cases found : SetProfile.eqInstance? e with
       | none => rw [found] at carrier; cases carrier
       | some type =>

@@ -87,7 +87,7 @@ theorem morkCompactKey_expression_symbol_prefix
       key = (tail.length + 1) :: compactSymbolBytes head ++ suffix := by
   unfold morkCompactKey? at keyExact
   simp only [morkCompactEncodeAtom] at keyExact
-  rw [if_pos (by simpa using arityBound)] at keyExact
+  rw [ite_eq_left (by simpa using arityBound)] at keyExact
   simp only [morkCompactEncodeAtom.encodeList] at keyExact
   rw [morkCompactEncodeAtom_symbol_exact [] head headPositive headBound]
     at keyExact

@@ -151,7 +151,7 @@ theorem transition_iff (profile : Profile) (scope : ProgrammableSpaceMM2.Scope) 
       (grant : ℕ), stepAt profile checkpoint grant ∈ successorsUpTo profile scope bound (checkpoint.before, .matching checkpoint) := by
     intro selected grant
     dsimp only [successorsUpTo]
-    rw [if_pos (⟨rfl, (selected_iff scope checkpoint).mpr selected⟩ :
+    rw [ite_eq_left (⟨rfl, (selected_iff scope checkpoint).mpr selected⟩ :
       checkpoint.before = checkpoint.before ∧ _)]
     simp only [List.mem_map, List.mem_range]
     rcases Nat.lt_or_ge grant (bound + 1) with below | above

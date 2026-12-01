@@ -196,7 +196,7 @@ theorem mem_applyRuleWithOracle_iff {Evidence : Type}
   | none => simp [applyRuleWithOracle, hspec]
   | some spec =>
       by_cases hvalid : admittedFor rule spec = true
-      · simp only [applyRuleWithOracle, hspec, hvalid, if_true,
+      · simp only [applyRuleWithOracle, hspec, hvalid, ite_true,
           List.mem_flatMap, List.mem_filterMap]
         constructor
         · rintro ⟨captured, hcaptured, pair, hpair, hresult⟩

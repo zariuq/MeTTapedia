@@ -144,19 +144,19 @@ private theorem leaves_represented (declaration : ReflectivePresentationDecl) {p
           simp only [parallelLeaves, List.mem_singleton] at membership; subst membership; exact represented
       | none =>
           by_cases parallel : kind = declaration.parallelCollection
-          · simp only [parallelLeaves, parallel, if_true, parallelLeavesList_eq_flatMap,
+          · simp only [parallelLeaves, parallel, ite_true, parallelLeavesList_eq_flatMap,
               List.mem_flatMap] at membership
             obtain ⟨element, elementMember, membership⟩ := membership
             exact ih element elementMember
               ((represented_collection_iff _ _).mp represented element elementMember) membership
-          · simp only [parallelLeaves, parallel, if_false, List.mem_singleton] at membership
+          · simp only [parallelLeaves, parallel, ite_false, List.mem_singleton] at membership
             subst membership; exact represented
   | happly constructor arguments ih =>
       cases arguments with
       | nil =>
           by_cases unit : constructor = declaration.parallelUnitConstructor
           · simp [parallelLeaves, unit] at membership
-          · simp only [parallelLeaves, unit, if_false, List.mem_singleton] at membership
+          · simp only [parallelLeaves, unit, ite_false, List.mem_singleton] at membership
             subst membership; exact represented
       | cons argument arguments =>
           simp only [parallelLeaves, List.mem_singleton] at membership; subst membership; exact represented

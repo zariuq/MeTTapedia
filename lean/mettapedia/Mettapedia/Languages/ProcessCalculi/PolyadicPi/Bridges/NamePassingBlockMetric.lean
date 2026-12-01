@@ -97,8 +97,8 @@ private theorem values_agree {Γ Δ : Ctx sig} (environment : Ren sig Γ Δ)
     sourceObserver, System.ofObserved]
   have observed := NamePassingValueNative.compiled_value_iff source environment result
   by_cases returned : (NamePassingValueNative.sourcePredicate Γ).1 source
-  · simp only [returned, observed.mp returned, if_true]
-  · simp only [returned, mt observed.mpr returned, if_false]
+  · simp only [returned, observed.mp returned, ite_true]
+  · simp only [returned, mt observed.mpr returned, ite_false]
 
 theorem logicalDistance_eq {Γ Δ : Ctx sig} (environment : Ren sig Γ Δ)
     (faithful : Function.Injective (environment .nm)) (result : Var Δ .nm)

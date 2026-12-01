@@ -34,10 +34,10 @@ theorem matchArgument_values {domain : Value → Prop} {before after : Environme
       · exact prior pair member
     | some previous =>
       by_cases equal : previous = value
-      · simp only [found,if_pos equal] at matched
+      · simp only [found,ite_eq_left equal] at matched
         cases Option.some.inj matched
         exact prior
-      · simp only [found,if_neg equal] at matched
+      · simp only [found,ite_eq_right equal] at matched
         cases matched
 
 theorem matchArguments_values {domain : Value → Prop} {before after : Environment}
@@ -97,7 +97,7 @@ theorem source_join_witness (policy : Comparisons.Policy) (ordinal : Nat) (claus
       emitted.key = wanted.key ∧ emitted.conclusion = wanted.conclusion := by
   obtain ⟨emitted,member,key,conclusion⟩ := produce_complete policy ordinal clause known wanted authorized
   unfold produce at member
-  rw [if_pos ((Clause.checkRangeRestriction_iff clause).mpr authorized.1)] at member
+  rw [ite_eq_left ((Clause.checkRangeRestriction_iff clause).mpr authorized.1)] at member
   obtain ⟨row,joined,formed⟩ := List.mem_filterMap.mp member
   exact ⟨row,joined,emitted,formed,key,conclusion⟩
 

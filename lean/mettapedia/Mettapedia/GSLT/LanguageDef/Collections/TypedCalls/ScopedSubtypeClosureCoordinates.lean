@@ -57,7 +57,7 @@ theorem discoveries_coordinates (world : ExternalView) (sourceRows : List Atom)
         fun pair member => frontierSafe pair (List.mem_cons_of_mem _ member)
       by_cases error : entry.error = true
       · simpa only [ScopedSubtypeReads.discoveries, renameFrontier, List.map_cons,
-          renameEntry, error, if_true] using
+          renameEntry, error, ite_true] using
           ih previous live before beforeCovered restCovered restSafe first second firstProtected secondProtected
       · let firstQuery := ScopedSubtypeReads.query world sourceRows base entry.type_ first
         let secondQuery := ScopedSubtypeReads.query world sourceRows base (renameAtom previous entry.type_) second
@@ -80,7 +80,7 @@ theorem discoveries_coordinates (world : ExternalView) (sourceRows : List Atom)
         rw [beforeSame, restSame] at later
         have combined := append_related previous middle live firstAdded secondAdded _ _ agrees carried later
         simpa only [ScopedSubtypeReads.discoveries, renameFrontier, List.map_cons, renameEntry,
-          error, Bool.false_eq_true, if_false, firstAdded, secondAdded, firstQuery, secondQuery, attachParent] using combined
+          error, Bool.false_eq_true, ite_false, firstAdded, secondAdded, firstQuery, secondQuery, attachParent] using combined
 
 theorem zipIdx_rename (names : Equiv.Perm String) (entries : List Entry) : ∀ offset,
     (entries.map (renameEntry names)).zipIdx offset = renameFrontier names (entries.zipIdx offset) := by
@@ -171,7 +171,7 @@ theorem run_coordinates (world : ExternalView) (sourceRows : List Atom)
           (if secondFound.1.isEmpty then none else some secondNext, secondFound.2) := rfl
       simp only [ScopedSubtypeReads.run, firstRound, secondRound, sameEmpty]
       by_cases empty : firstFound.1.isEmpty = true
-      · simp only [empty, if_true]
+      · simp only [empty, ite_true]
         refine ⟨middle, agrees, ?_, ?_, ?_⟩
         · change Outcome.complete (renameState previous before) = Outcome.complete (renameState middle before)
           rw [sameBefore]
@@ -197,7 +197,7 @@ theorem run_coordinates (world : ExternalView) (sourceRows : List Atom)
         rw [nextSame]
         have nextSafe : SubtypeClosureRounds.Safe firstNext := by
           apply ScopedSubtypeReadSafety.round_safe world sourceRows safe base alpha before firstNext beforeSafe first
-          rw [firstRound, if_neg empty]
+          rw [firstRound, ite_eq_right empty]
         have nextCovered : entryNames firstNext.known ⊆ live ++ entryNames firstFound.1 := by
           simp only [firstNext, variables_append]
           intro name member

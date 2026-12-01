@@ -308,7 +308,7 @@ noncomputable def extendMap (f : Elements S.carrier → Elements S.carrier) (x :
 
 theorem extendMap_of_mem (f : Elements S.carrier → Elements S.carrier) {x : ZFSet.{u}}
     (hx : x ∈ S.carrier) : S.extendMap f x = (f ⟨x, hx⟩).1 := by
-  simp only [extendMap, dif_pos hx]
+  simp only [extendMap, dite_eq_left hx]
 
 /-- The six set operations, restricted to the members of the stage. -/
 noncomputable def denoteSymbol :

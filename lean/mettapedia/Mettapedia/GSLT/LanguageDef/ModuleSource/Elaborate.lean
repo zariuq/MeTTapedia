@@ -193,7 +193,7 @@ instance : Repr Error where
   reprPrec
     | .unknownName name, _ => s!"unknown name {name}"
     | .unknownTheory path, _ => s!"unknown theory {".".intercalate path}"
-    | .arity theory expected given, _ => s!"{theory} takes {expected} arguments, given {given}"
+    | .arity theory expected «given», _ => s!"{theory} takes {expected} arguments, given {«given»}"
     | .notInstance theory param expected, _ => s!"{theory}: argument {param} is not an instance of {expected}"
     | .collision (some (left, right)), _ =>
         s!"join collision: {repr left.label} from instance {left.origin.inst} ({left.origin.name}) " ++
@@ -1179,12 +1179,16 @@ equation carrying the declaration its binder names give, in canonical form (`Cor
 none when that is the capture convention, which a row without a declaration is read by, the declaration the core reads
 otherwise. -/
 def elaborateValue (name : String) (value : Value) : Except Error LogicExtension.layer.Total :=
-  (inferSorts (represent name value)).map fun total =>
-    ⟨Mettapedia.OSLF.MeTTaIL.CoreReduction.withReadDeclarations total.1, total.2.1,
-      (LogicExtension.LogicProgram.admissibleFor_congr total.2.1
-        (first := Mettapedia.OSLF.MeTTaIL.CoreReduction.withReadDeclarations total.1) (second := total.1) rfl
-        (by simp [Mettapedia.OSLF.MeTTaIL.CoreReduction.withReadDeclarations, Function.comp_def])
-        (by simp [Mettapedia.OSLF.MeTTaIL.CoreReduction.withReadDeclarations, Function.comp_def])).trans total.2.2⟩
+  (inferSorts (represent name value)).map fun (total : LogicExtension.layer.Total) =>
+    let restored := Mettapedia.OSLF.MeTTaIL.CoreReduction.withReadDeclarations total.1
+    let program : LogicExtension.LogicProgram := total.2.1
+    have preserved : program.AdmissibleFor restored = program.AdmissibleFor total.1 :=
+      LogicExtension.LogicProgram.admissibleFor_congr program (first := restored) (second := total.1) rfl
+        (by simp only [restored, Mettapedia.OSLF.MeTTaIL.CoreReduction.withReadDeclarations,
+          List.map_map, Function.comp_def])
+        (by simp only [restored, Mettapedia.OSLF.MeTTaIL.CoreReduction.withReadDeclarations,
+          List.map_map, Function.comp_def])
+    ⟨restored, program, preserved.trans total.2.2⟩
 
 /-- **A module's `LanguageDef` with its logic layer**: its entry theory, elaborated (`elaborateValue`), and the
 signatures inferred for the relations its premises query, declared by the layer. -/

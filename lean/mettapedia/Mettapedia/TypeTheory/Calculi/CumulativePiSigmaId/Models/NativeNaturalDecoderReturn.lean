@@ -47,7 +47,7 @@ theorem original_names_fixed (enabled : ComputationProfiles.Selection)
     subst name
     rw [fresh_holds] at declared
     cases declared
-  simp only [interpret, RigidExtension.inst, if_neg notProp, if_neg notHolds]
+  simp only [interpret, RigidExtension.inst, ite_eq_right notProp, ite_eq_right notHolds]
 
 def declarationTypeFixedCheck : Bool :=
   originalDeclarations.all fun declaration =>

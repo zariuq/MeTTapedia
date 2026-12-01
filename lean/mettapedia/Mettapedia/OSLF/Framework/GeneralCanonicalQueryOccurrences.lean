@@ -271,9 +271,9 @@ private theorem zipIdx_filterMap_flatMap (initial : Bindings) (relation : String
   | [], _ => rfl
   | row :: rows, position => by
     by_cases same : row.relation = relation
-    · simp only [List.filterMap_cons, same, if_true, List.zipIdx_cons, List.flatMap_cons, rowEvents]
+    · simp only [List.filterMap_cons, same, ite_true, List.zipIdx_cons, List.flatMap_cons, rowEvents]
       rw [zipIdx_filterMap_flatMap initial relation arguments rows (position + 1)]
-    · simp only [List.filterMap_cons, same, if_false, rowEvents]
+    · simp only [List.filterMap_cons, same, ite_false, rowEvents]
       exact zipIdx_filterMap_flatMap initial relation arguments rows position
 
 /-- **The canonical events of a provided relation are its rows' events, in row
@@ -743,7 +743,7 @@ theorem row_occurrences
         (List.getElem?_eq_some_iff.mp selected).1
     have sameRow : row' = row := Option.some.inj (rowFound.symm.trans selected)
     subst sameRow
-    rw [dif_pos checked]
+    rw [dite_eq_left checked]
     have short := GeneralPremise.Query.eventual_arguments_length_le_one (environment language provider)
       (queryRequest index position rule bound relation arguments assignment)
       (GeneralPremise.Query.rowArguments ⟨signature, signatureFound, cursor⟩ row' selected checked) shapes
@@ -793,17 +793,17 @@ theorem rows_occurrences
     rw [GeneralPremise.Query.eventual_rows_some _ _ _ rowFound, List.drop_eq_getElem_cons within, head]
     simp only [rowEvents]
     by_cases same : row.relation = relation
-    · rw [if_pos same]
-      rw [if_pos same] at next
+    · rw [ite_eq_left same]
+      rw [ite_eq_left same] at next
       exact List.rel_append (row_occurrences profile declared here signatureFound inputsAvailable schemasChecked
         state rowFound same) next
-    · rw [if_neg same]
-      rw [if_neg same, Nat.add_zero] at next
+    · rw [ite_eq_right same]
+      rw [ite_eq_right same, Nat.add_zero] at next
       obtain ⟨_, signatureRelation, _, _⟩ := GeneralPremise.signature?_readout _ _ _ _ signatureFound
       have unchecked : ¬ GeneralPremise.checkRow (environment language provider).language
           (environment language provider).free bound signature row = true := by
         simp [GeneralPremise.checkRow, signatureRelation, same]
-      rw [dif_neg unchecked, List.nil_append]
+      rw [dite_eq_right unchecked, List.nil_append]
       exact next
 termination_by provider.rows.length - cursor
 decreasing_by omega
@@ -1465,12 +1465,12 @@ theorem freshness_occurrences {position : Nat} {condition : FreshnessCondition}
       cases found
       by_cases fresh : Substitution.isFresh atom subject = true
       · have checked : Substitution.checkFreshness ⟨atom, subject⟩ = true := fresh
-        rw [dif_pos fresh]
+        rw [dite_eq_left fresh]
         simp only [checked, ↓reduceIte]
         exact .cons state .nil
       · have unchecked : Substitution.checkFreshness ⟨atom, subject⟩ = false :=
           Bool.eq_false_iff.mpr fresh
-        rw [dif_neg fresh]
+        rw [dite_eq_right fresh]
         simp only [unchecked, Bool.false_eq_true, ↓reduceIte]
         exact .nil
 
@@ -1991,7 +1991,7 @@ theorem rootFinish_targets {type : TypeExpr} {source : Pattern}
     next missing => cases missing.symm.trans reductRead
     next target converted =>
       cases converted.symm.trans reductRead
-      rw [dif_pos (checkOpenPatternWellSorted_complete targetTyped)]
+      rw [dite_eq_left (checkOpenPatternWellSorted_complete targetTyped)]
       simp [GeneralPremise.Execution.Result.target, reductSame]
 
 
@@ -2037,7 +2037,7 @@ theorem rootFinish_recorded {type : TypeExpr} {source : Pattern}
         have same : target = applyBindings run.bindings rule.right := by
           simpa only [List.map_singleton, GeneralPremise.Execution.Result.target,
             List.singleton_inj] using targets
-        rw [dif_pos checked]
+        rw [dite_eq_left checked]
         exact .cons ⟨rfl, capturedAgreement, completedAgreement, history, same, same⟩ .nil
       next unchecked => simp at targets
 
@@ -2075,12 +2075,12 @@ theorem root_recorded_occurrences_of_match_readouts {type : TypeExpr} {source : 
     next spec specified =>
       obtain rfl : spec = GeneralRuleBindingInference.inferredSpec rule :=
         Option.some.inj (specified.symm.trans row.specified)
-      rw [dif_pos row.admitted, dif_pos (checkOpenPatternWellSorted_complete sourceTyped)]
+      rw [dite_eq_left row.admitted, dite_eq_left (checkOpenPatternWellSorted_complete sourceTyped)]
       simp only [recordedRootRuns, List.map_flatMap]
       apply forall₂_flatMap matchReadouts
       rintro answer initial ⟨state, captureAgreement, typed, leftSource⟩
       have typedRight := rightTyped initial leftSource
-      rw [dif_pos typed, List.map_flatMap]
+      rw [dite_eq_left typed, List.map_flatMap]
       conv_rhs => rw [List.map_eq_flatMap]
       apply forall₂_flatMap
         (premises_recorded_occurrences profile declared rule.premises 0
@@ -2186,7 +2186,7 @@ theorem root_targets {type : TypeExpr} {source : Pattern}
     next spec specified =>
       obtain rfl : spec = GeneralRuleBindingInference.inferredSpec rule :=
         Option.some.inj (specified.symm.trans row.specified)
-      rw [dif_pos row.admitted, dif_pos (checkOpenPatternWellSorted_complete sourceTyped)]
+      rw [dite_eq_left row.admitted, dite_eq_left (checkOpenPatternWellSorted_complete sourceTyped)]
       simp only [applyRuleUsing, matchPatternForRule, matchPatternForRule_eq_syntactic_of_no_presentations
         (rfl : Mettapedia.OSLF.MeTTaIL.Reflection.ReflectionProfile.empty.presentations = []), leftCore,
         premisesCore, applyBindingsForRule, applyBindingsForRuleUsing_empty_eq_applyBindings _ _ aligned,
@@ -2200,7 +2200,7 @@ theorem root_targets {type : TypeExpr} {source : Pattern}
         simp only [applyBindings] at sourceHas
         exact apply_types_agree profile.firstOrder.valid leftTyped sourceHas
       subst sameType
-      rw [dif_pos typed, List.map_flatMap, List.map_eq_flatMap]
+      rw [dite_eq_left typed, List.map_flatMap, List.map_eq_flatMap]
       apply flatMap_eq_of_forall₂ (premises_occurrences profile declared recursiveStep rule.premises 0
         (fun offset premise selected => by simpa using selected) supported state)
       intro result final related
@@ -2329,7 +2329,7 @@ theorem completedReceipts_root_readouts {bound : List TypeExpr} {type : TypeExpr
         ⟨entry.2, entry.1, GeneralTypedSites.SiteData.here bound type source⟩ := by
     simp only [GeneralRuleJobs.jobs]
     rw [show (rootPlan language provider).permissions.sites = .rootOnly from rfl, GeneralTypedSites.generate_rootOnly,
-      if_pos ⟨sourceTyped.2.2.1, checked⟩, List.map_eq_flatMap]
+      ite_eq_left ⟨sourceTyped.2.2.1, checked⟩, List.map_eq_flatMap]
     rfl
   have sites : ∀ job ∈ GeneralRuleJobs.jobs (rootPlan language provider) bound type source,
       job.site = .here bound type source := by
@@ -2391,7 +2391,7 @@ theorem completedReceipts_targets {bound : List TypeExpr} {type : TypeExpr} {sou
         ⟨entry.2, entry.1, SiteData.here bound type source⟩ := by
     simp only [GeneralRuleJobs.jobs]
     rw [show (rootPlan language provider).permissions.sites = .rootOnly from rfl, generate_rootOnly,
-      if_pos ⟨sourceTyped.2.2.1, checked⟩, List.map_eq_flatMap]
+      ite_eq_left ⟨sourceTyped.2.2.1, checked⟩, List.map_eq_flatMap]
     rfl
   have sites : ∀ job ∈ GeneralRuleJobs.jobs (rootPlan language provider) bound type source,
       job.site = .here bound type source := by

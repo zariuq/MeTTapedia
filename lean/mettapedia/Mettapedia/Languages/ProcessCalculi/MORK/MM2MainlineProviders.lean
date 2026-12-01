@@ -105,7 +105,7 @@ theorem eagerWrites_of_all_eager (input : InputSpec) (rows : List Subst) :
   | [], _, _ => rfl
   | sink :: rest, space, all => by
       have head : writesEagerly sink = true := all sink (by simp)
-      simp only [eagerWrites, List.foldl_cons, head, if_true]
+      simp only [eagerWrites, List.foldl_cons, head, ite_true]
       show eagerWrites input rows _ rest = _
       rw [eagerWrites_of_all_eager input rows rest _ (fun other member => all other (by simp [member]))]
       rfl
@@ -721,7 +721,7 @@ theorem mem_atomFreeVars_applySubst_single (name : String) (value : Atom) (w : S
         right
         simpa [applySubst, lookup_single] using member
       · left
-        simp only [applySubst, lookup_single, same, if_false, Option.getD_none, atomFreeVars,
+        simp only [applySubst, lookup_single, same, ite_false, Option.getD_none, atomFreeVars,
           List.mem_singleton] at member
         subst member
         exact ⟨by simp [atomFreeVars], fun equal => same equal.symm⟩
@@ -820,9 +820,9 @@ theorem solveWithin_ne_exhausted (eliminate : Equations → Subst → Unificatio
           exact mem_equationsVars.2 ⟨equation, List.mem_cons_of_mem _ equationMember, occurs⟩))
           bounded
       by_cases same : left = right
-      · simp only [solveWithin, same, if_true]
+      · simp only [solveWithin, same, ite_true]
         exact solveWithin_ne_exhausted eliminate bound good fuel rest θ (by omega) restVars
-      · simp only [solveWithin, same, if_false]
+      · simp only [solveWithin, same, ite_false]
         cases left with
         | var name =>
             simp only
@@ -991,9 +991,9 @@ theorem solveWithin_ground (eliminate : Equations → Subst → Unification) :
       have rightPos := atomSize_pos right
       simp only [equationsSize] at small
       by_cases same : left = right
-      · simp only [solveWithin, same, if_true, List.all_cons, decide_true, Bool.true_and]
+      · simp only [solveWithin, same, ite_true, List.all_cons, decide_true, Bool.true_and]
         exact solveWithin_ground eliminate fuel rest θ restGround (by omega)
-      · simp only [solveWithin, same, if_false, List.all_cons, decide_false, Bool.false_and,
+      · simp only [solveWithin, same, ite_false, List.all_cons, decide_false, Bool.false_and,
           Bool.false_eq_true]
         cases left with
         | var _ => simp [isGroundAtom] at leftGround
@@ -1070,7 +1070,7 @@ theorem unifyOption_var_ground (θ : Subst) (name : String) (value : Atom)
     simp [equationsVars, atomFreeVars, noVars]
   rw [vars]
   simp only [List.length_singleton, solveEquations, equationsSize, solveWithin, notVar,
-    if_false, noVars, List.contains_nil, Bool.false_eq_true, substituteEquations, List.map_nil]
+    ite_false, noVars, List.contains_nil, Bool.false_eq_true, substituteEquations, List.map_nil]
 
 /-! ### Renaming apart and the level reading of `!=` -/
 
@@ -1205,10 +1205,10 @@ theorem conjunctionRows_single_ground (tag : ℕ → String) (index : ℕ) (θ :
         unifyOption_ground θ pattern stored groundPattern storedGround]
       by_cases same : stored = pattern
       · subst same
-        simp only [if_true, List.filter_cons, decide_true, List.map_cons, List.cons.injEq, true_and]
+        simp only [ite_true, List.filter_cons, decide_true, List.map_cons, List.cons.injEq, true_and]
         exact restRows
       · have different : ¬ pattern = stored := fun equal => same equal.symm
-        simp only [different, if_false, List.filter_cons, same, decide_false, Bool.false_eq_true]
+        simp only [different, ite_false, List.filter_cons, same, decide_false, Bool.false_eq_true]
         exact restRows
 
 /-- The factor that has the same variables as a mainline factor.  Output coverage
@@ -1672,7 +1672,7 @@ theorem eager_core (prims : Primitives) (input : InputSpec) (rows : List Subst) 
       cases sink with
       | add body =>
           rw [eagerOutputs_add, eager_core prims input rows rest]
-          simp only [eagerWrites, List.foldl_cons, writesEagerly, if_true, finalizeRuleScopedSink,
+          simp only [eagerWrites, List.foldl_cons, writesEagerly, ite_true, finalizeRuleScopedSink,
             stage_eq_staged, Sink.atom]
       | remove body =>
           rw [eagerOutputs_remove, union_nil, eager_core prims input rows rest]
@@ -1708,7 +1708,7 @@ theorem finalize_core_addRemove (prims : Primitives) (input : InputSpec) (rows :
           exact finalize_core_addRemove prims input rows external rest space restAdmitted
       | remove body =>
           simp only [List.map_cons, List.foldlM_cons, finalizeMainlineSink, writesEagerly,
-            List.filter_cons, Bool.not_false, if_true, bind, Except.bind]
+            List.filter_cons, Bool.not_false, ite_true, bind, Except.bind]
           rw [finalize_core_addRemove prims input rows external rest _ restAdmitted]
           simp only [ruleScopedBatch, cApplyRuleScopedSinkBatch, finalizeRuleScopedSink,
             stage_eq_staged, Sink.atom]

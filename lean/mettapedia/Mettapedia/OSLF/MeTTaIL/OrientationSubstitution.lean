@@ -757,12 +757,12 @@ variable {f v : Nat → Pattern → Pattern} {depth : Nat} {type : TypeExpr}
 
 theorem mapFrame_data {pattern : Pattern} (data : type = .base decl.dataSort) :
     mapFrame language decl f v depth type pattern = f depth pattern := by
-  rw [mapFrame.eq_def, if_pos data]
+  rw [mapFrame.eq_def, ite_eq_left data]
 
 theorem mapFrame_variable {pattern : Pattern} (notData : type ≠ .base decl.dataSort)
     (occurs : (decorated? decl pattern).isSome ∧ actionType language decl = some type) :
     mapFrame language decl f v depth type pattern = v depth pattern := by
-  rw [mapFrame.eq_def, if_neg notData, if_pos occurs]
+  rw [mapFrame.eq_def, ite_eq_right notData, ite_eq_left occurs]
 
 theorem mapFrame_apply_structural {label : String} {arguments : List Pattern} {types : List TypeExpr}
     (notData : type ≠ .base decl.dataSort)
@@ -770,7 +770,7 @@ theorem mapFrame_apply_structural {label : String} {arguments : List Pattern} {t
     (found : paramTypes language label = some types) :
     mapFrame language decl f v depth type (.apply label arguments) =
       .apply label (mapFrameArgs language decl f v depth types arguments) := by
-  rw [mapFrame.eq_def, if_neg notData, if_neg structural]
+  rw [mapFrame.eq_def, ite_eq_right notData, ite_eq_right structural]
   simp only [found]
 
 theorem mapFrame_apply_unknown {label : String} {arguments : List Pattern}
@@ -778,32 +778,32 @@ theorem mapFrame_apply_unknown {label : String} {arguments : List Pattern}
     (structural : ¬((decorated? decl (.apply label arguments)).isSome ∧ actionType language decl = some type))
     (found : paramTypes language label = none) :
     mapFrame language decl f v depth type (.apply label arguments) = .apply label arguments := by
-  rw [mapFrame.eq_def, if_neg notData, if_neg structural]
+  rw [mapFrame.eq_def, ite_eq_right notData, ite_eq_right structural]
   simp only [found]
 
 theorem mapFrame_lambda {binder : Option String} {body : Pattern} {domain codomain : TypeExpr}
     (notData : TypeExpr.arrow domain codomain ≠ .base decl.dataSort) :
     mapFrame language decl f v depth (.arrow domain codomain) (.lambda binder body) =
       .lambda binder (mapFrame language decl f v (depth + 1) codomain body) := by
-  rw [mapFrame.eq_def, if_neg notData, if_neg (by simp [decorated?])]
+  rw [mapFrame.eq_def, ite_eq_right notData, ite_eq_right (by simp [decorated?])]
 
 theorem mapFrame_multiLambda {arity : Nat} {binders : List String} {body : Pattern} {domain codomain : TypeExpr}
     (notData : TypeExpr.arrow domain codomain ≠ .base decl.dataSort) :
     mapFrame language decl f v depth (.arrow domain codomain) (.multiLambda arity binders body) =
       .multiLambda arity binders (mapFrame language decl f v (depth + arity) codomain body) := by
-  rw [mapFrame.eq_def, if_neg notData, if_neg (by simp [decorated?])]
+  rw [mapFrame.eq_def, ite_eq_right notData, ite_eq_right (by simp [decorated?])]
 
 theorem mapFrame_collection {kind : CollType} {elements : List Pattern} {rest : Option String}
     {element : TypeExpr} (notData : type ≠ .base decl.dataSort) (found : elementType language type kind = some element) :
     mapFrame language decl f v depth type (.collection kind elements rest) =
       .collection kind (mapFrameList language decl f v depth element elements) rest := by
-  rw [mapFrame.eq_def, if_neg notData, if_neg (by simp [decorated?])]
+  rw [mapFrame.eq_def, ite_eq_right notData, ite_eq_right (by simp [decorated?])]
   simp only [found]
 
 theorem mapFrame_lambda_other {binder : Option String} {body : Pattern}
     (notData : type ≠ .base decl.dataSort) (notArrow : ∀ domain codomain, type ≠ .arrow domain codomain) :
     mapFrame language decl f v depth type (.lambda binder body) = .lambda binder body := by
-  rw [mapFrame.eq_def, if_neg notData, if_neg (by simp [decorated?])]
+  rw [mapFrame.eq_def, ite_eq_right notData, ite_eq_right (by simp [decorated?])]
   cases type with
   | arrow domain codomain => exact absurd rfl (notArrow domain codomain)
   | _ => rfl
@@ -811,7 +811,7 @@ theorem mapFrame_lambda_other {binder : Option String} {body : Pattern}
 theorem mapFrame_multiLambda_other {arity : Nat} {binders : List String} {body : Pattern}
     (notData : type ≠ .base decl.dataSort) (notArrow : ∀ domain codomain, type ≠ .arrow domain codomain) :
     mapFrame language decl f v depth type (.multiLambda arity binders body) = .multiLambda arity binders body := by
-  rw [mapFrame.eq_def, if_neg notData, if_neg (by simp [decorated?])]
+  rw [mapFrame.eq_def, ite_eq_right notData, ite_eq_right (by simp [decorated?])]
   cases type with
   | arrow domain codomain => exact absurd rfl (notArrow domain codomain)
   | _ => rfl
@@ -819,7 +819,7 @@ theorem mapFrame_multiLambda_other {arity : Nat} {binders : List String} {body :
 theorem mapFrame_collection_unknown {kind : CollType} {elements : List Pattern} {rest : Option String}
     (notData : type ≠ .base decl.dataSort) (found : elementType language type kind = none) :
     mapFrame language decl f v depth type (.collection kind elements rest) = .collection kind elements rest := by
-  rw [mapFrame.eq_def, if_neg notData, if_neg (by simp [decorated?])]
+  rw [mapFrame.eq_def, ite_eq_right notData, ite_eq_right (by simp [decorated?])]
   simp only [found]
 
 theorem mapFrame_leaf {pattern : Pattern} (notData : type ≠ .base decl.dataSort)
@@ -827,7 +827,7 @@ theorem mapFrame_leaf {pattern : Pattern} (notData : type ≠ .base decl.dataSor
     (leaf : (∃ index, pattern = .bvar index) ∨ (∃ name, pattern = .fvar name) ∨
       ∃ body replacement, pattern = .subst body replacement) :
     mapFrame language decl f v depth type pattern = pattern := by
-  rw [mapFrame.eq_def, if_neg notData, if_neg structural]
+  rw [mapFrame.eq_def, ite_eq_right notData, ite_eq_right structural]
   rcases leaf with ⟨index, rfl⟩ | ⟨name, rfl⟩ | ⟨body, replacement, rfl⟩ <;> rfl
 
 end Steps
@@ -968,14 +968,14 @@ theorem occurrence_equivariant (bodyNotData : actionType language decl ≠ some 
     | .bvar index, _ =>
       rcases Nat.lt_trichotomy index depth with below | rfl | above
       · rw [actVariable_bare_inside g (Nat.lt_succ_of_lt below), instVariable_bare, instVariable_bare]
-        simp only [if_neg (Nat.ne_of_lt below), if_neg (show ¬depth < index by omega)]
+        simp only [ite_eq_right (Nat.ne_of_lt below), ite_eq_right (show ¬depth < index by omega)]
         rw [variableStep _ (by simp [decorated?]), actVariable_bare_inside g below]
-      · rw [actVariable_bare_inside g (Nat.lt_succ_self index), instVariable_bare, instVariable_bare, if_pos rfl,
-          if_pos rfl, actedLift, replacementLift]
+      · rw [actVariable_bare_inside g (Nat.lt_succ_self index), instVariable_bare, instVariable_bare, ite_eq_left rfl,
+          ite_eq_left rfl, actedLift, replacementLift]
         unfold actWalkAt
         rw [frameAct_closed_depth gRead index bodyType replacementClosed]
       · rw [actVariable_bare_outside g (by omega), gLift, instVariable_decorated, instVariable_bare]
-        simp only [if_neg (Nat.ne_of_gt above), if_pos above, gInst]
+        simp only [ite_eq_right (Nat.ne_of_gt above), ite_eq_left above, gInst]
         rw [variableStep _ (by simp [decorated?]), actVariable_bare_outside g (by omega), gLift']
     | .fvar name, _ =>
       rw [actVariable_bare_free g (depth + 1) name, gLift, instVariable_decorated_free, gInst, instVariable_free,
@@ -990,7 +990,7 @@ theorem occurrence_equivariant (bodyNotData : actionType language decl ≠ some 
     have dataShallow := actData_closed_word gRead cRead depth
     have conjugateRead : read decl reading.constant (mulWord decl (mulWord decl g c) (invWord decl g)) =
         some (x * y * x⁻¹) := by
-      rw [mulWord, read_multiply, read_mulWord gRead cRead, invWord, read, if_pos rfl, gRead]
+      rw [mulWord, read_multiply, read_mulWord gRead cRead, invWord, read, ite_eq_left rfl, gRead]
       rfl
     have conjugateInst : ∀ Q, Substitution.instantiateBVarAt depth Q (mulWord decl (mulWord decl g c) (invWord decl g)) =
         mulWord decl (mulWord decl g c) (invWord decl g) := fun Q =>
@@ -1002,10 +1002,10 @@ theorem occurrence_equivariant (bodyNotData : actionType language decl ≠ some 
       rcases Nat.lt_trichotomy index depth with below | rfl | above
       · rw [actVariable_decorated_inside g c (Nat.lt_succ_of_lt below), dataDeep, gLift, instVariable_decorated,
           instVariable_decorated]
-        simp only [if_neg (Nat.ne_of_lt below), if_neg (show ¬depth < index by omega), conjugateInst, cInst]
+        simp only [ite_eq_right (Nat.ne_of_lt below), ite_eq_right (show ¬depth < index by omega), conjugateInst, cInst]
         rw [variableStep _ (by simp [decorated?]), actVariable_decorated_inside g c below, dataShallow, gLift']
       · rw [actVariable_decorated_inside g c (Nat.lt_succ_self index), dataDeep, gLift, instVariable_decorated,
-          if_pos rfl, conjugateInst, actedLift, instVariable_decorated, if_pos rfl, cInst, replacementLift]
+          ite_eq_left rfl, conjugateInst, actedLift, instVariable_decorated, ite_eq_left rfl, cInst, replacementLift]
         have innerClosed := frameAct_closed (language := language) cRead bodyType replacementClosed
         unfold actWalkAt
         rw [frameAct_closed_depth gRead index bodyType innerClosed]
@@ -1018,7 +1018,7 @@ theorem occurrence_equivariant (bodyNotData : actionType language decl ≠ some 
           simp [mul_assoc]
         · exact read_mulWord gRead cRead
       · rw [actVariable_decorated_outside g c (by omega), dataDeep, instVariable_decorated, instVariable_decorated]
-        simp only [if_neg (Nat.ne_of_gt above), if_pos above, productInst, cInst]
+        simp only [ite_eq_right (Nat.ne_of_gt above), ite_eq_left above, productInst, cInst]
         rw [variableStep _ (by simp [decorated?]), actVariable_decorated_outside g c (by omega), dataShallow]
     | .fvar name, _ =>
       rw [actVariable_decorated_free g c (depth + 1) name, dataDeep, instVariable_decorated_free, productInst,
@@ -1330,13 +1330,13 @@ theorem instHom_frameHom (x y : G) (depth : Nat) :
       frameHom x depth (instHom y depth (powerEval (.bound index) 1))
     rcases Nat.lt_trichotomy index depth with below | rfl | above
     · rw [frameHom_inside x (Nat.lt_succ_of_lt below), map_mul, instHom_const, instHom_bound, instHom_bound]
-      simp only [if_neg (Nat.ne_of_lt below), if_neg (show ¬depth < index by omega)]
+      simp only [ite_eq_right (Nat.ne_of_lt below), ite_eq_right (show ¬depth < index by omega)]
       rw [frameHom_inside x below]
     · rw [frameHom_inside x (Nat.lt_succ_self index), map_mul, instHom_const, instHom_bound, instHom_bound]
       simp only [↓reduceIte]
       rw [frameHom_const, ← constEval_mul, ← mul_assoc, inv_mul_cancel, one_mul]
     · rw [frameHom_outside x (show ¬index < depth + 1 by omega) 1, instHom_bound, instHom_bound]
-      simp only [if_neg (Nat.ne_of_gt above), if_pos above]
+      simp only [ite_eq_right (Nat.ne_of_gt above), ite_eq_left above]
       rw [frameHom_outside x (show ¬index - 1 < depth by omega) 1]
   | some (.free name) =>
     apply MonoidHom.ext_mint
@@ -1359,18 +1359,18 @@ theorem letters_instantiate {datum : Pattern} {y : G} (datumRead : read decl rea
     rcases Nat.lt_trichotomy index depth with below | rfl | above
     · refine ⟨[.power (.bound index) 1], ?_, ?_⟩
       · simp [Substitution.instantiateBVarAt, below, letters]
-      · rw [single, if_neg (Nat.ne_of_lt below), if_neg (by omega)]
+      · rw [single, ite_eq_right (Nat.ne_of_lt below), ite_eq_right (by omega)]
     · obtain ⟨datumLetters, datumParsed, datumValue⟩ := letters_of_read reading.constant datum datumRead
       refine ⟨datumLetters, ?_, ?_⟩
-      · simp only [Substitution.instantiateBVarAt, Nat.lt_irrefl, if_false, if_true]
+      · simp only [Substitution.instantiateBVarAt, Nat.lt_irrefl, ite_false, ite_true]
         rw [liftBVars_closed datumRead]
         exact datumParsed
-      · rw [datumValue, if_pos rfl]
+      · rw [datumValue, ite_eq_left rfl]
     · refine ⟨[.power (.bound (index - 1)) 1], ?_, ?_⟩
       · have notBelow : ¬index < depth := by omega
         have notSame : index ≠ depth := by omega
         simp [Substitution.instantiateBVarAt, notBelow, notSame, letters]
-      · rw [if_neg (Nat.ne_of_gt above), if_pos above]
+      · rw [ite_eq_right (Nat.ne_of_gt above), ite_eq_left above]
         simp only [evalLetters, List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, mul_one]; rfl
   | .fvar name, found, parsed => by
     rw [letters] at parsed
@@ -1397,7 +1397,7 @@ theorem letters_instantiate {datum : Pattern} {y : G} (datumRead : read decl rea
       obtain ⟨again, againParsed, value⟩ := letters_instantiate datumRead depth argument innerParsed
       refine ⟨invertLetters again, ?_, ?_⟩
       · simp only [Substitution.instantiateBVarAt, List.map_cons, List.map_nil]
-        rw [letters, if_pos inverse, againParsed]
+        rw [letters, ite_eq_left inverse, againParsed]
         rfl
       · rw [evalLetters_invert, evalLetters_invert, value, map_inv]
     · cases parsed
@@ -1412,7 +1412,7 @@ theorem letters_instantiate {datum : Pattern} {y : G} (datumRead : read decl rea
         obtain ⟨rightAgain, rightAgainParsed, rightValue⟩ := letters_instantiate datumRead depth right rightParsed
         refine ⟨leftAgain ++ rightAgain, ?_, ?_⟩
         · simp only [Substitution.instantiateBVarAt, List.map_cons, List.map_nil]
-          rw [letters, if_pos multiply, leftAgainParsed, rightAgainParsed]
+          rw [letters, ite_eq_left multiply, leftAgainParsed, rightAgainParsed]
         · rw [evalLetters_append, evalLetters_append, leftValue, rightValue, map_mul]
       · cases parsed
     · cases parsed
@@ -1505,7 +1505,7 @@ theorem occurrence_instantiateDatum {g datum : Pattern} {x : G} (gRead : read de
         simp [Substitution.instantiateBVarAt, below, actVariable_bare_inside g below]
       · rw [actVariable_bare_outside g (show ¬index < depth + 1 by omega), gLift]
         have notBelow : ¬index < depth := by omega
-        simp only [Substitution.instantiateBVarAt, notBelow, indexNe, if_false, List.map_cons, List.map_nil,
+        simp only [Substitution.instantiateBVarAt, notBelow, indexNe, ite_false, List.map_cons, List.map_nil,
           gInst]
         rw [actVariable_bare_outside g (show ¬index - 1 < depth by omega), gLift']
     | .fvar name, _, _ =>
@@ -1529,7 +1529,7 @@ theorem occurrence_instantiateDatum {g datum : Pattern} {x : G} (gRead : read de
       have indexNe : index ≠ depth := fun equal => notSame (by rw [equal])
       rcases Nat.lt_or_gt_of_ne indexNe with below | above
       · rw [actVariable_decorated_inside g c (Nat.lt_succ_of_lt below), dataDeep, gLift]
-        simp only [Substitution.instantiateBVarAt, List.map_cons, List.map_nil, below, if_true]
+        simp only [Substitution.instantiateBVarAt, List.map_cons, List.map_nil, below, ite_true]
         rw [show Substitution.instantiateBVarAt depth (mulWord decl g datum) (mulWord decl (mulWord decl g c)
             (invWord decl g)) = mulWord decl (mulWord decl g c) (invWord decl g) by
           simp [mulWord, Substitution.instantiateBVarAt] at productInst inverseInst ⊢
@@ -1537,7 +1537,7 @@ theorem occurrence_instantiateDatum {g datum : Pattern} {x : G} (gRead : read de
         rw [actVariable_decorated_inside g c below, dataShallow, gLift']
       · rw [actVariable_decorated_outside g c (show ¬index < depth + 1 by omega), dataDeep]
         have notBelow : ¬index < depth := by omega
-        simp only [Substitution.instantiateBVarAt, List.map_cons, List.map_nil, notBelow, indexNe, if_false]
+        simp only [Substitution.instantiateBVarAt, List.map_cons, List.map_nil, notBelow, indexNe, ite_false]
         rw [productInst, cInst, actVariable_decorated_outside g c (show ¬index - 1 < depth by omega), dataShallow]
     | .fvar name, _, _ =>
       rw [actVariable_decorated_free g c, dataDeep]

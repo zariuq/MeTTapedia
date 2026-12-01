@@ -83,11 +83,11 @@ theorem freshness_iff {rule : RewriteRule} {bound : List TypeExpr} {index : Nat}
     by_cases fresh : Substitution.checkFreshness ⟨atom, subject⟩ = true
     · have holds : GeneralPremise.SyntacticallyFresh atom subject :=
         (GeneralPremise.syntactic_freshness_iff atom subject).mp fresh
-      rw [if_pos fresh]
+      rw [ite_eq_left fresh]
       exact ⟨fun _ => List.mem_singleton_self _, fun _ => ⟨atom, subject, ⟨rfl, rfl⟩, holds⟩⟩
     · have fails : ¬ GeneralPremise.SyntacticallyFresh atom subject :=
         fun holds => fresh ((GeneralPremise.syntactic_freshness_iff atom subject).mpr holds)
-      rw [if_neg fresh]
+      rw [ite_eq_right fresh]
       constructor
       · rintro ⟨_, _, ⟨rfl, rfl⟩, holds⟩
         exact absurd holds fails

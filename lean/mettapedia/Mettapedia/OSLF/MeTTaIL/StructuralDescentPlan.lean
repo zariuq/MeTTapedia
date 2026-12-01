@@ -61,7 +61,7 @@ theorem other_obligations_preserved (plan : GeneralExecutionAdmission.Plan)
 theorem child_obligation_discharged (plan : GeneralExecutionAdmission.Plan)
     (ready : structuralReady plan = true) :
     .childStratification ∉ (refine plan).obligations := by
-  simp only [refine, ready, if_true, List.mem_filter, bne_self_eq_false, Bool.false_eq_true,
+  simp only [refine, ready, ite_true, List.mem_filter, bne_self_eq_false, Bool.false_eq_true,
     and_false, not_false_eq_true]
 
 theorem refinement_environment (plan : GeneralExecutionAdmission.Plan) :

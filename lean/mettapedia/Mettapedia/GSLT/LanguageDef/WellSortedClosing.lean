@@ -53,7 +53,7 @@ mutual
         · subst actualName
           have types : type = binderType := Option.some.inj (present.symm.trans lookup)
           subst type
-          simp only [closeFVar, beq_self_eq_true, if_true]
+          simp only [closeFVar, beq_self_eq_true, ite_true]
           exact .bvar (by simp)
         · simp only [closeFVar, beq_eq_false_iff_ne.mpr same]
           exact .fvar (preserves actualName type same present)

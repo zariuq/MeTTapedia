@@ -173,21 +173,21 @@ theorem firingAssignment_unknown (θ : ℕ → Expr) (rest : List Expr) (reads :
     firingAssignment θ rest reads (unknownName x) = some (rowCode (θ x)) := by
   classical
   unfold firingAssignment
-  rw [if_neg (unknownName_ne_rest x), dif_neg (fun ⟨j, _, same⟩ => unknownName_ne_readRestName x j same.symm)]
+  rw [ite_eq_right (unknownName_ne_rest x), dite_eq_right (fun ⟨j, _, same⟩ => unknownName_ne_readRestName x j same.symm)]
   exact assignment_unknown θ x
 
 theorem firingAssignment_rest (θ : ℕ → Expr) (rest : List Expr) (reads : List Tm) :
     firingAssignment θ rest reads "rest" = some (.collection .hashBag (rest.map rowCode) none) := by
   classical
   unfold firingAssignment
-  rw [if_pos rfl]
+  rw [ite_eq_left rfl]
 
 theorem firingAssignment_read (θ : ℕ → Expr) (rest : List Expr) (reads : List Tm) {j : ℕ} (bound : j < reads.length) :
     firingAssignment θ rest reads (readRestName j) = some (readBag rest (inst θ reads[j])) := by
   classical
   have found : ∃ i, i < reads.length ∧ readRestName i = readRestName j := ⟨j, bound, rfl⟩
   unfold firingAssignment
-  rw [if_neg (readRestName_ne_rest j), dif_pos found]
+  rw [ite_eq_right (readRestName_ne_rest j), dite_eq_left found]
   have chosen : found.choose = j := readRestName_injective found.choose_spec.2
   rw [chosen, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem bound, Option.getD_some]
 

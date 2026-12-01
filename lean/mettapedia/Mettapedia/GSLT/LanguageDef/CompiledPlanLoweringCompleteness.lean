@@ -4,6 +4,12 @@ namespace Mettapedia.GSLT.LanguageDef.CompiledPlanLowering
 
 open CompiledPlanWireFormat CompiledPlanAdmission
 
+private theorem decodeTerms_eq_mapM (program : Program) (fuel : Nat) (roots : List UInt32) :
+    decodeTerms? program fuel roots = roots.mapM (fun child => decodeTerm? program fuel child.toNat) := by
+  induction roots with
+  | nil => rfl
+  | cons head tail ih => simp only [decodeTerms?, List.mapM_cons, Option.pure_def, ih]
+
 /-- A scalar node's tag determines its source term and variable readout. -/
 private inductive ScalarEmission : Term → Node → List Nat → Prop where
   | symbol (name : List UInt8) : ScalarEmission (.symbol name) (scalarNode 1 0 0 name) []
@@ -287,7 +293,7 @@ theorem decodeTerm?_emitTerm
                     (emitTerm (.application head arguments) builder).1.toNat)) =
                     false by simp [rootsBackward]]
                 simp only [Bool.false_eq_true, ↓reduceIte]
-                rw [decodedArgumentsEq]
+                rw [← decodeTerms_eq_mapM, decodedArgumentsEq]
                 rfl
               refine ⟨decoded, decodedEq, ?_⟩
               rcases argumentsMatch with
@@ -902,7 +908,7 @@ theorem decodeRule?_emittedRuleRecord
               exact nameEncodable.2
             rw [localValid]
             simp only [Bool.not_true, Bool.false_eq_true, ↓reduceIte]
-            rw [if_neg (Nat.not_lt_of_ge variableBound)]
+            rw [ite_eq_right (Nat.not_lt_of_ge variableBound)]
             simp only [decodedHeadEq, bodyOffsetExact, bodyLengthExact,
               bodySlice]
             change

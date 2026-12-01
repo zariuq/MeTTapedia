@@ -367,7 +367,7 @@ theorem relabel_of_not_mem {a : Obj} (old : O → Tm a) :
   | o' :: rest, t :: ts, o, absent => by
       have other : o ≠ o' := fun same => absent (List.mem_cons.mpr (Or.inl same))
       have later : o ∉ rest := fun inside => absent (List.mem_cons.mpr (Or.inr inside))
-      simp only [relabel, if_neg other]
+      simp only [relabel, ite_eq_right other]
       exact relabel_of_not_mem old rest ts later
 
 theorem relabel_zip {a : Obj} (old : O → Tm a) :
@@ -383,7 +383,7 @@ theorem relabel_zip {a : Obj} (old : O → Tm a) :
           intro same
           have inRest : x.1 ∈ rest := (List.of_mem_zip later).1
           exact (List.nodup_cons.mp nodup).1 (same ▸ inRest)
-        simp only [relabel, if_neg notHead]
+        simp only [relabel, ite_eq_right notHead]
         exact relabel_zip old rest ts (List.nodup_cons.mp nodup).2 (Nat.succ.inj lengths) x later
 
 /-- **A made identity carries its opened made row.** -/

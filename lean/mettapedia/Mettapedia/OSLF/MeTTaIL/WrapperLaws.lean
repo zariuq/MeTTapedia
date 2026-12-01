@@ -185,11 +185,11 @@ theorem deepSpliceSteps {kind : CollType} {law : Laws} (found : lawFor laws kind
               (.collection kind (before ++ inner ++ tail) rest) := .flatten found
           have inside := deepSpliceSteps found rest before (inner ++ tail)
           have spl : deepSplice law (.collection kind inner none) = inner.flatMap (deepSplice law) := by
-            rw [deepSplice, if_pos kindIs.symm]
+            rw [deepSplice, ite_eq_left kindIs.symm]
           rw [spl]
           simp only [List.flatMap_append, List.append_assoc] at inside move ⊢
           exact .trans _ _ _ (.rel _ _ move) inside
-        · exact keep (by rw [deepSplice, if_neg same])
+        · exact keep (by rw [deepSplice, ite_eq_right same])
       | some name => exact keep (by simp [deepSplice])
     | apply label arguments =>
       cases arguments with
@@ -198,9 +198,9 @@ theorem deepSpliceSteps {kind : CollType} {law : Laws} (found : lawFor laws kind
         · have move : LawStep laws (.collection kind (before ++ .apply label [] :: tail) rest)
               (.collection kind (before ++ tail) rest) := .unit found unit
           have later := deepSpliceSteps found rest before tail
-          rw [deepSplice, if_pos unit, List.nil_append]
+          rw [deepSplice, ite_eq_left unit, List.nil_append]
           exact .trans _ _ _ (.rel _ _ move) later
-        · exact keep (by rw [deepSplice, if_neg unit])
+        · exact keep (by rw [deepSplice, ite_eq_right unit])
       | cons first others => exact keep (by simp [deepSplice])
     | bvar index => exact keep (by simp [deepSplice])
     | fvar name => exact keep (by simp [deepSplice])
@@ -470,7 +470,7 @@ theorem deepSplice_stable (law : Laws) (pattern : Pattern) :
       · rename_i different
         rw [List.mem_singleton] at member
         subst member
-        rw [deepSplice, if_neg different]
+        rw [deepSplice, ite_eq_right different]
     | some name =>
       have kept : deepSplice law (.collection kind elements (some name)) = [.collection kind elements (some name)] := by
         simp [deepSplice]
@@ -487,7 +487,7 @@ theorem deepSplice_stable (law : Laws) (pattern : Pattern) :
       · rename_i notUnit
         rw [List.mem_singleton] at member
         subst member
-        rw [deepSplice, if_neg notUnit]
+        rw [deepSplice, ite_eq_right notUnit]
     | cons first others =>
       have kept : deepSplice law (.apply label (first :: others)) = [.apply label (first :: others)] := by
         simp [deepSplice]
@@ -509,13 +509,13 @@ theorem deepSplice_wrapFinish {law : Laws} {kind : CollType} (kindIs : law.kind 
   | [], _ =>
     unfold wrapFinish
     cases unit : law.unit with
-    | none => simp only; rw [deepSplice, if_pos kindIs.symm]; rfl
-    | some label => simp only; rw [deepSplice, if_pos unit]
+    | none => simp only; rw [deepSplice, ite_eq_left kindIs.symm]; rfl
+    | some label => simp only; rw [deepSplice, ite_eq_left unit]
   | [item], stable => exact stable item (.head _)
   | first :: second :: others, stable =>
     unfold wrapFinish
     simp only
-    rw [deepSplice, if_pos kindIs.symm, flatMap_stable stable]
+    rw [deepSplice, ite_eq_left kindIs.symm, flatMap_stable stable]
 
 /-- The quote-drop test at a constructor either keeps the constructor or collapses a quote-drop pair. -/
 theorem finish_cases (label : String) (arguments : List Pattern) :
@@ -576,9 +576,9 @@ theorem deepSplice_normal {law : Laws} {kind : CollType} (found : lawFor laws ki
         rw [kindIs] at found'
         rw [found] at found'
         cases found'
-        rw [deepSplice, if_pos rfl, flatMap_stable stable] at member
+        rw [deepSplice, ite_eq_left rfl, flatMap_stable stable] at member
         exact members item member
-      · rw [deepSplice, if_neg same, List.mem_singleton] at member
+      · rw [deepSplice, ite_eq_right same, List.mem_singleton] at member
         subst member
         exact .collectionLaw members found' stable settled sets
     | some name =>
@@ -590,7 +590,7 @@ theorem deepSplice_normal {law : Laws} {kind : CollType} (found : lawFor laws ki
     | none =>
       by_cases same : actual = law.kind
       · subst same; rw [kindIs, found] at none; cases none
-      · rw [deepSplice, if_neg same, List.mem_singleton] at member
+      · rw [deepSplice, ite_eq_right same, List.mem_singleton] at member
         subst member
         exact .collectionPlain members none
     | some name =>
@@ -637,15 +637,15 @@ theorem deepSplice_eq_splice {law : Laws} {kind : CollType} (found : lawFor laws
       · subst same
         rw [kindIs, found] at found'
         cases found'
-        rw [deepSplice, if_pos rfl, flatMap_stable stable, splice, if_pos rfl]
-      · rw [deepSplice, if_neg same, splice, if_neg same]
+        rw [deepSplice, ite_eq_left rfl, flatMap_stable stable, splice, ite_eq_left rfl]
+      · rw [deepSplice, ite_eq_right same, splice, ite_eq_right same]
     | some name => simp [deepSplice, splice]
   | @collectionPlain actual items rest members none =>
     cases rest with
     | none =>
       by_cases same : actual = law.kind
       · subst same; rw [kindIs, found] at none; cases none
-      · rw [deepSplice, if_neg same, splice, if_neg same]
+      · rw [deepSplice, ite_eq_right same, splice, ite_eq_right same]
     | some name => simp [deepSplice, splice]
   | @apply label arguments members kept =>
     cases arguments with
@@ -691,11 +691,11 @@ theorem splice_canon_stable {law : Laws} {pattern : Pattern} (stable : splice la
       rw [canon_collection]
       by_cases same : kind = law.kind
       · exfalso
-        rw [splice, if_pos same] at stable
+        rw [splice, ite_eq_left same] at stable
         have sizes := congrArg sizeOf stable
         simp only [List.cons.sizeOf_spec, List.nil.sizeOf_spec, Pattern.collection.sizeOf_spec] at sizes
         omega
-      · rw [splice, if_neg same]
+      · rw [splice, ite_eq_right same]
     | some name => rw [canon_collection]; simp [splice]
   | apply label arguments =>
     cases arguments with
@@ -864,15 +864,15 @@ theorem Normal.rewrap {law : Laws} {kind : CollType} (found : lawFor laws kind =
         rw [kindIs] at found' settled ⊢
         rw [found] at found'
         cases found'
-        rw [deepSplice, if_pos kindIs.symm, flatMap_stable stable, settled]
-      · rw [deepSplice, if_neg same]; rfl
+        rw [deepSplice, ite_eq_left kindIs.symm, flatMap_stable stable, settled]
+      · rw [deepSplice, ite_eq_right same]; rfl
     | some name => simp [deepSplice, wrapFinish]
   | @collectionPlain actual items rest members none =>
     cases rest with
     | none =>
       by_cases same : actual = law.kind
       · subst same; rw [kindIs, found] at none; cases none
-      · rw [deepSplice, if_neg same]; rfl
+      · rw [deepSplice, ite_eq_right same]; rfl
     | some name => simp [deepSplice, wrapFinish]
   | @apply label arguments members kept =>
     cases arguments with
@@ -913,10 +913,10 @@ theorem Normal.rewrap_same {law : Laws} {kind : CollType} (found : lawFor laws k
           rw [found] at found'
           cases found'
           obtain ⟨nodup, fixed⟩ := sets rfl
-          rw [deepSplice, if_pos kindIs.symm, flatMap_stable stable, List.map_congr_left fixed, List.map_id',
+          rw [deepSplice, ite_eq_left kindIs.symm, flatMap_stable stable, List.map_congr_left fixed, List.map_id',
             nodup.dedup, settled]
           exact same_refl _
-        · rw [deepSplice, if_neg same, List.map_cons, List.map_nil, dedup_singleton]
+        · rw [deepSplice, ite_eq_right same, List.map_cons, List.map_nil, dedup_singleton]
           exact canon_idempotent _
       | some name =>
         simp only [deepSplice, List.map_cons, List.map_nil, dedup_singleton]
@@ -926,7 +926,7 @@ theorem Normal.rewrap_same {law : Laws} {kind : CollType} (found : lawFor laws k
       | none =>
         by_cases same : actual = law.kind
         · subst same; rw [kindIs, found] at none; cases none
-        · rw [deepSplice, if_neg same, List.map_cons, List.map_nil, dedup_singleton]
+        · rw [deepSplice, ite_eq_right same, List.map_cons, List.map_nil, dedup_singleton]
           exact canon_idempotent _
       | some name =>
         simp only [deepSplice, List.map_cons, List.map_nil, dedup_singleton]
@@ -1201,7 +1201,7 @@ theorem LawStep.modelNormal_same {left right : Pattern} (step : LawStep laws lef
     congr 1
     rw [modelNormal, found, modelNormal, found]
     simp only [List.map_append, List.map_cons, List.flatMap_append, List.flatMap_cons]
-    rw [modelNormal, List.map_nil, finish_nil, deepSplice, if_pos isUnit, List.nil_append]
+    rw [modelNormal, List.map_nil, finish_nil, deepSplice, ite_eq_left isUnit, List.nil_append]
   | apply _ ih => exact context_apply _ ih
   | lambda _ ih => exact context_lambda _ ih
   | multiLambda _ ih => exact context_multiLambda _ _ ih
@@ -1220,7 +1220,7 @@ theorem QuoteDropStep.modelNormal_same (distinct : declaration.dropConstructor �
     have plainDrop : finishNormalizeReflectiveApply declaration declaration.dropConstructor
         [modelNormal laws declaration name] = .apply declaration.dropConstructor [modelNormal laws declaration name] := by
       unfold finishNormalizeReflectiveApply
-      rw [if_neg (by simpa using distinct)]
+      rw [ite_eq_right (by simpa using distinct)]
     rw [modelNormal, List.map_cons, List.map_nil, modelNormal, List.map_cons, List.map_nil, plainDrop, finish_drop]
     simp
   | apply _ ih => exact context_apply _ ih

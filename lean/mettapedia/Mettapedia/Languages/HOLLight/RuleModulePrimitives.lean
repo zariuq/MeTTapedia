@@ -388,23 +388,23 @@ theorem nativeCmp_eq_memcmp (a b : List UInt8) :
     | cons y ys =>
       have hlt : ordOfCompare (compare ([] : List UInt8).length (y :: ys).length) = .lt :=
         ordOfCompare_of_lt (by simp)
-      rw [hlt, List.length_nil, Nat.zero_min, memcmp_zero, if_neg (fun h => h rfl)]
+      rw [hlt, List.length_nil, Nat.zero_min, memcmp_zero, ite_eq_right (fun h => h rfl)]
       rfl
   | cons x xs ih =>
     cases b with
     | nil =>
       have hgt : ordOfCompare (compare (x :: xs).length ([] : List UInt8).length) = .gt :=
         ordOfCompare_of_gt (by simp)
-      rw [hgt, List.length_nil, Nat.min_zero, memcmp_zero, if_neg (fun h => h rfl)]
+      rw [hgt, List.length_nil, Nat.min_zero, memcmp_zero, ite_eq_right (fun h => h rfl)]
       rfl
     | cons y ys =>
       rw [List.length_cons, List.length_cons, Nat.add_min_add_right, memcmp_cons_cons,
         ordOfCompare_succ]
       by_cases hxy : x = y
       · subst hxy
-        rw [if_pos rfl, ← ih ys]
+        rw [ite_eq_left rfl, ← ih ys]
         simp only [nativeCmp, Nat.compare_eq_eq.mpr (rfl : x.toNat = x.toNat)]
-      · rw [if_neg hxy]
+      · rw [ite_eq_right hxy]
         have hne : x.toNat ≠ y.toNat := fun h => hxy (UInt8.toNat_inj.mp h)
         rcases Nat.lt_or_gt_of_ne hne with h | h
         · simp [nativeCmp, Nat.compare_eq_lt.mpr h, ordOfCompare]
@@ -447,13 +447,13 @@ theorem eq_iff_memcmp (a b : List UInt8) :
   constructor
   · intro h
     by_cases hc : memcmp a b (min a.length b.length) = .eq
-    · rw [if_neg (fun h' => h' hc), ordOfCompare_eq_eq_iff] at h
+    · rw [ite_eq_right (fun h' => h' hc), ordOfCompare_eq_eq_iff] at h
       refine ⟨h, ?_⟩
       rwa [← h, Nat.min_self] at hc
-    · rw [if_pos hc] at h
+    · rw [ite_eq_left hc] at h
       exact absurd h hc
   · rintro ⟨hlen, hc⟩
-    rw [← hlen, Nat.min_self, hc, if_neg (fun h' => h' rfl)]
+    rw [← hlen, Nat.min_self, hc, ite_eq_right (fun h' => h' rfl)]
     exact ordOfCompare_of_eq rfl
 
 /-! ### The bijection between names and byte strings -/

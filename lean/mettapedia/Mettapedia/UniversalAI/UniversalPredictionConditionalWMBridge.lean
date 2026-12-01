@@ -66,9 +66,9 @@ theorem conditionalProfile_queryStrength_eq_conditionalENN
   change BinaryEvidence.toStrength (conditionalEvidence μ q) =
     conditionalENN μ q.target q.context
   by_cases hx : μ q.context = 0
-  · rw [BinaryEvidence.toStrength, conditionalEvidence_total, hx, if_pos rfl]
+  · rw [BinaryEvidence.toStrength, conditionalEvidence_total, hx, ite_eq_left rfl]
     exact (conditionalENN_eq_zero_of_eq_zero μ q.context q.target hx).symm
-  · rw [BinaryEvidence.toStrength, conditionalEvidence_total, if_neg hx]
+  · rw [BinaryEvidence.toStrength, conditionalEvidence_total, ite_eq_right hx]
     rfl
 
 /-- Conditional-query profile for a finite-prefix universal-mixture

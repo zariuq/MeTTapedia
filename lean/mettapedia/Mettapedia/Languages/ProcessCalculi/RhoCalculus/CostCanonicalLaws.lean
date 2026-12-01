@@ -801,7 +801,7 @@ private theorem rho_finishNormalizeReflectiveApply_quote_eq_of_not_drop
           [argument] =
       .apply rhoReflectivePresentation.quoteConstructor [argument] := by
   unfold Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution.finishNormalizeReflectiveApply
-  simp only [beq_self_eq_true, if_true]
+  simp only [beq_self_eq_true, ite_true]
   cases argument with
   | apply constructor arguments =>
       cases arguments with
@@ -1284,7 +1284,7 @@ private theorem rhoCostStaticActionAt_canonicalize_eq
                   ((Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical.canonicalizeList
                     rhoReflectivePresentation elements).map action) none) := by
           simp only [Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical.canonicalize,
-            beq_self_eq_true, if_true]
+            beq_self_eq_true, ite_true]
           rw [listEquality]
         have normalized :=
           ReflectiveParallelSubstitution.normalizationMapCanonicalizeEqBetween
@@ -1392,7 +1392,7 @@ private theorem rhoCostStaticActionAt_canonicalize_eq
                   ((Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical.canonicalizeList
                     rhoReflectivePresentation elements).map action) none) := by
           simp only [Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical.canonicalize,
-            beq_self_eq_true, if_true]
+            beq_self_eq_true, ite_true]
           rw [listEquality]
         have normalized :=
           ReflectiveParallelSubstitution.normalizationMapCanonicalizeEqBetween
@@ -2504,7 +2504,7 @@ private theorem canonicalize_parallel_unit_middle
       (pre ++ (.apply declaration.parallelUnitConstructor []) :: post)
       (.apply declaration.parallelUnitConstructor [] :: (pre ++ post)) := List.perm_middle
   rw [canonicalize_parallel_permutation declaration toFront]
-  simp only [canonicalize, beq_self_eq_true, if_true]
+  simp only [canonicalize, beq_self_eq_true, ite_true]
   change collapseParallel declaration
       (normalizeParallelElements declaration
         (canonicalize declaration (.apply declaration.parallelUnitConstructor []) ::

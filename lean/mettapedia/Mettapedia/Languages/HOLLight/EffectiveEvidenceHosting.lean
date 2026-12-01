@@ -176,7 +176,7 @@ theorem firstOrder_valid {pattern : Pattern}
         have sum := ih (addP s a c) (by simp [pairBelow_premises])
         simp only [pairBelow_conclusion, valid_lt, valid_mul, valid_add,
           valid_pair] at below square sum ⊢
-        rw [Nat.pair, if_pos below, square, sum]
+        rw [Nat.pair, ite_eq_left below, square, sum]
       · obtain ⟨a, b, s, t, c, rfl⟩ := list_five arity
         have below := ih (leP b a) (by simp [pairAbove_premises])
         have square := ih (mulP a a s) (by simp [pairAbove_premises])
@@ -184,7 +184,7 @@ theorem firstOrder_valid {pattern : Pattern}
         have upper := ih (addP t b c) (by simp [pairAbove_premises])
         simp only [pairAbove_conclusion, valid_le, valid_mul, valid_add,
           valid_pair] at below square lower upper ⊢
-        rw [Nat.pair, if_neg (Nat.not_lt.mpr below), square, lower, upper]
+        rw [Nat.pair, ite_eq_right (Nat.not_lt.mpr below), square, lower, upper]
       · obtain ⟨n, rfl⟩ := list_one arity
         simp only [evalZero_conclusion, valid_eval, codeValue_czero, natValue_zero]
         exact mem_eval_zero.mpr rfl

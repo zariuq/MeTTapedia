@@ -32,7 +32,7 @@ theorem stringScalars_valid (text : String) :
 
 theorem char_ofNat_exact (point : Nat) (valid : point.isValidChar) :
     (Char.ofNat point).toNat = point := by
-  rw [Char.ofNat, dif_pos valid]
+  rw [Char.ofNat, dite_eq_left valid]
   rfl
 
 theorem stringScalars_of_valid (points : List Nat) (valid : ∀ point ∈ points, point.isValidChar) :

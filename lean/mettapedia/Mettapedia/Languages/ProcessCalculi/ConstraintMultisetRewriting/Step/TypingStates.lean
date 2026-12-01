@@ -75,13 +75,13 @@ theorem helper_preserves {s : State rules O} (f : Firing s)
   have cases : (o ∈ s.present ∧ o ∉ (f.selection.commit (T := Unit)).taken) ∨
       o ∈ (f.selection.commit (T := Unit)).made := mem_fire.mp present
   by_cases made : o = f.made
-  · exact ⟨Entry.last s.frame f.helper, by rw [carry, if_pos made]; rfl⟩
+  · exact ⟨Entry.last s.frame f.helper, by rw [carry, ite_eq_left made]; rfl⟩
   · have old : o ∈ s.present := by
       rcases cases with ⟨old, _⟩ | new
       · exact old
       · exact absurd (by simpa [Firing.selection, Selection.commit] using new) made
     obtain ⟨e, code⟩ := typed o old
-    exact ⟨e.reindex (projectionHom s.frame f.helper), by rw [carry, if_neg made, ← code]; rfl⟩
+    exact ⟨e.reindex (projectionHom s.frame f.helper), by rw [carry, ite_eq_right made, ← code]; rfl⟩
 
 /-- Labels carried along a run of the helper step. -/
 def carryRun : {s : State rules O} → (r : (helperStep (rules := rules) (O := O)).Run s) →

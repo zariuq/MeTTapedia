@@ -49,7 +49,7 @@ theorem atKind_complete {carrier : D.Carrier} {code : PureCode carrier}
       rcases result with ⟨kind, generated⟩
       have same : kind = desired := Option.some.inj
         ((inferKind_complete generated).symm.trans (inferKind_complete evidence))
-      simp only [atKind, dif_pos same, Option.isSome_some]
+      simp only [atKind, dite_eq_left same, Option.isSome_some]
 
 /-- Unlike extraction from Nonempty witnesses, this inference is computable. -/
 def infer : {carrier : D.Carrier} → (code : PureCode carrier) →

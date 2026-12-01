@@ -120,7 +120,7 @@ theorem infOftenSet_nonempty {State : Type*} [Finite State]
   change Set.Infinite { n | run n = state }
   have hfiber : run ⁻¹' ({state} : Set State) = { n | run n = state } := by
     ext n
-    simp only [Set.mem_preimage, Set.mem_singleton_iff, Set.mem_setOf_eq]
+    simp only [Set.mem_preimage, Set.mem_singleton_iff, Set.mem_ofPred_eq]
   rw [hfiber] at hstate
   exact Set.infinite_coe_iff.mp hstate
 

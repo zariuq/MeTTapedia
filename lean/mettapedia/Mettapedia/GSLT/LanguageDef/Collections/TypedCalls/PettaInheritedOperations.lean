@@ -93,7 +93,7 @@ theorem next_argument_commutes {User : Type} (original : Services User) (source 
         simpa only [flatten, state, Bridges.DestinationContextMap.state,
           Bridges.DestinationContextMap.configuration, List.cons_append] using protect_commutes original source control
           {inside with calls := {frame with remaining := rest, ready := frame.ready ++ [argument], index := frame.index + 1} :: outside}
-      · simp only [nextArgument, remaining, if_neg raw, protect_commutes]
+      · simp only [nextArgument, remaining, ite_eq_right raw, protect_commutes]
         simp [action, install, state, scope, work, flatten, Bridges.DestinationContextMap.state,
           Bridges.DestinationContextMap.configuration, Bridges.DestinationContextMap.scope,
           Bridges.DestinationContextMap.work]

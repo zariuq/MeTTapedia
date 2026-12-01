@@ -108,13 +108,13 @@ private theorem prepare_annotated_one_projects (bounds : Nat) (caller : Record) 
         (.read (.merge row.2.erase caller.erase) .pure))
   unfold prepareAnnotatedOne
   by_cases stored : row.2.erase = Bindings.empty
-  · simp only [if_pos stored]
+  · simp only [ite_eq_left stored]
     exact ⟨rfl,rfl⟩
-  · simp only [if_neg stored]
+  · simp only [ite_eq_right stored]
     by_cases original : caller.erase = Bindings.empty
-    · simp only [if_pos original]
+    · simp only [ite_eq_left original]
       exact ⟨rfl,rfl⟩
-    · simp only [if_neg original]
+    · simp only [ite_eq_right original]
       have merges := Projects.read (AnnotatedRawMatching.evaluate_erases bounds) (.merge row.2 caller)
       have mapped : Projection bounds
           (map (fun merged => merged.map fun record => (row.1,some record)) (.read (.merge row.2 caller) .pure))
@@ -162,7 +162,7 @@ theorem restore_annotated_erases (caller : Record) (bounds : Nat) (loaded : List
   cases covered : MatchDepth.queryCovered bounds (prepareRecords caller.erase (loaded.map eraseRow)) with
   | false => simp [restoreAnnotated,restoreRecords,covered]
   | true =>
-    simp only [restoreAnnotated,restoreRecords,covered,if_true,Option.map_some]
+    simp only [restoreAnnotated,restoreRecords,covered,ite_true,Option.map_some]
     rw [filter_annotated_erases,(prepare_annotated_projects bounds caller loaded).result]
 
 private theorem annotated_reads_stable (caller : Record) (loaded : List AnnotatedRow) (bounds extra : Nat)
@@ -189,9 +189,9 @@ theorem covered_annotated_restore_stable {caller : Record} {bounds : Nat}
   have now := ((read_exact ..).mp raw).1
   have later := ((read_exact ..).mp (deeper_reads_preserve_the_word raw extra)).1
   have same := annotated_reads_stable caller loaded bounds extra now
-  simpa only [restoreAnnotated,later,if_true,same] using
+  simpa only [restoreAnnotated,later,ite_true,same] using
     (show some ((run (evaluate bounds) (prepareAnnotated caller loaded)).answer.filterMap (acceptAnnotated caller)) =
-        some word from by simpa only [restoreAnnotated,now,if_true] using reached)
+        some word from by simpa only [restoreAnnotated,now,ite_true] using reached)
 
 namespace Controls
 

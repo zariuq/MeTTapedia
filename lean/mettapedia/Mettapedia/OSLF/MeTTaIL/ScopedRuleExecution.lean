@@ -129,7 +129,7 @@ theorem mem_applyRuleComparedWithAt_iff (compare : String → Pattern → Patter
   | none => simp [applyRuleComparedWithAt, hspec]
   | some spec =>
       by_cases hvalid : admittedFor rule spec = true
-      · simp only [applyRuleComparedWithAt, hspec, hvalid, if_true, List.mem_flatMap]
+      · simp only [applyRuleComparedWithAt, hspec, hvalid, ite_true, List.mem_flatMap]
         constructor
         · rintro ⟨captured, hcaptured, hresult⟩
           obtain ⟨assignment, hcompleted, hresult⟩ :=

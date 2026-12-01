@@ -86,7 +86,7 @@ def after (first second : Interaction before) (prior : List (Term S Γ sort))
     have notMade : occurrence ∉ first.made := by
       intro member
       exact Finset.disjoint_left.mp first.fresh (by simpa using member) present
-    rw [first.target_rows prior incoming, if_neg notMade, ContextualStoredRows.asTemplate_map,
+    rw [first.target_rows prior incoming, ite_eq_right notMade, ContextualStoredRows.asTemplate_map,
       second.template occurrence selected]
     exact Rigid.instantiate_include _ _
 

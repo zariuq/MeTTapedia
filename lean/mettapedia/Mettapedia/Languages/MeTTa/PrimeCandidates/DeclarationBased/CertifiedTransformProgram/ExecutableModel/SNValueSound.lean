@@ -131,7 +131,7 @@ theorem stage_typedSoundS {allowed : DeclName → Bool}
   root := X.stage_root v fun allowedJ => by
     refine ⟨.sort Tower.zero, .sort Tower.zero, LevelTower.IsUniverse.sort _, ?_⟩
     change (if allowed jName then allTypes jName else none) = some Package.jType
-    rw [if_pos allowedJ]
+    rw [ite_eq_left allowedJ]
     exact allTypes_j
   constants := by
     intro name type declared
@@ -168,7 +168,7 @@ theorem codes_typedSoundS {allowed : DeclName → Bool}
         (fun allowedJ => ⟨.sort Tower.zero, .sort Tower.zero, LevelTower.IsUniverse.sort _, ?_⟩) step
       change (programCodes.codeType jName).orElse
         (fun _ => if allowed jName then allTypes jName else none) = some Package.jType
-      rw [codeType_j, if_pos allowedJ]
+      rw [codeType_j, ite_eq_left allowedJ]
       exact allTypes_j
     · exact .inl (ModelSN.ModelRootS.semantic (X.laws v) (X.programDecodes v) (.inr step))
   constants := by

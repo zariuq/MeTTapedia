@@ -58,7 +58,7 @@ theorem refineStep_frame {s s' : Store N V} {p : N × V} (h : refineStep s p = s
   | some w =>
       rw [hs] at h
       by_cases hw : w = p.2
-      · simp only [hw, if_true] at h
+      · simp only [hw, ite_true] at h
         injection h with h
         rw [h]
       · simp [hw] at h
@@ -213,14 +213,14 @@ theorem matchCodeIn_frame {n : Nm X} : ∀ (bound : List (Nm X)) (p t : Tm S X) 
       have hnm : n ≠ m := fun e => hn (by simp [codeHoles, e])
       cases hhm : CodeId.hole m with
       | true =>
-          simp only [hhm, if_true] at h
+          simp only [hhm, ite_true] at h
           cases hg : contextualVal bound t with
           | none => simp [hg] at h
           | some g =>
               simp only [hg] at h
               exact refineStep_frame h hnm
       | false =>
-          simp only [hhm, Bool.false_eq_true, if_false] at h
+          simp only [hhm, Bool.false_eq_true, ite_false] at h
           cases t with
           | var k =>
               simp only at h
@@ -435,7 +435,7 @@ theorem matchCode2In_frame {n : Nm X} : ∀ (bound : List (Nm X)) (p t : Tm S X)
       have hnm : n ≠ m := fun e => hn (by simp [codeHoles, e])
       cases hhm : CodeId.hole m with
       | true =>
-          simp only [hhm, if_true] at h
+          simp only [hhm, ite_true] at h
           cases hg : contextualVal bound t with
           | some g =>
               simp only [hg] at h
@@ -466,7 +466,7 @@ theorem matchCode2In_frame {n : Nm X} : ∀ (bound : List (Nm X)) (p t : Tm S X)
               | sym _ | fn _ | pvar _ | lam _ _ _ | app _ _ | quote _ | pquote _ | ctx _ _
               | letP _ _ _ | alt _ _ => cases h
       | false =>
-          simp only [hhm, Bool.false_eq_true, if_false] at h
+          simp only [hhm, Bool.false_eq_true, ite_false] at h
           cases t with
           | var k =>
               simp only at h

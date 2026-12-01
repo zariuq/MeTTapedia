@@ -43,7 +43,7 @@ theorem CoreStep.compiled {configuration next : Configuration} (step : CoreStep 
   | lambda dispatch =>
       rw [reducts_apply]
       apply List.mem_append_right
-      simp only [if_pos ((lambdaCondition_iff _ _).mpr dispatch), List.mem_singleton]
+      simp only [ite_eq_left ((lambdaCondition_iff _ _).mpr dispatch), List.mem_singleton]
 
 theorem step_reflected (configuration : Configuration) (target : Pattern)
     (step : theory.Step (encodeConfiguration configuration) target) :
@@ -81,13 +81,13 @@ theorem step_reflected (configuration : Configuration) (target : Pattern)
             simp only [↓reduceIte] at step
             cases List.mem_singleton.mp step
             exact ⟨_, .quote, rfl⟩
-          · simp only [if_neg quotation] at step
+          · simp only [ite_eq_right quotation] at step
             by_cases conditional : value = .symbol "if"
             · subst value
               simp only [↓reduceIte] at step
               cases List.mem_singleton.mp step
               exact ⟨_, .conditional, rfl⟩
-            · simp only [if_neg conditional] at step
+            · simp only [ite_eq_right conditional] at step
               cases List.mem_singleton.mp step
               exact ⟨_, .function quotation conditional, rfl⟩
       | conditional positive negative environment rest =>
@@ -111,12 +111,12 @@ theorem step_reflected (configuration : Configuration) (target : Pattern)
             simp only [↓reduceIte] at eval
             cases List.mem_singleton.mp eval
             exact ⟨_, .eval, rfl⟩
-          · simp only [if_neg evalFunction, List.not_mem_nil] at eval
+          · simp only [ite_eq_right evalFunction, List.not_mem_nil] at eval
       · by_cases enabled : LambdaCondition function arguments
-        · simp only [if_pos enabled] at lambda
+        · simp only [ite_eq_left enabled] at lambda
           cases List.mem_singleton.mp lambda
           exact ⟨_, .lambda ((lambdaCondition_iff _ _).mp enabled), rfl⟩
-        · simp only [if_neg enabled, List.not_mem_nil] at lambda
+        · simp only [ite_eq_right enabled, List.not_mem_nil] at lambda
 
 theorem step_iff (configuration next : Configuration) :
     theory.Step (encodeConfiguration configuration) (encodeConfiguration next) ↔ CoreStep configuration next := by

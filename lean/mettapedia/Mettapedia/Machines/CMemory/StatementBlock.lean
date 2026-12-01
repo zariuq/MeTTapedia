@@ -634,12 +634,12 @@ def Profile.recordExtent (profile : Profile) (type : CType) : Option Nat :=
 
 @[simp] theorem Profile.recordExtent_of_not_mem (profile : Profile) (type : CType)
     (outside : type ∉ profile.recordTypes) : profile.recordExtent type = none := by
-  simp only [Profile.recordExtent, outside, if_false]
+  simp only [Profile.recordExtent, outside, ite_false]
 
 @[simp] theorem Profile.recordExtent_of_mem (profile : Profile) (type : CType)
     (declared : type ∈ profile.recordTypes) :
     profile.recordExtent type = profile.cellExtent type := by
-  simp only [Profile.recordExtent, declared, if_true]
+  simp only [Profile.recordExtent, declared, ite_true]
 
 theorem Profile.recordExtent_eq_some_iff (profile : Profile) (type : CType) (extent : Nat) :
     profile.recordExtent type = some extent ↔
@@ -1142,7 +1142,7 @@ theorem dot_layout_uses_retained_object_type (profile : Profile) (context : Cont
     (objects profile context).fieldLayout fallback owner false = layouts type := by
   funext name
   simp only [objects, ReadExpressions.ObjectReads.fieldLayout, provided, Option.map_some,
-    fieldLayouts, typed, bind, Option.bind_some, Bool.false_eq_true, if_false]
+    fieldLayouts, typed, bind, Option.bind_some, Bool.false_eq_true, ite_false]
 
 /-- A missing owner type has no invented global-name descriptor in the
 explicit record profile. -/
@@ -1610,7 +1610,7 @@ theorem local_object_keeps_field_inventory (profile : Profile) (fallback : Layou
     (objects profile context).fieldLayout fallback (.identifier name) false = layouts type := by
   simp only [objects, ObjectReads.fieldLayout, inventory, Option.map_some]
   funext fieldName
-  simp only [fieldLayouts, ScalarBytes.typeOf?, types, known, bind, Option.bind_some, Bool.false_eq_true, if_false]
+  simp only [fieldLayouts, ScalarBytes.typeOf?, types, known, bind, Option.bind_some, Bool.false_eq_true, ite_false]
 
 /-- A scalar pointer selects the pointee's record inventory. Nullable values
 still retain the validity and dereference obligations of the reader. -/
@@ -1964,7 +1964,7 @@ theorem parameter_record_keeps_complete_copy (profile : Profile)
       (region name extent (fun address => CProg.initializeCells address fields >>= fun _ =>
         body (Function.update context name (some (.object type address)))) >>= fun result =>
           pure (restore name (context name) result)) := by
-  simp only [parameter, if_true, admitted, complete]
+  simp only [parameter, ite_true, admitted, complete]
 
 theorem parameter_wrong_record_type_refused (profile : Profile)
     (region : AutomaticRegion Context) (context : Context) (type sourceType : CType)
@@ -1972,7 +1972,7 @@ theorem parameter_wrong_record_type_refused (profile : Profile)
     (body : Context → CProg CVal (Result Context)) :
     parameter profile region context type name (.record sourceType fields) body =
       CProg.undefined := by
-  simp only [parameter, different, if_false]
+  simp only [parameter, different, ite_false]
   exact undefined_bind _
 
 theorem parameter_incomplete_record_refused (profile : Profile)
@@ -1982,7 +1982,7 @@ theorem parameter_incomplete_record_refused (profile : Profile)
     (body : Context → CProg CVal (Result Context)) :
     parameter profile region context type name (.record type fields) body =
       CProg.undefined := by
-  simp only [parameter, if_true, admitted, incomplete, if_false]
+  simp only [parameter, ite_true, admitted, incomplete, ite_false]
   exact undefined_bind _
 
 theorem parameter_scalar_cannot_impersonate_record (profile : Profile)

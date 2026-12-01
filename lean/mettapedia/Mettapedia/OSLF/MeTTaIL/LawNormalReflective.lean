@@ -320,7 +320,7 @@ theorem LawStep.binderHead_eq {declaration : ReflectivePresentationDecl}
     | some rest => rfl
     | none =>
       by_cases parallel : kind = declaration.parallelCollection
-      · simp only [ofPattern, parallel, if_true, ofList_eq_map]
+      · simp only [ofPattern, parallel, ite_true, ofList_eq_map]
         exact fold_perm (permutation.map _)
       · simp [ofPattern, parallel]
   | @members elements others rest _ =>
@@ -332,7 +332,7 @@ theorem LawStep.binderHead_eq {declaration : ReflectivePresentationDecl}
     | some rest => rfl
     | none =>
       by_cases parallel : kind = declaration.parallelCollection
-      · simp only [ofPattern, parallel, if_true, ofList_eq_map, List.map_append,
+      · simp only [ofPattern, parallel, ite_true, ofList_eq_map, List.map_append,
           List.map_cons, List.foldr_cons, fold_append, join_assoc]
       · simp [ofPattern, parallel]
   | @unit kind law label before after rest found unit =>
@@ -576,13 +576,13 @@ theorem LawStep.resolveQuotes {declaration : ReflectivePresentationDecl}
     · obtain ⟨rfl, rfl⟩ := single
       simp only [List.map_nil, List.nil_append, finishResolveApply]
       by_cases quoted : label = declaration.quoteConstructor
-      · simp only [quoted, if_true]
+      · simp only [quoted, ite_true]
         rcases LawSame.exposedDrop?_cases compatible ih with ⟨none₁, none₂⟩ | ⟨name, name', some₁, some₂, same⟩
         · rw [none₁, none₂]
           exact lawSame_apply_congr _ (.cons ih .nil)
         · rw [some₁, some₂]
           exact same
-      · simp only [quoted, if_false]
+      · simp only [quoted, ite_false]
         exact lawSame_apply_congr _ (.cons ih .nil)
     · have notOne : (before.map (ReflectiveSubstitution.resolveQuotes declaration) ++
           ReflectiveSubstitution.resolveQuotes declaration argument ::
@@ -652,7 +652,7 @@ theorem LawStep.substituteResolved {declaration : ReflectivePresentationDecl}
     · obtain ⟨rfl, rfl⟩ := single
       simp only [List.nil_append]
       by_cases quoted : label = declaration.quoteConstructor
-      · simp only [ReflectiveSubstitution.substituteResolved, quoted, if_true]
+      · simp only [ReflectiveSubstitution.substituteResolved, quoted, ite_true]
         exact .rel _ _ (.apply (before := []) (after := []) inner)
       · by_cases dropped : label = declaration.dropConstructor
         · have notQuote : ¬ declaration.dropConstructor = declaration.quoteConstructor :=
@@ -661,13 +661,13 @@ theorem LawStep.substituteResolved {declaration : ReflectivePresentationDecl}
               matchesBinder declaration depth changed := by
             simp only [matchesBinder, inner.binderHead_eq compatible]
           by_cases hit : matchesBinder declaration depth changed = true
-          · simp only [ReflectiveSubstitution.substituteResolved, dropped, notQuote, if_false, if_true,
+          · simp only [ReflectiveSubstitution.substituteResolved, dropped, notQuote, ite_false, ite_true,
               decision, hit]
             exact .refl _
-          · simp only [ReflectiveSubstitution.substituteResolved, dropped, notQuote, if_false, if_true,
+          · simp only [ReflectiveSubstitution.substituteResolved, dropped, notQuote, ite_false, ite_true,
               decision, hit, Bool.false_eq_true]
             exact lawSame_apply_congr _ (.cons (ih depth) .nil)
-        · simp only [ReflectiveSubstitution.substituteResolved, quoted, dropped, if_false]
+        · simp only [ReflectiveSubstitution.substituteResolved, quoted, dropped, ite_false]
           exact lawSame_apply_congr _ (.cons (ih depth) .nil)
     · have notOne : (before ++ argument :: after).length ≠ 1 := by
         intro one; apply single
@@ -744,7 +744,7 @@ theorem LawStep.substituteViewed {declaration : ReflectivePresentationDecl}
     · obtain ⟨rfl, rfl⟩ := single
       simp only [List.nil_append]
       by_cases quoted : label = declaration.quoteConstructor
-      · simp only [ReflectiveSubstitution.substituteViewed, quoted, if_true]
+      · simp only [ReflectiveSubstitution.substituteViewed, quoted, ite_true]
         exact lawSame_apply_congr _ (.cons (ih insideQuote depth) .nil)
       · by_cases dropped : label = declaration.dropConstructor
         · have notQuote : ¬ declaration.dropConstructor = declaration.quoteConstructor :=
@@ -753,13 +753,13 @@ theorem LawStep.substituteViewed {declaration : ReflectivePresentationDecl}
               matchesBinder declaration depth changed := by
             simp only [matchesBinder, inner.binderHead_eq compatible]
           by_cases hit : matchesBinder declaration depth changed = true
-          · simp only [ReflectiveSubstitution.substituteViewed, dropped, notQuote, if_false, if_true,
+          · simp only [ReflectiveSubstitution.substituteViewed, dropped, notQuote, ite_false, ite_true,
               decision, hit]
             exact .refl _
-          · simp only [ReflectiveSubstitution.substituteViewed, dropped, notQuote, if_false, if_true,
+          · simp only [ReflectiveSubstitution.substituteViewed, dropped, notQuote, ite_false, ite_true,
               decision, hit, Bool.false_eq_true]
             exact lawSame_apply_congr _ (.cons (ih atIndex depth) .nil)
-        · simp only [ReflectiveSubstitution.substituteViewed, quoted, dropped, if_false]
+        · simp only [ReflectiveSubstitution.substituteViewed, quoted, dropped, ite_false]
           exact lawSame_apply_congr _ (.cons (ih atIndex depth) .nil)
     · have notOne : (before ++ argument :: after).length ≠ 1 := by
         intro one; apply single
@@ -923,9 +923,9 @@ theorem normalizeReflectiveReplacement_lawSame (declaration : ReflectivePresenta
       cases rest
       unfold normalizeReflectiveReplacement
       by_cases quote : (constructor == declaration.quoteConstructor) = true
-      · simp only [quote, if_true]
+      · simp only [quote, ite_true]
         exact lawSame_apply_congr _ (.cons (normalizeReflective_lawSame declaration payloadSame) .nil)
-      · simp only [quote, Bool.false_eq_true, if_false]
+      · simp only [quote, Bool.false_eq_true, ite_false]
         exact normalizeReflective_lawSame declaration same
   · have shaped' : ¬ ∃ constructor payload, replacement' = .apply constructor [payload] := by
       rintro ⟨constructor, payload, rfl⟩

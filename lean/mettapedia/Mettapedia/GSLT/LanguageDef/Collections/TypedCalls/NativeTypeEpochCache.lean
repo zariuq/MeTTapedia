@@ -42,7 +42,7 @@ theorem bind_sound {size : Nat} (configuration : Source) (external : ExternalVie
   by_cases admitted : (NativeTypingScopeEpochs.check (NativeTypingScopeEpochs.execute before actions)
       (NativeTypingScopeEpochs.token before) && TypeReadScopeMemo.inheritedBound before.scope) = true
   · have flags := Bool.and_eq_true_iff.mp admitted
-    simp only [bindImage, admitted, if_true]
+    simp only [bindImage, admitted, ite_true]
     rw [NativeTypingScopeEpochs.validated_snapshot configuration before epochsValid actions
       ((TypeReadScopeMemo.inheritedBound_iff _).mp flags.2) flags.1]
     exact valid

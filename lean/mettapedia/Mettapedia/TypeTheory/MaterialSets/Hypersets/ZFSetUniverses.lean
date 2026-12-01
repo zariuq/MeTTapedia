@@ -78,9 +78,9 @@ theorem closed_pair_mem {U a b : ZFSet.{u}} (hU : Closed U) (ha : a ∈ U) (hb :
   have values : ∀ z ∈ ZFSet.powerset (ZFSet.powerset (∅ : ZFSet.{u})), f z ∈ U := by
     intro z _
     by_cases h : (∅ : ZFSet.{u}) ∈ z
-    · simp only [f, if_pos h]
+    · simp only [f, ite_eq_left h]
       exact hb
-    · simp only [f, if_neg h]
+    · simp only [f, ite_eq_right h]
       exact ha
   have same : replacement (ZFSet.powerset (ZFSet.powerset (∅ : ZFSet.{u}))) f = {a, b} := by
     ext y
@@ -94,11 +94,11 @@ theorem closed_pair_mem {U a b : ZFSet.{u}} (hU : Closed U) (ha : a ∈ U) (hb :
         simp [f, h]
     · rintro (rfl | rfl)
       · refine ⟨∅, ZFSet.mem_powerset.mpr (ZFSet.empty_subset _), ?_⟩
-        simp only [f, if_neg (ZFSet.notMem_empty ∅)]
+        simp only [f, ite_eq_right (ZFSet.notMem_empty ∅)]
       · refine ⟨{∅}, ZFSet.mem_powerset.mpr fun w hw => ?_, ?_⟩
         · rw [ZFSet.mem_singleton.mp hw]
           exact ZFSet.mem_powerset.mpr (ZFSet.empty_subset _)
-        · simp only [f, if_pos (ZFSet.mem_singleton.mpr rfl)]
+        · simp only [f, ite_eq_left (ZFSet.mem_singleton.mpr rfl)]
   rw [← same]
   exact hU.replacement_mem hP f values
 
@@ -212,7 +212,7 @@ theorem isGrothendieckUniverse_iff_closed (U : WellFoundedPart.{u}) :
       let f : ZFSet.{u} → ZFSet.{u} := fun x => if h : x ∈ toZF X then toZF (F ⟨_, hX' h⟩) else ∅
       have hf : ∀ b : El Mem X, f (toZF b.1) = toZF (F b) := fun b => by
         have hb : toZF b.1 ∈ toZF X := mem_iff_equiv_mem.mp b.2
-        simp only [f, dif_pos hb]
+        simp only [f, dite_eq_left hb]
         exact congrArg (fun c => toZF (F c)) (El.ext propositional (Equiv.symm_apply_apply _ _))
       have values : ∀ x ∈ toZF X, f x ∈ toZF U := fun x hx => by
         have e := hf ⟨ofZF x, hX' hx⟩
@@ -534,7 +534,7 @@ noncomputable def decodeHSet (y : ZFSet.{u + 1}) : HSet.{u} :=
 /-- Decoding a code returns the hyperset. -/
 theorem decodeHSet_code (x : HSet.{u}) : decodeHSet (code x) = x := by
   have hex : ∃ z : HSet.{u}, code z = code x := ⟨x, rfl⟩
-  rw [decodeHSet, dif_pos (h := Classical.propDecidable _) hex]
+  rw [decodeHSet, dite_eq_left (h := Classical.propDecidable _) hex]
   exact code_injective (Classical.choose_spec hex)
 
 /-- The set of all hyperset codes. -/

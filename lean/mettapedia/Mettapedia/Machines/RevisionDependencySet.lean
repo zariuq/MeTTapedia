@@ -755,7 +755,7 @@ theorem observeOne_preserves_consulted (source : SourceId)
     · subst other
       simpa only [↓reduceIte] using
         (CapturedReadView.mem_consulted_consult_iff _ _ _ _).mpr (Or.inl consulted)
-    · simpa only [if_neg equal] using consulted
+    · simpa only [ite_eq_right equal] using consulted
   · exact consulted
 
 theorem observeList_preserves_consulted (source : SourceId)

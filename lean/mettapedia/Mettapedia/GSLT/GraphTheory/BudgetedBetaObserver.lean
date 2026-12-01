@@ -391,7 +391,7 @@ theorem unrestricted_omega_incomplete (fuel : ℕ) :
     rw [noPair]
     decide
   unfold NormalFormObserver.verdict
-  rw [if_pos ⟨trivial, trivial⟩, dif_neg notFound]
+  rw [ite_eq_left ⟨trivial, trivial⟩, dite_eq_right notFound]
 
 theorem Omega_betaConv_self : BetaConv LambdaTerm.Omega LambdaTerm.Omega :=
   betaConv_equivalence.refl _

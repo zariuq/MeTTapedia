@@ -32,7 +32,7 @@ theorem source_gate {request : Request}
 theorem start_universe_accounted (request : Request)
     (checked : checkOpenPatternWellSorted request.plan.snapshot.language request.plan.snapshot.free
       request.bound request.expected request.root = true) : UniverseAccounted request (start request) := by
-  simp only [UniverseAccounted, start, checked, if_true]
+  simp only [UniverseAccounted, start, checked, ite_true]
   exact .inr (.inl (List.mem_cons_of_mem _ List.mem_cons_self))
 
 theorem tick_universe_accounted (request : Request) (state : State request)
@@ -114,7 +114,7 @@ theorem start_obligations_empty (request : Request)
     (checked : checkOpenPatternWellSorted request.plan.snapshot.language request.plan.snapshot.free
       request.bound request.expected request.root = true) : (start request).unresolved = [] := by
   have empty : request.plan.obligations = [] := List.isEmpty_iff.mp accepted
-  simp only [start, checked, if_true, empty, List.map_nil]
+  simp only [start, checked, ite_true, empty, List.map_nil]
 
 theorem expansion_no_initial_failure (request : Request) (state : State request) (task : Task request) :
     ∀ reason ∈ (expand request state task).unresolved, InitialFailure reason = false := by

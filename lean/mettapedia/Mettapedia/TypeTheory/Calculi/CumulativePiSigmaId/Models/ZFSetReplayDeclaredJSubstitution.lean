@@ -359,7 +359,7 @@ theorem unchanged_image_value (h : CofinalInaccessibles.{u})
     (index : Fin 4) (different : index ≠ 0) (env : Environment.{u} 4) :
     (imageMeaning h heads constants index).value env = env index := by
   have assembled := image_assembles h heads constants index
-  simp only [computedMethodImageCodes, computedMethodSubstitution, if_neg different] at assembled
+  simp only [computedMethodImageCodes, computedMethodSubstitution, ite_eq_right different] at assembled
   exact agrees_with_type_expressions heads (identityConstants h ∅ 0 1 constants)
     (.var : Code 4) (.var index)
     (subst computedMethodSubstitution (Intrinsic.contextAXPD.lookup index))

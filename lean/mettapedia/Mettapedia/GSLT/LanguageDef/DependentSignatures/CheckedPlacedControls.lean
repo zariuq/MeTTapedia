@@ -91,10 +91,10 @@ theorem label_denied (form proof : Data) (child : Packet) :
 /-- Even a sequence of unrelated placed reactions at this display cannot
 reach the ill-sorted identity endpoint. This includes every finite search stage. -/
 theorem no_identity_path (authority : Authority Tower.rules) :
-    ¬ Relation.ReflTransGen (Placed Tower.rules (fun e => e ∈ eqs) (fun r => r ∈ rules) (Permits authority)
+    ¬ Relation.ReflTransGen (Placed Tower.rules {e | e ∈ eqs} {r | r ∈ rules} (Permits authority)
       pointsContext (reflexivity.display lhs)) (reflexivity.filled lhs) (reflexivity.filled rhs) := by
   intro path
-  have inv {t} (p : Relation.ReflTransGen (Placed Tower.rules (fun e => e ∈ eqs) (fun r => r ∈ rules)
+  have inv {t} (p : Relation.ReflTransGen (Placed Tower.rules {e | e ∈ eqs} {r | r ∈ rules}
       (Permits authority) pointsContext (reflexivity.display lhs)) (reflexivity.filled lhs) t) :
       FormationSensitive.Judgment Tower.rules pointsContext t (reflexivity.display lhs) := by
     induction p with

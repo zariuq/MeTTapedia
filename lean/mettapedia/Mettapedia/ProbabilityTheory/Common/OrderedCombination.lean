@@ -76,7 +76,7 @@ theorem calibrated_unique (r₁ r₂ : NormalizedRepresentationResult α)
   have h := calibrateAt_independent r₁ r₂ a ha x
   change r₁.Θ x / r₁.Θ a = r₂.Θ x / r₂.Θ a at h
   rw [← hanchor] at h
-  exact (div_left_inj' (ne_of_gt (anchor_pos r₁ ha))).mp h
+  exact (div_left_inj₀ (ne_of_gt (anchor_pos r₁ ha))).mp h
 
 /-- Additive readouts observe the independently defined canonical iterates. -/
 theorem observe_iterate (r : NormalizedRepresentationResult α) (a : α) (n : ℕ) :

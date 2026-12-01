@@ -248,7 +248,7 @@ theorem sentryFacts_of_argCount (hΓ : Functional Γ) :
   | A :: As, v :: vs, h => by
       simp only [argCountI] at h
       refine .cons (fun hg => ?_) (sentryFacts_of_argCount hΓ fun h0 => h (by rw [h0, mul_zero]))
-      rw [if_pos hg] at h
+      rw [ite_eq_left hg] at h
       exact SHolds.of_guardCount hΓ fun h0 => h (by rw [h0, zero_mul])
   | [], _ :: _, h => (h rfl).elim
   | _ :: _, [], h => by simp [argCountI] at h
@@ -284,7 +284,7 @@ theorem sversion_eq_protocol {bodyP bodyV : (List Atom → Multiset Atom) → Li
   | n + 1, vs, hvs => by
       simp only [sealedProtocolRun, versionRun]
       rw [chainCall_closedI, sargCount_of_entryFacts hvs, one_nsmul]
-      simp only [if_pos h.resultGuarded]
+      simp only [ite_eq_left h.resultGuarded]
       rw [h.calls _ _ (sversion_eq_protocol h n) (fun ws hws r hr => by
           rw [sversion_eq_protocol h n ws hws] at hr
           exact sversion_results h n ws hws r hr) vs hvs]
@@ -697,7 +697,7 @@ theorem refute_checked_call (hΓ : Functional Γ) {R T : Ty Empty}
       (chainCallI (sealedInfo Γ funs) (metatype grounded) body (arrow (Cs.map Ty.lift) R.lift) vs) = 0 := by
   refine refute_exact refutes (fun r hr => ?_) ground
   rw [chainCall_closedI] at hr
-  simp only [if_pos rg] at hr
+  simp only [ite_eq_left rg] at hr
   obtain ⟨-, hr⟩ := Multiset.mem_nsmul.mp hr
   obtain ⟨r', -, hr⟩ := Multiset.mem_bind.mp hr
   obtain ⟨hne, hr⟩ := Multiset.mem_nsmul.mp hr
@@ -751,7 +751,7 @@ theorem funTrees_of_row {C : String} {As : List (Ty String)} {R : Ty String}
   have args : argEqs 1 As js = {ctorEqs 1 As ds} := argEqs_singletons 1 As _ _ (by simp [len]) hjs
   unfold funTrees
   rw [info_symbol, row]
-  simp only [Multiset.coe_singleton, Multiset.singleton_bind, arrowSplit_arrow, len, if_true, args,
+  simp only [Multiset.coe_singleton, Multiset.singleton_bind, arrowSplit_arrow, len, ite_true, args,
     Multiset.map_singleton]
 
 /-- **The computation judgment reads the declaration**: running `(f args)` returns a
@@ -794,7 +794,7 @@ theorem value_ignores_comp {f : String} (hf : funs f) (args : List Atom) :
     unfold funTrees
     rw [sealedInfo_symbol]
     simp [termRows, hf]
-  simp only [nodeInfo, none, Multiset.card_zero, if_true]
+  simp only [nodeInfo, none, Multiset.card_zero, ite_true]
 
 /-- **A held call is never certified at a sealed list sort**, whatever its declared
 result: the certification side reads the value judgment only. -/
@@ -939,7 +939,7 @@ theorem cell_passes_expression (grounded : String → Bool) :
   have passes : TypedCalls.guardCount (sealedInfo listTDecls listTFuns consOne) (.sym "Expression")
       (metatype grounded consOne) = 1 := by
     unfold TypedCalls.guardCount
-    rw [if_pos zero]
+    rw [ite_eq_left zero]
     simp [consOne, app, metatype]
   refine ⟨holds, passes, fun refutes => ?_⟩
   have := refutes consOne (by simp [consOne, app, sym, num, Ground, GroundAll]) holds
@@ -972,10 +972,10 @@ theorem buildDecls_rigid : RigidSig buildDecls := by
   intro s ρ hρ
   by_cases hb : s = "build"
   · subst hb
-    simp only [buildDecls, if_true, List.mem_singleton] at hρ
+    simp only [buildDecls, ite_true, List.mem_singleton] at hρ
     subst hρ
     exact rigidRow_arrow _ _ (by simp [Rigid, listOf])
-  · simp only [buildDecls, if_neg hb] at hρ
+  · simp only [buildDecls, ite_eq_right hb] at hρ
     exact decls_rigid s ρ hρ
 
 /-- **`build` refuted at `Nat`, before it runs**: on arguments meeting its entry facts,
@@ -1017,10 +1017,10 @@ theorem idt_exempt (grounded : String → Bool) :
     intro s ρ hρ
     by_cases hs : s = "idt"
     · subst hs
-      simp only [idtDecls, if_true, List.mem_singleton] at hρ
+      simp only [idtDecls, ite_true, List.mem_singleton] at hρ
       subst hρ
       exact ⟨by simp [arrow, Rigid], fun hf => absurd (Or.inr rfl) hf⟩
-    · simp only [idtDecls, if_neg hs] at hρ
+    · simp only [idtDecls, ite_eq_right hs] at hρ
       exact (buildDecls_rigid.sealed idtFuns) s ρ hρ
   refine ⟨fun rig => ?_, sealedRig, refutesGround_of_shape idtDecls_functional sealedRig
     (by simp [MetaName, listNum, listOf]) (by simp [MetaName]) (by simp [shapeOf, listNum, listOf])⟩
@@ -1041,7 +1041,7 @@ theorem polyDecls_functional : Functional polyDecls := by
 
 theorem count_poly_constant (T : Ty Empty) : count (info polyDecls (sym "c")) T = 1 := by
   classical
-  rw [count_eq_ite polyDecls_functional, if_pos]
+  rw [count_eq_ite polyDecls_functional, ite_eq_left]
   have : theDeriv polyDecls_functional (sym "c") = ⟨(Ty.var "t").map DVar.own, []⟩ := by
     have h' := eff_theDeriv polyDecls_functional (sym "c")
     rw [info_symbol] at h'
@@ -1126,7 +1126,7 @@ theorem function_head_construction_breaks (grounded : String → Bool) :
   · exact body
   · simp only [sealedProtocolRun]
     rw [chainCall_closedI]
-    simp only [argCountI, one_nsmul, if_pos listNum_guarded]
+    simp only [argCountI, one_nsmul, ite_eq_left listNum_guarded]
     rw [body, Multiset.singleton_bind,
       guardCount_of_ne (sealedInfo listTDecls listTFuns heldBuild) listNum (metatype grounded heldBuild)
         (by simp [listNum, listOf]),

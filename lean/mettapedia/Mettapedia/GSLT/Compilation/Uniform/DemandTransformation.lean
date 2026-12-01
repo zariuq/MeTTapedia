@@ -722,7 +722,7 @@ theorem forward {moves : List ℕ} {x y : Expr} {bag : Multiset Expr} (at_ : AtR
     · exact inside
   have committed := commitRule_fires (R := R) (relation := relation)
     (θ := fun n => if n = 0 then x else y) (rest := added + (demand relation x ::ₘ rest)) (by simpa using answerInRest)
-  simp only [one_ne_zero, if_false, if_true] at committed
+  simp only [one_ne_zero, ite_false, ite_true] at committed
   have commitIn : commitRule relation ∈ runRules program moves :=
     List.mem_append_left _ (List.mem_append_right _ (List.mem_map.mpr ⟨relation, member, rfl⟩))
   refine ⟨_, multiStep_trans (fire seedIn seeded) (multiStep_trans (multiStep_mono inDemand answering)

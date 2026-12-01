@@ -35,7 +35,7 @@ theorem ext_cylinders {μ ν : Measure (Nat → X)} [IsProbabilityMeasure μ] [I
   intro I
   let n := I.sup id + 1
   let cls := fun (p : Nat → X) (i : Fin n) => p i.val
-  have mcls : Measurable cls := measurable_pi_lambda _ fun _ => measurable_pi_apply _
+  have mcls : Measurable cls := Measurable.of_eval fun _ => measurable_pi_apply _
   have equal : ν.map cls = μ.map cls := by
     apply Measure.ext_of_singleton
     intro a
@@ -47,7 +47,7 @@ theorem ext_cylinders {μ ν : Measure (Nat → X)} [IsProbabilityMeasure μ] [I
     rw [Measure.map_apply mcls (MeasurableSet.singleton _),Measure.map_apply mcls (MeasurableSet.singleton _),
       layout,agree]
   let project := fun (v : Fin n → X) (i : I) => v ⟨i.val,Nat.lt_succ_of_le (Finset.le_sup (f := id) i.property)⟩
-  have mp : Measurable project := measurable_pi_lambda _ fun _ => measurable_pi_apply _
+  have mp : Measurable project := Measurable.of_eval fun _ => measurable_pi_apply _
   have reduced := congrArg (Measure.map project) equal
   have factor : project ∘ cls = I.restrict (π := fun _ => X) := rfl
   simpa only [Measure.map_map mp mcls,factor] using reduced
@@ -97,12 +97,12 @@ theorem rows_apply (q : Q) (K : List X → Prob X) (w : List (X × Q)) (x : X) (
 
 omit [DecidableEq X] [DecidableEq Q] [Fintype Q] [MeasurableSingletonClass Q] in
 theorem measurable_recorded (q : Q) : Measurable (recorded δ q) := by
-  apply measurable_pi_lambda
+  apply Measurable.of_eval
   intro n
   let observe (v : Fin (n+1) → X) := (v (Fin.last n),δ ((List.ofFn (fun i : Fin n => v i.castSucc)).foldl δ q) (v (Fin.last n)))
   have finiteMap : Measurable observe := measurable_of_countable _
   have take : Measurable (fun (path : Nat → X) (i : Fin (n+1)) => path i.val) :=
-    measurable_pi_lambda _ fun i => measurable_pi_apply i.val
+    Measurable.of_eval fun i => measurable_pi_apply i.val
   exact finiteMap.comp take
 
 omit [Fintype X] [MeasurableSpace X] [MeasurableSingletonClass X] [Fintype Q] [MeasurableSpace Q] [MeasurableSingletonClass Q] in
@@ -111,13 +111,13 @@ private theorem pull (q : Q) (w : List (X × Q)) :
   ext path
   simp only [Set.mem_preimage,cylinder_prefix,recorded_prefix]
   by_cases valid : annotate δ q (w.map Prod.fst) = w
-  · rw [if_pos valid,cylinder_prefix,List.length_map]
+  · rw [ite_eq_left valid,cylinder_prefix,List.length_map]
     constructor
     · intro h
       simpa using congrArg (List.map Prod.fst) h
     · intro h
       rwa [h]
-  · rw [if_neg valid]
+  · rw [ite_eq_right valid]
     refine ⟨?_,False.elim⟩
     intro h
     have projection : wordAt path w.length = w.map Prod.fst := by simpa using congrArg (List.map Prod.fst) h
@@ -140,8 +140,7 @@ theorem cylinder_law (q : Q) (K : List X → Prob X) (w : List (X × Q)) :
 the same probability on either presentation of the monitored path. -/
 theorem recorded_law (q : Q) (K : List X → Prob X) :
     (law K).map (recorded δ q) = law (rows δ q K) := by
-  let _ : IsProbabilityMeasure ((law K).map (recorded δ q)) :=
-    Measure.isProbabilityMeasure_map (measurable_recorded δ q).aemeasurable
+  let _ : IsProbabilityMeasure ((law K).map (recorded δ q)) := inferInstance
   apply ext_cylinders
   intro w
   rw [Measure.map_apply (measurable_recorded δ q) (cylinder_measurable _),pull,cylinder_law]

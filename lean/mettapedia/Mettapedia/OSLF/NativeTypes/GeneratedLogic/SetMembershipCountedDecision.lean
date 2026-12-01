@@ -114,7 +114,7 @@ theorem atLeast_hf_iff {count : ℕ} {label : StepLabel} {inner : Formula 0} {te
       HFSets.sat Env.closed (.atLeast count .forward label inner) (hfOf holds) := by
   change _ ↔ HFSets.AtLeast count fun other => (memberLabel label ∧ other.1 ∈ zfOf term) ∧ HFSets.sat Env.closed inner other
   by_cases labelled : memberLabel label
-  · rw [if_pos labelled, countDecide_iff (fun z => ∃ zHolds : IsHFSet z, HFSets.sat Env.closed inner ⟨z, zHolds⟩) count
+  · rw [ite_eq_left labelled, countDecide_iff (fun z => ∃ zHolds : IsHFSet z, HFSets.sat Env.closed inner ⟨z, zHolds⟩) count
       (membersOf term) (hf_members holds) (fun value member => by
         rw [each value member (hf_members holds value member)]
         exact ⟨fun accepted => ⟨_, accepted⟩, fun ⟨_, accepted⟩ => accepted⟩),
@@ -127,7 +127,7 @@ theorem atLeast_hf_iff {count : ℕ} {label : StepLabel} {inner : Formula 0} {te
       exact (shape.mpr many).mono fun _ found => ⟨⟨labelled, found.1⟩, found.2⟩
     · intro many
       exact shape.mp (many.mono fun _ found => ⟨found.1.2, found.2⟩)
-  · rw [if_neg labelled, decide_eq_true_eq]
+  · rw [ite_eq_right labelled, decide_eq_true_eq]
     constructor
     · rintro rfl
       exact ⟨[], rfl, List.Pairwise.nil, fun _ none => absurd none List.not_mem_nil⟩
@@ -158,8 +158,8 @@ theorem allButFewer_hf_iff {count : ℕ} {label : StepLabel} {inner : Formula 0}
     · exact fun many => many.mono fun other found => ⟨found.1, (HFSets.sat_dual_closed inner other).mp found.2⟩
   rw [rewritten, ← negated]
   by_cases labelled : memberLabel label
-  · simp only [if_pos labelled, Bool.not_eq_true', Bool.eq_false_iff, Ne]
-  · simp only [if_neg labelled, Bool.not_eq_true', Bool.eq_false_iff, Ne]
+  · simp only [ite_eq_left labelled, Bool.not_eq_true', Bool.eq_false_iff, Ne]
+  · simp only [ite_eq_right labelled, Bool.not_eq_true', Bool.eq_false_iff, Ne]
 
 theorem single_hf_iff {kind : CollType} {inner : Formula 0} {term : Pattern} (holds : IsHF term)
     {decides : Pattern → Bool}
@@ -251,9 +251,9 @@ theorem sometimeBefore_stageFor_iff {n : ℕ} (u : Fin n → Formula 0) {inner :
       memberLabel label ∧ ∃ part, ∃ within : part ⊆ stage (stageFor inner),
         HFSets.sat Env.closed (inner.subst u) (insertStage x within) := by
   by_cases plain : inner.guardedIn (fun _ => false) (fun _ => false) = true
-  · rw [show stageFor inner = guardedBound inner from if_pos plain]
+  · rw [show stageFor inner = guardedBound inner from ite_eq_left plain]
     exact sometimeBefore_guarded_iff u plain label x
-  · rw [show stageFor inner = countedStage inner from if_neg plain]
+  · rw [show stageFor inner = countedStage inner from ite_eq_right plain]
     exact sometimeBefore_countGuarded_iff u ok label x
 
 theorem alwaysBefore_stageFor_iff {n : ℕ} (u : Fin n → Formula 0) {inner : Formula n}
@@ -262,9 +262,9 @@ theorem alwaysBefore_stageFor_iff {n : ℕ} (u : Fin n → Formula 0) {inner : F
       (memberLabel label → ∀ part, ∀ within : part ⊆ stage (stageFor inner),
         HFSets.sat Env.closed (inner.subst u) (insertStage x within)) := by
   by_cases plain : inner.guardedIn (fun _ => false) (fun _ => false) = true
-  · rw [show stageFor inner = guardedBound inner from if_pos plain]
+  · rw [show stageFor inner = guardedBound inner from ite_eq_left plain]
     exact alwaysBefore_guarded_iff u plain label x
-  · rw [show stageFor inner = countedStage inner from if_neg plain]
+  · rw [show stageFor inner = countedStage inner from ite_eq_right plain]
     exact alwaysBefore_countGuarded_iff u ok label x
 
 theorem someOf_stageFor_iff {n : ℕ} (u : Fin n → Formula 0) {inner : Formula n}
@@ -272,9 +272,9 @@ theorem someOf_stageFor_iff {n : ℕ} (u : Fin n → Formula 0) {inner : Formula
     HFSets.sat Env.closed (.someOf (.base "Set") (inner.subst u)) x ↔
       ∃ y : HF, y.1 ∈ stage (stageFor inner) ∧ HFSets.sat Env.closed (inner.subst u) y := by
   by_cases plain : inner.guardedIn (fun _ => false) (fun _ => false) = true
-  · rw [show stageFor inner = guardedBound inner from if_pos plain]
+  · rw [show stageFor inner = guardedBound inner from ite_eq_left plain]
     exact someOf_guarded_iff u plain x
-  · rw [show stageFor inner = countedStage inner from if_neg plain]
+  · rw [show stageFor inner = countedStage inner from ite_eq_right plain]
     exact someOf_countGuarded_iff u ok x
 
 theorem everyOf_stageFor_iff {n : ℕ} (u : Fin n → Formula 0) {inner : Formula n}
@@ -282,9 +282,9 @@ theorem everyOf_stageFor_iff {n : ℕ} (u : Fin n → Formula 0) {inner : Formul
     HFSets.sat Env.closed (.everyOf (.base "Set") (inner.subst u)) x ↔
       ∀ y : HF, y.1 ∈ stage (stageFor inner) → HFSets.sat Env.closed (inner.subst u) y := by
   by_cases plain : inner.guardedIn (fun _ => false) (fun _ => false) = true
-  · rw [show stageFor inner = guardedBound inner from if_pos plain]
+  · rw [show stageFor inner = guardedBound inner from ite_eq_left plain]
     exact everyOf_guarded_iff u plain x
-  · rw [show stageFor inner = countedStage inner from if_neg plain]
+  · rw [show stageFor inner = countedStage inner from ite_eq_right plain]
     exact everyOf_countGuarded_iff u ok x
 
 /-- **The evaluation is exact**, when the variables read their instances as far as they may be read. -/

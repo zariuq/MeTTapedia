@@ -87,9 +87,9 @@ theorem recheck_uses_the_carriers_values {reached : Carrier} {remaining : List C
   | none => exact (Route.recheck.inj selected).symm
   | some available =>
     by_cases same : available.carrier = reached
-    · simp only [choose, if_pos same] at selected
+    · simp only [choose, ite_eq_left same] at selected
       split at selected <;> cases selected
-    · exact (Route.recheck.inj (by simpa only [choose, if_neg same] using selected)).symm
+    · exact (Route.recheck.inj (by simpa only [choose, ite_eq_right same] using selected)).symm
 
 theorem equal_carrier_transport (reached : Carrier) (remaining : List Chain) (evidence : Evidence)
     (same : evidence.carrier = reached) (f : TypeTerm → TypeTerm) :

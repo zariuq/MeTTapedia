@@ -189,7 +189,7 @@ theorem sigmoid_deriv_abs_bound (x : ℝ) :
     3. sigmoid_deriv_bound': s(1-s) ≤ 1/4 for s ∈ [0,1]
     4. lipschitzWith_of_nnnorm_deriv_le: bounded derivative → Lipschitz -/
 theorem sigmoid_lipschitz : LipschitzWith (1/4) Real.sigmoid := by
-  apply lipschitzWith_of_nnnorm_deriv_le differentiable_sigmoid
+  apply lipschitzWith_of_nnNorm_deriv_le differentiable_sigmoid
   intro x
   rw [Real.deriv_sigmoid]
   -- Need: ‖sigmoid x * (1 - sigmoid x)‖₊ ≤ 1/4
@@ -199,7 +199,7 @@ theorem sigmoid_lipschitz : LipschitzWith (1/4) Real.sigmoid := by
     apply mul_nonneg h1; linarith
   have hprod_bound := sigmoid_deriv_bound' (Real.sigmoid x) h1 h2
   -- Convert to nnnorm
-  rw [Real.nnnorm_of_nonneg hprod_nonneg]
+  rw [Real.nnNorm_of_nonneg hprod_nonneg]
   exact_mod_cast hprod_bound
 
 /-- Pointwise Lipschitz bound for sigmoid. -/

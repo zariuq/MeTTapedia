@@ -68,7 +68,7 @@ theorem semantics_eq : semantics = learnedSemantics.targetSemantics := by
   have absent : ¬ RuleApplication MILCheckedChain.base ruleInstance premises conclusion :=
     no_base_application
   unfold SemanticExtension.targetRuleMeaning
-  rw [dif_neg absent]
+  rw [dite_eq_right absent]
 
 variable {n : Nat} {context : Tower.Ctx n}
 

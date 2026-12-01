@@ -38,7 +38,7 @@ private theorem constructor_head_mismatch (caller : Subst) (left right : String)
     exact ordinary (Atom.symbol.inj (List.cons.inj equal).1))]
   rw [SpaceSemantics.matchValue.matchValues]
   simp only [SpaceSemantics.matchValue, Mettapedia.Languages.ProcessCalculi.MORK.matchAtom,
-    beq_iff_eq, if_neg different, Option.bind_eq_bind]
+    beq_iff_eq, ite_eq_right different, Option.bind_eq_bind]
   rfl
 
 private theorem some_constructor_mismatch (caller : Subst) (left right : String) (patterns values : List Atom)
@@ -230,13 +230,13 @@ private theorem evaluate_freshness_unbound_returns (host : Effects.State) (envir
       (by simp [freshnessSubject?, freshnessName?, looked, interpreted])]
     have tested := descent_fresh_returns host name actual
     by_cases fresh : Substitution.isFresh name actual = true
-    · rw [dif_pos fresh]
+    · rw [dite_eq_left fresh]
       descent_interpreted_eval [view, rewrites, bound, binding, subject, tested]
         unfolding [looked, interpreted, fresh, RuleInstantiationExecution.ScopedCapture.contextualValueOptionTerm,
         MatchAutomataBindingExecution.payloadOptionTerm, Option.map,
           MatchAutomataBindingExecution.patternOptionTerm, InferenceCettaWire.AuthoredRule.siteTerm,
           RetainedMatchingWire.eventTerm]
-    · rw [dif_neg fresh]
+    · rw [dite_eq_right fresh]
       have stale : Substitution.isFresh name actual = false := by simpa using fresh
       descent_interpreted_eval [view, rewrites, bound, binding, subject, tested]
         unfolding [looked, interpreted, stale, RuleInstantiationExecution.ScopedCapture.contextualValueOptionTerm,
@@ -295,7 +295,7 @@ private theorem evaluate_freshness_bound_returns (host : Effects.State) (environ
           (by simp [freshnessSubject?, freshnessName?, looked, valued, interpreted])]
         have tested := descent_fresh_returns host atom actual
         by_cases fresh : Substitution.isFresh atom actual = true
-        · rw [dif_pos fresh]
+        · rw [dite_eq_left fresh]
           descent_interpreted_eval [view, rewrites, bound, binding, valuedFact, subject, tested]
             unfolding [looked, valued, interpreted, fresh,
               RuleInstantiationExecution.ScopedCapture.contextualValueOptionTerm,
@@ -303,7 +303,7 @@ private theorem evaluate_freshness_bound_returns (host : Effects.State) (environ
               MatchAutomataBindingExecution.patternOptionTerm, InferenceCettaWire.encodePatterns,
               InferenceCettaWire.encodePattern, InferenceCettaWire.AuthoredRule.siteTerm,
               RetainedMatchingWire.eventTerm]
-        · rw [dif_neg fresh]
+        · rw [dite_eq_right fresh]
           have stale : Substitution.isFresh atom actual = false := by simpa using fresh
           descent_interpreted_eval [view, rewrites, bound, binding, valuedFact, subject, tested]
             unfolding [looked, valued, interpreted, stale,

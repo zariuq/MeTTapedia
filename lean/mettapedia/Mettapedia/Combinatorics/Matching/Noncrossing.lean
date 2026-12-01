@@ -239,7 +239,7 @@ theorem mem_noncrossingMatchings_cons {a : α} {rest : List α} {p : List (α ×
     · simp at hm
   · rintro ⟨m, heven, inside, hin, outside, hout, rfl⟩
     refine ⟨m, List.mem_finRange m, ?_⟩
-    rw [if_pos heven]
+    rw [ite_eq_left heven]
     simp only [List.mem_flatMap, List.mem_map]
     exact ⟨inside, hin, outside, hout, rfl⟩
 
@@ -654,7 +654,7 @@ private theorem sum_range_two_mul_add_one (h : ℕ → ℕ) (k : ℕ) :
     have h₁ : (2 * k + 1) % 2 = 1 := by omega
     have h₂ : (2 * k + 1 + 1) % 2 = 0 := by omega
     have h₃ : (2 * k + 1 + 1) / 2 = k + 1 := by omega
-    rw [if_neg (by omega), if_pos h₂, h₃, add_zero]
+    rw [ite_eq_right (by omega), ite_eq_left h₂, h₃, add_zero]
 
 omit [DecidableEq α] in
 /-- **The enumeration has Catalan length**: `catalan k` entries for `2 * k` points, none
@@ -678,13 +678,13 @@ theorem length_noncrossingMatchings (ps : List α) :
         else 0 := by
       intro m
       by_cases heven : (m : ℕ) % 2 = 0
-      · rw [if_pos heven, if_pos heven, length_flatMap_map,
+      · rw [ite_eq_left heven, ite_eq_left heven, length_flatMap_map,
           ih _ (lt_of_le_of_lt (List.length_take_le' _ _) hlen) _ rfl,
           ih _ (lt_of_le_of_lt (by simp) hlen) _ rfl]
         have hm : (rest.take m).length = m := by
           rw [List.length_take]; exact min_eq_left m.isLt.le
-        rw [hm, List.length_drop, if_pos (Nat.even_iff.mpr heven)]
-      · rw [if_neg heven, if_neg heven]
+        rw [hm, List.length_drop, ite_eq_left (Nat.even_iff.mpr heven)]
+      · rw [ite_eq_right heven, ite_eq_right heven]
         rfl
     rw [noncrossingMatchings_cons, List.length_flatMap, List.map_congr_left fun m _ => hterm m,
       ← Fin.sum_univ_def, Fin.sum_univ_eq_sum_range
@@ -696,24 +696,24 @@ theorem length_noncrossingMatchings (ps : List α) :
     · -- an odd number of points: every term vanishes
       have hodd : ¬ Even (rest.length + 1) := by
         rw [Nat.not_even_iff_odd]; exact ⟨k, by omega⟩
-      rw [if_neg hodd]
+      rw [ite_eq_right hodd]
       refine Finset.sum_eq_zero fun m hm => ?_
       rw [Finset.mem_range] at hm
       by_cases h₁ : m % 2 = 0
-      · rw [if_pos h₁, if_neg (by rw [Nat.not_even_iff_odd]; exact ⟨k - m / 2 - 1, by omega⟩),
+      · rw [ite_eq_left h₁, ite_eq_right (by rw [Nat.not_even_iff_odd]; exact ⟨k - m / 2 - 1, by omega⟩),
           mul_zero]
-      · rw [if_neg h₁]
+      · rw [ite_eq_right h₁]
     · -- `2 * k + 2` points: the Catalan recursion
-      rw [if_pos ⟨k + 1, by omega⟩, show (rest.length + 1) / 2 = k + 1 by omega, catalan_succ,
+      rw [ite_eq_left ⟨k + 1, by omega⟩, show (rest.length + 1) / 2 = k + 1 by omega, catalan_succ,
         Fin.sum_univ_eq_sum_range (fun i => catalan i * catalan (k - i)) (k + 1), hk,
         ← sum_range_two_mul_add_one (fun i => catalan i * catalan (k - i)) k]
       refine Finset.sum_congr rfl fun m hm => ?_
       rw [Finset.mem_range] at hm
       by_cases h₁ : m % 2 = 0
-      · rw [if_pos h₁, if_pos h₁, if_pos ⟨k - m / 2, by omega⟩]
+      · rw [ite_eq_left h₁, ite_eq_left h₁, ite_eq_left ⟨k - m / 2, by omega⟩]
         congr 2
         omega
-      · rw [if_neg h₁, if_neg h₁]
+      · rw [ite_eq_right h₁, ite_eq_right h₁]
 
 end Count
 
@@ -756,7 +756,7 @@ theorem card_noncrossing_pairing {n : ℕ} (hn : Fintype.card α = 2 * n) :
     rw [← List.toFinset_card_of_nodup (nodup_noncrossingMatchings hps.nodup),
       ← Nat.card_eq_finsetCard]
     exact Nat.card_congr (Equiv.subtypeEquivRight fun p => List.mem_toFinset.symm)
-  rw [hcard, length_noncrossingMatchings, hlen, if_pos (even_two_mul n),
+  rw [hcard, length_noncrossingMatchings, hlen, ite_eq_left (even_two_mul n),
     Nat.mul_div_cancel_left n two_pos]
 
 end Pairings

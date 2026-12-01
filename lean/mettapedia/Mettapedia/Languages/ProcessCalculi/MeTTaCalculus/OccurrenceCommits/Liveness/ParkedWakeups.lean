@@ -336,10 +336,10 @@ theorem wakeInv_next (adequate : ∀ q, NoLostWakeup label index (proc q)) {σ :
       refine ⟨fire_subset_born inv.store_born, fun q parked after => ?_⟩
       simp only [rNext] at parked after ⊢
       cases persistent : (proc p).persistent
-      · simp only [persistent, Bool.false_eq_true, if_false] at parked ⊢
+      · simp only [persistent, Bool.false_eq_true, ite_false] at parked ⊢
         obtain ⟨parkedOld, notP⟩ := parked
         exact ⟨awake_after_commit adequate inv enabled fireable.2 parkedOld after, notP⟩
-      · simp only [persistent, if_true] at parked ⊢
+      · simp only [persistent, ite_true] at parked ⊢
         exact awake_after_commit adequate inv enabled fireable.2 parked after
   | sleep p =>
       obtain ⟨_, noGuard⟩ := allowed
@@ -382,7 +382,7 @@ theorem parked_next_of_persistent {σ : RState O P} {a : RLabel O R P} {p : P}
     | run q c =>
         have same : q = p := runs
         subst same
-        simp only [rNext, persistent, if_true]
+        simp only [rNext, persistent, ite_true]
         exact parked
     | env d => exact absurd runs id
     | sleep q => exact absurd runs id
@@ -704,7 +704,7 @@ theorem flicker_shape (r : Run flickerSystem) (start : r.state 0 = flickerStart)
               refine ⟨k + 1, ?_, ?_, ?_⟩
               · simp only [reactive_next, rNext, store]; ext o; simp [toggle, mem_fire]
               · simp only [reactive_next, rNext, born]; ext o; simp [toggle, Finset.mem_range]; omega
-              · simp only [reactive_next, rNext, flickerProc, if_true]; exact parked
+              · simp only [reactive_next, rNext, flickerProc, ite_true]; exact parked
       | sleep q => exact ⟨m, store, born, parked⟩
       | idle => exact ⟨m, store, born, parked⟩
 
@@ -1491,7 +1491,7 @@ theorem offerCurrent_immediate (key : AsyncWait.Identity) (state : State)
     (queued : (offer key.owner state).cells key.owner = ⟨key.generation, .queued⟩) :
     offerCurrent key state = offer key.owner state := by
   have phase : ((offer key.owner state).cells key.owner).phase = .queued := congrArg Cell.phase queued
-  simp only [offerCurrent, if_pos (And.intro owned runnable), empty, true_or, ↓reduceIte, phase,
+  simp only [offerCurrent, ite_eq_left (And.intro owned runnable), empty, true_or, ↓reduceIte, phase,
     offer_pending, List.filter_nil]
   generalize result : offer key.owner state = offered
   have absent : offered.pending = [] := by rw [← result, offer_pending, empty]
@@ -1600,7 +1600,7 @@ theorem recorded_notice_remains_pending (current : AsyncWait.Identity) (inbox : 
     (registered : (state.cells current.owner).phase ≠ .idle)
     (accepted : event.owner = inbox.owner ∧ inbox.phase event.serial = none) :
     event ∈ EventPump.pending (recordAndOffer current inbox event state).1 := by
-  simp only [recordAndOffer, if_pos (And.intro owned (And.intro owner (And.intro generation registered)))]
+  simp only [recordAndOffer, ite_eq_left (And.intro owned (And.intro owner (And.intro generation registered)))]
   obtain ⟨member, phase⟩ := EventPump.accepted_event_is_queued inbox event accepted
   exact List.mem_filter.mpr ⟨member, by simp [phase]⟩
 
@@ -1771,13 +1771,13 @@ theorem recorded_notice_survives_full_queue (current : AsyncWait.Identity) (inbo
   have registered : (state.cells current.owner).phase ≠ .idle := by simp [armed]
   have pending := recorded_notice_remains_pending current inbox event state owned owner generation registered accepted
   have actualPending : event ∈ EventPump.pending (EventPump.record inbox event) := by
-    simpa only [recordAndOffer, if_pos (And.intro owned (And.intro owner (And.intro generation registered)))] using pending
+    simpa only [recordAndOffer, ite_eq_left (And.intro owned (And.intro owner (And.intro generation registered)))] using pending
   have sameOwner : (EventPump.record inbox event).owner = current := by
     simp [EventPump.record, accepted, owner]
   have delivered := offerRecorded_from_armed current (EventPump.record inbox event) event state
     owned sameOwner target wake actualPending armed
   refine ⟨pending, ?_⟩
-  simp only [recordAndOffer, if_pos (And.intro owned (And.intro owner (And.intro generation registered)))]
+  simp only [recordAndOffer, ite_eq_left (And.intro owned (And.intro owner (And.intro generation registered)))]
   rw [delivered]
   have kept := offerCurrent_refused_keeps_queue current
     { state with cells := Function.update state.cells current.owner ⟨current.generation, .runnable⟩ } full
@@ -1806,7 +1806,7 @@ theorem recorded_notice_bounded_handoff_and_ack (current : AsyncWait.Identity) (
   have registered : (state.cells current.owner).phase ≠ .idle := by simp [armed]
   have pending := recorded_notice_remains_pending current inbox event state owned owner generation registered accepted
   have actualPending : event ∈ EventPump.pending (EventPump.record inbox event) := by
-    simpa only [recordAndOffer, if_pos (And.intro owned (And.intro owner (And.intro generation registered)))] using pending
+    simpa only [recordAndOffer, ite_eq_left (And.intro owned (And.intro owner (And.intro generation registered)))] using pending
   have sameOwner : (EventPump.record inbox event).owner = current := by
     simp [EventPump.record, accepted, owner]
   let awake : State := { state with cells := (Function.update state.cells current.owner
@@ -1816,7 +1816,7 @@ theorem recorded_notice_bounded_handoff_and_ack (current : AsyncWait.Identity) (
   have immediate := offerCurrent_immediate current awake owned (by simp [awake]) empty queued
   have delivered : (recordAndOffer current inbox event state).2 = offer current.owner awake := by
     rw [← immediate]
-    simpa only [recordAndOffer, if_pos (And.intro owned (And.intro owner (And.intro generation registered)))] using
+    simpa only [recordAndOffer, ite_eq_left (And.intro owned (And.intro owner (And.intro generation registered)))] using
       offerRecorded_from_armed current (EventPump.record inbox event) event state
         owned sameOwner target wake actualPending armed
   obtain ⟨slots, bounded, claimed⟩ := admitted_generation_gets_bounded_handoff awake current.owner
@@ -1825,7 +1825,7 @@ theorem recorded_notice_bounded_handoff_and_ack (current : AsyncWait.Identity) (
   exact ⟨pending, slots, bounded, claimed,
     current_claim_acknowledges_notice current _ event _
       (by simpa only [run_keys, recordAndOffer_keys] using owned)
-      (by simpa only [recordAndOffer, if_pos (And.intro owned (And.intro owner (And.intro generation registered)))] using sameOwner)
+      (by simpa only [recordAndOffer, ite_eq_left (And.intro owned (And.intro owner (And.intro generation registered)))] using sameOwner)
       target wake pending claimed⟩
 
 /-! ### FIFO admission before fresh queue traffic
@@ -1881,7 +1881,7 @@ theorem retainWaiting_valid (state : State) (key : AsyncWait.Identity) (valid : 
     (runnable : state.cells key.owner = ⟨key.generation, .runnable⟩)
     (missing : key.owner ∉ state.ready.tasks) : Valid (retainWaiting key state) := by
   by_cases present : key ∈ state.pending
-  · simpa only [retainWaiting, if_pos present] using valid
+  · simpa only [retainWaiting, ite_eq_left present] using valid
   · have absent : key.owner ∉ state.pending.map AsyncWait.Identity.owner := by
       rintro member
       obtain ⟨other, member, same⟩ := List.mem_map.mp member
@@ -1893,7 +1893,7 @@ theorem retainWaiting_valid (state : State) (key : AsyncWait.Identity) (valid : 
     refine ⟨valid.bounded, ?_, ?_⟩
     · simpa [frontier, retainWaiting, present, List.append_assoc] using unique
     · intro other member
-      simp only [retainWaiting, if_neg present, List.mem_append, List.mem_singleton] at member
+      simp only [retainWaiting, ite_eq_right present, List.mem_append, List.mem_singleton] at member
       rcases member with earlier | rfl
       · exact valid.waiting other earlier
       · exact ⟨owned, runnable⟩
@@ -1904,7 +1904,7 @@ theorem full_offer_retains_fifo_ticket (state : State) (key : AsyncWait.Identity
     (full : EventPump.admit state.ready.capacity state.ready.tasks key.owner = none) :
     offerCurrent key state = retainWaiting key state := by
   unfold offerCurrent
-  rw [if_pos ⟨owned, runnable⟩]
+  rw [ite_eq_left ⟨owned, runnable⟩]
   split
   · rw [offer_refused state key.owner full]
     simp only [runnable, reduceCtorEq, ↓reduceIte]
@@ -1984,13 +1984,13 @@ theorem promote_preserves (fuel : Nat) (state : State) (valid : Valid state) :
             have admitted := offer_fresh state key live.2 (valid.pending_absent member) room
             have queued : ((offer key.owner state).cells key.owner).phase = .queued := by simp [admitted]
             have later := ih _ moved.1
-            simpa only [promote, pending, if_pos live, queued, ↓reduceIte] using
+            simpa only [promote, pending, ite_eq_left live, queued, ↓reduceIte] using
               And.intro later.1 (And.intro (later.2.1.trans moved.2.1) (later.2.2.trans moved.2.2))
           · have full : EventPump.admit state.ready.capacity state.ready.tasks key.owner = none := by
               simp [EventPump.admit, Nat.not_lt.mpr valid.bounded, valid.pending_absent member, room]
             have refused := offer_refused state key.owner full
             simp only [promote, pending]
-            rw [if_pos live, refused]
+            rw [ite_eq_left live, refused]
             simp only [live.2, reduceCtorEq, ↓reduceIte]
             simpa using valid
 
@@ -2014,12 +2014,12 @@ theorem promote_saturates (fuel : Nat) (state : State) (valid : Valid state)
             have admitted := offer_fresh state key live.2 (valid.pending_absent member) room
             have queued : ((offer key.owner state).cells key.owner).phase = .queued := by simp [admitted]
             simp only [pending, List.length_cons] at enough
-            simpa only [promote, pending, if_pos live, queued, ↓reduceIte] using
+            simpa only [promote, pending, ite_eq_left live, queued, ↓reduceIte] using
               ih { offer key.owner state with pending := rest } moved.1 (by dsimp; omega)
           · have full : EventPump.admit state.ready.capacity state.ready.tasks key.owner = none := by
               simp [EventPump.admit, Nat.not_lt.mpr valid.bounded, valid.pending_absent member, room]
             simp only [promote, pending]
-            rw [if_pos live, offer_refused state key.owner full]
+            rw [ite_eq_left live, offer_refused state key.owner full]
             simp only [live.2, reduceCtorEq, ↓reduceIte]
             exact Or.inr (by have bounded := valid.bounded; omega)
 
@@ -2085,7 +2085,7 @@ theorem appendForeign_preserves (offered : List Nat) (state : State) (valid : Va
     Valid (appendForeign offered state) ∧
       ∃ arrivals, frontier (appendForeign offered state) = frontier state ++ arrivals := by
   by_cases empty : state.pending = []
-  · simp only [appendForeign, if_pos empty]
+  · simp only [appendForeign, ite_eq_left empty]
     have ready := ReadyQueue.trace_preserves_invariant
       ((foreignOffers state.bound state.cells offered).map ReadyQueue.Action.admit) state.ready valid.ready
     refine ⟨⟨ready.2, ?_, ?_⟩, ?_⟩
@@ -2095,7 +2095,7 @@ theorem appendForeign_preserves (offered : List Nat) (state : State) (valid : Va
     · obtain ⟨arrivals, order⟩ := ReadyQueue.admissions_preserve_prefix
         (foreignOffers state.bound state.cells offered) state.ready
       exact ⟨arrivals, by simpa [frontier, empty] using order⟩
-  · simp only [appendForeign, if_neg empty]
+  · simp only [appendForeign, ite_eq_right empty]
     exact ⟨valid, [], by simp⟩
 
 /-- Fill, visit, refill, then accept fresh foreign traffic. Capacity released
@@ -2276,11 +2276,11 @@ theorem promote_tracked (fuel : Nat) (state : State) (key : AsyncWait.Identity)
           have member : first ∈ state.pending := by simp [pending]
           have live := valid.waiting first member
           simp only [promote, pending]
-          rw [if_pos live]
+          rw [ite_eq_left live]
           by_cases room : state.ready.tasks.length < state.ready.capacity
           · have admitted := offer_fresh state first live.2 (valid.pending_absent member) room
             have queued : ((offer first.owner state).cells first.owner).phase = .queued := by simp [admitted]
-            rw [if_pos queued]
+            rw [ite_eq_left queued]
             exact ih _ (move_head state first rest valid pending room).1
               (move_head_tracked state first key rest valid pending room tracked)
           · have full : EventPump.admit state.ready.capacity state.ready.tasks first.owner = none := by
@@ -2372,7 +2372,7 @@ theorem service_visits_tracked (state : State) (key : AsyncWait.Identity)
 theorem appendForeign_tracked (offered : List Nat) (state : State) (key : AsyncWait.Identity)
     (tracked : Tracked key state) : Tracked key (appendForeign offered state) := by
   by_cases empty : state.pending = []
-  · rw [appendForeign, if_pos empty]
+  · rw [appendForeign, ite_eq_left empty]
     rcases tracked with ⟨owned, waiting | ⟨queued, bound, member⟩ | claimed⟩
     · exact ⟨owned, Or.inl waiting⟩
     · obtain ⟨arrivals, order⟩ := ReadyQueue.admissions_preserve_prefix
@@ -2382,7 +2382,7 @@ theorem appendForeign_tracked (offered : List Nat) (state : State) (key : AsyncW
         rw [order]
         exact List.mem_append_left _ member⟩)⟩
     · exact ⟨owned, Or.inr (Or.inr claimed)⟩
-  · simpa only [appendForeign, if_neg empty] using tracked
+  · simpa only [appendForeign, ite_eq_right empty] using tracked
 
 theorem dispatch_tracked (offered : List Nat) (state : State) (key : AsyncWait.Identity)
     (valid : Valid state) (positive : 0 < state.ready.capacity) (tracked : Tracked key state) :

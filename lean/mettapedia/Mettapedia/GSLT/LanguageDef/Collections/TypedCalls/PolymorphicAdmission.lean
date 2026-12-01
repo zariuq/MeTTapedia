@@ -80,7 +80,7 @@ theorem admitted_version_eq_protocol (hΓ : Functional Γ)
       · have hm : ¬ MetaName Rθ := by
           rw [← hσ]
           exact noMetaR σ
-        rw [if_pos ⟨σ, typed, by rw [hσ]; exact (answers r hr).count hm⟩]
+        rw [ite_eq_left ⟨σ, typed, by rw [hσ]; exact (answers r hr).count hm⟩]
       · rw [Multiset.bind_singleton, Multiset.map_id']
 
 theorem forall₂_imp_mem {α β : Type} {P Q : α → β → Prop} :
@@ -128,12 +128,12 @@ theorem checks_instance (θ : String → Ty Empty) :
           refine ⟨fun x => if x ∈ F.vars then τ x else σ' x, fun x hx => ?_, .cons ?_ ?_⟩
           · have hxF : x ∉ F.vars := fun h => hx ⟨(F, true), by simp, rfl, h⟩
             show (if x ∈ F.vars then τ x else σ' x) = θ x
-            rw [if_neg hxF]
+            rw [ite_eq_right hxF]
             exact hσ' x fun ⟨a, ha, hp, hxa⟩ => hx ⟨a, by simp [ha], hp, hxa⟩
-          · rw [Ty.bind_congr F fun x hx => if_pos hx]
+          · rw [Ty.bind_congr F fun x hx => ite_eq_left hx]
             exact hτ
           · refine forall₂_imp_mem each fun a ha w hw => ?_
-            rw [Ty.bind_congr a.1 fun x hx => if_neg fun hF => (apart.1 a ha).1 rfl x hF hx]
+            rw [Ty.bind_congr a.1 fun x hx => ite_eq_right fun hF => (apart.1 a ha).1 rfl x hF hx]
             exact hw
 
 /-- **Admitted arguments are typed under one instance sending the range to the
@@ -263,10 +263,10 @@ theorem checked_iff_entryPoly (θ : String → Ty Empty) :
       refine and_congr ?_ Iff.rfl
       cases p with
       | true =>
-          simp only [Checked, if_true]
+          simp only [Checked, ite_true]
           exact ⟨fun h _ => h, fun h => h hg⟩
       | false =>
-          simp only [Checked, Bool.false_eq_true, if_false]
+          simp only [Checked, Bool.false_eq_true, ite_false]
           rw [demand_bind_lift noMeta.not_var θ]
           refine ⟨fun h _ => ⟨fun _ => default, by rw [Ty.lift_bind_ground]; exact h⟩, fun h => ?_⟩
           obtain ⟨τ, hτ⟩ := h hg
@@ -285,7 +285,7 @@ theorem privateParams_instantiated (θ : String → Ty Empty) :
       cases p with
       | false => simp at hx
       | true =>
-          simp only [if_true] at hx
+          simp only [ite_true] at hx
           cases q with
           | true => exact (apart.1 (G, true) hG).1 rfl x hx hxB
           | false => simp at hxB

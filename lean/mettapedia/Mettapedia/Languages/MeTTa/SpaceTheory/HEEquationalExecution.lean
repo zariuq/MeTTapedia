@@ -163,7 +163,7 @@ private theorem ordinary_operations (code : Presentation Context World) (env : W
       RelationStep (HEControlOnTransform.operations code env policy) r before after := by
   apply StateRulesOnTheStep.operations_iff
   intro condition present args reply
-  simp only [operations, if_pos (HEControlOnTransform.ordinary_port listed condition present)]
+  simp only [operations, ite_eq_left (HEControlOnTransform.ordinary_port listed condition present)]
 
 private theorem task_fields {a b : Input} {first second : Atom}
     (same : entryTask a first = entryTask b second) : a = b ∧ first = second := by

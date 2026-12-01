@@ -529,7 +529,7 @@ determines its slot at its own start, immediately after it is recorded. -/
 theorem assert_visible (log : Log K V) (c : Claim K V) (hb : Before c.start c.stop) :
     Holds (log ++ [.assert c]) c.key c.start log.length log.length := by
   unfold Holds
-  rw [live_after_assert, if_pos rfl]
+  rw [live_after_assert, ite_eq_left rfl]
   refine (covers_insert_newest (fun j hj => lt_length_of_mem_live hj)).mpr ⟨?_, ?_, ?_⟩
   · simp [startAt, claimAt, Entry.claim?]
   · simpa [stopAt, claimAt, Entry.claim?] using hb
@@ -544,7 +544,7 @@ theorem holds_after_assert_iff (log : Log K V) (c : Claim K V) (t : ℕ) :
       c.start ≤ t ∧ Before t c.stop ∧
         ∀ j ∈ live log log.length c.key, c.start < startAt log j → t < startAt log j := by
   unfold Holds
-  rw [live_after_assert, if_pos rfl,
+  rw [live_after_assert, ite_eq_left rfl,
     covers_insert_newest (fun j hj => lt_length_of_mem_live hj)]
   have hs : startAt (log ++ [.assert c]) log.length = c.start := by
     simp [startAt, claimAt, Entry.claim?]
@@ -595,7 +595,7 @@ theorem assert_preserves_other_slots (log : Log K V) (c : Claim K V) {k : K}
     (hk : c.key ≠ k) (t i : ℕ) :
     Holds (log ++ [.assert c]) k t log.length i ↔ Holds log k t log.length i := by
   unfold Holds
-  rw [live_after_assert, if_neg hk]
+  rw [live_after_assert, ite_eq_right hk]
   exact covers_congr (fun j hj => startAt_append_left (lt_length_of_mem_live hj))
     (fun j hj => stopAt_append_left (lt_length_of_mem_live hj))
 
@@ -608,7 +608,7 @@ theorem assert_cuts_at_most_one (log : Log K V) (c : Claim K V) {i j t₁ t₂ :
     (hj : Holds log c.key t₂ log.length j)
     (hj' : ¬ Holds (log ++ [.assert c]) c.key t₂ log.length j) : i = j := by
   unfold Holds at hi hi' hj hj'
-  rw [live_after_assert, if_pos rfl] at hi' hj'
+  rw [live_after_assert, ite_eq_left rfl] at hi' hj'
   set S := live log log.length c.key
   have hs : ∀ x ∈ S, startAt (log ++ [.assert c]) x = startAt log x :=
     fun x hx => startAt_append_left (lt_length_of_mem_live hx)

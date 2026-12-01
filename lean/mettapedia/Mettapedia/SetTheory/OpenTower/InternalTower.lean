@@ -326,7 +326,7 @@ theorem towerUnion_not_closed : ¬ Closed (towerUnion h N) := by
   have hindex : ∀ n, index (natCode.{u} n) = n := by
     intro n
     have hx : ∃ m, natCode.{u} m = natCode.{u} n := ⟨n, rfl⟩
-    simp only [index, dif_pos hx]
+    simp only [index, dite_eq_left hx]
     exact natCode_injective (Classical.choose_spec hx)
   let f : ZFSet.{u} → ZFSet.{u} := fun x => stage h N (index x)
   have hrep := hW.replacement_mem (stage_mem_towerUnion h N 0) f

@@ -152,16 +152,16 @@ private theorem steps_eq (rounds : Nat)
     | succ fuel => ?_
   · rename_i rest v ih
     simp only [unifyStructuralSteps]
-    rw [if_pos trivial]
+    rw [ite_eq_left trivial]
     exact ih fuel (lt_of_le_of_lt (mmVarCount_cons_ge _ _ _) vars)
       (by have := mmSize_var_eq_lt v rest; omega)
   · rename_i rest v other different child _
     simp only [unifyStructuralSteps]
-    rw [if_neg different, outer _ (eliminate_bound v _ rest (by simp [Term.occursIn, different]) vars),
+    rw [ite_eq_right different, outer _ (eliminate_bound v _ rest (by simp [Term.occursIn, different]) vars),
       child]
   · rename_i rest v other different substitution child _
     simp only [unifyStructuralSteps]
-    rw [if_neg different, outer _ (eliminate_bound v _ rest (by simp [Term.occursIn, different]) vars),
+    rw [ite_eq_right different, outer _ (eliminate_bound v _ rest (by simp [Term.occursIn, different]) vars),
       child]
   · rename_i rest v term notVariable occurs
     cases term with
@@ -169,7 +169,7 @@ private theorem steps_eq (rounds : Nat)
     | const constant => simp [Term.occursIn] at occurs
     | app function arguments =>
         simp only [unifyStructuralSteps]
-        rw [if_pos occurs]
+        rw [ite_eq_left occurs]
   · rename_i rest v term notVariable notOccurs child _
     have occursFalse : term.occursIn v = false := by simpa using notOccurs
     have bound := eliminate_bound v term rest occursFalse vars
@@ -177,10 +177,10 @@ private theorem steps_eq (rounds : Nat)
     | var other => exact absurd rfl (notVariable other)
     | const constant =>
         simp only [unifyStructuralSteps]
-        rw [if_neg notOccurs, outer _ bound, child]
+        rw [ite_eq_right notOccurs, outer _ bound, child]
     | app function arguments =>
         simp only [unifyStructuralSteps]
-        rw [if_neg notOccurs, outer _ bound, child]
+        rw [ite_eq_right notOccurs, outer _ bound, child]
   · rename_i rest v term notVariable notOccurs substitution child _
     have occursFalse : term.occursIn v = false := by simpa using notOccurs
     have bound := eliminate_bound v term rest occursFalse vars
@@ -188,10 +188,10 @@ private theorem steps_eq (rounds : Nat)
     | var other => exact absurd rfl (notVariable other)
     | const constant =>
         simp only [unifyStructuralSteps]
-        rw [if_neg notOccurs, outer _ bound, child]
+        rw [ite_eq_right notOccurs, outer _ bound, child]
     | app function arguments =>
         simp only [unifyStructuralSteps]
-        rw [if_neg notOccurs, outer _ bound, child]
+        rw [ite_eq_right notOccurs, outer _ bound, child]
   · rename_i rest constant v child _
     simp only [unifyStructuralSteps]
     rw [outer _ (eliminate_swapped_bound v _ rest (by simp [Term.occursIn]) vars), child]
@@ -200,35 +200,35 @@ private theorem steps_eq (rounds : Nat)
     rw [outer _ (eliminate_swapped_bound v _ rest (by simp [Term.occursIn]) vars), child]
   · rename_i rest constant ih
     simp only [unifyStructuralSteps]
-    rw [if_pos trivial]
+    rw [ite_eq_left trivial]
     exact ih fuel (lt_of_le_of_lt (mmVarCount_cons_ge _ _ _) vars)
       (by have := mmSize_const_eq_lt constant rest; omega)
   · rename_i rest constant other different
     simp only [unifyStructuralSteps]
-    rw [if_neg different]
+    rw [ite_eq_right different]
   · simp only [unifyStructuralSteps]
   · rename_i rest function arguments v occurs
     simp only [unifyStructuralSteps]
-    rw [if_pos occurs]
+    rw [ite_eq_left occurs]
   · rename_i rest function arguments v notOccurs child _
     have occursFalse : (Term.app function arguments).occursIn v = false := by simpa using notOccurs
     simp only [unifyStructuralSteps]
-    rw [if_neg notOccurs, outer _ (eliminate_swapped_bound v _ rest occursFalse vars), child]
+    rw [ite_eq_right notOccurs, outer _ (eliminate_swapped_bound v _ rest occursFalse vars), child]
   · rename_i rest function arguments v notOccurs substitution child _
     have occursFalse : (Term.app function arguments).occursIn v = false := by simpa using notOccurs
     simp only [unifyStructuralSteps]
-    rw [if_neg notOccurs, outer _ (eliminate_swapped_bound v _ rest occursFalse vars), child]
+    rw [ite_eq_right notOccurs, outer _ (eliminate_swapped_bound v _ rest occursFalse vars), child]
   · simp only [unifyStructuralSteps]
   · rename_i rest function otherArguments arguments ih
     simp only [unifyStructuralSteps]
-    rw [dif_pos trivial]
+    rw [dite_eq_left trivial]
     exact ih fuel
       (lt_of_le_of_lt (mmVarCount_app_eq_decompose_le function arguments otherArguments rest) vars)
       (lt_of_lt_of_le (mmSize_app_eq_decompose_lt function arguments otherArguments rest)
         (Nat.lt_succ_iff.mp size))
   · rename_i rest function arguments other otherArguments different
     simp only [unifyStructuralSteps]
-    rw [dif_neg different]
+    rw [dite_eq_right different]
 
 private theorem rounds_eq : ∀ (rounds : Nat) (equations : List (Term σ × Term σ)),
     mmVarCount equations < rounds → unifyStructuralRounds rounds equations = unifyTotal equations

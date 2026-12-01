@@ -33,7 +33,7 @@ theorem treeEqual_iff (first second : Tree Symbols arity) :
       by_cases same : other = constructor
       · subst other
         unfold treeEqual
-        rw [dif_pos rfl]
+        rw [dite_eq_left rfl]
         change (decide (∀ position, treeEqual (arguments position) (compared position) = true) = true) ↔ _
         rw [decide_eq_true_eq]
         constructor
@@ -46,7 +46,7 @@ theorem treeEqual_iff (first second : Tree Symbols arity) :
           subst compared
           exact fun position => (inductionHypothesis position (arguments position)).2 rfl
       · change (if identical : other = constructor then _ else false) = true ↔ _
-        rw [dif_neg same]
+        rw [dite_eq_right same]
         constructor
         · intro impossible; cases impossible
         · intro equalTree

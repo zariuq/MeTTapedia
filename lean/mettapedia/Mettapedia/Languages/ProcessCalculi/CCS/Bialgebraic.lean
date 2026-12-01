@@ -706,7 +706,7 @@ theorem step_handshake :
         rw [step_output] at inRight
         have name_zero : name = 0 := Subsingleton.elim _ _
         subst name_zero
-        simp only [if_true, Finset.mem_singleton] at inLeft inRight
+        simp only [ite_true, Finset.mem_singleton] at inLeft inRight
         rw [inLeft, inRight]
       · rw [step_input] at inLeft
         simp at inLeft

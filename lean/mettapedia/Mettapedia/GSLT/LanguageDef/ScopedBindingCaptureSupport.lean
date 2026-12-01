@@ -1489,10 +1489,10 @@ theorem occurrenceAssignment_scoped (dependencies ambient depth : Nat)
   · have within : index < arguments.length := by omega
     have present : arguments[index]? = some (arguments.get ⟨index, within⟩) :=
       List.getElem?_eq_getElem within
-    simp only [occurrenceAssignment, if_pos dependency, List.getD_eq_getElem?_getD,
+    simp only [occurrenceAssignment, ite_eq_left dependency, List.getD_eq_getElem?_getD,
       present, Option.getD_some]
     exact List.all_eq_true.mp argumentScopes _ (List.get_mem _ _)
-  · simp only [occurrenceAssignment, if_neg dependency, Pattern.isWellScopedAt]
+  · simp only [occurrenceAssignment, ite_eq_right dependency, Pattern.isWellScopedAt]
     exact decide_eq_true (by omega)
 
 /-- The original raw checks suffice to compute a contextual value. -/
@@ -1617,11 +1617,11 @@ theorem occurrenceAssignment_open_fixed (dependencies ambient depth : Nat)
   · have within : index < arguments.length := by omega
     have present : arguments[index]? = some (arguments.get ⟨index, within⟩) :=
       List.getElem?_eq_getElem within
-    simp only [occurrenceAssignment, if_pos dependency, List.getD_eq_getElem?_getD,
+    simp only [occurrenceAssignment, ite_eq_left dependency, List.getD_eq_getElem?_getD,
       present, Option.getD_some]
     exact NamedFreeContext.openNames_eq_self _ _ _
       (List.all_eq_true.mp argumentScopes _ (List.get_mem _ _))
-  · simp only [occurrenceAssignment, if_neg dependency]
+  · simp only [occurrenceAssignment, ite_eq_right dependency]
     exact NamedFreeContext.openNames_before _ _ _ (by omega)
 
 /-- A successful closed occurrence reconstructs exactly the original raw
@@ -1653,7 +1653,7 @@ theorem closeValue_success (ambient depth : Nat) (names : List String)
         intro position
         have later : ¬ value.dependencies.length + ambient + position.val <
             value.dependencies.length := by omega
-        simp only [occurrenceAssignment, if_neg later]
+        simp only [occurrenceAssignment, ite_eq_right later]
         congr 1
         omega)
     have original := instantiateValue?_of_scoped value ambient depth arguments valid.1 count
@@ -1907,7 +1907,7 @@ theorem Captured.closed_contextualValue {entries : List (String × TypeExpr)}
       contextualValue captured.extendedBody := by
   have sourceScope : source.body.isWellScopedAt (source.dependencies.length + ambient.length) = true := by
     simpa only [captured.dependencies_eq, List.length_append] using captured.body.source_scope
-  rw [closeValue, if_pos ⟨captured.ambient_eq, sourceScope⟩]
+  rw [closeValue, ite_eq_left ⟨captured.ambient_eq, sourceScope⟩]
   unfold contextualValue Captured.extendedBody
   rw [erase_cast_context, captured.body.closed_readback]
   simp only [captured.dependencies_eq, NamedFreeContext.closeContext,
@@ -2883,7 +2883,7 @@ theorem readCapturedEnvironment?_complete
     (snapshot_names_unique namesAdmitted) originalValues
   refine ⟨submitted, ⟨namesAdmitted, authored, sourceDeclared, plan, sourceAdmitted, family, decoded⟩, ?_⟩
   unfold readCapturedEnvironment?
-  rw [dif_pos namesAdmitted]
+  rw [dite_eq_left namesAdmitted]
   split
   · rename_i absent
     rw [sourceDeclared] at absent

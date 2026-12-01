@@ -71,7 +71,7 @@ theorem candidate_ofSeeds (seeds : List (Tree P)) (position : Nat) :
 
 theorem candidate_at_encoded (seeds : Prefix P) (certificate : Tree P) :
     candidate seeds (seeds.length + Encodable.encode certificate) = some certificate := by
-  rw [candidate, if_neg (by omega), Nat.add_sub_cancel_left, Tree.decode_encode]
+  rw [candidate, ite_eq_right (by omega), Nat.add_sub_cancel_left, Tree.decode_encode]
 
 variable [DecidableEq P.Judgment]
 
@@ -119,7 +119,7 @@ theorem step_current (seeds : Prefix P) (judgment : P.Judgment)
           if certificate.check judgment then ⟨state.cursor + 1, some certificate⟩
           else ⟨state.cursor + 1, none⟩ := by
   have before : state.cursor < seeds.length := List.getElem?_eq_some_iff.mp scheduled |>.1
-  simp only [step, Search.Scheduled.step, unresolved, candidate, before, if_true, scheduled, Option.bind_some]
+  simp only [step, Search.Scheduled.step, unresolved, candidate, before, ite_true, scheduled, Option.bind_some]
   rfl
 
 theorem step_absent (seeds : Prefix P) (judgment : P.Judgment)

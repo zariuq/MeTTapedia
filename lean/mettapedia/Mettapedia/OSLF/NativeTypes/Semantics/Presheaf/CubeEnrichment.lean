@@ -163,7 +163,7 @@ theorem inferKind_complete {operational : signature.Carrier → Type u} {vertex 
     (formed : Kinded vertex code kind) : inferKind vertex code = some kind := by
   induction formed with
   | star => rfl
-  | former declaration arguments premises hypotheses => exact if_pos hypotheses
+  | former declaration arguments premises hypotheses => exact ite_eq_left hypotheses
 
 theorem inferKind_exact {operational : signature.Carrier → Type u} (vertex : Vertex signature)
     {carrier : signature.Carrier} (code : Code signature operational carrier) (kind : HSort) :
@@ -190,6 +190,6 @@ theorem nullary_output_effect {operational : signature.Carrier → Type u}
       some (inputSort signature first declaration position) := fun position => isEmptyElim position
   have allSecond : ∀ position, inferKind second (arguments position) =
       some (inputSort signature second declaration position) := fun position => isEmptyElim position
-  simpa only [inferKind, if_pos allFirst, if_pos allSecond, ne_eq, Option.some.injEq] using different
+  simpa only [inferKind, ite_eq_left allFirst, ite_eq_left allSecond, ne_eq, Option.some.injEq] using different
 
 end Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.CubeEnrichment

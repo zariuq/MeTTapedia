@@ -468,13 +468,13 @@ noncomputable def listOutputs (sources : List (Nat × RuleSchema)) :
   have mapped : TM2OutputsInTime (taggedMapping definition) middle
       (some (listOutput definition sources)) (mappingClock definition sources+2) := by
     by_cases admitted : sources.length = definition.rules.length
-    · simp only [middle,CertificateArgumentFraming.Execution.frameAtArity,if_pos admitted,
+    · simp only [middle,CertificateArgumentFraming.Execution.frameAtArity,ite_eq_left admitted,
         CertificateArgumentFraming.statusWire,listOutput]
       exact WordEqualityMachine.within
         (StackMachineComposition.Dispatch.outputs_success (mappingMachine definition) acceptTag [some (0 : Alphabet)]
           (some (1 : Alphabet)) (frame (sources.map encodeRow)) (mappedWords definition sources)
           (mappingClock definition sources) (by rfl) (mappingOutputs definition sources)) (by omega)
-    · simp only [middle,CertificateArgumentFraming.Execution.frameAtArity,if_neg admitted,
+    · simp only [middle,CertificateArgumentFraming.Execution.frameAtArity,ite_eq_right admitted,
         CertificateArgumentFraming.statusWire,listOutput]
       exact WordEqualityMachine.within
         (StackMachineComposition.Dispatch.outputs_refused (mappingMachine definition) acceptTag [some (0 : Alphabet)]
@@ -538,7 +538,7 @@ noncomputable def guardedOutputs (input : List Alphabet) :
   | none =>
     have wrong : input ≠ packet definition :=
       (FiniteWordClassifier.classify_none_iff (packetWords definition) input).mp classified 0
-    simp only [rawOutput,if_neg wrong]
+    simp only [rawOutput,ite_eq_right wrong]
     exact WordEqualityMachine.within
       (CommonArenaDispatch.outputs_absent (listMachine definition) (guardedFamily definition)
         (0 : Alphabet) (some (0 : Alphabet)) input) (by omega)
@@ -548,7 +548,7 @@ noncomputable def guardedOutputs (input : List Alphabet) :
     subst input
     simp only [rawOutput,ite_true]
     have localRun := listOutputs definition (sourceRows definition)
-    simp only [listOutput,if_pos (sourceRows_length definition)] at localRun
+    simp only [listOutput,ite_eq_left (sourceRows_length definition)] at localRun
     have rowRun : TM2OutputsInTime ((guardedFamily definition).toMachine index)
         ((packet definition).map (CommonArenaDispatch.cellTypes (listMachine definition)
           (guardedFamily definition) index (listMachine definition).k₀).mpr)
@@ -584,7 +584,7 @@ theorem output_authored : rawOutput definition (packet definition) =
     mappedWords definition (sourceRows definition) := by simp [rawOutput]
 
 theorem output_refused (input : List Alphabet) (wrong : input ≠ packet definition) :
-    rawOutput definition input = [some (0 : Alphabet)] := by simp only [rawOutput,if_neg wrong]
+    rawOutput definition input = [some (0 : Alphabet)] := by simp only [rawOutput,ite_eq_right wrong]
 
 theorem raw_decodes : decodePrefix (rawOutput definition (packet definition)) =
     some (InferenceCompiler.axiomGraph definition) := by rw [output_authored,decode_authored]

@@ -562,10 +562,10 @@ theorem derive_shift_at (base path : Position) (observedKey : ConstructorKey Hea
       by_cases samePosition : obligation.position = path
       · by_cases sameKey : obligation.key = observedKey
         · simp only [derive, samePosition, sameKey,
-            if_true]
+            ite_true]
           exact ih
         · simp [derive, samePosition, sameKey]
-      · simp only [derive, List.append_cancel_left_eq, samePosition, if_false]
+      · simp only [derive, List.append_cancel_left_eq, samePosition, ite_false]
         rw [ih]
         cases result : derive ⟨path, observedKey⟩ pending <;> simp [shift]
 
@@ -583,7 +583,7 @@ theorem derive_shift_unrelated (base : Position) (observation : Observation Head
         exact List.prefix_append _ _
       change derive observation
         (⟨base ++ obligation.position, obligation.key⟩ :: shift base pending) = _
-      simp only [derive, different, if_false, ih, Option.map_some]
+      simp only [derive, different, ite_false, ih, Option.map_some]
       rfl
 
 /-- A shared control is observed relative to its particular displacement.

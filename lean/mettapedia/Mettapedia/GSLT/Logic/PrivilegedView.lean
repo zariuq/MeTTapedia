@@ -155,7 +155,7 @@ noncomputable def viewHom {V : Type v} {view : A → V} (stable : Stable step vi
     have seen : ∃ a', view a' = view a := ⟨a, rfl⟩
     show (if seen : ∃ a', view a' = view a then view (step seen.choose) else view a) =
       view (step a)
-    rw [dif_pos seen]
+    rw [dite_eq_left seen]
     exact stable _ _ seen.choose_spec
 
 /-- **The behaviour is the coarsest stable view that keeps the evaluation**: it
@@ -339,7 +339,7 @@ theorem factors_wordBehaviour {V : Sort v} {view : A → V} (stable : StableUnde
   refine ⟨fun value => if seen : ∃ a, view a = value then wordBehaviour step evaluation seen.choose
     else fun _ => recover value, fun a => ?_⟩
   have seen : ∃ a', view a' = view a := ⟨a, rfl⟩
-  simp only [dif_pos seen]
+  simp only [dite_eq_left seen]
   exact wordBehaviour_constantOnFibers stable ⟨recover, recovers⟩ _ _ seen.choose_spec
 
 /-- The word behaviour is unique as a bubble: a stable view that keeps the

@@ -126,7 +126,7 @@ def sumComparison (F : C ⥤ D) (P : Dᵒᵖ ⥤ Type u)
     erw [codomainComparison_app, codomainComparison_app] at square
     simp only [Category.comp_id, Category.id_comp] at square
     dsimp [first, second, lifted, CategoryIndexedFamilyTypeFormers.elementLift,
-      CategoryOfElements.homMk, Functor.Elements.precomp] at square
+      Functor.Elements.homMk, Functor.Elements.precomp] at square
     convert square using 1 <;> rfl)
 
 /-- The comparison uses the native right-Kan product selected by the
@@ -138,7 +138,7 @@ noncomputable def productComparison (F : C ⥤ D) (P : Dᵒᵖ ⥤ Type u)
         (reindexDisplayed (totalComparison F P A).hom (restrictFamily F (totalSpace A) B)) :=
   DependentProductNativeComparison.nativeRestriction
     (Functor.Elements.precomp F.op P) A (displayedToTotalElements A ⋙ B) ≫
-      (CategoryOfElements.π (restrictFamily F P A)).ran.map
+      (Functor.Elements.π (restrictFamily F P A)).ran.map
         (codomainComparison F P A B).hom
 
 end Mettapedia.TypeTheory.DisplayedPresheafTheoryRestriction

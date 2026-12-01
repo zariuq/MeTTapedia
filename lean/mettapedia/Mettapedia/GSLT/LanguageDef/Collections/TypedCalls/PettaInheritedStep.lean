@@ -54,12 +54,12 @@ theorem active_owned_step {User : Type} (original : Services User) (program : Sp
     simp [flatten, calls]
   have level : frame.scopeDepth = parents.length + 1 := by simpa only [scopes, List.length_cons] using depth
   simp only [PettaOccurrenceOverlay.step, mappedScopes, mappedFrontier, mappedCalls,
-    scopes, frontier, calls, List.length_cons, List.length_map, if_pos level]
+    scopes, frontier, calls, List.length_cons, List.length_map, ite_eq_left level]
   cases phase : frame.phase with
   | nextArgument => exact next_argument_commutes original source current parents control inside origins pending frame outside
   | argument formal slot =>
       have terminal : control.goals = [] := active.resolve_left (by simp [phase])
-      simp only [terminal, List.isEmpty_nil, if_true]
+      simp only [terminal, List.isEmpty_nil, ite_true]
       cases resolved : resolve control.bindings with
       | none => rfl
       | some environment =>
@@ -67,7 +67,7 @@ theorem active_owned_step {User : Type} (original : Services User) (program : Sp
             pending frame outside formal slot (read environment control.destination)
   | body =>
       have terminal : control.goals = [] := active.resolve_left (by simp [phase])
-      simp only [terminal, List.isEmpty_nil, if_true]
+      simp only [terminal, List.isEmpty_nil, ite_true]
       cases resolved : resolve control.bindings with
       | none => rfl
       | some environment =>
@@ -121,10 +121,10 @@ theorem interior_step {User : Type} (original : Services User) (program : SpaceS
                           | nil => simp [boundary, scopes, frontier, calls, inherited, depth, phase, goals] at interior
                           | cons first rest => rfl
                         simp only [PettaOccurrenceOverlay.step, mappedScopes, scopes, mappedFrontier, frontier,
-                          calls, mappedCalls, List.length_cons, List.length_map, if_pos depth, phase, running]
+                          calls, mappedCalls, List.length_cons, List.length_map, ite_eq_left depth, phase, running]
                         exact delegate_commutes original program source current parents control inside origins pending
                   · simp only [PettaOccurrenceOverlay.step, mappedScopes, scopes, mappedFrontier, frontier,
-                      calls, mappedCalls, List.length_cons, List.length_map, if_neg depth]
+                      calls, mappedCalls, List.length_cons, List.length_map, ite_eq_right depth]
                     exact delegate_commutes original program source current parents control inside origins pending
           | cons frame outside =>
               have mappedCalls : (flatten inside).calls = frame :: (outside ++ inside.user.calls) := by
@@ -138,14 +138,14 @@ theorem interior_step {User : Type} (original : Services User) (program : SpaceS
                     | nil => exact False.elim (active (.inr goals))
                     | cons first rest => rfl
                   simp only [PettaOccurrenceOverlay.step, mappedScopes, scopes, mappedFrontier, frontier,
-                    calls, mappedCalls, List.length_cons, List.length_map, if_pos depth]
+                    calls, mappedCalls, List.length_cons, List.length_map, ite_eq_left depth]
                   cases phase : frame.phase with
                   | nextArgument => exact False.elim (active (.inl phase))
                   | argument formal slot | body =>
                       simp only [running]
                       exact delegate_commutes original program source current parents control inside origins pending
               · simp only [PettaOccurrenceOverlay.step, mappedScopes, scopes, mappedFrontier, frontier,
-                  calls, mappedCalls, List.length_cons, List.length_map, if_neg depth]
+                  calls, mappedCalls, List.length_cons, List.length_map, ite_eq_right depth]
                 exact delegate_commutes original program source current parents control inside origins pending
 
 end Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaInheritedContext

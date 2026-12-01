@@ -153,7 +153,7 @@ theorem denote_graphFormula : ∀ {n : ℕ} (formula : Formula n), Formula.graph
       simp only [Formula.graphFragment, Bool.and_eq_true] at fragment
       exact fragment.2
     by_cases labelled : memberLabel label
-    · simp only [graphFormula, if_pos labelled]
+    · simp only [graphFormula, ite_eq_left labelled]
       rw [denote_existentialInline]
       change (∃ z : ZFSet.{0}, True ∧ (model.denote (conjunctionFormula
         (edgeFormula coding (graphEdges graph) (weaken x) (.var .vz))
@@ -163,14 +163,14 @@ theorem denote_graphFormula : ∀ {n : ℕ} (formula : Formula n), Formula.graph
       rw [denote_graphFormula inner fragmentInner _ (.var .vz) (underElement env) sets
         (envAgrees_underElement valuation agrees z)]
       exact ⟨fun ⟨edge, holds⟩ => ⟨⟨labelled, edge⟩, holds⟩, fun ⟨⟨_, edge⟩, holds⟩ => ⟨edge, holds⟩⟩
-    · simp only [graphFormula, if_neg labelled]
+    · simp only [graphFormula, ite_eq_right labelled]
       exact (denote_falsity valuation).trans (iff_of_false id fun ⟨_, ⟨found, _⟩, _⟩ => labelled found)
   | _, .necessarily label inner, fragment, _, valuation, x, env, sets, agrees => by
     have fragmentInner : Formula.graphFragment inner = true := by
       simp only [Formula.graphFragment, Bool.and_eq_true] at fragment
       exact fragment.2
     by_cases labelled : memberLabel label
-    · simp only [graphFormula, if_pos labelled]
+    · simp only [graphFormula, ite_eq_left labelled]
       change (∀ z : ZFSet.{0}, True → (model.denote (edgeFormula coding (graphEdges graph) (weaken x) (.var .vz))
           (model.extend (σ := setTy) valuation z)).down →
         (model.denote (graphFormula coding inner (.var .vz) (underElement env)) (model.extend (σ := setTy) valuation z)).down)
@@ -180,7 +180,7 @@ theorem denote_graphFormula : ∀ {n : ℕ} (formula : Formula n), Formula.graph
       rw [denote_graphFormula inner fragmentInner _ (.var .vz) (underElement env) sets
         (envAgrees_underElement valuation agrees z)]
       exact ⟨fun holds step => holds step.2, fun holds edge => holds ⟨labelled, edge⟩⟩
-    · simp only [graphFormula, if_neg labelled]
+    · simp only [graphFormula, ite_eq_right labelled]
       exact iff_of_true (denote_truth valuation) fun _ step => (labelled step.1).elim
   | _, .sometimeBefore _ _, fragment, _, _, _, _, _, _ | _, .alwaysBefore _ _, fragment, _, _, _, _, _, _
   | _, .atLeast _ _ _ _, fragment, _, _, _, _, _, _ | _, .allButFewer _ _ _ _, fragment, _, _, _, _, _, _

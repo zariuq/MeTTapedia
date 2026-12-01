@@ -25,7 +25,7 @@ variable (H F : C ⥤ Type u)
 
 /-- Values indexed by worlds carrying a particular parameter. -/
 def overElements : H.Elements ⥤ Type u :=
-  restrict (CategoryOfElements.π H) F
+  restrict (Functor.Elements.π H) F
 
 variable {H F}
 

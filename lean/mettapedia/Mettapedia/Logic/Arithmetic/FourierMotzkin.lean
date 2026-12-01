@@ -603,13 +603,13 @@ theorem cross_of_bounds {n : Nat} (lo hi : Bound n) {x : R} {e : Fin n → R}
   · simp only [Bound.below, Bound.above, hlo, hhi, cross, Bool.or_false, Atom.sat, holds,
       eval_sub, sub_nonpos] at hl hu ⊢
     exact le_trans hl hu
-  · simp only [Bound.below, Bound.above, hlo, hhi, if_true, cross, Bool.false_or, Atom.sat,
+  · simp only [Bound.below, Bound.above, hlo, hhi, ite_true, cross, Bool.false_or, Atom.sat,
       holds, eval_sub, sub_lt_zero] at hl hu ⊢
     exact lt_of_le_of_lt hl hu
-  · simp only [Bound.below, Bound.above, hlo, hhi, if_true, cross, Atom.sat, holds, eval_sub,
+  · simp only [Bound.below, Bound.above, hlo, hhi, ite_true, cross, Atom.sat, holds, eval_sub,
       sub_lt_zero] at hl hu ⊢
     exact lt_of_lt_of_le hl hu
-  · simp only [Bound.below, Bound.above, hlo, hhi, if_true, cross, Bool.or_true, Atom.sat,
+  · simp only [Bound.below, Bound.above, hlo, hhi, ite_true, cross, Bool.or_true, Atom.sat,
       holds, eval_sub, sub_lt_zero] at hl hu ⊢
     exact lt_trans hl hu
 

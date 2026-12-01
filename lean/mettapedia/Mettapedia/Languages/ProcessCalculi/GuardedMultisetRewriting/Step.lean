@@ -1098,7 +1098,7 @@ theorem sharedStep_complete (S : RefStoreSpec L St Ref) {r : Rule V T P} (hRule 
   have pick_spec : ∀ t ∈ kept, pick t ∈ keptS ∧ S.unfold st (pick t) = t := by
     intro t m
     have h : ∃ x ∈ keptS, S.unfold st x = t := by rw [← h₂] at m; exact Multiset.mem_map.mp m
-    simp only [pick, dif_pos h]; exact h.choose_spec
+    simp only [pick, dite_eq_left h]; exact h.choose_spec
   have mapX : (keptS + extra.map pick).map (S.unfold st) = (ts₂ : Multiset T) := by
     rw [Multiset.map_add, h₂, Multiset.map_map, hts]
     congr 1

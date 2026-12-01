@@ -73,8 +73,8 @@ theorem revalidate_iff {rules rules' : List J → J → Prop} (interface : RuleW
       recheck
     simp only [judgmentStep] at computed ⊢
     by_cases old : interface.isInstance nodes[k].witness premises nodes[k].conclusion = true
-    · simp only [old, if_true] at computed
-      simp only [Node.map, id, recheck', if_true]
+    · simp only [old, ite_true] at computed
+      simp only [Node.map, id, recheck', ite_true]
       exact computed
     · simp only [old] at computed
       have inside : (#[] : Array J).size + k < cache.size := by simp at size ⊢; omega

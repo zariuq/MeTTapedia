@@ -155,14 +155,14 @@ theorem inspect_exact (access : Access World payload) (world : World) (input res
             | true =>
               have shown : (access.display world (.expression status (.symbol primitive.head :: args))).map
                   (diagnostic primitive (.expression status (.symbol primitive.head :: args))) = some result := by
-                simpa only [inspect, matched, rejected, if_true] using read
+                simpa only [inspect, matched, rejected, ite_true] using read
               obtain ⟨displayed, rendered, rfl⟩ := Option.map_eq_some_iff.mp shown
               exact .received ((rejects_exact ..).mp rejected) rendered
   · intro read
     cases read with
     | @received status args displayed primitive rejected rendered =>
       simp only [inspect, (recognize_exact primitive.head primitive).mpr rfl,
-        (rejects_exact ..).mpr rejected, if_true, rendered, Option.map_some]
+        (rejects_exact ..).mpr rejected, ite_true, rendered, Option.map_some]
 
 theorem Reads.unique {access : Access World payload} {world : World} {input first second : Value}
     (left : Reads access world input first) (right : Reads access world input second) : first = second :=
@@ -188,7 +188,7 @@ theorem valid_eval_has_no_diagnostic (access : Access World payload) (world : Wo
   | eval => rfl
   | evalc identified =>
     simp only [inspect, (recognize_exact "evalc" .evalc).mpr rfl, arguments,
-      unchanged_space_cannot_be_rejected access world identified.names, Bool.false_eq_true, if_false]
+      unchanged_space_cannot_be_rejected access world identified.names, Bool.false_eq_true, ite_false]
 
 theorem valid_metta_has_no_diagnostic (access : Access World payload) (world : World)
     {input operand : Value} {expected : Atom} {label : Context}
@@ -196,7 +196,7 @@ theorem valid_metta_has_no_diagnostic (access : Access World payload) (world : W
   cases valid with
   | named identified =>
     simp only [inspect, (recognize_exact "metta" .metta).mpr rfl, arguments,
-      unchanged_space_cannot_be_rejected access world identified.names, Bool.false_eq_true, if_false]
+      unchanged_space_cannot_be_rejected access world identified.names, Bool.false_eq_true, ite_false]
 
 theorem valid_local_has_no_diagnostic (access : Access World payload) (world : World)
     {current : GroundedValue} {input result : Value} (valid : LocalMinimal current input result) :

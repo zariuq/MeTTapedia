@@ -846,7 +846,7 @@ theorem resultService_accepts_iff (fuel : Nat) (store : EquationStore Pattern) (
       simp only [accepted]
       by_cases same : readback canonical (θ result) = some target ∧ fixesContext n θ = true
       · simp [same]
-      · simp only [same, if_false]
+      · simp only [same, ite_false]
         constructor
         · intro impossible
           cases impossible

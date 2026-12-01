@@ -514,7 +514,7 @@ theorem holds_of_derivable {termKeys definitionKeys theoremKeys : List ℕ} {str
       · simp at inTerm
       · rename_i declaration lookup
         by_cases regular : allRegular declaration.arguments = true
-        · rw [if_pos regular] at inTerm
+        · rw [ite_eq_left regular] at inTerm
           simp only [List.mem_cons, List.not_mem_nil, or_false] at inTerm
           rcases inTerm with rfl | rfl
           · obtain ⟨values, length, codes, typed⟩ := formal_values (strings := strings) 0
@@ -575,14 +575,14 @@ theorem holds_of_derivable {termKeys definitionKeys theoremKeys : List ℕ} {str
               rw [← sameLeft, ← sameRight] at converts
               exact ⟨leftTyped index left binder leftLookup formal,
                 rightTyped index right binder rightLookup formal, converts⟩
-        · rw [if_neg regular] at inTerm
+        · rw [ite_eq_right regular] at inTerm
           simp at inTerm
     · unfold definitionRules at inDefinition
       split at inDefinition
       · rename_i declaration body lookup known
         by_cases admitted : (allRegular declaration.arguments && body.dummies.isEmpty &&
             varsBelow declaration.arguments.length body.expression) = true
-        · rw [if_pos admitted, List.mem_singleton] at inDefinition
+        · rw [ite_eq_left admitted, List.mem_singleton] at inDefinition
           subst inDefinition
           simp only [Bool.and_eq_true, List.isEmpty_iff] at admitted
           obtain ⟨⟨regular, noDummies⟩, below⟩ := admitted
@@ -609,7 +609,7 @@ theorem holds_of_derivable {termKeys definitionKeys theoremKeys : List ℕ} {str
               ?_ ?_
             · rw [noDummies]; exact .nil values
             · simpa [Definition.substitutionValues] using substitutes
-        · rw [if_neg admitted] at inDefinition
+        · rw [ite_eq_right admitted] at inDefinition
           simp at inDefinition
       · simp at inDefinition
     · unfold theoremRules at inTheorem
@@ -619,7 +619,7 @@ theorem holds_of_derivable {termKeys definitionKeys theoremKeys : List ℕ} {str
         by_cases admitted : (allRegular declaration.arguments &&
             declaration.hypotheses.all (varsBelow declaration.arguments.length) &&
             varsBelow declaration.arguments.length declaration.conclusion) = true
-        · rw [if_pos admitted, List.mem_singleton] at inTheorem
+        · rw [ite_eq_left admitted, List.mem_singleton] at inTheorem
           subst inTheorem
           simp only [Bool.and_eq_true, List.all_eq_true] at admitted
           obtain ⟨⟨regular, hypothesesBelow⟩, conclusionBelow⟩ := admitted
@@ -650,7 +650,7 @@ theorem holds_of_derivable {termKeys definitionKeys theoremKeys : List ℕ} {str
               ⟨admissible_of_regular regular (fits_of_values regular length typed),
                 hypothesesSubstitute, concludes⟩
               ((derivesList_iff _ _ _ _ _ _).mpr derivedHypotheses)
-        · rw [if_neg admitted] at inTheorem
+        · rw [ite_eq_right admitted] at inTheorem
           simp at inTheorem
     · simp only [sortRules, List.mem_cons, List.not_mem_nil, or_false] at inSort
       rcases inSort with rfl | rfl | rfl | rfl

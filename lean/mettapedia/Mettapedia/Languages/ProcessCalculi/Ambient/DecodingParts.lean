@@ -37,7 +37,7 @@ theorem insideLoc_lift_place {isLoc : Pattern → Prop} {place : Pattern} (place
     insideLoc isLoc count components (liftBVars 0 count place) ↔ isLoc place := by
   cases place with
   | bvar outer =>
-      simp only [liftBVars, Nat.zero_le, if_true, insideLoc, show ¬ outer + count < count by omega, if_false,
+      simp only [liftBVars, Nat.zero_le, ite_true, insideLoc, show ¬ outer + count < count by omega, ite_false,
         show outer + count - count = outer by omega]
   | fvar _ => simp [liftBVars, insideLoc]
   | _ => simp [isVariable] at placeVar
@@ -223,10 +223,10 @@ theorem insideLoc_comap {isLoc : Pattern → Prop} {count count' : Nat} {relabel
   | bvar index =>
       simp only [rename_bvar, insideLoc]
       by_cases below : index < count'
-      · simp only [inside index below, below, if_true]; exact marked_comap injective index
+      · simp only [inside index below, below, ite_true]; exact marked_comap injective index
       · obtain ⟨offset, rfl⟩ : ∃ offset, index = count' + offset := ⟨index - count', by omega⟩
         rw [outside offset]
-        simp only [show ¬ count + offset < count by omega, below, if_false]
+        simp only [show ¬ count + offset < count by omega, below, ite_false]
         rw [show count + offset - count = count' + offset - count' by omega]
   | fvar _ => simp [rename_fvar, insideLoc]
   | _ => simp [isVariable] at isVar
@@ -250,7 +250,7 @@ theorem WellLocated.comap {isLoc : Pattern → Prop} {place : Pattern} {count co
     have placeVar := locVariables place well.placeIsLoc
     cases place with
     | bvar outer =>
-        simp only [liftBVars, Nat.zero_le, if_true, rename_bvar]
+        simp only [liftBVars, Nat.zero_le, ite_true, rename_bvar]
         rw [show outer + count' = count' + outer by omega, outside outer, Nat.add_comm]
     | fvar _ => simp [liftBVars, rename_fvar]
     | _ => simp [isVariable] at placeVar
@@ -386,8 +386,8 @@ theorem WellLocated.innerPart {isLoc : Pattern → Prop} {place home : Pattern} 
     cases pattern with
     | bvar index =>
         by_cases below : index < owned
-        · simp only [insideLoc, below, if_true, show index < count by omega]; exact markedPart index below
-        · simp only [insideLoc, below, if_false, liftBVars, Nat.zero_le, if_true]
+        · simp only [insideLoc, below, ite_true, show index < count by omega]; exact markedPart index below
+        · simp only [insideLoc, below, ite_false, liftBVars, Nat.zero_le, ite_true]
           rw [show index - owned + owned = index by omega]
     | fvar _ => simp [insideLoc, liftBVars]
     | _ => simp [insideLoc]

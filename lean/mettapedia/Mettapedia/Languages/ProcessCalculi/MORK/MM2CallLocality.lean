@@ -313,7 +313,7 @@ theorem proj_insert (keyInv : KeyInvariant hide) (space : List Atom) (atom : Ato
   | true =>
       unfold morkInsertSupport
       rw [contains_proj_hidden keyInv space atom hidden]
-      simp only [Bool.false_eq_true, if_false, proj_append, proj_proj]
+      simp only [Bool.false_eq_true, ite_false, proj_append, proj_proj]
       split <;> simp [proj, hidden]
   | false =>
       unfold morkInsertSupport; rw [contains_proj_visible keyInv space atom hidden]
@@ -405,7 +405,7 @@ theorem lexLt_total_of_ne : ∀ (a b : List ℕ), a ≠ b → lexLt a b = false 
         · simp [gt]
         · have equal : x = y := by omega
           subst equal
-          simp only [lt, if_false] at below ⊢
+          simp only [lt, ite_false] at below ⊢
           exact lexLt_total_of_ne xs ys (fun same => distinct (by rw [same])) below
 
 /-- A compact key starts with a byte. -/
@@ -511,7 +511,7 @@ theorem filterMap_proj {β : Type} (f : Atom → Option β)
       have restEq := filterMap_proj f noneOfHidden rest
       cases hidden : hide atom with
       | true => simp [proj, hidden, noneOfHidden atom hidden, restEq]
-      | false => simp only [proj, List.filter_cons, hidden, Bool.not_false, if_true, List.filterMap_cons, restEq]
+      | false => simp only [proj, List.filter_cons, hidden, Bool.not_false, ite_true, List.filterMap_cons, restEq]
 
 theorem conjunctionRows_proj (tag : ℕ → String) :
     ∀ (patterns : List Atom), (∀ pattern ∈ patterns, ∀ atom, hide atom = true → ∀ θ index,
@@ -1460,9 +1460,9 @@ theorem solveWithin_symbolFree (name : String) (eliminate : Equations → Subst 
       have restFree : EquationsFree name rest θ :=
         ⟨fun equation member => free.1 equation (List.mem_cons_of_mem _ member), free.2⟩
       by_cases same : left = right
-      · simp only [solveWithin, same, if_true] at solved
+      · simp only [solveWithin, same, ite_true] at solved
         exact solveWithin_symbolFree name eliminate good fuel rest θ θ' restFree solved
-      · simp only [solveWithin, same, if_false] at solved
+      · simp only [solveWithin, same, ite_false] at solved
         cases left with
         | var _ =>
             simp only at solved; split at solved
@@ -1703,7 +1703,7 @@ theorem step_watcher_row (profile : BuildProfile) (prims : Primitives) (c : Conf
     unfold instances
     refine List.mem_filterMap.2 ⟨row, member, ?_⟩
     simp only [instantiateRuleTemplateAtom?]
-    rw [if_pos]
+    rw [ite_eq_left]
     -- the input binds the watcher's variable in every row
     simp only [watcherRows, List.mem_map] at member
     obtain ⟨θ, _, rfl⟩ := member
@@ -2274,7 +2274,7 @@ theorem extract_out (value : Atom) : extractRawExecFact (outOf value) = none := 
 theorem select_caller_first :
     selectNextScheduled [watcherRaw "z", callerRaw] = some callerRaw := by
   simp only [selectNextScheduled, List.foldl_cons, List.foldl_nil]
-  rw [if_pos (by decide)]
+  rw [ite_eq_left (by decide)]
 
 
 /-- `(g N)`. -/
@@ -2329,7 +2329,7 @@ private theorem erase_append_self {context : List Atom} {atom : Atom}
     morkEraseSupport (context ++ [atom]) atom = context := by
   have hSelf : sameMorkSupportAtom atom atom = true := by simp [sameMorkSupportAtom]
   simp only [morkEraseSupport, List.filter_append, List.filter_cons, List.filter_nil,
-    hSelf, Bool.not_true, Bool.false_eq_true, if_false, List.append_nil]
+    hSelf, Bool.not_true, Bool.false_eq_true, ite_false, List.append_nil]
   exact List.filter_eq_self.2 fun other m => by simp [absent other m]
 
 theorem caller_fires {table : ProviderTable} (noF : table "f" = none) (prims : Primitives)
@@ -2581,7 +2581,7 @@ theorem same_g_raised (value : Atom) : sameMorkSupportAtom (gOf value) raisedWat
 
 theorem select_join_first : selectNextScheduled [raisedRaw, joinRaw] = some joinRaw := by
   simp only [selectNextScheduled, List.foldl_cons, List.foldl_nil]
-  rw [if_pos (by decide)]
+  rw [ite_eq_left (by decide)]
 
 /-- The relocated contexts with the caller's join. -/
 def raisedWithStart (external : ExternalState) (value : Atom) : Config :=

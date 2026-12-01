@@ -62,7 +62,7 @@ theorem allocStep_preserves_structural {requestedLength : Nat} :
   | cons pfx frontier ih =>
       intro allocated code frontier' hState hStep
       by_cases hFits : pfx.length ≤ requestedLength
-      · simp only [allocStep, if_pos hFits, Option.some.injEq,
+      · simp only [allocStep, ite_eq_left hFits, Option.some.injEq,
           Prod.mk.injEq] at hStep
         obtain ⟨hCode, hFrontier⟩ := hStep
         subst code
@@ -95,7 +95,7 @@ theorem allocStep_preserves_structural {requestedLength : Nat} :
             · exact (hState.cross assigned hAssigned pfx List.mem_cons_self).of_prefix_right
                 (siblingsOf_extends hSibling)
             · exact hTail.cross assigned hAssigned free hFreeMem
-      · simp only [allocStep, if_neg hFits] at hStep
+      · simp only [allocStep, ite_eq_right hFits] at hStep
         cases hRecursive : allocStep frontier requestedLength with
         | none =>
             rw [hRecursive] at hStep
@@ -401,7 +401,7 @@ theorem saturatedKcMachine_realizes_request_at
   have hIndex : Nat.find hAssigned = index :=
     streamCode_index_injective_saturated hFound hCode
   refine ⟨code, hLength, ?_⟩
-  simp only [saturatedKcMachine, kcCompute, dif_pos hAssigned]
+  simp only [saturatedKcMachine, kcCompute, dite_eq_left hAssigned]
   rw [hIndex]
 
 /-! ## Controls -/

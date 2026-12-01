@@ -138,12 +138,12 @@ noncomputable def laterOutputs (definition : CalculusLanguageDef) (ruleInstance 
   cases admitted : scopeResult definition ruleInstance with
   | false =>
     simpa only [ArgumentListRendering.dispatched, projected, admitted,
-      Bool.false_eq_true, if_false, output, laterClock] using
+      Bool.false_eq_true, ite_false, output, laterClock] using
       StackMachineComposition.Dispatch.outputs_refused ArgumentListRendering.successMachine
         ArgumentListRendering.accept [some 0] (some (0 : Alphabet))
         (tail definition ruleInstance) (by decide)
   | true =>
-    simpa only [ArgumentListRendering.dispatched, projected, admitted, if_true,
+    simpa only [ArgumentListRendering.dispatched, projected, admitted, ite_true,
       output, laterClock, admitted_tail admitted] using
       StackMachineComposition.Dispatch.outputs_success ArgumentListRendering.successMachine
         ArgumentListRendering.accept [some 0] (some (1 : Alphabet))
@@ -210,7 +210,7 @@ theorem decode_output (definition : CalculusLanguageDef) (ruleInstance : RuleIns
       some (if scopeResult definition ruleInstance then
         some (ruleInstance.arguments.map fun pattern => some (renderedArgument pattern)) else none) := by
   cases admitted : scopeResult definition ruleInstance with
-  | false => simp only [output, admitted, Bool.false_eq_true, if_false]; rfl
+  | false => simp only [output, admitted, Bool.false_eq_true, ite_false]; rfl
   | true =>
     have valid : ruleInstance.arguments.all (argumentValidAt 0) = true := by
       have both : (frameResult definition ruleInstance).isSome = true ∧
@@ -219,7 +219,7 @@ theorem decode_output (definition : CalculusLanguageDef) (ruleInstance : RuleIns
       exact both.2
     have decoded := ArgumentListRendering.decode_output ruleInstance.arguments.length ruleInstance.arguments
     simp only [ArgumentListRendering.output, ite_true, CertificateArgumentFraming.statusWire] at decoded
-    simp only [output, admitted, if_true]
+    simp only [output, admitted, ite_true]
     rw [decoded]
     congr 2
     apply List.map_congr_left

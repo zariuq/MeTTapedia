@@ -202,7 +202,7 @@ theorem closeIn_guardFree_unbound (g : Pattern) (free : guardFree g = true) :
   | apply _ args ih =>
       intro env h
       simp only [guardFree, Bool.and_eq_true, bne_iff_ne, ne_eq, guardFreeList_iff] at free
-      rw [closeIn_apply, if_neg free.1]
+      rw [closeIn_apply, ite_eq_right free.1]
       exact congrArg _ (by conv_rhs => rw [← List.map_id args]
                            exact List.map_congr_left fun q m =>
                              ih q m (free.2 q m) env fun w hw => h w (mem_pvars_apply_of m hw))
@@ -277,7 +277,7 @@ theorem eraseGuards_of_guardFree (T : Pattern) (free : guardFree T = true) : era
   | bvar _ | fvar _ => rfl
   | apply _ args ih =>
       simp only [guardFree, Bool.and_eq_true, bne_iff_ne, ne_eq, guardFreeList_iff] at free
-      simp only [eraseGuards, if_neg free.1, eraseGuardsList_eq_map]
+      simp only [eraseGuards, ite_eq_right free.1, eraseGuardsList_eq_map]
       exact congrArg _ (by conv_rhs => rw [← List.map_id args]
                            exact List.map_congr_left fun q m => ih q m (free.2 q m))
   | lambda _ _ ih | multiLambda _ _ _ ih => simp [eraseGuards, ih free]
@@ -380,22 +380,22 @@ theorem principal_renaming {t u : Pattern} {bs : Bindings} (principal : Principa
       psubst τ' (rename ρo p) = psubst bs.lookup p := by
     rw [psubst_rename]
     exact psubst_getD_congr_on fun v h => by
-      simp only [τ', psubst, if_pos (mapped v (inside v h)), Option.getD_some, preimage_apply inj (inside v h)]
+      simp only [τ', psubst, ite_eq_left (mapped v (inside v h)), Option.getD_some, preimage_apply inj (inside v h)]
   have τ'Solves : psubst τ' (rename ρo t) = psubst τ' (rename ρo u) := by
     rw [τ'Opened t (fun _ => List.mem_append_left _), τ'Opened u (fun _ => List.mem_append_right _)]
     exact principal.solves
   have θhSource (p : Pattern) (inside : ∀ v ∈ pvars p, v ∈ pvars t ++ pvars u) :
       psubst θh p = psubst σ.lookup (rename ρo p) := by
     rw [psubst_rename]
-    exact psubst_getD_congr_on fun v h => by simp only [θh, θ, psubst, if_pos (inside v h), Option.getD_some]
+    exact psubst_getD_congr_on fun v h => by simp only [θh, θ, psubst, ite_eq_left (inside v h), Option.getD_some]
   have θhSolves : psubst θh t = psubst θh u := by
     rw [θhSource t (fun _ => List.mem_append_left _), θhSource u (fun _ => List.mem_append_right _)]
     exact opened.solves
   have back (v) (vIn : v ∈ pvars t ++ pvars u) : psubst τ' (θ v) = psubst bs.lookup (.fvar v) := by
     rw [show θ v = psubst σ.lookup (.fvar (ρo v)) from rfl, opened.general τ' τ'Solves (.fvar (ρo v))]
-    simp only [τ', psubst, if_pos (mapped v vIn), Option.getD_some, preimage_apply inj vIn]
+    simp only [τ', psubst, ite_eq_left (mapped v vIn), Option.getD_some, preimage_apply inj vIn]
   have forth (v) (vIn : v ∈ pvars t ++ pvars u) : psubst θh (psubst bs.lookup (.fvar v)) = θ v := by
-    rw [principal.general θh θhSolves (.fvar v)]; simp only [θh, psubst, if_pos vIn, Option.getD_some]
+    rw [principal.general θh θhSolves (.fvar v)]; simp only [θh, psubst, ite_eq_left vIn, Option.getD_some]
   have valueVars (v) (vIn : v ∈ pvars t ++ pvars u) (w) (wIn : w ∈ pvars (θ v)) :
       w ∈ pvars (rename ρo t) ++ pvars (rename ρo u) :=
     principal_value_vars opened (ρo v) (mapped v vIn) w wIn
@@ -409,8 +409,8 @@ theorem principal_renaming {t u : Pattern} {bs : Bindings} (principal : Principa
     else w
   have ρOf {v} (vIn : v ∈ pvars t ++ pvars u) {w} (wIn : w ∈ pvars (θ v)) {n}
       (nEq : psubst τ' (.fvar w) = .fvar n) : ρ w = n := by
-    simp only [ρ, if_pos (valueVars v vIn w wIn), nEq]
-  refine ⟨ρ, fun w h => by simp only [ρ, if_neg h], ?_, ?_⟩
+    simp only [ρ, ite_eq_left (valueVars v vIn w wIn), nEq]
+  refine ⟨ρ, fun w h => by simp only [ρ, ite_eq_right h], ?_, ?_⟩
   · intro v vIn
     rw [← back v vIn]; unfold rename
     exact psubst_getD_congr_on fun w wIn => by
@@ -445,14 +445,14 @@ theorem psubst_open_closeIn_residual (names l res : List String) (long : l.lengt
           have whole : lookupBound (inner ++ [l]) v = some found := by rw [lookupBound_append, eqInner]
           obtain ⟨f, fIn, vIn⟩ := lookupBound_some_mem eqInner
           have θv : θ v = none := outL v (by simp [pvars]) fun m => innerOk f fIn v m vIn
-          simp only [closeIn, whole, instantiateAt_code, if_neg (Nat.ne_of_lt (lookupBound_lt eqInner))]
+          simp only [closeIn, whole, instantiateAt_code, ite_eq_right (Nat.ne_of_lt (lookupBound_lt eqInner))]
           simp [psubst, boundCode, θv, closeIn, eqInner]
       | none =>
           by_cases m : v ∈ l
           · obtain ⟨g, θv, freeG, resG, θ'v⟩ := inL v (by simp [pvars]) m
             have whole : lookupBound (inner ++ [l]) v = some (inner.length, l.idxOf v) := by
               rw [lookupBound_append, eqInner, lookupBound_single_mem m]; simp
-            simp only [closeIn, whole, instantiateAt_code, if_true, names_getElem?_nameOf long m,
+            simp only [closeIn, whole, instantiateAt_code, ite_true, names_getElem?_nameOf long m,
               Option.map_some, Option.getD_some, psubst, θ'v, θv]
             exact (closeIn_guardFree_unbound g freeG inner fun w wIn =>
               lookupBound_none_of_not_mem fun f fIn => innerRes f fIn w (resG w wIn)).symm
@@ -476,7 +476,7 @@ theorem psubst_open_closeIn_residual (names l res : List String) (long : l.lengt
       simp only [psubst, psubstList_eq_map]
       rw [closeIn_apply, binders_apply] at *
       by_cases guard : c = "MFor"
-      · subst guard; simp only [if_true] at closedNone kept keptRes ⊢
+      · subst guard; simp only [ite_true] at closedNone kept keptRes ⊢
         by_cases short : args.length < 3
         · rw [bindersFor_short _ short] at kept keptRes
           rcases closeFor_cases (inner ++ [l]) args with ⟨_, eq⟩ | ⟨_, _, _, _, rfl, _⟩
@@ -522,7 +522,7 @@ theorem psubst_open_closeIn_residual (names l res : List String) (long : l.lengt
                   (fun w hw q m h => (keptRes w hw).2 (List.mem_flatMap.mpr ⟨q, m, h⟩))
                   (fun _ m _ => closedAt (List.mem_cons_of_mem _ (List.mem_cons_of_mem _
                     (List.mem_cons_of_mem _ (List.mem_map_of_mem m)))))
-      · simp only [guard, if_false] at closedNone kept keptRes ⊢; simp only [List.map_map]
+      · simp only [guard, ite_false] at closedNone kept keptRes ⊢; simp only [List.map_map]
         exact congrArg _ (childList args (fun _ h => h)
           (fun v hv q m h => kept v hv (List.mem_flatMap.mpr ⟨q, m, h⟩))
           (fun w hw q m h => keptRes w hw (List.mem_flatMap.mpr ⟨q, m, h⟩))
@@ -552,13 +552,13 @@ theorem pvars_instantiate_closeIn (names l : List String) (long : l.length ≤ n
       cases eqInner : lookupBound inner v with
       | some found =>
           have whole : lookupBound (inner ++ [l]) v = some found := by rw [lookupBound_append, eqInner]
-          simp only [closeIn, whole, instantiateAt_code, if_neg (Nat.ne_of_lt (lookupBound_lt eqInner))] at occurs
+          simp only [closeIn, whole, instantiateAt_code, ite_eq_right (Nat.ne_of_lt (lookupBound_lt eqInner))] at occurs
           simp [boundCode, pvars] at occurs
       | none =>
           by_cases m : v ∈ l
           · have whole : lookupBound (inner ++ [l]) v = some (inner.length, l.idxOf v) := by
               rw [lookupBound_append, eqInner, lookupBound_single_mem m]; simp
-            simp only [closeIn, whole, instantiateAt_code, if_true, names_getElem?_nameOf long m,
+            simp only [closeIn, whole, instantiateAt_code, ite_true, names_getElem?_nameOf long m,
               Option.map_some, Option.getD_some, pvars, List.mem_singleton] at occurs
             exact .inr ⟨v, m, occurs⟩
           · have whole : lookupBound (inner ++ [l]) v = none := by
@@ -577,7 +577,7 @@ theorem pvars_instantiate_closeIn (names l : List String) (long : l.length ≤ n
         obtain ⟨q, m, rfl⟩ := List.mem_map.mp r'In
         exact (ih q m inner x xIn).imp (mem_pvars_apply_of (List.mem_map_of_mem m)) id
       by_cases guard : c = "MFor"
-      · subst guard; simp only [if_true] at occurs ⊢
+      · subst guard; simp only [ite_true] at occurs ⊢
         rcases closeFor_cases (inner ++ [l]) args with ⟨short, eq⟩ | ⟨t, y, k, rest, rfl, eq⟩
         · rw [eq] at occurs ⊢; rw [instantiateFor_short _ _ _ (by simpa using short)] at occurs
           exact mapStep occurs
@@ -592,7 +592,7 @@ theorem pvars_instantiate_closeIn (names l : List String) (long : l.length ≤ n
           · exact (ih q (by simp [m]) inner x xIn).imp
               (mem_pvars_apply_of (q := closeIn (inner ++ [l]) q)
                 (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ (List.mem_map_of_mem m))))) id
-      · simp only [guard, if_false] at occurs ⊢; exact mapStep occurs
+      · simp only [guard, ite_false] at occurs ⊢; exact mapStep occurs
   | collection _ _ _ ih =>
       intro inner x occurs
       simp only [closeIn, closeList_eq_map, instantiateAt, instantiateList_eq_map, pvars,
@@ -662,12 +662,12 @@ theorem commClosed_complete_residual (avoid : List String) (t u x A B : Pattern)
   have injO : ∀ a ∈ pvars t ++ pvars u, ∀ b ∈ pvars t ++ pvars u, ρo a = ρo b → a = b := by
     intro a aIn b bIn same
     by_cases aT : a ∈ pvars t <;> by_cases bT : b ∈ pvars t
-    · simp only [ρo, aT, bT, if_true] at same; exact injL a aT b bT same
-    · simp only [ρo, aT, bT, if_true, if_false] at same
+    · simp only [ρo, aT, bT, ite_true] at same; exact injL a aT b bT same
+    · simp only [ρo, aT, bT, ite_true, ite_false] at same
       exact absurd same (apartLR a aT b ((List.mem_append.mp bIn).resolve_left bT))
-    · simp only [ρo, aT, bT, if_true, if_false] at same
+    · simp only [ρo, aT, bT, ite_true, ite_false] at same
       exact absurd same.symm (apartLR b bT a ((List.mem_append.mp aIn).resolve_left aT))
-    · simp only [ρo, aT, bT, if_false] at same
+    · simp only [ρo, aT, bT, ite_false] at same
       exact injR a ((List.mem_append.mp aIn).resolve_left aT) b ((List.mem_append.mp bIn).resolve_left bT) same
   obtain ⟨ρ, ρFixes, ρReads, ρInj⟩ := principal_renaming principal ρo injO openedPrincipal
   have vsEq : pvars (openPattern L (closeIn [frame t] t)) ++ pvars (openPattern R (closeIn [frame u] u)) =
@@ -688,9 +688,9 @@ theorem commClosed_complete_residual (avoid : List String) (t u x A B : Pattern)
       rw [vsEq, pvars_rename, pvars_rename, ← List.map_append]; exact List.mem_map_of_mem vIn
     rw [lookup_completeBindings]; cases h : σ.lookup (ρo v) with
     | some _ => simp [psubst, h]
-    | none => simp only; rw [if_pos mapped]; simp [psubst, h]
+    | none => simp only; rw [ite_eq_left mapped]; simp [psubst, h]
   have SOutside : ∀ z, z ∉ pvars (rename ρo t) ++ pvars (rename ρo u) → S.lookup z = none := fun z hz => by
-    rw [lookup_completeBindings, lookup_eq_none_of_keys openedPrincipal.keys hz, if_neg (vsEq ▸ hz)]
+    rw [lookup_completeBindings, lookup_eq_none_of_keys openedPrincipal.keys hz, ite_eq_right (vsEq ▸ hz)]
   have inWhole : ∀ z, z ∈ pvars (closeIn [frame t] A) ∨ z ∈ pvars (closeIn [frame u] B) → z ∈ avoid := fun z h =>
     fresh z (by rw [closeWhole, pvars_par, pvars_pFor, pvars_pFor]; rcases h with h | h <;> simp [h])
   have quoted : ∀ v ∈ pvars t ++ pvars u, ∃ b, bs.lookup v = some b ∧
@@ -747,9 +747,9 @@ theorem commClosed_complete_residual (avoid : List String) (t u x A B : Pattern)
       rw [hName v mv] at ls
       simp only [ls, Option.map_some, Option.getD_some, pvars_nQuote] at aW
       exact ⟨v, hSub v mv, hName v mv ▸ aW⟩
-  have nameL : ∀ v ∈ pvars t, ρo v = nameOf L (frame t) v := fun v mv => by simp only [ρo, if_pos mv]; rfl
+  have nameL : ∀ v ∈ pvars t, ρo v = nameOf L (frame t) v := fun v mv => by simp only [ρo, ite_eq_left mv]; rfl
   have nameR : ∀ v ∈ pvars u, ρo v = nameOf R (frame u) v := fun v mv => by
-    simp only [ρo, if_neg (fun h => apart.patterns v h mv)]; rfl
+    simp only [ρo, ite_eq_right (fun h => apart.patterns v h mv)]; rfl
   have bodyA := sideBody L t A calcA frameT longT (fun _ => List.mem_append_left _) apart.leftKept
     (fun w m hb => (List.mem_append.mp m).elim (apart.leftKept w · hb) (fun h => apart.rightOutside w h (binders_subset_pvars A w hb)))
     (fun v hv nt h => (List.mem_append.mp h).elim nt (apart.rightOutside v · hv)) nameL (fun z hz => inWhole z (.inl hz))

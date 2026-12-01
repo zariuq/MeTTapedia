@@ -744,7 +744,7 @@ theorem shiftLoose_instantiateAt {replacement : DBTerm}
       by_cases htarget : index = target
       · subst htarget
         rw [DBTerm.instantiateAt_target, shiftLoose_of_closed closed]
-        simp only [shiftLoose, if_neg (Nat.not_lt.mpr hle)]
+        simp only [shiftLoose, ite_eq_right (Nat.not_lt.mpr hle)]
         rw [DBTerm.instantiateAt_target]
       · rw [DBTerm.instantiateAt_other _ _ _ htarget]
         simp only [shiftLoose]
@@ -955,7 +955,7 @@ theorem shiftLoose_closeFreeAt (sourceVar : SourceVar) :
   | cutoff, depth, .free other, hle => by
       by_cases same : sourceVar = other
       · subst same
-        simp only [DBTerm.closeFreeAt_exact, shiftLoose, if_neg (Nat.not_lt.mpr hle)]
+        simp only [DBTerm.closeFreeAt_exact, shiftLoose, ite_eq_right (Nat.not_lt.mpr hle)]
       · rw [DBTerm.closeFreeAt_other _ _ _ same]
         simp only [shiftLoose]
         rw [DBTerm.closeFreeAt_other _ _ _ same]

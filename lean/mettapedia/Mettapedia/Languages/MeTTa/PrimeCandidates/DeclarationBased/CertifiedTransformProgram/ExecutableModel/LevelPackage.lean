@@ -86,20 +86,20 @@ variable (lu lw lr : LevelExpr Nat)
 theorem objectRulesAt_j :
     (objectRulesAt lu lw lr).constantType jName = some (elimType (.sort lu) (.sort lw)) := by
   dsimp only [objectRulesAt]
-  rw [if_pos rfl]
+  rw [ite_eq_left rfl]
 
 /-- The recursor is declared with its motive into `U lr`. -/
 theorem objectRulesAt_numRec :
     (objectRulesAt lu lw lr).constantType numRecName = some (numRecTypeAt (.sort lr)) := by
   dsimp only [objectRulesAt]
-  rw [if_neg (by decide), if_pos rfl]
+  rw [ite_eq_right (by decide), ite_eq_left rfl]
 
 /-- Every other constant is declared as in the object package. -/
 theorem objectRulesAt_other {name : DeclName} (notJ : name ≠ jName)
     (notRec : name ≠ numRecName) :
     (objectRulesAt lu lw lr).constantType name = objectRules.constantType name := by
   dsimp only [objectRulesAt]
-  rw [if_neg notJ, if_neg notRec]
+  rw [ite_eq_right notJ, ite_eq_right notRec]
 
 /-- The package computes as the object package does. -/
 theorem objectRulesAt_computation :
@@ -128,12 +128,12 @@ theorem ctorStage_sub_objectRulesAt : RulesSub ctorStage (objectRulesAt lu lw lr
     change (if allowedIn [numN, zeroN, sucN] name then allTypes name else none) = some type
       at declared
     by_cases allowed : allowedIn [numN, zeroN, sucN] name = true
-    · rw [if_pos allowed] at declared
+    · rw [ite_eq_left allowed] at declared
       have mem : name ∈ [numN, zeroN, sucN] := by simpa [allowedIn] using allowed
       simp only [List.mem_cons, List.not_mem_nil, or_false] at mem
       rcases mem with rfl | rfl | rfl <;>
         rw [objectRulesAt_other lu lw lr (by decide) (by decide)] <;> exact declared
-    · rw [if_neg allowed] at declared
+    · rw [ite_eq_right allowed] at declared
       cases declared
   computation := fun step => .inl ((stage_sub_rules _).computation step)
 
@@ -160,12 +160,12 @@ theorem objectRulesAt_zero : objectRulesAt Tower.zero Tower.zero Tower.zero = ob
     funext name
     by_cases hj : name = jName
     · subst hj
-      rw [if_pos rfl, objectRules_declared_j]
+      rw [ite_eq_left rfl, objectRules_declared_j]
       rfl
     · by_cases hr : name = numRecName
       · subst hr
-        rw [if_neg hj, if_pos rfl, objectRules_declared_numRec, numRecTypeAt_zero]
-      · rw [if_neg hj, if_neg hr]
+        rw [ite_eq_right hj, ite_eq_left rfl, objectRules_declared_numRec, numRecTypeAt_zero]
+      · rw [ite_eq_right hj, ite_eq_right hr]
   unfold objectRulesAt
   rw [types]
 

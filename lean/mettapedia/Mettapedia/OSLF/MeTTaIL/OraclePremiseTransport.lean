@@ -55,11 +55,11 @@ theorem stepResults_event {Evidence : Type} (oracle : StepOracle Evidence)
   | some instantiated =>
       by_cases hscope : instantiated.isWellScopedAt
           (localDepth + ambient) = true
-      · simp only [hinst, hscope, if_true, List.mem_flatMap] at selected
+      · simp only [hinst, hscope, ite_true, List.mem_flatMap] at selected
         obtain ⟨⟨⟨evidence, candidate⟩, ordinal⟩, _, admitted⟩ := selected
         by_cases candidateScope : candidate.isWellScopedAt
             (localDepth + ambient) = true
-        · simp only [candidateScope, if_true, List.mem_map] at admitted
+        · simp only [candidateScope, ite_true, List.mem_map] at admitted
           obtain ⟨recovered, _, heq⟩ := admitted
           cases heq
           exact ⟨ordinal, evidence, rfl⟩
@@ -83,7 +83,7 @@ theorem rootResults_transport {OldEvidence NewEvidence : Type}
   · cases hroot : projectRoot? ambient assignment with
     | none => simp [rootResults, hocc, hroot] at selected
     | some root =>
-        simp only [rootResults, hocc, Bool.false_eq_true, if_false,
+        simp only [rootResults, hocc, Bool.false_eq_true, ite_false,
           hroot, List.mem_filterMap] at selected ⊢
         obtain ⟨⟨raw, ordinal⟩, hresult, hselected⟩ := selected
         rw [premiseStepWithEnv_language_independent relEnv
@@ -224,7 +224,7 @@ theorem premiseResults_transport_event {OldEvidence NewEvidence : Type}
   cases premise with
   | scopedStep step =>
       by_cases hscope : step.isWellScopedAt ambient = true
-      · simp only [premiseResults, hscope, if_true] at selected ⊢
+      · simp only [premiseResults, hscope, ite_true] at selected ⊢
         exact stepResults_transport_event relatedEvidence oldOracle
           newOracle oracleEmbedding rule spec ambient index
           step.binders.length step.source step.target assignment completed

@@ -580,7 +580,7 @@ theorem ordinary_matches_source (firing : Firing locals before) (occurrence : O)
       (information locals before.declarations before.occupied firing.selection firing.rule before.rows before.equations)
       (firing.outputs occurrence) next pattern := by
   change Matches _ _ candidate pattern (if _ then (if _ then _ else _) else _) ↔ _
-  rw [if_pos made, if_pos ordinary]
+  rw [ite_eq_left made, ite_eq_left ordinary]
   exact ContextualConditionalPublication.update_matches_source locals firing.target.declarations firing.update candidate _ pattern
 
 /-- Ordinary conditional outputs of separate solver runs have the same
@@ -626,14 +626,14 @@ theorem retained_matches (firing : Firing locals before) (occurrence : O)
       (Assignment.compose candidate (Assignment.compose (ContextualComputedFreshFrame.includeSource firing.update)
         (ContextualSelectionViews.capturedTarget locals before.declarations))) pattern (before.rows occurrence) := by
   change Matches _ _ candidate pattern (if _ then _ else _) ↔ _
-  rw [if_neg notMade, ContextualConditionalPublication.extendPrivate_matches_iff, matches_map_iff]
+  rw [ite_eq_right notMade, ContextualConditionalPublication.extendPrivate_matches_iff, matches_map_iff]
 
 theorem shared_row (firing : Firing locals before) (occurrence : O)
     (made : occurrence ∈ firing.selection.made) (isShared : firing.reusable occurrence = false) :
     firing.target.rows occurrence = ofStored _ _ (.shared
       (instantiate (ContextualComputedFreshFrame.includeSource firing.update) (firing.outputs occurrence))) := by
   change (if _ then (if _ then _ else _) else _) = _
-  rw [if_pos made, isShared]
+  rw [ite_eq_left made, isShared]
   rfl
 
 /-- The returned solver declarations extend the firing's information frame. -/
@@ -694,9 +694,9 @@ theorem withReuse_rows (firing : Firing locals before) (reuse : O → Bool)
   funext occurrence
   change (if occurrence ∈ firing.selection.made then (if reuse occurrence then _ else _) else _) = _
   by_cases made : occurrence ∈ firing.selection.made
-  · simp only [target, if_pos made, same occurrence made]
+  · simp only [target, ite_eq_left made, same occurrence made]
     rfl
-  · simp only [target, if_neg made]
+  · simp only [target, ite_eq_right made]
     rfl
 
 end Firing

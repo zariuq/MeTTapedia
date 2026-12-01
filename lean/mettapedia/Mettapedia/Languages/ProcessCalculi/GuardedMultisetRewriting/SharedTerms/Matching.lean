@@ -265,10 +265,10 @@ theorem matchT_sound : ∀ (p : TreePat Head V) (σ τ : Subst V (Term Head)) (t
       | some u =>
           simp only [matchT, hv] at h
           by_cases e : u = t
-          · rw [if_pos e] at h
+          · rw [ite_eq_left e] at h
             cases h; subst e
             exact ⟨Extends.refl _, fun _ _ => rfl, by simpa [TreePat.inst] using hv⟩
-          · rw [if_neg e] at h; cases h
+          · rw [ite_eq_right e] at h; cases h
       | none =>
           simp only [matchT, hv] at h
           cases h
@@ -280,17 +280,17 @@ theorem matchT_sound : ∀ (p : TreePat Head V) (σ τ : Subst V (Term Head)) (t
   | .idx n, σ, τ, t, h => by
       simp only [matchT] at h
       by_cases e : t = .idx n
-      · rw [if_pos e] at h; cases h; subst e
+      · rw [ite_eq_left e] at h; cases h; subst e
         exact ⟨Extends.refl _, fun _ _ => rfl, rfl⟩
-      · rw [if_neg e] at h; cases h
+      · rw [ite_eq_right e] at h; cases h
   | .node head ps, σ, τ, .node head' fs, h => by
       simp only [matchT] at h
       by_cases e : head = head'
-      · rw [if_pos e] at h; subst e
+      · rw [ite_eq_left e] at h; subst e
         obtain ⟨grow, only, inst⟩ := matchFieldsT_sound ps σ τ fs h
         exact ⟨grow, fun v notIn => only v (by simpa [TreePat.vars] using notIn),
           by simp [TreePat.inst, inst]⟩
-      · rw [if_neg e] at h; cases h
+      · rw [ite_eq_right e] at h; cases h
   | .node _ _, _, _, .idx _, h => by simp [matchT] at h
 
 theorem matchFieldsT_sound : ∀ (ps : TreePatFields Head V) (σ τ : Subst V (Term Head))
@@ -302,7 +302,7 @@ theorem matchFieldsT_sound : ∀ (ps : TreePatFields Head V) (σ τ : Subst V (T
   | .cons d p ps, σ, τ, .cons d' t ts, h => by
       simp only [matchFieldsT] at h
       by_cases e : d = d'
-      · rw [if_pos e] at h; subst e
+      · rw [ite_eq_left e] at h; subst e
         cases h1 : matchT p σ t with
         | none => rw [h1] at h; cases h
         | some σ' =>
@@ -313,7 +313,7 @@ theorem matchFieldsT_sound : ∀ (ps : TreePatFields Head V) (σ τ : Subst V (T
             · simp only [TreePatFields.vars, Finset.mem_union, not_or] at notIn
               rw [o2 v notIn.2, o1 v notIn.1]
             · simp [TreePatFields.inst, inst_extends i1 g2, i2]
-      · rw [if_neg e] at h; cases h
+      · rw [ite_eq_right e] at h; cases h
   | .nil, _, _, .cons _ _ _, h => by simp [matchFieldsT] at h
   | .cons _ _ _, _, _, .nil, h => by simp [matchFieldsT] at h
 
@@ -521,8 +521,8 @@ theorem matchR_spec : ∀ (p : TreePat Head V) (St : Store Head) (σ : Subst V R
           · split_ifs at h with e
             · cases h; exact hσ
           · by_cases e : u = r
-            · rw [if_pos e, if_pos (by rw [e])]; rfl
-            · rw [if_neg e, if_neg (fun e' => e ((unfold_eq_iff canon hu hr).mp e'))]; rfl
+            · rw [ite_eq_left e, ite_eq_left (by rw [e])]; rfl
+            · rw [ite_eq_right e, ite_eq_right (fun e' => e ((unfold_eq_iff canon hu hr).mp e'))]; rfl
       | none =>
           have tv : unfoldSubst St σ v = none := by simp [unfoldSubst, hv]
           simp only [matchT, tv]
@@ -577,12 +577,12 @@ theorem matchR_spec : ∀ (p : TreePat Head V) (St : Store Head) (σ : Subst V R
               else none := rfl
           rw [red]
           by_cases e : head = head'
-          · rw [if_pos e, if_pos e]
+          · rw [ite_eq_left e, ite_eq_left e]
             obtain ⟨grow2, canon2, hres, eqres⟩ := matchFieldsR_spec ps St' σ fs canon'
               (hσ.prefix canon.topo grow) kids
             refine ⟨grow.trans grow2, canon2, hres, ?_⟩
             rw [eqres, unfoldSubst_prefix canon.topo grow hσ]
-          · rw [if_neg e, if_neg e]
+          · rw [ite_eq_right e, ite_eq_right e]
             exact ⟨grow, canon', fun τ h => (by cases h), rfl⟩
 
 theorem matchFieldsR_spec : ∀ (ps : TreePatFields Head V) (St : Store Head) (σ : Subst V Ref)
@@ -595,7 +595,7 @@ theorem matchFieldsR_spec : ∀ (ps : TreePatFields Head V) (St : Store Head) (�
   | .cons d p ps, St, σ, (d', r) :: rest, canon, hσ, kids => by
       simp only [matchFieldsR, fieldsOf, matchFieldsT]
       by_cases e : d = d'
-      · rw [if_pos e, if_pos e]
+      · rw [ite_eq_left e, ite_eq_left e]
         have hr : CanonRef St r := kids (d', r) (by simp)
         obtain ⟨grow1, canon1, hres1, eq1⟩ := matchR_spec p St σ r canon hσ hr
         revert grow1 canon1 hres1 eq1
@@ -616,7 +616,7 @@ theorem matchFieldsR_spec : ∀ (ps : TreePatFields Head V) (St : Store Head) (�
                   (hres1 σ' rfl) kids1
                 refine ⟨grow1.trans grow2, canon2, hres2, ?_⟩
                 rw [eq2, fieldsOf_congr fun x m => unfold_prefix canon.topo grow1 (kids x (by simp [m])).valid]
-      · rw [if_neg e, if_neg e]
+      · rw [ite_eq_right e, ite_eq_right e]
         exact ⟨List.prefix_refl St, canon, fun τ h => (by cases h), rfl⟩
   | .nil, St, σ, _ :: _, canon, _, _ => by
       simp only [matchFieldsR, fieldsOf, matchFieldsT]

@@ -212,7 +212,7 @@ theorem chain_admitted (size caller : Nat) (within : caller < size) :
     install (backing size) (chainProgram size caller) = some (view size caller) := by
   have accepted : admissible (backing size) (chainProgram size caller) = true := by
     simp [admissible, chainProgram, view, backing, within, Nat.add_one_le_iff]
-  simp only [install, accepted, if_true]
+  simp only [install, accepted, ite_true]
   rfl
 
 theorem chain_disjoint (size caller : Nat) :

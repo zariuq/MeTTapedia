@@ -94,7 +94,7 @@ theorem preserves_take {footprint : Finset O} {identity : O} (included : identit
     Preserves footprint (annihilate identity) := by
   intro world
   by_cases present : identity ∈ world
-  · simp only [annihilate, present, mem_project, included, and_self, if_true, Option.map_some]
+  · simp only [annihilate, present, mem_project, included, and_self, ite_true, Option.map_some]
     exact congrArg some (project_erase footprint world identity)
   · simp [annihilate, present]
 
@@ -108,7 +108,7 @@ theorem preserves_make {footprint : Finset O} {identity : O} (included : identit
   intro world
   by_cases present : identity ∈ world
   · simp [create, present, included]
-  · simp only [create, present, mem_project, false_and, if_false, Option.map_some]
+  · simp only [create, present, mem_project, false_and, ite_false, Option.map_some]
     exact congrArg some (project_insert footprint world included)
 
 theorem preserves_absence {footprint : Finset O} {identity : O} (included : identity ∈ footprint) :

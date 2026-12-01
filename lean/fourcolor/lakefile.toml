@@ -5,13 +5,13 @@ defaultTargets = ["FourColor"]
 [[require]]
 name = "Hammer"
 git = "https://github.com/JOSHCLUNE/LeanHammer"
-rev = "4ea7423c387e7ecbc1613c8357cc974dc17e94d2"
+rev = "93ab54b694b29352ac4a5862cd218a314c4501bd"
 
 [[require]]
 name = "mathlib"
 # PINNED VERSION - DO NOT UPDATE without coordination!
 # This version is known to work with the project and has cache available
-git = "https://github.com/leanprover-community/mathlib4.git"
+git = "https://github.com/leanprover-community/mathlib4"
 rev = "v4.36.0"
 
 [[lean_lib]]

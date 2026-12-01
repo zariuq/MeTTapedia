@@ -169,7 +169,7 @@ theorem reactList_filter_arrives {capability marker marker' : Pattern} {keep : P
   have consIs : reactList capability marker marker' (marker :: components.erase marker) =
       marker' :: (components.erase marker).erase capability := by
     unfold reactList
-    rw [List.erase_cons_tail (by simpa using different.symm), List.map_cons, if_pos rfl]
+    rw [List.erase_cons_tail (by simpa using different.symm), List.map_cons, ite_eq_left rfl]
     congr 1
     conv_rhs => rw [← List.map_id ((components.erase marker).erase capability)]
     refine List.map_congr_left fun component inRest => ?_

@@ -75,7 +75,7 @@ theorem embedContext_fill {first second : source.Srt}
     by_cases same : other = position
     · subst other
       simpa only [RawContext.insert, dite_true] using inductionHypothesis
-    · simp only [RawContext.insert, dif_neg same]
+    · simp only [RawContext.insert, dite_eq_right same]
   | left parallel inner sibling inductionHypothesis =>
     exact congrArg (fun value => Term.cut (signature := signature source Parallel) (Parallel := NativeParallel)
       (sort := .original _) parallel value (embed sibling)) inductionHypothesis
@@ -129,7 +129,7 @@ theorem siblingCount_zero {constructor : Constructor source Parallel}
   have bounded := Finset.single_le_sum
     (fun index _ => Nat.zero_le (if different : index ≠ position then observerCount (siblings index different) else 0))
     (Finset.mem_univ other)
-  simp only [dif_pos absent] at bounded
+  simp only [dite_eq_left absent] at bounded
   change _ ≤ siblingCount constructor position siblings at bounded
   omega
 
@@ -156,8 +156,8 @@ theorem contextObserverCount_equation {first second : Srt source Parallel}
       apply Finset.sum_congr rfl
       intro other _
       by_cases absent : other ≠ position
-      · simpa only [dif_pos absent] using observerCount_equation (siblings other absent)
-      · simp only [dif_neg absent]
+      · simpa only [dite_eq_left absent] using observerCount_equation (siblings other absent)
+      · simp only [dite_eq_right absent]
     exact congrArg₂ (fun siblings inner => constructorWeight constructor + siblings + inner) siblingsRead inductionHypothesis
   · intro target parallel before after first second inner sibling inductionHypothesis
     exact congrArg₂ (· + ·) inductionHypothesis (observerCount_equation sibling)

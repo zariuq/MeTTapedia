@@ -142,7 +142,7 @@ theorem height_lt_ceilingOf {form : Prenex} (atomic : form.Atomic block.toBlock)
         rw [relabelIs, Function.comp_apply, groupIndex_below below, countIs]
       have relabelAbove : ∀ index, form.count ≤ index → relabel index = index - form.count + used.length := by
         intro index above
-        rw [relabelIs, Function.comp_apply, groupIndex_above above, countIs, Prenex.permute, if_neg (by omega)]
+        rw [relabelIs, Function.comp_apply, groupIndex_above above, countIs, Prenex.permute, ite_eq_right (by omega)]
       rw [countIs] at isOrder
       by_cases firstBelow : first < form.count <;> by_cases secondBelow : second < form.count
       · rw [relabelBelow first firstFree firstBelow, relabelBelow second secondFree secondBelow] at same
@@ -451,15 +451,15 @@ theorem freePast_molecule {count : Nat} {group : Group}
     refine ⟨component, member, ?_⟩
     by_cases below : original < count
     · have inRestrictions := uses component member original originalFree below
-      rw [Prenex.groupIndex, if_pos below] at maps
+      rw [Prenex.groupIndex, ite_eq_left below] at maps
       have := List.idxOf_lt_length_of_mem inRestrictions
       omega
-    · rw [Prenex.groupIndex, if_neg below] at maps
+    · rw [Prenex.groupIndex, ite_eq_right below] at maps
       rwa [show index + count = original by omega]
   · rintro ⟨component, member, free⟩
     refine ⟨_, ⟨component, member, rfl⟩, ?_⟩
     rw [freeIn_rename]
-    exact ⟨index + count, free, by rw [Prenex.groupIndex, if_neg (by omega)]; omega⟩
+    exact ⟨index + count, free, by rw [Prenex.groupIndex, ite_eq_right (by omega)]; omega⟩
 
 section FreeNames
 
@@ -906,8 +906,8 @@ theorem frame_lookup {count count' : Nat} {bound : List TypeExpr} {name : TypeEx
     (lookup : (List.replicate count name ++ bound)[index]? = some sort) :
     (List.replicate count' name ++ bound)[index']? = some sort := by
   by_cases below : index < count
-  · rw [List.getElem?_append_left (by simpa using below), List.getElem?_replicate, if_pos below] at lookup
-    rw [List.getElem?_append_left (by simpa using maps.1 below), List.getElem?_replicate, if_pos (maps.1 below)]
+  · rw [List.getElem?_append_left (by simpa using below), List.getElem?_replicate, ite_eq_left below] at lookup
+    rw [List.getElem?_append_left (by simpa using maps.1 below), List.getElem?_replicate, ite_eq_left (maps.1 below)]
     exact lookup
   · rw [List.getElem?_append_right (by simp; omega)] at lookup
     rw [maps.2 (by omega), List.getElem?_append_right (by simp)]
@@ -1012,7 +1012,7 @@ theorem normal_results_renamed {results : List Pattern} {shift : Nat} {outer rel
     normal block ((((results.map (liftBVars 0 shift)).map (canonP block)).foldr Prenex.par Prenex.nil).renameOuter outer) =
       normal block (((results.map (rename relabel)).map (canonP block)).foldr Prenex.par Prenex.nil) := by
   have shiftInjective : Function.Injective (shiftAbove 0 shift) := fun first second same => by
-    simp only [shiftAbove, Nat.not_lt_zero, if_false] at same
+    simp only [shiftAbove, Nat.not_lt_zero, ite_false] at same
     omega
   have liftedObject : ∀ result ∈ results, isObjectPattern (liftBVars 0 shift result) = true := fun result member => by
     rw [liftBVars_eq_rename, isObjectPattern_rename]
@@ -1034,13 +1034,13 @@ theorem normal_results_renamed {results : List Pattern} {shift : Nat} {outer rel
     · congr 1
       apply renameOuter_congr
       intro index past
-      simp only [Function.comp_apply, shiftAbove, Nat.not_lt_zero, if_false]
+      simp only [Function.comp_apply, shiftAbove, Nat.not_lt_zero, ite_false]
       exact (agree result member index ((freeIff index).mp past)).symm
     · intro first second firstPast secondPast same
       rw [freePast_renameOuter] at firstPast secondPast
       obtain ⟨a, aPast, rfl⟩ := firstPast
       obtain ⟨b, bPast, rfl⟩ := secondPast
-      simp only [shiftAbove, Nat.not_lt_zero, if_false] at same ⊢
+      simp only [shiftAbove, Nat.not_lt_zero, ite_false] at same ⊢
       rw [outerInjective a b ⟨result, member, (freeIff a).mp aPast⟩ ⟨result, member, (freeIff b).mp bPast⟩ same]
   rw [foldr_par_renameOuter]
   set forms := ((results.map (liftBVars 0 shift)).map (canonP block)).map (Prenex.renameOuter outer) with formsIs
@@ -1290,7 +1290,7 @@ theorem results_aligned {free : FreeTypeContext} {bound : List TypeExpr} (contex
     have free := ((freePast_canonP_and fresh restrictFresh _).1 liftedObject liftedBinds index).mp formPast
     rw [liftBVars_eq_rename, freeIn_rename] at free
     obtain ⟨original, originalFree, maps⟩ := free
-    simp only [shiftAbove, Nat.not_lt_zero, if_false] at maps
+    simp only [shiftAbove, Nat.not_lt_zero, ite_false] at maps
     subst maps
     exact resultsAttached result inResults original originalFree (by omega)
   -- the canonical forms align

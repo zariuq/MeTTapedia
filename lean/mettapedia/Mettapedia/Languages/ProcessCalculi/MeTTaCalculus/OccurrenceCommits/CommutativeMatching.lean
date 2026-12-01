@@ -369,10 +369,10 @@ theorem rawMatch_sound : ∀ {p : Pat V F} {σ τ : Subst V (Tm F)} {t : Tm F},
       | some u =>
           simp only [hv] at member
           by_cases same : ceq comm u t = true
-          · rw [if_pos same, List.mem_singleton] at member
+          · rw [ite_eq_left same, List.mem_singleton] at member
             subst member
             exact ⟨Extends.refl _, fun _ _ => rfl, ⟨u, hv, same⟩⟩
-          · rw [if_neg same] at member
+          · rw [ite_eq_right same] at member
             simp at member
       | none =>
           simp only [hv, List.mem_singleton] at member
@@ -386,17 +386,17 @@ theorem rawMatch_sound : ∀ {p : Pat V F} {σ τ : Subst V (Tm F)} {t : Tm F},
   | .leaf a, σ, τ, t, member => by
       unfold rawMatch at member
       by_cases same : t = .leaf a
-      · rw [if_pos same, List.mem_singleton] at member
+      · rw [ite_eq_left same, List.mem_singleton] at member
         subst member same
         exact ⟨Extends.refl _, fun _ _ => rfl, ⟨.leaf a, rfl, ceq_refl _⟩⟩
-      · rw [if_neg same] at member
+      · rw [ite_eq_right same] at member
         simp at member
   | .node f p q, σ, τ, .leaf _, member => by simp [rawMatch] at member
   | .node f p q, σ, τ, .node g l r, member => by
       unfold rawMatch at member
       by_cases same : f = g
       · subst same
-        rw [if_pos rfl, List.mem_append] at member
+        rw [ite_eq_left rfl, List.mem_append] at member
         have combine : ∀ {τ₁ : Subst V (Tm F)} {x y : Tm F},
             (termLayer (V := V) comm).Step σ p x τ₁ → (termLayer (V := V) comm).Step τ₁ q y τ →
               (termLayer (V := V) comm).Step σ (.node f p q) (.node f x y) τ ∧
@@ -425,16 +425,16 @@ theorem rawMatch_sound : ∀ {p : Pat V F} {σ τ : Subst V (Tm F)} {t : Tm F},
         · obtain ⟨τ₁, in₁, in₂⟩ := List.mem_flatMap.mp straight
           exact (combine (rawMatch_sound in₁) (rawMatch_sound in₂)).1
         · by_cases commF : comm f = true
-          · rw [if_pos commF] at crossed
+          · rw [ite_eq_left commF] at crossed
             obtain ⟨τ₁, in₁, in₂⟩ := List.mem_flatMap.mp crossed
             obtain ⟨step, u, v, instP, instQ, relU, relV⟩ :=
               combine (rawMatch_sound in₁) (rawMatch_sound in₂)
             refine ⟨step.extends_, step.only, .node f u v,
               Pat.inst_node_eq_some.mpr ⟨u, v, instP, instQ, rfl⟩,
               ceq_node_node.mpr ⟨rfl, Or.inr ⟨commF, relU, relV⟩⟩⟩
-          · rw [if_neg commF] at crossed
+          · rw [ite_eq_right commF] at crossed
             simp at crossed
-      · rw [if_neg same] at member
+      · rw [ite_eq_right same] at member
         simp at member
 
 /-- **`rawMatch` is complete up to the theory.** -/
@@ -462,7 +462,7 @@ theorem rawMatch_complete : ∀ {p : Pat V F} {σ σ' τ' : Subst V (Tm F)} {t :
           rw [tauV] at this
           exact (Option.some.inj this).symm
         subst this
-        rw [if_pos (ceq_trans rel relU')]
+        rw [ite_eq_left (ceq_trans rel relU')]
         refine ⟨σ, List.mem_singleton_self _, fun w => ?_⟩
         by_cases eq : w = v
         · subst eq
@@ -483,7 +483,7 @@ theorem rawMatch_complete : ∀ {p : Pat V F} {σ σ' τ' : Subst V (Tm F)} {t :
         | leaf b => rw [ceq_leaf_leaf] at relU'; rw [relU']
         | node _ _ _ => simp at relU'
       unfold rawMatch
-      rw [if_pos tEq]
+      rw [ite_eq_left tEq]
       refine ⟨σ, List.mem_singleton_self _, fun w => ?_⟩
       rw [step.only w (by simp [termLayer, Pat.vars])]
       exact same w
@@ -527,7 +527,7 @@ theorem rawMatch_complete : ∀ {p : Pat V F} {σ σ' τ' : Subst V (Tm F)} {t :
             obtain ⟨τ, in₂, equiv₂⟩ := rawMatch_complete equiv₁ step₂
             refine ⟨τ, ?_, equiv₂⟩
             unfold rawMatch
-            rw [if_pos rfl]
+            rw [ite_eq_left rfl]
             exact List.mem_append_left _ (List.mem_flatMap.mpr ⟨τ₁, in₁, in₂⟩)
           · -- crossed: left child against `r`, right child against `l`
             let τ₁' : Subst V (Tm F) := (termLayer (V := V) comm).onVars p σ' τ'
@@ -561,7 +561,7 @@ theorem rawMatch_complete : ∀ {p : Pat V F} {σ σ' τ' : Subst V (Tm F)} {t :
             obtain ⟨τ, in₂, equiv₂⟩ := rawMatch_complete equiv₁ step₂
             refine ⟨τ, ?_, equiv₂⟩
             unfold rawMatch
-            rw [if_pos rfl, if_pos commF]
+            rw [ite_eq_left rfl, ite_eq_left commF]
             exact List.mem_append_right _ (List.mem_flatMap.mpr ⟨τ₁, in₁, in₂⟩)
 
 /-- **The matcher is sound.** -/
@@ -616,7 +616,7 @@ theorem rawMatch_noComm_length : ∀ (p : Pat V F) (σ : Subst V (Tm F)) (t : Tm
   | .node f p q, σ, .node g l r => by
       unfold rawMatch
       by_cases same : f = g
-      · rw [if_pos same]
+      · rw [ite_eq_left same]
         simp only [Bool.false_eq_true, ↓reduceIte, List.append_nil]
         have first := rawMatch_noComm_length p σ l
         cases h : rawMatch (fun _ => false) p σ l with
@@ -625,7 +625,7 @@ theorem rawMatch_noComm_length : ∀ (p : Pat V F) (σ : Subst V (Tm F)) (t : Tm
             cases rest with
             | nil => simpa using rawMatch_noComm_length q τ r
             | cons _ _ => simp [h] at first
-      · rw [if_neg same]
+      · rw [ite_eq_right same]
         simp
 
 /-- **The syntactic matcher is unitary.** -/

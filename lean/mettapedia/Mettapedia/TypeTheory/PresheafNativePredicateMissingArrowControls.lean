@@ -31,7 +31,7 @@ theorem every_target_object_is_reached (world : Context) :
     ∃ source : Sparse, omitArrows.obj source = world := ⟨Discrete.mk world, rfl⟩
 
 abbrev growthFamily : DisplayedFamily unitPrograms :=
-  CategoryOfElements.π unitPrograms ⋙ growing
+  Functor.Elements.π unitPrograms ⋙ growing
 
 abbrev argument : NativeType unitPrograms := LocalType.present growthFamily
 

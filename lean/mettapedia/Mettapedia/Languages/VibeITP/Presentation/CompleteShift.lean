@@ -41,7 +41,7 @@ theorem shiftList_length (sig : Sig) (amount cutoff : Nat)
       rfl
   | cons t ts ih =>
       by_cases hb : cutoff + bs.headD 0 < wordBound
-      · rw [shiftList, if_pos hb] at hs
+      · rw [shiftList, ite_eq_left hb] at hs
         cases ht : shift sig amount (cutoff + bs.headD 0) t with
         | none =>
             rw [ht] at hs
@@ -55,7 +55,7 @@ theorem shiftList_length (sig : Sig) (amount cutoff : Nat)
                   exact Option.some.inj hs
                 subst us
                 simpa only [List.length_cons] using congrArg Nat.succ (ih bs.tail us' hus)
-      · rw [shiftList, if_neg hb] at hs; cases hs
+      · rw [shiftList, ite_eq_right hb] at hs; cases hs
 
 mutual
 theorem complete_shift_shape {R : List FORule} (hR : kernelRules ⊆ R)
@@ -81,10 +81,10 @@ theorem complete_shift_shape {R : List FORule} (hR : kernelRules ⊆ R)
       cases t with
       | bvar b =>
           simp only [depth] at hlo
-          rw [shift, if_neg (not_or.mpr ⟨hz, hlo⟩)] at hs
+          rw [shift, ite_eq_right (not_or.mpr ⟨hz, hlo⟩)] at hs
           by_cases hb : b + amount + 1 < wordBound
           · have he : Term.bvar (b + amount) = result := by
-              simpa only [if_pos hb, Option.some.injEq] using hs
+              simpa only [ite_eq_left hb, Option.some.injEq] using hs
             subst result
             rw [encNat_pos amount hpos]
             exact intro_rShiftBvar (shiftRule_in hR (by simp [shiftRules]))
@@ -100,7 +100,7 @@ theorem complete_shift_shape {R : List FORule} (hR : kernelRules ⊆ R)
           obtain ⟨info, hsig, harity, hw⟩ := TermShape.app_iff.mp hShape
           have hlen : (bindersOf sig s).length = args.length := by
             simpa only [bindersOf, hsig, SymInfo.arity] using harity.symm
-          simp only [shift, if_neg (not_or.mpr ⟨hz, hlo⟩), shiftArgs_eq,
+          simp only [shift, ite_eq_right (not_or.mpr ⟨hz, hlo⟩), shiftArgs_eq,
             List.drop_zero] at hs
           cases hus : shiftList sig amount cutoff (bindersOf sig s) args with
           | none => simp [hus] at hs
@@ -156,7 +156,7 @@ theorem complete_shiftList_shape {R : List FORule} (hR : kernelRules ⊆ R)
                 | some u, some us' => some (u :: us')
                 | _, _ => none
               else none) = some us at hs
-            rw [if_pos hb] at hs
+            rw [ite_eq_left hb] at hs
             cases ht : shift sig amount (cutoff + b) t with
             | none => simp [ht] at hs
             | some u =>

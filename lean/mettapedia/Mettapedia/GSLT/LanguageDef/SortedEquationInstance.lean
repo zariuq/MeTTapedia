@@ -137,7 +137,7 @@ theorem RuleTyping.equationTyping {language : LanguageDef} {equation : Equation}
     have weakened := weakeningContext_of_captureContext bound name sort lookup
     simp only [weakeningContext] at weakened ⊢
     split at weakened
-    · rw [if_pos ‹_›]
+    · rw [ite_eq_left ‹_›]
       exact declared weakened
     · cases weakened
   have fromUse : ∀ bound name sort,
@@ -149,7 +149,7 @@ theorem RuleTyping.equationTyping {language : LanguageDef} {equation : Equation}
     have weakened := weakeningContext_of_ruleUseContext bound name sort lookup
     simp only [weakeningContext] at weakened ⊢
     split at weakened
-    · rw [if_pos ‹_›]
+    · rw [ite_eq_left ‹_›]
       exact declared weakened
     · cases weakened
   cases orientation with

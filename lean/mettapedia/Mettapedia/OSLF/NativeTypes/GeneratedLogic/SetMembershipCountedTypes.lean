@@ -266,7 +266,7 @@ theorem filter_chosenUnion {k : ℕ} {y : HF} {choice : Finset (Formula 0) → F
   · rintro ⟨⟨σ, found, chosen⟩, rfl⟩
     have := (mem_typedAt.mp (typed σ m chosen)).2
     subst this
-    rw [if_pos found]
+    rw [ite_eq_left found]
     exact chosen
   · intro chosen
     split at chosen
@@ -356,8 +356,8 @@ theorem many_candidates (loc : IsCountLocal closure cap) (positive : 1 ≤ cap) 
     have := congrArg (fun z => membersOfType closure z σ) equal
     simp only [build] at this
     rw [membersOfType_chosen (typedWith first firstPicked) σ (withinWith first firstPicked),
-      membersOfType_chosen (typedWith second secondPicked) σ (withinWith second secondPicked), if_pos σMember,
-      if_pos σMember] at this
+      membersOfType_chosen (typedWith second secondPicked) σ (withinWith second secondPicked), ite_eq_left σMember,
+      ite_eq_left σMember] at this
     simpa [choiceWith] using this
   have into : ∀ chosen ∈ candidates, build chosen ∈ typedAt closure (k + 1) (typeOf closure y) := by
     intro chosen picked
@@ -514,10 +514,10 @@ theorem exists_container_counted (loc : IsCountLocal closure cap) {k : ℕ} (ric
       Finset.mem_image.mpr ⟨x, mem_memberSet.mpr member, typed⟩
     have xIn : x ∈ membersOfType closure z ρ := Finset.mem_filter.mpr ⟨mem_memberSet.mpr member, typed⟩
     have xNotPicked : x ∉ pick ρ := fun picked => (Finset.mem_erase.mp ((pick_spec ρ).1 picked)).1 rfl
-    rw [if_pos typed, if_pos found, Finset.card_insert_of_notMem xNotPicked, (pick_spec ρ).2,
+    rw [ite_eq_left typed, ite_eq_left found, Finset.card_insert_of_notMem xNotPicked, (pick_spec ρ).2,
       ← Finset.card_erase_add_one xIn]
     exact min_add_cap cap _ 1
-  · rw [if_neg typed]
+  · rw [ite_eq_right typed]
     have xOut : x ∉ membersOfType closure z ρ := fun found => typed (Finset.mem_filter.mp found).2
     split
     · rw [(pick_spec ρ).2]

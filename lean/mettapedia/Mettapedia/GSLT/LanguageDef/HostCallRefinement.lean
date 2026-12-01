@@ -471,7 +471,7 @@ theorem host_doomed (ref : RefinesStore X isHost R)
       simp only [pullBranches, List.map_cons, List.map_nil, List.mem_cons, List.not_mem_nil,
         or_false] at member
       rcases member with rfl | rfl
-      · refine .answer _ _ frames good (Set.subset_eq_empty ?_ empty)
+      · refine .answer _ _ frames good (Set.eq_empty_of_subset ?_ empty)
         rintro w ⟨⟨inSol, _⟩, inP⟩
         exact ⟨sub inSol, inP⟩
       · exact .host frames next empty
@@ -864,7 +864,7 @@ def enumCorrect (isHost : Rel → Bool) :
                 refine .hostDelay (by simp [enumHost, unified]) (.prune rfl goodA ?_ next)
                 have empty := X.unify_none goodF unified
                 rw [sols] at empty
-                refine Set.subset_eq_empty ?_ empty
+                refine Set.eq_empty_of_subset ?_ empty
                 rintro w ⟨⟨inA, inMeets⟩, inQ⟩
                 exact ⟨⟨inA, inQ⟩, mem_meets_some.mp inMeets⟩
 

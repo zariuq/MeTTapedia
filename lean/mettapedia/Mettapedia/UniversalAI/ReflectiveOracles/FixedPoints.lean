@@ -79,7 +79,7 @@ theorem margin_eq_zero {U : Set X} {x : X} (notMember : x ∉ U) : margin U x = 
   classical
   unfold margin
   have nonempty : Uᶜ.Nonempty := ⟨x, notMember⟩
-  rw [if_pos nonempty]
+  rw [ite_eq_left nonempty]
   exact infDist_zero_of_mem notMember
 
 end Margin

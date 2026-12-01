@@ -192,7 +192,7 @@ theorem boundedResult_sound {fuel : Nat} {request : Request} {result : Result re
         | false =>
           have hresult : dp * q = result := Option.some.inj hout
           change derivative a (.comp p q) = result
-          simpa only [derivative, hn, Bool.false_eq_true, if_false, hdp] using hresult
+          simpa only [derivative, hn, Bool.false_eq_true, ite_false, hdp] using hresult
         | true =>
           obtain ⟨dq, hq, hout⟩ := Option.bind_eq_some_iff.mp hout
           have hdq : derivative a q = dq := ih hq

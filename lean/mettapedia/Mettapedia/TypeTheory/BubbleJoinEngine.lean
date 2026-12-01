@@ -255,7 +255,7 @@ theorem rowStep_of_stepAt {base : BasePremiseEvaluator} {language : LanguageDef}
             refine ⟨.hole, source, target, .hole, ?_, rfl, rfl⟩
             simp only [languageBubble, rewriteStep, List.mem_flatMap]
             refine ⟨rule, member, ?_⟩
-            simp only [applyRule, premiseFree, List.isEmpty_nil, if_true, List.mem_map]
+            simp only [applyRule, premiseFree, List.isEmpty_nil, ite_true, List.mem_map]
             exact ⟨initial, matched, by rw [← targetEq, applyBindingsForRule_eq_syntactic]⟩
           · obtain ⟨before, after, sourceName, targetName, beforeLength, afterLength, nodup,
               fresh, premisesEq, left, right⟩ := row

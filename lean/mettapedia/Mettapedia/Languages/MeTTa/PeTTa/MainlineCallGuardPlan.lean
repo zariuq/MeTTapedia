@@ -633,7 +633,7 @@ private theorem compileRelevantGuards_coordinates
   | cons declaration declarations ih =>
       intro family compiled
       by_cases relevant : Relevant declaration head arity
-      · simp only [compileRelevantGuards, if_pos relevant] at compiled
+      · simp only [compileRelevantGuards, ite_eq_left relevant] at compiled
         cases planResult : compileGuard declaration with
         | none => simp [planResult] at compiled
         | some plan =>
@@ -644,7 +644,7 @@ private theorem compileRelevantGuards_coordinates
                 simp [planResult, tailResult] at compiled
                 subst family
                 exact ih tailFamily tailResult
-      · simp only [compileRelevantGuards, if_neg relevant] at compiled
+      · simp only [compileRelevantGuards, ite_eq_right relevant] at compiled
         exact ih family compiled
 
 /- Exact family coordinates produced for one compilation request. -/
@@ -687,7 +687,7 @@ private theorem compileRelevantGuards_plans_valid
         intro candidate member
         exact allMembers candidate (by simp [member])
       by_cases relevant : Relevant declaration head arity
-      · simp only [compileRelevantGuards, if_pos relevant] at compiled
+      · simp only [compileRelevantGuards, ite_eq_left relevant] at compiled
         cases planResult : compileGuard declaration with
         | none => simp [planResult] at compiled
         | some plan =>
@@ -708,7 +708,7 @@ private theorem compileRelevantGuards_plans_valid
                     · simpa [planDeclaration] using planResult
                   · simpa [planDeclaration] using relevant
                 · exact ih tailFamily tailMembers tailResult candidate member
-      · simp only [compileRelevantGuards, if_neg relevant] at compiled
+      · simp only [compileRelevantGuards, ite_eq_right relevant] at compiled
         exact ih family tailMembers compiled
 
 theorem compileGuards_family_valid
@@ -775,7 +775,7 @@ private theorem compileRelevantGuards_execute_exact
         intro candidate member
         exact allMembers candidate (by simp [member])
       by_cases relevant : Relevant declaration head arity
-      · simp only [compileRelevantGuards, if_pos relevant] at compiled
+      · simp only [compileRelevantGuards, ite_eq_left relevant] at compiled
         cases planResult : compileGuard declaration with
         | none => simp [planResult] at compiled
         | some plan =>
@@ -805,7 +805,7 @@ private theorem compileRelevantGuards_execute_exact
                 · have rejected : ¬ plan.Accepts snapshot call :=
                     fun accepted => guarded (acceptGuardIff.1 accepted)
                   simp [executePlanList, rejected, guarded, tailExact]
-      · simp only [compileRelevantGuards, if_neg relevant] at compiled
+      · simp only [compileRelevantGuards, ite_eq_right relevant] at compiled
         have tailExact := ih family tailMembers compiled
         have notGuarded := not_relevant_not_guarded wellFormed
           declarationMember callHead callArity relevant
@@ -929,7 +929,7 @@ private theorem compileRelevantGuards_declines_of_unsupported_member
       rcases member with rfl | member
       · simp [compileRelevantGuards, relevant, unsupported]
       · by_cases candidateRelevant : Relevant candidate head arity
-        · simp only [compileRelevantGuards, if_pos candidateRelevant]
+        · simp only [compileRelevantGuards, ite_eq_left candidateRelevant]
           cases candidatePlan : compileGuard candidate with
           | none => simp
           | some plan => simp [ih member]

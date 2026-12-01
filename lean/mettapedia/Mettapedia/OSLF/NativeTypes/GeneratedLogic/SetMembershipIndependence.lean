@@ -196,18 +196,18 @@ theorem digit_build {f : ℕ → ℕ} (small : ∀ z, f z < 3) (bound z : ℕ) :
         rw [← pow_succ, ← pow_add]
         congr 1
         omega
-      rw [if_pos (by omega)]
+      rw [ite_eq_left (by omega)]
       have previous := ih
-      rw [if_pos lower] at previous
+      rw [ite_eq_left lower] at previous
       unfold digit at previous ⊢
       rw [split, ← mul_assoc, ← mul_assoc, Nat.add_mul_div_right _ _ (pow_pos (by decide : 0 < 3) _),
         Nat.add_mul_mod_self_right]
       exact previous
-    · rw [if_pos (by omega)]
+    · rw [ite_eq_left (by omega)]
       unfold digit
       rw [Nat.add_mul_div_right _ _ (pow_pos (by decide : 0 < 3) _), Nat.div_eq_of_lt below, zero_add,
         Nat.mod_eq_of_lt (small _)]
-    · rw [if_neg (by omega)]
+    · rw [ite_eq_right (by omega)]
       have total : build bound f + f bound * 3 ^ bound < 3 ^ z := by
         have step : 3 ^ (bound + 1) ≤ 3 ^ z := Nat.pow_le_pow_right (by decide) (Nat.succ_le_of_lt higher)
         rw [pow_succ] at step

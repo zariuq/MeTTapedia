@@ -186,7 +186,7 @@ theorem finiteVolumeQueryProb_eq_of_specAgreesOnRegion
     simp [hZ, hZ']
   · have hZ' : N₂.finiteVolumePartition Γ ξ ≠ 0 := by
       simpa [N₁, N₂, hpartition] using hZ
-    rw [if_neg hZ, if_neg hZ']
+    rw [ite_eq_right hZ, ite_eq_right hZ']
     simp [hmass, hpartition]
 
 /-- **Ontology growth**: adding clauses far from a query region does not

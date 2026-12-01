@@ -215,7 +215,7 @@ theorem convertInteger_preserves_representable (policy : SignedConversionPolicy)
         omega
       simp only [convertInteger, Int.emod_eq_of_lt range.1 range.2]
   | signed precision positive representation =>
-      simp only [convertInteger, if_pos representable]
+      simp only [convertInteger, ite_eq_left representable]
 
 theorem convertInteger_sound (policy : SignedConversionPolicy) (input : Int)
     (destination : ConversionDestination) :
@@ -225,7 +225,7 @@ theorem convertInteger_sound (policy : SignedConversionPolicy) (input : Int)
       by_cases zero : input = 0
       · subst input
         exact IntegerConverts.booleanZero
-      · simpa only [convertInteger, if_neg zero] using IntegerConverts.booleanNonzero input zero
+      · simpa only [convertInteger, ite_eq_right zero] using IntegerConverts.booleanNonzero input zero
   | integer format =>
       by_cases representable : format.Represents input
       · rw [convertInteger_preserves_representable policy format input representable]
@@ -237,7 +237,7 @@ theorem convertInteger_sound (policy : SignedConversionPolicy) (input : Int)
               (unsigned_reduction_in_range precision positive input)
               (unsigned_reduction_adjusts precision input)
         | signed precision positive representation =>
-            simpa only [convertInteger, if_neg representable] using
+            simpa only [convertInteger, ite_eq_right representable] using
               IntegerConverts.signedOutside precision positive representation input representable
 
 theorem convertInteger_complete (policy : SignedConversionPolicy) (input : Int)
@@ -246,13 +246,13 @@ theorem convertInteger_complete (policy : SignedConversionPolicy) (input : Int)
     convertInteger policy input destination = outcome := by
   cases converted with
   | booleanZero => rfl
-  | booleanNonzero input nonzero => simp only [convertInteger, if_neg nonzero]
+  | booleanNonzero input nonzero => simp only [convertInteger, ite_eq_right nonzero]
   | unchanged format input representable =>
       exact convertInteger_preserves_representable policy format input representable
   | unsignedReduction precision positive input result outside inRange adjusted =>
       simp only [convertInteger, unsigned_reduction_unique precision positive input result inRange adjusted]
   | signedOutside precision positive representation input outside =>
-      simp only [convertInteger, if_neg outside]
+      simp only [convertInteger, ite_eq_right outside]
 
 theorem convertInteger_iff (policy : SignedConversionPolicy) (input : Int)
     (destination : ConversionDestination) (outcome : ConversionOutcome) :
@@ -275,10 +275,10 @@ theorem converted_value_representable (policy : SignedConversionPolicy) (input r
       exact unsigned_reduction_in_range precision positive input
   | signed precision positive representation =>
       by_cases inRange : (IntegerFormat.signed precision positive representation).Represents input
-      · simp only [convertInteger, if_pos inRange] at converted
+      · simp only [convertInteger, ite_eq_left inRange] at converted
         cases converted
         exact inRange
-      · simp only [convertInteger, if_neg inRange] at converted
+      · simp only [convertInteger, ite_eq_right inRange] at converted
         generalize choice : policy precision positive representation input = disposition at converted
         cases disposition with
         | value value valid => cases converted; exact valid

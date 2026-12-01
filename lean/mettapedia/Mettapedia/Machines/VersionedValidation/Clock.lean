@@ -242,7 +242,7 @@ theorem gaps_eq_zero {missing : Moment → Moment → Bool} {policy : Reference}
   induction events generalizing reference with
   | nil => rfl
   | cons current rest ih =>
-      rw [gaps_cons, none reference List.mem_cons_self current List.mem_cons_self, if_neg (by simp),
+      rw [gaps_cons, none reference List.mem_cons_self current List.mem_cons_self, ite_eq_right (by simp),
         Nat.zero_add]
       apply ih
       intro before beforeMember after afterMember

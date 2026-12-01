@@ -56,7 +56,7 @@ theorem firstFree_run (h i fuel : ℕ) (hfuel : i ≤ fuel) :
     | succ fuel =>
       have hmem : h ∈ (Finset.range (i + 1)).image (h + ·) := by
         simp
-      simp only [firstFree, hmem, if_true]
+      simp only [firstFree, hmem, ite_true]
       have hset : (Finset.range (i + 1)).image (h + ·) =
           insert h ((Finset.range i).image ((h + 1) + ·)) := by
         ext x
@@ -87,12 +87,12 @@ theorem firstFree_run (h i fuel : ℕ) (hfuel : i ≤ fuel) :
             by_cases hin : s ∈ (Finset.range i).image ((h + 1) + ·)
             · have hin' : s ∈ insert h ((Finset.range i).image ((h + 1) + ·)) :=
                 Finset.mem_insert_of_mem hin
-              rw [if_pos hin', if_pos hin]
+              rw [ite_eq_left hin', ite_eq_left hin]
               exact ihf (s + 1) (by omega)
             · have hin' : s ∉ insert h ((Finset.range i).image ((h + 1) + ·)) := by
                 rw [hnot s (by omega)]
                 exact hin
-              rw [if_neg hin', if_neg hin]
+              rw [ite_eq_right hin', ite_eq_right hin]
         rw [key (h + 1) fuel (by omega)]
         exact ih (h + 1) fuel (by omega)
       rw [hset, hnext]
@@ -155,7 +155,7 @@ theorem spread_homes_insert (fuel : ℕ) (homes : List ℕ) (hd : homes.Nodup) :
       | zero => simp [firstFree]
       | succ fuel =>
         simp only [firstFree]
-        rw [if_neg (by simpa using hd.1)]
+        rw [ite_eq_right (by simpa using hd.1)]
     rw [hfree]
     simp [List.toFinset_cons]
 

@@ -217,12 +217,12 @@ theorem plug_betaOracle (target term : LambdaTerm) :
 
 theorem act_betaOracle_of_betaConv {target term : LambdaTerm} (convertible : BetaConv term target) :
     Action.act oracle (.betaOracle target) term = churchTrue :=
-  @if_pos _ (oracle term target) convertible _ _ _
+  @ite_eq_left _ (oracle term target) convertible _ _ _
 
 theorem act_betaOracle_of_not_betaConv {target term : LambdaTerm}
     (distinct : ¬ BetaConv term target) :
     Action.act oracle (.betaOracle target) term = churchFalse :=
-  @if_neg _ (oracle term target) distinct _ _ _
+  @ite_eq_right _ (oracle term target) distinct _ _ _
 
 /-- **The β-oracle preserves stage-0 equivalence**: its answer depends only on
 the β-class. -/
@@ -312,7 +312,7 @@ theorem syntacticOracle_separates :
   rw [applicative_relEquiv_iff]
   change ¬ BetaConv (if LambdaTerm.app LambdaTerm.I LambdaTerm.I = LambdaTerm.I then churchTrue
     else churchFalse) (if LambdaTerm.I = LambdaTerm.I then churchTrue else churchFalse)
-  rw [if_neg (by decide), if_pos rfl]
+  rw [ite_eq_right (by decide), ite_eq_left rfl]
   exact fun convertible =>
     churchTrue_not_betaConv_churchFalse (betaConv_equivalence.symm convertible)
 

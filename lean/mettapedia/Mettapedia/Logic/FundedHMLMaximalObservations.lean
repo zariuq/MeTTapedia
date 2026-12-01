@@ -123,10 +123,10 @@ theorem Prefix.maximal_answer (presentation : SuccessorPresentation State Action
       if (inspect presentation formula admitted environment state).2 ≤ budget then
         some (inspect presentation formula admitted environment state).1 else none := by
   by_cases affordable : (inspect presentation formula admitted environment state).2 ≤ budget
-  · rw [if_pos affordable]
+  · rw [ite_eq_left affordable]
     exact (receipt.maximal_prepaid_answer presentation formula admitted environment state stack budget
       affordable maximal).1
-  · rw [if_neg affordable]
+  · rw [ite_eq_right affordable]
     cases reported : publicAnswer receipt.endpoint with
     | none => rfl
     | some answer =>

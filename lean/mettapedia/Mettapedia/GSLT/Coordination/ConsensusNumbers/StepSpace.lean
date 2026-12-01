@@ -118,12 +118,12 @@ theorem monotoneSpace_pairCannotOrder : ∀ M a b, PairCannotOrder (monotoneSpac
                 (monotone_enabled_iff hσ _).mpr
                   (((monotone_enabled_iff hσ M).mp eσ).trans (Multiset.le_add_right _ _))
               refine Or.inl (.commutes ?_ ?_)
-              · simp only [if_pos eρ, if_pos eσ, monotone_result hρ.1, monotone_result hσ.1,
-                  if_pos eρ', if_pos eσ']
+              · simp only [ite_eq_left eρ, ite_eq_left eσ, monotone_result hρ.1, monotone_result hσ.1,
+                  ite_eq_left eρ', ite_eq_left eσ']
                 exact add_right_comm _ _ _
-              · simp only [if_pos eσ, monotone_result hσ.1, if_pos eρ', if_pos eρ]
-            · exact Or.inr (.noChange (by simp only [if_neg eσ]))
-          · exact Or.inl (.noChange (by simp only [if_neg eρ]))
+              · simp only [ite_eq_left eσ, monotone_result hσ.1, ite_eq_left eρ', ite_eq_left eρ]
+            · exact Or.inr (.noChange (by simp only [ite_eq_right eσ]))
+          · exact Or.inl (.noChange (by simp only [ite_eq_right eρ]))
 
 /-- **A space whose steps only keep and make has consensus number one.** -/
 theorem monotoneSpace_hasConsensusNumber_one : HasConsensusNumber (monotoneSpace A).toObject 1 :=
@@ -172,7 +172,7 @@ theorem pickCell_singleton (inj : Function.Injective cell) (v w : V) :
     Multiset.mem_filter.mpr ⟨Multiset.mem_singleton_self _, by
       simp only [isCell, decide_eq_true_eq]; exact ⟨w, rfl⟩⟩
   unfold pickCell
-  rw [dif_pos ⟨w, mem⟩]
+  rw [dite_eq_left ⟨w, mem⟩]
   have spec := Exists.choose_spec (p := fun u => cell u ∈ _) ⟨w, mem⟩
   exact inj (Multiset.mem_singleton.mp (Multiset.mem_of_mem_filter spec))
 
@@ -188,14 +188,14 @@ noncomputable def casRace (inj : Function.Injective cell) (fresh : ∀ v, cell v
   claim_start v := by
     have enabled : (casRule undecided cell v).Enabled {undecided} :=
       ⟨by simp [Rule.redex, casRule], fun _ _ => rfl⟩
-    simp only [if_pos enabled]
+    simp only [ite_eq_left enabled]
     simp [Rule.result, casRule]
   claim_settled v w := by
     have disabled : ¬ (casRule undecided cell v).Enabled {cell w} := by
       rintro ⟨le, -⟩
       simp only [Rule.redex, casRule, add_zero, Multiset.singleton_le, Multiset.mem_singleton] at le
       exact fresh w le.symm
-    simp only [if_neg disabled]
+    simp only [ite_eq_right disabled]
     simp [firedOf]
   read_settled v w := ⟨rfl, pickCell_singleton inj v w⟩
 
@@ -210,14 +210,14 @@ noncomputable def absenceRace (inj : Function.Injective cell) : Race (noTakeSpac
   claim_start v := by
     have enabled : (absenceRule cell v).Enabled 0 :=
       ⟨by simp [Rule.redex, absenceRule], by simp [Rule.redex, absenceRule]⟩
-    simp only [if_pos enabled]
+    simp only [ite_eq_left enabled]
     simp [Rule.result, absenceRule]
   claim_settled v w := by
     have disabled : ¬ (absenceRule cell v).Enabled {cell w} := by
       rintro ⟨-, avoids⟩
       have := avoids (cell w) (by simp [Rule.redex, absenceRule])
       simp [absenceRule, isCell] at this
-    simp only [if_neg disabled]
+    simp only [ite_eq_right disabled]
     simp [firedOf]
   read_settled v w := ⟨rfl, pickCell_singleton inj v w⟩
 
@@ -281,8 +281,8 @@ same answer, at every space. -/
 theorem remake_apply (ρ : Rule A) (M : Multiset A) :
     (stepSpace A).apply M (.step (remake ρ) trivial) = (stepSpace A).apply M (.step ρ trivial) := by
   by_cases h : ρ.Enabled M
-  · simp only [if_pos h, if_pos ((remake_enabled_iff ρ M).mpr h), remake_result h]
-  · simp only [if_neg h, if_neg (mt (remake_enabled_iff ρ M).mp h)]
+  · simp only [ite_eq_left h, ite_eq_left ((remake_enabled_iff ρ M).mpr h), remake_result h]
+  · simp only [ite_eq_right h, ite_eq_right (mt (remake_enabled_iff ρ M).mp h)]
 
 /-! ## Controls -/
 

@@ -63,12 +63,12 @@ noncomputable def declarations (assembly : Assembly) :
 theorem selected_of_admitted (slot : Instance) (admitted : slot.Admitted assembly) :
     (declarations assembly).meaning slot = some (closedMeaning slot admitted) := by
   classical
-  simp only [declarations, dif_pos admitted]
+  simp only [declarations, dite_eq_left admitted]
 
 theorem declined_of_not_admitted (slot : Instance) (notAdmitted : ¬ slot.Admitted assembly) :
     (declarations assembly).meaning slot = none := by
   classical
-  simp only [declarations, dif_neg notAdmitted]
+  simp only [declarations, dite_eq_right notAdmitted]
 
 theorem selected_iff (slot : Instance) (meaning : Meaning (SharedJudgmentQuotientInterpretation.data assembly)) :
     (declarations assembly).meaning slot = some meaning ↔

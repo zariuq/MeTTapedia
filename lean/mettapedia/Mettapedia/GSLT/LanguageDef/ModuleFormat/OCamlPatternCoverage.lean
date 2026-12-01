@@ -44,7 +44,7 @@ theorem apply_capture_hole (captures : PatternCaptures) (index : Nat) :
         rw [applyBindings]
         have no : (slotName other == slotName index) = false := beq_eq_false_iff_ne.mpr different
         simp only [List.find?_cons, no]
-        simpa only [captureAt, same, if_false, hole, slotName, applyBindings] using ih
+        simpa only [captureAt, same, ite_false, hole, slotName, applyBindings] using ih
 
 theorem captureAt_append (first second : PatternCaptures) (index : Nat) :
     captureAt (first ++ second) index = (captureAt first index).or (captureAt second index) := by
@@ -189,7 +189,7 @@ theorem pattern_instance_construct (pattern : OCaml.MatchPattern) :
       subst entry
       change start ≤ start ∧ start < start + 1
       omega
-    · simp only [patternAt_bind, apply_capture_hole, captureAt, if_true]
+    · simp only [patternAt_bind, apply_capture_hole, captureAt, ite_true]
   · intro start actual _ _
     refine ⟨[(start, actual)], ?_, ?_⟩
     · intro entry member
@@ -197,7 +197,7 @@ theorem pattern_instance_construct (pattern : OCaml.MatchPattern) :
       subst entry
       change start ≤ start ∧ start < start + 1
       omega
-    · simp only [patternAt_wildcard, apply_capture_hole, captureAt, if_true]
+    · simp only [patternAt_wildcard, apply_capture_hole, captureAt, ite_true]
   · intro datum start actual _ matched
     cases actual with
     | literal other =>

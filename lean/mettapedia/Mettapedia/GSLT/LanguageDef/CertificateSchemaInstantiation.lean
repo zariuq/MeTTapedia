@@ -109,7 +109,7 @@ mutual
         have found := SortedFirstOrderRules.find?_zip distinct (List.getElem?_idxOf member)
           (List.getElem?_eq_getElem bound)
         refine ⟨[.inr ⟨names.idxOf name, List.idxOf_lt_length_iff.mpr member⟩], ?_, ?_⟩
-        · simp only [compile, dif_pos member]
+        · simp only [compile, dite_eq_left member]
         · simp [WordTemplateMachine.Indexed.instantiate, argumentBodies,
             argumentValues, applyBindings, found]
     | @apply constructor patterns items =>
@@ -191,7 +191,7 @@ theorem instantiateVector {names : List String} (template : WordTemplateMachine.
   have bound : index.val < (arguments.map argumentBody).length := by simp only [List.length_map]; omega
   have selected := WordTemplateMachine.Indexed.select_frame index ⟨0, by omega⟩
     (arguments.map argumentBody) (by simp only [List.length_map]; omega)
-  simpa only [bodyVector, Fin.val_zero, Nat.zero_le, if_true, Nat.sub_zero,
+  simpa only [bodyVector, Fin.val_zero, Nat.zero_le, ite_true, Nat.sub_zero,
     List.getElem?_eq_getElem bound, Option.getD_some, List.getElem_map,
     argumentBodies, argumentValues] using selected
 
@@ -232,7 +232,7 @@ def normalize : Option Alphabet ⊕ Bool → List (Option Alphabet)
 
 theorem normalize_stripped (arguments : List Pattern) :
     (strippedOutput arguments).flatMap normalize = some (1 : Alphabet) :: bodyVector arguments := by
-  simp only [strippedOutput, List.flatMap_cons, normalize, if_true,
+  simp only [strippedOutput, List.flatMap_cons, normalize, ite_true,
     List.singleton_append, List.flatMap_map]
   congr 1
   induction bodyVector arguments with
@@ -294,7 +294,7 @@ noncomputable def stripDispatchOutputs (arity : Nat) (arguments : List Pattern) 
       (2 * (originalVector arguments).length + 3) (by rfl) (stripOutputs arguments)
     apply WordEqualityMachine.within (by
       simpa only [stripDispatcher, CertificateArgumentFraming.Execution.frameAtArity, admitted,
-        if_true, CertificateArgumentFraming.statusWire, stripAtArityResult, originalVector,
+        ite_true, CertificateArgumentFraming.statusWire, stripAtArityResult, originalVector,
         TM2OutputsInTime] using execution)
     have size := vector_length_le arguments
     simp only [originalVector] at size
@@ -303,7 +303,7 @@ noncomputable def stripDispatchOutputs (arity : Nat) (arguments : List Pattern) 
       (some (0 : Alphabet)) [] (by rfl)
     apply WordEqualityMachine.within (by
       simpa only [stripDispatcher, CertificateArgumentFraming.Execution.frameAtArity, admitted,
-        if_false, CertificateArgumentFraming.statusWire, stripAtArityResult, TM2OutputsInTime] using execution)
+        ite_false, CertificateArgumentFraming.statusWire, stripAtArityResult, TM2OutputsInTime] using execution)
     simp only [List.length_nil]
     omega
 
@@ -329,10 +329,10 @@ noncomputable def stripAtArityOutputs (arity : Nat) (arguments : List Pattern) :
       (CertificateArgumentFraming.Execution.frameAtArity CertificateDataEncoding.patternCodec arity arguments)).length ≤
       (inputWire arguments).length := by
     by_cases admitted : arguments.length = arity
-    · simpa only [CertificateArgumentFraming.Execution.frameAtArity, admitted, if_true, inputWire] using
+    · simpa only [CertificateArgumentFraming.Execution.frameAtArity, admitted, ite_true, inputWire] using
         CertificateArgumentFraming.status_length_le CertificateDataEncoding.patternCodec arguments
     · have size := vector_length_le arguments
-      simp only [CertificateArgumentFraming.Execution.frameAtArity, admitted, if_false,
+      simp only [CertificateArgumentFraming.Execution.frameAtArity, admitted, ite_false,
         CertificateArgumentFraming.statusWire, List.length_cons, List.length_nil]
       omega
   omega
@@ -362,7 +362,7 @@ def normalizedResult (arity : Nat) (arguments : List Pattern) : List (Option Alp
 theorem normalizedResult_eq (arity : Nat) (arguments : List Pattern) :
     normalizedResult arity arguments = (stripAtArityResult arity arguments).flatMap normalize := by
   by_cases admitted : arguments.length = arity
-  · simp only [normalizedResult, stripAtArityResult, admitted, if_true, normalize_stripped]
+  · simp only [normalizedResult, stripAtArityResult, admitted, ite_true, normalize_stripped]
   · simp [normalizedResult, stripAtArityResult, admitted, normalize]
 
 theorem normalizedResult_length_le (arity : Nat) (arguments : List Pattern) :
@@ -426,7 +426,7 @@ noncomputable def copyDispatchOutputs {arity : Nat}
       (4 * ((.inl (1 : Alphabet) :: template).length + 1) * ((bodyVector arguments).length + 1))
       (by rfl) (by simpa only [copier, WordTemplateMachine.Indexed.instantiateWire_literal] using copied)
     apply WordEqualityMachine.within (by
-      simpa only [copyDispatcher, normalizedResult, result, admitted, if_true,
+      simpa only [copyDispatcher, normalizedResult, result, admitted, ite_true,
         CertificateArgumentFraming.Execution.resultWire, TM2OutputsInTime] using execution)
     have original := vector_length_le arguments
     have size := bodyVector_length_le arguments
@@ -435,7 +435,7 @@ noncomputable def copyDispatchOutputs {arity : Nat}
   · have execution := StackMachineComposition.Dispatch.outputs_refused (copier template) accepted [(0 : Alphabet)]
       (some (0 : Alphabet)) [] (by rfl)
     apply WordEqualityMachine.within (by
-      simpa only [copyDispatcher, normalizedResult, result, admitted, if_false,
+      simpa only [copyDispatcher, normalizedResult, result, admitted, ite_false,
         CertificateArgumentFraming.Execution.resultWire, TM2OutputsInTime] using execution)
     simp only [List.length_nil]
     nlinarith
@@ -489,7 +489,7 @@ noncomputable def schemaOutputs {names : List String} {pattern : Pattern}
     subst actual
     exact exactPlan
   have execution := outputs template arguments
-  simpa only [result, arity, if_true, instantiateVector template arguments arity, exactPlan] using execution
+  simpa only [result, arity, ite_true, instantiateVector template arguments arity, exactPlan] using execution
 
 /-- The premise vector uses its original list-of-patterns codec, distinct from
 the structural child-list tokens occurring inside a pattern. -/
@@ -574,7 +574,7 @@ noncomputable def judgmentsOutputs {names : List String} {premises : List Patter
     subst actual
     exact exactPlan
   have execution := outputs template arguments
-  simpa only [result, arity, if_true, instantiateVector template arguments arity, exactPlan] using execution
+  simpa only [result, arity, ite_true, instantiateVector template arguments arity, exactPlan] using execution
 
 theorem sourceSchema_exact {names : List String} {pattern : Pattern}
     (fragment : BindingSchemaFragment (names.map fun name => (name, 0)) pattern)
@@ -626,7 +626,7 @@ theorem sourceRule_exact {definition : ValidatedCalculusLanguageDef}
     simpa only [formals, List.length_map] using same
   have admittedMapped : argumentsValidAt (names.map fun name => (name, 0)) ruleInstance.arguments = true := by
     simpa only [formals] using admitted
-  simp only [instantiateRule?, lookup, conditions, if_true,
+  simp only [instantiateRule?, lookup, conditions, ite_true,
     formals, admittedMapped, sourcePremises_exact premiseFragment distinct ruleInstance.arguments arity,
     sourceSchema_exact conclusionFragment distinct ruleInstance.arguments arity]
   rfl
@@ -747,7 +747,7 @@ noncomputable def localOutputs {arity : Nat}
         change TM2OutputsInTime (StackMachineComposition.Dispatch.machine
           (CertificateSchemaInstantiation.machine template) (accepts true) [(0 : Alphabet)])
           (((1 : Alphabet) :: arguments).map id) _ _
-        simpa only [List.map_id_fun, id_eq, localResult, Bool.true_eq, if_true] using second)
+        simpa only [List.map_id_fun, id_eq, localResult, Bool.true_eq, ite_true] using second)
     apply WordEqualityMachine.within joined
     simp only [List.length_cons]
     nlinarith
@@ -764,7 +764,7 @@ noncomputable def localOutputs {arity : Nat}
         change TM2OutputsInTime (StackMachineComposition.Dispatch.machine
           (CertificateSchemaInstantiation.machine template) (accepts false) [(0 : Alphabet)])
           (((1 : Alphabet) :: arguments).map id) _ _
-        simpa only [List.map_id_fun, id_eq, localResult, Bool.false_eq_true, if_false] using second)
+        simpa only [List.map_id_fun, id_eq, localResult, Bool.false_eq_true, ite_false] using second)
     apply WordEqualityMachine.within joined
     simp only [List.length_cons]
     nlinarith
@@ -945,10 +945,10 @@ theorem output_of_rule {definition : ValidatedCalculusLanguageDef}
   change localResult (plan (CertificateRuleAdmission.row definition.1 index))
     (compiled (CertificateRuleAdmission.row definition.1 index)).isSome ruleInstance = _
   rw [congrArg (fun row => localResult (plan row) (compiled row).isSome ruleInstance) rowSame]
-  simp only [localResult, compileSame, Option.isSome_some, if_true, planSame,
+  simp only [localResult, compileSame, Option.isSome_some, ite_true, planSame,
     CertificateSchemaInstantiation.result]
   have arityExact : ruleInstance.arguments.length = (rule.metavariables.map Prod.fst).length := arity
-  rw [if_pos arityExact, instantiateVector template ruleInstance.arguments arity, exactFields, source]
+  rw [ite_eq_left arityExact, instantiateVector template ruleInstance.arguments arity, exactFields, source]
   rfl
 
 

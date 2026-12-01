@@ -68,7 +68,7 @@ theorem pool_strength_mean (probabilities : Multiset ℝ≥0∞)
     (fun value member => ne_top_of_le_ne_top ENNReal.one_ne_top (bounded value member))
   unfold BinaryEvidence.toStrength
   rw [pool_total probabilities bounded]
-  simp only [countNonzero, if_false]
+  simp only [countNonzero, ite_false]
   rw [pool_pos, ENNReal.toReal_div, finite.2]
   simp
 

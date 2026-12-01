@@ -307,7 +307,6 @@ than allocating one cell per occurrence. -/
 example : (familySupportInventory family.sources).keys.length = 2 := by
   norm_num [family, familySupportInventory, familySupportKeys,
     familyUsedSlots, first, second, usedSlots, usedSlotsTerms]
-  decide
 
 /-- Mutation of the borrowed environment can change family meaning, while an
 already captured owned family remains unchanged. -/
@@ -323,7 +322,6 @@ example :
   · exact FamilySupportSnapshot.capture_force_exact family
   · norm_num [SourceFamilyView.force, family, first, second, before,
       writeOpen, instantiateOpen, instantiateOpenTerms]
-    decide
 
 /-- An empty support cannot universally represent this non-closed family. -/
 example : ¬ UniversallyFamilyAdequate family.sources ∅ := by

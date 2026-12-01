@@ -133,14 +133,14 @@ theorem isometryOn_iff [DecidableEq ι] (T : Matrix κ ι ℂ) (D : Finset ι) :
   · intro h
     refine ⟨fun c hc => ?_, fun c hc d hd hcd => ?_⟩
     · have := h c hc c hc
-      rw [if_pos rfl, overlap_self] at this
+      rw [ite_eq_left rfl, overlap_self] at this
       exact_mod_cast this
-    · rw [h c hc d hd, if_neg hcd]
+    · rw [h c hc d hd, ite_eq_right hcd]
   · rintro ⟨unit, orth⟩ c hc d hd
     by_cases hcd : c = d
     · subst hcd
-      rw [if_pos rfl, overlap_self, unit c hc, Complex.ofReal_one]
-    · rw [if_neg hcd, orth c hc d hd hcd]
+      rw [ite_eq_left rfl, overlap_self, unit c hc, Complex.ofReal_one]
+    · rw [ite_eq_right hcd, orth c hc d hd hcd]
 
 theorem IsometryOn.mono [DecidableEq ι] {T : Matrix κ ι ℂ} {D E : Finset ι} (h : IsometryOn T D)
     (sub : E ⊆ D) : IsometryOn T E := fun c hc d hd => h c (sub hc) d (sub hd)
@@ -168,10 +168,10 @@ theorem IsometryOn.sqNorm_mulVec [Fintype ι] [DecidableEq ι] {T : Matrix κ ι
     intro c
     by_cases hc : c ∈ D
     · rw [Finset.sum_eq_single c]
-      · rw [h c hc c hc, if_pos rfl, mul_one]
+      · rw [h c hc c hc, ite_eq_left rfl, mul_one]
       · intro d _ hdc
         by_cases hd : d ∈ D
-        · rw [h c hc d hd, if_neg (Ne.symm hdc), mul_zero, zero_mul]
+        · rw [h c hc d hd, ite_eq_right (Ne.symm hdc), mul_zero, zero_mul]
         · rw [supp d hd, mul_zero]
       · intro absent
         exact absurd (Finset.mem_univ c) absent
@@ -293,7 +293,7 @@ theorem orthogonal_for_all_weights_iff [DecidableEq ι] [DecidableEq κ] (allowe
       · obtain ⟨rfl, rfl | rfl⟩ := hx
         · exact hoc
         · exact hod
-      · exact absurd (if_neg hx) hne
+      · exact absurd (ite_eq_right hx) hne
     have colc : T.col c = Pi.single o 1 := by
       funext o'
       show T o' c = (Pi.single o (1 : ℂ) : κ → ℂ) o'
@@ -395,8 +395,8 @@ theorem IsometryOn.piKronecker [∀ i, Fintype (ιs i)] [∀ i, DecidableEq (ιs
   · subst hcd
     simp
   · obtain ⟨i, hi⟩ := Function.ne_iff.mp hcd
-    rw [if_neg hcd]
-    exact Finset.prod_eq_zero (Finset.mem_univ i) (if_neg hi)
+    rw [ite_eq_right hcd]
+    exact Finset.prod_eq_zero (Finset.mem_univ i) (ite_eq_right hi)
 
 /-- **With unit columns in each component, the tensor product is an isometry only if every
 component is.** -/
@@ -411,7 +411,7 @@ theorem isometry_components_of_piKronecker [∀ i, Fintype (ιs i)] [∀ i, Deci
   let d := Function.update base i y
   have hcd : c ≠ d := fun e => hxy (by simpa [c, d] using congrFun e i)
   have zero := h c (Finset.mem_univ c) d (Finset.mem_univ d)
-  rw [if_neg hcd, overlap_piKronecker, ← Finset.mul_prod_erase _ _ (Finset.mem_univ i)] at zero
+  rw [ite_eq_right hcd, overlap_piKronecker, ← Finset.mul_prod_erase _ _ (Finset.mem_univ i)] at zero
   have rest : ∏ j ∈ Finset.univ.erase i, overlap (M j) (c j) (d j) = 1 := by
     refine Finset.prod_eq_one fun j hj => ?_
     have hji : j ≠ i := Finset.ne_of_mem_erase hj
@@ -433,7 +433,7 @@ theorem piKronecker_isometry_without_unit_components :
   refine ⟨fun c _ d _ => ?_, fun i => ?_⟩
   · have hc : c = d := Subsingleton.elim c d
     subst hc
-    rw [if_pos rfl, overlap_piKronecker, Fin.prod_univ_two]
+    rw [ite_eq_left rfl, overlap_piKronecker, Fin.prod_univ_two]
     norm_num [overlap, scaledPair, map_ofNat]
   · fin_cases i <;> norm_num [sqNorm, scaledPair, Complex.normSq_apply]
 

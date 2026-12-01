@@ -75,7 +75,7 @@ theorem le_pathClosure (x y : V) : a.similarity x y ≤ pathClosure L a x y := b
   have value : walkSignal L a.gains (unitAt y) [x, y] = a.similarity x y := by
     rw [walkSignal_cons_cons]
     show L.op (a.similarity x y) (unitAt y y) = _
-    rw [unitAt, if_pos rfl, L.op_one (a.nonnegative x y) (a.bounded x y)]
+    rw [unitAt, ite_eq_left rfl, L.op_one (a.nonnegative x y) (a.bounded x y)]
   rw [value] at walk
   exact walk
 
@@ -89,7 +89,7 @@ theorem op_walkSignal_le {y : V} {v : V → R} (hv : InCube v)
       by_cases same : x = y
       · subst same
         simp [walkSignal, unitAt, L.one_op (hv x).1 (hv x).2]
-      · simp only [walkSignal, unitAt, same, if_false]
+      · simp only [walkSignal, unitAt, same, ite_false]
         rw [L.zero_op (hv y).1 (hv y).2]
         exact (hv x).1
   | x, x' :: rest => by

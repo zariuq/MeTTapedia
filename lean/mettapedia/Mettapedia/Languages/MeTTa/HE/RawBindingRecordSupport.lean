@@ -1,3 +1,4 @@
+import Batteries.Tactic.OpenPrivate
 import Mettapedia.Languages.MeTTa.HE.RawBindingSupport
 import Mettapedia.Languages.MeTTa.HE.Spec.Bindings.ScopeObservation
 import Mettapedia.Languages.MeTTa.HE.EquationFreshening

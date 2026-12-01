@@ -108,12 +108,12 @@ theorem exit_return_atom (frame : RawBindingScopeExit.Frame) (visible : RawBindi
       (RawBindingScopeExit.exit frame visible schedule value).map (fun pair => (returnAtom pair.1,pair.2)) := by
   unfold RawBindingScopeExit.exit
   by_cases complete : RawBindingScopeExit.complete frame visible schedule
-  · simp only [if_pos complete]
+  · simp only [ite_eq_left complete]
     cases RawBindingScopeExit.retire schedule.removals frame with
     | none => rfl
     | some retired =>
       simp [returnAtom,RawBindingScopeExit.expose,Value.substitute,Value.rebuildStatus]
-  · simp only [if_neg complete,Option.map_none]
+  · simp only [ite_eq_right complete,Option.map_none]
 
 inductive ReturnAction where
   | expose (scope : List String)

@@ -120,7 +120,7 @@ theorem weightOf_eq_zero_of_none (ec : V → V → Option C) (hsymm : ∀ u v, e
     {u v : V} (h : ec u v = none) (i j : C) :
     weightOf ec hsymm s((u, i), (v, j)) = 0 := by
   rw [weightOf_apply]
-  refine if_neg ?_
+  refine ite_eq_right ?_
   rintro ⟨-, h2⟩
   rw [h] at h2
   simp at h2

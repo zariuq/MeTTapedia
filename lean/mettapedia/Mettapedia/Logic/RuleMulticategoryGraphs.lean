@@ -205,7 +205,7 @@ theorem unfold_judgments {Origin : Type w} {n : ℕ} {Γ : Fin n → J}
           simp only [Option.map_some, termStep, judgmentStep]
           by_cases accepted :
               interface.isInstance node.witness (premises.map Sigma.fst) node.conclusion = true
-          · simp only [accepted, dif_pos, if_true]
+          · simp only [accepted, dite_eq_left, ite_true]
             rw [ih]
             simp [Array.map_push]
           · simp [accepted]
@@ -362,7 +362,7 @@ theorem presented {b : J} (t : Term interface.signature Γ b) :
       refine ⟨nodes ++ [⟨conclusion, rule.1, positions, ()⟩],
         terms.push ⟨conclusion, Term.node ⟨rule.1, accepted⟩ (sigmaChildren entries)⟩, ?_, ?_⟩
       · rw [replayWith_append, replayed]
-        simp only [Option.bind_some, replayWith, found, termStep, accepted, dif_pos]
+        simp only [Option.bind_some, replayWith, found, termStep, accepted, dite_eq_left]
       · rw [Array.back?_push]
         congr 2
         exact termStep_node_eq interface rule children accepted
@@ -453,14 +453,14 @@ theorem liftStep_liftEntry {Origin : Type w} {n : ℕ} {Γ : Fin n → J} (node 
   by_cases accepted : interface.isInstance node.witness (premises.map Sigma.fst) node.conclusion = true
   · have accepted' : interface.isInstance node.witness ((premises.map (liftEntry interface φ)).map Sigma.fst)
         node.conclusion = true := by rw [lists]; exact accepted
-    rw [dif_pos accepted', dif_pos accepted]
+    rw [dite_eq_left accepted', dite_eq_left accepted]
     simp only [Option.map_some, liftEntry, Option.some.injEq]
     congr 1
     exact image_subst_congr interface φ lists node.witness accepted' accepted _ _
       (sigmaChildrenOver_liftEntry interface φ premises)
   · have refused' : ¬ interface.isInstance node.witness ((premises.map (liftEntry interface φ)).map Sigma.fst)
         node.conclusion = true := by rw [lists]; exact accepted
-    rw [dif_neg refused', dif_neg accepted]
+    rw [dite_eq_right refused', dite_eq_right accepted]
     rfl
 
 /-- **SHARE commutes with translation.** Replaying a graph with the node-by-node

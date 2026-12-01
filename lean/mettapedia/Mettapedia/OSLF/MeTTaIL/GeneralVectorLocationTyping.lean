@@ -115,9 +115,9 @@ theorem vector_occurrence_instance_typed {language : LanguageDef} {free : FreeTy
             simp only [applyBindings, List.append_nil] at sourceTyped
             have typed := collection_origin_typed choices origin sourceTyped
             apply ih (children element (List.mem_of_getElem? elementAt)) nested ?_ (elements_typed_at typed actualAt)
-            simpa only [RuleBinding.occurrenceAt?, inside, if_true, elementAt, Option.bind_eq_bind, Option.bind_some] using variableAt
+            simpa only [RuleBinding.occurrenceAt?, inside, ite_true, elementAt, Option.bind_eq_bind, Option.bind_some] using variableAt
           next outside =>
-            simp only [RuleBinding.occurrenceAt?, outside, if_false] at variableAt
+            simp only [RuleBinding.occurrenceAt?, outside, ite_false] at variableAt
             split at variableAt <;> cases variableAt
 
 #print axioms vector_occurrence_instance_typed

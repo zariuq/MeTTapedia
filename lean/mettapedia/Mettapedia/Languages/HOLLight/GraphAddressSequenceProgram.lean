@@ -97,10 +97,10 @@ theorem initial_exact (offsets : List Nat) (word : List Alphabet) : initial offs
   by_cases same : key = inputKey offsets
   · subst key
     have original : inputKey offsets = (target offsets).k₀ := rfl
-    simp only [dif_pos original]
+    simp only [dite_eq_left original]
     rfl
   · have original : key ≠ (target offsets).k₀ := same
-    simp only [dif_neg same,dif_neg original]
+    simp only [dite_eq_right same,dite_eq_right original]
 
 def keys (offsets : List Nat) : List (target offsets).K := by claim_program_keys
 local instance (offsets : List Nat) : BEq (target offsets).K := ⟨fun a b => decide (a=b)⟩

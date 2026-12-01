@@ -87,8 +87,8 @@ theorem ensemble (I : FiniteInstrument n m J O) (ρ : DensityMatrix n) :
   apply Finset.sum_congr rfl
   intro o _
   by_cases pos : 0 < I.mass ρ o
-  · rw [dif_pos pos,I.posterior_scaled]
-  · rw [dif_neg pos,I.impossible_operation ρ o (le_antisymm (le_of_not_gt pos) (I.mass_nonneg ρ o))]
+  · rw [dite_eq_left pos,I.posterior_scaled]
+  · rw [dite_eq_right pos,I.impossible_operation ρ o (le_antisymm (le_of_not_gt pos) (I.mass_nonneg ρ o))]
 
 /-- Integrate a continuation without constructing a conditional state
 for an impossible outcome. The fallback has zero probability there. -/
@@ -109,7 +109,7 @@ theorem sample_eq_bind {Y : Type*} [Fintype Y] (I : FiniteInstrument n m J O) (�
   apply Finset.sum_congr rfl
   intro o _
   by_cases pos : 0 < I.mass ρ o
-  · rw [dif_pos pos,same o pos]
+  · rw [dite_eq_left pos,same o pos]
   · have zero : (I.outcomes ρ).1 o = 0 := le_antisymm (le_of_not_gt pos) (I.mass_nonneg ρ o)
     rw [zero,zero_mul,zero_mul]
 
@@ -125,10 +125,10 @@ theorem sample_linear {Y : Type*} [Fintype Y] (I : FiniteInstrument n m J O) (ρ
   apply Finset.sum_congr rfl
   intro o _
   by_cases pos : 0 < I.mass ρ o
-  · simp only [dif_pos pos,read,map_smul,smul_eq_mul]
+  · simp only [dite_eq_left pos,read,map_smul,smul_eq_mul]
     rfl
   · have zero : (I.outcomes ρ).1 o = 0 := le_antisymm (le_of_not_gt pos) (I.mass_nonneg ρ o)
-    simp [dif_neg pos,zero]
+    simp [dite_eq_right pos,zero]
 
 /-- Relabel a recorded outcome after the instrument has acted. -/
 def relabel {Z : Type*} (I : FiniteInstrument n m J O) (view : O → Z) : FiniteInstrument n m J Z :=

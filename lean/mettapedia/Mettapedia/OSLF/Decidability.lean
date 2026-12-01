@@ -180,7 +180,7 @@ theorem check_sat_iff_semFuel
           · exact absurd h (by simp)
         · exact absurd h (by simp)
       · rintro ⟨inner, rfl, holds⟩
-        simp only [beq_self_eq_true, if_true]
+        simp only [beq_self_eq_true, ite_true]
         exact ih.mpr holds
     | cut kind φ₁ φ₂ =>
       simp only [check, semFuel]
@@ -206,7 +206,7 @@ theorem check_sat_iff_semFuel
           · exact absurd h (by simp)
         · exact absurd h (by simp)
       · rintro ⟨leftParts, rightParts, rfl, holdsLeft, holdsRight⟩
-        simp only [beq_self_eq_true, if_true]
+        simp only [beq_self_eq_true, ite_true]
         refine (aggregateDia_eq_sat_iff _).mpr ⟨CheckResult.sat, ?_, rfl⟩
         refine List.mem_map.mpr ⟨(Pattern.collection kind leftParts none,
           Pattern.collection kind rightParts none), ?_, ?_⟩
@@ -276,7 +276,7 @@ theorem check_sat_iff_semFuel
     | mu φ' =>
       by_cases guard :
           (OSLFFormula.closedAt 1 φ' && OSLFFormula.positiveIn 0 φ') = true
-      · simp only [check, semFuel, guard, if_true]
+      · simp only [check, semFuel, guard, ite_true]
         exact ih
       · simp only [check, semFuel, guard]
         simp
@@ -408,7 +408,7 @@ theorem semFuel_mono {step : Pattern → List Pattern} {I : AtomSem}
       simp only [semFuel] at h ⊢
       split at h
       · rename_i guard
-        simp only [guard, if_true]
+        simp only [guard, ite_true]
         exact ih h
       · exact absurd h (by simp)
 

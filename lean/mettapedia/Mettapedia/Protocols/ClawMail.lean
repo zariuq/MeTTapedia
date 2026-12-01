@@ -171,7 +171,7 @@ theorem send_again {s : State} (d : Delivery) (h : (s.send d).1 ≠ .conflict) :
       rw [List.find?_append]
       have : s.ledger.find? (fun x => decide (x.id = d.id)) = none := by simpa [find] using hnone
       simp [this]
-    simp only [this, if_true]
+    simp only [this, ite_true]
   · next old hold =>
     split at h
     · next heq => subst heq; simp [hold]

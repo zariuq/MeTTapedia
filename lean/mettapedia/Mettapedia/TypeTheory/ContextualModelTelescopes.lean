@@ -71,7 +71,7 @@ theorem atType?_eq_some_iff {Γ : K.Ctx} (value : Value K Γ) (A : K.Ty Γ)
       by_cases equal : actual = A
       · cases equal
         simp [atType?]
-      · rw [atType?, dif_neg equal]
+      · rw [atType?, dite_eq_right equal]
         constructor
         · intro impossible
           cases impossible

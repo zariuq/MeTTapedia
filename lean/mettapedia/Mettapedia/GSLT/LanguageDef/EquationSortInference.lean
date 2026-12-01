@@ -386,9 +386,9 @@ theorem collectionSort?_eq {language : LanguageDef} (choice : CollectionChoiceDe
   have exists_some : ∃ rule' ∈ language.terms,
       (bareCollectionElementType? rule' kind (.base rule.category)).isSome := by
     refine ⟨rule, member, ?_⟩
-    have given : bareCollectionElementType? rule kind (.base rule.category) = some element :=
+    have «given» : bareCollectionElementType? rule kind (.base rule.category) = some element :=
       (bareCollectionElementType?_eq_some_iff _ _ _ _).mpr ⟨rfl, parameterName, shape⟩
-    simp [given]
+    simp [«given»]
   cases found : language.terms.findSome? (fun rule' => bareCollectionElementType? rule' kind (.base rule.category)) with
   | none =>
       rw [List.findSome?_eq_none_iff] at found
@@ -396,8 +396,8 @@ theorem collectionSort?_eq {language : LanguageDef} (choice : CollectionChoiceDe
       rw [found rule' member'] at isSome
       cases isSome
   | some other =>
-      obtain ⟨rule', member', given⟩ := List.exists_of_findSome?_eq_some found
-      obtain ⟨categoryEq, parameterName', shape'⟩ := (bareCollectionElementType?_eq_some_iff _ _ _ _).mp given
+      obtain ⟨rule', member', «given»⟩ := List.exists_of_findSome?_eq_some found
+      obtain ⟨categoryEq, parameterName', shape'⟩ := (bareCollectionElementType?_eq_some_iff _ _ _ _).mp «given»
       rw [choice member' member shape' shape (TypeExpr.base.inj categoryEq).symm]
 
 /-- What a descent records agrees with a metavariable context: the context answers every occurrence, at its binders,
@@ -892,9 +892,9 @@ mutual
         simp only [noExplicitSubst] at plain
         simp only [checkScopedHasType, Bool.or_eq_true, List.any_eq_true]
         refine .inr ⟨rule, member, ?_⟩
-        have given : bareCollectionElementType? rule kind (.base rule.category) = some element :=
+        have «given» : bareCollectionElementType? rule kind (.base rule.category) = some element :=
           (bareCollectionElementType?_eq_some_iff _ _ _ _).mpr ⟨rfl, _, shape⟩
-        rw [given]
+        rw [«given»]
         simp only [Bool.and_eq_true]
         exact ⟨checkScopedElements_complete elements plain, checkScopedRestHasType_complete rest⟩
 

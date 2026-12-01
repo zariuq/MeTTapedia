@@ -157,7 +157,7 @@ theorem prepared_entry_shape (services : Services σ) (world : World σ) (retain
   · cases entered
   · split at entered
     · cases entered
-    · simp only [enterUsing, Mettapedia.Logic.LP.RuntimeQuery.openQueryCore, Nat.lt_succ_self, if_true] at entered
+    · simp only [enterUsing, Mettapedia.Logic.LP.RuntimeQuery.openQueryCore, Nat.lt_succ_self, ite_true] at entered
       split at entered
       · split at entered
         · cases entered

@@ -178,7 +178,7 @@ def nativeCostGrading : CostGrading stageModeTheory where
       exact later.descent
     by_cases firstCoordinate : coordinate = 0
     · subst coordinate
-      simp only [stageRouteCost, if_pos, nativeCostAdd]
+      simp only [stageRouteCost, ite_eq_left, nativeCostAdd]
       omega
     · simp [stageRouteCost, nativeCostAdd, firstCoordinate]
 

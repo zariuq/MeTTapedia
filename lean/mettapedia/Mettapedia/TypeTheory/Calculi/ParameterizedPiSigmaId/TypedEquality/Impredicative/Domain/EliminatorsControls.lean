@@ -73,7 +73,7 @@ def nm : NumNames Unit := ⟨(), `num, `zero, `suc⟩
 
 theorem rd_num : rd.const nm.num = natI := by
   show (if (`num : DeclName) = `num then natI else bot) = natI
-  exact if_pos rfl
+  exact ite_eq_left rfl
 
 /-- One. -/
 def oneI : Ideal := succI zeroI

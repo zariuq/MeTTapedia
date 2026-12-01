@@ -52,9 +52,9 @@ theorem assignmentNames_assign (record : Bindings) (name : String) (atom : Atom)
   unfold duplicateSlots
   rw [assignmentNames_assign]
   by_cases bound : record.isBound name = true
-  · rw [if_pos bound]
+  · rw [ite_eq_left bound]
   · have fresh : name ∉ assignmentNames record := fun present => bound ((isBound_iff _ _).mpr present)
-    simp only [if_neg bound, eraseDups_snoc, if_neg fresh, List.length_append, List.length_singleton]
+    simp only [ite_eq_right bound, eraseDups_snoc, ite_eq_right fresh, List.length_append, List.length_singleton]
     omega
 
 structure Alphabet where

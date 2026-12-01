@@ -98,8 +98,8 @@ theorem insert_filter_score (score : α → Int) (value : α) (values : List α)
   | nil => simp [insert, List.filter_cons]
   | cons first rest ih =>
     by_cases order : score value ≥ score first
-    · simp only [insert, if_pos order, List.filter_cons, decide_eq_true_eq]
-    · simp only [insert, if_neg order, List.filter_cons, ih, decide_eq_true_eq]
+    · simp only [insert, ite_eq_left order, List.filter_cons, decide_eq_true_eq]
+    · simp only [insert, ite_eq_right order, List.filter_cons, ih, decide_eq_true_eq]
       by_cases equal : score value = key
       · have different : score first ≠ key := by
           intro same

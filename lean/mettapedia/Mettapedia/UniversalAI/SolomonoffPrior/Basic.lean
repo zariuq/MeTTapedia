@@ -487,7 +487,7 @@ theorem exists_program_of_complexity (U : PrefixFreeMachine) (x : BinString)
     (h : ∃ p, U.compute p = some x) :
     ∃ p, U.compute p = some x ∧ p.length = kolmogorovComplexity U x := by
   unfold kolmogorovComplexity minProgramLength
-  rw [dif_pos h]
+  rw [dite_eq_left h]
   have hfind := Nat.find_spec (p := hasShortProgram U x) ⟨(Classical.choose h).length,
     Classical.choose h, Classical.choose_spec h, le_refl _⟩
   unfold hasShortProgram at hfind
@@ -502,7 +502,7 @@ theorem complexity_le_program_length (U : PrefixFreeMachine) (x : BinString)
     (p : BinString) (hp : U.compute p = some x) :
     kolmogorovComplexity U x ≤ p.length := by
   unfold kolmogorovComplexity minProgramLength
-  rw [dif_pos ⟨p, hp⟩]
+  rw [dite_eq_left ⟨p, hp⟩]
   apply Nat.find_min'
   exact ⟨p, hp, le_refl _⟩
 

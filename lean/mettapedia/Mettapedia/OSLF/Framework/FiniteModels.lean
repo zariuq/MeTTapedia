@@ -68,18 +68,18 @@ theorem getD_dropAt (env : List A) (cutoff shift index : ℕ) (fallback : A) :
   simp only [List.getD_eq_getElem?_getD, List.getElem?_append, List.length_take, List.getElem?_take,
     List.getElem?_drop]
   by_cases high : cutoff ≤ index
-  · rw [if_pos high]
+  · rw [ite_eq_left high]
     by_cases inside : index < min cutoff env.length
     · omega
-    · rw [if_neg inside]
+    · rw [ite_eq_right inside]
       by_cases short : env.length < cutoff
       · rw [List.getElem?_eq_none (by omega), List.getElem?_eq_none (by omega)]
       · congr 2
         omega
-  · rw [if_neg high]
+  · rw [ite_eq_right high]
     by_cases inside : index < min cutoff env.length
-    · rw [if_pos inside, if_pos (by omega)]
-    · rw [if_neg inside, List.getElem?_eq_none (by omega), List.getElem?_eq_none (by omega)]
+    · rw [ite_eq_left inside, ite_eq_left (by omega)]
+    · rw [ite_eq_right inside, List.getElem?_eq_none (by omega), List.getElem?_eq_none (by omega)]
 
 theorem dropAt_cons (cutoff shift : ℕ) (value : A) (env : List A) :
     dropAt (cutoff + 1) shift (value :: env) = value :: dropAt cutoff shift env := by
@@ -96,12 +96,12 @@ theorem getD_insertAt (env : List A) (depth index : ℕ) (inserted fallback : A)
   simp only [List.getD_eq_getElem?_getD, List.getElem?_append, List.length_take, List.getElem?_take]
   rw [show min depth env.length = depth by omega]
   by_cases low : index < depth
-  · rw [if_pos low, if_pos low, if_pos low]
-  · rw [if_neg low, if_neg low]
+  · rw [ite_eq_left low, ite_eq_left low, ite_eq_left low]
+  · rw [ite_eq_right low, ite_eq_right low]
     by_cases here : index = depth
     · subst here
       simp
-    · rw [if_neg here, List.getElem?_cons, if_neg (by omega), List.getElem?_drop]
+    · rw [ite_eq_right here, List.getElem?_cons, ite_eq_right (by omega), List.getElem?_drop]
       congr 2
       omega
 
@@ -198,12 +198,12 @@ theorem eval_liftBVars (pattern : Pattern) :
     intro cutoff shift env
     simp only [liftBVars]
     by_cases high : index ≥ cutoff
-    · rw [if_pos high]
+    · rw [ite_eq_left high]
       simp only [eval]
-      rw [getD_dropAt, if_pos high]
-    · rw [if_neg high]
+      rw [getD_dropAt, ite_eq_left high]
+    · rw [ite_eq_right high]
       simp only [eval]
-      rw [getD_dropAt, if_neg high]
+      rw [getD_dropAt, ite_eq_right high]
   | hfvar name => intro cutoff shift env; exact independent name _ _
   | happly label arguments ih =>
     intro cutoff shift env
@@ -250,12 +250,12 @@ theorem eval_instantiateBVarAt (replacement : Pattern) (body : Pattern) :
     simp only [eval]
     rw [getD_insertAt env depth index _ _ within]
     by_cases low : index < depth
-    · rw [if_pos low, if_pos low]
+    · rw [ite_eq_left low, ite_eq_left low]
       simp only [eval]
-    · rw [if_neg low, if_neg low]
+    · rw [ite_eq_right low, ite_eq_right low]
       by_cases here : index = depth
-      · rw [if_pos here, if_pos here, eval_liftBVars independent, dropAt_zero]
-      · rw [if_neg here, if_neg here]
+      · rw [ite_eq_left here, ite_eq_left here, eval_liftBVars independent, dropAt_zero]
+      · rw [ite_eq_right here, ite_eq_right here]
         simp only [eval]
   | hfvar name =>
     intro depth env _
@@ -317,7 +317,7 @@ theorem eval_take (pattern : Pattern) :
   | hbvar index =>
     intro depth env inScope
     simp only [Pattern.isWellScopedAt, decide_eq_true_eq] at inScope
-    simp only [eval, List.getD_eq_getElem?_getD, List.getElem?_take, if_pos inScope]
+    simp only [eval, List.getD_eq_getElem?_getD, List.getElem?_take, ite_eq_left inScope]
   | hfvar name => intro _ _ _; exact independent name _ _
   | happly label arguments ih =>
     intro depth env inScope

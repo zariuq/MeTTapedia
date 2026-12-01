@@ -101,9 +101,9 @@ private theorem denote_mono_bundle (spec : PureOperatorSpec Op Value)
                             operandValues] at evaluated
                       | some values =>
                           simp only [denoteCell_succ, isInput, writer,
-                            if_pos arity, operandValues] at evaluated
+                            ite_eq_left arity, operandValues] at evaluated
                           simp only [denoteCell_succ, isInput, writer,
-                            if_pos arity,
+                            ite_eq_left arity,
                             inductionHypothesis.2 operands values operandValues]
                           exact evaluated
                     · simp [denoteCell_succ, isInput, writer, arity]
@@ -190,7 +190,7 @@ theorem Denotes.apply {spec : PureOperatorSpec Op Value}
     Denotes spec p c (spec.apply op values) := by
   obtain ⟨fuel, evaluated⟩ := children
   exact ⟨fuel + 1, by
-    simp only [denoteCell_succ, notInput, writer, if_pos arity, evaluated]⟩
+    simp only [denoteCell_succ, notInput, writer, ite_eq_left arity, evaluated]⟩
 
 @[simp] theorem DenotesList.nil {spec : PureOperatorSpec Op Value}
     {p : Program Op Value} : DenotesList spec p [] [] :=

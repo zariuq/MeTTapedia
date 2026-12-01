@@ -91,7 +91,7 @@ theorem freeContext_lookup (declarations : FreeDeclarations)
       · have different : entry.1 ≠ first.1 := by
           intro equality
           exact distinct.1 (equality ▸ List.mem_map.mpr ⟨entry, tail, rfl⟩)
-        simpa only [freeContext, if_neg different] using ih distinct.2 tail
+        simpa only [freeContext, ite_eq_right different] using ih distinct.2 tail
 
 theorem openFree_typed (declarations : FreeDeclarations) {free : FreeTypeContext}
     (lookups : ∀ entry ∈ declarations, free entry.1 = some (.base entry.2))

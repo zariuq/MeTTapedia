@@ -273,7 +273,7 @@ theorem root_reacts {isLoc : Pattern → Prop} {place : Pattern} {bound : List T
       cases entering with
       | true =>
           simp only [LocRedex.capabilityPart, LocRedex.markerPart, LocRedex.movedPart, LocRedex.continuationOf,
-            LocRedex.keptParts, LocRedex.capability, LocRedex.before, LocRedex.after, if_true]
+            LocRedex.keptParts, LocRedex.capability, LocRedex.before, LocRedex.after, ite_true]
             at capabilityIn markerIn keptIn twoParts decomposed continuationFacts ⊢
           have inListed : "LIn" ∈ capabilities := by simp [capabilities]
           obtain ⟨groupPlaced, groupChildren, groupTyped⟩ := continuationFacts rfl inListed
@@ -317,7 +317,7 @@ theorem root_reacts {isLoc : Pattern → Prop} {place : Pattern} {bound : List T
             ⟨markerIn, capabilityIn, destinationIn⟩ fuel (by omega)
       | false =>
           simp only [LocRedex.capabilityPart, LocRedex.markerPart, LocRedex.movedPart, LocRedex.continuationOf,
-            LocRedex.keptParts, LocRedex.capability, LocRedex.before, LocRedex.after, Bool.false_eq_true, if_false]
+            LocRedex.keptParts, LocRedex.capability, LocRedex.before, LocRedex.after, Bool.false_eq_true, ite_false]
             at capabilityIn markerIn keptIn twoParts decomposed continuationFacts ⊢
           have outListed : "LOut" ∈ capabilities := by simp [capabilities]
           obtain ⟨groupPlaced, groupChildren, groupTyped⟩ := continuationFacts rfl outListed

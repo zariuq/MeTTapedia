@@ -1026,7 +1026,7 @@ theorem Evaluation.execution_tail {term : Source extended} {environment value : 
       have selectedRun := selectedIH code stack
       have chosen := step_sound (branch_step .neutral selected (encodeSourceValue environment)
         (compileSource whenTrue) (compileSource whenFalse) code stack)
-      cases selected <;> simp only [Bool.false_eq_true, if_false, if_true] at selectedRun chosen
+      cases selected <;> simp only [Bool.false_eq_true, ite_false, ite_true] at selectedRun chosen
       · exact .head (.push .neutral _ _ _) (conditionRun.trans (.head chosen selectedRun))
       · exact .head (.push .neutral _ _ _) (conditionRun.trans (.head chosen selectedRun))
   | lam => exact .single (.cur .neutral _ _ _ _)

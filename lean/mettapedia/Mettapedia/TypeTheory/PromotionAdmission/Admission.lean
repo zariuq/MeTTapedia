@@ -419,28 +419,28 @@ def admissionCheck :
     intro q small large le
     unfold admissionRun
     by_cases format : rulesWellFormed q.rules = true
-    · rw [dif_pos format, dif_pos format]
+    · rw [dite_eq_left format, dite_eq_left format]
       by_cases loop : loopExact q.rules = .found
-      · rw [dif_pos loop, dif_pos loop]; exact .refuted _ _
-      · rw [dif_neg loop, dif_neg loop]
+      · rw [dite_eq_left loop, dite_eq_left loop]; exact .refuted _ _
+      · rw [dite_eq_right loop, dite_eq_right loop]
         by_cases cert : q.rules.all q.certificate.orients = true
-        · rw [dif_pos cert, dif_pos cert]
+        · rw [dite_eq_left cert, dite_eq_left cert]
           by_cases joined : allJoined q.rules small (criticalPairsExact (overlaps q.rules q.rules)) = true
-          · rw [dif_pos joined, dif_pos (allJoined_mono le joined)]
+          · rw [dite_eq_left joined, dite_eq_left (allJoined_mono le joined)]
             exact .established _ _
-          · rw [dif_neg joined]
+          · rw [dite_eq_right joined]
             by_cases apart : someApart q.rules small (criticalPairsExact (overlaps q.rules q.rules)) = true
             · obtain ⟨apart', notAll⟩ := someApart_mono le apart
-              rw [dif_pos apart, dif_neg notAll, dif_pos apart']
+              rw [dite_eq_left apart, dite_eq_right notAll, dite_eq_left apart']
               exact .refuted _ _
-            · rw [dif_neg apart]
+            · rw [dite_eq_right apart]
               split
               · exact .incompleteEstablished _ _
               · split
                 · exact .incompleteRefuted _ _
                 · exact .incomplete _ _
-        · rw [dif_neg cert, dif_neg cert]; exact .outsideFragment _
-    · rw [dif_neg format, dif_neg format]; exact .outsideFragment _
+        · rw [dite_eq_right cert, dite_eq_right cert]; exact .outsideFragment _
+    · rw [dite_eq_right format, dite_eq_right format]; exact .outsideFragment _
 
 /-- Reading the established outcome off checked components. -/
 theorem admissionRun_established {k n : ℕ} {q : PromotionRequest F V}
@@ -454,7 +454,7 @@ theorem admissionRun_established {k n : ℕ} {q : PromotionRequest F V}
     exact fun h => by cases h
   rw [← criticalPairsExact_eq_get computed] at joined
   unfold admissionRun
-  rw [dif_pos format, dif_neg loop, dif_pos cert, dif_pos joined]
+  rw [dite_eq_left format, dite_eq_right loop, dite_eq_left cert, dite_eq_left joined]
   exact ⟨_, rfl⟩
 
 /-- Reading a loop refutation off checked components. -/
@@ -464,7 +464,7 @@ theorem admissionRun_refuted_of_loop {k n : ℕ} {q : PromotionRequest F V}
   have loop : loopExact q.rules = .found := by
     rw [loopExact_eq (by rw [found]; exact fun h => by cases h), found]
   unfold admissionRun
-  rw [dif_pos format, dif_pos loop]
+  rw [dite_eq_left format, dite_eq_left loop]
   exact ⟨_, rfl⟩
 
 /-- **What an established admission gives**: convergence, the decision by normal forms on

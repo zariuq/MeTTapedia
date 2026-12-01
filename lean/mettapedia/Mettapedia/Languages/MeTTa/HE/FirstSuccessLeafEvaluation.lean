@@ -91,8 +91,8 @@ theorem source_leaf (space : Space) (source : HE.GroundedDispatch)
     (leaf : LeafRel value expected) :
     evalAtom space source value expected bindings (fuel + 1) = [(value, bindings)] := by
   rcases (leaf_gate value expected).mp leaf with failed | passed
-  · simp only [evalAtom, failed, if_true]
-  · simp only [evalAtom, passed, if_true, ite_self]
+  · simp only [evalAtom, failed, ite_true]
+  · simp only [evalAtom, passed, ite_true, ite_self]
 
 theorem source_leaf_iff (space : Space) (source : HE.GroundedDispatch)
     (dispatch : Spec.Eval.GroundedDispatch) (live : List Atom) (typing : EvalTypeService)
@@ -117,9 +117,9 @@ theorem retained_leaf (space : Space) (source : HE.GroundedDispatch)
   have expanded : FirstSuccessRecursiveStrategy.enter space source
       (.atom value expected bindings (fuel + 1) live) = (.returning [(value, bindings)], []) := by
     rcases (leaf_gate value expected).mp leaf with failed | passed
-    · simp only [FirstSuccessRecursiveStrategy.enter, RecursiveMachine.enter, failed, if_true]
+    · simp only [FirstSuccessRecursiveStrategy.enter, RecursiveMachine.enter, failed, ite_true]
     · simp only [FirstSuccessRecursiveStrategy.enter, RecursiveMachine.enter,
-        passed, if_true, ite_self]
+        passed, ite_true, ite_self]
   simpa only [expanded, List.nil_append] using
     enter_request space source (.atom value expected bindings (fuel + 1) live) stack emitted
 

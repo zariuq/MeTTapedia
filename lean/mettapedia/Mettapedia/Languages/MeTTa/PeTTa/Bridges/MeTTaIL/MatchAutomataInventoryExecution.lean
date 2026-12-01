@@ -318,8 +318,8 @@ private theorem unique_cons (first : Term) (rest seen : List Term) :
       else first :: (rest.removeAll (first :: seen)).eraseDups := by
   by_cases present : first ∈ seen
   · simp [List.cons_removeAll, present]
-  · simp only [present, if_false, List.cons_removeAll,
-      show seen.contains first = false from by simp [present], if_true, List.eraseDups_cons]
+  · simp only [present, ite_false, List.cons_removeAll,
+      show seen.contains first = false from by simp [present], ite_true, List.eraseDups_cons]
     rw [List.removeAll_cons]
     simp [List.removeAll, List.filter_filter, Bool.and_comm]
 
@@ -389,12 +389,12 @@ theorem unique_acc_body_returns (state : State) (values seen : List Term) :
         by_cases present : first ∈ seen
         · simp only [present, decide_true]
           rw [show (Effects.boolean true == Effects.boolean true) = true from by decide]
-          simp only [if_true]
+          simp only [ite_true]
           exact unique_acc_call selected state rest seen (v "rest") (v "seen")
             (by simp [selected, bindings, uniqueAccEnv, applySubst, Subst.lookup]) (ih seen)
         · simp only [present, decide_false]
           rw [show (Effects.boolean false == Effects.boolean true) = false from by decide]
-          simp only [if_false]
+          simp only [ite_false]
           let seenValue := listValue (first :: seen)
           let seenBound := ("seen-next", seenValue) :: selected
           let tailValue := listValue ((rest.removeAll (first :: seen)).eraseDups)

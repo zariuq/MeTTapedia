@@ -218,10 +218,10 @@ theorem firstOccurrences_seen_ext (input : List (Entry Key Payload))
   | nil => rfl
   | cons entry rest ih =>
       by_cases old : entry.1 ∈ first
-      · rw [firstOccurrences, if_pos old, firstOccurrences, if_pos ((same _).mp old)]
+      · rw [firstOccurrences, ite_eq_left old, firstOccurrences, ite_eq_left ((same _).mp old)]
         exact ih _ _ same
-      · rw [firstOccurrences, if_neg old, firstOccurrences,
-          if_neg (fun present => old ((same _).mpr present))]
+      · rw [firstOccurrences, ite_eq_right old, firstOccurrences,
+          ite_eq_right (fun present => old ((same _).mpr present))]
         congr 1
         apply ih
         intro key
@@ -237,7 +237,7 @@ theorem firstByPrefix_correspondence (input traversed : List (Entry Key Payload)
   | nil => rfl
   | cons entry rest ih =>
       by_cases old : entry.1 ∈ traversed.map Prod.fst
-      · simp only [firstByPrefix, prefixDuplicate_eq, old, decide_true, if_true,
+      · simp only [firstByPrefix, prefixDuplicate_eq, old, decide_true, ite_true,
           firstOccurrences]
         rw [ih]
         apply firstOccurrences_seen_ext
@@ -250,7 +250,7 @@ theorem firstByPrefix_correspondence (input traversed : List (Entry Key Payload)
           · exact equal.symm ▸ old
         · exact Or.inl
       · simp only [firstByPrefix, prefixDuplicate_eq, old, decide_false, Bool.false_eq_true,
-          if_false, firstOccurrences]
+          ite_false, firstOccurrences]
         rw [ih, List.map_append, List.map_singleton]
 
 /-- Removing disabled keys retains the whole payload of each live entry.
@@ -413,11 +413,11 @@ theorem mem_firstOccurrences_keys (input : List (Entry Key Payload))
   have selected := scan_none_iff (firstOccurrences seen input) key
   rw [scan_firstOccurrences] at selected
   by_cases old : key ∈ seen
-  · rw [if_pos old] at selected
+  · rw [ite_eq_left old] at selected
     have missing := selected.mp rfl
     exact ⟨fun present => False.elim (missing present),
       fun present => False.elim (present.2 old)⟩
-  · simp only [if_neg old] at selected
+  · simp only [ite_eq_right old] at selected
     exact ⟨fun present => ⟨by
       by_contra absent
       exact (selected.mp ((scan_none_iff input key).mpr absent)) present, old⟩,
@@ -558,9 +558,9 @@ theorem firstOccurrences_map {Key NextKey Payload NextPayload : Type*}
         · intro present
           exact List.mem_map.mpr ⟨entry.1, present, rfl⟩
       by_cases old : entry.1 ∈ seen
-      · simp only [List.map_cons, firstOccurrences, mapped, old, if_true]
+      · simp only [List.map_cons, firstOccurrences, mapped, old, ite_true]
         exact ih seen
-      · simp only [List.map_cons, firstOccurrences, mapped, old, if_false]
+      · simp only [List.map_cons, firstOccurrences, mapped, old, ite_false]
         simpa only [List.map_append, List.map_singleton] using
           congrArg (List.cons (keys entry.1, payloads entry.2)) (ih (seen ++ [entry.1]))
 

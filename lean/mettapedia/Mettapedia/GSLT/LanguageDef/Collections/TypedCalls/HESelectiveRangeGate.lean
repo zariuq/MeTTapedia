@@ -186,14 +186,14 @@ theorem prepare_applicable_prefix {space : Space} {lookup : TypeLookup}
   simp only [List.flatMap_cons, List.flatMap_nil, List.append_nil, answers] at loop
   rw [checkIfFunctionTypeIsApplicable]
   simp only [getFunctionArgTypes_arrowType, getFunctionRetType_arrowType, lengths,
-    bne_self_eq_false, Bool.false_eq_true, if_false, loop, List.isEmpty_cons, if_false]
+    bne_self_eq_false, Bool.false_eq_true, ite_false, loop, List.isEmpty_cons, ite_false]
   change ∃ later, (if ((middle :: tail).foldl
       (returnAdvance expected range (.expression (operator :: args)) fuel) (_, [])).2.isEmpty
     then _ else Sum.inr ((middle :: tail).foldl
       (returnAdvance expected range (.expression (operator :: args)) fuel) (_, [])).2) = _
   rw [return_fold]
   simp only [List.nil_append, List.flatMap_cons, firstReturn, List.cons_append,
-    List.isEmpty_cons, Bool.false_eq_true, if_false]
+    List.isEmpty_cons, Bool.false_eq_true, ite_false]
   exact ⟨_, rfl⟩
 
 theorem prepare_select {space : Space} {lookup : TypeLookup}

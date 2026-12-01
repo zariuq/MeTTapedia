@@ -63,7 +63,7 @@ theorem replay_append (tick : State → State) (view : State → View)
   | nil => simp [replay]
   | cons point rest ih =>
       by_cases same : view (tick^[point.steps] source) = point.expected
-      · simp only [List.cons_append, replay, if_pos same, ih]
+      · simp only [List.cons_append, replay, ite_eq_left same, ih]
         cases (replay tick view (tick^[point.steps] source) rest).2 <;>
           simp [Nat.add_assoc]
       · simp [replay, same]
@@ -94,7 +94,7 @@ theorem replay_result (tick : State → State) (view : State → View)
   | cons point rest ih =>
       by_cases same : view (tick^[point.steps] source) = point.expected
       · have later : (replay tick view (tick^[point.steps] source) rest).2 = some target := by
-          simpa only [replay, if_pos same] using accepted
+          simpa only [replay, ite_eq_left same] using accepted
         obtain ⟨endpoint, calls⟩ := ih (tick^[point.steps] source) target later
         constructor
         · rw [endpoint, fuel, Nat.add_comm point.steps, Function.iterate_add_apply]

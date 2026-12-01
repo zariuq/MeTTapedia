@@ -87,7 +87,7 @@ theorem matches_iff (index : Index) (row : Row (locals index) captures Γ sort)
     have selected : (fun name => images' ⟨index, name⟩) = Assignment.compose extra.assignment images := by
       funext name
       dsimp only [images', Assignment.compose]
-      exact if_pos rfl
+      exact ite_eq_left rfl
     have square : Assignment.compose
         (instanceAssignment (family Variables locals) images'
           (Assignment.compose extra.assignment extension.assignment) candidate)

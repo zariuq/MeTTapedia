@@ -334,15 +334,15 @@ theorem bodyResults_of_eager (construct : Item → Value → Value)
           simp [bodyResults, ih _ answer]
   | ifZero yes no yesIH noIH =>
       by_cases zero : parameter = 0
-      · rw [eager, if_pos zero] at done
+      · rw [eager, ite_eq_left zero] at done
         simpa [bodyResults, zero] using yesIH result done
-      · rw [eager, if_neg zero] at done
+      · rw [eager, ite_eq_right zero] at done
         simpa [bodyResults, zero] using noIH result done
   | ifEmpty yes no yesIH noIH =>
       by_cases empty : items = []
-      · rw [eager, if_pos empty] at done
+      · rw [eager, ite_eq_left empty] at done
         simpa [bodyResults, empty] using yesIH result done
-      · rw [eager, if_neg empty] at done
+      · rw [eager, ite_eq_right empty] at done
         simpa [bodyResults, empty] using noIH result done
   | callTail =>
       cases items with
@@ -705,12 +705,12 @@ theorem optionalBody_occurrences (construct : Item → Value → Value)
         simp [optionalBody, bodyResults, ←ih, done]
   | ifZero yes no yesIH noIH =>
       by_cases zero : parameter = 0
-      · rw [optionalBody, if_pos zero, bodyResults, if_pos zero]; exact yesIH
-      · rw [optionalBody, if_neg zero, bodyResults, if_neg zero]; exact noIH
+      · rw [optionalBody, ite_eq_left zero, bodyResults, ite_eq_left zero]; exact yesIH
+      · rw [optionalBody, ite_eq_right zero, bodyResults, ite_eq_right zero]; exact noIH
   | ifEmpty yes no yesIH noIH =>
       by_cases empty : items = []
-      · rw [optionalBody, if_pos empty, bodyResults, if_pos empty]; exact yesIH
-      · rw [optionalBody, if_neg empty, bodyResults, if_neg empty]; exact noIH
+      · rw [optionalBody, ite_eq_left empty, bodyResults, ite_eq_left empty]; exact yesIH
+      · rw [optionalBody, ite_eq_right empty, bodyResults, ite_eq_right empty]; exact noIH
   | callTail => cases items <;> rfl
   | callPredecessor => cases items <;> cases parameter <;> rfl
   | unsupported => rfl

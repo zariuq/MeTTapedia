@@ -74,7 +74,7 @@ theorem starPerturb_star (W : Sym2 (V × Fin 3) → ℂ) {u v : V} (hvu : v ≠ 
     · exact hwv h2
     · exact hvu h1.symm
   unfold starPerturb
-  rw [if_neg hne]
+  rw [ite_eq_right hne]
   simp [hwu]
 
 omit [Fintype V] in
@@ -88,7 +88,7 @@ theorem starPerturb_off (W : Sym2 (V × Fin 3) → ℂ) (u v : V) (A : V → Fin
     · exact hxu h1
     · exact hyu h2
   unfold starPerturb
-  rw [if_neg hne]
+  rw [ite_eq_right hne]
   simp [hxu, hyu]
 
 omit [Fintype V] in
@@ -100,7 +100,7 @@ theorem starPerturb_loop (W : Sym2 (V × Fin 3) → ℂ) {u v : V} (hvu : v ≠ 
     intro h
     rcases Sym2.eq_iff.mp h with ⟨-, h2⟩ | ⟨h2, -⟩ <;> exact hvu h2.symm
   unfold starPerturb
-  rw [if_neg hne]
+  rw [ite_eq_right hne]
   simp
 
 /-! ### Blockwise irredundance
@@ -226,7 +226,7 @@ theorem star_scalar_independent (W : Sym2 (V × Fin 3) → ℂ) (hmin : isSuppor
   by_contra hne
   refine blockwise_star_irredundant W hmin hv
     (fun w a b => if w ∈ liveNbrs W u ∧ w ≠ v then -(μ v)⁻¹ * (μ w * W s((u, a), (w, b))) else 0)
-    (fun w hw a b => if_neg (fun hc => hw hc.1)) (fun a b => by simp) (fun c => ?_)
+    (fun w hw a b => ite_eq_right (fun hc => hw hc.1)) (fun a b => by simp) (fun c => ?_)
   have hsplit := hrel c
   rw [← Finset.add_sum_erase _ _ hv] at hsplit
   have hterm : ∀ w ∈ (liveNbrs W u).erase v,
@@ -238,7 +238,7 @@ theorem star_scalar_independent (W : Sym2 (V × Fin 3) → ℂ) (hmin : isSuppor
     have h1 : w ∈ liveNbrs W u := Finset.mem_of_mem_erase hw
     have h2 : w ≠ v := (Finset.mem_erase.mp hw).1
     simp only [blockTerm, starTerm]
-    rw [if_pos (⟨h1, h2⟩ : w ∈ liveNbrs W u ∧ w ≠ v)]
+    rw [ite_eq_left (⟨h1, h2⟩ : w ∈ liveNbrs W u ∧ w ≠ v)]
     ring
   have hsum : ∑ w ∈ (liveNbrs W u).erase v, μ w * starTerm W u w c
       = -(μ v * starTerm W u v c) := by linear_combination hsplit
@@ -3367,7 +3367,7 @@ theorem live_pair_annihilates_complement (W : Sym2 (V × Fin 3) → ℂ)
   set c : V → Fin 3 := fun z => if z ∈ ({u, v} : Finset V) then a else k with hc
   have hcu : c u = a := by simp [hc]
   have hcv : c v = a := by simp [hc]
-  have hcz : c z₀ = k := by simp only [hc]; exact if_neg hz₀
+  have hcz : c z₀ = k := by simp only [hc]; exact ite_eq_right hz₀
   have hnc : ¬ Amplitude.Monochromatic c := by
     rintro ⟨m, hm⟩
     exact hak (by rw [← hcu, hm u, ← hm z₀, hcz])

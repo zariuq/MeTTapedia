@@ -769,17 +769,17 @@ def unfold (c : Const σ) (t : ClosedTerm Const σ) {τ : Ty Base} (d : Const τ
 theorem unfold_unfolds (c : Const σ) (t : ClosedTerm Const σ) : Unfolds c t (unfold c t) where
   self := by
     show (if same : σ = σ then same ▸ unfoldAt c t (same ▸ c) else .const c) = t
-    rw [dif_pos rfl]
-    exact if_pos rfl
+    rw [dite_eq_left rfl]
+    exact ite_eq_left rfl
   other := by
     intro τ d avoids
     cases avoids with
     | const_diff_type hne =>
         show (if same : τ = σ then same ▸ unfoldAt c t (same ▸ d) else .const d) = .const d
-        rw [dif_neg (Ne.symm hne)]
+        rw [dite_eq_right (Ne.symm hne)]
     | const_same_ne _ hne =>
-        rw [unfold, dif_pos rfl]
-        exact if_neg hne
+        rw [unfold, dite_eq_left rfl]
+        exact ite_eq_right hne
   dichotomy := by
     intro τ d
     match decEq σ τ with

@@ -228,7 +228,7 @@ theorem string_handle_table_wrong :
   constructor
   · unfold read record
     rw [show [text "other", zero].map (cKey state) = [text "mork-space", zero].map (cKey state) from rfl]
-    simp only [lookup, if_pos, Option.getD_some, string_handle_answers.1]
+    simp only [lookup, ite_eq_left, Option.getD_some, string_handle_answers.1]
   · rw [string_handle_answers.2]
     decide
 

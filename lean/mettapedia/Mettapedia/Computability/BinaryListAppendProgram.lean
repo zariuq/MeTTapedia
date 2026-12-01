@@ -295,7 +295,7 @@ theorem initial_eq (word : List (Option Alphabet)) : initial word=initList targe
   · subst key
     simp [show inputKey=target.k₀ from rfl]
   · have different : key≠target.k₀ := same
-    simp only [dif_neg same,dif_neg different]
+    simp only [dite_eq_right same,dite_eq_right different]
 
 private def joinedKeys {Left Right : Type} (left : List Left) (right : List Right) :
     List (Option (Left ⊕ Right)) := none::(left.map (some ∘ Sum.inl)++right.map (some ∘ Sum.inr))
@@ -491,7 +491,7 @@ theorem completed_scratch (codec : Mettapedia.OSLF.Binding.WireCodec.Codec α) (
   rw [(completed_exact codec earlier later period fuel completed).1]
   intro key different
   have other : key≠target.k₁ := different
-  simp only [haltList,dif_neg other]
+  simp only [haltList,dite_eq_right other]
 
 theorem completed_decodes (codec : Mettapedia.OSLF.Binding.WireCodec.Codec α) (earlier later : List α)
     (period fuel : Nat) {count : Nat} {after : target.Cfg}

@@ -279,7 +279,7 @@ theorem integratedStep_relabel {Synapse Neuron : Type*}
       simp only [relabelCoreAction, integratedStep, relabelCore_receipt]
       by_cases hnone : state.receipts receiptSlot = none
       · simp [hnone]
-      · simp_all only [ite_not, if_false, Option.map_some]
+      · simp_all only [ite_not, ite_false, Option.map_some]
         rw [relabelCore_consumeReceipt]
 
 /-! ## Equivariance of steps and runs -/
@@ -338,7 +338,7 @@ theorem causalIntegratedStep_relabel {Synapse Neuron : Type*}
       simp only [relabelAction, causalIntegratedStep, relabelState_signal]
       by_cases hnone : state.signals signalSlot = none
       · simp [hnone]
-      · simp_all only [ite_not, if_false, Option.map_some]
+      · simp_all only [ite_not, ite_false, Option.map_some]
         rw [relabelState_consumeSignal]
 
 /-- The labelled step relation is equivariant. -/

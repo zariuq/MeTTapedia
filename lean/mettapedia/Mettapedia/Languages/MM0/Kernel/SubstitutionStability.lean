@@ -967,7 +967,7 @@ theorem substituteOne_identity {context remaining : Context} {value : Preterm} {
 
 theorem variableImage_identity {context : Context} {index : Nat} (inRange : index < context.length) :
     variableImage (identityList context) index = index :=
-  variableImage_eq (by rw [identityList_getElem?, if_pos inRange])
+  variableImage_eq (by rw [identityList_getElem?, ite_eq_left inRange])
 
 theorem images_identity {context : Context} {arguments : List Preterm} {sorts images : List Nat}
     (fresh : Definition.FreshDummies context arguments sorts images) :

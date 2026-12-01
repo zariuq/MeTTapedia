@@ -90,7 +90,7 @@ theorem receiptFor_causal (model : QueryFirstModel) (space : model.Space)
       receiptFor model space revisionTerm subject result =
         encodeReceipt revisionTerm cause := by
   unfold receiptFor
-  rw [dif_pos member]
+  rw [dite_eq_left member]
   exact ⟨(exists_cause_of_mem_evaluateOne model space subject result member).some,
     rfl⟩
 

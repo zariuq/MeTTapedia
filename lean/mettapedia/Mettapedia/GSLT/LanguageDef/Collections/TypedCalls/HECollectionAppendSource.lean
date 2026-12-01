@@ -125,7 +125,7 @@ theorem singleton_priority (row : Result) :
   cases clean : isErrorAtom row.1.erase with
   | true => exact .allErrors (by simpa only [List.mem_singleton] using fun item (same : item = row) => same ▸ clean)
   | false =>
-      simpa only [List.filter_cons, clean, Bool.not_false, List.filter_nil, if_true] using
+      simpa only [List.filter_cons, clean, Bool.not_false, List.filter_nil, ite_true] using
         (SuccessPriorityRel.successes (isError := fun result : Result => isErrorAtom result.1.erase)
           (raw := [row]) ⟨row, by simp, clean⟩)
 

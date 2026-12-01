@@ -52,7 +52,7 @@ theorem lift_lift_same (term : Term) :
       by_cases below : index < cutoff
       · simp [lift, below]
       · have notBelow : ¬ index + second < cutoff := by omega
-        simp only [lift, below, notBelow, if_false]
+        simp only [lift, below, notBelow, ite_false]
         congr 1
         omega
   | srt sort => intro first second cutoff; rfl
@@ -80,7 +80,7 @@ theorem lift_lift (term : Term) :
           simp [lift, belowLow, belowHigh, belowShifted]
         · have notLow : ¬ index + inner < low := by omega
           have notShifted : ¬ index + outer < high + outer := by omega
-          simp only [lift, belowLow, belowHigh, notLow, notShifted, if_false]
+          simp only [lift, belowLow, belowHigh, notLow, notShifted, ite_false]
           congr 1
           omega
   | srt sort => intro outer inner low high _; rfl
@@ -118,7 +118,7 @@ theorem lift_subst (term : Term) :
           have notSame : index + amount ≠ target + amount := by omega
           have aboveShifted : target + amount < index + amount := by omega
           simp only [lift, subst, same, above, notBelow, notBelowPred, notSame, aboveShifted,
-            if_true, if_false]
+            ite_true, ite_false]
           congr 1
           omega
         · by_cases below : index < cutoff
@@ -239,7 +239,7 @@ theorem subst_instantiate (assignment : Nat → Term) (pattern : Term) :
       · have notSame : index ≠ target + depth := by omega
         have notAbove : ¬ target + depth < index := by omega
         simp [instantiate, subst, below, notSame, notAbove]
-      · simp only [instantiate, below, if_false]
+      · simp only [instantiate, below, ite_false]
         exact (lift_subst (assignment (index - depth)) depth 0 target replacement
           (Nat.zero_le _)).symm
   | srt sort => intro depth target replacement; rfl

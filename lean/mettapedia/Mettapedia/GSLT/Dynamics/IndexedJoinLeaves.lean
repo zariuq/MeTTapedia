@@ -129,7 +129,7 @@ theorem full_schedule_never_scans_source_at_leaf {values : Finset Value} (domain
   intro after member
   have total := leaves_total domain stored outside (List.finRange n) before
     (fun name => Or.inl (List.mem_finRange name)) after member
-  exact if_pos total
+  exact ite_eq_left total
 
 def annotation {K : Type} [CommSemiring K] (stored : List (StoredFactor n Value Id))
     (tag : Id → K) (outside : Value) (environment : Environment n Value) : K :=

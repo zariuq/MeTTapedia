@@ -142,16 +142,16 @@ theorem batOnlyFlyingConcept_widthComplementITV_exact_zero_readout :
     exact hUpper hGap.1
   exact ⟨by
       rw [conceptFormationWidthComplementITV_lower]
-      exact if_neg hLower,
+      exact ite_eq_right hLower,
     by
       rw [conceptFormationWidthComplementITV_upper]
-      exact if_neg hUpper,
+      exact ite_eq_right hUpper,
     by
       rw [conceptFormationWidthComplementITV_width]
-      exact if_neg hNoGap,
+      exact ite_eq_right hNoGap,
     by
       rw [conceptFormationWidthComplementITV_credibility]
-      exact if_neg hNoGap,
+      exact ite_eq_right hNoGap,
     by
       rw [conceptFormationWidthComplementITV_strength]
       simp [hLower, hUpper]⟩
@@ -180,16 +180,16 @@ theorem batOnlyFlyingConcept_typedWidthComplementITV_exact_zero_readout :
     exact hUpper hGap.1
   exact ⟨by
       rw [conceptFormationTypedWidthComplementITV_lower]
-      exact if_neg hLower,
+      exact ite_eq_right hLower,
     by
       rw [conceptFormationTypedWidthComplementITV_upper]
-      exact if_neg hUpper,
+      exact ite_eq_right hUpper,
     by
       rw [conceptFormationTypedWidthComplementITV_width]
-      exact if_neg hNoGap,
+      exact ite_eq_right hNoGap,
     by
       rw [conceptFormationTypedWidthComplementITV_credibility]
-      exact if_neg hNoGap,
+      exact ite_eq_right hNoGap,
     by
       rw [conceptFormationTypedWidthComplementITV_midpoint]
       simp [hLower, hUpper]⟩

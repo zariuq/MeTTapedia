@@ -232,9 +232,9 @@ theorem selectWaveDemandAux_correspondence (available : Multiset R) :
   | entry :: rest, reserved => by
       simp only [selectWaveDemandAux, waveDemand_reserve, waveDemand_fits_iff]
       by_cases admitted : S.StepEnables available (reserved ++ [entry])
-      · rw [if_pos admitted, selectWaveDemandAux_correspondence available rest (reserved ++ [entry])]
+      · rw [ite_eq_left admitted, selectWaveDemandAux_correspondence available rest (reserved ++ [entry])]
         simp [selectWaveAux, admitted, List.append_assoc]
-      · rw [if_neg admitted, selectWaveDemandAux_correspondence available rest reserved]
+      · rw [ite_eq_right admitted, selectWaveDemandAux_correspondence available rest reserved]
         simp [selectWaveAux, admitted]
 
 theorem selectWaveDemand_correspondence (available : Multiset R)
@@ -329,10 +329,10 @@ theorem selectWaveAux_maximal (M : Multiset R) :
   | head :: rest, reserved, entry, member => by
       simp only [selectWaveAux] at member ⊢
       by_cases admitted : S.StepEnables M (reserved ++ [head])
-      · simp only [if_pos admitted] at member ⊢
+      · simp only [ite_eq_left admitted] at member ⊢
         simpa [List.append_assoc] using
           selectWaveAux_maximal M rest (reserved ++ [head]) entry member
-      · simp only [if_neg admitted] at member ⊢
+      · simp only [ite_eq_right admitted] at member ⊢
         rcases List.mem_cons.mp member with rfl | later
         · intro enabled
           apply admitted

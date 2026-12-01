@@ -64,7 +64,7 @@ theorem instances_pack_iff {Next : Type} (next : Next → MetaArity S) (index : 
     have imageEq : (fun name => images' ⟨index, name⟩) = Assignment.compose added.assignment images := by
       funext name
       dsimp only [images', Assignment.compose]
-      exact if_pos rfl
+      exact ite_eq_left rfl
     rw [imageEq]
     exact (Assignment.instantiate_compose added.assignment images value).trans
       (mapped.trans (by

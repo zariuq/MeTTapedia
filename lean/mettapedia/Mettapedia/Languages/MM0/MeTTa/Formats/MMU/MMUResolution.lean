@@ -556,7 +556,7 @@ theorem publicCeiling_fresh (space : Namespace) (slots : List PublicSlot)
   | cons first rest ih =>
       rcases List.mem_cons.mp present with same | member
       · subst first
-        simp only [publicCeiling, sameNamespace, if_pos]
+        simp only [publicCeiling, sameNamespace, ite_eq_left]
         exact Nat.lt_of_lt_of_le (by omega) (Nat.le_max_left _ _)
       · have earlier := ih member
         unfold publicCeiling
@@ -689,7 +689,7 @@ private theorem lookup_body_returns (state : State) (entries : List Binding) (ke
             (by decide) (by decide) _ (by decide)
           simp [bound, outer, lookupEnvironment, applySubst, Subst.lookup, beq_eq_decide]
         · by_cases same : first.key = key
-          · simp only [same, decide_true, boolean, lookup, if_pos] at ⊢
+          · simp only [same, decide_true, boolean, lookup, ite_eq_left] at ⊢
             simpa [bound, applySubst, Subst.lookup, optionValue] using
               unary_constructor_returns program bound state "Some" "value" (by decide) (by decide)
           · simp only [same, decide_false, boolean, lookup] at ⊢

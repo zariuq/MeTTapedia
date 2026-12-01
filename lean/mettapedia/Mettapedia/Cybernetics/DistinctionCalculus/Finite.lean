@@ -50,7 +50,7 @@ theorem admit_similarity [Fintype V] {matrix : V → V → ℚ} {observer : Tole
     admit a.similarity = some a := by
   have valid : ValidSimilarity a.similarity :=
     ⟨a.nonnegative, a.bounded, a.reflexive, a.symmetric⟩
-  simp only [admit, dif_pos valid]
+  simp only [admit, dite_eq_left valid]
 
 instance [Fintype V] (a : Tolerance V) : Decidable a.Metric := by
   unfold Tolerance.Metric

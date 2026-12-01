@@ -183,9 +183,9 @@ theorem subsingleton_of_surjective [DecidableEq Value] {run : Code → Code → 
   have free : ∀ value : Value, (if value = first then second else first) ≠ value := by
     intro value
     by_cases isFirst : value = first
-    · rw [if_pos isFirst, isFirst]
+    · rw [ite_eq_left isFirst, isFirst]
       exact fun same => different same.symm
-    · rw [if_neg isFirst]
+    · rw [ite_eq_right isFirst]
       exact fun same => isFirst same.symm
   exact not_surjective_of_fixedPointFree free run surjective
 
@@ -213,11 +213,11 @@ theorem swap_fixedPointFree (R : Value → Value → Prop) {P : Value → Prop}
   have same := invariant related
   cases decided : decide value with
   | false =>
-      rw [swap, decided, cond_false] at same
+      rw [swap, decided, Bool.cond_false] at same
       exact (by simpa using decided : ¬ decide value = true)
         ((correct value).mpr (same.mpr yesHolds))
   | true =>
-      rw [swap, decided, cond_true] at same
+      rw [swap, decided, Bool.cond_true] at same
       exact noFails (same.mp ((correct value).mp decided))
 
 /-- **Abstract Rice theorem.**  If an `R`-invariant property holds at `yes` and

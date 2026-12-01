@@ -236,7 +236,7 @@ theorem obsEq_is_stepBisimulation
         apply hq'Φ
         simp only [formulas, List.mem_map]
         exact ⟨q', Multiset.mem_toList.mpr (Finset.mem_val.mpr hmem),
-          dif_pos hmem⟩
+          dite_eq_left hmem⟩
       exact hfail this
     -- But p satisfies ◇Φ (witnessed by p')
     have hpΦ : sem R I (.dia Φ) p := ⟨p', hpp', hp'Φ⟩
@@ -286,7 +286,7 @@ theorem obsEq_is_stepBisimulation
         apply hp'Φ
         simp only [formulas, List.mem_map]
         exact ⟨p', Multiset.mem_toList.mpr (Finset.mem_val.mpr hmem),
-          dif_pos hmem⟩
+          dite_eq_left hmem⟩
       exact hfail this
     have hqΦ : sem R I (.dia Φ) q := ⟨q', hqq', hq'Φ⟩
     have hΦfree : OSLFFormula.modalOnly Φ = true := by

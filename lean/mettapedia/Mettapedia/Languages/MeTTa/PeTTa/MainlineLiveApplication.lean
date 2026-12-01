@@ -66,7 +66,7 @@ def publish (runtime : Runtime World Fault Effect) (packPartial : Carrier → Ty
       (caught (isRaise runtime.languageRaise) (runtime.predicate reached.world (reached.live ++ actuals) name actuals)).map
         fun answer => ⟨answer.value, answer.world, Subst.comp answer.bindings reached.bindings, none⟩
   | .closure name actuals => .answer ⟨packPartial ⟨named name, actuals⟩, reached.world, reached.bindings, none⟩ .done
-  | .excess name allowed given => .fault (.overapplication (named name) allowed given)
+  | .excess name allowed «given» => .fault (.overapplication (named name) allowed «given»)
   | .data head actuals => .answer ⟨row (head :: actuals), reached.world, reached.bindings, none⟩ .done
 
 abbrev OperandTrace (World Fault Effect : Type) := Trace (Reached World) (Exit World Fault) Effect

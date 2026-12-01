@@ -206,12 +206,12 @@ theorem natImpReading_imp : natImpReading.const impN =
     projT (cinterp objectChurchReading impDecl Env.nil)
       (Ideal.lam fun _ => Ideal.lam fun _ => natI) := by
   show (if impN = impN then _ else objectChurchReading.const impN) = _
-  exact if_pos rfl
+  exact ite_eq_left rfl
 
 /-- The reading reads every constant other than implication as the object reading does. -/
 theorem natImpReading_const_ne {c : DeclName} (h : c ≠ impN) :
     natImpReading.const c = objectChurchReading.const c :=
-  if_neg h
+  ite_eq_right h
 
 /-- The reading interprets the declared type of implication as the object reading does. -/
 theorem natImpReading_cinterp_impDecl {ρ : Env 0} :

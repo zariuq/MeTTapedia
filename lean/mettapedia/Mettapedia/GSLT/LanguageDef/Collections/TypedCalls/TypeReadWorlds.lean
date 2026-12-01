@@ -1,3 +1,4 @@
+import Batteries.Tactic.OpenPrivate
 import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeCacheFreshReads
 import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.OpenFrameEffects
 

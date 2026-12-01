@@ -1408,7 +1408,7 @@ theorem exists_witnessInstanceLimitUsing_of_stageFair
     rw [hEnum]
     exact hExRaw
   rw [witnessInstanceChainUsing]
-  simp only [hExRawEnum, if_true, List.mem_cons]
+  simp only [hExRawEnum, ite_true, List.mem_cons]
   left
   rw [hEnum]
 

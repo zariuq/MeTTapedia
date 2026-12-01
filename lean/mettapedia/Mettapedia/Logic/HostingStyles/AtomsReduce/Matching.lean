@@ -140,7 +140,7 @@ theorem assignmentAt_eq {depth : Nat} {bindings : Bindings} {index : Nat} {term 
   have known : ∃ other, applyBindings bindings (.fvar (metaName index)) = atomAt depth other :=
     ⟨term, bound⟩
   unfold assignmentAt
-  rw [dif_pos known]
+  rw [dite_eq_left known]
   exact atomAt_injective depth ((Classical.choose_spec known).symm.trans bound)
 
 /-- **What an instance of a side is the atom of**: if an instance of a side
@@ -208,8 +208,8 @@ theorem applyBindings_sideBindingsAt (depth : Nat) (assignment : Nat → LF.Term
       intro index member
       rw [sideBindingsAt, List.map_cons, applyBindings_fvar_cons]
       by_cases same : metaName head = metaName index
-      · rw [if_pos same, metaName_injective same]
-      · rw [if_neg same]
+      · rw [ite_eq_left same, metaName_injective same]
+      · rw [ite_eq_right same]
         exact ih ((List.mem_cons.mp member).resolve_left fun equal => same (by rw [equal]))
 
 /-! ## The space of a list of rules -/

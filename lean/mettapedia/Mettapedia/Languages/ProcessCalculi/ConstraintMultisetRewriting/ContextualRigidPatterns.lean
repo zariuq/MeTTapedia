@@ -69,10 +69,10 @@ theorem terms_patterns [∀ sort, DecidableEq (S.Op sort)] :
       exact ⟨first, second⟩
   | _, _, .var first, .var second, _, _, result, computed => by
       by_cases same : first = second
-      · have empty : [] = result := by simpa only [terms, if_pos same, Option.some.injEq] using computed
+      · have empty : [] = result := by simpa only [terms, ite_eq_left same, Option.some.injEq] using computed
         subst result
         exact fun _ member => False.elim (List.not_mem_nil member)
-      · simp only [terms, if_neg same, reduceCtorEq] at computed
+      · simp only [terms, ite_eq_right same, reduceCtorEq] at computed
   | _, _, .var _, .op (.inl _) _, _, _, _, computed => by simp only [terms, reduceCtorEq] at computed
   | _, _, .op (.inl _) _, .var _, _, _, _, computed => by simp only [terms, reduceCtorEq] at computed
   | _, _, .op (.inl first) left, .op (.inl second) right, leftPattern, rightPattern, _, computed => by
@@ -84,7 +84,7 @@ theorem terms_patterns [∀ sort, DecidableEq (S.Op sort)] :
             (check_complete (S := S) (declaration := source) _ leftPattern))
           (checkArgs_sound (S := S) (declaration := source) right
             (check_complete (S := S) (declaration := source) _ rightPattern)) computed
-      · simp only [terms, dif_neg same, reduceCtorEq] at computed
+      · simp only [terms, dite_eq_right same, reduceCtorEq] at computed
 termination_by Γ sort left _right => 2 * termSize left
 decreasing_by all_goals simp_all only [termSize]; omega
 
@@ -125,8 +125,8 @@ theorem equation_patterns [DecidableEq S.Srt] [∀ sort, DecidableEq (S.Op sort)
     by_cases sorts : sort = output
     · subst output
       exact terms_patterns left right first second (by simpa only [equation, dite_true] using computed)
-    · simp only [equation, dif_neg sorts, dite_true, reduceCtorEq] at computed
-  · simp only [equation, dif_neg contexts, reduceCtorEq] at computed
+    · simp only [equation, dite_eq_right sorts, dite_true, reduceCtorEq] at computed
+  · simp only [equation, dite_eq_right contexts, reduceCtorEq] at computed
 
 theorem normalization_patterns [DecidableEq S.Srt] [∀ sort, DecidableEq (S.Op sort)] :
     ∀ (problem : Problem source), ProblemPattern problem →

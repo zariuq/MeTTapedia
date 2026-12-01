@@ -393,12 +393,12 @@ def memberByIndex {Γ : Ctx Unit} {Δ : List (Term Symbol Γ .prop)} {term : Pat
 def proveTyped : ∀ (type : TypeExpr) {Γ : Ctx Unit} {Δ : List (Term Symbol Γ .prop)} (term : Pattern),
     IsHF term → SetTyped (zfOf term) type → ∀ x : Term Symbol Γ setTy, Proof Δ (describes term x) →
       Proof Δ (typedFormula type x)
-  | .base sort, _, _, _, _, typed, _, _ => Proof.cast (by simp only [typedFormula, if_pos (show sort = "Set" from typed)])
+  | .base sort, _, _, _, _, typed, _, _ => Proof.cast (by simp only [typedFormula, ite_eq_left (show sort = "Set" from typed)])
       truthIntro
   | .collection kind element, Γ, Δ, term, holds, typed, x, described => by
     obtain ⟨set, members⟩ := typed
     rw [show typedFormula (.collection kind element) x =
-      .all (.imp (member (.var .vz) (weaken x)) (typedFormula element (.var .vz))) by simp only [typedFormula, if_pos set]]
+      .all (.imp (member (.var .vz) (weaken x)) (typedFormula element (.var .vz))) by simp only [typedFormula, ite_eq_left set]]
     refine .allI (.impI ?_)
     refine oneCases (membersOf term) (describesForward (describesAsSet holds (describesUnder described setTy _))
       (Proof.newest _)) fun index => ?_
@@ -412,7 +412,7 @@ def refuteTyped : ∀ (type : TypeExpr) {Γ : Ctx Unit} {Δ : List (Term Symbol 
     ∀ (term : Pattern), IsHF term → ¬ SetTyped (zfOf term) type → ∀ x : Term Symbol Γ setTy,
       Proof Δ (describes term x) → Proof Δ (negCore (typedFormula type x))
   | .base sort, _, _, _, _, _, fails, _, _ =>
-    Proof.cast (by simp only [typedFormula, if_neg (show ¬ sort = "Set" from fails)]; rfl) (.impI (Proof.newest _))
+    Proof.cast (by simp only [typedFormula, ite_eq_right (show ¬ sort = "Set" from fails)]; rfl) (.impI (Proof.newest _))
   | .collection kind element, Γ, Δ, laws, term, holds, fails, x, described => by
     refine if set : kind = .hashSet then ?_ else ?_
     · have notAll : (membersOf term).all (decideTyped element) = false := by
@@ -429,7 +429,7 @@ def refuteTyped : ∀ (type : TypeExpr) {Γ : Ctx Unit} {Δ : List (Term Symbol 
         rw [(decideTyped_iff element (hf_members holds _ (List.get_mem _ _))).mpr typed] at chosen
         simp at chosen
       rw [show typedFormula (.collection kind element) x =
-        .all (.imp (member (.var .vz) (weaken x)) (typedFormula element (.var .vz))) by simp only [typedFormula, if_pos set]]
+        .all (.imp (member (.var .vz) (weaken x)) (typedFormula element (.var .vz))) by simp only [typedFormula, ite_eq_left set]]
       refine .impI ?_
       refine existentialElim (describedExists (laws.prepend _) ((membersOf term).get index)
         (hf_members holds _ (List.get_mem _ _))) ?_
@@ -440,7 +440,7 @@ def refuteTyped : ∀ (type : TypeExpr) {Γ : Ctx Unit} {Δ : List (Term Symbol 
           (memberByIndex holds (described.prepend _) index (fun proof => proof.prepend _) (Proof.newest _))
       exact ProofSyntaxModulo.impE (refuteTyped element ((laws.prepend _).lift setTy |>.prepend _) ((membersOf term).get index)
         (hf_members holds _ (List.get_mem _ _)) failsThere (.var .vz) (Proof.newest _)) typedThere
-    · exact Proof.cast (by simp only [typedFormula, if_neg set]; rfl) (.impI (Proof.newest _))
+    · exact Proof.cast (by simp only [typedFormula, ite_eq_right set]; rfl) (.impI (Proof.newest _))
   | .arrow _ _, _, _, _, _, _, _, _, _ => .impI (Proof.newest _)
   | .multiBinder _, _, _, _, _, _, _, _, _ => .impI (Proof.newest _)
 
@@ -449,12 +449,12 @@ its full description. -/
 def proveTypedSome : ∀ (type : TypeExpr) {Γ : Ctx Unit} {Δ : List (Term Symbol Γ .prop)} (term : Pattern),
     IsHF term → SetTyped (zfOf term) type → ∀ x : Term Symbol Γ setTy, Proof Δ (describesSome (membersOf term) x) →
       Proof Δ (typedFormula type x)
-  | .base sort, _, _, _, _, typed, _, _ => Proof.cast (by simp only [typedFormula, if_pos (show sort = "Set" from typed)])
+  | .base sort, _, _, _, _, typed, _, _ => Proof.cast (by simp only [typedFormula, ite_eq_left (show sort = "Set" from typed)])
       truthIntro
   | .collection kind element, Γ, Δ, term, holds, typed, x, described => by
     obtain ⟨set, members⟩ := typed
     rw [show typedFormula (.collection kind element) x =
-      .all (.imp (member (.var .vz) (weaken x)) (typedFormula element (.var .vz))) by simp only [typedFormula, if_pos set]]
+      .all (.imp (member (.var .vz) (weaken x)) (typedFormula element (.var .vz))) by simp only [typedFormula, ite_eq_left set]]
     refine .allI (.impI ?_)
     refine oneCases (membersOf term) (describesSome_forward (describesSomeUnder described setTy _) (Proof.newest _))
       fun index => ?_
@@ -469,7 +469,7 @@ def refuteTypedSome : ∀ (type : TypeExpr) {Γ : Ctx Unit} {Δ : List (Term Sym
     ∀ (term : Pattern), IsHF term → ¬ SetTyped (zfOf term) type → ∀ x : Term Symbol Γ setTy,
       Proof Δ (describesSome (membersOf term) x) → Proof Δ (negCore (typedFormula type x))
   | .base sort, _, _, _, _, _, fails, _, _ =>
-    Proof.cast (by simp only [typedFormula, if_neg (show ¬ sort = "Set" from fails)]; rfl) (.impI (Proof.newest _))
+    Proof.cast (by simp only [typedFormula, ite_eq_right (show ¬ sort = "Set" from fails)]; rfl) (.impI (Proof.newest _))
   | .collection kind element, Γ, Δ, laws, term, holds, fails, x, described => by
     refine if set : kind = .hashSet then ?_ else ?_
     · have notAll : (membersOf term).all (decideTyped element) = false := by
@@ -486,14 +486,14 @@ def refuteTypedSome : ∀ (type : TypeExpr) {Γ : Ctx Unit} {Δ : List (Term Sym
         rw [(decideTyped_iff element (hf_members holds _ (List.get_mem _ _))).mpr typed] at chosen
         simp at chosen
       rw [show typedFormula (.collection kind element) x =
-        .all (.imp (member (.var .vz) (weaken x)) (typedFormula element (.var .vz))) by simp only [typedFormula, if_pos set]]
+        .all (.imp (member (.var .vz) (weaken x)) (typedFormula element (.var .vz))) by simp only [typedFormula, ite_eq_left set]]
       refine .impI (someMemberHyps (Proof.prepend _ described) index ?_)
       exact ProofSyntaxModulo.impE (refuteTyped element ((((laws.prepend _).lift setTy).prepend _).prepend _ |>.prepend _)
         ((membersOf term).get index) (hf_members holds _ (List.get_mem _ _)) failsThere (.var .vz) (Proof.newest _))
         (ProofSyntaxModulo.impE (Proof.atNewest (Proof.prepend _ (Proof.prepend _ (Proof.prepend _
           ((Proof.newest (Δ := Δ) (.all (.imp (member (.var .vz) (weaken x)) (typedFormula element (.var .vz))))).lift
             (σ := setTy)))))) (Proof.prepend _ (Proof.newest _)))
-    · exact Proof.cast (by simp only [typedFormula, if_neg set]; rfl) (.impI (Proof.newest _))
+    · exact Proof.cast (by simp only [typedFormula, ite_eq_right set]; rfl) (.impI (Proof.newest _))
   | .arrow _ _, _, _, _, _, _, _, _, _ => .impI (Proof.newest _)
   | .multiBinder _, _, _, _, _, _, _, _, _ => .impI (Proof.newest _)
 
@@ -1188,13 +1188,13 @@ def upwardMono : ∀ {Δ : List (Term Symbol Γ .prop)} {n : ℕ} (formula : For
     refine if labelled : memberLabel label then ?_ else ?_
     · rw [show nativeFormula (.possibly label inner) small env = existentialInline (σ := setTy) (conjunctionFormula
         (member (.var .vz) (weaken small)) (nativeFormula inner (.var .vz) (underElement env))) by
-        simp only [nativeFormula, if_pos labelled]] at proof
+        simp only [nativeFormula, ite_eq_left labelled]] at proof
       refine existentialElim proof ?_
       rw [weaken_nativeFormula_regional (.possibly label inner) regional]
       rw [show nativeFormula (.possibly label inner) (weaken large) (fun index => weaken (env index)) =
         existentialInline (σ := setTy) (conjunctionFormula (member (.var .vz) (weaken (weaken large)))
           (nativeFormula inner (.var .vz) (underElement fun index => weaken (env index)))) by
-        simp only [nativeFormula, if_pos labelled]]
+        simp only [nativeFormula, ite_eq_left labelled]]
       let found : Term Symbol (setTy :: Γ) .prop :=
         conjunctionFormula (member (.var .vz) (weaken small)) (nativeFormula inner (.var .vz) (underElement env))
       have subHere : Proof (found :: weakenHyps Δ) (subsetFormula (weaken small) (weaken large)) :=
@@ -1202,7 +1202,7 @@ def upwardMono : ∀ {Δ : List (Term Symbol Γ .prop)} {n : ℕ} (formula : For
       refine existentialIntro (.var .vz) (Proof.cast (instantiate_possiblyBody regionalInner _ _ _).symm
         (conjunctionIntro (subsetAt subHere (.var .vz) (conjunctionLeft (Proof.newest found)))
           (conjunctionRight (Proof.newest found))))
-    · rw [show nativeFormula (.possibly label inner) small env = falsity by simp only [nativeFormula, if_neg labelled]]
+    · rw [show nativeFormula (.possibly label inner) small env = falsity by simp only [nativeFormula, ite_eq_right labelled]]
         at proof
       exact Proof.absurd proof
   | _, _, .bot, shape, _, _, _, _, _, _ | _, _, .var _, shape, _, _, _, _, _, _ | _, _, .is _, shape, _, _, _, _, _, _
@@ -1577,7 +1577,7 @@ def proveNative (region : Region) (parts : PartsClosed region.sets) (classical :
     rw [show nativeFormula (.possibly label inner) (weaken x) (fun index => weaken (env index)) =
       existentialInline (σ := setTy) (conjunctionFormula (member (.var .vz) (weaken (weaken x)))
         (nativeFormula inner (.var .vz) (underElement fun index => weaken (env index)))) by
-      simp only [nativeFormula, if_pos labelled]]
+      simp only [nativeFormula, ite_eq_left labelled]]
     refine existentialIntro (.var .vz) (Proof.cast (instantiate_possiblyBody (Formula.regional_of_regionalWith _ modalInner) _ _ _).symm
       (conjunctionIntro (Proof.prepend _ (Proof.newest _)) ?_))
     exact proveNative region parts classical inner modalInner ((((laws.lift setTy).prepend _).prepend _).prepend _)
@@ -1591,7 +1591,7 @@ def proveNative (region : Region) (parts : PartsClosed region.sets) (classical :
       exact modal.2
     refine if labelled : memberLabel label then ?_ else ?_
     · rw [show nativeFormula (.necessarily label inner) x env = .all (σ := setTy) (.imp (member (.var .vz) (weaken x))
-        (nativeFormula inner (.var .vz) (underElement env))) by simp only [nativeFormula, if_pos labelled]]
+        (nativeFormula inner (.var .vz) (underElement env))) by simp only [nativeFormula, ite_eq_left labelled]]
       refine .allI (.impI ?_)
       refine oneCases (membersOf term) (describesSome_forward (describesSomeUnder described setTy _)
         (Proof.newest _)) fun index => ?_
@@ -1601,23 +1601,23 @@ def proveNative (region : Region) (parts : PartsClosed region.sets) (classical :
         (holdsAt _ ⟨labelled, zfOf_member_index holds index⟩) (.var .vz) rfl
         (describesSomeOfTerm (((laws.lift setTy).prepend _ |>.prepend _)).toHasLaws (hf_members holds _ (List.get_mem _ _))
           (Proof.newest _))
-    · rw [show nativeFormula (.necessarily label inner) x env = truth by simp only [nativeFormula, if_neg labelled]]
+    · rw [show nativeFormula (.necessarily label inner) x env = truth by simp only [nativeFormula, ite_eq_right labelled]]
       exact truthIntro
   | _, .is name, _, _, _, _, _, _, _, _, _, term, holds, _, holdsAt, x, coreX, described => by
     rw [show nativeFormula (.is name) x _ = describesSomeOf name x by
-      simp only [nativeFormula, if_pos ((hereditary_iff _).mpr holdsAt.1)], describesSomeOf_set holdsAt.1]
+      simp only [nativeFormula, ite_eq_left ((hereditary_iff _).mpr holdsAt.1)], describesSomeOf_set holdsAt.1]
     exact describesSomeSame holds holdsAt.1 holdsAt.2 described
   | _, .isNot name, _, _, _, laws, _, _, _, _, _, term, holds, _, holdsAt, x, coreX, described => by
     refine if named : hereditary membership hfRule.category name = true then ?_ else ?_
     · rw [show nativeFormula (.isNot name) x _ = negCore (describesSomeOf name x) by
-        simp only [nativeFormula, if_pos named], describesSomeOf_set ((hereditary_iff _).mp named)]
+        simp only [nativeFormula, ite_eq_left named], describesSomeOf_set ((hereditary_iff _).mp named)]
       exact .impI (describesSomeDistinct ((laws.prepend _)).toHasLaws holds ((hereditary_iff _).mp named)
         (fun same => holdsAt ⟨(hereditary_iff _).mp named, same⟩) (described.prepend _) (Proof.newest _))
-    · rw [show nativeFormula (.isNot name) x _ = truth by simp only [nativeFormula, if_neg named]]
+    · rw [show nativeFormula (.isNot name) x _ = truth by simp only [nativeFormula, ite_eq_right named]]
       exact truthIntro
   | _, .empty kind, _, _, _, _, _, _, _, _, _, term, holds, _, holdsAt, x, coreX, described => by
     rw [show nativeFormula (.empty kind) x _ = .all (negCore (member (.var .vz) (weaken x))) by
-      simp only [nativeFormula, if_pos holdsAt.1]]
+      simp only [nativeFormula, ite_eq_left holdsAt.1]]
     refine .allI (.impI ?_)
     refine oneCases (membersOf term) (describesSome_forward (describesSomeUnder described setTy _)
       (Proof.newest _)) fun index => ?_
@@ -1625,12 +1625,12 @@ def proveNative (region : Region) (parts : PartsClosed region.sets) (classical :
   | _, .nonEmpty kind, _, _, _, laws, _, _, _, _, _, term, holds, _, holdsAt, x, coreX, described => by
     refine if set : kind = .hashSet then ?_ else ?_
     · rw [show nativeFormula (.nonEmpty kind) x _ = negCore (.all (negCore (member (.var .vz) (weaken x)))) by
-        simp only [nativeFormula, if_pos set]]
+        simp only [nativeFormula, ite_eq_left set]]
       have nonempty : zfOf term ≠ ∅ := fun isEmpty => holdsAt ⟨set, isEmpty⟩
       refine .impI (someMemberHyps (Proof.prepend _ described) (firstIndex holds nonempty) ?_)
       exact .impE (Proof.atNewest (Proof.prepend _ (Proof.prepend _ (Proof.prepend _
         ((Proof.newest _).lift (σ := setTy)))))) (Proof.prepend _ (Proof.newest _))
-    · rw [show nativeFormula (.nonEmpty kind) x _ = truth by simp only [nativeFormula, if_neg set]]
+    · rw [show nativeFormula (.nonEmpty kind) x _ = truth by simp only [nativeFormula, ite_eq_right set]]
       exact truthIntro
   | _, .typed type, _, _, _, _, _, _, _, _, _, term, holds, _, holdsAt, x, coreX, described =>
     proveTypedSome type term holds holdsAt x described
@@ -1643,11 +1643,11 @@ def proveNative (region : Region) (parts : PartsClosed region.sets) (classical :
       exact modal.2
     refine if labelled : memberLabel label then ?_ else ?_
     · rw [show nativeFormula (.atLeast count .forward label inner) x env =
-        countWith (fun {_} y env => nativeFormula inner y env) count x env by simp only [nativeFormula, if_pos labelled]]
+        countWith (fun {_} y env => nativeFormula inner y env) count x env by simp only [nativeFormula, ite_eq_left labelled]]
       have counted : countDecide (decideOn region.terms inner decision) count (membersOf term) = true := by
         have accepted := (decideOn_iff_regional region (.atLeast count .forward label inner) (Formula.regional_of_regionalWith _ modal) (Or.inr parts) agree term holds inside).mpr
           holdsAt
-        rwa [decideOn, if_pos labelled] at accepted
+        rwa [decideOn, ite_eq_left labelled] at accepted
       exact proveCount region (point := fun {_} y env => nativeFormula inner y env)
         (fun θ y env => subst_nativeFormula_regional θ inner (Formula.regional_of_regionalWith _ modalInner) y env)
         (fun {_} Δ env => PosKnowledge Δ env sets region.sets) (fun know ψ => know.prepend ψ)
@@ -1660,8 +1660,8 @@ def proveNative (region : Region) (parts : PartsClosed region.sets) (classical :
         (fun value member => region.closed _ inside _ ((mem_zfOf_iff holds).mpr ⟨value, member, rfl⟩)) counted x
         described
     · rw [show nativeFormula (.atLeast count .forward label inner) x env = if count = 0 then truth else falsity by
-        simp only [nativeFormula, if_neg labelled]]
-      rw [if_pos ((atLeast_unlabelled labelled (zfOf term) _).mp holdsAt)]
+        simp only [nativeFormula, ite_eq_right labelled]]
+      rw [ite_eq_left ((atLeast_unlabelled labelled (zfOf term) _).mp holdsAt)]
       exact truthIntro
   | _, .allButFewer count .forward label inner, modal, Γ, Δ, laws, env, sets, decision, agree, know, term, holds,
       inside, holdsAt, x, coreX, described => by
@@ -1671,12 +1671,12 @@ def proveNative (region : Region) (parts : PartsClosed region.sets) (classical :
     refine if labelled : memberLabel label then ?_ else ?_
     · rw [show nativeFormula (.allButFewer count .forward label inner) x env =
         negCore (countWith (fun {_} y env => negCore (nativeFormula inner y env)) count x env) by
-        simp only [nativeFormula, if_pos labelled]]
+        simp only [nativeFormula, ite_eq_left labelled]]
       have refused : countDecide (fun value => !decideOn region.terms inner decision value) count (membersOf term) =
           false := by
         have accepted := (decideOn_iff_regional region (.allButFewer count .forward label inner) (Formula.regional_of_regionalWith _ modal) (Or.inr parts) agree term holds
           inside).mpr holdsAt
-        rw [decideOn, if_pos labelled, Bool.not_eq_true'] at accepted
+        rw [decideOn, ite_eq_left labelled, Bool.not_eq_true'] at accepted
         exact accepted
       exact refuteCount region (point := fun {_} y env => negCore (nativeFormula inner y env))
         (fun θ y env => by rw [subst_negCore, subst_nativeFormula_regional θ inner (Formula.regional_of_regionalWith _ modalInner) y env])
@@ -1691,8 +1691,8 @@ def proveNative (region : Region) (parts : PartsClosed region.sets) (classical :
         (fun value member => region.closed _ inside _ ((mem_zfOf_iff holds).mpr ⟨value, member, rfl⟩)) refused x
         described
     · rw [show nativeFormula (.allButFewer count .forward label inner) x env = if count = 0 then falsity else truth by
-        simp only [nativeFormula, if_neg labelled]]
-      rw [if_neg fun zero => holdsAt ((atLeast_unlabelled labelled (zfOf term) _).mpr zero)]
+        simp only [nativeFormula, ite_eq_right labelled]]
+      rw [ite_eq_right fun zero => holdsAt ((atLeast_unlabelled labelled (zfOf term) _).mpr zero)]
       exact truthIntro
   | _, .single kind inner, modal, Γ, Δ, laws, env, sets, decision, agree, know, term, holds, inside, holdsAt, x, coreX,
       described => by
@@ -1722,7 +1722,7 @@ def proveNative (region : Region) (parts : PartsClosed region.sets) (classical :
     rw [show nativeFormula (.single kind inner) (weaken x) (fun index => weaken (env index)) =
       existentialInline (σ := setTy) (conjunctionFormula (member (.var .vz) (weaken (weaken x)))
         (conjunctionFormula (nativeFormula inner (.var .vz) (underElement fun index => weaken (env index)))
-          (onlyMember (weaken (weaken x)) (.var .vz)))) by simp only [nativeFormula, if_pos set]]
+          (onlyMember (weaken (weaken x)) (.var .vz)))) by simp only [nativeFormula, ite_eq_left set]]
     refine existentialIntro (.var .vz) (Proof.cast (instantiate_singleBody (Formula.regional_of_regionalWith _ modalInner) _ _ _).symm
       (conjunctionIntro (Proof.prepend _ (Proof.newest _)) (conjunctionIntro ?_ ?_)))
     · exact proveNative region parts classical inner modalInner ((((laws.lift setTy).prepend _).prepend _).prepend _)
@@ -1737,7 +1737,7 @@ def proveNative (region : Region) (parts : PartsClosed region.sets) (classical :
     refine if set : kind = .hashSet then ?_ else ?_
     · rw [show nativeFormula (.everySingle kind inner) x env = .all (σ := setTy) (.imp (member (.var .vz) (weaken x))
         (.imp (onlyMember (weaken x) (.var .vz)) (nativeFormula inner (.var .vz) (underElement env)))) by
-        simp only [nativeFormula, if_pos set]]
+        simp only [nativeFormula, ite_eq_left set]]
       refine .allI (.impI (.impI ?_))
       have describedX := (describesSomeUnder described setTy (member (.var .vz) (weaken x))).prepend
         (onlyMember (weaken x) (.var .vz))
@@ -1780,7 +1780,7 @@ def proveNative (region : Region) (parts : PartsClosed region.sets) (classical :
           (Proof.prepend _ (Proof.prepend _ (Proof.prepend _ (Proof.cast (weaken_describes _ _) index2.lift))))
           (describesAlong otherHolds (Proof.newest _) (onlyAt (Proof.prepend _ (Proof.prepend _ (Proof.prepend _
             (Proof.cast (weaken_onlyMember _ _) only2.lift)))) (.var .vz) (Proof.prepend _ (Proof.newest _)))))
-    · rw [show nativeFormula (.everySingle kind inner) x env = truth by simp only [nativeFormula, if_neg set]]
+    · rw [show nativeFormula (.everySingle kind inner) x env = truth by simp only [nativeFormula, ite_eq_right set]]
       exact truthIntro
   | _, .split kind left right, modal, Γ, Δ, laws, env, sets, decision, agree, know, term, holds, inside, holdsAt, x,
       coreX, described => by
@@ -1893,7 +1893,7 @@ def proveNative (region : Region) (parts : PartsClosed region.sets) (classical :
         exact disjunctionRight (proveNative region parts classical right modal.2 (Laws.prependAll extra laws3)
           (underElement (underElement env)) sets decision agree (PosKnowledge.prependAll extra know3) (set chosenRight)
           rightHolds rightInside holdsRight (.var .vz) rfl describedB)
-    · rw [show nativeFormula (.everySplit kind left right) x env = truth by simp only [nativeFormula, if_neg isSet]]
+    · rw [show nativeFormula (.everySplit kind left right) x env = truth by simp only [nativeFormula, ite_eq_right isSet]]
       exact truthIntro
   | _, .sometimeBefore _ _, modal, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _
   | _, .alwaysBefore _ _, modal, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _
@@ -2135,7 +2135,7 @@ def refuteNative (region : Region) (parts : PartsClosed region.sets) :
     refine if labelled : memberLabel label then ?_ else ?_
     · rw [show nativeFormula (.possibly label inner) x env = existentialInline (σ := setTy) (conjunctionFormula
         (member (.var .vz) (weaken x)) (nativeFormula inner (.var .vz) (underElement env))) by
-        simp only [nativeFormula, if_pos labelled]]
+        simp only [nativeFormula, ite_eq_left labelled]]
       refine .impI (existentialElim (Proof.newest _) ?_)
       refine oneCases (membersOf term) (describesSome_forward (describesSomeUnder (described.prepend _) setTy _)
         (conjunctionLeft (Proof.newest _))) fun index => ?_
@@ -2146,7 +2146,7 @@ def refuteNative (region : Region) (parts : PartsClosed region.sets) :
         (describesSomeOfTerm ((((laws.prepend _).lift setTy).prepend _ |>.prepend _)) (hf_members holds _ (List.get_mem _ _))
           (Proof.newest _)))
         (Proof.prepend _ (conjunctionRight (Proof.newest _)))
-    · rw [show nativeFormula (.possibly label inner) x env = falsity by simp only [nativeFormula, if_neg labelled]]
+    · rw [show nativeFormula (.possibly label inner) x env = falsity by simp only [nativeFormula, ite_eq_right labelled]]
       exact .impI (Proof.newest _)
   | _, .necessarily label inner, modal, Γ, Δ, laws, env, sets, decision, agree, refuse, term, holds, inside, fails, x,
       _, described => by
@@ -2170,7 +2170,7 @@ def refuteNative (region : Region) (parts : PartsClosed region.sets) :
         rw [(decideOn_iff_regional region inner modalInner (Or.inr parts) agree _ memberHolds memberInside).mpr holdsAt] at rejected
         simp at rejected
       rw [show nativeFormula (.necessarily label inner) x env = .all (σ := setTy) (.imp (member (.var .vz) (weaken x))
-        (nativeFormula inner (.var .vz) (underElement env))) by simp only [nativeFormula, if_pos labelled]]
+        (nativeFormula inner (.var .vz) (underElement env))) by simp only [nativeFormula, ite_eq_left labelled]]
       refine .impI (someMemberHyps (Proof.prepend _ described) index ?_)
       exact .impE (refuteNative region parts inner modalInner ((((laws.prepend _).lift setTy).prepend _).prepend _ |>.prepend _)
         (underElement env) sets decision agree ((((refuse.prepend _).lift setTy).prepend _).prepend _ |>.prepend _) _
@@ -2182,35 +2182,35 @@ def refuteNative (region : Region) (parts : PartsClosed region.sets) :
     · exact False.elim (fails fun _ step => (labelled step.1).elim)
   | _, .is name, _, _, _, laws, _, _, _, _, _, term, holds, _, fails, x, _, described => by
     refine if named : hereditary membership hfRule.category name = true then ?_ else ?_
-    · rw [show nativeFormula (.is name) x _ = describesSomeOf name x by simp only [nativeFormula, if_pos named],
+    · rw [show nativeFormula (.is name) x _ = describesSomeOf name x by simp only [nativeFormula, ite_eq_left named],
         describesSomeOf_set ((hereditary_iff _).mp named)]
       exact .impI (describesSomeDistinct ((laws.prepend _)) holds ((hereditary_iff _).mp named)
         (fun same => fails ⟨(hereditary_iff _).mp named, same⟩) (described.prepend _) (Proof.newest _))
-    · rw [show nativeFormula (.is name) x _ = falsity by simp only [nativeFormula, if_neg named]]
+    · rw [show nativeFormula (.is name) x _ = falsity by simp only [nativeFormula, ite_eq_right named]]
       exact .impI (Proof.newest _)
   | _, .isNot name, _, _, _, _, _, _, _, _, _, term, holds, _, fails, x, _, described => by
     have both : IsHF name ∧ zfOf term = zfOf name := by
       by_contra none
       exact fails none
     rw [show nativeFormula (.isNot name) x _ = negCore (describesSomeOf name x) by
-      simp only [nativeFormula, if_pos ((hereditary_iff _).mpr both.1)], describesSomeOf_set both.1]
+      simp only [nativeFormula, ite_eq_left ((hereditary_iff _).mpr both.1)], describesSomeOf_set both.1]
     exact .impI (.impE (Proof.newest _) (describesSomeSame holds both.1 both.2 (described.prepend _)))
   | _, .empty kind, _, _, _, laws, _, _, _, _, _, term, holds, _, fails, x, _, described => by
     refine if set : kind = .hashSet then ?_ else ?_
     · rw [show nativeFormula (.empty kind) x _ = .all (negCore (member (.var .vz) (weaken x))) by
-        simp only [nativeFormula, if_pos set]]
+        simp only [nativeFormula, ite_eq_left set]]
       have nonempty : zfOf term ≠ ∅ := fun isEmpty => fails ⟨set, isEmpty⟩
       refine .impI (someMemberHyps (Proof.prepend _ described) (firstIndex holds nonempty) ?_)
       exact .impE (Proof.atNewest (Proof.prepend _ (Proof.prepend _ (Proof.prepend _
         ((Proof.newest _).lift (σ := setTy)))))) (Proof.prepend _ (Proof.newest _))
-    · rw [show nativeFormula (.empty kind) x _ = falsity by simp only [nativeFormula, if_neg set]]
+    · rw [show nativeFormula (.empty kind) x _ = falsity by simp only [nativeFormula, ite_eq_right set]]
       exact .impI (Proof.newest _)
   | _, .nonEmpty kind, _, _, _, _, _, _, _, _, _, term, holds, _, fails, x, _, described => by
     have both : kind = .hashSet ∧ zfOf term = ∅ := by
       by_contra none
       exact fails none
     rw [show nativeFormula (.nonEmpty kind) x _ = negCore (.all (negCore (member (.var .vz) (weaken x)))) by
-      simp only [nativeFormula, if_pos both.1]]
+      simp only [nativeFormula, ite_eq_left both.1]]
     refine .impI (.impE (Proof.newest _) (.allI (.impI ?_)))
     refine oneCases (membersOf term) (describesSome_forward (describesSomeUnder (described.prepend _) setTy _)
       (Proof.newest _)) fun index => ?_
@@ -2229,11 +2229,11 @@ def refuteNative (region : Region) (parts : PartsClosed region.sets) :
       exact modal.2
     refine if labelled : memberLabel label then ?_ else ?_
     · rw [show nativeFormula (.atLeast count .forward label inner) x env =
-        countWith (fun {_} y env => nativeFormula inner y env) count x env by simp only [nativeFormula, if_pos labelled]]
+        countWith (fun {_} y env => nativeFormula inner y env) count x env by simp only [nativeFormula, ite_eq_left labelled]]
       have refused : countDecide (decideOn region.terms inner decision) count (membersOf term) = false := by
         have rejected := (decideOn_iff_regional region (.atLeast count .forward label inner) modal (Or.inr parts) agree term holds inside).not.mpr
           fails
-        rw [decideOn, if_pos labelled] at rejected
+        rw [decideOn, ite_eq_left labelled] at rejected
         exact Bool.eq_false_iff.mpr rejected
       exact refuteCount region (point := fun {_} y env => nativeFormula inner y env)
         (fun θ y env => subst_nativeFormula_regional θ inner modalInner y env)
@@ -2248,8 +2248,8 @@ def refuteNative (region : Region) (parts : PartsClosed region.sets) :
         (fun value member => region.closed _ inside _ ((mem_zfOf_iff holds).mpr ⟨value, member, rfl⟩)) refused x
         described
     · rw [show nativeFormula (.atLeast count .forward label inner) x env = if count = 0 then truth else falsity by
-        simp only [nativeFormula, if_neg labelled]]
-      rw [if_neg fun zero => fails ((atLeast_unlabelled labelled (zfOf term) _).mpr zero)]
+        simp only [nativeFormula, ite_eq_right labelled]]
+      rw [ite_eq_right fun zero => fails ((atLeast_unlabelled labelled (zfOf term) _).mpr zero)]
       exact .impI (Proof.newest _)
   | _, .allButFewer count .forward label inner, modal, Γ, Δ, laws, env, sets, decision, agree, refuse, term, holds,
       inside, fails, x, coreX, described => by
@@ -2259,12 +2259,12 @@ def refuteNative (region : Region) (parts : PartsClosed region.sets) :
     refine if labelled : memberLabel label then ?_ else ?_
     · rw [show nativeFormula (.allButFewer count .forward label inner) x env =
         negCore (countWith (fun {_} y env => negCore (nativeFormula inner y env)) count x env) by
-        simp only [nativeFormula, if_pos labelled]]
+        simp only [nativeFormula, ite_eq_left labelled]]
       have counted : countDecide (fun value => !decideOn region.terms inner decision value) count (membersOf term) =
           true := by
         have rejected := (decideOn_iff_regional region (.allButFewer count .forward label inner) modal (Or.inr parts) agree term holds
           inside).not.mpr fails
-        rw [decideOn, if_pos labelled, Bool.not_eq_true', Bool.eq_false_iff, not_not] at rejected
+        rw [decideOn, ite_eq_left labelled, Bool.not_eq_true', Bool.eq_false_iff, not_not] at rejected
         exact rejected
       have many := proveCount region (point := fun {_} y env => negCore (nativeFormula inner y env))
         (fun θ y env => by rw [subst_negCore, subst_nativeFormula_regional θ inner modalInner y env])
@@ -2280,8 +2280,8 @@ def refuteNative (region : Region) (parts : PartsClosed region.sets) :
         described
       exact .impI (.impE (Proof.newest _) (Proof.prepend _ many))
     · rw [show nativeFormula (.allButFewer count .forward label inner) x env = if count = 0 then falsity else truth by
-        simp only [nativeFormula, if_neg labelled]]
-      rw [if_pos (by_contra fun nonzero => fails fun many => nonzero ((atLeast_unlabelled labelled (zfOf term) _).mp many))]
+        simp only [nativeFormula, ite_eq_right labelled]]
+      rw [ite_eq_left (by_contra fun nonzero => fails fun many => nonzero ((atLeast_unlabelled labelled (zfOf term) _).mp many))]
       exact .impI (Proof.newest _)
   | _, .single kind inner, modal, Γ, Δ, laws, env, sets, decision, agree, refuse, term, holds, inside, fails, x, _,
       described => by
@@ -2289,7 +2289,7 @@ def refuteNative (region : Region) (parts : PartsClosed region.sets) :
     refine if set : kind = .hashSet then ?_ else ?_
     · rw [show nativeFormula (.single kind inner) x env = existentialInline (σ := setTy) (conjunctionFormula
         (member (.var .vz) (weaken x)) (conjunctionFormula (nativeFormula inner (.var .vz) (underElement env))
-          (onlyMember (weaken x) (.var .vz)))) by simp only [nativeFormula, if_pos set]]
+          (onlyMember (weaken x) (.var .vz)))) by simp only [nativeFormula, ite_eq_left set]]
       refine .impI (existentialElim (Proof.newest _) ?_)
       have describedX := describesSomeUnder (described.prepend (existentialInline (σ := setTy) (conjunctionFormula
         (member (.var .vz) (weaken x)) (conjunctionFormula (nativeFormula inner (.var .vz) (underElement env))
@@ -2348,7 +2348,7 @@ def refuteNative (region : Region) (parts : PartsClosed region.sets) :
           indexInside failsThere (.var .vz) rfl
           (describesSomeOfTerm (((((laws.prepend _).lift setTy).prepend _).prepend _)) indexHolds (Proof.newest _)))
           (Proof.prepend _ (conjunctionLeft (conjunctionRight (Proof.newest _))))
-    · rw [show nativeFormula (.single kind inner) x env = falsity by simp only [nativeFormula, if_neg set]]
+    · rw [show nativeFormula (.single kind inner) x env = falsity by simp only [nativeFormula, ite_eq_right set]]
       exact .impI (Proof.newest _)
   | _, .everySingle kind inner, modal, Γ, Δ, laws, env, sets, decision, agree, refuse, term, holds, inside, fails, x,
       _, described => by
@@ -2379,7 +2379,7 @@ def refuteNative (region : Region) (parts : PartsClosed region.sets) :
       rwa [((zfOf_eq_singleton_iff holds).mp single).2 _ (List.get_mem _ first)]
     rw [show nativeFormula (.everySingle kind inner) x env = .all (σ := setTy) (.imp (member (.var .vz) (weaken x))
       (.imp (onlyMember (weaken x) (.var .vz)) (nativeFormula inner (.var .vz) (underElement env)))) by
-      simp only [nativeFormula, if_pos set]]
+      simp only [nativeFormula, ite_eq_left set]]
     let hypothesis : Term Symbol Γ .prop := .all (σ := setTy) (.imp (member (.var .vz) (weaken x))
       (.imp (onlyMember (weaken x) (.var .vz)) (nativeFormula inner (.var .vz) (underElement env))))
     refine .impI (someMemberHyps (Proof.prepend hypothesis described) first ?_)
@@ -2442,7 +2442,7 @@ def refuteNative (region : Region) (parts : PartsClosed region.sets) :
             ((decideOn_iff_regional region left modal.1 (Or.inr parts) agree _
               leftHolds leftInside).mpr holdsLeft)) (.var (.vs .vz)) rfl describedA)
           (Proof.prependAll extra atLeft3)
-    · rw [show nativeFormula (.split kind left right) x env = falsity by simp only [nativeFormula, if_neg isSet]]
+    · rw [show nativeFormula (.split kind left right) x env = falsity by simp only [nativeFormula, ite_eq_right isSet]]
       exact .impI (Proof.newest _)
   | _, .everySplit kind left right, modal, Γ, Δ, laws, env, sets, decision, agree, refuse, term, holds, inside, fails,
       x, coreX, described => by

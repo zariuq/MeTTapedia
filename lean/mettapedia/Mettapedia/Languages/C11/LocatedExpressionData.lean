@@ -55,16 +55,16 @@ theorem decodeDestination_encode (selected : Destination) :
   cases selected with
   | mk location type formed =>
       dsimp only [decodeDestination, encodeDestination]
-      rw [dif_pos formed]
+      rw [dite_eq_left formed]
 
 theorem encodeDestination_decode (data : DestinationData) (selected : Destination)
     (decoded : decodeDestination data = some selected) : encodeDestination selected = data := by
   by_cases formed : data.location.view.type = .scalar (.integer data.type)
-  · simp only [decodeDestination, dif_pos formed] at decoded
+  · simp only [decodeDestination, dite_eq_left formed] at decoded
     cases decoded
     cases data
     rfl
-  · simp only [decodeDestination, dif_neg formed] at decoded
+  · simp only [decodeDestination, dite_eq_right formed] at decoded
     cases decoded
 
 inductive ExpressionData where
@@ -154,16 +154,16 @@ private def finiteCodec (count : Nat) : IndexCodec (Fin count) where
   decode
     | .leaf ordinal => if valid : ordinal < count then some ⟨ordinal, valid⟩ else none
     | .left _ | .right _ => none
-  decode_encode index := by simp only [dif_pos index.isLt]
+  decode_encode index := by simp only [dite_eq_left index.isLt]
   encode_decode data index decoded := by
     cases data with
     | left _ | right _ => cases decoded
     | leaf ordinal =>
         by_cases valid : ordinal < count
-        · simp only [dif_pos valid] at decoded
+        · simp only [dite_eq_left valid] at decoded
           cases decoded
           rfl
-        · simp only [dif_neg valid] at decoded
+        · simp only [dite_eq_right valid] at decoded
           cases decoded
 
 private def sumCodec {First Second : Type} (first : IndexCodec First) (second : IndexCodec Second) :

@@ -1408,8 +1408,8 @@ noncomputable def walk (takeSecond second : Bool) (value : Data)
         ((postorderWire value).reverse ++ output) (retained takeSecond second value memo)))
       (scanCost value) := by
   by_cases selected : second = takeSecond
-  · simpa only [retained, if_pos selected] using captured_walk takeSecond second selected value input frames output memo state
-  · simpa only [retained, if_neg selected] using ignored_walk takeSecond second selected value input frames output memo state
+  · simpa only [retained, ite_eq_left selected] using captured_walk takeSecond second selected value input frames output memo state
+  · simpa only [retained, ite_eq_right selected] using ignored_walk takeSecond second selected value input frames output memo state
 
 local macro "product_step" : tactic => `(tactic| (
   simp [FinTM2.step, machine, parserBody, config,

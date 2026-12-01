@@ -298,7 +298,7 @@ def packet : Codec Packet where
     | _ => none
   get_put value := by
     change (if header = header then payload.get (payload.put value) else none) = some value
-    rw [if_pos rfl, payload.get_put]
+    rw [ite_eq_left rfl, payload.get_put]
 
 def encodeRequest (value : Packet) : List Alphabet := encodeWith packet value
 

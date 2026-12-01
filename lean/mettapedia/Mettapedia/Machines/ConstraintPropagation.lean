@@ -84,9 +84,9 @@ theorem subset_apply (r : HornRule Fact) (s : Finset Fact) : s ⊆ r.apply s := 
 theorem monotone_apply (r : HornRule Fact) : Monotone r.apply := by
   intro s t h
   by_cases enabled : r.premises ⊆ s
-  · simp only [apply, if_pos enabled, if_pos (enabled.trans h)]
+  · simp only [apply, ite_eq_left enabled, ite_eq_left (enabled.trans h)]
     exact Finset.union_subset_union h Finset.Subset.rfl
-  · simp only [apply, if_neg enabled]
+  · simp only [apply, ite_eq_right enabled]
     exact h.trans (r.subset_apply t)
 
 def propagator (r : HornRule Fact) : Propagator (Finset Fact) :=
@@ -114,7 +114,7 @@ theorem stable_of_disjoint_delta (r : HornRule Fact) {s t : Finset Fact}
     have conclusions : r.conclusions ⊆ s := by
       have h := Finset.subset_union_right (s₁ := s) (s₂ := r.conclusions)
       rw [← stable]
-      simpa only [apply, if_pos oldEnabled] using h
+      simpa only [apply, ite_eq_left oldEnabled] using h
     simp [apply, enabled, Finset.union_eq_left.mpr (conclusions.trans extension)]
   · simp [apply, enabled]
 
@@ -193,7 +193,7 @@ theorem quiescent_iff_models (rules : I → HornRule Fact) (facts : Finset Fact)
   · intro fixed i enabled
     have h := fixed i
     change (rules i).apply facts = facts at h
-    rw [HornRule.apply, if_pos enabled] at h
+    rw [HornRule.apply, ite_eq_left enabled] at h
     exact Finset.union_eq_left.mp h
   · intro models i
     change (rules i).apply facts = facts
@@ -761,12 +761,12 @@ theorem rollback_rebase (kept : List ℕ) (c : ℕ) (hc : c ∈ kept)
       | isTrue h0 =>
           have hlt : ¬ c ≤ e.1 := fun h => (key.mpr h).1 h0
           have hr : rebase kept (e :: rest) = rebase kept rest := by
-            unfold rebase; rw [List.filterMap_cons, if_pos h0]
+            unfold rebase; rw [List.filterMap_cons, ite_eq_left h0]
           rw [hr, ih, List.filter_cons_of_neg (by simpa using hlt)]
       | isFalse h0 =>
           have hr : rebase kept (e :: rest) =
               (keptUpTo kept e.1 - 1, e.2) :: rebase kept rest := by
-            unfold rebase; rw [List.filterMap_cons, if_neg h0]
+            unfold rebase; rw [List.filterMap_cons, ite_eq_right h0]
           rw [hr]
           cases Nat.decLe (keptPosition kept c) (keptUpTo kept e.1 - 1) with
           | isTrue hle =>

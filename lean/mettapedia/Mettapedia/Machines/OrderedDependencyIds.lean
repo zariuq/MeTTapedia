@@ -22,10 +22,10 @@ def insertDeps (deps sources : List Id) : List Id :=
   sources.foldl insertDep deps
 
 theorem insertDep_of_mem {deps : List Id} {source : Id}
-    (present : source ∈ deps) : insertDep deps source = deps := if_pos present
+    (present : source ∈ deps) : insertDep deps source = deps := ite_eq_left present
 
 theorem insertDep_of_not_mem {deps : List Id} {source : Id}
-    (absent : source ∉ deps) : insertDep deps source = deps ++ [source] := if_neg absent
+    (absent : source ∉ deps) : insertDep deps source = deps ++ [source] := ite_eq_right absent
 
 theorem mem_insertDep {deps : List Id} {source member : Id} :
     member ∈ insertDep deps source ↔ member ∈ deps ∨ member = source := by

@@ -174,7 +174,7 @@ theorem check_decided {n : Nat} (formula : Formula Action n)
     (admitted : fixedPointsPositive formula = true) (environment : Environment State n)
     (budget : Nat) (state : State) (enough : requiredBudget (State := State) formula ≤ budget) :
     (check model formula admitted environment budget state).Decided := by
-  simp only [check, if_pos enough]
+  simp only [check, ite_eq_left enough]
   split <;> simp [Outcome.Decided, Outcome.answer]
 
 theorem check_positive_iff {n : Nat} (formula : Formula Action n)

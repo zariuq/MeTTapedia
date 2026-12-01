@@ -83,9 +83,9 @@ theorem allCarrier_some {a : DeclName} {A : Σ k, Carrier k} (found : allCarrier
     a = allName ∧ A = ⟨.gen, .prop⟩ := by
   unfold allCarrier at found
   by_cases e : a = allName
-  · rw [if_pos e] at found
+  · rw [ite_eq_left e] at found
     exact ⟨e, (Option.some.inj found).symm⟩
-  · rw [if_neg e] at found
+  · rw [ite_eq_right e] at found
     cases found
 
 /-- The value side: the tower's rules, which compute nothing, read with codes and
@@ -125,25 +125,25 @@ theorem valueRoles_inductive {T : DeclName} {cs : List (DeclName × List (Field 
     T = numName ∧ cs = [(zeroName, []), (sucName, [.recursive])] := by
   unfold valueRoles at role
   by_cases hi : T = impName
-  · rw [if_pos hi] at role
+  · rw [ite_eq_left hi] at role
     cases role
-  rw [if_neg hi] at role
+  rw [ite_eq_right hi] at role
   by_cases ha : T = allName
-  · rw [if_pos ha] at role
+  · rw [ite_eq_left ha] at role
     cases role
-  rw [if_neg ha] at role
+  rw [ite_eq_right ha] at role
   by_cases hn : T = numName
-  · rw [if_pos hn] at role
+  · rw [ite_eq_left hn] at role
     exact ⟨hn, (Role.inductive.inj role).symm⟩
-  rw [if_neg hn] at role
+  rw [ite_eq_right hn] at role
   by_cases hz : T = zeroName
-  · rw [if_pos hz] at role
+  · rw [ite_eq_left hz] at role
     cases role
-  rw [if_neg hz] at role
+  rw [ite_eq_right hz] at role
   by_cases hs : T = sucName
-  · rw [if_pos hs] at role
+  · rw [ite_eq_left hs] at role
     cases role
-  rw [if_neg hs] at role
+  rw [ite_eq_right hs] at role
   cases role
 
 /-- The constructors the numbers list are declared as constructors. -/
@@ -191,11 +191,11 @@ theorem decodes : Consistency.Decodes model.toModel decoders where
   all := fun {a} {T} found => by
     change (if a = allName then some (.const propName) else none) = some T at found
     by_cases e : a = allName
-    · rw [if_pos e] at found
+    · rw [ite_eq_left e] at found
       subst e
       obtain rfl := (Option.some.inj found).symm
       exact ⟨.gen, .prop, rfl, .prop, rfl⟩
-    · rw [if_neg e] at found
+    · rw [ite_eq_right e] at found
       cases found
   eq := fun found => by cases found
 

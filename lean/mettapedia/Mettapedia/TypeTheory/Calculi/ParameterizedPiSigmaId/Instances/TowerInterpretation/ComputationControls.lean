@@ -89,9 +89,9 @@ def deltaPackage : ChurchRules deltaRules where
     show (if c = idName then some idType else none).map CTm.erase =
       if c = idName then some idType.erase else none
     by_cases hc : c = idName
-    · rw [if_pos hc, if_pos hc]
+    · rw [ite_eq_left hc, ite_eq_left hc]
       rfl
-    · rw [if_neg hc, if_neg hc]
+    · rw [ite_eq_right hc, ite_eq_right hc]
       rfl
   erase_step := by
     rintro n _ X ⟨_, rfl, rfl⟩
@@ -99,7 +99,7 @@ def deltaPackage : ChurchRules deltaRules where
 
 theorem deltaPackage_idName : deltaPackage.constantType idName = some idType := by
   show (if idName = idName then some idType else none) = some idType
-  exact if_pos rfl
+  exact ite_eq_left rfl
 
 /-- **The δ-package has no set model in the tower**: its root step requires no premises, so it
 would preserve values at every environment of every context. At a variable of the next
@@ -180,10 +180,10 @@ theorem typedDeltaPackage_setModel (h : CofinalInaccessibles.{u}) :
     intro c T declared
     change (if c = idName then some idType else none) = some T at declared
     by_cases hc : c = idName
-    · rw [if_pos hc] at declared
+    · rw [ite_eq_left hc] at declared
       cases declared
       exact idValue_typed h
-    · rw [if_neg hc] at declared
+    · rw [ite_eq_right hc] at declared
       cases declared
   steps := by
     rintro n Γ _ _ premises ⟨X, rfl, rfl⟩ ⟨X', same, rfl⟩ holds ρ sat

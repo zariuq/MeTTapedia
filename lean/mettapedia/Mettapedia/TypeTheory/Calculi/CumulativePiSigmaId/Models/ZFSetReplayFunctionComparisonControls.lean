@@ -399,7 +399,7 @@ theorem changed_identity_agrees_below (h : CofinalInaccessibles.{u})
     exact universeSet_no_self_membership h ∅ 0 hz
   rw [show traceApp (identity h 0) z = z from traceApp_graph_beta _ hz]
   change z = traceApp (traceLam (graph _ _)) z
-  rw [traceApp_graph_beta _ (universeSet_subset_next h ∅ 0 hz), if_neg unequal]
+  rw [traceApp_graph_beta _ (universeSet_subset_next h ∅ 0 hz), ite_eq_right unequal]
 
 theorem upper_identities_differ (h : CofinalInaccessibles.{u}) :
     identity h 1 ≠ changedIdentity h := by
@@ -410,7 +410,7 @@ theorem upper_identities_differ (h : CofinalInaccessibles.{u}) :
     traceApp_graph_beta _ (universeSet_mem_next h ∅ 0)
   have right : traceApp (changedIdentity h) (universeSet h ∅ 0) = ∅ := by
     change traceApp (traceLam (graph _ _)) _ = _
-    rw [traceApp_graph_beta _ (universeSet_mem_next h ∅ 0), if_pos rfl]
+    rw [traceApp_graph_beta _ (universeSet_mem_next h ∅ 0), ite_eq_left rfl]
   rw [left, right] at observed
   have member := seed_mem_universeSet h (∅ : ZFSet.{u}) (0 : Nat)
   rw [observed] at member

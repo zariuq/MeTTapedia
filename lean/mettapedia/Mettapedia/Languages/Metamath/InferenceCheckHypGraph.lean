@@ -45,7 +45,7 @@ theorem checkHypOK_of_checkHyp_ok
       cases hfind : db.find? hyps[i] with
       | none =>
           unfold Metamath.Verify.DB.checkHyp at hsuccess
-          simp only [hlt, dif_pos] at hsuccess
+          simp only [hlt, dite_eq_left] at hsuccess
           rw [hfind] at hsuccess
           by_cases hhead : stack[off.1 + i].hasConstHead
           · simp [hhead] at hsuccess
@@ -54,21 +54,21 @@ theorem checkHypOK_of_checkHyp_ok
           cases object with
           | const name =>
               unfold Metamath.Verify.DB.checkHyp at hsuccess
-              simp only [hlt, dif_pos] at hsuccess
+              simp only [hlt, dite_eq_left] at hsuccess
               rw [hfind] at hsuccess
               by_cases hhead : stack[off.1 + i].hasConstHead
               · simp [hhead] at hsuccess
               · simp [hhead] at hsuccess
           | var name =>
               unfold Metamath.Verify.DB.checkHyp at hsuccess
-              simp only [hlt, dif_pos] at hsuccess
+              simp only [hlt, dite_eq_left] at hsuccess
               rw [hfind] at hsuccess
               by_cases hhead : stack[off.1 + i].hasConstHead
               · simp [hhead] at hsuccess
               · simp [hhead] at hsuccess
           | assert formula frame label =>
               unfold Metamath.Verify.DB.checkHyp at hsuccess
-              simp only [hlt, dif_pos] at hsuccess
+              simp only [hlt, dite_eq_left] at hsuccess
               rw [hfind] at hsuccess
               by_cases hhead : stack[off.1 + i].hasConstHead
               · simp [hhead] at hsuccess

@@ -136,7 +136,7 @@ theorem complementStrength_toReal_eq_complementConditionalFromMarginal
     (complementStrength pB pC sBC).toReal =
       complementConditionalFromMarginal pB.toReal pC.toReal sBC.toReal := by
   unfold complementStrength complementConditionalFromMarginal
-  rw [if_neg hpB_ne_one]
+  rw [ite_eq_right hpB_ne_one]
   rw [ENNReal.toReal_div]
   rw [ENNReal.toReal_sub_of_le hprod_le hpC_ne_top]
   rw [ENNReal.toReal_sub_of_le hpB_le_one ENNReal.one_ne_top]

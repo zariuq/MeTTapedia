@@ -608,7 +608,7 @@ theorem output_lookup_length_le_table (query : List Bool) (rows : List (List Boo
       rcases row with ⟨key, value⟩
       by_cases matched : query = key
       · simp [lookup, matched, output, table, field]; omega
-      · simp only [lookup, if_neg matched, table, List.length_cons, List.length_append, field, List.length_map]
+      · simp only [lookup, ite_eq_right matched, table, List.length_cons, List.length_append, field, List.length_map]
         omega
 
 theorem output_length_le_packet (query : List Bool) (rows : List (List Bool × List Bool)) :
@@ -720,7 +720,7 @@ theorem lookup_indexedFromWith {A : Type} (encode : A → List Bool)
       · subst query
         simp [indexedFromWith, lookup]
       · have different : naturalKey query ≠ naturalKey offset := fun equal => same (naturalKey_injective equal)
-        simp only [indexedFromWith, lookup, if_neg different, ih]
+        simp only [indexedFromWith, lookup, ite_eq_right different, ih]
         by_cases before : query < offset
         · have beforeNext : query < offset + 1 := by omega
           simp [before, beforeNext]

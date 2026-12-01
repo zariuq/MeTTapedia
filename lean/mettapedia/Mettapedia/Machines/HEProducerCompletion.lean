@@ -105,7 +105,7 @@ theorem no_success_filters (isError : Value → Bool) (rows : List Value)
             simpa only [List.any_cons, error, Bool.not_true, Bool.false_or] using absent
           obtain ⟨none, all⟩ := ih later
           simpa only [List.filter_cons, error, Bool.not_true, Bool.false_eq_true,
-            if_false, if_true] using And.intro none (congrArg (row :: ·) all)
+            ite_false, ite_true] using And.intro none (congrArg (row :: ·) all)
 
 theorem present_represents (isError : Value → Bool) (prefer : Bool)
     (rows : List Value) (bank : Bank Value)
@@ -133,14 +133,14 @@ theorem reference_success_priority (isError : Value → Bool) (rows : List Value
     OrderedProtocol.Completion.SuccessPriorityRel isError rows (reference isError true rows) := by
   cases found : rows.any (fun row => !isError row) with
   | false =>
-      simp only [reference, found, Bool.and_false, Bool.false_eq_true, if_false]
+      simp only [reference, found, Bool.and_false, Bool.false_eq_true, ite_false]
       apply OrderedProtocol.Completion.SuccessPriorityRel.allErrors
       intro row member
       have all := (no_success_filters isError rows found).2
       have retained : row ∈ rows.filter isError := all.symm ▸ member
       exact (List.mem_filter.mp retained).2
   | true =>
-      simp only [reference, found, Bool.and_true, if_true]
+      simp only [reference, found, Bool.and_true, ite_true]
       obtain ⟨row, member, successful⟩ := List.any_eq_true.mp found
       exact .successes ⟨row, member, by simpa using successful⟩
 
@@ -209,11 +209,11 @@ theorem step_preserves_completion (isError : Value → Bool) (prefer : Bool)
           | nil =>
               by_cases emptyBank : bank.fallbackRev.isEmpty = true
               · have empty : bank.fallbackRev = [] := List.isEmpty_iff.mp emptyBank
-                simp only [step, Option.isSome_none, Bool.false_eq_true, if_false, emptyBank,
-                  if_true, Option.some.injEq] at advanced
+                simp only [step, Option.isSome_none, Bool.false_eq_true, ite_false, emptyBank,
+                  ite_true, Option.some.injEq] at advanced
                 subst next
                 simpa [residual, collect] using tail_refines isError prefer bank row empty
-              · simp only [step, Option.isSome_none, Bool.false_eq_true, if_false, emptyBank,
+              · simp only [step, Option.isSome_none, Bool.false_eq_true, ite_false, emptyBank,
                   Option.some.injEq] at advanced
                 subst next
                 rfl

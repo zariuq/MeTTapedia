@@ -45,9 +45,9 @@ def nonrigidNames : List DeclName :=
 theorem roles_of_not_mem {name : DeclName} (h : name ∉ nonrigidNames) : roles name = .rigid := by
   simp only [nonrigidNames, List.mem_cons, List.not_mem_nil, or_false, not_or] at h
   obtain ⟨h₁, h₂, h₃, h₄, h₅, h₆, h₇, h₈, h₉, h₁₀, h₁₁, h₁₂, h₁₃, h₁₄, h₁₅⟩ := h
-  rw [roles.eq_1, if_neg h₁, behaviour.eq_1, if_neg h₂, if_neg h₃, if_neg h₄, if_neg h₅,
-    if_neg h₆, if_neg h₇, if_neg h₈, if_neg h₉, if_neg h₁₀, if_neg h₁₁, if_neg h₁₂, if_neg h₁₃,
-    if_neg h₁₄, if_neg h₁₅]
+  rw [roles.eq_1, ite_eq_right h₁, behaviour.eq_1, ite_eq_right h₂, ite_eq_right h₃, ite_eq_right h₄, ite_eq_right h₅,
+    ite_eq_right h₆, ite_eq_right h₇, ite_eq_right h₈, ite_eq_right h₉, ite_eq_right h₁₀, ite_eq_right h₁₁, ite_eq_right h₁₂, ite_eq_right h₁₃,
+    ite_eq_right h₁₄, ite_eq_right h₁₅]
   rfl
 
 /-- None of them is a code. -/
@@ -71,14 +71,14 @@ def objectRoles : Roles Tower.Head := fun name =>
 theorem objectRoles_of {name : DeclName} (hh : name ≠ holdsN) (hi : name ≠ impN)
     (ha : SetProfile.allInstance? name = none) (he : SetProfile.eqInstance? name = none) :
     objectRoles name = roles name := by
-  simp only [objectRoles, if_neg hh, if_neg hi, ha, he, Option.isSome_none,
-    Bool.false_eq_true, if_false]
+  simp only [objectRoles, ite_eq_right hh, ite_eq_right hi, ha, he, Option.isSome_none,
+    Bool.false_eq_true, ite_false]
 
 theorem objectRoles_holds : objectRoles holdsN = .computes 1 (.split 0 .constructor fun _ => .leaf) :=
-  if_pos rfl
+  ite_eq_left rfl
 
 theorem objectRoles_imp : objectRoles impN = .constructor 2 := by
-  simp only [objectRoles, if_neg (show impN ≠ holdsN by decide), if_true]
+  simp only [objectRoles, ite_eq_right (show impN ≠ holdsN by decide), ite_true]
 
 theorem objectRoles_all {name : DeclName} {type : HOL.Ty SetProfile.SetBase}
     (found : SetProfile.allInstance? name = some type) : objectRoles name = .constructor 1 := by
@@ -86,7 +86,7 @@ theorem objectRoles_all {name : DeclName} {type : HOL.Ty SetProfile.SetBase}
     rw [h, SetProfile.allInstance?_holdsName] at found; cases found
   have hi : name ≠ impN := fun h => by
     rw [h, SetProfile.allInstance?_impName] at found; cases found
-  simp only [objectRoles, if_neg hh, if_neg hi, found, Option.isSome_some, if_true]
+  simp only [objectRoles, ite_eq_right hh, ite_eq_right hi, found, Option.isSome_some, ite_true]
 
 theorem objectRoles_eq {name : DeclName} {type : HOL.Ty SetProfile.SetBase}
     (found : SetProfile.eqInstance? name = some type) : objectRoles name = .constructor 2 := by
@@ -96,8 +96,8 @@ theorem objectRoles_eq {name : DeclName} {type : HOL.Ty SetProfile.SetBase}
     rw [h, SetProfile.eqInstance?_impName] at found; cases found
   have ha : SetProfile.allInstance? name = none := by
     rw [SetProfile.eqInstance?_eq_some found, SetProfile.allInstance?_eqName]
-  simp only [objectRoles, if_neg hh, if_neg hi, ha, found, Option.isSome_none,
-    Option.isSome_some, Bool.false_eq_true, if_false, if_true]
+  simp only [objectRoles, ite_eq_right hh, ite_eq_right hi, ha, found, Option.isSome_none,
+    Option.isSome_some, Bool.false_eq_true, ite_false, ite_true]
 
 /-- A name that is not rigid in the package keeps its role. -/
 theorem objectRoles_of_roles {name : DeclName} {role : Role Tower.Head}

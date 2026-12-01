@@ -2142,7 +2142,7 @@ theorem publishChecked_agrees (system : BranchingSystem Node Answer)
     publishChecked system controller key acceptInput session =
       .inl { session with state := Snapshot.tick system controller session.state } := by
   simp only [publishChecked, selected]
-  rw [if_pos accepted]
+  rw [ite_eq_left accepted]
   have same := publish_agrees system controller key domain acceptInput sound session valid
   exact congrArg Sum.inl (congrArg
     (fun state => ({ session with state := state } : Session Key Node Answer Memory)) same)

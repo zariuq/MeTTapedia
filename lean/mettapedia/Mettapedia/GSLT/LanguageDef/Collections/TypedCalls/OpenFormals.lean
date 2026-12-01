@@ -168,8 +168,8 @@ theorem field_static_of_open {Γ : Decls} {c : String} {ρ : Ty String} {Ts : Li
   rw [stamp_ctor Γ c ρ Ts R rows split] at hX
   by_cases len : Ts.length = args.length
   swap
-  · simp [if_neg len] at hX
-  simp only [if_pos len] at hX
+  · simp [ite_eq_right len] at hX
+  simp only [ite_eq_left len] at hX
   obtain ⟨Θ', -, -, hXe, each⟩ :=
     semCheck_ok_inv ρ R Ts _ Set.univ X ⟨fun _ => default, trivial⟩ hX
   subst hXe
@@ -191,9 +191,9 @@ theorem ctor_typs_ne_nil {Γ : Decls} {c : String} {ρ : Ty String} {Ts : List (
   obtain ⟨rows, split⟩ := ctorRow_spec row
   rw [stamp_ctor Γ c ρ Ts R rows split]
   by_cases len : Ts.length = args.length
-  · simp only [if_pos len]
+  · simp only [ite_eq_left len]
     exact semCheck_ne_nil ρ R Ts _ Set.univ (by simpa using len)
-  · simp [if_neg len]
+  · simp [ite_eq_right len]
 
 section Spine
 
@@ -317,11 +317,11 @@ theorem open_fold_eq_protocol (hΓ : Functional Γ) (s : Spec) (wf : s.WF) (E : 
     (Res := fun r => Holds Γ grounded r R) ?entry ?res ?calls ?results n [t] ⟨t, rfl, ht⟩
   case entry =>
     rintro vs ⟨t', rfl, ht'⟩
-    simp only [argCountPoly, if_pos guarded, mul_one]
-    rw [guardCountPoly_functional hΓ, if_pos ht']
+    simp only [argCountPoly, ite_eq_left guarded, mul_one]
+    rw [guardCountPoly_functional hΓ, ite_eq_left ht']
   case res =>
     intro r hr
-    rw [if_pos rg]
+    rw [ite_eq_left rg]
     exact hr.guardCount
   case calls =>
     rintro o o' agree - vs ⟨t', rfl, ht'⟩

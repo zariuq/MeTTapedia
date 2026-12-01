@@ -346,7 +346,7 @@ theorem exists_split_match_counted {a b : ℕ} (positive : 1 ≤ a + b) {x y : H
     · rintro ⟨⟨σ, found, chosen⟩, rfl⟩
       have := (typed σ m chosen).2
       subst this
-      rw [if_pos found]
+      rw [ite_eq_left found]
       exact chosen
     · intro chosen
       split at chosen
@@ -482,10 +482,10 @@ theorem countOf_swapIn {small : List (Formula 0)} (low : ℕ) {x y z : HF} (memb
       Finset.mem_filter.mpr ⟨xIn, same.trans typed⟩
     have yNot : y ∉ ((memberSet z).filter fun m => typeOf small m = ρ).erase x := fun found =>
       yOut (Finset.mem_filter.mp (Finset.mem_of_mem_erase found)).1
-    rw [if_pos typed, Finset.card_insert_of_notMem yNot, Finset.card_erase_add_one xTyped]
+    rw [ite_eq_left typed, Finset.card_insert_of_notMem yNot, Finset.card_erase_add_one xTyped]
   · have xNot : x ∉ (memberSet z).filter fun m => typeOf small m = ρ := fun found =>
       typed (same ▸ (Finset.mem_filter.mp found).2)
-    rw [if_neg typed, Finset.erase_eq_of_notMem xNot]
+    rw [ite_eq_right typed, Finset.erase_eq_of_notMem xNot]
 
 /-- **A step back reads the type of the set itself**, which a count-local closure decides. -/
 theorem countDetermined_sometimeBefore {small : List (Formula 0)} {low : ℕ} (within : small ⊆ closure) (le : low ≤ cap)

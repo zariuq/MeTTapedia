@@ -121,18 +121,18 @@ private theorem exists_injective_hom_of_isTree {W : Type*} [Fintype W] [Decidabl
         · -- a = l, b ≠ l: b = u, need G.Adj w fu
           have hbu : b = u := hu_unique b (ha ▸ hab)
           show G.Adj (dite (a = l) _ _) (dite (b = l) _ _)
-          rw [dif_pos ha, dif_neg hb]
+          rw [dite_eq_left ha, dite_eq_right hb]
           have : f' ⟨b, mem_S b hb⟩ = fu := congr_arg f' (Subtype.ext hbu)
           rw [this]; exact hw_adj.symm
         · -- a ≠ l, b = l: a = u, need G.Adj fu w
           have hau : a = u := hu_unique a (T'.adj_symm (hb ▸ hab))
           show G.Adj (dite (a = l) _ _) (dite (b = l) _ _)
-          rw [dif_neg ha, dif_pos hb]
+          rw [dite_eq_right ha, dite_eq_left hb]
           have : f' ⟨a, mem_S a ha⟩ = fu := congr_arg f' (Subtype.ext hau)
           rw [this]; exact hw_adj
         · -- a ≠ l, b ≠ l: f' preserves adjacency
           show G.Adj (dite (a = l) _ _) (dite (b = l) _ _)
-          rw [dif_neg ha, dif_neg hb]
+          rw [dite_eq_right ha, dite_eq_right hb]
           exact f'.map_rel' (by simp [SimpleGraph.comap_adj]; exact hab)
       · -- Injectivity: ext a = ext b → a = b
         by_cases ha : a = l <;> by_cases hb : b = l
@@ -141,18 +141,18 @@ private theorem exists_injective_hom_of_isTree {W : Type*} [Fintype W] [Decidabl
           exfalso
           have heq' : w = f' ⟨b, mem_S b hb⟩ := by
             change (dite (a = l) _ _) = (dite (b = l) _ _) at heq
-            rwa [dif_pos ha, dif_neg hb] at heq
+            rwa [dite_eq_left ha, dite_eq_right hb] at heq
           exact hw_not_im (heq' ▸ Finset.mem_image_of_mem _ (Finset.mem_univ _))
         · -- a ≠ l, b = l: f'(a) ∈ imF but w ∉ imF
           exfalso
           have heq' : f' ⟨a, mem_S a ha⟩ = w := by
             change (dite (a = l) _ _) = (dite (b = l) _ _) at heq
-            rwa [dif_neg ha, dif_pos hb] at heq
+            rwa [dite_eq_right ha, dite_eq_left hb] at heq
           exact hw_not_im (heq'.symm ▸ Finset.mem_image_of_mem _ (Finset.mem_univ _))
         · -- a ≠ l, b ≠ l: f' injective
           have heq' : f' ⟨a, mem_S a ha⟩ = f' ⟨b, mem_S b hb⟩ := by
             change (dite (a = l) _ _) = (dite (b = l) _ _) at heq
-            rwa [dif_neg ha, dif_neg hb] at heq
+            rwa [dite_eq_right ha, dite_eq_right hb] at heq
           exact congrArg Subtype.val (hf'_inj heq')
 
 /-- Diestel, Corollary 1.5.4: a graph whose minimum degree is at least `|T| - 1` contains a

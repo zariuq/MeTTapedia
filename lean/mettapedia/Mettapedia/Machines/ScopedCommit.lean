@@ -645,8 +645,8 @@ theorem resumeIfCurrent_determined [DecidableEq World] (body : Body Local World)
   rw [hTake, hWorld]
   by_cases hNow : now = world
   · subst hNow
-    simp only [if_true, resume, hDrop]
-  · simp only [hNow, if_false]
+    simp only [ite_true, resume, hDrop]
+  · simp only [hNow, ite_false]
 
 /-- **Contextual equality suffices under currency-checked resumption.**  Two
 read-only searches that have the same uninterrupted run in every world give the

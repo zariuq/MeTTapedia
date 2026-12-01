@@ -429,7 +429,7 @@ theorem CostStaticPlanReached.exists_quoteArgumentPlan
           rw [originalAbstractShape]
           exact congrArg
             (fun label => Pattern.apply label [head.abstractPattern]) sourceLabel
-        · exact (if_pos quoteDetected)
+        · exact (ite_eq_left quoteDetected)
         · change Nonempty (CostStaticPlanEntryEmbedding rhoCIGSLT color
             targetFree head.boundaryTable.entries
               children.boundaryTable.entries)
@@ -1377,7 +1377,7 @@ theorem CostStaticPlanReached.parentNameFrame_canonicalizeByAt_depth_independent
             costStaticReflectivePresentationDecl_eq_map,
             ReflectionExtension.mapReflectivePresentation]
         rw [mappedQuote]
-        simp only [canonicalizeByAt, beq_self_eq_true, if_true]
+        simp only [canonicalizeByAt, beq_self_eq_true, ite_true]
       · have processType := rho_applicationPlan_sourceType_eq_proc_of_not_quote
           (CostStaticRegionPlan.application constructor rendered current
             preimage notBare children) rfl labelEq

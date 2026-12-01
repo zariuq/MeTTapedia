@@ -405,11 +405,11 @@ theorem modkAnalyzeFuel_sound (k : Nat) :
                                       | some rc =>
                                           simp [hcnd] at heval
                                           by_cases hle : rc.1 ≤ 0
-                                          · rw [if_pos hle] at heval
+                                          · rw [ite_eq_left hle] at heval
                                             exact Or.inl
                                               (modkAnalyzeFuel_sound k fuelA t evalFuel xVal yVal
                                                 cfg rc.2 st' v hx hy heval)
-                                          · rw [if_neg hle] at heval
+                                          · rw [ite_eq_right hle] at heval
                                             exact Or.inr
                                               (modkAnalyzeFuel_sound k fuelA e' evalFuel xVal yVal
                                                 cfg rc.2 st' v hx hy heval)

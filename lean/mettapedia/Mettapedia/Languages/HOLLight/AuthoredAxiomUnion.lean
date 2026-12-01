@@ -63,7 +63,7 @@ theorem emitWire_filter {n : Nat} (table : Fin n → List Alphabet) (seen : Fin 
     rw [List.get_eq_getElem] at point
     rw [List.drop_eq_getElem_cons position,point]
     rw [Union.emitWire]
-    simp only [dif_pos inside,List.filter_cons]
+    simp only [dite_eq_left inside,List.filter_cons]
     cases selected : seen ⟨cursor,inside⟩ with
     | false =>
       simp only [Bool.false_eq_true,↓reduceIte,List.nil_append]
@@ -73,7 +73,7 @@ theorem emitWire_filter {n : Nat} (table : Fin n → List Alphabet) (seen : Fin 
       rw [emitWire_filter table seen (cursor+1)]
       rfl
   · rw [Union.emitWire]
-    simp only [dif_neg inside]
+    simp only [dite_eq_right inside]
     have empty : (List.finRange n).drop cursor = [] := List.drop_eq_nil_iff.mpr (by simpa using Nat.le_of_not_gt inside)
     rw [empty]
     rfl

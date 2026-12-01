@@ -344,7 +344,7 @@ theorem settle_decoration (multiplyNe : decl.multiply ≠ decl.action) {bodyType
   dsimp only
   rw [found]
   dsimp only
-  rw [if_pos rfl]
+  rw [ite_eq_left rfl]
   simp only [settleArgs, settle_word multiplyNe reading.constant coefficient parsed, settle_bare bare]
   rw [decorated?_of_bare bare]
 
@@ -404,7 +404,7 @@ mutual
       | some types =>
         rw [found] at rest words
         dsimp only at rest words ⊢
-        rw [if_neg notAction, settleArgs_of_actionFree multiplyNe bodySort reading depth types arguments rest words]
+        rw [ite_eq_right notAction, settleArgs_of_actionFree multiplyNe bodySort reading depth types arguments rest words]
     | depth, type, .lambda binder body, settled, words => by
       settled_cases (.lambda binder body)
       rw [settle.eq_def]
@@ -628,7 +628,7 @@ theorem settle_apply_other {type : TypeExpr} {label : String} {arguments : List 
   | none => rfl
   | some types =>
     dsimp only
-    rw [if_neg other]
+    rw [ite_eq_right other]
 
 variable {G : Type} [Group G] {reading : DataReading decl G}
 
@@ -664,7 +664,7 @@ theorem settle_action (multiplyNe : decl.multiply ≠ decl.action)
   dsimp only
   rw [actionTypes]
   dsimp only
-  rw [if_pos rfl]
+  rw [ite_eq_left rfl]
   simp only [settleArgs, settle_word multiplyNe reading.constant coefficient coefficientParsed]
   generalize settle language decl bodyType body = settled
   cases decoratedSettled : decorated? decl settled with
@@ -753,23 +753,23 @@ theorem settle_twice_occurrence (multiplyNe : decl.multiply ≠ decl.action)
       rw [instVariable_bare]
       by_cases level : index = depth + 1
       · subst level
-        rw [if_pos rfl, payloadLift, instantiateWalk_closed datum depth bodyType payloadReady.1]
-        simp only [instantiateTwice, Substitution.instantiateBVarAt, Nat.lt_irrefl, if_false, if_true, payloadLift,
+        rw [ite_eq_left rfl, payloadLift, instantiateWalk_closed datum depth bodyType payloadReady.1]
+        simp only [instantiateTwice, Substitution.instantiateBVarAt, Nat.lt_irrefl, ite_false, ite_true, payloadLift,
           payloadInst]
         exact payloadFixed
-      · rw [if_neg level]
+      · rw [ite_eq_right level]
         by_cases above : depth + 1 < index
-        · rw [if_pos above, atBVar]
+        · rw [ite_eq_left above, atBVar]
           have notBelow : ¬index < depth + 1 := by omega
           have notBelow' : ¬index - 1 < depth := by omega
           have notSame' : index - 1 ≠ depth := by omega
           simp only [instantiateTwice, Substitution.instantiateBVarAt, notBelow, level, notBelow', notSame',
-            if_false]
+            ite_false]
           exact settle_bvar _ _
-        · rw [if_neg above, atBVar]
+        · rw [ite_eq_right above, atBVar]
           have below : index < depth := by omega
           have below' : index < depth + 1 := by omega
-          simp only [instantiateTwice, Substitution.instantiateBVarAt, below, below', if_true]
+          simp only [instantiateTwice, Substitution.instantiateBVarAt, below, below', ite_true]
           exact settle_bvar _ _
     | .fvar name, _, _ =>
       rw [instVariable_free, mapFrame_variable notData ⟨rfl, bodySort⟩]
@@ -790,24 +790,24 @@ theorem settle_twice_occurrence (multiplyNe : decl.multiply ≠ decl.action)
       rw [instVariable_decorated, cInst]
       by_cases level : index = depth + 1
       · subst level
-        rw [if_pos rfl, payloadLift,
+        rw [ite_eq_left rfl, payloadLift,
           instantiateWalk_closed datum depth bodyType (frameAct_closed cRead bodyType payloadReady.1)]
-        simp only [instantiateTwice, Substitution.instantiateBVarAt, Nat.lt_irrefl, if_false, if_true, payloadLift,
+        simp only [instantiateTwice, Substitution.instantiateBVarAt, Nat.lt_irrefl, ite_false, ite_true, payloadLift,
           payloadInst]
         rw [settle_action multiplyNe bodyNotData bodySort cParsed payload bodyType, payloadFixed]
-      · rw [if_neg level]
+      · rw [ite_eq_right level]
         by_cases above : depth + 1 < index
-        · rw [if_pos above, mapFrame_variable notData ⟨decorated?_some_of_action c rfl, bodySort⟩]
+        · rw [ite_eq_left above, mapFrame_variable notData ⟨decorated?_some_of_action c rfl, bodySort⟩]
           have notBelow : ¬index < depth + 1 := by omega
           have notBelow' : ¬index - 1 < depth := by omega
           have notSame' : index - 1 ≠ depth := by omega
           simp only [instantiateTwice, Substitution.instantiateBVarAt, notBelow, level, notBelow', notSame',
-            if_false, List.map_cons, List.map_nil, cInst]
+            ite_false, List.map_cons, List.map_nil, cInst]
           exact settle_decoration multiplyNe bodySort reading cParsed rfl _
-        · rw [if_neg above, mapFrame_variable notData ⟨decorated?_some_of_action c rfl, bodySort⟩]
+        · rw [ite_eq_right above, mapFrame_variable notData ⟨decorated?_some_of_action c rfl, bodySort⟩]
           have below : index < depth := by omega
           have below' : index < depth + 1 := by omega
-          simp only [instantiateTwice, Substitution.instantiateBVarAt, below, below', if_true, List.map_cons,
+          simp only [instantiateTwice, Substitution.instantiateBVarAt, below, below', ite_true, List.map_cons,
             List.map_nil, cInst]
           exact settle_decoration multiplyNe bodySort reading cParsed rfl _
     | .fvar name, _, _ =>
@@ -1126,12 +1126,12 @@ mutual
       dsimp only at settled
       cases found : paramTypes language label with
       | none =>
-        rw [mapFrame_apply_unknown data occurs found, settledAt.eq_def, if_neg data, if_neg occurs]
+        rw [mapFrame_apply_unknown data occurs found, settledAt.eq_def, ite_eq_right data, ite_eq_right occurs]
         exact settled
       | some types =>
         rw [found] at settled
         rw [mapFrame_apply_structural data occurs found] at structural ⊢
-        rw [settledAt.eq_def, if_neg data, if_neg structural]
+        rw [settledAt.eq_def, ite_eq_right data, ite_eq_right structural]
         dsimp only
         rw [found]
         dsimp only
@@ -1142,64 +1142,64 @@ mutual
       cases type with
       | arrow domain codomain =>
         dsimp only at settled
-        rw [mapFrame_lambda data, settledAt.eq_def, if_neg data, if_neg (by simp [decorated?])]
+        rw [mapFrame_lambda data, settledAt.eq_def, ite_eq_right data, ite_eq_right (by simp [decorated?])]
         exact settledAt_mapFrame keeps bodyNotData (depth + 1) (walkDepth + 1) codomain body settled
       | base sort =>
         have notArrow : ∀ domain codomain, TypeExpr.base sort ≠ .arrow domain codomain := by simp
-        rw [mapFrame_lambda_other data notArrow, settledAt.eq_def, if_neg data, if_neg occurs]
+        rw [mapFrame_lambda_other data notArrow, settledAt.eq_def, ite_eq_right data, ite_eq_right occurs]
         exact settled
       | collection kind element =>
         have notArrow : ∀ domain codomain, TypeExpr.collection kind element ≠ .arrow domain codomain := by simp
-        rw [mapFrame_lambda_other data notArrow, settledAt.eq_def, if_neg data, if_neg occurs]
+        rw [mapFrame_lambda_other data notArrow, settledAt.eq_def, ite_eq_right data, ite_eq_right occurs]
         exact settled
       | multiBinder inner =>
         have notArrow : ∀ domain codomain, TypeExpr.multiBinder inner ≠ .arrow domain codomain := by simp
-        rw [mapFrame_lambda_other data notArrow, settledAt.eq_def, if_neg data, if_neg occurs]
+        rw [mapFrame_lambda_other data notArrow, settledAt.eq_def, ite_eq_right data, ite_eq_right occurs]
         exact settled
     | depth, walkDepth, type, .multiLambda arity binders body, settled => by
       keep_settled_cases (.multiLambda arity binders body)
       cases type with
       | arrow domain codomain =>
         dsimp only at settled
-        rw [mapFrame_multiLambda data, settledAt.eq_def, if_neg data, if_neg (by simp [decorated?])]
+        rw [mapFrame_multiLambda data, settledAt.eq_def, ite_eq_right data, ite_eq_right (by simp [decorated?])]
         exact settledAt_mapFrame keeps bodyNotData (depth + arity) (walkDepth + arity) codomain body settled
       | base sort =>
         have notArrow : ∀ domain codomain, TypeExpr.base sort ≠ .arrow domain codomain := by simp
-        rw [mapFrame_multiLambda_other data notArrow, settledAt.eq_def, if_neg data, if_neg occurs]
+        rw [mapFrame_multiLambda_other data notArrow, settledAt.eq_def, ite_eq_right data, ite_eq_right occurs]
         exact settled
       | collection kind element =>
         have notArrow : ∀ domain codomain, TypeExpr.collection kind element ≠ .arrow domain codomain := by simp
-        rw [mapFrame_multiLambda_other data notArrow, settledAt.eq_def, if_neg data, if_neg occurs]
+        rw [mapFrame_multiLambda_other data notArrow, settledAt.eq_def, ite_eq_right data, ite_eq_right occurs]
         exact settled
       | multiBinder inner =>
         have notArrow : ∀ domain codomain, TypeExpr.multiBinder inner ≠ .arrow domain codomain := by simp
-        rw [mapFrame_multiLambda_other data notArrow, settledAt.eq_def, if_neg data, if_neg occurs]
+        rw [mapFrame_multiLambda_other data notArrow, settledAt.eq_def, ite_eq_right data, ite_eq_right occurs]
         exact settled
     | depth, walkDepth, type, .collection kind elements rest, settled => by
       keep_settled_cases (.collection kind elements rest)
       dsimp only at settled
       cases found : elementType language type kind with
       | none =>
-        rw [mapFrame_collection_unknown data found, settledAt.eq_def, if_neg data, if_neg occurs]
+        rw [mapFrame_collection_unknown data found, settledAt.eq_def, ite_eq_right data, ite_eq_right occurs]
         exact settled
       | some element =>
         rw [found] at settled
         dsimp only at settled
-        rw [mapFrame_collection data found, settledAt.eq_def, if_neg data, if_neg (by simp [decorated?])]
+        rw [mapFrame_collection data found, settledAt.eq_def, ite_eq_right data, ite_eq_right (by simp [decorated?])]
         dsimp only
         rw [found]
         exact settledListAt_mapFrame keeps bodyNotData depth walkDepth element elements settled
     | depth, walkDepth, type, .bvar index, settled => by
       keep_settled_cases (.bvar index)
-      rw [mapFrame_leaf data occurs (.inl ⟨index, rfl⟩), settledAt.eq_def, if_neg data, if_neg occurs]
+      rw [mapFrame_leaf data occurs (.inl ⟨index, rfl⟩), settledAt.eq_def, ite_eq_right data, ite_eq_right occurs]
       exact settled
     | depth, walkDepth, type, .fvar name, settled => by
       keep_settled_cases (.fvar name)
-      rw [mapFrame_leaf data occurs (.inr (.inl ⟨name, rfl⟩)), settledAt.eq_def, if_neg data, if_neg occurs]
+      rw [mapFrame_leaf data occurs (.inr (.inl ⟨name, rfl⟩)), settledAt.eq_def, ite_eq_right data, ite_eq_right occurs]
     | depth, walkDepth, type, .subst body replacement, settled => by
       keep_settled_cases (.subst body replacement)
-      rw [mapFrame_leaf data occurs (.inr (.inr ⟨body, replacement, rfl⟩)), settledAt.eq_def, if_neg data,
-        if_neg occurs]
+      rw [mapFrame_leaf data occurs (.inr (.inr ⟨body, replacement, rfl⟩)), settledAt.eq_def, ite_eq_right data,
+        ite_eq_right occurs]
       exact settled
   termination_by _ _ _ pattern _ => sizeOf pattern
   decreasing_by all_goals sizeOf_pattern_dec
@@ -1266,7 +1266,7 @@ theorem levelFree_of_read :
     rw [letters] at parsed
     split at parsed
     · rename_i isInverse
-      rw [if_pos isInverse] at readOk
+      rw [ite_eq_left isInverse] at readOk
       obtain ⟨inner, innerRead, _⟩ := Option.map_eq_some_iff.mp readOk
       obtain ⟨innerLetters, innerParsed, same⟩ := Option.map_eq_some_iff.mp parsed
       subst same
@@ -1277,7 +1277,7 @@ theorem levelFree_of_read :
     rw [letters] at parsed
     split at parsed
     · rename_i isMultiply
-      rw [if_pos isMultiply] at readOk
+      rw [ite_eq_left isMultiply] at readOk
       split at parsed
       · rename_i leftLetters rightLetters leftParsed rightParsed
         cases parsed
@@ -1309,10 +1309,10 @@ theorem letters_frameWord_levelFree {g : Pattern} {x : G} (gRead : read decl rea
       rw [letters] at parsed
       cases parsed
       refine ⟨invertLetters gLetters ++ [.power (.bound index) 1], ?_, ?_⟩
-      · simp only [frameWord, if_pos inside]
+      · simp only [frameWord, ite_eq_left inside]
         exact letters_mulWord (letters_invWord gParsed) (by rw [letters])
       · exact levelFree_append.mpr ⟨levelFree_invert.mpr (levelFree_of_read gRead gParsed level), free⟩
-    · exact ⟨found, by simp only [frameWord, if_neg inside]; exact parsed, free⟩
+    · exact ⟨found, by simp only [frameWord, ite_eq_right inside]; exact parsed, free⟩
   | .fvar name, found, parsed, free => ⟨found, by simp only [frameWord]; exact parsed, free⟩
   | .apply label [], found, parsed, free => ⟨found, by simp only [frameWord, frameWords]; exact parsed, free⟩
   | .apply label [argument], found, parsed, free => by
@@ -1325,7 +1325,7 @@ theorem letters_frameWord_levelFree {g : Pattern} {x : G} (gRead : read decl rea
         letters_frameWord_levelFree gRead depth level argument innerParsed (levelFree_invert.mp free)
       refine ⟨invertLetters framed, ?_, levelFree_invert.mpr framedFree⟩
       simp only [frameWord, frameWords]
-      rw [letters, if_pos isInverse, framedParsed]
+      rw [letters, ite_eq_left isInverse, framedParsed]
       rfl
     · cases parsed
   | .apply label [left, right], found, parsed, free => by
@@ -1342,7 +1342,7 @@ theorem letters_frameWord_levelFree {g : Pattern} {x : G} (gRead : read decl rea
           letters_frameWord_levelFree gRead depth level right rightParsed rightFree
         refine ⟨leftFramed ++ rightFramed, ?_, levelFree_append.mpr ⟨leftFramedFree, rightFramedFree⟩⟩
         simp only [frameWord, frameWords]
-        rw [letters, if_pos isMultiply, leftFramedParsed, rightFramedParsed]
+        rw [letters, ite_eq_left isMultiply, leftFramedParsed, rightFramedParsed]
       · cases parsed
     · cases parsed
   | .apply label (_ :: _ :: _ :: _), found, parsed, _ => by simp [letters] at parsed

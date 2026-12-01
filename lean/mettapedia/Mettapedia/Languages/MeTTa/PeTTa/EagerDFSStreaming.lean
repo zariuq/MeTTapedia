@@ -638,7 +638,7 @@ theorem pull_wrong_child (frame expected actual answer environment : Ptr)
   cmem_start heap held
   unfold pull
   cmem_vcgen
-  simp only [if_neg different]
+  simp only [ite_eq_right different]
   cmem_call initialize_cells environment old empty width
   rintro _ heap cleared
   cmem_exact
@@ -855,7 +855,7 @@ theorem pop_preserves_older (length base : Ptr) (index : UInt64)
   unfold pop
   simp only [CProg.loadU64, Prog.bind_eq, Prog.bind_assoc]
   cmem_vcgen
-  simp only [if_neg nonempty]
+  simp only [ite_eq_right nonempty]
   cmem_vcgen
   rw [position]
   cmem_call load_cells (base + priorCells.length) row

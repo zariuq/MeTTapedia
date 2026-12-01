@@ -234,7 +234,7 @@ theorem decodeWith_trailing_refused {α : Type} (codec : Codec α) (value : α)
     (tail : List Alphabet) (nonempty : tail.isEmpty = false) :
     decodeWith codec (encodeWith codec value ++ tail) = none := by
   simp only [decodeWith, encodeWith, decodeData_encodeData_append, nonempty, Bool.false_eq_true,
-    if_false, Option.bind_none]
+    ite_false, Option.bind_none]
 
 theorem encodeWith_injective {α : Type} (codec : Codec α) :
     Function.Injective (encodeWith codec) := by

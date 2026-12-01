@@ -36,7 +36,7 @@ def decimalReference : Provider String String := fun operation left right =>
 
 theorem decimalReference_sound : SuccessfulSound decimalDecode decimalReference := by
   intro operation left right result defined returned
-  simp only [decimalReference, if_neg defined, Except.ok.injEq] at returned
+  simp only [decimalReference, ite_eq_right defined, Except.ok.injEq] at returned
   subst result
   exact decimal_roundtrip _
 
@@ -45,7 +45,7 @@ theorem decimalReference_available :
   intro request defined _
   refine ⟨decimalEncode request.meaning, ?_⟩
   simp only [decimalReference, decimal_roundtrip request.left,
-    decimal_roundtrip request.right, if_neg defined, Request.meaning]
+    decimal_roundtrip request.right, ite_eq_right defined, Request.meaning]
 
 theorem decimalReference_adequate : ExternalCallAdequacy
     (successfulExternal signedFastPath decimalEncode decimalDecode decimalReference) :=
@@ -57,7 +57,7 @@ theorem decimal_fallback (request : Request) (defined : request.Defined)
     dispatch signedFastPath decimalEncode decimalReference request =
       .ok (.inr (decimalEncode request.meaning)) := by
   simp only [dispatch, refused, decimalReference, decimal_roundtrip request.left,
-    decimal_roundtrip request.right, if_neg defined, Except.map, Request.meaning]
+    decimal_roundtrip request.right, ite_eq_right defined, Except.map, Request.meaning]
 
 theorem all_operations_exact (operation : ArithmeticExtension.ExactInteger.CoreOp)
     (left right : Int) :

@@ -229,16 +229,16 @@ def Context.single {A B : Ty} (stack : Stack A B) : Context := fun X =>
 theorem Context.plug_single {A B : Ty} (stack : Stack A B) (t : Closed A) :
     (Context.single stack).plug ⟨A, t⟩ = ⟨B, stack.plug t⟩ := by
   unfold Context.plug Context.single
-  rw [dif_pos rfl]
+  rw [dite_eq_left rfl]
 
 theorem Context.all_single {P : ∀ {A B : Ty}, Frame A B → Prop} {A B : Ty} {stack : Stack A B}
     (all : stack.All P) (X : Ty) : ((Context.single stack) X).2.All P := by
   unfold Context.single
   by_cases h : X = A
   · subst h
-    rw [dif_pos rfl]
+    rw [dite_eq_left rfl]
     exact all
-  · rw [dif_neg h]
+  · rw [dite_eq_right h]
     exact .nil
 
 /-! ## The operational theory -/
@@ -482,7 +482,7 @@ theorem plug_quoteIdBool_idBool :
   unfold quoteIdBool
   rw [Context.plug_single]
   show (⟨Ty.bool, if Examples.idBool.code = Examples.idBool.code then .tt else .ff⟩ : Program) = _
-  rw [if_pos rfl]
+  rw [ite_eq_left rfl]
 
 theorem plug_quoteIdBool_condIdBool :
     quoteIdBool.plug ⟨_, Examples.condIdBool⟩ = ⟨.bool, .ff⟩ := by
@@ -490,7 +490,7 @@ theorem plug_quoteIdBool_condIdBool :
   rw [Context.plug_single]
   show (⟨Ty.bool, if Examples.condIdBool.code = Examples.idBool.code then .tt else .ff⟩ : Program) =
     _
-  rw [if_neg (Ne.symm Examples.idBool_code_ne)]
+  rw [ite_eq_right (Ne.symm Examples.idBool_code_ne)]
 
 /-- **A code observer separates two observationally equal terms.** -/
 theorem not_codeObservers_relEquiv_idBool :
@@ -546,7 +546,7 @@ theorem not_codeObservers_relEquiv_top :
       Closed .bool).value = true) ↔
     ((if (Tm.and .top .top : Closed .prop).code = (Tm.top : Closed .prop).code then Tm.tt
       else Tm.ff : Closed .bool).value = true) at agree
-  rw [if_pos rfl, if_neg (Ne.symm Examples.top_code_ne_andTopTop)] at agree
+  rw [ite_eq_left rfl, ite_eq_right (Ne.symm Examples.top_code_ne_andTopTop)] at agree
   exact Bool.noConfusion (agree.mp rfl : (false : Bool) = true)
 
 theorem eliminators_relEquiv_top :
@@ -651,7 +651,7 @@ theorem not_definable_le_determined_untyped :
   have right : constTrueAtProp.plug ⟨.arr .bool .prop, .lam .bot⟩ =
       ⟨.arr .bool .prop, .lam .bot⟩ := by
     unfold constTrueAtProp Context.plug Context.single
-    rw [dif_neg (by decide)]
+    rw [dite_eq_right (by decide)]
     rfl
   rw [left, right] at agree
   exact agree.mp rfl
@@ -671,14 +671,14 @@ theorem plug_quoteContext_self {A : Ty} (t : Closed A) :
   unfold quoteContext
   rw [Context.plug_single]
   show (⟨Ty.bool, if t.code = t.code then .tt else .ff⟩ : Program) = _
-  rw [if_pos rfl]
+  rw [ite_eq_left rfl]
 
 theorem plug_quoteContext_of_ne {A : Ty} {t u : Closed A} (different : u.code ≠ t.code) :
     (quoteContext t).plug ⟨A, u⟩ = ⟨.bool, .ff⟩ := by
   unfold quoteContext
   rw [Context.plug_single]
   show (⟨Ty.bool, if u.code = t.code then .tt else .ff⟩ : Program) = _
-  rw [if_neg different]
+  rw [ite_eq_right different]
 
 /-- **Code observers identify at most terms with the same code.** -/
 theorem code_eq_of_codeObservers_relEquiv {A : Ty} {t u : Closed A}

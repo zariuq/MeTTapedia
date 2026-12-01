@@ -206,7 +206,7 @@ theorem bindingFactors_complete {source target : Scope S}
       · have siblingReadout : (fun other (_ : other ≠ position) =>
             argumentsAt arguments other) = siblings := by
           funext other absent
-          simp only [arguments, argumentsAt_assemble, dif_neg absent]
+          simp only [arguments, argumentsAt_assemble, dite_eq_right absent]
         simp only [BindingFactor.extend, siblingReadout, child]
 
 theorem mem_bindingFactors_iff {target : Scope S}

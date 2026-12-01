@@ -332,11 +332,11 @@ theorem encode_lawShape {source target : Pattern} (shape : LawShape ambientRepBl
       rw [encode_rep _ _ (by intro _ _ same; cases same), encode_bag, encode_bag]
       cases swapped with
       | false =>
-          simp only [Bool.false_eq_true, if_false, List.map_cons, List.map_nil,
+          simp only [Bool.false_eq_true, ite_false, List.map_cons, List.map_nil,
             encode_rep _ _ (notLambda firstTyped), encode_rep _ _ (notLambda secondTyped)]
           exact parred
       | true =>
-          simp only [if_true, List.map_cons, List.map_nil,
+          simp only [ite_true, List.map_cons, List.map_nil,
             encode_rep _ _ (notLambda firstTyped), encode_rep _ _ (notLambda secondTyped)]
           exact .trans _ _ _ (replicate_fill (block := locatedRepBlock) (bag_swap_equiv secondLocated firstLocated)) parred
   case parReverse first second rest swapped =>
@@ -352,11 +352,11 @@ theorem encode_lawShape {source target : Pattern} (shape : LawShape ambientRepBl
       rw [encode_rep _ _ (by intro _ _ same; cases same), encode_bag, encode_bag]
       cases swapped with
       | false =>
-          simp only [Bool.false_eq_true, if_false, List.map_cons, List.map_nil,
+          simp only [Bool.false_eq_true, ite_false, List.map_cons, List.map_nil,
             encode_rep _ _ (notLambda firstTyped), encode_rep _ _ (notLambda secondTyped)]
           exact Relation.EqvGen.symm _ _ parred
       | true =>
-          simp only [if_true, List.map_cons, List.map_nil,
+          simp only [ite_true, List.map_cons, List.map_nil,
             encode_rep _ _ (notLambda firstTyped), encode_rep _ _ (notLambda secondTyped)]
           exact .trans _ _ _
             (bag_swap_equiv (replicate_typed (block := locatedRepBlock) secondLocated)

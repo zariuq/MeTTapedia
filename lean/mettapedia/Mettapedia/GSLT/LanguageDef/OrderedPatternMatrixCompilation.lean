@@ -972,7 +972,7 @@ theorem compile?_correct
                                   by_cases present :
                                       query ∈ rigidPrefixKeys (row :: rows)
                                   · simp only [DecisionTree.eval]
-                                    rw [branchExact, if_pos present, defaultExact]
+                                    rw [branchExact, ite_eq_left present, defaultExact]
                                     exact (runMatrix_constructor_decomposition
                                       attempt (row :: rows) subjectHead
                                       subjectChildren subjects).symm
@@ -980,7 +980,7 @@ theorem compile?_correct
                                       specializePrefix_eq_nil_of_not_mem_keys
                                         query (row :: rows) present
                                     simp only [DecisionTree.eval]
-                                    rw [branchExact, if_neg present, defaultExact]
+                                    rw [branchExact, ite_eq_right present, defaultExact]
                                     have decomposition :=
                                       runMatrix_constructor_decomposition
                                         attempt (row :: rows) subjectHead
@@ -1189,7 +1189,7 @@ theorem compile?_all_correct
                                   by_cases present :
                                       query ∈ rigidPrefixKeys (row :: rows)
                                   · simp only [DecisionTree.evalAll]
-                                    rw [branchExact, if_pos present, defaultExact]
+                                    rw [branchExact, ite_eq_left present, defaultExact]
                                     exact (runMatrixAll_constructor_decomposition
                                       attempt (row :: rows) subjectHead
                                       subjectChildren subjects).symm
@@ -1197,7 +1197,7 @@ theorem compile?_all_correct
                                       specializePrefix_eq_nil_of_not_mem_keys
                                         query (row :: rows) present
                                     simp only [DecisionTree.evalAll]
-                                    rw [branchExact, if_neg present, defaultExact]
+                                    rw [branchExact, ite_eq_right present, defaultExact]
                                     have decomposition :=
                                       runMatrixAll_constructor_decomposition
                                         attempt (row :: rows) subjectHead

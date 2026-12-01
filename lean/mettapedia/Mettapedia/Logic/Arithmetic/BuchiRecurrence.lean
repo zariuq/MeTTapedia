@@ -210,11 +210,11 @@ theorem findAcceptOffset_spec
   unfold findAcceptOffset at h
   obtain ⟨k0, hk0, hk⟩ := List.exists_of_findSome?_eq_some h
   by_cases hacc : system.accepting (controller.next^[start + k0] root) = true
-  · rw [if_pos hacc] at hk
+  · rw [ite_eq_left hacc] at hk
     injection hk with hkEq
     rw [hkEq] at hk0 hacc
     exact ⟨List.mem_range.mp hk0, hacc⟩
-  · rw [if_neg hacc] at hk
+  · rw [ite_eq_right hacc] at hk
     cases hk
 
 /-- Search times `0 … bound` for a repeated canonical state and an accepting
@@ -244,7 +244,7 @@ theorem findClosedCycle_spec
   obtain ⟨j0, hj0, hj⟩ := List.exists_of_findSome?_eq_some h
   obtain ⟨i0, hi0, hi⟩ := List.exists_of_findSome?_eq_some hj
   by_cases heq : controller.next^[i0] root = controller.next^[j0] root
-  · rw [if_pos heq] at hi
+  · rw [ite_eq_left heq] at hi
     cases hoff : findAcceptOffset system controller root i0 (j0 - i0) with
     | none =>
       rw [hoff, Option.map_none] at hi
@@ -257,7 +257,7 @@ theorem findClosedCycle_spec
       have hoffSpec := findAcceptOffset_spec hoff
       exact ⟨List.mem_range.mp hi0, Nat.le_of_lt_succ (List.mem_range.mp hj0), heq,
         hoffSpec.1, hoffSpec.2⟩
-  · rw [if_neg heq] at hi
+  · rw [ite_eq_right heq] at hi
     cases hi
 
 /-- On a finite carrier the canonical execution repeats by time
@@ -323,13 +323,13 @@ theorem findClosedCycle_isSome
   have hoff : (findAcceptOffset system controller root i d).isSome = true := by
     rw [findAcceptOffset, List.findSome?_isSome_iff]
     refine ⟨r, List.mem_range.mpr hr, ?_⟩
-    rw [if_pos haccR]
+    rw [ite_eq_left haccR]
     exact Option.isSome_some
   rw [findClosedCycle, List.findSome?_isSome_iff]
   refine ⟨j, List.mem_range.mpr (Nat.lt_succ_of_le hjb), ?_⟩
   rw [List.findSome?_isSome_iff]
   refine ⟨i, List.mem_range.mpr hij, ?_⟩
-  rw [if_pos hsame]
+  rw [ite_eq_left hsame]
   cases hopt : findAcceptOffset system controller root i d with
   | none =>
     rw [hopt, Option.isSome_none] at hoff
@@ -609,7 +609,7 @@ theorem control_side_no_progress :
   have haccTrue : ¬ sideSystem.accepting (2 : Fin 3) = true := by
     rw [hacc]
     exact Bool.false_ne_true
-  rw [if_neg haccTrue] at impossible
+  rw [ite_eq_right haccTrue] at impossible
   have hnext : sideController.next (2 : Fin 3) = 2 := rfl
   rw [hnext] at impossible
   have haccNext : sideSystem.accepting (2 : Fin 3) = false := by decide

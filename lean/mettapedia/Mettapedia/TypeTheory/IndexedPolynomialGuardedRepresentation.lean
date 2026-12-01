@@ -79,7 +79,7 @@ def finite {count : Nat} (positions : Position ≃ Fin count) : SlotEncoding Pos
   decode := fun slot => if inside : slot < count then some (positions.symm ⟨slot, inside⟩) else none
   decode_encode := by
     intro position
-    simp only [dif_pos (positions position).isLt]
+    simp only [dite_eq_left (positions position).isLt]
     apply congrArg some
     exact (congrArg positions.symm (Fin.ext rfl)).trans (positions.symm_apply_apply position)
   encode_decode := by

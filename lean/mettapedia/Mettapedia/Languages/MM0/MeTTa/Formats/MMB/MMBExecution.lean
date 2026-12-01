@@ -295,7 +295,7 @@ theorem decode_alloc_application (state : Formats.MMB.State) (term : Nat)
     simp
   rw [Soundness.decode, lookup]
   dsimp only
-  rw [dif_pos earlier]
+  rw [dite_eq_left earlier]
   rw [List.mapM_subtype (g := Soundness.decode state.store)]
   · simp
   · intro arg member

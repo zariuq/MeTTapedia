@@ -131,13 +131,13 @@ theorem selectSameSignednessType_sound {Extension : Type u}
     (signedness : left.isSigned = right.isSigned) :
     SameSignednessType parameters left right (selectSameSignednessType parameters left right) := by
   by_cases rank : right.rank parameters ≤ left.rank parameters
-  · rw [selectSameSignednessType, if_pos rank]
+  · rw [selectSameSignednessType, ite_eq_left rank]
     by_cases equal : left.rank parameters = right.rank parameters
     · have same := sameSignedness_rank_injective parameters left right signedness equal
       subst right
       exact .same left
     · exact .leftHigher left right (by omega)
-  · rw [selectSameSignednessType, if_neg rank]
+  · rw [selectSameSignednessType, ite_eq_right rank]
     exact .rightHigher left right (by omega)
 
 theorem selectSameSignednessType_complete {Extension : Type u}
@@ -145,21 +145,21 @@ theorem selectSameSignednessType_complete {Extension : Type u}
     (chosen : SameSignednessType parameters left right target) :
     selectSameSignednessType parameters left right = target := by
   cases chosen with
-  | same => simp only [selectSameSignednessType, le_refl, if_true]
-  | leftHigher _ rank => simp only [selectSameSignednessType, if_pos (le_of_lt rank)]
-  | rightHigher _ rank => simp only [selectSameSignednessType, if_neg (not_le_of_gt rank)]
+  | same => simp only [selectSameSignednessType, le_refl, ite_true]
+  | leftHigher _ rank => simp only [selectSameSignednessType, ite_eq_left (le_of_lt rank)]
+  | rightHigher _ rank => simp only [selectSameSignednessType, ite_eq_right (not_le_of_gt rank)]
 
 theorem selectMixedIntegerType_sound {Extension : Type u}
     (parameters : IntegerTypeParameters Extension) (unsigned signed : IntegerType Extension) :
     MixedIntegerType parameters unsigned signed (selectMixedIntegerType parameters unsigned signed) := by
   by_cases rank : signed.rank parameters ≤ unsigned.rank parameters
-  · rw [selectMixedIntegerType, if_pos rank]
+  · rw [selectMixedIntegerType, ite_eq_left rank]
     exact .unsignedRank unsigned signed rank
-  · rw [selectMixedIntegerType, if_neg rank]
+  · rw [selectMixedIntegerType, ite_eq_right rank]
     by_cases covered : ValueRangeIncludes (signed.format parameters) (unsigned.format parameters)
-    · rw [if_pos covered]
+    · rw [ite_eq_left covered]
       exact .signedRange unsigned signed (by omega) covered
-    · rw [if_neg covered]
+    · rw [ite_eq_right covered]
       exact .unsignedCounterpart unsigned signed (by omega) covered
 
 theorem selectMixedIntegerType_complete {Extension : Type u}
@@ -167,27 +167,27 @@ theorem selectMixedIntegerType_complete {Extension : Type u}
     (chosen : MixedIntegerType parameters unsigned signed target) :
     selectMixedIntegerType parameters unsigned signed = target := by
   cases chosen with
-  | unsignedRank rank => simp only [selectMixedIntegerType, if_pos rank]
+  | unsignedRank rank => simp only [selectMixedIntegerType, ite_eq_left rank]
   | signedRange rank covered =>
-      simp only [selectMixedIntegerType, if_neg (not_le_of_gt rank), if_pos covered]
+      simp only [selectMixedIntegerType, ite_eq_right (not_le_of_gt rank), ite_eq_left covered]
   | unsignedCounterpart rank notCovered =>
-      simp only [selectMixedIntegerType, if_neg (not_le_of_gt rank), if_neg notCovered]
+      simp only [selectMixedIntegerType, ite_eq_right (not_le_of_gt rank), ite_eq_right notCovered]
 
 theorem selectCommonIntegerType_sound {Extension : Type u}
     (parameters : IntegerTypeParameters Extension) (left right : IntegerType Extension) :
     CommonIntegerType parameters left right (selectCommonIntegerType parameters left right) := by
   by_cases signedness : left.isSigned = right.isSigned
-  · rw [selectCommonIntegerType, if_pos signedness]
+  · rw [selectCommonIntegerType, ite_eq_left signedness]
     exact .sameSignedness left right _ signedness
       (selectSameSignednessType_sound parameters left right signedness)
-  · rw [selectCommonIntegerType, if_neg signedness]
+  · rw [selectCommonIntegerType, ite_eq_right signedness]
     by_cases leftSigned : left.isSigned = true
-    · rw [if_pos leftSigned]
+    · rw [ite_eq_left leftSigned]
       have rightUnsigned : right.isSigned = false := by
         cases rightSign : right.isSigned <;> simp_all
       exact .unsignedRight left right _ leftSigned rightUnsigned
         (selectMixedIntegerType_sound parameters right left)
-    · rw [if_neg leftSigned]
+    · rw [ite_eq_right leftSigned]
       have leftUnsigned : left.isSigned = false := Bool.eq_false_iff.mpr leftSigned
       have rightSigned : right.isSigned = true := by
         cases rightSign : right.isSigned <;> simp_all
@@ -200,15 +200,15 @@ theorem selectCommonIntegerType_complete {Extension : Type u}
     selectCommonIntegerType parameters left right = target := by
   cases chosen with
   | sameSignedness signedness choice =>
-      rw [selectCommonIntegerType, if_pos signedness]
+      rw [selectCommonIntegerType, ite_eq_left signedness]
       exact selectSameSignednessType_complete parameters left right target choice
   | unsignedLeft leftUnsigned rightSigned choice =>
       have different : left.isSigned ≠ right.isSigned := by simp only [leftUnsigned, rightSigned]; decide
-      rw [selectCommonIntegerType, if_neg different, if_neg (by simp only [leftUnsigned]; decide)]
+      rw [selectCommonIntegerType, ite_eq_right different, ite_eq_right (by simp only [leftUnsigned]; decide)]
       exact selectMixedIntegerType_complete parameters left right target choice
   | unsignedRight leftSigned rightUnsigned choice =>
       have different : left.isSigned ≠ right.isSigned := by simp only [leftSigned, rightUnsigned]; decide
-      rw [selectCommonIntegerType, if_neg different, if_pos leftSigned]
+      rw [selectCommonIntegerType, ite_eq_right different, ite_eq_left leftSigned]
       exact selectMixedIntegerType_complete parameters right left target choice
 
 theorem selectCommonIntegerType_iff {Extension : Type u}

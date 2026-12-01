@@ -164,7 +164,7 @@ theorem opaque_qualified : CorpusSteps.Append.addZero.Qualified opaqueRules := b
 /-- The directed source citation still checks with declaration computation
 disabled. Its status as a rewrite alone cannot supply the conversion. -/
 theorem opaque_root_fires :
-    InstanceAt opaqueRules (fun e => e ∈ rows) context natTm (Programs.add zeroTm lengthTerm) lengthTerm := by
+    InstanceAt opaqueRules {e | e ∈ rows} context natTm (Programs.add zeroTm lengthTerm) lengthTerm := by
   let D := Programs.ComputationProfiles.decoder opaqueSelection
   let x := FormationSensitiveElaboration.elaborate opaqueRules D Programs.choices 96 context lengthTerm natTm
   have someX : x.isSome = true := by decide +kernel

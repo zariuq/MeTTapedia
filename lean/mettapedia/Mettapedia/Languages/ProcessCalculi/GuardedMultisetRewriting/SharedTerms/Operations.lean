@@ -45,11 +45,11 @@ theorem shiftRef_spec {St : Store Head} (canon : Canonical St) {r : Ref} (hr : C
     CanonRef St (shiftRef St a r) ∧ unfold St (shiftRef St a r) = Term.lift 0 a (unfold St r) := by
   unfold shiftRef
   by_cases closedTest : aboveRef St 0 ⟨0, r.id⟩ = none
-  · rw [if_pos closedTest]
+  · rw [ite_eq_left closedTest]
     have closed := (aboveRef_node_none_iff canon.topo r.id).mp closedTest
     refine ⟨hr, ?_⟩
     rw [unfold_eq canon.topo, lift_of_closed closed, lift_of_closed closed]
-  · rw [if_neg closedTest]
+  · rw [ite_eq_right closedTest]
     have open_ := not_closed_of_test canon.topo closedTest
     refine ⟨⟨hr.valid, fun c => absurd c open_⟩, ?_⟩
     rw [unfold_shift canon.topo, unfold_eq canon.topo, lift_lift_zero]
@@ -85,17 +85,17 @@ theorem liftF_spec [DecidableEq Head] : ∀ (fuel : ℕ) (St : Store Head) (c a 
       have unfoldR : unfold St r = Term.lift 0 r.shift T := unfold_eq topo r
       simp only [liftF]
       by_cases closedTest : aboveRef St 0 ⟨0, r.id⟩ = none
-      · rw [if_pos closedTest]
+      · rw [ite_eq_left closedTest]
         have closed : Closed T := (aboveRef_node_none_iff topo r.id).mp closedTest
         refine ⟨List.prefix_refl St, canon, hr, ?_⟩
         rw [unfoldR, lift_of_closed closed, lift_of_closed closed]
-      · rw [if_neg closedTest]
+      · rw [ite_eq_right closedTest]
         have open_ : ¬ Closed T := not_closed_of_test topo closedTest
         by_cases far : c ≤ r.shift
-        · rw [if_pos far]
+        · rw [ite_eq_left far]
           refine ⟨List.prefix_refl St, canon, ⟨hr.valid, fun cl => absurd cl open_⟩, ?_⟩
           rw [unfold_shift topo, unfoldR, lift_lift_le a r.shift (Nat.zero_le c) (by omega) T]
-        · rw [if_neg far]
+        · rw [ite_eq_right far]
           have commute : Term.lift c a (Term.lift 0 r.shift T) =
               Term.lift 0 r.shift (Term.lift (c - r.shift) a T) := by
             have := lift_comm a r.shift (c := 0) (c' := c - r.shift) (Nat.zero_le _) T
@@ -182,19 +182,19 @@ theorem openF_spec [DecidableEq Head] : ∀ (fuel : ℕ) (St : Store Head) (d : 
       have unfoldR : unfold St r = Term.lift 0 r.shift T := unfold_eq topo r
       simp only [openF]
       by_cases closedTest : aboveRef St 0 ⟨0, r.id⟩ = none
-      · rw [if_pos closedTest]
+      · rw [ite_eq_left closedTest]
         have closed : Closed T := (aboveRef_node_none_iff topo r.id).mp closedTest
         refine ⟨List.prefix_refl St, canon, hr, ?_⟩
         rw [unfoldR, lift_of_closed closed, instantiateAt_of_closed closed]
-      · rw [if_neg closedTest]
+      · rw [ite_eq_right closedTest]
         have open_ : ¬ Closed T := not_closed_of_test topo closedTest
         by_cases jumped : d < r.shift
-        · rw [if_pos jumped]
+        · rw [ite_eq_left jumped]
           refine ⟨List.prefix_refl St, canon, ⟨hr.valid, fun cl => absurd cl open_⟩, ?_⟩
           rw [unfold_shift topo, unfoldR]
           have := instantiateAt_lift_gt V 0 d r.shift jumped T
           simpa using this.symm
-        · rw [if_neg jumped]
+        · rw [ite_eq_right jumped]
           have inside : Term.instantiateAt d V (Term.lift 0 r.shift T) =
               Term.lift 0 r.shift (Term.instantiateAt (d - r.shift) V T) := by
             have := instantiateAt_lift_le V 0 d r.shift (by omega) T
@@ -209,12 +209,12 @@ theorem openF_spec [DecidableEq Head] : ∀ (fuel : ℕ) (St : Store Head) (d : 
                 Term.instantiateAt d V (unfold St r) := by
             intro isVar
             by_cases same : d = r.shift
-            · rw [if_pos same]
+            · rw [ite_eq_left same]
               obtain ⟨cr, eq⟩ := shiftRef_spec canon hv r.shift
               refine ⟨List.prefix_refl St, canon, cr, ?_⟩
               rw [eq, unfoldR, inside, isVar, same]
               simp [Term.instantiateAt, lift_zero, hV]
-            · rw [if_neg same]
+            · rw [ite_eq_right same]
               refine ⟨List.prefix_refl St, canon, hr, ?_⟩
               rw [unfoldR, inside, isVar]
               have pos : 0 < d - r.shift := by omega

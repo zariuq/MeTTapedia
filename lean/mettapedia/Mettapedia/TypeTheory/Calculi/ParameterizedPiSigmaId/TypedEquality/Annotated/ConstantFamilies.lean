@@ -72,10 +72,10 @@ theorem tableLookup_mem {α : Type*} : ∀ {table : List (DeclName × α)} {c : 
   | (name, first) :: rest, c, entry, found => by
       unfold tableLookup at found
       by_cases same : c = name
-      · rw [if_pos same] at found
+      · rw [ite_eq_left same] at found
         obtain rfl := Option.some.inj found
         exact same ▸ List.mem_cons_self
-      · rw [if_neg same] at found
+      · rw [ite_eq_right same] at found
         exact List.mem_cons_of_mem _ (tableLookup_mem found)
 
 /-- The lookup in two tables one after the other: the first, then the second. -/
@@ -88,9 +88,9 @@ theorem tableLookup_append {α : Type*} (first second : List (DeclName × α)) (
     show (if c = name then some entry else tableLookup (rest ++ second) c) =
       (if c = name then some entry else tableLookup rest c).or (tableLookup second c)
     by_cases same : c = name
-    · rw [if_pos same, if_pos same]
+    · rw [ite_eq_left same, ite_eq_left same]
       rfl
-    · rw [if_neg same, if_neg same, ih]
+    · rw [ite_eq_right same, ite_eq_right same, ih]
 
 /-- Two tables with the same names have no entry at the same names. -/
 theorem tableLookup_eq_none_of_names {α β : Type*} :
@@ -106,10 +106,10 @@ theorem tableLookup_eq_none_of_names {α β : Type*} :
     show (if c = name' then some b else tableLookup rest' c) = none
     have missing' : (if c = name then some a else tableLookup rest c) = none := missing
     by_cases here : c = name
-    · rw [if_pos here] at missing'
+    · rw [ite_eq_left here] at missing'
       exact nomatch missing'
-    · rw [if_neg here] at missing'
-      rw [if_neg (same ▸ here)]
+    · rw [ite_eq_right here] at missing'
+      rw [ite_eq_right (same ▸ here)]
       exact tableLookup_eq_none_of_names names' missing'
 
 variable {R : Rules Head}

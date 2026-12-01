@@ -394,7 +394,7 @@ theorem matchRelationArgument_complete (f : String → Option Pattern) (θ : ℕ
           have named' : m = unknownName x := named
           rw [named', agreeθ x] at known
           have same : existing = rowCode (θ x) := (Option.some.inj known).symm
-          rw [matchRelationArgument_fvar_bound _ found, if_pos same]
+          rw [matchRelationArgument_fvar_bound _ found, ite_eq_left same]
           refine ⟨[], List.mem_singleton_self _, fun _ member => absurd member List.not_mem_nil, fun y member => ?_⟩
           rw [mem_vars_var.mp member]
           refine Or.inl ?_
@@ -454,7 +454,7 @@ theorem readPremise_complete (noEq : ∀ args, relEnv.tuples "eq" args = []) (L 
   have value : applyBindings b (.fvar "rest") = .collection .hashBag (rem.map rowCode) none :=
     applyBindings_fvar_some restFound
   have h1Member : [] ∈ matchRelationArgument b (.fvar "rest") (.collection .hashBag (rem.map rowCode) none) := by
-    rw [matchRelationArgument_fvar_bound _ restFound, if_pos rfl]
+    rw [matchRelationArgument_fvar_bound _ restFound, ite_eq_left rfl]
     exact List.mem_singleton_self _
   obtain ⟨hq, headMatch, hqSub, hqAll⟩ := matchRel_termCode θ q
   have hqAgrees : Agrees f hq := fun e member => by

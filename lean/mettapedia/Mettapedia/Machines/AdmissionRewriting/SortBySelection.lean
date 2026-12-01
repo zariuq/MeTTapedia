@@ -122,7 +122,7 @@ theorem eq_of_sorted_of_blocks {s t : List α} (hs : s.Pairwise (fun a b => key 
       have hxy : key x ≤ key y := below hs.1 (by rw [h]; simp)
       have hk : key y = key x := le_antisymm hyx hxy
       have hx := h (key x)
-      simp only [List.filter_cons, hk, decide_true, if_true, List.cons.injEq] at hx
+      simp only [List.filter_cons, hk, decide_true, ite_true, List.cons.injEq] at hx
       obtain ⟨rfl, hx⟩ := hx
       refine congrArg _ (ih hs.2 ht.2 fun k => ?_)
       by_cases hkx : key x = k
@@ -724,11 +724,11 @@ def runNet (net : List Comparator) (l : List α) : List α :=
 theorem Comparator.run_of_lt (c : Comparator) {l : List α} (h : c.hi < l.length) :
     c.run num l = (l.set c.lo (selMin num (l[c.lo]'(c.lo_lt_hi.trans h)) l[c.hi])).set c.hi
       (selMax num (l[c.lo]'(c.lo_lt_hi.trans h)) l[c.hi]) := by
-  rw [Comparator.run, dif_pos h]
+  rw [Comparator.run, dite_eq_left h]
 
 theorem Comparator.run_of_le (c : Comparator) {l : List α} (h : ¬ c.hi < l.length) :
     c.run num l = l := by
-  rw [Comparator.run, dif_neg h]
+  rw [Comparator.run, dite_eq_right h]
 
 theorem runNet_cons (c : Comparator) (net : List Comparator) (l : List α) :
     runNet num (c :: net) l = runNet num net (c.run num l) := rfl
@@ -840,7 +840,7 @@ theorem runNet_tie (net : List Comparator) {x y : α} (hx : isNaN (num x) = fals
       obtain rfl : hi = 1 := by simp only at hc; omega
       obtain rfl : lo = 0 := by omega
       have hss := MinMaxSelection.stable_sort num hx hy
-      rw [if_neg (by rw [hv]; exact lt_irrefl _), Prod.mk.injEq] at hss
+      rw [ite_eq_right (by rw [hv]; exact lt_irrefl _), Prod.mk.injEq] at hss
       rw [Comparator.run_of_lt num _ (by simp)]
       simp [hss.1, hss.2]
     · exact Comparator.run_of_le num c (by simpa using hc)
@@ -1063,21 +1063,21 @@ theorem pairsByRule_iff (T : α → α → Prop) [DecidableRel T] :
     have h1 := h x y hx hy hlt.ne
     have h2 := h y x hy hx hlt.ne'
     rw [insertionSort_pair, MinMaxSelection.selMin_eq_le_test num hx hy,
-      MinMaxSelection.selMax_eq_le_test num hx hy, if_pos hlt.le, if_pos hlt.le] at h1
+      MinMaxSelection.selMax_eq_le_test num hx hy, ite_eq_left hlt.le, ite_eq_left hlt.le] at h1
     rw [insertionSort_pair, MinMaxSelection.selMin_eq_le_test num hy hx,
-      MinMaxSelection.selMax_eq_le_test num hy hx, if_neg (not_le.mpr hlt),
-      if_neg (not_le.mpr hlt)] at h2
+      MinMaxSelection.selMax_eq_le_test num hy hx, ite_eq_right (not_le.mpr hlt),
+      ite_eq_right (not_le.mpr hlt)] at h2
     refine ⟨by_contra fun hT => ?_, fun hT => ?_⟩
-    · rw [if_neg hT, List.cons.injEq] at h1
+    · rw [ite_eq_right hT, List.cons.injEq] at h1
       exact hne h1.1.symm
-    · rw [if_pos hT, List.cons.injEq] at h2
+    · rw [ite_eq_left hT, List.cons.injEq] at h2
       exact hne h2.1.symm
   · intro h x y hx hy hne
     rw [insertionSort_pair, MinMaxSelection.selMin_eq_le_test num hx hy,
       MinMaxSelection.selMax_eq_le_test num hx hy]
     rcases lt_or_gt_of_ne hne with hlt | hlt
-    · rw [if_pos (h x y hx hy hlt).1, if_pos hlt.le, if_pos hlt.le]
-    · rw [if_neg (h y x hy hx hlt).2, if_neg (not_le.mpr hlt), if_neg (not_le.mpr hlt)]
+    · rw [ite_eq_left (h x y hx hy hlt).1, ite_eq_left hlt.le, ite_eq_left hlt.le]
+    · rw [ite_eq_right (h y x hy hx hlt).2, ite_eq_right (not_le.mpr hlt), ite_eq_right (not_le.mpr hlt)]
 
 end Pairs
 
@@ -1145,7 +1145,7 @@ theorem rankKey_injective {rank : Num → ℕ} (h : Separates rank) :
   intro x y hxy
   unfold rankKey at hxy
   cases hx : isNaN x <;> cases hy : isNaN y <;>
-    simp only [hx, hy, Bool.false_eq_true, if_true, if_false] at hxy
+    simp only [hx, hy, Bool.false_eq_true, ite_true, ite_false] at hxy
   · have e := WithBot.coe_injective hxy
     simp only [EmbeddingLike.apply_eq_iff_eq, Prod.mk.injEq] at e
     exact h x y hx hy e.1 e.2
@@ -1156,7 +1156,7 @@ theorem rankKey_injective {rank : Num → ℕ} (h : Separates rank) :
 theorem rankKey_lt {rank : Num → ℕ} {x y : Num} (hx : isNaN x = false) (hy : isNaN y = false) :
     rankKey rank x < rankKey rank y ↔
       valOf x < valOf y ∨ (valOf x = valOf y ∧ rank x < rank y) := by
-  simp only [rankKey, hx, hy, Bool.false_eq_true, if_false, WithBot.coe_lt_coe, Prod.Lex.lt_iff,
+  simp only [rankKey, hx, hy, Bool.false_eq_true, ite_false, WithBot.coe_lt_coe, Prod.Lex.lt_iff,
     ofLex_toLex]
 
 /-- **A term order on numbers, as the spec states it**: total, equal only on identical
@@ -1202,7 +1202,7 @@ theorem nanLast_isNumberOrder : IsNumberOrder NaNLastLE where
     have hk := le_antisymm hxy hyx
     unfold nanLastKey at hk
     cases hx : isNaN x <;> cases hy : isNaN y <;>
-      simp only [hx, hy, Bool.false_eq_true, if_true, if_false] at hk
+      simp only [hx, hy, Bool.false_eq_true, ite_true, ite_false] at hk
     · have e := WithTop.coe_injective hk
       simp only [EmbeddingLike.apply_eq_iff_eq, Prod.mk.injEq] at e
       exact swiRank_separates x y hx hy e.1 e.2
@@ -1212,7 +1212,7 @@ theorem nanLast_isNumberOrder : IsNumberOrder NaNLastLE where
   trans x y z := le_trans
   value x y hx hy hlt := by
     have : nanLastKey swiRank x < nanLastKey swiRank y := by
-      simp only [nanLastKey, hx, hy, Bool.false_eq_true, if_false, WithTop.coe_lt_coe,
+      simp only [nanLastKey, hx, hy, Bool.false_eq_true, ite_false, WithTop.coe_lt_coe,
         Prod.Lex.lt_iff, ofLex_toLex]
       exact Or.inl hlt
     exact ⟨this.le, not_le.mpr this⟩

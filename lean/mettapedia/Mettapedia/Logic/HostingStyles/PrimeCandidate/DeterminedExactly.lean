@@ -123,7 +123,7 @@ theorem eq_of_instantiate_eq {first second : Nat → LF.Term} {index : Nat} :
       intro depth mentioned same
       have shape : found = depth + index := mentioned
       subst shape
-      simp only [instantiate, Nat.not_lt.mpr (Nat.le_add_right depth index), if_false,
+      simp only [instantiate, Nat.not_lt.mpr (Nat.le_add_right depth index), ite_false,
         Nat.add_sub_cancel_left] at same
       exact lift_injective depth same
   | srt sort => intro depth mentioned _; exact mentioned.elim

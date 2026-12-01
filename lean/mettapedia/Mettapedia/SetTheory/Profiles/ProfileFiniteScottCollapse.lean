@@ -45,7 +45,7 @@ theorem witnessFromList_congr (pool : List α) (first second : α → Prop)
   | cons head tail previous =>
     by_cases goodFirst : first head
     · have goodSecond := (same head).mp goodFirst
-      simp only [witnessFromList, goodFirst, goodSecond, dif_pos]
+      simp only [witnessFromList, goodFirst, goodSecond, dite_eq_left]
     · have goodSecond : ¬ second head := fun proof => goodFirst ((same head).mpr proof)
       simp only [witnessFromList, goodFirst, goodSecond]
       exact previous _ _
@@ -746,8 +746,8 @@ theorem selectFresh_sublist (key : α → β) (seen : List β) (entries : List �
   | nil => exact List.Sublist.refl []
   | cons head tail previous =>
     by_cases present : key head ∈ seen
-    · simpa only [selectFresh, if_pos present] using (previous seen).cons head
-    · simpa only [selectFresh, if_neg present] using (previous (key head :: seen)).cons_cons head
+    · simpa only [selectFresh, ite_eq_left present] using (previous seen).cons head
+    · simpa only [selectFresh, ite_eq_right present] using (previous (key head :: seen)).cons_cons head
 
 theorem selectFresh_support (key : α → β) (seen : List β) (entries : List α) (value : β) :
     value ∈ (selectFresh key seen entries).map key ↔
@@ -756,14 +756,14 @@ theorem selectFresh_support (key : α → β) (seen : List β) (entries : List �
   | nil => simp only [selectFresh, List.map_nil, List.not_mem_nil, false_and]
   | cons head tail previous =>
     by_cases present : key head ∈ seen
-    · simp only [selectFresh, if_pos present, previous, List.map_cons, List.mem_cons]
+    · simp only [selectFresh, ite_eq_left present, previous, List.map_cons, List.mem_cons]
       constructor
       · rintro ⟨listed, unread⟩
         exact ⟨Or.inr listed, unread⟩
       · rintro ⟨same | listed, unread⟩
         · exact False.elim (unread (same ▸ present))
         · exact ⟨listed, unread⟩
-    · simp only [selectFresh, if_neg present, List.map_cons, List.mem_cons, previous]
+    · simp only [selectFresh, ite_eq_right present, List.map_cons, List.mem_cons, previous]
       constructor
       · rintro (same | ⟨listed, unread⟩)
         · exact ⟨Or.inl same, same ▸ present⟩
@@ -780,8 +780,8 @@ theorem selectFresh_nodup (key : α → β) (seen : List β) (entries : List α)
   | nil => exact List.nodup_nil
   | cons head tail previous =>
     by_cases present : key head ∈ seen
-    · simpa only [selectFresh, if_pos present] using previous seen
-    · simp only [selectFresh, if_neg present, List.map_cons, List.nodup_cons]
+    · simpa only [selectFresh, ite_eq_left present] using previous seen
+    · simp only [selectFresh, ite_eq_right present, List.map_cons, List.nodup_cons]
       refine ⟨?_, previous (key head :: seen)⟩
       intro listed
       exact ((selectFresh_support key (key head :: seen) tail (key head)).mp listed).2
@@ -795,14 +795,14 @@ theorem selectFresh_first (key : α → β) (seen : List β) (entries : List α)
   | nil => simp only [selectFresh, List.not_mem_nil] at selected
   | cons head tail previous =>
     by_cases present : key head ∈ seen
-    · simp only [selectFresh, if_pos present] at selected
+    · simp only [selectFresh, ite_eq_left present] at selected
       obtain ⟨before, after, split, unread, first⟩ := previous seen selected
       refine ⟨head :: before, after, congrArg (head :: ·) split, unread, ?_⟩
       simp only [List.map_cons, List.mem_cons]
       rintro (same | earlier)
       · exact unread (same ▸ present)
       · exact first earlier
-    · simp only [selectFresh, if_neg present, List.mem_cons] at selected
+    · simp only [selectFresh, ite_eq_right present, List.mem_cons] at selected
       rcases selected with same | selected
       · subst value
         exact ⟨[], tail, rfl, present, List.not_mem_nil⟩

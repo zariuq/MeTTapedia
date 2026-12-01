@@ -44,7 +44,7 @@ theorem isGHZOver_of_eqSystemN {F : Type} [Field F] {N : ℕ} (hN : 0 < N)
   refine ⟨fun k => ?_, fun c hc => ?_⟩
   · rw [h]
     simp [Amplitude.const]
-  · rw [h, if_neg]
+  · rw [h, ite_eq_right]
     intro hconst
     exact hc ⟨c ⟨0, hN⟩, fun v => hconst v _⟩
 
@@ -69,7 +69,7 @@ theorem krennGu_charTwo_colors (F : Type) [Field F] (h2 : (2 : F) = 0) {D : ℕ}
   refine ⟨fun k => ?_, fun c hc => ?_⟩
   · rw [amplitude_restrict, hW]
     simp [Amplitude.const]
-  · rw [amplitude_restrict, hW, if_neg]
+  · rw [amplitude_restrict, hW, ite_eq_right]
     intro hconst
     exact hc ⟨c ⟨0, by omega⟩, fun v => Fin.castLE_injective hD (hconst v _)⟩
 
@@ -92,7 +92,7 @@ theorem krennGu_of_not_isUnit_two (R : Type) [CommRing R] (h : ¬ IsUnit (2 : R)
   refine ⟨fun k => ?_, fun c hc => ?_⟩
   · rw [amplitude_map_ringHom, hW]
     simp [Amplitude.const]
-  · rw [amplitude_map_ringHom, hW, if_neg, map_zero]
+  · rw [amplitude_map_ringHom, hW, ite_eq_right, map_zero]
     intro hconst
     exact hc ⟨c ⟨0, by omega⟩, fun v => hconst v _⟩
 

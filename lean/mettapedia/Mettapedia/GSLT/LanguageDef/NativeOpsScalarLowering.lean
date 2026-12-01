@@ -32,21 +32,21 @@ theorem numeric_guard_fault_iff (operation : WordOp) (left right : Word) (fault 
       by_cases isZero : right.val = 0
       · have encodedZero := zero.mpr isZero
         simp only [targetNumericFault, NativeWord64.sourceBinary]
-        rw [if_pos encodedZero, if_pos isZero]
+        rw [ite_eq_left encodedZero, ite_eq_left isZero]
         simp
       · have encodedNonzero : encode right ≠ (0 : BitVec 64) := fun same => isZero (zero.mp same)
         simp only [targetNumericFault, NativeWord64.sourceBinary]
-        rw [if_neg encodedNonzero, if_neg isZero]
+        rw [ite_eq_right encodedNonzero, ite_eq_right isZero]
         simp
   | shl | shr =>
       by_cases outside : 64 ≤ right.val
       · have encodedOutside : 64 ≤ (encode right).toNat := by rw [value]; exact outside
         simp only [targetNumericFault, NativeWord64.sourceBinary]
-        rw [if_pos encodedOutside, if_pos outside]
+        rw [ite_eq_left encodedOutside, ite_eq_left outside]
         simp
       · have encodedInside : ¬ 64 ≤ (encode right).toNat := by rw [value]; exact outside
         simp only [targetNumericFault, NativeWord64.sourceBinary]
-        rw [if_neg encodedInside, if_neg outside]
+        rw [ite_eq_right encodedInside, ite_eq_right outside]
         simp
   | add | sub | mul | band | bor | bxor => simp [targetNumericFault, NativeWord64.sourceBinary]
 

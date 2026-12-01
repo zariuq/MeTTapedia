@@ -120,22 +120,22 @@ theorem RulesRenaming.addConstant {R R' : Rules Head} {f : DeclName → DeclName
         have same : name = c := LawfulBEq.eq_of_beq hb
         subst same
         have hT : T = type := by
-          simp only [Rules.addConstant, beq_self_eq_true, cond_true] at declared
+          simp only [Rules.addConstant, beq_self_eq_true, Bool.cond_true] at declared
           injection declared
         subst hT
-        simp only [Rules.addConstant, beq_self_eq_true, cond_true]
+        simp only [Rules.addConstant, beq_self_eq_true, Bool.cond_true]
     | false =>
         have different : name ≠ c := by
           intro same
           rw [same, beq_self_eq_true] at hb
           exact Bool.noConfusion hb
         have declaredR : R.constantType name = some type := by
-          simpa only [Rules.addConstant, hb, cond_false] using declared
+          simpa only [Rules.addConstant, hb, Bool.cond_false] using declared
         have imageDifferent : (f name == f c) = false := by
           cases hf : f name == f c with
           | false => rfl
           | true => exact absurd (separates name (LawfulBEq.eq_of_beq hf)) different
-        simp only [Rules.addConstant, imageDifferent, cond_false]
+        simp only [Rules.addConstant, imageDifferent, Bool.cond_false]
         exact ren.constantType declaredR
   computation step := ren.computation step
 
@@ -155,7 +155,7 @@ theorem literal_typed (fresh : R.constantType literal = none) {u : Head}
   have formed := Normalization.Typed.to_addConstant (T := .const sort) fresh sortTyped
   have declared :
       (R.addConstant literal (.const sort)).constantType literal = some (.const sort) := by
-    simp only [Rules.addConstant, beq_self_eq_true, cond_true]
+    simp only [Rules.addConstant, beq_self_eq_true, Bool.cond_true]
   exact Derivable.const (Γ := Γ) declared formed isU
 
 /-- **Every type of a literal lies above its sort**: generation for a
@@ -165,7 +165,7 @@ theorem literal_type_below {n : Nat} {Γ : Ctx Head n} {T : Tm Head n}
     TypeLe (R.addConstant literal (.const sort)) Γ (.const sort) T := by
   obtain ⟨type, _, declared, _, _, below⟩ := Typed.generation typed
   have hType : type = .const sort := by
-    simp only [Rules.addConstant, beq_self_eq_true, cond_true] at declared
+    simp only [Rules.addConstant, beq_self_eq_true, Bool.cond_true] at declared
     injection declared with same
     exact same.symm
   subst hType

@@ -107,8 +107,8 @@ theorem mass_mono {K K' : Set Str} [DecidablePred (· ∈ K)] [DecidablePred (·
     (included : K ⊆ K') : mass P K ≤ mass P K' :=
   Finset.sum_le_sum fun x _ => by
     by_cases member : x ∈ K
-    · rw [if_pos member, if_pos (included member)]
-    · rw [if_neg member]
+    · rw [ite_eq_left member, ite_eq_left (included member)]
+    · rw [ite_eq_right member]
       split_ifs
       · exact P.nonnegative x
       · exact le_rfl
@@ -132,8 +132,8 @@ theorem graphtropy_eq_expected_class_mass :
   refine Finset.sum_congr rfl fun x _ => ?_
   rw [Tolerance.ofSetoid_similarity]
   by_cases related : E m x
-  · rw [if_pos related, if_pos (mem_saturation_singleton.mpr related), mul_one]
-  · rw [if_neg related, if_neg (fun member => related (mem_saturation_singleton.mp member)),
+  · rw [ite_eq_left related, ite_eq_left (mem_saturation_singleton.mpr related), mul_one]
+  · rw [ite_eq_right related, ite_eq_right (fun member => related (mem_saturation_singleton.mp member)),
       mul_zero, mul_zero]
 
 /-- **The expectation form of the weakness bridge, inequality.** Expected
@@ -237,8 +237,8 @@ theorem graphtropy_relEquiv_antitone {X : Type uX} [Fintype X] (P : Distribution
       P.pairAverage (fun x y => if A.RelEquiv observations (embed x) (embed y) then 1 else 0) :=
   P.pairAverage_mono fun x y => by
     by_cases related : B.RelEquiv observations (embed x) (embed y)
-    · rw [if_pos related, if_pos (AdmissibleClass.relEquiv_antitone observations le related)]
-    · rw [if_neg related]
+    · rw [ite_eq_left related, ite_eq_left (AdmissibleClass.relEquiv_antitone observations le related)]
+    · rw [ite_eq_right related]
       split_ifs <;> norm_num
 
 end Bubbles
@@ -431,7 +431,7 @@ theorem strict_for_poor_language :
     simp only [Distribution.graphtropy, Distribution.pairAverage, Examples.uniformBool,
       Tolerance.ofSetoid_similarity, rel, Fintype.sum_bool]
     norm_num
-  · simp only [mass, Examples.uniformBool, Fintype.sum_bool, mem_models_poor, if_true]
+  · simp only [mass, Examples.uniformBool, Fintype.sum_bool, mem_models_poor, ite_true]
     norm_num
 
 /-- Positive control: the full predicate language has negation (complement),

@@ -77,7 +77,7 @@ theorem rentOrBuy_le_two_mul_opt {r B k : ℕ} (hlow : k * r ≤ B)
 theorem two_mul_opt_le_rentOrBuy_add (r B j : ℕ) :
     2 * rentOrBuyOpt r B (j + 1) ≤ rentOrBuy r B j (j + 1) + r := by
   unfold rentOrBuy rentOrBuyOpt
-  rw [if_neg (by omega)]
+  rw [ite_eq_right (by omega)]
   have hscan := min_le_left ((j + 1) * r) B
   have hbuild := min_le_right ((j + 1) * r) B
   have hexpand : (j + 1) * r = j * r + r := by ring
@@ -133,7 +133,7 @@ example : rentOrBuyVar (fun _ => 1) 4 6 = 8 ∧ min (paid (fun _ => 1) 6) 4 = 4 
   have hp : ∀ t, paid (fun _ => 1) t = t := fun t => by simp [paid]
   refine ⟨?_, by rw [hp]; rfl⟩
   have h : 4 ≤ paid (fun _ => 1) 6 := by rw [hp]; norm_num
-  rw [rentOrBuyVar, dif_pos h]
+  rw [rentOrBuyVar, dite_eq_left h]
   have hfind : Nat.find (⟨6, h⟩ : ∃ t, 4 ≤ paid (fun _ => 1) t) = 4 := by
     rw [Nat.find_eq_iff]
     exact ⟨by rw [hp], fun n hn => by rw [hp]; omega⟩

@@ -76,7 +76,7 @@ def emitted : (sort : HSort) × TypeCode generated.plan []
 theorem actual_structural_output_is_emitted : generated.structuralFormer? [] index
     (Mettapedia.OSLF.NativeTypes.Semantics.Sorted.NativeCodes.restrictStructuralInputs (model []) (inputs [])) = some emitted := by
   unfold Mettapedia.OSLF.NativeTypes.Generation.Generated.structuralFormer?
-  rw [if_pos ⟨Mettapedia.OSLF.NativeTypes.Generation.ModalCheckingControls.actual_equation_admission, by decide +kernel⟩]
+  rw [ite_eq_left ⟨Mettapedia.OSLF.NativeTypes.Generation.ModalCheckingControls.actual_equation_admission, by decide +kernel⟩]
   rfl
 
 theorem emitted_output_has_native_family (native : Pattern) :

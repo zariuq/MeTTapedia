@@ -84,7 +84,7 @@ theorem nested_encoding (n : Nat) (environment : List String) :
   | zero => rfl
   | succ n ih =>
       simp only [nested, morkCompactEncodeAtom]
-      rw [if_pos (by simp)]
+      rw [ite_eq_left (by simp)]
       simp only [morkCompactEncodeAtom.encodeList]
       have symbolExact : morkCompactEncodeAtom environment (.symbol "s") =
           some ([193, 115], environment) := rfl
@@ -101,7 +101,7 @@ theorem deeper_location_sorts_first (n : Nat) :
     lexLt (nestedBytes (n + 1)) (nestedBytes n) = true := by
   induction n with
   | zero => rfl
-  | succ n ih => simpa only [nestedBytes, List.cons_append, List.nil_append, lexLt, Nat.lt_irrefl, if_false] using ih
+  | succ n ih => simpa only [nestedBytes, List.cons_append, List.nil_append, lexLt, Nat.lt_irrefl, ite_false] using ih
 
 theorem physical_locations_descend (n : Nat) :
     lexLt (totalMorkCompactKey (nested (n + 1)))
@@ -122,7 +122,7 @@ def execKey (n : Nat) : List Nat :=
 theorem full_exec_encoding (n : Nat) :
     morkCompactKey? (nestedExec n) = some (execKey n) := by
   simp only [morkCompactKey?, nestedExec, morkCompactEncodeAtom]
-  rw [if_pos (by simp)]
+  rw [ite_eq_left (by simp)]
   simp only [morkCompactEncodeAtom.encodeList]
   have execEncoded : morkCompactEncodeAtom [] (.symbol "exec") =
       some ([196, 101, 120, 101, 99], []) := rfl
@@ -138,7 +138,7 @@ theorem nested_bytes_with_tails (n : Nat) (left right : List Nat) :
   | zero => rfl
   | succ n ih =>
       simpa only [nestedBytes, List.append_assoc, List.cons_append, List.nil_append,
-        lexLt, Nat.lt_irrefl, if_false] using ih
+        lexLt, Nat.lt_irrefl, ite_false] using ih
 
 theorem full_exec_keys_descend (n : Nat) :
     lexLt (totalMorkCompactKey (nestedExec (n + 1)))

@@ -454,7 +454,7 @@ theorem step_decreases {top : Bool} {Γ : Facts} {t t' : Tm} (h : Step top Γ t 
     μ top t' < μ top t := by
   induction h with
   | rule r => exact rule_decreases r _
-  | wrap b => simp only [μ, if_true, Bool.false_eq_true, if_false]; omega
+  | wrap b => simp only [μ, ite_true, Bool.false_eq_true, ite_false]; omega
   | tup pre post _ ih => simp only [μ, μs_append, μs]; omega
   | if3c t e _ ih => simp only [μ]; omega
   | if3t c e _ ih => simp only [μ]; omega

@@ -432,9 +432,9 @@ theorem step_preserves_root (interface : RuleWitness rules)
         rw [fresh] at address
         cases address
       have inside : index < before.cache.size := (Array.getElem?_eq_some_iff.mp selected).1
-      simp only [rootAt, checked, indexAt, if_neg different, address]
+      simp only [rootAt, checked, indexAt, ite_eq_right different, address]
       change after.cache[index]? = some claim
-      rw [cache, Array.getElem?_push, if_neg (Nat.ne_of_lt inside)]
+      rw [cache, Array.getElem?_push, ite_eq_right (Nat.ne_of_lt inside)]
       exact selected
 
 /-- Accepted steps retain the complete earlier address map. -/
@@ -498,11 +498,11 @@ theorem step_rebased_read_stable (interface : RuleWitness rules)
     step interface right (atRevision right.revision state) source =
       (step interface left state source).map (atRevision right.revision) := by
   have views := premiseValues_atRevision (J := J) right.revision state
-  simp only [step, atRevision, current, ne_eq, not_true_eq_false, if_false]
+  simp only [step, atRevision, current, ne_eq, not_true_eq_false, ite_false]
   rw [read]
   by_cases seen : (indexAt state.checked source).isSome = true
   · simp [seen]
-  · simp only [if_neg seen]
+  · simp only [ite_eq_right seen]
     simp only [atRevision] at views
     simp only [views]
     cases nodeRead : right.read source with

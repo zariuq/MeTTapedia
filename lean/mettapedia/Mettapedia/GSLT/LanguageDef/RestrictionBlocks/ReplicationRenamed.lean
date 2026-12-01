@@ -65,13 +65,13 @@ theorem prune_rename (preserving : Preserving count count' relabel) (components 
   · have used : index ∈ usedOf ⟨count, components⟩ := List.mem_filter.mpr ⟨List.mem_range.mpr inside,
       List.any_eq_true.mpr ⟨component, member, (mentions_iff _ _).mpr free⟩⟩
     have placed := List.idxOf_lt_length_of_mem used
-    rw [groupIndex_below (preserving.below index inside), groupIndex_below inside, liftIndex, if_pos placed,
-      Prenex.permute, if_pos placed, copyOrder, List.getD_eq_getElem _ _ (by simpa using placed), List.getElem_map,
+    rw [groupIndex_below (preserving.below index inside), groupIndex_below inside, liftIndex, ite_eq_left placed,
+      Prenex.permute, ite_eq_left placed, copyOrder, List.getD_eq_getElem _ _ (by simpa using placed), List.getElem_map,
       List.getElem_idxOf]
   · have above : count ≤ index := Nat.le_of_not_lt inside
     have imageAbove := preserving.above index above
-    rw [groupIndex_above imageAbove, groupIndex_above above, liftIndex, if_neg (by omega), pruneRelabel,
-      Prenex.permute, if_neg (by omega), lengthEq, show index - count + (usedOf ⟨count, components⟩).length -
+    rw [groupIndex_above imageAbove, groupIndex_above above, liftIndex, ite_eq_right (by omega), pruneRelabel,
+      Prenex.permute, ite_eq_right (by omega), lengthEq, show index - count + (usedOf ⟨count, components⟩).length -
         (usedOf ⟨count, components⟩).length + count = index by omega]
 
 /-- **A pruned renamed block reads as the pruned original renamed outside.** -/

@@ -1204,8 +1204,8 @@ theorem Array.prepare_preserves_at (state : Array V) (target index : Nat) (choic
   have extension := state.prepare_extends target choice
   have fields := state.prepare_fields target choice
   by_cases invalid : state.elementSize = 0 ∨ 256 < state.elementSize ∨ state.retiring = true ∨ 2 ^ 32 ≤ index
-  · simp only [Array.at, if_pos invalid, reduceCtorEq] at prepared
-  · simp only [Array.at, if_neg invalid] at prepared
+  · simp only [Array.at, ite_eq_left invalid, reduceCtorEq] at prepared
+  · simp only [Array.at, ite_eq_right invalid] at prepared
     cases root : state.root with
     | none => simp [root] at prepared
     | some pointer =>
@@ -1216,7 +1216,7 @@ theorem Array.prepare_preserves_at (state : Array V) (target index : Nat) (choic
         | ready leaf =>
             have ready := seek_ready_extends state.memory (state.prepare target choice).next.memory extension
               pointer leaf (route index) observed
-            simp only [Array.at, fields.1, fields.2.1, if_neg invalid, rootKept, root, Option.bind_some, ready]
+            simp only [Array.at, fields.1, fields.2.1, ite_eq_right invalid, rootKept, root, Option.bind_some, ready]
             simpa only [root, Option.bind_some, observed] using prepared
 
 theorem Array.prepare_preserves_read (state : Array V) (target index : Nat) (choice : AllocationChoice)
@@ -1244,7 +1244,7 @@ theorem Array.request_config (state : Array V) (index : Nat) (choice : Allocatio
     (kind : Kind) (requested : (state.prepare index choice).request = some kind) :
     1 ≤ state.elementSize ∧ state.elementSize ≤ 256 := by
   by_cases invalid : state.elementSize = 0 ∨ 256 < state.elementSize ∨ state.retiring = true ∨ 2 ^ 32 ≤ index
-  · simp only [Array.prepare, if_pos invalid, reduceCtorEq] at requested
+  · simp only [Array.prepare, ite_eq_left invalid, reduceCtorEq] at requested
   · omega
 
 theorem Array.actual_request_bound (state : Array V) (index : Nat) (choice : AllocationChoice)
@@ -1296,7 +1296,7 @@ theorem directory_null (memory : Storage (Slot V)) (identity digit : Nat)
     load memory ((⟨identity, 0⟩ : Ptr) + digit) = some (.inl none) := by
   simp only [load, Ptr.add_block, Ptr.add_offset, Nat.zero_add, present, Kind.block]
   change ((List.replicate 128 (some (.inl none) : Option (Slot V)))[digit]?).join = _
-  rw [List.getElem?_replicate, if_pos inside]
+  rw [List.getElem?_replicate, ite_eq_left inside]
   rfl
 
 /-- A successful allocation at a genuinely missing link cannot fail its
@@ -1348,19 +1348,19 @@ theorem Array.prepare_progress (state : Array V) (index identity count : Nat)
       (state.prepare index (.fresh identity)).next.remainingInstalls index = some count ∧
       (state.prepare index (.fresh identity)).next.chain.length = state.chain.length + 1 := by
   by_cases invalid : state.elementSize = 0 ∨ 256 < state.elementSize ∨ state.retiring = true ∨ 2 ^ 32 ≤ index
-  · simp only [Array.remainingInstalls, if_pos invalid, reduceCtorEq] at remaining
+  · simp only [Array.remainingInstalls, ite_eq_left invalid, reduceCtorEq] at remaining
   · have bounded : index < 2 ^ 32 := by omega
     cases root : state.root with
     | none =>
         have countEq : count = 4 := by
-          simp only [Array.remainingInstalls, if_neg invalid, root, Option.some.injEq] at remaining
+          simp only [Array.remainingInstalls, ite_eq_right invalid, root, Option.some.injEq] at remaining
           omega
         have actual : state.prepare index (.fresh identity) =
             ⟨.pending, { state with
               memory := grown state.memory .directory identity
               root := some ⟨identity, 0⟩
               chain := identity :: state.chain }, 0, some .directory, true⟩ := by
-          simp only [Array.prepare, if_neg invalid, root, Array.install, calloc_fresh state.memory .directory identity fresh, grown]
+          simp only [Array.prepare, ite_eq_right invalid, root, Array.install, calloc_fresh state.memory .directory identity fresh, grown]
         rw [actual]
         refine ⟨rfl, ?_, by simp⟩
         have length := route_length index bounded
@@ -1370,17 +1370,17 @@ theorem Array.prepare_progress (state : Array V) (index identity count : Nat)
             have digitBound := route_digit index digit (by simp [path])
             have found := directory_null (grown state.memory .directory identity) identity digit (by simp [grown]) digitBound
             have restLength : rest.length = 3 := by simpa [path] using length
-            simp only [Array.remainingInstalls, if_neg invalid, seek, path, found]
+            simp only [Array.remainingInstalls, ite_eq_right invalid, seek, path, found]
             simp only [countEq, restLength]
     | some pointer =>
         cases observed : (seek state.memory pointer (route index)).2 with
         | ready leaf =>
-            simp only [Array.remainingInstalls, if_neg invalid, root, observed, Option.some.injEq] at remaining
+            simp only [Array.remainingInstalls, ite_eq_right invalid, root, observed, Option.some.injEq] at remaining
             omega
-        | refused => simp only [Array.remainingInstalls, if_neg invalid, root, observed, reduceCtorEq] at remaining
+        | refused => simp only [Array.remainingInstalls, ite_eq_right invalid, root, observed, reduceCtorEq] at remaining
         | missing slot suffix =>
             have countEq : count = suffix.length := by
-              simp only [Array.remainingInstalls, if_neg invalid, root, observed, Option.some.injEq] at remaining
+              simp only [Array.remainingInstalls, ite_eq_right invalid, root, observed, Option.some.injEq] at remaining
               omega
             have null := seek_missing_null state.memory pointer slot (route index) suffix observed
             obtain ⟨memory, stored, installed, extension, newBlock⟩ :=
@@ -1390,7 +1390,7 @@ theorem Array.prepare_progress (state : Array V) (index identity count : Nat)
                 ⟨.pending, { state with memory := memory, chain := identity :: state.chain },
                   (seek state.memory pointer (route index)).1,
                   some (if suffix.isEmpty then .elements else .directory), true⟩ := by
-              simpa only [Array.prepare, if_neg invalid, root, observed] using installed
+              simpa only [Array.prepare, ite_eq_right invalid, root, observed] using installed
             rw [actual]
             refine ⟨rfl, ?_, by simp⟩
             have linked := load_store_same (grown state.memory (if suffix.isEmpty then .elements else .directory) identity)
@@ -1400,14 +1400,14 @@ theorem Array.prepare_progress (state : Array V) (index identity count : Nat)
             cases suffix with
             | nil =>
                 simp only [seek] at newSeek
-                simp only [Array.remainingInstalls, if_neg invalid, root, newSeek, countEq, List.length_nil]
+                simp only [Array.remainingInstalls, ite_eq_right invalid, root, newSeek, countEq, List.length_nil]
             | cons digit rest =>
                 have digitBound : digit < 128 := route_digit index digit
                   (seek_missing_suffix_digits state.memory pointer slot (route index) (digit :: rest) observed digit (by simp))
                 have directory : memory.lookup identity = some Kind.directory.block := by simpa using newBlock
                 have read := directory_null memory identity digit directory digitBound
                 simp only [seek, read] at newSeek
-                simp only [Array.remainingInstalls, if_neg invalid, root, newSeek, countEq, List.length_cons]
+                simp only [Array.remainingInstalls, ite_eq_right invalid, root, newSeek, countEq, List.length_cons]
 
 
 theorem calloc_keeps_old_block (memory next : Storage (Slot V)) (kind : Kind)
@@ -1730,13 +1730,13 @@ theorem Array.remaining_ready (state : Array V) (index : Nat) (choice : Allocati
     (remaining : state.remainingInstalls index = some 0) :
     (state.prepare index choice).status = .ready ∧ (state.prepare index choice).next = state := by
   by_cases invalid : state.elementSize = 0 ∨ 256 < state.elementSize ∨ state.retiring = true ∨ 2 ^ 32 ≤ index
-  · simp only [Array.remainingInstalls, if_pos invalid, reduceCtorEq] at remaining
-  · simp only [Array.remainingInstalls, if_neg invalid] at remaining
+  · simp only [Array.remainingInstalls, ite_eq_left invalid, reduceCtorEq] at remaining
+  · simp only [Array.remainingInstalls, ite_eq_right invalid] at remaining
     cases root : state.root with
     | none => simp [root] at remaining
     | some pointer =>
         cases observed : (seek state.memory pointer (route index)).2 with
-        | ready leaf => simp only [Array.prepare, if_neg invalid, root, observed, and_self]
+        | ready leaf => simp only [Array.prepare, ite_eq_right invalid, root, observed, and_self]
         | refused => simp [root, observed] at remaining
         | missing slot suffix => simp [root, observed] at remaining
 
@@ -1829,8 +1829,8 @@ theorem Array.at_of_pointer_reads (state next : Array V)
       load next.memory address = some (.inl (some child)))
     (index : Nat) (address : Ptr) (before : state.at index = some address) : next.at index = some address := by
   by_cases invalid : state.elementSize = 0 ∨ 256 < state.elementSize ∨ state.retiring = true ∨ 2 ^ 32 ≤ index
-  · simp only [Array.at, if_pos invalid, reduceCtorEq] at before
-  · simp only [Array.at, if_neg invalid] at before
+  · simp only [Array.at, ite_eq_left invalid, reduceCtorEq] at before
+  · simp only [Array.at, ite_eq_right invalid] at before
     cases head : state.root with
     | none => simp [head] at before
     | some pointer =>
@@ -1839,7 +1839,7 @@ theorem Array.at_of_pointer_reads (state next : Array V)
         | missing slot suffix => simp [head, observed] at before
         | ready leaf =>
             have ready := seek_ready_of_pointer_reads state.memory next.memory kept pointer leaf (route index) observed
-            simp only [Array.at, size, retiring, if_neg invalid, root, head, Option.bind_some, ready]
+            simp only [Array.at, size, retiring, ite_eq_right invalid, root, head, Option.bind_some, ready]
             simpa only [head, Option.bind_some, observed] using before
 
 private theorem Array.write_eq_some_iff (state next : Array V) (index : Nat) (value : V) :
@@ -2070,8 +2070,8 @@ theorem Array.install_not_ready (state : Array V) (slot : Option Ptr) (kind : Ki
 theorem Array.ready_keeps_residual (state : Array V) (index : Nat) (choice : AllocationChoice)
     (ready : (state.prepare index choice).status = .ready) : (state.prepare index choice).next = state := by
   by_cases invalid : state.elementSize = 0 ∨ 256 < state.elementSize ∨ state.retiring = true ∨ 2 ^ 32 ≤ index
-  · simp only [Array.prepare, if_pos invalid, reduceCtorEq] at ready
-  · simp only [Array.prepare, if_neg invalid] at ready ⊢
+  · simp only [Array.prepare, ite_eq_left invalid, reduceCtorEq] at ready
+  · simp only [Array.prepare, ite_eq_right invalid] at ready ⊢
     cases root : state.root with
     | none =>
         simp only [root] at ready ⊢
@@ -2208,8 +2208,8 @@ theorem Pass.copy_ready_empty (state : Pass Value Key) (ready : state.copyOne.1 
 theorem Pass.step_ready_empty (state : Pass Value Key) (choice : AllocationChoice)
     (ready : (state.step choice).1 = .ready) : (state.step choice).2.todo = [] := by
   by_cases empty : state.todo.isEmpty = true
-  · simpa only [Pass.step, if_pos empty] using state.copy_ready_empty (by simpa only [Pass.step, if_pos empty] using ready)
-  · simp only [Pass.step, if_neg empty] at ready ⊢
+  · simpa only [Pass.step, ite_eq_left empty] using state.copy_ready_empty (by simpa only [Pass.step, ite_eq_left empty] using ready)
+  · simp only [Pass.step, ite_eq_right empty] at ready ⊢
     cases prepared : (state.prepareOne choice).1 with
     | pending | refused => simp [prepared] at ready
     | ready =>
@@ -2521,7 +2521,7 @@ decreasing_by
   omega
 
 @[simp] theorem reference_zero (before : Nat → Nat → Bool) (width first : Nat) :
-    reference before width first 0 = [] := by rw [reference, if_pos rfl]
+    reference before width first 0 = [] := by rw [reference, ite_eq_left rfl]
 
 theorem reference_perm (before : Nat → Nat → Bool) (width first count : Nat) :
     (reference before width first count).Perm (List.range' first count) := by
@@ -2530,12 +2530,12 @@ theorem reference_perm (before : Nat → Nat → Bool) (width first count : Nat)
       by_cases empty : count = 0
       · subst count; simp
       by_cases zero : width = 0
-      · rw [reference, if_neg empty, if_pos zero]
+      · rw [reference, ite_eq_right empty, ite_eq_left zero]
       have positive : 0 < min width count := Nat.lt_min.mpr ⟨by omega, by omega⟩
       have smaller : count - min width count - min width (count - min width count) < count := by omega
       have leftBound := Nat.min_le_right width count
       have rightBound := Nat.min_le_right width (count - min width count)
-      rw [reference, if_neg empty, if_neg zero]
+      rw [reference, ite_eq_right empty, ite_eq_right zero]
       exact ((List.merge_perm_append before).append (ih _ smaller _)).trans (by
         apply List.Perm.of_eq
         rw [List.range'_append_1]
@@ -2644,7 +2644,7 @@ private theorem setup_reference (before : Nat → Nat → Bool) (width output le
   have difference : length - (output + min width (length - output)) =
       length - output - min width (length - output) := by omega
   conv_rhs => rw [reference]
-  simp only [if_neg (by omega : length - output ≠ 0), if_neg (by omega : width ≠ 0), span,
+  simp only [ite_eq_right (by omega : length - output ≠ 0), ite_eq_right (by omega : width ≠ 0), span,
     Nat.add_sub_cancel_left, difference]
   congr 1
   congr 1
@@ -2682,7 +2682,7 @@ theorem step_valid (before : Nat → Nat → Bool) (state : State) (valid : Vali
   have outputBound := valid.output_le
   have lengthWord := valid.length_word
   have equation := valid.equation
-  simp only [State.step, if_neg (by omega : state.width ≠ 0)]
+  simp only [State.step, ite_eq_right (by omega : state.width ≠ 0)]
   by_cases active : state.active = true
   · simp only [active, Bool.not_true, Bool.false_eq_true, ↓reduceIte]
     obtain ⟨leftBound, middleBound, rightBound, endBound⟩ := valid.bounds active
@@ -2757,7 +2757,7 @@ theorem ready_fields (before : Nat → Nat → Bool) (state : State)
     (positive : 0 < state.width) (ready : (state.step before).1 = .ready) :
     state.active = false ∧ state.output = state.length ∧
       (state.step before).2 = { state with polls := state.polls + 1 } := by
-  simp only [State.step, if_neg (Nat.ne_of_gt positive)] at ready ⊢
+  simp only [State.step, ite_eq_right (Nat.ne_of_gt positive)] at ready ⊢
   split at ready
   · rename_i inactive
     have activeFalse : state.active = false := by simpa using inactive
@@ -2824,7 +2824,7 @@ theorem step_shape (before : Nat → Nat → Bool) (state : State) :
 
 theorem step_polls (before : Nat → Nat → Bool) (state : State) (positive : 0 < state.width) :
     (state.step before).2.polls = state.polls + 1 := by
-  simp only [State.step, if_neg (by omega : state.width ≠ 0)]
+  simp only [State.step, ite_eq_right (by omega : state.width ≠ 0)]
   split
   · split <;> rfl
   · split <;> rfl
@@ -2838,13 +2838,13 @@ theorem one_head_emission (before : Nat → Nat → Bool) (state : State)
           (state.step before).2.word = state.word ++ [state.left]) ∨
         ((state.step before).2.left = state.left ∧ (state.step before).2.right = state.right + 1 ∧
           (state.step before).2.word = state.word ++ [state.right])) := by
-  simp only [State.step, if_neg (Nat.ne_of_gt positive), active, Bool.not_true,
+  simp only [State.step, ite_eq_right (Nat.ne_of_gt positive), active, Bool.not_true,
     Bool.false_eq_true, ↓reduceIte, live]
   split <;> simp [State.word]
 
 theorem step_not_refused (before : Nat → Nat → Bool) (state : State) (positive : 0 < state.width) :
     (state.step before).1 ≠ .refused := by
-  simp only [State.step, if_neg (by omega : state.width ≠ 0)]
+  simp only [State.step, ite_eq_right (by omega : state.width ≠ 0)]
   split
   · split <;> simp
   · split <;> simp
@@ -2859,7 +2859,7 @@ theorem step_progress (before : Nat → Nat → Bool) (state : State) (valid : V
   have positive := valid.width_pos
   have outputBound := valid.output_le
   have nextValid := step_valid before state valid
-  simp only [State.step, if_neg (by omega : state.width ≠ 0)] at pending ⊢
+  simp only [State.step, ite_eq_right (by omega : state.width ≠ 0)] at pending ⊢
   by_cases active : state.active = true
   · simp only [active, Bool.not_true, Bool.false_eq_true, ↓reduceIte] at pending ⊢
     by_cases exhausted : state.exhausted = true
@@ -2867,7 +2867,7 @@ theorem step_progress (before : Nat → Nat → Bool) (state : State) (valid : V
     · simp only [exhausted, Bool.false_eq_true, ↓reduceIte] at pending ⊢
       simp only [State.rank, active, exhausted, Bool.false_eq_true, ↓reduceIte]
       have nextBound := nextValid.output_le
-      simp only [State.step, if_neg (by omega : state.width ≠ 0), active,
+      simp only [State.step, ite_eq_right (by omega : state.width ≠ 0), active,
         Bool.not_true, Bool.false_eq_true, ↓reduceIte, exhausted] at nextBound
       change state.output + 1 ≤ state.length at nextBound
       split <;> split <;> omega
@@ -3113,7 +3113,7 @@ theorem reference_final_merge (before : Nat → Nat → Bool) (width length : Na
   · subst length; simp [span]
   · have leftBound := Nat.min_le_right width length
     have clipped : min width (length - min width length) = length - min width length := by omega
-    rw [reference, if_neg empty, if_neg (by omega : width ≠ 0)]
+    rw [reference, ite_eq_right empty, ite_eq_right (by omega : width ≠ 0)]
     simp only [Nat.zero_add, clipped]
     have exhausted : length - min width length - (length - min width length) = 0 := by omega
     rw [exhausted, reference_zero, List.append_nil]
@@ -3609,7 +3609,7 @@ theorem commit_represents (state : Stack V) (entries : List (Ptr × V)) (valid :
   · intro index previous content found
     by_cases prior : index < entries.length
     · have old : entries[index]? = some (previous, content) := by
-        simpa only [List.getElem?_append, if_pos prior] using found
+        simpa only [List.getElem?_append, ite_eq_left prior] using found
       have stored := valid.records_live index previous content old
       obtain ⟨priorAddress, priorAt, different⟩ := support.2.2 index (by omega)
       have kept := state.backing.write_read_other backing (state.depth - 1) (some pointer)
@@ -3666,13 +3666,13 @@ theorem advance_ready_keeps (state : Stack V) (pageChoice recordChoice : Allocat
 theorem prepare_ready_address (backing : Array (Option Ptr)) (index : Nat) (choice : AllocationChoice)
     (ready : (backing.prepare index choice).status = .ready) : ∃ address, backing.at index = some address := by
   by_cases invalid : backing.elementSize = 0 ∨ 256 < backing.elementSize ∨ backing.retiring = true ∨ 2 ^ 32 ≤ index
-  · simp only [Array.prepare, if_pos invalid, reduceCtorEq] at ready
-  · simp only [Array.prepare, if_neg invalid] at ready
+  · simp only [Array.prepare, ite_eq_left invalid, reduceCtorEq] at ready
+  · simp only [Array.prepare, ite_eq_right invalid] at ready
     cases root : backing.root with
     | none => exact (backing.install_not_ready none .directory choice 0 (by simpa only [root] using ready)).elim
     | some pointer =>
         cases observed : (seek backing.memory pointer (route index)).2 with
-        | ready leaf => exact ⟨leaf + offset index, by simp only [Array.at, if_neg invalid, root, Option.bind_some, observed]⟩
+        | ready leaf => exact ⟨leaf + offset index, by simp only [Array.at, ite_eq_right invalid, root, Option.bind_some, observed]⟩
         | refused => simp [root, observed] at ready
         | missing slot suffix =>
             exact (backing.install_not_ready (some slot) (if suffix.isEmpty then .elements else .directory)
@@ -3967,7 +3967,7 @@ theorem committed_pop (state : Stack V) (entries : List (Ptr × V)) (pointer : P
     · intro index previous content present
       have inside : index < entries.length := (List.getElem?_eq_some_iff.mp present).1
       have old := valid.records_live index previous content (by
-        simpa only [List.getElem?_append, if_pos inside] using present)
+        simpa only [List.getElem?_append, ite_eq_left inside] using present)
       obtain ⟨priorAddress, priorAt, different⟩ := support.2.2 index (by omega)
       have kept := state.backing.write_read_other backing (state.depth - 1) none address location support.2.1
         written index priorAddress priorAt different
@@ -4073,7 +4073,7 @@ theorem cleanup_pop (clear : V → Bool) (state : Stack V) (entries : List (Ptr 
           rcases entry with ⟨pointer, value⟩
           have depth : state.depth = entries.length + 1 := by simpa [pending] using valid.depth
           have top : state.top = some value := by
-            simp only [Stack.top, if_neg (Nat.ne_of_gt positive)]
+            simp only [Stack.top, ite_eq_right (Nat.ne_of_gt positive)]
             exact committed_read state (entries ++ [(pointer, value)]) valid admitted.1
               (state.depth - 1) pointer value (by simp [depth])
           have clearTop := admitted.2.1 value top
@@ -4262,9 +4262,9 @@ theorem write_top_represents (state : Stack V) (entries : List (Ptr × V)) (poin
   · intro index previous content present
     by_cases prior : index < entries.length
     · have located : entries[index]? = some (previous, content) := by
-        simpa only [List.getElem?_append, if_pos prior] using present
+        simpa only [List.getElem?_append, ite_eq_left prior] using present
       have oldEntry := valid.records_live index previous content (by
-        simpa only [List.getElem?_append, if_pos prior] using located)
+        simpa only [List.getElem?_append, ite_eq_left prior] using located)
       have different : previous.block ≠ pointer.block := by
         intro same
         have member : previous.block ∈ entries.map (fun entry => entry.1.block) :=
@@ -4330,7 +4330,7 @@ theorem published_request_record (state : Stack V) (choice : AllocationChoice) (
   | none => simp [Stack.publishPending, pending] at requested
   | some value =>
       by_cases blocked : (!state.slotWritable || !state.slotVacant) = true
-      · simp only [Stack.publishPending, pending, if_pos blocked, reduceCtorEq] at requested
+      · simp only [Stack.publishPending, pending, ite_eq_left blocked, reduceCtorEq] at requested
       · cases allocated : newRecord state.records value choice with
         | none => simpa [Stack.publishPending, pending, blocked, allocated] using requested.symm
         | some result =>

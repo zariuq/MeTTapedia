@@ -779,7 +779,7 @@ theorem evaluate_quantified_within_returns (program : Program)
             apply Mettapedia.OSLF.MeTTaIL.ConditionalEquationExecution.assignment_free_names_covered footprint _ _ name occurs
             apply Mettapedia.OSLF.MeTTaIL.GeneralPremise.Query.bound_parameter_free_within footprint parameter _ initial covered.1
             exact covered.2 element List.mem_cons_self
-          rw [WellSorted.FreeTypeContext.ofList_entriesOn, if_pos member]
+          rw [WellSorted.FreeTypeContext.ofList_entriesOn, ite_eq_left member]
         exact quantified_cons_in_extension_returns program premiseAgreement selected state environment outer free
           context parameter body index element elements initial tail same
           (v "declarations") (v "free") (v "goal") (v "continuation") (by

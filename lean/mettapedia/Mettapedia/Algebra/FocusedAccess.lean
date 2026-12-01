@@ -220,7 +220,7 @@ theorem below_put (pre : List σ) (part store : List σ → V) (path : List σ) 
 /-- **Frame**: writing below `pre` changes nothing outside its cone. -/
 theorem below_put_of_not_prefix {pre path : List σ} (outside : ¬ pre <+: path)
     (part store : List σ → V) : (below pre).put part store path = store path := by
-  rw [below_put, if_neg outside]
+  rw [below_put, ite_eq_right outside]
 
 /-- **Nesting is concatenation.** -/
 theorem below_comp_below (first second : List σ) :
@@ -231,13 +231,13 @@ theorem below_comp_below (first second : List σ) :
   · funext part store path
     simp only [Lens.comp, below_put, below_get]
     by_cases outer : first <+: path
-    · rw [if_pos outer]
+    · rw [ite_eq_left outer]
       by_cases inner : second <+: path.drop first.length
-      · rw [if_pos inner, if_pos ((append_prefix_iff first second path).mpr ⟨outer, inner⟩),
+      · rw [ite_eq_left inner, ite_eq_left ((append_prefix_iff first second path).mpr ⟨outer, inner⟩),
           List.drop_drop, List.length_append, Nat.add_comm]
-      · rw [if_neg inner, if_neg fun both => inner ((append_prefix_iff first second path).mp both).2]
+      · rw [ite_eq_right inner, ite_eq_right fun both => inner ((append_prefix_iff first second path).mp both).2]
         exact congrArg store (List.prefix_iff_eq_append.mp outer)
-    · rw [if_neg outer, if_neg fun both => outer ((append_prefix_iff first second path).mp both).1]
+    · rw [ite_eq_right outer, ite_eq_right fun both => outer ((append_prefix_iff first second path).mp both).1]
 
 /-- Writing below one prefix leaves the reading below an incomparable prefix
 unchanged. -/
@@ -266,13 +266,13 @@ theorem independent_below_iff [Nontrivial V] (first second : List σ) :
       have seen := congrFun (independent.get_left_put_right (fun _ => b) (fun _ => a))
         (second.drop first.length)
       rw [below_get, below_get, List.prefix_iff_eq_append.mp firstBelow, below_put,
-        if_pos (List.prefix_refl second)] at seen
+        ite_eq_left (List.prefix_refl second)] at seen
       exact different seen.symm
     · intro secondBelow
       have seen := congrFun (independent.get_right_put_left (fun _ => b) (fun _ => a))
         (first.drop second.length)
       rw [below_get, below_get, List.prefix_iff_eq_append.mp secondBelow, below_put,
-        if_pos (List.prefix_refl first)] at seen
+        ite_eq_left (List.prefix_refl first)] at seen
       exact different seen.symm
   · rintro ⟨notFirst, notSecond⟩
     refine ⟨below_get_put_of_incomparable notFirst notSecond,
@@ -332,7 +332,7 @@ theorem prefix_lcp_iff : ∀ (pre first second : List σ),
                     rw [List.cons_prefix_cons] at belowFirst belowSecond
                     obtain ⟨rfl, belowFirst⟩ := belowFirst
                     obtain ⟨rfl, belowSecond⟩ := belowSecond
-                    simp only [lcp, if_true, List.cons_prefix_cons, true_and]
+                    simp only [lcp, ite_true, List.cons_prefix_cons, true_and]
                     exact ih first second belowFirst belowSecond
 
 /-- Both cones lie in the cone of the longest common prefix. -/

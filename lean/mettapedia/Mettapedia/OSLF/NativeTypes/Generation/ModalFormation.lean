@@ -65,7 +65,7 @@ theorem generated_m_form (snapshot : Snapshot) (language : LanguageFragment)
     generated_modal_parameters_complete snapshot language logic vertex schema member
   have formed : ((generate snapshot language logic vertex).modalFormer? schema inputs).isSome = true := by
     unfold Generated.modalFormer?
-    rw [if_pos ⟨accepted, enabled,
+    rw [ite_eq_left ⟨accepted, enabled,
       generated_schema_admitted member⟩]
     split
     · rename_i absent
@@ -90,7 +90,7 @@ theorem generated_modal_same_output_sort {generated : Generated}
         Mettapedia.OSLF.NativeTypes.Modal.Formation.generatedFormer schema parameters.inputs
           parameters.output parameters.output inputs.1 inputs.2⟩ := by
   unfold Generated.modalFormer?
-  rw [if_pos ⟨accepted, enabled, generated_schema_admitted member⟩]
+  rw [ite_eq_left ⟨accepted, enabled, generated_schema_admitted member⟩]
   split
   · rename_i absent
     rw [computed] at absent

@@ -99,7 +99,7 @@ def NativeNatAdd (first second result : Nat) : Prop :=
 theorem nativeNatAdd_iff (first second result : Nat) :
     NativeNatAdd first second result ↔ result = first + second := by
   simp only [NativeNatAdd, coreSem, undefinedAt, CoreOp.fn,
-    CoreOp.isPartial, Bool.false_eq_true, false_and, if_false,
+    CoreOp.isPartial, Bool.false_eq_true, false_and, ite_false,
     Outcome.val.injEq]
   constructor
   · intro equal

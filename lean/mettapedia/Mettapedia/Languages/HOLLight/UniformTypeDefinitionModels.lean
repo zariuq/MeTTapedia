@@ -234,7 +234,7 @@ theorem meanings_abstraction (substitution : TypeSubst) :
       abstractionAnnotation (request := request) (result := result) substitution =
         abstractionAnnotation (request := request) (result := result) source := ⟨substitution, rfl⟩
   simp only [model, HOL.HenkinModel.standard]
-  simp only [meanings, dif_pos existsInstance]
+  simp only [meanings, dite_eq_left existsInstance]
   apply eq_of_heq
   exact (eqRec_heq _ _).trans
     (abstractionInstance_choice_independent history accepted proof other assignment existsInstance.choose_spec.symm)
@@ -249,8 +249,8 @@ theorem meanings_representation (substitution : TypeSubst) :
       representationAnnotation (request := request) (result := result) substitution =
         representationAnnotation (request := request) (result := result) source := ⟨substitution, rfl⟩
   simp only [model, HOL.HenkinModel.standard]
-  simp only [meanings, dif_neg (SourceTypeDefinitionTransport.admitted_constants_distinct accepted),
-    dif_pos existsInstance]
+  simp only [meanings, dite_eq_right (SourceTypeDefinitionTransport.admitted_constants_distinct accepted),
+    dite_eq_left existsInstance]
   apply eq_of_heq
   exact (eqRec_heq _ _).trans
     (representationInstance_choice_independent history accepted proof other assignment existsInstance.choose_spec.symm)
@@ -262,7 +262,7 @@ theorem meanings_other {constant : Const} {annotation : Ty} {type : HOL.Ty Atomi
     (model history accepted proof other assignment).constDen (.constant constant annotation typed) =
       (carrierModel history accepted proof other assignment).constDen (.constant constant annotation typed) := by
   classical
-  simp only [model, HOL.HenkinModel.standard, meanings, dif_neg notAbstraction, dif_neg notRepresentation]
+  simp only [model, HOL.HenkinModel.standard, meanings, dite_eq_right notAbstraction, dite_eq_right notRepresentation]
 
 theorem meanings_variable (sourceVar : SourceVar) {type : HOL.Ty AtomicTy}
     (typed : sourceVar.ty.toHOL = type) :

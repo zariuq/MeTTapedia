@@ -259,7 +259,7 @@ theorem compile_union (inputs : String → ℕ → Bool) (language : LanguageDef
   unfold compile at one two ⊢
   by_cases guard : (language.equations.isEmpty && !language.hasAlgebraDeclarations) = true
   · simp only [LanguageDef.hasAlgebraDeclarations] at guard
-    simp only [LanguageDef.hasAlgebraDeclarations, guard, if_true] at one two ⊢
+    simp only [LanguageDef.hasAlgebraDeclarations, guard, ite_true] at one two ⊢
     exact lowerRules_append inputs one two
   · simp only [LanguageDef.hasAlgebraDeclarations] at guard
     simp only [LanguageDef.hasAlgebraDeclarations, guard] at one

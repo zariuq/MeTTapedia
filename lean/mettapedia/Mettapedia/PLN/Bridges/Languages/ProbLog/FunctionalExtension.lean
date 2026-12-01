@@ -45,7 +45,7 @@ noncomputable def realize (prog : ProbLogProgram σ n) (queries : Fin m → Grou
 
 theorem worldWeight_le_one (p : ProbAssignment n) (normalized : ∀ index, p index ≤ 1)
     (world : Fin (2 ^ n)) : worldWeight p world ≤ 1 := by
-  apply Finset.prod_le_one'
+  apply Finset.prod_le_one
   intro index _
   unfold factWeight
   split_ifs

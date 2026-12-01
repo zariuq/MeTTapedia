@@ -79,9 +79,9 @@ theorem lookup_some_iff (range : Range Key) (sorted : range.Sorted) (target : Ke
       change range.read (range.seek target).1.lo = target
       simpa [position] using equal
     dsimp only [lookup]
-    rw [if_pos active]
+    rw [ite_eq_left active]
     dsimp only
-    rw [if_pos atKey, position]
+    rw [ite_eq_left atKey, position]
 
 theorem lookup_none_iff (range : Range Key) (sorted : range.Sorted) (target : Key) :
     (lookup range target).1 = none ↔ target ∉ range.view := by

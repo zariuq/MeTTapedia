@@ -112,7 +112,7 @@ theorem piToPattern_renameFree (P : Process) (y z : Name)
           List.map_cons, List.map_nil, applySubst_fvar_single]
         erw [applySubst_fresh_single (isFresh_closeFVar_self 0 y (piToPattern P))
           (noExplicitSubst_closeFVar (piToPattern_noExplicitSubst P))]
-      · simp only [Process.renameFree, if_neg wy, piToPattern, applySubst,
+      · simp only [Process.renameFree, ite_eq_right wy, piToPattern, applySubst,
           List.map_cons, List.map_nil, applySubst_fvar_single]
         rw [ih freshBody]
         erw [applySubst_closeFVar_comm_single (Ne.symm wy) (Ne.symm wz)
@@ -130,7 +130,7 @@ theorem piToPattern_renameFree (P : Process) (y z : Name)
           List.map_cons, List.map_nil]
         erw [applySubst_fresh_single (isFresh_closeFVar_self 0 y (piToPattern P))
           (noExplicitSubst_closeFVar (piToPattern_noExplicitSubst P))]
-      · simp only [Process.renameFree, if_neg wy, piToPattern, applySubst,
+      · simp only [Process.renameFree, ite_eq_right wy, piToPattern, applySubst,
           List.map_cons, List.map_nil]
         rw [ih freshBody]
         erw [applySubst_closeFVar_comm_single (Ne.symm wy) (Ne.symm wz)

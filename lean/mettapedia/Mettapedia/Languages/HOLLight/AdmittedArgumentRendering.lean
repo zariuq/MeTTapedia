@@ -173,9 +173,9 @@ theorem output_decodes (pattern : Pattern) :
     decodeWith canonicalCodec (output pattern) =
       if argumentValidAt 0 pattern then some (renderedArgument pattern) else none := by
   cases admitted : argumentValidAt 0 pattern with
-  | false => simp only [output, admitted, Bool.false_eq_true, if_false]; rfl
+  | false => simp only [output, admitted, Bool.false_eq_true, ite_false]; rfl
   | true =>
-      simpa only [output, admitted, if_true, argumentWire] using
+      simpa only [output, admitted, ite_true, argumentWire] using
         decodeWith_encodeWith canonicalCodec (renderedArgument pattern)
 
 /-- Every halting run of the joined machine has the specified output. -/
@@ -194,7 +194,7 @@ theorem run_decodes {pattern : Pattern} {word : List Alphabet}
 theorem refused_not_decodable {pattern : Pattern} (refused : argumentValidAt 0 pattern = false)
     {word : List Alphabet} (run : TM2Outputs machine (patternWire pattern) (some word)) :
     decodeWith canonicalCodec word = none := by
-  simpa only [refused, Bool.false_eq_true, if_false] using run_decodes run
+  simpa only [refused, Bool.false_eq_true, ite_false] using run_decodes run
 
 private theorem composition_finite (first second : FinTM2)
     (firstFinite : ∀ key, Finite (first.Γ key))

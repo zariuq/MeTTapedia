@@ -94,11 +94,11 @@ theorem normal_succ {count : Nat} {components : List Pattern} (atomic : (Prenex.
         simpa [dropIndex, firstBelow, secondBelow] using same
       · intro index member
         have below := notCount index member
-        simp only [dropIndex, if_pos below]
+        simp only [dropIndex, ite_eq_left below]
         exact below
       · intro index
         simp only [dropIndex]
-        rw [if_neg (by omega)]
+        rw [ite_eq_right (by omega)]
         omega
 
 /-- **Closing names around a block reads it only through its canonical form.** -/
@@ -322,7 +322,7 @@ theorem align_inside {count unfolded : Nat} {others rest : List Pattern} {relabe
       apply rename_congr
       intro index free
       have := boundOthers component member index free
-      simp only [Function.comp_apply, swapFirstIs, liftIndex, closeIs, shiftAbove, Nat.not_lt_zero, if_false]
+      simp only [Function.comp_apply, swapFirstIs, liftIndex, closeIs, shiftAbove, Nat.not_lt_zero, ite_false]
       split_ifs <;> omega
     · rw [contextIs, List.map_map]
       conv_rhs => rw [← List.map_id copyComponents]
@@ -363,7 +363,7 @@ theorem align_inside {count unfolded : Nat} {others rest : List Pattern} {relabe
       apply rename_congr
       intro index free
       have := boundRest component member index free
-      simp only [Function.comp_apply, swapSecondIs, liftIndex, closeIs, shiftAbove, Nat.not_lt_zero, if_false]
+      simp only [Function.comp_apply, swapSecondIs, liftIndex, closeIs, shiftAbove, Nat.not_lt_zero, ite_false]
       split_ifs <;> omega
     · rw [contextIs, List.map_map]
       refine List.map_congr_left fun component member => ?_
@@ -373,10 +373,10 @@ theorem align_inside {count unfolded : Nat} {others rest : List Pattern} {relabe
       have := boundCopy component member index free
       simp only [Function.comp_apply, highIs, liftIndex]
       by_cases own : index < copies
-      · rw [if_pos own, show count + bound + index = count + (bound + index) by omega, outer]
+      · rw [ite_eq_left own, show count + bound + index = count + (bound + index) by omega, outer]
         simp only [swapSecondIs, closeIs]
         split_ifs <;> omega
-      · rw [if_neg own, if_neg own]
+      · rw [ite_eq_right own, ite_eq_right own]
         by_cases inside : index - copies < count
         · have small := below (index - copies) inside (copyAttached component member (index - copies) inside (by
             rw [mentions_iff, show copies + (index - copies) = index by omega]

@@ -64,7 +64,7 @@ theorem smallEnv_respects : BagForms.RespectsCanon smallEnv := by
   simp only [smallEnv] at member ⊢
   split at member
   · rename_i isSmall
-    rw [if_pos isSmall]
+    rw [ite_eq_left isSmall]
     match arguments, member with
     | [term], member =>
       simp only at member ⊢
@@ -72,7 +72,7 @@ theorem smallEnv_respects : BagForms.RespectsCanon smallEnv := by
       · rename_i holds
         rw [List.mem_singleton.mp member]
         simp only [List.map_cons, List.map_nil]
-        rw [if_pos (by rw [smallTerm_canon]; exact holds)]
+        rw [ite_eq_left (by rw [smallTerm_canon]; exact holds)]
         exact List.mem_singleton_self _
       · exact absurd member List.not_mem_nil
   · exact absurd member List.not_mem_nil

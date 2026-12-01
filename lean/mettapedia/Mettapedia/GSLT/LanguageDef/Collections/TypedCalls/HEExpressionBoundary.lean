@@ -238,11 +238,11 @@ theorem merge_early (space : Space) (dispatch_ : GroundedDispatch)
   dsimp only
   cases nonFunction : hasNonFunction types with
   | true => simp only [earlyFor, nonFunction, Bool.not_true, Bool.false_and,
-      Bool.false_eq_true, if_false, List.nil_append]; exact (nonempty_or_nil _).symm
+      Bool.false_eq_true, ite_false, List.nil_append]; exact (nonempty_or_nil _).symm
   | false =>
       cases failed : checksFailed space q fuel types with
       | false => simp only [earlyFor, nonFunction, failed, Bool.not_false, Bool.true_and,
-          Bool.false_eq_true, if_false, if_true, List.nil_append]
+          Bool.false_eq_true, ite_false, ite_true, List.nil_append]
                  exact (nonempty_or_nil _).symm
       | true =>
           have absent := entries_empty_of_error_gate space q fuel types (by simp [nonFunction, failed])

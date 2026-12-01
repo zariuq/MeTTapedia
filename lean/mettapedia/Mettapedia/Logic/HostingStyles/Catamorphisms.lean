@@ -290,8 +290,8 @@ noncomputable def use (claim : P.Claim) (context : P.Use) : P.Claim :=
 theorem stableUnder_judgment : StableUnder P.use (fun claim : P.Claim => claim.1) := by
   intro first second same context
   by_cases agrees : context.1 = first.1
-  · rw [use, use, dif_pos agrees, dif_pos (agrees.trans same)]
-  · rw [use, use, dif_neg agrees, dif_neg fun other => agrees (other.trans same.symm)]
+  · rw [use, use, dite_eq_left agrees, dite_eq_left (agrees.trans same)]
+  · rw [use, use, dite_eq_right agrees, dite_eq_right fun other => agrees (other.trans same.symm)]
     exact same
 
 /-- **For the purpose of seeing which judgment is claimed, the judgment is

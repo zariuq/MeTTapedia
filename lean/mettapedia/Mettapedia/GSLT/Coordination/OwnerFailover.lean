@@ -748,7 +748,7 @@ theorem stale_accept_refused (fencedOn : fenced = true) (s : State V P C) {a : V
     {log : List C} (stale : e < (s.acc a).promised) :
     apply quorum fenced valid s (.accept a who e log) = s := by
   simp only [apply]
-  rw [if_neg fun guard => by have := guard.2.1 fencedOn; omega]
+  rw [ite_eq_right fun guard => by have := guard.2.1 fencedOn; omega]
 
 /-! ### What is sent stays sent -/
 

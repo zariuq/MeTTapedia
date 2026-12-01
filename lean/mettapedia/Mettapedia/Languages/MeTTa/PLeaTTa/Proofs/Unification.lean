@@ -220,7 +220,7 @@ private theorem freshVariantWitness_lookup_fresh_aux
         have hbeq : (fresh source == fresh head) = false := by
           simp [hfreshNe]
         simp only [List.map_cons, Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.lookup, hbeq,
-          Bool.false_eq_true, if_false]
+          Bool.false_eq_true, ite_false]
         exact ih (by
           intro left hleft right hright hequal
           exact hinjective left (by simp [hleft]) right (by simp [hright])
@@ -252,7 +252,7 @@ private theorem freshVariantWitness_lookup_source_none_aux
       have hne : target ≠ fresh head := Ne.symm (hdisjoint head (by simp))
       have hbeq : (target == fresh head) = false := by simp [hne]
       simp only [List.map_cons, Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.lookup, hbeq,
-        Bool.false_eq_true, if_false]
+        Bool.false_eq_true, ite_false]
       exact ih (by
         intro source hsource
         exact hdisjoint source (by simp [hsource]))
@@ -282,12 +282,12 @@ private theorem freshVariantWitness_lookup_shape_aux
       by_cases heq : name = fresh head
       · subst name
         simp only [List.map_cons, Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.lookup, beq_self_eq_true,
-          if_true, Option.some.injEq] at hlookup
+          ite_true, Option.some.injEq] at hlookup
         subst value
         exact ⟨head, by simp, rfl, rfl⟩
       · have hbeq : (name == fresh head) = false := by simp [heq]
         simp only [List.map_cons, Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.lookup, hbeq,
-          Bool.false_eq_true, if_false] at hlookup
+          Bool.false_eq_true, ite_false] at hlookup
         obtain ⟨source, hsource, hname, hvalue⟩ := ih hlookup
         exact ⟨source, by simp [hsource], hname, hvalue⟩
 
@@ -352,7 +352,7 @@ private theorem lookup_ne_none_key_mem (binding : Subst) (name : String)
       by_cases heq : name = key
       · simp [heq]
       · have hbeq : (name == key) = false := by simp [heq]
-        simp only [Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.lookup, hbeq, Bool.false_eq_true, if_false]
+        simp only [Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.lookup, hbeq, Bool.false_eq_true, ite_false]
           at hlookup
         simp [ih hlookup]
 
@@ -542,10 +542,10 @@ private theorem erase_eq_self_of_lookup_none (b : Subst) (name : String)
         simp [Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.lookup] at hlookup
       · have hbeq : (name == key) = false := by simp [heq]
         simp only [Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.lookup, hbeq, Bool.false_eq_true,
-          if_false] at hlookup
+          ite_false] at hlookup
         have hkeep : (key != name) = true := by simp [Ne.symm heq]
         simp only [Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.erase, List.filter_cons]
-        rw [if_pos hkeep]
+        rw [ite_eq_left hkeep]
         congr 1
         exact ih hlookup
 
@@ -572,7 +572,7 @@ def SubstTopological.cons_of_fresh (b : Subst)
       simp [Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.lookup]
     · have hbeq : (source == name) = false := by simp [heq]
       simp only [List.mem_cons, Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.lookup, hbeq,
-        Bool.false_eq_true, if_false]
+        Bool.false_eq_true, ite_false]
       constructor
       · intro hmem
         rcases hmem with hmem | hmem
@@ -701,7 +701,7 @@ def unifyRoundsWith_topological (groundEq : Ground → Ground → Bool)
                   constraintMap_equationsAvoid b name target rest hname
                     hhead.2 hrest
                 simp only [hdecompose, hoccursFalse, Bool.false_eq_true,
-                  if_false] at hresult
+                  ite_false] at hresult
                 rw [hextend] at hresult
                 exact ih _ _ _ hnextTopological hnextEquations hresult
 
@@ -866,7 +866,7 @@ private theorem unifyRoundsWith_avoidsExternal
                   SubstEntriesAvoid.extend external generated name target
                     hgenerated hhead.1 hhead.2
                 simp only [hdecompose, hoccursFalse, Bool.false_eq_true,
-                  if_false] at hresult
+                  ite_false] at hresult
                 exact ih _ _ _ hnextEquations hnextGenerated hresult
 
 private theorem unifyTopWith_avoidsExternal
@@ -1182,7 +1182,7 @@ theorem SubstEntriesAvoid.lookup (external generated : Subst)
         exact havoid (name, target) (by simp)
       · have hbeq : (name == key) = false := by simp [heq]
         simp only [Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.lookup, hbeq, Bool.false_eq_true,
-          if_false] at hlookup
+          ite_false] at hlookup
         apply ih
         · intro entry hentry
           exact havoid entry (by simp [hentry])
@@ -1198,9 +1198,9 @@ private theorem lookup_append_local (left right : Subst) (name : String) :
       rcases binding with ⟨key, value⟩
       simp only [List.cons_append, Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.lookup]
       by_cases hkey : (name == key) = true
-      · rw [if_pos hkey, if_pos hkey]
+      · rw [ite_eq_left hkey, ite_eq_left hkey]
         simp
-      · rw [if_neg hkey, if_neg hkey]
+      · rw [ite_eq_right hkey, ite_eq_right hkey]
         exact ih
 
 private theorem lookup_map_values_local (transform : Atom → Atom)
@@ -1213,9 +1213,9 @@ private theorem lookup_map_values_local (transform : Atom → Atom)
       rcases binding with ⟨key, value⟩
       simp only [List.map_cons, Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.lookup]
       by_cases hkey : (name == key) = true
-      · rw [if_pos hkey, if_pos hkey]
+      · rw [ite_eq_left hkey, ite_eq_left hkey]
         simp
-      · rw [if_neg hkey, if_neg hkey]
+      · rw [ite_eq_right hkey, ite_eq_right hkey]
         exact ih
 
 theorem lookup_compose (generated base : Subst) (name : String) :
@@ -1368,7 +1368,7 @@ def SubstTopological.compose_of_avoids (base generated : Subst)
               generatedTopological.order.length :=
             List.idxOf_lt_length_of_mem hdependencyMem
           simp only [List.idxOf_append, hdependencyMem,
-            hsourceNotGenerated, if_true, if_false]
+            hsourceNotGenerated, ite_true, ite_false]
           omega
 
 /-- `unifyB` preserves the elimination-order certificate.  The unifier runs
@@ -2025,7 +2025,7 @@ private def unifyRoundsWith_exact_sound_of_unifier
                       (subst_apply_singleton_of_eq witness name target
                         hwitnessHead item.2).symm
                 simp only [hdecompose, hoccursFalse, Bool.false_eq_true,
-                  if_false] at hresult
+                  ite_false] at hresult
                 rw [hextend] at hresult
                 have hrecursive := ih nextEquations
                   ((name, target) :: base) result hnextTopological hnextAvoid
@@ -2964,7 +2964,7 @@ private theorem unifyRoundsWith_result_variablesSatisfy
                     (fun name member =>
                       included name (headSupported.2.1 name member))
                 simp only [decomposed, occursFalse, Bool.false_eq_true,
-                  if_false] at returned
+                  ite_false] at returned
                 exact induction (allowed.erase source) nextEquations
                   (Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.extend base source replacement) result
                   nextSupported nextIncluded extendedSupported returned
@@ -4138,7 +4138,7 @@ private def unifyRoundsWith_equivalent_sound
                   exact constraintMap_equationsAvoid base name target rest
                     nameAbsent headAvoid.2 restAvoid
                 simp only [decomposed, occursFalse, Bool.false_eq_true,
-                  if_false] at returned
+                  ite_false] at returned
                 rw [extendEq] at returned
                 have recursive :=
                   induction nextEquations ((name, target) :: base)
@@ -4344,7 +4344,7 @@ private theorem unifyRoundsWith_lookupEquivalent_of_unifier
                   by_cases same : source = name
                   · subst source
                     simp only [Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.lookup, beq_self_eq_true,
-                      if_true, Option.some.injEq] at lookup
+                      ite_true, Option.some.injEq] at lookup
                     subst value
                     exact headEquivalent
                   · have oldLookup :
@@ -4352,7 +4352,7 @@ private theorem unifyRoundsWith_lookupEquivalent_of_unifier
                       simpa [Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.lookup, same] using lookup
                     exact candidateRealizesBase source value oldLookup
                 simp only [decomposed, occursFalse, Bool.false_eq_true,
-                  if_false] at returned
+                  ite_false] at returned
                 rw [extendEq] at returned
                 exact induction nextEquations
                   ((name, target) :: base) result nextTopological
@@ -4872,7 +4872,7 @@ theorem nan_payloads_are_prolog_equivalent
       (.gnd (.float left)) (.gnd (.float right)) := by
   apply AtomEquivalentWith.ground
   simpa only [prologGroundIdentical, PrologFloatIdentity.ofFloat,
-    leftNan, rightNan, if_true] using PrologFloatIdentity.beq_self .nan
+    leftNan, rightNan, ite_true] using PrologFloatIdentity.beq_self .nan
 
 /-- The stronger completeness theorem reaches the NaN discriminator:
 payload equality is neither assumed nor needed for the executable unifier to
@@ -5467,7 +5467,7 @@ theorem FreshGenerated.lookup_none_of_forbidden (fresh : String → String)
         intro tailEntry htailEntry
         exact hgenerated tailEntry (by simp [htailEntry])
       have hbeq : (name == key) = false := by simp [hnameKey]
-      simp only [Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.lookup, hbeq, Bool.false_eq_true, if_false]
+      simp only [Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.lookup, hbeq, Bool.false_eq_true, ite_false]
       exact ih hrestGenerated
 
 /-- Every successful lookup in a generated variant substitution exposes the
@@ -5485,7 +5485,7 @@ theorem FreshGenerated.lookup_shape (fresh : String → String)
       rcases entry with ⟨key, target⟩
       by_cases heq : name = key
       · subst key
-        simp only [Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.lookup, beq_self_eq_true, if_true,
+        simp only [Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.lookup, beq_self_eq_true, ite_true,
           Option.some.injEq] at hlookup
         subst target
         obtain ⟨source, hsource, hentry⟩ :=
@@ -5494,7 +5494,7 @@ theorem FreshGenerated.lookup_shape (fresh : String → String)
         have hvalue := congrArg Prod.snd hentry
         exact ⟨source, hsource, hname, hvalue⟩
       · have hbeq : (name == key) = false := by simp [heq]
-        simp only [Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.lookup, hbeq, Bool.false_eq_true, if_false]
+        simp only [Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.lookup, hbeq, Bool.false_eq_true, ite_false]
           at hlookup
         apply ih
         · intro tailEntry htailEntry
@@ -6127,7 +6127,7 @@ theorem FreshResolvedGenerated.lookup_none_of_forbidden
         intro tailEntry htailEntry
         exact hgenerated tailEntry (by simp [htailEntry])
       have hbeq : (name == key) = false := by simp [hne]
-      simp only [Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.lookup, hbeq, Bool.false_eq_true, if_false]
+      simp only [Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.lookup, hbeq, Bool.false_eq_true, ite_false]
       exact ih htail
 
 theorem FreshResolvedGenerated.lookup_shape
@@ -6144,7 +6144,7 @@ theorem FreshResolvedGenerated.lookup_shape
       rcases entry with ⟨key, target⟩
       by_cases hequal : name = key
       · subst key
-        simp only [Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.lookup, beq_self_eq_true, if_true,
+        simp only [Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.lookup, beq_self_eq_true, ite_true,
           Option.some.injEq] at hlookup
         subst target
         obtain ⟨source, hsource, hentry⟩ :=
@@ -6152,7 +6152,7 @@ theorem FreshResolvedGenerated.lookup_shape
         exact ⟨source, hsource, congrArg Prod.fst hentry,
           congrArg Prod.snd hentry⟩
       · have hbeq : (name == key) = false := by simp [hequal]
-        simp only [Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.lookup, hbeq, Bool.false_eq_true, if_false]
+        simp only [Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.lookup, hbeq, Bool.false_eq_true, ite_false]
           at hlookup
         apply ih
         · intro tailEntry htailEntry
@@ -6522,7 +6522,7 @@ private theorem freshResolvedWitness_lookup_fresh_aux
         have hbeq : (fresh source == fresh head) = false := by
           simp [hfreshNe]
         simp only [List.map_cons, Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.lookup, hbeq,
-          Bool.false_eq_true, if_false]
+          Bool.false_eq_true, ite_false]
         exact ih (by
           intro left hleft right hright hnames
           exact hinjective left (by simp [hleft]) right (by simp [hright])

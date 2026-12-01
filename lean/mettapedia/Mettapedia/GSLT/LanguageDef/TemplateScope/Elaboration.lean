@@ -398,7 +398,7 @@ theorem elabM_inline {fx : X} {L : Tm S X} (hL : direct L = []) (hfL : fx ∉ na
   | .var (.src y), E, E', _, _, hEE', hL0, _ => by
       by_cases hy : y = fx
       · subst hy
-        simp only [subst, Sub.single, if_true, Option.getD_some, elabM]
+        simp only [subst, Sub.single, ite_true, Option.getD_some, elabM]
         apply elabM_congr
         intro z hz
         have hz' : z ≠ y := fun e => hfL (e ▸ hz)

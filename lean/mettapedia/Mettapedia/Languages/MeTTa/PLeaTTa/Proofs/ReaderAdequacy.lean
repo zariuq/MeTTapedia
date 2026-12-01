@@ -340,36 +340,36 @@ theorem parseTokenAt_sound (position : Nat) (token : String) :
       (Mettapedia.Languages.MeTTa.PLeaTTa.Source.Runtime.parseTokenAt position token) := by
   by_cases anonymous : token = "$_"
   · subst token
-    simp only [Mettapedia.Languages.MeTTa.PLeaTTa.Source.Runtime.parseTokenAt, beq_self_eq_true, if_true]
+    simp only [Mettapedia.Languages.MeTTa.PLeaTTa.Source.Runtime.parseTokenAt, beq_self_eq_true, ite_true]
     exact TokenDenotes.anonymous position
-  · simp only [Mettapedia.Languages.MeTTa.PLeaTTa.Source.Runtime.parseTokenAt, beq_iff_eq, anonymous, if_false]
+  · simp only [Mettapedia.Languages.MeTTa.PLeaTTa.Source.Runtime.parseTokenAt, beq_iff_eq, anonymous, ite_false]
     unfold Mettapedia.Languages.MeTTa.PLeaTTa.Source.Runtime.parseAtomToken
     by_cases dollar : token.startsWith "$" = true
-    · rw [if_pos dollar]
+    · rw [ite_eq_left dollar]
       exact TokenDenotes.namedVariable anonymous dollar
-    · rw [if_neg dollar]
+    · rw [ite_eq_right dollar]
       have dollarFalse : token.startsWith "$" = false :=
         Bool.eq_false_iff.mpr dollar
       by_cases isTrue : token = "True"
       · subst token
-        rw [if_pos (by simp)]
+        rw [ite_eq_left (by simp)]
         exact TokenDenotes.trueLiteral position
-      · rw [if_neg (by simpa using isTrue)]
+      · rw [ite_eq_right (by simpa using isTrue)]
         by_cases isFalse : token = "False"
         · subst token
-          rw [if_pos (by simp)]
+          rw [ite_eq_left (by simp)]
           exact TokenDenotes.falseLiteral position
-        · rw [if_neg (by simpa using isFalse)]
+        · rw [ite_eq_right (by simpa using isFalse)]
           by_cases isEmpty : token = "()"
           · subst token
-            rw [if_pos (by simp)]
+            rw [ite_eq_left (by simp)]
             exact TokenDenotes.emptyExpression position
-          · rw [if_neg (by simpa using isEmpty)]
+          · rw [ite_eq_right (by simpa using isEmpty)]
             by_cases quote : token.startsWith "\"" = true
-            · rw [if_pos quote]
+            · rw [ite_eq_left quote]
               exact TokenDenotes.string
                 ⟨dollarFalse, isTrue, isFalse, isEmpty⟩ quote
-            · rw [if_neg quote]
+            · rw [ite_eq_right quote]
               have quoteFalse : token.startsWith "\"" = false :=
                 Bool.eq_false_iff.mpr quote
               have before : BeforeNumber token :=

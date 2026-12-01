@@ -46,7 +46,7 @@ theorem delivered_lookup [DecidableEq Payload] {store next : Store Source Payloa
       exact AList.lookup_insert store
   | some old =>
       by_cases same : old = packet.payload
-      · simp only [deliver, previous, if_pos same, Option.some.injEq] at accepted
+      · simp only [deliver, previous, ite_eq_left same, Option.some.injEq] at accepted
         subst next
         simpa [same] using previous
       · simp [deliver, previous, same] at accepted
@@ -62,7 +62,7 @@ theorem delivered_other [DecidableEq Payload] {store next : Store Source Payload
       exact AList.lookup_insert_ne different
   | some old =>
       by_cases same : old = packet.payload
-      · simp only [deliver, previous, if_pos same, Option.some.injEq] at accepted
+      · simp only [deliver, previous, ite_eq_left same, Option.some.injEq] at accepted
         subst next
         rfl
       · simp [deliver, previous, same] at accepted

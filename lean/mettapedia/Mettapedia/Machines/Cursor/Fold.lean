@@ -2829,7 +2829,7 @@ theorem prepare_retains_attempt (grant : Nat) (positive : grant ≠ 0)
     ((prepare source reader notice gate profiles replay invoice base load grant work raw).2.residual.map
       Subtype.val) = some (attempt source reader notice gate profiles replay invoice base load grant work raw).2 := by
   unfold prepare
-  rw [if_neg positive]
+  rw [ite_eq_right positive]
   exact finishAttempt_retains source reader notice gate profiles replay invoice base _
 
 theorem preparation_account (grant : Nat)
@@ -3456,7 +3456,7 @@ theorem prepare_debit_bounds (grant : Nat)
       (SubstitutionFold.Executable.machineCore substitution) grant
       (work.1, selected scope path initialStore work row)
     unfold prepare
-    simp only [if_neg zero]
+    simp only [ite_eq_right zero]
     split <;> exact bounded
 
 theorem prepare_retains_endpoint (grant : Nat) (positive : grant ≠ 0)
@@ -3468,7 +3468,7 @@ theorem prepare_retains_endpoint (grant : Nat) (positive : grant ≠ 0)
         grant (work.1, selected scope path initialStore work row)
       (later.1, some later.2) := by
   unfold prepare
-  simp only [if_neg positive]
+  simp only [ite_eq_right positive]
   split <;> rfl
 
 /-- A cold successful preparation agrees with the independent recursive
@@ -3483,7 +3483,7 @@ theorem cold_ready_eq_fold (grant paid : Nat)
   by_cases zero : grant = 0
   · simp [prepare, zero] at prepared
   · unfold prepare at prepared
-    simp only [if_neg zero, selected, loadRow] at prepared
+    simp only [ite_eq_right zero, selected, loadRow] at prepared
     split at prepared
     · simp at prepared
     · simp at prepared

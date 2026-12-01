@@ -26,7 +26,7 @@ theorem affordable_classification_injective (budget : Nat) (first second : Bool 
     (before : first.2 ≤ budget) (after : second.2 ≤ budget)
     (same : classify budget first = classify budget second) : first = second := by
   have decoded := congrArg (meaning budget) same
-  rw [meaning_classifies, meaning_classifies, if_pos before, if_pos after,
+  rw [meaning_classifies, meaning_classifies, ite_eq_left before, ite_eq_left after,
     Nat.min_eq_right before, Nat.min_eq_right after] at decoded
   have answer : first.1 = second.1 := Option.some.inj (congrArg Prod.fst decoded)
   have price : first.2 = second.2 := congrArg (fun payload : Option Bool × Nat => payload.2) decoded
@@ -49,15 +49,15 @@ theorem all_budget_answers_iff (first second : Bool × Nat) :
     have after : second.2 ≤ first.2 := by
       by_contra unaffordable
       have observation := same first.2
-      rw [if_pos (le_refl _), if_neg unaffordable] at observation
+      rw [ite_eq_left (le_refl _), ite_eq_right unaffordable] at observation
       cases observation
     have before : first.2 ≤ second.2 := by
       by_contra unaffordable
       have observation := same second.2
-      rw [if_neg unaffordable, if_pos (le_refl _)] at observation
+      rw [ite_eq_right unaffordable, ite_eq_left (le_refl _)] at observation
       cases observation
     have answer := same first.2
-    rw [if_pos (le_refl _), if_pos after] at answer
+    rw [ite_eq_left (le_refl _), ite_eq_left after] at answer
     exact Prod.ext (Option.some.inj answer) (Nat.le_antisymm before after)
   · rintro rfl budget
     rfl
@@ -142,8 +142,8 @@ theorem no_resource_agreement (presentation : SuccessorPresentation State Action
   have after := inspection_positive presentation question.formula question.admitted environment second
   change 0 < (row presentation environment question first).2 at before
   change 0 < (row presentation environment question second).2 at after
-  rw [if_neg (by omega : ¬ (row presentation environment question first).2 ≤ 0),
-    if_neg (by omega : ¬ (row presentation environment question second).2 ≤ 0)]
+  rw [ite_eq_right (by omega : ¬ (row presentation environment question first).2 ≤ 0),
+    ite_eq_right (by omega : ¬ (row presentation environment question second).2 ≤ 0)]
   rfl
 
 theorem all_budgets_agreement_iff (presentation : SuccessorPresentation State Action)

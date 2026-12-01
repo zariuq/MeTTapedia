@@ -66,7 +66,7 @@ theorem replayRecord?_refines
       some next.admitted := by
   unfold replayRecord? at accepted
   by_cases room : store.admitted.processed.size < store.capacity
-  · rw [if_pos room] at accepted
+  · rw [ite_eq_left room] at accepted
     cases recordResult :
         cCoreReplayRecord? configuration.profile configuration.tables
           configuration.certificate configuration.terms
@@ -76,7 +76,7 @@ theorem replayRecord?_refines
         simp [recordResult] at accepted
         subst next
         rfl
-  · rw [if_neg room] at accepted
+  · rw [ite_eq_right room] at accepted
     contradiction
 
 /-- Successful bounded replay preserves the allocation bound and grows the
@@ -88,7 +88,7 @@ theorem replayRecord?_wellFormed
     next.WellFormed := by
   unfold replayRecord? at accepted
   by_cases room : store.admitted.processed.size < store.capacity
-  · rw [if_pos room] at accepted
+  · rw [ite_eq_left room] at accepted
     cases recordResult :
         cCoreReplayRecord? configuration.profile configuration.tables
           configuration.certificate configuration.terms
@@ -101,7 +101,7 @@ theorem replayRecord?_wellFormed
         unfold ProofStore.WellFormed
         simp [shape]
         omega
-  · rw [if_neg room] at accepted
+  · rw [ite_eq_right room] at accepted
     contradiction
 
 /-- Capacity never changes during a successful record transition. -/
@@ -112,7 +112,7 @@ theorem replayRecord?_capacity
     next.capacity = store.capacity := by
   unfold replayRecord? at accepted
   by_cases room : store.admitted.processed.size < store.capacity
-  · rw [if_pos room] at accepted
+  · rw [ite_eq_left room] at accepted
     cases recordResult :
         cCoreReplayRecord? configuration.profile configuration.tables
           configuration.certificate configuration.terms
@@ -122,7 +122,7 @@ theorem replayRecord?_capacity
         simp [recordResult] at accepted
         subst next
         rfl
-  · rw [if_neg room] at accepted
+  · rw [ite_eq_right room] at accepted
     contradiction
 
 /-! ## Recursive bounded reference -/
@@ -285,7 +285,7 @@ theorem pair_record_accepts :
     replayRecord? configuration emptyOneSlot proofNode =
       some acceptedOneSlot := by
   unfold replayRecord? emptyOneSlot acceptedOneSlot
-  rw [if_pos (by simp)]
+  rw [ite_eq_left (by simp)]
   change
     (match cCoreReplayRecord? profile
         M0GCCoreLoopCorrespondence.Canary.tables certificate termState

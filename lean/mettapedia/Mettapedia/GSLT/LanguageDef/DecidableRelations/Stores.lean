@@ -103,7 +103,7 @@ mutual
             have list := matchArgs_firstOrder members values
             by_cases same : constructor = other ∧ arguments.length = values.length
             · obtain ⟨rfl, lengths⟩ := same
-              simp only [matchPattern, beq_self_eq_true, lengths, Bool.and_self, if_true, list]
+              simp only [matchPattern, beq_self_eq_true, lengths, Bool.and_self, ite_true, list]
               by_cases equal : arguments = values
               · subst equal; simp
               · simp [equal]
@@ -111,7 +111,7 @@ mutual
                 intro equal
                 cases equal
                 exact same ⟨rfl, rfl⟩
-              rw [if_neg notEqual]
+              rw [ite_eq_right notEqual]
               simp only [matchPattern]
               split
               · rename_i condition
@@ -159,7 +159,7 @@ theorem matchRelationArgs_firstOrder (seed : Bindings) : ∀ {arguments : List P
       simp only [matchRelationArgs, head]
       by_cases headEqual : argument = value
       · subst headEqual
-        simp only [if_true, List.flatMap_cons, List.flatMap_nil, List.append_nil, mergeBindings_nil_right, tail]
+        simp only [ite_true, List.flatMap_cons, List.flatMap_nil, List.append_nil, mergeBindings_nil_right, tail]
         by_cases tailEqual : arguments = values
         · subst tailEqual; simp [mergeBindings_nil_nil]
         · simp [tailEqual]

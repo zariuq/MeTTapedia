@@ -26,7 +26,7 @@ theorem substituteBinder_absent (policy : Policy) (name : String) (replacement v
   have different : key ≠ name := by
     intro same
     exact absent (same ▸ occurs)
-  simp only [if_neg different]
+  simp only [ite_eq_right different]
 
 /-- The chain operand is inserted once in the next helper invocation. The
 saved operation and its two canonical variables are not rewritten. -/

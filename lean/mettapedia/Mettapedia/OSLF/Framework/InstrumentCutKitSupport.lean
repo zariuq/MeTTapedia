@@ -86,7 +86,7 @@ theorem kitSupported_fill {opened : InstrumentObservations.Policy Symbols}
   by_cases same : other = position
   · subst other
     simpa [Frame.fill] using valueSupported
-  · simpa only [Frame.fill, dif_neg same] using frameSupported.2 other same
+  · simpa only [Frame.fill, dite_eq_right same] using frameSupported.2 other same
 
 theorem kitSupported_fill_inv {opened : InstrumentObservations.Policy Symbols}
     {source target : Srt Symbols arity} (frame : Frame (signature arity) source target)
@@ -102,7 +102,7 @@ theorem kitSupported_fill_inv {opened : InstrumentObservations.Policy Symbols}
   refine ⟨?_, supported.1, ?_⟩
   · simpa [Frame.fill] using supported.2 position
   · intro other different
-    simpa only [Frame.fill, dif_neg different] using supported.2 other
+    simpa only [Frame.fill, dite_eq_right different] using supported.2 other
 
 inductive KitContext (opened : InstrumentObservations.Policy Symbols) :
     {source target : Srt Symbols arity} → Context (signature arity) source target → Prop where

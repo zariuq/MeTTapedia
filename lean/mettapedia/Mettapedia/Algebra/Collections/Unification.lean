@@ -556,7 +556,7 @@ theorem plotkin_not_finitary (a : A) (x : X) :
     obtain ⟨θ, member, τ, covered⟩ := complete.covers _ (plotkinPower_solves a x n)
     obtain ⟨m, power⟩ := (plotkinSolves_iff a x θ).mp (complete.sound θ member)
     have same := congrArg List.length (covered x rfl)
-    simp only [plotkinPower, if_pos, power, substWord_replicate, List.length_replicate] at same
+    simp only [plotkinPower, ite_eq_left, power, substWord_replicate, List.length_replicate] at same
     exact ⟨θ, member, by simp [power, same]⟩
   obtain ⟨bound, isBound⟩ :=
     Set.Finite.bddAbove (Set.Finite.image (fun θ : X → Word A X => (θ x).length) finite)
@@ -580,7 +580,7 @@ theorem plotkin_minimal (a : A) (x : X) :
   minimal := by
     rintro _ ⟨m, rfl⟩ _ ⟨n, rfl⟩ ⟨τ, covered⟩
     have same := congrArg List.length (covered x rfl)
-    simp only [plotkinPower, if_pos, substWord_replicate, List.length_replicate] at same
+    simp only [plotkinPower, ite_eq_left, substWord_replicate, List.length_replicate] at same
     rw [same]
 
 /-- **Associative unification is infinitary** (Plotkin): `x a = a x` has a

@@ -149,7 +149,7 @@ theorem strategyRun_of_executeStep {source target : ExecuteControl}
     obtain ⟨observation, rfl⟩ := (haltedState?_runControl source).1 halted
     simp [executeStep?] at step
   unfold StrategyRun strategyEndpoint
-  simp only [structuredCProtocol, invocationEntry, notHalted, Bool.false_eq_true, if_false,
+  simp only [structuredCProtocol, invocationEntry, notHalted, Bool.false_eq_true, ite_false,
     invocationExit]
   obtain ⟨final, _, normalized, terminal⟩ := normalized_observation source target step
   change (terminalControl?
@@ -165,7 +165,7 @@ theorem executeStep_of_strategyRun {source : ExecuteControl} {exit : Pattern}
     ∃ target, executeStep? source = some target ∧ exit = runControl target := by
   unfold StrategyRun strategyEndpoint at run
   by_cases halted : haltedState? (runControl source) = true
-  · simp only [structuredCProtocol, invocationEntry, halted, if_true] at run
+  · simp only [structuredCProtocol, invocationEntry, halted, ite_true] at run
     change invocationExit
         (normalizeFirstUsing relations StructuredC.language 1 runBudget inadmissibleConfig) =
       some exit at run
@@ -173,7 +173,7 @@ theorem executeStep_of_strategyRun {source : ExecuteControl} {exit : Pattern}
     cases run
   · have notHalted : haltedState? (runControl source) = false :=
       Bool.eq_false_of_not_eq_true halted
-    simp only [structuredCProtocol, invocationEntry, notHalted, Bool.false_eq_true, if_false] at run
+    simp only [structuredCProtocol, invocationEntry, notHalted, Bool.false_eq_true, ite_false] at run
     have live : ∀ observation, source ≠ .halted observation := by
       intro observation equal
       exact halted ((haltedState?_runControl source).2 ⟨observation, equal⟩)
@@ -255,11 +255,11 @@ theorem machineAdmittedRuns_step_iff (source target : Pattern) :
     (fun equal => (machineEquiv_iff _ _).mp equal)]
   by_cases canonical : (canonicalExecute? source).isSome = true
   · have image := (canonicalExecute?_isSome_iff_image source).1 canonical
-    simp only [RawRun, admittedProtocol, admittedEntry, canonical, if_true]
+    simp only [RawRun, admittedProtocol, admittedEntry, canonical, ite_true]
     exact ⟨fun run => ⟨image, run⟩, fun ⟨_, run⟩ => run⟩
   · have noImage : ¬ ∃ control, encodeExecuteControl control = source :=
       fun image => canonical ((canonicalExecute?_isSome_iff_image source).2 image)
-    simp only [RawRun, admittedProtocol, admittedEntry, canonical, Bool.false_eq_true, if_false]
+    simp only [RawRun, admittedProtocol, admittedEntry, canonical, Bool.false_eq_true, ite_false]
     constructor
     · rintro ⟨final, run, exitEq⟩
       rw [reaches_stuckMachine run, exit?_stuckMachine] at exitEq
@@ -323,7 +323,7 @@ theorem machineAdmittedRun_of_structuredCRun {source exit : Pattern}
     rw [loadState_of_noImage image] at strategy
     unfold StrategyRun strategyEndpoint at strategy
     simp only [structuredCProtocol, invocationEntry, haltedState?_inadmissible,
-      Bool.false_eq_true, if_false] at strategy
+      Bool.false_eq_true, ite_false] at strategy
     change invocationExit
         (normalizeFirstUsing relations StructuredC.language 1 runBudget inadmissibleConfig) =
       some exit at strategy

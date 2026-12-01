@@ -211,7 +211,7 @@ theorem readWord_exists (format : IntegerFormat) (policy : NegativeZeroPolicy) (
     (bounded : word < 2 ^ IntegerBits.width format) :
     ∃ result, readWord format policy word = some result := by
   unfold readWord IntegerBits.read
-  rw [if_pos bounded]
+  rw [ite_eq_left bounded]
   exact ⟨_, rfl⟩
 
 structure RepresentationValue (format : IntegerFormat) where
@@ -239,7 +239,7 @@ def readBits (format : IntegerFormat) (policy : NegativeZeroPolicy) (word : Nat)
 theorem readBits_readWord (format : IntegerFormat) (policy : NegativeZeroPolicy) (word : Nat)
     (bounded : word < 2 ^ IntegerBits.width format) :
     readWord format policy word = some (readBits format policy word) := by
-  simp only [readWord, IntegerBits.read, if_pos bounded, Option.map_some, readBits]
+  simp only [readWord, IntegerBits.read, ite_eq_left bounded, Option.map_some, readBits]
   rfl
 
 theorem readBits_sound (format : IntegerFormat) (policy : NegativeZeroPolicy) (word : Nat)
@@ -333,16 +333,16 @@ theorem reduceNumeric_sound (format : IntegerFormat) (input : Int) :
         (unsigned_reduction_adjusts bits input)
   | signed bits positive representation =>
       by_cases bounded : (IntegerFormat.signed bits positive representation).Represents input
-      · simpa only [reduceNumeric, if_pos bounded] using NumericReduction.signed bits positive representation input bounded
-      · simpa only [reduceNumeric, if_neg bounded] using NumericReduction.overflow bits positive representation input bounded
+      · simpa only [reduceNumeric, ite_eq_left bounded] using NumericReduction.signed bits positive representation input bounded
+      · simpa only [reduceNumeric, ite_eq_right bounded] using NumericReduction.overflow bits positive representation input bounded
 
 theorem reduceNumeric_complete (format : IntegerFormat) (input : Int) (result : RawResult)
     (reduced : NumericReduction format input result) : reduceNumeric format input = result := by
   cases reduced with
   | unsigned bits positive input result bounded adjusted =>
       simp only [reduceNumeric, unsigned_reduction_unique bits positive input result bounded adjusted]
-  | signed bits positive representation input bounded => simp only [reduceNumeric, if_pos bounded]
-  | overflow bits positive representation input outside => simp only [reduceNumeric, if_neg outside]
+  | signed bits positive representation input bounded => simp only [reduceNumeric, ite_eq_left bounded]
+  | overflow bits positive representation input outside => simp only [reduceNumeric, ite_eq_right outside]
 
 theorem NumericReduction.value_range {format : IntegerFormat} {input result : Int} {negativeZero : Bool}
     (reduced : NumericReduction format input (.value result negativeZero)) : format.Represents result := by
@@ -433,14 +433,14 @@ theorem shiftValue_sound (format : IntegerFormat) (policy : RightShiftPolicy) (o
     (input : IntegerValue format) (count : Int) :
     ShiftEvaluation format policy operation input count (shiftValue format policy operation input count) := by
   by_cases negative : count < 0
-  · simpa only [shiftValue, if_pos negative] using ShiftEvaluation.negativeCount (policy := policy)
+  · simpa only [shiftValue, ite_eq_left negative] using ShiftEvaluation.negativeCount (policy := policy)
       (operation := operation) (input := input) negative
   · by_cases excessive : (IntegerBits.width format : Int) ≤ count
-    · simpa only [shiftValue, if_neg negative, if_pos excessive] using
+    · simpa only [shiftValue, ite_eq_right negative, ite_eq_left excessive] using
         ShiftEvaluation.excessiveCount (policy := policy) (operation := operation)
           (input := input) (by omega) excessive
     · have permitted : validShiftCount format count := ⟨by omega, by omega⟩
-      simp only [shiftValue, if_neg negative, if_neg excessive]
+      simp only [shiftValue, ite_eq_right negative, ite_eq_right excessive]
       cases operation with
       | left =>
           cases format with
@@ -448,59 +448,59 @@ theorem shiftValue_sound (format : IntegerFormat) (policy : RightShiftPolicy) (o
               exact .unsignedLeft bits positive rfl permitted _ (reduceNumeric_sound _ _) rfl
           | signed bits positive representation =>
               by_cases inputNegative : input.value < 0
-              · simpa only [if_pos inputNegative] using
+              · simpa only [ite_eq_left inputNegative] using
                   ShiftEvaluation.signedNegativeLeft bits positive representation rfl permitted inputNegative rfl
               · by_cases fits : (IntegerFormat.signed bits positive representation).Represents
                     (input.value * powerOfTwo count.toNat)
-                · simpa only [if_neg inputNegative, if_pos fits] using
+                · simpa only [ite_eq_right inputNegative, ite_eq_left fits] using
                     ShiftEvaluation.signedLeft bits positive representation rfl permitted (by omega) fits rfl
-                · simpa only [if_neg inputNegative, if_neg fits] using
+                · simpa only [ite_eq_right inputNegative, ite_eq_right fits] using
                     ShiftEvaluation.signedOverflow bits positive representation rfl permitted (by omega) fits rfl
       | right =>
           by_cases inputNegative : input.value < 0
-          · simpa only [if_pos inputNegative] using ShiftEvaluation.rightNegative permitted inputNegative rfl
-          · simpa only [if_neg inputNegative] using ShiftEvaluation.rightNonnegative permitted (by omega) rfl
+          · simpa only [ite_eq_left inputNegative] using ShiftEvaluation.rightNegative permitted inputNegative rfl
+          · simpa only [ite_eq_right inputNegative] using ShiftEvaluation.rightNonnegative permitted (by omega) rfl
 
 theorem shiftValue_complete (format : IntegerFormat) (policy : RightShiftPolicy) (operation : Shift)
     (input : IntegerValue format) (count : Int) (result : RawResult)
     (evaluated : ShiftEvaluation format policy operation input count result) :
     shiftValue format policy operation input count = result := by
   cases evaluated with
-  | negativeCount negative => simp only [shiftValue, if_pos negative]
-  | excessiveCount nonnegative excessive => simp only [shiftValue, if_neg (by omega : ¬ count < 0), if_pos excessive]
+  | negativeCount negative => simp only [shiftValue, ite_eq_left negative]
+  | excessiveCount nonnegative excessive => simp only [shiftValue, ite_eq_right (by omega : ¬ count < 0), ite_eq_left excessive]
   | unsignedLeft bits positive same permitted result reduced left =>
       subst format operation
       obtain ⟨countNonnegative, countBelow⟩ := permitted
-      simpa only [shiftValue, if_neg (by omega : ¬ count < 0), if_neg (by omega :
+      simpa only [shiftValue, ite_eq_right (by omega : ¬ count < 0), ite_eq_right (by omega :
         ¬ (IntegerBits.width (.unsigned bits positive) : Int) ≤ count)] using
         reduceNumeric_complete _ _ result reduced
   | signedNegativeLeft bits positive representation same permitted negative left =>
       subst format operation
       obtain ⟨countNonnegative, countBelow⟩ := permitted
-      simp only [shiftValue, if_neg (by omega : ¬ count < 0), if_neg (by omega :
-        ¬ (IntegerBits.width (.signed bits positive representation) : Int) ≤ count), if_pos negative]
+      simp only [shiftValue, ite_eq_right (by omega : ¬ count < 0), ite_eq_right (by omega :
+        ¬ (IntegerBits.width (.signed bits positive representation) : Int) ≤ count), ite_eq_left negative]
   | signedLeft bits positive representation same permitted nonnegative fits left =>
       subst format operation
       obtain ⟨countNonnegative, countBelow⟩ := permitted
-      simp only [shiftValue, if_neg (by omega : ¬ count < 0), if_neg (by omega :
+      simp only [shiftValue, ite_eq_right (by omega : ¬ count < 0), ite_eq_right (by omega :
         ¬ (IntegerBits.width (.signed bits positive representation) : Int) ≤ count),
-        if_neg (by omega : ¬ input.value < 0), if_pos fits]
+        ite_eq_right (by omega : ¬ input.value < 0), ite_eq_left fits]
   | signedOverflow bits positive representation same permitted nonnegative outside left =>
       subst format operation
       obtain ⟨countNonnegative, countBelow⟩ := permitted
-      simp only [shiftValue, if_neg (by omega : ¬ count < 0), if_neg (by omega :
+      simp only [shiftValue, ite_eq_right (by omega : ¬ count < 0), ite_eq_right (by omega :
         ¬ (IntegerBits.width (.signed bits positive representation) : Int) ≤ count),
-        if_neg (by omega : ¬ input.value < 0), if_neg outside]
+        ite_eq_right (by omega : ¬ input.value < 0), ite_eq_right outside]
   | rightNonnegative permitted nonnegative right =>
       subst operation
       obtain ⟨countNonnegative, countBelow⟩ := permitted
-      simp only [shiftValue, if_neg (by omega : ¬ count < 0), if_neg (by omega :
-        ¬ (IntegerBits.width format : Int) ≤ count), if_neg (by omega : ¬ input.value < 0)]
+      simp only [shiftValue, ite_eq_right (by omega : ¬ count < 0), ite_eq_right (by omega :
+        ¬ (IntegerBits.width format : Int) ≤ count), ite_eq_right (by omega : ¬ input.value < 0)]
   | rightNegative permitted negative right =>
       subst operation
       obtain ⟨countNonnegative, countBelow⟩ := permitted
-      simp only [shiftValue, if_neg (by omega : ¬ count < 0), if_neg (by omega :
-        ¬ (IntegerBits.width format : Int) ≤ count), if_pos negative]
+      simp only [shiftValue, ite_eq_right (by omega : ¬ count < 0), ite_eq_right (by omega :
+        ¬ (IntegerBits.width format : Int) ≤ count), ite_eq_left negative]
 
 theorem ShiftEvaluation.value_range {format : IntegerFormat} {policy : RightShiftPolicy}
     {operation : Shift} {input : IntegerValue format} {count result : Int} {negativeZero : Bool}

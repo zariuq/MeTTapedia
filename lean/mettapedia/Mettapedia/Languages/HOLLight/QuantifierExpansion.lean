@@ -292,13 +292,13 @@ theorem universalBody?_complete (input : CanonicalTerm) (domain : Ty) (body : DB
   dsimp only [universalBody?, forallAppDB]
   have sameSymbol := (DBTerm.same_eq_true_iff (forallDB domain) (forallDB domain)).mpr rfl
   change (if symbol : DBTerm.same (forallDB domain) (forallDB domain) = true then _ else none) = _
-  rw [dif_pos sameSymbol]
+  rw [dite_eq_left sameSymbol]
   split
   · rename_i type actual
     have same := Option.some.inj (actual.symm.trans checkedBody)
     subst type
     have sameBool := (Ty.same_eq_true_iff Ty.bool Ty.bool).mpr rfl
-    rw [dif_pos sameBool]
+    rw [dite_eq_left sameBool]
   · rename_i rejected
     rw [checkedBody] at rejected
     contradiction
@@ -332,7 +332,7 @@ theorem instantiate?_eq_some (input : Theorem) (domain : Ty) (body : DBTerm)
   change (if same : Ty.same domain argument.ty = true then
     some (specResult input domain body checkedBody argument ((Ty.same_eq_true_iff _ _).mp same).symm)
     else none) = _
-  rw [dif_pos sameType]
+  rw [dite_eq_left sameType]
 
 /-- Every successful pure instantiation has a computed primitive certificate
 with that exact output theorem and no additional proof-authority assumptions. -/
@@ -360,7 +360,7 @@ theorem specBlock?_checked_of_instantiate (policy : AxiomPolicy) [DecidablePred 
         unfold specBlock?
         rw [parsed]
         change (if same' : Ty.same parsedBody.domain argument.ty = true then _ else none) = _
-        rw [dif_pos same]
+        rw [dite_eq_left same]
         exact computed
       · contradiction
 
@@ -394,7 +394,7 @@ theorem specBlock?_eq_none_iff (policy : AxiomPolicy) [DecidablePred policy]
           unfold specBlock?
           rw [parsed]
           change (if same : Ty.same parsedBody.domain argument.ty = true then _ else none) = none
-          rw [dif_neg different]
+          rw [dite_eq_right different]
 
 /-- A successful raw graph has exactly the pure operation's output theorem. -/
 theorem specBlock?_checked (policy : AxiomPolicy) [DecidablePred policy]
@@ -757,7 +757,7 @@ theorem wrong_sort_refused : instantiate? taggedInput DerivedRules.truthTerm = n
   unfold instantiate?
   rw [universalBody?_complete _ functionDomain reflexiveBody reflexiveBody_checked rfl]
   change (if same : Ty.same functionDomain Ty.bool = true then _ else none) = none
-  rw [dif_neg (by simp [Ty.same_eq_true_iff, functionDomain, Ty.function, Ty.bool])]
+  rw [dite_eq_right (by simp [Ty.same_eq_true_iff, functionDomain, Ty.function, Ty.bool])]
 
 theorem wrong_sort_graph_refused (policy : AxiomPolicy) [DecidablePred policy] (origin : Origin) :
     specBlock? policy taggedInput DerivedRules.truthTerm origin = none :=
@@ -934,7 +934,7 @@ theorem genBlock?_checked (policy : AxiomPolicy) [DecidablePred policy]
     ∃ block, genBlock? policy input binder origin = some block ∧
       BlockChecked policy [input] (genResult input binder boolean) block := by
   simpa only [genBlock?, (CanonicalTerm.isBoolB_eq_true_iff _).mpr boolean,
-    (hasFreeInHypothesesB_eq_false_iff _ _).mpr fresh, dif_pos] using
+    (hasFreeInHypothesesB_eq_false_iff _ _).mpr fresh, dite_eq_left] using
     genTypedBlock?_checked policy input binder boolean fresh origin
 
 theorem genBlock?_refuses_captured_variable (policy : AxiomPolicy) [DecidablePred policy]

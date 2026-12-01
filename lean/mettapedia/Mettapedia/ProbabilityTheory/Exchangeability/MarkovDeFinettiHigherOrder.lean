@@ -907,7 +907,7 @@ theorem wordOfContextPrefix_contextPrefixMap_eq_symbolPrefix
             rw [List.get_ofFn]
             change ω 0 ⟨i, hi⟩ =
               symbolSequenceOfContextTrajectory (k := k) (m := m) ω i
-            simp only [symbolSequenceOfContextTrajectory, dif_pos hi]
+            simp only [symbolSequenceOfContextTrajectory, dite_eq_left hi]
     · have hiSeq' : i < m + n := by
         simpa using hiSeq
       let j : Fin n := ⟨i - m, by omega⟩

@@ -346,9 +346,9 @@ theorem shift_fresh {s : SState O} {rows : O → Expr} (ground : GroundLabels s 
     rw [Subst.applyTerm_id]
     rcases mentioned with inFirst | inSecond | ⟨o, present, rfl⟩
     · obtain ⟨e, member, rfl⟩ := List.mem_map.mp inFirst
-      exact Subst.applyTerm_congr fun v vars => if_neg (Nat.not_le.mpr (lt_knowledgeBound member (Or.inl vars)))
+      exact Subst.applyTerm_congr fun v vars => ite_eq_right (Nat.not_le.mpr (lt_knowledgeBound member (Or.inl vars)))
     · obtain ⟨e, member, rfl⟩ := List.mem_map.mp inSecond
-      exact Subst.applyTerm_congr fun v vars => if_neg (Nat.not_le.mpr (lt_knowledgeBound member (Or.inr vars)))
+      exact Subst.applyTerm_congr fun v vars => ite_eq_right (Nat.not_le.mpr (lt_knowledgeBound member (Or.inr vars)))
     · rw [ground o present, applyTerm_toTerm, applyTerm_toTerm]
   · intro t _
     show Subst.applyTerm u (Subst.applyTerm g.opening t) = h.applyTerm t
@@ -357,7 +357,7 @@ theorem shift_fresh {s : SState O} {rows : O → Expr} (ground : GroundLabels s 
     funext x
     show (if knowledgeBound s.knowledge ≤ x + knowledgeBound s.knowledge then
       h (x + knowledgeBound s.knowledge - knowledgeBound s.knowledge) else g' (x + knowledgeBound s.knowledge)) = h x
-    rw [if_pos (Nat.le_add_left _ _), Nat.add_sub_cancel]
+    rw [ite_eq_left (Nat.le_add_left _ _), Nat.add_sub_cancel]
 
 /-- **Every firing by matching at a ground state with trivial knowledge is an admitted firing of
 `RuleSyntax.step`**, and its result reads as the made rows' instances beside the rest, when identities are

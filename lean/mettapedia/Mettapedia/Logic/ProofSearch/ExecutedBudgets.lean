@@ -216,7 +216,7 @@ theorem observation_of_run (machine : FinTM2) (outputAlphabet : machine.Γ machi
       cases status : (probe machine.step (initList machine input) budget).halted
       · rfl
       · exact (enough (stopped.mp status)).elim
-    simp only [observe, live, Bool.false_eq_true, ↓reduceIte, if_neg enough]
+    simp only [observe, live, Bool.false_eq_true, ↓reduceIte, ite_eq_right enough]
 
 theorem observation_eq_some_iff (machine : FinTM2)
     (outputAlphabet : machine.Γ machine.k₁ ≃ Bool) (input : List (machine.Γ machine.k₀))

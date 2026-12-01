@@ -143,19 +143,19 @@ theorem nameScan_eq : ∀ {table : List String}, NameOrdered table → ∀ {left
     rw [nameScan]
     by_cases first : name = left
     · subst first
-      rw [if_pos rfl]
+      rw [ite_eq_left rfl]
       rcases List.mem_cons.mp rightIn with same | later
       · exact absurd same.symm different
       · exact (pairs.1 right later).symm
-    · rw [if_neg first]
+    · rw [ite_eq_right first]
       by_cases second : name = right
       · subst second
-        rw [if_pos rfl]
+        rw [ite_eq_left rfl]
         rcases List.mem_cons.mp leftIn with same | later
         · exact absurd same.symm first
         · rw [strCmp, lexCmp_swap, ← strCmp, pairs.1 left later]
           rfl
-      · rw [if_neg second]
+      · rw [ite_eq_right second]
         exact nameScan_eq pairs.2 ((List.mem_cons.mp leftIn).resolve_left (Ne.symm first))
           ((List.mem_cons.mp rightIn).resolve_left (Ne.symm second)) different
 
@@ -164,8 +164,8 @@ theorem nameCmp_eq {table : List String} (ordered : NameOrdered table) {left rig
   unfold nameCmp
   by_cases same : left = right
   · subst same
-    rw [if_pos rfl, strCmp_eq_iff.mpr rfl]
-  · rw [if_neg same]
+    rw [ite_eq_left rfl, strCmp_eq_iff.mpr rfl]
+  · rw [ite_eq_right same]
     exact nameScan_eq ordered leftIn rightIn same
 
 theorem nameCmp_decides {table : List String} (ordered : NameOrdered table) {left right : String}
@@ -430,8 +430,8 @@ theorem orderedInsert_congr {α : Type} {first second : α → α → Prop} [Dec
   | other :: rest, agree => by
     simp only [List.orderedInsert]
     by_cases holds : first pattern other
-    · rw [if_pos holds, if_pos ((agree other (by simp)).mp holds)]
-    · rw [if_neg holds, if_neg (fun held => holds ((agree other (by simp)).mpr held)),
+    · rw [ite_eq_left holds, ite_eq_left ((agree other (by simp)).mp holds)]
+    · rw [ite_eq_right holds, ite_eq_right (fun held => holds ((agree other (by simp)).mpr held)),
         orderedInsert_congr pattern rest (fun other' member => agree other' (by simp [member]))]
 
 theorem insertionSort_congr {α : Type} {first second : α → α → Prop} [DecidableRel first] [DecidableRel second] :

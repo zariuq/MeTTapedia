@@ -1635,10 +1635,10 @@ theorem matcher_mono : ∀ n : Nat,
                · -- expression/expression arm: the inner length-ite
                  split at hx1
                  · rename_i hlen
-                   rw [if_pos hlen]
+                   rw [ite_eq_left hlen]
                    exact ihL _ _ _ _ (subRefl _) x hx1
                  · rename_i hlen
-                   rw [if_neg hlen]
+                   rw [ite_eq_right hlen]
                    exact hx1
                · -- catchall arm: both sides empty
                  exact hx1)
@@ -1671,15 +1671,15 @@ theorem matcher_mono : ∀ n : Nat,
         | cons first rest =>
             simp only [hvalues] at hx ⊢
             by_cases hclass : Bindings.valuesConsistent (first :: rest) = true
-            · rw [if_pos hclass] at hx ⊢
+            · rw [ite_eq_left hclass] at hx ⊢
               by_cases hsame : first = val
               · have hbeq : (first == val) = true := by simp [hsame]
-                rw [if_pos hbeq] at hx ⊢
+                rw [ite_eq_left hbeq] at hx ⊢
                 exact hx
               · have hbeq : ¬ (first == val) = true := by simpa using hsame
-                rw [if_neg hbeq] at hx ⊢
+                rw [ite_eq_right hbeq] at hx ⊢
                 exact flatMap_sub (ihA first val) (fun mb _ => ihM b mb) x hx
-            · rw [if_neg hclass] at hx ⊢
+            · rw [ite_eq_right hclass] at hx ⊢
               exact flatMap_sub (ihL _ _ _ _ (subRefl _))
                 (fun mb _ => ihM b mb) x hx
       · -- addVarEquality
@@ -1692,9 +1692,9 @@ theorem matcher_mono : ∀ n : Nat,
         | cons first rest =>
             simp only [hvalues] at hx ⊢
             by_cases hall : Bindings.valuesConsistent (first :: rest) = true
-            · rw [if_pos hall] at hx ⊢
+            · rw [ite_eq_left hall] at hx ⊢
               exact hx
-            · rw [if_neg hall] at hx ⊢
+            · rw [ite_eq_right hall] at hx ⊢
               cases rest with
               | nil => simp [Bindings.valuesConsistent] at hall
               | cons second tail =>

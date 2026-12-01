@@ -1035,7 +1035,7 @@ theorem indexedChildrenOfPrepared_eq
       | expr atoms =>
           by_cases equal :
               PersistentSubst.PreparedAtom.sameAtoms children atoms = true
-          · simp only [indexedChildrenOfPrepared, equal, if_true]
+          · simp only [indexedChildrenOfPrepared, equal, ite_true]
             have atomsEqual :=
               PersistentSubst.PreparedAtom.sameAtoms_eq_true equal
             change children.map indexedChildOfPrepared =
@@ -3557,7 +3557,7 @@ theorem erase_stepWith_of_run (engine : SubstEngine) (prog : Prog)
                     reference_substMany]
                   rw [← argsValue]
                   by_cases tabled : world.canTableCall f values
-                  · simp only [tabled, if_true]
+                  · simp only [tabled, ite_true]
                     cases cached : world.tableLookup (tableKey f values) with
                     | some found =>
                         rw [mapConf_enqueueAnswers, argsDenote]
@@ -3580,14 +3580,14 @@ theorem erase_stepWith_of_run (engine : SubstEngine) (prog : Prog)
                   · have tabledFalse :
                         world.canTableCall f values = false :=
                       Bool.of_not_eq_true tabled
-                    simp only [tabledFalse, Bool.false_eq_true, if_false]
+                    simp only [tabledFalse, Bool.false_eq_true, ite_false]
                     by_cases noHead :
                         (world.clauseHeadCandidates f).isEmpty
                     · simp [noHead, mapConf, argsDenote]
                     · have noHeadFalse :
                           (world.clauseHeadCandidates f).isEmpty = false :=
                         Bool.of_not_eq_true noHead
-                      simp only [noHeadFalse, Bool.false_eq_true, if_false]
+                      simp only [noHeadFalse, Bool.false_eq_true, ite_false]
                       let clauses := world.resolutionCandidates f args.length
                       by_cases isPartial :
                           !(clauses.any (fun clause =>
@@ -3602,7 +3602,7 @@ theorem erase_stepWith_of_run (engine : SubstEngine) (prog : Prog)
                           (barrierDepth base + 1) counter argsValid
                         rw [argsDenote] at builtErase
                         simp only [clauses, partialFalse,
-                          Bool.false_eq_true, if_false]
+                          Bool.false_eq_true, ite_false]
                         rw [mapConf_finishResolution]
                         rw [resolveAltsWith_reference]
                         change finishResolution (mapConf engine.denote base)
@@ -3781,7 +3781,7 @@ theorem erase_stepWith_of_run (engine : SubstEngine) (prog : Prog)
                       · simp only [stepWith, base, direct, erase,
                           mapConf_fields, Option.map_some,
                           reference_denote]
-                        simp only [empty, if_true]
+                        simp only [empty, ite_true]
                         rw [mapConf_pull]
                         rfl
                       · simp only [stepWith, base, direct, erase,
@@ -3789,7 +3789,7 @@ theorem erase_stepWith_of_run (engine : SubstEngine) (prog : Prog)
                           reference_denote]
                         have emptyFalse : caught.isEmpty = false :=
                           Bool.of_not_eq_true empty
-                        simp only [emptyFalse, Bool.false_eq_true, if_false]
+                        simp only [emptyFalse, Bool.false_eq_true, ite_false]
                         change mapConf engine.denote
                             (enqueueHostAnswers base caught rest res state) =
                           enqueueHostAnswers (mapConf engine.denote base)

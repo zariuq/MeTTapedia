@@ -107,7 +107,7 @@ theorem foldEq_spine {P : Atom → Prop} : ∀ {v : Atom}, ConsSpine P v →
     foldEq base stepF v = some (foldTrusted base stepF v)
   | _, .nil => by simp [foldEq, foldTrusted]
   | _, .cons x r _ hr => by
-      simp only [foldEq, if_true, foldTrusted]
+      simp only [foldEq, ite_true, foldTrusted]
       rw [foldEq_spine hr]
       rfl
 
@@ -390,7 +390,7 @@ variable {base stepF}
 theorem natEq_spine : ∀ {v : Atom}, NatSpine v → natEq base stepF v = some (natTrusted base stepF v)
   | _, .zero => by simp [natEq, natTrusted]
   | _, .succ n hn => by
-      simp only [natEq, if_true, natTrusted]
+      simp only [natEq, ite_true, natTrusted]
       rw [natEq_spine hn]
       rfl
 
@@ -530,7 +530,7 @@ theorem sealed_closed (hNil : Γ "Nil" = [listOf (.var "a")]) (hCons : Γ "Cons"
   other := fun s h1 h2 ρ hρ => by
     by_cases hs : funs s
     · simp [termRows, hs] at hρ
-    · simp only [termRows, hs, if_false] at hρ
+    · simp only [termRows, hs, ite_false] at hρ
       exact others s hs h1 h2 ρ hρ
 
 /-- **A sealed sort carries its representation**: every ground value typed once at

@@ -141,7 +141,7 @@ theorem bound_complete (model : IntegerMemoryModel.Model) (spelling : String) (c
     (reading : BoundReading model spelling count.val) : bound? model spelling = some count := by
   obtain ⟨token, positive, fits⟩ := reading
   simp only [bound?, (decimal_iff _ _).mpr token, bind, Option.bind_some,
-    dif_pos (show 0 < count.val ∧ (IntegerType.int.format model.parameters).Represents (Int.ofNat count.val) from ⟨positive, fits⟩)]
+    dite_eq_left (show 0 < count.val ∧ (IntegerType.int.format model.parameters).Represents (Int.ofNat count.val) from ⟨positive, fits⟩)]
 
 def direct? (model : IntegerMemoryModel.Model) : CanonicalTerm → Option (String × Shape)
   | .node "NameDeclarator" [.text name] => some (name, .scalar)

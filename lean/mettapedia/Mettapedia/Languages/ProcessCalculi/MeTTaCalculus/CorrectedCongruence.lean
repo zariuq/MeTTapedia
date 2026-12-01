@@ -188,7 +188,7 @@ theorem isComponentLeaf_closeIn (env : List (List String)) {p : Pattern} (leaf :
       by_cases hc : c = "MZero"
       · subst hc
         have hne : args ≠ [] := fun h => notZero ⟨rfl, h⟩
-        rw [if_neg (show ¬ ("MZero" : String) = "MFor" from by decide)]
+        rw [ite_eq_right (show ¬ ("MZero" : String) = "MFor" from by decide)]
         cases args with
         | nil => exact absurd rfl hne
         | cons _ _ => simp [IsComponentLeaf]

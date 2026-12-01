@@ -101,10 +101,10 @@ theorem stage_sub_control {allowed : DeclName → Bool}
     change (if allowed name then allTypes name else none) = some type at declared
     change types name = some type
     by_cases h : allowed name = true
-    · rw [if_pos h] at declared
+    · rw [ite_eq_left h] at declared
       rw [sameTypes name h]
       exact declared
-    · rw [if_neg h] at declared
+    · rw [ite_eq_right h] at declared
       cases declared
   computation := (stage_sub sameNames).computation
 
@@ -169,7 +169,7 @@ theorem ctorStage_sub_large : RulesSub ctorStage largeRules :=
         rintro rfl
         revert mem
         decide
-      simp only [largeTypes, if_neg h₁, if_neg h₂, if_pos h])
+      simp only [largeTypes, ite_eq_right h₁, ite_eq_right h₂, ite_eq_left h])
     (fun name h => by
       have mem : name ∈ [numN, zeroN, sucN] := by simpa [allowedIn] using h
       simp only [List.mem_cons, List.not_mem_nil, or_false] at mem
@@ -225,7 +225,7 @@ theorem one_typedL : Typed largeRules Γ oneT numT := .appElim suc_typedL zero_t
 /-- The recursor at its large type. -/
 theorem numRec_typedL :
     Typed largeRules Γ (.const numRecName) (liftClosed (numRecTypeAt (.sort (.succ Tower.zero)))) :=
-  .const (by show largeTypes numRecName = _; unfold largeTypes; rw [if_pos rfl])
+  .const (by show largeTypes numRecName = _; unfold largeTypes; rw [ite_eq_left rfl])
     (Derivable.mono ctorStage_sub_large (numRecTypeAt_typed (.succ Tower.zero))) (.sort _)
 
 /-- `λ_. U0 : num → U1`. -/
@@ -328,7 +328,7 @@ theorem largeMotiveJ_typed :
     Typed largeRules pathContext (largeMotiveJ (.var 0)) (.app (.app largeMotiveAt oneT) (.var 0)) := by
   obtain ⟨w, hw, typedJ⟩ := TowerEliminatorModel.elimType_typed Tower.zero Tower.zero
   have hJ : Typed largeRules pathContext (.const jName) (liftClosed Package.jType) :=
-    .const (by show largeTypes jName = _; unfold largeTypes; rw [if_neg (by decide), if_pos rfl])
+    .const (by show largeTypes jName = _; unfold largeTypes; rw [ite_eq_right (by decide), ite_eq_left rfl])
       (Derivable.mono tower_sub_control typedJ) hw
   have hZero : Typed largeRules pathContext (.const zeroN)
       (.app (.app largeMotiveAt (.const zeroN)) (.refl (.const zeroN))) :=
@@ -405,7 +405,7 @@ theorem transportJ_typed : Typed carrierRules transportContext transportJ (.var 
   obtain ⟨w, hw, typedJ⟩ := TowerEliminatorModel.elimType_typed (.succ Tower.zero) Tower.zero
   have hJ : Typed carrierRules transportContext (.const jName)
       (liftClosed (elimType (.sort (.succ Tower.zero)) (.sort Tower.zero))) :=
-    .const (by show carrierTypes jName = _; unfold carrierTypes; rw [if_pos rfl])
+    .const (by show carrierTypes jName = _; unfold carrierTypes; rw [ite_eq_left rfl])
       (Derivable.mono tower_sub_control typedJ) hw
   have tU0 : ∀ {m : Nat} {Δ : Tower.Ctx m}, Typed carrierRules Δ U0 (sortTm (.succ Tower.zero)) :=
     fun {_ _} => sortC Tower.zero
@@ -480,7 +480,7 @@ abbrev carrierJRules : Rules Tower.Head := controlRules carrierTypes [jName]
 theorem carrierTypes_j :
     carrierTypes jName = some (elimType (.sort (.succ Tower.zero)) (.sort Tower.zero)) := by
   unfold carrierTypes
-  rw [if_pos rfl]
+  rw [ite_eq_left rfl]
 
 /-- **The third control package is sound for the model**: identity elimination
 at carrier level one computes by its linear rule, which holds at its typed

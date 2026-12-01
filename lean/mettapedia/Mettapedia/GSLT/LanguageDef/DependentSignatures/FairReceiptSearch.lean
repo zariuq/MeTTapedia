@@ -42,7 +42,7 @@ theorem word_ticket (w : List Alphabet) : wordAt (ticket w) = w := by
 
 theorem ticket_word (k : Nat) : ticket (wordAt k) = k := by
   induction k using Nat.strong_induction_on with
-  | h k ih =>
+  | ind k ih =>
     cases k with
     | zero => rw [wordAt,ticket]
     | succ k =>
@@ -87,8 +87,8 @@ def endpoints (hints : Nat → List (Receipts.Move D E P Γ)) (budget : Nat) (so
 /-- Completeness is discharged by the actual decoder and fair ticket stream.
 The remaining conditions concern formation and the source rules themselves. -/
 theorem eventual_iff (formed : Formed R Γ A) (eqs : ∀ e ∈ E, e.Qualified R) (rules : ∀ r ∈ P, r.Qualified R)
-    (hints : Nat → List (Receipts.Move D E P Γ)) (x y : (fiber R (fun e => e ∈ E) (fun p => p ∈ P) Γ A).Term) :
-    (fiber R (fun e => e ∈ E) (fun p => p ∈ P) Γ A).MultiStep x y ↔
+    (hints : Nat → List (Receipts.Move D E P Γ)) (x y : (fiber R {e | e ∈ E} {p | p ∈ P} Γ A).Term) :
+    (fiber R {e | e ∈ E} {p | p ∈ P} Γ A).MultiStep x y ↔
       ∃ k, ∀ j, k ≤ j → y.val ∈ endpoints D atoms E P Γ A hints j x.val := by
   let wire := moveCodec D atoms E P Γ
   apply GroundReachability.fiber_iff_eventually D E P A formed eqs rules (stages wire hints) (grows wire hints)
@@ -98,9 +98,9 @@ theorem eventual_iff (formed : Formed R Γ A) (eqs : ∀ e ∈ E, e.Qualified R)
 /-- An early positive at a particular finite stage already certifies a complete
 source path. A missing result at that stage leaves later evidence open. -/
 theorem found_sound (formed : Formed R Γ A) (eqs : ∀ e ∈ E, e.Qualified R) (rules : ∀ r ∈ P, r.Qualified R)
-    (hints : Nat → List (Receipts.Move D E P Γ)) (k : Nat) (x y : (fiber R (fun e => e ∈ E) (fun p => p ∈ P) Γ A).Term)
+    (hints : Nat → List (Receipts.Move D E P Γ)) (k : Nat) (x y : (fiber R {e | e ∈ E} {p | p ∈ P} Γ A).Term)
     (yes : y.val ∈ endpoints D atoms E P Γ A hints k x.val) :
-    (fiber R (fun e => e ∈ E) (fun p => p ∈ P) Γ A).MultiStep x y := by
+    (fiber R {e | e ∈ E} {p | p ∈ P} Γ A).MultiStep x y := by
   apply (eventual_iff D atoms E P Γ A formed eqs rules hints x y).mpr
   exact ⟨k, fun j le => GroundReachability.endpoints_mono _ (grows _ _ k j le) _ yes⟩
 
@@ -108,7 +108,7 @@ theorem found_sound (formed : Formed R Γ A) (eqs : ∀ e ∈ E, e.Qualified R) 
 /-- Before any length estimate is supplied, each raw source move in a
 formed context has a specific finite ticket whose receipt makes it visible. -/
 theorem step_eventual (formed : FormationSensitive.ContextFormation R Γ)
-    (x y : Tm H n) (move : (modulo R (fun e => e ∈ E) (fun p => p ∈ P) Γ A).Step x y) :
+    (x y : Tm H n) (move : (modulo R {e | e ∈ E} {p | p ∈ P} Γ A).Step x y) :
     ∃ k, ∀ j, k ≤ j → y ∈ endpoints D atoms E P Γ A (fun _ => []) j x := by
   obtain ⟨c,ok⟩ := (Receipts.move_iff D E P formed A x y).mp move
   let codec := moveCodec D atoms E P Γ
@@ -123,8 +123,8 @@ theorem singleton_eventual (s : Schema H) (formed : FormationSensitive.ContextFo
     ∃ k, ∀ j, k ≤ j → y ∈ endpoints D atoms [] [s] Γ A (fun _ => []) j x := by
   obtain ⟨r,listed,σ,typed,l,h,conv⟩ := instanceAt
   obtain rfl : r = s := listed
-  have root : InstanceAt R (fun t => t ∈ [r]) Γ A x y := ⟨r,.head _,σ,typed,l,h,conv⟩
-  have move : (modulo R (fun e => e ∈ ([] : List (Schema H))) (fun t => t ∈ [r]) Γ A).Step x y :=
+  have root : InstanceAt R {t | t ∈ [r]} Γ A x y := ⟨r,.head _,σ,typed,l,h,conv⟩
+  have move : (modulo R {e | e ∈ ([] : List (Schema H))} {t | t ∈ [r]} Γ A).Step x y :=
     ⟨x,y,.refl _,root,.refl _⟩
   exact step_eventual D atoms [] [r] Γ A formed x y move
 

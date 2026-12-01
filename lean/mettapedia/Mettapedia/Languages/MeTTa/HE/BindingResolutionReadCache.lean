@@ -102,7 +102,7 @@ theorem retained_reads_reuse {Owner : Type u} [DecidableEq Owner]
     (ReadCertifiedQueryReuse.Supported.admissible_iff _ _ _ _).mpr
       ⟨(Prod.ext owner equalities).symm, rfl, reads⟩
   unfold cached ReadCertifiedQueryReuse.Supported.reuse
-  rw [if_pos accepted]
+  rw [ite_eq_left accepted]
   rfl
 
 /-- Substituting certified HE resolution for a fresh pure resolution provider

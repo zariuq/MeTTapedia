@@ -308,7 +308,7 @@ theorem canonicalize_renameFVars_factor
               collectionType = declaration.parallelCollection
           · subst collectionType
             simp only [Pattern.renameFVars, canonicalize, beq_self_eq_true,
-              if_true]
+              ite_true]
             rw [listFactor]
             let sourceCanonical := canonicalizeList declaration elements
             let sourceNormalized :=
@@ -319,7 +319,7 @@ theorem canonicalize_renameFVars_factor
                       (sourceCanonical.map (Pattern.renameFVars rename))
                       none) := by
                   dsimp [sourceCanonical]
-                  simp only [canonicalize, beq_self_eq_true, if_true]
+                  simp only [canonicalize, beq_self_eq_true, ite_true]
               _ = canonicalize declaration
                     (.collection declaration.parallelCollection
                       (normalizeParallelElements declaration

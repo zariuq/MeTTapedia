@@ -69,9 +69,9 @@ theorem normalizeArithmetic_sound (format : IntegerFormat) (integer : Int) :
         (unsigned_reduction_adjusts precision integer)
   | signed precision positive representation =>
       by_cases inRange : (IntegerFormat.signed precision positive representation).Represents integer
-      · simpa only [normalizeArithmetic, if_pos inRange] using
+      · simpa only [normalizeArithmetic, ite_eq_left inRange] using
           ArithmeticReduction.signedWithin precision positive representation integer inRange
-      · simpa only [normalizeArithmetic, if_neg inRange] using
+      · simpa only [normalizeArithmetic, ite_eq_right inRange] using
           ArithmeticReduction.signedOverflow precision positive representation integer inRange
 
 theorem normalizeArithmetic_complete (format : IntegerFormat) (integer : Int)
@@ -82,9 +82,9 @@ theorem normalizeArithmetic_complete (format : IntegerFormat) (integer : Int)
       simp only [normalizeArithmetic,
         unsigned_reduction_unique precision positive integer result inRange adjusted]
   | signedWithin precision positive representation integer inRange =>
-      simp only [normalizeArithmetic, if_pos inRange]
+      simp only [normalizeArithmetic, ite_eq_left inRange]
   | signedOverflow precision positive representation integer outside =>
-      simp only [normalizeArithmetic, if_neg outside]
+      simp only [normalizeArithmetic, ite_eq_right outside]
 
 def evaluateDivision (format : IntegerFormat) (dividend divisor : Int)
     (remainder : Bool) : IntegerArithmeticOutcome :=
@@ -113,16 +113,16 @@ theorem evaluateDivision_sound (format : IntegerFormat) (dividend divisor : Int)
     DivisionEvaluation format dividend divisor remainder
       (evaluateDivision format dividend divisor remainder) := by
   by_cases zero : divisor = 0
-  · simpa only [evaluateDivision, divideIntegers, if_pos zero] using
+  · simpa only [evaluateDivision, divideIntegers, ite_eq_left zero] using
       DivisionEvaluation.zeroDivisor (format := format) (dividend := dividend)
         (remainder := remainder) zero
   · have division := divideIntegers_sound dividend divisor (dividend.tdiv divisor)
-      (dividend.tmod divisor) (by simp only [divideIntegers, if_neg zero])
+      (dividend.tmod divisor) (by simp only [divideIntegers, ite_eq_right zero])
     by_cases fits : format.Represents (dividend.tdiv divisor)
-    · simpa only [evaluateDivision, divideIntegers, if_neg zero, if_pos fits] using
+    · simpa only [evaluateDivision, divideIntegers, ite_eq_right zero, ite_eq_left fits] using
         DivisionEvaluation.computed (dividend.tdiv divisor) (dividend.tmod divisor)
           division fits _ (normalizeArithmetic_sound format _)
-    · simpa only [evaluateDivision, divideIntegers, if_neg zero, if_neg fits] using
+    · simpa only [evaluateDivision, divideIntegers, ite_eq_right zero, ite_eq_right fits] using
         DivisionEvaluation.quotientOverflow (remainder := remainder)
           (dividend.tdiv divisor) (dividend.tmod divisor) division fits
 
@@ -131,14 +131,14 @@ theorem evaluateDivision_complete (format : IntegerFormat) (dividend divisor : I
     (evaluated : DivisionEvaluation format dividend divisor remainder outcome) :
     evaluateDivision format dividend divisor remainder = outcome := by
   cases evaluated with
-  | zeroDivisor zero => simp only [evaluateDivision, divideIntegers, if_pos zero]
+  | zeroDivisor zero => simp only [evaluateDivision, divideIntegers, ite_eq_left zero]
   | computed quotient residue division quotientFits outcome reduced =>
       rw [evaluateDivision, divideIntegers_complete dividend divisor quotient residue division]
-      simp only [if_pos quotientFits]
+      simp only [ite_eq_left quotientFits]
       exact normalizeArithmetic_complete format _ outcome reduced
   | quotientOverflow quotient residue division outside =>
       rw [evaluateDivision, divideIntegers_complete dividend divisor quotient residue division]
-      simp only [if_neg outside]
+      simp only [ite_eq_right outside]
 
 def evaluateIntegerBinary (format : IntegerFormat) (operation : IntegerBinaryOperator)
     (left right : IntegerValue format) : IntegerArithmeticOutcome :=
@@ -250,7 +250,7 @@ theorem unsigned_remainder_c11 (width : Nat) (positive : 0 < width)
       (.value (left.value.tmod right.value)) := by
   have division : IntegerDivision left.value right.value
       (left.value.tdiv right.value) (left.value.tmod right.value) :=
-    divideIntegers_sound _ _ _ _ (by simp only [divideIntegers, if_neg nonzero])
+    divideIntegers_sound _ _ _ _ (by simp only [divideIntegers, ite_eq_right nonzero])
   refine .remainder _ (.computed _ _ division
     (unsigned_quotient_representable width positive left right) _ ?_)
   exact .unsigned width positive _ _

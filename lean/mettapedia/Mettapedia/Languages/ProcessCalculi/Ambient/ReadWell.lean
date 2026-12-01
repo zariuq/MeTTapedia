@@ -146,7 +146,7 @@ theorem marked_join {count owned : Nat} {reacted group : List Pattern}
       rw [liftBVars_eq_rename, childOf_rename] at isChild
       obtain ⟨child, found, mapped⟩ := Option.map_eq_some_iff.mp isChild
       obtain ⟨childIndex, -, rfl⟩ := childOf_bvar_of_kind (reactedKinds original originalMember) found
-      simp only [rename_bvar, shiftAbove, Nat.not_lt_zero, if_false, Pattern.bvar.injEq] at mapped
+      simp only [rename_bvar, shiftAbove, Nat.not_lt_zero, ite_false, Pattern.bvar.injEq] at mapped
       subst mapped
       exact .inl ⟨by omega, original, originalMember, by rw [found, Nat.add_sub_cancel]⟩
     · obtain ⟨_, below, same⟩ := groupChildren component inGroup _ isChild
@@ -154,7 +154,7 @@ theorem marked_join {count owned : Nat} {reacted group : List Pattern}
   · rintro (⟨above, component, member, isChild⟩ | ⟨_, component, member, isChild⟩)
     · refine ⟨liftBVars 0 owned component, List.mem_append_left _ (List.mem_map_of_mem member), ?_⟩
       rw [liftBVars_eq_rename, childOf_rename, isChild, Option.map_some, rename_bvar]
-      simp only [shiftAbove, Nat.not_lt_zero, if_false, Option.some.injEq, Pattern.bvar.injEq]; omega
+      simp only [shiftAbove, Nat.not_lt_zero, ite_false, Option.some.injEq, Pattern.bvar.injEq]; omega
     · exact ⟨component, List.mem_append_right _ member, isChild⟩
 
 /-- **The reacted block beside the continuation is well-located**: the reacted block lifted past the continuation's
@@ -186,16 +186,16 @@ theorem join_well {isLoc : Pattern → Prop} {place : Pattern} {count : Nat} {co
     (.inl (by rw [← liftIs, Mettapedia.GSLT.LanguageDef.RestrictionBlocks.liftBVars_liftBVars, Nat.add_comm]))
     (fun _ _ => by simp [shiftAbove]; omega)
     (fun index _ => by
-      simp only [shiftAbove, Nat.not_lt_zero, if_false]
+      simp only [shiftAbove, Nat.not_lt_zero, ite_false]
       simpa using markedGe (i := index + owned) (by omega))
     (fun pattern isVar => by
       cases pattern with
       | bvar index =>
-          simp only [rename_bvar, shiftAbove, Nat.not_lt_zero, if_false, insideLoc]
+          simp only [rename_bvar, shiftAbove, Nat.not_lt_zero, ite_false, insideLoc]
           by_cases below : index < count
-          · simp only [show index + owned < count + owned by omega, below, if_true]
+          · simp only [show index + owned < count + owned by omega, below, ite_true]
             simpa using markedGe (i := index + owned) (by omega)
-          · simp only [show ¬ index + owned < count + owned by omega, below, if_false]
+          · simp only [show ¬ index + owned < count + owned by omega, below, ite_false]
             rw [show index + owned - (count + owned) = index - count by omega]
       | fvar _ => simp [rename_fvar, insideLoc]
       | _ => simp [isVariable] at isVar)
@@ -215,12 +215,12 @@ theorem join_well {isLoc : Pattern → Prop} {place : Pattern} {count : Nat} {co
       | bvar index =>
           simp only [insideLoc]
           by_cases low : index < owned
-          · simp only [low, if_true, show index < count + owned by omega]
+          · simp only [low, ite_true, show index < count + owned by omega]
             exact markedLt low
           · by_cases middle : index < count + owned
-            · simp only [low, if_false, middle, if_true, show index - owned < count by omega]
+            · simp only [low, ite_false, middle, ite_true, show index - owned < count by omega]
               exact (markedGe (by omega)).trans (markedSame _)
-            · simp only [low, if_false, middle, show ¬ index - owned < count by omega]
+            · simp only [low, ite_false, middle, show ¬ index - owned < count by omega]
               rw [show index - (count + owned) = index - owned - count by omega]
       | fvar _ => simp [insideLoc]
       | _ => simp [isVariable] at isVar)
@@ -251,7 +251,7 @@ theorem join_well {isLoc : Pattern → Prop} {place : Pattern} {count : Nat} {co
         | some child =>
             obtain ⟨childIndex, _, rfl⟩ := childOf_bvar_of_kind (reactedKinds component member) found
             rw [Bool.eq_iff_iff]
-            simp only [Option.map_some, rename_bvar, shiftAbove, Nat.not_lt_zero, if_false, beq_iff_eq,
+            simp only [Option.map_some, rename_bvar, shiftAbove, Nat.not_lt_zero, ite_false, beq_iff_eq,
               Option.some.injEq, Pattern.bvar.injEq]
             omega
       · rw [List.filter_eq_nil_iff.mpr]; · rfl
@@ -283,20 +283,20 @@ theorem join_well {isLoc : Pattern → Prop} {place : Pattern} {count : Nat} {co
       rw [liftIs, childOf_rename] at isChild
       obtain ⟨_, foundChild, mappedChild⟩ := Option.map_eq_some_iff.mp isChild
       obtain ⟨childIndex, childLow, rfl⟩ := childOf_bvar_of_kind (reactedKinds original originalMember) foundChild
-      simp only [rename_bvar, shiftAbove, Nat.not_lt_zero, if_false, Pattern.bvar.injEq] at mappedChild
+      simp only [rename_bvar, shiftAbove, Nat.not_lt_zero, ite_false, Pattern.bvar.injEq] at mappedChild
       obtain ⟨_, foundPlace, mappedPlace⟩ := Option.map_eq_some_iff.mp sits
       obtain ⟨placeIndex, rfl, mappedPlace'⟩ := rename_eq_bvar mappedPlace
-      simp only [shiftAbove, Nat.not_lt_zero, if_false] at mappedPlace'
+      simp only [shiftAbove, Nat.not_lt_zero, ite_false] at mappedPlace'
       subst mappedPlace' mappedChild
       simp only [show ¬ placeIndex + owned < owned by omega, show ¬ childIndex + owned < owned by omega,
-        if_false, Nat.add_sub_cancel]
+        ite_false, Nat.add_sub_cancel]
       exact growsR original originalMember placeIndex childIndex (show placeIndex < count by omega) childLow foundPlace foundChild
     · obtain ⟨_, childLow, same⟩ := groupChildren component inGroup _ isChild
       have childLow' : child < owned := Pattern.bvar.inj same ▸ childLow
       by_cases placeLow : index < owned
-      · simp only [placeLow, childLow', if_true]
+      · simp only [placeLow, childLow', ite_true]
         have := growsG component inGroup index child placeLow childLow' sits isChild; omega
-      · simp only [placeLow, childLow', if_true, if_false]
+      · simp only [placeLow, childLow', ite_true, ite_false]
         have := belowBig (index - owned) (by omega); omega
 
 /-! ## Each kind of reaction keeps the block well-located -/
@@ -349,7 +349,7 @@ theorem nested_enter {count : Nat} {components : List Pattern} {depth : Nat → 
     have step := grows component inComponents index child below childBelow sits isChild
     by_cases placeInside : Reaches components (.bvar mover) (.bvar index)
     · have childInside := Reaches.extend placeInside inComponents sits isChild
-      simp only [placeInside, childInside, if_true]; omega
+      simp only [placeInside, childInside, ite_true]; omega
     · by_cases childInside : Reaches components (.bvar mover) (.bvar child)
       · exfalso
         by_cases isMover : child = mover
@@ -358,12 +358,12 @@ theorem nested_enter {count : Nat} {components : List Pattern} {depth : Nat → 
             Reaches.penultimate childInside (by simpa using Ne.symm isMover)
           rw [onlyChild last lastIn component inComponents _ lastChild isChild, sits] at lastPlaced
           exact placeInside (Option.some.inj lastPlaced ▸ reachedLast)
-      · simp only [placeInside, childInside, if_false]; omega
+      · simp only [placeInside, childInside, ite_false]; omega
   · have _ := moverBelow
     have sitsEq : target = index := Pattern.bvar.inj (Option.some.inj (by rwa [placeAt_ofMarker ambMarker] at sits))
     have childEq : mover = child := Pattern.bvar.inj (Option.some.inj (by simpa [marker'Is, childOf, markers] using isChild))
     subst sitsEq childEq
-    simp only [targetOutside, if_false, Reaches.here, if_true]; omega
+    simp only [targetOutside, ite_false, Reaches.here, ite_true]; omega
 
 open Mettapedia.Languages.ProcessCalculi.Ambient.Decoding (not_capability_of_marker not_marker_of_capability)
 
@@ -448,7 +448,7 @@ theorem reacted_well {isLoc : Pattern → Prop} {place : Pattern} {count : Nat} 
       cases entering with
       | true =>
           simp only [LocRedex.capabilityPart, LocRedex.markerPart, LocRedex.movedPart, LocRedex.continuationOf,
-            LocRedex.keptParts, LocRedex.capability, LocRedex.before, LocRedex.after, if_true]
+            LocRedex.keptParts, LocRedex.capability, LocRedex.before, LocRedex.after, ite_true]
             at markerIn capabilityIn keptIn twoParts finish decomposed ⊢
           have inListed : "LIn" ∈ capabilities := by simp [capabilities]
           have destinationIn := keptIn _ List.mem_cons_self
@@ -466,7 +466,7 @@ theorem reacted_well {isLoc : Pattern → Prop} {place : Pattern} {count : Nat} 
             (by simp [childOf, markers])
       | false =>
           simp only [LocRedex.capabilityPart, LocRedex.markerPart, LocRedex.movedPart, LocRedex.continuationOf,
-            LocRedex.keptParts, LocRedex.capability, LocRedex.before, LocRedex.after, Bool.false_eq_true, if_false]
+            LocRedex.keptParts, LocRedex.capability, LocRedex.before, LocRedex.after, Bool.false_eq_true, ite_false]
             at markerIn capabilityIn keptIn twoParts finish decomposed ⊢
           have outListed : "LOut" ∈ capabilities := by simp [capabilities]
           have destinationIn := keptIn _ List.mem_cons_self

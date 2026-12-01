@@ -378,7 +378,7 @@ theorem mem_configsOver : ∀ (nodes : List V), nodes.Nodup → ∀ (live : Mult
         rw [Multiset.count_filter]
         by_cases same : y = x
         · simp [same]
-        · rw [if_pos same]
+        · rw [ite_eq_left same]
           exact outside y (by simp [same, notRest])
       have member := mem_configsOver rest rest_distinct.2 others othersBounded othersOutside
       refine List.mem_flatMap.mpr ⟨live.count x, List.mem_range.mpr (Nat.lt_succ_of_le (bounded x)), ?_⟩

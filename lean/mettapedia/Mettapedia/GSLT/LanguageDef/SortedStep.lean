@@ -412,7 +412,7 @@ private theorem splice_typed
       obtain ⟨key, assigned⟩ := entry
       simp only [found] at valueEq
       subst assigned
-      simp only [restSplice, found, beq_self_eq_true, if_true]
+      simp only [restSplice, found, beq_self_eq_true, ite_true]
       cases captured : captureDepth name 0 lhs with
       | none =>
           rw [scopedUse_uncaptured captured use]
@@ -860,7 +860,7 @@ theorem SortedPremiseAt.congruence_answer {base : BasePremiseEvaluator}
             simp only [found] at merged
             by_cases same : existing = candidate
             · subst same
-              simp only [beq_self_eq_true, if_true, Option.bind_eq_bind, Option.bind_some,
+              simp only [beq_self_eq_true, ite_true, Option.bind_eq_bind, Option.bind_some,
                 Option.pure_def, Option.some.injEq] at merged
               subst merged
               simp [found]
@@ -1310,7 +1310,7 @@ theorem PremiseTyping.mono {language : LanguageDef} {signatures : List LogicRela
       by_cases isParameter : parameter = name
       · subst isParameter
         simpa [FreeTypeContext.ofList] using lookup
-      · simp only [FreeTypeContext.ofList, isParameter, if_false] at lookup ⊢
+      · simp only [FreeTypeContext.ofList, isParameter, ite_false] at lookup ⊢
         exact larger name sort lookup
 
 /-- Check sorted bindings: each declared value is an object term of its declared
@@ -1457,7 +1457,7 @@ private theorem scoped_rest {bound : List TypeExpr} {kind : CollType}
           obtain ⟨key, assigned⟩ := entry
           simp only [found] at valueEq
           subst assigned
-          simp only [restResolution, found, beq_self_eq_true, if_true]
+          simp only [restResolution, found, beq_self_eq_true, ite_true]
           exact ⟨trivial, elementsTyped, canonical, object.2⟩
 
 mutual

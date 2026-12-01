@@ -223,7 +223,7 @@ theorem arrange_select {kind : CollType} (notSet : kind ≠ .hashSet) {elements 
     obtain ⟨position, inside, atPosition, residual⟩ := sortLex_eraseIdx elements index within
     refine ⟨position, ?_, ?_⟩
     · rw [arrange_bag, List.getElem?_eq_getElem inside, atPosition, found]
-    · simp only [Unordered, if_true, arrange_bag]
+    · simp only [Unordered, ite_true, arrange_bag]
       rw [← List.eraseIdx_eq_take_drop_succ, ← List.eraseIdx_eq_take_drop_succ, residual,
         map_canon_canonical (sortLex_canonical _)]
       exact (sortLex_perm _).symm
@@ -298,12 +298,12 @@ theorem licensed_canon {language : LanguageDef} {free : FreeTypeContext} {permis
     · simp only [SiteData.wrapCollection]
       cases kind with
       | vec =>
-        simp only [Unordered, Bool.false_eq_true, if_false] at relation
+        simp only [Unordered, Bool.false_eq_true, ite_false] at relation
         subst relation
         simp only [arrange_vec, ← List.map_take, ← List.map_drop]
         exact .ordered rfl (forall₂_same_canon _) context (forall₂_same_canon _)
       | hashBag =>
-        simp only [Unordered, if_true] at relation
+        simp only [Unordered, ite_true] at relation
         exact .unordered rfl relation context
       | hashSet => exact absurd rfl notSet
   | @authoredCollection bound rule declaration parameterName kind elements index element elementType inner
@@ -321,12 +321,12 @@ theorem licensed_canon {language : LanguageDef} {free : FreeTypeContext} {permis
     · simp only [SiteData.wrapCollection]
       cases kind with
       | vec =>
-        simp only [Unordered, Bool.false_eq_true, if_false] at relation
+        simp only [Unordered, Bool.false_eq_true, ite_false] at relation
         subst relation
         simp only [arrange_vec, ← List.map_take, ← List.map_drop]
         exact .ordered rfl (forall₂_same_canon _) context (forall₂_same_canon _)
       | hashBag =>
-        simp only [Unordered, if_true] at relation
+        simp only [Unordered, ite_true] at relation
         exact .unordered rfl relation context
       | hashSet => exact absurd rfl notSet
 

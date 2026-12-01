@@ -545,10 +545,10 @@ theorem foldl_finRange_pick {n : Nat} (target : Fin n) (value : Bool) :
       rw [List.finRange_succ, List.foldl_cons]
       cases target using Fin.cases with
       | zero =>
-          rw [if_pos rfl, List.foldl_map]
-          exact foldl_const _ _ value fun _ j => if_neg (Fin.succ_ne_zero j)
+          rw [ite_eq_left rfl, List.foldl_map]
+          exact foldl_const _ _ value fun _ j => ite_eq_right (Fin.succ_ne_zero j)
       | succ t =>
-          rw [if_neg (Fin.succ_ne_zero t).symm, List.foldl_map]
+          rw [ite_eq_right (Fin.succ_ne_zero t).symm, List.foldl_map]
           rw [foldl_congr (g := fun acc j => if j = t then value else acc)
             fun acc j => by simp [Fin.succ_inj]]
           exact ih t
@@ -772,7 +772,7 @@ theorem countP_val_lt {n k : Nat} (hk : k ≤ n) :
             · rw [decide_eq_true (hv ▸ Nat.succ_lt_succ hj), decide_eq_true hj]
             · rw [decide_eq_false (by omega), decide_eq_false hj]
           rw [List.finRange_succ, List.countP_cons, h0, countP_map,
-            countP_congr hfun, ih (Nat.le_of_succ_le_succ hk), if_pos rfl]
+            countP_congr hfun, ih (Nat.le_of_succ_le_succ hk), ite_eq_left rfl]
 
 theorem boolAnd {a b : Bool} (h : (a && b) = true) : a = true ∧ b = true := by
   cases a <;> cases b <;> first | exact ⟨rfl, rfl⟩ | cases h
@@ -1031,7 +1031,7 @@ theorem split_yes_writes (cell : Fin 11) (hcell : cell.val < 6) :
   rcases List.mem_map.1 hi with ⟨j, _, rfl⟩
   by_cases h : j = cell
   · subst h
-    have hyes : splitChoice j = .yes := if_pos hcell
+    have hyes : splitChoice j = .yes := ite_eq_left hcell
     rw [hyes]
     exact Or.inr (voteWrite_at j .yes)
   · exact Or.inl (voteWrite_other j cell (splitChoice j) h)
@@ -1087,7 +1087,7 @@ theorem minority_alt_keeps (X : List VoteId)
     (h : ∀ i ∈ votersOf X, ¬ i.val < 6) (cell : Fin 11) (hcell : cell.val < 6) :
     sideBit (altChoice splitChoice (votersOf X) cell) = true := by
   unfold altChoice splitChoice sideBit
-  rw [memB_of_not (no_yes_voter X h cell hcell), if_pos hcell]
+  rw [memB_of_not (no_yes_voter X h cell hcell), ite_eq_left hcell]
   rfl
 
 theorem minority_not_ac2 (X : List VoteId)
@@ -1188,7 +1188,7 @@ theorem split_minority_degree (v : Fin 11) (_hv : ¬ v.val < 6) :
       intro _ hi hlt
       rcases List.mem_map.1 hi with ⟨occ', hocc', rfl⟩
       have sh := voter_of_actual (cause.1.2.1 occ' hocc')
-      have side : splitChoice (voter occ') = .yes := if_pos hlt
+      have side : splitChoice (voter occ') = .yes := ite_eq_left hlt
       rw [sh, side] at hocc'
       rcases findYes_isSome hocc' hlt with ⟨_, hw⟩
       rw [hf] at hw; cases hw

@@ -425,7 +425,7 @@ theorem event_mass_mono (J : JointDistribution n) (first second : Fin (2 ^ n) 鈫
   intro world _
   by_cases left : first world
   路 simp [left, included world left]
-  路 simp only [left, if_false]
+  路 simp only [left, ite_false]
     split_ifs <;> simp_all [J.prob_nonneg]
 
 /-- A nonnegative submass divided by its carrier mass is in the unit interval,
@@ -453,7 +453,7 @@ theorem marginal_mul_condProb (J : JointDistribution n) (i j : Fin n) :
       event_mass_mono J _ _ (fun _ h => h.2)
     have zero : jointProb2 J i j = 0 := by linarith
     simp [condProb, empty, zero]
-  路 simp only [condProb, empty, if_false]
+  路 simp only [condProb, empty, ite_false]
     field_simp
 
 theorem marginalProbNeg_eq_one_sub (J : JointDistribution n) (b : Fin n) :
@@ -558,7 +558,7 @@ theorem conditional_total_probability (J : JointDistribution n) (a b c : Fin n)
   have negativeBranch := condProb2Neg_mul_joint J a b c
   have split := marginal_partition J a b
   have joint := joint_partition J a b c
-  simp only [condProb, possible, if_false]
+  simp only [condProb, possible, ite_false]
   rw [jointProb2_comm J c a, jointProb2_comm J b a, joint]
   have complement : 1 - jointProb2 J a b / marginalProb J a =
       jointProb2Neg J a b / marginalProb J a := by

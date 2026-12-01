@@ -107,7 +107,7 @@ theorem next_mem (families : Key → List Family) (children : Family → List Ke
     · simp at produced
   · rintro ⟨family, member, selected, nested, available, rfl⟩
     refine ⟨family, member, ?_⟩
-    rw [if_pos selected]
+    rw [ite_eq_left selected]
     exact List.mem_map.mpr ⟨nested, (combinations_mem _ _).mpr
       (List.forall₂_map_left_iff.mpr available), rfl⟩
 

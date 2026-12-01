@@ -424,9 +424,9 @@ theorem ofSamples_product {V : Type v} (φ : W → Bool) (ψ : V → Bool) (firs
       rw [mapped]
       unfold sampleEvidence
       cases φ w
-      · simp only [Bool.false_and, Bool.false_eq_true, if_false]
+      · simp only [Bool.false_and, Bool.false_eq_true, ite_false]
         rw [ofSamples_const_false, negative_mul, ofSamples_total]
-      · simp only [Bool.true_and, if_true, positive_eq_one, one_mul]
+      · simp only [Bool.true_and, ite_true, positive_eq_one, one_mul]
 
 /-! ### Revision and conjunction are forced -/
 
@@ -448,7 +448,7 @@ theorem ofSamples_surjective (e : Evidence ℕ) :
     ofSamples (fun b : Bool => b) (Multiset.replicate e.pos true + Multiset.replicate e.neg false) =
       e := by
   rw [ofSamples_add, ofSamples_replicate, ofSamples_replicate]
-  simp only [sampleEvidence, if_true, Bool.false_eq_true, if_false, positive, negative, nsmul_mk,
+  simp only [sampleEvidence, ite_true, Bool.false_eq_true, ite_false, positive, negative, nsmul_mk,
     mul_one, mul_zero]
   ext <;> simp
 

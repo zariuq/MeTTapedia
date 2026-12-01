@@ -257,7 +257,7 @@ theorem cacheLanguage_validate (cache : CacheProfile) (table : ArityTable)
     obtain ⟨⟨label, arity⟩, _, rfl⟩ := member
     simp only [LanguageDef.validateTerm, dataConstructor, cacheLanguage, LanguageDef.typeNames,
       TermParam.typeExpr, TypeDecl.plain, List.map_cons, List.map_nil, List.mem_singleton,
-      if_true, List.nil_append, List.append_nil, LanguageDef.validateSyntaxPattern_nil,
+      ite_true, List.nil_append, List.append_nil, LanguageDef.validateSyntaxPattern_nil,
       List.flatMap_eq_nil_iff, List.mem_map, List.mem_range]
     rintro _ ⟨index, _, rfl⟩
     exact LanguageDef.validateTypeExpr_eq_nil_of_baseNames _ _ _ (by simp [TypeExpr.baseNames])
@@ -291,11 +291,11 @@ theorem filter_label_dataConstructor (cache : CacheProfile) :
           exact Bool.eq_false_iff.mpr fun same =>
             nodup.1 (List.mem_map.mpr ⟨_, otherMember, beq_iff_eq.mp same⟩)
         rw [List.map_cons, List.filter_cons, restFiltered]
-        exact if_pos (beq_iff_eq.mpr rfl)
+        exact ite_eq_left (beq_iff_eq.mpr rfl)
       · have headInRest : head ∈ rest.map Prod.fst := List.mem_map_of_mem (f := Prod.fst) member
         have different : label ≠ head := fun same => nodup.1 (same ▸ headInRest)
         rw [List.map_cons, List.filter_cons]
-        exact (if_neg (fun same => different (beq_iff_eq.mp same))).trans
+        exact (ite_eq_right (fun same => different (beq_iff_eq.mp same))).trans
           (filter_label_dataConstructor cache rest nodup.2 member)
 
 theorem languageHasConstructorArity_cacheLanguage (cache : CacheProfile) {table : ArityTable}
@@ -846,7 +846,7 @@ theorem lookupJudgment?_replayPresentation (cache : CacheProfile) (profile : Cel
   have filtered : ([{ head := profile.accepts, arity := 2 }] : List JudgmentDecl).filter
       (fun declaration => declaration.head == profile.accepts && declaration.arity == 2) =
         [{ head := profile.accepts, arity := 2 }] := by
-    rw [List.filter_cons, if_pos (by
+    rw [List.filter_cons, ite_eq_left (by
       rw [Bool.and_eq_true]
       exact ⟨beq_iff_eq.mpr rfl, beq_iff_eq.mpr rfl⟩), List.filter_nil]
   unfold CalculusLanguageDef.lookupJudgment?

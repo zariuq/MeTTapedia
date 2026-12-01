@@ -32,7 +32,7 @@ theorem binderSafeAt_openBVar (quoteConstructor : String) (replacement : Pattern
       intro index safe
       by_cases hit : boundIndex = index
       · subst boundIndex
-        simp only [openBVar, beq_self_eq_true, if_true]
+        simp only [openBVar, beq_self_eq_true, ite_true]
         exact binderSafeAt_mono quoteConstructor replacementSafe
           (Nat.zero_le index)
       · have below : boundIndex < index := by
@@ -54,7 +54,7 @@ theorem binderSafeAt_openBVar (quoteConstructor : String) (replacement : Pattern
               by_cases quoted : constructor = quoteConstructor
               · subst constructor
                 have firstSafe : binderSafeAt quoteConstructor 0 first = true := by
-                  simpa only [binderSafeAt, beq_self_eq_true, if_true] using safe
+                  simpa only [binderSafeAt, beq_self_eq_true, ite_true] using safe
                 have firstScope : first.isWellScopedAt 0 = true :=
                   isWellScopedAt_of_binderSafeAt quoteConstructor firstSafe
                 have unchanged : openBVar index replacement first = first := by
@@ -135,12 +135,12 @@ theorem binderSafeAt_instantiateBVarAt (quoteConstructor : String)
       have within : boundIndex < ambient + depth + 1 := by
         simpa only [binderSafeAt, decide_eq_true_eq] using safe
       by_cases below : boundIndex < depth
-      · simp only [instantiateBVarAt, if_pos below, binderSafeAt,
+      · simp only [instantiateBVarAt, ite_eq_left below, binderSafeAt,
           decide_eq_true_eq]
         omega
       · by_cases hit : boundIndex = depth
         · subst boundIndex
-          simp only [instantiateBVarAt, Nat.lt_irrefl, if_false, if_true]
+          simp only [instantiateBVarAt, Nat.lt_irrefl, ite_false, ite_true]
           exact binderSafeAt_liftBVars quoteConstructor replacementSafe
             (Nat.zero_le ambient)
         · have high : depth < boundIndex := by omega
@@ -160,7 +160,7 @@ theorem binderSafeAt_instantiateBVarAt (quoteConstructor : String)
               by_cases quoted : constructor = quoteConstructor
               · subst constructor
                 have firstSafe : binderSafeAt quoteConstructor 0 first = true := by
-                  simpa only [binderSafeAt, beq_self_eq_true, if_true] using safe
+                  simpa only [binderSafeAt, beq_self_eq_true, ite_true] using safe
                 have firstScope : first.isWellScopedAt 0 = true :=
                   isWellScopedAt_of_binderSafeAt quoteConstructor firstSafe
                 have unchanged : instantiateBVarAt depth replacement first = first :=

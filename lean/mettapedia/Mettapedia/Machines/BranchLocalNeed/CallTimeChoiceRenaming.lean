@@ -272,8 +272,8 @@ theorem Prim.apply_rel {C : Type} [DecidableEq C] {φ : List C} (hφ : φ.Nodup)
                fun e => by subst e; exact ha.injective hφ hb⟩
             refine Or.inr ⟨_, _, rfl, rfl, ?_⟩
             by_cases e : a = b
-            · rw [if_pos e, if_pos (hiff.mp e)]; exact .sym _
-            · rw [if_neg e, if_neg (fun e' => e (hiff.mpr e'))]; exact .sym _
+            · rw [ite_eq_left e, ite_eq_left (hiff.mp e)]; exact .sym _
+            · rw [ite_eq_right e, ite_eq_right (fun e' => e (hiff.mpr e'))]; exact .sym _
           · exact Or.inl ⟨rfl, rfl⟩
 
 end Mettapedia.Machines.BranchLocalNeed.CallTimeChoice

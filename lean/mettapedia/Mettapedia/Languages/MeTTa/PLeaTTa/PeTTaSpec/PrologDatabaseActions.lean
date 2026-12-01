@@ -596,7 +596,7 @@ private theorem retireFirst_preserves_closed
         intro entry member
         exact closed entry (by simp [member])
       by_cases hit : head.id = id ∧ head.erased = none
-      · simp only [retireFirst, hit, and_self, if_true,
+      · simp only [retireFirst, hit, and_self, ite_true,
           Option.some.injEq] at retired
         subst after
         intro entry member
@@ -607,7 +607,7 @@ private theorem retireFirst_preserves_closed
               intro erased erasedEq
               exact Nat.le_of_eq (Option.some.inj erasedEq).symm⟩
         · exact history_closed_succ restClosed entry tail
-      · simp only [retireFirst, hit, if_false] at retired
+      · simp only [retireFirst, hit, ite_false] at retired
         cases tailEq : retireFirst (generation + 1) id rest with
         | none =>
             simp [tailEq] at retired
@@ -714,7 +714,7 @@ private theorem retireFirst_ids
       simp [retireFirst] at retired
   | cons head rest inductionHypothesis =>
       by_cases hit : head.id = id ∧ head.erased = none
-      · simp only [retireFirst, hit, and_self, if_true,
+      · simp only [retireFirst, hit, and_self, ite_true,
           Option.some.injEq] at retired
         subst after
         simp [hit.1]

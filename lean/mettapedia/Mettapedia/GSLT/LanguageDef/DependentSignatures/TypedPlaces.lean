@@ -143,7 +143,7 @@ theorem hole_count_reindex (t : Tm H (n+1)) (σ : Sub H n m) :
   apply Fin.cases
   · simp [variableMultiplicity]
   · intro i
-    simpa only [liftSub_succ,Fin.succ_ne_zero,if_false] using
+    simpa only [liftSub_succ,Fin.succ_ne_zero,ite_false] using
       variableMultiplicity_rename_of_avoids (σ i) wk 0 (fun z => z.succ_ne_zero)
 
 private theorem locals_morphism {k : Nat} (t : Locals H n k) {Δ : Ctx H m} {σ : Sub H n m}

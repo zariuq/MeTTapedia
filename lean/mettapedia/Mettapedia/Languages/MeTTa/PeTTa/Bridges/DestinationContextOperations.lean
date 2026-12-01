@@ -47,7 +47,7 @@ theorem scoped_invocation (map : A → B) (program : SpaceSemantics.Program)
         cases rest with
         | cons second tail => rfl
         | nil =>
-            simp only [scopedInvocation, if_true, state, configuration_world, configuration_support]
+            simp only [scopedInvocation, ite_true, state, configuration_world, configuration_support]
             cases parsed : EagerDFS.Collection.SyntaxLoading.loadParsed? source.1 (collectionSupport source.2) text with
             | error reason => rfl
             | ok result =>
@@ -57,14 +57,14 @@ theorem scoped_invocation (map : A → B) (program : SpaceSemantics.Program)
                     rcases result with ⟨allocator, token, value⟩
                     simp [action, state, configuration, scope, primitive_work]
   · by_cases known : StdLib.known head = true
-    · simp only [scopedInvocation, if_neg parsing, known, if_true, state, configuration_world]
+    · simp only [scopedInvocation, ite_eq_right parsing, known, ite_true, state, configuration_world]
       cases applied : StdLib.apply source.2.world.state head arguments with
       | error reason => rfl
       | ok result =>
           rcases result with ⟨next, values⟩
           simp [action, state, configuration, scope, primitive_work]
     · have entry := equation_entry map program source.2
-      simp only [scopedInvocation, if_neg parsing, known, state, equation_entry]
+      simp only [scopedInvocation, ite_eq_right parsing, known, state, equation_entry]
       cases entered : enterEquations? program source.2 <;> rfl
 
 theorem install_child (map : A → B) (program : SpaceSemantics.Program)
@@ -140,7 +140,7 @@ theorem scope_step (map : A → B) (policy : Policy) (program : SpaceSemantics.P
                   simp only [original, state, configuration, scope, List.map_cons, List.map_nil, Option.map_some] at finished
                   rw [finished]
                   by_cases ready : (answers.all fun answer => answer.associated.isEmpty) = true
-                  · simp only [ready, if_true]
+                  · simp only [ready, ite_true]
                     cases finish : finishAllocated? original <;> rfl
                   · simp only [ready]
                     rfl

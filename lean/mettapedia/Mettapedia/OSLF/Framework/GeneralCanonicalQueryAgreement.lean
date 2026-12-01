@@ -536,12 +536,12 @@ theorem providerRelEnv_reads (provider : GeneralPremise.ProviderSnapshot) :
   constructor
   · rintro ⟨row, member, selected⟩
     by_cases same : row.relation = signature.relation
-    · rw [if_pos same] at selected
+    · rw [ite_eq_left same] at selected
       exact ⟨row, member, same, Option.some.inj selected⟩
-    · rw [if_neg same] at selected
+    · rw [ite_eq_right same] at selected
       cases selected
   · rintro ⟨row, member, same, rfl⟩
-    exact ⟨row, member, by rw [if_pos same]⟩
+    exact ⟨row, member, by rw [ite_eq_left same]⟩
 
 /-! ## Moded arguments in the general semantics -/
 
@@ -1085,7 +1085,7 @@ theorem matchRelationArgument_cases_recursive {seed extension : Bindings} {schem
       · subst existing
         simp only [matchRelationArgument,found,↓reduceIte,List.mem_singleton] at member
         exact Or.inr ⟨name,rfl,found,member⟩
-      · simp only [matchRelationArgument,found,if_neg same,List.not_mem_nil] at member
+      · simp only [matchRelationArgument,found,ite_eq_right same,List.not_mem_nil] at member
   | bvar | apply | lambda | multiLambda | subst | collection =>
     exact Or.inl (matchPattern_sound (by simpa only [matchRelationArgument] using member))
 

@@ -34,7 +34,7 @@ theorem argument {User : Type} (services : Services User) (policy : Policy)
         frame outside formal slot value := by
   obtain ⟨environment, resolved, readback⟩ := Option.map_eq_some_iff.mp observed
   have actualDepth : frame.scopeDepth = (scope :: parents).length := by simpa only [scopes] using depth
-  simp only [step, scopes, frontier, calls, if_pos actualDepth, phase, terminal,
+  simp only [step, scopes, frontier, calls, ite_eq_left actualDepth, phase, terminal,
     List.isEmpty_nil, ↓reduceIte, resolved, readback]
 
 theorem body {User : Type} (services : Services User) (policy : Policy)

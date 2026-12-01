@@ -456,9 +456,9 @@ theorem markovSequenceMeasure_prefix_apply_succAssemble
             if z = x then (stepProb (k := k) θ (lastCoord (k := k) n x) b : ℝ≥0∞) else 0 := by
       intro z
       by_cases hz : z = x
-      · rw [hpre z, if_pos hz]
+      · rw [hpre z, ite_eq_left hz]
         subst hz
-        rw [if_pos rfl]
+        rw [ite_eq_left rfl]
         change ((nextKernel (k := k) θ n z) (Set.singleton b) : ℝ≥0∞) =
           ↑(stepProb (k := k) θ (lastCoord (k := k) n z) b)
         rw [show nextKernel (k := k) θ n z =

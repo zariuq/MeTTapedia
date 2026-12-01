@@ -162,13 +162,13 @@ theorem ordinary (external : ExternalView) (firstNormalize secondNormalize : Ato
               (firstFamilies.map Atom.expression).isEmpty := by rw [tuples.2.2, List.isEmpty_map]
           by_cases empty : (firstFamilies.map Atom.expression).isEmpty = true
           · have secondEmpty := sameEmpty.trans empty
-            simpa only [TypeScopeMatcher.ops, empty, secondEmpty, if_true] using
+            simpa only [TypeScopeMatcher.ops, empty, secondEmpty, ite_true] using
               finishTypes last (first := [Atom.undefinedType]) (second := [Atom.undefinedType])
                 ⟨rfl, by simp [atomListVariables, Atom.undefinedType, atomVariables], rfl⟩
           · have secondNonempty : (secondFamilies.map Atom.expression).isEmpty ≠ true := by
               rw [sameEmpty]
               exact empty
-            simpa only [TypeScopeMatcher.ops, empty, secondNonempty, Bool.false_eq_true, if_false]
+            simpa only [TypeScopeMatcher.ops, empty, secondNonempty, Bool.false_eq_true, ite_false]
               using closeTypes last tuples
 
 theorem annotated (external : ExternalView) (firstNormalize secondNormalize : Atom → Atom)
@@ -239,7 +239,7 @@ theorem node (external : ExternalView) (firstNormalize secondNormalize : Atom �
             next head values (fixed_mono grown headFixed) (fixed_mono grown valuesFixed)
           cases direct with
           | false =>
-              simpa only [Bool.false_eq_true, if_false, TypeScopeMatcher.currentOps,
+              simpa only [Bool.false_eq_true, ite_false, TypeScopeMatcher.currentOps,
                 NativeTypeAnnotationPolicy.ordinary_policy] using plain
           | true =>
               apply typesRead RepliesRelated next (.inl (.annotations (.expression (head :: values))))

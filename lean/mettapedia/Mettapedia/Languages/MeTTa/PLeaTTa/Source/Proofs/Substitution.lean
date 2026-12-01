@@ -93,8 +93,8 @@ theorem Subst.lookup_append (s₁ s₂ : Subst) (x : VarName) :
       obtain ⟨y, a⟩ := p
       simp only [List.cons_append, Subst.lookup]
       by_cases h : (x == y) = true
-      · rw [if_pos h, if_pos h]; simp
-      · rw [if_neg h, if_neg h]; exact ih
+      · rw [ite_eq_left h, ite_eq_left h]; simp
+      · rw [ite_eq_right h, ite_eq_right h]; exact ih
 
 /-- Mapping a function over the values of a substitution maps it through `lookup`. -/
 theorem Subst.lookup_map_snd (f : Atom → Atom) (s : Subst) (x : VarName) :
@@ -105,8 +105,8 @@ theorem Subst.lookup_map_snd (f : Atom → Atom) (s : Subst) (x : VarName) :
       obtain ⟨y, a⟩ := p
       simp only [List.map_cons, Subst.lookup]
       by_cases h : (x == y) = true
-      · rw [if_pos h, if_pos h]; simp
-      · rw [if_neg h, if_neg h]; exact ih
+      · rw [ite_eq_left h, ite_eq_left h]; simp
+      · rw [ite_eq_right h, ite_eq_right h]; exact ih
 
 /-- **Substitution composition law.** `compose s₁ s₂` denotes "apply `s₂`, then `s₁`":
 `Subst.apply (compose s₁ s₂)` is the composite `Subst.apply s₁ ∘ Subst.apply s₂`. The proof

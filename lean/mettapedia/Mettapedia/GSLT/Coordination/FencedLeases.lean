@@ -292,7 +292,7 @@ nothing. -/
 theorem stale_rejected (s : Owner X W) {who : W} {task : X} {epoch : ℕ}
     (stale : s.epoch task ≠ epoch) : step duration s (.effect who task epoch) = s := by
   simp only [step]
-  rw [if_neg fun current => stale current.2]
+  rw [ite_eq_right fun current => stale current.2]
 
 /-! ## Refinement of the atomic take -/
 
@@ -444,14 +444,14 @@ theorem encode_step_effect {s : Owner X W} {who : W} {task : X} {epoch : ℕ}
     (current : Current s who task epoch) :
     encode (step duration s (.effect who task epoch)) =
       fire (encode s) (moveCommit task (s.epoch task) (s.role task) (.done who)) := by
-  simp only [step, if_pos current]
+  simp only [step, ite_eq_left current]
   exact encode_move rfl rfl
 
 /-- An accepted claim fires its commit. -/
 theorem encode_step_claim {s : Owner X W} {who : W} {task : X} (isLive : s.role task = .live) :
     encode (step duration s (.claim who task)) =
       fire (encode s) (moveCommit task (s.epoch task) (s.role task) (.claimed who (s.clock + duration))) := by
-  simp only [step, if_pos isLive]
+  simp only [step, ite_eq_left isLive]
   exact encode_move rfl rfl
 
 /-- An accepted expiry fires its commit. -/
@@ -459,7 +459,7 @@ theorem encode_step_expire {s : Owner X W} {task : X}
     (expired : (s.role task).expiredAt s.clock = true) :
     encode (step duration s (.expire task)) =
       fire (encode s) (moveCommit task (s.epoch task) (s.role task) .live) := by
-  simp only [step, if_pos expired]
+  simp only [step, ite_eq_left expired]
   exact encode_move rfl rfl
 
 omit [DecidableEq X] [DecidableEq W] [Fintype X] in
@@ -562,7 +562,7 @@ theorem returns_or_done (requests : ℕ → Request X W) (task : X)
   have clockAtM := (clock_mono duration requests mAfter)
   have freed : (trace duration requests (m + 1)).role task = .live := by
     simp only [trace, isExpire, step]
-    rw [if_pos (Role.expiredAt_eq_true.mpr ⟨holder, expiry, claimedAtM, reached.trans clockAtM⟩)]
+    rw [ite_eq_left (Role.expiredAt_eq_true.mpr ⟨holder, expiry, claimedAtM, reached.trans clockAtM⟩)]
     simp
   exact (never (m + 1) (by omega)).1 freed
 
@@ -628,7 +628,7 @@ theorem timely_worker_completes (requests : ℕ → Request X W) {task : X} {who
     show (step duration (trace duration requests n) (requests n)).role task = _ ∧
       (step duration (trace duration requests n) (requests n)).epoch task = _
     rw [claimAtN]
-    simp only [step, if_pos isLive]
+    simp only [step, ite_eq_left isLive]
     simp [expiry, token]
   -- Until `m`, the lease is held at the token's epoch, or the task is done by `who`.
   have holds : ∀ k, n + 1 ≤ k → k ≤ m →
@@ -648,11 +648,11 @@ theorem timely_worker_completes (requests : ℕ → Request X W) {task : X} {who
   rcases atM with ⟨isClaimed, sameEpoch⟩ | isDone
   · have current : Current (trace duration requests m) who task token :=
       ⟨Role.heldBy_eq_true.mpr ⟨expiry, isClaimed⟩, sameEpoch⟩
-    simp only [step, if_pos current]
+    simp only [step, ite_eq_left current]
     simp
   · have notCurrent : ¬ Current (trace duration requests m) who task token := fun current => by
       rw [Current, isDone] at current; simp [Role.heldBy] at current
-    simp only [step, if_neg notCurrent]
+    simp only [step, ite_eq_right notCurrent]
     exact isDone
 
 /-- **Eventually processed**: with ticks and timer firings infinitely often, and a worker whose
@@ -727,7 +727,7 @@ theorem no_expiry_blocks (n : ℕ) : 1 ≤ n → (trace 1 crashedHolder n).role 
         split_ifs
         · exact held
         · simp only [step]
-          rw [if_neg (by rw [held]; exact fun h => by cases h)]
+          rw [ite_eq_right (by rw [held]; exact fun h => by cases h)]
           exact held
 
 /-- A faulty worker `true` claims whenever the task is live and never completes; the correct
@@ -904,7 +904,7 @@ theorem write_sorted {r : Resource X V} (sorted : Sorted' r) (task : X) (epoch :
     by_cases same : t = task
     · subst same
       simp only [epochsOf, List.filter_append, List.filter_cons, List.filter_nil, decide_true,
-        if_true, List.map_append, List.map_cons, List.map_nil, Function.update_self] at pairwise bounded ⊢
+        ite_true, List.map_append, List.map_cons, List.map_nil, Function.update_self] at pairwise bounded ⊢
       refine ⟨List.pairwise_append.mpr ⟨pairwise, by simp, fun a member b inB => ?_⟩, fun e member => ?_⟩
       · rw [List.mem_singleton] at inB; subst inB
         exact (bounded a member).trans fresh

@@ -1282,9 +1282,9 @@ theorem advance_equivalent [DecidableEq Resource] {left right : State Resource I
     by_cases taken : resource ∈ consumed <;> by_cases inspected : resource ∈ read
     · simp [advance, taken, inspected]
     · simp [advance, taken, inspected]
-    · simpa only [advance, if_neg taken, if_pos inspected] using
+    · simpa only [advance, ite_eq_right taken, ite_eq_left inspected] using
         (same.2 resource).cons identity
-    · simpa only [advance, if_neg taken, if_neg inspected] using same.2 resource
+    · simpa only [advance, ite_eq_right taken, ite_eq_right inspected] using same.2 resource
 
 theorem parents_equivalent {left right : State Resource Identity}
     (same : Equivalent left right) (consumed read : List Resource) :
@@ -1344,22 +1344,22 @@ theorem advance_commutes [DecidableEq Resource] (state : State Resource Identity
   · intro resource
     by_cases cl : resource ∈ lc
     · have away := independent_left separate resource (Or.inl cl)
-      simp only [advance, if_pos cl, if_neg away.1, if_neg away.2.1]
+      simp only [advance, ite_eq_left cl, ite_eq_right away.1, ite_eq_right away.2.1]
       exact List.Perm.refl _
     · by_cases cr : resource ∈ rc
       · have away := independent_left separate.symm resource (Or.inl cr)
-        simp only [advance, if_neg cl, if_pos cr, if_neg away.2.1]
+        simp only [advance, ite_eq_right cl, ite_eq_left cr, ite_eq_right away.2.1]
         exact List.Perm.refl _
       · by_cases rl : resource ∈ lr
         · by_cases rr' : resource ∈ rr
-          · simpa only [advance, if_neg cl, if_neg cr, if_pos rl, if_pos rr'] using
+          · simpa only [advance, ite_eq_right cl, ite_eq_right cr, ite_eq_left rl, ite_eq_left rr'] using
               List.Perm.swap left right (state.readers resource)
-          · simp only [advance, if_neg cl, if_neg cr, if_pos rl, if_neg rr']
+          · simp only [advance, ite_eq_right cl, ite_eq_right cr, ite_eq_left rl, ite_eq_right rr']
             exact List.Perm.refl _
         · by_cases rr' : resource ∈ rr
-          · simp only [advance, if_neg cl, if_neg cr, if_neg rl, if_pos rr']
+          · simp only [advance, ite_eq_right cl, ite_eq_right cr, ite_eq_right rl, ite_eq_left rr']
             exact List.Perm.refl _
-          · simp only [advance, if_neg cl, if_neg cr, if_neg rl, if_neg rr']
+          · simp only [advance, ite_eq_right cl, ite_eq_right cr, ite_eq_right rl, ite_eq_right rr']
             exact List.Perm.refl _
 
 /-- Advancing an independent operation cannot change a selected operation's
@@ -1383,11 +1383,11 @@ theorem parents_after_independent [DecidableEq Resource] (state : State Resource
       rcases List.mem_append.mp present with taken | read
       · exact away.1 taken
       · exact away.2.1 read
-    simp only [advance, if_neg noProduce, if_neg noConsume]
+    simp only [advance, ite_eq_right noProduce, ite_eq_right noConsume]
   · apply List.flatMap_congr
     intro resource present
     have away := independent_left separate resource (Or.inl present)
-    simp only [advance, if_neg away.1, if_neg away.2.1]
+    simp only [advance, ite_eq_right away.1, ite_eq_right away.2.1]
 
 /-- Independent operations keep the same two dependency vertices and the
 same remaining reader state. Only the original chronology is exchanged. -/

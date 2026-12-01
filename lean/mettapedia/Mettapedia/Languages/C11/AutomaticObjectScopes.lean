@@ -271,14 +271,14 @@ theorem declare_sound (model : IntegerMemoryModel.Model) (state saved : State mo
   | nil => simp only [declare, scopes] at executed; cases executed
   | cons frame rest =>
       by_cases absent : frame.bindings.lookup declaration.name = none
-      · simp only [declare, scopes, if_pos absent, bind, Option.bind_eq_some_iff, Option.some.injEq] at executed
+      · simp only [declare, scopes, ite_eq_left absent, bind, Option.bind_eq_some_iff, Option.some.injEq] at executed
         obtain ⟨object, created, rfl⟩ := executed
         have creation := construct_sound _ _ _ _ _ _ _ _ created
         have location := creation.2.2.2.2.2.2
         refine ⟨frame, rest, scopes, (ScopedLvalues.lookup_absent_iff _ _).mp absent, ?_, ?_⟩
         · simpa only [represent, location] using creation
         · simp only [represent, location]
-      · simp only [declare, scopes, if_neg absent] at executed; cases executed
+      · simp only [declare, scopes, ite_eq_right absent] at executed; cases executed
 
 theorem declare_complete (model : IntegerMemoryModel.Model) (state : State model) (declaration : Declaration)
     (element : ObjectLayout.Layout) (identity : BlockId) (mode : InitialContents) (after : SemanticState model)
@@ -291,7 +291,7 @@ theorem declare_complete (model : IntegerMemoryModel.Model) (state : State model
     ⟨(declaration.name, object.location) :: frame.bindings, identity :: frame.allocations⟩ :: rest⟩, ?_, ?_⟩
   · have missing := (ScopedLvalues.lookup_absent_iff _ _).mpr absent
     change state.frames = frame :: rest at scopes
-    simp only [declare, scopes, if_pos missing, created, bind, Option.bind_some]
+    simp only [declare, scopes, ite_eq_left missing, created, bind, Option.bind_some]
   · cases after
     simp_all only [represent]
 
@@ -379,7 +379,7 @@ theorem redeclaration_refused (model : IntegerMemoryModel.Model) (state : State 
     declare model state declaration element identity mode = none := by
   have found := (ScopedLvalues.lookup_frame_iff _ _ _).mpr occupied
   have notAbsent : frame.bindings.lookup declaration.name ≠ none := by rw [found]; simp
-  simp only [declare, scopes, if_neg notAbsent]
+  simp only [declare, scopes, ite_eq_right notAbsent]
 
 def allocations {model : IntegerMemoryModel.Model} (state : State model) : List BlockId :=
   state.frames.flatMap Frame.allocations

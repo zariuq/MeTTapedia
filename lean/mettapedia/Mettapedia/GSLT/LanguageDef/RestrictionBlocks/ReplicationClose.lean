@@ -60,9 +60,9 @@ theorem prune_renameOuter (form : Prenex) (relabel : Nat → Nat) :
     constructor
     · rintro ⟨original, free, maps⟩
       by_cases low : original < count
-      · simp only [liftIndex, if_pos low] at maps
+      · simp only [liftIndex, ite_eq_left low] at maps
         rwa [← maps]
-      · simp only [liftIndex, if_neg low] at maps
+      · simp only [liftIndex, ite_eq_right low] at maps
         omega
     · intro free
       exact ⟨index, free, by simp [liftIndex, below]⟩
@@ -82,7 +82,7 @@ theorem prune_renameOuter (form : Prenex) (relabel : Nat → Nat) :
   · have shifted : liftIndex count relabel index = relabel (index - count) + count := by simp [liftIndex, below]
     rw [shifted, groupIndex_above (by omega), groupIndex_above (by omega)]
     simp only [liftIndex]
-    rw [if_neg (by omega), Nat.add_sub_cancel, Nat.add_sub_cancel]
+    rw [ite_eq_right (by omega), Nat.add_sub_cancel, Nat.add_sub_cancel]
 
 section Close
 
@@ -289,7 +289,7 @@ theorem isCopy_close (fresh : block.replicate ∉ block.emptyUnits) (restrictFre
     have lastOut : List.filter (fun index => items.any fun item =>
         (throughKeys (allowedFor (count + 1) (value p)) (count + 1) value item).contains index) [count] = [] := by
       simp only [List.filter_cons, List.filter_nil]
-      rw [if_neg]
+      rw [ite_eq_right]
       simp only [List.any_eq_true, List.contains_iff_mem, not_exists, not_and]
       intro item member keyed
       unfold throughKeys at keyed
@@ -430,14 +430,14 @@ theorem permute_append_last {count : Nat} {order : List Nat} (isOrder : IsOrder 
   funext index
   unfold Prenex.permute
   by_cases below : index < count
-  · rw [if_pos (by omega), if_pos below, List.getD_eq_getElem _ _ (by simp; omega),
+  · rw [ite_eq_left (by omega), ite_eq_left below, List.getD_eq_getElem _ _ (by simp; omega),
       List.getD_eq_getElem _ _ (by omega), List.getElem_append_left (by omega)]
-  · rw [if_neg below]
+  · rw [ite_eq_right below]
     by_cases isCount : index = count
     · subst isCount
-      rw [if_pos (by omega), List.getD_eq_getElem _ _ (by simp; omega), List.getElem_append_right (by omega)]
+      rw [ite_eq_left (by omega), List.getD_eq_getElem _ _ (by simp; omega), List.getElem_append_right (by omega)]
       simp [lengthIs]
-    · rw [if_neg (by omega)]
+    · rw [ite_eq_right (by omega)]
 
 /-- **Closing a block reads it only through its canonical form.** -/
 theorem normal_close_normal {form : Prenex} (atomic : form.Atomic block.toBlock) :
@@ -482,7 +482,7 @@ theorem normal_close_normal {form : Prenex} (atomic : form.Atomic block.toBlock)
     have usedSucc : usedOf ⟨count + 1, kept⟩ = usedOf ⟨count, kept⟩ ++ [count] := by
       unfold usedOf
       rw [List.range_succ, List.filter_append]
-      simp only [List.filter_singleton, keptUses, cond_true]
+      simp only [List.filter_singleton, keptUses, Bool.cond_true]
     have prunedClosed : (Prenex.mk (count + 1) kept).prune =
         ⟨(Prenex.mk count kept).prune.count + 1, (Prenex.mk count kept).prune.components⟩ := by
       rw [prune_eq, prune_eq, usedSucc]

@@ -401,15 +401,15 @@ theorem overlay_remove_view (base hidden own : Multiset α) (x : α) :
       else if x ∈ base - hidden then base - (x ::ₘ hidden) + own
       else base - hidden + own) = (base - hidden + own).erase x := by
   by_cases inOwn : x ∈ own
-  · rw [if_pos inOwn, Multiset.erase_add_right_pos _ inOwn]
-  · rw [if_neg inOwn]
+  · rw [ite_eq_left inOwn, Multiset.erase_add_right_pos _ inOwn]
+  · rw [ite_eq_right inOwn]
     by_cases inBase : x ∈ base - hidden
-    · rw [if_pos inBase, Multiset.erase_add_left_pos _ inBase, ← Multiset.singleton_add,
+    · rw [ite_eq_left inBase, Multiset.erase_add_left_pos _ inBase, ← Multiset.singleton_add,
         add_comm ({x} : Multiset α), ← tsub_tsub, Multiset.sub_singleton]
     · have absent : x ∉ base - hidden + own := by
         rw [Multiset.mem_add]
         exact fun h => h.elim inBase inOwn
-      rw [if_neg inBase, Multiset.erase_of_notMem absent]
+      rw [ite_eq_right inBase, Multiset.erase_of_notMem absent]
 
 theorem overlayView_remove (base : List α) (state : Overlay α) (x : α) :
     overlayView base (overlayRemove base state x) = (overlayView base state).erase x := by
@@ -419,13 +419,13 @@ theorem overlayView_remove (base : List α) (state : Overlay α) (x : α) :
   have inBase : x ∈ base.diff state.hidden ↔ x ∈ (base : Multiset α) - state.hidden := by
     rw [Multiset.coe_sub, Multiset.mem_coe]
   by_cases inOwn : x ∈ state.own
-  · rw [if_pos inOwn, if_pos (Multiset.mem_coe.mpr inOwn)]
+  · rw [ite_eq_left inOwn, ite_eq_left (Multiset.mem_coe.mpr inOwn)]
     exact congrArg _ (Multiset.coe_erase _ _).symm
-  · rw [if_neg inOwn, if_neg (fun h => inOwn (Multiset.mem_coe.mp h))]
+  · rw [ite_eq_right inOwn, ite_eq_right (fun h => inOwn (Multiset.mem_coe.mp h))]
     by_cases found : x ∈ base.diff state.hidden
-    · rw [if_pos found, if_pos (inBase.mp found)]
+    · rw [ite_eq_left found, ite_eq_left (inBase.mp found)]
       rfl
-    · rw [if_neg found, if_neg (fun h => found (inBase.mpr h))]
+    · rw [ite_eq_right found, ite_eq_right (fun h => found (inBase.mpr h))]
 
 /-- **An overlay answers as the bag kind started at its base.** -/
 theorem overlay_view (base : List α) (history : List (Command α)) :
@@ -746,7 +746,7 @@ def prefixed (p : Prefix) : Renaming ℕ (Prefix × ℕ) where
     by_cases same : q = p
     · subst same
       simp [eq_comm]
-    · simp only [same, if_false, reduceCtorEq, false_iff, Prod.mk.injEq, not_and]
+    · simp only [same, ite_false, reduceCtorEq, false_iff, Prod.mk.injEq, not_and]
       exact fun equal => absurd equal.symm same
 
 /-- The module instance: a bag of facts. -/

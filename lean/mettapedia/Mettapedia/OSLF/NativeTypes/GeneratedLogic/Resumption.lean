@@ -102,13 +102,13 @@ theorem exploresFrom_eq (formula : Formula 0) (term : Pattern) (rounds : ℕ) :
     exploresFrom relEnv language fuel formula term rounds =
       exploresIn relEnv language fuel (reachable relEnv language fuel term rounds) formula := by
   unfold exploresFrom exploresIn atFirst
-  rw [dif_pos (reachable_length_pos relEnv language fuel term rounds)]
+  rw [dite_eq_left (reachable_length_pos relEnv language fuel term rounds)]
 
 theorem decideFrom_eq (formula : Formula 0) (term : Pattern) (rounds : ℕ) :
     decideFrom relEnv language fuel formula term rounds =
       decideIn relEnv language fuel (grow relEnv language fuel term rounds) formula := by
   unfold decideFrom decideIn
-  rw [dif_pos (grow_length_pos relEnv language fuel term rounds)]
+  rw [dite_eq_left (grow_length_pos relEnv language fuel term rounds)]
 
 theorem decideCanonical_eq (canon : Pattern → Pattern) (domain : Pattern → Bool)
     (presentations : Pattern → List Pattern) (formula : Formula 0) (term : Pattern) (rounds : ℕ)
@@ -118,7 +118,7 @@ theorem decideCanonical_eq (canon : Pattern → Pattern) (domain : Pattern → B
         (growCanonical relEnv language fuel canon presentations term rounds rules)
         formula rules := by
   unfold decideCanonical decideCanonicalIn
-  rw [dif_pos (growCanonical_length_pos relEnv language fuel canon presentations term rounds rules)]
+  rw [dite_eq_left (growCanonical_length_pos relEnv language fuel canon presentations term rounds rules)]
 
 /-! ## Progress -/
 

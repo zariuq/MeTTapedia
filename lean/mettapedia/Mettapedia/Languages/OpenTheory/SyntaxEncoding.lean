@@ -185,7 +185,7 @@ theorem admitCanonical_fields (value : CanonicalTerm) :
   cases value with
   | mk term ty checked =>
       unfold admitCanonical
-      rw [dif_pos checked]
+      rw [dite_eq_left checked]
 
 def canonicalCodec : Codec CanonicalTerm :=
   (Codec.prod dbTermCodec tyCodec).mapped (fun value => (value.term, value.ty))
@@ -199,7 +199,7 @@ theorem admitCheckedSource_fields (value : CheckedSourceTerm) :
   cases value with
   | mk source ty checked =>
       unfold admitCheckedSource
-      rw [dif_pos checked]
+      rw [dite_eq_left checked]
 
 def checkedSourceCodec : Codec CheckedSourceTerm :=
   (Codec.prod sourceTermCodec tyCodec).mapped (fun value => (value.source, value.ty))
@@ -221,7 +221,7 @@ theorem admitTheorem_fields (value : Theorem) :
   cases value with
   | mk axioms boolean sequent =>
       unfold admitTheorem
-      rw [dif_pos boolean]
+      rw [dite_eq_left boolean]
 
 def theoremCodec : Codec Theorem :=
   (Codec.prod (finsetCodec sequentCodec) sequentCodec).mapped
@@ -448,7 +448,7 @@ theorem nonBoolean_tag_refused :
     intro allBoolean
     exact notBoolean (allBoolean _ (Finset.mem_singleton_self _))
   unfold admitTheorem
-  rw [dif_neg refused]
+  rw [dite_eq_right refused]
 
 /-- Closed binding syntax retains its displayed domain and bound occurrence. -/
 theorem binder_roundtrip :

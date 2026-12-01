@@ -30,7 +30,7 @@ def representedProductGenericIso {Γ Δ : C.Ctx}
     (representedProductFamily C A B).obj { obj := op (context C Δ), val := σ } ≅
       (family C B).obj
         { obj := op (context C (C.ext Δ (C.tySub A σ))), val := TypeOver.extensionSubstitution σ A } :=
-  RightKanInitialValue.comparison (CategoryOfElements.π (family C A))
+  RightKanInitialValue.comparison (Functor.Elements.π (family C A))
     (displayedToTotalElements (family C A) ⋙ dependentBodyFamily C A B)
     { obj := op (context C Δ), val := σ } (genericArgument C A σ) (genericArgumentInitial C A σ)
 

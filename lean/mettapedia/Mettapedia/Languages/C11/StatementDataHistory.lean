@@ -204,12 +204,12 @@ theorem restore_sound (model : Model) (policy : SignedConversionPolicy) (data : 
   simp only [restore, bind, Option.bind_eq_some_iff] at restored
   obtain ⟨statement, statementRead, memory, memoryRead, ⟨events, savedData⟩, replayed, restored⟩ := restored
   by_cases exactEndpoint : savedData = data.retained ∧ events = data.observations
-  · simp only [if_pos exactEndpoint, Option.some.injEq] at restored
+  · simp only [ite_eq_left exactEndpoint, Option.some.injEq] at restored
     cases restored
     obtain ⟨saved, observations, endpoint, observed, history⟩ := replay_sound _ _ _ _ _ _ replayed
     exact ⟨statement, memory, saved, observations, statementRead, memoryRead, exactEndpoint.1, endpoint,
       exactEndpoint.2.symm.trans observed, history⟩
-  · simp only [if_neg exactEndpoint] at restored
+  · simp only [ite_eq_right exactEndpoint] at restored
     contradiction
 
 theorem restore_complete (model : Model) (policy : SignedConversionPolicy) (statement : Statement model)
@@ -233,11 +233,11 @@ theorem restore_extended (model : Model) (policy : SignedConversionPolicy) (hist
   simp only [restore, bind, Option.bind_eq_some_iff] at restored
   obtain ⟨statement, statementRead, memory, memoryRead, ⟨events, savedData⟩, replayed, restored⟩ := restored
   by_cases endpoint : savedData = history.retained ∧ events = history.observations
-  · simp only [if_pos endpoint, Option.some.injEq] at restored
+  · simp only [ite_eq_left endpoint, Option.some.injEq] at restored
     cases restored
     simp only [restore, extend, statementRead, memoryRead, bind, Option.bind_some, replay_append, replayed,
       replay, performed, endpoint.2, and_self, ↓reduceIte]
-  · simp only [if_neg endpoint] at restored
+  · simp only [ite_eq_right endpoint] at restored
     contradiction
 
 def checkedPerform (model : Model) (policy : SignedConversionPolicy) (history : HistoryData) (command : Command) :

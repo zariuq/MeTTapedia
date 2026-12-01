@@ -302,7 +302,7 @@ theorem totalize_immediate {sig : Signature.{u}} {x y : ZFSet.{u}}
     (ih : ∀ z, Immediate sig z x → ZFSet.{u}) (h : Immediate sig y x) :
     totalize sig x ih y = ih y h := by
   unfold totalize
-  rw [dif_pos h]
+  rw [dite_eq_left h]
 
 noncomputable def recBody (sig : Signature.{u})
     (step : Nat → List ZFSet.{u} → List ZFSet.{u} → ZFSet.{u})
@@ -637,7 +637,7 @@ theorem setArgs_ofSet_pos (sig : Signature.{u}) (A : ZFSet.{u}) (fs : List Field
     (a : ZFSet.{u}) (args : List ZFSet.{u}) (ha : a ∈ dataBound sig) :
     setArgs sig (Field.ofSet A :: fs) (a :: args) = ⟨a, ha⟩ :: setArgs sig fs args := by
   conv_lhs => simp only [setArgs]
-  rw [dif_pos ha]
+  rw [dite_eq_left ha]
 
 noncomputable def labelsOf {sig : Signature.{u}} (root : ZFSet.{u})
     (child : ZFSet.{u} → ZFSet.{u}) :
@@ -655,7 +655,7 @@ theorem labelAt_encode {sig : Signature.{u}} (root : ZFSet.{u}) (child : ZFSet.{
     labelAt sig root child (encode xs) = labelsOf root child xs := by
   have hp : encode xs ∈ paths sig := ZFSet.mem_range_self xs
   unfold labelAt
-  rw [dif_pos hp, decode_encode_any xs hp]
+  rw [dite_eq_left hp, decode_encode_any xs hp]
 
 noncomputable def absentCode (sig : Signature.{u}) : ZFSet.{u} :=
   traceLam (graph (paths sig) (fun _ => absentLabel))
@@ -708,13 +708,13 @@ theorem resultAt_fun_pos (sig : Signature.{u}) (r : ZFSet.{u}) (rs : List ZFSet.
     (A : ZFSet.{u}) (fs : List Field.{u}) (payload : ZFSet.{u}) (h : payload ∈ A) :
     resultAt sig (r :: rs) (Field.ofFun A :: fs) 0 payload = traceApp r payload := by
   conv_lhs => simp only [resultAt]
-  rw [dif_pos h]
+  rw [dite_eq_left h]
 
 theorem resultAt_fun_neg (sig : Signature.{u}) (r : ZFSet.{u}) (rs : List ZFSet.{u})
     (A : ZFSet.{u}) (fs : List Field.{u}) (payload : ZFSet.{u}) (h : payload ∉ A) :
     resultAt sig (r :: rs) (Field.ofFun A :: fs) 0 payload = absentCode sig := by
   conv_lhs => simp only [resultAt]
-  rw [dif_neg h]
+  rw [dite_eq_right h]
 
 theorem resultAt_nil (sig : Signature.{u}) (recs : List ZFSet.{u}) (k : Nat)
     (payload : ZFSet.{u}) : resultAt sig recs [] k payload = absentCode sig := rfl

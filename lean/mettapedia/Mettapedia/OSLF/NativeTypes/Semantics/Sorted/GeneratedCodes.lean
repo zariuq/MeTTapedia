@@ -83,7 +83,7 @@ theorem compiled_output_retains_formed_code {generated : Generated} {model : Mod
   split at compiled
   · rename_i enabled
     unfold Mettapedia.OSLF.NativeTypes.SortProfiles.Source.compileEquationModalNativeCode
-    rw [if_pos enabled]
+    rw [ite_eq_left enabled]
     split at compiled
     · cases compiled
     · rename_i parameters computed
@@ -119,7 +119,7 @@ theorem generated_formation_complete
     Mettapedia.OSLF.NativeTypes.Generation.generated_modal_parameters_complete snapshot fragment logic vertex schema member
   have present : (compile (Mettapedia.OSLF.NativeTypes.Generation.generate snapshot fragment logic vertex) model schema inputs).isSome = true := by
     unfold compile
-    rw [if_pos ⟨accepted, enabled, Mettapedia.OSLF.NativeTypes.Generation.generated_schema_admitted member⟩]
+    rw [ite_eq_left ⟨accepted, enabled, Mettapedia.OSLF.NativeTypes.Generation.generated_schema_admitted member⟩]
     split
     · rename_i missing
       rw [computed] at missing

@@ -170,7 +170,7 @@ theorem restSiteAt?_fill
               | succ _ => simp [restSiteAt?] at decoded
       | collection kind elements rest =>
           by_cases inBounds : index < elements.length
-          · simp only [restSiteAt?, if_pos inBounds] at decoded
+          · simp only [restSiteAt?, ite_eq_left inBounds] at decoded
             obtain ⟨element, selectedElement, selectedInner⟩ :=
               Option.bind_eq_some_iff.mp decoded
             obtain ⟨inner, innerDecoded, siteEq⟩ := pushed_some
@@ -187,8 +187,8 @@ theorem restSiteAt?_fill
             rw [innerFilled]
             rw [take_some_drop selectedElement]
           · by_cases isRest : index == elements.length && path.isEmpty
-            · simp only [restSiteAt?, if_neg inBounds,
-                if_pos isRest] at decoded
+            · simp only [restSiteAt?, ite_eq_right inBounds,
+                ite_eq_left isRest] at decoded
               cases rest with
               | none => simp at decoded
               | some name =>
@@ -264,7 +264,7 @@ theorem restSiteAt?_occurrenceAt?
               | succ _ => simp [restSiteAt?] at decoded
       | collection kind elements rest =>
           by_cases inBounds : index < elements.length
-          · simp only [restSiteAt?, if_pos inBounds] at decoded
+          · simp only [restSiteAt?, ite_eq_left inBounds] at decoded
             obtain ⟨element, selectedElement, selectedInner⟩ :=
               Option.bind_eq_some_iff.mp decoded
             obtain ⟨inner, innerDecoded, siteEq⟩ := pushed_some
@@ -272,12 +272,12 @@ theorem restSiteAt?_occurrenceAt?
               (.collection kind (elements.take index) .hole
                 (elements.drop (index + 1)) rest) selectedInner
             subst site
-            simp only [occurrenceAt?, if_pos inBounds,
+            simp only [occurrenceAt?, ite_eq_left inBounds,
               selectedElement, Option.bind_some, RestSite.push]
             exact inductionHypothesis innerDecoded
           · by_cases isRest : index == elements.length && path.isEmpty
-            · simp only [restSiteAt?, if_neg inBounds,
-                if_pos isRest] at decoded
+            · simp only [restSiteAt?, ite_eq_right inBounds,
+                ite_eq_left isRest] at decoded
               cases rest with
               | none => simp at decoded
               | some name =>
@@ -366,7 +366,7 @@ theorem restSiteAt?_depth
               | succ _ => simp [restSiteAt?] at decoded
       | collection kind elements rest =>
           by_cases inBounds : index < elements.length
-          · simp only [restSiteAt?, if_pos inBounds] at decoded
+          · simp only [restSiteAt?, ite_eq_left inBounds] at decoded
             obtain ⟨element, selectedElement, selectedInner⟩ :=
               Option.bind_eq_some_iff.mp decoded
             obtain ⟨inner, innerDecoded, siteEq⟩ := pushed_some
@@ -374,13 +374,13 @@ theorem restSiteAt?_depth
               (.collection kind (elements.take index) .hole
                 (elements.drop (index + 1)) rest) selectedInner
             subst site
-            simp only [occurrenceDepthAt?, if_pos inBounds,
+            simp only [occurrenceDepthAt?, ite_eq_left inBounds,
               selectedElement, Option.bind_some]
             simpa [RestSite.push, OneHoleContext.comp, binderCount] using
               inductionHypothesis innerDecoded depth
           · by_cases isRest : index == elements.length && path.isEmpty
-            · simp only [restSiteAt?, if_neg inBounds,
-                if_pos isRest] at decoded
+            · simp only [restSiteAt?, ite_eq_right inBounds,
+                ite_eq_left isRest] at decoded
               cases rest with
               | none => simp at decoded
               | some name =>
@@ -480,7 +480,7 @@ theorem occurrenceAt?_covered
               | succ _ => simp [occurrenceAt?] at observed
       | collection kind elements rest =>
           by_cases inBounds : index < elements.length
-          · simp only [occurrenceAt?, if_pos inBounds] at observed
+          · simp only [occurrenceAt?, ite_eq_left inBounds] at observed
             obtain ⟨element, selectedElement, innerObserved⟩ :=
               Option.bind_eq_some_iff.mp observed
             have elementEq : element = elements[index] := by
@@ -498,8 +498,8 @@ theorem occurrenceAt?_covered
               · simp [restSiteAt?, inBounds, ← elementEq, restDecoded]
               · exact nameEq
           · by_cases isRest : index == elements.length && path.isEmpty
-            · simp only [occurrenceAt?, if_neg inBounds,
-                if_pos isRest] at observed
+            · simp only [occurrenceAt?, ite_eq_right inBounds,
+                ite_eq_left isRest] at observed
               refine Or.inr ⟨{ name, kind, elements, context := .hole },
                 ?_, rfl⟩
               simp [restSiteAt?, inBounds, isRest, observed]

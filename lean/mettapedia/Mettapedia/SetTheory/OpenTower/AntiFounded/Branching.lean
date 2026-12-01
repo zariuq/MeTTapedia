@@ -170,7 +170,7 @@ theorem SmallMembers.exists_enum (h : SmallMembers κ x) :
         ∃ i, emb i = t.1 := by
       rintro ⟨t, ht⟩
       by_contra none
-      exact ht (dif_neg none)
+      exact ht (dite_eq_right none)
     choose φ hφ using hit
     have injective : Function.Injective φ := fun t t' e =>
       Subtype.ext ((hφ t).symm.trans ((congrArg emb e).trans (hφ t')))
@@ -180,12 +180,12 @@ theorem SmallMembers.exists_enum (h : SmallMembers κ x) :
   · rintro ⟨i, rfl⟩
     refine ⟨emb i, ?_⟩
     have h : ∃ i', emb i' = emb i := ⟨i, rfl⟩
-    simp only [dif_pos h, emb.injective h.choose_spec]
+    simp only [dite_eq_left h, emb.injective h.choose_spec]
   · rintro ⟨t, ht⟩
     by_cases h : ∃ i, emb i = t
-    · simp only [dif_pos h] at ht
+    · simp only [dite_eq_left h] at ht
       exact ⟨_, Option.some.inj ht⟩
-    · simp only [dif_neg h] at ht
+    · simp only [dite_eq_right h] at ht
       cases ht
 
 section Unfolding
@@ -200,20 +200,20 @@ noncomputable def enumOf (z : HSet.{u}) : κ.ord.ToType → Option HSet.{u} := b
 theorem enumOf_spec {z : HSet.{u}} (h : SmallMembers κ z) :
     ∀ y, y ∈ z ↔ ∃ t, enumOf κ z t = some y := by
   classical
-  simp only [enumOf, dif_pos h]
+  simp only [enumOf, dite_eq_left h]
   exact (Classical.choose_spec h.exists_enum).1
 
 /-- The listing names a member at fewer than `κ` places. -/
 theorem enumOf_support {z : HSet.{u}} (h : SmallMembers κ z) :
     #{t // enumOf κ z t ≠ none} < κ := by
   classical
-  simp only [enumOf, dif_pos h]
+  simp only [enumOf, dite_eq_left h]
   exact (Classical.choose_spec h.exists_enum).2
 
 theorem enumOf_eq_none {z : HSet.{u}} (h : ¬ SmallMembers κ z) (t : κ.ord.ToType) :
     enumOf κ z t = none := by
   classical
-  simp only [enumOf, dif_neg h]
+  simp only [enumOf, dite_eq_right h]
 
 /-- The hyperset at the end of a membership path from `x`, the path read from its last step. -/
 noncomputable def unfoldValue : List κ.ord.ToType → Option HSet.{u}

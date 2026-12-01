@@ -413,7 +413,7 @@ theorem object_sub_dataRestrict {allowed : DeclName → Bool}
   headEq := id
   constantType := fun {c D} declared => by
     show (if allowed c then (dataChurch d).constantType c else none) = some D
-    rw [if_pos (h c (by rw [declared]; exact nofun))]
+    rw [ite_eq_left (h c (by rw [declared]; exact nofun))]
     exact sumDecls_left declared
   computation := .inl
   requires := fun step required => ⟨_, .inl ⟨step, required⟩, fun _ member => member⟩
@@ -444,7 +444,7 @@ theorem dataTypeStage_declares :
       rw [decide_eq_false fun mem => (List.mem_cons.1 mem).elim
         (fun e => hd.distinct.recNotType e.symm) hd.distinct.typeNotCtor]
       rfl
-    rw [if_pos allowed]
+    rw [ite_eq_left allowed]
     exact sum_type_declared objectChurch hd.new
   fieldsFormed := fun entry member F field =>
     ⟨d.typeUniverse, hd.typeUniverse,
@@ -459,7 +459,7 @@ theorem dataCtorStage_declares :
   typeUniverse := hd.typeUniverse
   typeDeclared := by
     show (if dataCtorStage d d.type then (dataChurch d).constantType d.type else none) = _
-    rw [if_pos (by
+    rw [ite_eq_left (by
       simp only [dataCtorStage, Bool.not_eq_eq_eq_not, Bool.not_true, decide_eq_false_iff_not]
       exact Ne.symm hd.distinct.recNotType)]
     exact sum_type_declared objectChurch hd.new
@@ -469,7 +469,7 @@ theorem dataCtorStage_declares :
         (object_sub_dataRestrict fun _ => dataCtorStage_object hd)⟩
   ctor := fun {i k fields} entry => by
     show (if dataCtorStage d k then (dataChurch d).constantType k else none) = _
-    rw [if_pos (by
+    rw [ite_eq_left (by
       simp only [dataCtorStage, Bool.not_eq_eq_eq_not, Bool.not_true, decide_eq_false_iff_not]
       rintro rfl
       exact hd.distinct.recNotCtor (List.mem_map.2 ⟨_, List.mem_of_getElem? entry, rfl⟩))]
@@ -520,7 +520,7 @@ theorem dataStage_soundS {allowed : DeclName → Bool} (hJ : allowed jName = tru
   headEq := id
   root := fun step => data_root hd avoid v (by
     show (if allowed jName then (dataRules d).constantType jName else none) = _
-    rw [if_pos hJ]
+    rw [ite_eq_left hJ]
     exact dataRules_declared_j) step
   constants := fun {name type} declared => by
     change (if allowed name then (dataRules d).constantType name else none) = some type at declared
@@ -1791,22 +1791,22 @@ abbrev listCtorTypes : Rules Tower.Head :=
 
 theorem listTypeDecls_num {names : List DeclName} (h : numN ∈ names) :
     listTypeDecls names numN = some U0 := by
-  rw [listTypeDecls, if_pos h]
+  rw [listTypeDecls, ite_eq_left h]
   rfl
 
 theorem listTypeDecls_list {names : List DeclName} (h : listN ∈ names) :
     listTypeDecls names listN = some U0 := by
-  rw [listTypeDecls, if_pos h]
+  rw [listTypeDecls, ite_eq_left h]
   rfl
 
 theorem listTypeDecls_nil {names : List DeclName} (h : nilN ∈ names) :
     listTypeDecls names nilN = some (.const listN) := by
-  rw [listTypeDecls, if_pos h]
+  rw [listTypeDecls, ite_eq_left h]
   rfl
 
 theorem listTypeDecls_cons {names : List DeclName} (h : consN ∈ names) :
     listTypeDecls names consN = some (.pi numT (.pi (.const listN) (.const listN))) := by
-  rw [listTypeDecls, if_pos h]
+  rw [listTypeDecls, ite_eq_left h]
   rfl
 
 /-- A declaration of these packages is one of the package with the lists. -/

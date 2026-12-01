@@ -59,7 +59,7 @@ theorem sourceCarrierType_atomic (request : TypeOperatorDefinitionRequest)
       intro same
       exact defined_operator_ne_function request ((TypeOp.same_eq_true_iff _ _).mp same)
     simp only [sourceCarrierType, Ty.destFunction?]
-    split <;> simp only [different, Bool.false_eq_true, if_false]
+    split <;> simp only [different, Bool.false_eq_true, ite_false]
   · apply Bool.eq_false_iff.mpr
     intro recognized
     have same := (Ty.isBool_eq_true_iff _).mp recognized
@@ -443,7 +443,7 @@ theorem sourceMeanings_old_constant (constant : Const) (annotation : Ty)
         (.constant constant annotation rfl))
       (model.constDen (.constant constant annotation rfl)) := by
   classical
-  simp only [sourceMeanings, dif_pos formed]
+  simp only [sourceMeanings, dite_eq_left formed]
   exact cast_heq _ _
 
 theorem sourceMeanings_old_variable (sourceVar : SourceVar)
@@ -451,7 +451,7 @@ theorem sourceMeanings_old_variable (sourceVar : SourceVar)
     HEq (sourceMeanings accepted substitution replacements model holds
         (.variable sourceVar rfl)) (model.constDen (.variable sourceVar rfl)) := by
   classical
-  simp only [sourceMeanings, dif_pos formed]
+  simp only [sourceMeanings, dite_eq_left formed]
   exact cast_heq _ _
 
 set_option backward.isDefEq.respectTransparency false in

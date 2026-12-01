@@ -558,7 +558,7 @@ theorem match_every_element (v : T) :
     have normal := matched.normalize_eq
     simp only [List.mem_cons, List.not_mem_nil, or_false] at member
     rw [body]
-    simp only [Program.bindPattern, mem, if_true]
+    simp only [Program.bindPattern, mem, ite_true]
     rcases member with rfl | rfl | rfl <;>
       simp only [subst, normalize, s, List.map_cons, List.map_nil, Term.expr.injEq,
         List.cons.injEq, Term.atom.injEq, Leaf.sym.injEq, and_true, reduceCtorEq, and_false] at normal

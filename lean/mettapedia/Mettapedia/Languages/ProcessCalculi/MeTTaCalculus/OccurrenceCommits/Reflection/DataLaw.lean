@@ -176,7 +176,7 @@ theorem effects_inst_of_guarded (σ : Subst V (Tm F)) :
       · by_cases isQuote : f = cs.quote
         · subst isQuote
           exact effects_quote cs l r
-        · simp only [effects, isQuote, notEmit, if_false,
+        · simp only [effects, isQuote, notEmit, ite_false,
             effects_inst_of_guarded σ guardedP instP, effects_inst_of_guarded σ guardedQ instQ,
             List.append_nil]
 
@@ -258,9 +258,9 @@ theorem mem_cmatch_request {t : Tm F} {τ : Subst ℕ (Tm F)} :
       dsimp only
       by_cases both : req = g ∧ r = .leaf nilS
       · obtain ⟨rfl, rfl⟩ := both
-        rw [if_pos ⟨rfl, rfl⟩, List.pwFilter_cons_of_pos (by simp), List.pwFilter_nil]
+        rw [ite_eq_left ⟨rfl, rfl⟩, List.pwFilter_cons_of_pos (by simp), List.pwFilter_nil]
         simp
-      · rw [if_neg both]
+      · rw [ite_eq_right both]
         simp only [List.pwFilter_nil, List.not_mem_nil, false_iff, not_exists, not_and]
         intro c' same
         simp only [Tm.node.injEq] at same

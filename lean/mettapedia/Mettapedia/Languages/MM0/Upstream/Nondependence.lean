@@ -76,13 +76,13 @@ def withBound (assignment : Nat → V) (index : Nat) (value : V) : Nat → V :=
 theorem withBound_self (assignment : Nat → V) (index : Nat) (value : V) :
     withBound assignment index value index = value := by
   unfold withBound
-  rw [if_pos rfl]
+  rw [ite_eq_left rfl]
 
 theorem withBound_ne (assignment : Nat → V) (index coordinate : Nat) (value : V)
     (different : coordinate ≠ index) :
     withBound assignment index value coordinate = assignment coordinate := by
   unfold withBound
-  rw [if_neg different]
+  rw [ite_eq_right different]
 
 /-- Denotation of a preterm. An undefined variable has no support derivation;
 the clause below is only the total extension and is not used by the theorems. -/

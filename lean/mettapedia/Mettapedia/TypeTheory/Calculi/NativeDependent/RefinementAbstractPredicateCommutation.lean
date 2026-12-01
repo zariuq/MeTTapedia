@@ -67,14 +67,14 @@ theorem refine?_supplied (A : C.toCwf.Ty target)
     refine? localModel A predicate (some ⟨A, value⟩) =
       some ⟨localModel.refinements.refined A predicate, localModel.refinements.intro A predicate value guard⟩ := by
   rw [refine?, check?_supplied]
-  simp only [bindResult, dif_pos guard]
+  simp only [bindResult, dite_eq_left guard]
 
 theorem refine?_rejected (A : C.toCwf.Ty target)
     (predicate : localModel.doctrine.Predicate (C.toCwf.ext target A)) (value : C.toCwf.Tm target A)
     (rejected : localModel.doctrine.reindex (selfExtend C.toCwf value) predicate ≠ ⊤) :
     refine? localModel A predicate (some ⟨A, value⟩) = none := by
   rw [refine?, check?_supplied]
-  simp only [bindResult, dif_neg rejected]
+  simp only [bindResult, dite_eq_right rejected]
 
 theorem refine?_eq_some_iff (localModel : LocalModel.{c, s, t, m, p} C)
     (A : C.toCwf.Ty target) (predicate : localModel.doctrine.Predicate (C.toCwf.ext target A))

@@ -202,11 +202,11 @@ def Spec (s : Store) (i : Nat) (m : Cache) (r : Tree × Cache × Nat) : Prop :=
 
 theorem remember_hit (s : Store) (i : Nat) (m : Cache) (hi : i ∈ m.keys) :
     remember s i m = (m.view i, m, 0) := by
-  rw [remember, if_pos hi]
+  rw [remember, ite_eq_left hi]
 
 theorem remember_leaf (s : Store) (i a : Nat) (m : Cache) (hi : i ∉ m.keys)
     (h : s.node i = .leaf a) : remember s i m = (.leaf a, m, 0) := by
-  rw [remember, if_neg hi]; split
+  rw [remember, ite_eq_right hi]; split
   · rename_i a' h'; rw [h] at h'; cases h'; rfl
   · rename_i cs h'; rw [h] at h'; cases h'
 
@@ -276,7 +276,7 @@ theorem remember_spec (s : Store) : ∀ i m, Inv s m → Spec s i m (remember s 
           have := s.children_lt i cs hn c.1 c.2
           omega
         have hreach : reach s i = insert i U := reach_expr s i cs hn
-        rw [remember, if_neg hi]
+        rw [remember, ite_eq_right hi]
         split
         · rename_i a h'; rw [hn] at h'; cases h'
         · rename_i cs' h'

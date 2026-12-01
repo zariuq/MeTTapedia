@@ -52,7 +52,7 @@ theorem mapData_family : (mapData domain operation).family =
 def witnessFamily (candidate : MaterialFamily context) :
     (ContextualGeneratedMaterialClassification.dictionaryBare domain).source.Elements ⥤ Type u :=
   ContextualSmallFamilyUniverse.restrict
-    (CategoryOfElements.π (ContextualGeneratedMaterialClassification.dictionaryBare domain).source)
+    (Functor.Elements.π (ContextualGeneratedMaterialClassification.dictionaryBare domain).source)
     candidate.family
 
 def witnessDecoder (candidate : MaterialFamily context)

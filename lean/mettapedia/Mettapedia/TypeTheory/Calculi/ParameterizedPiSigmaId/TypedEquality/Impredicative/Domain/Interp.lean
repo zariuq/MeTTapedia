@@ -315,14 +315,14 @@ theorem interp_cont {n : Nat} (M : Tm Head n) : ∀ ρ, Continuous Rd M ρ := by
     refine ⟨fun j => if j = i then [t] else [], fun j => ?_, ?_⟩
     · by_cases h : j = i
       · subst h
-        simp only [if_true]
+        simp only [ite_true]
         intro s hs
         rw [List.mem_singleton.1 hs]
         exact ht
-      · simp only [h, if_false]
+      · simp only [h, ite_false]
         exact fun _ hs => absurd hs List.not_mem_nil
     · show ent (if i = i then [t] else []) t = true
-      simp only [if_true]
+      simp only [ite_true]
       exact ent_of_mem List.mem_cons_self
   | const c =>
     intro ρ t ht

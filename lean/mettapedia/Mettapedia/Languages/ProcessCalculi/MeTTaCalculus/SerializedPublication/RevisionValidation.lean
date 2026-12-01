@@ -265,7 +265,7 @@ theorem stale_after_any_write {txn : T → Commit O R} {σ : ProtocolState O R T
   · have bumped : Writes label (txn writer) everywhere := (writes_everywhere_iff label _).mpr writes
     have le := wf.seen_le waiting seen active everywhere
     show seen everywhere < (commitState label txn writer σ).epoch everywhere
-    simp only [commitState, if_pos bumped]
+    simp only [commitState, ite_eq_left bumped]
     omega
 
 end RevisionProtocol

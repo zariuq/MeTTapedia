@@ -121,7 +121,7 @@ theorem frame_child {target : signature.Srt}
     by_cases same : other = position
     · subst other
       simp only [Frame.insert, dite_true]
-    · simp only [Frame.insert, dif_neg same]
+    · simp only [Frame.insert, dite_eq_right same]
 
 end Head
 

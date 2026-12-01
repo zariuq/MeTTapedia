@@ -103,12 +103,12 @@ theorem refineStep_least {s t future : Store N V} {proposal : N × V}
         have sameValue : proposal.2 = value := by simpa using found
         cases sameValue
         exact bound
-      · simp only [if_neg same] at found
+      · simp only [ite_eq_right same] at found
         exact prior name value found
   | some old =>
       rw [lookup] at accepted
       by_cases equal : old = proposal.2
-      · simp only [if_pos equal, Option.some.injEq] at accepted
+      · simp only [ite_eq_left equal, Option.some.injEq] at accepted
         cases accepted
         exact prior
       · simp [equal] at accepted

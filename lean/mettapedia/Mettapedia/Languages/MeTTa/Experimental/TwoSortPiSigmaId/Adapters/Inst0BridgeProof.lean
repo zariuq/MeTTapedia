@@ -438,18 +438,18 @@ theorem closeFVar_multiOpenAt_envCons_staging
   | hbvar j =>
       simp only [multiOpenAtStaging]
       rcases Nat.lt_or_ge j d with hjd | hjd
-      · rw [dif_neg (by omega), dif_neg (by omega)]
+      · rw [dite_eq_right (by omega), dite_eq_right (by omega)]
         simp [closeFVar]
       · rcases Nat.eq_or_lt_of_le hjd with rfl | hjd
-        · rw [dif_pos (by omega : d ≤ d ∧ d < d + (n + 1)),
-            dif_neg (by omega : ¬(d + 1 ≤ d ∧ d < d + 1 + n))]
+        · rw [dite_eq_left (by omega : d ≤ d ∧ d < d + (n + 1)),
+            dite_eq_right (by omega : ¬(d + 1 ≤ d ∧ d < d + 1 + n))]
           have hfin0 : (⟨d - d, by omega⟩ : Fin (n + 1)) = (0 : Fin (n + 1)) := by
             apply Fin.ext
             simp
           rw [hfin0]
           simp [envCons, closeFVar]
         · rcases Nat.lt_or_ge j (d + (n + 1)) with hjn | hjn
-          · rw [dif_pos (by omega), dif_pos (by omega)]
+          · rw [dite_eq_left (by omega), dite_eq_left (by omega)]
             have hfin_succ :
                 (⟨j - d, by omega⟩ : Fin (n + 1)) =
                   Fin.succ ⟨j - d - 1, by omega⟩ := by
@@ -465,7 +465,7 @@ theorem closeFVar_multiOpenAt_envCons_staging
               simpa using hnat
             rw [hfin_succ]
             simpa [envCons, closeFVar, hρneq, hidx]
-          · rw [dif_neg (by omega), dif_neg (by omega)]
+          · rw [dite_eq_right (by omega), dite_eq_right (by omega)]
             simp [closeFVar]
   | hfvar y =>
       simp [freeVars] at hfresh

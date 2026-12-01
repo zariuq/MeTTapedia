@@ -33,7 +33,7 @@ theorem cut_keeps_its_cleanup_checkpoint (state : StateCore σ Instruction Sourc
     control := {state.control with current := rest}
     choices := retainBottom state.control.cutDepth state.choices }
   refine ⟨reached, ?_, retainBottom_length_of_le depth,rfl,rfl,rfl⟩
-  simp only [cutStep, dif_pos depth, reached]
+  simp only [cutStep, dite_eq_left depth, reached]
 
 /-- The source cut emits no observation and changes no cells. If
 maintenance collapses just the bypassed suffix intervals and remaps
@@ -60,7 +60,7 @@ theorem cut_then_close_with_compacted_trail
     closeMemory maintained = (closeMemory reached).map
       (fun recovered => {recovered with trail := (compacted.take boundary).flatten.toArray}) := by
   refine ⟨?_,?_,?_⟩
-  · simp only [cutStep, dif_pos depth]
+  · simp only [cutStep, dite_eq_left depth]
   · simpa only [query] using remap_checkpoint_after_merge intervals height live within
   · simpa only [closeMemory,represented,query] using
       restore_after_merging_and_compacting heap intervals survivor boundary height

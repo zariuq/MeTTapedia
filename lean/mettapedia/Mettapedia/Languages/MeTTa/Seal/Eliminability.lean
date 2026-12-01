@@ -794,9 +794,9 @@ theorem eval_rel {e e' : Expr} (rel : ERel e e') :
       show ORel secret₁ s₁.nextBrand (if v = .sym 1 then eval _ env s₁ else eval _ env s₁)
         (if w = .sym 1 then eval _ env' t₁ else eval _ env' t₁)
       by_cases h : v = .sym 1
-      · rw [if_pos h, if_pos ((VRel.eq_sym_one vrel₁).mp h)]
+      · rw [ite_eq_left h, ite_eq_left ((VRel.eq_sym_one vrel₁).mp h)]
         exact ihYes secret₁ env env' s₁ t₁ (envRel.extend grows₁ envBelow) (envBelow.mono le₁) sr
-      · rw [if_neg h, if_neg fun hw => h ((VRel.eq_sym_one vrel₁).mpr hw)]
+      · rw [ite_eq_right h, ite_eq_right fun hw => h ((VRel.eq_sym_one vrel₁).mpr hw)]
         exact ihNo secret₁ env env' s₁ t₁ (envRel.extend grows₁ envBelow) (envBelow.mono le₁) sr
   | ifEq _ _ _ _ ih1 ih2 ihYes ihNo =>
       intro secret env env' s t envRel envBelow srel

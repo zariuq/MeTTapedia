@@ -375,7 +375,7 @@ theorem absent_admitted_iff (W : Finset ℕ) :
       have nine : (c 9 : Term atoms) = σ 0 := by
         have h : (c 9 : Term atoms) =
             Subst.applyTerm σ (Subst.applyTerm (Subst.id atoms) (nineAtOne o)) := equated
-        rw [nineAtOne, if_neg other] at h
+        rw [nineAtOne, ite_eq_right other] at h
         exact h
       rw [bound] at nine
       exact absurd (Term.const.inj nine) (by decide)

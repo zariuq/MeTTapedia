@@ -281,7 +281,7 @@ noncomputable def gwasMixedPosterior : CertifiedRegimePosterior GWASLatentRegime
         · subst h1; simp [hne]
         · by_cases h2 : r = gwasMultiRegime
           · subst h2; simp [Ne.symm hne]
-          · simp only [if_neg h1, if_neg h2, add_zero]
+          · simp only [ite_eq_right h1, ite_eq_right h2, add_zero]
       have hsumFocused :
           ∑ r : GWASLatentRegime,
               (if r = gwasFocusedRegime then (3 : ℝ) / 4 else 0) = 3 / 4 := by

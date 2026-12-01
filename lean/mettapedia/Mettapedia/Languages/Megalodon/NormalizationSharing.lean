@@ -94,7 +94,7 @@ theorem head_lookup (n : Nat) : (table n)[1]? =
   | succ n ih => simp only [table, Array.getElem?_push, Array.size_push, table_size]
                  have first : 1 ≠ 2 * n + 4 := by omega
                  have second : 1 ≠ 2 * n + 4 + 1 := by omega
-                 simp only [first, second, if_false, ih]
+                 simp only [first, second, ite_false, ih]
 
 theorem nodes_materialize (n : Nat) : materializePatternNodes (nodes n) = some (table n) := by
   induction n with
@@ -111,11 +111,11 @@ theorem nodes_materialize (n : Nat) : materializePatternNodes (nodes n) = some (
           some (TermQuantifiedKernel.encodeTm (expanded n)) := by
         rw [Array.getElem?_push]
         have distinct : root n ≠ (table n).size := by rw [table_size]; unfold root; omega
-        simp only [distinct, if_false, root_lookup]
+        simp only [distinct, ite_false, root_lookup]
       have newRoot : ((table n).push
           (TermQuantifiedKernel.encodeTm (.app (.prim 0) (expanded n))))[2 * n + 4]? =
           some (TermQuantifiedKernel.encodeTm (.app (.prim 0) (expanded n))) := by
-        simp only [Array.getElem?_push, table_size, if_true]
+        simp only [Array.getElem?_push, table_size, ite_true]
       have ids : 2 * n + 5 = 2 * n + 4 + 1 := by omega
       have firstKey : materializePatternNodeKey? (table n)
           (.apply "MTmApp" [1, root n]) =

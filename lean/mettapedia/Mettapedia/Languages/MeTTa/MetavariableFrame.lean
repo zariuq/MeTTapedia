@@ -107,7 +107,7 @@ theorem indexOf_get {φ : Frame} (unique : φ.Nodup) (slot : Slot φ) :
                 rest.get ⟨n, hn'⟩ := by
             simp [nameOf, List.get]
           simp only [indexOf, name_tail]
-          rw [if_neg w_ne]
+          rw [ite_eq_right w_ne]
           change Option.map (fun x => x + 1)
               (indexOf rest (nameOf (φ := rest) ⟨n, hn'⟩)) =
             some (n + 1)

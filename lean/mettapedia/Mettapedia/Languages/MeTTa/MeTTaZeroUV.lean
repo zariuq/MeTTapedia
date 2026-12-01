@@ -142,7 +142,7 @@ theorem emit_eq_none_of_productive
     (productive : Productive model space subject) :
     (system enumeration).emit subject = none := by
   simp only [system]
-  rw [if_neg]
+  rw [ite_eq_right]
   intro empty
   exact productive <| by
     rw [← enumeration.exact subject, Multiset.coe_eq_zero]

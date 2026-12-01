@@ -448,7 +448,7 @@ theorem mergeBindings_mapCostStaticBindings (source : CIGSLT)
           simp only [Option.map_some] at lookup
           by_cases equality : existingValue = value
           · subst existingValue
-            simp only [found, lookup, beq_self_eq_true, if_true]
+            simp only [found, lookup, beq_self_eq_true, ite_true]
             simpa [Mettapedia.OSLF.MeTTaIL.Match.mergeBindings] using
               inductionHypothesis left
           · have mappedInequality :
@@ -1584,7 +1584,7 @@ theorem canonicalize_costStatic_factor (source : CIGSLT)
                   declaration declaration.quoteConstructor normalizedArguments =
                 .apply declaration.quoteConstructor normalizedArguments := by
             unfold Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution.finishNormalizeReflectiveApply
-            simp only [beq_self_eq_true, if_true]
+            simp only [beq_self_eq_true, ite_true]
             cases normalizedArguments with
             | nil => rfl
             | cons first remaining =>
@@ -1674,11 +1674,11 @@ theorem canonicalize_costStatic_factor (source : CIGSLT)
           · subst collectionType
             simp only [mapPattern, mapPatternList_eq_map,
               Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical.canonicalize,
-              beq_self_eq_true, if_true]
+              beq_self_eq_true, ite_true]
             rw [listFactor]
             simp only [costStaticReflectivePresentationDecl_eq_map,
               mapReflectivePresentation]
-            simp only [beq_self_eq_true, if_true]
+            simp only [beq_self_eq_true, ite_true]
             let target :=
               mapReflectivePresentation (color.reflectiveSymbols source)
                 declaration
@@ -1697,7 +1697,7 @@ theorem canonicalize_costStatic_factor (source : CIGSLT)
                   unfold mapReflectivePresentation
                   simp only [
                     Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical.canonicalize,
-                    beq_self_eq_true, if_true]
+                    beq_self_eq_true, ite_true]
               _ = Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical.canonicalize target
                     (.collection target.parallelCollection
                       (Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical.normalizeParallelElements

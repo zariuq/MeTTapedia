@@ -48,9 +48,9 @@ theorem Process.substitute_freeNames (P : Process) (y z : Name) :
   intro name member
   obtain ⟨origin, present, rfl⟩ := Finset.mem_image.mp member
   by_cases same : origin = y
-  · simp only [Process.replaceName, if_pos same]
+  · simp only [Process.replaceName, ite_eq_left same]
     exact Finset.mem_insert_self _ _
-  · simp only [Process.replaceName, if_neg same]
+  · simp only [Process.replaceName, ite_eq_right same]
     exact Finset.mem_insert.mpr (Or.inr (Finset.mem_sdiff.mpr
       ⟨present, fun member => same (Finset.mem_singleton.mp member)⟩))
 
@@ -58,7 +58,7 @@ theorem Process.substitute_freeNames (P : Process) (y z : Name) :
 theorem Process.substitute_freeNames_reverse (P : Process) (y z : Name) (n : Name)
     (hn : n ∈ P.freeNames) (hny : n ≠ y) : n ∈ (P.substitute y z).freeNames := by
   rw [Process.substitute_freeNames_eq]
-  exact Finset.mem_image.mpr ⟨n, hn, if_neg hny⟩
+  exact Finset.mem_image.mpr ⟨n, hn, ite_eq_right hny⟩
 
 /-- Removing the freshly renamed binder recovers the original free support. -/
 theorem Process.substitute_freeNames_fresh (P : Process) (y z : Name) (hz : z ∉ P.freeNames) :

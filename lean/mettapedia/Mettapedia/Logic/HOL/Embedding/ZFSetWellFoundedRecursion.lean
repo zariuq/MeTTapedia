@@ -97,7 +97,7 @@ theorem solution_eq {A : ZFSet.{u}} {r : ZFSet.{u} → ZFSet.{u} → Prop}
     apply congrArg traceLam
     refine graph_congr ?_
     intro y hy
-    rw [dif_pos (mem_earlier.mp hy)]) hx
+    rw [dite_eq_left (mem_earlier.mp hy)]) hx
 
 /-- **Uniqueness.** Two functions that satisfy the recursion equation on `A`
 agree on `A`. -/
@@ -305,9 +305,9 @@ theorem cases_solution (hwf : WellFounded (before A r)) (arg_mem : ∀ i, arg i 
     · exact traceApp_mem ⟨fallback, filler⟩ ⟨x, hx⟩
   · have covered : ∃ j, arg j = arg i := ⟨i, rfl⟩
     rw [traceApp_graph_beta _ (arg_mem i), solution_eq hwf _ (arg_mem i), casesStep,
-      dif_pos covered, agree _ i (Classical.choose_spec covered)]
+      dite_eq_left covered, agree _ i (Classical.choose_spec covered)]
     refine reads i _ _ fun y earlier => ?_
-    rw [traceApp_graph_beta _ earlier.1, if_pos earlier,
+    rw [traceApp_graph_beta _ earlier.1, ite_eq_left earlier,
       traceApp_graph_beta _ (mem_earlier.mpr earlier), traceApp_graph_beta _ earlier.1]
 
 /-- **Uniqueness.** If the cases cover `A` and each right side reads the function only before
@@ -386,14 +386,14 @@ noncomputable def half (x : ZFSet.{u}) : ZFSet.{u} :=
 theorem halfStep_small {x : ZFSet.{u}} (hsmall : natOf x ≤ 1) (prev : ZFSet.{u}) :
     halfStep x prev = numeral 0 := by
   unfold halfStep
-  rw [if_pos hsmall]
+  rw [ite_eq_left hsmall]
 
 theorem halfStep_large {x : ZFSet.{u}} (hbig : 1 < natOf x) (prev : ZFSet.{u}) :
     halfStep x prev =
       insert (traceApp prev (numeral (natOf x - 2)))
         (traceApp prev (numeral (natOf x - 2))) := by
   unfold halfStep
-  rw [if_neg (Nat.not_le_of_gt hbig)]
+  rw [ite_eq_right (Nat.not_le_of_gt hbig)]
 
 theorem half_small {x : ZFSet.{u}} (hx : x ∈ ZFSet.omega) (hsmall : natOf x ≤ 1) :
     half x = numeral.{u} 0 := by
@@ -453,10 +453,10 @@ theorem halfStep_mem {x prev : ZFSet.{u}} (hx : x ∈ ZFSet.omega)
   unfold halfStep
   cases hle : decide (natOf x ≤ 1) with
   | true =>
-    rw [if_pos (of_decide_eq_true hle)]
+    rw [ite_eq_left (of_decide_eq_true hle)]
     exact numeral_mem_omega 0
   | false =>
-    rw [if_neg (of_decide_eq_false hle)]
+    rw [ite_eq_right (of_decide_eq_false hle)]
     have harg := numeral_pred_two_mem hx (Nat.gt_of_not_le (of_decide_eq_false hle))
     exact insert_mem_omega (traceApp_mem ⟨prev, hp⟩ ⟨numeral (natOf x - 2), harg⟩)
 
@@ -478,12 +478,12 @@ noncomputable def log2 (x : ZFSet.{u}) : ZFSet.{u} :=
 theorem logStep_small {x : ZFSet.{u}} (hsmall : natOf x ≤ 1) (prev : ZFSet.{u}) :
     logStep x prev = numeral 0 := by
   unfold logStep
-  rw [if_pos hsmall]
+  rw [ite_eq_left hsmall]
 
 theorem logStep_large {x : ZFSet.{u}} (hbig : 1 < natOf x) (prev : ZFSet.{u}) :
     logStep x prev = insert (traceApp prev (half x)) (traceApp prev (half x)) := by
   unfold logStep
-  rw [if_neg (Nat.not_le_of_gt hbig)]
+  rw [ite_eq_right (Nat.not_le_of_gt hbig)]
 
 theorem log2_small {x : ZFSet.{u}} (hx : x ∈ ZFSet.omega) (hsmall : natOf x ≤ 1) :
     log2 x = numeral.{u} 0 := by
@@ -529,10 +529,10 @@ theorem logStep_mem {x prev : ZFSet.{u}} (hx : x ∈ ZFSet.omega)
   unfold logStep
   cases hle : decide (natOf x ≤ 1) with
   | true =>
-    rw [if_pos (of_decide_eq_true hle)]
+    rw [ite_eq_left (of_decide_eq_true hle)]
     exact numeral_mem_omega 0
   | false =>
-    rw [if_neg (of_decide_eq_false hle)]
+    rw [ite_eq_right (of_decide_eq_false hle)]
     have harg := half_mem_earlier hx (Nat.gt_of_not_le (of_decide_eq_false hle))
     exact insert_mem_omega (traceApp_mem ⟨prev, hp⟩ ⟨half x, harg⟩)
 

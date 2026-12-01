@@ -224,7 +224,7 @@ theorem mergeBindings_find_cases : ∀ {first second merged : Bindings},
       | some entry =>
           obtain ⟨entryKey, existing⟩ := entry
           by_cases agree : (existing == value) = true
-          · simp only [found, agree, if_true] at merge
+          · simp only [found, agree, ite_true] at merge
             by_cases keyName : key = name
             · subst keyName
               left

@@ -225,7 +225,7 @@ theorem retained_delivery_keeps_payloads {Event : Type} (events : List Event)
     (collect (heap backing headerBytes payloadBytes) (deliveryBackingRoots events roots)).lookup
       address = some (cell backing headerBytes payloadBytes address) := by
   apply lookup_after_collection _ _ _ _ 1 _ address
-  simp only [deliveryBackingRoots, List.isEmpty_iff, nonempty, if_false]
+  simp only [deliveryBackingRoots, List.isEmpty_iff, nonempty, ite_false]
   apply Finset.mem_union_right
   exact (OwnedLifecycle.mem_answerRoots 1 1 [0] 0).mpr ⟨rfl, by simp⟩
 

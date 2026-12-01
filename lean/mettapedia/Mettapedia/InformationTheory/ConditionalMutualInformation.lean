@@ -156,7 +156,7 @@ theorem sum_hopCondMutualInfo_eq_klSum_pathMarkov (p : (Fin (n + 1) → X) → �
     rw [hlast, hzero']
     -- expand the logarithm of the Markov chain
     unfold pathMarkov
-    simp_rw [if_neg (hP _).ne']
+    simp_rw [ite_eq_right (hP _).ne']
     have hprod : 0 < ∏ i : Fin n,
         law2 p (fun y => y i.castSucc) (fun y => y i.succ) (x i.castSucc, x i.succ) /
           pushforward p (fun y => y i.castSucc) (x i.castSucc) :=

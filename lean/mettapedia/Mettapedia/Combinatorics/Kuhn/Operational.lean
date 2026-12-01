@@ -605,7 +605,7 @@ theorem swapStep_middle_vertex_ne (σ : GridSimplex p (m + 1)) (j : Fin m) :
     rw [originalPosition, Equiv.swap_apply_left]
   rw [swappedPosition] at atCoordinate
   simp only [Fin.val_succ, Fin.val_castSucc] at atCoordinate
-  rw [if_neg (Nat.lt_irrefl _), if_pos (Nat.lt_succ_self _)] at atCoordinate
+  rw [ite_eq_right (Nat.lt_irrefl _), ite_eq_left (Nat.lt_succ_self _)] at atCoordinate
   omega
 
 open KuhnScheduleModule

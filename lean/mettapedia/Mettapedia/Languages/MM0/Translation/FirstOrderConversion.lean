@@ -467,13 +467,13 @@ mutual
             · rw [unfoldWitness?]
               simp [compiled.name, childrenComputed, saturated, unfoldOneList_eq_map,
                 encodesList_eval unfoldedEncoded]
-            · rw [unfoldOne_apply, if_pos saturated]
+            · rw [unfoldOne_apply, ite_eq_left saturated]
               exact compiled.unfold_encodes formed unfoldedEncoded arity substituted
           · refine ⟨.congruence symbol children,
               Preterm.applyArgs (.term symbol) unfoldedImages, ?_, ?_, congruence⟩
             · rw [unfoldWitness?]
               simp [found, childrenComputed, saturated]
-            · rw [unfoldOne_apply, if_neg saturated]
+            · rw [unfoldOne_apply, ite_eq_right saturated]
               exact .constructor found unfoldedEncoded
     | lambda _ _ => simp [isMatchCorrectAux] at fragment
     | multiLambda _ _ _ => simp [isMatchCorrectAux] at fragment

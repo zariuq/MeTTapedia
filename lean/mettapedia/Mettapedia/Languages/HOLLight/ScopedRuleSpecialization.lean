@@ -239,7 +239,7 @@ theorem originalBlock_computed (policy : AxiomPolicy) [DecidablePred policy] (ru
       (stageBody rule prior) (stage_checked rule prior within) previous typed)]
   have sameType := (Ty.same_eq_true_iff InferenceHosting.dataType argument.ty).mpr argumentType.symm
   simp only [Bind.bind,Option.bind_some]
-  rw [dif_pos sameType]
+  rw [dite_eq_left sameType]
 
 theorem originalBlock_isSome (policy : AxiomPolicy) [DecidablePred policy] (rule : RuleSchema)
     (prior : Nat) (within : prior<rowArity rule)

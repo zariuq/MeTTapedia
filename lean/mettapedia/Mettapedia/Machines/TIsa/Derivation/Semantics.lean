@@ -243,7 +243,7 @@ theorem applyAll_tells (s : Store V) (tells : EquationStore T) (m : Match V B) :
   | cons e es ih =>
       simp only [List.map_cons, applyAll, Determinate.apply, List.forall_mem_cons]
       by_cases here : agree M m.bindings e.1 e.2 = true
-      · simp only [here, if_true, Option.bind_some, ih, true_and]
+      · simp only [here, ite_true, Option.bind_some, ih, true_and]
       · simp [here]
 
 theorem applyAll_checks (s : Store V) (checks : List (Check T)) (m : Match V B) :
@@ -254,7 +254,7 @@ theorem applyAll_checks (s : Store V) (checks : List (Check T)) (m : Match V B) 
   | cons c cs ih =>
       simp only [List.map_cons, applyAll, Determinate.apply, List.forall_mem_cons]
       by_cases here : passes M s m.bindings c = true
-      · simp only [here, if_true, Option.bind_some, ih, true_and]
+      · simp only [here, ite_true, Option.bind_some, ih, true_and]
       · simp [here]
 
 /-- The collect patterns record the occurrences carrying each instantiated value. -/
@@ -351,9 +351,9 @@ theorem applyAll_determinates_iff (s : Store V) (r : Rule T) (m m' : Match V B) 
   unfold determinates
   rw [applyAll_append, applyAll_append, applyAll_append, applyAll_tells]
   by_cases tells : ∀ e ∈ r.body.tell, agree M m.bindings e.1 e.2 = true
-  · rw [if_pos tells, Option.bind_some, applyAll_checks]
+  · rw [ite_eq_left tells, Option.bind_some, applyAll_checks]
     by_cases checks : ∀ c ∈ r.body.checks, passes M s m.bindings c = true
-    · rw [if_pos checks, Option.bind_some]
+    · rw [ite_eq_left checks, Option.bind_some]
       constructor
       · intro applied
         cases collected : applyAll M s (r.collect.map .collect) m with
@@ -366,10 +366,10 @@ theorem applyAll_determinates_iff (s : Store V) (r : Rule T) (m m' : Match V B) 
       · rintro ⟨_, _, cs, ws, csRelated, wsRelated, rfl⟩
         rw [(applyAll_collects s r.collect m _).mpr ⟨cs, csRelated, rfl⟩, Option.bind_some]
         exact (applyAll_produces s r.body.produce _ _).mpr ⟨ws, wsRelated, rfl⟩
-    · rw [if_neg checks]
+    · rw [ite_eq_right checks]
       simp only [Option.bind_none, reduceCtorEq, false_iff, not_and]
       exact fun _ passing => absurd passing checks
-  · rw [if_neg tells]
+  · rw [ite_eq_right tells]
     simp only [Option.bind_none, reduceCtorEq, false_iff, not_and]
     exact fun agreeing => absurd agreeing tells
 

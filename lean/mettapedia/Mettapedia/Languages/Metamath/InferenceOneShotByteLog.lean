@@ -698,14 +698,14 @@ theorem FeedTrace.final_eq_feed
       simp only [hend, dite_false]
   | whitespaceWs cursor before final calls hcursor hspace rest ih =>
       unfold ParserState.feed
-      simp only [hcursor, dite_true, hspace, if_true]
+      simp only [hcursor, dite_true, hspace, ite_true]
       have hbyte : bytes[cursor]! = bytes[cursor] := by simp [hcursor]
       rw [hbyte] at ih
       exact ih
   | currentStop cursor start before error previousConsumed
       hcursor hspace herror =>
       unfold ParserState.feed
-      simp only [hcursor, dite_true, hspace, if_true]
+      simp only [hcursor, dite_true, hspace, ite_true]
       simp only [afterCurrentLine, currentCall,
         Raw.TokenOrigin.parserOffset, Raw.TokenOrigin.token] at herror ⊢
       have hbyte : bytes[cursor]! = bytes[cursor] := by simp [hcursor]
@@ -715,7 +715,7 @@ theorem FeedTrace.final_eq_feed
   | currentContinue cursor start before final calls
       hcursor hspace herror rest ih =>
       unfold ParserState.feed
-      simp only [hcursor, dite_true, hspace, if_true]
+      simp only [hcursor, dite_true, hspace, ite_true]
       simp only [afterCurrentLine, currentCall,
         Raw.TokenOrigin.parserOffset, Raw.TokenOrigin.token] at herror ih ⊢
       have hbyte : bytes[cursor]! = bytes[cursor] := by simp [hcursor]
@@ -725,7 +725,7 @@ theorem FeedTrace.final_eq_feed
   | carriedStop cursor oldBase start oldBytes before error
       previousConsumed hcursor hspace herror =>
       unfold ParserState.feed
-      simp only [hcursor, dite_true, hspace, if_true]
+      simp only [hcursor, dite_true, hspace, ite_true]
       simp only [afterCarriedLine, carriedCall,
         Raw.TokenOrigin.parserOffset, Raw.TokenOrigin.token] at herror ⊢
       have hbyte : bytes[cursor]! = bytes[cursor] := by simp [hcursor]
@@ -735,7 +735,7 @@ theorem FeedTrace.final_eq_feed
   | carriedContinue cursor oldBase start oldBytes before final calls
       hcursor hspace herror rest ih =>
       unfold ParserState.feed
-      simp only [hcursor, dite_true, hspace, if_true]
+      simp only [hcursor, dite_true, hspace, ite_true]
       simp only [afterCarriedLine, carriedCall,
         Raw.TokenOrigin.parserOffset, Raw.TokenOrigin.token] at herror ih ⊢
       have hbyte : bytes[cursor]! = bytes[cursor] := by simp [hcursor]

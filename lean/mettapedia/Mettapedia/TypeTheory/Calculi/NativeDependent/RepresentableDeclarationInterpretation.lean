@@ -27,7 +27,7 @@ noncomputable section
 abbrev emptyScope : Scope C 0 := Scope.nil C
 
 def representedFamily (object : C) (base : Cᵒᵖ ⥤ Type u) : DisplayedFamily base :=
-  CategoryOfElements.π base ⋙ yoneda.obj object
+  Functor.Elements.π base ⋙ yoneda.obj object
 
 def objectMeaning (object : C) : NativeType (emptyScope (C := C)).1 :=
   LocalType.present (representedFamily object emptyScope.1)

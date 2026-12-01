@@ -336,7 +336,7 @@ theorem CodeSub.sub {u : Tm S X₁} (hS : CodeSub (R₁ := R₁) (R₂ := R₂) 
 /-- Hiding the binders of an empty own list leaves the substitution as it is. -/
 theorem hideOwn_nil {Y : Type v} [DecidableEq Y] (θ : Sub S Y) : θ.hideOwn [] = θ := by
   funext n
-  simp only [Sub.hideOwn, ownKey_nil, Bool.false_eq_true, if_false]
+  simp only [Sub.hideOwn, ownKey_nil, Bool.false_eq_true, ite_false]
 
 /-- A free name of a substituted term is a kept free name, or a free name of
 what replaced a free name or a free parameter. -/
@@ -440,7 +440,7 @@ theorem CodeRel.subst {t₁ : Tm S X₁} {t₂ : Tm S X₂} (h : CodeRel (R₁ :
               exact (hown n hnb).trans ho
           | false =>
               have hθ₁ : θ₁ n = none := by
-                simp only [Sub.hideOwn, ho, Bool.false_eq_true, if_false] at hθ
+                simp only [Sub.hideOwn, ho, Bool.false_eq_true, ite_false] at hθ
                 exact hθ
               have hnL : n ∈ freeNames (.lam x own₁ b₁) := by
                 simp only [freeNames, List.mem_filter, Bool.not_eq_true']
@@ -457,7 +457,7 @@ theorem CodeRel.subst {t₁ : Tm S X₁} {t₂ : Tm S X₂} (h : CodeRel (R₁ :
             simp only [freeNames, List.mem_filter, Bool.not_eq_true']
             exact ⟨hn₀, ho₀⟩
           have hw₁ : θ₁ n₀ = some w := by
-            simp only [Sub.hideOwn, ho₀, Bool.false_eq_true, if_false] at hw
+            simp only [Sub.hideOwn, ho₀, Bool.false_eq_true, ite_false] at hw
             exact hw
           have ho_m : ownKey own₁ n = false :=
             ownKey_of_rootNm hr₁ (hS.ins₁ n₀ hn₀L w hw₁ n hm)
@@ -473,7 +473,7 @@ theorem CodeRel.subst {t₁ : Tm S X₁} {t₂ : Tm S X₂} (h : CodeRel (R₁ :
             simp only [freeParams, List.mem_filter, decide_eq_true_eq]
             exact ⟨hy, hyx⟩
           have hw₁ : φ₁ y = some w := by
-            simp only [Sub.hideParam, hyx, if_false] at hw
+            simp only [Sub.hideParam, hyx, ite_false] at hw
             exact hw
           have ho_m : ownKey own₁ n = false :=
             ownKey_of_rootNm hr₁ (hS.par₁ y hyL w hw₁ n hm)
@@ -492,7 +492,7 @@ theorem CodeRel.subst {t₁ : Tm S X₁} {t₂ : Tm S X₂} (h : CodeRel (R₁ :
             simp only [freeNames, List.mem_filter, Bool.not_eq_true']
             exact ⟨hn, ho⟩
           have hw' : θ₁ n = some w := by
-            simp only [Sub.hideOwn, ho, Bool.false_eq_true, if_false] at hw
+            simp only [Sub.hideOwn, ho, Bool.false_eq_true, ite_false] at hw
             exact hw
           rw [hS.closedVar n hn' w hw'] at hp
           cases hp
@@ -511,12 +511,12 @@ theorem CodeRel.subst {t₁ : Tm S X₁} {t₂ : Tm S X₂} (h : CodeRel (R₁ :
             cases ho : ownKey own₁ n with
             | true =>
                 have h2 : ownKey own₂ (f n) = true := by rw [hown n hn]; exact ho
-                simp only [Sub.hideOwn, ho, h2, if_true, Option.getD_none]
+                simp only [Sub.hideOwn, ho, h2, ite_true, Option.getD_none]
                 rw [← map_src_of_owned ho hS.srcFixed]
                 exact .var n
             | false =>
                 have h2 : ownKey own₂ (f n) = false := by rw [hown n hn]; exact ho
-                simp only [Sub.hideOwn, ho, h2, Bool.false_eq_true, if_false]
+                simp only [Sub.hideOwn, ho, h2, Bool.false_eq_true, ite_false]
                 have hn' : n ∈ freeNames (.lam x own₁ b₁) := by
                   simp only [freeNames, List.mem_filter, Bool.not_eq_true']
                   exact ⟨hn, ho⟩
@@ -552,7 +552,7 @@ theorem CodeRel.subst {t₁ : Tm S X₁} {t₂ : Tm S X₂} (h : CodeRel (R₁ :
                   simp only [freeNames, List.mem_filter, Bool.not_eq_true']
                   exact ⟨hn, ho⟩
                 have hw' : θ₁ n = some w := by
-                  simp only [Sub.hideOwn, ho, Bool.false_eq_true, if_false] at hw
+                  simp only [Sub.hideOwn, ho, Bool.false_eq_true, ite_false] at hw
                   exact hw
                 exact hS.closedVar n hn' w hw'
           closedPVar := by
@@ -575,7 +575,7 @@ theorem CodeRel.subst {t₁ : Tm S X₁} {t₂ : Tm S X₂} (h : CodeRel (R₁ :
                 simp [Sub.hideOwn, h2]
             | false =>
                 have hθ₁ : θ₁ n = none := by
-                  simp only [Sub.hideOwn, ho, Bool.false_eq_true, if_false] at hθ
+                  simp only [Sub.hideOwn, ho, Bool.false_eq_true, ite_false] at hθ
                   exact hθ
                 have hn' : n ∈ freeNames (.lam x own₁ b₁) := by
                   simp only [freeNames, List.mem_filter, Bool.not_eq_true']
@@ -583,7 +583,7 @@ theorem CodeRel.subst {t₁ : Tm S X₁} {t₂ : Tm S X₂} (h : CodeRel (R₁ :
                 have h2 : ownKey own₂ (f n) = false := by rw [hown n hn]; exact ho
                 rcases hS.kept n hn' hθ₁ with ⟨heq, hθ₂⟩ | hok
                 · refine Or.inl ⟨heq, ?_⟩
-                  simp only [Sub.hideOwn, h2, Bool.false_eq_true, if_false]
+                  simp only [Sub.hideOwn, h2, Bool.false_eq_true, ite_false]
                   exact hθ₂
                 · exact Or.inr hok
           ins₁ := by
@@ -595,7 +595,7 @@ theorem CodeRel.subst {t₁ : Tm S X₁} {t₂ : Tm S X₂} (h : CodeRel (R₁ :
                   simp only [freeNames, List.mem_filter, Bool.not_eq_true']
                   exact ⟨hn, ho⟩
                 have hw' : θ₁ n = some w := by
-                  simp only [Sub.hideOwn, ho, Bool.false_eq_true, if_false] at hw
+                  simp only [Sub.hideOwn, ho, Bool.false_eq_true, ite_false] at hw
                   exact hw
                 exact hS.ins₁ n hn' w hw' m hm
           insCase := by
@@ -607,7 +607,7 @@ theorem CodeRel.subst {t₁ : Tm S X₁} {t₂ : Tm S X₂} (h : CodeRel (R₁ :
                   simp only [freeNames, List.mem_filter, Bool.not_eq_true']
                   exact ⟨hn, ho⟩
                 have hw' : θ₁ n = some w := by
-                  simp only [Sub.hideOwn, ho, Bool.false_eq_true, if_false] at hw
+                  simp only [Sub.hideOwn, ho, Bool.false_eq_true, ite_false] at hw
                   exact hw
                 exact hS.insCase n hn' w hw' m hm
           par₁ := by

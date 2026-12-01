@@ -134,17 +134,17 @@ theorem nativeReplayRecord?_eq_loop
       nativeReplayLoop profile tables certificate terms fuel [proof] state := by
   unfold nativeReplayRecord? recordResult? nativeReplayLoop
   by_cases opcode : proof.opcode = applyOpcode
-  · rw [if_pos opcode, if_pos opcode]
+  · rw [ite_eq_left opcode, ite_eq_left opcode]
     cases ruleResult : profile.rules[proof.rule.toNat]? with
     | none => rfl
     | some rule =>
       dsimp
       by_cases fingerprint : proof.ruleFingerprint = rule.fingerprint
-      · rw [if_pos fingerprint, if_pos fingerprint]
+      · rw [ite_eq_left fingerprint, ite_eq_left fingerprint]
         by_cases arguments : proof.argumentCount = rule.argumentCount
-        · rw [if_pos arguments, if_pos arguments]
+        · rw [ite_eq_left arguments, ite_eq_left arguments]
           by_cases premises : proof.premiseCount = rule.premiseCount
-          · rw [if_pos premises, if_pos premises]
+          · rw [ite_eq_left premises, ite_eq_left premises]
             cases argumentSlice : checkedSlice? certificate.arguments
                 proof.argumentStart.toNat proof.argumentCount.toNat with
             | none => rfl
@@ -174,17 +174,17 @@ theorem nativeReplayRecord?_eq_loop
                           matchRuleIds profile tables certificate argumentIds
                               fuel proof.rule premiseConcreteIds
                                 proof.resultTerm = true
-                      · rw [if_pos ruleMatches, if_pos ruleMatches]
+                      · rw [ite_eq_left ruleMatches, ite_eq_left ruleMatches]
                         rfl
-                      · rw [if_neg ruleMatches, if_neg ruleMatches]
+                      · rw [ite_eq_right ruleMatches, ite_eq_right ruleMatches]
                         rfl
-          · rw [if_neg premises, if_neg premises]
+          · rw [ite_eq_right premises, ite_eq_right premises]
             rfl
-        · rw [if_neg arguments, if_neg arguments]
+        · rw [ite_eq_right arguments, ite_eq_right arguments]
           rfl
-      · rw [if_neg fingerprint, if_neg fingerprint]
+      · rw [ite_eq_right fingerprint, ite_eq_right fingerprint]
         rfl
-  · rw [if_neg opcode, if_neg opcode]
+  · rw [ite_eq_right opcode, ite_eq_right opcode]
     rfl
 
 /-- With one free cell, an addressed record transition has exactly the native
@@ -267,17 +267,17 @@ theorem nativeReplayLoop_cons_eq_recordResult
   unfold recordResult?
   conv_rhs => rw [nativeReplayLoop]
   by_cases opcode : proof.opcode = applyOpcode
-  · rw [if_pos opcode, if_pos opcode]
+  · rw [ite_eq_left opcode, ite_eq_left opcode]
     cases ruleResult : profile.rules[proof.rule.toNat]? with
     | none => rfl
     | some rule =>
       dsimp
       by_cases fingerprint : proof.ruleFingerprint = rule.fingerprint
-      · rw [if_pos fingerprint, if_pos fingerprint]
+      · rw [ite_eq_left fingerprint, ite_eq_left fingerprint]
         by_cases arguments : proof.argumentCount = rule.argumentCount
-        · rw [if_pos arguments, if_pos arguments]
+        · rw [ite_eq_left arguments, ite_eq_left arguments]
           by_cases premises : proof.premiseCount = rule.premiseCount
-          · rw [if_pos premises, if_pos premises]
+          · rw [ite_eq_left premises, ite_eq_left premises]
             cases argumentSlice : checkedSlice? certificate.arguments
                 proof.argumentStart.toNat proof.argumentCount.toNat with
             | none => rfl
@@ -307,17 +307,17 @@ theorem nativeReplayLoop_cons_eq_recordResult
                           matchRuleIds profile tables certificate argumentIds
                               fuel proof.rule premiseConcreteIds
                                 proof.resultTerm = true
-                      · rw [if_pos ruleMatches, if_pos ruleMatches]
+                      · rw [ite_eq_left ruleMatches, ite_eq_left ruleMatches]
                         rfl
-                      · rw [if_neg ruleMatches, if_neg ruleMatches]
+                      · rw [ite_eq_right ruleMatches, ite_eq_right ruleMatches]
                         rfl
-          · rw [if_neg premises, if_neg premises]
+          · rw [ite_eq_right premises, ite_eq_right premises]
             rfl
-        · rw [if_neg arguments, if_neg arguments]
+        · rw [ite_eq_right arguments, ite_eq_right arguments]
           rfl
-      · rw [if_neg fingerprint, if_neg fingerprint]
+      · rw [ite_eq_right fingerprint, ite_eq_right fingerprint]
         rfl
-  · rw [if_neg opcode, if_neg opcode]
+  · rw [ite_eq_right opcode, ite_eq_right opcode]
     rfl
 
 /-- Sufficient fixed allocation makes complete addressed replay exactly equal
@@ -397,12 +397,12 @@ theorem pair_record_validation (store : ResultStore) :
       M0GCNativeReplayAdequacy.Canary.canaryFuel
         (resolveAdmitted? store) proofNode = some proofNode.resultTerm := by
   unfold recordResult?
-  rw [if_pos (by rfl)]
+  rw [ite_eq_left (by rfl)]
   rw [show profile.rules[proofNode.rule.toNat]? = some pairRuleProfile by rfl]
   dsimp
-  rw [if_pos (by rfl)]
-  rw [if_pos (by rfl)]
-  rw [if_pos (by rfl)]
+  rw [ite_eq_left (by rfl)]
+  rw [ite_eq_left (by rfl)]
+  rw [ite_eq_left (by rfl)]
   rw [show checkedSlice? certificate.arguments proofNode.argumentStart.toNat
       proofNode.argumentCount.toNat = some [0, 1] by rfl]
   dsimp
@@ -418,7 +418,7 @@ theorem pair_record_validation (store : ResultStore) :
   rw [show termState.patterns[proofNode.resultTerm.toNat]? =
       some M0GCLogicalReplayCanary.pair by rfl]
   dsimp
-  rw [if_pos (by
+  rw [ite_eq_left (by
     simpa [tables, M0GCNativeReplayAdequacy.Canary.tables,
       M0GCNativeReplayAdequacy.Canary.canaryFuel, proofNode] using
       M0GCIdentifierMatcherAdequacy.Canary.pair_rule_identifier_match)]

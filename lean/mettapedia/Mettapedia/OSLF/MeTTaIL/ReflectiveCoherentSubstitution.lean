@@ -86,14 +86,14 @@ theorem finish_not_quote {label : String} (notQuote : label ≠ declaration.quot
     (arguments : List Pattern) :
     finishNormalizeReflectiveApply declaration label arguments = .apply label arguments := by
   unfold finishNormalizeReflectiveApply
-  rw [if_neg (by simpa using notQuote)]
+  rw [ite_eq_right (by simpa using notQuote)]
 
 theorem finish_quote_plain {payload : Pattern}
     (notDrop : ∀ name, payload ≠ .apply declaration.dropConstructor [name]) :
     finishNormalizeReflectiveApply declaration declaration.quoteConstructor [payload] =
       .apply declaration.quoteConstructor [payload] := by
   unfold finishNormalizeReflectiveApply
-  simp only [beq_self_eq_true, if_true]
+  simp only [beq_self_eq_true, ite_true]
   split
   · rename_i drop name same
     simp only [List.cons.injEq, and_true] at same
@@ -145,7 +145,7 @@ theorem isMember_of_mem_parallelLeaves {pattern member : Pattern}
       | nil =>
           by_cases unit : constructor = declaration.parallelUnitConstructor
           · simp [parallelLeaves, unit] at membership
-          · simp only [parallelLeaves, unit, if_false, List.mem_singleton] at membership
+          · simp only [parallelLeaves, unit, ite_false, List.mem_singleton] at membership
             subst membership
             simp [IsMember, unit]
       | cons argument arguments =>
@@ -164,11 +164,11 @@ theorem isMember_of_mem_parallelLeaves {pattern member : Pattern}
           simp only [parallelLeaves, List.mem_singleton] at membership; subst membership; simp [IsMember]
       | none =>
           by_cases parallel : kind = declaration.parallelCollection
-          · simp only [parallelLeaves, parallel, if_true, parallelLeavesList_eq_flatMap,
+          · simp only [parallelLeaves, parallel, ite_true, parallelLeavesList_eq_flatMap,
               List.mem_flatMap] at membership
             obtain ⟨element, elementMember, membership⟩ := membership
             exact ih element elementMember membership
-          · simp only [parallelLeaves, parallel, if_false, List.mem_singleton] at membership
+          · simp only [parallelLeaves, parallel, ite_false, List.mem_singleton] at membership
             subst membership
             simp [IsMember, parallel]
 
@@ -182,19 +182,19 @@ theorem quotesResolved_of_mem_parallelLeaves {pattern member : Pattern}
           simp only [parallelLeaves, List.mem_singleton] at membership; subst membership; exact resolved
       | none =>
           by_cases parallel : kind = declaration.parallelCollection
-          · simp only [parallelLeaves, parallel, if_true, parallelLeavesList_eq_flatMap,
+          · simp only [parallelLeaves, parallel, ite_true, parallelLeavesList_eq_flatMap,
               List.mem_flatMap] at membership
             obtain ⟨element, elementMember, membership⟩ := membership
             have each := (quotesResolvedList_iff elements).mp resolved
             exact ih element elementMember (each element elementMember) membership
-          · simp only [parallelLeaves, parallel, if_false, List.mem_singleton] at membership
+          · simp only [parallelLeaves, parallel, ite_false, List.mem_singleton] at membership
             subst membership; exact resolved
   | happly constructor arguments ih =>
       cases arguments with
       | nil =>
           by_cases unit : constructor = declaration.parallelUnitConstructor
           · simp [parallelLeaves, unit] at membership
-          · simp only [parallelLeaves, unit, if_false, List.mem_singleton] at membership
+          · simp only [parallelLeaves, unit, ite_false, List.mem_singleton] at membership
             subst membership; exact resolved
       | cons argument arguments =>
           simp only [parallelLeaves, List.mem_singleton] at membership; subst membership; exact resolved
@@ -367,7 +367,7 @@ theorem canonicalize_members {pattern : Pattern} (resolved : QuotesResolved decl
               simp [parallelLeaves, parallelLeavesList_eq_flatMap]
             rw [leaves]
             refine ⟨?_, ?_⟩
-            · simp only [canonicalize, beq_self_eq_true, if_true]
+            · simp only [canonicalize, beq_self_eq_true, ite_true]
               rw [parallelContents_collapse_normalized declaration
                 (canonicalizeList_isCanonical declaration elements),
                 normalizeParallelElements_eq_sort_parallelContents]
@@ -447,7 +447,7 @@ theorem resolveQuotes_resolved (pattern : Pattern) :
           have payloadResolved := each payload (by simp)
           simp only [finishResolveApply]
           by_cases quoted : constructor = declaration.quoteConstructor
-          · simp only [quoted, if_true]
+          · simp only [quoted, ite_true]
             split
             · rename_i name exposed
               have dropResolved : QuotesResolved declaration
@@ -458,7 +458,7 @@ theorem resolveQuotes_resolved (pattern : Pattern) :
             · rename_i hidden
               simp only [QuotesResolved, QuotesResolvedList]
               exact ⟨⟨payloadResolved, trivial⟩, fun _ same _ => by cases same; exact hidden⟩
-          · simp only [quoted, if_false, QuotesResolved, QuotesResolvedList]
+          · simp only [quoted, ite_false, QuotesResolved, QuotesResolvedList]
             exact ⟨⟨payloadResolved, trivial⟩, fun _ _ same => same.elim⟩
       | first :: second :: rest, each =>
           simp only [finishResolveApply, QuotesResolved]
@@ -496,14 +496,14 @@ theorem canonicalize_resolveQuotes (pattern : Pattern) :
               simp only [resolveQuotes, resolveQuotesList, finishResolveApply]
               by_cases quoted : constructor = declaration.quoteConstructor
               · subst quoted
-                simp only [if_true]
+                simp only [ite_true]
                 split
                 · rename_i name exposed
                   have dropped := canonicalize_eq_of_exposedDrop (resolveQuotes_resolved payload) exposed
                   rw [payloadIH] at dropped
                   simp only [canonicalize, canonicalizeList, dropped, finish_quote_drop]
                 · simp only [canonicalize, canonicalizeList, payloadIH]
-              · simp only [quoted, if_false, canonicalize, canonicalizeList, payloadIH]
+              · simp only [quoted, ite_false, canonicalize, canonicalizeList, payloadIH]
           | cons second more =>
               have mapped : ((payload :: second :: more).map (resolveQuotes declaration)).map
                   (canonicalize declaration) = (payload :: second :: more).map (canonicalize declaration) := by
@@ -539,7 +539,7 @@ private theorem parallelContents_map_contents (operation : Pattern → Pattern)
           have contents : parallelContents declaration
               [.collection declaration.parallelCollection elements none] = elements := by
             simp only [parallelContents, List.flatMap_cons, List.flatMap_nil, parallelSplice,
-              beq_self_eq_true, if_true, List.append_nil]
+              beq_self_eq_true, ite_true, List.append_nil]
             exact List.filter_eq_self.mpr fun element membership => by
               simpa using (properties.2.2 element membership).1
           have mappedCanonical : IsCanonicalList declaration (elements.map operation) :=
@@ -593,7 +593,7 @@ theorem canonicalize_parallel_eq (patterns : List Pattern) :
     canonicalize declaration (.collection declaration.parallelCollection patterns none) =
       collapseParallel declaration
         (normalizeParallelElements declaration (patterns.map (canonicalize declaration))) := by
-  simp only [canonicalize, beq_self_eq_true, if_true, canonicalizeList_eq_map]
+  simp only [canonicalize, beq_self_eq_true, ite_true, canonicalizeList_eq_map]
 
 /-- After canonicalization, binder elimination acts on the members of the
 declared parallel composition one by one. -/
@@ -667,17 +667,17 @@ theorem canonicalize_substituteResolved (atIndex : Nat → Nat → Pattern) (dep
               rw [canonicalize_unary_of_resolved resolved]
               by_cases quoted : constructor = declaration.quoteConstructor
               · subst quoted
-                simp only [substituteResolved, if_true]
+                simp only [substituteResolved, ite_true]
                 rw [← canonicalize_unary_of_resolved resolved, canonicalize_idempotent]
               · by_cases dropped : constructor = declaration.dropConstructor
                 · subst dropped
-                  simp only [substituteResolved, quoted, if_false, if_true,
+                  simp only [substituteResolved, quoted, ite_false, ite_true,
                     matchesBinder_canonicalize]
                   split
                   · rfl
                   · simp only [canonicalize, canonicalizeList, finish_not_quote quoted,
                       payloadIH]
-                · simp only [substituteResolved, quoted, dropped, if_false, canonicalize,
+                · simp only [substituteResolved, quoted, dropped, ite_false, canonicalize,
                     canonicalizeList, finish_not_quote quoted, payloadIH]
           | cons second more =>
               have each := (quotesResolvedList_iff _).mp resolved.1
@@ -712,7 +712,7 @@ theorem canonicalize_substituteResolved (atIndex : Nat → Nat → Pattern) (dep
           · have notParallel : (kind == declaration.parallelCollection) = false := by
               simpa using isParallel
             simp only [substituteResolved, substituteResolvedList_eq_map, canonicalize,
-              notParallel, Bool.false_eq_true, if_false, canonicalizeList_eq_map, List.map_map,
+              notParallel, Bool.false_eq_true, ite_false, canonicalizeList_eq_map, List.map_map,
               Function.comp_def, mapped]
 
 /-- **Coherence.** Resolving quotations and then substituting structurally
@@ -808,17 +808,17 @@ theorem canonicalize_substituteViewed (insideQuote : Nat → Nat → Pattern) {b
               rw [canonicalize_unary_of_resolved resolved]
               by_cases isQuote : constructor = declaration.quoteConstructor
               · subst isQuote
-                simp only [substituteViewed, if_true, canonicalize, canonicalizeList,
+                simp only [substituteViewed, ite_true, canonicalize, canonicalizeList,
                   ih payload (by simp) payloadResolved insideQuote depth]
               · by_cases isDrop : constructor = declaration.dropConstructor
                 · subst isDrop
-                  simp only [substituteViewed, isQuote, if_false, if_true,
+                  simp only [substituteViewed, isQuote, ite_false, ite_true,
                     matchesBinder_canonicalize]
                   split
                   · rfl
                   · simp only [canonicalize, canonicalizeList, finish_not_quote isQuote,
                       ih payload (by simp) payloadResolved atIndex depth]
-                · simp only [substituteViewed, isQuote, isDrop, if_false, canonicalize,
+                · simp only [substituteViewed, isQuote, isDrop, ite_false, canonicalize,
                     canonicalizeList, finish_not_quote isQuote,
                     ih payload (by simp) payloadResolved atIndex depth]
           | cons second more =>
@@ -856,7 +856,7 @@ theorem canonicalize_substituteViewed (insideQuote : Nat → Nat → Pattern) {b
           · have notParallel : (kind == declaration.parallelCollection) = false := by
               simpa using isParallel
             simp only [substituteViewed, substituteViewedList_eq_map, canonicalize,
-              notParallel, Bool.false_eq_true, if_false, canonicalizeList_eq_map, List.map_map,
+              notParallel, Bool.false_eq_true, ite_false, canonicalizeList_eq_map, List.map_map,
               Function.comp_def, mapped]
 
 /-- Resolving first, the result's canonical form is computed from the body's
@@ -973,7 +973,7 @@ theorem resolveQuotes_of_resolved {pattern : Pattern}
       | [payload], resolved =>
           simp only [finishResolveApply]
           by_cases quoted : constructor = declaration.quoteConstructor
-          · simp only [quoted, if_true, resolved.2 payload rfl quoted]
+          · simp only [quoted, ite_true, resolved.2 payload rfl quoted]
           · simp [quoted]
 
 /-! ## Scope -/
@@ -990,19 +990,19 @@ theorem isWellScopedAt_of_mem_parallelLeaves {pattern member : Pattern} {depth :
           simp only [parallelLeaves, List.mem_singleton] at membership; subst membership; exact safe
       | none =>
           by_cases parallel : kind = declaration.parallelCollection
-          · simp only [parallelLeaves, parallel, if_true, parallelLeavesList_eq_flatMap,
+          · simp only [parallelLeaves, parallel, ite_true, parallelLeavesList_eq_flatMap,
               List.mem_flatMap] at membership
             obtain ⟨element, elementMember, membership⟩ := membership
             exact ih element elementMember
               ((isWellScopedListAt_eq_true_iff _ _).mp safe element elementMember) membership
-          · simp only [parallelLeaves, parallel, if_false, List.mem_singleton] at membership
+          · simp only [parallelLeaves, parallel, ite_false, List.mem_singleton] at membership
             subst membership; exact safe
   | happly constructor arguments ih =>
       cases arguments with
       | nil =>
           by_cases unit : constructor = declaration.parallelUnitConstructor
           · simp [parallelLeaves, unit] at membership
-          · simp only [parallelLeaves, unit, if_false, List.mem_singleton] at membership
+          · simp only [parallelLeaves, unit, ite_false, List.mem_singleton] at membership
             subst membership; exact safe
       | cons argument arguments =>
           simp only [parallelLeaves, List.mem_singleton] at membership; subst membership; exact safe
@@ -1097,7 +1097,7 @@ theorem substituteResolved_of_isWellScopedAt (atIndex : Nat → Nat → Pattern)
             have canonicalSafe := canonicalize_scoped declaration payloadSafe
             rw [binder] at canonicalSafe
             simp [Pattern.isWellScopedAt] at canonicalSafe
-          simp only [substituteResolved, miss, Bool.false_eq_true, if_false, ite_self,
+          simp only [substituteResolved, miss, Bool.false_eq_true, ite_false, ite_self,
             ih payload (by simp) payloadSafe]
 
 /-- Two index actions that agree on every index in scope give the same
@@ -1205,7 +1205,7 @@ theorem resolveQuotes_normalizeReflective
             .apply declaration.dropConstructor [resolveQuotes declaration name] := by
           simp [resolveQuotes, resolveQuotesList, finishResolveApply, distinct]
         rw [dropResolved] at payloadIH
-        simp only [resolveQuotes, resolveQuotesList, finishResolveApply, if_true, ← payloadIH]
+        simp only [resolveQuotes, resolveQuotesList, finishResolveApply, ite_true, ← payloadIH]
         rw [show exposedDrop? declaration (.apply declaration.dropConstructor [resolveQuotes declaration name]) =
             some (resolveQuotes declaration name) from
           exposedDrop?_eq_some_iff.mpr (parallelLeaves_of_isMember (by simp [IsMember]))]

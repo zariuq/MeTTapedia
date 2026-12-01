@@ -114,10 +114,10 @@ theorem first_activation_exact :
   have checkedRun :
       runChecked (materializeClauseAux firstActivation) queryMemory.heap =
         .ok (firstRuntimeClause, firstBuilderState) := by
-    simp only [runChecked, if_pos inputWellFormed, if_pos inputWellShaped,
-      first_builder_run_exact, if_pos outputWellFormed,
-      if_pos outputWellShaped]
-  simp only [materializeClause, checkedRun, if_pos clauseWellFormed]
+    simp only [runChecked, ite_eq_left inputWellFormed, ite_eq_left inputWellShaped,
+      first_builder_run_exact, ite_eq_left outputWellFormed,
+      ite_eq_left outputWellShaped]
+  simp only [materializeClause, checkedRun, ite_eq_left clauseWellFormed]
   rfl
 
 /-- Head and body share the same freshly allocated variable cell. -/
@@ -172,10 +172,10 @@ theorem second_activation_exact :
   have checkedRun :
       runChecked (materializeClauseAux secondActivation) afterFirst.memory.heap =
         .ok (afterSecond.clause, secondState) := by
-    simp only [runChecked, if_pos inputWellFormed, if_pos inputWellShaped,
-      second_builder_run_exact, secondState, if_pos outputWellFormed,
-      if_pos outputWellShaped]
-  simp only [materializeClause, checkedRun, if_pos clauseWellFormed,
+    simp only [runChecked, ite_eq_left inputWellFormed, ite_eq_left inputWellShaped,
+      second_builder_run_exact, secondState, ite_eq_left outputWellFormed,
+      ite_eq_left outputWellShaped]
+  simp only [materializeClause, checkedRun, ite_eq_left clauseWellFormed,
     secondState]
   rfl
 

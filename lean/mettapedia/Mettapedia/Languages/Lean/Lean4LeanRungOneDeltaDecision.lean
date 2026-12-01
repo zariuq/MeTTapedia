@@ -250,7 +250,7 @@ theorem catalogHeadStepWithReceipt_sound
               levelsAccepted universeParameters definition.uvars levels with
           | false => simp [found, levelCheck] at accepted
           | true =>
-              simp only [found, levelCheck, if_true, Option.some.injEq,
+              simp only [found, levelCheck, ite_true, Option.some.injEq,
                 Prod.mk.injEq] at accepted
               rcases accepted with ⟨targetEqual, receiptEqual⟩
               subst target

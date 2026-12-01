@@ -84,10 +84,10 @@ mutual
         split at held
         · rename_i inRests
           obtain ⟨tail, value, listed⟩ := held
-          rw [if_pos inRests, inst_vectorTerm (list := .var (labelCode name)) (items := tail) listed]
+          rw [ite_eq_left inRests, inst_vectorTerm (list := .var (labelCode name)) (items := tail) listed]
           exact congrArg encode value.symm
         · rename_i outside
-          rw [if_neg outside]
+          rw [ite_eq_right outside]
           exact held
     | .bvar index, term, lowered, _ => by
         exact RootRewritesOnTheStep.inst_lower θ witness (.bvar index) term lowered (by simp [freeVars])
@@ -110,7 +110,7 @@ mutual
           simp only [Option.map_eq_some_iff] at lowered
           obtain ⟨list, listLowered, rfl⟩ := lowered
           have held := holds rest (by simp [names])
-          simp only [Holds, if_pos inRests] at held
+          simp only [Holds, ite_eq_left inRests] at held
           obtain ⟨tail, value, closed⟩ := held
           rw [inst_vectorTerm (inst_lowerThen elements listLowered
             (fun name member => holds name (by simp [names, member])) (tail := tail) closed)]
@@ -170,10 +170,10 @@ mutual
         unfold Captured
         split
         · rename_i inRests
-          rw [if_pos inRests] at met
+          rw [ite_eq_left inRests] at met
           exact list_of_vectorTerm (list := .var _) met
         · rename_i outside
-          rw [if_neg outside] at met
+          rw [ite_eq_right outside] at met
           exact ⟨source, met⟩
     | .bvar _, _, _, _, _ => by simp [names]
     | .apply _ arguments, _, source, lowered, met => by
@@ -198,7 +198,7 @@ mutual
           simp only [names, Option.toList_some, List.mem_append, List.mem_singleton] at member
           rcases member with before | rfl
           · exact inElements name before
-          · simp only [Captured, if_pos inRests]
+          · simp only [Captured, ite_eq_left inRests]
             exact ⟨tail, closed⟩
         · cases lowered
     | .collection .hashBag _ _, _, _, lowered, _ => by simp [lower?] at lowered

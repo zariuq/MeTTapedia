@@ -284,7 +284,7 @@ theorem referenceIdentityUnbound_applyTerm
         Bool.and_eq_true, bne_iff_ne] at unbound
       simp only [Substitution.applyTerm, induction unbound.2,
         Term.instantiateOne]
-      exact if_neg (Ne.symm unbound.1)
+      exact ite_eq_right (Ne.symm unbound.1)
 
 /-- A conservative subgraph selected for the carried-state and `trimFor`
 proofs using only executable checks.

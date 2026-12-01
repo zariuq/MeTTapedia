@@ -188,7 +188,7 @@ theorem stored_qualification_succeeds (support : List VariableId)
     (nonzero : ∀ source ∈ support, source.base ≠ 0)
     (epoch : BitVec 64) (source : VariableId) (member : source ∈ support) :
     qualify? epoch (storedVariable support source) = some (qualify epoch (storedVariable support source)) := by
-  simp only [qualify?, stored_base_nonzero support bounded nonzero source member, if_false]
+  simp only [qualify?, stored_base_nonzero support bounded nonzero source member, ite_false]
 
 theorem checked_stored_qualification_injective (support : List VariableId)
     (bounded : (inventory support).length < 2 ^ 32)

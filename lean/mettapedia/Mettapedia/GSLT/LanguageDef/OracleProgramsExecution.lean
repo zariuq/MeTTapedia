@@ -94,7 +94,7 @@ theorem execute_reaches_iff (h : Handler lib W) (p : Program lib A) (a : A)
         refine @GSLT.MultiStep.step (system observe (graph h)) _
           (k r,next,q.record r :: log) _ ⟨q.record r,?_,reply,rfl⟩ ?_
         · change (if q = requestOf (q.record r) then some (k r) else none) = _
-          exact if_pos rfl
+          exact ite_eq_left rfl
         · exact ih r next _ (by simpa [invoke,reply] using ok)
   · exact fun path => agree_on_path h path
 

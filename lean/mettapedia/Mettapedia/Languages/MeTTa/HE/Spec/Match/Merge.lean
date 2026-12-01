@@ -164,9 +164,9 @@ theorem mem_dependencyTargets_iff {bindings : Bindings} {source target : String}
   · rintro ⟨key, value, dependency, stored, sourceMember, occurs,
       targetMember, proper⟩
     refine ⟨(key, value), stored, ?_⟩
-    simp only [if_pos sourceMember]
+    simp only [ite_eq_left sourceMember]
     exact List.mem_flatMap.mpr ⟨dependency, mem_vars_iff_atomOccurs.mpr occurs,
-      by simpa only [if_neg proper] using targetMember⟩
+      by simpa only [ite_eq_right proper] using targetMember⟩
 
 theorem classDepends_source_mem {bindings : Bindings} {source target : String}
     (dependency : ClassDepends bindings source target) : source ∈ Bindings.dependencySources bindings := by

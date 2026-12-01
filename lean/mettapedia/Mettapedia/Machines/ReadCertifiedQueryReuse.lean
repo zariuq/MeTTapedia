@@ -151,7 +151,7 @@ theorem unchanged_reuses [DecidableEq Authority] [DecidableEq Query] [DecidableE
   have accepted : admissible family state query (populate family state query) = true :=
     (admissible_iff _ _ _ _).mpr ⟨rfl, rfl, family.certifies state query⟩
   unfold reuse
-  rw [if_pos accepted]
+  rw [ite_eq_left accepted]
   rfl
 
 /-! ### The authority-indexed law as the family that reads nothing
@@ -210,18 +210,18 @@ theorem reuse_ofDerivation [DecidableEq Authority] [DecidableEq Query]
   · have accepted : admissible (ofDerivation derive) authority query
         ⟨entryAuthority, entryQuery, ⟨answer, []⟩⟩ = true :=
       (admissible_iff _ _ _ _).mpr ⟨agrees.1, agrees.2, fun _ member => by cases member⟩
-    simp only [reuse, accepted, if_true,
+    simp only [reuse, accepted, ite_true,
       Mettapedia.GSLT.Core.DerivedCacheInvalidationAlgebra.AuthorityIndexed.reuseOrRecompute,
-      if_pos agrees]
+      ite_eq_left agrees]
   · have rejected : admissible (ofDerivation derive) authority query
         ⟨entryAuthority, entryQuery, ⟨answer, []⟩⟩ = false := by
       apply Bool.eq_false_iff.mpr
       intro accepted
       obtain ⟨sameAuthority, sameQuery, _⟩ := (admissible_iff _ _ _ _).mp accepted
       exact agrees ⟨sameAuthority, sameQuery⟩
-    simp only [reuse, rejected, Bool.false_eq_true, if_false,
+    simp only [reuse, rejected, Bool.false_eq_true, ite_false,
       Mettapedia.GSLT.Core.DerivedCacheInvalidationAlgebra.AuthorityIndexed.reuseOrRecompute,
-      if_neg agrees]
+      ite_eq_right agrees]
     rfl
 
 end Supported
@@ -307,7 +307,7 @@ theorem accepted_skips_query [DecidableEq Authority] [DecidableEq Query] [Decida
   have valid : Supported.admissible (programObserver family) (authority, store)
       query entry = true := accepted
   unfold reuse Supported.reuse
-  rw [if_pos valid]
+  rw [ite_eq_left valid]
 
 theorem rejected_executes_query [DecidableEq Authority] [DecidableEq Query] [DecidableEq Value]
     (family : Authority → Query → Program Key Value Answer)
@@ -491,7 +491,7 @@ theorem semantic_edit_recomputes {Code : Type*} [DecidableEq Code]
       (populate family authority query old) then
         ((populate family authority query old).value.answer, 0)
       else ((run current (family (authority.bump edit) query)).answer, 1)) = _
-  simp only [rejected, Bool.false_eq_true, if_false]
+  simp only [rejected, Bool.false_eq_true, ite_false]
 
 namespace SemanticControls
 

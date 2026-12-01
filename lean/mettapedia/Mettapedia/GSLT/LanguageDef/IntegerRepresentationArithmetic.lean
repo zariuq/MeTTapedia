@@ -37,8 +37,8 @@ inductive ExactEvaluation (operation : CoreOp) (left right : Int) : Outcome → 
 theorem coreSem_sound (operation : CoreOp) (left right : Int) :
     ExactEvaluation operation left right (coreSem operation left right) := by
   by_cases undefined : undefinedAt operation right
-  · simpa only [coreSem, if_pos undefined] using ExactEvaluation.declined (left := left) undefined
-  · simpa only [coreSem, if_neg undefined] using ExactEvaluation.value (left := left) undefined
+  · simpa only [coreSem, ite_eq_left undefined] using ExactEvaluation.declined (left := left) undefined
+  · simpa only [coreSem, ite_eq_right undefined] using ExactEvaluation.value (left := left) undefined
 
 theorem coreSem_complete (operation : CoreOp) (left right : Int) (outcome : Outcome)
     (evaluated : ExactEvaluation operation left right outcome) :

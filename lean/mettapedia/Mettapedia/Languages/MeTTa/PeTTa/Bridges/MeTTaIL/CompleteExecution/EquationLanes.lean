@@ -287,7 +287,7 @@ theorem lanes_returns (state : State) (table : List (String × TypeExpr)) (bound
       (fun job member => job_focus_within plan covers member)
     rw [show Complete.EquationJob.lanes plan bound expected source =
         (GeneralEquationJobs.jobs plan bound expected source).flatMap (jobLanes plan bound expected source) by
-      rw [Complete.EquationJob.lanes, if_pos typed]; rfl]
+      rw [Complete.EquationJob.lanes, ite_eq_left typed]; rfl]
     complete_eval [sorted, sites, jobs, lanes]
       unfolding [planValue, CompletePlanWire.planTerm, PremiseOperationsExecution.GeneralExecution.environmentTerm,
         PremiseOperationsExecution.DeclarationTyping.declarationsTerm,

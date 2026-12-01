@@ -111,8 +111,7 @@ theorem iterJoin_isProbability (α : Type u) [MeasurableSpace α] :
       let f : GiryTower α (n + 1) → Measure α := iterJoin α n
       have hf_meas : Measurable f := measurable_iterJoin α n
       haveI : IsProbabilityMeasure Pμ := hOuter
-      haveI : IsProbabilityMeasure (Measure.map f Pμ) :=
-        Measure.isProbabilityMeasure_map hf_meas.aemeasurable
+      haveI : IsProbabilityMeasure (Measure.map f Pμ) := inferInstance
       have hFiberBase_source :
           ∀ᵐ τ ∂Pμ, IsProbabilityMeasure (f τ) :=
         hFiber.mono fun τ hτ =>

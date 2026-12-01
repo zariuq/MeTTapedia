@@ -300,7 +300,7 @@ theorem owner_revokes :
   · intro exec isExec out output
     simp only [items] at isExec output
     subst isExec
-    simp only [if_true, Set.mem_singleton_iff] at output
+    simp only [ite_true, Set.mem_singleton_iff] at output
     subst output
     right
     rfl

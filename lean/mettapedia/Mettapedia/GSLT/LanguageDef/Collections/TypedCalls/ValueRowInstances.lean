@@ -359,12 +359,12 @@ def Apart (type_ : Ty String) (names : List String) : Prop :=
 theorem bind_paste_inside {type_ : Ty String} {names : List String}
     (supported : Supported type_ names) (inside outside : Asg) :
     type_.bind (paste names inside outside) = type_.bind inside :=
-  Ty.bind_congr type_ fun name occurs => if_pos (supported name occurs)
+  Ty.bind_congr type_ fun name occurs => ite_eq_left (supported name occurs)
 
 theorem bind_paste_outside {type_ : Ty String} {names : List String}
     (apart : Apart type_ names) (inside outside : Asg) :
     type_.bind (paste names inside outside) = type_.bind outside :=
-  Ty.bind_congr type_ fun name occurs => if_neg (apart name occurs)
+  Ty.bind_congr type_ fun name occurs => ite_eq_right (apart name occurs)
 
 theorem constraints_paste (names : List String) (inside outside : Asg) :
     ∀ (Fs : List (Ty String)) (chosen : List TySet),

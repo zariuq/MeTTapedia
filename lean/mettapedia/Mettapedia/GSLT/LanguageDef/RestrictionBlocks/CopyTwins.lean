@@ -46,7 +46,7 @@ theorem TwinPair.symm (pair : system.TwinPair live d e) : system.TwinPair live e
 /-- The twin `e` in place of the twin `d`. -/
 def swapTwin (d e : ι) (member : ι) : ι := if member = d then e else member
 
-theorem swapTwin_of_ne {member : ι} (different : member ≠ d) : swapTwin d e member = member := if_neg different
+theorem swapTwin_of_ne {member : ι} (different : member ≠ d) : swapTwin d e member = member := ite_eq_right different
 
 theorem TwinPair.mentions_swap (twins : system.TwinPair live d e) (member : ι) :
     system.mentions (swapTwin d e member) = system.mentions member := by

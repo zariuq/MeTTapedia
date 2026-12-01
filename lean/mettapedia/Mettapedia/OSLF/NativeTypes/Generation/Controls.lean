@@ -117,14 +117,14 @@ theorem low_structural_code_is_actually_formed :
     low.structuralFormer? [] lowConstructor lowInputs =
       some ⟨structuralOutputSort low lowConstructor, structuralCode low [] lowConstructor lowInputs⟩ := by
   unfold Generated.structuralFormer?
-  rw [if_pos]
+  rw [ite_eq_left]
   decide +kernel
 
 theorem high_structural_code_is_actually_formed :
     high.structuralFormer? [] highConstructor highInputs =
       some ⟨structuralOutputSort high highConstructor, structuralCode high [] highConstructor highInputs⟩ := by
   unfold Generated.structuralFormer?
-  rw [if_pos]
+  rw [ite_eq_left]
   decide +kernel
 
 /-- The dial changes the indices of produced codes, not only the recorded

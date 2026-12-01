@@ -195,7 +195,7 @@ theorem entailed_certified :
       Executable.final_consistent action frameLabel certified_runs,
       fun σ solved => certified_observes σ solved⟩
   unfold entailedValue
-  rw [dif_pos exists_]
+  rw [dite_eq_left exists_]
   obtain ⟨answer, read, ⟨σ, solved⟩, observed⟩ := Classical.choose_spec exists_
   have closedAnswer := readback_applyTerm (m := 0) holCanonical σ
     (Fin.elim0 : Presentation.Sub Presentation.Tower.Head 0 0) (fun i => Fin.elim0 i) answer read

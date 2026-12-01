@@ -67,10 +67,10 @@ theorem firing_reads_uniform_dot {t u : Pattern} {bs : Bindings} (principal : Pr
   apply psubst_getD_congr_on
   intro v _
   by_cases member : v ∈ pvars t ++ pvars u
-  · simp only [pcomp, quoteOn, uniformSubst, if_pos member, Option.getD_some]
+  · simp only [pcomp, quoteOn, uniformSubst, ite_eq_left member, Option.getD_some]
     show nQuote (psubst σ (.fvar v)) = nQuote (psubst σ (psubst bs.lookup (.fvar v)))
     rw [principal.general σ solved (.fvar v)]
-  · simp only [pcomp, quoteOn, uniformSubst, if_neg member]
+  · simp only [pcomp, quoteOn, uniformSubst, ite_eq_right member]
 
 /-- When the unifier binds every pattern variable the continuation reads, the
 uniform dot is the manuscript's dot. -/
@@ -169,7 +169,7 @@ theorem comm_valid_principal (label : O → Pattern) (t u channel P Q : Pattern)
     apply psubst_congr
     intro x member
     show (if x ∈ pvars t ++ pvars u then bs.lookup x else σ₀ x) = bs.lookup x
-    rw [if_pos (inside x member)]
+    rw [ite_eq_left (inside x member)]
   refine ⟨glued, ?_⟩
   intro e member
   simp only [List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at member
@@ -184,7 +184,7 @@ theorem comm_valid_principal (label : O → Pattern) (t u channel P Q : Pattern)
       intro x member
       have notPattern : x ∉ pvars t ++ pvars u := fun inPattern => apart x inPattern (inside x member)
       show (if x ∈ pvars t ++ pvars u then bs.lookup x else σ₀ x) = σ₀ x
-      rw [if_neg notPattern]
+      rw [ite_eq_right notPattern]
     rw [outside e.1 (fun x member => by
         simp only [storePVars, List.mem_flatMap, List.mem_append]; exact ⟨e, old, .inl member⟩),
       outside e.2 (fun x member => by

@@ -116,7 +116,7 @@ private theorem body_renames_reply (names : Equiv.Perm String) {first second : G
   by_cases seen : name ∈ visited
   · simp [Request.rename, body, run, seen, member, Reply.rename]
   · have lookup := graphs name
-    simp only [Request.rename, body, member, if_neg seen, lookup]
+    simp only [Request.rename, body, member, ite_eq_right seen, lookup]
     cases found : first.lookup name with
     | none => rfl
     | some slot =>

@@ -1800,7 +1800,7 @@ theorem runSource_ok_inv {files : FileMap} {policy : IncludePolicy}
                       | cons site rest =>
                           simp only [hsites] at h; exact nomatch h
                   | true =>
-                      simp only [hcomplete, if_true] at h
+                      simp only [hcomplete, ite_true] at h
                       simp at h
                       obtain ⟨rfl, rfl⟩ := h
                       exact ⟨spans, tokens, statements, rfl, hres,

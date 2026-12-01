@@ -112,7 +112,6 @@ theorem both_native_steps_keep_two_occurrences_and_their_reached_world :
         nativePendingWord b.site b.receiver (call.rename p) (word "moved-old"),otherReports⟩ := by
   have rightNames : live.map p ⊆ second.names.used := by
     rw [show live.map p = second.names.used from by cbv]
-    exact fun _ mem => mem
   have profiles : ∀ q : Equiv.Perm String, RawBindingReconciliation.ProfileRenaming q
       (base.bindingProfile {first with ambient := 1} true) (base.bindingProfile {second with ambient := 1} true) :=
     structural_renaming

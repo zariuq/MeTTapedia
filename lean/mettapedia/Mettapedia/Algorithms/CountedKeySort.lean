@@ -48,14 +48,14 @@ theorem merge_exact (key : Row → Key) (left right : List Row) :
               by_cases before : key a ≤ key b
               · have tail := ih (left.length + (b :: right).length) (by simp_all; omega)
                   left (b :: right) rfl
-                rw [merge, if_pos before, List.cons_merge_cons]
+                rw [merge, ite_eq_left before, List.cons_merge_cons]
                 simp only [decide_eq_true before, ↓reduceIte, tail.1]
                 refine ⟨trivial, ?_⟩
                 simp only [List.length_cons] at size tail
                 omega
               · have tail := ih ((a :: left).length + right.length) (by simp_all; omega)
                   (a :: left) right rfl
-                rw [merge, if_neg before, List.cons_merge_cons]
+                rw [merge, ite_eq_right before, List.cons_merge_cons]
                 simp only [decide_eq_false before, Bool.false_eq_true, ↓reduceIte, tail.1]
                 refine ⟨trivial, ?_⟩
                 simp only [List.length_cons] at size tail
@@ -115,7 +115,7 @@ theorem sort_spec (key : Row → Key) (fuel : Nat) (rows : List Row)
             (List.Perm.of_eq (List.take_append_drop _ _))
         refine ⟨⟨merged.rows, left.comparisons + right.comparisons + merged.comparisons⟩,
           ?_, permutation, ?_, ?_⟩
-        · simp only [sort, if_neg short, leftRun, rightRun]
+        · simp only [sort, ite_eq_right short, leftRun, rightRun]
           rfl
         · rw [show merged.rows = List.merge left.rows right.rows (fun a b => decide (key a ≤ key b)) from mergeFacts.1]
           have mergedSorted := List.pairwise_merge (le := fun a b => decide (key a ≤ key b))

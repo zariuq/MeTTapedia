@@ -16,7 +16,7 @@ namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologMguBridge
 
 private theorem floatKey_of_isNaN (value : Float) (isNan : value.isNaN = true) :
     PrologFloatIdentity.ofFloat value = .nan := by
-  simp only [PrologFloatIdentity.ofFloat, isNan, if_true]
+  simp only [PrologFloatIdentity.ofFloat, isNan, ite_true]
 
 
 open Mettapedia.Languages.MeTTa.PLeaTTa.Source (Atom Subst)
@@ -285,7 +285,7 @@ private theorem substLookup_some_mem_local :
         simp [Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.lookup] at lookup
         subst target
         simp
-      · simp only [Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.lookup, equal, beq_iff_eq, if_false] at lookup
+      · simp only [Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.lookup, equal, beq_iff_eq, ite_false] at lookup
         exact List.mem_cons_of_mem (key, value)
           (substLookup_some_mem_local lookup)
 

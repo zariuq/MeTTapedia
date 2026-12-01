@@ -283,7 +283,7 @@ theorem wellFormedWorld_initial (t : Term) (lineage : LineageId) :
   · subst cell
     exact Nat.zero_lt_one
   · have habsent : (initialWorld t lineage).heap.lookup cell = none := by
-      exact if_neg hEq
+      exact ite_eq_right hEq
     change ((initialWorld t lineage).heap.lookup cell).isSome = true at hPresent
     rw [habsent] at hPresent
     cases hPresent

@@ -86,12 +86,12 @@ theorem two_target_rows (first second : Interaction before) (prior : List (Term 
     rw [← Assignment.instantiate_compose]
     exact congrArg (fun change => ContextualStoredRows.Row.shared (locals := locals)
       (instantiate change (second.value occurrence))) (captured_then_created locals before.declarations _)
-  · rw [target_rows, if_pos inFirst]
+  · rw [target_rows, ite_eq_left inFirst]
     change ContextualStoredRows.Row.shared (instantiate _ (instantiate _ _)) = _
     rw [← Assignment.instantiate_compose]
     exact congrArg (fun change => ContextualStoredRows.Row.shared (locals := locals)
       (instantiate change (first.value occurrence))) (created_then_captured locals before.declarations _)
-  · rw [target_rows, if_neg inFirst, ContextualStoredRows.Row.map_compose]
+  · rw [target_rows, ite_eq_right inFirst, ContextualStoredRows.Row.map_compose]
     exact congrArg (fun change => (before.inventory.rows occurrence).map locals change)
       (twice_captured locals before.declarations)
 

@@ -53,7 +53,7 @@ theorem freeContext_eq_ofList (declarations : FreeDeclarations) :
       by_cases same : actual = name
       · simp [freeContext, FreeTypeContext.ofList, same]
       · simp only [freeContext, List.map_cons, FreeTypeContext.ofList,
-          if_neg same, if_neg (Ne.symm same), ih]
+          ite_eq_right same, ite_eq_right (Ne.symm same), ih]
 
 mutual
   theorem object_free_names (pattern : Pattern) (object : isObjectPattern pattern = true) :
@@ -111,7 +111,7 @@ theorem close_one_typed {language : LanguageDef} {bound : List TypeExpr}
   typed.closeFVarInto name (.base sort) (by simp [freeContext])
     (by
       intro actual actualType distinct present
-      simpa only [freeContext, if_neg distinct] using present)
+      simpa only [freeContext, ite_eq_right distinct] using present)
 
 /-- The base-sort interpretation reuses the full-TypeExpr closing theorem. -/
 theorem closeFree_typed {language : LanguageDef} (declarations : FreeDeclarations)

@@ -349,7 +349,7 @@ theorem toStrength_positiveEvidence_eq_one {n : Nat} (hn : n ≠ 0) :
   simp only
   have hn0 : (n : ℝ≥0∞) ≠ 0 := by exact_mod_cast hn
   have htotal : (n : ℝ≥0∞) + 0 ≠ 0 := by simpa using hn0
-  rw [if_neg htotal]
+  rw [ite_eq_right htotal]
   simpa using ENNReal.div_self hn0 (by simp : (n : ℝ≥0∞) ≠ ⊤)
 
 @[simp] theorem toStrength_evGrade_eq_one

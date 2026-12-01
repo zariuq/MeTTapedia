@@ -139,7 +139,7 @@ theorem verify_prunedCandidates_exact {V Answer : Type*} [DecidableEq V]
         (forgetSubtrees (cuts occurrence) occurrence.pat))
       by_cases retained : keep = true
       · simp only [prunedCandidates, List.filter_cons]
-        rw [if_pos retained]
+        rw [ite_eq_left retained]
         simpa only [List.flatMap_cons, prunedCandidates] using congrArg (verify occurrence ++ ·) ih
       · have empty : verify occurrence = [] := by
           apply List.eq_nil_iff_forall_not_mem.mpr
@@ -148,7 +148,7 @@ theorem verify_prunedCandidates_exact {V Answer : Type*} [DecidableEq V]
           exact retained (MatchDecisionContract.Shaped.pruned_index_retains
             queryRealized patternRealized (cuts occurrence) samples)
         simp only [prunedCandidates, List.filter_cons]
-        rw [if_neg retained]
+        rw [ite_eq_right retained]
         simpa only [List.flatMap_cons, empty, List.nil_append, prunedCandidates] using ih
 
 /-! ## Exact local cost boundary -/

@@ -361,9 +361,9 @@ theorem Reduces.instantiate (closed : theory.ClosedBodies) {first second : Nat �
   | var index =>
       intro depth
       by_cases below : index < depth
-      · simp only [Dedukti.instantiate, below, if_true]
+      · simp only [Dedukti.instantiate, below, ite_true]
         exact .refl
-      · simp only [Dedukti.instantiate, below, if_false]
+      · simp only [Dedukti.instantiate, below, ite_false]
         exact (pointwise _).liftTerm closed depth 0
   | srt sort => intro depth; exact .refl
   | con name => intro depth; exact .refl
@@ -427,9 +427,9 @@ theorem Par.instantiate (closed : theory.ClosedBodies) {first second : Nat → T
   | var index =>
       intro depth
       by_cases below : index < depth
-      · simp only [Dedukti.instantiate, below, if_true]
+      · simp only [Dedukti.instantiate, below, ite_true]
         exact .var index
-      · simp only [Dedukti.instantiate, below, if_false]
+      · simp only [Dedukti.instantiate, below, ite_false]
         exact (pointwise _).liftTerm closed depth 0
   | srt sort => intro depth; exact .srt sort
   | con name => intro depth; exact .con name

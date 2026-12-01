@@ -259,9 +259,9 @@ theorem ofNat_zero : UNat.ofNat zero = .z := rfl
 theorem succ_eq_some_iff {v w : Nat} : succ v = some w ↔ v < natLimit ∧ w = v + 1 := by
   unfold succ
   by_cases h : natLimit ≤ v
-  · rw [if_pos h]
+  · rw [ite_eq_left h]
     exact ⟨nofun, fun ⟨h', _⟩ => absurd h' (Nat.not_lt.mpr h)⟩
-  · rw [if_neg h, Option.some.injEq]
+  · rw [ite_eq_right h, Option.some.injEq]
     exact ⟨fun e => ⟨by omega, e.symm⟩, fun ⟨_, e⟩ => e.symm⟩
 
 /-- `Unary.succ` builds `nat.s` whenever it answers. -/
@@ -282,12 +282,12 @@ def cmpOfOrdering : Ordering → Cmp
 theorem cmpOfOrdering_compare (m n : Nat) :
     cmpOfOrdering (compare m n) = if m < n then .lt else if m = n then .eq else .gt := by
   by_cases h₁ : m < n
-  · rw [Nat.compare_eq_lt.mpr h₁, if_pos h₁]
+  · rw [Nat.compare_eq_lt.mpr h₁, ite_eq_left h₁]
     rfl
   · by_cases h₂ : m = n
-    · rw [Nat.compare_eq_eq.mpr h₂, if_neg h₁, if_pos h₂]
+    · rw [Nat.compare_eq_eq.mpr h₂, ite_eq_right h₁, ite_eq_left h₂]
       rfl
-    · rw [Nat.compare_eq_gt.mpr (by omega), if_neg h₁, if_neg h₂]
+    · rw [Nat.compare_eq_gt.mpr (by omega), ite_eq_right h₁, ite_eq_right h₂]
       rfl
 
 /-- `"bool.and"`. -/
@@ -302,11 +302,11 @@ theorem boolAnd_ite_iff {p q : Prop} [Decidable p] [Decidable q] {r : MBool} :
     BoolAnd (if p then .t else .f) (if q then .t else .f) r ↔ r = if p ∧ q then .t else .f := by
   by_cases hp : p
   · by_cases hq : q
-    · rw [if_pos hp, if_pos hq, if_pos (show p ∧ q from ⟨hp, hq⟩)]
+    · rw [ite_eq_left hp, ite_eq_left hq, ite_eq_left (show p ∧ q from ⟨hp, hq⟩)]
       exact ⟨fun h => by cases h; rfl, fun h => by subst h; exact .t⟩
-    · rw [if_pos hp, if_neg hq, if_neg (show ¬ (p ∧ q) from fun h => hq h.2)]
+    · rw [ite_eq_left hp, ite_eq_right hq, ite_eq_right (show ¬ (p ∧ q) from fun h => hq h.2)]
       exact ⟨fun h => by cases h; rfl, fun h => by subst h; exact .t⟩
-  · rw [if_neg hp, if_neg (show ¬ (p ∧ q) from fun h => hp h.1)]
+  · rw [ite_eq_right hp, ite_eq_right (show ¬ (p ∧ q) from fun h => hp h.1)]
     exact ⟨fun h => by cases h; rfl, fun h => by subst h; exact .f⟩
 
 /-! ## `nat.cmp` -/
@@ -358,12 +358,12 @@ theorem natCmp_functional {a b : UNat} {c c' : Cmp} (h : NatCmp a b c) (h' : Nat
 theorem natCmp_eq_iff {a b : UNat} : NatCmp a b .eq ↔ a = b := by
   rw [natCmp_iff, cmpOfOrdering_compare]
   by_cases h₁ : a.toNat < b.toNat
-  · rw [if_pos h₁]
+  · rw [ite_eq_left h₁]
     exact ⟨nofun, fun h => absurd (h ▸ h₁) (Nat.lt_irrefl _)⟩
   · by_cases h₂ : a.toNat = b.toNat
-    · rw [if_neg h₁, if_pos h₂]
+    · rw [ite_eq_right h₁, ite_eq_left h₂]
       exact ⟨fun _ => UNat.toNat_injective h₂, fun _ => rfl⟩
-    · rw [if_neg h₁, if_neg h₂]
+    · rw [ite_eq_right h₁, ite_eq_right h₂]
       exact ⟨nofun, fun h => absurd (congrArg UNat.toNat h) h₂⟩
 
 /-- `rc_nat_cmp`: `x < y ? -1 : x > y ? 1 : 0`. -/
@@ -405,18 +405,18 @@ inductive NatEq : UNat → UNat → MBool → Prop
 theorem natEq_iff {a b : UNat} {r : MBool} : NatEq a b r ↔ r = if a = b then .t else .f := by
   constructor
   · rintro (h | h | h)
-    · rw [if_pos (natCmp_eq_iff.mp h)]
-    · rw [if_neg]
+    · rw [ite_eq_left (natCmp_eq_iff.mp h)]
+    · rw [ite_eq_right]
       rintro rfl
       exact nomatch natCmp_functional h (natCmp_eq_iff.mpr rfl)
-    · rw [if_neg]
+    · rw [ite_eq_right]
       rintro rfl
       exact nomatch natCmp_functional h (natCmp_eq_iff.mpr rfl)
   · rintro rfl
     by_cases hab : a = b
-    · rw [if_pos hab]
+    · rw [ite_eq_left hab]
       exact .eq (natCmp_eq_iff.mpr hab)
-    · rw [if_neg hab]
+    · rw [ite_eq_right hab]
       obtain ⟨c, hc⟩ := natCmp_total a b
       cases c with
       | lt => exact .lt hc
@@ -428,8 +428,8 @@ theorem natEq_iff_toNat {a b : UNat} {r : MBool} :
     NatEq a b r ↔ r = if a.toNat = b.toNat then .t else .f := by
   rw [natEq_iff]
   by_cases h : a = b
-  · rw [if_pos h, if_pos (congrArg UNat.toNat h)]
-  · rw [if_neg h, if_neg (fun e => h (UNat.toNat_injective e))]
+  · rw [ite_eq_left h, ite_eq_left (congrArg UNat.toNat h)]
+  · rw [ite_eq_right h, ite_eq_right (fun e => h (UNat.toNat_injective e))]
 
 /-- **The `nat.eq` component**: comparing two immediates gives the one result of `nat.eq` on their
 numerals. -/
@@ -472,9 +472,9 @@ theorem cNatAdd_eq_some_iff {x y z : Nat} :
     cNatAdd x y = some z ↔ x + y ≤ natLimit ∧ z = x + y := by
   unfold cNatAdd
   by_cases h : x > natLimit ∨ y > natLimit - x
-  · rw [if_pos h]
+  · rw [ite_eq_left h]
     exact ⟨nofun, fun ⟨h', _⟩ => by omega⟩
-  · rw [if_neg h, Option.some.injEq]
+  · rw [ite_eq_right h, Option.some.injEq]
     exact ⟨fun e => ⟨by omega, e.symm⟩, fun ⟨_, e⟩ => e.symm⟩
 
 /-- `rc_nat_add` answers exactly when the sum is at most `natLimit`, the largest value that
@@ -636,10 +636,10 @@ theorem tpEq_heads_premises_iff {a b : Tp} :
     rw [tpTag_iff] at hi hj
     subst hi hj
     have e := natEq_iff.mp hij
-    rw [if_pos h] at e
+    rw [ite_eq_left h] at e
     exact nomatch e
   · intro h
-    exact ⟨a.tag, b.tag, tpTag_iff.mpr rfl, tpTag_iff.mpr rfl, natEq_iff.mpr (by rw [if_neg h])⟩
+    exact ⟨a.tag, b.tag, tpTag_iff.mpr rfl, tpTag_iff.mpr rfl, natEq_iff.mpr (by rw [ite_eq_right h])⟩
 
 /-- **`TP-EQ-HEADS` never fires on equal heads.** -/
 theorem tpEq_heads_excluded_same_head {a b : Tp} (h : a.tag = b.tag) {i j : UNat}
@@ -656,7 +656,7 @@ theorem tpEq_heads_excludes_sameHead {a b : Tp} (h : TpEqSameHead a b) :
 theorem tpEq_eq_ite {a b : Tp} {r : MBool} (h : TpEq a b r) : r = if a = b then .t else .f := by
   induction h with
   | heads hi hj hij =>
-    rw [if_neg]
+    rw [ite_eq_right]
     rintro rfl
     exact tpEq_heads_excluded_same_head rfl hi hj hij
   | var h => rw [natEq_iff.mp h]; simp
@@ -671,7 +671,7 @@ theorem tpEq_eq_ite {a b : Tp} {r : MBool} (h : TpEq a b r) : r = if a = b then 
 /-- On arguments with different head constructors, `TP-EQ-HEADS` derives `bool.f`. -/
 theorem tpEq_ite_of_tag_ne {a b : Tp} (h : a.tag ≠ b.tag) :
     TpEq a b (if a = b then .t else .f) := by
-  rw [if_neg (fun e => h (congrArg Tp.tag e))]
+  rw [ite_eq_right (fun e => h (congrArg Tp.tag e))]
   obtain ⟨i, j, hi, hj, hij⟩ := tpEq_heads_premises_iff.mpr h
   exact .heads hi hj hij
 
@@ -848,10 +848,10 @@ theorem tmEq_heads_premises_iff {a b : Tm} :
     rw [tmTag_iff] at hi hj
     subst hi hj
     have e := natEq_iff.mp hij
-    rw [if_pos h] at e
+    rw [ite_eq_left h] at e
     exact nomatch e
   · intro h
-    exact ⟨a.tag, b.tag, tmTag_iff.mpr rfl, tmTag_iff.mpr rfl, natEq_iff.mpr (by rw [if_neg h])⟩
+    exact ⟨a.tag, b.tag, tmTag_iff.mpr rfl, tmTag_iff.mpr rfl, natEq_iff.mpr (by rw [ite_eq_right h])⟩
 
 /-- **`TM-EQ-HEADS` never fires on equal heads.** -/
 theorem tmEq_heads_excluded_same_head {a b : Tm} (h : a.tag = b.tag) {i j : UNat}
@@ -868,7 +868,7 @@ theorem tmEq_heads_excludes_sameHead {a b : Tm} (h : TmEqSameHead a b) :
 theorem tmEq_eq_ite {a b : Tm} {r : MBool} (h : TmEq a b r) : r = if a = b then .t else .f := by
   induction h with
   | heads hi hj hij =>
-    rw [if_neg]
+    rw [ite_eq_right]
     rintro rfl
     exact tmEq_heads_excluded_same_head rfl hi hj hij
   | db h => rw [natEq_iff.mp h]; simp
@@ -903,7 +903,7 @@ theorem tmEq_eq_ite {a b : Tm} {r : MBool} (h : TmEq a b r) : r = if a = b then 
 /-- On arguments with different head constructors, `TM-EQ-HEADS` derives `bool.f`. -/
 theorem tmEq_ite_of_tag_ne {a b : Tm} (h : a.tag ≠ b.tag) :
     TmEq a b (if a = b then .t else .f) := by
-  rw [if_neg (fun e => h (congrArg Tm.tag e))]
+  rw [ite_eq_right (fun e => h (congrArg Tm.tag e))]
   obtain ⟨i, j, hi, hj, hij⟩ := tmEq_heads_premises_iff.mpr h
   exact .heads hi hj hij
 
@@ -1171,8 +1171,8 @@ theorem nameEq_binding {s : Store MgLabel} (hs : Interning s) {i j : Nat} (hi : 
     rw [← interning_eq_iff hs hi hj, hx, hy, encName_injective.eq_iff]
   rw [nameEq_iff]
   by_cases h : i = j
-  · rw [if_pos h, if_pos (e.mpr h)]
-  · rw [if_neg h, if_neg (fun h' => h (e.mp h'))]
+  · rw [ite_eq_left h, ite_eq_left (e.mpr h)]
+  · rw [ite_eq_right h, ite_eq_right (fun h' => h (e.mp h'))]
 
 /-- **The `tp.eq` component**: in an interning store, `tp.eq` on the types that two nodes in range
 read back as answers `bool.t` exactly when the nodes are the same node. -/
@@ -1184,8 +1184,8 @@ theorem tpEq_binding {s : Store MgLabel} (hs : Interning s) {i j : Nat} (hi : i 
     rw [← interning_eq_iff hs hi hj, hx, hy, encTp_injective.eq_iff]
   rw [tpEq_iff]
   by_cases h : i = j
-  · rw [if_pos h, if_pos (e.mpr h)]
-  · rw [if_neg h, if_neg (fun h' => h (e.mp h'))]
+  · rw [ite_eq_left h, ite_eq_left (e.mpr h)]
+  · rw [ite_eq_right h, ite_eq_right (fun h' => h (e.mp h'))]
 
 /-- **The `tm.eq` component**: in an interning store, `tm.eq` on the terms that two nodes in range
 read back as answers `bool.t` exactly when the nodes are the same node. -/
@@ -1197,8 +1197,8 @@ theorem tmEq_binding {s : Store MgLabel} (hs : Interning s) {i j : Nat} (hi : i 
     rw [← interning_eq_iff hs hi hj, hx, hy, encTm_injective.eq_iff]
   rw [tmEq_iff]
   by_cases h : i = j
-  · rw [if_pos h, if_pos (e.mpr h)]
-  · rw [if_neg h, if_neg (fun h' => h (e.mp h'))]
+  · rw [ite_eq_left h, ite_eq_left (e.mpr h)]
+  · rw [ite_eq_right h, ite_eq_right (fun h' => h (e.mp h'))]
 
 /-! ### Interning values bottom-up -/
 

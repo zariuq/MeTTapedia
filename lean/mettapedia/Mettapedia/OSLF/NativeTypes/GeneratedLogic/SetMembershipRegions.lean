@@ -991,13 +991,13 @@ theorem decideOn_iff_regional (region : Region) : ∀ {n : ℕ} (formula : Formu
     change _ ↔ extensional.AtLeast count fun other =>
       (memberLabel label ∧ other ∈ zfOf term) ∧ extensional.sat sets inner other
     by_cases labelled : memberLabel label
-    · rw [decideOn, if_pos labelled, countDecide_iff (extensional.sat sets inner) count (membersOf term)
+    · rw [decideOn, ite_eq_left labelled, countDecide_iff (extensional.sat sets inner) count (membersOf term)
         (hf_members holds) (fun value member => decideOn_iff_regional region inner modalInner partsInner agree value
           (hf_members holds value member) (region.closed _ inside _ ((mem_zfOf_iff holds).mpr ⟨value, member, rfl⟩))),
         ← zfOf_eq_zfOfList holds, countIn_iff_atLeast]
       exact ⟨fun many => many.mono fun _ found => ⟨⟨labelled, found.1⟩, found.2⟩,
         fun many => many.mono fun _ found => ⟨found.1.2, found.2⟩⟩
-    · rw [decideOn, if_neg labelled, decide_eq_true_eq, atLeast_unlabelled labelled]
+    · rw [decideOn, ite_eq_right labelled, decide_eq_true_eq, atLeast_unlabelled labelled]
   | _, .allButFewer count .forward label inner, modal, parts, env, sets, agree, term, holds, inside => by
     have modalInner : inner.regional = true := by
       simp only [Formula.regional, Bool.and_eq_true] at modal
@@ -1008,7 +1008,7 @@ theorem decideOn_iff_regional (region : Region) : ∀ {n : ℕ} (formula : Formu
     change _ ↔ ¬ extensional.AtLeast count fun other =>
       (memberLabel label ∧ other ∈ zfOf term) ∧ ¬ extensional.sat sets inner other
     by_cases labelled : memberLabel label
-    · rw [decideOn, if_pos labelled, Bool.not_eq_true', Bool.eq_false_iff, Ne,
+    · rw [decideOn, ite_eq_left labelled, Bool.not_eq_true', Bool.eq_false_iff, Ne,
         countDecide_iff (fun z => ¬ extensional.sat sets inner z) count (membersOf term) (hf_members holds)
           (fun value member => by
             rw [Bool.not_eq_true', Bool.eq_false_iff, Ne, decideOn_iff_regional region inner modalInner partsInner agree value
@@ -1016,7 +1016,7 @@ theorem decideOn_iff_regional (region : Region) : ∀ {n : ℕ} (formula : Formu
         ← zfOf_eq_zfOfList holds, countIn_iff_atLeast]
       exact not_congr ⟨fun many => many.mono fun _ found => ⟨⟨labelled, found.1⟩, found.2⟩,
         fun many => many.mono fun _ found => ⟨found.1.2, found.2⟩⟩
-    · rw [decideOn, if_neg labelled, Bool.not_eq_true', Bool.eq_false_iff, Ne, decide_eq_true_eq,
+    · rw [decideOn, ite_eq_right labelled, Bool.not_eq_true', Bool.eq_false_iff, Ne, decide_eq_true_eq,
         atLeast_unlabelled labelled]
   | _, .split kind left right, modal, parts, env, sets, agree, term, holds, inside => by
     simp only [Formula.regional, Bool.and_eq_true] at modal

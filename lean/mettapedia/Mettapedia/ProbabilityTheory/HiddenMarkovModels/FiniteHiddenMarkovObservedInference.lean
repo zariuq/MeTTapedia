@@ -175,7 +175,7 @@ theorem backwardMessage_eq_sum_wordProbAux_observationWeight
                   refine Finset.sum_congr rfl ?_
                   intro xs hxs
                   simp [Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiHard.wordProbAux,
-                    mul_assoc, mul_left_comm, mul_comm]
+                    mul_assoc, mul_left_comm]
 
 /-- The observed-word law decomposes through the initial latent state and the
 backward continuation message. -/
@@ -268,7 +268,7 @@ theorem observedWordProb_cons_eq_sum_init_mul_emission_mul_backward
               refine Finset.sum_congr rfl ?_
               intro xs hxs
               simp [Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiHard.wordProb, Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiHard.wordProbNN,
-                mul_assoc, mul_left_comm, mul_comm]
+                mul_assoc, mul_left_comm]
 
 /-! ## Forward terminal-state masses -/
 
@@ -578,7 +578,7 @@ theorem filteringPosteriorEvidence_toStrength_eq_filteringPosteriorMass
     simpa [add_comm] using
       (tsub_add_cancel_of_le hq : 1 - filteringPosteriorMass θ ys q + filteringPosteriorMass θ ys q = 1)
   unfold BinaryEvidence.toStrength
-  rw [if_neg]
+  rw [ite_eq_right]
   · rw [htotal]
     simp [filteringPosteriorEvidence]
   · simp [htotal]
@@ -739,7 +739,7 @@ theorem smoothingMass_sum_shift_append_singleton
         forwardMessage θ ys u * backwardMessage θ u (y :: zs) := by
           refine Finset.sum_congr rfl ?_
           intro u hu
-          simp [backwardMessage_cons, mul_left_comm, mul_comm]
+          simp [backwardMessage_cons]
     _ =
       ∑ u : Fin latent, smoothingMass θ ys (y :: zs) u := by
         refine Finset.sum_congr rfl ?_
@@ -853,20 +853,12 @@ theorem hiddenLabelSwap_observedWordProb_singleton :
           ℝ≥0) : ℝ≥0∞))
   rw [ENNReal.coe_inj]
   simp [initProb, emissionProb, hiddenLabelSwapHMM₀, hiddenLabelSwapHMM₁, diracPM]
-  have h00 : (0 : Fin 2) ∈ Set.singleton (0 : Fin 2) := by
-    change Set.singleton (0 : Fin 2) 0
-    rfl
-  have h10 : (1 : Fin 2) ∉ Set.singleton (0 : Fin 2) := by
-    change ¬ Set.singleton (0 : Fin 2) 1
-    intro h
-    cases h
-  have h01 : (0 : Fin 2) ∉ Set.singleton (1 : Fin 2) := by
-    change ¬ Set.singleton (1 : Fin 2) 0
-    intro h
-    cases h
-  have h11 : (1 : Fin 2) ∈ Set.singleton (1 : Fin 2) := by
-    change Set.singleton (1 : Fin 2) 1
-    rfl
+  have h00 : (0 : Fin 2) ∈ Set.singleton (0 : Fin 2) := Set.mem_singleton _
+  have h10 : (1 : Fin 2) ∉ Set.singleton (0 : Fin 2) :=
+    fun h => (by decide : (1 : Fin 2) ≠ 0) (Set.mem_singleton_iff.mp h)
+  have h01 : (0 : Fin 2) ∉ Set.singleton (1 : Fin 2) :=
+    fun h => (by decide : (0 : Fin 2) ≠ 1) (Set.mem_singleton_iff.mp h)
+  have h11 : (1 : Fin 2) ∈ Set.singleton (1 : Fin 2) := Set.mem_singleton _
   simp [h00, h10, h01, h11]
 
 /-- Positive example: under the first model, seeing a `0` places all
@@ -878,9 +870,7 @@ theorem hiddenLabelSwap_forwardMessage_state0_model0 :
       ℝ≥0) : ℝ≥0∞) = 1)
   rw [ENNReal.coe_eq_one]
   simp [initProb, emissionProb, hiddenLabelSwapHMM₀, diracPM]
-  have h00 : (0 : Fin 2) ∈ Set.singleton (0 : Fin 2) := by
-    change Set.singleton (0 : Fin 2) 0
-    rfl
+  have h00 : (0 : Fin 2) ∈ Set.singleton (0 : Fin 2) := Set.mem_singleton _
   simp [h00]
 
 /-- Under the first model, the same singleton observation puts zero
@@ -892,10 +882,8 @@ theorem hiddenLabelSwap_forwardMessage_state1_model0 :
       ℝ≥0) : ℝ≥0∞) = 0)
   rw [ENNReal.coe_eq_zero]
   simp [initProb, emissionProb, hiddenLabelSwapHMM₀, diracPM]
-  have h10 : (1 : Fin 2) ∉ Set.singleton (0 : Fin 2) := by
-    change ¬ Set.singleton (0 : Fin 2) 1
-    intro h
-    cases h
+  have h10 : (1 : Fin 2) ∉ Set.singleton (0 : Fin 2) :=
+    fun h => (by decide : (1 : Fin 2) ≠ 0) (Set.mem_singleton_iff.mp h)
   simp [h10]
 
 /-- Under the first model, the observed singleton `[0]` has probability `1`. -/
@@ -921,10 +909,8 @@ theorem hiddenLabelSwap_forwardMessage_state0_model1 :
       ℝ≥0) : ℝ≥0∞) = 0)
   rw [ENNReal.coe_eq_zero]
   simp [initProb, emissionProb, hiddenLabelSwapHMM₁, diracPM]
-  have h10 : (1 : Fin 2) ∉ Set.singleton (0 : Fin 2) := by
-    change ¬ Set.singleton (0 : Fin 2) 1
-    intro h
-    cases h
+  have h10 : (1 : Fin 2) ∉ Set.singleton (0 : Fin 2) :=
+    fun h => (by decide : (1 : Fin 2) ≠ 0) (Set.mem_singleton_iff.mp h)
   simp [h10]
 
 /-- Under the first model, the normalized observed-only filtering posterior

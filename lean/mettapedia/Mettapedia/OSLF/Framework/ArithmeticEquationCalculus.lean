@@ -266,7 +266,7 @@ theorem arithmeticRules_sound :
       refine (feval_congr ?_).mpr (hΓ B hB)
       intro n hn
       simp only [upd]
-      rw [if_neg]
+      rw [ite_eq_right]
       intro he
       exact hx (he ▸ hn)
     have P : ∀ k, aeval (upd v x k) t = aeval (upd v x k) s := by

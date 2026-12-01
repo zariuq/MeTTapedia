@@ -157,7 +157,7 @@ theorem run_accepted (Γ : Decls) (grounded : String → Bool)
         | .inl r => owedCheck Γ grounded (o.or q) {r}
         | .inr (g, ws) => run Γ grounded rows steps n (o.or q) g ws) := by
   rw [run, accepted]
-  exact if_pos compatible
+  exact ite_eq_left compatible
 
 /-- Exact observation at every fuel, with no global common range and no
 restriction that calls to untyped heads occur only in tail positions. -/
@@ -212,12 +212,12 @@ theorem string_return (grounded : String → Bool) (s : String) :
 
 theorem number_rejects_string (grounded : String → Bool) (s : String) :
     owedCheck decls grounded (some (.sym "Number")) {str s} = 0 := by
-  simpa only [owedCheck, str, if_neg (by decide : ("Number" : String) ≠ "String")] using
+  simpa only [owedCheck, str, ite_eq_right (by decide : ("Number" : String) ≠ "String")] using
     rangeCheck_value grounded (g := .string s) (c := "String") (c' := "Number") rfl (by decide)
 
 theorem string_rejects_number (grounded : String → Bool) (n : Int) :
     owedCheck decls grounded (some (.sym "String")) {num n} = 0 := by
-  simpa only [owedCheck, num, if_neg (by decide : ("String" : String) ≠ "Number")] using
+  simpa only [owedCheck, num, ite_eq_right (by decide : ("String" : String) ≠ "Number")] using
     rangeCheck_value grounded (g := .int n) (c := "Number") (c' := "String") rfl (by decide)
 
 /-- The caller and its tail callee owe Number. The untyped non-tail helper

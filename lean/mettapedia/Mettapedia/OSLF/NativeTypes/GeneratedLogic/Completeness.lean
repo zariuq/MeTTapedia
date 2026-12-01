@@ -163,7 +163,7 @@ theorem closedRegion_of_still (bounded : Closure relEnv language fuel term closu
   · by_cases isState : isStateBool state = true
     · refine Or.inr ⟨bounded.listed state (grow_subset bounded rounds state member) isState, fun entry entryMember => ?_⟩
       exact inside entry.2 (List.mem_flatMap.mpr ⟨state, member,
-        List.mem_append_left _ (by rw [if_pos isState]; exact List.mem_map.mpr ⟨entry, entryMember, rfl⟩)⟩)
+        List.mem_append_left _ (by rw [ite_eq_left isState]; exact List.mem_map.mpr ⟨entry, entryMember, rfl⟩)⟩)
     · exact Or.inl (by simpa using isState)
   · exact inside part (List.mem_flatMap.mpr ⟨state, member, List.mem_append_right _ partMember⟩)
 
@@ -187,7 +187,7 @@ theorem decideFrom_complete (free : language.isEquationFree = true) (bounded : C
       some ((exploration relEnv language fuel (grow relEnv language fuel term rounds)).check formula
         ⟨0, grow_length_pos relEnv language fuel term rounds⟩) := by
     unfold decideFrom
-    rw [if_pos closed]
+    rw [ite_eq_left closed]
   exact ⟨_, decided, decideFrom_sound free forward decided⟩
 
 variable {signature : Mettapedia.OSLF.Framework.FiniteModels.Signature}

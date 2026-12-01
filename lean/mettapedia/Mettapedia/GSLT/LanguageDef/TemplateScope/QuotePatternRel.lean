@@ -49,7 +49,7 @@ omit [DecidableEq X] in
 theorem codeMapHoles_owned {env : REnv X} {envI : IEnv X} {o : Owner} {y : X}
     (h : codeBound o = true ∨ o = codeFreeParam) :
     codeMapHoles env envI (.src (o, y)) = .src (.code y o) := by
-  simp only [codeMapHoles, if_pos h]
+  simp only [codeMapHoles, ite_eq_left h]
 
 omit [DecidableEq X] in
 theorem codeMapHoles_hole {env : REnv X} {envI : IEnv X} {y : X}
@@ -59,7 +59,7 @@ theorem codeMapHoles_hole {env : REnv X} {envI : IEnv X} {y : X}
     rintro (h | h)
     · exact Bool.false_ne_true (hB.symm.trans h)
     · exact hF h
-  simp only [codeMapHoles, if_neg hnot, if_true]
+  simp only [codeMapHoles, ite_eq_right hnot, ite_true]
 
 omit [DecidableEq X] in
 theorem codeMapHoles_ne_owned {env : REnv X} {envI : IEnv X} {x a : Nm (Slot X)}
@@ -90,12 +90,12 @@ theorem codeMapHoles_ne_owned {env : REnv X} {envI : IEnv X} {x a : Nm (Slot X)}
             exact ha (by rw [hy, ho])
           · by_cases he : oa = env ya
             · rw [hxmap]
-              simp only [codeMapHoles, if_neg hao, if_pos he]
+              simp only [codeMapHoles, ite_eq_right hao, ite_eq_left he]
               intro h
               injection h with h
               cases h
             · rw [hxmap]
-              simp only [codeMapHoles, if_neg hao, if_neg he]
+              simp only [codeMapHoles, ite_eq_right hao, ite_eq_right he]
               intro h
               injection h with h
               injection h with hy ho
@@ -202,10 +202,10 @@ private theorem codeLookup_bound :
   | (y, o) :: env, hb, z, o', h => by
       simp only [codeLookup] at h
       by_cases hy : y = z
-      · rw [if_pos hy] at h
+      · rw [ite_eq_left hy] at h
         cases h
         exact hb (y, o) List.mem_cons_self
-      · rw [if_neg hy] at h
+      · rw [ite_eq_right hy] at h
         exact codeLookup_bound env (fun p hp => hb p (List.mem_cons_of_mem _ hp)) z o' h
 
 omit [DecidableEq X] in

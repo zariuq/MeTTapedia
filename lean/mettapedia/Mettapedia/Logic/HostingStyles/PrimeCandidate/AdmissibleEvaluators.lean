@@ -258,7 +258,7 @@ theorem spellingEvaluator_not_respectsStatics :
     simp [applyBindings, drops_spelledAtom]
   rw [place] at otherAnswers
   obtain ⟨next, member, rfl⟩ := List.mem_map.mp otherAnswers
-  simp only [fanEnumeration, if_true] at member
+  simp only [fanEnumeration, ite_true] at member
   have zero : next = (0 : Nat) := List.mem_singleton.mp member
   cases otherRelated with
   | cons pair _ =>
@@ -498,7 +498,7 @@ theorem exists_contractions_reflected (redexClass : Pattern) :
         have spec := nameEq.trans (Classical.choose_spec quotation)
         simpa [quoted] using spec.symm
       refine List.mem_cons_of_mem _ ?_
-      rw [dif_pos quotation, chosen]
+      rw [dite_eq_left quotation, chosen]
       exact List.mem_singleton.mpr rfl
   · refine ⟨[], fun inClass matched => ?_⟩
     obtain ⟨spaceValue, subjectValue, rfl, -⟩ := reflectedDemand_shape matched
@@ -581,7 +581,7 @@ theorem finite_reducts_of_respectsStatics {lang : LanguageDef} (only : QuoteDrop
   have inList := covered (only.contract_eq before).symm fired
   have known : ∃ candidate : Contexts.Term lang interface,
       contract candidate.1 = contract contractum.1 := ⟨contractum, rfl⟩
-  refine ⟨Classical.choose known, List.mem_filterMap.mpr ⟨_, inList, dif_pos known⟩, ?_⟩
+  refine ⟨Classical.choose known, List.mem_filterMap.mpr ⟨_, inList, dite_eq_left known⟩, ?_⟩
   exact (only.termSetoid_iff sorted).mpr
     ((only.contract_eq after).symm.trans (Classical.choose_spec known).symm)
 
@@ -657,7 +657,7 @@ theorem finitelyBranching_of_hostedBy {source : GSLT.{0}} {candidate : ContextTh
   have known : ∃ origin : source.Term,
       (candidate.equations (map.interface PUnit.unit)).r (map.term origin) reduct :=
     ⟨next, related⟩
-  refine ⟨Classical.choose known, List.mem_filterMap.mpr ⟨reduct, member, dif_pos known⟩, ?_⟩
+  refine ⟨Classical.choose known, List.mem_filterMap.mpr ⟨reduct, member, dite_eq_left known⟩, ?_⟩
   exact reflectsEquations (origin := PUnit.unit)
     ((candidate.equations _).iseqv.trans related
       ((candidate.equations _).iseqv.symm (Classical.choose_spec known)))

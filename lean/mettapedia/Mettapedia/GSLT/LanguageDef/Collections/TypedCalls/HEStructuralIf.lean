@@ -63,7 +63,7 @@ theorem matchTypes_ground_var {expected : Atom} (ground : atomVariables expected
   have notU : expected ≠ .symbol "%Undefined%" := notUndefined
   have notA : expected ≠ .symbol "Atom" := notAtom
   unfold matchTypes
-  rw [if_neg (by simp [Atom.undefinedType, Atom.atomType, notU, notA]),
+  rw [ite_eq_right (by simp [Atom.undefinedType, Atom.atomType, notU, notA]),
     matchAtoms_ground_var ground, List.flatMap_singleton]
   exact mergeBindings_single_assign_fresh unbound noEqualities fuel
 
@@ -167,7 +167,7 @@ theorem if_call_closed {space : Space} {dispatch : GroundedDispatch} {name : Str
     intro live
     have general := interpretFunction_general headEval (isEmptyOrError_symbol (by decide))
       (getFunctionArgTypes_arrowType _ _) arguments live
-    simp only [argumentsSucceeded_packet, argumentValues_packet, Bool.true_eq_false, if_false] at general
+    simp only [argumentsSucceeded_packet, argumentValues_packet, Bool.true_eq_false, ite_false] at general
     exact general
   have returnType : callReturnType (.var name) = .var name := by
     simp [callReturnType, Atom.expressionType]

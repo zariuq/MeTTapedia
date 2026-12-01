@@ -1371,10 +1371,10 @@ theorem deliver_sound (memory : State model.characters) (arrays : ArrayPointers.
                   by_cases kind : pointerValue delivered = true
                   · cases set : setPointerIn name delivered scopes with
                     | some updated =>
-                        simp only [deliver, found, kind, set, if_true]
+                        simp only [deliver, found, kind, set, ite_true]
                         exact .pointer name old delivered updated resolved kind set
                     | none =>
-                        simp only [deliver, found, kind, set, if_true]
+                        simp only [deliver, found, kind, set, ite_true]
                         exact .pointerMissing name old delivered resolved kind set
                   · have unkind : pointerValue delivered = false := by simpa using kind
                     simp only [deliver, found, unkind]
@@ -1454,16 +1454,16 @@ theorem advance_sound_execute (choice : Choice) (c : Executable model) (top : Ac
           by_cases kind : pointerValue delivered = true
           · cases set : setPointerIn name delivered scopes with
             | some updated =>
-                simp only [advance, result, kind, set, if_true, Configuration.continueWith,
+                simp only [advance, result, kind, set, ite_true, Configuration.continueWith,
                   Option.some.injEq] at stepped
                 subst stepped
                 exact .setPointer _ _ _ name value delivered updated runningR stackR rfl evaluated kind set
             | none =>
-                simp only [advance, result, kind, set, if_true, Configuration.fail, Option.some.injEq] at stepped
+                simp only [advance, result, kind, set, ite_true, Configuration.fail, Option.some.injEq] at stepped
                 subst stepped
                 exact .setPointerMissing _ _ _ name value delivered runningR stackR rfl evaluated kind set
           · have unkind : pointerValue delivered = false := by simpa using kind
-            simp only [advance, result, unkind, Bool.false_eq_true, if_false, Configuration.fail,
+            simp only [advance, result, unkind, Bool.false_eq_true, ite_false, Configuration.fail,
               Option.some.injEq] at stepped
             subst stepped
             exact .setPointerKind _ _ _ name value delivered runningR stackR rfl evaluated unkind
@@ -1579,12 +1579,12 @@ theorem advance_sound_execute (choice : Choice) (c : Executable model) (top : Ac
               by_cases valid : target.pointer.index = 0 ∧ target.pointer.object ∈ c.heap
               · cases retired : AutomaticObjectScopes.retireStorage c.memory.storage target.pointer.object with
                 | some storage =>
-                    simp only [advance, result, valid, retired, and_self, if_true, Option.some.injEq] at stepped
+                    simp only [advance, result, valid, retired, and_self, ite_true, Option.some.injEq] at stepped
                     subst stepped
                     exact .release _ _ _ pointer target _ runningR stackR rfl evaluated valid.1 valid.2
                       (AutomaticObjectScopes.retireStorage_sound _ _ _ retired)
                 | none =>
-                    simp only [advance, result, valid, retired, and_self, if_true, Configuration.fail,
+                    simp only [advance, result, valid, retired, and_self, ite_true, Configuration.fail,
                       Option.some.injEq] at stepped
                     subst stepped
                     refine .releaseRefused _ _ _ pointer target runningR stackR rfl evaluated valid.1 valid.2 ?_
@@ -1592,7 +1592,7 @@ theorem advance_sound_execute (choice : Choice) (c : Executable model) (top : Ac
                     obtain ⟨saved, computed, _⟩ := AutomaticObjectScopes.retireStorage_complete _ _ _ retirement
                     rw [computed] at retired
                     cases retired
-              · simp only [advance, result, valid, if_false, Configuration.fail, Option.some.injEq] at stepped
+              · simp only [advance, result, valid, ite_false, Configuration.fail, Option.some.injEq] at stepped
                 subst stepped
                 exact .releaseInvalid _ _ _ pointer target runningR stackR rfl evaluated valid
   | sequence first second =>
@@ -1640,12 +1640,12 @@ theorem advance_sound_execute (choice : Choice) (c : Executable model) (top : Ac
           | integer test =>
               cases holds : IntegerScalar.truth test with
               | true =>
-                  simp only [advance, result, holds, if_true, Configuration.continueWith,
+                  simp only [advance, result, holds, ite_true, Configuration.continueWith,
                     Option.some.injEq] at stepped
                   subst stepped
                   exact .whileTrue _ _ _ condition body test runningR stackR rfl evaluated holds
               | false =>
-                  simp only [advance, result, holds, Bool.false_eq_true, if_false, Configuration.continueWith,
+                  simp only [advance, result, holds, Bool.false_eq_true, ite_false, Configuration.continueWith,
                     Option.some.injEq] at stepped
                   subst stepped
                   exact .whileFalse _ _ _ condition body test runningR stackR rfl evaluated holds
@@ -1710,13 +1710,13 @@ theorem advance_sound (choice : Choice) (c : Executable model) (top : Activation
               · cases declaration with
                 | object object initializer =>
                     simp only [Declaration.name] at redeclared
-                    simp only [advance, redeclared, if_true, Configuration.fail, Option.some.injEq] at stepped
+                    simp only [advance, redeclared, ite_true, Configuration.fail, Option.some.injEq] at stepped
                     subst stepped
                     exact .declaringRedeclared _ _ _ (.object object initializer) rest body head tail object.name
                       runningR stackR rfl rfl rfl redeclared
                 | pointer name initializer =>
                     simp only [Declaration.name] at redeclared
-                    simp only [advance, redeclared, if_true, Configuration.fail, Option.some.injEq] at stepped
+                    simp only [advance, redeclared, ite_true, Configuration.fail, Option.some.injEq] at stepped
                     subst stepped
                     exact .declaringRedeclared _ _ _ (.pointer name initializer) rest body head tail name
                       runningR stackR rfl rfl rfl redeclared
@@ -1727,7 +1727,7 @@ theorem advance_sound (choice : Choice) (c : Executable model) (top : Activation
                     cases declared : declareObject model c.memory c.arrays (head :: tail) object
                         (abi object.integer) choice.identity with
                     | none =>
-                        simp only [advance, fresh, declared, Bool.false_eq_true, if_false] at stepped
+                        simp only [advance, fresh, declared, Bool.false_eq_true, ite_false] at stepped
                         cases stepped
                     | some triple =>
                         obtain ⟨saved, nextArrays, nextScopes⟩ := triple
@@ -1735,7 +1735,7 @@ theorem advance_sound (choice : Choice) (c : Executable model) (top : Activation
                           (abi object.integer) choice.identity saved nextArrays nextScopes declared
                         cases initializer with
                         | none =>
-                            simp only [advance, fresh, declared, Bool.false_eq_true, if_false,
+                            simp only [advance, fresh, declared, Bool.false_eq_true, ite_false,
                               Option.some.injEq] at stepped
                             subst stepped
                             exact .declaringObject _ _ _ object rest body head tail choice.identity _ nextArrays
@@ -1743,7 +1743,7 @@ theorem advance_sound (choice : Choice) (c : Executable model) (top : Activation
                         | some value =>
                             cases shape : object.shape with
                             | array count positive =>
-                                simp only [advance, fresh, declared, shape, Bool.false_eq_true, if_false,
+                                simp only [advance, fresh, declared, shape, Bool.false_eq_true, ite_false,
                                   Configuration.fail, Option.some.injEq] at stepped
                                 subst stepped
                                 exact .declaringArrayInitializer _ _ _ object value rest body head tail choice.identity
@@ -1752,7 +1752,7 @@ theorem advance_sound (choice : Choice) (c : Executable model) (top : Activation
                                 have evaluated := evaluate_sound model policy saved nextArrays nextScopes value
                                 cases result : evaluate model policy saved nextArrays nextScopes value with
                                 | fault reason =>
-                                    simp only [advance, fresh, declared, shape, result, Bool.false_eq_true, if_false,
+                                    simp only [advance, fresh, declared, shape, result, Bool.false_eq_true, ite_false,
                                       Configuration.fail, Option.some.injEq] at stepped
                                     subst stepped
                                     rw [result] at evaluated
@@ -1769,7 +1769,7 @@ theorem advance_sound (choice : Choice) (c : Executable model) (top : Activation
                                             ⟨object.integer, ⟨choice.identity, 0⟩⟩ initial with
                                         | done storedMemory =>
                                             simp only [advance, fresh, declared, shape, result, stored,
-                                              Bool.false_eq_true, if_false, Option.some.injEq] at stepped
+                                              Bool.false_eq_true, ite_false, Option.some.injEq] at stepped
                                             subst stepped
                                             rw [stored] at storing
                                             exact .declaringInitialized _ _ _ object value rest body head tail
@@ -1777,7 +1777,7 @@ theorem advance_sound (choice : Choice) (c : Executable model) (top : Activation
                                               fresh declaration shape evaluated storing
                                         | fault reason =>
                                             simp only [advance, fresh, declared, shape, result, stored,
-                                              Bool.false_eq_true, if_false, Configuration.fail,
+                                              Bool.false_eq_true, ite_false, Configuration.fail,
                                               Option.some.injEq] at stepped
                                             subst stepped
                                             rw [stored] at storing
@@ -1786,14 +1786,14 @@ theorem advance_sound (choice : Choice) (c : Executable model) (top : Activation
                                               stackR rfl rfl fresh declaration shape evaluated storing
                                     | address pointer =>
                                         simp only [advance, fresh, declared, shape, result, Bool.false_eq_true,
-                                          if_false, Configuration.fail, Option.some.injEq] at stepped
+                                          ite_false, Configuration.fail, Option.some.injEq] at stepped
                                         subst stepped
                                         exact .declaringInitializerKind _ _ _ object value rest body head tail
                                           choice.identity _ nextArrays nextScopes _ runningR stackR rfl rfl fresh
                                           declaration shape evaluated rfl
                                     | null =>
                                         simp only [advance, fresh, declared, shape, result, Bool.false_eq_true,
-                                          if_false, Configuration.fail, Option.some.injEq] at stepped
+                                          ite_false, Configuration.fail, Option.some.injEq] at stepped
                                         subst stepped
                                         exact .declaringInitializerKind _ _ _ object value rest body head tail
                                           choice.identity _ nextArrays nextScopes _ runningR stackR rfl rfl fresh
@@ -1802,7 +1802,7 @@ theorem advance_sound (choice : Choice) (c : Executable model) (top : Activation
                     simp only [Declaration.name] at fresh
                     cases initializer with
                     | none =>
-                        simp only [advance, fresh, Bool.false_eq_true, if_false, Configuration.continueWith,
+                        simp only [advance, fresh, Bool.false_eq_true, ite_false, Configuration.continueWith,
                           Option.some.injEq] at stepped
                         subst stepped
                         exact .declaringPointer _ _ _ name rest body head tail runningR stackR rfl rfl fresh
@@ -1812,7 +1812,7 @@ theorem advance_sound (choice : Choice) (c : Executable model) (top : Activation
                         cases result : evaluate model policy c.memory c.arrays (head.bindPointer name none :: tail)
                             value with
                         | fault reason =>
-                            simp only [advance, fresh, result, Bool.false_eq_true, if_false, Configuration.fail,
+                            simp only [advance, fresh, result, Bool.false_eq_true, ite_false, Configuration.fail,
                               Option.some.injEq] at stepped
                             subst stepped
                             rw [result] at evaluated
@@ -1821,13 +1821,13 @@ theorem advance_sound (choice : Choice) (c : Executable model) (top : Activation
                         | value delivered =>
                             rw [result] at evaluated
                             by_cases kind : pointerValue delivered = true
-                            · simp only [advance, fresh, result, kind, Bool.false_eq_true, if_false, if_true,
+                            · simp only [advance, fresh, result, kind, Bool.false_eq_true, ite_false, ite_true,
                                 Configuration.continueWith, Option.some.injEq] at stepped
                               subst stepped
                               exact .declaringPointerInitialized _ _ _ name value rest body head tail delivered
                                 runningR stackR rfl rfl fresh evaluated kind
                             · have unkind : pointerValue delivered = false := by simpa using kind
-                              simp only [advance, fresh, result, unkind, Bool.false_eq_true, if_false,
+                              simp only [advance, fresh, result, unkind, Bool.false_eq_true, ite_false,
                                 Configuration.fail, Option.some.injEq] at stepped
                               subst stepped
                               exact .declaringPointerKind _ _ _ name value rest body head tail delivered
@@ -1848,7 +1848,7 @@ theorem advance_sound (choice : Choice) (c : Executable model) (top : Activation
                   | nil => simp [advance] at stepped
                   | cons head tail =>
                       by_cases redeclared : head.declares name = true
-                      · simp only [advance, redeclared, if_true, Configuration.fail, Option.some.injEq] at stepped
+                      · simp only [advance, redeclared, ite_true, Configuration.fail, Option.some.injEq] at stepped
                         subst stepped
                         exact .bindingRedeclared _ _ _ (.integer name type) (.integer scalar) rest body head tail name
                           runningR stackR rfl rfl rfl rfl redeclared
@@ -1856,7 +1856,7 @@ theorem advance_sound (choice : Choice) (c : Executable model) (top : Activation
                         cases declared : declareObject model c.memory c.arrays (head :: tail)
                             (scalarDeclaration name type) (abi type) choice.identity with
                         | none =>
-                            simp only [advance, fresh, declared, Bool.false_eq_true, if_false] at stepped
+                            simp only [advance, fresh, declared, Bool.false_eq_true, ite_false] at stepped
                             cases stepped
                         | some triple =>
                             obtain ⟨saved, nextArrays, nextScopes⟩ := triple
@@ -1868,14 +1868,14 @@ theorem advance_sound (choice : Choice) (c : Executable model) (top : Activation
                             cases stored : storeElement model policy saved nextArrays
                                 ⟨type, ⟨choice.identity, 0⟩⟩ scalar with
                             | done storedMemory =>
-                                simp only [advance, fresh, declared, stored, Bool.false_eq_true, if_false,
+                                simp only [advance, fresh, declared, stored, Bool.false_eq_true, ite_false,
                                   Option.some.injEq] at stepped
                                 subst stepped
                                 rw [stored] at storing
                                 exact .bindingInteger _ _ _ name type scalar rest body head tail choice.identity _
                                   nextArrays nextScopes _ runningR stackR rfl rfl fresh declaration storing
                             | fault reason =>
-                                simp only [advance, fresh, declared, stored, Bool.false_eq_true, if_false,
+                                simp only [advance, fresh, declared, stored, Bool.false_eq_true, ite_false,
                                   Configuration.fail, Option.some.injEq] at stepped
                                 subst stepped
                                 rw [stored] at storing
@@ -1894,12 +1894,12 @@ theorem advance_sound (choice : Choice) (c : Executable model) (top : Activation
               | nil => simp [advance] at stepped
               | cons head tail =>
                   by_cases redeclared : head.declares name = true
-                  · simp only [advance, redeclared, if_true, Configuration.fail, Option.some.injEq] at stepped
+                  · simp only [advance, redeclared, ite_true, Configuration.fail, Option.some.injEq] at stepped
                     subst stepped
                     exact .bindingRedeclared _ _ _ (.pointer name) delivered rest body head tail name
                       runningR stackR rfl rfl rfl rfl redeclared
                   · have fresh : head.declares name = false := by simpa using redeclared
-                    simp only [advance, fresh, Bool.false_eq_true, if_false, Configuration.continueWith,
+                    simp only [advance, fresh, Bool.false_eq_true, ite_false, Configuration.continueWith,
                       Option.some.injEq] at stepped
                     subst stepped
                     exact .bindingPointer _ _ _ name delivered rest body head tail runningR stackR rfl rfl fresh
@@ -2186,7 +2186,7 @@ theorem step_complete (c : Executable model) (target : Semantic model)
       · rw [step_eq_advance model policy abi program _ _ top callers running stack]
         rcases top with ⟨scopes, control', continuation⟩
         simp only at control; subst control
-        simp only [advance, evaluate_complete model policy memory arrays scopes evaluated, kind, if_true, set,
+        simp only [advance, evaluate_complete model policy memory arrays scopes evaluated, kind, ite_true, set,
           Configuration.continueWith]
       · rfl
   | setPointerMissing top callers name value delivered running stack control evaluated kind set =>
@@ -2195,7 +2195,7 @@ theorem step_complete (c : Executable model) (target : Semantic model)
       · rw [step_eq_advance model policy abi program _ _ top callers running stack]
         rcases top with ⟨scopes, control', continuation⟩
         simp only at control; subst control
-        simp only [advance, evaluate_complete model policy memory arrays scopes evaluated, kind, if_true, set,
+        simp only [advance, evaluate_complete model policy memory arrays scopes evaluated, kind, ite_true, set,
           Configuration.fail]
       · rfl
   | setPointerKind top callers name value delivered running stack control evaluated kind =>
@@ -2205,7 +2205,7 @@ theorem step_complete (c : Executable model) (target : Semantic model)
         rcases top with ⟨scopes, control', continuation⟩
         simp only at control; subst control
         simp only [advance, evaluate_complete model policy memory arrays scopes evaluated, kind,
-          Bool.false_eq_true, if_false, Configuration.fail]
+          Bool.false_eq_true, ite_false, Configuration.fail]
       · rfl
   | callFault top callers result function arguments results reason running stack control evaluated bad =>
       refine ⟨⟨0, true⟩, { (⟨memory, arrays, heap, frames, status⟩ : Executable model) with
@@ -2361,7 +2361,7 @@ theorem step_complete (c : Executable model) (target : Semantic model)
         rcases top with ⟨scopes, control', continuation⟩
         simp only at control; subst control
         have valid : target.pointer.index = 0 ∧ target.pointer.object ∈ heap := ⟨start, dynamic⟩
-        simp only [advance, evaluate_complete model policy memory arrays scopes evaluated, valid, and_self, if_true, freed]
+        simp only [advance, evaluate_complete model policy memory arrays scopes evaluated, valid, and_self, ite_true, freed]
       · simp [Configuration.represent, ObjectAccessMemory.represent, heapEq]
   | releaseRefused top callers pointer target running stack control evaluated start dynamic refused =>
       refine ⟨⟨0, true⟩, { (⟨memory, arrays, heap, frames, status⟩ : Executable model) with
@@ -2372,7 +2372,7 @@ theorem step_complete (c : Executable model) (target : Semantic model)
         have valid : target.pointer.index = 0 ∧ target.pointer.object ∈ heap := ⟨start, dynamic⟩
         cases freed : AutomaticObjectScopes.retireStorage memory.storage target.pointer.object with
         | some storage => exact absurd ⟨_, AutomaticObjectScopes.retireStorage_sound _ _ _ freed⟩ refused
-        | none => simp only [advance, evaluate_complete model policy memory arrays scopes evaluated, valid, and_self, if_true, freed,
+        | none => simp only [advance, evaluate_complete model policy memory arrays scopes evaluated, valid, and_self, ite_true, freed,
             Configuration.fail]
       · rfl
   | releaseInvalid top callers pointer target running stack control evaluated invalid =>
@@ -2382,7 +2382,7 @@ theorem step_complete (c : Executable model) (target : Semantic model)
         rcases top with ⟨scopes, control', continuation⟩
         simp only at control; subst control
         have invalid' : ¬(target.pointer.index = 0 ∧ target.pointer.object ∈ heap) := invalid
-        simp only [advance, evaluate_complete model policy memory arrays scopes evaluated, invalid', if_false, Configuration.fail]
+        simp only [advance, evaluate_complete model policy memory arrays scopes evaluated, invalid', ite_false, Configuration.fail]
       · rfl
   | releaseKind top callers pointer scalar running stack control evaluated =>
       refine ⟨⟨0, true⟩, { (⟨memory, arrays, heap, frames, status⟩ : Executable model) with
@@ -2449,7 +2449,7 @@ theorem step_complete (c : Executable model) (target : Semantic model)
       · rw [step_eq_advance model policy abi program _ _ top callers running stack]
         rcases top with ⟨scopes, control', continuation⟩
         simp only at control; subst control
-        simp only [advance, evaluate_complete model policy memory arrays scopes evaluated, holds, if_true,
+        simp only [advance, evaluate_complete model policy memory arrays scopes evaluated, holds, ite_true,
           Configuration.continueWith]
       · rfl
   | whileFalse top callers condition body test running stack control evaluated fails =>
@@ -2459,7 +2459,7 @@ theorem step_complete (c : Executable model) (target : Semantic model)
         rcases top with ⟨scopes, control', continuation⟩
         simp only at control; subst control
         simp only [advance, evaluate_complete model policy memory arrays scopes evaluated, fails, Bool.false_eq_true,
-          if_false, Configuration.continueWith]
+          ite_false, Configuration.continueWith]
       · rfl
   | whileKind top callers condition body delivered running stack control evaluated kind =>
       refine ⟨⟨0, true⟩, { (⟨memory, arrays, heap, frames, status⟩ : Executable model) with
@@ -2530,10 +2530,10 @@ theorem step_complete (c : Executable model) (target : Semantic model)
         cases declaration with
         | object object initializer =>
           simp only [Declaration.name] at redeclared
-          simp only [advance, redeclared, if_true, Configuration.fail]
+          simp only [advance, redeclared, ite_true, Configuration.fail]
         | pointer pointerName initializer =>
           simp only [Declaration.name] at redeclared
-          simp only [advance, redeclared, if_true, Configuration.fail]
+          simp only [advance, redeclared, ite_true, Configuration.fail]
       · rfl
   | declaringObject top callers declaration rest body head tail identity after nextArrays nextScopes running stack
       control scopes fresh declared =>
@@ -2546,7 +2546,7 @@ theorem step_complete (c : Executable model) (target : Semantic model)
       · rw [step_eq_advance model policy abi program _ _ top callers running stack]
         rcases top with ⟨topScopes, control', continuation⟩
         simp only at control scopes; subst control; subst scopes
-        simp only [advance, fresh, Bool.false_eq_true, if_false, declaredExec]
+        simp only [advance, fresh, Bool.false_eq_true, ite_false, declaredExec]
       · simp [Configuration.represent, representedDecl]
   | declaringArrayInitializer top callers declaration value rest body head tail identity after nextArrays nextScopes count
       positive running stack control scopes fresh declared array =>
@@ -2557,7 +2557,7 @@ theorem step_complete (c : Executable model) (target : Semantic model)
       · rw [step_eq_advance model policy abi program _ _ top callers running stack]
         rcases top with ⟨topScopes, control', continuation⟩
         simp only at control scopes; subst control; subst scopes
-        simp only [advance, fresh, Bool.false_eq_true, if_false, declaredExec, array, Configuration.fail]
+        simp only [advance, fresh, Bool.false_eq_true, ite_false, declaredExec, array, Configuration.fail]
       · rfl
   | declaringInitializerFault top callers declaration value rest body head tail identity after nextArrays nextScopes reason
       running stack control scopes fresh declared scalar evaluated =>
@@ -2569,7 +2569,7 @@ theorem step_complete (c : Executable model) (target : Semantic model)
         rcases top with ⟨topScopes, control', continuation⟩
         simp only at control scopes; subst control; subst scopes
         rw [← representedDecl] at evaluated
-        simp only [advance, fresh, Bool.false_eq_true, if_false, declaredExec, scalar,
+        simp only [advance, fresh, Bool.false_eq_true, ite_false, declaredExec, scalar,
           evaluate_complete model policy saved nextArrays nextScopes evaluated, Configuration.fail]
       · rfl
   | declaringInitialized top callers declaration value rest body head tail identity after nextArrays nextScopes initial
@@ -2586,7 +2586,7 @@ theorem step_complete (c : Executable model) (target : Semantic model)
       · rw [step_eq_advance model policy abi program _ _ top callers running stack]
         rcases top with ⟨topScopes, control', continuation⟩
         simp only at control scopes; subst control; subst scopes
-        simp only [advance, fresh, Bool.false_eq_true, if_false, declaredExec, scalar,
+        simp only [advance, fresh, Bool.false_eq_true, ite_false, declaredExec, scalar,
           evaluate_complete model policy saved nextArrays nextScopes evaluated, storedExec]
       · simp [Configuration.represent, representedStore]
   | declaringInitializerStoreFault top callers declaration value rest body head tail identity after nextArrays nextScopes
@@ -2601,7 +2601,7 @@ theorem step_complete (c : Executable model) (target : Semantic model)
       · rw [step_eq_advance model policy abi program _ _ top callers running stack]
         rcases top with ⟨topScopes, control', continuation⟩
         simp only at control scopes; subst control; subst scopes
-        simp only [advance, fresh, Bool.false_eq_true, if_false, declaredExec, scalar,
+        simp only [advance, fresh, Bool.false_eq_true, ite_false, declaredExec, scalar,
           evaluate_complete model policy saved nextArrays nextScopes evaluated, storedExec, Configuration.fail]
       · rfl
   | declaringInitializerKind top callers declaration value rest body head tail identity after nextArrays nextScopes
@@ -2617,10 +2617,10 @@ theorem step_complete (c : Executable model) (target : Semantic model)
         cases delivered with
         | integer _ => cases kind
         | address _ =>
-          simp only [advance, fresh, Bool.false_eq_true, if_false, declaredExec, scalar,
+          simp only [advance, fresh, Bool.false_eq_true, ite_false, declaredExec, scalar,
             evaluate_complete model policy saved nextArrays nextScopes evaluated, Configuration.fail]
         | null =>
-          simp only [advance, fresh, Bool.false_eq_true, if_false, declaredExec, scalar,
+          simp only [advance, fresh, Bool.false_eq_true, ite_false, declaredExec, scalar,
             evaluate_complete model policy saved nextArrays nextScopes evaluated, Configuration.fail]
       · rfl
   | declaringPointer top callers name rest body head tail running stack control scopes fresh =>
@@ -2629,7 +2629,7 @@ theorem step_complete (c : Executable model) (target : Semantic model)
       · rw [step_eq_advance model policy abi program _ _ top callers running stack]
         rcases top with ⟨topScopes, control', continuation⟩
         simp only at control scopes; subst control; subst scopes
-        simp only [advance, fresh, Bool.false_eq_true, if_false, Configuration.continueWith]
+        simp only [advance, fresh, Bool.false_eq_true, ite_false, Configuration.continueWith]
       · rfl
   | declaringPointerFault top callers name value rest body head tail reason running stack control scopes fresh evaluated =>
       refine ⟨⟨0, true⟩, { (⟨memory, arrays, heap, frames, status⟩ : Executable model) with
@@ -2637,7 +2637,7 @@ theorem step_complete (c : Executable model) (target : Semantic model)
       · rw [step_eq_advance model policy abi program _ _ top callers running stack]
         rcases top with ⟨topScopes, control', continuation⟩
         simp only at control scopes; subst control; subst scopes
-        simp only [advance, fresh, Bool.false_eq_true, if_false,
+        simp only [advance, fresh, Bool.false_eq_true, ite_false,
           evaluate_complete model policy memory arrays (head.bindPointer name none :: tail) evaluated, Configuration.fail]
       · rfl
   | declaringPointerInitialized top callers name value rest body head tail delivered running stack control scopes fresh
@@ -2647,8 +2647,8 @@ theorem step_complete (c : Executable model) (target : Semantic model)
       · rw [step_eq_advance model policy abi program _ _ top callers running stack]
         rcases top with ⟨topScopes, control', continuation⟩
         simp only at control scopes; subst control; subst scopes
-        simp only [advance, fresh, Bool.false_eq_true, if_false,
-          evaluate_complete model policy memory arrays (head.bindPointer name none :: tail) evaluated, kind, if_true, Configuration.continueWith]
+        simp only [advance, fresh, Bool.false_eq_true, ite_false,
+          evaluate_complete model policy memory arrays (head.bindPointer name none :: tail) evaluated, kind, ite_true, Configuration.continueWith]
       · rfl
   | declaringPointerKind top callers name value rest body head tail delivered running stack control scopes fresh
       evaluated kind =>
@@ -2657,7 +2657,7 @@ theorem step_complete (c : Executable model) (target : Semantic model)
       · rw [step_eq_advance model policy abi program _ _ top callers running stack]
         rcases top with ⟨topScopes, control', continuation⟩
         simp only at control scopes; subst control; subst scopes
-        simp only [advance, fresh, Bool.false_eq_true, if_false,
+        simp only [advance, fresh, Bool.false_eq_true, ite_false,
           evaluate_complete model policy memory arrays (head.bindPointer name none :: tail) evaluated, kind, Configuration.fail]
       · rfl
   | bindingDone top callers body running stack control =>
@@ -2681,12 +2681,12 @@ theorem step_complete (c : Executable model) (target : Semantic model)
           cases delivered with
           | integer scalar =>
             simp only [Parameter.name] at redeclared
-            simp only [advance, redeclared, if_true, Configuration.fail]
+            simp only [advance, redeclared, ite_true, Configuration.fail]
           | address _ => cases kinds
           | null => cases kinds
         | pointer pointerName =>
           simp only [Parameter.name] at redeclared
-          simp only [advance, redeclared, if_true, Configuration.fail]
+          simp only [advance, redeclared, ite_true, Configuration.fail]
       · rfl
   | bindingInteger top callers name type scalar rest body head tail identity after nextArrays nextScopes stored
       running stack control scopes fresh declared storing =>
@@ -2702,7 +2702,7 @@ theorem step_complete (c : Executable model) (target : Semantic model)
       · rw [step_eq_advance model policy abi program _ _ top callers running stack]
         rcases top with ⟨topScopes, control', continuation⟩
         simp only at control scopes; subst control; subst scopes
-        simp only [advance, fresh, Bool.false_eq_true, if_false, declaredExec, storedExec]
+        simp only [advance, fresh, Bool.false_eq_true, ite_false, declaredExec, storedExec]
       · simp [Configuration.represent, representedStore]
   | bindingIntegerFault top callers name type scalar rest body head tail identity after nextArrays nextScopes reason
       running stack control scopes fresh declared storing =>
@@ -2716,7 +2716,7 @@ theorem step_complete (c : Executable model) (target : Semantic model)
       · rw [step_eq_advance model policy abi program _ _ top callers running stack]
         rcases top with ⟨topScopes, control', continuation⟩
         simp only at control scopes; subst control; subst scopes
-        simp only [advance, fresh, Bool.false_eq_true, if_false, declaredExec, storedExec, Configuration.fail]
+        simp only [advance, fresh, Bool.false_eq_true, ite_false, declaredExec, storedExec, Configuration.fail]
       · rfl
   | bindingPointer top callers name delivered rest body head tail running stack control scopes fresh =>
       refine ⟨⟨0, true⟩, { (⟨memory, arrays, heap, frames, status⟩ : Executable model) with
@@ -2724,7 +2724,7 @@ theorem step_complete (c : Executable model) (target : Semantic model)
       · rw [step_eq_advance model policy abi program _ _ top callers running stack]
         rcases top with ⟨topScopes, control', continuation⟩
         simp only at control scopes; subst control; subst scopes
-        simp only [advance, fresh, Bool.false_eq_true, if_false, Configuration.continueWith]
+        simp only [advance, fresh, Bool.false_eq_true, ite_false, Configuration.continueWith]
       · rfl
   | bindingMismatch top callers name type delivered rest body running stack control kind =>
       refine ⟨⟨0, true⟩, { (⟨memory, arrays, heap, frames, status⟩ : Executable model) with

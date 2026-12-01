@@ -241,7 +241,7 @@ theorem supportedAt_instantiate_outermost {Head : Type} (depth : Nat)
       by_cases below : index < depth
       · simp [instantiateAt, below, supportedAt]
       · have equal : index = depth := by omega
-        simp only [instantiateAt, if_neg below, if_pos equal]
+        simp only [instantiateAt, ite_eq_right below, ite_eq_left equal]
         rw [lift_of_supported 0 depth replacement closed]
         exact supportedAt_mono 0 depth (Nat.zero_le depth) replacement closed
   | node head fields =>

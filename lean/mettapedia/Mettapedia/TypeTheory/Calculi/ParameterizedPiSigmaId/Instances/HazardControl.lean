@@ -324,7 +324,7 @@ theorem valueAllCarrier_some {a : DeclName} {A : Σ k, Carrier k}
   unfold valueAllCarrier at found
   by_cases e : a = allName
   · exact e
-  · rw [if_neg e] at found
+  · rw [ite_eq_right e] at found
     cases found
 
 /-- The tower's levels, for the value side's reduction. -/
@@ -452,29 +452,29 @@ theorem valueRoles_inductive {T : DeclName} {cs : List (DeclName × List (Normal
     T = numName ∧ cs = [(zeroName, []), (sucName, [.recursive])] := by
   unfold valueRoles at role
   by_cases hp : T = predName
-  · rw [if_pos hp] at role
+  · rw [ite_eq_left hp] at role
     cases role
-  rw [if_neg hp] at role
+  rw [ite_eq_right hp] at role
   by_cases hi : T = codes.imp
-  · rw [if_pos hi] at role
+  · rw [ite_eq_left hi] at role
     cases role
-  rw [if_neg hi] at role
+  rw [ite_eq_right hi] at role
   by_cases ha : T = allName
-  · rw [if_pos ha] at role
+  · rw [ite_eq_left ha] at role
     cases role
-  rw [if_neg ha] at role
+  rw [ite_eq_right ha] at role
   by_cases hn : T = numName
-  · rw [if_pos hn] at role
+  · rw [ite_eq_left hn] at role
     exact ⟨hn, (Role.inductive.inj role).symm⟩
-  rw [if_neg hn] at role
+  rw [ite_eq_right hn] at role
   by_cases hz : T = zeroName
-  · rw [if_pos hz] at role
+  · rw [ite_eq_left hz] at role
     cases role
-  rw [if_neg hz] at role
+  rw [ite_eq_right hz] at role
   by_cases hs : T = sucName
-  · rw [if_pos hs] at role
+  · rw [ite_eq_left hs] at role
     cases role
-  rw [if_neg hs] at role
+  rw [ite_eq_right hs] at role
   cases role
 
 /-- The constructors the numbers list are declared as constructors, with their
@@ -557,7 +557,7 @@ theorem destructorModel_constant {name : DeclName} {type : Tower.Tm 0}
     ModelSN.ValidTmS destructorModel .nil (.const name) type := by
   change (if name = predName then some predType else
     (codes.codeType name).orElse (fun _ => none)) = some type at declared
-  rw [if_neg notPred] at declared
+  rw [ite_eq_right notPred] at declared
   cases code : codes.codeType name with
   | none =>
       rw [code] at declared

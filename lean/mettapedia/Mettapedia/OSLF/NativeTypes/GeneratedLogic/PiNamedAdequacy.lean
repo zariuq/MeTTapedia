@@ -55,7 +55,7 @@ theorem equivalent_of_equation {first second : Pattern} (firstIn : processes fir
     ObjectEquivalent RelationEnv.empty piCalc reading first second := by
   refine equivalent_of_canon_eq firstIn secondIn ?_
   unfold canon
-  rw [if_pos firstIn, if_pos secondIn]
+  rw [ite_eq_left firstIn, ite_eq_left secondIn]
   exact Mettapedia.GSLT.LanguageDef.RestrictionBlocks.canonR_complete (block := Blocks.piRepBlock)
     (typed_of_domain firstIn).2 (typed_of_domain secondIn).2
     (Mettapedia.GSLT.LanguageDef.RestrictionBlocks.restrictionsBind_of_typed (block := Blocks.piRepBlock) _
@@ -583,7 +583,7 @@ theorem reduces_named {source : Process} {target : Pattern} (step : Reduces (piT
       (canonR Blocks.piRepBlock (piToPattern source)) := by
     have inPresentations := presented
     unfold canon presentations at inPresentations
-    rw [if_pos sourceIn] at inPresentations
+    rw [ite_eq_left sourceIn] at inPresentations
     exact inPresentations
   have typedX := (typed_of_domain sourceIn).1
   have objectX := (typed_of_domain sourceIn).2

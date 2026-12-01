@@ -946,7 +946,7 @@ theorem headShape_of_arrow_instance {term : TypeTerm} {δ : Unifier}
                 rfl
             | app _ _ =>
                 simp [rigid] at firstEq
-          simp only [headShapeOfList, arrow, if_true]
+          simp only [headShapeOfList, arrow, ite_true]
           rw [List.map_append] at restEq
           have nonempty : rest ≠ [] := by
             intro empty
@@ -1110,7 +1110,7 @@ theorem headCandidates_arrow {head : Candidate} {arguments : List (List Candidat
       some ((choices arguments).map (applicationCandidate head parameters result)) := by
   unfold headCandidates
   rw [solved]
-  simp only [shape, lengths, if_true]
+  simp only [shape, lengths, ite_true]
 
 theorem mem_declaredCandidates {space : Space} {position : List ℕ} {atom : Atom}
     {candidate : Candidate} (member : candidate ∈ declaredCandidates space position atom) :
@@ -1133,7 +1133,7 @@ theorem declaredCandidates_mem {space : Space} (position : List ℕ) {atom schem
       declaredCandidates space position atom := by
   unfold declaredCandidates
   refine List.mem_filterMap.mpr ⟨scheme, List.mem_of_getElem? found, ?_⟩
-  rw [if_pos ((contractTypeB_iff scheme).mpr contract)]
+  rw [ite_eq_left ((contractTypeB_iff scheme).mpr contract)]
 
 /-- The variables of a scheme at a position are the variables of that position. -/
 theorem freeVars_schemeAt (position : List ℕ) :
@@ -1577,7 +1577,7 @@ theorem applyTerm_schemeAt_safe (position : List ℕ) (scheme : Atom) :
   obtain ⟨keyPosition, name⟩ := key
   simp only at onPosition
   subst onPosition
-  simp only [instanceAt, if_true]
+  simp only [instanceAt, ite_true]
   exact ((safe _).1).symm
 
 theorem declared_sound {position : List ℕ} {atom : Atom} {candidate : Candidate}
@@ -2120,11 +2120,11 @@ theorem candidates_complete (space : Space) :
           obtain ⟨keyPosition, name⟩ := key
           simp only at onPosition
           subst onPosition
-          simp only [instanceAt, if_true, decode_rigid]
+          simp only [instanceAt, ite_true, decode_rigid]
           exact valuesAtomic name
       · intro key notBelow
         simp only [instanceAt]
-        rw [if_neg (fun equal => notBelow (by rw [equal]))]
+        rw [ite_eq_right (fun equal => notBelow (by rw [equal]))]
       · intro key
         simp only [instanceAt]
         split
@@ -2170,13 +2170,13 @@ theorem candidates_complete (space : Space) :
           apply Mettapedia.Logic.LP.Subst.applyTerm_congr
           intro key member
           obtain ⟨scheme, schemeMember, keyMember⟩ := inSchemes key member
-          simp only [δ, merge, if_pos (headBelow scheme schemeMember key keyMember)]
+          simp only [δ, merge, ite_eq_left (headBelow scheme schemeMember key keyMember)]
         have principalVars : ∀ key ∈ (unifier.applyTerm headCandidate.type).freeVars,
             ∃ scheme ∈ headCandidate.schemes, key ∈ scheme.freeVars :=
           fun key member => schemeVars_of_head solved headVars member
         have headFound : Found δ headCandidate (arrowAtom parameters result) :=
           found_congr headVars (fun scheme schemeMember key keyMember => by
-            simp only [δ, merge, if_pos (headBelow scheme schemeMember key keyMember)])
+            simp only [δ, merge, ite_eq_left (headBelow scheme schemeMember key keyMember)])
             headFoundRaw
         have chosenFound : List.Forall₂ (fun candidate type => Found δ candidate type)
             choice parameters :=
@@ -2184,7 +2184,7 @@ theorem candidates_complete (space : Space) :
             found_congr (chosenVars chosen chosenMember)
               (fun scheme schemeMember key keyMember => by
                 simp only [δ, merge,
-                  if_neg (notBelow chosen chosenMember scheme schemeMember key keyMember)])
+                  ite_eq_right (notBelow chosen chosenMember scheme schemeMember key keyMember)])
               found)
         refine ⟨_, List.mem_append_right _ candidateMember, δ, ⟨?_, ?_, ?_⟩, ⟨?_, ?_⟩⟩
         · intro equation member
@@ -2216,7 +2216,7 @@ theorem candidates_complete (space : Space) :
         · intro key keyNotBelow
           have notHead : ¬(position ++ [0]) <+: key.1 :=
             fun below => keyNotBelow ((List.prefix_append _ _).trans below)
-          simp only [δ, merge, if_neg notHead]
+          simp only [δ, merge, ite_eq_right notHead]
           exact argumentsLocal.outside key (fun offset below =>
             keyNotBelow ((List.prefix_append _ _).trans below))
         · exact merge_values headLocal.values argumentsLocal.values
@@ -2250,7 +2250,7 @@ theorem candidates_complete (space : Space) :
         let δ := merge position 0 headSolution argumentSolution
         have headFound : Found δ headCandidate headType :=
           found_congr headVars (fun scheme schemeMember key keyMember => by
-            simp only [δ, merge, if_pos (headBelow scheme schemeMember key keyMember)])
+            simp only [δ, merge, ite_eq_left (headBelow scheme schemeMember key keyMember)])
             headFoundRaw
         have chosenFound : List.Forall₂ (fun candidate type => Found δ candidate type)
             choice argumentTypes :=
@@ -2258,7 +2258,7 @@ theorem candidates_complete (space : Space) :
             found_congr (chosenVars chosen chosenMember)
               (fun scheme schemeMember key keyMember => by
                 simp only [δ, merge,
-                  if_neg (notBelow chosen chosenMember scheme schemeMember key keyMember)])
+                  ite_eq_right (notBelow chosen chosenMember scheme schemeMember key keyMember)])
               found)
         refine ⟨_, List.mem_append_right _ candidateMember, δ, ⟨?_, ?_, ?_⟩, ⟨?_, ?_⟩⟩
         · intro equation member
@@ -2285,7 +2285,7 @@ theorem candidates_complete (space : Space) :
         · intro key keyNotBelow
           have notHead : ¬(position ++ [0]) <+: key.1 :=
             fun below => keyNotBelow ((List.prefix_append _ _).trans below)
-          simp only [δ, merge, if_neg notHead]
+          simp only [δ, merge, ite_eq_right notHead]
           exact argumentsLocal.outside key (fun offset below =>
             keyNotBelow ((List.prefix_append _ _).trans below))
         · exact merge_values headLocal.values argumentsLocal.values
@@ -2317,18 +2317,18 @@ theorem candidatesList_complete (space : Space) :
       let δ := merge position index chosenSolution restSolution
       refine ⟨chosen :: choice, .cons chosenMember choiceMembers, δ, .cons ?_ ?_, ⟨?_, ?_⟩⟩
       · exact found_congr chosenVars (fun scheme schemeMember key keyMember => by
-          simp only [δ, merge, if_pos (chosenBelow scheme schemeMember key keyMember)])
+          simp only [δ, merge, ite_eq_left (chosenBelow scheme schemeMember key keyMember)])
           chosenFound
       · exact forall₂_imp_mem restFound (fun other otherMember type found =>
           found_congr (restVars other otherMember)
             (fun scheme schemeMember key keyMember => by
               simp only [δ, merge,
-                if_neg (restNotBelow other otherMember scheme schemeMember key keyMember)])
+                ite_eq_right (restNotBelow other otherMember scheme schemeMember key keyMember)])
             found)
       · intro key keyNotBelow
         have notFirst : ¬(position ++ [index]) <+: key.1 := by
           simpa using keyNotBelow 0
-        simp only [δ, merge, if_neg notFirst]
+        simp only [δ, merge, ite_eq_right notFirst]
         exact restLocal.outside key (fun offset below => keyNotBelow (offset + 1)
           (by simpa [Nat.add_assoc, Nat.add_comm 1 offset] using below))
       · exact merge_values chosenLocal.values restLocal.values
@@ -2386,7 +2386,7 @@ theorem principal_sound {space : Space} {expression : Atom} {answers : List Type
               ρ.applyTerm (unifier.applyTerm candidate.type) := by
             apply Mettapedia.Logic.LP.Subst.applyTerm_congr
             intro key keyMember
-            simp only [cleaned, if_pos keyMember]
+            simp only [cleaned, ite_eq_left keyMember]
           let δ : Unifier := cleaned ∘ₛ unifier
           have relevant := Mettapedia.Logic.LP.unifyTotal_relevantIdempotent (σ := sig) candidate.equations unifier solved
           have schemeVars := candidates_schemeVars space expression [] found foundEq
@@ -2467,7 +2467,7 @@ theorem principal_complete {space : Space} {expression : Atom} {answers : List T
     ρ, ?_, fun key keyMember => ?_⟩
   · unfold principalOf
     rw [solved]
-    simp only [admissible, if_true]
+    simp only [admissible, ite_true]
   · rw [← through, typeEq]
   · obtain ⟨original, originalMember, inValue⟩ :=
       (Mettapedia.Logic.LP.Subst.mem_freeVars_applyTerm (σ := sig)).mp keyMember

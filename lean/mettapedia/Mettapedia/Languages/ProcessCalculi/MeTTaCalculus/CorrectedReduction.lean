@@ -377,7 +377,7 @@ private theorem closeIn_apply_plain (env : List (List String)) {c : String} {arg
     closeIn env (.apply c args) = .apply c (args.map (closeIn env)) := by
   rw [closeIn_apply]
   rcases plain with ne | short
-  · rw [if_neg ne]
+  · rw [ite_eq_right ne]
   · split
     · rw [closeFor_short env args short]
     · rfl
@@ -387,7 +387,7 @@ private theorem closeIn_apply_guard (env : List (List String)) (t x k : Pattern)
     closeIn env (.apply "MFor" (t :: x :: k :: rest)) =
       .apply "MFor" (closeIn [frame t] t :: closeIn env x :: closeIn (frame t :: env) k ::
         rest.map (closeIn env)) := by
-  rw [closeIn_apply, if_pos rfl, closeFor_cons3]
+  rw [closeIn_apply, ite_eq_left rfl, closeFor_cons3]
 
 private theorem plain_map {c : String} {args : List Pattern} (f : Pattern → Pattern)
     (plain : c ≠ "MFor" ∨ args.length < 3) : c ≠ "MFor" ∨ (args.map f).length < 3 := by
@@ -698,7 +698,7 @@ theorem lookupBound_lt {env : List (List String)} {x : String} {found : ℕ × �
   | cons f env ih =>
       by_cases here : x ∈ f
       · simp [lookupBound, here] at eq; subst eq; simp
-      · simp only [lookupBound, here, if_false, Option.map_eq_some_iff] at eq
+      · simp only [lookupBound, here, ite_false, Option.map_eq_some_iff] at eq
         obtain ⟨inner, eq', rfl⟩ := eq
         have := ih eq'
         simp; omega
@@ -713,7 +713,7 @@ theorem lookupBound_append (front back : List (List String)) (x : String) :
   | cons f front ih =>
       by_cases here : x ∈ f
       · simp [lookupBound, here]
-      · simp only [List.cons_append, lookupBound, here, if_false, ih]
+      · simp only [List.cons_append, lookupBound, here, ite_false, ih]
         cases lookupBound front x with
         | some found => simp
         | none => cases lookupBound back x with | none => simp | some found => simp; omega
@@ -757,7 +757,7 @@ private theorem instantiateAt_apply_plain (depth : ℕ) (value : ℕ → Option 
     instantiateAt depth value (.apply c args) = .apply c (args.map (instantiateAt depth value)) := by
   rw [instantiateAt_apply]
   rcases plain with ne | short
-  · rw [if_neg ne]
+  · rw [ite_eq_right ne]
   · split
     · rw [instantiateFor_short depth value args short]
     · rfl
@@ -767,7 +767,7 @@ private theorem instantiateAt_apply_guard (depth : ℕ) (value : ℕ → Option 
     instantiateAt depth value (.apply "MFor" (t :: x :: k :: rest)) =
       .apply "MFor" (t :: instantiateAt depth value x :: instantiateAt (depth + 1) value k ::
         rest.map (instantiateAt depth value)) := by
-  rw [instantiateAt_apply, if_pos rfl, instantiateFor_cons3]
+  rw [instantiateAt_apply, ite_eq_left rfl, instantiateFor_cons3]
 
 theorem instantiateAt_code (depth : ℕ) (value : ℕ → Option Pattern) (d i : ℕ) :
     instantiateAt depth value (boundCode d i) =
@@ -858,7 +858,7 @@ theorem reclose_open (names l : List String) (nodup : names.Nodup) (long : l.len
       | some found =>
           have small := lookupBound_lt eqInner
           have whole : lookupBound (inner ++ [l]) x = some found := by rw [lookupBound_append, eqInner]
-          simp only [closeIn, whole, instantiateAt_code, if_neg (Nat.ne_of_lt small)]
+          simp only [closeIn, whole, instantiateAt_code, ite_eq_right (Nat.ne_of_lt small)]
           simp [closeIn, boundCode]
       | none =>
           by_cases member : x ∈ l
@@ -1010,7 +1010,7 @@ private theorem binders_apply_plain {c : String} {args : List Pattern}
     binders (.apply c args) = args.flatMap binders := by
   rw [binders_apply]
   rcases plain with ne | short
-  · rw [if_neg ne]
+  · rw [ite_eq_right ne]
   · split
     · exact bindersFor_short args short
     · rfl
@@ -1018,7 +1018,7 @@ private theorem binders_apply_plain {c : String} {args : List Pattern}
 private theorem binders_apply_guard (t x k : Pattern) (rest : List Pattern) :
     binders (.apply "MFor" (t :: x :: k :: rest)) =
       pvars t ++ binders x ++ binders k ++ rest.flatMap binders := by
-  rw [binders_apply, if_pos rfl, bindersFor_cons3]
+  rw [binders_apply, ite_eq_left rfl, bindersFor_cons3]
 
 /-- A closed process binds no names. -/
 theorem binders_closeIn (p : Pattern) : ∀ env : List (List String), binders (closeIn env p) = [] := by
@@ -1165,7 +1165,7 @@ theorem guardFree_closeIn (t : Pattern) : ∀ env : List (List String),
       rw [closeIn_apply]
       by_cases guard : c = "MFor"
       · subst guard; simp [guardFree]
-      · simp only [guard, if_false, guardFree]
+      · simp only [guard, ite_false, guardFree]
         rw [guardFreeList_map_congr fun q mq => ih q mq env])
     (fun _ _ ih env => by simp [closeIn, guardFree, ih env])
     (fun _ _ _ ih env => by simp [closeIn, guardFree, ih env])
@@ -1192,7 +1192,7 @@ theorem asGuard_closeIn {env : List (List String)} {p : Pattern} {r : Pattern ×
       rw [closeIn_apply] at shape
       simp only [pFor, Pattern.apply.injEq] at shape
       obtain ⟨rfl, list⟩ := shape
-      simp only [if_true] at list
+      simp only [ite_true] at list
       rcases closeFor_cases env args with ⟨short, eq⟩ | ⟨t, x, k, rest, rfl, eq⟩
       · rw [eq] at list; have := congrArg List.length list; simp at this; omega
       · rw [eq] at list
@@ -1528,7 +1528,7 @@ theorem closeIn_eq_pReflect {env : List (List String)} {P x a : Pattern}
       rw [closeIn_apply] at eq
       simp only [pReflect, Pattern.apply.injEq] at eq
       obtain ⟨rfl, list⟩ := eq
-      simp only [show ("MRef" = "MFor") = False from by decide, if_false] at list
+      simp only [show ("MRef" = "MFor") = False from by decide, ite_false] at list
       match args, list with
       | [x', A], list =>
           simp only [List.map_cons, List.map_nil, List.cons.injEq, and_true] at list
@@ -1839,7 +1839,7 @@ theorem alpha_closeIn {p q : Pattern} (alpha : Alpha p q) :
       intro env
       rw [closeIn_apply, closeIn_apply]
       by_cases guard : c = "MFor"
-      · simp only [guard, if_true]
+      · simp only [guard, ite_true]
         have notFirst : before ≠ [] := fun empty => notPattern ⟨guard, empty⟩
         rw [closeFor_congr_later env before after notFirst ih]
       · simp [guard, ih env]
@@ -1969,7 +1969,7 @@ theorem lookupBound_some_mem {env : List (List String)} {x : String} {found : �
   | cons f env ih =>
       by_cases here : x ∈ f
       · exact ⟨f, List.mem_cons_self .., here⟩
-      · simp only [lookupBound, here, if_false, Option.map_eq_some_iff] at eq
+      · simp only [lookupBound, here, ite_false, Option.map_eq_some_iff] at eq
         obtain ⟨_, eq', _⟩ := eq
         obtain ⟨g, member, inG⟩ := ih eq'
         exact ⟨g, List.mem_cons_of_mem _ member, inG⟩
@@ -1998,14 +1998,14 @@ theorem psubst_open_closeIn (names l : List String) (long : l.length ≤ names.l
           have whole : lookupBound (inner ++ [l]) v = some found := by rw [lookupBound_append, eqInner]
           obtain ⟨f, fIn, vIn⟩ := lookupBound_some_mem eqInner
           have θv : θ v = none := outL v (by simp [pvars]) fun m => innerOk f fIn v m vIn
-          simp only [closeIn, whole, instantiateAt_code, if_neg (Nat.ne_of_lt small)]
+          simp only [closeIn, whole, instantiateAt_code, ite_eq_right (Nat.ne_of_lt small)]
           simp [psubst, boundCode, θv, closeIn, eqInner]
       | none =>
           by_cases member : v ∈ l
           · obtain ⟨g, θv, closedG, θ'v⟩ := inL v (by simp [pvars]) member
             have whole : lookupBound (inner ++ [l]) v = some (inner.length, l.idxOf v) := by
               rw [lookupBound_append, eqInner, lookupBound_single_mem member]; simp
-            simp only [closeIn, whole, instantiateAt_code, if_true, names_getElem?_nameOf long member,
+            simp only [closeIn, whole, instantiateAt_code, ite_true, names_getElem?_nameOf long member,
               Option.map_some, Option.getD_some, psubst, θ'v, θv]
             exact (closeIn_of_pvars_nil g closedG inner).symm
           · have whole : lookupBound (inner ++ [l]) v = none := by
@@ -2214,7 +2214,7 @@ private theorem abstractAt_apply_plain (env : List (List String)) (depth : ℕ)
     abstractAt env depth (.apply c args) = .apply c (args.map (abstractAt env depth)) := by
   simp only [abstractAt, abstractList_eq_map]
   rcases plain with ne | short
-  · rw [if_neg ne]
+  · rw [ite_eq_right ne]
   · split
     · rw [abstractFor_short env depth args short]
     · rfl
@@ -2348,7 +2348,7 @@ theorem commClosed_complete (avoid : List String) (t u x A B : Pattern) (bs : Bi
     have hσ : σ.lookup z = none := lookup_eq_none_of_keys principalσ.keys notIn
     simp only [S, lookup_completeBindings, hσ]
     rw [openT, openU]
-    exact if_neg notIn
+    exact ite_eq_right notIn
   have freshAvoid : ∀ z ∈ pvars (close (par (pFor t x A) (pFor u x B))), z ∉ L ∧ z ∉ R :=
     fun z o => ⟨fun h => freshNames_fresh h (fresh z o), fun h => freshNames_fresh h (fresh z o)⟩
   have dotBody : ∀ (P_this P_body : Pattern) (N : List String)

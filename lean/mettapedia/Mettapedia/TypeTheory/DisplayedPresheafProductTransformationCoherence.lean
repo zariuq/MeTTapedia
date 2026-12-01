@@ -135,7 +135,7 @@ theorem argumentBody_target_app (change : F ⟶ G) (P : Dᵒᵖ ⥤ Type u)
 comprehension regrouping. This is a full natural body map. -/
 noncomputable def argumentEvaluation (change : F ⟶ G) (P : Dᵒᵖ ⥤ Type u)
     (A : DisplayedFamily P) (B : DisplayedFamily (totalSpace A)) :
-    CategoryOfElements.π (restrictFamily G P A) ⋙
+    Elements.π (restrictFamily G P A) ⋙
         reindexDisplayed (baseMap change P)
           (piDisplayed (restrictFamily F P A) ((codomainFunctor F P A).obj B)) ⟶
       displayedToTotalElements (restrictFamily G P A) ⋙
@@ -232,7 +232,7 @@ theorem productArgumentMap_nativeFactorization (change : F ⟶ G) (P : Dᵒᵖ �
           (DependentProductRestriction.restrictedFamily (baseMap change P).mapElements
             (restrictFamily F P A)
             (displayedToTotalElements (restrictFamily F P A) ⋙ (codomainFunctor F P A).obj B)) ≫
-          (CategoryOfElements.π (restrictFamily G P A)).ran.map
+          (Elements.π (restrictFamily G P A)).ran.map
             (eqToHom (argumentBody_target change P A B)) := by
   apply NatTrans.ext
   funext point
@@ -378,7 +378,7 @@ noncomputable def coveredProductIso (route : C ⥤ D) (P : Dᵒᵖ ⥤ Type u)
       piDisplayed (restrictFamily route P A) ((codomainFunctor route P A).obj B) :=
   nativeRestrictionIso (Functor.Elements.precomp route.op P) A
       (displayedToTotalElements A ⋙ B) ≪≫
-    (CategoryOfElements.π (restrictFamily route P A)).ran.mapIso
+    (Elements.π (restrictFamily route P A)).ran.mapIso
       (codomainComparison route P A B)
 
 theorem coveredProductIso_hom (route : C ⥤ D) (P : Dᵒᵖ ⥤ Type u)

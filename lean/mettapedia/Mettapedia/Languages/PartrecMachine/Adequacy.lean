@@ -424,10 +424,10 @@ theorem halting_reflected {term : Pattern} {w : List ℕ}
             | comp f k => exact ihNormal f k v next
             | fix f k =>
                 by_cases zero : v.headI = 0
-                · simp only [retReduct, zero, if_true] at next
+                · simp only [retReduct, zero, ite_true] at next
                   rw [show stepRet (.fix f k) v = stepRet k v.tail by simp [stepRet, zero]]
                   exact reaches_stepRet_of_reaches_ret (ihCfg (.ret k v.tail) next)
-                · simp only [retReduct, zero, if_false] at next
+                · simp only [retReduct, zero, ite_false] at next
                   rw [show stepRet (.fix f k) v = stepNormal f (.fix f k) v.tail by
                     simp [stepRet, zero]]
                   exact ihNormal f (.fix f k) v.tail next

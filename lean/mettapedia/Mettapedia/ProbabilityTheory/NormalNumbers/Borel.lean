@@ -475,7 +475,7 @@ theorem digitOneIntervals_eq_digitSet (n : ℕ) (hn : n ≥ 1) :
     by_cases hint : scaled - ↑⌊scaled⌋ > 0
     · -- Non-integer case: digit = ⌊scaled⌋.toNat % 2 = 1
       simp only [dyadicDigit, hn_ne, ↓reduceIte] at hdigit
-      rw [if_pos hint] at hdigit
+      rw [ite_eq_left hint] at hdigit
       -- ⌊scaled⌋.toNat % 2 = 1, so ⌊scaled⌋.toNat is odd
       have hodd : floorNat % 2 = 1 := hdigit
       -- ⌊scaled⌋ ≤ 2^n - 1 since scaled < ⌊scaled⌋ + 1 ≤ 2^n (because scaled ≤ 2^n and not integer at 2^n)
@@ -549,7 +549,7 @@ theorem digitOneIntervals_eq_digitSet (n : ℕ) (hn : n ≥ 1) :
       -- The condition in dyadicDigit is now ¬(scaled - ⌊scaled⌋ > 0), i.e., false
       have hcond_false : ¬(ω * 2^n - ↑⌊ω * 2^n⌋ > 0) := by
         rw [← hscaled_def]; push Not; exact hint
-      rw [if_neg hcond_false] at hdigit
+      rw [ite_eq_right hcond_false] at hdigit
       -- (⌊scaled⌋.toNat - 1) % 2 = 1
       -- floorNat > 0 (since scaled > 0 and scaled is an integer)
       have hfloorNat_pos : floorNat > 0 := by
@@ -635,7 +635,7 @@ theorem digitZeroIntervals_eq_digitSet (n : ℕ) (hn : n ≥ 1) :
     by_cases hint : scaled - ↑⌊scaled⌋ > 0
     · -- Non-integer case: digit = ⌊scaled⌋.toNat % 2 = 0
       simp only [dyadicDigit, hn_ne, ↓reduceIte] at hdigit
-      rw [if_pos hint] at hdigit
+      rw [ite_eq_left hint] at hdigit
       -- ⌊scaled⌋.toNat % 2 = 0, so ⌊scaled⌋.toNat is even
       have heven : floorNat % 2 = 0 := hdigit
       -- ⌊scaled⌋ < 2^n since scaled ≤ 2^n and scaled is not an integer
@@ -705,7 +705,7 @@ theorem digitZeroIntervals_eq_digitSet (n : ℕ) (hn : n ≥ 1) :
       -- The condition in dyadicDigit is now ¬(scaled - ⌊scaled⌋ > 0)
       have hcond_false : ¬(ω * 2^n - ↑⌊ω * 2^n⌋ > 0) := by
         rw [← hscaled_def]; push Not; exact hint
-      rw [if_neg hcond_false] at hdigit
+      rw [ite_eq_right hcond_false] at hdigit
       -- (⌊scaled⌋.toNat - 1) % 2 = 0
       -- floorNat > 0 (since scaled > 0 and scaled is an integer)
       have hfloorNat_pos : floorNat > 0 := by
@@ -1607,7 +1607,7 @@ theorem dyadicDigit_measurable (n : ℕ) : Measurable (fun ω : ℝ => dyadicDig
           then (⌊ω * (2 : ℝ)^n⌋ : ℤ).toNat % 2
           else ((⌊ω * (2 : ℝ)^n⌋ : ℤ).toNat - 1) % 2 := by
       funext ω
-      simp only [dyadicDigit, if_neg hn, Int.fract, gt_iff_lt]
+      simp only [dyadicDigit, ite_eq_right hn, Int.fract, gt_iff_lt]
       exact if_congr Iff.rfl rfl rfl
     rw [hfun]
     exact Measurable.ite hcond hbr1 hbr2
@@ -2285,7 +2285,7 @@ theorem dyadicDigit_of_mem_rankMInterval_interior (m k : ℕ) (ω : ℝ) (hm : m
   simp only [Int.cast_natCast] at h_frac_pos
   -- The goal has ↑↑k (ℕ → ℤ → ℝ), normalize to ↑k (ℕ → ℝ)
   simp only [Int.cast_natCast, h_floor]
-  simp only [if_pos h_frac_pos, Int.toNat_natCast]
+  simp only [ite_eq_left h_frac_pos, Int.toNat_natCast]
 
 /-- For ω in the interior of a rank-m interval with n < m, dyadicDigit n ω = (k / 2^(m-n)) % 2.
 This extends the interior formula to the lower digit. -/
@@ -2386,7 +2386,7 @@ theorem dyadicDigit_lower_of_mem_rankMInterval_interior (n m k : ℕ) (ω : ℝ)
   norm_cast at h_frac_pos
   simp only [h_floor]
   norm_cast
-  simp only [if_pos h_frac_pos, Int.toNat_natCast]
+  simp only [ite_eq_left h_frac_pos, Int.toNat_natCast]
 
 /-- The Finset of rank-m interval indices for digitSet n b₁ ∩ digitSet m b₂ when n < m. -/
 def digitSetInterFinset (n m b₁ b₂ : ℕ) : Finset ℕ :=

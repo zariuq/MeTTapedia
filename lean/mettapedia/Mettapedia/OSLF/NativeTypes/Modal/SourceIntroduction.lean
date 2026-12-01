@@ -211,7 +211,7 @@ theorem baseIntroductions_complete {plan : Plan} {schema : Schema plan} {assignm
     result ∈ baseIntroductions schema assignment result.primitive.matcherTrace := by
   unfold baseIntroductions
   simp only [derived.sourceInstance, derived.rhs]
-  rw [if_pos (by
+  rw [ite_eq_left (by
     simp only [derived.emptyPremises, List.isEmpty_nil, derived.enabled, Bool.true_and]
     exact checkOpenPatternWellSorted_complete derived.sourceTyped)]
   apply List.mem_filterMap.mpr

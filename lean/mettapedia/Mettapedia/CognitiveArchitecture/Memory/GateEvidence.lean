@@ -53,7 +53,7 @@ theorem mem_distinct {l : List Nat} {y : Nat} : y ∈ distinct l ↔ y ∈ l := 
   | nil => simp [distinct]
   | cons x xs ih =>
     by_cases hx : x ∈ distinct xs
-    · simp only [distinct, hx, if_true, ih, List.mem_cons]
+    · simp only [distinct, hx, ite_true, ih, List.mem_cons]
       constructor
       · exact Or.inr
       · rintro (rfl | h)
@@ -69,9 +69,9 @@ theorem distinct_length_le_one {l : List Nat} {a : Nat} (h : ∀ x ∈ l, x = a)
     have hxs : ∀ y ∈ xs, y = a := fun y hy => h y (by simp [hy])
     have hx : x = a := h x (by simp)
     by_cases hmem : x ∈ distinct xs
-    · simp only [distinct, hmem, if_true]
+    · simp only [distinct, hmem, ite_true]
       exact ih hxs
-    · simp only [distinct, hmem, if_false, List.length_cons]
+    · simp only [distinct, hmem, ite_false, List.length_cons]
       have empty : distinct xs = [] := by
         cases hd : distinct xs with
         | nil => rfl

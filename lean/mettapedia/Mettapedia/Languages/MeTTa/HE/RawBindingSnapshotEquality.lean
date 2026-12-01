@@ -119,13 +119,13 @@ private theorem body_reads_decided (ordinary : GroundDecision) (store : Store) (
     all_goals try solve | simp [run] | exact ask_reads_decided read _ ready
     rename_i a b
     by_cases leftTag : snapshotTag a = true
-    · rw [if_pos leftTag] at ready ⊢
+    · rw [ite_eq_left leftTag] at ready ⊢
       by_cases rightTag : snapshotTag b = true
-      · rw [if_pos rightTag] at ready ⊢
+      · rw [ite_eq_left rightTag] at ready ⊢
         exact ask_reads_decided read _ ready
-      · rw [if_neg rightTag]
+      · rw [ite_eq_right rightTag]
         simp [run]
-    · rw [if_neg leftTag]
+    · rw [ite_eq_right leftTag]
       split <;> simp [run]
   | children left right =>
     cases left <;> cases right <;> simp only [body] at ready ⊢

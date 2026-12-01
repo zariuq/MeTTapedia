@@ -249,10 +249,10 @@ theorem sel_keepN (d : ℕ) (θ : Thin) (j : ℕ) :
           rw [show j + 1 - (d + 1) = j - d by omega]; omega
 
 theorem sel_keepN_lt {d : ℕ} (θ : Thin) {j : ℕ} (lt : j < d) : sel (keepN d θ) j = j := by
-  rw [sel_keepN, if_pos lt]
+  rw [sel_keepN, ite_eq_left lt]
 
 theorem sel_keepN_add (d : ℕ) (θ : Thin) (j : ℕ) : sel (keepN d θ) (d + j) = d + sel θ j := by
-  rw [sel_keepN, if_neg (by omega), Nat.add_sub_cancel_left]
+  rw [sel_keepN, ite_eq_right (by omega), Nat.add_sub_cancel_left]
 
 theorem sel_dropN (k : ℕ) (θ : Thin) (j : ℕ) : sel (dropN k θ) j = k + sel θ j := by
   induction k with
@@ -869,11 +869,11 @@ theorem sel_edge {d : ℕ} {U θ : Thin} (sub : Sub (back d θ) U) {j : ℕ} (lt
   unfold edge
   rw [sel_append, length_front]
   by_cases small : j < ones (front d θ)
-  · rw [if_pos small]
+  · rw [ite_eq_left small]
     have below := (bit_sel small).2
     rw [length_front] at below
     rw [sel_keepN_lt U below, sel_front small]
-  · rw [if_neg small, sel_keepN_add, sel_pull sub (by have := ones_front_back d θ; omega)]
+  · rw [ite_eq_right small, sel_keepN_add, sel_pull sub (by have := ones_front_back d θ; omega)]
     exact (sel_back (d := d) (by omega) lt).symm
 
 /-! ## Erasing a position -/

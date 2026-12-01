@@ -400,14 +400,14 @@ theorem matchCodeIn_le_matchCode2In : ∀ (bound : List (Nm X)) (p t : Tm S X) (
       simp only [matchCode2In]
       cases hhn : CodeId.hole n with
       | true =>
-          simp only [hhn, if_true] at h ⊢
+          simp only [hhn, ite_true] at h ⊢
           cases hg : contextualVal bound t with
           | none => simp [hg] at h
           | some g =>
               simp only [hg] at h ⊢
               exact h
       | false =>
-          simp only [hhn, Bool.false_eq_true, if_false] at h ⊢
+          simp only [hhn, Bool.false_eq_true, ite_false] at h ⊢
           exact h
   | _, .pvar x, t, σ, σ', h => by
       cases t with
@@ -424,7 +424,7 @@ theorem matchCodeIn_le_matchCode2In : ∀ (bound : List (Nm X)) (p t : Tm S X) (
           simp only [matchCode2In]
           cases hcond : CodeId.same x₁ x₂ && decide (own₁ = own₂) with
           | true =>
-              simp only [hcond, if_true] at h ⊢
+              simp only [hcond, ite_true] at h ⊢
               exact matchCodeIn_le_matchCode2In (bound ++ [x₂]) b₁ b₂ σ σ' h
           | false => simp [hcond] at h
       | sym _ | fn _ | var _ | pvar _ | app _ _ | quote _ | pquote _ | ctx _ _ | letP _ _ _
@@ -804,7 +804,7 @@ theorem matchT2_ground_var (σ : GStore S X) (g : GVal S X) (m : Nm X) (hm : σ 
 /-- The same name on both sides matches and binds nothing. -/
 theorem matchT2_var_self (σ : GStore S X) (n : Nm X) :
     matchT2 σ (.var n) (.var n) = some σ := by
-  simp only [matchT2, if_true]
+  simp only [matchT2, ite_true]
 
 /-- **Two different names, both unbound, do not match.**  A store cell holds a
 ground value (`GVal`), and a store name is not one (`GVal.toTm_ne_var`): no
@@ -814,7 +814,7 @@ theorem matchT2_var_var_unbound (σ : GStore S X) {n m : Nm X} (hnm : n ≠ m)
     matchT2 σ (.var n) (.var m) = Option.none := by
   have hvn : act σ (.var n) = (.var n : Tm S X) := by rw [act_var, hn]
   have hvm : act σ (.var m) = (.var m : Tm S X) := by rw [act_var, hm]
-  simp only [matchT2, if_neg hnm, exchange, hvn, hvm, Tm.toGVal?]
+  simp only [matchT2, ite_eq_right hnm, exchange, hvn, hvm, Tm.toGVal?]
 
 /-- A pattern name that holds a value passes it to an unbound value-side name. -/
 theorem matchT2_var_var_bound (σ : GStore S X) {n m : Nm X} (hnm : n ≠ m) {g : GVal S X}
@@ -822,7 +822,7 @@ theorem matchT2_var_var_bound (σ : GStore S X) {n m : Nm X} (hnm : n ≠ m) {g 
     matchT2 σ (.var n) (.var m) = refineStep σ (m, g) := by
   have hvn : act σ (.var n) = g.toTm := by rw [act_var, hn]
   have hvm : act σ (.var m) = (.var m : Tm S X) := by rw [act_var, hm]
-  simp only [matchT2, if_neg hnm, exchange, hvn, hvm, Tm.toGVal?, GVal.toTm_toGVal?, matchT]
+  simp only [matchT2, ite_eq_right hnm, exchange, hvn, hvm, Tm.toGVal?, GVal.toTm_toGVal?, matchT]
 
 /-! ## A pattern that is one name -/
 
@@ -841,7 +841,7 @@ theorem matchT2_var_bound_nonground (σ : GStore S X) {f : Nm X} {g : GVal S X} 
         · subst hfm
           rw [hvf, GVal.toTm_toGVal?] at ht
           cases ht
-        · simp only [matchT2, if_neg hfm]
+        · simp only [matchT2, ite_eq_right hfm]
     | sym _ | fn _ | pvar _ | lam _ _ _ | app _ _ | quote _ | pquote _ | ctx _ _ | letP _ _ _
     | alt _ _ => rfl
   rw [e]
@@ -857,7 +857,7 @@ theorem matchT2_var_bound_lam (σ : GStore S X) {f : Nm X} {g : GVal S X} (hf : 
     simp only [act_lam, Tm.toGVal?]
   rw [matchT2_var_bound_nonground σ hf ht, act_lam]
   simp only [matchT]
-  rw [if_neg]
+  rw [ite_eq_right]
   intro heq
   cases g <;> simp [GVal.toTm] at heq
 
@@ -895,7 +895,7 @@ theorem matchCode2In_pvar_hole (σ : GStore S X) (bound : List (Nm X)) (x m : Nm
     (hm : CodeId.hole m = true) :
     matchCode2In σ bound (.pvar x) (.var m) =
       (holeFill σ bound (.pvar x)).bind fun g => refineStep σ (m, g) := by
-  simp only [matchCode2In, hm, if_true]
+  simp only [matchCode2In, hm, ite_true]
   cases holeFill σ bound (.pvar x : Tm S X) <;> rfl
 
 /-- **Two different holes, both unbound, do not match.** -/
@@ -905,7 +905,7 @@ theorem matchCode2In_hole_hole_unbound (σ : GStore S X) (bound : List (Nm X)) {
     matchCode2In σ bound (.var n) (.var m) = Option.none := by
   have hc : contextualVal bound (.var m : Tm S X) = Option.none := by
     simp [contextualVal, mentioned, mentionsBinder, Tm.toGVal?]
-  simp only [matchCode2In, hhn, if_true, hc, hn, hm, if_neg hnm]
+  simp only [matchCode2In, hhn, ite_true, hc, hn, hm, ite_eq_right hnm]
   split <;> rfl
 
 /-! ## The direction axis, beside the three of `Config` -/

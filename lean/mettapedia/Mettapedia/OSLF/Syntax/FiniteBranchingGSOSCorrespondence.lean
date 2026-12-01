@@ -241,7 +241,7 @@ theorem complete {sort : S.Srt} {operator : S.Operator sort}
     | false =>
         have countZero : expanded law guard action supplied address = 0 := by simp [expanded, available]
         have bound := usedSlots_card_le_count earlier address
-        simpa only [bounded, boundedCounts, available, Bool.false_eq_true, if_false] using
+        simpa only [bounded, boundedCounts, available, Bool.false_eq_true, ite_false] using
           (countZero ▸ bound)
   have room : ∀ address, (usedSlots earlier address).card + bounded law guard action address ≤
       expanded law guard action supplied address := by

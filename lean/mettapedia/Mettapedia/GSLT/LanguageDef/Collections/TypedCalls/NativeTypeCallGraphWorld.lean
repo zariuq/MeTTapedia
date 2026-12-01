@@ -93,7 +93,7 @@ theorem node_world (first second : ExternalView) (normalizeFirst normalizeSecond
                   rw [ordinary_world first second normalizeFirst normalizeSecond normalizers
                     subtypesFirst subtypesSecond available safe head values]
               | true =>
-                  simp only [if_true, NativeTypeCallGraph.typesRead,
+                  simp only [ite_true, NativeTypeCallGraph.typesRead,
                     Mettapedia.Machines.ReadOnlyQueryDemand.demand, run]
                   cases annotations : available (.inl (.annotations (.expression (head :: values)))) with
                   | none => rfl

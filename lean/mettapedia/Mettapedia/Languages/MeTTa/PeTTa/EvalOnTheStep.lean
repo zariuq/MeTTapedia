@@ -134,7 +134,7 @@ theorem blind_agree {α β : Type} (read : List α → β) : ∀ (positions : Li
         by_cases here : position = index
         · subst here
           simp [lengths, inside]
-        · simp only [List.getElem?_set, if_neg here]
+        · simp only [List.getElem?_set, ite_eq_right here]
           exact agree index (by simp [Ne.symm here, outside])
       · refine blind_agree read positions later first second lengths fun index outside => ?_
         by_cases here : position = index

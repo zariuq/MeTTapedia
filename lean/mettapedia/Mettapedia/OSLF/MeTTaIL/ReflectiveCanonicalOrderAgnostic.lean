@@ -154,7 +154,7 @@ mutual
             (canonicalizeList declaration leftElements)
             (canonicalizeList declaration rightElements) :=
           (List.Perm.of_eq leftMiddle).trans middleRight
-        simp only [canonicalize, beq_self_eq_true, if_true]
+        simp only [canonicalize, beq_self_eq_true, ite_true]
         rw [normalizeParallelElements_eq_of_perm declaration leftRight]
 
   /-- Listwise companion of `ParallelOrderAgnostic.canonicalize_eq`. -/
@@ -531,59 +531,59 @@ theorem finishNormalizeReflectiveApply_parallelOrderAgnostic
       (constructor == declaration.quoteConstructor) = true
   · cases related with
     | nil =>
-        simp only [finishNormalizeReflectiveApply, quoteHead, if_true]
+        simp only [finishNormalizeReflectiveApply, quoteHead, ite_true]
         exact .apply constructor .nil
     | cons headRelated tailRelated =>
         cases tailRelated with
         | cons secondRelated restRelated =>
-            simp only [finishNormalizeReflectiveApply, quoteHead, if_true]
+            simp only [finishNormalizeReflectiveApply, quoteHead, ite_true]
             exact .apply constructor
               (.cons headRelated (.cons secondRelated restRelated))
         | nil =>
             cases headRelated with
             | bvar index =>
                 simp only [finishNormalizeReflectiveApply, quoteHead,
-                  if_true]
+                  ite_true]
                 exact .apply constructor (.cons (.bvar index) .nil)
             | fvar name =>
                 simp only [finishNormalizeReflectiveApply, quoteHead,
-                  if_true]
+                  ite_true]
                 exact .apply constructor (.cons (.fvar name) .nil)
             | lambda binder body =>
                 simp only [finishNormalizeReflectiveApply, quoteHead,
-                  if_true]
+                  ite_true]
                 exact .apply constructor (.cons (.lambda binder body) .nil)
             | multiLambda arity binders body =>
                 simp only [finishNormalizeReflectiveApply, quoteHead,
-                  if_true]
+                  ite_true]
                 exact .apply constructor
                   (.cons (.multiLambda arity binders body) .nil)
             | subst body replacement =>
                 simp only [finishNormalizeReflectiveApply, quoteHead,
-                  if_true]
+                  ite_true]
                 exact .apply constructor (.cons (.subst body replacement) .nil)
             | collection collectionType rest elements =>
                 simp only [finishNormalizeReflectiveApply, quoteHead,
-                  if_true]
+                  ite_true]
                 exact .apply constructor
                   (.cons (.collection collectionType rest elements) .nil)
             | parallel pointwise permutation =>
                 simp only [finishNormalizeReflectiveApply, quoteHead,
-                  if_true]
+                  ite_true]
                 exact .apply constructor
                   (.cons (.parallel pointwise permutation) .nil)
             | @apply innerHead innerLeft innerRight innerRelated =>
                 cases innerRelated with
                 | nil =>
                     simp only [finishNormalizeReflectiveApply, quoteHead,
-                      if_true]
+                      ite_true]
                     exact .apply constructor
                       (.cons (.apply innerHead .nil) .nil)
                 | cons payloadRelated payloadTail =>
                     cases payloadTail with
                     | cons secondPayload restPayload =>
                         simp only [finishNormalizeReflectiveApply, quoteHead,
-                          if_true]
+                          ite_true]
                         exact .apply constructor
                           (.cons (.apply innerHead
                             (.cons payloadRelated
@@ -592,10 +592,10 @@ theorem finishNormalizeReflectiveApply_parallelOrderAgnostic
                         by_cases dropHead :
                             (innerHead == declaration.dropConstructor) = true
                         · simp only [finishNormalizeReflectiveApply,
-                            quoteHead, if_true, dropHead]
+                            quoteHead, ite_true, dropHead]
                           exact payloadRelated
                         · simp only [finishNormalizeReflectiveApply,
-                            quoteHead, if_true, dropHead, if_false,
+                            quoteHead, ite_true, dropHead, ite_false,
                             Bool.false_eq_true]
                           exact .apply constructor
                             (.cons (.apply innerHead
@@ -604,7 +604,7 @@ theorem finishNormalizeReflectiveApply_parallelOrderAgnostic
         (constructor == declaration.quoteConstructor) = false :=
       Bool.not_eq_true _ ▸ (by simpa using quoteHead)
     simp only [finishNormalizeReflectiveApply, quoteHeadFalse,
-      Bool.false_eq_true, if_false]
+      Bool.false_eq_true, ite_false]
     exact .apply constructor related
 
 /-- Keyed and plain reflective canonicalization differ only by hereditary
@@ -715,7 +715,7 @@ private theorem parallelContents_collapseParallel_eq_of_flat
             List.filter_eq_self.mpr (fun element membership =>
               by simpa using noUnit element membership)
           simp only [collapseParallel, parallelContents, List.flatMap_cons,
-            List.flatMap_nil, parallelSplice, beq_self_eq_true, if_true,
+            List.flatMap_nil, parallelSplice, beq_self_eq_true, ite_true,
             List.append_nil]
           exact filterFixed
 

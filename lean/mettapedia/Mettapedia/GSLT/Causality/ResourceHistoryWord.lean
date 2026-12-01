@@ -972,7 +972,7 @@ theorem project_of_legitimate {roots : List Key} {word : List ground.Entry}
         firingKey firingConsume firingReads firingSlots word) := by
   unfold project
   unfold Mettapedia.Machines.CausalReceipt.ResourceFrontier.receipt?
-  exact if_pos (legitimate_sites_nodup legitimate)
+  exact ite_eq_left (legitimate_sites_nodup legitimate)
 
 /-- Firing subtracts the selected row and its takes, then adds that row's slots. -/
 theorem fire_eq {site : Key} (footprint : Footprint site) (bag : Multiset Key) :
@@ -1053,7 +1053,7 @@ theorem project_of_replay {roots : List Key} {word : List ground.Entry}
     project word =
       some (Mettapedia.Machines.CausalReceipt.ResourceFrontier.receipt
         firingKey firingConsume firingReads firingSlots word) :=
-  if_pos (replay_sites_nodup distinct idx replayed)
+  ite_eq_left (replay_sites_nodup distinct idx replayed)
 
 /-! ## Concurrency is not frontier independence
 
@@ -1277,7 +1277,7 @@ theorem replay_reachable (ledger : Ledger) (bag : Multiset Key)
       obtain ⟨later, after, coveredLater, distinctLater⟩ :=
         replay_reachable (step_ledger ledger entry.2.outputs site_live)
           (ground.fire bag entry.2) preserved.1 preserved.2 rest tail continued
-      exact ⟨later, by rw [ledgerAfter, dif_pos site_live]; exact after, coveredLater, distinctLater⟩
+      exact ⟨later, by rw [ledgerAfter, dite_eq_left site_live]; exact after, coveredLater, distinctLater⟩
 
 /-- The tile's two routes are the two ordered firing words. -/
 theorem tile_ordered_words {bag : Multiset Key} (pair : ground.concurrency.Pair bag) :
@@ -1390,7 +1390,7 @@ theorem replay_tile_project
     Mettapedia.GSLT.Distinction.CausalGluing.resourceFrontier_checkedView_invariant
       firingKey firingConsume firingReads firingSlots swap,
     project_of_replay distinct idx replayed,
-    if_pos freshBackward⟩
+    ite_eq_left freshBackward⟩
 
 /-- Declared work and dependency span agree on those two words. The cost is
 read from the shared dependency view. -/
@@ -1661,9 +1661,9 @@ theorem rowValue_present {rows : List PayloadRow} {key : Key} {value : Atom}
     ∃ row ∈ rows, row.key = key ∧ row.value = value := by
   obtain ⟨row, member, selected⟩ := List.exists_of_findSome?_eq_some found
   by_cases same : row.key = key
-  · simp only [same, if_pos, Option.some.injEq] at selected
+  · simp only [same, ite_eq_left, Option.some.injEq] at selected
     exact ⟨row, member, same, selected⟩
-  · simp only [same, if_false] at selected
+  · simp only [same, ite_false] at selected
     contradiction
 
 /-- Ordered premise claims refer to rows with the requested literal payload. -/

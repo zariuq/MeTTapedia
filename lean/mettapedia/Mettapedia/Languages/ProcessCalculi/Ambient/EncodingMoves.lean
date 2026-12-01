@@ -394,7 +394,7 @@ private theorem move_objects {entering : Bool} {relabel : Nat → Nat} {here nam
   intro e h
   cases entering <;>
     simp only [locatedReactions, LocRedex.parts, LocRedex.before, LocRedex.capability, Bool.false_eq_true,
-      if_true, if_false, List.cons_append, List.nil_append, List.mem_cons, List.not_mem_nil, or_false] at h
+      ite_true, ite_false, List.cons_append, List.nil_append, List.mem_cons, List.not_mem_nil, or_false] at h
   · rcases h with rfl | rfl | rfl | rfl | rfl
     · simp [isObjectPattern, isObjectPatternList, renObj nameObj]
     · simp [isObjectPattern, isObjectPatternList, renObj targetObj, encode_object' (here := .bvar 0) rfl procObj]

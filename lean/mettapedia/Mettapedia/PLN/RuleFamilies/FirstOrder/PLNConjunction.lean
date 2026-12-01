@@ -109,7 +109,7 @@ theorem hypergeometricPMF_zero (n a b : ℕ) (_ha : a ≤ n) (hb : b ≤ n) (hab
       (Nat.choose (n - a) b : ℕ) / (Nat.choose n b : ℕ) := by
   unfold hypergeometricPMF
   have h_cond : 0 ≤ a ∧ 0 ≤ b ∧ b - 0 ≤ n - a ∧ b ≤ n := ⟨Nat.zero_le a, Nat.zero_le b, by omega, hb⟩
-  rw [dif_pos h_cond]
+  rw [dite_eq_left h_cond]
   simp only [Nat.choose_zero_right, Nat.sub_zero, one_mul]
 
 /-! ## Symmetries of Hypergeometric Distribution
@@ -144,7 +144,7 @@ theorem hypergeometricPMF_symmetry_complement (N K n k : ℕ)
     exact hk_K
   have cond2 : n - k ≤ N - K ∧ n - k ≤ n ∧ n - (n - k) ≤ N - (N - K) ∧ n ≤ N :=
     ⟨h_nk_le_NK, h_nk_le_n, h_sub, hn⟩
-  rw [dif_pos cond1, dif_pos cond2]
+  rw [dite_eq_left cond1, dite_eq_left cond2]
   -- C(K, k) × C(N-K, n-k) = C(N-K, n-k) × C(N-(N-K), n-(n-k))
   --                       = C(N-K, n-k) × C(K, k)
   simp only [Nat.sub_sub_self hK, Nat.sub_sub_self hk_n]
@@ -170,7 +170,7 @@ theorem conjunction_lower_bound (n a b : ℕ) (ha : a ≤ n) (_hb : b ≤ n) (ha
   -- So for k < a + b - n, this constraint fails
   have h_fail : ¬(k ≤ a ∧ k ≤ b ∧ b - k ≤ n - a ∧ b ≤ n) := by
     push Not; intro _ _ h3; omega
-  rw [dif_neg h_fail]
+  rw [dite_eq_right h_fail]
 
 /-- Upper bound: P(A ∧ B) ≤ min(p_A, p_B) (trivial inclusion bound)
 
@@ -193,7 +193,7 @@ theorem conjunction_upper_bound (n a b : ℕ) (_ha : a ≤ n) (_hb : b ≤ n) :
     rcases this with ha_lt | hb_lt
     · exact absurd hka (Nat.not_le.mpr ha_lt)
     · exact absurd hkb (Nat.not_le.mpr hb_lt)
-  rw [dif_neg h_fail]
+  rw [dite_eq_right h_fail]
 
 /-! ## Independence Special Case
 
@@ -446,12 +446,12 @@ theorem hypergeometricPMF_eq_zero_of_not_mem (n a b k : ℕ)
   · have neg_cond : ¬(k ≤ a ∧ k ≤ b ∧ b - k ≤ n - a ∧ b ≤ n) := by
       intro ⟨h1, h2, h3, _⟩
       exact h_invalid ⟨h1, h2, h3⟩
-    exact dif_neg neg_cond
+    exact dite_eq_right neg_cond
   · have neg_cond : ¬(k ≤ a ∧ k ≤ b ∧ b - k ≤ n - a ∧ b ≤ n) := by
       intro ⟨h1, h2, _, _⟩
       have hk_le_min : k ≤ min a b := Nat.le_min.mpr ⟨h1, h2⟩
       omega
-    exact dif_neg neg_cond
+    exact dite_eq_right neg_cond
 
 /-- The PMF is nonzero on valid support elements -/
 theorem hypergeometricPMF_pos_of_valid (n a b k : ℕ)
@@ -459,7 +459,7 @@ theorem hypergeometricPMF_pos_of_valid (n a b k : ℕ)
     hypergeometricPMF n a b k ≠ 0 := by
   unfold hypergeometricPMF
   have h_valid : k ≤ a ∧ k ≤ b ∧ b - k ≤ n - a ∧ b ≤ n := ⟨hka, hkb, hbk, hb⟩
-  rw [dif_pos h_valid]
+  rw [dite_eq_left h_valid]
   simp only [ne_eq, ENNReal.div_eq_zero_iff, ENNReal.natCast_ne_top, or_false]
   simp only [Nat.cast_eq_zero]
   intro h

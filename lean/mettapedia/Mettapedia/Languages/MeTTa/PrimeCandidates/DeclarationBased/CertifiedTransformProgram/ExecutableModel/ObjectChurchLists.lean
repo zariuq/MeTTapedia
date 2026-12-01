@@ -452,9 +452,9 @@ theorem contList_methodsAt (π : Ideal) :
   | [], _, _ => Ideal.ContList.const _
   | c :: cs, μs, k => by
       by_cases h : k = c.1
-      · simp only [methodsAt, if_pos h]
+      · simp only [methodsAt, ite_eq_left h]
         exact contList_caseValue _ _ _
-      · simp only [methodsAt, if_neg h]
+      · simp only [methodsAt, ite_eq_right h]
         exact contList_methodsAt π cs μs.tail k
 
 theorem cont_methodsAt_motive :
@@ -463,9 +463,9 @@ theorem cont_methodsAt_motive :
   | [], _, _, _ => Ideal.Cont.const _
   | c :: cs, μs, k, zs => by
       by_cases h : k = c.1
-      · simp only [methodsAt, if_pos h]
+      · simp only [methodsAt, ite_eq_left h]
         exact cont_caseValue_motive _ _ _
-      · simp only [methodsAt, if_neg h]
+      · simp only [methodsAt, ite_eq_right h]
         exact cont_methodsAt_motive cs μs.tail k zs
 
 theorem cont_methodsAt_method (π : Ideal) :
@@ -474,13 +474,13 @@ theorem cont_methodsAt_method (π : Ideal) :
   | [], _, _, _, _ => Ideal.Cont.const _
   | c :: cs, pre, post, k, zs => by
       by_cases h : k = c.1
-      · simp only [methodsAt, if_pos h]
+      · simp only [methodsAt, ite_eq_left h]
         cases pre with
         | nil => exact cont_caseValue_method π c.2 zs
         | cons p pre =>
             simp only [List.cons_append, List.headD_cons]
             exact Ideal.Cont.const _
-      · simp only [methodsAt, if_neg h]
+      · simp only [methodsAt, ite_eq_right h]
         cases pre with
         | nil =>
             simp only [List.nil_append, List.tail_cons]
@@ -505,7 +505,7 @@ theorem methodsAt_getElem (π : Ideal) :
       have hk : k ≠ c.1 := fun e => nodup.1 (e ▸ List.mem_map.2 ⟨(k, bs), List.mem_of_getElem? h,
           rfl⟩)
       funext zs
-      simp only [methodsAt, if_neg hk]
+      simp only [methodsAt, ite_eq_right hk]
       rw [methodsAt_getElem π μs.tail nodup.2 h]
       cases μs <;> rfl
 
@@ -799,7 +799,7 @@ theorem shapesOf_getElem? :
       have hk : k ≠ c.1 := fun e =>
         nodup.1 (e ▸ List.mem_map.2 ⟨(k, fs), List.mem_of_getElem? h, rfl⟩)
       have h' : cs[i]? = some (k, fs) := by simpa only [List.getElem?_cons_succ] using h
-      rw [shapesOf, if_neg hk, shapesOf_getElem? _ nodup.2 h']
+      rw [shapesOf, ite_eq_right hk, shapesOf_getElem? _ nodup.2 h']
       simp only [List.take_succ_cons, paramTypes, List.flatMap_cons, List.length_append,
         Nat.add_assoc]
 
@@ -808,7 +808,7 @@ theorem shapesOf_none : ∀ (j : Nat) {cs : List (DeclName × List (CtorField))}
   | _, [], _, _ => rfl
   | j, c :: cs, k, h => by
       rw [List.map_cons, List.mem_cons, not_or] at h
-      rw [shapesOf, if_neg h.1, shapesOf_none _ h.2]
+      rw [shapesOf, ite_eq_right h.1, shapesOf_none _ h.2]
 
 /-- The parameters of the constructors around the constructor at `i`. -/
 theorem paramTypes_split {cs : List (DeclName × List (CtorField))} {i : Nat} {k : DeclName}
@@ -1077,7 +1077,7 @@ abbrev dataChurch (d : Datatype Tower.Head) : ChurchRules (rulesWith objectRules
 abbrev recTypeI (d : Datatype Tower.Head) : Ideal :=
   cinterp (dataReading d) (liftTm (recType d.type d.motiveUniverse d.ctors)) Env.nil
 
-theorem dataReading_recursor : (dataReading d).const d.recursor = recConstI d := if_pos rfl
+theorem dataReading_recursor : (dataReading d).const d.recursor = recConstI d := ite_eq_left rfl
 
 section Admissible
 
@@ -1085,7 +1085,7 @@ variable {d : Datatype Tower.Head} (hd : d.Admissible objectChurch)
 include hd
 
 theorem dataReading_type : (dataReading d).const d.type = dataTypeI d := by
-  simp only [dataReading, dataStage, if_neg (Ne.symm hd.distinct.recNotType), if_true]
+  simp only [dataReading, dataStage, ite_eq_right (Ne.symm hd.distinct.recNotType), ite_true]
 
 theorem dataReading_ctor {i : Nat} {k : DeclName} {fs : List CtorField}
     (h : d.ctors[i]? = some (k, fs)) :
@@ -1094,7 +1094,7 @@ theorem dataReading_ctor {i : Nat} {k : DeclName} {fs : List CtorField}
   have mem : k ∈ d.ctors.map Prod.fst := List.mem_map.2 ⟨(k, fs), List.mem_of_getElem? h, rfl⟩
   have h₁ : k ≠ d.recursor := fun e => hd.distinct.recNotCtor (e ▸ mem)
   have h₂ : k ≠ d.type := fun e => hd.distinct.typeNotCtor (e ▸ mem)
-  simp only [dataReading, dataStage, if_neg h₁, if_neg h₂,
+  simp only [dataReading, dataStage, ite_eq_right h₁, ite_eq_right h₂,
     shapesOf_getElem? 0 hd.distinct.ctorsNodup h, Nat.zero_add]
 
 /-- **The reading agrees with the object reading** on every constant the object package
@@ -1105,7 +1105,7 @@ theorem dataReading_object {c : DeclName} (h : objectChurch.constantType c ≠ n
   have notCtor : c ∉ d.ctors.map Prod.fst := fun hc => by
     obtain ⟨e, he, rfl⟩ := List.mem_map.1 hc
     exact h (hd.new.ctorsNew e he)
-  simp only [dataReading, dataStage, if_neg (ne hd.new.recNew), if_neg (ne hd.new.typeNew),
+  simp only [dataReading, dataStage, ite_eq_right (ne hd.new.recNew), ite_eq_right (ne hd.new.typeNew),
     shapesOf_none 0 notCtor]
 
 /-- A closed field type is read as the object reading reads it. -/
@@ -1247,7 +1247,7 @@ theorem dataReading_recursor_eq :
   rw [dataReading_recursor, recConstI]
   congr 1
   exact congrFun (cinterp_congr (Rd := dataStage d) (Rd' := dataReading d) rfl _
-    fun c hc => (if_neg (recType_termConsts hd c hc)).symm) Env.nil
+    fun c hc => (ite_eq_right (recType_termConsts hd c hc)).symm) Env.nil
 
 omit hd in
 /-- **The recursor's declared type after its motive and methods** is the function type from
@@ -1862,7 +1862,7 @@ def badConsReading : Reading Tower.Head where
 
 theorem badConsReading_of_ne {c : DeclName} (h : c ≠ consN) :
     badConsReading.const c = (dataReading listDecl).const c :=
-  if_neg h
+  ite_eq_right h
 
 /-- That `cons` is an element of its declared type, and sends every number and list to the
 empty list. -/
@@ -1905,7 +1905,7 @@ theorem badCons_not_valid : ¬ ReadingValid badConsReading (dataChurch listDecl)
         (badConsReading.const nilN)) =
     Ideal.app (badConsReading.const sucN) (badConsReading.const zeroN) at e
   have hcons : badConsReading.const consN = badConsConst := by
-    simp only [badConsReading, if_true]
+    simp only [badConsReading, ite_true]
   rw [hcons, app_badCons, hlist, hnum, hzero, hsuc,
     app_sucConst objectChurchReading numNames objectChurchReading_num,
     Ideal.projT_natI_zeroI, badConsReading_of_ne (by decide)] at e

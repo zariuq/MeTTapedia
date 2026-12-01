@@ -317,11 +317,11 @@ theorem chain_thresholdOracle (n : ℕ) : chain.thresholdOracle Nat.lt_wfRel.wf 
   classical
   induction n with
   | zero =>
-    rw [chain.thresholdOracle_apply Nat.lt_wfRel.wf chain_stratified 0, if_pos]
+    rw [chain.thresholdOracle_apply Nat.lt_wfRel.wf chain_stratified 0, ite_eq_left]
     show (1 / 2 : ℝ) < 2 / 3
     norm_num
   | succ n previous =>
-    rw [chain.thresholdOracle_apply Nat.lt_wfRel.wf chain_stratified (n + 1), if_pos]
+    rw [chain.thresholdOracle_apply Nat.lt_wfRel.wf chain_stratified (n + 1), ite_eq_left]
     show (1 / 2 : ℝ) < (chain.thresholdOracle Nat.lt_wfRel.wf n : ℝ)
     rw [previous, Set.Icc.coe_one]
     norm_num

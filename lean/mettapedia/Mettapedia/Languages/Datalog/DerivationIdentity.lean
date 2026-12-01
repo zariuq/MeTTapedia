@@ -142,7 +142,7 @@ theorem positional_readback {environment : Environment} {clause : Clause} {groun
   have length : (clauseVariables clause).length = (grounding.map Prod.snd).length := by
     rw [← names]
     simp
-  simp only [decodeGrounding?, if_pos length]
+  simp only [decodeGrounding?, ite_eq_left length]
   rw [← names]
   congr 1
   clear checked names length

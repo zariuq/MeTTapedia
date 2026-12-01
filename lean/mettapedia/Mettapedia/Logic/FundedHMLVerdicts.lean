@@ -26,12 +26,12 @@ def publicAnswer (configuration : Configuration State n) : Option Bool :=
 
 theorem publicAnswer_unfinished (configuration : Configuration State n)
     (unfinished : configuration.pending ≠ []) : publicAnswer configuration = none :=
-  if_neg unfinished
+  ite_eq_right unfinished
 
 theorem publicAnswer_completed (configuration : Configuration State n)
     (complete : configuration.pending = []) (answer : Bool) (stack : List Bool)
     (readout : configuration.stack = answer :: stack) : publicAnswer configuration = some answer := by
-  simp only [publicAnswer, complete, if_true, readout, List.head?_cons]
+  simp only [publicAnswer, complete, ite_true, readout, List.head?_cons]
 
 structure Prefix (presentation : SuccessorPresentation State Action)
     (formula : Formula Action n) (admitted : formula.isHML = true)
@@ -114,11 +114,11 @@ theorem attempt_answer :
     exact (publicAnswer_completed _ complete _ stack
       (compiled_completed_readout presentation formula admitted environment state stack budget 0
         (attempt presentation formula admitted environment state stack budget).path complete)).trans
-          (if_pos affordable).symm
+          (ite_eq_left affordable).symm
   · have unfinished : (attempt presentation formula admitted environment state stack budget).endpoint.pending ≠ [] := by
       intro complete
       exact affordable ((compiled_run_complete presentation formula admitted environment state stack budget 0).1 complete)
-    exact (publicAnswer_unfinished _ unfinished).trans (if_neg affordable).symm
+    exact (publicAnswer_unfinished _ unfinished).trans (ite_eq_right affordable).symm
 
 theorem attempt_spent :
     (attempt presentation formula admitted environment state stack budget).endpoint.spent =

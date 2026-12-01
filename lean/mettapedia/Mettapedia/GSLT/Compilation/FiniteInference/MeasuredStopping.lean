@@ -76,7 +76,7 @@ theorem measured_law (goal : Fin n → Bool) (ks : List (KrausChannel n n J)) (s
   | cons k ks ih =>
     apply bind_support
     intro i positive
-    rw [posterior, dif_pos positive, positive_posterior ρ i positive, ih]
+    rw [posterior, dite_eq_left positive, positive_posterior ρ i positive, ih]
     rfl
 
 theorem first_detection (goal : Fin n → Bool) (ks : List (KrausChannel n n J)) (ρ : DensityMatrix n) :

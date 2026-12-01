@@ -181,7 +181,7 @@ theorem node_more_allocated {encoding : CollectionEncoding σ} {heap : Heap σ.s
     have allocated := (Array.getElem?_eq_some_iff.mp (rootCell_lookup rootCell)).1
     by_cases seenBefore : actual ∈ seen
     · simp [rootCell, seenBefore] at found
-    · simp only [rootCell, seenBefore, if_false] at found
+    · simp only [rootCell, seenBefore, ite_false] at found
       cases cell with
       | var name link => cases link <;> simp [atCell] at found
       | const value => simp [atCell] at found
@@ -203,7 +203,7 @@ theorem node_free_cell {encoding : CollectionEncoding σ} {heap : Heap σ.scoped
     have existing := rootCell_lookup rootCell
     by_cases seenBefore : actual ∈ seen
     · simp [rootCell, seenBefore] at found
-    · simp only [rootCell, seenBefore, if_false] at found
+    · simp only [rootCell, seenBefore, ite_false] at found
       cases cell with
       | var name link =>
         cases link with

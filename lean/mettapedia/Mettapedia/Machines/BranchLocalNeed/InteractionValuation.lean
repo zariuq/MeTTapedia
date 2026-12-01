@@ -267,13 +267,13 @@ theorem productionReceipt?_iff {source : MachineState}
   | some actual =>
     dsimp only [bind, Option.bind]
     by_cases production : actual.kind = .production
-    · simp only [if_pos production, Option.some.injEq]
+    · simp only [ite_eq_left production, Option.some.injEq]
       constructor
       · intro same
         subst receipt
         exact ⟨rfl, production⟩
       · exact fun accepted => accepted.1
-    · simp only [if_neg production, reduceCtorEq, false_iff, Option.some.injEq]
+    · simp only [ite_eq_right production, reduceCtorEq, false_iff, Option.some.injEq]
       rintro ⟨same, produced⟩
       cases same
       exact production produced

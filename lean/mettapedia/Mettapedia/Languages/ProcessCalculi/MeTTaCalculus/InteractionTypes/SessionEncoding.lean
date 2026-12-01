@@ -511,7 +511,7 @@ theorem single_session_deadlockFree {C : Config ι Ch} (typed : WellTyped C) (c 
     · simp only [SOcc.msg.injEq] at eq
       obtain ⟨-, idxEq⟩ := eq
       rw [send, recv]
-      simp only [reduceCtorEq, if_false, if_true, add_zero]
+      simp only [reduceCtorEq, ite_false, ite_true, add_zero]
       have : e.pos = e'.pos := by rw [← singleP.2, ← singleQ.2, idxEq]
       omega
 

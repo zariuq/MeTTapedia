@@ -74,7 +74,7 @@ theorem matched_enabled {sort : S.Srt} {operator : S.Operator sort}
   classical
   by_cases present : address ∈ rule.observed
   · exact (matching address present).trans
-      (by simpa only [observedGuard, dif_pos present] using enabled)
+      (by simpa only [observedGuard, dite_eq_left present] using enabled)
   · simp [observedGuard, present] at enabled
 
 /-- Interpret a finite rule's positive-variable family at a matching complete guard. -/
@@ -143,7 +143,7 @@ theorem toSchemas_denotes (presentation : FinitePresentation Actions)
   by_cases firing : ∃ rule ∈ presentation sort operator action, rule.Matches guard
   · have computed : universalReadout Actions (toSchemas Actions presentation) operator guard action =
         some firing.choose.readout := by
-      simp only [universalReadout, toSchemas, dif_pos firing, Option.map_some]
+      simp only [universalReadout, toSchemas, dite_eq_left firing, Option.map_some]
       exact congrArg some (firing.choose.matched_target_readout guard firing.choose_spec.2)
     rw [computed, Option.some.injEq]
     constructor
@@ -152,7 +152,7 @@ theorem toSchemas_denotes (presentation : FinitePresentation Actions)
     · rintro ⟨rule, member, matching, readout⟩
       exact (consistent sort operator action guard firing.choose rule
         firing.choose_spec.1 firing.choose_spec.2 member matching).trans readout
-  · simp only [universalReadout, toSchemas, dif_neg firing, Option.map_none]
+  · simp only [universalReadout, toSchemas, dite_eq_right firing, Option.map_none]
     constructor
     · intro impossible
       cases impossible

@@ -78,7 +78,7 @@ theorem tasks_work (equationFree : plan.equations = []) (source : Pattern)
     | yield item next ih => intro ordinal; exact congrArg (1 + ·) (ih () (ordinal + 1))
   rw [mapped, (GeneralOccurrenceFrontier.LocalEquationFree.Suspended.stream_readouts
     (request plan bound type source) equationFree).2]
-  rw [frontier, dif_pos checked]
+  rw [frontier, dite_eq_left checked]
   simp only [List.length_map, completionBudget]
 
 def cursorBackend

@@ -114,24 +114,24 @@ def showerSeed : KRelation mapleCourtSig (Which (Fin 2)) := seedOf showerRunning
 @[simp] theorem pipeSeed_pipeLeak : pipeSeed pipeLeak₁ = pipeProv := by
   simp [pipeSeed, seedOf, pipeProv]
 @[simp] theorem pipeSeed_showerRunning : pipeSeed showerRunning₁ = 0 := by
-  simp only [pipeSeed, seedOf]; exact if_neg (by decide)
+  simp only [pipeSeed, seedOf]; exact ite_eq_right (by decide)
 @[simp] theorem pipeSeed_wallHumidity : pipeSeed wallHumidity₁ = 0 := by
-  simp only [pipeSeed, seedOf]; exact if_neg (by decide)
+  simp only [pipeSeed, seedOf]; exact ite_eq_right (by decide)
 @[simp] theorem pipeSeed_bathroomHumidity : pipeSeed bathroomHumidity₁ = 0 := by
-  simp only [pipeSeed, seedOf]; exact if_neg (by decide)
+  simp only [pipeSeed, seedOf]; exact ite_eq_right (by decide)
 @[simp] theorem pipeSeed_moldRisk : pipeSeed moldRisk₁ = 0 := by
-  simp only [pipeSeed, seedOf]; exact if_neg (by decide)
+  simp only [pipeSeed, seedOf]; exact ite_eq_right (by decide)
 
 @[simp] theorem showerSeed_pipeLeak : showerSeed pipeLeak₁ = 0 := by
-  simp only [showerSeed, seedOf]; exact if_neg (by decide)
+  simp only [showerSeed, seedOf]; exact ite_eq_right (by decide)
 @[simp] theorem showerSeed_showerRunning : showerSeed showerRunning₁ = showerProv := by
   simp [showerSeed, seedOf, showerProv]
 @[simp] theorem showerSeed_wallHumidity : showerSeed wallHumidity₁ = 0 := by
-  simp only [showerSeed, seedOf]; exact if_neg (by decide)
+  simp only [showerSeed, seedOf]; exact ite_eq_right (by decide)
 @[simp] theorem showerSeed_bathroomHumidity : showerSeed bathroomHumidity₁ = 0 := by
-  simp only [showerSeed, seedOf]; exact if_neg (by decide)
+  simp only [showerSeed, seedOf]; exact ite_eq_right (by decide)
 @[simp] theorem showerSeed_moldRisk : showerSeed moldRisk₁ = 0 := by
-  simp only [showerSeed, seedOf]; exact if_neg (by decide)
+  simp only [showerSeed, seedOf]; exact ite_eq_right (by decide)
 
 /-! ## 4. Unique grounding -/
 

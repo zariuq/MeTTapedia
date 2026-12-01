@@ -265,7 +265,7 @@ theorem depHolds_subst {source target : DepContext} {images : String → Pattern
   have instance' := holds _ (substitution assignment valuation)
   have agree : ∀ name ∈ target.names,
       (if name ∈ target.names then freeSubst assignment (images name) else .fvar name) =
-        freeSubst assignment (images name) := fun name member => by simp only [member, if_true]
+        freeSubst assignment (images name) := fun name member => by simp only [member, ite_true]
   rw [Formula.substTerms_congr agree formula formulaWithin, freeSubst_congr agree termWithin] at instance'
   rwa [Formula.substTerms_comp, freeSubst_comp]
 
@@ -301,7 +301,7 @@ theorem depPi_intro {context : DepContext} {name : String} {sort : TypeExpr} {re
   intro assignment valuation value closedValue typedValue refined
   have agree : ∀ other ∈ context.names, extendAt assignment name value other = assignment other := fun other member => by
     have different : other ≠ name := fun same => fresh (same ▸ member)
-    simp only [extendAt, different, if_false]
+    simp only [extendAt, different, ite_false]
   have extended : DepValuation T (context ++ [(name, sort, refinement)]) (extendAt assignment name value) := by
     refine ⟨fun entry member => ?_, fun other outside => ?_⟩
     · rcases List.mem_append.mp member with inside | last
@@ -309,7 +309,7 @@ theorem depPi_intro {context : DepContext} {name : String} {sort : TypeExpr} {re
         rw [agree entry.1 entryName, Formula.substTerms_congr agree _ (entriesScoped entry inside)]
         exact valuation.1 entry inside
       · rw [List.mem_singleton.mp last]
-        simp only [extendAt, if_true]
+        simp only [extendAt, ite_true]
         rw [Formula.substTerms_congr agree _ refinementWithin]
         exact ⟨closedValue, typedValue, refined⟩
     · have notOld : other ∉ context.names := fun member => outside (by
@@ -319,7 +319,7 @@ theorem depPi_intro {context : DepContext} {name : String} {sort : TypeExpr} {re
         simp only [DepContext.names, List.map_append, List.mem_append, List.map_cons, List.map_nil,
           List.mem_singleton]
         exact Or.inr same)
-      simp only [extendAt, notNew, if_false]
+      simp only [extendAt, notNew, ite_false]
       exact valuation.2 other notOld
   have instance' := holds _ extended
   rwa [freeSubst_congr agree termWithin] at instance'
@@ -873,7 +873,7 @@ theorem askDep_decided
         (instanceAnswer relEnv signature language fuel forms hint rounds formula term values).Decided) :
     askDep relEnv signature language fuel forms hint rounds fibreOf context formula term ≠ .unknown := by
   unfold askDep
-  rw [if_pos (by simp [nodup, covers])]
+  rw [ite_eq_left (by simp [nodup, covers])]
   split
   · exact JudgmentAnswer.noConfusion
   · rename_i notAll
@@ -890,7 +890,7 @@ theorem askDep_decided
         rcases unsettled.2 with notAll | notProved
         · exact absurd allProved (by simp [notAll])
         · simp [notProved])
-      simp only [candidateCounter, allProved, if_true, Option.isSome_map]
+      simp only [candidateCounter, allProved, ite_true, Option.isSome_map]
       exact refuted
     obtain ⟨pair, found⟩ := Option.isSome_iff_exists.mp
       (List.findSome?_isSome_iff.mpr ⟨values, member, counter⟩)

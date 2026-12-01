@@ -294,9 +294,9 @@ theorem insideLoc_rename {relabel : Nat → Nat} {isLoc isLoc' : Pattern → Pro
   | bvar index =>
       simp only [rename_bvar, insideLoc, liftIndex]
       by_cases below : index < count
-      · simp only [below, if_true]; exact marked_rename below
+      · simp only [below, ite_true]; exact marked_rename below
       · have notBelow : ¬ relabel (index - count) + count < count := by omega
-        simp only [below, if_false, notBelow]
+        simp only [below, ite_false, notBelow]
         simpa [rename_bvar, show relabel (index - count) + count - count = relabel (index - count) by omega] using
           compat (.bvar (index - count)) rfl
   | fvar name => simpa [rename_fvar, insideLoc] using compat (.fvar name) rfl
@@ -434,14 +434,14 @@ theorem par {outer inner : Nat} {first second : List Pattern} (firstNested : Nes
     obtain ⟨_, childFound, childIs⟩ := Option.map_eq_some_iff.mp isChild
     obtain ⟨placeIndex, rfl, placeMoved⟩ := rename_eq_bvar placeIs
     obtain ⟨childIndex, rfl, childMoved⟩ := rename_eq_bvar childIs
-  · simp only [shiftAbove, Nat.not_lt_zero, if_false] at placeMoved childMoved
+  · simp only [shiftAbove, Nat.not_lt_zero, ite_false] at placeMoved childMoved
     have grows := firstGrows original inComponents placeIndex childIndex (by omega) (by omega) placeFound childFound
-    simp only [show ¬ index < inner by omega, show ¬ child < inner by omega, if_false]
+    simp only [show ¬ index < inner by omega, show ¬ child < inner by omega, ite_false]
     rwa [show index - inner = placeIndex by omega, show child - inner = childIndex by omega]
   · simp only [shiftAbove] at placeMoved childMoved
     split_ifs at placeMoved childMoved with placeSmall childSmall childSmall
     · have grows := secondGrows original inComponents placeIndex childIndex placeSmall childSmall placeFound childFound
-      simp only [show index < inner by omega, show child < inner by omega, if_true]
+      simp only [show index < inner by omega, show child < inner by omega, ite_true]
       rwa [← placeMoved, ← childMoved]
     all_goals omega
 
@@ -453,7 +453,7 @@ theorem close {count : Nat} {components : List Pattern} (nested : Nested count c
   refine ⟨fun index => if index < count then depth index + 1 else 0,
     fun component member index child below childBelow isPlaced isChild => ?_⟩
   have childSmall := childrenBelow component member child isChild
-  simp only [childSmall, if_true]
+  simp only [childSmall, ite_true]
   split_ifs with placeSmall
   · exact Nat.succ_lt_succ (grows component member index child placeSmall childSmall isPlaced isChild)
   · exact Nat.succ_pos _
@@ -802,17 +802,17 @@ theorem marked_par {outer inner : Nat} {first second : List Pattern}
       rw [liftBVars_eq_rename, childOf_rename] at isChild
       obtain ⟨child, found, hchild⟩ := Option.map_eq_some_iff.mp isChild
     · obtain ⟨childIndex, _, rfl⟩ := childOf_bvar_of_kind (firstKinds original originalMember) found
-      simp only [rename_bvar, shiftAbove, Nat.not_lt_zero, if_false, Pattern.bvar.injEq] at hchild
+      simp only [rename_bvar, shiftAbove, Nat.not_lt_zero, ite_false, Pattern.bvar.injEq] at hchild
       subst hchild
       exact .inl ⟨by omega, original, originalMember, by simpa using found⟩
     · obtain ⟨childIndex, below, rfl⟩ := childOf_bvar_of_kind (secondKinds original originalMember) found
-      simp only [rename_bvar, shiftAbove, below, if_true, Pattern.bvar.injEq] at hchild
+      simp only [rename_bvar, shiftAbove, below, ite_true, Pattern.bvar.injEq] at hchild
       subst hchild
       exact .inr ⟨below, original, originalMember, found⟩
   · rintro (⟨above, component, member, isChild⟩ | ⟨below, component, member, isChild⟩)
     · refine ⟨liftBVars 0 inner component, List.mem_append_left _ (List.mem_map.mpr ⟨component, member, rfl⟩), ?_⟩
       rw [liftBVars_eq_rename, childOf_rename, isChild, Option.map_some, rename_bvar]
-      simp only [shiftAbove, Nat.not_lt_zero, if_false]; congr 2; omega
+      simp only [shiftAbove, Nat.not_lt_zero, ite_false]; congr 2; omega
     · refine ⟨liftBVars inner outer component, List.mem_append_right _ (List.mem_map.mpr ⟨component, member, rfl⟩), ?_⟩
       simp [liftBVars_eq_rename, childOf_rename, isChild, rename_bvar, shiftAbove, below]
 
@@ -876,12 +876,12 @@ theorem insideLoc_par {isLoc : Pattern → Prop} {outer inner : Nat} {first seco
   · intro pattern isVar
     cases pattern with
     | bvar index =>
-        simp only [rename_bvar, shiftAbove, Nat.not_lt_zero, if_false, insideLoc]
+        simp only [rename_bvar, shiftAbove, Nat.not_lt_zero, ite_false, insideLoc]
         by_cases below : index < outer
-        · simp only [show index + inner < outer + inner by omega, below, if_true, marked]
+        · simp only [show index + inner < outer + inner by omega, below, ite_true, marked]
           exact ⟨fun h => h.elim (fun h => by simpa using h.2) (fun h => by omega),
             fun h => .inl ⟨by omega, by simpa using h⟩⟩
-        · simp only [show ¬ index + inner < outer + inner by omega, below, if_false]
+        · simp only [show ¬ index + inner < outer + inner by omega, below, ite_false]
           rw [show index + inner - (outer + inner) = index - outer by omega]
     | fvar name => simp [rename_fvar, insideLoc]
     | _ => simp [isVariable] at isVar
@@ -890,9 +890,9 @@ theorem insideLoc_par {isLoc : Pattern → Prop} {outer inner : Nat} {first seco
     | bvar index =>
         simp only [rename_bvar, shiftAbove, insideLoc]
         by_cases below : index < inner
-        · simp only [below, if_true, show index < outer + inner by omega, marked]
+        · simp only [below, ite_true, show index < outer + inner by omega, marked]
           exact ⟨fun h => h.elim (fun h => by omega) (fun h => h.2), fun h => .inr ⟨trivial, h⟩⟩
-        · simp only [below, if_false, show ¬ index + outer < outer + inner by omega]
+        · simp only [below, ite_false, show ¬ index + outer < outer + inner by omega]
           rw [show index + outer - (outer + inner) = index - inner by omega]
     | fvar name => simp [rename_fvar, insideLoc]
     | _ => simp [isVariable] at isVar
@@ -942,7 +942,7 @@ theorem WellLocated.par {isLoc : Pattern → Prop} {place : Pattern} {first seco
     firstWell (shiftAbove_injective 0 inner) (.inl (by rw [← liftIs, liftBVars_par_outer]))
     (fun _ below => by simp [shiftAbove]; omega)
     (fun index _ => by
-      simp only [shiftAbove, Nat.not_lt_zero, if_false, marked]
+      simp only [shiftAbove, Nat.not_lt_zero, ite_false, marked]
       exact ⟨fun h => h.elim (fun h => by simpa using h.2) (fun h => by omega),
         fun h => .inl ⟨by omega, by simpa using h⟩⟩) firstLoc
   have secondHalf := WellLocated.embed (total := outer + inner)
@@ -950,7 +950,7 @@ theorem WellLocated.par {isLoc : Pattern → Prop} {place : Pattern} {first seco
     secondWell (shiftAbove_injective inner outer) (.inl (by rw [← liftIs, liftBVars_par_inner]))
     (fun _ below => by simp [shiftAbove, below]; omega)
     (fun index below => by
-      simp only [shiftAbove, below, if_true, marked]
+      simp only [shiftAbove, below, ite_true, marked]
       exact ⟨fun h => h.elim (fun h => by omega) (fun h => h.2), fun h => .inr ⟨trivial, h⟩⟩) secondLoc
   simp only [← liftIs] at firstHalf secondHalf
   simp only [Prenex.par]
@@ -960,10 +960,10 @@ theorem WellLocated.par {isLoc : Pattern → Prop} {place : Pattern} {first seco
   rw [List.filter_append, List.length_append,
     childFilter_map_shift firstKinds 0 inner index (decide (inner ≤ index)) (index - inner) (fun c _ => by
       rw [Bool.eq_iff_iff]
-      simp only [shiftAbove, Nat.not_lt_zero, if_false, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq]; omega),
+      simp only [shiftAbove, Nat.not_lt_zero, ite_false, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq]; omega),
     childFilter_map_shift secondKinds inner outer index (decide (index < inner)) index (fun c hc => by
       rw [Bool.eq_iff_iff]
-      simp only [shiftAbove, hc, if_true, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq]; omega)]
+      simp only [shiftAbove, hc, ite_true, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq]; omega)]
   split_ifs with h1 h2 h2
   · simp only [decide_eq_true_eq] at h1 h2; omega
   · simpa using firstWell.unique (index - inner)
@@ -1018,7 +1018,7 @@ private theorem insideLoc_succ_under {isLoc under : Pattern → Prop} {count : N
         · subst equal; simp [htop]
         · have above : ¬ index < count + 1 := by omega
           obtain ⟨rest, restIs⟩ : ∃ rest, index - count = rest + 1 := ⟨index - count - 1, by omega⟩
-          simp only [above, below, if_false, restIs]
+          simp only [above, below, ite_false, restIs]
           rw [show index - (count + 1) = rest by omega]
           exact hsucc rest
   | fvar name => exact hfvar name
@@ -1107,12 +1107,12 @@ theorem WellLocated.close_marker {markerLabel : String} (isMarker : markerLabel 
   · rw [List.filter_cons]
     by_cases equal : index = count
     · subst equal
-      rw [if_pos (by simp [markerChild]), List.length_cons, List.filter_eq_nil_iff.mpr]
+      rw [ite_eq_left (by simp [markerChild]), List.length_cons, List.filter_eq_nil_iff.mpr]
       · simp
       intro c hc hch
       obtain ⟨_, below, same⟩ := childOf_bvar_of_kind (kinds c hc) (by simpa using hch)
       simp at same; omega
-    · rw [if_neg (by simp [markerChild, Ne.symm equal])]
+    · rw [ite_eq_right (by simp [markerChild, Ne.symm equal])]
       exact well.unique index
   · rcases List.mem_cons.mp member with rfl | inComponents
     · refine ⟨.marker isMarker (Nat.lt_succ_self _),
@@ -1126,12 +1126,12 @@ theorem WellLocated.close_marker {markerLabel : String} (isMarker : markerLabel 
         fun _ isMsg => by simp only [markerIs, messageOf] at isMsg; split_ifs at isMsg with h; subst h; simp [markers] at isMarker,
         fun _ _ _ isCap => by obtain ⟨rfl, -⟩ := Pattern.apply.inj (markerIs.symm.trans isCap); simp [markers] at isMarker,
         fun _ _ _ _ isIn _ => by simp [markerIs] at isIn⟩
-      simp only [markerIs, nameOf, if_pos isMarker, Option.some.injEq] at isName
+      simp only [markerIs, nameOf, ite_eq_left isMarker, Option.some.injEq] at isName
       subst isName
       refine ⟨by cases name <;> simp_all [isVariable, liftBVars], fun inside => nameApart ?_⟩
       cases name with
       | bvar index =>
-          simp only [liftBVars, Nat.zero_le, if_true, insideLoc] at inside
+          simp only [liftBVars, Nat.zero_le, ite_true, insideLoc] at inside
           cases index with
           | zero => trivial
           | succ rest =>
@@ -1224,7 +1224,7 @@ theorem WellLocated.freeIn_outer {isLoc : Pattern → Prop} {place : Pattern} {f
         · have isVar := locVariables place placeLoc
           cases place with
           | bvar outer =>
-              simp only [liftBVars, Nat.zero_le, if_true, freeIn_bvar] at freeAt
+              simp only [liftBVars, Nat.zero_le, ite_true, freeIn_bvar] at freeAt
               exact .inl (congrArg Pattern.bvar (by omega))
           | fvar _ => simp [liftBVars] at freeAt; exact absurd freeAt not_freeIn_fvar
           | _ => simp [isVariable] at isVar
@@ -1267,7 +1267,7 @@ theorem WellLocated.freeIn_outer {isLoc : Pattern → Prop} {place : Pattern} {f
         · rw [Nat.add_sub_cancel] at same
           have atIs : at' = .bvar index := by
             cases at' with
-            | bvar _ => simp only [liftBVars, Nat.zero_le, if_true, Pattern.bvar.injEq] at same; exact congrArg _ (by omega)
+            | bvar _ => simp only [liftBVars, Nat.zero_le, ite_true, Pattern.bvar.injEq] at same; exact congrArg _ (by omega)
             | _ => simp [liftBVars] at same
           exact atPlace at' found (atIs ▸ .bvar index)
         · rw [Nat.add_sub_cancel] at apart

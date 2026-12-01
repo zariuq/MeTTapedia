@@ -360,7 +360,7 @@ theorem setValUpTo_stable {heads : Tower.Head → ZFSet.{u}} {k : Nat} {tag : Ob
   | base => rfl
   | succ j hkj ih =>
       show (if tag.stage ≤ j then setValUpTo heads j tag else _) = _
-      rw [if_pos (Nat.le_trans hs hkj), ih]
+      rw [ite_eq_left (Nat.le_trans hs hkj), ih]
 
 /-- **The values are a fixed point**: every constant has its value in the values of all the
 constants. -/
@@ -380,7 +380,7 @@ theorem objectSetConsts_const (h : CofinalInaccessibles.{u}) (c : DeclName) :
   | k + 1 =>
       show (if tag.stage ≤ k then setValUpTo (objHeads h) k tag
         else tag.setRaw (objHeads h) fun c => setValUpTo (objHeads h) k (objConst c)) = _
-      rw [if_neg (by omega)]
+      rw [ite_eq_right (by omega)]
       exact setRaw_congr tag fun c' lt => agreeUpTo k (by omega) c' (by omega)
 
 theorem objectSetConsts_of (h : CofinalInaccessibles.{u}) {c : DeclName} {tag : ObjConst}

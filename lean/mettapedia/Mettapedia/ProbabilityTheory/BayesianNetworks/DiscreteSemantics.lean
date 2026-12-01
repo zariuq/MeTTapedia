@@ -286,7 +286,7 @@ private lemma sum_nodeProb_sink_eq_one (cpt : bn.DiscreteCPT) (s : V) (hs : bn.g
            (cpt.cpt s (parentAssignOfConfig cpt ((Equiv.piSplitAt s bn.stateSpace).symm (xs, xrest)) s)) xs := by
     intro xs
     unfold nodeProb
-    simp only [Equiv.piSplitAt_symm_apply, dif_pos]
+    simp only [Equiv.piSplitAt_symm_apply, dite_eq_left]
   simp_rw [h]
   -- The parent assignment doesn't depend on xs (we can pick any reference value)
   -- Pick a reference xs₀ and show all parent assignments are equal

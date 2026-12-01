@@ -107,10 +107,10 @@ theorem isWellScopedAt_of_wholeNameSafeAt :
     rw [wholeNameSafeAt.eq_3] at safe
     simpa [Pattern.isWellScopedAt, Pattern.isWellScopedListAt] using ih safe
   · intro depth body hbody head ih safe
-    rw [wholeNameSafeAt_quote hbody, if_pos head] at safe
+    rw [wholeNameSafeAt_quote hbody, ite_eq_left head] at safe
     simpa [Pattern.isWellScopedAt, Pattern.isWellScopedListAt] using ih safe
   · intro depth body hbody head ih safe
-    rw [wholeNameSafeAt_quote hbody, if_neg head] at safe
+    rw [wholeNameSafeAt_quote hbody, ite_eq_right head] at safe
     simpa [Pattern.isWellScopedAt, Pattern.isWellScopedListAt] using
       isWellScopedAt_mono (ih safe) (Nat.zero_le depth)
   · intro depth constructor arguments hquoteDrop hquote ih safe

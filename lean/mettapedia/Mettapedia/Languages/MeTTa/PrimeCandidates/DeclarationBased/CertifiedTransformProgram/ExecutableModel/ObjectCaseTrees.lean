@@ -230,7 +230,7 @@ theorem equationCarrier_none_of_fresh (c : DeclName) (noEq : SetProfile.eqInstan
   intro found
   change (if true = true then (SetProfile.eqInstance? c).map typeTerm else Option.none) = some A
     at found
-  rw [if_pos rfl, noEq] at found
+  rw [ite_eq_left rfl, noEq] at found
   cases found
 
 /-- None of `max`, `half` and `pick` occurs in an object left side. -/

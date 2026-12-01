@@ -33,9 +33,9 @@ def partsDecider (canonical : Canonical relEnv language canon domain)
   exact := by
     intro formula term answer decided
     by_cases fragment : formula.behaviouralParts = true
-    · rw [if_pos fragment] at decided
+    · rw [ite_eq_left fragment] at decided
       exact (decideParts_sound canonical coherent fragment decided).symm
-    · rw [if_neg fragment] at decided
+    · rw [ite_eq_right fragment] at decided
       cases decided
 
 /-- **An equation-free language decides splits at the front door**, with the identity as canonical forms and the cuts

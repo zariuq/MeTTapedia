@@ -283,7 +283,7 @@ theorem lazyShared_eq_resampledUses_iff (n : Nat) (b : Multiset α) :
     have hb : 2 ≤ b.card := by omega
     have hn0 : n ≠ 0 := by omega
     have hc := congrArg card h
-    rw [card_lazyShared, card_resampledUses, if_neg hn0] at hc
+    rw [card_lazyShared, card_resampledUses, ite_eq_right hn0] at hc
     exact absurd hc.symm (pow_ne_self hb hn)
   · intro h
     rcases h with hn | hc
@@ -463,7 +463,7 @@ theorem eagerSharedSet_eq_lazySharedSet_iff (n : Nat) (b : Finset α) :
           obtain ⟨y, hy⟩ := h
           subst hxs
           exact ⟨y, hy, rfl⟩
-  · rw [eagerSharedSet, lazySharedSet, if_neg hn]
+  · rw [eagerSharedSet, lazySharedSet, ite_eq_right hn]
     constructor
     · intro _
       exact Or.inl (Nat.one_le_iff_ne_zero.mpr hn)
@@ -508,7 +508,7 @@ private theorem lazySharedSet_ne_resampled_of_branching (n : Nat) (b : Finset α
       · exact hx
       · exact hy
   have hnot : xs ∉ lazySharedSet (k + 2) b := by
-    rw [lazySharedSet, if_neg (by omega : k + 2 ≠ 0)]
+    rw [lazySharedSet, ite_eq_right (by omega : k + 2 ≠ 0)]
     intro hxs
     obtain ⟨z, _, heq⟩ := mem_image.mp hxs
     have hrep : shareTuple (k + 2) z = z :: z :: List.replicate k z := by
@@ -605,7 +605,7 @@ theorem lazyShared_toFinset (n : Nat) (b : Multiset α) :
     (lazyShared n b).toFinset = lazySharedSet n b.toFinset := by
   by_cases hn : n = 0
   · simp [lazyShared, lazySharedSet, hn]
-  · simp only [lazyShared, lazySharedSet, if_neg hn, bind_singleton, toFinset_map]
+  · simp only [lazyShared, lazySharedSet, ite_eq_right hn, bind_singleton, toFinset_map]
 
 theorem resampledUses_toFinset (n : Nat) (b : Multiset α) :
     (resampledUses n b).toFinset = resampledUsesSet n b.toFinset := by

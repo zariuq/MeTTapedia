@@ -295,7 +295,7 @@ theorem fulfillCurrent_correspondence (state : Configuration) (value : ReplyValu
     fulfillCurrent state value charge =
       deliver state ⟨(request state service ticket).endpoint, value, charge⟩ := by
   simp only [fulfillCurrent, deliver, pending]
-  rw [if_neg (not_not.mpr rfl)]
+  rw [ite_eq_right (not_not.mpr rfl)]
 
 theorem fulfillCurrent_missing (state : Configuration) (value : ReplyValue) (charge : Nat)
     (noService : ∀ service ticket rest, state.frames ≠ .waiting service ticket :: rest) :
@@ -342,7 +342,7 @@ theorem deliver_iff (state : Configuration) (reply : Reply) (after : Configurati
     | accepted service ticket rest events frames pending endpoint body =>
       have computed := (response_iff service reply.value events frames).mpr body
       simp only [deliver, pending]
-      rw [if_neg (not_not.mpr endpoint), computed]
+      rw [ite_eq_right (not_not.mpr endpoint), computed]
 
 theorem delivery_accounts {state after : Configuration} {reply : Reply}
     (accepted : deliver state reply = .accepted after) :

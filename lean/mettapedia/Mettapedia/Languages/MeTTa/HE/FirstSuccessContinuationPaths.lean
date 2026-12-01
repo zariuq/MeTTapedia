@@ -146,9 +146,9 @@ theorem BranchPlan.rowResults_map (plan : BranchPlan) (rows : ResultSet)
   apply List.forall₂_same.mpr
   intro row member
   cases stopped : plan.stopped row with
-  | true => simp only [RowResult, stopped, if_true]
+  | true => simp only [RowResult, stopped, ite_true]
   | false =>
-      simp only [RowResult, stopped, Bool.false_eq_true, if_false]
+      simp only [RowResult, stopped, Bool.false_eq_true, ite_false]
       exact ⟨replies row, children row member stopped, rfl⟩
 
 /-- The stopped branch contributes one physical row and does not demand a
@@ -170,11 +170,11 @@ theorem AppendFrames.traverseBranches (frames : AppendFrames step space) (plan :
   intro row block given rest
   cases stopped : plan.stopped row with
   | true =>
-      have same : block = [row] := by simpa only [BranchPlan.RowResult, stopped, if_true] using given
+      have same : block = [row] := by simpa only [BranchPlan.RowResult, stopped, ite_true] using given
       subst block
       exact stop row rest stopped
   | false =>
-      simp only [BranchPlan.RowResult, stopped, Bool.false_eq_true, if_false] at given
+      simp only [BranchPlan.RowResult, stopped, Bool.false_eq_true, ite_false] at given
       obtain ⟨replies, run, rfl⟩ := given
       exact (descend row rest stopped).trans
         ((run.under [plan.receiver row, .append (plan.batch rest)]).trans

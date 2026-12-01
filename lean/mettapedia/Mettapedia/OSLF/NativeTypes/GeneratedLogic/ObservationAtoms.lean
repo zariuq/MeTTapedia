@@ -87,7 +87,7 @@ theorem observedClosing_positive (closing : Fin m → Formula 0) (declared : Fin
     observedClosing closing declared (observedPositive (k := k) positive (.inr atom)) = .inRelation (declared atom).name := by
   have parity : (2 * atom.val) % 2 = 0 := by omega
   have same : (⟨2 * atom.val / 2, by omega⟩ : Fin k) = atom := Fin.ext (show 2 * atom.val / 2 = atom.val by omega)
-  simp only [observedClosing, observedPositive, Fin.addCases_right, parity, if_true]
+  simp only [observedClosing, observedPositive, Fin.addCases_right, parity, ite_true]
   rw [same]
 
 theorem observedClosing_negative (closing : Fin m → Formula 0) (declared : Fin k → Observation)
@@ -97,7 +97,7 @@ theorem observedClosing_negative (closing : Fin m → Formula 0) (declared : Fin
   have parity : (2 * atom.val + 1) % 2 = 1 := by omega
   have same : (⟨(2 * atom.val + 1) / 2, by omega⟩ : Fin k) = atom :=
     Fin.ext (show (2 * atom.val + 1) / 2 = atom.val by omega)
-  simp only [observedClosing, observedNegative, Fin.addCases_right, parity, one_ne_zero, if_false]
+  simp only [observedClosing, observedNegative, Fin.addCases_right, parity, one_ne_zero, ite_false]
   rw [same]
 
 theorem observedClosing_forward (closing : Fin m → Formula 0) (declared : Fin k → Observation)

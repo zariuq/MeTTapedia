@@ -204,7 +204,7 @@ theorem stepAnswers_eq {Source : Type} {code : Source → Nat} (injective : Func
   have chosen : Classical.choose known = term :=
     injective (numeral_injective ((Classical.choose_spec known).symm.trans reads))
   unfold stepAnswers
-  rw [dif_pos known, chosen]
+  rw [dite_eq_left known, chosen]
 
 /-- **The evaluator of a listing reads its subject up to the static
 equivalence**: two subjects with one contraction get the same answers. -/

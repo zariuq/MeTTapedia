@@ -173,8 +173,8 @@ private theorem readTape_append (past remaining : List (Row P))
     (index : Nat) :
     readTape atRow past.length index = (past.map (fun row => P.conclusion row.rule))[index]? := by
   by_cases inside : index < past.length
-  · simp only [readTape, if_pos inside, faithful, List.getElem?_append_left inside, List.getElem?_map]
-  · simp only [readTape, if_neg inside, List.getElem?_map,
+  · simp only [readTape, ite_eq_left inside, faithful, List.getElem?_append_left inside, List.getElem?_map]
+  · simp only [readTape, ite_eq_right inside, List.getElem?_map,
       List.getElem?_eq_none_iff.mpr (Nat.le_of_not_gt inside), Option.map_none]
 
 private def checkRowsOnTape (atRow : Nat → Option (Row P)) (root : Nat) (wanted : P.Judgment)
@@ -209,7 +209,7 @@ private theorem checkRowsOnTape_correct (root : Nat) (wanted : P.Judgment)
         inspectPremisesAt_eq _ concluded (readTape_append checked _ atRow faithful) row _
       simp only [localResult]
       by_cases accepted : (inspectRow concluded row).1 = true
-      · simp only [show checked.map _ = concluded from rfl, if_pos accepted]
+      · simp only [show checked.map _ = concluded from rfl, ite_eq_left accepted]
         have continued := ih (checked ++ [row]) (slots + (inspectRow concluded row).2)
           (fun index => by
             simpa only [List.append_assoc, List.singleton_append] using faithful index)
@@ -218,7 +218,7 @@ private theorem checkRowsOnTape_correct (root : Nat) (wanted : P.Judgment)
         rw [continued]
         cases (inspectRows (concluded ++ [P.conclusion row.rule]) rest).table <;>
           simp [concluded, Nat.add_assoc, Nat.add_left_comm, Nat.add_comm]
-      · simp [show checked.map _ = concluded from rfl, if_neg accepted]
+      · simp [show checked.map _ = concluded from rfl, ite_eq_right accepted]
 
 private def tapeEntry (rows : List (Row P)) (blocks : List (List (Row P))) (index : Nat) :
     Option (Row P) :=
@@ -280,10 +280,10 @@ private theorem checkRowsIndexed_eq (root : Nat) (wanted : P.Judgment)
         inspectPremisesAt_eq _ _ (fun _ => Array.getElem?_toList.symm) row _
       simp only [checkRowsIndexed, inspectRows, localResult]
       by_cases accepted : (inspectRow table.toList row).1 = true
-      · simp only [if_pos accepted, ih, Array.toList_push]
+      · simp only [ite_eq_left accepted, ih, Array.toList_push]
         cases (inspectRows (table.toList ++ [P.conclusion row.rule]) rest).table <;>
           simp [Nat.add_assoc, Nat.add_left_comm, Nat.add_comm]
-      · simp [if_neg accepted]
+      · simp [ite_eq_right accepted]
 
 
 private def checkJudgmentsWithIndex (certificate : Certificate P) (wanted : P.Judgment) :

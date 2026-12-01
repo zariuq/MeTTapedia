@@ -491,7 +491,7 @@ private theorem run_case_of_mismatch (rule : RewriteRule) (ruleDecisionHead : St
     applyRuleWithPremisesUsing relationEnv language rule
       (.apply "bd-run" [.apply decisionHead decisionArguments, subject, kont]) =
         if decisionHead = ruleDecisionHead then result else [] := by
-  rw [if_neg distinct]
+  rw [ite_eq_right distinct]
   exact applyRule_run_decision_mismatch rule ruleDecisionHead ruleDecisionArguments ruleSubject
     ruleKont ruleLeft decisionHead decisionArguments subject kont distinct
 
@@ -501,7 +501,7 @@ private theorem execute_run_succeed (subject : Pattern) (kont : List Frame) :
   have matched := apply_succeed subject kont
   simp only [encodeState, encodeDecision] at matched ⊢
   refine execute_run "bd-succeed" [] subject (encodeKont kont) _ ?_ ?_ ?_ ?_ ?_ (Or.inl rfl)
-  · rw [if_pos rfl]; exact matched
+  · rw [ite_eq_left rfl]; exact matched
   · exact run_case_of_mismatch captureRewrite "bd-capture" _ _ _ rfl _ _ _ _ _ (by decide)
   · exact run_case_of_mismatch checkBoundRewrite "bd-check-bound" _ _ _ rfl _ _ _ _ _ (by decide)
   · exact run_case_of_mismatch checkConstructorRewrite "bd-check-constructor" _ _ _ rfl _ _ _ _ _
@@ -520,7 +520,7 @@ private theorem execute_run_capture (path : AccessPath) (name : String) (subject
   refine execute_run "bd-capture" _ subject (encodeKont kont) _ ?_ ?_ ?_ ?_ ?_
     (Or.inr (Or.inl rfl))
   · exact run_case_of_mismatch succeedRewrite "bd-succeed" _ _ _ rfl _ _ _ _ _ (by decide)
-  · rw [if_pos rfl]; exact matched
+  · rw [ite_eq_left rfl]; exact matched
   · exact run_case_of_mismatch checkBoundRewrite "bd-check-bound" _ _ _ rfl _ _ _ _ _ (by decide)
   · exact run_case_of_mismatch checkConstructorRewrite "bd-check-constructor" _ _ _ rfl _ _ _ _ _
       (by decide)
@@ -540,7 +540,7 @@ private theorem execute_run_checkBound (path : AccessPath) (expected : Nat) (sub
     (Or.inr (Or.inr (Or.inl rfl)))
   · exact run_case_of_mismatch succeedRewrite "bd-succeed" _ _ _ rfl _ _ _ _ _ (by decide)
   · exact run_case_of_mismatch captureRewrite "bd-capture" _ _ _ rfl _ _ _ _ _ (by decide)
-  · rw [if_pos rfl]; exact matched
+  · rw [ite_eq_left rfl]; exact matched
   · exact run_case_of_mismatch checkConstructorRewrite "bd-check-constructor" _ _ _ rfl _ _ _ _ _
       (by decide)
   · exact run_case_of_mismatch joinRewrite "bd-join" _ _ _ rfl _ _ _ _ _ (by decide)
@@ -561,7 +561,7 @@ private theorem execute_run_checkConstructor (path : AccessPath) (expected : Str
   · exact run_case_of_mismatch succeedRewrite "bd-succeed" _ _ _ rfl _ _ _ _ _ (by decide)
   · exact run_case_of_mismatch captureRewrite "bd-capture" _ _ _ rfl _ _ _ _ _ (by decide)
   · exact run_case_of_mismatch checkBoundRewrite "bd-check-bound" _ _ _ rfl _ _ _ _ _ (by decide)
-  · rw [if_pos rfl]; exact matched
+  · rw [ite_eq_left rfl]; exact matched
   · exact run_case_of_mismatch joinRewrite "bd-join" _ _ _ rfl _ _ _ _ _ (by decide)
 
 private theorem execute_run_join (head tail : Decision) (subject : Pattern) (kont : List Frame) :
@@ -577,7 +577,7 @@ private theorem execute_run_join (head tail : Decision) (subject : Pattern) (kon
   · exact run_case_of_mismatch checkBoundRewrite "bd-check-bound" _ _ _ rfl _ _ _ _ _ (by decide)
   · exact run_case_of_mismatch checkConstructorRewrite "bd-check-constructor" _ _ _ rfl _ _ _ _ _
       (by decide)
-  · rw [if_pos rfl]; exact matched
+  · rw [ite_eq_left rfl]; exact matched
 
 /-- Assemble a returning family with an empty continuation. -/
 private theorem execute_ret_finish (bindings : Bindings) (subject : Pattern) :

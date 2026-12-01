@@ -334,7 +334,7 @@ theorem splits_complete {state : Pattern} {kind : CollType} {first second : Patt
   have rightGood := bag_good fun element member => elementsGood element (List.mem_append_right _ member)
   refine ⟨domain_of_process (process_iff.mpr ⟨leftGood.typed, leftGood.object, leftGood.formed⟩),
     domain_of_process (process_iff.mpr ⟨rightGood.typed, rightGood.object, rightGood.formed⟩), ?_⟩
-  rw [if_pos ⟨rfl, stateProcess⟩]
+  rw [ite_eq_left ⟨rfl, stateProcess⟩]
   have canonBag : canonicalize (.collection .hashBag (left ++ right) none) = state :=
     (canonicalize_eq_of_objectEquivalent equivalent).symm.trans canonState
   have stateCanonical := isCanonical_of_canonical canonState

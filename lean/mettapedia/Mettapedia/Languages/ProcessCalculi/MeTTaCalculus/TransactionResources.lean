@@ -107,10 +107,10 @@ theorem publish_networkOf (emission : Emission Location Atom) (M : Multiset (Loc
   rw [Function.update_apply]
   split_ifs with here same same
   · subst here
-    rw [Multiset.count_cons, count_networkOf, if_pos (Prod.mk.inj same).2]
+    rw [Multiset.count_cons, count_networkOf, ite_eq_left (Prod.mk.inj same).2]
   · subst here
     have differ : other ≠ emission.atom := fun h => same (by rw [h])
-    rw [Multiset.count_cons, count_networkOf, if_neg differ]
+    rw [Multiset.count_cons, count_networkOf, ite_eq_right differ]
   · exact absurd (Prod.mk.inj same).1 here
   · rw [count_networkOf, add_zero]
 
@@ -300,7 +300,7 @@ theorem snapshot_enables_iff (guards : List (Guard Location Pattern)) (atoms : L
       exact Multiset.count_le_of_le _ claimed
     · rw [Multiset.count_eq_zero.mpr isClaimed, zero_add]
       unfold snapshotReads
-      rw [Multiset.count_filter, if_pos isClaimed, Multiset.count_dedup]
+      rw [Multiset.count_filter, ite_eq_left isClaimed, Multiset.count_dedup]
       split_ifs with isSeen
       · exact Multiset.one_le_count_iff_mem.mpr (seen _ isSeen)
       · exact Nat.zero_le _

@@ -27,7 +27,7 @@ theorem inverse_asIndexed (A : DisplayedFamily.{u, u, u, u} P)
     (function : (piDisplayed A B).sections) :
     Functor.whiskerLeft (displayedToTotalElements A)
         (B.sectionsEquivHom PUnit ((piSectionEquiv A B).symm function)) =
-      Functor.whiskerLeft (CategoryOfElements.π A)
+      Functor.whiskerLeft (Functor.Elements.π A)
           ((piDisplayed A B).sectionsEquivHom PUnit function) ≫
         generalPiEvaluation (context := Cat.of P.Elements) A
           (displayedToTotalElements A ⋙ B) := by

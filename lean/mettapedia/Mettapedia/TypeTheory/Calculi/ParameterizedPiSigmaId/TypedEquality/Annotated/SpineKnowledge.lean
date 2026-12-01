@@ -296,12 +296,12 @@ theorem patternKnowledge_app {n : Nat} (decls : DeclName → Option (CTm Head 0)
 
 theorem variableMultiplicity_var_ne {n : Nat} {i v : Fin n} (hne : i ≠ v) :
     AlgebraicSchema.variableMultiplicity v (.var i : Tm Head n) = 0 := by
-  simp only [AlgebraicSchema.variableMultiplicity, if_neg hne]
+  simp only [AlgebraicSchema.variableMultiplicity, ite_eq_right hne]
 
 theorem variableMultiplicity_app_const_var {n : Nat} (c : DeclName) {i v : Fin n}
     (hne : i ≠ v) :
     AlgebraicSchema.variableMultiplicity v (.app (.const c) (.var i) : Tm Head n) = 0 := by
-  simp only [AlgebraicSchema.variableMultiplicity, if_neg hne, Nat.zero_add]
+  simp only [AlgebraicSchema.variableMultiplicity, ite_eq_right hne, Nat.zero_add]
 
 /-! ## No occurrence, no knowledge -/
 
@@ -315,9 +315,9 @@ theorem patternKnowledge_absent (decls : DeclName → Option (CTm Head 0)) {n : 
       simp only [AlgebraicSchema.variableMultiplicity] at hocc
       have hne : i ≠ v := by
         intro hv
-        rw [if_pos hv] at hocc
+        rw [ite_eq_left hv] at hocc
         exact Nat.one_ne_zero hocc
-      simp only [patternKnowledge, if_neg hne.symm]
+      simp only [patternKnowledge, ite_eq_right hne.symm]
   | const => rfl
   | head => rfl
   | app f a ihf iha =>
@@ -570,7 +570,7 @@ theorem spine_knowledge_var {N : Nat} (ts : List (Tm Head N))
       some (argType entry ts j) := by
   rw [spine_knowledge decls f n entry C declared ts fo hlen j (.var v) ht v alone expected]
   unfold patternKnowledge
-  exact if_pos rfl
+  exact ite_eq_left rfl
 
 end Spine
 
@@ -596,7 +596,7 @@ theorem depDeclared :
     (depDecls depF : Option (CTm Head 0)) =
       some (liftTm (closeType (Normalization.ofEntries depEntry 2) depC)) := by
   unfold depDecls
-  exact if_pos rfl
+  exact ite_eq_left rfl
 
 def depTs : List (Tm Head 2) := [.var 1, .var 0]
 
@@ -671,7 +671,7 @@ theorem iotaDeclared (rec : DeclName) :
     (iotaDecls rec rec : Option (CTm Head 0)) =
       some (liftTm (closeType (Normalization.ofEntries iotaEntry 3) iotaC)) := by
   unfold iotaDecls
-  exact if_pos rfl
+  exact ite_eq_left rfl
 
 theorem metaVars_three : metaVars (Head := Head) 3 =
     [.var (2 : Fin 3), .var 1, .var 0] := by
@@ -853,7 +853,7 @@ theorem negDeclared :
     (negDecls negF : Option (CTm Head 0)) =
       some (liftTm (closeType (Normalization.ofEntries negEntry 2) negC)) := by
   unfold negDecls
-  exact if_pos rfl
+  exact ite_eq_left rfl
 
 def negTs : List (Tm Head 1) := [.var 0, .var 0]
 

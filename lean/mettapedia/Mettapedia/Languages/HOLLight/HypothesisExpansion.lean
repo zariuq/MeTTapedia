@@ -275,13 +275,13 @@ theorem truthEqualityBlock_checked (policy : AxiomPolicy) [DecidablePred policy]
     have size : middle.size = 3 := rfl
     rw [size] at replayed root
     refine ⟨final, ?_, ?_⟩
-    · simpa only [truthEqualityBlock, if_pos present] using
+    · simpa only [truthEqualityBlock, ite_eq_left present] using
         replayFrom_append (ruleWitness policy) initialReplay replayed
-    · simpa only [truthEqualityBlock, if_pos present, truthEquality_with_truth input boolean present]
+    · simpa only [truthEqualityBlock, ite_eq_left present, truthEquality_with_truth input boolean present]
         using root
   · refine ⟨#[input, truthTheorem].push (deductionResult input truthTheorem boolean), ?_, ?_⟩
-    · simpa only [truthEqualityBlock, if_neg present] using initialReplay
-    · simp only [truthEqualityBlock, if_neg present]
+    · simpa only [truthEqualityBlock, ite_eq_right present] using initialReplay
+    · simp only [truthEqualityBlock, ite_eq_right present]
       change some (deductionResult input truthTheorem boolean) =
         some (truthEqualityResult input boolean)
       exact congrArg some (truthEquality_without_truth input boolean present)

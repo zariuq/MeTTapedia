@@ -55,10 +55,10 @@ def literalFields (annotation : TypeTerm) : Option Nat :=
   | some (marker :: fields) => if isArrow marker then some fields.length else none
   | _ => none
 
-def eligible (complete : Bool) (given : Nat) (annotation : TypeTerm) : Bool :=
+def eligible (complete : Bool) («given» : Nat) (annotation : TypeTerm) : Bool :=
   match literalFields annotation with
   | none => true
-  | some fields => decide (given < fields) && (!complete || decide (fields ≤ given + 1))
+  | some fields => decide («given» < fields) && (!complete || decide (fields ≤ «given» + 1))
 
 def selected (call : Call) (visible : List TypeTerm) : List TypeTerm :=
   visible.eraseDups.filter (eligible (call.phase == .saturated) call.count)

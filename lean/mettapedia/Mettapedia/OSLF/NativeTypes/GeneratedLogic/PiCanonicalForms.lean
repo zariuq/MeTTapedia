@@ -583,24 +583,24 @@ theorem canonicalDetermined (relEnv : RelationEnv) :
   determined term := by
     unfold canon
     by_cases admitted : domain term = true
-    · rw [if_pos admitted, admitted]
+    · rw [ite_eq_left admitted, admitted]
       exact domain_iff.mpr (normal_admissible (domain_iff.mp admitted))
-    · rw [if_neg admitted]
+    · rw [ite_eq_right admitted]
   equivalent {term} admitted := by
     unfold canon
-    rw [if_pos admitted]
+    rw [ite_eq_left admitted]
     exact objectEquivalent_of_path (path_normalForm bareBagTheory defaultBasePremises term (domain_iff.mp admitted) rfl)
       (domain_iff.mp admitted)
   same {first second} admitted equivalent := by
     have secondAdmitted := (domain_iff_of_equivalent equivalent).mp admitted
     unfold canon
-    rw [if_pos admitted, if_pos secondAdmitted]
+    rw [ite_eq_left admitted, ite_eq_left secondAdmitted]
     exact normalForm_eq_of_equationEquiv bareBagTheory.toBagTheory (Relation.EqvGen.mono
       (fun _ _ step => AlgebraForms.equationContextStep_of_step bareBagTheory.equationsEmpty defaultBasePremises step)
       _ _ equivalent.equivalent)
   closed {term} admitted := by
     unfold canon
-    rw [if_pos admitted]
+    rw [ite_eq_left admitted]
     have before := (domain_iff.mp admitted).typed.isWellScopedAt
     have after := (normal_admissible (domain_iff.mp admitted)).typed.isWellScopedAt
     simp only [List.length_nil] at before after
@@ -625,10 +625,10 @@ theorem coherentPlain (fuel : ℕ) :
       domain_iff.mpr (admissible_iff.mpr (admissible_of_raw raw' (admissible_iff.mp normalAdmissible)))
     refine ⟨witness', contractum', ?_, ?_⟩
     · unfold canon
-      rw [if_pos admitted]
+      rw [ite_eq_left admitted]
       exact valid'
     · unfold canon
-      rw [if_pos contractumAdmitted, if_pos contractum'Admitted]
+      rw [ite_eq_left contractumAdmitted, ite_eq_left contractum'Admitted]
       exact same
 
 /-! ## Computing -/

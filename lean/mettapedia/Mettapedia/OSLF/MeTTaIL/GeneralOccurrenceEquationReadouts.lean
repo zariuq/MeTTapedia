@@ -137,10 +137,10 @@ theorem expand_equationArchives_read (request : Request) (state : State request)
       | nil => simp only [expand, List.not_mem_nil] at member
       | cons edge tail =>
           by_cases backward : representative.pattern = edge.receipt.target
-          · simp only [expand, dif_pos backward, List.not_mem_nil] at member
+          · simp only [expand, dite_eq_left backward, List.not_mem_nil] at member
           · by_cases forward : representative.pattern = edge.source
-            · simp only [expand, dif_neg backward, dif_pos forward, List.not_mem_nil] at member
-            · simp only [expand, dif_neg backward, dif_neg forward, List.not_mem_nil] at member
+            · simp only [expand, dite_eq_right backward, dite_eq_left forward, List.not_mem_nil] at member
+            · simp only [expand, dite_eq_right backward, dite_eq_right forward, List.not_mem_nil] at member
   | «universe» => simp only [expand, List.not_mem_nil] at member
   | scanUniverse patterns => cases patterns <;> simp only [expand, List.not_mem_nil] at member
   | rule frame =>

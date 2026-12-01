@@ -54,9 +54,9 @@ theorem bounded_observations_agree (bound budget index : Nat) (within : budget �
   by_cases affordable : index + 1 ≤ budget
   · have reaches : index ≤ bound := by omega
     have price : min (index + 1) (bound + 1) = index + 1 := by omega
-    simp only [price, if_pos affordable, reaches, decide_true]
+    simp only [price, ite_eq_left affordable, reaches, decide_true]
   · have unavailable : ¬ min (index + 1) (bound + 1) ≤ budget := by omega
-    simp only [if_neg affordable, if_neg unavailable]
+    simp only [ite_eq_right affordable, ite_eq_right unavailable]
     congr 1
     omega
 
@@ -83,7 +83,7 @@ theorem affordable_stage_classified (budget index : Nat) (enough : index + 1 ≤
       satisfies infiniteChains.toLTS Env.empty (continuation.atStage index) state := by
   change Funded.publicAnswer (receipt budget index state).endpoint = some true ↔ _
   unfold receipt
-  rw [Funded.attempt_answer, if_pos (stage_uniformly_affordable budget index enough state)]
+  rw [Funded.attempt_answer, ite_eq_left (stage_uniformly_affordable budget index enough state)]
   rw [Option.some.injEq]
   exact test_truth infiniteChains (fun _ _ => 0) (continuation, index) state
 
@@ -109,12 +109,12 @@ theorem one_more_cell_earns_refutation (bound : Nat) :
     observation (bound + 1) (bound + 1) (some bound) = (some false, bound + 1) := by
   rw [chain_observation]
   have price : min (bound + 1 + 1) (bound + 1) = bound + 1 := by omega
-  simp only [price, le_refl, if_true, Nat.not_succ_le_self, decide_false, Nat.min_self]
+  simp only [price, le_refl, ite_true, Nat.not_succ_le_self, decide_false, Nat.min_self]
 
 theorem persistent_loop_still_waits (bound : Nat) :
     observation (bound + 1) (bound + 1) none = (none, bound + 1) := by
   rw [loop_observation]
   have insufficient : ¬ bound + 1 + 1 ≤ bound + 1 := by omega
-  simp only [if_neg insufficient, Nat.min_eq_left (by omega : bound + 1 ≤ bound + 1 + 1)]
+  simp only [ite_eq_right insufficient, Nat.min_eq_left (by omega : bound + 1 ≤ bound + 1 + 1)]
 
 end Mettapedia.OSLF.Framework.FundedNuBudgetSeparation

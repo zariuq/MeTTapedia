@@ -299,15 +299,15 @@ theorem circuit_closed (ψ₁ ψ₂ : Bool → Bool → Amplitude) (c : Fin 3 ×
   have one : ∀ (e₁ : Multiset CAtom) (a₁ : Amplitude), Finsupp.single e₁ a₁ e ≠ 0 → e = e₁ := by
     intro e₁ a₁ hne
     by_contra none
-    rw [Finsupp.single_apply, if_neg fun h => none h.symm] at hne
+    rw [Finsupp.single_apply, ite_eq_right fun h => none h.symm] at hne
     exact hne rfl
   have two : ∀ (e₁ e₂ : Multiset CAtom) (a₁ a₂ : Amplitude),
       (Finsupp.single e₁ a₁ + Finsupp.single e₂ a₂) e ≠ 0 → e = e₁ ∨ e = e₂ := by
     intro e₁ e₂ a₁ a₂ hne
     by_contra none
     push Not at none
-    rw [Finsupp.add_apply, Finsupp.single_apply, if_neg fun h => none.1 h.symm,
-      Finsupp.single_apply, if_neg fun h => none.2 h.symm, add_zero] at hne
+    rw [Finsupp.add_apply, Finsupp.single_apply, ite_eq_right fun h => none.1 h.symm,
+      Finsupp.single_apply, ite_eq_right fun h => none.2 h.symm, add_zero] at hne
     exact hne rfl
   obtain ⟨i, b⟩ := c
   fin_cases i
@@ -357,7 +357,7 @@ theorem circuitStep_layer0 (ψ₁ ψ₂ : Bool → Bool → Amplitude) (c' : Fin
     circuitStep ψ₁ ψ₂ c' (0, x) =
       if c'.1 = 1 then intoComplex (ψ₁ x (xor x c'.2)) else 0 := by
   rw [circuitStep, columnAt_apply]
-  simp only [if_true]
+  simp only [ite_true]
   split_ifs <;> simp
 
 theorem circuitStep_layer1 (ψ₁ ψ₂ : Bool → Bool → Amplitude) (c' : Fin 3 × Bool) (o : Bool) :
@@ -497,7 +497,7 @@ theorem quantum_safe_fragment_counterexample :
   · rw [layer1, Site.bornNorm_column]
     exact quantum_safe_counterexample.2.1 o
   · have := iso ((1, false), none) (by simp [«layer»]) ((1, true), none) (by simp [«layer»])
-    rw [if_neg (by decide), ov] at this
+    rw [ite_eq_right (by decide), ov] at this
     norm_num at this
 
 /-- **The corrected statement holds on the fragment.** If both stages' clause matrices are

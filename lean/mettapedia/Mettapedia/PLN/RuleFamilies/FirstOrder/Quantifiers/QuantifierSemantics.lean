@@ -165,7 +165,7 @@ theorem forAllEval_constantTrue (μ : WeightFunction U BinaryEvidence) :
     sSup { e | ∃ (u : U) (v : U), e = μ.μ u * μ.μ v } := by
   unfold forAllEval weakness
   rw [SatisfyingSet.diagonal_constantTrue]
-  simp [Set.setOf_exists]
+  simp [Set.ofPred_exists]
 
 /-- ForAll evaluation for constantFalse predicate gives bottom -/
 theorem forAllEval_constantFalse (μ : WeightFunction U BinaryEvidence) :
@@ -173,7 +173,7 @@ theorem forAllEval_constantFalse (μ : WeightFunction U BinaryEvidence) :
   unfold forAllEval weakness
   rw [SatisfyingSet.diagonal_constantFalse]
   -- weakness μ ∅ = sSup { μ u * μ v | (u,v) ∈ ∅ } = sSup ∅ = ⊥
-  simp [Set.setOf_false, sSup_empty]
+  simp [Set.ofPred_false, sSup_empty]
 
 /-! ## Well-Definedness -/
 

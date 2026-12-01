@@ -52,7 +52,7 @@ theorem divideIntegers_complete (dividend divisor quotient remainder : Int)
     · have nonpositive : dividend ≤ 0 := by omega
       exact (Int.tdiv_tmod_unique' nonpositive division.nonzero).mpr
         ⟨division.decomposition, division.nonpositive nonpositive⟩
-  simp only [divideIntegers, if_neg division.nonzero, values.1, values.2]
+  simp only [divideIntegers, ite_eq_right division.nonzero, values.1, values.2]
 
 theorem divideIntegers_iff (dividend divisor quotient remainder : Int) :
     divideIntegers dividend divisor = some (quotient, remainder) ↔

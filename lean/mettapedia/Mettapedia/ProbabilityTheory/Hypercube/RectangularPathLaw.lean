@@ -307,14 +307,15 @@ noncomputable def stateLaw (h : List (X × I)) (s : X) : Measure (Nat → X) :=
 
 omit [Fintype X] [Fintype I] [MeasurableSingletonClass X] [MeasurableSingletonClass I] in
 private theorem measurable_states (s : X) : Measurable (stateAt (I := I) s) := by
-  apply measurable_pi_lambda
+  apply Measurable.of_eval
   intro t
   cases t with
   | zero => exact measurable_const
   | succ t => exact measurable_snd.comp (measurable_pi_apply t)
 
-instance (h : List (X × I)) (s : X) : IsProbabilityMeasure (stateLaw rows π h s) :=
-  Measure.isProbabilityMeasure_map (measurable_states s).aemeasurable
+instance (h : List (X × I)) (s : X) : IsProbabilityMeasure (stateLaw rows π h s) := by
+  unfold stateLaw
+  infer_instance
 
 theorem state_eventual (goal : X → Bool) (h : List (X × I)) (s : X) :
     stateLaw rows π h s {ω | ∃ j, goal (ω j) = true} = ENNReal.ofReal (RectangularEventual.value rows goal π h s) := by

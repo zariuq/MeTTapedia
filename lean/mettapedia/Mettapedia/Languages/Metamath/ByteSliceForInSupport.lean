@@ -194,9 +194,9 @@ theorem loop_exit {β : Type} (s : ByteSlice)
       rw [hf]
       simp only [foldWithExit]
       by_cases hP : P s[s.size - 1 - i] b = true
-      · rw [if_pos hP, if_pos hP]
+      · rw [ite_eq_left hP, ite_eq_left hP]
         rfl
-      · rw [if_neg hP, if_neg hP]
+      · rw [ite_eq_right hP, ite_eq_right hP]
         show ByteSlice.forIn.loop s f' i (Nat.le_of_succ_le h)
             (g s[s.size - 1 - i] b) = _
         rw [loop_exit s f' P d g hf i (Nat.le_of_succ_le h), h2]

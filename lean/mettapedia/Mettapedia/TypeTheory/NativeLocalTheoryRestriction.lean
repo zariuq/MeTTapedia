@@ -157,7 +157,7 @@ noncomputable def productIso (F : C ⥤ D) (A : NativeType X)
     (restrictionFunctor F X).mapIso (piDecodeIso A B) ≪≫
     DependentProductNativeComparison.nativeRestrictionIso
       (Functor.Elements.precomp F.op X) A.decoded (displayedToTotalElements A.decoded ⋙ B.decoded) ≪≫
-    (CategoryOfElements.π (restrictFamily F X A.decoded)).ran.mapIso
+    (Functor.Elements.π (restrictFamily F X A.decoded)).ran.mapIso
       (codomainComparison F X A.decoded B.decoded) ≪≫
     (piDecodeIso (restrict F A) (body F A B)).symm
 

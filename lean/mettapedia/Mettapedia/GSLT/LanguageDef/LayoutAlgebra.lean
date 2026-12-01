@@ -55,16 +55,16 @@ theorem testBit_set (w s n v j : Nat) :
   rw [testBit_two_pow_mul_add _ (low_lt w s n v)]
   by_cases h1 : j < s
   · have h2 : j < s + n := by omega
-    rw [if_pos h2, testBit_two_pow_mul_add _ (Nat.mod_lt _ (Nat.two_pow_pos s)), if_pos h1,
-      testBit_mod_two_pow, if_pos h1]
+    rw [ite_eq_left h2, testBit_two_pow_mul_add _ (Nat.mod_lt _ (Nat.two_pow_pos s)), ite_eq_left h1,
+      testBit_mod_two_pow, ite_eq_left h1]
     simp [h1]
-  · rw [if_neg h1]
+  · rw [ite_eq_right h1]
     by_cases h2 : j < s + n
-    · rw [if_pos h2, if_pos h2, testBit_two_pow_mul_add _ (Nat.mod_lt _ (Nat.two_pow_pos s)),
-        if_neg h1, testBit_mod_two_pow]
+    · rw [ite_eq_left h2, ite_eq_left h2, testBit_two_pow_mul_add _ (Nat.mod_lt _ (Nat.two_pow_pos s)),
+        ite_eq_right h1, testBit_mod_two_pow]
       have : j - s < n := by omega
       simp [this]
-    · rw [if_neg h2, if_neg h2, testBit_div_two_pow]
+    · rw [ite_eq_right h2, ite_eq_right h2, testBit_div_two_pow]
       congr 1
       omega
 
@@ -83,15 +83,15 @@ theorem set_get (w s n : Nat) : set w s n (get w s n) = w := by
   intro j
   rw [testBit_set]
   by_cases h1 : j < s
-  · rw [if_pos h1]
-  · rw [if_neg h1]
+  · rw [ite_eq_left h1]
+  · rw [ite_eq_right h1]
     by_cases h2 : j < s + n
-    · rw [if_pos h2, testBit_get]
+    · rw [ite_eq_left h2, testBit_get]
       have : j - s < n := by omega
       simp only [this, decide_true, Bool.true_and]
       congr 1
       omega
-    · rw [if_neg h2]
+    · rw [ite_eq_right h2]
 
 theorem set_set (w s n v u : Nat) : set (set w s n v) s n u = set w s n u := by
   apply eq_of_testBit_eq
@@ -133,7 +133,7 @@ theorem set_lt {w s n v W : Nat} (hw : w < 2 ^ W) (hf : s + n ≤ W) : set w s n
   rw [testBit_set]
   have h1 : ¬ i < s := by omega
   have h2 : ¬ i < s + n := by omega
-  rw [if_neg h1, if_neg h2]
+  rw [ite_eq_right h1, ite_eq_right h2]
   exact testBit_lt_two_pow (Nat.lt_of_lt_of_le hw (Nat.pow_le_pow_right (by omega) hi))
 
 /-- The field in C's spelling: shift right, then mask. -/
@@ -215,12 +215,12 @@ theorem testBit_pack : ∀ (slots : List Slot) (values : List Nat) (base j : Nat
       simp only [pack, lookup]
       rw [testBit_pack slots values _ j h.2]
       by_cases hj : s.holds j = true
-      · rw [lookup_none_of_disjoint hj slots values h.1, if_pos hj, testBit_set]
+      · rw [lookup_none_of_disjoint hj slots values h.1, ite_eq_left hj, testBit_set]
         unfold Slot.holds at hj
         have h1 : ¬ j < s.shift := by simp at hj; omega
         have h2 : j < s.shift + s.width := by simp at hj; omega
         simp [h1, h2]
-      · rw [if_neg hj]
+      · rw [ite_eq_right hj]
         cases hl : lookup slots values j with
         | some p => rfl
         | none =>
@@ -282,8 +282,8 @@ theorem lookup_unpack_some : ∀ (slots : List Slot) (w j : Nat),
   | s :: slots, w, j, h => by
       simp only [unpack, List.map_cons, lookup]
       by_cases hj : s.holds j = true
-      · exact ⟨s, hj, by rw [if_pos hj]⟩
-      · rw [if_neg hj]
+      · exact ⟨s, hj, by rw [ite_eq_left hj]⟩
+      · rw [ite_eq_right hj]
         simp only [List.any_cons, hj, Bool.false_or] at h
         exact lookup_unpack_some slots w j h
 

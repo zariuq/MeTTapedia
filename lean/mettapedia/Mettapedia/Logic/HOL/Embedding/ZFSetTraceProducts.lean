@@ -362,7 +362,7 @@ noncomputable def varyingSection (x : Elements two.{u}) : Elements (varying x.1)
   by_cases hx : x.1 = ∅
   · simp only [varying, hx]
     exact ZFSet.mem_singleton.mpr rfl
-  · simp only [varying, if_neg hx]
+  · simp only [varying, ite_eq_right hx]
     exact x.2
 
 noncomputable def varyingTrace : Elements (tracePiSet two.{u} varying) :=

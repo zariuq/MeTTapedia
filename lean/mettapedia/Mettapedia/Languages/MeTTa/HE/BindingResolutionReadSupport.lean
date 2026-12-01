@@ -387,14 +387,14 @@ theorem lookup_assign_of_ne (bindings : Bindings) (changed : String) (value : At
     (key : String) (different : key ≠ changed) :
     (bindings.assign changed value).lookup key = bindings.lookup key := by
   by_cases bound : bindings.isBound changed = true
-  · simp only [Bindings.assign, Bindings.lookup, bound, if_true]
+  · simp only [Bindings.assign, Bindings.lookup, bound, ite_true]
     refine lookup_map_of_key_preserved _ changed key different ?_ ?_ bindings.assignments
     · rintro ⟨name, old⟩
       by_cases same : (name == changed) = true <;> simp [same]
     · rintro ⟨name, old⟩ other
       have distinct : (name == changed) = false := by simpa using other
       simp [distinct]
-  · simp only [Bindings.assign, Bindings.lookup, bound, Bool.false_eq_true, if_false,
+  · simp only [Bindings.assign, Bindings.lookup, bound, Bool.false_eq_true, ite_false,
       List.lookup_append]
     cases bindings.assignments.lookup key with
     | some found => rfl

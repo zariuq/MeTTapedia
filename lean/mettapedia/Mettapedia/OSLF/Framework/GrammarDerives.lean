@@ -162,11 +162,11 @@ theorem enumDerivesItems_sound {lang : LanguageDef} {r : GrammarRule}
   | .terminal tok :: rest, tk :: toks, kids, h => by
       simp only [enumDerivesItems] at h
       by_cases htk : tk = tok
-      · rw [if_pos htk] at h
+      · rw [ite_eq_left htk] at h
         subst htk
         exact DerivesItems.terminal r tk rest toks kids
           (enumDerivesItems_sound hrec rest toks kids h)
-      · rw [if_neg htk] at h
+      · rw [ite_eq_right htk] at h
         simp at h
   | .nonTerminal n :: rest, toks, kids, h => by
       simp only [enumDerivesItems] at h
@@ -193,14 +193,14 @@ theorem enumDerives_sound (lang : LanguageDef) :
       simp only [enumDerives, List.mem_flatMap] at h
       obtain ⟨r, hr, ht⟩ := h
       by_cases hcat : r.category = sort
-      · rw [if_pos hcat] at ht
+      · rw [ite_eq_left hcat] at ht
         simp only [List.mem_map] at ht
         obtain ⟨kids, hkids, rfl⟩ := ht
         exact Derives.rule r hr sort hcat toks kids
           (enumDerivesItems_sound
             (fun s sub tree hmem => enumDerives_sound lang fuel s sub tree hmem)
             r.syntaxPattern toks kids hkids)
-      · rw [if_neg hcat] at ht
+      · rw [ite_eq_right hcat] at ht
         simp at ht
 
 /-! ## Derivation height
@@ -241,9 +241,9 @@ theorem enumDerivesItems_height_le {r : GrammarRule}
   | .terminal tok :: rest, tk :: toks, kids, h => by
       simp only [enumDerivesItems] at h
       by_cases htk : tk = tok
-      · rw [if_pos htk] at h
+      · rw [ite_eq_left htk] at h
         exact enumDerivesItems_height_le hrec rest toks kids h
-      · rw [if_neg htk] at h
+      · rw [ite_eq_right htk] at h
         simp at h
   | .nonTerminal n :: rest, toks, kids, h => by
       simp only [enumDerivesItems] at h
@@ -269,7 +269,7 @@ theorem enumDerives_height_le (lang : LanguageDef) :
       simp only [enumDerives, List.mem_flatMap] at h
       obtain ⟨r, hr, ht⟩ := h
       by_cases hcat : r.category = sort
-      · rw [if_pos hcat] at ht
+      · rw [ite_eq_left hcat] at ht
         simp only [List.mem_map] at ht
         obtain ⟨kids, hkids, rfl⟩ := ht
         have hk := enumDerivesItems_height_le
@@ -277,7 +277,7 @@ theorem enumDerives_height_le (lang : LanguageDef) :
           r.syntaxPattern toks kids hkids
         simp only [patternHeight]
         omega
-      · rw [if_neg hcat] at ht
+      · rw [ite_eq_right hcat] at ht
         simp at ht
 
 /-! ## Fuel-completeness: every derivation of height ≤ fuel is enumerated -/
@@ -325,7 +325,7 @@ theorem enumDerives_complete (lang : LanguageDef) :
       simp only [patternHeight] at hh
       simp only [enumDerives, List.mem_flatMap]
       refine ⟨r, hr, ?_⟩
-      rw [if_pos hsort]
+      rw [ite_eq_left hsort]
       exact List.mem_map.mpr ⟨kids,
         enumDerivesItems_complete
           (fun s sub tree hd hht => enumDerives_complete lang fuel s sub tree hd hht)

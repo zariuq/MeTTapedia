@@ -148,7 +148,7 @@ theorem complete_bind_iff {Result : Type*} (check : List Event → Option Result
     · have lost : ((initial capacity).append events).omitted ≠ 0 := by
         rw [initial_omitted]
         omega
-      rw [complete?, if_neg lost] at accepted
+      rw [complete?, ite_eq_right lost] at accepted
       cases accepted
   · rintro ⟨fits, checked⟩
     rw [(complete_iff capacity events).mpr fits]
@@ -159,7 +159,7 @@ the prefix for a weaker reading. -/
 theorem omitted_bind {Result : Type*} (check : List Event → Option Result)
     (record : Prefix Event) (lost : record.omitted ≠ 0) :
     record.complete?.bind check = none := by
-  rw [complete?, if_neg lost]
+  rw [complete?, ite_eq_right lost]
   exact Option.bind_none check
 
 /-- The two numerical readouts count retained payloads and omitted requests
@@ -267,7 +267,7 @@ theorem retained_charge_bound (charge : Event → Nat) (capacity perItem : Nat)
     (events : List Event) (bounded : ∀ event ∈ events.take capacity, charge event ≤ perItem) :
     ((((initial capacity : Prefix Event).append events).items).map charge).sum ≤ capacity * perItem := by
   rw [initial_items]
-  have localBound := List.sum_le_card_nsmul ((events.take capacity).map charge) perItem (by
+  have localBound := List.sum_le_length_nsmul ((events.take capacity).map charge) perItem (by
     intro value member
     obtain ⟨event, eventMember, rfl⟩ := List.mem_map.mp member
     exact bounded event eventMember)

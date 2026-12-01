@@ -520,7 +520,7 @@ theorem prepare_unique {profile : Profile} {replay : Bool} {invoice : List Event
     · contradiction
     · split at accepted
       · contradiction
-      · simp only [repeated, decide_false, Bool.not_false, if_true] at accepted
+      · simp only [repeated, decide_false, Bool.not_false, ite_true] at accepted
         contradiction
 
 /-- Exact ordered history preservation also preserves each native kind's

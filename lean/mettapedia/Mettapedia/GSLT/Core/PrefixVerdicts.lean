@@ -88,12 +88,12 @@ theorem fromPossibilities_exact (compatible : Prefix → Run → Prop) (property
   by_cases yes : ∃ r, compatible h r ∧ property r
   · have p := positive.mpr yes
     by_cases no : ∃ r, compatible h r ∧ ¬property r
-    · simp only [p,negative.mpr no,verdict,classify,if_pos yes,if_pos no,fromPossibilities]
-    · simp only [p,Bool.eq_false_iff.mpr (mt negative.mp no),verdict,classify,if_pos yes,if_neg no,fromPossibilities]
+    · simp only [p,negative.mpr no,verdict,classify,ite_eq_left yes,ite_eq_left no,fromPossibilities]
+    · simp only [p,Bool.eq_false_iff.mpr (mt negative.mp no),verdict,classify,ite_eq_left yes,ite_eq_right no,fromPossibilities]
   · have p := Bool.eq_false_iff.mpr (mt positive.mp yes)
     by_cases no : ∃ r, compatible h r ∧ ¬property r
-    · simp only [p,negative.mpr no,verdict,classify,if_neg yes,if_pos no,fromPossibilities]
-    · simp only [p,Bool.eq_false_iff.mpr (mt negative.mp no),verdict,classify,if_neg yes,if_neg no,fromPossibilities]
+    · simp only [p,negative.mpr no,verdict,classify,ite_eq_right yes,ite_eq_left no,fromPossibilities]
+    · simp only [p,Bool.eq_false_iff.mpr (mt negative.mp no),verdict,classify,ite_eq_right yes,ite_eq_right no,fromPossibilities]
 
 theorem verdict_yes_iff {compatible : Prefix → Run → Prop} {property : Run → Prop} {h : Prefix}
     (realizable : ∃ r, compatible h r) :

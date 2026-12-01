@@ -158,7 +158,7 @@ theorem lookupArgumentAt?_of_mem : ∀ {formals : List (String × Nat)} {argumen
       have depth := depths formal (List.mem_cons.mpr (Or.inl rfl))
       rcases List.mem_cons.mp member with rfl | member
       · refine ⟨formal, List.mem_cons.mpr (Or.inl rfl), ?_⟩
-        simp only [lookupArgumentAt?, if_pos (Prod.ext rfl depth : formal = (formal.1, 0))]
+        simp only [lookupArgumentAt?, ite_eq_left (Prod.ext rfl depth : formal = (formal.1, 0))]
       · simp only [List.map_cons, List.nodup_cons] at distinct
         obtain ⟨later, laterMember, found⟩ := lookupArgumentAt?_of_mem (formals := formals) (arguments := arguments)
           distinct.2 (by simpa using lengths) (fun other member => depths other (List.mem_cons_of_mem _ member)) member
@@ -168,7 +168,7 @@ theorem lookupArgumentAt?_of_mem : ∀ {formals : List (String × Nat)} {argumen
           apply distinct.1
           rw [same]
           exact List.mem_map.mpr ⟨later, laterMember, rfl⟩
-        simp only [lookupArgumentAt?, if_neg different]
+        simp only [lookupArgumentAt?, ite_eq_right different]
         exact found
   | [], _ :: _, _, lengths, _, _, _ => by simp at lengths
   | _ :: _, [], _, lengths, _, _, _ => by simp at lengths

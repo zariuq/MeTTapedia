@@ -256,7 +256,7 @@ theorem chainAux_dead_of_not_emptyAll {pre : List (Equation Goal Sub Ans)}
     intro c' hc'
     rw [chainAux, List.mem_cons] at hc'
     rcases hc' with rfl | hc'
-    · rw [contrib_guardHead, if_neg (by simp [h])]
+    · rw [contrib_guardHead, ite_eq_right (by simp [h])]
     · exact ih (by rw [emptyAll_append, h, Bool.false_and]) c' hc'
 
 /-- The chain image always has at most one live equation: commitment makes the
@@ -274,11 +274,11 @@ theorem chainAux_atMostOneLive (cs : List (Equation Goal Sub Ans))
       intro hn
       have hguard : emptyAll pre g = true := by
         cases hpre : emptyAll pre g
-        · exact absurd (by rw [contrib_guardHead, if_neg (by simp [hpre])]) hn
+        · exact absurd (by rw [contrib_guardHead, ite_eq_right (by simp [hpre])]) hn
         · rfl
       have hlive : (contrib c g).isEmpty = false := by
         cases hemp : contrib c g with
-        | nil => exact absurd (by rw [contrib_guardHead, if_pos hguard]; exact hemp) hn
+        | nil => exact absurd (by rw [contrib_guardHead, ite_eq_left hguard]; exact hemp) hn
         | cons a t => rfl
       exact chainAux_dead_of_not_emptyAll
         (by rw [emptyAll_append, hguard, Bool.true_and, hlive]) rest

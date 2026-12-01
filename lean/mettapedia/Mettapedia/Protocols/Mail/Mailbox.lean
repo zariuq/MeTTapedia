@@ -81,13 +81,13 @@ theorem deliver_keeps (b : Mailbox) (m : Message) {id : MessageId} (h : id ∈ b
 theorem deliver_idempotent (b : Mailbox) (m : Message) : (b.deliver m).deliver m = b.deliver m := by
   have := deliver_holds b m
   unfold deliver at *
-  simp only [this, if_true]
+  simp only [this, ite_true]
 
 theorem deliver_valid {b : Mailbox} (hb : b.Valid) (m : Message) : (b.deliver m).Valid := by
   by_cases h : m.id ∈ b.ids
   · simpa [deliver, h] using hb
   · refine ⟨?_, ?_, ?_⟩
-    · rw [ids_deliver, if_neg h]
+    · rw [ids_deliver, ite_eq_right h]
       exact List.Nodup.append hb.unique (List.nodup_singleton _) (by simpa using h)
     · intro id hid
       exact deliver_keeps b m (hb.seenStored id (by simpa [deliver, h] using hid))
@@ -135,7 +135,7 @@ theorem mem_ids_deliverAll (b : Mailbox) (ms : List Message) (id : MessageId) :
     show id ∈ ((b.deliver m).deliverAll ms).ids ↔ _
     rw [ih, ids_deliver]
     by_cases h : m.id ∈ b.ids
-    · rw [if_pos h]
+    · rw [ite_eq_left h]
       simp only [List.map_cons, List.mem_cons]
       constructor
       · rintro (h1 | h1)
@@ -145,7 +145,7 @@ theorem mem_ids_deliverAll (b : Mailbox) (ms : List Message) (id : MessageId) :
         · exact Or.inl h1
         · exact Or.inl h
         · exact Or.inr h1
-    · rw [if_neg h]
+    · rw [ite_eq_right h]
       simp only [List.map_cons, List.mem_cons, List.mem_append]
       tauto
 

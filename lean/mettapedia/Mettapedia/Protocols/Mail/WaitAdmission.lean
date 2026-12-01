@@ -91,7 +91,7 @@ theorem live_run_copies (C : Nat) (w : Wait P N) :
     intro h
     have hk : (List.replicate k w).length < C := by
       simp only [List.length_replicate]; omega
-    simp only [List.replicate_succ, run, liveAdmit, hk, if_true, Option.getD_some]
+    simp only [List.replicate_succ, run, liveAdmit, hk, ite_true, Option.getD_some]
     have := ih (k + 1) (by omega)
     rw [← List.replicate_succ] at *
     simpa [Nat.add_assoc, Nat.add_comm 1 m] using this
@@ -223,7 +223,7 @@ theorem admit_usage_le {Q : P → Nat} {s s' : Held P N} {w : Wait P N}
   intro p
   by_cases hp : w.account = p
   · subst hp
-    simp only [usage, List.countP_cons, decide_true, if_true] at h₂ ⊢
+    simp only [usage, List.countP_cons, decide_true, ite_true] at h₂ ⊢
     omega
   · have := usage_others_le s w p
     have hq := hs p
@@ -278,7 +278,7 @@ theorem admit_isSome_own (Q : P → Nat) (s : Held P N) (w : Wait P N) :
   · have h' : newerHeld (own s w.account) w := (newerHeld_own s w).mpr h
     simp [h, h']
   · have h' : ¬ newerHeld (own s w.account) w := fun hn => h ((newerHeld_own s w).mp hn)
-    simp only [h, h', if_false]
+    simp only [h, h', ite_false]
     split_ifs <;> rfl
 
 /-- An account below its allowance, with no newer waiter on the key, is

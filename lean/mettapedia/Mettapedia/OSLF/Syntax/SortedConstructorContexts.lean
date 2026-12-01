@@ -148,7 +148,7 @@ theorem holeCount_wrap {source target : signature.Srt} (frame : Frame signature 
       · subst other; rfl
       · rfl
     rw [counted]
-    simpa only [Finset.mem_univ, if_true] using
+    simpa only [Finset.mem_univ, ite_true] using
       Finset.sum_ite_eq' Finset.univ position (fun _ => holeCount inner)
 
 theorem fill_wrap {source target : signature.Srt} (frame : Frame signature source target)

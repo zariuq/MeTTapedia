@@ -272,9 +272,9 @@ theorem execute_at (schedule : List (Command n)) (slots : Slots n State) (id : F
       rw [execute, ih]
       by_cases selected : command.1 = id
       · subst id
-        simp only [Scheduling.allocation, if_true, dispatch_selected]
+        simp only [Scheduling.allocation, ite_true, dispatch_selected]
         exact (Slot.serve_add system command.2 (Scheduling.allocation command.1 rest) _).symm
-      · simp only [Scheduling.allocation, selected, if_false, Nat.zero_add,
+      · simp only [Scheduling.allocation, selected, ite_false, Nat.zero_add,
           dispatch_other system command slots id (Ne.symm selected)]
 
 /-- Pause and resume keeps all slots, including completed reservations. -/

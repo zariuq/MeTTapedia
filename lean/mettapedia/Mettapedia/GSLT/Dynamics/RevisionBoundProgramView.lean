@@ -360,7 +360,7 @@ theorem runEntry_exact
     runEntry viewKey liveKey runSource runCode entry input =
       runSource entry.source input := by
   by_cases current : viewKey = liveKey
-  · simp only [runEntry, current, if_true]
+  · simp only [runEntry, current, ite_true]
     cases codeEquation : entry.code with
     | none => rfl
     | some code =>

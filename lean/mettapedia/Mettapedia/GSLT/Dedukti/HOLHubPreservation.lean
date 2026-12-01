@@ -354,7 +354,7 @@ theorem rulesPreserveTypes : (sttfaProofTheory e).RulesPreserveTypes LFProfile.s
   · -- `etap (p (arrow l r)) ↪ eta l → eta r`
     simp only [STTfa.etapArrow, STTfa.etap, STTfa.eta, STTfa.binary, inst,
       Dedukti.instantiate] at typed ⊢
-    simp only [Nat.lt_irrefl, if_false, Nat.sub_zero, Mettapedia.GSLT.Dedukti.lift_zero,
+    simp only [Nat.lt_irrefl, ite_false, Nat.sub_zero, Mettapedia.GSLT.Dedukti.lift_zero,
       show (1 : Nat) - 1 = 0 from rfl, show ¬ (1 : Nat) < 0 from by decide] at typed ⊢
     obtain ⟨⟨_, argumentTyped, _⟩, convA⟩ := app_con_inv (constType_etap names) (.refl _) typed
     obtain ⟨⟨_, arrowTyped, convArrow⟩, _⟩ :=
@@ -367,8 +367,8 @@ theorem rulesPreserveTypes : (sttfaProofTheory e).RulesPreserveTypes LFProfile.s
     exact retype rhsTyped convA formed
   · -- `etap (forallK f) ↪ Π x : type. etap (f x)`
     simp only [STTfa.etapForall, STTfa.etap, inst, Dedukti.instantiate] at typed ⊢
-    simp only [Nat.lt_irrefl, if_false, Nat.sub_self, Mettapedia.GSLT.Dedukti.lift_zero,
-      show (0 : Nat) < 1 from by decide, if_true] at typed ⊢
+    simp only [Nat.lt_irrefl, ite_false, Nat.sub_self, Mettapedia.GSLT.Dedukti.lift_zero,
+      show (0 : Nat) < 1 from by decide, ite_true] at typed ⊢
     obtain ⟨⟨_, argumentTyped, _⟩, convA⟩ := app_con_inv (constType_etap names) (.refl _) typed
     obtain ⟨⟨_, familyTyped, convFamily⟩, _⟩ :=
       app_con_inv (constType_forallK names) (.refl _) argumentTyped
@@ -382,8 +382,8 @@ theorem rulesPreserveTypes : (sttfaProofTheory e).RulesPreserveTypes LFProfile.s
   · -- `eps (forall t f) ↪ Π x : eta t. eps (f x)`
     simp only [STTfa.epsForall, STTfa.eps, STTfa.eta, STTfa.binary, inst,
       Dedukti.instantiate] at typed ⊢
-    simp only [Nat.lt_irrefl, if_false, Nat.sub_zero, Mettapedia.GSLT.Dedukti.lift_zero,
-      show ¬ (1 : Nat) < 0 from by decide, show (0 : Nat) < 1 from by decide, if_true,
+    simp only [Nat.lt_irrefl, ite_false, Nat.sub_zero, Mettapedia.GSLT.Dedukti.lift_zero,
+      show ¬ (1 : Nat) < 0 from by decide, show (0 : Nat) < 1 from by decide, ite_true,
       show (1 : Nat) - 1 = 0 from rfl] at typed ⊢
     obtain ⟨⟨_, argumentTyped, _⟩, convA⟩ := app_con_inv (constType_eps names) (.refl _) typed
     obtain ⟨D, B, quantifierTyped, familyTyped, _⟩ := argumentTyped.app_inv
@@ -406,7 +406,7 @@ theorem rulesPreserveTypes : (sttfaProofTheory e).RulesPreserveTypes LFProfile.s
     exact retype (.pi (eta_typed names codeTyped') bodyTyped arrow_rule) convA formed
   · -- `eps (impl l r) ↪ eps l → eps r`
     simp only [STTfa.epsImpl, STTfa.eps, STTfa.binary, inst, Dedukti.instantiate] at typed ⊢
-    simp only [Nat.lt_irrefl, if_false, Nat.sub_zero, Mettapedia.GSLT.Dedukti.lift_zero,
+    simp only [Nat.lt_irrefl, ite_false, Nat.sub_zero, Mettapedia.GSLT.Dedukti.lift_zero,
       show ¬ (1 : Nat) < 0 from by decide, show (1 : Nat) - 1 = 0 from rfl] at typed ⊢
     obtain ⟨⟨_, argumentTyped, _⟩, convA⟩ := app_con_inv (constType_eps names) (.refl _) typed
     obtain ⟨D, B, implTyped, rightTyped, _⟩ := argumentTyped.app_inv
@@ -427,8 +427,8 @@ theorem rulesPreserveTypes : (sttfaProofTheory e).RulesPreserveTypes LFProfile.s
     exact retype rhsTyped convA formed
   · -- `eps (forallP f) ↪ Π x : type. eps (f x)`
     simp only [STTfa.epsForallP, STTfa.eps, inst, Dedukti.instantiate] at typed ⊢
-    simp only [Nat.lt_irrefl, if_false, Nat.sub_self, Mettapedia.GSLT.Dedukti.lift_zero,
-      show (0 : Nat) < 1 from by decide, if_true] at typed ⊢
+    simp only [Nat.lt_irrefl, ite_false, Nat.sub_self, Mettapedia.GSLT.Dedukti.lift_zero,
+      show (0 : Nat) < 1 from by decide, ite_true] at typed ⊢
     obtain ⟨⟨_, argumentTyped, _⟩, convA⟩ := app_con_inv (constType_eps names) (.refl _) typed
     obtain ⟨⟨_, familyTyped, convFamily⟩, _⟩ :=
       app_con_inv (constType_forallP names) (.refl _) argumentTyped

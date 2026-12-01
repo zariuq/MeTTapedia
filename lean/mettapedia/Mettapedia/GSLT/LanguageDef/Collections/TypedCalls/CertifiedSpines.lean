@@ -268,30 +268,30 @@ theorem grounded_ty {Γ : Decls} {g : GroundedValue} {d : Deriv} (h : d ∈ eff 
   | int n =>
       rw [info_int] at h
       unfold eff at h
-      simp only [Multiset.card_singleton, one_ne_zero, if_false, Multiset.mem_singleton] at h
+      simp only [Multiset.card_singleton, one_ne_zero, ite_false, Multiset.mem_singleton] at h
       exact .inr ⟨"Number", .inl rfl, h⟩
   | string s =>
       rw [info_string] at h
       unfold eff at h
-      simp only [Multiset.card_singleton, one_ne_zero, if_false, Multiset.mem_singleton] at h
+      simp only [Multiset.card_singleton, one_ne_zero, ite_false, Multiset.mem_singleton] at h
       exact .inr ⟨"String", .inr (.inl rfl), h⟩
   | bool b =>
       rw [info_bool] at h
       unfold eff at h
-      simp only [Multiset.card_singleton, one_ne_zero, if_false, Multiset.mem_singleton] at h
+      simp only [Multiset.card_singleton, one_ne_zero, ite_false, Multiset.mem_singleton] at h
       exact .inr ⟨"Bool", .inr (.inr rfl), h⟩
   | custom t v =>
       have : info Γ (.grounded (.custom t v)) = ⟨[], 0⟩ := rfl
       rw [this] at h
       unfold eff at h
-      simp only [Multiset.card_zero, if_true, Multiset.mem_singleton] at h
+      simp only [Multiset.card_zero, ite_true, Multiset.mem_singleton] at h
       exact .inl h
 
 theorem argEqs_cons_checked {i : ℕ} {A : Ty String} {As : List (Ty String)} {j : Info}
     {js : List Info} (h : ¬ Unchecked A) :
     argEqs i (A :: As) (j :: js) = (eff j).bind fun d =>
       (argEqs (i + 1) As js).map fun E => ((A.map DVar.own, (d.push i).ty) :: (d.push i).eqs) ++ E := by
-  rw [argEqs, if_neg h]
+  rw [argEqs, ite_eq_right h]
 
 /-! ## The inversion -/
 
@@ -687,7 +687,7 @@ every list type. -/
 theorem count_nil_of {Γ : Decls} (hΓ : Functional Γ) (h : Γ "Nil" = [listOf (.var "a")])
     (τ : Ty Empty) : count (info Γ (sym "Nil")) (listOf τ) = 1 := by
   classical
-  rw [count_eq_ite hΓ, if_pos]
+  rw [count_eq_ite hΓ, ite_eq_left]
   have : theDeriv hΓ (sym "Nil") = ⟨(listOf (.var "a")).map DVar.own, []⟩ := by
     have h' := eff_theDeriv hΓ (sym "Nil")
     rw [info_symbol] at h'
@@ -878,7 +878,7 @@ theorem two_rows_twice : count (info twoRowDecls (sym "d")) (.sym "Number") = 2 
   unfold eff
   have rows : twoRowDecls "d" = [.sym "Number", .var "t"] := by simp [twoRowDecls]
   simp only [rows, List.map_cons, List.map_nil]
-  rw [if_neg (by simp)]
+  rw [ite_eq_right (by simp)]
   rw [Multiset.filter_eq_self.mpr]
   · simp
   · intro d hd
@@ -898,11 +898,11 @@ theorem untyped_element_rejected :
       count (info listDecls (app "Cons" [sym "foo", sym "Nil"])) listNum = 0 := by
   classical
   have foo : count (info listDecls (sym "foo")) (.sym "Number") = 0 := by
-    rw [count_eq_ite listDecls_functional, if_neg]
+    rw [count_eq_ite listDecls_functional, ite_eq_right]
     have h := eff_theDeriv listDecls_functional (sym "foo")
     rw [info_symbol, listDecls_other (by decide) (by decide)] at h
     unfold eff at h
-    simp only [List.map_nil, Multiset.coe_nil, Multiset.card_zero, if_true] at h
+    simp only [List.map_nil, Multiset.coe_nil, Multiset.card_zero, ite_true] at h
     rw [← Multiset.singleton_inj.mp h]
     rintro ⟨σ, hσ⟩
     rw [solves_append, solves_singleton, Ty.lift_bind_ground] at hσ

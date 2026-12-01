@@ -42,7 +42,7 @@ theorem grounded_argument_entry (space : Space) (dispatch : GroundedDispatch)
         (.work (.args remaining types bindings depth (.grounded value :: live)),
          [.argumentTail (.grounded value),
           .append (.argumentHeads original remaining types depth alternatives live)]) := by
-  simp only [RecursiveMachine.enter, grounded_not_stopped, Bool.false_eq_true, if_false]
+  simp only [RecursiveMachine.enter, grounded_not_stopped, Bool.false_eq_true, ite_false]
 
 /-- The checked worker's corresponding step is independent of the lookup
 policy; this argument-head phase performs no new type query. -/

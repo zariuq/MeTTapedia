@@ -139,7 +139,7 @@ theorem extend_model (consistent : ∀ index, ContextualConditionalExecution.Sol
     change instantiate all (generator (family Variables declarations) ⟨selected, name⟩) = instantiate extra.assignment (images name)
     rw [instantiate_generator]
     dsimp only [all]
-    exact dif_pos rfl
+    exact dite_eq_left rfl
   refine ⟨extra, all, ?_, selectedMap⟩
   apply (models_iff Variables declarations conditions indices _).mpr
   intro index _member
@@ -156,7 +156,7 @@ theorem extend_model (consistent : ∀ index, ContextualConditionalExecution.Sol
           (generator (family Variables declarations) ⟨index, name⟩))
       rw [instantiate_generator, instantiate_generator]
       dsimp only [all]
-      exact dif_neg same
+      exact dite_eq_right same
     rw [otherMap, combined_component]
     exact ContextualResidual.models_compose (ContextualResidual.models_compose (models index).valid _) others
 

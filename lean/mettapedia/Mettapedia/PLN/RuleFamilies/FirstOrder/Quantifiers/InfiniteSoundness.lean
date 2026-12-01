@@ -125,7 +125,7 @@ theorem main_theorem_5_functoriality_inf
   rw [f.map_sSup']
   congr 1
   ext e
-  simp only [Set.mem_image, Set.mem_setOf_eq, WeightFunctionInf.map_μ]
+  simp only [Set.mem_image, Set.mem_ofPred_eq, WeightFunctionInf.map_μ]
   constructor
   · intro he
     rcases he with ⟨e', ⟨uv, huv, he'⟩, rfl⟩

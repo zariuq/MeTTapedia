@@ -387,14 +387,14 @@ noncomputable def update (I : Interpretation Carrier C) {σ : HOL.Ty B} (c : C �
 theorem update_self (I : Interpretation Carrier C) {σ : HOL.Ty B} (c : C σ)
     (value : Value Carrier σ) : update I c value c = value := by
   unfold update
-  rw [dif_pos rfl]
+  rw [dite_eq_left rfl]
   rfl
 
 theorem update_of_ne (I : Interpretation Carrier C) {σ τ : HOL.Ty B} (c : C σ)
     (value : Value Carrier σ) {d : C τ} (different : (⟨τ, d⟩ : Sigma C) ≠ ⟨σ, c⟩) :
     update I c value d = I d := by
   unfold update
-  rw [dif_neg different]
+  rw [dite_eq_right different]
 
 /-- Reinterpreting a constant that does not occur leaves the denotation. -/
 theorem denote_update_of_noConstOccurrence (I : Interpretation Carrier C)
@@ -453,11 +453,11 @@ theorem denote_abstractConstAt (I : Interpretation Carrier C) {σ : HOL.Ty B}
   | Ξ, _, .const d, ρ => by
       rw [HOL.abstractConstAt]
       by_cases same : (⟨_, d⟩ : Sigma C) = ⟨σ, c⟩
-      · rw [dif_pos same]
+      · rw [dite_eq_left same]
         cases same
         rw [cast_eq]
         exact (update_self I c _).symm
-      · rw [dif_neg same]
+      · rw [dite_eq_right same]
         exact (update_of_ne I c _ same).symm
   | Ξ, _, .app f t, ρ => by
       rw [HOL.ExtDerivation.abstractConstAt_app]

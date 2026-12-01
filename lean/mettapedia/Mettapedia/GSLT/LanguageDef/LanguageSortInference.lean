@@ -329,7 +329,7 @@ theorem premiseEvidence_sound {scope : BinderScope} :
           by_cases isParameter : parameter = name
           · subst isParameter
             simpa [FreeTypeContext.ofList] using found
-          · simp only [FreeTypeContext.ofList, isParameter, if_false] at found ⊢
+          · simp only [FreeTypeContext.ofList, isParameter, ite_false] at found ⊢
             exact agree name (List.mem_cons_of_mem _
               (List.mem_filter.mpr ⟨inside, by simpa using Ne.symm isParameter⟩)) sort found
 

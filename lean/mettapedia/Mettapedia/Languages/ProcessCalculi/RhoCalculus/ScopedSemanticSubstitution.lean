@@ -231,18 +231,18 @@ theorem semanticSubstName_preserves
     have within : boundIndex < index + 1 := by simpa [binderSafeAt] using safe
     by_cases hit : boundIndex = index
     · subst boundIndex
-      simp only [semanticSubstName, semanticSubstNameMark, Canonical.canonicalize, if_true]
+      simp only [semanticSubstName, semanticSubstNameMark, Canonical.canonicalize, ite_true]
       exact ⟨by
           simpa using replacementTyped.weakenBoundRight
             (List.replicate index rhoReflectivePresentation.nameSort),
         binderSafeAt_mono "NQuote" replacementSafe (Nat.zero_le index)⟩
     · have below : boundIndex < index := by omega
       simp only [semanticSubstName, semanticSubstNameMark, Canonical.canonicalize,
-        Pattern.bvar.injEq, if_neg hit, semanticNormalizeName]
+        Pattern.bvar.injEq, ite_eq_right hit, semanticNormalizeName]
       exact ⟨.bvar (by simp [below]), by simp [binderSafeAt, below]⟩
   | fvar lookup =>
     simp only [semanticSubstName, semanticSubstNameMark, Canonical.canonicalize, reduceCtorEq,
-      if_false, semanticNormalizeName]
+      ite_false, semanticNormalizeName]
     exact ⟨.fvar lookup, by simp [binderSafeAt]⟩
   | quote processTyped =>
     rename_i process
@@ -259,7 +259,7 @@ theorem semanticSubstName_preserves
     have remains : semanticSubstName index replacement (.apply rhoReflectivePresentation.quoteConstructor [process]) =
         semanticNormalizeName (.apply rhoReflectivePresentation.quoteConstructor [process]) := by
       unfold semanticSubstName semanticSubstNameMark
-      rw [if_neg (show Canonical.canonicalize (.apply rhoReflectivePresentation.quoteConstructor [process]) ≠
+      rw [ite_eq_right (show Canonical.canonicalize (.apply rhoReflectivePresentation.quoteConstructor [process]) ≠
         .bvar index from miss)]
     rw [remains]
     have normalized := semanticNormalizeName_preserves [] (NameWellSorted.quote closed) 0 sealed

@@ -195,13 +195,13 @@ theorem verdict_merge_established {granted : Finset Dep} {knowledge : Knowledge 
   have h₁ : Established granted knowledge := by
     by_contra notEstablished
     unfold verdict at established
-    rw [if_neg notEstablished] at established
+    rw [ite_eq_right notEstablished] at established
     split_ifs at established <;> simp at established
   have kept : Established granted (merge knowledge more) := by
     obtain ⟨deps, member, sub⟩ := h₁
     exact ⟨deps, Finset.mem_union_left _ member, sub⟩
   unfold verdict
-  rw [if_pos kept]
+  rw [ite_eq_left kept]
   split_ifs <;> simp
 
 /-! ## Counts -/

@@ -144,7 +144,7 @@ theorem Derivative.sound {a : α} {p result : Regex α} (event : Derivative a p 
   | comp_nullable nullable left right hleft hright =>
       simp only [derivative, nullable.sound, ite_true, hleft, hright]
   | comp_nonnullable nullable left hleft =>
-      simp only [derivative, nullable.sound, Bool.false_eq_true, if_false, hleft]
+      simp only [derivative, nullable.sound, Bool.false_eq_true, ite_false, hleft]
   | star event hevent =>
       change derivative _ _ * _ = _
       rw [hevent]

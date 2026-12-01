@@ -478,7 +478,7 @@ theorem accept_rests {τ : List (Ev P)} (hτ : Holds (inv R) τ) {b a : P} {e : 
       have hcontent : e.content = R.write (nip44 a b' (letterOf a b' i)) := by
         rw [show e.content = e.toUnsigned.content from rfl, hu]; rfl
       rw [htags] at hp
-      simp only [tagValues, List.filterMap_cons, if_true, List.filterMap_nil,
+      simp only [tagValues, List.filterMap_cons, ite_true, List.filterMap_nil,
         List.mem_singleton] at hp
       have hb : b = b' := by
         have := R.write_injective hp

@@ -64,8 +64,8 @@ theorem permute_liftIndex {count : Nat} {order : List Nat} (isOrder : IsOrder co
   · have placed : order.getD index index < count := by
       rw [List.getD_eq_getElem _ _ (by omega)]
       exact List.mem_range.mp (isOrder.subset (List.getElem_mem _))
-    simp only [liftIndex, if_pos below, Prenex.permute, if_pos placed]
-  · simp only [liftIndex, if_neg below, Prenex.permute, if_neg (by omega : ¬ relabel (index - count) + count < count)]
+    simp only [liftIndex, ite_eq_left below, Prenex.permute, ite_eq_left placed]
+  · simp only [liftIndex, ite_eq_right below, Prenex.permute, ite_eq_right (by omega : ¬ relabel (index - count) + count < count)]
 
 /-! ## What absorption reads below a size -/
 
@@ -181,9 +181,9 @@ theorem Bundle.normal_rename_pattern (fresh : block.replicate ∉ block.emptyUni
   have preserving : Preserving (decompose block.toBlock pattern).count (decompose block.toBlock pattern).count
       (liftIndex (decompose block.toBlock pattern).count relabel) := by
     refine ⟨liftIndex_injective injective _, fun index below => ?_, fun index above => ?_⟩
-    · simp only [liftIndex, if_pos below]
+    · simp only [liftIndex, ite_eq_left below]
       exact below
-    · simp only [liftIndex, if_neg (by omega : ¬ index < (decompose block.toBlock pattern).count)]
+    · simp only [liftIndex, ite_eq_right (by omega : ¬ index < (decompose block.toBlock pattern).count)]
       omega
   obtain ⟨final, _, finalIs, normalIs, normalIs'⟩ := normal_rename (count := (decompose block.toBlock pattern).count)
     (count' := (decompose block.toBlock pattern).count) (components := (decompose block.toBlock pattern).components)
@@ -191,7 +191,7 @@ theorem Bundle.normal_rename_pattern (fresh : block.replicate ∉ block.emptyUni
   have relabelIs : pruneRelabel (decompose block.toBlock pattern).count (decompose block.toBlock pattern).count
       (liftIndex (decompose block.toBlock pattern).count relabel) = relabel := by
     funext index
-    simp only [pruneRelabel, liftIndex, if_neg (by omega : ¬ index + (decompose block.toBlock pattern).count <
+    simp only [pruneRelabel, liftIndex, ite_eq_right (by omega : ¬ index + (decompose block.toBlock pattern).count <
       (decompose block.toBlock pattern).count), Nat.add_sub_cancel]
   rw [relabelIs] at normalIs'
   refine ⟨_, ?_, normalIs, ?_⟩

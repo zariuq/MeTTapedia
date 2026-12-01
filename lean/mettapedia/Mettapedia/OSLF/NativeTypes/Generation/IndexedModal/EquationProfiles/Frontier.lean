@@ -143,7 +143,7 @@ theorem possibility_complete {request : Request} {state : State request}
       gsltDiamond (Presented.gslt request.plan request.bound request.expected) test.predicate request.root := by
   rw [← certified_possibility certificate admitted covered test]
   unfold readout modalReadout
-  simp only [admission, covered, Bool.true_and, if_true]
+  simp only [admission, covered, Bool.true_and, ite_true]
   cases (targets request state).any test.accepts <;> simp
 
 /-- A negative answer requires checked coverage; it excludes responses in
@@ -170,7 +170,7 @@ theorem outgoing_complete {request : Request} {state : State request}
         test.accepts target = true := by
   rw [← certified_outgoing certificate admitted covered test]
   unfold readout modalReadout
-  simp only [admission, covered, Bool.true_and, if_true]
+  simp only [admission, covered, Bool.true_and, ite_true]
   cases (targets request state).all test.accepts <;> simp
 
 theorem unfinished_is_unknown {request : Request} {state : State request}

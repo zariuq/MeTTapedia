@@ -196,7 +196,7 @@ theorem safe_attempt {s : State} (safe : s ∈ M.Safe) (p : Proposal) :
           simpa [attempt, here, admitted] using ⟨valid p here admitted, kernel_closed safe moved⟩
   | true =>
       by_cases admitted : M.exactGate p s
-      · rw [attempt, if_pos here, if_pos admitted]
+      · rw [attempt, ite_eq_left here, ite_eq_left admitted]
         exact admitted
       · simpa [attempt, here, admitted] using ⟨M.dynamic_equivalence.refl s, safe⟩
 

@@ -224,11 +224,11 @@ theorem wave_count (tables) (expr : Expr N) (row : Row K (Proof K P)) (n : Nat)
   classical
   have exactRows := waves_iff_indexed declared inputs tables expr row n enough
   by_cases hit : Fact.holds expr row ∈ waves declared inputs n
-  · rw [if_pos hit]
+  · rw [ite_eq_left hit]
     apply List.count_eq_one_of_mem _ (exactRows.mp hit).2
     rw [indexed_exact]
     exact denote_nodup _ distinct expr
-  · rw [if_neg hit]
+  · rw [ite_eq_right hit]
     exact List.count_eq_zero.mpr fun member => hit (exactRows.mpr ⟨allowed, member⟩)
 
 end Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RelationComposition

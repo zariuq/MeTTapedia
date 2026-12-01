@@ -396,7 +396,7 @@ theorem constrained_result_retains_reference_entry {Context : Type} (policy : Po
     (constrained : ∀ name, read environment destination ≠ .var name) :
     (machine policy program).step (allocator, ⟨world, scope :: parents⟩) =
       some (.call (.branch (.invoke head arguments destination)) (allocator, ⟨world, scope :: parents⟩)) := by
-  simp only [machine, step, syntaxStep, constrainedCall, frontier, atCall, if_neg notQuery, resolved]
+  simp only [machine, step, syntaxStep, constrainedCall, frontier, atCall, ite_eq_right notQuery, resolved]
   cases value : read environment destination <;> simp_all
 
 /-- Capturing a query schedules its bodies; it never recursively runs them

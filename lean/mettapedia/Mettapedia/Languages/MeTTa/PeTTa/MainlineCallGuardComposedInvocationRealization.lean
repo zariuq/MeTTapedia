@@ -361,11 +361,11 @@ theorem reflTransGen_of_invokeUntil :
             (structuredCRuns_step_iff_invoke config next).2 found
           simp only [invokeUntil, found] at run
           by_cases boundary : configObservable next = true
-          · rw [if_pos boundary] at run
+          · rw [ite_eq_left boundary] at run
             have same : next = config' := Option.some.inj run
             subst same
             exact Relation.ReflTransGen.single first
-          · rw [if_neg boundary] at run
+          · rw [ite_eq_right boundary] at run
             exact Relation.ReflTransGen.head first (inductionHypothesis next config' run)
 
 /-- The cold phase of a composed step is a finite run of the cold lane's

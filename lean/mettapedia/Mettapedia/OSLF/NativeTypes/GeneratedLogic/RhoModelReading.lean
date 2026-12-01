@@ -114,7 +114,7 @@ theorem normalize_members : ∀ (pattern : Pattern), isObjectPattern pattern = t
     simp only [Pattern.collection.injEq] at normalized
     obtain ⟨rfl, itemsEq, rfl⟩ := normalized
     obtain ⟨_, members⟩ := object_collection_iff.mp object
-    simp only [if_true] at itemsEq
+    simp only [ite_true] at itemsEq
     subst itemsEq
     obtain ⟨element, elementFound, spliced⟩ := List.mem_flatMap.mp found
     obtain ⟨original, originalFound, rfl⟩ := List.mem_map.mp elementFound
@@ -164,10 +164,10 @@ theorem step_bag {fuel : ℕ} {source target : Pattern} (step : Step fuel source
   | rule member matched _ _ =>
     have admitted : carrier source = true := by
       by_contra outside
-      simp only [interpretation, outside, if_false] at matched
+      simp only [interpretation, outside, ite_false] at matched
       cases matched
     change _ ∈ (if carrier source then _ else []) at matched
-    rw [if_pos admitted] at matched
+    rw [ite_eq_left admitted] at matched
     rw [rewrites_eq] at member
     simp only [List.mem_cons, List.not_mem_nil, or_false] at member
     rcases member with rfl | rfl
@@ -190,10 +190,10 @@ theorem step_root {fuel : ℕ} {elements : List Pattern} {target : Pattern}
       exact StepAt.rule member matched (PremisesAt.nil _) applied
     · have admitted : carrier (.collection .hashBag elements none) = true := by
         by_contra outside
-        simp only [interpretation, outside, if_false] at matched
+        simp only [interpretation, outside, ite_false] at matched
         cases matched
       change _ ∈ (if carrier (.collection .hashBag elements none) then _ else []) at matched
-      rw [if_pos admitted] at matched
+      rw [ite_eq_left admitted] at matched
       obtain ⟨elements', rest', index, bound, sameSource, rfl⟩ := parCong_shape matched
       simp only [Pattern.collection.injEq] at sameSource
       obtain ⟨_, rfl, rfl⟩ := sameSource

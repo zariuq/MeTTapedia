@@ -405,7 +405,7 @@ theorem IsVertexConnected.isEdgeConnected {k : ℕ}
         -- Define witness function using decidable membership
         let f : V → Sym2 V := fun w => if hw : w ∈ blocked then (hwitness w hw).choose else s(u, v)
         have hf_spec : ∀ w (hw : w ∈ blocked), f w = (hwitness w hw).choose := by
-          intro w hw; simp only [f, dif_pos hw]
+          intro w hw; simp only [f, dite_eq_left hw]
         have hf_maps : Set.MapsTo f blocked sf := by
           intro w hw
           rw [hf_spec w hw]; exact (hwitness w hw).choose_spec.1

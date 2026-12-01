@@ -94,8 +94,8 @@ theorem heTrace_reference (returns : ResultList) :
       answers_heTrace]
   · have isEmpty : (returns.filter fun result => !isErrorAtom result.1).isEmpty = false := by
       simpa [List.isEmpty_iff] using noSuccess
-    simp only [ProducerCompletion.reference, isEmpty, Bool.false_eq_true, if_false,
-      successPriority, answers_heTrace, if_neg noSuccess]
+    simp only [ProducerCompletion.reference, isEmpty, Bool.false_eq_true, ite_false,
+      successPriority, answers_heTrace, ite_eq_right noSuccess]
     exact (filter_heTrace returns).symm
 
 /-- A consumer of HE results that returns an error unchanged. -/

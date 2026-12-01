@@ -472,8 +472,8 @@ theorem inContext_ranked {C : Type w} {T : Type v} {target : OrderedSystem T}
   rintro ⟨context, state⟩ administrative next member
   cases permitted : permission context
   · simp [contextStable, permitted] at administrative
-  · simp only [contextStable, permitted, if_true] at administrative
-    simp only [inContext, permitted, if_true, List.mem_map] at member
+  · simp only [contextStable, permitted, ite_true] at administrative
+    simp only [inContext, permitted, ite_true, List.mem_map] at member
     obtain ⟨next', member, rfl⟩ := member
     exact ranked state administrative next' member
 
@@ -499,7 +499,7 @@ theorem OrderedSimulation.inContext {C : Type w} {S : Type u} {T : Type v}
     rintro ⟨context, state⟩ ⟨context', state'⟩ ⟨rfl, pair⟩
     cases permitted : permission context
     · simp [OrderedSystem.inContext, permitted]
-    · simp only [OrderedSystem.inContext, permitted, if_true,
+    · simp only [OrderedSystem.inContext, permitted, ite_true,
         List.forall₂_map_left_iff, List.forall₂_map_right_iff]
       exact (simulation.step pair).imp fun _ _ next => ⟨True.intro, next⟩
 
@@ -521,7 +521,7 @@ theorem inContext {C : Type w} {S : Type u} {T : Type v}
       (OrderedSystem.contextStable permission stable) (ContextBlock permission block) where
   stable_single := by
     rintro occurrences ⟨context, state⟩ ⟨permitted, inner, blocked, rfl⟩ isStable
-    simp only [OrderedSystem.contextStable, permitted, if_true] at isStable
+    simp only [OrderedSystem.contextStable, permitted, ite_true] at isStable
     obtain ⟨state', rfl, halts⟩ := simulation.stable_single blocked isStable
     exact ⟨(context, state'), rfl, by simp [OrderedSystem.inContext, permitted, halts]⟩
   stable_step := by
@@ -531,20 +531,20 @@ theorem inContext {C : Type w} {S : Type u} {T : Type v}
     have states : first = state' := congrArg Prod.snd pair
     subst sourceContext
     subst state'
-    simp only [OrderedSystem.contextStable, permitted, if_true] at isStable
+    simp only [OrderedSystem.contextStable, permitted, ite_true] at isStable
     obtain ⟨blocks, lists, flattened⟩ := simulation.stable_step blocked isStable
     refine ⟨blocks.map (List.map (context, ·)), ?_, ?_⟩
-    · simp only [OrderedSystem.inContext, permitted, if_true,
+    · simp only [OrderedSystem.inContext, permitted, ite_true,
         List.forall₂_map_left_iff, List.forall₂_map_right_iff]
       exact lists.imp fun _ _ next => ⟨permitted, _, next, rfl⟩
     · simpa [OrderedSystem.inContext, permitted, List.map_flatten] using
         congrArg (List.map (context, ·)) flattened
   administrative_split := by
     rintro occurrences ⟨context, state⟩ ⟨permitted, inner, blocked, rfl⟩ administrative
-    simp only [OrderedSystem.contextStable, permitted, if_true] at administrative
+    simp only [OrderedSystem.contextStable, permitted, ite_true] at administrative
     obtain ⟨blocks, lists, flattened⟩ := simulation.administrative_split blocked administrative
     refine ⟨blocks.map (List.map (context, ·)), ?_, ?_⟩
-    · simp only [OrderedSystem.inContext, permitted, if_true,
+    · simp only [OrderedSystem.inContext, permitted, ite_true,
         List.forall₂_map_left_iff, List.forall₂_map_right_iff]
       exact lists.imp fun _ _ next => ⟨permitted, _, next, rfl⟩
     · simpa only [List.map_flatten] using congrArg (List.map (context, ·)) flattened

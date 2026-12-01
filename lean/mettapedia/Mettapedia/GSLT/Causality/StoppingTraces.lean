@@ -55,7 +55,7 @@ theorem firstHit_append (goal : S.Term → Bool) (p : OccurrencePath P s m) (q :
     · simp [append,firstHit,h,OccurrencePath.sites,passage_at_source goal q h]
   | @cons x middle _ o rest ih =>
     cases h : goal x
-    · simp only [append,firstHit,h,if_false,Bool.false_eq_true,ih,OccurrencePath.sites,List.length_cons]
+    · simp only [append,firstHit,h,ite_false,Bool.false_eq_true,ih,OccurrencePath.sites,List.length_cons]
       cases firstHit goal rest <;> cases firstHit goal q <;> simp [Nat.succ_add,Nat.add_assoc]
     · simp [append,firstHit,h]
 

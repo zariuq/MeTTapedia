@@ -4496,7 +4496,7 @@ lemma positiveTokenRootedArborescenceCount_counterexample_0101 :
     subst hv0
     refine ⟨1, by norm_num, ?_⟩
     simp only [Function.iterate_one, positiveTargetParentStep, positiveTokenParentTargets]
-    rw [dif_neg (by decide), dif_pos (by decide)]
+    rw [dite_eq_right (by decide), dite_eq_left (by decide)]
     exact htok _
   unfold positiveTokenRootedArborescenceCount
   rw [Nat.card_congr (Equiv.subtypeUnivEquiv hall), Nat.card_eq_fintype_card, Fintype.card_pi]
@@ -9556,7 +9556,7 @@ theorem startRestrictedRowLaw_factorizes_directingRowKernel_of_exchangeable
       exact (measurable_pi_apply 0) (measurableSet_singleton a)
     have hPa_zero : Pa = 0 := by
       ext T hT
-      simp only [Measure.coe_zero, Pi.zero_apply]
+      simp only [FunLike.coe_zero, Pi.zero_apply]
       have h1 : Pa T = P (T ∩ S) := Measure.restrict_apply hT
       have h2 : P (T ∩ S) ≤ P S := measure_mono Set.inter_subset_right
       apply le_antisymm
@@ -9599,11 +9599,11 @@ theorem startRestrictedRowLaw_factorizes_directingRowKernel_of_exchangeable
     have hExch_ρa : Exchangeability.Exchangeable ρa (fun n (r : ℕ → Fin k) => r n) := by
       intro n' σ'
       have hmeas1 : Measurable (fun r : ℕ → Fin k => fun j : Fin n' => r (σ' j)) := by
-        apply measurable_pi_lambda
+        apply Measurable.of_eval
         intro j
         exact measurable_pi_apply _
       have hmeas2 : Measurable (fun r : ℕ → Fin k => fun j : Fin n' => r j) := by
-        apply measurable_pi_lambda
+        apply Measurable.of_eval
         intro j
         exact measurable_pi_apply _
       have hmeas_rsp := measurable_rowSuccessorVisitProcess (k := k) i

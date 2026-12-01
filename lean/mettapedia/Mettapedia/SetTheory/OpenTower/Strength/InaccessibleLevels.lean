@@ -73,7 +73,7 @@ theorem card_lt_card_rank (hU : Closed U) {x : ZFSet.{u}} (hx : x ∈ U) :
   have atLeast : U.rank.card ≤ x.card := not_lt.mp notLess
   have positive : 0 < U.rank := pos_of_gt (ZFSet.rank_lt_of_mem hx)
   have sizes : #(Set.Iio U.rank) ≤ #x := by
-    rw [Cardinal.mk_Iio_ordinal, ZFSet.cardinalMk_coe_sort]
+    rw [Ordinal.cardinalMk_Iio, ZFSet.cardinalMk_coe_sort]
     exact Cardinal.lift_le.mpr atLeast
   obtain ⟨e⟩ := (Cardinal.le_def _ _).mp sizes
   let g : ZFSet.{u} → Ordinal.{u} := fun y =>
@@ -83,14 +83,14 @@ theorem card_lt_card_rank (hU : Closed U) {x : ZFSet.{u}} (hx : x ∈ U) :
   have hg : ∀ y ∈ x, g y < U.rank := by
     intro y _
     by_cases h : ∃ a : Set.Iio U.rank, (e a : ZFSet.{u}) = y
-    · simp only [g, dif_pos h]
+    · simp only [g, dite_eq_left h]
       exact (Classical.choose h).2
-    · simp only [g, dif_neg h]
+    · simp only [g, dite_eq_right h]
       exact positive
   obtain ⟨β, hβ, bound⟩ := exists_bound_of_mem hU hx g hg
   have value : g (e ⟨β, hβ⟩) = β := by
     have h : ∃ a : Set.Iio U.rank, (e a : ZFSet.{u}) = e ⟨β, hβ⟩ := ⟨⟨β, hβ⟩, rfl⟩
-    simp only [g, dif_pos h]
+    simp only [g, dite_eq_left h]
     have same : Classical.choose h = ⟨β, hβ⟩ :=
       e.injective (Subtype.ext (Classical.choose_spec h))
     rw [same]
@@ -136,12 +136,12 @@ theorem isInaccessible_card_rank (hU : Closed U) (hω : ω < U.rank) :
         if h : y ∈ μ.ord.toZFSet then (((e ⟨y, h⟩ : s) : Set.Iio U.rank) : Ordinal.{u}) else 0
       have hg : ∀ y ∈ μ.ord.toZFSet, g y < U.rank := by
         intro y hy
-        simp only [g, dif_pos hy]
+        simp only [g, dite_eq_left hy]
         exact (e ⟨y, hy⟩).1.2
       obtain ⟨β, hβ, bound⟩ := exists_bound_of_mem hU member g hg
       obtain ⟨b, hb, above⟩ := cofinal ⟨β, hβ⟩
       have below := bound (e.symm ⟨b, hb⟩).1 (e.symm ⟨b, hb⟩).2
-      simp only [g, dif_pos (e.symm ⟨b, hb⟩).2, Subtype.coe_eta, Equiv.apply_symm_apply]
+      simp only [g, dite_eq_left (e.symm ⟨b, hb⟩).2, Subtype.coe_eta, Equiv.apply_symm_apply]
         at below
       exact lt_irrefl _ (below.trans_le above)
     rw [Ordinal.cof_Iio, ← Ordinal.lift_cof] at key

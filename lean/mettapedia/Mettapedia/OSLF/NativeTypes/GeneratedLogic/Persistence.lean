@@ -36,7 +36,7 @@ theorem addNew_of_subset : ∀ {seen terms : List Pattern}, (∀ term ∈ terms,
   | _, [], _ => rfl
   | seen, first :: rest, inside => by
     unfold addNew
-    rw [if_pos (inside first List.mem_cons_self)]
+    rw [ite_eq_left (inside first List.mem_cons_self)]
     exact addNew_of_subset fun term member => inside term (List.mem_cons_of_mem _ member)
 
 theorem iterate_prefix {next : Pattern → List Pattern} {start : List Pattern} {rounds : ℕ} :
@@ -77,13 +77,13 @@ theorem grow_still_of_closed {term : Pattern} {rounds : ℕ}
   obtain ⟨successors, parts⟩ := closed.2 state member
   rcases List.mem_append.mp listed with listed | listed
   · by_cases isState : isStateBool state = true
-    · rw [if_pos isState] at listed
+    · rw [ite_eq_left isState] at listed
       obtain ⟨entry, entryMember, rfl⟩ := List.mem_map.mp listed
       rcases successors with notState | ⟨-, all⟩
       · rw [notState] at isState
         cases isState
       · exact all entry entryMember
-    · rw [if_neg isState] at listed
+    · rw [ite_eq_right isState] at listed
       cases listed
   · exact parts other listed
 
@@ -119,10 +119,10 @@ theorem growCanonical_still_of_closed {canon : Pattern → Pattern} {domain : Pa
   obtain ⟨state, member, listed⟩ := List.mem_flatMap.mp inside
   obtain ⟨-, -, listing⟩ := all state member
   by_cases isState : isStateBool state = true
-  · rw [nextCanonical, if_pos isState] at listed
+  · rw [nextCanonical, ite_eq_left isState] at listed
     obtain ⟨entry, entryMember, rfl⟩ := List.mem_map.mp listed
     exact (listing isState).2.2 entry entryMember
-  · rw [nextCanonical, if_neg isState] at listed
+  · rw [nextCanonical, ite_eq_right isState] at listed
     cases listed
 
 /-- **The verdict of a closed canonical region stays.** -/
@@ -198,7 +198,7 @@ theorem exploresIn_append {region : List Pattern} (tail : List Pattern) {formula
   unfold exploresIn atFirst at explored ⊢
   split at explored
   · rename_i inside
-    rw [dif_pos (by rw [List.length_append]; omega)]
+    rw [dite_eq_left (by rw [List.length_append]; omega)]
     simp only [explores, Bool.and_eq_true] at explored ⊢
     refine ⟨explored.1, ?_⟩
     rw [FiniteStructure.check_iff] at explored ⊢

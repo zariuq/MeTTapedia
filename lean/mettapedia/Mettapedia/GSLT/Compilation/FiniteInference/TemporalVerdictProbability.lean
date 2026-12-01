@@ -40,16 +40,16 @@ theorem exact (a : ExactFirstPassage.Table n) (K : Fin n → Prob (Fin n)) (rep 
     Relation.ReflTransGen Transform.Firing {Transform.Fact.running program []} {.answer (.value v)} ↔
       (v : ℝ) = (markovSequenceMeasure (FirstPassagePathLaw.model K s) (event δ initial wanted emptyPrefix)).toReal := by
   have valid := ExactFirstPassage.stochastic_of_represents rep
-  simp only [compile?,if_pos valid] at emitted
+  simp only [compile?,ite_eq_left valid] at emitted
   by_cases already : (emptyPrefix && wanted initial) = true
-  · simp only [if_pos already,Option.some.injEq] at emitted
+  · simp only [ite_eq_left already,Option.some.injEq] at emitted
     subst program
     have univ : event δ initial wanted emptyPrefix = Set.univ := by ext; simp [event,already]
     rw [univ,measure_univ,ENNReal.toReal_one,Transform.compiled_answer_iff]
     change Transform.Answer.value v = .value 1 ↔ _
     simp only [Transform.Answer.value.injEq]
     exact_mod_cast Iff.rfl (a := v = 1)
-  · rw [if_neg already] at emitted
+  · rw [ite_eq_right already] at emitted
     cases discovered : Mettapedia.Logic.ReachableMonitorTable.compile δ initial fuel with
     | none => simp [discovered] at emitted
     | some t =>

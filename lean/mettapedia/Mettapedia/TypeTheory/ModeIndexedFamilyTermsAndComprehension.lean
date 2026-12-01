@@ -136,8 +136,8 @@ def elementsAction
 @[simp] theorem elementsAction_projection
     {Context : Type uTarget} [Category.{vTarget} Context]
     {left right : Context ⥤ Type uFamily} (cell : left ⟶ right) :
-    elementsAction cell ⋙ CategoryOfElements.π right =
-      CategoryOfElements.π left :=
+    elementsAction cell ⋙ Functor.Elements.π right =
+      Functor.Elements.π left :=
   rfl
 
 @[simp] theorem elementsAction_identity
@@ -173,8 +173,8 @@ def comprehensionAction
     {left right : Source ⥤ Target} (cell : left ⟶ right)
     (family : Target ⥤ Type uFamily) :
     comprehensionAction cell family ⋙
-        CategoryOfElements.π (right ⋙ family) =
-      CategoryOfElements.π (left ⋙ family) :=
+        Functor.Elements.π (right ⋙ family) =
+      Functor.Elements.π (left ⋙ family) :=
   rfl
 
 @[simp] theorem comprehensionAction_identity
@@ -205,7 +205,7 @@ def comprehensionAction
 def lastVariable
     {Context : Type uTarget} [Category.{vTarget} Context]
     (family : Context ⥤ Type uFamily) :
-    (CategoryOfElements.π family ⋙ family).sections :=
+    (Functor.Elements.π family ⋙ family).sections :=
   ⟨fun point => point.val, fun route => route.map_val⟩
 
 /-- Pull the family action back to the source comprehension. -/
@@ -214,9 +214,9 @@ def variableFamilyAction
     {Target : Type uTarget} [Category.{vTarget} Target]
     {left right : Source ⥤ Target} (cell : left ⟶ right)
     (family : Target ⥤ Type uFamily) :
-    CategoryOfElements.π (left ⋙ family) ⋙ (left ⋙ family) ⟶
-      CategoryOfElements.π (left ⋙ family) ⋙ (right ⋙ family) :=
-  Functor.whiskerLeft (CategoryOfElements.π (left ⋙ family))
+    Functor.Elements.π (left ⋙ family) ⋙ (left ⋙ family) ⟶
+      Functor.Elements.π (left ⋙ family) ⋙ (right ⋙ family) :=
+  Functor.whiskerLeft (Functor.Elements.π (left ⋙ family))
     (whiskeredFamilyAction cell family)
 
 /-- The induced comprehension functor transports the last variable exactly
@@ -347,9 +347,9 @@ set_option backward.isDefEq.respectTransparency false in
     {source target : B} {first second : source ⟶ target}
     (cell : first ⟶ second) (family : FamilyAt semantics target) :
     modeCellComprehensionAction semantics cell family ⋙
-        CategoryOfElements.π
+        Functor.Elements.π
           ((reindexing semantics second).obj family).toFunctor =
-      CategoryOfElements.π
+      Functor.Elements.π
         ((reindexing semantics first).obj family).toFunctor :=
   rfl
 
@@ -428,9 +428,9 @@ set_option backward.isDefEq.respectTransparency false in
 @[simp] theorem factorComprehensionAction_projection
     (family : SelectedFamily.{u} extensional) :
     factorComprehensionAction family ⋙
-        CategoryOfElements.π
+        Functor.Elements.π
           ((selectedReindexing.{u} observe).obj family).toFunctor =
-      CategoryOfElements.π
+      Functor.Elements.π
         ((selectedReindexing.{u} evidenceReadout).obj family).toFunctor :=
   rfl
 
@@ -463,9 +463,9 @@ theorem factor_term_comprehension_noncollapse :
         reindexTerm thinSemanticPseudofunctor.{u} observe term) ∧
       (∀ family : SelectedFamily.{u} extensional,
         factorComprehensionAction family ⋙
-            CategoryOfElements.π
+            Functor.Elements.π
               ((selectedReindexing.{u} observe).obj family).toFunctor =
-          CategoryOfElements.π
+          Functor.Elements.π
             ((selectedReindexing.{u} evidenceReadout).obj family).toFunctor) ∧
       evidenceReadout ≠ observe :=
   ⟨factorTermAction_reindex,

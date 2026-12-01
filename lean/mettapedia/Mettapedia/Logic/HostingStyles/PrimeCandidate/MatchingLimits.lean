@@ -383,9 +383,9 @@ theorem contractedAt_step (theory : Theory) :
   | 0, _, below => absurd below (Nat.not_lt_zero _)
   | count + 1, place, below => by
       by_cases last : place = count
-      · rw [contractedAt, if_pos last]
+      · rw [contractedAt, ite_eq_left last]
         exact (selfIdentity_step theory).plug (.appArgument (grown count) .hole)
-      · rw [contractedAt, if_neg last]
+      · rw [contractedAt, ite_eq_right last]
         exact (contractedAt_step theory count place (by omega)).plug (.appFunction .hole selfIdentity)
 
 /-- Contracting the redexes of two places gives two terms. -/
@@ -396,11 +396,11 @@ theorem contractedAt_injective :
   | count + 1, first, second, firstBelow, secondBelow, same => by
       by_cases firstLast : first = count <;> by_cases secondLast : second = count
       · rw [firstLast, secondLast]
-      · rw [contractedAt, contractedAt, if_pos firstLast, if_neg secondLast] at same
+      · rw [contractedAt, contractedAt, ite_eq_left firstLast, ite_eq_right secondLast] at same
         exact absurd (LF.Term.app.inj same).2 (by decide)
-      · rw [contractedAt, contractedAt, if_neg firstLast, if_pos secondLast] at same
+      · rw [contractedAt, contractedAt, ite_eq_right firstLast, ite_eq_left secondLast] at same
         exact absurd (LF.Term.app.inj same).2.symm (by decide)
-      · rw [contractedAt, contractedAt, if_neg firstLast, if_neg secondLast] at same
+      · rw [contractedAt, contractedAt, ite_eq_right firstLast, ite_eq_right secondLast] at same
         exact contractedAt_injective count first second (by omega) (by omega)
           (LF.Term.app.inj same).1
 
@@ -541,9 +541,9 @@ theorem doubledAt_step :
   | 0, _, below => absurd below (Nat.not_lt_zero _)
   | count + 1, place, below => by
       by_cases last : place = count
-      · rw [doubledAt, if_pos last]
+      · rw [doubledAt, ite_eq_left last]
         exact ⟨.appArgument (doubled count) .hole, _, _, doubling_instance, rfl, rfl⟩
-      · rw [doubledAt, if_neg last]
+      · rw [doubledAt, ite_eq_right last]
         exact (doubledAt_step count place (by omega)).plug (.appFunction .hole (.con "c"))
 
 /-- Doubling at two places gives two terms. -/
@@ -554,11 +554,11 @@ theorem doubledAt_injective :
   | count + 1, first, second, firstBelow, secondBelow, same => by
       by_cases firstLast : first = count <;> by_cases secondLast : second = count
       · rw [firstLast, secondLast]
-      · rw [doubledAt, doubledAt, if_pos firstLast, if_neg secondLast] at same
+      · rw [doubledAt, doubledAt, ite_eq_left firstLast, ite_eq_right secondLast] at same
         exact absurd (LF.Term.app.inj same).2 (by decide)
-      · rw [doubledAt, doubledAt, if_neg firstLast, if_pos secondLast] at same
+      · rw [doubledAt, doubledAt, ite_eq_right firstLast, ite_eq_left secondLast] at same
         exact absurd (LF.Term.app.inj same).2.symm (by decide)
-      · rw [doubledAt, doubledAt, if_neg firstLast, if_neg secondLast] at same
+      · rw [doubledAt, doubledAt, ite_eq_right firstLast, ite_eq_right secondLast] at same
         exact doubledAt_injective count first second (by omega) (by omega)
           (LF.Term.app.inj same).1
 

@@ -284,7 +284,7 @@ theorem collapseByOutcome_norm_sq_eq_one_of_raw_pos (i : ℕ) (out : Outcome) (s
   have hp_nonneg : 0 ≤ p := le_of_lt hp_pos
   have hp_ne : p ≠ 0 := ne_of_gt hp_pos
   unfold collapseByOutcome
-  rw [if_neg (by simpa [hp] using hp_ne)]
+  rw [ite_eq_right (by simpa [hp] using hp_ne)]
   rw [← hp]
   set z : ℂ := (((Real.sqrt p) : ℝ) : ℂ)
   set ψ' : QVec st.n :=

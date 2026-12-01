@@ -62,9 +62,9 @@ theorem inst_iff (σ : Subst V (Term Head)) (p : Pattern Head V) (result : Term 
     change (if Term.supportedAt p.scope t = true then some t else none) = some result ↔
       some t = some result ∧ Term.supportedAt p.scope result = true
     by_cases scopedResult : Term.supportedAt p.scope t = true
-    · simp only [if_pos scopedResult, Option.some.injEq]
+    · simp only [ite_eq_left scopedResult, Option.some.injEq]
       exact ⟨fun same => ⟨same, same ▸ scopedResult⟩, And.left⟩
-    · simp only [if_neg scopedResult, reduceCtorEq, Option.some.injEq]
+    · simp only [ite_eq_right scopedResult, reduceCtorEq, Option.some.injEq]
       exact ⟨False.elim, fun ⟨same, valid⟩ => scopedResult (same ▸ valid)⟩
 
 omit [DecidableEq Head] [DecidableEq V] in

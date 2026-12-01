@@ -222,7 +222,7 @@ theorem forAllEvalInf_constantFalse (μ : WeightFunctionInf U BinaryEvidence) :
   rw [SatisfyingSetInf.diagonal_constantFalse]
   have h : { μ.μ p.1 * μ.μ p.2 | p ∈ (∅ : Set (U × U)) } = ∅ := by
     ext x
-    simp only [Set.mem_setOf_eq, Set.mem_empty_iff_false]
+    simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false]
     constructor
     · intro ⟨_, h, _⟩; exact h
     · intro h; exact h.elim
@@ -415,7 +415,7 @@ theorem weaknessInf_empty {Q : Type*} [Monoid Q] [CompleteLattice Q]
   unfold weaknessInf
   have h : { wf.μ p.1 * wf.μ p.2 | p ∈ (∅ : Set (U × U)) } = ∅ := by
     ext q
-    simp only [Set.mem_setOf_eq, Set.mem_empty_iff_false]
+    simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false]
     constructor
     · intro ⟨_, hp, _⟩; exact hp
     · intro hp; exact hp.elim

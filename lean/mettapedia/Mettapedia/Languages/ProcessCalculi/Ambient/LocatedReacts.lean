@@ -164,7 +164,7 @@ theorem located_res (names : NameContext free) {reactions : ReplicationReactions
         cases index with
         | zero => simp [liftIndex, underName]
         | succ index =>
-            simp only [liftIndex, show ¬ index + 1 < 1 by omega, if_false, Nat.add_sub_cancel, underName]
+            simp only [liftIndex, show ¬ index + 1 < 1 by omega, ite_false, Nat.add_sub_cancel, underName]
             exact namesApart index (by omega))
       (fun name => by simpa [underName] using fvarsApart name)
       (by simpa [List.replicate_succ] using bodyTyped) bodyObject

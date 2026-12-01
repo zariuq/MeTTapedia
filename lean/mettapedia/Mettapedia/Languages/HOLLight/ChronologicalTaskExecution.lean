@@ -3062,23 +3062,23 @@ theorem ordered_source : Node.sourceResult twoChildCalculus ordered =
   have accepted : instantiateRule? twoChildCalculus ordered.ruleInstance =
       some ([judgmentP binderValue,judgmentP secondValue],ordered.goal) := by decide +kernel
   simp only [Node.sourceResult, accepted]
-  rw [if_pos (by decide)]
+  rw [ite_eq_left (by decide)]
 theorem repeated_source : Node.sourceResult twoChildCalculus repeated =
     some (Node.positivePacket repeated [judgmentP binderValue,judgmentP binderValue]) := by
   have accepted : instantiateRule? twoChildCalculus repeated.ruleInstance =
       some ([judgmentP binderValue,judgmentP binderValue],repeated.goal) := by decide +kernel
   simp only [Node.sourceResult, accepted]
-  rw [if_pos (by decide)]
+  rw [ite_eq_left (by decide)]
 theorem nested_source : Node.sourceResult twoChildCalculus nested =
     some (Node.positivePacket nested [judgmentP binderValue,judgmentP secondValue]) := by
   have accepted : instantiateRule? twoChildCalculus nested.ruleInstance =
       some ([judgmentP binderValue,judgmentP secondValue],nested.goal) := by decide +kernel
   simp only [Node.sourceResult, accepted]
-  rw [if_pos (by decide)]
+  rw [ite_eq_left (by decide)]
 theorem nullary_source : Node.sourceResult twoChildCalculus nullary = some (Node.positivePacket nullary []) := by
   have accepted : instantiateRule? twoChildCalculus nullary.ruleInstance = some ([],nullary.goal) := by decide +kernel
   simp only [Node.sourceResult, accepted]
-  rw [if_pos (by decide)]
+  rw [ite_eq_left (by decide)]
 theorem changed_goal_refused : Node.sourceResult twoChildCalculus {ordered with goal := judgmentP binderValue} = none := by decide +kernel
 theorem missing_child_refused : Node.sourceResult twoChildCalculus {ordered with proofs := [.premise 7]} = none := by decide +kernel
 theorem excess_child_refused : Node.sourceResult twoChildCalculus {nullary with proofs := [.premise 7]} = none := by decide +kernel

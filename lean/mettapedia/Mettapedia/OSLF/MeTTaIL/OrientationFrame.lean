@@ -309,7 +309,7 @@ def KeepsNotBare (orientation : OrientationDecl) (v : Nat → Pattern → Patter
 theorem mapFrame_notBare {f v : Nat → Pattern → Pattern} (keeps : KeepsNotBare decl v) {depth : Nat}
     {type : TypeExpr} (notData : type ≠ .base decl.dataSort) {pattern : Pattern} (notBare : isBare pattern = false) :
     isBare (mapFrame language decl f v depth type pattern) = false := by
-  rw [mapFrame.eq_def, if_neg notData]
+  rw [mapFrame.eq_def, ite_eq_right notData]
   split_ifs with occurs
   · exact keeps depth pattern occurs.1 notBare
   · match pattern with
@@ -342,7 +342,7 @@ theorem decorated?_mapFrame_structural {f v : Nat → Pattern → Pattern} (keep
     cases found : decorated? decl pattern with
     | none => rfl
     | some _ => exact absurd ⟨by simp [found], sort⟩ structural
-  rw [mapFrame.eq_def, if_neg notData, if_neg structural] at occurs
+  rw [mapFrame.eq_def, ite_eq_right notData, ite_eq_right structural] at occurs
   match pattern, none, occurs with
   | .apply label arguments, none, occurs =>
     dsimp only at occurs
@@ -638,7 +638,7 @@ theorem frameHom_inside (x : G) {depth index : Nat} (inside : index < depth) :
     frameHom x depth (powerEval (.bound index) 1) = constEval x⁻¹ * powerEval (.bound index) 1 := by
   refine (Monoid.CoprodI.lift_of _ _).trans ?_
   dsimp only
-  rw [if_pos inside]
+  rw [ite_eq_left inside]
   refine (zpowersHom_apply _ _ _).trans ?_
   show (constEval x⁻¹ * powerEval (DataVar.bound index) 1) ^ (1 : ℤ) = _
   exact zpow_one _
@@ -648,7 +648,7 @@ theorem frameHom_outside (x : G) {depth index : Nat} (outside : ¬index < depth)
     frameHom x depth (powerEval (.bound index) n) = powerEval (.bound index) n := by
   refine (Monoid.CoprodI.lift_of _ _).trans ?_
   dsimp only
-  rw [if_neg outside]
+  rw [ite_eq_right outside]
   refine (zpowersHom_apply _ _ _).trans ?_
   show (powerEval (G := G) (DataVar.bound index) 1) ^ n = _
   exact powerEval_zpow _ n
@@ -791,13 +791,13 @@ theorem letters_mulWord {left right : Pattern} {leftLetters rightLetters : List 
     (leftParsed : letters decl reading.constant left = some leftLetters)
     (rightParsed : letters decl reading.constant right = some rightLetters) :
     letters decl reading.constant (mulWord decl left right) = some (leftLetters ++ rightLetters) := by
-  rw [mulWord, letters, if_pos rfl, leftParsed, rightParsed]
+  rw [mulWord, letters, ite_eq_left rfl, leftParsed, rightParsed]
 
 omit [DecidableEq G] in
 theorem letters_invWord {word : Pattern} {found : List (Letter G)}
     (parsed : letters decl reading.constant word = some found) :
     letters decl reading.constant (invWord decl word) = some (invertLetters found) := by
-  rw [invWord, letters, if_pos rfl, parsed]
+  rw [invWord, letters, ite_eq_left rfl, parsed]
   rfl
 
 omit [DecidableEq G] in
@@ -812,13 +812,13 @@ theorem letters_frameWord {g : Pattern} {x : G} (closed : read decl reading.cons
     obtain ⟨gLetters, gParsed, gValue⟩ := letters_of_read reading.constant g closed
     by_cases inside : index < depth
     · refine ⟨invertLetters gLetters ++ [.power (.bound index) 1], ?_, ?_⟩
-      · rw [frameWord, if_pos inside]
+      · rw [frameWord, ite_eq_left inside]
         exact letters_mulWord (letters_invWord gParsed) (by rw [letters])
       · rw [evalLetters_append, evalLetters_invert, gValue]
         simp only [evalLetters_cons, evalLetters_nil, mul_one]
         exact ((frameHom_inside x inside).trans (by rw [constEval_inv]; rfl)).symm
     · refine ⟨[.power (.bound index) 1], ?_, ?_⟩
-      · rw [frameWord, if_neg inside, letters]
+      · rw [frameWord, ite_eq_right inside, letters]
       · rw [evalLetters_cons, evalLetters_nil, mul_one]
         exact (frameHom_outside x inside 1).symm
   | .fvar name, found, parsed => by
@@ -844,7 +844,7 @@ theorem letters_frameWord {g : Pattern} {x : G} (closed : read decl reading.cons
       obtain ⟨again, againParsed, value⟩ := letters_frameWord closed depth argument innerParsed
       refine ⟨invertLetters again, ?_, ?_⟩
       · simp only [frameWord, frameWords]
-        rw [letters, if_pos inverse, againParsed]
+        rw [letters, ite_eq_left inverse, againParsed]
         rfl
       · rw [evalLetters_invert, evalLetters_invert, value, map_inv]
     · cases parsed
@@ -859,7 +859,7 @@ theorem letters_frameWord {g : Pattern} {x : G} (closed : read decl reading.cons
         obtain ⟨rightAgain, rightAgainParsed, rightValue⟩ := letters_frameWord closed depth right rightParsed
         refine ⟨leftAgain ++ rightAgain, ?_, ?_⟩
         · simp only [frameWord, frameWords]
-          rw [letters, if_pos multiply, leftAgainParsed, rightAgainParsed]
+          rw [letters, ite_eq_left multiply, leftAgainParsed, rightAgainParsed]
         · rw [evalLetters_append, evalLetters_append, leftValue, rightValue, map_mul]
       · cases parsed
     · cases parsed

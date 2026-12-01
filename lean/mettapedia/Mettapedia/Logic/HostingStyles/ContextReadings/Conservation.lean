@@ -166,7 +166,7 @@ theorem sum_map_eq_sum_count {α : Type} [Fintype α] [DecidableEq α] (list : L
         · subst same
           simp [add_mul]
         · simp [same]
-      simp only [split, Finset.sum_add_distrib, Finset.sum_ite_eq, Finset.mem_univ, if_true]
+      simp only [split, Finset.sum_add_distrib, Finset.sum_ite_eq, Finset.mem_univ, ite_true]
       omega
 
 /-! ## Filling a linear context keeps the count -/

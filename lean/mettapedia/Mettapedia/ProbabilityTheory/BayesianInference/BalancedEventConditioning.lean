@@ -24,7 +24,7 @@ open Mettapedia.ProbabilityTheory.BayesianInference.EventConditioning
 variable {Ω : Type*} [Fintype Ω]
 
 private theorem mass_true (prior : Prob Ω) : mass prior.1 (fun _ => true) = 1 := by
-  simpa only [mass, if_true] using prior.2.2
+  simpa only [mass, ite_true] using prior.2.2
 
 /-- Pinsker specialized to a finite event. -/
 theorem event_error_sq_le_kl (p q : Prob Ω) (query : Ω → Bool)

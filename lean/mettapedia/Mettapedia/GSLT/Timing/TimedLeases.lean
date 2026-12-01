@@ -377,7 +377,7 @@ theorem timely_attempt_completes (policy : Policy X W) {c : Clock} (mono : Monot
   have grantedHolds : granted.role task = .claimed who expiry ∧ granted.epoch task = token := by
     show (step _ (catchUp s (c g)) (.claim who task)).role task = _ ∧
       (step _ (catchUp s (c g)) (.claim who task)).epoch task = _
-    simp only [step, catchUp_role, isLive, if_true]
+    simp only [step, catchUp_role, isLive, ite_true]
     simp [catchUp, expiry, token, max_eq_right clockBelow]
   -- Through `mid`, the lease stays held at the token's epoch, or the task is done by `who`.
   have holds : ∀ (l : List (ℕ × Request X W)), (∀ a ∈ l, a.1 ≤ te) → (∀ a ∈ l, a.2 ≠ .tick) →
@@ -409,13 +409,13 @@ theorem timely_attempt_completes (policy : Policy X W) {c : Clock} (mono : Monot
   rcases atEnd with ⟨isClaimed, sameEpoch⟩ | isDone
   · have current : Current (catchUp σ (c te)) who task token :=
       ⟨Role.heldBy_eq_true.mpr ⟨expiry, isClaimed⟩, sameEpoch⟩
-    simp only [step, if_pos current]
+    simp only [step, ite_eq_left current]
     simp
   · have notCurrent : ¬ Current (catchUp σ (c te)) who task token := fun current => by
       have := current.1
       rw [catchUp_role, isDone] at this
       simp [Role.heldBy] at this
-    simp only [step, if_neg notCurrent]
+    simp only [step, ite_eq_right notCurrent]
     exact isDone
 
 /-- **Bounded rate and round trip make an attempt timely**: from the arming on, the owner's clock
@@ -530,7 +530,7 @@ theorem effect_live (policy : Policy X W) (c : Clock) {s : Owner X W} {task : X}
     have := current.1
     rw [catchUp_role, isLive] at this
     simp [Role.heldBy] at this
-  simp only [timedStep, step, if_neg notCurrent]
+  simp only [timedStep, step, ite_eq_right notCurrent]
   exact ⟨rfl, rfl, rfl, rfl⟩
 
 /-! ## Controls -/

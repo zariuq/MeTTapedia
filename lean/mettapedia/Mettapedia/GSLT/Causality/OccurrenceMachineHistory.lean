@@ -926,13 +926,13 @@ theorem checkStoppedTrace_agrees
   | some stored =>
       rw [Option.bind_some]
       by_cases same : stored = supplied
-      · rw [if_pos same]
+      · rw [ite_eq_left same]
         constructor
         · intro followed
           exact ⟨congrArg some same, followed⟩
         · intro accepted
           exact accepted.2
-      · rw [if_neg same]
+      · rw [ite_eq_right same]
         constructor
         · intro rejected
           cases rejected
@@ -946,7 +946,7 @@ theorem checkStoppedTrace_omitted
     (lost : diary.2.record.omitted ≠ 0) :
     checkStoppedTrace machine diary supplied = none := by
   unfold checkStoppedTrace
-  rw [Recording.Prefix.complete?, if_neg lost]
+  rw [Recording.Prefix.complete?, ite_eq_right lost]
   exact Option.bind_none _
 
 /-- Endpoint readout. The trace must replay to the stored endpoint by the
@@ -980,19 +980,19 @@ theorem checkStopped_agrees [DecidableEq State]
     | some reached =>
         rw [traced, Option.bind_some] at accepted
         by_cases same : reached = diary.2.base
-        · rw [if_pos same] at accepted
+        · rw [ite_eq_left same] at accepted
           have reachedTarget : reached = target := Option.some.inj accepted
           obtain ⟨stored, followed⟩ :=
             (checkStoppedTrace_agrees machine diary supplied reached).mp traced
           rw [reachedTarget] at followed same
           exact ⟨stored, followed, same⟩
-        · rw [if_neg same] at accepted
+        · rw [ite_eq_right same] at accepted
           cases accepted
   · intro accepted
     obtain ⟨stored, followed, same⟩ := accepted
     have traced :=
       (checkStoppedTrace_agrees machine diary supplied target).mpr ⟨stored, followed⟩
-    rw [traced, Option.bind_some, if_pos same]
+    rw [traced, Option.bind_some, ite_eq_left same]
 
 /-- A replayed trace with a different stored endpoint is refused. -/
 theorem checkStopped_rejects_endpoint [DecidableEq State]
@@ -1003,7 +1003,7 @@ theorem checkStopped_rejects_endpoint [DecidableEq State]
     (changed : reached ≠ diary.2.base) :
     checkStopped machine diary supplied = none := by
   unfold checkStopped
-  rw [traced, Option.bind_some, if_neg changed]
+  rw [traced, Option.bind_some, ite_eq_right changed]
 
 /-- Any omission refuses both readouts. The retained items and the omission
 count stay in the prefix. -/

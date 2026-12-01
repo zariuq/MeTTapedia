@@ -94,8 +94,8 @@ theorem scan_nodup (bound seen input : List String) : (scan bound seen input).No
   | nil => exact .nil
   | cons first rest ih =>
       by_cases excluded : first ∈ bound ∨ first ∈ seen
-      · simpa only [scan,if_pos excluded] using ih seen
-      · simp only [scan,if_neg excluded]
+      · simpa only [scan,ite_eq_left excluded] using ih seen
+      · simp only [scan,ite_eq_right excluded]
         apply List.Nodup.cons _ (ih (first :: seen))
         intro present
         exact ((scan_mem bound (first :: seen) rest first).mp present).2.2 (by simp)

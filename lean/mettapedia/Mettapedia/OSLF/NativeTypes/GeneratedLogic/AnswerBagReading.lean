@@ -288,7 +288,7 @@ theorem realized (pay : Payload payload) :
       · subst zero
         rw [show kindOf 0 = .hashBag from rfl, split_iff pay region]
         exact ⟨fun perm => ⟨rfl, perm⟩, fun split => split.2⟩
-      · rw [show kindOf index = .vec from if_neg zero]
+      · rw [show kindOf index = .vec from ite_eq_right zero]
         refine iff_of_false ?_ fun split => zero split.1
         rintro ⟨-, left, right, equivalent, -, -⟩
         exact not_objectEquivalent_kind pay (by decide) equivalent

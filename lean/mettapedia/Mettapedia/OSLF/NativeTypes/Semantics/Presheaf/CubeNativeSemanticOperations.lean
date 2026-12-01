@@ -154,7 +154,7 @@ selected-kind witness of its independently built kinding fibre. -/
 def certifiedRead (vertex : Vertex D) (carrier : D.Carrier) (kind : HSort) :
     (show DisplayedFamily.{u,u,u,u} (CubeNativeSemanticFamilies.emptyScope (W := W)).1 from
       (certifiedMeaning operational vertex carrier kind).decoded) ⟶
-      CategoryOfElements.π CubeNativeSemanticFamilies.emptyScope.1 ⋙
+      Functor.Elements.π CubeNativeSemanticFamilies.emptyScope.1 ⋙
         validPresheaf operational vertex carrier kind where
   app point := TypeCat.ofHom fun value => by
     let pair := (certifiedDecodeIso operational vertex carrier kind).hom.app point value
@@ -175,7 +175,7 @@ def certifiedRead (vertex : Vertex D) (carrier : D.Carrier) (kind : HSort) :
 def closedReadSection {P target : Wᵒᵖ ⥤ Type u}
     (type : NativeType (CubeNativeSemanticFamilies.emptyScope (W := W)).1)
     (read : (show DisplayedFamily.{u,u,u,u} CubeNativeSemanticFamilies.emptyScope.1 from type.decoded) ⟶
-      CategoryOfElements.π CubeNativeSemanticFamilies.emptyScope.1 ⋙ target)
+      Functor.Elements.π CubeNativeSemanticFamilies.emptyScope.1 ⋙ target)
     (value : (type.reindex ((NativeModel W).toEmpty P)).decoded.sections) : P ⟶ target where
   app world := TypeCat.ofHom fun argument =>
     read.app { obj := world, val := PUnit.unit } (value.val { obj := world, val := argument })

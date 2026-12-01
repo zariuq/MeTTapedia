@@ -161,7 +161,7 @@ theorem application_shape {instanceData : InferenceChecker.RuleInstance}
       rw [same, instantiate_invocation] at evaluated
       have argumentValid : argumentsValidAt [("s", 0), ("f", 0), ("t", 0)] [s, f, t] = true := by
         simpa only [arguments, schema_formals] using valid
-      rw [if_pos argumentValid] at evaluated
+      rw [ite_eq_left argumentValid] at evaluated
       have parts := Prod.mk.inj (Option.some.inj evaluated)
       exact ⟨s, f, t, same, parts.1.symm, parts.2.symm⟩
 

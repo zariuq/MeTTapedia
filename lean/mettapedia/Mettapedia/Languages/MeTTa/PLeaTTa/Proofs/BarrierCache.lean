@@ -110,7 +110,7 @@ theorem catch_cut_retains_active_delimiter {Binding : Type}
     cutTo (barrierCount outer + 1)
       (Alt.barrier :: Alt.catchActive frame :: outer) =
         Alt.catchActive frame :: outer := by
-  rw [cutTo, if_pos (by simp), cutTo, if_neg (by simp)]
+  rw [cutTo, ite_eq_left (by simp), cutTo, ite_eq_right (by simp)]
 
 @[simp] theorem barrierCount_cons_catchDormant {Binding : Type}
     (frame : CatchFrame Binding) (protectedAlts rest : List (Alt Binding)) :
@@ -140,7 +140,7 @@ theorem softcut_cut_retains_active_delimiter {Binding : Type}
     cutTo (barrierCount outer + 1)
       (Alt.barrier :: Alt.softcutActive frame seenSuccess :: outer) =
         Alt.softcutActive frame seenSuccess :: outer := by
-  rw [cutTo, if_pos (by simp), cutTo, if_neg (by simp)]
+  rw [cutTo, ite_eq_left (by simp), cutTo, ite_eq_right (by simp)]
 
 @[simp] theorem barrierCount_cons_softcutDormant {Binding : Type}
     (frame : SoftcutFrame Binding) (protectedAlts rest : List (Alt Binding)) :

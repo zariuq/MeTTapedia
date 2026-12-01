@@ -43,7 +43,7 @@ theorem wrong_certificate (index : installed.Index) :
       (judgment installed index) = .certificateRejected := by
   rw [NativeLogic.check_vocabulary_exact (D := SourceModel.signature installed)]
   simp only [NativeLogic.checkedVocabulary, NativeLogic.full_accepts,
-    NativeLogic.full_certificateAllowed, Bool.true_and, if_true]
+    NativeLogic.full_certificateAllowed, Bool.true_and, ite_true]
   rfl
 
 /-- Exercise the dependent ambient header at a binder-local source site. -/

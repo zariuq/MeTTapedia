@@ -75,11 +75,11 @@ private theorem sigmoidDerivative_le_oneQuarter (x : ℝ) :
 /-- Centered sigmoid is globally `1/4`-Lipschitz. -/
 theorem centeredSigmoidActivation_lipschitz :
     LipschitzWith oneQuarterNNReal centeredSigmoidActivation := by
-  apply lipschitzWith_of_nnnorm_deriv_le
+  apply lipschitzWith_of_nnNorm_deriv_le
   · exact differentiable_sigmoid.sub_const (1 / 2 : ℝ)
   · intro x
     rw [(centeredSigmoidActivation_hasDerivAt x).deriv]
-    rw [Real.nnnorm_of_nonneg (sigmoidDerivative_nonneg x)]
+    rw [Real.nnNorm_of_nonneg (sigmoidDerivative_nonneg x)]
     exact_mod_cast sigmoidDerivative_le_oneQuarter x
 
 /-- Centered sigmoid, packaged as monotone contractive settling. -/
@@ -420,10 +420,10 @@ theorem centeredSigmoidVectorZeroSeed_uniform
   rw [vectorNonlinearTurnoverProbability_eq_scalar,
     nonlinearTurnoverProbability, nonlinearTurnoverReadoutLogit_eq]
   by_cases hsteps : steps = depth
-  · rw [if_pos hsteps]
+  · rw [ite_eq_left hsteps]
     rw [centeredSigmoidSettling.iterate_zero]
     norm_num [twoOutcomeSoftmax]
-  · rw [if_neg hsteps]
+  · rw [ite_eq_right hsteps]
     norm_num [twoOutcomeSoftmax]
 
 /-- Crown: the concrete nonlinear activation, exact training, strict turnover,

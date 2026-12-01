@@ -206,7 +206,7 @@ theorem store_complete (model : Model) (before : State model.characters)
     (writing : Writing model (represent before) after location scalar) :
     ∃ saved, store model before location scalar = some saved ∧ represent saved = after := by
   obtain ⟨saved, written, represented⟩ := ObjectStores.store_complete _ _ _ _ _ writing.2
-  exact ⟨saved, by rw [store, if_pos writing.1]; exact written, represented⟩
+  exact ⟨saved, by rw [store, ite_eq_left writing.1]; exact written, represented⟩
 
 theorem store_wrong_type (model : Model) (memory : State model.characters) (location : Lvalue)
     (scalar : IntegerScalar.Value model.parameters)

@@ -234,7 +234,7 @@ theorem transform_firing (supply : StructuralOpenGuards.Supply D P Γ) (a s : Tm
 display, including displays different from their principal expression.
 Completeness quantifies over finite checked evidence supplies. -/
 theorem source_iff (formed : FormationSensitive.ContextFormation R Γ) (a s t : Tm H n) :
-    InstanceAt R (fun r => r ∈ P) Γ a s t ↔ ∃ supply : StructuralOpenGuards.Supply D P Γ,
+    InstanceAt R {r | r ∈ P} Γ a s t ↔ ∃ supply : StructuralOpenGuards.Supply D P Γ,
       (wire codec scalars).store (a,t) ∈ Executable.successors (hooks codec scalars D P Γ supply) (emitted codec scalars P)
         ((wire codec scalars).store (a,s)) := by
   rw [Receipts.instance_iff D P formed]

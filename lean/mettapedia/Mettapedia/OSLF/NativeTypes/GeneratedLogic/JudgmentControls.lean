@@ -134,10 +134,10 @@ theorem show_heads_judged : OpenHolds Coins [] (.possibly .any isSide) (showing 
     · rcases List.mem_singleton.mp member with rfl
       exact heads_value.1.2
     · rcases List.mem_singleton.mp member with rfl
-      simp only [restrictTo, Context.names, List.map_cons, List.map_nil, List.mem_singleton, if_true, pick]
+      simp only [restrictTo, Context.names, List.map_cons, List.map_nil, List.mem_singleton, ite_true, pick]
       rw [freeSubst_of_closed heads_value.1.2]
       exact heads_value
-    · simp only [restrictTo, outside, if_false]
+    · simp only [restrictTo, outside, ite_false]
   exact openHolds_subst show_judged (by decide) substitution
 
 /-! ## Entailment -/

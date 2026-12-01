@@ -197,11 +197,11 @@ theorem getElem?_join_insert (front middle back : List Value) (index : Nat) :
     ((front ++ middle ++ back)[if index < front.length then index else index + middle.length]?).join =
       ((front ++ back)[index]?).join := by
   by_cases below : index < front.length
-  · rw [if_pos below, List.append_assoc, List.getElem?_append_left below,
+  · rw [ite_eq_left below, List.append_assoc, List.getElem?_append_left below,
       List.getElem?_append_left below]
   · obtain ⟨offset, rfl⟩ : ∃ offset, index = front.length + offset :=
       ⟨index - front.length, by omega⟩
-    rw [if_neg below, List.append_assoc, show front.length + offset + middle.length =
+    rw [ite_eq_right below, List.append_assoc, show front.length + offset + middle.length =
       front.length + (middle.length + offset) by omega]
     simp [List.getElem?_append_right]
 
@@ -258,13 +258,13 @@ theorem eval_subst {replacement : Term} (notKind : kindSkeleton? replacement = n
       · subst same
         simp [eval_lift_front]
       · by_cases above : front.length < index
-        · simp only [same, above, if_false, if_true, eval]
+        · simp only [same, above, ite_false, ite_true, eval]
           rw [List.getElem?_append_right (by omega), List.getElem?_append_right (by omega)]
           obtain ⟨offset, rfl⟩ : ∃ offset, index = front.length + offset + 1 :=
             ⟨index - front.length - 1, by omega⟩
           simp [show front.length + offset + 1 - front.length = offset + 1 by omega]
         · have below : index < front.length := by omega
-          simp only [same, above, if_false, eval]
+          simp only [same, above, ite_false, eval]
           rw [List.getElem?_append_left below, List.getElem?_append_left below]
   | pi domain body ihDomain ihBody =>
       intro front

@@ -377,10 +377,10 @@ theorem swapOnKempeComponent_eq (t : List α) (ht : L.ProperTable t) (a b : α) 
   rw [coloring_apply, colorAt_swapTable _ _ _ _ hlt]
   have hset := L.kempeComponentSet_eq t ht a b hB hk
   by_cases he : L.pos e ∈ B
-  · rw [if_pos he, (L.coloring t ht).swapOnKempeComponent_apply_of_mem
+  · rw [ite_eq_left he, (L.coloring t ht).swapOnKempeComponent_apply_of_mem
       ((Set.ext_iff.mp hset e).mpr he)]
     rfl
-  · rw [if_neg he, (L.coloring t ht).swapOnKempeComponent_apply_of_not_mem
+  · rw [ite_eq_right he, (L.coloring t ht).swapOnKempeComponent_apply_of_not_mem
       fun h => he ((Set.ext_iff.mp hset e).mp h)]
     rfl
 

@@ -135,7 +135,7 @@ theorem costTiered_le_general (T : Tiered ι σf σg) (cf cg : ι → ℕ)
     simp only [costTiered, List.map_cons, List.sum_cons] at ih ⊢
     have hi : (if supported T i then cf i else cg i) ≤ cg i := by
       by_cases hs : supported T i = true
-      · simp only [hs, if_true]; exact h i hs
+      · simp only [hs, ite_true]; exact h i hs
       · simp only [Bool.not_eq_true] at hs; simp [hs]
     omega
 
@@ -172,7 +172,7 @@ theorem costTiered_lt_general (T : Tiered ι σf σg) (cf cg : ι → ℕ)
     simp only [costTiered, List.map_cons, List.sum_cons] at hrest ih ⊢
     have hle_i : (if supported T i then cf i else cg i) ≤ cg i := by
       by_cases hs : supported T i = true
-      · simp only [hs, if_true]; exact h i hs
+      · simp only [hs, ite_true]; exact h i hs
       · simp only [Bool.not_eq_true] at hs; simp [hs]
     rcases List.mem_cons.mp hj with rfl | hj'
     · have : (if supported T j then cf j else cg j) < cg j := by simp [hsj, hlt]
@@ -195,7 +195,7 @@ theorem costTiered_lt_costDecline (T : Tiered ι σf σg) (cf cg : ι → ℕ)
     have := hall u hu
     rw [hfalse] at this
     exact Bool.false_ne_true this
-  simp only [costDecline, hnot, Bool.false_eq_true, if_false]
+  simp only [costDecline, hnot, Bool.false_eq_true, ite_false]
   obtain ⟨j, hj, hsj, hlt⟩ := hc
   exact costTiered_lt_general T cf cg h is j hj hsj hlt
 
@@ -215,10 +215,10 @@ theorem costTieredCharged_eq (T : Tiered ι σf σg) (cf cg : ι → ℕ) (d : �
     simp only [costTieredCharged, costTiered, unsupportedCount, List.map_cons,
       List.sum_cons, List.filter_cons] at ih ⊢
     by_cases hs : supported T i = true
-    · simp only [hs, if_true, Bool.not_true, Bool.false_eq_true, if_false]
+    · simp only [hs, ite_true, Bool.not_true, Bool.false_eq_true, ite_false]
       rw [ih]; ring
     · simp only [Bool.not_eq_true] at hs
-      simp only [hs, Bool.false_eq_true, if_false, Bool.not_false, if_true,
+      simp only [hs, Bool.false_eq_true, ite_false, Bool.not_false, ite_true,
         List.length_cons]
       rw [ih]; ring
 
@@ -386,7 +386,7 @@ theorem costRun_le_gen_add (T : Tiered ι σf σg) (p : Prices ι) (h : FastChea
       have hle := h i (supported_of_fast hf)
       simp only [costRun] at ih ⊢
       rw [events_cons_fast hf, Prices.cost_cons, unsupportedCount_cons,
-        if_pos (supported_of_fast hf)]
+        ite_eq_left (supported_of_fast hf)]
       simp only [Prices.price, List.map_cons, List.sum_cons, add_zero]
       omega
     | none =>
@@ -400,7 +400,7 @@ theorem costRun_le_gen_add (T : Tiered ι σf σg) (p : Prices ι) (h : FastChea
           omega
         simp only [costRun] at ih ⊢
         rw [events_cons_reenter hf hd, unsupportedCount_cons, hs]
-        simp only [Bool.false_eq_true, if_false, List.map_cons, List.sum_cons,
+        simp only [Bool.false_eq_true, ite_false, List.map_cons, List.sum_cons,
           Prices.cost_cons, Prices.price]
         rw [mul_add, mul_one]
         omega
@@ -411,7 +411,7 @@ theorem costRun_le_gen_add (T : Tiered ι σf σg) (p : Prices ι) (h : FastChea
           omega
         simp only [costRun]
         rw [events_cons_refused hf hd, unsupportedCount_cons, hs]
-        simp only [Bool.false_eq_true, if_false, List.map_cons, List.sum_cons,
+        simp only [Bool.false_eq_true, ite_false, List.map_cons, List.sum_cons,
           Prices.cost_cons, Prices.price, Prices.cost_eventsGen]
         rw [mul_add, mul_one]
         omega
@@ -457,7 +457,7 @@ theorem costRun_eq_charged (T : Tiered ι σf σg) (p : Prices ι) :
         simp only [costRun] at ih
         simp only [Prices.cost_cons, ih, Prices.price]
         simp only [costTieredCharged, List.map_cons, List.sum_cons, unsupported_of_fast hf,
-          Bool.false_eq_true, if_false]
+          Bool.false_eq_true, ite_false]
         omega
       | none =>
         rw [events_cons_refused hf hd] at hnr
@@ -525,7 +525,7 @@ theorem costRun_lt_costDecline (T : Tiered ι σf σg) (p : Prices ι) (hfree : 
     rw [List.all_eq_true] at hall
     rw [hall u hu] at hfalse
     exact absurd hfalse (by decide)
-  simp only [costDecline, hnot, Bool.false_eq_true, if_false]
+  simp only [costDecline, hnot, Bool.false_eq_true, ite_false]
   exact costRun_lt_gen T p hfree h j hlt is s hj
 
 /-! ## Local residual execution: the tier that chooses -/
@@ -823,7 +823,7 @@ def counter (supports : ℕ → Bool) : Tiered ℕ ℕ ℕ where
   sim := by
     intro i f hf s
     by_cases h : supports i = true
-    · simp only [h, if_true, Option.some.injEq] at hf
+    · simp only [h, ite_true, Option.some.injEq] at hf
       subst hf
       rfl
     · simp [h] at hf

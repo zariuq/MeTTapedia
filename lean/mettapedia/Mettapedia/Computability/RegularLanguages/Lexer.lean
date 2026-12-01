@@ -157,16 +157,16 @@ theorem ruleCandidate_some_iff (rule : LexerRule α) (input : List α) (index : 
       contradiction
     | some n =>
       by_cases empty : n = 0
-      · simp only [result, Option.bind_some, if_pos empty] at selectedResult
+      · simp only [result, Option.bind_some, ite_eq_left empty] at selectedResult
         contradiction
-      · simp only [result, Option.bind_some, if_neg empty, Option.some.injEq] at selectedResult
+      · simp only [result, Option.bind_some, ite_eq_right empty, Option.some.injEq] at selectedResult
         cases selectedResult
         obtain ⟨matched, largest⟩ := (longestPrefix_some_iff rule.language input n).mp result
         exact ⟨rfl, by change 0 < n; omega, matched, largest⟩
   · rintro ⟨indexEq, positive, matched, largest⟩
     have result := (longestPrefix_some_iff rule.language input selected.length).mpr ⟨matched, largest⟩
     rw [result]
-    simp only [Option.bind_some, if_neg (by omega : selected.length ≠ 0), Option.some.injEq]
+    simp only [Option.bind_some, ite_eq_right (by omega : selected.length ≠ 0), Option.some.injEq]
     cases selected
     simp_all
 
@@ -354,7 +354,7 @@ theorem tokenizeFrom_nil (rules : List (LexerRule α)) (offset : Nat) :
 theorem tokenizeFrom_refused {rules : List (LexerRule α)} {offset : Nat} {input : List α}
     (nonempty : input ≠ []) (absent : lexOne rules input = none) :
     tokenizeFrom rules offset input = ⟨[], input, some offset⟩ := by
-  rw [tokenizeFrom, if_neg nonempty, absent]
+  rw [tokenizeFrom, ite_eq_right nonempty, absent]
 
 theorem tokenizeFrom_next {rules : List (LexerRule α)} {offset : Nat} {input : List α}
     {selected : LexerMatch} (found : lexOne rules input = some selected) :
@@ -367,7 +367,7 @@ theorem tokenizeFrom_next {rules : List (LexerRule α)} {offset : Nat} {input : 
     have bound := lexOne_bound found
     simp only [empty, List.length_nil] at bound
     omega
-  rw [tokenizeFrom, if_neg nonempty, found]
+  rw [tokenizeFrom, ite_eq_right nonempty, found]
 
 /-- Total maximal-munch tokenization, with an absolute refusal position on failure. -/
 def tokenize (rules : List (LexerRule α)) (input : List α) : TokenizationResult α :=

@@ -204,11 +204,11 @@ theorem accepts_iff (bound : ReleaseBoundService Input Output)
       bound.checker.Accepts input receipt.output := by
   unfold toService run Service.Accepts
   by_cases expectedValid : bound.expected.isValid = true
-  · simp only [expectedValid, if_true]
+  · simp only [expectedValid, ite_true]
     by_cases observedValid : (bound.observe input).isValid = true
-    · simp only [observedValid, if_true]
+    · simp only [observedValid, ite_true]
       by_cases same : bound.observe input = bound.expected
-      · simp only [same, if_true, true_and]
+      · simp only [same, ite_true, true_and]
         cases bound.checker.run input <;> simp
       · simp [same]
     · simp [observedValid]

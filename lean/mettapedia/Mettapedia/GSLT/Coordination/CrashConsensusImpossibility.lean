@@ -942,13 +942,13 @@ theorem crashRun_fair (positive : 0 < n) (p : Fin n) (C : Config n S M) :
   · obtain ⟨j, le, isTurn⟩ := next_turn positive k q
     have turnIs : turn positive j = q := Fin.ext isTurn
     refine ⟨j, le, .null q, ?_, rfl⟩
-    simp only [crashRun, turnIs, if_neg other]
+    simp only [crashRun, turnIs, ite_eq_right other]
     simp [stageEvents]
   · obtain ⟨j, le, isTurn⟩ := next_turn positive k env.dest
     have turnIs : turn positive j = env.dest := Fin.ext isTurn
     by_cases present : env ∈ (configAt P (crashRun (P := P) positive p C) j).buffer
     · refine ⟨j, le, ?_⟩
-      simp only [crashRun, turnIs, if_neg notP]
+      simp only [crashRun, turnIs, ite_eq_right notP]
       rw [crashRun_config] at present
       exact deliver_mem_stageEvents present
     · obtain ⟨i, low, _, delivered⟩ := delivered_between member j le present
@@ -1006,7 +1006,7 @@ theorem extend_removes (oneCrash : OneCrashTermination P) {C : Config n S M} (go
     {env : Envelope n M} (member : env ∈ C.buffer) :
     env ∉ (run P C (extend oneCrash C (.deliver env))).buffer := by
   unfold extend
-  rw [dif_pos ⟨good, member⟩]
+  rw [dite_eq_left ⟨good, member⟩]
   obtain ⟨notIn, runs, _⟩ := Classical.choose_spec (good_extend oneCrash good (e := .deliver env) member)
   rw [run_append]
   exact gone_after_deliver (wellFormed_of_reachable (reachable_run good.1 runs))
@@ -1015,7 +1015,7 @@ theorem extend_removes (oneCrash : OneCrashTermination P) {C : Config n S M} (go
 theorem extend_steps (oneCrash : OneCrashTermination P) {C : Config n S M} (good : Good P C)
     (q : Fin n) : Event.null q ∈ extend oneCrash C (.null q) := by
   unfold extend
-  rw [dif_pos ⟨good, trivial⟩]
+  rw [dite_eq_left ⟨good, trivial⟩]
   exact List.mem_append_right _ (List.mem_singleton_self _)
 
 /-- Process a list of events in order, each postponed until it keeps bivalence. -/

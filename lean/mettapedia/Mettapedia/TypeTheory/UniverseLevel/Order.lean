@@ -99,13 +99,13 @@ theorem below_eq (step : L → (L → β) → β) (empty : β) (l : L) :
 theorem below_of_lt (step : L → (L → β) → β) (empty : β) {l k : L} (h : k < l) :
     below step empty l k = step k (below step empty k) := by
   rw [below_eq]
-  exact if_pos h
+  exact ite_eq_left h
 
 /-- Any other level is read by the empty value. -/
 theorem below_of_not_lt (step : L → (L → β) → β) (empty : β) {l k : L} (h : ¬ k < l) :
     below step empty l k = empty := by
   rw [below_eq]
-  exact if_neg h
+  exact ite_eq_right h
 
 /-- The interpretation at a level, given the table below it. -/
 noncomputable def atLevel (step : L → (L → β) → β) (empty : β) (l : L) : β :=

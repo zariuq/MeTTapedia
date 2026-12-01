@@ -838,7 +838,7 @@ def forgeCalls (expansion : Atom) (plain : ¬ Occurs (.symbol "call") expansion)
     unfold forgeAtom
     split
     · rename_i loc input call
-      rw [if_neg]
+      rw [ite_eq_right]
       rintro ⟨inCall, -, -⟩
       exact free (occurs_exec_sink ((occursB_iff _ _).mp inCall))
     · rfl
@@ -846,7 +846,7 @@ def forgeCalls (expansion : Atom) (plain : ¬ Occurs (.symbol "call") expansion)
     rw [Finset.image_singleton]
     congr 1
     simp only [forgeAtom]
-    rw [if_pos ⟨(occursB_iff _ _).mpr inCall, occursB_false freeLoc, occursB_false freeInput⟩]
+    rw [ite_eq_left ⟨(occursB_iff _ _).mpr inCall, occursB_false freeLoc, occursB_false freeInput⟩]
   expand_plain _ _ sink member := by
     simp only [List.mem_singleton] at member
     subst member

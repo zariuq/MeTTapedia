@@ -130,7 +130,7 @@ theorem sealedBubble_outside :
   refine ⟨?_, not_guarded_relEquiv_out_payload .nil⟩
   change (sealedVerdict (.out .nil (.par .nil .nil), .out .nil .nil)).asBool = none
   unfold sealedVerdict
-  rw [dif_neg (by simp [isPassive]), dif_neg (by simp)]
+  rw [dite_eq_right (by simp [isPassive]), dite_eq_right (by simp)]
   rfl
 
 /-! ## Two bubbles, one pair -/
@@ -143,11 +143,11 @@ theorem bubbles_disagree :
   constructor
   · change (sealedVerdict (.par .nil .nil, .nil)).asBool = some true
     unfold sealedVerdict
-    rw [dif_pos (by simp [isPassive])]
+    rw [dite_eq_left (by simp [isPassive])]
     rfl
   · change (openVerdict (.par .nil .nil, .nil)).asBool = some false
     unfold openVerdict
-    rw [dif_neg (by simp)]
+    rw [dite_eq_right (by simp)]
     rfl
 
 /-- The sealed equality is a congruence for the sealed observers. -/

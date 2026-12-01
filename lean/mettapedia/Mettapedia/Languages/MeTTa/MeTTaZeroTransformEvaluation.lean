@@ -306,11 +306,11 @@ theorem loop_sound {subject : Pattern} {X : LoopState}
             · exact answersOk a old
             · rw [emitted_answer] at delivered
               by_cases empty : interpretedResults model space fired = 0
-              · rw [if_pos empty, Multiset.mem_singleton] at delivered
+              · rw [ite_eq_left empty, Multiset.mem_singleton] at delivered
                 subst delivered
                 exact ⟨trace, multiStep_tail toFired
                   (IterativeStep.inert (evaluateReported_of_uninterpreted model space a empty))⟩
-              · rw [if_neg empty] at delivered
+              · rw [ite_eq_right empty] at delivered
                 simp at delivered
 
 /-- **The traced transform delivers exactly the completions of the status-aware runner.** -/

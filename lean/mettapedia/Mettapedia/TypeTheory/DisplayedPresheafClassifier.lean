@@ -26,7 +26,7 @@ variable {P Q : Cᵒᵖ ⥤ Type u}
 /-- The slice truth object is the ambient sieve object, varying with the
 world of the base value. -/
 def propositions (P : Cᵒᵖ ⥤ Type u) : DisplayedFamily P :=
-  CategoryOfElements.π P ⋙ omegaFunctor
+  Functor.Elements.π P ⋙ omegaFunctor
 
 def truth (P : Cᵒᵖ ⥤ Type u) :
     (Functor.const P.Elements).obj PUnit ⟶ propositions P where

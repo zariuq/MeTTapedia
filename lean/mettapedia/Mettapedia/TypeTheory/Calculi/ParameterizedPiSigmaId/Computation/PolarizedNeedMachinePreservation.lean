@@ -268,21 +268,21 @@ theorem step_preservation
                   by_cases sameOwner : actual = owner
                   · cases outcomeTyped with
                     | value admitted =>
-                        simp only [NeedLocalSteps.step, step, present, dif_pos sameOwner, List.mem_singleton] at member
+                        simp only [NeedLocalSteps.step, step, present, dite_eq_left sameOwner, List.mem_singleton] at member
                         subst next
                         exact ⟨heap.setKnownCache present declared (.value admitted),
                           .returned (.value admitted) restTyped⟩
                     | stableFault fault =>
-                        simp only [NeedLocalSteps.step, step, present, dif_pos sameOwner, List.mem_singleton] at member
+                        simp only [NeedLocalSteps.step, step, present, dite_eq_left sameOwner, List.mem_singleton] at member
                         subst next
                         exact ⟨heap.setKnownCache present declared (.stableFault fault),
                           .returned (.stableFault fault) restTyped⟩
                     | retryableFault reason allowed =>
-                        simp only [NeedLocalSteps.step, step, present, dif_pos sameOwner, List.mem_singleton] at member
+                        simp only [NeedLocalSteps.step, step, present, dite_eq_left sameOwner, List.mem_singleton] at member
                         subst next
                         exact retryMachine_typed
                           (heap.setKnownCache present declared .suspended) restTyped _ _ allowed _ _ _ _
-                  · simp only [NeedLocalSteps.step, step, present, dif_neg sameOwner, List.mem_singleton] at member
+                  · simp only [NeedLocalSteps.step, step, present, dite_eq_right sameOwner, List.mem_singleton] at member
                     subst next
                     exact retryMachine_typed heap restTyped _ _ (by constructor) _ _ _ _
               | suspended | value _ | stableFault _ =>

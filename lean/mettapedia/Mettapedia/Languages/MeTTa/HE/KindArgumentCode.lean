@@ -43,13 +43,13 @@ def function (expression signature expected : Atom) (space : Space) (bindings : 
 theorem held_argument_no_queries (space : Space) (subject formal : Atom) (bindings : Bindings)
     (lookup : TypeLookup) (depth : Nat) (cut : ArgumentKindCut formal (getMetaType subject)) :
     run (evalMatch depth) (argument space subject formal bindings lookup) = ⟨[.inr bindings], []⟩ := by
-  simp only [argument, TypeCheckDepth.argumentQuery, (hold_iff ..).mpr cut, if_true, run]
+  simp only [argument, TypeCheckDepth.argumentQuery, (hold_iff ..).mpr cut, ite_true, run]
 
 theorem inferred_argument_same_as_historical (space : Space) (subject formal : Atom) (bindings : Bindings)
     (lookup : TypeLookup) (cut : ¬ ArgumentKindCut formal (getMetaType subject)) :
     argument space subject formal bindings lookup = TypeCheckDepth.argumentQuery space subject formal bindings lookup := by
   have notHeld : hold subject formal ≠ true := fun yes => cut ((hold_iff ..).mp yes)
-  simp only [argument, TypeCheckDepth.argumentQuery, notHeld, if_false, Bool.false_eq_true]
+  simp only [argument, TypeCheckDepth.argumentQuery, notHeld, ite_false, Bool.false_eq_true]
 
 theorem meta_total (subject : Atom) : MetaTypeRel subject (getMetaType subject) := by
   cases subject <;> constructor
@@ -68,7 +68,7 @@ theorem admission_iff (space : Space) (lookup : TypeLookupRel) (policy : Policy)
       else ArgumentChecksRel space lookup policy expression subject formal position [before] frames errors := by
   by_cases held : hold subject formal = true
   · have cut := (hold_iff ..).mp held
-    simp only [held, if_true]
+    simp only [held, ite_true]
     exact ⟨KindArgumentAdmissionRel.kind_exact (meta_total subject) cut,
       fun ⟨frames, errors⟩ => frames ▸ errors ▸ .kind (meta_total subject) cut⟩
   · simp [held]
@@ -93,6 +93,6 @@ theorem held_arguments_ignore_lookup (space : Space) (expression : Atom) (args f
   induction structural generalizing before errors position with
   | nil => rfl
   | cons holds _ ih =>
-    simp only [TypeCheckDepth.argumentsQuery, TypeCheckDepth.argumentQuery, holds, if_true, ih]
+    simp only [TypeCheckDepth.argumentsQuery, TypeCheckDepth.argumentQuery, holds, ite_true, ih]
 
 end Mettapedia.Languages.MeTTa.HE.KindArgumentCode

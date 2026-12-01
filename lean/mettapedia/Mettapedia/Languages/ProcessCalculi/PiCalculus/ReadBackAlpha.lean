@@ -35,7 +35,7 @@ theorem lift_congr_free {first second : Assignment} {arity index : Nat}
   unfold Mettapedia.OSLF.MeTTaIL.ContextSubstitution.lift
   by_cases inside : index < arity
   · simp [inside]
-  · simp only [inside, if_false]
+  · simp only [inside, ite_false]
     rw [agree (by omega)]
 
 /-- **Substitutions agreeing on the free variables of a pattern substitute it alike.** -/
@@ -438,18 +438,18 @@ theorem envAssignment_shift (front middle back : List Name) (index : Nat) :
       envAssignment (front ++ back) index := by
   unfold envAssignment
   by_cases inFront : index < front.length
-  · simp only [inFront, if_true, List.length_append]
-    rw [dif_pos (by omega), dif_pos (by omega)]
+  · simp only [inFront, ite_true, List.length_append]
+    rw [dite_eq_left (by omega), dite_eq_left (by omega)]
     simp [List.getElem_append_left inFront]
-  · simp only [inFront, if_false, List.length_append]
+  · simp only [inFront, ite_false, List.length_append]
     by_cases inBack : index < front.length + back.length
-    · rw [dif_pos (by omega), dif_pos (by omega)]
+    · rw [dite_eq_left (by omega), dite_eq_left (by omega)]
       congr 1
       rw [List.getElem_append_right (by simp; omega), List.getElem_append_right (by omega)]
       simp only [List.length_append]
       congr 1
       omega
-    · rw [dif_neg (by omega), dif_neg (by omega)]
+    · rw [dite_eq_right (by omega), dite_eq_right (by omega)]
       congr 1
       omega
 

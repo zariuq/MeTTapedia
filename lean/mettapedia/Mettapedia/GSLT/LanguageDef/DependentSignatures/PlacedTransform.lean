@@ -204,7 +204,7 @@ theorem installed_iff (packet : Packet) {k : Nat} (Δ : Ctx H k) (A s t : Tm H k
       exact around_iff codec scalars D atoms Δ place f cv _ _ (ih _ _) A s t
 
 theorem placed_iff (qualified : ∀ e ∈ E, e.Qualified R) (A s t : Tm H n) :
-    Placed R (fun e => e ∈ E) (fun r => r ∈ P) (CheckedPlacedSearch.Permits names) Γ A s t ↔
+    Placed R {e | e ∈ E} {r | r ∈ P} (CheckedPlacedSearch.Permits names) Γ A s t ↔
       ∃ packet, Cross (install codec scalars D atoms E P names packet Γ A)
         ((wire codec scalars).store (A,s)) ((wire codec scalars).store (A,t)) := by
   constructor
@@ -301,7 +301,7 @@ theorem wrong_at_entry (formation cv : Data) (child : Machine) (l : Tm H p.scope
 reaction. A change of packet denotes a new installation; no unscheduled
 union of alternative programs is needed for this statement. -/
 theorem source_paths (qualified : ∀ e ∈ E, e.Qualified R) (A s t : Tm H n) :
-    Relation.ReflTransGen (Placed R (fun e => e ∈ E) (fun r => r ∈ P) (CheckedPlacedSearch.Permits names) Γ A) s t ↔
+    Relation.ReflTransGen (Placed R {e | e ∈ E} {r | r ∈ P} (CheckedPlacedSearch.Permits names) Γ A) s t ↔
       Relation.ReflTransGen (fun x y : Tm H n => ∃ packet,
         Cross (install codec scalars D atoms E P names packet Γ A)
           ((wire codec scalars).store (A,x)) ((wire codec scalars).store (A,y))) s t := by

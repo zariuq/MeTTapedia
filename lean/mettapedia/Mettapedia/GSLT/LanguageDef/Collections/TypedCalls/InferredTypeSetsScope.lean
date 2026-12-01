@@ -393,7 +393,7 @@ theorem absNode_congr (Γ : Decls) (P : Program) (St : Stored) :
       by_cases htx : t = x
       · subst htx
         simp [hv]
-      · simp only [Function.update, htx, dif_neg, not_false_eq_true]
+      · simp only [Function.update, htx, dite_eq_right, not_false_eq_true]
         exact h t (.inr ⟨ht, htx⟩)
 theorem absNodes_congr (Γ : Decls) (P : Program) (St : Stored) :
     ∀ (ns : List Node) {aenv aenv' : ℕ → TySet}, (∀ t, ReadsAll ns t → aenv t = aenv' t) →
@@ -419,10 +419,10 @@ theorem reread_covers {Γ : Decls} {P : Program} {St : Stored} (fix : PostFix Γ
   have hcovMixed : EnvCovers Γ mixed envLet := by
     intro t
     by_cases ht : Reads n t
-    · simp only [mixed, if_pos ht]
+    · simp only [mixed, ite_eq_left ht]
       rw [same t ht]
       exact hcovUse t
-    · simp only [mixed, if_neg ht]
+    · simp only [mixed, ite_eq_right ht]
       exact hcovLet t
   have key := sound_any fix wf hn aenvLet mixed hcovLet hwalk hcovMixed
   rwa [absNode_congr Γ P St n (aenv := mixed) (aenv' := aenvUse) fun t ht => by simp [mixed, ht]] at key
@@ -498,8 +498,8 @@ theorem lenProg_build : absNode decls lenProg lenSt (fun _ => none)
   rw [lenProg_lits]
   unfold buildSet
   rw [ctorRow_cons]
-  simp only [List.length_cons, List.length_nil, if_true, scan, Scan.cons]
-  rw [if_pos]
+  simp only [List.length_cons, List.length_nil, ite_true, scan, Scan.cons]
+  rw [ite_eq_left]
   · rfl
   · intro Ss hSs
     simp only [List.sections, List.flatMap_cons, List.map_cons, List.map_nil, List.flatMap_nil,

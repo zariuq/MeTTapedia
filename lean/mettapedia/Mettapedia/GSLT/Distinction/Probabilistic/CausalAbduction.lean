@@ -359,9 +359,9 @@ theorem passiveProbability_point {μ : Prob Individual} {type : Individual}
       {ω | (passive quantities).sat query (drawn imposed ω)}.indicator 1 type := by
   change mass μ _ = _
   rw [mass_eq_sum, Finset.sum_eq_single type]
-  · rw [point, if_pos rfl, one_mul]
+  · rw [point, ite_eq_left rfl, one_mul]
   · intro other _ different
-    rw [point, if_neg different, zero_mul]
+    rw [point, ite_eq_right different, zero_mul]
   · intro absent
     exact absurd (Finset.mem_univ _) absent
 
@@ -499,9 +499,9 @@ theorem mass_point {μ : Prob Individual} {type : Individual}
     (point : ∀ individual, μ.1 individual = if individual = type then 1 else 0)
     (event : Set Individual) : mass μ event = event.indicator 1 type := by
   rw [mass_eq_sum, Finset.sum_eq_single type]
-  · rw [point, if_pos rfl, one_mul]
+  · rw [point, ite_eq_left rfl, one_mul]
   · intro other _ different
-    rw [point, if_neg different, zero_mul]
+    rw [point, ite_eq_right different, zero_mul]
   · intro absent
     exact absurd (Finset.mem_univ _) absent
 

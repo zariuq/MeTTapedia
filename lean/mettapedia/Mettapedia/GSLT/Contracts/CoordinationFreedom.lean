@@ -318,7 +318,7 @@ theorem monotone_of_coordinationFree {rules : ι → α → α}
     simp only [runNet_append, runNet_fireAll]
     cases node
     · simp only [copies, runNet_cons, runNet_nil, Event.apply, Function.update_self,
-        Function.update_of_ne (show (false : Bool) ≠ true by decide), if_false, if_true,
+        Function.update_of_ne (show (false : Bool) ≠ true by decide), ite_false, ite_true,
         Bool.false_eq_true]
       exact sup_eq_right.mpr ((le_sup_right.trans grows))
     · simp [copies, Event.apply, reached, final]

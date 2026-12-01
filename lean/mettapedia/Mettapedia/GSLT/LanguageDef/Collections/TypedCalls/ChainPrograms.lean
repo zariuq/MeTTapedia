@@ -729,7 +729,7 @@ theorem program_chainHyps (hΓ : Functional Γ) (hE : EnvOK Γ grounded res E)
       simpa [sigOf] using sig
     have provesH := oweOf_none_of_typed hrow owes
     rw [chainCall_closed, argCount_of_entryFacts (acc.entRows h As R hrow ▸ act.1), one_nsmul]
-    simp only [if_pos (acc.guarded h As R hrow)]
+    simp only [ite_eq_left (acc.guarded h As R hrow)]
     have answers : ∀ r ∈ (stepsOf E eqs h P vs).bind (outcomeAnswers P),
         Holds Γ grounded r R := by
       intro r member
@@ -965,7 +965,7 @@ theorem untyped_argument_breaks (grounded : String → Bool) :
     | cons fact _ =>
         have holds := fact (by simp [demand, Ty.lift, Unchecked])
         unfold Holds at holds
-        rw [if_neg (by simp [MetaName]), count_class decls (g := .string "s") rfl] at holds
+        rw [ite_eq_right (by simp [MetaName]), count_class decls (g := .string "s") rfl] at holds
         simp at holds
   · intro tail
     cases tail with

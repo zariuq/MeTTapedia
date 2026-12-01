@@ -86,14 +86,14 @@ theorem restoresTogether_of_left_quote_of_substituteAt_eq
           (.apply quoteConstructor leftArguments) := leftQuote currentDepth
     _ = substituteAt profile support assignment depth
           (.apply quoteConstructor leftArguments) := by
-        simp only [substituteAt, quoteIsQuote, if_true]
+        simp only [substituteAt, quoteIsQuote, ite_true]
     _ = substituteAt profile support assignment depth left :=
       (leftQuote depth).symm
     _ = substituteAt profile support assignment depth
           (.apply quoteConstructor rightArguments) := equalAt
     _ = substituteAt profile support assignment currentDepth
           (.apply quoteConstructor rightArguments) := by
-        simp only [substituteAt, quoteIsQuote, if_true]
+        simp only [substituteAt, quoteIsQuote, ite_true]
 
 /-- Symmetric companion of
 `restoresTogether_of_left_quote_of_substituteAt_eq`. -/
@@ -144,7 +144,7 @@ theorem restoresTogether_of_left_fixedQuote_of_substituteAt_eq
           (.apply quoteConstructor rightArguments) := equalAt
     _ = substituteAt profile support assignment currentDepth
           (.apply quoteConstructor rightArguments) := by
-        simp only [substituteAt, quoteIsQuote, if_true]
+        simp only [substituteAt, quoteIsQuote, ite_true]
 
 /-- Symmetric companion of
 `restoresTogether_of_left_fixedQuote_of_substituteAt_eq`. -/
@@ -288,7 +288,7 @@ theorem exists_right_drop_of_left_drop_of_argumentsApex
           [substituteAt source.costWholeReflectionProfile cospan.commonSupport
             cospan.commonAssignment 0 leftInner] := by
     simpa only [List.map_cons, List.map_nil, List.cons.injEq,
-      and_true, substituteAt, dropIsNotQuote, Bool.false_eq_true, if_false]
+      and_true, substituteAt, dropIsNotQuote, Bool.false_eq_true, ite_false]
       using restored.symm
   obtain ⟨rawArguments, rightHeadShape⟩ :=
     exists_apply_eq_of_substituteAt_eq_apply_of_rigidAtoms
@@ -308,7 +308,7 @@ theorem exists_right_drop_of_left_drop_of_argumentsApex
         Pattern.apply declaration.dropConstructor
           [substituteAt source.costWholeReflectionProfile cospan.commonSupport
             cospan.commonAssignment 0 leftInner] := by
-    simpa only [substituteAt, dropIsNotQuote, Bool.false_eq_true, if_false]
+    simpa only [substituteAt, dropIsNotQuote, Bool.false_eq_true, ite_false]
       using headEqual
   have restoredRawArguments :
       rawArguments.map
@@ -1068,7 +1068,7 @@ theorem restoresTogether_finishNormalizeReflectiveApply_quote_of_argumentsApex
             [substituteAt source.costWholeReflectionProfile cospan.commonSupport
               cospan.commonAssignment 0 rightInner]] := by
       simpa only [List.map_cons, List.map_nil, substituteAt, dropIsNotQuote,
-        Bool.false_eq_true, if_false] using restored
+        Bool.false_eq_true, ite_false] using restored
     have restoredDrop :
         Pattern.apply declaration.dropConstructor
             [substituteAt source.costWholeReflectionProfile cospan.commonSupport
@@ -1101,7 +1101,7 @@ theorem restoresTogether_finishNormalizeReflectiveApply_quote_of_argumentsApex
         declaration depth (.apply declaration.quoteConstructor leftArguments)
           (.apply declaration.quoteConstructor rightArguments) := by
       apply CostStaticAtomKeyCospan.CommonRestorationApex.apply
-      simpa only [quoteIsQuote, if_true] using argumentsApex
+      simpa only [quoteIsQuote, ite_true] using argumentsApex
     exact CostStaticAtomKeyCospan.CommonRestorationApex.restored_eq quoted
 
 end ReflectiveContextSupport

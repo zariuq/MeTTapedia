@@ -269,7 +269,7 @@ theorem paramSub_refs (cs ps : List (Nm X)) (n : Nm X) :
       if n ∈ cs then some (.var n) else if n ∈ ps then some (.pvar n) else none := by
   induction cs with
   | nil =>
-      simp only [List.nil_append, List.map_nil, List.not_mem_nil, if_false]
+      simp only [List.nil_append, List.map_nil, List.not_mem_nil, ite_false]
       induction ps with
       | nil => simp [paramSub, Sub.none]
       | cons p ps ih =>

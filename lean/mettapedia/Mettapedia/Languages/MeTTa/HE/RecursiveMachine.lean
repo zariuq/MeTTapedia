@@ -820,8 +820,8 @@ theorem functionFallback_deepen (space : Space) (value expected : Atom) (binding
       apply List.map_congr_left
       intro operatorType member
       by_cases function : isFunctionType operatorType = true
-      · rw [if_pos function, if_pos function, stable operatorType member function]
-      · rw [if_neg function, if_neg function]
+      · rw [ite_eq_left function, ite_eq_left function, stable operatorType member function]
+      · rw [ite_eq_right function, ite_eq_right function]
     have checks := congrArg (fun answers : List Bool => answers.all id) tests
     simp only [List.all_map, Function.comp_def, id_eq] at checks
     have blocks : types.flatMap (fun operatorType => if isFunctionType operatorType then
@@ -837,8 +837,8 @@ theorem functionFallback_deepen (space : Space) (value expected : Atom) (binding
       apply List.flatMap_congr
       intro operatorType member
       by_cases function : isFunctionType operatorType = true
-      · rw [if_pos function, if_pos function, stable operatorType member function]
-      · rw [if_neg function, if_neg function]
+      · rw [ite_eq_left function, ite_eq_left function, stable operatorType member function]
+      · rw [ite_eq_right function, ite_eq_right function]
     dsimp only [functionFallback]
     congr 1
     congr 1

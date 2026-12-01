@@ -60,7 +60,7 @@ def Strengthener.prepend {Γ Δ : Ctx S} {a : S.Srt} (head : Var Δ a)
       · simp [prependInverse, hv, Option.map_eq_some_iff] at found
         obtain ⟨inner, hi, rfl⟩ := found
         exact St.rho_un _ _ _ hi
-    · simp only [prependInverse, dif_neg hs, Option.map_eq_some_iff] at found
+    · simp only [prependInverse, dite_eq_right hs, Option.map_eq_some_iff] at found
       obtain ⟨inner, hi, rfl⟩ := found
       exact St.rho_un _ _ _ hi
 
@@ -154,7 +154,7 @@ theorem recognizeVariableArguments_complete : ∀ {dependencies ambient : Ctx S}
                 rw [sameTail, ← sameHead] at hit
                 have impossible := injective a hit
                 cases impossible
-          simp only [recognizeVariableArguments, recognized, dif_pos fresh]
+          simp only [recognizeVariableArguments, recognized, dite_eq_left fresh]
           exact ⟨_, rfl⟩
 
 /-- This is precisely an injective variable profile, not general solvability. -/

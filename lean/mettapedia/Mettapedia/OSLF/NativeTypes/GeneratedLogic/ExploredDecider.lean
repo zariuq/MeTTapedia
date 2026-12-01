@@ -245,7 +245,7 @@ theorem decides_exact {queries : List Query} (valid : ∀ query ∈ queries, que
     (referenceStructure relEnv language).sat Env.closed formula term ↔ answer = true := by
   obtain ⟨query, member, found⟩ := List.exists_of_findSome?_eq_some decided
   by_cases matched : (decide (query.native = formula) && sortedCheck language type term) = true
-  · rw [if_pos matched] at found
+  · rw [ite_eq_left matched] at found
     simp only [Bool.and_eq_true, decide_eq_true_eq] at matched
     obtain ⟨same, sortedChecked⟩ := matched
     have sorted : Sorted language type term := (checkOpenPatternWellSorted_eq_true_iff _ _ _ _ _).mp sortedChecked
@@ -264,7 +264,7 @@ theorem decides_exact {queries : List Query} (valid : ∀ query ∈ queries, que
       exact ⟨fun holds => absurd ((native_iff_satisfies queryValid sorted future positive).mp holds)
         (verdict_refuted queryValid.checked queryValid.abstraction sorted read), fun impossible => by cases impossible⟩
     · cases found
-  · rw [if_neg matched] at found
+  · rw [ite_eq_right matched] at found
     cases found
 
 /-- **The explored graphs of valid queries, as a certified decider** of the language. -/

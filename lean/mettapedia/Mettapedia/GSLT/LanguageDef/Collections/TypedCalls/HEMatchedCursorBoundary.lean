@@ -138,7 +138,7 @@ theorem function_signature_declares {space : Space} {head : String} {signature :
   cases empty : (getAnnotatedTypes space (.symbol head)).isEmpty with
   | false => simp [declaresType, empty]
   | true =>
-      simp only [empty, if_true, List.mem_singleton] at present
+      simp only [empty, ite_true, List.mem_singleton] at present
       subst signature
       simp [isFunctionType, Atom.undefinedType] at function
 
@@ -175,7 +175,7 @@ theorem typed_scan_eq_offer {space : Space} {dispatch : GroundedDispatch} (site 
      | .handoff => none
      | .complete answers => some answers) = offer space dispatch site := by
   rw [actual_query_scan]
-  simp only [offer, owned, if_true]
+  simp only [offer, owned, ite_true]
   cases (site.replies space).isEmpty <;> simp [close, declineNoMatch]
 
 theorem typed_scan_invocation {space : Space} {dispatch : GroundedDispatch} (site : Site)

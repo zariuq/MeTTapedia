@@ -87,7 +87,7 @@ needed because the finite-presentation category is essentially small. -/
 noncomputable def lexElementDiagram (T : LexSetSemantics C) :
     SmallModel (T.1.Elementsᵒᵖ) ⥤ Models C :=
   (equivSmallModel.{0} (T.1.Elementsᵒᵖ)).inverse ⋙
-    (CategoryOfElements.π T.1).leftOp ⋙
+    (Functor.Elements.π T.1).leftOp ⋙
       (isCardinalPresentable.{0} (Models C) Cardinal.aleph0.{0}).ι
 
 theorem lexElementDiagram_indexFiltered (T : LexSetSemantics C) :
@@ -122,20 +122,20 @@ noncomputable def finitePresentationRepresentableIso :
 /-- The Yoneda diagram indexed by the elements of a semantics, with the
 canonical cocone whose point is the semantics itself. -/
 noncomputable def lexElementsCocone (T : LexSetSemantics C) :
-    Cocone ((CategoryOfElements.π T.1).leftOp ⋙ yoneda) :=
+    Cocone ((Functor.Elements.π T.1).leftOp ⋙ yoneda) :=
   (Presheaf.tautologicalCocone T.1).whisker
-    (CategoryOfElements.costructuredArrowYonedaEquivalence T.1).functor
+    (Functor.Elements.costructuredArrowYonedaEquivalence T.1).functor
 
 noncomputable def lexElementsCocone_isColimit (T : LexSetSemantics C) :
     IsColimit (lexElementsCocone C T) :=
   (Presheaf.isColimitTautologicalCocone T.1).whiskerEquivalence
-    (CategoryOfElements.costructuredArrowYonedaEquivalence T.1)
+    (Functor.Elements.costructuredArrowYonedaEquivalence T.1)
 
 /-- A small equivalent indexing category presents the same semantics as a
 colimit of Yoneda representations. -/
 noncomputable def lexSmallElementsCocone (T : LexSetSemantics C) :
     Cocone (((equivSmallModel.{0} (T.1.Elementsᵒᵖ)).inverse ⋙
-      (CategoryOfElements.π T.1).leftOp) ⋙ yoneda) :=
+      (Functor.Elements.π T.1).leftOp) ⋙ yoneda) :=
   (lexElementsCocone C T).whisker
     (equivSmallModel.{0} (T.1.Elementsᵒᵖ)).inverse
 
@@ -149,10 +149,10 @@ representables over the left-exact semantics. -/
 noncomputable def lexElementDiagramSemanticsIso (T : LexSetSemantics C) :
     lexElementDiagram C T ⋙ finitePresentationSemanticsFunctor C ≅
       ((equivSmallModel.{0} (T.1.Elementsᵒᵖ)).inverse ⋙
-        (CategoryOfElements.π T.1).leftOp) ⋙ yoneda :=
+        (Functor.Elements.π T.1).leftOp) ⋙ yoneda :=
   Functor.isoWhiskerLeft
     ((equivSmallModel.{0} (T.1.Elementsᵒᵖ)).inverse ⋙
-      (CategoryOfElements.π T.1).leftOp)
+      (Functor.Elements.π T.1).leftOp)
     (finitePresentationRepresentableIso C)
 
 /-- A left-exact semantics is recovered from the filtered colimit of the
@@ -174,7 +174,7 @@ noncomputable def lexReconstructionIso (T : LexSetSemantics C) :
         colimit (lexElementDiagram C T ⋙ finitePresentationSemanticsFunctor C) :=
       preservesColimitIso (finitePresentationSemanticsFunctor C) (lexElementDiagram C T)
     _ ≅ colimit (((equivSmallModel.{0} (T.1.Elementsᵒᵖ)).inverse ⋙
-          (CategoryOfElements.π T.1).leftOp) ⋙ yoneda) :=
+          (Functor.Elements.π T.1).leftOp) ⋙ yoneda) :=
       HasColimit.isoOfNatIso (lexElementDiagramSemanticsIso C T)
     _ ≅ T.1 :=
       (IsColimit.coconePointUniqueUpToIso (colimit.isColimit _)

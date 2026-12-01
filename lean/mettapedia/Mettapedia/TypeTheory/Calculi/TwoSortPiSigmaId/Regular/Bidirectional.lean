@@ -521,7 +521,7 @@ theorem checkRegularFormed_of_inferred {Γ : Ctx n}
       (.formed expectedFormed) = true :=
     (decideRegularConversion_correct context inferred.status
       (.formed expectedFormed)).2 conversion
-  rw [dif_pos accepted]
+  rw [dite_eq_left accepted]
   exact ⟨_, rfl⟩
 
 /-- The intrinsic variable package is computed directly from regular context
@@ -576,7 +576,7 @@ theorem inferRegular_malformed_codomain_rejects :
   rw [inferRegularType.eq_5, inferRegularType.eq_3]
   dsimp [Pure.pure, Bind.bind, Except.instMonad, Except.pure, Except.bind,
     RegularInferred.asFormedType?]
-  rw [dif_pos (decideRegularConversion_refl RegularCtx.nil _ _)]
+  rw [dite_eq_left (decideRegularConversion_refl RegularCtx.nil _ _)]
   dsimp [Pure.pure, Bind.bind, Except.instMonad, Except.pure, Except.bind]
   rw [inferRegularType.eq_4]
   rfl
@@ -605,15 +605,15 @@ to assign it type `U0` is rejected by exact conversion. -/
 theorem checkRegular_conversion_rejects :
     checkRegularType RegularCtx.nil .u0 .u0 = .error .typeMismatch := by
   unfold checkRegularType
-  rw [dif_neg (by simp), inferRegularType.eq_3]
+  rw [dite_eq_right (by simp), inferRegularType.eq_3]
   dsimp [Pure.pure, Bind.bind, Except.instMonad, Except.pure, Except.bind,
     RegularInferred.asFormedType?]
-  rw [dif_pos (decideRegularConversion_refl RegularCtx.nil _ _)]
+  rw [dite_eq_left (decideRegularConversion_refl RegularCtx.nil _ _)]
   dsimp [Pure.pure, Bind.bind, Except.instMonad, Except.pure, Except.bind]
   rw [checkRegularFormed.eq_3 _ _ _ _ _ _ (by simp) (by simp)]
   rw [inferRegularType.eq_3]
   dsimp [Pure.pure, Bind.bind, Except.instMonad, Except.pure, Except.bind]
-  rw [dif_neg (by simp [decideRegularConversion_u1_u0_false
+  rw [dite_eq_right (by simp [decideRegularConversion_u1_u0_false
     RegularCtx.nil (.u0_type .nil)])]
   rfl
 
@@ -639,12 +639,12 @@ theorem inferRegular_identity_type :
   rw [inferRegularType.eq_5, inferRegularType.eq_3]
   dsimp [Pure.pure, Bind.bind, Except.instMonad, Except.pure, Except.bind,
     RegularInferred.asFormedType?]
-  rw [dif_pos (decideRegularConversion_refl RegularCtx.nil _ _)]
+  rw [dite_eq_left (decideRegularConversion_refl RegularCtx.nil _ _)]
   dsimp [Pure.pure, Bind.bind, Except.instMonad, Except.pure, Except.bind]
   rw [inferRegularType.eq_3]
   dsimp [Pure.pure, Bind.bind, Except.instMonad, Except.pure, Except.bind,
     RegularInferred.asFormedType?]
-  rw [dif_pos (decideRegularConversion_refl
+  rw [dite_eq_left (decideRegularConversion_refl
     (.snoc RegularCtx.nil (.u0_type .nil)) _ _)]
   rfl
 
@@ -656,12 +656,12 @@ theorem inferRegular_pair_type {Γ : Ctx n} (context : RegularCtx Γ) :
   rw [inferRegularType.eq_6, inferRegularType.eq_3]
   dsimp [Pure.pure, Bind.bind, Except.instMonad, Except.pure, Except.bind,
     RegularInferred.asFormedType?]
-  rw [dif_pos (decideRegularConversion_refl context _ _)]
+  rw [dite_eq_left (decideRegularConversion_refl context _ _)]
   dsimp [Pure.pure, Bind.bind, Except.instMonad, Except.pure, Except.bind]
   rw [inferRegularType.eq_3]
   dsimp [Pure.pure, Bind.bind, Except.instMonad, Except.pure, Except.bind,
     RegularInferred.asFormedType?]
-  rw [dif_pos (decideRegularConversion_refl
+  rw [dite_eq_left (decideRegularConversion_refl
     (.snoc context (.u0_type Γ)) _ _)]
   rfl
 
@@ -733,10 +733,10 @@ theorem checkRegular_identity_accepts :
     (checkRegularType RegularCtx.nil (.lam (.var 0))
       (.pi .u0 .u0)).isOk = true := by
   unfold checkRegularType
-  rw [dif_neg (by simp), inferRegular_identity_type]
+  rw [dite_eq_right (by simp), inferRegular_identity_type]
   dsimp [regularIdentityTypeInfo, Pure.pure, Bind.bind, Except.instMonad,
     Except.pure, Except.bind, RegularInferred.asFormedType?]
-  rw [dif_pos (decideRegularConversion_refl RegularCtx.nil _ _)]
+  rw [dite_eq_left (decideRegularConversion_refl RegularCtx.nil _ _)]
   dsimp [Pure.pure, Bind.bind, Except.instMonad, Except.pure, Except.bind]
   rcases checkRegular_identity_formed with ⟨checked, checkedEq⟩
   rw [show checkRegularFormed RegularCtx.nil (.lam (.var 0))
@@ -748,10 +748,10 @@ theorem checkRegular_pair_accepts :
     (checkRegularType regularCtx_u0 (.pair (.var 0) (.var 0))
       (.sigma .u0 .u0)).isOk = true := by
   unfold checkRegularType
-  rw [dif_neg (by simp), inferRegular_pair_type regularCtx_u0]
+  rw [dite_eq_right (by simp), inferRegular_pair_type regularCtx_u0]
   dsimp [regularPairTypeInfo, Pure.pure, Bind.bind, Except.instMonad,
     Except.pure, Except.bind, RegularInferred.asFormedType?]
-  rw [dif_pos (decideRegularConversion_refl regularCtx_u0 _ _)]
+  rw [dite_eq_left (decideRegularConversion_refl regularCtx_u0 _ _)]
   dsimp [Pure.pure, Bind.bind, Except.instMonad, Except.pure, Except.bind]
   rcases checkRegular_pair_formed with ⟨checked, checkedEq⟩
   rw [show checkRegularFormed regularCtx_u0 (.pair (.var 0) (.var 0))
@@ -766,7 +766,7 @@ theorem inferRegular_id_accepts :
   rw [inferRegularType.eq_7, inferRegularType.eq_3]
   dsimp [Pure.pure, Bind.bind, Except.instMonad, Except.pure, Except.bind,
     RegularInferred.asFormedType?]
-  rw [dif_pos (decideRegularConversion_refl regularCtx_u0 _ _)]
+  rw [dite_eq_left (decideRegularConversion_refl regularCtx_u0 _ _)]
   dsimp [Pure.pure, Bind.bind, Except.instMonad, Except.pure, Except.bind]
   have conversion : ConstantFreeConv
       (lookup (.snoc .nil .u0 : Ctx 1) 0) (.u0 : ScopedTerm 1) := by

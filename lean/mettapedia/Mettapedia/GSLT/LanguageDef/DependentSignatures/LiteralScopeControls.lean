@@ -39,7 +39,7 @@ theorem input_injective : Function.Injective input := by
   exact NativePrimitiveRecursion.numeral_injective (congrFun eq (0 : Fin 1))
 
 theorem enabled (n : Nat) :
-    InstanceAt Programs.rules (fun r => r ∈ inventory) .nil natTm (input n) (number n) := by
+    InstanceAt Programs.rules {r | r ∈ inventory} .nil natTm (input n) (number n) := by
   refine ⟨addZero,(show addZero ∈ inventory from List.Mem.head _),assignment n,?_,rfl,rfl,.refl _⟩
   intro i
   obtain rfl : i = (0 : Fin 1) := @Subsingleton.elim (Fin 1) inferInstance i 0
@@ -47,7 +47,7 @@ theorem enabled (n : Nat) :
 
 theorem ground_pool_misses_enabled {Cert : Type}
     (E : Encoding (Tower.Tm 0)) (check : Cert → Option (Tower.Tm 0 × Tower.Tm 0)) (pool : List Cert) :
-    ∃ n, InstanceAt Programs.rules (fun r => r ∈ inventory) .nil natTm (input n) (number n) ∧
+    ∃ n, InstanceAt Programs.rules {r | r ∈ inventory} .nil natTm (input n) (number n) ∧
       ∀ B : Executable.Builtins, Executable.successors B (GroundProgram.emit E check pool) (E.store (input n)) = [] := by
   obtain ⟨n,missing⟩ := GroundProgram.misses_input E check pool input input_injective
   exact ⟨n,enabled n,missing⟩

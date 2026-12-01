@@ -200,7 +200,7 @@ theorem solomonoffPathEvidence_strength (sm : Semimeasure)
     have := weightedPathEvidence_total (fun p => ENNReal.ofReal (sm.μ p)) W q
     simp only [weightedPathEvidence] at this
     exact this
-  rw [if_neg (by rw [hTotal]; exact hW), hTotal]
+  rw [ite_eq_right (by rw [hTotal]; exact hW), hTotal]
 
 /-! ## Section 5: Weighted PathMapWorldModel Instance -/
 
@@ -224,7 +224,7 @@ theorem solomonoffPathEvidence_strength (sm : Semimeasure)
       have hcard0 : ¬(W₁ ∩ W₂).card = 0 := by
         have := Finset.card_pos.mpr ⟨x, Finset.mem_inter.mpr ⟨hx1, hx2⟩⟩; omega
       simp only [PathMapLattice.pmeet] at hMeetNone
-      rw [if_neg hcard0] at hMeetNone
+      rw [ite_eq_right hcard0] at hMeetNone
       split_ifs at hMeetNone
     have hResolve : (PathMapLattice.pjoin W₁ W₂ : AlgebraicResult (Finset α)).resolve W₁ W₂ =
         some (W₁ ∪ W₂) := by

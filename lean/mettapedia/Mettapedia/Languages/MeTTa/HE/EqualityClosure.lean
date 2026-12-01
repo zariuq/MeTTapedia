@@ -593,7 +593,7 @@ theorem eqClassOrdered_addEquality_of_outside_fresh
     rw [order]
     simp only [contains, List.filter_append, List.filter_cons, List.filter_nil,
       absent left leftFresh outsideLeft, absent right rightFresh outsideRight,
-      Bool.false_eq_true, if_false, List.append_nil]
+      Bool.false_eq_true, ite_false, List.append_nil]
   unfold Bindings.eqClassOrdered
   rw [filtered]
 

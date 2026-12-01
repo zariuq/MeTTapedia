@@ -192,8 +192,8 @@ theorem adjacency_ofGraph (R : Type*) [MulZeroOneClass R] [Nontrivial R]
   · have absent : ¬ (ofGraph lawful.toGraph).cell source target = true := by
       rw [edge, zero]
       exact zero_ne_one
-    simp only [adjacency_apply, if_neg absent, zero]
-  · simp only [adjacency_apply, if_pos (edge.mpr one), one]
+    simp only [adjacency_apply, ite_eq_right absent, zero]
+  · simp only [adjacency_apply, ite_eq_left (edge.mpr one), one]
 
 /-- A full standard adjacency-matrix equivalence; nontriviality is required
 because the zero coefficient carrier cannot distinguish edges from nonedges. -/

@@ -237,7 +237,7 @@ References:
 lemma LowerPrevision.strictlyPositive_desirable_finite [Fintype Ω] [Nonempty Ω]
     (P : LowerPrevision Ω) {X : Gamble Ω} (hX : ∀ ω, X ω > 0) : X ∈ P.desirableSet := by
   unfold desirableSet
-  simp only [Set.mem_setOf_eq]
+  simp only [mem_ofPred_eq]
   -- For finite Ω, the infimum is a minimum and is achieved
   -- Since X > 0 everywhere, min X > 0
   let m := Finset.univ.inf' Finset.univ_nonempty X
@@ -279,7 +279,7 @@ lemma LowerPrevision.positive_of_inf_pos (P : LowerPrevision Ω)
 /-- Connection: Regularity implies the D2 axiom for the induced desirable set. -/
 lemma LowerPrevision.regular_iff_D2 (P : LowerPrevision Ω) :
     P.IsRegular ↔ ∀ X : Gamble Ω, (∀ ω, X ω > 0) → X ∈ P.desirableSet := by
-  simp only [IsRegular, desirableSet, Set.mem_setOf_eq]
+  simp only [IsRegular, desirableSet, mem_ofPred_eq]
 
 /-!
 ## The Troffaes Counterexample

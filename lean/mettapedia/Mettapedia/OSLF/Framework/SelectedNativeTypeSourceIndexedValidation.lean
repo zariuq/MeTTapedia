@@ -411,7 +411,7 @@ private theorem ofList_eq_some_snd_mem
         simp [FreeTypeContext.ofList] at lookup
         subst type
         simp
-      · simp only [FreeTypeContext.ofList, equality, if_false] at lookup
+      · simp only [FreeTypeContext.ofList, equality, ite_false] at lookup
         simp only [List.map_cons, List.mem_cons]
         exact Or.inr (inductionHypothesis lookup)
 

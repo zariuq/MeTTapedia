@@ -113,7 +113,7 @@ theorem removeAtom_noop_preserves (rs : RevisionedSpace) (a : Atom)
     (hnofind : (rs.space.remove a).atoms.length = rs.space.atoms.length) :
     entry.isValid (rs.removeAtom a) := by
   simp only [CacheEntry.isValid, RevisionedSpace.removeAtom]
-  rw [if_neg (by omega)]
+  rw [ite_eq_right (by omega)]
   exact hvalid
 
 /-! ## §5: Add-atom-nodup cache interaction -/
@@ -130,7 +130,7 @@ theorem addAtomNodup_preserves_of_mem (rs : RevisionedSpace) (a : Atom)
     (entry : CacheEntry) (hvalid : entry.isValid rs)
     (hmem : a ∈ rs.space.atoms) :
     entry.isValid (rs.addAtomNodup a) := by
-  simp only [RevisionedSpace.addAtomNodup, if_pos hmem]
+  simp only [RevisionedSpace.addAtomNodup, ite_eq_left hmem]
   exact hvalid
 
 /-- Nodup of new atom invalidates (same as regular add). -/
@@ -138,7 +138,7 @@ theorem addAtomNodup_invalidates_of_not_mem (rs : RevisionedSpace) (a : Atom)
     (entry : CacheEntry) (hvalid : entry.isValid rs)
     (hnmem : a ∉ rs.space.atoms) :
     ¬ entry.isValid (rs.addAtomNodup a) := by
-  simp only [RevisionedSpace.addAtomNodup, if_neg hnmem]
+  simp only [RevisionedSpace.addAtomNodup, ite_eq_right hnmem]
   exact addAtom_invalidates rs a entry hvalid
 
 /-! ## §6: Interpretation

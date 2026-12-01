@@ -114,7 +114,7 @@ theorem navigate_spec (first second : List Key)
         keys.Pairwise (· < ·) ∧ Execution true first.length second.length work := by
     intro size
     induction size using Nat.strong_induction_on with
-    | h size ih =>
+    | ind size ih =>
       intro first second sizeEq firstSorted secondSorted ready
       cases first with
       | nil =>
@@ -270,8 +270,6 @@ theorem unsorted_keys_can_lose_a_match :
     intersection ([0, 3, 1] : List Nat) [1] = some ([], 2) ∧
       1 ∈ ([0, 3, 1] : List Nat) ∧ 1 ∈ ([1] : List Nat) := by
   norm_num [intersection, navigate, seekTo, List.dropWhile]
-  rw [navigate]
-  simp
 
 theorem repeated_keys_need_a_separate_occurrence_account :
     intersection ([1, 1] : List Nat) [1] = some ([1, 1], 2) ∧

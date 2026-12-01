@@ -55,7 +55,7 @@ theorem lookup_returns (state : State) (name : String) (bindings : List (String 
         metta_call checked
         metta_eval with checked unfolding [environmentTerm, lookup, encodeOption]
       · have unequal : (name == other) = false := beq_eq_false_iff_ne.mpr same
-        simp only [lookup, unequal, Bool.false_eq_true, if_false]
+        simp only [lookup, unequal, Bool.false_eq_true, ite_false]
         metta_call checked
         metta_eval [ih] with checked unfolding [environmentTerm, lookup, encodeOption, same]
 

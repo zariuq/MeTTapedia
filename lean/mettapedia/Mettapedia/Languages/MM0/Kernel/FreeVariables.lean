@@ -170,7 +170,7 @@ theorem images_eq_some_iff (target formal : Context) (arguments : List Preterm)
         exact ⟨position, member, known.argument⟩
     next => simp at accepted
   · intro proof
-    rw [images?, if_pos (check.mpr proof.defined), proof.selected_eq]
+    rw [images?, ite_eq_left (check.mpr proof.defined), proof.selected_eq]
 
 theorem Images.eval {target formal : Context} {arguments : List Preterm}
     {dependencies images : Finset Nat} (proof : Images target formal arguments dependencies images) :
@@ -258,7 +258,7 @@ theorem images_defined_iff (target formal : Context) (arguments : List Preterm)
     refine ⟨selectedImages arguments dependencies, ?_⟩
     have checked : ∀ position ∈ dependencies, checkImage target formal arguments position = true :=
       fun position member => (checkImage_iff _ _ _ _).mpr (defined position member)
-    rw [images?, if_pos checked]
+    rw [images?, ite_eq_left checked]
 
 /-- Argument typing supplies an actual bound image for any declared bound slot. -/
 theorem boundImage_of_fits {signature : TermSignature} {target formal : Context}

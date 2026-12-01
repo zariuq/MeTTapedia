@@ -379,7 +379,7 @@ theorem definition_singleton_eq_contextual {source : ValidatedLanguageDef}
   rw [signatureApplication_empty]
   unfold sharedContextExtension
   simp only [SelectedNativeTypeDemand.empty_occurrences, List.isEmpty_nil,
-    if_true]
+    ite_true]
   unfold SelectedNativeTypeContextualCalculus.definition
     SelectedNativeTypeContextualCalculus.signature
   rw [singleton_foundation]

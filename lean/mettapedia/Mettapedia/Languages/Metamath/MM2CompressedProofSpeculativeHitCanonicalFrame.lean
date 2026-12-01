@@ -1138,7 +1138,7 @@ theorem direct_nextMachine_output_exact_of_factors
     instantiateTemplateAtom? substitution directNextMachineTemplate =
       some context.nextMachineRow := by
   unfold instantiateTemplateAtom?
-  rw [if_pos]
+  rw [ite_eq_left]
   · cases context
     simp [directPendingTemplate, directMachineTemplate,
       directStackSuccessorPattern, directNextMachineTemplate,
@@ -1169,7 +1169,7 @@ theorem direct_compactStack_output_exact_of_factors
     instantiateTemplateAtom? substitution directStackCellTemplate =
       some (compressedStackRow context.proofOwner context.stackPosition item) := by
   unfold instantiateTemplateAtom?
-  rw [if_pos]
+  rw [ite_eq_left]
   · cases context
     cases item with
     | mk identity value =>
@@ -1200,7 +1200,7 @@ theorem direct_normalStack_output_exact_of_factors
     instantiateTemplateAtom? substitution directNormalStackCellTemplate =
       some (normalStackRow context.proofOwner context.stackPosition item) := by
   unfold instantiateTemplateAtom?
-  rw [if_pos]
+  rw [ite_eq_left]
   · cases context
     cases item with
     | mk identity value =>
@@ -1226,7 +1226,7 @@ theorem direct_resumedScan_output_exact_of_factor
     instantiateTemplateAtom? substitution directResumedScanTemplate =
       some context.resumedScanRow := by
   unfold instantiateTemplateAtom?
-  rw [if_pos]
+  rw [ite_eq_left]
   · cases context
     simp [directPendingTemplate, directResumedScanTemplate,
       DirectProofContext.pendingRow, DirectProofContext.resumedScanRow,
@@ -1259,7 +1259,7 @@ theorem canonical_direct_nextMachine_output_exact
     directStackSuccessorPattern
       (by simp [directProofPatterns]) matcherMember
   unfold instantiateTemplateAtom?
-  rw [if_pos]
+  rw [ite_eq_left]
   · cases context
     simp [directPendingTemplate, directMachineTemplate,
       directStackSuccessorPattern, directNextMachineTemplate,
@@ -1299,7 +1299,7 @@ theorem canonical_direct_compactStack_output_exact
   have machineCovered := canonical_matcher_factor_covered context item
     directMachineTemplate (by simp [directProofPatterns]) matcherMember
   unfold instantiateTemplateAtom?
-  rw [if_pos]
+  rw [ite_eq_left]
   · cases context
     cases item with
     | mk identity value =>
@@ -1337,7 +1337,7 @@ theorem canonical_direct_normalStack_output_exact
   have machineCovered := canonical_matcher_factor_covered context item
     directMachineTemplate (by simp [directProofPatterns]) matcherMember
   unfold instantiateTemplateAtom?
-  rw [if_pos]
+  rw [ite_eq_left]
   · cases context
     cases item with
     | mk identity value =>
@@ -1368,7 +1368,7 @@ theorem canonical_direct_resumedScan_output_exact
   have pendingCovered := canonical_matcher_factor_covered context item
     directPendingTemplate (by simp [directProofPatterns]) matcherMember
   unfold instantiateTemplateAtom?
-  rw [if_pos]
+  rw [ite_eq_left]
   · cases context
     simp [directPendingTemplate, directResumedScanTemplate,
       DirectProofContext.pendingRow, DirectProofContext.resumedScanRow,

@@ -205,7 +205,7 @@ theorem pair_le_add_singleton {body : Multiset Prime} {extra receiver sender : P
         exact Multiset.one_le_count_iff_mem.mp (by omega)
       · have := contained sender
         simp only [Multiset.insert_eq_cons, Multiset.count_cons, Multiset.count_singleton, Multiset.count_add,
-          if_neg isSender] at this
+          ite_eq_right isSender] at this
         exact Multiset.one_le_count_iff_mem.mp (by simpa using this)
     · right
       have isSender : sender = prime := by
@@ -215,7 +215,7 @@ theorem pair_le_add_singleton {body : Multiset Prime} {extra receiver sender : P
       refine ⟨rfl, ?_⟩
       have := contained receiver
       simp only [Multiset.insert_eq_cons, Multiset.count_cons, Multiset.count_singleton, Multiset.count_add,
-        if_neg isReceiver] at this
+        ite_eq_right isReceiver] at this
       exact Multiset.one_le_count_iff_mem.mp (by simpa using this)
   · simp [isExtra] at bound
     omega
@@ -467,8 +467,8 @@ theorem server_mem_rest {body kept : Multiset Prime} {receiver sender : Prime} {
     | replicate => exact Multiset.mem_add.mpr (Or.inr (Multiset.mem_singleton_self _))
   · refine Multiset.mem_add.mpr (Or.inl ?_)
     rw [← Multiset.one_le_count_iff_mem, Multiset.count_sub, Multiset.count_add, Multiset.insert_eq_cons,
-      Multiset.count_cons, Multiset.count_singleton, Multiset.count_singleton, if_neg (Ne.symm isReceiver),
-      if_neg (Ne.symm (server_not_sender sends))]
+      Multiset.count_cons, Multiset.count_singleton, Multiset.count_singleton, ite_eq_right (Ne.symm isReceiver),
+      ite_eq_right (Ne.symm (server_not_sender sends))]
     simp
 
 /-- **Folding a replicated input's copy back** keeps the internal communications. -/

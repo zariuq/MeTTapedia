@@ -129,7 +129,7 @@ theorem twoInh2Sim_eq_one_iff (s_AC s_CA : ℝ)
   · intro hsim
     by_cases hzero : s_AC = 0 ∨ s_CA = 0
     · unfold twoInh2Sim at hsim
-      rw [if_pos hzero] at hsim
+      rw [ite_eq_left hzero] at hsim
       norm_num at hsim
     · push Not at hzero
       have hAC_pos : 0 < s_AC := lt_of_le_of_ne hAC.1 hzero.1.symm
@@ -194,7 +194,7 @@ theorem twoInh2Sim_mono_on_unit {s_AC₁ s_AC₂ s_CA₁ s_CA₂ : ℝ}
   have hCA₂_nonneg : 0 ≤ s_CA₂ := le_trans hCA₁_nonneg hCA
   by_cases hleft : s_AC₁ = 0 ∨ s_CA₁ = 0
   · unfold twoInh2Sim
-    rw [if_pos hleft]
+    rw [ite_eq_left hleft]
     exact twoInh2Sim_nonneg s_AC₂ s_CA₂
       ⟨hAC₂_nonneg, hAC₂_le_one⟩ ⟨hCA₂_nonneg, hCA₂_le_one⟩
   · by_cases hright : s_AC₂ = 0 ∨ s_CA₂ = 0

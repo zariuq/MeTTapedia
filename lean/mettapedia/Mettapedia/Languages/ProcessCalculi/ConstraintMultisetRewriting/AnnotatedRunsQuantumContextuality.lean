@@ -256,9 +256,9 @@ theorem ghz_reproduces_mermin (c : Context) (o : Outcome) :
   rw [ghz_total, ghzWeight_eq]
   unfold mermin
   by_cases allowedHere : allowed c o = true
-  · rw [if_pos allowedHere, if_pos allowedHere]
+  · rw [ite_eq_left allowedHere, ite_eq_left allowedHere]
     norm_num
-  · rw [if_neg allowedHere, if_neg allowedHere]
+  · rw [ite_eq_right allowedHere, ite_eq_right allowedHere]
     norm_num
 
 /-! ## Records destroy the contextuality -/

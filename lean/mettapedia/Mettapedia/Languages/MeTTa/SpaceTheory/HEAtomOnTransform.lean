@@ -149,12 +149,12 @@ theorem operation_exact (code : Presentation Context World) (env : WorldEnvironm
     by_cases delivers : b = .deliver
     · have only := only_delivery reply (branch.trans delivers)
       subst reply
-      simp only [read, arguments, if_pos delivers] at allowed
+      simp only [read, arguments, ite_eq_left delivers] at allowed
       obtain rfl := request_field_eq (List.cons.inj allowed.1).1
       exact ⟨.deliver, branch, ⟨allowed.2, trivial⟩, result⟩
-    · simp only [read, if_neg delivers] at allowed
+    · simp only [read, ite_eq_right delivers] at allowed
       obtain ⟨w, c, asked, license⟩ := allowed
-      simp only [arguments, if_neg delivers] at asked
+      simp only [arguments, ite_eq_right delivers] at asked
       have sameW := (List.cons.inj asked).1
       have sameC := (List.cons.inj (List.cons.inj asked).2).1
       have sameR := (List.cons.inj (List.cons.inj (List.cons.inj asked).2).2).1
@@ -167,9 +167,9 @@ theorem operation_exact (code : Presentation Context World) (env : WorldEnvironm
     by_cases delivers : b = .deliver
     · have only := only_delivery reply (branch.trans delivers)
       subst reply
-      rw [read, if_pos delivers, arguments, if_pos delivers]
+      rw [read, ite_eq_left delivers, arguments, ite_eq_left delivers]
       exact ⟨rfl, license.1⟩
-    · rw [read, if_neg delivers]
+    · rw [read, ite_eq_right delivers]
       exact ⟨world, scope, rfl, license⟩
 
 private def varList (keys : List Nat) : List Tm := keys.map .var

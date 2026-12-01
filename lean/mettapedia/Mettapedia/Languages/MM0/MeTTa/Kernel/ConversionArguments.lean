@@ -348,7 +348,7 @@ theorem argument_body_returns (handle cache : NamedSpaces.Handle) (entries : Lis
           (by rw [baseFrame.other handle separate]; exact allocated) readyTested
         refine ⟨after, max (max (sizeOf result.left) (sizeOf result.right)) tailBound, ?_, readyAfter,
           (baseFrame.weaken (Nat.le_max_left _ _)).trans (tailFrame.weaken (Nat.le_max_right _ _))⟩
-        simp only [Option.bind_some, if_pos safe]
+        simp only [Option.bind_some, ite_eq_left safe]
         apply finish
         exact checked_true_captured_returns withRight tested after (tableValue handle) definitions context children binders result.left result.right tail checkedTail
           "equal" "binderFits" "binderFits2" "table" "definitions" "context" "children" "binders" "left" "right"
@@ -356,7 +356,7 @@ theorem argument_body_returns (handle cache : NamedSpaces.Handle) (entries : Lis
           (by simp [withRight, withLeft, leftOK, safe.2.1, applySubst, Subst.lookup])
           (by simp [withRight, rightOK, safe.2.2, applySubst, Subst.lookup]) rfl rfl rfl rfl rfl rfl rfl
       · refine ⟨tested, max (sizeOf result.left) (sizeOf result.right), ?_, readyTested, baseFrame⟩
-        simp only [Option.bind_some, if_neg safe]
+        simp only [Option.bind_some, ite_eq_right safe]
         apply finish
         apply failed_guard_captured_returns withRight tested sameSort leftOK rightOK (tableValue handle) definitions (Data.context context) children (Data.context binders)
           (Data.preterm result.left) (Data.preterm result.right) "equal" "binderFits" "binderFits2" "table" "definitions" "context" "children" "binders" "left" "right"

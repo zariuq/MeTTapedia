@@ -375,7 +375,7 @@ theorem symbolImage_symbol (substitution : TypeCorrectTermSubstitution)
       (.const (symbol constant)) := by
     apply TranslatesCompositionally.constant
     · unfold equalityOperand?
-      rw [if_neg]
+      rw [ite_eq_right]
       intro same
       exact symbol_not_equality constant ((Const.same_eq_true_iff _ _).mp same)
   exact eq_of_heq (selected.unique direct).2
@@ -518,7 +518,7 @@ theorem modelMeaning_symbol
     modelMeaning rules (symbol constant) = imageValue rules ⟨source, constant⟩ := by
   have image : ∃ original, packedSymbol original = ⟨type source, symbol constant⟩ :=
     ⟨⟨source, constant⟩, rfl⟩
-  rw [modelMeaning, dif_pos image]
+  rw [modelMeaning, dite_eq_left image]
   have selected : Classical.choose image = ⟨source, constant⟩ :=
     packedSymbol_injective (Classical.choose_spec image)
   have values : HEq (imageValue rules (Classical.choose image))

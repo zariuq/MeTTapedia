@@ -78,7 +78,7 @@ theorem mapPrecompElements_essSurj
   let lifted : (equivalence.functor ⋙ family).Elements :=
     (equivalence.functor ⋙ family).elementsMk (equivalence.inverse.obj receipt.obj)
       (family.map (equivalence.counitIso.inv.app receipt.obj) receipt.val)
-  refine ⟨lifted, ⟨CategoryOfElements.isoMk
+  refine ⟨lifted, ⟨Functor.Elements.isoMk
     (equivalence.counitIso.app receipt.obj)
     ?_⟩⟩
   change family.map (equivalence.counitIso.hom.app receipt.obj)

@@ -57,13 +57,13 @@ def started (name : String) (window : Nat) := run collectionEncoding fixture (op
 
 inductive Boundary where
   | pending (world : World) (next : Nat)
-  | excess (allowed : List Nat) (given : Nat)
+  | excess (allowed : List Nat) («given» : Nat)
   | other
   deriving DecidableEq
 
 def boundary : Option (Trace.Enumeration.Stop World (Stop World Fault)) → Boundary
   | some (.pending world next) => .pending world next
-  | some (.branch (.overapplication _ allowed given)) => .excess allowed given
+  | some (.branch (.overapplication _ allowed «given»)) => .excess allowed «given»
   | _ => .other
 
 theorem the_free_tail_is_selected_before_lengths :

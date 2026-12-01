@@ -79,7 +79,7 @@ theorem canaryImage_pSymbol :
         (@retypeSymbol HOL.propTy (@Symbol.variable pVar HOL.propTy Ty.toHOL_bool)) =
       .const EMCanaryConst.p := by
   unfold canaryImage
-  rw [dif_pos ⟨rfl, rfl⟩]
+  rw [dite_eq_left ⟨rfl, rfl⟩]
 
 /-- The excluded-middle instance for the symbol of `p` is not derivable from
 no hypotheses. -/

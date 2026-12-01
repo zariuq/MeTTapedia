@@ -468,7 +468,7 @@ theorem lowerRule?_binaryRule :
 theorem lowerDefinition?_binaryDefinition :
     lowerDefinition? binaryDefinition = some binaryTypedProgram := by
   unfold lowerDefinition?
-  rw [dif_pos binaryDefinition_valid]
+  rw [dite_eq_left binaryDefinition_valid]
   simp [lowerValidatedDefinition?, binaryDefinition,
     CalculusLanguageDef.extend,
     lowerAdmittedRule?, binaryRule, binaryTypedProgram, physicalName?,

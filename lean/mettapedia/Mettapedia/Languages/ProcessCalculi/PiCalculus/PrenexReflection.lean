@@ -70,7 +70,7 @@ theorem canonicalOf_input {channel body : Pattern}
     canonicalOf piRepBlock (.apply "PiInp" [channel, .lambda none body]) = .apply "PiInp" [channel, .lambda none body] := by
   rw [canonicalOf_atom (decompose_input channel none body), recanon_apply]
   simp only [List.map_cons, List.map_nil, partOf]
-  rw [if_neg (by decide), if_neg (by decide)]
+  rw [ite_eq_right (by decide), ite_eq_right (by decide)]
   rw [canonicalOf_atom (decompose_lambda none body), recanon_lambda, canonical]
   rcases channelName with ⟨index, rfl⟩ | ⟨name', rfl⟩
   · rw [canonicalOf_atom (decompose_bvar index), recanon_bvar]
@@ -123,7 +123,7 @@ theorem canonP_guard {free : FreeTypeContext} {bound : List TypeExpr} {guard : P
     show Mettapedia.GSLT.LanguageDef.RestrictionBlocks.normal piRepBlock (Prenex.atom _) = _
     rw [normal_atom fresh_pi restrictFresh_pi (decompose_server _), recanon_apply]
     simp only [List.map_cons, List.map_nil, partOf]
-    rw [if_neg (by decide), if_neg (by decide), canonicalInput]
+    rw [ite_eq_right (by decide), ite_eq_right (by decide), canonicalInput]
     rfl
   · obtain ⟨channelTyped, datumTyped⟩ := output_parts typed
     have objects : isObjectPattern channel = true ∧ isObjectPattern datum = true := by
@@ -157,13 +157,13 @@ theorem isGuard_recanon {guard : Pattern} (isGuardHere : isGuard guard = true) :
     ⟨channel, datum, rfl⟩
   · rw [recanon_apply]
     simp only [List.map_cons, List.map_nil, partOf]
-    rw [if_neg (by decide), if_neg (by decide), canonicalOf_atom (decompose_lambda binder body), recanon_lambda]
+    rw [ite_eq_right (by decide), ite_eq_right (by decide), canonicalOf_atom (decompose_lambda binder body), recanon_lambda]
     rfl
   · rw [recanon_apply]
     simp only [List.map_cons, List.map_nil, partOf]
-    rw [if_neg (by decide), if_neg (by decide), canonicalOf_atom (decompose_input channel binder body), recanon_apply]
+    rw [ite_eq_right (by decide), ite_eq_right (by decide), canonicalOf_atom (decompose_input channel binder body), recanon_apply]
     simp only [List.map_cons, List.map_nil, partOf]
-    rw [if_neg (by decide), if_neg (by decide), canonicalOf_atom (decompose_lambda binder body), recanon_lambda]
+    rw [ite_eq_right (by decide), ite_eq_right (by decide), canonicalOf_atom (decompose_lambda binder body), recanon_lambda]
     rfl
   · rw [recanon_apply]
     rfl

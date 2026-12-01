@@ -36,7 +36,7 @@ def commit {Γ : Ctx sig} {n : Nat} (registry : Fin n → Slot Γ) (owner : Fin 
 theorem lower_binary_receiver {Γ : Ctx sig} (persistent : Bool) (channel : Name Γ)
     (body : Proc (.nm :: .nm :: Γ)) :
     lower (binaryReceiver persistent channel body) = receiver persistent channel (PublicRoles.decoderBody body) := by
-  cases persistent <;> simp only [binaryReceiver, receiver, Bool.false_eq_true, if_false, if_true,
+  cases persistent <;> simp only [binaryReceiver, receiver, Bool.false_eq_true, ite_false, ite_true,
     lower_rep, lower_inp2, receivePair, PublicRoles.decoderBody]
 
 theorem updated_heads {Γ : Ctx sig} (persistent : Bool) (frame : List (Proc Γ))
@@ -198,13 +198,13 @@ theorem residual_arrangement {Γ : Ctx sig} {n : Nat} (registry : Fin n → Slot
         (committedTail registry owner persistent frame input)) := by
   cases persistent with
   | false =>
-      simp only [Bool.false_eq_true, if_false, rest, committedTail, updatedFrame]
+      simp only [Bool.false_eq_true, ite_false, rest, committedTail, updatedFrame]
       rw [remaining_idle]
       exact .refl _
   | true =>
-      simp only [if_true]
+      simp only [ite_true]
       rw [retained_receiver frame input channel body original]
-      simp only [rest, committedTail, updatedFrame, if_true, parallel, lower_par, rename_par]
+      simp only [rest, committedTail, updatedFrame, ite_true, parallel, lower_par, rename_par]
       rw [remaining_idle]
       exact (exchange _ _ _).trans (.par (.refl _) (exchange _ _ _))
 
@@ -277,7 +277,7 @@ theorem supplied_public_update {Γ : Ctx sig} {n : Nat} (registry : Fin n → Sl
     cases persistent with
     | false => exact restSupport
     | true =>
-        simp only [if_true]
+        simp only [ite_true]
         rw [retained_receiver frame input channel body original]
         simp only [par, countVar, countVarArgs, weakenVar, Nat.add_zero]
         rw [ambient_has_no_private, restSupport]

@@ -107,7 +107,7 @@ theorem genericObligations_empty {plan : Plan} (checked : checkGeneric plan = tr
     rw [readout.2 equation member]
     simp only [Bool.not_true, Bool.false_eq_true, not_false_eq_true]
   simp only [genericObligations, checkGeneric_no_dynamic checked, List.isEmpty_nil,
-    readout.1, if_true,
+    readout.1, ite_true,
     rulesEmpty, equationsEmpty, List.map_nil, List.nil_append]
 
 def checkTotality (plan : Plan) : Bool :=
@@ -153,12 +153,12 @@ theorem compile_complete_iff (snapshot : Snapshot) (permissions : Permissions) :
     by_cases total : checkTotality (GeneralExecutionAdmission.compile snapshot permissions) = true
     · exact total
     · have impossible : totalityObligations (GeneralExecutionAdmission.compile snapshot permissions) = [] := parts.2
-      rw [totalityObligations, if_neg total] at impossible
+      rw [totalityObligations, ite_eq_right total] at impossible
       cases impossible
   · rintro ⟨base, total⟩
     have baseEmpty := List.isEmpty_iff.mp base
     apply List.isEmpty_iff.mpr
-    simp only [compile, baseEmpty, totalityObligations, total, if_true, List.map_nil, List.nil_append]
+    simp only [compile, baseEmpty, totalityObligations, total, ite_true, List.map_nil, List.nil_append]
 
 theorem compile_foundation_checked {snapshot : Snapshot} {permissions : Permissions}
     (checked : (compile snapshot permissions).complete = true) :
@@ -173,7 +173,7 @@ theorem compile_totality_checked {snapshot : Snapshot} {permissions : Permission
 theorem unsupported_obligation {snapshot : Snapshot} {permissions : Permissions}
     (unsupported : checkTotality (GeneralExecutionAdmission.compile snapshot permissions) = false) :
     Obligation.unsupportedTotalProfile ∈ (compile snapshot permissions).obligations := by
-  simp only [compile, totalityObligations, unsupported, Bool.false_eq_true, if_false]
+  simp only [compile, totalityObligations, unsupported, Bool.false_eq_true, ite_false]
   exact List.mem_append_right _ List.mem_cons_self
 
 theorem unsupported_not_complete {snapshot : Snapshot} {permissions : Permissions}

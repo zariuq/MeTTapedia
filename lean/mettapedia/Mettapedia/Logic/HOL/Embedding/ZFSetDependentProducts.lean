@@ -231,7 +231,7 @@ noncomputable def extendFunction {a : ZFSet.{u}} {b : ZFSet.{u} → ZFSet.{u}}
 theorem extendFunction_at {a : ZFSet.{u}} {b : ZFSet.{u} → ZFSet.{u}}
     (f : (x : Elements a) → Elements (b x.1)) (x : Elements a) :
     extendFunction f x.1 = (f x).1 := by
-  simp only [extendFunction, dif_pos x.2]
+  simp only [extendFunction, dite_eq_left x.2]
 
 noncomputable def encodeFunction {a : ZFSet.{u}} {b : ZFSet.{u} → ZFSet.{u}}
     (f : (x : Elements a) → Elements (b x.1)) : Elements (piSet a b) :=

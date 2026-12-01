@@ -211,7 +211,7 @@ theorem node_exact (ops : Ops Atom TypeScopeMatcher.State Atom)
       cases direct with
       | false => exact ordinary_exact ops reads head values
       | true =>
-          simp only [typesRead, run, completedStore, if_true]
+          simp only [typesRead, run, completedStore, ite_true]
           split
           · exact ordinary_exact ops reads head values
           · cases policy : ops.annotationPolicy with

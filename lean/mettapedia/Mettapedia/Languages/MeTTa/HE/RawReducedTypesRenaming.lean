@@ -46,7 +46,7 @@ theorem matching_renamed (object : UndefinedObject) {p : Equiv.Perm String}
   intro token value
   by_cases internal : token = object.token
   · simp [matching,internal,renameReply,renameWord]
-  · simpa only [matching,if_neg internal] using profiles.hooked token value
+  · simpa only [matching,ite_eq_right internal] using profiles.hooked token value
 
 theorem query_transports (object : UndefinedObject) {p : Equiv.Perm String}
     {first second : Profile} (profiles : ProfileRenaming p first second)

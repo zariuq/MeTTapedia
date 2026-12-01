@@ -93,7 +93,7 @@ theorem bubbleLaws : BubbleLaws (fun x y : {x : ZFSet.{u} // M x} => x.1 ∈ y.1
       if h : ∃ hz : M z, z ∈ a.1 then (Classical.choose (hR ⟨z, h.1⟩ h.2)).1 else ∅
     have hg : ∀ (x : {x // M x}) (hx : x.1 ∈ a.1), g x.1 = (Classical.choose (hR x hx)).1 := by
       intro x hx
-      simp only [g, dif_pos (⟨x.2, hx⟩ : ∃ hz : M x.1, x.1 ∈ a.1)]
+      simp only [g, dite_eq_left (⟨x.2, hx⟩ : ∃ hz : M x.1, x.1 ∈ a.1)]
     have gM : ∀ z ∈ a.1, M (g z) := fun z hz => by
       rw [hg ⟨z, hM.transitive a.2 hz⟩ hz]
       exact (Classical.choose (hR ⟨z, hM.transitive a.2 hz⟩ hz)).2

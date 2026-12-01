@@ -108,7 +108,7 @@ theorem scopedStep_fvar_partialSpine_typeAction {Evidence : Type}
       index (.scopedStep step) := by
   intro initial final event before selected
   by_cases wellScoped : step.isWellScopedAt ambient.length = true
-  · simp only [premiseResults, wellScoped, if_true] at selected
+  · simp only [premiseResults, wellScoped, ite_true] at selected
     rw [target] at selected
     exact stepResults_fvar_partialSpine_preserves_types_of_selected
       language free rule spec ambient dependencies step.binders index

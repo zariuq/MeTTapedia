@@ -101,15 +101,15 @@ theorem risk_eq_zero_iff (distribution : Distribution Situation) (disposition ex
   · intro zero situation positive
     by_contra different
     have := zero situation (mem_univ _)
-    rw [if_pos different] at this
+    rw [ite_eq_left different] at this
     exact positive.ne' this
   · intro agree situation _
     by_cases positive : 0 < distribution.1 situation
-    · rw [if_neg (not_not.mpr (agree situation positive))]
+    · rw [ite_eq_right (not_not.mpr (agree situation positive))]
     · by_cases different : disposition situation ≠ exemplar situation
-      · rw [if_pos different]
+      · rw [ite_eq_left different]
         exact le_antisymm (not_lt.mp positive) (distribution.2.1 situation)
-      · rw [if_neg different]
+      · rw [ite_eq_right different]
 
 /-! ## The overfit honest agent -/
 

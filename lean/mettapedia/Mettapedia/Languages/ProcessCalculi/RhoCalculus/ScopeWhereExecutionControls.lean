@@ -119,11 +119,11 @@ theorem query_run {Evidence : Type} (guard : Name [] → Bool) (sample branch : 
       (List.flatMap Pattern.freeFvarNames [Pattern.fvar "q"]).eraseDups = ["q"] := by cbv
   unfold queryResults
   rw [noOccurrence, argumentNames]
-  simp only [Bool.false_eq_true, if_false, focused_payload_projection]
+  simp only [Bool.false_eq_true, ite_false, focused_payload_projection]
   rw [bound_query_exact guard branch language (bindings := [("q", payload sample)])
     (slotName := "q") (payload := payload sample) (by rfl)]
   by_cases admitted : enabled guard branch (payload sample) = true
-  · simp only [admitted, if_true, List.zipIdx_cons, List.zipIdx_nil,
+  · simp only [admitted, ite_true, List.zipIdx_cons, List.zipIdx_nil,
       List.filterMap_cons, List.filterMap_nil]
     rw [echo_retains_capture _ _ _ (captured_payload sample branch) (projected_payload sample)]
     rfl
@@ -140,7 +140,7 @@ theorem ordered_guard_run (guard : Name [] → Bool) (oracle : StepOracle RuleHi
     [.fvar "q"] (capture sample branch)).flatMap _ = _
   rw [query_run]
   by_cases admitted : enabled guard branch (payload sample) = true
-  · simp only [admitted, if_true, List.flatMap_cons, List.flatMap_nil, runPremises,
+  · simp only [admitted, ite_true, List.flatMap_cons, List.flatMap_nil, runPremises,
       List.map_cons, List.map_nil, List.append_nil]
   · have declined : enabled guard branch (payload sample) = false := Bool.eq_false_iff.mpr admitted
     simp [declined]
@@ -165,10 +165,10 @@ theorem guarded_firings_exact (guard : Name [] → Bool) (oracle : StepOracle Ru
   unfold applyRuleWithOracle
   change (if admittedFor (guardedComm branch) bindingSpec then _ else []) = _
   rw [admitted]
-  simp only [if_true, matching, List.flatMap_cons, List.flatMap_nil, List.append_nil]
+  simp only [ite_true, matching, List.flatMap_cons, List.flatMap_nil, List.append_nil]
   rw [ordered_guard_run]
   by_cases permitted : enabled guard branch (payload sample) = true
-  · simp only [permitted, if_true, List.filterMap_cons, List.filterMap_nil, finished_firing]
+  · simp only [permitted, ite_true, List.filterMap_cons, List.filterMap_nil, finished_firing]
   · have declined : enabled guard branch (payload sample) = false := Bool.eq_false_iff.mpr permitted
     simp [declined]
 

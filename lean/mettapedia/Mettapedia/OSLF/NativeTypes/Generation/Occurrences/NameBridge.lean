@@ -29,7 +29,7 @@ private theorem indexed_siblings_after {α : Type} (values : List α) (first exc
   | nil => rfl
   | cons value values ih =>
       have different : first ≠ excluded := by omega
-      simp only [List.zipIdx_cons, List.flatMap_cons, different, if_false]
+      simp only [List.zipIdx_cons, List.flatMap_cons, different, ite_false]
       rw [ih (first + 1) (by omega)]
 
 private theorem indexed_siblings {α : Type} (before : List α) (focus : α) (after : List α)
@@ -40,12 +40,12 @@ private theorem indexed_siblings {α : Type} (before : List α) (focus : α) (af
   induction before generalizing first with
   | nil =>
       simp only [List.nil_append, List.length_nil, Nat.add_zero, List.zipIdx_cons,
-        List.flatMap_cons, if_true]
+        List.flatMap_cons, ite_true]
       exact indexed_siblings_after after (first + 1) first (by omega) names
   | cons value before ih =>
       have different : first ≠ first + (before.length + 1) := by omega
       simp only [List.cons_append, List.length_cons, List.zipIdx_cons, List.flatMap_cons,
-        different, if_false]
+        different, ite_false]
       simp only [show first + (before.length + 1) = (first + 1) + before.length from by omega,
         ih (first + 1), List.append_assoc]
 

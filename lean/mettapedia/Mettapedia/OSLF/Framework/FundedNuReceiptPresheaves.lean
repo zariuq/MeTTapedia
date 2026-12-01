@@ -78,10 +78,10 @@ theorem finite_class_origin_unique (budget : Nat) (length : Fin budget) (state :
   | none => simp [classify] at classified
   | some actualLength =>
       by_cases visible : actualLength < budget
-      · rw [classify, dif_pos visible] at classified
+      · rw [classify, dite_eq_left visible] at classified
         have same := congrArg Fin.val (Option.some.inj classified)
         exact congrArg some same
-      · simp only [classify, dif_neg visible] at classified
+      · simp only [classify, dite_eq_right visible] at classified
         cases classified
 
 /-- A section would choose the same origin after every loss of information.

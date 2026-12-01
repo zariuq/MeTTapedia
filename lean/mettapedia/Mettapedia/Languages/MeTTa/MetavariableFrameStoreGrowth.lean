@@ -340,9 +340,9 @@ theorem release?_eq_some {s after : Store} {identity : BitVec 64}
       obtain ⟨_, _, segment, rfl⟩ := cell?_eq_some found
       split_ifs at released with live last
       · refine ⟨token, rfl, segment, live, ?_⟩
-        rw [← Option.some.inj released, Store.dropped, live.1, if_pos last]
+        rw [← Option.some.inj released, Store.dropped, live.1, ite_eq_left last]
       · refine ⟨token, rfl, segment, live, ?_⟩
-        rw [← Option.some.inj released, Store.dropped, live.1, if_neg last]
+        rw [← Option.some.inj released, Store.dropped, live.1, ite_eq_right last]
 
 theorem release?_frame {s after : Store} {identity : BitVec 64}
     (released : s.release? identity = some after) :
@@ -1126,11 +1126,11 @@ private theorem cycle_step {s : Store} {handle n : Nat} (shape : CycleShape s ha
       unfold Store.pick?
       rw [cache, shape.shared]
       dsimp only
-      rw [if_pos room]
+      rw [ite_eq_left room]
       by_cases allocated : segmentOf s.next ∈ s.segments
-      · rw [if_pos allocated]
+      · rw [ite_eq_left allocated]
         exact ⟨_, rfl, rfl, rfl, allocated, rfl⟩
-      · rw [if_neg allocated, if_pos rfl]
+      · rw [ite_eq_right allocated, ite_eq_left rfl]
         exact ⟨_, rfl, rfl, rfl, List.mem_cons_self .., rfl⟩
     · unfold Store.pick?
       rw [cache]
@@ -1145,7 +1145,7 @@ private theorem cycle_step {s : Store} {handle n : Nat} (shape : CycleShape s ha
     simp [Store.mint, cells, shape.cell]
   have found : (b.mint handle).1.cell? handle = some ⟨n + 1, 1⟩ := by
     unfold Store.cell?
-    rw [if_pos ⟨shape.positive, shape.inside, segment⟩, afterCell]
+    rw [ite_eq_left ⟨shape.positive, shape.inside, segment⟩, afterCell]
   have release : (b.mint handle).1.release? (encode ⟨handle, n + 1⟩) =
       some (((b.mint handle).1.dropped ⟨handle, n + 1⟩).idle handle (n + 1)) := by
     unfold Store.release?
@@ -1164,10 +1164,10 @@ private theorem cycle_step {s : Store} {handle n : Nat} (shape : CycleShape s ha
   rw [cycled]
   unfold Store.idle
   by_cases spent : n + 1 = generationMax handle
-  · rw [if_pos spent, if_pos spent]
+  · rw [ite_eq_left spent, ite_eq_left spent]
     refine ⟨?_, ?_, ?_, ?_⟩ <;>
       simp [Store.dropped, Store.mint, cells, shape.cell, shared, segment, cache]
-  · rw [if_neg spent, if_neg spent, if_pos roomy]
+  · rw [ite_eq_right spent, ite_eq_right spent, ite_eq_left roomy]
     refine ⟨?_, ?_, ?_, ?_⟩ <;>
       simp [Store.dropped, Store.mint, cells, shape.cell, shared, segment, cache]
 
@@ -1183,7 +1183,7 @@ private theorem cycle_iterate {s : Store} {handle : Nat} (start : CycleShape s h
     obtain ⟨shape, _⟩ := ih (Nat.lt_of_succ_lt bound)
     obtain ⟨_, cell, shared, segment, cache⟩ := cycle_step shape
     have notSpent : n + 1 ≠ generationMax handle := Nat.ne_of_lt bound
-    rw [if_neg notSpent] at cache
+    rw [ite_eq_right notSpent] at cache
     have next : CycleShape (Store.cycle^[n + 1] s) handle (n + 1) := by
       rw [Function.iterate_succ_apply']
       exact ⟨cell, bound, shape.positive, shape.inside, shared,

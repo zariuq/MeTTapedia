@@ -96,7 +96,7 @@ theorem record_allocation_correspondence {source : SourceAllocatorStats}
   · cases reusesDeleted
     · exact related.slotDeleted
     · simpa only [sourceRecordAllocation, targetRecordAllocation, related.slotDeleted,
-        encode_one, Bool.true_eq, if_true] using
+        encode_one, Bool.true_eq, ite_true] using
         (subtract_correspondence source.slotDeleted 1).symm
 
 def sourceRehash (stats : SourceAllocatorStats) (capacity : Word) : SourceAllocatorStats :=

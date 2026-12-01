@@ -129,15 +129,15 @@ theorem askSetCertified_decides {formula : Formula 0} {term : Pattern} (holds : 
     (askSetCertified (L := L) formula term).isUncertified = false := by
   have hereditaryTerm : hereditary membership hfRule.category term = true := (hereditary_iff _).mpr holds
   unfold askSetCertified
-  rw [dif_pos hereditaryTerm]
+  rw [dite_eq_left hereditaryTerm]
   by_cases fixed : formula.pastFixed = true
-  · rw [dif_pos fixed]
+  · rw [dite_eq_left fixed]
     exact isUncertified_elim _ _ (fun _ => rfl) (fun _ => rfl) _
-  · rw [dif_neg fixed]
+  · rw [dite_eq_right fixed]
     by_cases past : formula.pastPlain = true
-    · rw [dif_pos past]
+    · rw [dite_eq_left past]
       exact isUncertified_elim _ _ (fun _ => rfl) (fun _ => rfl) _
-    · rw [dif_neg past, dif_pos ((fragment.resolve_left fixed).resolve_left past)]
+    · rw [dite_eq_right past, dite_eq_left ((fragment.resolve_left fixed).resolve_left past)]
       exact isUncertified_elim _ _ (fun _ => rfl) (fun _ => rfl) _
 
 /-- **Exact**: the certificate proves the proposition exactly where the hereditary reading holds. -/
@@ -147,18 +147,18 @@ theorem askSetCertified_proved_iff {formula : Formula 0} {term : Pattern} (holds
     (askSetCertified (L := L) formula term).isProved = true ↔ HFNative.sat Env.closed formula ⟨term, holds⟩ := by
   have hereditaryTerm : hereditary membership hfRule.category term = true := (hereditary_iff _).mpr holds
   unfold askSetCertified
-  rw [dif_pos hereditaryTerm]
+  rw [dite_eq_left hereditaryTerm]
   by_cases fixed : formula.pastFixed = true
-  · rw [dif_pos fixed, isProved_elim _ _ (fun _ => rfl) (fun _ => rfl), compilePastFixedVerdict_isLeft,
+  · rw [dite_eq_left fixed, isProved_elim _ _ (fun _ => rfl) (fun _ => rfl), compilePastFixedVerdict_isLeft,
       compilePastFixedSentence_isLeft_iff, sat_iff_hfSets formula free]
     rfl
-  rw [dif_neg fixed]
+  rw [dite_eq_right fixed]
   by_cases past : formula.pastPlain = true
-  · rw [dif_pos past, isProved_elim _ _ (fun _ => rfl) (fun _ => rfl), compilePastVerdict_isLeft,
+  · rw [dite_eq_left past, isProved_elim _ _ (fun _ => rfl) (fun _ => rfl), compilePastVerdict_isLeft,
       compilePastSentence_isLeft_iff, sat_iff_hfSets formula free]
     rfl
   · have regional := (fragment.resolve_left fixed).resolve_left past
-    rw [dif_neg past, dif_pos regional, isProved_elim _ _ (fun _ => rfl) (fun _ => rfl), compileVerdict_isLeft,
+    rw [dite_eq_right past, dite_eq_left regional, isProved_elim _ _ (fun _ => rfl) (fun _ => rfl), compileVerdict_isLeft,
       compileSentence_isLeft_iff, hereditary_iff_membership (Formula.forward_of_regional formula
         (Formula.regional_of_regionalWith _ regional)) holds]
 

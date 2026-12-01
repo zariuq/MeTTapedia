@@ -154,7 +154,7 @@ theorem substitute_input_of_disjoint (x w : Name) (P : Process) (y z : Name)
     (Process.input x w P).substitute y z =
       .input (replaceName y z x) w (P.substitute y z) := by
   rw [substitute]
-  simp only [if_neg hwy, if_neg (fun (capture : w = z ∧ y ∈ P.freeNames) => hwz capture.1),
+  simp only [ite_eq_right hwy, ite_eq_right (fun (capture : w = z ∧ y ∈ P.freeNames) => hwz capture.1),
     replaceName]
 
 /-- Restriction also needs no freshening when its binder is disjoint. -/
@@ -162,7 +162,7 @@ theorem substitute_nu_of_disjoint (w : Name) (P : Process) (y z : Name)
     (hwy : w ≠ y) (hwz : w ≠ z) :
     (Process.nu w P).substitute y z = .nu w (P.substitute y z) := by
   rw [substitute]
-  simp only [if_neg hwy, if_neg (fun (capture : w = z ∧ y ∈ P.freeNames) => hwz capture.1)]
+  simp only [ite_eq_right hwy, ite_eq_right (fun (capture : w = z ∧ y ∈ P.freeNames) => hwz capture.1)]
 
 /-- The input-guarded replication has the same binder substitution law. -/
 theorem substitute_replicate_of_disjoint (x w : Name) (P : Process) (y z : Name)
@@ -170,7 +170,7 @@ theorem substitute_replicate_of_disjoint (x w : Name) (P : Process) (y z : Name)
     (Process.replicate x w P).substitute y z =
       .replicate (replaceName y z x) w (P.substitute y z) := by
   rw [substitute]
-  simp only [if_neg hwy, if_neg (fun (capture : w = z ∧ y ∈ P.freeNames) => hwz capture.1),
+  simp only [ite_eq_right hwy, ite_eq_right (fun (capture : w = z ∧ y ∈ P.freeNames) => hwz capture.1),
     replaceName]
 
 theorem image_replace_of_absent (names : Finset Name) (y z : Name) (absent : y ∉ names) :
@@ -179,7 +179,7 @@ theorem image_replace_of_absent (names : Finset Name) (y z : Name) (absent : y �
     names.image (replaceName y z) = names.image id := by
       apply Finset.image_congr
       intro name member
-      exact if_neg (fun (same : name = y) => absent (same ▸ member))
+      exact ite_eq_right (fun (same : name = y) => absent (same ▸ member))
     _ = names := Finset.image_id
 
 theorem image_replace_erase (names : Finset Name) (y z w : Name)
@@ -191,14 +191,14 @@ theorem image_replace_erase (names : Finset Name) (y z w : Name)
   · rintro ⟨origin, ⟨member, different⟩, rfl⟩
     refine ⟨⟨origin, member, rfl⟩, ?_⟩
     by_cases hy : origin = y
-    · simp only [replaceName, if_pos hy]
+    · simp only [replaceName, ite_eq_left hy]
       exact hwz.symm
-    · simpa only [replaceName, if_neg hy] using different
+    · simpa only [replaceName, ite_eq_right hy] using different
   · rintro ⟨⟨origin, member, rfl⟩, different⟩
     refine ⟨origin, ⟨member, ?_⟩, rfl⟩
     intro same
     subst origin
-    exact different (by simp only [replaceName, if_neg hwy])
+    exact different (by simp only [replaceName, ite_eq_right hwy])
 
 theorem image_replace_erase_source (names : Finset Name) (y z : Name) :
     (names \ {y}).image (replaceName y z) = names \ {y} := by
@@ -206,11 +206,11 @@ theorem image_replace_erase_source (names : Finset Name) (y z : Name) :
   simp only [Finset.mem_image, Finset.mem_sdiff, Finset.mem_singleton]
   constructor
   · rintro ⟨origin, ⟨member, different⟩, same⟩
-    simp only [replaceName, if_neg different] at same
+    simp only [replaceName, ite_eq_right different] at same
     subst name
     exact ⟨member, different⟩
   · rintro ⟨member, different⟩
-    exact ⟨name, ⟨member, different⟩, by simp only [replaceName, if_neg different]⟩
+    exact ⟨name, ⟨member, different⟩, by simp only [replaceName, ite_eq_right different]⟩
 
 theorem image_replace_erase_target (names : Finset Name) (y z : Name)
     (fresh : z ∉ names) :
@@ -220,10 +220,10 @@ theorem image_replace_erase_target (names : Finset Name) (y z : Name)
   constructor
   · rintro ⟨⟨origin, member, rfl⟩, different⟩
     by_cases hy : origin = y
-    · exact False.elim (different (by simp only [replaceName, if_pos hy]))
-    · simpa only [replaceName, if_neg hy] using (And.intro member hy)
+    · exact False.elim (different (by simp only [replaceName, ite_eq_left hy]))
+    · simpa only [replaceName, ite_eq_right hy] using (And.intro member hy)
   · rintro ⟨member, different⟩
-    refine ⟨⟨name, member, by simp only [replaceName, if_neg different]⟩, ?_⟩
+    refine ⟨⟨name, member, by simp only [replaceName, ite_eq_right different]⟩, ?_⟩
     intro same
     exact fresh (same ▸ member)
 
@@ -241,7 +241,7 @@ theorem renameFree_freeNames (P : Process) (y z : Name) (fresh : z ∉ P.boundNa
       · subst w
         simp only [renameFree, ite_true, Process.freeNames, Finset.image_insert,
           image_replace_erase_source, replaceName]
-      · simp only [renameFree, if_neg hwy, Process.freeNames, ih fresh.2,
+      · simp only [renameFree, ite_eq_right hwy, Process.freeNames, ih fresh.2,
           Finset.image_insert]
         rw [image_replace_erase _ y z w hwy hwz]
         rfl
@@ -254,7 +254,7 @@ theorem renameFree_freeNames (P : Process) (y z : Name) (fresh : z ∉ P.boundNa
       by_cases hwy : w = y
       · subst w
         simp only [renameFree, ite_true, Process.freeNames, image_replace_erase_source]
-      · simp only [renameFree, if_neg hwy, Process.freeNames, ih fresh.2]
+      · simp only [renameFree, ite_eq_right hwy, Process.freeNames, ih fresh.2]
         rw [image_replace_erase _ y z w hwy hwz]
 
 theorem freshFor_ne_source (P : Process) (y z : Name) : freshFor P y z ≠ y := by

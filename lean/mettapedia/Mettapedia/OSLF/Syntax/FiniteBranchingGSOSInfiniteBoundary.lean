@@ -62,14 +62,14 @@ def law : Law signature actions where
             (children false).2 action = ∅ then {stopped (X := Y)} else ∅) =
               Mettapedia.CategoryTheory.FinitePowerset.map (signature.rename mapping)
                 (if ∀ action, (children false).2 action = ∅ then {stopped (X := X)} else ∅)
-          rw [if_pos mapped, if_pos disabled, Mettapedia.CategoryTheory.FinitePowerset.map_singleton,
+          rw [ite_eq_left mapped, ite_eq_left disabled, Mettapedia.CategoryTheory.FinitePowerset.map_singleton,
             rename_stopped]
         · have mapped := fun held => disabled (emptiness.mp held)
           change (if ∀ action, behaviourMap signature actions mapping PUnit.unit ()
             (children false).2 action = ∅ then {stopped (X := Y)} else ∅) =
               Mettapedia.CategoryTheory.FinitePowerset.map (signature.rename mapping)
                 (if ∀ action, (children false).2 action = ∅ then {stopped (X := X)} else ∅)
-          rw [if_neg mapped, if_neg disabled, Mettapedia.CategoryTheory.FinitePowerset.map_empty]
+          rw [ite_eq_right mapped, ite_eq_right disabled, Mettapedia.CategoryTheory.FinitePowerset.map_empty]
 
 def disabled : Offered naturals := fun position =>
   (if position then 20 else 10, fun _ => ∅)
@@ -80,15 +80,15 @@ def enabled (fresh : Nat) : Offered naturals := fun position =>
 theorem disabled_readout :
     law.app naturals PUnit.unit () ⟨Operator.choose, disabled⟩ 0 = {stopped} := by
   change (if ∀ action : Nat, (∅ : Finset Nat) = ∅ then {stopped} else ∅) = _
-  rw [if_pos (fun _ => rfl)]
+  rw [ite_eq_left (fun _ => rfl)]
 
 theorem enabled_readout (fresh : Nat) :
     law.app naturals PUnit.unit () ⟨Operator.choose, enabled fresh⟩ 0 = ∅ := by
   change (if ∀ action, (enabled fresh false).2 action = ∅ then {stopped} else ∅) = ∅
-  apply if_neg
+  apply ite_eq_right
   intro none
   have impossible := none fresh
-  simp only [enabled, and_self, if_true] at impossible
+  simp only [enabled, and_self, ite_true] at impossible
   exact Finset.singleton_ne_empty _ impossible
 
 theorem not_uniform : ¬ UniformFiniteObservation law := by

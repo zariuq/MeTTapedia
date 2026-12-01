@@ -311,7 +311,7 @@ theorem mem_args_iff {k : κ} {i : Nat} {v : List (Tok κ)} {s : Tok κ} :
     · rintro (⟨C, rfl | hC⟩ | ⟨hi, t', rfl | ht', hk, hs⟩)
       · left; left; simp
       · right; exact .inl ⟨C, hC⟩
-      · left; right; rw [if_pos ⟨hk, hi⟩]; exact hs
+      · left; right; rw [ite_eq_left ⟨hk, hi⟩]; exact hs
       · right; exact .inr ⟨hi, t', ht', hk, hs⟩
 
 theorem mem_fns_iff {k : κ} {v : List (Tok κ)} {X Y : List (Tok κ)} :
@@ -851,7 +851,7 @@ theorem snd_pair (u v : List Tok) : snd (pair u v) = v := by
 
 theorem fst_pair (u v : List Tok) : Equiv (fst (pair u v)) u := by
   simp only [fst, pair, args_append, args_map_arg]
-  simp only [and_self, if_true, List.append_nil, List.flatMap_singleton']
+  simp only [and_self, ite_true, List.append_nil, List.flatMap_singleton']
   constructor
   · refine Le.append (Le.of_subset fun t ht => ?_) (Le.of_subset fun t ht => ?_)
     · exact ht
@@ -870,7 +870,7 @@ theorem fam_former (k : Kind) (a : List Tok) (f : List (List Tok × List Tok)) (
 theorem dom_former (k : Kind) (a : List Tok) (f : List (List Tok × List Tok)) :
     Equiv (dom k (former k a f)) a := by
   simp only [dom, former, args_cons_tag, args_append, args_map_arg_same, args_map_fn,
-    and_self, if_true]
+    and_self, ite_true]
   constructor
   · refine Le.append (Le.refl a) (Le.of_subset fun t ht => ?_)
     obtain ⟨_, -, ht⟩ := List.mem_flatMap.1 ht

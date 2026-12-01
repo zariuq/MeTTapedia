@@ -361,7 +361,7 @@ private theorem chosen_branch (value : Int) :
       aliasIfThenGoals value
     else Mettapedia.Languages.MeTTa.PLeaTTa.Goal.eq (.var "_q0") (.var "_q0") ::
       aliasIfThenGoals value) = aliasIfThenGoals value
-  rw [if_pos (by decide)]
+  rw [ite_eq_left (by decide)]
 
 private theorem unify_result_value (value : Int) :
     unifyB [] aliasIfExecutableQuery (.gnd (.int value)) =

@@ -1042,7 +1042,7 @@ theorem pmSum_perturb_single_edge (W A : Sym2 (V × C) → R) (c : V → C) {S :
     intro σ hσ
     obtain ⟨hinv, -, -⟩ := mem_pairingsOn.mp hσ
     by_cases h : σ p = q
-    · rw [if_pos h]
+    · rw [ite_eq_left h]
       have hmem : s(p, q) ∈ S.image (fun x => s(x, σ x)) :=
         Finset.mem_image.mpr ⟨p, hp, by rw [h]⟩
       rw [prod_add_of_support_le_one
@@ -1051,7 +1051,7 @@ theorem pmSum_perturb_single_edge (W A : Sym2 (V × C) → R) (c : V → C) {S :
           obtain ⟨x, -, rfl⟩ := Finset.mem_image.mp he
           exact hA x (σ x) hne),
         image_erase_of_eq hinv h]
-    · rw [if_neg h, add_zero]
+    · rw [ite_eq_right h, add_zero]
       refine prod_add_of_support_empty _ _ t (fun e he => ?_)
       obtain ⟨x, -, rfl⟩ := Finset.mem_image.mp he
       exact hA _ _ (fun hh => notMem_image_of_ne hinv h (hh ▸ he))
@@ -1148,15 +1148,15 @@ theorem prod_add_eq_sum_over_family (W A : Sym2 (V × C) → R) (c : V → C) (t
         by_cases hEmem : e ∈ E
         · exact absurd he (hsingle e hEmem hne)
         · exact hA e hEmem),
-      Finset.sum_eq_single e₀ (fun e heE hne => if_neg (hsingle e heE hne))
-        (fun h => absurd he₀E h), if_pos he₀σ]
+      Finset.sum_eq_single e₀ (fun e heE hne => ite_eq_right (hsingle e heE hne))
+        (fun h => absurd he₀E h), ite_eq_left he₀σ]
     ring
   · push Not at hex
     rw [prod_add_of_support_empty _ _ t (fun e he => by
         by_cases hEmem : e ∈ E
         · exact absurd he (hex e hEmem)
         · exact hA e hEmem),
-      Finset.sum_eq_zero (fun e heE => if_neg (hex e heE)), mul_zero, add_zero]
+      Finset.sum_eq_zero (fun e heE => ite_eq_right (hex e heE)), mul_zero, add_zero]
 
 /-- **Perturbing along any defect of matching number one.**  The matching sum changes
 by exactly its first-order term, gathered edge by edge over the defect family.
@@ -1188,8 +1188,8 @@ theorem pmSum_perturb_family (W A : Sym2 (V × C) → R) (c : V → C) (t : R)
     rw [Finset.sum_filter, Finset.mul_sum]
     refine Finset.sum_congr rfl (fun σ _ => ?_)
     by_cases h : e ∈ S.image (fun x => s(x, σ x))
-    · rw [if_pos h, if_pos h]
-    · rw [if_neg h, if_neg h, mul_zero]
+    · rw [ite_eq_left h, ite_eq_left h]
+    · rw [ite_eq_right h, ite_eq_right h, mul_zero]
   rw [pmSum,
     Finset.sum_congr rfl (fun σ hσ => prod_add_eq_sum_over_family W A c t hσ E hE hA),
     Finset.sum_add_distrib, ← pmSum, ← Finset.mul_sum, Finset.sum_comm,
@@ -1235,21 +1235,21 @@ theorem pmSum_perturb_two (W A : Sym2 (V × C) → R) (c : V → C)
     by_cases h1 : e₁ ∈ S.image (fun x => s(x, σ x))
   · rw [prod_add_of_support_le_two (fun e => W (Sym2.map (paint c) e))
         (fun e => A (Sym2.map (paint c) e)) t h0 h1 hne
-        (fun e _ hx hy => hA e hx hy), if_pos h0, if_pos h1, if_pos ⟨h0, h1⟩]
+        (fun e _ hx hy => hA e hx hy), ite_eq_left h0, ite_eq_left h1, ite_eq_left ⟨h0, h1⟩]
   · rw [prod_add_of_support_le_one (fun e => W (Sym2.map (paint c) e))
         (fun e => A (Sym2.map (paint c) e)) t h0
-        (fun e he hx => hA e hx (fun hy => h1 (hy ▸ he))), if_pos h0, if_neg h1,
-      if_neg (fun hc => h1 hc.2)]
+        (fun e he hx => hA e hx (fun hy => h1 (hy ▸ he))), ite_eq_left h0, ite_eq_right h1,
+      ite_eq_right (fun hc => h1 hc.2)]
     ring
   · rw [prod_add_of_support_le_one (fun e => W (Sym2.map (paint c) e))
         (fun e => A (Sym2.map (paint c) e)) t h1
-        (fun e he hx => hA e (fun hy => h0 (hy ▸ he)) hx), if_neg h0, if_pos h1,
-      if_neg (fun hc => h0 hc.1)]
+        (fun e he hx => hA e (fun hy => h0 (hy ▸ he)) hx), ite_eq_right h0, ite_eq_left h1,
+      ite_eq_right (fun hc => h0 hc.1)]
     ring
   · rw [prod_add_of_support_empty (fun e => W (Sym2.map (paint c) e))
         (fun e => A (Sym2.map (paint c) e)) t
         (fun e he => hA e (fun hy => h0 (hy ▸ he)) (fun hy => h1 (hy ▸ he))),
-      if_neg h0, if_neg h1, if_neg (fun hc => h0 hc.1)]
+      ite_eq_right h0, ite_eq_right h1, ite_eq_right (fun hc => h0 hc.1)]
     ring
 
 /-- **The second-order coefficient factors through the defect values.**  It is the
@@ -1281,8 +1281,8 @@ theorem second_order_factors (W A : Sym2 (V × C) → R) (c : V → C)
   rw [Finset.mul_sum]
   refine Finset.sum_congr rfl fun σ _ => ?_
   by_cases h : e₀ ∈ S.image (fun x => s(x, σ x)) ∧ e₁ ∈ S.image (fun x => s(x, σ x))
-  · rw [if_pos h, if_pos h]
-  · rw [if_neg h, if_neg h, mul_zero]
+  · rw [ite_eq_left h, ite_eq_left h]
+  · rw [ite_eq_right h, ite_eq_right h, mul_zero]
 
 section Absorb
 

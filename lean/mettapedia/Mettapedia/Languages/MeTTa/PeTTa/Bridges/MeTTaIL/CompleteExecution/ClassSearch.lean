@@ -196,7 +196,7 @@ theorem backward_events_returns (state : State) (table : List (String × TypeExp
         have equal : InferenceCettaWire.encodePattern receipt.target = InferenceCettaWire.encodePattern pattern :=
           congrArg InferenceCettaWire.encodePattern (beq_iff_eq.mp same)
         all_goals
-          rw [if_pos equal]
+          rw [ite_eq_left equal]
           metta_eval [path] with completeProof_checked in completeProof_agreement
             unfolding [encodeList, eventTerm, conversionTerm, equationReceiptTerm, List.map_cons, patternValue,
               Mettapedia.Languages.ProcessCalculi.MORK.applySubst,
@@ -210,7 +210,7 @@ theorem backward_events_returns (state : State) (table : List (String × TypeExp
         have different : InferenceCettaWire.encodePattern receipt.target ≠ InferenceCettaWire.encodePattern pattern :=
           fun equal => same (beq_iff_eq.mpr (InferenceCettaWire.encodePattern_injective equal))
         all_goals
-          rw [if_neg different]
+          rw [ite_eq_right different]
           metta_eval [later] with completeProof_checked in completeProof_agreement
             unfolding [Mettapedia.Languages.ProcessCalculi.MORK.applySubst,
               Mettapedia.Languages.ProcessCalculi.MORK.applySubst.applySubstList,

@@ -108,9 +108,9 @@ theorem actual_equation_entry {User : Type} (operations : Services User)
     simpa only [delegate, before, frontier, atCall, liftSource] using congrArg liftSource owned
   by_cases depth : frame.scopeDepth = parents.length + 1
   · simpa only [PettaOccurrenceOverlay.step, before, frontier, calls, List.length_cons,
-      if_pos depth, phase, atCall, List.isEmpty_cons, Bool.false_eq_true, if_false] using delegated
+      ite_eq_left depth, phase, atCall, List.isEmpty_cons, Bool.false_eq_true, ite_false] using delegated
   · simpa only [PettaOccurrenceOverlay.step, before, frontier, calls, List.length_cons,
-      if_neg depth] using delegated
+      ite_eq_right depth] using delegated
 
 /-- A finite producer prefix earns the operand used by each actual selected
 body. The complete host's pending work and collection parents are untouched

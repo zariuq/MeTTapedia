@@ -46,7 +46,7 @@ theorem sumBelow_eq [DecidableEq L] (hf : hasSingletonSupport f x) (a : L) :
       intro y _
       by_cases equal : y = x
       · simp [equal]
-      · rw [hf y equal, if_neg equal]
+      · rw [hf y equal, ite_eq_right equal]
     _ = _ := by simp
 end hasSingletonSupport
 end Lower

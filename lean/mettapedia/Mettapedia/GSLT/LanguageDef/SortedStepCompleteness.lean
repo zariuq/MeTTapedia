@@ -522,11 +522,11 @@ theorem ofList_eq_some_of_mem :
       simp only [List.map_cons, List.nodup_cons] at distinct
       rcases List.mem_cons.mp member with same | later
       · cases same
-        simp only [FreeTypeContext.ofList, if_true]
+        simp only [FreeTypeContext.ofList, ite_true]
       · have different : key ≠ name := by
           rintro rfl
           exact distinct.1 (List.mem_map.mpr ⟨(key, type), later, rfl⟩)
-        simp only [FreeTypeContext.ofList, different, if_false]
+        simp only [FreeTypeContext.ofList, different, ite_false]
         exact ofList_eq_some_of_mem distinct.2 later
 
 private theorem find_of_lookup {bindings : Bindings} {name : String} {value : Pattern}
@@ -1301,14 +1301,14 @@ theorem PremiseState.bindElement {names rests : List String} {bindings : Binding
     by_cases same : name = parameter
     · subst same
       exact ⟨element, by simp⟩
-    · rw [if_neg same]
+    · rw [ite_eq_right same]
       rcases List.mem_cons.mp member with rfl | old
       · exact absurd rfl same
       · exact state.named name old
   spliced name member := by
     simp only [List.mem_filter, bne_iff_ne, ne_eq] at member
     obtain ⟨kind, elements, found⟩ := state.spliced name member.1
-    exact ⟨kind, elements, by rw [find?_bindParameter, if_neg member.2]; exact found⟩
+    exact ⟨kind, elements, by rw [find?_bindParameter, ite_eq_right member.2]; exact found⟩
 
 private theorem forall₂_left {α β : Type} {relation : α → β → Prop} :
     ∀ {lefts : List α} {rights : List β}, List.Forall₂ relation lefts rights →
@@ -1956,7 +1956,7 @@ private theorem next_declared {relation : String} {arity : Nat} {argTypes : List
     relation = "next" ∧ arity = 2 ∧ argTypes = [elementSort, elementSort] := by
   unfold relationArgTypes? at declared
   by_cases hit : (nextSignature.name == relation && nextSignature.argTypes.length == arity) = true
-  · simp only [List.filter_cons, hit, if_true, List.filter_nil, Option.some.injEq] at declared
+  · simp only [List.filter_cons, hit, ite_true, List.filter_nil, Option.some.injEq] at declared
     simp only [nextSignature, Bool.and_eq_true, beq_iff_eq, List.length_cons, List.length_nil]
       at hit
     exact ⟨hit.1.symm, by omega, declared.symm⟩
@@ -1969,7 +1969,7 @@ theorem nextEnv_sorted :
   refine engineBasePremises_sorted ?_ (builtinRows_sorted_of_eq_undeclared (by decide +kernel))
   intro relation asked row argTypes declared member
   obtain ⟨rfl, _, rfl⟩ := next_declared declared
-  simp only [nextEnv, if_true, List.mem_singleton] at member
+  simp only [nextEnv, ite_true, List.mem_singleton] at member
   subst member
   exact .cons (checkOpenPatternWellSorted_sound (by decide +kernel))
     (.cons (checkOpenPatternWellSorted_sound (by decide +kernel)) .nil)

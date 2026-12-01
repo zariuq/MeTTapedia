@@ -83,13 +83,13 @@ theorem the_same_source_unit_is_used_at_two_fresh_scopes : checkProofScopedFO ma
   have secondUnit : connFOClauseAtScope 2 negativeUnit = [.neg (scopedPredicate (scopedVariable 2))] := rfl
   rw [replayFOClauseSource.eq_def (σ := signature.scoped)]
   dsimp only
-  rw [if_pos ⟨firstMember, by simp [firstUnit]⟩, first_actual_unifier]
+  rw [ite_eq_left ⟨firstMember, by simp [firstUnit]⟩, first_actual_unifier]
   dsimp only
   rw [firstUnit, List.erase_cons_head, connectionGoals_nil, List.nil_append,
     the_first_unifier_keeps_the_root_sibling]
   rw [replayFOClauseSource.eq_def (σ := signature.scoped)]
   dsimp only
-  rw [if_pos ⟨secondMember, by simp [secondUnit]⟩, second_actual_unifier]
+  rw [ite_eq_left ⟨secondMember, by simp [secondUnit]⟩, second_actual_unifier]
   dsimp only
   simp [secondUnit, replayFOClauseSource]
 
@@ -152,19 +152,19 @@ theorem an_actual_child_reduces_against_its_own_ancestor : checkProofScopedFO gr
     [⟨.pos runtimeGround, []⟩] _ = true
   rw [replayFOClauseSource.eq_def (σ := signature.scoped)]
   dsimp only
-  rw [if_pos ⟨firstMember, by simp [firstCopy]⟩, firstUnifier]
+  rw [ite_eq_left ⟨firstMember, by simp [firstCopy]⟩, firstUnifier]
   dsimp only
   rw [firstCopy, List.erase_cons_head]
   simp only [connectionGoals_cons, connectionGoals_nil, List.append_nil, Subst.applyConnFOAgenda_id]
   rw [replayFOClauseSource.eq_def (σ := signature.scoped)]
   dsimp only
-  rw [if_pos ⟨secondMember, by simp [secondCopy]⟩, secondUnifier]
+  rw [ite_eq_left ⟨secondMember, by simp [secondCopy]⟩, secondUnifier]
   dsimp only
   rw [secondCopy, List.erase_cons_head]
   simp only [connectionGoals_cons, connectionGoals_nil, List.append_nil, Subst.applyConnFOAgenda_id]
   rw [replayFOClauseSource.eq_def (σ := signature.scoped)]
   dsimp only
-  rw [if_pos (by simp), lastUnifier]
+  rw [ite_eq_left (by simp), lastUnifier]
   simp [replayFOClauseSource]
 
 theorem a_fresh_search_finds_a_checked_trace :

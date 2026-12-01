@@ -167,9 +167,9 @@ theorem joint_instance {Γ : Decls} :
           cases h
         · exact ⟨φ, .inr h⟩
       refine ⟨fun x => if x ∈ F.vars then φ x else θ' x, .cons ?_ ?_⟩
-      · rwa [Ty.bind_congr F fun x hx => if_pos hx]
+      · rwa [Ty.bind_congr F fun x hx => ite_eq_left hx]
       · have keep : ∀ A ∈ Fs, A.bind (fun x => if x ∈ F.vars then φ x else θ' x) = A.bind θ' :=
-          fun A hA => Ty.bind_congr A fun x hx => if_neg fun hF => apart.1 A hA x hF hx
+          fun A hA => Ty.bind_congr A fun x hx => ite_eq_right fun hF => apart.1 A hA x hF hx
         exact forall₂_imp_mem hrest fun A hA w hw => by rw [keep A hA]; exact hw
 
 /-! ## Skipping the instance -/

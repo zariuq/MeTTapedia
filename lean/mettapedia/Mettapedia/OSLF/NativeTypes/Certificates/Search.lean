@@ -98,7 +98,7 @@ theorem step_at (judgment : P.Judgment) (state : State P) (certificate : Tree P)
     (unresolved : state.found = none) (present : schedule state.cursor = some certificate)
     (accepted : certificate.check judgment = true) :
     (step schedule judgment state).found = some certificate := by
-  simp only [step, unresolved, present, accepted, if_true]
+  simp only [step, unresolved, present, accepted, ite_true]
 
 theorem complete_from_at (judgment : P.Judgment) (certificate : Tree P)
     (accepted : certificate.check judgment = true) (position : Nat)

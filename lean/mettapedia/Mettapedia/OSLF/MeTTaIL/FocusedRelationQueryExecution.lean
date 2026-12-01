@@ -189,7 +189,7 @@ theorem mem_applyRuleWithOracle_iff {Evidence : Type} (oracle : StepOracle Evide
   | none => simp [applyRuleWithOracle, declared]
   | some spec =>
     by_cases admitted : admittedFor rule spec = true
-    · simp only [applyRuleWithOracle, declared, admitted, if_true, List.mem_flatMap, List.mem_filterMap]
+    · simp only [applyRuleWithOracle, declared, admitted, ite_true, List.mem_flatMap, List.mem_filterMap]
       constructor
       · rintro ⟨captured, matched, ⟨completed, history⟩, ran, finished⟩
         exact ⟨spec, captured, completed, history, rfl, admitted, matched, ran, finished⟩

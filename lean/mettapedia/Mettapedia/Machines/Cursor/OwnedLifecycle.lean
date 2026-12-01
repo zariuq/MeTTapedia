@@ -394,12 +394,12 @@ theorem relocate_commit_checked_borrow
         (List.map (Option.map fun pair =>
           (copy.address pair.1, pair.2.relocate copy.address copy.payload))) := by
   by_cases issued : view.stamp = sourceStamp
-  · simp only [RequestBorrow.transport, RequestBorrow.View.transportIfCurrent, if_pos issued, Option.bind_some,
+  · simp only [RequestBorrow.transport, RequestBorrow.View.transportIfCurrent, ite_eq_left issued, Option.bind_some,
       RequestBorrow.read, ↓reduceIte, Option.map_some]
     congr 1
     exact relocate_commit_paths state destination copy dead output view.paths outside allocated
   · simp only [RequestBorrow.transport, RequestBorrow.View.transportIfCurrent, Option.bind_none, RequestBorrow.read,
-      if_neg issued, Option.map_none]
+      ite_eq_right issued, Option.map_none]
 
 /-- The copied and original published graphs have equal retained byte
 weights. Copying and speculative execution work are separate charges. -/
@@ -905,18 +905,18 @@ theorem scan_selected (wanted : Row Address Provider) (rows : List (Row Address 
   | cons row rest ih =>
       by_cases found : rowMatches row wanted = true
       · have same := (rowMatches_iff row wanted).mp found
-        simp only [scan, found, if_true, Option.some.injEq] at selected
+        simp only [scan, found, ite_true, Option.some.injEq] at selected
         subst index
         constructor
         · exact congrArg some same
-        · simp only [scan, found, if_true]
+        · simp only [scan, found, ite_true]
       · have different : rowMatches row wanted = false := Bool.eq_false_iff.mpr found
-        simp only [scan, different, Bool.false_eq_true, if_false] at selected
+        simp only [scan, different, Bool.false_eq_true, ite_false] at selected
         obtain ⟨tailIndex, accepted, rfl⟩ := Option.map_eq_some_iff.mp selected
         obtain ⟨lookup, visits⟩ := ih tailIndex accepted
         constructor
         · simpa only [List.getElem?_cons_succ] using lookup
-        · simp only [scan, different, Bool.false_eq_true, if_false]
+        · simp only [scan, different, Bool.false_eq_true, ite_false]
           rw [visits]
 
 theorem scan_refused_cost (wanted : Row Address Provider)
@@ -932,7 +932,7 @@ theorem scan_refused_cost (wanted : Row Address Provider)
         exact absent (List.mem_cons.mpr (Or.inl ((rowMatches_iff row wanted).mp found).symm))
       have tailRefused : (scan wanted rest).1 = none :=
         (scan_none_iff wanted rest).mpr (fun member => absent (List.mem_cons_of_mem _ member))
-      simp only [scan, different, Bool.false_eq_true, if_false,
+      simp only [scan, different, Bool.false_eq_true, ite_false,
         List.length_cons, ih tailRefused]
 
 theorem scan_visits_le (wanted : Row Address Provider) (rows : List (Row Address Provider)) :
@@ -972,10 +972,10 @@ theorem lookup_authenticates (registry : Registry Address Provider)
     (handle : Handle Address Provider) :
     (lookup registry handle).1 ≠ none ↔ Authenticated registry handle := by
   by_cases invalid : handle.store = 0 ∨ handle.store ≠ registry.identity ∨ handle.row.token = 0
-  · simp only [lookup, if_pos invalid, ne_eq, not_true_eq_false]
+  · simp only [lookup, ite_eq_left invalid, ne_eq, not_true_eq_false]
     simp only [Authenticated]
     tauto
-  · simp only [lookup, if_neg invalid, Authenticated, ne_eq, scan_none_iff]
+  · simp only [lookup, ite_eq_right invalid, Authenticated, ne_eq, scan_none_iff]
     tauto
 
 theorem lookup_wrong_store (registry : Registry Address Provider)
@@ -989,8 +989,8 @@ theorem lookup_selected (registry : Registry Address Provider)
     registry.rows[index]? = some handle.row ∧ (lookup registry handle).2 = index + 1 := by
   by_cases invalid : handle.store = 0 ∨ handle.store ≠ registry.identity ∨ handle.row.token = 0
   · simp [lookup, invalid] at selected
-  · simpa only [lookup, if_neg invalid] using
-      scan_selected handle.row registry.rows index (by simpa only [lookup, if_neg invalid] using selected)
+  · simpa only [lookup, ite_eq_right invalid] using
+      scan_selected handle.row registry.rows index (by simpa only [lookup, ite_eq_right invalid] using selected)
 
 theorem lookup_visits_le (registry : Registry Address Provider) (handle : Handle Address Provider) :
     (lookup registry handle).2 ≤ registry.rows.length := by
@@ -1534,7 +1534,7 @@ theorem scan_append_of_missing (wanted : Row Address Provider)
         exact absent (List.mem_cons.mpr (Or.inl ((rowMatches_iff row wanted).mp same).symm))
       have tailAbsent : wanted ∉ rest := fun h => absent (List.mem_cons_of_mem row h)
       rw [List.cons_append, scan, different]
-      simp only [Bool.false_eq_true, if_false, ih tailAbsent, List.length_cons,
+      simp only [Bool.false_eq_true, ite_false, ih tailAbsent, List.length_cons,
         Option.map_map, Nat.add_assoc, Nat.add_comm]
       congr 2
       funext index
@@ -1792,7 +1792,7 @@ theorem preflightRequeue_exact (registry : Registry Address Provider)
   have scan := (missingOccurrenceBits_complete handle.row.occurrence queue).mpr fresh
   have cost := missingOccurrenceBits_full_cost handle.row.occurrence queue fresh
   have visited := (lookup_selected registry handle index accepted).2
-  simp only [preflightRequeue, accepted, scan, if_true, cost, visited]
+  simp only [preflightRequeue, accepted, scan, ite_true, cost, visited]
 
 theorem preflightRequeue_success_iff (registry : Registry Address Provider)
     (queue : List (Handle Address Provider)) (handle : Handle Address Provider)
@@ -1878,16 +1878,16 @@ theorem registerIssued_preserves_token_frontier (registry : Registry Address Pro
   have rows := before.resolve_left (by omega)
   by_cases final : current = maximum
   · left
-    simpa only [final, if_true] using next
+    simpa only [final, ite_true] using next
   · right
     intro row present
     simp only [registerIssued, List.mem_append, List.mem_singleton] at present
     rcases present with old | new
     · have below := rows row old
-      simp only [final, if_false] at next
+      simp only [final, ite_false] at next
       omega
     · subst row
-      simp only [final, if_false] at next
+      simp only [final, ite_false] at next
       dsimp only
       omega
 
@@ -1974,7 +1974,7 @@ theorem checked_cursor_stale_borrow_refused :
       (RequestBorrow.read ⟨⟨7, 3⟩, (commit copiedCursorSession {0} 7 [1, 1, 1]).heap⟩) =
       none := by
   have different : (⟨0, 3⟩ : RequestBorrow.Stamp Nat) ≠ ⟨0, 4⟩ := by decide
-  simp only [RequestBorrow.transport, RequestBorrow.View.transportIfCurrent, if_neg different, Option.bind_none]
+  simp only [RequestBorrow.transport, RequestBorrow.View.transportIfCurrent, ite_eq_right different, Option.bind_none]
 
 /-- Retiring the output owner erases both successful observations, despite
 the copied cells having existed before collection. -/
@@ -5885,7 +5885,7 @@ def releaseBackingIfCleared (length : Nat) (primary : ExecutableStorage.BoundedI
 theorem pending_keys_keep_backing (length : Nat) (primary : ExecutableStorage.BoundedIndexed.Array (Row Value Key)) (positive : 0 < length) :
     releaseBackingIfCleared length primary = none := by
   have nonzero : length ≠ 0 := by omega
-  rw [releaseBackingIfCleared, if_neg nonzero]
+  rw [releaseBackingIfCleared, ite_eq_right nonzero]
 
 theorem admitted_backing_release_has_no_owned_primary_keys (identity extent length : Nat)
     (primary : ExecutableStorage.BoundedIndexed.Array (Row Value Key)) (valid : (keyFrame identity extent length primary).Valid)
@@ -6133,7 +6133,7 @@ theorem one_key_then_record (state : FrameStack.Stack (Frame Token)) (entries : 
     have actualTop := top
     have actualPop := popped
     dsimp only [updated] at actualTop actualPop
-    simp only [FrameStack.Stack.cleanupStep, if_neg nonzero, actualTop, clean, ↓reduceIte, actualPop]
+    simp only [FrameStack.Stack.cleanupStep, ite_eq_right nonzero, actualTop, clean, ↓reduceIte, actualPop]
   · simpa [length, slot, clear_inventory frame.pop clean] using partition
 
 namespace Controls

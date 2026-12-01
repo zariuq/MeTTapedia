@@ -37,7 +37,7 @@ theorem PreservesBoundTypes.lookup_prefix
       else inner.length + rename (index - inner.length)]? = some type := by
   by_cases inside : index < inner.length
   · simpa [inside, List.getElem?_append_left inside] using lookup
-  · rw [if_neg inside, List.getElem?_append_right (by omega)]
+  · rw [ite_eq_right inside, List.getElem?_append_right (by omega)]
     rw [List.getElem?_append_right (by omega)] at lookup
     simpa using preserves lookup
 

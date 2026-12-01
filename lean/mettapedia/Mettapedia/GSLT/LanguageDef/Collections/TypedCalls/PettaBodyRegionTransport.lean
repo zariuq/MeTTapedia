@@ -60,7 +60,7 @@ def machine {User : Type} (stop : State User → Bool) (operations : Services Us
     (machine stop operations program).step source = some (step stop operations program source) := by
   cases checked : stop source <;>
     simp only [machine, Mettapedia.Machines.Checkpoint.machine, PettaOccurrenceOverlay.machine, step,
-      checked, Bool.false_eq_true, if_false, if_true, Option.map_some]
+      checked, Bool.false_eq_true, ite_false, ite_true, Option.map_some]
 
 theorem action_relabel {User : Type} (saved : CallFrame) (reply : Step User) :
     action saved (reply.relabel id id (Sum.inr : Request → RegionRequest)) =
@@ -76,7 +76,7 @@ theorem step_transport {User : Type} (saved : CallFrame) (original : Services Us
   cases checked : exitReady saved source with
   | true => rfl
   | false =>
-      simp only [Bool.false_eq_true, if_false]
+      simp only [Bool.false_eq_true, ite_false]
       rw [interior_step saved original program source phase checked, action_relabel]
 
 def outcome {User : Type} (saved : CallFrame) :

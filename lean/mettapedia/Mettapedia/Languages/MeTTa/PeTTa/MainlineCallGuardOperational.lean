@@ -949,7 +949,7 @@ private theorem RewriteCertificate.patternsClean
       constructorLabels rewrite.typeContext rewrite.premises
       rewrite.left rewrite.right = [] := by
   unfold LanguageDef.validateRulePatterns
-  simp only [certificate.allPatternsScoped, if_true,
+  simp only [certificate.allPatternsScoped, ite_true,
     List.append_eq_nil_iff, true_and]
   refine ⟨⟨⟨?_, ?_⟩, ?_⟩, ?_⟩
   · apply List.flatMap_eq_nil_iff.mpr
@@ -3587,7 +3587,7 @@ theorem compileLanguageStep_denote_preserved
           rfl
       | cons declaration remaining =>
           by_cases relevant : Relevant declaration head arity
-          · simp only [compileLanguageStep?, relevant, if_pos] at step
+          · simp only [compileLanguageStep?, relevant, ite_eq_left] at step
             cases Option.some.inj step
             simp [CompileLanguageControl.denote, compileOrdered, relevant,
               compileArgumentTail_start_exact]

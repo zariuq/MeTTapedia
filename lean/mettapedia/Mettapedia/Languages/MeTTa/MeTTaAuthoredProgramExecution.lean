@@ -2958,7 +2958,7 @@ theorem inspect_complete {before after : ProgramExecution.Session} {active : Eva
   | exhausted source zero =>
       simp only [ProgramExecution.inspect, Controller.Source.view_complete source, zero, ↓reduceIte]
   | evaluating source remaining =>
-      simp only [ProgramExecution.inspect, Controller.Source.view_complete source, if_neg remaining]
+      simp only [ProgramExecution.inspect, Controller.Source.view_complete source, ite_eq_right remaining]
 
 theorem inspect_source (before : ProgramExecution.Session) (active : Evaluation) :
     Inspect before active (ProgramExecution.inspect before active) := by

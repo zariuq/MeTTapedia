@@ -168,7 +168,7 @@ def mapLangSort (source : CIGSLT) (color : CostStaticColor)
       by_cases interacting :
           sort.1 = source.theory.presentation.interactingSort.1.name
       · simp only [CostStaticColor.symbols, CostStaticColor.symbolsOf, costWrappedStaticSymbols,
-          interacting, if_pos]
+          interacting, ite_eq_left]
         exact source.costWrappedSortName_mem_costWhole
       · simp only [CostStaticColor.symbols, CostStaticColor.symbolsOf, costWrappedStaticSymbols,
           interacting]
@@ -188,7 +188,7 @@ def mapGeneratedLangSort {theory : IGSLT}
   | wrapped =>
       by_cases interacting :
           sort.1 = theory.presentation.interactingSort.1.name
-      · simp only [symbolsOf, costWrappedStaticSymbols, interacting, if_pos]
+      · simp only [symbolsOf, costWrappedStaticSymbols, interacting, ite_eq_left]
         exact plan.costWrappedSortName_mem_generated
       · simp only [symbolsOf, costWrappedStaticSymbols, interacting]
         exact plan.costBaseSortName_mem_generated sort.1 sort.2

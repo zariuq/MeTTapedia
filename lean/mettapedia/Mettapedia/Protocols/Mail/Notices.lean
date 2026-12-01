@@ -114,10 +114,10 @@ theorem notify_told (key : Failure S R → K) {period : Nat} (hp : 0 < period) :
       · obtain ⟨n, hn, hcov⟩ := List.any_eq_true.mp hc
         simp only [covers, Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq] at hcov
         refine ⟨n, ?_, hcov.1, hle n hn f (List.mem_cons_self ..), hcov.2⟩
-        rw [if_pos hc]
+        rw [ite_eq_left hc]
         exact mem_notify_of_mem key period sent fs n hn
       · refine ⟨f, ?_, rfl, Nat.le_refl _, by omega⟩
-        rw [if_neg hc]
+        rw [ite_eq_right hc]
         exact mem_notify_of_mem key period _ fs f (List.mem_cons_self ..)
     · exact notify_told key hp _ fs hle' hsort.2 f hf
 

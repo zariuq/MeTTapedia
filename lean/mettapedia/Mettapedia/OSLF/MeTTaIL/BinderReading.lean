@@ -212,7 +212,7 @@ theorem bindNames_applicationSubst? :
             split at inner
             · rename_i fits
               have whole : binders.length = arity + 2 := by omega
-              simp only [opened, whole, if_true, List.mem_append, List.mem_reverse, List.mem_map]
+              simp only [opened, whole, ite_true, List.mem_append, List.mem_reverse, List.mem_map]
               simp only [List.mem_reverse, List.mem_map] at inner
               obtain ⟨binder, inside, same⟩ := inner
               exact .inl ⟨binder, List.mem_of_mem_drop inside, same⟩
@@ -486,18 +486,18 @@ theorem etaLong_multiLambda_of_le {expanded : List (String × Nat)} {depth arity
     {body : Pattern} (fills : binders.length = arity ∧ 0 < arity ∧ arity ≤ depth) :
     etaLong language expanded depth (.multiLambda arity binders body) =
       nestBinders binders (etaLong language expanded (depth - arity) body) := by
-  rw [etaLong, if_pos fills]
+  rw [etaLong, ite_eq_left fills]
 
 theorem etaLong_multiLambda_of_not {expanded : List (String × Nat)} {depth arity : Nat} {binders : List String}
     {body : Pattern} (fills : ¬ (binders.length = arity ∧ 0 < arity ∧ arity ≤ depth)) :
     etaLong language expanded depth (.multiLambda arity binders body) =
       .multiLambda arity binders (etaLong language expanded 0 body) := by
-  rw [etaLong, if_neg fills]
+  rw [etaLong, ite_eq_right fills]
 
 theorem slotDepths_multiLambda_of_not {depth arity : Nat} {binders : List String} {body : Pattern}
     (fills : ¬ (binders.length = arity ∧ 0 < arity ∧ arity ≤ depth)) :
     slotDepths language depth (.multiLambda arity binders body) = slotDepths language 0 body := by
-  rw [slotDepths, if_neg fills]
+  rw [slotDepths, ite_eq_right fills]
 
 /-- An application read at any slot is its arguments read as an application or at its constructor's parameters. -/
 theorem etaLong_apply (expanded : List (String × Nat)) (depth : Nat) (label : String) (arguments : List Pattern) :
@@ -605,9 +605,9 @@ theorem etaLong_etaLong (expanded : List (String × Nat)) (pattern : Pattern) :
       rw [etaLong_apply]
       split
       · rename_i evaluation
-        rw [etaLong_apply, if_pos evaluation, etaScope_nil, etaList_etaScope language ih]
+        rw [etaLong_apply, ite_eq_left evaluation, etaScope_nil, etaList_etaScope language ih]
       · rename_i evaluation
-        rw [etaLong_apply, if_neg evaluation, etaArguments_etaArguments language ih]
+        rw [etaLong_apply, ite_eq_right evaluation, etaArguments_etaArguments language ih]
   | hlambda binder body ih => intro depth; simp only [etaLong, ih]
   | hmultiLambda arity binders body ih =>
       intro depth
@@ -640,7 +640,7 @@ theorem slotDepths_of_etaLong {expanded : List (String × Nat)} (pattern : Patte
       rw [slotDepths_apply]
       split at fixed
       · rename_i evaluation
-        rw [if_pos evaluation, slotList_eq_flatMap, List.flatMap_eq_nil_iff]
+        rw [ite_eq_left evaluation, slotList_eq_flatMap, List.flatMap_eq_nil_iff]
         simp only [Pattern.apply.injEq, true_and] at fixed
         clear evaluation
         cases arguments with
@@ -664,7 +664,7 @@ theorem slotDepths_of_etaLong {expanded : List (String × Nat)} (pattern : Patte
                   exact ih _ List.mem_cons_self fixed.1
             · exact ih other (List.mem_cons_of_mem _ later) (rest other later)
       · rename_i evaluation
-        rw [if_neg evaluation]
+        rw [ite_eq_right evaluation]
         simp only [Pattern.apply.injEq, true_and] at fixed
         clear evaluation
         generalize paramsOf language label = parameters at fixed ⊢
@@ -891,7 +891,7 @@ theorem etaLong_applicationSubst? :
       subst computed
       have inner : etaLong language [] 0 body = body := by
         simp only [etaLong] at function
-        rw [if_neg (by omega)] at function
+        rw [ite_eq_right (by omega)] at function
         exact (Pattern.multiLambda.inj function).2.2
       intro depth
       simp only [etaLong, inner, fixed]
@@ -900,11 +900,11 @@ theorem etaLong_applicationSubst? :
       subst computed
       have inner : etaLong language [] 0 body = body := by
         simp only [etaLong] at function
-        rw [if_neg (by omega)] at function
+        rw [ite_eq_right (by omega)] at function
         exact (Pattern.multiLambda.inj function).2.2
       intro depth
       simp only [etaLong]
-      rw [if_neg (by omega), inner, fixed]
+      rw [ite_eq_right (by omega), inner, fixed]
   | .multiLambda 0 _ _, _, _, _, _, computed => by simp [applicationSubst?] at computed
   | .bvar _, _, _, _, _, computed => by cases computed
   | .fvar _, _, _, _, _, computed => by cases computed
@@ -927,12 +927,12 @@ theorem etaLong_explicitSubst (pattern : Pattern) :
       · rw [node, etaLong_apply]
         split at fixed
         · rename_i evaluation
-          rw [if_pos evaluation, etaScope_nil, etaList_eq_map]
+          rw [ite_eq_left evaluation, etaScope_nil, etaList_eq_map]
           simp only [etaScope_nil, etaList_eq_map, Pattern.apply.injEq, true_and, map_eq_self_iff] at fixed
           simp only [List.map_map, Pattern.apply.injEq, true_and]
           exact List.map_congr_left fun other member => ih other member (fixed other member)
         · rename_i evaluation
-          rw [if_neg evaluation]
+          rw [ite_eq_right evaluation]
           simp only [Pattern.apply.injEq, true_and] at fixed
           simp only [Pattern.apply.injEq, true_and]
           exact etaArguments_map language (map := explicitSubst)
@@ -943,7 +943,7 @@ theorem etaLong_explicitSubst (pattern : Pattern) :
             (fun other member _ fixedOther => ih other member fixedOther)
       · rw [same]
         subst evaluation
-        rw [if_pos (beq_self_eq_true _), etaScope_nil, etaList_eq_map] at fixed
+        rw [ite_eq_left (beq_self_eq_true _), etaScope_nil, etaList_eq_map] at fixed
         simp only [Pattern.apply.injEq, true_and, map_eq_self_iff] at fixed
         have fixedImages : ∀ image ∈ arguments.map explicitSubst, etaLong language [] 0 image = image := by
           intro image member
@@ -996,12 +996,12 @@ theorem etaLong_bindNames (pattern : Pattern) :
       rw [etaLong_apply]
       split at fixed
       · rename_i evaluation
-        rw [if_pos evaluation, etaScope_nil, etaList_eq_map]
+        rw [ite_eq_left evaluation, etaScope_nil, etaList_eq_map]
         simp only [etaScope_nil, etaList_eq_map, Pattern.apply.injEq, true_and, map_eq_self_iff] at fixed
         simp only [List.map_map, Pattern.apply.injEq, true_and]
         exact List.map_congr_left fun other member => ih other member (fixed other member)
       · rename_i evaluation
-        rw [if_neg evaluation]
+        rw [ite_eq_right evaluation]
         simp only [Pattern.apply.injEq, true_and] at fixed ⊢
         refine etaArguments_map language (map := bindNames names)
           (fun kind elements rest => by simp only [bindNames, bindNamesList_eq_map]) ?_ fixed

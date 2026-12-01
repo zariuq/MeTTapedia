@@ -161,9 +161,9 @@ theorem idxOf_outsideOf_opened {count opened : Nat} {restrictions : List Nat} (f
   rw [outsideOf_opened fewer low, List.idxOf_append]
   constructor
   · intro below notMember
-    rw [if_pos (mem_outsideOf.mpr ⟨below, notMember⟩)]
+    rw [ite_eq_left (mem_outsideOf.mpr ⟨below, notMember⟩)]
   · intro above below
-    rw [if_neg fun member => by have := (mem_outsideOf.mp member).1; omega]
+    rw [ite_eq_right fun member => by have := (mem_outsideOf.mp member).1; omega]
     have shifted := idxOf_map_add_range (opened := opened) (size := count - opened) (offset := index - opened)
       (by omega)
     rw [show opened + (index - opened) = index by omega] at shifted
@@ -370,9 +370,9 @@ theorem preserving_split {count : Nat} {restrictions : List Nat} (nodup : restri
     Preserving count count (Prenex.permute count (splitOrder count (outsideOf count restrictions) restrictions)) := by
   have parts := outside_parts nodup inside
   refine ⟨permute_injective parts.splitOrder_perm, fun index below => ?_, fun index above => ?_⟩
-  · rw [Prenex.permute, if_pos below, splitOrder_getD below]
+  · rw [Prenex.permute, ite_eq_left below, splitOrder_getD below]
     exact parts.splitPlace_lt below
-  · rw [Prenex.permute, if_neg (by omega)]
+  · rw [Prenex.permute, ite_eq_right (by omega)]
     exact above
 
 /-- **A copy group inside a group of another replicated component is a copy group of that group's copy.** -/
@@ -514,31 +514,31 @@ theorem InnerParts.innerShift_preserving (parts : InnerParts count first second)
   refine ⟨fun a b same => ?_, fun index below => ?_, fun index above => ?_⟩
   · unfold innerShift at same
     by_cases aBelow : a < second.length <;> by_cases bBelow : b < second.length
-    · rw [if_pos aBelow, if_pos bBelow] at same
+    · rw [ite_eq_left aBelow, ite_eq_left bBelow] at same
       rw [List.getD_eq_getElem _ _ aBelow, List.getD_eq_getElem _ _ bBelow] at same
       have equal := SplitParts.eq_of_idxOf_eq (parts.sub _ (List.getElem_mem aBelow))
         (parts.sub _ (List.getElem_mem bBelow)) same
       exact (List.Nodup.getElem_inj_iff parts.secondNodup).mp equal
-    · rw [if_pos aBelow, if_neg bBelow] at same
+    · rw [ite_eq_left aBelow, ite_eq_right bBelow] at same
       have := firstAt a aBelow
       omega
-    · rw [if_neg aBelow, if_pos bBelow] at same
+    · rw [ite_eq_right aBelow, ite_eq_left bBelow] at same
       have := firstAt b bBelow
       omega
-    · rw [if_neg aBelow, if_neg bBelow] at same
+    · rw [ite_eq_right aBelow, ite_eq_right bBelow] at same
       omega
   · unfold innerShift
-    rw [if_pos below]
+    rw [ite_eq_left below]
     exact firstAt index below
   · unfold innerShift
-    rw [if_neg (by omega)]
+    rw [ite_eq_right (by omega)]
     omega
 
 theorem InnerParts.pruneRelabel_id (parts : InnerParts count first second) (index : Nat) :
     pruneRelabel second.length first.length (innerShift first second) index = index := by
   have lengths := parts.length_le
   unfold pruneRelabel innerShift
-  rw [if_neg (by omega)]
+  rw [ite_eq_right (by omega)]
   omega
 
 /-- **Every name of a component without the copy**: read in the smaller group's copy, renamed outside and shifted,
@@ -556,17 +556,17 @@ theorem InnerParts.split_comp (parts : InnerParts count first second) {index : N
   · by_cases member : index ∈ second
     · have placed := List.idxOf_lt_length_of_mem member
       rw [permute_split_inside member inside, permute_split_inside (parts.sub _ member) inside, liftIndex,
-        if_pos placed, innerShift, if_pos placed, List.getD_eq_getElem _ _ placed, List.getElem_idxOf]
+        ite_eq_left placed, innerShift, ite_eq_left placed, List.getD_eq_getElem _ _ placed, List.getElem_idxOf]
     · have notFirst := outside inside member
       have outsideMember : index ∈ outsideOf count second := mem_outsideOf.mpr ⟨inside, member⟩
       have placed := List.idxOf_lt_length_of_mem outsideMember
       rw [permute_split_outside member inside, permute_split_outside notFirst inside, liftIndex,
-        if_neg (by omega), Nat.add_sub_cancel_left, innerRelabel, if_pos (by omega),
-        List.getD_eq_getElem _ _ placed, List.getElem_idxOf, innerShift, if_neg (by omega)]
+        ite_eq_right (by omega), Nat.add_sub_cancel_left, innerRelabel, ite_eq_left (by omega),
+        List.getD_eq_getElem _ _ placed, List.getElem_idxOf, innerShift, ite_eq_right (by omega)]
       omega
   · have above : count ≤ index := Nat.le_of_not_lt inside
-    rw [permute_split_above above, permute_split_above above, liftIndex, if_neg (by omega), innerRelabel,
-      if_neg (by omega), innerShift, if_neg (by omega)]
+    rw [permute_split_above above, permute_split_above above, liftIndex, ite_eq_right (by omega), innerRelabel,
+      ite_eq_right (by omega), innerShift, ite_eq_right (by omega)]
     omega
 
 /-- **The names a replicated argument reads**, renumbered for the smaller group's copy and read as the whole
@@ -583,10 +583,10 @@ theorem InnerParts.groupIndex_comp (parts : InnerParts count first second) {inde
   · obtain ⟨notFirst, notSecond⟩ := outside inside
     have outsideMember : index ∈ outsideOf count second := mem_outsideOf.mpr ⟨inside, notSecond⟩
     have placed := List.idxOf_lt_length_of_mem outsideMember
-    rw [groupIndex_below inside, groupIndex_below inside, innerRelabel, if_pos (by omega),
+    rw [groupIndex_below inside, groupIndex_below inside, innerRelabel, ite_eq_left (by omega),
       List.getD_eq_getElem _ _ placed, List.getElem_idxOf]
   · have above : count ≤ index := Nat.le_of_not_lt inside
-    rw [groupIndex_above above, groupIndex_above above, secondOutside, firstOutside, innerRelabel, if_neg (by omega)]
+    rw [groupIndex_above above, groupIndex_above above, secondOutside, firstOutside, innerRelabel, ite_eq_right (by omega)]
     omega
 
 /-- The renaming of free names is injective on the names that are not the whole group's own restrictions. -/
@@ -608,20 +608,20 @@ theorem InnerParts.innerRelabel_injOn (parts : InnerParts count first second) {a
     exact mem_outsideOf.mpr ⟨(mem_outsideOf.mp (List.getElem_mem inRange)).1, notFirst⟩
   unfold innerRelabel at same
   by_cases aBelow : a < count - second.length <;> by_cases bBelow : b < count - second.length
-  · rw [if_pos aBelow, if_pos bBelow] at same
+  · rw [ite_eq_left aBelow, ite_eq_left bBelow] at same
     have equal := SplitParts.eq_of_idxOf_eq (memberOf a aBelow (aOutside aBelow)) (memberOf b bBelow (bOutside bBelow))
       same
     have aIn : a < (outsideOf count second).length := by omega
     have bIn : b < (outsideOf count second).length := by omega
     rw [List.getD_eq_getElem _ _ aIn, List.getD_eq_getElem _ _ bIn] at equal
     exact (List.Nodup.getElem_inj_iff ((List.nodup_range).filter _)).mp equal
-  · rw [if_pos aBelow, if_neg bBelow] at same
+  · rw [ite_eq_left aBelow, ite_eq_right bBelow] at same
     have := List.idxOf_lt_length_of_mem (memberOf a aBelow (aOutside aBelow))
     omega
-  · rw [if_neg aBelow, if_pos bBelow] at same
+  · rw [ite_eq_right aBelow, ite_eq_left bBelow] at same
     have := List.idxOf_lt_length_of_mem (memberOf b bBelow (bOutside bBelow))
     omega
-  · rw [if_neg aBelow, if_neg bBelow] at same
+  · rw [ite_eq_right aBelow, ite_eq_right bBelow] at same
     omega
 
 end Inner

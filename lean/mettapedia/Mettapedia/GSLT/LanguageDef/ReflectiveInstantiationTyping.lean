@@ -125,7 +125,7 @@ theorem parallelLeaves_typed {free : FreeTypeContext} {bound : List TypeExpr}
           simp only [parallelLeaves, List.mem_singleton] at membership; exact single membership
       | none =>
           by_cases parallel : kind = declaration.parallelCollection
-          · simp only [parallelLeaves, parallel, if_true, parallelLeavesList_eq_flatMap,
+          · simp only [parallelLeaves, parallel, ite_true, parallelLeavesList_eq_flatMap,
               List.mem_flatMap] at membership
             obtain ⟨element, elementMember, membership⟩ := membership
             cases typed with
@@ -133,14 +133,14 @@ theorem parallelLeaves_typed {free : FreeTypeContext} {bound : List TypeExpr}
                 exact ih element elementMember (elementsHaveType_mem elementsTyped elementMember) membership
             | collectionConstructor _ _ elementsTyped =>
                 exact ih element elementMember (elementsHaveType_mem elementsTyped elementMember) membership
-          · simp only [parallelLeaves, parallel, if_false, List.mem_singleton] at membership
+          · simp only [parallelLeaves, parallel, ite_false, List.mem_singleton] at membership
             exact single membership
   | happly constructor arguments ih =>
       cases arguments with
       | nil =>
           by_cases unit : constructor = declaration.parallelUnitConstructor
           · simp [parallelLeaves, unit] at membership
-          · simp only [parallelLeaves, unit, if_false, List.mem_singleton] at membership
+          · simp only [parallelLeaves, unit, ite_false, List.mem_singleton] at membership
             exact ⟨type, membership ▸ typed⟩
       | cons argument arguments =>
           simp only [parallelLeaves, List.mem_singleton] at membership
@@ -311,14 +311,14 @@ mutual
                 isWellScopedAt_of_binderSafeAt _ (by simpa [binderSafeAt, quoted] using sealed)
               have wholeClosed : (Pattern.apply rule.label [first]).isWellScopedAt 0 = true := by
                 simpa [Pattern.isWellScopedAt, Pattern.isWellScopedListAt] using firstClosed
-              simp only [substituteResolved, quoted, if_true]
+              simp only [substituteResolved, quoted, ite_true]
               rw [← quoted]
               exact closed_remove_binder sourceTyped wholeClosed replacementTyped
             · by_cases dropped : rule.label = declaration.dropConstructor
               · have notQuote : ¬ declaration.dropConstructor = declaration.quoteConstructor :=
                   fun same => quoted (dropped.trans same)
                 by_cases hit : matchesBinder declaration binders.length first = true
-                · simp only [substituteResolved, dropped, notQuote, hit, if_false, if_true]
+                · simp only [substituteResolved, dropped, notQuote, hit, ite_false, ite_true]
                   have dropTyped : HasType language free
                       (binders ++ .base declaration.nameSort :: bound)
                       (.apply declaration.dropConstructor [first]) (.base rule.category) := by
@@ -329,7 +329,7 @@ mutual
                       (.bvar binders.length) declaration.nameSort :=
                     .bvar (by simp)
                   exact receive_hasType witness (selected.instantiateBVarAt replacementTyped)
-                · simp only [substituteResolved, dropped, notQuote, hit, if_false, if_true,
+                · simp only [substituteResolved, dropped, notQuote, hit, ite_false, ite_true,
                     Bool.false_eq_true]
                   simpa only [dropped] using plainTyped
               · simpa [substituteResolved, quoted, dropped] using plainTyped

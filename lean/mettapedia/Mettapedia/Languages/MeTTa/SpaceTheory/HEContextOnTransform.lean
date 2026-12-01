@@ -227,8 +227,8 @@ theorem current_exact_at (code : Presentation Context World) (services : WorldSe
     RelationStep rel currentRule
       {requestAtom code request world scope stack parents emitted} after ↔
     request.childTask policy = none ∧
-      after = {returnAtom code world scope [(.grounded (services.contextPayload scope), request.frame)]
-        stack parents emitted} := by
+      after = singleton (returnAtom code world scope [(.grounded (services.contextPayload scope), request.frame)]
+        stack parents emitted) := by
   rw [currentRule, StateRulesOnTheStep.instance_iff]
   constructor
   · rintro ⟨v, matched, conditions, out⟩
@@ -266,8 +266,8 @@ theorem current_exact (code : Presentation Context World) (services : WorldServi
     RelationStep (operations code services policy) currentRule
       {requestAtom code request world scope stack parents emitted} after ↔
     request.childTask policy = none ∧
-      after = {returnAtom code world scope [(.grounded (services.contextPayload scope), request.frame)]
-        stack parents emitted} :=
+      after = singleton (returnAtom code world scope [(.grounded (services.contextPayload scope), request.frame)]
+        stack parents emitted) :=
   current_exact_at code services policy _ request world scope stack parents emitted after (fun _ => Iff.rfl)
 
 end Mettapedia.Languages.MeTTa.SpaceTheory.HEContextOnTransform

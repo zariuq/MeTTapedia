@@ -222,7 +222,7 @@ theorem decode_encodeDeclaration (declaration : Declaration (Term (signature (co
         some ⟨declaration.mode, ⟨rule, declaration.plan.reusable, size⟩⟩ else none) = some declaration
   rw [decode_encode]
   dsimp only
-  rw [dif_pos declaration.plan.shape]
+  rw [dite_eq_left declaration.plan.shape]
 
 theorem instantiate_encodeDeclaration (assignment : Assignment source next)
     (declaration : Declaration (Term (signature (codeSignature S atom) source) Γ atom)) :

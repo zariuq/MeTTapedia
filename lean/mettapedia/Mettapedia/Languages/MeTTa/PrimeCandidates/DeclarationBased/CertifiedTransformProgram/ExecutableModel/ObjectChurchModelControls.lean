@@ -402,13 +402,13 @@ theorem wrongAdd_add :
       projT (cinterp objectChurchReading (liftTm addType) Env.nil) secondRaw := by
   show (if addN = addN then projT (cinterp objectChurchReading (liftTm addType) Env.nil) secondRaw
     else objectChurchReading.const addN) = _
-  exact if_pos rfl
+  exact ite_eq_left rfl
 
 theorem wrongAdd_other {c : DeclName} (h : c ≠ addN) :
     wrongAddReading.const c = objectChurchReading.const c := by
   show (if c = addN then projT (cinterp objectChurchReading (liftTm addType) Env.nil) secondRaw
     else objectChurchReading.const c) = _
-  exact if_neg h
+  exact ite_eq_right h
 
 /-- The wrong reading interprets every term without addition as the object reading does. -/
 theorem wrongAdd_cinterp {n : Nat} (t : CTm Tower.Head n) (h : addN ∉ termConsts t) :

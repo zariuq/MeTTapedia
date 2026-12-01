@@ -356,8 +356,8 @@ theorem canonicalParam_canonicalParam (param : TermParam) :
   cases param with
   | multiAbstractionNamed names body type =>
       by_cases deep : 0 < telescopeDepth type
-      · simp only [canonicalParam, deep, if_true]
-      · simp only [canonicalParam, deep, if_false]
+      · simp only [canonicalParam, deep, ite_true]
+      · simp only [canonicalParam, deep, ite_false]
   | simple _ _ => rfl
   | abstractionNamed _ _ _ => rfl
 
@@ -378,13 +378,13 @@ theorem canonicalGrammar_canonicalGrammar (language : LanguageDef) :
 /-- A rewrite in core form is its own core. -/
 theorem reduceRewrite_of_core {rule : RewriteRule} (core : coreRule language rule = true) :
     reduceRewrite language rule = .ok rule := by
-  simp only [reduceRewrite, core, if_true]
+  simp only [reduceRewrite, core, ite_true]
   rfl
 
 /-- An equation in core form is its own core. -/
 theorem reduceEquation_of_core {equation : Equation} (core : coreEquation language equation = true) :
     reduceEquation language equation = .ok equation := by
-  simp only [reduceEquation, core, if_true]
+  simp only [reduceEquation, core, ite_true]
   rfl
 
 /-- **The core of a rewrite is in core form.** -/

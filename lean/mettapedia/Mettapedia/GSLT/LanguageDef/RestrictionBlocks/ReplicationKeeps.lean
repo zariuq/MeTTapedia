@@ -179,9 +179,9 @@ theorem replicationPar_keeps (first second : Pattern) (rest : Option String) (sw
     have laws := canonP_replicationPar multisetFresh fresh restrictFresh firstParts.1 firstParts.2 secondParts.1
       secondParts.2
     cases swapped
-    · simp only [if_false, Bool.false_eq_true, closeTails_apply, closeTails_collection, List.map_cons, List.map_nil]
+    · simp only [ite_false, Bool.false_eq_true, closeTails_apply, closeTails_collection, List.map_cons, List.map_nil]
       exact laws.1
-    · simp only [if_true, closeTails_apply, closeTails_collection, List.map_cons, List.map_nil]
+    · simp only [ite_true, closeTails_apply, closeTails_collection, List.map_cons, List.map_nil]
       exact laws.2
 
 /-- `{!P, !Q} = !{P, Q}` read from a bag in either order, its tail closed. -/
@@ -203,10 +203,10 @@ theorem replicationPar_keeps_reverse (first second : Pattern) (rest : Option Str
     have firstParts := closeTails_facts (base := block.toBlock) freeParts.1 bindParts.1
     have secondParts := closeTails_facts (base := block.toBlock) freeParts.2 bindParts.2
     cases swapped
-    · simp only [if_false, Bool.false_eq_true, closeTails_apply, closeTails_collection, List.map_cons, List.map_nil]
+    · simp only [ite_false, Bool.false_eq_true, closeTails_apply, closeTails_collection, List.map_cons, List.map_nil]
       exact (canonP_replicationPar multisetFresh fresh restrictFresh firstParts.1 firstParts.2 secondParts.1
         secondParts.2).1.symm
-    · simp only [if_true, closeTails_apply, closeTails_collection, List.map_cons, List.map_nil]
+    · simp only [ite_true, closeTails_apply, closeTails_collection, List.map_cons, List.map_nil]
       exact (canonP_replicationPar multisetFresh fresh restrictFresh secondParts.1 secondParts.2 firstParts.1
         firstParts.2).2.symm
 

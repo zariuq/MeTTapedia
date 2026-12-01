@@ -74,7 +74,7 @@ def rootAt {n : Nat} (Γ : Ctx H n) (A s : Tm H n) (data : Data) : Finset (Tm H 
 
 theorem root_iff (good : ∀ r ∈ E, r.Qualified R) {n : Nat} (Γ : Ctx H n) (A s t : Tm H n) :
     (∃ raw, t ∈ rootAt D atoms E P Γ A s raw) ↔ Formed R Γ A ∧
-      (modulo R (fun r => r ∈ E) (fun r => r ∈ P) Γ A).Step s t := by
+      (modulo R {r | r ∈ E} {r | r ∈ P} Γ A).Step s t := by
   constructor
   · rintro ⟨raw,hit⟩
     cases decoded : (rootCodec D atoms E P Γ).get raw with
@@ -155,7 +155,7 @@ def run : Packet → {n : Nat} → (Γ : Ctx H n) → Tm H n → Tm H n → Fins
     | some p => liftAt D atoms Γ p f cv (run child (p.locals.context Γ) p.domain) A s
 
 theorem sound (good : ∀ e ∈ E, e.Qualified R) (code : Packet) {n : Nat} (Γ : Ctx H n) (A s t : Tm H n)
-    (hit : t ∈ run D atoms E P a code Γ A s) : Placed R (fun e => e ∈ E) (fun r => r ∈ P) (Permits a) Γ A s t := by
+    (hit : t ∈ run D atoms E P a code Γ A s) : Placed R {e | e ∈ E} {r | r ∈ P} (Permits a) Γ A s t := by
   induction code generalizing n with
   | root raw =>
     obtain ⟨formed,move⟩ := (root_iff D atoms E P good Γ A s t).mp ⟨raw,hit⟩
@@ -171,7 +171,7 @@ theorem sound (good : ∀ e ∈ E, e.Qualified R) (code : Packet) {n : Nat} (Γ 
         ((formed_iff D atoms Γ p.locals _).mpr ⟨f,formed⟩)
 
 theorem complete (good : ∀ e ∈ E, e.Qualified R) {n : Nat} {Γ : Ctx H n} {A s t : Tm H n}
-    (step : Placed R (fun e => e ∈ E) (fun r => r ∈ P) (Permits a) Γ A s t) :
+    (step : Placed R {e | e ∈ E} {r | r ∈ P} (Permits a) Γ A s t) :
     ∃ c, t ∈ run D atoms E P a c Γ A s := by
   induction step with
   | @root k Δ B x y formed move =>
@@ -195,7 +195,7 @@ def runPath {n : Nat} (Γ : Ctx H n) (A : Tm H n) : List Packet → Tm H n → F
 
 theorem path_iff (good : ∀ e ∈ E, e.Qualified R) {n : Nat} (Γ : Ctx H n) (A s t : Tm H n) :
     (∃ code, t ∈ runPath D atoms E P a Γ A code s) ↔
-      Relation.ReflTransGen (Placed R (fun e => e ∈ E) (fun r => r ∈ P) (Permits a) Γ A) s t := by
+      Relation.ReflTransGen (Placed R {e | e ∈ E} {r | r ∈ P} (Permits a) Γ A) s t := by
   constructor
   · rintro ⟨code,hit⟩
     induction code generalizing s with
@@ -220,13 +220,13 @@ def stage {n : Nat} (Γ : Ctx H n) (A : Tm H n) (hints : Nat → List (List Pack
 theorem stage_sound (good : ∀ e ∈ E, e.Qualified R) {n : Nat} (Γ : Ctx H n) (A : Tm H n)
     (hints : Nat → List (List Packet)) (budget : Nat) (s t : Tm H n)
     (hit : t ∈ stage D atoms E P a Γ A hints budget s) :
-    Relation.ReflTransGen (Placed R (fun e => e ∈ E) (fun r => r ∈ P) (Permits a) Γ A) s t := by
+    Relation.ReflTransGen (Placed R {e | e ∈ E} {r | r ∈ P} (Permits a) Γ A) s t := by
   obtain ⟨plan,_,ok⟩ := Finset.mem_biUnion.mp hit
   exact (path_iff D atoms E P a good Γ A s t).mp ⟨plan,ok⟩
 
 theorem eventual_paths (good : ∀ e ∈ E, e.Qualified R) {n : Nat} (Γ : Ctx H n) (A : Tm H n)
     (hints : Nat → List (List Packet)) (s t : Tm H n) :
-    Relation.ReflTransGen (Placed R (fun e => e ∈ E) (fun r => r ∈ P) (Permits a) Γ A) s t ↔
+    Relation.ReflTransGen (Placed R {e | e ∈ E} {r | r ∈ P} (Permits a) Γ A) s t ↔
       ∃ k, ∀ j, k ≤ j → t ∈ stage D atoms E P a Γ A hints j s := by
   constructor
   · intro path

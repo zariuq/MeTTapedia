@@ -112,8 +112,8 @@ theorem trueMass_sub_reuse (rate : Parent → ℝ≥0) (bounded : ∀ a, rate a 
   rw [← Finset.sum_sub_distrib, Finset.mul_sum]
   apply Finset.sum_congr rfl
   intro a _
-  simp only [score, bernoulli, rowMass, Fintype.sum_bool, if_true, Bool.false_eq_true,
-    if_false, NNReal.coe_add, NNReal.coe_mul, NNReal.coe_sub (bounded a), NNReal.coe_one]
+  simp only [score, bernoulli, rowMass, Fintype.sum_bool, ite_true, Bool.false_eq_true,
+    ite_false, NNReal.coe_add, NNReal.coe_mul, NNReal.coe_sub (bounded a), NNReal.coe_one]
   ring
 
 private theorem weighted_variance_eq_zero_iff (rate : Parent → ℝ≥0) (bounded : ∀ a, rate a ≤ 1)
@@ -158,7 +158,7 @@ private theorem query_true (joint : Parent × Bool → ℝ≥0)
       (∑ w : Parent × Bool, if w.2 then joint w else 0) = trueMass joint := by
     simp [trueMass, Fintype.sum_prod_type]
   simp only [MassSemantics.query, MassSemantics.queryProb, observationMass, id_eq,
-    ENNReal.coe_eq_zero, possible, if_false, numerator, ENNReal.coe_div possible]
+    ENNReal.coe_eq_zero, possible, ite_false, numerator, ENNReal.coe_div possible]
 
 /-- The exactness criterion for the normalized WM readout. A globally
 impossible observation has no posterior, so the criterion requires support. -/
@@ -174,7 +174,7 @@ theorem posterior_reuse_eq_iff (rate : Parent → ℝ≥0) (bounded : ∀ a, rat
   rw [query_true _ possible, query_true _ (same ▸ possible), same,
     Option.some.injEq, ENNReal.coe_inj]
   rw [← trueMass_reuse_eq_iff rate bounded likelihood weight]
-  exact div_left_inj' possible
+  exact div_left_inj₀ possible
 
 /-- Positive child-side evidence makes the old-row estimate a lower bound
 on the child-true mass. Normalizing uses the same evidence mass. -/

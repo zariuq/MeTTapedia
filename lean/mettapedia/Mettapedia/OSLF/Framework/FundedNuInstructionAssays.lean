@@ -183,10 +183,10 @@ theorem inspectReceived_responses (request : Request (Question Action) State Pro
       (protocol presentation deliveryCost).inspectionCost request.question state ≤ budget
   · have inspection : (protocol presentation deliveryCost).inspectionCost request.question state ≤
         budget - deliveryCost request.question state := by omega
-    simp only [if_pos affordable, if_pos inspection]
+    simp only [ite_eq_left affordable, ite_eq_left inspection]
   · have inspection : ¬ (protocol presentation deliveryCost).inspectionCost request.question state ≤
         budget - deliveryCost request.question state := by omega
-    simp only [if_neg affordable, if_neg inspection]
+    simp only [ite_eq_right affordable, ite_eq_right inspection]
 
 /-- The aggregate controller and the independently executed instruction
 controller have the same actual public packets at every affordable delivery.

@@ -115,7 +115,7 @@ private theorem variants_collection_of (state : State) (kind : CollType)
               ((variantsList patterns (targets.take patterns.length)).map
                 (· ++ (targets.drop patterns.length).map Pattern.eraseBinderMetadata)).map
                   (Shape.build (.collection actual)) := by
-            simp only [variants, if_true, List.map_map]
+            simp only [variants, ite_true, List.map_map]
             rfl
           rw [VariantsAt, shape]
           complete_eval [count, front, remaining, back, rows, joined, plain]
@@ -126,7 +126,7 @@ private theorem variants_collection_of (state : State) (kind : CollType)
               (((variantsList patterns (targets.take patterns.length)).map
                 (· ++ (targets.drop patterns.length).map Pattern.eraseBinderMetadata)).flatMap perms).map
                   (Shape.build (.collection actual)) := by
-            simp only [variants, reduceCtorEq, if_false, List.flatMap_map]
+            simp only [variants, reduceCtorEq, ite_false, List.flatMap_map]
             rfl
           rw [VariantsAt, shape]
           complete_eval [count, front, remaining, back, rows, joined, orders, ordered]
@@ -137,7 +137,7 @@ private theorem variants_collection_of (state : State) (kind : CollType)
               (((variantsList patterns (targets.take patterns.length)).map
                 (· ++ (targets.drop patterns.length).map Pattern.eraseBinderMetadata)).flatMap perms).map
                   (Shape.build (.collection actual)) := by
-            simp only [variants, reduceCtorEq, if_false, List.flatMap_map]
+            simp only [variants, reduceCtorEq, ite_false, List.flatMap_map]
             rfl
           rw [VariantsAt, shape]
           complete_eval [count, front, remaining, back, rows, joined, orders, ordered]

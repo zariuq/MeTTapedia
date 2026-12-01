@@ -158,7 +158,7 @@ theorem Removes.exact {edit : Removal} {before after : Frame} {detached : Option
   | retained inside lives keeps => simp [remove, inside, lives, keeps]
   | reselected inside lives removed elected =>
     have nonempty := List.isEmpty_eq_false_iff.mpr lives
-    simp only [remove, if_pos inside, nonempty, Bool.false_eq_true, if_false, if_pos removed, elected, Option.map_some]
+    simp only [remove, ite_eq_left inside, nonempty, Bool.false_eq_true, ite_false, ite_eq_left removed, elected, Option.map_some]
   | later outside _ ih => simp [remove, outside, ih]
 
 theorem removes_iff (edit : Removal) (before after : Frame) (detached : Option (String × Value)) :
@@ -172,11 +172,11 @@ theorem removes_iff (edit : Removal) (before after : Frame) (detached : Option (
     split at done
     · rename_i inside
       by_cases last : afterName group edit = []
-      · simp only [last, List.isEmpty_nil, if_true, Option.some.injEq, Prod.mk.injEq] at done
+      · simp only [last, List.isEmpty_nil, ite_true, Option.some.injEq, Prod.mk.injEq] at done
         obtain ⟨rfl, rfl⟩ := done
         exact .last inside last
       · have lives : (afterName group edit).isEmpty = false := (List.isEmpty_eq_false_iff.mpr last)
-        simp only [lives, Bool.false_eq_true, if_false] at done
+        simp only [lives, Bool.false_eq_true, ite_false] at done
         split at done
         · rename_i removed
           cases elected : edit.preference.find? (afterName group edit).contains with
@@ -410,7 +410,7 @@ theorem exit_exact (frame : Frame) (visible : Visibility) (schedule : Schedule) 
   · intro source
     cases source with
     | returnToParent allowed exposed retired refreshed =>
-      simp only [exit, if_pos allowed, (retires_iff ..).mp retired, bind, Option.bind_some,
+      simp only [exit, ite_eq_left allowed, (retires_iff ..).mp retired, bind, Option.bind_some,
         (exposes_iff ..).mp exposed, (refreshed_iff ..).mp refreshed]
       rfl
   · intro done

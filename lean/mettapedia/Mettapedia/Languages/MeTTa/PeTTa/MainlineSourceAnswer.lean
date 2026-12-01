@@ -240,7 +240,7 @@ def Names.read (names : Names) (identity : Key) : Nat :=
 theorem Names.read_caller (names : Names) {name : Nat} (reserved : name ∈ names.caller) :
     names.read (callerKey names.scope name) = name := by
   have isAnchor : names.anchored (callerKey names.scope name) := ⟨rfl, reserved⟩
-  exact if_pos isAnchor
+  exact ite_eq_left isAnchor
 
 theorem Names.read_injective_on_reached (names : Names) (room : ∀ name ∈ names.caller, name < names.firstPrivate)
     {left right : Key} (present : left ∈ names.reached) : names.read left = names.read right ↔ left = right := by
@@ -248,16 +248,16 @@ theorem Names.read_injective_on_reached (names : Names) (room : ∀ name ∈ nam
   intro equal
   by_cases leftAnchor : names.anchored left
   · by_cases rightAnchor : names.anchored right
-    · simp only [Names.read, leftAnchor, rightAnchor, if_true] at equal
+    · simp only [Names.read, leftAnchor, rightAnchor, ite_true] at equal
       exact leftAnchor.1.trans ((congrArg (callerKey names.scope) equal).trans rightAnchor.1.symm)
-    · simp only [Names.read, leftAnchor, rightAnchor, if_true, if_false] at equal
+    · simp only [Names.read, leftAnchor, rightAnchor, ite_true, ite_false] at equal
       have inside := room _ leftAnchor.2
       omega
   · by_cases rightAnchor : names.anchored right
-    · simp only [Names.read, leftAnchor, rightAnchor, if_true, if_false] at equal
+    · simp only [Names.read, leftAnchor, rightAnchor, ite_true, ite_false] at equal
       have inside := room _ rightAnchor.2
       omega
-    · simp only [Names.read, leftAnchor, rightAnchor, if_false] at equal
+    · simp only [Names.read, leftAnchor, rightAnchor, ite_false] at equal
       exact (List.idxOf_inj present).mp (Nat.add_left_cancel equal)
 
 structure Raw where

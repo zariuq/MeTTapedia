@@ -291,7 +291,7 @@ private theorem bodySubstitution_to_operational
         simpa using hnameAbsent
       simp only [List.map_cons, Metamath.Verify.Sym.value,
         List.flatMap_cons]
-      rw [if_neg hvariableAbsent]
+      rw [ite_eq_right hvariableAbsent]
       simp only [List.singleton_append, List.cons.injEq, true_and]
       exact ih hrespect.2
   | @var name replacement sourceTail resultTail binding tail ih =>
@@ -304,7 +304,7 @@ private theorem bodySubstitution_to_operational
         simpa using hnamePresent
       simp only [List.map_cons, Metamath.Verify.Sym.value,
         List.flatMap_cons]
-      rw [if_pos hvariablePresent,
+      rw [ite_eq_left hvariablePresent,
         operationalSubstitution_eq_of_lookup fallback hunique binding,
         operationalExpr_syms, List.map_append, ih hrespect.2]
 

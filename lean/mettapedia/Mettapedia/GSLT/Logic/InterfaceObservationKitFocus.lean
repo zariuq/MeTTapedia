@@ -100,7 +100,7 @@ theorem focus_satisfaction (formula : HennessyMilner.Formula Index (TotalLabel K
           cases actual with
           | actual _ _ target firing =>
               exact ⟨target, firing, (inductionHypothesis last target).mpr held⟩
-      · simp only [focus, dif_neg same]
+      · simp only [focus, dite_eq_right same]
         constructor
         · intro impossible
           exact (impossible True.intro).elim

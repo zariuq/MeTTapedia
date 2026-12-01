@@ -64,7 +64,7 @@ theorem unfoldOne_eq_self {row : Row} {pattern : Pattern} (absent : Avoids row.h
   | hbvar index => exact unfoldOne_bvar row index
   | hfvar name => exact unfoldOne_fvar row name
   | happly name arguments inductionHypothesis =>
-    rw [unfoldOne_apply, if_neg (fun both => absent.1 both.1)]
+    rw [unfoldOne_apply, ite_eq_right (fun both => absent.1 both.1)]
     congr 1
     exact (List.map_congr_left (g := id) (fun argument member =>
       inductionHypothesis argument member (absent.2.of_mem member))).trans (List.map_id _)

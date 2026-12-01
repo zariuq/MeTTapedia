@@ -37,7 +37,7 @@ noncomputable def weightOf (ec : V → V → Option C) (hsymm : ∀ u v, ec u v 
     dsimp only
     by_cases h : p.2 = q.2
     · rw [h, hsymm p.1 q.1]
-    · rw [if_neg (fun hh => h hh.1), if_neg (fun hh => h hh.1.symm)]⟩
+    · rw [ite_eq_right (fun hh => h hh.1), ite_eq_right (fun hh => h hh.1.symm)]⟩
 
 omit [Fintype V] [DecidableEq V] in
 theorem weightOf_apply (ec : V → V → Option C) (hsymm : ∀ u v, ec u v = ec v u)
@@ -59,17 +59,17 @@ theorem amplitude_eq_card (ec : V → V → Option C) (hsymm : ∀ u v, ec u v =
         = if (∀ x, c x = c (σ x) ∧ ec x (σ x) = some (c x)) then 1 else 0 := by
     intro σ _
     by_cases h : ∀ x, c x = c (σ x) ∧ ec x (σ x) = some (c x)
-    · rw [if_pos h]
+    · rw [ite_eq_left h]
       refine Finset.prod_eq_one (fun e he => ?_)
       obtain ⟨y, -, rfl⟩ := Finset.mem_image.mp he
       rw [show Sym2.map (paint c) s(y, σ y) = s((y, c y), (σ y, c (σ y))) from rfl,
-        weightOf_apply, if_pos ⟨(h y).1, (h y).2⟩]
-    · rw [if_neg h]
+        weightOf_apply, ite_eq_left ⟨(h y).1, (h y).2⟩]
+    · rw [ite_eq_right h]
       obtain ⟨x, hx⟩ := not_forall.mp h
       refine Finset.prod_eq_zero (i := s(x, σ x))
         (Finset.mem_image_of_mem _ (Finset.mem_univ x)) ?_
       rw [show Sym2.map (paint c) s(x, σ x) = s((x, c x), (σ x, c (σ x))) from rfl,
-        weightOf_apply, if_neg (fun hh => hx ⟨hh.1, hh.2⟩)]
+        weightOf_apply, ite_eq_right (fun hh => hx ⟨hh.1, hh.2⟩)]
   rw [amplitude, Finset.sum_congr rfl hterm, Finset.sum_boole, admits]
 
 /-- **Agreeing matchings force constant colourings.**  If the coloured edges of a

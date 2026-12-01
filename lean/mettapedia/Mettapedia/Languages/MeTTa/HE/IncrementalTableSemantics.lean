@@ -254,7 +254,7 @@ theorem addAtom_recomputes (source : RevisionedSpace) (atom query : Atom) (fuel 
     simp only [RevisionedSpace.addAtom] at same
     omega
   unfold reuseRead Supported.reuseCaptured Supported.reuse
-  rw [if_neg (by rw [rejected]; decide)]
+  rw [ite_eq_right (by rw [rejected]; decide)]
   rfl
 
 /-- Retained readers query their captured HE space. Writes alter the current

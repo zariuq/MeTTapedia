@@ -93,21 +93,21 @@ def retention (elapsed halfLife : ℝ) : ℝ :=
 theorem retention_positive (t h : ℝ) : 0 < retention t h := by
   by_cases hh : h = 0
   · simp [retention, hh]
-  · simp only [retention, hh, if_false]
+  · simp only [retention, hh, ite_false]
     exact Real.rpow_pos_of_pos (by norm_num) _
 
 theorem retention_le_one (t h : ℝ) (ht : 0 ≤ t) (hh : 0 ≤ h) :
     retention t h ≤ 1 := by
   by_cases hz : h = 0
   · simp [retention, hz]
-  · simp only [retention, hz, if_false]
+  · simp only [retention, hz, ite_false]
     exact Real.rpow_le_one (by norm_num) (by norm_num) (div_nonneg ht hh)
 
 theorem retention_compose (s t h : ℝ) :
     retention (s + t) h = retention s h * retention t h := by
   by_cases hz : h = 0
   · simp [retention, hz]
-  · simp only [retention, hz, if_false, add_div]
+  · simp only [retention, hz, ite_false, add_div]
     exact Real.rpow_add (by norm_num) _ _
 
 def advance (b : Bank ι) (halfLife : Value) (elapsed : ℝ) : Bank ι :=
@@ -183,7 +183,7 @@ theorem calibrated_half_life_positive (t f : ℝ) (ht : 0 < t) (hf0 : 0 < f)
   have hl : Real.log f < 0 := Real.log_neg hf0 hf1
   have htwo : 0 < Real.log (2 : ℝ) := Real.log_pos (by norm_num)
   unfold halfLifeFor
-  rw [if_neg (ne_of_lt hf1)]
+  rw [ite_eq_right (ne_of_lt hf1)]
   exact neg_pos.mpr (div_neg_of_pos_of_neg ht (div_neg_of_neg_of_pos hl htwo))
 
 theorem calibration_roundtrip (t f : ℝ) (ht : 0 < t) (hf0 : 0 < f) (hf1 : f < 1) :
@@ -196,9 +196,9 @@ theorem calibration_roundtrip (t f : ℝ) (ht : 0 < t) (hf0 : 0 < f) (hf1 : f < 
   have hlog : Real.log (1 / 2 : ℝ) = -Real.log 2 := by
     rw [Real.log_div (by norm_num) (by norm_num), Real.log_one]
     ring
-  rw [retention, if_neg hhalf, Real.rpow_def_of_pos (by norm_num)]
+  rw [retention, ite_eq_right hhalf, Real.rpow_def_of_pos (by norm_num)]
   have he : Real.log (1 / 2 : ℝ) * (t / halfLifeFor t f) = Real.log f := by
-    rw [hlog, halfLifeFor, if_neg hf]
+    rw [hlog, halfLifeFor, ite_eq_right hf]
     field_simp
   rw [he, Real.exp_log hf0]
 

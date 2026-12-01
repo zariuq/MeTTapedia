@@ -520,7 +520,7 @@ theorem modelClass_literal_not_control (program : Program) (head : String)
     cases chosen : DeclarativeSpec.controlForm (.expression (.symbol head :: arguments))
     · rfl
     · have same : selected = .control := by
-        simpa only [modelClass, chosen, if_true] using classification.symm
+        simpa only [modelClass, chosen, ite_true] using classification.symm
       exact False.elim (notControl same)
   exact ⟨ordinary, (modelClass_literal_of_noncontrol program head arguments ordinary).symm.trans classification⟩
 

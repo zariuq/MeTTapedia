@@ -253,7 +253,7 @@ theorem no_giveup_no_final (n : Nat) :
     | cons t ts ih =>
       intro w
       simp only [List.map_cons, run, attempt, onTemporary, Bool.false_and, Bool.false_eq_true,
-        if_false]
+        ite_false]
       split
       · obtain ⟨h1, h2⟩ := ih (w + 1)
         exact ⟨by simpa [Action.final] using h1, h2⟩

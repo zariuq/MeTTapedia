@@ -315,7 +315,7 @@ theorem recognize_firing (source : Bag) (firing : Firing source) :
       rw [inputChannel, outputChannel]
       exact rule.channels
     simp only [recognize, Firing.address, inputParsed, outputParsed, Option.bind_some, assemble,
-      dif_pos channels, Option.isSome_some]
+      dite_eq_left channels, Option.isSome_some]
   cases accepted : recognize source firing.address with
   | none => simp only [accepted, Option.isSome_none, Bool.false_eq_true] at present
   | some selected =>

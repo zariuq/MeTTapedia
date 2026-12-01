@@ -44,17 +44,17 @@ theorem checked_family (policy : Policy) (before : Frame) (left right : Atom) (f
     (answered : closedFamily before left right = some frames) :
     ∃ answer, TypeCheckRel policy left before right answer ∧ frames = checkedFrames [answer] := by
   by_cases wide : Widens left right
-  · simp only [closedFamily, if_pos wide, Option.some.injEq] at answered
+  · simp only [closedFamily, ite_eq_left wide, Option.some.injEq] at answered
     exact ⟨.inr before, checked_wildcard policy before left right wide, answered.symm⟩
-  · simp only [closedFamily, if_neg wide] at answered
+  · simp only [closedFamily, ite_eq_right wide] at answered
     split at answered
     next closed =>
       by_cases fits : ClosedTypeFits left right
-      · simp only [if_pos fits, Option.some.injEq] at answered
+      · simp only [ite_eq_left fits, Option.some.injEq] at answered
         have typed := (closed_type_match_iff left right before.bindings before.bindings closed.1 closed.2).mpr
           ⟨fits, rfl⟩
         exact ⟨.inr before, .accepted (.unchanged (before.preserved_type_match policy typed)), answered.symm⟩
-      · simp only [if_neg fits, Option.some.injEq] at answered
+      · simp only [ite_eq_right fits, Option.some.injEq] at answered
         refine ⟨.inl right, .rejected ?_, answered.symm⟩
         intro output matched
         exact fits ((closed_type_match_iff left right before.bindings output closed.1 closed.2).mp matched.source).1

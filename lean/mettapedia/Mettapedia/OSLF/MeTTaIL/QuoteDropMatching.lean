@@ -106,7 +106,7 @@ theorem assign_normal {assignment final : ScopedRuleMatching.Assignment} {name :
     simp only [Option.map_some]
     by_cases same : prior = value
     · subst same
-      simp only [beq_self_eq_true, if_true, Option.some.injEq] at assigned ⊢
+      simp only [beq_self_eq_true, ite_true, Option.some.injEq] at assigned ⊢
       rw [assigned]
     · simp [same] at assigned
 
@@ -185,14 +185,14 @@ theorem recoverValue?_normal {dependencies : List TypeExpr} {ambient depth : Nat
   split at found
   · cases found
   · rename_i inScope
-    rw [if_neg inScope]
+    rw [ite_eq_right inScope]
     simp only [Option.bind_eq_bind, Option.bind_eq_some_iff] at found ⊢
     obtain ⟨indices, spine, rest⟩ := found
     refine ⟨indices, spine, ?_⟩
     split at rest
     · cases rest
     · rename_i lengths
-      rw [if_neg lengths]
+      rw [ite_eq_right lengths]
       have body : ContextSubstitution.substitute (recoveryAssignment depth dependencies.length ambient indices)
           (normal declaration target) =
           normal declaration (ContextSubstitution.substitute (recoveryAssignment depth dependencies.length ambient indices)
@@ -265,7 +265,7 @@ theorem quoteFree_collection {kind : CollType} {elements : List Pattern} {rest :
 theorem finish_not_quote {label : String} (notQuote : label ≠ declaration.quoteConstructor) (arguments : List Pattern) :
     finishNormalizeReflectiveApply declaration label arguments = .apply label arguments := by
   unfold finishNormalizeReflectiveApply
-  rw [if_neg (by simpa using notQuote)]
+  rw [ite_eq_right (by simpa using notQuote)]
 
 theorem map_eraseIdx' {α β : Type} (f : α → β) : ∀ (items : List α) (index : Nat),
     (items.map f).eraseIdx index = (items.eraseIdx index).map f

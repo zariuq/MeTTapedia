@@ -804,7 +804,7 @@ def dropAbsence : AbsenceElimination where
     · rfl
   map_exec loc inner output freeLoc freeOutput := by
     rw [Finset.image_singleton]; congr 1
-    simp only [dropAbsenceAtom]; rw [if_pos ⟨occursB_false freeLoc, occursB_false freeOutput⟩]
+    simp only [dropAbsenceAtom]; rw [ite_eq_left ⟨occursB_false freeLoc, occursB_false freeOutput⟩]
 
 theorem notFree_locZ : ¬ Occurs (.symbol "not") locZ := not_occurs_of_occursB (by decide)
 theorem notFree_outputOut : ¬ Occurs (.symbol "not") outputOut := not_occurs_of_occursB (by decide)
@@ -1071,12 +1071,12 @@ def dropCalls : CallElimination where
   map_plain a free := by
     rw [Finset.image_singleton]; congr 1; unfold dropCallAtom
     split
-    · rw [if_neg]; rintro ⟨inCall, -, -⟩; exact free (occurs_exec_sink ((occursB_iff _ _).mp inCall))
+    · rw [ite_eq_right]; rintro ⟨inCall, -, -⟩; exact free (occurs_exec_sink ((occursB_iff _ _).mp inCall))
     · rfl
   map_exec loc input call inCall freeLoc freeInput := by
     rw [Finset.image_singleton]; congr 1
     simp only [dropCallAtom]
-    rw [if_pos ⟨(occursB_iff _ _).mpr inCall, occursB_false freeLoc, occursB_false freeInput⟩]
+    rw [ite_eq_left ⟨(occursB_iff _ _).mpr inCall, occursB_false freeLoc, occursB_false freeInput⟩]
   expand_plain _ _ _ member := absurd member List.not_mem_nil
   expand_quiet _ _ _ member := absurd member List.not_mem_nil
 
@@ -2442,7 +2442,7 @@ theorem staged_ground (input : InputSpec) (rows : List Subst) (atom : Atom) (gro
   cases rows with
   | nil => rfl
   | cons _ rest =>
-      simp only [List.filterMap_cons, List.foldl_cons, reduceCtorEq, if_false]
+      simp only [List.filterMap_cons, List.foldl_cons, reduceCtorEq, ite_false]
       show List.foldl morkInsertSupport [atom] (rest.filterMap fun _ => some atom) = [atom]
       apply foldl_insert_of_all_contained
       intro other member
@@ -2465,7 +2465,7 @@ theorem union_staged_out_mem (live : List Atom) (input : InputSpec) (rows : List
     outAtom ∈ morkUnionSupport live (staged input rows outAtom) ↔ rows ≠ [] := by
   rw [staged_out]
   by_cases empty : rows = []
-  · simp only [empty, if_true, ne_eq, not_true_eq_false, iff_false]
+  · simp only [empty, ite_true, ne_eq, not_true_eq_false, iff_false]
     intro member; rw [contains_of_mem live outAtom member] at absent; cases absent
   · simp [empty, morkUnionSupport, morkInsertSupport, absent]
 
@@ -2508,8 +2508,8 @@ theorem no_mainline_input_decides_absence (profile : BuildProfile) (prims : Prim
   have keyDifferent := supportKey_p_ne_target input
   have liveBeside : morkEraseSupport [absenceTargetWith input, pAtom] (absenceTargetWith input) = [pAtom] := by
     simp only [morkEraseSupport, List.filter_cons, List.filter_nil, sameMorkSupportAtom,
-      decide_true, Bool.not_true, Bool.false_eq_true, if_false, decide_eq_false keyDifferent,
-      Bool.not_false, if_true]
+      decide_true, Bool.not_true, Bool.false_eq_true, ite_false, decide_eq_false keyDifferent,
+      Bool.not_false, ite_true]
   have readBeside : morkInsertSupport [pAtom] (absenceTargetWith input) =
       [pAtom, absenceTargetWith input] := by
     simp [morkInsertSupport, morkSupportContains, morkSupportFind?, sameMorkSupportAtom, keyDifferent]
@@ -2755,7 +2755,7 @@ theorem gadget_step1 :
   simp only [fireDirective, live, read, mainlineRows, rows, bind, Except.bind, applyMainlineSinks,
     List.foldl_cons, List.foldl_nil, eagerOutputs, staged_ground _ _ _ ground_cand,
     staged_ground _ _ _ ground_remove, staged_ground _ _ _ ground_report, List.cons_ne_nil,
-    if_false, List.foldlM_cons, List.foldlM_nil, finalizeMainlineSink, pure, Except.pure]
+    ite_false, List.foldlM_cons, List.foldlM_nil, finalizeMainlineSink, pure, Except.pure]
   rw [union_frame_nil context [candAtom] (by simpa using freeCand),
     union_frame context _ [absenceStageRemove] (by simpa using freeRemove),
     union_frame context _ [absenceStageReport] (by simpa using freeReport)]; rfl
@@ -2811,12 +2811,12 @@ theorem gadget_step2 :
   · have nonempty : (context.filter fun atom => atom = pAtom).map (fun _ => ([] : Subst)) ≠ [] := by
       simp only [ne_eq, List.map_eq_nil_iff, List.filter_eq_nil_iff, decide_eq_true_eq, not_forall, not_not]
       exact ⟨pAtom, present, rfl⟩
-    simp only [nonempty, if_false, present, if_true]
+    simp only [nonempty, ite_false, present, ite_true]
     rw [subtract_frame context _ [candAtom] (by simpa using freeCand)]; rfl
   · have empty : (context.filter fun atom => atom = pAtom).map (fun _ => ([] : Subst)) = [] := by
       simp only [List.map_eq_nil_iff, List.filter_eq_nil_iff, decide_eq_true_eq]
       intro _ m same; exact present (same ▸ m)
-    simp only [empty, if_true, present, if_false]; rfl
+    simp only [empty, ite_true, present, ite_false]; rfl
 
 theorem not_mem_of_keyFree {atom : Atom} (free : KeyFree context atom) : atom ∉ context :=
   fun member => free atom member rfl
@@ -2867,7 +2867,7 @@ theorem gadget_step3_absent :
     .compat [candAtom], .sinks [.core (.remove candAtom), .core (.add outAtom)]⟩) from rfl]
   simp only [fireDirective, live, read, mainlineRows, rows, bind, Except.bind, applyMainlineSinks,
     List.foldl_cons, List.foldl_nil, eagerOutputs, union_nil, staged_ground _ _ _ ground_out,
-    staged_ground _ _ _ ground_cand, List.cons_ne_nil, if_false, List.foldlM_cons, List.foldlM_nil,
+    staged_ground _ _ _ ground_cand, List.cons_ne_nil, ite_false, List.foldlM_cons, List.foldlM_nil,
     finalizeMainlineSink, pure, Except.pure]
   rw [union_frame context _ [outAtom] (by simpa using freeOut),
     subtract_frame context _ [candAtom] (by simpa using freeCand)]; rfl
@@ -2890,11 +2890,11 @@ theorem downward_staging_decides_absence :
     freeRemove freeReport, gadget_step2 profile prims external context contextGround execFree freeCand
     freeRemove]
   by_cases present : pAtom ∈ context
-  · simp only [present, if_true, gadget_step3_present profile prims external context contextGround
+  · simp only [present, ite_true, gadget_step3_present profile prims external context contextGround
       execFree freeCand freeReport]
     rw [show context = context ++ [] from (List.append_nil context).symm,
       gadget_quiescent profile prims external context execFree [] rfl]
-  · simp only [present, if_false, gadget_step3_absent profile prims external context contextGround
+  · simp only [present, ite_false, gadget_step3_absent profile prims external context contextGround
       execFree freeCand freeOut freeReport, gadget_quiescent profile prims external context execFree
       [outAtom] rfl]
 

@@ -156,7 +156,7 @@ theorem sampledMass_eq_stateFlow_div
         (Nat.le_refl depth)
       let layer : Fin depth := ⟨step, hlt⟩
       rw [sampledMass]
-      simp only [dif_pos hlt]
+      simp only [dite_eq_left hlt]
       simp_rw [ih hprevious]
       change
         (∑ parent : Node,

@@ -343,7 +343,7 @@ theorem objectChurch_decodeEq {n : Nat} (x y : CTm Tower.Head n) :
   have carrier : programCodes.decoders.eqCarrier (SetProfile.eqName type) = some (typeTerm type) := by
     change (if true = true then (SetProfile.eqInstance? (SetProfile.eqName type)).map typeTerm
       else none) = some (typeTerm type)
-    rw [if_pos rfl, SetProfile.eqInstance?_eqName]
+    rw [ite_eq_left rfl, SetProfile.eqInstance?_eqName]
     rfl
   have s := objectChurch_step_of_decoder
     (Or.inr (Or.inr ⟨SetProfile.eqName type, typeTerm type, carrier, rfl⟩))
@@ -380,7 +380,7 @@ theorem objectChurch_decodeEq_admits {R' : Rules Tower.Head} {Q : ChurchRules R'
   have carrier : programCodes.decoders.eqCarrier (SetProfile.eqName type) = some (typeTerm type) := by
     change (if true = true then (SetProfile.eqInstance? (SetProfile.eqName type)).map typeTerm
       else none) = some (typeTerm type)
-    rw [if_pos rfl, SetProfile.eqInstance?_eqName]
+    rw [ite_eq_left rfl, SetProfile.eqInstance?_eqName]
     rfl
   have a := objectChurch_admits_of_decoder within
     (Or.inr (Or.inr ⟨SetProfile.eqName type, typeTerm type, carrier, rfl⟩)) (Γ := Γ)

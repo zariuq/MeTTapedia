@@ -86,7 +86,7 @@ theorem applySubst_fvar_single (old new name : String) :
   change applySubst (SubstEnv.extend SubstEnv.empty old (.fvar new)) (.fvar name) = _
   by_cases same : name = old
   · subst name; simp only [applySubst, SubstEnv.find_extend_empty_eq, ite_true]
-  · simp only [applySubst, SubstEnv.find_extend_empty_ne (Ne.symm same), if_neg same]
+  · simp only [applySubst, SubstEnv.find_extend_empty_ne (Ne.symm same), ite_eq_right same]
 
 /-- Closing a free name selects the corresponding de Bruijn level. -/
 theorem closeFVar_fvar (k : Nat) (binder name : String) :
@@ -108,14 +108,14 @@ theorem closeFVar_applySubst_freshen {p : Pattern} {old new bound fresh : String
         simpa only [freeVars, List.mem_singleton, ne_eq, eq_comm] using absent
       by_cases nameBound : name = bound
       · subst name
-        simp only [applySubst_fvar_single, ite_true, if_neg (Ne.symm oldFresh),
+        simp only [applySubst_fvar_single, ite_true, ite_eq_right (Ne.symm oldFresh),
           closeFVar_fvar, applySubst]
       · by_cases nameOld : name = old
         · subst name
-          simp only [applySubst_fvar_single, if_neg distinct, ite_true,
-            closeFVar_fvar, if_neg newFresh]
-        · simp only [applySubst_fvar_single, if_neg nameBound, if_neg nameOld,
-            closeFVar_fvar, if_neg nameFresh]
+          simp only [applySubst_fvar_single, ite_eq_right distinct, ite_true,
+            closeFVar_fvar, ite_eq_right newFresh]
+        · simp only [applySubst_fvar_single, ite_eq_right nameBound, ite_eq_right nameOld,
+            closeFVar_fvar, ite_eq_right nameFresh]
   | happly c args ih | hcollection c args _ ih =>
       simp only [freeVars] at absent
       simp only [applySubst, closeFVar, List.map_map]

@@ -277,7 +277,7 @@ theorem classified_modal_compilation :
       some ⟨parameters.output,
         Mettapedia.OSLF.NativeTypes.Semantics.Sorted.GeneratedCodes.form model parameters actual_parameters inputs⟩ := by
   unfold Mettapedia.OSLF.NativeTypes.Semantics.Sorted.GeneratedCodes.compile
-  rw [if_pos ⟨actual_equation_admission, rfl,
+  rw [ite_eq_left ⟨actual_equation_admission, rfl,
     Mettapedia.OSLF.NativeTypes.Generation.generated_schema_admitted (List.getElem_mem catalogue_nonempty)⟩]
   split
   · rename_i absent
@@ -328,9 +328,21 @@ def expectedReceipt : GeneralOccurrenceSemantics.Receipt :=
      localTarget := target
      target := target}⟩
 
+private theorem actual_base_introductions :
+    Mettapedia.OSLF.NativeTypes.Modal.SourceIntroduction.baseIntroductions schema supplied [] =
+      [⟨source, target, expectedReceipt.firing⟩] := by
+  cbv
+
 theorem introduced_receipt_shape :
     (introduction.val.respond supplied actual_request).receipt = expectedReceipt := by
-  cbv
+  dsimp only [introduction, introduce, Mettapedia.OSLF.NativeTypes.Modal.SourceIntroduction.m_intro_computed]
+  generalize_proofs hne
+  have hhead :
+      (Mettapedia.OSLF.NativeTypes.Modal.SourceIntroduction.baseIntroductions schema supplied []).head hne =
+        ⟨source, target, expectedReceipt.firing⟩ :=
+    List.mem_singleton.mp (actual_base_introductions ▸ List.head_mem hne)
+  rw [hhead]
+  rfl
 
 def ruleReadout (rule : RewriteRule) :
     String × List (String × TypeExpr) × List Premise × Pattern × Pattern × Option RuleBindingSpec :=

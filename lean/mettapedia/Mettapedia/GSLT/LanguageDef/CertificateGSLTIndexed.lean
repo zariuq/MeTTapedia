@@ -90,7 +90,7 @@ abbrev DerivationTotal (goal : Pattern) :=
 /-- Projection from total proof objects to their semantic definitions. -/
 def derivationProjection (goal : Pattern) :
     DerivationTotal goal ⥤ Object :=
-  CategoryTheory.CategoryOfElements.π (derivationFunctor goal)
+  Functor.Elements.π (derivationFunctor goal)
 
 /-- Total category of a definition together with one open derivation from
 the fixed ordered premise context. -/
@@ -100,7 +100,7 @@ abbrev OpenDerivationTotal (context : List Pattern) (goal : Pattern) :=
 /-- Projection from total open proofs to their semantic definitions. -/
 def openDerivationProjection (context : List Pattern) (goal : Pattern) :
     OpenDerivationTotal context goal ⥤ Object :=
-  CategoryTheory.CategoryOfElements.π
+  Functor.Elements.π
     (openDerivationFunctor context goal)
 
 /-- Total category of set-valued models, over the opposite definition
@@ -109,7 +109,7 @@ abbrev ModelTotal := (modelFunctor.{u}).Elements
 
 /-- Projection from semantic models to the definitions they realize. -/
 def modelProjection : ModelTotal.{u} ⥤ Opposite Object :=
-  CategoryTheory.CategoryOfElements.π modelFunctor.{u}
+  Functor.Elements.π modelFunctor.{u}
 
 /-- The indexed action on closed derivations is exactly the already-proved
 translation operation. -/

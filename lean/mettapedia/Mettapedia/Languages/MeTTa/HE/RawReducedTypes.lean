@@ -91,7 +91,7 @@ theorem completed_stable {object : UndefinedObject} {base : Profile} {depth : Na
   have covered := ((completed_iff ..).mp returned).1
   have later := RawBindingReconciliation.query_covered_later (matching object base) depth extra _ covered
   have replay := RawBindingReconciliation.query_replay (matching object base) depth extra _ covered
-  simpa only [compare,covered,later,if_true,replay] using returned
+  simpa only [compare,covered,later,ite_true,replay] using returned
 
 /-- Read the actual range through the reached classes. In particular,
 a returned grounded undefined object is not reinterpreted as a new

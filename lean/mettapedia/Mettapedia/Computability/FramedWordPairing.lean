@@ -725,9 +725,9 @@ def outputs (accepted refused : Γ) (different : refused ≠ accepted)
       exact WordEqualityMachine.within (secondRefusedOutputs accepted refused different first) (by omega)
     | some second =>
       by_cases same : first.length = second.length
-      · simpa only [output,if_pos same,TM2OutputsInTime,Option.map_some] using WordEqualityMachine.within
+      · simpa only [output,ite_eq_left same,TM2OutputsInTime,Option.map_some] using WordEqualityMachine.within
           (positiveOutputs accepted refused first second same) (by omega)
-      · simpa only [output,if_neg same] using mismatchOutputs accepted refused first second same
+      · simpa only [output,ite_eq_right same] using mismatchOutputs accepted refused first second same
 
 /-- Independent result decoding sees only the returned physical word. -/
 def peel : List (Cell (Γ := Γ)) → Option (List (Option (Option Γ)))

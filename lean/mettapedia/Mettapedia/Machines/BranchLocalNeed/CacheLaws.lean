@@ -438,15 +438,15 @@ private theorem step_world_transition
                       by_cases hOwner : actual = owner
                       · cases outcome with
                         | value v =>
-                            simp only [step, hL, dif_pos hOwner, List.mem_singleton] at hNext; subst next
+                            simp only [step, hL, dite_eq_left hOwner, List.mem_singleton] at hNext; subst next
                             exact .commitUpdate commitCell o actual (.value v) hL (.inr (.inl ⟨v, rfl⟩)) rfl rfl
                         | stableFault f =>
-                            simp only [step, hL, dif_pos hOwner, List.mem_singleton] at hNext; subst next
+                            simp only [step, hL, dite_eq_left hOwner, List.mem_singleton] at hNext; subst next
                             exact .commitUpdate commitCell o actual (.stableFault f) hL (.inr (.inr ⟨f, rfl⟩)) rfl rfl
                         | retryableFault _ =>
-                            simp only [step, hL, dif_pos hOwner, List.mem_singleton] at hNext; subst next
+                            simp only [step, hL, dite_eq_left hOwner, List.mem_singleton] at hNext; subst next
                             exact .commitUpdate commitCell o actual .suspended hL (.inl rfl) (by simp) (by simp)
-                      · simp only [step, hL, dif_neg hOwner, List.mem_singleton] at hNext; subst next
+                      · simp only [step, hL, dite_eq_right hOwner, List.mem_singleton] at hNext; subst next
                         exact .noop (by simp) (by simp)
                   | suspended | value _ | stableFault _ =>
                       simp only [step, hL, List.mem_singleton] at hNext; subst next
@@ -1950,7 +1950,7 @@ theorem restrict_heapClosed (heap : Heap Origin Value StableFault) (kept : Finse
     obtain ⟨target, lookup⟩ :=
       (inventory.record_exact _ record).mp (closed cell record found) child reference
     refine ⟨target, ?_⟩
-    rw [Heap.lookup_restrict _ _ recorded, if_pos (edges cell record found retained reference)]
+    rw [Heap.lookup_restrict _ _ recorded, ite_eq_left (edges cell record found retained reference)]
     exact lookup
   next _ => cases found
 
@@ -1991,7 +1991,7 @@ theorem census_restrict_lookup {Owner : Type*} [DecidableEq Owner]
   rw [Heap.lookup_restrict _ _ recorded]
   by_cases live : Mettapedia.Machines.ResourceOwnership.Live
       (inventory.resourceHeap heap recorded closed weight) roots cell
-  · rw [if_pos ((Mettapedia.Machines.ResourceOwnership.mem_census_iff_live _ _ valid cell).mpr live),
+  · rw [ite_eq_left ((Mettapedia.Machines.ResourceOwnership.mem_census_iff_live _ _ valid cell).mpr live),
       Mettapedia.Machines.ResourceOwnership.lookup_collect_of_live _ _ live]
     change heap.lookup cell = ((heap.lookup cell).map
       (fun record => ⟨record, inventory.record record, weight record⟩)).map
@@ -2000,7 +2000,7 @@ theorem census_restrict_lookup {Owner : Type*} [DecidableEq Owner]
   · have absent : cell ∉ Mettapedia.Machines.ResourceOwnership.census
         (inventory.resourceHeap heap recorded closed weight) roots :=
       fun member => live ((Mettapedia.Machines.ResourceOwnership.mem_census_iff_live _ _ valid cell).mp member)
-    rw [if_neg absent, Mettapedia.Machines.ResourceOwnership.lookup_collect_of_not_live _ _ live,
+    rw [ite_eq_right absent, Mettapedia.Machines.ResourceOwnership.lookup_collect_of_not_live _ _ live,
       Option.map_none]
 
 /-- Collect only unreachable operational cells. The source lookup and update
@@ -2044,7 +2044,7 @@ theorem collectMachine_closed {Owner : Type*} [DecidableEq Owner] (owner : Owner
     obtain ⟨record, lookup⟩ := live
     refine ⟨record, ?_⟩
     change (machine.world.heap.restrict _).lookup cell = some record
-    rw [Heap.lookup_restrict _ _ recorded, if_pos
+    rw [Heap.lookup_restrict _ _ recorded, ite_eq_left
       ((Mettapedia.Machines.ResourceOwnership.mem_census_iff_live _ _ valid cell).mpr retained)]
     exact lookup
 

@@ -50,10 +50,10 @@ theorem glued_agrees {n : Nat} (scopeOf : Fin n → Nat) (injective : Function.I
       have scopeEq : name.scope = scopeOf i := ScopedVariables.local_scope (scopeOf i) term name member
       have found : ∃ j, scopeOf j = name.scope := ⟨i, scopeEq.symm⟩
       have chosen : found.choose = i := injective (found.choose_spec.trans scopeEq)
-      simp only [glued, dif_pos found, chosen]
+      simp only [glued, dite_eq_left found, chosen]
   | inr shared =>
       have positive : 0 < n := i.pos
-      simp only [glued, dif_pos positive]
+      simp only [glued, dite_eq_left positive]
       exact agree _ _ shared
 
 /-- **Gluing.** With distinct scopes, a global solution exists exactly when a compatible family

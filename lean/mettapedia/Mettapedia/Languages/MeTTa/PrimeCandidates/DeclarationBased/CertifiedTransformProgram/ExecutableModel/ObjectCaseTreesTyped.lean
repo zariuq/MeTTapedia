@@ -82,7 +82,7 @@ theorem treeTypes_listed {name : DeclName} {type : Tower.Tm 0}
   · by_cases second : name = halfN
     · exact .inr (.inl second)
     · unfold treeTypes at listed
-      rw [if_neg first, if_neg second] at listed
+      rw [ite_eq_right first, ite_eq_right second] at listed
       cases listed
 
 /-- The declaring stage: the numbers, their constructors and the three names
@@ -534,7 +534,7 @@ theorem bad_fresh {name : DeclName} {type : Tower.Tm 0} (listed : badTypes name 
   · subst same
     decide
   · unfold badTypes at listed
-    rw [if_neg same] at listed
+    rw [ite_eq_right same] at listed
     cases listed
 
 /-- The control's package contains the stage of the numbers. -/

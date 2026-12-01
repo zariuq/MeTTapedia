@@ -75,7 +75,7 @@ def terminalMatch?_sound
           exact ⟨.any lookup, rfl⟩
   | eof =>
       by_cases atEnd : start = input.length
-      · rw [terminalMatch?, if_pos atEnd] at accepted
+      · rw [terminalMatch?, ite_eq_left atEnd] at accepted
         have pairExact : (start, []) = (stop, children) :=
           Option.some.inj accepted
         have stopExact : start = stop := congrArg Prod.fst pairExact
@@ -90,7 +90,7 @@ def terminalMatch?_sound
       | none => simp [terminalMatch?, lookup] at accepted
       | some codepoint =>
           by_cases exactCodepoint : expected = codepoint
-          · simp only [terminalMatch?, lookup, exactCodepoint, if_pos,
+          · simp only [terminalMatch?, lookup, exactCodepoint, ite_eq_left,
               Option.some.injEq, Prod.mk.injEq] at accepted
             rcases accepted with ⟨rfl, rfl⟩
             subst expected
@@ -102,7 +102,7 @@ def terminalMatch?_sound
       | some codepoint =>
           by_cases classEvidence :
               profile.classAccepts? className codepoint = some true
-          · simp only [terminalMatch?, lookup, classEvidence, if_pos,
+          · simp only [terminalMatch?, lookup, classEvidence, ite_eq_left,
               Option.some.injEq, Prod.mk.injEq] at accepted
             rcases accepted with ⟨rfl, rfl⟩
             exact ⟨.classMember lookup classEvidence, rfl⟩
@@ -272,7 +272,7 @@ theorem enumerateLexicalRows_sound
   obtain ⟨position, _, positionMember⟩ := member
   by_cases resultSortExact :
       (plan.lexical.productions.get position).resultSort = resultSort
-  · rw [if_pos resultSortExact] at positionMember
+  · rw [ite_eq_left resultSortExact] at positionMember
     cases matchedResult :
         terminalMatch? profile input
           (plan.lexical.productions.get position).matcher start with
@@ -284,16 +284,16 @@ theorem enumerateLexicalRows_sound
         rw [matchedResult] at positionMember
         simp only at positionMember
         by_cases stopExact : actualStop = stop
-        · rw [if_pos stopExact] at positionMember
+        · rw [ite_eq_left stopExact] at positionMember
           simp only [List.mem_singleton] at positionMember
           subst row
           subst actualStop
           have matched := terminalMatch?_sound matchedResult
           exact ⟨.lexical position.val position.isLt rfl
             resultSortExact rfl matched⟩
-        · rw [if_neg stopExact] at positionMember
+        · rw [ite_eq_right stopExact] at positionMember
           simp at positionMember
-  · rw [if_neg resultSortExact] at positionMember
+  · rw [ite_eq_right resultSortExact] at positionMember
     simp at positionMember
 
 /-- Both mutually recursive enumerators are sound at every finite height. -/
@@ -325,7 +325,7 @@ theorem enumerateWithin_sound (fuel : Nat) :
             List.mem_flatMap.mp structuralMember
           by_cases resultSortExact :
               (plan.structural.get position).resultSort = resultSort
-          · rw [if_pos resultSortExact] at positionMember
+          · rw [ite_eq_left resultSortExact] at positionMember
             obtain ⟨body, bodyMember, rowExact⟩ :=
               List.mem_map.mp positionMember
             subst row
@@ -334,13 +334,13 @@ theorem enumerateWithin_sound (fuel : Nat) :
                 start stop body bodyMember
             exact ⟨.structural position.val position.isLt
               resultSortExact rfl bodyReplay⟩
-          · rw [if_neg resultSortExact] at positionMember
+          · rw [ite_eq_right resultSortExact] at positionMember
             simp at positionMember
       · intro profile plan input items start stop row member
         cases items with
         | nil =>
             by_cases cursorExact : start = stop
-            · simp only [enumerateItemsWithin, cursorExact, if_pos,
+            · simp only [enumerateItemsWithin, cursorExact, ite_eq_left,
                 List.mem_singleton] at member
               subst row
               subst stop
@@ -435,7 +435,7 @@ theorem ParserPackDerivesAt.mem_enumerateDerivationsWithin
             ⟨position, valid⟩
           refine ⟨occurrence, by simp, ?_⟩
           have terminalComplete := terminalMatch?_complete matched
-          simp only [occurrence, resultSortExact, if_pos, matcherExact,
+          simp only [occurrence, resultSortExact, ite_eq_left, matcherExact,
             terminalComplete, ruleLabelExact, List.mem_singleton]
           rfl
   | structural position valid resultSortExact ruleLabelExact body bodyIH =>
@@ -451,7 +451,7 @@ theorem ParserPackDerivesAt.mem_enumerateDerivationsWithin
           apply List.mem_flatMap.mpr
           let occurrence : Fin plan.structural.length := ⟨position, valid⟩
           refine ⟨occurrence, by simp, ?_⟩
-          simp only [occurrence, resultSortExact, if_pos]
+          simp only [occurrence, resultSortExact, ite_eq_left]
           apply List.mem_map.mpr
           refine ⟨{ certificate := ItemsCertificate.ofDerivation body
                     children := _ }, bodyIH fuel bodyBound, ?_⟩

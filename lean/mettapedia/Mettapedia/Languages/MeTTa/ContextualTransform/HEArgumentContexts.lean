@@ -175,12 +175,12 @@ theorem lastArgument_stops_iff (source : Entry.Value) (row : Result) :
 
 theorem finishLastArgument_of_stopped {source : Entry.Value} {row : Result}
     (stopped : ArgumentStopped source row) : finishLastArgument source row = row :=
-  if_pos ((lastArgument_stops_iff source row).mpr stopped)
+  ite_eq_left ((lastArgument_stops_iff source row).mpr stopped)
 
 theorem finishLastArgument_of_ordinary {source : Entry.Value} {row : Result}
     (ordinary : ¬ArgumentStopped source row) :
     finishLastArgument source row = (Entry.Value.argumentPacket [row.1], row.2) :=
-  if_neg (fun stopped => ordinary ((lastArgument_stops_iff source row).mp stopped))
+  ite_eq_right (fun stopped => ordinary ((lastArgument_stops_iff source row).mp stopped))
 
 private theorem last_arguments_exact
     {environment : WorldEnvironment Context World} {label : Context}
@@ -356,7 +356,7 @@ theorem finishForcedThenHeld_of_ordinary (policy : Policy) (template : Entry.Val
     {operand : Entry.Value} {row : Result} (ordinary : ¬ArgumentStopped operand row) :
     finishForcedThenHeld policy operand template row =
       argumentPrepend row.1 (finishLastArgument template (row.2.read policy template, row.2)) :=
-  if_neg (fun stop => ordinary ((lastArgument_stops_iff operand row).mp stop))
+  ite_eq_right (fun stop => ordinary ((lastArgument_stops_iff operand row).mp stop))
 
 private theorem singleton_atom_finishes
     {environment : WorldEnvironment Context World} {label : Context}
@@ -395,7 +395,7 @@ private theorem forced_then_held_branches
       | stopped stop rest =>
         obtain ⟨rfl, rfl⟩ := ih.mp rest
         have holds := (lastArgument_stops_iff operand row).mpr stop
-        exact ⟨by rw [List.map_cons, finishForcedThenHeld, if_pos holds], rfl⟩
+        exact ⟨by rw [List.map_cons, finishForcedThenHeld, ite_eq_left holds], rfl⟩
       | continuing ordinary last rest =>
         obtain ⟨rfl, rfl⟩ := singleton_atom_finishes.mp last
         obtain ⟨rfl, rfl⟩ := ih.mp rest
@@ -403,7 +403,7 @@ private theorem forced_then_held_branches
           (finishForcedThenHeld_of_ordinary policy template ordinary).symm, rfl⟩
     · rintro ⟨rfl, rfl⟩
       by_cases stop : ArgumentStopped operand row
-      · rw [List.map_cons, finishForcedThenHeld, if_pos ((lastArgument_stops_iff operand row).mpr stop)]
+      · rw [List.map_cons, finishForcedThenHeld, ite_eq_left ((lastArgument_stops_iff operand row).mpr stop)]
         exact .stopped stop (ih.mpr ⟨rfl, rfl⟩)
       · rw [List.map_cons, finishForcedThenHeld_of_ordinary policy template stop]
         exact .continuing stop (singleton_atom_finishes.mpr ⟨rfl, rfl⟩) (ih.mpr ⟨rfl, rfl⟩)

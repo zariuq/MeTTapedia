@@ -413,15 +413,15 @@ outcome read `|a + b|²`. -/
 theorem interferometer_symmetric (a b : Amplitude) (o : E) :
     endReadout (fun _ : Bool => o) (fun x => if x then a else b) Finset.univ =
       born a + born b + interference a b := by
-  rw [endReadout_of_one_end _ Finset.univ_nonempty fun _ _ => rfl, Fintype.sum_bool, if_pos rfl,
-    if_neg (by decide), born_add]
+  rw [endReadout_of_one_end _ Finset.univ_nonempty fun _ _ => rfl, Fintype.sum_bool, ite_eq_left rfl,
+    ite_eq_right (by decide), born_add]
 
 /-- **The minimal interferometer, distinguishing.** Two matchings reaching distinct outcomes
 read `|a|² + |b|²`. -/
 theorem interferometer_distinguishing (a b : Amplitude) :
     endReadout (fun x : Bool => x) (fun x => if x then a else b) Finset.univ = born a + born b := by
-  rw [endReadout_of_injOn _ fun _ _ _ _ h => h, classicalWeight, Fintype.sum_bool, if_pos rfl,
-    if_neg (by decide)]
+  rw [endReadout_of_injOn _ fun _ _ _ _ h => h, classicalWeight, Fintype.sum_bool, ite_eq_left rfl,
+    ite_eq_right (by decide)]
 
 /-- **Destructive interference at the interferometer**: opposite values on a symmetric
 continuation read `0`, while distinguishing continuations read `2 |a|²`. -/
@@ -430,8 +430,8 @@ theorem interferometer_destructive (a : Amplitude) (o : E) :
       endReadout (fun x : Bool => x) (fun x => if x then a else -a) Finset.univ =
         2 * born a := by
   refine ⟨?_, ?_⟩
-  · rw [endReadout_of_one_end _ Finset.univ_nonempty fun _ _ => rfl, Fintype.sum_bool, if_pos rfl,
-      if_neg (by decide), add_neg_cancel, born_zero]
+  · rw [endReadout_of_one_end _ Finset.univ_nonempty fun _ _ => rfl, Fintype.sum_bool, ite_eq_left rfl,
+      ite_eq_right (by decide), add_neg_cancel, born_zero]
   · rw [interferometer_distinguishing, Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRuns.AmplitudeRuns.born_neg]
     ring
 

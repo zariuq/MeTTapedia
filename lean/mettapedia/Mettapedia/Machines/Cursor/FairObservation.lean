@@ -1303,7 +1303,7 @@ theorem nextCost_split (price : kernel.State → Cost) (first second : Nat) (sta
       have endpoint := congrArg Prod.fst (MachineCore.runSlice_add kernel first second state)
       have combined := MachineCore.Attempts.cost_split kernel price first second state
       simp only [secondPositive, and_true] at combined
-      simp only [nextCost, if_neg firstZero, if_neg secondZero, if_neg combinedNonzero,
+      simp only [nextCost, ite_eq_right firstZero, ite_eq_right secondZero, ite_eq_right combinedNonzero,
         firstPositive, secondPositive, and_self, and_true, ↓reduceIte]
       rw [endpoint]
       calc
@@ -1319,7 +1319,7 @@ theorem nextCost_le (price : kernel.State → Cost) (bound : Cost) (nonnegative 
     nextCost kernel quantum price state ≤ callAllowance quantum • bound := by
   by_cases zero : quantum = 0
   · simp [nextCost, callAllowance, zero]
-  · simpa only [nextCost, callAllowance, if_neg zero, add_nsmul, one_nsmul] using
+  · simpa only [nextCost, callAllowance, ite_eq_right zero, add_nsmul, one_nsmul] using
       add_le_add (MachineCore.Attempts.cost_le kernel price bound nonnegative localBound quantum state)
         (localBound (MachineCore.runSlice kernel quantum state).1)
 
@@ -1535,7 +1535,7 @@ theorem terminal_after_structural_allowance (graph : Graph) (maximum : Nat)
   rw [sliceMachine_run] at final
   simp only [sliceMachine] at final
   have positive : structuralRank graph state + 1 ≠ 0 := by omega
-  simp only [producer, if_neg positive, sliceMachine_run, final]
+  simp only [producer, ite_eq_right positive, sliceMachine_run, final]
 
 /-- The producer's final inspection may scan the unfinished row without
 installing it. Its physical comparison price must therefore be retained

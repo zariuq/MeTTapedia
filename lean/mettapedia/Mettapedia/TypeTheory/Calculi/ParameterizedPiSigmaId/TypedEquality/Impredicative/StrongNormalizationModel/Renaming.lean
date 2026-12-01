@@ -655,13 +655,13 @@ theorem validConstants_declared {f : DeclName → DeclName} {R : Rules Head} {c 
   | none => simp
   | some T' =>
       by_cases v : ValidTyS M .nil (T'.mapConst f)
-      · simp only [v, if_true, Option.some.injEq]
+      · simp only [v, ite_true, Option.some.injEq]
         constructor
         · rintro rfl
           exact ⟨rfl, v⟩
         · rintro ⟨rfl, -⟩
           rfl
-      · simp only [v, if_false, Option.some.injEq]
+      · simp only [v, ite_false, Option.some.injEq]
         constructor
         · intro h
           cases h

@@ -50,7 +50,7 @@ theorem refused_iff (code : Code) (bound input output : Nat) :
   | some actual =>
       by_cases same : actual = 1
       · simp [observe, result, completed, same, eq_comm]
-      · simp only [observe, result, completed, if_neg same, Observation.refused.injEq, Option.some.injEq]
+      · simp only [observe, result, completed, ite_eq_right same, Observation.refused.injEq, Option.some.injEq]
         constructor
         · intro equality
           exact ⟨by simpa only [← equality] using same, equality⟩

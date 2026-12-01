@@ -442,7 +442,7 @@ theorem scheduleBody_sound
       cases symbol with
       | terminal codepoint =>
           by_cases lookup : input[start]? = some codepoint
-          · simp only [scheduleBody, lookup, if_pos] at member
+          · simp only [scheduleBody, lookup, ite_eq_left] at member
             obtain ⟨rest, restMember, rfl⟩ := List.mem_map.mp member
             obtain ⟨restDerivation, restReplay⟩ :=
               inductionHypothesis restMember
@@ -464,7 +464,7 @@ theorem scheduleBody_sound
           | none => simp [scheduleBody, lookup] at member
           | some codepoint =>
               by_cases codepointMember : codepoint ∈ codepoints
-              · simp only [scheduleBody, lookup, codepointMember, if_pos] at member
+              · simp only [scheduleBody, lookup, codepointMember, ite_eq_left] at member
                 obtain ⟨rest, restMember, rfl⟩ := List.mem_map.mp member
                 obtain ⟨restDerivation, restReplay⟩ :=
                   inductionHypothesis restMember
@@ -522,7 +522,7 @@ theorem scheduleBody_complete
                       candidate.certificates
                   trees := .terminal codepoint :: candidate.trees }
               refine ⟨result, ?_, stopEq, ?_, ?_⟩
-              · simp only [scheduleBody, lookup, if_pos]
+              · simp only [scheduleBody, lookup, ite_eq_left]
                 exact List.mem_map.mpr ⟨candidate, member, rfl⟩
               · simp [result, treesEq]
               · simpa [result, treesEq] using
@@ -560,7 +560,7 @@ theorem scheduleBody_complete
                       candidate.certificates
                   trees := .terminal codepoint :: candidate.trees }
               refine ⟨result, ?_, stopEq, ?_, ?_⟩
-              · simp only [scheduleBody, lookup, codepointMember, if_pos]
+              · simp only [scheduleBody, lookup, codepointMember, ite_eq_left]
                 exact List.mem_map.mpr ⟨candidate, member, rfl⟩
               · simp [result, treesEq]
               · simpa [result, treesEq] using
@@ -690,13 +690,13 @@ theorem scheduleCategory_sound
       obtain ⟨production, productionMember, productionBranch⟩ :=
         List.mem_flatMap.mp member
       by_cases categoryEq : production.category = category
-      · simp only [categoryEq, if_pos] at productionBranch
+      · simp only [categoryEq, ite_eq_left] at productionBranch
         obtain ⟨body, bodyMember, candidateBranch⟩ :=
           List.mem_flatMap.mp productionBranch
         by_cases guardsAccepted :
             guardsPass (scheduleCategory grammar input fuel) input
               production.guards body.stop = true
-        · simp only [guardsAccepted, if_pos] at candidateBranch
+        · simp only [guardsAccepted, ite_eq_left] at candidateBranch
           have candidateEq : candidate =
               { stop := body.stop
                 certificate := .node production.sourceRule
@@ -758,14 +758,14 @@ theorem scheduleCategory_complete
           refine ⟨result, ?_, bodyStop, ?_, ?_⟩
           · simp only [scheduleCategory, List.mem_flatMap]
             refine ⟨production, productionMember, ?_⟩
-            rw [if_pos (by rfl)]
+            rw [ite_eq_left (by rfl)]
             apply List.mem_flatMap.mpr
             refine ⟨bodyCandidate, bodyMember, ?_⟩
             have guardsAtCandidate :
                 guardsPass (scheduleCategory grammar input fuel) input
                   production.guards bodyCandidate.stop = true := by
               simpa [bodyStop] using guardsAccepted
-            rw [if_pos guardsAtCandidate]
+            rw [ite_eq_left guardsAtCandidate]
             simp [result]
           · simp [result, bodyTrees]
           · simpa [result, bodyStop, bodyTrees] using

@@ -178,9 +178,9 @@ theorem same_scope_identity {User : Type} (source : State User) (current : Scope
             simp only [sameScope, front]
             have unchanged := frontier_identity before mark pending pendingMarks current front
             cases active : frameActive source with
-            | true => simp only [if_true, unchanged]
+            | true => simp only [ite_true, unchanged]
             | false =>
-                simp only [Bool.false_eq_true, if_false]
+                simp only [Bool.false_eq_true, ite_false]
                 cases goals : before.1.goals with
                 | nil => simp only [unchanged]
                 | cons first older => cases first <;> simp_all
@@ -197,7 +197,7 @@ theorem advance_stack_identity {User : Type} {Held : Nat → Work User → Prop}
       | nil => simp only [PettaScopeMarks.Stack, scopes] at held; cases held
       | cons label labels =>
           have owner := (List.forall₂_cons.mp (scopes ▸ held)).1
-          simp only [advance, scopes, if_true]
+          simp only [advance, scopes, ite_true]
           rw [same_scope_identity source current label (PettaScopeMarks.Frontier.length owner.1)]
           rfl
 
@@ -216,15 +216,15 @@ theorem advance_replacement {User : Type} (source : State User) (current : Scope
     simp only [sameScope, front]
     cases active : frameActive source with
     | true =>
-        simp only [if_true]
+        simp only [ite_true]
         rw [frontier_replacement]
     | false =>
-        simp only [Bool.false_eq_true, if_false]
+        simp only [Bool.false_eq_true, ite_false]
         have notCommit := ordinary.resolve_left (by simp [active])
         split
         next older atCommit => exact (notCommit older atCommit).elim
         next => rw [frontier_replacement]
-  simp only [advance, scopes, install, atScope, Option.map_some, if_true]
+  simp only [advance, scopes, install, atScope, Option.map_some, ite_true]
 
 theorem advance_push {User : Type} (source : State User) (current : Scope User) (parents : List (Scope User))
     (before : Work User) (pending : List (Work User)) (child : Scope User)

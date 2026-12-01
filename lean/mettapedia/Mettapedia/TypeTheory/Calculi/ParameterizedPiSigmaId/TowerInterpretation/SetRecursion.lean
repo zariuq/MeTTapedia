@@ -122,7 +122,7 @@ theorem ev_resultAt (M : CTm Head 1) {a r p : Nat} (below : p < a) (args recs : 
   rw [resultAt, ev_subst]
   congr 1
   funext i
-  rw [dif_pos below]
+  rw [dite_eq_left below]
   show (args ++ recs).getD (a + r - 1 - (r + (a - 1 - p))) ∅ = args.getD p ∅
   rw [show a + r - 1 - (r + (a - 1 - p)) = p by omega, List.getD_eq_getElem?_getD,
     List.getD_eq_getElem?_getD, List.getElem?_append_left (by omega)]

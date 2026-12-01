@@ -462,7 +462,7 @@ theorem cached_map_bridgeRoute (q : ℝ) :
     probability ((cachedCorrespondence q).map (toBridge ≫ crossBridge)) = 9 / 10 := by
   change (if isBridgeRoute bridgeRoute then (9 / 10 : ℝ) else pathProbability q bridgeRoute) =
     9 / 10
-  rw [if_pos isBridgeRoute_bridgeRoute]
+  rw [ite_eq_left isBridgeRoute_bridgeRoute]
 
 theorem cached_map_legs (q : ℝ) :
     probability ((cachedCorrespondence q).map toBridge ≫ (cachedCorrespondence q).map crossBridge) =

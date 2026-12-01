@@ -281,7 +281,7 @@ theorem run_split [DecidableEq Atom] (R : Rules.{u, v} Atom) (store store' : Sto
       rw [found] at fired
       by_cases admitted : R.admits w kept [] products = true
       · simp only [List.nodup_nil, List.not_mem_nil, false_implies, implies_true, and_self,
-          decide_true, admitted, Bool.and_self, if_true, Option.some.injEq] at fired
+          decide_true, admitted, Bool.and_self, ite_true, Option.some.injEq] at fired
         subst fired
         have run := run_components R w keep products kept admitted (List.finRange products.length)
           store found
@@ -418,7 +418,7 @@ theorem consume_append (store more : Store Atom) (slots : List Nat)
     · rw [Array.getElem_append_left (by simpa using low), Array.getElem_append_left (by simpa using low)]
       simp only [Array.getElem_mapIdx]
     · have notIn : i ∉ slots := fun member => low (inside i member)
-      rw [if_neg notIn, Array.getElem_append_right (by simpa using low),
+      rw [ite_eq_right notIn, Array.getElem_append_right (by simpa using low),
         Array.getElem_append_right (by simpa using low)]
       simp
 
@@ -432,7 +432,7 @@ theorem readLive_consume_append {store more : Store Atom} {slots : List Nat} :
       simp only [readLive]
       have entry : (consume store slots ++ more)[i]? = store[i]? := by
         rw [Array.getElem?_append_left (by simpa [consume_size] using here.1),
-          consume_getElem? store slots i here.1, if_neg here.2, Array.getElem?_eq_getElem here.1]
+          consume_getElem? store slots i here.1, ite_eq_right here.2, Array.getElem?_eq_getElem here.1]
       rw [entry, readLive_consume_append fun j member => outside j (List.mem_cons_of_mem _ member)]
 
 /-- Unfold a successful firing. -/
@@ -481,7 +481,7 @@ theorem independent_commute {R : Rules.{u, v} Atom} {store middle final : Store 
   have firedSecond' : fire R store second =
       some (consume store second.take ++ (second.produce.map some).toArray) := by
     simp only [fire, keep₂', take₂']
-    rw [if_pos admitted₂]
+    rw [ite_eq_left admitted₂]
   have keep₁' : readLive (consume store second.take ++ (second.produce.map some).toArray) first.keep =
       some kept₁ := by
     rw [readLive_consume_append fun i member =>
@@ -496,7 +496,7 @@ theorem independent_commute {R : Rules.{u, v} Atom} {store middle final : Store 
     consume (consume store second.take ++ (second.produce.map some).toArray) first.take ++
       (first.produce.map some).toArray, firedSecond', ?_, ?_⟩
   · simp only [fire, keep₁', take₁']
-    rw [if_pos admitted₁]
+    rw [ite_eq_left admitted₁]
   · have secondTakeInside : ∀ i ∈ second.take, i < store.size :=
       fun i member => (secondOutside i (Or.inr member)).1
     have firstTakeInside : ∀ i ∈ first.take, i < store.size :=

@@ -317,10 +317,10 @@ def scanRun (fileId : String) (state : IncrementalScanState)
     (scanStep fileId state byte config).cursor = state.cursor + 1 := by
   unfold scanStep
   by_cases space : sourceWhitespace byte config = true
-  · rw [if_pos space]
+  · rw [ite_eq_left space]
     rcases state with ⟨cursor, mode, completedRev⟩
     cases mode <;> rfl
-  · rw [if_neg space]
+  · rw [ite_eq_right space]
     rcases state with ⟨cursor, mode, completedRev⟩
     cases mode <;> rfl
 
@@ -399,10 +399,10 @@ theorem finalizeScan_scanRun
       rcases state with ⟨cursor, mode, completedRev⟩
       unfold scanStep
       by_cases space : sourceWhitespace byte config = true
-      · rw [if_pos space]
+      · rw [ite_eq_left space]
         cases mode <;>
           simp_all [applySeparatorDecision]
-      · rw [if_neg space]
+      · rw [ite_eq_right space]
         cases mode <;>
           simp_all [applySeparatorDecision]
 
@@ -501,7 +501,7 @@ theorem tokenizeListFrom_drop_eq_tokenizeFrom
       (tokenizeFrom fileId bytes cursor mode config).1 := by
   rw [tokenizeFrom]
   by_cases inBounds : cursor < bytes.size
-  · simp only [dif_pos inBounds]
+  · simp only [dite_eq_left inBounds]
     have listBound : cursor < bytes.data.toList.length := by
       simpa using inBounds
     rw [List.drop_eq_getElem_cons listBound]
@@ -513,7 +513,7 @@ theorem tokenizeListFrom_drop_eq_tokenizeFrom
     conv_lhs => rw [tokenizeListFrom.eq_def]
     by_cases space : sourceWhitespace (bytes.get cursor inBounds) config = true
     · have rhsSpace : sourceWhitespace bytes[cursor] config = true := space
-      simp only [if_pos space]
+      simp only [ite_eq_left space]
       cases mode with
       | separator =>
           split
@@ -529,7 +529,7 @@ theorem tokenizeListFrom_drop_eq_tokenizeFrom
           · rename_i rhsNotSpace
             exact (rhsNotSpace rhsSpace).elim
     · have rhsNotSpace : ¬ sourceWhitespace bytes[cursor] config = true := space
-      simp only [if_neg space]
+      simp only [ite_eq_right space]
       cases mode with
       | separator =>
           split
@@ -550,7 +550,7 @@ theorem tokenizeListFrom_drop_eq_tokenizeFrom
       List.drop_eq_nil_iff.mpr (by
         simp)
     rw [dropNil, tokenizeListFrom.eq_def]
-    simp only [dif_neg inBounds]
+    simp only [dite_eq_right inBounds]
     cases mode <;> rfl
 termination_by bytes.size - cursor
 decreasing_by
@@ -599,29 +599,29 @@ theorem TokenizesFrom.eq_tokenizeFrom
   induction derivation with
   | endSeparator cursor atEnd =>
       rw [tokenizeFrom]
-      simp only [dif_neg atEnd]
+      simp only [dite_eq_right atEnd]
   | endToken cursor start atEnd =>
       rw [tokenizeFrom]
-      simp only [dif_neg atEnd]
+      simp only [dite_eq_right atEnd]
   | whitespaceSeparator cursor spans inBounds isSpace rest inductionHypothesis =>
       rw [tokenizeFrom]
-      simp only [dif_pos inBounds, dif_pos isSpace]
+      simp only [dite_eq_left inBounds, dite_eq_left isSpace]
       exact inductionHypothesis
   | whitespaceToken cursor start spans inBounds isSpace rest inductionHypothesis =>
       rw [tokenizeFrom]
-      simp only [dif_pos inBounds, dif_pos isSpace]
+      simp only [dite_eq_left inBounds, dite_eq_left isSpace]
       exact congrArg ({ fileId, start, stop := cursor } :: ·) inductionHypothesis
   | nonWhitespaceSeparator cursor spans inBounds notSpace rest inductionHypothesis =>
       rw [tokenizeFrom]
       have notTrue : ¬ sourceWhitespace bytes[cursor] config = true := by
         simp only [notSpace, Bool.false_eq_true, not_false_eq_true]
-      simp only [dif_pos inBounds, dif_neg notTrue]
+      simp only [dite_eq_left inBounds, dite_eq_right notTrue]
       exact inductionHypothesis
   | nonWhitespaceToken cursor start spans inBounds notSpace rest inductionHypothesis =>
       rw [tokenizeFrom]
       have notTrue : ¬ sourceWhitespace bytes[cursor] config = true := by
         simp only [notSpace, Bool.false_eq_true, not_false_eq_true]
-      simp only [dif_pos inBounds, dif_neg notTrue]
+      simp only [dite_eq_left inBounds, dite_eq_right notTrue]
       exact inductionHypothesis
 
 /-- The raw-byte tokenization relation is functional. -/
@@ -662,13 +662,13 @@ theorem feedTrace_normalizedSpans_prefix
       simp only [currentScanMode?, Option.some.injEq] at current
       subst mode
       rw [tokenizeFrom]
-      simp only [dif_neg atEnd]
+      simp only [dite_eq_right atEnd]
       exact List.prefix_refl []
   | endCurrent cursor start before atEnd =>
       simp only [currentScanMode?, Option.some.injEq] at current
       subst mode
       rw [tokenizeFrom]
-      simp only [dif_neg atEnd]
+      simp only [dite_eq_right atEnd]
       exact List.nil_prefix
   | endCarried cursor oldBase start oldBytes before atEnd =>
       simp [currentScanMode?] at current
@@ -679,7 +679,7 @@ theorem feedTrace_normalizedSpans_prefix
         rw [sourceWhitespace_eq_modeWhitespace _ before.db.config]
         exact isSpace
       rw [tokenizeFrom]
-      simp only [dif_pos inBounds, dif_pos sourceSpace]
+      simp only [dite_eq_left inBounds, dite_eq_left sourceSpace]
       have result := ih rfl
       have configEq := ParserState.updateLine_db_config before (0 + cursor) bytes[cursor]!
       have spansEq := congrArg
@@ -695,7 +695,7 @@ theorem feedTrace_normalizedSpans_prefix
         rw [sourceWhitespace_eq_modeWhitespace _ before.db.config]
         exact isSpace
       rw [tokenizeFrom]
-      simp only [dif_pos inBounds, dif_pos sourceSpace]
+      simp only [dite_eq_left inBounds, dite_eq_left sourceSpace]
       simp [normalizedCallSpan, normalizedOriginSpan, currentCall]
   | currentContinue cursor start before final calls
       inBounds isSpace tokenOk rest ih =>
@@ -705,7 +705,7 @@ theorem feedTrace_normalizedSpans_prefix
         rw [sourceWhitespace_eq_modeWhitespace _ before.db.config]
         exact isSpace
       rw [tokenizeFrom]
-      simp only [dif_pos inBounds, dif_pos sourceSpace,
+      simp only [dite_eq_left inBounds, dite_eq_left sourceSpace,
         List.map_cons, List.cons_prefix_cons]
       constructor
       · simp [normalizedCallSpan, normalizedOriginSpan, currentCall]
@@ -732,7 +732,7 @@ theorem feedTrace_normalizedSpans_prefix
       have notTrue : ¬ sourceWhitespace bytes[cursor] before.db.config = true := by
         simp [sourceNotSpace]
       rw [tokenizeFrom]
-      simp only [dif_pos inBounds, dif_neg notTrue]
+      simp only [dite_eq_left inBounds, dite_eq_right notTrue]
       exact ih rfl
   | nonWhitespaceToken cursor oldToken before final calls
       inBounds notSpace rest ih =>
@@ -746,7 +746,7 @@ theorem feedTrace_normalizedSpans_prefix
           have notTrue : ¬ sourceWhitespace bytes[cursor] before.db.config = true := by
             simp [sourceNotSpace]
           rw [tokenizeFrom]
-          simp only [dif_pos inBounds, dif_neg notTrue]
+          simp only [dite_eq_left inBounds, dite_eq_right notTrue]
           exact ih rfl
       | old oldBase start oldBytes =>
           simp [currentScanMode?] at current
@@ -880,7 +880,7 @@ theorem feedTrace_normalizedSpans_complete
         rw [sourceWhitespace_eq_modeWhitespace _ before.db.config]
         exact isSpace
       rw [tokenizeFrom]
-      simp only [dif_pos inBounds, dif_pos sourceSpace]
+      simp only [dite_eq_left inBounds, dite_eq_left sourceSpace]
       have configEq := ParserState.updateLine_db_config before (0 + cursor) bytes[cursor]!
       have spansEq := congrArg
         (fun config => (tokenizeFrom fileId bytes (cursor + 1) .separator config).1)
@@ -901,7 +901,7 @@ theorem feedTrace_normalizedSpans_complete
         rw [sourceWhitespace_eq_modeWhitespace _ before.db.config]
         exact isSpace
       rw [tokenizeFrom]
-      simp only [dif_pos inBounds, dif_pos sourceSpace, List.map_cons,
+      simp only [dite_eq_left inBounds, dite_eq_left sourceSpace, List.map_cons,
         List.cons_append]
       have configEq : (afterCurrentLine 0 bytes start cursor before).db.config =
           before.db.config := by simp [afterCurrentLine, currentCall]
@@ -929,7 +929,7 @@ theorem feedTrace_normalizedSpans_complete
       have notTrue : ¬ sourceWhitespace bytes[cursor] before.db.config = true := by
         simp [sourceNotSpace]
       rw [tokenizeFrom]
-      simp only [dif_pos inBounds, dif_neg notTrue]
+      simp only [dite_eq_left inBounds, dite_eq_right notTrue]
       exact callsEq
   | nonWhitespaceToken cursor oldToken before final calls
       inBounds notSpace rest ih =>
@@ -946,7 +946,7 @@ theorem feedTrace_normalizedSpans_complete
           have notTrue : ¬ sourceWhitespace bytes[cursor] before.db.config = true := by
             simp [sourceNotSpace]
           rw [tokenizeFrom]
-          simp only [dif_pos inBounds, dif_neg notTrue]
+          simp only [dite_eq_left inBounds, dite_eq_right notTrue]
           exact callsEq
       | old oldBase start oldBytes =>
           simp [currentScanMode?] at current

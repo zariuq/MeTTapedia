@@ -196,7 +196,7 @@ theorem stepData_iff (services : Services) (state : Configuration) (action : Act
       WellFormed state ∧ ObservedStep services state action := by
   rw [stepData_configurationData]
   by_cases valid : WellFormed state
-  · simp only [if_pos valid]
+  · simp only [ite_eq_left valid]
     constructor
     · intro executed
       rcases Option.map_eq_some_iff.mp executed with ⟨actual, actualStep, represented⟩
@@ -221,7 +221,7 @@ theorem stepData_decoded_iff (services : Services) (input output : Atom) :
       · simp only [stepData, decoded]
         change (if WellFormed state then actionData <$> (machine services).step state else none)
           = some output ↔ _
-        rw [if_pos valid]
+        rw [ite_eq_left valid]
         constructor
         · intro executed
           rcases Option.map_eq_some_iff.mp executed with ⟨action, actual, represented⟩

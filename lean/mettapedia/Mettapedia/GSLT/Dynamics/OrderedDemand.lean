@@ -246,7 +246,7 @@ theorem answerBag_lazyTrace (n : ℕ) (bound : Trace A E F) :
     answerBag (lazyTrace n bound) = lazyShared n (answerBag bound) := by
   by_cases zero : n = 0
   · simp [lazyTrace, lazyShared, zero, answerBag, answers, Event.answer?]
-  · rw [lazyTrace, if_neg zero, answerBag_eagerTrace, lazyShared, if_neg zero, eagerShared]
+  · rw [lazyTrace, ite_eq_right zero, answerBag_eagerTrace, lazyShared, ite_eq_right zero, eagerShared]
 
 /-- **Forgetting order, effects and faults sends resampling to the bag
 resampling of `DemandAgreement`.** -/
@@ -277,7 +277,7 @@ theorem eagerTrace_eq_lazyTrace_iff (n : ℕ) (bound : Trace A E F) :
     eagerTrace n bound = lazyTrace n bound ↔ 1 ≤ n ∨ Discardable bound := by
   by_cases zero : n = 0
   · subst zero
-    simp only [lazyTrace, if_true, Nat.one_ne_zero, Nat.le_zero, false_or]
+    simp only [lazyTrace, ite_true, Nat.one_ne_zero, Nat.le_zero, false_or]
     constructor
     · intro same
       have single : bound.length = 1 := by
@@ -409,7 +409,7 @@ theorem lazyTrace_eq_resampledTrace_iff (n : ℕ) (bound : Trace A E F) :
       | _ :: _ :: _, _, _ => simp
     have lengths := congrArg List.length same
     have strict := length_lt_resampledTrace n bound (by omega) someAnswer long
-    simp only [lazyTrace, if_neg (by omega : n ≠ 0), eagerTrace, List.length_map] at lengths
+    simp only [lazyTrace, ite_eq_right (by omega : n ≠ 0), eagerTrace, List.length_map] at lengths
     omega
   · rintro (few | copyable)
     · rcases (by omega : n = 0 ∨ n = 1) with rfl | rfl
@@ -420,7 +420,7 @@ theorem lazyTrace_eq_resampledTrace_iff (n : ℕ) (bound : Trace A E F) :
       · cases n with
         | zero => rfl
         | succ n =>
-            simp only [lazyTrace, Nat.succ_ne_zero, if_false, eagerTrace, resampledTrace]
+            simp only [lazyTrace, Nat.succ_ne_zero, ite_false, eagerTrace, resampledTrace]
             rw [bindTrace_of_no_answers none _ (shareTuple (n + 1))]
       · cases n with
         | zero => rfl
@@ -463,7 +463,7 @@ theorem successPriority_eq_self_iff (trace : Trace A E F) :
     successPriority trace = trace ↔ answers trace = [] ∨ ∀ event ∈ trace, event.isFault = false := by
   by_cases none : answers trace = []
   · simp [successPriority, none]
-  · rw [successPriority, if_neg none, List.filter_eq_self]
+  · rw [successPriority, ite_eq_right none, List.filter_eq_self]
     simp [none]
 
 /-! ## Controls: the bag laws do not license these transformations -/

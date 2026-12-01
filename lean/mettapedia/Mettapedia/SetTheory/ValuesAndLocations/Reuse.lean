@@ -523,7 +523,7 @@ theorem repeat_inPlace (m : Machine Root V) (a : Root) (f : V → V) {p : ℕ}
         exact decide_eq_false fun ⟨r, ne, _, hr⟩ => alone r ne hr
       have refEq : (m.step (.apply a a f)).heap.ref = m.heap.ref := by
         funext r
-        simp only [step, ha, others, Bool.false_eq_true, if_false]
+        simp only [step, ha, others, Bool.false_eq_true, ite_false]
         by_cases same : r = a
         · subst same
           simp [ha]

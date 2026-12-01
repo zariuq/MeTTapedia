@@ -144,9 +144,9 @@ theorem prune_back (form : Prenex) : ∃ embed : Nat → Nat, Preserving form.pr
     exact List.mem_range.mp (List.mem_filter.mp member).1
   let embed : Nat → Nat := fun index => if index < used.length then used.getD index 0 else index - used.length + count
   have embedBelow : ∀ index (below : index < used.length), embed index = used[index]'below := fun index below => by
-    simp only [embed, if_pos below, List.getD_eq_getElem _ _ below]
+    simp only [embed, ite_eq_left below, List.getD_eq_getElem _ _ below]
   have embedAbove : ∀ index, used.length ≤ index → embed index = index - used.length + count := fun index above => by
-    simp only [embed, if_neg (by omega : ¬ index < used.length)]
+    simp only [embed, ite_eq_right (by omega : ¬ index < used.length)]
   have countIs : (Prenex.mk count components).prune.count = used.length := by rw [prune_eq]
   refine ⟨embed, ?_, ?_, ?_⟩
   · rw [countIs]
@@ -292,7 +292,7 @@ theorem isEntry_read {count : Nat} {order : List Nat} (isOrder : IsOrder count o
   have permuteInjective := permute_injective isOrder
   have permuteBelow : ∀ index, index < count → Prenex.permute count order index < count := by
     intro index below
-    rw [Prenex.permute, if_pos below, List.getD_eq_getElem _ _ (by rw [isOrder.length]; exact below)]
+    rw [Prenex.permute, ite_eq_left below, List.getD_eq_getElem _ _ (by rw [isOrder.length]; exact below)]
     exact List.mem_range.mp (isOrder.subset (List.getElem_mem _))
   have readValue : ∀ place, placeValue block (components.map fun component =>
       recanon block (rename (Prenex.permute count order) component)) place =
@@ -315,7 +315,7 @@ theorem isEntry_read {count : Nat} {order : List Nat} (isOrder : IsOrder count o
       · rintro ⟨below, original, free, rfl⟩
         by_cases low : original < count
         · exact ⟨original, ⟨low, free⟩, rfl⟩
-        · rw [Prenex.permute, if_neg low] at below
+        · rw [Prenex.permute, ite_eq_right low] at below
           omega
       · rintro ⟨original, ⟨low, free⟩, rfl⟩
         exact ⟨permuteBelow original low, original, free, rfl⟩

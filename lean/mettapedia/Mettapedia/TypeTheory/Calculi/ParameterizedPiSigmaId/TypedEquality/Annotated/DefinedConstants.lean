@@ -138,9 +138,9 @@ def definedChurch (target : Rules Head) (f : DeclName) (A : CTm Head 0)
     intro c
     show (if c = f then some A else none).map CTm.erase = if c = f then some A.erase else none
     by_cases same : c = f
-    · rw [if_pos same, if_pos same]
+    · rw [ite_eq_left same, ite_eq_left same]
       rfl
-    · rw [if_neg same, if_neg same]
+    · rw [ite_eq_right same, ite_eq_right same]
       rfl
   erase_step := by
     rintro n _ _ ⟨e, member, σ, rfl, rfl⟩
@@ -160,13 +160,13 @@ variable {f : DeclName} {A : CTm Head 0} {eqs : List (DefiningEquation Head)}
 /-- The defined constant is declared at its type in the package of the definition. -/
 theorem definedChurch_defined (target : Rules Head) :
     (definedChurch target f A eqs).constantType f = some A :=
-  if_pos rfl
+  ite_eq_left rfl
 
 /-- Negative example: a name that the definition does not define has no declared type in its
 package. -/
 theorem definedChurch_other (target : Rules Head) {c : DeclName} (other : c ≠ f) :
     (definedChurch target f A eqs).constantType c = none :=
-  if_neg other
+  ite_eq_right other
 
 /-- The defined constant is declared at its type in a package to which it is new. -/
 theorem withDefinition_defined (B : ChurchRules R) (new : B.constantType f = none) :
@@ -220,11 +220,11 @@ def defineBy (f : DeclName) (witness : CTm Head 0) : DeclName → CTm Head 0 :=
   fun c => if c = f then witness else .const c
 
 theorem defineBy_defined (f : DeclName) (witness : CTm Head 0) : defineBy f witness f = witness :=
-  if_pos rfl
+  ite_eq_left rfl
 
 theorem defineBy_other {f c : DeclName} (witness : CTm Head 0) (other : c ≠ f) :
     defineBy f witness c = .const c :=
-  if_neg other
+  ite_eq_right other
 
 /-- The instance of the defined constant by a witness is the witness. -/
 theorem instConsts_defined (f : DeclName) (witness : CTm Head 0) {n : Nat} :

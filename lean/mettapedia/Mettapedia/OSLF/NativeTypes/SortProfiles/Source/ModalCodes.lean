@@ -201,7 +201,7 @@ theorem compiled_modal_code_native_comparison {generated : Generated} {schema : 
   · rename_i permitted
     have equationAdmitted := ((joint_admission_exact generated).mp permitted.1).1
     unfold Mettapedia.OSLF.NativeTypes.Generation.Generated.modalFormer?
-    rw [if_pos ⟨equationAdmitted, permitted.2⟩]
+    rw [ite_eq_left ⟨equationAdmitted, permitted.2⟩]
     split at accepted
     · cases accepted
     · rename_i parameters computed

@@ -216,12 +216,12 @@ theorem candidateIndicesFrom_spec (f n : Nat) :
       simp only [List.length_append, List.length_singleton, List.append_assoc,
         List.singleton_append] at ih
       by_cases hr : (r.head == f && r.arity == n) = true
-      · rw [candidateIndicesFrom, if_pos hr,
+      · rw [candidateIndicesFrom, ite_eq_left hr,
           List.filter_cons_of_pos (p := fun (x : Rule) => x.head == f && x.arity == n) hr]
         refine .cons ⟨by simp, ?_⟩ ih
         simp only [Bool.and_eq_true, beq_iff_eq] at hr
         exact hr.2
-      · rw [candidateIndicesFrom, if_neg hr,
+      · rw [candidateIndicesFrom, ite_eq_right hr,
           List.filter_cons_of_neg (p := fun (x : Rule) => x.head == f && x.arity == n) hr]
         exact ih
 

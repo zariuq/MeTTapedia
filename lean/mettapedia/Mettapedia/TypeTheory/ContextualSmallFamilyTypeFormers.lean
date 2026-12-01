@@ -87,7 +87,7 @@ def sigma : base.Elements ⥤ Type u where
     exact sumMap_comp domain body earlier later
 
 def overArguments (result : base.Elements ⥤ Type u) : domain.Elements ⥤ Type u :=
-  ContextualSmallFamilyUniverse.restrict (CategoryOfElements.π domain) result
+  ContextualSmallFamilyUniverse.restrict (Functor.Elements.π domain) result
 
 def sigmaCurry {result : base.Elements ⥤ Type u} (operation : NatTrans (sigma domain body) result) :
     NatTrans body (overArguments domain result) where

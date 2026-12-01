@@ -211,9 +211,9 @@ theorem eval_single_le {c : L} {ps : List (Nat × Nat)} (hs : Sorted ps) (i : Na
   show addNat (if j = i then a else bot) l ≤ _
   by_cases hji : j = i
   · subst hji
-    rw [if_pos rfl, lookupParam_eq_some_of_mem hs hx]
+    rw [ite_eq_left rfl, lookupParam_eq_some_of_mem hs hx]
     exact le_max_right _ _
-  · rw [if_neg hji]
+  · rw [ite_eq_right hji]
     refine le_trans ?_ (le_max_left _ _)
     refine le_trans ?_ (le_max_right _ _)
     refine ofNat_le_ofNat_iff.mpr (supOffsets_ge_of_mem (j := j) ?_)
@@ -231,7 +231,7 @@ theorem single_separates {left right : LevelNF L} (hRight : WF right) {i k : Nat
   obtain ⟨c₂, p₂⟩ := right
   have hLeft : addNat a k ≤ eval (fun j => if j = i then a else bot) ⟨c₁, p₁⟩ := by
     have h := atom_le_eval (fun j => if j = i then a else bot) hLookup c₁
-    rwa [if_pos rfl] at h
+    rwa [ite_eq_left rfl] at h
   refine lt_of_le_of_lt (eval_single_le hRight.1 i a) (lt_of_lt_of_le ?_ hLeft)
   refine max_lt ha ?_
   cases hR : lookupParam p₂ i with
@@ -286,9 +286,9 @@ theorem Positive.valid_single {Δ : LevelBounds L} (pos : Δ.Positive) {i : Nat}
   show (if j = i then a else bot) < c
   by_cases hji : j = i
   · subst hji
-    rw [if_pos rfl]
+    rw [ite_eq_left rfl]
     exact ha c h
-  · rw [if_neg hji]
+  · rw [ite_eq_right hji]
     exact pos j c h
 
 /-- A valid valuation stays valid when one variable takes another value its bound allows. -/
@@ -637,14 +637,14 @@ theorem boundedSup_upper {x : Nat} {c : L} (e : LevelExpr L) (ν : Nat → L) {a
       else e.subst (instantiate x (.const bot)))
     cases ho : occurs x e with
     | true =>
-      rw [if_pos rfl]
+      rw [ite_eq_left rfl]
       show _ ≤ Max.max (eval ν (e.subst (instantiate x (.const bot)))) c
       rw [eval_subst_instantiate]
       rcases eval_update_le_or_lt ν limit ha e with h | h
       · exact le_trans h (le_max_left _ _)
       · exact le_trans (le_of_lt h) (le_max_right _ _)
     | false =>
-      rw [if_neg (by simp)]
+      rw [ite_eq_right (by simp)]
       rw [eval_subst_instantiate, eval_update_of_not_occurs ν a ho,
         eval_update_of_not_occurs ν bot ho]
 
@@ -665,7 +665,7 @@ theorem boundedSup_least {x : Nat} {c : L} (pos : bot < c) (e : LevelExpr L) (ν
       else e.subst (instantiate x (.const bot))) ≤ B
     cases ho : occurs x e with
     | true =>
-      rw [if_pos rfl]
+      rw [ite_eq_left rfl]
       show Max.max (eval ν (e.subst (instantiate x (.const bot)))) c ≤ B
       rw [eval_subst_instantiate]
       refine max_le (h bot pos) (le_of_not_gt fun hB => ?_)
@@ -675,7 +675,7 @@ theorem boundedSup_least {x : Nat} {c : L} (pos : bot < c) (e : LevelExpr L) (ν
         rwa [Function.update_self] at this
       exact not_lt_of_ge (le_trans hle (h (LevelOrder.succ B) hsucc)) (lt_succ B)
     | false =>
-      rw [if_neg (by simp)]
+      rw [ite_eq_right (by simp)]
       rw [eval_subst_instantiate]
       exact h bot pos
 

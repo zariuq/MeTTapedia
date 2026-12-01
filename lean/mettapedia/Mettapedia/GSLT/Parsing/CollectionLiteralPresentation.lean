@@ -91,7 +91,7 @@ theorem build_canonical (strict : Bool) (kind : CollType)
   | hashSet =>
       show (if strict && !decide (Finset.sort (value : Finset α)).Nodup then none
         else some (Finset.sort (value : Finset α)).toFinset) = some value
-      rw [if_neg (by simp [Finset.sort_nodup]), Finset.sort_toFinset]
+      rw [ite_eq_right (by simp [Finset.sort_nodup]), Finset.sort_toFinset]
 
 end Canonical
 
@@ -119,7 +119,7 @@ theorem readElements_print (close : Tok) (values : List α)
       have headSeparated := separated head (by simp)
       have tailSeparated : ∀ value ∈ tail, elements.print value ≠ close :=
         fun value member => separated value (by simp [member])
-      simp only [List.map_cons, List.cons_append, readElements, if_neg headSeparated,
+      simp only [List.map_cons, List.cons_append, readElements, ite_eq_right headSeparated,
         elements.read_print, ih tailSeparated]
 
 variable (delimiters : Delimiters Tok)
@@ -270,7 +270,7 @@ theorem readCounted_entry (marked : CountsMarked elements counts) (count : ℕ) 
       some (Multiset.replicate count value + bag) := by
   by_cases single : count = 1
   · subst single
-    rw [entryTokens, if_pos rfl, Multiset.replicate_one, Multiset.singleton_add]
+    rw [entryTokens, ite_eq_left rfl, Multiset.replicate_one, Multiset.singleton_add]
     cases rest with
     | nil =>
         simp only [readCounted, Option.some.injEq] at restReads
@@ -278,7 +278,7 @@ theorem readCounted_entry (marked : CountsMarked elements counts) (count : ℕ) 
         simp [readCounted, elements.read_print]
     | cons next more =>
         simp [readCounted, marked value, elements.read_print, restReads]
-  · rw [entryTokens, if_neg single]
+  · rw [entryTokens, ite_eq_right single]
     simp [readCounted, counts.read_print, elements.read_print, restReads]
 
 omit [DecidableEq Tok] in
@@ -340,7 +340,7 @@ def counted (delimiters : Delimiters Tok) (separated : Separated elements delimi
     intro kind value
     cases kind with
     | hashBag =>
-        simp only [List.getLast?_concat, and_self, if_true, List.dropLast_concat]
+        simp only [List.getLast?_concat, and_self, ite_true, List.dropLast_concat]
         exact readCounted_countedTokens elements counts marked value
     | vec =>
         have := readStream_view elements delimiters separated false .vec value []

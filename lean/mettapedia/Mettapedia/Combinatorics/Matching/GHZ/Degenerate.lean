@@ -80,7 +80,7 @@ theorem exists_degenerate_color (W : Sym2 (V × Fin 3) → ℂ)
         rw [hlone w hwu' hwv' hj a k, mul_zero]
     have hkey := covector_constant W hzero hvu k hS ρ
       (fun y => if y = b then (1 : ℂ) else 0) hann
-    have hxk : (if k = b then (1 : ℂ) else 0) = 0 := if_neg fun h => hbk h.symm
+    have hxk : (if k = b then (1 : ℂ) else 0) = 0 := ite_eq_right fun h => hbk h.symm
     rw [hxk, mul_zero] at hkey
     have hlhs : (∑ a : Fin 3, ρ a *
         (∑ b' : Fin 3, (if b' = b then (1 : ℂ) else 0) * W s((u, a), (v, b'))))
@@ -103,10 +103,10 @@ theorem exists_degenerate_color (W : Sym2 (V × Fin 3) → ℂ)
     · subst hak
       rw [flip_diag_eq W u a] at hp
       simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, hekdef, hvvdef, hccdef,
-        hmdef, hmwdef, if_true, mul_one]
+        hmdef, hmwdef, ite_true, mul_one]
       linear_combination -hp
     · rw [flip_orthogonal W hzero u k a hak ⟨v, hvu⟩] at hp
-      simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, hekdef, if_neg hak, mul_zero,
+      simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, hekdef, ite_eq_right hak, mul_zero,
         hvvdef, hccdef, hmdef, hmwdef]
       linear_combination -hp
   -- Every column of the extra block vanishes.
@@ -282,7 +282,7 @@ theorem pairK_zero_of_live_row (W : Sym2 (V × Fin 3) → ℂ)
   have hwα : ψ' (wn α) α = 0 := by
     have hnev : wn α ≠ v := fun h => hvw α h.symm
     show (if wn α = v then (if α = b₀ then (1 : ℂ) else 0) else ψ (wn α) α) = 0
-    rw [if_neg hnev]; exact hψ
+    rw [ite_eq_right hnev]; exact hψ
   have hkey := fan_relation W hzero hvu wn hwu hvw hwinj hcol hlone α ψ'
   have hlhs : amplitude W (Amplitude.const (V := V) α)
       * ∏ w ∈ Finset.univ.erase u, ψ' w α = 0 := by
@@ -324,7 +324,7 @@ theorem named_on_color (W : Sym2 (V × Fin 3) → ℂ)
   refine hc ?_
   rw [← pairK_basis W hvu c]
   refine pairK_zero_of_live_row W hzero hvu wn hwu hvw hwinj hdiag hlone α hrow _ ?_
-  exact if_neg fun h => hne h.symm
+  exact ite_eq_right fun h => hne h.symm
 
 /-! ### A dead row determines its named partner's complement -/
 
@@ -402,7 +402,7 @@ theorem pmSum_named_eq_zero (W : Sym2 (V × Fin 3) → ℂ)
   rw [pairK_basis W (hwu α) c] at hkey
   have hprod : ∏ w ∈ (Finset.univ.erase u).erase (wn α),
       (if α = c w then (1 : ℂ) else 0) = 0 :=
-    Finset.prod_eq_zero hz₀ (if_neg fun h => hcz h.symm)
+    Finset.prod_eq_zero hz₀ (ite_eq_right fun h => hcz h.symm)
   rw [hprod, mul_zero] at hkey
   exact (mul_eq_zero.mp hkey).resolve_left hlive
 
@@ -506,8 +506,8 @@ theorem pmSum_named_zero (W : Sym2 (V × Fin 3) → ℂ)
   refine pairK_named_zero W hzero hvu wn hwu hvw hwinj hdiag hlone α hlive _ ?_ ?_ hz₀ ?_
   · simp [hcα]
   · rw [Finset.sum_eq_single_of_mem (c v) (Finset.mem_univ _)
-      (fun b _ hb => by rw [if_neg hb, zero_mul]), if_pos rfl, one_mul, hann]
-  · exact if_neg fun h => hz h.symm
+      (fun b _ hb => by rw [ite_eq_right hb, zero_mul]), ite_eq_left rfl, one_mul, hann]
+  · exact ite_eq_right fun h => hz h.symm
 
 /-! ### The amplitude splits into two terms -/
 

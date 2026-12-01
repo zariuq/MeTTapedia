@@ -220,13 +220,13 @@ theorem consumeWire_admitted_iff (expected : Request) (input : Wire) (receipt : 
   | none => simp [refusedWire, admittedWire]
   | some actual =>
       by_cases checked : validate expected actual = true
-      · simp only [checked, if_true, admittedWire, CettaWire.Term.application.injEq,
+      · simp only [checked, ite_true, admittedWire, CettaWire.Term.application.injEq,
           List.cons.injEq, and_true, true_and, Option.some.injEq]
         rw [encodeReceipt_injective.eq_iff]
         constructor
         · intro same; cases same; exact ⟨rfl, checked⟩
         · exact And.left
-      · simp only [checked, if_false, refusedWire, admittedWire, reduceCtorEq, Option.some.injEq]
+      · simp only [checked, ite_false, refusedWire, admittedWire, reduceCtorEq, Option.some.injEq]
         constructor
         · intro impossible; cases impossible
         · rintro ⟨rfl, accepted⟩

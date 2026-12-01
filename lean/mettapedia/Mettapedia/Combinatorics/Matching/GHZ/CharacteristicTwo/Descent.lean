@@ -127,9 +127,9 @@ theorem sum_cap_amplitude_of_isGHZ {W : Sym2 (V × Fin 3) → F} (hW : isGHZOver
         · have := hm q; rw [paintTwo_snd c p q] at this; rw [this, h1]
     simp_rw [hterm]
     rw [Finset.sum_eq_single k (fun a _ ha => Finset.sum_eq_zero fun b _ => by
-      rw [if_neg (fun hab => ha hab.1)]) (by simp)]
-    rw [Finset.sum_eq_single k (fun b _ hb => by rw [if_neg (fun hab => hb hab.2)]) (by simp)]
-    rw [if_pos ⟨rfl, rfl⟩]
+      rw [ite_eq_right (fun hab => ha hab.1)]) (by simp)]
+    rw [Finset.sum_eq_single k (fun b _ hb => by rw [ite_eq_right (fun hab => hb hab.2)]) (by simp)]
+    rw [ite_eq_left ⟨rfl, rfl⟩]
   · refine Finset.sum_eq_zero fun a _ => Finset.sum_eq_zero fun b _ => ?_
     rw [hW.2 _ ?_, mul_zero]
     rintro ⟨m, hm⟩
@@ -173,7 +173,7 @@ theorem isGHZOver_contract (h2 : (2 : F) = 0) {W : Sym2 (V × Fin 3) → F} (hW 
     rw [hzero, mul_zero, sum_cap_amplitude_of_isGHZ hW hpq hne κ μ] at h0
     have hex : ∃ m, ∀ u ∈ rest p q, ext (Amplitude.const k) u = m :=
       ⟨k, fun u hu => by simp [ext, hu, Amplitude.const]⟩
-    rw [dif_pos hex] at h0
+    rw [dite_eq_left hex] at h0
     have hm : hex.choose = k := by
       obtain ⟨u, hu⟩ := hne
       have := hex.choose_spec u hu
@@ -186,7 +186,7 @@ theorem isGHZOver_contract (h2 : (2 : F) = 0) {W : Sym2 (V × Fin 3) → F} (hW 
     have hnex : ¬ ∃ m, ∀ u ∈ rest p q, ext c' u = m := by
       rintro ⟨m, hm⟩
       exact hc' ⟨m, fun u => by have := hm u u.2; simpa [ext, u.2] using this⟩
-    rw [dif_neg hnex, mul_zero] at h0
+    rw [dite_eq_right hnex, mul_zero] at h0
     exact (mul_eq_zero.mp h0).resolve_left hs
 
 /-- A GHZ system has a live edge in colour `0` at every site. -/

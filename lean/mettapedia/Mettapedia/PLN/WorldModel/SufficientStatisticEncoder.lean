@@ -1303,7 +1303,7 @@ private theorem bernoulliCountsOfEvidence_eq
   have hex :
       ∃ c : ℕ × ℕ, e.pos = (c.1 : ℝ≥0∞) ∧ e.neg = (c.2 : ℝ≥0∞) :=
     ⟨c, hpos, hneg⟩
-  rw [dif_pos hex]
+  rw [dite_eq_left hex]
   have hchoose := Classical.choose_spec hex
   apply Prod.ext
   · have hcast :

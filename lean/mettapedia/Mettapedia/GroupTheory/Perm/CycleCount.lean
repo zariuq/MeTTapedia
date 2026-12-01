@@ -60,11 +60,11 @@ private theorem cycleClassify_eq_of_sameCycle (σ : Perm α) {x y : α} (h : σ.
   unfold cycleClassify
   by_cases hx : σ x = x
   · have hy : σ y = y := h.apply_eq_self_iff.mp hx
-    simp only [dif_pos hx, dif_pos hy]
+    simp only [dite_eq_left hx, dite_eq_left hy]
     congr 2
     exact h.eq_of_left hx
   · have hy : σ y ≠ y := fun hy => hx (h.apply_eq_self_iff.mpr hy)
-    simp only [dif_neg hx, dif_neg hy]
+    simp only [dite_eq_right hx, dite_eq_right hy]
     congr 2
     exact h.cycleOf_eq
 
@@ -83,14 +83,14 @@ noncomputable def quotientSameCycleEquiv (σ : Perm α) :
         unfold cycleClassify at hpq
         by_cases hx : σ x = x
         · by_cases hy : σ y = y
-          · simp only [dif_pos hx, dif_pos hy, Sum.inr.injEq] at hpq
+          · simp only [dite_eq_left hx, dite_eq_left hy, Sum.inr.injEq] at hpq
             have hxy : x = y := congrArg Subtype.val hpq
             subst hxy
             exact SameCycle.refl σ x
           · simp [hx, hy] at hpq
         · by_cases hy : σ y = y
           · simp [hx, hy] at hpq
-          · simp only [dif_neg hx, dif_neg hy, Sum.inl.injEq, Subtype.mk.injEq] at hpq
+          · simp only [dite_eq_right hx, dite_eq_right hy, Sum.inl.injEq, Subtype.mk.injEq] at hpq
             exact (sameCycle_iff_cycleOf_eq_of_mem_support (mem_support.mpr hx)
               (mem_support.mpr hy)).mpr hpq,
      by
@@ -100,13 +100,13 @@ noncomputable def quotientSameCycleEquiv (σ : Perm α) :
         refine ⟨Quotient.mk _ x, ?_⟩
         change cycleClassify σ x = _
         unfold cycleClassify
-        rw [dif_neg (mem_support.mp hxσ)]
+        rw [dite_eq_right (mem_support.mp hxσ)]
         congr 2
         exact ((eq_cycleOf_of_mem_cycleFactorsFinset_iff σ c c.2 x).mpr hxc).symm
       · refine ⟨Quotient.mk _ x, ?_⟩
         change cycleClassify σ x = _
         unfold cycleClassify
-        rw [dif_pos (Function.mem_fixedPoints_iff.mp hx)]⟩
+        rw [dite_eq_left (Function.mem_fixedPoints_iff.mp hx)]⟩
 
 /-- **The cycle classes of a permutation, fixed points included, are counted by the parts
 of its cycle partition.** -/

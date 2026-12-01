@@ -522,9 +522,9 @@ theorem foreign_quiescence_iff {limit : Nat}
       reference.foreignOwners = ∅ := by
   rw [related.foreignWord]
   by_cases sealed : reference.foreignSealed = true
-  · rw [if_pos sealed]
+  · rw [ite_eq_left sealed]
     exact ⟨fun _ => related.sealedEmpty sealed, fun _ => Or.inr rfl⟩
-  · rw [if_neg sealed]
+  · rw [ite_eq_right sealed]
     constructor
     · rintro (zero | sentinel)
       · exact Finset.card_eq_zero.mp zero
@@ -569,11 +569,11 @@ theorem begin_refused_iff {limit : Nat} (sealForeign : Bool)
   by_cases allowed : referenceMayBegin sealForeign reference
   · have countedAllowed := (may_begin_iff sealForeign related).mpr allowed
     unfold countedBegin referenceBegin
-    rw [if_pos countedAllowed, if_pos allowed]
+    rw [ite_eq_left countedAllowed, ite_eq_left allowed]
     simp only [Option.some_ne_none]
   · have countedRefused := mt (may_begin_iff sealForeign related).mp allowed
     unfold countedBegin referenceBegin
-    rw [if_neg countedRefused, if_neg allowed]
+    rw [ite_eq_right countedRefused, ite_eq_right allowed]
     exact ⟨fun _ => rfl, fun _ => rfl⟩
 
 omit [DecidableEq Lease] in
@@ -874,11 +874,11 @@ theorem begin_result_correspondence {limit : Nat} (sealForeign : Bool)
   by_cases allowed : referenceMayBegin sealForeign reference
   · have countedAllowed := (may_begin_iff sealForeign related).mpr allowed
     unfold referenceBegin countedBegin
-    rw [if_pos allowed, if_pos countedAllowed]
+    rw [ite_eq_left allowed, ite_eq_left countedAllowed]
     exact .some (begin_corresponds sealForeign related allowed)
   · have countedRefused := mt (may_begin_iff sealForeign related).mp allowed
     unfold referenceBegin countedBegin
-    rw [if_neg allowed, if_neg countedRefused]
+    rw [ite_eq_right allowed, ite_eq_right countedRefused]
     exact .none
 
 theorem enter_result_correspondence {limit : Nat} (owner : Lease)
@@ -890,14 +890,14 @@ theorem enter_result_correspondence {limit : Nat} (owner : Lease)
   · have countedAllowed : counted.phase = .open ∧ counted.episodes < limit := by
       simpa only [related.phase, related.episodes] using allowed
     unfold referenceEnter countedEnter
-    rw [if_pos ⟨allowed.1, fresh, allowed.2⟩, if_pos countedAllowed]
+    rw [ite_eq_left ⟨allowed.1, fresh, allowed.2⟩, ite_eq_left countedAllowed]
     exact .some (enter_corresponds owner related allowed.1 fresh allowed.2)
   · have referenceRefused : ¬ (reference.phase = .open ∧ owner ∉ reference.episodes ∧
         reference.episodes.card < limit) := fun hypothesis => allowed ⟨hypothesis.1, hypothesis.2.2⟩
     have countedRefused : ¬ (counted.phase = .open ∧ counted.episodes < limit) := by
       simpa only [related.phase, related.episodes] using allowed
     unfold referenceEnter countedEnter
-    rw [if_neg referenceRefused, if_neg countedRefused]
+    rw [ite_eq_right referenceRefused, ite_eq_right countedRefused]
     exact .none
 
 theorem leave_result_correspondence {limit : Nat} (owner : Lease)
@@ -908,7 +908,7 @@ theorem leave_result_correspondence {limit : Nat} (owner : Lease)
     rw [related.episodes]
     exact Finset.card_pos.mpr ⟨owner, owns⟩
   unfold referenceLeave countedLeave
-  rw [if_pos owns, if_pos live]
+  rw [ite_eq_left owns, ite_eq_left live]
   exact .some (leave_corresponds owner related owns)
 
 theorem reserve_result_correspondence {limit : Nat} (observed : Nat) (wins : Bool)
@@ -923,11 +923,11 @@ theorem reserve_result_correspondence {limit : Nat} (observed : Nat) (wins : Boo
         counted.foreignWord = observed ∧ wins = true := by
       simpa only [related.foreignWord, allowed.1, Bool.false_eq_true, ↓reduceIte] using allowed.2.2
     unfold referenceReserve countedReserve
-    rw [if_pos allowed, if_pos countedAllowed]
+    rw [ite_eq_left allowed, ite_eq_left countedAllowed]
     exact .some (reserve_corresponds owner related allowed.1 fresh allowed.2.2.1)
   · have referenceRefused : referenceReserve limit observed wins owner reference = none := by
       unfold referenceReserve
-      rw [if_neg allowed]
+      rw [ite_eq_right allowed]
     have countedRefused := (reserve_refused_iff observed wins owner related fresh).mpr referenceRefused
     rw [referenceRefused, countedRefused]
     exact .none
@@ -948,7 +948,7 @@ theorem release_foreign_result_correspondence {limit : Nat} (owner : Lease)
     rw [word]
     exact ⟨Finset.card_pos.mpr ⟨owner, owns⟩, related.foreignBound⟩
   unfold referenceReleaseForeign countedReleaseForeign
-  rw [if_pos owns, if_pos live]
+  rw [ite_eq_left owns, ite_eq_left live]
   exact .some (release_foreign_corresponds owner related owns)
 
 omit [DecidableEq Lease] in
@@ -962,7 +962,7 @@ theorem join_result_correspondence {limit : Nat} (slot : Nat)
   by_cases joining : reference.phase = .joining
   · have countedJoining : counted.phase = .joining := related.phase.trans joining
     unfold referenceJoinSlot countedJoinSlot
-    rw [if_pos ⟨joining, pending⟩, if_pos ⟨countedJoining, live⟩]
+    rw [ite_eq_left ⟨joining, pending⟩, ite_eq_left ⟨countedJoining, live⟩]
     exact .some (joined_slot_corresponds slot related pending)
   · simp only [referenceJoinSlot, countedJoinSlot, related.phase, joining,
       false_and, ↓reduceIte]
@@ -977,11 +977,11 @@ theorem finish_result_correspondence {limit : Nat} (success : Bool)
   · have countedAllowed : counted.phase = .joining ∧ (success = true → counted.remainingJoins = 0) := by
       simpa only [related.phase, related.joins, Finset.card_eq_zero] using allowed
     unfold referenceFinish countedFinish
-    rw [if_pos allowed, if_pos countedAllowed]
+    rw [ite_eq_left allowed, ite_eq_left countedAllowed]
     exact .some (finish_corresponds success related allowed.1 allowed.2)
   · have referenceRefused : referenceFinish success reference = none := by
       unfold referenceFinish
-      rw [if_neg allowed]
+      rw [ite_eq_right allowed]
     have countedRefused := (finish_refused_iff success related).mpr referenceRefused
     rw [referenceRefused, countedRefused]
     exact .none

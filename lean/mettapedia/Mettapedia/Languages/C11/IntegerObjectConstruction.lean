@@ -123,7 +123,7 @@ theorem blockCreation_sound {Byte : Type} (storage saved : Storage.State Byte)
     (created : createStorage storage identity contents = some saved) :
     BlockCreation (ByteRanges.heap storage) identity contents (ByteRanges.heap saved) := by
   by_cases fresh : storage.lookup identity = none
-  · simp only [createStorage, if_pos fresh, Option.some.injEq] at created
+  · simp only [createStorage, ite_eq_left fresh, Option.some.injEq] at created
     subst saved
     refine ⟨ExecutableStorage.heap_absent _ _ fresh, ?_, ?_, ?_⟩
     · simp [ByteRanges.heap, ExecutableStorage.heap, ExecutableStorage.Block.resource, ExecutableStorage.Block.header]
@@ -135,7 +135,7 @@ theorem blockCreation_sound {Byte : Type} (storage saved : Storage.State Byte)
           inside, Excl.zero_def]
     · intro other different
       simp only [ByteRanges.heap, ExecutableStorage.heap_put, Function.update_of_ne different]
-  · simp only [createStorage, if_neg fresh] at created
+  · simp only [createStorage, ite_eq_right fresh] at created
     cases created
 
 theorem blockCreation_complete {Byte : Type} (storage : Storage.State Byte) (identity : BlockId)
@@ -145,7 +145,7 @@ theorem blockCreation_complete {Byte : Type} (storage : Storage.State Byte) (ide
   obtain ⟨fresh, header, cells, other⟩ := creation
   have absent := (ExecutableStorage.absent_iff_empty storage identity).mpr fresh
   refine ⟨ExecutableStorage.put storage identity ⟨true, contents⟩, ?_, ?_⟩
-  · simp only [createStorage, if_pos absent]
+  · simp only [createStorage, ite_eq_left absent]
   · funext observed
     by_cases same : observed = identity
     · subst observed
@@ -221,10 +221,10 @@ theorem construct_sound (model : Model) (memory : ObjectAccessMemory.State model
     Creation model (ObjectAccessMemory.represent memory) arrays declaration element identity mode
       (ObjectAccessMemory.represent result.memory) result.arrays result.location := by
   by_cases admitted : Formation model declaration element ∧ CatalogFresh memory.catalog identity ∧ arrays.lookup identity = none
-  · simp only [construct, if_pos admitted, bind, Option.bind_eq_some_iff, Option.some.injEq] at executed
+  · simp only [construct, ite_eq_left admitted, bind, Option.bind_eq_some_iff, Option.some.injEq] at executed
     obtain ⟨storage, created, rfl⟩ := executed
     exact ⟨admitted.1, admitted.2.1, admitted.2.2, blockCreation_sound _ _ _ _ created, rfl, rfl, rfl⟩
-  · simp only [construct, if_neg admitted] at executed
+  · simp only [construct, ite_eq_right admitted] at executed
     cases executed
 
 theorem construct_complete (model : Model) (memory : ObjectAccessMemory.State model.characters) (arrays : ArrayPointers.Catalog)
@@ -239,7 +239,7 @@ theorem construct_complete (model : Model) (memory : ObjectAccessMemory.State mo
       (identity, descriptor declaration element identity) :: arrays, root declaration element identity⟩, ?_, ?_, arraysEqual.symm, locationEqual.symm⟩
   · have admitted : Formation model declaration element ∧ CatalogFresh memory.catalog identity ∧ arrays.lookup identity = none :=
       ⟨formed, fresh, arrayFresh⟩
-    simp only [construct, if_pos admitted, stored, bind, Option.bind_some]
+    simp only [construct, ite_eq_left admitted, stored, bind, Option.bind_some]
   · cases after
     simp_all only [ObjectAccessMemory.represent]
 
@@ -316,7 +316,7 @@ theorem BlockCreation.holds {Byte : Type} (before after : Heap (Excl (Option Byt
   refine ⟨created.2.1, ?_⟩
   intro offset inside
   refine ⟨(contents[offset]?).getD none, ?_⟩
-  rw [created.2.2.1 offset, if_pos inside]
+  rw [created.2.2.1 offset, ite_eq_left inside]
 
 theorem BlockCreation.replicated_read {Byte : Type} (before after : Heap (Excl (Option Byte)))
     (identity : BlockId) (size : Nat) (content : Option Byte)
@@ -329,7 +329,7 @@ theorem BlockCreation.replicated_read {Byte : Type} (before after : Heap (Excl (
   have allocated : offset + index < size := by omega
   change CellPermission.read ((after identity).2 (offset + index)) =
     some (((List.replicate extent content)[index]?).getD none)
-  simp only [created.2.2.1 (offset + index), List.length_replicate, if_pos allocated]
+  simp only [created.2.2.1 (offset + index), List.length_replicate, ite_eq_left allocated]
   simp [allocated, inside]
 
 theorem constructed_raw_element (model : Model) (memory : ObjectAccessMemory.State model.characters)
@@ -369,7 +369,7 @@ theorem construct_occupied_refused (model : Model) (memory : ObjectAccessMemory.
     construct model memory arrays declaration element identity mode = none := by
   unfold construct
   split
-  · simp only [createStorage, if_neg occupied, bind, Option.bind_none]
+  · simp only [createStorage, ite_eq_right occupied, bind, Option.bind_none]
   · rfl
 
 theorem construct_wrong_layout_refused (model : Model) (memory : ObjectAccessMemory.State model.characters)
@@ -378,7 +378,7 @@ theorem construct_wrong_layout_refused (model : Model) (memory : ObjectAccessMem
     construct model memory arrays declaration element identity mode = none := by
   have refused : ¬ (Formation model declaration element ∧ CatalogFresh memory.catalog identity ∧
       arrays.lookup identity = none) := fun admitted => wrong admitted.1
-  simp only [construct, if_neg refused]
+  simp only [construct, ite_eq_right refused]
 
 def maximumIdentity : List BlockId → BlockId
   | [] => 0
@@ -461,7 +461,7 @@ theorem constructFresh_exists (model : Model) (memory : ObjectAccessMemory.State
       records declaration element identity ++ memory.catalog⟩,
     (identity, descriptor declaration element identity) :: arrays, root declaration element identity⟩, ?_⟩
   dsimp only [identity] at admitted ⊢
-  simp only [constructFresh, construct, if_pos admitted, createStorage, if_pos (fresh_storage_absent memory arrays),
+  simp only [constructFresh, construct, ite_eq_left admitted, createStorage, ite_eq_left (fresh_storage_absent memory arrays),
     bind, Option.bind_some, Option.map_some]
 
 theorem constructFresh_sound (model : Model) (memory : ObjectAccessMemory.State model.characters)

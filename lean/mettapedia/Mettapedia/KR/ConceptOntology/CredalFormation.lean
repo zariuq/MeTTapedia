@@ -372,7 +372,7 @@ theorem lowerEnvelope_conceptFormationGamble_eq
   classical
   by_cases hLower : A ∈ lowerConceptFamily Γ M
   · apply le_antisymm
-    · rw [if_pos hLower]
+    · rw [ite_eq_left hLower]
       obtain ⟨g₀⟩ := ‹Nonempty Gate›
       have hmem :
           PrecisePrevision.dirac g₀ ∈ gateCredalSet (Gate := Gate) :=
@@ -390,13 +390,13 @@ theorem lowerEnvelope_conceptFormationGamble_eq
         (conceptFormationGamble Γ M A)
       intro P hP
       rcases hP with ⟨g, rfl⟩
-      rw [if_pos hLower]
+      rw [ite_eq_left hLower]
       simp [conceptFormationGamble, hLower g]
   · have hWitness :
         ∃ g : Gate, A ∉ Mettapedia.KR.ConceptGeometry.AbstractInheritance.finiteConceptFamily (Γ g) M := by
       simpa [lowerConceptFamily] using hLower
     apply le_antisymm
-    · rw [if_neg hLower]
+    · rw [ite_eq_right hLower]
       rcases hWitness with ⟨g₀, hg₀⟩
       have hmem :
           PrecisePrevision.dirac g₀ ∈ gateCredalSet (Gate := Gate) :=
@@ -414,7 +414,7 @@ theorem lowerEnvelope_conceptFormationGamble_eq
         (conceptFormationGamble Γ M A)
       intro P hP
       rcases hP with ⟨g, rfl⟩
-      rw [if_neg hLower]
+      rw [ite_eq_right hLower]
       by_cases hg :
           A ∈ Mettapedia.KR.ConceptGeometry.AbstractInheritance.finiteConceptFamily (Γ g) M <;>
         simp [conceptFormationGamble, hg]
@@ -435,7 +435,7 @@ theorem upperEnvelope_conceptFormationGamble_eq
         (conceptFormationGamble Γ M A)
       intro P hP
       rcases hP with ⟨g, rfl⟩
-      rw [if_pos ⟨g₁, hg₁⟩]
+      rw [ite_eq_left ⟨g₁, hg₁⟩]
       by_cases hg :
           A ∈ Mettapedia.KR.ConceptGeometry.AbstractInheritance.finiteConceptFamily (Γ g) M <;>
         simp [conceptFormationGamble, hg]
@@ -448,7 +448,7 @@ theorem upperEnvelope_conceptFormationGamble_eq
           (finite_credalRange_bddAbove (gateCredalSet (Gate := Gate))
             (conceptFormationGamble Γ M A))
           hmem
-      rw [if_pos ⟨g₁, hg₁⟩]
+      rw [ite_eq_left ⟨g₁, hg₁⟩]
       simpa [gateCredalSet, conceptFormationGamble, hg₁] using hge
   · have hAll :
         ∀ g : Gate, A ∉ Mettapedia.KR.ConceptGeometry.AbstractInheritance.finiteConceptFamily (Γ g) M := by
@@ -460,7 +460,7 @@ theorem upperEnvelope_conceptFormationGamble_eq
         (conceptFormationGamble Γ M A)
       intro P hP
       rcases hP with ⟨g, rfl⟩
-      rw [if_neg hUpper]
+      rw [ite_eq_right hUpper]
       simp [conceptFormationGamble, hAll g]
     · obtain ⟨g₀⟩ := ‹Nonempty Gate›
       have hmem :
@@ -472,7 +472,7 @@ theorem upperEnvelope_conceptFormationGamble_eq
           (finite_credalRange_bddAbove (gateCredalSet (Gate := Gate))
             (conceptFormationGamble Γ M A))
           hmem
-      rw [if_neg hUpper]
+      rw [ite_eq_right hUpper]
       simpa [gateCredalSet, conceptFormationGamble, hAll g₀] using hge
 
 theorem credalEnvelopeWidth_conceptFormationGamble_eq
@@ -485,15 +485,15 @@ theorem credalEnvelopeWidth_conceptFormationGamble_eq
   classical
   by_cases hLower : A ∈ lowerConceptFamily Γ M
   · have hUpper := lowerConceptFamily_subset_upperConceptFamily Γ M hLower
-    rw [if_neg (show ¬ (A ∈ upperConceptFamily Γ M ∧ A ∉ lowerConceptFamily Γ M) by
+    rw [ite_eq_right (show ¬ (A ∈ upperConceptFamily Γ M ∧ A ∉ lowerConceptFamily Γ M) by
       simp [hLower])]
     simp [credalEnvelopeWidth, lowerEnvelope_conceptFormationGamble_eq,
       upperEnvelope_conceptFormationGamble_eq, hLower, hUpper]
   · by_cases hUpper : A ∈ upperConceptFamily Γ M
-    · rw [if_pos ⟨hUpper, hLower⟩]
+    · rw [ite_eq_left ⟨hUpper, hLower⟩]
       simp [credalEnvelopeWidth, lowerEnvelope_conceptFormationGamble_eq,
         upperEnvelope_conceptFormationGamble_eq, hLower, hUpper]
-    · rw [if_neg (show ¬ (A ∈ upperConceptFamily Γ M ∧ A ∉ lowerConceptFamily Γ M) by
+    · rw [ite_eq_right (show ¬ (A ∈ upperConceptFamily Γ M ∧ A ∉ lowerConceptFamily Γ M) by
         simp [hUpper])]
       simp [credalEnvelopeWidth, lowerEnvelope_conceptFormationGamble_eq,
         upperEnvelope_conceptFormationGamble_eq, hLower, hUpper]
@@ -507,13 +507,13 @@ theorem credalEnvelopeWidthComplement_conceptFormationGamble_eq
       then 0 else 1 := by
   classical
   by_cases hMixed : A ∈ upperConceptFamily Γ M ∧ A ∉ lowerConceptFamily Γ M
-  · rw [if_pos hMixed]
+  · rw [ite_eq_left hMixed]
     rw [credalEnvelopeWidthComplement,
-      credalEnvelopeWidth_conceptFormationGamble_eq, if_pos hMixed]
+      credalEnvelopeWidth_conceptFormationGamble_eq, ite_eq_left hMixed]
     ring
-  · rw [if_neg hMixed]
+  · rw [ite_eq_right hMixed]
     rw [credalEnvelopeWidthComplement,
-      credalEnvelopeWidth_conceptFormationGamble_eq, if_neg hMixed]
+      credalEnvelopeWidth_conceptFormationGamble_eq, ite_eq_right hMixed]
     ring
 
 theorem credalEnvelopeMidpoint_conceptFormationGamble_eq

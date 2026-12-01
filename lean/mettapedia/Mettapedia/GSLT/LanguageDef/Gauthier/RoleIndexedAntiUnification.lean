@@ -181,7 +181,7 @@ theorem instantiate_left_lgg (sig : Signature σ) (role : HoleRole)
           rw [lgg]
           by_cases hsame : sourceOp = targetOp ∧
               sources.length = targets.length
-          · simp only [hsame, if_true, instantiate, Prog.node.injEq, true_and]
+          · simp only [hsame, ite_true, instantiate, Prog.node.injEq, true_and]
             have hop := hsame.1
             subst targetOp
             exact childrenResult signature sourceOp 0 targets hsame.2
@@ -223,7 +223,7 @@ theorem instantiate_right_lgg (sig : Signature σ) (role : HoleRole)
           rw [lgg]
           by_cases hsame : sourceOp = targetOp ∧
               sources.length = targets.length
-          · simp only [hsame, if_true, instantiate, Prog.node.injEq, true_and]
+          · simp only [hsame, ite_true, instantiate, Prog.node.injEq, true_and]
             have hop := hsame.1
             subst targetOp
             exact childrenResult signature sourceOp 0 targets hsame.2
@@ -322,7 +322,7 @@ theorem lgg_rolesCorrect {sig : Signature σ} {role : HoleRole}
           rw [lgg]
           by_cases hsame : sourceOp = targetOp ∧
               sources.length = targets.length
-          · rw [if_pos hsame]
+          · rw [ite_eq_left hsame]
             have hop := hsame.1
             subst targetOp
             cases hsource with
@@ -335,7 +335,7 @@ theorem lgg_rolesCorrect {sig : Signature σ} {role : HoleRole}
                   exact hsourceLength
                 · exact childrenResult signature sourceOp 0 targets _ hentry
                     hsame.2 hsourceChildren htargetChildren
-          · rw [if_neg hsame]
+          · rw [ite_eq_right hsame]
             exact RolesCorrect.hole rfl)
     (by
       intro signature parentOp index targets entry hentry hlength _ _
@@ -404,7 +404,7 @@ theorem renameHoles_swap_lgg (sig : Signature σ) (role : HoleRole)
           · have hreverse : targetOp = sourceOp ∧
                 targets.length = sources.length :=
               ⟨hsame.1.symm, hsame.2.symm⟩
-            rw [if_pos hsame, if_pos hreverse]
+            rw [ite_eq_left hsame, ite_eq_left hreverse]
             have hop := hsame.1
             subst targetOp
             simp only [renameHoles, Pattern.node.injEq, true_and]
@@ -413,7 +413,7 @@ theorem renameHoles_swap_lgg (sig : Signature σ) (role : HoleRole)
                 targets.length = sources.length) := by
               intro h
               exact hsame ⟨h.1.symm, h.2.symm⟩
-            rw [if_neg hsame, if_neg hreverse]
+            rw [ite_eq_right hsame, ite_eq_right hreverse]
             simp [renameHoles, swapHoleKey])
     (by
       intro signature parentOp index targets hlength
@@ -476,7 +476,7 @@ theorem instantiatePattern_lggSpecialization (sig : Signature σ)
       cases hsource with
       | node hentry hlength hchildren =>
           simp only [instantiatePattern, instantiate, lgg]
-          rw [if_pos (by simp)]
+          rw [ite_eq_left (by simp)]
           simp only [Pattern.node.injEq, true_and]
           exact childrenResult op 0 _ hentry hchildren)
     (by

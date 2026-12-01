@@ -37,7 +37,7 @@ theorem byte_roundTrip (byte : UInt8) : readByte? (byteCode byte) = some byte :=
   have low : byte.toNat % 16 < 16 := Nat.mod_lt _ (by decide)
   have combine : 16 * (byte.toNat / 16) + byte.toNat % 16 = byte.toNat := by omega
   simp only [byteCode, node, readByte?, Radix16Word.digit_roundTrip _ high,
-    Radix16Word.digit_roundTrip _ low, Option.bind_eq_bind, Option.bind_some, combine, bounded, if_true]
+    Radix16Word.digit_roundTrip _ low, Option.bind_eq_bind, Option.bind_some, combine, bounded, ite_true]
   simp
 
 theorem bytes_roundTrip (bytes : List UInt8) : (bytes.map byteCode).mapM readByte? = some bytes := by
@@ -66,14 +66,14 @@ theorem literal_roundTrip (datum : OCaml.Literal) : readLiteral? (literal datum)
     cases number with
     | ofNat number =>
       have nonnegative : ¬ (Int.ofNat number < 0) := not_lt_of_ge (Int.natCast_nonneg number)
-      rw [literal, if_neg nonnegative]
+      rw [literal, ite_eq_right nonnegative]
       change (fun number => OCaml.Literal.integer (Int.ofNat number)) <$>
         Radix16Word.decode? (Radix16Word.encode number) = some (.integer (Int.ofNat number))
       rw [Radix16Word.roundTrip]
       rfl
     | negSucc number =>
       have negative : Int.negSucc number < 0 := by omega
-      rw [literal, if_pos negative]
+      rw [literal, ite_eq_left negative]
       change ((Radix16Word.decode? (Radix16Word.encode (number + 1))).bind fun magnitude =>
         if magnitude = 0 then none else some (OCaml.Literal.integer (-Int.ofNat magnitude))) =
           some (.integer (Int.negSucc number))

@@ -254,10 +254,10 @@ def importModule (m : ModuleNode) (d : ModId) (transitive : List ModId) : Module
   if d ∈ m.deps then m else { m with deps := insertDeps m.deps (d :: transitive) }
 
 theorem insertDep_of_mem {l : List ModId} (h : d ∈ l) : insertDep l d = l :=
-  if_pos h
+  ite_eq_left h
 
 theorem insertDep_of_not_mem {l : List ModId} (h : d ∉ l) : insertDep l d = l ++ [d] :=
-  if_neg h
+  ite_eq_right h
 
 theorem mem_insertDep {l : List ModId} {x : ModId} : x ∈ insertDep l d ↔ x ∈ l ∨ x = d := by
   by_cases h : d ∈ l
@@ -316,11 +316,11 @@ theorem insertDeps_insertDeps_self (l ds : List ModId) :
   insertDeps_of_forall_mem fun _ hx => mem_insertDeps.2 (Or.inr hx)
 
 theorem importModule_of_mem (h : d ∈ m.deps) (ts : List ModId) : m.importModule d ts = m :=
-  if_pos h
+  ite_eq_left h
 
 theorem importModule_of_not_mem (h : d ∉ m.deps) (ts : List ModId) :
     m.importModule d ts = { m with deps := insertDeps m.deps (d :: ts) } :=
-  if_neg h
+  ite_eq_right h
 
 @[simp] theorem main_importModule (d : ModId) (ts : List ModId) :
     (m.importModule d ts).main = m.main := by

@@ -115,7 +115,7 @@ theorem raw_arguments (space : Space) (dispatch : GroundedDispatch) (values : Li
                     bindings (fuel + 1) (value :: live)), .argumentTail value :: pending :: stack,
                     emitted⟩ := by
                 simpa only [FirstSuccessRecursiveStrategy.enter, RecursiveMachine.enter,
-                  bne_self_eq_false, Bool.false_and, Bool.false_eq_true, if_false,
+                  bne_self_eq_false, Bool.false_and, Bool.false_eq_true, ite_false,
                   List.cons_append, List.nil_append] using
                   enter_request space dispatch (.argumentHeads value values
                     (List.replicate values.length Atom.atomType) (fuel + 1) [(value, bindings)] live)

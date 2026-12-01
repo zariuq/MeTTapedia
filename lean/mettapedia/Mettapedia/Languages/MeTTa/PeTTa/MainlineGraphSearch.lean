@@ -165,13 +165,13 @@ theorem driveQuery_window_add (scan : ScanQuery σ World Fault Pause Result)
       obtain ⟨tasks, scope⟩ := frontier
       cases tasks with
       | nil => cases more <;> rfl
-      | cons _ _ => simp only [Nat.zero_add, driveQuery, List.isEmpty_cons, Bool.false_eq_true, if_false]
+      | cons _ _ => simp only [Nat.zero_add, driveQuery, List.isEmpty_cons, Bool.false_eq_true, ite_false]
   | succ first ih =>
       funext success pending saved fault pause session
       cases empty : frontier.tasks.isEmpty with
-      | true => simp only [Nat.succ_add, driveQuery, empty, if_true]
+      | true => simp only [Nat.succ_add, driveQuery, empty, ite_true]
       | false =>
-          simp only [Nat.succ_add, driveQuery, empty, Bool.false_eq_true, if_false]
+          simp only [Nat.succ_add, driveQuery, empty, Bool.false_eq_true, ite_false]
           congr 1
           funext action reached
           cases action <;> simp only [ih]
@@ -235,7 +235,7 @@ theorem driveOn_enters_with_a_live_retry (scan : Scan σ World Fault)
           (driveOn scan enterCommitted atWindow fuel next success pending saved fault pause)
           saved fault pause reached := by
   intro success pending saved fault pause
-  simp only [driveOn, driveQuery, Scan.asQuery, nonempty, Bool.false_eq_true, if_false, moves]
+  simp only [driveOn, driveQuery, Scan.asQuery, nonempty, Bool.false_eq_true, ite_false, moves]
 
 theorem driveUsing_enters_with_a_live_retry
     [DecidableEq σ.constants] [DecidableEq σ.functionSymbols]

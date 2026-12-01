@@ -260,7 +260,7 @@ theorem valueLookup (name : DeclName) : checkingSignature.valueOf? name =
     if name = projectionName then some NativeVectorAll.ResultView.program else none := by
   by_cases same : name = projectionName
   · simp [Signature.valueOf?, entryLookup, same]
-  · simpa only [Signature.valueOf?, entryLookup, same, if_false] using old_value_none name
+  · simpa only [Signature.valueOf?, entryLookup, same, ite_false] using old_value_none name
 
 theorem universes : FormationSensitive.UniverseRegularity baseRules :=
   FormationSensitive.towerUniverseRegularity.includeSignature NativeVectorAll.signature
@@ -293,7 +293,7 @@ theorem checking_formed : checkingSignature.Formed baseRules where
     rw [valueLookup] at selected
     split at selected
     · rename_i same
-      rw [typeLookup, if_pos same] at typed
+      rw [typeLookup, ite_eq_left same] at typed
       cases Option.some.inj typed
       cases Option.some.inj selected
       exact body_typed.toRaw

@@ -643,7 +643,7 @@ theorem stateRecoverable_iff {root : theory.Term} {X : Type*} [Nonempty X]
   · intro constant
     refine ⟨fun t => if h : Nonempty (OccurrencePath P root t) then read (Classical.choice h)
       else Classical.ofNonempty, fun p => ?_⟩
-    simp only [dif_pos (Nonempty.intro p)]
+    simp only [dite_eq_left (Nonempty.intro p)]
     exact constant p _
 
 /-- A reading is recoverable from the state exactly when the base erasure lies

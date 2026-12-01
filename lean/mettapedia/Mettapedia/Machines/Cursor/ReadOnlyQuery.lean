@@ -635,18 +635,18 @@ theorem step_sound : PrimitiveProgram.ProviderSound (action authority required) 
   | validate stamp => exact ⟨_, s, rfl, rfl, rfl⟩
   | write change =>
       change FrameUpdate s.point.authority (required change s.point.world) at safe
-      exact ⟨(), _, by simp only [step, if_pos safe], rfl⟩
+      exact ⟨(), _, by simp only [step, ite_eq_left safe], rfl⟩
 
 theorem denied_write_keeps_state (s : State authority Entry size) (change : OrderedDependencyStore.Action Entry size)
     (denied : ¬ FrameUpdate s.point.authority (required change s.point.world)) :
     step authority required s (.write change) = (s, .error .denied) := by
-  simp only [step, if_neg denied]
+  simp only [step, ite_eq_right denied]
 
 theorem own_write_uses_current_store (s : State authority Entry size) (change : OrderedDependencyStore.Action Entry size)
     (allowed : FrameUpdate s.point.authority (required change s.point.world)) :
     step authority required s (.write change) =
       ({ s with store := OrderedDependencyStore.step s.store change }, .ok ()) := by
-  simp only [step, if_pos allowed]
+  simp only [step, ite_eq_left allowed]
 
 abbrev provider := PrimitiveProgram.provider (step authority required)
 abbrev client (Answer : Type) := PrimitiveProgram.client (Request Entry size) Reply Answer Fault
@@ -849,7 +849,7 @@ theorem captured_read_own_write (s : State authority Entry size) (reader : Fin s
       (2, (.inl (.ok (OrderedDependencyStore.readStamp s.store reader,
         OrderedDependencyStore.query s.store reader)),
         { s with store := OrderedDependencyStore.step s.store (change (OrderedDependencyStore.query s.store reader)) })) := by
-    simp only [readWrite, PrimitiveProgram.direct, step, if_pos allowed]
+    simp only [readWrite, PrimitiveProgram.direct, step, ite_eq_left allowed]
   rw [direct] at comparison
   have paid := congrArg Prod.fst comparison
   have result := congrArg Prod.snd comparison
@@ -883,8 +883,8 @@ theorem step_origin (s : State authority Entry size) (request : Request Entry si
   | validate stamp => exact ⟨[], rfl, rfl⟩
   | write change =>
       by_cases allowed : FrameUpdate s.point.authority (required change s.point.world)
-      · exact ⟨[change], by simp only [step, if_pos allowed]; rfl, by simp only [step, if_pos allowed]⟩
-      · exact ⟨[], by simp only [step, if_neg allowed]; rfl, by simp only [step, if_neg allowed]⟩
+      · exact ⟨[change], by simp only [step, ite_eq_left allowed]; rfl, by simp only [step, ite_eq_left allowed]⟩
+      · exact ⟨[], by simp only [step, ite_eq_right allowed]; rfl, by simp only [step, ite_eq_right allowed]⟩
 
 private theorem direct_origin {Answer : Type} (fuel : Nat)
     (control : Except Fault (Prog (Request Entry size) Reply Answer)) (s : State authority Entry size) :
@@ -1120,9 +1120,9 @@ theorem step_ok (s after : State authority Entry size) (request : Request Entry 
       exact ⟨trivial, (Except.ok.inj ran.2).symm, ran.1.symm⟩
   | write change =>
       by_cases allowed : FrameUpdate s.point.authority (required change s.point.world)
-      · simp only [step, if_pos allowed, Prod.mk.injEq] at ran
+      · simp only [step, ite_eq_left allowed, Prod.mk.injEq] at ran
         exact ⟨allowed, ran.1.symm⟩
-      · simp only [step, if_neg allowed, Prod.mk.injEq] at ran
+      · simp only [step, ite_eq_right allowed, Prod.mk.injEq] at ran
         cases ran.2
 
 /-- Successful completion reflects to the independently specified action
@@ -1664,7 +1664,7 @@ theorem next_refused (state : Session authority required (Answer := Answer) (Con
     (denied : ¬ eligible authority required needed reader state) :
     (provider authority required needed reader quantum isReturn rearm consume).step
       (base := ()) (index := ()) state .next = ⟨.paused, state⟩ := by
-  simp only [provider, if_neg denied]
+  simp only [provider, ite_eq_right denied]
 
 theorem publication_refused (state : Session authority required (Answer := Answer) (Context := Context))
     (item : Loan authority required (Answer := Answer))
@@ -1672,7 +1672,7 @@ theorem publication_refused (state : Session authority required (Answer := Answe
     (provider authority required needed reader quantum isReturn rearm consume).step
       (base := ()) (index := ()) state (.accept item) = ⟨false, state⟩ := by
   change (if eligible authority required needed reader state then _ else _) = _
-  exact if_neg denied
+  exact ite_eq_right denied
 
 /-- Acceptance never advances the source. A refused consumer may still update
 its actual private context, exactly as in the common retained boundary. -/
@@ -1683,7 +1683,7 @@ theorem publication_is_retained (state : Session authority required (Answer := A
       (base := ()) (index := ()) state (.accept item) =
       (boundary authority required isReturn rearm consume).step state (.accept item) := by
   change (if eligible authority required needed reader state then _ else _) = _
-  exact if_pos allowed
+  exact ite_eq_left allowed
 
 theorem publication_preserves_paid (state : Session authority required (Answer := Answer) (Context := Context))
     (item : Loan authority required (Answer := Answer)) :
@@ -1705,7 +1705,7 @@ theorem next_invoked (state : Session authority required (Answer := Answer) (Con
       (base := ()) (index := ()) state .next).2 =
       ⟨later, liveAfter authority required quantum state later, state.context.2⟩ := by
   simp only [provider]
-  rw [if_pos allowed, invoked]
+  rw [ite_eq_left allowed, invoked]
   exact (Retained.next_retains_outcome (OwnWrite.provider authority required) (OwnWrite.client Answer)
     PUnit.unit (fun _ _ => 1) 0 isReturn rearm consume
     ⟨later, liveAfter authority required quantum state later, state.context.2⟩).trans (by rw [resume_zero])
@@ -2441,7 +2441,7 @@ theorem step_sound : PrimitiveProgram.ProviderSound
     (step authority required readRequired validateRequired) := by
   intro state request safe
   obtain ⟨value, following, ran, permitted⟩ := OwnWrite.step_sound authority required state request safe.2
-  exact ⟨value, following, by simp only [step, if_pos safe.1]; exact ran, safe.1, safe.2, permitted⟩
+  exact ⟨value, following, by simp only [step, ite_eq_left safe.1]; exact ran, safe.1, safe.2, permitted⟩
 
 theorem step_ok (state after : State authority Entry size) (request : Request Entry size)
     (reply : Reply request)
@@ -2463,7 +2463,7 @@ theorem step_iff_action (state after : State authority Entry size) (request : Re
   constructor
   · exact step_ok authority required readRequired validateRequired state after request reply
   · rintro ⟨⟨allowed, safe⟩, meaning⟩
-    rw [step, if_pos allowed]
+    rw [step, ite_eq_left allowed]
     have original := meaning.2.2
     cases request with
     | read reader =>
@@ -2481,7 +2481,7 @@ theorem step_iff_action (state after : State authority Entry size) (request : Re
 theorem denied_observation_keeps_world (state : State authority Entry size) (request : Request Entry size)
     (denied : ¬ mayObserve authority readRequired validateRequired state.point request) :
     step authority required readRequired validateRequired state request = (state, .error .denied) := by
-  simp only [step, if_neg denied]
+  simp only [step, ite_eq_right denied]
 
 theorem write_is_private (state : State authority Entry size) (change : OrderedDependencyStore.Action Entry size) :
     step authority required readRequired validateRequired state (.write change) =
@@ -2734,7 +2734,7 @@ theorem refused (session : Session authority required readRequired validateRequi
     (provider authority required readRequired validateRequired needed reader isReturn rearm consume).step
       (base := ()) (index := ()) session (.accept item) = ⟨false, session⟩ := by
   change (if eligible authority required readRequired validateRequired needed reader session then _ else _) = _
-  exact if_neg denied
+  exact ite_eq_right denied
 
 theorem admitted (session : Session authority required readRequired validateRequired
     (Answer := Answer) (Context := Context))
@@ -2744,7 +2744,7 @@ theorem admitted (session : Session authority required readRequired validateRequ
       (base := ()) (index := ()) session (.accept item) =
       (boundary authority required readRequired validateRequired isReturn rearm consume).step session (.accept item) := by
   change (if eligible authority required readRequired validateRequired needed reader session then _ else _) = _
-  exact if_pos allowed
+  exact ite_eq_left allowed
 
 theorem success_requires_current_policy (session : Session authority required readRequired validateRequired
     (Answer := Answer) (Context := Context))
@@ -4202,7 +4202,7 @@ theorem query_records_selected_key (depth : Nat) (seen : List (Reference Space L
     (demand : Demand Space Letter Generation Principal Realm Right) (fresh : demand.reference ∉ seen) :
     ∃ rest, (run store (query profile (depth + 1) seen demand)).reads =
       (keyScope demand.reference, store (keyScope demand.reference)) :: rest := by
-  simp only [query, if_neg fresh, run]
+  simp only [query, ite_eq_right fresh, run]
   exact ⟨_, rfl⟩
 
 theorem missing_grant_records_negative (depth : Nat) (seen : List (Reference Space Letter Generation))
@@ -4892,8 +4892,8 @@ theorem binding_read_current {Stored : Type} (lineage : Epoch)
     (live : Mettapedia.Languages.MeTTa.MetavariableFrameStore.Shared.Live allocator
       ⟨row.binding.2.handle, row.binding.2.generation⟩) :
     bindingRead lineage allocator image row = image.readSlot? row.binding.2 := by
-  simp only [bindingRead, if_pos sameLineage,
-    Mettapedia.Languages.MeTTa.MetavariableFrameStore.Shared.ImageOf.readSlotOwned?, if_pos live]
+  simp only [bindingRead, ite_eq_left sameLineage,
+    Mettapedia.Languages.MeTTa.MetavariableFrameStore.Shared.ImageOf.readSlotOwned?, ite_eq_left live]
 
 omit [DecidableEq Holder] in
 theorem binding_read_different_lineage {Stored : Type} (lineage : Epoch)
@@ -4901,7 +4901,7 @@ theorem binding_read_different_lineage {Stored : Type} (lineage : Epoch)
     (image : Mettapedia.Languages.MeTTa.MetavariableFrameStore.Shared.ImageOf Stored)
     (row : Row (BindingRef Epoch) Payload) (different : row.binding.1 ≠ lineage) :
     bindingRead lineage allocator image row = none := by
-  simp only [bindingRead, if_neg different]
+  simp only [bindingRead, ite_eq_right different]
 
 def handle (epoch : Epoch) (cell : CellId) : Handle Epoch CellId :=
   ⟨epoch, cell, cell.generation⟩

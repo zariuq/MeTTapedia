@@ -224,7 +224,7 @@ theorem runPrepared_eq_instantiate_of_compileEquation?
           (ModelsArguments.length_eq
             σ source.parameters arguments models).symm
         unfold runPrepared
-        rw [if_pos lengths]
+        rw [ite_eq_left lengths]
         exact runSlots_eq_instantiate_of_lowerTemplate?
           σ source.parameters arguments source.body body models bodyEq
   · contradiction

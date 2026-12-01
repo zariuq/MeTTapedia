@@ -95,10 +95,10 @@ theorem interior_step {User : Type} (saved : CallFrame) (original : Services Use
                   | nil => simp [exitReady, scopes, frontier, calls, goals, fullDepth] at interior
                   | cons first rest => rfl
                 simp only [PettaOccurrenceOverlay.step, mappedScopes, scopes, mappedFrontier, frontier,
-                  calls, mappedCalls, List.length_cons, List.length_map, if_pos depth, phase, active]
+                  calls, mappedCalls, List.length_cons, List.length_map, ite_eq_left depth, phase, active]
                 exact delegate_commutes saved original program source current parents control inside origins pending
               · simp only [PettaOccurrenceOverlay.step, mappedScopes, scopes, mappedFrontier, frontier,
-                  calls, mappedCalls, List.length_cons, List.length_map, if_neg depth]
+                  calls, mappedCalls, List.length_cons, List.length_map, ite_eq_right depth]
                 exact delegate_commutes saved original program source current parents control inside origins pending
           | cons frame outside =>
               have mappedCalls : (context saved inside).calls = frame :: (outside ++ [saved]) := by simp [context, calls]
@@ -111,14 +111,14 @@ theorem interior_step {User : Type} (saved : CallFrame) (original : Services Use
                     | nil => exact False.elim (active (.inr goals))
                     | cons first rest => rfl
                   simp only [PettaOccurrenceOverlay.step, mappedScopes, scopes, mappedFrontier, frontier,
-                    calls, mappedCalls, List.length_cons, List.length_map, if_pos depth]
+                    calls, mappedCalls, List.length_cons, List.length_map, ite_eq_left depth]
                   cases innerPhase : frame.phase with
                   | nextArgument => exact False.elim (active (.inl innerPhase))
                   | argument formal slot | body =>
                       simp only [running]
                       exact delegate_commutes saved original program source current parents control inside origins pending
               · simp only [PettaOccurrenceOverlay.step, mappedScopes, scopes, mappedFrontier, frontier,
-                  calls, mappedCalls, List.length_cons, List.length_map, if_neg depth]
+                  calls, mappedCalls, List.length_cons, List.length_map, ite_eq_right depth]
                 exact delegate_commutes saved original program source current parents control inside origins pending
 
 end Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaBodySourceEmbedding

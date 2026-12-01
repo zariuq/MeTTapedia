@@ -395,7 +395,7 @@ theorem ctorI_principal (k : κ) (us : List (List (Tok κ))) :
     rcases ht with rfl | ⟨i, f, s, hf, hs, rfl⟩
     · exact ent_of_mem List.mem_cons_self
     · show ent _ _ = true
-      rw [ent_arg, List.all_nil, Bool.true_and, args_build, if_pos rfl]
+      rw [ent_arg, List.all_nil, Bool.true_and, args_build, ite_eq_left rfl]
       rw [List.getElem?_map] at hf
       cases e : us[i]? with
       | none => rw [e] at hf; cases hf
@@ -476,11 +476,11 @@ theorem joinList_whenTag_ctorI {β : Type} : ∀ {cs : List (κ × β)}, (cs.map
       rw [List.map_cons, List.nodup_cons] at hnd
       rw [List.map_cons, joinList, whenTag_ctorI]
       rcases List.mem_cons.1 h with rfl | h
-      · rw [if_pos rfl, joinList_map_bot fun c' hc' => ?_, join_bot]
+      · rw [ite_eq_left rfl, joinList_map_bot fun c' hc' => ?_, join_bot]
         have hne : c'.1 ≠ k := fun e => hnd.1 (e ▸ List.mem_map.2 ⟨c', hc', rfl⟩)
-        rw [whenTag_ctorI, if_neg hne]
+        rw [whenTag_ctorI, ite_eq_right hne]
       · have hne : c.1 ≠ k := fun e => hnd.1 (e ▸ List.mem_map.2 ⟨(k, b), h, rfl⟩)
-        rw [if_neg hne, bot_join, joinList_whenTag_ctorI hnd.2 h xs F]
+        rw [ite_eq_right hne, bot_join, joinList_whenTag_ctorI hnd.2 h xs F]
 
 /-- **The computation rule of the approximants**: at a listed constructor applied to as many
 fields as it has, one unfolding is its method at the fields and at the recursive values of its
@@ -1657,7 +1657,7 @@ theorem push_succI (m : Domain.Ideal) :
         · have e : (w.map (Domain.Tok.arg .succ 0 [])).map (embed nn.kind) =
               (w.map (embed nn.kind)).map (Tok.arg (.ctor nn.succ) 0 []) := by
             simp [kind, Function.comp_def]
-          rw [e, ent_arg, List.all_nil, Bool.true_and, args_map_arg_nil, if_pos ⟨rfl, rfl⟩]
+          rw [e, ent_arg, List.all_nil, Bool.true_and, args_map_arg_nil, ite_eq_left ⟨rfl, rfl⟩]
           exact hent
 
 /-- **The predecessor is the field of the declared successor.** -/
@@ -1720,7 +1720,7 @@ theorem recApprox_succ_eq (z : Domain.Ideal) (step : Domain.Ideal → Domain.Ide
   rw [Ideal.recApprox]
   simp only [decl, Decl.ctorKinds, List.map_cons, List.map_nil, Ideal.joinList, Ideal.join_bot,
     Ideal.methodAt, Ideal.fieldsI, FieldTy.isSelf, List.length_cons, List.length_nil,
-    Nat.zero_add, List.range_one, List.range_zero, Ideal.recFields, methods, if_true, if_neg hne,
+    Nat.zero_add, List.range_one, List.range_zero, Ideal.recFields, methods, ite_true, ite_eq_right hne,
     List.map_cons, List.map_nil, List.cons_append, List.nil_append, List.getD_cons_zero,
     List.getD_cons_succ]
 
@@ -1771,7 +1771,7 @@ theorem recI_succ {z : Domain.Ideal} {step : Domain.Ideal → Domain.Ideal → D
   have hne : (CKind.ctor nn.succ : CKind N) ≠ .ctor nn.zero :=
     fun e => nn.distinct (CKind.ctor.inj e).symm
   rw [← nn.push_succI, ← push_natRec, Domain.Ideal.natRec_succI hstep, ← push_natRec]
-  simp only [methods, if_neg hne, List.getD_cons_zero, List.getD_cons_succ, nn.pull_push]
+  simp only [methods, ite_eq_right hne, List.getD_cons_zero, List.getD_cons_succ, nn.pull_push]
 
 /-! ### Typing -/
 
@@ -1966,9 +1966,9 @@ theorem field_toks (c c' : N) (i : Nat) (fs : List (PData N)) :
     args (.ctor c') i (toks (.con c fs)) = if c = c' then toks (fs.getD i .bot) else [] := by
   rw [toks_con, args_build]
   by_cases h : c = c'
-  · rw [if_pos (congrArg CKind.ctor h), if_pos h, List.getD_eq_getElem?_getD, List.getElem?_map]
+  · rw [ite_eq_left (congrArg CKind.ctor h), ite_eq_left h, List.getD_eq_getElem?_getD, List.getElem?_map]
     cases fs[i]? <;> rfl
-  · rw [if_neg fun e => h (CKind.ctor.inj e), if_neg h]
+  · rw [ite_eq_right fun e => h (CKind.ctor.inj e), ite_eq_right h]
 
 /-- **A token of an observation is entailed exactly when the observation is satisfied.** -/
 theorem ent_obsTok_iff : ∀ (path : List (N × Nat)) (d : N) (p : PData N),
@@ -1983,9 +1983,9 @@ theorem ent_obsTok_iff : ∀ (path : List (N × Nat)) (d : N) (p : PData N),
   | (c', i) :: path, d, .con c fs => by
       rw [obsTok, ent_arg, List.all_nil, Bool.true_and, field_toks, Sat]
       by_cases h : c = c'
-      · rw [if_pos h, ent_obsTok_iff path d]
+      · rw [ite_eq_left h, ent_obsTok_iff path d]
         exact ⟨fun hs => ⟨h, hs⟩, fun hs => hs.2⟩
-      · rw [if_neg h, ent_nil_obsTok]
+      · rw [ite_eq_right h, ent_nil_obsTok]
         exact ⟨Bool.false_ne_true.elim, fun hs => absurd hs.1 h⟩
 
 omit [DecidableEq N] in
@@ -2177,7 +2177,7 @@ theorem box_num_typed : Ty sig (boxE numTy) boxedTy := by decide
 theorem not_box_num_le_box_bot : ¬ boxE numTy ⊑ boxE [] := by
   intro h
   have := h (.arg (.ctor box) 0 [] (.tag (.data num))) (by simp [boxE, build, spread, numTy])
-  rw [ent_arg, List.all_nil, Bool.true_and, boxE, args_build, if_pos rfl] at this
+  rw [ent_arg, List.all_nil, Bool.true_and, boxE, args_build, ite_eq_left rfl] at this
   exact absurd this (by rw [ent_tag]; decide)
 
 /-! ### Nested recursive fields -/

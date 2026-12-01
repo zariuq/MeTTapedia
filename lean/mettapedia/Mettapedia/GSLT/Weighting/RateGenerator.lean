@@ -328,9 +328,9 @@ theorem uniformised_nonneg {Q : Matrix Cfg Cfg ℝ} (hoff : ∀ c c', c ≠ c' �
   by_cases hc : c = c'
   · subst hc
     have h : 1 + ν⁻¹ * Q c c = ν⁻¹ * (ν + Q c c) := by field_simp
-    rw [if_pos rfl, h]
+    rw [ite_eq_left rfl, h]
     exact mul_nonneg (inv_nonneg.mpr hν.le) (by linarith [hdiag c])
-  · rw [if_neg hc, zero_add]
+  · rw [ite_eq_right hc, zero_add]
     exact mul_nonneg (inv_nonneg.mpr hν.le) (hoff c c' hc)
 
 /-- The uniformised matrix of a rate matrix has rows summing to one. -/

@@ -149,7 +149,7 @@ theorem nonconstant_extension_query :
     (observationMass (extend Bool.not asymmetric) Prod.snd).query id = some (1/4 : ℝ≥0∞) := by
   rw [extended_mass_eq]
   simp only [observationMass, Fintype.sum_bool, asymmetric, Bool.not_true, Bool.not_false,
-    Bool.false_eq_true, if_false, if_true]
+    Bool.false_eq_true, ite_false, ite_true]
   norm_num [MassSemantics.query, MassSemantics.queryProb]
 
 /-- An unconstrained Boolean auxiliary introduces an extra world and changes

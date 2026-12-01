@@ -36,7 +36,7 @@ def witnessDiagram : Worlds ⥤ Type :=
   parallelPair (TypeCat.ofHom Nat.succ) (TypeCat.ofHom (fun (_ : Nat) => 1))
 
 def witnesses : DisplayedFamily base :=
-  CategoryOfElements.π base ⋙ walkingParallelPairOpEquiv.inverse ⋙ witnessDiagram
+  Elements.π base ⋙ walkingParallelPairOpEquiv.inverse ⋙ witnessDiagram
 
 def supplied (value : Nat) :
     (totalSpace (restrictFamily after base witnesses)).obj (Opposite.op (Discrete.mk ())) :=

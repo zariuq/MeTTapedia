@@ -249,8 +249,8 @@ private theorem matchTypes_accepted_core {expected actual : Atom}
   unfold matchTypes
   by_cases special : (expected == Atom.undefinedType || expected == Atom.atomType ||
       actual == Atom.undefinedType || actual == Atom.atomType) = true
-  · rw [if_pos special]
-  · rw [if_neg special]
+  · rw [ite_eq_left special]
+  · rw [ite_eq_right special]
     have same : expected = actual := by
       simp only [accepts] at accepted
       simp only [Bool.not_eq_true] at special
@@ -282,7 +282,7 @@ theorem matchTypes_rejected {expected actual : Atom} (groundExpected : atomVaria
   simp only [accepts, Bool.or_eq_false_iff] at rejected
   obtain ⟨⟨⟨⟨undefinedLeft, atomLeft⟩, undefinedRight⟩, atomRight⟩, distinct⟩ := rejected
   simp only [undefinedLeft, atomLeft, undefinedRight, atomRight, Bool.or_false, Bool.false_eq_true,
-    if_false]
+    ite_false]
   rw [(matchAtoms_ground_ne fuel).1 expected actual groundExpected groundActual
     (by simpa using distinct)]
   rfl
@@ -393,7 +393,7 @@ theorem typeCastLoop_accepted {param atom : Atom} (ground : atomVariables param 
           simp
       | false =>
           rw [matchTypes_rejected ground (rejectedGround type (by simp) accepted) accepted]
-          simp only [List.isEmpty_nil, if_true]
+          simp only [List.isEmpty_nil, ite_true]
           apply typeCastLoop_accepted ground enough types
           · intro other member rejected
             exact rejectedGround other (by simp [member]) rejected
@@ -670,14 +670,14 @@ theorem interpretExpression_typed {space : Space} {dispatch : GroundedDispatch}
       arrowType params range :: List.replicate copies (arrowType params range) := by
     rw [declared, List.replicate_succ]
   rw [interpretExpression]
-  simp only [declared, List.flatMap_replicate, isFunctionType_arrowType, if_true, applicable,
+  simp only [declared, List.flatMap_replicate, isFunctionType_arrowType, ite_true, applicable,
     List.flatMap_cons, List.flatMap_nil, List.append_nil,
     interpretFunction_completed first ground notEmpty bindings enough arguments,
     callReturnType_arrowType, invoked]
   have nonFunction : ((List.replicate (copies + 1) (arrowType params range)).any fun type =>
       !isFunctionType type || type == Atom.undefinedType) = false := by
     simp [isFunctionType_arrowType, arrowType_beq_symbol, Atom.undefinedType]
-  simp only [nonFunction, Bool.false_eq_true, if_false, List.append_nil, Bool.not_false, if_true]
+  simp only [nonFunction, Bool.false_eq_true, ite_false, List.append_nil, Bool.not_false, ite_true]
   simp [isFunctionType_arrowType, applicable]
 
 /-- A typed call whose applicability check answers one record `m` times
@@ -700,14 +700,14 @@ theorem interpretExpression_replicated {space : Space} {dispatch : GroundedDispa
       (fuel + 3) live = (List.replicate (copies + 1) results).flatten := by
   have first : getAtomTypes space (.symbol head) = arrowType params range :: [] := declared
   rw [interpretExpression]
-  simp only [declared, isFunctionType_arrowType, if_true, applicable, List.flatMap_replicate,
+  simp only [declared, isFunctionType_arrowType, ite_true, applicable, List.flatMap_replicate,
     List.flatMap_cons, List.flatMap_nil, List.append_nil,
     interpretFunction_completed first ground notEmpty other enough arguments,
     callReturnType_arrowType, invoked]
   have nonFunction : ([arrowType params range].any fun type =>
       !isFunctionType type || type == Atom.undefinedType) = false := by
     simp [isFunctionType_arrowType, arrowType_beq_symbol, Atom.undefinedType]
-  simp only [nonFunction, Bool.false_eq_true, if_false, List.append_nil, Bool.not_false, if_true]
+  simp only [nonFunction, Bool.false_eq_true, ite_false, List.append_nil, Bool.not_false, ite_true]
   simp [isFunctionType_arrowType, applicable]
 
 /-- A completed call interprets to itself once. -/
@@ -748,7 +748,7 @@ theorem evalAtom_of_interpretExpression {space : Space} {dispatch : GroundedDisp
   have notExpression : ¬expected = Atom.symbol "Expression" := fun same => by
     simp [same, Atom.atomType, Atom.expressionType] at interpreted
   rw [evalAtom]
-  simp only [clean, Bool.false_eq_true, if_false, interpretation]
+  simp only [clean, Bool.false_eq_true, ite_false, interpretation]
   have kept : results.filter (fun result => !isErrorAtom result.1) = results :=
     List.filter_eq_self.mpr fun result member => by simp [successes result member]
   cases results with
@@ -783,7 +783,7 @@ theorem evalAtom_completed_step {space : Space} {dispatch : GroundedDispatch}
     have notError : isErrorAtom (.expression (.symbol head :: args)) = false := by
       simp only [isEmptyOrError, Bool.or_eq_false_iff] at clean
       exact clean.2
-    simp only [clean, Bool.false_eq_true, if_false]
+    simp only [clean, Bool.false_eq_true, ite_false]
     rw [interpretExpression_completed declared ground notEmpty notExecutable notInstruction
       noEquation notError checked returns bindings enough arguments live]
     simp [notError, getMetaType, Atom.expressionType, Atom.symbolType, Atom.groundedType,
@@ -894,7 +894,7 @@ theorem invocationResult_plain {space : Space} {dispatch : GroundedDispatch} {va
       [(value, bindings)] := by
   rw [invocationResult]
   have emitted : (InvocationProvenance.emitted == InvocationProvenance.completed) = false := rfl
-  simp only [emitted, Bool.false_eq_true, if_false]
+  simp only [emitted, Bool.false_eq_true, ite_false]
   exact fun body same => plain body same
 
 /-- A typed call whose value stored equations rewrite: each right side is
@@ -918,7 +918,7 @@ theorem invoke_equations {space : Space} {dispatch : GroundedDispatch} {operator
         fun rhs => ordinaryCallReturn (.expression (operator :: arguments)) rhs Bindings.empty
           (fun value bindings => evalAtom space dispatch value expected bindings (fuel + 1) live) := by
   rw [invoke]
-  simp only [InvocationMode.errorPassthrough, notError, Bool.false_eq_true, if_false,
+  simp only [InvocationMode.errorPassthrough, notError, Bool.false_eq_true, ite_false,
     notExecutable, notInstruction, InvocationMode.expected,
     rawQueryResults_ground groundValue groundEquations expected enough live,
     List.isEmpty_map, List.flatMap_map]
@@ -927,7 +927,7 @@ theorem invoke_equations {space : Space} {dispatch : GroundedDispatch} {operator
     cases found : space.atoms.flatMap (equationRhs (.expression (operator :: arguments))) with
     | nil => exact absurd found matched
     | cons _ _ => rfl
-  simp only [nonempty, Bool.false_eq_true, if_false]
+  simp only [nonempty, Bool.false_eq_true, ite_false]
   apply List.flatMap_congr
   intro rhs member
   rw [invocationResult_plain (plain rhs member)]
@@ -973,7 +973,7 @@ theorem invoke_queried {space : Space} {dispatch : GroundedDispatch} {operator :
     cases replies with
     | nil => exact absurd rfl nonempty
     | cons _ _ => rfl
-  simp only [InvocationMode.errorPassthrough, notError, Bool.false_eq_true, if_false,
+  simp only [InvocationMode.errorPassthrough, notError, Bool.false_eq_true, ite_false,
     notExecutable, notInstruction, InvocationMode.expected, queried, full]
   apply List.flatMap_congr
   intro reply member
@@ -1017,7 +1017,7 @@ theorem evalAtom_of_interpretExpression_errors {space : Space} {dispatch : Groun
   have notExpression : ¬expected = Atom.symbol "Expression" := fun same => by
     simp [same, Atom.atomType, Atom.expressionType] at interpreted
   rw [evalAtom]
-  simp only [clean, Bool.false_eq_true, if_false, interpretation]
+  simp only [clean, Bool.false_eq_true, ite_false, interpretation]
   have dropped : results.filter (fun result => !isErrorAtom result.1) = [] :=
     List.filter_eq_nil_iff.mpr fun result member => by simp [failures result member]
   have kept : results.filter (fun result => isErrorAtom result.1) = results :=
@@ -1077,7 +1077,7 @@ theorem checkArgLoop_rejected {space : Space} {expr : Atom} {bindings : Bindings
   rw [checkIfFunctionTypeIsApplicable.checkArgLoop]
   simp only [List.foldl_cons, List.foldl_nil, checkArgumentType, rawTypeLookup, types,
     matchTypes_rejected groundParam groundType rejected, List.flatMap_cons, List.flatMap_nil,
-    List.isEmpty_nil, if_true, List.append_nil]
+    List.isEmpty_nil, ite_true, List.append_nil]
   exact Prod.ext (checkArgLoop_none_errors args params _ _ lengths)
     (checkArgLoop_none args params _ _)
 
@@ -1265,7 +1265,7 @@ theorem interpretFunction_arguments {space : Space} {dispatch : GroundedDispatch
         [(if argumentsSucceeded tail = false then tail
           else .expression (.symbol head :: argumentValues tail), tailBindings)] := by
   rw [interpretFunction, evalAtom_head declared ground notEmpty bindings enough]
-  simp only [isEmptyOrError_symbol notEmpty, Bool.false_eq_true, if_false,
+  simp only [isEmptyOrError_symbol notEmpty, Bool.false_eq_true, ite_false,
     getFunctionArgTypes_arrowType, arguments, List.flatMap_cons, List.flatMap_nil,
     List.append_nil, List.map_cons, List.map_nil]
   split <;> rfl
@@ -1320,8 +1320,8 @@ theorem invoke_executable {space : Space} {dispatch : GroundedDispatch} {operato
     cases merged with
     | nil => exact absurd rfl nonempty
     | cons _ _ => rfl
-  simp only [InvocationMode.errorPassthrough, notError, Bool.false_eq_true, if_false,
-    executable, if_true, executes, merging, full]
+  simp only [InvocationMode.errorPassthrough, notError, Bool.false_eq_true, ite_false,
+    executable, ite_true, executes, merging, full]
   apply List.flatMap_congr
   intro reply member
   rw [invocationResult_plain (plain reply member)]
@@ -1345,13 +1345,13 @@ theorem interpretExpression_single {space : Space} {dispatch : GroundedDispatch}
     interpretExpression space dispatch (.expression (.symbol head :: args)) expected bindings
       (fuel + 3) live = results := by
   rw [interpretExpression]
-  simp only [declared, isFunctionType_arrowType, if_true, applicable,
+  simp only [declared, isFunctionType_arrowType, ite_true, applicable,
     List.flatMap_cons, List.flatMap_nil, List.append_nil, interpreted,
     callReturnType_arrowType, invoked]
   have nonFunction : ([arrowType params range].any fun type =>
       !isFunctionType type || type == Atom.undefinedType) = false := by
     simp [isFunctionType_arrowType, arrowType_beq_symbol, Atom.undefinedType]
-  simp only [nonFunction, Bool.false_eq_true, if_false, List.append_nil, Bool.not_false, if_true]
+  simp only [nonFunction, Bool.false_eq_true, ite_false, List.append_nil, Bool.not_false, ite_true]
   cases results with
   | nil => simp [isFunctionType_arrowType, applicable]
   | cons _ _ => simp
@@ -1371,7 +1371,7 @@ theorem interpretFunction_general {space : Space} {dispatch : GroundedDispatch} 
         else .expression (op :: argumentValues tail), tailBindings)] := by
   rw [interpretFunction, head]
   simp only [List.flatMap_cons, List.flatMap_nil, List.append_nil, running, Bool.false_eq_true,
-    if_false, argTypes, arguments, List.map_cons, List.map_nil]
+    ite_false, argTypes, arguments, List.map_cons, List.map_nil]
   split <;> rfl
 
 /-- An argument evaluated to itself under a record that its check may extend. -/
@@ -1387,7 +1387,7 @@ theorem interpretArgs_cons_general {space : Space} {dispatch : GroundedDispatch}
         else argumentPacket (arg :: argumentValues tail), tailBindings)] := by
   rw [interpretArgs, first]
   simp only [List.flatMap_cons, List.flatMap_nil, List.append_nil, bne_self_eq_false,
-    Bool.false_and, Bool.false_eq_true, if_false, rest, List.map_cons, List.map_nil]
+    Bool.false_and, Bool.false_eq_true, ite_false, rest, List.map_cons, List.map_nil]
   split <;> rfl
 
 /-- Raw invocation of a ground call that stored ground equations rewrite. -/
@@ -1407,7 +1407,7 @@ theorem invoke_raw_equations {space : Space} {dispatch : GroundedDispatch} {oper
       (space.atoms.flatMap (equationRhs (.expression (operator :: arguments)))).map
         fun rhs => (rhs, Bindings.empty) := by
   rw [invoke]
-  simp only [InvocationMode.errorPassthrough, Bool.false_eq_true, if_false, notExecutable,
+  simp only [InvocationMode.errorPassthrough, Bool.false_eq_true, ite_false, notExecutable,
     notInstruction, InvocationMode.expected,
     rawQueryResults_ground groundValue groundEquations Atom.undefinedType enough live,
     List.isEmpty_map, List.flatMap_map]
@@ -1416,7 +1416,7 @@ theorem invoke_raw_equations {space : Space} {dispatch : GroundedDispatch} {oper
     cases found : space.atoms.flatMap (equationRhs (.expression (operator :: arguments))) with
     | nil => exact absurd found matched
     | cons _ _ => rfl
-  simp only [nonempty, Bool.false_eq_true, if_false]
+  simp only [nonempty, Bool.false_eq_true, ite_false]
   rw [List.map_eq_flatMap]
   apply List.flatMap_congr
   intro rhs member
@@ -1439,10 +1439,10 @@ theorem invoke_eval {space : Space} {dispatch : GroundedDispatch} {atom : Atom}
   rw [invoke]
   have instruction : minimalInstruction (.expression [.symbol "eval", atom]) = true := rfl
   have notError : isErrorAtom (.expression [.symbol "eval", atom]) = false := rfl
-  simp only [InvocationMode.errorPassthrough, notError, Bool.false_eq_true, if_false,
-    notExecutable, instruction, if_true, InvocationMode.pendingScope]
+  simp only [InvocationMode.errorPassthrough, notError, Bool.false_eq_true, ite_false,
+    notExecutable, instruction, ite_true, InvocationMode.pendingScope]
   rw [minimalRun]
-  simp only [instruction, if_true]
+  simp only [instruction, ite_true]
   rw [minimalStep]
   split
   · rename_i same

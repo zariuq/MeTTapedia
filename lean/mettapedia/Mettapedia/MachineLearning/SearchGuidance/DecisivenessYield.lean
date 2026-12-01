@@ -396,7 +396,7 @@ theorem iidNoTargetSuccess_eq_pow {k : ℕ}
             else (θ : Fin k → ℝ) a * iidNoTargetSuccess θ n targets := by
         by_cases ha : a ∈ targets
         · simp [wordHitsTargetSet_cons, ha]
-        · rw [if_neg ha]
+        · rw [ite_eq_right ha]
           simp only [wordHitsTargetSet_cons, ha, false_or,
             categoricalProductPMF_cons]
           calc

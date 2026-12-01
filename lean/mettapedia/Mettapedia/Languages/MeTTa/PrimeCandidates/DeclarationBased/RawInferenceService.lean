@@ -215,7 +215,7 @@ theorem check_accepted_iff (definition : ValidatedCalculusLanguageDef) (scope : 
         (RuntimeInferenceLanguage.ofDefinition definition.1).checkRaw goal article = true := by
   unfold check
   by_cases current : candidate.request.scope = scope
-  · simp only [current, if_true, true_and]
+  · simp only [current, ite_true, true_and]
     cases goal : decodePattern candidate.request.goal <;>
       cases article : decodeRawProof candidate.article <;> simp
   · simp [current]

@@ -208,7 +208,7 @@ theorem compileTypedArgsFuel_counter_step (fuel : Nat)
           cases expression : (ty == (.sym "Expression" : Mettapedia.Languages.MeTTa.PLeaTTa.Source.Atom)) with
           | true =>
               rw [compileTypedArgsFuel.eq_def] at compiled
-              simp only [expression, if_true] at compiled
+              simp only [expression, ite_true] at compiled
               simp only [Bind.bind, Except.bind] at compiled
               split at compiled
               · contradiction
@@ -605,7 +605,7 @@ theorem compileAppDefaultWith_counter
   intro env start head arguments term goals next compiled
   unfold compileAppDefaultWith at compiled
   by_cases prolog : env.prologFunctions.contains head = true
-  · simp only [prolog, if_true, Bind.bind, Except.bind] at compiled
+  · simp only [prolog, ite_true, Bind.bind, Except.bind] at compiled
     split at compiled
     · contradiction
     · have argumentsMono := argsMono _ _ _ _ (by assumption)
@@ -614,9 +614,9 @@ theorem compileAppDefaultWith_counter
       omega
   · have prologFalse : env.prologFunctions.contains head = false :=
       Bool.eq_false_iff.mpr prolog
-    simp only [prologFalse, Bool.false_eq_true, if_false] at compiled
+    simp only [prologFalse, Bool.false_eq_true, ite_false] at compiled
     by_cases defined : env.defined.contains head = true
-    · simp only [defined, if_true] at compiled
+    · simp only [defined, ite_true] at compiled
       have shortageFalse :
           typedDispatchInputShortage (env.typeChains head)
             arguments.length = false := by
@@ -624,12 +624,12 @@ theorem compileAppDefaultWith_counter
             arguments.length with
         | false => rfl
         | true =>
-            simp only [shortage, if_true] at compiled
+            simp only [shortage, ite_true] at compiled
             cases compiled
-      simp only [shortageFalse, Bool.false_eq_true, if_false] at compiled
+      simp only [shortageFalse, Bool.false_eq_true, ite_false] at compiled
       by_cases typed :
           shouldUseTypedDispatch (env.typeChains head) = true
-      · simp only [typed, if_true] at compiled
+      · simp only [typed, ite_true] at compiled
         rcases freshEq : fresh start with ⟨result, firstCounter⟩
         simp only [freshEq] at compiled
         let step := compileTypedDispatchStepWith compileTypedArgs result
@@ -672,7 +672,7 @@ theorem compileAppDefaultWith_counter
       · have typedFalse :
             shouldUseTypedDispatch (env.typeChains head) = false :=
           Bool.eq_false_iff.mpr typed
-        simp only [typedFalse, Bool.false_eq_true, if_false,
+        simp only [typedFalse, Bool.false_eq_true, ite_false,
           Bind.bind, Except.bind] at compiled
         split at compiled
         · contradiction
@@ -685,9 +685,9 @@ theorem compileAppDefaultWith_counter
             exact argumentsMono
     · have definedFalse : env.defined.contains head = false :=
         Bool.eq_false_iff.mpr defined
-      simp only [definedFalse, Bool.false_eq_true, if_false] at compiled
+      simp only [definedFalse, Bool.false_eq_true, ite_false] at compiled
       by_cases binary : env.isBin head = true
-      · simp only [binary, if_true, Bind.bind, Except.bind] at compiled
+      · simp only [binary, ite_true, Bind.bind, Except.bind] at compiled
         split at compiled
         · contradiction
         · have argumentsMono := argsMono _ _ _ _ (by assumption)
@@ -703,7 +703,7 @@ theorem compileAppDefaultWith_counter
             omega
       · have binaryFalse : env.isBin head = false :=
           Bool.eq_false_iff.mpr binary
-        simp only [binaryFalse, Bool.false_eq_true, if_false,
+        simp only [binaryFalse, Bool.false_eq_true, ite_false,
           Bind.bind, Except.bind] at compiled
         split at compiled
         · contradiction

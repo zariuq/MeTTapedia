@@ -161,7 +161,7 @@ theorem boundedObserve_completeness_persists {small large : Nat}
     (boundedObserve large outcome).coverage = .complete := by
   by_cases withinSmall : outcome.values.length ≤ small
   · have withinLarge : outcome.values.length ≤ large := Nat.le_trans withinSmall grows
-    simp only [boundedObserve, withinSmall, if_true] at claimed
+    simp only [boundedObserve, withinSmall, ite_true] at claimed
     simp [boundedObserve, withinLarge, claimed]
   · simp [boundedObserve, withinSmall] at claimed
 

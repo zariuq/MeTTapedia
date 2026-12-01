@@ -129,7 +129,7 @@ theorem exists_representative (loc : IsLocal closure) {k : ℕ} (y : HF)
   have pick_spec : ∀ m : HF, m.1 ∈ y.1 → (pick m).1 ∈ stage k ∧ typeOf closure (pick m) = typeOf closure m := by
     intro m inside
     have found := realized m inside
-    simp only [pick, dif_pos found]
+    simp only [pick, dite_eq_left found]
     exact (mem_realizedAt.mp found).choose_spec
   let part := ZFSet.sep (fun z => ∃ m : HF, m.1 ∈ y.1 ∧ (pick m).1 = z) (stage k)
   have within : part ⊆ stage k := fun z inside => (ZFSet.mem_sep.mp inside).1

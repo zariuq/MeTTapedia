@@ -190,9 +190,9 @@ theorem larger_output_read (number parameter : Nat) :
     change supplied.2 < (if supplied.1.2 then supplied.1.1 + 2 else supplied.1.1 + 1) at admitted
     rw [sourceRead, parameterRead] at admitted
     by_cases enabled : supplied.1.2 = true
-    · rw [if_pos enabled] at admitted
+    · rw [ite_eq_left enabled] at admitted
       exact admitted
-    · rw [if_neg enabled] at admitted
+    · rw [ite_eq_right enabled] at admitted
       omega
   · intro admitted
     refine ⟨((number, true), parameter), ?_, rfl⟩

@@ -232,7 +232,7 @@ theorem StorageTypesRel.occurrences {space : Space} {subject : Atom} {types : Li
   | groundedKnown intrinsic _ | groundedUndefined intrinsic => exact .grounded intrinsic
   | @symbolKnown name _ declarations nonempty =>
       have nonzero : (types : Multiset Atom) ≠ 0 := by simpa using nonempty
-      simpa only [withUndefined, declarations.occurrences, if_neg nonzero] using
+      simpa only [withUndefined, declarations.occurrences, ite_eq_right nonzero] using
         (TypeOccurrencesRel.symbol (atoms := (space.atoms : Multiset Atom)) name)
   | @symbolUndefined name declarations =>
       simpa [withUndefined, declarations.occurrences] using
@@ -240,7 +240,7 @@ theorem StorageTypesRel.occurrences {space : Space} {subject : Atom} {types : Li
   | unit => exact .unit
   | @expressionKnown head tail _ declarations nonempty =>
       have nonzero : (types : Multiset Atom) ≠ 0 := by simpa using nonempty
-      simpa only [withUndefined, declarations.occurrences, if_neg nonzero] using
+      simpa only [withUndefined, declarations.occurrences, ite_eq_right nonzero] using
         (TypeOccurrencesRel.expression (atoms := (space.atoms : Multiset Atom)) head tail)
   | @expressionUndefined head tail declarations =>
       simpa [withUndefined, declarations.occurrences] using

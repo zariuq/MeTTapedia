@@ -340,10 +340,10 @@ theorem tower_instantiateLevel {Δ : LevelBounds L} {x : Nat} {c : L} (bound : �
 def oneBound (c : L) : LevelBounds L := fun i => if i = 0 then some c else none
 
 omit [LevelOrder L] in
-theorem oneBound_zero (c : L) : oneBound c 0 = some c := if_pos rfl
+theorem oneBound_zero (c : L) : oneBound c 0 = some c := ite_eq_left rfl
 
 omit [LevelOrder L] in
-theorem oneBound_other (c : L) (i : Nat) (other : i ≠ 0) : oneBound c i = none := if_neg other
+theorem oneBound_other (c : L) (i : Nat) (other : i ≠ 0) : oneBound c i = none := ite_eq_right other
 
 /-- **Under `l < c`, the universe at `l` is a member of the universe at `c`.** -/
 theorem sort_param_typed_bound (c : L) :
@@ -361,7 +361,7 @@ theorem sort_const_typed_bound {c d : L} (below : d < c) :
     (sort_param_typed_bound c)
   have atZero : LevelExpr.instantiate 0 (LevelExpr.const d) 0 = (.const d : LevelExpr L) := by
     show (if (0 : Nat) = 0 then (LevelExpr.const d : LevelExpr L) else .param 0) = .const d
-    exact if_pos rfl
+    exact ite_eq_left rfl
   simpa only [CStatement.mapHead, CCtx.mapHead, CTm.mapHead, substLevelsHead, LevelExpr.subst,
     atZero] using instance_
 
@@ -378,7 +378,7 @@ theorem cumulativeUnder_not_stable :
         (substLevelsHead (LevelExpr.instantiate 0 (.const 5)) (.sort (.const 3))) := by
   constructor
   · intro ν valid
-    exact LevelOrder.succ_le_of_lt (valid 0 3 (if_pos rfl))
+    exact LevelOrder.succ_le_of_lt (valid 0 3 (ite_eq_left rfl))
   · intro below
     have at_zero := below (fun _ => 0)
     exact absurd at_zero (by decide)

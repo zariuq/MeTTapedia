@@ -205,7 +205,7 @@ theorem check_completed (profile : Profile) (scope : ProgrammableSpaceMM2.Scope)
       if after profile ⟨checkpoint.request, checkpoint.before, result.2.1⟩ = target then
         .proved ⟨checkpoint.request, checkpoint.before, result.2.1⟩ spent else .refuted := by
   unfold check
-  rw [if_pos same, if_pos ((selectedDirective_exact _ _ _).mpr selected)]
+  rw [ite_eq_left same, ite_eq_left ((selectedDirective_exact _ _ _).mpr selected)]
   split
   next actualSpent packet paused => cases (Prod.mk.inj (paused.symm.trans completed)).2
   next actualSpent actualResult done =>
@@ -225,7 +225,7 @@ theorem check_paused (profile : Profile) (scope : ProgrammableSpaceMM2.Scope)
     check profile scope current target checkpoint grant =
       .unknown (checkpoint.afterPause grant spent packet paused) := by
   unfold check
-  rw [if_pos same, if_pos ((selectedDirective_exact _ _ _).mpr selected)]
+  rw [ite_eq_left same, ite_eq_left ((selectedDirective_exact _ _ _).mpr selected)]
   split
   next actualSpent actualPacket actual =>
     have parts := Prod.mk.inj (actual.symm.trans paused)
@@ -275,14 +275,14 @@ theorem check_refuted (profile : Profile) (scope : ProgrammableSpaceMM2.Scope) (
   rw [inhabits_iff_source]
   intro valid
   unfold check at rejected
-  rw [if_pos valid.1, if_pos ((selectedDirective_exact _ _ _).mpr valid.2.1)] at rejected
+  rw [ite_eq_left valid.1, ite_eq_left ((selectedDirective_exact _ _ _).mpr valid.2.1)] at rejected
   split at rejected
   next spent packet computed => cases rejected
   next spent result computed =>
     have targetExact : after profile
         (⟨checkpoint.request, checkpoint.before, result.2.1⟩ : ProgrammableSpaceMM2.Receipt) =
         target := (completed_after profile checkpoint grant spent result computed).trans valid.2.2.symm
-    rw [if_pos targetExact] at rejected
+    rw [ite_eq_left targetExact] at rejected
     cases rejected
 
 theorem check_unknown_retains_pause (profile : Profile) (scope : ProgrammableSpaceMM2.Scope) (current target : List Atom)
@@ -317,7 +317,7 @@ theorem check_complete (profile : Profile) (scope : ProgrammableSpaceMM2.Scope)
   obtain ⟨grant, spent, result, completed⟩ := checkpoint.finite_completion
   refine ⟨grant, spent, ⟨checkpoint.request, checkpoint.before, result.2.1⟩, ?_⟩
   unfold check
-  rw [if_pos same, if_pos ((selectedDirective_exact _ _ _).mpr selected)]
+  rw [ite_eq_left same, ite_eq_left ((selectedDirective_exact _ _ _).mpr selected)]
   split
   next actualSpent packet paused =>
     have impossible := (Prod.mk.inj (paused.symm.trans completed)).2
@@ -328,7 +328,7 @@ theorem check_complete (profile : Profile) (scope : ProgrammableSpaceMM2.Scope)
     have sameResult := Outcome.done.inj same.2
     subst actualSpent
     subst actualResult
-    rw [if_pos ((completed_after profile checkpoint grant spent result completed).trans sourceExact.symm)]
+    rw [ite_eq_left ((completed_after profile checkpoint grant spent result completed).trans sourceExact.symm)]
 
 theorem inhabits_iff_check_proves (profile : Profile) (scope : ProgrammableSpaceMM2.Scope)
     (current target : List Atom) (checkpoint : ProgrammableSpaceMM2Resumable.Checkpoint) :

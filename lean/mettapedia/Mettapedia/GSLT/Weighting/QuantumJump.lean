@@ -383,7 +383,7 @@ theorem transferRate_sourceJump {rate : K → Cfg → Cfg → ℝ} (hrate : ∀ 
     (θ : K → ℝ) : transferRate (sourceJump rate θ) = rateKernel rate := by
   funext a r
   simp only [transferRate, Fintype.sum_prod_type, normSq_sourceJump θ (hrate _ a r),
-    Finset.sum_ite_eq, Finset.mem_univ, if_true, rateKernel]
+    Finset.sum_ite_eq, Finset.mem_univ, ite_true, rateKernel]
 
 theorem transferRate_transitionJump {rate : K → Cfg → Cfg → ℝ}
     (hrate : ∀ k c c', 0 ≤ rate k c c') (θ : K → ℝ) :
@@ -531,7 +531,7 @@ theorem jumpProbability_transitionJump_ket {rate : K → Cfg → Cfg → ℝ}
     jumpProbability (transitionJump rate θ) (k, c, c'') (Pi.single c 1) =
       rate k c c'' / totalRate (rateKernel rate) c := by
   rw [jumpProbability, sum_jumpWeight_ket, transferRate_transitionJump hrate,
-    jumpWeight_transitionJump_ket hrate, if_pos rfl]
+    jumpWeight_transitionJump_ket hrate, ite_eq_left rfl]
 
 /-- The jump probabilities out of `|c⟩` along transitions leaving `c` sum to one. -/
 theorem sum_jumpProbability_transitionJump_ket {rate : K → Cfg → Cfg → ℝ}

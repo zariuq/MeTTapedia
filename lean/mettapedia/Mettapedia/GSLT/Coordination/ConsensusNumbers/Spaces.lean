@@ -414,12 +414,12 @@ theorem token_mem_board {x : Fin 2 → V} {p q : Phase} :
   unfold board
   constructor
   · intro mem won
-    rw [if_pos won, zero_add] at mem
+    rw [ite_eq_left won, zero_add] at mem
     rcases Multiset.mem_add.mp mem with m | m <;> split_ifs at m <;> simp at m
     · exact token_ne _ _ m.symm
     · exact token_ne _ _ m.symm
   · intro nowon
-    rw [if_neg nowon]
+    rw [ite_eq_right nowon]
     exact Multiset.mem_add.mpr (Or.inl (Multiset.mem_singleton_self _))
 
 omit [DecidableEq A] in
@@ -441,7 +441,7 @@ theorem pickProp_board {x : Fin 2 → V} {j : Fin 2} {p q : Phase}
     · obtain ⟨rfl, rfl⟩ := prop_inj _ _ _ _ m; rfl
     · obtain ⟨rfl, rfl⟩ := prop_inj _ _ _ _ m; rfl
   unfold pickProp
-  rw [dif_pos ⟨_, mem⟩]
+  rw [dite_eq_left ⟨_, mem⟩]
   exact only _ (Exists.choose_spec (p := fun w => prop j w ∈ _) ⟨_, mem⟩)
 
 @[simp] theorem rev_zero : (0 : Fin 2).rev = 1 := rfl

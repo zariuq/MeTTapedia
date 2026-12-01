@@ -24,9 +24,9 @@ private theorem lookup_none_not_mem :
   | entry :: rest, name, value, hlookup => by
     simp only [TypeSubst.lookup] at hlookup
     by_cases hname : name = entry.1
-    · rw [if_pos hname] at hlookup
+    · rw [ite_eq_left hname] at hlookup
       cases hlookup
-    · rw [if_neg hname] at hlookup
+    · rw [ite_eq_right hname] at hlookup
       intro hmem
       rcases List.mem_cons.mp hmem with heq | hmem'
       · exact hname (congrArg Prod.fst heq)

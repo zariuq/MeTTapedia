@@ -1029,12 +1029,12 @@ theorem orderedReadyPrefix_extension
       by_cases completed : (before owner).2.frontier = []
       · obtain ⟨suffix, exactTail⟩ := ih
         refine ⟨suffix, ?_⟩
-        simp only [orderedReadyPrefix, finished owner completed, completed, if_pos]
+        simp only [orderedReadyPrefix, finished owner completed, completed, ite_eq_left]
         rw [exactTail, List.append_assoc]
       · obtain ⟨suffix, exactOwner⟩ := grows owner
         refine ⟨suffix ++ (if (after owner).2.frontier = [] then
           orderedReadyPrefix after rest else []), ?_⟩
-        simp only [orderedReadyPrefix, completed, if_false, List.append_nil]
+        simp only [orderedReadyPrefix, completed, ite_false, List.append_nil]
         rw [exactOwner, List.append_assoc]
 
 variable [DecidableEq Id]
@@ -1424,7 +1424,7 @@ theorem shared_slice_append_paid_arena (program : Program Context Control Call F
           exact final empty.1
         have joinedStep : (sharedCore program).step (appendCheckedFrontier state later bounded) =
             some (appendCheckedFrontier (checkedStep program state) later nextBound) := by
-          simp only [sharedCore, if_neg joinedLive]
+          simp only [sharedCore, ite_eq_right joinedLive]
           apply congrArg some
           apply Subtype.ext
           exact checkedStep_appendFrontier program state later bounded final

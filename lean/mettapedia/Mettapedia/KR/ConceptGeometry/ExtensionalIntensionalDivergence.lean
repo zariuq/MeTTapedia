@@ -97,11 +97,11 @@ theorem heartConcept_kidneyConcept_diverges {α : Type u} (p : α → Prop) :
   refine ⟨fun _ ha => ha, fun _ ha => ha, ?_, ?_⟩
   · intro h
     have hmem : ("kidney" : String) ∈ (heartConcept p).intent := h rfl
-    simp only [heartConcept, unaryAttributeConcept, Set.mem_setOf_eq] at hmem
+    simp only [heartConcept, unaryAttributeConcept, Set.mem_ofPred_eq] at hmem
     exact absurd hmem (by decide)
   · intro h
     have hmem : ("kidney" : String) ∈ (heartConcept p).intent := h.2 rfl
-    simp only [heartConcept, unaryAttributeConcept, Set.mem_setOf_eq] at hmem
+    simp only [heartConcept, unaryAttributeConcept, Set.mem_ofPred_eq] at hmem
     exact absurd hmem (by decide)
 
 /-- The heart/kidney divergence under the equality hypothesis `hasHeart = hasKidney`
@@ -171,7 +171,7 @@ theorem pureIntensionalStrength_eq_one_iff
   have hsub : (I.meaning sub).intent ∩ (I.meaning super).intent ⊆ (I.meaning super).intent :=
     Set.inter_subset_right
   unfold pureIntensionalStrength
-  rw [if_neg hsuper,
+  rw [ite_eq_right hsuper,
       div_eq_iff (by exact_mod_cast hsuper : ((I.meaning super).intent.ncard : ℝ) ≠ 0),
       one_mul, Nat.cast_inj]
   constructor
@@ -218,8 +218,8 @@ theorem pureIntensionalStrength_le_one
     pureIntensionalStrength I sub super ≤ 1 := by
   unfold pureIntensionalStrength
   rcases eq_or_ne ((I.meaning super).intent.ncard) 0 with h | h
-  · rw [if_pos h]; exact zero_le_one
-  · rw [if_neg h]; exact ncardRatio_le_one _ _
+  · rw [ite_eq_left h]; exact zero_le_one
+  · rw [ite_eq_right h]; exact ncardRatio_le_one _ _
 
 omit [Fintype Attr] in
 theorem pureIntensionalStrength_nonneg
@@ -254,7 +254,7 @@ theorem pureExtensionalStrength_eq_one_iff
   show pureExtensionalStrength I sub super = 1 ↔
       (I.meaning sub).extent ⊆ (I.meaning super).extent
   unfold pureExtensionalStrength
-  rw [if_neg hsub]
+  rw [ite_eq_right hsub]
   exact ncardRatio_eq_one_iff hsub
 
 theorem pureExtensionalStrength_le_one
@@ -262,8 +262,8 @@ theorem pureExtensionalStrength_le_one
     pureExtensionalStrength I sub super ≤ 1 := by
   unfold pureExtensionalStrength
   rcases eq_or_ne ((I.meaning sub).extent.ncard) 0 with h | h
-  · rw [if_pos h]; exact zero_le_one
-  · rw [if_neg h]; exact ncardRatio_le_one _ _
+  · rw [ite_eq_left h]; exact zero_le_one
+  · rw [ite_eq_right h]; exact ncardRatio_le_one _ _
 
 omit [Fintype Obj] in
 theorem pureExtensionalStrength_nonneg

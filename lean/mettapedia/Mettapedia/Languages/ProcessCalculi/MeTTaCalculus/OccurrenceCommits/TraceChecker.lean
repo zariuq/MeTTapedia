@@ -179,7 +179,7 @@ theorem matchList_ground : ∀ (ps as : List Tm) (s : List (ℕ × Tm)), Tm.grou
       simp only [Tm.groundList, Bool.and_eq_true] at h
       simp only [matchList, matchTm_ground p a s h.1, List.cons.injEq]
       by_cases same : p = a
-      · simp only [same, if_true, matchList_ground ps as s h.2, true_and]
+      · simp only [same, ite_true, matchList_ground ps as s h.2, true_and]
       · simp [same]
 termination_by structural ps => ps
 end
@@ -192,7 +192,7 @@ theorem regionPred_ground {loc : Tm} (ground : loc.ground = true) (pat : Tm) (l 
     matchTm_ground loc l.loc [] ground]
   by_cases same : loc = l.loc
   · subst same
-    simp only [if_true, decide_true, Bool.true_and]
+    simp only [ite_true, decide_true, Bool.true_and]
     cases matchTm pat l.atom [] with
     | none => rfl
     | some s' => simp
@@ -754,12 +754,12 @@ theorem treeStates_spec (L : ℕ → Lbl) (root : CState) (edges : List TEdge) :
         rw [pathTo]
         simp only [List.getElem?_eq_getElem hlt]
         by_cases hp : edges[n].parent ≤ n
-        · rw [states _ hp, dif_pos hp]
+        · rw [states _ hp, dite_eq_left hp]
           simp only [Option.join_some]
           cases pathTo edges edges[n].parent with
           | none => rfl
           | some es => simp [checkRun_append]
-        · rw [dif_neg hp]
+        · rw [dite_eq_right hp]
           have big : (treeStates L root edges n).size ≤ edges[n].parent := by omega
           rw [Array.getElem?_eq_none big]
           rfl

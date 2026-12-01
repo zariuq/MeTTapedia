@@ -287,7 +287,7 @@ theorem ms_rShiftBvar : ∀ p c b r : Pattern,
   cases hρ
   refine ⟨.bvar (β + α), ?_, ?_⟩
   · simp only [shift]
-    rw [if_neg (by omega), if_pos (by omega)]
+    rw [ite_eq_right (by omega), ite_eq_left (by omega)]
   · rw [encTerm_bvar, decNat_unique r _ hr]
 
 theorem ms_rShiftApp : ∀ p c idv kind bs ts d f us e g hh : Pattern,
@@ -318,7 +318,7 @@ theorem ms_rShiftApp : ∀ p c idv kind bs ts d f us e g hh : Pattern,
   refine ⟨.app s args', ?_, ?_⟩
   · have hdep : depth T.sig (.app s args) = depthArgs T.sig s 0 args := by rw [depth]
     simp only [shift]
-    rw [if_neg (by rw [hdep]; omega), shiftArgs_eq, List.drop_zero, hsh]
+    rw [ite_eq_right (by rw [hdep]; omega), shiftArgs_eq, List.drop_zero, hsh]
     rfl
   · rw [encTerm_app', encSym_eq, hh', isFvarSym_eq]
 
@@ -400,7 +400,7 @@ theorem ms_rSubstParam : ∀ n argv o b k k1 i a r : Pattern,
   obtain ⟨ρ, hρ, rfl⟩ := h6 ω 0 As[ι] ho rfl ha.symm
   refine ⟨ρ, ?_, rfl⟩
   simp only [substGo]
-  rw [if_neg (by omega), if_pos (by omega)]
+  rw [ite_eq_right (by omega), ite_eq_left (by omega)]
   rw [show ν - 1 - (β - ω) = ι by omega, List.getD_eq_getElem?_getD,
     List.getElem?_eq_getElem hιlt, Option.getD_some]
   exact hρ
@@ -426,7 +426,7 @@ theorem ms_rSubstAbove : ∀ n argv o b k k1 : Pattern,
   cases hk1
   refine ⟨.bvar κ, ?_, by rw [encTerm_bvar, decNat_unique k κ hκ]⟩
   simp only [substGo]
-  rw [if_neg (by omega), if_neg (by omega), if_pos (by omega)]
+  rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left (by omega)]
   congr 2
   omega
 
@@ -457,7 +457,7 @@ theorem ms_rSubstApp : ∀ n argv o idv kind bs ts d f us e g hh : Pattern,
   refine ⟨.app s args', ?_, ?_⟩
   · have hdep : depth T.sig (.app s args) = depthArgs T.sig s 0 args := by rw [depth]
     simp only [substGo]
-    rw [if_neg (by rw [hdep]; omega), substGoArgs_eq, List.drop_zero, hsb]
+    rw [ite_eq_right (by rw [hdep]; omega), substGoArgs_eq, List.drop_zero, hsb]
     rfl
   · rw [encTerm_app', encSym_eq, hh', isFvarSym_eq]
 
@@ -506,7 +506,7 @@ theorem ms_rSubsttopP : ∀ p argv t r : Pattern,
   obtain ⟨ρ, hρ, rfl⟩ := h ν As 0 τ hn hargs hlen rfl ht
   refine ⟨ρ, ?_, rfl⟩
   simp only [substBVars]
-  rw [if_neg (by omega)]
+  rw [ite_eq_right (by omega)]
   exact hρ
 
 /-! ## Instantiation -/
@@ -656,7 +656,7 @@ theorem ms_rInstHit : ∀ fid fbs v n o ts d us w r : Pattern,
   refine ⟨r', ?_, rfl⟩
   simp only [instGo, hhas]
   rw [instArgs_eq, List.drop_zero, hia]
-  simp only [Bool.true_eq_false, if_false, if_true]
+  simp only [Bool.true_eq_false, ite_false, ite_true]
   rw [hw']
   exact hr'
 

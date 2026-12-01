@@ -156,7 +156,7 @@ mutual
               · have lengths : plans.length = subjects.length :=
                   beq_iff_eq.mp sameLength
                 rw [compileAt, Decision.eval, projected]
-                simp only [sameHead, sameLength, Bool.true_and, if_true]
+                simp only [sameHead, sameLength, Bool.true_and, ite_true]
                 rw [eval_compileArgumentsAt_of_parent? plans path 0 root
                   actual subjects projected (by omega)]
                 simp [PatternPlan.run, sameHead, sameLength]

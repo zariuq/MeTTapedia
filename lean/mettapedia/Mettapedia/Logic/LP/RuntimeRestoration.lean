@@ -1231,12 +1231,12 @@ theorem unwindLoop_push {σ : LPSignature} :
       | none => simp [Memory.unwindLoop, hback] at h
       | some entry =>
           by_cases hlt : entry.address < memory.heap.size
-          · simp only [Memory.unwindLoop, hback, dif_pos hlt] at h
+          · simp only [Memory.unwindLoop, hback, dite_eq_left hlt] at h
             simp only [Memory.unwindLoop, hback]
             have hlt' : entry.address < (memory.heap.push cell).size := by
               simp only [Array.size_push]
               exact Nat.lt_succ_of_lt hlt
-            rw [dif_pos hlt']
+            rw [dite_eq_left hlt']
             have hcomm :
                 (memory.heap.push cell).set entry.address entry.previous hlt' =
                   (memory.heap.set entry.address entry.previous hlt).push
@@ -1250,7 +1250,7 @@ theorem unwindLoop_push {σ : LPSignature} :
                 · simp [Array.getElem_push, Array.getElem_set, Ne.symm hie]
             rw [hcomm]
             exact ih _ _ cell h
-          · simp [Memory.unwindLoop, hback, dif_neg hlt] at h
+          · simp [Memory.unwindLoop, hback, dite_eq_right hlt] at h
 
 /-- Unwinding back to a checkpointed trail size succeeds along any `Extends`
 history, restores the checkpointed trail, preserves heap size, and restores
@@ -1267,7 +1267,7 @@ theorem Extends.unwind_exact {σ : LPSignature} {before after : Memory σ}
   | refl =>
       refine ⟨before, ?_, rfl, rfl, fun _ _ => rfl⟩
       unfold Memory.unwindTrail
-      rw [dif_pos (Nat.le_refl _)]
+      rw [dite_eq_left (Nat.le_refl _)]
       simp [Memory.unwindLoop]
   | write history step ih =>
       rename_i middle after address cell
@@ -1276,8 +1276,8 @@ theorem Extends.unwind_exact {σ : LPSignature} {before after : Memory σ}
       refine ⟨unwound, ?_, htrail, by simpa using hsize, hcells⟩
       have hle := history.trail_le
       unfold Memory.unwindTrail at hunwind ⊢
-      rw [dif_pos hle] at hunwind
-      rw [dif_pos (by simp only [Array.size_push]; omega)]
+      rw [dite_eq_left hle] at hunwind
+      rw [dite_eq_left (by simp only [Array.size_push]; omega)]
       have hcount :
           (middle.trail.push
               { address := address,
@@ -1288,7 +1288,7 @@ theorem Extends.unwind_exact {σ : LPSignature} {before after : Memory σ}
         omega
       rw [hcount]
       simp only [Memory.unwindLoop, Array.back?_push]
-      rw [dif_pos (show address < (middle.heap.set address cell hlt).size by
+      rw [dite_eq_left (show address < (middle.heap.set address cell hlt).size by
         simpa using hlt)]
       have hundo :
           (middle.heap.set address cell hlt).set address middle.heap[address]
@@ -1308,10 +1308,10 @@ theorem Extends.unwind_exact {σ : LPSignature} {before after : Memory σ}
       obtain ⟨rfl, rfl⟩ := allocate_ok_inv step
       have hle := history.trail_le
       unfold Memory.unwindTrail at hunwind ⊢
-      rw [dif_pos hle] at hunwind
+      rw [dite_eq_left hle] at hunwind
       refine ⟨{ heap := unwound.heap.push cell, trail := unwound.trail },
         ?_, htrail, ?_, ?_⟩
-      · rw [dif_pos (show before.trail.size ≤
+      · rw [dite_eq_left (show before.trail.size ≤
             ({ middle with heap := middle.heap.push cell } :
               Memory σ).trail.size from hle)]
         exact unwindLoop_push _ middle unwound cell hunwind
@@ -1322,7 +1322,7 @@ theorem Extends.unwind_exact {σ : LPSignature} {before after : Memory σ}
           have := history.heap_le
           omega
         have hne : a ≠ unwound.heap.size := by omega
-        simp only [Array.getElem?_push, hne, if_false]
+        simp only [Array.getElem?_push, hne, ite_false]
         exact hcells a ha
 
 /-- **Exact restoration**: along any write/allocate history, `restore`
@@ -1350,7 +1350,7 @@ theorem Extends.restore_exact {σ : LPSignature} {before after : Memory σ}
         Array.getElem?_eq_getElem hib] at hcell
       simpa using hcell
   simp only [Memory.restore, Memory.checkpoint, h.heap_le, hunwind,
-    hheap, htrail, hWF, hWS, if_true]
+    hheap, htrail, hWF, hWS, ite_true]
 
 /-- A cell lookup pins the address in bounds. -/
 theorem lt_of_getElem?_some {σ : LPSignature} {heap : Heap σ} {a : Addr}

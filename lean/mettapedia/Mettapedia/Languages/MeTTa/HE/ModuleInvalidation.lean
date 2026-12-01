@@ -82,7 +82,7 @@ theorem finite_import_realizes_module_import
       by_cases present : source ∈ (s.members reader).deps
       · simp [ModuleNode.importModule, moduleNode, moduleDependencies,
           present, membership]
-      · rw [moduleDependencies, if_neg (by simp [different, present]), filtered,
+      · rw [moduleDependencies, ite_eq_right (by simp [different, present]), filtered,
           OrderedDependencyIds.map_insertDeps Fin.val Fin.val_injective]
         simp [ModuleNode.importModule, moduleNode, membership, present,
           ModuleNode.insertDeps]

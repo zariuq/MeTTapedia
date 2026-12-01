@@ -38,8 +38,8 @@ theorem assign_other {assignment final : ScopedRuleMatching.Assignment} {name ot
     rw [stored] at assigned
     simp only at assigned
     by_cases same : (prior == value) = true
-    · rw [if_pos same] at assigned; cases assigned; rfl
-    · rw [if_neg same] at assigned; cases assigned
+    · rw [ite_eq_left same] at assigned; cases assigned; rfl
+    · rw [ite_eq_right same] at assigned; cases assigned
 
 theorem capture?_other {rule : RewriteRule} {spec : RuleBindingSpec} {ambient depth : Nat} {site : RulePatternSite}
     {path : List Nat} {assignment final : ScopedRuleMatching.Assignment} {other name : String} {target : Pattern}

@@ -394,7 +394,7 @@ theorem ctorEqs_sat (R : Ty String) (σ : String → Ty Empty) :
       by_cases hA : Unchecked A
       · refine ⟨ρ', ?_, agree'⟩
         unfold ctorEqs
-        rw [if_pos hA]
+        rw [ite_eq_left hA]
         exact hρ'
       have restVars := ctorEqs_vars (i + 1) As ds
       -- the variables of the remaining equations do not start at position `i`
@@ -413,7 +413,7 @@ theorem ctorEqs_sat (R : Ty String) (σ : String → Ty Empty) :
         funext w
         simp [DVar.push]
       unfold ctorEqs
-      rw [if_neg hA]
+      rw [ite_eq_right hA]
       rcases fields A (by simp) with free | fixedA
       · -- a checked free field `$x`: its variable is solved by the derivation's type
         obtain ⟨x, rfl, free⟩ := free.var_of_checked hA
@@ -444,7 +444,7 @@ theorem ctorEqs_sat (R : Ty String) (σ : String → Ty Empty) :
             rw [this]
             exact hρd
           · refine (solves_congr fun w hw => ?_).mpr hρ'
-            simp only [ρ, if_neg (notHere w hw), if_neg (xFresh w hw)]
+            simp only [ρ, ite_eq_right (notHere w hw), ite_eq_right (xFresh w hw)]
         · intro y hy
           have hne : DVar.own y ≠ DVar.own x := by
             intro h
@@ -454,7 +454,7 @@ theorem ctorEqs_sat (R : Ty String) (σ : String → Ty Empty) :
           have head : (DVar.own y).1.head? ≠ some i := by simp [DVar.own]
           show (if (DVar.own y).1.head? = some i then ρd ((DVar.own y).1.tail, (DVar.own y).2)
             else if DVar.own y = DVar.own x then d.ty.bind ρd else ρ' (DVar.own y)) = σ y
-          rw [if_neg head, if_neg hne]
+          rw [ite_eq_right head, ite_eq_right hne]
           exact agree' y hy
       · -- a fixed field: its instance is the request of its derivation
         obtain ⟨ρd, hρd⟩ := fixed (A, d) (by simp) (fun free => by
@@ -466,7 +466,7 @@ theorem ctorEqs_sat (R : Ty String) (σ : String → Ty Empty) :
           if w.1.head? = some i then ρd (w.1.tail, w.2) else ρ' w
         have own : ∀ y ∈ A.vars, ρ (DVar.own y) = σ y := by
           intro y hy
-          simp only [ρ, DVar.own, List.head?_nil, reduceCtorEq, if_false]
+          simp only [ρ, DVar.own, List.head?_nil, reduceCtorEq, ite_false]
           exact agree' y (fixedA y hy)
         rw [solves_append, solves_singleton] at hρd
         refine ⟨ρ, ?_, ?_⟩
@@ -479,9 +479,9 @@ theorem ctorEqs_sat (R : Ty String) (σ : String → Ty Empty) :
             rw [solves_map, pushSame ρd ρ']
             exact hρd.1
           · refine (solves_congr fun w hw => ?_).mpr hρ'
-            simp only [ρ, if_neg (notHere w hw)]
+            simp only [ρ, ite_eq_right (notHere w hw)]
         · intro y hy
-          simp only [ρ, DVar.own, List.head?_nil, reduceCtorEq, if_false]
+          simp only [ρ, DVar.own, List.head?_nil, reduceCtorEq, ite_false]
           exact agree' y hy
   | _, [], _, _, _, _, _ =>
       ⟨fun w => match w with
@@ -537,20 +537,20 @@ theorem count_ctor (hΓ : Functional Γ) {C : String} {As : List (Ty String)} {R
     unfold funTrees
     rw [info_symbol, row]
     simp only [Multiset.coe_singleton, Multiset.singleton_bind, arrowSplit_arrow, List.length_map,
-      len, if_true, args, Multiset.map_singleton]
+      len, ite_true, args, Multiset.map_singleton]
   rw [info_expression, List.map_cons]
   by_cases hE : Sat E
   · have one : funTrees (info Γ (.symbol C)) (vs.map (info Γ)) = {⟨R.map DVar.own, E⟩} := by
-      rw [funT, Multiset.filter_singleton, if_pos hE]
-    simp only [nodeInfo, one, Multiset.card_singleton, one_ne_zero, if_false]
+      rw [funT, Multiset.filter_singleton, ite_eq_left hE]
+    simp only [nodeInfo, one, Multiset.card_singleton, one_ne_zero, ite_false]
     unfold count eff
-    simp only [Multiset.card_singleton, one_ne_zero, if_false, Multiset.filter_singleton]
+    simp only [Multiset.card_singleton, one_ne_zero, ite_false, Multiset.filter_singleton]
     split_ifs <;> rfl
   · have zero : funTrees (info Γ (.symbol C)) (vs.map (info Γ)) = 0 := by
-      rw [funT, Multiset.filter_singleton, if_neg hE]
+      rw [funT, Multiset.filter_singleton, ite_eq_right hE]
       rfl
-    simp only [nodeInfo, zero, Multiset.card_zero, if_true]
-    rw [if_neg fun h => hE h.left]
+    simp only [nodeInfo, zero, Multiset.card_zero, ite_true]
+    rw [ite_eq_right fun h => hE h.left]
     unfold count
     rw [Multiset.card_eq_zero, Multiset.filter_eq_nil]
     intro d hd hsat
@@ -563,7 +563,7 @@ theorem count_ctor (hΓ : Functional Γ) {C : String} {As : List (Ty String)} {R
           exact card_eff hΓ v)]
       exact one_ne_zero
     unfold eff at hd
-    rw [if_neg hcard] at hd
+    rw [ite_eq_right hcard] at hd
     simp only [tupleTrees, Multiset.mem_map] at hd
     obtain ⟨p, hp, rfl⟩ := hd
     simp only [tupleParts, Multiset.mem_bind, Multiset.mem_map] at hp
@@ -604,7 +604,7 @@ theorem ctor_inversion (hΓ : Functional Γ) {C : String} {As : List (Ty String)
       rw [List.zip_map_right, List.mem_map]
       exact ⟨p, hp, rfl⟩
     have := ctorEqs_solves_fields ρ 1 As _ hρ.1 _ mem hc
-    rw [count_eq_ite hΓ, if_pos this]
+    rw [count_eq_ite hΓ, ite_eq_left this]
 
 /-- **Construction**: if every field that is not free is typed once at its
 instance under `σ`, the application is typed once at the result's instance. A
@@ -615,7 +615,7 @@ theorem ctor_construction (hΓ : Functional Γ) {C : String} {As : List (Ty Stri
     (fields : ∀ p ∈ List.zip As vs, ¬ FreeField R p.1 → count (info Γ p.2) (p.1.bind σ) = 1) :
     count (info Γ (.expression (.symbol C :: vs))) (R.bind σ) = 1 := by
   classical
-  rw [count_ctor hΓ row vs len _ (hC.named.bind σ), if_pos]
+  rw [count_ctor hΓ row vs len _ (hC.named.bind σ), ite_eq_left]
   have zipMem : ∀ p ∈ List.zip As (vs.map (theDeriv hΓ)),
       ∃ v, p.2 = theDeriv hΓ v ∧ (p.1, v) ∈ List.zip As vs := by
     intro p hp
@@ -672,7 +672,7 @@ theorem funTrees_arrow (As : List (Ty String)) (R : Ty String) (c : Multiset Der
     funTrees ⟨[arrow As R], c⟩ args =
       ((argEqs 1 As args).map fun E => (⟨R.map DVar.own, E⟩ : Deriv)).filter fun d => Sat d.eqs := by
   unfold funTrees
-  simp only [Multiset.coe_singleton, Multiset.singleton_bind, arrowSplit_arrow, len, if_true]
+  simp only [Multiset.coe_singleton, Multiset.singleton_bind, arrowSplit_arrow, len, ite_true]
 
 /-! ## The walk of a ground tree -/
 
@@ -769,10 +769,10 @@ theorem walk_deriv : ∀ (v : Atom) (T : Ty Empty), Walk Γ v T →
       have funT : funTrees (info Γ (.symbol H)) ((c :: cs).map (info Γ)) =
           {⟨R.map DVar.own, ctorEqs 1 Ps ds⟩} := by
         rw [info_symbol, hrow, funTrees_arrow _ _ _ _ (by simp [len]), args, Multiset.map_singleton,
-          Multiset.filter_singleton, if_pos hE]
+          Multiset.filter_singleton, ite_eq_left hE]
       refine ⟨⟨R.map DVar.own, ctorEqs 1 Ps ds⟩, ?_, hreq⟩
       rw [info_expression, List.map_cons]
-      simp only [nodeInfo, funT, Multiset.card_singleton, one_ne_zero, if_false]
+      simp only [nodeInfo, funT, Multiset.card_singleton, one_ne_zero, ite_false]
       unfold eff
       simp
   | .var _, _, h => False.elim h
@@ -817,7 +817,7 @@ theorem walk_count {v : Atom} {T : Ty Empty} (h : Walk Γ v T) : count (info Γ 
   classical
   obtain ⟨d, hd, hsat⟩ := walk_deriv v T h
   unfold count
-  rw [hd, Multiset.filter_singleton, if_pos hsat]
+  rw [hd, Multiset.filter_singleton, ite_eq_left hsat]
   rfl
 
 /-- **The bound query answers the target once** (`petta_type_answers_bound`):
@@ -883,11 +883,11 @@ theorem free_parameter_count {H x : String} {R : Ty Empty} (row : Γ H = [arrow 
     rw [hM, Multiset.card_map]
   rw [info_expression]
   simp only [List.map_cons, List.map_nil, nodeInfo, funT]
-  rw [if_neg (by rw [cardM]; exact card_eff_ne_zero _)]
+  rw [ite_eq_right (by rw [cardM]; exact card_eff_ne_zero _)]
   unfold count
   have effM : eff ⟨[], M⟩ = M := by
     unfold eff
-    rw [if_neg (by rw [cardM]; exact card_eff_ne_zero _)]
+    rw [ite_eq_right (by rw [cardM]; exact card_eff_ne_zero _)]
   rw [effM, Multiset.filter_eq_self.mpr allSat, cardM]
 
 end Walks
@@ -959,7 +959,7 @@ theorem theDeriv_int (n : ℤ) : theDeriv decls_functional (num n) = classDeriv 
 
 theorem count_num_number (n : ℤ) : count (info decls (num n)) (.sym "Number") = 1 := by
   classical
-  rw [count_eq_ite decls_functional, theDeriv_int, if_pos ((sat_class_iff "Number" _).mpr rfl)]
+  rw [count_eq_ite decls_functional, theDeriv_int, ite_eq_left ((sat_class_iff "Number" _).mpr rfl)]
 
 theorem theDeriv_str (s : String) : theDeriv decls_functional (str s) = classDeriv "String" := by
   have h := eff_theDeriv decls_functional (str s)
@@ -972,12 +972,12 @@ theorem count_str (s : String) (T : Ty Empty) :
   classical
   rw [count_eq_ite decls_functional, theDeriv_str]
   by_cases h : T = .sym "String"
-  · rw [if_pos ((sat_class_iff "String" T).mpr h), if_pos h]
-  · rw [if_neg (fun hs => h ((sat_class_iff "String" T).mp hs)), if_neg h]
+  · rw [ite_eq_left ((sat_class_iff "String" T).mpr h), ite_eq_left h]
+  · rw [ite_eq_right (fun hs => h ((sat_class_iff "String" T).mp hs)), ite_eq_right h]
 
 theorem count_nil (τ : Ty Empty) : count (info decls (sym "Nil")) (listOf τ) = 1 := by
   classical
-  rw [count_eq_ite decls_functional, if_pos]
+  rw [count_eq_ite decls_functional, ite_eq_left]
   have : theDeriv decls_functional (sym "Nil") = ⟨(listOf (.var "a")).map DVar.own, []⟩ := by
     have h := eff_theDeriv decls_functional (sym "Nil")
     rw [info_symbol] at h
@@ -1051,7 +1051,7 @@ theorem string_element_tuple :
   have unsat : ¬ Sat E := by
     rintro ⟨ρ, hρ⟩
     have typed : count (info decls (app "Cons" vs)) (listOf (ρ (DVar.own "a"))) = 1 := by
-      rw [count_ctor decls_functional row vs rfl _ (by simp [Named, listOf]), if_pos]
+      rw [count_ctor decls_functional row vs rfl _ (by simp [Named, listOf]), ite_eq_left]
       refine ⟨ρ, (solves_append _ _ _).mpr ⟨hρ, (solves_singleton _ _).mpr ?_⟩⟩
       rw [Ty.lift_bind_ground]
       simp [listOf, Ty.map]
@@ -1069,7 +1069,7 @@ theorem string_element_tuple :
     rw [Ty.bind_var', a₂, count_str] at elem
     have isString : ρ (DVar.own "a") = .sym "String" := by
       by_contra h
-      rw [if_neg h] at elem
+      rw [ite_eq_right h] at elem
       cases elem
     rw [isString] at head
     have := count_class decls (g := .int 1) (c := "Number") rfl (.sym "String")
@@ -1079,10 +1079,10 @@ theorem string_element_tuple :
     cases head
   have zero : funTrees (info decls (sym "Cons")) (vs.map (info decls)) = 0 := by
     rw [info_symbol, row, funTrees_arrow _ _ _ _ rfl, args, Multiset.map_singleton,
-      Multiset.filter_singleton, if_neg unsat]
+      Multiset.filter_singleton, ite_eq_right unsat]
     rfl
   rw [info_expression, List.map_cons]
-  simp only [nodeInfo, zero, Multiset.card_zero, if_true]
+  simp only [nodeInfo, zero, Multiset.card_zero, ite_true]
   have one : Multiset.card (tupleTrees (info decls (sym "Cons") :: vs.map (info decls))) = 1 := by
     rw [tupleTrees, Multiset.card_map, card_tupleParts 0 _ (fun j hj => by
       rw [List.mem_cons] at hj
@@ -1139,7 +1139,7 @@ theorem coupled_fields_untyped :
   classical
   have row : decls "Same" = [arrow [.var "a", .var "a"] (.sym "Prop")] := by simp [decls]
   refine ⟨?_, count_num_number 1, by simp [count_str], ?_⟩
-  · rw [count_ctor decls_functional row _ rfl _ (by simp [Named]), if_neg]
+  · rw [count_ctor decls_functional row _ rfl _ (by simp [Named]), ite_eq_right]
     rintro ⟨ρ, hρ⟩
     simp only [List.map_cons, List.map_nil, theDeriv_int, theDeriv_str, ctorEqs, Unchecked,
       classDeriv, Deriv.push] at hρ
@@ -1150,7 +1150,7 @@ theorem coupled_fields_untyped :
     simp only [Ty.map_var, Ty.map_sym, Ty.bind_var', Ty.bind_sym] at h1 h2
     rw [h1] at h2
     simp at h2
-  · rw [count_ctor decls_functional row _ rfl _ (by simp [Named]), if_pos]
+  · rw [count_ctor decls_functional row _ rfl _ (by simp [Named]), ite_eq_left]
     refine ⟨fun _ => .sym "Number", ?_⟩
     simp only [List.map_cons, List.map_nil, theDeriv_int, ctorEqs, Unchecked, classDeriv,
       Deriv.push]
@@ -1175,7 +1175,7 @@ theorem instance_loses_type :
   classical
   have row : decls "Same" = [arrow [.var "a", .var "a"] (.sym "Prop")] := by simp [decls]
   refine ⟨?_, coupled_fields_untyped.1⟩
-  rw [count_ctor decls_functional row _ rfl _ (by simp [Named]), if_pos]
+  rw [count_ctor decls_functional row _ rfl _ (by simp [Named]), ite_eq_left]
   refine ⟨fun _ => .sym "Number", ?_⟩
   simp only [List.map_cons, List.map_nil, theDeriv_var, ctorEqs, Unchecked, Deriv.push]
   intro e he
@@ -1230,7 +1230,7 @@ theorem unchecked_field_any (v : Atom) :
     simpa using this
   refine ⟨any "UBox" _ ubox_row ubox_constructor (.inl rfl),
     any "WBox" _ wbox_row wbox_constructor (.inr rfl), ?_⟩
-  rw [count_eq_ite decls_functional, theDeriv_int, if_neg]
+  rw [count_eq_ite decls_functional, theDeriv_int, ite_eq_right]
   intro h
   have := (sat_class_iff "Number" _).mp h
   simp at this
@@ -1261,7 +1261,7 @@ theorem metatype_guard_without_relation :
   classical
   have row : decls "C" = [arrow [.sym "Number"] (.sym "Expression")] := by simp [decls]
   refine ⟨guardCount_metatype decls_functional _ _, ?_, by simp [count_str]⟩
-  rw [count_ctor decls_functional row _ rfl _ (by simp [Named]), if_neg]
+  rw [count_ctor decls_functional row _ rfl _ (by simp [Named]), ite_eq_right]
   rintro ⟨ρ, hρ⟩
   simp only [List.map_cons, List.map_nil, theDeriv_str, ctorEqs, Unchecked, classDeriv,
     Deriv.push] at hρ
@@ -1293,7 +1293,7 @@ theorem metatype_acceptance_not_typed :
         rw [info_symbol]
         simp [decls]
       rw [noFun] at hd
-      simp only [Multiset.card_zero, if_true] at hd
+      simp only [Multiset.card_zero, ite_true] at hd
       unfold eff at hd
       split_ifs at hd with h0
       · rw [tupleTrees, Multiset.card_map] at h0
@@ -1370,7 +1370,7 @@ theorem repeated_rows_twice :
     have one : funTrees ⟨[consRow], 0⟩ [info decls (num 5), info decls (sym "Nil")] =
         {⟨(listOf (.var "a")).map DVar.own, E⟩} := by
       rw [funTrees_arrow _ _ _ _ rfl, args, Multiset.map_singleton, Multiset.filter_singleton,
-        if_pos hE0]
+        ite_eq_left hE0]
     have funT : funTrees (info (decls.addRow "Cons" consRow) (sym "Cons"))
         [info decls (num 5), info decls (sym "Nil")] =
         {⟨(listOf (.var "a")).map DVar.own, E⟩} + {⟨(listOf (.var "a")).map DVar.own, E⟩} := by
@@ -1380,8 +1380,8 @@ theorem repeated_rows_twice :
     simp only [List.map_cons, List.map_nil, numInfo, nilInfo, nodeInfo, funT]
     have hsat' : Sat (E ++ [((listOf (.var "a")).map DVar.own, listNumber.lift)]) := hsat
     unfold count eff
-    rw [if_neg (by simp), if_neg (by simp), Multiset.filter_add, Multiset.filter_singleton]
-    simp only [if_pos hsat']
+    rw [ite_eq_right (by simp), ite_eq_right (by simp), Multiset.filter_add, Multiset.filter_singleton]
+    simp only [ite_eq_left hsat']
     rfl
   · have same := info_idem_addRow (Γ := decls) "Cons" consRow (by simp [decls])
       (app "Cons" [num 5, sym "Nil"])
@@ -1620,14 +1620,14 @@ theorem pair_info (R₁ R₂ : Ty String) :
       funTrees ⟨[twoRow R], c⟩ [info Γ (num 4), info Γ (num 5)] = {⟨R.map DVar.own, pairEqs⟩} := by
     intro R c
     rw [funTrees_arrow _ _ _ _ rfl, args, Multiset.map_singleton, Multiset.filter_singleton,
-      if_pos ⟨_, solves_pairEqs⟩]
+      ite_eq_left ⟨_, solves_pairEqs⟩]
   have rows : Γ "Pair" = [twoRow R₁] ++ [twoRow R₂] := by simp [hΓ, walkProgram]
   have funT : funTrees (info Γ (sym "Pair")) [info Γ (num 4), info Γ (num 5)] =
       {⟨R₁.map DVar.own, pairEqs⟩} + {⟨R₂.map DVar.own, pairEqs⟩} := by
     rw [info_symbol, rows, funTrees_rows_append _ _ _ 0, part, part]
   rw [info_expression]
   simp only [List.map_cons, List.map_nil, nodeInfo, funT]
-  rw [if_neg (by simp)]
+  rw [ite_eq_right (by simp)]
 
 /-- **The general path answers `(Pair 4 5)` at `(Two Number)` once** (`(first2 (Pair 4
 5))` answers `4`): through the first row; the second gives `(Two Atom)`. -/
@@ -1635,8 +1635,8 @@ theorem pair_answers : count (info walkDecls (app "Pair" [num 4, num 5])) (twoOf
   classical
   rw [pair_info]
   unfold count eff
-  rw [if_neg (by simp), Multiset.filter_add, Multiset.filter_singleton, Multiset.filter_singleton, if_pos,
-    if_neg]
+  rw [ite_eq_right (by simp), Multiset.filter_add, Multiset.filter_singleton, Multiset.filter_singleton, ite_eq_left,
+    ite_eq_right]
   · rfl
   · rintro ⟨ρ, hρ⟩
     rw [solves_append, solves_singleton] at hρ
@@ -1661,8 +1661,8 @@ theorem pair_twice :
     rcases hR with rfl | rfl <;> rfl
   · rw [pair_info]
     unfold count eff
-    rw [if_neg (by simp), Multiset.filter_add, Multiset.filter_singleton, Multiset.filter_singleton, if_pos,
-      if_pos]
+    rw [ite_eq_right (by simp), Multiset.filter_add, Multiset.filter_singleton, Multiset.filter_singleton, ite_eq_left,
+      ite_eq_left]
     · rfl
     · exact ⟨fun _ => .sym "Number", (solves_append _ _ _).mpr ⟨solves_pairEqs,
         by simp [Solves, twoOf, Ty.map, Ty.lift_bind_ground]⟩⟩

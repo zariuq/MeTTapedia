@@ -153,7 +153,7 @@ theorem chainPairRun_of_searchStep
   unfold chainPairSearchStep at hStep
   by_cases hFits : (chainPairSearchCandidate ((program, condition), rank)).2 ≤
       program.length
-  · rw [if_pos hFits] at hStep
+  · rw [ite_eq_left hFits] at hStep
     cases hHead : boundedConditionalOutputAt trimmedIndexedHostCode
         (chainPairHeadArguments ((program, condition), rank)).1.1
         (chainPairHeadArguments ((program, condition), rank)).1.2
@@ -192,7 +192,7 @@ theorem chainPairRun_of_searchStep
             refine ⟨headProgram, tailProgram, head, tail, hProgramEq,
               hHeadSource, ?_, hOutput.symm⟩
             simpa [hHeadLength] using hTailSource
-  · rw [if_neg hFits] at hStep
+  · rw [ite_eq_right hFits] at hStep
     contradiction
 
 theorem exists_chainPairSearchStep_of_run

@@ -242,7 +242,7 @@ theorem asserta_successor_rejects_back_edge
   rw [assertionSuccessor_world,
     Mettapedia.Languages.MeTTa.PLeaTTa.installPredicateClause_progClauses_of_no_descendants
       _ _ _ _ noDescendants,
-    if_pos (by simp [AssertionOperation.front]), old]
+    ite_eq_left (by simp [AssertionOperation.front]), old]
   intro wrong
   have headEq : (functor, executableClause) = oldHead := by
     simpa using congrArg List.head? wrong
@@ -268,7 +268,7 @@ theorem assertz_successor_rejects_front_edge
   rw [assertionSuccessor_world,
     Mettapedia.Languages.MeTTa.PLeaTTa.installPredicateClause_progClauses_of_no_descendants
       _ _ _ _ noDescendants,
-    if_neg (by simp [AssertionOperation.front]), old]
+    ite_eq_right (by simp [AssertionOperation.front]), old]
   intro wrong
   have headEq : oldHead = (functor, executableClause) := by
     simpa using congrArg List.head? wrong

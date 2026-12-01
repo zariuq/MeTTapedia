@@ -54,7 +54,7 @@ def rename (e : X ≃ Y) (path : Nat → X) (n : Nat) := e (path n)
 
 omit [Fintype Y] [DecidableEq Y] [MeasurableSingletonClass Y] in
 theorem measurable_rename (e : X ≃ Y) : Measurable (rename e) :=
-  measurable_pi_lambda _ fun t =>
+  Measurable.of_eval fun t =>
     (show Measurable (e : X → Y) from measurable_of_countable _).comp (measurable_pi_apply t)
 
 noncomputable def renamed (e : X ≃ Y) (K : List X → Prob X) (w : List Y) :=
@@ -77,7 +77,7 @@ private theorem rename_preimage (e : X ≃ Y) (w : List Y) :
 theorem rename_law (e : X ≃ Y) (K : List X → Prob X) :
     (law K).map (rename e) = law (renamed e K) := by
   have meas := measurable_rename e
-  let _ : IsProbabilityMeasure ((law K).map (rename e)) := Measure.isProbabilityMeasure_map meas.aemeasurable
+  let _ : IsProbabilityMeasure ((law K).map (rename e)) := inferInstance
   apply ObserverPathMeasure.ext_cylinders
   intro w
   rw [Measure.map_apply meas (cylinder_measurable _),rename_preimage]
@@ -117,7 +117,7 @@ theorem product_law (δ : Q → X → Q) (q : Q) (K : X → Prob X) (s : X) :
   intro w possible
   have form : annotate δ q (w.map Prod.fst) = w := by
     by_contra bad
-    rw [ObserverPathMeasure.cylinder_law,if_neg bad] at possible
+    rw [ObserverPathMeasure.cylinder_law,ite_eq_right bad] at possible
     contradiction
   induction w using List.reverseRecOn with
   | nil => simp [ObserverPathMeasure.rows,Prob.coarsen_dirac]

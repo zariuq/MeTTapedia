@@ -384,7 +384,7 @@ theorem canonicalizeByDepths_apply_of_ne_quote {Key : Type} [LinearOrder Key]
       .apply constructor
         (canonicalizeListByDepths key declaration availableDepth scopeDepth arguments) := by
   unfold canonicalizeByDepths
-  simp only [beq_iff_eq, notQuote, if_false]
+  simp only [beq_iff_eq, notQuote, ite_false]
   unfold finishNormalizeReflectiveApply
   simp [notQuote]
 
@@ -628,7 +628,7 @@ mutual
         simp only [canonicalizeByAt]
         by_cases isParallel : collectionType = declaration.parallelCollection
         · subst collectionType
-          simp only [beq_self_eq_true, if_true]
+          simp only [beq_self_eq_true, ite_true]
           rw [← canonicalize_parallel_collapse declaration
             (normalizeParallelElementsBy (key availableDepth) declaration
               (canonicalizeListByAt key declaration availableDepth elements))]
@@ -638,7 +638,7 @@ mutual
               (canonicalizeListByAt key declaration availableDepth elements))]
           rw [← canonicalize_parallel_normalize_input declaration
             (canonicalizeListByAt key declaration availableDepth elements)]
-          simp only [canonicalize, beq_self_eq_true, if_true]
+          simp only [canonicalize, beq_self_eq_true, ite_true]
           rw [canonicalizeList_canonicalizeListByAt key declaration
             quote_ne_drop availableDepth elements]
         · have notParallelBool :
@@ -724,7 +724,7 @@ mutual
         by_cases isParallel :
             collectionType = declaration.parallelCollection
         · subst collectionType
-          simp only [beq_self_eq_true, if_true]
+          simp only [beq_self_eq_true, ite_true]
           rw [← canonicalize_parallel_collapse declaration
             (normalizeParallelElementsBy (key availableDepth scopeDepth)
               declaration
@@ -738,7 +738,7 @@ mutual
           rw [← canonicalize_parallel_normalize_input declaration
             (canonicalizeListByDepths key declaration availableDepth scopeDepth
               elements)]
-          simp only [canonicalize, beq_self_eq_true, if_true]
+          simp only [canonicalize, beq_self_eq_true, ite_true]
           rw [canonicalizeList_canonicalizeListByDepths key declaration
             quote_ne_drop availableDepth scopeDepth elements]
         · have notParallelBool :

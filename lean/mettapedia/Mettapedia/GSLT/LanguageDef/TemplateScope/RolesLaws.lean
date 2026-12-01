@@ -984,12 +984,12 @@ theorem relOccs_env (σ : Signature C) :
       rcases h with h | h
       · by_cases hr : σ.role c = .rel
         · have hi : intro σ B R c p none = [] := by simp [intro, hr]
-          rw [if_pos hr, hi, update_nil] at h
+          rw [ite_eq_left hr, hi, update_nil] at h
           simp only [List.mem_append] at h
           rcases h with h | h
           · exact relOccs_env σ p E B _ _ q h
           · exact relOccs_env σ b E _ _ _ q h
-        · rw [if_neg hr] at h
+        · rw [ite_eq_right hr] at h
           simp at h
       · exact relOccs_env σ w E B R _ q h
   | .pat c p w b (some sh), E, B, R, π, q, h => by

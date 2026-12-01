@@ -28,7 +28,122 @@ def observations (result : Result) : Option (List (Option (List String))) :=
 
 theorem shared_subject_is_rejected :
     run library freshSupply 3 [] subject (some required) = some [] := by
-  cbv
+  let f0 := freshSupply [3] 0
+  let f1 := freshSupply [3] 1
+  let c0 := callerName 0
+  have hf0c0 : f0 ≠ c0 := IndependentTypeOutput.fresh_supply_separate [3] 0 0
+  have hf1c0 : f1 ≠ c0 := IndependentTypeOutput.fresh_supply_separate [3] 1 0
+  have hf0f1 : f0 ≠ f1 := by
+    intro h
+    have h01 := (IndependentTypeOutput.fresh_supply_injective [3] [3] 0 1).mp h
+    exact Nat.zero_ne_one h01.2
+  have hf1f0 : f1 ≠ f0 := hf0f1.symm
+  let initial : Subst IntrinsicTypeFacts.signature :=
+    (Subst.id IntrinsicTypeFacts.signature ∘ₛ Subst.single f1 (named "String")) ∘ₛ
+      Subst.single f0 (.var c0)
+  have hunify1 : unifyTotal [(row [.var f0, .var f1], required)] = some initial := by
+    simp only [required, row, unifyTotal, finPairsToList, List.append_nil]
+    change unifyTotal [(.var f0, .var c0), (.var f1, named "String")] = some initial
+    simp [unifyTotal, hf0c0, hf1f0, Subst.applyEqs, Subst.applyTerm, Subst.single,
+      Term.occursIn, named, initial]
+  have hquery1 :
+      run library freshSupply 2 [0, 0, 4] (.const (.number "1")) (some (.var c0)) =
+        some [named "Number"] := by
+    simp [run, step, candidates, IndependentTypeOutput.isVariable,
+      IndependentTypeOutput.literal, IntrinsicTypeFacts.primitiveType,
+      IndependentTypeOutput.select]
+  have hunify2 :
+      unifyTotal [(named "Number", .var c0)] =
+        some (Subst.id IntrinsicTypeFacts.signature ∘ₛ Subst.single c0 (named "Number")) := by
+    simp [named, unifyTotal, Subst.applyEqs]
+  have hquery2 :
+      run library freshSupply 2 [0, 1, 4] (named "Number") (some (named "String")) =
+        some [] := by
+    simp [run, step, candidates, isUndefined, IndependentTypeOutput.isVariable,
+      IndependentTypeOutput.literal, IndependentTypeOutput.elements,
+      IndependentTypeOutput.select, IndependentTypeOutput.matched,
+      IndependentTypeOutput.declarations, library, named, IntrinsicTypeFacts.primitiveType,
+      UnificationRenaming.rename, Subst.applyTerm, unifyTotal]
+  have hinit_f0 : initial.applyTerm (.var f0) = .var c0 := by
+    simp [initial, Subst.applyTerm, Subst.comp, Subst.single, Subst.id, hf1c0.symm]
+  have hinit_c0 : initial.applyTerm (.var c0) = .var c0 := by
+    simp [initial, Subst.applyTerm, Subst.comp, Subst.single, Subst.id, hf0c0.symm, hf1c0.symm]
+  have hinit_f1 : initial.applyTerm (.var f1) = named "String" := by
+    simp [initial, Subst.applyTerm, Subst.comp, Subst.single, Subst.id, hf1f0, named]
+  let store1 : Subst IntrinsicTypeFacts.signature :=
+    (Subst.id IntrinsicTypeFacts.signature ∘ₛ Subst.single c0 (named "Number")) ∘ₛ initial
+  have hargs2 :
+      IndependentTypeOutput.arguments (run library freshSupply 2) [4] 1
+        [(.var c0, .var f1)] (row [.var f0, .var f1]) store1 = some [] := by
+    have hstep_c0 : store1.applyTerm (.var c0) = named "Number" := by
+      rw [show store1 = _ from rfl, Subst.applyTerm_comp, hinit_c0]
+      simp [Subst.applyTerm, Subst.comp, Subst.single, Subst.id, named]
+    have hstep_f1 : store1.applyTerm (.var f1) = named "String" := by
+      rw [show store1 = _ from rfl, Subst.applyTerm_comp, hinit_f1]
+      simp [named]
+    have hnotvar : IndependentTypeOutput.isVariable (named "Number") = false := rfl
+    rw [IndependentTypeOutput.arguments.eq_def]
+    dsimp only
+    rw [hstep_c0, hstep_f1, hnotvar]
+    simp only [Bool.false_eq_true, ↓reduceIte, bind, Option.bind, hquery2,
+      IndependentTypeOutput.collect]
+  have hargs :
+      IndependentTypeOutput.arguments (run library freshSupply 2) [4] 0
+        [(.const (.number "1"), .var f0), (.var c0, .var f1)]
+        (row [.var f0, .var f1]) initial = some [] := by
+    have hinit_num : initial.applyTerm (.const (.number "1")) = .const (.number "1") := rfl
+    rw [IndependentTypeOutput.arguments.eq_def]
+    simp only [hinit_num, hinit_f0, IndependentTypeOutput.isVariable, Bool.false_eq_true,
+      ↓reduceIte, hquery1, bind, Option.bind, IndependentTypeOutput.collect, hunify2,
+      Option.pure_def, List.append_nil]
+    change (IndependentTypeOutput.arguments (run library freshSupply 2) [4] 1
+      [(.var c0, .var f1)] (row [.var f0, .var f1]) store1 >>= fun first => some first) = some []
+    rw [hargs2]
+    rfl
+  have hcands :
+      candidates library freshSupply (run library freshSupply 2) [] subject (some required) =
+        some [] := by
+    have hel : IndependentTypeOutput.elements subject =
+        some [.const (.number "1"), .var c0] := by
+      simp [subject, IndependentTypeOutput.elements, row, c0]
+    have hfn1 :
+        functions library freshSupply (run library freshSupply 2) []
+          [.const (.number "1"), .var c0] (some required) = some [] := by
+      simp [functions, IndependentTypeOutput.declarations, IndependentTypeOutput.collect]
+    have hfn2 :
+        functions library freshSupply (run library freshSupply 2) []
+          [.const (.number "1"), .var c0] none = some [] := by
+      simp [functions, IndependentTypeOutput.declarations, IndependentTypeOutput.collect]
+    have hstruct :
+        IndependentTypeOutput.structural freshSupply (run library freshSupply 2) []
+          [.const (.number "1"), .var c0] (some required) = some [] := by
+      rw [IndependentTypeOutput.structural]
+      have hfields :
+          (List.range ([.const (.number "1"), .var c0] : List TypeTerm).length).map
+            (fun index => (Term.var (freshSupply [3] index) : TypeTerm)) =
+          [.var f0, .var f1] := rfl
+      simp only [hfields, hunify1]
+      exact hargs
+    have hvar : IndependentTypeOutput.isVariable subject = false := rfl
+    have hlit : IndependentTypeOutput.literal subject = none := rfl
+    have hallow : IndependentTypeOutput.allowsRow (some required) = true := rfl
+    rw [candidates, hvar, hlit, hel]
+    simp only [Bool.false_eq_true, ↓reduceIte, bind, Option.bind, Option.pure_def,
+      hfn1, List.isEmpty_nil, hallow, Bool.and_self, hfn2, hstruct]
+    rfl
+  change step library freshSupply (run library freshSupply 2) [] subject (some required) = some []
+  have hnotundef : isUndefined required = false := rfl
+  rw [step]
+  · change (candidates library freshSupply (run library freshSupply 2) [] subject (some required) >>=
+      fun answers =>
+        if (isUndefined required && answers.isEmpty) = true then
+          candidates library freshSupply (run library freshSupply 2) [] subject none >>=
+            fun all => pure (if all.isEmpty = true then [undefinedType] else [])
+        else pure answers) = some []
+    rw [hcands, hnotundef]
+    rfl
+  · intro _ h
+    cases h
 
 theorem fresh_then_late_match_is_different :
     observations ((run library freshSupply 3 [] subject none).map (matched required)) =

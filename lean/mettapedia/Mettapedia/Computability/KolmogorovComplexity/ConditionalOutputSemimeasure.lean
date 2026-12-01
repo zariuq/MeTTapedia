@@ -108,10 +108,10 @@ theorem encode_le_stage_of_boundedConditionalOutputAt
       | some decoded =>
           simp only [hDecode] at h
           by_cases hle : Encodable.encode decoded ≤ stage
-          · rw [if_pos hle] at h
+          · rw [ite_eq_left hle] at h
             have hout : decoded = output := Option.some.inj h
             simpa [← hout] using hle
-          · rw [if_neg hle] at h
+          · rw [ite_eq_right hle] at h
             contradiction
 
 /-- Bounded evaluation is monotone in its fuel/support stage. -/
@@ -142,13 +142,13 @@ theorem boundedConditionalOutputAt_succ
           simp only [hDecode] at h ⊢
           have hle : Encodable.encode decoded ≤ stage := by
             by_contra hnot
-            rw [if_neg hnot] at h
+            rw [ite_eq_right hnot] at h
             contradiction
-          rw [if_pos hle] at h
+          rw [ite_eq_left hle] at h
           have hout : decoded = output := by
             exact Option.some.inj h
           subst output
-          rw [if_pos (hle.trans (Nat.le_succ stage))]
+          rw [ite_eq_left (hle.trans (Nat.le_succ stage))]
 
 theorem boundedConditionalOutputAt_mono
     {code : Nat.Partrec.Code} {condition program output : BinString}
@@ -193,10 +193,10 @@ theorem eligibleBoundedConditionalOutputAt_succ
       some output := by
   unfold eligibleBoundedConditionalOutputAt at h ⊢
   by_cases hLength : program.length ≤ stage
-  · rw [if_pos hLength] at h
-    rw [if_pos (hLength.trans (Nat.le_succ stage))]
+  · rw [ite_eq_left hLength] at h
+    rw [ite_eq_left (hLength.trans (Nat.le_succ stage))]
     exact boundedConditionalOutputAt_succ h
-  · rw [if_neg hLength] at h
+  · rw [ite_eq_right hLength] at h
     contradiction
 
 theorem eligibleBoundedConditionalOutputAt_mono
@@ -261,9 +261,9 @@ theorem eligible_of_firstEligibleBoundedConditionalOutputAt
   by_cases hAccept : stage = 0 ∨
       eligibleBoundedConditionalOutputAt code condition (stage - 1) program =
         none
-  · rw [if_pos hAccept] at h
+  · rw [ite_eq_left hAccept] at h
     exact h
-  · rw [if_neg hAccept] at h
+  · rw [ite_eq_right hAccept] at h
     contradiction
 
 theorem previous_none_of_firstEligibleBoundedConditionalOutputAt
@@ -277,7 +277,7 @@ theorem previous_none_of_firstEligibleBoundedConditionalOutputAt
   by_cases hPrevious : eligibleBoundedConditionalOutputAt code condition
       (stage - 1) program = none
   · exact hPrevious
-  · rw [if_neg (by exact fun hAccept => hAccept.elim hPositive hPrevious)] at h
+  · rw [ite_eq_right (by exact fun hAccept => hAccept.elim hPositive hPrevious)] at h
     contradiction
 
 /-- Every eligible bounded observation has a least eligible stage, and that
@@ -300,7 +300,7 @@ theorem exists_firstEligibleBoundedConditionalOutputAt
   refine ⟨first, hFirstLe, ?_⟩
   unfold firstEligibleBoundedConditionalOutputAt
   by_cases hZero : first = 0
-  · rw [if_pos (Or.inl hZero)]
+  · rw [ite_eq_left (Or.inl hZero)]
     exact hFirstEligible
   · have hPreviousNone : eligibleBoundedConditionalOutputAt code condition
         (first - 1) program = none := by
@@ -318,7 +318,7 @@ theorem exists_firstEligibleBoundedConditionalOutputAt
           have hPreviousLt : first - 1 < first := by omega
           exact False.elim
             (Nat.find_min existsEligible hPreviousLt hPrevious)
-    rw [if_pos (Or.inr hPreviousNone)]
+    rw [ite_eq_left (Or.inr hPreviousNone)]
     exact hFirstEligible
 
 /-- A source program has at most one first eligible observation stage. -/
@@ -366,7 +366,7 @@ theorem source_compute_of_boundedConditionalOutputAt
       | some decoded =>
           simp only [hDecode] at h
           by_cases hle : Encodable.encode decoded ≤ stage
-          · rw [if_pos hle] at h
+          · rw [ite_eq_left hle] at h
             have hout : decoded = output := Option.some.inj h
             subst decoded
             have hCanonical : Encodable.encode output = encodedOutput := by
@@ -389,7 +389,7 @@ theorem source_compute_of_boundedConditionalOutputAt
               rw [hEval, ← hCanonical]
               simp
             exact source_compute_of_rawConditionalEventAt M code hCode hRaw
-          · rw [if_neg hle] at h
+          · rw [ite_eq_right hle] at h
             contradiction
 
 /-! ## Finite program families and their mass -/
@@ -682,7 +682,7 @@ theorem conditionalOutputContribution_succ
       have hSucc := boundedConditionalOutputAt_succ hBounded
       simp only [hSucc]
       by_cases hcode : Encodable.encode output = outputCode
-      · rw [if_pos hcode, if_pos hcode]
+      · rw [ite_eq_left hcode, ite_eq_left hcode]
         have hexponent : stage + 1 - program.length =
             stage - program.length + 1 := by omega
         rw [hexponent, pow_succ]
@@ -742,7 +742,7 @@ theorem sum_conditionalOutputContribution_range
   | none => simp
   | some output =>
       have hencode := encode_le_stage_of_boundedConditionalOutputAt hBounded
-      simp only [Option.isSome_some, if_true]
+      simp only [Option.isSome_some, ite_true]
       rw [← List.sum_toFinset _ List.nodup_range]
       simp [Finset.sum_ite_eq, hencode]
 
@@ -894,7 +894,7 @@ theorem exists_boundedConditionalOutputAt_of_source_compute
     simpa using hMono
   refine ⟨stage, hProgramLe, hOutputLe, ?_⟩
   unfold boundedConditionalOutputAt
-  simp only [hAtStage, canonicalDecode_encode, if_pos hOutputLe]
+  simp only [hAtStage, canonicalDecode_encode, ite_eq_left hOutputLe]
 
 /-- One listed program contributes no more than the complete numerator. -/
 theorem conditionalOutputContribution_le_numerator

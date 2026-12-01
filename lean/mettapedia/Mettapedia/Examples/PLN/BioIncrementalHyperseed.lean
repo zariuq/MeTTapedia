@@ -85,11 +85,11 @@ theorem bioEncoder_unitObservation :
   intro o q
   by_cases h : o.pair = queryPair q
   · dsimp [bioEncoder]
-    rw [if_pos h]
+    rw [ite_eq_left h]
     change unitPositiveEvidence.pos + unitPositiveEvidence.neg = 1
     simp [unitPositiveEvidence]
   · dsimp [bioEncoder]
-    rw [if_neg h]
+    rw [ite_eq_right h]
     change unitNegativeEvidence.pos + unitNegativeEvidence.neg = 1
     simp [unitNegativeEvidence]
 
@@ -328,7 +328,7 @@ theorem evidenceOfWeight_toStrength (w : ℝ≥0∞) (hw : w ≤ 1) :
     unfold evidenceOfWeight BinaryEvidence.total
     simpa [add_comm] using (tsub_add_cancel_of_le hw : 1 - w + w = 1)
   unfold BinaryEvidence.toStrength
-  rw [if_neg]
+  rw [ite_eq_right]
   · rw [htotal]
     simp [evidenceOfWeight]
   · simp [htotal]

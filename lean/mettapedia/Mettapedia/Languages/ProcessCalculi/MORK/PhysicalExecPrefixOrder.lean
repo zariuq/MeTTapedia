@@ -47,7 +47,7 @@ private theorem twoSymbolLocation_exact
       some
         (2 :: (compactSymbolBytes priority ++ compactSymbolBytes name), []) := by
   simp only [morkCompactEncodeAtom]
-  rw [if_pos (by simp)]
+  rw [ite_eq_left (by simp)]
   simp only [morkCompactEncodeAtom.encodeList]
   rw [morkCompactEncodeAtom_symbol_exact [] priority priorityPositive
       priorityBounded]
@@ -86,7 +86,7 @@ theorem morkCompactExec_location_prefix
       namePositive nameBounded
   unfold morkCompactKey? at keyExact
   simp only [morkCompactEncodeAtom] at keyExact
-  rw [if_pos (by simp)] at keyExact
+  rw [ite_eq_left (by simp)] at keyExact
   simp only [morkCompactEncodeAtom.encodeList] at keyExact
   rw [execExact] at keyExact
   simp only at keyExact

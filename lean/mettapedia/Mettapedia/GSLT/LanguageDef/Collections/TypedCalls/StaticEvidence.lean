@@ -160,7 +160,7 @@ theorem unchecked_field_invisible (Γ : Decls) (c : String) (R : Ty String)
     intro kind
     rw [heUnchecked_map]
     simp [heUnchecked, undefinedTy]
-  simp only [checkArgs, hu, Bool.or_true, if_true]
+  simp only [checkArgs, hu, Bool.or_true, ite_true]
 
 /-- **At a checked parameter the cell's typing reads the field**: a field with
 typings that are all errors passes its errors up as the cell's typings. -/
@@ -175,7 +175,7 @@ theorem checked_field_reads (Γ : Decls) (c : String) (P R : Ty String) (rows : 
     | nil => exact absurd h nonempty
     | cons _ _ => rfl
   have hc : heUnchecked (P.map own0) (heInfo Γ a).kind = false := by rw [heUnchecked_map]; exact checked
-  simp only [checkArgs, hne, hc, Bool.or_false, Bool.false_eq_true, if_false, errors, if_true]
+  simp only [checkArgs, hne, hc, Bool.or_false, Bool.false_eq_true, ite_false, errors, ite_true]
 
 /-! ### Static types on HE's stamps -/
 
@@ -450,7 +450,7 @@ theorem symbol_exact (Γ : Decls) (s : String) (τ : Ty Empty) (rows : Γ s = [�
     (defined : (τ.lift : Ty String) ≠ undefinedTy) :
     stamp Γ (.symbol s) = ⟨"Symbol", [Sem.ok {τ}]⟩ := by
   simp only [stamp, heInfo_symbol, heLeaf, HeInfo.stamp, rows, readRows, List.filter_cons,
-    List.filter_nil, defined, ne_eq, not_false_eq_true, decide_true, if_true, List.map_cons,
+    List.filter_nil, defined, ne_eq, not_false_eq_true, decide_true, ite_true, List.map_cons,
     List.map_nil, Typing.solve, rowTyping]
   rw [show sols ⟨(τ.lift : Ty String).map DVar.own, []⟩ = sols (rowTyping τ.lift).deriv from rfl,
     sols_rowTyping, inst_lift]

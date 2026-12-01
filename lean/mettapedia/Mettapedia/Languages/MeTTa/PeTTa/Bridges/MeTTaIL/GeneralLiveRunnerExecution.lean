@@ -386,13 +386,13 @@ theorem exists_blocked_of_status {program : ProgramRun} (status : program.status
   | cons job rest ih =>
     simp only [ProgramRun.status] at status
     by_cases complete : job.complete = true
-    · rw [if_pos complete] at status
+    · rw [ite_eq_left complete] at status
       obtain ⟨later, member, idle, unfinished⟩ := ih status
       exact ⟨later, List.mem_cons_of_mem _ member, idle, unfinished⟩
-    · rw [if_neg complete] at status
+    · rw [ite_eq_right complete] at status
       by_cases idle : job.state.agenda.isEmpty = true
       · exact ⟨job, List.mem_cons_self, List.isEmpty_iff.mp idle, by simpa using complete⟩
-      · rw [if_neg idle] at status
+      · rw [ite_eq_right idle] at status
         cases status
 
 /-- A blocked machine stopped at a drained job that left obligations unresolved. -/

@@ -91,7 +91,7 @@ theorem compile_root_inputs (language : LanguageDef) (rule : RewriteRule)
     (declared : rootDeclared rule = true) (unique : (rule.typeContext.map Prod.fst).Nodup) :
     compile? language rule = some ⟨inferredSpec rule,.inferredRootInputs⟩ := by
   simp only [compile?,omitted,root,declared,inferred_admitted rule unique,
-    inferred_sorts language rule,Bool.and_self,if_true]
+    inferred_sorts language rule,Bool.and_self,ite_true]
 
 #print axioms inferred_admitted
 #print axioms compile_root_inputs

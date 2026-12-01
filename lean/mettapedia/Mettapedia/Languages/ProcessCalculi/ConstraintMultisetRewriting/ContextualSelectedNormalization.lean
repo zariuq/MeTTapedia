@@ -93,7 +93,7 @@ theorem normalize_diagonals (terms : List (Term S Γ sort)) :
         (ContextualRigidSolver.normalize (ContextualResidual.observeProblem (diagonals declaration rest))) = _
       have equation : ContextualRigidSolver.equation
           (observe (Rigid.includeTerm declaration term), observe (Rigid.includeTerm declaration term)) = some [] := by
-        simpa only [ContextualRigidSolver.equation, observe, dif_pos] using rigid_reflexive declaration term
+        simpa only [ContextualRigidSolver.equation, observe, dite_eq_left] using rigid_reflexive declaration term
       rw [equation, earlier]
       rfl
 

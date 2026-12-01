@@ -91,7 +91,7 @@ theorem advance_more (provider : Provider (protocol Done Pending constructor))
       ⟨.inr ⟨⟨cursor.position.val, more⟩, cursor.current more⟩,
         fun value => cursor.accept more value⟩ := by
     change nextLayer Done Pending constructor () () cursor = _
-    exact dif_pos more
+    exact dite_eq_left more
   simp only [advance, packet, layer]
 
 theorem advance_complete (provider : Provider (protocol Done Pending constructor))
@@ -106,7 +106,7 @@ theorem advance_complete (provider : Provider (protocol Done Pending constructor
   have layer : (client Done Pending constructor).str () () cursor =
       ⟨.inl (cursor.finish complete), fun impossible => nomatch impossible⟩ := by
     change nextLayer Done Pending constructor () () cursor = _
-    apply (dif_neg noMore).trans
+    apply (dite_eq_right noMore).trans
     dsimp only
     exact Sigma.ext rfl (heq_of_eq (funext fun impossible => impossible.elim))
   simp only [advance, packet, layer]

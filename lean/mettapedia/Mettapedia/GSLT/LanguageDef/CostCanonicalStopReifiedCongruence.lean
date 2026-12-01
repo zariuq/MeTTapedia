@@ -86,7 +86,7 @@ mutual
           beq_eq_false_iff_ne.mpr ne
         simp only [CostStaticAtomEnvironment.reify, canonicalizeByDepths,
           finishNormalizeReflectiveApply, notQuoteBeq, Bool.false_eq_true,
-          if_false]
+          ite_false]
         exact .apply constructor normalizedArguments
     | _, _, .lambda binder body, availableDepth, scopeDepth => by
         simpa only [CostStaticAtomEnvironment.reify, canonicalizeByDepths] using
@@ -314,7 +314,7 @@ mutual
           beq_eq_false_iff_ne.mpr ne
         simp only [CostStaticAtomEnvironment.reify, canonicalizeByDepths,
           finishNormalizeReflectiveApply, notQuoteBeq, Bool.false_eq_true,
-          if_false, mapPattern, CostStaticTypeThinning.thickenAmbientBVars_apply,
+          ite_false, mapPattern, CostStaticTypeThinning.thickenAmbientBVars_apply,
           CostStaticAtomKeyCospan.reifyLeft,
           CostStaticAtomKeyCospan.reifyRight,
           CostStaticAtomKeyCospan.reifyWith]
@@ -668,7 +668,7 @@ mutual
           beq_eq_false_iff_ne.mpr ne
         simp only [CostStaticAtomEnvironment.reify, canonicalizeByDepths,
           finishNormalizeReflectiveApply, notQuoteBeq, Bool.false_eq_true,
-          if_false, mapPattern, CostStaticTypeThinning.thickenAmbientBVars_apply,
+          ite_false, mapPattern, CostStaticTypeThinning.thickenAmbientBVars_apply,
           CostStaticAtomKeyCospan.reifyLeft,
           CostStaticAtomKeyCospan.reifyRight,
           CostStaticAtomKeyCospan.reifyWith]

@@ -58,7 +58,7 @@ mutual
             (constructor == declaration.quoteConstructor) = false :=
           beq_eq_false_iff_ne.mpr ne
         simp only [canonicalizeByDepths, finishNormalizeReflectiveApply,
-          notQuoteBeq, Bool.false_eq_true, if_false]
+          notQuoteBeq, Bool.false_eq_true, ite_false]
         exact .apply constructor normalizedArguments
     | _, _, .lambda binder body, availableDepth, scopeDepth =>
         .lambda binder

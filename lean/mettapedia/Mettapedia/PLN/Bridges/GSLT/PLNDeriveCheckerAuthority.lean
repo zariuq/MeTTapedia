@@ -269,14 +269,14 @@ theorem run_eq_some_iff_exec
       by_cases valid : article.Valid source
       · constructor
         · intro accepted
-          simp only [run, valid, if_true] at accepted
+          simp only [run, valid, ite_true] at accepted
           exact .cons valid
             ((inductionHypothesis (source := source.append article.conclusion)
               (target := target)).mp accepted)
         · intro execution
           cases execution with
           | cons executionValid tail =>
-              simp only [run, valid, if_true]
+              simp only [run, valid, ite_true]
               exact (inductionHypothesis
                 (source := source.append article.conclusion)
                 (target := target)).mpr tail

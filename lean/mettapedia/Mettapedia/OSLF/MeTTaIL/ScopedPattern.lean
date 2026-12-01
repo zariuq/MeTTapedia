@@ -125,13 +125,13 @@ theorem isWellScopedAt_of_binderSafeAt
           | nil =>
               by_cases quoted : constructor = quoteConstructor
               · subst constructor
-                simp only [binderSafeAt, beq_self_eq_true, if_true] at safe
+                simp only [binderSafeAt, beq_self_eq_true, ite_true] at safe
                 simp only [Pattern.isWellScopedAt,
                   Pattern.isWellScopedListAt, Bool.and_true]
                 exact isWellScopedAt_mono
                   (inductionHypothesis argument (by simp) safe)
                   (Nat.zero_le depth)
-              · simp only [binderSafeAt, beq_iff_eq, if_neg quoted,
+              · simp only [binderSafeAt, beq_iff_eq, ite_eq_right quoted,
                   binderSafeListAt, Bool.and_true] at safe
                 simp only [Pattern.isWellScopedAt,
                   Pattern.isWellScopedListAt, Bool.and_true]
@@ -201,7 +201,7 @@ theorem binderSafeAt_mono
               by_cases quoted : constructor = quoteConstructor
               · subst constructor
                 simpa [binderSafeAt] using safe
-              · simp only [binderSafeAt, beq_iff_eq, if_neg quoted,
+              · simp only [binderSafeAt, beq_iff_eq, ite_eq_right quoted,
                   binderSafeListAt, Bool.and_true] at safe ⊢
                 exact inductionHypothesis argument (by simp) safe scope
           | cons second remainder =>

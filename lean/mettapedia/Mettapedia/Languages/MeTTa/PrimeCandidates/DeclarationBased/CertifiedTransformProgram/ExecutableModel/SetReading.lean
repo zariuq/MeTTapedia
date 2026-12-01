@@ -132,7 +132,7 @@ theorem setReading_laws : setReading.Laws where
   equation τ := by
     change (if true = true then (SetProfile.eqInstance? (SetProfile.eqName τ)).map typeTerm
       else none) = some (setReading.carrier τ)
-    rw [if_pos rfl, SetProfile.eqInstance?_eqName, setReading_carrier]
+    rw [ite_eq_left rfl, SetProfile.eqInstance?_eqName, setReading_carrier]
     rfl
   allName_apart τ := allName_ne_codes τ
   eqName_apart τ := by
@@ -247,7 +247,7 @@ theorem ctorStage_sub_objectRules : RulesSub ctorStage objectRules where
     change (if allowedIn [numN, zeroN, sucN] name then allTypes name else none) = some type
       at declared
     by_cases allowed : allowedIn [numN, zeroN, sucN] name = true
-    · rw [if_pos allowed] at declared
+    · rw [ite_eq_left allowed] at declared
       have mem : name ∈ [numN, zeroN, sucN] := by simpa [allowedIn] using allowed
       simp only [List.mem_cons, List.not_mem_nil, or_false] at mem
       rcases mem with rfl | rfl | rfl
@@ -257,7 +257,7 @@ theorem ctorStage_sub_objectRules : RulesSub ctorStage objectRules where
         exact declared
       · rw [show objectRules.constantType sucN = allTypes sucN from rfl]
         exact declared
-    · rw [if_neg allowed] at declared
+    · rw [ite_eq_right allowed] at declared
       cases declared
   computation := fun step => .inl ((stage_sub_rules _).computation step)
 

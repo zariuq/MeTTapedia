@@ -147,7 +147,7 @@ theorem nonvoid_cast_is_not_discarded
     (layout : Layout) (context : StatementBlock.ObjectBindings.Context) (type : CType)
     (operand : CExpr) (notVoid : type ≠ ⟨"void".toList, 0⟩) :
     withObjects profile effects layout context (.cast type operand) = CProg.undefined := by
-  simp only [withObjects, if_neg notVoid]
+  simp only [withObjects, ite_eq_right notVoid]
 
 
 theorem discarded_wide_increment_resolves_place_once

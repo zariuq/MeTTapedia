@@ -1222,7 +1222,7 @@ theorem targetCompileOrdered_exact
   | nil => rfl
   | cons declaration remaining inductionHypothesis =>
       by_cases relevant : Relevant declaration head arity
-      · simp only [targetCompileOrdered, relevant, if_pos, compileOrdered]
+      · simp only [targetCompileOrdered, relevant, ite_eq_left, compileOrdered]
         rw [targetCompileGuard_exact]
         cases compiled : compileGuard declaration <;>
           simp [inductionHypothesis]
@@ -1262,7 +1262,7 @@ theorem runLoweredCompileTarget_inspect_exact
               directCompileTargetStep?, compileTargetInputsState,
               compileTargetBegin, compileTargetAfterInput, relevant,
               inputTypes]
-        rw [loweredCompileTargetBudget, if_pos relevant]
+        rw [loweredCompileTargetBudget, ite_eq_left relevant]
         rw [show declaration.inputTypes.length + 3 +
               loweredCompileTargetBudget head arity remaining =
             1 + (declaration.inputTypes.length +
@@ -1305,7 +1305,7 @@ theorem runLoweredCompileTarget_inspect_exact
                     argumentModes := argumentModes
                     resultMode := mode
                     declaration := declaration }])
-      · rw [loweredCompileTargetBudget, if_neg relevant]
+      · rw [loweredCompileTargetBudget, ite_eq_right relevant]
         rw [runLoweredCompileTarget_add]
         simp only [runLoweredCompileTarget, loweredCompileTargetStep_exact,
           directCompileTargetStep?, relevant, ↓reduceIte]
@@ -2162,12 +2162,12 @@ theorem runLoweredExecuteTarget_arguments_exact
               | rawAtom =>
                   by_cases equal : value = source
                   · simp only [loweredArgumentTargetSteps, runArgMode, equal,
-                      decide_true, if_true, runArguments,
+                      decide_true, ite_true, runArguments,
                       executeTargetArgumentsStart]
                     rw [Nat.one_add]
                     simp only [runLoweredExecuteTarget]
                     rw [loweredExecuteTargetStep_exact]
-                    simp only [directExecuteTargetStep?, if_pos]
+                    simp only [directExecuteTargetStep?, ite_eq_left]
                     simp only [executeTargetAdvanceArgument]
                     simpa [List.append_assoc] using
                       (inductionHypothesis
@@ -2181,7 +2181,7 @@ theorem runLoweredExecuteTarget_arguments_exact
                       directExecuteTargetStep?, executeTargetReject,
                       List.append_assoc]
               | evalUnchecked =>
-                  simp only [loweredArgumentTargetSteps, runArgMode, if_true,
+                  simp only [loweredArgumentTargetSteps, runArgMode, ite_true,
                     runArguments, executeTargetArgumentsStart]
                   rw [Nat.one_add]
                   simp only [runLoweredExecuteTarget]
@@ -2197,11 +2197,11 @@ theorem runLoweredExecuteTarget_arguments_exact
                   by_cases exact : getTypeDecision frame.current.snapshot
                       value expected = true
                   · simp only [loweredArgumentTargetSteps, runArgMode, exact,
-                      if_true, runArguments, executeTargetArgumentsStart]
+                      ite_true, runArguments, executeTargetArgumentsStart]
                     rw [Nat.one_add]
                     simp only [runLoweredExecuteTarget]
                     rw [loweredExecuteTargetStep_exact]
-                    simp only [directExecuteTargetStep?, exact, if_pos]
+                    simp only [directExecuteTargetStep?, exact, ite_eq_left]
                     simp only [executeTargetAdvanceArgument]
                     simpa [List.append_assoc] using
                       (inductionHypothesis
@@ -2329,7 +2329,7 @@ theorem runLoweredExecuteTarget_plan_exact
         plan.resultMode frame.call.result
       rw [show loweredPlanTargetSteps frame.current.snapshot frame.call plan =
           argumentSteps + (1 + resultSteps) by
-        simp only [loweredPlanTargetSteps, headMatches, if_pos,
+        simp only [loweredPlanTargetSteps, headMatches, ite_eq_left,
           argumentsAccepted, argumentSteps, resultSteps]
         omega]
       rw [runLoweredExecuteTarget_add]
@@ -2347,7 +2347,7 @@ theorem runLoweredExecuteTarget_plan_exact
             plan.argumentModes frame.call.sourceArguments
               frame.call.evaluatedArguments)
       simp only [executeTargetBeginPlan, executeTargetPlanStart, headMatches,
-        if_pos]
+        ite_eq_left]
       rw [argumentsExact]
       rw [Nat.one_add]
       simp only [runLoweredExecuteTarget]

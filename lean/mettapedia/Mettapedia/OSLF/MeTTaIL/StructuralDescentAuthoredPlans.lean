@@ -135,7 +135,7 @@ theorem lambda_plan_complete : lambdaPlan.complete = true := by
   simp only [Plan.complete, lambdaPlan, Plan.compile, Plan.refine, ready, ite_true]
   simp only [GeneralExecutionAdmission.compile, snapshot,
     Mettapedia.OSLF.Binding.LambdaAuthoredFullRuleProfile.authored_language_valid,
-    List.isEmpty_nil, if_true]
+    List.isEmpty_nil, ite_true]
   decide
 
 theorem letCase_plan_complete : letCasePlan.complete = true := by
@@ -145,7 +145,7 @@ theorem letCase_plan_complete : letCasePlan.complete = true := by
       using letCase_environment_admitted
   simp only [Plan.complete, letCasePlan, Plan.compile, Plan.refine, ready, ite_true]
   simp only [GeneralExecutionAdmission.compile, snapshot,
-    AuthoredValidity.letCase_valid, List.isEmpty_nil, if_true]
+    AuthoredValidity.letCase_valid, List.isEmpty_nil, ite_true]
   decide
 
 theorem partrec_premise_free :
@@ -165,7 +165,7 @@ theorem partrec_plan_complete : partrecPlan.complete = true := by
   simp only [Plan.complete, partrecPlan, Plan.compile, Plan.refine, ready, ite_true]
   simp only [GeneralExecutionAdmission.compile, partrecSnapshot,
     Mettapedia.Languages.PartrecMachine.partrecMachine_validate_eq_nil,
-    List.isEmpty_nil, if_true]
+    List.isEmpty_nil, ite_true]
   simp +decide [List.zipIdx, selectedRules, selected, rootPermissions,
     Mettapedia.Languages.PartrecMachine.partrecMachine, LanguageDef.ofCore,
     Mettapedia.Languages.PartrecMachine.rewrites,

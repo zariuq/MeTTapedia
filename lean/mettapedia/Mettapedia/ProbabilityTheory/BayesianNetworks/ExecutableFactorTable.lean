@@ -193,7 +193,7 @@ theorem Table.sumOut_value (positive : ∀ v, 0 < domains v) (table : Table doma
     (v : Fin n) (mentioned : v ∈ table.scope) (x : Config domains) :
     (table.sumOut domains positive v).value domains positive x =
       ∑ value : Fin (domains v), table.value domains positive (put domains x v value) := by
-  rw [Table.sumOut, if_pos mentioned]
+  rw [Table.sumOut, ite_eq_left mentioned]
   rw [tabulate_value]
   · exact List.sum_ofFn
   · intro a b agreement

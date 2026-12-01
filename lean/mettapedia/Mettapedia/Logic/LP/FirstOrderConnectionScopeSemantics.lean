@@ -95,24 +95,24 @@ theorem replayFOClauseSource_excludes_uniform_true (source : Nat → ConnFOCNF �
       cases step with
       | step_reduce selected =>
           by_cases member : selected ∈ path
-          · simp only [replayFOClauseSource, if_pos member] at checked
+          · simp only [replayFOClauseSource, ite_eq_left member] at checked
             cases unified : unifyComplementLit? fuel literal selected with
             | none => simp only [unified, Bool.false_eq_true] at checked
             | some substitution =>
                 exact replayFOClauseSource_excludes_uniform_true source models fuel steps _ nextScope
                   (by simpa only [unified] using checked)
                   (uniform_true_fo_agenda_after_reduction fuel literal selected path rest substitution member unified before)
-          · simp only [replayFOClauseSource, if_neg member, Bool.false_eq_true] at checked
+          · simp only [replayFOClauseSource, ite_eq_right member, Bool.false_eq_true] at checked
       | step_extend clause selected =>
           by_cases member : clause ∈ source nextScope ∧ selected ∈ clause
-          · simp only [replayFOClauseSource, if_pos member] at checked
+          · simp only [replayFOClauseSource, ite_eq_left member] at checked
             cases unified : unifyComplementLit? fuel literal selected with
             | none => simp only [unified, Bool.false_eq_true] at checked
             | some substitution =>
                 exact replayFOClauseSource_excludes_uniform_true source models fuel steps _ (nextScope + 1)
                   (by simpa only [unified] using checked)
                   (uniform_true_fo_agenda_after_extension (source nextScope) (models nextScope) fuel literal selected path clause rest substitution member.1 unified before)
-          · simp only [replayFOClauseSource, if_neg member, Bool.false_eq_true] at checked
+          · simp only [replayFOClauseSource, ite_eq_right member, Bool.false_eq_true] at checked
 
 end RuntimeStructure
 

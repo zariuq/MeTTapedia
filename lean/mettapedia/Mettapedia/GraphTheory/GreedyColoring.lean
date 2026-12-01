@@ -61,13 +61,13 @@ private theorem extend_coloring_one_vertex
   · -- a = v, b = v: impossible (self-loop)
     subst ha; subst hb; exact absurd hab G.irrefl
   · -- a = v, b ≠ v: j ≠ colorOf b (b is neighbor, its color is used, j is free)
-    subst ha; rw [if_pos rfl, if_neg hb]
+    subst ha; rw [ite_eq_left rfl, ite_eq_right hb]
     exact fun heq => hj (by rw [heq]; exact Finset.mem_image_of_mem colorOf (Set.mem_toFinset.mpr hab))
   · -- a ≠ v, b = v: colorOf a ≠ j (symmetric)
-    subst hb; rw [if_neg ha, if_pos rfl]
+    subst hb; rw [ite_eq_right ha, ite_eq_left rfl]
     exact fun heq => hj (by rw [← heq]; exact Finset.mem_image_of_mem colorOf (Set.mem_toFinset.mpr hab.symm))
   · -- a ≠ v, b ≠ v: original coloring is valid
-    rw [if_neg ha, if_neg hb]; simp only [colorOf, dif_neg ha, dif_neg hb]
+    rw [ite_eq_right ha, ite_eq_right hb]; simp only [colorOf, dite_eq_right ha, dite_eq_right hb]
     exact c.valid (by simp [SimpleGraph.comap_adj]; exact hab)
 
 /-- Auxiliary: maxDegree of the complement-singleton induced subgraph ≤ maxDegree G. -/

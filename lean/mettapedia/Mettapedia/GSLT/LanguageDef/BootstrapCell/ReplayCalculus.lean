@@ -337,8 +337,8 @@ theorem lookupArgumentAt?_append_of_mem :
       name, depth, member, lengths => by
       simp only [List.cons_append, lookupArgumentAt?]
       by_cases found : formal = (name, depth)
-      · rw [if_pos found, if_pos found]
-      · rw [if_neg found, if_neg found]
+      · rw [ite_eq_left found, ite_eq_left found]
+      · rw [ite_eq_right found, ite_eq_right found]
         have member' : (name, depth) ∈ formals := by
           rcases List.mem_cons.mp member with equal | member'
           · exact absurd equal.symm found
@@ -361,7 +361,7 @@ theorem lookupArgumentAt?_append_of_not_mem :
       simp only [List.cons_append, lookupArgumentAt?]
       have notHead : formal ≠ (name, depth) := fun equal =>
         absent (equal ▸ List.mem_cons_self)
-      rw [if_neg notHead]
+      rw [ite_eq_right notHead]
       exact lookupArgumentAt?_append_of_not_mem formals arguments extraFormals
         extraArguments name depth (fun member => absent (List.mem_cons_of_mem _ member))
         (length_tail_eq lengths)
@@ -855,12 +855,12 @@ theorem instantiateRule?_replay (definition cell : ValidatedCalculusLanguageDef)
     simp only [List.nil_append] at premisesInstance
     have conclusionInstance :=
       instantiate_replayConclusion profile rule facts arguments codes lengths.symm codeLengths
-    rw [if_pos childrenValid]
+    rw [ite_eq_left childrenValid]
     simp only [childrenValid, Bool.and_true]
     by_cases argumentsValid : argumentsValidAt rule.metavariables arguments = true
-    · rw [if_pos argumentsValid, if_pos argumentsValid]
+    · rw [ite_eq_left argumentsValid, ite_eq_left argumentsValid]
       by_cases sideValid : RuleSchema.sideConditionsHold rule arguments = true
-      · rw [if_pos sideValid, if_pos sideValid]
+      · rw [ite_eq_left sideValid, ite_eq_left sideValid]
         unfold instantiateSchemas? instantiateSchema?
         change (do
             let premises ← instantiateSchemasAt?
@@ -873,11 +873,11 @@ theorem instantiateRule?_replay (definition cell : ValidatedCalculusLanguageDef)
         rw [premisesInstance, conclusionInstance, ruleId]
         cases instantiateSchemasAt? rule.metavariables arguments 0 rule.premises <;>
           cases instantiateSchemaAt? rule.metavariables arguments 0 rule.conclusion <;> rfl
-      · rw [if_neg sideValid, if_neg sideValid]
+      · rw [ite_eq_right sideValid, ite_eq_right sideValid]
         rfl
-    · rw [if_neg argumentsValid, if_neg argumentsValid]
+    · rw [ite_eq_right argumentsValid, ite_eq_right argumentsValid]
       rfl
-  · rw [if_neg childrenValid]
+  · rw [ite_eq_right childrenValid]
     simp only [Bool.not_eq_true] at childrenValid
     simp [childrenValid]
 
@@ -1005,9 +1005,9 @@ theorem instantiateRule?_some_facts {definition : ValidatedCalculusLanguageDef}
   | some rule =>
       simp only [instantiateRule?, lookup] at step
       by_cases valid : argumentsValidAt rule.metavariables arguments = true
-      · rw [if_pos valid] at step
+      · rw [ite_eq_left valid] at step
         by_cases side : RuleSchema.sideConditionsHold rule arguments = true
-        · rw [if_pos side] at step
+        · rw [ite_eq_left side] at step
           unfold instantiateSchemas? at step
           cases premisesResult : instantiateSchemasAt? rule.metavariables arguments 0 rule.premises with
           | none =>
@@ -1025,9 +1025,9 @@ theorem instantiateRule?_some_facts {definition : ValidatedCalculusLanguageDef}
                   refine ⟨rule, rfl, valid, ?_⟩
                   rw [← (Prod.mk.inj pairEq).1]
                   exact (instantiateSchemasAt?_length_eq premisesResult).symm
-        · rw [if_neg side] at step
+        · rw [ite_eq_right side] at step
           exact absurd step (by simp)
-      · rw [if_neg valid] at step
+      · rw [ite_eq_right valid] at step
         exact absurd step (by simp)
 
 section Correspondence
@@ -1127,7 +1127,7 @@ theorem replay_complete (cell : ValidatedCalculusLanguageDef)
         · exact quoteProofs_erase_valid profile definition children
       have cellStep := instantiateRule?_replay profile definition cell rulesEq lookup facts
         arguments (quoteProofs profile definition.1 children.erase) lengths
-      rw [if_pos childrenValid] at cellStep
+      rw [ite_eq_left childrenValid] at cellStep
       change instantiateRule? definition ⟨id, arguments⟩ = _ at step
       rw [step] at cellStep
       simp only [Option.map_some] at cellStep
@@ -1208,7 +1208,7 @@ theorem replay_sound (cell : ValidatedCalculusLanguageDef)
           rw [cellStep] at step
           by_cases childrenValid :
               argumentsValidAt (childFormalsFrom rule.metavariables.length rule.premises) codes = true
-          · rw [if_pos childrenValid] at step
+          · rw [ite_eq_left childrenValid] at step
             cases objectStep : instantiateRule? definition ⟨id, arguments⟩ with
             | none => rw [objectStep] at step; exact absurd step (by simp)
             | some result =>
@@ -1240,7 +1240,7 @@ theorem replay_sound (cell : ValidatedCalculusLanguageDef)
                 · rw [ReplaySignature.Deriv.erase_byStep, replayProof_node, childrenErased]
                   simp only
                   rw [← codesEq, ← split]
-          · rw [if_neg childrenValid] at step
+          · rw [ite_eq_right childrenValid] at step
             exact absurd step (by simp)
 
 /-- Soundness for ordered children. -/

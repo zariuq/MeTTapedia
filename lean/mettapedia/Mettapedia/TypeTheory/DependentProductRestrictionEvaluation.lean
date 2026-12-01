@@ -25,7 +25,7 @@ set_option backward.isDefEq.respectTransparency false in
 /-- The colax product comparison transports the supplied function's
 evaluation to the same dependent evidence in the changed theory. -/
 theorem evaluation (F : C ⥤ D) (A : D ⥤ Type u) (B : A.Elements ⥤ Type u) :
-    Functor.whiskerLeft (CategoryOfElements.π (F ⋙ A)) (nativeRestriction F A B) ≫
+    Functor.whiskerLeft (Functor.Elements.π (F ⋙ A)) (nativeRestriction F A B) ≫
         generalPiEvaluation (context := Cat.of C) (F ⋙ A) (restrictedFamily F A B) =
       Functor.whiskerLeft (Functor.Elements.precomp F A)
         (generalPiEvaluation (context := Cat.of D) A B) := by
@@ -59,7 +59,7 @@ set_option backward.isDefEq.respectTransparency false in
 through the canonical product comparison. -/
 theorem abstraction (F : C ⥤ D) (A : D ⥤ Type u)
     {H : D ⥤ Type u} {B : A.Elements ⥤ Type u}
-    (body : CategoryOfElements.π A ⋙ H ⟶ B) :
+    (body : Functor.Elements.π A ⋙ H ⟶ B) :
     Functor.whiskerLeft F (generalPiTranspose (context := Cat.of D) A body) ≫
         nativeRestriction F A B =
       generalPiTranspose (context := Cat.of C) (F ⋙ A)
@@ -67,13 +67,13 @@ theorem abstraction (F : C ⥤ D) (A : D ⥤ Type u)
   apply ((generalPiAdjunction (context := Cat.of C) (F ⋙ A)).homEquiv
     (F ⋙ H) (restrictedFamily F A B)).symm.injective
   erw [Equiv.symm_apply_apply]
-  change Functor.whiskerLeft (CategoryOfElements.π (F ⋙ A))
+  change Functor.whiskerLeft (Functor.Elements.π (F ⋙ A))
       (Functor.whiskerLeft F (generalPiTranspose (context := Cat.of D) A body) ≫
         nativeRestriction F A B) ≫
       generalPiEvaluation (context := Cat.of C) (F ⋙ A) (restrictedFamily F A B) = _
   erw [Functor.whiskerLeft_comp, Category.assoc, evaluation]
   change Functor.whiskerLeft (Functor.Elements.precomp F A)
-    (Functor.whiskerLeft (CategoryOfElements.π A)
+    (Functor.whiskerLeft (Functor.Elements.π A)
       (generalPiTranspose (context := Cat.of D) A body)) ≫
     Functor.whiskerLeft (Functor.Elements.precomp F A)
       (generalPiEvaluation (context := Cat.of D) A B) = _

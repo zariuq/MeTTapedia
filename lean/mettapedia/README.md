@@ -33,14 +33,14 @@ Mettapedia/
 
 ## Toolchain
 
-- The toolchain uses Lean 4.33.1 (see `lean-toolchain`).
+- The toolchain uses Lean 4.36.0 (see `lean-toolchain`).
 - The Mathlib revision is recorded in `lake-manifest.json`.
 - The default local developer configuration is `lakefile.lean`, which uses
   local repos in `../externals/` for Foundation, exchangeability, provenance,
   OrderedSemigroups, Metatheory, CertifyingDatalog, and `mm-lean4`.
 - `../bootstrap_local_repos.sh` records published dependency revisions;
-  `../upgrades/4.33.1/externals.json` records migration source fingerprints
-  and the compatibility overlays applied to fresh checkouts.
+  `../upgrades/4.36.0/externals.json` records migration source fingerprints
+  and the migration patches applied to fresh checkouts.
   Existing editable dependency checkouts can differ from those revisions and
   must be checked when reproducing a build.
 

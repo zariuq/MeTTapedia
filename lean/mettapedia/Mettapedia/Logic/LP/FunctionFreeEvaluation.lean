@@ -85,7 +85,7 @@ theorem leastHerbrandModel_le_T_P_LP_iter_sup (kb : KnowledgeBase σ) :
     leastHerbrandModel kb ⊆ ⋃ n, T_P_LP_iter kb n := by
   apply leastHerbrandModel_least
   intro a ha
-  simp only [T_P_LP, Set.mem_union, Set.mem_setOf_eq] at ha
+  simp only [T_P_LP, Set.mem_union, Set.mem_ofPred_eq] at ha
   rcases ha with ha | ⟨c, g, hc, hhead, hbody⟩
   · exact Set.mem_iUnion.mpr ⟨0, ha⟩
   · have hbody' : ∀ b ∈ c.body, ∃ n, g.groundAtom b ∈ T_P_LP_iter kb n :=

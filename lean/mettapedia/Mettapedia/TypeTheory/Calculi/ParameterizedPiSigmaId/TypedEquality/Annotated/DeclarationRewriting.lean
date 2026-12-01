@@ -733,7 +733,7 @@ theorem find_ctorBranches {tree : Nat → DeclName → List (Field Head) → Cas
       cases i with
       | zero =>
           obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Option.some.inj entry)
-          rw [if_pos rfl]
+          rw [ite_eq_left rfl]
           rfl
       | succ i =>
           rw [List.getElem?_cons_succ] at entry
@@ -741,7 +741,7 @@ theorem find_ctorBranches {tree : Nat → DeclName → List (Field Head) → Cas
           have notHead : k ≠ k' := by
             rintro rfl
             exact distinct.1 (List.mem_map.mpr ⟨(k, fields), List.mem_of_getElem? entry, rfl⟩)
-          rw [if_neg notHead, find_ctorBranches distinct.2 entry,
+          rw [ite_eq_right notHead, find_ctorBranches distinct.2 entry,
             show start + 1 + i = start + (i + 1) by omega]
 
 /-- The branches are scoped when the tree of each constructor is. -/

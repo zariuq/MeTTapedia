@@ -69,7 +69,7 @@ theorem scanQuoted_raw (fuel : Nat) (start position : Position) (character : Cha
     (notQuote : character ≠ '\'') (notBackslash : character ≠ '\\') :
     scanQuoted (fuel + 1) '\'' start (character :: tail) position reversed =
       scanQuoted fuel '\'' start tail (position.advance character) (character :: reversed) := by
-  simp only [scanQuoted, notQuote, notBackslash, if_false]
+  simp only [scanQuoted, notQuote, notBackslash, ite_false]
 
 /-- **Quoted atoms read back.** Scanning the canonical spelling of a name and
 its closing quote, followed by anything but another quote, gives the name. -/
@@ -119,7 +119,7 @@ theorem scanAux_layout (fuel : Nat) (character : Char) (rest : List Char) (posit
     (stops : ∀ next, rest.head? = some next → ReaderLexer.isLayout next = false) :
     scanAux (fuel + 1) (character :: rest) position = scanAux fuel rest (position.advance character) := by
   conv_lhs => unfold scanAux
-  simp only [white, if_true, takeWhile_stops _ rest stops]
+  simp only [white, ite_true, takeWhile_stops _ rest stops]
   rfl
 
 /-- One punctuation character is one token. -/
@@ -150,7 +150,7 @@ theorem takeWhile_prefix (predicate : Char → Bool) :
       takeWhile predicate (more ++ rest) = (more, rest)
   | [], rest, _, stops => takeWhile_stops predicate rest stops
   | character :: more, rest, all, stops => by
-    simp only [List.cons_append, takeWhile, all character List.mem_cons_self, if_true,
+    simp only [List.cons_append, takeWhile, all character List.mem_cons_self, ite_true,
       takeWhile_prefix predicate more rest (fun other member => all other (List.mem_cons_of_mem _ member)) stops]
 
 theorem isAlpha_not_digit {character : Char} (alpha : character.isAlpha = true) : character.isDigit = false := by
@@ -208,12 +208,12 @@ theorem scanAux_identifier (fuel : Nat) (first : Char) (more rest : List Char) (
   next _ fuelArm characterArm listArm fuelEq listEq =>
   obtain rfl : fuel = fuelArm := Nat.succ.inj fuelEq
   obtain ⟨rfl, rfl⟩ := List.cons.inj listEq
-  simp only [notWhite, Bool.false_eq_true, if_false, notPercent]
+  simp only [notWhite, Bool.false_eq_true, ite_false, notPercent]
   split
   all_goals first
     | (simp at alpha)
     | skip
-  simp only [notDigit, Bool.false_eq_true, if_false, alpha, Bool.true_or, if_true, List.append_eq,
+  simp only [notDigit, Bool.false_eq_true, ite_false, alpha, Bool.true_or, ite_true, List.append_eq,
     takeWhile_prefix isIdentifierContinue more rest continues stops, isAlpha_upperScalar alpha, Bool.or_false]
 
 theorem graphic_cases {character : Char} (graphic : isGraphic character = true) :
@@ -253,14 +253,14 @@ theorem scanAux_graphic (fuel : Nat) (first : Char) (more rest : List Char) (pos
   next _ fuelArm characterArm listArm fuelEq listEq =>
   obtain rfl : fuel = fuelArm := Nat.succ.inj fuelEq
   obtain ⟨rfl, rfl⟩ := List.cons.inj listEq
-  simp only [notWhite, Bool.false_eq_true, if_false, notPercent]
+  simp only [notWhite, Bool.false_eq_true, ite_false, notPercent]
   split
   all_goals first
     | (exact absurd graphic (by decide))
     | (exact absurd rfl notDot)
     | (exfalso; apply notComment rfl; simp_all)
     | skip
-  simp only [notDigit, Bool.false_eq_true, if_false, notName, notUnicodeName, Bool.or_false, graphic, if_true,
+  simp only [notDigit, Bool.false_eq_true, ite_false, notName, notUnicodeName, Bool.or_false, graphic, ite_true,
     List.append_eq, takeWhile_prefix isGraphic more rest continues stops]
 
 /-- What may follow a decimal integer without extending it. -/
@@ -324,12 +324,12 @@ theorem scanAux_number (fuel : Nat) (first : Char) (more rest : List Char) (posi
   next _ fuelArm characterArm listArm fuelEq listEq =>
   obtain rfl : fuel = fuelArm := Nat.succ.inj fuelEq
   obtain ⟨rfl, rfl⟩ := List.cons.inj listEq
-  simp only [notWhite, Bool.false_eq_true, if_false, notPercent]
+  simp only [notWhite, Bool.false_eq_true, ite_false, notPercent]
   split
   all_goals first
     | (exact absurd digit (by decide))
     | skip
-  simp only [digit, if_true, List.append_eq, takeNumberTail_digits _ more rest digit digits stops]
+  simp only [digit, ite_true, List.append_eq, takeNumberTail_digits _ more rest digit digits stops]
 
 theorem quotedChars_length (character : Char) : 1 ≤ (quotedChars character).length := by
   rcases quotedChars_cases character with ⟨_, spelled⟩ | ⟨_, spelled, _, _⟩ | ⟨_, _, spelled⟩ <;>
@@ -363,7 +363,7 @@ theorem scanAux_quoted (fuel : Nat) (name rest : List Char) (position : Position
   next _ fuelArm characterArm listArm fuelEq listEq =>
   obtain rfl : fuel = fuelArm := Nat.succ.inj fuelEq
   obtain ⟨rfl, rfl⟩ := List.cons.inj listEq
-  simp only [show ReaderLexer.isLayout '\'' = false by decide, Bool.false_eq_true, if_false,
+  simp only [show ReaderLexer.isLayout '\'' = false by decide, Bool.false_eq_true, ite_false,
     show ('\'' : Char) ≠ '%' by decide, List.append_eq]
   rw [scanQuoted_printed _ name rest _ [] _ bound stops]
   simp [Position.advanceMany]

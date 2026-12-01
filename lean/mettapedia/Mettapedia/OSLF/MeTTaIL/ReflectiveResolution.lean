@@ -73,7 +73,7 @@ theorem quotesLiteral_substituteResolved
             exact ⟨.inl notQuote, payloadLiteral⟩
           by_cases quoted : constructor = declaration.quoteConstructor
           · subst quoted
-            simp only [substituteResolved, if_true]
+            simp only [substituteResolved, ite_true]
             exact quotesLiteral_of_resolved resolved
           · by_cases dropped : constructor = declaration.dropConstructor
             · subst dropped
@@ -202,9 +202,9 @@ theorem related_parallelLeaves (pattern : Pattern) :
       | nil =>
           by_cases unit : constructor = declaration.parallelUnitConstructor
           · subst unit
-            simp only [parallelLeaves, if_true]
+            simp only [parallelLeaves, ite_true]
             exact congruence.equivalence.trans (single _) (congruence.parallel_unit [])
-          · simp only [parallelLeaves, unit, if_false]
+          · simp only [parallelLeaves, unit, ite_false]
             exact single _
       | cons first rest => exact single _
   | hcollection kind elements rest related =>
@@ -213,9 +213,9 @@ theorem related_parallelLeaves (pattern : Pattern) :
       | none =>
           by_cases parallelKind : kind = declaration.parallelCollection
           · subst parallelKind
-            simp only [parallelLeaves, if_true]
+            simp only [parallelLeaves, ite_true]
             simpa using related_leaves_append congruence elements [] related
-          · simp only [parallelLeaves, parallelKind, if_false]
+          · simp only [parallelLeaves, parallelKind, ite_false]
             exact single _
 
 private theorem related_finish (constructor : String) (arguments : List Pattern) :
@@ -230,10 +230,10 @@ private theorem related_finish (constructor : String) (arguments : List Pattern)
       · subst quoted
         cases exposed : exposedDrop? declaration payload with
         | none =>
-            simp only [finishResolveApply, if_true, exposed]
+            simp only [finishResolveApply, ite_true, exposed]
             exact refl _
         | some name =>
-            simp only [finishResolveApply, if_true, exposed]
+            simp only [finishResolveApply, ite_true, exposed]
             have leaves := (exposedDrop?_eq_some_iff (declaration := declaration)).mp exposed
             have toDrop : congruence.rel payload (.apply declaration.dropConstructor [name]) := by
               have related := congruence.related_parallelLeaves payload
@@ -241,7 +241,7 @@ private theorem related_finish (constructor : String) (arguments : List Pattern)
               exact congruence.equivalence.trans related (congruence.parallel_single _)
             exact congruence.equivalence.trans
               (congruence.apply_congr _ (.cons toDrop .nil)) (congruence.quote_drop name)
-      · simp only [finishResolveApply, quoted, if_false]
+      · simp only [finishResolveApply, quoted, ite_false]
         exact refl _
 
 /-- **Every pattern is related to its resolution.** -/

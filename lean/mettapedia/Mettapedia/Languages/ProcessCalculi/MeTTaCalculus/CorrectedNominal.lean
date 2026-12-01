@@ -141,7 +141,7 @@ theorem closeIn_psubst_closed (s : PSubst) (t : Pattern) (calcT : calcTerm t = t
       simp only [psubst, psubstList_eq_map]
       by_cases guard : c = "MFor"
       · subst guard
-        simp only [if_true]
+        simp only [ite_true]
         by_cases short : args.length < 3
         · rcases closeFor_cases env (args.map (psubst s)) with ⟨_, eq⟩ | ⟨_, _, _, _, same, _⟩
           · rcases closeFor_cases env args with ⟨_, eq'⟩ | ⟨_, _, _, _, rfl, _⟩
@@ -150,7 +150,7 @@ theorem closeIn_psubst_closed (s : PSubst) (t : Pattern) (calcT : calcTerm t = t
               apply List.map_congr_left
               intro q member
               exact ih q member (calcT q member) env (captureArg q member fun w bound => by
-                rw [binders_apply, if_pos rfl, bindersFor_short _ short]
+                rw [binders_apply, ite_eq_left rfl, bindersFor_short _ short]
                 exact List.mem_flatMap.mpr ⟨q, member, bound⟩)
             · exact absurd short (by simp)
           · have := congrArg List.length same; simp at this; omega
@@ -160,7 +160,7 @@ theorem closeIn_psubst_closed (s : PSubst) (t : Pattern) (calcT : calcTerm t = t
           | t :: x :: k :: rest, _ =>
               have bindersIs : binders (.apply "MFor" (t :: x :: k :: rest)) =
                   pvars t ++ binders x ++ binders k ++ rest.flatMap binders := by
-                rw [binders_apply, if_pos rfl, bindersFor_cons3]
+                rw [binders_apply, ite_eq_left rfl, bindersFor_cons3]
               have tFixed : psubst s t = t := psubst_of_none s t fun v occurs => by
                 cases sv : s v with
                 | none => rfl
@@ -202,12 +202,12 @@ theorem closeIn_psubst_closed (s : PSubst) (t : Pattern) (calcT : calcTerm t = t
                   (captureArg q (by simp [member]) fun w bound => by
                     rw [bindersIs]
                     exact List.mem_append_right _ (List.mem_flatMap.mpr ⟨q, member, bound⟩))
-      · simp only [guard, if_false, List.map_map]
+      · simp only [guard, ite_false, List.map_map]
         congr 1
         apply List.map_congr_left
         intro q member
         exact ih q member (calcT q member) env (captureArg q member fun w bound => by
-          rw [binders_apply, if_neg guard]
+          rw [binders_apply, ite_eq_right guard]
           exact List.mem_flatMap.mpr ⟨q, member, bound⟩)
   | lambda nm body ih => simp [calcTerm] at calcT
   | multiLambda n nms body ih => simp [calcTerm] at calcT
@@ -288,7 +288,7 @@ theorem codesBound_of_psubst (s : PSubst) (g : Pattern) :
       intro depth h
       simp only [psubst, psubstList_eq_map, codesBound] at h ⊢
       by_cases guard : c = "MFor"
-      · simp only [guard, if_true] at h ⊢
+      · simp only [guard, ite_true] at h ⊢
         match args, h with
         | [], _ => rfl
         | [p], h =>
@@ -304,7 +304,7 @@ theorem codesBound_of_psubst (s : PSubst) (g : Pattern) :
               ih k (by simp) (depth + 1) h.1.2⟩, ?_⟩
             intro q member
             exact ih q (by simp [member]) depth (h.2 _ ⟨q, member, rfl⟩)
-      · simp only [guard, if_false, codesBoundList_iff, List.mem_map] at h ⊢
+      · simp only [guard, ite_false, codesBoundList_iff, List.mem_map] at h ⊢
         intro q member
         exact ih q member depth (h _ ⟨q, member, rfl⟩)
   | lambda nm body ih => intro depth h; exact ih depth (by simpa [psubst, codesBound] using h)

@@ -478,7 +478,7 @@ theorem rhoCanonicalOccurrenceAvailable_flatMapOccurrenceSource
   | cons head tail inductionHypothesis =>
       rw [CostStaticFVarListOccurrence.flatMapOccurrenceSource]
       by_cases inHead : occurrence.position.val < (expand head).length
-      · rw [dif_pos inHead]
+      · rw [dite_eq_left inHead]
         have elementEquality :
             (expand head).get ⟨occurrence.position.val, inHead⟩ =
               ((head :: tail).flatMap expand).get occurrence.position := by
@@ -486,7 +486,7 @@ theorem rhoCanonicalOccurrenceAvailable_flatMapOccurrenceSource
           exact List.getElem_append_left inHead
         exact rhoCanonicalOccurrenceAvailable_castOccurrence
           elementEquality occurrence.occurrence ambient
-      · rw [dif_neg inHead]
+      · rw [dite_eq_right inHead]
         let tailPosition : Fin (tail.flatMap expand).length :=
           ⟨occurrence.position.val - (expand head).length, by
             have bound : occurrence.position.val <
@@ -554,7 +554,7 @@ theorem rhoCanonicalOccurrenceAvailable_parallelSpliceOccurrenceSource
                     (.collection collectionType elements none) =
                   [.collection collectionType elements none] := by
               simp [parallelSplice, parallel]
-            simpa only [parallelSpliceOccurrenceSource, dif_neg parallel] using
+            simpa only [parallelSpliceOccurrenceSource, dite_eq_right parallel] using
               (rhoCanonicalOccurrenceAvailable_singletonListOccurrenceRoot
                 (occurrence.castPatterns spliceEquality) ambient).trans
               (rhoCanonicalOccurrenceAvailable_castPatterns spliceEquality
@@ -1148,7 +1148,7 @@ mutual
             by_cases parallel :
                 collectionType = rhoReflectivePresentation.parallelCollection
             · subst collectionType
-              rw [canonicalizeByDepthsOccurrenceSource, dif_pos rfl]
+              rw [canonicalizeByDepthsOccurrenceSource, dite_eq_left rfl]
               let phaseEquality :
                   canonicalizeByDepths key rhoReflectivePresentation
                       availableDepth scopeDepth
@@ -1191,7 +1191,7 @@ mutual
                   (rhoCanonicalOccurrenceAvailable_castRoot phaseEquality
                     occurrence ambient))
               · exact Or.inr nestedName
-            · rw [canonicalizeByDepthsOccurrenceSource, dif_neg parallel]
+            · rw [canonicalizeByDepthsOccurrenceSource, dite_eq_right parallel]
               let phaseEquality :
                   canonicalizeByDepths key rhoReflectivePresentation
                       availableDepth scopeDepth

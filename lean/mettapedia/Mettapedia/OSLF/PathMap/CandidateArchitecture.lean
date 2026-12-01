@@ -264,7 +264,7 @@ theorem decCount_support_of_high (cs : CountedSpace) (a : Atom)
     (cs.decCount a hmem).supp = cs.supp := by
   simp only [CountedSpace.decCount]
   have : cs.count a ≠ 1 := by omega
-  rw [if_neg this]
+  rw [ite_eq_right this]
 
 /-- **Zero-Crossing Remove (last copy):**
     Removing the last copy (count = 1) removes from support. -/

@@ -52,13 +52,13 @@ theorem execute_exact (price horizon spent : Nat) (within : spent ≤ price) :
   | succ horizon ih =>
       by_cases before : spent < price
       · have nextWithin : spent + 1 ≤ price := by omega
-        simp only [execute, choose, if_pos before]
+        simp only [execute, choose, ite_eq_left before]
         rw [ih (spent + 1) nextWithin]
         by_cases completes : horizon + (spent + 1) ≤ price
-        · simp only [if_pos completes]
-          rw [if_pos (by omega : horizon + 1 + spent ≤ price)]
-        · simp only [if_neg completes]
-          rw [if_neg (by omega : ¬ horizon + 1 + spent ≤ price)]
+        · simp only [ite_eq_left completes]
+          rw [ite_eq_left (by omega : horizon + 1 + spent ≤ price)]
+        · simp only [ite_eq_right completes]
+          rw [ite_eq_right (by omega : ¬ horizon + 1 + spent ≤ price)]
           congr 1
           omega
       · have atPrice : spent = price := by omega
@@ -73,7 +73,7 @@ theorem competitive (price horizon : Nat) :
     (execute price horizon 0).total ≤ 2 * offline price horizon := by
   rw [execute_exact price horizon 0 (Nat.zero_le _)]
   by_cases completes : horizon ≤ price
-  · simp only [Nat.add_zero, if_pos completes, Receipt.total, Nat.add_zero,
+  · simp only [Nat.add_zero, ite_eq_left completes, Receipt.total, Nat.add_zero,
       offline, Nat.min_eq_left completes]
     omega
   · have cheaper : price ≤ horizon := by omega

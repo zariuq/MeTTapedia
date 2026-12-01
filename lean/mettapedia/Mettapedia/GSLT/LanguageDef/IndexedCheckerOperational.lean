@@ -318,7 +318,7 @@ abbrev AcceptedTotal := (acceptedFunctor diagram).Elements
 /-- Forget accepted evidence and retain the authority that checked it. -/
 def acceptedProjection :
     CategoryTheory.Functor (AcceptedTotal diagram) Index :=
-  CategoryTheory.CategoryOfElements.π (acceptedFunctor diagram)
+  Functor.Elements.π (acceptedFunctor diagram)
 
 /-- Embed accepted evidence as an object of the total evidence category. -/
 def acceptedObject (kind : Index)

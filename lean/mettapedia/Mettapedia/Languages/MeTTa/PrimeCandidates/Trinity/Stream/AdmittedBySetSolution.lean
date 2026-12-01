@@ -166,9 +166,9 @@ theorem sconsAt_mem {a s k : ZFSet.{u}} (ha : a ∈ ZFSet.omega) (hs : s ∈ str
     sconsAt a s k ∈ ZFSet.omega := by
   unfold sconsAt
   by_cases first : natOf k = 0
-  · rw [if_pos first]
+  · rw [ite_eq_left first]
     exact ha
-  · rw [if_neg first]
+  · rw [ite_eq_right first]
     exact traceApp_mem_fibre hs (numeral_mem_omega _)
 
 theorem sconsStream_mem {a s : ZFSet.{u}} (ha : a ∈ ZFSet.omega) (hs : s ∈ streams) :
@@ -213,8 +213,8 @@ theorem fromStream_unfold_at {n k : ZFSet.{u}} (hn : n ∈ ZFSet.omega) (hk : k 
   rw [fromStream_apply hk, sconsStream_apply hk]
   unfold sconsAt
   by_cases first : natOf k = 0
-  · rw [if_pos first, first, Nat.add_zero, numeral_natOf hn]
-  · rw [if_neg first, fromStream_apply (numeral_mem_omega _), natOf_insert hn, natOf_numeral]
+  · rw [ite_eq_left first, first, Nat.add_zero, numeral_natOf hn]
+  · rw [ite_eq_right first, fromStream_apply (numeral_mem_omega _), natOf_insert hn, natOf_numeral]
     congr 1
     omega
 
@@ -272,7 +272,7 @@ theorem sconsFirst_valid {consts : DeclName → ZFSet.{u}}
   rw [atScons, zero_value h agrees, sconsValue_apply ha hs,
     sconsStream_apply (numeral_mem_omega 0)]
   unfold sconsAt
-  rw [if_pos (natOf_numeral 0)]
+  rw [ite_eq_left (natOf_numeral 0)]
 
 /-- The second equation of `scons` between sets: a later position holds what the stream holds
 one position earlier. -/
@@ -301,7 +301,7 @@ theorem sconsLater_valid {consts : DeclName → ZFSet.{u}}
   rw [atScons, suc_value h agrees hk, sconsValue_apply ha hs,
     sconsStream_apply (insert_mem_omega hk)]
   unfold sconsAt
-  rw [if_neg (by rw [natOf_insert hk]; exact Nat.succ_ne_zero _), natOf_insert hk,
+  rw [ite_eq_right (by rw [natOf_insert hk]; exact Nat.succ_ne_zero _), natOf_insert hk,
     Nat.add_sub_cancel, numeral_natOf hk]
 
 /-- **The set value of `scons` satisfies its two equations** at every typed instance. -/

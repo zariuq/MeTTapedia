@@ -2131,8 +2131,8 @@ theorem prepareScoped?_write {globals : List String} {image next : ImageOf Conte
     intro row member
     obtain ⟨old, present, rfl⟩ := List.mem_map.mp member
     by_cases selected : old.reference = target
-    · simpa only [RowOf.afterWrite, if_pos selected, operandScope_write written] using payloadScope
-    · simp only [RowOf.afterWrite, if_neg selected]
+    · simpa only [RowOf.afterWrite, ite_eq_left selected, operandScope_write written] using payloadScope
+    · simp only [RowOf.afterWrite, ite_eq_right selected]
       cases stored : old.observed.value with
       | none => rfl
       | some operand =>
@@ -2165,7 +2165,7 @@ theorem prepareOwned?_write {allocator : Allocator} {image next : ImageOf Contex
   rw [inventory_write written]
   split at prepared
   · rename_i live
-    rw [if_pos live]
+    rw [ite_eq_left live]
     exact prepare?_write written qualifiedPayload ordinary
   · contradiction
 

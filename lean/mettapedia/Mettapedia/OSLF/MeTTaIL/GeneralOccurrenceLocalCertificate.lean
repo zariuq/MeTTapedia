@@ -163,7 +163,7 @@ theorem completed_checkCertificate {request : Request} (admitted : Admitted requ
   have root := tracked_when_settled (reachable_root_tracked admitted reached) idle
   have rules := completed_representedJobsChecked reached completed
   have equations : universeJobsChecked request state = true := by
-    simp only [universeJobsChecked, empty, List.isEmpty_nil, if_true]
+    simp only [universeJobsChecked, empty, List.isEmpty_nil, ite_true]
   have adjacent : adjacencyChecked request state = true := by
     simp only [adjacencyChecked, edges_empty empty state, List.all_nil]
   simp only [checkCertificate, completed, decide_eq_true root, equations, rules,

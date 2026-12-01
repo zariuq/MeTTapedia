@@ -251,7 +251,7 @@ theorem padA_equivalent : ∀ (fuel : Nat) {bound : List TypeExpr} {process : Pa
                         ⟨_, rfl, _⟩ | ⟨_, rfl, _⟩ <;> rfl
                     show ProcEquiv ambientCoreCalc ambientBlock free bound (.apply "AAmb" [name, content])
                       (padApply "AAmb" (padAList [name, content]))
-                    simp only [padAList, padApply, if_true, nameSame]
+                    simp only [padAList, padApply, ite_true, nameSame]
                     exact amb_fill nameTyped (.trans _ _ _ padded (asBag_equivalent paddedTyped))
           rotate_left 3
           · -- a prefix by a capability term: its message as it is, its continuation padded
@@ -267,7 +267,7 @@ theorem padA_equivalent : ∀ (fuel : Nat) {bound : List TypeExpr} {process : Pa
                     have capabilitySame : padA capability = capability :=
                       padA_message (cap_isMessage capabilityTyped (objects _ List.mem_cons_self))
                     simp only [padA, padAList, padApply, capabilitySame, show ¬ ("ACap" = "AAmb") by decide,
-                      if_false]
+                      ite_false]
                     exact acap_fill capabilityTyped padded
           all_goals try (
             cases argumentsTyped with
@@ -318,7 +318,7 @@ theorem padA_equivalent : ∀ (fuel : Nat) {bound : List TypeExpr} {process : Pa
                         ⟨_, rfl, _⟩ | ⟨_, rfl, _⟩ <;> rfl
                     simp only [padA, padAList, padApply, nameSame]
                     simp only [show ¬ ("AIn" = "AAmb") by decide, show ¬ ("AOut" = "AAmb") by decide,
-                      show ¬ ("AOpen" = "AAmb") by decide, if_false]
+                      show ¬ ("AOpen" = "AAmb") by decide, ite_false]
                     exact prefix_fill (by simp) nameTyped padded
 
 /-- **The padded form of a process is a process.** -/

@@ -51,7 +51,7 @@ theorem predicate_iff_representation_abstraction {A : Type w}
   classical
   by_cases member : predicate value
   · simp [abstraction, representation, member]
-  · simp only [abstraction, dif_neg member, representation]
+  · simp only [abstraction, dite_eq_right member, representation]
     constructor
     · exact fun impossible => False.elim (member impossible)
     · intro equal

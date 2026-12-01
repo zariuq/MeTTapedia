@@ -169,7 +169,7 @@ theorem store_cells (p : Ptr) (cs : List (Option V)) {k : ℕ} (inside : k < cs.
     rw [cells_append, prefixLength, cells_cons, Ptr.add_add]
   have result : Cells (L := L) p (cs.set k (some v)) = (Cells p (cs.take k) ∗
       (Cells (p + k) [some v] ∗ Cells (p + (k + 1)) (cs.drop (k + 1)))) := by
-    rw [List.set_eq_take_append_cons_drop, if_pos inside, cells_append, prefixLength,
+    rw [List.set_eq_take_append_cons_drop, ite_eq_left inside, cells_append, prefixLength,
       cells_cons, Ptr.add_add]
   rw [shape, result]
   apply frame_left
@@ -400,7 +400,7 @@ theorem nextCapacity_preserves (required cap : UInt32) :
   by_cases zero : cap.toNat = 0
   · rw [zero]
     exact Nat.zero_le _
-  · simp only [zero, if_false] at grown ⊢
+  · simp only [zero, ite_false] at grown ⊢
     exact grown
 
 theorem nextCapacity_bounded (required cap : UInt32) :
@@ -475,17 +475,17 @@ theorem reserve_spec (pointerBytes sizeMaximum : ℕ) (items capacity : Ptr) (re
   intro same
   subst same
   by_cases fits : required ≤ c
-  · rw [if_pos fits]
+  · rw [ite_eq_left fits]
     refine triple_pre _ ?_ (triple_ret _ true _)
     intro σ holds
     exact Or.inl ⟨rfl, fits, holds⟩
-  rw [if_neg fits]
+  rw [ite_eq_right fits]
   by_cases tooLarge : sizeMaximum < nextCapacity required c * pointerBytes
-  · rw [if_pos tooLarge]
+  · rw [ite_eq_left tooLarge]
     refine triple_pre _ ?_ (triple_ret _ false _)
     intro σ holds
     exact Or.inr (Or.inr ⟨rfl, holds⟩)
-  rw [if_neg tooLarge]
+  rw [ite_eq_right tooLarge]
   refine triple_bind _ (loadPtr_rule (q := a) fun σ holds => read_of_pointsTo holds)
     fun old => ?_
   apply triple_pure

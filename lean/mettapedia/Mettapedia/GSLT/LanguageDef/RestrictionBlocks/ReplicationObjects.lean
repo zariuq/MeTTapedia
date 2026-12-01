@@ -143,14 +143,14 @@ theorem LawShape.closeTailed {source target : Pattern} (shape : LawShape block s
   | par first second rest swapped =>
       cases swapped <;>
         simp only [closeTails_replicate, closeTails_collection, List.map_cons, List.map_nil, Bool.false_eq_true,
-          if_false, if_true] <;>
+          ite_false, ite_true] <;>
         first
           | exact .par (closeTails first) (closeTails second) none false
           | exact .par (closeTails first) (closeTails second) none true
   | parReverse first second rest swapped =>
       cases swapped <;>
         simp only [closeTails_replicate, closeTails_collection, List.map_cons, List.map_nil, Bool.false_eq_true,
-          if_false, if_true] <;>
+          ite_false, ite_true] <;>
         first
           | exact .parReverse (closeTails first) (closeTails second) none false
           | exact .parReverse (closeTails first) (closeTails second) none true

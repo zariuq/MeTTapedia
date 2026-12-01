@@ -306,10 +306,10 @@ theorem initial_exact (basis : AuthoredAxiomUnion.Basis) (word : List (Option Al
   by_cases same : key = inputKey basis
   · subst key
     have original : inputKey basis = (target basis).k₀ := rfl
-    simp only [dif_pos original]
+    simp only [dite_eq_left original]
     rfl
   · have original : key ≠ (target basis).k₀ := same
-    simp only [dif_neg same,dif_neg original]
+    simp only [dite_eq_right same,dite_eq_right original]
 
 
 /-- Cache a finite dependent register function without changing any value. -/

@@ -223,14 +223,14 @@ theorem accepted_input_preserves_effects (contract : Contract W Input Output)
     (body : Body W Input Output Fault Effect) (world : W) (args : Input)
     (admitted : contract.input world args = true) :
     (call contract body world args).effects = (body world args).effects := by
-  simp only [call, admitted, if_true]
+  simp only [call, admitted, ite_true]
   exact Trace.effects_filter _ _
 
 theorem accepted_input_preserves_faults (contract : Contract W Input Output)
     (body : Body W Input Output Fault Effect) (world : W) (args : Input)
     (admitted : contract.input world args = true) :
     (call contract body world args).terminalFault = (body world args).terminalFault := by
-  simp only [call, admitted, if_true]
+  simp only [call, admitted, ite_true]
   exact Trace.fault_filter _ _
 
 /-- Absence of a declaration emits the original body itself. This is a code
@@ -322,7 +322,7 @@ theorem predicate_special_case (contract : Boundary.Contract W Input Output)
     simp only [checkedResult, Contract.ofPredicate]
     split <;> rfl
   by_cases h : contract.input world args = true
-  · simp only [call, Contract.ofPredicate, h, if_true, Boundary.call]
+  · simp only [call, Contract.ofPredicate, h, ite_true, Boundary.call]
     change (body world args).filterMap (checkedResult (.ofPredicate contract) args) = _
     rw [same, Trace.filterMap_pure_check]
   · simp [call, Contract.ofPredicate, h, Boundary.call]

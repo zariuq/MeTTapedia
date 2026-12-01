@@ -214,7 +214,7 @@ theorem fresh_pattern_model
     intro name member
     have absent : name ∉ TypeSubst.typeVars pattern :=
       fun present => avoids present ((mem_visibleNames_iff live query incoming name).mp member)
-    simp only [combined,if_neg absent]
+    simp only [combined,ite_eq_right absent]
   refine ⟨combined,
     (Spec.Bindings.ScopeObservation.specTypeBindingSatisfied_congr_of_bindingVars
       (fun name member => agrees name ((mem_visibleNames_iff live query incoming name).mpr
@@ -224,7 +224,7 @@ theorem fresh_pattern_model
     applyTypeValuation combined pattern = applyTypeValuation transported pattern :=
       (applyTypeValuation_eq_iff_on_typeVars combined transported pattern).mpr (by
         intro name member
-        simp only [combined,if_pos member])
+        simp only [combined,ite_eq_left member])
     _ = applyTypeValuation (transported ∘ rename) rawPattern := by
       rw [shape,ApplicationEquivariance.applyTypeValuation_renameTypeVars]
     _ = applyTypeValuation rule rawPattern := by

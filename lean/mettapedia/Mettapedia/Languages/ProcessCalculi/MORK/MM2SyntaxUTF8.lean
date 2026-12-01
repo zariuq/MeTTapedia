@@ -26,7 +26,7 @@ def decodeUtf8Scalars? (bytes : ByteArray) : Option (List Nat) :=
 private theorem fromUTF8?_toUTF8 (value : String) :
     String.fromUTF8? value.toUTF8 = some value := by
   rw [String.toUTF8_eq_toByteArray]
-  simp only [String.fromUTF8?, dif_pos value.isValidUTF8]
+  simp only [String.fromUTF8?, dite_eq_left value.isValidUTF8]
   cases value
   rfl
 

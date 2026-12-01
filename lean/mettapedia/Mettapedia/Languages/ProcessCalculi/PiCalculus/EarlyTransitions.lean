@@ -123,7 +123,7 @@ theorem received_substitute {binder binder' : Name} {body body' : Process} {old 
       applySubst [(old, .fvar new)] (closeFVar 0 binder (piToPattern body)))
     (notPayload : payload ≠ old) :
     Congruent (body'.substitute binder' payload) ((body.substitute binder payload).substitute old new) := by
-  simpa [if_neg notPayload] using received_renamed (payload := payload) images
+  simpa [ite_eq_right notPayload] using received_renamed (payload := payload) images
 
 /-- **Receiving commutes with renaming**, the payload renamed too. -/
 theorem receive_renamed {x : Name} {receiver : Process} (receives : ReceivesOn x receiver) (old new payload : Name) :
@@ -151,7 +151,7 @@ theorem receive_renamed {x : Name} {receiver : Process} (receives : ReceivesOn x
 theorem receive_substitute {x : Name} {receiver : Process} (receives : ReceivesOn x receiver) {old new payload : Name}
     (notPayload : payload ≠ old) :
     Congruent (receive (receiver.substitute old new) payload) ((receive receiver payload).substitute old new) := by
-  simpa [if_neg notPayload] using receive_renamed receives old new payload
+  simpa [ite_eq_right notPayload] using receive_renamed receives old new payload
 
 theorem freeNames_receive {x : Name} {receiver : Process} (receives : ReceivesOn x receiver) (payload : Name) :
     (receive receiver payload).freeNames ⊆ insert payload receiver.freeNames := by
@@ -270,8 +270,8 @@ theorem output_shape {source target : Process} {label : Label} (step : Transitio
     refine ⟨fresh :: names, rest.substitute name fresh, nodup', away', notX', notZ', ?_,
       (Congruent.nu name after).trans (rename_under nameOut freshOut (not_mem_freeNames_nuList_par_right freshFree))⟩
     refine (Congruent.nu name before).trans ((rename_under nameOut freshOut freshFree).trans ?_)
-    simp only [Process.substitute_par, Process.substitute_output, if_neg (Ne.symm notInvolved.1),
-      if_neg (Ne.symm notInvolved.2)]
+    simp only [Process.substitute_par, Process.substitute_output, ite_eq_right (Ne.symm notInvolved.1),
+      ite_eq_right (Ne.symm notInvolved.2)]
     exact Congruent.refl _
   | _ => intro _ _ same; cases same
 
@@ -367,8 +367,8 @@ theorem boundOutput_shape {source target : Process} {label : Label} (step : Tran
       (Congruent.nu name after).trans (rename_under nameOut freshOut (not_mem_freeNames_nuList_par_right freshFree))⟩
     refine (Congruent.nu name before).trans ((Congruent.trans ⟨.nu_swap name z _⟩ (Congruent.nu z ?_)))
     refine (rename_under nameOut freshOut freshFree).trans ?_
-    simp only [Process.substitute_par, Process.substitute_output, if_neg (Ne.symm notInvolved.1),
-      if_neg (Ne.symm notInvolved.2)]
+    simp only [Process.substitute_par, Process.substitute_output, ite_eq_right (Ne.symm notInvolved.1),
+      ite_eq_right (Ne.symm notInvolved.2)]
     exact Congruent.refl _
   | @«open» body body' x z premise different _ =>
     intro _ _ same avoid

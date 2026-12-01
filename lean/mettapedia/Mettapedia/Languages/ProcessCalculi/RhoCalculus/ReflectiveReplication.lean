@@ -253,7 +253,7 @@ theorem substName_eq (k : Nat) (replacement name : Pattern) :
 /-- The substituted channel is congruent to the channel. -/
 theorem substName_channel_sc {x : Pattern} (inert : ChannelInert x) (replacement : Pattern) :
     semanticSubstName 0 replacement x ≡ x := by
-  rw [substName_eq, if_neg inert]
+  rw [substName_eq, ite_eq_right inert]
   exact normalizeName_sc x
 
 /-- **One communication of the duplicator.**  Receiving the code `q` on `x`,

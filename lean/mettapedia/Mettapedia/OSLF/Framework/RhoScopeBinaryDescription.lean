@@ -116,7 +116,7 @@ theorem parse_stream {Atom : Type u} (atoms : AtomCode Atom)
     | succ fuel =>
       have enoughRest : rest.length ≤ fuel := by simp only [List.length_cons] at enough; omega
       simp only [stream, List.flatMap_cons, parse, cell_append_not_empty,
-        Bool.false_eq_true, if_false, readCell_append, Option.bind_some]
+        Bool.false_eq_true, ite_false, readCell_append, Option.bind_some]
       change (parse atoms fuel (stream atoms rest)).map (fun parsed => instruction :: parsed) = _
       rw [ih fuel enoughRest]
       rfl

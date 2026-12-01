@@ -362,7 +362,7 @@ theorem illegal_fixture_rejected :
     have hop : opLegal orgMemoSignature (initial 8) 15 = false := by rfl
     simp [hop]
   simp only [candidateForEvent, illegalEvent, prefixForest?,
-    recognizeRawStack.eq_def, alignForests, alignForestsFrom, hillegal, if_false]
+    recognizeRawStack.eq_def, alignForests, alignForestsFrom, hillegal, ite_false]
 
 #print axioms acceptedPrefix_has_forest
 #print axioms prefixForest_wellFormed

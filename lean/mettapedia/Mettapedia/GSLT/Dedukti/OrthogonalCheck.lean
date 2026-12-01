@@ -114,7 +114,7 @@ theorem instantiate_congr_of_usesOnly {allowed : List Nat} {first second : Nat �
       by_cases below : index < depth
       · simp [instantiate, below]
       · simp only [usesOnly, below, decide_false, Bool.false_or, decide_eq_true_eq] at uses
-        simp only [instantiate, below, if_false]
+        simp only [instantiate, below, ite_false]
         rw [agree _ uses]
   | srt sort => intro depth _; rfl
   | con name => intro depth _; rfl

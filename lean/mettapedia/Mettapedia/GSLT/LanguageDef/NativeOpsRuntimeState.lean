@@ -61,12 +61,12 @@ theorem poison_correspondence {SourceExternal TargetExternal : Type}
   cases prior : source.fault with
   | none =>
       simp only [sourcePoison, prior, targetPoison, related.fault, Option.isNone_none,
-        if_true]
+        ite_true]
       exact ⟨related.memory, rfl, related.allocator, related.release, related.external,
         related.allocatorStats⟩
   | some previous =>
       simp only [sourcePoison, prior, targetPoison, related.fault, Option.isNone_some,
-        Bool.false_eq_true, if_false]
+        Bool.false_eq_true, ite_false]
       exact related
 
 theorem source_first_fault {ExternalState : Type} (state : SourceState ExternalState)
@@ -146,11 +146,11 @@ theorem observation_correspondence {SourceExternal TargetExternal : Type}
   cases prior : source.fault with
   | none =>
       simp only [sourceObserve, prior, targetObserve, related.fault, Option.isNone_none,
-        if_true]
+        ite_true]
       exact ⟨related, rfl⟩
   | some fault =>
       simp only [sourceObserve, prior, targetObserve, related.fault, Option.isNone_some,
-        Bool.false_eq_true, if_false]
+        Bool.false_eq_true, ite_false]
       exact ⟨related, rfl⟩
 
 theorem target_default_after_fault {ExternalState : Type}

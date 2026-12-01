@@ -233,7 +233,7 @@ theorem mem_keysOf_of_lookupValue : ∀ {bindings : Bindings Key Value} {key : K
       rw [lookupValue_bind] at found
       by_cases same : key = bound
       · simp [keysOf, same, Mettapedia.Machines.DemandBoundary.Context.entries]
-      · simp only [override_apply, single, same, if_false, Option.none_or] at found
+      · simp only [override_apply, single, same, ite_false, Option.none_or] at found
         have := mem_keysOf_of_lookupValue found
         simp only [keysOf, Mettapedia.Machines.DemandBoundary.Context.entries,
           List.map_cons, List.mem_cons] at this ⊢
@@ -301,8 +301,8 @@ theorem exists_bindings_of_finite {assignment : Key → Option Value} (finite : 
   · funext key
     rw [lookupValue_bindingsOf]
     by_cases member : key ∈ support assignment
-    · rw [if_pos (by simpa using member)]
-    · rw [if_neg (by simpa using member)]
+    · rw [ite_eq_left (by simpa using member)]
+    · rw [ite_eq_right (by simpa using member)]
       have unassigned : (assignment key).isSome = false := by
         simpa [support] using member
       exact (Option.not_isSome_iff_eq_none.mp (by simpa using unassigned)).symm
@@ -667,7 +667,7 @@ theorem derivedAnswers_doBinding (key : Key) (computation : Multiset α) (uses :
   by_cases zero : uses = 0
   · subst zero
     simp [derivedAnswers, lazyShared, drawKeys]
-  · rw [derivedAnswers, List.replicate_dedup zero, lazyShared, if_neg zero, Multiset.bind_singleton,
+  · rw [derivedAnswers, List.replicate_dedup zero, lazyShared, ite_eq_right zero, Multiset.bind_singleton,
       Multiset.map_map]
     simp only [drawKeys, lookupValue_doBinding_self, Multiset.map_singleton]
     rw [Multiset.bind_singleton, Multiset.map_map]
@@ -699,7 +699,7 @@ theorem derivedDraws_doBinding (key : Key) (computation : Multiset α) (uses : �
   by_cases zero : uses = 0
   · subst zero
     simp [derivedDraws]
-  · rw [derivedDraws, List.replicate_dedup zero, if_neg zero]
+  · rw [derivedDraws, List.replicate_dedup zero, ite_eq_right zero]
     simp [lookupValue_doBinding_self]
 
 theorem experimentDraws_doBinding (key : Key) (computation : Multiset α) (uses : ℕ) :

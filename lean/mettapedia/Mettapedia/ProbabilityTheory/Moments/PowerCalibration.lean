@@ -30,7 +30,7 @@ theorem powerMoment_le_rpow [IsProbabilityMeasure μ]
     powerMoment μ f p ≤ powerMoment μ f q ^ (p / q) := by
   have h := eLpNorm'_le_eLpNorm'_of_exponent_le hp hpq μ hf
   have hpow := (ENNReal.rpow_le_rpow_iff hp).2 h
-  simpa only [eLpNorm'_eq_lintegral_enorm, ← ENNReal.rpow_mul,
+  simpa only [eLpNorm'_eq_lintegral_eNorm, ← ENNReal.rpow_mul,
     one_div_mul_cancel hp.ne', ENNReal.rpow_one, one_div_mul_eq_div,
     powerMoment] using hpow
 

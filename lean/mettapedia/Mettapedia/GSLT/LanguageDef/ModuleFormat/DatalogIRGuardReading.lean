@@ -25,7 +25,7 @@ theorem comparison_row_readout (program : Program) (pools : Join.Pools) (operato
   obtain ⟨⟨rightValue,rightIndex⟩,rightAt,formed⟩ := List.mem_filterMap.mp rows
   dsimp only at formed
   by_cases accepted : Executable.compare actual leftValue rightValue = true
-  · rw [if_pos accepted] at formed
+  · rw [ite_eq_left accepted] at formed
     have same := Option.some.inj formed
     have operators := Executable.comparisonName_injective (congrArg GeneralPremise.ProviderRow.relation same)
     subst actual
@@ -35,7 +35,7 @@ theorem comparison_row_readout (program : Program) (pools : Join.Pools) (operato
     exact ⟨leftIndex,rightIndex,leftValue,rightValue,leftRef,rightRef,
       List.mk_mem_zipIdx_iff_getElem?.mp leftAt,List.mk_mem_zipIdx_iff_getElem?.mp rightAt,
       (Executable.primitive_comparison_exact _ _ _).mp accepted⟩
-  · rw [if_neg accepted] at formed
+  · rw [ite_eq_right accepted] at formed
     cases formed
 
 theorem source_guard_sound (program : Program) (pools : Join.Pools) (known : List Pattern)

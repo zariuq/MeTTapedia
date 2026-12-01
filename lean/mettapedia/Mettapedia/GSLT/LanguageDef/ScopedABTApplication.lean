@@ -42,7 +42,7 @@ theorem extend_comp (f : Fin n → Fin m) (g : Fin m → Fin p) :
   funext i
   by_cases inside : i < n
   · simp only [extend, inside, ↓reduceDIte]
-    rw [dif_pos (f ⟨i, inside⟩).isLt]
+    rw [dite_eq_left (f ⟨i, inside⟩).isLt]
   · have outside : ¬m + (i - n) < m := by omega
     simp [extend, inside, outside]
 
@@ -81,7 +81,7 @@ theorem applyRenaming_supported (f : Fin n → Fin m) (body : Term Head)
     Term.supportedAt m (applyRenaming f body) = true := by
   apply Term.renameMany_supported (source := n) _ body wellScoped
   intro i inside
-  simpa only [extend, dif_pos inside] using (f ⟨i, inside⟩).isLt
+  simpa only [extend, dite_eq_left inside] using (f ⟨i, inside⟩).isLt
 
 theorem applyRenaming_injective_iff (f : Fin n → Fin m) :
     Function.Injective (applyRenaming f : Term Head → Term Head) ↔ Function.Injective f := by

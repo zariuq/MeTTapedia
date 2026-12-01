@@ -49,12 +49,12 @@ abbrev sucStepStage : Rules Tower.Head :=
 theorem stage_declared {names : List DeclName} {name : DeclName} (mem : name ∈ names) :
     (stage (allowedIn names)).constantType name = allTypes name := by
   show (if allowedIn names name then allTypes name else none) = _
-  rw [if_pos (show allowedIn names name = true from decide_eq_true mem)]
+  rw [ite_eq_left (show allowedIn names name = true from decide_eq_true mem)]
 
 theorem stage_undeclared {names : List DeclName} {name : DeclName} (mem : name ∉ names) :
     (stage (allowedIn names)).constantType name = none := by
   show (if allowedIn names name then allTypes name else none) = _
-  rw [if_neg (show ¬ allowedIn names name = true by simpa [allowedIn] using mem)]
+  rw [ite_eq_right (show ¬ allowedIn names name = true by simpa [allowedIn] using mem)]
 
 /-! ## Formation at a universe level -/
 

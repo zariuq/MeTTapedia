@@ -162,7 +162,7 @@ theorem false_assumption_rejects : impossibleScope.2.assemble?
       (⊥ : original.doctrine.Predicate source.empty) ≠ ⊤ := by
     rw [map_bot]
     exact falsehood_is_not_truth
-  exact dif_neg rejected
+  exact dite_eq_right rejected
 
 /-- There are no missing data components here. Rejection comes from the
 retained false assumption and is preserved by the complete model lift. -/

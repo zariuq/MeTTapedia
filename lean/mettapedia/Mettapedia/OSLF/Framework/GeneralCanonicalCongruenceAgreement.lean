@@ -181,7 +181,7 @@ private theorem constructor_filter_unique (declarations : List GrammarRule) (rul
         apply beq_eq_false_iff_ne.mpr
         intro same
         exact names.1 (same.symm ▸ List.mem_map_of_mem later)
-      simp only [List.filter_cons, distinct, Bool.false_eq_true, if_false]
+      simp only [List.filter_cons, distinct, Bool.false_eq_true, ite_false]
       exact inductionHypothesis names.2 later
 
 /-- The actual admission synthesizer recovers the sort of any typed
@@ -509,7 +509,7 @@ mutual
     have holds : bindings ∈ engineBasePremises relEnv language bindings (.freshness condition) := by
       show bindings ∈ Engine.premiseStepWithEnv relEnv language bindings (.freshness condition)
       simp only [Engine.premiseStepWithEnv, resolved, canonicalSubject]
-      rw [if_pos (show Substitution.checkFreshness ⟨atom, subject⟩ = true from
+      rw [ite_eq_left (show Substitution.checkFreshness ⟨atom, subject⟩ = true from
         (GeneralPremise.syntactic_freshness_iff atom subject).mpr fresh)]
       exact List.mem_singleton_self _
     exact ⟨0, bindings, .freshness holds, compatible, unique, names, boundAvailable⟩

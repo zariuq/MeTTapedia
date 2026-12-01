@@ -36,7 +36,7 @@ omit [Fintype C] in
     (possible : 0 < pushforward q.1 view c) (x : Ω) :
     (recoveryKernel q view c).1 x =
       (if view x = c then q.1 x else 0) / pushforward q.1 view c := by
-  simp only [recoveryKernel, dif_pos possible]
+  simp only [recoveryKernel, dite_eq_left possible]
 
 omit [Fintype C] in
 @[simp] theorem recoveryKernel_of_zero (q : Prob Ω) (view : Ω → C) (c : C)
@@ -48,7 +48,7 @@ omit [Fintype C] in
 theorem recoveryKernel_off_fiber (q : Prob Ω) (view : Ω → C) {c : C}
     (possible : 0 < pushforward q.1 view c) {x : Ω} (different : view x ≠ c) :
     (recoveryKernel q view c).1 x = 0 := by
-  simp only [recoveryKernel_apply_pos q view c possible, if_neg different, zero_div]
+  simp only [recoveryKernel_apply_pos q view c possible, ite_eq_right different, zero_div]
 
 /-- Supported incoming observations recover the reference conditional proportions. -/
 theorem recover_apply (q : Prob Ω) (view : Ω → C) (r : Prob C)
@@ -58,7 +58,7 @@ theorem recover_apply (q : Prob Ω) (view : Ω → C) (r : Prob C)
   change (∑ c, r.1 c * (recoveryKernel q view c).1 x) = _
   rw [Finset.sum_eq_single (view x)]
   · by_cases possible : 0 < pushforward q.1 view (view x)
-    · rw [recoveryKernel_apply_pos q view (view x) possible, if_pos rfl]
+    · rw [recoveryKernel_apply_pos q view (view x) possible, ite_eq_left rfl]
       ring
     · have zero : r.1 (view x) = 0 := le_antisymm
         (le_of_not_gt (fun positive => possible (support _ positive))) (r.2.1 _)
@@ -223,7 +223,7 @@ theorem recoveryKernel_supported (q : Prob Ω) (view : Ω → C) (c : C) :
     split_ifs at numerator with same
     · exact numerator
     · exact (lt_irrefl _ numerator).elim
-  · simpa only [recoveryKernel, dif_neg possible] using positive
+  · simpa only [recoveryKernel, dite_eq_right possible] using positive
 
 /-- Reference-conditioned recovery composes through successive deterministic observations. -/
 theorem recoveryKernel_comp [Fintype D] [DecidableEq D] (q : Prob Ω)

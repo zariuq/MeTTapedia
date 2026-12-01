@@ -94,7 +94,7 @@ theorem rankOf_injective {first second third : Alternative} (distinct : first �
     simp_all
 
 theorem rankOf_first (first second third : Alternative) (encode : Alternative → ℕ) :
-    rankOf first second third encode first = 0 := if_pos rfl
+    rankOf first second third encode first = 0 := ite_eq_left rfl
 
 theorem rankOf_second {first second : Alternative} (third : Alternative) (encode : Alternative → ℕ)
     (ne₁ : second ≠ first) : rankOf first second third encode second = 1 := by
@@ -120,12 +120,12 @@ theorem liberal_paradox [Countable Alternative] {rule : SocialRule Individual Al
   have injective : ∀ k, Function.Injective (rank k) := by
     intro k
     by_cases ki : k = i
-    · simp only [rank, ki, if_true]
+    · simp only [rank, ki, ite_true]
       exact rankOf_injective ⟨Ne.symm hxz, Ne.symm hyz, hxy⟩ encodeInjective
-    · simp only [rank, ki, if_false]
+    · simp only [rank, ki, ite_false]
       exact rankOf_injective ⟨hyz, Ne.symm hxy, Ne.symm hxz⟩ encodeInjective
-  have atI : rank i = rankOf z x y encode := if_pos rfl
-  have atOther : ∀ k, k ≠ i → rank k = rankOf y z x encode := fun _ ki => if_neg ki
+  have atI : rank i = rankOf z x y encode := ite_eq_left rfl
+  have atOther : ∀ k, k ≠ i → rank k = rankOf y z x encode := fun _ ki => ite_eq_right ki
   have xy : rule (rankProfile rank) x y := (liberalI _).1 (by
     show rank i x < rank i y
     rw [atI, rankOf_second _ _ hxz, rankOf_third _ hyz (Ne.symm hxy)]
@@ -171,7 +171,7 @@ theorem rankOf4_injective {a₁ a₂ a₃ a₄ : Alternative}
     simp_all
 
 theorem rankOf4_first (a₁ a₂ a₃ a₄ : Alternative) (encode : Alternative → ℕ) :
-    rankOf4 a₁ a₂ a₃ a₄ encode a₁ = 0 := if_pos rfl
+    rankOf4 a₁ a₂ a₃ a₄ encode a₁ = 0 := ite_eq_left rfl
 
 theorem rankOf4_second {a₁ a₂ : Alternative} (a₃ a₄ : Alternative) (encode : Alternative → ℕ)
     (ne₁ : a₂ ≠ a₁) : rankOf4 a₁ a₂ a₃ a₄ encode a₂ = 1 := by
@@ -201,12 +201,12 @@ theorem liberal_paradox_disjoint [Countable Alternative] {rule : SocialRule Indi
   have injective : ∀ k, Function.Injective (rank k) := by
     intro k
     by_cases ki : k = i
-    · simp only [rank, ki, if_true]
+    · simp only [rank, ki, ite_true]
       exact rankOf4_injective ⟨Ne.symm hxw, Ne.symm hyw, Ne.symm hzw, hxy, hxz, hyz⟩ encodeInjective
-    · simp only [rank, ki, if_false]
+    · simp only [rank, ki, ite_false]
       exact rankOf4_injective ⟨hyz, hyw, Ne.symm hxy, hzw, Ne.symm hxz, Ne.symm hxw⟩ encodeInjective
-  have atI : rank i = rankOf4 w x y z encode := if_pos rfl
-  have atOther : ∀ k, k ≠ i → rank k = rankOf4 y z w x encode := fun _ ki => if_neg ki
+  have atI : rank i = rankOf4 w x y z encode := ite_eq_left rfl
+  have atOther : ∀ k, k ≠ i → rank k = rankOf4 y z w x encode := fun _ ki => ite_eq_right ki
   have xy : rule (rankProfile rank) x y := (liberalI _).1 (by
     show rank i x < rank i y
     rw [atI, rankOf4_second _ _ _ hxw, rankOf4_third _ _ hyw (Ne.symm hxy)]

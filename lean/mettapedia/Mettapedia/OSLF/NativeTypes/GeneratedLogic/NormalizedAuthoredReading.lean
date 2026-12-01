@@ -265,12 +265,12 @@ theorem driver_step_iff (source target : Pattern) :
     constructor
     · by_cases same : source = one
       · exact .inl same
-      · simp only [normal, same, if_false] at before
+      · simp only [normal, same, ite_false] at before
         exact .inr (before.trans (by decide))
     · by_cases same : target = one
       · subst same
         simp [normal, one, two, done] at after
-      · simp only [normal, same, if_false] at after
+      · simp only [normal, same, ite_false] at after
         exact after.symm.trans (by decide)
   · rintro ⟨from', rfl⟩
     refine ⟨two, done, ?_, (raw_step_iff two done).mpr ⟨rfl, rfl⟩, rfl⟩

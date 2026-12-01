@@ -174,14 +174,14 @@ theorem pastFormula_beforeClosed {label : StepLabel} (labelled : memberLabel lab
     (x : Term Symbol Γ setTy) :
     pastFormula (.sometimeBefore label body) x = existentialInline (σ := setTy) (conjunctionFormula
       (hfFormula (.var .vz)) (conjunctionFormula (member (weaken x) (.var .vz)) (closedAt body (.var .vz)))) := by
-  simp only [pastFormula, if_pos labelled]
+  simp only [pastFormula, ite_eq_left labelled]
   rfl
 
 theorem pastFormula_alwaysClosed {label : StepLabel} (labelled : memberLabel label) (body : Formula 0)
     (x : Term Symbol Γ setTy) :
     pastFormula (.alwaysBefore label body) x = .all (σ := setTy) (.imp (hfFormula (.var .vz))
       (.imp (member (weaken x) (.var .vz)) (closedAt body (.var .vz)))) := by
-  simp only [pastFormula, if_pos labelled]
+  simp only [pastFormula, ite_eq_left labelled]
   rfl
 
 theorem typedFormula_closed (type : TypeExpr) (w : Term Symbol Γ setTy) :
@@ -246,7 +246,7 @@ def fixBeforeRefutation (laws : HasLaws Δ) {label : StepLabel} {body : Formula 
         (conjunctionLeft (conjunctionRight ((Proof.newest _).prepend _)))
     · exact .impE (literalFalse (Bool.eq_false_iff.mpr holdsAt) (rootBody admitted.isBody (Proof.newest _)))
         (conjunctionRight (conjunctionRight ((Proof.newest _).prepend _)))
-  · rw [show pastFormula (.sometimeBefore label body) x = falsity by simp only [pastFormula, if_neg labelled]]
+  · rw [show pastFormula (.sometimeBefore label body) x = falsity by simp only [pastFormula, ite_eq_right labelled]]
     exact .impI (Proof.newest _)
 
 /-- **`■ψ` proved**: by induction along membership, each representative has `ψ` or a conflict with the term. -/
@@ -268,7 +268,7 @@ def fixAlwaysProof (laws : HasLaws Δ) {label : StepLabel} {body : Formula 0} (a
     · exact Proof.absurd (fixConflictRefutes (laws'.prepend _) body Fin.elim0 admitted.isBody (fun i => i.elim0)
         admitted.ok holds ((every labelled _ rIn).resolve_right holdsAt) (isCore_weakened coreX) (described'.prepend _)
         (Proof.newest _) ((Proof.newest _).prepend _))
-  · rw [show pastFormula (.alwaysBefore label body) x = truth by simp only [pastFormula, if_neg labelled]]
+  · rw [show pastFormula (.alwaysBefore label body) x = truth by simp only [pastFormula, ite_eq_right labelled]]
     exact truthIntro
 
 /-- **`■ψ` refuted**: the term adjoined to a representative without a conflict, which lacks `ψ`. -/
@@ -499,21 +499,21 @@ theorem subst_pastFormula_regional {Γ Γ' : Ctx Unit} (θ : Subst Symbol Γ Γ'
   cases formula
   case sometimeBefore label inner =>
     by_cases labelled : memberLabel label
-    · simp only [pastFormula, if_pos labelled, subst_existentialInline, subst_conjunctionFormula, subst_hfFormula,
+    · simp only [pastFormula, ite_eq_left labelled, subst_existentialInline, subst_conjunctionFormula, subst_hfFormula,
         native past]
       congr 3
       exact congrArg (fun t => member t (.var .vz)) (Mettapedia.Logic.HOL.subst_weaken θ x)
-    · simp only [pastFormula, if_neg labelled]
+    · simp only [pastFormula, ite_eq_right labelled]
       rfl
   case alwaysBefore label inner =>
     by_cases labelled : memberLabel label
-    · simp only [pastFormula, if_pos labelled]
+    · simp only [pastFormula, ite_eq_left labelled]
       change Term.all (.imp (subst (Subst.lift θ) (hfFormula (.var .vz)))
         (.imp (member (subst (Subst.lift θ) (weaken x)) (.var .vz))
           (subst (Subst.lift θ) (nativeFormula inner (.var .vz) Fin.elim0)))) = _
       rw [subst_hfFormula, native past, Mettapedia.Logic.HOL.subst_weaken]
       rfl
-    · simp only [pastFormula, if_neg labelled]
+    · simp only [pastFormula, ite_eq_right labelled]
       rfl
   case someOf type inner =>
     simp only [pastFormula, subst_existentialInline, subst_conjunctionFormula, subst_hfFormula, subst_typedFormula,

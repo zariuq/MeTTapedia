@@ -419,7 +419,7 @@ theorem lookup_bind
   by_cases hcandidate : candidate = name
   · subst candidate
     simp [TypeSubst.lookup]
-  · simp only [TypeSubst.lookup, hcandidate, if_false]
+  · simp only [TypeSubst.lookup, hcandidate, ite_false]
     rw [lookup_map_values]
     rw [lookup_erase_of_ne substitution hcandidate]
 

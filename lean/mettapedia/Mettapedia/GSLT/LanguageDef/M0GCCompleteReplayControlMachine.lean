@@ -350,12 +350,12 @@ theorem current_proof_reference_rejected :
       M0GCLogicalReplayCanary.pair futurePremiseCertificate = false
   rw [cCoreCheckCertificate_eq_pipeline]
   unfold cCorePrepare?
-  rw [if_pos (by simp [futurePremiseProfile, profile, profileDigest,
+  rw [ite_eq_left (by simp [futurePremiseProfile, profile, profileDigest,
     digestWidth])]
-  rw [if_pos (by simp [futurePremiseProfile, profile, sourceDigest,
+  rw [ite_eq_left (by simp [futurePremiseProfile, profile, sourceDigest,
     digestWidth])]
-  rw [if_pos (by rfl)]
-  rw [if_pos (by rfl)]
+  rw [ite_eq_left (by rfl)]
+  rw [ite_eq_left (by rfl)]
   have futureTerms :
       materializeTerms? futurePremiseProfile futurePremiseCertificate =
         some termState := by

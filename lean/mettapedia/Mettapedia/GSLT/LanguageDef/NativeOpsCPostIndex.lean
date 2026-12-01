@@ -84,7 +84,7 @@ theorem increment_is_exact (array : Array32 Value)
 theorem store_defined (array : Array32 Value) (value : Value)
     (room : array.Room) :
     store array value = some ⟨array.slots.set array.count.toNat value, array.count + 1⟩ := by
-  exact if_pos room
+  exact ite_eq_left room
 
 theorem store_missing_iff (array : Array32 Value) (value : Value) :
     store array value = none ↔ ¬ array.Room := by
@@ -348,7 +348,7 @@ theorem exchange_refines_live_prefix (slots : List Value) (count : BitVec width)
     rw [Nat.min_eq_left (by omega)]
   refine ⟨selected, ((slots.take count.toNat).set index last).dropLast,
     count - 1, slots.set index last, ?_, ?_, ?_, ?_, List.length_set⟩
-  · simp only [exchangeLast, if_pos inside, decremented, lastRead, bind, Option.bind_some]
+  · simp only [exchangeLast, ite_eq_left inside, decremented, lastRead, bind, Option.bind_some]
   · rw [extractByLast_correspondence]
     simp only [extractByLastIndexed, prefixSelected, prefixLast, bind, Option.bind_some]
   · omega

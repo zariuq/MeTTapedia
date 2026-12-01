@@ -125,7 +125,7 @@ theorem safe_apply_iff {constructor : String} {depth : ℕ} : ∀ {arguments : L
     · simp [Safe, ScopedPattern.binderSafeAt, ScopedPattern.binderSafeListAt, argumentDepth, quote]
   | first :: second :: more => by
     simp only [Safe, ScopedPattern.binderSafeAt, argumentDepth, List.length_cons]
-    rw [if_neg (by omega)]
+    rw [ite_eq_right (by omega)]
     exact safeList_iff
 
 theorem replace_forall {P : Pattern → Prop} {before after : List Pattern} {left right : Pattern}

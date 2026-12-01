@@ -36,7 +36,7 @@ def Instance.endpoints {rules : List (Schema H)} {Γ : Ctx H n} (displayed : Tm 
 
 theorem instance_iff (rules : List (Schema H)) {Γ : Ctx H n} (formed : FormationSensitive.ContextFormation R Γ)
     (A x y : Tm H n) :
-    InstanceAt R (fun s => s ∈ rules) Γ A x y ↔
+    InstanceAt R {s | s ∈ rules} Γ A x y ↔
       ∃ receipt : Instance D rules Γ, receipt.endpoints D A = some (x,y) := by
   constructor
   · rintro ⟨s, h, σ, types, rfl, rfl, conv⟩
@@ -129,7 +129,7 @@ def Move.endpoints {E P : List (Schema H)} {Γ : Ctx H n} (A : Tm H n)
 
 theorem move_iff (E P : List (Schema H)) {Γ : Ctx H n} (formed : FormationSensitive.ContextFormation R Γ)
     (A x y : Tm H n) :
-    (modulo R (fun e => e ∈ E) (fun p => p ∈ P) Γ A).Step x y ↔
+    (modulo R {e | e ∈ E} {p | p ∈ P} Γ A).Step x y ↔
       ∃ receipt : Move D E P Γ, receipt.endpoints D A = some (x,y) := by
   have equiv (a b : Tm H n) := EqvGen_iff (Instance.endpoints D A) (instance_iff D E formed A) a b
   constructor

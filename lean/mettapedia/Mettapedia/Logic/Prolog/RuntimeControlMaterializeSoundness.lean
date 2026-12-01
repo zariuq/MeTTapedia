@@ -288,12 +288,12 @@ theorem materializeGoal_extends {sigma : LP.LPSignature}
       rw [checked] at run
       dsimp only at run
       by_cases wellFormed : RuntimeGoal.checkAll state.heap goals = true
-      · rw [if_pos wellFormed] at run
+      · rw [ite_eq_left wellFormed] at run
         cases run
         obtain ⟨_, _, raw, _, _⟩ := runChecked_ok checked
         simpa [BuilderState.start] using
           materializeGoalAux_extends goal memory.trail raw
-      · rw [if_neg wellFormed] at run
+      · rw [ite_eq_right wellFormed] at run
         cases run
 
 /-- Materializing a typed clause is likewise only the head allocation followed
@@ -332,12 +332,12 @@ theorem materializeClause_extends {sigma : LP.LPSignature}
       rw [checked] at run
       dsimp only at run
       by_cases wellFormed : copied.checkWellFormed state.heap = true
-      · rw [if_pos wellFormed] at run
+      · rw [ite_eq_left wellFormed] at run
         cases run
         obtain ⟨_, _, raw, _, _⟩ := runChecked_ok checked
         simpa [BuilderState.start] using
           materializeClauseAux_extends clause memory.trail raw
-      · rw [if_neg wellFormed] at run
+      · rw [ite_eq_right wellFormed] at run
         cases run
 
 /-- The typed Prolog clause-materializer adapter meets the same heap-history

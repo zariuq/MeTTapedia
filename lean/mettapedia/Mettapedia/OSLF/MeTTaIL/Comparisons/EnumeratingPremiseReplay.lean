@@ -433,7 +433,7 @@ mutual
           cases event <;> simp only [premise, List.not_mem_nil] at present
           split at present
           · rename_i metadata
-            simp only [premise, if_pos metadata]
+            simp only [premise, ite_eq_left metadata]
             exact queryAnswers_mono (Nat.le_succ fuel) _ _ _ _ present
           · simp only [List.not_mem_nil] at present
       | freshness condition =>
@@ -450,7 +450,7 @@ mutual
               rcases List.mem_filter.mp present with ⟨matched, finalTyped⟩
               have larger := And.intro metadata.1 (And.intro metadata.2.1
                 (And.intro metadata.2.2.1 (And.intro metadata.2.2.2.1 child)))
-              simp only [premise, typed, if_pos larger]
+              simp only [premise, typed, ite_eq_left larger]
               exact List.mem_filter.mpr ⟨matchAnswers_mono (Nat.le_succ fuel) _ _ matched, finalTyped⟩
             · simp only [List.not_mem_nil] at present
       | scopedStep step =>
@@ -461,7 +461,7 @@ mutual
             rcases List.mem_filter.mp present with ⟨matched, finalTyped⟩
             have larger := And.intro metadata.1 (And.intro metadata.2.1
               (And.intro metadata.2.2.1 (And.intro metadata.2.2.2.1 child)))
-            simp only [premise, if_pos larger]
+            simp only [premise, ite_eq_left larger]
             exact List.mem_filter.mpr ⟨matchAnswers_mono (Nat.le_succ fuel) _ _ matched, finalTyped⟩
           · simp only [List.not_mem_nil] at present
       | forAll collection parameter body =>
@@ -471,7 +471,7 @@ mutual
           · rename_i actualKind elements interpreted
             split at present
             · rename_i metadata
-              simp only [premise, interpreted, if_pos metadata]
+              simp only [premise, interpreted, ite_eq_left metadata]
               exact quantified_mono_one present
             · simp only [List.not_mem_nil] at present
  termination_by fuel
@@ -524,7 +524,7 @@ mutual
                       split at present
                       · rename_i metadata
                         obtain ⟨middle, head, tail⟩ := List.mem_flatMap.mp present
-                        simp only [quantified, if_pos metadata]
+                        simp only [quantified, ite_eq_left metadata]
                         exact List.mem_flatMap.mpr
                           ⟨middle, premise_mono_one head, quantified_mono_one tail⟩
                       · simp only [List.not_mem_nil] at present

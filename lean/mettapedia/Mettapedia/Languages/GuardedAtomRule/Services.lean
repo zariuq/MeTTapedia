@@ -47,7 +47,7 @@ theorem run_rows (relation : String) (arguments : List Pattern) :
   | none => simp only [run, response]; split <;> rfl
   | some rows =>
       have carrier := AtomServices.source_inputs_carrier ((AtomServices.rows_exact _ _ _).mp response)
-      simp only [run, carrier, if_true, response]
+      simp only [run, carrier, ite_true, response]
 
 @[simp] theorem run_exact (request : Request) (rows : List (List Pattern)) :
     run request = some rows ↔ AtomServices.Source request.relation request.arguments rows := by

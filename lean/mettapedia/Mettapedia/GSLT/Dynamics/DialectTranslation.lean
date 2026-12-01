@@ -141,7 +141,7 @@ theorem guard_translation_exact (embed : Goal → Ans)
     [Decidable (matchedAny (cs.map guardEquation) g)] :
     heAnswers embed (cs.map guardEquation) g = pettaAnswers cs g := by
   unfold heAnswers
-  rw [if_pos (guardImage_matchedAny cs g hne)]
+  rw [ite_eq_left (guardImage_matchedAny cs g hne)]
   exact guardImage_flatMap cs g
 
 /-- The public translation contract: partiality guarding preserves the answer
@@ -172,7 +172,7 @@ theorem partiality_divergence (embed : Goal → Ans)
     rw [hnomatch c hc]
     rfl
   · unfold heAnswers
-    rw [if_neg]
+    rw [ite_eq_right]
     rintro ⟨c, hc, hm⟩
     exact hm (hnomatch c hc)
 

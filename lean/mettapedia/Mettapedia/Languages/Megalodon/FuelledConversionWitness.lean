@@ -48,8 +48,8 @@ theorem edge_sound (declarations : List TermDecl) (edge : Edge)
   have forward : Conversion declarations edge.reduction.source edge.reduction.target :=
     Relation.EqvGen.rel _ _ ⟨edge.reduction.article, checked⟩
   cases direction : edge.reversed
-  · simpa only [Edge.source, Edge.target, direction, Bool.false_eq_true, if_false] using forward
-  · simpa only [Edge.source, Edge.target, direction, if_true] using Relation.EqvGen.symm _ _ forward
+  · simpa only [Edge.source, Edge.target, direction, Bool.false_eq_true, ite_false] using forward
+  · simpa only [Edge.source, Edge.target, direction, ite_true] using Relation.EqvGen.symm _ _ forward
 
 theorem checkPath_sound (declarations : List TermDecl) (source target : Tm) (edges : List Edge)
     (checked : checkPath declarations source target edges = true) : Conversion declarations source target := by
@@ -234,24 +234,24 @@ theorem seek_completed_succ (environment : Environment) (budget : Nat) (source t
   induction budget generalizing source with
   | zero =>
       by_cases same : source = target
-      · simp only [seek, if_pos same]
+      · simp only [seek, ite_eq_left same]
       · cases next : nextDelta environment source with
-        | none => simp only [seek, if_neg same, next]
+        | none => simp only [seek, ite_eq_right same, next]
         | some step =>
-            simp only [seek, if_neg same, next] at completed
+            simp only [seek, ite_eq_right same, next] at completed
             exact False.elim (completed rfl)
   | succ budget ih =>
       by_cases same : source = target
-      · simp only [seek, if_pos same]
+      · simp only [seek, ite_eq_left same]
       · cases next : nextDelta environment source with
-        | none => simp only [seek, if_neg same, next]
+        | none => simp only [seek, ite_eq_right same, next]
         | some step =>
             have child : seek environment budget step.target target ≠ .exhausted := by
               intro exhausted
-              simp only [seek, if_neg same, next, exhausted] at completed
+              simp only [seek, ite_eq_right same, next, exhausted] at completed
               exact completed rfl
-            conv_lhs => rw [seek, if_neg same, next]
-            conv_rhs => rw [seek, if_neg same, next]
+            conv_lhs => rw [seek, ite_eq_right same, next]
+            conv_rhs => rw [seek, ite_eq_right same, next]
             change (match seek environment (budget + 1) step.target target with
               | .found rest => SearchResult.found (⟨step, false⟩ :: rest)
               | .exhausted => SearchResult.exhausted
@@ -383,7 +383,7 @@ theorem composed_witness :
 
 theorem composed_witness_low_budget :
     checkBounded environment.terms 1 (.named "a") (.named "c") [firstEdge, secondEdge] = none := by
-  simp only [checkBounded, List.length_cons, List.length_nil, Nat.reduceAdd, Nat.reduceLeDiff, if_false]
+  simp only [checkBounded, List.length_cons, List.length_nil, Nat.reduceAdd, Nat.reduceLeDiff, ite_false]
 
 theorem wrong_endpoint_refused :
     checkBounded environment.terms 1 (.named "a") (.named "c") [firstEdge] = some false := by

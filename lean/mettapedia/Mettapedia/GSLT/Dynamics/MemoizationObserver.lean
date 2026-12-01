@@ -326,7 +326,7 @@ theorem select_charge_le (group : K → G) (weight : K → Nat) (quota : G → N
   | nil => simp [select, charge]
   | cons k ks ih =>
     by_cases h : 0 < quota (group k) ∧ weight k ≤ budget
-    · simp only [select, if_pos h, charge]
+    · simp only [select, ite_eq_left h, charge]
       have tail := ih (fun g => if g = group k then quota g - 1 else quota g)
         (budget - weight k)
       omega
@@ -339,13 +339,13 @@ theorem select_groupCount_le (group : K → G) (weight : K → Nat) (quota : G �
   | nil => simp [select, groupCount]
   | cons k ks ih =>
     by_cases h : 0 < quota (group k) ∧ weight k ≤ budget
-    · simp only [select, if_pos h, groupCount]
+    · simp only [select, ite_eq_left h, groupCount]
       have tail := ih (fun g => if g = group k then quota g - 1 else quota g)
         (budget - weight k)
       by_cases hg : group k = g
-      · simp only [hg, if_true] at *
+      · simp only [hg, ite_true] at *
         omega
-      · simp only [if_neg hg, if_neg (Ne.symm hg)] at *
+      · simp only [ite_eq_right hg, ite_eq_right (Ne.symm hg)] at *
         omega
     · simpa [select, h] using ih quota budget
 
@@ -386,7 +386,7 @@ theorem select_eq_nil_of_overweight (group : K → G) (weight : K → Nat)
   | cons k ks ih =>
     have large : budget < weight k := overweight k (by simp)
     have skip : ¬ (0 < quota (group k) ∧ weight k ≤ budget) := by omega
-    simp only [select, if_neg skip]
+    simp only [select, ite_eq_right skip]
     exact ih (fun x hx => overweight x (by simp [hx]))
 
 /-- Separate occurrences stay separate if both fit; the selector is not a

@@ -439,7 +439,7 @@ theorem eventually_live {task : X} (timesMono : Monotone fun n => (arrivals n).1
     rw [isExpire]
     show (step duration (catchUp (fairTrace duration c arrivals m₂).base (c (arrivals m₂).1))
       (.expire task)).role task = _
-    simp only [step, if_pos due, Function.update_self]
+    simp only [step, ite_eq_left due, Function.update_self]
   exact notLive (m₂ + 1) (by omega) freed
 
 /-- **A live task with a waiting claimant is granted**, at the next serve at the latest. -/
@@ -523,14 +523,14 @@ theorem granted_done {task : X} {w : W} (noTicks : ∀ n, (arrivals n).2 ≠ .re
   rcases atM with ⟨isClaimed, sameEpoch⟩ | isDone
   · have current : Current (catchUp (fairTrace duration c arrivals m).base (c (arrivals m).1)) w task
         token := ⟨Role.heldBy_eq_true.mpr ⟨expiry, isClaimed⟩, sameEpoch⟩
-    simp only [step, if_pos current]
+    simp only [step, ite_eq_left current]
     simp
   · have notCurrent : ¬ Current (catchUp (fairTrace duration c arrivals m).base (c (arrivals m).1))
         w task token := fun current => by
       have := current.1
       rw [catchUp_role, isDone] at this
       simp [Role.heldBy] at this
-    simp only [step, if_neg notCurrent]
+    simp only [step, ite_eq_right notCurrent]
     exact isDone
 
 /-- **Every task is eventually done**, under eventual expiry, first-come-first-served service, one
@@ -656,12 +656,12 @@ theorem fifo_instance :
     intro n
     refine ⟨2 * n + 3, by omega, ?_⟩
     simp only [instanceArrivals, instanceEvent]
-    rw [if_pos (by omega)]
+    rw [ite_eq_left (by omega)]
   case serves =>
     intro n
     refine ⟨2 * n + 1 + 3, by omega, ?_⟩
     simp only [instanceArrivals, instanceEvent]
-    rw [if_neg (by omega)]
+    rw [ite_eq_right (by omega)]
   case answers =>
     intro k _ grant
     obtain ⟨isServe, isLive, _⟩ := grant

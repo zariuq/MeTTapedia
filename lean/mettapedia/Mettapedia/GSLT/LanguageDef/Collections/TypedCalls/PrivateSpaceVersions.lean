@@ -100,9 +100,9 @@ theorem Framed.sat_iff {priv : String → Prop} {k : ℕ} {B So Sc : List (Eqn C
     rw [solves_append] at hρ
     let ρ' : CallVar → Ty Empty := fun w => if InBlock priv k w then ρB w else ρ w
     refine ⟨ρ', (solves_append _ _ _).mpr ⟨(solves_append _ _ _).mpr ⟨?_, ?_⟩, ?_⟩⟩
-    · exact (solves_congr fun w hw => if_neg (not_inBlock hS w hw)).mpr hρ.1
-    · exact (solves_congr fun w hw => if_pos (blockVars w hw)).mpr hρB
-    · exact (solves_congr fun w hw => if_neg (not_inBlock hX w hw)).mpr hρ.2
+    · exact (solves_congr fun w hw => ite_eq_right (not_inBlock hS w hw)).mpr hρ.1
+    · exact (solves_congr fun w hw => ite_eq_left (blockVars w hw)).mpr hρB
+    · exact (solves_congr fun w hw => ite_eq_right (not_inBlock hX w hw)).mpr hρ.2
 
 variable {Γ : Decls}
 
@@ -169,9 +169,9 @@ theorem guard_framed {priv : String → Prop} {k j : ℕ} {B So Sc : List (Eqn C
   · rw [Multiset.filter_singleton, Multiset.filter_singleton]
     have hY := frameClear_meta (k := k) G hG kn
     by_cases hs : Sat (So ++ [((Ty.sym kn : Ty CallVar), G.map Sum.inl)])
-    · rw [if_pos hs, if_pos (((h.append _ hY).sat_iff blockVars satB).mp hs)]
+    · rw [ite_eq_left hs, ite_eq_left (((h.append _ hY).sat_iff blockVars satB).mp hs)]
       exact .cons (h.append _ hY) .zero
-    · rw [if_neg hs, if_neg fun hs' => hs (((h.append _ hY).sat_iff blockVars satB).mpr hs')]
+    · rw [ite_eq_right hs, ite_eq_right fun hs' => hs (((h.append _ hY).sat_iff blockVars satB).mpr hs')]
       exact .zero
   · exact rel
 
@@ -298,7 +298,7 @@ theorem sat_block_iff (hΓ : Functional Γ) (k : ℕ) (v : Atom) (F : Ty String)
   · rintro ⟨ρ, solved⟩
     rw [block, solves_append, solves_map, solves_singleton, Ty.bind_map, Ty.bind_map] at solved
     refine ⟨ρ ∘ Sum.inl, ?_⟩
-    rw [count_eq_ite hΓ, ← hd, if_pos]
+    rw [count_eq_ite hΓ, ← hd, ite_eq_left]
     refine ⟨ρ ∘ atGuard k, (solves_append _ _ _).mpr ⟨solved.1, (solves_singleton _ _).mpr ?_⟩⟩
     rw [Ty.lift_bind_ground]
     exact solved.2
@@ -357,14 +357,14 @@ theorem guard_private (hΓ : Functional Γ) (grounded : String → Bool) (k : �
         ⟨S, [], rfl, rfl, clearS, FrameClear.nil _ _⟩
       simpa using (framed.sat_iff (block_vars k _ F) satB).mpr (by simpa using satS)
   by_cases typed : ∃ τ : String → Ty Empty, count (info Γ v) (F.bind τ) = 1
-  · rw [if_pos (satIff.mpr typed)] at gt
-    rw [if_pos typed, guard_of_getType _ _ _ _ _ (by rw [gt]; exact Multiset.singleton_ne_zero _), gt]
-  · rw [if_neg (fun sat => typed (satIff.mp sat))] at gt
-    rw [if_neg typed]
+  · rw [ite_eq_left (satIff.mpr typed)] at gt
+    rw [ite_eq_left typed, guard_of_getType _ _ _ _ _ (by rw [gt]; exact Multiset.singleton_ne_zero _), gt]
+  · rw [ite_eq_right (fun sat => typed (satIff.mp sat))] at gt
+    rw [ite_eq_right typed]
     rcases fallback with noMeta | ⟨s, rfl⟩
     · unfold guard
-      rw [gt, Multiset.card_zero, if_pos rfl, Multiset.filter_singleton,
-        if_neg (not_sat_meta noMeta grounded _)]
+      rw [gt, Multiset.card_zero, ite_eq_left rfl, Multiset.filter_singleton,
+        ite_eq_right (not_sat_meta noMeta grounded _)]
       rfl
     · exact absurd ((sat_block_iff hΓ k v _).mp (sat_block_var hΓ k v s)) typed
 
@@ -400,8 +400,8 @@ theorem chainCall_private_formal (hΓ : Functional Γ) (grounded : String → Bo
     have clearS : FrameClear (· ∈ F.vars) pre.length S :=
       guards_clear (metatype grounded) 0 pre us [] (by simp) preApart (FrameClear.nil _ _) S member
     have satB : Sat (block pre.length (theDeriv hΓ v) F) := (sat_block_iff hΓ _ v F).mpr typed
-    rw [guards_cons, if_pos guarded, guard_private hΓ grounded _ S v F fallback satS clearS,
-      if_pos typed, Multiset.singleton_bind, guards_cons, if_neg unguarded]
+    rw [guards_cons, ite_eq_left guarded, guard_private hΓ grounded _ S v F fallback satS clearS,
+      ite_eq_left typed, Multiset.singleton_bind, guards_cons, ite_eq_right unguarded]
     have related := guards_framed (Γ := Γ) (block_vars pre.length (theDeriv hΓ v) F) satB
       (metatype grounded) (pre.length + 1) post ws (by omega) postApart
       (⟨S, [], rfl, rfl, clearS, FrameClear.nil _ _⟩ :
@@ -419,8 +419,8 @@ theorem chainCall_private_formal (hΓ : Functional Γ) (grounded : String → Bo
     have satS : Sat S := guards_sat (metatype grounded) 0 pre us [] sat_nil S member
     have clearS : FrameClear (· ∈ F.vars) pre.length S :=
       guards_clear (metatype grounded) 0 pre us [] (by simp) preApart (FrameClear.nil _ _) S member
-    rw [guards_cons, if_pos guarded, guard_private hΓ grounded _ S v F fallback satS clearS,
-      if_neg typed, Multiset.zero_bind, Multiset.zero_bind]
+    rw [guards_cons, ite_eq_left guarded, guard_private hΓ grounded _ S v F fallback satS clearS,
+      ite_eq_right typed, Multiset.zero_bind, Multiset.zero_bind]
 
 /-! ## A guard at a private type variable is no check -/
 
@@ -441,12 +441,12 @@ theorem chainCall_private_var (hΓ : Functional Γ) (grounded : String → Bool)
         (us ++ v :: ws) := by
   have guardedVar : demand (Ty.var s : Ty String) = .guarded := by
     unfold demand
-    rw [if_neg (fun h => by cases h), if_neg (show ¬ Unchecked (Ty.var s : Ty String) from fun h => h)]
+    rw [ite_eq_right (fun h => by cases h), ite_eq_right (show ¬ Unchecked (Ty.var s : Ty String) from fun h => h)]
   have apart : ∀ (G : Ty String), s ∉ G.vars → ∀ x ∈ G.vars, x ∉ (Ty.var s : Ty String).vars :=
     fun G notIn x occurs same => notIn (by simp only [Ty.vars_var, List.mem_singleton] at same; exact same ▸ occurs)
   rw [chainCall_private_formal hΓ grounded body pre post R (.var s) guardedVar (.inr ⟨s, rfl⟩) us ws v len
     (fun G member => apart G (preApart G member)) (fun G member => apart G (postApart G member))
-    (apart R rangeApart), if_pos (var_typed hΓ v s), one_nsmul]
+    (apart R rangeApart), ite_eq_left (var_typed hΓ v s), one_nsmul]
 
 /-- **The formals a version reads alike**: each type variable no other formal and
 not the range names replaced by `%Undefined%`, one at a time. -/
@@ -558,12 +558,12 @@ theorem rowReduces_private_formal (hΓ : Functional Γ) {Pre Post : List Pos}
   have noVars : ∀ (G : Ty String), ∀ x ∈ G.vars, x ∉ ((F.bind τ).lift : Ty String).vars :=
     fun G x _ => by simp
   rw [chainCall_private_formal hΓ grounded b pre post R F guarded (.inl noMeta) us rest v
-      (lenPre.trans ulen.symm) preApart postApart rangeApart, if_pos ⟨τ, typed⟩, one_nsmul,
+      (lenPre.trans ulen.symm) preApart postApart rangeApart, ite_eq_left ⟨τ, typed⟩, one_nsmul,
     ← reduces b (us ++ v :: rest) admitted answers,
     chainCall_private_formal hΓ grounded b pre post R ((F.bind τ).lift) closedGuarded
       (.inl closedNoMeta) us rest v (lenPre.trans ulen.symm) (fun G _ => noVars G) (fun G _ => noVars G)
       (noVars R),
-    if_pos ⟨τ, by rw [Ty.lift_bind_ground]; exact typed⟩, one_nsmul]
+    ite_eq_left ⟨τ, by rw [Ty.lift_bind_ground]; exact typed⟩, one_nsmul]
 
 /-- **GROUND at a private formal under logic variables** (`contract_private_formal`): the
 version analysed at an instance `τ` of the private formal `F`, its other formals

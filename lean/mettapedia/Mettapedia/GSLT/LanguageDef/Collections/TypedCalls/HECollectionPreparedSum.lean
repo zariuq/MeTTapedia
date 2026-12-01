@@ -45,7 +45,7 @@ theorem checked_step_exact (accumulator item next : Int) :
       next = accumulator + item ∧ RecognizedFolds.I64 next := by
   simp only [checkedStep]
   by_cases fits : RecognizedFolds.I64 (accumulator + item)
-  · simp only [if_pos fits, Option.some.injEq]
+  · simp only [ite_eq_left fits, Option.some.injEq]
     constructor
     · intro same
       subst next

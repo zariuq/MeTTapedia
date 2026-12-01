@@ -35,8 +35,8 @@ def equations (E : List (Schema H)) := E ++ E.map converse
 
 theorem instances_equations (E : List (Schema H)) (good : ∀ s ∈ E, s.Qualified R)
     (Γ : Ctx H n) (A x y : Tm H n) :
-    InstanceAt R (fun r => r ∈ equations E) Γ A x y ↔
-      Relation.SymmGen (InstanceAt R (fun r => r ∈ E) Γ A) x y := by
+    InstanceAt R {r | r ∈ equations E} Γ A x y ↔
+      Relation.SymmGen (InstanceAt R {r | r ∈ E} Γ A) x y := by
   constructor
   · rintro ⟨r,inRows,σ,typed,src,dst,display⟩
     rcases List.mem_append.mp inRows with front | back
@@ -104,7 +104,7 @@ theorem fire_on_transform (rows : List (Schema H)) (offered : Pool D Γ rows) (A
 private theorem fire_iff (rows : List (Schema H)) (formed : FormationSensitive.ContextFormation R Γ)
     (A s : Tm H n) (z : Expr) :
     (∃ p, z ∈ fire codec scalars D Γ rows p ((wire codec scalars).store (A,s))) ↔
-      ∃ t, InstanceAt R (fun r => r ∈ rows) Γ A s t ∧ (wire codec scalars).store (A,t) = z := by
+      ∃ t, InstanceAt R {r | r ∈ rows} Γ A s t ∧ (wire codec scalars).store (A,t) = z := by
   constructor
   · rintro ⟨p,hit⟩
     obtain ⟨_,c,_,_,t,ok,last⟩ := (StructuralConvertedPrograms.program_exact codec scalars D rows Γ _ A s z).mp hit
@@ -120,11 +120,11 @@ abbrev equationPass := follow (fire codec scalars D Γ (equations E))
 theorem equation_pass_iff (formed : FormationSensitive.ContextFormation R Γ)
     (good : ∀ e ∈ E, e.Qualified R) (A s : Tm H n) (z : Expr) :
     (∃ code, z ∈ equationPass codec scalars D E Γ code ((wire codec scalars).store (A,s))) ↔
-      ∃ t, Equated R (fun e => e ∈ E) Γ A s t ∧ (wire codec scalars).store (A,t) = z := by
+      ∃ t, Equated R {e | e ∈ E} Γ A s t ∧ (wire codec scalars).store (A,t) = z := by
   unfold Equated
-  rw [← Relation.EqvGen.reflTransGen_symmGen (r := InstanceAt R (fun e => e ∈ E) Γ A)]
+  rw [← Relation.EqvGen.reflTransGen_symmGen (r := InstanceAt R {e | e ∈ E} Γ A)]
   refine follow_iff (fun t : Tm H n => (wire codec scalars).store (A,t)) (fire codec scalars D Γ (equations E))
-    (Relation.SymmGen (InstanceAt R (fun e => e ∈ E) Γ A)) ?_ s z
+    (Relation.SymmGen (InstanceAt R {e | e ∈ E} Γ A)) ?_ s z
   intro x out
   refine (fire_iff codec scalars D Γ (equations E) formed A x out).trans ?_
   exact exists_congr fun y => and_congr_left fun _ => instances_equations E good Γ A x y
@@ -144,7 +144,7 @@ def reaction (r : Round D E P Γ) (x : Expr) :=
 theorem reaction_iff (formed : FormationSensitive.ContextFormation R Γ) (good : ∀ e ∈ E, e.Qualified R)
     (A s : Tm H n) (z : Expr) :
     (∃ r, z ∈ reaction codec scalars D E P Γ r ((wire codec scalars).store (A,s))) ↔
-      ∃ t, (modulo R (fun e => e ∈ E) (fun p => p ∈ P) Γ A).Step s t ∧ (wire codec scalars).store (A,t) = z := by
+      ∃ t, (modulo R {e | e ∈ E} {p | p ∈ P} Γ A).Step s t ∧ (wire codec scalars).store (A,t) = z := by
   constructor
   · rintro ⟨r,hit⟩
     obtain ⟨u,before,more⟩ := List.mem_flatMap.mp hit
@@ -162,7 +162,7 @@ theorem reaction_iff (formed : FormationSensitive.ContextFormation R Γ) (good :
 
 abbrev itinerary := follow (reaction codec scalars D E P Γ)
 
-abbrev object (A : Tm H n) := fiber R (fun e => e ∈ E) (fun p => p ∈ P) Γ A
+abbrev object (A : Tm H n) := fiber R {e | e ∈ E} {p | p ∈ P} Γ A
 
 private theorem object_reaction (A : Tm H n) (formed : Formed R Γ A)
     (eg : ∀ e ∈ E, e.Qualified R) (pg : ∀ p ∈ P, p.Qualified R)
@@ -174,7 +174,7 @@ private theorem object_reaction (A : Tm H n) (formed : Formed R Γ A)
   refine (reaction_iff codec scalars D E P Γ typing.context eg A x.val z).trans ?_
   constructor
   · rintro ⟨t,move,eq⟩
-    have typed := step_preserves R (fun e => e ∈ E) (fun p => p ∈ P) Γ A eg pg ⟨u,hu,typing⟩ move
+    have typed := step_preserves R {e | e ∈ E} {p | p ∈ P} Γ A eg pg ⟨u,hu,typing⟩ move
     exact ⟨⟨t,typed.2⟩,move,eq⟩
   · rintro ⟨y,step,eq⟩; exact ⟨y.val,step,eq⟩
 
@@ -231,7 +231,7 @@ case. A bare equation path counts as a separate observation. -/
 theorem fiber_reach_iff (A : Tm H n) (formed : Formed R Γ A)
     (eg : ∀ e ∈ E, e.Qualified R) (pg : ∀ p ∈ P, p.Qualified R)
     (x y : (object (R := R) E P Γ A).Term) :
-    (fiber R (fun e => e ∈ E) (fun p => p ∈ P) Γ A).MultiStep x y ↔
+    (fiber R {e | e ∈ E} {p | p ∈ P} Γ A).MultiStep x y ↔
       ∃ schedule, (wire codec scalars).store (A,y.val) ∈ itinerary codec scalars D E P Γ schedule
         ((wire codec scalars).store (A,x.val)) := by
   rw [multi_iff_count]
@@ -295,7 +295,7 @@ free to return more candidates, each checked again at the current input. -/
 theorem fixed_pools_iff (A : Tm H n) (formed : Formed R Γ A)
     (eg : ∀ e ∈ E, e.Qualified R) (pg : ∀ p ∈ P, p.Qualified R)
     (x y : (object (R := R) E P Γ A).Term) :
-    (fiber R (fun e => e ∈ E) (fun p => p ∈ P) Γ A).MultiStep x y ↔
+    (fiber R {e | e ∈ E} {p | p ∈ P} Γ A).MultiStep x y ↔
       ∃ (ep : Pool D Γ (equations E)) (rp : Pool D Γ P) (counts : List (Nat × Nat)), (wire codec scalars).store (A,y.val) ∈
         itinerary codec scalars D E P Γ (counts.map (sharedRound D E P Γ ep rp))
           ((wire codec scalars).store (A,x.val)) := by

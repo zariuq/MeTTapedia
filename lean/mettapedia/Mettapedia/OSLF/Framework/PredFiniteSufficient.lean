@@ -250,12 +250,12 @@ private theorem matchPattern_complete_aux (n : Nat) :
           | tail _ htl => exact nomatch htl
       | .bvar k =>
         refine ⟨[], ?_, fun _ _ h => nomatch h⟩
-        rw [applyBindings_bvar, matchPattern_bvar, if_pos (beq_self_eq_true k)]
+        rw [applyBindings_bvar, matchPattern_bvar, ite_eq_left (beq_self_eq_true k)]
         exact List.mem_cons_self ..
       | .apply c args =>
         simp only [isMatchCorrectAux] at hmc
         have hargs_mc := (isMatchCorrectListAux_iff args).mp hmc
-        rw [applyBindings_apply, matchPattern_apply, if_pos]
+        rw [applyBindings_apply, matchPattern_apply, ite_eq_left]
         · have hle' : sizeOf args ≤ m := by
             have : sizeOf args < sizeOf (Pattern.apply c args) := by
               decreasing_trivial

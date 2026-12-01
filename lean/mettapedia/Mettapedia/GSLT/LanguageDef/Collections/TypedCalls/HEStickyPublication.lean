@@ -91,7 +91,7 @@ theorem ready_agrees_on_held (original : Atom) (value : Entry.Value) (frame : Bi
       have same : status = .held := held
       subst status
       simp only [Entry.Value.erase] at clean
-      simp only [Entry.Value.publish, Entry.publish, Entry.Value.erase, clean, Bool.false_eq_true, if_false,
+      simp only [Entry.Value.publish, Entry.publish, Entry.Value.erase, clean, Bool.false_eq_true, ite_false,
         Entry.Value.withStatus]
 
 namespace Controls

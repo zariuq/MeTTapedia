@@ -94,9 +94,9 @@ theorem value_numeral : ∀ count, value parityModel (numeral count) = if count 
     simp only [numeral, eval, evalList] at earlier ⊢
     rw [earlier]
     rcases Nat.mod_two_eq_zero_or_one count with even | odd
-    · rw [if_pos even, if_neg (by omega)]
+    · rw [ite_eq_left even, ite_eq_right (by omega)]
       rfl
-    · rw [if_neg (by omega), if_pos (by omega)]
+    · rw [ite_eq_right (by omega), ite_eq_left (by omega)]
       rfl
 
 /-- **No odd counter halts**, for every count. -/
@@ -105,7 +105,7 @@ theorem odd_cannot_halt (count : ℕ) :
   apply parityCertificate.cannotReach_of_valid parity_valid halted_accepted
   have counterValue : value parityModel (counter (2 * count + 1)) = .oddCounter := by
     have inner := value_numeral (2 * count + 1)
-    rw [if_neg (by omega)] at inner
+    rw [ite_eq_right (by omega)] at inner
     unfold value at inner ⊢
     simp only [counter, eval, evalList] at inner ⊢
     rw [inner]

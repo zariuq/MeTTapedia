@@ -1974,7 +1974,7 @@ open ConfigurationEncoding (bindingsData)
           forall_eq, Meaning, Evidence.Primitive.Meaning] at held
         obtain ⟨nameValue, subjectValue, fresh⟩ := held
         dsimp only [expandQuery?]
-        rw [dif_pos rfl]
+        rw [dite_eq_left rfl]
         dsimp only [expandNativeFresh?]
         split
         next actual selected =>

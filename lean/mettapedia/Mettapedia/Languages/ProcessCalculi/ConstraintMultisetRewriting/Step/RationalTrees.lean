@@ -125,8 +125,8 @@ theorem child_node (h : Head σ) (c : ℕ → Raw σ) (i : ℕ) :
     child i (node h c) = if i < h.arity then c i else bot := by
   funext q
   by_cases inside : i < h.arity
-  · simp only [child, node, inside, if_true]
-  · simp only [child, node, inside, if_false, bot]
+  · simp only [child, node, inside, ite_true]
+  · simp only [child, node, inside, ite_false, bot]
 
 /-- Two trees with the same root and the same children are equal. -/
 theorem ext_child {s t : Raw σ} (root : s [] = t []) (children : ∀ i, child i s = child i t) :
@@ -223,8 +223,8 @@ theorem WF.eq_node {t : Raw σ} (w : WF t) {h : Head σ} (root : t [] = some h) 
   | nil => exact root
   | cons i q =>
     by_cases inside : i < h.arity
-    · simp only [node, inside, if_true, Raw.child]
-    · simp only [node, inside, if_false]
+    · simp only [node, inside, ite_true, Raw.child]
+    · simp only [node, inside, ite_false]
       exact congrFun (w.child_eq_bot root (not_lt.mp inside)) q
 
 /-- A well-formed tree with a variable root is that variable's leaf. -/
@@ -533,7 +533,7 @@ theorem unfold_eq_iff (k l : N) :
     have labels : G.label k = G.label l := Option.some.inj (congrFun same [])
     refine ⟨labels, fun i inside => ?_⟩
     have kids := congrArg (child i) same
-    rw [child_unfold, child_unfold, if_pos inside, if_pos (labels ▸ inside)] at kids
+    rw [child_unfold, child_unfold, ite_eq_left inside, ite_eq_left (labels ▸ inside)] at kids
     exact kids
   · rintro ⟨R, bisim, related⟩
     refine eq_of_bisim_or (fun s t => ∃ k l, R k l ∧ s = G.unfold k ∧ t = G.unfold l) ?_
@@ -593,12 +593,12 @@ theorem subtreeGraph_unfold {t : Raw σ} (w : WF t) (u : Subtrees t) :
   have labelled : (subtreeGraph w).label u = Subtrees.label u := rfl
   rw [Graph.child_unfold, labelled]
   by_cases inside : i < (Subtrees.label u).arity
-  · rw [if_pos inside]
+  · rw [ite_eq_left inside]
     have edged : (subtreeGraph w).edge u i = ⟨child i u.1, Subtrees.child_mem w u inside⟩ :=
-      dif_pos inside
+      dite_eq_left inside
     rw [edged]
     exact Or.inr ⟨_, rfl, rfl⟩
-  · rw [if_neg inside, (Subtrees.wf w u).child_eq_bot (Subtrees.label_spec u) (not_lt.mp inside)]
+  · rw [ite_eq_right inside, (Subtrees.wf w u).child_eq_bot (Subtrees.label_spec u) (not_lt.mp inside)]
     exact Or.inl rfl
 
 theorem rational_subtrees_finite {t : Raw σ} (r : IsRational t) : (Subtrees t).Finite :=
@@ -626,7 +626,7 @@ def ofTerm : Term σ → Raw σ
 
 theorem ofTerm_app_child {f : σ.functionSymbols} (ts : Fin (σ.functionArity f) → Term σ)
     (i : Fin (σ.functionArity f)) : child i (ofTerm (.app f ts)) = ofTerm (ts i) := by
-  simp only [ofTerm, child_node, Head.arity, i.2, if_true, dif_pos]
+  simp only [ofTerm, child_node, Head.arity, i.2, ite_true, dite_eq_left]
 
 theorem wf_ofTerm (u : Term σ) : WF (ofTerm u) := by
   refine wf_of_nodes (fun a => ∃ u, a = ofTerm u) ?_ ⟨u, rfl⟩
@@ -636,7 +636,7 @@ theorem wf_ofTerm (u : Term σ) : WF (ofTerm u) := by
   | const c => exact ⟨_, _, rfl, fun i inside => absurd inside (Nat.not_lt_zero i)⟩
   | app f ts =>
     refine ⟨_, _, rfl, fun i inside => ⟨ts ⟨i, inside⟩, ?_⟩⟩
-    exact dif_pos inside
+    exact dite_eq_left inside
 
 theorem rational_ofTerm (u : Term σ) : IsRational (ofTerm u) := by
   induction u with
@@ -645,7 +645,7 @@ theorem rational_ofTerm (u : Term σ) : IsRational (ofTerm u) := by
   | app f ts ih =>
     refine rational_node fun i inside => ?_
     show IsRational (if h : i < σ.functionArity f then ofTerm (ts ⟨i, h⟩) else bot)
-    rw [dif_pos (show i < σ.functionArity f from inside)]
+    rw [dite_eq_left (show i < σ.functionArity f from inside)]
     exact ih _
 
 /-- **The embedding is a homomorphism**: finite substitution is substitution of trees. -/

@@ -267,7 +267,7 @@ theorem orCollider_markovProjectionAC_tt :
     markovProjectionAC coinPair coinA coinOr coinC (true, true) = 1 / 3 := by
   unfold markovProjectionAC
   rw [pushforward_eq_sum_ite, Fintype.sum_prod_type, Fintype.sum_bool]
-  simp only [Fintype.sum_prod_type, Fintype.sum_bool, Prod.mk.injEq, if_true, if_false,
+  simp only [Fintype.sum_prod_type, Fintype.sum_bool, Prod.mk.injEq, ite_true, ite_false,
     true_and, false_and, add_zero, Bool.false_eq_true]
   unfold markovProjection
   simp only

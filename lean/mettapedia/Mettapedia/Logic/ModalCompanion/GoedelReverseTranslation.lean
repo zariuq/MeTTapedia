@@ -252,8 +252,8 @@ theorem revAux_snd : ∀ (φ : Modal.Formula ℕ) (x : Modal.Formula ℕ), x ∈
   | .imp φ ψ, x, hx => by
     change (if x ∈ slots φ then (revAux φ).2 x else (revAux ψ).2 x) = _
     by_cases hφ : x ∈ slots φ
-    · rw [if_pos hφ, revAux_snd φ x hφ]
-    · rw [if_neg hφ, revAux_snd ψ x ((List.mem_append.mp hx).resolve_left hφ)]
+    · rw [ite_eq_left hφ, revAux_snd φ x hφ]
+    · rw [ite_eq_right hφ, revAux_snd ψ x ((List.mem_append.mp hx).resolve_left hφ)]
   | .box _, _, hx => by
     rw [List.mem_singleton.mp hx]; rfl
 

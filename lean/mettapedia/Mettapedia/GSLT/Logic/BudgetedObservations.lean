@@ -112,7 +112,7 @@ theorem distance_eq_zero_iff (left right : State) :
   · intro zero test
     by_contra different
     have bounded := tests.score_le_distance test left right
-    simp only [score, if_neg different, zero] at bounded
+    simp only [score, ite_eq_right different, zero] at bounded
     exact (not_le_of_gt (tests.positive test)) bounded
   · intro same
     apply le_antisymm

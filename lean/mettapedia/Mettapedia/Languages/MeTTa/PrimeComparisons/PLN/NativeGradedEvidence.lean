@@ -304,12 +304,12 @@ theorem native_count_at_encoded {StoreId Revision : Type}
     RevisionedEvidenceSpace.view RevisionedStoreView.resolve
   simp only [true_and]
   by_cases current : occurrence.read.revision = space.currentRevision occurrence.read.storeId
-  · simp only [if_pos current]
+  · simp only [ite_eq_left current]
     rw [List.getElem?_map]
     cases found : (space.entries occurrence.read.storeId)[occurrence.logicalIndex]? with
     | none => rfl
     | some counts => simpa using countPairAtom_decodes counts
-  · simp only [if_neg current, Option.map_none]
+  · simp only [ite_eq_right current, Option.map_none]
 
 /-- Independently fold the decoded native payloads in certificate order. -/
 def nativeRevisionTotal {StoreId Revision : Type} [DecidableEq Revision]

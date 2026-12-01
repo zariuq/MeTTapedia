@@ -120,7 +120,7 @@ theorem invocation_factor {space : Space} {dispatch : GroundedDispatch} {site : 
           have notError : isErrorAtom (.expression (operator :: arguments)) = false := by
             simpa using notError'
           rw [invoke]
-          simp only [InvocationMode.errorPassthrough, notError, Bool.false_eq_true, if_false,
+          simp only [InvocationMode.errorPassthrough, notError, Bool.false_eq_true, ite_false,
             notExecutable, notInstruction, InvocationMode.expected, Site.replies]
           simp only [ordinaryCallReturn_notReducible]
           rfl
@@ -151,7 +151,7 @@ theorem offer_sound {space : Space} {dispatch : GroundedDispatch} {site : Site}
     next empty => simp at accepted
     next matched =>
       cases Option.some.inj accepted
-      rw [invocation_factor owned caller, if_neg matched]
+      rw [invocation_factor owned caller, ite_eq_right matched]
   next refused => simp at accepted
 
 /-- Accepted empty output remains a completed execution. Whether an equation

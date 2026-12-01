@@ -95,7 +95,7 @@ theorem repeat_preserves_index (source : Source) (owner : String) (row : Ty Stri
   rw [rawRows_append]
   by_cases same : owner = head
   · subst head
-    simp only [if_true]
+    simp only [ite_true]
     exact dedupAlpha_append_alpha _ _ repeated
   · simp [same]
 

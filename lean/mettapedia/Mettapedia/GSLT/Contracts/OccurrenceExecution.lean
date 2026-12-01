@@ -83,7 +83,7 @@ theorem flattened_settling_batch {sys : GSLT} {Answer : Type}
     | cons second remaining =>
       have stillPending := opens second.down
       simpa only [nodes, List.map_cons, batches, nextBatches, List.flatten_cons,
-        settlingBatch, pending, stillPending, Option.isNone_none, if_true, Option.getD_none,
+        settlingBatch, pending, stillPending, Option.isNone_none, ite_true, Option.getD_none,
         List.nil_append] using ih stillPending finished
 
 structure MatchingSteps {source target : GSLT} (shows : source.Term → target.Term → Prop) :

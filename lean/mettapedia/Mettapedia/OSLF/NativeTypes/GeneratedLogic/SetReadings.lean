@@ -445,7 +445,7 @@ theorem sortBags_saturate {copies : ℕ} (positive : 0 < copies) (pattern : Patt
   | hcollection kind elements rest recurse =>
     by_cases isSet : kind = .hashSet
     · subst isSet
-      simp only [saturate, if_true, BagForms.sortBags, saturateList_eq_map, BagForms.sortBagsList_eq_map]
+      simp only [saturate, ite_true, BagForms.sortBags, saturateList_eq_map, BagForms.sortBagsList_eq_map]
       congr 1
       apply arrange_eq_of_presents
       intro value
@@ -456,7 +456,7 @@ theorem sortBags_saturate {copies : ℕ} (positive : 0 < copies) (pattern : Patt
       · rintro ⟨element, member, rfl⟩
         exact ⟨saturate copies element, ⟨saturate copies element, ⟨element, member, rfl⟩, positive.ne', rfl⟩,
           recurse element member⟩
-    · simp only [saturate, isSet, if_false, BagForms.sortBags, saturateList_eq_map, BagForms.sortBagsList_eq_map,
+    · simp only [saturate, isSet, ite_false, BagForms.sortBags, saturateList_eq_map, BagForms.sortBagsList_eq_map,
         List.map_map]
       congr 2
       exact List.map_congr_left recurse
@@ -465,7 +465,7 @@ theorem restSplice_keeps {lhs : Pattern} {bindings : Bindings} {rest : String} {
     (found : bindings.find? (·.1 == rest) = some (rest, .collection .hashSet residual none)) :
     restSplice lhs bindings 0 .hashSet (some rest) = (residual, none) := by
   have identity : liftBVars 0 0 = id := funext fun pattern => liftBVars_zero pattern 0
-  simp only [restSplice, found, beq_self_eq_true, if_true]
+  simp only [restSplice, found, beq_self_eq_true, ite_true]
   split
   · simp only [Nat.zero_sub, identity, List.map_id]
   · rfl
@@ -491,14 +491,14 @@ theorem keep_keeps_members (rules : language.rewrites.all keepsRest = true) {ele
     cases premises
     rw [matchPatternForRule_eq_syntactic, leftIs] at matched
     have related := matchPattern_iff_matchRel.mp matched
-    simp only [saturate, if_true, saturateList_eq_map] at related
+    simp only [saturate, ite_true, saturateList_eq_map] at related
     cases related with
     | collection _ bag =>
       obtain ⟨residual, bound, counted⟩ := matchBag_rest bag
       have wide : patterns.length < setWidth language + 1 := by
         have := width_le (List.mem_of_getElem? found)
         rw [leftIs] at this
-        simp only [setPatternWidth, if_true] at this
+        simp only [setPatternWidth, ite_true] at this
         omega
       rw [rightIs]
       simp only [applyBindingsScoped, restSplice_keeps bound, BagForms.sortBags]

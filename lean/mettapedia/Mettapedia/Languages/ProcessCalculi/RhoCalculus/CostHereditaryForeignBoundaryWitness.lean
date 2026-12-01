@@ -236,7 +236,7 @@ theorem certifyCostRegionBoundary?_quoteDropBVar_eq_none
   unfold certifyCostRegionBoundary?
   cases CostStaticTypeImage.decode rhoCIGSLT.theory color targetType with
   | none => rfl
-  | some sourceType => exact dif_neg rejected
+  | some sourceType => exact dite_eq_right rejected
 
 /-- Certification of the concrete witness content therefore fails outright. -/
 theorem foreignQuoteDropContent_not_certified :

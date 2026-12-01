@@ -201,13 +201,13 @@ private theorem sum_map_single (indices : List Nat) (target : Nat)
             exact (List.nodup_cons.mp nodup).1 inTail
           simp [notEqual]
         rw [tailZero]
-        simp only [if_true]
+        simp only [ite_true]
         omega
       · have notEqual : target ≠ head := by
           intro equal
           have selfInTail : head ∈ tail := by rw [← equal]; exact inTail
           exact (List.nodup_cons.mp nodup).1 selfInTail
-        simp only [List.map_cons, List.sum_cons, if_neg notEqual,
+        simp only [List.map_cons, List.sum_cons, ite_eq_right notEqual,
           Nat.zero_mul, Nat.zero_add]
         exact inductionHypothesis (List.nodup_cons.mp nodup).2 inTail
 

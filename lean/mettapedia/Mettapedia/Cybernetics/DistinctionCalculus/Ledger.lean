@@ -133,15 +133,15 @@ theorem ofSetoid_extends_iff : (ofSetoid E).Extends (ofSetoid F) ↔ E ≤ F := 
   constructor
   · intro extended x y related
     have bound := extended x y
-    rw [ofSetoid_similarity, ofSetoid_similarity, if_pos related] at bound
+    rw [ofSetoid_similarity, ofSetoid_similarity, ite_eq_left related] at bound
     by_contra unrelated
-    rw [if_neg unrelated] at bound
+    rw [ite_eq_right unrelated] at bound
     norm_num at bound
   · intro le x y
     rw [ofSetoid_similarity, ofSetoid_similarity]
     by_cases related : E x y
-    · rw [if_pos related, if_pos (le related)]
-    · rw [if_neg related]
+    · rw [ite_eq_left related, ite_eq_left (le related)]
+    · rw [ite_eq_right related]
       split_ifs <;> norm_num
 
 end OfSetoid
@@ -407,13 +407,13 @@ theorem graphtropy_ofSetoid_sub {E F : Setoid V} [DecidableRel E.r] [DecidableRe
   funext x y
   rw [Tolerance.ofSetoid_similarity, Tolerance.ofSetoid_similarity]
   by_cases related : E x y
-  · rw [if_pos (coarser related), if_pos related, if_neg (fun h => h.2 related)]
+  · rw [ite_eq_left (coarser related), ite_eq_left related, ite_eq_right (fun h => h.2 related)]
     norm_num
-  · rw [if_neg related]
+  · rw [ite_eq_right related]
     by_cases related' : F x y
-    · rw [if_pos related', if_pos ⟨related', related⟩]
+    · rw [ite_eq_left related', ite_eq_left ⟨related', related⟩]
       norm_num
-    · rw [if_neg related', if_neg (fun h => related' h.1)]
+    · rw [ite_eq_right related', ite_eq_right (fun h => related' h.1)]
       norm_num
 
 /-- The crisp increment is positive exactly when a newly identified pair has
@@ -428,15 +428,15 @@ theorem graphtropy_ofSetoid_lt_iff {E F : Setoid V} [DecidableRel E.r] [Decidabl
     rw [Tolerance.ofSetoid_similarity, Tolerance.ofSetoid_similarity] at lt
     refine ⟨x, y, hx, hy, ?_, ?_⟩
     · by_contra unrelated
-      rw [if_neg unrelated] at lt
+      rw [ite_eq_right unrelated] at lt
       split_ifs at lt <;> norm_num at lt
     · intro related
-      rw [if_pos related, if_pos (coarser related)] at lt
+      rw [ite_eq_left related, ite_eq_left (coarser related)] at lt
       exact lt_irrefl _ lt
   · rintro ⟨x, y, hx, hy, related, unrelated⟩
     refine ⟨x, y, hx, hy, ?_⟩
-    rw [Tolerance.ofSetoid_similarity, Tolerance.ofSetoid_similarity, if_neg unrelated,
-      if_pos related]
+    rw [Tolerance.ofSetoid_similarity, Tolerance.ofSetoid_similarity, ite_eq_right unrelated,
+      ite_eq_left related]
     norm_num
 
 end Setoids
@@ -468,14 +468,14 @@ theorem ofSetoid_sup_ofSetoid (E F : Setoid V) [DecidableRel E.r] [DecidableRel 
   ext x y
   rw [sup_similarity, ofSetoid_similarity, ofSetoid_similarity, ofRel_similarity]
   by_cases first : E x y
-  · rw [if_pos first, if_pos (Or.inl first)]
+  · rw [ite_eq_left first, ite_eq_left (Or.inl first)]
     exact max_eq_left (by split_ifs <;> norm_num)
-  · rw [if_neg first]
+  · rw [ite_eq_right first]
     by_cases second : F x y
-    · rw [if_pos second, if_pos (Or.inr second)]
+    · rw [ite_eq_left second, ite_eq_left (Or.inr second)]
       norm_num
     · have neither : ¬ (E x y ∨ F x y) := fun h => h.elim first second
-      rw [if_neg second, if_neg neither]
+      rw [ite_eq_right second, ite_eq_right neither]
       norm_num
 
 /-- The pointwise minimum of two crisp tolerances is the crisp tolerance of the
@@ -488,11 +488,11 @@ theorem ofSetoid_inf_ofSetoid (E F : Setoid V) [DecidableRel E.r] [DecidableRel 
   have meet : (E ⊓ F) x y ↔ E x y ∧ F x y := Iff.rfl
   by_cases first : E x y
   · by_cases second : F x y
-    · rw [if_pos first, if_pos second, if_pos (meet.mpr ⟨first, second⟩)]
+    · rw [ite_eq_left first, ite_eq_left second, ite_eq_left (meet.mpr ⟨first, second⟩)]
       norm_num
-    · rw [if_pos first, if_neg second, if_neg (fun h => second (meet.mp h).2)]
+    · rw [ite_eq_left first, ite_eq_right second, ite_eq_right (fun h => second (meet.mp h).2)]
       norm_num
-  · rw [if_neg first, if_neg (fun h => first (meet.mp h).1)]
+  · rw [ite_eq_right first, ite_eq_right (fun h => first (meet.mp h).1)]
     exact min_eq_left (by split_ifs <;> norm_num)
 
 end Tolerance
@@ -563,7 +563,7 @@ theorem eqvGen_of_reflTransGen_zero (R : V → V → Prop) [DecidableRel R] (ref
       have related : R b c := by
         rw [Tolerance.ofRel_distance] at edge
         by_contra unrelated
-        rw [if_neg unrelated] at edge
+        rw [ite_eq_right unrelated] at edge
         norm_num at edge
       exact Relation.EqvGen.trans _ _ _ ih (Relation.EqvGen.rel _ _ related)
 
@@ -712,7 +712,7 @@ theorem ofSetoid_sup_eq_closure [Fintype V] (E F : Setoid V) [DecidableRel E.r]
       (fun related => related.elim (fun h => Or.inl (E.symm' h)) (fun h => Or.inr (F.symm' h)))
       x y with zero | one
   · rw [zero]
-    rw [if_neg]
+    rw [ite_eq_right]
     intro related
     have := (closure_ofRel_indistinguishable_iff (fun a b => E a b ∨ F a b)
       (fun z => Or.inl (E.refl' z))
@@ -720,7 +720,7 @@ theorem ofSetoid_sup_eq_closure [Fintype V] (E F : Setoid V) [DecidableRel E.r]
       (join.mp related)
     rw [Tolerance.indistinguishable_iff_similarity_one, zero] at this
     norm_num at this
-  · rw [one, if_pos]
+  · rw [one, ite_eq_left]
     apply join.mpr
     apply (closure_ofRel_indistinguishable_iff (fun a b => E a b ∨ F a b)
       (fun z => Or.inl (E.refl' z))
@@ -848,20 +848,20 @@ theorem graphtropy_setoid_sup_add_inf :
       related.elim (fun h => (le_sup_left : E ≤ E ⊔ F) h) (fun h => (le_sup_right : F ≤ E ⊔ F) h)
     by_cases first : E x y
     · have notForced : ¬ ((E ⊔ F) x y ∧ ¬ (E x y ∨ F x y)) := fun h => h.2 (Or.inl first)
-      rw [if_pos first, if_pos (below (Or.inl first)), if_neg notForced]
+      rw [ite_eq_left first, ite_eq_left (below (Or.inl first)), ite_eq_right notForced]
       split_ifs <;> norm_num
     · by_cases second : F x y
       · have notForced : ¬ ((E ⊔ F) x y ∧ ¬ (E x y ∨ F x y)) := fun h => h.2 (Or.inr second)
-        rw [if_pos second, if_pos (below (Or.inr second)), if_neg notForced, if_neg first]
+        rw [ite_eq_left second, ite_eq_left (below (Or.inr second)), ite_eq_right notForced, ite_eq_right first]
         norm_num
-      · rw [if_neg first, if_neg second]
+      · rw [ite_eq_right first, ite_eq_right second]
         by_cases joined : (E ⊔ F) x y
         · have forcedPair : (E ⊔ F) x y ∧ ¬ (E x y ∨ F x y) :=
             ⟨joined, fun h => h.elim first second⟩
-          rw [if_pos joined, if_pos forcedPair]
+          rw [ite_eq_left joined, ite_eq_left forcedPair]
           norm_num
         · have notForced : ¬ ((E ⊔ F) x y ∧ ¬ (E x y ∨ F x y)) := fun h => joined h.1
-          rw [if_neg joined, if_neg notForced]
+          rw [ite_eq_right joined, ite_eq_right notForced]
           norm_num
   linarith
 
@@ -885,7 +885,7 @@ theorem graphtropy_setoid_sup_add_inf_of_le (le : E ≤ F) :
     have vanish : (fun x y => if (E ⊔ F) x y ∧ ¬ (E x y ∨ F x y) then (1 : ℚ) else 0) =
         fun _ _ => 0 := by
       funext x y
-      rw [if_neg]
+      rw [ite_eq_right]
       rintro ⟨joined, neither⟩
       rw [sup_eq_right.mpr le] at joined
       exact neither (Or.inr joined)

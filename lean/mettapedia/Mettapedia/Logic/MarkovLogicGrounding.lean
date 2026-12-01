@@ -634,7 +634,7 @@ theorem smoke_queryProb_cancerAlice_eq_two_thirds :
   have htotal : (clauseMassSemantics smokeGroundMLN smokeFullSupport).totalMass ≠ 0 := by
     rw [smoke_totalMass_eq_nine]; norm_num
   unfold Mettapedia.ProbabilityTheory.MassSemantics.queryProb
-  rw [if_neg htotal, smoke_queryMass_cancerAlice_eq_six, smoke_totalMass_eq_nine]
+  rw [ite_eq_right htotal, smoke_queryMass_cancerAlice_eq_six, smoke_totalMass_eq_nine]
   have hr : (6 : ℝ) / 9 = (2 : ℝ) / 3 := by
     ring_nf
   simpa [ENNReal.ofReal_div_of_pos] using congrArg ENNReal.ofReal hr
@@ -656,7 +656,7 @@ theorem smoke_queryStrength_impossible_eq_zero :
   have htotal : (clauseMassSemantics smokeGroundMLN smokeFullSupport).totalMass ≠ 0 := by
     rw [smoke_totalMass_eq_nine]; norm_num
   unfold Mettapedia.ProbabilityTheory.MassSemantics.queryProb
-  rw [if_neg htotal, smoke_queryMass_impossible_eq_zero, smoke_totalMass_eq_nine]
+  rw [ite_eq_right htotal, smoke_queryMass_impossible_eq_zero, smoke_totalMass_eq_nine]
   simp
 
 end SmokesQueryStrength
@@ -1167,7 +1167,7 @@ theorem exist_queryProb_relAB_eq_two_thirds :
   have htotal : (clauseMassSemantics existGroundMLN existFullSupport).totalMass ≠ 0 := by
     rw [exist_totalMass_eq_nine]; norm_num
   unfold Mettapedia.ProbabilityTheory.MassSemantics.queryProb
-  rw [if_neg htotal, exist_queryMass_relAB_eq_six, exist_totalMass_eq_nine]
+  rw [ite_eq_right htotal, exist_queryMass_relAB_eq_six, exist_totalMass_eq_nine]
   have hr : (6 : ℝ) / 9 = (2 : ℝ) / 3 := by ring_nf
   simpa [ENNReal.ofReal_div_of_pos] using congrArg ENNReal.ofReal hr
 

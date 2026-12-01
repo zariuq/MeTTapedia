@@ -70,8 +70,8 @@ theorem dedup_eq_foldr : ∀ members : List ℕ,
   | member :: rest => by
       rw [List.foldr_cons, ← dedup_eq_foldr rest]
       by_cases inRest : member ∈ rest
-      · rw [List.dedup_cons_of_mem inRest, if_pos (by simpa [List.contains_iff_mem, List.mem_dedup] using inRest)]
-      · rw [List.dedup_cons_of_notMem inRest, if_neg (by simpa [List.contains_iff_mem, List.mem_dedup] using inRest)]
+      · rw [List.dedup_cons_of_mem inRest, ite_eq_left (by simpa [List.contains_iff_mem, List.mem_dedup] using inRest)]
+      · rw [List.dedup_cons_of_notMem inRest, ite_eq_right (by simpa [List.contains_iff_mem, List.mem_dedup] using inRest)]
 
 theorem list_dedup {members : α → List ℕ} (hMembers : CodeComputable members) :
     CodeComputable fun argument => (members argument).dedup :=
@@ -390,7 +390,7 @@ theorem arrangements_succ (block : ReplicationBlock) (fuel : ℕ) (input : Prene
             (arrangements block fuel))).flatten := by
   rcases input with ⟨form, _ | ⟨first, rest⟩⟩
   · rfl
-  · simp only [arrangements, leastKeyed, List.length_cons, Nat.add_one_ne_zero, if_false, List.map_map,
+  · simp only [arrangements, leastKeyed, List.length_cons, Nat.add_one_ne_zero, ite_false, List.map_map,
       Function.comp_def, zipWith_map_self, keyedArrangements, List.tail_cons, List.getD_cons_zero]
     rw [List.flatMap_def]
 
@@ -591,7 +591,7 @@ theorem absorbOnce_eq (block : ReplicationBlock) (canonical : Pattern → Patter
       · simp [isReplicated]
       · by_cases same : label = block.replicate
         · subst same
-          simp only [isReplicated, argumentOf?, beq_self_eq_true, if_true]
+          simp only [isReplicated, argumentOf?, beq_self_eq_true, ite_true]
           rfl
         · simp [isReplicated, same]
       · simp [isReplicated]
@@ -654,7 +654,7 @@ theorem absorbOnce_congr (block : ReplicationBlock) {first second : Pattern → 
     apply same
     simp only [absorbQueries, List.mem_flatMap, List.mem_range]
     refine ⟨position, List.mem_range.mp inRange, ?_⟩
-    rw [if_pos replicated]
+    rw [ite_eq_left replicated]
     simp only [List.mem_cons, List.mem_flatMap] at member ⊢
     rcases member with rfl | rfl | rfl | member
     · exact .inl rfl
@@ -1078,8 +1078,8 @@ theorem recanonAnswer_questions (block : ReplicationBlock) (k : ℕ) (component 
       · by_cases multiset : label ∈ block.multisets
         · simp [recanonAnswer, recanonQuestions, isApply, applyLabel, applyArguments, restricted, multiset,
             recanonWith, normalFamily, Function.comp_def]
-        · simp only [recanonAnswer, recanonQuestions, isApply, if_true, recanonWith, if_neg restricted,
-            if_neg multiset]
+        · simp only [recanonAnswer, recanonQuestions, isApply, ite_true, recanonWith, ite_eq_right restricted,
+            ite_eq_right multiset]
           split_ifs with first second
           · exact absurd (of_decide_eq_true first) restricted
           · simp [applyLabel] at second
@@ -1153,7 +1153,7 @@ theorem normalFamily_succ (block : ReplicationBlock) (k : ℕ) (input : ℕ × P
         readingQuestions block (replay block form (roundsSoFar block k (0, form, pattern)
           form.components.length)).prune := by
       simp [normalAsk, roundsSoFar_length, List.take_of_length_le]
-    simp only [normalFinish, if_true, taken, last, reading, replayed, readingLeast_answers, normalFamily, normalizeWith]
+    simp only [normalFinish, ite_true, taken, last, reading, replayed, readingLeast_answers, normalFamily, normalizeWith]
     rw [← absorbRounds_eq_iterate]
     rfl
   by_cases one : tag = 1
@@ -1469,13 +1469,13 @@ theorem canonPCalls_smaller (parameter : ℕ) (pattern : Pattern) :
             simp [canonPCalls, isApply, applyArguments, isLambda] at member
             subst member
             exact patternCode_lt_apply (List.mem_singleton_self _)
-      · simp only [canonPCalls, isApply, applyArguments, if_true, List.length_cons] at member
+      · simp only [canonPCalls, isApply, applyArguments, ite_true, List.length_cons] at member
         simp only [show (rest.length + 1 + 1 = 1) = False by simp, decide_false, Bool.false_and, Bool.false_eq_true,
-          if_false, List.mem_map] at member
+          ite_false, List.mem_map] at member
         obtain ⟨element, inArguments, rfl⟩ := member
         exact patternCode_lt_apply inArguments
   | collection kind elements rest =>
-      simp only [canonPCalls, isApply, isCollection, collectionElements, Bool.false_eq_true, if_false, if_true,
+      simp only [canonPCalls, isApply, isCollection, collectionElements, Bool.false_eq_true, ite_false, ite_true,
         List.mem_map] at member
       obtain ⟨element, inElements, rfl⟩ := member
       exact patternCode_lt_collection inElements

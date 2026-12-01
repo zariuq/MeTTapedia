@@ -113,18 +113,18 @@ theorem nativeCheckCertificate_eq_pipeline (configuration : Configuration) :
     cCorePrepare? nativeObserveFinal
   by_cases profileWidth :
       configuration.profile.profileDigest.length = digestWidth
-  · rw [if_pos profileWidth, if_pos profileWidth]
+  · rw [ite_eq_left profileWidth, ite_eq_left profileWidth]
     by_cases sourceWidth :
         configuration.profile.sourceDigest.length = digestWidth
-    · rw [if_pos sourceWidth, if_pos sourceWidth]
+    · rw [ite_eq_left sourceWidth, ite_eq_left sourceWidth]
       by_cases profileMatches :
           configuration.certificate.profileDigest =
             configuration.profile.profileDigest
-      · rw [if_pos profileMatches, if_pos profileMatches]
+      · rw [ite_eq_left profileMatches, ite_eq_left profileMatches]
         by_cases sourceMatches :
             configuration.certificate.sourceDigest =
               configuration.profile.sourceDigest
-        · rw [if_pos sourceMatches, if_pos sourceMatches]
+        · rw [ite_eq_left sourceMatches, ite_eq_left sourceMatches]
           cases termsEq :
               materializeTerms? configuration.profile
                 configuration.certificate with
@@ -153,13 +153,13 @@ theorem nativeCheckCertificate_eq_pipeline (configuration : Configuration) :
                           by_cases finalMatches :
                               finalResultId =
                                 configuration.certificate.goalTerm
-                          · rw [if_pos finalMatches, if_pos finalMatches]
+                          · rw [ite_eq_left finalMatches, ite_eq_left finalMatches]
                             rfl
-                          · rw [if_neg finalMatches, if_neg finalMatches]
-        · rw [if_neg sourceMatches, if_neg sourceMatches]
-      · rw [if_neg profileMatches, if_neg profileMatches]
-    · rw [if_neg sourceWidth, if_neg sourceWidth]
-  · rw [if_neg profileWidth, if_neg profileWidth]
+                          · rw [ite_eq_right finalMatches, ite_eq_right finalMatches]
+        · rw [ite_eq_right sourceMatches, ite_eq_right sourceMatches]
+      · rw [ite_eq_right profileMatches, ite_eq_right profileMatches]
+    · rw [ite_eq_right sourceWidth, ite_eq_right sourceWidth]
+  · rw [ite_eq_right profileWidth, ite_eq_right profileWidth]
 
 /-- Big-step addressed reference.  Allocation failure is an explicit safe
 rejection rather than implicit modular wraparound. -/

@@ -269,19 +269,19 @@ theorem actor_count_zero {Γ : Ctx sig} {n : Nat} (selected : Origin n → Bool)
     (notChosen : selected actor.origin = false) : originCount selected actor.marks = 0 := by
   cases actor with
   | publication => simp only [Actor.marks, Actor.render, ActiveSyntaxMarking.mark, out1, originCount,
-      notChosen, Bool.false_eq_true, if_false]
+      notChosen, Bool.false_eq_true, ite_false]
   | waiter =>
       simp only [Actor.marks, Actor.render]
       rw [input_header]
-      simp only [inp1, ActiveSyntaxMarking.mark, originCount, notChosen, Bool.false_eq_true, if_false]
+      simp only [inp1, ActiveSyntaxMarking.mark, originCount, notChosen, Bool.false_eq_true, ite_false]
   | output =>
       simp only [Actor.marks, Actor.render]
       rw [output_header]
-      simp only [out1, ActiveSyntaxMarking.mark, originCount, notChosen, Bool.false_eq_true, if_false]
+      simp only [out1, ActiveSyntaxMarking.mark, originCount, notChosen, Bool.false_eq_true, ite_false]
   | input =>
       simp only [Actor.marks, Actor.render]
       rw [input_header]
-      simp only [inp1, ActiveSyntaxMarking.mark, originCount, notChosen, Bool.false_eq_true, if_false]
+      simp only [inp1, ActiveSyntaxMarking.mark, originCount, notChosen, Bool.false_eq_true, ite_false]
 
 theorem actors_count_zero {Γ : Ctx sig} {n : Nat} (selected : Origin n → Bool) (actors : List (Actor n Γ))
     (notChosen : ∀ actor ∈ actors, selected actor.origin = false) :
@@ -298,15 +298,15 @@ theorem idle_count_zero {Label : Type} {Γ : Ctx sig} (selected : Label → Bool
     originCount selected (ActiveSyntaxMarking.mark origin (lower atom)) = 0 := by
   cases head with
   | output => rw [lower_out1]; simp only [out1, ActiveSyntaxMarking.mark, originCount, notChosen,
-      Bool.false_eq_true, if_false]
+      Bool.false_eq_true, ite_false]
   | input1 => rw [lower_inp1]; simp only [inp1, ActiveSyntaxMarking.mark, originCount, notChosen,
-      Bool.false_eq_true, if_false]
+      Bool.false_eq_true, ite_false]
   | input2 => rw [lower_inp2]; simp only [receivePair, inp1, ActiveSyntaxMarking.mark, originCount, notChosen,
-      Bool.false_eq_true, if_false]
+      Bool.false_eq_true, ite_false]
   | server1 => rw [lower_rep, lower_inp1]; simp only [rep, inp1, ActiveSyntaxMarking.mark, originCount, notChosen,
-      Bool.false_eq_true, if_false]
+      Bool.false_eq_true, ite_false]
   | server2 => rw [lower_rep, lower_inp2]; simp only [rep, receivePair, inp1, ActiveSyntaxMarking.mark, originCount,
-      notChosen, Bool.false_eq_true, if_false]
+      notChosen, Bool.false_eq_true, ite_false]
 
 theorem parallel_count_zero {α : Type u} {Label : Type v} (selected : Label → Bool)
     (marked : α → ActiveMarking.Tree Label) (positions : List α)
@@ -320,19 +320,19 @@ theorem parallel_count_zero {α : Type u} {Label : Type v} (selected : Label →
 
 theorem lower_receiver {Γ : Ctx sig} (persistent : Bool) (channel : Name Γ) (body : Proc (.nm :: Γ)) :
     lower (receiver persistent channel body) = receiver persistent channel (lower body) := by
-  cases persistent <;> simp only [receiver, Bool.false_eq_true, if_false, if_true, lower_rep, lower_inp1]
+  cases persistent <;> simp only [receiver, Bool.false_eq_true, ite_false, ite_true, lower_rep, lower_inp1]
 
 theorem rename_receiver {Γ Δ : Ctx sig} (persistent : Bool) (channel : Name Γ)
     (body : Proc (.nm :: Γ)) (environment : Ren sig Γ Δ) :
     rename environment (receiver persistent channel body) =
       receiver persistent (rename environment channel) (rename (liftRen environment [.nm]) body) := by
-  cases persistent <;> simp only [receiver, Bool.false_eq_true, if_false, if_true, rename_rep, rename_inp1]
+  cases persistent <;> simp only [receiver, Bool.false_eq_true, ite_false, ite_true, rename_rep, rename_inp1]
 
 theorem mark_receiver {Label : Type} {Γ : Ctx sig} (persistent : Bool) (origin : Label)
     (channel : Name Γ) (body : Proc (.nm :: Γ)) :
     ActiveSyntaxMarking.mark origin (receiver persistent channel body) =
       receiverMarks persistent origin (ActiveSyntaxMarking.mark origin body) := by
-  cases persistent <;> simp only [receiver, receiverMarks, Bool.false_eq_true, if_false, if_true,
+  cases persistent <;> simp only [receiver, receiverMarks, Bool.false_eq_true, ite_false, ite_true,
     rep, inp1, ActiveSyntaxMarking.mark]
 
 theorem row_output {Γ : Ctx sig} {n : Nat} (registry : Fin n → Slot Γ) (frame : List (Proc Γ))
@@ -439,7 +439,7 @@ theorem residual_registry {Γ : Ctx sig} {n : Nat} (registry : Fin n → Slot Γ
           par (parallel ((entries registry).map Actor.render))
             (par (rep (inp1 (.var (ambient n .nm channel)) (rename (liftRen (ambient n) [.nm]) (lower body))))
               (rename (ambient n) (lower (parallel (remainingFrame frame output input))))) := by
-        simp only [updatedFrame, if_true, parallel, assembly, lower_par, rename_par, server]
+        simp only [updatedFrame, ite_true, parallel, assembly, lower_par, rename_par, server]
       have exchanged := (StructuralEq.parAssoc
         (rep (inp1 (.var (ambient n .nm channel)) (rename (liftRen (ambient n) [.nm]) (lower body))))
         (parallel ((entries registry).map Actor.render))
@@ -532,7 +532,7 @@ theorem source_frame_step {Γ : Ctx sig} (frame : List (Proc Γ))
           ((StructuralEq.par (.refl _) (.par (.repUnfold _) (.refl _))).trans
             ((StructuralEq.par (.refl _) (.parAssoc _ _ _)).trans (StructuralEq.parAssoc _ _ _).symm))
       refine ⟨_, par (inst body (.var datum)) kept, before, .parL _ (.comm1 _ _ _), ?_⟩
-      simp only [updatedFrame, if_true, parallel, originalInput, receiver, if_true]
+      simp only [updatedFrame, ite_true, parallel, originalInput, receiver, ite_true]
       exact .refl _
 
 /-- Tuple source owners remain unchanged while the selected ordinary source

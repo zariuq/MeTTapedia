@@ -133,7 +133,7 @@ theorem symmetricClose_laws {Node : Type uNode} :
     intro network
     ext connection
     rcases connection with ⟨source, target⟩
-    simp only [symmetricClose, reverse, Set.mem_union, Set.mem_setOf_eq]
+    simp only [symmetricClose, reverse, Set.mem_union, Set.mem_ofPred_eq]
     aesop
 
 /-- Symmetric closure as a proved relational closure system. -/

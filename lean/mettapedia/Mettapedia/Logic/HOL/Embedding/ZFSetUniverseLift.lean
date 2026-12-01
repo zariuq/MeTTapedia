@@ -243,7 +243,7 @@ noncomputable def lowerValue (x : ZFSet.{u + 1}) : ZFSet.{u} := by
 
 theorem lift_lowerValue {x : ZFSet.{u + 1}} (hx : x ∈ carrierCode) :
     lift (lowerValue x) = x := by
-  simp only [lowerValue, dif_pos hx]
+  simp only [lowerValue, dite_eq_left hx]
   exact lift_decode ⟨x, hx⟩
 
 theorem lowerValue_lift (x : ZFSet.{u}) : lowerValue (lift x) = x :=
@@ -303,7 +303,7 @@ noncomputable def extendCarrierMap (F : Elements carrierCode.{u} → Elements ca
 
 theorem extendCarrierMap_at (F : Elements carrierCode.{u} → Elements carrierCode.{u})
     (x : Elements carrierCode.{u}) : extendCarrierMap F x.1 = (F x).1 := by
-  simp only [extendCarrierMap, dif_pos x.2]
+  simp only [extendCarrierMap, dite_eq_left x.2]
 
 noncomputable def carrierReplacement (a : Elements carrierCode.{u})
     (F : Elements carrierCode.{u} → Elements carrierCode.{u}) : Elements carrierCode.{u} :=

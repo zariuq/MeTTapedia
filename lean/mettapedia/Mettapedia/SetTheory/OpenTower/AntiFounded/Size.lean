@@ -114,7 +114,7 @@ theorem smallMembers_streamAt (n : ℕ) : SmallMembers ℵ₀ (streamAt.{u} A n)
   constructor
   · rintro (rfl | ⟨hn, rfl⟩)
     · exact ⟨⟨true⟩, rfl⟩
-    · exact ⟨⟨false⟩, by simp only [Bool.false_eq_true, if_false, if_pos hn]⟩
+    · exact ⟨⟨false⟩, by simp only [Bool.false_eq_true, ite_false, ite_eq_left hn]⟩
   · rintro ⟨⟨b⟩, rfl⟩
     cases b
     · by_cases hn : n ∈ A

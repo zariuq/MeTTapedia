@@ -96,7 +96,7 @@ theorem restrict_satisfies {source : Rules Head}
   | constantType name type =>
       change (if name ∈ constantNames requirements then source.constantType name else none) =
         some type
-      rw [if_pos (constantName_mem member)]
+      rw [ite_eq_left (constantName_mem member)]
       exact original
   | rootStep n left right => exact RetainedRoot.seed member
 

@@ -53,7 +53,7 @@ theorem root_value_readout {ambient : Nat} {value : ContextualValue}
     instantiateValue? value ambient 0 [] = some value.body := by
   have occurrence : occurrenceAssignment 0 0 [] = Pattern.bvar := by
     funext index
-    simp only [occurrenceAssignment, Nat.not_lt_zero, if_false, Nat.sub_zero, Nat.zero_add]
+    simp only [occurrenceAssignment, Nat.not_lt_zero, ite_false, Nat.sub_zero, Nat.zero_add]
   rcases root with ⟨dependencies, caller, scopeProof⟩
   simp [instantiateValue?, dependencies, caller, occurrence, scopeProof]
 

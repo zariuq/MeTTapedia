@@ -82,12 +82,12 @@ def squash {n : Nat} (target value : Fin (n + 1)) (different : value ≠ target)
 theorem squash_val_below {n : Nat} {target value : Fin (n + 1)} (different : value ≠ target)
     (lower : value.val < target.val) : (squash target value different).val = value.val := by
   unfold squash
-  rw [dif_pos lower]
+  rw [dite_eq_left lower]
 
 theorem squash_val_above {n : Nat} {target value : Fin (n + 1)} (different : value ≠ target)
     (notLower : ¬ value.val < target.val) : (squash target value different).val = value.val - 1 := by
   unfold squash
-  rw [dif_neg notLower]
+  rw [dite_eq_right notLower]
 
 private theorem not_target_is_positive {n : Nat} {target value : Fin (n + 1)}
     (different : value ≠ target) (notLower : ¬ value.val < target.val) : 0 < value.val := by
@@ -161,7 +161,7 @@ theorem findFrom_some_agrees {n : Nat} (p : Fin n → Bool) (start : Nat) (found
     (hit : findFrom n p start = some found) : start ≤ found.val ∧ p found = true := by
   rw [findFrom] at hit
   by_cases enough : start < n
-  · rw [dif_pos enough] at hit
+  · rw [dite_eq_left enough] at hit
     cases agrees : p ⟨start, enough⟩ with
     | true =>
       rw [agrees] at hit
@@ -171,7 +171,7 @@ theorem findFrom_some_agrees {n : Nat} (p : Fin n → Bool) (start : Nat) (found
       rw [agrees] at hit
       have later := findFrom_some_agrees p (start + 1) found hit
       exact ⟨Nat.le_trans (Nat.le_succ _) later.1, later.2⟩
-  · rw [dif_neg enough] at hit
+  · rw [dite_eq_right enough] at hit
     cases hit
 termination_by n - start
 decreasing_by
@@ -182,7 +182,7 @@ theorem findFrom_none_avoids {n : Nat} (p : Fin n → Bool) (start : Nat)
     p index = false := by
   rw [findFrom] at miss
   by_cases enough : start < n
-  · rw [dif_pos enough] at miss
+  · rw [dite_eq_left enough] at miss
     cases agrees : p ⟨start, enough⟩ with
     | true =>
       rw [agrees] at miss

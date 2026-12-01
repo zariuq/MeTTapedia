@@ -128,7 +128,7 @@ theorem expand_appendEvent {Payload : Type uPayload} [DecidableEq Payload]
               run.firstIdentity + run.repetitions = event.1 ∧ run.repetitions < maximum
           · simp only [appendEvent, coalesces, expand, List.flatMap_cons,
               List.flatMap_nil, List.append_nil]
-            simp only [and_self, if_true, List.flatMap_cons, List.flatMap_nil, List.append_nil]
+            simp only [and_self, ite_true, List.flatMap_cons, List.flatMap_nil, List.append_nil]
             have extension := Run.extend_expansion run
             simpa [coalesces.1, coalesces.2.1] using extension
           · simp [appendEvent, coalesces, expand, Run.expand, List.range'_succ]

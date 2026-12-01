@@ -128,7 +128,7 @@ private theorem list_found_returns (state : State) (values : List Atom) (index :
       value (by decide) (by decide) _ (by decide)
     change ((if (index : Int) < 0 then Except.ok (state, []) else
       Except.ok (state, (values[(index : Int).toNat]?).toList)) : Effects.Result) = .ok (state, [value])
-    rw [if_neg (by omega), Int.toNat_natCast, List.getElem?_eq_getElem bounded]
+    rw [ite_eq_right (by omega), Int.toNat_natCast, List.getElem?_eq_getElem bounded]
     rfl
   have matched : SpaceSemantics.matchValue bindings (.var "value") value =
       some (("value", value) :: bindings) := by

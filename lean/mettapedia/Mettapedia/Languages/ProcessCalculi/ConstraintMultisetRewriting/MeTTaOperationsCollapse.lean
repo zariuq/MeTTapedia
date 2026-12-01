@@ -236,7 +236,7 @@ theorem constrain_first : answerOccurrences label (p x) x constrained = {1} := b
     · have equation := solved (p x, label 4) (by simp)
       change subst σ (p x) = subst σ (label 4) at equation
       simp only [label, show (4 : Nat) ≠ 0 by decide, show (4 : Nat) ≠ 1 by decide,
-        show (4 : Nat) ≠ 2 by decide, show (4 : Nat) ≠ 6 by decide, if_false, p,
+        show (4 : Nat) ≠ 2 by decide, show (4 : Nat) ≠ 6 by decide, ite_false, p,
         Insertion.subst_wrap] at equation
       exact absurd equation.symm (atom_ne_wrap _ _)
   · intro member
@@ -302,8 +302,8 @@ theorem private_query_ignores_order :
       · exact .inr rfl
       · have equation := solved (p y, label 2) (by simp [before])
         change subst σ (p y) = subst σ (label 2) at equation
-        simp only [label, show (2 : Nat) ≠ 0 by decide, show (2 : Nat) ≠ 1 by decide, if_true,
-          if_false, p, q, Insertion.subst_wrap] at equation
+        simp only [label, show (2 : Nat) ≠ 0 by decide, show (2 : Nat) ≠ 1 by decide, ite_true,
+          ite_false, p, q, Insertion.subst_wrap] at equation
         simp [Insertion.wrap] at equation
     · intro member
       simp only [Finset.mem_insert, Finset.mem_singleton] at member
@@ -332,13 +332,13 @@ theorem private_query_ignores_order :
       · exact .inr rfl
       · have equation := solved (p y, label 2) (by simp)
         change subst σ (p y) = subst σ (label 2) at equation
-        simp only [label, show (2 : Nat) ≠ 0 by decide, show (2 : Nat) ≠ 1 by decide, if_true,
-          if_false, p, q, Insertion.subst_wrap] at equation
+        simp only [label, show (2 : Nat) ≠ 0 by decide, show (2 : Nat) ≠ 1 by decide, ite_true,
+          ite_false, p, q, Insertion.subst_wrap] at equation
         simp [Insertion.wrap] at equation
       · have equation := solved (p y, label 4) (by simp)
         change subst σ (p y) = subst σ (label 4) at equation
         simp only [label, show (4 : Nat) ≠ 0 by decide, show (4 : Nat) ≠ 1 by decide,
-          show (4 : Nat) ≠ 2 by decide, show (4 : Nat) ≠ 6 by decide, if_false, p,
+          show (4 : Nat) ≠ 2 by decide, show (4 : Nat) ≠ 6 by decide, ite_false, p,
           Insertion.subst_wrap] at equation
         rw [bound] at equation
         simp [Insertion.wrap, two] at equation
@@ -639,7 +639,7 @@ theorem twin_preserves_validity {label : O → Atom} {rule : RuleInstance Atom}
       have same : Check.matches atomAction σ label (insert n before.present) t =
           Check.matches atomAction σ label before.present t := by
         unfold Check.matches
-        rw [Finset.filter_insert, if_neg unseen]
+        rw [Finset.filter_insert, ite_eq_right unseen]
       rw [same]
       exact original
 

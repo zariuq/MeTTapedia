@@ -93,11 +93,11 @@ private theorem packed_rollback {retained : Finset Nat} {active : Configuration 
   have mark : (packConfig retained active).entryMark = active.entryMark := rfl
   simp only [step,movedPhase,phase,trailSize,mark]
   by_cases ends : active.memory.trail.size = active.entryMark
-  · simp only [if_pos ends,Option.map_some,pack_rollback_terminal]
+  · simp only [ite_eq_left ends,Option.map_some,pack_rollback_terminal]
     rfl
-  · simp only [if_neg ends]
+  · simp only [ite_eq_right ends]
     by_cases more : active.entryMark < active.memory.trail.size
-    · simp only [if_pos more]
+    · simp only [ite_eq_left more]
       obtain ⟨after,undo⟩ := has_live_undo ready.fits ready.allocated (by omega)
       have packedUndo : (packConfig retained active).memory.undoLast = .ok (packMemory retained after) := by
         change (packMemory retained active.memory).undoLast = _
@@ -105,7 +105,7 @@ private theorem packed_rollback {retained : Finset Nat} {active : Configuration 
         rfl
       rw [packedUndo,undo]
       rfl
-    · simp only [if_neg more]
+    · simp only [ite_eq_right more]
       rfl
 
 private inductive LeafShape (σ : LPSignature.{0,0,0,0}) : Cell σ → Prop where
@@ -154,11 +154,11 @@ private theorem packed_comparison {retained : Finset Nat} {active : Configuratio
       some (relocate (rank retained) cellR) := packHeap_read keepsR storedR
     simp only [step,movedPhase,phase,agenda,movedAgenda,packedReadL,packedReadR,rootReadL,rootReadR]
     by_cases same : rootL = rootR
-    · simp only [same,if_true,Option.map_some]
+    · simp only [same,ite_true,Option.map_some]
       rfl
     · have separate : rank retained rootL ≠ rank retained rootR :=
         fun eq => same (ranks_injective_on_retained keepsL keepsR eq)
-      rw [if_neg separate,if_neg same,packedCellL,packedCellR,storedL,storedR]
+      rw [ite_eq_right separate,ite_eq_right same,packedCellL,packedCellR,storedL,storedR]
       have earlier (name : σ.vars) := congrArg some
         (pack_after_binding retained active rest rootL name rootR
           keepsL keepsR (ready.allocated _ keepsL) (ready.allocated _ keepsR))
@@ -174,31 +174,31 @@ private theorem packed_comparison {retained : Finset Nat} {active : Configuratio
       · rename_i nameL nameR
         by_cases older : rootL < rootR
         · have movedOlder := (below_mark_iff (boundary := rootR) keepsL).mpr older
-          simpa only [relocate,Option.map_none,if_pos older,if_pos movedOlder,Option.map_some] using later nameR
+          simpa only [relocate,Option.map_none,ite_eq_left older,ite_eq_left movedOlder,Option.map_some] using later nameR
         · have notOlder := fun test => older ((below_mark_iff (boundary := rootR) keepsL).mp test)
-          simpa only [relocate,Option.map_none,if_neg older,if_neg notOlder,Option.map_some] using earlier nameL
+          simpa only [relocate,Option.map_none,ite_eq_right older,ite_eq_right notOlder,Option.map_some] using earlier nameL
       · exact earlier _
       · exact earlier _
       · exact later _
       · rename_i symbolL symbolR
         by_cases equal : symbolL = symbolR
-        · simp only [relocate,if_pos equal,Option.map_some]
+        · simp only [relocate,ite_eq_left equal,Option.map_some]
           rfl
-        · simpa only [relocate,if_neg equal] using fails
+        · simpa only [relocate,ite_eq_right equal] using fails
       · exact fails
       · exact later _
       · exact fails
       · rename_i symbolL argumentsL symbolR argumentsR
         by_cases matching : symbolL = symbolR ∧ argumentsL.size = argumentsR.size
-        · simp only [relocate,Array.size_map,if_pos matching,visited]
+        · simp only [relocate,Array.size_map,ite_eq_left matching,visited]
           cases seen active.visited rootL rootR
-          · simp only [Bool.false_eq_true,if_false,Array.toList_map,Option.map_some,packMachine,packConfig]
+          · simp only [Bool.false_eq_true,ite_false,Array.toList_map,Option.map_some,packMachine,packConfig]
             have zipped := move_zip (rank retained) argumentsL.toList argumentsR.toList
             simp only [packPairs,List.map_append,List.map_cons,zipped,packed_ordered_pair retained keepsR]
             rfl
-          · simp only [if_true,Option.map_some]
+          · simp only [ite_true,Option.map_some]
             rfl
-        · simpa only [relocate,Array.size_map,if_neg matching] using fails
+        · simpa only [relocate,Array.size_map,ite_eq_right matching] using fails
 
 /-- The actual source machine takes the same next step on the packed
 heap. A variable-only cycle is outside the compare invariant; the
@@ -367,7 +367,7 @@ theorem running_successor_ready {retained : Finset Nat} {active next : Configura
     · cases reason <;> simp [ends,rollbackTerminal] at takes
     · by_cases more : active.entryMark < active.memory.trail.size
       · obtain ⟨after,undone⟩ := has_live_undo ready.fits ready.allocated (by omega)
-        simp only [if_neg ends,if_pos more,undone,Option.some.injEq,Machine.running.injEq] at takes
+        simp only [ite_eq_right ends,ite_eq_left more,undone,Option.some.injEq,Machine.running.injEq] at takes
         subst next
         have afterFits := (pack_unwind_loop ready.fits ((unwind_once active.memory).trans undone)).2
         exact ⟨afterFits,fun slot kept => (undo_size undone).symm ▸ ready.allocated slot kept,
@@ -393,8 +393,8 @@ theorem running_successor_ready {retained : Finset Nat} {active next : Configura
         exact ⟨ready.fits,ready.allocated,later,ready.visited,fun _ => ready.variablePaths phase⟩
       simp only [step,phase,agenda,readL,readR] at takes
       by_cases equal : rootL = rootR
-      · exact proceed (by simpa only [if_pos equal] using takes)
-      · simp only [if_neg equal,storedL,storedR] at takes
+      · exact proceed (by simpa only [ite_eq_left equal] using takes)
+      · simp only [ite_eq_right equal,storedL,storedR] at takes
         have linkLeft (name : σ.vars) (bound : some (afterBinding active rest rootL name rootR) = some (.running next)) :=
           ready_after_binding ready phase later keepsL keepsR equal storedR leafR (Option.some.inj bound)
         have linkRight (name : σ.vars) (bound : some (afterBinding active rest rootR name rootL) = some (.running next)) :=
@@ -404,24 +404,24 @@ theorem running_successor_ready {retained : Finset Nat} {active next : Configura
         cases terminal_shape cellL leafL <;> cases terminal_shape cellR leafR
         · rename_i nameL nameR
           by_cases older : rootL < rootR
-          · exact linkRight nameR (by simpa only [if_pos older] using takes)
-          · exact linkLeft nameL (by simpa only [if_neg older] using takes)
+          · exact linkRight nameR (by simpa only [ite_eq_left older] using takes)
+          · exact linkLeft nameL (by simpa only [ite_eq_right older] using takes)
         · exact linkLeft _ takes
         · exact linkLeft _ takes
         · exact linkRight _ takes
         · rename_i symbolL symbolR
           by_cases same : symbolL = symbolR
-          · exact proceed (by simpa only [if_pos same] using takes)
-          · exact failReady (by simpa only [if_neg same] using takes)
+          · exact proceed (by simpa only [ite_eq_left same] using takes)
+          · exact failReady (by simpa only [ite_eq_right same] using takes)
         · exact failReady takes
         · exact linkRight _ takes
         · exact failReady takes
         · rename_i symbolL argsL symbolR argsR
           by_cases shape : symbolL = symbolR ∧ argsL.size = argsR.size
-          · simp only [if_pos shape] at takes
+          · simp only [ite_eq_left shape] at takes
             by_cases previous : seen active.visited rootL rootR = true
-            · exact proceed (by simpa only [if_pos previous] using takes)
-            · simp only [if_neg previous,Option.some.injEq,Machine.running.injEq] at takes
+            · exact proceed (by simpa only [ite_eq_left previous] using takes)
+            · simp only [ite_eq_right previous,Option.some.injEq,Machine.running.injEq] at takes
               subst next
               refine ⟨ready.fits,ready.allocated,?_,?_,fun _ => ready.variablePaths phase⟩
               · intro pair contained
@@ -435,7 +435,7 @@ theorem running_successor_ready {retained : Finset Nat} {active next : Configura
                 · unfold orderedPair
                   split <;> constructor <;> assumption
                 · exact ready.visited pair old
-          · exact failReady (by simpa only [if_neg shape] using takes)
+          · exact failReady (by simpa only [ite_eq_right shape] using takes)
 
 theorem run_steps_preserve_ready (retained : Finset Nat) (fuel : Nat) (source : Machine σ)
     (initial : ∀ active, source = .running active → Ready retained active) :

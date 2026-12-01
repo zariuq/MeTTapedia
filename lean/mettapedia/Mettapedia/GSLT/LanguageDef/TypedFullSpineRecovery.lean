@@ -85,7 +85,7 @@ theorem recoverValue?_fullSpine (dependencies ambient : List TypeExpr)
     recoverValue? dependencies ambient.length dependencies.length
       (fullSpine dependencies.length) target =
       some { dependencies, ambient := ambient.length, body := target } := by
-  simp only [recoverValue?, hscoped, Bool.not_true, Bool.false_eq_true, if_false]
+  simp only [recoverValue?, hscoped, Bool.not_true, Bool.false_eq_true, ite_false]
   rw [variableSpine?_fullSpine]
   simp [recoveryAssignment_fullSpine, substitute_id,
     instantiateValue?, hscoped, occurrenceAssignment_fullSpine]

@@ -154,7 +154,7 @@ theorem labels_instantiateBVarAt (depth : Nat) (replacement : Pattern) :
       · simp [instantiateBVarAt, low]
       · rcases Nat.eq_or_lt_of_le high with equal | greater
         · have shape : index = depth := equal.symm
-          simp only [instantiateBVarAt, if_neg (Nat.not_lt.mpr high), if_pos shape,
+          simp only [instantiateBVarAt, ite_eq_right (Nat.not_lt.mpr high), ite_eq_left shape,
             labels_bvar, List.nil_append]
           exact (labels_liftBVars 0 depth replacement) ▸ List.Subset.refl _
         · have notEqual : ¬ index = depth := (Nat.ne_of_gt greater)
@@ -306,10 +306,10 @@ theorem labels_applyBindings (bindings : Bindings) :
             all_goals try simp at inRest
             rcases boundRest with _ | boundRestVar
             · by_cases sameKind : boundKind = kind
-              · simp only [sameKind, if_pos] at inRest
+              · simp only [sameKind, ite_eq_left] at inRest
                 exact mem_bindingLabels_of_find? found
                   (by simpa [labels_collection] using inRest)
-              · simp only [if_neg sameKind] at inRest
+              · simp only [ite_eq_right sameKind] at inRest
                 simp at inRest
             · simp at inRest
 
@@ -398,7 +398,7 @@ theorem labels_applyBindingsScoped (lhs : Pattern) (bindings : Bindings) :
             all_goals try simp at inRest
             rcases boundRest with _ | boundRestVar
             · by_cases sameKind : boundKind = kind
-              · simp only [sameKind, if_pos] at inRest
+              · simp only [sameKind, ite_eq_left] at inRest
                 rcases hcap : Mettapedia.OSLF.MeTTaIL.Match.captureDepth restVar 0 lhs
                   with _ | dc
                 · rw [hcap] at inRest
@@ -407,7 +407,7 @@ theorem labels_applyBindingsScoped (lhs : Pattern) (bindings : Bindings) :
                 · rw [hcap, labelsList_liftBVars] at inRest
                   exact mem_bindingLabels_of_find? found
                     (by simpa [labels_collection] using inRest)
-              · simp only [if_neg sameKind] at inRest
+              · simp only [ite_eq_right sameKind] at inRest
                 simp at inRest
             · simp at inRest
 
@@ -482,7 +482,7 @@ theorem bindingLabels_mergeBindings :
       · rw [found] at merged
         rcases entry with ⟨entryName, existing⟩
         by_cases same : existing == value
-        · simp only [same, if_pos] at merged
+        · simp only [same, ite_eq_left] at merged
           have tail := bindingLabels_mergeBindings accumulator rest merged
           intro label member
           rcases List.mem_append.mp (tail member) with inAcc | inRest
@@ -594,7 +594,7 @@ theorem bindingLabels_matchRelationArgument (bindings : Bindings)
         simp [bindingLabels]
       · rw [found] at member
         by_cases same : existing = value
-        · simp only [same, if_pos, List.mem_singleton] at member
+        · simp only [same, ite_eq_left, List.mem_singleton] at member
           subst member
           simp [bindingLabels]
         · simp [same] at member

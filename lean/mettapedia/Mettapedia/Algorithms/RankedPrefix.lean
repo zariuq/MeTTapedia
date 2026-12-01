@@ -160,7 +160,7 @@ theorem demand_published_length {Node : Type} [DecidableEq Node]
   | zero => simp [Mettapedia.Machines.MachineCore.runSlice]
   | succ allowance ih =>
       by_cases progress : state.published.length < requested ∧ state.frontier ≠ []
-      · simp only [Mettapedia.Machines.MachineCore.runSlice, demandMachine, if_pos progress]
+      · simp only [Mettapedia.Machines.MachineCore.runSlice, demandMachine, ite_eq_left progress]
         change ((demandMachine graph requested).runSlice allowance (tick graph state)).1.published.length =
           state.published.length + (((demandMachine graph requested).runSlice allowance
             (tick graph state)).2 + 1)

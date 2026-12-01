@@ -359,7 +359,7 @@ theorem afterInventory_covered [DecidableEq O] (scopes : Shared → Finset Nat) 
         · exact (Finset.mem_sdiff.mp retained).1
         · exact False.elim (made (by simpa only [Selection.commit, List.mem_toFinset] using added))
       change row locals _ _ (if occurrence ∈ selection.made then _ else _) ⊆ _
-      rw [if_neg made]
+      rw [ite_eq_right made]
       exact Finset.Subset.trans (row_map locals scopes _ _ (respects_capturedTarget locals captures scopes)
         (inventory.rows occurrence) (worldCovered.rows occurrence old)) oldSubset
   · change observations (activeScopes scopes)

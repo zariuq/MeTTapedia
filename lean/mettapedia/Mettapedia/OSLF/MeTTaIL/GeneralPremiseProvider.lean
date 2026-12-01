@@ -287,7 +287,7 @@ theorem provider_free_lookup (provider : ProviderSnapshot) (free : FreeTypeConte
     (row : ProviderRow) (member : row ∈ provider.rows) (name : String)
     (occurs : name ∈ row.values.flatMap Pattern.freeFvarNames) :
     FreeTypeContext.ofList (free.entriesOn (providerFreeNames provider)) name = free name := by
-  rw [FreeTypeContext.ofList_entriesOn, if_pos]
+  rw [FreeTypeContext.ofList_entriesOn, ite_eq_left]
   exact List.mem_flatMap.mpr ⟨row, member, occurs⟩
 
 theorem check_row_provider_finite_free (language : LanguageDef) (free : FreeTypeContext)
@@ -314,7 +314,7 @@ theorem check_row_snapshot (language : LanguageDef) (free : FreeTypeContext) (bo
       checkRow language free bound signature row := by
   apply check_row_congr_free
   intro name occurs
-  rw [FreeTypeContext.ofList_entriesOn, if_pos]
+  rw [FreeTypeContext.ofList_entriesOn, ite_eq_left]
   exact covers name (List.mem_flatMap.mpr ⟨row, member, occurs⟩)
 theorem provider_covered_by_own_names (provider : ProviderSnapshot) :
     ∀ row ∈ provider.rows, patternsFreeWithin (providerFreeNames provider) row.values := by

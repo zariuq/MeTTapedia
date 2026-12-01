@@ -59,7 +59,7 @@ theorem mem_successorsFrom (targets : Pattern → List Pattern) (s t : Terms dom
     split at eq
     · cases eq; exact inside
     · cases eq
-  · exact fun member => ⟨t.1, member, dif_pos t.2⟩
+  · exact fun member => ⟨t.1, member, dite_eq_left t.2⟩
 
 /-- A certified finite enumerator endows representative search with
 class coverage at its stated native label. -/

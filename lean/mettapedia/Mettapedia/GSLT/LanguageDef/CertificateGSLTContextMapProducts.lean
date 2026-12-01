@@ -42,7 +42,7 @@ theorem pair_left (toFirst : ContextMap source first) (toSecond : ContextMap sou
     (pair toFirst toSecond).comp (left first second) = toFirst := by
   apply ContextMap.ext
   funext index
-  simp only [comp, pair, left, dif_pos index.isLt]
+  simp only [comp, pair, left, dite_eq_left index.isLt]
 
 theorem pair_right (toFirst : ContextMap source first) (toSecond : ContextMap source second) :
     (pair toFirst toSecond).comp (right first second) = toSecond := by
@@ -83,7 +83,7 @@ theorem extend_position_value (mapping : ContextMap source first) (goal : Patter
       else source.length := by
   unfold extend pair comp left right
   split <;> rename_i inside
-  · simp only [dif_pos inside]
+  · simp only [dite_eq_left inside]
   · have last : index.val = first.length := by
       have := index.isLt
       simp only [List.length_append, List.length_cons, List.length_nil] at this

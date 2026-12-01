@@ -476,7 +476,7 @@ theorem ProgressMeasure.buchi_sound
         have progress := valid.2
           (execution.state (lowerBound + offset))
           (active (lowerBound + offset))
-        rw [if_neg (by simpa using currentFalse)] at progress
+        rw [ite_eq_right (by simpa using currentFalse)] at progress
         have pathNext :
             execution.state (lowerBound + (offset + 1)) =
               controller.next

@@ -74,7 +74,7 @@ theorem lookup_bind_other (assignment : Assignment) (parameter name : String)
     lookup (bindParameter parameter value assignment) name = lookup assignment name := by
   simp only [bindParameter, lookup_cons]
   simp only [show (parameter == name) = false from by simp [Ne.symm different],
-    Bool.false_eq_true, if_false]
+    Bool.false_eq_true, ite_false]
   exact lookup_remove_other assignment parameter name different
 
 /-- Restore the outer first-match value, without discarding body outputs at

@@ -248,7 +248,7 @@ theorem firing_preserves_formation (firing : Firing locals before) (scopes : bef
   by_cases made : occurrence ∈ firing.selection.made
   · by_cases reusable : firing.reusable occurrence = true
     · change RowCovered _ _ _ _ (if _ then (if _ then _ else _) else _)
-      rw [if_pos made, if_pos reusable]
+      rw [ite_eq_left made, ite_eq_left reusable]
       exact (row_ordinary locals firing.target.declarations firing.update.declaration
         (targetScopes locals firing scopes) (ContextualConditionalAnswers.ofUpdate firing.update (firing.outputs occurrence))).mono
           _ _ (Finset.empty_subset _)
@@ -270,7 +270,7 @@ theorem firing_preserves_formation (firing : Firing locals before) (scopes : bef
       · exact (Finset.mem_sdiff.mp retained).1
       · exact False.elim (made (List.mem_toFinset.mp added))
     change RowCovered _ _ _ _ (if _ then _ else _)
-    rw [if_neg made]
+    rw [ite_eq_right made]
     apply row_extendPrivate
     exact row_map locals before.declarations scopes (targetScopes locals firing scopes) _ _ composed
       ((formed.rows occurrence old).mono locals before.declarations (Finset.Subset.trans oldSubset extraSubset))

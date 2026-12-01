@@ -922,7 +922,7 @@ theorem compiledDemands_shared_exact
         intro item member
         exact covered item (by simp [member])
       rw [compiledDemands, referenceDemands]
-      simp only [sharedObservation, if_pos headCovered]
+      simp only [sharedObservation, ite_eq_left headCovered]
       rw [inductionHypothesis tailCovered]
 
 /-- Ordered source occurrences evaluated by the reference route. -/

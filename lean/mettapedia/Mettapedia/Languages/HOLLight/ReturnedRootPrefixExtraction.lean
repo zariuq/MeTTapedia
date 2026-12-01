@@ -500,7 +500,7 @@ theorem spine_refuses (count : Nat) (index : Index count) (room : index.val<coun
     rw [same]
   rw [stepSame]
   exact CertificateArgumentFraming.Execution.spine_refuses (count+1) index state head input vector result
-    (by simpa only [if_pos (by omega : index.val<count+1)] using invalid)
+    (by simpa only [ite_eq_left (by omega : index.val<count+1)] using invalid)
 
 /-- An insufficient original list reaches the original refusal/cleanup path.
 The cut count is compiled into labels; no supplied refusal flag is read. -/
@@ -567,10 +567,10 @@ noncomputable def totalFramedOutputs (codec : Codec α) (count : Nat) (values : 
   by_cases enough : count≤values.length
   · have arity : (values.take count).length=count := by simp only [List.length_take,Nat.min_eq_left enough]
     have run := framedOutputsLinear codec (values.take count) (values.drop count) count arity
-    simpa only [frameResult,if_pos enough,List.take_append_drop] using run
+    simpa only [frameResult,ite_eq_left enough,List.take_append_drop] using run
   · have short : values.length<count := by omega
     have run := missingOutputs codec values count short
-    rw [frameResult,if_neg enough]
+    rw [frameResult,ite_eq_right enough]
     exact ⟨run.toEvalsTo,run.steps_le_m.trans (by omega)⟩
 
 /-- Static holes reverse only this rule's prefix. The final original tail is
@@ -682,7 +682,7 @@ noncomputable def positiveRootOutputs {count : Nat} (roots : Fin count → Nat) 
   have take : (List.ofFn roots++tail).take count=List.ofFn roots := by simp only [List.take_append,List.length_ofFn,Nat.sub_self,List.take_zero,List.append_nil,headTake]
   have drop : (List.ofFn roots++tail).drop count=tail := by simp only [List.drop_append,List.length_ofFn,Nat.sub_self,List.drop_zero,headDrop,List.nil_append]
   have framed : frameResult Codec.nat count (List.ofFn roots++tail)=some (Indexed.argumentWire (rootFields roots tail)) := by
-    rw [frameResult,if_pos enough,take,drop,fields_wire]
+    rw [frameResult,ite_eq_left enough,take,drop,fields_wire]
   rw [rootClock,framed]
   simp only [statusWire,List.length_cons]
   have copyBound := Nat.mul_le_mul_left (4*((resultTemplate count).length+1))
@@ -700,7 +700,7 @@ noncomputable def refusedRootOutputs (count : Nat) (values : List Nat) (short : 
       change TM2OutputsInTime (dispatch count) ((statusWire none).map id) _ _
       simpa only [dispatch,List.map_id,statusWire,rootWord,Option.elim_none] using refused)
   apply WordEqualityMachine.within joined
-  have missing : frameResult Codec.nat count values=none := by rw [frameResult,if_neg (by omega : ¬count≤values.length)]
+  have missing : frameResult Codec.nat count values=none := by rw [frameResult,ite_eq_right (by omega : ¬count≤values.length)]
   rw [rootClock,missing]
   simp only [statusWire,List.length_cons,List.length_nil]
   omega
@@ -724,9 +724,9 @@ noncomputable def rootOutputs (count : Nat) (values : List Nat) :
       exact ChronologicalTaskExecution.Node.listVector_list _ _ _
     have positive := positiveRootOutputs roots (values.drop count)
     rw [vector,List.take_append_drop] at positive
-    simpa only [rootResult,if_pos enough] using positive
+    simpa only [rootResult,ite_eq_left enough] using positive
   · have short : values.length<count := by omega
-    simpa only [rootResult,if_neg enough] using refusedRootOutputs count values short
+    simpa only [rootResult,ite_eq_right enough] using refusedRootOutputs count values short
 
 theorem run_root_readout (count : Nat) (values : List Nat) (word : List Alphabet)
     (finished : TM2Outputs (rootMachine count) (encodeWith (Codec.list Codec.nat) values) (some word)) :
@@ -751,12 +751,12 @@ theorem status_length_le (count : Nat) (values : List Nat) :
     (statusWire (frameResult Codec.nat count values)).length≤
       (encodeWith (Codec.list Codec.nat) values).length+2 := by
   by_cases enough : count≤values.length
-  · rw [frameResult,if_pos enough]
+  · rw [frameResult,ite_eq_left enough]
     simp only [statusWire,List.length_cons]
     have exactLength := frame_length Codec.nat (values.take count) (values.drop count)
     rw [List.take_append_drop] at exactLength
     omega
-  · rw [frameResult,if_neg enough]
+  · rw [frameResult,ite_eq_right enough]
     simp only [statusWire,List.length_cons,List.length_nil]
     omega
 
@@ -894,10 +894,10 @@ theorem initial_exact (count : Nat) (word : List Alphabet) : initial count word=
   by_cases same : key=inputKey count
   · subst key
     have original : inputKey count=(rootMachine count).k₀ := rfl
-    simp only [dif_pos original]
+    simp only [dite_eq_left original]
     rfl
   · have original : key≠(rootMachine count).k₀ := same
-    simp only [dif_neg same,dif_neg original]
+    simp only [dite_eq_right same,dite_eq_right original]
 
 def halted (count : Nat) (word : List Alphabet) : (rootMachine count).Cfg where
   l := none
@@ -911,10 +911,10 @@ theorem halted_exact (count : Nat) (word : List Alphabet) : halted count word=ha
   by_cases same : key=resultKey count
   · subst key
     have original : resultKey count=(rootMachine count).k₁ := rfl
-    simp only [dif_pos original]
+    simp only [dite_eq_left original]
     rfl
   · have original : key≠(rootMachine count).k₁ := same
-    simp only [dif_neg same,dif_neg original]
+    simp only [dite_eq_right same,dite_eq_right original]
 
 def refresh (count : Nat) (state : (rootMachine count).Cfg) : (rootMachine count).Cfg :=
   let handoff := state.stk none

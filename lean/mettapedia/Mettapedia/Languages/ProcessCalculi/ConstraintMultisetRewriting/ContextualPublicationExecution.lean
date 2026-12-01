@@ -112,7 +112,7 @@ theorem ordinary_row (firing : Firing (before := before)) {occurrence : O}
     firing.target.inventory.rows occurrence =
       ordinary locals firing.update.declaration (instantiate firing.update.answer (firing.outputs occurrence)) := by
   dsimp only [target,completedTarget,replaceOutputs]
-  rw [if_pos ⟨made,reusable⟩]
+  rw [ite_eq_left ⟨made,reusable⟩]
 
 theorem retained_row (firing : Firing (before := before)) {occurrence : O}
     (notMade : occurrence ∉ firing.selection.made) :
@@ -120,14 +120,14 @@ theorem retained_row (firing : Firing (before := before)) {occurrence : O}
       ((ContextualExecution.computedTarget locals before firing.rule firing.selection firing.outputs
         firing.ruleCovered firing.admitted firing.update).inventory.rows occurrence) := by
   dsimp only [target,completedTarget,replaceOutputs]
-  rw [if_neg (fun both => notMade both.1)]
+  rw [ite_eq_right (fun both => notMade both.1)]
 
 theorem shared_row (firing : Firing (before := before)) {occurrence : O}
     (made : occurrence ∈ firing.selection.made) (isShared : firing.reusable occurrence = false) :
     firing.target.inventory.rows occurrence = ContextualStoredRows.Row.shared
       (instantiate (ContextualComputedFreshFrame.includeSource firing.update) (firing.outputs occurrence)) := by
   dsimp only [target,completedTarget,replaceOutputs]
-  rw [if_neg (by simp [isShared])]
+  rw [ite_eq_right (by simp [isShared])]
   change extendPrivate locals firing.update.declaration
     (ContextualTransportedActivation.resultRows locals before.declarations
       (ContextualComputedFreshFrame.includeSource firing.update) firing.selection firing.outputs

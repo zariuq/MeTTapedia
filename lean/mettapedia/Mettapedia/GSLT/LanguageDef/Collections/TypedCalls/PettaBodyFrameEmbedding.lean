@@ -180,7 +180,7 @@ theorem next_argument_commutes {User : Type} (saved : CallFrame) (original : Ser
       · simp [nextArgument, remaining, raw, action, install, state, scope, work, context]
         simpa only [context, state, List.cons_append] using protect_commutes saved original source control
           {inside with calls := {frame with remaining := rest, ready := frame.ready ++ [argument], index := frame.index + 1} :: outside}
-      · simp only [nextArgument, remaining, if_neg raw, protect_commutes]
+      · simp only [nextArgument, remaining, ite_eq_right raw, protect_commutes]
         simp [action, install, state, scope, work, context]
         let slot := Atom.var (freshName (protect (services saved original) source control inside) 0)
         let advanced : CallFrame := {frame with remaining := rest, phase := .argument formal slot}
@@ -259,12 +259,12 @@ theorem active_typed_step_commutes {User : Type} (saved : CallFrame) (original :
     simp [context, calls]
   have level : frame.scopeDepth = parents.length + 1 := by simpa only [scopes, List.length_cons] using depth
   simp only [PettaOccurrenceOverlay.step, mappedScopes, mappedFrontier, mappedCalls,
-    scopes, frontier, calls, List.length_cons, List.length_map, if_pos level]
+    scopes, frontier, calls, List.length_cons, List.length_map, ite_eq_left level]
   cases phase : frame.phase with
   | nextArgument => exact next_argument_commutes saved original source current parents control inside origins pending frame outside
   | argument formal slot =>
       have terminal : control.goals = [] := active.resolve_left (by simp [phase])
-      simp only [terminal, List.isEmpty_nil, if_true]
+      simp only [terminal, List.isEmpty_nil, ite_true]
       cases resolved : resolve control.bindings with
       | none => rfl
       | some environment =>
@@ -272,7 +272,7 @@ theorem active_typed_step_commutes {User : Type} (saved : CallFrame) (original :
             formal slot (read environment control.destination)
   | body =>
       have terminal : control.goals = [] := active.resolve_left (by simp [phase])
-      simp only [terminal, List.isEmpty_nil, if_true]
+      simp only [terminal, List.isEmpty_nil, ite_true]
       cases resolved : resolve control.bindings with
       | none => rfl
       | some environment =>

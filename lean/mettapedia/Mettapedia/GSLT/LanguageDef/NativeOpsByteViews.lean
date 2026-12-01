@@ -130,8 +130,8 @@ theorem view_correspondence (source : SourceMemory) (target : TargetMemory)
     simp only [targetView, sourceView, encodeValue, NativeWord64.encode_eq_zero,
       NativeWord64.encode_toNat]
     by_cases empty : length.val = 0
-    · simp only [empty, if_true]
-    · simp only [empty, if_false]
+    · simp only [empty, ite_true]
+    · simp only [empty, ite_false]
       cases address <;> simp [block_correspondence source target related, Option.bind]
 
 theorem source_view_length (memory : SourceMemory) (address : Option Address)
@@ -141,11 +141,11 @@ theorem source_view_length (memory : SourceMemory) (address : Option Address)
   change (if length.val = 0 then some []
     else address.bind (fun base => sourceBlock memory base length.val)) = some bytes at read
   by_cases empty : length.val = 0
-  · rw [if_pos empty] at read
+  · rw [ite_eq_left empty] at read
     have same : [] = bytes := Option.some.inj read
     rw [← same, empty]
     rfl
-  · rw [if_neg empty] at read
+  · rw [ite_eq_right empty] at read
     cases address with
     | none => cases read
     | some base => exact source_block_length memory length.val base bytes read
@@ -172,7 +172,7 @@ theorem released_nonempty_view_unreadable (memory : TargetMemory) (address : Add
       have same : length = 0 := by apply BitVec.eq_of_toNat_eq; exact zero
       exact nonempty same
     exact Nat.pos_of_ne_zero nonzero
-  simp only [targetView, nonempty, if_false]
+  simp only [targetView, nonempty, ite_false]
   cases count : length.toNat with
   | zero => simp [count] at positive
   | succ remaining => exact released_nonempty_block_unreadable memory address remaining

@@ -212,7 +212,7 @@ theorem binaryUnnode_eq_some {c : String} {t : Atom} {p : Σ _ : Unit, Fin 2 →
       fin_cases i <;> rfl
     show (if c = c then some (⟨(), ![ch 0, ch 1]⟩ : Σ _ : Unit, Fin 2 → Atom) else none) =
       some ⟨(), ch⟩
-    rw [if_pos rfl, pair]
+    rw [ite_eq_left rfl, pair]
 
 /-- Cells `(c a b)` with both arguments recursive. -/
 def binaryNodes (c : String) : Nodes Atom Unit (fun _ => 2) where

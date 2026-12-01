@@ -144,7 +144,7 @@ theorem stable_sort {x y : α} (hx : isNaN (num x) = false) (hy : isNaN (num y) 
     (selMin num x y, selMax num x y) =
       if valOf (num y) < valOf (num x) then (y, x) else (x, y) := by
   unfold selMin selMax
-  simp only [hx, hy, Bool.false_eq_true, if_false]
+  simp only [hx, hy, Bool.false_eq_true, ite_false]
   split_ifs <;> rfl
 
 /-- The stable sort is a permutation of the operands. -/
@@ -168,7 +168,7 @@ def Equiv (x y : α) : Prop :=
 theorem selMin_comm (x y : α) : Equiv num (selMin num x y) (selMin num y x) := by
   unfold selMin Equiv
   cases hx : isNaN (num x) <;> cases hy : isNaN (num y) <;>
-    simp only [hx, hy, Bool.false_eq_true, if_true, if_false, and_true, true_or]
+    simp only [hx, hy, Bool.false_eq_true, ite_true, ite_false, and_true, true_or]
   by_cases h1 : valOf (num y) < valOf (num x)
   · have h2 : ¬ valOf (num x) < valOf (num y) := not_lt.mpr h1.le
     simp [h1, h2, hy]
@@ -180,7 +180,7 @@ theorem selMin_comm (x y : α) : Equiv num (selMin num x y) (selMin num y x) := 
 theorem selMax_comm (x y : α) : Equiv num (selMax num x y) (selMax num y x) := by
   unfold selMax Equiv
   cases hx : isNaN (num x) <;> cases hy : isNaN (num y) <;>
-    simp only [hx, hy, Bool.false_eq_true, if_true, if_false, and_true, true_or]
+    simp only [hx, hy, Bool.false_eq_true, ite_true, ite_false, and_true, true_or]
   by_cases h1 : valOf (num y) < valOf (num x)
   · have h2 : ¬ valOf (num x) < valOf (num y) := not_lt.mpr h1.le
     simp [h1, h2, hx]
@@ -194,7 +194,7 @@ theorem selMin_nan (x y : α) :
   unfold selMin
   cases hx : isNaN (num x)
   · cases hy : isNaN (num y)
-    · simp only [Bool.false_eq_true, if_false, Bool.or_false]
+    · simp only [Bool.false_eq_true, ite_false, Bool.or_false]
       split_ifs <;> assumption
     · simp [hy]
   · simp [hx]
@@ -204,7 +204,7 @@ theorem selMax_nan (x y : α) :
   unfold selMax
   cases hx : isNaN (num x)
   · cases hy : isNaN (num y)
-    · simp only [Bool.false_eq_true, if_false, Bool.or_false]
+    · simp only [Bool.false_eq_true, ite_false, Bool.or_false]
       split_ifs <;> assumption
     · simp [hy]
   · simp [hx]
@@ -215,7 +215,7 @@ theorem selMin_assoc (x y z : α) :
     selMin num (selMin num x y) z = selMin num x (selMin num y z) := by
   unfold selMin
   cases hx : isNaN (num x) <;> cases hy : isNaN (num y) <;> cases hz : isNaN (num z) <;>
-    simp only [hx, hy, hz, Bool.false_eq_true, if_true, if_false]
+    simp only [hx, hy, hz, Bool.false_eq_true, ite_true, ite_false]
   all_goals
     first
     | rfl
@@ -232,7 +232,7 @@ theorem selMax_assoc (x y z : α) :
     selMax num (selMax num x y) z = selMax num x (selMax num y z) := by
   unfold selMax
   cases hx : isNaN (num x) <;> cases hy : isNaN (num y) <;> cases hz : isNaN (num z) <;>
-    simp only [hx, hy, hz, Bool.false_eq_true, if_true, if_false]
+    simp only [hx, hy, hz, Bool.false_eq_true, ite_true, ite_false]
   all_goals
     first
     | rfl
@@ -247,7 +247,7 @@ theorem selMax_assoc (x y z : α) :
 theorem absorb_min_max {x y : α} (hx : isNaN (num x) = false) (hy : isNaN (num y) = false) :
     selMin num x (selMax num x y) = x := by
   unfold selMax selMin
-  simp only [hx, hy, Bool.false_eq_true, if_false]
+  simp only [hx, hy, Bool.false_eq_true, ite_false]
   by_cases h : valOf (num y) < valOf (num x)
   · simp [h, hx]
   · simp [h, hy]
@@ -255,7 +255,7 @@ theorem absorb_min_max {x y : α} (hx : isNaN (num x) = false) (hy : isNaN (num 
 theorem absorb_max_min {x y : α} (hx : isNaN (num x) = false) (hy : isNaN (num y) = false) :
     selMax num x (selMin num x y) = x := by
   unfold selMax selMin
-  simp only [hx, hy, Bool.false_eq_true, if_false]
+  simp only [hx, hy, Bool.false_eq_true, ite_false]
   by_cases h : valOf (num y) < valOf (num x)
   · simp [h, hy]
   · simp [h, hx]
@@ -273,7 +273,7 @@ theorem selMin_eq_le_test {x y : α} (hx : isNaN (num x) = false)
     (hy : isNaN (num y) = false) :
     selMin num x y = if valOf (num x) ≤ valOf (num y) then x else y := by
   unfold selMin
-  simp only [hx, hy, Bool.false_eq_true, if_false]
+  simp only [hx, hy, Bool.false_eq_true, ite_false]
   by_cases h : valOf (num y) < valOf (num x)
   · simp [h, not_le.mpr h]
   · simp [h, not_lt.mp h]
@@ -283,7 +283,7 @@ theorem selMax_eq_le_test {x y : α} (hx : isNaN (num x) = false)
     (hy : isNaN (num y) = false) :
     selMax num x y = if valOf (num x) ≤ valOf (num y) then y else x := by
   unfold selMax
-  simp only [hx, hy, Bool.false_eq_true, if_false]
+  simp only [hx, hy, Bool.false_eq_true, ite_false]
   by_cases h : valOf (num y) < valOf (num x)
   · simp [h, not_le.mpr h]
   · simp [h, not_lt.mp h]
@@ -355,7 +355,7 @@ theorem selClamp_inside {x lo hi : α} (hx : isNaN (num x) = false)
     (h1 : valOf (num lo) ≤ valOf (num x)) (h2 : valOf (num x) ≤ valOf (num hi)) :
     selClamp num x lo hi = x := by
   unfold selClamp
-  rw [selMin_eq_le_test num hx hhi, if_pos h2, selMax_eq_le_test num hlo hx, if_pos h1]
+  rw [selMin_eq_le_test num hx hhi, ite_eq_left h2, selMax_eq_le_test num hlo hx, ite_eq_left h1]
 
 /-- **Below the lower bound `clamp` answers the lower bound.** -/
 theorem selClamp_below {x lo hi : α} (hx : isNaN (num x) = false)
@@ -363,8 +363,8 @@ theorem selClamp_below {x lo hi : α} (hx : isNaN (num x) = false)
     (h : valOf (num x) < valOf (num lo)) (hb : valOf (num lo) ≤ valOf (num hi)) :
     selClamp num x lo hi = lo := by
   unfold selClamp
-  rw [selMin_eq_le_test num hx hhi, if_pos (h.le.trans hb), selMax_eq_le_test num hlo hx,
-    if_neg (not_le.mpr h)]
+  rw [selMin_eq_le_test num hx hhi, ite_eq_left (h.le.trans hb), selMax_eq_le_test num hlo hx,
+    ite_eq_right (not_le.mpr h)]
 
 /-- **Above the upper bound `clamp` answers the upper bound.** -/
 theorem selClamp_above {x lo hi : α} (hx : isNaN (num x) = false)
@@ -372,8 +372,8 @@ theorem selClamp_above {x lo hi : α} (hx : isNaN (num x) = false)
     (h : valOf (num hi) < valOf (num x)) (hb : valOf (num lo) ≤ valOf (num hi)) :
     selClamp num x lo hi = hi := by
   unfold selClamp
-  rw [selMin_eq_le_test num hx hhi, if_neg (not_le.mpr h), selMax_eq_le_test num hlo hhi,
-    if_pos hb]
+  rw [selMin_eq_le_test num hx hhi, ite_eq_right (not_le.mpr h), selMax_eq_le_test num hlo hhi,
+    ite_eq_left hb]
 
 end LeanMinMax
 
@@ -497,30 +497,30 @@ theorem cmpIntRat_exact (i : ℤ) (q : ℚ) : cmpIntRat i q = cmpOf (i : ℚ) q 
   obtain ⟨hlo, hhi⟩ := trunc_bounds q
   unfold cmpIntRat
   by_cases h1 : i < truncQ q
-  · rw [if_pos h1]
+  · rw [ite_eq_left h1]
     have : (i : ℚ) ≤ (truncQ q : ℚ) - 1 := by
       have := (Int.cast_le (R := ℚ)).mpr (show i ≤ truncQ q - 1 by omega)
       simpa using this
     exact (cmpOf_lt (by linarith)).symm
-  · rw [if_neg h1]
+  · rw [ite_eq_right h1]
     by_cases h2 : truncQ q < i
-    · rw [if_pos h2]
+    · rw [ite_eq_left h2]
       have : (truncQ q : ℚ) + 1 ≤ (i : ℚ) := by
         have := (Int.cast_le (R := ℚ)).mpr (show truncQ q + 1 ≤ i by omega)
         simpa using this
       exact (cmpOf_gt (by linarith)).symm
-    · rw [if_neg h2]
+    · rw [ite_eq_right h2]
       have hi : (i : ℚ) = truncQ q := by
         have : i = truncQ q := by omega
         rw [this]
       by_cases h3 : 0 < q - truncQ q
-      · rw [if_pos h3]
+      · rw [ite_eq_left h3]
         exact (cmpOf_lt (by linarith)).symm
-      · rw [if_neg h3]
+      · rw [ite_eq_right h3]
         by_cases h4 : q - truncQ q < 0
-        · rw [if_pos h4]
+        · rw [ite_eq_left h4]
           exact (cmpOf_gt (by linarith)).symm
-        · rw [if_neg h4]
+        · rw [ite_eq_right h4]
           have : q = (i : ℚ) := by linarith
           rw [this, cmpOf_self]
 
@@ -708,7 +708,7 @@ theorem c_select_eq {α : Type} (read : α → CRead) (x y : α) (hx : (read x).
   cases hnx : isNaN (read x).num
   · cases hny : isNaN (read y).num
     · rw [cCmp_exact hx hy]
-      simp only [Bool.false_eq_true, if_false]
+      simp only [Bool.false_eq_true, ite_false]
       rcases lt_trichotomy (valOf (read x).num) (valOf (read y).num) with h | h | h
       · rw [cmpOf_lt h]
         simp [not_lt.mpr h.le]
@@ -735,10 +735,10 @@ theorem int_paths (m n : ℤ) :
   have h := stable_sort id (x := Num.int m) (y := Num.int n) rfl rfl
   simp only [id, key] at h
   by_cases hnm : n < m
-  · rw [if_pos hnm, Prod.mk.injEq] at h
+  · rw [ite_eq_left hnm, Prod.mk.injEq] at h
     rw [h.1, h.2]
     simp [hnm, hnm.le, not_le.mpr hnm, not_lt.mpr hnm.le]
-  · rw [if_neg hnm, Prod.mk.injEq] at h
+  · rw [ite_eq_right hnm, Prod.mk.injEq] at h
     rw [h.1, h.2]
     have hmn : m ≤ n := not_lt.mp hnm
     rcases eq_or_lt_of_le hmn with e | e

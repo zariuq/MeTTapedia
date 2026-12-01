@@ -163,7 +163,7 @@ theorem check_law_exact (language : LanguageDef) (provider : ProviderSnapshot)
         (check_carriers_exact _ _ _ _ _).mp admitted⟩
   · rintro ⟨guards, original, nonempty, semantic⟩
     exact ⟨guards, (guards?_exact _ _ _).mpr original, by
-      rw [if_neg nonempty]; exact (check_carriers_exact _ _ _ _ _).mpr semantic⟩
+      rw [ite_eq_right nonempty]; exact (check_carriers_exact _ _ _ _ _).mpr semantic⟩
 
 def checkLaws? (language : LanguageDef) (provider : ProviderSnapshot)
     (constructors : Constructors language) : List Law → Option Bool

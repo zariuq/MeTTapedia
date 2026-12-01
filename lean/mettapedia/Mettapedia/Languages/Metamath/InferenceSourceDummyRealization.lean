@@ -105,7 +105,7 @@ theorem declareDummy?_shape {state after : SourceState}
       obtain ⟨-, -, hs₁⟩ := declareVariables?_singleton_inv hvar
       obtain ⟨-, -, hs₂⟩ := declareFloating?_inv h
       subst hs₁
-      rw [hs₂, if_neg hfresh]
+      rw [hs₂, ite_eq_right hfresh]
 
 /-- Typecode availability survives a dummy declaration. -/
 theorem declareDummy?_declaredConstants {state after : SourceState}

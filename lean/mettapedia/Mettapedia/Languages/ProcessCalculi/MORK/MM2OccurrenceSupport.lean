@@ -49,7 +49,7 @@ theorem list_encoding (environment : List String) (items : List Atom)
       obtain ⟨tailBytes, tailExact⟩ := ih (fun item member => elements item (by simp [member]))
       refine ⟨[3, 199, 109, 109, 45, 99, 111, 110, 115] ++ headBytes ++ tailBytes, ?_⟩
       simp only [encodedListAtom, MM2FiniteListMembership.consAtom, morkCompactEncodeAtom]
-      rw [if_pos (by simp)]
+      rw [ite_eq_left (by simp)]
       simp only [morkCompactEncodeAtom.encodeList]
       have consExact : morkCompactEncodeAtom environment (.symbol "mm-cons") =
           some ([199, 109, 109, 45, 99, 111, 110, 115], environment) := rfl
@@ -86,7 +86,7 @@ theorem encode_representable (occurrence : Node)
   obtain ⟨traceBytes, traceExact⟩ := trace_encoding [] occurrence.trace
   refine ⟨[3, 202, 111, 99, 99, 117, 114, 114, 101, 110, 99, 101] ++ traceBytes ++ bytes, ?_⟩
   simp only [morkCompactKey?, encode, morkCompactEncodeAtom]
-  rw [if_pos (by simp)]
+  rw [ite_eq_left (by simp)]
   simp only [morkCompactEncodeAtom.encodeList]
   have tagExact : morkCompactEncodeAtom [] (.symbol "occurrence") =
       some ([202, 111, 99, 99, 117, 114, 114, 101, 110, 99, 101], []) := rfl
@@ -117,7 +117,7 @@ theorem counter_encoding_exact (environment : List String) (n : Nat) :
       change morkCompactEncodeAtom environment
         (MM2FiniteListMembership.consAtom (.symbol "tick") (counter n)) = _
       simp only [MM2FiniteListMembership.consAtom, morkCompactEncodeAtom]
-      rw [if_pos (by simp)]
+      rw [ite_eq_left (by simp)]
       simp only [morkCompactEncodeAtom.encodeList]
       have consExact : morkCompactEncodeAtom environment (.symbol "mm-cons") =
           some (cellBytes.tail, environment) := rfl
@@ -138,7 +138,7 @@ theorem trace_encoding_exact (environment : List String) (trace : List Nat) :
       change morkCompactEncodeAtom environment
         (MM2FiniteListMembership.consAtom (counter n) (traceAtom rest)) = _
       simp only [MM2FiniteListMembership.consAtom, morkCompactEncodeAtom]
-      rw [if_pos (by simp)]
+      rw [ite_eq_left (by simp)]
       simp only [morkCompactEncodeAtom.encodeList]
       have consExact : morkCompactEncodeAtom environment (.symbol "mm-cons") =
           some (cellBytes.tail, environment) := rfl
@@ -192,7 +192,7 @@ theorem encoded_key_prefix (occurrence : Node) (key : List Nat)
     ∃ payload, key = [3, 202, 111, 99, 99, 117, 114, 114, 101, 110, 99, 101] ++
       traceBytes occurrence.trace ++ payload := by
   simp only [morkCompactKey?, encode, morkCompactEncodeAtom] at encoded
-  rw [if_pos (by simp)] at encoded
+  rw [ite_eq_left (by simp)] at encoded
   simp only [morkCompactEncodeAtom.encodeList] at encoded
   have tagExact : morkCompactEncodeAtom [] (.symbol "occurrence") =
       some ([202, 111, 99, 99, 117, 114, 114, 101, 110, 99, 101], []) := rfl

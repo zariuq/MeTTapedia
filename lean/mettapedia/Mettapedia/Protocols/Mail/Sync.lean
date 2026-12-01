@@ -250,15 +250,15 @@ theorem remaining_sync (S : Server K V) (hS : S.horizon ≤ S.log.length) (max :
   unfold remaining at h ⊢
   unfold sync Server.changes
   by_cases hcov : S.Covers c.token
-  · simp only [hcov, if_true] at h ⊢
+  · simp only [hcov, ite_true] at h ⊢
     obtain ⟨he, hh, hle⟩ := hcov
     have hc' : S.Covers ⟨S.epoch, min S.log.length (c.token.seq + max)⟩ :=
       ⟨rfl, le_trans hh (le_min hle (by omega)), min_le_left _ _⟩
-    simp only [hc', if_true]
+    simp only [hc', ite_true]
     omega
-  · simp only [hcov, if_false]
+  · simp only [hcov, ite_false]
     have hc' : S.Covers ⟨S.epoch, S.log.length⟩ := ⟨rfl, hS, le_refl _⟩
-    simp only [Server.token, hc', if_true]
+    simp only [Server.token, hc', ite_true]
     omega
 
 theorem remaining_le_of_zero (S : Server K V) (max : Nat) (c : Client K V) (h0 : remaining S c = 0) :
@@ -266,13 +266,13 @@ theorem remaining_le_of_zero (S : Server K V) (max : Nat) (c : Client K V) (h0 :
   unfold remaining at h0 ⊢
   unfold sync Server.changes
   by_cases hcov : S.Covers c.token
-  · simp only [hcov, if_true] at h0 ⊢
+  · simp only [hcov, ite_true] at h0 ⊢
     obtain ⟨he, hh, hle⟩ := hcov
     have hc' : S.Covers ⟨S.epoch, min S.log.length (c.token.seq + max)⟩ :=
       ⟨rfl, le_trans hh (le_min hle (by omega)), min_le_left _ _⟩
-    simp only [hc', if_true]
+    simp only [hc', ite_true]
     omega
-  · simp only [hcov, if_false] at h0; omega
+  · simp only [hcov, ite_false] at h0; omega
 
 theorem rounds_holds (S : Server K V) (max : Nat) :
     ∀ (n : Nat) (c : Client K V), Holds S c → Holds S (rounds S max n c)
@@ -408,7 +408,7 @@ theorem dropWhile_ne_id : ∀ (l : List Item) (j : Nat) (hj : j < l.length), (l.
       have : (xs[j]'hj').id ∈ xs.map Item.id := List.mem_map_of_mem (List.getElem_mem _)
       simp only [bne_iff_ne, ne_eq]
       exact fun h => hx (h ▸ this)
-    simp only [List.getElem_cons_succ, List.dropWhile_cons, hne, if_true, List.drop_succ_cons]
+    simp only [List.getElem_cons_succ, List.dropWhile_cons, hne, ite_true, List.drop_succ_cons]
     exact dropWhile_ne_id xs j hj' (List.nodup_cons.mp (by simpa using hnd)).2
 
 theorem pageAfter_cursor {arch : List Item} (hnd : (arch.map Item.id).Nodup) (max : Nat) {i : Nat}
@@ -446,9 +446,9 @@ theorem walkIds_from {arch : List Item} (hnd : (arch.map Item.id).Nodup) {max : 
       rw [List.length_drop] at hlen
       have hlast : ((arch.drop i).take max).getLast?.map (·.id) = cursor arch (i + max) := by
         rw [List.getLast?_eq_getElem?]
-        simp only [cursor, show i + max ≠ 0 by omega, if_false, List.length_take, List.length_drop,
+        simp only [cursor, show i + max ≠ 0 by omega, ite_false, List.length_take, List.length_drop,
           List.getElem?_take, List.getElem?_drop]
-        rw [Nat.min_eq_left (by omega), if_pos (by omega)]
+        rw [Nat.min_eq_left (by omega), ite_eq_left (by omega)]
         congr 2
         omega
       have hd : List.drop (i + max) arch = List.drop max (List.drop i arch) := by

@@ -1151,10 +1151,10 @@ theorem effectFootprinted (rule : LocalRule Location Value) :
       if location ∈ rule.writes then frame location else framedSource location
     have framedAt : ∀ location, location ∈ rule.writes →
         framedFrame location = frame location :=
-      fun location written => if_pos written
+      fun location written => ite_eq_left written
     have outsideAt : ∀ location, location ∉ rule.writes →
         framedFrame location = framedSource location :=
-      fun location written => if_neg written
+      fun location written => ite_eq_right written
     have separateFrom : ∀ part : Location → Value,
         (∀ location, location ∉ rule.writes → part location = 0) → part ## frame →
           part ## framedFrame := by

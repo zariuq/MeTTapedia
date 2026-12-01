@@ -181,7 +181,7 @@ private theorem pcGaussianPair_toStrengthReal_eq_gaussianFusion
       gaussianFusion source₁.mean source₂.mean source₁.precision source₂.precision := by
   have htotal0 := pcGaussianPair_total_ne_zero source₁ source₂
   unfold BinaryEvidence.toStrength
-  rw [if_neg htotal0, ENNReal.toReal_div]
+  rw [ite_eq_right htotal0, ENNReal.toReal_div]
   rw [pcGaussianPair_pos_toReal source₁ source₂,
     pcGaussianPair_total_toReal source₁ source₂]
   unfold gaussianFusion

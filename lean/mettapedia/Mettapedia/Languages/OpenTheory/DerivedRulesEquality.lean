@@ -174,11 +174,11 @@ theorem inferType_of_inferType_instantiateAt {replacement : DBTerm} {targetTy : 
   | .bound index, context, ty, h => by
       by_cases target : index = context.length
       · subst index
-        simp only [instantiateAt, if_pos] at h
+        simp only [instantiateAt, ite_eq_left] at h
         have hweak := inferType_weaken_empty replacementChecked context
         rw [inferType_unique h hweak]
         simp
-      · simp only [instantiateAt, if_neg target, DBTerm.inferType.eq_3] at h
+      · simp only [instantiateAt, ite_eq_right target, DBTerm.inferType.eq_3] at h
         have hlt : index < context.length := (List.getElem?_eq_some_iff.mp h).1
         simp only [DBTerm.inferType.eq_3]
         rw [List.getElem?_append_left hlt]

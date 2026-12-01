@@ -203,13 +203,13 @@ noncomputable def objectWithFamiliesConsts (Fs : List (Family L)) : DeclName →
 
 theorem objectWithFamiliesConsts_object {Fs : List (Family L)} {c : DeclName}
     (known : objectDeclared c = true) : objectSetConsts h c = objectWithFamiliesConsts L h Fs c :=
-  (if_pos known).symm
+  (ite_eq_left known).symm
 
 theorem objectWithFamiliesConsts_family {Fs : List (Family L)} {c : DeclName}
     (other : objectDeclared c = false) :
     objectWithFamiliesConsts L h Fs c =
       familyValues (standardNames h ZFSet.omega) (objectWithFamiliesHeads L h) (fun _ _ => ∅) Fs c :=
-  if_neg (by rw [other]; exact fun impossible => nomatch impossible)
+  ite_eq_right (by rw [other]; exact fun impossible => nomatch impossible)
 
 /-- The values fit the families: at the families' names and in the families' values they are
 the families' own. -/

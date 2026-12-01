@@ -218,7 +218,7 @@ theorem decoders_admitted_over (positive : LevelOrder.bot < c) (admitted : Admit
       (LevelBounds.succ_le_of_lt_bound (oneBound_zero c)))
   · show (if el = univ then some (CTm.pi (levelsBelow (.const c)) (CU c)) else declared Fs el) =
       none
-    rw [if_neg distinct]
+    rw [ite_eq_right distinct]
     exact elFresh
   · intro F' mem d below used
     rcases List.mem_cons.mp mem with rfl | earlier

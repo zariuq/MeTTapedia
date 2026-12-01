@@ -825,7 +825,7 @@ theorem AvailabilityTransposedPatternAligned.parallelSplice
             · subst collectionType
               simpa only [
                 Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical.parallelSplice,
-                beq_self_eq_true, if_true] using elements.toForall₂Aligned
+                beq_self_eq_true, ite_true] using elements.toForall₂Aligned
             · have notParallel :
                   (collectionType == declaration.parallelCollection) = false :=
                 beq_eq_false_iff_ne.mpr parallel

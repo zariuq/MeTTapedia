@@ -335,7 +335,7 @@ private theorem stationary_value (choose : Fin 5 → Bool) :
     simp [K,branches,show (2 : Fin 5) ≠ 0 by decide,show (2 : Fin 5) ≠ 1 by decide]
   rw [hit_stationary,QualitativeFirstPassage.byTime_successor]
   change (if target 0 then 1 else expectation (K 0) (QualitativeFirstPassage.byTime K target 1)) = _
-  rw [if_neg (by decide),show K 0 = splitRow by simp [K,branches],split_mean,single 1 _ (by decide) l,single 2 _ (by decide) r]
+  rw [ite_eq_right (by decide),show K 0 = splitRow by simp [K,branches],split_mean,single 1 _ (by decide) l,single 2 _ (by decide) r]
   cases choose 1 <;> cases choose 2 <;> norm_num [target,Fin.ext_iff]
 
 theorem fixed_half (w : Prob Bool) :

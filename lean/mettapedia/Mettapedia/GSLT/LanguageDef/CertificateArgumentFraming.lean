@@ -760,12 +760,12 @@ theorem spine_refuses (arity : Nat) (index : Fin (arity + 1)) (state : State)
     (machine arity).step (config arity (some (.spine index)) state (head :: input) [] [] [] vector result) =
       some (config arity (some .rejectInput) (some head, state.2) input [] [] [] vector result) := by
   by_cases room : index.val < arity
-  all_goals simp only [room, if_true, if_false] at invalid
+  all_goals simp only [room, ite_true, ite_false] at invalid
   all_goals
     have comparison : (head == (if index.val < arity then (4 : Alphabet) else 3)) = false := by
-      simp only [room, if_true, if_false]
+      simp only [room, ite_true, ite_false]
       exact beq_false_of_ne invalid
-    simp only [room, if_true, if_false] at comparison
+    simp only [room, ite_true, ite_false] at comparison
     simp [FinTM2.step, machine, config, inputKey, TM2.step, TM2.stepAux, room, comparison]
   all_goals
     funext key
@@ -847,10 +847,10 @@ noncomputable def outputsAtArity (codec : Codec α) (arity : Nat) (values : List
       (some (statusWire (frameAtArity codec arity values)))
       (7 * (encodeWith (Codec.list codec) values).length + 8) := by
   by_cases admitted : values.length = arity
-  · rw [frameAtArity, if_pos admitted]
+  · rw [frameAtArity, ite_eq_left admitted]
     have result := outputsPolynomial codec values arity admitted
     exact ⟨result.toEvalsTo, result.steps_le_m.trans (by omega)⟩
-  · rw [frameAtArity, if_neg admitted]
+  · rw [frameAtArity, ite_eq_right admitted]
     have wrong : (0 : Nat) + values.length ≠ arity := by simpa using admitted
     have result := mismatchRun codec values arity ⟨0, by omega⟩ wrong (none, none) [] []
     change EvalsToInTime _ (initList _ _) (some (haltList _ _)) _
@@ -875,9 +875,9 @@ noncomputable def totalRealization (codec : Codec α) (arity : Nat) :
 theorem result_length_le (codec : Codec α) (arity : Nat) (values : List α) :
     (statusWire (frameAtArity codec arity values)).length ≤ (encodeWith (Codec.list codec) values).length := by
   by_cases admitted : values.length = arity
-  · rw [frameAtArity, if_pos admitted]
+  · rw [frameAtArity, ite_eq_left admitted]
     exact status_length_le codec values
-  · rw [frameAtArity, if_neg admitted]
+  · rw [frameAtArity, ite_eq_right admitted]
     have size := encoded_list_length codec values
     change 1 ≤ (encodeWith (Codec.list codec) values).length
     omega
@@ -1033,7 +1033,7 @@ theorem instantiate_framed (codec : Codec α) (arity : Nat)
   have field := Indexed.select_frame index ⟨0, by omega⟩ (argumentWords codec values)
     (by simp only [argumentWords, List.length_map]; omega)
   have bound : index.val < values.length := by omega
-  simpa only [framedArguments, Nat.zero_le, if_pos, Nat.sub_zero, argumentWords,
+  simpa only [framedArguments, Nat.zero_le, ite_eq_left, Nat.sub_zero, argumentWords,
     List.getElem?_map, List.getElem?_eq_getElem bound, Option.map_some, Option.getD_some] using field
 
 /-- The total executed word operation agrees with original source arity
@@ -1044,14 +1044,14 @@ theorem framed_correct (codec : Codec α) (arity : Nat)
     (frameAtArity codec arity values).map (Indexed.instantiateWire template) =
       some (Indexed.instantiate template (fun index =>
         encodeWith codec (values[index.val]'(by omega)))) := by
-  rw [frameAtArity, if_pos admitted, Option.map_some,
+  rw [frameAtArity, ite_eq_left admitted, Option.map_some,
     instantiate_framed codec arity template values admitted]
 
 theorem framed_refuses (codec : Codec α) (arity : Nat)
     (template : Indexed.Template Alphabet arity) (values : List α)
     (wrongArity : values.length ≠ arity) :
     (frameAtArity codec arity values).map (Indexed.instantiateWire template) = none := by
-  simp only [frameAtArity, if_neg wrongArity, Option.map_none]
+  simp only [frameAtArity, ite_eq_right wrongArity, Option.map_none]
 
 end Execution
 

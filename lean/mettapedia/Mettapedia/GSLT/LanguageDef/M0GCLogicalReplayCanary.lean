@@ -225,10 +225,10 @@ theorem proofs_materialize :
 theorem exact_materialization :
     materializeArticle? definition profile certificate = some article := by
   unfold materializeArticle?
-  rw [if_pos (by simp [profile, profileDigest, digestWidth])]
-  rw [if_pos (by simp [profile, sourceDigest, digestWidth])]
-  rw [if_pos (by rfl)]
-  rw [if_pos (by rfl)]
+  rw [ite_eq_left (by simp [profile, profileDigest, digestWidth])]
+  rw [ite_eq_left (by simp [profile, sourceDigest, digestWidth])]
+  rw [ite_eq_left (by rfl)]
+  rw [ite_eq_left (by rfl)]
   rw [terms_materialize]
   dsimp
   rw [proofs_materialize]
@@ -340,10 +340,10 @@ theorem forged_proofs_reject :
 theorem forged_article_rejects :
     materializeArticle? definition profile forgedConclusionCertificate = none := by
   unfold materializeArticle?
-  rw [if_pos (by simp [profile, profileDigest, digestWidth])]
-  rw [if_pos (by simp [profile, sourceDigest, digestWidth])]
-  rw [if_pos (by rfl)]
-  rw [if_pos (by rfl)]
+  rw [ite_eq_left (by simp [profile, profileDigest, digestWidth])]
+  rw [ite_eq_left (by simp [profile, sourceDigest, digestWidth])]
+  rw [ite_eq_left (by rfl)]
+  rw [ite_eq_left (by rfl)]
   rw [show materializeTerms? profile forgedConclusionCertificate =
       some termState by exact terms_materialize]
   dsimp

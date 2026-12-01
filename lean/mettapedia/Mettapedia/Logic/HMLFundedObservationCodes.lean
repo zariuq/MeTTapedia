@@ -53,9 +53,9 @@ theorem meaning_classifies (budget : Nat) (row : Bool × Nat) :
     meaning budget (classify budget row) =
       (if row.2 ≤ budget then some row.1 else none, min budget row.2) := by
   by_cases affordable : row.2 ≤ budget
-  · simp only [classify, dif_pos affordable, meaning, if_pos affordable,
+  · simp only [classify, dite_eq_left affordable, meaning, ite_eq_left affordable,
       Nat.min_eq_right affordable]
-  · simp only [classify, dif_neg affordable, meaning, if_neg affordable,
+  · simp only [classify, dite_eq_right affordable, meaning, ite_eq_right affordable,
       Nat.min_eq_left (by omega : budget ≤ row.2)]
 
 def restrict {small large : Nat} (_included : small ≤ large) : Code large → Code small
@@ -67,10 +67,10 @@ theorem restrict_classifies {small large : Nat} (included : small ≤ large) (ro
     restrict included (classify large row) = classify small row := by
   by_cases affordable : row.2 ≤ small
   · have larger : row.2 ≤ large := affordable.trans included
-    simp only [classify, dif_pos larger, restrict, dif_pos affordable]
+    simp only [classify, dite_eq_left larger, restrict, dite_eq_left affordable]
   · by_cases larger : row.2 ≤ large
-    · simp only [classify, dif_pos larger, restrict, dif_neg affordable]
-    · simp only [classify, dif_neg larger, restrict, dif_neg affordable]
+    · simp only [classify, dite_eq_left larger, restrict, dite_eq_right affordable]
+    · simp only [classify, dite_eq_right larger, restrict, dite_eq_right affordable]
 
 theorem restrict_identity (budget : Nat) (code : Code budget) :
     restrict (le_refl budget) code = code := by
@@ -78,7 +78,7 @@ theorem restrict_identity (budget : Nat) (code : Code budget) :
   | none => rfl
   | some pair =>
       have affordable : pair.2.val ≤ budget := by omega
-      simp only [restrict, dif_pos affordable]
+      simp only [restrict, dite_eq_left affordable]
 
 theorem restrict_composition {small middle large : Nat}
     (first : small ≤ middle) (second : middle ≤ large) (code : Code large) :
@@ -88,10 +88,10 @@ theorem restrict_composition {small middle large : Nat}
   | some pair =>
       by_cases affordable : pair.2.val ≤ small
       · have intermediary : pair.2.val ≤ middle := affordable.trans first
-        simp only [restrict, dif_pos intermediary, dif_pos affordable]
+        simp only [restrict, dite_eq_left intermediary, dite_eq_left affordable]
       · by_cases intermediary : pair.2.val ≤ middle
-        · simp only [restrict, dif_pos intermediary, dif_neg affordable]
-        · simp only [restrict, dif_neg intermediary, dif_neg affordable]
+        · simp only [restrict, dite_eq_left intermediary, dite_eq_right affordable]
+        · simp only [restrict, dite_eq_right intermediary, dite_eq_right affordable]
 
 structure Question (Action : Type v) (n : Nat) where
   formula : Formula Action n

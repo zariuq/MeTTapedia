@@ -74,7 +74,7 @@ theorem premiseFrame_nonempty_iff {Evidence : Type}
   cases premise with
   | scopedStep step =>
       by_cases wellScoped : step.isWellScopedAt ambient = true
-      · simp only [premiseResults, wellScoped, if_true]
+      · simp only [premiseResults, wellScoped, ite_true]
         constructor
         · rintro ⟨frame⟩
           cases frame with

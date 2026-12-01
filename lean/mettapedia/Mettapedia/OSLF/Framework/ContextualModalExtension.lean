@@ -293,7 +293,7 @@ theorem modalRuleAt_validateTerm
       (SelectedNativeTypeFoundation.definition demand).toLanguageDef
       (modalRuleAt demand slot) = [] := by
   simp only [LanguageDef.validateTerm,
-    modalRuleAt_category_mem_typeNames, if_pos, List.nil_append,
+    modalRuleAt_category_mem_typeNames, ite_eq_left, List.nil_append,
     List.append_eq_nil_iff]
   constructor
   · apply List.flatMap_eq_nil_iff.mpr

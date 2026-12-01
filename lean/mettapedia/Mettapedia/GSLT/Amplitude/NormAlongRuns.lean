@@ -148,13 +148,13 @@ theorem global_norm_counterexample :
       bornNorm (advance mergingRun (Ans.pure raceSite.term)) = 1 ∧
       bornNorm (advance mergingRun (advance mergingRun (Ans.pure raceSite.term))) = 49 / 25 := by
   have h0 : advance mergingRun (Ans.pure raceSite.term) = raceSite.column := by
-    rw [advance, Ans.pure_bind, mergingRun, if_pos rfl]
+    rw [advance, Ans.pure_bind, mergingRun, ite_eq_left rfl]
   have ra : raceSite.term ≠ joinSiteA.term := by decide
   have rb : raceSite.term ≠ joinSiteB.term := by decide
   have stepA : mergingRun joinSiteA.term = Ans.pure done := by
-    rw [mergingRun, if_neg (Ne.symm ra), if_pos rfl, merging_columns.1]
+    rw [mergingRun, ite_eq_right (Ne.symm ra), ite_eq_left rfl, merging_columns.1]
   have stepB : mergingRun joinSiteB.term = Ans.pure done := by
-    rw [mergingRun, if_neg (Ne.symm rb), if_neg (Ne.symm joinA_ne_joinB), if_pos rfl,
+    rw [mergingRun, ite_eq_right (Ne.symm rb), ite_eq_right (Ne.symm joinA_ne_joinB), ite_eq_left rfl,
       merging_columns.2]
   refine ⟨?_, ?_, ?_⟩
   · rw [Ans.pure, bornNorm_single, map_one]

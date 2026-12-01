@@ -298,14 +298,14 @@ theorem run_merge_then_fork (x y : V) :
 theorem run_fork_left_then_merge (x y : V) :
     run G [.fork x, .merge x y] (pair x y) = some (G.merge x y ::ₘ {x}) := by
   have enabled : x ∈ pair x y := by simp [pair]
-  simp only [run, step, if_pos enabled, Option.bind_some, if_pos (pair_le_fork_left x y),
+  simp only [run, step, ite_eq_left enabled, Option.bind_some, ite_eq_left (pair_le_fork_left x y),
     fork_pair_sub_pair]
 
 /-- The right side of the mirror law: copy the right node, then merge. -/
 theorem run_fork_right_then_merge (x y : V) :
     run G [.fork y, .merge x y] (pair x y) = some (G.merge x y ::ₘ {y}) := by
   have enabled : y ∈ pair x y := by simp [pair]
-  simp only [run, step, if_pos enabled, Option.bind_some, if_pos (pair_le_fork_right x y),
+  simp only [run, step, ite_eq_left enabled, Option.bind_some, ite_eq_left (pair_le_fork_right x y),
     fork_right_pair_sub_pair]
 
 /-- **The copy of a merge is the merge of the copies**, on configurations:
@@ -326,8 +326,8 @@ theorem copy_of_merge_runs (x y : V) :
   have secondRest : G.merge x y ::ₘ pair x y - pair x y = {G.merge x y} := by
     rw [Multiset.cons_sub_of_le _ le_rfl, pair_sub_pair]
     rfl
-  simp only [run, step, if_pos forkX, if_pos forkY, Option.bind_some, if_pos firstMerge,
-    firstRest, if_pos secondMerge, secondRest]
+  simp only [run, step, ite_eq_left forkX, ite_eq_left forkY, Option.bind_some, ite_eq_left firstMerge,
+    firstRest, ite_eq_left secondMerge, secondRest]
   rfl
 
 omit [DecidableEq V] in

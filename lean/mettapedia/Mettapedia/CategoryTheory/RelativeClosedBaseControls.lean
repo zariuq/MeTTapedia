@@ -100,14 +100,14 @@ theorem wrong_product_meaning :
       ⟨Bool ⊗ Bool, Bool ⊗ Bool, exchange⟩ := by
   classical
   change (if Choice.product Bool Bool = .product Bool Bool then _ else _) = _
-  exact if_pos rfl
+  exact ite_eq_left rfl
 
 theorem unchanged_meaning (choice : Choice (Type)) (different : choice ≠ .product Bool Bool) :
     wrongInverseAssignment.arrow choice =
       ⟨selected choice, selected choice, 𝟙 (selected choice)⟩ := by
   classical
   change (if choice = .product Bool Bool then _ else _) = _
-  exact if_neg different
+  exact ite_eq_right different
 
 theorem wrong_inverse_headers_are_formed (choice : Choice (Type)) :
     wrongInverseAssignment.evaluateObject ((signature (C := Type)).source choice) =

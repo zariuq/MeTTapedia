@@ -70,7 +70,7 @@ theorem reactList_perm {redex : LocRedex} {components rest : List Pattern}
     simpa using front.erase redex.capabilityPart
   unfold reactList
   have mapped := erased.map (fun component => if component = redex.markerPart then redex.movedPart else component)
-  rw [List.map_cons, if_pos rfl] at mapped
+  rw [List.map_cons, ite_eq_left rfl] at mapped
   have othersSame : (redex.keptParts ++ rest).map
       (fun component => if component = redex.markerPart then redex.movedPart else component) =
       redex.keptParts ++ rest := by
@@ -329,7 +329,7 @@ theorem pruneTop_facts (pattern : Pattern) : ∀ {bound : List TypeExpr},
       obtain ⟨bodyTyped, -, rfl⟩ := coreSignature.restriction_typed typed
       rw [isObject_restriction] at object
       obtain ⟨prunedTyped, prunedObject, prunedEquivalent⟩ := recurse bodyTyped object
-      rw [pruneTop, if_pos used]
+      rw [pruneTop, ite_eq_left used]
       exact ⟨restrict_typed (language := ambientCoreCalc) (block := ambientBlock) prunedTyped,
         by rw [isObject_restriction]; exact prunedObject,
         restrict_fill (language := ambientCoreCalc) (block := ambientBlock) prunedEquivalent⟩
@@ -338,7 +338,7 @@ theorem pruneTop_facts (pattern : Pattern) : ∀ {bound : List TypeExpr},
       obtain ⟨bodyTyped, -, rfl⟩ := coreSignature.restriction_typed typed
       rw [isObject_restriction] at object
       obtain ⟨prunedTyped, prunedObject, prunedEquivalent⟩ := recurse bodyTyped object
-      rw [pruneTop, if_neg unused]
+      rw [pruneTop, ite_eq_right unused]
       have notFree : ¬ FreeIn 0 (pruneTop body) := fun free => unused ((mentions_iff _ 0).mpr free)
       obtain ⟨droppedTyped, dropped⟩ := garbage_dropped prunedTyped notFree
       exact ⟨droppedTyped, by rw [isObjectPattern_rename]; exact prunedObject,
@@ -377,7 +377,7 @@ theorem pruneTop_step (pattern : Pattern) : ∀ {bound : List TypeExpr} {target 
       obtain ⟨bodyTyped, -, rfl⟩ := coreSignature.restriction_typed typed
       rw [isObject_restriction] at object
       obtain ⟨inner', innerStep', innerEquivalent⟩ := recurse innerStep bodyTyped object
-      rw [pruneTop, if_pos used]
+      rw [pruneTop, ite_eq_left used]
       exact ⟨_, .res none innerStep', restrict_fill (language := ambientCoreCalc) (block := ambientBlock)
         innerEquivalent⟩
   | case2 binder body unused recurse =>
@@ -386,7 +386,7 @@ theorem pruneTop_step (pattern : Pattern) : ∀ {bound : List TypeExpr} {target 
       obtain ⟨bodyTyped, -, rfl⟩ := coreSignature.restriction_typed typed
       rw [isObject_restriction] at object
       obtain ⟨inner', innerStep', innerEquivalent⟩ := recurse innerStep bodyTyped object
-      rw [pruneTop, if_neg unused]
+      rw [pruneTop, ite_eq_right unused]
       have notFree : ¬ FreeIn 0 (pruneTop body) := fun free => unused ((mentions_iff _ 0).mpr free)
       have innerUnused : ¬ FreeIn 0 inner' := fun free => notFree (AmbNuRawStep.freeIn_source innerStep' free)
       obtain ⟨prunedTyped, prunedObject, -⟩ := pruneTop_facts body bodyTyped object

@@ -262,7 +262,7 @@ theorem par_congr {first first' partner : Pattern} (firstIn : processes first) (
     ObjectEquivalent RelationEnv.empty ccsCalc reading (par first partner) (par first' partner) := by
   refine equivalent_of_canon_eq (par_process firstIn partnerIn) (par_process firstIn' partnerIn) ?_
   unfold canon
-  rw [if_pos (par_process firstIn partnerIn), if_pos (par_process firstIn' partnerIn)]
+  rw [ite_eq_left (par_process firstIn partnerIn), ite_eq_left (par_process firstIn' partnerIn)]
   apply Mettapedia.GSLT.LanguageDef.RestrictionBlocks.canon_complete (language := ccsCalc) (block := Mettapedia.Languages.ProcessCalculi.CCS.Blocks.ccsBlock)
     (isState_of_process (par_process firstIn partnerIn)).2
   have inside := equationEquiv_fill (.collection .hashBag [] .hole [partner] none)
@@ -300,7 +300,7 @@ theorem reduces_canonical {source target : Pattern} (sourceIn : processes source
   have canonIs : canon source = Mettapedia.GSLT.LanguageDef.RestrictionBlocks.canon Mettapedia.Languages.ProcessCalculi.CCS.Blocks.ccsBlock redex := by
     rw [← canonSame]
     unfold canon
-    rw [if_pos redexIn]
+    rw [ite_eq_left redexIn]
   have canonIn : processes (canon source) := canonical.admitted_canon sourceIn
   have nextIn : processes next := process_of_raw canonIn (by rw [canonIs]; exact raw')
   have contractumIn := process_of_raw redexIn raw
@@ -310,7 +310,7 @@ theorem reduces_canonical {source target : Pattern} (sourceIn : processes source
       isState_of_process canonIn, valid', isState_of_process nextIn, .refl _, rfl⟩
   · refine .trans _ _ _ (.symm _ _ after) (equivalent_of_canon_eq contractumIn nextIn ?_)
     unfold canon
-    rw [if_pos contractumIn, if_pos nextIn]
+    rw [ite_eq_left contractumIn, ite_eq_left nextIn]
     exact same.symm
 
 /-! ## Partners -/

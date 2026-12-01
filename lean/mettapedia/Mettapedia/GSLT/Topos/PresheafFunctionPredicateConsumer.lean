@@ -73,8 +73,8 @@ def sourcePred : Subfunctor numbers where
         · rw [hV, hu] at below
           exact absurd below (by decide)
         · rfl
-      simp only [hU, if_true] at held
-      simp only [hV, if_true]
+      simp only [hU, ite_true] at held
+      simp only [hV, ite_true]
       show (numbers.map i) n % 2 = 0
       simpa [numbers] using held
     · simp [hV]

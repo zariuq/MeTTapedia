@@ -98,7 +98,7 @@ local instance : DecidableRel Programs.rules.headEq :=
   fun h u => inferInstanceAs (Decidable (Tower.rules.headEq h u))
 
 abbrev objects {n : Nat} (Γ : Tower.Ctx n) (A : Tower.Tm n) :=
-  fiber Programs.rules (fun e => e ∈ ([] : List (Schema Tower.Head))) (fun p => p ∈ inventory) Γ A
+  fiber Programs.rules {e | e ∈ ([] : List (Schema Tower.Head))} {p | p ∈ inventory} Γ A
 
 /-- Unseeded search for the full four-row authored inventory. Every positive
 query at any formed display and context eventually becomes a permanent hit. -/
@@ -132,8 +132,8 @@ theorem supplied_readback (c : move) : replay (Binary.encodeWith codec c) = c.en
 
 private theorem include_rewrite {n : Nat} {P Q : List (Schema Tower.Head)} (sub : P ⊆ Q)
     (Γ : Tower.Ctx n) (a x y : Tower.Tm n) :
-    (modulo Programs.rules (fun r => r ∈ ([] : List (Schema Tower.Head))) (fun r => r ∈ P) Γ a).Step x y →
-    (modulo Programs.rules (fun r => r ∈ ([] : List (Schema Tower.Head))) (fun r => r ∈ Q) Γ a).Step x y := by
+    (modulo Programs.rules {r | r ∈ ([] : List (Schema Tower.Head))} {r | r ∈ P} Γ a).Step x y →
+    (modulo Programs.rules {r | r ∈ ([] : List (Schema Tower.Head))} {r | r ∈ Q} Γ a).Step x y := by
   rintro ⟨u,v,first,⟨r,hr,σ,typed,l,h,disp⟩,last⟩
   exact ⟨u,v,first,⟨r,sub hr,σ,typed,l,h,disp⟩,last⟩
 
@@ -172,9 +172,9 @@ private theorem row_qualified : CorpusSteps.SearchTree.foldBranch.Qualified inve
   CorpusSteps.SearchTree.qualified
 
 theorem all_branch_paths {n : Nat} (Γ : Tower.Ctx n) (A : Tower.Tm n) (formed : Formed inventoryRules Γ A)
-    (x y : (fiber inventoryRules (fun r => r ∈ ([] : List (Schema Tower.Head)))
-      (fun r => r ∈ [CorpusSteps.SearchTree.foldBranch]) Γ A).Term) :
-    (fiber inventoryRules (fun r => r ∈ ([] : List (Schema Tower.Head))) (fun r => r ∈ [CorpusSteps.SearchTree.foldBranch]) Γ A).MultiStep x y ↔
+    (x y : (fiber inventoryRules {r | r ∈ ([] : List (Schema Tower.Head))}
+      {r | r ∈ [CorpusSteps.SearchTree.foldBranch]} Γ A).Term) :
+    (fiber inventoryRules {r | r ∈ ([] : List (Schema Tower.Head))} {r | r ∈ [CorpusSteps.SearchTree.foldBranch]} Γ A).MultiStep x y ↔
       ∃ k, ∀ j, k ≤ j → y.val ∈ FairReceiptSearch.endpoints (R := inventoryRules) inventoryDecoder searchTree [] [CorpusSteps.SearchTree.foldBranch]
         Γ A (fun _ => []) j x.val :=
   FairReceiptSearch.eventual_iff (R := inventoryRules) inventoryDecoder searchTree [] [CorpusSteps.SearchTree.foldBranch] Γ A formed
@@ -207,9 +207,9 @@ private theorem row_qualified : CorpusSteps.VectorTree.foldBranch.Qualified chec
     CorpusSteps.VectorTree.qualified.right.monoSignature prior_extends,.refl _⟩
 
 theorem all_branch_paths {n : Nat} (Γ : Tower.Ctx n) (A : Tower.Tm n) (formed : Formed checkingRules Γ A)
-    (x y : (fiber checkingRules (fun r => r ∈ ([] : List (Schema Tower.Head)))
-      (fun r => r ∈ [CorpusSteps.VectorTree.foldBranch]) Γ A).Term) :
-    (fiber checkingRules (fun r => r ∈ ([] : List (Schema Tower.Head))) (fun r => r ∈ [CorpusSteps.VectorTree.foldBranch]) Γ A).MultiStep x y ↔
+    (x y : (fiber checkingRules {r | r ∈ ([] : List (Schema Tower.Head))}
+      {r | r ∈ [CorpusSteps.VectorTree.foldBranch]} Γ A).Term) :
+    (fiber checkingRules {r | r ∈ ([] : List (Schema Tower.Head))} {r | r ∈ [CorpusSteps.VectorTree.foldBranch]} Γ A).MultiStep x y ↔
       ∃ k, ∀ j, k ≤ j → y.val ∈ FairReceiptSearch.endpoints (R := checkingRules) checkingDecoder vectorTree [] [CorpusSteps.VectorTree.foldBranch]
         Γ A (fun _ => []) j x.val :=
   FairReceiptSearch.eventual_iff (R := checkingRules) checkingDecoder vectorTree [] [CorpusSteps.VectorTree.foldBranch] Γ A formed

@@ -51,7 +51,7 @@ def allowedArities (callable : List Nat) : List Nat :=
 theorem classifyWith_saturated_iff (exactCall : Bool) (callable : List Nat) (count : Nat) :
     classifyWith exactCall callable count = .saturated ↔ exactCall = true := by
   cases exactCall
-  · simp only [classifyWith, Bool.false_eq_true, if_false]
+  · simp only [classifyWith, Bool.false_eq_true, ite_false]
     split <;> simp
   · simp [classifyWith]
 
@@ -202,7 +202,7 @@ theorem reached_arguments_have_the_requested_arity (ops : Operations World Fault
 
 inductive Exit (World Fault : Type) where
   | source (failure : Fault)
-  | overapplication (head : TypeTerm) (allowed : List Nat) (given : Nat)
+  | overapplication (head : TypeTerm) (allowed : List Nat) («given» : Nat)
   | unfoldingLimit (world : World) (expression : TypeTerm)
   | openDeclaration (world : World) (declaration : TypeTerm)
   | constraintDelay (world : World) (reason : FiniteUnificationBoundary.Delay)

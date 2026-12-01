@@ -660,7 +660,7 @@ theorem groundedValue_spec
         (groundedValue alpha canonical representable identity name) ∧
       (groundedValue alpha canonical representable identity name).vars =
         [] := by
-  simp only [groundedValue, dif_pos linked]
+  simp only [groundedValue, dite_eq_left linked]
   exact Classical.choose_spec
     (representable.groundedImage_exists linked)
 

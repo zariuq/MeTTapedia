@@ -358,7 +358,7 @@ theorem levelsBelow_iff (S : Setting Head L) :
   intro l k h n Γ A P
   unfold LogRel levelsBelow
   rw [UniverseLevel.below_eq _ _ l]
-  simp only [if_pos h]
+  simp only [ite_eq_left h]
 
 end Normalization
 end TypedEquality

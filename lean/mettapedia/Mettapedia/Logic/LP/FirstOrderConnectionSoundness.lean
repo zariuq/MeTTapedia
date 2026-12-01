@@ -152,24 +152,24 @@ theorem replayFOAgenda_excludes_uniform_true (clauses : ConnFOCNF σ)
       cases step with
       | step_reduce selected =>
           by_cases member : selected ∈ path
-          · simp only [replayFOAgenda, if_pos member] at checked
+          · simp only [replayFOAgenda, ite_eq_left member] at checked
             cases unified : unifyComplementLit? fuel literal selected with
             | none => simp only [unified, Bool.false_eq_true] at checked
             | some substitution =>
                 exact replayFOAgenda_excludes_uniform_true clauses model fuel _ steps
                   (by simpa only [unified] using checked)
                   (uniform_true_fo_agenda_after_reduction fuel literal selected path rest substitution member unified before)
-          · simp only [replayFOAgenda, if_neg member, Bool.false_eq_true] at checked
+          · simp only [replayFOAgenda, ite_eq_right member, Bool.false_eq_true] at checked
       | step_extend clause selected =>
           by_cases member : clause ∈ clauses ∧ selected ∈ clause
-          · simp only [replayFOAgenda, if_pos member] at checked
+          · simp only [replayFOAgenda, ite_eq_left member] at checked
             cases unified : unifyComplementLit? fuel literal selected with
             | none => simp only [unified, Bool.false_eq_true] at checked
             | some substitution =>
                 exact replayFOAgenda_excludes_uniform_true clauses model fuel _ steps
                   (by simpa only [unified] using checked)
                   (uniform_true_fo_agenda_after_extension clauses model fuel literal selected path clause rest substitution member.1 unified before)
-          · simp only [replayFOAgenda, if_neg member, Bool.false_eq_true] at checked
+          · simp only [replayFOAgenda, ite_eq_right member, Bool.false_eq_true] at checked
 
 theorem checkProofFO_unsatisfiable (clauses : ConnFOCNF σ) (fuel : Nat) (proof : FOProofObj σ)
     (checked : checkProofFO clauses fuel proof = true) : ¬ ConnFOModels clauses Model := by

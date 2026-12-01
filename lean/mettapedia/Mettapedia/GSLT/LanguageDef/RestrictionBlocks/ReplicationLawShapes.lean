@@ -201,14 +201,14 @@ theorem LawShape.substituted (assignment : Assignment) (plain : NoAbstractions a
   | par first second rest swapped =>
       cases swapped <;>
         simp only [substitute_replicate, substitute_bag, List.map_cons, List.map_nil,
-          Bool.false_eq_true, if_false, if_true] <;>
+          Bool.false_eq_true, ite_false, ite_true] <;>
         first
           | exact .par (substitute assignment first) (substitute assignment second) rest false
           | exact .par (substitute assignment first) (substitute assignment second) rest true
   | parReverse first second rest swapped =>
       cases swapped <;>
         simp only [substitute_replicate, substitute_bag, List.map_cons, List.map_nil,
-          Bool.false_eq_true, if_false, if_true] <;>
+          Bool.false_eq_true, ite_false, ite_true] <;>
         first
           | exact .parReverse (substitute assignment first) (substitute assignment second) rest false
           | exact .parReverse (substitute assignment first) (substitute assignment second) rest true

@@ -204,7 +204,7 @@ theorem transform_firing (supply : Supply D P Γ) (x y : Expr) :
 theorem reflects (supply : Supply D P Γ) (type s : Tm H n) (y : Expr)
     (hit : y ∈ Executable.successors (hooks codec scalars D P Γ supply) (emitted codec scalars P)
       ((enc codec scalars n).store (type,s))) :
-    ∃ t, (enc codec scalars n).store (type,t) = y ∧ InstanceAt R (fun r => r ∈ P) Γ type s t := by
+    ∃ t, (enc codec scalars n).store (type,t) = y ∧ InstanceAt R {r | r ∈ P} Γ type s t := by
   obtain ⟨_,c,_,_,ok,src,dst⟩ := (program_exact codec scalars D P Γ supply _ _).mp hit
   obtain ⟨sortEq,termEq⟩ := Prod.mk.inj ((enc codec scalars n).injective src)
   exact ⟨_,by simpa only [output,sortEq] using dst,P[c.index],List.getElem_mem _,c.assignment,

@@ -88,9 +88,9 @@ theorem matchT_eq_refineRun : ∀ (p t : Tm S X) (σ : GStore S X),
       simp only [matchT, matchSteps]
       cases codeEq c₁ c₂ with
       | true =>
-          rw [if_pos rfl, if_pos rfl, Option.bind_some, refineRun_nil]
+          rw [ite_eq_left rfl, ite_eq_left rfl, Option.bind_some, refineRun_nil]
       | false =>
-          simp only [Bool.false_eq_true, if_false, Option.bind_none]
+          simp only [Bool.false_eq_true, ite_false, Option.bind_none]
   | .app _ _, .sym _, σ | .app _ _, .fn _, σ | .app _ _, .var _, σ | .app _ _, .pvar _, σ
   | .app _ _, .lam _ _ _, σ | .app _ _, .quote _, σ | .app _ _, .pquote _, σ
   | .app _ _, .letP _ _ _, σ | .app _ _, .alt _ _, σ | .app _ _, .ctx _ _, σ

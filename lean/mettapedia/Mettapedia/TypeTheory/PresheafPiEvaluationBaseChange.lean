@@ -33,16 +33,16 @@ theorem pointwisePiLimitIso_inv_evaluation
     (codomain : domain.Elements ⥤ Type (max u v w wEvidence))
     (receipt : (substitution.mapElements ⋙ domain).Elements) :
     (pointwisePiLimitIso substitution domain codomain receipt.1).inv ≫
-        ((CategoryOfElements.π
+        ((Functor.Elements.π
           (substitution.mapElements ⋙ domain)).pointwiseRightKanExtensionCounit
             (mapPrecompElements substitution.mapElements domain ⋙ codomain)).app receipt =
-      ((CategoryOfElements.π domain).pointwiseRightKanExtensionCounit
+      ((Functor.Elements.π domain).pointwiseRightKanExtensionCounit
         codomain).app
           ((mapPrecompElements substitution.mapElements domain).obj receipt) := by
   have projection := pointwisePiLimitIso_inv_projection
     substitution domain codomain receipt.1
     (StructuredArrow.mk
-      (T := CategoryOfElements.π (substitution.mapElements ⋙ domain))
+      (T := Functor.Elements.π (substitution.mapElements ⋙ domain))
       (Y := receipt) (𝟙 receipt.1))
   exact projection
 
@@ -55,10 +55,10 @@ theorem presheafPiBaseChangeIso_evaluation_app
     (codomain : domain.Elements ⥤ Type (max u v w wEvidence))
     (receipt : (substitution.mapElements ⋙ domain).Elements) :
     (presheafPiBaseChangeIso substitution domain codomain).hom.app receipt.1 ≫
-      ((CategoryOfElements.π domain).pointwiseRightKanExtensionCounit
+      ((Functor.Elements.π domain).pointwiseRightKanExtensionCounit
         codomain).app
           ((mapPrecompElements substitution.mapElements domain).obj receipt) =
-      ((CategoryOfElements.π
+      ((Functor.Elements.π
         (substitution.mapElements ⋙ domain)).pointwiseRightKanExtensionCounit
           (mapPrecompElements substitution.mapElements domain ⋙ codomain)).app
             receipt := by
@@ -66,22 +66,22 @@ theorem presheafPiBaseChangeIso_evaluation_app
   have evalInv := pointwisePiLimitIso_inv_evaluation
     substitution domain codomain receipt
   change comparison.hom ≫
-      ((CategoryOfElements.π domain).pointwiseRightKanExtensionCounit
+      ((Functor.Elements.π domain).pointwiseRightKanExtensionCounit
         codomain).app
           ((mapPrecompElements substitution.mapElements domain).obj receipt) =
-      ((CategoryOfElements.π
+      ((Functor.Elements.π
         (substitution.mapElements ⋙ domain)).pointwiseRightKanExtensionCounit
           (mapPrecompElements substitution.mapElements domain ⋙ codomain)).app
             receipt
   calc
     _ = comparison.hom ≫
         (comparison.inv ≫
-          ((CategoryOfElements.π
+          ((Functor.Elements.π
             (substitution.mapElements ⋙ domain)).pointwiseRightKanExtensionCounit
               (mapPrecompElements substitution.mapElements domain ⋙ codomain)).app
                 receipt) := by rw [evalInv]
     _ = (comparison.hom ≫ comparison.inv) ≫
-          ((CategoryOfElements.π
+          ((Functor.Elements.π
             (substitution.mapElements ⋙ domain)).pointwiseRightKanExtensionCounit
               (mapPrecompElements substitution.mapElements domain ⋙ codomain)).app
                 receipt := (Category.assoc _ _ _).symm
@@ -97,13 +97,13 @@ theorem presheafPiBaseChangeIso_evaluation
     (domain : target.Elements ⥤ Type wEvidence)
     (codomain : domain.Elements ⥤ Type (max u v w wEvidence)) :
     Functor.whiskerLeft
-        (CategoryOfElements.π (substitution.mapElements ⋙ domain))
+        (Functor.Elements.π (substitution.mapElements ⋙ domain))
         (presheafPiBaseChangeIso substitution domain codomain).hom ≫
       Functor.whiskerLeft
         (mapPrecompElements substitution.mapElements domain)
-        ((CategoryOfElements.π domain).pointwiseRightKanExtensionCounit
+        ((Functor.Elements.π domain).pointwiseRightKanExtensionCounit
           codomain) =
-      (CategoryOfElements.π
+      (Functor.Elements.π
         (substitution.mapElements ⋙ domain)).pointwiseRightKanExtensionCounit
           (mapPrecompElements substitution.mapElements domain ⋙ codomain) := by
   apply NatTrans.ext
@@ -119,20 +119,20 @@ theorem chosenPresheafPiBaseChangeIso_evaluation
     (domain : target.Elements ⥤ Type wEvidence)
     (codomain : domain.Elements ⥤ Type (max u v w wEvidence)) :
     Functor.whiskerLeft
-        (CategoryOfElements.π (substitution.mapElements ⋙ domain))
+        (Functor.Elements.π (substitution.mapElements ⋙ domain))
         (chosenPresheafPiBaseChangeIso substitution domain codomain).hom ≫
       Functor.whiskerLeft
         (mapPrecompElements substitution.mapElements domain)
-        ((CategoryOfElements.π domain).rightKanExtensionCounit
+        ((Functor.Elements.π domain).rightKanExtensionCounit
           codomain) =
-      (CategoryOfElements.π
+      (Functor.Elements.π
         (substitution.mapElements ⋙ domain)).rightKanExtensionCounit
           (mapPrecompElements substitution.mapElements domain ⋙ codomain) := by
   apply NatTrans.ext
   funext receipt
   let sourceProjection :=
-    CategoryOfElements.π (substitution.mapElements ⋙ domain)
-  let targetProjection := CategoryOfElements.π domain
+    Functor.Elements.π (substitution.mapElements ⋙ domain)
+  let targetProjection := Functor.Elements.π domain
   let lifted := mapPrecompElements substitution.mapElements domain
   let sourceBody := lifted ⋙ codomain
   let sourceComparison :=

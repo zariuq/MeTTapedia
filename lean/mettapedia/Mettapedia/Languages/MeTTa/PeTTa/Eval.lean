@@ -635,7 +635,7 @@ theorem clauses_within (allowed : String → Bool) {program : Program} {head : S
   unfold clauses at member
   obtain ⟨equation, equationMember, selected⟩ := List.mem_filterMap.mp member
   by_cases same : equation.head = head
-  · simp only [same, if_true] at selected
+  · simp only [same, ite_true] at selected
     cases matched : SpaceSemantics.matchValue.matchValues [] equation.arguments values with
     | none => simp [matched] at selected
     | some bindings =>

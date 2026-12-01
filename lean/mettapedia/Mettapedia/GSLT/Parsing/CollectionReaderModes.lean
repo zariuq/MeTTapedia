@@ -213,7 +213,7 @@ theorem canonicalValues_strict_le_lenient (laws : K → KindLaws) (tokens : List
     (value : CanonicalValue (α := α) laws)
     (accepted : (canonicalValues laws true).expand (sort := ()) tokens = some value) :
     (canonicalValues laws false).expand (sort := ()) tokens = some value := by
-  simp only [canonicalValues, if_true] at accepted ⊢
+  simp only [canonicalValues, ite_true] at accepted ⊢
   cases reading : Term.read tokens with
   | none => simp [reading] at accepted
   | some t =>

@@ -25,7 +25,7 @@ open PowerClassPresheafDescent.Controls ConstructiveObservedMaterialControls
 
 def parameters : Stagesᵒᵖ ⥤ Type := ContextualWitnessCover.terminal
 
-def domainNative : parameters.Elements ⥤ Type := restrict (CategoryOfElements.π parameters) raw
+def domainNative : parameters.Elements ⥤ Type := restrict (Functor.Elements.π parameters) raw
 
 def domainReading : NaturalHom (total domainNative) (ContextualGraphDiagrams.values Stagesᵒᵖ) where
   app point receipt := ContextualObservedGraphControls.modelReadout.app point receipt.2

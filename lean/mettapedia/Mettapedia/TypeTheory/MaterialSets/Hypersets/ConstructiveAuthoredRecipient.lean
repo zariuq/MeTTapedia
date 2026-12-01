@@ -51,7 +51,7 @@ def parameters : World context ⥤ Type (u + 2) where
   map_comp _ _ := rfl
 
 def input : Family (parameters context) where
-  native := restrict (CategoryOfElements.π (parameters context))
+  native := restrict (Functor.Elements.π (parameters context))
     (ConstructiveMaterialRecipientModel.recipient context arrows).family
   models point := (ConstructiveMaterialRecipientModel.recipient context arrows).model point.1
 

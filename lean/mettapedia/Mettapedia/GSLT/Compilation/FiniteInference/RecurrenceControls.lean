@@ -60,9 +60,10 @@ theorem almost_sure_with_counterpath :
 
 /-- The same two scores occur as firings of the rational Transform program. -/
 theorem emitted :
-    let run (x : Fin 2) (q : ℚ) := Relation.ReflTransGen Transform.Firing {Transform.Fact.running
-      (Instruction.compile (ExactFirstPassage.request escape (accepting (support escape) (mark x)) 0)) []}
-      {.answer (.value q)}
+    let run (x : Fin 2) (q : ℚ) := Relation.ReflTransGen Transform.Firing
+      (singleton (Transform.Fact.running
+        (Instruction.compile (ExactFirstPassage.request escape (accepting (support escape) (mark x)) 0)) []))
+      (singleton (.answer (.value q)))
     run 0 0 ∧ run 1 1 :=
   ⟨(GaussianFirstPassage.agrees_transform escape _ stochastic 0 0).mp gaussian_scores.1,
     (GaussianFirstPassage.agrees_transform escape _ stochastic 0 1).mp gaussian_scores.2⟩

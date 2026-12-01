@@ -36,7 +36,7 @@ theorem contractum_path_complete (state : State request.targetRequest)
     ∃ path, contractumPath? request state target = some path := by
   by_cases same : request.target = target
   · apply Option.isSome_iff_exists.mp
-    simp only [contractumPath?, dif_pos same, Option.isSome_some]
+    simp only [contractumPath?, dite_eq_left same, Option.isSome_some]
   · have actual : Relation.EqvGen
         (Equation request.targetRequest.plan request.targetRequest.bound request.targetRequest.expected)
         request.targetRequest.root target := by
@@ -46,7 +46,7 @@ theorem contractum_path_complete (state : State request.targetRequest)
     have member := (certified_representatives_exact admitted checked target).mpr actual
     obtain ⟨representative, found⟩ := visitedAt_found request.targetRequest state target member
     apply Option.isSome_iff_exists.mp
-    simp only [contractumPath?, dif_neg same, found, Option.isSome_some]
+    simp only [contractumPath?, dite_eq_right same, found, Option.isSome_some]
 
 theorem instance_outcome_agreements
     (outcome : Outcome schema term assignment codes.continuation) :
@@ -87,7 +87,7 @@ theorem modal_response_exists (decisions : ModalInstanceDecisions codes)
   · rename_i missing
     simp only [found] at missing
     cases missing
-  · simp only [dif_pos approved, Option.isSome_some]
+  · simp only [dite_eq_left approved, Option.isSome_some]
 
 /-- Instance completeness is earned from both actual coverage certificates.
 It does not replace an arbitrary rely family with a finite provider table. -/

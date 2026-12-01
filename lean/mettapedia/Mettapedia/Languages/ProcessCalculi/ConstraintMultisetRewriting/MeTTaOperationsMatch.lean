@@ -64,7 +64,7 @@ theorem matcher_spec {pattern value : Atom} (h : Matches pattern value) :
     subst (matcher pattern value) pattern = value := by
   classical
   unfold matcher
-  rw [dif_pos h, subst_restrict_vars]
+  rw [dite_eq_left h, subst_restrict_vars]
   exact Classical.choose_spec h
 
 theorem matcher_outside {pattern value : Atom} {v : Var} (outside : v ∉ vars pattern) :

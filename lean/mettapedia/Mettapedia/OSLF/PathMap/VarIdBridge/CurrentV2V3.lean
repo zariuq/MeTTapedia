@@ -171,7 +171,7 @@ theorem encodeQueryOnlyV2Raw_valid (rows : List QueryRowPacket) :
 theorem decode_encode_queryOnlyV2Raw (rows : List QueryRowPacket) :
     decodeQueryOnlyV2Raw? (encodeQueryOnlyV2Raw rows) = some { rows := rows } := by
   unfold decodeQueryOnlyV2Raw?
-  rw [dif_pos (encodeQueryOnlyV2Raw_valid rows)]
+  rw [dite_eq_left (encodeQueryOnlyV2Raw_valid rows)]
   rfl
 
 /-- Decoding a valid current-layout query-only v2 packet preserves its row count. -/
@@ -181,7 +181,7 @@ theorem decodeQueryOnlyV2Raw_row_count
     (hdecode : decodeQueryOnlyV2Raw? raw = some packet) :
     packet.rows.length = raw.rowCount := by
   unfold decodeQueryOnlyV2Raw? at hdecode
-  rw [dif_pos hvalid] at hdecode
+  rw [dite_eq_left hvalid] at hdecode
   cases hdecode
   exact hvalid.2.2.2.symm
 
@@ -235,7 +235,7 @@ theorem encodeMultiRefV3Raw_valid (factorCount : Nat) (rows : List QueryRowPacke
 theorem decode_encode_multiRefV3Raw (factorCount : Nat) (rows : List QueryRowPacket) :
     decodeMultiRefV3Raw? (encodeMultiRefV3Raw factorCount rows) = some { rows := rows } := by
   unfold decodeMultiRefV3Raw?
-  rw [dif_pos (encodeMultiRefV3Raw_valid factorCount rows)]
+  rw [dite_eq_left (encodeMultiRefV3Raw_valid factorCount rows)]
   rfl
 
 /-- Decoding a valid current-layout multi-ref v3 packet preserves its row count. -/
@@ -245,7 +245,7 @@ theorem decodeMultiRefV3Raw_row_count
     (hdecode : decodeMultiRefV3Raw? raw = some packet) :
     packet.rows.length = raw.rowCount := by
   unfold decodeMultiRefV3Raw? at hdecode
-  rw [dif_pos hvalid] at hdecode
+  rw [dite_eq_left hvalid] at hdecode
   cases hdecode
   exact hvalid.2.2.2.symm
 
@@ -438,7 +438,7 @@ theorem decode_encode_contextualQueryOnlyV2Raw
     decodeContextualQueryOnlyV2Raw? (encodeContextualQueryOnlyV2Raw rows) =
       some { rows := rows.map ContextualRawQueryRow.toRow } := by
   unfold decodeContextualQueryOnlyV2Raw?
-  rw [dif_pos (encodeContextualQueryOnlyV2Raw_valid rows)]
+  rw [dite_eq_left (encodeContextualQueryOnlyV2Raw_valid rows)]
   rfl
 
 /-- Decoding a valid current contextual query-only v2 packet preserves its row count. -/
@@ -448,7 +448,7 @@ theorem decodeContextualQueryOnlyV2Raw_row_count
     (hdecode : decodeContextualQueryOnlyV2Raw? raw = some packet) :
     packet.rows.length = raw.rowCount := by
   unfold decodeContextualQueryOnlyV2Raw? at hdecode
-  rw [dif_pos hvalid] at hdecode
+  rw [dite_eq_left hvalid] at hdecode
   cases hdecode
   simp [hvalid.2.2.2]
 
@@ -509,7 +509,7 @@ theorem decode_encode_contextualMultiRefV3Raw
       (encodeContextualMultiRefV3Raw factorCount rows) =
       some { rows := rows.map ContextualRawQueryRow.toRow } := by
   unfold decodeContextualMultiRefV3Raw?
-  rw [dif_pos (encodeContextualMultiRefV3Raw_valid factorCount rows)]
+  rw [dite_eq_left (encodeContextualMultiRefV3Raw_valid factorCount rows)]
   rfl
 
 /-- Decoding a valid current contextual multi-ref v3 packet preserves its row count. -/
@@ -519,7 +519,7 @@ theorem decodeContextualMultiRefV3Raw_row_count
     (hdecode : decodeContextualMultiRefV3Raw? raw = some packet) :
     packet.rows.length = raw.rowCount := by
   unfold decodeContextualMultiRefV3Raw? at hdecode
-  rw [dif_pos hvalid] at hdecode
+  rw [dite_eq_left hvalid] at hdecode
   cases hdecode
   simp [hvalid.2.2.2]
 
@@ -933,7 +933,7 @@ theorem decode_encode_contextualDetailedMultiRefV3Raw
       (encodeContextualDetailedMultiRefV3Raw flags factorCount rows) =
       some { rows := rows.map ContextualDetailedMultiRefV3Row.toRow } := by
   unfold decodeContextualDetailedMultiRefV3Raw?
-  rw [dif_pos (encodeContextualDetailedMultiRefV3Raw_valid flags factorCount rows hrows)]
+  rw [dite_eq_left (encodeContextualDetailedMultiRefV3Raw_valid flags factorCount rows hrows)]
   rfl
 
 /-- Decoding a valid detailed current v3 packet preserves its row count. -/
@@ -943,7 +943,7 @@ theorem decodeContextualDetailedMultiRefV3Raw_row_count
     (hdecode : decodeContextualDetailedMultiRefV3Raw? raw = some packet) :
     packet.rows.length = raw.rowCount := by
   unfold decodeContextualDetailedMultiRefV3Raw? at hdecode
-  rw [dif_pos hvalid] at hdecode
+  rw [dite_eq_left hvalid] at hdecode
   cases hdecode
   simp [hvalid.2.2.1]
 

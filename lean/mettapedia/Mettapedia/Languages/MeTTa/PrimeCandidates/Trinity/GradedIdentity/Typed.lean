@@ -2596,18 +2596,18 @@ theorem readNumber_sound : (t : Tm Tower.Head 0) → (k : Nat) → readNumber t 
       rw [readNumber_app_const] at read
       by_cases isSuc : c = sucN
       · subst isSuc
-        rw [if_pos rfl] at read
+        rw [ite_eq_left rfl] at read
         obtain ⟨k', inner, rfl⟩ := Option.map_eq_some_iff.mp read
         obtain ⟨typed, equal⟩ := readNumber_sound t k' inner
         exact ⟨tSuc subW typed, eSuc subW equal⟩
-      · rw [if_neg isSuc] at read
+      · rw [ite_eq_right isSuc] at read
         by_cases isWeight : c = numberWeightN
         · subst isWeight
-          rw [if_pos rfl] at read
+          rw [ite_eq_left rfl] at read
           obtain ⟨typed, equal⟩ := readNumber_sound t k read
           exact ⟨.appElim (B := cnum) numberWeight_typed typed,
             .trans (numberWeight_rule typed) equal⟩
-        · rw [if_neg isWeight] at read
+        · rw [ite_eq_right isWeight] at read
           cases read
     | _ => simp [readNumber] at read
   | .head _, _, read => by simp [readNumber] at read
@@ -2638,14 +2638,14 @@ theorem readCount_sound : (t : Tm Tower.Head 0) → (a b : Nat) → readCount t 
         rw [unfolded] at read
         by_cases isPacket : c = evidenceN
         · subst isPacket
-          rw [if_pos rfl] at read
+          rw [ite_eq_left rfl] at read
           obtain ⟨x, hx, rest⟩ := Option.bind_eq_some_iff.mp read
           obtain ⟨y, hy, same⟩ := Option.map_eq_some_iff.mp rest
           cases same
           obtain ⟨tp, ep⟩ := readNumber_sound p a hx
           obtain ⟨tq, eq⟩ := readNumber_sound q b hy
           exact ⟨wEvidence tp tq, eEvidence weightProgram_admissible (by member_tac) ep eq⟩
-        · rw [if_neg isPacket] at read
+        · rw [ite_eq_right isPacket] at read
           cases read
       | _ => simp [readCount] at read
     | const c =>
@@ -2654,14 +2654,14 @@ theorem readCount_sound : (t : Tm Tower.Head 0) → (a b : Nat) → readCount t 
       rw [unfolded] at read
       by_cases isWeight : c = countWeightN
       · subst isWeight
-        rw [if_pos rfl] at read
+        rw [ite_eq_left rfl] at read
         obtain ⟨x, hx, same⟩ := Option.map_eq_some_iff.mp read
         cases same
         obtain ⟨tq, eq⟩ := readNumber_sound q a hx
         exact ⟨.appElim (B := cEvidence) countWeight_typed tq,
           .trans (countWeight_rule tq)
             (eEvidence weightProgram_admissible (by member_tac) eq (.refl (wNumeral 1)))⟩
-      · rw [if_neg isWeight] at read
+      · rw [ite_eq_right isWeight] at read
         cases read
     | _ => simp [readCount] at read
   | .const _, _, _, read => by simp [readCount] at read
@@ -2704,7 +2704,7 @@ theorem guarded_preserves :
 theorem guardedWorlds_zero (row : Nat) (state : Unit) (branch : BranchTrace) :
     guardedWorlds row (.app (.const numberWeightN) (rNumeral 0)) state branch = [] := by
   unfold guardedWorlds
-  rw [if_pos (by decide)]
+  rw [ite_eq_left (by decide)]
 
 /-- **No contextual handler realizes the guard**: the contextual programs have no abort and
 always produce a world. -/

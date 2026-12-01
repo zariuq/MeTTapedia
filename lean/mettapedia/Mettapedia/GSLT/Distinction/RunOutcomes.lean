@@ -253,8 +253,8 @@ theorem countdown_never_refused (fuel : ℕ) : Controls.countdown 1 fuel ≠ .re
     intro fuel more le final
     unfold Controls.countdown at final ⊢
     by_cases enough : 1 ≤ fuel
-    · rw [if_pos enough, if_pos (Nat.le_trans enough le)]
-    · rw [if_neg enough] at final
+    · rw [ite_eq_left enough, ite_eq_left (Nat.le_trans enough le)]
+    · rw [ite_eq_right enough] at final
       exact absurd rfl final
   exact refused_never_of_answered never (fuel := 1) (answer := 1) rfl fuel
 

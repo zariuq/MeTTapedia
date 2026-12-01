@@ -529,7 +529,7 @@ theorem closes_follow {free : FreeTypeContext} :
         have otherClosed : Prenex.close ⟨inner, heads' ++ tail⟩ =
             ⟨inner, (heads' ++ tail).map (rename (dropIndex inner))⟩ := by
           simp only [Prenex.close]
-          rw [if_neg unused]
+          rw [ite_eq_right unused]
         obtain ⟨droppedMembers, dropped⟩ := close_sound (form := ⟨inner, heads' ++ tail⟩) members'
         rw [otherClosed] at droppedMembers dropped
         simp only [List.map_append] at droppedMembers dropped closed
@@ -812,7 +812,7 @@ theorem canonMultisetWith_atoms (fuel : Nat) {elements : List Pattern}
     funext index
     simp [Prenex.permute]
   simp only [canonMultisetWith, decomposed, List.range_zero, orders, List.map_cons, List.map_nil, identity, rename_id,
-    least, List.foldl_nil, multisetOf, if_pos]
+    least, List.foldl_nil, multisetOf, ite_eq_left]
 
 /-- Two members of a list, found again from a permutation. -/
 theorem indices_of_perm_two {α : Type} {elements rest : List α} {first second : α}

@@ -66,7 +66,7 @@ theorem semanticDigitProductNumeral_eq_termOfDigits
   unfold semanticDigitProductNumeral digitProductDigits
   by_cases productZero : first * second = 0
   · simp [productZero, termOfDigits]
-  · simp only [productZero, if_false]
+  · simp only [productZero, ite_false]
     by_cases highZero : first * second / schema.radix = 0
     · simp [highZero, termOfDigits]
     · simp [highZero, termOfDigits]
@@ -87,15 +87,15 @@ theorem digitProductDigits_in_range (schema : Schema) {first second : Nat}
   unfold digitProductDigits
   by_cases productZero : first * second = 0
   · simp [productZero, DigitsInRange]
-  · simp only [productZero, if_false]
+  · simp only [productZero, ite_false]
     by_cases highZero : first * second / schema.radix = 0
     · intro digit member
-      simp only [highZero, if_pos, List.mem_cons, List.not_mem_nil,
+      simp only [highZero, ite_eq_left, List.mem_cons, List.not_mem_nil,
         or_false] at member
       subst digit
       exact lowBound
     · intro digit member
-      simp only [highZero, if_false, List.mem_cons] at member
+      simp only [highZero, ite_false, List.mem_cons] at member
       rcases member with rfl | member
       · exact lowBound
       · rcases member with rfl | impossible

@@ -103,7 +103,7 @@ theorem Scope.quote_lookupLength {context : List DataSort} {names : List String}
             simp [Scope.lookupLength] at found
             subst expression
             rfl
-          · simp only [Scope.lookupLength, sameName, if_false,
+          · simp only [Scope.lookupLength, sameName, ite_false,
               Option.map_eq_some_iff] at found
             obtain ⟨priorExpression, priorFound, rfl⟩ := found
             exact ih name priorExpression priorFound

@@ -180,10 +180,10 @@ theorem observed_some (test : X → Bool) (cost : X → Nat)
     observed test cost session origin (some value) budget =
       if cost value ≤ budget then { (session, verdictOf (test value), origin, value) } else 0 := by
   by_cases affordable : cost value ≤ budget
-  · simp only [observed, execute, dif_pos affordable, completed, leftPart_marking,
-      outputs_finished, if_pos affordable]
-  · simp only [observed, execute, dif_neg affordable, initial, Option.elim_some,
-      leftPart_marking, outputs_ready, if_neg affordable]
+  · simp only [observed, execute, dite_eq_left affordable, completed, leftPart_marking,
+      outputs_finished, ite_eq_left affordable]
+  · simp only [observed, execute, dite_eq_right affordable, initial, Option.elim_some,
+      leftPart_marking, outputs_ready, ite_eq_right affordable]
 
 end DecidableResources
 

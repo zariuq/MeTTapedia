@@ -76,7 +76,7 @@ def subst (W : Witnessed R) : DeclName → Tm Head 0 :=
 theorem fixes (W : Witnessed R) (d : DeclName)
     (h : (!(d == W.name)) = true) : W.subst d = .const d := by
   cases hb : d == W.name with
-  | false => simp only [subst, hb, cond_false]
+  | false => simp only [subst, hb, Bool.cond_false]
   | true =>
       rw [hb] at h
       exact (Bool.false_ne_true h).elim
@@ -97,7 +97,7 @@ theorem RulesRenaming.to_addConstant {R : Rules Head} {c : DeclName} {T : Tm Hea
     rw [Tm.mapConst_id]
     cases hb : name == c with
     | false =>
-        simp only [Rules.addConstant, hb, cond_false]
+        simp only [Rules.addConstant, hb, Bool.cond_false]
         exact declared
     | true =>
         have hd : name = c := LawfulBEq.eq_of_beq hb
@@ -145,27 +145,27 @@ theorem rulesInstance (W : Witnessed R) :
     | true =>
         have hd : d = W.name := LawfulBEq.eq_of_beq hb
         have declaredType : (R.addConstant W.name W.type).constantType d = some W.type := by
-          simp only [Rules.addConstant, hb, cond_true]
+          simp only [Rules.addConstant, hb, Bool.cond_true]
         rw [declaredType] at declared
         have hT : W.type = T := by
           injection declared
         have typeId : (W.type.instConsts W.subst) = W.type :=
           Tm.instConsts_of_allConstants W.subst W.fixes W.typeAbsent
         have witnessSubst : W.subst d = W.witness := by
-          simp only [subst, hb, cond_true]
+          simp only [subst, hb, Bool.cond_true]
         rw [← hT, typeId, witnessSubst]
         exact W.inhabited
     | false =>
         have declaredR : R.constantType d = some T := by
           have same : (R.addConstant W.name W.type).constantType d = R.constantType d := by
-            simp only [Rules.addConstant, hb, cond_false]
+            simp only [Rules.addConstant, hb, Bool.cond_false]
           rw [same] at declared
           exact declared
         have typeId : T.instConsts W.subst = T :=
           Tm.instConsts_of_allConstants W.subst W.fixes (W.typesAbsent declaredR)
         rw [typeId] at formed ⊢
         have asConst : W.subst d = .const d := by
-          simp only [subst, hb, cond_false]
+          simp only [subst, hb, Bool.cond_false]
         rw [asConst]
         have typedConst := Derivable.const (Γ := .nil) declaredR formed hu
         rw [Tm.liftClosed_at_zero] at typedConst
@@ -233,7 +233,7 @@ theorem typed_const (W : Witnessed R) :
     Typed (R.addConstant W.name W.type) .nil (.const W.name) W.type := by
   have formed := Typed.to_addConstant (T := W.type) W.fresh W.typeTyped
   have declared : (R.addConstant W.name W.type).constantType W.name = some W.type := by
-    simp only [Rules.addConstant, beq_self_eq_true, cond_true]
+    simp only [Rules.addConstant, beq_self_eq_true, Bool.cond_true]
   have typedConst :=
     Derivable.const (Γ := .nil) declared formed W.universeOk
   rw [Tm.liftClosed_at_zero] at typedConst

@@ -333,7 +333,7 @@ theorem identity_vocabulary_refused [DecidableEq D.Carrier] [DecidableEq D.Forme
   change NativeLogic.check _ _ _ = _
   rw [NativeLogic.check_vocabulary_exact]
   have refused : NativeLogic.Fragment.accepts ⟨[]⟩ (identityJudgment interfaces carrier) = false := rfl
-  simp only [NativeLogic.checkedVocabulary, refused, Bool.false_and, Bool.false_eq_true, if_false]
+  simp only [NativeLogic.checkedVocabulary, refused, Bool.false_and, Bool.false_eq_true, ite_false]
 
 /-- A context proof is deliberately the wrong certificate for the valid
 identity equation. Full vocabulary therefore reports a bad certificate. -/
@@ -344,7 +344,7 @@ theorem identity_wrong_certificate [DecidableEq D.Carrier] [DecidableEq D.Former
   change NativeLogic.check _ _ _ = _
   rw [NativeLogic.check_vocabulary_exact]
   simp only [NativeLogic.checkedVocabulary, NativeLogic.full_accepts,
-    NativeLogic.full_certificateAllowed, Bool.true_and, if_true]
+    NativeLogic.full_certificateAllowed, Bool.true_and, ite_true]
   rfl
 
 /-- Vocabulary refusal and semantic falsity are separate: this expression

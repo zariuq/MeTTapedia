@@ -48,7 +48,7 @@ theorem bodyComparison_selected_name (profile : ReflectionProfile) (rule : Rewri
       [(name, .base declaration.nameSort)]) (left right : Pattern) :
     bodyComparison profile rule name left right =
       canonicalEquivalent declaration left right := by
-  simp only [bodyComparison, selected, declared, beq_self_eq_true, if_true]
+  simp only [bodyComparison, selected, declared, beq_self_eq_true, ite_true]
 
 theorem bodyComparison_selected_name_iff (profile : ReflectionProfile) (rule : RewriteRule)
     (declaration : ReflectivePresentationDecl) (name : String)

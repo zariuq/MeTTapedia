@@ -126,7 +126,7 @@ theorem checked_temporary_call_observation {World : Type} (interface : Interface
         exact ⟨raw, declared_temporary_atom interface frame post identity type raw, same⟩
   | some fault =>
       simp only [failed, targetExpressionObservation, targetObserve,
-        Option.isNone_some, Bool.false_eq_true, if_false]
+        Option.isNone_some, Bool.false_eq_true, ite_false]
 
 /-- The unit expression reads unit after a discarded call. This fact does
 not assert that the discarded service return had the correct unit ABI. -/
@@ -150,7 +150,7 @@ theorem checked_discard_call_observation {World : Type} (interface : Interface)
         exact ⟨.unit, .unit, same⟩
   | some fault =>
       simp only [failed, targetExpressionObservation, targetObserve,
-        Option.isNone_some, Bool.false_eq_true, if_false]
+        Option.isNone_some, Bool.false_eq_true, ite_false]
 
 /-- The actual call-and-check suffix implements the independent external
 contract. All raw call alternatives and post-states remain visible; the
@@ -330,7 +330,7 @@ theorem actual_nullary_external_call_preservation {SourceWorld TargetWorld : Typ
       OutcomeRelated worldRelated sourceOut observed := by
   have emitted := NativeLowering.call_lowering_exact interface scope name [] supply type
     ⟨[], [], supply⟩ typed (by simp only [NativeLowering.arguments?])
-  simp only [external, Bool.false_eq_true, nonunit, if_false, List.nil_append] at emitted
+  simp only [external, Bool.false_eq_true, nonunit, ite_false, List.nil_append] at emitted
   rw [emitted] at compiled
   cases Option.some.inj compiled
   have primitive := (source_operand_free_expression_exact (.call name []) rfl source sourceOut).mp executed
@@ -361,7 +361,7 @@ theorem actual_nullary_external_call_reflection {SourceWorld TargetWorld : Type}
       OutcomeRelated worldRelated sourceOut observed := by
   have emitted := NativeLowering.call_lowering_exact interface scope name [] supply type
     ⟨[], [], supply⟩ typed (by simp only [NativeLowering.arguments?])
-  simp only [external, Bool.false_eq_true, nonunit, if_false, List.nil_append] at emitted
+  simp only [external, Bool.false_eq_true, nonunit, ite_false, List.nil_append] at emitted
   rw [emitted] at compiled
   cases Option.some.inj compiled
   obtain ⟨sourceOut, primitive, related⟩ := external_checked_call_reflection
@@ -397,7 +397,7 @@ theorem actual_nullary_unit_external_call_preservation {SourceWorld TargetWorld 
       OutcomeRelated worldRelated sourceOut observed := by
   have emitted := NativeLowering.call_lowering_exact interface scope name [] supply .unit
     ⟨[], [], supply⟩ typed (by simp only [NativeLowering.arguments?])
-  simp only [external, Bool.false_eq_true, if_false, if_true, List.nil_append] at emitted
+  simp only [external, Bool.false_eq_true, ite_false, ite_true, List.nil_append] at emitted
   rw [emitted] at compiled
   cases Option.some.inj compiled
   have primitive := (source_operand_free_expression_exact (.call name []) rfl source sourceOut).mp executed
@@ -428,7 +428,7 @@ theorem actual_nullary_unit_external_call_reflection {SourceWorld TargetWorld : 
       OutcomeRelated worldRelated sourceOut observed := by
   have emitted := NativeLowering.call_lowering_exact interface scope name [] supply .unit
     ⟨[], [], supply⟩ typed (by simp only [NativeLowering.arguments?])
-  simp only [external, Bool.false_eq_true, if_false, if_true, List.nil_append] at emitted
+  simp only [external, Bool.false_eq_true, ite_false, ite_true, List.nil_append] at emitted
   rw [emitted] at compiled
   cases Option.some.inj compiled
   obtain ⟨sourceOut, primitive, related⟩ := external_checked_unit_call_reflection
@@ -505,7 +505,7 @@ theorem nullary_external_stateful_child_laws {SourceWorld TargetWorld : Type}
         .checkContext], .temporary (NativeIR.fresh supply).1 type, (NativeIR.fresh supply).2⟩ := by
     have same := NativeLowering.call_lowering_exact interface (sourceFrameScope sourceFrame)
       name [] supply type ⟨[], [], supply⟩ typed (by simp only [NativeLowering.arguments?])
-    simpa only [external, Bool.false_eq_true, nonunit, if_false, List.nil_append] using same
+    simpa only [external, Bool.false_eq_true, nonunit, ite_false, List.nil_append] using same
   refine ⟨?_, ?_, ?_⟩
   · intro supply output compiled
     cases Option.some.inj ((emitted supply).symm.trans compiled)
@@ -589,7 +589,7 @@ theorem nullary_unit_external_stateful_child_laws {SourceWorld TargetWorld : Typ
       some ⟨[.call none (.external name) [], .checkContext], .unit, supply⟩ := by
     have same := NativeLowering.call_lowering_exact interface (sourceFrameScope sourceFrame)
       name [] supply .unit ⟨[], [], supply⟩ typed (by simp only [NativeLowering.arguments?])
-    simpa only [external, Bool.false_eq_true, if_false, if_true, List.nil_append] using same
+    simpa only [external, Bool.false_eq_true, ite_false, ite_true, List.nil_append] using same
   refine ⟨?_, ?_, ?_⟩
   · intro supply output compiled
     cases Option.some.inj ((emitted supply).symm.trans compiled)
@@ -662,7 +662,7 @@ theorem external_nonunit_call_stateful_child_laws {SourceWorld TargetWorld : Typ
     obtain ⟨foundType, operands, inferred, argsCompiled, shape⟩ :=
       NativeLowering.call_lowering_decomposition compiled
     cases Option.some.inj (inferred.symm.trans typed)
-    exact ⟨operands, argsCompiled, by simpa only [external, Bool.false_eq_true, nonunit, if_false] using shape⟩
+    exact ⟨operands, argsCompiled, by simpa only [external, Bool.false_eq_true, nonunit, ite_false] using shape⟩
   have argumentBounds (supply : NativeIR.Supply) (operands : NativeLowering.Arguments)
       (compiled : NativeLowering.arguments? interface (sourceFrameScope sourceFrame)
         arguments supply = some operands) : supply.next ≤ operands.supply.next :=
@@ -805,7 +805,7 @@ theorem external_unit_call_stateful_child_laws {SourceWorld TargetWorld : Type}
     obtain ⟨foundType, operands, inferred, argsCompiled, shape⟩ :=
       NativeLowering.call_lowering_decomposition compiled
     cases Option.some.inj (inferred.symm.trans typed)
-    exact ⟨operands, argsCompiled, by simpa only [external, Bool.false_eq_true, if_false, if_true] using shape⟩
+    exact ⟨operands, argsCompiled, by simpa only [external, Bool.false_eq_true, ite_false, ite_true] using shape⟩
   have argumentBounds (supply : NativeIR.Supply) (operands : NativeLowering.Arguments)
       (compiled : NativeLowering.arguments? interface (sourceFrameScope sourceFrame)
         arguments supply = some operands) : supply.next ≤ operands.supply.next :=

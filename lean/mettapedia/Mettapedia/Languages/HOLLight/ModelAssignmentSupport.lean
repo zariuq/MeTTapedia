@@ -652,7 +652,7 @@ theorem arbitrary_meanings_need_not_be_local (other : OperatorFamilies.{w}) :
         (second (Name.global "unused") = proposition) :=
       congrArg (fun value : ULift.{w + 1, 0} Prop => value.down) (eq_of_heq values)
     apply marked_ne_proposition
-    simpa only [second, if_pos rfl] using Eq.mp same (show first (Name.global "unused") = proposition from rfl)
+    simpa only [second, ite_eq_left rfl] using Eq.mp same (show first (Name.global "unused") = proposition from rfl)
   · rename_i operand recognized
     rw [absent] at recognized
     cases recognized

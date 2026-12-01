@@ -61,7 +61,7 @@ theorem lexical_where_shape (root : Owner) (env : REnv X) (pos : Owner) (name : 
           (elabLF root (env.update [name] (pos ++ [2])) [] (pos ++ [2]) body)))
         (elabLF root env [] (pos ++ [1]) value) := by
   simpa only [List.map_cons, List.map_nil, elabLF, slotVar, REnv.update,
-    List.mem_singleton, if_pos rfl, crossIn, Option.getD_none, List.filter_nil,
+    List.mem_singleton, ite_eq_left rfl, crossIn, Option.getD_none, List.filter_nil,
     List.nil_append, ite_true] using
     lexical_pattern_activation root env [] pos none (.sv name) value body name []
       (lexical_single_introduction (S := S) name)
@@ -126,7 +126,7 @@ theorem fresh_match_constructed (store : GStore S X) (name : Nm X)
       simpa only [Mettapedia.GSLT.LanguageDef.TemplateScope.matchT, GVal.toTm_toGVal?] using matching)
   · simp [act, subst, envSub, binding]
   · intro other different
-    simp only [next, if_neg different]
+    simp only [next, ite_eq_right different]
 
 /-- A concrete caller store retains every supplied source binding. Activation
 identities are a disjoint constructor and therefore begin unbound. -/

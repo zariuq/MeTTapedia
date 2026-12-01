@@ -63,7 +63,7 @@ theorem leftDerivative_singleton [DecidableEq α] (a b : α) :
     leftDerivative a ({[b]} : Language α) = if a = b then 1 else 0 := by
   by_cases h : a = b
   · subst b
-    rw [if_pos rfl]
+    rw [ite_eq_left rfl]
     exact leftDerivative_singleton_cons a []
   · simpa [h] using leftDerivative_singleton_cons_of_ne h []
 

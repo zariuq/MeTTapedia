@@ -39,13 +39,13 @@ theorem altPerm_ne_altPerm (hm : 3 ≤ 2 * n) (i : ZMod (2 * n)) :
   have hcases : ∀ p : ZMod 2, p = 0 ∨ p = 1 := by decide
   unfold altPerm
   by_cases h : par n i = 0
-  · rw [if_pos h, if_neg (by rw [h]; decide)]
+  · rw [ite_eq_left h, ite_eq_right (by rw [h]; decide)]
     exact hstep
   · have h1 : par n i = 1 := by
       rcases hcases (par n i) with h1 | h1
       · exact absurd h1 h
       · exact h1
-    rw [if_neg h, if_pos h1]
+    rw [ite_eq_right h, ite_eq_left h1]
     exact fun hh => hstep hh.symm
 
 /-- The cycle's edge colouring: an edge wears the colour of the alternating
@@ -57,7 +57,7 @@ theorem cycEc_eq_some_iff (hm : 3 ≤ 2 * n) (i j : ZMod (2 * n)) (b : ZMod 2) :
     cycEc n i j = some b ↔ j = altPerm n b i := by
   unfold cycEc
   by_cases h0 : j = altPerm n 0 i
-  · rw [if_pos h0]
+  · rw [ite_eq_left h0]
     constructor
     · rintro h
       have : b = 0 := (Option.some_inj.mp h).symm
@@ -66,9 +66,9 @@ theorem cycEc_eq_some_iff (hm : 3 ≤ 2 * n) (i j : ZMod (2 * n)) (b : ZMod 2) :
       rcases (by decide : ∀ p : ZMod 2, p = 0 ∨ p = 1) b with rfl | rfl
       · rfl
       · exact absurd (h0.symm.trans hb) (altPerm_ne_altPerm hm i)
-  · rw [if_neg h0]
+  · rw [ite_eq_right h0]
     by_cases h1 : j = altPerm n 1 i
-    · rw [if_pos h1]
+    · rw [ite_eq_left h1]
       constructor
       · rintro h
         have : b = 1 := (Option.some_inj.mp h).symm
@@ -77,7 +77,7 @@ theorem cycEc_eq_some_iff (hm : 3 ≤ 2 * n) (i j : ZMod (2 * n)) (b : ZMod 2) :
         rcases (by decide : ∀ p : ZMod 2, p = 0 ∨ p = 1) b with rfl | rfl
         · exact absurd hb h0
         · rfl
-    · rw [if_neg h1]
+    · rw [ite_eq_right h1]
       constructor
       · intro h; exact absurd h (by simp)
       · intro hb
@@ -124,8 +124,8 @@ theorem cyc_isCyclic (hm : 3 ≤ 2 * n) {σ : Equiv.Perm (ZMod (2 * n))}
   rw [hb]
   unfold altPerm
   by_cases hp : par n i = b
-  · exact Or.inl (by rw [if_pos hp])
-  · exact Or.inr (by rw [if_neg hp])
+  · exact Or.inl (by rw [ite_eq_left hp])
+  · exact Or.inr (by rw [ite_eq_right hp])
 
 /-- **No totally coloured matching mixes colours**: it is one of the two
 alternating ones, and each of those wears a single colour throughout. -/

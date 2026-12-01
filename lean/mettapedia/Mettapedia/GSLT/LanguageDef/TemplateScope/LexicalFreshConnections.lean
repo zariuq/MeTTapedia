@@ -142,18 +142,18 @@ theorem matchCodeStepsIn_length_le [DecidableEq S] :
   | _, .var n, t, s, h => by
       simp only [matchCodeStepsIn] at h
       by_cases hh : CodeId.hole n = true
-      · rw [if_pos hh] at h
+      · rw [ite_eq_left hh] at h
         obtain ⟨_, _, rfl⟩ := Option.map_eq_some_iff.1 h
         simp [holeCount]
-      · rw [if_neg hh] at h
+      · rw [ite_eq_right hh] at h
         cases t with
         | var m =>
             simp only at h
             by_cases hs : CodeId.same n m = true
-            · rw [if_pos hs] at h
+            · rw [ite_eq_left hs] at h
               cases h
               exact Nat.zero_le _
-            · rw [if_neg hs] at h
+            · rw [ite_eq_right hs] at h
               cases h
         | sym _ | fn _ | pvar _ | lam _ _ _ | app _ _ | quote _ | pquote _ | ctx _ _ | letP _ _ _ | alt _ _ =>
             cases h
@@ -170,9 +170,9 @@ theorem matchCodeStepsIn_length_le [DecidableEq S] :
   | bound, .lam x₁ own₁ b₁, .lam x₂ own₂ b₂, s, h => by
       simp only [matchCodeStepsIn] at h
       by_cases hc : (CodeId.same x₁ x₂ && decide (own₁ = own₂)) = true
-      · rw [if_pos hc] at h
+      · rw [ite_eq_left hc] at h
         simpa [holeCount] using matchCodeStepsIn_length_le (bound ++ [x₂]) b₁ b₂ s h
-      · rw [if_neg hc] at h
+      · rw [ite_eq_right hc] at h
         cases h
   | _, .lam _ _ _, .sym _, _, h | _, .lam _ _ _, .fn _, _, h | _, .lam _ _ _, .var _, _, h
     | _, .lam _ _ _, .pvar _, _, h | _, .lam _ _ _, .app _ _, _, h | _, .lam _ _ _, .quote _, _, h

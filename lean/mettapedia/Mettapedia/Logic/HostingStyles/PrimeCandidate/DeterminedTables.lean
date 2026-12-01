@@ -209,7 +209,7 @@ theorem tableAt_tableCode {table : RuleTable} (determined : DeterminedTable tabl
   have known : ∃ other, tableCode other = tableCode table ∧ DeterminedTable other :=
     ⟨table, rfl, determined⟩
   unfold tableAt
-  rw [dif_pos known]
+  rw [dite_eq_left known]
   exact tableCode_injective (Classical.choose_spec known).1
 
 /-- The numbered family of the theories of those tables. -/

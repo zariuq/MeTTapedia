@@ -35,7 +35,7 @@ theorem checkpoint_invariant {User : Type} (inputs : User → Atom) (stop : Stat
       cases stopped : stop source with
       | true =>
           simp only [Machine.run, PettaBodyRegionTransport.machine_step, PettaBodyRegionTransport.step,
-            stopped, if_true] at captured
+            stopped, ite_true] at captured
           have same : source = final := (Outcome.suspended.inj captured).2
           cases same
           exact ⟨stopped, valid, bounded⟩
@@ -48,13 +48,13 @@ theorem checkpoint_invariant {User : Type} (inputs : User → Atom) (stop : Stat
               apply ih next (returns next (by simp [PettaOccurrenceBinding.retained]))
                 (frames next (by simp [PettaOccurrenceBinding.retained]))
               simpa only [Machine.run, PettaBodyRegionTransport.machine_step, PettaBodyRegionTransport.step,
-                stopped, Bool.false_eq_true, if_false, advanced, Transition.relabel] using captured
+                stopped, Bool.false_eq_true, ite_false, advanced, Transition.relabel] using captured
           | publish events next =>
               rw [advanced] at returns frames
               apply ih next (returns next (by simp [PettaOccurrenceBinding.retained]))
                 (frames next (by simp [PettaOccurrenceBinding.retained]))
               simpa only [Machine.run, PettaBodyRegionTransport.machine_step, PettaBodyRegionTransport.step,
-                stopped, Bool.false_eq_true, if_false, advanced, Transition.relabel] using captured
+                stopped, Bool.false_eq_true, ite_false, advanced, Transition.relabel] using captured
           | finish reached | call request reached | fail events =>
               simp [Machine.run, PettaBodyRegionTransport.machine_step, PettaBodyRegionTransport.step,
                 stopped, advanced, Transition.relabel] at captured

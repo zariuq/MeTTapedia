@@ -157,7 +157,7 @@ theorem decode_code (d : Level) : decode (code d) = some d := by
     | some x => if normal : x.NF then some (⟨x, normal⟩ : Level) else none
     | none => none) = some d
   rw [Cnf.decode_code]
-  exact dif_pos d.2
+  exact dite_eq_left d.2
 
 /-- A list that reads as a notation is the code of that notation. -/
 theorem code_of_decode {l : List Nat} {d : Level} (found : decode l = some d) : code d = l := by
@@ -169,11 +169,11 @@ theorem code_of_decode {l : List Nat} {d : Level} (found : decode l = some d) : 
   | some x =>
     rw [read] at found
     by_cases normal : x.NF
-    · simp only [dif_pos normal] at found
+    · simp only [dite_eq_left normal] at found
       have same : (⟨x, normal⟩ : Level) = d := Option.some.inj found
       rw [← same]
       exact Cnf.code_of_decode read
-    · simp only [dif_neg normal] at found
+    · simp only [dite_eq_right normal] at found
       cases found
 
 end Level

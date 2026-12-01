@@ -55,17 +55,17 @@ theorem no_cut (W : Sym2 (V × Fin 3) → ℂ)
   -- the two-colour colouring is not monochromatic
   have hnm : ¬ Amplitude.Monochromatic c := by
     rintro ⟨j, hj⟩
-    have h1 : c p = 0 := by rw [hc]; exact if_pos hp
-    have h2 : c q = 1 := by rw [hc]; exact if_neg (Finset.mem_sdiff.mp hq).2
+    have h1 : c p = 0 := by rw [hc]; exact ite_eq_left hp
+    have h2 : c q = 1 := by rw [hc]; exact ite_eq_right (Finset.mem_sdiff.mp hq).2
     rw [hj p] at h1; rw [hj q] at h2
     exact absurd (h1.symm.trans h2) (by decide)
   -- yet its amplitude is a product of two non-zero numbers
   have hS0 : pmSum W c S = pmSum W (Amplitude.const (V := V) 0) S :=
-    pmSum_congr_colour W fun z hz => by rw [hc]; exact if_pos hz
+    pmSum_congr_colour W fun z hz => by rw [hc]; exact ite_eq_left hz
   have hSc1 : pmSum W c (Finset.univ \ S)
       = pmSum W (Amplitude.const (V := V) 1) (Finset.univ \ S) :=
     pmSum_congr_colour W fun z hz => by
-      rw [hc]; exact if_neg (Finset.mem_sdiff.mp hz).2
+      rw [hc]; exact ite_eq_right (Finset.mem_sdiff.mp hz).2
   have hamp : amplitude W c ≠ 0 := by
     rw [← pmSum_univ, hsplit, hS0, hSc1]
     exact mul_ne_zero (hpart 0).1 (hpart 1).2
@@ -116,20 +116,20 @@ theorem no_two_color_closed (W : Sym2 (V × Fin 3) → ℂ)
   have hsplitc : pmSum W c Finset.univ = pmSum W c C * pmSum W c (Finset.univ \ C) := by
     refine pmSum_split W c C.card C Finset.univ rfl (Finset.subset_univ C) ?_
     intro x hx y hy
-    have hcx : c x = l := by rw [hc]; exact if_pos hx
-    have hcy : c y = k := by rw [hc]; exact if_neg (Finset.mem_sdiff.mp hy).2
+    have hcx : c x = l := by rw [hc]; exact ite_eq_left hx
+    have hcy : c y = k := by rw [hc]; exact ite_eq_right (Finset.mem_sdiff.mp hy).2
     rw [hcx, hcy]
     exact hcutm x hx y hy
   have hCsame : pmSum W c C = pmSum W (Amplitude.const (V := V) l) C :=
-    pmSum_congr_colour W fun z hz => by rw [hc]; exact if_pos hz
+    pmSum_congr_colour W fun z hz => by rw [hc]; exact ite_eq_left hz
   have hOsame : pmSum W c (Finset.univ \ C)
       = pmSum W (Amplitude.const (V := V) k) (Finset.univ \ C) :=
     pmSum_congr_colour W fun z hz => by
-      rw [hc]; exact if_neg (Finset.mem_sdiff.mp hz).2
+      rw [hc]; exact ite_eq_right (Finset.mem_sdiff.mp hz).2
   have hnm : ¬ Amplitude.Monochromatic c := by
     rintro ⟨j, hj⟩
-    have h1 : c p = l := by rw [hc]; exact if_pos hp
-    have h2 : c q = k := by rw [hc]; exact if_neg (Finset.mem_sdiff.mp hq).2
+    have h1 : c p = l := by rw [hc]; exact ite_eq_left hp
+    have h2 : c q = k := by rw [hc]; exact ite_eq_right (Finset.mem_sdiff.mp hq).2
     rw [hj p] at h1; rw [hj q] at h2
     exact hkl (h2.symm.trans h1)
   have hamp : amplitude W c ≠ 0 := by
@@ -183,21 +183,21 @@ theorem no_rank_two_flattening (W : Sym2 (V × Fin 3) → ℂ)
   obtain ⟨q, hq⟩ := hSc
   -- the two-sided constant colourings
   set d : Fin 3 → Fin 3 → V → Fin 3 := fun k k' x => if x ∈ S then k else k' with hd
-  have hdS : ∀ k k' x, x ∈ S → d k k' x = k := by intro k k' x hx; rw [hd]; exact if_pos hx
+  have hdS : ∀ k k' x, x ∈ S → d k k' x = k := by intro k k' x hx; rw [hd]; exact ite_eq_left hx
   have hdSc : ∀ k k' x, x ∈ Finset.univ \ S → d k k' x = k' := by
-    intro k k' x hx; rw [hd]; exact if_neg (Finset.mem_sdiff.mp hx).2
+    intro k k' x hx; rw [hd]; exact ite_eq_right (Finset.mem_sdiff.mp hx).2
   -- the flattening at those colourings is diagonal with non-zero entries
   have hdiag : ∀ k k' : Fin 3, amplitude W (d k k')
       = if k = k' then amplitude W (Amplitude.const (V := V) k) else 0 := by
     intro k k'
     by_cases hkk : k = k'
-    · rw [if_pos hkk]
+    · rw [ite_eq_left hkk]
       congr 1
       funext x
       by_cases hx : x ∈ S
       · rw [hdS k k' x hx]; rfl
       · rw [hdSc k k' x (Finset.mem_sdiff.mpr ⟨Finset.mem_univ x, hx⟩), hkk]; rfl
-    · rw [if_neg hkk]
+    · rw [ite_eq_right hkk]
       refine hzero _ ?_
       rintro ⟨j, hj⟩
       have h1 : k = j := by rw [← hj p, hdS k k' p hp]
@@ -242,8 +242,8 @@ theorem no_rank_two_flattening (W : Sym2 (V × Fin 3) → ℂ)
       rw [this, zero_mul]
     rw [Finset.sum_congr rfl fun k _ => by rw [hdiag k k']] at hexp
     rw [Finset.sum_eq_single_of_mem k' (Finset.mem_univ k')
-      (fun k _ hk => by rw [if_neg hk, mul_zero])] at hexp
-    rw [if_pos rfl] at hexp
+      (fun k _ hk => by rw [ite_eq_right hk, mul_zero])] at hexp
+    rw [ite_eq_left rfl] at hexp
     exact hexp
   exact hi₀ ((mul_eq_zero.mp (hkey i₀)).resolve_right (hone i₀))
 

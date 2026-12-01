@@ -155,14 +155,14 @@ theorem toPos_iff (p : Bool) (φ : Matrix) (w : Nat → Bool) :
   induction φ generalizing p with
   | atom a =>
     cases p
-    · simp only [toPos, satPos, satMatrix, Bool.false_eq_true, if_false, negAtom_iff]
-    · simp only [toPos, satPos, satMatrix, if_true]
+    · simp only [toPos, satPos, satMatrix, Bool.false_eq_true, ite_false, negAtom_iff]
+    · simp only [toPos, satPos, satMatrix, ite_true]
   | and φ ψ ihφ ihψ =>
     cases p
     · have ihφ' := ihφ false
       have ihψ' := ihψ false
-      simp only [Bool.false_eq_true, if_false] at ihφ' ihψ'
-      simp only [toPos, satPos, satMatrix, Bool.false_eq_true, if_false]
+      simp only [Bool.false_eq_true, ite_false] at ihφ' ihψ'
+      simp only [toPos, satPos, satMatrix, Bool.false_eq_true, ite_false]
       rw [ihφ', ihψ']
       constructor
       · intro h ⟨hφ, hψ⟩
@@ -175,15 +175,15 @@ theorem toPos_iff (p : Bool) (φ : Matrix) (w : Nat → Bool) :
         · exact Or.inl hφ
     · have ihφ' := ihφ true
       have ihψ' := ihψ true
-      simp only [if_true] at ihφ' ihψ'
-      simp only [toPos, satPos, satMatrix, if_true]
+      simp only [ite_true] at ihφ' ihψ'
+      simp only [toPos, satPos, satMatrix, ite_true]
       rw [ihφ', ihψ']
   | or φ ψ ihφ ihψ =>
     cases p
     · have ihφ' := ihφ false
       have ihψ' := ihψ false
-      simp only [Bool.false_eq_true, if_false] at ihφ' ihψ'
-      simp only [toPos, satPos, satMatrix, Bool.false_eq_true, if_false]
+      simp only [Bool.false_eq_true, ite_false] at ihφ' ihψ'
+      simp only [toPos, satPos, satMatrix, Bool.false_eq_true, ite_false]
       rw [ihφ', ihψ']
       constructor
       · intro ⟨hnφ, hnψ⟩ h
@@ -198,14 +198,14 @@ theorem toPos_iff (p : Bool) (φ : Matrix) (w : Nat → Bool) :
           exact hn (Or.inr hψ)
     · have ihφ' := ihφ true
       have ihψ' := ihψ true
-      simp only [if_true] at ihφ' ihψ'
-      simp only [toPos, satPos, satMatrix, if_true]
+      simp only [ite_true] at ihφ' ihψ'
+      simp only [toPos, satPos, satMatrix, ite_true]
       rw [ihφ', ihψ']
   | not φ ih =>
     cases p
     · have ih' := ih true
-      simp only [if_true] at ih'
-      simp only [toPos, Bool.not_false, satMatrix, Bool.false_eq_true, if_false]
+      simp only [ite_true] at ih'
+      simp only [toPos, Bool.not_false, satMatrix, Bool.false_eq_true, ite_false]
       rw [ih']
       constructor
       · intro h hn
@@ -213,8 +213,8 @@ theorem toPos_iff (p : Bool) (φ : Matrix) (w : Nat → Bool) :
       · intro hn
         exact Classical.not_not.mp hn
     · have ih' := ih false
-      simp only [Bool.false_eq_true, if_false] at ih'
-      simp only [toPos, satMatrix, if_true]
+      simp only [Bool.false_eq_true, ite_false] at ih'
+      simp only [toPos, satMatrix, ite_true]
       exact ih'
 
 theorem toPos_true_iff (φ : Matrix) (w : Nat → Bool) :
@@ -341,7 +341,7 @@ theorem atomEventually_iff (b : Bool) (w : Nat → Bool) :
       have hmin := Nat.find_min hex (show k - 1 < k by omega)
       exact Bool.eq_false_iff.mpr hmin
     have hstepk := hstep (k - 1)
-    simp only [atomEventually, hprev, Bool.false_eq_true, if_false, decide_eq_true_eq] at hstepk
+    simp only [atomEventually, hprev, Bool.false_eq_true, ite_false, decide_eq_true_eq] at hstepk
     have hk1 : (k - 1) + 1 = k := by omega
     rw [hk1, hk] at hstepk
     exact ⟨k - 1, (beq_eq_true_iff _ _).mp hstepk.symm⟩
@@ -403,7 +403,7 @@ theorem atomAlways_iff (b : Bool) (w : Nat → Bool) :
           | zero => exact hf
           | succ j ihj =>
             have h := hstep (n + 1 + j)
-            simp only [atomAlways, ihj, if_true, decide_eq_true_eq] at h
+            simp only [atomAlways, ihj, ite_true, decide_eq_true_eq] at h
             exact h
         obtain ⟨visit, hv, ha⟩ := hacc (n + 1)
         have htrue : path visit = true := by
@@ -418,7 +418,7 @@ theorem atomAlways_iff (b : Bool) (w : Nat → Bool) :
     have h := hstep m
     simp only [atomAlways, stay m, stay (m + 1)] at h
     have hne : (true : Bool) ≠ false := by decide
-    rw [if_neg hne, decide_eq_true_eq] at h
+    rw [ite_eq_right hne, decide_eq_true_eq] at h
     exact (beq_eq_true_iff (w m) b).mp h.symm
   · intro hall
     refine ⟨fun _ => true, ?_, ?_, ?_⟩
@@ -898,7 +898,7 @@ theorem step_alive_record {f : Nat} (t : Track f) (bits : Fin f → Bool)
   have hnotdead : ¬ t.2 = false := by
     intro hd
     have hdead : (trackStep t bits).2 = false := by
-      simp [trackStep, if_pos hd]
+      simp [trackStep, ite_eq_left hd]
       exact hd
     exact Bool.false_ne_true (hdead.symm.trans ha)
   have ht : t.2 = true := by
@@ -908,14 +908,14 @@ theorem step_alive_record {f : Nat} (t : Track f) (bits : Fin f → Bool)
   have hnotc : ¬ seenClash t.1 bits = true := by
     intro hc
     have hdead : (trackStep t bits).2 = false := by
-      simp [trackStep, if_neg hnotdead, if_pos hc]
+      simp [trackStep, ite_eq_right hnotdead, ite_eq_left hc]
     exact Bool.false_ne_true (hdead.symm.trans ha)
   have hcf : seenClash t.1 bits = false := by
     cases hb : seenClash t.1 bits
     · rfl
     · exact (hnotc hb).elim
   refine ⟨ht, hcf, ?_⟩
-  simp [trackStep, if_neg hnotdead, if_neg (by
+  simp [trackStep, ite_eq_right hnotdead, ite_eq_right (by
     intro ht
     exact hnotc ht)]
 
@@ -945,7 +945,7 @@ theorem dead_stays {f s : Nat} (w : Nat → Letter f s) {n m : Nat}
     · have hle : n ≤ m := by omega
       have hdead := ih hle
       have hnot : (trackRun w m).2 = false := hdead
-      simp [trackRun, trackStep, if_pos hnot]
+      simp [trackRun, trackStep, ite_eq_left hnot]
       exact hnot
 
 theorem shape_of_alive {f s : Nat} (w : Nat → Letter f s)
@@ -1067,7 +1067,7 @@ theorem run_shape_valid {f s : Nat} (w : Nat → Letter f s) (hv : valid w) :
       intro h
       exact Bool.false_ne_true (hnoclash.symm.trans h)
     have hstep : trackRun w (n + 1) = (seenOr (trackRun w n).1 (w n).1, true) := by
-      simp [trackRun, trackStep, if_neg hnotdead, if_neg hnotc]
+      simp [trackRun, trackStep, ite_eq_right hnotdead, ite_eq_right hnotc]
     constructor
     · rw [hstep]
     · intro i
@@ -3104,7 +3104,7 @@ theorem sat_oneState {f s n : Nat} (w : Nat → Letter f s)
     refine ⟨hi, ?_⟩
     intro j hne
     have hj := hall j
-    rw [if_neg hne, sat] at hj
+    rw [ite_eq_right hne, sat] at hj
     rw [sat_mem0_push w labs b hb j] at hj
     exact (bool_ne_iff_eq_not _ true).mp hj
   · intro ⟨hi, hall⟩
@@ -3112,7 +3112,7 @@ theorem sat_oneState {f s n : Nat} (w : Nat → Letter f s)
     intro j
     by_cases hji : j = i
     · simp [hji, sat]
-    · rw [if_neg hji, sat]
+    · rw [ite_eq_right hji, sat]
       rw [sat_mem0_push w labs b hb j]
       intro ht
       exact Bool.false_ne_true ((hall j hji).symm.trans ht)

@@ -109,7 +109,7 @@ program and each returned row reflects the particular original move. -/
 theorem emitted_step_iff (D : StructuralConversionCode.RootDecoder R.computation)
     (E P : List (Schema H)) {Γ : Ctx H n} (formed : FormationSensitive.ContextFormation R Γ)
     (A x y : Tm H n) (encoding : Encoding (Tm H n)) (B : Executable.Builtins) :
-    (modulo R (fun e => e ∈ E) (fun p => p ∈ P) Γ A).Step x y ↔
+    (modulo R {e | e ∈ E} {p | p ∈ P} Γ A).Step x y ↔
       ∃ pool : List (Receipts.Move D E P Γ), encoding.store y ∈ Executable.successors B
         (emit encoding (Receipts.Move.endpoints D A) pool) (encoding.store x) := by
   rw [Receipts.move_iff D E P formed]
@@ -132,14 +132,14 @@ theorem emitted_reach_iff (D : StructuralConversionCode.RootDecoder R.computatio
     (E P : List (Schema H)) {Γ : Ctx H n} (A : Tm H n) (formed : Formed R Γ A)
     (eqs : ∀ e ∈ E, e.Qualified R) (rules : ∀ p ∈ P, p.Qualified R)
     (encoding : Encoding (Tm H n)) (B : Executable.Builtins)
-    (x y : (fiber R (fun e => e ∈ E) (fun p => p ∈ P) Γ A).Term) :
-    (fiber R (fun e => e ∈ E) (fun p => p ∈ P) Γ A).MultiStep x y ↔
+    (x y : (fiber R {e | e ∈ E} {p | p ∈ P} Γ A).Term) :
+    (fiber R {e | e ∈ E} {p | p ∈ P} Γ A).MultiStep x y ↔
       ∃ pool : List (Receipts.Move D E P Γ),
         Relation.ReflTransGen (fun s t => t ∈ Executable.successors B
           (emit encoding (Receipts.Move.endpoints D A) pool) s) (encoding.store x.val) (encoding.store y.val) := by
-  refine (fiber_reach_iff R (fun e => e ∈ E) (fun p => p ∈ P) Γ A eqs rules formed x y).trans ?_
+  refine (fiber_reach_iff R {e | e ∈ E} {p | p ∈ P} Γ A eqs rules formed x y).trans ?_
   obtain ⟨_,_,formedType⟩ := formed
-  refine (Hosting.finite_receipts (S := modulo R (fun e => e ∈ E) (fun p => p ∈ P) Γ A)
+  refine (Hosting.finite_receipts (S := modulo R {e | e ∈ E} {p | p ∈ P} Γ A)
     (Receipts.Move.endpoints D A) (Receipts.move_iff D E P formedType.context A) x.val y.val).trans ?_
   exact exists_congr fun pool => paths_iff encoding (Receipts.Move.endpoints D A) pool B x.val y.val
 

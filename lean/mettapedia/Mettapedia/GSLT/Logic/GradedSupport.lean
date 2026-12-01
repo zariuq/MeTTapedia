@@ -202,10 +202,10 @@ theorem denote_ne_zero_of_reachIn (noCancel : NoCancellation V) {β : ℕ} {s q 
   induction reached with
   | refl s =>
       show (if s = s then (1 : V) else 0) ≠ 0
-      rw [if_pos rfl]
+      rw [ite_eq_left rfl]
       exact noCancel.one_ne_zero
   | @stay β s normal =>
-      rw [denote_succ_of_normal step normal, if_pos rfl]
+      rw [denote_succ_of_normal step normal, ite_eq_left rfl]
       exact noCancel.one_ne_zero
   | @fire β s q p member enabled _ ih =>
       have active : ¬ IsNormal step s := fun normal => enabled (normal p member)

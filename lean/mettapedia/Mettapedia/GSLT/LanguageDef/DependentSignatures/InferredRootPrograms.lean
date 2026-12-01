@@ -58,7 +58,7 @@ def endpoints (proposal : Tm H n × Receipts.Instance D P Γ) :
 theorem verified_in_fibre (formed : FormationSensitive.ContextFormation R Γ)
     (proposal : Tm H n × Receipts.Instance D P Γ) {x y}
     (accepted : endpoints D P proposal = some (x,y)) :
-    x.1 = y.1 ∧ InstanceAt R (fun rule => rule ∈ P) Γ x.1 x.2 y.2 := by
+    x.1 = y.1 ∧ InstanceAt R {rule | rule ∈ P} Γ x.1 x.2 y.2 := by
   cases checked : proposal.2.endpoints D proposal.1 with
   | none => simp [endpoints,checked] at accepted
   | some outcome =>

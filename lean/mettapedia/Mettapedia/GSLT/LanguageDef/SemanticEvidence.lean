@@ -3496,7 +3496,7 @@ def evidenceRefinement :
     CategoryTheory.Functor
       (CheckerGSLT.Indexed.AuthorityDiagram.AcceptedTotal diagram)
       (ClaimTotal diagram) :=
-  CategoryTheory.CategoryOfElements.map diagram.evidenceToClaim
+  NatTrans.mapElements diagram.evidenceToClaim
 
 @[simp]
 theorem evidenceRefinement_obj_claim
@@ -3508,7 +3508,7 @@ theorem evidenceRefinement_obj_claim
 authority. -/
 theorem evidenceRefinement_comp_claimProjection :
     CategoryTheory.Functor.comp (evidenceRefinement diagram)
-        (CategoryTheory.CategoryOfElements.π diagram.claimFunctor) =
+        (Functor.Elements.π diagram.claimFunctor) =
       diagram.acceptedProjection :=
   rfl
 
@@ -3522,7 +3522,7 @@ instance evidenceRefinement_faithful :
     apply CategoryTheory.Functor.Elements.hom_ext
     have baseEq := congrArg
       (fun morphism => morphism.hom) equalMaps
-    simpa [evidenceRefinement, CategoryTheory.CategoryOfElements.map] using baseEq
+    simpa [evidenceRefinement, NatTrans.mapElements] using baseEq
 
 /-- Certificate erasure is not full whenever an authority route relates the
 retained claims but its evidence action misses the chosen target

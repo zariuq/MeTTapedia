@@ -196,18 +196,18 @@ theorem sequence_bound (arguments : List CanonicalTerm) (depth index : Nat) :
       · subst index
         simp
       · by_cases later : depth + 1 ≤ index ∧ index < depth + 1 + rest.length
-        · rw [dif_pos later, DBTerm.instantiateAt_closed (rest[index - (depth + 1)]'(by omega)).checked argument.term depth]
+        · rw [dite_eq_left later, DBTerm.instantiateAt_closed (rest[index - (depth + 1)]'(by omega)).checked argument.term depth]
           have whole : depth ≤ index ∧ index < depth + (argument :: rest).length := by
             simp only [List.length_cons]
             omega
           have offset : index - depth = index - (depth + 1) + 1 := by omega
-          rw [dif_pos whole]
+          rw [dite_eq_left whole]
           simp only [offset, List.getElem_cons_succ]
-        · rw [dif_neg later]
+        · rw [dite_eq_right later]
           have outside : ¬(depth ≤ index ∧ index < depth + (argument :: rest).length) := by
             simp only [List.length_cons]
             omega
-          rw [dif_neg outside]
+          rw [dite_eq_right outside]
           exact DBTerm.instantiateAt_other argument.term depth index first
 
 def argumentWords (arguments : List CanonicalTerm) : Fin arguments.length → List Alphabet :=
@@ -242,7 +242,7 @@ theorem compile_exact (arguments : List CanonicalTerm) (depth : Nat) (body : DBT
       rw [sequence_bound]
       by_cases inside : depth ≤ index ∧ index < depth + arguments.length
       · simp [compile, inside, Mettapedia.Computability.WordTemplateMachine.Indexed.instantiate, argumentWords]
-      · simpa only [compile, dif_neg inside] using
+      · simpa only [compile, dite_eq_right inside] using
           Mettapedia.Computability.WordTemplateMachine.Indexed.instantiate_literals
             (termWire (.bound index)) (argumentWords arguments)
   | app function argument firstIH secondIH =>
@@ -299,12 +299,12 @@ namespace Controls
 
 theorem nearer_local_binder (arguments : List CanonicalTerm) (depth index : Nat) (nearer : index < depth) :
     sequence arguments depth (.bound index) = .bound index := by
-  rw [sequence_bound, dif_neg (by omega)]
+  rw [sequence_bound, dite_eq_right (by omega)]
 
 theorem outside_formal_interval (arguments : List CanonicalTerm) (depth index : Nat)
     (outside : depth + arguments.length ≤ index) :
     sequence arguments depth (.bound index) = .bound index := by
-  rw [sequence_bound, dif_neg (by omega)]
+  rw [sequence_bound, dite_eq_right (by omega)]
 
 end Controls
 
@@ -366,7 +366,7 @@ theorem compile_exact (replacement : DBTerm) (source : SourceTerm)
   | bound index =>
       by_cases same : index = depth
       · simp [compile, same, contextIndependent]
-      · simp only [compile, if_neg same, named?, DBTerm.instantiateAt]
+      · simp only [compile, ite_eq_right same, named?, DBTerm.instantiateAt]
         cases binders[index]? <;> simp [literals]
   | app function argument first second =>
       have firstExact := first depth binders

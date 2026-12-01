@@ -25,8 +25,8 @@ theorem restrictFun_involutive {σ : Equiv.Perm V} {A : Finset V}
     Function.Involutive (restrictFun σ A) := by
   intro x
   by_cases hx : x ∈ A
-  · simp only [restrictFun, if_pos hx, if_pos (hcl x hx), hinv]
-  · simp only [restrictFun, if_neg hx]
+  · simp only [restrictFun, ite_eq_left hx, ite_eq_left (hcl x hx), hinv]
+  · simp only [restrictFun, ite_eq_right hx]
 
 /-- The restriction of a matching to an invariant set, as a permutation. -/
 def restrictPerm (σ : Equiv.Perm V) (A : Finset V)
@@ -58,10 +58,10 @@ theorem restrictPerm_mem {σ : Equiv.Perm V} {S A : Finset V} (hσ : σ ∈ pair
   obtain ⟨hinv, hne, -⟩ := mem_pairingsOn.mp hσ
   refine mem_pairingsOn.mpr ⟨restrictFun_involutive hinv hcl, ?_, ?_⟩
   · intro x hx
-    rw [restrictPerm_apply, if_pos hx]
+    rw [restrictPerm_apply, ite_eq_left hx]
     exact hne x (hAS hx)
   · intro x hx
-    rw [restrictPerm_apply, if_neg hx]
+    rw [restrictPerm_apply, ite_eq_right hx]
 
 omit [Fintype V] in
 /-- The restriction uses only edges of the matching it came from. -/
@@ -71,7 +71,7 @@ theorem restrictPerm_image_subset {σ : Equiv.Perm V} {S A : Finset V}
   intro e he
   simp only [Finset.mem_image] at he ⊢
   obtain ⟨x, hx, rfl⟩ := he
-  exact ⟨x, hAS hx, by rw [restrictPerm_apply, if_pos hx]⟩
+  exact ⟨x, hAS hx, by rw [restrictPerm_apply, ite_eq_left hx]⟩
 
 /-- **A set invariant under two matchings splits both of them.**  The set carries a matching
 inherited from the first, its complement one inherited from the second.  Nothing here is about
@@ -97,7 +97,7 @@ theorem prod_restrict_ne_zero {R : Type*} [CommSemiring R] [NoZeroDivisors R] [N
   intro e he
   simp only [Finset.mem_image] at he
   obtain ⟨x, hx, rfl⟩ := he
-  rw [restrictPerm_apply, if_pos hx]
+  rw [restrictPerm_apply, ite_eq_left hx]
   exact hlive x (hAS hx)
 
 /-- All but at most the complement's cardinality are matched inside a chosen

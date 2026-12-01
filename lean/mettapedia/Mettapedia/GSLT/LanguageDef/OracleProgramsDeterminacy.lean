@@ -39,7 +39,7 @@ theorem exact_handler_iff (allows : Behavior lib W) :
     let q : Request lib := ⟨op,args⟩
     change chooseReply q w = some (r,v) ↔ allows w (q.record r) v
     by_cases possible : ∃ p, candidates q w p
-    · simp only [chooseReply,dif_pos possible,Option.some.injEq]
+    · simp only [chooseReply,dite_eq_left possible,Option.some.injEq]
       have chosen := possible.choose_spec
       constructor
       · intro h
@@ -48,7 +48,7 @@ theorem exact_handler_iff (allows : Behavior lib W) :
       · intro permitted
         obtain ⟨hr,hv⟩ := unique w q _ _ _ _ chosen permitted
         exact Prod.ext hr hv
-    · simp only [chooseReply,dif_neg possible,reduceCtorEq,false_iff]
+    · simp only [chooseReply,dite_eq_right possible,reduceCtorEq,false_iff]
       exact fun permitted => possible ⟨(r,v),permitted⟩
 
 end Mettapedia.GSLT.LanguageDef.OraclePrograms

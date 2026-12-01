@@ -31,7 +31,7 @@ abbrev emptyScope : Scope W 0 := Scope.nil W
 
 /-- Only the actual code presheaf is used to interpret the new carrier. -/
 def codeMeaning (carrier : D.Carrier) : NativeType (emptyScope (W := W)).1 :=
-  LocalType.present (CategoryOfElements.π emptyScope.1 ⋙ CubePresheafCode.presheaf operational carrier)
+  LocalType.present (Functor.Elements.π emptyScope.1 ⋙ CubePresheafCode.presheaf operational carrier)
 
 abbrev codeAt (carrier : D.Carrier) (P : Wᵒᵖ ⥤ Type u) : NativeType P :=
   (codeMeaning operational carrier).reindex ((NativeModel W).toEmpty P)

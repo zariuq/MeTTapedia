@@ -49,7 +49,7 @@ theorem rigidHeadClash_blocks_match (pattern row : Atom) (bindings : Subst)
       intro first rest same
       exact different.1 (by simpa using (List.cons.inj same).1))]
     simp only [matchValue.matchValues, matchValue_literal (.symbol head)]
-    rw [if_neg (by simpa using different.2)]
+    rw [ite_eq_right (by simpa using different.2)]
     rfl
   next => cases clash
 

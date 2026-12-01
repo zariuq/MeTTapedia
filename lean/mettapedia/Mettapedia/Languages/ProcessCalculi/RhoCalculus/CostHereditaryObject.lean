@@ -344,7 +344,7 @@ private theorem rhoUnusedAmbientSensitiveNormalizer_changes_of_alternative
     (rhoUnusedAmbientSensitiveNormalizer term).1 ≠ term.1 := by
   classical
   unfold rhoUnusedAmbientSensitiveNormalizer
-  rw [if_neg present, dif_pos alternatives]
+  rw [ite_eq_right present, dite_eq_left alternatives]
   exact Classical.choose_spec alternatives
 
 /-- Negative control: a polymorphic, well-typed normalizer need not factor
@@ -370,7 +370,7 @@ theorem rhoUnusedAmbientSensitiveNormalizer_not_factorsThroughFreeSupport :
       (rhoCutOrderFreeWithUnusedAmbientProbe.restrictTo
         left.1.freeFvarNames) rhoUnusedAmbientProbeName = none := by
     unfold WellSorted.FreeTypeContext.restrictTo
-    rw [if_neg]
+    rw [ite_eq_right]
     simpa [left] using rhoUnusedAmbientProbe_not_mem_cutOrderLeft
   have restrictedIsInput :
       (@rhoUnusedAmbientSensitiveNormalizer
@@ -378,7 +378,7 @@ theorem rhoUnusedAmbientSensitiveNormalizer_not_factorsThroughFreeSupport :
           left.1.freeFvarNames) []
         CostGeneratorInvariantCounterexample.rhoCutOrderWrappedProcSort
         left.restrictFreeContext).1 = left.1 := by
-    simp only [rhoUnusedAmbientSensitiveNormalizer, probeAbsent, if_pos,
+    simp only [rhoUnusedAmbientSensitiveNormalizer, probeAbsent, ite_eq_left,
       ReflectiveWellSorted.OpenTerm.restrictFreeContext_pattern]
   have factored := factors left
   apply changes

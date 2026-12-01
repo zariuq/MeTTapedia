@@ -76,7 +76,7 @@ theorem premise_tree_receipts (request : Request) (frame : PremiseFrame request)
                 [Task.premises {frame with
                   state := GeneralPremise.Execution.tick request.environment (request.premises frame.captured) frame.state}] := by
               simp only [expand, expandPremises, found, Bool.eq_false_iff.mpr idle,
-                Bool.false_eq_true, if_false]
+                Bool.false_eq_true, ite_false]
             let selectedChildren := tasks ▸ children
             have sameAnswers := TaskForest.answers_cast tasks children
             have sameCost := TaskForest.cost_cast tasks children

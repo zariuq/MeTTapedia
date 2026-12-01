@@ -67,7 +67,7 @@ theorem glv_singleSpeciesState_is_equilibrium
   funext species
   by_cases hspecies : species = resident
   · subst species
-    simp only [glvVectorField, singleSpeciesState, if_pos, Pi.zero_apply]
+    simp only [glvVectorField, singleSpeciesState, ite_eq_left, Pi.zero_apply]
     have hsum :
         (∑ other ∈ Finset.univ.erase resident,
           predation resident other * (reproduction / death) *
@@ -123,7 +123,7 @@ theorem glvVectorField_residentInvaderState_invader
         (predation invader resident) abundance := by
   unfold glvVectorField residentInvaderState glvInvaderField
     glvInvasionRate
-  simp only [if_neg hne, if_pos]
+  simp only [ite_eq_right hne, ite_eq_left]
   have hsum :
       (∑ other ∈ Finset.univ.erase invader,
         predation invader other * abundance *

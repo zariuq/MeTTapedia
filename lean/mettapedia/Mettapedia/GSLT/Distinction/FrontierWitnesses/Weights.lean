@@ -131,7 +131,7 @@ theorem checked_priority_not_greatest {terms : CantorTerms} {priority : NONote}
     cases checked
   have bumped : Descending (bump terms) := bump_descending descending
   obtain ⟨larger, checkedLarger⟩ : ∃ larger, check (bump terms) = some larger :=
-    ⟨_, by unfold check; exact dif_pos bumped⟩
+    ⟨_, by unfold check; exact dite_eq_left bumped⟩
   refine ⟨bump terms, larger, checkedLarger, ?_⟩
   have compared := comparison_semantics checkedLarger checked
   rw [compare_bump] at compared
@@ -142,7 +142,7 @@ theorem checked_priorities_infinite :
     {priority : NONote | ∃ terms, check terms = some priority}.Infinite := by
   intro finite
   obtain ⟨greatest, ⟨terms, checked⟩, above⟩ := Set.exists_max_image _ NONote.repr finite
-    ⟨_, [], by unfold check; exact dif_pos trivial⟩
+    ⟨_, [], by unfold check; exact dite_eq_left trivial⟩
   obtain ⟨terms', larger, checkedLarger, lt⟩ := checked_priority_not_greatest checked
   exact absurd (above larger ⟨terms', checkedLarger⟩) (not_le.mpr lt)
 

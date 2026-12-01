@@ -96,7 +96,7 @@ theorem sum_rowSuccessors_length [NeZero k] (a : Fin k) (rest : List (Fin k)) :
         · simp [hai]
       simp only [hsplit, Finset.sum_add_distrib]
       rw [Finset.sum_ite_eq Finset.univ a (fun _ => 1)]
-      simp only [Finset.mem_univ, if_true, ih b, List.length_cons]
+      simp only [Finset.mem_univ, ite_true, ih b, List.length_cons]
       omega
 
 /-! ## Decoding: greedy word reconstruction from rows -/
@@ -138,7 +138,7 @@ theorem decodeAux_encode (a : Fin k) (rest : List (Fin k)) :
   | nil => rfl
   | cons b t ih =>
       have hrow : rowSuccessors a (a :: b :: t) = b :: rowSuccessors a (b :: t) := by
-        rw [rowSuccessors_cons_cons, if_pos rfl]
+        rw [rowSuccessors_cons_cons, ite_eq_left rfl]
       have hupdate :
           Function.update (fun i => rowSuccessors i (a :: b :: t)) a
               (rowSuccessors a (b :: t)) =
@@ -234,7 +234,7 @@ theorem sum_rowSuccessors_count [NeZero k] (w : List (Fin k)) (v : Fin k) :
             · simp [hai]
           simp only [hsplit, Finset.sum_add_distrib]
           rw [Finset.sum_ite_eq Finset.univ a (fun _ => if b = v then 1 else 0)]
-          simp only [Finset.mem_univ, if_true, ih, List.tail_cons]
+          simp only [Finset.mem_univ, ite_true, ih, List.tail_cons]
           by_cases hbv : b = v <;> simp [hbv, Nat.add_comm]
 
 /-- Occurrence count split at the last element: all-but-last plus the last. -/
@@ -297,12 +297,12 @@ theorem decodeAux_rowSuccessors_isPrefix [NeZero k] (rows : Fin k → List (Fin 
         rw [hstep, rowSuccessors_cons_cons]
         by_cases his : s = i
         · subst his
-          rw [if_pos rfl, hrows]
+          rw [ite_eq_left rfl, hrows]
           have h := ih (Function.update rows s rest) v
           rw [Function.update_self] at h
           obtain ⟨t, ht⟩ := h
           exact ⟨t, by rw [List.cons_append, ht]⟩
-        · rw [if_neg his]
+        · rw [ite_eq_right his]
           have h := ih (Function.update rows s rest) v
           rwa [Function.update_of_ne (Ne.symm his)] at h
 
@@ -329,7 +329,7 @@ theorem decodeAux_halt_exhausted [NeZero k] (rows : Fin k → List (Fin k)) (s :
         have hsum := Nat.le_zero.mp hfuel
         rw [Finset.sum_congr rfl (fun i _ => hsplit i), Finset.sum_add_distrib,
           Finset.sum_ite_eq Finset.univ j (fun _ => (rows j).length)] at hsum
-        simp only [Finset.mem_univ, if_true] at hsum
+        simp only [Finset.mem_univ, ite_true] at hsum
         have hlen : (rows j).length = 0 := by omega
         exact List.length_eq_zero_iff.mp hlen
       simp [decodeAux, hzero]
@@ -354,7 +354,7 @@ theorem decodeAux_halt_exhausted [NeZero k] (rows : Fin k → List (Fin k)) (s :
               simp [his]
           simp only [hsplit, Finset.sum_add_distrib] at hfuel
           rw [Finset.sum_ite_eq Finset.univ s (fun _ => 1)] at hfuel
-          simp only [Finset.mem_univ, if_true] at hfuel
+          simp only [Finset.mem_univ, ite_true] at hfuel
           omega
         have key : ∀ y : Fin k,
             rowSuccessors y (v :: decodeAux (Function.update rows s rest) v fuel)
@@ -365,8 +365,8 @@ theorem decodeAux_halt_exhausted [NeZero k] (rows : Fin k → List (Fin k)) (s :
           rw [rowSuccessors_cons_cons]
           by_cases hsy : s = y
           · subst hsy
-            rw [if_pos rfl, hy, Function.update_self, hrows]
-          · rw [if_neg hsy, hy, Function.update_of_ne (Ne.symm hsy)]
+            rw [ite_eq_left rfl, hy, Function.update_self, hrows]
+          · rw [ite_eq_right hsy, hy, Function.update_of_ne (Ne.symm hsy)]
         simp only [hstep]
         exact key _ (ih (Function.update rows s rest) v hfuel')
 
@@ -439,7 +439,7 @@ theorem rowSuccessors_eq_nil_of_not_mem_dropLast (x : Fin k) (w : List (Fin k))
       | cons b t =>
           rw [List.dropLast_cons_of_ne_nil (List.cons_ne_nil b t)] at h
           have hax : ¬ (a = x) := fun hax => h (by simp [hax])
-          rw [rowSuccessors_cons_cons, if_neg hax]
+          rw [rowSuccessors_cons_cons, ite_eq_right hax]
           exact ih (fun hmem => h (List.mem_cons_of_mem a hmem))
 
 /-- At the LAST occurrence of `x` in the all-but-last part of a word, the LAST
@@ -453,7 +453,7 @@ theorem rowSuccessors_getLast_of_last_occurrence (x : Fin k) (u v : List (Fin k)
       cases v with
       | nil =>
           simp only [List.nil_append]
-          rw [rowSuccessors_cons_cons, if_pos rfl]
+          rw [rowSuccessors_cons_cons, ite_eq_left rfl]
           simp
       | cons c v' =>
           have hdrop : (c :: (v' ++ [b])).dropLast = c :: v' := by
@@ -461,7 +461,7 @@ theorem rowSuccessors_getLast_of_last_occurrence (x : Fin k) (u v : List (Fin k)
           have hnil : rowSuccessors x (c :: (v' ++ [b])) = [] :=
             rowSuccessors_eq_nil_of_not_mem_dropLast x _ (by rw [hdrop]; exact hxv)
           simp only [List.nil_append, List.cons_append]
-          rw [rowSuccessors_cons_cons, if_pos rfl, hnil]
+          rw [rowSuccessors_cons_cons, ite_eq_left rfl, hnil]
           simp
   | cons a u' ih =>
       rcases hu : u' ++ x :: (v ++ [b]) with _ | ⟨d, rest⟩
@@ -472,14 +472,14 @@ theorem rowSuccessors_getLast_of_last_occurrence (x : Fin k) (u v : List (Fin k)
         have hR : rowSuccessors x (d :: rest) = rowSuccessors x (u' ++ x :: (v ++ [b])) := by
           rw [hu]
         by_cases hax : a = x
-        · rw [if_pos hax, hR]
+        · rw [ite_eq_left hax, hR]
           rcases hRl : rowSuccessors x (u' ++ x :: (v ++ [b])) with _ | ⟨e, R'⟩
           · rw [hRl] at ih
             simp at ih
           · rw [hRl] at ih
             rw [List.getLast?_cons_cons]
             exact ih
-        · rw [if_neg hax, hR]
+        · rw [ite_eq_right hax, hR]
           exact ih
 
 /-- Canary: the last entry of row 0 of `w₀` is `1`. -/
@@ -573,7 +573,7 @@ theorem decode_getLast_eq [NeZero k] (a : Fin k) (rest : List (Fin k))
   -- head-ite reductions below are definitional (`head (a :: l) ≡ a`).
   have hCflow0 := tail_count_add_head_eq_dropLast_count_add_getLast (a :: D)
       (List.cons_ne_nil a D) y
-  rw [hy, if_pos rfl] at hCflow0
+  rw [hy, ite_eq_left rfl] at hCflow0
   have hCflow : (a :: D).tail.count y + (if a = y then 1 else 0)
       = (a :: D).dropLast.count y + 1 := hCflow0
   have hDflow0 := tail_count_add_head_eq_dropLast_count_add_getLast (a :: rest)
@@ -584,7 +584,7 @@ theorem decode_getLast_eq [NeZero k] (a : Fin k) (rest : List (Fin k))
   by_cases hgl : (a :: rest).getLast (List.cons_ne_nil a rest) = y
   · exact hgl.symm
   · exfalso
-    rw [if_neg hgl] at hDflow
+    rw [ite_eq_right hgl] at hDflow
     obtain ⟨c, hc⟩ : ∃ n, (if a = y then 1 else 0) = n := ⟨_, rfl⟩
     rw [hc] at hCflow hDflow
     omega
@@ -792,7 +792,7 @@ theorem permuteList_getElem (σ : Equiv.Perm ℕ) (l : List (Fin k))
     (hm' : m < (permuteList σ l).length) :
     (permuteList σ l)[m] = l[σ m]'(perm_lt_of_support_lt σ hsupp m hm) := by
   simp only [permuteList, List.getElem_ofFn]
-  rw [dif_pos (perm_lt_of_support_lt σ hsupp m hm)]
+  rw [dite_eq_left (perm_lt_of_support_lt σ hsupp m hm)]
   rfl
 
 /-- The permuted list reads the source at the permuted position (`get`/
@@ -815,7 +815,7 @@ theorem permuteList_perm (σ : Equiv.Perm ℕ) (l : List (Fin k))
     unfold permuteList
     congr 1
     funext t
-    rw [dif_pos (perm_lt_of_support_lt σ hsupp t.1 t.isLt)]
+    rw [dite_eq_left (perm_lt_of_support_lt σ hsupp t.1 t.isLt)]
     rfl
   have h := Equiv.Perm.ofFn_comp_perm (permFinOfSupport σ hsupp) l.get
   rw [ofFn_get_self] at h
@@ -846,7 +846,7 @@ theorem permuteList_id (l : List (Fin k)) : permuteList (Equiv.refl ℕ) l = l :
     unfold permuteList
     congr 1
     funext t
-    rw [dif_pos (show (Equiv.refl ℕ) t.1 < l.length from t.isLt)]
+    rw [dite_eq_left (show (Equiv.refl ℕ) t.1 < l.length from t.isLt)]
     rfl
   rw [h, ofFn_get_self]
 

@@ -100,7 +100,7 @@ theorem declared_eqName (type : HOL.Ty SetProfile.SetBase) :
   have carrier : programCodes.equationCarrier (SetProfile.eqName type) = some (typeTerm type) := by
     change (if true = true then (SetProfile.eqInstance? (SetProfile.eqName type)).map typeTerm
       else none) = some (typeTerm type)
-    rw [if_pos rfl, SetProfile.eqInstance?_eqName]
+    rw [ite_eq_left rfl, SetProfile.eqInstance?_eqName]
     rfl
   have form : programCodes.eqType (typeTerm type) = SetProfile.eqType type := by
     change Tm.pi (typeTerm type) (Tm.pi (Presentation.rename wk (typeTerm type)) (.const propN)) =
@@ -110,7 +110,7 @@ theorem declared_eqName (type : HOL.Ty SetProfile.SetBase) :
   have hp' : SetProfile.eqName type ≠ programCodes.prop := hp
   have hh' : SetProfile.eqName type ≠ programCodes.holds := hh
   have hi' : SetProfile.eqName type ≠ programCodes.imp := hi
-  simp only [Codes.codeType, hp', hh', hi', if_false, noAll, carrier, Option.map_some, form]
+  simp only [Codes.codeType, hp', hh', hi', ite_false, noAll, carrier, Option.map_some, form]
 
 end CodeModel
 

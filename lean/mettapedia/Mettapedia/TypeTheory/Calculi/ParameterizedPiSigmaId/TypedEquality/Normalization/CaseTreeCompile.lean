@@ -114,16 +114,16 @@ theorem canonicalIn_eq_some {n : Nat} {cs : List (DeclName × List (Field Head))
         rw [hv] at h
         dsimp only at h
         by_cases fields : ctorFields cs c' = some args'.length
-        · rw [if_pos fields] at h
+        · rw [ite_eq_left fields] at h
           cases h
           exact ⟨appSpine_of_constSpine? v hv, fields⟩
-        · rw [if_neg fields] at h
+        · rw [ite_eq_right fields] at h
           cases h
   · rintro ⟨rfl, fields⟩
     unfold canonicalIn
     rw [constSpine?_appSpine]
     dsimp only
-    exact if_pos fields
+    exact ite_eq_left fields
 
 theorem ctorFields_mem : ∀ {cs : List (DeclName × List (Field Head))} {c : DeclName} {k : Nat},
     ctorFields cs c = some k → ∃ fields, (c, fields) ∈ cs ∧ fields.length = k
@@ -131,11 +131,11 @@ theorem ctorFields_mem : ∀ {cs : List (DeclName × List (Field Head))} {c : De
   | (c', fs) :: cs, c, k, h => by
       simp only [ctorFields] at h
       by_cases same : c = c'
-      · rw [if_pos same] at h
+      · rw [ite_eq_left same] at h
         cases h
         subst same
         exact ⟨fs, List.mem_cons_self .., rfl⟩
-      · rw [if_neg same] at h
+      · rw [ite_eq_right same] at h
         obtain ⟨fields, mem, length⟩ := ctorFields_mem h
         exact ⟨fields, List.mem_cons_of_mem _ mem, length⟩
 
@@ -421,10 +421,10 @@ theorem Pat.matchValue_subst {n m : Nat} (σ : Sub Head n m) :
               rw [canonicalIn_subst hc σ]
               dsimp only
               by_cases same : c' = c
-              · rw [if_pos same] at stays
-                rw [if_pos same, if_pos same]
+              · rw [ite_eq_left same] at stays
+                rw [ite_eq_left same, ite_eq_left same]
                 exact Pat.matchValues_subst σ ps args stays
-              · rw [if_neg same, if_neg same]
+              · rw [ite_eq_right same, ite_eq_right same]
                 rfl
       | rigid => intro _; rfl
       | constructor _ => intro _; rfl
@@ -525,7 +525,7 @@ theorem Pat.matchValue_term {n : Nat} :
           dsimp only
           rw [hc cs (of_decide_eq_true wfc)]
           dsimp only
-          rw [if_pos rfl]
+          rw [ite_eq_left rfl]
           exact Pat.matchValues_terms ps wfs h
       | rigid => rw [hr] at wfc; cases wfc
       | constructor _ => rw [hr] at wfc; cases wfc
@@ -620,11 +620,11 @@ theorem CaseBranches.build_find {sub : DeclName → Nat → Option (CaseTree Hea
               simp only [CaseBranches.find] at found
               simp only [ctorFields]
               by_cases same : c = c'
-              · rw [if_pos same] at found ⊢
+              · rw [ite_eq_left same] at found ⊢
                 cases found
                 subst same
                 exact ⟨rfl, ht⟩
-              · rw [if_neg same] at found ⊢
+              · rw [ite_eq_right same] at found ⊢
                 exact CaseBranches.build_find hrest found
 
 theorem CaseBranches.build_find_of_ctorFields {sub : DeclName → Nat → Option (CaseTree Head)} :
@@ -646,11 +646,11 @@ theorem CaseBranches.build_find_of_ctorFields {sub : DeclName → Nat → Option
               simp only [ctorFields] at hc
               simp only [CaseBranches.find]
               by_cases same : c = c'
-              · rw [if_pos same] at hc ⊢
+              · rw [ite_eq_left same] at hc ⊢
                 cases hc
                 subst same
                 exact ⟨t, ht, rfl⟩
-              · rw [if_neg same] at hc ⊢
+              · rw [ite_eq_right same] at hc ⊢
                 exact CaseBranches.build_find_of_ctorFields hrest hc
 
 theorem CaseBranches.build_cover {roles : Roles Head}

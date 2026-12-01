@@ -120,7 +120,7 @@ theorem consume_projection
           by_cases failed : isEmptyOrError value = true ∧ value ≠ snapshot.original
           · simp [merged, failed, actionConfiguration, Snapshot.configuration, Snapshot.consumer,
               Snapshot.pending, Snapshot.afterOutcome, afterExpanded]
-          · simp only [merged, Bool.and_eq_true, decide_eq_true_eq, if_neg failed]
+          · simp only [merged, Bool.and_eq_true, decide_eq_true_eq, ite_eq_right failed]
             cases extended : extend bindings snapshot.domain value with
             | none => simp [actionConfiguration, Snapshot.configuration, Snapshot.consumer,
                 Snapshot.pending, Snapshot.afterOutcome, afterExpanded]

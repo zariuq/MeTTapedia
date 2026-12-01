@@ -249,13 +249,13 @@ theorem exists_mixed (σ : Fin 3 → Perm V)
     refine ⟨fun x => if Relation.EqvGen R u x then 0 else 1, ⟨u, v, ?_⟩, ?_⟩
     · show (if Relation.EqvGen R u u then (0 : Fin 3) else 1)
         ≠ (if Relation.EqvGen R u v then (0 : Fin 3) else 1)
-      rw [if_pos (Relation.EqvGen.refl u), if_neg huv]
+      rw [ite_eq_left (Relation.EqvGen.refl u), ite_eq_right huv]
       decide
     · intro x
       by_cases hx : Relation.EqvGen R u x
-      · simp only [if_pos hx]
-        exact if_pos ((hstep x 0 (Or.inl rfl)).mpr hx)
-      · simp only [if_neg hx]
-        exact if_neg (fun hc => hx ((hstep x 1 (Or.inr rfl)).mp hc))
+      · simp only [ite_eq_left hx]
+        exact ite_eq_left ((hstep x 0 (Or.inl rfl)).mpr hx)
+      · simp only [ite_eq_right hx]
+        exact ite_eq_right (fun hc => hx ((hstep x 1 (Or.inr rfl)).mp hc))
 
 end CycleCoordinates

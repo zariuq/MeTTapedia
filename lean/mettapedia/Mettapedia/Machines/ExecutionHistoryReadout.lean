@@ -372,14 +372,14 @@ theorem advanceBounded_accepted [DecidableEq StreamId] [DecidableEq Entry] (prod
           cursor.captured.entries ++ (publication.entries.drop cursor.next).take limit },
         cursor.next + ((publication.entries.drop cursor.next).take limit).length⟩,
        some (answerEvents cursor.next producer ((publication.entries.drop cursor.next).take limit))) := by
-  rw [advanceBounded, if_pos compatible,
+  rw [advanceBounded, ite_eq_left compatible,
     advance_extension producer cursor _ compatible.1, ← compatible.1]
 
 theorem advanceBounded_refused [DecidableEq StreamId] [DecidableEq Entry] (producer : Nat)
     (cursor : Cursor StreamId Entry) (publication : RevisionedStoreView StreamId Nat Entry)
     (limit : Nat) (incompatible : ¬ Compatible cursor publication) :
     advanceBounded producer cursor publication limit = (cursor, none) := by
-  simp only [advanceBounded, if_neg incompatible]
+  simp only [advanceBounded, ite_eq_right incompatible]
 
 /-- A zero delivery allowance preserves the whole cursor, even when new
 answers are available. This concerns delivery, not a producer work budget. -/
@@ -2205,7 +2205,7 @@ theorem repeated_branch_late_suffix_is_not_the_original_run :
   have truncated := late_truncated repeatedBranchGraph 1 0 2 (SourceFrontier.start 0) short
   have blankComplete :
       (lateDiary repeatedBranchGraph 1 0 2 (SourceFrontier.start 0)).1.2.record.complete? = none := by
-    rw [Prefix.complete?, if_neg truncated.1]
+    rw [Prefix.complete?, ite_eq_right truncated.1]
   have blankPaid : (lateDiary repeatedBranchGraph 1 0 2 (SourceFrontier.start 0)).2.paid = 5 := by
     rw [late_paid, show (1 + 2) = 3 from rfl,
       show (SourceFrontier.start 0).resume repeatedBranchGraph 3 = repeatedBranchDone from rfl]
@@ -2398,7 +2398,7 @@ theorem repeated_branch_recorded_run :
   · have lost : ((Prefix.initial 0).append [0, 0, 0]).omitted ≠ 0 := by
       rw [Prefix.initial_omitted]
       decide
-    rw [Prefix.complete?, if_neg lost]
+    rw [Prefix.complete?, ite_eq_right lost]
   · rw [fullAccount, resumed, five, SourceFrontier.start, Nat.sub_zero]
   · rw [blankAccount, resumed, five, SourceFrontier.start, Nat.sub_zero]
 

@@ -176,7 +176,7 @@ theorem lookupList?_sound (declarations : List Declaration) (name : String) (pro
         simp only [lookupList?, ↓reduceIte, Option.some.injEq] at found
         subst actualProfile
         exact List.mem_cons_self
-      · simp only [lookupList?, if_neg same] at found
+      · simp only [lookupList?, ite_eq_right same] at found
         exact List.mem_cons_of_mem _ (inductionHypothesis found)
 
 theorem lookupList?_complete (declarations : List Declaration)
@@ -193,7 +193,7 @@ theorem lookupList?_complete (declarations : List Declaration)
       · by_cases sameName : declaration.name = name
         · have nameMember : name ∈ rest.map Declaration.name := List.mem_map_of_mem inRest
           exact False.elim (names.1 (sameName.symm ▸ nameMember))
-        · simp only [lookupList?, if_neg sameName]
+        · simp only [lookupList?, ite_eq_right sameName]
           exact inductionHypothesis names.2 inRest
 
 def lookup? (registry : Registry) (name : String) : Option Profile := lookupList? registry.1 name

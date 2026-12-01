@@ -1068,11 +1068,11 @@ theorem translate_semanticSubst (hq : tProc (Env.empty []) q = some q₀) :
       tProcs ρ (semanticSubstProcList k (payloadName q) ps) = tProcs ρ' ps)
     ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_
   · intro k n hn Γ ρ ρ' _ _ _
-    rw [semanticSubstProc.eq_1, if_pos hn]
+    rw [semanticSubstProc.eq_1, ite_eq_left hn]
     rw [tProc_eq_none_of_not _ _ (by simp) (by simp) (by simp) (by simp) (by simp),
       tProc_eq_none_of_not _ _ (by simp) (by simp) (by simp) (by simp) (by simp)]
   · intro k n hn Γ ρ ρ' _ _ _
-    rw [semanticSubstProc.eq_1, if_neg hn]
+    rw [semanticSubstProc.eq_1, ite_eq_right hn]
     rw [tProc_eq_none_of_not _ _ (by simp) (by simp) (by simp) (by simp) (by simp),
       tProc_eq_none_of_not _ _ (by simp) (by simp) (by simp) (by simp) (by simp)]
   · intro k x Γ ρ ρ' _ _ _
@@ -1520,7 +1520,7 @@ example (replacement : Pattern) :
     semanticSubstNameMark 0 replacement (quotedDropBesideUnit (.bvar 0)) =
       (replacement, true) := by
   unfold semanticSubstNameMark
-  rw [if_pos ((canonicalize_eq_bvar_iff_nameHead _ 0).mpr (by decide))]
+  rw [ite_eq_left ((canonicalize_eq_bvar_iff_nameHead _ 0).mpr (by decide))]
 
 /-! ### A non-unit partner leaves literal code -/
 

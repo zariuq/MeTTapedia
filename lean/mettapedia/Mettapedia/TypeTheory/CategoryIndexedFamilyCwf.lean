@@ -87,7 +87,7 @@ def extend (context : Context.{u}) (family : IndexedFamily context) :
 /-- The first projection from the category of elements. -/
 def weaken {context : Context.{u}} (family : IndexedFamily context) :
     ContextHom (extend context family) context :=
-  CategoryOfElements.π family
+  Functor.Elements.π family
 
 /-- The last variable is the canonical natural section over comprehension. -/
 def lastVariable {context : Context.{u}} (family : IndexedFamily context) :

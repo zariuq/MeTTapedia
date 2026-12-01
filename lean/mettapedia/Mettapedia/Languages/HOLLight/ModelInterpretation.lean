@@ -966,7 +966,7 @@ theorem identity_source_admitted :
         (CanonicalTerm.isBoolB_eq_true_iff _).mpr
           (CanonicalTerm.EqualityConstructionSemantics.resultIsBool
             (CanonicalTerm.equalityOfSameType_semantics _ _ rfl))
-      simp only [boolean, dif_pos, Option.isSome_some]
+      simp only [boolean, dite_eq_left, Option.isSome_some]
 
 /-- A fully instantiated model includes parameterized list carriers, the
 source selector, and the genuine infinite individual carrier. -/

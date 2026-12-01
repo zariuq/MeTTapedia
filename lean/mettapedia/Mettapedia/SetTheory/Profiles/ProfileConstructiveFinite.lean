@@ -116,10 +116,10 @@ theorem filter_sublist_of_imp (pool : List α) (first second : α → Bool)
   | nil => exact List.Sublist.refl []
   | cons value pool previous =>
     cases before : first value <;> cases after : second value
-    · simpa only [List.filter_cons, before, after, Bool.false_eq_true, if_false] using previous
-    · simpa only [List.filter_cons, before, after, Bool.false_eq_true, if_false, if_true] using previous.cons value
+    · simpa only [List.filter_cons, before, after, Bool.false_eq_true, ite_false] using previous
+    · simpa only [List.filter_cons, before, after, Bool.false_eq_true, ite_false, ite_true] using previous.cons value
     · exact False.elim (Bool.false_ne_true (after.symm.trans (implication value before)))
-    · simpa only [List.filter_cons, before, after, if_true] using previous.cons_cons value
+    · simpa only [List.filter_cons, before, after, ite_true] using previous.cons_cons value
 
 theorem length_lt_of_sublist_ne {first second : List α}
     (contained : List.Sublist first second) (distinct : first ≠ second) : first.length < second.length :=

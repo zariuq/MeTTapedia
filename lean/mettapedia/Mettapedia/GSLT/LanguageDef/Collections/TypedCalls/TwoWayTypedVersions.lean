@@ -355,10 +355,10 @@ theorem tfaithful_tjoin_left {out : Outcome} {a : TValue} (b : TValue)
   refine ⟨faithful_join_left _ faithful.1, fun ground T typed => ?_⟩
   have notBottom : a.flags.bottom = false := faithful.1.1
   by_cases hb : b.flags.bottom = true
-  · simp only [tjoin, join, notBottom, hb, Bool.false_eq_true, if_false, if_true] at ground typed
+  · simp only [tjoin, join, notBottom, hb, Bool.false_eq_true, ite_false, ite_true] at ground typed
     exact faithful.2 ground T typed
   · have hb' : b.flags.bottom = false := by simpa using hb
-    simp only [tjoin, join, notBottom, hb', Bool.false_eq_true, if_false] at ground typed
+    simp only [tjoin, join, notBottom, hb', Bool.false_eq_true, ite_false] at ground typed
     have ga : a.flags.ground = true := (Bool.and_eq_true_iff.mp ground).1
     split_ifs at typed
     · exact faithful.2 ga T typed
@@ -368,10 +368,10 @@ theorem tfaithful_tjoin_right {out : Outcome} (a : TValue) {b : TValue}
   refine ⟨faithful_join_right _ faithful.1, fun ground T typed => ?_⟩
   have notBottom : b.flags.bottom = false := faithful.1.1
   by_cases ha : a.flags.bottom = true
-  · simp only [tjoin, join, ha, if_true] at ground typed
+  · simp only [tjoin, join, ha, ite_true] at ground typed
     exact faithful.2 ground T typed
   · have ha' : a.flags.bottom = false := by simpa using ha
-    simp only [tjoin, join, ha', notBottom, Bool.false_eq_true, if_false] at ground typed
+    simp only [tjoin, join, ha', notBottom, Bool.false_eq_true, ite_false] at ground typed
     have gb : b.flags.ground = true := (Bool.and_eq_true_iff.mp ground).2
     split_ifs at typed with same
     · exact faithful.2 gb T (same ▸ typed)
@@ -388,7 +388,7 @@ theorem data_faithful {σ : Substitution} (c : String) {values : List Atom} {vs 
     (faithful : ArgsFaithful Γ σ values vs) :
     Faithful Γ (.expression (.symbol c :: values), σ) (dataValue Γ c vs) := by
   unfold dataValue
-  rw [if_neg (by simp [ArgsFaithful.anyBottom_false faithful])]
+  rw [ite_eq_right (by simp [ArgsFaithful.anyBottom_false faithful])]
   refine ⟨rfl, fun ground => ?_⟩
   have grounds : ∀ a ∈ values, support (substA σ a) = ∅ := by
     intro a member
@@ -546,7 +546,7 @@ theorem callee_faithful {σ : Substitution} {qs : List Pos} {res : Result} {as :
     (answers : Answers Γ grounded res qs (as.map (substA σ)) r) :
     TFaithful Γ grounded (r, σ) (calleeValue qs res vs) := by
   unfold calleeValue
-  rw [if_neg (by simp [faithful.anyBottom_false])]
+  rw [ite_eq_right (by simp [faithful.anyBottom_false])]
   cases res with
   | closed R =>
       obtain ⟨isGround, holds⟩ := answers
@@ -623,7 +623,7 @@ theorem tadmits_run (hΓ : Functional Γ) (ok : TOraclesOK Γ grounded Ok P E O)
       refine ⟨after, data_faithful c faithful.flags, fun ground T hT => ?_⟩
       have grounds : ∀ w ∈ vs, w.flags.ground = true := by
         unfold dataValue at ground
-        rw [if_neg (by simp [faithful.flags.anyBottom_false])] at ground
+        rw [ite_eq_right (by simp [faithful.flags.anyBottom_false])] at ground
         intro w member
         exact List.all_eq_true.mp ground w.flags (List.mem_map_of_mem member)
       exact ctor_typed_holds hΓ faithful grounds (typedCtor T hT)
@@ -661,7 +661,7 @@ theorem tadmits_run (hΓ : Functional Γ) (ok : TOraclesOK Γ grounded Ok P E O)
       have isGround := literal_ground literal
       refine ⟨after, ?_, fun _ T hT => ?_⟩
       · unfold primValue
-        rw [if_neg (by simp [faithful.flags.anyBottom_false])]
+        rw [ite_eq_right (by simp [faithful.flags.anyBottom_false])]
         refine ⟨rfl, fun _ => ⟨?_, fun u => by cases u⟩⟩
         change support (substA values.2 r) = ∅
         rw [subst_ground isGround]
@@ -681,7 +681,7 @@ theorem tadmits_run (hΓ : Functional Γ) (ok : TOraclesOK Γ grounded Ok P E O)
         split <;> rfl
       refine ⟨after, ?_, fun ground => by rw [notGround] at ground; cases ground⟩
       unfold keptValue
-      rw [if_neg (by simp [faithful.flags.anyBottom_false])]
+      rw [ite_eq_right (by simp [faithful.flags.anyBottom_false])]
       exact ⟨rfl, fun ground => by cases ground⟩
   | _, _, _, _, .enter (f := f) (args := args) (vs := vs) (qs := qs) (res := res) all offered meets,
       σ, sound, types, spaces => by
@@ -1378,10 +1378,10 @@ theorem rowReduces_closed {P : TProgram} {As : List (Ty Empty)} {R : Ty Empty}
   cases P.result with
   | closed R' =>
       rintro ⟨rfl, guarded⟩ ⟨_, holds⟩
-      rw [if_pos guarded, holds.guardCount, one_nsmul]
+      rw [ite_eq_left guarded, holds.guardCount, one_nsmul]
   | free =>
       intro unguarded _
-      rw [if_neg unguarded]
+      rw [ite_eq_right unguarded]
   | pair => intro impossible; exact impossible.elim
 
 theorem split_admitted :
@@ -1468,7 +1468,7 @@ theorem rowReduces_instance (hΓ : Functional Γ) {P : TProgram} {Fs : List (Ty 
     (by rw [Multiset.bind_singleton, Multiset.map_id'])
   have answer := answers r member
   rw [result] at answer
-  rw [if_pos ⟨θ, allTyped_of_admitted hFs admitted, answer.2.count (noMetaR θ)⟩]
+  rw [ite_eq_left ⟨θ, allTyped_of_admitted hFs admitted, answer.2.count (noMetaR θ)⟩]
 
 /-- The version's own entry test (`oem_entry_facts_hold`), after the protocol's
 guards: groundness at GROUND and INSTANCE, groundness and uninterpretedness at the
@@ -1696,7 +1696,7 @@ theorem ground_entry_needed (grounded : String → Bool) :
       simpa using h
     have guard : guardCount (info decls (str "s")) number (metatype grounded (str "s")) = 0 := by
       unfold guardCount
-      rw [if_pos none]
+      rw [ite_eq_left none]
       rfl
     simp [argCount, guard, guarded]
   refine ⟨count_var decls "v" number, fun admitted => ?_, ?_, ?_⟩

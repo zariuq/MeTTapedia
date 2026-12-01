@@ -491,7 +491,7 @@ theorem BindingDependenciesBelow.assign
   constructor
   · intro storedKey storedValue hmem
     by_cases hbound : bindings.isBound key
-    · simp only [Bindings.assign, hbound, if_pos] at hmem
+    · simp only [Bindings.assign, hbound, ite_eq_left] at hmem
       rcases List.mem_map.mp hmem with
         ⟨⟨oldKey, oldValue⟩, hold, hmapped⟩
       by_cases hkeyEq : oldKey = key
@@ -1543,14 +1543,14 @@ private theorem assignmentsNodup_assign
       intro assignment hmem
       rcases assignment with ⟨storedKey, storedValue⟩
       by_cases hstored : storedKey = key <;> simp [hstored]
-    simp only [Bindings.assign, if_pos hbound]
+    simp only [Bindings.assign, ite_eq_left hbound]
     rw [hkeys]
     exact hnodup
   · have hlookup : bindings.lookup key = none := by
       unfold Bindings.isBound at hbound
       cases h : bindings.lookup key <;> simp [h] at hbound ⊢
     have hnotmem := key_not_mem_of_lookup_none hlookup
-    simp only [Bindings.assign, if_neg hbound, List.map_append,
+    simp only [Bindings.assign, ite_eq_right hbound, List.map_append,
       List.map_singleton]
     simpa only [List.concat_eq_append] using
       List.Nodup.concat hnotmem hnodup

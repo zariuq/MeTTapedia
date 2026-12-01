@@ -158,7 +158,7 @@ theorem walk_forward {a endpoint : Address} {cell : Cell Address Value} (path : 
                 (here.relocate session.address session.payload).references :=
               Finset.mem_image.mpr ⟨next, reference, rfl⟩
             simp only [List.map_cons, walk, session.lookup_eq live, found, Option.map_some,
-              Option.bind_some, if_pos image]
+              Option.bind_some, ite_eq_left image]
             exact ih (live_step source roots live found reference) success
           next _ => cases success
 

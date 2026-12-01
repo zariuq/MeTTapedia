@@ -275,7 +275,7 @@ noncomputable def selected (domain : ReductionCandidate.RenamingStable) :
   backward_of_red := by
     intro n source target result sourceStep covered
     by_cases sourceReaches : RedStar source (.u0 : ScopedTerm n)
-    · rw [selectedByReachesU0, if_pos sourceReaches]
+    · rw [selectedByReachesU0, ite_eq_left sourceReaches]
       exact (selectedByReachesU0 target).cr1 covered
     · have targetAvoids : ¬ RedStar target (.u0 : ScopedTerm n) := by
         intro targetReaches
@@ -291,11 +291,11 @@ theorem selected_is_genuinely_argument_sensitive
       ¬ ((selected domain).fibre (.u1 : ScopedTerm n)).pred .u0 := by
   constructor
   · change (selectedByReachesU0 (.u0 : ScopedTerm n)).pred .u0
-    rw [selectedByReachesU0, if_pos (RedStar.refl .u0)]
+    rw [selectedByReachesU0, ite_eq_left (RedStar.refl .u0)]
     change ReductionAccessible (.u0 : ScopedTerm n)
     exact reductionAccessible_u0
   · change ¬ (selectedByReachesU0 (.u1 : ScopedTerm n)).pred .u0
-    rw [selectedByReachesU0, if_neg u1_not_redStar_u0]
+    rw [selectedByReachesU0, ite_eq_right u1_not_redStar_u0]
     exact u0_not_in_avoidingU0
 
 end ReductionStableCodomain

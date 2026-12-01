@@ -88,10 +88,10 @@ theorem installEdge_retains_existing_order (key : Key) (change : Trie → Option
     exact ⟨[key],rfl,Or.inr rfl⟩
   | cons edge rest ih =>
     by_cases same : shares key edge.1 = true
-    · simp only [installEdge,if_pos same] at done
+    · simp only [installEdge,ite_eq_left same] at done
       obtain ⟨next,_,rfl⟩ := Option.map_eq_some_iff.mp done
       exact ⟨[],by simp,Or.inl rfl⟩
-    · simp only [installEdge,if_neg same] at done
+    · simp only [installEdge,ite_eq_right same] at done
       obtain ⟨later,ran,rfl⟩ := Option.map_eq_some_iff.mp done
       obtain ⟨extra,ordered,shape⟩ := ih ran
       exact ⟨extra,by simp only [List.map_cons,List.cons_append,ordered],shape⟩
@@ -192,7 +192,7 @@ theorem erase_balanced (label : Nat) {n : Nat} {tree : Trie} (before : Balanced 
     intro edge kept
     obtain ⟨⟨key,child⟩,seen,selected⟩ := List.mem_filterMap.mp kept
     by_cases keep : occupied (eraseOccurrence label child.1) = true
-    · simp only [keepEdge,if_pos keep,Option.some.injEq] at selected
+    · simp only [keepEdge,ite_eq_left keep,Option.some.injEq] at selected
       subst edge
       exact ih (key,child.1) (child_mem seen)
     · simp [keepEdge,keep] at selected
@@ -203,8 +203,8 @@ private theorem retainedKeys_in_order {A : Type} (key : A → Key) (update : A �
   | nil => exact .slnil
   | cons first tail ih =>
     by_cases keep : occupied (update first) = true
-    · simpa only [List.filterMap_cons,keepEdge,if_pos keep,List.map_cons] using List.Sublist.cons_cons (key first) ih
-    · simpa only [List.filterMap_cons,keepEdge,if_neg keep,List.map_cons] using List.Sublist.cons (key first) ih
+    · simpa only [List.filterMap_cons,keepEdge,ite_eq_left keep,List.map_cons] using List.Sublist.cons_cons (key first) ih
+    · simpa only [List.filterMap_cons,keepEdge,ite_eq_right keep,List.map_cons] using List.Sublist.cons (key first) ih
 
 theorem erase_keeps_surviving_edges_in_order (label : Nat) (before : List Edge) :
     ∃ after, eraseOccurrence label (.fork before) = .fork after ∧
@@ -249,7 +249,7 @@ theorem erase_occurrences_exact (discard asked : Nat) (trie : Trie) :
     · rintro ⟨edge,kept,read⟩
       obtain ⟨⟨key,child⟩,inside,restored⟩ := List.mem_filterMap.mp kept
       by_cases live : occupied (eraseOccurrence discard child.1) = true
-      · simp only [keepEdge,if_pos live,Option.some.injEq] at restored
+      · simp only [keepEdge,ite_eq_left live,Option.some.injEq] at restored
         subst edge
         have source := (erase_occurrences_exact discard asked child.1).mp read
         exact ⟨⟨(key,child.1),child_mem inside,source.1⟩,source.2⟩
@@ -282,11 +282,11 @@ private theorem installEdge_observes (key : Key) (change : Trie → Option Trie)
     simpa using minted
   | cons edge rest ih =>
     by_cases same : shares key edge.1 = true
-    · simp only [installEdge,if_pos same] at done
+    · simp only [installEdge,ite_eq_left same] at done
       obtain ⟨updated,known,rfl⟩ := Option.map_eq_some_iff.mp done
       rw [List.exists_mem_cons_iff,List.exists_mem_cons_iff,changes edge List.mem_cons_self same updated known]
       exact or_right_comm
-    · simp only [installEdge,if_neg same] at done
+    · simp only [installEdge,ite_eq_right same] at done
       obtain ⟨updated,known,rfl⟩ := Option.map_eq_some_iff.mp done
       have covered := ih (fun old inside => changes old (List.mem_cons_of_mem _ inside)) known
       rw [List.exists_mem_cons_iff,List.exists_mem_cons_iff,covered]

@@ -85,7 +85,7 @@ theorem extendedMap_is_reorder (first second : Board before) :
             origin.oldIndex first mapped := by
         apply Fin.ext
         have value := origin.extendedMap_value first second index
-        rw [dif_pos inside] at value
+        rw [dite_eq_left inside] at value
         simpa only [Board.entryIndex, oldIndex, mapped] using value
       have targetIndex : (origin.board second).entryIndex index = origin.oldIndex second old := rfl
       rw [sourceIndex, targetIndex, origin.old_occurrence, origin.old_occurrence]
@@ -101,7 +101,7 @@ theorem extendedMap_is_reorder (first second : Board before) :
             origin.newIndex first := by
         apply Fin.ext
         have value := origin.extendedMap_value first second index
-        rw [dif_neg inside] at value
+        rw [dite_eq_right inside] at value
         simpa only [Board.entryIndex, newIndex, Board.judgments, List.length_map] using value
       have targetIndex : (origin.board second).entryIndex index = origin.newIndex second :=
         Fin.ext last

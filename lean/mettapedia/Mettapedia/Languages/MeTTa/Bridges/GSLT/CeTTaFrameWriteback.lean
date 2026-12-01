@@ -265,7 +265,7 @@ theorem decode_encode {token : Token} (valid : Representable token) :
   have pair : (⟨packedHandle (encode token), packedGeneration (encode token)⟩ : Token) = token := by
     cases token
     simp_all [packedHandle_encode valid, packedGeneration_encode valid]
-  simp only [decode?, pair, encode_fits_uint32 valid, valid, and_self, if_true]
+  simp only [decode?, pair, encode_fits_uint32 valid, valid, and_self, ite_true]
 
 theorem encoding_unpack {word : Nat} (width : word < 2 ^ 32)
     (valid : Representable ⟨unpackHandle word, unpackGeneration word⟩) :
@@ -475,7 +475,7 @@ theorem decode?_none_of_upper_bits {word : BitVec 64} (wide : 2 ^ 32 ≤ word.to
     decode? word = none := by
   unfold decode?
   dsimp only
-  rw [if_neg (fun valid => (Nat.not_lt.mpr wide) valid.1)]
+  rw [ite_eq_right (fun valid => (Nat.not_lt.mpr wide) valid.1)]
 
 theorem decode?_none_of_zero_handle {word : BitVec 64} (zero : packedHandle word = 0) :
     decode? word = none := by
@@ -1787,7 +1787,7 @@ theorem readValue?_current (directory : DirectoryReadback) (memory : TargetMemor
   unfold readValue? Inventory.lookup
   rw [observed]
   change (if identifier ∈ inventory.sources then _ else _) = _
-  rw [if_pos known, directory.readVariableSlot_current memory _ frame member index qualified]
+  rw [ite_eq_left known, directory.readVariableSlot_current memory _ frame member index qualified]
   rfl
 
 theorem readValue?_unknown (directory : DirectoryReadback) (memory : TargetMemory)
@@ -1798,7 +1798,7 @@ theorem readValue?_unknown (directory : DirectoryReadback) (memory : TargetMemor
   unfold readValue? Inventory.lookup
   rw [observed]
   change (if identifier ∈ inventory.sources then _ else _) = _
-  rw [if_neg unknown]
+  rw [ite_eq_right unknown]
 
 /-- Qualification is derived from the native Atom fields and the selected
 authority word. No agreement of a lookup function is assumed. -/
@@ -3120,7 +3120,7 @@ theorem capturedVariable_final_release (directory : DirectoryReadback)
   change (directory.variableCoordinate? frame.slots[index.val].varId).bind _ = _
   rw [directory.variableCoordinate_slot frame member index]
   simpa [Shared.ImageOf.readSlotOwned?, Shared.Token.ref] using
-    (if_neg dead : (if Shared.Live after frame.view.token then
+    (ite_eq_right dead : (if Shared.Live after frame.view.token then
       captured.readSlot? (frame.view.token.ref index.val) else none) = none)
 
 /-- A stale authority cannot license a saved current-coordinate read, whatever
@@ -3141,7 +3141,7 @@ theorem capturedVariable_stale_authority (directory : DirectoryReadback)
   change (directory.variableCoordinate? frame.slots[index.val].varId).bind _ = _
   rw [directory.variableCoordinate_slot frame member index]
   simpa [Shared.ImageOf.readSlotOwned?, Shared.Token.ref] using
-    (if_neg dead : (if Shared.Live after frame.view.token then
+    (ite_eq_right dead : (if Shared.Live after frame.view.token then
       captured.readSlot? (frame.view.token.ref index.val) else none) = none)
 
 /-- Reusing the established snapshot rollback restores all caller bindings
@@ -4021,9 +4021,9 @@ private theorem declared_tail_execution (current : ObjectBindings.Context)
   congr 1
   funext length
   by_cases outside : UInt64.ofNat length.toNat ≤ source - first
-  · simp only [if_pos outside, Prog.pure_eq, Prog.ret_bind,
+  · simp only [ite_eq_left outside, Prog.pure_eq, Prog.ret_bind,
       ObjectBindings.returned_local_restores_previous_binding]
-  · simp only [if_neg outside, Prog.bind_assoc, Prog.pure_eq, Prog.ret_bind,
+  · simp only [ite_eq_right outside, Prog.bind_assoc, Prog.pure_eq, Prog.ret_bind,
       ObjectBindings.returned_local_restores_previous_binding]
 
 /-- Execution follows the parsed branch, including the second physical schema
@@ -4067,7 +4067,7 @@ theorem contiguous_index_of_member (first length source index : Nat)
     contiguousIndex? first length source = some index := by
   subst source
   have inside : first ≤ first + index ∧ first + index < first + length := by omega
-  simp only [contiguousIndex?, if_pos inside]
+  simp only [contiguousIndex?, ite_eq_left inside]
   congr 1
   omega
 
@@ -4084,14 +4084,14 @@ theorem contiguous_index_rejects_below (first length source : Nat) (below : sour
     contiguousIndex? first length source = none := by
   simp only [contiguousIndex?]
   have outside : ¬(first ≤ source ∧ source < first + length) := by omega
-  rw [if_neg outside]
+  rw [ite_eq_right outside]
 
 theorem contiguous_index_rejects_upper (first length source : Nat)
     (above : first + length ≤ source) :
     contiguousIndex? first length source = none := by
   simp only [contiguousIndex?]
   have outside : ¬(first ≤ source ∧ source < first + length) := by omega
-  rw [if_neg outside]
+  rw [ite_eq_right outside]
 
 /-- The retained inventory names every source identifier, rather than
 postulating what the C selector returns. -/
@@ -4777,7 +4777,7 @@ theorem iteration_narrows (frame schema : Ptr) (length : UInt32) (sources : List
     owned ?_
   rintro actual reached ⟨rfl, retained⟩
   by_cases below : sources[(midpoint window.1 window.2).toNat] < key
-  · rw [if_pos below, wp_pure]
+  · rw [ite_eq_left below, wp_pure]
     refine ⟨(midpoint window.1 window.2 + 1, window.2), rfl, ?_,
       (both_windows_decrease window.1 window.2 running).2⟩
     refine ⟨?_, retained⟩
@@ -4786,7 +4786,7 @@ theorem iteration_narrows (frame schema : Ptr) (length : UInt32) (sources : List
     apply window_move_low sorted windowInvariant middleInside
     rw [valueAt_of_inRange sources _ middleRange]
     exact below
-  · rw [if_neg below, wp_pure]
+  · rw [ite_eq_right below, wp_pure]
     refine ⟨(window.1, midpoint window.1 window.2), rfl, ?_,
       (both_windows_decrease window.1 window.2 running).1⟩
     refine ⟨window_move_high sorted windowInvariant middleInside ?_, retained⟩
@@ -4886,7 +4886,7 @@ theorem finish_owned (frame schema output : Ptr) (length position : UInt32)
   intro same
   subst actual
   by_cases outside : length ≤ position
-  · rw [if_pos outside]
+  · rw [ite_eq_left outside]
     intro heap owned
     change (pure false : CProg CVal Bool).wp act _ heap
     rw [wp_pure]
@@ -4895,7 +4895,7 @@ theorem finish_owned (frame schema output : Ptr) (length position : UInt32)
     simp only [Bool.false_eq_true, false_iff, not_and]
     intro smaller
     omega
-  · rw [if_neg outside]
+  · rw [ite_eq_right outside]
     have inside : position.toNat < sources.length := by
       change ¬length.toNat ≤ position.toNat at outside
       omega
@@ -4905,7 +4905,7 @@ theorem finish_owned (frame schema output : Ptr) (length position : UInt32)
     intro sameValue
     subst actual
     by_cases different : sources[position.toNat] ≠ key
-    · rw [if_pos different]
+    · rw [ite_eq_left different]
       intro heap owned
       change (pure false : CProg CVal Bool).wp act _ heap
       rw [wp_pure]
@@ -4914,7 +4914,7 @@ theorem finish_owned (frame schema output : Ptr) (length position : UInt32)
       intro smaller equal
       rw [valueAt_of_inRange sources _ inside] at equal
       exact different (UInt64.toNat_inj.mp equal)
-    · rw [if_neg different]
+    · rw [ite_eq_right different]
       have same : sources[position.toNat] = key := not_not.mp different
       refine triple_bind _ (output_store_owned frame schema output length sources old
         (.u32 position) rest) ?_
@@ -5426,7 +5426,7 @@ theorem actual_final_statements (outer : Context) (window : SortedPhysical.Windo
     simp only [Prog.bind_eq, Prog.pure_eq] at selected
     rw [selected]
     by_cases different : actual ≠ key
-    · rw [if_pos (decide_eq_true different), if_pos different]
+    · rw [ite_eq_left (decide_eq_true different), ite_eq_left different]
       rfl
     · simp only [different, decide_false, Bool.false_eq_true, ↓reduceIte,
         Prog.bind_assoc, Prog.ret_bind]
@@ -7609,7 +7609,7 @@ theorem findRef_stale_epoch {capacity : Nat} (directory : DirectoryReadback)
   unfold findRef
   split
   · rfl
-  · rw [probe, Option.bind_some, if_neg differentEpoch]
+  · rw [probe, Option.bind_some, ite_eq_right differentEpoch]
 
 /-- Once the entire requested epoch passes, the actual returned row reads
 that requested coordinate in the shared retained image. Row position never
@@ -7825,7 +7825,7 @@ theorem search_returns_probe (directory : Ptr) (key : Nat) (mask : UInt32)
             (by simp only [List.length_cons] at enough; omega)
             (fun reached owns => (inventory reached owns).2) heap held
           simpa only [Prog.wp, search, Prog.pure_eq, InternProbe.probe,
-            if_neg (Ne.symm same)] using next
+            ite_eq_right (Ne.symm same)] using next
 
 /-- A half-full native directory always supplies a stopping cell in one
 physical turn. The loop's result is the independent inventory probe, with
@@ -8171,7 +8171,7 @@ theorem homeProgram_at_shift (handle shift : UInt32)
   change resolved ((if shift.toNat < 32 then
     some (ScalarRead.Value.unsigned ((handle * 0x9E3779B1) >>> shift))
       else none).bind cell?) = _
-  rw [if_pos valid]
+  rw [ite_eq_left valid]
   rfl
 
 theorem unpackHandle_fits_uint32 (word : Nat) : unpackHandle word < 2 ^ 32 := by
@@ -9337,7 +9337,7 @@ theorem outside_prefix_handle (identity : UInt32)
   have bound := mask_bound identity 28
   norm_num only [Nat.reducePow, Nat.reduceSub] at bound
   have added : 152043520 + (identity.toNat &&& 268435455) < 2 ^ 32 := by omega
-  simp only [words, if_neg first, if_neg second, if_neg third, if_neg fourth,
+  simp only [words, ite_eq_right first, ite_eq_right second, ite_eq_right third, ite_eq_right fourth,
     UInt32.toNat_add, UInt32.toNat_and, UInt32.reduceToNat,
     handleLimit, Nat.reducePow, Nat.reduceAdd, Nat.reduceMul]
   omega
@@ -9418,13 +9418,13 @@ theorem read_unsigned (identity : UInt32) (output : Ptr) (value : Nat)
     (bounded : value < 2 ^ 32) :
     read identity output (IdentitySource.uint value) = pure (.u32 (UInt32.ofNat value)) := by
   simp only [read, IdentitySource.uint, expression, expressionWith, expressionWithNames,
-    if_pos bounded, resolved]
+    ite_eq_left bounded, resolved]
 
 theorem read_decimal (identity : UInt32) (output : Ptr) (value : Nat)
     (bounded : value < 2 ^ 31) :
     read identity output (.decimal value) = pure (.i32 (Int32.ofNat value)) := by
   simp only [read, expression, expressionWith, expressionWithNames, ScalarRead.signedDecimal?,
-    if_pos bounded, Option.bind_some, cell?, resolved]
+    ite_eq_left bounded, Option.bind_some, cell?, resolved]
 
 theorem read_binary (identity : UInt32) (output : Ptr) (operator : BinaryOperator)
     (left right : CExpr) (notAnd : operator ≠ .and) (notOr : operator ≠ .or) :
@@ -9490,7 +9490,7 @@ private theorem macro_lookup (identity : UInt32) (output : Ptr) (name : Name)
     (value : UInt32) (known : IdentitySource.expectedMacroEnvironment name = some (.unsigned value)) :
     read identity output (.identifier name) = pure (.u32 value) := by
   apply read_named
-  simp only [environment, if_neg different, if_neg notOutput,
+  simp only [environment, ite_eq_right different, ite_eq_right notOutput,
     IdentitySource.macro_environment_computes, Option.bind_some, known]
 
 theorem read_handle_mask (identity : UInt32) (output : Ptr) :
@@ -9774,45 +9774,45 @@ theorem actual_parts_body (identity : UInt32) (output : Ptr) (fuel : Nat) :
   simp only [show UInt32.ofNat 31 = (31 : UInt32) from rfl,
     show UInt32.ofNat 0 = (0 : UInt32) from rfl]
   by_cases first : identity >>> 31 = 0
-  · rw [if_pos first, actual_class_zero _ _ (fuel + 4)]
+  · rw [ite_eq_left first, actual_class_zero _ _ (fuel + 4)]
     simp only [Prog.bind_eq, Prog.bind_assoc, Prog.pure_eq, Prog.ret_bind, ReadBlock.resume]
     rw [final]
     simp only [partsProgram, IdentityParts.words, first, true_or, ↓reduceIte,
       Prog.bind_eq, Prog.bind_assoc, Prog.pure_eq]
-  · rw [if_neg first]
+  · rw [ite_eq_right first]
     rw [branch_with_read_guard _ _ (fuel + 6) 30 2 (by decide) (by decide)]
     simp only [show UInt32.ofNat 30 = (30 : UInt32) from rfl,
       show UInt32.ofNat 2 = (2 : UInt32) from rfl]
     by_cases second : identity >>> 30 = 2
-    · rw [if_pos second, actual_class_one _ _ (fuel + 3)]
+    · rw [ite_eq_left second, actual_class_one _ _ (fuel + 3)]
       simp only [Prog.bind_eq, Prog.bind_assoc, Prog.pure_eq, Prog.ret_bind, ReadBlock.resume,
         empty_execute]
       rw [final]
       simp only [partsProgram, IdentityParts.words, first, second, false_or, true_or, ↓reduceIte,
         Prog.bind_eq, Prog.bind_assoc, Prog.pure_eq]
-    · rw [if_neg second]
+    · rw [ite_eq_right second]
       rw [branch_with_read_guard _ _ (fuel + 5) 29 6 (by decide) (by decide)]
       simp only [show UInt32.ofNat 29 = (29 : UInt32) from rfl,
         show UInt32.ofNat 6 = (6 : UInt32) from rfl]
       by_cases third : identity >>> 29 = 6
-      · rw [if_pos third, actual_class_two _ _ (fuel + 2)]
+      · rw [ite_eq_left third, actual_class_two _ _ (fuel + 2)]
         simp only [Prog.bind_eq, Prog.bind_assoc, Prog.pure_eq, Prog.ret_bind, ReadBlock.resume,
           empty_execute]
         rw [final]
         simp only [partsProgram, IdentityParts.words, first, second, third, false_or, true_or, ↓reduceIte,
           Prog.bind_eq, Prog.bind_assoc, Prog.pure_eq]
-      · rw [if_neg third]
+      · rw [ite_eq_right third]
         rw [branch_with_read_guard _ _ (fuel + 4) 28 14 (by decide) (by decide)]
         simp only [show UInt32.ofNat 28 = (28 : UInt32) from rfl,
           show UInt32.ofNat 14 = (14 : UInt32) from rfl]
         by_cases fourth : identity >>> 28 = 14
-        · rw [if_pos fourth, actual_class_three _ _ (fuel + 1)]
+        · rw [ite_eq_left fourth, actual_class_three _ _ (fuel + 1)]
           simp only [Prog.bind_eq, Prog.bind_assoc, Prog.pure_eq, Prog.ret_bind, ReadBlock.resume,
             empty_execute]
           rw [final]
           simp only [partsProgram, IdentityParts.words, first, second, third, fourth, false_or, ↓reduceIte,
             Prog.bind_eq, Prog.bind_assoc, Prog.pure_eq]
-        · rw [if_neg fourth, actual_outside _ _ fuel]
+        · rw [ite_eq_right fourth, actual_outside _ _ fuel]
           simp only [Prog.bind_eq, Prog.bind_assoc, Prog.pure_eq, Prog.ret_bind, ReadBlock.resume]
           simp only [partsProgram, IdentityParts.words, first, second, third, fourth, or_false, ↓reduceIte]
           rfl
@@ -9888,25 +9888,25 @@ theorem validity_reads_stored_words (output : Ptr) (handle generation maximum : 
   intro same
   subst actual
   by_cases first : handle = 0
-  · rw [if_neg (by simpa only [bne_iff_ne] using (not_not.mpr first))]
+  · rw [ite_eq_right (by simpa only [bne_iff_ne] using (not_not.mpr first))]
     exact triple_pre _ (fun heap held => ⟨by simp [wordsValid, first], held⟩)
       (triple_ret _ false _)
-  · rw [if_pos (bne_iff_ne.mpr first)]
+  · rw [ite_eq_left (bne_iff_ne.mpr first)]
     refine triple_bind _ (load_handle (L := L) output handle generation maximum) fun actual => ?_
     apply triple_pure
     intro same
     subst actual
     by_cases second : handle < 152043520
-    · rw [if_pos second]
+    · rw [ite_eq_left second]
       refine triple_bind _ (load_generation (L := L) output handle generation maximum) fun actual => ?_
       apply triple_pure
       intro same
       subst actual
       by_cases third : generation = 0
-      · rw [if_neg (by simpa only [bne_iff_ne] using (not_not.mpr third))]
+      · rw [ite_eq_right (by simpa only [bne_iff_ne] using (not_not.mpr third))]
         exact triple_pre _ (fun heap held => ⟨by simp [wordsValid, third], held⟩)
           (triple_ret _ false _)
-      · rw [if_pos (bne_iff_ne.mpr third)]
+      · rw [ite_eq_left (bne_iff_ne.mpr third)]
         refine triple_bind _ (load_generation (L := L) output handle generation maximum) fun actual => ?_
         apply triple_pure
         intro same
@@ -9917,7 +9917,7 @@ theorem validity_reads_stored_words (output : Ptr) (handle generation maximum : 
         subst actual
         exact triple_pre _ (fun heap held => ⟨by simp [wordsValid, first, second, third], held⟩)
           (triple_ret _ (decide (generation ≤ maximum)) _)
-    · rw [if_neg second]
+    · rw [ite_eq_right second]
       exact triple_pre _ (fun heap held => ⟨by simp [wordsValid, second], held⟩)
         (triple_ret _ false _)
 
@@ -10170,7 +10170,7 @@ theorem read_return_field (allowance : Nat) (context : Context) (address : Ptr)
   rw [local_object_field_keeps_place_and_inventory (profile allowance) IdentityRead.layout context
     (fun type => if type = IdentitySource.partsType then IdentityRead.layout else fun _ => none)
     "parts".toList name.toList IdentitySource.partsType address rfl partsBound]
-  simp only [if_true, ReadExpressions.field, field, pointer,
+  simp only [ite_true, ReadExpressions.field, field, pointer,
     Prog.bind_eq, Prog.pure_eq, Prog.ret_bind]
 
 /-- The body keeps the actual automatic region and its complete local context.
@@ -10437,7 +10437,7 @@ theorem published_entry_wp (heap : Heap L) (table : Ptr) (identifier : UInt32)
     Bool.false_eq_true, ↓reduceIte]
   rw [wp_bind']
   apply SymbolForward.load_word_wp heap (table + 5) row.count row.countCell
-  rw [if_neg (UInt32.not_le.mpr row.within)]
+  rw [ite_eq_right (UInt32.not_le.mpr row.within)]
   exact entry_ref_wp heap table identifier row post after
 
 theorem stored_spelling_wp (heap : Heap L) (table : Ptr) (identifier : UInt32)
@@ -11764,7 +11764,7 @@ theorem actual_record_parameter_entry_field (region : AutomaticRegion Context) (
     (bodyProgram region) = _
   have extent : profile.recordExtent refType = some 1 := by
     simp only [Profile.recordExtent, profile, List.mem_cons, List.not_mem_nil, or_false,
-      if_true]
+      ite_true]
   rw [parameter_record_keeps_complete_copy profile region context refType refName
     [value] 1 extent rfl]
   congr 1
@@ -12280,7 +12280,7 @@ theorem guard_keeps_actual_nested_call (following : Calls) (layout : Layout)
   apply congrArg (fun continuation : Bool → CProg CVal CVal => CProg.ptrEq index none >>= continuation)
   funext isNull
   cases isNull
-  · simp only [Bool.false_eq_true, if_false]
+  · simp only [Bool.false_eq_true, ite_false]
     rw [validity_call_keeps_operations following layout context sourceAddress refBound enter leave]
     simp only [Prog.bind_eq, Prog.bind_assoc, Prog.pure_eq, Prog.ret_bind, Bool.not_not]
   · rfl
@@ -12591,7 +12591,7 @@ theorem search_returns_probe (allowance : Nat)
             (by simp only [List.length_cons] at enough; omega)
             (fun target owns => (inventory target owns).2) reached retained
           simpa only [Prog.wp, search, Prog.pure_eq, InternProbe.probe,
-            if_neg (Ne.symm same)] using next
+            ite_eq_right (Ne.symm same)] using next
 
 /-- Half load supplies a stopping cell independently of the lookup result.
 No repeated helper call is erased from the returned operation tree. -/
@@ -13012,7 +13012,7 @@ theorem scalar_call_one (region : AutomaticRegion Context) (following : Calls)
       (read region following context argument >>= fun value => following name [value]) := by
   unfold read ObjectBindings.read
   rw [absent_argument_call_preserves_scalar_path _ _ _ _ _ _ (by
-    simp only [ObjectBindings.objects, profile, different, if_false])]
+    simp only [ObjectBindings.objects, profile, different, ite_false])]
   rw [arguments_scalar_cons, argumentsWithNames.eq_def]
   simp only [Prog.bind_eq, Prog.pure_eq, Prog.ret_bind, Prog.bind_assoc]
   rfl
@@ -13024,7 +13024,7 @@ theorem scalar_call_two (region : AutomaticRegion Context) (following : Calls)
         read region following context right >>= fun second => following name [first, second]) := by
   unfold read ObjectBindings.read
   rw [absent_argument_call_preserves_scalar_path _ _ _ _ _ _ (by
-    simp only [ObjectBindings.objects, profile, different, if_false])]
+    simp only [ObjectBindings.objects, profile, different, ite_false])]
   rw [arguments_scalar_cons, arguments_scalar_cons, argumentsWithNames.eq_def]
   simp only [Prog.bind_eq, Prog.pure_eq, Prog.ret_bind, Prog.bind_assoc]
   rfl
@@ -13101,7 +13101,7 @@ theorem final_expression_keeps_epoch_reads (region : AutomaticRegion Context) (f
   cases isNull with
   | true => rfl
   | false =>
-    simp only [Bool.not_false, if_true]
+    simp only [Bool.not_false, ite_true]
     have equalityRead : read region following context
         (.binary .eq (Source.field "entry" "epoch") Source.identity) =
         (read region following context (Source.field "entry" "epoch") >>= fun left =>
@@ -13110,7 +13110,7 @@ theorem final_expression_keeps_epoch_reads (region : AutomaticRegion Context) (f
     rw [equalityRead, epochRead, read_identity _ _ _ _ refBound]
     cases entry with
     | none =>
-      simp only [epochReadProgram, Bool.false_eq_true, if_false,
+      simp only [epochReadProgram, Bool.false_eq_true, ite_false,
         ← Prog.bind_eq, ReadExpressions.undefined_bind]
     | some address =>
       simp only [epochReadProgram, Prog.bind_eq, Prog.bind_assoc, Prog.pure_eq, Prog.ret_bind,
@@ -13257,7 +13257,7 @@ theorem actual_body_keeps_operations (following : Calls) (context : Context)
     simp only [↓reduceIte, truth, Prog.pure_eq, Prog.ret_bind, null_return,
       ReadBlock.resume]
   | false =>
-    simp only [Bool.false_eq_true, if_false]
+    simp only [Bool.false_eq_true, ite_false]
     apply congrArg (fun next : CVal → CProg CVal (Result Context) => CProg.load sourceAddress >>= next)
     funext captured
     simp only [Op.Ret, Prog.ret_bind, Prog.bind_assoc]
@@ -13274,7 +13274,7 @@ theorem actual_body_keeps_operations (following : Calls) (context : Context)
       simp only [↓reduceIte, truth, Prog.pure_eq, Prog.ret_bind, null_return,
         ReadBlock.resume]
     | false =>
-      simp only [Bool.false_eq_true, if_false, truth, Prog.ret_bind,
+      simp only [Bool.false_eq_true, ite_false, truth, Prog.ret_bind,
         executeScopedWith, Prog.pure_eq, ReadBlock.resume]
       exact tail_keeps_actual_calls (AutomaticRegion.bracket enter leave) following context
         index sourceAddress indexBound refBound fuel
@@ -13479,7 +13479,7 @@ theorem actual_calls_lookup (helperAllowance lookupAllowance : Nat)
           RefArgument.returnedScalar (result.mapContext (fun _ => callee))) := by
   rw [actualCalls]
   simp only [show "bindings_frame_table_lookup".toList ≠ "cetta_frame_handle".toList by decide,
-    if_false, if_true]
+    ite_false, ite_true]
   rw [Effectful.LookupCall.invoke_keeps_source_operations]
   simp only [Prog.bind_eq, Prog.bind_assoc, Prog.pure_eq, Prog.ret_bind]
 
@@ -13660,7 +13660,7 @@ theorem after_guard_returns_directory (helperAllowance lookupAllowance : Nat)
   rintro value after ⟨saved, same⟩
   refine ⟨saved, same.trans ?_⟩
   congr 1
-  rw [Effectful.findRef_physical_result, if_neg nonzero]
+  rw [Effectful.findRef_physical_result, ite_eq_right nonzero]
   simp only [← keyValue, UInt32.ofNat_toNat]
 
 /-- The complete body observer is earned from actual validation, decoding,
@@ -13731,7 +13731,7 @@ theorem body_operations_returns_directory (helperAllowance lookupAllowance : Nat
       exact triple_pre _ (fun _ owned => ⟨owned, rfl⟩)
         (triple_ret act (CVal.ptr none) (fun value heap => pre heap ∧ value = CVal.ptr none))
     · simp only [show (identity == 0) = false from beq_eq_false_iff_ne.mpr isZero,
-        Bool.false_eq_true, if_false]
+        Bool.false_eq_true, ite_false]
       exact after_guard_returns_directory helperAllowance lookupAllowance enter leave callee
         lookupRegion directory directoryAddress sourceAddress identity key mask shift keyValue
         isZero validShift maskShape rows address loaded enough pre remainder entry exit
@@ -14879,7 +14879,7 @@ theorem next_wp (heap : Heap L) (table : Ptr) (context : Context) (capacity : UI
   unfold next
   rw [wp_bind']
   apply loadWord_wp stored
-  simpa only [if_neg nonzero, wp_pure] using after
+  simpa only [ite_eq_right nonzero, wp_pure] using after
 
 /-- The source body admits an ID exactly after the current slot's actual
 hash and byte key pass. The returned ID is loaded again from that same slot. -/
@@ -14918,16 +14918,16 @@ theorem iteration_wp (compare : EntryMatch.Compare)
     · simp only [same, decide_true, ↓reduceIte]
       rw [wp_bind']
       apply loadWord_wp identifierCell
-      simpa only [if_pos same, wp_pure] using after
+      simpa only [ite_eq_left same, wp_pure] using after
     · simp only [Prod.eta, same, decide_false, Bool.false_eq_true, ↓reduceIte]
       apply next_wp heap table context capacity capCell nonzero
-      simpa only [if_neg same] using after
+      simpa only [ite_eq_right same] using after
   · simp only [beq_eq_false_iff_ne.mpr sameHash, Bool.false_eq_true, ↓reduceIte]
     apply next_wp heap table context capacity capCell nonzero
     have different : key ≠ (hash, query) := by
       intro equal
       exact sameHash (congrArg Prod.fst equal)
-    simpa only [if_neg different] using after
+    simpa only [ite_eq_right different] using after
 
 
 /-- The finite inventory is stated independently at physical table indices;
@@ -15016,9 +15016,9 @@ theorem search_returns_probe (compare : EntryMatch.Compare)
           key identifier queryCount (queryLive heap held) (querySpan heap held)
           (capCell heap held) nonzero readCell
         by_cases same : key = (hash, query)
-        · simp only [if_pos same, wp_pure]
+        · simp only [ite_eq_left same, wp_pure]
           exact ⟨held, context.1, by simp [InternProbe.probe, same]⟩
-        · simp only [if_neg same]
+        · simp only [ite_eq_right same]
           have tailStops : (InternProbe.probe (hash, query) tail).1 ≠ none ∨
               (InternProbe.probe (hash, query) tail).2 ≠ none := by
             simpa [InternProbe.probe, Ne.symm same] using stops
@@ -15027,7 +15027,7 @@ theorem search_returns_probe (compare : EntryMatch.Compare)
             (fun reached owns => (inventory reached owns).2)
             heap held
           simpa only [search, Prog.wp, InternProbe.probe,
-            if_neg (Ne.symm same)] using remainder
+            ite_eq_right (Ne.symm same)] using remainder
 
 /-- Any physical inventory with a vacant slot supplies a stopping point in
 one finite turn. This includes the native 7/10 load frontier; neither a
@@ -15446,7 +15446,7 @@ theorem read_advance (compare : EntryMatch.Compare) (mutex : MutexCall) (context
   · simp only [zero, ↓reduceIte]
     change resolved ((if capacity = 0 then none else
       some (ScalarRead.Value.unsigned ((slot + 1) % capacity))).bind cell?) = _
-    rw [if_neg zero]
+    rw [ite_eq_right zero]
     rfl
 
 end Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.NumberedSymbol.Lookup.SourceRead
@@ -15545,9 +15545,9 @@ theorem slot_assignment (compare : EntryMatch.Compare) (mutex : MutexCall) (cont
   congr 1
   funext capacity
   by_cases zero : capacity = 0
-  · simp only [if_pos zero]
+  · simp only [ite_eq_left zero]
     exact undefined_bind _
-  · simp only [if_neg zero, Prog.pure_eq, Prog.ret_bind]
+  · simp only [ite_eq_right zero, Prog.pure_eq, Prog.ret_bind]
     unfold Source.id
     rw [ObjectBindings.local_scalar_write_refines_existing_inventory _ _ _ _ uint32
       (some (.u32 slot)) (.u32 (advance capacity slot)) slotLocal]
@@ -15644,11 +15644,11 @@ theorem actual_iteration (compare : EntryMatch.Compare) (mutex : MutexCall)
     congr 1
     funext capacity
     by_cases zero : capacity = 0
-    · simp only [if_pos zero]
+    · simp only [ite_eq_left zero]
       trans CProg.undefined
       · exact undefined_bind _
       · exact (undefined_bind _).symm
-    · simp only [if_neg zero, Prog.pure_eq, Prog.ret_bind]
+    · simp only [ite_eq_right zero, Prog.pure_eq, Prog.ret_bind]
       change (pure (ObjectBindings.restore "entry".toList (loopContext outer state "entry".toList)
         (.finished (.next (Function.update (entryContext outer state entry) "slot".toList
           (scalar uint32 (.u32 (advance capacity state.1))))))) :
@@ -15708,7 +15708,7 @@ theorem actual_home_expression (compare : EntryMatch.Compare) (mutex : MutexCall
     trans CProg.undefined
     · exact undefined_bind _
     · exact (undefined_bind _).symm
-  · rw [if_neg zero]
+  · rw [ite_eq_right zero]
     have actual := (ScalarRead.SymbolLookupArithmetic.hash_capacity_remainder_implements_c11
       (Ptr := Ptr) hash capacity zero (signalingPolicy 0)).1
     change (resolved ((ScalarRead.numericBinary .mod (.unsigned64 hash)
@@ -16231,7 +16231,7 @@ theorem lookup_returns_inventory (compare : EntryMatch.Compare) (mutex : MutexCa
   unfold homeProgram
   rw [wp_bind', wp_bind']
   apply loadWord_wp (capCell reached held)
-  simp only [if_neg nonzero, wp_pure]
+  simp only [ite_eq_right nonzero, wp_pure]
   rw [wp_bind']
   have searched := Physical.search_returns_inventory compare library table bytes length hash query
     capacity nonzero queryCount entries loaded allowance enough locked reads capCell queryLive querySpan

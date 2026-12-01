@@ -1,5 +1,5 @@
 import Mettapedia.Languages.ProcessCalculi.RhoCalculus.FreshAllocation
-import Mathlib.Probability.Distributions.Uniform
+import Mathlib.Probability.ProbabilityMassFunction.Constructions
 
 /-! # Finite-pool allocation for the authored restriction rule
 
@@ -90,13 +90,50 @@ theorem authored_allocation {pool : List String} {world : Pattern} {reserved : F
     reduct _ _ _⟩
 
 noncomputable def law (pool : List String) (reserved : Finset String)
-    (existsFresh : (available pool reserved).Nonempty) : PMF String :=
-  PMF.uniformOfFinset (available pool reserved) existsFresh
+    (existsFresh : (available pool reserved).Nonempty) : PMF String := by
+  let choices := available pool reserved
+  refine PMF.ofFinset (fun a => if a ∈ choices then (choices.card : ENNReal)⁻¹ else 0)
+    choices ?_ ?_
+  · simp only [Finset.sum_ite_mem, Finset.inter_self, Finset.sum_const, nsmul_eq_mul]
+    have nonzero : (choices.card : ENNReal) ≠ 0 := by
+      simpa only [Ne, Nat.cast_eq_zero, Finset.card_eq_zero] using
+        Finset.nonempty_iff_ne_empty.mp existsFresh
+    exact ENNReal.mul_inv_cancel nonzero (ENNReal.natCast_ne_top choices.card)
+  · intro a ineligible
+    simp [ineligible]
+
+theorem law_apply {pool : List String} {reserved : Finset String}
+    (live : (available pool reserved).Nonempty) (a : String) :
+    law pool reserved live a =
+      if a ∈ available pool reserved then ((available pool reserved).card : ENNReal)⁻¹ else 0 := rfl
+
+theorem law_apply_of_mem {pool : List String} {reserved : Finset String} {a : String}
+    (live : (available pool reserved).Nonempty) (eligible : a ∈ available pool reserved) :
+    law pool reserved live a = ((available pool reserved).card : ENNReal)⁻¹ := by
+  rw [law_apply, ite_eq_left eligible]
 
 theorem supported_iff {pool : List String} {reserved : Finset String}
     (live : (available pool reserved).Nonempty) (a : String) :
-    a ∈ (law pool reserved live).support ↔ a ∈ available pool reserved :=
-  PMF.mem_support_uniformOfFinset_iff live a
+    a ∈ (law pool reserved live).support ↔ a ∈ available pool reserved := by
+  rw [PMF.mem_support_iff, law_apply]
+  by_cases eligible : a ∈ available pool reserved <;> simp [eligible]
+
+open scoped Classical in
+theorem law_event {pool : List String} {reserved : Finset String}
+    (live : (available pool reserved).Nonempty) (event : Set String) :
+    (law pool reserved live).toOuterMeasure event =
+      ((available pool reserved).filter (· ∈ event)).card /
+        ((available pool reserved).card : ENNReal) := by
+  rw [PMF.toOuterMeasure_apply]
+  simp_rw [Set.indicator_apply, law_apply, ← ite_and]
+  let eligible := available pool reserved
+  let hits := eligible.filter (· ∈ event)
+  calc
+    _ = ∑ a ∈ hits, if a ∈ event ∧ a ∈ eligible then (eligible.card : ENNReal)⁻¹ else 0 :=
+      tsum_eq_sum fun _ absent => ite_eq_right fun h => absent (Finset.mem_filter.mpr h.symm)
+    _ = ∑ _ ∈ hits, (eligible.card : ENNReal)⁻¹ :=
+      Finset.sum_congr rfl fun _ present => ite_eq_left (Finset.mem_filter.mp present).symm
+    _ = _ := by simp only [hits, eligible, Finset.sum_const, nsmul_eq_mul, div_eq_mul_inv]
 
 /-- The fresh-world update samples without replacement. Overlapping
 public pools in different worlds correspond to different conditionings. -/
@@ -105,7 +142,7 @@ theorem second_law {pool : List String} {reserved : Finset String} {a b : String
     (b ∈ (law pool (insert a reserved) second).support ↔ b ∈ available pool reserved ∧ b ≠ a) ∧
       (∀ fresh ∈ available pool (insert a reserved),
         law pool (insert a reserved) second fresh = ((available pool (insert a reserved)).card : ENNReal)⁻¹) := by
-  refine ⟨?_, fun _ h => PMF.uniformOfFinset_apply_of_mem second h⟩
+  refine ⟨?_, fun _ eligible => law_apply_of_mem second eligible⟩
   rw [supported_iff]
   simp [available]
   tauto

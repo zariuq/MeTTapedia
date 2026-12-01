@@ -150,7 +150,7 @@ theorem scheduled_eq_worlds :
         causal x (List.mem_cons_of_mem _ mx) y (List.mem_cons_of_mem _ my)
       unfold scheduled worlds
       by_cases enabled : Enabled label store b
-      · rw [if_pos enabled, List.filter_cons_of_pos (by simpa using enabled)]
+      · rw [ite_eq_left enabled, List.filter_cons_of_pos (by simpa using enabled)]
         congr 1
         rw [scheduled_eq_worlds monotoneRest apartRest causalRest, fire_of_monotone
           (monotone b List.mem_cons_self)]
@@ -160,7 +160,7 @@ theorem scheduled_eq_worlds :
           ((List.pairwise_cons.mp apart).1 x member)
           (causal b List.mem_cons_self x (List.mem_cons_of_mem _ member))
         simp only [same]
-      · rw [if_neg enabled, List.filter_cons_of_neg (by simpa using enabled)]
+      · rw [ite_eq_right enabled, List.filter_cons_of_neg (by simpa using enabled)]
         exact scheduled_eq_worlds monotoneRest apartRest causalRest
 
 /-- **The two bags agree** where search and scheduling coincide. -/

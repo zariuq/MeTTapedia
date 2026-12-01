@@ -66,7 +66,7 @@ theorem arrow_support (external : ExternalView) (normalize : Atom → Atom) (sub
     rw [atomListVariables_eq_flatMap]
     exact List.mem_flatMap.mpr ⟨child, List.mem_of_mem_dropLast present, occurs⟩
   · intro name member
-    simp only [getFunctionRetType, if_pos enough] at result
+    simp only [getFunctionRetType, ite_eq_left enough] at result
     change name ∈ [] ++ atomListVariables rest
     apply List.mem_append_right
     rw [atomListVariables_eq_flatMap]

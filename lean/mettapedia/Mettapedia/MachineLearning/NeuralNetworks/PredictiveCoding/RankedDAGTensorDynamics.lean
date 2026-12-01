@@ -692,7 +692,7 @@ theorem rankedTensorChain4_sync_two_upstream_credit_nonzero :
           (1 / 2) 2 rankedTensorChain4TaskState)
         0 1 0 = -(1 / 4) := by
   rw [rankedTensorChain4_sync_two_state_exact]
-  rw [rankedDAGStateDetachedCredit, if_pos]
+  rw [rankedDAGStateDetachedCredit, ite_eq_left]
   · rw [rankedTensorChain4_error_one]
     norm_num [rankedTensorChain4, rankedTensorChain4SyncTwoState]
   · exact ⟨rfl, rfl⟩
@@ -762,7 +762,7 @@ theorem rankedTensorChain4_reverseSweep_upstream_credit_nonzero :
           rankedTensorChain4Movable (1 / 2) rankedTensorChain4TaskState)
         0 1 0 = -(1 / 4) := by
   rw [rankedTensorChain4_reverseSweep_state_exact]
-  rw [rankedDAGStateDetachedCredit, if_pos]
+  rw [rankedDAGStateDetachedCredit, ite_eq_left]
   · rw [rankedTensorChain4_error_one]
     norm_num [rankedTensorChain4, rankedTensorChain4SyncTwoState]
   · exact ⟨rfl, rfl⟩
@@ -779,7 +779,7 @@ theorem rankedTensorChain4_zero_terminal_innovation_negative :
   · rw [rankedDAGReverseRankSweep,
       rankedTensorChain4_maxCoordinateRank_eq_three]
     simp [rankedDAGReverseRankSweepAux]
-  · rw [rankedDAGStateDetachedCredit, if_pos]
+  · rw [rankedDAGStateDetachedCredit, ite_eq_left]
     · rw [rankedTensorChain4_error_one]
       norm_num [rankedTensorChain4, rankedTensorChain4ForwardState]
     · exact ⟨rfl, rfl⟩
@@ -926,17 +926,17 @@ theorem rankedTensorRepeated3_omitted_occurrence_incorrect_credit :
         rankedDAGStateDetachedCredit rankedTensorRepeated3Omitted
           rankedTensorRepeated3State 0 1 0 := by
   constructor
-  · rw [rankedDAGStateDetachedCredit, if_pos]
+  · rw [rankedDAGStateDetachedCredit, ite_eq_left]
     · rw [rankedTensorRepeated3_error_one_eq_zero]
       norm_num
     · exact ⟨rfl, rfl⟩
   constructor
-  · rw [rankedDAGStateDetachedCredit, if_pos]
+  · rw [rankedDAGStateDetachedCredit, ite_eq_left]
     · rw [rankedTensorRepeated3Omitted_error_one_eq_one]
       norm_num [rankedTensorRepeated3Omitted, rankedTensorRepeated3State]
     · exact ⟨rfl, rfl⟩
-  · rw [rankedDAGStateDetachedCredit, if_pos,
-      rankedDAGStateDetachedCredit, if_pos]
+  · rw [rankedDAGStateDetachedCredit, ite_eq_left,
+      rankedDAGStateDetachedCredit, ite_eq_left]
     · rw [rankedTensorRepeated3_error_one_eq_zero,
         rankedTensorRepeated3Omitted_error_one_eq_one]
       norm_num [rankedTensorRepeated3Omitted, rankedTensorRepeated3State]

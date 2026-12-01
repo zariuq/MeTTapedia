@@ -155,8 +155,12 @@ theorem membership_reconstruction_not_sufficient :
   have same : token = ⟨1, "if".toList⟩ := by simpa only [List.mem_singleton] using member
   subst token
   refine ⟨by decide, asciiIdentifierRule, rfl, ?_⟩
-  change "if".toList ≠ [] ∧ ∀ c ∈ "if".toList, 'a' ≤ c ∧ c ≤ 'z'
-  decide
+  change ['i', 'f'] ≠ [] ∧ ∀ c ∈ ['i', 'f'], 'a' ≤ c ∧ c ≤ 'z'
+  constructor
+  · exact List.cons_ne_nil _ _
+  · intro c member
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at member
+    rcases member with rfl | rfl <;> decide +kernel
 
 end LexerSemanticsControls
 

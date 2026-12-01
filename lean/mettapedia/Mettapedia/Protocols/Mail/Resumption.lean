@@ -171,7 +171,7 @@ theorem step_inv (m : Mechanisms) (hm : (m.dedup || m.resumeH) = true) {w : Worl
           rw [hd1] at hwire; simp only [indexed, List.cons.injEq] at hwire; exact hwire.2
         by_cases hc : (!m.dedup || decide (i = w.handled.length)) = true
         · have hs : step m w .deliver = { w with wire := rest, handled := w.handled ++ [x] } := by
-            simp only [step, hu, hwr]; rw [if_pos hc]
+            simp only [step, hu, hwr]; rw [ite_eq_left hc]
           rw [hs]
           have hi : i = w.handled.length := by
             cases hdd : m.dedup
@@ -196,7 +196,7 @@ theorem step_inv (m : Mechanisms) (hm : (m.dedup || m.resumeH) = true) {w : Worl
           · simp
           · simpa using hrest
         · have hs : step m w .deliver = { w with wire := rest } := by
-            simp only [step, hu, hwr]; rw [if_neg hc]
+            simp only [step, hu, hwr]; rw [ite_eq_right hc]
           rw [hs]
           have hne : i ≠ w.handled.length := fun h => hc (by simp [h])
           refine ⟨hpre, hlen, hack, fun _ => ⟨i + 1, show i + 1 ≤ w.handled.length by omega,
@@ -244,7 +244,7 @@ theorem handled_prefix (m : Mechanisms) (hm : (m.dedup || m.resumeH) = true) (es
 /-- A resumption re-sends exactly the stanzas the receiver has not handled. -/
 theorem resume_resends_rest (w : World α) (hdown : w.up = false) :
     ((step {} w .resume).wire.map Prod.snd) = w.stream.drop w.handled.length := by
-  simp only [step, hdown, Bool.false_eq_true, if_false, if_true]
+  simp only [step, hdown, Bool.false_eq_true, ite_false, ite_true]
   generalize w.stream.drop w.handled.length = l
   generalize w.handled.length = n
   induction l generalizing n with

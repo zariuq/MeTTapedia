@@ -77,7 +77,7 @@ theorem swap_involution (c : DeclName) : swap (swap c) = c := by
       · subst h3; decide
       · by_cases h4 : c = red
         · subst h4; decide
-        · simp only [h1, h2, h3, h4, if_false]
+        · simp only [h1, h2, h3, h4, ite_false]
 
 /-- Declared types, read through the swap: the swap sends each declaration of
 the package to a declaration of the package. -/
@@ -92,7 +92,7 @@ theorem constantType_swap (name : DeclName) :
   · subst h3; rfl
   by_cases h4 : name = red
   · subst h4; rfl
-  have fixed : swap name = name := by simp only [swap, h1, h2, h3, h4, if_false]
+  have fixed : swap name = name := by simp only [swap, h1, h2, h3, h4, ite_false]
   rw [fixed]
   by_cases h5 : name = succ
   · subst h5; rfl
@@ -101,7 +101,7 @@ theorem constantType_swap (name : DeclName) :
   have none : withLiteral.constantType name = none := by
     simp only [withLiteral, theory, Rules.addConstant, beq_false_of_ne h1,
       beq_false_of_ne h2, beq_false_of_ne h3, beq_false_of_ne h4, beq_false_of_ne h5,
-      beq_false_of_ne h6, cond_false]
+      beq_false_of_ne h6, Bool.cond_false]
     rfl
   rw [none]
   rfl

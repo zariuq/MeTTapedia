@@ -384,7 +384,7 @@ theorem alphaInverse_eq_of_linked
     alphaInverse alpha name = identity := by
   have covered : RuntimeAlphaCovers alpha name :=
     ⟨identity, linked⟩
-  rw [alphaInverse, dif_pos covered]
+  rw [alphaInverse, dite_eq_left covered]
   exact
     shared.backward (Classical.choose_spec covered) linked
 

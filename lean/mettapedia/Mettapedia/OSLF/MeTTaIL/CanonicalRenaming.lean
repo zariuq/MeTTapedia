@@ -131,7 +131,7 @@ theorem liftIndex_strictMonoOn {rename : Nat → Nat} {indices : Set Nat} (mono 
     (cutoff : Nat) : StrictMonoOn (liftIndex cutoff rename) (liftSet cutoff indices) := by
   intro a inA b inB less
   unfold liftIndex
-  by_cases small : a < cutoff <;> by_cases small' : b < cutoff <;> simp only [small, small', if_true, if_false]
+  by_cases small : a < cutoff <;> by_cases small' : b < cutoff <;> simp only [small, small', ite_true, ite_false]
   · exact less
   · omega
   · omega
@@ -499,17 +499,17 @@ theorem FreeIn.rename {rename : Nat → Nat} : ∀ {index : Nat} {pattern : Patt
   | @lambda index _ _ _ ih =>
     simp only [substitute, lift_renaming]
     have := ih (rename := liftIndex 1 rename)
-    simp only [liftIndex, show ¬ index + 1 < 1 by omega, if_false, Nat.add_sub_cancel] at this
+    simp only [liftIndex, show ¬ index + 1 < 1 by omega, ite_false, Nat.add_sub_cancel] at this
     exact .lambda this
   | @multiLambda index arity _ _ _ ih =>
     simp only [substitute, lift_renaming]
     have := ih (rename := liftIndex arity rename)
-    simp only [liftIndex, show ¬ index + arity < arity by omega, if_false, Nat.add_sub_cancel] at this
+    simp only [liftIndex, show ¬ index + arity < arity by omega, ite_false, Nat.add_sub_cancel] at this
     exact .multiLambda this
   | @substBody index _ _ _ ih =>
     simp only [substitute, lift_renaming]
     have := ih (rename := liftIndex 1 rename)
-    simp only [liftIndex, show ¬ index + 1 < 1 by omega, if_false, Nat.add_sub_cancel] at this
+    simp only [liftIndex, show ¬ index + 1 < 1 by omega, ite_false, Nat.add_sub_cancel] at this
     exact .substBody this
   | substReplacement _ ih =>
     simp only [substitute]
@@ -651,12 +651,12 @@ theorem raw_recovery_occurrence_identity
   · have inIndices : index < indices.length := by omega
     have member : indices[index] ∈ indices := List.getElem_mem inIndices
     have localBound := bounds _ member
-    simp only [occurrenceAssignment, dependent, if_true, List.getD_map]
+    simp only [occurrenceAssignment, dependent, ite_true, List.getD_map]
     rw [List.getD_eq_getElem _ _ inIndices]
-    simp only [substitute, recoveryAssignment, localBound, if_true, member,
+    simp only [substitute, recoveryAssignment, localBound, ite_true, member,
       unique.idxOf_getElem index inIndices]
   · have ambientIndex : ¬ locals + (index - dependencies) < locals := by omega
-    simp only [occurrenceAssignment, dependent, if_false, substitute,
+    simp only [occurrenceAssignment, dependent, ite_false, substitute,
       recoveryAssignment, ambientIndex]
     congr 1
     omega
@@ -690,10 +690,10 @@ theorem recoverValue?_instantiateValue? {value : ContextualValue} {ambient depth
     cases value
     simp_all only
   unfold recoverValue?
-  simp only [targetScoped, Bool.not_true, Bool.false_eq_true, if_false,
+  simp only [targetScoped, Bool.not_true, Bool.false_eq_true, ite_false,
     Option.bind_eq_bind, spine, Option.bind_some, arityIndices, bne_self_eq_false]
   rw [candidate]
-  simp only [forward, beq_self_eq_true, if_true]
+  simp only [forward, beq_self_eq_true, ite_true]
 
 namespace RecoveryControls
 
@@ -750,9 +750,9 @@ theorem occurrenceAssignment_eq {depth : Nat} {arguments : List Pattern} {indice
   funext index
   unfold occurrenceAssignment
   by_cases small : index < dependencies
-  · simp only [small, if_true, indexRenaming, List.getD_eq_getElem?_getD, List.getElem?_map]
+  · simp only [small, ite_true, indexRenaming, List.getD_eq_getElem?_getD, List.getElem?_map]
     cases indices[index]? <;> rfl
-  · simp only [small, if_false, indexRenaming]
+  · simp only [small, ite_false, indexRenaming]
 
 /-- An increasing local-variable spine, followed by the ambient variables,
 is a strictly increasing renaming of the entire contextual body. -/
@@ -763,14 +763,14 @@ theorem occurrenceIndex_strictMono {depth : Nat} {indices : List Nat}
       else depth + (index - indices.length)) := by
   intro first second less
   by_cases firstLocal : first < indices.length <;> by_cases secondLocal : second < indices.length
-  · simp only [firstLocal, secondLocal, if_true, List.getD_eq_getElem _ _ firstLocal,
+  · simp only [firstLocal, secondLocal, ite_true, List.getD_eq_getElem _ _ firstLocal,
       List.getD_eq_getElem _ _ secondLocal]
     exact increasing.rel_get_of_lt (a := ⟨first, firstLocal⟩) (b := ⟨second, secondLocal⟩) less
   · have bounded := below indices[first] (List.getElem_mem firstLocal)
-    simp only [firstLocal, secondLocal, if_true, if_false, List.getD_eq_getElem _ _ firstLocal]
+    simp only [firstLocal, secondLocal, ite_true, ite_false, List.getD_eq_getElem _ _ firstLocal]
     omega
   · omega
-  · simp only [firstLocal, secondLocal, if_false]
+  · simp only [firstLocal, secondLocal, ite_false]
     omega
 
 /-- Instantiation along an increasing variable spine commutes exactly with
@@ -837,19 +837,19 @@ theorem recoverValue?_canon {dependencies : List TypeExpr} {ambient depth : Nat}
     have image := free.rename (rename := recoveryIndex depth dependencies.length ambient indices)
     rw [← recoveryAssignment_eq] at image
     have outside := image.lt_of_scoped bodyScoped
-    simp only [recoveryIndex, neither.2, if_true, neither.1, if_false] at outside
+    simp only [recoveryIndex, neither.2, ite_true, neither.1, ite_false] at outside
     omega
   have below := variableSpine?_lt spine
   have lengthsEq : indices.length = dependencies.length := by simpa using lengths
   unfold recoveryIndex
   rcases local_or_ambient a inA with localA | ambientA <;> rcases local_or_ambient b inB with localB | ambientB
-  · simp only [below a localA, below b localB, localA, localB, if_true]
+  · simp only [below a localA, below b localB, localA, localB, ite_true]
     exact idxOf_lt_idxOf (increasing indices spine) localA localB less
   · have := List.idxOf_lt_length_iff.mpr localA
-    simp only [below a localA, localA, if_true, show ¬ b < depth by omega, if_false]
+    simp only [below a localA, localA, ite_true, show ¬ b < depth by omega, ite_false]
     omega
   · have := below b localB; omega
-  · simp only [show ¬ a < depth by omega, show ¬ b < depth by omega, if_false]
+  · simp only [show ¬ a < depth by omega, show ¬ b < depth by omega, ite_false]
     omega
 
 /-- Negative control: reversing two free indices does not commute with sorting. -/
@@ -883,10 +883,10 @@ theorem substitute_eq_of_free_fixed (assignment : ContextSubstitution.Assignment
       apply recurse
       intro index used
       by_cases localIndex : index < 1
-      · simp only [lift, localIndex, if_true]
+      · simp only [lift, localIndex, ite_true]
       · have outerUsed : FreeIn (index - 1) (.lambda display body) :=
           .lambda (by simpa only [Nat.sub_add_cancel (by omega : 1 ≤ index)] using used)
-        simp only [lift, localIndex, if_false, fixed _ outerUsed, Substitution.liftBVars, Nat.zero_le, if_true]
+        simp only [lift, localIndex, ite_false, fixed _ outerUsed, Substitution.liftBVars, Nat.zero_le, ite_true]
         congr 1
         omega
   | hmultiLambda arity displays body recurse =>
@@ -895,10 +895,10 @@ theorem substitute_eq_of_free_fixed (assignment : ContextSubstitution.Assignment
       apply recurse
       intro index used
       by_cases localIndex : index < arity
-      · simp only [lift, localIndex, if_true]
+      · simp only [lift, localIndex, ite_true]
       · have outerUsed : FreeIn (index - arity) (.multiLambda arity displays body) :=
           .multiLambda (by simpa only [Nat.sub_add_cancel (by omega : arity ≤ index)] using used)
-        simp only [lift, localIndex, if_false, fixed _ outerUsed, Substitution.liftBVars, Nat.zero_le, if_true]
+        simp only [lift, localIndex, ite_false, fixed _ outerUsed, Substitution.liftBVars, Nat.zero_le, ite_true]
         congr 1
         omega
   | hsubst body replacement bodyRecurse replacementRecurse =>
@@ -907,10 +907,10 @@ theorem substitute_eq_of_free_fixed (assignment : ContextSubstitution.Assignment
         apply bodyRecurse
         intro index used
         by_cases localIndex : index < 1
-        · simp only [lift, localIndex, if_true]
+        · simp only [lift, localIndex, ite_true]
         · have outerUsed : FreeIn (index - 1) (.subst body replacement) :=
             .substBody (by simpa only [Nat.sub_add_cancel (by omega : 1 ≤ index)] using used)
-          simp only [lift, localIndex, if_false, fixed _ outerUsed, Substitution.liftBVars, Nat.zero_le, if_true]
+          simp only [lift, localIndex, ite_false, fixed _ outerUsed, Substitution.liftBVars, Nat.zero_le, ite_true]
           congr 1
           omega
       rw [sameBody, replacementRecurse assignment (fun index used => fixed index (.substReplacement used))]
@@ -941,15 +941,15 @@ theorem instantiate_recovery_body {dependencies : List TypeExpr} {ambient depth 
       have image := used.rename (rename := recoveryIndex depth dependencies.length ambient indices)
       rw [← recoveryAssignment_eq] at image
       have outside := image.lt_of_scoped bodyScoped
-      simp only [recoveryIndex, localIndex, if_true, omitted, if_false] at outside
+      simp only [recoveryIndex, localIndex, ite_true, omitted, ite_false] at outside
       omega
     have position : indices.idxOf index < indices.length := List.idxOf_lt_length_of_mem selected
     have dependencyPosition : indices.idxOf index < dependencies.length := by omega
-    simp only [recoveryAssignment, localIndex, if_true, selected, substitute,
+    simp only [recoveryAssignment, localIndex, ite_true, selected, substitute,
       occurrenceAssignment, dependencyPosition, variableSpine?_arguments checked, List.getD_map]
     rw [List.getD_eq_getElem _ _ position, List.getElem_idxOf]
   · have outsideDependencies : ¬ dependencies.length + (index - depth) < dependencies.length := by omega
-    simp only [recoveryAssignment, localIndex, if_false, substitute, occurrenceAssignment,
+    simp only [recoveryAssignment, localIndex, ite_false, substitute, occurrenceAssignment,
       outsideDependencies]
     congr 1
     omega
@@ -981,9 +981,9 @@ theorem recoverValue?_of_inverse_scoped {dependencies : List TypeExpr} {ambient 
       ⟨rfl, argumentArity, bodyScoped, argumentScopes,
         instantiate_recovery_body checked arity bodyScoped, targetScoped⟩
   unfold recoverValue?
-  simp only [targetScoped, Bool.not_true, Bool.false_eq_true, if_false,
+  simp only [targetScoped, Bool.not_true, Bool.false_eq_true, ite_false,
     Option.bind_eq_bind, checked, Option.bind_some, arity, bne_self_eq_false,
-    forward, beq_self_eq_true, if_true]
+    forward, beq_self_eq_true, ite_true]
 
 #print axioms substitute_eq_of_free_fixed
 #print axioms instantiate_recovery_body

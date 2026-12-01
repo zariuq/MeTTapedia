@@ -329,10 +329,10 @@ theorem mem_of_ofList_eq_some :
   | (key, value) :: rest, name, type, lookup => by
       by_cases same : key = name
       · subst key
-        simp only [FreeTypeContext.ofList, if_true, Option.some.injEq] at lookup
+        simp only [FreeTypeContext.ofList, ite_true, Option.some.injEq] at lookup
         subst type
         exact List.mem_cons_self
-      · simp only [FreeTypeContext.ofList, same, if_false] at lookup
+      · simp only [FreeTypeContext.ofList, same, ite_false] at lookup
         exact List.mem_cons_of_mem _ (mem_of_ofList_eq_some lookup)
 
 theorem ruleUseContext_eq_some {lhs : Pattern} {scope : BinderScope}
@@ -466,7 +466,7 @@ theorem ofList_premiseContext {rule : RewriteRule} {name : String}
     FreeTypeContext.ofList (premiseContext rule) name = FreeTypeContext.ofList rule.typeContext name := by
   have filtered := ofList_filter (keep := fun candidate =>
     !(rule.premises.flatMap LanguageDef.premiseForAllParams).contains candidate) rule.typeContext name
-  rw [if_pos (by simpa using unquantified)] at filtered
+  rw [ite_eq_left (by simpa using unquantified)] at filtered
   exact filtered
 
 /-- A variable the premises are typed over and not local to a quantified body is
@@ -477,7 +477,7 @@ theorem ofList_instanceContext {rule : RewriteRule} {name : String}
       FreeTypeContext.ofList (premiseContext rule) name := by
   have filtered := ofList_filter (keep := fun candidate => !(bodyLocalNames rule).contains candidate)
     (premiseContext rule) name
-  rw [if_pos (by simpa using outside)] at filtered
+  rw [ite_eq_left (by simpa using outside)] at filtered
   exact filtered
 
 /-- **A variable of a side is not local to a quantified body.** -/

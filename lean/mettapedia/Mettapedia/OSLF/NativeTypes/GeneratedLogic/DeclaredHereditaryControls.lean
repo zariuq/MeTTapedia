@@ -103,7 +103,7 @@ theorem askDeclared_hereditarySets (relEnv : RelationEnv) {formula : Formula 0}
     (admitted : setDriverAdmits hereditarySets hfRule.category formula = true) (term : Pattern) :
     askDeclared relEnv hereditarySets 0 0 formula term = askHereditary formula term := by
   show (if setDriverAdmits hereditarySets hfRule.category formula then askHereditary formula term else none) = _
-  rw [if_pos admitted]
+  rw [ite_eq_left admitted]
 
 /-- **The hereditary reading, in any relation environment**: some set contains `0`, no empty set does, `3` contains `2`,
 `2` has two members and `{0, 0}` has one, and the containers of `0` go on without end but not well-founded. -/

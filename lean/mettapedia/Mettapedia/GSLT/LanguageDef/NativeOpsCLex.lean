@@ -176,7 +176,7 @@ theorem step_with_earlier_tokens (state : LexState) (earlier : List Token) (c : 
     | some fault => rfl
     | none =>
       cases mode <;> simp only [step, with_earlier_mode, with_earlier_current,
-        with_earlier_fault, Option.isSome_none, Bool.false_eq_true, if_false,
+        with_earlier_fault, Option.isSome_none, Bool.false_eq_true, ite_false,
         emit_with_earlier_tokens, idle_with_earlier_tokens]
       all_goals split_ifs <;> rfl
 

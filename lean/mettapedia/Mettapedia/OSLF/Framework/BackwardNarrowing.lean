@@ -284,7 +284,7 @@ theorem mem_backward {pattern previous : Term Sig} (member : previous ∈ backwa
   obtain ⟨split, splitMember, inside⟩ := member
   by_cases variable_ : isVariable split.2 = true
   · simp [variable_] at inside
-  · simp only [variable_, Bool.false_eq_true, if_false, List.mem_filterMap, Option.map_eq_some_iff] at inside
+  · simp only [variable_, Bool.false_eq_true, ite_false, List.mem_filterMap, Option.map_eq_some_iff] at inside
     obtain ⟨rule, ruleMember, unifier, unified, rfl⟩ := inside
     exact ⟨split, splitMember, isVariable_false (Bool.eq_false_iff.mpr variable_), rule, ruleMember, unifier,
       unified, rfl⟩
@@ -363,7 +363,7 @@ theorem backward_complete {pattern : Term Sig} (linear : pattern.Linear) (state 
           | var w => exact absurd hsplit (notVariable w)
           | const _ => rfl
           | app _ _ => rfl
-        simp only [notVar, Bool.false_eq_true, if_false, List.mem_filterMap, Option.map_eq_some_iff]
+        simp only [notVar, Bool.false_eq_true, ite_false, List.mem_filterMap, Option.map_eq_some_iff]
         exact ⟨rule, ruleMember, unifier, unified, rfl⟩
       · change _ = outer.fill (ruleSubstitution.applyTerm rule.left)
         rw [← Subst.applyTerm_comp]
@@ -736,7 +736,7 @@ theorem backwardRoot_complete {pattern : Term Sig} (state : Term Sig)
       exact unifies)
     refine ⟨unifier.applyTerm renamed.left, ?_, later, ?_⟩
     · unfold backwardRoot
-      rw [if_neg variable_]
+      rw [ite_eq_right variable_]
       simp only [List.mem_filterMap, Option.map_eq_some_iff]
       exact ⟨rule, ruleMember, unifier, unified, rfl⟩
     · rw [← Subst.applyTerm_comp]
@@ -764,7 +764,7 @@ theorem answer_complete (rulesLinear : LinearRules rules) {goals : List (Term Si
     Presentation.fair_complete (presentation_allGood rulesLinear goalsLinear) fair reaches
   refine ⟨fuel, ?_⟩
   unfold answer Presentation.answer
-  rw [if_pos (List.any_eq_true.mpr ⟨event, member, instanceOf_ground ground holds⟩)]
+  rw [ite_eq_left (List.any_eq_true.mpr ⟨event, member, instanceOf_ground ground holds⟩)]
 
 variable (rules) in
 /-- **Backward search at the root**: every node is good, so fair plans are complete. -/
@@ -821,6 +821,6 @@ theorem rootAnswer_complete {goals : List (Term Sig)}
     Presentation.fair_complete (rootPresentation_allGood goals) fair reaches
   refine ⟨fuel, ?_⟩
   unfold rootAnswer Presentation.answer
-  rw [if_pos (List.any_eq_true.mpr ⟨event, member, instanceOf_ground ground holds⟩)]
+  rw [ite_eq_left (List.any_eq_true.mpr ⟨event, member, instanceOf_ground ground holds⟩)]
 
 end Mettapedia.OSLF.Framework.BackwardNarrowing

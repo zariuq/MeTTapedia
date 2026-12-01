@@ -271,7 +271,7 @@ theorem Matches.sound : ∀ {env next : Env} {actual : Ground} {p : Ty String},
       by_cases wild : actual = undefinedTy <;> simp [matchPattern, wild, set, accepts]
   | _, _, _, _, .symbol env s => by simp [matchPattern, undefinedTy]
   | _, _, _, _, .app parts => by
-      simp only [matchPattern, undefinedTy, reduceCtorEq, if_false]
+      simp only [matchPattern, undefinedTy, reduceCtorEq, ite_false]
       exact MatchesList.sound parts
 
 theorem MatchesList.sound : ∀ {env next : Env} {actuals : List Ground} {patterns : List (Ty String)},

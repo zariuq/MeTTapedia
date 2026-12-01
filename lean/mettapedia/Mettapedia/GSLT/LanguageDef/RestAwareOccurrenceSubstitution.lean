@@ -100,7 +100,7 @@ def assignment {language : LanguageDef} {free : FreeTypeContext}
         exact Option.some.inj
           ((List.getElem?_eq_getElem isDependency).symm.trans
             dependencyLookup)
-      simp only [occurrenceAssignment, if_pos isDependency]
+      simp only [occurrenceAssignment, ite_eq_left isDependency]
       change HasType language free (locals ++ ambient)
         (arguments.forget.raw.getD index (.bvar 0)) type
       rw [WellSorted.TypedOccurrenceArguments.raw_getD

@@ -160,14 +160,14 @@ theorem deliverData_sound (model : Model) (before after : ConfigurationData) (ch
           · simp only [checked, ↓reduceIte, Option.bind_eq_some_iff] at computed
             obtain ⟨index, indexed, computed⟩ := computed
             by_cases enabled : index ∈ SequencingSchedule.choices (compile expression).component.evaluation.order saved.pending
-            · simp only [if_pos enabled, Option.some.injEq] at computed
+            · simp only [ite_eq_left enabled, Option.some.injEq] at computed
               have same : encodeIndex expression index = choice := LocatedExpressionData.encodeIndex_decode _ _ _ indexed
               have ready : ExpressionSourceExecution.Ready expression saved.pending index :=
                 (ExpressionSourceExecution.ready_iff _ _ _).mp ((SequencingSchedule.mem_choices_iff _ _ _).mp enabled)
               refine ⟨.expression expression saved following [], .expression expression saved following [choice], decoded, computed.symm, ?_⟩
               rw [← same]
               exact .selected _ _ _ _ ((suspensionCheck_iff _ _).mp checked) ready
-            · simp only [if_neg enabled] at computed
+            · simp only [ite_eq_right enabled] at computed
               contradiction
           · simp only [checked, Bool.false_eq_true, ↓reduceIte] at computed
             contradiction
@@ -186,7 +186,7 @@ theorem deliverData_complete (model : Model) (before : Configuration model) (aft
           have enabled : index ∈ SequencingSchedule.choices (compile expression).component.evaluation.order saved.pending :=
             (SequencingSchedule.mem_choices_iff _ _ _).mpr ((ExpressionSourceExecution.ready_iff _ _ _).mpr ready)
           simp only [deliverData, decodeConfiguration_encode, bind, Option.bind_some,
-            (suspensionCheck_iff _ _).mpr admitted, ↓reduceIte, LocatedExpressionData.decodeIndex_encode, if_pos enabled]
+            (suspensionCheck_iff _ _).mpr admitted, ↓reduceIte, LocatedExpressionData.decodeIndex_encode, ite_eq_left enabled]
 
 structure ResponseData where
   snapshot : ConfigurationData
@@ -261,21 +261,21 @@ theorem respond_complete (model : Model) (current : ConfigurationData) (request 
     (after : ConfigurationData) (snapshots : current = request.saved ∧ response.snapshot = request.saved)
     (offered : offer model current = some request) (delivered : deliverData model current response.choice = some after) :
     respond model current request response = some after := by
-  simp only [respond, if_pos snapshots, if_pos offered, delivered]
+  simp only [respond, ite_eq_left snapshots, ite_eq_left offered, delivered]
 
 theorem stale_current_refused (model : Model) (current : ConfigurationData) (request : RequestPacket) (response : ResponseData)
     (stale : current ≠ request.saved) : respond model current request response = none := by
   have snapshots : ¬ (current = request.saved ∧ response.snapshot = request.saved) := fun h => stale h.1
-  simp only [respond, if_neg snapshots]
+  simp only [respond, ite_eq_right snapshots]
 
 theorem spliced_snapshot_refused (model : Model) (current : ConfigurationData) (request : RequestPacket) (response : ResponseData)
     (spliced : response.snapshot ≠ request.saved) : respond model current request response = none := by
   have snapshots : ¬ (current = request.saved ∧ response.snapshot = request.saved) := fun h => spliced h.2
-  simp only [respond, if_neg snapshots]
+  simp only [respond, ite_eq_right snapshots]
 
 theorem fabricated_request_refused (model : Model) (current : ConfigurationData) (request : RequestPacket) (response : ResponseData)
     (forged : offer model current ≠ some request) : respond model current request response = none := by
-  simp only [respond, if_neg forged]
+  simp only [respond, ite_eq_right forged]
   split <;> rfl
 
 end Mettapedia.Languages.C11.StatementDataInteraction

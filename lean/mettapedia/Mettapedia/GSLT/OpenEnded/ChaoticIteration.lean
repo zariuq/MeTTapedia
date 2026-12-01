@@ -236,9 +236,9 @@ theorem effectiveSteps_le_ncard [Finite G] (rules : ι → Set G →o Set G) (se
       have grows : run rules seed schedule n ⊆ run rules seed schedule (n + 1) :=
         run_monotone rules seed schedule (Nat.le_succ n)
       by_cases same : run rules seed schedule n = run rules seed schedule (n + 1)
-      · simp only [effectiveSteps, same, if_true, Nat.add_zero]
+      · simp only [effectiveSteps, same, ite_true, Nat.add_zero]
         exact same ▸ ih
-      · simp only [effectiveSteps, same, if_false]
+      · simp only [effectiveSteps, same, ite_false]
         have strict : run rules seed schedule n ⊂ run rules seed schedule (n + 1) :=
           ssubset_of_subset_of_ne grows same
         have larger := Set.ncard_lt_ncard strict (Set.toFinite _)

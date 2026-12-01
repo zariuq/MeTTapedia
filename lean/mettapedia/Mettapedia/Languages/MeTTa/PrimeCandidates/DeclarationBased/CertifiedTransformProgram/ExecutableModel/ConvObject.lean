@@ -233,7 +233,7 @@ theorem programCodes_equations {e : DeclName} {A : Tower.Tm 0}
     ∃ type, SetProfile.eqInstance? e = some type ∧ A = typeTerm type := by
   change (if true = true then (SetProfile.eqInstance? e).map typeTerm else none) = some A
     at carrier
-  rw [if_pos rfl] at carrier
+  rw [ite_eq_left rfl] at carrier
   obtain ⟨type, found, rfl⟩ := Option.map_eq_some_iff.mp carrier
   exact ⟨type, found, rfl⟩
 
@@ -305,9 +305,9 @@ def Behaviour.NotConstructor : Behaviour → Prop
 theorem ite_property {α : Sort _} (P : α → Prop) {p : Prop} [Decidable p] {a b : α}
     (ha : P a) (hb : P b) : P (if p then a else b) := by
   by_cases h : p
-  · rw [if_pos h]
+  · rw [ite_eq_left h]
     exact ha
-  · rw [if_neg h]
+  · rw [ite_eq_right h]
     exact hb
 
 /-- The constructors of the executable package are the numbers'. -/
@@ -325,10 +325,10 @@ theorem roles_constructor {k : DeclName} {a : Nat} (role : roles k = .constructo
     rw [roles_num] at role
     cases role
   change (if k = numN then .inductive ctors else (behaviour k).role) = _ at role
-  rw [if_neg hn] at role
+  rw [ite_eq_right hn] at role
   have key : Behaviour.NotConstructor (behaviour k) := by
     unfold behaviour
-    rw [if_neg hz, if_neg hs]
+    rw [ite_eq_right hz, ite_eq_right hs]
     repeat' apply ite_property Behaviour.NotConstructor
     all_goals trivial
   generalize behaviour k = b at role key
@@ -504,7 +504,7 @@ theorem realRules_decodes (formed : CtxFormed X.realRules Δ) {k : DeclName}
             some (typeTerm type) := by
           change (if true = true then
             (SetProfile.eqInstance? (SetProfile.eqName type)).map typeTerm else none) = _
-          rw [if_pos rfl, found]
+          rw [ite_eq_left rfl, found]
           rfl
         obtain ⟨mor, -, -⟩ :=
           Typed.telescope_inv (S := realSettingAt X (declarative X.realRules)) facts formed
@@ -588,11 +588,11 @@ theorem typeStage_codeType_typed {c : DeclName} {T : Tower.Tm 0}
     ∃ u, typeStage.isUniverse u ∧ Typed typeStage .nil T (.head u) :=
   codeType_typed tower_sub_typeStage
     (show (if propN = propN ∨ propN = numN ∨ propN = setN then some U0 else none) = some U0 from
-      if_pos (.inl rfl))
+      ite_eq_left (.inl rfl))
     (show (if numN = propN ∨ numN = numN ∨ numN = setN then some U0 else none) = some U0 from
-      if_pos (.inr (.inl rfl)))
+      ite_eq_left (.inr (.inl rfl)))
     (show (if setN = propN ∨ setN = numN ∨ setN = setN then some U0 else none) = some U0 from
-      if_pos (.inr (.inr rfl))) code
+      ite_eq_left (.inr (.inr rfl))) code
 
 /-- **The new names of an extension are sound for a conversion model**: each new constant is a
 valid term of its declared type, and each root step at a new name preserves meaning,

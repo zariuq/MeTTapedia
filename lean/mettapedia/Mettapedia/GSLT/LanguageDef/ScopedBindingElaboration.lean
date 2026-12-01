@@ -354,7 +354,7 @@ theorem occurrenceSubstitution_reads {locals ambient : List TypeExpr} :
   | [], .nil => by
       intro sort position
       simp only [occurrenceSubstitution, occurrenceAssignment, ContextualAssignment.joinSub,
-        List.length_nil, Nat.not_lt_zero, if_false, Nat.sub_zero, erase]
+        List.length_nil, Nat.not_lt_zero, ite_false, Nat.sub_zero, erase]
       exact congrArg Pattern.bvar (variableIndex_weakenVar position locals).symm
   | _ :: _, .cons head tail => by
       intro sort position
@@ -405,7 +405,7 @@ theorem instantiateValue?_typed {dependencies locals ambient : List TypeExpr}
   simp only [List.length_append] at sourceScoped argumentScoped resultScoped
   unfold instantiateValue? contextualValue
   simp only [Bool.not_true, eraseDependencyArguments_length,
-    sourceScoped, argumentScoped, Bool.false_eq_true, if_false]
+    sourceScoped, argumentScoped, Bool.false_eq_true, ite_false]
   rw [← action]
   simp [resultScoped]
 
@@ -749,7 +749,7 @@ theorem occurrenceCandidate?_complete {rule : RewriteRule} {spec : RuleBindingSp
       some compiled := by
   rcases compiled with ⟨index, named, sorted, declared, arguments, source⟩
   unfold occurrenceCandidate?
-  rw [dif_pos named, dif_pos sorted, dif_pos declared]
+  rw [dite_eq_left named, dite_eq_left sorted, dite_eq_left declared]
   dsimp only
   split
   · rename_i absent
@@ -819,7 +819,7 @@ theorem elaborateOccurrence?_complete {rule : RewriteRule} {spec : RuleBindingSp
     (supported : VariableArguments compiled.arguments) :
     (elaborateOccurrence? language rule spec bound site path name sort).isSome = true := by
   simp only [elaborateOccurrence?, attached, decide_true, admitted, sortsDeclared,
-    Bool.and_self, if_true]
+    Bool.and_self, ite_true]
   exact findSome?_complete _ _ compiled.index (List.mem_finRange _) compiled
     (occurrenceCandidate?_complete compiled supported)
 
@@ -1027,7 +1027,7 @@ theorem recoverValue?_typed_instance {dependencies locals ambient : List TypeExp
   have length := (variable_spine_contract supported indices checked).2.1
   simp only [List.length_append] at targetScoped
   unfold recoverValue?
-  simp only [Option.bind_eq_bind, targetScoped, Bool.not_true, Bool.false_eq_true, if_false,
+  simp only [Option.bind_eq_bind, targetScoped, Bool.not_true, Bool.false_eq_true, ite_false,
     checked, Option.bind_some, length, bne_self_eq_false]
   change (if instantiateValue? ({
         dependencies := dependencies
@@ -1040,7 +1040,7 @@ theorem recoverValue?_typed_instance {dependencies locals ambient : List TypeExp
   rw [recoveredBody]
   change (if instantiateValue? (contextualValue body) ambient.length locals.length
       (eraseArguments arguments) == some _ then some (contextualValue body) else none) = _
-  simp only [forward, beq_self_eq_true, if_true]
+  simp only [forward, beq_self_eq_true, ite_true]
 
 private theorem sameVar_indices : ∀ {bound : List TypeExpr} {left right : TypeExpr}
     (first : Var bound left) (second : Var bound right),
@@ -1789,7 +1789,7 @@ theorem capture_repeated_different_occurrence {ambient otherLocals : List TypeEx
   rw [input.capture_fresh initial body fresh, Option.bind_some]
   rw [other.capture_typed_instance]
   rw [contextualValue_cast_dependencies (input.dependencies_eq other) body]
-  simp only [assign, lookup_same_head, beq_self_eq_true, if_true]
+  simp only [assign, lookup_same_head, beq_self_eq_true, ite_true]
 
 end CompiledInputOccurrence
 
@@ -4200,7 +4200,7 @@ theorem ReifiedTarget.object_readback {rule : RewriteRule} {spec : RuleBindingSp
     unScopeVar (S := signatureOf language) bound position) target.term) = source
   rw [erase_rename_shiftBy _ 0 0
     (fun _ position => by
-      simpa only [Nat.zero_le, if_true, Nat.add_zero] using
+      simpa only [Nat.zero_le, ite_true, Nat.add_zero] using
         unScopeVar_index (S := signatureOf language) bound position) target.term,
     Mettapedia.OSLF.MeTTaIL.Substitution.liftBVars_zero, target.readback]
 
@@ -4597,7 +4597,7 @@ theorem AccCorresponds.prepend_setMeta
     · have different : metaName rule spec index ≠ metaName rule spec queried := by
         intro equal
         exact same (metaName_injective admitted equal)
-      simpa only [lookup_cons_other raw _ _ _ different, setMeta, dif_neg same] using
+      simpa only [lookup_cons_other raw _ _ _ different, setMeta, dite_eq_right same] using
         related.lookups queried
   · intro queried captured accepted
     by_cases same : index = queried
@@ -4605,7 +4605,7 @@ theorem AccCorresponds.prepend_setMeta
       simp only [setMeta, dite_true, Option.some.injEq] at accepted
       subst captured
       exact canonicalBody
-    · simp only [setMeta, dif_neg same] at accepted
+    · simp only [setMeta, dite_eq_right same] at accepted
       exact related.canonical queried captured accepted
 
 theorem AccCorresponds.assign_fresh
@@ -4866,9 +4866,9 @@ theorem input_match
           rw [sameName] at assigned
           rw [assigned]
           by_cases same : prior = body
-          · simp only [same, if_true]
+          · simp only [same, ite_true]
             exact .accepted related
-          · simp only [same, if_false]
+          · simp only [same, ite_false]
             exact .refused
 
 theorem input_match_iff
@@ -4890,12 +4890,12 @@ theorem raw_bound_variable_match (site : RulePatternSite) (path : List Nat)
     (depth index : Nat) (raw : RawAccumulator) (target : Pattern) :
     matchAt rule spec 0 site path depth raw (.bvar index) target =
       if target = .bvar index then [raw] else [] := by
-  cases target <;> simp only [matchAt, matchAtWith, reduceCtorEq, if_false]
+  cases target <;> simp only [matchAt, matchAtWith, reduceCtorEq, ite_false]
   rename_i actual
   simp only [beq_iff_eq, Pattern.bvar.injEq]
   by_cases same : index = actual
-  · rw [if_pos same, if_pos same.symm]
-  · rw [if_neg same, if_neg (fun equal => same equal.symm)]
+  · rw [ite_eq_left same, ite_eq_left same.symm]
+  · rw [ite_eq_right same, ite_eq_right (fun equal => same equal.symm)]
 
 /-- Bound-variable traversal reflects exact typed positions at the fixed
 sorted context; numerical equality cannot authorize a wrong-sort body. -/
@@ -4938,9 +4938,9 @@ theorem bound_variable_match
       (injPrefix (S := signatureOf language) (Γ := []) locals position) then some typed else none)
   by_cases equal : target = Term.var (S := signatureOf language)
       (injPrefix (S := signatureOf language) (Γ := []) locals position)
-  · rw [if_pos equal, if_pos (same.mpr equal)]
+  · rw [ite_eq_left equal, ite_eq_left (same.mpr equal)]
     exact .accepted related
-  · rw [if_neg equal, if_neg (fun image => equal (same.mp image))]
+  · rw [ite_eq_right equal, ite_eq_right (fun image => equal (same.mp image))]
     exact .refused
 
 /-- A proof bundle for the actual source and typed traversals at one
@@ -5007,7 +5007,7 @@ theorem lambda_schema_matches
                   using targetCanonical
               have observed := bodyMatches.observed raw typed related targetBody bodyCanonical
               simp only [CompiledSchema.lambda, erase, matchAt, matchAtWith]
-              rw [smatchAtT, dif_pos rfl]
+              rw [smatchAtT, dite_eq_left rfl]
               dsimp only
               rw [smatch_singleton]
               simpa only [matchAt, List.length_cons, castTermCtx, List.singleton_append] using observed
@@ -5015,7 +5015,7 @@ theorem lambda_schema_matches
           match arguments with
           | .cons _ .nil =>
               simp only [CompiledSchema.lambda, erase, matchAt, matchAtWith]
-              rw [smatchAtT, dif_neg (by intro same; cases same)]
+              rw [smatchAtT, dite_eq_right (by intro same; cases same)]
               exact .refused
       | subst domain codomain =>
           simp only [CanonicalObject, canonicalObject?, Bool.false_eq_true] at targetCanonical
@@ -5058,7 +5058,7 @@ theorem multiLambda_schema_matches
           match arguments with
           | .cons _ .nil =>
               simp only [CompiledSchema.multiLambda, erase, matchAt, matchAtWith]
-              rw [smatchAtT, dif_neg (by intro same; cases same)]
+              rw [smatchAtT, dite_eq_right (by intro same; cases same)]
               exact .refused
       | multiLambda domain codomain actualCount =>
           match arguments with
@@ -5076,15 +5076,15 @@ theorem multiLambda_schema_matches
                   exact bodyCanonical
                 have observed := bodyMatches.observed raw typed related lowered loweredCanonical
                 simp only [CompiledSchema.multiLambda, erase, matchAt, matchAtWith]
-                rw [if_pos (by simp), smatchAtT, dif_pos rfl]
+                rw [ite_eq_left (by simp), smatchAtT, dite_eq_left rfl]
                 dsimp only
                 rw [smatch_singleton, cast_context_inverse]
                 simpa only [matchAt, List.length_append, List.length_replicate,
                   Nat.add_comm locals.length count, lowered, erase_cast_context]
                   using observed
               · simp only [CompiledSchema.multiLambda, erase, matchAt, matchAtWith]
-                rw [if_neg (by simpa only [beq_iff_eq] using sameCount), smatchAtT]
-                rw [dif_neg (by
+                rw [ite_eq_right (by simpa only [beq_iff_eq] using sameCount), smatchAtT]
+                rw [dite_eq_right (by
                   intro same
                   have equal : count = actualCount := by cases same; rfl
                   exact sameCount equal)]
@@ -5190,7 +5190,7 @@ private theorem raw_vector_match (site : RulePatternSite) (path : List Nat) (dep
     matchAt rule spec 0 site path depth raw (.collection .vec sources none)
       (.collection .vec targets none) =
         matchArgsAt rule spec 0 site path depth raw 0 sources targets := by
-  rw [matchAt, matchAtWith, if_pos (by decide), if_pos (by decide)]
+  rw [matchAt, matchAtWith, ite_eq_left (by decide), ite_eq_left (by decide)]
   rfl
 
 /-- Direct vectors keep ordered occurrence multiplicity. A target with a
@@ -5217,7 +5217,7 @@ theorem vector_schema_matches
           by_cases sameCount : sources.length = count
           · subst count
             simp only [CompiledSchema.vector, erase]
-            rw [raw_vector_match, smatchAtT, dif_pos rfl]
+            rw [raw_vector_match, smatchAtT, dite_eq_left rfl]
             dsimp only
             exact elementsMatch.observed raw typed related arguments argumentsCanonical
           · have lengthUnequal : sources.length ≠ (eraseArguments arguments).length := by
@@ -5226,7 +5226,7 @@ theorem vector_schema_matches
             simp only [CompiledSchema.vector, erase]
             rw [raw_vector_match, match_args_length_refusal site path locals.length
               sources (eraseArguments arguments) raw 0 lengthUnequal, smatchAtT]
-            rw [dif_neg (by
+            rw [dite_eq_right (by
               intro same
               have equal : sources.length = count := by cases same; rfl
               exact sameCount equal)]
@@ -5264,7 +5264,7 @@ theorem parameter_scope_of_nonempty
           · subst targetCount
             exact ⟨rfl, rfl, HEq.rfl⟩
           · simp only [ParameterScope.wrap, matchAt, matchAtWith] at nonempty
-            rw [if_neg (by simpa only [beq_iff_eq] using same)] at nonempty
+            rw [ite_eq_right (by simpa only [beq_iff_eq] using same)] at nonempty
             exact False.elim (nonempty rfl)
   | multiAbstractionBase binders name sort count =>
       cases targetScope with
@@ -5273,7 +5273,7 @@ theorem parameter_scope_of_nonempty
           · subst targetCount
             exact ⟨rfl, rfl, HEq.rfl⟩
           · simp only [ParameterScope.wrap, matchAt, matchAtWith] at nonempty
-            rw [if_neg (by simpa only [beq_iff_eq] using same)] at nonempty
+            rw [ite_eq_right (by simpa only [beq_iff_eq] using same)] at nonempty
             exact False.elim (nonempty rfl)
 
 /-- Ordered source success forces the complete declaration-derived scope
@@ -5357,7 +5357,7 @@ theorem parameter_scope_match {parameter : TermParam} {binders : List TypeExpr}
   cases scope <;>
     simp only [ParameterScope.wrap, ObjectRoundtrip.parameterChildSuffix,
       List.length_nil, List.length_cons, List.length_replicate,
-      List.append_nil, Nat.add_zero, matchAt, matchAtWith, beq_self_eq_true, if_true]
+      List.append_nil, Nat.add_zero, matchAt, matchAtWith, beq_self_eq_true, ite_true]
 
 /-- Successful unwrapping earns the actual suffix used by the source
 compiler, including its count-zero multiple-binder case. -/
@@ -5496,7 +5496,7 @@ theorem constructor_operator_of_nonempty
         simpa only [CanonicalObject, canonicalObject?, Bool.and_eq_true] using canonical
       simp only [erase, matchAt, matchAtWith] at nonempty
       by_cases sameLabel : label = declaration.label
-      · rw [if_pos (by simpa only [beq_iff_eq] using sameLabel)] at nonempty
+      · rw [ite_eq_left (by simpa only [beq_iff_eq] using sameLabel)] at nonempty
         have sameDeclaration := selected_constructor_declaration selected declaration
           supported.1 sameLabel.symm
         subst declaration
@@ -5505,7 +5505,7 @@ theorem constructor_operator_of_nonempty
         cases sameArity
         cases sameScopes
         rfl
-      · rw [if_neg (by simpa only [beq_iff_eq] using sameLabel)] at nonempty
+      · rw [ite_eq_right (by simpa only [beq_iff_eq] using sameLabel)] at nonempty
         exact False.elim (nonempty rfl)
   | collectionConstructor declaration member parameterName kind elementSort shape count =>
       simp only [erase, matchAt, matchAtWith] at nonempty
@@ -5556,7 +5556,7 @@ theorem constructor_schema_matches
             simpa only [CanonicalObject, canonicalObject?, Bool.and_eq_true] using targetCanonical
           exact supported.2
         simp only [CompiledSchema.constructor, erase]
-        rw [selected.named, matchAt, matchAtWith, if_pos (by simp), smatchAtT, dif_pos rfl]
+        rw [selected.named, matchAt, matchAtWith, ite_eq_left (by simp), smatchAtT, dite_eq_left rfl]
         exact argumentsMatch.observed raw typed related targets targetsCanonical
       · have refused : matchAt rule spec 0 site path locals.length raw
             (.apply label sources) (erase (Term.op operator targets)) = [] := by
@@ -5566,7 +5566,7 @@ theorem constructor_schema_matches
             arguments.scopes arguments.arguments operator targets targetCanonical
             site path locals.length raw nonempty))
         simp only [CompiledSchema.constructor]
-        rw [refused, smatchAtT, dif_neg same]
+        rw [refused, smatchAtT, dite_eq_right same]
         exact .refused
 
 
@@ -5671,7 +5671,7 @@ theorem vector_constructor_schema_matches
               using targetCanonical
           exact supported.2
         simp only [erase]
-        rw [raw_vector_match, smatchAtT, dif_pos rfl]
+        rw [raw_vector_match, smatchAtT, dite_eq_left rfl]
         exact elementsMatch.observed raw typed related targets targetsCanonical
       · have refused : matchAt rule spec 0 site path locals.length raw
             (.collection .vec sources none) (erase (Term.op operator targets)) = [] := by
@@ -5679,7 +5679,7 @@ theorem vector_constructor_schema_matches
           exact same (eq_of_heq (vector_constructor_operator_of_nonempty selected sources
             operator targets (congrArg TypeExpr.base selected.categorized) targetCanonical
             site path locals.length raw nonempty))
-        rw [refused, smatchAtT, dif_neg same]
+        rw [refused, smatchAtT, dite_eq_right same]
         exact .refused
 
 
@@ -5895,7 +5895,7 @@ private theorem erase_empty_prefix {locals : List TypeExpr} {sort : TypeExpr}
       (Γ := []) locals position) body) = erase body := by
   rw [erase_rename_shiftBy _ 0 0 (by
     intro result position
-    simpa only [Nat.zero_le, if_true, Nat.add_zero] using
+    simpa only [Nat.zero_le, ite_true, Nat.add_zero] using
       variableIndex_injected (S := SchemaSignature language rule spec) position)]
   exact Mettapedia.OSLF.MeTTaIL.Substitution.liftBVars_zero _ _
 
@@ -7328,12 +7328,12 @@ theorem assign_success_iff (initial : RawAccumulator) (name : String) (value : C
       · rintro ⟨final, assigned⟩ queried found
         have same : prior = value := by
           by_contra different
-          simp only [assign, stored, beq_iff_eq, if_neg different] at assigned
+          simp only [assign, stored, beq_iff_eq, ite_eq_right different] at assigned
           cases assigned
         exact (Option.some.inj found.symm).trans same
       · intro compatible
         have same := compatible prior rfl
-        exact ⟨initial, by simp only [assign, stored, beq_iff_eq, if_pos same]⟩
+        exact ⟨initial, by simp only [assign, stored, beq_iff_eq, ite_eq_left same]⟩
 
 /-- A correct original assignment update preserves agreement on any other
 actual source input inventory, including repeated names at other spines. -/
@@ -7584,7 +7584,7 @@ theorem multiLambda_schema_instance_matches {locals : List TypeExpr} {source : P
   intro initial bodies
   simp only [CompiledSchema.multiLambda, scopedInstantiation, ContextualAssignment.instantiate,
     ContextualAssignment.instantiateArgs, erase, erase_scoped_cast_append, matchAt, matchAtWith,
-    beq_self_eq_true, if_true]
+    beq_self_eq_true, ite_true]
   change InstanceMatchResults body.inputOccurrences initial bodies
     (matchAt rule spec ambient.length site (path ++ [0]) (locals.length + count) initial source
       (erase (scopedInstantiation bodies body.term)))
@@ -7602,7 +7602,7 @@ theorem parameter_scope_instance_match {parameter : TermParam} {binders : List T
   cases scope <;>
     simp only [ParameterScope.wrap, ObjectRoundtrip.parameterChildSuffix,
       List.length_nil, List.length_cons, List.length_replicate,
-      List.append_nil, Nat.add_zero, matchAt, matchAtWith, beq_self_eq_true, if_true]
+      List.append_nil, Nat.add_zero, matchAt, matchAtWith, beq_self_eq_true, ite_true]
 
 theorem parameter_body_instance_match {parameter : TermParam} {source : Pattern}
     (body : ParameterBody parameter source)
@@ -7716,7 +7716,7 @@ theorem constructor_schema_instance_matches {locals : List TypeExpr} {label : St
       site path := by
   intro initial bodies
   simp only [CompiledSchema.constructor, scopedInstantiation, ContextualAssignment.instantiate,
-    erase, matchAt, matchAtWith, selected.named, beq_self_eq_true, if_true]
+    erase, matchAt, matchAtWith, selected.named, beq_self_eq_true, ite_true]
   exact observed initial bodies
 
 theorem vector_schema_instance_matches {locals : List TypeExpr} {sources : List Pattern}
@@ -7726,7 +7726,7 @@ theorem vector_schema_instance_matches {locals : List TypeExpr} {sources : List 
     InstanceMatchesAt (ambient := ambient) (CompiledSchema.vector elements) site path := by
   intro initial bodies
   simp only [CompiledSchema.vector, scopedInstantiation, ContextualAssignment.instantiate,
-    erase, matchAt, matchAtWith, beq_self_eq_true, Option.isNone_none, Bool.true_and, if_true]
+    erase, matchAt, matchAtWith, beq_self_eq_true, Option.isNone_none, Bool.true_and, ite_true]
   exact observed initial bodies
 
 theorem vector_constructor_schema_instance_matches {locals : List TypeExpr} {sources : List Pattern}
@@ -7740,7 +7740,7 @@ theorem vector_constructor_schema_instance_matches {locals : List TypeExpr} {sou
   apply cast_sort_instance_matches
   intro initial bodies
   simp only [scopedInstantiation, ContextualAssignment.instantiate, erase, matchAt, matchAtWith,
-    beq_self_eq_true, Option.isNone_none, Bool.true_and, if_true]
+    beq_self_eq_true, Option.isNone_none, Bool.true_and, ite_true]
   exact observed initial bodies
 
 /-- Actual recursive source compilation earns matching at its contextual
@@ -7771,7 +7771,7 @@ theorem compileSchemaWithFuel?_instance_matches
   simp only [scopedInstantiation, ContextualAssignment.instantiate,
     schema_prefix_valuation, erase, matchAt, matchAtWith]
   rw [InputRecovery.variableIndex_injPrefix position, boundPosition?_index locals index sort admitted]
-  simp only [beq_self_eq_true, if_true]
+  simp only [beq_self_eq_true, ite_true]
   exact InstanceMatchResults.nilInputs initial bodies
 
 /-- Reconstruction observes the existing relational match and the existing
@@ -10227,7 +10227,7 @@ private theorem erased_selected_family {bound : List TypeExpr}
   by_cases same : other = position
   · subst other
     simp only [dite_true]
-  · simp only [dif_neg same]
+  · simp only [dite_eq_right same]
 
 theorem frameContext_fill {source target : Scope (signatureOf language)}
     (frame : BindingFrame (signatureOf language) source target)
@@ -12233,7 +12233,7 @@ theorem snapshot_free_eq_ofList (snapshot :
       by_cases same : entry.1 = name
       · simp [FreeTypeContext.ofList, same]
       · simp only [List.find?_cons, beq_eq_false_iff_ne.mpr same,
-          if_false, FreeTypeContext.ofList, same, ih]
+          ite_false, FreeTypeContext.ofList, same, ih]
 
 /-- The original source admission already requires distinct free names. -/
 theorem snapshot_names_unique {snapshot :
@@ -12541,9 +12541,9 @@ private theorem occurrenceAssignment_open_names (dependencies ambient depth : Na
   · have argumentIndex : index < arguments.length := by omega
     have present : arguments[index]? = some (arguments.get ⟨index, argumentIndex⟩) :=
       List.getElem?_eq_getElem argumentIndex
-    simp only [occurrenceAssignment, if_pos dependency, List.getD_eq_getElem?_getD,
+    simp only [occurrenceAssignment, ite_eq_left dependency, List.getD_eq_getElem?_getD,
       List.getElem?_map, present, Option.getD_some, Option.map_some]
-  · simp only [occurrenceAssignment, if_neg dependency]
+  · simp only [occurrenceAssignment, ite_eq_right dependency]
     exact NamedFreeContext.openNames_before (depth + ambient) names _ (by omega)
 
 /-- Every native-context occurrence, with the source dependency arguments
@@ -12587,7 +12587,7 @@ theorem Captured.occurrence_readback {language : LanguageDef} {entries : List (S
       simp only [List.length_append]
       omega
     simp only [occurrenceAssignment]
-    rw [if_neg later]
+    rw [ite_eq_right later]
     simp only [List.length_append]
     congr 1
     omega

@@ -177,11 +177,11 @@ theorem constantType_pred : R₀.constantType predName = some predType := by
   simp [R₀, withDestructor]
 
 theorem constantType_prop : R₀.constantType `hazard.prop = some U0 := by
-  simp only [R₀, withDestructor, if_neg prop_ne_pred]
+  simp only [R₀, withDestructor, ite_eq_right prop_ne_pred]
   exact codes.extend_constantType_of_code Tower.rules (by simp [codes, Codes.codeType])
 
 theorem constantType_all : R₀.constantType allName = some (codes.allType codes.propT) := by
-  simp only [R₀, withDestructor, if_neg all_ne_pred]
+  simp only [R₀, withDestructor, ite_eq_right all_ne_pred]
   refine codes.extend_constantType_of_code Tower.rules ?_
   exact codes.codeType_all (by decide) (by rfl)
 
@@ -453,11 +453,11 @@ theorem constantType_rec₁ : R₁.constantType recName = some recType := by
   simp [R₁, withRecursor]
 
 theorem constantType_prop₁ : R₁.constantType `hazard.prop = some U0 := by
-  simp only [R₁, withRecursor, if_neg prop_ne_rec]
+  simp only [R₁, withRecursor, ite_eq_right prop_ne_rec]
   exact codes.extend_constantType_of_code Tower.rules (by simp [codes, Codes.codeType])
 
 theorem constantType_all₁ : R₁.constantType allName = some (codes.allType codes.propT) := by
-  simp only [R₁, withRecursor, if_neg all_ne_rec]
+  simp only [R₁, withRecursor, ite_eq_right all_ne_rec]
   refine codes.extend_constantType_of_code Tower.rules ?_
   exact codes.codeType_all (by decide) (by rfl)
 
@@ -486,7 +486,7 @@ theorem imp_typed₁ {n : Nat} {Γ : Tower.Ctx n} {p q : Tower.Tm n}
     Typed R₁ Γ (codes.impOf p q) codes.propT := by
   have himp : R₁.constantType codes.imp = some codes.impType := by
     have ne : codes.imp ≠ recName := by decide
-    simp only [R₁, withRecursor, if_neg ne]
+    simp only [R₁, withRecursor, ite_eq_right ne]
     exact codes.extend_constantType_of_code Tower.rules (codes.codeType_imp (by decide))
   have formed : Typed R₁ .nil codes.impType
       (.head (.sort (.max Tower.zero (.max Tower.zero Tower.zero)))) :=

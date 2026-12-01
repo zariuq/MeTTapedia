@@ -700,38 +700,38 @@ theorem behaviouralDistance_eq_logicalDistance_on {region : Set S.Term}
       · rcases Q.exists_matching_successor_of_branching label (branching label members.2) step with
           large | ⟨second', secondStep, close⟩
         · left
-          simp only [regional, if_pos members]
+          simp only [regional, ite_eq_left members]
           exact large
         · right
           intro ε positive
           refine ⟨second', secondStep, ?_⟩
           have nextMembers : first' ∈ region ∧ second' ∈ region :=
             ⟨closed label members.1 step, closed label members.2 secondStep⟩
-          simp only [regional, if_pos members, if_pos nextMembers]
+          simp only [regional, ite_eq_left members, ite_eq_left nextMembers]
           linarith
       · left
-        simp only [regional, if_neg members]
+        simp only [regional, ite_eq_right members]
         exact Q.discount_le_one
     · intro label first second second' step
       by_cases members : first ∈ region ∧ second ∈ region
       · rcases Q.exists_matching_successor_of_branching label (branching label members.1)
             (right := first) step with large | ⟨first', firstStep, close⟩
         · left
-          simp only [regional, if_pos members]
+          simp only [regional, ite_eq_left members]
           rwa [Q.logicalDistance_symm]
         · right
           intro ε positive
           refine ⟨first', firstStep, ?_⟩
           have nextMembers : first' ∈ region ∧ second' ∈ region :=
             ⟨closed label members.1 firstStep, closed label members.2 step⟩
-          simp only [regional, if_pos members, if_pos nextMembers]
+          simp only [regional, ite_eq_left members, ite_eq_left nextMembers]
           rw [Q.logicalDistance_symm first' second', Q.logicalDistance_symm first second]
           linarith
       · left
-        simp only [regional, if_neg members]
+        simp only [regional, ite_eq_right members]
         exact Q.discount_le_one
   have upper := Q.behaviouralDistance_le bisim left right
-  simp only [regional, if_pos (And.intro leftMember rightMember)] at upper
+  simp only [regional, ite_eq_left (And.intro leftMember rightMember)] at upper
   exact le_antisymm upper (Q.logicalDistance_le_behaviouralDistance left right)
 
 /-! ## The zero kernel -/
@@ -767,10 +767,10 @@ theorem isBisimMetric_of_isGradedBisimulation {relation : S.Term → S.Term → 
       intro ε positive
       obtain ⟨right', rightStep, related'⟩ := bisimulation.1 related label step
       refine ⟨right', rightStep, ?_⟩
-      rw [if_pos related', if_pos related, mul_zero]
+      rw [ite_eq_left related', ite_eq_left related, mul_zero]
       linarith
     · left
-      rw [if_neg related]
+      rw [ite_eq_right related]
       exact Q.discount_le_one
   back label left right right' step := by
     by_cases related : relation left right
@@ -778,10 +778,10 @@ theorem isBisimMetric_of_isGradedBisimulation {relation : S.Term → S.Term → 
       intro ε positive
       obtain ⟨left', leftStep, related'⟩ := bisimulation.2.1 related label step
       refine ⟨left', leftStep, ?_⟩
-      rw [if_pos related', if_pos related, mul_zero]
+      rw [ite_eq_left related', ite_eq_left related, mul_zero]
       linarith
     · left
-      rw [if_neg related]
+      rw [ite_eq_right related]
       exact Q.discount_le_one
 
 /-- Graded bisimilar terms are at behavioural distance zero, with no
@@ -792,7 +792,7 @@ theorem behaviouralDistance_eq_zero_of_gradedBisimilar {left right : S.Term}
   obtain ⟨relation, bisimulation, related⟩ := bisimilar
   have bound := Q.behaviouralDistance_le
     (Q.isBisimMetric_of_isGradedBisimulation bisimulation) left right
-  rw [if_pos related] at bound
+  rw [ite_eq_left related] at bound
   exact le_antisymm bound ((Q.logicalDistance_nonneg left right).trans
     (Q.logicalDistance_le_behaviouralDistance left right))
 

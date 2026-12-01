@@ -453,12 +453,12 @@ theorem lookup_bindingsOf (substitution : Subst Labels) :
     rw [List.mapIdx_cons]
     by_cases same : first = name
     · subst same
-      simp only [beq_self_eq_true, if_true, Option.some.injEq] at found
+      simp only [beq_self_eq_true, ite_true, Option.some.injEq] at found
       subst found
       simp [applyBindings]
     · have different : (first == name) = false := by simpa using same
       rw [different] at found
-      simp only [Bool.false_eq_true, if_false, Option.map_eq_some_iff] at found
+      simp only [Bool.false_eq_true, ite_false, Option.map_eq_some_iff] at found
       obtain ⟨later, laterFound, rfl⟩ := found
       have earlier := lookup_bindingsOf (fun index => substitution (index + 1)) rest laterFound
       unfold lookupOrFvar bindingsOf at earlier

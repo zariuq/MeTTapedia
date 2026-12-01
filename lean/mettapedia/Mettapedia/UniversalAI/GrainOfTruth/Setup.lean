@@ -591,7 +591,7 @@ private theorem playerViewProbability_tsum_append_per_le {n : ℕ} (i : Fin n) (
                     have : HistElem.act (ja i) = HistElem.per x :=
                       (List.singleton_inj.mp hsuf)
                     cases this
-                  exact if_neg this
+                  exact ite_eq_right this
                 have hperSum :
                     (∑ jp : JointPercept n, A (JointHistElem.per jp)) =
                       ∑ jp : JointPercept n, historyProbability σ π (List.ofFn f ++ [JointHistElem.per jp]) := by
@@ -652,7 +652,7 @@ private theorem playerViewProbability_tsum_append_per_le {n : ℕ} (i : Fin n) (
                               (List.ofFn ((splitLastFunEquiv (α := JointHistElem n) m).symm (f, last))))
                         0) ?_
                   intro x
-                  exact if_neg (hcond last x)
+                  exact ite_eq_right (hcond last x)
                 simpa [A, hv] using hA
     -- Combine the three rewriting steps.
     calc

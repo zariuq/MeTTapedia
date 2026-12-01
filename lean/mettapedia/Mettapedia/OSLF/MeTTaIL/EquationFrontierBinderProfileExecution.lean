@@ -229,7 +229,7 @@ theorem relation_query_from_seed (allowed : List Token) (root : Match.Bindings)
     relationQueryStep (provider allowed) language root
       "allow" [.fvar "Q"] =
         (allowed.filter (fun key => key == token)).map (fun _ => root) := by
-  simp only [relationQueryStep, provider, if_true,
+  simp only [relationQueryStep, provider, ite_true,
     builtin_allow, List.nil_append, List.flatMap_map,
     query_row_from_seed root token _ found]
   induction allowed with
@@ -326,7 +326,7 @@ theorem extrusion_query_results (allowed : List Token) (ambient : Nat)
   have support : ScopedPremiseExecution.hasOccurrenceAt (extrusionSpec orientation) 0 = false := by
     cases orientation <;> decide +kernel
   simp only [FocusedRelationQueryExecution.queryResults, support, Bool.false_eq_true,
-    if_false, Pattern.freeFvarNames, List.flatMap_cons, List.flatMap_nil,
+    ite_false, Pattern.freeFvarNames, List.flatMap_cons, List.flatMap_nil,
     List.append_nil, List.eraseDups_cons, List.filter_nil, List.eraseDups_nil,
     query_projection]
   rw [relation_query_from_seed allowed [("Q", guard token)] token
@@ -345,7 +345,7 @@ theorem consume_query_results (allowed : List Token) (ambient : Nat)
   have support : ScopedPremiseExecution.hasOccurrenceAt consumeSpec 0 = false := by
     decide +kernel
   simp only [FocusedRelationQueryExecution.queryResults, support, Bool.false_eq_true,
-    if_false, Pattern.freeFvarNames, List.flatMap_cons, List.flatMap_nil,
+    ite_false, Pattern.freeFvarNames, List.flatMap_cons, List.flatMap_nil,
     List.append_nil, List.eraseDups_cons, List.filter_nil, List.eraseDups_nil,
     query_projection]
   rw [relation_query_from_seed allowed [("Q", guard token)] token

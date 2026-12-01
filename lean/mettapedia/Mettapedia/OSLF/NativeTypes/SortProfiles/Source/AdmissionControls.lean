@@ -106,7 +106,7 @@ theorem equation_only_constructor_executes :
 theorem directed_contract_refuses_same_constructor :
     compileNativeCode changedResult [] (leaves changedResult) literalFirstCode = .refused .rejectedLawProfile := by
   simp only [compileNativeCode,
-    show changedResult.logicFragment.core.structural = true from rfl, if_true, joint_law_contract_rejects]
+    show changedResult.logicFragment.core.structural = true from rfl, ite_true, joint_law_contract_rejects]
 
 theorem no_equations_whole_cube_but_not_joint_admission :
     Mettapedia.OSLF.NativeTypes.SortProfiles.Derived.center language = Finset.univ ∧

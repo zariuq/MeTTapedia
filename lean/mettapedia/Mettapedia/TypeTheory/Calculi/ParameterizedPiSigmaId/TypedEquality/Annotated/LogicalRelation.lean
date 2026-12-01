@@ -563,7 +563,7 @@ theorem RT.tm_type_iff {t : Tok} (ht : typeKind t.kind = true) {T M M' : CTm Hea
           RT H Γ false t (.app (.const K.holds) M) (.app (.const K.holds) M)
             (.app (.const K.holds) M')) := by
   rw [RT.eq_def]
-  simp only [ht, if_true]
+  simp only [ht, ite_true]
 
 theorem RT.tm_lam_iff {C X Y : List Tok} {T M M' : CTm Head n} :
     RT H Γ true (.fn .lam C X Y) T M M' ↔ ent [] (.fn .lam C X Y) = true ∨
@@ -574,13 +574,13 @@ theorem RT.tm_lam_iff {C X Y : List Tok} {T M M' : CTm Head n} :
         (∀ N, CTyped P Γ N D → (∀ x ∈ X, RT H Γ true x D N N) →
           ∀ y ∈ Y, RT H Γ true y (CTm.inst0 N E) (.app M N) (.app M' N)) := by
   rw [RT.eq_def]
-  simp only [Tok.kind, typeKind, Bool.false_eq_true, if_false, List.mem_attach, forall_const,
+  simp only [Tok.kind, typeKind, Bool.false_eq_true, ite_false, List.mem_attach, forall_const,
     Subtype.forall]
 
 theorem RT.tm_reflTag_iff {T M M' : CTm Head n} :
     RT H Γ true (.tag .refl) T M M' ↔ ∃ B x y r r', ReflRed H Γ T M M' B x y r r' := by
   rw [RT.eq_def]
-  simp only [ent_nil_tag, Bool.false_eq_true, false_or, Tok.kind, typeKind, if_false]
+  simp only [ent_nil_tag, Bool.false_eq_true, false_or, Tok.kind, typeKind, ite_false]
 
 theorem RT.tm_argRefl_iff {i : Nat} {C : List Tok} {s : Tok} {T M M' : CTm Head n} :
     RT H Γ true (.arg .refl i C s) T M M' ↔ ent [] (.arg .refl i C s) = true ∨
@@ -588,7 +588,7 @@ theorem RT.tm_argRefl_iff {i : Nat} {C : List Tok} {s : Tok} {T M M' : CTm Head 
         (∀ c ∈ C, RT H Γ true c B r x ∧ RT H Γ true c B r y ∧ RT H Γ true c B r r') ∧
         (i = 0 → RT H Γ true s B r x ∧ RT H Γ true s B r y ∧ RT H Γ true s B r r') := by
   rw [RT.eq_def]
-  simp only [Tok.kind, typeKind, Bool.false_eq_true, if_false, List.mem_attach, forall_const,
+  simp only [Tok.kind, typeKind, Bool.false_eq_true, ite_false, List.mem_attach, forall_const,
     Subtype.forall]
 
 theorem RT.tm_fnRefl_iff {C X Y : List Tok} {T M M' : CTm Head n} :
@@ -596,39 +596,39 @@ theorem RT.tm_fnRefl_iff {C X Y : List Tok} {T M M' : CTm Head n} :
       ∃ B x y r r', ReflRed H Γ T M M' B x y r r' ∧
         ∀ c ∈ C, RT H Γ true c B r x ∧ RT H Γ true c B r y ∧ RT H Γ true c B r r' := by
   rw [RT.eq_def]
-  simp only [Tok.kind, typeKind, Bool.false_eq_true, if_false, List.mem_attach, forall_const,
+  simp only [Tok.kind, typeKind, Bool.false_eq_true, ite_false, List.mem_attach, forall_const,
     Subtype.forall]
 
 theorem RT.tm_zero_iff {T M M' : CTm Head n} :
     RT H Γ true (.tag .zero) T M M' ↔ ZeroRed H Γ T M M' := by
   rw [RT.eq_def]
-  simp only [ent_nil_tag, Bool.false_eq_true, false_or, Tok.kind, typeKind, if_false]
+  simp only [ent_nil_tag, Bool.false_eq_true, false_or, Tok.kind, typeKind, ite_false]
 
 theorem RT.tm_succTag_iff {T M M' : CTm Head n} :
     RT H Γ true (.tag .succ) T M M' ↔ ∃ m m', SuccRed H Γ T M M' m m' := by
   rw [RT.eq_def]
-  simp only [ent_nil_tag, Bool.false_eq_true, false_or, Tok.kind, typeKind, if_false]
+  simp only [ent_nil_tag, Bool.false_eq_true, false_or, Tok.kind, typeKind, ite_false]
 
 theorem RT.tm_argSucc_iff {i : Nat} {C : List Tok} {s : Tok} {T M M' : CTm Head n} :
     RT H Γ true (.arg .succ i C s) T M M' ↔ ent [] (.arg .succ i C s) = true ∨
       ∃ m m', SuccRed H Γ T M M' m m' ∧ (∀ c ∈ C, RT H Γ true c (.const K.num) m m') ∧
         (i = 0 → RT H Γ true s (.const K.num) m m') := by
   rw [RT.eq_def]
-  simp only [Tok.kind, typeKind, Bool.false_eq_true, if_false, List.mem_attach, forall_const,
+  simp only [Tok.kind, typeKind, Bool.false_eq_true, ite_false, List.mem_attach, forall_const,
     Subtype.forall]
 
 theorem RT.tm_fnSucc_iff {C X Y : List Tok} {T M M' : CTm Head n} :
     RT H Γ true (.fn .succ C X Y) T M M' ↔ ent [] (.fn .succ C X Y) = true ∨
       ∃ m m', SuccRed H Γ T M M' m m' ∧ ∀ c ∈ C, RT H Γ true c (.const K.num) m m' := by
   rw [RT.eq_def]
-  simp only [Tok.kind, typeKind, Bool.false_eq_true, if_false, List.mem_attach, forall_const,
+  simp only [Tok.kind, typeKind, Bool.false_eq_true, ite_false, List.mem_attach, forall_const,
     Subtype.forall]
 
 theorem RT.tm_pairTag_iff {T M M' : CTm Head n} :
     RT H Γ true (.tag .pair) T M M' ↔
       ∀ D E, CRedTy H Γ T (.sigma D E) → CEqual P Γ (.fst M) (.fst M') D := by
   rw [RT.eq_def]
-  simp only [ent_nil_tag, Bool.false_eq_true, false_or, Tok.kind, typeKind, if_false]
+  simp only [ent_nil_tag, Bool.false_eq_true, false_or, Tok.kind, typeKind, ite_false]
 
 theorem RT.tm_argPair_iff {i : Nat} {C : List Tok} {s : Tok} {T M M' : CTm Head n} :
     RT H Γ true (.arg .pair i C s) T M M' ↔ ent [] (.arg .pair i C s) = true ∨
@@ -638,7 +638,7 @@ theorem RT.tm_argPair_iff {i : Nat} {C : List Tok} {s : Tok} {T M M' : CTm Head 
         (i = 1 → ∀ N Q, CRedTm H Γ (.fst M) Q D → CRedTm H Γ N Q D →
           RT H Γ true s (CTm.inst0 N E) (.snd M) (.snd M')) := by
   rw [RT.eq_def]
-  simp only [Tok.kind, typeKind, Bool.false_eq_true, if_false, List.mem_attach, forall_const,
+  simp only [Tok.kind, typeKind, Bool.false_eq_true, ite_false, List.mem_attach, forall_const,
     Subtype.forall]
 
 theorem RT.tm_fnPair_iff {C X Y : List Tok} {T M M' : CTm Head n} :
@@ -646,13 +646,13 @@ theorem RT.tm_fnPair_iff {C X Y : List Tok} {T M M' : CTm Head n} :
       ∀ D E, CRedTy H Γ T (.sigma D E) →
         CEqual P Γ (.fst M) (.fst M') D ∧ ∀ c ∈ C, RT H Γ true c D (.fst M) (.fst M') := by
   rw [RT.eq_def]
-  simp only [Tok.kind, typeKind, Bool.false_eq_true, if_false, List.mem_attach, forall_const,
+  simp only [Tok.kind, typeKind, Bool.false_eq_true, ite_false, List.mem_attach, forall_const,
     Subtype.forall]
 
 theorem RT.tm_ctorTag_iff {d c : DeclName} {fs : List FieldShape} {T M M' : CTm Head n} :
     RT H Γ true (.tag (.ctor d c fs)) T M M' ↔ ∃ ms ms', CtorRed H Γ d c fs T M M' ms ms' := by
   rw [RT.eq_def]
-  simp only [ent_nil_tag, Bool.false_eq_true, false_or, Tok.kind, typeKind, if_false]
+  simp only [ent_nil_tag, Bool.false_eq_true, false_or, Tok.kind, typeKind, ite_false]
 
 theorem RT.tm_field_iff {d c : DeclName} {fs : List FieldShape} {i : Nat} {C : List Tok}
     {s : Tok} {T M M' : CTm Head n} :
@@ -661,7 +661,7 @@ theorem RT.tm_field_iff {d c : DeclName} {fs : List FieldShape} {i : Nat} {C : L
         (∀ r ∈ C, ∀ A m m', FieldAt K d fs ms ms' 0 A m m' → RT H Γ true r A m m') ∧
         (∀ A m m', FieldAt K d fs ms ms' i A m m' → RT H Γ true s A m m') := by
   rw [RT.eq_def]
-  simp only [Tok.kind, typeKind, Bool.false_eq_true, if_false, List.mem_attach, forall_const,
+  simp only [Tok.kind, typeKind, Bool.false_eq_true, ite_false, List.mem_attach, forall_const,
     Subtype.forall]
 
 theorem RT.tm_fnCtor_iff {d c : DeclName} {fs : List FieldShape} {C X Y : List Tok}
@@ -670,7 +670,7 @@ theorem RT.tm_fnCtor_iff {d c : DeclName} {fs : List FieldShape} {C X Y : List T
       ∃ ms ms', CtorRed H Γ d c fs T M M' ms ms' ∧
         ∀ r ∈ C, ∀ A m m', FieldAt K d fs ms ms' 0 A m m' → RT H Γ true r A m m' := by
   rw [RT.eq_def]
-  simp only [Tok.kind, typeKind, Bool.false_eq_true, if_false, List.mem_attach, forall_const,
+  simp only [Tok.kind, typeKind, Bool.false_eq_true, ite_false, List.mem_attach, forall_const,
     Subtype.forall]
 
 /-- The term relation carries no clause at the tokens of the kinds of terms that no term
@@ -683,7 +683,7 @@ theorem RT.tm_other {t : Tok} {T M M' : CTm Head n}
     RT H Γ true t T M M' := by
   rw [RT.eq_def]
   refine .inr ?_
-  simp only [hk, Bool.false_eq_true, if_false]
+  simp only [hk, Bool.false_eq_true, ite_false]
   cases t with
   | tag k =>
       cases k

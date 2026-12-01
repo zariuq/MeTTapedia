@@ -95,10 +95,10 @@ theorem swapped_rows (first second : Interaction before) (prior : List (Term S �
   · have notSecond : occurrence ∉ second.made := by
       intro member
       exact Finset.disjoint_left.mp madeApart (by simpa using inFirst) (by simpa using member)
-    simp only [if_pos inFirst, if_neg notSecond, ContextualStoredRows.Row.map, earlier_becomes_later]
+    simp only [ite_eq_left inFirst, ite_eq_right notSecond, ContextualStoredRows.Row.map, earlier_becomes_later]
   · by_cases inSecond : occurrence ∈ second.made
-    · simp only [if_neg inFirst, if_pos inSecond, ContextualStoredRows.Row.map, later_becomes_earlier]
-    · simp only [if_neg inFirst, if_neg inSecond]
+    · simp only [ite_eq_right inFirst, ite_eq_left inSecond, ContextualStoredRows.Row.map, later_becomes_earlier]
+    · simp only [ite_eq_right inFirst, ite_eq_right inSecond]
       rw [ContextualStoredRows.Row.map_compose]
       exact congrArg (fun change => (before.inventory.rows occurrence).map locals change)
         (ContextualSelectedNames.captures_fixed locals before.declarations _ _)

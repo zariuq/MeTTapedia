@@ -808,14 +808,14 @@ theorem dedupSorted_eq_dedup : ∀ {items : List Pattern}, items.Pairwise Patter
     have tail := dedupSorted_eq_dedup (List.pairwise_cons.mp sorted).2
     by_cases same : first = second
     · subst same
-      rw [dedupSorted, if_pos rfl, tail, List.dedup_cons_of_mem (List.mem_cons_self ..)]
+      rw [dedupSorted, ite_eq_left rfl, tail, List.dedup_cons_of_mem (List.mem_cons_self ..)]
     · have absent : first ∉ second :: rest := by
         intro member
         rcases List.mem_cons.mp member with equal | later
         · exact same equal
         · exact same (antisymm ((List.pairwise_cons.mp sorted).1 second (List.mem_cons_self ..))
             ((List.pairwise_cons.mp (List.pairwise_cons.mp sorted).2).1 first later))
-      rw [dedupSorted, if_neg same, tail, List.dedup_cons_of_notMem absent]
+      rw [dedupSorted, ite_eq_right same, tail, List.dedup_cons_of_notMem absent]
 
 @[metta_head "gslt:canon:dedup-sorted"]
 theorem dedup_sorted_returns (state : State) : ∀ items : List Pattern,

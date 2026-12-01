@@ -114,18 +114,18 @@ theorem denote_typedDef : ∀ (type : TypeExpr) {Γ : Ctx Unit} (valuation : mod
     (model.denote (typedDef type) (model.extend (σ := setTy) valuation x)).down ↔ SetTyped x type
   | .base sort, _, valuation, x => by
     by_cases named : sort = "Set"
-    · simp only [typedDef, if_pos named]
+    · simp only [typedDef, ite_eq_left named]
       exact iff_of_true trivial named
-    · simp only [typedDef, if_neg named]
+    · simp only [typedDef, ite_eq_right named]
       exact iff_of_false id named
   | .collection kind element, _, valuation, x => by
     by_cases set : kind = .hashSet
-    · simp only [typedDef, if_pos set]
+    · simp only [typedDef, ite_eq_left set]
       change (∀ z : ZFSet.{0}, True → z ∈ x →
         (model.denote (typedDef element) (model.extend (σ := setTy) (model.extend (σ := setTy) valuation x) z)).down) ↔ _
       simp only [denote_typedDef element, true_implies]
       exact ⟨fun every => ⟨set, every⟩, fun found => found.2⟩
-    · simp only [typedDef, if_neg set]
+    · simp only [typedDef, ite_eq_right set]
       exact iff_of_false id fun found => set found.1
   | .arrow _ _, _, _, _ => iff_of_false id id
   | .multiBinder _, _, _, _ => iff_of_false id id
@@ -172,16 +172,16 @@ variable {Γ : Ctx Unit} (valuation : model.{0}.Valuation Γ)
 theorem denote_step (label : StepLabel) (source target : ZFSet.{0}) :
     (model.denote (zfRelations.step label) valuation source target).down ↔ extensional.step source label target := by
   by_cases labelled : memberLabel label
-  · simp only [zfRelations, if_pos labelled]
+  · simp only [zfRelations, ite_eq_left labelled]
     exact ⟨fun member => ⟨labelled, member⟩, fun found => found.2⟩
-  · simp only [zfRelations, if_neg labelled]
+  · simp only [zfRelations, ite_eq_right labelled]
     exact iff_of_false id fun found => labelled found.1
 
 theorem denote_split (kind : CollType) (whole first second : ZFSet.{0}) :
     (model.denote (zfRelations.split kind) valuation whole first second).down ↔
       extensional.split whole kind first second := by
   by_cases set : kind = .hashSet
-  · simp only [zfRelations, if_pos set]
+  · simp only [zfRelations, ite_eq_left set]
     change (∀ z : ZFSet.{0}, True → ((z ∈ whole → z ∈ first ∨ z ∈ second) ∧
       (z ∈ first ∨ z ∈ second → z ∈ whole))) ↔ _
     simp only [true_implies]
@@ -191,21 +191,21 @@ theorem denote_split (kind : CollType) (whole first second : ZFSet.{0}) :
     · rintro ⟨-, rfl⟩ z
       rw [ZFSet.mem_union]
       exact ⟨id, id⟩
-  · simp only [zfRelations, if_neg set]
+  · simp only [zfRelations, ite_eq_right set]
     exact iff_of_false id fun found => set found.1
 
 theorem denote_empty (kind : CollType) (whole : ZFSet.{0}) :
     (model.denote (zfRelations.empty kind) valuation whole).down ↔ extensional.empty whole kind := by
   by_cases set : kind = .hashSet
-  · simp only [zfRelations, if_pos set]
+  · simp only [zfRelations, ite_eq_left set]
     exact ⟨fun same => ⟨set, same⟩, fun found => found.2⟩
-  · simp only [zfRelations, if_neg set]
+  · simp only [zfRelations, ite_eq_right set]
     exact iff_of_false id fun found => set found.1
 
 theorem denote_single (kind : CollType) (whole member : ZFSet.{0}) :
     (model.denote (zfRelations.single kind) valuation whole member).down ↔ extensional.single whole kind member := by
   by_cases set : kind = .hashSet
-  · simp only [zfRelations, if_pos set]
+  · simp only [zfRelations, ite_eq_left set]
     change (∀ z : ZFSet.{0}, True → ((z ∈ whole → z = member) ∧ (z = member → z ∈ whole))) ↔ _
     simp only [true_implies]
     constructor
@@ -214,17 +214,17 @@ theorem denote_single (kind : CollType) (whole member : ZFSet.{0}) :
     · rintro ⟨-, rfl⟩ z
       rw [ZFSet.mem_singleton]
       exact ⟨id, id⟩
-  · simp only [zfRelations, if_neg set]
+  · simp only [zfRelations, ite_eq_right set]
     exact iff_of_false id fun found => set found.1
 
 theorem denote_named (term : Pattern) (whole : ZFSet.{0}) :
     (model.denote (zfRelations.named term) valuation whole).down ↔ extensional.named whole term := by
   by_cases holds : hereditary membership hfRule.category term = true
-  · simp only [zfRelations, if_pos holds]
+  · simp only [zfRelations, ite_eq_left holds]
     change (model.denote (isSet term) (model.extend (σ := setTy) valuation whole)).down ↔ _
     rw [denote_isSet ((hereditary_iff _).mp holds)]
     exact ⟨fun same => ⟨(hereditary_iff _).mp holds, same⟩, fun found => found.2⟩
-  · simp only [zfRelations, if_neg holds]
+  · simp only [zfRelations, ite_eq_right holds]
     exact iff_of_false id fun found => holds ((hereditary_iff _).mpr found.1)
 
 theorem denote_typed (type : TypeExpr) (whole : ZFSet.{0}) :

@@ -200,7 +200,7 @@ noncomputable def ofFullInhabitedDomains
       choose_admissible := fun τ => hFull _ _
       specified := ?_ }
   intro τ p _hp h
-  simp only [dif_pos h]
+  simp only [dite_eq_left h]
   exact (Classical.choose_spec h).2
 
 end HilbertChoice

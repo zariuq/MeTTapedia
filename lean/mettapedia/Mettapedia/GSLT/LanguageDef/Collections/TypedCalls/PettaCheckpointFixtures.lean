@@ -53,7 +53,7 @@ def missingResult : Services Unit := { services with
     by_cases missing : index = 1
     · simp [missing] at served
     · exact PettaSourceTypeServices.orderedGuard_exact [] world index store expected value answers
-        (by simpa only [missing, if_false] using served) }
+        (by simpa only [missing, ite_false] using served) }
 
 def erasedRange : Services Unit := { services with
   rows := fun world _ head arguments =>

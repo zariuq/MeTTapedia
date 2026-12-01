@@ -85,7 +85,7 @@ def Head.baseSymbol : Head → Option String
 inductive Reduct where
   | invoke (symbol : String) (actuals : List TypeTerm)
   | closure (symbol : String) (actuals : List TypeTerm)
-  | excess (symbol : String) (allowed : List Nat) (given : Nat)
+  | excess (symbol : String) (allowed : List Nat) («given» : Nat)
   | data (head : TypeTerm) (actuals : List TypeTerm)
 
 def atPhase (entry : Callable) (name : String) (actuals : List TypeTerm) : Phase → Reduct

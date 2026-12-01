@@ -116,7 +116,7 @@ theorem empty_provider_family_refuted : ¬ (inputFamily false).Meaning := by
   apply beq_iff_eq.mpr
   change modalReadout .possibility (request false) (completed false) (fun _ => true) = .decided false
   simp only [modalReadout, targets, no_rows_no_answers, List.map_nil, List.any_nil,
-    Bool.false_eq_true, if_false, completed_certificate, Bool.and_true]
+    Bool.false_eq_true, ite_false, completed_certificate, Bool.and_true]
   have admission : sourceAdmission (request false) = true := by
     simp only [sourceAdmission, Bool.and_eq_true]
     exact ⟨(admitted false).accepted,

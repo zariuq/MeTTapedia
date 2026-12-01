@@ -189,10 +189,10 @@ theorem owned_likelihood (prior : Prob Ω) (channels : Ω → J → Prob Y)
     · simp [h, (accepts ys).mpr h]
     · have no : ¬ (ownedModel prior channels owner test).accepts E ys = true :=
         fun hh => h ((accepts ys).mp hh)
-      rw [if_neg no]
+      rw [ite_eq_right no]
       obtain ⟨j, hj⟩ := not_forall.mp h
       symm
-      exact Finset.prod_eq_zero (Finset.mem_univ j) (if_neg hj)
+      exact Finset.prod_eq_zero (Finset.mem_univ j) (ite_eq_right hj)
   change (∑ ys : J → Y, if (ownedModel prior channels owner test).accepts E ys then
     ∏ j, (channels w j).1 (ys j) else 0) = _
   simp_rw [factor]

@@ -433,7 +433,7 @@ theorem terminal_classification_row_exact (digit : Nat) (bound : digit < 20) :
     simp
     omega
   rw [byteValue]
-  rw [if_pos (by omega)]
+  rw [ite_eq_left (by omega)]
   rw [show 65 + digit - 65 = digit by omega]
 
 /-- The prefix family maps directly to the verifier's prefix-byte row. -/
@@ -446,7 +446,7 @@ theorem prefix_classification_row_exact
     simp
     omega
   rw [byteValue]
-  rw [if_neg (by omega), if_pos (by omega)]
+  rw [ite_eq_right (by omega), ite_eq_left (by omega)]
   rw [show 84 + digit - 84 = digit by omega]
 
 /-- Negative control: a terminal byte cannot be classified as the adjacent
@@ -459,7 +459,7 @@ theorem terminal_digit_mutation_rejected (digit : Nat) (bound : digit < 19) :
       simp
       omega
     rw [byteValue]
-    rw [if_pos (by omega)]
+    rw [ite_eq_left (by omega)]
     rw [show 65 + digit - 65 = digit by omega]]
   intro equal
   injection equal with digitEqual

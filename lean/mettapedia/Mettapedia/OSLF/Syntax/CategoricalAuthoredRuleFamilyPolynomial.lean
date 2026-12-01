@@ -121,8 +121,8 @@ theorem action_family_square_iff {G H : EventSlice M P}
         actionToSlice M P (rules.get index) G (source index) ≫ f := by
       dsimp [ruleFamilyPolynomial, actionToFamily] at component
       rw [← Category.assoc, Limits.Sigma.ι_map,
-        Category.assoc, Limits.Sigma.ι_desc] at component
-      simpa only [← Category.assoc, Limits.Sigma.ι_desc,
+        Category.assoc, Sigma.ι_comp_desc] at component
+      simpa only [← Category.assoc, Sigma.ι_comp_desc,
         ruleSummand, List.get_eq_getElem] using component
     exact (action_square_iff M P (rules.get index) f
       (source index) (target index)).1 square
@@ -133,8 +133,8 @@ theorem action_family_square_iff {G H : EventSlice M P}
       (source index) (target index)).2 (each index)
     dsimp [ruleFamilyPolynomial, actionToFamily]
     rw [← Category.assoc, Limits.Sigma.ι_map,
-      Category.assoc, Limits.Sigma.ι_desc]
-    simpa only [← Category.assoc, Limits.Sigma.ι_desc,
+      Category.assoc, Sigma.ι_comp_desc]
+    simpa only [← Category.assoc, Sigma.ι_comp_desc,
       ruleSummand, List.get_eq_getElem] using square
 
 /-- Interpret an authored finite family of rules as one algebra of the

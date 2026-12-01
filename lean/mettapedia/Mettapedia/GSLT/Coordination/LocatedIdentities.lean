@@ -151,9 +151,9 @@ theorem used_update [DecidableEq O] (allocated : L → Finset O) (site : L) (mad
   · rintro (⟨l, member⟩ | new)
     · by_cases same : l = site
       · subst same
-        exact ⟨l, by rw [if_pos rfl]; exact Finset.mem_union_left _ member⟩
-      · exact ⟨l, by rw [if_neg same]; exact member⟩
-    · exact ⟨site, by rw [if_pos rfl]; exact Finset.mem_union_right _ new⟩
+        exact ⟨l, by rw [ite_eq_left rfl]; exact Finset.mem_union_left _ member⟩
+      · exact ⟨l, by rw [ite_eq_right same]; exact member⟩
+    · exact ⟨site, by rw [ite_eq_left rfl]; exact Finset.mem_union_right _ new⟩
 
 /-- An accepted located commit is the global step. -/
 theorem toNet_lstep_commit {net : LNet O L} (qualified : Qualified (maker := maker) net)
@@ -161,8 +161,8 @@ theorem toNet_lstep_commit {net : LNet O L} (qualified : Qualified (maker := mak
     (lstep label home maker net (.commit p)).toNet = step label home net.toNet (.commit p) := by
   have global := accepts_of_laccepts qualified accepts
   simp only [step]
-  rw [if_pos global]
-  simp only [lstep, if_pos accepts, LNet.toNet, LNet.used, used_update]
+  rw [ite_eq_left global]
+  simp only [lstep, ite_eq_left accepts, LNet.toNet, LNet.used, used_update]
 
 /-- A delivery is the global delivery. -/
 theorem toNet_lstep_deliver (net : LNet O L) (o : O) :
@@ -246,11 +246,11 @@ theorem lrun_refines {program : List (Placed O R L)} (homedAll : ∀ p ∈ progr
             have wholeNext : whole (lstep label home maker net (.commit p)).toNet =
                 fire (whole net.toNet) p.commit := by
               rw [toNet_lstep_commit qualified accepts]; exact wholeEq
-            simp only [lperformedAll, lperformed, if_pos accepts, List.singleton_append, lrunNet]
+            simp only [lperformedAll, lperformed, ite_eq_left accepts, List.singleton_append, lrunNet]
             rw [wholeNext] at legal final
             exact ⟨Executable.cons enabled legal, final⟩
           · have same : lstep label home maker net (.commit p) = net := by simp [lstep, accepts]
-            simp only [lperformedAll, lperformed, if_neg accepts, List.nil_append, lrunNet, same]
+            simp only [lperformedAll, lperformed, ite_eq_right accepts, List.nil_append, lrunNet, same]
             exact ih restProgram net qualified inv
       | deliver o =>
           have invNext : Inv label home program (lstep label home maker net (.deliver o)).toNet := by

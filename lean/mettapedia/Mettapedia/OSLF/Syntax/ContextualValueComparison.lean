@@ -62,7 +62,7 @@ theorem occurrenceSub_erases (dependencies ambient depth : Nat)
   intro s v
   cases s
   by_cases hdependency : varIndex v < dependencies
-  · simp only [occurrenceSub, hdependency, dite_true, occurrenceAssignment, if_pos]
+  · simp only [occurrenceSub, hdependency, dite_true, occurrenceAssignment, ite_eq_left]
     exact (rawArguments_getD arguments hdependency).symm
   · simp [occurrenceSub, occurrenceAssignment, hdependency]
     simp only [erase, varIndex_varOfFin]

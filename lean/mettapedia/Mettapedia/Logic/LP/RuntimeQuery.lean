@@ -4665,7 +4665,7 @@ theorem cutStep_retains_suffix {σ : LPSignature}
         control := { state.control with current := rest }
         choices := older
       } none := by
-  rw [cutStep, hDepth, hChoices, dif_pos (by simp)]
+  rw [cutStep, hDepth, hChoices, dite_eq_left (by simp)]
   simp only [retainBottom, ScopedCommit.retainBottom_append]
 
 /-- A cut whose captured depth is exactly the older suffix removes a newest

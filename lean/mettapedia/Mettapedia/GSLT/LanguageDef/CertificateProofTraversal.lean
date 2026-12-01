@@ -1798,7 +1798,7 @@ noncomputable def rowOutputs (goal : Pattern) (proof : RawOpenProof) :
     apply WordEqualityMachine.within (by
       simpa only [Program, CertificateChronologicalTraversal.Execution.rowCodec,
         CertificateDataEncoding.encodeProof, encodeWith, Codec.prod,
-        CertificateDataTraversal.ProductField.selected, if_true, TM2OutputsInTime] using run)
+        CertificateDataTraversal.ProductField.selected, ite_true, TM2OutputsInTime] using run)
     have first := CertificateDataTraversal.scanCost_add_one_le (CertificateDataEncoding.patternCodec.put goal)
     have second := CertificateDataTraversal.scanCost_add_one_le (CertificateDataEncoding.proofCodec.put proof)
     simp only [CertificateChronologicalTraversal.Execution.rowCodec, encodeWith, Codec.prod,
@@ -1966,7 +1966,7 @@ theorem fieldResult_root (proof : RawOpenProof) :
     obtain ⟨tail, shape⟩ := Field.proof_prefix proof
     rw [shape]; rfl
   unfold fieldResult
-  rw [headShape, if_pos rfl]
+  rw [headShape, ite_eq_left rfl]
   simp only [CertificateDataEncoding.encodeProof, decodeWith_encodeWith,
     Option.map_some, Option.getD_some]
 
@@ -2265,7 +2265,7 @@ noncomputable def trailingOutputs (source : CertificateChronologicalTraversal.So
   have root := CertificateChronologicalTraversal.Execution.fieldRun true none
     (CertificateDataEncoding.proofCodec.put source.2) rest
     ((CertificateArgumentFraming.framedArguments CertificateChronologicalTraversal.Execution.rowCodec source.1).reverse ++ []) [] (some 2)
-  simp only [if_true, List.append_nil] at root rows
+  simp only [ite_true, List.append_nil] at root rows
   have framing :
       none :: (CertificateDataEncoding.encodeProof source.2).reverse.map some ++
           (CertificateArgumentFraming.framedArguments CertificateChronologicalTraversal.Execution.rowCodec source.1).reverse =

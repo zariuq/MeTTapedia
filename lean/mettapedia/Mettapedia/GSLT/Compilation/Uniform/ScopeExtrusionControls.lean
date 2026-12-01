@@ -140,7 +140,7 @@ theorem inward_produces_lifted {language : LanguageDef} {rule : RewriteRule} {nu
   · rename_i key kind tail found
     split at rest
     · rename_i sameKind
-      simp only [found, sameKind, if_true, captureDepth, captureDepthList] at produced
+      simp only [found, sameKind, ite_true, captureDepth, captureDepthList] at produced
       exact ⟨_, tail, produced.symm⟩
     · cases rest
   · cases rest

@@ -51,7 +51,7 @@ theorem filter_related (predicate : Kind → Bool) {workers : ResultSet} {source
   | nil => exact .nil
   | @cons worker source workers sources here rest ih =>
       simp only [List.filter_cons, classify_related here]
-      cases predicate (sourceClassify source) <;> simp only [Bool.false_eq_true, if_false, if_true]
+      cases predicate (sourceClassify source) <;> simp only [Bool.false_eq_true, ite_false, ite_true]
       · exact ih
       · exact .cons here ih
 

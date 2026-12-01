@@ -31,9 +31,9 @@ theorem beta_mono_succ (fuel : Nat) (term normal : Tm)
       cases pass : Tm.normalizeOne term with
       | mk result stable =>
           cases stable
-          · simp only [Tm.normalize, pass, Bool.false_eq_true, if_false] at normalized ⊢
+          · simp only [Tm.normalize, pass, Bool.false_eq_true, ite_false] at normalized ⊢
             exact ih result normal normalized
-          · simpa only [Tm.normalize, pass, if_true] using normalized
+          · simpa only [Tm.normalize, pass, ite_true] using normalized
 
 theorem delta_mono_succ (environment : Environment) : ∀ (fuel : Nat) (term normal : Tm),
     deltaNormalize environment fuel term = some normal →
@@ -186,7 +186,7 @@ theorem different_iff (environment : Environment) (fuel : Nat) (left right l r :
               cases impossible
             · rintro ⟨different, al, ar⟩
               exact different (al.symm.trans ar)
-          · simp only [observe, first, second, if_neg same, Outcome.different.injEq, Option.some.injEq]
+          · simp only [observe, first, second, ite_eq_right same, Outcome.different.injEq, Option.some.injEq]
             constructor
             · rintro ⟨rfl, rfl⟩
               exact ⟨same, rfl, rfl⟩

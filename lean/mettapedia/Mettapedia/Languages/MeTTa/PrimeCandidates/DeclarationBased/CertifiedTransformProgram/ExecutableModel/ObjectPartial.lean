@@ -48,12 +48,12 @@ abbrev avoids {n : Nat} (t : Tower.Tm n) : Bool :=
 
 theorem searchSubst_ne {c : DeclName} (h : (c == searchN) = false) :
     searchSubst c = .const c := by
-  simp only [searchSubst, h, cond_false]
+  simp only [searchSubst, h, Bool.cond_false]
 
 theorem search_fixes (d : DeclName) (h : (!(d == searchN)) = true) :
     searchSubst d = .const d := by
   cases hb : d == searchN with
-  | false => simp only [searchSubst, hb, cond_false]
+  | false => simp only [searchSubst, hb, Bool.cond_false]
   | true =>
       rw [hb] at h
       exact (Bool.false_ne_true h).elim
@@ -378,25 +378,25 @@ theorem codeType_absent {c : DeclName} {T : Tower.Tm 0}
   simp only [Codes.codeType] at h
   cases hp : decide (c = programCodes.prop) with
   | true =>
-      rw [of_decide_eq_true hp, if_pos rfl] at h
+      rw [of_decide_eq_true hp, ite_eq_left rfl] at h
       cases h
       simp only [avoids, Tm.allConstants]
   | false =>
-      rw [if_neg (of_decide_eq_false hp)] at h
+      rw [ite_eq_right (of_decide_eq_false hp)] at h
       cases hh : decide (c = programCodes.holds) with
       | true =>
-          rw [of_decide_eq_true hh, if_pos rfl] at h
+          rw [of_decide_eq_true hh, ite_eq_left rfl] at h
           cases h
           decide
       | false =>
-          rw [if_neg (of_decide_eq_false hh)] at h
+          rw [ite_eq_right (of_decide_eq_false hh)] at h
           cases hi : decide (c = programCodes.imp) with
           | true =>
-              rw [of_decide_eq_true hi, if_pos rfl] at h
+              rw [of_decide_eq_true hi, ite_eq_left rfl] at h
               cases h
               decide
           | false =>
-              rw [if_neg (of_decide_eq_false hi)] at h
+              rw [ite_eq_right (of_decide_eq_false hi)] at h
               cases hq : programCodes.quantifiers c with
               | some A =>
                   rw [hq] at h
@@ -443,7 +443,7 @@ theorem search_fresh : objectRules.constantType searchN = none := by
       rw [ha, Option.map_none]
     have hEq : programCodes.equationCarrier searchN = none := by
       change (if true = true then (SetProfile.eqInstance? searchN).map typeTerm else none) = none
-      rw [if_pos rfl, he, Option.map_none]
+      rw [ite_eq_left rfl, he, Option.map_none]
     have hp' : searchN ≠ programCodes.prop := by
       change searchN ≠ propN
       exact hp
@@ -453,14 +453,14 @@ theorem search_fresh : objectRules.constantType searchN = none := by
     have hi' : searchN ≠ programCodes.imp := by
       change searchN ≠ impN
       exact hi
-    rw [Codes.codeType, if_neg hp', if_neg hh', if_neg hi']
+    rw [Codes.codeType, ite_eq_right hp', ite_eq_right hh', ite_eq_right hi']
     simp only [hq, hEq, Option.map_none]
   change (programCodes.codeType searchN).orElse (fun _ => rules.constantType searchN) = none
   rw [code]
   change rules.constantType searchN = none
   rw [rules]
   change (if true = true then allTypes searchN else none) = none
-  rw [if_pos rfl, allTypes]
+  rw [ite_eq_left rfl, allTypes]
   decide
 
 theorem search_typesAbsent {d : DeclName} {T : Tower.Tm 0}
@@ -552,7 +552,7 @@ theorem inst_decoder {n : Nat} {l r : Tower.Tm n}
         | false => exact searchSubst_ne hb
         | true =>
             have heq : e = searchN := LawfulBEq.eq_of_beq hb
-            rw [heq, if_pos rfl, search_apart.2.2.2.2, Option.map_none] at carrier'
+            rw [heq, ite_eq_left rfl, search_apart.2.2.2.2, Option.map_none] at carrier'
             cases carrier'
       have equated : programCodes.equationCarrier e = some A := by
         change (if true = true then (SetProfile.eqInstance? e).map typeTerm else none) = some A
@@ -676,7 +676,7 @@ the object package. -/
 theorem search_witness_image : Typed objectRules .nil searchWitness searchType := by
   have moved := searchWitnessed.conserves searchWitnessed.typed_const
   simp only [Statement.instConsts, Witnessed.subst, Ctx.instConsts, Tm.instConsts,
-    beq_self_eq_true, cond_true, Tm.liftClosed_at_zero] at moved
+    beq_self_eq_true, Bool.cond_true, Tm.liftClosed_at_zero] at moved
   have typeId :
       searchWitnessed.type.instConsts searchWitnessed.subst = searchWitnessed.type :=
     Tm.instConsts_of_allConstants searchWitnessed.subst searchWitnessed.fixes

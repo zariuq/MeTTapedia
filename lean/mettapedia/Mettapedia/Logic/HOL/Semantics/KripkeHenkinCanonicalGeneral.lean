@@ -70,7 +70,7 @@ theorem repK_treifyK {τ : Ty Base} {v : CanVal (Base := Base) Const τ}
     (h : AdmK (Base := Base) (Const := Const) τ v) :
     RepK (Base := Base) (Const := Const) τ v
       (treifyK (Base := Base) (Const := Const) τ v) := by
-  rw [treifyK, dif_pos h]
+  rw [treifyK, dite_eq_left h]
   exact h.choose_spec
 
 /-- Denotation of closed terms by recursion on type: membership upsets at

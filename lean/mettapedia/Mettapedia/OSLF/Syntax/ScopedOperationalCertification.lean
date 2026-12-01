@@ -75,7 +75,7 @@ theorem selected_premise_has_frame
           refine ⟨.step index ordinal evidence, rfl, ?_⟩
           apply (premiseFrame_nonempty_iff oracle relEnv lang rule spec
             ambient index _ initial final _).mpr
-          simp only [premiseResults, wellScoped, if_true]
+          simp only [premiseResults, wellScoped, ite_true]
           apply (mem_stepResults_iff_shape_selection oracle rule spec
             ambient index _ _ _ initial final _).mpr
           exact ⟨stepShape, ⟨evidence, ordinal, selected⟩, rfl⟩

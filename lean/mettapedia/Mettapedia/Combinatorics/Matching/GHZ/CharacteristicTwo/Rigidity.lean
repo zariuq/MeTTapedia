@@ -127,10 +127,10 @@ theorem exists_torus_zero [Infinite F] (ℓ : Fin 3 → F) {j j' : Fin 3} (hjj :
         (if l = j then t else if l = j' then -(ℓ j * t + r) / ℓ j' else 1) - 1)) = 0 := by
       refine Finset.sum_eq_zero fun l _ => ?_
       by_cases h : l = j ∨ l = j'
-      · rw [if_pos h, mul_zero]
+      · rw [ite_eq_left h, mul_zero]
       · push Not at h
-        rw [if_neg (by tauto), if_neg h.1, if_neg h.2, sub_self, mul_zero]
-    rw [hz, add_zero, if_pos rfl, if_neg (Ne.symm hjj), if_pos rfl]
+        rw [ite_eq_right (by tauto), ite_eq_right h.1, ite_eq_right h.2, sub_self, mul_zero]
+    rw [hz, add_zero, ite_eq_left rfl, ite_eq_right (Ne.symm hjj), ite_eq_left rfl]
     field_simp
     ring
 

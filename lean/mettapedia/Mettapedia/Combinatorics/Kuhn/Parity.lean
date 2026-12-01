@@ -193,7 +193,7 @@ theorem canLower_of_mem_doorsAt_last (proper : Proper (q + 1) label)
     have step : (σ.order.symm (σ.order (Fin.last m)) : ℕ) = m := (σ.last_iff _).mp rfl
     have upper := j.2
     simp only [vertex, step, zero, Fin.val_castSucc]
-    rw [if_neg (by omega)]
+    rw [ite_eq_right (by omega)]
   exact proper.ne_succ_of_eq_zero _ _ coordinate same
 
 /-- A door at the first position that cannot be rotated up lies where
@@ -213,7 +213,7 @@ theorem order_zero_of_mem_doorsAt_zero (proper : Proper (q + 1) label)
   have coordinate : σ.vertex j.succ (σ.order 0) = q + 1 := by
     have step : (σ.order.symm (σ.order 0) : ℕ) = 0 := (σ.first_iff _).mp rfl
     simp only [vertex, step, Fin.val_succ]
-    rw [if_pos (by omega)]
+    rw [ite_eq_left (by omega)]
     exact top
   have bound := proper.succ_le_of_eq_top _ _ coordinate
   have labelled : label (σ.vertex j.succ) = (0 : Fin (m + 1)).succ := same
@@ -256,11 +256,11 @@ theorem lift_vertex_succ (τ : GridSimplex (q + 1) m) (j : Fin (m + 1)) :
   refine Fin.cases ?_ (fun i => ?_) i
   · simp only [vertex, lift_order_symm_zero, lift_base_zero, Fin.cons_zero, Fin.val_succ,
       Fin.val_zero, Fin.val_last]
-    rw [if_pos (Nat.succ_pos _)]
+    rw [ite_eq_left (Nat.succ_pos _)]
   · simp only [vertex, lift_order_symm_succ, lift_base_succ, Fin.cons_succ, Fin.val_succ]
     by_cases before : (τ.order.symm i : ℕ) < (j : ℕ)
-    · rw [if_pos (by omega), if_pos before]
-    · rw [if_neg (by omega), if_neg before]
+    · rw [ite_eq_left (by omega), ite_eq_left before]
+    · rw [ite_eq_right (by omega), ite_eq_right before]
 
 theorem lift_not_canRaise (τ : GridSimplex (q + 1) m) : ¬τ.lift.CanRaise := by
   unfold CanRaise
@@ -407,9 +407,9 @@ theorem odd_card_complete (q : ℕ) :
       rw [natCast_card_doors]
       by_cases complete : σ.Complete label
       · have surjective : Function.Surjective (σ.labels label) := complete
-        rw [if_pos complete, if_pos surjective, Nat.cast_one]
+        rw [ite_eq_left complete, ite_eq_left surjective, Nat.cast_one]
       · have notSurjective : ¬Function.Surjective (σ.labels label) := complete
-        rw [if_neg complete, if_neg notSurjective, Nat.cast_zero]
+        rw [ite_eq_right complete, ite_eq_right notSurjective, Nat.cast_zero]
     -- position by position
     have byPosition : ∑ σ : GridSimplex (q + 1) (m + 1), (doors (σ.labels label) 0).card =
         ∑ k : Fin (m + 2), (doorsAt (q := q) label k).card := by
@@ -540,7 +540,7 @@ theorem succ_le_topLabel {flags : Fin n → Bool} {i : Fin n} (set : flags i = t
     i.succ ≤ topLabel flags := by
   have member : i ∈ univ.filter fun i => flags i = true := mem_filter.mpr ⟨mem_univ _, set⟩
   unfold topLabel
-  rw [dif_pos ⟨i, member⟩]
+  rw [dite_eq_left ⟨i, member⟩]
   exact Fin.succ_le_succ_iff.mpr (le_max' _ _ member)
 
 theorem flag_of_topLabel_eq_zero {flags : Fin n → Bool} (zero : topLabel flags = 0)

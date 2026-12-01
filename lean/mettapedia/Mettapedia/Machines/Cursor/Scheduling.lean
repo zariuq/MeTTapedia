@@ -307,7 +307,7 @@ theorem packed_kernel_reference_at (schedule : List (Command Id))
       by_cases same : command.1 = id
       · subst id
         simp only [allocation, SnapshotBatch.Kernel.step,
-          packedQuantumKernel, Function.update_self, if_true]
+          packedQuantumKernel, Function.update_self, ite_true]
         exact (resumePacked_add M C charge command.2 (allocation command.1 rest)
           (pool command.1)).symm
       · have different : id ≠ command.1 := Ne.symm same

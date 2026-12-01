@@ -125,7 +125,7 @@ theorem projection_does_not_export_an_older_variable (entry : World) (next : Nat
     (published : project entry next live request answer = .ok bindings) :
     ∀ identity ∈ raw.support, entry.world.nextScope ≤ identity.scope := by
   have intact := projection_keeps_the_caller_prefix entry next live request answer bindings published
-  simp only [project, intact, if_true, captured, Except.mapError, Bind.bind, Except.bind] at published
+  simp only [project, intact, ite_true, captured, Except.mapError, Bind.bind, Except.bind] at published
   cases located : raw.support.find? (fun identity => decide (identity.scope < entry.world.nextScope)) with
   | some identity => simp [located] at published
   | none =>

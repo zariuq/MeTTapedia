@@ -483,12 +483,12 @@ theorem firstIndex_rel {R : Nat → Nat → Prop} (bij : PartialBijection R) {x 
       simp only [firstIndex]
       by_cases ax : a = x
       · subst ax
-        rw [if_pos rfl, if_pos (bij.functional _ _ _ ab xy)]
+        rw [ite_eq_left rfl, ite_eq_left (bij.functional _ _ _ ab xy)]
       · have by' : b ≠ y := by
           intro same
           have xb : R x b := same ▸ xy
           exact ax (bij.injective _ _ _ ab xb)
-        rw [if_neg ax, if_neg by', firstIndex_rel bij xy tail]
+        rw [ite_eq_right ax, ite_eq_right by', firstIndex_rel bij xy tail]
 
 theorem map_eq_of_forall₂ {α β γ : Type} {R : α → β → Prop} {f : α → γ} {g : β → γ}
     (pointwise : ∀ x y, R x y → f x = g y) :
@@ -1041,7 +1041,7 @@ theorem columns₁₂ : ∀ k, ∃ swap : Bool, ∀ h, h < 2 → answers₂ k (f
   by_cases q1 : k = "q1"
   · exact ⟨false, fun h _ => by simp [answers₁, answers₂, flip, q1]⟩
   · refine ⟨true, fun h lt => ?_⟩
-    simp only [answers₁, answers₂, flip, q1, if_false, if_true]
+    simp only [answers₁, answers₂, flip, q1, ite_false, ite_true]
     rcases (by omega : h = 0 ∨ h = 1) with rfl | rfl <;> simp
 
 theorem columns₂₁ : ∀ k, ∃ swap : Bool, ∀ h, h < 2 → answers₁ k (flip swap h) = answers₂ k h := by
@@ -1049,7 +1049,7 @@ theorem columns₂₁ : ∀ k, ∃ swap : Bool, ∀ h, h < 2 → answers₁ k (f
   by_cases q1 : k = "q1"
   · exact ⟨false, fun h _ => by simp [answers₁, answers₂, flip, q1]⟩
   · refine ⟨true, fun h lt => ?_⟩
-    simp only [answers₁, answers₂, flip, q1, if_false, if_true]
+    simp only [answers₁, answers₂, flip, q1, ite_false, ite_true]
     rcases (by omega : h = 0 ∨ h = 1) with rfl | rfl <;> simp
 
 /-- **No client that may compare sealed values by identity tells the two

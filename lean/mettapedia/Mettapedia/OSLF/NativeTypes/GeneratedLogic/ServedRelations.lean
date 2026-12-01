@@ -46,14 +46,14 @@ theorem mem_served_iff (provider : GeneralPremise.ProviderSnapshot) (dynamic : G
   · constructor
     · rintro ⟨row, member, selected⟩
       by_cases same : row.relation = relation
-      · rw [if_pos same] at selected
+      · rw [ite_eq_left same] at selected
         exact ⟨row, member, same, Option.some.inj selected⟩
-      · rw [if_neg same] at selected
+      · rw [ite_eq_right same] at selected
         cases selected
     · rintro ⟨row, member, same, rfl⟩
-      exact ⟨row, member, by rw [if_pos same]⟩
+      exact ⟨row, member, by rw [ite_eq_left same]⟩
   · by_cases dynamicRelation : relation ∈ provider.dynamicRelations
-    · rw [if_pos dynamicRelation]
+    · rw [ite_eq_left dynamicRelation]
       constructor
       · intro member
         cases served : dynamic.rows? relation request with
@@ -64,7 +64,7 @@ theorem mem_served_iff (provider : GeneralPremise.ProviderSnapshot) (dynamic : G
       · rintro ⟨-, rows, source, member⟩
         rw [(dynamic.rows_exact relation request rows).mpr source]
         exact member
-    · rw [if_neg dynamicRelation]
+    · rw [ite_eq_right dynamicRelation]
       simp [dynamicRelation]
 
 end Mettapedia.OSLF.NativeTypes.GeneratedLogic.ServedRelations

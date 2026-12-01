@@ -576,7 +576,7 @@ mutual
           simp only [goalHolds, succTerm, RootRewritesOnTheStep.inst_appTerm, RootRewritesOnTheStep.inst_symTerm,
             DemandTransformation.inst_unknown, indexIs, dIs] at asked
           have below := atMost_sound scope depth (index + 1) d _ asked
-          rw [← output, indexIs, instantiateBVarAt_bvar, if_pos (by omega)]
+          rw [← output, indexIs, instantiateBVarAt_bvar, ite_eq_left (by omega)]
           rfl
         · simp only [instantiateHere, triple, bvarTerm, RootRewritesOnTheStep.inst_appTerm,
             RootRewritesOnTheStep.inst_symTerm, DemandTransformation.inst_unknown, Expr.app.injEq] at input output
@@ -587,8 +587,8 @@ mutual
           have asked := goals _ List.mem_cons_self
           simp only [goalHolds, triple, RootRewritesOnTheStep.inst_appTerm, RootRewritesOnTheStep.inst_symTerm,
             DemandTransformation.inst_unknown, dIs, rIs] at asked
-          rw [← output, lift_sound scope depth 0 d r _ asked, instantiateBVarAt_bvar, if_neg (by omega),
-            if_pos rfl]
+          rw [← output, lift_sound scope depth 0 d r _ asked, instantiateBVarAt_bvar, ite_eq_right (by omega),
+            ite_eq_left rfl]
         · simp only [instantiateAbove, triple, bvarTerm, succTerm, RootRewritesOnTheStep.inst_appTerm,
             RootRewritesOnTheStep.inst_symTerm, DemandTransformation.inst_unknown, Expr.app.injEq] at input output
           obtain ⟨⟨dIs, -⟩, pIs⟩ := input
@@ -598,7 +598,7 @@ mutual
           simp only [goalHolds, RootRewritesOnTheStep.inst_appTerm, DemandTransformation.inst_unknown, dIs,
             mIs] at asked
           have above := atMost_sound scope depth d m _ asked
-          rw [← output, mIs, instantiateBVarAt_bvar, if_neg (by omega), if_neg (by omega)]
+          rw [← output, mIs, instantiateBVarAt_bvar, ite_eq_right (by omega), ite_eq_right (by omega)]
           rfl
         · simp only [instantiateFvar, triple, RootRewritesOnTheStep.inst_appTerm, RootRewritesOnTheStep.inst_symTerm,
             DemandTransformation.inst_unknown, Expr.app.injEq] at input output
@@ -703,7 +703,7 @@ mutual
               simp only [instantiateBelow, List.mem_cons, List.not_mem_nil, or_false] at inside
               subst inside
               simpa [goalHolds, succTerm, pick, unit, numeral] using ordered)
-          rw [instantiateBVarAt_bvar, if_pos below]
+          rw [instantiateBVarAt_bvar, ite_eq_left below]
           simpa [instantiateBelow, triple, bvarTerm, pick, encode] using clause
         · have lifted := lift_complete (R := R) scope 0 index r
           have clause := derives_of_clause (R := R) (scope.included instantiateHere (by simp [scopeClauses]))
@@ -711,7 +711,7 @@ mutual
               simp only [instantiateHere, List.mem_cons, List.not_mem_nil, or_false] at inside
               subst inside
               simpa [goalHolds, triple, pick, numeral] using lifted)
-          rw [instantiateBVarAt_bvar, if_neg (Nat.lt_irrefl _), if_pos rfl]
+          rw [instantiateBVarAt_bvar, ite_eq_right (Nat.lt_irrefl _), ite_eq_left rfl]
           simpa [instantiateHere, triple, bvarTerm, pick, encode] using clause
         · obtain ⟨m, rfl⟩ : ∃ m, index = m + 1 := ⟨index - 1, by omega⟩
           have ordered := atMost_complete (R := R) scope d m (by omega)
@@ -720,7 +720,7 @@ mutual
               simp only [instantiateAbove, List.mem_cons, List.not_mem_nil, or_false] at inside
               subst inside
               simpa [goalHolds, pick, unit] using ordered)
-          rw [instantiateBVarAt_bvar, if_neg (by omega), if_neg (by omega)]
+          rw [instantiateBVarAt_bvar, ite_eq_right (by omega), ite_eq_right (by omega)]
           simpa [instantiateAbove, triple, bvarTerm, succTerm, pick, encode, numeral] using clause
     | d, .fvar name => by
         have clause := derives_of_clause (R := R) (scope.included instantiateFvar (by simp [scopeClauses]))
@@ -1843,7 +1843,7 @@ mutual
             DemandTransformation.inst_unknown, indexIs, dIs] at asked
           have below := atMost_sound abstracts.scope depth (index + 1) d _ asked
           refine ⟨.bvar index, by rw [← output, indexIs]; rfl, ?_⟩
-          rw [instantiateBVarAt_bvar, if_pos (by omega)]
+          rw [instantiateBVarAt_bvar, ite_eq_left (by omega)]
         · simp only [abstractHere, triple, bvarTerm, RootRewritesOnTheStep.inst_appTerm,
             RootRewritesOnTheStep.inst_symTerm, DemandTransformation.inst_unknown, Expr.app.injEq] at input output
           obtain ⟨⟨dIs, rIs⟩, uIs⟩ := input
@@ -1852,7 +1852,7 @@ mutual
             DemandTransformation.inst_unknown, dIs, rIs, uIs] at asked
           have lifted := lift_sound abstracts.scope depth 0 d r _ asked
           refine ⟨.bvar d, by rw [← output, dIs]; rfl, ?_⟩
-          rw [instantiateBVarAt_bvar, if_neg (by omega), if_pos rfl]
+          rw [instantiateBVarAt_bvar, ite_eq_right (by omega), ite_eq_left rfl]
           exact (RootRewritesOnTheStep.encode_injective lifted).symm
         · simp only [abstractAbove, triple, bvarTerm, succTerm, RootRewritesOnTheStep.inst_appTerm,
             RootRewritesOnTheStep.inst_symTerm, DemandTransformation.inst_unknown, Expr.app.injEq] at input output
@@ -1863,7 +1863,7 @@ mutual
             indexIs] at asked
           have above := atMost_sound abstracts.scope depth d index _ asked
           refine ⟨.bvar (index + 1), by rw [← output, indexIs]; rfl, ?_⟩
-          rw [instantiateBVarAt_bvar, if_neg (by omega), if_neg (by omega)]
+          rw [instantiateBVarAt_bvar, ite_eq_right (by omega), ite_eq_right (by omega)]
           rfl
         · simp only [abstractFvar, triple, RootRewritesOnTheStep.inst_appTerm, RootRewritesOnTheStep.inst_symTerm,
             DemandTransformation.inst_unknown, Expr.app.injEq] at input output

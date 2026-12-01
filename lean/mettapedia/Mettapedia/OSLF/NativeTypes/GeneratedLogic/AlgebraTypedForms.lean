@@ -132,23 +132,23 @@ theorem canonicalDetermined (laws : BareBagTheory language bag unit) (cover : So
   determined term := by
     unfold canon
     by_cases admitted : domain language sorts term = true
-    · rw [if_pos admitted, admitted]
+    · rw [ite_eq_left admitted, admitted]
       obtain ⟨sort, member, admissible⟩ := domain_iff.mp admitted
       exact domain_iff.mpr ⟨sort, member, normalForm_admissible laws admissible⟩
-    · rw [if_neg admitted]
+    · rw [ite_eq_right admitted]
   equivalent {term} admitted := by
     unfold canon
-    rw [if_pos admitted]
+    rw [ite_eq_left admitted]
     obtain ⟨sort, -, admissible⟩ := domain_iff.mp admitted
     exact objectEquivalent_of_path laws (path_normalForm laws defaultBasePremises term admissible rfl) admissible
   same {first second} admitted equivalent := by
     have secondAdmitted := (domain_iff_of_equivalent cover metadata equivalent).mp admitted
     unfold canon
-    rw [if_pos admitted, if_pos secondAdmitted]
+    rw [ite_eq_left admitted, ite_eq_left secondAdmitted]
     exact normalForm_eq_of_objectEquivalent laws equivalent
   closed {term} admitted := by
     unfold canon
-    rw [if_pos admitted]
+    rw [ite_eq_left admitted]
     obtain ⟨sort, -, admissible⟩ := domain_iff.mp admitted
     have before := admissible.typed.isWellScopedAt
     have after := (normalForm_admissible laws admissible).typed.isWellScopedAt

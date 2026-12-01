@@ -381,9 +381,9 @@ theorem unfoldOne_applyBindings_schema {row : Row} (formed : row.WellFormed)
           exact unfoldOne_applyBindings_schema formed bindings argument (schemas.member member)
         rw [applyBindings_apply, unfoldOne_apply, unfoldOne_apply, List.length_map]
         by_cases saturated : constructor = row.head ∧ arguments.length = row.formals.length
-        · rw [if_pos saturated, if_pos saturated,
+        · rw [ite_eq_left saturated, ite_eq_left saturated,
             applyBindings_comp_zip _ (by simp [saturated.2]) row.body formed.schema, pointwise]
-        · rw [if_neg saturated, if_neg saturated, applyBindings_apply, pointwise]
+        · rw [ite_eq_right saturated, ite_eq_right saturated, applyBindings_apply, pointwise]
   | .bvar _, schema => by cases schema
   | .lambda _ _, schema => by cases schema
   | .multiLambda _ _ _, schema => by cases schema

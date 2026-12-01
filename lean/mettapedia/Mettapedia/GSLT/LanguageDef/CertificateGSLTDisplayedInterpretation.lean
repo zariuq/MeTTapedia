@@ -80,8 +80,8 @@ theorem Interpretation.derivationComprehension_projection
     {source target : Object}
     (interpretation : Interpretation source target) :
     interpretation.derivationComprehensionFunctor ⋙
-        CategoryOfElements.π (derivationFamily target.definition) =
-      CategoryOfElements.π (derivationFamily source.definition) ⋙
+        Functor.Elements.π (derivationFamily target.definition) =
+      Functor.Elements.π (derivationFamily source.definition) ⋙
         interpretation.goalElementsFunctor := by
   rfl
 

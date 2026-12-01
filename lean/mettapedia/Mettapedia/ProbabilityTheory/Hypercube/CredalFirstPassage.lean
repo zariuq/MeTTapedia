@@ -27,10 +27,10 @@ noncomputable def fromPrior (p : Prob (Fin k)) (K : Fin k → Prob (Fin k)) : Ma
 private theorem initial_mixture (p : Prob (Fin k)) :
     (MeasurableModels.toPMF p).toMeasure = ∑ x, ENNReal.ofReal (p.1 x) • Measure.dirac x := by
   ext event measurable
-  rw [PMF.toMeasure_apply _ measurable,tsum_fintype,Measure.finsetSum_apply]
+  rw [PMF.toMeasure_apply _ measurable,tsum_fintype,sum_apply]
   apply Finset.sum_congr rfl
   intro x _
-  by_cases member : x ∈ event <;> simp [Measure.smul_apply,Measure.dirac_apply' _ measurable,member]
+  by_cases member : x ∈ event <;> simp [Measure.dirac_apply' _ measurable,member]
 
 private noncomputable def evolve (p : Prob (Fin k)) (K : Fin k → Prob (Fin k)) (μ : Measure (Fin k)) :=
   ProbabilityTheory.Kernel.trajMeasure (X := fun _ : Nat => Fin k) μ (nextKernel (fromPrior p K))
@@ -45,6 +45,7 @@ private theorem evolve_smul (p : Prob (Fin k)) (K : Fin k → Prob (Fin k)) (c :
     evolve p K (c • μ) = c • evolve p K μ := by
   unfold evolve ProbabilityTheory.Kernel.trajMeasure
   rw [Measure.map_smul,Measure.comp_smul]
+  exact (MeasurableEquiv.piUnique (fun _ : Finset.Iic 0 => Fin k)).symm.measurable.aemeasurable
 
 private theorem same_trajectory (μ : Measure (Fin k)) {κ η : (n : Nat) →
     ProbabilityTheory.Kernel (PrefixState k n) (Fin k)}
@@ -87,8 +88,8 @@ theorem path_mixture (p : Prob (Fin k)) (K : Fin k → Prob (Fin k)) :
 theorem probability_of_prior (p : Prob (Fin k)) (K : Fin k → Prob (Fin k)) (goal : Fin k → Bool) :
     (markovSequenceMeasure (fromPrior p K)).real {ω | ∃ t, goal (ω t) = true} =
       FiniteCredal.expectation p (limit K goal) := by
-  rw [Measure.real, path_mixture,Measure.finsetSum_apply]
-  simp only [Measure.smul_apply,smul_eq_mul,FirstPassagePathLaw.event_law,
+  rw [Measure.real, path_mixture,sum_apply]
+  simp only [smul_apply,smul_eq_mul,FirstPassagePathLaw.event_law,
     ← ENNReal.ofReal_mul (p.2.1 _)]
   rw [← ENNReal.ofReal_sum_of_nonneg (fun x _ => mul_nonneg (p.2.1 x) (limit_range K goal x).1),
       ENNReal.toReal_ofReal (Finset.sum_nonneg fun x _ => mul_nonneg (p.2.1 x) (limit_range K goal x).1)]

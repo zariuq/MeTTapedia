@@ -972,11 +972,11 @@ theorem compileBranch_namesAllowed {external : String → Prop}
       exact ⟨by simp, termAllowed, goalsAllowed⟩
   | var name =>
       by_cases empty : goals.isEmpty = true
-      · simp only [compileBranch, empty, if_true] at compiled
+      · simp only [compileBranch, empty, ite_true] at compiled
         rcases Prod.mk.inj compiled with ⟨rfl, rfl⟩
         exact ⟨by simp, termAllowed, goalsAllowed⟩
       · have nonempty : goals.isEmpty = false := Bool.eq_false_iff.mpr empty
-        simp only [compileBranch, nonempty, Bool.false_eq_true, if_false] at compiled
+        simp only [compileBranch, nonempty, Bool.false_eq_true, ite_false] at compiled
         rcases Prod.mk.inj compiled with ⟨rfl, rfl⟩
         constructor
         · simp only [compilerGoalsNamesAllowed_cons_iff,
@@ -1676,7 +1676,7 @@ theorem compileTypedArgsFuel_generatedNames_step (fuel : Nat)
           cases expression : (ty == (Atom.sym "Expression")) with
           | true =>
               rw [compileTypedArgsFuel.eq_def] at compiled
-              simp only [expression, if_true] at compiled
+              simp only [expression, ite_true] at compiled
               simp only [Bind.bind, Except.bind] at compiled
               split at compiled
               · contradiction
@@ -2316,27 +2316,27 @@ theorem rewriteStreamOp_namesAllowed {external : String → Prop}
   unfold rewriteStreamOp? at rewrites
   unfold rewriteStreamOpForHead at rewrites
   by_cases trace : (head == "trace!") = true
-  · simp only [trace, if_true] at rewrites
+  · simp only [trace, ite_true] at rewrites
     exact rewriteTrace_namesAllowed argumentsAllowed rewrites
   · simp only [trace] at rewrites
     by_cases unique : (head == "unique") = true
-    · simp only [unique, if_true] at rewrites
+    · simp only [unique, ite_true] at rewrites
       exact rewriteUnique_namesAllowed argumentsAllowed rewrites
     · simp only [unique] at rewrites
       by_cases alphaUnique : (head == "alpha-unique") = true
-      · simp only [alphaUnique, if_true] at rewrites
+      · simp only [alphaUnique, ite_true] at rewrites
         exact rewriteUnique_namesAllowed argumentsAllowed rewrites
       · simp only [alphaUnique] at rewrites
         by_cases union : (head == "union") = true
-        · simp only [union, if_true] at rewrites
+        · simp only [union, ite_true] at rewrites
           exact rewriteBinaryStreamOp_namesAllowed argumentsAllowed rewrites
         · simp only [union] at rewrites
           by_cases intersection : (head == "intersection") = true
-          · simp only [intersection, if_true] at rewrites
+          · simp only [intersection, ite_true] at rewrites
             exact rewriteBinaryStreamOp_namesAllowed argumentsAllowed rewrites
           · simp only [intersection] at rewrites
             by_cases subtraction : (head == "subtraction") = true
-            · simp only [subtraction, if_true] at rewrites
+            · simp only [subtraction, ite_true] at rewrites
               exact rewriteBinaryStreamOp_namesAllowed argumentsAllowed rewrites
             · simp only [subtraction] at rewrites
               contradiction
@@ -2783,7 +2783,7 @@ theorem compileAppDefaultWith_generatedNames
   intro env start head arguments term goals next originStart envAllowed compiled
   unfold compileAppDefaultWith at compiled
   by_cases prolog : env.prologFunctions.contains head = true
-  · simp only [prolog, if_true, Bind.bind, Except.bind] at compiled
+  · simp only [prolog, ite_true, Bind.bind, Except.bind] at compiled
     cases argsEq : compileArgs start with
     | error message =>
         simp only [argsEq] at compiled
@@ -2844,9 +2844,9 @@ theorem compileAppDefaultWith_generatedNames
             · exact okAllowed
   · have prologFalse : env.prologFunctions.contains head = false :=
       Bool.eq_false_iff.mpr prolog
-    simp only [prologFalse, Bool.false_eq_true, if_false] at compiled
+    simp only [prologFalse, Bool.false_eq_true, ite_false] at compiled
     by_cases defined : env.defined.contains head = true
-    · simp only [defined, if_true] at compiled
+    · simp only [defined, ite_true] at compiled
       have shortageFalse :
           typedDispatchInputShortage (env.typeChains head)
             arguments.length = false := by
@@ -2854,11 +2854,11 @@ theorem compileAppDefaultWith_generatedNames
             arguments.length with
         | false => rfl
         | true =>
-            simp only [shortage, if_true] at compiled
+            simp only [shortage, ite_true] at compiled
             cases compiled
-      simp only [shortageFalse, Bool.false_eq_true, if_false] at compiled
+      simp only [shortageFalse, Bool.false_eq_true, ite_false] at compiled
       by_cases typed : shouldUseTypedDispatch (env.typeChains head) = true
-      · simp only [typed, if_true, fresh, Bind.bind, Except.bind] at compiled
+      · simp only [typed, ite_true, fresh, Bind.bind, Except.bind] at compiled
         let resultAtom := Atom.var (compilerGeneratedName start)
         let firstCounter := start + 1
         cases foldEq : (env.typeChains head).foldlM
@@ -2892,7 +2892,7 @@ theorem compileAppDefaultWith_generatedNames
             have foldCounter := foldlM_counter_mono _ stepMono
               (env.typeChains head) ([], firstCounter) foldResult foldEq
             by_cases branchesEmpty : foldResult.1.isEmpty = true
-            · simp only [branchesEmpty, if_true] at compiled
+            · simp only [branchesEmpty, ite_true] at compiled
               cases argsEq : compileArgs start with
               | error message =>
                   simp only [argsEq] at compiled
@@ -2903,7 +2903,7 @@ theorem compileAppDefaultWith_generatedNames
                   have compiledNames := argsNames _ _ _ _ originStart argsEq
                   by_cases arity :
                       (env.arities head).contains argsResult.1.length = true
-                  · simp only [arity, if_true] at compiled
+                  · simp only [arity, ite_true] at compiled
                     rcases Except.ok.inj compiled with ⟨rfl, rfl, rfl⟩
                     have finalResult : CompilerAtomNamesAllowed external origin
                         (argsResult.2.2 + 1)
@@ -2928,13 +2928,13 @@ theorem compileAppDefaultWith_generatedNames
                   · have arityFalse :
                         (env.arities head).contains argsResult.1.length = false :=
                       Bool.eq_false_iff.mpr arity
-                    simp only [arityFalse, Bool.false_eq_true, if_false] at compiled
+                    simp only [arityFalse, Bool.false_eq_true, ite_false] at compiled
                     rcases Except.ok.inj compiled with ⟨rfl, rfl, rfl⟩
                     exact ⟨partialValue_namesAllowed compiledNames.1,
                       compiledNames.2⟩
             · have branchesNonempty : foldResult.1.isEmpty = false :=
                 Bool.eq_false_iff.mpr branchesEmpty
-              simp only [branchesNonempty, Bool.false_eq_true, if_false]
+              simp only [branchesNonempty, Bool.false_eq_true, ite_false]
                 at compiled
               cases resolutionEq : resolveTypedSharedResult resultAtom
                   foldResult.1 with
@@ -2957,7 +2957,7 @@ theorem compileAppDefaultWith_generatedNames
       · have typedFalse :
             shouldUseTypedDispatch (env.typeChains head) = false :=
           Bool.eq_false_iff.mpr typed
-        simp only [typedFalse, Bool.false_eq_true, if_false, Bind.bind,
+        simp only [typedFalse, Bool.false_eq_true, ite_false, Bind.bind,
           Except.bind] at compiled
         cases argsEq : compileArgs start with
         | error message =>
@@ -2969,7 +2969,7 @@ theorem compileAppDefaultWith_generatedNames
             have compiledNames := argsNames _ _ _ _ originStart argsEq
             by_cases arity :
                 (env.arities head).contains argsResult.1.length = true
-            · simp only [arity, if_true, fresh] at compiled
+            · simp only [arity, ite_true, fresh] at compiled
               rcases Except.ok.inj compiled with ⟨rfl, rfl, rfl⟩
               have resultAllowed : CompilerAtomNamesAllowed external origin
                   (argsResult.2.2 + 1)
@@ -2992,15 +2992,15 @@ theorem compileAppDefaultWith_generatedNames
             · have arityFalse :
                   (env.arities head).contains argsResult.1.length = false :=
                 Bool.eq_false_iff.mpr arity
-              simp only [arityFalse, Bool.false_eq_true, if_false] at compiled
+              simp only [arityFalse, Bool.false_eq_true, ite_false] at compiled
               rcases Except.ok.inj compiled with ⟨rfl, rfl, rfl⟩
               exact ⟨partialValue_namesAllowed compiledNames.1,
                 compiledNames.2⟩
     · have definedFalse : env.defined.contains head = false :=
         Bool.eq_false_iff.mpr defined
-      simp only [definedFalse, Bool.false_eq_true, if_false] at compiled
+      simp only [definedFalse, Bool.false_eq_true, ite_false] at compiled
       by_cases binary : env.isBin head = true
-      · simp only [binary, if_true, Bind.bind, Except.bind] at compiled
+      · simp only [binary, ite_true, Bind.bind, Except.bind] at compiled
         cases argsEq : compileArgs start with
         | error message =>
             simp only [argsEq] at compiled
@@ -3034,7 +3034,7 @@ theorem compileAppDefaultWith_generatedNames
             | some arity =>
                 simp only [arityEq] at compiled
                 by_cases arityMatch : (arity == argsResult.1.length) = true
-                · simp only [arityMatch, if_true, fresh] at compiled
+                · simp only [arityMatch, ite_true, fresh] at compiled
                   rcases Except.ok.inj compiled with ⟨rfl, rfl, rfl⟩
                   have resultAllowed : CompilerAtomNamesAllowed external origin
                       (argsResult.2.2 + 1)
@@ -3058,13 +3058,13 @@ theorem compileAppDefaultWith_generatedNames
                 · have arityMismatch :
                       (arity == argsResult.1.length) = false :=
                     Bool.eq_false_iff.mpr arityMatch
-                  simp only [arityMismatch, Bool.false_eq_true, if_false] at compiled
+                  simp only [arityMismatch, Bool.false_eq_true, ite_false] at compiled
                   rcases Except.ok.inj compiled with ⟨rfl, rfl, rfl⟩
                   exact ⟨partialValue_namesAllowed compiledNames.1,
                     compiledNames.2⟩
       · have binaryFalse : env.isBin head = false :=
           Bool.eq_false_iff.mpr binary
-        simp only [binaryFalse, Bool.false_eq_true, if_false, Bind.bind,
+        simp only [binaryFalse, Bool.false_eq_true, ite_false, Bind.bind,
           Except.bind] at compiled
         cases listEq : compileList start with
         | error message =>
@@ -3076,7 +3076,7 @@ theorem compileAppDefaultWith_generatedNames
             have compiledNames := listNames _ _ _ _ originStart listEq
             by_cases dynamic :
                 (env.dynamicUnknown && dynamicUnknownHead head) = true
-            · simp only [dynamic, if_true, fresh] at compiled
+            · simp only [dynamic, ite_true, fresh] at compiled
               rcases Except.ok.inj compiled with ⟨rfl, rfl, rfl⟩
               have resultAllowed : CompilerAtomNamesAllowed external origin
                   (listResult.2.2 + 1)
@@ -3099,7 +3099,7 @@ theorem compileAppDefaultWith_generatedNames
             · have dynamicFalse :
                   (env.dynamicUnknown && dynamicUnknownHead head) = false :=
                 Bool.eq_false_iff.mpr dynamic
-              simp only [dynamicFalse, Bool.false_eq_true, if_false] at compiled
+              simp only [dynamicFalse, Bool.false_eq_true, ite_false] at compiled
               rcases Except.ok.inj compiled with ⟨rfl, rfl, rfl⟩
               constructor
               · apply chainOf_namesAllowed
@@ -4189,11 +4189,11 @@ theorem compileNonemptyAmbThenFresh_generatedNames (fuel : Nat)
     CompilerAtomNamesAllowed external origin next term ∧
     CompilerGoalsNamesAllowed external origin next goals := by
   by_cases empty : expressions.isEmpty = true
-  · simp only [empty, if_true] at compiled
+  · simp only [empty, ite_true] at compiled
     contradiction
   · have nonempty : expressions.isEmpty = false :=
       Bool.eq_false_iff.mpr empty
-    simp only [nonempty, Bool.false_eq_true, if_false] at compiled
+    simp only [nonempty, Bool.false_eq_true, ite_false] at compiled
     exact compileAmbThenFresh_generatedNames fuel ih external origin env start
       expressions term goals next originStart envAllowed expressionsAllowed
       compiled
@@ -4224,10 +4224,10 @@ theorem compileNonemptySuperposeThenFresh_generatedNames (fuel : Nat)
     CompilerAtomNamesAllowed external origin next term ∧
     CompilerGoalsNamesAllowed external origin next goals := by
   by_cases empty : expressions.isEmpty = true
-  · simp only [empty, if_true] at compiled
+  · simp only [empty, ite_true] at compiled
     contradiction
   · have nonempty : expressions.isEmpty = false := Bool.eq_false_iff.mpr empty
-    simp only [nonempty, Bool.false_eq_true, if_false, Bind.bind, Except.bind]
+    simp only [nonempty, Bool.false_eq_true, ite_false, Bind.bind, Except.bind]
       at compiled
     cases branchesEq : compileAmbBranchesWith
         (fun counter expression => compileExprFuel fuel env counter expression)

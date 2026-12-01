@@ -153,7 +153,7 @@ omit [DecidableEq Name] in
 /-- **Linking is idempotent.** -/
 @[simp] theorem link_link (registry : Registry Module Name Token) (importer module : Module) :
     (registry.link importer module).link importer module = registry.link importer module := by
-  exact if_pos (registry.mem_links_link importer module)
+  exact ite_eq_left (registry.mem_links_link importer module)
 
 omit [DecidableEq Name] in
 theorem links_link (registry : Registry Module Name Token) (importer module : Module) :
@@ -172,7 +172,7 @@ theorem bindExports_of_not_mem (module : Module) (binding : Name → Option (Mod
   | cons head rest ih =>
       obtain ⟨exported, token⟩ := head
       simp only [names, List.map_cons, List.mem_cons, not_or] at absent
-      simp only [bindExports, if_neg absent.1]
+      simp only [bindExports, ite_eq_right absent.1]
       exact ih absent.2
 
 omit [DecidableEq Module] in
@@ -191,7 +191,7 @@ theorem bindExports_of_mem (module : Module) (binding : Name → Option (Module 
       · have different : name ≠ first := by
           rintro rfl
           exact distinct.1 (List.mem_map.mpr ⟨(name, token), later, rfl⟩)
-        simp only [bindExports, if_neg different]
+        simp only [bindExports, ite_eq_right different]
         exact ih distinct.2 later
 
 omit [DecidableEq Module] in
@@ -324,8 +324,8 @@ theorem commit_cases (session : Session State Module Name Token Effect Fault)
         session.registry.Reservable exports) := by
   unfold commit
   by_cases reservable : session.registry.Reservable exports
-  · exact Or.inr ⟨by rw [if_pos reservable], reservable⟩
-  · exact Or.inl ⟨by rw [if_neg reservable]; rfl, reservable⟩
+  · exact Or.inr ⟨by rw [ite_eq_left reservable], reservable⟩
+  · exact Or.inl ⟨by rw [ite_eq_right reservable]; rfl, reservable⟩
 
 theorem continueFrom_registry_cases (fuel : ℕ)
     (session : Session State Module Name Token Effect Fault) (importer module : Module)
@@ -362,9 +362,9 @@ theorem registry_cases (fuel : ℕ) (importer module : Module)
           (session.registry.install module exports).link importer module := by
   unfold importStep
   by_cases published : module ∈ session.registry.published
-  · rw [if_pos published]
+  · rw [ite_eq_left published]
     exact Or.inr (Or.inl ⟨published, rfl⟩)
-  · rw [if_neg published]
+  · rw [ite_eq_right published]
     cases session.stage module with
     | idle =>
         rcases continueFrom_registry_cases init fuel session importer module (start module) [] with
@@ -389,7 +389,7 @@ theorem refused_registry_unchanged (session : Session State Module Name Token Ef
     (refused : ¬ session.registry.Reservable exports) :
     session.commit importer module exports = session.setStage module (.staged exports) := by
   unfold commit
-  rw [if_neg refused]
+  rw [ite_eq_right refused]
 
 /-- **A faulted initialization publishes nothing**: the registry is unchanged,
 its events (the effects before the fault and the fault) are visible, and the
@@ -431,7 +431,7 @@ theorem importStep_published {fuel : ℕ} {importer module : Module}
     importStep init start fuel importer module session =
       { session with registry := session.registry.link importer module } := by
   unfold importStep
-  rw [if_pos published]
+  rw [ite_eq_left published]
 
 theorem importStep_idle {fuel : ℕ} {importer module : Module}
     {session : Session State Module Name Token Effect Fault}
@@ -439,7 +439,7 @@ theorem importStep_idle {fuel : ℕ} {importer module : Module}
     importStep init start fuel importer module session =
       continueFrom init fuel session importer module (start module) [] := by
   unfold importStep
-  rw [if_neg unpublished, idle]
+  rw [ite_eq_right unpublished, idle]
 
 theorem importStep_running {fuel : ℕ} {importer module : Module}
     {session : Session State Module Name Token Effect Fault} {residual : State}
@@ -449,7 +449,7 @@ theorem importStep_running {fuel : ℕ} {importer module : Module}
     importStep init start fuel importer module session =
       continueFrom init fuel session importer module residual exported := by
   unfold importStep
-  rw [if_neg unpublished, running]
+  rw [ite_eq_right unpublished, running]
 
 theorem importStep_staged {fuel : ℕ} {importer module : Module}
     {session : Session State Module Name Token Effect Fault} {exports : List (Name × Token)}
@@ -457,14 +457,14 @@ theorem importStep_staged {fuel : ℕ} {importer module : Module}
     (staged : session.stage module = .staged exports) :
     importStep init start fuel importer module session = session.commit importer module exports := by
   unfold importStep
-  rw [if_neg unpublished, staged]
+  rw [ite_eq_right unpublished, staged]
 
 theorem importStep_failed {fuel : ℕ} {importer module : Module}
     {session : Session State Module Name Token Effect Fault}
     (unpublished : module ∉ session.registry.published) (failed : session.stage module = .failed) :
     importStep init start fuel importer module session = session := by
   unfold importStep
-  rw [if_neg unpublished, failed]
+  rw [ite_eq_right unpublished, failed]
 
 /-! ### The observation of a module: the visible trace only grows -/
 
@@ -514,14 +514,14 @@ theorem observe_prefix (fuel : ℕ) (importer module : Module)
           | _ => .incomplete⟩
       rw [Registry.link_published]
       unfold status
-      rw [if_pos published]
+      rw [ite_eq_left published]
     · have failed : session.stage module = .failed := by
         change (if module ∈ session.registry.published then Status.finished ()
           else
             match session.stage module with
             | .failed => .faulted
             | _ => .incomplete).Final at final
-        rw [if_neg published] at final
+        rw [ite_eq_right published] at final
         cases staged : session.stage module with
         | failed => rfl
         | idle => rw [staged] at final; exact final.elim
@@ -587,12 +587,12 @@ theorem importStep_commit (fuel : ℕ) (session : Session State Module Name Toke
       session.commit importer module exports := by
   by_cases reservable : session.registry.Reservable exports
   · have published : module ∈ (session.commit importer module exports).registry.published := by
-      simp [commit, if_pos reservable, Registry.install]
+      simp [commit, ite_eq_left reservable, Registry.install]
     rw [importStep_published init start published]
-    simp only [commit, if_pos reservable, Registry.link_link]
+    simp only [commit, ite_eq_left reservable, Registry.link_link]
   · rw [refused_registry_unchanged session importer module exports reservable,
       importStep_staged init start (by exact unpublished) (setStage_stage_self _ _ _)]
-    simp only [commit, setStage_registry, if_neg reservable, setStage_setStage]
+    simp only [commit, setStage_registry, ite_eq_right reservable, setStage_setStage]
 
 /-- Running the initialization from a state, then attempting again, is one run
 with the total fuel. -/
@@ -730,7 +730,7 @@ theorem importSteps_visible (fuel : ℕ) (fuels : List ℕ) (importer module : M
       session.visible ++ (init.run (fuel + fuels.sum) (start module)).1 := by
   rw [importSteps_eq]
   unfold importStep
-  rw [if_neg unpublished, idle, continueFrom_visible]
+  rw [ite_eq_right unpublished, idle, continueFrom_visible]
 
 /-- **More fuel extends a module's observation.** -/
 theorem observe_prefix_add (first second : ℕ) (importer module : Module)
@@ -818,9 +818,9 @@ theorem lookupId_filter_other (id : CallbackId SessionId) (session : SessionId)
       · have different : key ≠ id := by
           rintro rfl
           exact other kept
-        rw [if_neg (by simp [kept]), ih]
+        rw [ite_eq_right (by simp [kept]), ih]
         simp [lookupId, different]
-      · rw [if_pos (by simp [kept])]
+      · rw [ite_eq_left (by simp [kept])]
         simp only [lookupId, ih]
 
 /-- **After closing a session, its identities resolve to nothing.** -/
@@ -837,9 +837,9 @@ theorem resolve_closeSession_other (table : CallbackTable SessionId Module Handl
   have live : id.session ∈ (table.closeSession session).live ↔ id.session ∈ table.live := by
     simp [closeSession, other]
   by_cases present : id.session ∈ table.live
-  · rw [if_pos (live.mpr present), if_pos present]
+  · rw [ite_eq_left (live.mpr present), ite_eq_left present]
     exact lookupId_filter_other id session other table.entries
-  · rw [if_neg (fun inside => present (live.mp inside)), if_neg present]
+  · rw [ite_eq_right (fun inside => present (live.mp inside)), ite_eq_right present]
 
 /-- A callback registered in a live session resolves to itself with its owner. -/
 theorem resolve_register_self (table : CallbackTable SessionId Module Handler)

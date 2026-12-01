@@ -189,7 +189,7 @@ theorem degree_eq_parent (view : FiniteView layer) (belief : Belief)
   unfold TwoLanguageLayer.degree
   apply congrArg (layer.aggregate belief)
   ext evidence
-  simp only [evidenceScope, Set.mem_inter_iff, Set.mem_setOf_eq]
+  simp only [evidenceScope, Set.mem_inter_iff, Set.mem_ofPred_eq]
   constructor
   · rintro ⟨available_evidence, view_member, relevant⟩
     exact ⟨available_evidence, view.evidence_subset view_member, relevant⟩

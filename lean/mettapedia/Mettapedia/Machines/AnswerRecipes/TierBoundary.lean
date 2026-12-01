@@ -131,7 +131,7 @@ theorem kindOf_enter (t : Table V) (v : V) (k : Kind) :
       · subst hw
         have hv : v ≠ u := fun h => hu h.symm
         simp [enter, kindOf, learn, hu, hv]
-      · simp only [enter, hu, if_false, kindOf, hw, ih]
+      · simp only [enter, hu, ite_false, kindOf, hw, ih]
         simp [learn, hw]
 
 /-- Arrivals, one after another. -/
@@ -178,7 +178,7 @@ theorem mem_arrivalsOf {v : V} {as : List (V × Kind)} {k : Kind} :
   constructor
   · rintro ⟨⟨u, k'⟩, hmem, he⟩
     by_cases hu : u = v
-    · simp only [hu, if_true, Option.some.injEq] at he
+    · simp only [hu, ite_true, Option.some.injEq] at he
       subst hu; subst he; exact hmem
     · simp [hu] at he
   · intro h
@@ -245,18 +245,18 @@ theorem cellOf_injective : ∀ (t : Table V) {v w : V} {i : ℕ},
     rw [cellOf_cons] at hv hw
     by_cases hu : u = v <;> by_cases hu' : u = w
     · exact hu.symm.trans hu'
-    · rw [if_pos hu] at hv
-      rw [if_neg hu'] at hw
+    · rw [ite_eq_left hu] at hv
+      rw [ite_eq_right hu'] at hw
       obtain ⟨j, -, hj⟩ := Option.map_eq_some_iff.mp hw
       have := Option.some.inj hv
       omega
-    · rw [if_neg hu] at hv
-      rw [if_pos hu'] at hw
+    · rw [ite_eq_right hu] at hv
+      rw [ite_eq_left hu'] at hw
       obtain ⟨j, -, hj⟩ := Option.map_eq_some_iff.mp hv
       have := Option.some.inj hw
       omega
-    · rw [if_neg hu] at hv
-      rw [if_neg hu'] at hw
+    · rw [ite_eq_right hu] at hv
+      rw [ite_eq_right hu'] at hw
       obtain ⟨j, hj, rfl⟩ := Option.map_eq_some_iff.mp hv
       obtain ⟨j', hj', hjj⟩ := Option.map_eq_some_iff.mp hw
       have : j' = j := by omega
@@ -271,7 +271,7 @@ theorem cellOf_enter_self (t : Table V) (v : V) (k : Kind) :
     obtain ⟨u, k'⟩ := e
     by_cases hu : u = v
     · simp [enter, cellOf, hu]
-    · simp only [enter, hu, if_false, cellOf, Option.isSome_map]
+    · simp only [enter, hu, ite_false, cellOf, Option.isSome_map]
       exact ih
 
 /-! ## Exports -/

@@ -187,7 +187,7 @@ theorem rootResults_preserves_types {Evidence : Type}
   · cases hroot : projectRoot? ambient.length initial with
     | none => simp [rootResults, hocc, hroot] at selected
     | some root =>
-        simp only [rootResults, hocc, Bool.false_eq_true, if_false,
+        simp only [rootResults, hocc, Bool.false_eq_true, ite_false,
           hroot, List.mem_filterMap] at selected
         obtain ⟨⟨raw, ordinal⟩, rawSelected, completedSelected⟩ := selected
         cases hcompleted : extendRoot? spec ambient.length initial raw with

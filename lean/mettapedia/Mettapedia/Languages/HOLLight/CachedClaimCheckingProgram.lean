@@ -265,10 +265,10 @@ theorem initial_exact (word : List (Option Alphabet)) : initial word = initList 
   by_cases same : key=inputKey
   · subst key
     have original : inputKey=target.k₀ := rfl
-    simp only [dif_pos original]
+    simp only [dite_eq_left original]
     rfl
   · have original : key≠target.k₀ := same
-    simp only [dif_neg same,dif_neg original]
+    simp only [dite_eq_right same,dite_eq_right original]
 
 def keys : List target.K := by claim_program_keys
 local instance : BEq target.K := ⟨fun a b => decide (a=b)⟩

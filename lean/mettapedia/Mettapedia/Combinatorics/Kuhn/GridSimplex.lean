@@ -274,28 +274,28 @@ theorem last_iff (σ : GridSimplex p (m + 1)) (i : Fin (m + 1)) :
 
 theorem rotateUp_order (σ : GridSimplex p (m + 1)) (raise : σ.CanRaise) :
     σ.rotateUp.order = σ.order * finRotate (m + 1) := by
-  simp [rotateUp, dif_pos raise]
+  simp [rotateUp, dite_eq_left raise]
 
 theorem rotateDown_order (σ : GridSimplex p (m + 1)) (lower : σ.CanLower) :
     σ.rotateDown.order = σ.order * (finRotate (m + 1))⁻¹ := by
-  simp [rotateDown, dif_pos lower]
+  simp [rotateDown, dite_eq_left lower]
 
 /-- Rotating up raises the cell along the coordinate of the first step. -/
 theorem rotateUp_base (σ : GridSimplex p (m + 1)) (raise : σ.CanRaise) (i : Fin (m + 1)) :
     (σ.rotateUp.base i : ℕ) = (σ.base i : ℕ) + if (σ.order.symm i : ℕ) = 0 then 1 else 0 := by
-  simp only [rotateUp, dif_pos raise, Function.update_apply]
+  simp only [rotateUp, dite_eq_left raise, Function.update_apply]
   by_cases coordinate : i = σ.order 0
-  · rw [if_pos coordinate, if_pos ((σ.first_iff i).mp coordinate), coordinate]
-  · rw [if_neg coordinate, if_neg fun zero => coordinate ((σ.first_iff i).mpr zero)]
+  · rw [ite_eq_left coordinate, ite_eq_left ((σ.first_iff i).mp coordinate), coordinate]
+  · rw [ite_eq_right coordinate, ite_eq_right fun zero => coordinate ((σ.first_iff i).mpr zero)]
     rfl
 
 /-- Rotating down lowers the cell along the coordinate of the last step. -/
 theorem rotateDown_base (σ : GridSimplex p (m + 1)) (lower : σ.CanLower) (i : Fin (m + 1)) :
     (σ.rotateDown.base i : ℕ) = (σ.base i : ℕ) - if (σ.order.symm i : ℕ) = m then 1 else 0 := by
-  simp only [rotateDown, dif_pos lower, Function.update_apply]
+  simp only [rotateDown, dite_eq_left lower, Function.update_apply]
   by_cases coordinate : i = σ.order (Fin.last m)
-  · rw [if_pos coordinate, if_pos ((σ.last_iff i).mp coordinate), coordinate]
-  · rw [if_neg coordinate, if_neg fun last => coordinate ((σ.last_iff i).mpr last)]
+  · rw [ite_eq_left coordinate, ite_eq_left ((σ.last_iff i).mp coordinate), coordinate]
+  · rw [ite_eq_right coordinate, ite_eq_right fun last => coordinate ((σ.last_iff i).mpr last)]
     rfl
 
 /-- After rotating up, every step is taken one position earlier, and the first
@@ -312,7 +312,7 @@ theorem rotateUp_order_symm (σ : GridSimplex p (m + 1)) (raise : σ.CanRaise)
   · rw [first, rotate_symm_zero]
     simp
   · have nonzero : ¬(σ.order.symm i : ℕ) = 0 := fun zero => first (Fin.ext zero)
-    rw [if_neg nonzero, coe_finRotate_symm_of_ne_zero first]
+    rw [ite_eq_right nonzero, coe_finRotate_symm_of_ne_zero first]
 
 /-- After rotating down, every step is taken one position later, and the last
 step is taken first. -/
@@ -328,7 +328,7 @@ theorem rotateDown_order_symm (σ : GridSimplex p (m + 1)) (lower : σ.CanLower)
   · rw [last, finRotate_last]
     simp
   · have notLast : ¬(σ.order.symm i : ℕ) = m := fun top => last (Fin.ext top)
-    rw [if_neg notLast, coe_finRotate_of_ne_last last]
+    rw [ite_eq_right notLast, coe_finRotate_of_ne_last last]
 
 /-- After rotating up, vertex `j` is the old vertex `j + 1`. -/
 theorem rotateUp_vertex (σ : GridSimplex p (m + 1)) (raise : σ.CanRaise) (j : Fin (m + 1)) :
@@ -359,7 +359,7 @@ theorem canLower_rotateUp (σ : GridSimplex p (m + 1)) (raise : σ.CanRaise) :
   unfold CanLower
   have coordinate : σ.rotateUp.order (Fin.last m) = σ.order 0 := by
     rw [σ.rotateUp_order raise, Equiv.Perm.mul_apply, finRotate_last]
-  rw [coordinate, σ.rotateUp_base raise, if_pos ((σ.first_iff _).mp rfl)]
+  rw [coordinate, σ.rotateUp_base raise, ite_eq_left ((σ.first_iff _).mp rfl)]
   omega
 
 theorem canRaise_rotateDown (σ : GridSimplex p (m + 1)) (lower : σ.CanLower) :
@@ -370,7 +370,7 @@ theorem canRaise_rotateDown (σ : GridSimplex p (m + 1)) (lower : σ.CanLower) :
   have coordinate : σ.rotateDown.order 0 = σ.order (Fin.last m) := by
     rw [σ.rotateDown_order lower, Equiv.Perm.mul_apply]
     exact congrArg σ.order rotate_symm_zero
-  rw [coordinate, σ.rotateDown_base lower, if_pos ((σ.last_iff _).mp rfl)]
+  rw [coordinate, σ.rotateDown_base lower, ite_eq_left ((σ.last_iff _).mp rfl)]
   omega
 
 theorem rotateDown_rotateUp (σ : GridSimplex p (m + 1)) (raise : σ.CanRaise) :
@@ -382,11 +382,11 @@ theorem rotateDown_rotateUp (σ : GridSimplex p (m + 1)) (raise : σ.CanRaise) :
     have bound := (σ.order.symm i).2
     rw [σ.rotateUp.rotateDown_base lower, σ.rotateUp_base raise, σ.rotateUp_order_symm raise]
     by_cases first : (σ.order.symm i : ℕ) = 0
-    · simp only [first, if_true]
+    · simp only [first, ite_true]
       omega
-    · simp only [first, if_false]
+    · simp only [first, ite_false]
       have : ¬(σ.order.symm i : ℕ) - 1 = m := by omega
-      simp only [this, if_false]
+      simp only [this, ite_false]
       omega
   · rw [σ.rotateUp.rotateDown_order lower, σ.rotateUp_order raise, mul_inv_cancel_right]
 
@@ -404,11 +404,11 @@ theorem rotateUp_rotateDown (σ : GridSimplex p (m + 1)) (lower : σ.CanLower) :
     rw [σ.rotateDown.rotateUp_base raise, σ.rotateDown_base lower, σ.rotateDown_order_symm lower]
     by_cases last : (σ.order.symm i : ℕ) = m
     · have := positive last
-      simp only [last, if_true]
+      simp only [last, ite_true]
       omega
-    · simp only [last, if_false]
+    · simp only [last, ite_false]
       have : ¬(σ.order.symm i : ℕ) + 1 = 0 := by omega
-      simp only [this, if_false]
+      simp only [this, ite_false]
       omega
   · rw [σ.rotateDown.rotateUp_order raise, σ.rotateDown_order lower, inv_mul_cancel_right]
 

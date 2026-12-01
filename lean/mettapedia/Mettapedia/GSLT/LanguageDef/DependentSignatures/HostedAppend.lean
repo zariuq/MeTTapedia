@@ -88,18 +88,18 @@ theorem displayed_formed : Formed Programs.rules (.nil : Tower.Ctx 0) type := by
   exact ⟨_, .sort _, FormationSensitiveElaboration.elaborate_sound _ _ _ _ _ _ _ s h⟩
 
 theorem source_move :
-    (modulo Programs.rules (fun e => e ∈ eqs) (fun r => r ∈ rows) (.nil : Tower.Ctx 0) type).Step start finish :=
+    (modulo Programs.rules {e | e ∈ eqs} {r | r ∈ rows} (.nil : Tower.Ctx 0) type).Step start finish :=
   (Hosting.hosted_step_iff Programs.decoder eqs rows type encoding
     FormationSensitive.ContextFormation.nil start finish).mpr ⟨moves proposed, transform_emits⟩
 
 theorem object_endpoints : FormationSensitive.Judgment Programs.rules .nil start type ∧
     FormationSensitive.Judgment Programs.rules .nil finish type := by
-  apply step_preserves Programs.rules (fun e => e ∈ eqs) (fun r => r ∈ rows) .nil type _ _ displayed_formed source_move
+  apply step_preserves Programs.rules {e | e ∈ eqs} {r | r ∈ rows} .nil type _ _ displayed_formed source_move
   · intro _ member; cases member
   · intro s member; obtain rfl := List.mem_singleton.mp member; exact CorpusSteps.Append.cons_qualified
 
 theorem object_move :
-    (fiber Programs.rules (fun e => e ∈ eqs) (fun r => r ∈ rows) (.nil : Tower.Ctx 0) type).Step
+    (fiber Programs.rules {e | e ∈ eqs} {r | r ∈ rows} (.nil : Tower.Ctx 0) type).Step
       ⟨start,object_endpoints.1⟩ ⟨finish,object_endpoints.2⟩ := source_move
 
 /-- Precheck the receipt once and publish a program consisting of one

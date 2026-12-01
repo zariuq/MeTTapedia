@@ -32,7 +32,7 @@ def instantiate (substitution : String → SemanticTerm) : SemanticTerm → Sema
     (semanticCarryApply schema first second body).instantiate substitution =
       semanticCarryApply schema first second (body.instantiate substitution) := by
   by_cases carry : schema.radix ≤ first + second
-  · simp only [semanticCarryApply, carry, if_pos]
+  · simp only [semanticCarryApply, carry, ite_eq_left]
     rfl
   · simp only [semanticCarryApply, carry]
     rfl
@@ -167,7 +167,7 @@ private theorem instantiate_semanticDigitProductNumeral
   unfold semanticDigitProductNumeral
   by_cases productZero : first * second = 0
   · simp [productZero, SemanticTerm.instantiate]
-  · simp only [productZero, if_false]
+  · simp only [productZero, ite_false]
     by_cases highZero : first * second / schema.radix = 0
     · simp [highZero, SemanticTerm.instantiate]
     · simp [highZero, SemanticTerm.instantiate]

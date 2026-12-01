@@ -538,9 +538,9 @@ theorem compile_mono :
   · intro i tail dst next; simp [compile]
   · intro o cs tail dst next ih; simp only [compile]; omega
   · intro o cs t e tail dst next hf; dsimp only; intro ihcs iht ihe
-    rw [compile.eq_4, if_pos hf]; dsimp only; omega
+    rw [compile.eq_4, ite_eq_left hf]; dsimp only; omega
   · intro o cs t e tail dst next hf; dsimp only; intro ihc iht ihe
-    rw [compile.eq_4, if_neg hf]; dsimp only; omega
+    rw [compile.eq_4, ite_eq_right hf]; dsimp only; omega
   · intro c t e tail dst next hc; dsimp only; intro ihc iht ihe
     rw [compile.eq_5 _ _ _ _ _ _ _ hc]
     have := operand_next_le c (next := next)
@@ -773,7 +773,7 @@ theorem lowerOk_ite_fused (o : O) (cs : List (Node L O P H)) (t e : Node L O P H
     simp only [eval, Option.bind_assoc]
     congr 1; funext r
     cases S.op o r.1 <;> rfl
-  rw [compile.eq_4, if_pos hf, heval]
+  rw [compile.eq_4, ite_eq_left hf, heval]
   dsimp only
   rw [exec_append]
   refine (ihcs Γ R N hsc hΓ hRN hm).compose (Lowered.decline ..) ?_ ?_
@@ -912,7 +912,7 @@ theorem lower_ok :
     (fun o cs t e tail dst next hf ihc iht ihe =>
       lowerOk_ite_plain S ans fuses m
         (operand (.op o cs) next (compile fuses (.op o cs) false next (next + 1)))
-        (by rw [compile.eq_4, if_neg hf]; rfl)
+        (by rw [compile.eq_4, ite_eq_right hf]; rfl)
         (fun _ _ _ hs hΓ hRN hm => operand_staged S ans fuses m ihc hs hΓ hRN hm)
         (by have := (compile_mono fuses).1 (.op o cs) false next (next + 1)
             simp only [operand]; omega)

@@ -358,7 +358,7 @@ theorem WellLocated.canonPart_shape {isLoc : Pattern → Prop} {place : Pattern}
   | true => exact .inl (by simp [canonPart, hRep])
   | false =>
       have atomCanon : ∀ {p}, canonP locatedRepBlock component = Prenex.atom p → canonPart component = p := fun h => by
-        unfold canonPart canonR; rw [if_neg (by simp [hRep]), h]; rfl
+        unfold canonPart canonR; rw [ite_eq_right (by simp [hRep]), h]; rfl
       rcases well.canonP_nonRep_shape locVariables member object hRep with h |
           ⟨l, a, n, c, rfl, listed, h⟩ | ⟨a, m, c, rfl, h⟩ | ⟨l, a, b, body, rfl, listed, h⟩
       · exact .inl (atomCanon h)
@@ -616,7 +616,7 @@ theorem decode_canonParts {bound : List TypeExpr} {isLoc : Pattern → Prop} {ou
         · exact variable_typed nt nameVar
         · simp [capabilities] at listed
       obtain ⟨-, -, contTyped, contObj, -⟩ := continuationFacts _ member label at' name cont rfl (.inl listed)
-      simp only [readComponent, if_neg notMarker, if_pos listed, if_pos nameVar]
+      simp only [readComponent, ite_eq_right notMarker, ite_eq_left listed, ite_eq_left nameVar]
       rw [decompose_canonR contTyped contObj]
       exact prefix_fill (ambientCapability_mem listed) nameTyped
         ((lowReads _ member fuel' floor).1 label at' name cont rfl (.inl listed))
@@ -628,7 +628,7 @@ theorem decode_canonParts {bound : List TypeExpr} {isLoc : Pattern → Prop} {ou
         · simp [capabilities] at listed
         · exact message_typed t messageIs
       obtain ⟨-, -, contTyped, contObj, -⟩ := continuationFacts _ member "LCap" at' msg cont rfl (.inr rfl)
-      rw [readComponent_cap, readComponent_cap, if_pos messageIs, if_pos messageIs]
+      rw [readComponent_cap, readComponent_cap, ite_eq_left messageIs, ite_eq_left messageIs]
       simp only [decodeAt]; rw [decompose_canonR contTyped contObj]
       exact acap_fill messageTyped ((lowReads _ member fuel' floor).1 "LCap" at' msg cont rfl (.inr rfl))
     · rw [placeAt_input listed, Option.some.injEq] at placed; subst placed
@@ -736,10 +736,10 @@ theorem decode_canonForm (form : Prenex) : CanonFormFacts free form := by
       have replicationsIn : ∀ r ∈ replications, r ∈ components := fun _ h => (List.mem_filter.mp h).1
       have notReplicated : ∀ p ∈ others, isReplicated locatedRepBlock p = false := fun _ h => by simpa using (List.mem_filter.mp h).2
       have othersCanon : others.map canonPart = others.map (canonR locatedRepBlock) :=
-        List.map_congr_left fun p hp => by unfold canonPart; rw [if_neg (by simp [notReplicated p hp])]
+        List.map_congr_left fun p hp => by unfold canonPart; rw [ite_eq_right (by simp [notReplicated p hp])]
       have replicationsKept : replications.map canonPart = replications := by
         conv_rhs => rw [← List.map_id replications]
-        exact List.map_congr_left fun r hr => by unfold canonPart; rw [if_pos (List.mem_filter.mp hr).2]; rfl
+        exact List.map_congr_left fun r hr => by unfold canonPart; rw [ite_eq_left (List.mem_filter.mp hr).2]; rfl
       have replicationFacts : ∀ r ∈ replications, ∃ argument index,
           r = .apply "LRep" [argument] ∧ placeAt r = some (.bvar index) ∧
           (canonP locatedRepBlock r).count = 0 ∧

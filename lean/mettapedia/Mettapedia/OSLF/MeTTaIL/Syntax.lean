@@ -2561,7 +2561,7 @@ theorem filter_terms_by_label_eq_singleton
       rcases labelsNodup with ⟨headFresh, tailNodup⟩
       rcases List.mem_cons.mp membership with equality | tailMembership
       · subst head
-        simp only [List.filter_cons, beq_self_eq_true, if_true]
+        simp only [List.filter_cons, beq_self_eq_true, ite_true]
         have tailFilter :
             tail.filter (fun candidate => candidate.label == term.label) = [] := by
           apply List.filter_eq_nil_iff.mpr
@@ -2596,7 +2596,7 @@ theorem filter_equations_by_name_eq_singleton
       rcases namesNodup with ⟨headFresh, tailNodup⟩
       rcases List.mem_cons.mp membership with equality | tailMembership
       · subst head
-        simp only [List.filter_cons, beq_self_eq_true, if_true]
+        simp only [List.filter_cons, beq_self_eq_true, ite_true]
         have tailFilter :
             tail.filter (fun candidate => candidate.name == equation.name) =
               [] := by
@@ -2634,7 +2634,7 @@ theorem filter_by_string_key_eq_singleton
       rcases keysNodup with ⟨headFresh, tailNodup⟩
       rcases List.mem_cons.mp membership with equality | tailMembership
       · subst head
-        simp only [List.filter_cons, beq_self_eq_true, if_true]
+        simp only [List.filter_cons, beq_self_eq_true, ite_true]
         have tailFilter :
             tail.filter (fun candidate => key candidate == key declaration) =
               [] := by
@@ -4173,8 +4173,8 @@ theorem Pattern.resolveNullary_idem (ls bound : List String) (p : Pattern) :
   | bvar k => rfl
   | fvar n =>
       by_cases h : ls.contains n && !(bound.contains n)
-      · simp only [Pattern.resolveNullary, if_pos h, Pattern.resolveNullaryList]
-      · simp only [Pattern.resolveNullary, if_neg h]
+      · simp only [Pattern.resolveNullary, ite_eq_left h, Pattern.resolveNullaryList]
+      · simp only [Pattern.resolveNullary, ite_eq_right h]
   | apply c args =>
       simp [Pattern.resolveNullary, Pattern.resolveNullaryList_idem ls bound args]
   | lambda b body =>

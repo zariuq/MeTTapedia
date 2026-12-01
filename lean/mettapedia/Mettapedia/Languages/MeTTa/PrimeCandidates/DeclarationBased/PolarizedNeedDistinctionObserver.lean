@@ -45,7 +45,7 @@ theorem every_branch_retains_the_native_replies (fresh : Bool)
     (entry : Option (Tower.Tm 0) × List Event) (member : entry ∈ observed fresh) :
     entry.1 = some expectedPair := by
   cases fresh <;>
-    simp only [observed, source, Bool.false_eq_true, if_false, if_true,
+    simp only [observed, source, Bool.false_eq_true, ite_false, ite_true,
       shared_provider_correlates, fresh_provider_selects_independently,
       List.mem_cons, List.not_mem_nil, or_false] at member <;>
     rcases member with rfl | rfl | rfl | rfl <;> rfl

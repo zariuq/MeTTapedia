@@ -204,7 +204,7 @@ theorem readOutput_exact (arity : Nat) (goals : List Pattern) (children : List R
   by_cases left : goals.length = arity <;> by_cases right : children.length = arity
   · have same : (goals.map (encodeWith CertificateDataEncoding.patternCodec)).length =
         (children.map (encodeWith CertificateDataEncoding.proofCodec)).length := by simp only [List.length_map]; omega
-    simp only [outputWire,fieldWords,if_pos left,if_pos right,FramedWordPairing.output,if_pos same,
+    simp only [outputWire,fieldWords,ite_eq_left left,ite_eq_left right,FramedWordPairing.output,ite_eq_left same,
       readOutput,FramedWordPairing.readOutput_positive,bind,Option.bind,readPairs_exact]
     simp [left,right]
   · simp [outputWire,fieldWords,left,right,FramedWordPairing.output,readOutput,FramedWordPairing.readOutput_refused]

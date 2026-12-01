@@ -280,7 +280,7 @@ theorem valuation_of_checkValuation {context : Context} {values : List (String �
   · have := List.all_eq_true.mp checked entry member
     simp only [Bool.and_eq_true, decide_eq_true_eq] at this
     exact ⟨this.1, sound _ _ this.2⟩
-  · simp only [hintAssignment, outside, if_false]
+  · simp only [hintAssignment, outside, ite_false]
 
 /-! ## The front door for open judgments -/
 
@@ -422,7 +422,7 @@ theorem entails_iff_openHolds (type : TypeExpr) (premise conclusion : Formula 0)
     Entails T type premise conclusion ↔
       OpenHolds T [(entailmentVariable, type)] (.or premise.dual conclusion) (.fvar entailmentVariable) := by
   rw [openHolds_cons (by simp [Context.names]) (by simp [freeWithin, Context.names])]
-  simp only [freeSubst, single, if_true]
+  simp only [freeSubst, single, ite_true]
   constructor
   · intro entails value closedValue typedValue
     rw [openHolds_closed_iff closedValue.2 ⟨_, valuation_nil T⟩]
@@ -602,12 +602,12 @@ theorem findValue_sound {forms : Option (CanonicalForms relEnv language fuel)} {
   obtain ⟨candidate, _, mapped⟩ := List.exists_of_findSome?_eq_some found
   by_cases checked : (decide (ClosedValue candidate) &&
       (ask relEnv signature language fuel (.typed type) candidate hint rounds forms).isProved) = true
-  · rw [if_pos checked] at mapped
+  · rw [ite_eq_left checked] at mapped
     obtain ⟨evidence', tested, same⟩ := Option.map_eq_some_iff.mp mapped
     cases same
     simp only [Bool.and_eq_true, decide_eq_true_eq] at checked
     exact ⟨checked.1, typed_of_ask _ _ checked.2, tested⟩
-  · rw [if_neg checked] at mapped
+  · rw [ite_eq_right checked] at mapped
     cases mapped
 
 theorem findWitness_sound {forms : Option (CanonicalForms relEnv language fuel)} {type : TypeExpr} {formula : Formula 0}

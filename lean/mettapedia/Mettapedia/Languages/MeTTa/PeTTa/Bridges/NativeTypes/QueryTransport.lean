@@ -281,7 +281,7 @@ theorem counterexample?_returned (session : Discovery.Session question) (packets
   have received : missingRequest? question packets = some (some values) := by
     rw [replay, missingRequest?_observeSession, found]
   unfold counterexample?
-  rw [dif_pos rejected]
+  rw [dite_eq_left rejected]
   split <;> simp_all
 
 theorem receive_unfinished_unknown (session : Discovery.Session question) (packets : Packets question)

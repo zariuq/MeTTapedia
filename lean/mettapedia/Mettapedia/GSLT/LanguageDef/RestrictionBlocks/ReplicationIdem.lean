@@ -41,9 +41,9 @@ theorem normal_prune (fresh : block.replicate ∉ block.emptyUnits) (restrictFre
   -- the restrictions kept, back in place
   let embed : Nat → Nat := fun index => if index < used.length then used.getD index 0 else index - used.length + count
   have embedBelow : ∀ index (below : index < used.length), embed index = used[index]'below := fun index below => by
-    simp only [embed, if_pos below, List.getD_eq_getElem _ _ below]
+    simp only [embed, ite_eq_left below, List.getD_eq_getElem _ _ below]
   have embedAbove : ∀ index, used.length ≤ index → embed index = index - used.length + count := fun index above => by
-    simp only [embed, if_neg (by omega : ¬ index < used.length)]
+    simp only [embed, ite_eq_right (by omega : ¬ index < used.length)]
   have preserving : Preserving used.length count embed := by
     refine ⟨fun first second same => ?_, fun index below => ?_, fun index above => ?_⟩
     · by_cases firstBelow : first < used.length <;> by_cases secondBelow : second < used.length

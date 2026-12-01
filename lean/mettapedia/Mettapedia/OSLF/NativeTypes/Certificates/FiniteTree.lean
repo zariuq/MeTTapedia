@@ -125,7 +125,7 @@ theorem erase_injective [DecidableEq P.Judgment] {judgment : P.Judgment} :
   have checked := congrArg (fun tree =>
     if accepted : check tree judgment = true then
       some (reconstruct tree judgment accepted) else none) same
-  simpa only [dif_pos (check_erase first), dif_pos (check_erase second),
+  simpa only [dite_eq_left (check_erase first), dite_eq_left (check_erase second),
     reconstruct_erase, Option.some.injEq] using checked
 
 /-- Exact acceptance includes occurrence identity, rather than only existence

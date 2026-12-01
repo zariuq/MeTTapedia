@@ -194,11 +194,11 @@ theorem Node.valid_admitted {table : List Claim} {node : Node}
   | refl state => exact ⟨_, rfl⟩
   | conversion held =>
       simp only [Node.admit?]
-      rw [dif_pos ((GeneralRewriteRecipe.checkConversions_exact plan bound type _ _ _).mpr held)]
+      rw [dite_eq_left ((GeneralRewriteRecipe.checkConversions_exact plan bound type _ _ _).mpr held)]
       exact ⟨_, rfl⟩
   | atomic held =>
       simp only [Node.admit?]
-      rw [dif_pos ((GeneralRewriteRecipe.check_exact plan bound type _ _ _).mpr held)]
+      rw [dite_eq_left ((GeneralRewriteRecipe.check_exact plan bound type _ _ _).mpr held)]
       exact ⟨_, rfl⟩
   | trans => exact ⟨_, rfl⟩
 
@@ -414,14 +414,14 @@ theorem lowerRow_admitted (row : Shared.Row (presentation plan bound type)) :
       exact Fin.elim0 position
   | conversion source target walk valid =>
       simp only [lowerRow, Node.admit?]
-      rw [dif_pos ((GeneralRewriteRecipe.checkConversions_exact plan bound type _ _ _).mpr valid)]
+      rw [dite_eq_left ((GeneralRewriteRecipe.checkConversions_exact plan bound type _ _ _).mpr valid)]
       congr 1
       congr 1
       funext position
       exact Fin.elim0 position
   | atomic source target recipe valid =>
       simp only [lowerRow, Node.admit?]
-      rw [dif_pos ((GeneralRewriteRecipe.check_exact plan bound type _ _ _).mpr valid)]
+      rw [dite_eq_left ((GeneralRewriteRecipe.check_exact plan bound type _ _ _).mpr valid)]
       congr 1
       congr 1
       funext position

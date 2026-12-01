@@ -158,7 +158,7 @@ theorem freeParams_open {own : List X₁} {ρ : Path} {ℓ : Nm X₁} {v b : Tm 
       simp [freeParams] at hxw
     · cases hw
   · obtain rfl := hb y hy
-    simp only [Sub.single, if_true] at hw
+    simp only [Sub.single, ite_true] at hw
     injection hw with hw
     subst hw
     rw [hv] at hxw
@@ -994,7 +994,7 @@ theorem sim_app [CodeId X₁] [CodeId X₂] {n : ℕ} (ih : SimAt C P₁ P₂ n)
           · cases hw
         · rw [freeParams_sealRen] at hx
           obtain rfl := hcl x hx
-          simp only [Sub.single, if_true] at hw
+          simp only [Sub.single, ite_true] at hw
           injection hw with hw
           subst hw
           exact Or.inl (hsv₂ m hmw)

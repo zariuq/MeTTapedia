@@ -201,7 +201,7 @@ theorem liftBVars_par_inner (first second : Nat) (place : Pattern) :
   rw [liftBVars_eq_rename, liftBVars_eq_rename, liftBVars_eq_rename, rename_comp]
   congr 1
   funext index
-  simp only [Function.comp, shiftAbove, Nat.not_lt_zero, if_false]
+  simp only [Function.comp, shiftAbove, Nat.not_lt_zero, ite_false]
   split_ifs <;> omega
 
 /-- **Rooted blocks side by side read back side by side.** -/
@@ -263,7 +263,7 @@ theorem decodeForm_par (fuel : Nat) (place : Pattern) {first second : Prenex}
               omega
           | fvar => simp [liftBVars] at isPlaced
           | _ => simp [liftBVars] at isPlaced
-        · simp only [rename_bvar, shiftAbove, below, if_true, Pattern.bvar.injEq] at isPlaced
+        · simp only [rename_bvar, shiftAbove, below, ite_true, Pattern.bvar.injEq] at isPlaced
           omega
   · intro component member at' isPlaced reached
     obtain ⟨original, originalMember, rfl⟩ := List.mem_map.mp member
@@ -281,7 +281,7 @@ theorem decodeForm_par (fuel : Nat) (place : Pattern) {first second : Prenex}
               omega
           | fvar => simp [liftBVars] at isPlaced
           | _ => simp [liftBVars] at isPlaced
-        · simp only [rename_bvar, shiftAbove, Nat.not_lt_zero, if_false, Pattern.bvar.injEq] at isPlaced
+        · simp only [rename_bvar, shiftAbove, Nat.not_lt_zero, ite_false, Pattern.bvar.injEq] at isPlaced
           omega
 
 end Mettapedia.Languages.ProcessCalculi.Ambient.Decoding

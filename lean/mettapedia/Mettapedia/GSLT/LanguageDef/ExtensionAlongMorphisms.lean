@@ -136,7 +136,7 @@ abbrev Total (transport : LayerTransport family) : Type (max uCore uFiber) :=
 
 /-- Forget the declaration and keep the core. -/
 def projection (transport : LayerTransport family) : transport.Total ⥤ Core :=
-  CategoryOfElements.π transport.functor
+  Functor.Elements.π transport.functor
 
 /-- The lift of a core morphism at a declaration of its source. -/
 def lift (transport : LayerTransport family) {source target : Core}
@@ -156,8 +156,8 @@ transport of its source declaration.  The projection is a discrete
 opfibration. -/
 theorem target_eq_map (transport : LayerTransport family)
     {source target : transport.Total} (morphism : source ⟶ target) :
-    target.2 = transport.map morphism.val source.2 :=
-  morphism.property.symm
+    target.2 = transport.map morphism.hom source.2 :=
+  morphism.map_val.symm
 
 end LayerTransport
 
@@ -1986,9 +1986,9 @@ theorem rows_of_reindex_eq {symbols : CalculusLanguageSymbols} {source target : 
 calculus, along its core morphism and its renaming. -/
 theorem decorated_hom_reindex {source target : layerTransport.toLayerTransport.Total}
     (morphism : source ⟶ target) :
-    reindexProofCalculus (layerSymbols morphism.val.1.symbols morphism.val.2) source.2 =
+    reindexProofCalculus (layerSymbols morphism.hom.1.symbols morphism.hom.2) source.2 =
       target.2 :=
-  morphism.property
+  morphism.map_val
 
 /-- **Decorated cores sit inside the category of complete calculus languages.**
 The category of elements of the layer transport, restricted to admitted
@@ -2000,11 +2000,11 @@ def toCalculusLanguageDef : AdmittedDecoration.FullSubcategory ⥤ ValidatedCalc
   obj decorated :=
     ⟨CalculusLanguageDef.extend decorated.obj.1.1.language decorated.obj.2, decorated.property⟩
   map morphism :=
-    { symbols := layerSymbols morphism.hom.val.1.symbols morphism.hom.val.2
-      mapsTypes := morphism.hom.val.1.mapsTypes
-      mapsTerms := morphism.hom.val.1.mapsTerms
-      mapsEquations := morphism.hom.val.1.mapsEquations
-      mapsRewrites := morphism.hom.val.1.mapsRewrites
+    { symbols := layerSymbols morphism.hom.hom.1.symbols morphism.hom.hom.2
+      mapsTypes := morphism.hom.hom.1.mapsTypes
+      mapsTerms := morphism.hom.hom.1.mapsTerms
+      mapsEquations := morphism.hom.hom.1.mapsEquations
+      mapsRewrites := morphism.hom.hom.1.mapsRewrites
       mapsJudgments := fun judgment member =>
         (rows_of_reindex_eq (decorated_hom_reindex morphism.hom)).1 judgment member
       mapsRules := fun rule member =>
@@ -2017,7 +2017,7 @@ def toCalculusLanguageDef : AdmittedDecoration.FullSubcategory ⥤ ValidatedCalc
 /-- The comparison lies over the cores. -/
 theorem toCalculusLanguageDef_over {source target : AdmittedDecoration.FullSubcategory}
     (morphism : source ⟶ target) :
-    calculusCoreProjection.map (toCalculusLanguageDef.map morphism) = morphism.hom.val.1 :=
+    calculusCoreProjection.map (toCalculusLanguageDef.map morphism) = morphism.hom.hom.1 :=
   StructuralMorphism.ext rfl
 
 /-- The comparison is faithful: a morphism of decorated cores, core morphism and
@@ -2026,13 +2026,13 @@ induces. -/
 instance : toCalculusLanguageDef.Faithful where
   map_injective {source target} {first second} equal := by
     have symbols := congrArg CalculusStructuralMorphism.symbols equal
-    have coreEqual : first.hom.val.1.symbols = second.hom.val.1.symbols :=
+    have coreEqual : first.hom.hom.1.symbols = second.hom.hom.1.symbols :=
       congrArg CalculusLanguageSymbols.toLanguageDefSymbolMap symbols
-    have namesEqual : first.hom.val.2 = second.hom.val.2 :=
+    have namesEqual : first.hom.hom.2 = second.hom.hom.2 :=
       NamespaceMap.ext (congrArg CalculusLanguageSymbols.judgment symbols)
         (congrArg CalculusLanguageSymbols.rule symbols)
     apply ObjectProperty.hom_ext
-    apply CategoryOfElements.ext
+    apply Functor.Elements.Hom.ext
     exact Prod.ext (StructuralMorphism.ext coreEqual) namesEqual
 
 #print axioms LayerTransport.target_eq_map

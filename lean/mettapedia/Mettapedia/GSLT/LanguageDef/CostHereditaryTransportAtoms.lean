@@ -632,7 +632,7 @@ theorem exists_resolve_normalizedAtom_eq_getDecoration
         simp [CostRegionBoundaryTrees.normalizeValues,
           TypedCostRegionBoundaryTable.Values.resolve,
           CostRegionBoundaryTrees.getDecoration]
-        erw [Fin.cases_zero, if_pos rfl]
+        erw [Fin.cases_zero, ite_eq_left rfl]
         rfl) (fun tailIndex => by
         obtain ⟨resolved, resolution, atomEq⟩ :=
           children.exists_resolve_normalizedAtom_eq_getDecoration unambiguous
@@ -681,14 +681,14 @@ theorem exists_resolve_normalizedAtom_eq_getDecoration
           · simp [CostRegionBoundaryTrees.normalizeValues,
               TypedCostRegionBoundaryTable.Values.resolve,
               CostRegionBoundaryTrees.getDecoration]
-            erw [Fin.cases_succ, if_pos keyEq]
+            erw [Fin.cases_succ, ite_eq_left keyEq]
             rfl
           · exact headAtomEq
         · refine ⟨resolved, ?_, atomEq⟩
           simp only [CostRegionBoundaryTrees.normalizeValues,
             TypedCostRegionBoundaryTable.Values.resolve,
             CostRegionBoundaryTrees.getDecoration]
-          erw [Fin.cases_succ, if_neg keyEq]
+          erw [Fin.cases_succ, ite_eq_right keyEq]
           exact resolution)
         index
   termination_by trees.weight

@@ -414,10 +414,10 @@ theorem commonality_family {I : Type*} [Fintype I] {World : I → Type*} [∀ i,
         ∏ i, if Closes (c i (world i)) family then p i (world i) else 0 := by
     by_cases closed : ∀ i, Closes (c i (world i)) family
     · simp [closed]
-    · rw [if_neg (fun h => closed ((closes_joinFamily _ _).mp h))]
+    · rw [ite_eq_right (fun h => closed ((closes_joinFamily _ _).mp h))]
       obtain ⟨i, absent⟩ := not_forall.mp closed
       symm
-      exact Finset.prod_eq_zero (Finset.mem_univ i) (if_neg absent)
+      exact Finset.prod_eq_zero (Finset.mem_univ i) (ite_eq_right absent)
   simp only [commonality, factor]
   exact (Fintype.prod_sum (fun i (world : World i) => if Closes (c i world) family then p i world else 0)).symm
 
@@ -621,7 +621,7 @@ theorem implication_apply {A : Type*} (a b : A) (seed : Set A) :
     (implication a b).closure seed = if a ∈ seed then insert b seed else seed := by
   classical
   by_cases present : a ∈ seed
-  · rw [if_pos present]
+  · rw [ite_eq_left present]
     apply Set.Subset.antisymm
     · apply (implication a b).closure.closure_min (Set.subset_insert _ _)
       apply (Component.closed_iff _ _).mpr
@@ -634,7 +634,7 @@ theorem implication_apply {A : Type*} (a b : A) (seed : Set A) :
         exact (implication a b).rules_closed seed [a] b ⟨rfl, rfl⟩
           (fun x hx => (List.mem_singleton.mp hx) ▸ (implication a b).closure.le_closure seed present)
       · exact (implication a b).closure.le_closure seed seeded
-  · rw [if_neg present]
+  · rw [ite_eq_right present]
     apply Set.Subset.antisymm
     · apply (implication a b).closure.closure_min Set.Subset.rfl
       apply (Component.closed_iff _ _).mpr

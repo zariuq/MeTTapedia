@@ -786,16 +786,16 @@ private theorem compatible_body_returns (contract : ImportContract) (first secon
           unfold coherentBody
           apply decide_if_returns selected state _ _ _ _ (first = second) wholeCompared
           by_cases same : first = second
-          · simpa only [if_pos same, Effects.boolean] using grounded_returns program selected state (.bool true)
-          · simp only [if_neg same]
+          · simpa only [ite_eq_left same, Effects.boolean] using grounded_returns program selected state (.bool true)
+          · simp only [ite_eq_right same]
             apply decide_if_returns selected state _ _ _ _ (first.origin = second.origin) originCompared
             by_cases origin : first.origin = second.origin
-            · simpa only [if_pos origin, Effects.boolean] using grounded_returns program selected state (.bool false)
-            · simp only [if_neg origin]
+            · simpa only [ite_eq_left origin, Effects.boolean] using grounded_returns program selected state (.bool false)
+            · simp only [ite_eq_right origin]
               apply decide_if_returns selected state _ _ _ _ (first.label = second.label) labelCompared
               by_cases label : first.label = second.label
-              · simpa only [if_pos label, Effects.boolean] using grounded_returns program selected state (.bool false)
-              · simpa only [if_neg label, Effects.boolean] using grounded_returns program selected state (.bool true)
+              · simpa only [ite_eq_left label, Effects.boolean] using grounded_returns program selected state (.bool false)
+              · simpa only [ite_eq_right label, Effects.boolean] using grounded_returns program selected state (.bool true)
     | structuralView =>
         apply case_returns program selected selected state state state (v "mode") (modeValue .structuralView)
           viewBody _ _ compatibleModeCases (read_cases_encoded _) modeReturned _ _
@@ -805,8 +805,8 @@ private theorem compatible_body_returns (contract : ImportContract) (first secon
           unfold viewBody
           apply decide_if_returns selected state _ _ _ _ (first.label = second.label) labelCompared
           by_cases label : first.label = second.label
-          · simpa only [if_pos label] using wholeCompared
-          · simpa only [if_neg label, Effects.boolean] using grounded_returns program selected state (.bool true)
+          · simpa only [ite_eq_left label] using wholeCompared
+          · simpa only [ite_eq_right label, Effects.boolean] using grounded_returns program selected state (.bool true)
 
 theorem compatible_returns (contract : ImportContract) (first second : WireEntry) (state : State) :
     PureReturns program [] state (a "gslt:module:compatible"
@@ -929,12 +929,12 @@ private theorem insert_body_returns (contract : ImportContract) (entry : WireEnt
                   applySubst, Subst.lookup]) (by simp [below, applySubst, Subst.lookup])
           apply decide_if_returns below state _ _ _ _ (entry = first) compared
           by_cases same : entry = first
-          · simp only [if_pos same, List.insertCompatible?, resultTerm]
+          · simp only [ite_eq_left same, List.insertCompatible?, resultTerm]
             simpa [entriesValue, rowValue, encodeList, CettaWireAtom.encode, CettaWireAtom.encodeMany,
                 applySubst, applySubst.applySubstList, Subst.lookup,
                 below, selected, caller, tripleEnvironment, TripleHelper.formals, List.find?_cons] using
               PureData.template_return program below state _ (some_template _ (.captured "kept"))
-          · simp only [if_neg same, List.insertCompatible?]
+          · simp only [ite_eq_right same, List.insertCompatible?]
             unfold insertContinue
             have allowed := compatible_captured_returns contract first entry below state
               (v "mode") (v "first") (v "entry")

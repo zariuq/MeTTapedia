@@ -124,17 +124,17 @@ theorem moleculeEntry_single (multisetFresh : block.replicate ∉ block.multiset
   have partIs : ∀ argument, partOf block block.replicate argument = canonicalOf block argument := by
     intro argument
     unfold partOf
-    rw [if_neg restrictFresh, if_neg multisetFresh]
+    rw [ite_eq_right restrictFresh, ite_eq_right multisetFresh]
   match component with
   | .apply label [argument] =>
       by_cases isReplicate : label = block.replicate
       · subst isReplicate
-        simp only [moleculeEntry, if_true, isReplicated, beq_self_eq_true]
+        simp only [moleculeEntry, ite_true, isReplicated, beq_self_eq_true]
         rw [recanon_apply]
         simp only [List.map_cons, List.map_nil, partIs]
       · have notReplicated : isReplicated block (.apply label [argument]) = false := by
           simp [isReplicated, isReplicate]
-        simp only [moleculeEntry, if_neg isReplicate, notReplicated]
+        simp only [moleculeEntry, ite_eq_right isReplicate, notReplicated]
         rfl
   | .apply label [] => rfl
   | .apply label (first :: second :: rest) => rfl
@@ -200,9 +200,9 @@ theorem moleculeEntry_prune {count : Nat} {components : List Pattern}
         rwa [renamedAtomic] at this
       rw [canonicalIs, ← canonicalOf_atom renamedAtomic]
       by_cases replicated : isReplicated block renamed = true
-      · rw [if_pos replicated, canonicalOf_atom renamedAtomic,
+      · rw [ite_eq_left replicated, canonicalOf_atom renamedAtomic,
           bang_of_replicated (by rw [isReplicated_recanon]; exact replicated)]
-      · rw [if_neg replicated, bang_of_not_replicated (by
+      · rw [ite_eq_right replicated, bang_of_not_replicated (by
           rw [canonicalOf_atom renamedAtomic, isReplicated_recanon]
           exact Bool.eq_false_iff.mpr replicated)]
   | cons used rest =>

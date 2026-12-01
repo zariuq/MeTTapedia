@@ -217,9 +217,9 @@ def Store.lookup : {size : Nat} → {network : Network size} → {requested : Na
   | previous + 1, .append prior families, requested, .append priorStore current, index => by
       by_cases earlier : index.val < previous
       · exact (priorStore.lookup ⟨index.val, earlier⟩).relabel (by
-          intro derivation; simp only [Source, dif_pos earlier])
+          intro derivation; simp only [Source, dite_eq_left earlier])
       · exact current.relabel (by
-          intro derivation; simp only [Source, dif_neg earlier])
+          intro derivation; simp only [Source, dite_eq_right earlier])
 
 /-- Build each node cache once in topological order. All family/child
 combination steps use bounded lazy prefixes and the preceding shared store. -/

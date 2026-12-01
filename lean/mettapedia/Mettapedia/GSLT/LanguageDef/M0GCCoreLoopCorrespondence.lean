@@ -237,12 +237,12 @@ theorem cCoreReplayRecord?_of
       some { processed := state.processed.push proof } := by
   unfold cCoreReplayRecord?
   unfold cCoreValidateRecord?
-  rw [if_pos opcodeMatches]
+  rw [ite_eq_left opcodeMatches]
   rw [ruleResolves]
   dsimp
-  rw [if_pos fingerprintMatches]
-  rw [if_pos argumentCountMatches]
-  rw [if_pos premiseCountMatches]
+  rw [ite_eq_left fingerprintMatches]
+  rw [ite_eq_left argumentCountMatches]
+  rw [ite_eq_left premiseCountMatches]
   rw [argumentSliceResolves]
   dsimp
   rw [premiseSliceResolves]
@@ -253,7 +253,7 @@ theorem cCoreReplayRecord?_of
   dsimp
   rw [conclusionResolves]
   dsimp
-  rw [if_pos ruleMatches]
+  rw [ite_eq_left ruleMatches]
   rfl
 
 /-- One fully admitted proof-prefix record advances the recursive replay loop
@@ -325,7 +325,7 @@ theorem cCoreReplayLoop_simulates_native
       unfold cCoreReplayRecord? at accepted
       unfold cCoreValidateRecord? at accepted
       by_cases opcodeMatches : proof.opcode = applyOpcode
-      · rw [if_pos opcodeMatches] at accepted
+      · rw [ite_eq_left opcodeMatches] at accepted
         cases ruleResolves : profile.rules[proof.rule.toNat]? with
         | none => simp [ruleResolves] at accepted
         | some rule =>
@@ -333,13 +333,13 @@ theorem cCoreReplayLoop_simulates_native
             dsimp at accepted
             by_cases fingerprintMatches :
                 proof.ruleFingerprint = rule.fingerprint
-            · rw [if_pos fingerprintMatches] at accepted
+            · rw [ite_eq_left fingerprintMatches] at accepted
               by_cases argumentCountMatches :
                   proof.argumentCount = rule.argumentCount
-              · rw [if_pos argumentCountMatches] at accepted
+              · rw [ite_eq_left argumentCountMatches] at accepted
                 by_cases premiseCountMatches :
                     proof.premiseCount = rule.premiseCount
-                · rw [if_pos premiseCountMatches] at accepted
+                · rw [ite_eq_left premiseCountMatches] at accepted
                   cases argumentSliceResolves :
                       checkedSlice? certificate.arguments
                         proof.argumentStart.toNat
@@ -382,7 +382,7 @@ theorem cCoreReplayLoop_simulates_native
                                             certificate argumentIds fuel
                                             proof.rule premiseConcreteIds
                                             proof.resultTerm = true
-                                      · rw [if_pos ruleMatches] at accepted
+                                      · rw [ite_eq_left ruleMatches] at accepted
                                         have nativePremisesResolve :=
                                           resolveProofResults?_through_relation
                                             relation premisesResolve
@@ -413,15 +413,15 @@ theorem cCoreReplayLoop_simulates_native
                                           nativePremisesResolve
                                           conclusionResolves ruleMatches]
                                         exact nativeTail
-                                      · rw [if_neg ruleMatches] at accepted
+                                      · rw [ite_eq_right ruleMatches] at accepted
                                         contradiction
-                · rw [if_neg premiseCountMatches] at accepted
+                · rw [ite_eq_right premiseCountMatches] at accepted
                   contradiction
-              · rw [if_neg argumentCountMatches] at accepted
+              · rw [ite_eq_right argumentCountMatches] at accepted
                 contradiction
-            · rw [if_neg fingerprintMatches] at accepted
+            · rw [ite_eq_right fingerprintMatches] at accepted
               contradiction
-      · rw [if_neg opcodeMatches] at accepted
+      · rw [ite_eq_right opcodeMatches] at accepted
         contradiction
 
 /-- Rejection form of the loop refinement: whenever the qualified native
@@ -558,15 +558,15 @@ theorem cCoreReplay?_simulates_native
       PrefixResultRelation finalCState finalNative := by
   unfold cCoreReplay? cCorePrepare? cCoreFinalizeReplay? at replayed
   by_cases profileWidth : profile.profileDigest.length = digestWidth
-  · rw [if_pos profileWidth] at replayed
+  · rw [ite_eq_left profileWidth] at replayed
     by_cases sourceWidth : profile.sourceDigest.length = digestWidth
-    · rw [if_pos sourceWidth] at replayed
+    · rw [ite_eq_left sourceWidth] at replayed
       by_cases profileMatches :
           certificate.profileDigest = profile.profileDigest
-      · rw [if_pos profileMatches] at replayed
+      · rw [ite_eq_left profileMatches] at replayed
         by_cases sourceMatches :
             certificate.sourceDigest = profile.sourceDigest
-        · rw [if_pos sourceMatches] at replayed
+        · rw [ite_eq_left sourceMatches] at replayed
           cases termsEq : materializeTerms? profile certificate with
           | none => simp [termsEq] at replayed
           | some loadedTerms =>
@@ -594,7 +594,7 @@ theorem cCoreReplay?_simulates_native
                           dsimp at replayed
                           by_cases finalMatches :
                               finalProof.resultTerm = certificate.goalTerm
-                          · rw [if_pos finalMatches] at replayed
+                          · rw [ite_eq_left finalMatches] at replayed
                             simp only [Option.some.injEq, Prod.mk.injEq]
                               at replayed
                             rcases replayed with ⟨rfl, rfl⟩
@@ -612,10 +612,10 @@ theorem cCoreReplay?_simulates_native
                                 relatedFinal
                             refine ⟨finalNative, ?_, finalRelation⟩
                             unfold nativeReplay?
-                            rw [if_pos profileWidth]
-                            rw [if_pos sourceWidth]
-                            rw [if_pos profileMatches]
-                            rw [if_pos sourceMatches]
+                            rw [ite_eq_left profileWidth]
+                            rw [ite_eq_left sourceWidth]
+                            rw [ite_eq_left profileMatches]
+                            rw [ite_eq_left sourceMatches]
                             rw [termsEq]
                             dsimp
                             rw [goalEq]
@@ -624,16 +624,16 @@ theorem cCoreReplay?_simulates_native
                             dsimp
                             rw [nativeFinalEq]
                             dsimp
-                            rw [if_pos finalMatches]
-                          · rw [if_neg finalMatches] at replayed
+                            rw [ite_eq_left finalMatches]
+                          · rw [ite_eq_right finalMatches] at replayed
                             contradiction
-        · rw [if_neg sourceMatches] at replayed
+        · rw [ite_eq_right sourceMatches] at replayed
           contradiction
-      · rw [if_neg profileMatches] at replayed
+      · rw [ite_eq_right profileMatches] at replayed
         contradiction
-    · rw [if_neg sourceWidth] at replayed
+    · rw [ite_eq_right sourceWidth] at replayed
       contradiction
-  · rw [if_neg profileWidth] at replayed
+  · rw [ite_eq_right profileWidth] at replayed
     contradiction
 
 /-- Rejection form of complete-replay refinement. -/
@@ -744,10 +744,10 @@ theorem pair_core_replay_accepts :
     cCoreReplay? profile tables canaryFuel certificate =
       some (termState, acceptedState) := by
   unfold cCoreReplay? cCorePrepare? cCoreFinalizeReplay?
-  rw [if_pos (by simp [profile, profileDigest, digestWidth])]
-  rw [if_pos (by simp [profile, sourceDigest, digestWidth])]
-  rw [if_pos (by rfl)]
-  rw [if_pos (by rfl)]
+  rw [ite_eq_left (by simp [profile, profileDigest, digestWidth])]
+  rw [ite_eq_left (by simp [profile, sourceDigest, digestWidth])]
+  rw [ite_eq_left (by rfl)]
+  rw [ite_eq_left (by rfl)]
   rw [terms_materialize]
   simp only [Option.bind_eq_bind, Option.bind_some]
   rw [show termState.patterns[certificate.goalTerm.toNat]? =

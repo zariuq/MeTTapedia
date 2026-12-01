@@ -125,7 +125,7 @@ theorem threshold_competitive_iff (p : Prices) (path : Transfer p) (threshold r 
   constructor
   · intro holds
     have exactAt := holds threshold ht
-    rw [tier, if_neg (lt_irrefl _)] at exactAt
+    rw [tier, ite_eq_right (lt_irrefl _)] at exactAt
     exact (div_le_iff₀ optPos).mpr exactAt
   · intro bound
     have exactAt : switched p path threshold threshold ≤ r * offline p threshold :=
@@ -139,7 +139,7 @@ theorem threshold_competitive_iff (p : Prices) (path : Transfer p) (threshold r 
     intro work hw
     apply (branch_bounds p r _ _ nonneg).mpr
     by_cases early : work < threshold
-    · rw [tier, if_pos early]
+    · rw [tier, ite_eq_left early]
       refine ⟨by simpa using mul_le_mul_of_nonneg_right one hw.le, ?_⟩
       have relation : work * native p threshold ≤ threshold * native p work := by
         unfold native
@@ -151,7 +151,7 @@ theorem threshold_competitive_iff (p : Prices) (path : Transfer p) (threshold r 
             mul_le_mul_of_nonneg_right (base.trans compiled) (native_pos p hw.le).le
           _ = _ := by ring
       exact le_of_mul_le_mul_right dominated (native_pos p ht.le)
-    · rw [tier, if_neg early]
+    · rw [tier, ite_eq_right early]
       have distance : 0 ≤ work - threshold := sub_nonneg.mpr (le_of_not_gt early)
       have slow : p.q * (work - threshold) ≤ r * (work - threshold) :=
         mul_le_mul_of_nonneg_right (p.q_lt_one.le.trans one) distance
@@ -392,7 +392,7 @@ theorem same_switch_pointwise_margin (p : Prices) (handoff : ℝ) (nonneg : 0 �
     {threshold work : ℝ} (hit : threshold ≤ work) :
     tier p (resume p handoff nonneg) threshold work < tier p (replay p) threshold work ↔
       handoff < p.q * threshold := by
-  simp only [tier, if_neg (not_lt.mpr hit), switched, resume, replay, gap]
+  simp only [tier, ite_eq_right (not_lt.mpr hit), switched, resume, replay, gap]
   constructor <;> intro h <;> linarith
 
 /-- Compiling at zero has no finite multiplicative guarantee: an adversary
@@ -405,7 +405,7 @@ theorem eager_not_competitive (p : Prices) (path : Transfer p) (r : ℝ) :
   have hw : 0 < work := div_pos p.compile_pos scale
   have multiplication : work * (|r| + 1) = p.compile := div_mul_cancel₀ _ scale.ne'
   have paid := all work hw
-  rw [tier, if_neg (not_lt.mpr hw.le)] at paid
+  rw [tier, ite_eq_right (not_lt.mpr hw.le)] at paid
   have compileCost : p.compile ≤ switched p path 0 work := by
     unfold switched native
     simp only [mul_zero, add_zero]

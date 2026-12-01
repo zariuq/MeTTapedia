@@ -150,7 +150,7 @@ theorem wait_beats_rewind_iff (p : Prices) (earlyH lateH redo first delay work :
     checkpointCost p lateH 0 (first + delay) work < checkpointCost p earlyH redo first work ↔
       lateH + gap p * delay < earlyH + p.q * redo := by
   have earlier : first ≤ work := (le_add_of_nonneg_right e).trans ready
-  simp only [checkpointCost, if_neg (not_lt.mpr ready), if_neg (not_lt.mpr earlier), add_zero, gap]
+  simp only [checkpointCost, ite_eq_right (not_lt.mpr ready), ite_eq_right (not_lt.mpr earlier), add_zero, gap]
   constructor <;> intro order <;> nlinarith only [order]
 
 namespace Controls

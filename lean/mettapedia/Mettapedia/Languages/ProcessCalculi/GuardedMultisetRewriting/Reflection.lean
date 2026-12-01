@@ -118,7 +118,7 @@ theorem reads_transfer {L : TermLayer V T P} {σ : Subst V T} {ps : List P} {Rel
   have pick_spec : ∀ a ∈ kept, pick a ∈ kept' ∧ Rel a (pick a) := by
     intro a m
     have h : ∃ b ∈ kept', Rel a b := Multiset.exists_mem_of_rel_of_mem rel m
-    simp only [pick, dif_pos h]
+    simp only [pick, dite_eq_left h]
     exact h.choose_spec
   have relExtra : Multiset.Rel Rel extra (extra.map pick) :=
     Multiset.rel_map_right.mpr

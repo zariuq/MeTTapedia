@@ -169,7 +169,7 @@ theorem substitute_swapInner (assignment : Assignment) (pattern : Pattern) :
     simp only [substitute, fixed]
     show Mettapedia.OSLF.MeTTaIL.ContextSubstitution.lift 2 assignment (index + 2) =
       rename swapInner (Mettapedia.OSLF.MeTTaIL.ContextSubstitution.lift 2 assignment (index + 2))
-    simp only [Mettapedia.OSLF.MeTTaIL.ContextSubstitution.lift, show ¬ index + 2 < 2 by omega, if_false]
+    simp only [Mettapedia.OSLF.MeTTaIL.ContextSubstitution.lift, show ¬ index + 2 < 2 by omega, ite_false]
     rw [liftBVars_eq_rename, rename_comp]
     congr 1
 

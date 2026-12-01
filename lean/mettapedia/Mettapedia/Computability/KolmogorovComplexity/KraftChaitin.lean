@@ -264,14 +264,14 @@ theorem allocStep_mem_extends {fr : List BinString} {n : Nat} {c : BinString}
   | nil => simp [allocStep] at h
   | cons p rest ih =>
       by_cases hp : p.length ≤ n
-      · simp only [allocStep, if_pos hp, Option.some.injEq, Prod.mk.injEq] at h
+      · simp only [allocStep, ite_eq_left hp, Option.some.injEq, Prod.mk.injEq] at h
         obtain ⟨_hc, hfr'⟩ := h
         subst hfr'
         rcases List.mem_append.mp hq with hq | hq
         · exact Or.inr ⟨p, List.mem_cons_self, siblingsOf_extends hq,
             (siblingsOf_length_le hq).trans (by omega)⟩
         · exact Or.inl (List.mem_cons_of_mem _ hq)
-      · simp only [allocStep, if_neg hp] at h
+      · simp only [allocStep, ite_eq_right hp] at h
         rcases hmap : allocStep rest n with _ | ⟨c₀, fr₀⟩
         · rw [hmap] at h; simp at h
         · rw [hmap] at h
@@ -293,12 +293,12 @@ theorem allocStep_code_extends {fr : List BinString} {n : Nat} {c : BinString}
   | nil => simp [allocStep] at h
   | cons p rest ih =>
       by_cases hp : p.length ≤ n
-      · simp only [allocStep, if_pos hp, Option.some.injEq, Prod.mk.injEq] at h
+      · simp only [allocStep, ite_eq_left hp, Option.some.injEq, Prod.mk.injEq] at h
         obtain ⟨hc, _hfr'⟩ := h
         subst hc
         exact ⟨p, List.mem_cons_self,
           ⟨List.replicate (n - p.length) false, rfl⟩, by rw [length_zeros]; omega⟩
-      · simp only [allocStep, if_neg hp] at h
+      · simp only [allocStep, ite_eq_right hp] at h
         rcases hmap : allocStep rest n with _ | ⟨c₀, fr₀⟩
         · rw [hmap] at h; simp at h
         · rw [hmap] at h
@@ -371,7 +371,7 @@ theorem allocStep_preserves {L n : Nat} (hL : n ≤ L) :
       intro alloc c fr' capTotal hstate hstep
       by_cases hp : p.length ≤ n
       · -- split `p` itself
-        simp only [allocStep, if_pos hp, Option.some.injEq, Prod.mk.injEq] at hstep
+        simp only [allocStep, ite_eq_left hp, Option.some.injEq, Prod.mk.injEq] at hstep
         obtain ⟨hc, hfr'⟩ := hstep
         subst hc; subst hfr'
         have hrest := hstate.of_cons
@@ -438,7 +438,7 @@ theorem allocStep_preserves {L n : Nat} (hL : n ≤ L) :
           rw [e3]
           omega
       · -- recurse past `p`
-        simp only [allocStep, if_neg hp] at hstep
+        simp only [allocStep, ite_eq_right hp] at hstep
         rcases hmap : allocStep rest n with _ | ⟨c₀, fr₀⟩
         · rw [hmap] at hstep; simp at hstep
         · rw [hmap] at hstep

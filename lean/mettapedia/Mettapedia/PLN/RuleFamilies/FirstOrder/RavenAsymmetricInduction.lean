@@ -294,7 +294,7 @@ theorem strength_ravenBlack (R : ℕ) (hR : 0 < R) :
     toStrength (ravenBlackEvidence R) = 1 := by
   have hR0 : (R : ℝ≥0∞) ≠ 0 := by exact_mod_cast hR.ne'
   unfold toStrength
-  rw [total_ravenBlack, if_neg hR0]
+  rw [total_ravenBlack, ite_eq_right hR0]
   show (ravenBlackEvidence R).pos / (R : ℝ≥0∞) = 1
   simp only [ravenBlackEvidence]
   exact ENNReal.div_self hR0 (ENNReal.natCast_ne_top R)
@@ -307,7 +307,7 @@ theorem strength_blackRaven (R M : ℕ) (h : 0 < R + M) :
     have : (0 : ℝ≥0∞) < (R : ℝ≥0∞) + (M : ℝ≥0∞) := by exact_mod_cast h
     exact this.ne'
   unfold toStrength
-  rw [total_blackRaven, if_neg hne]
+  rw [total_blackRaven, ite_eq_right hne]
   simp only [blackRavenEvidence]
 
 /-- Dataset-level forward strength: every observed raven supports `raven → black`. -/

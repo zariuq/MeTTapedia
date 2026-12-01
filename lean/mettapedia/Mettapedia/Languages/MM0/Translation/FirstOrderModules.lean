@@ -286,9 +286,9 @@ theorem compile?_relocate {originalSource joinedSource : Presentation} {row : De
         (joinedSource.rules.map (fun row => row.row.id))) original = some image := by
   cases row with
   | sort row judgment =>
-      simp only [compile?, if_pos localSupport, bind, pure, Option.bind_eq_some_iff,
+      simp only [compile?, ite_eq_left localSupport, bind, pure, Option.bind_eq_some_iff,
         Option.some.injEq] at before
-      simp only [compile?, if_pos joinedSupport, bind, pure, Option.bind_eq_some_iff,
+      simp only [compile?, ite_eq_left joinedSupport, bind, pure, Option.bind_eq_some_iff,
         Option.some.injEq] at after
       obtain ⟨oldIndex, oldName, oldShape⟩ := before
       obtain ⟨newIndex, newName, newShape⟩ := after
@@ -299,9 +299,9 @@ theorem compile?_relocate {originalSource joinedSource : Presentation} {row : De
       subst image
       simp [relocateEntry?, references?_of_name oldName newName, flags]
   | constructor row =>
-      simp only [compile?, if_pos localSupport, bind, pure, Option.bind_eq_some_iff,
+      simp only [compile?, ite_eq_left localSupport, bind, pure, Option.bind_eq_some_iff,
         Option.some.injEq] at before
-      simp only [compile?, if_pos joinedSupport, bind, pure, Option.bind_eq_some_iff,
+      simp only [compile?, ite_eq_left joinedSupport, bind, pure, Option.bind_eq_some_iff,
         Option.some.injEq] at after
       obtain ⟨oldIndex, oldName, oldDeclaration, oldTerms, oldShape⟩ := before
       obtain ⟨newIndex, newName, newDeclaration, newTerms, newShape⟩ := after
@@ -314,9 +314,9 @@ theorem compile?_relocate {originalSource joinedSource : Presentation} {row : De
         body?_of_supported localSupport.2.1 localSupport.2.2
       obtain ⟨newExpression, newBodyFound, newEncoded⟩ :=
         body?_of_supported joinedSupport.2.1 joinedSupport.2.2
-      simp only [compile?, if_pos localSupport, bind, pure, Option.bind_eq_some_iff,
+      simp only [compile?, ite_eq_left localSupport, bind, pure, Option.bind_eq_some_iff,
         Option.some.injEq, oldBodyFound] at before
-      simp only [compile?, if_pos joinedSupport, bind, pure, Option.bind_eq_some_iff,
+      simp only [compile?, ite_eq_left joinedSupport, bind, pure, Option.bind_eq_some_iff,
         Option.some.injEq, newBodyFound] at after
       obtain ⟨oldIndex, oldName, oldDeclaration, oldTerms, oldBody, rfl, oldShape⟩ := before
       obtain ⟨newIndex, newName, newDeclaration, newTerms, newBody, rfl, newShape⟩ := after
@@ -325,9 +325,9 @@ theorem compile?_relocate {originalSource joinedSource : Presentation} {row : De
       simp [relocateEntry?, relocateBody?, references?_of_name oldName newName,
         declaration?_relocate oldTerms newTerms, oldEncoded.relocate newEncoded]
   | «axiom» row =>
-      simp only [compile?, if_pos localSupport, bind, pure, Option.bind_eq_some_iff,
+      simp only [compile?, ite_eq_left localSupport, bind, pure, Option.bind_eq_some_iff,
         Option.some.injEq] at before
-      simp only [compile?, if_pos joinedSupport, bind, pure, Option.bind_eq_some_iff,
+      simp only [compile?, ite_eq_left joinedSupport, bind, pure, Option.bind_eq_some_iff,
         Option.some.injEq] at after
       obtain ⟨oldIndex, oldName, oldDeclaration, oldTerms, oldShape⟩ := before
       obtain ⟨newIndex, newName, newDeclaration, newTerms, newShape⟩ := after

@@ -65,7 +65,7 @@ theorem productPlan (keys : List (NativeTypeDemand.Question Atom)) :
           dsimp only
           rw [sameEmpty]
           by_cases empty : firstTypes.isEmpty = true
-          · simp only [empty, if_true]
+          · simp only [empty, ite_true]
             exact .pure (.ok .nil)
           · simp only [empty]
             apply Mettapedia.Machines.ReadOnlyQueryWorldRelation.map_related viewWorlds ProductAnswers ProductAnswers

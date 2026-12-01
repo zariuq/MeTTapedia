@@ -137,7 +137,7 @@ def packetCodec : Codec Packet :=
   (Codec.prod Codec.string payloadCodec).mapped
     (fun packet => (packetTag, packet))
     (fun fields => if fields.1 = packetTag then some fields.2 else none)
-    (fun _ => if_pos rfl)
+    (fun _ => ite_eq_left rfl)
 
 /-- Independent per-journal authority retains each original row selection. -/
 def Packet.Judges : Packet → Prop

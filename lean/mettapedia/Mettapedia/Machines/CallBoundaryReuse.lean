@@ -53,13 +53,13 @@ theorem lookahead_spec (compile credit : Nat) (savings : List Nat) (cold : credi
   | nil => simp [lookahead, Nat.not_le.mpr cold]
   | cons net rest ih =>
       by_cases reached : compile ≤ credit + net
-      · simp only [lookahead, if_pos reached, List.sum_cons]
+      · simp only [lookahead, ite_eq_left reached, List.sum_cons]
         constructor
         · omega
         · intro _
           exact ⟨0, by simpa using cold, by simp⟩
       · have induction := ih (credit + net) (by omega)
-        simp only [lookahead, if_neg reached, List.sum_cons]
+        simp only [lookahead, ite_eq_right reached, List.sum_cons]
         constructor
         · intro small
           rw [induction.1 (by omega)]
@@ -101,7 +101,7 @@ theorem unbounded_overshoot_without_lookahead (compile multiple : Nat) (positive
     ∃ saving : Nat, multiple * offlineExtra compile [saving] < retrospective compile 0 [saving] := by
   let saving := multiple * compile + 1
   refine ⟨saving, ?_⟩
-  simp only [offlineExtra, List.sum_singleton, retrospective, if_neg (Nat.not_le_of_lt positive), add_zero]
+  simp only [offlineExtra, List.sum_singleton, retrospective, ite_eq_right (Nat.not_le_of_lt positive), add_zero]
   have paid := Nat.mul_le_mul_left multiple (min_le_left compile saving)
   exact paid.trans_lt (Nat.lt_succ_self _)
 
@@ -121,7 +121,7 @@ private theorem retrospect_overshoot (compile credit maximum : Nat) (savings : L
   induction savings generalizing credit with
   | nil => simp only [retrospective, Nat.add_zero]; omega
   | cons net rest ih =>
-      rw [retrospective, if_neg (not_le.mpr cold)]
+      rw [retrospective, ite_eq_right (not_le.mpr cold)]
       have head := bounded net (by simp)
       by_cases crossed : compile ≤ credit + net
       · have done : retrospective compile (credit + net) rest ≤ compile := by
@@ -152,9 +152,9 @@ private theorem unit_crossing (compile credit calls : Nat)
   | succ calls ih =>
       rw [List.replicate_succ, lookahead]
       by_cases reached : compile ≤ credit + 1
-      · rw [if_pos reached]
+      · rw [ite_eq_left reached]
         omega
-      · rw [if_neg reached, ih (credit + 1) (by omega) (by omega)]
+      · rw [ite_eq_right reached, ih (credit + 1) (by omega) (by omega)]
         omega
 
 /-- Discrete sharpness for this policy; continuation is unknown even

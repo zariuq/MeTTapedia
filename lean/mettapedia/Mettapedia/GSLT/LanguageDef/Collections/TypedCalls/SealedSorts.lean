@@ -827,7 +827,7 @@ theorem trustedRunFold_eq_runFold (s : Spec) (wf : s.WF) {t : Atom} (h : SpecSpi
     trustedRunFold s t = runFold s t := by
   obtain ⟨fs, rfl⟩ := h.build
   unfold trustedRunFold runFold
-  rw [trustedOperands_build s wf fs, RecognizedFolds.readSpine_build s fs rfl, if_pos rfl]
+  rw [trustedOperands_build s wf fs, RecognizedFolds.readSpine_build s fs rfl, ite_eq_left rfl]
 
 /-- **The machine's route without the cell test has the equations' answers**, with
 their multiplicities, on a spine of the fold's own cells, at every fuel past its
@@ -1042,20 +1042,20 @@ theorem count_ctor_node {Γ : Decls} {C : String} {As : List (Ty String)} {R : T
       (({(⟨R.map DVar.own, E⟩ : Deriv)} : Multiset Deriv)).filter fun d => Sat d.eqs := by
     unfold funTrees
     rw [info_symbol, row]
-    simp only [Multiset.coe_singleton, Multiset.singleton_bind, arrowSplit_arrow, len, if_true, args,
+    simp only [Multiset.coe_singleton, Multiset.singleton_bind, arrowSplit_arrow, len, ite_true, args,
       Multiset.map_singleton]
   by_cases hE : Sat E
   · have one : funTrees (info Γ (.symbol C)) js = {⟨R.map DVar.own, E⟩} := by
-      rw [funT, Multiset.filter_singleton, if_pos hE]
-    simp only [nodeInfo, one, Multiset.card_singleton, one_ne_zero, if_false]
+      rw [funT, Multiset.filter_singleton, ite_eq_left hE]
+    simp only [nodeInfo, one, Multiset.card_singleton, one_ne_zero, ite_false]
     unfold count eff
-    simp only [Multiset.card_singleton, one_ne_zero, if_false, Multiset.filter_singleton]
+    simp only [Multiset.card_singleton, one_ne_zero, ite_false, Multiset.filter_singleton]
     split_ifs <;> rfl
   · have zero : funTrees (info Γ (.symbol C)) js = 0 := by
-      rw [funT, Multiset.filter_singleton, if_neg hE]
+      rw [funT, Multiset.filter_singleton, ite_eq_right hE]
       rfl
-    simp only [nodeInfo, zero, Multiset.card_zero, if_true]
-    rw [if_neg fun h => hE h.left]
+    simp only [nodeInfo, zero, Multiset.card_zero, ite_true]
+    rw [ite_eq_right fun h => hE h.left]
     unfold count
     rw [Multiset.card_eq_zero, Multiset.filter_eq_nil]
     intro d hd hsat
@@ -1071,7 +1071,7 @@ theorem count_ctor_node {Γ : Decls} {C : String} {As : List (Ty String)} {R : T
         · exact card_of_forall₂ hjs j hj)]
       exact one_ne_zero
     unfold eff at hd
-    rw [if_neg hcard] at hd
+    rw [ite_eq_right hcard] at hd
     simp only [tupleTrees, Multiset.mem_map] at hd
     obtain ⟨p, hp, rfl⟩ := hd
     simp only [tupleParts, Multiset.mem_bind, Multiset.mem_map] at hp
@@ -1131,7 +1131,7 @@ theorem sealed_ctor_inversion (hΓ : Functional Γ) {C : String} (hc : ¬ funs C
       rw [List.zip_map_right, List.mem_map]
       exact ⟨p, hp, rfl⟩
     have := ctorEqs_solves_fields ρ 1 As _ hρ.1 _ mem hu
-    rw [sealed_count_eq_ite hΓ, if_pos this]
+    rw [sealed_count_eq_ite hΓ, ite_eq_left this]
 
 /-- **Construction in the profile's relation**: if every field that is not free is
 typed once at its instance, the constructor's application is typed once at the
@@ -1142,7 +1142,7 @@ theorem sealed_ctor_construction (hΓ : Functional Γ) {C : String} (hc : ¬ fun
     (fields : ∀ p ∈ List.zip As vs, ¬ FreeField R p.1 → count (sealedInfo Γ funs p.2) (p.1.bind σ) = 1) :
     count (sealedInfo Γ funs (.expression (.symbol C :: vs))) (R.bind σ) = 1 := by
   classical
-  rw [sealed_count_ctor hΓ hc row vs len _ (hC.named.bind σ), if_pos]
+  rw [sealed_count_ctor hΓ hc row vs len _ (hC.named.bind σ), ite_eq_left]
   have zipMem : ∀ p ∈ List.zip As (vs.map (sealedDeriv (funs := funs) hΓ)),
       ∃ v, p.2 = sealedDeriv (funs := funs) hΓ v ∧ (p.1, v) ∈ List.zip As vs := by
     intro p hp
@@ -1258,19 +1258,19 @@ theorem SHolds.of_count {v : Atom} {T : Ty Empty} (h : count (sealedInfo Γ funs
   unfold SHolds
   split_ifs
   · unfold guardCount
-    rw [if_neg (by omega), h]
+    rw [ite_eq_right (by omega), h]
   · exact h
 
 theorem SHolds.count {v : Atom} {T : Ty Empty} (h : SHolds Γ funs grounded v T) (hm : ¬ MetaName T) :
     TypedCalls.count (sealedInfo Γ funs v) T = 1 := by
   unfold SHolds at h
-  rwa [if_neg hm] at h
+  rwa [ite_eq_right hm] at h
 
 theorem sholds_literal {c : String} {r : Atom} (h : Literal c r) : SHolds Γ funs grounded r (.sym c) := by
   cases r with
   | grounded g =>
       refine SHolds.of_count ?_
-      rw [sealedInfo_grounded, count_class Γ (show valueClass g = some c from h), if_pos rfl]
+      rw [sealedInfo_grounded, count_class Γ (show valueClass g = some c from h), ite_eq_left rfl]
   | symbol _ => exact (h : False).elim
   | var _ => exact (h : False).elim
   | expression _ => exact (h : False).elim
@@ -1736,7 +1736,7 @@ theorem function_value_typed :
   constructor
   · have := count_symbol_closed incDecls "inc" (arrow [.sym "Number"] (.sym "Number"))
       (by simp [incDecls, lifted]) (arrow [.sym "Number"] (.sym "Number"))
-    rw [if_pos rfl] at this
+    rw [ite_eq_left rfl] at this
     unfold count at this ⊢
     rw [eff_eq_of_cands (sealedInfo_symbol_cands incDecls incFuns "inc")]
     exact this
@@ -1745,8 +1745,8 @@ theorem function_value_typed :
     unfold count
     rw [info_symbol, none]
     unfold eff
-    simp only [List.map_nil, Multiset.coe_nil, Multiset.card_zero, if_true, Multiset.filter_singleton]
-    rw [if_neg]
+    simp only [List.map_nil, Multiset.coe_nil, Multiset.card_zero, ite_true, Multiset.filter_singleton]
+    rw [ite_eq_right]
     · rfl
     · rintro ⟨σ, hσ⟩
       rw [solves_append, solves_singleton, Ty.lift_bind_ground] at hσ
@@ -1858,7 +1858,7 @@ theorem build_closed : SealedListClosed buildDecls buildFuns := by
     split_ifs at hρ <;> simp_all [offered, AwayFromList]
   · simp only [buildFuns] at hs
     subst hs
-    simp only [buildDecls, if_true, List.mem_singleton] at hρ
+    simp only [buildDecls, ite_true, List.mem_singleton] at hρ
     subst hρ
     simp [arrowSplit_arrow] at hsplit
 

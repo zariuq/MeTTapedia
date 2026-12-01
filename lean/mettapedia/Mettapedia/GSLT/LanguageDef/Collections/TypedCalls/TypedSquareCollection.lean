@@ -42,9 +42,9 @@ theorem multiplication_invoked (n : Int) (k : Nat) (live : List Atom) :
   rw [invoke]
   simp only [InvocationMode.errorPassthrough,
     show isErrorAtom (.expression [.symbol "*", num n, num n]) = false from rfl,
-    Bool.false_eq_true, if_false,
+    Bool.false_eq_true, ite_false,
     show multiplication.isExecutable (.symbol "*") = true from rfl,
-    if_true, multiplication_integer, merged, List.isEmpty_cons,
+    ite_true, multiplication_integer, merged, List.isEmpty_cons,
     List.flatMap_cons, List.flatMap_nil, List.append_nil]
   rw [invocationResult_plain (by intro body; simp [num])]
   simp only [List.flatMap_cons, List.flatMap_nil, List.append_nil]
@@ -54,7 +54,7 @@ theorem multiplication_invoked (n : Int) (k : Nat) (live : List Atom) :
     (.int (n * n)) (type_ := number) rfl (by decide) (by decide) (squareBindings n)
     (fuel := k + 8) (by change 1 ≤ k + 8; omega) live
   simpa only [num, show accepts number (getGroundedType (.int (n * n))) = true from rfl,
-    if_true] using returned
+    ite_true] using returned
 
 /-- The actual typed native call, including argument checking and the
 ordinary result boundary, preserves the equation's fresh binding. -/

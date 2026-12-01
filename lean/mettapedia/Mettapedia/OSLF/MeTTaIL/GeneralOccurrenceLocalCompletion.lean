@@ -43,7 +43,7 @@ theorem start_resolved {request : Request} (admitted : Admitted request) :
     (start request).unresolved = [] := by
   have absent : request.plan.obligations = [] := List.isEmpty_iff.mp admitted.accepted
   have checked : sourceChecked request = true := checkOpenPatternWellSorted_complete admitted.rootSorted
-  simp only [start, checked, if_true, absent, List.map_nil]
+  simp only [start, checked, ite_true, absent, List.map_nil]
 
 theorem reachable_resolved {request : Request} (admitted : Admitted request)
     (empty : request.plan.equations = []) (rules : RuleResolution request)
@@ -60,7 +60,7 @@ theorem reachable_equation_coverage_trivial {request : Request} (admitted : Admi
   induction reached with
   | start =>
       have checked : sourceChecked request = true := checkOpenPatternWellSorted_complete admitted.rootSorted
-      simp only [start, checked, if_true, empty, List.isEmpty_nil]
+      simp only [start, checked, ite_true, empty, List.isEmpty_nil]
   | @tick state _ ih =>
       cases agenda : state.agenda <;> simp only [tick, agenda, ih, Bool.true_or]
 

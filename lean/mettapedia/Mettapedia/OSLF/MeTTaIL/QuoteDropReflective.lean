@@ -91,7 +91,7 @@ theorem plain_drop (distinct : declaration.dropConstructor ≠ declaration.quote
     finishNormalizeReflectiveApply declaration declaration.dropConstructor [name] =
       .apply declaration.dropConstructor [name] := by
   unfold finishNormalizeReflectiveApply
-  rw [if_neg (by simpa using distinct)]
+  rw [ite_eq_right (by simpa using distinct)]
 
 theorem finish_quote_plain {payload : Pattern} (notDrop : ∀ name, payload ≠ .apply declaration.dropConstructor [name]) :
     finishNormalizeReflectiveApply declaration declaration.quoteConstructor [payload] =
@@ -154,7 +154,7 @@ theorem normal_shape_bounded (distinct : declaration.dropConstructor ≠ declara
           have argumentSmall : sizeOf argument < bound := by simp at small; omega
           have resultName := (normal_shape_bounded distinct bound argument argumentSmall argumentNamed).1 argumentName
           rw [payloadNormal, finish_drop]
-          simp only [beq_self_eq_true, Bool.and_self, if_true]
+          simp only [beq_self_eq_true, Bool.and_self, ite_true]
           rw [← argumentNormal]
           exact ⟨fun _ => resultName, fun other same => absurd same (isName_not_drop distinct resultName)⟩
         · have plain : finishNormalizeReflectiveApply declaration declaration.quoteConstructor [normal declaration payload] =
@@ -250,7 +250,7 @@ theorem normalizeReflectiveReplacement_quote (payload payload' : Pattern)
     (same : normal declaration payload = normal declaration payload') :
     normalizeReflectiveReplacement declaration (.apply declaration.quoteConstructor [payload]) =
       normalizeReflectiveReplacement declaration (.apply declaration.quoteConstructor [payload']) := by
-  simp only [normalizeReflectiveReplacement, beq_self_eq_true, if_true]
+  simp only [normalizeReflectiveReplacement, beq_self_eq_true, ite_true]
   exact congrArg (fun inner => Pattern.apply declaration.quoteConstructor [inner]) same
 
 /-- **Ordinary binder elimination maps forward quote-drop chains to forward chains.** -/
@@ -342,7 +342,7 @@ theorem dropsNamed_of_mem_parallelLeaves {pattern member : Pattern}
         | some rest => exact absurd ⟨by simp, by simp⟩ single
         | none =>
             by_cases parallel : kind = declaration.parallelCollection
-            · simp only [parallelLeaves, parallel, if_true, parallelLeavesList_eq_flatMap,
+            · simp only [parallelLeaves, parallel, ite_true, parallelLeavesList_eq_flatMap,
                 List.mem_flatMap] at membership
               obtain ⟨element, elementMember, membership⟩ := membership
               have elementNamed := dropsNamed_collection named element elementMember
@@ -382,7 +382,7 @@ theorem parallelLeaves_normal (distinct : declaration.dropConstructor ≠ declar
             · subst parallel
               have each := dropsNamed_collection named
               rw [← normal, normal_collection]
-              simp only [parallelLeaves, if_true, parallelLeavesList_eq_flatMap, List.flatMap_map,
+              simp only [parallelLeaves, ite_true, parallelLeavesList_eq_flatMap, List.flatMap_map,
                 List.map_flatMap]
               refine List.flatMap_congr fun element member => ?_
               by_cases elementSingle : IsMember declaration element
@@ -453,7 +453,7 @@ theorem resolveQuotes_eq_normal (distinct : declaration.dropConstructor ≠ decl
           simp only [List.map_cons, List.map_nil, finishResolveApply]
           by_cases quoted : constructor = declaration.quoteConstructor
           · subst quoted
-            simp only [if_true]
+            simp only [ite_true]
             by_cases dropShaped : ∃ name, normalizeReflective declaration payload =
                 .apply declaration.dropConstructor [name]
             · obtain ⟨name, normal⟩ := dropShaped
@@ -555,7 +555,7 @@ theorem resolveQuotes_named {pattern : Pattern}
           simp only [List.map_cons, List.map_nil, finishResolveApply]
           by_cases quoted : constructor = declaration.quoteConstructor
           · subst quoted
-            simp only [if_true]
+            simp only [ite_true]
             split
             · rename_i name exposed
               have dropNamed := dropsNamed_of_mem_parallelLeaves (member := .apply
@@ -564,7 +564,7 @@ theorem resolveQuotes_named {pattern : Pattern}
               exact ⟨dropsNamed_args dropNamed name (by simp),
                 fun _ => dropsNamed_drop dropNamed⟩
             · exact ⟨plain, fun _ => by simp [isName]⟩
-          · simp only [quoted, if_false]
+          · simp only [quoted, ite_false]
             exact ⟨plain, fun nameShaped => by simp [isName, quoted] at nameShaped⟩
 
 /-- The canonical form of a name whose drops receive names is a name. -/

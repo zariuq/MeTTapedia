@@ -87,7 +87,7 @@ theorem scan_clear_sound {heap : Heap σ} {budget : Nat} {active : List Addr} {r
     · cases looked : heap[root]? with
       | none => simp [scan, revisits, looked] at found
       | some cell =>
-        simp only [scan, revisits, if_false, looked] at found
+        simp only [scan, revisits, ite_false, looked] at found
         exact .cell revisits looked fun child seen => ih ((scanChildren_clear_iff _ _).mp found child seen)
 
 theorem scan_cycle_sound {heap : Heap σ} {budget : Nat} {active : List Addr} {root loop : Addr}
@@ -96,13 +96,13 @@ theorem scan_cycle_sound {heap : Heap σ} {budget : Nat} {active : List Addr} {r
   | zero => cases found
   | succ depth ih =>
     by_cases revisits : root ∈ active
-    · simp only [scan, revisits, if_true, Verdict.cycle.injEq] at found
+    · simp only [scan, revisits, ite_true, Verdict.cycle.injEq] at found
       subst loop
       exact .found revisits
     · cases looked : heap[root]? with
       | none => simp [scan, revisits, looked] at found
       | some cell =>
-        simp only [scan, revisits, if_false, looked] at found
+        simp only [scan, revisits, ite_false, looked] at found
         obtain ⟨child, edge, next⟩ := scanChildren_cycle found
         exact .descends looked edge (ih next)
 
@@ -120,7 +120,7 @@ theorem Clear.complete {heap : Heap σ} {active : List Addr} {root : Addr} (tree
     cases budget with
     | zero => have bound := seenBound active heap.size distinct live; omega
     | succ depth =>
-      simp only [scan, fresh, if_false, present]
+      simp only [scan, fresh, ite_false, present]
       apply (scanChildren_clear_iff _ _).mpr
       intro child occurrence
       apply ih child occurrence (List.nodup_cons.mpr ⟨fresh, distinct⟩)
@@ -157,7 +157,7 @@ theorem scan_classified {heap : Heap σ} (wellFormed : heap.WellFormed) {active 
     · simp [scan, revisit, Classified]
     · let cell := heap[root]'rootLive
       have present : heap[root]? = some cell := Array.getElem?_eq_getElem rootLive
-      simp only [scan, revisit, if_false, present]
+      simp only [scan, revisit, ite_false, present]
       apply scanChildren_classified
       intro child occurrence
       apply ih (wellFormed root cell present child occurrence) (List.nodup_cons.mpr ⟨revisit, distinct⟩)

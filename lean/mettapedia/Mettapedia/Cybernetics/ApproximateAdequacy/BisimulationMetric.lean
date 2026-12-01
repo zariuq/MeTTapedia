@@ -89,7 +89,7 @@ theorem isProbabilisticBisimulation_eq [DecidableEq S] :
   subst same
   refine ⟨fun _ => rfl, fun a => ⟨Coupling.diagonal (P.isDistribution a s), fun x y positive => ?_⟩⟩
   by_contra different
-  exact positive (if_neg different)
+  exact positive (ite_eq_right different)
 
 end Generic
 
@@ -511,7 +511,7 @@ theorem bisimulationMetric_eq_zero_iff (c_pos : 0 < c) (c_le : c ≤ 1) {s : S} 
       fun i s t => (abs_observe_sub_le_observationDistance P Q i s t).trans
         (observationDistance_le_observationBound P Q s t)
     have below := bisimulationMetric_le bound c_pos.le s t
-    rw [if_pos related] at below
+    rw [ite_eq_left related] at below
     exact le_antisymm below (bisimulationMetric_nonneg c_pos.le c_le s t)
 
 /-- **The metric vanishes on the diagonal.** -/
@@ -569,7 +569,7 @@ theorem bisimulationMetric_ofFunction_le_iff {s : S} {t : T} {ε : ℝ} :
           ((observationDistance_le_observationBound _ _ x y).trans (le_max_right _ _)))
       zero_le_one le_rfl
     have below := bisimulationMetric_le bound zero_le_one s t
-    rw [if_pos related] at below
+    rw [ite_eq_left related] at below
     exact below
 
 end Deterministic

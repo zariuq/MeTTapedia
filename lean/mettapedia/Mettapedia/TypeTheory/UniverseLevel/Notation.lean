@@ -458,13 +458,13 @@ instance : LinearOrder Level where
     show cmp x.1 y.1 = if cmp x.1 y.1 = .lt then .lt else if x = y then .eq else .gt
     cases h : cmp x.1 y.1 with
     | lt => rfl
-    | eq => rw [if_pos (ext (eq_of_cmp_eq h))]; rfl
+    | eq => rw [ite_eq_left (ext (eq_of_cmp_eq h))]; rfl
     | gt =>
       have hne : x ≠ y := fun e => by
         subst e
         rw [cmp_self] at h
         exact nomatch h
-      rw [if_neg hne]
+      rw [ite_eq_right hne]
       rfl
 
 /-- The strict order of levels is the comparison of their normal forms. -/

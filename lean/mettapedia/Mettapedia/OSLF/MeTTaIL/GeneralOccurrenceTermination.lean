@@ -83,10 +83,10 @@ theorem expand_visits_other (request : Request) (state : State request) (task : 
       | nil => rfl
       | cons edge remaining =>
           by_cases backward : representative.pattern = edge.receipt.target
-          · simp only [expand, dif_pos backward]
+          · simp only [expand, dite_eq_left backward]
           · by_cases forward : representative.pattern = edge.source
-            · simp only [expand, dif_neg backward, dif_pos forward]
-            · simp only [expand, dif_neg backward, dif_neg forward]
+            · simp only [expand, dite_eq_right backward, dite_eq_left forward]
+            · simp only [expand, dite_eq_right backward, dite_eq_right forward]
   | «universe» => rfl
   | scanUniverse remaining => cases remaining <;> rfl
   | rule frame => simp only [expand, expandRule]; split <;> (try split) <;> rfl
@@ -117,11 +117,11 @@ theorem tick_rank {request : Request} (admitted : Admitted request)
       | visit representative =>
           by_cases seen : (state.visited.map Representative.pattern).contains representative.pattern = true
           · apply tick_rank_without_visit request state (.visit representative) remaining agenda
-            simp only [expand, if_pos seen]
+            simp only [expand, ite_eq_left seen]
           · have fresh := Bool.eq_false_iff.mpr seen
             have less := remainingPatterns_visit_decreases admitted state.visited representative fresh
             apply Prod.Lex.left
-            simpa only [State.rank, tick, agenda, expand, if_neg seen] using less
+            simpa only [State.rank, tick, agenda, expand, ite_eq_right seen] using less
       | incoming representative edges =>
           apply tick_rank_without_visit request state (.incoming representative edges) remaining agenda
           exact expand_visits_other request state _ (fun _ impossible => by cases impossible)

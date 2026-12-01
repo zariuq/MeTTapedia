@@ -208,7 +208,7 @@ variable (smallFamily :
 and projecting its indexed-family comprehension agrees with the base
 projection of the total presheaf itself. -/
 theorem totalElementsEquivalence_over_base :
-    totalElementsToDisplayed smallFamily ⋙ CategoryOfElements.π smallFamily =
+    totalElementsToDisplayed smallFamily ⋙ Functor.Elements.π smallFamily =
       (totalProjection smallFamily).mapElements := by
   refine CategoryTheory.Functor.hext (fun _ => rfl) ?_
   intro first second arrow

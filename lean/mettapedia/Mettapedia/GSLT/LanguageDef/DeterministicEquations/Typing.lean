@@ -174,7 +174,7 @@ theorem applyWith_typed (hT : WellTyped T P H) {ev : Env → Term → Outcome}
     have hlen := matchTerms_length hmatch
     obtain ⟨Γ, hbody, hbind⟩ := hT.bodies e he Ss S (by rw [hhead, hlen]; exact hsig)
     have hres : applyWith P H ev f vs = ev σ e.body := by
-      simp only [applyWith, hdef, if_true, hsel]
+      simp only [applyWith, hdef, ite_true, hsel]
     rw [hres]
     exact hev σ Γ e.body S hbody (hbind vs σ hvs hmatch)
   | false =>
@@ -293,10 +293,10 @@ theorem natTyping_sig {f : String} {n : Nat} {Ss : List Unit} {S : Unit}
     (h : natTyping.sig f n = some (Ss, S)) : (f = "double" ∨ f = "succ") ∧ n = 1 ∧ Ss = [()] := by
   change (if (f = "double" ∨ f = "succ") ∧ n = 1 then some ([()], ()) else none) = some (Ss, S) at h
   by_cases hc : (f = "double" ∨ f = "succ") ∧ n = 1
-  · rw [if_pos hc] at h
+  · rw [ite_eq_left hc] at h
     cases h
     exact ⟨hc.1, hc.2, rfl⟩
-  · rw [if_neg hc] at h
+  · rw [ite_eq_right hc] at h
     cases h
 
 theorem doubling_wellTyped : WellTyped natTyping doubling noPrimitives where

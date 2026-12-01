@@ -544,7 +544,7 @@ theorem matchTypesCovered_nonWildcard_iff
        actual == Atom.undefinedType || actual == Atom.atomType) = false := by
     simp [notUndefLeft, notAtomLeft, notUndefRight, notAtomRight]
   unfold matchTypesCovered MatchDepth.queryCovered MatchDepth.typesQuery
-  rw [if_neg (by simp [hGate])]
+  rw [ite_eq_right (by simp [hGate])]
   simp [Mettapedia.Machines.ReadOnlyQuery.run,
     Mettapedia.Machines.ReadOnlyQuery.run_flatTraverse_reads, evalMatch]
 

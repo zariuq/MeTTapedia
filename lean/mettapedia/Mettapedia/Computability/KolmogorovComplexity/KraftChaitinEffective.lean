@@ -61,7 +61,7 @@ theorem allocStepIndexed_eq_allocStep
   | cons pfx frontier ih =>
       by_cases h : pfx.length ≤ requestedLength
       · simp [allocStepIndexed, allocStep, allocIndex_cons_of_le h, h]
-      · simp only [allocStepIndexed, allocStep, if_neg h,
+      · simp only [allocStepIndexed, allocStep, ite_eq_right h,
           allocIndex_cons_of_not_le h, List.getElem?_cons_succ,
           List.take_succ_cons, List.drop_succ_cons]
         rw [← ih]

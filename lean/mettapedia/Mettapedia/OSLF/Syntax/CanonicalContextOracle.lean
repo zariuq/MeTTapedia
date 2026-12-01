@@ -240,7 +240,7 @@ theorem applyRule_fromDepth {Evidence : Type}
   | none => rfl
   | some spec =>
       by_cases admitted : admittedFor rule spec = true
-      · simp only [admitted, if_true]
+      · simp only [admitted, ite_true]
         congr 1
         funext captured
         rw [runPremises_fromDepth oracle relEnv language rule spec

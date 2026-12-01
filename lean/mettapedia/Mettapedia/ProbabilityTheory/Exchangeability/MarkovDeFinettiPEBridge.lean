@@ -848,7 +848,7 @@ theorem carrier_equiv_of_value_perm {N : ℕ}
           val_of (τ * Equiv.swap x y) := by
         funext m; simp only [val_of, Equiv.Perm.mul_apply]
         by_cases hm : m ∈ S
-        · simp only [dif_pos hm]
+        · simp only [dite_eq_left hm]
           by_cases hxm : m = x.val
           · subst hxm; simp [Equiv.swap_apply_left, show (⟨m, hm⟩ : ↥(↑S : Set ℕ)) = x from Subtype.ext rfl,
               show (⟨y.val, hy_mem⟩ : ↥(↑S : Set ℕ)) = y from Subtype.ext rfl]
@@ -858,7 +858,7 @@ theorem carrier_equiv_of_value_perm {N : ℕ}
             · have hne_x : (⟨m, hm⟩ : ↥(↑S : Set ℕ)) ≠ x := fun h => hxm (congr_arg Subtype.val h)
               have hne_y : (⟨m, hm⟩ : ↥(↑S : Set ℕ)) ≠ y := fun h => hym (congr_arg Subtype.val h)
               simp only [hxm, ite_false, hym, Equiv.swap_apply_of_ne_of_ne hne_x hne_y]
-        · simp only [dif_neg hm]
+        · simp only [dite_eq_right hm]
           have hxm : m ≠ x.val := fun h => hm (h ▸ hx_mem)
           have hym : m ≠ y.val := fun h => hm (h ▸ hy_mem)
           simp only [hxm, ite_false, hym]
@@ -876,7 +876,7 @@ theorem carrier_equiv_of_value_perm {N : ℕ}
           val_of (τ * Equiv.swap x y) := by
         funext m; simp only [val_of, Equiv.Perm.mul_apply]
         by_cases hm : m ∈ S
-        · simp only [dif_pos hm]
+        · simp only [dite_eq_left hm]
           by_cases hym : m = y.val
           · subst hym; simp [Equiv.swap_apply_right, show (⟨m, hm⟩ : ↥(↑S : Set ℕ)) = y from Subtype.ext rfl,
                 show (⟨x.val, hx_mem⟩ : ↥(↑S : Set ℕ)) = x from Subtype.ext rfl]
@@ -886,7 +886,7 @@ theorem carrier_equiv_of_value_perm {N : ℕ}
             · have hne_x : (⟨m, hm⟩ : ↥(↑S : Set ℕ)) ≠ x := fun h => hxm (congr_arg Subtype.val h)
               have hne_y : (⟨m, hm⟩ : ↥(↑S : Set ℕ)) ≠ y := fun h => hym (congr_arg Subtype.val h)
               simp only [hxm, hym, ite_false, Equiv.swap_apply_of_ne_of_ne hne_x hne_y]
-        · simp only [dif_neg hm]
+        · simp only [dite_eq_right hm]
           have hxm : m ≠ x.val := fun h => hm (h ▸ hx_mem)
           have hym : m ≠ y.val := fun h => hm (h ▸ hy_mem)
           simp only [hxm, hym, ite_false]
@@ -929,7 +929,7 @@ private theorem carrier_equiv_of_fin_perm {N n' : ℕ}
           else (val_of τ₀) m) = val_of (τ₀ * Equiv.swap a b) := by
       intro a b _; funext m; simp only [val_of, Equiv.Perm.mul_apply]
       by_cases hm : m < n'
-      · simp only [dif_pos hm]
+      · simp only [dite_eq_left hm]
         by_cases ham : m = a.val
         · subst ham; simp [Equiv.swap_apply_left,
             show (⟨m, hm⟩ : Fin n') = a from Fin.ext rfl]
@@ -939,7 +939,7 @@ private theorem carrier_equiv_of_fin_perm {N n' : ℕ}
           · simp only [ham, ite_false, hbm, Equiv.swap_apply_of_ne_of_ne
               (show (⟨m, hm⟩ : Fin n') ≠ a from fun h => ham (congr_arg Fin.val h))
               (show (⟨m, hm⟩ : Fin n') ≠ b from fun h => hbm (congr_arg Fin.val h))]
-      · simp only [dif_neg hm]; simp [show m ≠ a.val from fun h => hm (h ▸ a.isLt),
+      · simp only [dite_eq_right hm]; simp [show m ≠ a.val from fun h => hm (h ▸ a.isLt),
           show m ≠ b.val from fun h => hm (h ▸ b.isLt)]
     rcases Nat.lt_or_gt_of_ne (Fin.val_ne_of_ne hxy) with hab | hab
     · rcases carrier_equiv_swap (N := N) i (Finset.range (n' + 2)) (val_of τ₀)
@@ -984,11 +984,11 @@ theorem measure_start_inter_rsp_preimage_eq_of_rowRecurrence
       ext₂ a b := by
     intro a b; funext m; simp only [ext₁, ext₂]
     by_cases hm : m < n'
-    · simp only [dif_pos hm, dif_pos (σ' ⟨m, hm⟩).isLt,
+    · simp only [dite_eq_left hm, dite_eq_left (σ' ⟨m, hm⟩).isLt,
         show ¬(↑(σ' ⟨m, hm⟩) = n') from by omega,
         show ¬(↑(σ' ⟨m, hm⟩) = n' + 1) from by omega, ite_false]
       simp [Equiv.symm_apply_apply]
-    · simp [dif_neg hm]
+    · simp [dite_eq_right hm]
   let S0 : Set (ℕ → Fin k) := {ω | ω 0 = j}
   let V : Set (ℕ → Fin k) := {ω | ∃ t, ω t = i}
   let S := Finset.range (n' + 2)
@@ -1049,11 +1049,11 @@ theorem measure_start_inter_rsp_preimage_eq_of_rowRecurrence
       simp only [ext₁, ext₂]
       constructor
       · by_cases hm'1 : m' < n'
-        · simp [dif_pos hm'1, hc]
-        · simp only [dif_neg hm'1]; split_ifs with h1 h2 <;> first | exact ha | exact hb | rfl
+        · simp [dite_eq_left hm'1, hc]
+        · simp only [dite_eq_right hm'1]; split_ifs with h1 h2 <;> first | exact ha | exact hb | rfl
       · by_cases hm'1 : m' < n'
-        · simp [dif_pos hm'1, hc]
-        · simp only [dif_neg hm'1]; split_ifs with h1 h2 <;> first | exact ha | exact hb | rfl
+        · simp [dite_eq_left hm'1, hc]
+        · simp only [dite_eq_right hm'1]; split_ifs with h1 h2 <;> first | exact ha | exact hb | rfl
     constructor
     · -- mp: ext₁ membership → ext₂ membership
       intro ⟨⟨hS0, hJRE⟩, hNV⟩
@@ -1066,13 +1066,13 @@ theorem measure_start_inter_rsp_preimage_eq_of_rowRecurrence
         intro q
         have hσqS : (σ' q : ℕ) ∈ S := Finset.mem_range.mpr (by omega)
         have h1 := hf1 (σ' q) hσqS
-        simp only [ext₁, dif_pos (σ' q).isLt] at h1
+        simp only [ext₁, dite_eq_left (σ' q).isLt] at h1
         have : (⟨(σ' q).val, (σ' q).isLt⟩ : Fin n') = σ' q := Fin.ext rfl
         rw [this, Equiv.symm_apply_apply] at h1
         exact h1
       exact ((hc_all_i_imp hc_i a b
-        (by have := hf1 n' (Finset.mem_range.mpr (by omega)); simp only [ext₁, dif_neg (lt_irrefl n'), ite_true] at this; exact this)
-        (by have := hf1 (n' + 1) (Finset.mem_range.mpr (by omega)); simp only [ext₁, dif_neg (by omega : ¬(n' + 1 < n')), show ¬(n' + 1 = n') from by omega, ite_false, ite_true] at this; exact this)
+        (by have := hf1 n' (Finset.mem_range.mpr (by omega)); simp only [ext₁, dite_eq_right (lt_irrefl n'), ite_true] at this; exact this)
+        (by have := hf1 (n' + 1) (Finset.mem_range.mpr (by omega)); simp only [ext₁, dite_eq_right (by omega : ¬(n' + 1 < n')), show ¬(n' + 1 = n') from by omega, ite_false, ite_true] at this; exact this)
         m hm).2).symm
     · -- mpr: ext₂ membership → ext₁ membership
       intro ⟨⟨hS0, hJRE⟩, hNV⟩
@@ -1084,11 +1084,11 @@ theorem measure_start_inter_rsp_preimage_eq_of_rowRecurrence
         intro q
         have hqS : (q : ℕ) ∈ S := Finset.mem_range.mpr (by omega)
         have := hf2 q hqS
-        simp only [ext₂, dif_pos q.isLt] at this
+        simp only [ext₂, dite_eq_left q.isLt] at this
         exact this
       exact ((hc_all_i_imp hc_i a b
-        (by have := hf2 n' (Finset.mem_range.mpr (by omega)); simp only [ext₂, dif_neg (lt_irrefl n'), ite_true] at this; exact this)
-        (by have := hf2 (n' + 1) (Finset.mem_range.mpr (by omega)); simp only [ext₂, dif_neg (by omega : ¬(n' + 1 < n')), show ¬(n' + 1 = n') from by omega, ite_false, ite_true] at this; exact this)
+        (by have := hf2 n' (Finset.mem_range.mpr (by omega)); simp only [ext₂, dite_eq_right (lt_irrefl n'), ite_true] at this; exact this)
+        (by have := hf2 (n' + 1) (Finset.mem_range.mpr (by omega)); simp only [ext₂, dite_eq_right (by omega : ¬(n' + 1 < n')), show ¬(n' + 1 = n') from by omega, ite_false, ite_true] at this; exact this)
         m hm).1).symm
   -- Assembly: combine V-piece + NV-piece via guard marginalization.
   set E₁ := (fun ω (j : Fin n') => rowSuccessorVisitProcess (k := k) i ω ↑(σ' j)) ⁻¹' {c}
@@ -1123,10 +1123,10 @@ theorem measure_start_inter_rsp_preimage_eq_of_rowRecurrence
               fun m hm => ?_⟩
       have hmS := Finset.mem_range.mp hm
       by_cases hm1 : m < n'
-      · simp only [ext₁, dif_pos hm1]
+      · simp only [ext₁, dite_eq_left hm1]
         have := congr_fun hE (σ'.symm ⟨m, hm1⟩)
         simp only [Equiv.apply_symm_apply] at this; exact this
-      · simp only [ext₁, dif_neg hm1]
+      · simp only [ext₁, dite_eq_right hm1]
         by_cases hm2 : m = n'
         · subst hm2; simp
         · by_cases hm3 : m = n' + 1
@@ -1136,7 +1136,7 @@ theorem measure_start_inter_rsp_preimage_eq_of_rowRecurrence
       show (fun j => rowSuccessorAtNthVisit (k := k) i (↑(σ' j)) ω) = c
       funext q
       have := hJRE (↑(σ' q)) (Finset.mem_range.mpr (by omega))
-      simp only [ext₁, dif_pos (σ' q).isLt] at this
+      simp only [ext₁, dite_eq_left (σ' q).isLt] at this
       have hfin : (⟨(σ' q).val, (σ' q).isLt⟩ : Fin n') = σ' q := Fin.ext rfl
       rw [hfin, Equiv.symm_apply_apply] at this; exact this
   have hE₂_guard : E₂ = ⋃ a : Fin k, ⋃ b : Fin k, jointRowSuccEvent (k := k) i S (ext₂ a b) := by
@@ -1151,8 +1151,8 @@ theorem measure_start_inter_rsp_preimage_eq_of_rowRecurrence
               fun m hm => ?_⟩
       have hmS := Finset.mem_range.mp hm
       by_cases hm1 : m < n'
-      · simp only [ext₂, dif_pos hm1]; exact congr_fun hE ⟨m, hm1⟩
-      · simp only [ext₂, dif_neg hm1]
+      · simp only [ext₂, dite_eq_left hm1]; exact congr_fun hE ⟨m, hm1⟩
+      · simp only [ext₂, dite_eq_right hm1]
         by_cases hm2 : m = n'
         · subst hm2; simp
         · by_cases hm3 : m = n' + 1
@@ -1161,7 +1161,7 @@ theorem measure_start_inter_rsp_preimage_eq_of_rowRecurrence
     · intro ⟨a', b', hJRE⟩
       ext ⟨q, hq⟩
       exact hJRE q (Finset.mem_range.mpr (by omega)) |>.symm ▸ by
-        simp only [ext₂, dif_pos hq]
+        simp only [ext₂, dite_eq_left hq]
   -- Per-term full equality via V/NV decomposition
   have hV_meas : MeasurableSet V := by
     show MeasurableSet {ω : ℕ → Fin k | ∃ t, ω t = i}
@@ -1764,7 +1764,7 @@ theorem measure_start_inter_preimage_wordTupleFixedComplementSet_perm_eq
       rowSuccessorVisitProcess (k := k)
         (anchor ((wordAnchorFiberList (k := k) a ys i)[t])) ω
         (idx ((wordAnchorFiberList (k := k) a ys i)[t]))
-    rw [hanchor_left, hanchor_right, if_pos rfl, hidx_left, hidx_right]
+    rw [hanchor_left, hanchor_right, ite_eq_left rfl, hidx_left, hidx_right]
     have hσ : σNat (σ' t) = t := by
       simp [σNat]
     simp [hσ]
@@ -1775,7 +1775,7 @@ theorem measure_start_inter_preimage_wordTupleFixedComplementSet_perm_eq
       rowSuccessorVisitProcess (k := k) (anchor u) ω
         ((if anchor u = i then σNat else Equiv.refl ℕ) (idx u)) =
       rowSuccessorVisitProcess (k := k) (anchor u) ω (idx u)
-    rw [if_neg hu]
+    rw [ite_eq_right hu]
     rfl
   have hpre :
       f ⁻¹' wordTupleFixedComplementSet (k := k) a ys i c =
@@ -2040,14 +2040,14 @@ theorem exchangeable_rowProcess_of_rowRecurrence
   have hmeas_rsp := MarkovDeFinettiHard.measurable_rowSuccessorVisitProcess (k := k) i
   have hf : Measurable (fun ω : ℕ → Fin k => fun j : Fin n' =>
       MarkovDeFinettiHard.rowSuccessorVisitProcess (k := k) i ω (↑(σ' j))) := by
-    apply measurable_pi_lambda
+    apply Measurable.of_eval
     intro j
     show Measurable (fun ω : ℕ → Fin k =>
       MarkovDeFinettiHard.rowSuccessorVisitProcess (k := k) i ω (↑(σ' j)))
     exact (measurable_pi_apply (↑(σ' j))).comp hmeas_rsp
   have hg : Measurable (fun ω : ℕ → Fin k => fun j : Fin n' =>
       MarkovDeFinettiHard.rowSuccessorVisitProcess (k := k) i ω ↑j) := by
-    apply measurable_pi_lambda
+    apply Measurable.of_eval
     intro j
     show Measurable (fun ω : ℕ → Fin k =>
       MarkovDeFinettiHard.rowSuccessorVisitProcess (k := k) i ω ↑j)
@@ -2205,11 +2205,11 @@ theorem exchangeable_rowProcess_restrict_of_rowRecurrence
   have hmeas_rsp := MarkovDeFinettiHard.measurable_rowSuccessorVisitProcess (k := k) i
   have hf : Measurable (fun ω : ℕ → Fin k => fun j : Fin n' =>
       MarkovDeFinettiHard.rowSuccessorVisitProcess (k := k) i ω (↑(σ' j))) := by
-    apply measurable_pi_lambda; intro j
+    apply Measurable.of_eval; intro j
     exact (measurable_pi_apply (↑(σ' j))).comp hmeas_rsp
   have hg : Measurable (fun ω : ℕ → Fin k => fun j : Fin n' =>
       MarkovDeFinettiHard.rowSuccessorVisitProcess (k := k) i ω ↑j) := by
-    apply measurable_pi_lambda; intro j
+    apply Measurable.of_eval; intro j
     exact (measurable_pi_apply ↑j).comp hmeas_rsp
   have hS_meas : MeasurableSet {ω : ℕ → Fin k | ω 0 = a} := by
     rw [show {ω : ℕ → Fin k | ω 0 = a} = (fun f : ℕ → Fin k => f 0) ⁻¹' {a} from by ext ω; simp]
@@ -2265,11 +2265,11 @@ theorem exchangeable_rowProcess_restrict_class_of_rowRecurrence
   have hmeas_rsp := MarkovDeFinettiHard.measurable_rowSuccessorVisitProcess (k := k) i
   have hf : Measurable (fun ω : ℕ → Fin k => fun j : Fin n' =>
       MarkovDeFinettiHard.rowSuccessorVisitProcess (k := k) i ω (↑(σ' j))) := by
-    apply measurable_pi_lambda; intro j
+    apply Measurable.of_eval; intro j
     exact (measurable_pi_apply (↑(σ' j))).comp hmeas_rsp
   have hg : Measurable (fun ω : ℕ → Fin k => fun j : Fin n' =>
       MarkovDeFinettiHard.rowSuccessorVisitProcess (k := k) i ω ↑j) := by
-    apply measurable_pi_lambda; intro j
+    apply Measurable.of_eval; intro j
     exact (measurable_pi_apply ↑j).comp hmeas_rsp
   have hC_meas : MeasurableSet {ω : ℕ → Fin k | ω 0 ∈ C} := by
     show MeasurableSet ((fun f : ℕ → Fin k => f 0) ⁻¹' C)

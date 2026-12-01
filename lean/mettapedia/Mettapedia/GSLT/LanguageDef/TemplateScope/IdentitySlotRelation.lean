@@ -1186,7 +1186,7 @@ theorem Rel.congr {ν μ : Nm X₁ → Nm X₂} {k : Kd} {Res : List (Nm X₂)} 
         intro x hx
         by_cases hxx : x = x₁
         · simp [hxx, hμx]
-        · simp only [hxx, if_false]
+        · simp only [hxx, ite_false]
           rw [hμb x hxx]
           exact hμ x (mem_freeParams_lam.2 ⟨hx, hxx⟩)
       refine .lam (νb := fun m => if ownKey own₁ m = true then νb m else ν' m)
@@ -1200,16 +1200,16 @@ theorem Rel.congr {ν μ : Nm X₁ → Nm X₂} {k : Kd} {Res : List (Nm X₂)} 
         rw [← hνf n hn]
         exact hown n hn
       · intro n hn n' hn' ho ho' he
-        simp only [ho, ho', if_true] at he
+        simp only [ho, ho', ite_true] at he
         exact hinj n hn n' hn' ho ho' he
       · intro n hn ho
-        simp only [ho, if_true]
+        simp only [ho, ite_true]
         exact hdisj n hn ho
       · intro x hx hne
         rw [← hμ x (mem_freeParams_lam.2 ⟨hx, hne⟩)]
         exact hpar x hx hne
       · intro n hn ho
-        simp only [ho, if_true]
+        simp only [ho, ite_true]
         exact hsealK n hn ho
   | @letAct ν μ k ℓ own p₁ w₁ b₁ p₂ w₂ b₂ νi Rh Rw Rp Rb _ _ _ hk hνi hr hℓp hℓb _ _ _ hlive hinj
       ihw ihp ihb =>
@@ -1251,10 +1251,10 @@ theorem Rel.congr {ν μ : Nm X₁ → Nm X₂} {k : Kd} {Res : List (Nm X₂)} 
       · intro n hn
         simp [hn]
       · intro n hn ho
-        simp only [ho, if_true]
+        simp only [ho, ite_true]
         exact hlive n hn ho
       · intro n hn n' hn' ho ho' he
-        simp only [ho, ho', if_true] at he
+        simp only [ho, ho', ite_true] at he
         exact hinj n hn n' hn' ho ho' he
   | @newAct ν μ ℓ own b₁ b₂ νi Rh Rb _ hνi hr hℓ _ hlive hinj ihb =>
       intro ν' μ' hν hs hμ
@@ -1281,10 +1281,10 @@ theorem Rel.congr {ν μ : Nm X₁ → Nm X₂} {k : Kd} {Res : List (Nm X₂)} 
       · intro n hn
         simp [hn]
       · intro n hn ho
-        simp only [ho, if_true]
+        simp only [ho, ite_true]
         exact hlive n hn ho
       · intro n hn n' hn' ho ho' he
-        simp only [ho, ho', if_true] at he
+        simp only [ho, ho', ite_true] at he
         exact hinj n hn n' hn' ho ho' he
 
 /-- A relation transported to a map that agrees on the tracked names `D`, when the
@@ -1374,12 +1374,12 @@ theorem mem_sealedFree_subst : ∀ (t : Tm S Y) (θ φ : Sub S Y) (m : Nm Y),
           cases hk : ownKey own n
           · rfl
           · simp [Sub.hideOwn, hk] at hw
-        simp only [Sub.hideOwn, hno, Bool.false_eq_true, if_false] at hw
+        simp only [Sub.hideOwn, hno, Bool.false_eq_true, ite_false] at hw
         exact Or.inr (Or.inl ⟨n, by simp [freeNames, hn, hno], w, hw, hmw⟩)
       · have hyx : y ≠ x := by
           rintro rfl
           simp [Sub.hideParam] at hw
-        simp only [Sub.hideParam, hyx, if_false] at hw
+        simp only [Sub.hideParam, hyx, ite_false] at hw
         exact Or.inr (Or.inr ⟨y, by simp [freeParams, hy, hyx], w, hw, hmw⟩)
   | .app f a, θ, φ, m, h => by
       simp only [subst, sealedFree, List.mem_append] at h
@@ -2020,12 +2020,12 @@ theorem Rel.substitute {ν μ : Nm X₁ → Nm X₂} {k : Kd} {Res : List (Nm X�
           intro n hn
           by_cases ho : ownKey own₁ n = true
           · have h2 : ownKey own₂ (νb n) = true := by rw [hown n hn]; exact ho
-            simp only [Sub.hideOwn, ho, h2, if_true, Option.getD_none]
+            simp only [Sub.hideOwn, ho, h2, ite_true, Option.getD_none]
             rw [← hνb'o n ho]
             exact .var n ((hνb'o n ho).symm ▸ hb.varHole_free hn)
           · have ho' : ownKey own₁ n = false := by simpa using ho
             have h2 : ownKey own₂ (νb n) = false := by rw [hown n hn]; exact ho'
-            simp only [Sub.hideOwn, ho', h2, Bool.false_eq_true, if_false]
+            simp only [Sub.hideOwn, ho', h2, Bool.false_eq_true, ite_false]
             rw [hνb n ho']
             exact hcongN n hn ho'
         params := by
@@ -2033,11 +2033,11 @@ theorem Rel.substitute {ν μ : Nm X₁ → Nm X₂} {k : Kd} {Res : List (Nm X�
           by_cases hxx : x = x₁
           · have hp₁ : C.parOK x (μb x) := hb.parOK_free hx
             rw [hxx, hμx]
-            simp only [Sub.hideParam, if_true, Option.getD_none]
+            simp only [Sub.hideParam, ite_true, Option.getD_none]
             rw [← hμb'x]
             exact .pvar x₁ ((hμb'x).symm ▸ (hμx.symm ▸ (hxx ▸ hp₁)))
           · have hne2 : μ x ≠ x₂ := hpar x hx hxx
-            simp only [Sub.hideParam, hxx, if_false, hμb x hxx, hne2]
+            simp only [Sub.hideParam, hxx, ite_false, hμb x hxx, hne2]
             exact hcongP x hx hxx
         res := by
           intro m hm
@@ -2049,14 +2049,14 @@ theorem Rel.substitute {ν μ : Nm X₁ → Nm X₂} {k : Kd} {Res : List (Nm X�
           by_cases ho : ownKey own₁ n = true
           · simp [Sub.hideOwn, ho] at hw
           · have ho' : ownKey own₁ n = false := by simpa using ho
-            simp only [Sub.hideOwn, ho', Bool.false_eq_true, if_false] at hw
+            simp only [Sub.hideOwn, ho', Bool.false_eq_true, ite_false] at hw
             exact hS.cap₁ n (hfv n hn ho') w hw
         capφ₁ := by
           intro x hx w hw
           by_cases hxx : x = x₁
           · rw [hxx] at hw
             simp [Sub.hideParam] at hw
-          · simp only [Sub.hideParam, hxx, if_false] at hw
+          · simp only [Sub.hideParam, hxx, ite_false] at hw
             exact hS.capφ₁ x (hfp x hx hxx) w hw
         cap₂ := by
           intro n hn w hw
@@ -2065,7 +2065,7 @@ theorem Rel.substitute {ν μ : Nm X₁ → Nm X₂} {k : Kd} {Res : List (Nm X�
             simp [Sub.hideOwn, h2] at hw
           · have ho' : ownKey own₁ n = false := by simpa using ho
             have h2 : ownKey own₂ (νb n) = false := by rw [hown n hn]; exact ho'
-            simp only [Sub.hideOwn, h2, Bool.false_eq_true, if_false] at hw
+            simp only [Sub.hideOwn, h2, Bool.false_eq_true, ite_false] at hw
             rw [hνb n ho'] at hw
             exact hS.cap₂ n (hfv n hn ho') w hw
         capφ₂ := by
@@ -2074,7 +2074,7 @@ theorem Rel.substitute {ν μ : Nm X₁ → Nm X₂} {k : Kd} {Res : List (Nm X�
           · rw [hxx, hμx] at hw
             simp [Sub.hideParam] at hw
           · have hne2 : μ x ≠ x₂ := hpar x hx hxx
-            simp only [Sub.hideParam, hμb x hxx, hne2, if_false] at hw
+            simp only [Sub.hideParam, hμb x hxx, hne2, ite_false] at hw
             exact hS.capφ₂ x (hfp x hx hxx) w hw
         capR := by
           intro m hm w hw
@@ -2091,14 +2091,14 @@ theorem Rel.substitute {ν μ : Nm X₁ → Nm X₂} {k : Kd} {Res : List (Nm X�
           by_cases ho : ownKey own₁ n = true
           · simp [Sub.hideOwn, ho] at hw
           · have ho' : ownKey own₁ n = false := by simpa using ho
-            simp only [Sub.hideOwn, ho', Bool.false_eq_true, if_false] at hw
+            simp only [Sub.hideOwn, ho', Bool.false_eq_true, ite_false] at hw
             exact hS.sealCap₁ n (hfv n hn ho') w hw
         sealCapφ₁ := by
           intro x hx w hw
           by_cases hxx : x = x₁
           · rw [hxx] at hw
             simp [Sub.hideParam] at hw
-          · simp only [Sub.hideParam, hxx, if_false] at hw
+          · simp only [Sub.hideParam, hxx, ite_false] at hw
             exact hS.sealCapφ₁ x (hfp x hx hxx) w hw }
       have IH := ihb hSb
       rw [List.map_id] at IH
@@ -2143,7 +2143,7 @@ theorem Rel.substitute {ν μ : Nm X₁ → Nm X₂} {k : Kd} {Res : List (Nm X�
           · rw [hνb'o n ho, hown n h1]
           · have ho' : ownKey own₁ n = false := by simpa using ho
             rw [hνb'n n ho', ho']
-            simp only [Sub.hideOwn, ho', Bool.false_eq_true, if_false] at h2
+            simp only [Sub.hideOwn, ho', Bool.false_eq_true, ite_false] at h2
             rcases hS.kept_image (hfv n h1 ho') h2 with ⟨_, e⟩ | hok
             · rw [e, ← hνb n ho', hown n h1, ho']
             · exact ownKey_of_OK₂ hr₂ hok
@@ -2151,7 +2151,7 @@ theorem Rel.substitute {ν μ : Nm X₁ → Nm X₂} {k : Kd} {Res : List (Nm X�
             cases hk₀ : ownKey own₁ n₀
             · rfl
             · simp [Sub.hideOwn, hk₀] at hw
-          simp only [Sub.hideOwn, ho₀, Bool.false_eq_true, if_false] at hw
+          simp only [Sub.hideOwn, ho₀, Bool.false_eq_true, ite_false] at hw
           have ho : ownKey own₁ n = false :=
             ownKey_of_OK₁ hr₁ ((hS.cap₁ n₀ (hfv n₀ hn₀ ho₀) w hw).1 n hm)
           rw [hνb'n n ho, ho]
@@ -2161,7 +2161,7 @@ theorem Rel.substitute {ν μ : Nm X₁ → Nm X₂} {k : Kd} {Res : List (Nm X�
         · have hyx : y ≠ x₁ := by
             rintro rfl
             simp [Sub.hideParam] at hw
-          simp only [Sub.hideParam, hyx, if_false] at hw
+          simp only [Sub.hideParam, hyx, ite_false] at hw
           have ho : ownKey own₁ n = false :=
             ownKey_of_OK₁ hr₁ ((hS.capφ₁ y (hfp y hy hyx) w hw).1 n hm)
           rw [hνb'n n ho, ho]
@@ -2175,7 +2175,7 @@ theorem Rel.substitute {ν μ : Nm X₁ → Nm X₂} {k : Kd} {Res : List (Nm X�
       · intro x hx hne
         rcases mem_freeParams_subst' b₁ _ _ x hx with ⟨h1, h2⟩ | ⟨n₀, hn₀, w, hw, hm⟩ |
             ⟨y, hy, w, hw, hm⟩
-        · simp only [Sub.hideParam, hne, if_false] at h2
+        · simp only [Sub.hideParam, hne, ite_false] at h2
           have hr := hS.params x (hfp x h1 hne)
           rw [h2, Option.getD_none] at hr
           have e := hr.pvar_left
@@ -2258,11 +2258,11 @@ theorem Rel.substitute {ν μ : Nm X₁ → Nm X₂} {k : Kd} {Res : List (Nm X�
                 · exact hp.varHole_free h
                 · exact hb.varHole_free h
               have hv' : C.varHole n (rn (νi n)) := C.varHole_rename hv (hS.rnPres (νi n))
-              simp only [Sub.hideOwn, ho, if_true, Option.getD_none]
+              simp only [Sub.hideOwn, ho, ite_true, Option.getD_none]
               rw [hS.res (νi n) (hRes _ (Or.inl hl)), ← hνi'o n ho]
               exact .var n ((hνi'o n ho).symm ▸ hv')
             · have ho' : ownKey own n = false := by simpa using ho
-              simp only [Sub.hideOwn, ho', Bool.false_eq_true, if_false]
+              simp only [Sub.hideOwn, ho', Bool.false_eq_true, ite_false]
               rw [hνi n ho']
               refine (hS.names n (hfv n hn' ho')).congr ?_ ?_ (fun _ _ => rfl)
               · intro m hm
@@ -2280,7 +2280,7 @@ theorem Rel.substitute {ν μ : Nm X₁ → Nm X₂} {k : Kd} {Res : List (Nm X�
           params := by
             intro x hx
             have hx' := hux x hx
-            simp only [Sub.hideParam, hxℓ x hx', if_false]
+            simp only [Sub.hideParam, hxℓ x hx', ite_false]
             refine (hS.params x (hfp x hx')).congr ?_ ?_ (fun _ _ => rfl)
             · intro m hm
               exact (hνi'n m (ownKey_of_OK₁ hr₁ (hS.param_names (hfp x hx') hm))).symm
@@ -2301,11 +2301,11 @@ theorem Rel.substitute {ν μ : Nm X₁ → Nm X₂} {k : Kd} {Res : List (Nm X�
             by_cases ho : ownKey own n = true
             · simp [Sub.hideOwn, ho] at hw
             · have ho' : ownKey own n = false := by simpa using ho
-              simp only [Sub.hideOwn, ho', Bool.false_eq_true, if_false] at hw
+              simp only [Sub.hideOwn, ho', Bool.false_eq_true, ite_false] at hw
               exact hS.cap₁ n (hfv n (hun n hn) ho') w hw
           capφ₁ := by
             intro x hx w hw
-            simp only [Sub.hideParam, hxℓ x (hux x hx), if_false] at hw
+            simp only [Sub.hideParam, hxℓ x (hux x hx), ite_false] at hw
             exact hS.capφ₁ x (hfp x (hux x hx)) w hw
           cap₂ := by
             intro n hn w hw
@@ -2331,11 +2331,11 @@ theorem Rel.substitute {ν μ : Nm X₁ → Nm X₂} {k : Kd} {Res : List (Nm X�
             by_cases ho : ownKey own n = true
             · simp [Sub.hideOwn, ho] at hw
             · have ho' : ownKey own n = false := by simpa using ho
-              simp only [Sub.hideOwn, ho', Bool.false_eq_true, if_false] at hw
+              simp only [Sub.hideOwn, ho', Bool.false_eq_true, ite_false] at hw
               exact hS.sealCap₁ n (hfv n (hun n hn) ho') w hw
           sealCapφ₁ := by
             intro x hx w hw
-            simp only [Sub.hideParam, hxℓ x (hux x hx), if_false] at hw
+            simp only [Sub.hideParam, hxℓ x (hux x hx), ite_false] at hw
             exact hS.sealCapφ₁ x (hfp x (hux x hx)) w hw }
       have hSp := hSi p₁ Rp (fun n h => Or.inl h) (fun x h => Or.inl h) (fun m h => Or.inl h)
         (fun n h => Or.inl h)
@@ -2431,11 +2431,11 @@ theorem Rel.substitute {ν μ : Nm X₁ → Nm X₂} {k : Kd} {Res : List (Nm X�
           · have hl : νi n ∈ Rh := hlive n hn ho
             have hv' : C.varHole n (rn (νi n)) :=
               C.varHole_rename (hb.varHole_free hn) (hS.rnPres (νi n))
-            simp only [Sub.hideOwn, ho, if_true, Option.getD_none]
+            simp only [Sub.hideOwn, ho, ite_true, Option.getD_none]
             rw [hS.res (νi n) (hRes _ (Or.inl hl)), ← hνi'o n ho]
             exact .var n ((hνi'o n ho).symm ▸ hv')
           · have ho' : ownKey own n = false := by simpa using ho
-            simp only [Sub.hideOwn, ho', Bool.false_eq_true, if_false]
+            simp only [Sub.hideOwn, ho', Bool.false_eq_true, ite_false]
             rw [hνi n ho']
             refine (hS.names n (hfv n hn ho')).congr ?_ ?_ (fun _ _ => rfl)
             · intro m hm
@@ -2451,7 +2451,7 @@ theorem Rel.substitute {ν μ : Nm X₁ → Nm X₂} {k : Kd} {Res : List (Nm X�
                   exact (hνi'n m (ownKey_of_OK₁ hr₁ (hS.sealCap₁ n (hfv n hn ho') w hθ m hm))).symm
         params := by
           intro x hx
-          simp only [Sub.hideParam, hxℓ x hx, if_false]
+          simp only [Sub.hideParam, hxℓ x hx, ite_false]
           refine (hS.params x (hfp x hx)).congr ?_ ?_ (fun _ _ => rfl)
           · intro m hm
             exact (hνi'n m (ownKey_of_OK₁ hr₁ (hS.param_names (hfp x hx) hm))).symm
@@ -2471,11 +2471,11 @@ theorem Rel.substitute {ν μ : Nm X₁ → Nm X₂} {k : Kd} {Res : List (Nm X�
           by_cases ho : ownKey own n = true
           · simp [Sub.hideOwn, ho] at hw
           · have ho' : ownKey own n = false := by simpa using ho
-            simp only [Sub.hideOwn, ho', Bool.false_eq_true, if_false] at hw
+            simp only [Sub.hideOwn, ho', Bool.false_eq_true, ite_false] at hw
             exact hS.cap₁ n (hfv n hn ho') w hw
         capφ₁ := by
           intro x hx w hw
-          simp only [Sub.hideParam, hxℓ x hx, if_false] at hw
+          simp only [Sub.hideParam, hxℓ x hx, ite_false] at hw
           exact hS.capφ₁ x (hfp x hx) w hw
         cap₂ := by
           intro n hn w hw
@@ -2496,11 +2496,11 @@ theorem Rel.substitute {ν μ : Nm X₁ → Nm X₂} {k : Kd} {Res : List (Nm X�
           by_cases ho : ownKey own n = true
           · simp [Sub.hideOwn, ho] at hw
           · have ho' : ownKey own n = false := by simpa using ho
-            simp only [Sub.hideOwn, ho', Bool.false_eq_true, if_false] at hw
+            simp only [Sub.hideOwn, ho', Bool.false_eq_true, ite_false] at hw
             exact hS.sealCap₁ n (hfv n hn ho') w hw
         sealCapφ₁ := by
           intro x hx w hw
-          simp only [Sub.hideParam, hxℓ x hx, if_false] at hw
+          simp only [Sub.hideParam, hxℓ x hx, ite_false] at hw
           exact hS.sealCapφ₁ x (hfp x hx) w hw }
       have hbFV : ∀ n ∈ freeNames (subst (θ₁.hideOwn own) (φ₁.hideParam ℓ) b₁),
           ownKey own n = true → n ∈ freeNames b₁ := by
@@ -2638,8 +2638,8 @@ theorem stripCode_renCode (ρ : Path) (own : List Y) :
   | .fn _ => rfl
   | .var n => by
       by_cases hk : ownKey own n = true
-      · simp only [renCode, hk, if_true, stripCode, mapCode, nmBase]
-      · simp only [renCode, hk, Bool.false_eq_true, if_false]
+      · simp only [renCode, hk, ite_true, stripCode, mapCode, nmBase]
+      · simp only [renCode, hk, Bool.false_eq_true, ite_false]
   | .pvar _ => rfl
   | .lam x o b => by
       have := stripCode_renCode ρ own b
@@ -2750,16 +2750,16 @@ theorem renCode_holeRead {ν ν' : Nm X₁ → Nm X₂} {ρ ρ' : Path} {own₁ 
           by_cases ho : ownKey own₁ (.src s) = true
           · have ho2 : ownKey own₂ (C.codeMap (.src s)) = true := by rw [hO']; exact ho
             have hT' := hT (.src s) (by simp [codeVars]) ho
-            simp only [mapCode, TemplateScope.renCode, holeRead, ho, ho2, if_true, hT']
+            simp only [mapCode, TemplateScope.renCode, holeRead, ho, ho2, ite_true, hT']
           · have ho' : ownKey own₁ (.src s) = false := by simpa using ho
             have ho2 : ownKey own₂ (C.codeMap (.src s)) = false := by rw [hO']; exact ho'
             simp only [mapCode, TemplateScope.renCode, holeRead, ho', ho2, Bool.false_eq_true,
-              if_false]
+              ite_false]
       | inst ρ₀ m =>
           rcases hK (.inst ρ₀ m) (by simp [codeVars]) with ⟨s, hs⟩ | e
           · cases hs
           · simp only [mapCode, TemplateScope.renCode, holeRead, ownKey, Bool.false_eq_true,
-              if_false, e]
+              ite_false, e]
   | .pvar x, hB, _, _, _ => by
       obtain ⟨s, rfl⟩ := hB x (by simp [codeBinders])
       rfl
@@ -3002,7 +3002,7 @@ theorem Rel.sealRen {ν μ : Nm X₁ → Nm X₂} {k : Kd} {Res : List (Nm X₂)
         by_cases ho : ownKey o₁ n = true
         · simp [νb', ho]
         · have ho' : ownKey o₁ n = false := by simpa using ho
-          simp only [νb', ho', Bool.false_eq_true, if_false]
+          simp only [νb', ho', Bool.false_eq_true, ite_false]
           rw [hνb n ho']
           refine hν n ?_
           simp only [relNames, List.mem_append] at hn ⊢
@@ -3072,7 +3072,7 @@ theorem Rel.sealRen {ν μ : Nm X₁ → Nm X₂} {k : Kd} {Res : List (Nm X₂)
         by_cases ho : ownKey own n = true
         · simp [νi', ho]
         · have ho' : ownKey own n = false := by simpa using ho
-          simp only [νi', ho', Bool.false_eq_true, if_false]
+          simp only [νi', ho', Bool.false_eq_true, ite_false]
           rw [hνi n ho']
           refine hν n ?_
           simp only [relNames, List.mem_append] at hn ⊢
@@ -3138,7 +3138,7 @@ theorem Rel.sealRen {ν μ : Nm X₁ → Nm X₂} {k : Kd} {Res : List (Nm X₂)
         by_cases ho : ownKey own n = true
         · simp [νi', ho]
         · have ho' : ownKey own n = false := by simpa using ho
-          simp only [νi', ho', Bool.false_eq_true, if_false]
+          simp only [νi', ho', Bool.false_eq_true, ite_false]
           rw [hνi n ho']
           refine hν n ?_
           simp only [relNames, List.mem_append] at hn ⊢
@@ -3477,37 +3477,37 @@ theorem StoreRel.refine {ν : Nm X₁ → Nm X₂} {D : Set (Nm X₁)} (hI : Hol
     · intro m hm
       by_cases hmn : m = n
       · subst hmn
-        simp only [if_true]
+        simp only [ite_true]
         exact hg
       · have hνm : ν m ≠ ν n := fun e => hmn (hinj hm hn e)
-        simp only [hmn, hνm, if_false]
+        simp only [hmn, hνm, ite_false]
         exact h.rel m hm
     · intro m hm
       by_cases hmn : m = n
       · subst hmn; exact hn
-      · simp only [hmn, if_false] at hm
+      · simp only [hmn, ite_false] at hm
         exact h.dom m hm
     · intro m hm
       by_cases hmn : m = ν n
       · exact ⟨n, hn, hmn.symm⟩
-      · simp only [hmn, if_false] at hm
+      · simp only [hmn, ite_false] at hm
         exact h.only m hm
     · intro m g hm
       by_cases hmn : m = n
       · subst hmn
-        simp only [if_true, Option.some.injEq] at hm
+        simp only [ite_true, Option.some.injEq] at hm
         subst hm
         exact hgs
-      · simp only [hmn, if_false] at hm
+      · simp only [hmn, ite_false] at hm
         exact h.sealOK m g hm
   · simp only [e1, e2]
     have hiff := hw.eq_iff hI (h.sealOK n w₁ e1).copiesIn_toTm hg hgs.copiesIn_toTm
     by_cases heq : w₁ = g₁
     · have heq2 : w₂ = g₂ := hiff.1 heq
-      simp only [heq, heq2, if_true]
+      simp only [heq, heq2, ite_true]
       exact h
     · have heq2 : ¬ w₂ = g₂ := fun e => heq (hiff.2 e)
-      simp only [heq, heq2, if_false]
+      simp only [heq, heq2, ite_false]
       trivial
 
 variable [CodeId X₁] [CodeId X₂]
@@ -3566,8 +3566,8 @@ theorem Rel.matchT (hC : C.CodeAgree) (hP : C.PatAgree) {ν μ : Nm X₁ → Nm 
       have hiff : (Tm.sym s : Tm S X₁) = g₁.toTm ↔ (Tm.sym s : Tm S X₂) = g₂.toTm := by
         cases hg <;> simp [GVal.toTm]
       by_cases hs : (Tm.sym s : Tm S X₁) = g₁.toTm
-      · rw [if_pos hs, if_pos (hiff.1 hs)]; exact hσ
-      · rw [if_neg hs, if_neg (fun e => hs (hiff.2 e))]; trivial
+      · rw [ite_eq_left hs, ite_eq_left (hiff.1 hs)]; exact hσ
+      · rw [ite_eq_right hs, ite_eq_right (fun e => hs (hiff.2 e))]; trivial
   | fn F =>
       intro g₁ g₂ hg _ σ₁ σ₂ hσ
       have e1 : TemplateScope.matchT σ₁ (.fn F) g₁.toTm = none := by cases g₁ <;> rfl
@@ -3613,13 +3613,13 @@ theorem Rel.matchT (hC : C.CodeAgree) (hP : C.PatAgree) {ν μ : Nm X₁ → Nm 
                   simp only [GVal.toTm, TemplateScope.matchT]
                   cases hce : codeEq c₁ q₁ with
                   | true =>
-                      rw [if_pos rfl, if_pos ((hC ν c₁ c₂ q₁ q₂ hq hq' hinjq).1 hce)]
+                      rw [ite_eq_left rfl, ite_eq_left ((hC ν c₁ c₂ q₁ q₂ hq hq' hinjq).1 hce)]
                       exact hσ
                   | false =>
-                      simp only [Bool.false_eq_true, if_false]
+                      simp only [Bool.false_eq_true, ite_false]
                       have hne : ¬ codeEq c₂ q₂ = true :=
                         fun h => Bool.false_ne_true (hce.symm ▸ (hC ν c₁ c₂ q₁ q₂ hq hq' hinjq).2 h)
-                      rw [if_neg hne]
+                      rw [ite_eq_right hne]
                       trivial
   | @pquote ν μ k c₁ c₂ _ hbody hp hok =>
       intro g₁ g₂ hg hgs σ₁ σ₂ hσ
@@ -3719,8 +3719,8 @@ theorem Rel.matchT (hC : C.CodeAgree) (hP : C.PatAgree) {ν μ : Nm X₁ → Nm 
         | quote _ =>
             constructor <;> intro heq <;> cases heq
       by_cases hs : Tm.ctx ks₁ c₁ = g₁.toTm
-      · rw [if_pos hs, if_pos (hiff.1 hs)]; exact hσ
-      · rw [if_neg hs, if_neg (fun e => hs (hiff.2 e))]; trivial
+      · rw [ite_eq_left hs, ite_eq_left (hiff.1 hs)]; exact hσ
+      · rw [ite_eq_right hs, ite_eq_right (fun e => hs (hiff.2 e))]; trivial
   | letAct =>
       intro g₁ g₂ hg _ σ₁ σ₂ hσ
       have e2 : ∀ (p w b : Tm S X₂), TemplateScope.matchT σ₂ (.letP p w b) g₂.toTm = none := by

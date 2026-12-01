@@ -458,11 +458,11 @@ theorem target_leave_declared_temporary {World : Type} (frame : TargetFrame)
     funext candidate
     by_cases same : candidate = identity
     · subst candidate
-      simp only [unused, Bool.false_eq_true, if_false, completeNames identity unused]
+      simp only [unused, Bool.false_eq_true, ite_false, completeNames identity unused]
     · by_cases present : frame.temporaryNames.contains candidate = true
-      · simp only [present, if_true, same, if_false]
+      · simp only [present, ite_true, same, ite_false]
       · have absent := Bool.eq_false_iff.mpr present
-        simp only [absent, Bool.false_eq_true, if_false, completeNames candidate absent]
+        simp only [absent, Bool.false_eq_true, ite_false, completeNames candidate absent]
   simp only [targetLeaveScope, targetDeclareTemporary, targetDropLocals_empty, values]
 
 theorem target_declared_names_complete (frame : TargetFrame) (identity : Nat) (value : TargetValue)
@@ -477,7 +477,7 @@ theorem target_declared_names_complete (frame : TargetFrame) (identity : Nat) (v
     simp [targetDeclareTemporary] at absent
   have oldAbsent : frame.temporaryNames.contains candidate = false := by
     simpa [targetDeclareTemporary, different] using absent
-  simp only [targetDeclareTemporary, different, if_false, complete candidate oldAbsent]
+  simp only [targetDeclareTemporary, different, ite_false, complete candidate oldAbsent]
 
 /-- One actual false response constructs the inactive path without any
 response or totality assumption about the unselected arm. -/
@@ -502,7 +502,7 @@ theorem target_inactive_call_guard_of_call {World : Type} {interface : Interface
       (.branch (.value (.temporary identity .bool)) observed [.return (.word 0)]) saved final
       (targetCloseBlock saved ⟨.returned (.word 0), saved, final⟩) := by
     apply TargetInstructionEval.branch tested
-    simp only [Bool.false_eq_true, if_false]
+    simp only [Bool.false_eq_true, ite_false]
     exact .return (.return (.word 0))
   have closed : targetCloseBlock saved ⟨.returned (.word 0), saved, final⟩ =
       ⟨.returned (.word 0), saved, final⟩ := by
@@ -540,7 +540,7 @@ theorem target_inactive_call_guard_exact {World : Type} {interface : Interface}
         (.branch (.value (.temporary identity .bool)) observed [.return (.word 0)])
         saved final result ↔ result = ⟨.returned (.word 0), saved, final⟩ := by
     rw [target_branch_instruction_exact tested]
-    simp only [Bool.false_eq_true, if_false]
+    simp only [Bool.false_eq_true, ite_false]
     constructor
     · rintro ⟨inner, ran, same⟩
       cases (target_return_then_exact (.word 0) _ [] inner).mp ran
@@ -592,7 +592,7 @@ theorem target_active_call_guard_of_calls {World : Type} {interface : Interface}
         [.call (some (.temporary identity type)) target arguments,
          .return (.temporary identity type)] unselected) saved queried
       (targetCloseBlock saved ⟨.returned value, targetDeclareTemporary saved identity value, post⟩) :=
-    .branch tested (by simpa only [if_true] using called)
+    .branch tested (by simpa only [ite_true] using called)
   have closed : targetCloseBlock saved
       ⟨.returned value, targetDeclareTemporary saved identity value, post⟩ =
       ⟨.returned value, saved, post⟩ := by
@@ -643,7 +643,7 @@ theorem target_active_call_guard_exact {World : Type} {interface : Interface}
         ∃ value post, calls target values queried value post ∧
           other = ⟨.returned value, saved, post⟩ := by
     rw [target_branch_instruction_exact tested]
-    simp only [if_true]
+    simp only [ite_true]
     constructor
     · rintro ⟨inner, ran, same⟩
       obtain ⟨value, post, called, innerEq⟩ :=
@@ -706,7 +706,7 @@ theorem target_early_return_branch_exact {World : Type} {interface : Interface}
         (by simp [targetDeclareTemporary])) _ _ _
   rw [target_branch_instruction_exact tested]
   cases selected
-  · simp only [Bool.false_eq_true, if_false]
+  · simp only [Bool.false_eq_true, ite_false]
     constructor
     · rintro ⟨inner, ran, same⟩
       cases (target_run_empty_exact _ _ _ _).mp ran
@@ -715,7 +715,7 @@ theorem target_early_return_branch_exact {World : Type} {interface : Interface}
       subst out
       exact ⟨⟨.normal, frame, state⟩, .nil _ _ _, by
         simp only [targetCloseBlock, targetLeaveScope_self frame state completeNames]⟩
-  · simp only [if_true]
+  · simp only [ite_true]
     constructor
     · rintro ⟨inner, ran, same⟩
       cases (armExact inner).mp ran

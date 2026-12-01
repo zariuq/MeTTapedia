@@ -86,14 +86,16 @@ theorem rows : ExactFirstPassage.Represents weights rotationChannel.basisKernel 
 eventually seeing rail one, starting on rail zero. -/
 theorem observed_ever :
     eventual rotationChannel goal (basisDensity 0) = 1 ∧
-    Relation.ReflTransGen Transform.Firing {Transform.Fact.running
-      (Instruction.compile (ExactFirstPassage.request weights goal 0)) []} {.answer (.value 1)} := by
+    Relation.ReflTransGen Transform.Firing
+      (singleton (Transform.Fact.running
+        (Instruction.compile (ExactFirstPassage.request weights goal 0)) []))
+      (singleton (.answer (.value 1))) := by
   have numeric : (ExactFirstPassage.request weights goal 0).value = some 1 := by decide +kernel
   have run := (Transform.compiled_answer_iff (ExactFirstPassage.request weights goal 0) (.value 1)).mpr
     (by rw [numeric]; rfl)
   obtain ⟨p,output,correct⟩ := compiled weights rotationChannel rows goal 0
   have valid := ExactFirstPassage.stochastic_of_represents rows
-  obtain rfl := Option.some.inj (by simpa only [ExactFirstPassage.compile?,if_pos valid] using output)
+  obtain rfl := Option.some.inj (by simpa only [ExactFirstPassage.compile?,ite_eq_left valid] using output)
   simpa only [Rat.cast_one] using And.intro ((correct 1).mp run).symm run
 
 end Rotation

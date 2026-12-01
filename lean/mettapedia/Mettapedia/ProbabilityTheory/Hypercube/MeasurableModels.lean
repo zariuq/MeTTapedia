@@ -159,7 +159,7 @@ noncomputable def ultrafilterCharge {X : Type*} (u : Ultrafilter X) : Charge X w
   mass s := if s ∈ u then 1 else 0
   nonneg s := by split_ifs <;> norm_num
   empty := by simp
-  total := if_pos (Filter.univ_mem : (Set.univ : Set X) ∈ (u : Filter X))
+  total := ite_eq_left (Filter.univ_mem : (Set.univ : Set X) ∈ (u : Filter X))
   add_disjoint {a b} disjoint := by
     by_cases ha : a ∈ u <;> by_cases hb : b ∈ u
     · have overlap : a ∩ b ∈ u := Filter.inter_mem ha hb
@@ -175,7 +175,7 @@ theorem cofiniteCharge_not_countablyAdditive :
   let q := ultrafilterCharge (Filter.hyperfilter ℕ)
   have zero (n : ℕ) : q.mass {n} = 0 := by
     classical
-    exact if_neg (Set.finite_singleton n).notMem_hyperfilter
+    exact ite_eq_right (Set.finite_singleton n).notMem_hyperfilter
   have union : (⋃ n : ℕ, ({n} : Set ℕ)) = Set.univ := by
     ext n
     simp

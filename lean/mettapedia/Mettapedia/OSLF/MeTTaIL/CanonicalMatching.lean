@@ -66,7 +66,7 @@ theorem assign_canon {assignment final : ScopedRuleMatching.Assignment} {name : 
     simp only [Option.map_some]
     by_cases same : prior = value
     · subst same
-      simp only [beq_self_eq_true, if_true, Option.some.injEq] at assigned ⊢
+      simp only [beq_self_eq_true, ite_true, Option.some.injEq] at assigned ⊢
       rw [assigned]
     · simp [same] at assigned
 

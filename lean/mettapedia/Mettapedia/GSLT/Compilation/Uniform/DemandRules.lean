@@ -707,18 +707,18 @@ theorem holds_captured {rests : List String} {θ : ℕ → Expr} {witness : Bind
   unfold Captured
   split at holds
   · rename_i inRests
-    rw [if_pos inRests]
+    rw [ite_eq_left inRests]
     obtain ⟨tail, _, listed⟩ := holds
     exact ⟨tail, listed⟩
   · rename_i outside
-    rw [if_neg outside]
+    rw [ite_eq_right outside]
     exact ⟨_, holds⟩
 
 theorem holds_settled {rests : List String} {θ : ℕ → Expr} {witness : Bindings} {name : String}
     (holds : OrderedRows.Holds rests θ witness name) (inRests : name ∈ rests) :
     ∃ tail, witness.find? (·.1 == name) = some (name, .collection .vec tail none) := by
   unfold OrderedRows.Holds at holds
-  rw [if_pos inRests] at holds
+  rw [ite_eq_left inRests] at holds
   obtain ⟨tail, value, -⟩ := holds
   refine ⟨tail, ?_⟩
   cases found : witness.find? (·.1 == name) with
@@ -743,9 +743,9 @@ theorem holds_valuesOf {rests : List String} {witness : Bindings} (settled : Set
     obtain ⟨tail, found⟩ := settled name inRests
     have value : lookupOrFvar witness name = .collection .vec tail none := by
       simp [lookupOrFvar, applyBindings, found]
-    exact ⟨tail, value, by rw [valued, valueRow, if_pos inRests, value]⟩
+    exact ⟨tail, value, by rw [valued, valueRow, ite_eq_left inRests, value]⟩
   · rename_i outside
-    rw [valued, valueRow, if_neg outside]
+    rw [valued, valueRow, ite_eq_right outside]
 
 theorem Flows.bound_last {settled : List String} {bags : List (String × CollType)} :
     ∀ {bound : List String} {premises : List Premise} {last : List String},
@@ -781,11 +781,11 @@ theorem holds_of_agree {rests : List String} {θ : ℕ → Expr} {first second :
   unfold OrderedRows.Holds at holds ⊢
   split at holds
   · rename_i inRests
-    rw [if_pos inRests]
+    rw [ite_eq_left inRests]
     obtain ⟨tail, value, listed⟩ := holds
     exact ⟨tail, same.trans value, listed⟩
   · rename_i outside
-    rw [if_neg outside, same]
+    rw [ite_eq_right outside, same]
     exact holds
 
 /-- What a name holds carries over to another instantiation and other bindings that give it the same value. -/
@@ -795,12 +795,12 @@ theorem holds_transfer {rests rests' : List String} {θ θ' : ℕ → Expr} {fir
     Holds rests' θ' second name := by
   unfold OrderedRows.Holds at holds ⊢
   by_cases inRests : name ∈ rests
-  · rw [if_pos inRests] at holds
-    rw [if_pos (member.mpr inRests)]
+  · rw [ite_eq_left inRests] at holds
+    rw [ite_eq_left (member.mpr inRests)]
     obtain ⟨tail, value, listed⟩ := holds
     exact ⟨tail, same.trans value, row.trans listed⟩
-  · rw [if_neg inRests] at holds
-    rw [if_neg fun inside => inRests (member.mp inside), row, holds, same]
+  · rw [ite_eq_right inRests] at holds
+    rw [ite_eq_right fun inside => inRests (member.mp inside), row, holds, same]
 
 /-- **Names read at the names bound so far**: at the instantiation that reads the names not bound yet as themselves,
 each name a premise mentions holds at the bindings restricted to the bound names. -/
@@ -811,12 +811,12 @@ theorem holds_reading {rests : List String} {θ : ℕ → Expr} {witness reading
     OrderedRows.Holds rests (literalValues θ (unboundIn bound mentioned)) reading name := by
   by_cases inBound : name ∈ bound
   · refine holds_transfer (boundHolds name inBound) (literalValues_of_not_mem fun other member same => ?_)
-      (by rw [reads, if_pos inBound]) Iff.rfl
+      (by rw [reads, ite_eq_left inBound]) Iff.rfl
     rw [labelCode_injective same] at member
     exact (mem_unboundIn.mp member).2 inBound
   · have notRest : name ∉ rests := fun inRests => inBound (restsBound name inRests)
     unfold OrderedRows.Holds
-    rw [if_neg notRest, literalValues_of_mem (mem_unboundIn.mpr ⟨inside, inBound⟩), reads, if_neg inBound]
+    rw [ite_eq_right notRest, literalValues_of_mem (mem_unboundIn.mpr ⟨inside, inBound⟩), reads, ite_eq_right inBound]
 
 theorem holds_restrict {rests : List String} {θ : ℕ → Expr} {witness : Bindings} {bound mentioned : List String}
     (restsBound : ∀ name ∈ rests, name ∈ bound) (boundHolds : ∀ name ∈ bound, OrderedRows.Holds rests θ witness name)
@@ -853,11 +853,11 @@ theorem holds_lookup_unique {rests : List String} {θ : ℕ → Expr} {first sec
     lookupOrFvar first name = lookupOrFvar second name := by
   unfold OrderedRows.Holds at one two
   by_cases inRests : name ∈ rests
-  · rw [if_pos inRests] at one two
+  · rw [ite_eq_left inRests] at one two
     obtain ⟨tail, value, listed⟩ := one
     obtain ⟨tail', value', listed'⟩ := two
     rw [value, value', encodeList_inj _ _ (listed.symm.trans listed')]
-  · rw [if_neg inRests] at one two
+  · rw [ite_eq_right inRests] at one two
     exact encode_injective (one.symm.trans two)
 
 /-- **A value determines the row a name holds.** -/
@@ -866,15 +866,15 @@ theorem holds_row_unique {rests rests' : List String} {θ θ' : ℕ → Expr} {f
     (same : lookupOrFvar second name = lookupOrFvar first name) : θ' (labelCode name) = θ (labelCode name) := by
   unfold OrderedRows.Holds at one two
   by_cases inRests : name ∈ rests
-  · rw [if_pos inRests] at one
-    rw [if_pos (member.mpr inRests)] at two
+  · rw [ite_eq_left inRests] at one
+    rw [ite_eq_left (member.mpr inRests)] at two
     obtain ⟨tail, value, listed⟩ := one
     obtain ⟨tail', value', listed'⟩ := two
     rw [same, value] at value'
     simp only [Pattern.collection.injEq, true_and, and_true] at value'
     rw [listed, listed', value']
-  · rw [if_neg inRests] at one
-    rw [if_neg fun inside => inRests (member.mp inside)] at two
+  · rw [ite_eq_right inRests] at one
+    rw [ite_eq_right fun inside => inRests (member.mp inside)] at two
     rw [one, two, same]
 
 /-! ## The goals of premises -/
@@ -1107,8 +1107,8 @@ theorem goals_sound (collections : CollectionProgram program) (build : BuildClau
         (fun name inside => holds_restrict restsBound
           (fun other member => largerHolds other (Flows.bound_last flows other (List.mem_append_left _ member)))
           inside)
-        (fun pair _ outside => by rw [StepPremises.find?_restrict, if_neg outside])
-        (fun rest _ _ outside => by rw [StepPremises.find?_restrict, if_neg outside]) requestHold (tail := [])
+        (fun pair _ outside => by rw [StepPremises.find?_restrict, ite_eq_right outside])
+        (fun rest _ _ outside => by rw [StepPremises.find?_restrict, ite_eq_right outside]) requestHold (tail := [])
         (by simp [encodeList])
       rw [List.append_nil] at requestAt
       simp only [List.map_cons, List.map_nil, List.cons.injEq, and_true, inst_literalize] at requestIs
@@ -1194,8 +1194,8 @@ theorem goals_sound (collections : CollectionProgram program) (build : BuildClau
         (θ := literalValues θ (unboundIn bound (condition.varName :: names condition.term)))
         (witness := restrict larger bound)
         (fun other inside => holds_restrict restsBound boundLarger (List.mem_cons_of_mem _ inside))
-        (fun pair _ outside => by rw [StepPremises.find?_restrict, if_neg outside])
-        (fun rest _ _ outside => by rw [StepPremises.find?_restrict, if_neg outside]) termHold
+        (fun pair _ outside => by rw [StepPremises.find?_restrict, ite_eq_right outside])
+        (fun rest _ _ outside => by rw [StepPremises.find?_restrict, ite_eq_right outside]) termHold
       rw [termIs] at termAt
       rw [← encode_injective termAt]
       exact fresh
@@ -1238,12 +1238,12 @@ theorem goals_sound (collections : CollectionProgram program) (build : BuildClau
           obtain ⟨_, valueIs, -⟩ := PatternRows.encode_closed_inv collectionRow.symm
           cases valueIs
         rw [not_not] at collectionBound
-        rw [StepPremises.lookupOrFvar_restrict, if_pos collectionBound]
+        rw [StepPremises.lookupOrFvar_restrict, ite_eq_left collectionBound]
         have unboundNone : unboundIn bound [collection] = [] := by simp [unboundIn, collectionBound]
         have held := boundHolds collection collectionBound
         unfold OrderedRows.Holds at held
         by_cases inRests : collection ∈ rests
-        · rw [if_pos inRests] at held
+        · rw [ite_eq_left inRests] at held
           obtain ⟨tail, value, listed⟩ := held
           have asked := goals (.ask forAllRelation (triple q.key (.var (labelCode collection)) (contextRow q.context))
             (symTerm 0)) (List.mem_append_left _ (by simp [forAllGoals, inRests]))
@@ -1251,7 +1251,7 @@ theorem goals_sound (collections : CollectionProgram program) (build : BuildClau
             RootRewritesOnTheStep.inst_symTerm] at asked
           rw [listed] at asked
           exact ⟨.vec, tail, value, asked⟩
-        · rw [if_neg inRests] at held
+        · rw [ite_eq_right inRests] at held
           have listed := goals (.ask unwrapRelation
             (literalize (unboundIn bound [collection]) (.var (labelCode collection)))
             (appTerm (.var (listUnknown avoid (next + 1))) (.var (listUnknown avoid next))))
@@ -1309,13 +1309,13 @@ theorem goals_sound (collections : CollectionProgram program) (build : BuildClau
               by_cases named : name = parameter
               · rw [named]
                 unfold OrderedRows.Holds
-                rw [if_neg (show parameter ∉ q.rests by rw [qRests]; simp), StepPremises.lookupOrFvar_bindParameter,
-                  if_pos rfl]
+                rw [ite_eq_right (show parameter ∉ q.rests by rw [qRests]; simp), StepPremises.lookupOrFvar_bindParameter,
+                  ite_eq_left rfl]
                 exact headIs
               · have inBound : name ∈ bound := (mem_scopeOf.mp inScope).resolve_left named
                 exact holds_transfer (boundHolds name inBound)
                   (contextAgree name (by rw [qContext]; simp [inBound, named]))
-                  (by rw [StepPremises.lookupOrFvar_bindParameter, if_neg named])
+                  (by rw [StepPremises.lookupOrFvar_bindParameter, ite_eq_right named])
                   (by rw [qRests]; simp [named])
             have bodyRests : ∀ name ∈ q.rests, name ∈ scopeOf bound parameter := fun name inside => by
               rw [qRests] at inside
@@ -1419,19 +1419,19 @@ theorem goals_complete (collections : CollectionProgram program) (build : BuildC
             (fun x v inside => by
               simp only [restrict, List.mem_filter, decide_eq_true_eq] at inside
               exact inside.2) row inRows found foundMatched fun name inBound value inside => ?_
-          rw [foundValued name value inside, StepPremises.lookupOrFvar_restrict, if_pos inBound]
+          rw [foundValued name value inside, StepPremises.lookupOrFvar_restrict, ite_eq_left inBound]
       -- the request, at the names bound before
       obtain ⟨θ₀, agree₀, requestIs, requestHold⟩ := requestRows_complete
         (θ := literalValues θ (unboundIn bound (namesList arguments))) build arguments requestLowered argumentsNamed
         (witness := restrict witness bound)
         (fun pair inside inBound => by
           obtain ⟨tail, foundPair⟩ := bagsClosed pair inside
-          exact ⟨tail, by rw [StepPremises.find?_restrict, if_pos inBound]; exact foundPair⟩)
-        (fun pair _ outside => by rw [StepPremises.find?_restrict, if_neg outside])
+          exact ⟨tail, by rw [StepPremises.find?_restrict, ite_eq_left inBound]; exact foundPair⟩)
+        (fun pair _ outside => by rw [StepPremises.find?_restrict, ite_eq_right outside])
         (fun rest inside _ inBound => by
           obtain ⟨tail, foundPair⟩ := vectorsClosed rest inside
-          exact ⟨tail, by rw [StepPremises.find?_restrict, if_pos inBound]; exact foundPair⟩)
-        (fun rest _ _ outside => by rw [StepPremises.find?_restrict, if_neg outside])
+          exact ⟨tail, by rw [StepPremises.find?_restrict, ite_eq_left inBound]; exact foundPair⟩)
+        (fun rest _ _ outside => by rw [StepPremises.find?_restrict, ite_eq_right outside])
         (fun name inside => holds_restrict restsBound boundHolds inside) (tail := []) (by simp [encodeList])
         (fun u inside => by simp at inside)
       obtain ⟨θ₁, agree₁, literalIs⟩ := literal_reconcile unboundNamed agree₀
@@ -1619,13 +1619,13 @@ theorem goals_complete (collections : CollectionProgram program) (build : BuildC
         termLowered termNamed (witness := restrict witness bound)
         (fun pair inside inBound => by
           obtain ⟨tail, foundPair⟩ := closedAt pair (List.mem_append_right _ inside) inBound
-          exact ⟨tail, by rw [StepPremises.find?_restrict, if_pos inBound]; exact foundPair⟩)
-        (fun pair _ outside => by rw [StepPremises.find?_restrict, if_neg outside])
+          exact ⟨tail, by rw [StepPremises.find?_restrict, ite_eq_left inBound]; exact foundPair⟩)
+        (fun pair _ outside => by rw [StepPremises.find?_restrict, ite_eq_right outside])
         (fun rest inside _ inBound => by
           obtain ⟨tail, foundPair⟩ := closedAt (rest, .vec) (List.mem_append_left _ (List.mem_map_of_mem inside))
             inBound
-          exact ⟨tail, by rw [StepPremises.find?_restrict, if_pos inBound]; exact foundPair⟩)
-        (fun rest _ _ outside => by rw [StepPremises.find?_restrict, if_neg outside])
+          exact ⟨tail, by rw [StepPremises.find?_restrict, ite_eq_left inBound]; exact foundPair⟩)
+        (fun rest _ _ outside => by rw [StepPremises.find?_restrict, ite_eq_right outside])
         (fun name inside => holds_restrict restsBound boundHolds (List.mem_cons_of_mem _ inside))
       obtain ⟨θ₁, agree₁, literalIs⟩ := literal_reconcile unboundNamed agree₀
       have agreeLater : ∀ name ∈ avoid, Holds rests θ₁ witness name := fun name inside =>
@@ -1709,10 +1709,10 @@ theorem goals_complete (collections : CollectionProgram program) (build : BuildC
       obtain ⟨kind, elements, lookedAt, each⟩ := hold.1
       have collectionBound : collection ∈ bound := by
         by_contra outside
-        rw [StepPremises.lookupOrFvar_restrict, if_neg outside] at lookedAt
+        rw [StepPremises.lookupOrFvar_restrict, ite_eq_right outside] at lookedAt
         cases lookedAt
       have looked : lookupOrFvar witness collection = .collection kind elements none := by
-        rw [StepPremises.lookupOrFvar_restrict, if_pos collectionBound] at lookedAt
+        rw [StepPremises.lookupOrFvar_restrict, ite_eq_left collectionBound] at lookedAt
         exact lookedAt
       have unboundNone : unboundIn bound [collection] = [] := by simp [unboundIn, collectionBound]
       have collectionAvoid : collection ∈ avoid :=
@@ -1765,7 +1765,7 @@ theorem goals_complete (collections : CollectionProgram program) (build : BuildC
             have value : lookupOrFvar witness rest = .collection .vec tail' none := by
               simp [lookupOrFvar, applyBindings, found]
             have atResult := resultAgree rest (List.mem_cons_of_mem _ (settledBound rest inSettled))
-            rw [StepPremises.lookupOrFvar_bindParameter, if_neg differ, value] at atResult
+            rw [StepPremises.lookupOrFvar_bindParameter, ite_eq_right differ, value] at atResult
             exact ⟨tail', CollectionMatching.find_of_lookup_collection atResult⟩
           have resultBags : BagSettled result (bags.filter (·.1 ≠ parameter)) := fun pair pairInside => by
             obtain ⟨inBags, differ⟩ := List.mem_filter.mp pairInside
@@ -1774,7 +1774,7 @@ theorem goals_complete (collections : CollectionProgram program) (build : BuildC
             have value : lookupOrFvar witness pair.1 = .collection pair.2 tail' none := by
               simp [lookupOrFvar, applyBindings, found]
             have atResult := resultAgree pair.1 (List.mem_cons_of_mem _ (bagsBound pair inBags))
-            rw [StepPremises.lookupOrFvar_bindParameter, if_neg differ, value] at atResult
+            rw [StepPremises.lookupOrFvar_bindParameter, ite_eq_right differ, value] at atResult
             exact ⟨tail', CollectionMatching.find_of_lookup_collection atResult⟩
           have restsResult : Settled result q.rests := fun rest restInside => by
             rw [qRests] at restInside
@@ -1782,10 +1782,10 @@ theorem goals_complete (collections : CollectionProgram program) (build : BuildC
             have differ' : rest ≠ parameter := by simpa using differ
             have held := agree rest (named rest (List.mem_append_right _ (restsBound rest inRests)))
             unfold OrderedRows.Holds at held
-            rw [if_pos inRests] at held
+            rw [ite_eq_left inRests] at held
             obtain ⟨tail', value, -⟩ := held
             have atResult := resultAgree rest (List.mem_cons_of_mem _ (restsBound rest inRests))
-            rw [StepPremises.lookupOrFvar_bindParameter, if_neg differ', value] at atResult
+            rw [StepPremises.lookupOrFvar_bindParameter, ite_eq_right differ', value] at atResult
             exact ⟨tail', CollectionMatching.find_of_lookup_collection atResult⟩
           have bodyNamed : ∀ name ∈ premiseNamesOf premiseBody ++ scopeOf bound parameter, name ∈ q.avoid := by
             intro name inside
@@ -1820,8 +1820,8 @@ theorem goals_complete (collections : CollectionProgram program) (build : BuildC
             rw [θcName _ parameterAvoid, qParameter]
             have held := holds_valuesOf restsResult parameter
             unfold OrderedRows.Holds at held
-            rw [if_neg (show parameter ∉ q.rests by rw [qRests]; simp)] at held
-            rw [held, resultAgree parameter List.mem_cons_self, StepPremises.lookupOrFvar_bindParameter, if_pos rfl]
+            rw [ite_eq_right (show parameter ∉ q.rests by rw [qRests]; simp)] at held
+            rw [held, resultAgree parameter List.mem_cons_self, StepPremises.lookupOrFvar_bindParameter, ite_eq_left rfl]
           have contextSame : inst θc (contextRow q.context) = inst θ' (contextRow q.context) :=
             inst_contextRow_congr fun name inside => by
               obtain ⟨inBound, differ⟩ := contextOf name inside
@@ -1831,7 +1831,7 @@ theorem goals_complete (collections : CollectionProgram program) (build : BuildC
               exact holds_row_unique (agree name inAvoid) (holds_valuesOf restsResult name)
                 (by rw [qRests]; simp [differ])
                 (by rw [resultAgree name (List.mem_cons_of_mem _ inBound), StepPremises.lookupOrFvar_bindParameter,
-                  if_neg differ])
+                  ite_eq_right differ])
           have clause := DemandTransformation.derives_of_clause (R := premiseRelations relEnv language) consIn θc
             fun g inside => by
             simp only [Quantified.consClause, List.mem_append, List.mem_singleton] at inside
@@ -1849,11 +1849,11 @@ theorem goals_complete (collections : CollectionProgram program) (build : BuildC
       refine ⟨θ', agreeAll, fun g inside => ?_⟩
       rcases List.mem_append.mp inside with inHere | inLater
       · by_cases inRests : collection ∈ rests
-        · simp only [forAllGoals, if_pos inRests, List.mem_singleton] at inHere
+        · simp only [forAllGoals, ite_eq_left inRests, List.mem_singleton] at inHere
           subst inHere
           have held := agree collection collectionAvoid
           unfold OrderedRows.Holds at held
-          rw [if_pos inRests] at held
+          rw [ite_eq_left inRests] at held
           obtain ⟨tail, value, listed⟩ := held
           rw [looked] at value
           simp only [Pattern.collection.injEq, and_true] at value
@@ -1862,11 +1862,11 @@ theorem goals_complete (collections : CollectionProgram program) (build : BuildC
             RootRewritesOnTheStep.inst_symTerm]
           rw [θ'Name collection collectionAvoid, listed]
           exact forAllDerived
-        · simp only [forAllGoals, if_neg inRests, List.mem_cons, List.not_mem_nil, or_false] at inHere
+        · simp only [forAllGoals, ite_eq_right inRests, List.mem_cons, List.not_mem_nil, or_false] at inHere
           rcases inHere with rfl | rfl
           · have held := agree collection collectionAvoid
             unfold OrderedRows.Holds at held
-            rw [if_neg inRests, looked] at held
+            rw [ite_eq_right inRests, looked] at held
             simp only [goalHolds, unboundNone, inst_literalize, literalValues_nil, DemandTransformation.inst_unknown,
               RootRewritesOnTheStep.inst_appTerm]
             rw [θ'Name collection collectionAvoid, held, θ'List, θ'Kind, CollectionMatching.encode_collection]
@@ -2072,7 +2072,7 @@ theorem triple_complete (collections : CollectionProgram program) (build : Build
         have inRight := (mem_unboundIn.mp inside).1
         have held := rightHolds name inRight
         unfold OrderedRows.Holds at held
-        rw [if_neg (restsOut name inside)] at held
+        rw [ite_eq_right (restsOut name inside)] at held
         rw [agree₃ _ (untouched_name (rightNamed name inRight) _ _), held,
           StepPremises.lookupOrFvar_absent fun v member => (mem_unboundIn.mp inside).2 (finalKeys name v member)]
       exact ⟨θ₃, agree₃, by rw [inst_literalize, literal]; exact rowIs,
@@ -2152,13 +2152,13 @@ theorem freeGoal_holds {supply : List String} (data : DataClauses.DataProgram su
     refine ⟨.collection .vec tail none, ?_, by simpa [isData] using tailData,
       fun label inside => tailSupplied label (by simpa [DataClauses.labelsOf] using inside)⟩
     unfold OrderedRows.Holds
-    rw [if_pos inRests]
+    rw [ite_eq_left inRests]
     exact ⟨tail, by simp [lookupOrFvar, applyBindings], by simpa [DemandTransformation.inst_unknown] using tailIs⟩
   · rename_i outside
     obtain ⟨value, valueIs, valueData, valueSupplied⟩ := (DataClauses.datum_iff data).mp holds
     refine ⟨value, ?_, valueData, valueSupplied⟩
     unfold OrderedRows.Holds
-    rw [if_neg outside]
+    rw [ite_eq_right outside]
     simpa [lookupOrFvar, applyBindings, DemandTransformation.inst_unknown] using valueIs
 
 /-- **An instance of a triple's converse clause from data reads an instance of the right side back to a term of data
@@ -2235,7 +2235,7 @@ theorem converse_sound (collections : CollectionProgram program) (build : BuildC
         · exact absurd literal (by simpa using (List.mem_filter.mp readBack).2)
         · exact not_mem_left_of_rightUnbound literal (mem_freeNames.mp free).1
       unfold OrderedRows.Holds
-      rw [if_neg notRest, literalValues_of_mem literal, StepPremises.lookupOrFvar_absent absent]
+      rw [ite_eq_right notRest, literalValues_of_mem literal, StepPremises.lookupOrFvar_absent absent]
     · exact holds name (List.mem_append_left _ (List.mem_filter.mpr ⟨inRight, by simpa using literal⟩))
   have sourceIs := buildRow_sound build right inputLowered rightHolds buildHold
   have sIs : s = applyBindingsScoped (captureSitesOf left premises) witness 0 right :=
@@ -2276,12 +2276,12 @@ theorem converse_sound (collections : CollectionProgram program) (build : BuildC
       unfold Instantiation.DataHeld at dataHeld
       split at held
       · rename_i inRests
-        rw [if_pos inRests] at dataHeld
+        rw [ite_eq_left inRests] at dataHeld
         obtain ⟨tail, value, listed⟩ := held
         rw [value]
         simp [isData, dataHeld tail listed]
       · rename_i outside
-        rw [if_neg outside] at dataHeld
+        rw [ite_eq_right outside] at dataHeld
         exact dataHeld _ held
     · obtain ⟨value, rfl, valueData, -⟩ := chosenValue name (mem_freeNames.mpr ⟨inside, inRight⟩)
       exact valueData
@@ -2420,7 +2420,7 @@ theorem converse_complete (collections : CollectionProgram program) (build : Bui
       not_mem_left_of_rightUnbound inside (MatchesAndInstances.vectorRests_names left inRests)
     have held := holds_congr (agree₁ _ (untouched_name (rightNamed name inRight) _ _)) (agree name)
     unfold OrderedRows.Holds at held
-    rw [if_neg notRest] at held
+    rw [ite_eq_right notRest] at held
     rw [nameRow name (List.mem_append_right _ inRight), held,
       StepPremises.lookupOrFvar_absent fun v member => (mem_unboundIn.mp inside).2 (finalKeys name v member)]
   refine ⟨θ₃, ?_, outputIs, fun g inside => ?_⟩
@@ -2442,7 +2442,7 @@ theorem converse_complete (collections : CollectionProgram program) (build : Bui
       split
       · rename_i inRests
         unfold OrderedRows.Holds at held
-        rw [if_pos inRests] at held
+        rw [ite_eq_left inRests] at held
         obtain ⟨tail, value, listed⟩ := held
         have tailData : isDataList tail = true := by
           have := Instantiation.lookupOrFvar_data finalData name
@@ -2455,7 +2455,7 @@ theorem converse_complete (collections : CollectionProgram program) (build : Bui
           supplied name free label (by rw [← valueIs, value]; simpa [DataClauses.labelsOf] using member)
       · rename_i outside
         unfold OrderedRows.Holds at held
-        rw [if_neg outside] at held
+        rw [ite_eq_right outside] at held
         simp only [goalHolds, DemandTransformation.inst_unknown, DataClauses.unitTerm,
           RootRewritesOnTheStep.inst_symTerm]
         rw [held]

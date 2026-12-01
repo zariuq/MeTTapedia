@@ -432,7 +432,7 @@ theorem merge_orderIndependent (combine : Val → Val → Val)
   by_cases first : other = key₂ <;> by_cases second : other = key₁
   · subst first
     subst second
-    simp only [if_true]
+    simp only [ite_true]
     cases lookup state.1 other with
     | none => simp [commutative]
     | some old => simp [associative, commutative value₁]
@@ -456,7 +456,7 @@ theorem merge_idempotent_iff [Inhabited Key] (combine : Val → Val → Val)
       (lookup_eq_none_iff _ _).mpr fun _ member => absurd member (Finset.notMem_empty _)
     have same := congrArg (fun state : (dictKind (Key := Key) (Val := Val) (.merge combine)).State =>
       lookup state.1 default) (idempotent empty (default, a))
-    simp only [lookup_merge_add, if_true, emptyLookup] at same
+    simp only [lookup_merge_add, ite_true, emptyLookup] at same
     exact Option.some.inj same
   · intro idem state ⟨key, value⟩
     apply Subtype.ext
@@ -539,7 +539,7 @@ theorem keepFirst_idempotent : Idempotent (dictKind (Key := Key) (Val := Val) .k
   apply Subtype.ext
   apply functional_ext ((dictKind .keepFirst).add _ _).2 ((dictKind .keepFirst).add _ _).2
   intro other
-  simp only [lookup_keepFirst_add, if_true]
+  simp only [lookup_keepFirst_add, ite_true]
   split_ifs
   · cases lookup state.1 key <;> rfl
   · rfl
@@ -550,7 +550,7 @@ theorem reject_idempotent : Idempotent (dictKind (Key := Key) (Val := Val) .reje
   apply Subtype.ext
   apply functional_ext ((dictKind .reject).add _ _).2 ((dictKind .reject).add _ _).2
   intro other
-  simp only [lookup_reject_add, if_true]
+  simp only [lookup_reject_add, ite_true]
   split_ifs
   · cases lookup state.1 key <;> rfl
   · rfl
@@ -757,7 +757,7 @@ theorem mergeAdd_not_idempotent :
   intro idempotent
   have same := congrArg (fun state : (dictKind (Key := Unit) (Val := ℕ) (.merge (· + ·))).State =>
     lookup state.1 ()) (idempotent (emptyDict (.merge (· + ·))) ((), 1))
-  simp only [lookup_merge_add, if_true] at same
+  simp only [lookup_merge_add, ite_true] at same
   have empty : lookup (emptyDict (.merge (· + ·))).1 () = none := lookup_empty ()
   rw [empty] at same
   simp at same

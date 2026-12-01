@@ -85,7 +85,7 @@ def missingResult : Services Unit := { services with
     by_cases missing : index = 1
     · simp [missing] at served
     · exact PettaSourceTypeServices.orderedGuard_exact [] world index store expected value answers
-        (by simpa only [missing, if_false] using served) }
+        (by simpa only [missing, ite_false] using served) }
 
 /-- This mutation keeps a sound guard service but lies about the source row's
 return type. Guard soundness alone cannot justify declaration selection. -/

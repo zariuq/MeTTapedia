@@ -390,7 +390,7 @@ theorem evaluate_equalizer_lift {source target context : ObjectCode C symbols}
                 some (⟨Γ, equalizer f g, equalizer.lift h same⟩ : ArrowValue D) else none)))))) = _
   rw [sourceRead, targetRead, contextRead]
   simp only [bindResult, beforeRead, afterRead, candidateRead,
-    ArrowValue.readAt_supplied, dif_pos commutes]
+    ArrowValue.readAt_supplied, dite_eq_left commutes]
 
 theorem evaluate_equalizer_shape {source target : ObjectCode C symbols}
     {before after : ArrowCode C symbols} {object : D}

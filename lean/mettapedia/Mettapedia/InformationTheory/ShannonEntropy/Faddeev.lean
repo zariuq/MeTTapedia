@@ -383,7 +383,7 @@ noncomputable def splitBoth {m k : ℕ} (p : ProbVec 2) (q1 : ProbVec m) (q2 : P
       intro i _
       -- (Fin.castAdd k i).1 = i.1 < m
       have hi : (Fin.castAdd k i).1 < m := i.isLt
-      rw [dif_pos hi]
+      rw [dite_eq_left hi]
       -- congr closes the goal since (Fin.castAdd k i).1 = i.1
       congr
     -- For the second sum (j : Fin k), natAdd m j has val = m + j ≥ m, so condition is false
@@ -399,7 +399,7 @@ noncomputable def splitBoth {m k : ℕ} (p : ProbVec 2) (q1 : ProbVec m) (q2 : P
       have hj : ¬(Fin.natAdd m j).1 < m := by
         simp only [Fin.natAdd, Nat.not_lt]
         omega
-      rw [dif_neg hj]
+      rw [dite_eq_right hj]
       -- ⟨(m + j.1) - m, ...⟩ = ⟨j.1, j.isLt⟩ = j
       simp only [Fin.natAdd, Nat.add_sub_cancel_left, Fin.eta]
     rw [h1, h2, q1.sum_eq_one, q2.sum_eq_one, mul_one, mul_one]

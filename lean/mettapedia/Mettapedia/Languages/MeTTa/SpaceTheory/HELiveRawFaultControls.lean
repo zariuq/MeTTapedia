@@ -327,7 +327,7 @@ private theorem returns_error (value : Value)
   have step := Instruction.projectReturn (env := env) (policy := .ready) (casts := casts) (bounds := 0)
     (site := site) (demand := demand) (before := reached) rfl projects
   have issued : base (.returned site demand value frame) reached [.pending (.entry site demand value frame)] reached := by
-    simpa only [afterReturn,if_neg notSentinel] using step
+    simpa only [afterReturn,ite_eq_right notSentinel] using step
   have sent : base (.entry site demand value frame) reached [.finished (.raw (value,frame))] reached :=
     .deliver (.stopped (Or.inr failed))
   exact follow_offer issued (.fire (ExpressionCollection.Instruction.ordinary sent) (.empty _))

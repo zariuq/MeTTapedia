@@ -159,8 +159,7 @@ theorem the_real_query_constructors_pair_their_distinct_fresh_outputs :
   · exact equation_target_related (Equiv.refl String) ["public"] _ _ leftProtected rightProtected
       authoredCall (by
         have support : atomVariables authoredCall.input.erase = ["public"] := by cbv
-        rw [support]
-        exact fun _ member => member)
+        rw [support])
 
 private def unresolved : Profile := {structural with sameAtom := fun _ _ => none}
 private theorem unresolved_renames : ProfileRenaming swap unresolved unresolved :=

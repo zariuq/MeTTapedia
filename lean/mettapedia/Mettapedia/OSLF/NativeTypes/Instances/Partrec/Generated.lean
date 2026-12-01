@@ -94,7 +94,7 @@ theorem every_structural_former_emitted (bound : List TypeExpr)
       some ⟨structuralOutputSort generated index,
         Mettapedia.OSLF.NativeTypes.Generation.structuralCode generated bound index (inputs bound index)⟩ := by
   unfold Mettapedia.OSLF.NativeTypes.Generation.Generated.structuralFormer?
-  apply if_pos
+  apply ite_eq_left
   refine ⟨generated_equation_admission, ?_⟩
   rw [generated_structural_catalogue]
   apply (Mettapedia.OSLF.NativeTypes.Structural.mem_structuralFormers_iff _ _).mpr

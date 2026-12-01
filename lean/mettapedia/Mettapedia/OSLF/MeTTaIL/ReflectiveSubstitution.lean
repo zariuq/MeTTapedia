@@ -977,20 +977,20 @@ theorem parallel_leaves_free_names (declaration : ReflectivePresentationDecl)
           subst membership; exact fun _ => id
       | none =>
           by_cases parallel : kind = declaration.parallelCollection
-          · simp only [parallelLeaves, parallel, if_true, parallelLeavesList_eq_flatMap,
+          · simp only [parallelLeaves, parallel, ite_true, parallelLeavesList_eq_flatMap,
               List.mem_flatMap] at membership
             obtain ⟨element, elementMember, membership⟩ := membership
             intro free occurs
             simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.mem_append, List.mem_flatMap]
             exact .inl ⟨element, elementMember, ih element elementMember membership free occurs⟩
-          · simp only [parallelLeaves, parallel, if_false, List.mem_singleton] at membership
+          · simp only [parallelLeaves, parallel, ite_false, List.mem_singleton] at membership
             subst membership; exact fun _ => id
   | happly constructor arguments ih =>
       cases arguments with
       | nil =>
           by_cases unit : constructor = declaration.parallelUnitConstructor
           · simp [parallelLeaves, unit] at membership
-          · simp only [parallelLeaves, unit, if_false, List.mem_singleton] at membership
+          · simp only [parallelLeaves, unit, ite_false, List.mem_singleton] at membership
             subst membership; exact fun _ => id
       | cons argument arguments =>
           simp only [parallelLeaves, List.mem_singleton] at membership

@@ -151,8 +151,8 @@ theorem probeReading_mem (stream : ℕ → Bool) (observation : Bool)
     0 ≤ probeReading stream observation state ∧ probeReading stream observation state ≤ 1 := by
   unfold probeReading
   by_cases same : ConstructiveModalStrength.observedBit stream state = observation
-  · rw [if_pos same]; decide
-  · rw [if_neg same]; decide
+  · rw [ite_eq_left same]; decide
+  · rw [ite_eq_right same]; decide
 
 /-- **The stream probe** as a presented system over the integer scale, with
 the authored successor lists of `ConstructiveModalStrength`. -/

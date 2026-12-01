@@ -237,7 +237,7 @@ theorem occurrenceIndex_preserves {capturedBinders binders : List TypeExpr} {bin
   have useLength := useTyped.length_eq
   simp only [occurrenceIndex]
   by_cases below : index < capturedBinders.length
-  · rw [if_pos below]
+  · rw [ite_eq_left below]
     rw [List.getElem?_append_left below] at lookup
     have position := idxOf_lt_of_perm_range permutation below
     have inBinding : binding.idxOf index < binding.length := by
@@ -253,7 +253,7 @@ theorem occurrenceIndex_preserves {capturedBinders binders : List TypeExpr} {bin
       (List.getElem?_eq_some_iff.mp atUse).1
     rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem inUse, Option.getD_some,
       List.getElem?_append_left useBelow, atUse, sortIs]
-  · rw [if_neg below]
+  · rw [ite_eq_right below]
     rw [List.getElem?_append_right (by omega)] at lookup
     rw [List.getElem?_append_right (by omega)]
     simpa using lookup
@@ -464,7 +464,7 @@ theorem collection_instantiate {sites : Pattern} {ambient : ℕ}
           declaredArguments argumentsTyped contextualIs instanceIs
         have renamedSorted := renameAmbientBVarsAt_wellSorted valueSorted rename preserves
         simp only [renameAmbientBVarsAt] at spliceIs renamedSorted
-        simp only [beq_self_eq_true, if_true, Option.some.injEq] at spliceIs
+        simp only [beq_self_eq_true, ite_true, Option.some.injEq] at spliceIs
         subst spliceIs
         exact ⟨_, rfl, collection_items explicitTyped renamedSorted⟩
       · cases wrongType

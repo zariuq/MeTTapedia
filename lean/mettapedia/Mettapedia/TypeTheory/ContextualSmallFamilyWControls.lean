@@ -164,9 +164,9 @@ noncomputable def futureBranchNode (bound : Nat) :
         (if position.val.val ≤ bound then zeroLeaf (parameter first.1 HSet.quineAtom) else oneStar first.1) =
           (if position.val.val ≤ bound then zeroLeaf (parameter second.1 HSet.quineAtom) else oneStar second.1)
       by_cases small : position.val.val ≤ bound
-      · rw [if_pos small, if_pos small]
+      · rw [ite_eq_left small, ite_eq_left small]
         exact zeroLeaf_natural _
-      · rw [if_neg small, if_neg small]
+      · rw [ite_eq_right small, ite_eq_right small]
         exact oneStar_natural later.1 }⟩
 
 noncomputable def futureBranchTree (bound : Nat) : WAt cyclicSmall growingPositions (parameter 0 HSet.quineAtom) :=
@@ -195,7 +195,7 @@ theorem smaller_bound_distinguishes_actual_future {first second : Nat} (less : f
     (probePosition second) (probePosition second) HEq.rfl)
   change (if second ≤ first then zeroLeaf (parameter (second + 1) HSet.quineAtom) else oneStar (second + 1)) =
     (if second ≤ second then zeroLeaf (parameter (second + 1) HSet.quineAtom) else oneStar (second + 1)) at values
-  rw [if_neg (Nat.not_le.mpr less), if_pos (Nat.le_refl second)] at values
+  rw [ite_eq_right (Nat.not_le.mpr less), ite_eq_left (Nat.le_refl second)] at values
   exact branching_tree_differs_from_leaf (second + 1) values
 
 theorem infinitely_many_whole_future_trees : Function.Injective futureBranchTree := by
@@ -238,7 +238,7 @@ theorem all_present_branches_agree (first second : Nat)
       (futureBranchNode second).2.app (ContextualSmallFamilyUniverse.root 0) (𝟙 _) position := by
     change (if position.val.val ≤ first then zeroLeaf (parameter 0 HSet.quineAtom) else oneStar 0) =
       (if position.val.val ≤ second then zeroLeaf (parameter 0 HSet.quineAtom) else oneStar 0)
-    exact (if_pos (zero.symm ▸ Nat.zero_le first)).trans (if_pos (zero.symm ▸ Nat.zero_le second)).symm
+    exact (ite_eq_left (zero.symm ▸ Nat.zero_le first)).trans (ite_eq_left (zero.symm ▸ Nat.zero_le second)).symm
   exact source.trans (values.trans target.symm)
 
 theorem present_branches_do_not_determine_W :

@@ -88,7 +88,7 @@ theorem validateRulePatterns_eq_nil_of_plainRulePatternsOk
   simp only [List.flatMap_nil, List.append_nil, List.all_nil,
     patternFvarNames_nil, patternBinderNames_eq_nil_of_binderFree left leftFree,
     patternBinderNames_eq_nil_of_binderFree right rightFree, leftScoped, rightScoped,
-    Bool.and_self, if_true, List.nil_append, List.append_eq_nil_iff,
+    Bool.and_self, ite_true, List.nil_append, List.append_eq_nil_iff,
     List.flatMap_eq_nil_iff, List.filterMap_eq_nil_iff]
   refine ⟨⟨⟨?_, ?_⟩, ?_⟩, ?_⟩
   · intro name membership
@@ -99,11 +99,11 @@ theorem validateRulePatterns_eq_nil_of_plainRulePatternsOk
     simp at membership
   · rintro ⟨name, type⟩ membership
     have clean := contextClean (name, type) membership
-    simp only [clean, Bool.false_eq_true, if_false]
+    simp only [clean, Bool.false_eq_true, ite_false]
   · intro name membership
     have listed := List.mem_eraseDups.mp membership
     have inLeft := bound name listed
-    simp only [inLeft, Bool.true_or, if_true]
+    simp only [inLeft, Bool.true_or, ite_true]
 
 /-- The declaration-gate row of a premise-free equation between binder-free
 sides, as a test the kernel evaluates. -/

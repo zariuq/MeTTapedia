@@ -140,18 +140,18 @@ theorem source_raw_applicability (space : Space) (operator returned : Atom)
       Atom.undefinedType space bindings (fuel + 1) =
         .inr (List.replicate (pathCount space arguments) bindings) := by
   simp only [checkIfFunctionTypeIsApplicable, arrow_arguments, arrow_return,
-    List.length_replicate, bne_self_eq_false, Bool.false_eq_true, if_false]
+    List.length_replicate, bne_self_eq_false, Bool.false_eq_true, ite_false]
   have loop := raw_argument_loop space arguments (.expression (operator :: arguments))
     bindings fuel 1 1 []
   rw [show [bindings] = List.replicate 1 bindings from rfl, loop]
   simp only [Nat.one_mul]
   have nonempty : (List.replicate (pathCount space arguments) bindings).isEmpty = false := by
     simp [pathCount_positive space arguments |>.ne']
-  simp only [nonempty, Bool.false_eq_true, if_false]
-  simp only [matchTypes, beq_self_eq_true, Bool.true_or, if_true,
-    List.isEmpty_cons, Bool.false_eq_true, if_false]
+  simp only [nonempty, Bool.false_eq_true, ite_false]
+  simp only [matchTypes, beq_self_eq_true, Bool.true_or, ite_true,
+    List.isEmpty_cons, Bool.false_eq_true, ite_false]
   rw [pair_append_fold]
-  simp only [List.nil_append, nonempty, Bool.false_eq_true, if_false]
+  simp only [List.nil_append, nonempty, Bool.false_eq_true, ite_false]
 
 theorem independent_raw_arguments (space : Space) (arguments : List Atom)
     (bindings : Bindings) :
@@ -648,7 +648,7 @@ theorem closed_matchTypes_exact (expected actual : Atom) (bindings : Bindings) (
     have gate : (expected == Atom.undefinedType || expected == Atom.atomType ||
         actual == Atom.undefinedType || actual == Atom.atomType) = true := by
       simpa only [Bool.or_eq_true, beq_iff_eq, or_assoc] using wildcard
-    rw [if_pos gate, if_pos fits]
+    rw [ite_eq_left gate, ite_eq_left fits]
   · have notWildcard : expected ≠ Atom.undefinedType ∧ expected ≠ Atom.atomType ∧
         actual ≠ Atom.undefinedType ∧ actual ≠ Atom.atomType := by simpa using wildcard
     simp only [beq_iff_eq, Bool.or_eq_true, notWildcard.1, notWildcard.2.1,
@@ -686,7 +686,7 @@ theorem closed_matchTypes_failure (expected actual : Atom) (bindings : Bindings)
     rw [total] at retained
     have exactMatch := (closed_match_exact larger).1 expected actual expectedClosed actualClosed
       (Nat.le_max_right _ _)
-    rw [exactMatch, if_neg different] at retained
+    rw [exactMatch, ite_eq_right different] at retained
     exact List.not_mem_nil retained
   simp [matchTypes, notWildcard.1, notWildcard.2.1, notWildcard.2.2.1,
     notWildcard.2.2.2, noMatch]
@@ -704,7 +704,7 @@ theorem cast_first_fit_source (_space : Space) (value expected : Atom) (bindings
   | nil =>
       simp only [List.nil_append, typeCast.typeCastLoop,
         closed_matchTypes_exact expected actual bindings fuel expectedClosed actualClosed enough,
-        if_pos actualFits, List.isEmpty_cons, Bool.false_eq_true, ite_false,
+        ite_eq_left actualFits, List.isEmpty_cons, Bool.false_eq_true, ite_false,
         List.map_cons, List.map_nil]
   | cons type earlier ih =>
       rw [List.cons_append, typeCast.typeCastLoop,
@@ -754,7 +754,7 @@ theorem cast_all_rejected_source (value expected : Atom) (bindings : Bindings)
       rw [typeCast.typeCastLoop,
         closed_matchTypes_failure expected actual bindings fuel expectedClosed
           (closed actual (List.mem_cons_self)) (rejected actual (List.mem_cons_self))]
-      simp only [List.isEmpty_nil, if_true]
+      simp only [List.isEmpty_nil, ite_true]
       rw [ih (failures ++ [actual])
         (fun next member => closed next (List.mem_cons_of_mem _ member))
         (fun next member => rejected next (List.mem_cons_of_mem _ member))]
@@ -1315,19 +1315,19 @@ theorem checked_applicability_exact (space : Space) (operator expected returned 
   simp only [List.replicate_one, List.nil_append, Nat.one_mul] at argumentsChecked
   simp only [checkIfFunctionTypeIsApplicable, arrow_arguments, arrow_return]
   rw [show (arguments.length != domains.length) = false from by simp [sameLength]]
-  simp only [Bool.false_eq_true, if_false]
+  simp only [Bool.false_eq_true, ite_false]
   rw [argumentsChecked]
   by_cases empty : admittedPathCount space arguments domains = 0
   · simp [empty]
   · have nonempty : (List.replicate (admittedPathCount space arguments domains) bindings).isEmpty = false := by
       simp [empty]
-    simp only [nonempty, Bool.false_eq_true, if_false, empty]
+    simp only [nonempty, Bool.false_eq_true, ite_false, empty]
     simp only [closed_matchTypes_exact expected returned _ fuel expectedClosed returnedClosed enough]
     by_cases fits : ClosedTypeFits expected returned
-    · simp only [fits, if_true, List.isEmpty_cons, Bool.false_eq_true, if_false]
+    · simp only [fits, ite_true, List.isEmpty_cons, Bool.false_eq_true, ite_false]
       rw [pair_append_fold]
       simp [nonempty]
-    · simp only [fits, if_false, List.isEmpty_nil, if_true]
+    · simp only [fits, ite_false, List.isEmpty_nil, ite_true]
       rw [failed_return_fold]
       simp
 
@@ -1344,7 +1344,7 @@ theorem checked_applicability_success (space : Space) (operator expected returne
       (.expression (.symbol "->" :: (domains ++ [returned]))) expected space bindings (fuel + 1) =
         .inr (List.replicate (admittedPathCount space arguments domains) bindings) := by
   rw [checked_applicability_exact space operator expected returned arguments domains bindings fuel
-    checked expectedClosed returnedClosed enough, if_neg (by omega), if_pos fits]
+    checked expectedClosed returnedClosed enough, ite_eq_right (by omega), ite_eq_left fits]
 
 /-- The independent application rule and the retained callback share a
 constructed successful argument path, without assuming worker realization. -/
@@ -1377,7 +1377,7 @@ theorem checked_applicability_argument_failure (space : Space) (operator expecte
     List.replicate_zero] at argumentsChecked
   simp only [checkIfFunctionTypeIsApplicable, arrow_arguments, arrow_return]
   rw [show (arguments.length != domains.length) = false from by simp [sameLength]]
-  simp only [Bool.false_eq_true, if_false]
+  simp only [Bool.false_eq_true, ite_false]
   rw [argumentsChecked]
   rfl
 
@@ -1402,11 +1402,11 @@ theorem checked_applicability_return_failure (space : Space) (operator expected 
     simp [Nat.ne_of_gt positive]
   simp only [checkIfFunctionTypeIsApplicable, arrow_arguments, arrow_return]
   rw [show (arguments.length != domains.length) = false from by simp [sameLength]]
-  simp only [Bool.false_eq_true, if_false]
+  simp only [Bool.false_eq_true, ite_false]
   rw [argumentsChecked]
-  simp only [nonempty, Bool.false_eq_true, if_false,
+  simp only [nonempty, Bool.false_eq_true, ite_false,
     closed_matchTypes_failure expected returned _ fuel expectedClosed returnedClosed incompatible,
-    List.isEmpty_nil, if_true]
+    List.isEmpty_nil, ite_true]
   rw [failed_return_fold]
   simp
 
@@ -1612,7 +1612,7 @@ theorem checked_applicability_covered (space : Space) (operator expected returne
       (.expression (.symbol "->" :: (domains ++ [returned]))) expected space bindings (fuel + 1) = true := by
   simp only [functionTypeCovered, TypeCheckDepth.functionQuery, arrow_arguments, arrow_return]
   rw [show (arguments.length != domains.length) = false from by simp [List.Forall₂.length_eq checked]]
-  simp only [Bool.false_eq_true, if_false]
+  simp only [Bool.false_eq_true, ite_false]
   apply query_covered_bind
   · exact checked_arguments_covered space arguments domains _ fuel checked [bindings] [] 1
   · intro reached
@@ -1663,7 +1663,7 @@ theorem fresh_symbol_type_match (name actual : String) (bindings : Bindings)
         Atom.symbol actual == Atom.undefinedType || Atom.symbol actual == Atom.atomType)) = false := by
     simp [Atom.undefinedType, Atom.atomType, notUndefined, notAtom]
   rw [matchTypes, notWildcard]
-  simp only [Bool.false_eq_true, if_false]
+  simp only [Bool.false_eq_true, ite_false]
   rw [fresh_symbol_match]
   simp only [List.flatMap_cons, List.flatMap_nil, List.append_nil]
   rw [mergeBindings_single_assign]

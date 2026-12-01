@@ -189,7 +189,7 @@ theorem substitute_nuList {names : List Name} {old new : Name} (notOld : old ∉
   | cons name names holds =>
     simp only [List.mem_cons, not_or] at notOld notNew
     simp only [nuList]
-    rw [Process.substitute, if_neg (Ne.symm notOld.1), if_neg (fun both => notNew.1 both.1.symm),
+    rw [Process.substitute, ite_eq_right (Ne.symm notOld.1), ite_eq_right (fun both => notNew.1 both.1.symm),
       holds notOld.2 notNew.2]
 
 

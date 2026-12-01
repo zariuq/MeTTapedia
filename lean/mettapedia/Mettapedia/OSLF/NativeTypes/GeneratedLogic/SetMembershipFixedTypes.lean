@@ -94,21 +94,21 @@ theorem closedAt_possibly {label : StepLabel} (labelled : memberLabel label) (in
     (w : Term Symbol Γ setTy) :
     closedAt (.possibly label inner) w =
       existentialInline (σ := setTy) (conjunctionFormula (member (.var .vz) (weaken w)) (closedAt inner (.var .vz))) := by
-  simp only [closedAt, nativeFormula, if_pos labelled, native_env_irrelevant]
+  simp only [closedAt, nativeFormula, ite_eq_left labelled, native_env_irrelevant]
 
 theorem closedAt_possibly_unlabelled {label : StepLabel} (unlabelled : ¬ memberLabel label) (inner : Formula 0)
     (w : Term Symbol Γ setTy) : closedAt (.possibly label inner) w = falsity := by
-  simp only [closedAt, nativeFormula, if_neg unlabelled]
+  simp only [closedAt, nativeFormula, ite_eq_right unlabelled]
 
 theorem closedAt_necessarily {label : StepLabel} (labelled : memberLabel label) (inner : Formula 0)
     (w : Term Symbol Γ setTy) :
     closedAt (.necessarily label inner) w =
       .all (σ := setTy) (.imp (member (.var .vz) (weaken w)) (closedAt inner (.var .vz))) := by
-  simp only [closedAt, nativeFormula, if_pos labelled, native_env_irrelevant]
+  simp only [closedAt, nativeFormula, ite_eq_left labelled, native_env_irrelevant]
 
 theorem closedAt_necessarily_unlabelled {label : StepLabel} (unlabelled : ¬ memberLabel label) (inner : Formula 0)
     (w : Term Symbol Γ setTy) : closedAt (.necessarily label inner) w = truth := by
-  simp only [closedAt, nativeFormula, if_neg unlabelled]
+  simp only [closedAt, nativeFormula, ite_eq_right unlabelled]
 
 theorem subst_closedAt (θ : Subst Symbol Γ Γ') {formula : Formula 0} (regional : formula.regional = true)
     (w : Term Symbol Γ setTy) : subst θ (closedAt formula w) = closedAt formula (subst θ w) := by

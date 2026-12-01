@@ -263,7 +263,7 @@ def resolveIn (key : α → K) (resolve : α → α → α) (rows : Multiset α)
 theorem resolveIn_of_fresh {key : α → K} (resolve : α → α → α) {rows : Multiset α} {x : α}
     (fresh : ∀ y ∈ rows, key y ≠ key x) : resolveIn key resolve rows x = x ::ₘ rows := by
   unfold resolveIn
-  rw [if_pos (Multiset.filter_eq_nil.mpr fresh)]
+  rw [ite_eq_left (Multiset.filter_eq_nil.mpr fresh)]
 
 theorem filter_key_of_held {key : α → K} {rows : Multiset α} (nodup : (rows.map key).Nodup)
     {x y : α} (member : y ∈ rows) (keyed : key y = key x) :
@@ -286,7 +286,7 @@ theorem resolveIn_of_held {key : α → K} (resolve : α → α → α) {rows : 
     resolveIn key resolve rows x = resolve y x ::ₘ rows.erase y := by
   obtain ⟨held, rest⟩ := filter_key_of_held nodup member keyed
   unfold resolveIn
-  rw [held, if_neg (Multiset.singleton_ne_zero y), rest, Multiset.map_singleton,
+  rw [held, ite_eq_right (Multiset.singleton_ne_zero y), rest, Multiset.map_singleton,
     Multiset.singleton_add]
 
 theorem resolveIn_nodup {key : α → K} (ρ : Resolution key) {rows : Multiset α}

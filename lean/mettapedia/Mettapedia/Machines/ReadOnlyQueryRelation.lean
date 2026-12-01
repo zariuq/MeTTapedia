@@ -141,7 +141,7 @@ theorem guarded_related :
   unfold twice guardedTwice
   refine .read rfl ?_
   intro first bounded
-  simp only [if_pos bounded]
+  simp only [ite_eq_left bounded]
   exact .read rfl (fun second secondBounded => .pure ⟨bounded, secondBounded⟩)
 
 theorem services_agree_on_valid_keys (state : Nat) (key : Bool) (validKey : key = true) :

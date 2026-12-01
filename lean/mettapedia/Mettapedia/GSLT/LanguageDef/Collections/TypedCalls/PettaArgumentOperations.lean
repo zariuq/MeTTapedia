@@ -64,14 +64,14 @@ theorem next_argument_keeps {User : Type} (operations : Services User) (source :
   | cons parameter rest =>
       rcases parameter with ⟨formal, argument⟩
       by_cases raw : demand formal = .raw
-      · simp only [nextArgument, remaining, if_pos raw]
+      · simp only [nextArgument, remaining, ite_eq_left raw]
         apply silent_keeps
         apply install_keeps source current parents control context origins pending _ good scopes frontier
         intro held item member
         cases List.mem_singleton.mp member
         apply held.update calls
         simpa only [← phase] using raw_advance aligned phase formal argument rest remaining
-      · simp only [nextArgument, remaining, if_neg raw]
+      · simp only [nextArgument, remaining, ite_eq_right raw]
         apply silent_keeps
         apply install_keeps source current parents control context origins pending _ good scopes frontier
         intro held item member

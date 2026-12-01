@@ -735,7 +735,7 @@ theorem runSource_no_resolution_failure
               simp only [hfold] at h
               cases hcomplete : sourceStateComplete state with
               | false =>
-                  rw [if_neg (by simp [hcomplete])] at h
+                  rw [ite_eq_right (by simp [hcomplete])] at h
                   cases hscan : scopeSites statements [] with
                   | nil => simp only [hscan] at h; exact nomatch h
                   | cons site rest =>
@@ -932,7 +932,7 @@ theorem runSource_ok_complete {files : FileMap} {policy : IncludePolicy}
                   simp only [hfold] at h
                   cases hcomplete : sourceStateComplete final with
                   | false =>
-                      rw [if_neg (by simp [hcomplete])] at h
+                      rw [ite_eq_right (by simp [hcomplete])] at h
                       cases hscan : scopeSites statements [] with
                       | nil => simp only [hscan] at h; exact nomatch h
                       | cons site rest =>
@@ -1196,7 +1196,7 @@ theorem runSource_no_incompleteSource
                       simp only [hcomplete, ↓reduceIte] at h
                       exact nomatch h
                   | false =>
-                      rw [if_neg (by simp [hcomplete])] at h
+                      rw [ite_eq_right (by simp [hcomplete])] at h
                       cases hscan : scopeSites statements [] with
                       | cons site rest =>
                           simp only [hscan] at h
@@ -1300,7 +1300,7 @@ theorem segmentStep_spans {mode : SegMode} {tok : LocatedToken}
   | floatBody site label acc =>
       simp only [segmentStep] at h
       by_cases hterm : tok.bytes = statementEndBytes
-      · rw [if_pos hterm] at h
+      · rw [ite_eq_left hterm] at h
         cases hrev : acc.reverse with
         | nil =>
             rw [hrev] at h
@@ -1320,7 +1320,7 @@ theorem segmentStep_spans {mode : SegMode} {tok : LocatedToken}
                 | cons w rest3 =>
                     rw [hrev] at h
                     exact nomatch h
-      · rw [if_neg hterm] at h
+      · rw [ite_eq_right hterm] at h
         repeat' split at h
         all_goals cases h
         all_goals
@@ -1329,7 +1329,7 @@ theorem segmentStep_spans {mode : SegMode} {tok : LocatedToken}
   | essentialBody site label acc =>
       simp only [segmentStep] at h
       by_cases hterm : tok.bytes = statementEndBytes
-      · rw [if_pos hterm] at h
+      · rw [ite_eq_left hterm] at h
         cases hsp : splitFormula site acc with
         | rejected r =>
             simp only [hsp] at h
@@ -1340,7 +1340,7 @@ theorem segmentStep_spans {mode : SegMode} {tok : LocatedToken}
             cases h
             simp [SegMode.pendingSpans, RawStatement.tokenSpans,
               splitFormula_ok hsp]
-      · rw [if_neg hterm] at h
+      · rw [ite_eq_right hterm] at h
         repeat' split at h
         all_goals cases h
         all_goals
@@ -1349,7 +1349,7 @@ theorem segmentStep_spans {mode : SegMode} {tok : LocatedToken}
   | axiomBody site label acc =>
       simp only [segmentStep] at h
       by_cases hterm : tok.bytes = statementEndBytes
-      · rw [if_pos hterm] at h
+      · rw [ite_eq_left hterm] at h
         cases hsp : splitFormula site acc with
         | rejected r =>
             simp only [hsp] at h
@@ -1360,7 +1360,7 @@ theorem segmentStep_spans {mode : SegMode} {tok : LocatedToken}
             cases h
             simp [SegMode.pendingSpans, RawStatement.tokenSpans,
               splitFormula_ok hsp]
-      · rw [if_neg hterm] at h
+      · rw [ite_eq_right hterm] at h
         repeat' split at h
         all_goals cases h
         all_goals
@@ -1383,7 +1383,7 @@ theorem segmentStep_spans {mode : SegMode} {tok : LocatedToken}
   | proofNormal site label formula separator acc =>
       simp only [segmentStep] at h
       by_cases hterm : tok.bytes = statementEndBytes
-      · rw [if_pos hterm] at h
+      · rw [ite_eq_left hterm] at h
         cases hsp : splitFormula site formula with
         | rejected r =>
             simp only [hsp] at h
@@ -1394,7 +1394,7 @@ theorem segmentStep_spans {mode : SegMode} {tok : LocatedToken}
             cases h
             simp [SegMode.pendingSpans, RawStatement.tokenSpans,
               ProofPayload.tokenSpans, splitFormula_ok hsp]
-      · rw [if_neg hterm] at h
+      · rw [ite_eq_right hterm] at h
         repeat' split at h
         all_goals cases h
         all_goals
@@ -1411,11 +1411,11 @@ theorem segmentStep_spans {mode : SegMode} {tok : LocatedToken}
       header acc =>
       simp only [segmentStep] at h
       by_cases hterm : tok.bytes = statementEndBytes
-      · rw [if_pos hterm] at h
+      · rw [ite_eq_left hterm] at h
         by_cases hacc : acc.isEmpty
-        · rw [if_pos hacc] at h
+        · rw [ite_eq_left hacc] at h
           exact nomatch h
-        · rw [if_neg hacc] at h
+        · rw [ite_eq_right hacc] at h
           cases hsp : splitFormula site formula with
           | rejected r =>
               simp only [hsp] at h
@@ -1426,7 +1426,7 @@ theorem segmentStep_spans {mode : SegMode} {tok : LocatedToken}
               cases h
               simp [SegMode.pendingSpans, RawStatement.tokenSpans,
                 ProofPayload.tokenSpans, splitFormula_ok hsp]
-      · rw [if_neg hterm] at h
+      · rw [ite_eq_right hterm] at h
         repeat' split at h
         all_goals cases h
         all_goals
@@ -1701,7 +1701,7 @@ theorem runSource_obligation_provenance {files : FileMap}
                   simp only [hfold] at h
                   cases hcomplete : sourceStateComplete final with
                   | false =>
-                      rw [if_neg (by simp [hcomplete])] at h
+                      rw [ite_eq_right (by simp [hcomplete])] at h
                       cases hscan : scopeSites statements [] with
                       | nil => simp only [hscan] at h; exact nomatch h
                       | cons site rest =>

@@ -768,7 +768,7 @@ private theorem findOpenDAGEntry?_none_of_bound :
       intro bound id entriesBound le
       have entryBound := entriesBound entry (List.mem_cons_self ..)
       have entryNe : entry.id ≠ id := by omega
-      simp only [findOpenDAGEntry?, if_neg entryNe]
+      simp only [findOpenDAGEntry?, ite_eq_right entryNe]
       exact inductionHypothesis
         (fun e member => entriesBound e (List.mem_cons_of_mem _ member)) le
 
@@ -878,7 +878,7 @@ private theorem linearize_checks {definition : ValidatedCalculusLanguageDef}
           omega
       · intro id idLt
         have idNe : afterChildren ≠ id := by omega
-        simp only [findOpenDAGEntry?, if_neg idNe]
+        simp only [findOpenDAGEntry?, ite_eq_right idNe]
         exact findPreserve₁ id idLt
       · simp only [Derivation.linearize, childLin]
         refine ⟨.node ruleInstance proofs, ?_⟩

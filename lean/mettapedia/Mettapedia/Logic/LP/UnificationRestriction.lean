@@ -36,7 +36,7 @@ theorem sanitize_fixes (safe : σ.constants → Prop) [DecidablePred safe]
   | var name => rfl
   | const constant =>
       change safe constant at respected
-      simp only [sanitize, if_pos respected]
+      simp only [sanitize, ite_eq_left respected]
   | app function children ih =>
       simp only [sanitize]
       congr 1

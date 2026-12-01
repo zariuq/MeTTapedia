@@ -96,7 +96,7 @@ theorem produce_complete (policy : Comparisons.Policy) (statementIndex : Nat) (c
   let emitted : Instance := ⟨wanted.key, wanted.conclusion, row.rowPositions⟩
   refine ⟨emitted, ?_, rfl, rfl⟩
   unfold produce
-  rw [if_pos ((Clause.checkRangeRestriction_iff clause).mpr restricted)]
+  rw [ite_eq_left ((Clause.checkRangeRestriction_iff clause).mpr restricted)]
   refine List.mem_filterMap.mpr ⟨row, joined, ?_⟩
   simp [fromRow?, guards, headFound, keyFound, emitted]
 

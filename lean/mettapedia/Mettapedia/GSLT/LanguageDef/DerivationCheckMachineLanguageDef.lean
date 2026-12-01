@@ -562,8 +562,8 @@ private theorem rewrites_validate :
 
 theorem language_validate : language.validate = [] := by
   apply LanguageDef.validate_eq_nil_of_concreteSyntaxAndRewrites
-  all_goals try decide
-  exact rewrites_validate
+    (hrewriteValid := rewrites_validate)
+  all_goals decide
 
 def validated : ValidatedLanguageDef where
   language := language

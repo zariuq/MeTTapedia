@@ -280,15 +280,15 @@ theorem freeIn_permute_past {count : Nat} {order : List Nat} (isOrder : IsOrder 
   · rintro ⟨original, originalFree, maps⟩
     by_cases below : original < count
     · exfalso
-      rw [Prenex.permute, if_pos below] at maps
+      rw [Prenex.permute, ite_eq_left below] at maps
       have placed : order.getD original original < count := by
         rw [List.getD_eq_getElem _ _ (by rw [isOrder.length]; exact below)]
         exact List.mem_range.mp (isOrder.subset (List.getElem_mem _))
       omega
-    · rw [Prenex.permute, if_neg below] at maps
+    · rw [Prenex.permute, ite_eq_right below] at maps
       rwa [← maps]
   · intro used
-    exact ⟨index + count, used, by rw [Prenex.permute, if_neg (by omega)]⟩
+    exact ⟨index + count, used, by rw [Prenex.permute, ite_eq_right (by omega)]⟩
 
 /-- **A reading of a block keeps the names it uses past its restrictions**, when reading its components again
 keeps their free names. -/

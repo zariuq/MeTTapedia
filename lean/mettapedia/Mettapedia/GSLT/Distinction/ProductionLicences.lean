@@ -192,7 +192,7 @@ theorem answers_eagerUses (n : ℕ) (bound : Trace (Factor Id A V) E F) :
 /-- **One production factor per shared occurrence.** -/
 theorem answers_lazyUses {n : ℕ} (positive : n ≠ 0) (bound : Trace (Factor Id A V) E F) :
     answers (lazyUses n bound) = (answers bound).map (sharedUse n) := by
-  rw [lazyUses, if_neg positive, answers_eagerUses]
+  rw [lazyUses, ite_eq_right positive, answers_eagerUses]
 
 /-- The per-use factors of a shared production: the drawing use charges its
 coefficient, every later use is a cached delivery. -/
@@ -251,7 +251,7 @@ theorem lazyUses_recoefficient (g : V → W) (n : ℕ) (bound : Trace (Factor Id
       (lazyUses n bound).map (Event.mapAnswer (recoefficientUse g)) := by
   by_cases zero : n = 0
   · simp [lazyUses, zero, Event.mapAnswer, recoefficientUse]
-  · simp only [lazyUses, if_neg zero]
+  · simp only [lazyUses, ite_eq_right zero]
     exact eagerUses_recoefficient g n bound
 
 theorem resampledFrom_recoefficient (g : V → W) (n : ℕ) (path : List Id)
@@ -288,7 +288,7 @@ theorem forget_lazyUses (n : ℕ) (bound : Trace (Factor Id A V) E F) :
     forget (lazyUses n bound) = lazyTrace n (values bound) := by
   by_cases zero : n = 0
   · simp [forget, lazyUses, lazyTrace, zero, Event.mapAnswer]
-  · simp only [lazyUses, lazyTrace, if_neg zero]
+  · simp only [lazyUses, lazyTrace, ite_eq_right zero]
     exact forget_eagerUses n bound
 
 theorem forget_resampledFrom (n : ℕ) (path : List Id) (bound : Trace (Factor Id A V) E F) :
@@ -395,12 +395,12 @@ theorem lazyUses_eq_resampledUses_of_none {n : ℕ} (bound : Trace (Factor Id A 
   cases n with
   | zero => rfl
   | succ n =>
-      simp only [lazyUses, Nat.succ_ne_zero, if_false, eagerUses, resampledUses, resampledFrom]
+      simp only [lazyUses, Nat.succ_ne_zero, ite_false, eagerUses, resampledUses, resampledFrom]
       rw [bindTrace_of_answers_nil none _ (sharedUse (n + 1))]
 
 theorem lazyUses_one (bound : Trace (Factor Id A V) E F) :
     lazyUses 1 bound = resampledUses 1 bound := by
-  simp only [lazyUses, one_ne_zero, if_false, eagerUses, resampledUses, resampledFrom]
+  simp only [lazyUses, one_ne_zero, ite_false, eagerUses, resampledUses, resampledFrom]
   rw [← bindTrace_map]
   rfl
 
@@ -423,7 +423,7 @@ theorem lazyUses_eq_resampledUses_iff (n : ℕ) (bound : Trace (Factor Id A V) E
       exact someAnswer (List.map_eq_nil_iff.mp none)
     · obtain ⟨production, rfl, _⟩ := single_of_discardable single
       have positive : n ≠ 0 := by omega
-      rw [lazyUses, if_neg positive, resampledUses, resampledFrom_single] at same
+      rw [lazyUses, ite_eq_right positive, resampledUses, resampledFrom_single] at same
       simp only [eagerUses, List.map_cons, List.map_nil, Event.mapAnswer, sharedUse, List.cons.injEq,
         Event.answer.injEq, Prod.mk.injEq, and_true] at same
       have lengths := congrArg List.length same.2
@@ -461,7 +461,7 @@ theorem coefficients_lazy_eq_resampled_iff [Monoid V] (n : ℕ) (bound : Trace (
     · obtain ⟨production, rfl, _⟩ := single_of_discardable single
       refine Or.inr (Or.inr ⟨production, rfl, ?_⟩)
       have positive : n ≠ 0 := by omega
-      rw [lazyUses, if_neg positive, resampledUses, resampledFrom_single] at same
+      rw [lazyUses, ite_eq_right positive, resampledUses, resampledFrom_single] at same
       simp only [coefficients, eagerUses, List.map_cons, List.map_nil, Event.mapAnswer, sharedUse,
         List.cons.injEq, Event.answer.injEq, Prod.mk.injEq, and_true, true_and] at same
       rw [denote_singleLedger] at same
@@ -472,7 +472,7 @@ theorem coefficients_lazy_eq_resampled_iff [Monoid V] (n : ℕ) (bound : Trace (
     · by_cases zero : n = 0
       · subst zero
         rfl
-      · rw [lazyUses, if_neg zero, resampledUses, resampledFrom_single]
+      · rw [lazyUses, ite_eq_right zero, resampledUses, resampledFrom_single]
         simp only [coefficients, eagerUses, List.map_cons, List.map_nil, Event.mapAnswer, sharedUse]
         rw [denote_singleLedger, power]
         simp [denote, drawnAt]
@@ -488,7 +488,7 @@ theorem eagerUses_eq_lazyUses_iff (n : ℕ) (bound : Trace (Factor Id A V) E F) 
     by_contra zero
     have zero : n = 0 := by omega
     subst zero
-    simp only [lazyUses, if_true, eagerUses] at same
+    simp only [lazyUses, ite_true, eagerUses] at same
     match bound, same with
     | [.answer production], same =>
         simp [Event.mapAnswer, sharedUse] at same
@@ -497,7 +497,7 @@ theorem eagerUses_eq_lazyUses_iff (n : ℕ) (bound : Trace (Factor Id A V) E F) 
     | [], same => simp at same
     | _ :: _ :: _, same => simp at same
   · intro positive
-    rw [lazyUses, if_neg (by omega)]
+    rw [lazyUses, ite_eq_right (by omega)]
 
 /-- **With zero uses, eager and lazy agree on coefficients exactly for a
 single answer of coefficient one**: discarding is licensed for a unit
@@ -505,7 +505,7 @@ production, and an unused zero production annihilates the eager account. -/
 theorem coefficients_eager_eq_lazy_zero_iff [Monoid V] (bound : Trace (Factor Id A V) E F) :
     coefficients (eagerUses 0 bound) = coefficients (lazyUses 0 bound) ↔
       ∃ production : Factor Id A V, bound = [.answer production] ∧ production.coefficient = 1 := by
-  simp only [lazyUses, if_true, coefficients, eagerUses, map_mapAnswer_map]
+  simp only [lazyUses, ite_true, coefficients, eagerUses, map_mapAnswer_map]
   constructor
   · intro same
     match bound, same with

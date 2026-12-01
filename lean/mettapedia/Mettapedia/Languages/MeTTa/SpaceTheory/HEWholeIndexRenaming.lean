@@ -117,10 +117,10 @@ theorem tryStored_related {p : Equiv.Perm String} {live : List String} {first se
   dsimp only [resume, frameCoordinates] at protectedRaw ⊢
   rw [rightEnd]
   by_cases empty : (discardLoops raw).isEmpty = true
-  · simp only [if_pos empty]
+  · simp only [ite_eq_left empty]
     exact RelatedRun.publish candidateCoordinates readFirst readSecond (word := [])
       (fun _ member => by cases member) states
-  · simp only [if_neg empty]
+  · simp only [ite_eq_right empty]
     refine (tails next names (openedMore.trans more) a b states).thenChecked ?_
     intro final reached further suffix c d _ statesAfter
     dsimp only [candidateCoordinates]
@@ -185,7 +185,6 @@ private theorem afterEqual_support (target : Value) (tail : List Value) :
       rw [termSupport, Value.erase, atomVariables, atomListVariables_eq_flatMap, List.flatMap_map]
       rfl
     rw [afterEqual, List.flatMap_cons, List.flatMap_append, same]
-    exact fun _ member => member
   | symbol | var | grounded =>
     exact fun _ member => List.mem_append_right _ member
 
@@ -230,19 +229,19 @@ theorem prepare_related (alphabet : Alphabet) (trie : Trie) (pending : List Valu
     dsimp only
     rw [classify_renamed]
     by_cases stopped : terminal trie = true
-    · simp only [if_pos stopped]
+    · simp only [ite_eq_left stopped]
       exact RelatedRun.publish candidateCoordinates readFirst readSecond (word := [])
         (fun _ member => by cases member) opened
-    · simp only [if_neg stopped]
+    · simp only [ite_eq_right stopped]
       by_cases flexible : classify alphabet target = .unifying
-      · simp only [if_pos flexible]
+      · simp only [ite_eq_left flexible]
         refine scanStored_related (unpack trie) reads opened target targetNames
           (fun child => prepare alphabet child.1 tail) (fun child => prepare alphabet child.1 (tail.map (Value.rename p))) ?_
         intro child next names growth a b related
         rw [← pending_rename_agrees tail tailNames growth.agrees]
         exact prepare_related alphabet child.1 tail (reads.extend growth) related
           (fun _ member => growth.keeps (tailNames member))
-      · simp only [if_neg flexible, equalBranches_renamed alphabet trie p target flexible, afterEqual_renamed]
+      · simp only [ite_eq_right flexible, equalBranches_renamed alphabet trie p target flexible, afterEqual_renamed]
         cases equalBranches alphabet trie target with
         | none => exact RelatedRun.missing candidateCoordinates p live readFirst readSecond
         | some choices =>

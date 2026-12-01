@@ -45,7 +45,7 @@ theorem fits_eq_decide (available read consumed added : BitVec w) :
   unfold fits
   by_cases readTooLarge : read > available
   · have short : available.toNat < read.toNat := BitVec.lt_def.mp readTooLarge
-    rw [if_pos readTooLarge]
+    rw [ite_eq_left readTooLarge]
     symm
     apply decide_eq_false
     omega
@@ -56,12 +56,12 @@ theorem fits_eq_decide (available read consumed added : BitVec w) :
       omega
     have subtractRead : (available - read).toNat = available.toNat - read.toNat :=
       BitVec.toNat_sub_of_le readFits
-    rw [if_neg readTooLarge]
+    rw [ite_eq_right readTooLarge]
     by_cases consumedTooLarge : consumed > available - read
     · have short : available.toNat - read.toNat < consumed.toNat := by
         rw [← subtractRead]
         exact BitVec.lt_def.mp consumedTooLarge
-      rw [if_pos consumedTooLarge]
+      rw [ite_eq_left consumedTooLarge]
       symm
       apply decide_eq_false
       omega
@@ -73,7 +73,7 @@ theorem fits_eq_decide (available read consumed added : BitVec w) :
       have subtractConsumed : (available - read - consumed).toNat =
           available.toNat - read.toNat - consumed.toNat := by
         rw [BitVec.toNat_sub_of_le consumedFits, subtractRead]
-      rw [if_neg consumedTooLarge]
+      rw [ite_eq_right consumedTooLarge]
       have readNatFits := BitVec.le_def.mp readFits
       have consumedNatFits := BitVec.le_def.mp consumedFits
       rw [subtractRead] at consumedNatFits
@@ -95,10 +95,10 @@ theorem readMax_toNat (previous claim : BitVec w) :
     (readMax previous claim).toNat = max previous.toNat claim.toNat := by
   unfold readMax
   by_cases increased : claim > previous
-  · rw [if_pos increased]
+  · rw [ite_eq_left increased]
     have larger := BitVec.lt_def.mp increased
     omega
-  · rw [if_neg increased]
+  · rw [ite_eq_right increased]
     have notLarger : ¬ previous.toNat < claim.toNat := by
       simpa only [GT.gt, BitVec.lt_def] using increased
     omega

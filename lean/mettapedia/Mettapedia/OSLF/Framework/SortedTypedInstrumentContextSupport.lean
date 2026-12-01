@@ -39,11 +39,11 @@ theorem insert_count (constructor : Constructor source Parallel)
       intro other _
       by_cases same : other = position
       · subst other
-        simp only [RawContext.insert, dite_true, if_true, ne_eq, not_true_eq_false, dite_false, Nat.add_zero]
-      · simp only [RawContext.insert, dif_neg same, if_neg same, dif_pos same, Nat.zero_add]
+        simp only [RawContext.insert, dite_true, ite_true, ne_eq, not_true_eq_false, dite_false, Nat.add_zero]
+      · simp only [RawContext.insert, dite_eq_right same, ite_eq_right same, dite_eq_left same, Nat.zero_add]
     _ = observerCount supplied + siblingCount constructor position siblings := by
       rw [Finset.sum_add_distrib]
-      simp only [Finset.sum_ite_eq', Finset.mem_univ, if_true, siblingCount]
+      simp only [Finset.sum_ite_eq', Finset.mem_univ, ite_true, siblingCount]
 
 theorem contextObserverCount_fill {first second : Srt source Parallel}
     (context : RawContext (signature source Parallel) NativeParallel first second)

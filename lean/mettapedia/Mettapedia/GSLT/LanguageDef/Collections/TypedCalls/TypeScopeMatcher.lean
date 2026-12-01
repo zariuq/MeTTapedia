@@ -217,7 +217,7 @@ theorem arrow_resourceFree (external : ExternalView) (normalize : Atom → Atom)
     intro child member
     rw [← paramsEq] at member
     exact childrenSafe child (List.mem_of_mem_dropLast member)
-  · simp only [getFunctionRetType, if_pos enough] at result
+  · simp only [getFunctionRetType, ite_eq_left enough] at result
     exact childrenSafe returned (List.mem_of_getLast? result)
 
 /-- The source row driver preserves written order and duplicate rows. Its

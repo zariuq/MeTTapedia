@@ -113,7 +113,7 @@ end
 theorem asRule_apply_of_ne {label : String} (other : label ≠ "prime-variable")
     (arguments : List Pattern) :
     asRule (.apply label arguments) = .apply label (arguments.map asRule) := by
-  rw [asRule, if_neg other, asRuleList_eq_map]
+  rw [asRule, ite_eq_right other, asRuleList_eq_map]
 
 /-- **Positive**: a variable atom is read as a pattern variable. -/
 theorem asRule_variableAtom (index : Nat) :
@@ -510,7 +510,7 @@ theorem atomOf_assignmentOf {bindings : Bindings} {index : Nat} {term : LF.Term}
   have known : ∃ other, applyBindings bindings (.fvar (metaName index)) = atomOf other :=
     ⟨term, bound⟩
   unfold assignmentOf
-  rw [dif_pos known]
+  rw [dite_eq_left known]
   exact atomOf_injective ((Classical.choose_spec known).symm.trans bound)
 
 /-- **What an instance of a side is the atom of**: if an instance of a side
@@ -651,8 +651,8 @@ theorem applyBindings_sideBindings (assignment : Nat → LF.Term) :
       intro index member
       rw [sideBindings, List.map_cons, applyBindings_fvar_cons]
       by_cases same : metaName head = metaName index
-      · rw [if_pos same, metaName_injective same]
-      · rw [if_neg same]
+      · rw [ite_eq_left same, metaName_injective same]
+      · rw [ite_eq_right same]
         exact ih ((List.mem_cons.mp member).resolve_left fun equal => same (by rw [equal]))
 
 /-! ## The theories of first-order rule instances -/

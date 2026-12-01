@@ -222,13 +222,13 @@ theorem operationalSubstitution_reifyOperationalSubstitution_apply
       | floating label typecode variableName =>
           simp only [reifyOperationalSubstitution, operationalSubstitution]
           by_cases hname : variableName = queriedVariable.v
-          · rw [if_pos hname,
+          · rw [ite_eq_left hname,
               operationalExpr_reifyOperationalExpr]
             have hvariable :
                 (Metamath.Spec.Variable.mk variableName) = queriedVariable :=
               Metamath.Spec.Variable.ext _ _ hname
             rw [hvariable]
-          · rw [if_neg hname]
+          · rw [ite_eq_right hname]
             exact ih
 
 /-- Function-level form of exact totalization.  No key-uniqueness premise is

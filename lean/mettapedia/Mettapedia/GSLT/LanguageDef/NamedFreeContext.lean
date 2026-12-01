@@ -355,7 +355,7 @@ theorem closeContext_typed {language : LanguageDef}
         (by simp [FreeTypeContext.ofList])
         (by
           intro actual actualType distinct present
-          simpa only [FreeTypeContext.ofList, if_neg (Ne.symm distinct)] using present)
+          simpa only [FreeTypeContext.ofList, ite_eq_right (Ne.symm distinct)] using present)
       simpa only [closeContext, contextSorts, List.map_cons, closeNames,
         List.length_append, List.length_singleton, List.append_assoc,
         List.singleton_append] using ih closed
@@ -387,7 +387,7 @@ theorem ofList_lookup_of_mem (entries : List (String × TypeExpr))
           apply absent
           rw [same]
           exact List.mem_map.mpr ⟨entry, later, rfl⟩
-        simpa only [FreeTypeContext.ofList, if_neg distinct] using ih tailUnique later
+        simpa only [FreeTypeContext.ofList, ite_eq_right distinct] using ih tailUnique later
 
 /-- Opening consumes the finite bound suffix using the actual free lookup
 at each recorded name. This states the primitive compatibility requirement
@@ -467,12 +467,12 @@ def openingAssignment (depth : Nat) (names : List String) : ContextSubstitution.
 
 theorem openingAssignment_before (depth : Nat) (names : List String) (index : Nat)
     (before : index < depth) : openingAssignment depth names index = .bvar index := by
-  simp only [openingAssignment, if_pos before]
+  simp only [openingAssignment, ite_eq_left before]
 
 theorem openingAssignment_named (depth : Nat) (names : List String) (position : Fin names.length) :
     openingAssignment depth names (depth + position.val) = .fvar (names.get position) := by
   have after : ¬ depth + position.val < depth := by omega
-  simp only [openingAssignment, if_neg after, Nat.add_sub_cancel_left,
+  simp only [openingAssignment, ite_eq_right after, Nat.add_sub_cancel_left,
     List.getElem?_eq_getElem position.isLt]
   rfl
 
@@ -520,7 +520,7 @@ theorem openNames_as_substitute (depth : Nat) (names : List String) (pattern : P
       by_cases before : index < depth
       · have beforePlus : index < depth + 1 := by omega
         simp only [openingAssignment_before (depth + 1) rest index beforePlus,
-          substitute, lift, if_pos before, openingAssignment_before depth (name :: rest) index before]
+          substitute, lift, ite_eq_left before, openingAssignment_before depth (name :: rest) index before]
       · by_cases same : index = depth
         · subst index
           simp [openingAssignment, substitute, lift, single, Substitution.liftBVars]
@@ -531,7 +531,7 @@ theorem openNames_as_substitute (depth : Nat) (names : List String) (pattern : P
           rw [indexEq, openingAssignment_named (depth + 1) rest position]
           have after : ¬ (depth + 1) + position.val < depth := by omega
           have difference : (depth + 1 + position.val) - depth = position.val + 1 := by omega
-          simp only [substitute, openingAssignment, if_neg after, difference,
+          simp only [substitute, openingAssignment, ite_eq_right after, difference,
             List.getElem?_cons_succ, List.getElem?_eq_getElem position.isLt]
           rfl
 
@@ -626,7 +626,7 @@ theorem entriesOn_compatible (free : FreeTypeContext) (used : List String) :
   apply List.all_eq_true.mpr
   intro entry member
   obtain ⟨present,lookup⟩ := (FreeTypeContext.entriesOn_mem_iff free used entry.1 entry.2).mp member
-  exact beq_iff_eq.mpr (by rw [FreeTypeContext.ofList_entriesOn,if_pos present,lookup])
+  exact beq_iff_eq.mpr (by rw [FreeTypeContext.ofList_entriesOn,ite_eq_left present,lookup])
 
 /-- Receipt data reuses the original sorted binding Term. Its finite header
 names exactly the additional bound suffix; the source stays independently
@@ -679,7 +679,7 @@ theorem SourceReceiptData.exists_of_typed {language : LanguageDef} {free : FreeT
     simp only [SourceReceiptData.accepts,header,readback,reopened,
       beq_self_eq_true,Bool.and_self]
   · intro name member
-    exact (FreeTypeContext.ofList_entriesOn free source.freeFvarNames name).trans (if_pos member)
+    exact (FreeTypeContext.ofList_entriesOn free source.freeFvarNames name).trans (ite_eq_left member)
 
 #print axioms compatibleHeader_sound
 #print axioms entriesOn_compatible

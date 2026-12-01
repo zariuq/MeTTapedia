@@ -4034,7 +4034,7 @@ theorem firstTrueCylinderGamble_eq_cylinderGamble
       | cast j =>
           have hfalse : ω j = false := h.2 j j.2
           simpa [firstTruePrefix, allFalsePrefix] using hfalse
-    rw [if_pos h, if_pos hEq]
+    rw [ite_eq_left h, ite_eq_left hEq]
   · have hNe : (fun i : Fin (n + 1) => ω i) ≠ firstTruePrefix n := by
       intro hEq
       have htrue : ω n = true := by
@@ -4051,7 +4051,7 @@ theorem firstTrueCylinderGamble_eq_cylinderGamble
           simp [allFalsePrefix]
         exact hcast.trans hprefix
       exact h ⟨htrue, hfalse⟩
-    rw [if_neg h, if_neg hNe]
+    rw [ite_eq_right h, ite_eq_right hNe]
 
 @[simp] theorem firstTrueCylinderGamble_apply
     (n : ℕ) (ω : ℕ → Bool) :
@@ -4076,7 +4076,7 @@ theorem firstTrueCylinderGamble_find
       ω (Nat.find hω) = true ∧ ∀ m < Nat.find hω, ω m = false :=
     ⟨htrue, hbefore⟩
   unfold firstTrueCylinderGamble
-  rw [if_pos hcond]
+  rw [ite_eq_left hcond]
 
 theorem firstTrueCylinderGamble_eq_zero_of_ne_find
     {ω : ℕ → Bool}
@@ -4165,7 +4165,7 @@ theorem firstTruePartialGamble_le_exploding
       by_cases hfirst : ω n = true ∧ ∀ m < n, ω m = false
       · exact (hω ⟨n, hfirst.1⟩).elim
       · show (w n)⁻¹ * firstTrueCylinderGamble n ω = 0
-        simp only [firstTrueCylinderGamble, if_neg hfirst, mul_zero]
+        simp only [firstTrueCylinderGamble, ite_eq_right hfirst, mul_zero]
     rw [hsum]
     simp [firstTrueExplodingGamble, hω]
 

@@ -295,7 +295,7 @@ theorem lookup_markVar (F : Facts) (x : String) (flags : Flags) (y : String) :
   by_cases same : y = x
   · subst y
     simp [markVar]
-  · rw [if_neg same]
+  · rw [ite_eq_right same]
     simp only [markVar, List.lookup]
     rw [beq_false_of_ne same]
 
@@ -631,7 +631,7 @@ theorem faithful_join_left {Γ : Decls} {out : Outcome} {a : ValueFlags} (b : Va
     (faithful : Faithful Γ out a) : Faithful Γ out (join a b) := by
   obtain ⟨notBottom, claims⟩ := faithful
   unfold join
-  rw [if_neg (by simp [notBottom])]
+  rw [ite_eq_right (by simp [notBottom])]
   split
   · exact ⟨notBottom, claims⟩
   · refine ⟨rfl, fun ground => ?_⟩
@@ -645,7 +645,7 @@ theorem faithful_join_right {Γ : Decls} {out : Outcome} (a : ValueFlags) {b : V
   unfold join
   split
   · exact ⟨notBottom, claims⟩
-  · rw [if_neg (by simp [notBottom])]
+  · rw [ite_eq_right (by simp [notBottom])]
     refine ⟨rfl, fun ground => ?_⟩
     have both := Bool.and_eq_true_iff.mp ground
     obtain ⟨isGround, clean⟩ := claims both.2
@@ -662,7 +662,7 @@ theorem uninterp_substA_on {Γ : Decls} {σ : Substitution} {a : Atom} (clean : 
   intro x
   by_cases occurs : x ∈ support a
   · simpa [θ, occurs] using values x occurs
-  · simp only [θ, occurs, if_false]
+  · simp only [θ, occurs, ite_false]
     trivial
 
 mutual
@@ -937,7 +937,7 @@ theorem admits_run (ok : OraclesOK Γ P E O) (agree : Agree Γ P O O') :
       obtain ⟨after, faithful⟩ := each values present
       refine ⟨after, ?_⟩
       unfold dataValue
-      rw [if_neg (by simp [ArgsFaithful.anyBottom_false faithful])]
+      rw [ite_eq_right (by simp [ArgsFaithful.anyBottom_false faithful])]
       refine ⟨rfl, fun ground => ?_⟩
       have grounds : ∀ a ∈ values.1, support (substA values.2 a) = ∅ := by
         intro a member
@@ -987,7 +987,7 @@ theorem admits_run (ok : OraclesOK Γ P E O) (agree : Agree Γ P O O') :
         obtain ⟨after, faithful⟩ := each values present
         refine ⟨after, ?_⟩
         unfold callValue
-        rw [if_neg (by simp [ArgsFaithful.anyBottom_false faithful])]
+        rw [ite_eq_right (by simp [ArgsFaithful.anyBottom_false faithful])]
         have len : P.positions.length = vs.length := by
           rcases discharges with bottom | checked
           · rw [ArgsFaithful.anyBottom_false faithful] at bottom
@@ -1002,7 +1002,7 @@ theorem admits_run (ok : OraclesOK Γ P E O) (agree : Agree Γ P O O') :
       obtain ⟨after, faithful⟩ := each values present
       refine ⟨after, ?_⟩
       unfold primValue
-      rw [if_neg (by simp [ArgsFaithful.anyBottom_false faithful])]
+      rw [ite_eq_right (by simp [ArgsFaithful.anyBottom_false faithful])]
       have len : (values.1.map (substA values.2)).length = args.length := by
         rw [List.length_map, evalAll_length E O args σ values present]
       have isGround := ok.prim op _ (len ▸ known) r answer
@@ -1018,7 +1018,7 @@ theorem admits_run (ok : OraclesOK Γ P E O) (agree : Agree Γ P O O') :
       obtain ⟨after, faithful⟩ := each values present
       refine ⟨after, ?_⟩
       unfold keptValue
-      rw [if_neg (by simp [ArgsFaithful.anyBottom_false faithful])]
+      rw [ite_eq_right (by simp [ArgsFaithful.anyBottom_false faithful])]
       exact ⟨rfl, fun ground => by cases ground⟩
   | _, _, _, _, .enter (f := f) (args := args) (vs := vs) (ps := ps) all offered discharges, σ, sound => by
       obtain ⟨same, each⟩ := admitsAll_run ok agree all σ sound
@@ -1040,7 +1040,7 @@ theorem admits_run (ok : OraclesOK Γ P E O) (agree : Agree Γ P O O') :
         obtain ⟨after, faithful⟩ := each values present
         refine ⟨after, ?_⟩
         unfold callValue
-        rw [if_neg (by simp [ArgsFaithful.anyBottom_false faithful])]
+        rw [ite_eq_right (by simp [ArgsFaithful.anyBottom_false faithful])]
         have len : ps.length = vs.length := by
           rcases discharges with bottom | checked
           · rw [ArgsFaithful.anyBottom_false faithful] at bottom
@@ -1663,9 +1663,9 @@ theorem pair_zero_unguarded {Γ : Decls} (kind : Atom → String) {v w r : Atom}
     rfl
   have g0 : guard (atGuard 0) [] ((Ty.var "a" : Ty String).map Sum.inl) (info Γ v) (kind v) = {S₀} := by
     rw [guard_of_getType _ _ _ _ _ (by
-        rw [Ty.map_var, getType_of_eff _ _ _ hve, if_pos sat0]
+        rw [Ty.map_var, getType_of_eff _ _ _ hve, ite_eq_left sat0]
         exact Multiset.singleton_ne_zero _),
-      Ty.map_var, getType_of_eff _ _ _ hve, if_pos sat0, hdv]
+      Ty.map_var, getType_of_eff _ _ _ hve, ite_eq_left sat0, hdv]
     rfl
   have g2 : guard (atGuard 2) S₀ ((Ty.var "a" : Ty String).map Sum.inl) (info Γ r) (kind r) = 0 := by
     have none : getType (atGuard 2) S₀ (.var (.inl "a")) (info Γ r) = 0 := by
@@ -1679,7 +1679,7 @@ theorem pair_zero_unguarded {Γ : Decls} (kind : Atom → String) {v w r : Atom}
       simp only [S₀, solves_singleton, Ty.bind_var', Ty.bind_map] at h0 h1
       exact apart d hd (ρ ∘ atGuard 0) (ρ ∘ atGuard 2) (h0.trans h1.symm)
     unfold guard
-    rw [Ty.map_var, if_pos (by rw [none]; rfl), Multiset.filter_singleton, if_neg]
+    rw [Ty.map_var, ite_eq_left (by rw [none]; rfl), Multiset.filter_singleton, ite_eq_right]
     · rfl
     · rintro ⟨ρ, hρ⟩
       rw [solves_append] at hρ
@@ -1693,10 +1693,10 @@ theorem pair_zero_unguarded {Γ : Decls} (kind : Atom → String) {v w r : Atom}
   rw [arrowSplit_arrow]
   dsimp only
   have guarded : demand (Ty.var "a" : Ty String) = .guarded := by decide
-  simp only [guards, guarded, if_true, g0, Multiset.singleton_bind, if_neg unguarded,
+  simp only [guards, guarded, ite_true, g0, Multiset.singleton_bind, ite_eq_right unguarded,
     List.length_cons, List.length_nil]
   unfold resultGuard
-  rw [if_pos (by decide), g2, Multiset.map_zero]
+  rw [ite_eq_left (by decide), g2, Multiset.map_zero]
 
 /-- Arguments the refined rule admits: the polymorphic one uninterpreted, and
 ground or every other argument ground. -/
@@ -1938,7 +1938,7 @@ theorem alias_discharge :
       (by simp [launch]) (Or.inr (by decide +kernel))⟩, fun v F' admits => ?_, fun v F' admits => ?_⟩ <;>
   · cases admits with
     | enter all offered discharges =>
-        simp only [launch, if_pos] at offered
+        simp only [launch, ite_eq_left] at offered
         cases offered
         cases all with
         | cons first rest =>
@@ -2016,7 +2016,7 @@ theorem clean_alias_agrees (grounded : String → Bool) :
       simp [plainheadOne, xOne, substA, substL, sym, num], fun y => by
         by_cases same : y = "x"
         · simp [same, Uninterp, Safe, decls, sym]
-        · simp only [same, if_false]
+        · simp only [same, ite_false]
           trivial⟩)
   simp only [List.nil_append] at law
   rw [law, argCount_of_entryFacts .nil,
@@ -2073,7 +2073,7 @@ theorem formal_reads_alike {A : Ty String} (notAtom : A ≠ .sym "Atom") (i : �
   refine ⟨fun unchecked => ⟨by simp [ctorEqs, unchecked], by simp [demand, notAtom, unchecked]⟩,
     fun checked => ⟨fun same => ?_, by simp [demand, notAtom, checked]⟩⟩
   have lengths := congrArg List.length same
-  simp only [ctorEqs, checked, if_false, List.length_append, List.length_cons] at lengths
+  simp only [ctorEqs, checked, ite_false, List.length_append, List.length_cons] at lengths
   omega
 
 theorem underscore_unchecked : Unchecked (.sym "_" : Ty String) ∧ Unchecked (.sym "%Undefined%" : Ty String) :=

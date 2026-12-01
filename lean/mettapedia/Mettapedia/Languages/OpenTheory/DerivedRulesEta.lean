@@ -107,7 +107,7 @@ theorem eta (admitted : policy EtaAxiom.sequent) {domain codomain : Ty} {functio
         function) := by
   have habs := abs (Eta.functionVar EtaAxiom.functionName domain codomain)
     (etaVar admitted domain codomain) fun ⟨_, hterm, _⟩ => absurd hterm (Finset.notMem_empty _)
-  simp only [Eta.expansionDB, closeFreeAt, sourceVarSame_eq_true_iff, if_true] at habs
+  simp only [Eta.expansionDB, closeFreeAt, sourceVarSame_eq_true_iff, ite_true] at habs
   have happ := apThm habs hfunction
   obtain ⟨hredexLeft, hredexRight⟩ := inferType_equality_operands happ
   have hleft := betaConv_of_instantiateAt_eq (policy := policy) hredexLeft
@@ -181,7 +181,7 @@ theorem extNamed (admitted : policy EtaAxiom.sequent) {hyp : Finset CanonicalTer
       (closeFreeAt sourceVar 0 (equalityDB codomain (.app left (.free sourceVar))
         (.app right (.free sourceVar))))))) :
     KernelProvable policy hyp (equalityDB (.function sourceVar.ty codomain) left right) := by
-  simp only [equalityDB, closeFreeAt, sourceVarSame_eq_true_iff, if_true,
+  simp only [equalityDB, closeFreeAt, sourceVarSame_eq_true_iff, ite_true,
     DBTerm.closeFreeAt_of_not_freeOccurrence absentLeft,
     DBTerm.closeFreeAt_of_not_freeOccurrence absentRight] at h
   exact ext admitted closedLeft closedRight h

@@ -119,7 +119,7 @@ theorem valueAllCarrier_some {a : DeclName} {A : Σ k, Carrier k}
   unfold valueAllCarrier at found
   by_cases e : a = allProp
   · exact e
-  · rw [if_neg e] at found
+  · rw [ite_eq_right e] at found
     cases found
 
 /-- The value side: the tower's reduction, which decodes nothing, read with the (codesOver L) of
@@ -245,25 +245,25 @@ theorem valueRoles_inductive {T : DeclName} {cs : List (DeclName × List (Normal
     T = numName ∧ cs = [(zeroName, []), (sucName, [.recursive])] := by
   unfold valueRoles at role
   by_cases hi : T = (codesOver L).imp
-  · rw [if_pos hi] at role
+  · rw [ite_eq_left hi] at role
     cases role
-  rw [if_neg hi] at role
+  rw [ite_eq_right hi] at role
   by_cases ha : T = allProp
-  · rw [if_pos ha] at role
+  · rw [ite_eq_left ha] at role
     cases role
-  rw [if_neg ha] at role
+  rw [ite_eq_right ha] at role
   by_cases hn : T = numName
-  · rw [if_pos hn] at role
+  · rw [ite_eq_left hn] at role
     exact ⟨hn, (Role.inductive.inj role).symm⟩
-  rw [if_neg hn] at role
+  rw [ite_eq_right hn] at role
   by_cases hz : T = zeroName
-  · rw [if_pos hz] at role
+  · rw [ite_eq_left hz] at role
     cases role
-  rw [if_neg hz] at role
+  rw [ite_eq_right hz] at role
   by_cases hs : T = sucName
-  · rw [if_pos hs] at role
+  · rw [ite_eq_left hs] at role
     cases role
-  rw [if_neg hs] at role
+  rw [ite_eq_right hs] at role
   cases role
 
 /-- The constructors the numbers list are declared as constructors, with their
@@ -363,7 +363,7 @@ theorem realizerRoles_daimon : realizerRoles (L := L) daimonName = .rigid := by
   have zero : daimonName ≠ zeroName := by decide
   have suc : daimonName ≠ sucName := by decide
   unfold realizerRoles
-  rw [if_neg holds, if_neg imp, if_neg all, if_neg zero, if_neg suc]
+  rw [ite_eq_right holds, ite_eq_right imp, ite_eq_right all, ite_eq_right zero, ite_eq_right suc]
 
 /-- **Strong normalization over the tower, whatever constants are declared.** Every term
 typed in a formed context of a package with the universe rules of the tower and no root step

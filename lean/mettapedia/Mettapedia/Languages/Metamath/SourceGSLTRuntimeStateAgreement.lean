@@ -492,7 +492,7 @@ warning ledger. -/
   | false => rfl
   | true =>
       unfold Metamath.Verify.DB.recordIncomplete
-      simp only [if_true]
+      simp only [ite_true]
       unfold projectSourcePrefix? projectionDB
       rfl
 

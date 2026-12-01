@@ -87,7 +87,7 @@ def Atoms.ofBoolean {generated : Generated} {model : Model generated} (equations
       (fun _ => by simp only [Bool.false_eq_true, iff_self])
   domain_exact _ := Iff.rfl
   leaf_exact index carried _kinded _source _domain := by
-    simp only [dif_pos carried]
+    simp only [dite_eq_left carried]
     exact Iff.rfl
 
 def translateRaw : Expression → Formula (Option Nat)

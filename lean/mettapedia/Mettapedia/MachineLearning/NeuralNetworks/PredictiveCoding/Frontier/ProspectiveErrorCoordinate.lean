@@ -491,7 +491,7 @@ theorem prospectiveEPC_quarterStep_positiveFixture :
           (zeroHiddenErrors 1, 0) =
         prospectiveEPCJointProposal prospectiveEPCUnitFixture (1 / 4)
           (zeroHiddenErrors 1, 0) := by
-    rw [prospectiveEPCSafeJointRefine, if_pos haccept]
+    rw [prospectiveEPCSafeJointRefine, ite_eq_left haccept]
   rw [hrefine, hproposal]
   refine ⟨rfl, ?_⟩
   rw [prospectiveEPCUnitFixture_zeroErrors_energy,
@@ -522,7 +522,7 @@ theorem prospectiveEPC_overshoot_rejected_negativeFixture :
   have hrefine :
       prospectiveEPCSafeJointRefine prospectiveEPCUnitFixture 2
           (zeroHiddenErrors 1, 0) = (zeroHiddenErrors 1, 0) := by
-    rw [prospectiveEPCSafeJointRefine, if_neg hrejected]
+    rw [prospectiveEPCSafeJointRefine, ite_eq_right hrejected]
   rw [hrefine]
   exact ⟨rfl, rfl⟩
 

@@ -484,7 +484,7 @@ mutual
                       | none =>
                           by_cases sameKind : boundKind = kind
                           · subst sameKind
-                            simp only [applyBindings, found, beq_self_eq_true, if_true, isData, Option.isNone_none,
+                            simp only [applyBindings, found, beq_self_eq_true, ite_true, isData, Option.isNone_none,
                               Bool.true_and] at data
                             exact ⟨(OrderedMatching.isDataList_iff.mpr fun element member =>
                               OrderedMatching.isDataList_iff.mp data element (List.mem_append_left _ member)),

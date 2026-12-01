@@ -45,7 +45,7 @@ theorem completed_round_price (protocol : Protocol Questions X)
       (completedRound protocol request budget).remaining = budget - quotedPrice protocol request := by
   have outputs : (completedRound protocol request budget).responses =
       {(request.session, verdictOf (protocol.test request.question value), request.client, value)} := by
-    rw [completedRound_responses, arrives, AssayProbeDelivery.observed_some, if_pos affordable]
+    rw [completedRound_responses, arrives, AssayProbeDelivery.observed_some, ite_eq_left affordable]
   have present : (request.session, verdictOf (protocol.test request.question value), request.client, value) ∈
       (completedRound protocol request budget).responses := by rw [outputs]; exact Multiset.mem_singleton_self _
   obtain ⟨actual, offered, _, _, _, paid⟩ :=

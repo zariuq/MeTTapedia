@@ -255,8 +255,8 @@ theorem upsertChild_lookupChild_hit (b : UInt8) (f : FTrie V → FTrie V)
     obtain ⟨k, child⟩ := hd
     unfold upsertChild; simp only [List.find?]
     by_cases hkb : (k == b) = true
-    · rw [if_pos hkb]; simp only [lookupChild, hkb]; rfl
-    · rw [if_neg hkb]; simp only [lookupChild, hkb, Bool.false_eq_true, ↓reduceIte]; exact ih
+    · rw [ite_eq_left hkb]; simp only [lookupChild, hkb]; rfl
+    · rw [ite_eq_right hkb]; simp only [lookupChild, hkb, Bool.false_eq_true, ↓reduceIte]; exact ih
 
 theorem upsertChild_lookupChild_other (b q : UInt8) (f : FTrie V → FTrie V)
     (children : List (UInt8 × FTrie V)) (rest : List UInt8) (hne : q ≠ b) :
@@ -271,14 +271,14 @@ theorem upsertChild_lookupChild_other (b q : UInt8) (f : FTrie V → FTrie V)
     obtain ⟨k, child⟩ := hd
     unfold upsertChild
     by_cases hkb : (k == b) = true
-    · rw [if_pos hkb]; simp only [lookupChild]
+    · rw [ite_eq_left hkb]; simp only [lookupChild]
       have hkeq : k = b := beq_iff_eq.mp hkb
       have hkq : (k == q) = false := by rw [hkeq]; simp [beq_iff_eq, Ne.symm hne]
       rw [hkq]; simp [hkq, ih]
-    · rw [if_neg hkb]; simp only [lookupChild]
+    · rw [ite_eq_right hkb]; simp only [lookupChild]
       by_cases hkq : (k == q) = true
-      · rw [if_pos hkq, if_pos hkq]
-      · rw [if_neg hkq, if_neg hkq]; exact ih
+      · rw [ite_eq_left hkq, ite_eq_left hkq]
+      · rw [ite_eq_right hkq, ite_eq_right hkq]; exact ih
 
 /-! ## §15: graftAtPath lookup theorems -/
 
@@ -357,9 +357,9 @@ theorem graftAtPath_lookup_query_shorter (t replacement : FTrie V)
         obtain ⟨k, c⟩ := hd
         unfold upsertChild
         by_cases hkq : (k == q) = true
-        · rw [if_pos hkq]; simp only [lookupChild, hkq, ↓reduceIte]
+        · rw [ite_eq_left hkq]; simp only [lookupChild, hkq, ↓reduceIte]
           exact ih c
-        · rw [if_neg hkq]; simp only [lookupChild, hkq, Bool.false_eq_true, ↓reduceIte]
+        · rw [ite_eq_right hkq]; simp only [lookupChild, hkq, Bool.false_eq_true, ↓reduceIte]
           exact ihc
 
 /-! ## §17: Full prefix disjointness for graftAtPath -/
@@ -400,10 +400,10 @@ theorem graftAtPath_lookup_prefix_then_diff (t replacement : FTrie V)
         obtain ⟨k, c⟩ := hd
         unfold upsertChild
         by_cases hkb : (k == b) = true
-        · rw [if_pos hkb]
+        · rw [ite_eq_left hkb]
           simp only [lookupChild, hkb, ↓reduceIte]
           exact ih c
-        · rw [if_neg hkb]
+        · rw [ite_eq_right hkb]
           simp only [lookupChild, hkb, Bool.false_eq_true, ↓reduceIte]
           exact ihc
 
@@ -447,9 +447,9 @@ theorem graftAtPath_preserves_lookup (t replacement : FTrie V)
             obtain ⟨k, c⟩ := hd
             unfold upsertChild
             by_cases hkb : (k == gb) = true
-            · rw [if_pos hkb]; simp only [lookupChild, hkb, ↓reduceIte]
+            · rw [ite_eq_left hkb]; simp only [lookupChild, hkb, ↓reduceIte]
               exact ih c qrest hnotpfx'
-            · rw [if_neg hkb]; simp only [lookupChild, hkb, Bool.false_eq_true, ↓reduceIte]
+            · rw [ite_eq_right hkb]; simp only [lookupChild, hkb, Bool.false_eq_true, ↓reduceIte]
               exact ihc
       · -- Different first bytes: use graftAtPath_lookup_diff_head
         exact graftAtPath_lookup_diff_head t replacement gb grest qb qrest (Ne.symm hbq)

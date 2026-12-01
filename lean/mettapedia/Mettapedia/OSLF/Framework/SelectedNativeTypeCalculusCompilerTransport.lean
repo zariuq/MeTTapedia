@@ -141,7 +141,7 @@ private theorem profileCode_eq_of_choices_eq
   have read := congrArg (fun wire : List CarrierUniverseSignature.Code => wire[index]?)
     choices
   simpa only [ProfiledRewriteOccurrence.choices, ContextualModalProfile.choices,
-    List.getElem?_ofFn, dif_pos firstBound, dif_pos secondBound,
+    List.getElem?_ofFn, dite_eq_left firstBound, dite_eq_left secondBound,
     Option.some.injEq] using read
 
 @[simp] theorem resultCode_map {source target : ValidatedLanguageDef}

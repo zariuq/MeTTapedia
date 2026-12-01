@@ -41,7 +41,7 @@ variable {G : Type} [Group G] {reading : DataReading decl G}
 
 theorem read_invWord {g : Pattern} {x : G} (gRead : read decl reading.constant g = some x) :
     read decl reading.constant (invWord decl g) = some x⁻¹ := by
-  rw [invWord, read, if_pos rfl, gRead]
+  rw [invWord, read, ite_eq_left rfl, gRead]
   rfl
 
 /-- Every decoration's coefficient is a closed data word. -/
@@ -76,7 +76,7 @@ theorem frameAll_occurrence {dataOk variableOk : Nat → Pattern → Prop} {dept
     (bodySort : actionType language decl = some bodyType) (notData : bodyType ≠ .base decl.dataSort)
     {occurrence : Pattern} (occurs : (decorated? decl occurrence).isSome) :
     FrameAll language decl dataOk variableOk depth bodyType occurrence ↔ variableOk depth occurrence := by
-  rw [FrameAll.eq_def, if_neg notData, if_pos ⟨occurs, bodySort⟩]
+  rw [FrameAll.eq_def, ite_eq_right notData, ite_eq_left ⟨occurs, bodySort⟩]
 
 omit [Group G] in
 /-- A scoped occurrence is not a variable bound further out. -/

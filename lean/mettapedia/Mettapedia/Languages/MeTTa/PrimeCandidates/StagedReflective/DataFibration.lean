@@ -383,7 +383,7 @@ abbrev DataTotal
 /-- Forget Data and retain its language code. -/
 def projection (diagram : IndexedDataDiagram.{uLang, vLang, uBase, uValue} Lang) :
     CategoryTheory.Functor (DataTotal diagram) Lang :=
-  CategoryTheory.CategoryOfElements.π (dataFunctor diagram)
+  Functor.Elements.π (dataFunctor diagram)
 
 /-- Canonical language-changing push-forward object. -/
 def pushforwardObject

@@ -55,7 +55,7 @@ theorem unique_run (f : Formula P) (w : Nat → A) : ∃! run, Legal read f w ru
 include atoms in
 theorem measurable_truth (f : Formula P) [MeasurableSpace (State f)] :
     Measurable (fun (w : Nat → A) t => truth read w f t) := by
-  apply measurable_pi_lambda
+  apply Measurable.of_eval
   intro t
   apply measurable_to_countable'
   intro s
@@ -79,9 +79,9 @@ theorem measurable_truth (f : Formula P) [MeasurableSpace (State f)] :
       · rw [in_truth read w inF t]
         have hp := all ⟨p,inF⟩
         by_cases inside : p ∈ s.val
-        · have yes : w ∈ test ⟨p,inF⟩ := by simpa only [if_pos inside] using hp
+        · have yes : w ∈ test ⟨p,inF⟩ := by simpa only [ite_eq_left inside] using hp
           exact ⟨fun _ => inside,fun _ => yes⟩
-        · have no : w ∈ (test ⟨p,inF⟩)ᶜ := by simpa only [if_neg inside] using hp
+        · have no : w ∈ (test ⟨p,inF⟩)ᶜ := by simpa only [ite_eq_right inside] using hp
           exact ⟨fun h => (no h).elim,fun h => (inside h).elim⟩
       · have outside (v : State f) : p ∉ v.val := fun h => inF (Finset.mem_powerset.mp v.property h)
         simp [outside]

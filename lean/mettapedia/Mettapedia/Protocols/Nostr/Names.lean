@@ -79,7 +79,7 @@ theorem roleOfKey_parent {reg : Registry} {team : Team} {k : PubKey}
     (h : roleOfKey reg team k = .parent) : team.parent.bind (keyOf reg) = some k := by
   unfold roleOfKey at h
   by_contra hp
-  rw [if_neg hp] at h
+  rw [ite_eq_right hp] at h
   split at h
   · cases h
   · split at h <;> cases h

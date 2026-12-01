@@ -155,11 +155,11 @@ theorem inspectPremises_exact (table : List P.Judgment) (row : Row P)
   | nil => simp [inspectPremises]
   | cons position rest ih =>
       by_cases same : table[row.references position]? = some ((P.premises row.rule).get position)
-      · rw [inspectPremises, if_pos same]
+      · rw [inspectPremises, ite_eq_left same]
         change (inspectPremises table row rest).1 = true ↔ _
         rw [List.forall_mem_cons]
         exact ⟨fun accepted => ⟨same, ih.mp accepted⟩, fun both => ih.mpr both.2⟩
-      · rw [inspectPremises, if_neg same]
+      · rw [inspectPremises, ite_eq_right same]
         rw [List.forall_mem_cons]
         exact ⟨fun impossible => Bool.noConfusion impossible, fun both => (same both.1).elim⟩
 
@@ -184,7 +184,7 @@ theorem inspectPremises_checks_eq (table : List P.Judgment) (row : Row P)
       simp only [inspectPremises] at accepted ⊢
       split at accepted
       · rename_i same
-        simp only [if_pos same, ih accepted, List.length_cons]
+        simp only [ite_eq_left same, ih accepted, List.length_cons]
       · cases accepted
 
 theorem inspectRow_exact (table : List P.Judgment) (row : Row P) :
@@ -296,7 +296,7 @@ theorem inspectRows_work_eq (table : List P.Judgment) (rows : List (Row P))
       · rename_i valid
         have localExact := inspectRow_checks_eq table row valid
         have laterExact := ih (table ++ [P.conclusion row.rule]) accepted
-        simp only [if_pos valid, List.length_cons, premiseSlots, List.map_cons, List.sum_cons] at *
+        simp only [ite_eq_left valid, List.length_cons, premiseSlots, List.map_cons, List.sum_cons] at *
         constructor <;> omega
       · cases accepted
 
@@ -487,14 +487,14 @@ theorem inspectRows_map_of_success (translation : Presentation.Morphism source t
   | cons row rest ih =>
       by_cases valid : (inspectRow table row).1 = true
       · have tail : (inspectRows (table ++ [source.conclusion row.rule]) rest).table = some result := by
-          simpa only [inspectRows, if_pos valid] using accepted
+          simpa only [inspectRows, ite_eq_left valid] using accepted
         have mappedValid : (inspectRow (table.map translation.judgment) (row.map translation)).1 = true :=
           (inspectRow_exact _ _).mpr (validRow_map translation table row ((inspectRow_exact _ _).mp valid))
         have mappedTail := ih (table ++ [source.conclusion row.rule]) tail
-        simp only [List.map_cons, inspectRows, if_pos mappedValid]
+        simp only [List.map_cons, inspectRows, ite_eq_left mappedValid]
         simpa only [Row.map, translation.conclusion, List.map_append, List.map_cons, List.map_nil]
           using mappedTail
-      · simp only [inspectRows, if_neg valid] at accepted
+      · simp only [inspectRows, ite_eq_right valid] at accepted
         cases accepted
 
 theorem checkJudgments_map (translation : Presentation.Morphism source target)

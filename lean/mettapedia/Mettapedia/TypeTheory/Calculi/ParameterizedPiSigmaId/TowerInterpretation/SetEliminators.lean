@@ -98,7 +98,7 @@ noncomputable def natOf (x : ZFSet.{u}) : ℕ :=
 
 theorem numeral_natOf {x : ZFSet.{u}} (hx : x ∈ ZFSet.omega) : numeral (natOf x) = x := by
   have present := mem_omega_iff.mp hx
-  rw [natOf, dif_pos present]
+  rw [natOf, dite_eq_left present]
   exact Classical.choose_spec present
 
 theorem natOf_numeral (k : ℕ) : natOf (numeral.{u} k) = k :=

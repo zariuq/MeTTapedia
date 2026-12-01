@@ -85,7 +85,7 @@ theorem mem_next (rules : Rules A) (xs ys : List A) :
     · exact ⟨row, listed, ‹_ ∧ _›.1, ‹_ ∧ _›.2, Option.some.inj result⟩
     · contradiction
   · rintro ⟨row, listed, consumes, fits, rfl⟩
-    exact ⟨row, listed, if_pos ⟨consumes, fits⟩⟩
+    exact ⟨row, listed, ite_eq_left ⟨consumes, fits⟩⟩
 
 /-- Coverage for the named inventory, retaining multiplicity and every enabled self-edge. -/
 theorem covers (rules : Rules A) :

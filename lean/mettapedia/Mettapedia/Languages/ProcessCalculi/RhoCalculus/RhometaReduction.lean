@@ -7480,7 +7480,7 @@ private theorem nfBagList_cons_nil_inv {e : Pattern} {rest : List Pattern}
     by_contra hne
     rw [List.filter_cons] at hfilter
     simp only [decide_not, ne_eq] at hfilter
-    rw [if_pos (by simpa using hne)] at hfilter
+    rw [ite_eq_left (by simpa using hne)] at hfilter
     simp at hfilter
 
 /-- `collapseBag (nfBagList ws) = PZero` forces the (`PZero`-free) canonical list

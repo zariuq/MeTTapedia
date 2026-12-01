@@ -179,13 +179,13 @@ instance : LinearOrder TwoCopy where
     show cmp x y = if cmp x y = .lt then .lt else if x = y then .eq else .gt
     cases h : cmp x y with
     | lt => rfl
-    | eq => rw [if_pos (eq_of_cmp_eq h)]; rfl
+    | eq => rw [ite_eq_left (eq_of_cmp_eq h)]; rfl
     | gt =>
       have hne : x ≠ y := fun e => by
         subst e
         rw [cmp_self] at h
         exact nomatch h
-      rw [if_neg hne]
+      rw [ite_eq_right hne]
       rfl
 
 /-- The successor: one step up inside the same copy. -/
@@ -342,7 +342,7 @@ theorem bump_not_initial : ¬ bump.Initial := by
 def belowW : LevelBounds TwoCopy := fun i => if i = 0 then some w else none
 
 theorem belowW_zero : belowW 0 = some w := by
-  rw [belowW, if_pos rfl]
+  rw [belowW, ite_eq_left rfl]
 
 /-- `x + 2`. -/
 def exprTwo : LevelExpr TwoCopy := .succ (.succ (.param 0))
@@ -367,7 +367,7 @@ theorem leUnder_two_w : LevelBounds.LeUnder belowW exprTwo exprW := by
 def witness (j : Nat) : TwoCopy := if j = 0 then w else bot
 
 theorem witness_zero : witness 0 = w := by
-  rw [witness, if_pos rfl]
+  rw [witness, ite_eq_left rfl]
 
 /-- After `bump`, the bound on `0` is `ω + 1`. -/
 theorem map_belowW_zero : LevelBounds.map bump belowW 0 = some (plus 1) := by
@@ -387,7 +387,7 @@ theorem witness_valid : (LevelBounds.map bump belowW).Valid witness := by
   | false =>
     have hne : i ≠ 0 := of_decide_eq_false hi
     have hnone : belowW i = none := by
-      rw [belowW, if_neg hne]
+      rw [belowW, ite_eq_right hne]
     rw [LevelBounds.map, hnone] at h
     exact nomatch h
   | true =>

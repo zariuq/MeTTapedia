@@ -199,8 +199,8 @@ theorem transformCompressedVerifierPresentation?_base_exact :
   rw [transformCompressedVerifierPresentation?,
     compressedSpeculativeLookup_build_exact]
   simp only [bind, Option.bind]
-  rw [if_neg proofFresh, if_neg assertionFresh]
-  rw [if_neg handlersDoNotCollide]
+  rw [ite_eq_right proofFresh, ite_eq_right assertionFresh]
+  rw [ite_eq_right handlersDoNotCollide]
   rw [show
     replaceExactlyOne?
         (terminalCaptureRow

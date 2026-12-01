@@ -108,7 +108,7 @@ theorem enabled_iff (owner instanceId revision : K) (catalogue selected : List K
   by_cases empty : selected = []
   · subst selected
     simp [supply]
-  rw [if_neg empty]
+  rw [ite_eq_right empty]
   constructor
   · intro fits
     refine ⟨Multiset.le_iff_count.mpr ?_, ?_⟩

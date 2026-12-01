@@ -849,7 +849,7 @@ private theorem canonical_of_no_class_value {bindings : Bindings}
     simp at noKey
   · have representative : bindings.eqRepresentative name = name :=
       class_member_eq_of_outside supported (eqRepresentative_mem_eqClass bindings name)
-    simp only [canonicalValuation, dif_neg supported, representative]
+    simp only [canonicalValuation, dite_eq_right supported, representative]
 
 private theorem unresolvable_occurrence (bindings : Bindings) :
     ∀ depth atom, Bindings.atomScanFuel atom ≤ depth →
@@ -993,12 +993,12 @@ private theorem resolver_principal_of_rank {bindings : Bindings}
               by_cases singleton : bindings.eqClassOrdered name = [name]
               · refine ⟨.var name, ?_, ?_⟩
                 · simp only [Bindings.resolveAtomFullAux,notVisited,Bool.false_eq_true,↓reduceIte,selected]
-                  rw [if_pos singleton]
+                  rw [ite_eq_left singleton]
                 · simpa only [encodeModelAtom,applyClassSolution,Bindings.eqRepresentative,singleton,
                     List.headD_cons] using observed.symm
               · refine ⟨.var (bindings.eqRepresentative name), ?_, ?_⟩
                 · simp only [Bindings.resolveAtomFullAux,notVisited,Bool.false_eq_true,↓reduceIte,selected]
-                  rw [if_neg singleton]
+                  rw [ite_eq_right singleton]
                 · simpa only [encodeModelAtom,applyClassSolution] using observed.symm
           | some value =>
               obtain ⟨key,stored,inClass⟩ := selected_stored selected
@@ -1012,7 +1012,7 @@ private theorem resolver_principal_of_rank {bindings : Bindings}
                 cases value <;> simp_all [Bindings.resolveAtomFullAux,Spec.Match.Merge.isVariableB]
               rw [unfoldResolver]
               by_cases resolvable : bindings.hasResolvableVar value = true
-              · rw [if_pos resolvable]
+              · rw [ite_eq_left resolvable]
                 have smaller : readoutRank valuation value < readoutRank valuation (.var name) := by
                   have left : readoutRank valuation value =
                       2 * (applyClassSolution valuation (encodeModelAtom value)).size := by
@@ -1038,7 +1038,7 @@ private theorem resolver_principal_of_rank {bindings : Bindings}
                     · exact smaller.trans (ancestors name (.var name) seen inOld))
                 refine ⟨resolved,ran,?_⟩
                 simpa only [encodeModelAtom,applyClassSolution] using readout.trans observed.symm
-              · rw [if_neg resolvable]
+              · rw [ite_eq_right resolvable]
                 refine ⟨value,rfl,?_⟩
                 simpa only [encodeModelAtom,applyClassSolution] using
                   (canonical_fixes_unresolvable loopFree nonvariable

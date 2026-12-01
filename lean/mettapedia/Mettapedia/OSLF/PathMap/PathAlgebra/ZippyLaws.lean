@@ -181,7 +181,7 @@ theorem head_one : head ({1} : Finset (FreeMonoid α)) = ∅ := by simp [head]
 
 theorem head_singleton_of_ne_one {p : FreeMonoid α} (h : p ≠ 1) :
     head ({p} : Finset (FreeMonoid α)) = ({pathHead p} : Finset (FreeMonoid α)) := by
-  rw [head, Finset.filter_singleton, if_pos h, Finset.image_singleton]
+  rw [head, Finset.filter_singleton, ite_eq_left h, Finset.image_singleton]
 
 omit [DecidableEq α] in
 /-- A path beginning with an item is not the empty path. -/

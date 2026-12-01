@@ -98,7 +98,7 @@ theorem decodeDeclaredCostStaticConstructor_symbols_of_wrapped
       change decodeDeclaredCostStaticConstructor source .base
           (source.renderDeclaredCostConstructor generated) = some rule.label
       simp only [decodeDeclaredCostStaticConstructor,
-        source.decodeDeclaredCostConstructor_render, role, if_pos]
+        source.decodeDeclaredCostConstructor_render, role, ite_eq_left]
       rw [show source.renderDeclaredCostConstructor generated =
           ((CostStaticColor.base.symbols source).constructor rule.label) by rfl]
       exact decodeCostStaticConstructor_symbols source .base rule.label
@@ -112,7 +112,7 @@ theorem decodeDeclaredCostStaticConstructor_symbols_of_wrapped
       change decodeDeclaredCostStaticConstructor source .wrapped
           (source.renderDeclaredCostConstructor generated) = some rule.label
       simp only [decodeDeclaredCostStaticConstructor,
-        source.decodeDeclaredCostConstructor_render, role, if_pos]
+        source.decodeDeclaredCostConstructor_render, role, ite_eq_left]
       rw [show source.renderDeclaredCostConstructor generated =
           ((CostStaticColor.wrapped.symbols source).constructor rule.label) by rfl]
       exact decodeCostStaticConstructor_symbols source .wrapped rule.label
@@ -1175,14 +1175,14 @@ theorem embedIndexAt_injective {source : CIGSLT}
   · by_cases rightInside : right < depth
     · simpa [embedIndexAt, leftInside, rightInside] using equality
     · have rightLe : depth ≤ right := Nat.le_of_not_gt rightInside
-      simp only [embedIndexAt, if_pos leftInside, if_neg rightInside] at equality
+      simp only [embedIndexAt, ite_eq_left leftInside, ite_eq_right rightInside] at equality
       omega
   · have leftLe : depth ≤ left := Nat.le_of_not_gt leftInside
     by_cases rightInside : right < depth
-    · simp only [embedIndexAt, if_neg leftInside, if_pos rightInside] at equality
+    · simp only [embedIndexAt, ite_eq_right leftInside, ite_eq_left rightInside] at equality
       omega
     · have rightLe : depth ≤ right := Nat.le_of_not_gt rightInside
-      simp only [embedIndexAt, if_neg leftInside, if_neg rightInside] at equality
+      simp only [embedIndexAt, ite_eq_right leftInside, ite_eq_right rightInside] at equality
       have mappedEquality :
           thinning.toTargetIndex (left - depth) =
             thinning.toTargetIndex (right - depth) :=
@@ -1205,7 +1205,7 @@ theorem lookup_embedIndexAt {source : CIGSLT} {color : CostStaticColor}
     (inner ++ targetBound)[thinning.embedIndexAt inner.length index]? =
       some type := by
   by_cases inside : index < inner.length
-  · rw [embedIndexAt, if_pos inside]
+  · rw [embedIndexAt, ite_eq_left inside]
     rw [List.getElem?_append_left inside] at lookup ⊢
     exact lookup
   · have afterInner : inner.length ≤ index := Nat.le_of_not_gt inside
@@ -1213,7 +1213,7 @@ theorem lookup_embedIndexAt {source : CIGSLT} {color : CostStaticColor}
     simp only [Option.map_eq_some_iff] at lookup
     obtain ⟨sourceType, sourceLookup, mappedType⟩ := lookup
     subst type
-    rw [embedIndexAt, if_neg inside]
+    rw [embedIndexAt, ite_eq_right inside]
     rw [List.getElem?_append_right (by omega), Nat.add_sub_cancel_left]
     exact thinning.lookup_toTargetIndex sourceLookup
 
@@ -1242,7 +1242,7 @@ theorem embedIndexAt_of_contractIndexAt?_eq_some {source : CIGSLT}
       contractedIndexEquality
     simp only [embedIndexAt]
     have notInside : ¬ depth + contractedIndex < depth := by omega
-    rw [if_neg notInside, Nat.add_sub_cancel_left, embedded,
+    rw [ite_eq_right notInside, Nat.add_sub_cancel_left, embedded,
       Nat.add_sub_of_le depthLe]
 
 /-- Partially remove foreign ambient binder positions from a raw pattern.
@@ -1432,14 +1432,14 @@ theorem embedIndexAt_mapped {source : CIGSLT}
   unfold embedIndexAt
   by_cases before : index < depth
   · have beforeNext : index < depth + 1 := by omega
-    rw [if_pos before, if_pos beforeNext]
-  · rw [if_neg before]
+    rw [ite_eq_left before, ite_eq_left beforeNext]
+  · rw [ite_eq_right before]
     by_cases atBinder : index = depth
     · subst index
-      rw [if_pos (by omega)]
+      rw [ite_eq_left (by omega)]
       simp [toTargetIndex]
     · have afterNext : ¬ index < depth + 1 := by omega
-      rw [if_neg afterNext]
+      rw [ite_eq_right afterNext]
       have difference : index - depth = index - (depth + 1) + 1 := by omega
       rw [difference]
       simp only [toTargetIndex]
@@ -1634,7 +1634,7 @@ theorem embedIndexAt_lt {source : CIGSLT} {color : CostStaticColor}
     omega
   · have ambientRange : index - depth < sourceBound.length := by omega
     have targetRange := thinning.toTargetIndex_lt_length ambientRange
-    simp only [embedIndexAt, if_neg inside]
+    simp only [embedIndexAt, ite_eq_right inside]
     omega
 
 /-- A pattern already safe using only locally introduced binders is unchanged
@@ -4926,7 +4926,7 @@ theorem supportedOpenAssignment_cons_equivalent
         simpa [assignment, resolve, original,
           decodeCostRegionSourceVariableName_boundary] using
           headEquivalent shift
-      · simp only [assignment, decodedName, resolve, keyEquality, if_false,
+      · simp only [assignment, decodedName, resolve, keyEquality, ite_false,
           original]
         have tailLookup : tail.mappedFreeContext name = some type := by
           simpa [TypedCostRegionBoundaryTable.mappedFreeContext,
@@ -5056,7 +5056,7 @@ theorem original_assignment {source : CIGSLT} {color : CostStaticColor}
           · simp only [assignment,
               TypedCostRegionBoundaryTable.restorationAssignment, decodedName,
               original, resolve, TypedCostRegionBoundaryTable.resolve,
-              keyEquality, if_false]
+              keyEquality, ite_false]
             simpa [assignment,
               TypedCostRegionBoundaryTable.restorationAssignment,
               decodedName] using inductionHypothesis
@@ -7911,7 +7911,7 @@ theorem exists_buildCostStaticRegionPlan?_application_of_wellSorted
             simpa using _argumentPlanBuilt
           apply exists_buildCostStaticRegionPlan?_application constructor
             rendered current preimage sourceNotBare
-          rw [if_pos quoted]
+          rw [ite_eq_left quoted]
           exact Option.isSome_iff_exists.mpr
             ⟨argumentPlan, argumentPlanBuilt⟩
         · have sourceOrdinary : ReflectiveContextSupport.isQuoteConstructor
@@ -7940,7 +7940,7 @@ theorem exists_buildCostStaticRegionPlan?_application_of_wellSorted
               reflectiveArguments
           apply exists_buildCostStaticRegionPlan?_application constructor
             rendered current preimage sourceNotBare
-          rw [if_neg quoted]
+          rw [ite_eq_right quoted]
           exact Option.isSome_iff_exists.mpr
             ⟨argumentPlan, _argumentPlanBuilt⟩
       · exact exists_buildCostStaticRegionPlan?_boundaryApplication
@@ -13683,7 +13683,7 @@ theorem CostRegionArgumentTrees.build?_cons
     CostRegionArgumentTrees.build? decompose available outer (argument :: arguments) (parameter :: parameters) =
       some (.cons representation parameterType head tail) := by
   have checked := (WellSorted.matchesParameterRepresentation?_eq_true_iff parameter argument).mpr representation
-  simp only [CostRegionArgumentTrees.build?, inspectOption_eq_accepted parameterType, dif_pos checked,
+  simp only [CostRegionArgumentTrees.build?, inspectOption_eq_accepted parameterType, dite_eq_left checked,
     headBuilt, tailBuilt]
 
 /-- Compile a homogeneous element spine using the same recursive

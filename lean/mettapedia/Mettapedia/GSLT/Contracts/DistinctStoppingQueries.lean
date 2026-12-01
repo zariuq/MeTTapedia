@@ -23,7 +23,7 @@ structure Bounds (X : Type*) where
 def Bounds.compatible (b : Bounds X) (actual : Finset X) : Prop :=
   b.lower ⊆ actual ∧ actual ⊆ b.upper
 
-def contract (k : Nat) (actual : Finset X) : Set (Option (Finset X))
+def contract (k : Nat) (actual : Finset X) : Set (Option (Finset X)) := Set.ofPred fun
   | some w => w.card = k ∧ w ⊆ actual
   | none => actual.card < k
 

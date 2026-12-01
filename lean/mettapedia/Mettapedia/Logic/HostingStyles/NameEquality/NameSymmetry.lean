@@ -172,14 +172,14 @@ theorem holds_of_coarser_pattern {fixed : Set α} {count : Nat}
     have found : ∃ other, first other = first index := ⟨index, rfl⟩
     show (if found : ∃ other, first other = first index then second found.choose
       else first index) = second index
-    rw [dif_pos found]
+    rw [dite_eq_left found]
     exact coarser _ _ found.choose_spec
   have fixes : ∀ name ∈ fixed, naming name = name := by
     intro name inFixed
     have absent : ¬ ∃ index, first index = name := fun ⟨index, same⟩ =>
       outsideFirst index (same ▸ inFixed)
     show (if found : ∃ index, first index = name then second found.choose else name) = name
-    rw [dif_neg absent]
+    rw [dite_eq_right absent]
   have moved := closed naming fixes first held
   rwa [show (naming ∘ first) = second from funext maps] at moved
 

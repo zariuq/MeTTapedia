@@ -134,7 +134,7 @@ theorem admitted_formula_reflexive_check
         termDecoded]
     obtain ⟨result, executed⟩ := executes
     unfold TH0SyntacticUnifierService.check reflexiveProblemOf
-    rw [if_pos (by rfl), if_pos (by rfl), executed]
+    rw [ite_eq_left (by rfl), ite_eq_left (by rfl), executed]
     simp
   next invalid =>
     simp at admitted

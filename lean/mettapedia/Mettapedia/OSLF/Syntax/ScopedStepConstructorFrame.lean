@@ -72,12 +72,12 @@ theorem mem_stepResults_iff {Evidence : Type} (oracle : StepOracle Evidence)
   | some body =>
       dsimp only
       by_cases sourceScoped : body.isWellScopedAt (localDepth + ambient) = true
-      · simp only [sourceScoped, if_true, List.mem_flatMap]
+      · simp only [sourceScoped, ite_true, List.mem_flatMap]
         constructor
         · rintro ⟨⟨⟨evidence, candidate⟩, ordinal⟩, selected, result⟩
           by_cases candidateScoped :
               candidate.isWellScopedAt (localDepth + ambient) = true
-          · simp only [candidateScoped, if_true, List.mem_map] at result
+          · simp only [candidateScoped, ite_true, List.mem_map] at result
             obtain ⟨completed, matched, resultEq⟩ := result
             have ⟨eventEq, finalEq⟩ := Prod.mk.inj resultEq
             subst event
@@ -97,7 +97,7 @@ theorem mem_stepResults_iff {Evidence : Type} (oracle : StepOracle Evidence)
               subst childAmbient
               subst event
               refine ⟨((evidence, childTarget), ordinal), selected, ?_⟩
-              simp only [candidateScoped, if_true, List.mem_map]
+              simp only [candidateScoped, ite_true, List.mem_map]
               exact ⟨final, matched, rfl⟩
       · constructor
         · intro h

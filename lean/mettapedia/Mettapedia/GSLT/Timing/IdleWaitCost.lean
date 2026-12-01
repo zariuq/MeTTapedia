@@ -410,7 +410,7 @@ theorem lazy_agent_leaks (n : ℕ) :
       have after : lazyRun ix [.leave n, .park (n + 1)] =
           ⟨insert (n + 1) (ix.parked.erase n), ix.entries.erase (0, n) ∪ entriesOf allSources (n + 1)⟩ := by
         simp only [lazyRun, lazyStep, step]
-        exact if_neg notParked
+        exact ite_eq_right notParked
       rw [after]
       refine ⟨?_, ?_, ?_, ?_⟩
       · rw [Finset.card_union_of_disjoint fresh, Finset.card_erase_of_mem (present 0), card,

@@ -322,7 +322,7 @@ theorem renameTo_isRenaming (x y : SubstitutionAlgebra.Var) :
     IsRenaming (renameTo x y) := by
   intro v a bound
   by_cases same : v = x
-  · simp only [renameTo, same, if_true, Option.some.injEq] at bound
+  · simp only [renameTo, same, ite_true, Option.some.injEq] at bound
     exact ⟨y, bound.symm⟩
   · simp [renameTo, same] at bound
 

@@ -102,7 +102,7 @@ theorem opaque_term (pattern : Pattern) (literalCase : isOpaque pattern = true)
     (renderedArgument pattern).term = literalTerm ⟨pattern, valid⟩ := by
   rw [renderedArgument_term]
   cases pattern <;> simp_all only [isOpaque, Bool.false_eq_true, dataTerm,
-    Mettapedia.Logic.HOL.Embedding.InferenceRules.Data.opaque, dif_pos]
+    Mettapedia.Logic.HOL.Embedding.InferenceRules.Data.opaque, dite_eq_left]
 
 theorem raw_wire (pattern : Pattern) (literalCase : isOpaque pattern = true)
     (valid : argumentValidAt 0 pattern = true) :
@@ -261,7 +261,7 @@ theorem framed_exact (name : String) :
       Codec.string 3 (tokens name)).map (Indexed.instantiateWire template) =
       some (argumentWire (.apply name [])) := by
   rw [Mettapedia.GSLT.LanguageDef.CertificateArgumentFraming.Execution.frameAtArity,
-    if_pos (show (tokens name).length = 3 from rfl), Option.map_some,
+    ite_eq_left (show (tokens name).length = 3 from rfl), Option.map_some,
     ← framed_words, Indexed.instantiateWire_argumentWire, template_exact]
 
 /-- The source codec is parsed before the indexed copier runs. Its explicit

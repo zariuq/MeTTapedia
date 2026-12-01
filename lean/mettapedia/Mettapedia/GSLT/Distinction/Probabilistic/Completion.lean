@@ -82,7 +82,7 @@ theorem sum_completion_some (label : M.Label) (s : S) (C : S → Prop) :
   rw [Fintype.sum_option]
   unfold ProbabilisticSystem.prob
   rw [SubDistribution.mass_eq_sum]
-  simp only [reduceCtorEq, false_and, exists_false, if_false, zero_add, Option.some.injEq,
+  simp only [reduceCtorEq, false_and, exists_false, ite_false, zero_add, Option.some.injEq,
     exists_eq_left']
   rfl
 
@@ -142,8 +142,8 @@ theorem ProbabilisticSystem.IsLSBisimulation.isProbabilisticBisimulation_complet
         have stopped : ∀ μ : Option S → ℝ, ((if liftRelation R none none then μ none else 0) +
             ∑ i : S, if liftRelation R none (some i) then μ (some i) else 0) = μ none := by
           intro μ
-          rw [if_pos (show liftRelation R none none from trivial),
-            Finset.sum_eq_zero fun i _ => if_neg (show ¬ liftRelation R none (some i) from not_false),
+          rw [ite_eq_left (show liftRelation R none none from trivial),
+            Finset.sum_eq_zero fun i _ => ite_eq_right (show ¬ liftRelation R none (some i) from not_false),
             add_zero]
         rw [stopped, stopped]
         change 1 - (M.kernel label x).total = 1 - (M.kernel label y).total

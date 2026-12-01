@@ -306,7 +306,7 @@ theorem spaceRun_complete {program : List Atom} {facts : List ProofFact} {name :
         obtain ⟨final, run, finalInvariant⟩ := spaceRun_complete rows' (claims ++ [claim]) finalClaims _ next
           (fun index bound => clear index (by simp at bound; omega)) restOk' checked
         refine ⟨final, ?_, finalInvariant⟩
-        simp only [List.length_cons, spaceRun, found, computed, empty, if_true]
+        simp only [List.length_cons, spaceRun, found, computed, empty, ite_true]
         simpa using run
       · cases checked
 
@@ -339,7 +339,7 @@ theorem spaceCheck_complete {program : List Atom} {facts : List ProofFact} {name
     obtain ⟨final, run, invariant⟩ := spaceRun_complete certificate.rows [] finalClaims table
       (RunInvariant.start table invocation) clear readOk checked
     unfold spaceCheck
-    simp only [sized, rooted, if_pos bounded]
+    simp only [sized, rooted, ite_eq_left bounded]
     simp only [List.length_nil] at run
     rw [run]
     simp only

@@ -82,7 +82,7 @@ theorem siblings_zero {constructor : signature.Constructor} {position : Fin (sig
   have bounded := Finset.single_le_sum
     (fun index _ => Nat.zero_le (if absent : index ≠ position then term weight (supplied index absent) else 0))
     (Finset.mem_univ other)
-  simp only [dif_pos different] at bounded
+  simp only [dite_eq_left different] at bounded
   change _ ≤ siblings weight constructor position supplied at bounded
   omega
 
@@ -107,8 +107,8 @@ theorem context_equation {first second : signature.Srt} {before after : RawConte
       apply Finset.sum_congr rfl
       intro other _
       by_cases different : other ≠ position
-      · simpa only [dif_pos different] using term_equation weight (siblingEquations other different)
-      · simp only [dif_neg different]
+      · simpa only [dite_eq_left different] using term_equation weight (siblingEquations other different)
+      · simp only [dite_eq_right different]
     exact congrArg₂ (fun total inner => weight constructor + total + inner) siblingRead inductionHypothesis
   · intro target parallel before after first second inner sibling inductionHypothesis
     exact congrArg₂ (· + ·) inductionHypothesis (term_equation weight sibling)
@@ -138,11 +138,11 @@ theorem insert_weight (constructor : signature.Constructor) (position : Fin (sig
       intro other _
       by_cases same : other = position
       · subst other
-        simp only [RawContext.insert, dite_true, if_true, ne_eq, not_true_eq_false, dite_false, Nat.add_zero]
-      · simp only [RawContext.insert, dif_neg same, if_neg same, dif_pos same, Nat.zero_add]
+        simp only [RawContext.insert, dite_true, ite_true, ne_eq, not_true_eq_false, dite_false, Nat.add_zero]
+      · simp only [RawContext.insert, dite_eq_right same, ite_eq_right same, dite_eq_left same, Nat.zero_add]
     _ = term weight supplied + siblings weight constructor position suppliedSiblings := by
       rw [Finset.sum_add_distrib]
-      simp only [Finset.sum_ite_eq', Finset.mem_univ, if_true, siblings]
+      simp only [Finset.sum_ite_eq', Finset.mem_univ, ite_true, siblings]
 
 theorem context_fill {first second : signature.Srt} (suppliedContext : RawContext signature Parallel first second)
     (supplied : Term signature Parallel first) :

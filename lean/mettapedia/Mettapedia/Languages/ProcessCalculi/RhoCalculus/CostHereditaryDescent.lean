@@ -241,7 +241,7 @@ theorem mapTypeExpr_cross_proc_ne (color : CostStaticColor) (t : String)
   | base =>
       simp only [CostStaticColor.flip, mapTypeExpr,
         costStaticColor_symbols_sort_base, costStaticColor_symbols_sort_wrapped]
-      rw [if_neg notInteracting] at *
+      rw [ite_eq_right notInteracting] at *
       intro equality
       have inner := TypeExpr.base.inj equality
       exact notInteracting (costBaseSortName_injective inner).symm
@@ -463,9 +463,9 @@ theorem rho_boundaryCollection_choices_absurd (color : CostStaticColor)
                   WellSorted.checkElementsHaveType rhoCIGSLT.costWholeLanguage
                     targetFree targetBound elements
                     (mapTypeExpr (color.symbols rhoCIGSLT) currentElement) = true
-              · rw [if_pos (by simp [fires.1, fires.2])] at currentRejected
+              · rw [ite_eq_left (by simp [fires.1, fires.2])] at currentRejected
                 simp at currentRejected
-              · rw [if_neg (by simpa using fires)] at oppositeSelected
+              · rw [ite_eq_right (by simpa using fires)] at oppositeSelected
                 simp at oppositeSelected
 
 end Mettapedia.Languages.ProcessCalculi.RhoCalculus
@@ -1051,7 +1051,7 @@ theorem all_units_of_collapsed_unit
       refine List.mem_flatMap.mpr ⟨canonicalize declaration e,
         List.mem_map.mpr ⟨e, emem, rfl⟩, ?_⟩
       rw [bareEq]
-      simp only [parallelSplice, beq_self_eq_true, if_true]
+      simp only [parallelSplice, beq_self_eq_true, ite_true]
       exact innerFirstMem
     have inContents : innerFirst ∈ parallelContents declaration
         (elements.map (canonicalize declaration)) :=
@@ -1692,9 +1692,9 @@ theorem plan_abstract_iterDropUnit_of_iterDropUnit
                       rw [List.getElem?_take] at ib
                       have iLtK : i < contextBefore.length := by
                         by_contra h
-                        rw [if_neg (by omega)] at ib
+                        rw [ite_eq_right (by omega)] at ib
                         simp at ib
-                      rw [if_pos iLtK] at ib
+                      rw [ite_eq_left iLtK] at ib
                       obtain ⟨_, iBound⟩ := List.getElem?_eq_some_iff.mp ib
                       have iAbs : i < children.abstractPatterns.length := by
                         omega
@@ -1909,7 +1909,7 @@ theorem plan_abstract_iterDropUnit_of_iterDropUnit
                   (.apply ((rhoReflectivePresentation.toReflectivePresentationDecl)
                     ).parallelUnitConstructor []) from rfl]
               simp only [finishNormalizeReflectiveApply, beq_self_eq_true,
-                if_true]
+                ite_true]
             · rw [resultEq] at towerCanonical
               cases level with
               | zero =>

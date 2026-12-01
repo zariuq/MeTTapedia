@@ -822,7 +822,7 @@ theorem canary_hol_two_nearOneCut_left_eq_singleton :
       fixtureTwoWeightedQFMParams,
       Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLQuantifierBridge.predicateCrispProfileInf,
       Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLQuantifierBridge.predicateCrispProfile]
-    rw [if_pos hholds]
+    rw [ite_eq_left hholds]
     norm_num [fixtureTwoWeightedQFMParams,
       Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.FuzzyQuantifierParams.toInf]
   · have hholds :
@@ -860,7 +860,7 @@ theorem canary_hol_two_nearOneCut_right_eq_singleton :
       fixtureTwoWeightedQFMParams,
       Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLQuantifierBridge.predicateCrispProfileInf,
       Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLQuantifierBridge.predicateCrispProfile]
-    rw [if_pos hholds]
+    rw [ite_eq_left hholds]
     norm_num [fixtureTwoWeightedQFMParams,
       Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.FuzzyQuantifierParams.toInf]
   · have hholds :
@@ -919,7 +919,7 @@ theorem canary_hol_two_nearOneMass_left_eq_four_fifths :
     intro h
     exact hRightNotLeft h.2
   simp [fixtureTwoWeightedCapacity]
-  rw [if_neg hNotBoth]
+  rw [ite_eq_right hNotBoth]
 
 theorem canary_hol_two_nearOneMass_right_eq_one_fifth :
     ((Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.nearOneMassInf
@@ -940,7 +940,7 @@ theorem canary_hol_two_nearOneMass_right_eq_one_fifth :
     intro h
     exact hLeftNotRight h.1
   simp [fixtureTwoWeightedCapacity]
-  rw [if_neg hNotBoth, if_neg hLeftNotRight]
+  rw [ite_eq_right hNotBoth, ite_eq_right hLeftNotRight]
 
 theorem canary_hol_two_nearOneMass_top_eq_one :
     ((Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.nearOneMassInf
@@ -1296,14 +1296,14 @@ abbrev fixtureSingletonModelSpace (M : HenkinModel FixtureBase FixtureConst) :
         {i : Unit | Mettapedia.Logic.HOL.holSatisfies M φ} =
           if Mettapedia.Logic.HOL.holSatisfies M φ then Set.univ else ∅ := by
       by_cases h : Mettapedia.Logic.HOL.holSatisfies M φ
-      · rw [if_pos h]
+      · rw [ite_eq_left h]
         ext i
         constructor
         · intro _hp
           trivial
         · intro _hUnit
           exact h
-      · rw [if_neg h]
+      · rw [ite_eq_right h]
         ext i
         constructor
         · intro hp

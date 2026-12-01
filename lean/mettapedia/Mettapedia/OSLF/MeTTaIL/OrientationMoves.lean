@@ -250,7 +250,7 @@ theorem LawStep.notData {laws : List Laws} {a b : Pattern} (step : LawStep laws 
     type ≠ .base decl.dataSort := by
   intro data
   unfold WordsAt at words
-  rw [FrameAll.eq_def, if_pos data] at words
+  rw [FrameAll.eq_def, ite_eq_left data] at words
   obtain ⟨found, parsed⟩ := Option.isSome_iff_exists.mp words
   exact lawStep_not_word step parsed
 
@@ -262,7 +262,7 @@ theorem LawStep.notOccurrence {laws : List Laws} {a b : Pattern} (step : LawStep
     ¬((decorated? decl a).isSome ∧ actionType language decl = some type) := by
   rintro ⟨occurs, sort⟩
   unfold WordsAt at words
-  rw [FrameAll.eq_def, if_neg notData, if_pos ⟨occurs, sort⟩] at words
+  rw [FrameAll.eq_def, ite_eq_right notData, ite_eq_left ⟨occurs, sort⟩] at words
   obtain ⟨⟨coefficient, occurrenceVar⟩, found⟩ := Option.isSome_iff_exists.mp occurs
   obtain ⟨bare, plain, applied⟩ := decorated?_shape found
   cases coefficient with
@@ -391,7 +391,7 @@ theorem lawStep_mapFrame {f v : Nat → Pattern → Pattern} {laws : List Laws}
     have structural := LawStep.notOccurrence (.apply inner) words data
     have structuralAfter := LawStep.structural (.apply inner) structural
     unfold WordsAt at words
-    rw [FrameAll.eq_def, if_neg data, if_neg structural] at words
+    rw [FrameAll.eq_def, ite_eq_right data, ite_eq_right structural] at words
     cases found : paramTypes language label with
     | none =>
       rw [mapFrame_apply_unknown data structural found, mapFrame_apply_unknown data structuralAfter found]
@@ -415,7 +415,7 @@ theorem lawStep_mapFrame {f v : Nat → Pattern → Pattern} {laws : List Laws}
     cases type with
     | arrow domain codomain =>
       unfold WordsAt at words
-      rw [FrameAll.eq_def, if_neg data, if_neg (by simp [decorated?])] at words
+      rw [FrameAll.eq_def, ite_eq_right data, ite_eq_right (by simp [decorated?])] at words
       rw [mapFrame_lambda data, mapFrame_lambda data]
       exact .lambda (inductive_ (depth + 1) codomain words)
     | base sort =>
@@ -436,7 +436,7 @@ theorem lawStep_mapFrame {f v : Nat → Pattern → Pattern} {laws : List Laws}
     cases type with
     | arrow domain codomain =>
       unfold WordsAt at words
-      rw [FrameAll.eq_def, if_neg data, if_neg (by simp [decorated?])] at words
+      rw [FrameAll.eq_def, ite_eq_right data, ite_eq_right (by simp [decorated?])] at words
       rw [mapFrame_multiLambda data, mapFrame_multiLambda data]
       exact .multiLambda (inductive_ (depth + arity) codomain words)
     | base sort =>
@@ -470,7 +470,7 @@ theorem lawStep_mapFrame {f v : Nat → Pattern → Pattern} {laws : List Laws}
     have data := LawStep.notData (.element (kind := kind) (before := before) (after := after) (rest := rest) inner)
       words
     unfold WordsAt at words
-    rw [FrameAll.eq_def, if_neg data, if_neg (by simp [decorated?])] at words
+    rw [FrameAll.eq_def, ite_eq_right data, ite_eq_right (by simp [decorated?])] at words
     cases elementFound : elementType language type kind with
     | none =>
       rw [mapFrame_collection_unknown data elementFound, mapFrame_collection_unknown data elementFound]

@@ -204,10 +204,10 @@ theorem thresholdLengths_mass_lt_capacity (level numerator : Nat) :
   | succ level ih =>
       rw [thresholdLengths_mass_succ]
       by_cases h : 2 ^ (level + 1) ≤ numerator
-      · simp only [if_pos h]
+      · simp only [ite_eq_left h]
         rw [pow_succ]
         omega
-      · simp only [if_neg h]
+      · simp only [ite_eq_right h]
         rw [pow_succ]
         have hpow : 0 < 2 ^ (level + 1) := by positivity
         omega
@@ -225,10 +225,10 @@ theorem thresholdLengths_mass_le_twice (level numerator : Nat) :
   | succ level ih =>
       rw [thresholdLengths_mass_succ]
       by_cases h : 2 ^ (level + 1) ≤ numerator
-      · simp only [if_pos h]
+      · simp only [ite_eq_left h]
         have htail := thresholdLengths_mass_lt_capacity level numerator
         omega
-      · simp only [if_neg h, Nat.zero_add]
+      · simp only [ite_eq_right h, Nat.zero_add]
         exact ih
 
 /-- The reserve-bit presentation has the same integer mass one level higher. -/

@@ -17,7 +17,7 @@ theorem matchRelationArgs_bound_cons_eq
     (found : seed.lookup name = some value) :
     matchRelationArgs seed (.fvar name :: arguments) (value :: values) =
       (matchRelationArgs seed arguments values).filterMap (mergeBindings []) := by
-  simp only [matchRelationArgs, matchRelationArgument, found, if_true,
+  simp only [matchRelationArgs, matchRelationArgument, found, ite_true,
     List.flatMap_singleton, show mergeBindings seed [] = some seed by rfl]
 
 /-- Each bound position in a matching prefix applies one empty-head merge.

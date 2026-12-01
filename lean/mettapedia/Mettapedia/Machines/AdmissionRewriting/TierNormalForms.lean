@@ -141,10 +141,10 @@ theorem ctx_sound {D : Dialect} (hnb : ∀ t t' v, D.nonBool t v = D.nonBool t' 
     intro ρ; simp only [eval, ih ρ]; congr 1
     exact bindT_congr _ fun v => by rw [hnb]
   | if2c t _ ih =>
-    intro ρ; simp only [eval, ih ρ, hif2, if_true]; congr 1
+    intro ρ; simp only [eval, ih ρ, hif2, ite_true]; congr 1
     exact bindT_congr _ fun v => by rw [hnb]
   | if2t c _ ih =>
-    intro ρ; simp only [eval, ih ρ, hif2, if_true]; congr 1
+    intro ρ; simp only [eval, ih ρ, hif2, ite_true]; congr 1
     exact bindT_congr _ fun v => by rw [hnb]
   | letE b _ ih => intro ρ; simp only [eval, ih ρ]
   | letB e _ ih =>
@@ -190,7 +190,7 @@ theorem onEmpty_noEmptyArm {D : Dialect} (hce : D.caseEmpty ≠ .matching) :
               exact onEmpty_noEmptyArm hce rest hrest ρ
           | lit l =>
               have hl : l.matches (.sym .emp) = false := h (.lit l, b) List.mem_cons_self l rfl
-              simp only [onEmpty, hc, hl, Bool.false_eq_true, if_false]
+              simp only [onEmpty, hc, hl, Bool.false_eq_true, ite_false]
               exact onEmpty_noEmptyArm hce rest hrest ρ
       | matching => exact absurd hc hce
 
@@ -338,7 +338,7 @@ theorem letNamed_unguarded :
     letNamed petta (some (.int 4)) (.lit (.int 3)) [] = [] ∧ eval petta (.lit (.int 3)) [] = ret (.int 3) := by
   refine ⟨?_, rfl⟩
   simp only [letNamed, eval, Lit.val, bindT_ret]
-  rw [if_neg (by simp)]
+  rw [ite_eq_right (by simp)]
 
 /-! ## The `case` and `let*` rules' guards
 
@@ -379,7 +379,7 @@ theorem caseVar_bound_falls_through :
   constructor
   · rfl
   · simp only [letBound, eval, Lit.val, bindT_ret]
-    rw [if_neg (by simp)]
+    rw [ite_eq_right (by simp)]
 
 theorem lit_matches_iff (l : Lit) (v : Val) : l.matches v = true ↔ v = l.val := by
   cases l with
@@ -407,12 +407,12 @@ theorem caseBound_single (k b : Tm) (l : Lit) (hl : l.matches (.sym .emp) = fals
   intro v
   simp only [select]
   by_cases hv : v = l.val
-  · rw [if_pos ((lit_matches_iff l v).mpr hv), if_pos hv]
+  · rw [ite_eq_left ((lit_matches_iff l v).mpr hv), ite_eq_left hv]
   · have : l.matches v = false := by
       cases h : l.matches v
       · rfl
       · exact absurd ((lit_matches_iff l v).mp h) hv
-    rw [this, if_neg hv]
+    rw [this, ite_eq_right hv]
     simp
 
 end Mettapedia.Machines.AdmissionRewriting.TierNormalForms

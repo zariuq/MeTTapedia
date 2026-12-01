@@ -136,7 +136,7 @@ theorem apply_variable (entries : List (Ty × Ty)) (name : Name) :
             rw [TypeSubst.apply_insert_same]
             simp [variableType]
           · rw [TypeSubst.apply_insert_ne _ _ same, ih]
-            simp only [variableType, if_neg same]
+            simp only [variableType, ite_eq_right same]
       | op operator arguments =>
           rw [typeSubstitution_cons_operator, ih]
           rfl

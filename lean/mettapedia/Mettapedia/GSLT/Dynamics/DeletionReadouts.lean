@@ -47,8 +47,8 @@ theorem count_erased (rows : Rows Id Key) (id : Id) (key : Key) :
   unfold count
   rw [erase_at_key]
   by_cases hit : (id, key) ∈ rows
-  · rw [if_pos hit, Finset.card_erase_of_mem (present.mpr hit)]
-  · rw [if_neg hit, Finset.erase_eq_of_notMem (present.not.mpr hit), Nat.sub_zero]
+  · rw [ite_eq_left hit, Finset.card_erase_of_mem (present.mpr hit)]
+  · rw [ite_eq_right hit, Finset.erase_eq_of_notMem (present.not.mpr hit), Nat.sub_zero]
 
 variable (deletable : Set Id) (visible : Set Key)
 
@@ -126,10 +126,10 @@ theorem count_equivalent_iff (left right : Rows Id Key) :
       by_cases one : (id.val, key.val) ∈ left <;> by_cases two : (id.val, key.val) ∈ right
       · simp [readout, one, two]
       · have some := existsRow left one
-        simp only [one, two, if_true, if_false] at lc rc
+        simp only [one, two, ite_true, ite_false] at lc rc
         omega
       · have some := existsRow right two
-        simp only [one, two, if_true, if_false] at lc rc
+        simp only [one, two, ite_true, ite_false] at lc rc
         omega
       · simp [readout, one, two]
   · intro same p
@@ -195,7 +195,7 @@ theorem any_equivalent_iff (editable left right : Finset Id) :
     (∀ removed ⊆ editable, anyAfter left removed = anyAfter right removed) ↔
       anyView editable left = anyView editable right := by
   by_cases leftAll : left ⊆ editable <;> by_cases rightAll : right ⊆ editable
-  · simp only [anyView, if_pos leftAll, if_pos rightAll, Option.some.injEq]
+  · simp only [anyView, ite_eq_left leftAll, ite_eq_left rightAll, Option.some.injEq]
     constructor
     · intro same
       ext id
@@ -204,19 +204,19 @@ theorem any_equivalent_iff (editable left right : Finset Id) :
       exact decide_eq_decide.mp check
     · rintro rfl _ _
       rfl
-  · simp only [anyView, if_pos leftAll, if_neg rightAll, reduceCtorEq, iff_false]
+  · simp only [anyView, ite_eq_left leftAll, ite_eq_right rightAll, reduceCtorEq, iff_false]
     intro bad
     have impossible := bad editable le_rfl
     rw [any_delete_all left editable leftAll,
       any_true_of_external right editable editable rightAll le_rfl] at impossible
     contradiction
-  · simp only [anyView, if_neg leftAll, if_pos rightAll, reduceCtorEq, iff_false]
+  · simp only [anyView, ite_eq_right leftAll, ite_eq_left rightAll, reduceCtorEq, iff_false]
     intro bad
     have impossible := bad editable le_rfl
     rw [any_true_of_external left editable editable leftAll le_rfl,
       any_delete_all right editable rightAll] at impossible
     contradiction
-  · simp only [anyView, if_neg leftAll, if_neg rightAll, iff_true]
+  · simp only [anyView, ite_eq_right leftAll, ite_eq_right rightAll, iff_true]
     intro removed allowed
     rw [any_true_of_external left editable removed leftAll allowed,
       any_true_of_external right editable removed rightAll allowed]

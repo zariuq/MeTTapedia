@@ -297,11 +297,11 @@ theorem ordinary_exposed {Γ : Ctx sig} {initialWorld : SeedWorld Γ}
   have erasedInput : RhoUnarySourceOrigins.erasedEntry (RhoUnarySourceOrigins.pair input output)
       (Activity.input channel body guarded, input) = nil := by
     simp only [RhoUnarySourceOrigins.erasedEntry, Activity.source, inp1, ActiveSyntaxMarking.mark,
-      ActiveOriginErasure.erase, RhoUnarySourceOrigins.pair, true_or, decide_true, if_true]
+      ActiveOriginErasure.erase, RhoUnarySourceOrigins.pair, true_or, decide_true, ite_true]
   have erasedOutput : RhoUnarySourceOrigins.erasedEntry (RhoUnarySourceOrigins.pair input output)
       (Activity.output channel datum, output) = nil := by
     simp only [RhoUnarySourceOrigins.erasedEntry, Activity.source, out1, ActiveSyntaxMarking.mark,
-      ActiveOriginErasure.erase, RhoUnarySourceOrigins.pair, or_true, decide_true, if_true]
+      ActiveOriginErasure.erase, RhoUnarySourceOrigins.pair, or_true, decide_true, ite_true]
   rw [erasedInput, erasedOutput] at removed
   have frameEq : StructuralEq actualFrame (source frame) :=
     exactResidual.symm.trans (removed.trans ((nil_left _).trans (nil_left _)))
@@ -400,7 +400,7 @@ theorem persistent_exposed {Γ : Ctx sig} {initialWorld : SeedWorld Γ}
   have erasedOutput : RhoUnarySourceOrigins.erasedEntry (RhoUnarySourceOrigins.pair input output)
       (Activity.output channel datum, output) = nil := by
     simp only [RhoUnarySourceOrigins.erasedEntry, Activity.source, out1, ActiveSyntaxMarking.mark,
-      ActiveOriginErasure.erase, RhoUnarySourceOrigins.pair, or_true, decide_true, if_true]
+      ActiveOriginErasure.erase, RhoUnarySourceOrigins.pair, or_true, decide_true, ite_true]
   rw [erasedInput, erasedOutput] at removed
   have erasedFrame : StructuralEq
       (ActiveOriginErasure.erase (RhoUnarySourceOrigins.pair input output) traced.frameMarks actualFrame)

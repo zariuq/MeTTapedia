@@ -237,7 +237,7 @@ theorem output_origin_instances {Local Next : Type} (locals : Local → MetaArit
       ContextualPublication.SourceInstances _ _ next pattern
     exact result.birth_row_instances locals index next candidate pattern
   · have shared : (schedule.births.get index).reusable = false := Bool.eq_false_iff.mpr ordinary
-    simp only [outputRow, Schedule.outputValue, Birth.origin, shared, Bool.false_eq_true, if_false,
+    simp only [outputRow, Schedule.outputValue, Birth.origin, shared, Bool.false_eq_true, ite_false,
       ofStored_matches_iff, ContextualGuardMatching.shared_matches_iff, Origin.Instances,
       currentEmbedding, Assignment.instantiate_compose]
     exact Iff.of_eq (congrArg (fun value => pattern = instantiate candidate value)

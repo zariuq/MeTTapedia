@@ -392,9 +392,9 @@ theorem lower_lift (pattern : Pattern) :
     simp only [liftBVars]
     by_cases above : index ≥ cutoff
     · simp only [above, ↓reduceIte, lowerBVars?]
-      rw [if_neg (by omega), if_neg (by omega), Nat.add_sub_cancel]
+      rw [ite_eq_right (by omega), ite_eq_right (by omega), Nat.add_sub_cancel]
     · simp only [above, ↓reduceIte, lowerBVars?]
-      rw [if_pos (by omega)]
+      rw [ite_eq_left (by omega)]
   | hfvar name => intro _ _; rfl
   | happly label arguments ih =>
     intro cutoff shift

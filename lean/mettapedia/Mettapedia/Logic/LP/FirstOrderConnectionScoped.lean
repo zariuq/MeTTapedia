@@ -70,14 +70,14 @@ theorem replayFOClauseSource_constant (clauses : ConnFOCNF σ) (uFuel : Nat) :
       cases step with
       | step_reduce selected =>
           by_cases member : selected ∈ path
-          · simp only [replayFOClauseSource, replayFOAgenda, if_pos member]
+          · simp only [replayFOClauseSource, replayFOAgenda, ite_eq_left member]
             cases unified : unifyComplementLit? uFuel literal selected with
             | none => rfl
             | some substitution => exact replayFOClauseSource_constant clauses uFuel steps _ nextScope
           · simp [replayFOClauseSource, replayFOAgenda, member]
       | step_extend clause selected =>
           by_cases member : clause ∈ clauses ∧ selected ∈ clause
-          · simp only [replayFOClauseSource, replayFOAgenda, if_pos member]
+          · simp only [replayFOClauseSource, replayFOAgenda, ite_eq_left member]
             cases unified : unifyComplementLit? uFuel literal selected with
             | none => rfl
             | some substitution => exact replayFOClauseSource_constant clauses uFuel steps _ (nextScope + 1)

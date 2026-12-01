@@ -233,7 +233,7 @@ theorem source_received_binding_is_inferred :
     simp [GeneralRuleBindingInference.rootInput, GeneralRuleBindingInference.rootArguments, rhoCommPaper]
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
     simp only [GeneralRuleBindingInference.compile?, show rhoCommPaper.bindings = none from rfl,
-      underBinder, Bool.false_and, Bool.false_eq_true, if_false] <;>
+      underBinder, Bool.false_and, Bool.false_eq_true, ite_false] <;>
     decide +kernel
 
 theorem inferred_source_binding_admitted {plan : GeneralRuleBindingInference.BindingPlan}

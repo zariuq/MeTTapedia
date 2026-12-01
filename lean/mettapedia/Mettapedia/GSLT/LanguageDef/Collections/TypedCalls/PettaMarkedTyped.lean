@@ -111,7 +111,7 @@ theorem next_argument_keeps {User : Type} {Held : Nat → Work User → Prop} (l
   | cons parameter rest =>
       rcases parameter with ⟨formal, value⟩
       by_cases raw : demand formal = .raw
-      · simp only [nextArgument, remaining, if_pos raw]
+      · simp only [nextArgument, remaining, ite_eq_left raw]
         apply install_keeps source current parents (control, context, origins) pending _ mark pendingMarks callerMark parentMarks
           held scopes front (.inl activeFrame)
         intro active
@@ -122,7 +122,7 @@ theorem next_argument_keeps {User : Type} {Held : Nat → Work User → Prop} (l
           exact protect_marked laws (updated_frame_marked laws control context origins frame outside active notSelected calls control
             {frame with remaining := rest, ready := frame.ready ++ [value], index := frame.index + 1}
             (.refl _) rfl rfl) operations source index selected
-      · simp only [nextArgument, remaining, if_neg raw]
+      · simp only [nextArgument, remaining, ite_eq_right raw]
         apply install_keeps source current parents (control, context, origins) pending _ mark pendingMarks callerMark parentMarks
           held scopes front (.inl activeFrame)
         intro active

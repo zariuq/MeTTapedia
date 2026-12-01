@@ -41,7 +41,7 @@ theorem decode_char (c : Char) (tail : List UInt8) :
     simp only [UInt8.toNat_ofNat']
     have bound : c.val.toNat % 256 < 128 := by omega
     have value : c.val.toNat % 256 = c.toNat := by change _ = c.val.toNat; omega
-    rw [if_pos bound, value, Char.ofNat_toNat]
+    rw [ite_eq_left bound, value, Char.ofNat_toNat]
   · by_cases second : c.val.toNat ≤ 2047
     · simp only [String.utf8EncodeChar, first, ite_false, second, ite_true,
         List.cons_append, List.nil_append]
@@ -49,7 +49,7 @@ theorem decode_char (c : Char) (tail : List UInt8) :
       simp only [UInt8.toNat_ofNat']
       have notFirst : ¬ (c.val.toNat / 64 % 32 + 192) % 256 < 128 := by omega
       have isSecond : (c.val.toNat / 64 % 32 + 192) % 256 < 224 := by omega
-      rw [if_neg notFirst, if_pos isSecond]
+      rw [ite_eq_right notFirst, ite_eq_left isSecond]
       have value : ((c.val.toNat / 64 % 32 + 192) % 256 - 192) * 64 +
           (c.val.toNat % 64 + 128) % 256 - 128 = c.toNat := by
         change _ = c.val.toNat
@@ -63,7 +63,7 @@ theorem decode_char (c : Char) (tail : List UInt8) :
         have notFirst : ¬ (c.val.toNat / 4096 % 16 + 224) % 256 < 128 := by omega
         have notSecond : ¬ (c.val.toNat / 4096 % 16 + 224) % 256 < 224 := by omega
         have isThird : (c.val.toNat / 4096 % 16 + 224) % 256 < 240 := by omega
-        rw [if_neg notFirst, if_neg notSecond, if_pos isThird]
+        rw [ite_eq_right notFirst, ite_eq_right notSecond, ite_eq_left isThird]
         have value : ((c.val.toNat / 4096 % 16 + 224) % 256 - 224) * 4096 +
             ((c.val.toNat / 64 % 64 + 128) % 256 - 128) * 64 +
             (c.val.toNat % 64 + 128) % 256 - 128 = c.toNat := by
@@ -75,7 +75,7 @@ theorem decode_char (c : Char) (tail : List UInt8) :
         have notFirst : ¬ (c.val.toNat / 262144 % 8 + 240) % 256 < 128 := by omega
         have notSecond : ¬ (c.val.toNat / 262144 % 8 + 240) % 256 < 224 := by omega
         have notThird : ¬ (c.val.toNat / 262144 % 8 + 240) % 256 < 240 := by omega
-        rw [if_neg notFirst, if_neg notSecond, if_neg notThird]
+        rw [ite_eq_right notFirst, ite_eq_right notSecond, ite_eq_right notThird]
         have value : ((c.val.toNat / 262144 % 8 + 240) % 256 - 240) * 262144 +
             ((c.val.toNat / 4096 % 64 + 128) % 256 - 128) * 4096 +
             ((c.val.toNat / 64 % 64 + 128) % 256 - 128) * 64 +

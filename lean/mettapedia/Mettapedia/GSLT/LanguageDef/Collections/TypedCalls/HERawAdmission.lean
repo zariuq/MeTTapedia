@@ -71,7 +71,7 @@ theorem evaluated_values_agree (extra : Nat) :
         Bindings.empty (extra + 15) [] = [(str "s", Bindings.empty)] := by
       simpa only [show extra + 14 + 1 = extra + 15 by omega,
         show accepts Atom.undefinedType (getGroundedType (.string "s")) = true from rfl,
-        if_true, str] using result
+        ite_true, str] using result
     rw [evaluated]
     rfl
 

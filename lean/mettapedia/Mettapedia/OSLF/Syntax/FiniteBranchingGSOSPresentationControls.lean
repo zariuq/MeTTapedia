@@ -102,7 +102,7 @@ theorem targets_readout {X : signature.Families}
     doubleRule.targets arguments = productTargets arguments := by
   unfold productTargets
   by_cases negative : (arguments true).2 true = ∅
-  · rw [if_pos negative]
+  · rw [ite_eq_left negative]
     apply Finset.ext
     intro target
     rw [Rule.mem_targets, Finset.mem_image]
@@ -118,7 +118,7 @@ theorem targets_readout {X : signature.Families}
         selection_matches arguments first second firstMember secondMember negative, ?_⟩
       rw [output_readout]
       exact same
-  · rw [if_neg negative]
+  · rw [ite_eq_right negative]
     apply Finset.eq_empty_iff_forall_notMem.mpr
     intro target member
     obtain ⟨input, matching, _⟩ := (Rule.mem_targets _ _ _).mp member

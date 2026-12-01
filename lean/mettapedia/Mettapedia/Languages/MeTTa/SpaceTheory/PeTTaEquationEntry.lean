@@ -38,7 +38,7 @@ theorem select_ready (atoms : List Atom) (head : String) (values : List Atom)
     (saturated : values.length ∈ Eval.arities (programAt atoms) head) :
     select atoms (.expression (.symbol head :: values)) = some (Eval.clauses (programAt atoms) head values) := by
   simp only [select, ordinary, nonnative, Bool.or_false, Bool.false_eq_true,
-    if_false, if_pos saturated]
+    ite_false, ite_eq_left saturated]
 
 theorem ordinary_entry_exact (atoms : List Atom) (source : Eval.Configuration)
     (bindings : Subst) (head : String) (values : List Atom) (position : Nat)
@@ -50,8 +50,8 @@ theorem ordinary_entry_exact (atoms : List Atom) (source : Eval.Configuration)
       (theoryAt atoms).Step source { source with control := .sequence alternatives [] } := by
   change _ ↔ (Eval.theory (programAt atoms)).Step source _
   rw [Eval.theory_step_iff]
-  simp only [select, ordinary, nonnative, Bool.or_false, Bool.false_eq_true, if_false,
-    if_pos saturated, Eval.step, ready, Eval.application_saturated saturated, Option.some.injEq]
+  simp only [select, ordinary, nonnative, Bool.or_false, Bool.false_eq_true, ite_false,
+    ite_eq_left saturated, Eval.step, ready, Eval.application_saturated saturated, Option.some.injEq]
   cases source
   simp
 
@@ -94,7 +94,7 @@ private theorem select_call_shape {atoms : List Atom} {ready : Atom} {alternativ
           · simp [select, found] at selected
         have saturated : values.length ∈ Eval.arities (programAt atoms) head := by
           by_contra missing
-          simp only [select, ordinary, Bool.false_eq_true, if_false, if_neg missing] at selected
+          simp only [select, ordinary, Bool.false_eq_true, ite_false, ite_eq_right missing] at selected
           cases selected
         have tests := Bool.or_eq_false_iff.mp ordinary
         exact ⟨head, values, rfl, tests.1, tests.2, saturated⟩

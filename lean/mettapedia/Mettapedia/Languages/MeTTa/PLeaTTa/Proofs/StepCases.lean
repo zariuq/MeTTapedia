@@ -381,12 +381,12 @@ theorem step_ite (c : Conf) (cond : Atom) (thn els : Atom × List Goal)
   · have hb : (subst b cond == trueA) = true := by rw [hc]; rfl
     have hstep : step prog gt fuel c
         = { c with cur := some (iteBranchGoals res thn ++ rest, b) } := by
-      unfold step; rw [h]; simp only [hb, if_true]
+      unfold step; rw [h]; simp only [hb, ite_true]
     rw [hstep]; exact Step.ite_true c cond thn els res rest b h hc
   · have hb : (subst b cond == trueA) = false := beq_symTrue_eq_false hc
     have hstep : step prog gt fuel c
         = { c with cur := some (iteBranchGoals res els ++ rest, b) } := by
-      unfold step; rw [h]; simp only [hb, Bool.false_eq_true, if_false]
+      unfold step; rw [h]; simp only [hb, Bool.false_eq_true, ite_false]
     rw [hstep]; exact Step.ite_else c cond thn els res rest b h hc
 
 theorem step_call (c : Conf) (f : String) (args : List Atom) (res : Atom)
@@ -402,7 +402,7 @@ theorem step_call (c : Conf) (f : String) (args : List Atom) (res : Atom)
                             counter := advanceCounterPastAtoms c.counter answers,
                             alts := answers.map (fun ans =>
                               Alt.br (Goal.eq res ans :: rest) b) ++ c.alts } := by
-            unfold step; rw [h]; simp only [hcan, if_true, hcache]
+            unfold step; rw [h]; simp only [hcan, ite_true, hcache]
           rw [hstep]
           exact Or.inl (Step.call_table_cached c f args res rest b answers h hcan hcache)
       | none =>
@@ -461,7 +461,7 @@ theorem step_callDyn (c : Conf) (hd : Atom) (args : List Atom) (res : Atom)
           have hstep : step prog gt fuel c
               = { c with cur := some (Goal.call f args res :: rest, b) } := by
             unfold step; rw [h]
-            simp only [hhd, registered, if_true]
+            simp only [hhd, registered, ite_true]
           rw [hstep]
           exact Step.callDyn_call c hd f args res rest b h hhd registered
       | false =>
@@ -470,8 +470,8 @@ theorem step_callDyn (c : Conf) (hd : Atom) (args : List Atom) (res : Atom)
               have hstep : step prog gt fuel c
                   = { c with cur := some (Goal.bin f args res :: rest, b) } := by
                 unfold step; rw [h]
-                simp only [hhd, registered, Bool.false_eq_true, if_false,
-                  hbin, if_true]
+                simp only [hhd, registered, Bool.false_eq_true, ite_false,
+                  hbin, ite_true]
               rw [hstep]
               exact Step.callDyn_bin c hd f args res rest b h hhd
                 registered hbin
@@ -484,7 +484,7 @@ theorem step_callDyn (c : Conf) (hd : Atom) (args : List Atom) (res : Atom)
                   = { c with cur := some (Goal.eq res
                         (chainOf (Atom.sym f :: args)) :: rest, b) } := by
                 unfold step; rw [h]
-                simp only [hhd, registered, Bool.false_eq_true, if_false,
+                simp only [hhd, registered, Bool.false_eq_true, ite_false,
                   hbin]
               rw [hstep]
               exact Step.callDyn_symdata c hd f args res rest b h hhd
@@ -562,7 +562,7 @@ theorem step_bin_nonlocal (c : Conf) (op : String) (args : List Atom)
           = { c with cur := some (Goal.eq res
                 (partialC op (chainOf (args.map (subst b)))) ::
                 rest, b) } := by
-        unfold step; rw [h]; simp only [h1, if_true]
+        unfold step; rw [h]; simp only [h1, ite_true]
       rw [hstep]
       exact Step.bin_partial c op args res rest b hb h _ rfl
   | false =>
@@ -587,8 +587,8 @@ theorem step_bin_nonlocal (c : Conf) (op : String) (args : List Atom)
                                 ((args.map (subst b)).headD (Atom.sym "?"))
                                 res rest b ++ c.alts } := by
           unfold step; rw [h]
-          simp only [binResolvedStep, hlocal, h1, Bool.false_eq_true, if_false, beq_self_eq_true,
-            if_true, hty]
+          simp only [binResolvedStep, hlocal, h1, Bool.false_eq_true, ite_false, beq_self_eq_true,
+            ite_true, hty]
         rw [hstep]
         exact Step.bin_gettype c args res rest b ts c' h hnp hlocal hty
       · have hgt' : (op == "get-type") = false := by
@@ -597,8 +597,8 @@ theorem step_bin_nonlocal (c : Conf) (op : String) (args : List Atom)
         · subst hgm
           have hstep : Step prog gt c (step prog gt fuel c) := by
             unfold step; rw [h]
-            simp only [binResolvedStep, hlocal, h1, Bool.false_eq_true, if_false, hgt',
-              beq_self_eq_true, if_true]
+            simp only [binResolvedStep, hlocal, h1, Bool.false_eq_true, ite_false, hgt',
+              beq_self_eq_true, ite_true]
             exact Step.bin_getmetatype c args res rest b _ h hnp hlocal rfl _ rfl
           exact hstep
         · have hgm' : (op == "get-metatype") = false := by
@@ -613,16 +613,16 @@ theorem step_bin_nonlocal (c : Conf) (op : String) (args : List Atom)
                                       alts := rs.map (fun r =>
                                         Alt.br (Goal.eq res (canonBool r) :: rest) b) ++ c.alts } := by
                     unfold step; rw [h]
-                    simp only [binResolvedStep, hlocal, h1, Bool.false_eq_true, if_false, hgt', hgm',
-                      hns2, if_true, hcg]
+                    simp only [binResolvedStep, hlocal, h1, Bool.false_eq_true, ite_false, hgt', hgm',
+                      hns2, ite_true, hcg]
                   rw [hstep]
                   exact Step.bin_nonstrict_ok c op args res rest b rs h hnp
                     hlocal ⟨hgt, hgm⟩ hns2 hcg
               | noReduce =>
                   have hstep : step prog gt fuel c = pull { c with cur := none } := by
                     unfold step; rw [h]
-                    simp only [binResolvedStep, hlocal, h1, Bool.false_eq_true, if_false, hgt', hgm',
-                      hns2, if_true, hcg]
+                    simp only [binResolvedStep, hlocal, h1, Bool.false_eq_true, ite_false, hgt', hgm',
+                      hns2, ite_true, hcg]
                   rw [hstep]
                   refine Step.bin_nonstrict_fail c op args res rest b h hnp
                     hlocal ⟨hgt, hgm⟩ hns2 ?_
@@ -630,8 +630,8 @@ theorem step_bin_nonlocal (c : Conf) (op : String) (args : List Atom)
               | incorrectArgument e =>
                   have hstep : step prog gt fuel c = pull { c with cur := none } := by
                     unfold step; rw [h]
-                    simp only [binResolvedStep, hlocal, h1, Bool.false_eq_true, if_false, hgt', hgm',
-                      hns2, if_true, hcg]
+                    simp only [binResolvedStep, hlocal, h1, Bool.false_eq_true, ite_false, hgt', hgm',
+                      hns2, ite_true, hcg]
                   rw [hstep]
                   refine Step.bin_nonstrict_fail c op args res rest b h hnp
                     hlocal ⟨hgt, hgm⟩ hns2 ?_
@@ -639,8 +639,8 @@ theorem step_bin_nonlocal (c : Conf) (op : String) (args : List Atom)
               | runtimeError e =>
                   have hstep : step prog gt fuel c = pull { c with cur := none } := by
                     unfold step; rw [h]
-                    simp only [binResolvedStep, hlocal, h1, Bool.false_eq_true, if_false, hgt', hgm',
-                      hns2, if_true, hcg]
+                    simp only [binResolvedStep, hlocal, h1, Bool.false_eq_true, ite_false, hgt', hgm',
+                      hns2, ite_true, hcg]
                   rw [hstep]
                   refine Step.bin_nonstrict_fail c op args res rest b h hnp
                     hlocal ⟨hgt, hgm⟩ hns2 ?_
@@ -673,8 +673,8 @@ theorem step_bin_nonlocal (c : Conf) (op : String) (args : List Atom)
                     · subst h'
                       have hstep : step prog gt fuel c = { c with cur := some ((if Mettapedia.Languages.MeTTa.PLeaTTa.Source.isGround x then Goal.bin "-" [subst b res, x] y else Goal.bin "-" [subst b res, y] x) :: rest, b) } := by
                         unfold step; rw [h]
-                        simp only [binResolvedStep, hsh, h1x, Bool.false_eq_true, if_false, hgt',
-                          hgm', hns2, h5x, if_true]
+                        simp only [binResolvedStep, hsh, h1x, Bool.false_eq_true, ite_false, hgt',
+                          hgm', hns2, h5x, ite_true]
                         all_goals rfl
                       rw [hstep]
                       exact Step.bin_mode c "+" args res rest b x y h hnp hlocal hns3
@@ -682,8 +682,8 @@ theorem step_bin_nonlocal (c : Conf) (op : String) (args : List Atom)
                     · subst h'
                       have hstep : step prog gt fuel c = { c with cur := some ((if Mettapedia.Languages.MeTTa.PLeaTTa.Source.isGround x then Goal.bin "-" [x, subst b res] y else Goal.bin "+" [subst b res, y] x) :: rest, b) } := by
                         unfold step; rw [h]
-                        simp only [binResolvedStep, hsh, h1x, Bool.false_eq_true, if_false, hgt',
-                          hgm', hns2, h5x, if_true]
+                        simp only [binResolvedStep, hsh, h1x, Bool.false_eq_true, ite_false, hgt',
+                          hgm', hns2, h5x, ite_true]
                         all_goals rfl
                       rw [hstep]
                       exact Step.bin_mode c "-" args res rest b x y h hnp hlocal hns3
@@ -691,8 +691,8 @@ theorem step_bin_nonlocal (c : Conf) (op : String) (args : List Atom)
                     · subst h'
                       have hstep : step prog gt fuel c = { c with cur := some ((if Mettapedia.Languages.MeTTa.PLeaTTa.Source.isGround x then Goal.bin "/" [subst b res, x] y else Goal.bin "/" [subst b res, y] x) :: rest, b) } := by
                         unfold step; rw [h]
-                        simp only [binResolvedStep, hsh, h1x, Bool.false_eq_true, if_false, hgt',
-                          hgm', hns2, h5x, if_true]
+                        simp only [binResolvedStep, hsh, h1x, Bool.false_eq_true, ite_false, hgt',
+                          hgm', hns2, h5x, ite_true]
                         all_goals rfl
                       rw [hstep]
                       exact Step.bin_mode c "*" args res rest b x y h hnp hlocal hns3
@@ -701,8 +701,8 @@ theorem step_bin_nonlocal (c : Conf) (op : String) (args : List Atom)
                     have h5x := h5; rw [hsh] at h5x
                     have hstep : step prog gt fuel c = pull { c with cur := none } := by
                       unfold step; rw [h]
-                      simp only [binResolvedStep, hsh, h1x, Bool.false_eq_true, if_false, hgt',
-                        hgm', hns2, h5x, if_true]
+                      simp only [binResolvedStep, hsh, h1x, Bool.false_eq_true, ite_false, hgt',
+                        hgm', hns2, h5x, ite_true]
                       all_goals (rcases hop3 with h' | h' | h' <;> subst h' <;> rfl)
                     rw [hstep]
                     exact Step.bin_mode_fail c op args res rest b h hnp hlocal hns3
@@ -731,18 +731,18 @@ theorem step_bin_nonlocal (c : Conf) (op : String) (args : List Atom)
                                               alts := rs.map (fun r =>
                                                 Alt.br (Goal.eq res (canonBool r) :: rest) b) ++ c.alts } := by
                             unfold step; rw [h]
-                            simp only [binResolvedStep, hlocal, h1, Bool.false_eq_true, if_false, hgt', hgm',
+                            simp only [binResolvedStep, hlocal, h1, Bool.false_eq_true, ite_false, hgt', hgm',
                               hns2, h6, Bool.not_true, Bool.and_false, Bool.false_and,
-                              if_true, hcg]
+                              ite_true, hcg]
                           rw [hstep]
                           exact Step.bin_ok c op args res rest b rs h h6 hnp hlocal hns3
                             (fun hc => hc.2 h6) hcg
                       | noReduce =>
                           have hstep : step prog gt fuel c = pull { c with cur := none } := by
                             unfold step; rw [h]
-                            simp only [binResolvedStep, hlocal, h1, Bool.false_eq_true, if_false, hgt', hgm',
+                            simp only [binResolvedStep, hlocal, h1, Bool.false_eq_true, ite_false, hgt', hgm',
                               hns2, h6, Bool.not_true, Bool.and_false, Bool.false_and,
-                              if_true, hcg]
+                              ite_true, hcg]
                           rw [hstep]
                           refine Step.bin_fail c op args res rest b h hnp hlocal hns3
                             hnmode h6 ?_
@@ -750,9 +750,9 @@ theorem step_bin_nonlocal (c : Conf) (op : String) (args : List Atom)
                       | incorrectArgument e =>
                           have hstep : step prog gt fuel c = pull { c with cur := none } := by
                             unfold step; rw [h]
-                            simp only [binResolvedStep, hlocal, h1, Bool.false_eq_true, if_false, hgt', hgm',
+                            simp only [binResolvedStep, hlocal, h1, Bool.false_eq_true, ite_false, hgt', hgm',
                               hns2, h6, Bool.not_true, Bool.and_false, Bool.false_and,
-                              if_true, hcg]
+                              ite_true, hcg]
                           rw [hstep]
                           refine Step.bin_fail c op args res rest b h hnp hlocal hns3
                             hnmode h6 ?_
@@ -760,9 +760,9 @@ theorem step_bin_nonlocal (c : Conf) (op : String) (args : List Atom)
                       | runtimeError e =>
                           have hstep : step prog gt fuel c = pull { c with cur := none } := by
                             unfold step; rw [h]
-                            simp only [binResolvedStep, hlocal, h1, Bool.false_eq_true, if_false, hgt', hgm',
+                            simp only [binResolvedStep, hlocal, h1, Bool.false_eq_true, ite_false, hgt', hgm',
                               hns2, h6, Bool.not_true, Bool.and_false, Bool.false_and,
-                              if_true, hcg]
+                              ite_true, hcg]
                           rw [hstep]
                           refine Step.bin_fail c op args res rest b h hnp hlocal hns3
                             hnmode h6 ?_
@@ -780,10 +780,10 @@ theorem step_bin_nonlocal (c : Conf) (op : String) (args : List Atom)
                                 pull { c with cur := none, alts := alts ++ c.alts } := by
                               unfold step; rw [h]
                               simp only [binResolvedStep, hlocal, unionReverseAltsForOp,
-                                h1, Bool.false_eq_true, if_false,
+                                h1, Bool.false_eq_true, ite_false,
                                 hgt', hgm', hns2, h6, Bool.not_false,
                                 Bool.and_true, h5x, beq_self_eq_true,
-                                if_true, hur]
+                                ite_true, hur]
                             rw [hstep]
                             exact Step.bin_union_reverse c args res rest b alts h
                               hnp hlocal (by simp [nonstrictOps]) hnmode hgnd hur
@@ -794,10 +794,10 @@ theorem step_bin_nonlocal (c : Conf) (op : String) (args : List Atom)
                                     pull { c with cur := none } := by
                                   unfold step; rw [h]
                                   simp only [binResolvedStep, hlocal, unionReverseAltsForOp,
-                                    h1, Bool.false_eq_true, if_false,
+                                    h1, Bool.false_eq_true, ite_false,
                                     hgt', hgm', hns2, h6, Bool.not_false,
                                     Bool.and_true, h5x, beq_self_eq_true,
-                                    if_true, hur]
+                                    ite_true, hur]
                                 rw [hstep]
                                 exact Step.bin_flounder c "union-atom" args res []
                                   b h hnp hlocal (by simp [nonstrictOps]) hnmode hgnd rfl
@@ -807,10 +807,10 @@ theorem step_bin_nonlocal (c : Conf) (op : String) (args : List Atom)
                                         [Goal.bin "union-atom" args res], b) } := by
                                   unfold step; rw [h]
                                   simp only [binResolvedStep, hlocal, unionReverseAltsForOp,
-                                    h1, Bool.false_eq_true, if_false,
+                                    h1, Bool.false_eq_true, ite_false,
                                     hgt', hgm', hns2, h6, Bool.not_false,
                                     Bool.and_true, h5x, beq_self_eq_true,
-                                    if_true, hur]
+                                    ite_true, hur]
                                 rw [hstep]
                                 exact Step.bin_delay c "union-atom" args res
                                   (r :: rs) b h hnp hlocal (by simp [nonstrictOps])
@@ -822,7 +822,7 @@ theorem step_bin_nonlocal (c : Conf) (op : String) (args : List Atom)
                             have hstep : step prog gt fuel c = pull { c with cur := none } := by
                               unfold step; rw [h]
                               simp only [binResolvedStep, hlocal, unionReverseAltsForOp,
-                                h1, Bool.false_eq_true, if_false, hgt', hgm',
+                                h1, Bool.false_eq_true, ite_false, hgt', hgm',
                                 hns2, h6, Bool.not_false, Bool.and_true, h5x, hu']
                             rw [hstep]
                             exact Step.bin_flounder c op args res [] b h hnp hlocal hns3
@@ -832,7 +832,7 @@ theorem step_bin_nonlocal (c : Conf) (op : String) (args : List Atom)
                                 = { c with cur := some ((r :: rs) ++ [Goal.bin op args res], b) } := by
                               unfold step; rw [h]
                               simp only [binResolvedStep, hlocal, unionReverseAltsForOp,
-                                h1, Bool.false_eq_true, if_false, hgt', hgm',
+                                h1, Bool.false_eq_true, ite_false, hgt', hgm',
                                 hns2, h6, Bool.not_false, Bool.and_true, h5x, hu']
                             rw [hstep]
                             exact Step.bin_delay c op args res (r :: rs) b h hnp hlocal hns3
@@ -856,7 +856,7 @@ theorem step_bin (c : Conf) (op : String) (args : List Atom) (res : Atom)
               rest, b) } := by
         unfold step
         rw [h]
-        simp only [h1, if_true]
+        simp only [h1, ite_true]
       rw [hstep]
       exact Step.bin_partial c op args res rest b hb h _ rfl
   | false =>
@@ -880,7 +880,7 @@ theorem step_bin (c : Conf) (op : String) (args : List Atom) (res : Atom)
                 counter := advanceCounterPastGoals c.counter goals } := by
             unfold step
             rw [h]
-            simp only [h1, Bool.false_eq_true, if_false, binResolvedStep,
+            simp only [h1, Bool.false_eq_true, ite_false, binResolvedStep,
               hlocal]
           rw [hstep]
           exact Step.bin_local_translate c op args res rest b goals h hnp

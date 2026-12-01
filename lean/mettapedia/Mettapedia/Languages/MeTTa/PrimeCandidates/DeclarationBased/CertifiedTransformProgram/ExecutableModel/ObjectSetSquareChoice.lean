@@ -404,7 +404,7 @@ theorem tower_choice :
     if hx : x ∈ ZFSet.omega.{u} then Classical.choose (total x hx) else ∅
   have spec : ∀ x (hx : x ∈ ZFSet.omega.{u}), witness x ∈ ZFSet.omega.{u} ∧
       (∅ : ZFSet.{u}) ∈ traceApp (traceApp R x) (witness x) := fun x hx => by
-    simp only [witness, dif_pos hx]
+    simp only [witness, dite_eq_left hx]
     exact Classical.choose_spec (total x hx)
   refine ⟨traceLam (graph ZFSet.omega witness), traceLam_graph_mem fun x hx => (spec x hx).1,
     fun x hx => ?_⟩

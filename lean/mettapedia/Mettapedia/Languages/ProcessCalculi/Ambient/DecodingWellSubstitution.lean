@@ -65,7 +65,7 @@ theorem names_cons {bound : List TypeExpr} {assignment : Assignment}
   | zero => rfl
   | succ index =>
       unfold Mettapedia.OSLF.MeTTaIL.ContextSubstitution.lift
-      rw [if_neg (by omega), isVariable_lift, Nat.add_sub_cancel]
+      rw [ite_eq_right (by omega), isVariable_lift, Nat.add_sub_cancel]
       exact names index (by simpa using found)
 
 /-- A message places no ambient. -/
@@ -174,7 +174,7 @@ theorem insideLoc_lift_iff {isLoc : Pattern → Prop} (locVariables : LocVariabl
     (components : List Pattern) (pattern : Pattern) :
     insideLoc isLoc count components (liftBVars 0 count pattern) ↔ isLoc pattern := by
   cases pattern with
-  | bvar _ => simp only [liftBVars, Nat.zero_le, if_true, insideLoc]; rw [if_neg (by omega), Nat.add_sub_cancel]
+  | bvar _ => simp only [liftBVars, Nat.zero_le, ite_true, insideLoc]; rw [ite_eq_right (by omega), Nat.add_sub_cancel]
   | fvar _ => rfl
   | _ => exact ⟨by simp [liftBVars, insideLoc], fun h => by have := locVariables _ h; simp [isVariable] at this⟩
 
@@ -183,7 +183,7 @@ theorem insideLoc_lift_variable {isLoc : Pattern → Prop} (count : Nat) (compon
     {pattern : Pattern} (isVar : isVariable pattern = true) :
     insideLoc isLoc count components (liftBVars 0 count pattern) ↔ isLoc pattern := by
   cases pattern with
-  | bvar _ => simp only [liftBVars, Nat.zero_le, if_true, insideLoc]; rw [if_neg (by omega), Nat.add_sub_cancel]
+  | bvar _ => simp only [liftBVars, Nat.zero_le, ite_true, insideLoc]; rw [ite_eq_right (by omega), Nat.add_sub_cancel]
   | fvar _ => rfl
   | _ => simp [isVariable] at isVar
 
@@ -210,7 +210,7 @@ theorem insideLoc_substitute {isLoc isLoc' : Pattern → Prop} {assignment : Ass
           (substitute (lift count assignment) pattern) ↔ insideLoc isLoc count components pattern) := by
   intro pattern isVar
   rcases variable_inside_or_outer isVar count with ⟨index, below, rfl⟩ | ⟨outer, outerVar, rfl⟩
-  · rw [substitute_lift_below below]; simp only [insideLoc, if_pos below]; exact sameMarked index
+  · rw [substitute_lift_below below]; simp only [insideLoc, ite_eq_left below]; exact sameMarked index
   · rw [substitute_lift_outer, insideLoc_lift_iff locVariables', insideLoc_lift_variable count components outerVar]
     exact compat outer outerVar
 
@@ -228,7 +228,7 @@ theorem insideLoc_apart {isLoc isLoc' : Pattern → Prop} {assignment : Assignme
   rcases variable_inside_or_outer isVar count with ⟨index, below, rfl⟩ | ⟨outer, outerVar, rfl⟩
   · rw [substitute_lift_below below] at member
     simp only [messageVariables, List.mem_singleton] at member; subst member
-    simp only [insideLoc, if_pos below] at inside notInside
+    simp only [insideLoc, ite_eq_left below] at inside notInside
     exact notInside ((sameMarked index).mp inside)
   · rw [substitute_lift_outer, messageVariables_lift] at member
     obtain ⟨inner, innerIn, rfl⟩ := List.mem_map.mp member
@@ -258,7 +258,7 @@ theorem underName_substitute {isLoc isLoc' : Pattern → Prop} {assignment : Ass
       | succ index =>
           show underName isLoc' (lift 1 assignment (index + 1)) ↔ isLoc (.bvar index)
           unfold Mettapedia.OSLF.MeTTaIL.ContextSubstitution.lift
-          rw [if_neg (by omega), Nat.add_sub_cancel, underName_lift_iff locVariables']
+          rw [ite_eq_right (by omega), Nat.add_sub_cancel, underName_lift_iff locVariables']
           exact compat (.bvar index) rfl
   | fvar name => exact compat (.fvar name) rfl
   | _ => simp [isVariable] at isVar
@@ -282,7 +282,7 @@ theorem underName_apart {isLoc isLoc' : Pattern → Prop} {assignment : Assignme
               liftBVars 0 1 (substitute assignment (.bvar index)) := by
             show lift 1 assignment (index + 1) = _
             unfold Mettapedia.OSLF.MeTTaIL.ContextSubstitution.lift
-            rw [if_neg (by omega), Nat.add_sub_cancel]; rfl
+            rw [ite_eq_right (by omega), Nat.add_sub_cancel]; rfl
           rw [moved, messageVariables_lift] at member
           obtain ⟨inner, innerIn, rfl⟩ := List.mem_map.mp member
           rw [underName_lift_iff locVariables'] at under
@@ -307,8 +307,8 @@ theorem nameOf_typed {free : FreeTypeContext} {bound : List TypeExpr} {component
       | [_, _, _], isName =>
           simp only [nameOf] at isName
           rcases triple_inv typed with ⟨isMarker, -, thirdTyped⟩ | ⟨listed, secondTyped, -⟩ | ⟨rfl, -, -⟩
-          · rw [if_pos isMarker, Option.some.injEq] at isName; exact isName ▸ thirdTyped
-          · rw [if_neg (not_marker_of_capability listed), if_pos listed, Option.some.injEq] at isName; exact isName ▸ secondTyped
+          · rw [ite_eq_left isMarker, Option.some.injEq] at isName; exact isName ▸ thirdTyped
+          · rw [ite_eq_right (not_marker_of_capability listed), ite_eq_left listed, Option.some.injEq] at isName; exact isName ▸ secondTyped
           · simp [markers, capabilities] at isName
       | [], isName | [_], isName | [_, _], isName | _ :: _ :: _ :: _ :: _, isName => simp [nameOf] at isName
   | _ => simp [nameOf] at isName
@@ -354,7 +354,7 @@ theorem substitute_lift_eq_below {assignment : Assignment} {count index : Nat} {
       · exfalso
         change lift count assignment other = .bvar index at same
         unfold Mettapedia.OSLF.MeTTaIL.ContextSubstitution.lift at same
-        rw [if_neg otherBelow] at same
+        rw [ite_eq_right otherBelow] at same
         exact lift_ne_below below same
   | fvar _ => cases same
   | _ => simp [substitute] at same

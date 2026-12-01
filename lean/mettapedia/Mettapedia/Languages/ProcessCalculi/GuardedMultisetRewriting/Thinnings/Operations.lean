@@ -263,12 +263,12 @@ theorem openF_spec [DecidableEq Head] : ∀ (fuel : ℕ) (St : Store Head) (d : 
       have rel := CTerm.relevant_toTree _ _ (hb.placed.ok canon)
       simp only [openF]
       by_cases unused : bit b.thin d = false
-      · rw [if_pos unused]
+      · rw [ite_eq_left unused]
         refine ⟨List.prefix_refl St, canon, ⟨hb.valid, trimmed_erase hb.trim unused, ?_⟩, ?_⟩
         · simp only; rw [ones_erase unused]; exact hb.ones_eq
         · simp only [unfold, decode, unfoldC]
           exact (instantiateAt_rename_unused rel unused _).symm
-      · rw [if_neg unused]
+      · rw [ite_eq_right unused]
         have used : bit b.thin d = true := by simpa using unused
         have varCase : nodeC St b.id = .var →
             St <+: St ∧ Canonical St ∧ CanonRef St (weakenRef (dropN d []) v) ∧
@@ -401,8 +401,8 @@ theorem openF_length_le [DecidableEq Head] : ∀ (fuel : ℕ) (St : Store Head) 
   | fuel + 1, St, d, v, b, canon, hv, hb, h => by
       simp only [openF]
       by_cases unused : bit b.thin d = false
-      · rw [if_pos unused]; simp
-      · rw [if_neg unused]
+      · rw [ite_eq_left unused]; simp
+      · rw [ite_eq_right unused]
         have used : bit b.thin d = true := by simpa using unused
         cases hn : St[b.id]? with
         | none => simp
@@ -436,7 +436,7 @@ theorem openF_length_le [DecidableEq Head] : ∀ (fuel : ℕ) (St : Store Head) 
                 have free : freeAt (unfold St b) d = true := by rw [freeAt_unfold canon hb]; exact used
                 rw [shows.2] at free ⊢
                 simp only [freeAt_node] at free
-                simp only [occNodes, free, if_true, occNodesFields_fieldsOfRefs]
+                simp only [occNodes, free, ite_true, occNodesFields_fieldsOfRefs]
                 rw [← hfs']
                 omega
 

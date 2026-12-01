@@ -119,8 +119,8 @@ theorem expansion_sources_typed {request : Request} (admitted : Admitted request
   cases task with
   | visit representative =>
       by_cases visited : (state.visited.map Representative.pattern).contains representative.pattern = true
-      · simp only [expand, visited, if_true, List.not_mem_nil] at member
-      · simp only [expand, if_neg visited, List.mem_append, List.mem_singleton] at member
+      · simp only [expand, visited, ite_true, List.not_mem_nil] at member
+      · simp only [expand, ite_eq_right visited, List.mem_append, List.mem_singleton] at member
         rcases member with (rule | equation) | incoming
         · exact ruleTasks_sources_typed request representative next rule
         · exact equationTasks_sources_typed request representative.pattern

@@ -51,8 +51,8 @@ def bellW : Sym2 (Fin (2 * 1) × Fin 3) → ℂ :=
   Sym2.lift ⟨fun x y => if x.2 = y.2 then 1 else 0, fun x y => by
     dsimp only
     by_cases h : x.2 = y.2
-    · rw [if_pos h, if_pos h.symm]
-    · rw [if_neg h, if_neg (Ne.symm h)]⟩
+    · rw [ite_eq_left h, ite_eq_left h.symm]
+    · rw [ite_eq_right h, ite_eq_right (Ne.symm h)]⟩
 
 theorem amplitude_bellW (c : Fin (2 * 1) → Fin 3) :
     amplitude bellW c = if c 0 = c 1 then 1 else 0 := by
@@ -66,7 +66,7 @@ theorem solvable_one : GHZ.Configuration.solvable 1 := by
   refine ⟨bellW, fun k => ?_, fun c hc => ?_⟩
   · rw [amplitude_bellW]
     simp [Amplitude.const]
-  · rw [amplitude_bellW, if_neg]
+  · rw [amplitude_bellW, ite_eq_right]
     intro h
     apply hc
     refine ⟨c 0, fun v => ?_⟩
@@ -115,7 +115,7 @@ theorem krennGu_all_dimensions (h : officialKrennGu) {D : ℕ} (hD : 3 ≤ D) :
     fun c hc => ?_⟩
   · rw [amplitude_restrict, hW]
     simp [Amplitude.const]
-  · rw [amplitude_restrict, hW, if_neg]
+  · rw [amplitude_restrict, hW, ite_eq_right]
     intro hconst
     exact hc ⟨c ⟨0, by omega⟩, fun v => Fin.castLE_injective hD (hconst v _)⟩
 
@@ -295,11 +295,11 @@ theorem herald (u : Fin (2 * X.n)) (c : Fin (2 * X.n) → Fin 3) :
           · rw [hupd _ y hy]; exact hc y v₀ hy hv₀
         rw [ex, ey]
     simp_rw [key]
-    rw [Finset.sum_ite_eq' Finset.univ (c v₀), if_pos (Finset.mem_univ _)]
+    rw [Finset.sum_ite_eq' Finset.univ (c v₀), ite_eq_left (Finset.mem_univ _)]
   · -- not constant off `u`: no choice at `u` makes the colouring constant
     push Not at hc
     obtain ⟨v, w, hvu, hwu, hvw⟩ := hc
-    refine Finset.sum_eq_zero fun a _ => if_neg fun h => hvw ?_
+    refine Finset.sum_eq_zero fun a _ => ite_eq_right fun h => hvw ?_
     have := h v w
     rwa [hupd a v hvu, hupd a w hwu] at this
 

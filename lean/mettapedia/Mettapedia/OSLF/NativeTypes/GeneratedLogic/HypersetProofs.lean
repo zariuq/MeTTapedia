@@ -144,20 +144,20 @@ theorem subst_graphFormula {Γ Γ' : Ctx Unit} (θ : Subst Symbol Γ Γ') :
     simp only [Formula.graphFragment, Bool.and_eq_true] at fragment
     replace fragment := fragment.2
     by_cases labelled : memberLabel label
-    · simp only [graphFormula, if_pos labelled, subst_existentialInline, subst_conjunctionFormula,
+    · simp only [graphFormula, ite_eq_left labelled, subst_existentialInline, subst_conjunctionFormula,
         subst_edgeFormula, subst_graphFormula (Subst.lift θ) inner fragment, subst_underElement,
         Mettapedia.Logic.HOL.subst_weaken]
       rfl
-    · simp only [graphFormula, if_neg labelled]
+    · simp only [graphFormula, ite_eq_right labelled]
       rfl
   | _, .necessarily label inner, fragment, x, env => by
     simp only [Formula.graphFragment, Bool.and_eq_true] at fragment
     replace fragment := fragment.2
     by_cases labelled : memberLabel label
-    · simp only [graphFormula, if_pos labelled, subst, subst_edgeFormula,
+    · simp only [graphFormula, ite_eq_left labelled, subst, subst_edgeFormula,
         subst_graphFormula (Subst.lift θ) inner fragment, subst_underElement, Mettapedia.Logic.HOL.subst_weaken]
       rfl
-    · simp only [graphFormula, if_neg labelled]
+    · simp only [graphFormula, ite_eq_right labelled]
       rfl
 
 theorem weaken_graphFormula {Γ : Ctx Unit} {σ : Ty Unit} {n : ℕ} (formula : Formula n)
@@ -534,7 +534,7 @@ def proveGraph : ∀ {n : ℕ} (formula : Formula n), Formula.graphFragment form
     have codeHolds := coding.hereditary next
     rw [show graphFormula coding (.possibly label inner) x env = existentialInline (σ := setTy) (conjunctionFormula
       (edgeFormula coding (graphEdges graph) (weaken x) (.var .vz)) (graphFormula coding inner (.var .vz) (underElement env)))
-      by simp only [graphFormula, if_pos stepped.1]]
+      by simp only [graphFormula, ite_eq_left stepped.1]]
     refine existentialIntro (witness (coding.code next)) (Proof.cast
       (instantiate_graphPossiblyBody coding fragmentInner _ x env).symm (conjunctionIntro ?_ ?_))
     · exact edgeIntro coding (entry := (node, next)) described
@@ -549,7 +549,7 @@ def proveGraph : ∀ {n : ℕ} (formula : Formula n), Formula.graphFragment form
     refine if labelled : memberLabel label then ?_ else ?_
     · rw [show graphFormula coding (.necessarily label inner) x env = .all (σ := setTy)
         (.imp (edgeFormula coding (graphEdges graph) (weaken x) (.var .vz)) (graphFormula coding inner (.var .vz)
-          (underElement env))) by simp only [graphFormula, if_pos labelled]]
+          (underElement env))) by simp only [graphFormula, ite_eq_left labelled]]
       have every : (graph.finite.elements.all fun next => !graph.finite.step node label next ||
           graph.finite.eval decision inner next) = true := holds
       refine .allI (.impI (edgeCases coding (graphEdges graph) (Proof.newest _) fun entry found => ?_))
@@ -569,7 +569,7 @@ def proveGraph : ∀ {n : ℕ} (formula : Formula n), Formula.graphFragment form
       · exact Proof.absurd (describesSomeDistinct (((laws.lift setTy).prepend _).prepend _) (coding.hereditary node)
           (coding.hereditary entry.1) (coding.apart node entry.1 (Ne.symm same))
           (Proof.prepend _ (describesSomeUnder described setTy _)) (conjunctionLeft (Proof.newest _)))
-    · rw [show graphFormula coding (.necessarily label inner) x env = truth by simp only [graphFormula, if_neg labelled]]
+    · rw [show graphFormula coding (.necessarily label inner) x env = truth by simp only [graphFormula, ite_eq_right labelled]]
       exact truthIntro
   | _, .sometimeBefore _ _, fragment, _, _, _, _, _, _, _, _, _, _, _
   | _, .alwaysBefore _ _, fragment, _, _, _, _, _, _, _, _, _, _, _
@@ -741,7 +741,7 @@ def refuteGraph : ∀ {n : ℕ} (formula : Formula n), Formula.graphFragment for
     refine if labelled : memberLabel label then ?_ else ?_
     · rw [show graphFormula coding (.possibly label inner) x env = existentialInline (σ := setTy) (conjunctionFormula
         (edgeFormula coding (graphEdges graph) (weaken x) (.var .vz)) (graphFormula coding inner (.var .vz)
-          (underElement env))) by simp only [graphFormula, if_pos labelled]]
+          (underElement env))) by simp only [graphFormula, ite_eq_left labelled]]
       have none : (graph.finite.elements.any fun next => graph.finite.step node label next &&
           graph.finite.eval decision inner next) = false := fails
       refine .impI (existentialElim (Proof.newest _) ?_)
@@ -761,7 +761,7 @@ def refuteGraph : ∀ {n : ℕ} (formula : Formula n), Formula.graphFragment for
       · exact describesSomeDistinct ((((laws.prepend _).lift setTy).prepend _).prepend _) (coding.hereditary node)
           (coding.hereditary entry.1) (coding.apart node entry.1 (Ne.symm same))
           (Proof.prepend _ (describesSomeUnder (described.prepend _) setTy _)) (conjunctionLeft (Proof.newest _))
-    · rw [show graphFormula coding (.possibly label inner) x env = falsity by simp only [graphFormula, if_neg labelled]]
+    · rw [show graphFormula coding (.possibly label inner) x env = falsity by simp only [graphFormula, ite_eq_right labelled]]
       exact .impI (Proof.newest _)
   | _, .necessarily label inner, fragment, Γ, Δ, laws, env, decision, refuse, node, fails, x, coreX, described => by
     have fragmentInner : Formula.graphFragment inner = true := by
@@ -786,7 +786,7 @@ def refuteGraph : ∀ {n : ℕ} (formula : Formula n), Formula.graphFragment for
     have codeHolds := coding.hereditary next
     rw [show graphFormula coding (.necessarily label inner) x env = .all (σ := setTy)
       (.imp (edgeFormula coding (graphEdges graph) (weaken x) (.var .vz)) (graphFormula coding inner (.var .vz)
-        (underElement env))) by simp only [graphFormula, if_pos stepped.1]]
+        (underElement env))) by simp only [graphFormula, ite_eq_left stepped.1]]
     refine .impI (.impE (refuteGraph inner fragmentInner (laws.prepend _) env decision (refuse.prepend _) next nextFails
       (witness (coding.code next)) (isCore_witness _)
       (describesSomeOfTerm (laws.prepend _) codeHolds (describedWitness (laws.prepend _) _ codeHolds))) ?_)

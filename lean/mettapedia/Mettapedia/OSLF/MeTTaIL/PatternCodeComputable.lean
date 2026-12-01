@@ -344,7 +344,7 @@ theorem bvarMapCode_patternCode {leaf : ℕ → ℕ → Pattern} {under : ℕ �
       cases pattern with
       | bvar index => exact absurd rfl (notBVar index)
       | _ => simp [patternCode]
-    rw [bvarMapCombine, if_neg tag, bvarMap_node leaf under q pattern notBVar, ← rebuildCode_patternCode,
+    rw [bvarMapCombine, ite_eq_right tag, bvarMap_node leaf under q pattern notBVar, ← rebuildCode_patternCode,
       List.map_map]
     rfl
 
@@ -491,14 +491,14 @@ theorem lift_renamed (relabel : ℕ → ℕ → ℕ) (data depth binders : ℕ) 
   funext index
   simp only [lift, renamed]
   by_cases below : index < binders
-  · rw [if_pos below, if_pos (show index < depth + binders by omega)]
-  · rw [if_neg below]
-    simp only [Substitution.liftBVars, ge_iff_le, Nat.zero_le, if_true]
+  · rw [ite_eq_left below, ite_eq_left (show index < depth + binders by omega)]
+  · rw [ite_eq_right below]
+    simp only [Substitution.liftBVars, ge_iff_le, Nat.zero_le, ite_true]
     by_cases inner : index - binders < depth
-    · rw [if_pos inner, if_pos (show index < depth + binders by omega)]
+    · rw [ite_eq_left inner, ite_eq_left (show index < depth + binders by omega)]
       congr 1
       omega
-    · rw [if_neg inner, if_neg (show ¬ index < depth + binders by omega)]
+    · rw [ite_eq_right inner, ite_eq_right (show ¬ index < depth + binders by omega)]
       congr 1
       rw [show index - (depth + binders) = index - binders - depth by omega]
       omega

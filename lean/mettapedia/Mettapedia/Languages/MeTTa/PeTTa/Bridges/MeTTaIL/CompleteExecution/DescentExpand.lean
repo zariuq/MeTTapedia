@@ -456,12 +456,12 @@ theorem expand_of_branch_returns (host : Effects.State) (environment : Environme
     descent_interpreted_eval [branch] unfolding [RetainedMatchingWire.Scheduled.taskTerm]
   | scanChildren depth bound type source limit cursor tail =>
     by_cases earlier : cursor < limit
-    · simp only [StructuralDescent.Scheduled.expand, dif_pos earlier]
+    · simp only [StructuralDescent.Scheduled.expand, dite_eq_left earlier]
       descent_interpreted_eval unfolding [earlier, RetainedMatchingWire.Scheduled.taskTerm,
         RetainedMatchingWire.Scheduled.expansionTerm, RetainedMatchingWire.Scheduled.resultTerm,
         RetainedMatchingWire.Scheduled.continuationTerm, CompleteExecution.DescentCodec.goalTerm,
         schedulerExpansionTerm]
-    · simp only [StructuralDescent.Scheduled.expand, dif_neg earlier]
+    · simp only [StructuralDescent.Scheduled.expand, dite_eq_right earlier]
       descent_interpreted_eval unfolding [earlier, RetainedMatchingWire.Scheduled.taskTerm,
         RetainedMatchingWire.Scheduled.expansionTerm, schedulerExpansionTerm]
 
@@ -685,9 +685,9 @@ theorem descent_expand_returns (state : State) (environment : Environment)
     descent_eval [matched] unfolding [StructuralDescent.Scheduled.expand]
   | scanChildren depth bound type source limit cursor tail =>
     by_cases earlier : cursor < limit
-    · simp only [StructuralDescent.Scheduled.expand, dif_pos earlier]
+    · simp only [StructuralDescent.Scheduled.expand, dite_eq_left earlier]
       descent_eval_bound [] unfolding [earlier]
-    · simp only [StructuralDescent.Scheduled.expand, dif_neg earlier]
+    · simp only [StructuralDescent.Scheduled.expand, dite_eq_right earlier]
       descent_eval_bound [] unfolding [earlier]
 
 /-- `gslt:descent:tick` is the scheduled machine's tick, given what `gslt:descent:expand` returns on

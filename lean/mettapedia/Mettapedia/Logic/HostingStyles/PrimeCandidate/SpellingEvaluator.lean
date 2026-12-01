@@ -270,7 +270,7 @@ theorem spellingAnswers_eq {Source : Type} {code : Source → Nat}
   have chosen : Classical.choose known = term :=
     injective (spelledAtom_injective ((Classical.choose_spec known).symm.trans reads))
   unfold spellingAnswers
-  rw [dif_pos known, chosen]
+  rw [dite_eq_left known, chosen]
 
 /-- Under the evaluator of an enumerated theory the run of a term, in the
 spelling of a place of its sequence, reduces to the run of the reduct at that
@@ -532,7 +532,7 @@ theorem spelledFan_step (index : Nat) :
     Relation.EqvGen.symm _ _ (spelledTerm_equiv _ index 0),
     spelled_step (Source := Nat) fanEnumeration.injective fanEnumeration.reduct
       (term := 0) (next := index) (depth := index)
-      (show (if (0 : Nat) = 0 then some index else none) = some index from if_pos rfl),
+      (show (if (0 : Nat) = 0 then some index else none) = some index from ite_eq_left rfl),
     Relation.EqvGen.refl _⟩
 
 /-- The theory of the sets of natural numbers, with no step. -/

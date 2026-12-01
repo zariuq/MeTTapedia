@@ -265,7 +265,7 @@ theorem queryStrength_eq_countP_div
   have hcard : (W.card : ℝ≥0∞) ≠ 0 := by
     exact_mod_cast fun h => hW (Multiset.card_eq_zero.mp h)
   unfold BinaryWorldModel.queryStrength BinaryEvidence.toStrength
-  rw [evidence_crispWorldModel, crispEvidence_total, if_neg hcard]
+  rw [evidence_crispWorldModel, crispEvidence_total, ite_eq_right hcard]
   simp only [crispEvidence]
   congr
 
@@ -299,7 +299,7 @@ theorem queryStrength_le_of_pointwise_on
   rw [hq₁, hq₂]
   by_cases hcard : (W.card : ℝ≥0∞) = 0
   · simp [hcard]
-  · simp only [hcard, if_false]
+  · simp only [hcard, ite_false]
     have hcount : (Multiset.countP p₁ W : ℝ≥0∞) ≤ (Multiset.countP p₂ W : ℝ≥0∞) := by
       exact_mod_cast countP_le_countP_of_imp_on W (fun x hx h => himp x (hW x hx) h)
     exact ENNReal.div_le_div_right hcount _

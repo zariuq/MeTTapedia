@@ -307,7 +307,7 @@ theorem subst_annotateWith_agree {k n : Nat} {L : Tm Head k} (fo : firstOrder L 
         | true => exact of_decide_eq_true h
         | false =>
             have hn : ¬ j = i := of_decide_eq_false h
-            exact absurd (show (if j = i then 1 else 0) = 0 from if_neg hn) hi
+            exact absurd (show (if j = i then 1 else 0) = 0 from ite_eq_right hn) hi
       subst hj
       exact e
   | const => intro i hi; exact absurd rfl hi

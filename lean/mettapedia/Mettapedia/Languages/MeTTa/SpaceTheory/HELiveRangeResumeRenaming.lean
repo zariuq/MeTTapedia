@@ -261,13 +261,13 @@ theorem resumeRange_related {Context World Parent : Type} (p : Equiv.Perm String
         rw [found]
         change (if resumed.args.space = env.services.contextPayload leftSite.typeContext then
           some (prepareRange leftSite firstDemand resumed layout frame first) else none) = some a
-        rw [if_pos named, original]
+        rw [ite_eq_left named, original]
       · unfold resumeRange
         rw [movedRead]
         change (if (resumed.rename p).args.space = env.services.contextPayload rightSite.typeContext then
           some (prepareRange rightSite secondDemand (resumed.rename p) (layout.rename p) (renameFrame p frame) second)
           else none) = some b
-        rw [if_pos selected, original, ← layout_renamed]
+        rw [ite_eq_left selected, original, ← layout_renamed]
     · have unselected :
           (resumed.rename p).args.space ≠ env.services.contextPayload rightSite.typeContext :=
         fun same => named (same.trans space.symm)

@@ -104,21 +104,21 @@ theorem plainAt_possibly {label : StepLabel} (labelled : memberLabel label) (inn
     (w : Term Symbol Γ setTy) :
     plainAt (.possibly label inner) w =
       existentialInline (σ := setTy) (conjunctionFormula (member (.var .vz) (weaken w)) (plainAt inner (.var .vz))) := by
-  simp only [plainAt, PlainFormula.toFormula, nativeFormula, if_pos labelled, native_env_irrelevant]
+  simp only [plainAt, PlainFormula.toFormula, nativeFormula, ite_eq_left labelled, native_env_irrelevant]
 
 theorem plainAt_possibly_unlabelled {label : StepLabel} (unlabelled : ¬ memberLabel label) (inner : PlainFormula)
     (w : Term Symbol Γ setTy) : plainAt (.possibly label inner) w = falsity := by
-  simp only [plainAt, PlainFormula.toFormula, nativeFormula, if_neg unlabelled]
+  simp only [plainAt, PlainFormula.toFormula, nativeFormula, ite_eq_right unlabelled]
 
 theorem plainAt_necessarily {label : StepLabel} (labelled : memberLabel label) (inner : PlainFormula)
     (w : Term Symbol Γ setTy) :
     plainAt (.necessarily label inner) w =
       .all (σ := setTy) (.imp (member (.var .vz) (weaken w)) (plainAt inner (.var .vz))) := by
-  simp only [plainAt, PlainFormula.toFormula, nativeFormula, if_pos labelled, native_env_irrelevant]
+  simp only [plainAt, PlainFormula.toFormula, nativeFormula, ite_eq_left labelled, native_env_irrelevant]
 
 theorem plainAt_necessarily_unlabelled {label : StepLabel} (unlabelled : ¬ memberLabel label) (inner : PlainFormula)
     (w : Term Symbol Γ setTy) : plainAt (.necessarily label inner) w = truth := by
-  simp only [plainAt, PlainFormula.toFormula, nativeFormula, if_neg unlabelled]
+  simp only [plainAt, PlainFormula.toFormula, nativeFormula, ite_eq_right unlabelled]
 
 theorem subst_plainAt : ∀ {Γ Γ' : Ctx Unit} (θ : Subst Symbol Γ Γ') (formula : PlainFormula)
     (w : Term Symbol Γ setTy), subst θ (plainAt formula w) = plainAt formula (subst θ w)

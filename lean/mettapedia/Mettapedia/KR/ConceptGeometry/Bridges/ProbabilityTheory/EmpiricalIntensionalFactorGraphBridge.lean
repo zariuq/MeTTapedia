@@ -787,7 +787,7 @@ theorem veWeight_eq_pairWeight
           (if pairSatisfies t constraints ((fullConfigEquiv t) x) then
             t.count ((fullConfigEquiv t) x).1 ((fullConfigEquiv t) x).2
           else 0)
-      rw [if_pos hRaw, if_pos hp']
+      rw [ite_eq_left hRaw, ite_eq_left hp']
       exact hpot
     · have hp' : ¬ pairSatisfies t constraints ((fullConfigEquiv t) x) :=
         fun hp' => hRaw (hSat.mpr hp')
@@ -800,7 +800,7 @@ theorem veWeight_eq_pairWeight
           (if pairSatisfies t constraints ((fullConfigEquiv t) x) then
             t.count ((fullConfigEquiv t) x).1 ((fullConfigEquiv t) x).2
           else 0)
-      rw [if_neg hRaw, if_neg hp']
+      rw [ite_eq_right hRaw, ite_eq_right hp']
   simpa [veWeight, pairWeight, combinedFactor, factors] using hsum
 
 theorem pairWeight_nil (t : FiniteFeatureWitnessCountTable Feature Witness) :
@@ -2912,7 +2912,7 @@ theorem lowerEnvelope_credalInheritanceGamble_eq
   by_cases hPrecise : credallyPreciseInheritance Γ M subConcept superConcept
   · rcases hPrecise with ⟨hSubLower, hSuperLower⟩
     apply le_antisymm
-    · rw [if_pos ⟨hSubLower, hSuperLower⟩]
+    · rw [ite_eq_left ⟨hSubLower, hSuperLower⟩]
       obtain ⟨g₀⟩ := ‹Nonempty Gate›
       have hmem :
           PrecisePrevision.dirac (g₀, g₀) ∈ gateCredalSet (Gate := Gate × Gate) :=
@@ -2931,7 +2931,7 @@ theorem lowerEnvelope_credalInheritanceGamble_eq
         (credalInheritanceGamble Γ M subConcept superConcept)
       intro P hP
       rcases hP with ⟨gs, rfl⟩
-      rw [if_pos ⟨hSubLower, hSuperLower⟩]
+      rw [ite_eq_left ⟨hSubLower, hSuperLower⟩]
       simp [credalInheritanceGamble, hSubLower gs.1, hSuperLower gs.2]
   · have hWitness :
         ∃ gs : Gate × Gate,
@@ -2943,7 +2943,7 @@ theorem lowerEnvelope_credalInheritanceGamble_eq
       exact ⟨fun g => (hNoWitness (g, Classical.choice ‹Nonempty Gate›)).1,
         fun g => (hNoWitness (Classical.choice ‹Nonempty Gate›, g)).2⟩
     apply le_antisymm
-    · rw [if_neg hPrecise]
+    · rw [ite_eq_right hPrecise]
       rcases hWitness with ⟨gs₀, hgs₀⟩
       have hmem :
           PrecisePrevision.dirac gs₀ ∈ gateCredalSet (Gate := Gate × Gate) :=
@@ -2973,7 +2973,7 @@ theorem lowerEnvelope_credalInheritanceGamble_eq
         (credalInheritanceGamble Γ M subConcept superConcept)
       intro P hP
       rcases hP with ⟨gs, rfl⟩
-      rw [if_neg hPrecise]
+      rw [ite_eq_right hPrecise]
       by_cases hgsClosed :
           AbstractInheritance.DualConcept.IsClosed (crispRelation (Γ gs.1) M)
               subConcept ∧
@@ -3002,7 +3002,7 @@ theorem upperEnvelope_credalInheritanceGamble_eq
         (credalInheritanceGamble Γ M subConcept superConcept)
       intro P hP
       rcases hP with ⟨gs, rfl⟩
-      rw [if_pos ⟨⟨gSub, hSub⟩, ⟨gSuper, hSuper⟩⟩]
+      rw [ite_eq_left ⟨⟨gSub, hSub⟩, ⟨gSuper, hSuper⟩⟩]
       by_cases hgsClosed :
           AbstractInheritance.DualConcept.IsClosed (crispRelation (Γ gs.1) M)
               subConcept ∧
@@ -3019,7 +3019,7 @@ theorem upperEnvelope_credalInheritanceGamble_eq
           (finite_credalRange_bddAbove (gateCredalSet (Gate := Gate × Gate))
             (credalInheritanceGamble Γ M subConcept superConcept))
           hmem
-      rw [if_pos ⟨⟨gSub, hSub⟩, ⟨gSuper, hSuper⟩⟩]
+      rw [ite_eq_left ⟨⟨gSub, hSub⟩, ⟨gSuper, hSuper⟩⟩]
       simpa [gateCredalSet, credalInheritanceGamble, hSub, hSuper] using hge
   · have hAllClosed :
         ∀ gs : Gate × Gate,
@@ -3041,7 +3041,7 @@ theorem upperEnvelope_credalInheritanceGamble_eq
         (credalInheritanceGamble Γ M subConcept superConcept)
       intro P hP
       rcases hP with ⟨gs, rfl⟩
-      rw [if_neg hJudgment]
+      rw [ite_eq_right hJudgment]
       simp [credalInheritanceGamble, AbstractInheritance.mem_finiteConceptFamily_iff,
         hAllClosed gs]
     · obtain ⟨g₀⟩ := ‹Nonempty Gate›
@@ -3055,7 +3055,7 @@ theorem upperEnvelope_credalInheritanceGamble_eq
           (finite_credalRange_bddAbove (gateCredalSet (Gate := Gate × Gate))
             (credalInheritanceGamble Γ M subConcept superConcept))
           hmem
-      rw [if_neg hJudgment]
+      rw [ite_eq_right hJudgment]
       simpa [gateCredalSet, credalInheritanceGamble,
         AbstractInheritance.mem_finiteConceptFamily_iff, hAllClosed gs₀] using hge
 
@@ -3073,11 +3073,11 @@ theorem credalEnvelopeWidth_credalInheritanceGamble_eq
       credallyPreciseInheritance_imp_judgment Γ M subConcept superConcept hPrecise
     have hNotImprecise :=
       not_credallyImpreciseInheritance_of_precise Γ M subConcept superConcept hPrecise
-    rw [if_neg hNotImprecise]
+    rw [ite_eq_right hNotImprecise]
     unfold credalEnvelopeWidth
     rw [lowerEnvelope_credalInheritanceGamble_eq,
       upperEnvelope_credalInheritanceGamble_eq]
-    rw [if_pos hPrecise, if_pos hJudgment]
+    rw [ite_eq_left hPrecise, ite_eq_left hJudgment]
     ring
   · by_cases hJudgment : credalInheritanceJudgment Γ M subConcept superConcept
     · have hImprecise : credallyImpreciseInheritance Γ M subConcept superConcept := by
@@ -3090,22 +3090,22 @@ theorem credalEnvelopeWidth_credalInheritanceGamble_eq
           intro hSuperLower
           exact hPrecise ⟨hSubLower, hSuperLower⟩
         · exact Or.inl hSubLower
-      rw [if_pos hImprecise]
+      rw [ite_eq_left hImprecise]
       unfold credalEnvelopeWidth
       rw [lowerEnvelope_credalInheritanceGamble_eq,
         upperEnvelope_credalInheritanceGamble_eq]
-      rw [if_neg hPrecise, if_pos hJudgment]
+      rw [ite_eq_right hPrecise, ite_eq_left hJudgment]
       ring
     · have hNotImprecise :
         ¬ credallyImpreciseInheritance Γ M subConcept superConcept := by
         intro hImprecise
         exact hJudgment
           (credallyImpreciseInheritance_imp_judgment Γ M subConcept superConcept hImprecise)
-      rw [if_neg hNotImprecise]
+      rw [ite_eq_right hNotImprecise]
       unfold credalEnvelopeWidth
       rw [lowerEnvelope_credalInheritanceGamble_eq,
         upperEnvelope_credalInheritanceGamble_eq]
-      rw [if_neg hPrecise, if_neg hJudgment]
+      rw [ite_eq_right hPrecise, ite_eq_right hJudgment]
       ring
 
 omit [Nonempty Obj] in
@@ -3118,13 +3118,13 @@ theorem credalEnvelopeWidthComplement_credalInheritanceGamble_eq
       if credallyImpreciseInheritance Γ M subConcept superConcept then 0 else 1 := by
   classical
   by_cases hImprecise : credallyImpreciseInheritance Γ M subConcept superConcept
-  · rw [if_pos hImprecise]
+  · rw [ite_eq_left hImprecise]
     rw [credalEnvelopeWidthComplement,
-      credalEnvelopeWidth_credalInheritanceGamble_eq, if_pos hImprecise]
+      credalEnvelopeWidth_credalInheritanceGamble_eq, ite_eq_left hImprecise]
     ring
-  · rw [if_neg hImprecise]
+  · rw [ite_eq_right hImprecise]
     rw [credalEnvelopeWidthComplement,
-      credalEnvelopeWidth_credalInheritanceGamble_eq, if_neg hImprecise]
+      credalEnvelopeWidth_credalInheritanceGamble_eq, ite_eq_right hImprecise]
     ring
 
 omit [Nonempty Obj] in
@@ -3144,18 +3144,18 @@ theorem credalEnvelopeMidpoint_credalInheritanceGamble_eq
     unfold credalEnvelopeMidpoint
     rw [lowerEnvelope_credalInheritanceGamble_eq,
       upperEnvelope_credalInheritanceGamble_eq]
-    rw [if_pos hPrecise, if_pos hJudgment, if_pos hPrecise]
+    rw [ite_eq_left hPrecise, ite_eq_left hJudgment, ite_eq_left hPrecise]
     ring
   · by_cases hJudgment : credalInheritanceJudgment Γ M subConcept superConcept
     · unfold credalEnvelopeMidpoint
       rw [lowerEnvelope_credalInheritanceGamble_eq,
         upperEnvelope_credalInheritanceGamble_eq]
-      rw [if_neg hPrecise, if_pos hJudgment, if_neg hPrecise, if_pos hJudgment]
+      rw [ite_eq_right hPrecise, ite_eq_left hJudgment, ite_eq_right hPrecise, ite_eq_left hJudgment]
       ring
     · unfold credalEnvelopeMidpoint
       rw [lowerEnvelope_credalInheritanceGamble_eq,
         upperEnvelope_credalInheritanceGamble_eq]
-      rw [if_neg hPrecise, if_neg hJudgment, if_neg hPrecise, if_neg hJudgment]
+      rw [ite_eq_right hPrecise, ite_eq_right hJudgment, ite_eq_right hPrecise, ite_eq_right hJudgment]
       ring
 
 omit [Nonempty Obj] in
@@ -3245,10 +3245,10 @@ theorem credalInheritanceTruthCoordinate
     globalEnvelopeMidpoint_credalInheritanceGamble_eq Γ M subConcept superConcept
   imprecise_width_eq_one := by
     intro hImprecise
-    rw [globalEnvelopeWidth_credalInheritanceGamble_eq, if_pos hImprecise]
+    rw [globalEnvelopeWidth_credalInheritanceGamble_eq, ite_eq_left hImprecise]
   imprecise_widthComplement_eq_zero := by
     intro hImprecise
-    rw [globalEnvelopeWidthComplement_credalInheritanceGamble_eq, if_pos hImprecise]
+    rw [globalEnvelopeWidthComplement_credalInheritanceGamble_eq, ite_eq_left hImprecise]
   imprecise_midpoint_eq_half := by
     intro hImprecise
     have hJudgment :=
@@ -3259,12 +3259,12 @@ theorem credalInheritanceTruthCoordinate
       exact not_credallyImpreciseInheritance_of_precise
         Γ M subConcept superConcept hPrecise hImprecise
     rw [globalEnvelopeMidpoint_credalInheritanceGamble_eq,
-      if_neg hNotPrecise, if_pos hJudgment]
+      ite_eq_right hNotPrecise, ite_eq_left hJudgment]
   precise_widthComplement_eq_one := by
     intro hPrecise
     have hNotImprecise :=
       not_credallyImpreciseInheritance_of_precise Γ M subConcept superConcept hPrecise
-    rw [globalEnvelopeWidthComplement_credalInheritanceGamble_eq, if_neg hNotImprecise]
+    rw [globalEnvelopeWidthComplement_credalInheritanceGamble_eq, ite_eq_right hNotImprecise]
 
 end RobustCredalFinitePairBridge
 

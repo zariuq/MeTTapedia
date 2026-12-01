@@ -478,10 +478,10 @@ private theorem matcher_mono_local : ∀ n : Nat,
             | (split at hx1
                · split at hx1
                  · rename_i hlen
-                   rw [if_pos hlen]
+                   rw [ite_eq_left hlen]
                    exact ihL _ _ _ _ (hsubRefl _) x hx1
                  · rename_i hlen
-                   rw [if_neg hlen]
+                   rw [ite_eq_right hlen]
                    exact hx1
                · exact hx1)
       · intro ls rs acc acc' hacc x hx
@@ -510,15 +510,15 @@ private theorem matcher_mono_local : ∀ n : Nat,
         | cons first rest =>
             simp only [hvalues] at hx ⊢
             by_cases hclass : Bindings.valuesConsistent (first :: rest) = true
-            · rw [if_pos hclass] at hx ⊢
+            · rw [ite_eq_left hclass] at hx ⊢
               by_cases hsame : first = val
               · have hbeq : (first == val) = true := by simp [hsame]
-                rw [if_pos hbeq] at hx ⊢
+                rw [ite_eq_left hbeq] at hx ⊢
                 exact hx
               · have hbeq : ¬ (first == val) = true := by simpa using hsame
-                rw [if_neg hbeq] at hx ⊢
+                rw [ite_eq_right hbeq] at hx ⊢
                 exact flatMap_bsub (ihA first val) (fun mb _ => ihM b mb) x hx
-            · rw [if_neg hclass] at hx ⊢
+            · rw [ite_eq_right hclass] at hx ⊢
               exact flatMap_bsub (ihL _ _ _ _ (hsubRefl _))
                 (fun mb _ => ihM b mb) x hx
       · intro b a c x hx
@@ -530,9 +530,9 @@ private theorem matcher_mono_local : ∀ n : Nat,
         | cons first rest =>
             simp only [hvalues] at hx ⊢
             by_cases hall : Bindings.valuesConsistent (first :: rest) = true
-            · rw [if_pos hall] at hx ⊢
+            · rw [ite_eq_left hall] at hx ⊢
               exact hx
-            · rw [if_neg hall] at hx ⊢
+            · rw [ite_eq_right hall] at hx ⊢
               cases rest with
               | nil => simp [Bindings.valuesConsistent] at hall
               | cons second tail =>
@@ -682,7 +682,7 @@ private theorem AssignmentValuesNonVar.assign
   intro w a hmem
   by_cases hbound : b.isBound v
   · unfold Bindings.assign at hmem
-    simp only [hbound, if_true] at hmem
+    simp only [hbound, ite_true] at hmem
     rcases List.mem_map.mp hmem with ⟨⟨k, old⟩, hold, hmap⟩
     by_cases hk : k = v
     · simp [hk] at hmap
@@ -1114,14 +1114,14 @@ private theorem matcherAssignmentsNonVar :
         | cons first rest =>
             simp only [hvalues] at h
             by_cases hclass : Bindings.valuesConsistent (first :: rest) = true
-            · rw [if_pos hclass] at h
+            · rw [ite_eq_left hclass] at h
               split at h
               · simp at h
                 subst out
                 exact hb
               · rcases List.mem_flatMap.mp h with ⟨mb, hmb, hmerge⟩
                 exact ihMerge hmerge hb (ihAtoms hmb)
-            · rw [if_neg hclass] at h
+            · rw [ite_eq_right hclass] at h
               rcases List.mem_flatMap.mp h with ⟨mb, hmb, hmerge⟩
               exact ihMerge hmerge hb
                 (ihLists hmb (by
@@ -1142,11 +1142,11 @@ private theorem matcherAssignmentsNonVar :
         | cons first rest =>
             simp only [candidate, hvalues] at h
             by_cases hclass : Bindings.valuesConsistent (first :: rest) = true
-            · rw [if_pos hclass] at h
+            · rw [ite_eq_left hclass] at h
               simp at h
               subst out
               exact hcandidate
-            · rw [if_neg hclass] at h
+            · rw [ite_eq_right hclass] at h
               cases rest with
               | nil => simp [Bindings.valuesConsistent] at hclass
               | cons second tail =>
@@ -1449,14 +1449,14 @@ private theorem matcherAssignmentsNodup :
         | cons first rest =>
             simp only [hvalues] at h
             by_cases hclass : Bindings.valuesConsistent (first :: rest) = true
-            · rw [if_pos hclass] at h
+            · rw [ite_eq_left hclass] at h
               split at h
               · simp at h
                 subst out
                 exact hb
               · rcases List.mem_flatMap.mp h with ⟨mb, hmb, hmerge⟩
                 exact ihMerge hmerge hb (ihAtoms hmb)
-            · rw [if_neg hclass] at h
+            · rw [ite_eq_right hclass] at h
               rcases List.mem_flatMap.mp h with ⟨mb, hmb, hmerge⟩
               exact ihMerge hmerge hb
                 (ihLists hmb (by
@@ -1477,11 +1477,11 @@ private theorem matcherAssignmentsNodup :
         | cons first rest =>
             simp only [candidate, hvalues] at h
             by_cases hclass : Bindings.valuesConsistent (first :: rest) = true
-            · rw [if_pos hclass] at h
+            · rw [ite_eq_left hclass] at h
               simp at h
               subst out
               exact hcandidate
-            · rw [if_neg hclass] at h
+            · rw [ite_eq_right hclass] at h
               cases rest with
               | nil => simp [Bindings.valuesConsistent] at hclass
               | cons second tail =>

@@ -157,7 +157,7 @@ theorem appends_le_tickets {root : Policy} (needs : append ∈ root.requires)
     | false =>
         exfalso
         have free := permitted u member
-        simp only [Permitted, ticket, Bool.false_eq_true, if_false] at free
+        simp only [Permitted, ticket, Bool.false_eq_true, ite_false] at free
         rcases inLineage u member with isRoot | inL
         · rw [isRoot] at free
           exact (Finset.mem_sdiff.mp free).2 needs
@@ -193,7 +193,7 @@ theorem native_free_appends (m : Nat) :
   refine ⟨nativeEdge_drops_requirement.1, ?_, ?_, List.length_replicate⟩
   · intro u member
     rw [List.eq_of_mem_replicate member]
-    simp only [Permitted, Bool.false_eq_true, if_false]
+    simp only [Permitted, Bool.false_eq_true, ite_false]
     decide
   · simp
 
@@ -322,15 +322,15 @@ theorem rowAdds_le_tickets {root : Policy} (needs : append ∈ root.requires)
     | false =>
         exfalso
         have free := permitted u member
-        simp only [AddPermitted, ticket, Bool.false_eq_true, if_false] at free
+        simp only [AddPermitted, ticket, Bool.false_eq_true, ite_false] at free
         have noFree : ¬ AddsRowFree (close u.1) := by
           rcases inLineage u member with isRoot | inL
           · rw [isRoot]
             exact closed_no_free_add (close_closed root) (requires_subset_close root needs)
           · exact serviceChain_no_free_add needs chain u.1 inL
         cases byWrite : u.2.1 with
-        | false => simp only [byWrite, Bool.false_eq_true, if_false] at free; exact noFree (Or.inl free)
-        | true => simp only [byWrite, if_true] at free; exact noFree (Or.inr free)
+        | false => simp only [byWrite, Bool.false_eq_true, ite_false] at free; exact noFree (Or.inl free)
+        | true => simp only [byWrite, ite_true] at free; exact noFree (Or.inr free)
   rw [← allTicketed]
   exact spent
 
@@ -379,8 +379,8 @@ theorem keepsRequirements_controls :
 
 /-- A ticketless append is permitted through the free child and not through the ticketed root. -/
 theorem permitted_controls : Permitted freeChild false ∧ ¬ Permitted ticketedRoot false := by
-  refine ⟨by simp only [Permitted, Bool.false_eq_true, if_false]; decide, ?_⟩
-  simp only [Permitted, Bool.false_eq_true, if_false]
+  refine ⟨by simp only [Permitted, Bool.false_eq_true, ite_false]; decide, ?_⟩
+  simp only [Permitted, Bool.false_eq_true, ite_false]
   decide
 
 /-- **Closing adds the write requirement exactly when `write` is held beside a requirement on
@@ -420,9 +420,9 @@ theorem addPermitted_controls :
     AddPermitted (close ticketedRoot) false true ∧
       ¬ AddPermitted (close ⟨{write}, {append}⟩) true false := by
   refine ⟨?_, ?_⟩
-  · simp only [AddPermitted, if_true, Bool.false_eq_true, if_false]
+  · simp only [AddPermitted, ite_true, Bool.false_eq_true, ite_false]
     decide
-  · simp only [AddPermitted, Bool.false_eq_true, if_false, if_true]
+  · simp only [AddPermitted, Bool.false_eq_true, ite_false, ite_true]
     decide
 
 /-- Requiring tickets for `write` too closes the requirements; requiring them for `append` alone

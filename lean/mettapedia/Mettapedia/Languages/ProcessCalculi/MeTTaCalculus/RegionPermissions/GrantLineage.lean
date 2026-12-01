@@ -89,7 +89,7 @@ theorem keepsRequirements_iff_offers {parent child : Policy} :
     have free : Offers child (r, true) := by
       simpa [Offers, ticketless] using ⟨eff, notRequired⟩
     have := within (r, true) free
-    simp only [Offers, if_true, ticketless, Finset.mem_sdiff] at this
+    simp only [Offers, ite_true, ticketless, Finset.mem_sdiff] at this
     exact this.2 required
 
 /-- Every usage. -/

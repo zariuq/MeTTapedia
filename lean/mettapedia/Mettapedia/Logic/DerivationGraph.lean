@@ -115,7 +115,7 @@ theorem Node.replay_eq_some_iff {rules : List J → J → Prop}
         rw [shape]
         change (if interface.isInstance node.witness earlier node.conclusion then
           some (cache.push node.conclusion) else none) = some (cache.push node.conclusion)
-        rw [if_pos valid]
+        rw [ite_eq_left valid]
 
 theorem Node.replay_sound {rules : List J → J → Prop}
     (interface : RuleWitness.{u, v} rules)
@@ -199,7 +199,7 @@ theorem replayFrom_preserves_lookup {rules : List J → J → Prop}
           apply ih remaining
           rw [node.replay_eq_push interface first]
           have inside : index < cache.size := (Array.getElem?_eq_some_iff.mp found).1
-          rw [Array.getElem?_push, if_neg (Nat.ne_of_lt inside)]
+          rw [Array.getElem?_push, ite_eq_right (Nat.ne_of_lt inside)]
           exact found
 
 /-- Replay interprets concatenation as composition of partial cache maps.
@@ -493,16 +493,16 @@ theorem LookupAgreement.push {source target : Array J} {address : Nat → Nat}
       obtain ⟨judgment, found⟩ := sourcePresent
       have targetFound := (agreement index).trans found
       have targetInside : address index < target.size := (Array.getElem?_eq_some_iff.mp targetFound).1
-      rw [Array.getElem?_push, if_neg (Nat.ne_of_lt targetInside)]
-      rw [Array.getElem?_push, if_neg newest]
+      rw [Array.getElem?_push, ite_eq_right (Nat.ne_of_lt targetInside)]
+      rw [Array.getElem?_push, ite_eq_right newest]
       exact agreement index
     · have later : source.size < index := by omega
       have shifted := future (index - source.size)
       have restored : source.size + (index - source.size) = index := by omega
       rw [restored] at shifted
       have targetLater : target.size < address index := by omega
-      rw [Array.getElem?_push, if_neg (Nat.ne_of_gt targetLater)]
-      rw [Array.getElem?_push, if_neg newest]
+      rw [Array.getElem?_push, ite_eq_right (Nat.ne_of_gt targetLater)]
+      rw [Array.getElem?_push, ite_eq_right newest]
       exact agreement index
 
 /-- The remaining local address tail starts after the newly appended node. -/

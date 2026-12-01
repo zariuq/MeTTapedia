@@ -276,10 +276,10 @@ theorem isNormalizer_normalForm : IsNormalizer destructorEquations (normalForm (
             obtain ⟨k, m⟩ := km
             by_cases hk : k = ts 0
             · have h1 := sencView_eq_some.mp hv
-              simp only [normalizing, hv, hk, if_true]
+              simp only [normalizing, hv, hk, ite_true]
               have := normal_args (f := DYFun.senc) rfl (h1 ▸ hts 1) 1
               simpa using this
-            · simp only [normalizing, hv, hk, if_false]
+            · simp only [normalizing, hv, hk, ite_false]
               rw [normalForm_func, hts']
               simp [normalizing, hv, hk]
     | verify =>
@@ -292,10 +292,10 @@ theorem isNormalizer_normalForm : IsNormalizer destructorEquations (normalForm (
             obtain ⟨k, m⟩ := km
             by_cases hk : Term.func DYFun.pk ![k] = ts 0
             · have h1 := signView_eq_some.mp hv
-              simp only [normalizing, hv, hk, if_true]
+              simp only [normalizing, hv, hk, ite_true]
               have := normal_args (f := DYFun.sign) rfl (h1 ▸ hts 1) 1
               simpa using this
-            · simp only [normalizing, hv, hk, if_false]
+            · simp only [normalizing, hv, hk, ite_false]
               rw [normalForm_func, hts']
               simp [normalizing, hv, hk]
     | pk => rw [normalizing, normalForm_func, hts']; rfl

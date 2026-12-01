@@ -89,7 +89,7 @@ theorem digitsTwo_primrec : Primrec (Nat.digits 2) := by
       have hDigits : Nat.digits 2 n =
           n % 2 :: Nat.digits 2 (n / 2) :=
         Nat.digits_eq_cons_digits_div (b := 2) (n := n) (by omega) hn
-      rw [if_neg hn]
+      rw [ite_eq_right hn]
       simpa [hdiv] using hDigits.symm
   exact hStrong.comp (Primrec.const ()) Primrec.id
 
@@ -345,7 +345,7 @@ theorem e1decode_e1encode_append (x : BinString) (rest : BinString) :
     simp only [e1encode, List.append_assoc, List.singleton_append]
     exact countLeadingTrues_replicate _ _
   rw [e1decode_eq_of_countLeadingTrues _ _ _ hcount]
-  rw [if_pos (by simp)]
+  rw [ite_eq_left (by simp)]
   rw [List.take_left, List.drop_left]
 
 /-- Every successful `e1decode` reconstructs the original input as the encoded
@@ -366,7 +366,7 @@ theorem e1decode_decompose {input head rest : BinString}
           · change (if n ≤ body.length then
                 some (body.take n, body.drop n) else none) =
                 some (head, rest) at h
-            rw [if_pos hn] at h
+            rw [ite_eq_left hn] at h
             have fields : (body.take n, body.drop n) = (head, rest) :=
               Option.some.inj h
             have hhead : body.take n = head := congrArg Prod.fst fields
@@ -379,7 +379,7 @@ theorem e1decode_decompose {input head rest : BinString}
           · change (if n ≤ body.length then
                 some (body.take n, body.drop n) else none) =
                 some (head, rest) at h
-            rw [if_neg hn] at h
+            rw [ite_eq_right hn] at h
             simp at h
 
 /-- Appending a suffix after a successfully decoded input leaves its head
@@ -471,7 +471,7 @@ theorem e2decode_e2encode_append (x : BinString) (rest : BinString) :
     e2decode (e2encode x ++ rest) = some (x, rest) := by
   simp only [e2decode, e2encode, List.append_assoc, e1decode_e1encode_append,
     ofBinaryBits_binaryBits]
-  rw [if_pos (by simp)]
+  rw [ite_eq_left (by simp)]
   rw [List.take_left, List.drop_left]
 
 /-- Appending a suffix after a successfully decoded `e2` field leaves its
@@ -489,7 +489,7 @@ theorem e2decode_append_of_success {input head rest : BinString}
       change (if n ≤ body.length then
         some (body.take n, body.drop n) else none) = some (head, rest) at h
       by_cases hn : n ≤ body.length
-      · rw [if_pos hn] at h
+      · rw [ite_eq_left hn] at h
         have decoded : (body.take n, body.drop n) = (head, rest) :=
           Option.some.inj h
         have hHead : body.take n = head := congrArg Prod.fst decoded
@@ -500,9 +500,9 @@ theorem e2decode_append_of_success {input head rest : BinString}
             some (head, rest ++ suffix)
         have hn' : n ≤ (body ++ suffix).length := by
           simpa using le_trans hn (Nat.le_add_right body.length suffix.length)
-        rw [if_pos hn', List.take_append_of_le_length hn,
+        rw [ite_eq_left hn', List.take_append_of_le_length hn,
           List.drop_append_of_le_length hn, hHead, hRest]
-      · rw [if_neg hn] at h
+      · rw [ite_eq_right hn] at h
         simp at h
 
 /-- The payload returned by a successful `e2` decode cannot be longer than
@@ -520,7 +520,7 @@ theorem e2decode_head_length_le {input head rest : BinString}
       change (if n ≤ body.length then
         some (body.take n, body.drop n) else none) = some (head, rest) at h
       by_cases hn : n ≤ body.length
-      · rw [if_pos hn] at h
+      · rw [ite_eq_left hn] at h
         have decoded : (body.take n, body.drop n) = (head, rest) :=
           Option.some.inj h
         have hHead : body.take n = head := congrArg Prod.fst decoded
@@ -531,7 +531,7 @@ theorem e2decode_head_length_le {input head rest : BinString}
           rw [hDecompose]
           simp
         omega
-      · rw [if_neg hn] at h
+      · rw [ite_eq_right hn] at h
         simp at h
 
 theorem e2encode_prefix {x y : BinString} (h : e2encode x <+: e2encode y) :

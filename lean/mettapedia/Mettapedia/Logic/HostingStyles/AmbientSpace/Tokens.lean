@@ -190,7 +190,7 @@ theorem mem_of_mergeBindings {second : Bindings} :
       | some existing =>
           simp only [mergeBindings, List.foldlM_cons, found, Option.bind_eq_bind] at same
           by_cases agree : (existing.2 == value) = true
-          · simp only [agree, if_true, Option.bind_some] at same
+          · simp only [agree, ite_true, Option.bind_some] at same
             rcases ih (first := first) same entry member with inFirst | inRest
             · exact .inl inFirst
             · exact .inr (List.mem_cons_of_mem _ inRest)
@@ -291,7 +291,7 @@ theorem tokens_asRule_eq_zero (pattern : Pattern) :
       intro zero
       obtain ⟨uncounted, clean⟩ := tokens_apply_eq_zero_iff.mp zero
       by_cases isVariable : label = "prime-variable"
-      · rw [asRule, if_pos isVariable]
+      · rw [asRule, ite_eq_left isVariable]
         rfl
       · rw [asRule_apply_of_ne isVariable]
         exact tokens_apply_eq_zero_iff.mpr ⟨uncounted, fun read member => by
@@ -312,7 +312,7 @@ theorem tokens_of_mem_storedAtoms (space : Pattern) :
       intro zero atom member
       obtain ⟨-, clean⟩ := tokens_apply_eq_zero_iff.mp zero
       by_cases isAdd : label = "prime-space-add"
-      · rw [storedAtoms, if_pos isAdd] at member
+      · rw [storedAtoms, ite_eq_left isAdd] at member
         rcases arguments with _ | ⟨stored, _ | ⟨rest, _ | ⟨extra, more⟩⟩⟩
         · simp [storedAtomsList] at member
         · simp [storedAtomsList] at member
@@ -321,7 +321,7 @@ theorem tokens_of_mem_storedAtoms (space : Pattern) :
           · exact clean _ (List.mem_cons_self ..)
           · exact ih rest (by simp) (clean rest (by simp)) atom inRest
         · simp [storedAtomsList] at member
-      · rw [storedAtoms, if_neg isAdd] at member
+      · rw [storedAtoms, ite_eq_right isAdd] at member
         cases member
   | hlambda binder body _ => intro _ atom member; simp [storedAtoms] at member
   | hmultiLambda arity binders body _ => intro _ atom member; simp [storedAtoms] at member

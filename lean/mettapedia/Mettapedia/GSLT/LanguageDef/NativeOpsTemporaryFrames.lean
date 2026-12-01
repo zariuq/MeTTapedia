@@ -103,7 +103,7 @@ theorem declare_temporary_protects {bound identity : Nat} (frame : TargetFrame)
       Bool.false_or]
   · intro candidate within
     have different : candidate ≠ identity := fun same => by subst candidate; omega
-    simp only [targetDeclareTemporary, different, if_false]
+    simp only [targetDeclareTemporary, different, ite_false]
 
 theorem update_temporary_protects {bound identity : Nat} (frame : TargetFrame)
     (value : TargetValue) (fresh : bound < identity) :
@@ -111,7 +111,7 @@ theorem update_temporary_protects {bound identity : Nat} (frame : TargetFrame)
   refine ⟨rfl, rfl, rfl, fun _ _ => rfl, ?_⟩
   intro candidate within
   have different : candidate ≠ identity := fun same => by subst candidate; omega
-  simp only [targetUpdateTemporary, different, if_false]
+  simp only [targetUpdateTemporary, different, ite_false]
 
 theorem declared_temporary_bound {frame : TargetFrame} {before after identity : Nat}
     (bounded : TemporaryNamesBound frame before) (extended : before ≤ after)
@@ -232,7 +232,7 @@ theorem updated_temporary_atom {World : Type} (interface : Interface) (frame : T
     (live : frame.temporaryNames.contains identity = true) :
     TargetAtomEval interface (targetUpdateTemporary frame identity value) state
       (.temporary identity type) value :=
-  .temporary (by simp only [targetUpdateTemporary, if_true]) live
+  .temporary (by simp only [targetUpdateTemporary, ite_true]) live
 
 theorem target_update_temporary_scoped {frame : TargetFrame} (hscope : TemporariesScoped frame)
     {identity : Nat} (live : frame.temporaryNames.contains identity = true) (value : TargetValue) :
@@ -244,7 +244,7 @@ theorem target_update_temporary_scoped {frame : TargetFrame} (hscope : Temporari
     subst candidate
     rw [live] at absent
     cases absent
-  simp only [targetUpdateTemporary, different, if_false]
+  simp only [targetUpdateTemporary, different, ite_false]
   exact hscope candidate absent
 
 /-- Updating a live newer descriptor preserves older private operands and

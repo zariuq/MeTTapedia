@@ -220,7 +220,7 @@ theorem result_slot_of_fresh (name : String) (value : Value) (fresh : name ∉ a
   have found : (privateBinding name value).lookup name = some (.assigned value) := by simp [privateBinding]
   unfold resultSlot
   rw [RawBindingReadout.resolve_unfold]
-  simp only [RawBindingReadout.body,List.not_mem_nil,if_false,found,run_map]
+  simp only [RawBindingReadout.body,List.not_mem_nil,ite_false,found,run_map]
   change (match RawBindingReadout.stored (run read (RawBindingReadout.walk .stored [name] value)).answer with
     | .value result => result
     | _ => .var name) = _

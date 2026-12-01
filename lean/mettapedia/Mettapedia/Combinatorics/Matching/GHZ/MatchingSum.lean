@@ -56,7 +56,7 @@ theorem vertex_equations [Nonempty V] (W : Sym2 (V × Fin 3) → ℂ)
     exact (Finset.sum_congr rfl hterms).symm
   rw [hsum]
   by_cases hjk : j = k
-  · rw [if_pos hjk]
+  · rw [ite_eq_left hjk]
     have : c = Amplitude.const k := by
       funext v
       by_cases hv : v = u
@@ -64,7 +64,7 @@ theorem vertex_equations [Nonempty V] (W : Sym2 (V × Fin 3) → ℂ)
       · rw [hcv v hv]; rfl
     rw [this]
     exact hone k
-  · rw [if_neg hjk]
+  · rw [ite_eq_right hjk]
     refine hzero c ?_
     rintro ⟨b, hb⟩
     obtain ⟨w, hw⟩ := Fintype.exists_ne_of_one_lt_card (by omega : 1 < Fintype.card V) u
@@ -117,7 +117,7 @@ theorem capAmp_of_const (W : Sym2 (V × Fin 3) → ℂ)
     intro a b
     obtain ⟨hp, hq, hr⟩ := hval a b
     by_cases h : a = v ∧ b = v
-    · rw [if_pos h]
+    · rw [ite_eq_left h]
       have : Function.update (Function.update cR p a) q b = Amplitude.const v := by
         funext x
         by_cases hxp : x = p
@@ -126,7 +126,7 @@ theorem capAmp_of_const (W : Sym2 (V × Fin 3) → ℂ)
           · rw [hxq, hq, h.2]; rfl
           · rw [hr x hxp hxq]; rfl
       rw [this]; exact hone v
-    · rw [if_neg h]
+    · rw [ite_eq_right h]
       refine hzero _ (fun ⟨m, hm⟩ => h ⟨?_, ?_⟩)
       · rw [← hp, hm p, ← hm w, hr w hwp hwq]
       · rw [← hq, hm q, ← hm w, hr w hwp hwq]
@@ -272,9 +272,9 @@ theorem monochromatic_row_independent [Nonempty V] (W : Sym2 (V × Fin 3) → �
   have e0 := vertex_equations W hone hzero u k k hV
   have e1 := vertex_equations W hone hzero u k j₁ hV
   have e2 := vertex_equations W hone hzero u k j₂ hV
-  rw [if_pos rfl] at e0
-  rw [if_neg hj₁] at e1
-  rw [if_neg hj₂] at e2
+  rw [ite_eq_left rfl] at e0
+  rw [ite_eq_right hj₁] at e1
+  rw [ite_eq_right hj₂] at e2
   rw [Finset.sum_congr rfl (fun v hv => by rw [h v (Finset.mem_erase.mp hv).1]; ring :
       ∀ v ∈ Finset.univ.erase u,
       W s((u, k), (v, k)) *
@@ -423,7 +423,7 @@ theorem exists_nonconst_background_nonzero [Nonempty V] (W : Sym2 (V × Fin 3) �
   classical
   -- the constant background makes some coordinate nonzero
   have hk := vertex_equations W hone hzero u k k (by omega)
-  rw [if_pos rfl] at hk
+  rw [ite_eq_left rfl] at hk
   obtain ⟨v₀, hv₀, hv₀ne⟩ : ∃ v₀ ∈ Finset.univ.erase u,
       W s((u, k), (v₀, k)) *
         pmSum W (Amplitude.const k) ((Finset.univ.erase u).erase v₀) ≠ 0 := by
@@ -576,7 +576,7 @@ theorem isGHZ_restrict_of_isGHZOn (W : Sym2 (V × Fin 3) → ℂ) {S : Finset V}
   · set c : V → Fin 3 := fun v => if hv : v ∈ S then c' ⟨v, hv⟩ else 0 with hcdef
     have hfun : (fun u : ↥S => c (u : V)) = c' := by
       funext u
-      simp only [hcdef, dif_pos u.2]
+      simp only [hcdef, dite_eq_left u.2]
     have hrestr := amplitude_restrictSites W S c
     rw [hfun] at hrestr
     rw [hrestr]
@@ -683,11 +683,11 @@ theorem descent_step_pendant (W : Sym2 (V × Fin 3) → ℂ)
   refine ⟨fun hz => hne (by rw [hz, mul_zero]), fun c' hc' => ?_⟩
   set T : Finset V := (S.erase u).erase v with hT
   set c : V → Fin 3 := fun z => if z ∈ T then c' z else k with hcdef
-  have hcT : ∀ z ∈ T, c z = c' z := by intro z hz; simp only [hcdef, if_pos hz]
+  have hcT : ∀ z ∈ T, c z = c' z := by intro z hz; simp only [hcdef, ite_eq_left hz]
   have huT : u ∉ T := by simp [hT]
   have hvT : v ∉ T := by simp [hT]
-  have hcu : c u = k := by simp only [hcdef, if_neg huT]
-  have hcv : c v = k := by simp only [hcdef, if_neg hvT]
+  have hcu : c u = k := by simp only [hcdef, ite_eq_right huT]
+  have hcv : c v = k := by simp only [hcdef, ite_eq_right hvT]
   have hkey := pmSum_delete_pendant W hmono hu hv hpend c hcu hcv
   have hzero : pmSum W c S = 0 := by
     refine h.2 c (fun hall => hc' (fun x hx y hy => ?_))

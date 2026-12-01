@@ -891,7 +891,7 @@ theorem unread_key_may_change
   apply run_eq_of_agrees store (Function.update store key value)
   intro read member
   have different : read.1 ≠ key := absent read member
-  rw [Function.update_apply, if_neg different]
+  rw [Function.update_apply, ite_eq_right different]
   exact run_agrees store (firstSuccessScan candidates) read member
 
 /-- A `Retained` state from the existing runner keeps the captured result when

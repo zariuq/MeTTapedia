@@ -93,11 +93,11 @@ theorem insert_count (constructor : Constructor arity) (position : Fin ((signatu
       intro other _
       by_cases same : other = position
       · subst other
-        simp only [RawContext.insert, dite_true, if_true, ne_eq, not_true_eq_false, dite_false, Nat.add_zero]
-      · simp only [RawContext.insert, dif_neg same, if_neg same, dif_pos same, Nat.zero_add]
+        simp only [RawContext.insert, dite_true, ite_true, ne_eq, not_true_eq_false, dite_false, Nat.add_zero]
+      · simp only [RawContext.insert, dite_eq_right same, ite_eq_right same, dite_eq_left same, Nat.zero_add]
     _ = observerCount supplied + siblingCount constructor position siblings := by
       rw [Finset.sum_add_distrib]
-      simp only [Finset.sum_ite_eq', Finset.mem_univ, if_true, siblingCount]
+      simp only [Finset.sum_ite_eq', Finset.mem_univ, ite_true, siblingCount]
 
 def contextObserverCount {source target : Srt arity}
     (supplied : RawContext (signature arity) (Parallel arity) source target) : Nat :=
@@ -123,8 +123,8 @@ theorem contextObserverCount_equation {source target : Srt arity}
       apply Finset.sum_congr rfl
       intro other _
       by_cases absent : other ≠ position
-      · simpa only [siblingCount, dif_pos absent] using observerCount_equation (siblings other absent)
-      · simp only [dif_neg absent]
+      · simpa only [siblingCount, dite_eq_left absent] using observerCount_equation (siblings other absent)
+      · simp only [dite_eq_right absent]
     exact congrArg₂ (fun count inner => constructorWeight constructor + count + inner) siblingRead inductionHypothesis
   · intro target parallel first second before after inner sibling inductionHypothesis
     exact congrArg₂ (· + ·) inductionHypothesis (observerCount_equation sibling)

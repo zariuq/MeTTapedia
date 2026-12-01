@@ -1585,7 +1585,7 @@ theorem root_terminal_drain {Context : Type} (program : Program)
         (policy := Policy.eagerValue) (program := program)
         (read environment reached.destination) reached.bindings
         (⟨world,reached,context⟩ : Cursor Context) localReturn)
-    simpa only [restoredScope,root,Option.isNone_none,if_true,answer,
+    simpa only [restoredScope,root,Option.isNone_none,ite_true,answer,
       reachedBindings,reachedDestination,
       Mettapedia.Languages.MeTTa.PeTTa.EagerDFS.Scope.record] using active
   have finalStep : ScopedSourcePath .eagerValue program
@@ -3004,16 +3004,16 @@ theorem InputInstance.weaken {program : Program} {scope targetScope : List Strin
   refine ⟨materializer,code.weaken included,?_,?_⟩
   · intro name member
     by_cases old : name ∈ scope
-    · simpa only [materializer,if_pos old] using
+    · simpa only [materializer,ite_eq_left old] using
         And.intro ((oldPassive name old).1.weaken included) (oldPassive name old).2
-    · simp only [materializer,if_neg old,Entry.Value.erase]
+    · simp only [materializer,ite_eq_right old,Entry.Value.erase]
       exact ⟨Value.variable member,NoErrorSymbol.variable name⟩
   · rw [inputEq]
     apply substitute_congr_of_typeVars
     intro name used
     have old : name ∈ scope := code.vars_covered name (by
       simpa only [Entry.Value.erase_ofAtom] using used)
-    simp only [materializer,if_pos old]
+    simp only [materializer,ite_eq_left old]
 
 theorem inputInstances_weaken
     {program : Program} {scope targetScope : List String}

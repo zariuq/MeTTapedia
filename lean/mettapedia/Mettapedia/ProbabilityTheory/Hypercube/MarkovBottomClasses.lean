@@ -203,7 +203,7 @@ theorem measurable_muller (family : Finset (Fin k) → Bool) : MeasurableSet {w 
     simp only [Set.mem_iUnion,Set.mem_ofPred_eq]
     constructor
     · intro yes
-      exact ⟨_,by rw [if_pos yes]; rfl⟩
+      exact ⟨_,by rw [ite_eq_left yes]; rfl⟩
     · rintro ⟨C,member⟩
       split at member
       · rename_i hit
@@ -241,7 +241,6 @@ theorem muller_probability (s : Fin k) (family : Finset (Fin k) → Bool) :
   rw [← FirstPassagePathLaw.event_law]
   apply measure_congr
   filter_upwards [almost_every_path K rows support s,recurrent_class K rows support s] with w eventual exactClass
-  apply propext
   constructor
   · intro accepted
     obtain ⟨T,_,terminal,_,_⟩ := eventual
@@ -250,7 +249,6 @@ theorem muller_probability (s : Fin k) (family : Finset (Fin k) → Bool) :
     exact ⟨T,by simp [mullerGoal,terminal,accepted]⟩
   · rintro ⟨t,hit⟩
     obtain ⟨terminal,accepted⟩ := Bool.and_eq_true_iff.mp hit
-    change family (recurrentStates w) = true
     rwa [exactClass t terminal]
 
 omit support

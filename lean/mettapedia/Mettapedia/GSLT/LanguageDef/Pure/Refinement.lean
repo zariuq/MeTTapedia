@@ -488,7 +488,7 @@ theorem actionLegal_eq_true_iff (goal : Expr) (state : State) (action : Action) 
           (state.maxLen - (state.tokensEmitted + 1)) = true := by
   unfold actionLegal
   by_cases htime : state.tokensEmitted < state.maxLen
-  · rw [if_pos htime]
+  · rw [ite_eq_left htime]
     cases hstep : rawStep goal state.core action with
     | none => simp
     | some next => simp [htime]

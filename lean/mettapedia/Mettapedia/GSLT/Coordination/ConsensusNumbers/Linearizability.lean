@@ -578,7 +578,7 @@ theorem spin_not_waitFree : ¬ spin.WaitFree := by
     · exact ⟨none, by simpa [cs, c] using later⟩
   obtain ⟨k, hk, idle⟩ := wf cs c (by simp [c]) exec 0 1 ⟨(), by simp [c, busyConfig]⟩
     (fun N => ⟨N + 1, by omega, by simp [cs]⟩)
-  exact idle ⟨(), by simp [c, busyConfig, if_neg (by omega : k ≠ 0)]⟩
+  exact idle ⟨(), by simp [c, busyConfig, ite_eq_right (by omega : k ≠ 0)]⟩
 
 end Controls
 

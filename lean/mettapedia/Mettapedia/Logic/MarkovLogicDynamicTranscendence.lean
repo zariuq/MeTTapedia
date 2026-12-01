@@ -231,7 +231,7 @@ private lemma infiniteMLNMassSemantics_queryProb_empty_eq_one
     (infiniteMLNMassSemantics M μ hμ).queryProb [] = 1 := by
   change (if (1 : ENNReal) = 0 then 0 else
     (μ : Measure (InfiniteWorld Atom)) (infiniteQueryEvent []) / 1) = 1
-  rw [if_neg one_ne_zero]
+  rw [ite_eq_right one_ne_zero]
   have huniv : infiniteQueryEvent ([] : ConstraintQuery Atom) = Set.univ := by
     ext ω
     simp [infiniteQueryEvent, satisfiesConstraints]
@@ -532,7 +532,7 @@ theorem DynamicTranscendenceStep.queryProb_approximately_preserved_of_uniformCon
         ((infiniteMLNMassSemantics M₁ μ₁ hμ₁).queryProb q).toReal =
           ((μ₁ : Measure (InfiniteWorld Atom)) (localQueryEvent Γ qΓ)).toReal := by
       unfold Mettapedia.ProbabilityTheory.MassSemantics.queryProb infiniteMLNMassSemantics
-      rw [if_neg (by simp), div_one]
+      rw [ite_eq_right (by simp), div_one]
       have hmeasureEvent :
           (μ₁ : Measure (InfiniteWorld Atom)) (infiniteQueryEvent q) =
             (μ₁ : Measure (InfiniteWorld Atom)) (localQueryEvent Γ qΓ) := by
@@ -542,7 +542,7 @@ theorem DynamicTranscendenceStep.queryProb_approximately_preserved_of_uniformCon
         ((infiniteMLNMassSemantics M₂ μ₂ hμ₂).queryProb q).toReal =
           ((μ₂ : Measure (InfiniteWorld Atom)) (localQueryEvent Γ qΓ)).toReal := by
       unfold Mettapedia.ProbabilityTheory.MassSemantics.queryProb infiniteMLNMassSemantics
-      rw [if_neg (by simp), div_one]
+      rw [ite_eq_right (by simp), div_one]
       have hmeasureEvent :
           (μ₂ : Measure (InfiniteWorld Atom)) (infiniteQueryEvent q) =
             (μ₂ : Measure (InfiniteWorld Atom)) (localQueryEvent Γ qΓ) := by

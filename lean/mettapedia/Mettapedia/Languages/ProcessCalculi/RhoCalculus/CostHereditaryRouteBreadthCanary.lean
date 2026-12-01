@@ -866,7 +866,7 @@ theorem rhoBreadthLeftProcessHereditaryValues_boundaryAssignment :
   unfold TypedCostRegionBoundaryTable.Values.assignment
   rw [decodeCostRegionSourceVariableName_boundary]
   unfold TypedCostRegionBoundaryTable.Values.resolve
-  simp only [if_pos]
+  simp only [ite_eq_left]
   exact rhoBreadthBoundaryChildA_normalizeHereditary
 
 /-- The single wrapped frame of each process sibling canonicalizes to the
@@ -1119,7 +1119,7 @@ theorem rhoBreadthOutputRole :
     rhoCIGSLT.declaredCostConstructorRole rhoBreadthOutputDeclared =
       .interactionPrincipal := by
   simp only [CIGSLT.declaredCostConstructorRole, ContinuationDecorationProfile.declaredCostConstructorRole, rhoBreadthOutputDeclared]
-  rw [if_pos]
+  rw [ite_eq_left]
   right
   apply Subtype.ext
   exact rhoInteractionCut_environment_constructor_value.symm

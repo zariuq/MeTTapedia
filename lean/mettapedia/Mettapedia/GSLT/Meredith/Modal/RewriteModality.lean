@@ -134,11 +134,11 @@ theorem ModalFormation.sortAssignment_eq {spec : ModalTypeSpec T}
   funext slot
   have bounded : slot.val < spec.position.relyArity + 1 := slot.isLt
   by_cases hslot : slot.val < spec.position.relyArity
-  · rw [dif_pos hslot]
+  · rw [dite_eq_left hslot]
     have same : slot = relySlot ⟨slot.val, hslot⟩ := Fin.ext rfl
     have key := formed.relySorted ⟨slot.val, hslot⟩
     rwa [← same] at key
-  · rw [dif_neg hslot]
+  · rw [dite_eq_right hslot]
     have same : slot = outputSlot spec.position.relyArity := by
       refine Fin.ext ?_
       simp only [outputSlot]

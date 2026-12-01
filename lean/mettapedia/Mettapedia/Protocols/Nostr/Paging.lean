@@ -334,12 +334,12 @@ theorem walk_complete_from (hcap : 0 < cap) (hnd : store.Nodup)
         | some v =>
           cases v with
           | zero =>
-            simp only [walk, hlast, hall, if_true]
+            simp only [walk, hlast, hall, ite_true]
             by_cases hgt : 0 < e.1
             · exact hold e (hinv e he hgt)
             · exact hforce 0 rfl e he (by omega)
           | succ w =>
-            simp only [walk, hlast, hall, if_true]
+            simp only [walk, hlast, hall, ite_true]
             apply ih (some w) _ _ (by simp [budget] at hb ⊢; omega) e he
             intro x hx hwx
             by_cases hgt : w + 1 < x.1
@@ -348,7 +348,7 @@ theorem walk_complete_from (hcap : 0 < cap) (hnd : store.Nodup)
       | false =>
         cases u with
         | none =>
-          simp only [walk, hlast, hall, Bool.false_eq_true, if_false]
+          simp only [walk, hlast, hall, Bool.false_eq_true, ite_false]
           apply ih (some last.1) _ _ ?_ e he
           · intro x hx hgt
             exact hbelow x (mem_window.mpr ⟨hx, rfl⟩) hgt
@@ -358,7 +358,7 @@ theorem walk_complete_from (hcap : 0 < cap) (hnd : store.Nodup)
         | some v =>
           have hlv : last.1 ≤ v := le_of_mem_window (mem_page hlast_mem)
           by_cases hlt : last.1 < v
-          · simp only [walk, hlast, hall, Bool.false_eq_true, if_false, hlt, if_true]
+          · simp only [walk, hlast, hall, Bool.false_eq_true, ite_false, hlt, ite_true]
             apply ih (some last.1) _ _ (by simp [budget] at hb ⊢; omega) e he
             intro x hx hgt
             by_cases hxv : v < x.1
@@ -367,12 +367,12 @@ theorem walk_complete_from (hcap : 0 < cap) (hnd : store.Nodup)
           · have heq : last.1 = v := by omega
             cases v with
             | zero =>
-              simp only [walk, hlast, hall, Bool.false_eq_true, if_false, hlt]
+              simp only [walk, hlast, hall, Bool.false_eq_true, ite_false, hlt]
               by_cases hgt : 0 < e.1
               · exact hold e (hinv e he hgt)
               · exact hsecond 0 rfl heq e he (by omega)
             | succ w =>
-              simp only [walk, hlast, hall, Bool.false_eq_true, if_false, hlt]
+              simp only [walk, hlast, hall, Bool.false_eq_true, ite_false, hlt]
               apply ih (some w) _ _ (by simp [budget] at hb ⊢; omega) e he
               intro x hx hgt
               by_cases hxv : w + 1 < x.1

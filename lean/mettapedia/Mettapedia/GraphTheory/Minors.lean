@@ -195,19 +195,19 @@ theorem IsTopMinor.isMinor {W : Type*} [Fintype W] [DecidableEq W]
       rcases hv_y with h_eq | ⟨z₂, hz₂⟩
       · exact hxy (tm.vertexMap.injective h_eq)
       · by_cases hadj_yz₂ : X.Adj y z₂
-        · simp only [dif_pos hadj_yz₂] at hz₂
+        · simp only [dite_eq_left hadj_yz₂] at hz₂
           by_cases hlt_yz₂ : y < z₂
-          · simp only [if_pos hlt_yz₂] at hz₂
+          · simp only [ite_eq_left hlt_yz₂] at hz₂
             exact (Finset.mem_filter.mp hz₂).2 ⟨x, rfl⟩
-          · simp only [if_neg hlt_yz₂] at hz₂
+          · simp only [ite_eq_right hlt_yz₂] at hz₂
             exact absurd hz₂ (by simp)
-        · simp only [dif_neg hadj_yz₂] at hz₂
+        · simp only [dite_eq_right hadj_yz₂] at hz₂
           exact absurd hz₂ (by simp)
     · -- v non-branch on some edgePath x z₁ with x < z₁
       by_cases hadj_xz₁ : X.Adj x z₁
-      · simp only [dif_pos hadj_xz₁] at hz₁
+      · simp only [dite_eq_left hadj_xz₁] at hz₁
         by_cases hlt_xz₁ : x < z₁
-        · simp only [if_pos hlt_xz₁] at hz₁
+        · simp only [ite_eq_left hlt_xz₁] at hz₁
           have hv_data₁ := Finset.mem_filter.mp hz₁
           have hv_not_branch : v ∉ Set.range tm.vertexMap := hv_data₁.2
           have hv_supp₁ : v ∈ (tm.edgePath x z₁ hadj_xz₁).support :=
@@ -215,9 +215,9 @@ theorem IsTopMinor.isMinor {W : Type*} [Fintype W] [DecidableEq W]
           rcases hv_y with rfl | ⟨z₂, hz₂⟩
           · exact hv_not_branch ⟨y, rfl⟩
           · by_cases hadj_yz₂ : X.Adj y z₂
-            · simp only [dif_pos hadj_yz₂] at hz₂
+            · simp only [dite_eq_left hadj_yz₂] at hz₂
               by_cases hlt_yz₂ : y < z₂
-              · simp only [if_pos hlt_yz₂] at hz₂
+              · simp only [ite_eq_left hlt_yz₂] at hz₂
                 have hv_data₂ := Finset.mem_filter.mp hz₂
                 have hv_supp₂ : v ∈ (tm.edgePath y z₂ hadj_yz₂).support :=
                   List.mem_toFinset.mp hv_data₂.1
@@ -226,10 +226,10 @@ theorem IsTopMinor.isMinor {W : Type*} [Fintype W] [DecidableEq W]
                 · exact hxy rfl
                 · -- After subst: x < y and y < x — contradiction
                   exact absurd (lt_trans hlt_xz₁ hlt_yz₂) (lt_irrefl _)
-              · simp only [if_neg hlt_yz₂] at hz₂; exact absurd hz₂ (by simp)
-            · simp only [dif_neg hadj_yz₂] at hz₂; exact absurd hz₂ (by simp)
-        · simp only [if_neg hlt_xz₁] at hz₁; exact absurd hz₁ (by simp)
-      · simp only [dif_neg hadj_xz₁] at hz₁; exact absurd hz₁ (by simp)
+              · simp only [ite_eq_right hlt_yz₂] at hz₂; exact absurd hz₂ (by simp)
+            · simp only [dite_eq_right hadj_yz₂] at hz₂; exact absurd hz₂ (by simp)
+        · simp only [ite_eq_right hlt_xz₁] at hz₁; exact absurd hz₁ (by simp)
+      · simp only [dite_eq_right hadj_xz₁] at hz₁; exact absurd hz₁ (by simp)
   · -- branchConnected: hub connectivity through vertexMap x
     intro x ⟨u, hu⟩ ⟨v, hv⟩
     have hx_mem : (tm.vertexMap x : V) ∈ (↑(B x) : Set V) :=
@@ -248,9 +248,9 @@ theorem IsTopMinor.isMinor {W : Type*} [Fintype W] [DecidableEq W]
       rcases hw_finset with rfl | ⟨y', hy'⟩
       · exact absurd rfl heq
       · by_cases hadj_xy' : X.Adj x y'
-        · simp only [dif_pos hadj_xy'] at hy'
+        · simp only [dite_eq_left hadj_xy'] at hy'
           by_cases hlt_xy' : x < y'
-          · simp only [if_pos hlt_xy'] at hy'
+          · simp only [ite_eq_left hlt_xy'] at hy'
             have hw_data := Finset.mem_filter.mp hy'
             have hw_supp : w ∈ (tm.edgePath x y' hadj_xy').support :=
               List.mem_toFinset.mp hw_data.1
@@ -278,15 +278,15 @@ theorem IsTopMinor.isMinor {W : Type*} [Fintype W] [DecidableEq W]
               · -- z is non-branch, on edgePath x y' with x < y' → z ∈ B(x)
                 exact Finset.mem_coe.mpr (Finset.mem_union_right _
                   (Finset.mem_biUnion.mpr ⟨y', Finset.mem_univ y', by
-                    simp only [dif_pos hadj_xy', if_pos hlt_xy']
+                    simp only [dite_eq_left hadj_xy', ite_eq_left hlt_xy']
                     exact Finset.mem_filter.mpr
                       ⟨List.mem_toFinset.mpr hz_path, hz_branch⟩⟩))
             -- Convert prefix walk to induced-subgraph reachability
             exact reachable_in_induced_of_walk G
               ((tm.edgePath x y' hadj_xy').takeUntil w hw_supp) hpfx_in_B
-          · simp only [if_neg hlt_xy'] at hy'
+          · simp only [ite_eq_right hlt_xy'] at hy'
             exact absurd hy' (by simp)
-        · simp only [dif_neg hadj_xy'] at hy'
+        · simp only [dite_eq_right hadj_xy'] at hy'
           exact absurd hy' (by simp)
   · -- branchAdj: case split on canonical direction
     intro x y hadj
@@ -326,7 +326,7 @@ theorem IsTopMinor.isMinor {W : Type*} [Fintype W] [DecidableEq W]
             · exact hu_ne_x hw.symm
             · exact hu_ne_y hw.symm
           exact Finset.mem_union_right _ (Finset.mem_biUnion.mpr ⟨y, Finset.mem_univ y, by
-            simp only [dif_pos hadj, if_pos hlt]
+            simp only [dite_eq_left hadj, ite_eq_left hlt]
             exact Finset.mem_filter.mpr
               ⟨List.mem_toFinset.mpr hu_support, hu_not_branch⟩⟩)
       exact ⟨u, hu_Bx, tm.vertexMap y,
@@ -371,7 +371,7 @@ theorem IsTopMinor.isMinor {W : Type*} [Fintype W] [DecidableEq W]
             · exact hu_ne_y hw.symm
             · exact hu_ne_x hw.symm
           exact Finset.mem_union_right _ (Finset.mem_biUnion.mpr ⟨x, Finset.mem_univ x, by
-            simp only [dif_pos hadj_yx, if_pos hlt_yx]
+            simp only [dite_eq_left hadj_yx, ite_eq_left hlt_yx]
             exact Finset.mem_filter.mpr
               ⟨List.mem_toFinset.mpr hu_support, hu_not_branch⟩⟩)
       exact ⟨tm.vertexMap x, Finset.mem_union_left _ (Finset.mem_singleton_self _),

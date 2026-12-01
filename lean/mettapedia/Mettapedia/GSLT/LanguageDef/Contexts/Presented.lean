@@ -258,9 +258,9 @@ theorem Context.fill_resp {arity : Type} {holes : arity → Interface} {result :
         rw [before, after]
         apply context.fill_update_resp base
         by_cases present : index ∈ changed
-        · simp only [present, if_true]
+        · simp only [present, ite_true]
           exact (termSetoid base presentation.language _).iseqv.refl _
-        · simp only [present, if_false]
+        · simp only [present, ite_false]
           exact equivalent index
   have final := mixed context.shape.holes
   have same : context.fill (fun index =>

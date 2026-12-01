@@ -130,7 +130,7 @@ theorem eval_read {env : List Nat} {w : Nat} (hw : env[0]? = some w) {p : Place}
   · rename_i h0
     have hs : p.slot.shift < 64 := hs.resolve_left h0
     have hg := LayoutAlgebra.get_lt w p.slot.shift p.slot.width
-    simp only [eval, eval_field (env := env) (x := .var 0) (w := w) hw hs hn, hlit, if_true, lift2_some,
+    simp only [eval, eval_field (env := env) (x := .var 0) (w := w) hw hs hn, hlit, ite_true, lift2_some,
       Option.some.injEq]
     exact Nat.mod_eq_of_lt (by omega)
 
@@ -177,7 +177,7 @@ theorem eval_walk (W : Nat) (hW : W ≤ 64) (leafExpr : Case → Expr) (f : Case
       have hshift : W - (d + 1) < 64 := by omega
       have htest : eval [w] (bitClear W d) =
           some (if w / 2 ^ (W - (d + 1)) % 2 = 0 then 1 else 0) := by
-        simp only [bitClear, eval, hbit, hshift, if_true, show (1 : Nat) < top by decide,
+        simp only [bitClear, eval, hbit, hshift, ite_true, show (1 : Nat) < top by decide,
           show (0 : Nat) < top by decide, List.getElem?_cons_zero, Option.map_some, lift2_some,
           Nat.and_one_is_mod]
       have hlow : w % 2 ^ (W - d) % 2 ^ (W - d - 1) = w % 2 ^ (W - (d + 1)) := by
@@ -189,8 +189,8 @@ theorem eval_walk (W : Nat) (hW : W ≤ 64) (leafExpr : Case → Expr) (f : Case
       unfold walkAt
       simp only [Trie.locate, hsel, hlow]
       by_cases hb : w / 2 ^ (W - (d + 1)) % 2 = 0
-      · rw [if_pos hb, if_pos hb]
-        simp only [choose_some, ne_eq, Nat.one_ne_zero, not_false_eq_true, if_true]
+      · rw [ite_eq_left hb, ite_eq_left hb]
+        simp only [choose_some, ne_eq, Nat.one_ne_zero, not_false_eq_true, ite_true]
         rw [eval_walk W hW leafExpr f z (d + 1) w (by omega) hlz hw]
         unfold walkAt
         rw [show W - d - 1 = W - (d + 1) by omega]
@@ -200,8 +200,8 @@ theorem eval_walk (W : Nat) (hW : W ≤ 64) (leafExpr : Case → Expr) (f : Case
         rw [show W - d - (l.2.2 + 1) = W - (d + 1) - l.2.2 by omega,
           Nat.mod_mod_of_dvd _ (Nat.pow_dvd_pow 2 (by omega : W - (d + 1) - l.2.2 ≤ W - (d + 1))),
           Nat.mod_mod_of_dvd _ (Nat.pow_dvd_pow 2 (by omega : W - (d + 1) - l.2.2 ≤ W - d))]
-      · rw [if_neg hb, if_neg hb]
-        simp only [choose_some, ne_eq, not_true_eq_false, if_false]
+      · rw [ite_eq_right hb, ite_eq_right hb]
+        simp only [choose_some, ne_eq, not_true_eq_false, ite_false]
         rw [eval_walk W hW leafExpr f o (d + 1) w (by omega) hlo hw]
         unfold walkAt
         rw [show W - d - 1 = W - (d + 1) by omega]
@@ -447,7 +447,7 @@ theorem eval_write {env : List Nat} {j x : Nat} (hx : env[j]? = some x) {p : Pla
       have h3 : 2 ^ p.slot.width * 2 ^ p.slot.shift ≤ top := by
         rw [← Nat.pow_add]; exact Nat.pow_le_pow_right (by omega) (by omega)
       omega
-    simp only [eval, hx, hoffl, mask_lt hn, hs, if_true, lift2_some, Option.map_some, hsub,
+    simp only [eval, hx, hoffl, mask_lt hn, hs, ite_true, lift2_some, Option.map_some, hsub,
       and_two_pow_sub_one_eq_mod, Nat.mod_eq_of_lt hlt]
 
 theorem eval_pack (env : List Nat) : ∀ (ps : List Place) (j : Nat),
@@ -486,7 +486,7 @@ theorem testBit_orPack : ∀ (ps : List Place) (v : List Nat) (i : Nat),
       have ih := testBit_orPack ps xs i (by simpa [slotsOf] using hd.2)
       simp only [slotsOf] at ih
       by_cases hh : p.slot.holds i = true
-      · rw [if_pos hh, lookup_none_of_disjoint hh _ _ hd.1] at *
+      · rw [ite_eq_left hh, lookup_none_of_disjoint hh _ _ hd.1] at *
         simp only at ih
         rw [ih]
         unfold Slot.holds at hh
@@ -494,7 +494,7 @@ theorem testBit_orPack : ∀ (ps : List Place) (v : List Nat) (i : Nat),
         have h1 : p.slot.shift ≤ i := hh.1
         have h2 : i - p.slot.shift < p.slot.width := by omega
         simp [h1, h2]
-      · rw [if_neg hh, ih]
+      · rw [ite_eq_right hh, ih]
         unfold Slot.holds at hh
         simp only [decide_eq_true_eq, not_and, Nat.not_lt] at hh
         by_cases h1 : p.slot.shift ≤ i
@@ -556,7 +556,7 @@ theorem eval_word {W : Nat} (hW : W ≤ 64) {env : List Nat} {l : Case × Nat ×
     rw [← Nat.pow_add, show l.2.2 + (W - l.2.2) = W by omega] at this
     have : 2 ^ W ≤ top := Nat.pow_le_pow_right (by omega) hW
     omega
-  simp only [wordExpr, eval, hpre, if_true, hpack, lift2_some, wordOf, pack_eq_orPack hdis, Option.some.injEq]
+  simp only [wordExpr, eval, hpre, ite_true, hpack, lift2_some, wordOf, pack_eq_orPack hdis, Option.some.injEq]
   rw [Nat.mul_comm, two_pow_add_eq_or_of_lt hlow]
 
 theorem eval_encodeList {W : Nat} (hW : W ≤ 64) (env : List Nat) (henv : ∀ x ∈ env, x < top) :
@@ -570,9 +570,9 @@ theorem eval_encodeList {W : Nat} (hW : W ≤ 64) (env : List Nat) (henv : ∀ x
       have hadm := eval_admits env henv l.1 (fun p hp => (hw.1 p hp).1) hlen.symm
       simp only [encodeExpr, eval, hadm, choose_some, List.find?_cons]
       by_cases ha : l.1.admits env = true
-      · simp only [ha, if_true, ne_eq, Nat.one_ne_zero, not_false_eq_true, Option.map_some, Option.getD_some]
+      · simp only [ha, ite_true, ne_eq, Nat.one_ne_zero, not_false_eq_true, Option.map_some, Option.getD_some]
         exact eval_word hW hw hlen.symm ha
-      · simp only [ha, Bool.false_eq_true, if_false, ne_eq, not_true_eq_false]
+      · simp only [ha, Bool.false_eq_true, ite_false, ne_eq, not_true_eq_false]
         simpa using hrest
 
 theorem eval_admitsAnyList (env : List Nat) (henv : ∀ x ∈ env, x < top) : ∀ ls : List (Case × Nat × Nat),
@@ -644,7 +644,7 @@ theorem eval_set {w x : Nat} {p : Place} (hf : fits64 p = true) (hw : w < top)
         rw [← Nat.pow_add]; exact Nat.pow_le_pow_right (by omega) (by omega)
       omega
     have hwr := eval_write (env := [w, x]) (j := 1) rfl hf hlo hhi hin
-    simp only [eval, hm, if_true, List.getElem?_cons_zero, Option.map_some, lift2_some, hwr, Option.some.injEq]
+    simp only [eval, hm, ite_true, List.getElem?_cons_zero, Option.map_some, lift2_some, hwr, Option.some.injEq]
     apply eq_of_testBit_eq
     intro i
     simp only [testBit_or, testBit_and, testBit_xor, testBit_set, testBit_mul_two_pow, testBit_mod_two_pow,
@@ -728,7 +728,7 @@ theorem eval_apply {fields : List (Slot × Kind)} {W : Nat} (op : LayoutKinds.Op
     eval [w] (applyExpr (maskOf fields (LayoutKinds.keeps op))) = some (LayoutKinds.apply fields W op w) := by
   have htop : maskOf fields (LayoutKinds.keeps op) < top :=
     Nat.lt_of_lt_of_le hm (Nat.pow_le_pow_right (by omega) hW)
-  simp only [applyExpr, eval, htop, if_true, List.getElem?_cons_zero, lift2_some, LayoutKinds.apply,
+  simp only [applyExpr, eval, htop, ite_true, List.getElem?_cons_zero, lift2_some, LayoutKinds.apply,
     Nat.and_two_pow_sub_one_of_lt_two_pow (Nat.and_lt_two_pow _ hm)]
 
 theorem maskOf_lt {W : Nat} (p : Kind → Bool) : ∀ fields : List (Slot × Kind),

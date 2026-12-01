@@ -160,9 +160,9 @@ theorem reached_mono {e₁ e₂ : Pool D Γ (equations E)} {r₁ r₂ : Pool D �
 
 private theorem equation_pool (formed : FormationSensitive.ContextFormation R Γ)
     (good : ∀ e ∈ E, e.Qualified R) (x y : Tm H n) :
-    Equated R (fun e => e ∈ E) Γ A x y ↔ ∃ pool : Pool D Γ (equations E),
+    Equated R {e | e ∈ E} Γ A x y ↔ ∃ pool : Pool D Γ (equations E),
       ReflTransGen (fun u v => (u,v) ∈ edges D Γ A (equations E) pool) x y := by
-  let logical := Relation.SymmGen (InstanceAt R (fun e => e ∈ E) Γ A)
+  let logical := Relation.SymmGen (InstanceAt R {e | e ∈ E} Γ A)
   have one (u v) : logical u v ↔ ∃ c : Receipts.Instance D (equations E) Γ, c.endpoints D A = some (u,v) :=
     (StructuralModuloPrograms.instances_equations E good Γ A u v).symm.trans
       (Receipts.instance_iff D (equations E) formed A u v)
@@ -185,7 +185,7 @@ private theorem equation_pool (formed : FormationSensitive.ContextFormation R Γ
     exact (one u v).mpr ⟨c,ok⟩
 
 theorem source_step_iff (formed : FormationSensitive.ContextFormation R Γ) (good : ∀ e ∈ E, e.Qualified R)
-    (s t : Tm H n) : (modulo R (fun e => e ∈ E) (fun r => r ∈ P) Γ A).Step s t ↔
+    (s t : Tm H n) : (modulo R {e | e ∈ E} {r | r ∈ P} Γ A).Step s t ↔
       ∃ eqPool rulePool, t ∈ stepSet D E P Γ A eqPool rulePool s := by
   constructor
   · rintro ⟨u,v,first,move,last⟩
@@ -203,12 +203,12 @@ theorem source_step_iff (formed : FormationSensitive.ContextFormation R Γ) (goo
       (Receipts.instance_iff D P formed A u v).mpr ⟨c,ok⟩,(equation_pool D E Γ A formed good v t).mpr ⟨ep,post⟩⟩
 
 theorem fiber_iff (formed : Formed R Γ A) (eg : ∀ e ∈ E, e.Qualified R) (pg : ∀ r ∈ P, r.Qualified R)
-    (s t : (fiber R (fun e => e ∈ E) (fun r => r ∈ P) Γ A).Term) :
-    (fiber R (fun e => e ∈ E) (fun r => r ∈ P) Γ A).MultiStep s t ↔
+    (s t : (fiber R {e | e ∈ E} {r | r ∈ P} Γ A).Term) :
+    (fiber R {e | e ∈ E} {r | r ∈ P} Γ A).MultiStep s t ↔
       ∃ eqPool rulePool, t.val ∈ reached D E P Γ A eqPool rulePool s.val := by
   refine (DependentSignatures.fiber_reach_iff R _ _ Γ A eg pg formed s t).trans ?_
   obtain ⟨_,_,typed⟩ := formed
-  let S := modulo R (fun e => e ∈ E) (fun r => r ∈ P) Γ A
+  let S := modulo R {e | e ∈ E} {r | r ∈ P} Γ A
   have liftAll {u v : Tm H n} (path : S.MultiStep u v) :
       ∃ ep rp, v ∈ reached D E P Γ A ep rp u := by
     refine @GSLT.MultiStep.rec S (fun a b _ => ∃ ep rp, b ∈ reached D E P Γ A ep rp a)

@@ -161,7 +161,7 @@ def reflexivityCode : Tower.Tm 0 := .app (.const allNumN) reflexivity
 theorem carrier_eqNum :
     programCodes.decoders.eqCarrier eqNumN = some (typeTerm SetProfile.numTy) := by
   change (if true = true then (SetProfile.eqInstance? eqNumN).map typeTerm else none) = _
-  rw [if_pos rfl, SetProfile.eqInstance?_eqName]
+  rw [ite_eq_left rfl, SetProfile.eqInstance?_eqName]
   rfl
 
 theorem num_sn : SN objectRules (typeTerm SetProfile.numTy) :=

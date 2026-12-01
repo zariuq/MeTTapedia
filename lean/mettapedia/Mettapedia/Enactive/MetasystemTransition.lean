@@ -252,7 +252,7 @@ noncomputable def interpretation :
   change_isChild := by
     intro source target change
     cases change
-    simp only [taskOf, if_neg requireTrue_ne_unrestricted]
+    simp only [taskOf, ite_eq_right requireTrue_ne_unrestricted]
     exact ScopedGeneration.Canary.child_isChild_parent
 
 @[simp] theorem taskOf_unrestricted :

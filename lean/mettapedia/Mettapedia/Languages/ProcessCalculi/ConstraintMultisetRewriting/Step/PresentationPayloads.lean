@@ -32,6 +32,7 @@ abbrev ABTFields := Mettapedia.GSLT.LanguageDef.SignatureIndexedABT.Fields
 def dataLanguage : LanguageDef :=
   module_language_view% (elaborateTheory Tcalc.library Tcalc.module ["Syntax"]).toOption
 
+set_option maxRecDepth 4096 in
 theorem data_elaborates : elaborateTheory Tcalc.library Tcalc.module ["Syntax"] =
     .ok dataLanguage := rfl
 

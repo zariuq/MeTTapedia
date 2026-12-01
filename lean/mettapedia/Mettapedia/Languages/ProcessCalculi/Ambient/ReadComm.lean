@@ -224,7 +224,7 @@ theorem comm_local {bound : List TypeExpr} {count : Nat} {components : List Patt
   have outputRead : (padA ∘ readS) comm.output =
       .apply (ambientOutput (LocComm.outputLabel comm.capability)) [comm.message] := by
     simp only [Function.comp, readSIs, LocComm.output]
-    rw [readComponent_output outputListed, if_pos isMsg]
+    rw [readComponent_output outputListed, ite_eq_left isMsg]
     simp [padA, padAList, padApply, padA_message isMsg]
   have hiItems : i < (here.map (padA ∘ readS)).length := by simpa using hi
   have erasedMap : (here.map (padA ∘ readS)).eraseIdx i = (here.eraseIdx i).map (padA ∘ readS) :=
@@ -410,7 +410,7 @@ private theorem locComm_parts_facts {isLoc : Pattern → Prop} {place : Pattern}
   have bodyWell := well.bodies _ inputIn (LocComm.inputLabel comm.capability) comm.place none comm.body rfl
     (LocComm.inputLabel_mem comm.capability)
   obtain ⟨isMsg, messageApart⟩ := well.messages _ outputIn comm.message (by
-    simp only [messageOf, LocComm.output]; rw [if_pos (LocComm.outputLabel_mem comm.capability)])
+    simp only [messageOf, LocComm.output]; rw [ite_eq_left (LocComm.outputLabel_mem comm.capability)])
   have nameVar : TypeExpr.base (LocComm.sort comm.capability) = nameType → isVariable comm.message = true := by
     intro isName; rw [isName] at messageTyped
     rcases name_cases_located messageTyped rfl (message_object isMsg) with ⟨_, s, _⟩ | ⟨_, s, _⟩ <;> rw [s] <;> rfl
@@ -839,7 +839,7 @@ theorem pruneTop_step_comm (pattern : Pattern) : ∀ {bound : List TypeExpr} {ta
       obtain ⟨bodyTyped, -, rfl⟩ := coreSignature.restriction_typed typed
       rw [isObject_restriction] at object
       obtain ⟨inner', innerStep', innerEqv⟩ := recurse innerStep bodyTyped object
-      rw [pruneTop, if_pos used]
+      rw [pruneTop, ite_eq_left used]
       exact ⟨_, .res none innerStep', restrict_fill (language := ambientCoreCalc) (block := ambientBlock) innerEqv⟩
   | case2 binder body unused recurse =>
       intro _ _ step typed object
@@ -847,7 +847,7 @@ theorem pruneTop_step_comm (pattern : Pattern) : ∀ {bound : List TypeExpr} {ta
       obtain ⟨bodyTyped, -, rfl⟩ := coreSignature.restriction_typed typed
       rw [isObject_restriction] at object
       obtain ⟨inner', innerStep', innerEqv⟩ := recurse innerStep bodyTyped object
-      rw [pruneTop, if_neg unused]
+      rw [pruneTop, ite_eq_right unused]
       have innerUnused : ¬ FreeIn 0 inner' := fun f =>
         unused ((mentions_iff _ 0).mpr (AmbCommRawStep.freeIn_source innerStep' f))
       obtain ⟨prunedTyped, prunedObject, -⟩ := pruneTop_facts body bodyTyped object

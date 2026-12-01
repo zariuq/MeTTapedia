@@ -667,7 +667,7 @@ def plus (s : String) (z : Atom) (m : Atom) : Atom → Atom :=
 /-- **Addition of numerals is addition of counts.** -/
 theorem plus_numeral (s : String) {z : Atom} (z_end : (unary s).uncell z = none) (n k : ℕ) :
     plus s z (numeral s z k) (numeral s z n) = numeral s z (n + k) := by
-  rw [plus, Family.recurse_cell, spine_numeral s z_end, if_pos rfl, numeral, numeral,
+  rw [plus, Family.recurse_cell, spine_numeral s z_end, ite_eq_left rfl, numeral, numeral,
     Family.build_append, List.replicate_add]
 
 /-! ### Printing -/

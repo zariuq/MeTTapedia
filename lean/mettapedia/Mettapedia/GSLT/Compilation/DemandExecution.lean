@@ -1,5 +1,6 @@
 import Mettapedia.GSLT.Compilation.Uniform.DemandTransformation
 import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ComputedConditions.Executable
+import Batteries.Tactic.OpenPrivate
 
 /-!
 # Executing emitted demand rules

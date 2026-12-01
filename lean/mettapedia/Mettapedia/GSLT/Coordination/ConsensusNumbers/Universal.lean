@@ -459,8 +459,8 @@ theorem Inv.announce (inv : Inv s₀ L An D loc) {j : Fin n} {op : Y.Op} {K : Se
   · intro q hq
     rw [keep]
     by_cases hqj : q = j
-    · rw [ann, if_pos hqj] at hq; cases hq
-    · rw [ann, if_neg hqj] at hq; rw [other q hqj]; exact inv.quiet q hq
+    · rw [ann, ite_eq_left hqj] at hq; cases hq
+    · rw [ann, ite_eq_right hqj] at hq; rw [other q hqj]; exact inv.quiet q hq
   · intro q op' K' h
     rw [ann] at h; split_ifs at h with hqj
     · subst hqj; cases h
@@ -588,8 +588,8 @@ theorem Inv.claimNew (inv : Inv s₀ L An D loc) {j : Fin n} {op : Y.Op} {K : Se
   have count' : ∀ q, logCount s₀ L' (D + 1) q = logCount s₀ L D q + if p.1 = q then 1 else 0 := fun q => by
     show (logSeen s₀ L' (D + 1)).count q = _; rw [succ]
     by_cases h : p.1 = q
-    · subst h; rw [count_add_self, if_pos rfl]
-    · rw [count_add_other _ h, if_neg h]; rfl
+    · subst h; rw [count_add_self, ite_eq_left rfl]
+    · rw [count_add_other _ h, ite_eq_right h]; rfl
   obtain ⟨Ko, ho, hco⟩ := inv.proposal j K p (by rw [hj]; rfl) hpos
   refine ⟨?_, fun q => by rw [keep, below _ (inv.seenLe q)]; exact inv.seen q,
     fun q => by rw [keep]; have := inv.seenLe q; omega, ?_, ?_, ?_, ?_, ?_⟩
@@ -605,7 +605,7 @@ theorem Inv.claimNew (inv : Inv s₀ L An D loc) {j : Fin n} {op : Y.Op} {K : Se
   · intro q hq
     rw [keep]; rw [ann] at hq
     have ne : p.1 ≠ q := by rintro rfl; rw [ho] at hq; cases hq
-    rw [count', if_neg ne, add_zero]; exact inv.quiet q hq
+    rw [count', ite_eq_right ne, add_zero]; exact inv.quiet q hq
   · intro q op' K' h
     rw [ann] at h
     obtain ⟨self, above, le, entries⟩ := inv.loud q op' K' h
@@ -621,8 +621,8 @@ theorem Inv.claimNew (inv : Inv s₀ L An D loc) {j : Fin n} {op : Y.Op} {K : Se
     have := inv.seenLe q; rw [seenOf_of_claim (claimOf_update_subset rfl h)] at this; omega
   · intro q op' K' h hc
     rw [ann] at h
-    have ne : p.1 ≠ q := by rintro rfl; rw [ho] at h; cases h; rw [count', if_pos rfl] at hc; omega
-    rw [count', if_neg ne, add_zero] at hc
+    have ne : p.1 ≠ q := by rintro rfl; rw [ho] at h; cases h; rw [count', ite_eq_left rfl] at hc; omega
+    rw [count', ite_eq_right ne, add_zero] at hc
     obtain ⟨k, hk, hD, hcl⟩ := inv.helped q op' K' h hc
     have kD : k ≠ D := by rintro rfl; exact ne (by rw [hcl j K p (by rw [hj]; rfl) hpos])
     exact ⟨k, hk, by omega, fun r K'' p'' hr hpos'' =>
@@ -663,7 +663,7 @@ theorem Inv.learn (inv : Inv s₀ L An D loc) {j : Fin n} {op : Y.Op} {K : Seen 
       show (logSeen s₀ L D).count j = K.count j + 1; omega
     have ann : ∀ q, announcedOf (loc' q) = if q = j then none else announcedOf (loc q) := fun q => by
       split_ifs with h
-      · subst h; simp only [loc', Function.update_self, afterLearn, if_pos owner]; rfl
+      · subst h; simp only [loc', Function.update_self, afterLearn, ite_eq_left owner]; rfl
       · rw [keepOther q h]
     refine ⟨inv.decided, seenAll, seenLeAll, learnLtAll, ?_, ?_, ?_, ?_⟩
     · intro q hq
@@ -685,7 +685,7 @@ theorem Inv.learn (inv : Inv s₀ L An D loc) {j : Fin n} {op : Y.Op} {K : Seen 
       exact ⟨k, hk, hD, fun r K'' p'' hr hpos => hcl r K'' p'' (claimOf_update_subset clNone hr) hpos⟩
   · have countSame : (K.add e).count j = K.count j := count_add_other _ owner
     have annNew : announcedOf (loc' j) = some (op, K.add e) := by
-      simp only [loc', Function.update_self, afterLearn, if_neg owner]; rfl
+      simp only [loc', Function.update_self, afterLearn, ite_eq_right owner]; rfl
     have ann : ∀ q, announcedOf (loc' q) = if q = j then some (op, K.add e) else announcedOf (loc q) :=
       fun q => by split_ifs with h; exacts [h ▸ annNew, by rw [keepOther q h]]
     refine ⟨inv.decided, seenAll, seenLeAll, learnLtAll, ?_, ?_, ?_, ?_⟩
@@ -704,9 +704,9 @@ theorem Inv.learn (inv : Inv s₀ L An D loc) {j : Fin n} {op : Y.Op} {K : Seen 
       obtain ⟨K'', h1, h2⟩ := inv.proposal q K' p' (claimOf_update_subset clNone h) hpos
       by_cases hpj : p'.1 = j
       · rw [hpj, annJ] at h1; cases h1
-        refine ⟨K.add e, by rw [ann, if_pos hpj], ?_⟩
+        refine ⟨K.add e, by rw [ann, ite_eq_left hpj], ?_⟩
         rw [hpj, countSame]; rwa [hpj] at h2
-      · exact ⟨K'', by rw [ann, if_neg hpj]; exact h1, h2⟩
+      · exact ⟨K'', by rw [ann, ite_eq_right hpj]; exact h1, h2⟩
     · intro q op' K' h hc
       rw [ann] at h; split_ifs at h with hqj
       · subst hqj; cases h
@@ -1079,7 +1079,7 @@ private theorem lstep_simulates {L L' : ℕ → Option (Entry n Y.Op)} {An An' :
       · subst hq; simp only [Function.update_self]
         obtain ⟨-, -, leJ, entriesJ⟩ := inv.loud q op K annJ
         by_cases owner : e'.1 = q
-        · simp only [afterLearn, if_pos owner, Matches]
+        · simp only [afterLearn, ite_eq_left owner, Matches]
           have eop : e'.2 = op := entriesJ K.pos e' le_rfl lt hw owner
           rcases linkJ with ⟨hc, -⟩ | ⟨s', hs, hsD, hL, ha⟩
           · have := count_lt_of_owned (s₀ := s₀) (le_refl K.pos) lt hw
@@ -1092,7 +1092,7 @@ private theorem lstep_simulates {L L' : ℕ → Option (Entry n Y.Op)} {An An' :
               rw [owner, ← seenJ] at two
               have : (logSeen s₀ L D).count q ≤ K.count q + 1 := leJ; omega
             subst same; rw [ha, ← seenJ, eop]
-        · simp only [afterLearn, if_neg owner, Matches]
+        · simp only [afterLearn, ite_eq_right owner, Matches]
           rcases linkJ with ⟨hc, ha⟩ | ⟨s', hs, hsD, hL, ha⟩
           · exact Or.inl ⟨by rw [count_add_other _ owner]; exact hc, ha⟩
           · have : s' ≠ K.pos := by rintro rfl; rw [hw] at hL; cases hL; exact owner rfl
@@ -1268,9 +1268,9 @@ theorem OnTrack.astep (inv : Inv s₀ L An D loc) (inv' : Inv s₀ L' An' D' loc
         · rw [annJ] at ha; cases ha
           by_cases owner : e.1 = j
           · exact Or.inl ⟨(Y.apply K.state e.2).2, K.add e,
-              by simp only [Function.update_self, afterLearn, if_pos owner]⟩
+              by simp only [Function.update_self, afterLearn, ite_eq_left owner]⟩
           · have annNew : announcedOf (Function.update loc j (.busy (afterLearn j op K e)) j) =
-                some (op, K.add e) := by simp only [Function.update_self, afterLearn, if_neg owner]; rfl
+                some (op, K.add e) := by simp only [Function.update_self, afterLearn, ite_eq_right owner]; rfl
             rcases rest with ⟨s', hs, hsk, hsD, hL⟩ | ⟨hc, hm, hD, hcl⟩
             · have ne : s' ≠ K.pos := by rintro rfl; rw [he] at hL; cases hL; exact owner rfl
               exact Or.inr ⟨op, K.add e, annNew, by simp [Seen.add]; omega,

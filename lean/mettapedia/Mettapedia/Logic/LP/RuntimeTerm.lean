@@ -152,7 +152,7 @@ theorem append_wellFormed {σ : LPSignature} {heap : Heap σ} {cell : Cell σ}
     subst found
     have := hCell target hTarget
     exact Nat.lt_trans this (Nat.lt_succ_self heap.size)
-  · simp only [if_neg hAddress] at hFound
+  · simp only [ite_eq_right hAddress] at hFound
     have := hHeap address found hFound target hTarget
     exact Nat.lt_trans this (Nat.lt_succ_self heap.size)
 
@@ -166,7 +166,7 @@ theorem append_wellShaped {σ : LPSignature} {heap : Heap σ} {cell : Cell σ}
     simp at hFound
     cases hFound
     exact hCell
-  · simp only [if_neg hAddress] at hFound
+  · simp only [ite_eq_right hAddress] at hFound
     exact hHeap address found hFound
 
 end Heap

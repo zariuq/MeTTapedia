@@ -600,7 +600,7 @@ theorem stepViaPremiseContract_sound {P Q : Pattern} (inCalc : Corrected.calcTer
     simp [correctedRelEnv]
   · intro S tgt row calcS
     have notComm : (relMettaStepNoReflect == relMettaComm) = false := by decide +kernel
-    simp only [correctedRelEnv, notComm, if_true, Bool.false_eq_true, if_false, beq_self_eq_true] at row
+    simp only [correctedRelEnv, notComm, ite_true, Bool.false_eq_true, ite_false, beq_self_eq_true] at row
     simp only [stepNoReflectTuples, comm_only_step_adapter_spec, List.mem_map, List.cons.injEq,
       and_true, true_and] at row
     obtain ⟨tgt', member, rfl⟩ := row

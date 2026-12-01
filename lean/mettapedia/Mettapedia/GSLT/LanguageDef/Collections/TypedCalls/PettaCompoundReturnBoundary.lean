@@ -152,7 +152,7 @@ theorem marked_dispatch {User : Type} (program : SpaceSemantics.Program) (saved 
   cases resolved : resolve control.bindings with
   | none =>
       have actualDepth : saved.scopeDepth = (current :: parents).length := by simpa only [scopes] using depth
-      simp only [PettaOccurrenceOverlay.step, scopes, frontier, calls, if_pos actualDepth, phase, terminal,
+      simp only [PettaOccurrenceOverlay.step, scopes, frontier, calls, ite_eq_left actualDepth, phase, terminal,
         List.isEmpty_nil, ↓reduceIte, resolved]
   | some environment =>
       have value := Bridges.DestinationDataReturnState.terminal_alias_observation returning terminal environment resolved

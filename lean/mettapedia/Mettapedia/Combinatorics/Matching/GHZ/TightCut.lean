@@ -120,13 +120,13 @@ theorem four_star [Infinite F] {U : Type} [Fintype U] [DecidableEq U] (hU : Fint
   have hπ02 : π 0 ≠ π 2 := π.injective.ne (by decide)
   have hπ12 : π 1 ≠ π 2 := π.injective.ne (by decide)
   let σ : Fin 3 → U := fun k => if k = π 0 then b else if k = π 1 then x else y
-  have hσ0 : σ (π 0) = b := if_pos rfl
+  have hσ0 : σ (π 0) = b := ite_eq_left rfl
   have hσ1 : σ (π 1) = x := by
     show (if π 1 = π 0 then b else if π 1 = π 1 then x else y) = x
-    rw [if_neg hπ01.symm, if_pos rfl]
+    rw [ite_eq_right hπ01.symm, ite_eq_left rfl]
   have hσ2 : σ (π 2) = y := by
     show (if π 2 = π 0 then b else if π 2 = π 1 then x else y) = y
-    rw [if_neg hπ02.symm, if_neg hπ12.symm]
+    rw [ite_eq_right hπ02.symm, ite_eq_right hπ12.symm]
   have hcases : ∀ i : Fin 3, i = 0 ∨ i = 1 ∨ i = 2 := by decide
   refine ⟨σ, ?_, ?_, ?_, ?_, ?_⟩
   · intro k₁ k₂ h
@@ -315,12 +315,12 @@ theorem false_of_shoreTight_six [Infinite F] {W : Sym2 (V × Fin 3) → F} (hW :
   have hcs : ∀ k, c (s k) = k := by
     intro k
     show (if h : ((s k : V)) ∈ S then es.symm ⟨_, h⟩ else _) = k
-    rw [dif_pos (s k).2]
+    rw [dite_eq_left (s k).2]
     exact es.symm_apply_apply k
   have hct : ∀ k, c (t k) = k := by
     intro k
     show (if h : ((t k : V)) ∈ S then es.symm ⟨_, h⟩ else _) = k
-    rw [dif_neg (htS k)]
+    rw [dite_eq_right (htS k)]
     exact et.symm_apply_apply k
   have henum : ∀ w : V, (∃ j, (s j : V) = w) ∨ (∃ j, (t j : V) = w) := by
     intro w
@@ -555,7 +555,7 @@ theorem productState_of_port {W : Sym2 (V × Fin 3) → F} (hW : isGHZOver W) {u
     apply hc
     funext x
     have hx := hm x.1
-    simp only [extendColouring, dif_neg x.2.1, dif_neg x.2.2] at hx
+    simp only [extendColouring, dite_eq_right x.2.1, dite_eq_right x.2.2] at hx
     rw [const, hma]
     exact hx
   have hext := amplitude_eq_of_forcedEdge huv W _ (forcedEdge_of_port hport hu)

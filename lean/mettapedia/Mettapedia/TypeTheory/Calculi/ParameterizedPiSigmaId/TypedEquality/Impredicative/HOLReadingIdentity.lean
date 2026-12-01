@@ -218,14 +218,14 @@ theorem identityRaw_natural : (ρ.identityRaw J funext propext).Natural where
     intro n m σ τ l r e
     cases h : ρ.codes.identity
     · simp [identityRaw, h]
-    · simp only [identityRaw, h, if_true, Option.map_some, subst_transport, subst_carrierAt,
+    · simp only [identityRaw, h, ite_true, Option.map_some, subst_transport, subst_carrierAt,
         Presentation.subst, subst_liftSub_wk]
       rfl
   transitivity := by
     intro n m σ τ l mid r e₁ e₂
     cases h : ρ.codes.identity
     · simp [identityRaw, h]
-    · simp only [identityRaw, h, if_true, Option.map_some, subst_transport, subst_carrierAt,
+    · simp only [identityRaw, h, ite_true, Option.map_some, subst_transport, subst_carrierAt,
         Presentation.subst, subst_liftSub_wk]
       rfl
   propositionExtensionality := by
@@ -236,21 +236,21 @@ theorem identityRaw_natural : (ρ.identityRaw J funext propext).Natural where
     intro n m σ p q e
     cases h : ρ.codes.identity
     · simp [identityRaw, h]
-    · simp only [identityRaw, h, if_true, Option.map_some, Presentation.subst, subst_transport,
+    · simp only [identityRaw, h, ite_true, Option.map_some, Presentation.subst, subst_transport,
         subst_liftSub_wk]
       rfl
   functionCongruence := by
     intro n m σ s τ f g a e
     cases h : ρ.codes.identity
     · simp [identityRaw, h]
-    · simp only [identityRaw, h, if_true, Option.map_some, subst_transport, subst_carrierAt,
+    · simp only [identityRaw, h, ite_true, Option.map_some, subst_transport, subst_carrierAt,
         Presentation.subst, subst_liftSub_wk]
       rfl
   argumentCongruence := by
     intro n m σ s τ f l r e
     cases h : ρ.codes.identity
     · simp [identityRaw, h]
-    · simp only [identityRaw, h, if_true, Option.map_some, subst_transport, subst_carrierAt,
+    · simp only [identityRaw, h, ite_true, Option.map_some, subst_transport, subst_carrierAt,
         Presentation.subst, subst_liftSub_wk]
       rfl
   functionExtensionality := by
@@ -423,7 +423,7 @@ theorem identityRaw_lawful (T : ρ.CodeTransport J) (tracked : TrackedEquality �
   reflexivity := fun h => nomatch h
   pointed := by
     intro n Γ τ l r out success hl hr hlr
-    simp only [identityRaw, L.identity, if_true, Option.some.injEq] at success
+    simp only [identityRaw, L.identity, ite_true, Option.some.injEq] at success
     subst success
     have identities : Equal ρ.rules Γ (.id (ρ.carrierAt n τ) l l) (.id (ρ.carrierAt n τ) l r) ρ.U :=
       .idCong (.refl (L.carrierAt_typed τ)) L.proofs_universe (.refl hl) hlr
@@ -431,7 +431,7 @@ theorem identityRaw_lawful (T : ρ.CodeTransport J) (tracked : TrackedEquality �
       L.proofs_universe
   symmetry := by
     intro n Γ τ l r e out success hl hr he
-    simp only [identityRaw, L.identity, if_true, Option.some.injEq] at success
+    simp only [identityRaw, L.identity, ite_true, Option.some.injEq] at success
     subst success
     have family : Typed ρ.rules (.snoc Γ (ρ.carrierAt n τ))
         (ρ.eqOf τ (.var 0) (Presentation.rename wk l)) ρ.codes.propT :=
@@ -444,7 +444,7 @@ theorem identityRaw_lawful (T : ρ.CodeTransport J) (tracked : TrackedEquality �
     rwa [inst0_eqOf_var_wk] at moved
   transitivity := by
     intro n Γ τ l m r e₁ e₂ out success hl hm hr he₁ he₂
-    simp only [identityRaw, L.identity, if_true, Option.some.injEq] at success
+    simp only [identityRaw, L.identity, ite_true, Option.some.injEq] at success
     subst success
     have family : Typed ρ.rules (.snoc Γ (ρ.carrierAt n τ))
         (ρ.eqOf τ (Presentation.rename wk l) (.var 0)) ρ.codes.propT :=
@@ -508,7 +508,7 @@ theorem identityRaw_lawful (T : ρ.CodeTransport J) (tracked : TrackedEquality �
     exact L.impElim typedQP (L.eqOf_typed (τ := .prop) hp hq) afterForward hb
   propositionForward := by
     intro n Γ p q e out success hp hq he
-    simp only [identityRaw, L.identity, if_true, Option.some.injEq] at success
+    simp only [identityRaw, L.identity, ite_true, Option.some.injEq] at success
     subst success
     have extendedP : Typed ρ.rules (.snoc Γ (ρ.holdsOf p)) (Presentation.rename wk p)
         ρ.codes.propT := hp.weaken
@@ -525,7 +525,7 @@ theorem identityRaw_lawful (T : ρ.CodeTransport J) (tracked : TrackedEquality �
     exact L.impIntro hp hq moved
   functionCongruence := by
     intro n Γ σ τ f g a e out success hf hg ha he
-    simp only [identityRaw, L.identity, if_true, Option.some.injEq] at success
+    simp only [identityRaw, L.identity, ite_true, Option.some.injEq] at success
     subst success
     have family : Typed ρ.rules (.snoc Γ (ρ.carrierAt n (.arr σ τ)))
         (ρ.eqOf τ (.app (Presentation.rename wk f) (Presentation.rename wk a))
@@ -542,7 +542,7 @@ theorem identityRaw_lawful (T : ρ.CodeTransport J) (tracked : TrackedEquality �
     rwa [inst0_eqOf_function] at moved
   argumentCongruence := by
     intro n Γ σ τ f l r e out success hf hl hr he
-    simp only [identityRaw, L.identity, if_true, Option.some.injEq] at success
+    simp only [identityRaw, L.identity, ite_true, Option.some.injEq] at success
     subst success
     have family : Typed ρ.rules (.snoc Γ (ρ.carrierAt n σ))
         (ρ.eqOf τ (.app (Presentation.rename wk f) (Presentation.rename wk l))

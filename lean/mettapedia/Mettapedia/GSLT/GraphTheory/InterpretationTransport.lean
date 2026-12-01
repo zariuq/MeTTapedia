@@ -74,7 +74,7 @@ theorem trans_assoc {G : GraphModel} (e : CodingEquiv D E)
 
 /-- The existing powerset equivalence induced by the web equivalence. -/
 def sets (e : CodingEquiv D E) : Set D.Carrier ≃ Set E.Carrier :=
-  Equiv.Set.congr e.carrier
+  e.carrier.setCongr
 
 @[simp] theorem sets_apply (e : CodingEquiv D E) (s : Set D.Carrier) :
     e.sets s = e.carrier '' s := rfl

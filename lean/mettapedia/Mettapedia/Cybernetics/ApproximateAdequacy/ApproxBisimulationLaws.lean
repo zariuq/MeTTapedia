@@ -315,23 +315,23 @@ theorem IsApproxSimulation.exists_run
       simulation.forth (relatedAlong n le_rfl) (run (n + 1)) (moves n (Nat.lt_succ_self n))
     refine ⟨fun i => if i ≤ n then run' i else y', ?_, fun i bound => ?_, fun i bound => ?_⟩
     · change (if 0 ≤ n then run' 0 else y') = y
-      rw [if_pos (Nat.zero_le n)]
+      rw [ite_eq_left (Nat.zero_le n)]
       exact start
     · change step' (if i ≤ n then run' i else y') (if i + 1 ≤ n then run' (i + 1) else y')
       by_cases last : i = n
       · subst last
-        rw [if_pos le_rfl, if_neg (Nat.not_succ_le_self i)]
+        rw [ite_eq_left le_rfl, ite_eq_right (Nat.not_succ_le_self i)]
         exact moved
       · have inside : i + 1 ≤ n := by omega
-        rw [if_pos (Nat.le_of_succ_le inside), if_pos inside]
+        rw [ite_eq_left (Nat.le_of_succ_le inside), ite_eq_left inside]
         exact moves' i inside
     · change R (run i) (if i ≤ n then run' i else y')
       by_cases last : i = n + 1
       · subst last
-        rw [if_neg (Nat.not_succ_le_self n)]
+        rw [ite_eq_right (Nat.not_succ_le_self n)]
         exact related'
       · have inside : i ≤ n := by omega
-        rw [if_pos inside]
+        rw [ite_eq_left inside]
         exact relatedAlong i inside
 
 /-- **Observations along every run stay within `ε`, uniformly in the

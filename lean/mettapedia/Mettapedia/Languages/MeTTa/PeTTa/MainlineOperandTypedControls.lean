@@ -41,7 +41,7 @@ abbrev Result := Trace (Answer World) (Exit World Fault) String
 
 def translateStop : Stop → Exit World Fault
   | .source issue => .source (.graph issue)
-  | .overapplication head allowed given => .overapplication head allowed given
+  | .overapplication head allowed «given» => .overapplication head allowed «given»
   | .unfoldingLimit world expression => .unfoldingLimit world expression
   | .openDeclaration world declaration => .openDeclaration world declaration
   | .constraintDelay world reason => .constraintDelay world reason

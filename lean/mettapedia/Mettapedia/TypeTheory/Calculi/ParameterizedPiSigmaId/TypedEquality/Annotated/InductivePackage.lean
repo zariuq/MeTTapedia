@@ -659,7 +659,7 @@ structure DistinctNames (T : DeclName) (ctors : List (DeclName × List (Field He
 section Lookups
 
 theorem inductiveDecls_type : inductiveDecls T u ctors rec v T = some (.head u) :=
-  if_pos rfl
+  ite_eq_left rfl
 
 theorem inductiveDecls_ctor (distinct : DistinctNames T ctors rec) {i : Nat} {k : DeclName}
     {fields : List (Field Head)} (entry : ctors[i]? = some (k, fields)) :
@@ -668,7 +668,7 @@ theorem inductiveDecls_ctor (distinct : DistinctNames T ctors rec) {i : Nat} {k 
   have notType : k ≠ T := fun same =>
     distinct.typeNotCtor (same ▸ List.mem_map.mpr ⟨(k, fields), member, rfl⟩)
   unfold inductiveDecls
-  rw [if_neg notType]
+  rw [ite_eq_right notType]
   cases found : ctors.find? fun e => e.1 = k with
   | none =>
     have none := List.find?_eq_none.mp found (k, fields) member
@@ -682,14 +682,14 @@ theorem inductiveDecls_ctor (distinct : DistinctNames T ctors rec) {i : Nat} {k 
 theorem inductiveDecls_rec (distinct : DistinctNames T ctors rec) :
     inductiveDecls T u ctors rec v rec = some (recType T v ctors) := by
   unfold inductiveDecls
-  rw [if_neg distinct.recNotType]
+  rw [ite_eq_right distinct.recNotType]
   have none : (ctors.find? fun e => e.1 = rec) = none :=
     List.find?_eq_none.mpr fun e member => by
       have different : e.1 ≠ rec := fun same =>
         distinct.recNotCtor (same ▸ List.mem_map.mpr ⟨e, member, rfl⟩)
       simpa using different
   rw [none]
-  exact if_pos rfl
+  exact ite_eq_left rfl
 
 end Lookups
 
@@ -1453,7 +1453,7 @@ variable {L : Type} [LevelOrder L] {R : Rules Head} (levels : LevelModel R L)
 theorem take_metaVars_getElem? (c a q i : Nat) (hi : i < 1 + c + a) (below : q < 1 + c)
     (h : q + (i + 1) = 1 + c + a) :
     ((metaVars (Head := Head) (1 + c + a)).take (1 + c))[q]? = some (.var ⟨i, hi⟩) := by
-  rw [List.getElem?_take, if_pos below]
+  rw [List.getElem?_take, ite_eq_left below]
   exact metaVars_getElem? (1 + c + a) q i hi h
 
 /-- **The field metavariables of a rule have the types of the fields.** -/
@@ -1483,7 +1483,7 @@ theorem fieldVars_typed {Q : ChurchRules R} (fields : List (Field Head)) :
   have closedEntry : iotaEntry T v ctors fields (1 + ctors.length + p) =
       Presentation.liftClosed ((fields.get ⟨p, h₂⟩).type T) := by
     unfold iotaEntry
-    rw [if_neg (by omega)]
+    rw [ite_eq_right (by omega)]
     have index : 1 + ctors.length + p - (ctors.length + 1) = p := by omega
     rw [index, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem h₂]
     rfl
@@ -1539,7 +1539,7 @@ theorem recApp_typed (hu : R.isUniverse u) (hv : R.isUniverse v)
           (iotaEntry T v ctors fields) (1 + ctors.length + fields.length) q _ hi position
         have entry : iotaEntry T v ctors fields q = recEntry T v ctors q := by
           unfold iotaEntry
-          exact if_pos (by omega)
+          exact ite_eq_left (by omega)
         rw [entry, liftTm_rename, ← CTm.subst_var_comp] at variable_
         have same : argSub ((metaVars (1 + ctors.length + fields.length)).take
             (1 + ctors.length) ++ [t]) q =
@@ -1620,7 +1620,7 @@ theorem iota_typed_metaVars (hu : R.isUniverse u) (hv : R.isUniverse v)
   have entryEq : iotaEntry T v ctors fields (i + 1) =
       caseType T k fields (.var (Fin.last i)) := by
     unfold iotaEntry
-    rw [if_pos (by omega)]
+    rw [ite_eq_left (by omega)]
     exact recEntry_method T v ctors entry
   have motive : Presentation.subst
       (renSub (shiftRen (i + 1) (1 + ctors.length + fields.length)
@@ -1697,11 +1697,11 @@ theorem inductiveDecls_other {name : DeclName} (notType : name ≠ T)
     (notCtor : ∀ entry ∈ ctors, entry.1 ≠ name) (notRec : name ≠ rec) :
     inductiveDecls T u ctors rec v name = none := by
   unfold inductiveDecls
-  rw [if_neg notType]
+  rw [ite_eq_right notType]
   have none : (ctors.find? fun entry => entry.1 = name) = none :=
     List.find?_eq_none.mpr fun entry member => by simpa using notCtor entry member
   rw [none]
-  exact if_neg notRec
+  exact ite_eq_right notRec
 
 end Annotated
 end TypedEquality

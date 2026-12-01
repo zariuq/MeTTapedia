@@ -157,7 +157,7 @@ theorem argCount_classes (Γ : Decls) (grounded : String → Bool) :
       have hc := hcs c (by simp)
       have guarded : demand ((Ty.sym c : Ty Empty).lift) = .guarded := by
         rcases hc with rfl | rfl | rfl <;> decide
-      simp only [List.map_cons, argCount, guarded, if_true,
+      simp only [List.map_cons, argCount, guarded, ite_true,
         guardCount_classTest Γ grounded hc (hvs v (by simp)),
         argCount_classes Γ grounded cs vs (fun c' hc' => hcs c' (by simp [hc']))
           (fun v' hv' => hvs v' (by simp [hv'])), List.forall₂_cons]
@@ -178,7 +178,7 @@ theorem inline_eq_protocol (Γ : Decls) (grounded : String → Bool) (op : List 
   rw [chainCall_closed, argCount_classes Γ grounded classes vs hclasses hvs]
   have guarded : ResultGuarded ((Ty.sym resultClass : Ty Empty).lift) := by
     rcases hresult with rfl | rfl | rfl <;> decide
-  simp only [if_pos guarded]
+  simp only [ite_eq_left guarded]
   unfold inlineCall
   split_ifs
   · rw [one_nsmul, Multiset.filter_eq_bind]
@@ -208,7 +208,7 @@ theorem chainCall_of_test_fails (Γ : Decls) (grounded : String → Bool)
     chainCall Γ (metatype grounded) body
         (arrow ((classes.map fun c => (.sym c : Ty Empty)).map Ty.lift) (Ty.sym resultClass : Ty Empty).lift)
         vs = 0 := by
-  rw [chainCall_closed, argCount_classes Γ grounded classes vs hclasses hvs, if_neg fails, zero_nsmul]
+  rw [chainCall_closed, argCount_classes Γ grounded classes vs hclasses hvs, ite_eq_right fails, zero_nsmul]
 
 /-! ## The compiled tier: guards met inline -/
 
@@ -260,14 +260,14 @@ theorem guardsInline_agree {met : ℕ → Ty String → Atom → Prop} (hmet : M
       simp only [guardsInline, guards]
       by_cases hm : met k A v
       · obtain ⟨c, rfl, hc, hv⟩ := hmet k A v hm
-        rw [if_neg fun h => h.2 hm, if_pos (demand_valueClass hc), Ty.map_sym,
+        rw [ite_eq_right fun h => h.2 hm, ite_eq_left (demand_valueClass hc), Ty.map_sym,
           guard_literal _ (h.1.sat_iff.mp h.2) hv Γ _, Multiset.singleton_bind]
         exact guardsInline_agree hmet (k + 1) As vs ⟨h.1.trans (sameSol_taut S' _).symm, h.2⟩
       · by_cases hg : demand A = .guarded
-        · rw [if_pos ⟨hg, hm⟩, if_pos hg]
+        · rw [ite_eq_left ⟨hg, hm⟩, ite_eq_left hg]
           exact Multiset.rel_bind (fun _ _ hab => guardsInline_agree hmet (k + 1) As vs hab)
             (guard_agree _ h.1 _ _ _)
-        · rw [if_neg fun h => hg h.1, if_neg hg]
+        · rw [ite_eq_right fun h => hg h.1, ite_eq_right hg]
           exact guardsInline_agree hmet (k + 1) As vs h
   | _, [], _ :: _, _, _, _ => by simp only [guardsInline, guards]; exact .zero
   | _, _ :: _, [], _, _, _ => by simp only [guardsInline, guards]; exact .zero
@@ -294,7 +294,7 @@ theorem chainInline_eq {met : ℕ → Ty String → Atom → Prop} {metResult : 
     split_ifs with hr
     · obtain ⟨c, rfl, hc, hlit⟩ := hres 0 R r hr
       unfold resultGuard
-      rw [if_pos (resultGuarded_valueClass hc), Ty.map_sym,
+      rw [ite_eq_left (resultGuarded_valueClass hc), Ty.map_sym,
         guard_literal _ (h.1.sat_iff.mp h.2) hlit Γ _, Multiset.map_singleton]
     · exact resultGuard_congr Γ kind _ R h.1 r
 
@@ -418,7 +418,7 @@ theorem guard_int {k : ℕ} {S : List (Eqn CallVar)} (hS : IntStore S) {A : Ty S
     simpa [classDeriv] using store.sat
   have one : getType (atGuard k) S (A.map Sum.inl) (info Γ (.grounded (.int n))) =
       {S ++ [(.sym "Number", A.map Sum.inl)]} := by
-    rw [getType_of_eff _ _ _ heff, if_pos sat]
+    rw [getType_of_eff _ _ _ heff, ite_eq_left sat]
     simp [classDeriv]
   refine ⟨?_, store⟩
   rw [guard_of_getType _ _ _ _ _ (by rw [one]; exact Multiset.singleton_ne_zero _), one]
@@ -459,7 +459,7 @@ theorem fold_step_protocol (body : List Atom → Multiset Atom) (As : List (Ty S
     split_ifs with hR
     · have guarded : demand C = .guarded := by
         unfold demand
-        rw [if_neg hR.1, if_neg hR.2]
+        rw [ite_eq_right hR.1, ite_eq_right hR.2]
       rw [(guard_int hS' hC guarded (answers r hr) (kind r) (k := As.length)).1, Multiset.map_singleton]
     · rfl
   · rw [Multiset.bind_singleton, Multiset.map_id']
@@ -541,7 +541,7 @@ theorem sat_elim_class {S X : List (Eqn CallVar)} {t c : String} {dty : Ty CallV
     simp only [solves_append, solves_singleton, Ty.bind_sym] at hρ
     obtain ⟨⟨⟨h1, -⟩, h3⟩, h4⟩ := hρ
     let ρ' : CallVar → Ty Empty := fun u => if u = .inl t then .sym c else ρ u
-    have agree : ∀ u, u ≠ .inl t → ρ' u = ρ u := fun u hu => if_neg hu
+    have agree : ∀ u, u ≠ .inl t → ρ' u = ρ u := fun u hu => ite_eq_right hu
     refine ⟨ρ', ?_⟩
     simp only [solves_append, solves_singleton, Ty.bind_sym, Ty.bind_var']
     refine ⟨⟨⟨(solves_congr fun u hu => agree u (hS u hu)).mpr h1, by simp [ρ']⟩,
@@ -579,7 +579,7 @@ theorem guard_var_literal {k : ℕ} {S : List (Eqn CallVar)} (hS : StoreOK k S) 
     simp
   have one : getType (atGuard k) S (.var (.inl t)) (info Γ (.grounded g)) =
       {S ++ [(.sym c, .var (.inl t))]} := by
-    rw [getType_of_eff _ _ _ heff, if_pos sat]
+    rw [getType_of_eff _ _ _ heff, ite_eq_left sat]
     simp [classDeriv]
   rw [Ty.map_var, guard_of_getType _ _ _ _ _ (by rw [one]; exact Multiset.singleton_ne_zero _), one]
 
@@ -591,7 +591,7 @@ theorem guardCount_literal (grounded : String → Bool) {c : String} (hc : IsVal
     | grounded g => exact ⟨g, rfl⟩
     | _ => exact (hv : False).elim
   rw [guardCount_classTest Γ grounded hc (show Simple (.grounded g) from by
-    simp [Simple, show valueClass g = some c from hv]), if_pos (show ClassTest c (.grounded g) from hv)]
+    simp [Simple, show valueClass g = some c from hv]), ite_eq_left (show ClassTest c (.grounded g) from hv)]
 
 /-! ### At any position, with closed parameters after it -/
 
@@ -615,7 +615,7 @@ theorem sat_elim_class_store {S X : List (Eqn CallVar)} {t c : String}
   · rintro ⟨ρ, hρ⟩
     simp only [solves_append, solves_singleton] at hρ
     let ρ' : CallVar → Ty Empty := fun u => if u = .inl t then .sym c else ρ u
-    have agree : ∀ u, u ≠ .inl t → ρ' u = ρ u := fun u hu => if_neg hu
+    have agree : ∀ u, u ≠ .inl t → ρ' u = ρ u := fun u hu => ite_eq_right hu
     refine ⟨ρ', (solves_append _ _ _).mpr ⟨(solves_append _ _ _).mpr
       ⟨(solves_congr fun u hu => agree u (hS u hu)).mpr hρ.1.1, (solves_singleton _ _).mpr ?_⟩,
       (solves_congr fun u hu => agree u (hX u hu)).mpr hρ.2⟩⟩
@@ -671,9 +671,9 @@ theorem guard_closed_pair {k : ℕ} {t c : String} {So Sc : List (Eqn CallVar)} 
       simp [eqnVars, Eqn.vars]
     rw [Multiset.filter_singleton, Multiset.filter_singleton]
     by_cases hs : Sat (So ++ [(.sym kindName, A.lift)])
-    · rw [if_pos hs, if_pos ((h.append _ hY).sat_iff.mp hs)]
+    · rw [ite_eq_left hs, ite_eq_left ((h.append _ hY).sat_iff.mp hs)]
       exact .cons (h.append _ hY) .zero
-    · rw [if_neg hs, if_neg fun hs' => hs ((h.append _ hY).sat_iff.mpr hs')]
+    · rw [ite_eq_right hs, ite_eq_right fun hs' => hs ((h.append _ hY).sat_iff.mpr hs')]
       exact .zero
   · exact rel
 
@@ -704,7 +704,7 @@ theorem resultGuard_pair (grounded : String → Bool) {k : ℕ} {t c : String} (
   have rgCls : ResultGuarded ((Ty.sym c : Ty Empty).lift : Ty String) := by
     rcases hc with rfl | rfl | rfl <;> decide
   unfold resultGuard
-  rw [if_pos rgVar, if_pos rgCls, Multiset.map_const', Multiset.map_const']
+  rw [ite_eq_left rgVar, ite_eq_left rgCls, Multiset.map_const', Multiset.map_const']
   congr 1
   have extVars : ∀ d : Deriv, ∀ u ∈ eqnVars (X ++ d.eqs.map (Eqn.map (atGuard k))), u ≠ .inl t := by
     intro d u hu
@@ -733,7 +733,7 @@ theorem resultGuard_pair (grounded : String → Bool) {k : ℕ} {t c : String} (
   unfold guard
   rw [cardEq]
   split_ifs with h0
-  · rw [Multiset.filter_singleton, Multiset.filter_singleton, if_neg, if_neg]
+  · rw [Multiset.filter_singleton, Multiset.filter_singleton, ite_eq_right, ite_eq_right]
     · rintro ⟨ρ, hρ⟩
       simp only [solves_append, solves_singleton, Ty.bind_sym] at hρ
       exact neq (Ty.sym.inj hρ.2)
@@ -774,10 +774,10 @@ theorem value_parameter_protocol_at (grounded : String → Bool) (body : List At
     simp
   have guardedVar : demand (Ty.var t : Ty String) = .guarded := by
     unfold demand
-    rw [if_neg (fun h => by cases h), if_neg (show ¬ Unchecked (Ty.var t : Ty String) from fun h => h)]
+    rw [ite_eq_right (fun h => by cases h), ite_eq_right (show ¬ Unchecked (Ty.var t : Ty String) from fun h => h)]
   have guardedCls : demand ((Ty.sym c : Ty Empty).lift : Ty String) = .guarded := by
     rcases hc with rfl | rfl | rfl <;> decide
-  simp only [guards, guardedVar, guardedCls, if_true, Nat.zero_add, List.length_map,
+  simp only [guards, guardedVar, guardedCls, ite_true, Nat.zero_add, List.length_map,
     List.length_cons, List.length_append]
   rw [guard_var_literal hS' hv t (metatype grounded v), Multiset.singleton_bind,
     show ((Ty.sym c : Ty Empty).lift : Ty String).map Sum.inl = (.sym c : Ty CallVar) from rfl,
@@ -802,7 +802,7 @@ theorem value_parameter_protocol (grounded : String → Bool) (body : List Atom 
   rw [h, chainCall_closed, argCount_append _ _ _ _ _ len]
   have rg : ResultGuarded ((Ty.sym c : Ty Empty).lift : Ty String) := by
     rcases hc with rfl | rfl | rfl <;> decide
-  simp only [argCount, guardCount_literal grounded hc hv, mul_one, if_pos rg, ite_self]
+  simp only [argCount, guardCount_literal grounded hc hv, mul_one, ite_eq_left rg, ite_self]
 
 end ValueParameter
 
@@ -854,7 +854,7 @@ theorem chainCallWith_none (Γ : Decls) (kind : Atom → String) (body : List At
     (As : List (Ty Empty)) (R : Ty Empty) (hR : ResultGuarded R.lift) (vs : List Atom) :
     chainCallWith (fun _ => 0) Γ kind body As R vs = chainCall Γ kind body (arrow (As.map Ty.lift) R.lift) vs := by
   rw [chainCall_closed, chainCallWith, argCountWith_none]
-  simp only [if_pos hR, guardCountWith_none]
+  simp only [ite_eq_left hR, guardCountWith_none]
 
 /-! ## Arguments typed by their callee -/
 
@@ -904,7 +904,7 @@ theorem guard_closed_passed {U : Type} (e : DVar → U) (S : List (Eqn U)) (R : 
       rw [Ty.lift_bind_ground]
       exact this
     unfold guardCount
-    rw [if_neg pos]
+    rw [ite_eq_right pos]
     exact pos
 
 /-- **Every answer of a call whose range is a closed guarded type passed its
@@ -918,7 +918,7 @@ theorem chainCall_answers_passed (body : List Atom → Multiset Atom) (Bs : List
   obtain ⟨S, -, hw⟩ := Multiset.mem_bind.mp hw
   obtain ⟨r, -, hw⟩ := Multiset.mem_bind.mp hw
   unfold resultGuard at hw
-  rw [if_pos hR, lift_map_inl] at hw
+  rw [ite_eq_left hR, lift_map_inl] at hw
   obtain ⟨S', hS', rfl⟩ := Multiset.mem_map.mp hw
   exact guard_closed_passed _ _ R _ _ hS'
 
@@ -935,7 +935,7 @@ theorem argCount_drop (pre : List (Ty Empty)) (A : Ty Empty) (post : List (Ty Em
       cases us with
       | nil =>
           have unchecked : demand (uncheckedTy.lift : Ty String) ≠ .guarded := by decide
-          simp only [List.nil_append, argCount, if_neg unchecked, one_mul]
+          simp only [List.nil_append, argCount, ite_eq_right unchecked, one_mul]
       | cons _ _ => simp at len
   | cons B pre ih =>
       cases us with
@@ -1004,8 +1004,8 @@ theorem count_symbol_undeclared (Γ : Decls) (s : String) (h : Γ s = []) (T : T
   unfold count
   rw [info_symbol, h]
   unfold eff
-  simp only [List.map_nil, Multiset.coe_nil, Multiset.card_zero, if_true, Multiset.filter_singleton]
-  rw [if_neg]
+  simp only [List.map_nil, Multiset.coe_nil, Multiset.card_zero, ite_true, Multiset.filter_singleton]
+  rw [ite_eq_right]
   · rfl
   · rintro ⟨σ, hσ⟩
     rw [solves_append, solves_singleton, Ty.lift_bind_ground] at hσ
@@ -1023,7 +1023,7 @@ theorem symbol_guard_reads_declarations (grounded : String → Bool) :
     split_ifs <;> simp
   refine ⟨?_, ?_⟩
   · rw [guardCount_of_ne _ _ _ notMeta, count_symbol_closed _ "a" (.sym "Number") (by simp),
-      if_pos rfl]
+      ite_eq_left rfl]
   · rw [guardCount_of_ne _ _ _ notMeta, count_symbol_undeclared decls "a"
       (by simp [TypedCalls.Controls.decls]) _ (by simp)]
 
@@ -1052,7 +1052,7 @@ def idBody : List Atom → Multiset Atom
   | _ => 0
 
 theorem count_three : count (info decls (num 3)) (.sym "Number") = 1 := by
-  rw [count_class decls (g := .int 3) rfl, if_pos rfl]
+  rw [count_class decls (g := .int 3) rfl, ite_eq_left rfl]
 
 /-- **The class guard meets literals of its class only**: a number at `Number` and
 a string at `String`; a variable, a symbol, an expression and a number at
@@ -1092,7 +1092,7 @@ theorem rule_breaks_class_verdict (grounded : String → Bool) :
     rfl
   refine ⟨two, ?_, ?_⟩
   · have guarded : demand ((Ty.sym "Number" : Ty Empty).lift) = .guarded := by decide
-    simp only [chainCallWith, argCountWith, guarded, if_true, two, mul_one, idBody,
+    simp only [chainCallWith, argCountWith, guarded, ite_true, two, mul_one, idBody,
       Multiset.singleton_bind]
     decide
   · rw [classGuard_protocol, show (arrow [.sym "Number"] (.sym "Number") : Ty String) =
@@ -1101,9 +1101,9 @@ theorem rule_breaks_class_verdict (grounded : String → Bool) :
     have notMeta : (Ty.sym "Number" : Ty Empty) ≠ .sym (metatype grounded (num 3)) := by
       simp [metatype]
     have guarded : demand ((Ty.sym "Number" : Ty Empty).lift) = .guarded := by decide
-    simp only [argCount, guarded, if_true, guardCount_of_ne _ _ _ notMeta, count_three, mul_one,
+    simp only [argCount, guarded, ite_true, guardCount_of_ne _ _ _ notMeta, count_three, mul_one,
       one_nsmul, idBody, Multiset.singleton_bind]
-    rw [if_pos (by decide)]
+    rw [ite_eq_left (by decide)]
 
 /-! ### Arguments typed by their callee -/
 
@@ -1129,19 +1129,19 @@ theorem callee_cases (grounded : String → Bool) :
       guardCount (info decls v) (.sym "Number") (metatype grounded v) = 1 := fun v hv => by
     rw [guardCount_of_ne _ _ _ (not_meta_number grounded v), hv]
   have numOnce : ∀ n : ℤ, guardCount (info decls (num n)) (.sym "Number") (metatype grounded (num n)) = 1 :=
-    fun n => once _ (by rw [count_class decls (g := .int n) rfl, if_pos rfl])
+    fun n => once _ (by rw [count_class decls (g := .int n) rfl, ite_eq_left rfl])
   have strNone : guardCount (info decls (str "a")) (.sym "Number") (metatype grounded (str "a")) = 0 := by
     rw [guardCount_of_ne _ _ _ (not_meta_number grounded _), count_class decls (g := .string "a") rfl]
     decide
   refine ⟨?_, ?_, ?_⟩
   · rw [chainCall_closed]
-    simp only [argCount, one_nsmul, if_pos number_guarded, Multiset.singleton_bind, strNone, zero_nsmul]
+    simp only [argCount, one_nsmul, ite_eq_left number_guarded, Multiset.singleton_bind, strNone, zero_nsmul]
   · rw [chainCall_closed]
-    simp only [argCount, one_nsmul, if_pos number_guarded, Multiset.insert_eq_cons,
+    simp only [argCount, one_nsmul, ite_eq_left number_guarded, Multiset.insert_eq_cons,
       Multiset.cons_bind, Multiset.singleton_bind, numOnce]
     rfl
   · rw [chainCall_closed]
-    simp only [argCount, one_nsmul, if_pos number_guarded, Multiset.singleton_bind]
+    simp only [argCount, one_nsmul, ite_eq_left number_guarded, Multiset.singleton_bind]
     rw [once _ (count_var decls "x" _), one_nsmul]
 
 /-- **`(f (g))` needs no check of `(g)`**: for every body of `g`, the call
@@ -1176,7 +1176,7 @@ theorem rule_breaks_callee_discharge (grounded : String → Bool) :
       2 • {num 3} := by
     simp only [chainCallWith, argCountWith, one_nsmul, Multiset.singleton_bind, two]
   rw [g]
-  simp only [chainCallWith, argCountWith, idBody, if_pos guarded, if_neg unchecked,
+  simp only [chainCallWith, argCountWith, idBody, ite_eq_left guarded, ite_eq_right unchecked,
     Multiset.singleton_bind, mul_one]
   simp only [Multiset.card_bind, Multiset.map_nsmul, Multiset.map_singleton, Multiset.sum_nsmul,
     Multiset.sum_singleton, Function.comp_apply]
@@ -1202,19 +1202,19 @@ theorem value_parameter_first (grounded : String → Bool) :
       guardCount (info decls (.grounded g)) (.sym c) (metatype grounded (.grounded g)) = 1 := by
     intro c g hg hc
     rw [guardCount_of_ne _ _ _ (fun h => metatype_ne_class grounded hc _ (Ty.sym.inj h).symm),
-      count_class decls hg, if_pos rfl]
+      count_class decls hg, ite_eq_left rfl]
   constructor
   · rw [value_parameter_protocol_at grounded _ [] [.sym "Number"] "t" "Number" (.inl rfl) [] (num 5) [num 1]
       rfl rfl, chainCall_closed]
-    simp only [List.nil_append, argCount, guarded "Number" (.inl rfl), if_true,
+    simp only [List.nil_append, argCount, guarded "Number" (.inl rfl), ite_true,
       once "Number" (.int 5) rfl (.inl rfl), once "Number" (.int 1) rfl (.inl rfl), mul_one, one_nsmul,
-      if_pos (show ResultGuarded ((Ty.sym "Number" : Ty Empty).lift) by decide), Multiset.singleton_bind]
+      ite_eq_left (show ResultGuarded ((Ty.sym "Number" : Ty Empty).lift) by decide), Multiset.singleton_bind]
   · rw [value_parameter_protocol_at grounded _ [] [.sym "Number"] "t" "String" (.inr (.inl rfl)) [] (str "s")
       [num 1] rfl rfl, chainCall_closed]
     simp only [List.nil_append, argCount, guarded "String" (.inr (.inl rfl)),
-      guarded "Number" (.inl rfl), if_true, once "String" (.string "s") rfl (.inr (.inl rfl)),
+      guarded "Number" (.inl rfl), ite_true, once "String" (.string "s") rfl (.inr (.inl rfl)),
       once "Number" (.int 1) rfl (.inl rfl), mul_one, one_nsmul,
-      if_pos (show ResultGuarded ((Ty.sym "String" : Ty Empty).lift) by decide), Multiset.singleton_bind]
+      ite_eq_left (show ResultGuarded ((Ty.sym "String" : Ty Empty).lift) by decide), Multiset.singleton_bind]
     have notMetaS : (Ty.sym "String" : Ty Empty) ≠ .sym (metatype grounded (num 7)) := by simp [metatype]
     rw [guardCount_of_ne _ _ _ notMetaS, count_class decls (g := .int 7) rfl]
     simp
@@ -1265,13 +1265,13 @@ theorem fold_steps_declined (grounded : String → Bool) :
         | _ => exact hv.elim
       | _ => exact hv.elim
     rw [guardCount_of_ne _ _ _ (not_meta_number grounded _), count_class decls (g := .int n) rfl,
-      if_pos rfl]
+      ite_eq_left rfl]
   refine ⟨by simp [MeetsInts], by simp [MeetsInts], ?_, ?_, ?_⟩
   · rw [chainCall_closed]
     have h1 := numOnce (num 1) trivial
     have h5 := numOnce (num 5) trivial
-    simp only [argCount, guarded, if_true, h1, h5, mul_one, one_nsmul,
-      if_pos (show ResultGuarded ((Ty.sym "String" : Ty Empty).lift) by decide), sixBody,
+    simp only [argCount, guarded, ite_true, h1, h5, mul_one, one_nsmul,
+      ite_eq_left (show ResultGuarded ((Ty.sym "String" : Ty Empty).lift) by decide), sixBody,
       Multiset.singleton_bind]
     rw [guardCount_of_ne _ _ _ notMetaS, count_class decls (g := .int 6) rfl]
     simp
@@ -1279,7 +1279,7 @@ theorem fold_steps_declined (grounded : String → Bool) :
     have strNone : guardCount (info decls (str "a")) (.sym "Number") (metatype grounded (str "a")) = 0 := by
       rw [guardCount_of_ne _ _ _ (not_meta_number grounded _), count_class decls (g := .string "a") rfl]
       decide
-    simp only [argCount, guarded, if_true, strNone, zero_mul, zero_nsmul]
+    simp only [argCount, guarded, ite_true, strNone, zero_mul, zero_nsmul]
   · rw [typedCall_cons_fresh _ _ _ _ _ (by intro σ hσ; simp at hσ; subst hσ; decide), typedCall_single]
     have ints : ∀ v ∈ [num 1, num 5], IsInt v := by simp [IsInt]
     have six : ∀ r ∈ sixBody [num 1, num 5], IsInt r := by simp [sixBody, IsInt]
@@ -1302,8 +1302,8 @@ theorem cnt_value_parameter (grounded : String → Bool) :
   have guarded : demand ((Ty.sym "Number" : Ty Empty).lift) = .guarded := by decide
   have numOnce : ∀ n : ℤ, guardCount (info decls (num n)) (.sym "Number") (metatype grounded (num n)) = 1 :=
     fun n => by
-      rw [guardCount_of_ne _ _ _ (not_meta_number grounded _), count_class decls (g := .int n) rfl, if_pos rfl]
-  simp only [argCount, guarded, if_true, numOnce, mul_one, one_nsmul, Multiset.singleton_bind]
+      rw [guardCount_of_ne _ _ _ (not_meta_number grounded _), count_class decls (g := .int n) rfl, ite_eq_left rfl]
+  simp only [argCount, guarded, ite_true, numOnce, mul_one, one_nsmul, Multiset.singleton_bind]
 
 /-- **`(flip 2 "s")`, whose body answers `7`, answers nothing** at `(-> Number $t $t)`:
 the value parameter is a string, so the answer is checked at `String`. -/
@@ -1315,7 +1315,7 @@ theorem flip_value_parameter (grounded : String → Bool) :
     value_parameter_protocol grounded _ [.sym "Number"] "t" "String" (.inr (.inl rfl)) [num 2] (str "s") rfl rfl]
   have guarded : demand ((Ty.sym "Number" : Ty Empty).lift) = .guarded := by decide
   have notMetaS : (Ty.sym "String" : Ty Empty) ≠ .sym (metatype grounded (num 7)) := by simp [metatype]
-  simp only [argCount, guarded, if_true, mul_one, Multiset.singleton_bind]
+  simp only [argCount, guarded, ite_true, mul_one, Multiset.singleton_bind]
   rw [guardCount_of_ne _ _ _ notMetaS, count_class decls (g := .int 7) rfl]
   simp
 

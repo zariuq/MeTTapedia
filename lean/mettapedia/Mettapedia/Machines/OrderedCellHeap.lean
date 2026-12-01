@@ -119,16 +119,16 @@ theorem Resolves.after_write_free {heap : Heap Term} {start root changed nextRoo
   | @free slot stored =>
     by_cases same : slot = changed
     · subst slot
-      rw [if_pos (rfl : changed = changed)]
+      rw [ite_eq_left (rfl : changed = changed)]
       exact resumes
-    · rw [if_neg same]
+    · rw [ite_eq_right same]
       exact .free ((heap.read_write_other cell same).trans stored)
   | @term slot term stored =>
     have different : slot ≠ changed := by
       intro same
       rw [same, vacant] at stored
       cases stored
-    rw [if_neg different]
+    rw [ite_eq_right different]
     exact .term ((heap.read_write_other cell different).trans stored)
   | @follow slot target root edge _ ih =>
     have different : slot ≠ changed := by

@@ -562,7 +562,7 @@ theorem elaborateRegularPatternWith_quote_complete
       simp only [quoteTmWith, mkPi]
       rw [elaborateRegularPatternWith.eq_5, domainComputed]
       dsimp [Bind.bind, Except.instMonad, Except.bind]
-      rw [dif_pos (isFresh_closeFVar_self 0 (policy.name depth)
+      rw [dite_eq_left (isFresh_closeFVar_self 0 (policy.name depth)
         (quoteTmWith policy.name (depth + 1)
           (envCons (policy.name depth) environment) body))]
       have openClose :
@@ -588,7 +588,7 @@ theorem elaborateRegularPatternWith_quote_complete
       simp only [quoteTmWith, mkSigma]
       rw [elaborateRegularPatternWith.eq_6, domainComputed]
       dsimp [Bind.bind, Except.instMonad, Except.bind]
-      rw [dif_pos (isFresh_closeFVar_self 0 (policy.name depth)
+      rw [dite_eq_left (isFresh_closeFVar_self 0 (policy.name depth)
         (quoteTmWith policy.name (depth + 1)
           (envCons (policy.name depth) environment) body))]
       have openClose :
@@ -626,7 +626,7 @@ theorem elaborateRegularPatternWith_quote_complete
       rcases bodyInduction good.envCons with ⟨bodyTerm, bodyComputed, bodyEq⟩
       simp only [quoteTmWith, mkLam]
       rw [elaborateRegularPatternWith.eq_8]
-      rw [dif_pos (isFresh_closeFVar_self 0 (policy.name depth)
+      rw [dite_eq_left (isFresh_closeFVar_self 0 (policy.name depth)
         (quoteTmWith policy.name (depth + 1)
           (envCons (policy.name depth) environment) body))]
       dsimp [Bind.bind, Except.instMonad, Except.bind]

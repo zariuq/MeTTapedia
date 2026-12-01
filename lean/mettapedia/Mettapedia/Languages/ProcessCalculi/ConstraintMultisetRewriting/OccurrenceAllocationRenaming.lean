@@ -101,7 +101,7 @@ theorem Cursor.fire_image (cursor : Cursor O) (picked : Selection O) (world : Fi
   rw [mapped_toFinset, mapped_toFinset, ← Finset.image_sdiff _ _ cursor.injective]
   change _ = ((world \ picked.taken.toFinset) ∪ picked.made.toFinset).image (cursor.advance picked).current
   rw [Finset.image_union]
-  apply congrArg₂ (· ∪ ·)
+  apply congrArg₂ (fun a b : Finset (Name O) => a ∪ b)
   · apply Finset.image_congr
     intro occurrence member
     have notMade : occurrence ∉ picked.made := by

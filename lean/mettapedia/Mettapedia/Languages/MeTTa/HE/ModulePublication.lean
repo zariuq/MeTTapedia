@@ -57,9 +57,9 @@ theorem importsOf_link_self (registry : Registry ModId Name Token) (importer mod
       ((registry.link importer module).links.filter fun link => link.1 = importer).map Prod.snd := rfl
   rw [unfolded, Registry.links_link]
   by_cases linked : (importer, module) ∈ registry.links
-  · rw [if_pos linked, ModuleNode.insertDep_of_mem ((mem_importsOf registry importer module).mpr linked)]
+  · rw [ite_eq_left linked, ModuleNode.insertDep_of_mem ((mem_importsOf registry importer module).mpr linked)]
     rfl
-  · rw [if_neg linked, ModuleNode.insertDep_of_not_mem
+  · rw [ite_eq_right linked, ModuleNode.insertDep_of_not_mem
       (fun inside => linked ((mem_importsOf registry importer module).mp inside))]
     simp [importsOf, List.filter_append]
 

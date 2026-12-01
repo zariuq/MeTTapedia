@@ -343,12 +343,12 @@ theorem extend_left (apart : K.Apart system) {m : Nat} {left right : Tm Head m}
   | base rule =>
       obtain ⟨name, defined, positive, side⟩ := system.left rule
       have distinct : name ≠ K.holds := fun same => apart.holds_undefined (same ▸ defined)
-      have arity : K.extendArity system name = system.arity name := if_neg distinct
+      have arity : K.extendArity system name = system.arity name := ite_eq_right distinct
       refine ⟨name, .inl defined, by rw [arity]; exact positive, ?_⟩
       rw [arity]
       exact side.of_absent (apart.holds_absent rule)
   | decoder rule =>
-      have arity : K.extendArity system K.holds = 1 := if_pos rfl
+      have arity : K.extendArity system K.holds = 1 := ite_eq_left rfl
       refine ⟨K.holds, .inr rfl, by rw [arity]; decide, ?_⟩
       rw [arity]
       exact K.decoderSchema_leftSide

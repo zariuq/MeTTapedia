@@ -118,7 +118,7 @@ theorem decodeGroundCompilerTerm_apply_encodeScopedTerm_of_ground
       some source := by
   rw [applyTerm_eq_self_of_isGround substitution ground]
   simp only [decodeGroundCompilerTerm]
-  rw [if_pos ((compilerTermGround_iff _).mpr ground)]
+  rw [ite_eq_left ((compilerTermGround_iff _).mpr ground)]
   exact congrArg some (decodeCompilerTerm_encodeScopedTerm origin source)
 
 def instantiatedChildGrammar (parseRelation : String)
@@ -889,7 +889,7 @@ theorem recursive_program_constructs_closed_root_table :
           [rootGrammar, childGrammar]) := by
     simp [HornRootUniverse.buildRootCategoryTable, universeValid]
   unfold discoverProgramRootCategoryTable
-  rw [if_pos safe]
+  rw [ite_eq_left safe]
   unfold HornReachableClosure.discoverRootCategoryTable
   rw [recursive_program_discovered_domain]
   simp [tableAccepted]
@@ -913,7 +913,7 @@ theorem total_recursive_program_constructs_closed_root_table :
           [rootGrammar, childGrammar]) := by
     simp [HornRootUniverse.buildRootCategoryTable, universeValid]
   unfold discoverProgramRootCategoryTableTotal
-  rw [if_pos safe]
+  rw [ite_eq_left safe]
   unfold HornReachableClosure.discoverRootCategoryTable
   rw [total_recursive_program_discovered_domain]
   simp [tableAccepted]

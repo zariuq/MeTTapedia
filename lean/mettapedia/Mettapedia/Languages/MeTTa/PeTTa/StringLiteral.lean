@@ -215,7 +215,7 @@ theorem decodeBody_escapeBody (text : String) : decodeBody (escapeBody text.toLi
     rfl
   unfold decodeBody String.fromUTF8?
   rw [bytes]
-  rw [dif_pos text.isValidUTF8]
+  rw [dite_eq_left text.isValidUTF8]
   congr 1
 
 /-! Examples. -/
@@ -278,7 +278,7 @@ def canonicalBody (characters : List Char) : List Char := characters.flatMap can
 theorem utf8EncodeChar_ascii {character : Char} (small : character.toNat < 0x80) :
     String.utf8EncodeChar character = [UInt8.ofNat character.toNat] := by
   simp only [String.utf8EncodeChar]
-  rw [if_pos (show character.val.toNat ≤ 127 from Nat.lt_succ_iff.mp small)]
+  rw [ite_eq_left (show character.val.toNat ≤ 127 from Nat.lt_succ_iff.mp small)]
   rfl
 
 theorem bodyBytes_canonicalBody : ∀ characters : List Char,
@@ -347,7 +347,7 @@ theorem decodeBody_canonicalBody (text : String) : decodeBody (canonicalBody tex
     rfl
   unfold decodeBody String.fromUTF8?
   rw [bytes]
-  rw [dif_pos text.isValidUTF8]
+  rw [dite_eq_left text.isValidUTF8]
   congr 1
 
 /-- A literal body in which every backslash escapes the next character and no

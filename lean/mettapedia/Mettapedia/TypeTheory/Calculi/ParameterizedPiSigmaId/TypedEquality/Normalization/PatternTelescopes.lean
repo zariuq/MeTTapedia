@@ -333,7 +333,7 @@ theorem callSub_matchSub {m s a : Nat} (as : List (Tm Head m)) (d : Nat)
   refine Fin.cases ?_ (fun i => ?_) ι
   · show Presentation.subst (matchSub s a as d σ)
       (if h : l < a then .var ⟨d + (a - 1 - l), by omega⟩ else defaultTm) = _
-    rw [dif_pos hl]
+    rw [dite_eq_left hl]
     exact matchSub_field as d σ l hl
   · exact matchSub_prefix as d σ i
 

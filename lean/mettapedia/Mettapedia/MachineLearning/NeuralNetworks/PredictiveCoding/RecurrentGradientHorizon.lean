@@ -305,7 +305,7 @@ theorem norm_normClip_eq_of_threshold_lt
   have gradientNorm_pos : 0 < ‖gradient‖ :=
     threshold_pos.trans threshold_lt
   unfold normClip
-  rw [if_neg (not_le.mpr threshold_lt), norm_smul, Real.norm_eq_abs,
+  rw [ite_eq_right (not_le.mpr threshold_lt), norm_smul, Real.norm_eq_abs,
     abs_of_pos (div_pos threshold_pos gradientNorm_pos),
     div_mul_cancel₀ threshold gradientNorm_pos.ne']
 
@@ -320,7 +320,7 @@ theorem normClip_preserves_positiveAlignment
     0 < ⟪exact, normClip threshold raw⟫_ℝ := by
   by_cases norm_le : ‖raw‖ ≤ threshold
   · simpa [normClip, norm_le] using alignment
-  · rw [normClip, if_neg norm_le]
+  · rw [normClip, ite_eq_right norm_le]
     apply Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.OptimizerTransport.uniformClip_preserves_positiveAlignment
     · exact div_pos threshold_pos
         (threshold_pos.trans (lt_of_not_ge norm_le))

@@ -314,11 +314,11 @@ theorem delivered_live {cfg : Config} {P : Primitives} {now : Int} {r : Relay} {
     refine List.mem_flatMap.mpr ⟨conn, hc ▸ mem, ?_⟩
     have : r'.keyOf conn = some k := by unfold keyOf at hk ⊢; rw [ha]; exact hk
     rw [this]
-    simp only [hr, if_true]
+    simp only [hr, ite_true]
     exact List.mem_map.mpr ⟨(sub, fs), List.mem_filter.mpr ⟨hs, hm⟩, rfl⟩
   simp only [step, hme, hok]
   by_cases he : ephemeral e.kind = true
-  · simp only [he, if_true]
+  · simp only [he, ite_true]
     exact List.mem_append_left _ (hb r rfl rfl)
   · have hh : r.has e.id = false := hnew.resolve_left he
     simp only [he, hh]
@@ -566,9 +566,9 @@ theorem key_established {cfg : Config} {P : Primitives} {now : Int} {r : Relay} 
     intro c f hm hf
     obtain ⟨x, hx, rfl⟩ := List.mem_map.mp hm
     by_cases hid : x.id = c
-    · simp only [hid, if_true] at hk ⊢
+    · simp only [hid, ite_true] at hk ⊢
       exact ⟨x, hx, (hf x).1.symm, (hf x).2.1.symm, Or.inl (by rw [← (hf x).2.2]; exact hk)⟩
-    · simp only [hid, if_false] at hk ⊢
+    · simp only [hid, ite_false] at hk ⊢
       exact ⟨x, hx, rfl, rfl, Or.inl hk⟩
   cases i with
   | connect c ch =>
@@ -592,7 +592,7 @@ theorem key_established {cfg : Config} {P : Primitives} {now : Int} {r : Relay} 
           subst hxc
           have hk' : a.pubkey = k := by simpa [hid] using hk
           exact ⟨x, hx, by simp [hid], by simp [hid], Or.inr ⟨a, by rw [hid], hok, hk'⟩⟩
-        · simp only [hid, if_false] at hk ⊢
+        · simp only [hid, ite_false] at hk ⊢
           exact ⟨x, hx, rfl, rfl, Or.inl hk⟩
       · exact unchanged h
   | publish c e =>

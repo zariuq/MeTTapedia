@@ -196,7 +196,7 @@ theorem partOf_rename_objectArgument {label : String} {form : Prenex} (notRestri
     partOf block label (rename relabel (objectArgument block label form)) =
       objectArgument block label (normal block (form.renameOuter relabel)) := by
   unfold partOf objectArgument
-  rw [if_neg notRestrict]
+  rw [ite_eq_right notRestrict]
   split_ifs with listed
   · obtain ⟨elements, bagIs⟩ := multisetOf_shape block.toBlock form
     have renamedIs : rename relabel (multisetOf block.toBlock form) =

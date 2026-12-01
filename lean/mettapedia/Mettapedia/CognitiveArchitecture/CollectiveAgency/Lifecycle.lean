@@ -280,7 +280,7 @@ theorem replay_has_no_effect [Fintype Task] (profile : ExitProfile)
   have seen : r.key ∈ (execute profile s r).seen := by
     unfold execute
     split_ifs <;> simp [record]
-  rw [execute, if_pos seen]
+  rw [execute, ite_eq_left seen]
   rfl
 
 def Authorized (s : Body A Task Resource Fact) (actor : A) (generation : Nat) (resource : Resource) : Prop :=

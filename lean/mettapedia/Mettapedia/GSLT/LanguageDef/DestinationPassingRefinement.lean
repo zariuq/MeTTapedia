@@ -679,7 +679,7 @@ theorem inspect_doomed {k : Nat} {E : List (L.Tmpl k × L.Tmpl k)} {late early :
         · rename_i σ' unified
           refine ih σ' (X.unify_wellFormed good unified)
             (fun i member => agrees i (by simp [Code.support, member])) ?_
-          refine Set.subset_eq_empty ?_ empty
+          refine Set.eq_empty_of_subset ?_ empty
           rintro w ⟨⟨inSol, inPending⟩, inP⟩
           rw [X.unify_some good unified] at inSol
           exact ⟨⟨inSol.1, inPending⟩, inP⟩
@@ -691,7 +691,7 @@ theorem inspect_doomed {k : Nat} {E : List (L.Tmpl k × L.Tmpl k)} {late early :
       · rename_i σ' unified
         refine ih σ' (X.unify_wellFormed good unified)
           (fun i member => agrees i (by simp [Code.support, member])) ?_
-        refine Set.subset_eq_empty ?_ empty
+        refine Set.eq_empty_of_subset ?_ empty
         rintro w ⟨⟨inSol, inPending⟩, inP⟩
         rw [X.unify_some good unified] at inSol
         exact ⟨⟨inSol.1, inPending⟩, inP⟩
@@ -703,7 +703,7 @@ theorem inspect_doomed {k : Nat} {E : List (L.Tmpl k × L.Tmpl k)} {late early :
       · rename_i σ' unified
         refine ih σ' (X.unify_wellFormed good unified)
           (fun i member => agrees i (by simp [Code.support, member])) ?_
-        refine Set.subset_eq_empty ?_ empty
+        refine Set.eq_empty_of_subset ?_ empty
         rintro w ⟨⟨inSol, inBinds, inMeets⟩, inP⟩
         rw [X.unify_some good unified] at inSol
         have sameP : L.inst p frame = L.inst p origin :=
@@ -717,7 +717,7 @@ theorem inspect_doomed {k : Nat} {E : List (L.Tmpl k × L.Tmpl k)} {late early :
       · exact .fail
   | @ahead E late early p v h inside ih =>
       intro σ good agrees empty
-      refine ih σ good agrees (Set.subset_eq_empty ?_ empty)
+      refine ih σ good agrees (Set.eq_empty_of_subset ?_ empty)
       rintro w ⟨⟨inSol, inBinds, inMeets⟩, inP⟩
       exact ⟨⟨inSol, (mem_binds_cons.mp inBinds).2, inMeets⟩, inP⟩
   | @ite E yes yes' no no' op args hYes hNo ihYes ihNo =>
@@ -726,11 +726,11 @@ theorem inspect_doomed {k : Nat} {E : List (L.Tmpl k × L.Tmpl k)} {late early :
       simp only [inspectCode]
       split
       · refine ihYes σ good (fun i member => agrees i (by simp [Code.support, member])) ?_
-        refine Set.subset_eq_empty ?_ empty
+        refine Set.eq_empty_of_subset ?_ empty
         rintro w ⟨⟨inSol, inBinds, _⟩, inP⟩
         exact ⟨⟨inSol, inBinds⟩, inP⟩
       · refine ihNo σ good (fun i member => agrees i (by simp [Code.support, member])) ?_
-        refine Set.subset_eq_empty ?_ empty
+        refine Set.eq_empty_of_subset ?_ empty
         rintro w ⟨⟨inSol, inBinds, _⟩, inP⟩
         exact ⟨⟨inSol, inBinds⟩, inP⟩
       · exact .fail
@@ -788,7 +788,7 @@ theorem inspect_related {k : Nat} {E : List (L.Tmpl k × L.Tmpl k)} {late early 
           | none =>
               have unifiedF : S.unify (L.inst p frame) v σF = none := by
                 rw [X.unify_eq_none_iff goodF]
-                exact Set.subset_eq_empty (Set.inter_subset_inter_left _ below)
+                exact Set.eq_empty_of_subset (Set.inter_subset_inter_left _ below)
                   (X.unify_none goodA unifiedA)
               simp only [inspectCode, inspectOut, samePrim, primResult, unifiedA, unifiedF]
               exact .fail
@@ -825,7 +825,7 @@ theorem inspect_related {k : Nat} {E : List (L.Tmpl k × L.Tmpl k)} {late early 
       | none =>
           have unifiedF : S.unify (L.inst p frame) (L.inst v frame) σF = none := by
             rw [X.unify_eq_none_iff goodF]
-            exact Set.subset_eq_empty (Set.inter_subset_inter_left _ below)
+            exact Set.eq_empty_of_subset (Set.inter_subset_inter_left _ below)
               (X.unify_none goodA unifiedA)
           simp only [inspectCode, inspectOut, unifiedA, unifiedF]
           exact .fail
@@ -941,7 +941,7 @@ theorem inspect_related {k : Nat} {E : List (L.Tmpl k × L.Tmpl k)} {late early 
           tauto
         · have empty := reject met
           rw [sols] at empty
-          refine Set.subset_eq_empty ?_ empty
+          refine Set.eq_empty_of_subset ?_ empty
           rintro w ⟨⟨inSol, inBinds, inMeets⟩, inP⟩
           exact ⟨⟨⟨inSol, inBinds⟩, inP⟩, inMeets⟩
       have agreesYes : ∀ i ∈ yes.support L, frame i = origin i :=
@@ -1123,7 +1123,7 @@ theorem activations_embed {PA PF : EqProgram L Rel Op} (aligned : ProgramBindsAh
     cases unifiedF : unifyAll S (instArgs L params (S.fresh σA k).1) args (S.fresh σF k).2 with
     | none =>
         refine .inl ⟨by simp, doomedA ?_⟩
-        refine Set.subset_eq_empty ?_ ((shape ▸ rejectF unifiedF))
+        refine Set.eq_empty_of_subset ?_ ((shape ▸ rejectF unifiedF))
         rintro w ⟨⟨inSol, _⟩, inP⟩
         exact ⟨inSol, inP⟩
     | some σF' =>
@@ -1136,7 +1136,7 @@ theorem activations_embed {PA PF : EqProgram L Rel Op} (aligned : ProgramBindsAh
             refine .inl ⟨by simp [met], doomedA ?_⟩
             have empty := rejectM met
             rw [solsF, shape] at empty
-            refine Set.subset_eq_empty ?_ empty
+            refine Set.eq_empty_of_subset ?_ empty
             rintro w ⟨⟨inSol, _, inMeets⟩, inP⟩
             exact ⟨⟨inSol, inP⟩, inMeets⟩
         | some σF'' =>
@@ -1170,7 +1170,7 @@ theorem activations_doomed {PA PF : EqProgram L Rel Op} (aligned : ProgramBindsA
     (unifyAll_exact X _ args (S.fresh σ k).2 (X.fresh_wellFormed k good)).1 σ' unified
   rw [X.fresh_solutions] at sols'
   refine Doomed.unsatisfiable _ _ σ' dest ahead (fun _ _ => rfl) frames good' ?_
-  refine Set.subset_eq_empty ?_ empty
+  refine Set.eq_empty_of_subset ?_ empty
   rintro w ⟨⟨inSol, _⟩, inP⟩
   rw [sols'] at inSol
   exact ⟨inSol.1, inP⟩
@@ -1200,7 +1200,7 @@ theorem successors_doomed {PA PF : EqProgram L Rel Op} (aligned : ProgramBindsAh
           | some σ' =>
               refine Doomed.unsatisfiable _ origin σ' dest' ahead agrees rest
                 (X.unify_wellFormed good unified) ?_
-              refine Set.subset_eq_empty ?_ empty
+              refine Set.eq_empty_of_subset ?_ empty
               rintro w ⟨⟨inSol, inPending⟩, inP⟩
               rw [X.unify_some good unified] at inSol
               refine ⟨⟨inSol.1, ?_⟩, inPending, inP⟩
@@ -1253,7 +1253,7 @@ theorem successors_related {PA PF : EqProgram L Rel Op} (aligned : ProgramBindsA
           cases unified : S.unify (L.inst p (reconstruct captured)) v σA with
           | none =>
               have empty := X.unify_none goodA unified
-              exact absurd (Set.subset_eq_empty solved empty) (X.wellFormed_nonempty goodF).ne_empty
+              exact absurd (Set.eq_empty_of_subset solved empty) (X.wellFormed_nonempty goodF).ne_empty
           | some σA' =>
               refine .keep (Related.mk _ origin σA' σF dest' ahead agrees rest
                 (X.unify_wellFormed goodA unified) goodF ?_

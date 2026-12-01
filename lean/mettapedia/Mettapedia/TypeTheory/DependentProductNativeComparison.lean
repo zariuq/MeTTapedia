@@ -39,7 +39,7 @@ def sectionProduct (A : C ⥤ Type u) : (A.Elements ⥤ Type u) ⥤ (C ⥤ Type 
     rfl
 
 def sectionAdjunction (A : C ⥤ Type u) :
-    (Functor.whiskeringLeft _ _ (Type u)).obj (CategoryOfElements.π A) ⊣
+    (Functor.whiskeringLeft _ _ (Type u)).obj (Functor.Elements.π A) ⊣
       sectionProduct A :=
   Adjunction.mkOfHomEquiv
     { homEquiv := fun H B => dependentHomEquiv A B H
@@ -56,12 +56,12 @@ def sectionAdjunction (A : C ⥤ Type u) :
 
 /-- Uniqueness of the actual right adjoint compares the two constructions. -/
 noncomputable def nativeIso (A : C ⥤ Type u) :
-    (CategoryOfElements.π A).ran ≅ sectionProduct A :=
+    (Functor.Elements.π A).ran ≅ sectionProduct A :=
   Adjunction.rightAdjointUniq
     (generalPiAdjunction (context := Cat.of C) A) (sectionAdjunction A)
 
 theorem nativeIso_evaluation (A : C ⥤ Type u) (B : A.Elements ⥤ Type u) :
-    Functor.whiskerLeft (CategoryOfElements.π A) ((nativeIso A).hom.app B) ≫
+    Functor.whiskerLeft (Functor.Elements.π A) ((nativeIso A).hom.app B) ≫
       (sectionAdjunction A).counit.app B =
         generalPiEvaluation (context := Cat.of C) A B :=
   Adjunction.rightAdjointUniq_hom_app_counit _ _ B
@@ -69,12 +69,12 @@ theorem nativeIso_evaluation (A : C ⥤ Type u) (B : A.Elements ⥤ Type u) :
 set_option backward.isDefEq.respectTransparency false in
 theorem nativeIso_abstraction (A : C ⥤ Type u)
     {H : C ⥤ Type u} {B : A.Elements ⥤ Type u}
-    (body : CategoryOfElements.π A ⋙ H ⟶ B) :
+    (body : Functor.Elements.π A ⋙ H ⟶ B) :
     generalPiTranspose (context := Cat.of C) A body ≫ (nativeIso A).hom.app B =
       (sectionAdjunction A).homEquiv H B body := by
   apply ((sectionAdjunction A).homEquiv H B).symm.injective
   rw [Equiv.symm_apply_apply]
-  change Functor.whiskerLeft (CategoryOfElements.π A)
+  change Functor.whiskerLeft (Functor.Elements.π A)
     (generalPiTranspose (context := Cat.of C) A body ≫ (nativeIso A).hom.app B) ≫
       (sectionAdjunction A).counit.app B = body
   rw [Functor.whiskerLeft_comp, Category.assoc, nativeIso_evaluation]

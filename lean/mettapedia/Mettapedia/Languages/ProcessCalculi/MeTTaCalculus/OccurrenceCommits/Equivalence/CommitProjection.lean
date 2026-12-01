@@ -177,17 +177,17 @@ theorem bag_label_eq_of_injOn {S : Finset O} {c : Commit O R} (apart : Disjoint 
           (Finset.mem_union_right _ inU) same
         subst this
         exact (Finset.mem_sdiff.mp inDiff).2 inS
-      rw [if_pos ⟨o, inU, rfl⟩, if_pos this, if_neg notDiff]
+      rw [ite_eq_left ⟨o, inU, rfl⟩, ite_eq_left this, ite_eq_right notDiff]
     · have notS : ¬ ∃ o' ∈ S, label o' = label o := by
         rintro ⟨o', inS', same⟩
         have := inj (Finset.mem_union_left _ inS') (Finset.mem_union_right _ inU) same
         subst this
         exact inS inS'
       have diff : ∃ o' ∈ U \ S, label o' = label o := ⟨o, Finset.mem_sdiff.mpr ⟨inU, inS⟩, rfl⟩
-      rw [if_pos ⟨o, inU, rfl⟩, if_neg notS, if_pos diff]
+      rw [ite_eq_left ⟨o, inU, rfl⟩, ite_eq_right notS, ite_eq_left diff]
   · have notDiff : ¬ ∃ o' ∈ U \ S, label o' = x := fun ⟨o', inDiff, same⟩ =>
       hU ⟨o', (Finset.mem_sdiff.mp inDiff).1, same⟩
-    rw [if_neg hU, if_neg notDiff]
+    rw [ite_eq_right hU, ite_eq_right notDiff]
     simp
 
 /-- **The bag label lies below the labels of every arrival that wakes a positive commit**, through

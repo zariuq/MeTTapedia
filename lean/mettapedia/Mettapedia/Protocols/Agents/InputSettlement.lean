@@ -227,10 +227,10 @@ theorem wakeCount_le {d : Discipline} {p : Presenter} :
     by_cases hb : b.unread = []
     · have hle := turn_unread_length_le d p b t.1 t.2
       rw [hb] at hle
-      simp only [hb, if_true, List.length_nil] at hle ⊢
+      simp only [hb, ite_true, List.length_nil] at hle ⊢
       omega
     · have hlt := h hb
-      simp only [hb, if_false]
+      simp only [hb, ite_false]
       omega
 
 /-- A committed boundary settles part of what was pending, whatever the kernel did. -/
@@ -276,7 +276,7 @@ theorem crash_loop_of_stutter {d : Discipline} {p : Presenter} {b : Mailbox}
     constructor
     · simp only [List.map_cons, final, ha]
       exact ih.1
-    · simp only [List.map_cons, wakeCount, ha, hb, if_false, ih.2, List.length_cons]
+    · simp only [List.map_cons, wakeCount, ha, hb, ite_false, ih.2, List.length_cons]
       omega
 
 /-- The live crash loop: if each turn dies between its effects and its boundary, the
@@ -544,7 +544,7 @@ theorem live_attempts_fixed {r : Record} (h : Trapped r) (hd : r.status = .defer
   constructor
   · simp [disposeLive, liveRefusal, hk, hp]
   · have hd' : liveRefusal .defer r = false := by simp [liveRefusal, hg]
-    simp only [disposeLive, hd', Bool.false_eq_true, if_false, Disposition.write,
+    simp only [disposeLive, hd', Bool.false_eq_true, ite_false, Disposition.write,
       Disposition.target]
     cases r
     simp_all
@@ -562,19 +562,19 @@ theorem live_trap_step {r : Record} (h : Trapped r) (d : Disposition) (hd : d �
     exact ⟨hk, ho, hp, hs⟩
   | defer =>
     have hr : liveRefusal .defer r = false := by simp [liveRefusal, hg]
-    simp only [disposeLive, hr, Bool.false_eq_true, if_false, Disposition.write,
+    simp only [disposeLive, hr, Bool.false_eq_true, ite_false, Disposition.write,
       Disposition.target]
     refine ⟨?_, ho, hp, Or.inr (Or.inl rfl)⟩
     simpa [hcov] using hk
   | waitingUser =>
     have hr : liveRefusal .waitingUser r = false := by simp [liveRefusal, hg]
-    simp only [disposeLive, hr, Bool.false_eq_true, if_false, Disposition.write,
+    simp only [disposeLive, hr, Bool.false_eq_true, ite_false, Disposition.write,
       Disposition.target]
     refine ⟨?_, ho, hp, Or.inr (Or.inr rfl)⟩
     simpa [hcov] using hk
   | reopen =>
     have hr : liveRefusal .reopen r = false := by simp [liveRefusal, hg]
-    simp only [disposeLive, hr, Bool.false_eq_true, if_false, Disposition.write,
+    simp only [disposeLive, hr, Bool.false_eq_true, ite_false, Disposition.write,
       Disposition.target]
     refine ⟨?_, ho, hp, Or.inl rfl⟩
     simpa [hcov] using hk
@@ -705,7 +705,7 @@ theorem dispose_closes_both_layers (l : Ledger) {m : Message} (hm : m ∈ l.box.
     cases hs : (l.record m.id).status <;> simp_all [OpenRepaired, Open]
   have hg : guardRefusal .addressed (l.record m.id) = false := by
     simp [guardRefusal, ho, hgoal, hauto, hst.1, hst.2.1, hst.2.2]
-  simp only [Ledger.dispose, hg, Bool.false_eq_true, if_false, Function.update_self]
+  simp only [Ledger.dispose, hg, Bool.false_eq_true, ite_false, Function.update_self]
   refine ⟨?_, ?_, (repaired_addressed_closes _ hopen ho hgoal hauto).1⟩
   · rw [unread_ack]
     simp

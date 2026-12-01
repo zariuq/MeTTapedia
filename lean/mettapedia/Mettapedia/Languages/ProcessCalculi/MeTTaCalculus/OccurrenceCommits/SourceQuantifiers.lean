@@ -226,7 +226,7 @@ theorem stepRows_unique_ne_zero_iff {access : Access} {p : P} {σ : Subst V T} :
   constructor
   · intro nonzero
     by_contra notOne
-    exact nonzero (by simp only [stepRows]; rw [if_neg notOne])
+    exact nonzero (by simp only [stepRows]; rw [ite_eq_right notOne])
   · intro one
     obtain ⟨o, single⟩ := Finset.card_eq_one.mp one
     have inRegion : Matcher.region m σ p (label o) = true := by

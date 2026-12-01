@@ -284,15 +284,15 @@ theorem ofNat_eq (v : Nat) :
   cases v with
   | zero => rfl
   | succ w =>
-    rw [if_neg (Nat.succ_ne_zero w)]
-    simp only [ofNatAux, if_neg (Nat.succ_ne_zero w)]
+    rw [ite_eq_right (Nat.succ_ne_zero w)]
+    simp only [ofNatAux, ite_eq_right (Nat.succ_ne_zero w)]
     rw [ofNatAux_congr w ((w + 1) / 2) ((w + 1) / 2) (by omega) (Nat.le_refl _)]
 
 @[simp] theorem ofNat_zero : ofNat 0 = zero := rfl
 
 /-- The view of a nonzero number: its low bit over its half. -/
 theorem ofNat_of_ne_zero {v : Nat} (h : v ≠ 0) : ofNat v = bit (Bit.ofLow v) (ofNat (v / 2)) := by
-  rw [ofNat_eq, if_neg h]
+  rw [ofNat_eq, ite_eq_right h]
 
 /-- `NatBit b (ofNat v)` is the numeral of `2 v + b`, unless it is `NatBit Bit0 NatZero`. -/
 theorem ofNat_two_mul_add {v : Nat} {b : Bit} (h : v ≠ 0 ∨ b = .bit1) :
@@ -307,10 +307,10 @@ theorem ofNat_two_mul_add {v : Nat} {b : Bit} (h : v ≠ 0 ∨ b = .bit1) :
     cases b with
     | bit0 =>
       unfold Bit.ofLow
-      rw [if_neg (by simp only [Bit.val_bit0]; omega)]
+      rw [ite_eq_right (by simp only [Bit.val_bit0]; omega)]
     | bit1 =>
       unfold Bit.ofLow
-      rw [if_pos (by simp only [Bit.val_bit1]; omega)]
+      rw [ite_eq_left (by simp only [Bit.val_bit1]; omega)]
   have e2 : (2 * v + b.val) / 2 = v := by omega
   rw [e1, e2]
 
@@ -369,7 +369,7 @@ theorem canonical_ofNat (v : Nat) : (ofNat v).Canonical := by
       by_cases h2 : v / 2 = 0
       · right
         unfold Bit.ofLow
-        rw [if_pos (by omega)]
+        rw [ite_eq_left (by omega)]
       · left
         intro h
         have := congrArg val h
@@ -677,13 +677,13 @@ theorem compareBits_ofNats (a b : Bit) (x y : Nat) :
   have hb := b.val_le_one
   unfold Cmp.ofNats
   by_cases h₁ : x < y
-  · rw [if_pos h₁, if_pos (by omega)]
+  · rw [ite_eq_left h₁, ite_eq_left (by omega)]
     rfl
   · by_cases h₂ : x = y
     · subst h₂
-      rw [if_neg h₁, if_pos rfl]
+      rw [ite_eq_right h₁, ite_eq_left rfl]
       cases a <;> cases b <;> simp [compareBits]
-    · rw [if_neg h₁, if_neg h₂, if_neg (by omega), if_neg (by omega)]
+    · rw [ite_eq_right h₁, ite_eq_right h₂, ite_eq_right (by omega), ite_eq_right (by omega)]
       rfl
 
 /-- `NatCompare`. -/
@@ -728,12 +728,12 @@ theorem natCompare_canonical : ∀ {m n : BinNat}, m.Canonical → n.Canonical �
   | .zero, .bit b n, _, hn => by
     have := hn.val_pos (by simp)
     unfold Cmp.ofNats
-    rw [if_pos (by simpa using this)]
+    rw [ite_eq_left (by simpa using this)]
     rfl
   | .bit a m, .zero, hm, _ => by
     have := hm.val_pos (by simp)
     unfold Cmp.ofNats
-    rw [if_neg (by rw [BinNat.val_zero]; omega), if_neg (by rw [BinNat.val_zero]; omega)]
+    rw [ite_eq_right (by rw [BinNat.val_zero]; omega), ite_eq_right (by rw [BinNat.val_zero]; omega)]
     rfl
   | .bit a m, .bit b n, hm, hn => by
     simp only [natCompare]
@@ -1256,8 +1256,8 @@ theorem natSubtract_derives (v : Nat) : ∀ w : Nat, NatSubtract (ofNat v) (ofNa
         exact .subtractRightZero
       · have e₁ := natPred_ofNat v
         have e₂ := natPred_ofNat w
-        rw [if_neg hv] at e₁
-        rw [if_neg hw] at e₂
+        rw [ite_eq_right hv] at e₁
+        rw [ite_eq_right hw] at e₂
         have h := ih (v - 1) (by omega) (w - 1)
         rw [show v - 1 - (w - 1) = v - w by omega] at h
         rw [BinNat.ofNat_of_ne_zero hv, BinNat.ofNat_of_ne_zero hw]
@@ -1499,7 +1499,7 @@ theorem takeBytes_ofNat (xs : Bytes) : ∀ k : Nat, takeBytes (ofNat k) xs = som
       simp [takeBytes, takeSpec]
     · rw [BinNat.ofNat_of_ne_zero hk]
       unfold takeSpec
-      rw [if_neg (by simp only [Bytes.toList_nil, List.length_nil]; omega)]
+      rw [ite_eq_right (by simp only [Bytes.toList_nil, List.length_nil]; omega)]
       rfl
   | cons b xs ih =>
     intro k
@@ -1507,16 +1507,16 @@ theorem takeBytes_ofNat (xs : Bytes) : ∀ k : Nat, takeBytes (ofNat k) xs = som
     · subst hk
       simp [takeBytes, takeSpec]
     · have e := natPred_ofNat k
-      rw [if_neg hk, BinNat.ofNat_of_ne_zero hk] at e
+      rw [ite_eq_right hk, BinNat.ofNat_of_ne_zero hk] at e
       rw [BinNat.ofNat_of_ne_zero hk]
       simp only [takeBytes, e, Option.bind_some, ih (k - 1)]
       obtain ⟨j, rfl⟩ : ∃ j, k = j + 1 := ⟨k - 1, by omega⟩
       unfold takeSpec
       rw [Nat.add_sub_cancel]
       by_cases hle : j ≤ xs.toList.length
-      · rw [if_pos hle, if_pos (by simp only [Bytes.toList_cons, List.length_cons]; omega)]
+      · rw [ite_eq_left hle, ite_eq_left (by simp only [Bytes.toList_cons, List.length_cons]; omega)]
         simp [takePush]
-      · rw [if_neg hle, if_neg (by simp only [Bytes.toList_cons, List.length_cons]; omega)]
+      · rw [ite_eq_right hle, ite_eq_right (by simp only [Bytes.toList_cons, List.length_cons]; omega)]
         rfl
 
 /-- **`TakeBytes`** on the numeral of `k`: the first `k` bytes and the rest when there are at least
@@ -1638,12 +1638,12 @@ theorem bytesEqualNext_iff_fn {o : Cmp} {xs ys : Bytes} {r : Bit} :
 theorem Cmp.ofNats_eq_equal_iff {x y : Nat} : Cmp.ofNats x y = .equal ↔ x = y := by
   unfold Cmp.ofNats
   by_cases h₁ : x < y
-  · rw [if_pos h₁]
+  · rw [ite_eq_left h₁]
     exact ⟨nofun, fun h => absurd h (by omega)⟩
   · by_cases h₂ : x = y
-    · rw [if_neg h₁, if_pos h₂]
+    · rw [ite_eq_right h₁, ite_eq_left h₂]
       exact ⟨fun _ => h₂, fun _ => rfl⟩
-    · rw [if_neg h₁, if_neg h₂]
+    · rw [ite_eq_right h₁, ite_eq_right h₂]
       exact ⟨nofun, fun h => absurd h h₂⟩
 
 /-- Two bytes compare through `PackByte` and `NatCompare` by their values. -/
@@ -1668,15 +1668,15 @@ theorem bytesEqual_eq : ∀ xs ys : Bytes, bytesEqual xs ys = if xs = ys then .b
       show bytesEqual xs ys = _
       rw [bytesEqual_eq xs ys]
       by_cases hxy : xs = ys
-      · rw [if_pos hxy, if_pos (by rw [hxy])]
-      · rw [if_neg hxy, if_neg (fun h => hxy (Bytes.cons.inj h).2)]
-    · rw [if_neg (fun h => hbc (Bytes.cons.inj h).1)]
+      · rw [ite_eq_left hxy, ite_eq_left (by rw [hxy])]
+      · rw [ite_eq_right hxy, ite_eq_right (fun h => hxy (Bytes.cons.inj h).2)]
+    · rw [ite_eq_right (fun h => hbc (Bytes.cons.inj h).1)]
       have hv : b.val ≠ c.val := fun h => hbc (Byte.val_injective h)
       unfold Cmp.ofNats
       by_cases h₁ : b.val < c.val
-      · rw [if_pos h₁]
+      · rw [ite_eq_left h₁]
         rfl
-      · rw [if_neg h₁, if_neg hv]
+      · rw [ite_eq_right h₁, ite_eq_right hv]
         rfl
 
 /-- **`BytesEqual`** has exactly one result: `Bit1` on equal byte strings, `Bit0` otherwise. -/
@@ -1949,17 +1949,17 @@ theorem lebRead_spec : ∀ (xs : List Byte) (k : Nat),
       | bit0 =>
         simp only [lebFuel, Bytes.ofList_cons, lebRead, List.map_cons, lebSpec, Byte.val,
           Bit.val_bit0, mk6_zero]
-        rw [if_pos (by omega)]
+        rw [ite_eq_left (by omega)]
         simp [LebOut.toState]
       | bit1 =>
         simp only [lebFuel, Bytes.ofList_cons, lebRead, List.map_cons, lebSpec, Byte.val,
           Bit.val_bit0, Bit.val_bit1]
-        rw [if_neg (by omega)]
+        rw [ite_eq_right (by omega)]
         rfl
     | bit1 =>
       simp only [lebFuel, Bytes.ofList_cons, lebRead, List.map_cons, lebSpec, Byte.val,
         Bit.val_bit1]
-      rw [if_neg (by have := b6.val_le_one; omega)]
+      rw [ite_eq_right (by have := b6.val_le_one; omega)]
       rfl
   | .byte8 b7 b6 b5 b4 b3 b2 b1 b0 :: xs, k + 1 => by
     have := b6.val_le_one; have := b5.val_le_one; have := b4.val_le_one; have := b3.val_le_one
@@ -1970,13 +1970,13 @@ theorem lebRead_spec : ∀ (xs : List Byte) (k : Nat),
       rw [BinNat.ofNat_zero] at e
       simp only [lebFuel, Bytes.ofList_cons, lebRead, List.map_cons, lebSpec, Byte.val,
         Bit.val_bit0, e]
-      rw [if_pos (by omega)]
+      rw [ite_eq_left (by omega)]
       simp [LebOut.toState]
     | bit1 =>
       simp only [lebFuel, Bytes.ofList_cons, lebRead]
       rw [lebRead_spec xs k, Option.bind_some]
       simp only [List.map_cons, lebSpec, Byte.val, Bit.val_bit1]
-      rw [if_neg (by omega)]
+      rw [ite_eq_right (by omega)]
       have hx : 128 * 1 + 64 * b6.val + 32 * b5.val + 16 * b4.val + 8 * b3.val + 4 * b2.val +
           2 * b1.val + b0.val - 128 =
           64 * b6.val + 32 * b5.val + 16 * b4.val + 8 * b3.val + 4 * b2.val + 2 * b1.val +
@@ -1989,9 +1989,9 @@ theorem lebRead_spec : ∀ (xs : List Byte) (k : Nat),
         simp only [LebOut.toState, lebJoinSpec]
         by_cases hw : w = 0
         · subst hw
-          rw [if_pos rfl]
+          rw [ite_eq_left rfl]
           rfl
-        · rw [if_neg hw, BinNat.ofNat_of_ne_zero hw]
+        · rw [ite_eq_right hw, BinNat.ofNat_of_ne_zero hw]
           simp only [lebJoin, Option.some.injEq, CodecState.decodedWord.injEq]
           rw [← BinNat.ofNat_of_ne_zero hw, mk7_ofNat]
           exact ⟨congrArg ofNat (by omega), by simp⟩
@@ -2033,10 +2033,10 @@ theorem lebJoin_iff {b6 b5 b4 b3 b2 b1 b0 : Bit} {w : Nat} {rest : Bytes} {r : C
   rw [lebJoin_iff_fn]
   by_cases hw : w = 0
   · subst hw
-    rw [if_pos rfl]
+    rw [ite_eq_left rfl]
     simp only [BinNat.ofNat_zero, lebJoin, Option.some.injEq]
     exact eq_comm
-  · rw [if_neg hw, BinNat.ofNat_of_ne_zero hw]
+  · rw [ite_eq_right hw, BinNat.ofNat_of_ne_zero hw]
     simp only [lebJoin, Option.some.injEq]
     rw [← BinNat.ofNat_of_ne_zero hw, mk7_ofNat]
     exact eq_comm
@@ -2326,15 +2326,15 @@ theorem lookupSchema_eq (op : Byte) : ∀ ss : Schemas, lookupSchema op ss = fin
     rw [lookupSchema_cons, natCompare_packByte, findLayout]
     by_cases h : op = tag
     · subst h
-      rw [if_pos rfl, Cmp.ofNats_eq_equal_iff.mpr rfl]
+      rw [ite_eq_left rfl, Cmp.ofNats_eq_equal_iff.mpr rfl]
       rfl
-    · rw [if_neg h]
+    · rw [ite_eq_right h]
       have hv : op.val ≠ tag.val := fun e => h (Byte.val_injective e)
       unfold Cmp.ofNats
       by_cases h₁ : op.val < tag.val
-      · rw [if_pos h₁]
+      · rw [ite_eq_left h₁]
         exact lookupSchema_eq op rest
-      · rw [if_neg h₁, if_neg hv]
+      · rw [ite_eq_right h₁, ite_eq_right hv]
         exact lookupSchema_eq op rest
 
 /-- **`LookupSchema`** has exactly one result on every opcode and schema list: the layout of the
@@ -2413,7 +2413,7 @@ theorem magValue_eq_none_iff {v : Nat} : magValue v = none ↔ bnLimit ≤ v := 
 
 theorem magValue_of_lt {v : Nat} (h : v < bnLimit) : magValue v = some v := by
   unfold magValue
-  rw [if_pos h]
+  rw [ite_eq_left h]
 
 /-- `rc_bn_shl1_or(x, bit)`: `2 x + (bit & 1)`; an immediate below `2 ^ 61` gives an immediate,
 anything else goes through `mag_value`. -/
@@ -2491,7 +2491,7 @@ theorem lt_two_pow_magLimbs (v : Nat) : v < 2 ^ (64 * magLimbs v) := by
     have hv : v ≠ 0 := by have : 0 < bnSmall := Nat.two_pow_pos 62; omega
     have h₁ := Nat.lt_log2_self (n := v)
     unfold bitLen
-    rw [if_neg hv]
+    rw [ite_eq_right hv]
     refine Nat.lt_of_lt_of_le h₁ (Nat.pow_le_pow_right (by decide) ?_)
     omega
 
@@ -2513,12 +2513,12 @@ theorem bnMul_eq (a b : Nat) :
   unfold bnMul
   split
   · rename_i hs
-    have ha : magLimbs a ≤ 1 := by unfold magLimbs; rw [if_pos hs.1]; split <;> omega
-    have hb : magLimbs b ≤ 1 := by unfold magLimbs; rw [if_pos hs.2]; split <;> omega
-    rw [if_neg (by omega), magValue_of_lt (hprod (by omega))]
+    have ha : magLimbs a ≤ 1 := by unfold magLimbs; rw [ite_eq_left hs.1]; split <;> omega
+    have hb : magLimbs b ≤ 1 := by unfold magLimbs; rw [ite_eq_left hs.2]; split <;> omega
+    rw [ite_eq_right (by omega), magValue_of_lt (hprod (by omega))]
   · split
-    · rw [if_pos (by omega)]
-    · rw [if_neg (by omega), magValue_of_lt (hprod (by omega))]
+    · rw [ite_eq_left (by omega)]
+    · rw [ite_eq_right (by omega), magValue_of_lt (hprod (by omega))]
 
 /-- `rc_bn_trim(a, width)`: `a` itself when the width does not fit 64 bits or is `2 ^ 20` or
 more; an immediate masked below `62` bits; an interned magnitude with the limbs above the width
@@ -2660,17 +2660,17 @@ theorem binKid0_eq (v : Nat) : binKid0 v = Bit.ofLow v := by
   unfold binKid0 Bit.ofLow
   rw [Nat.and_one_is_mod]
   by_cases h : v % 2 = 1
-  · rw [if_pos (by omega), if_pos h]
-  · rw [if_neg (by omega), if_neg h]
+  · rw [ite_eq_left (by omega), ite_eq_left h]
+  · rw [ite_eq_right (by omega), ite_eq_right h]
 
 /-- `RC_TAG_binary_5` answers `NatZero` exactly on the word whose numeral is `NatZero`. -/
 theorem binTag_eq_natZero_iff {v : Nat} : binTag v = .natZero ↔ ofNat v = .zero := by
   unfold binTag
   rw [BinNat.ofNat_eq_zero_iff]
   by_cases h : v = 0
-  · rw [if_pos h]
+  · rw [ite_eq_left h]
     exact ⟨fun _ => h, fun _ => rfl⟩
-  · rw [if_neg h]
+  · rw [ite_eq_right h]
     exact ⟨nofun, fun h' => absurd h' h⟩
 
 /-- **The views of a word tagged `NatBit`** read its numeral: the low bit over the numeral of the
@@ -2680,7 +2680,7 @@ theorem binView {v : Nat} (h : binTag v = .natBit) :
   have hv : v ≠ 0 := by
     intro e
     unfold binTag at h
-    rw [if_pos e] at h
+    rw [ite_eq_left e] at h
     exact absurd h nofun
   rw [BinNat.ofNat_of_ne_zero hv, binKid0_eq, binKid1, Nat.shiftRight_eq_div_pow, Nat.pow_one]
 
@@ -2911,14 +2911,14 @@ theorem slCons_imm_branch {buf : List UInt8} {v b : Nat} (hpos : 0 < slStart v)
     (hget : buf[slStart v - 1]? = some (UInt8.ofNat b)) :
     slCons buf b (.imm v) = slMake (slStart v - 1) (slEnd v) := by
   simp only [slCons]
-  rw [if_pos ⟨hpos, hget⟩]
+  rw [ite_eq_left ⟨hpos, hget⟩]
 
 /-- The copying branch of `rc_sl_cons`: otherwise an interned string. -/
 theorem slCons_copy_branch {buf : List UInt8} {v b : Nat}
     (h : ¬ (0 < slStart v ∧ buf[slStart v - 1]? = some (UInt8.ofNat b))) :
     slCons buf b (.imm v) = .interned (UInt8.ofNat b :: content buf (.imm v)) := by
   simp only [slCons]
-  rw [if_neg h]
+  rw [ite_eq_right h]
 
 /-- **`rc_sl_take`**. -/
 theorem content_slTake {buf : List UInt8} {x : Slice} (hx : SliceValid buf x) {n : Nat}
@@ -3048,9 +3048,9 @@ theorem natPred_binding {n : Nat} {r : BinNat} :
   unfold bnPred
   rw [bnSub_eq]
   by_cases h : n = 0
-  · rw [if_pos h]
+  · rw [ite_eq_left h]
     simp [h]
-  · rw [if_neg h]
+  · rw [ite_eq_right h]
     constructor
     · intro h'
       exact ⟨n - 1, rfl, h'.2⟩
@@ -3187,10 +3187,10 @@ theorem takeBytes_binding {buf : List UInt8} {x : Slice} (hx : SliceValid buf x)
   unfold takeSpec cTakeBytes
   rw [hl]
   by_cases hn : n ≤ slLength x
-  · rw [if_pos hn, if_neg (by omega)]
+  · rw [ite_eq_left hn, ite_eq_right (by omega)]
     simp only [readState, readBytes, (content_slTake hx hn hbuf).1, (content_slDrop hx hn hbuf).1,
       List.map_take, List.map_drop, Bytes.toList_ofList]
-  · rw [if_neg hn, if_pos (by omega)]
+  · rw [ite_eq_right hn, ite_eq_left (by omega)]
     rfl
 
 /-- **`rc_bind_12`** (`BytesEqual`, `bytes-equal`): `rc_sl_equal(a0, a1) ? Bit1 : Bit0`. -/
@@ -3211,8 +3211,8 @@ theorem bytesEqual_binding {buf : List UInt8} {x y : Slice} (hx : SliceValid buf
     · intro h
       simp only [readBytes, h]
   by_cases h : slEqual buf x y = true
-  · rw [if_pos (e.mpr h), if_pos h]
-  · rw [if_neg (fun h' => h (e.mp h')), if_neg h]
+  · rw [ite_eq_left (e.mpr h), ite_eq_left h]
+  · rw [ite_eq_right (fun h' => h (e.mp h')), ite_eq_right h]
 
 /-- **The loop of `rc_bind_13`** (`ReadULEB62`, `uleb` with the parameters `9` and `6`), on the
 bytes it reads: at index `i`, with the value `v` gathered so far.  The ninth byte (`i = 8`) is
@@ -3290,23 +3290,23 @@ theorem ulebLoop_eq : ∀ (l : List Nat) (i v : Nat), i ≤ 8 → v < 2 ^ (7 * i
       by_cases h64 : c < 64
       · have hs : ¬ (c >>> 6 ≠ 0) := fun h => absurd ((byte_shr6 c hc).mp h) (by omega)
         have ha : c &&& 0x80 = 0 := (byte_and80 c hc).mpr (by omega)
-        rw [ulebLoop.eq_2, if_neg (fun h => hs h.2), if_pos ha, if_pos h64, h7f,
+        rw [ulebLoop.eq_2, ite_eq_right (fun h => hs h.2), ite_eq_left ha, ite_eq_left h64, h7f,
           Nat.mod_eq_of_lt (by omega : c < 128), uleb_acc (by omega) hv (by omega) (fun _ => h64)]
         simp only [lebAdjust]
       · have hs : c >>> 6 ≠ 0 := (byte_shr6 c hc).mpr (by omega)
-        rw [ulebLoop.eq_2, if_pos ⟨rfl, hs⟩, if_neg h64]
+        rw [ulebLoop.eq_2, ite_eq_left ⟨rfl, hs⟩, ite_eq_right h64]
         rfl
     · have hi8 : i < 8 := by omega
       have hspec : lebSpec (8 - i) (c :: rest) =
           if c < 128 then .decoded c 1 else lebJoinSpec (c - 128) (lebSpec (7 - i) rest) := by
         rw [show 8 - i = (7 - i) + 1 by omega]
         rfl
-      rw [hspec, ulebLoop.eq_2, if_neg (fun h => h8 h.1)]
+      rw [hspec, ulebLoop.eq_2, ite_eq_right (fun h => h8 h.1)]
       by_cases h128 : c < 128
-      · rw [if_pos ((byte_and80 c hc).mpr h128), if_pos h128, h7f, Nat.mod_eq_of_lt h128,
+      · rw [ite_eq_left ((byte_and80 c hc).mpr h128), ite_eq_left h128, h7f, Nat.mod_eq_of_lt h128,
           uleb_acc hi hv h128 (fun h => absurd h h8)]
         simp only [lebAdjust]
-      · rw [if_neg (fun h => h128 ((byte_and80 c hc).mp h)), if_neg h128, h7f,
+      · rw [ite_eq_right (fun h => h128 ((byte_and80 c hc).mp h)), ite_eq_right h128, h7f,
           uleb_acc hi hv (Nat.mod_lt _ (by decide)) (fun h => absurd h h8),
           show c % 128 = c - 128 by omega,
           ulebLoop_eq rest (i + 1) _ (by omega) (uleb_acc_lt hi8 hv (by omega)) hrest,
@@ -3319,9 +3319,9 @@ theorem ulebLoop_eq : ∀ (l : List Nat) (i v : Nat), i ≤ 8 → v < 2 ^ (7 * i
           by_cases hw : w = 0
           · subst hw
             simp
-          · rw [if_neg (fun h => hw h.2), if_neg hw]
+          · rw [ite_eq_right (fun h => hw h.2), ite_eq_right hw]
             simp only
-            rw [if_neg (by omega), uleb_join_arith hi8, show i + 1 + k = i + (k + 1) by omega]
+            rw [ite_eq_right (by omega), uleb_join_arith hi8, show i + 1 + k = i + (k + 1) by omega]
 
 theorem lebJoinSpec_used {x : Nat} {S : LebOut} {v j : Nat} (h : lebJoinSpec x S = .decoded v j) :
     ∃ w k, S = .decoded w k ∧ j = k + 1 := by
@@ -3428,7 +3428,7 @@ theorem lookupSchema_memo_sound (cap : Nat)
 theorem magLimbs_two_pow {k : Nat} (hk : 62 ≤ k) : magLimbs (2 ^ k) = ((k + 1 + 7) / 8 + 7) / 8 := by
   have h : bnSmall ≤ 2 ^ k := Nat.pow_le_pow_right (by decide) hk
   unfold magLimbs bitLen
-  rw [if_neg (Nat.not_lt.mpr h), if_neg (Nat.pos_iff_ne_zero.mp (Nat.two_pow_pos k)),
+  rw [ite_eq_right (Nat.not_lt.mpr h), ite_eq_right (Nat.pos_iff_ne_zero.mp (Nat.two_pow_pos k)),
     Nat.log2_two_pow]
 
 /-- `rc_bn_mul` stops the run on `2 ^ j * 2 ^ k` when the factors have more than `RC_BN_LIMBS`
@@ -3505,9 +3505,9 @@ example (rest : Bytes) :
 
 /-- `BytesEqual` compares bytes through `PackByte` and `NatCompare`. -/
 example : BytesEqual (.cons (Byte.ofWord 1) .nil) (.cons (Byte.ofWord 1) .nil) .bit1 :=
-  bytesEqual_iff.mpr (by rw [if_pos rfl])
+  bytesEqual_iff.mpr (by rw [ite_eq_left rfl])
 example : ¬ BytesEqual (.cons (Byte.ofWord 1) .nil) (.cons (Byte.ofWord 2) .nil) .bit1 := by
-  rw [bytesEqual_iff, if_neg (by decide)]
+  rw [bytesEqual_iff, ite_eq_right (by decide)]
   exact nofun
 
 /-- The literals of the FNV rules are the 64-bit FNV-1a constants, and canonical. -/

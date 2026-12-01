@@ -250,7 +250,7 @@ theorem lookupFrom_missing_iff [DecidableEq Key]
           have tailMissing :
               lookupFrom (start + 1) target remaining =
                 .missing ((start + 1) + remaining.length) := by
-            simpa only [lookupFrom, same, if_false, List.length_cons,
+            simpa only [lookupFrom, same, ite_false, List.length_cons,
               Nat.add_assoc, Nat.one_add, Nat.add_one, Nat.add_succ,
               Nat.succ_add] using missing
           have tailAbsent :=
@@ -266,7 +266,7 @@ theorem lookupFrom_missing_iff [DecidableEq Key]
             exact absent entry (List.mem_cons_of_mem next member)
           have tailMissing :=
             (induction (start := start + 1)).mpr tailAbsent
-          simpa only [lookupFrom, same, if_false, List.length_cons,
+          simpa only [lookupFrom, same, ite_false, List.length_cons,
             Nat.add_assoc, Nat.one_add, Nat.add_one, Nat.add_succ,
             Nat.succ_add] using tailMissing
 

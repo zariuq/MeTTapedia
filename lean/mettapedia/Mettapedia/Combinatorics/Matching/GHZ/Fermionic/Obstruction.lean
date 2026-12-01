@@ -59,7 +59,7 @@ theorem msgn_min (σ : Equiv.Perm V) {S : Finset V} {u : V} (hu : u ∈ S)
     (msgn σ S : R) = (-1) ^ (pos S (σ u) + 1) * msgn σ ((S.erase u).erase (σ u)) := by
   have h : S.Nonempty := ⟨u, hu⟩
   have hm : S.min' h = u := le_antisymm (Finset.min'_le S u hu) (hmin _ (S.min'_mem h))
-  rw [msgn, dif_pos h, hm]
+  rw [msgn, dite_eq_left h, hm]
 
 omit [Fintype V] in
 /-- The sign of a matching of `S` depends only on the matching inside `S`. -/

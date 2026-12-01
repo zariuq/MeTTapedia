@@ -85,9 +85,9 @@ theorem consume_sound (operations : Operations) (errorAsData : Bool) (snapshot :
     | some merged =>
       simp only
       by_cases failed : changedFailure errorAsData snapshot.original value = true
-      · rw [if_pos failed]
+      · rw [ite_eq_left failed]
         exact .error _ _ _ _ pending mergeResult ((changedFailure_iff _ _ _).mp failed)
-      · rw [if_neg failed]
+      · rw [ite_eq_right failed]
         have ordinary : ¬FailureRel errorAsData snapshot.original value := fun failure =>
           failed ((changedFailure_iff _ _ _).mpr failure)
         cases extendResult : operations.extend merged snapshot.domain value with
@@ -274,23 +274,23 @@ theorem inspect_sound (operations : Operations) (state : Configuration) :
     cases frame <;> simp only
     case enter arguments =>
       by_cases invalid : ¬arguments.WellFormed
-      · rw [if_pos invalid]
+      · rw [ite_eq_left invalid]
         exact .invalid _ _ frames invalid
-      · rw [if_neg invalid]
+      · rw [ite_eq_right invalid]
         have valid : arguments.WellFormed := not_not.mp invalid
         by_cases complete : arguments.idx = arguments.origArgs.length
-        · rw [if_pos complete]
+        · rw [ite_eq_left complete]
           exact .completed _ _ frames valid complete
-        · rw [if_neg complete]
+        · rw [ite_eq_right complete]
           exact .preparation _ _ frames valid complete
     case prepared arguments prepared =>
       by_cases raw : prepared.policy.raw (original arguments) prepared.domain prepared.bound = true
-      · rw [if_pos raw]
+      · rw [ite_eq_left raw]
         have demand := (raw_iff _ _ _ _).mp raw
         cases transformed : prepared.policy.transform prepared.domain with
         | false => simp only [Bool.false_eq_true, ↓reduceIte]; exact .raw _ _ _ frames demand transformed
         | true => simp only [↓reduceIte]; exact .transformed _ _ _ frames demand transformed
-      · rw [if_neg raw]
+      · rw [ite_eq_right raw]
         exact .evaluation _ _ _ frames (fun demand => raw ((raw_iff _ _ _ _).mpr demand))
     case rawReady arguments prepared value =>
       cases extended : rawBindings operations arguments prepared value with

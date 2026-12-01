@@ -349,7 +349,7 @@ theorem resume_exact [DecidableEq σ.constants] [DecidableEq σ.functionSymbols]
     obtain ⟨world, tasks, scope⟩ := cursor
     cases tasks with
     | nil => cases more <;> rfl
-    | cons first rest => simp only [run, List.isEmpty_cons, Bool.false_eq_true, if_false, resume, Trace.continueFault, Nat.zero_add]
+    | cons first rest => simp only [run, List.isEmpty_cons, Bool.false_eq_true, ite_false, resume, Trace.continueFault, Nat.zero_add]
   | succ fuel ih =>
     rw [Nat.succ_add, run, run]
     cases moved : step encoding services cursor with

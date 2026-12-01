@@ -83,7 +83,7 @@ theorem Frame.fill_classOf (constructor : signature.Constructor) (position : Fin
     by_cases same : other = position
     · subst other
       simp only [Frame.insert, RawContext.insert, dite_true]
-    · simp only [Frame.insert, RawContext.insert, dif_neg same]
+    · simp only [Frame.insert, RawContext.insert, dite_eq_right same]
   change (Head.node constructor (Frame.insert constructor position
     (fun other absent => classOf (siblings other absent)) (classOf supplied))).class = _
   rw [readings]

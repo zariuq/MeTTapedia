@@ -35,7 +35,7 @@ theorem plan_original_language :
 theorem plan_foundation : plan.complete = true := by
   unfold plan GeneralExecutionAdmission.compile Plan.complete
   simp only [snapshot, Mettapedia.Languages.PartrecMachine.partrecMachine_validate_eq_nil,
-    List.isEmpty_nil, if_true, List.nil_append]
+    List.isEmpty_nil, ite_true, List.nil_append]
   cbv
 
 theorem plan_equations : plan.equations = [] := rfl

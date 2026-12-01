@@ -23,11 +23,11 @@ inductive Pause where
 
 inductive Ending where
   | completed | stopped | graphBudget | sourceBudget | memoryFault | sourceFault | raised
-  | overapplication (allowed : List Nat) (given : Nat)
+  | overapplication (allowed : List Nat) («given» : Nat)
   deriving DecidableEq
 
 def ending : Stop → Ending
-  | .overapplication _ allowed given => .overapplication allowed given
+  | .overapplication _ allowed «given» => .overapplication allowed «given»
   | .source (.source (.raised _)) => .raised
   | .source (.allocation _) => .memoryFault
   | _ => .sourceFault

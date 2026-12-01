@@ -74,12 +74,12 @@ decreasing_by exact tick_cost (Bool.eq_false_iff.mpr _finished)
 
 theorem drain_of_complete {request : Request} {state : State} (finished : complete state = true) :
     drain request state = state := by
-  rw [drain, dif_pos finished]
+  rw [drain, dite_eq_left finished]
 
 theorem drain_tick {request : Request} {state : State} (pending : complete state = false) :
     drain request (tick request state) = drain request state := by
   conv => rhs; rw [drain]
-  rw [dif_neg (by simp [pending])]
+  rw [dite_eq_right (by simp [pending])]
 
 theorem reachable_drain {request : Request} {state : State} (reached : Reachable request state) :
     Reachable request (drain request state) := by
@@ -568,11 +568,11 @@ theorem evaluate_law (environment : Environment) (outer goal : Goal)
         split
         next fresh =>
           align_with found
-          rw [dif_pos fresh]
+          rw [dite_eq_left fresh]
           simp [denote]
         next stale =>
           align_with found
-          rw [dif_neg stale]
+          rw [dite_eq_right stale]
           simp
     | forAll collection parameter body =>
       rw [results]
@@ -653,7 +653,7 @@ theorem evaluate_law (environment : Environment) (outer goal : Goal)
           next =>
             align_with declared
             align_with specified
-            rw [dif_pos admitted]
+            rw [dite_eq_left admitted]
             simp only [denote, rootDenote, List.flatMap_assoc, List.flatMap_cons, List.flatMap_nil,
               List.append_nil, List.nil_append]
             apply List.flatMap_congr
@@ -665,12 +665,12 @@ theorem evaluate_law (environment : Environment) (outer goal : Goal)
           next =>
             align_with declared
             align_with specified
-            rw [dif_pos admitted]
+            rw [dite_eq_left admitted]
             simp
         next rejected =>
           align_with declared
           align_with specified
-          rw [dif_neg rejected]
+          rw [dite_eq_right rejected]
           simp
   | steps bound type source limit =>
     rw [results]
@@ -736,11 +736,11 @@ theorem deliver_law (environment : Environment) (outer : Goal) {goal : Goal}
         split
         next checked =>
           align_with converted
-          rw [dif_pos checked]
+          rw [dite_eq_left checked]
           simp [denote]
         next unchecked =>
           align_with converted
-          rw [dif_neg unchecked]
+          rw [dite_eq_right unchecked]
           simp
   | searchedRoot bound type source index limit earlier tail =>
     cases result with

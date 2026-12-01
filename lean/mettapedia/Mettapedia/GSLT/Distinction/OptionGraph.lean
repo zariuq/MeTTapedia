@@ -1021,7 +1021,7 @@ theorem filter_eq_nil_iff_forall {α : Type _} (p : α → Bool) :
     rw [List.filter_cons]
     cases h : p a with
     | false =>
-      rw [if_neg (by decide : ¬ (false = true)), filter_eq_nil_iff_forall p rest]
+      rw [ite_eq_right (by decide : ¬ (false = true)), filter_eq_nil_iff_forall p rest]
       constructor
       · intro holds b member
         cases member with
@@ -1030,7 +1030,7 @@ theorem filter_eq_nil_iff_forall {α : Type _} (p : α → Bool) :
       · intro holds b member
         exact holds b (List.Mem.tail a member)
     | true =>
-      rw [if_pos rfl]
+      rw [ite_eq_left rfl]
       constructor
       · intro cons
         exact nomatch cons

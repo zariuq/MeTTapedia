@@ -274,7 +274,7 @@ theorem stage_typedSoundN {allowed : DeclName → Bool}
   headEq' := fun same => ext.sub.headEq ((stage_sub_rules allowed).headEq same)
   root := stage_root X v ext fun allowedJ => by
     change (if allowed jName then allTypes jName else none) = _
-    rw [if_pos allowedJ, allTypes_jName]
+    rw [ite_eq_left allowedJ, allTypes_jName]
     rfl
   constants := by
     intro name type declared

@@ -1054,7 +1054,7 @@ theorem transformSegmentedSource_ok_inv (owner : Atom)
       simp only [hfold] at accepted
       cases hcomplete : sourceStateComplete state with
       | false =>
-          rw [if_neg (by simp [hcomplete])] at accepted
+          rw [ite_eq_right (by simp [hcomplete])] at accepted
           cases hsites : scopeSites statements [] with
           | nil => simp only [hsites] at accepted; exact nomatch accepted
           | cons site rest =>

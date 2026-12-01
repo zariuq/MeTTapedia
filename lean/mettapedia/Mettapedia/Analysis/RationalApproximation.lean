@@ -289,7 +289,7 @@ theorem const_nonneg_nonneg (c : ℝ) (hc : 0 ≤ c) (x : α) (n : ℕ) :
   by_cases hc0 : c = 0
   · subst hc0
     simp [const_nonneg, const_zero]
-  · simp only [const_nonneg, dif_neg hc0]
+  · simp only [const_nonneg, dite_eq_right hc0]
     cases n with
     | zero => exact le_max_left _ _
     | succ n => exact (le_max_left 0 _).trans (le_max_right _ _)
@@ -351,7 +351,7 @@ noncomputable def indicator_lt (hf : LowerApproximation f) (t : ℝ) :
     by_cases hm : t < (hf.approx x m : ℝ)
     · have hn := hm.trans_le (Rat.cast_le.2 (hf.monotone x hmn))
       simp [hm, hn]
-    · simp only [if_neg hm]
+    · simp only [ite_eq_right hm]
       split_ifs <;> norm_num
   · intro x
     change Tendsto (fun n => ((if t < (hf.approx x n : ℝ) then 1 else 0 : ℚ) : ℝ))
@@ -364,7 +364,7 @@ noncomputable def indicator_lt (hf : LowerApproximation f) (t : ℝ) :
       simp [hn]
     · have hn (n : ℕ) : ¬t < (hf.approx x n : ℝ) :=
         fun h => ht (h.trans_le (hf.approx_le x n))
-      simpa only [if_neg ht, if_neg (hn _), Rat.cast_zero] using
+      simpa only [ite_eq_right ht, ite_eq_right (hn _), Rat.cast_zero] using
         (tendsto_const_nhds (x := (0 : ℝ)))
 
 end LowerApproximation

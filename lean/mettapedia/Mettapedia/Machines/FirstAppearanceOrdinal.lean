@@ -89,7 +89,7 @@ def encode (authored earlier : List Name) (name : Name) : Coordinate Name :=
 
 theorem authored_kept (authored earlier : List Name) {name : Name} (member : name ∈ authored) :
     encode authored earlier name = .authored name :=
-  if_pos member
+  ite_eq_left member
 
 theorem private_stable (authored : List Name) {short long : List Name} (extendsBook : short <+: long)
     {name : Name} (seen : name ∈ short) : encode authored long name = encode authored short name := by
@@ -164,7 +164,7 @@ theorem encode_map {authored : List Name} (fixed : ∀ name ∈ authored, rename
   by_cases kept : name ∈ authored
   · have alsoPublic := (authored_invariant rename fixed name).mpr kept
     unfold encode
-    rw [if_pos alsoPublic, if_pos kept, fixed name kept]
+    rw [ite_eq_left alsoPublic, ite_eq_left kept, fixed name kept]
   · have alsoPrivate : rename name ∉ authored := fun h => kept ((authored_invariant rename fixed name).mp h)
     simp [encode, kept, alsoPrivate, idxOf_map]
 

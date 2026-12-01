@@ -298,7 +298,7 @@ theorem sortForm_of_normal {term : Bin} (normal : IsNormal OrderedStep term) :
       have normalA : IsNormal OrderedStep a := fun a' step => normal _ (.left b step)
       have normalB : IsNormal OrderedStep b := fun b' step => normal _ (.right a step)
       have notLt : ¬ encode b < encode a := fun lt => normal _ (.root lt)
-      simp only [sortForm, iha normalA, ihb normalB, ordered, notLt, if_false]
+      simp only [sortForm, iha normalA, ihb normalB, ordered, notLt, ite_false]
 
 /-- The sorted form is normal. -/
 theorem sortForm_normal (term : Bin) : IsNormal OrderedStep (sortForm term) := by

@@ -10,7 +10,9 @@ import Mettapedia.GSLT.LanguageDef.DeclaredSchemaTypingCheck
 CCS, CCS with replication and with recursion, and mobile ambients with restriction and with communication exchange two
 restrictions, `ν x0. ν x1. P = ν x1. ν x0. P`. Read under the declaration of its core row, the exchange relates a
 process to the process with the references of its body to the two restricted names exchanged. Read by the capture
-convention, as the canonical presentation of the authored calculus reads it, it relates a process only to itself.
+convention — the canonical presentation without declarations (`ccsCapture`, `ccsRepCapture`, `ccsRecCapture`,
+`ambientCommCapture`, `ambientNuCapture`), since elaboration declares the exchange — it relates a process only to
+itself.
 
 * **Positive: the declared run exchanges the restricted names.** The compiled run of each calculus with the
   declarations of its core rows moves in one move, by the exchange at the root, from the row of
@@ -18,8 +20,8 @@ convention, as the canonical presentation of the authored calculus reads it, it 
   `ccsRep_declared_exchanges`, `ccsRec_declared_exchanges`), and from the row of `ν x. ν y. {open x. 0, y[0]}` to the
   row of `ν x. ν y. {open y. 0, x[0]}` (`ambientComm_declared_exchanges`, `ambientNu_declared_exchanges`).
 * **Negative: the capture convention reads the exchange as the identity.** The authored exchange's sides differ only in
-  the display names of their binders (`ccs_exchange_capture`, …). Every sorted equation instance of the canonical
-  presentation from the source, at every binder context and sort, is the source itself
+  the display names of their binders (`ccs_exchange_capture`, …). Every sorted equation instance of the capture
+  reading from the source, at every binder context and sort, is the source itself
   (`ccs_capture_instances_identity`, …, by `EquationStepBound.reduct_mem_of_instance`): the exchange is the one equation
   whose matched side matches it, and its two sides are one pattern. In mobile ambients with communication the law of the
   empty capability path, `ε : P = P`, read backwards, matches every process too, so there an instance from the source is
@@ -28,7 +30,7 @@ convention, as the canonical presentation of the authored calculus reads it, it 
   its action and coaction, or its opening and ambient, being on different names; and the bound on sorted equation
   steps (`EquationStepBound.stepBound`) relates the source and the exchanged process in neither direction: they differ
   at the two names, and no instance of an equation or law of a collection at one place rewrites one into the other.
-  So the compiled run of the canonical presentation has no move from the row of the source to the row of the exchanged
+  So the compiled run of the capture reading has no move from the row of the source to the row of the exchanged
   process (`ccs_capture_no_exchange_move`, …), while the declared run has one.
 -/
 
@@ -56,9 +58,9 @@ open EquationRules (clausesOf moves placeRow)
 open TypedEquations
 open TypedCorrespondenceControls (empty_rows empty_builtinRows)
 open TypedCorrespondenceModules (procSort)
-open Mettapedia.GSLT.Corpus (ccs ccsCanonical ccs_canonical ccsRep ccsRepCanonical ccsRep_canonical ccsRec
-  ccsRecSignatures ccsRecCanonical ccsRec_canonical ambientComm ambientCommCanonical ambientComm_canonical ambientNu
-  ambientNuCanonical ambientNu_canonical)
+open Mettapedia.GSLT.Corpus (ccs ccsCanonical ccsRep ccsRepCanonical ccsRec
+  ccsRecSignatures ccsRecCanonical ambientComm ambientCommCanonical ambientNu
+  ambientNuCanonical)
 open CompiledGSLT (RunsAsSortedGSLT compile_correct)
 open TypedEquationsProcessCalculi (cNu cPar cAct cCoAct unmatched_rewriteAt congruences_rewriteAt
   no_sortedStep_of_rewriteAt ccsDeclaredCanonical ccs_compiledGSLT)
@@ -146,12 +148,20 @@ theorem outerOpening_rewriteAt {language : LanguageDef}
     subst inside
     exact restricted) fuel
 
+/-- **A canonical presentation read by the capture convention**: its equations without declarations.
+Elaboration declares the restriction exchange, so a calculus's canonical presentation is not its capture reading. -/
+def captureReading (language : LanguageDef) : LanguageDef :=
+  { language with «equations» := language.equations.map fun equation => { equation with bindings := none } }
+
 /-! ## CCS -/
 
-/-- **The compiled run of the authored CCS is the sorted GSLT of its canonical presentation**, which reads the
-restriction exchange by the capture convention, a corollary of the checks (`CompiledGSLT.compile_correct`). -/
-theorem ccs_capture_compiledGSLT : RunsAsSortedGSLT RelationEnv.empty ccs ccsCanonical procSort [] :=
-  compile_correct ccs_canonical (by decide_cbv) (empty_rows _ _) (EquationRules.Controls.empty_dataRows _)
+/-- **CCS read by the capture convention**: its canonical presentation, its equations without declarations. -/
+def ccsCapture : LanguageDef := captureReading ccsCanonical
+
+/-- **The compiled run of CCS read by the capture convention is its sorted GSLT**, a corollary of the checks
+(`CompiledGSLT.compile_correct`); its binders carry no display names, so it is its own canonical presentation. -/
+theorem ccs_capture_compiledGSLT : RunsAsSortedGSLT RelationEnv.empty ccsCapture ccsCapture procSort [] :=
+  compile_correct (by decide +kernel) (by decide_cbv) (empty_rows _ _) (EquationRules.Controls.empty_dataRows _)
 
 /-- **Negative: the authored exchange is the identity under the capture convention.** Its sides, `ν x0. ν x1. P` and
 `ν x1. ν x0. P`, differ only in the display names of their binders; erased, they are one pattern, so read by the
@@ -173,6 +183,12 @@ theorem ccs_declared_instance :
     (checkOpenPatternWellSorted_sound (by decide +kernel)) (by decide +kernel)
     (declaredTyping_of_check (by decide +kernel)) (sortedBindings_of_check (by decide +kernel))
     (restsSpliced_of_check (by decide +kernel)) (by decide +kernel)⟩
+
+/-- The canonical CCS elaboration retains the declaration that exchanges the two bound names. -/
+theorem ccs_canonical_exchange_instance :
+    SortedEquationInstance (engineBasePremises RelationEnv.empty) ccsCanonical [] procSort outerAction
+      innerAction := by
+  exact ccs_declared_instance
 
 /-- **Positive: the declared run exchanges the restricted names in one move**: the compiled run of CCS, its equations
 carrying the declarations of its core rows, moves from the row of `ν x. ν y. {x.0, ~y.0}` to the row of
@@ -196,20 +212,20 @@ identity**, at every binder context and sort: the exchange is the one equation w
 two sides are one pattern. -/
 theorem ccs_capture_instances_identity {bound : List TypeExpr} {type : TypeExpr} {target : Pattern}
     (instance' :
-      SortedEquationInstance (engineBasePremises RelationEnv.empty) ccsCanonical bound type outerAction
+      SortedEquationInstance (engineBasePremises RelationEnv.empty) ccsCapture bound type outerAction
         target) :
     target = outerAction := by
-  have fixed : ∀ reduct ∈ instanceReducts ccsCanonical outerAction, reduct = some outerAction := by
+  have fixed : ∀ reduct ∈ instanceReducts ccsCapture outerAction, reduct = some outerAction := by
     decide +kernel
   exact Option.some.inj (fixed _ (reduct_mem_of_instance (by decide +kernel) instance'))
 
 
 /-- **Negative: no move of the capture convention exchanges the restricted names.** No sorted step leaves
 `ν x. ν y. {x.0, ~y.0}`, and no sorted equation step relates it to `ν x. ν y. {y.0, ~x.0}` in either direction
-(`EquationStepBound.no_contextStep`); so the compiled run of the canonical presentation has no move from the first row
+(`EquationStepBound.no_contextStep`); so the compiled run of the capture reading has no move from the first row
 to the second, which the declared run makes (`ccs_declared_exchanges`). -/
-theorem ccs_capture_no_exchange_move : ∃ program, clausesOf ccsCanonical [] = .ok program ∧
-    ¬ Moves (premiseRelations RelationEnv.empty ccsCanonical) program moves (placeRow [] procSort outerAction)
+theorem ccs_capture_no_exchange_move : ∃ program, clausesOf ccsCapture [] = .ok program ∧
+    ¬ Moves (premiseRelations RelationEnv.empty ccsCapture) program moves (placeRow [] procSort outerAction)
       (placeRow [] procSort innerAction) := by
   obtain ⟨program, computed, -, compiled⟩ := ccs_capture_compiledGSLT
   refine ⟨program, computed, fun moved => ?_⟩
@@ -224,10 +240,15 @@ theorem ccs_capture_no_exchange_move : ∃ program, clausesOf ccsCanonical [] = 
 
 /-! ## CCS with replication -/
 
-/-- **The compiled run of the authored CCS with replication is the sorted GSLT of its canonical presentation**, which
-reads the restriction exchange by the capture convention, a corollary of the checks (`CompiledGSLT.compile_correct`). -/
-theorem ccsRep_capture_compiledGSLT : RunsAsSortedGSLT RelationEnv.empty ccsRep ccsRepCanonical procSort [] :=
-  compile_correct ccsRep_canonical (by decide_cbv) (empty_rows _ _) (EquationRules.Controls.empty_dataRows _)
+/-- **CCS with replication read by the capture convention**: its canonical presentation, its equations without
+declarations. -/
+def ccsRepCapture : LanguageDef := captureReading ccsRepCanonical
+
+/-- **The compiled run of CCS with replication read by the capture convention is its sorted GSLT**, a corollary of the
+checks (`CompiledGSLT.compile_correct`); its binders carry no display names, so it is its own canonical
+presentation. -/
+theorem ccsRep_capture_compiledGSLT : RunsAsSortedGSLT RelationEnv.empty ccsRepCapture ccsRepCapture procSort [] :=
+  compile_correct (by decide +kernel) (by decide_cbv) (empty_rows _ _) (EquationRules.Controls.empty_dataRows _)
 
 /-- **Negative: the authored exchange is the identity under the capture convention.** Its sides, `ν x0. ν x1. P` and
 `ν x1. ν x0. P`, differ only in the display names of their binders; erased, they are one pattern, so read by the
@@ -272,20 +293,20 @@ identity**, at every binder context and sort: the exchange is the one equation w
 two sides are one pattern. -/
 theorem ccsRep_capture_instances_identity {bound : List TypeExpr} {type : TypeExpr} {target : Pattern}
     (instance' :
-      SortedEquationInstance (engineBasePremises RelationEnv.empty) ccsRepCanonical bound type outerAction
+      SortedEquationInstance (engineBasePremises RelationEnv.empty) ccsRepCapture bound type outerAction
         target) :
     target = outerAction := by
-  have fixed : ∀ reduct ∈ instanceReducts ccsRepCanonical outerAction, reduct = some outerAction := by
+  have fixed : ∀ reduct ∈ instanceReducts ccsRepCapture outerAction, reduct = some outerAction := by
     decide +kernel
   exact Option.some.inj (fixed _ (reduct_mem_of_instance (by decide +kernel) instance'))
 
 
 /-- **Negative: no move of the capture convention exchanges the restricted names.** No sorted step leaves
 `ν x. ν y. {x.0, ~y.0}`, and no sorted equation step relates it to `ν x. ν y. {y.0, ~x.0}` in either direction
-(`EquationStepBound.no_contextStep`); so the compiled run of the canonical presentation has no move from the first row
+(`EquationStepBound.no_contextStep`); so the compiled run of the capture reading has no move from the first row
 to the second, which the declared run makes (`ccsRep_declared_exchanges`). -/
-theorem ccsRep_capture_no_exchange_move : ∃ program, clausesOf ccsRepCanonical [] = .ok program ∧
-    ¬ Moves (premiseRelations RelationEnv.empty ccsRepCanonical) program moves (placeRow [] procSort outerAction)
+theorem ccsRep_capture_no_exchange_move : ∃ program, clausesOf ccsRepCapture [] = .ok program ∧
+    ¬ Moves (premiseRelations RelationEnv.empty ccsRepCapture) program moves (placeRow [] procSort outerAction)
       (placeRow [] procSort innerAction) := by
   obtain ⟨program, computed, -, compiled⟩ := ccsRep_capture_compiledGSLT
   refine ⟨program, computed, fun moved => ?_⟩
@@ -300,10 +321,15 @@ theorem ccsRep_capture_no_exchange_move : ∃ program, clausesOf ccsRepCanonical
 
 /-! ## CCS with recursion -/
 
-/-- **The compiled run of the authored CCS with recursion is the sorted GSLT of its canonical presentation**, which
-reads the restriction exchange by the capture convention, a corollary of the checks (`CompiledGSLT.compile_correct`). -/
-theorem ccsRec_capture_compiledGSLT : RunsAsSortedGSLT RelationEnv.empty ccsRec ccsRecCanonical procSort [] :=
-  compile_correct (signatures := ccsRecSignatures) ccsRec_canonical (by decide_cbv)
+/-- **CCS with recursion read by the capture convention**: its canonical presentation, its equations without
+declarations. -/
+def ccsRecCapture : LanguageDef := captureReading ccsRecCanonical
+
+/-- **The compiled run of CCS with recursion read by the capture convention is its sorted GSLT**, a corollary of the
+checks (`CompiledGSLT.compile_correct`); its binders carry no display names, so it is its own canonical
+presentation. -/
+theorem ccsRec_capture_compiledGSLT : RunsAsSortedGSLT RelationEnv.empty ccsRecCapture ccsRecCapture procSort [] :=
+  compile_correct (signatures := ccsRecSignatures) (by decide +kernel) (by decide_cbv)
     (fun _ member => absurd member List.not_mem_nil) (EquationRules.Controls.empty_dataRows _)
 
 /-- **Negative: the authored exchange is the identity under the capture convention.** Its sides, `ν x0. ν x1. P` and
@@ -350,20 +376,20 @@ identity**, at every binder context and sort: the exchange is the one equation w
 two sides are one pattern. -/
 theorem ccsRec_capture_instances_identity {bound : List TypeExpr} {type : TypeExpr} {target : Pattern}
     (instance' :
-      SortedEquationInstance (engineBasePremises RelationEnv.empty) ccsRecCanonical bound type outerAction
+      SortedEquationInstance (engineBasePremises RelationEnv.empty) ccsRecCapture bound type outerAction
         target) :
     target = outerAction := by
-  have fixed : ∀ reduct ∈ instanceReducts ccsRecCanonical outerAction, reduct = some outerAction := by
+  have fixed : ∀ reduct ∈ instanceReducts ccsRecCapture outerAction, reduct = some outerAction := by
     decide +kernel
   exact Option.some.inj (fixed _ (reduct_mem_of_instance (by decide +kernel) instance'))
 
 
 /-- **Negative: no move of the capture convention exchanges the restricted names.** No sorted step leaves
 `ν x. ν y. {x.0, ~y.0}`, and no sorted equation step relates it to `ν x. ν y. {y.0, ~x.0}` in either direction
-(`EquationStepBound.no_contextStep`); so the compiled run of the canonical presentation has no move from the first row
+(`EquationStepBound.no_contextStep`); so the compiled run of the capture reading has no move from the first row
 to the second, which the declared run makes (`ccsRec_declared_exchanges`). -/
-theorem ccsRec_capture_no_exchange_move : ∃ program, clausesOf ccsRecCanonical [] = .ok program ∧
-    ¬ Moves (premiseRelations RelationEnv.empty ccsRecCanonical) program moves (placeRow [] procSort outerAction)
+theorem ccsRec_capture_no_exchange_move : ∃ program, clausesOf ccsRecCapture [] = .ok program ∧
+    ¬ Moves (premiseRelations RelationEnv.empty ccsRecCapture) program moves (placeRow [] procSort outerAction)
       (placeRow [] procSort innerAction) := by
   obtain ⟨program, computed, -, compiled⟩ := ccsRec_capture_compiledGSLT
   refine ⟨program, computed, fun moved => ?_⟩
@@ -378,12 +404,16 @@ theorem ccsRec_capture_no_exchange_move : ∃ program, clausesOf ccsRecCanonical
 
 /-! ## Mobile ambients with communication -/
 
-/-- **The compiled run of the authored mobile ambients with communication is the sorted GSLT of its canonical
-presentation**, which reads the restriction exchange by the capture convention, a corollary of the checks
-(`CompiledGSLT.compile_correct`). -/
+/-- **Mobile ambients with communication read by the capture convention**: its canonical presentation, its equations
+without declarations. -/
+def ambientCommCapture : LanguageDef := captureReading ambientCommCanonical
+
+/-- **The compiled run of mobile ambients with communication read by the capture convention is its sorted GSLT**, a
+corollary of the checks (`CompiledGSLT.compile_correct`); its binders carry no display names, so it is its own
+canonical presentation. -/
 theorem ambientComm_capture_compiledGSLT :
-    RunsAsSortedGSLT RelationEnv.empty ambientComm ambientCommCanonical procSort [] :=
-  compile_correct ambientComm_canonical (by decide_cbv) (empty_rows _ _) (EquationRules.Controls.empty_dataRows _)
+    RunsAsSortedGSLT RelationEnv.empty ambientCommCapture ambientCommCapture procSort [] :=
+  compile_correct (by decide +kernel) (by decide_cbv) (empty_rows _ _) (EquationRules.Controls.empty_dataRows _)
 
 /-- **Negative: the authored exchange is the identity under the capture convention.** Its sides, `ν x0. ν x1. P` and
 `ν x1. ν x0. P`, differ only in the display names of their binders; erased, they are one pattern, so read by the
@@ -432,10 +462,10 @@ one pattern, relates it only to itself, and the law of the empty capability path
 every process; no other side of an equation matches it. -/
 theorem ambientComm_capture_instances_identity {bound : List TypeExpr} {type : TypeExpr} {target : Pattern}
     (instance' :
-      SortedEquationInstance (engineBasePremises RelationEnv.empty) ambientCommCanonical bound type outerOpening
+      SortedEquationInstance (engineBasePremises RelationEnv.empty) ambientCommCapture bound type outerOpening
         target) :
     target = outerOpening ∨ target = emptyPathOpening := by
-  have reducts : ∀ reduct ∈ instanceReducts ambientCommCanonical outerOpening,
+  have reducts : ∀ reduct ∈ instanceReducts ambientCommCapture outerOpening,
       reduct = some outerOpening ∨ reduct = some emptyPathOpening := by
     decide +kernel
   rcases reducts _ (reduct_mem_of_instance (by decide +kernel) instance') with same | same
@@ -445,10 +475,10 @@ theorem ambientComm_capture_instances_identity {bound : List TypeExpr} {type : T
 
 /-- **Negative: no move of the capture convention exchanges the restricted names.** No sorted step leaves
 `ν x. ν y. {open x. 0, y[0]}`, and no sorted equation step relates it to `ν x. ν y. {open y. 0, x[0]}` in either
-direction (`EquationStepBound.no_contextStep`); so the compiled run of the canonical presentation has no move from the
+direction (`EquationStepBound.no_contextStep`); so the compiled run of the capture reading has no move from the
 first row to the second, which the declared run makes (`ambientComm_declared_exchanges`). -/
-theorem ambientComm_capture_no_exchange_move : ∃ program, clausesOf ambientCommCanonical [] = .ok program ∧
-    ¬ Moves (premiseRelations RelationEnv.empty ambientCommCanonical) program moves (placeRow [] procSort outerOpening)
+theorem ambientComm_capture_no_exchange_move : ∃ program, clausesOf ambientCommCapture [] = .ok program ∧
+    ¬ Moves (premiseRelations RelationEnv.empty ambientCommCapture) program moves (placeRow [] procSort outerOpening)
       (placeRow [] procSort innerOpening) := by
   obtain ⟨program, computed, -, compiled⟩ := ambientComm_capture_compiledGSLT
   refine ⟨program, computed, fun moved => ?_⟩
@@ -463,11 +493,15 @@ theorem ambientComm_capture_no_exchange_move : ∃ program, clausesOf ambientCom
 
 /-! ## Mobile ambients with restriction -/
 
-/-- **The compiled run of the authored mobile ambients with restriction is the sorted GSLT of its canonical
-presentation**, which reads the restriction exchange by the capture convention, a corollary of the checks
-(`CompiledGSLT.compile_correct`). -/
-theorem ambientNu_capture_compiledGSLT : RunsAsSortedGSLT RelationEnv.empty ambientNu ambientNuCanonical procSort [] :=
-  compile_correct ambientNu_canonical (by decide_cbv) (empty_rows _ _) (EquationRules.Controls.empty_dataRows _)
+/-- **Mobile ambients with restriction read by the capture convention**: its canonical presentation, its equations
+without declarations. -/
+def ambientNuCapture : LanguageDef := captureReading ambientNuCanonical
+
+/-- **The compiled run of mobile ambients with restriction read by the capture convention is its sorted GSLT**, a
+corollary of the checks (`CompiledGSLT.compile_correct`); its binders carry no display names, so it is its own
+canonical presentation. -/
+theorem ambientNu_capture_compiledGSLT : RunsAsSortedGSLT RelationEnv.empty ambientNuCapture ambientNuCapture procSort [] :=
+  compile_correct (by decide +kernel) (by decide_cbv) (empty_rows _ _) (EquationRules.Controls.empty_dataRows _)
 
 /-- **Negative: the authored exchange is the identity under the capture convention.** Its sides, `ν x0. ν x1. P` and
 `ν x1. ν x0. P`, differ only in the display names of their binders; erased, they are one pattern, so read by the
@@ -512,20 +546,20 @@ identity**, at every binder context and sort: the exchange is the one equation w
 two sides are one pattern. -/
 theorem ambientNu_capture_instances_identity {bound : List TypeExpr} {type : TypeExpr} {target : Pattern}
     (instance' :
-      SortedEquationInstance (engineBasePremises RelationEnv.empty) ambientNuCanonical bound type outerOpening
+      SortedEquationInstance (engineBasePremises RelationEnv.empty) ambientNuCapture bound type outerOpening
         target) :
     target = outerOpening := by
-  have fixed : ∀ reduct ∈ instanceReducts ambientNuCanonical outerOpening, reduct = some outerOpening := by
+  have fixed : ∀ reduct ∈ instanceReducts ambientNuCapture outerOpening, reduct = some outerOpening := by
     decide +kernel
   exact Option.some.inj (fixed _ (reduct_mem_of_instance (by decide +kernel) instance'))
 
 
 /-- **Negative: no move of the capture convention exchanges the restricted names.** No sorted step leaves
 `ν x. ν y. {open x. 0, y[0]}`, and no sorted equation step relates it to `ν x. ν y. {open y. 0, x[0]}` in either
-direction (`EquationStepBound.no_contextStep`); so the compiled run of the canonical presentation has no move from the
+direction (`EquationStepBound.no_contextStep`); so the compiled run of the capture reading has no move from the
 first row to the second, which the declared run makes (`ambientNu_declared_exchanges`). -/
-theorem ambientNu_capture_no_exchange_move : ∃ program, clausesOf ambientNuCanonical [] = .ok program ∧
-    ¬ Moves (premiseRelations RelationEnv.empty ambientNuCanonical) program moves (placeRow [] procSort outerOpening)
+theorem ambientNu_capture_no_exchange_move : ∃ program, clausesOf ambientNuCapture [] = .ok program ∧
+    ¬ Moves (premiseRelations RelationEnv.empty ambientNuCapture) program moves (placeRow [] procSort outerOpening)
       (placeRow [] procSort innerOpening) := by
   obtain ⟨program, computed, -, compiled⟩ := ambientNu_capture_compiledGSLT
   refine ⟨program, computed, fun moved => ?_⟩

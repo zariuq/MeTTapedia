@@ -199,7 +199,7 @@ theorem expand_hypSub {f : DeclName} (fixedF : bodies f = .const f) (e : (i : Na
   refine Fin.cases ?_ (fun i => rfl) i
   show expand bodies (callSub s fields.length d _ 0) = callSub s fields.length d _ 0
   unfold callSub
-  simp only [consSub_zero, dif_pos inRange]
+  simp only [consSub_zero, dite_eq_left inRange]
   rfl
 
 theorem recursionComputation_expandStable {f : DeclName}
@@ -299,7 +299,7 @@ end Impredicative.Codes
 
 theorem unfoldBodies_of_ne {name c : DeclName} {body : Tm Head 0} (distinct : c ≠ name) :
     unfoldBodies name body c = .const c :=
-  if_neg distinct
+  ite_eq_right distinct
 
 theorem fixesTm_unfoldBodies {name : DeclName} {body : Tm Head 0} {n : Nat} {t : Tm Head n}
     (absent : name ∉ constantNames t) : FixesTm (unfoldBodies name body) t :=

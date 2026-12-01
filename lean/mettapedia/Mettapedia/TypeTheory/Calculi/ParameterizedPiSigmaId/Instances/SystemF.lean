@@ -163,13 +163,13 @@ theorem shiftIdx_zero (c : Nat) : shiftIdx 0 c = fun j => j := by
   split <;> rfl
 
 theorem shiftIdx_succ_zero (d c : Nat) : shiftIdx d (c + 1) 0 = 0 :=
-  if_pos (Nat.succ_pos c)
+  ite_eq_left (Nat.succ_pos c)
 
 theorem shiftIdx_succ_succ (d c j : Nat) : shiftIdx d (c + 1) (j + 1) = shiftIdx d c j + 1 := by
   unfold shiftIdx
   by_cases h : j < c
-  · rw [if_pos (Nat.succ_lt_succ h), if_pos h]
-  · rw [if_neg (fun h' => h (Nat.lt_of_succ_lt_succ h')), if_neg h]
+  · rw [ite_eq_left (Nat.succ_lt_succ h), ite_eq_left h]
+  · rw [ite_eq_right (fun h' => h (Nat.lt_of_succ_lt_succ h')), ite_eq_right h]
     omega
 
 theorem shiftTyUp_tvar (d c j : Nat) : Ty.shiftTyUp d c (.tvar j) = .tvar (shiftIdx d c j) := by
@@ -186,14 +186,14 @@ theorem substTy_tvar_succ (k j : Nat) (σ : Ty) :
       Ty.shiftTyUp 1 0 (Ty.substTy k σ (.tvar j)) := by
   simp only [Ty.substTy]
   by_cases lt : j < k
-  · rw [if_pos (Nat.succ_lt_succ lt), if_pos lt, shiftTyUp_tvar]
+  · rw [ite_eq_left (Nat.succ_lt_succ lt), ite_eq_left lt, shiftTyUp_tvar]
     rfl
-  · rw [if_neg (fun h => lt (Nat.lt_of_succ_lt_succ h)), if_neg lt]
+  · rw [ite_eq_right (fun h => lt (Nat.lt_of_succ_lt_succ h)), ite_eq_right lt]
     by_cases eq : j = k
-    · rw [if_pos (congrArg (· + 1) eq), if_pos eq]
-    · rw [if_neg (fun h => eq (Nat.succ.inj h)), if_neg eq, shiftTyUp_tvar]
+    · rw [ite_eq_left (congrArg (· + 1) eq), ite_eq_left eq]
+    · rw [ite_eq_right (fun h => eq (Nat.succ.inj h)), ite_eq_right eq, shiftTyUp_tvar]
       unfold shiftIdx
-      rw [if_neg (Nat.not_lt_zero _)]
+      rw [ite_eq_right (Nat.not_lt_zero _)]
       congr 1
       omega
 
@@ -202,14 +202,14 @@ theorem substTerm_var_succ (k i : Nat) (N : Term) :
       Term.shiftTermUp 1 0 (Term.substTerm k N (.var i)) := by
   simp only [Term.substTerm]
   by_cases lt : i < k
-  · rw [if_pos (Nat.succ_lt_succ lt), if_pos lt, shiftTermUp_var]
+  · rw [ite_eq_left (Nat.succ_lt_succ lt), ite_eq_left lt, shiftTermUp_var]
     rfl
-  · rw [if_neg (fun h => lt (Nat.lt_of_succ_lt_succ h)), if_neg lt]
+  · rw [ite_eq_right (fun h => lt (Nat.lt_of_succ_lt_succ h)), ite_eq_right lt]
     by_cases eq : i = k
-    · rw [if_pos (congrArg (· + 1) eq), if_pos eq]
-    · rw [if_neg (fun h => eq (Nat.succ.inj h)), if_neg eq, shiftTermUp_var]
+    · rw [ite_eq_left (congrArg (· + 1) eq), ite_eq_left eq]
+    · rw [ite_eq_right (fun h => eq (Nat.succ.inj h)), ite_eq_right eq, shiftTermUp_var]
       unfold shiftIdx
-      rw [if_neg (Nat.not_lt_zero _)]
+      rw [ite_eq_right (Nat.not_lt_zero _)]
       congr 1
       omega
 
@@ -218,12 +218,12 @@ theorem substTerm_var_shiftType (k i : Nat) (N : Term) :
       Term.shiftTypeInTerm 1 0 (Term.substTerm k N (.var i)) := by
   simp only [Term.substTerm]
   by_cases lt : i < k
-  · rw [if_pos lt, if_pos lt]
+  · rw [ite_eq_left lt, ite_eq_left lt]
     rfl
-  · rw [if_neg lt, if_neg lt]
+  · rw [ite_eq_right lt, ite_eq_right lt]
     by_cases eq : i = k
-    · rw [if_pos eq, if_pos eq]
-    · rw [if_neg eq, if_neg eq]
+    · rw [ite_eq_left eq, ite_eq_left eq]
+    · rw [ite_eq_right eq, ite_eq_right eq]
       rfl
 
 /-- `S` moves the variables of kind `kind` of `L` to those of `L'` along the index map
@@ -264,7 +264,7 @@ theorem wkSame (kind : Bool) (L : List Bool) :
   intro j
   rw [subst_renSub]
   unfold shiftIdx
-  rw [if_neg (Nat.not_lt_zero _), varOf_self_succ]
+  rw [ite_eq_right (Nat.not_lt_zero _), varOf_self_succ]
 
 /-- Weakening past a variable of the other kind fixes the variables of this kind. -/
 theorem wkOther {kind b : Bool} (other : b ≠ kind) (L : List Bool) :
@@ -380,7 +380,7 @@ theorem SubstitutesType.liftTrue {k : Nat} {σ : Ty} {L L' : List Bool}
   cases j with
   | zero =>
       rw [varOf_self_zero]
-      simp only [Ty.substTy, if_pos (Nat.succ_pos k)]
+      simp only [Ty.substTy, ite_eq_left (Nat.succ_pos k)]
       rfl
   | succ j =>
       rw [varOf_self_succ, subst_liftSub_wk, substitutes j, substTy_tvar_succ,
@@ -436,7 +436,7 @@ theorem SubstitutesTerm.liftFalse {k : Nat} {N : Term} {L L' : List Bool}
   cases i with
   | zero =>
       rw [varOf_self_zero]
-      simp only [Term.substTerm, if_pos (Nat.succ_pos k)]
+      simp only [Term.substTerm, ite_eq_left (Nat.succ_pos k)]
       rfl
   | succ i =>
       rw [varOf_self_succ, subst_liftSub_wk, substitutes i, substTerm_var_succ,

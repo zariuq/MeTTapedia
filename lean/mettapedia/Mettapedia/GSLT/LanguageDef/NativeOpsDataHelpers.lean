@@ -178,7 +178,7 @@ theorem slice_value_correspondence (length width start count : Word) (address : 
       cases offset <;>
         simp only [sourceSliceValue, targetSliceValue, guarded, ← guards, Except.map,
           Option.map_none, Option.map_some, Option.isNone_none, Option.isNone_some,
-          Bool.false_eq_true, if_true, if_false, encodeValue, NativeWord64.encode_toNat]
+          Bool.false_eq_true, ite_true, ite_false, encodeValue, NativeWord64.encode_toNat]
 
 def sourceSliceCall {World : Type} (state : SourceState World)
     (length width start count : Word) (address : Option Address) : SourceRawResult World :=

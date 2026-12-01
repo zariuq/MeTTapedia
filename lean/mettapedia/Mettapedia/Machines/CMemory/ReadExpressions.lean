@@ -777,7 +777,7 @@ theorem unsignedCast_destination_unsupported (type : CType) (value : CVal)
     unsignedCast type value = CProg.undefined := by
   cases value <;>
     simp only [unsignedCast, integerValue?, resolved, Prog.bind_eq, Prog.pure_eq,
-      Prog.ret_bind, if_neg not32, if_neg not64]
+      Prog.ret_bind, ite_eq_right not32, ite_eq_right not64]
   exact undefined_bind _
 
 namespace UnsignedCastControls
@@ -877,7 +877,7 @@ theorem field_address_retains_offset (layout : Layout) (owner : Ptr) (name : Nam
 theorem field_store_retains_actual_value (layout : Layout) (owner : Ptr) (name : Name)
     (offset : Nat) (value : CVal) (selected : layout name = some ⟨offset, valueKind value⟩) :
     storeField layout (.ptr (some owner)) name value = CProg.store (owner + offset) value := by
-  simp only [storeField, selected, resolved, Prog.pure_eq, Prog.bind_eq, Prog.ret_bind, if_true]
+  simp only [storeField, selected, resolved, Prog.pure_eq, Prog.bind_eq, Prog.ret_bind, ite_true]
   rw [field_address_retains_offset layout owner name offset (valueKind value) selected]
   rfl
 
@@ -897,7 +897,7 @@ theorem embedded_field_is_not_a_scalar_store (layout : Layout) (owner : Ptr) (na
     storeField layout (.ptr (some owner)) name value = CProg.undefined := by
   cases value <;>
     simp only [storeField, selected, resolved, valueKind, Prog.pure_eq, Prog.bind_eq,
-      Prog.ret_bind, reduceCtorEq, if_false]
+      Prog.ret_bind, reduceCtorEq, ite_false]
 
 theorem pointer_equality_is_primitive (left right : Option Ptr) :
     equal (.ptr left) (.ptr right) = CProg.ptrEq left right := rfl
@@ -1175,7 +1175,7 @@ theorem field_view_of_read (layout : Layout) (heap : Heap L) (owner : Ptr)
     (reads : CellPermission.read
       ((heap (owner + offset).block).2 (owner + offset).offset) = some (some value)) :
     fieldView layout heap owner name = some (scalar value) := by
-  simp only [fieldView, selected, bind, Option.bind, reads, if_true]
+  simp only [fieldView, selected, bind, Option.bind, reads, ite_true]
 
 /-- Sequencing actual operand readers retains their order and the common
 heap predicate. This is a rule about the supplied programs, not an oracle
@@ -1209,7 +1209,7 @@ theorem field_view_rejects_wrong_cell_type (layout : Layout) (heap : Heap L)
       ((heap (owner + offset).block).2 (owner + offset).offset) = some (some value))
     (different : valueKind value ≠ kind) :
     fieldView layout heap owner name = none := by
-  simp only [fieldView, selected, bind, Option.bind, reads, if_neg different]
+  simp only [fieldView, selected, bind, Option.bind, reads, ite_eq_right different]
 
 theorem missing_layout_is_not_a_field_value (layout : Layout) (heap : Heap L)
     (owner : Ptr) (name : Name) (missing : layout name = none) :
@@ -1475,7 +1475,7 @@ theorem array_field_does_not_load_pointer_member (layout : Layout) (owner : CVal
     (name : Name) (offset : Nat) (declared : layout name = some ⟨offset, .pointer⟩) :
     arrayFieldAddress layout owner name = CProg.undefined := by
   simp only [arrayFieldAddress, declared, resolved, Prog.bind_eq, Prog.pure_eq, Prog.ret_bind,
-    reduceCtorEq, if_false]
+    reduceCtorEq, ite_false]
 
 theorem array_field_null_owner_is_undefined (layout : Layout) (name : Name) (offset : Nat)
     (declared : layout name = some ⟨offset, .embedded⟩) :

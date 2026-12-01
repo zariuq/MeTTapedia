@@ -165,9 +165,9 @@ theorem separates_triangle {W : Type} [DecidableEq W] (reading : Program Computa
     separates reading first third ≤ separates reading first second + separates reading second third := by
   unfold separates
   by_cases firstSecond : reading first = reading second
-  · rw [if_pos firstSecond, firstSecond]
+  · rw [ite_eq_left firstSecond, firstSecond]
     split_ifs <;> norm_num
-  · rw [if_neg firstSecond]
+  · rw [ite_eq_right firstSecond]
     split_ifs <;> norm_num
 
 omit draw in

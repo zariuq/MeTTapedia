@@ -2737,7 +2737,7 @@ theorem covered_matchTypes_empty_not_typeMatch_finite
     simp [notUndefLeft, notAtomLeft, notUndefRight, notAtomRight]
   have hOutMem : out ∈ matchTypes expected actual b depth := by
     unfold matchTypes
-    rw [if_neg (by simp [hGate])]
+    rw [ite_eq_right (by simp [hGate])]
     exact List.mem_flatMap.mpr ⟨mb, hmb, hLater⟩
   rw [empty] at hOutMem
   exact List.not_mem_nil hOutMem
@@ -2784,7 +2784,7 @@ theorem matchTypes_mem_to_typeMatch_finite_agreed
                actual == Atom.undefinedType || actual == Atom.atomType) = false := by
             simp [hUndefLeft, hAtomLeft, hUndefRight, hAtomRight]
           unfold matchTypes at mem
-          rw [if_neg (by simp [hGate])] at mem
+          rw [ite_eq_right (by simp [hGate])] at mem
           obtain ⟨mb, hmb, hMerged⟩ := List.mem_flatMap.mp mem
           have hNativeAgree := QueryBindingProjection.LogicalMergeBridge.native_merge_agreement hMerged
           obtain ⟨valuation, hSatOut⟩ := satisfiable
@@ -2976,7 +2976,7 @@ theorem matchTypes_mem_principal_of_loopFree
                actual == Atom.undefinedType || actual == Atom.atomType) = false := by
             simp [hUndefLeft, hAtomLeft, hUndefRight, hAtomRight]
           unfold matchTypes at mem
-          rw [if_neg (by simp [hGate])] at mem
+          rw [ite_eq_right (by simp [hGate])] at mem
           obtain ⟨mb, hmb, hMerged⟩ := List.mem_flatMap.mp mem
           have hLoopFree : Spec.Match.Merge.SemanticLoopFree out :=
             (Spec.Match.Merge.hasLoop_eq_false_iff_semanticLoopFree out).mp noLoop
@@ -7423,7 +7423,7 @@ theorem fallback_exhausted_ready_and_eq
   refine ⟨?_, ?_⟩
   · simp [RecursiveMachine.Checked.frameReady, hCov]
   · unfold RecursiveTasks.functionFallback
-    rw [if_neg (by decide)]
+    rw [ite_eq_right (by decide)]
     change (if
       (types.all fun operatorType =>
         if isFunctionType operatorType then
@@ -10168,7 +10168,7 @@ theorem covered_matchTypes_empty_not_typeMatch_finite_of_agreed
     simp [notUndefLeft, notAtomLeft, notUndefRight, notAtomRight]
   have hOutMem : out ∈ matchTypes expected actual native depth := by
     unfold matchTypes
-    rw [if_neg (by simp [hGate])]
+    rw [ite_eq_right (by simp [hGate])]
     exact List.mem_flatMap.mpr ⟨mb, hmb, hLater⟩
   rw [empty] at hOutMem
   exact List.not_mem_nil hOutMem
@@ -13397,7 +13397,7 @@ theorem symbol_expected_fresh_var_type_match (actual name : String) (bindings : 
         Atom.var name == Atom.undefinedType || Atom.var name == Atom.atomType)) = false := by
     simp [Atom.undefinedType,Atom.atomType,notUndefined,notAtom]
   rw [matchTypes,notWildcard]
-  simp only [Bool.false_eq_true,if_false]
+  simp only [Bool.false_eq_true,ite_false]
   rw [symbol_expected_fresh_var_match]
   simp only [List.flatMap_cons,List.flatMap_nil,List.append_nil]
   rw [mergeBindings_single_assign]

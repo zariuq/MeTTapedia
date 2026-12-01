@@ -364,7 +364,7 @@ theorem canonComponentWith_constant : ∀ (fuel index : Nat),
   | _ + 1, 0 => by simp [constant, canonComponentWith]
   | fuel + 1, index + 1 => by
       simp only [constant, canonComponentWith, List.mem_singleton, List.map_cons, List.map_nil]
-      rw [if_neg (by decide : ¬ ("CS" = "CSum"))]
+      rw [ite_eq_right (by decide : ¬ ("CS" = "CSum"))]
       congr 2
       rw [canonArgument_constant]
       cases fuel with
@@ -390,7 +390,7 @@ theorem canonComponentWith_arguments : ∀ {names : List Pattern}, (∀ name ∈
   | _ :: _, _, 0 => rfl
   | first :: others, named, fuel + 1 => by
       simp only [arguments, canonComponentWith, List.mem_singleton, List.map_cons, List.map_nil]
-      rw [if_neg (by decide : ¬ ("CArgCons" = "CSum"))]
+      rw [ite_eq_right (by decide : ¬ ("CArgCons" = "CSum"))]
       have firstCanon : canonArgument (canonWith ccsBlock fuel) first = first := by
         rcases named first (by simp) with ⟨index, rfl⟩ | ⟨held, rfl⟩ <;> rfl
       have othersCanon : canonArgument (canonWith ccsBlock fuel) (arguments others) = arguments others := by
@@ -417,7 +417,7 @@ theorem canon_call {free : FreeTypeContext} {bound : List TypeExpr} {index : Nat
   | zero => rfl
   | succ fuel =>
       simp only [canonComponentWith, List.mem_singleton, List.map_cons, List.map_nil]
-      rw [if_neg (by decide : ¬ ("CCall" = "CSum")), canonArgument_constant, canonArgument_arguments]
+      rw [ite_eq_right (by decide : ¬ ("CCall" = "CSum")), canonArgument_constant, canonArgument_arguments]
       cases fuel with
       | zero => rfl
       | succ fuel =>

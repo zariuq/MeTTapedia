@@ -68,8 +68,8 @@ theorem dispatch {User : Type} {saved : CallFrame} {argument : Atom}
   | none =>
       have depth : saved.scopeDepth = (view.current :: view.parents).length := by
         simpa only [view.scopes] using view.depth
-      simp only [PettaOccurrenceOverlay.step, view.scopes, view.frontier, view.calls, if_pos depth,
-        view.phase, view.terminal, List.isEmpty_nil, if_true, resolved]
+      simp only [PettaOccurrenceOverlay.step, view.scopes, view.frontier, view.calls, ite_eq_left depth,
+        view.phase, view.terminal, List.isEmpty_nil, ite_true, resolved]
   | some environment =>
       have actual := terminal_body_step operations .eagerValue program source view.current view.parents
         view.control view.context view.origins view.pending saved view.outside environment

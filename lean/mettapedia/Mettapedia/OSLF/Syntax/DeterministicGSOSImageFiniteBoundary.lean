@@ -46,7 +46,7 @@ theorem readout_disabled (guard : Guard actions (sort := ()) Operator.probe) (ac
   classical
   unfold universalReadout
   change (if action = 0 ∧ ∃ address, guard address = true then some (stopped _) else none).map _ = none
-  rw [if_neg disabled]
+  rw [ite_eq_right disabled]
   rfl
 
 theorem finite_successes : FiniteSuccessfulObservation actions rules := by

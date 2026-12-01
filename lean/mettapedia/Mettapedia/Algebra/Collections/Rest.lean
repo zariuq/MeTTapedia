@@ -356,7 +356,7 @@ theorem bag_variable_two_solutions :
       (2, ({1, 1} : Multiset ℕ)) ∈ bagSelections ({1, 1, 2} : Multiset ℕ) ∧
       (selectOccurrences ({1, 1, 2} : Multiset ℕ)).count (1, {1, 2}) = 2 := by
   refine ⟨(mem_bagSelections _ _).mpr (by decide), (mem_bagSelections _ _).mpr (by decide), ?_⟩
-  rw [count_selectOccurrences, if_pos (by decide)]
+  rw [count_selectOccurrences, ite_eq_left (by decide)]
   decide
 
 /-- Named bag values must occur with multiplicity. -/

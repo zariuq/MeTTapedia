@@ -144,7 +144,7 @@ theorem code_undefined_of_other_mem (index otherIndex : Index) (different : othe
     rw [pure] at selected
     obtain ⟨value, _, equal⟩ := Finset.mem_map.mp selected
     exact different (congrArg Sigma.fst equal).symm
-  exact if_neg notPure
+  exact ite_eq_right notPure
 
 /-- The existing completion/interpreter argument applies to every selected
 factor without another term induction. -/

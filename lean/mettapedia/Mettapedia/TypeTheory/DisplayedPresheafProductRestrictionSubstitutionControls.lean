@@ -43,7 +43,7 @@ def substituteProgram (factor : Nat) : programs ⟶ programs where
 def arguments : DisplayedFamily programs := (Functor.const _).obj Nat
 
 def results : DisplayedFamily (totalSpace arguments) :=
-  CategoryOfElements.π (totalSpace arguments) ⋙ programs
+  Elements.π (totalSpace arguments) ⋙ programs
 
 def sourceSection (point : programs.Elements) :
     DependentSection arguments (displayedToTotalElements arguments ⋙ results) point where

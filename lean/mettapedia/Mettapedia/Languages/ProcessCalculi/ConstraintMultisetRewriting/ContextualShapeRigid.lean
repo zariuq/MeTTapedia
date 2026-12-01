@@ -74,14 +74,14 @@ theorem terms_models (images : ShapeAssignment S V Next) :
       simp only [ShapeModels, List.forall_mem_singleton, observe]
   | _, _, .var first, .var second, result, computed => by
       by_cases same : first = second
-      · have empty : [] = result := by simpa only [terms, if_pos same, Option.some.injEq] using computed
+      · have empty : [] = result := by simpa only [terms, ite_eq_left same, Option.some.injEq] using computed
         subst result
         constructor
         · intro _
           rfl
         · intro _ pair member
           cases member
-      · simp only [terms, if_neg same, reduceCtorEq] at computed
+      · simp only [terms, ite_eq_right same, reduceCtorEq] at computed
   | _, _, .var _, .op (.inl _) _, _, computed => by simp only [terms, reduceCtorEq] at computed
   | _, _, .op (.inl _) _, .var _, _, computed => by simp only [terms, reduceCtorEq] at computed
   | _, sort, .op (.inl first) left, .op (.inl second) right, result, computed => by
@@ -94,7 +94,7 @@ theorem terms_models (images : ShapeAssignment S V Next) :
           exact congrArg (Mettapedia.Logic.LP.Term.app (σ := shapeSignature S Next) ⟨sort, first⟩) (fields.mp models)
         · intro equality
           exact fields.mpr (eq_of_heq (Mettapedia.Logic.LP.Term.app.inj equality).2)
-      · simp only [terms, dif_neg same, reduceCtorEq] at computed
+      · simp only [terms, dite_eq_right same, reduceCtorEq] at computed
 termination_by Γ sort left _right => 2 * termSize left
 decreasing_by all_goals simp_all only [termSize]; omega
 
@@ -136,8 +136,8 @@ theorem equation_models (images : ShapeAssignment S V Next) (pair : Equation (Ob
     by_cases sorts : sort = output
     · subst output
       exact terms_models images left right (by simpa only [equation, dite_true] using computed)
-    · simp only [equation, dif_neg sorts, dite_true, reduceCtorEq] at computed
-  · simp only [equation, dif_neg contexts, reduceCtorEq] at computed
+    · simp only [equation, dite_eq_right sorts, dite_true, reduceCtorEq] at computed
+  · simp only [equation, dite_eq_right contexts, reduceCtorEq] at computed
 
 theorem normalization_models (images : ShapeAssignment S V Next) :
     ∀ (problem : Problem source) {result : Problem source}, ContextualRigidSolver.normalize problem = some result →

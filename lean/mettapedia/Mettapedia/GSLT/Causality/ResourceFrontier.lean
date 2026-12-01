@@ -593,7 +593,7 @@ theorem exhausted_budget (path : List S.Entry) (X : Multiset R)
       (S.budgetSearch catalogue).successors (0, path, X) = [] := by
   refine ⟨?_, rfl⟩
   simp only [budgetSearch]
-  rw [if_neg (by simpa [List.isEmpty_iff] using work)]
+  rw [ite_eq_right (by simpa [List.isEmpty_iff] using work)]
 
 /-- The number of nodes below a node of the budgeted search. -/
 def searchRank : ℕ → Multiset R → ℕ
@@ -661,31 +661,31 @@ def budgetDenotation : AdditiveDenotation (S.budgetSearch catalogue) where
       rw [noSuccessors]
       have emits : (S.budgetSearch catalogue).emit (budget, path, X) = some (path, X) := by
         simp only [budgetSearch]
-        rw [if_pos empty]
+        rw [ite_eq_left empty]
       rw [emits]
       unfold searchValue
       cases budget with
       | zero =>
-          simp only [runs, if_pos empty]
+          simp only [runs, ite_eq_left empty]
           simp [optionBag, foldValues]
       | succ budget =>
-          simp only [runs, if_pos empty]
+          simp only [runs, ite_eq_left empty]
           simp [optionBag, foldValues]
     · have silent : (S.budgetSearch catalogue).emit (budget, path, X) = none := by
         simp only [budgetSearch]
-        rw [if_neg empty]
+        rw [ite_eq_right empty]
       rw [silent]
       unfold searchValue
       cases budget with
       | zero =>
-          simp only [runs, if_neg empty]
+          simp only [runs, ite_eq_right empty]
           rfl
       | succ budget =>
           change _ = 0 + foldValues (S.searchValue catalogue)
             ((S.enabledAt catalogue X).map fun entry =>
               (budget, path ++ [entry], S.fire X entry.2))
           rw [zero_add, foldValues_map]
-          simp only [runs, if_neg empty]
+          simp only [runs, ite_eq_right empty]
           rw [List.map_flatMap, coe_flatMap]
           congr 1
           apply List.map_congr_left
@@ -760,7 +760,7 @@ private theorem depthFirst_frontier : ∀ fuel : ℕ, ∃ pending,
         pending, ?_⟩
       rw [run, current]
       simp only [tick, Scheduler.depthFirst, System.search, System.stateSearch, start_enabled]
-      simp only [List.isEmpty_cons, Bool.false_eq_true, if_false, List.map_cons, List.map_nil,
+      simp only [List.isEmpty_cons, Bool.false_eq_true, ite_false, List.map_cons, List.map_nil,
         List.cons_append, List.nil_append, loop_keeps_start]
       rw [List.replicate_succ']
       rfl

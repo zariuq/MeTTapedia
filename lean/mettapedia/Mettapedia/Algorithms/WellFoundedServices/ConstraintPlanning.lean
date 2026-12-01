@@ -156,10 +156,10 @@ theorem findIdx?_some {p : α → Bool} :
   | a :: l, i, h => by
       rw [List.findIdx?_cons] at h
       by_cases ha : p a = true
-      · rw [if_pos ha] at h
+      · rw [ite_eq_left ha] at h
         cases h
         exact ⟨Nat.zero_lt_succ _, ha⟩
-      · rw [if_neg ha] at h
+      · rw [ite_eq_right ha] at h
         cases e : l.findIdx? p with
         | none => rw [e] at h; cases h
         | some j =>
@@ -453,7 +453,7 @@ theorem backtrack_eq_step (n : ℕ) (a : Assignment V D) (pending : List V)
       cases P.firstViolation a <;> rfl
   | succ n =>
       have hp : pending ≠ [] := List.ne_nil_of_length_eq_add_one h
-      simp only [backtrack, backtrackStep, dif_neg hp]
+      simp only [backtrack, backtrackStep, dite_eq_right hp]
       cases P.firstViolation a with
       | some i => rfl
       | none =>

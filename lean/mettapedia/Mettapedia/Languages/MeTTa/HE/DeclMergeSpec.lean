@@ -211,17 +211,17 @@ private theorem addVarBinding_mono_step
       | cons first rest =>
           simp only [hvalues] at h ⊢
           by_cases hclass : Bindings.valuesConsistent (first :: rest) = true
-          · rw [if_pos hclass] at h ⊢
+          · rw [ite_eq_left hclass] at h ⊢
             by_cases hsame : first = val
             · have hbeq : (first == val) = true := by simp [hsame]
-              rw [if_pos hbeq] at h ⊢
+              rw [ite_eq_left hbeq] at h ⊢
               exact h
             · have hbeq : ¬ (first == val) = true := by simpa using hsame
-              rw [if_neg hbeq] at h ⊢
+              rw [ite_eq_right hbeq] at h ⊢
               rcases List.mem_flatMap.mp h with ⟨mb, hmb, hmerge⟩
               exact List.mem_flatMap.mpr ⟨mb, matchAtoms_mono first val n 1 hmb,
                 mergeBindings_mono b mb n 1 hmerge⟩
-          · rw [if_neg hclass] at h ⊢
+          · rw [ite_eq_right hclass] at h ⊢
             rcases List.mem_flatMap.mp h with ⟨mb, hmb, hmerge⟩
             exact List.mem_flatMap.mpr ⟨mb,
               matchAtomsList_mono _ _ [Bindings.empty] n 1 hmb,
@@ -256,9 +256,9 @@ private theorem addVarEquality_mono_step
       | cons first rest =>
           simp only [hvalues] at h ⊢
           by_cases hclass : Bindings.valuesConsistent (first :: rest) = true
-          · rw [if_pos hclass] at h ⊢
+          · rw [ite_eq_left hclass] at h ⊢
             exact h
-          · rw [if_neg hclass] at h ⊢
+          · rw [ite_eq_right hclass] at h ⊢
             cases rest with
             | nil => simp [Bindings.valuesConsistent] at hclass
             | cons second tail =>
@@ -377,19 +377,19 @@ private theorem mergeSoundFamily : ∀ fuel,
         | cons first rest =>
             simp only [hvalues] at h
             by_cases hclass : Bindings.valuesConsistent (first :: rest) = true
-            · rw [if_pos hclass] at h
+            · rw [ite_eq_left hclass] at h
               by_cases hsame : first = val
               · have hbeq : (first == val) = true := by simp [hsame]
-                rw [if_pos hbeq] at h
+                rw [ite_eq_left hbeq] at h
                 simp at h
                 subst out
                 exact .same hvalues hclass hsame
               · have hbeq : ¬ (first == val) = true := by simpa using hsame
-                rw [if_neg hbeq] at h
+                rw [ite_eq_right hbeq] at h
                 rcases List.mem_flatMap.mp h with ⟨mb, hmb, hmerge⟩
                 exact .conflict hvalues hclass hsame
                   (matchAtoms_sound hmb) (ihMerge hmerge)
-            · rw [if_neg hclass] at h
+            · rw [ite_eq_right hclass] at h
               rcases List.mem_flatMap.mp h with ⟨mb, hmb, hmerge⟩
               rcases matchAtomsList_sound hmb with ⟨seed, hseed, hrel⟩
               simp at hseed
@@ -410,11 +410,11 @@ private theorem mergeSoundFamily : ∀ fuel,
         | cons first rest =>
             simp only [hvalues] at h
             by_cases hclass : Bindings.valuesConsistent (first :: rest) = true
-            · rw [if_pos hclass] at h
+            · rw [ite_eq_left hclass] at h
               simp at h
               subst out
               exact .consistent (by simpa only [hvalues] using hclass)
-            · rw [if_neg hclass] at h
+            · rw [ite_eq_right hclass] at h
               cases rest with
               | nil => simp [Bindings.valuesConsistent] at hclass
               | cons second tail =>

@@ -213,7 +213,7 @@ theorem copyOf_eq_rename_prune (count : Nat) (components : List Pattern) :
     simp [liftIndex, List.idxOf_lt_length_of_mem inUsed]
   · rw [permute_split_above (by omega), groupIndex_above (by omega)]
     simp only [liftIndex]
-    rw [if_neg (by omega)]
+    rw [ite_eq_right (by omega)]
     omega
 
 /-- **A class that is a copy group whole is the copy of a replicated component using no restriction**, with that
@@ -342,7 +342,7 @@ theorem entryOf_copy_class (multisetFresh : block.replicate ∉ block.multisets)
     have partIs : partOf block block.replicate (rename (Prenex.groupIndex form.count []) argument) =
         canonicalOf block (rename (Prenex.groupIndex form.count []) argument) := by
       unfold partOf
-      rw [if_neg restrictFresh, if_neg multisetFresh]
+      rw [ite_eq_right restrictFresh, ite_eq_right multisetFresh]
     rw [partIs]
     exact bang_of_replicated (by simp [isReplicated])
   rw [groupEntry, singleEntry]

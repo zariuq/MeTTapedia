@@ -1059,14 +1059,14 @@ theorem readPrefix_available [DecidableEq Node] [DecidableEq Answer]
     (snapshot : Snapshot Node Answer Memory) (available : count ≤ record.items.length) :
     readPrefix system base count record snapshot =
       some (run system base (record.items.take count) snapshot) := by
-  simp only [readPrefix, if_pos available]
+  simp only [readPrefix, ite_eq_left available]
 
 theorem readPrefix_missing [DecidableEq Node] [DecidableEq Answer]
     (system : BranchingSystem Node Answer) (base : Controller Node Answer Memory)
     (count : Nat) (record : Prefix (Preparation.Capture Node Answer))
     (snapshot : Snapshot Node Answer Memory) (missing : record.items.length < count) :
     readPrefix system base count record snapshot = none := by
-  simp only [readPrefix, if_neg (Nat.not_le.mpr missing)]
+  simp only [readPrefix, ite_eq_right (Nat.not_le.mpr missing)]
 
 theorem readPrefix_zero [DecidableEq Node] [DecidableEq Answer]
     (system : BranchingSystem Node Answer) (base : Controller Node Answer Memory)

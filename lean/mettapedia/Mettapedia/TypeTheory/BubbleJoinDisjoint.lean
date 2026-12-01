@@ -582,7 +582,7 @@ theorem eqRefl_normalizedBy : NormalizedBy EqRefl (bottomUp contractEq) := by
         · subst same
           simp only [contractEq]
           exact EqvGen.rel _ _ (.root (EqRefl.refl a))
-        · simp only [contractEq, if_neg same]
+        · simp only [contractEq, ite_eq_right same]
           exact EqvGen.refl _
     | _ => exact EqvGen.refl _
   · intro redex contractum rule
@@ -739,10 +739,10 @@ theorem sorted_bottomUp {p : AExpr} (sorted : ¬ ArithmeticHeaded p) :
       cases r' with
       | top =>
           by_cases headed : ArithmeticHeaded q'
-          · simp only [contractSortedAnd, if_pos headed]
+          · simp only [contractSortedAnd, ite_eq_left headed]
             rintro ⟨_, _, head⟩
             cases head
-          · simp only [contractSortedAnd, if_neg headed]
+          · simp only [contractSortedAnd, ite_eq_right headed]
             exact headed
       | _ =>
           rintro ⟨_, _, head⟩
@@ -762,9 +762,9 @@ theorem sortedAndTop_normalizedBy : NormalizedBy SortedAndTop (bottomUp contract
         cases q with
         | top =>
             by_cases headed : ArithmeticHeaded p
-            · simp only [contractSortedAnd, if_pos headed]
+            · simp only [contractSortedAnd, ite_eq_left headed]
               exact EqvGen.refl _
-            · simp only [contractSortedAnd, if_neg headed]
+            · simp only [contractSortedAnd, ite_eq_right headed]
               exact EqvGen.rel _ _ (.root (SortedAndTop.andTop p headed))
         | _ => exact EqvGen.refl _
     | _ => exact EqvGen.refl _
@@ -773,7 +773,7 @@ theorem sortedAndTop_normalizedBy : NormalizedBy SortedAndTop (bottomUp contract
     | .andTop p sorted =>
         show contractSortedAnd (.and (bottomUp contractSortedAnd p) .top) =
           bottomUp contractSortedAnd p
-        simp only [contractSortedAnd, if_neg (sorted_bottomUp sorted)]
+        simp only [contractSortedAnd, ite_eq_right (sorted_bottomUp sorted)]
 
 /-- **Typed join.**  Confined to sorts other than the numerals, the collapsing
 rule composes with arithmetic: the join is decided by the arithmetic normal

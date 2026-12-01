@@ -58,7 +58,7 @@ theorem condition_supported (p q : Prob Ω) (event : Ω → Bool)
   intro world positive
   rw [condition_apply] at positive ⊢
   by_cases present : event world = true
-  · simp only [present, if_true] at positive ⊢
+  · simp only [present, ite_true] at positive ⊢
     exact div_pos (supported world ((div_pos_iff_of_pos_right pPossible).mp positive)) qPossible
   · simp [present] at positive
 
@@ -75,7 +75,7 @@ theorem condition_kl_scale (p q : Prob Ω) (event : Ω → Bool)
   intro world _
   simp only [condition_apply, ← same]
   by_cases present : event world = true
-  · simp only [present, if_true, div_div_div_cancel_right₀ pPossible.ne']
+  · simp only [present, ite_true, div_div_div_cancel_right₀ pPossible.ne']
     field_simp
   · simp [present]
 

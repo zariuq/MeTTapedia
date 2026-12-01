@@ -42,7 +42,7 @@ theorem matching_tree_receipts (request : Request) (frame : MatchFrame request)
                   reachable := GeneralScopedMatchMachine.reachable_tick frame.reachable}] := by
               simp only [expand, expandMatching]
               split
-              next actualFound => simp only [pending, Bool.false_eq_true, if_false]
+              next actualFound => simp only [pending, Bool.false_eq_true, ite_false]
               next actual actualFound => cases actualFound.symm.trans found
             let selectedChildren := tasks ▸ children
             have sameAnswers := TaskForest.answers_cast tasks children
@@ -84,7 +84,7 @@ theorem matching_tree_receipts (request : Request) (frame : MatchFrame request)
               next actual actualFound =>
                 have same : actual = current := Option.some.inj (actualFound.symm.trans found)
                 subst actual
-                rw [dif_pos checked]
+                rw [dite_eq_left checked]
             let selectedChildren := tasks ▸ children
             have sameAnswers := TaskForest.answers_cast tasks children
             have sameCost := TaskForest.cost_cast tasks children
@@ -129,7 +129,7 @@ theorem matching_tree_receipts (request : Request) (frame : MatchFrame request)
                 next actual actualFound =>
                   have same : actual = current := Option.some.inj (actualFound.symm.trans found)
                   subst actual
-                  rw [dif_pos checked]
+                  rw [dite_eq_left checked]
               let selectedChildren := tasks ▸ children
               have sameAnswers := TaskForest.answers_cast tasks children
               have sameCost := TaskForest.cost_cast tasks children
@@ -155,7 +155,7 @@ theorem matching_tree_receipts (request : Request) (frame : MatchFrame request)
                 next actual actualFound =>
                   have same : actual = current := Option.some.inj (actualFound.symm.trans found)
                   subst actual
-                  rw [dif_neg checked]
+                  rw [dite_eq_right checked]
               let selectedChildren := tasks ▸ children
               have sameAnswers := TaskForest.answers_cast tasks children
               have sameCost := TaskForest.cost_cast tasks children

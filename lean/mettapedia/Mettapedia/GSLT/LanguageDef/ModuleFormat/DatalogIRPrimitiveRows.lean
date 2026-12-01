@@ -64,7 +64,7 @@ theorem comparison_row_iff (program : Program) (pools : Join.Pools)
     obtain ⟨⟨right,rightIndex⟩,rightMember,formed⟩ := List.mem_filterMap.mp emitted
     dsimp only at formed
     by_cases holds : compare other left right = true
-    · rw [if_pos holds] at formed
+    · rw [ite_eq_left holds] at formed
       have same := Option.some.inj formed
       have sameOperator := comparisonName_injective (congrArg GeneralPremise.ProviderRow.relation same)
       have arguments := congrArg GeneralPremise.ProviderRow.values same
@@ -78,7 +78,7 @@ theorem comparison_row_iff (program : Program) (pools : Join.Pools)
       subst rightIndex
       exact ⟨enabled,left,right,List.mk_mem_zipIdx_iff_getElem?.mp leftMember,
         List.mk_mem_zipIdx_iff_getElem?.mp rightMember,(primitive_comparison_exact _ _ _).mp holds⟩
-    · rw [if_neg holds] at formed
+    · rw [ite_eq_right holds] at formed
       cases formed
   · rintro ⟨enabled,left,right,leftAt,rightAt,holds⟩
     apply List.mem_flatMap.mpr

@@ -148,7 +148,7 @@ theorem canon_facts {term : Pattern} (admitted : domain term = true) :
   obtain ⟨readTyped, readObject, readEquivalent⟩ := canonComm_facts names_names typed object
   obtain ⟨canonTyped, canonEquivalent⟩ := canonR_sound (block := ambientRepBlock) names_context (core_typed readTyped)
   unfold canon
-  rw [if_pos admitted]
+  rw [ite_eq_left admitted]
   exact ⟨comm_typed canonTyped, isObject_canonR (block := ambientRepBlock) readObject,
     .trans _ _ _ readEquivalent (comm_of_core canonEquivalent)⟩
 
@@ -163,7 +163,7 @@ theorem canonical (relEnv : RelationEnv) : Canonical relEnv ambientCommCalc cano
   stepsAdmitted {redex witness contractum} _ _ _ canonAdmitted := by
     by_contra notAdmitted
     unfold canon at canonAdmitted
-    rw [if_neg notAdmitted] at canonAdmitted
+    rw [ite_eq_right notAdmitted] at canonAdmitted
     exact notAdmitted canonAdmitted
   equivalent {term} admitted := by
     obtain ⟨-, object⟩ := typed_of_domain admitted
@@ -174,7 +174,7 @@ theorem canonical (relEnv : RelationEnv) : Canonical relEnv ambientCommCalc cano
     obtain ⟨firstTyped, firstObject⟩ := typed_of_domain admitted
     obtain ⟨secondTyped, secondObject⟩ := typed_of_domain secondAdmitted
     unfold canon
-    rw [if_pos admitted, if_pos secondAdmitted]
+    rw [ite_eq_left admitted, ite_eq_left secondAdmitted]
     exact congrArg (canonR ambientRepBlock) (canonComm_same names_names names_context firstTyped firstObject
       secondTyped secondObject (objectChain_of_objectEquivalent equivalent admitted))
   closed {term} admitted := by
@@ -245,8 +245,8 @@ theorem presented_simulation {redex contractum : Pattern} (admitted : domain red
   · rw [presentations_canon admitted]
     exact shownIn
   · unfold canon
-    rw [if_pos (domain_of_typed (comm_typed contractum'Typed) contractum'Object),
-      if_pos (domain_of_typed (comm_typed contractumTyped) contractumObject)]
+    rw [ite_eq_left (domain_of_typed (comm_typed contractum'Typed) contractum'Object),
+      ite_eq_left (domain_of_typed (comm_typed contractumTyped) contractumObject)]
     exact congrArg (canonR ambientRepBlock) (canonComm_same names_names names_context
       (comm_typed contractum'Typed) contractum'Object (comm_typed contractumTyped) contractumObject
       (comm_objectChain names_context (.trans _ _ _ (comm_of_core equivalent) normalEquivalent)

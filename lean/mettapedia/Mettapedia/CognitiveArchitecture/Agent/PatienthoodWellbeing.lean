@@ -200,7 +200,7 @@ theorem observational_equivalence_not_welfare_interchangeability :
       IsEmpty (wellbeing.Evidence () rightCopy.id .supported) := by
   refine ⟨rfl, ⟨leftSupported⟩, ?_⟩
   change IsEmpty (if rightCopy.id = leftCopy.id then Unit else Empty)
-  rw [if_neg (by decide : rightCopy.id ≠ leftCopy.id)]
+  rw [ite_eq_right (by decide : rightCopy.id ≠ leftCopy.id)]
   infer_instance
 
 /-- Patienthood does not assert a positive wellbeing value: the right copy is
@@ -210,7 +210,7 @@ theorem patienthood_is_not_positive_wellbeing :
       IsEmpty (wellbeing.Evidence () rightCopy.id .supported) := by
   refine ⟨fork_non_erasure.2.2, ?_⟩
   change IsEmpty (if rightCopy.id = leftCopy.id then Unit else Empty)
-  rw [if_neg (by decide : rightCopy.id ≠ leftCopy.id)]
+  rw [ite_eq_right (by decide : rightCopy.id ≠ leftCopy.id)]
   infer_instance
 
 def noPatienthood : PatienthoodSnapshot Owner Revision where

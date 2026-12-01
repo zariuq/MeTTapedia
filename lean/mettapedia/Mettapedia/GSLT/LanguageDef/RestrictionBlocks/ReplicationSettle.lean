@@ -393,15 +393,15 @@ theorem settles : ∀ (bound : Nat),
         cases component with
         | apply constructor arguments =>
             by_cases isRestrict : constructor = block.restrict
-            · simp only [recanonWith, if_pos isRestrict]
+            · simp only [recanonWith, ite_eq_left isRestrict]
             by_cases isMultiset : constructor ∈ block.multisets
-            · simp only [recanonWith, if_neg isRestrict, if_pos isMultiset]
+            · simp only [recanonWith, ite_eq_right isRestrict, ite_eq_left isMultiset]
               congr 1
               refine List.map_congr_left fun argument member => ?_
               have within := size_lt_of_mem member
               simp only [size] at small enough enough'
               exact multisetSmaller argument (by omega) first second (by omega) (by omega)
-            · simp only [recanonWith, if_neg isRestrict, if_neg isMultiset]
+            · simp only [recanonWith, ite_eq_right isRestrict, ite_eq_right isMultiset]
               congr 1
               refine List.map_congr_left fun argument member => ?_
               have within := size_lt_of_mem member

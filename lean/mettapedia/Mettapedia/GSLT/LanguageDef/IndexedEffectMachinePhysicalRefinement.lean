@@ -438,7 +438,8 @@ def fullCounterState (logical : State) : PhysicalState State :=
 
 theorem fullCounterState_counterFull {State : Type} (logical : State) :
     counterFull (fullCounterState logical) = true := by
-  rfl
+  have fits : uint64MaxNat < UInt64.size := Nat.lt_succ_self uint64MaxNat
+  exact decide_eq_true (UInt64.toNat_ofNat_of_lt' (n := uint64MaxNat) fits)
 
 /-- A full counter rejects a value use before even consulting the dynamic
 table.  The theorem is polymorphic in the algebra, so no effect can distinguish

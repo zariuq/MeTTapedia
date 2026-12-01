@@ -166,7 +166,13 @@ theorem the_first_nonempty_occurrence_aborts_before_its_older_sibling :
   have fails : AbortsAt (env true) written active (.captureAppend input) := by
     apply AbortsAt.collection (older := []) (child := .ordinary (nativeWork later))
     have interrupted : region.completion.atChild [.raw (output true,[])] (.ordinary (nativeWork later)) =
-        (.ordinary (.hostAbort (.captureAppend input)) : Job) := by cbv
+        (.ordinary (.hostAbort (.captureAppend input)) : Job) := by
+      have kept : expression.keep (.raw (output true, [])) = true := by
+        simp [expression, output, Answer.value, Value.erase, isEmptyAtom, Atom.empty, BEq.beq, Atom.beq]
+      unfold region captureRegion
+      simp only [extra,List.isEmpty_cons,Bool.false_eq_true,ite_false]
+      apply ExpressionCollection.Completion.interrupts_child
+      simp [kept, List.any_cons, input, extra]
     rw [interrupted]
     exact AbortsAt.retained
   apply (public_execution_iff Unit (env true) .ready views 0 initial written _ [] _).mp
@@ -178,7 +184,7 @@ theorem all_empty_replies_reach_the_malformed_finalizer :
   have closeWord : machine false (.collect invocation.atom.erase [] [.raw (output false,[])] region.completion) written
       [.pending (.ordinary task)] written := by
     unfold region captureRegion
-    simp only [extra,List.isEmpty_cons,Bool.false_eq_true,if_false]
+    simp only [extra,List.isEmpty_cons,Bool.false_eq_true,ite_false]
     exact ExpressionCollection.close_batch_exact.mpr ⟨rfl,by cbv⟩
   have closes : Step false (enclosed (received false)) (pending written task) :=
     SourceStep.pop (waiting := []) (past := []) closeWord

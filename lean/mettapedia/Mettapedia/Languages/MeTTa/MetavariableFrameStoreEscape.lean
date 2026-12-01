@@ -136,7 +136,7 @@ theorem Image.escape_observes_capture {Payload : Type u} {allocator next after :
     captured.lookupOwned after (token.ref slot) = image.lookup (token.ref slot) := by
   have live : Live after token := held.live (Image.capture_live success)
   change (if Live after token then captured.lookup (token.ref slot) else none) = _
-  rw [if_pos live]
+  rw [ite_eq_left live]
   exact Image.capture_preserves_lookup success slot
 
 /-- Every captured frame remains authoritatively observable while the holder
@@ -161,7 +161,7 @@ theorem ImageOf.escape_readSlot_capture {Payload : Type u} {allocator next after
     captured.readSlotOwned? after (token.ref slot) = image.readSlot? (token.ref slot) := by
   have live : Live after token := held.live (Image.capture_live success)
   change (if Live after token then captured.readSlot? (token.ref slot) else none) = _
-  rw [if_pos live]
+  rw [ite_eq_left live]
   exact ImageOf.capture_preserves_readSlot success slot
 
 /-- Whole-image ownership retention licenses complete metadata readback after

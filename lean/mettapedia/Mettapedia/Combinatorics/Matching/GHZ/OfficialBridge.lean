@@ -38,15 +38,15 @@ noncomputable def symWeight (W : WeightsN N D α) : Sym2 (Fin N × Fin D) → α
     intro p q
     dsimp only
     rcases lt_trichotomy p.1 q.1 with h | h | h
-    · rw [if_pos h, if_neg (asymm h), if_pos h]
+    · rw [ite_eq_left h, ite_eq_right (asymm h), ite_eq_left h]
     · have h1 : ¬ p.1 < q.1 := by rw [h]; exact lt_irrefl _
       have h2 : ¬ q.1 < p.1 := by rw [h]; exact lt_irrefl _
-      rw [if_neg h1, if_neg h2, if_neg h2, if_neg h1]
+      rw [ite_eq_right h1, ite_eq_right h2, ite_eq_right h2, ite_eq_right h1]
       rcases lt_trichotomy p.2 q.2 with hc | hc | hc
-      · rw [if_pos (le_of_lt hc), if_neg (not_le.mpr hc)]
+      · rw [ite_eq_left (le_of_lt hc), ite_eq_right (not_le.mpr hc)]
       · rw [h, hc]
-      · rw [if_neg (not_le.mpr hc), if_pos (le_of_lt hc)]
-    · rw [if_neg (asymm h), if_pos h, if_pos h]⟩
+      · rw [ite_eq_right (not_le.mpr hc), ite_eq_left (le_of_lt hc)]
+    · rw [ite_eq_right (asymm h), ite_eq_left h, ite_eq_left h]⟩
 
 omit [CommSemiring α] in
 /-- On an edge whose endpoints increase, the lifted weight is the official one
@@ -57,7 +57,7 @@ theorem symWeight_of_lt (W : WeightsN N D α) (ι : Fin N → Fin D) {v u : Fin 
   have hmap : Sym2.map (paint ι) s(v, u) = s((v, ι v), (u, ι u)) := rfl
   rw [hmap, symWeight, Sym2.lift_mk]
   dsimp only
-  rw [if_pos h]
+  rw [ite_eq_left h]
 
 /-! ### The official vertex list -/
 
@@ -243,7 +243,7 @@ theorem isGHZ_of_eqSystemN {M : ℕ} (W : WeightsN M 3 ℂ) (h : EqSystemN M 3 W
   constructor
   · intro k
     have hcond : ∀ x y : Fin M, Amplitude.const k x = Amplitude.const k y := fun _ _ => rfl
-    rw [h (Amplitude.const k), if_pos hcond]
+    rw [h (Amplitude.const k), ite_eq_left hcond]
     exact one_ne_zero
   · intro c hc
     have hcond : ¬ (∀ x y : Fin M, c x = c y) := by
@@ -253,7 +253,7 @@ theorem isGHZ_of_eqSystemN {M : ℕ} (W : WeightsN M 3 ℂ) (h : EqSystemN M 3 W
       · exact ⟨0, fun v => (hemp.false v).elim⟩
       · obtain ⟨x⟩ := hne
         exact ⟨c x, fun v => hconst v x⟩
-    rw [h c, if_neg hcond]
+    rw [h c, ite_eq_right hcond]
 
 /-- **An official solution makes the vertex count solvable.** -/
 theorem solvable_of_eqSystemN {n : ℕ} (h : ∃ W : WeightsN (2 * n) 3 ℂ, EqSystemN (2 * n) 3 W) :
@@ -324,12 +324,12 @@ theorem eqSystemN_officialOf [NeZero N] (W' : Sym2 (Fin N × Fin 3) → α)
   intro ι
   rw [symWeight_officialOf]
   by_cases hc : ∀ x y : Fin N, ι x = ι y
-  · rw [if_pos hc]
+  · rw [ite_eq_left hc]
     obtain ⟨x⟩ := ‹Nonempty (Fin N)›
     have : ι = Amplitude.const (ι x) := funext (fun v => hc v x)
     rw [this]
     exact h1 (ι x)
-  · rw [if_neg hc]
+  · rw [ite_eq_right hc]
     exact h2 ι (fun hm => hc ((monochromatic_iff_const ι).mp hm))
 
 /-- **Solvability and the official equations have the same solutions**, at every

@@ -378,13 +378,13 @@ def transport : ∀ {n m k : ℕ} (formula : Formula n), formula.fixBody = true 
     refine if labelled : memberLabel label then ?_ else ?_
     · rw [show nativeFormula (.possibly label (inner.subst σ)) x env₂ = existentialInline (σ := setTy)
         (conjunctionFormula (member (.var .vz) (weaken x)) (nativeFormula (inner.subst σ) (.var .vz) (underElement env₂)))
-        by simp only [nativeFormula, if_pos labelled]] at proof
+        by simp only [nativeFormula, ite_eq_left labelled]] at proof
       refine existentialElim proof ?_
       rw [weaken_nativeFormula_regional _ (by simp only [Formula.regional, regionalτ, body.1, Bool.and_self])]
       rw [show nativeFormula (.possibly label (inner.subst τ)) (weaken x) (fun i => weaken (env₃ i)) =
         existentialInline (σ := setTy) (conjunctionFormula (member (.var .vz) (weaken (weaken x)))
           (nativeFormula (inner.subst τ) (.var .vz) (underElement fun i => weaken (env₃ i))))
-        by simp only [nativeFormula, if_pos labelled]]
+        by simp only [nativeFormula, ite_eq_left labelled]]
       refine existentialIntro (.var .vz) (Proof.cast (instantiate_possiblyBody regionalτ _ _ _).symm ?_)
       exact conjunctionIntro (conjunctionLeft (Proof.newest _))
         (transport inner body.2 σ τ bodiesσ bodiesτ (underElement env₂) (underElement env₃)
@@ -392,7 +392,7 @@ def transport : ∀ {n m k : ℕ} (formula : Formula n), formula.fixBody = true 
           (underContained bodiesσ bodiesτ contained fun p => p.lift.prepend _) (.var .vz) rfl
           (conjunctionRight (Proof.newest _)))
     · rw [show nativeFormula (.possibly label (inner.subst σ)) x env₂ = falsity by
-        simp only [nativeFormula, if_neg labelled]] at proof
+        simp only [nativeFormula, ite_eq_right labelled]] at proof
       exact Proof.absurd proof
   case necessarily label inner =>
     simp only [Formula.fixBody, Bool.and_eq_true] at body
@@ -401,10 +401,10 @@ def transport : ∀ {n m k : ℕ} (formula : Formula n), formula.fixBody = true 
     refine if labelled : memberLabel label then ?_ else ?_
     · rw [show nativeFormula (.necessarily label (inner.subst σ)) x env₂ = .all (σ := setTy)
         (.imp (member (.var .vz) (weaken x)) (nativeFormula (inner.subst σ) (.var .vz) (underElement env₂)))
-        by simp only [nativeFormula, if_pos labelled]] at proof
+        by simp only [nativeFormula, ite_eq_left labelled]] at proof
       rw [show nativeFormula (.necessarily label (inner.subst τ)) x env₃ = .all (σ := setTy)
         (.imp (member (.var .vz) (weaken x)) (nativeFormula (inner.subst τ) (.var .vz) (underElement env₃)))
-        by simp only [nativeFormula, if_pos labelled]]
+        by simp only [nativeFormula, ite_eq_left labelled]]
       refine .allI (.impI ?_)
       have every := Proof.atNewest (proof.lift.prepend (member (.var .vz) (weaken x)))
       exact transport inner body.2 σ τ bodiesσ bodiesτ (underElement env₂) (underElement env₃)
@@ -412,7 +412,7 @@ def transport : ∀ {n m k : ℕ} (formula : Formula n), formula.fixBody = true 
         (underContained bodiesσ bodiesτ contained fun p => p.lift.prepend _) (.var .vz) rfl
         (.impE every (Proof.newest _))
     · rw [show nativeFormula (.necessarily label (inner.subst τ)) x env₃ = truth by
-        simp only [nativeFormula, if_neg labelled]]
+        simp only [nativeFormula, ite_eq_right labelled]]
       exact truthIntro
   case mu inner =>
     simp only [Formula.fixBody] at body

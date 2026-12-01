@@ -103,13 +103,13 @@ noncomputable def laterOutputs (arity : Nat) (patterns : List Pattern) :
       (some (output arity patterns)) (laterClock arity patterns) := by
   by_cases admitted : patterns.length = arity
   · simpa only [dispatched, middle, output, laterClock, CertificateArgumentFraming.Execution.frameAtArity,
-      if_pos admitted, CertificateArgumentFraming.statusWire, frame_eq] using
+      ite_eq_left admitted, CertificateArgumentFraming.statusWire, frame_eq] using
       StackMachineComposition.Dispatch.outputs_success successMachine accept [some 0]
         (some (1 : Alphabet)) (ArgumentVectorRendering.input patterns)
         (some (1 : Alphabet) :: ArgumentVectorRendering.output patterns)
         (successClock patterns) (by decide) (successOutputs patterns)
   · simpa only [dispatched, middle, output, laterClock, CertificateArgumentFraming.Execution.frameAtArity,
-      if_neg admitted, CertificateArgumentFraming.statusWire, List.length_nil, Nat.zero_add] using
+      ite_eq_right admitted, CertificateArgumentFraming.statusWire, List.length_nil, Nat.zero_add] using
       StackMachineComposition.Dispatch.outputs_refused successMachine accept [some 0]
         (some (0 : Alphabet)) [] (by decide)
 
@@ -195,10 +195,10 @@ theorem decode_output (arity : Nat) (patterns : List Pattern) :
       some (patterns.map fun pattern => if argumentValidAt 0 pattern then
         some (renderedArgument pattern) else none) else none) := by
   by_cases admitted : patterns.length = arity
-  · simp only [output, if_pos admitted, decodeOutput,
+  · simp only [output, ite_eq_left admitted, decodeOutput,
       CertificateArgumentFraming.readStatus_statusWire,
       ArgumentVectorRendering.decode_output, Option.map_some]
-  · simp only [output, if_neg admitted, decodeOutput,
+  · simp only [output, ite_eq_right admitted, decodeOutput,
       CertificateArgumentFraming.readStatus_statusWire]
 
 theorem run_decodes {arity : Nat} {patterns : List Pattern} {word : List (Option Alphabet)}

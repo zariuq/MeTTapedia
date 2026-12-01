@@ -92,7 +92,7 @@ theorem consume_iff (expected : Request) (input : Wire) (transport : Transport) 
       | none => simp [consume?, decoded]
       | some actual =>
           by_cases checked : validate expected actual = true
-          · simp only [consume?, decoded, checked, if_true]
+          · simp only [consume?, decoded, checked, ite_true]
             cases lookup : getElem? actual.values expected.index with
             | none =>
                 simp only [Option.map_none, reduceCtorEq, Option.some.injEq, false_iff]
@@ -106,7 +106,7 @@ theorem consume_iff (expected : Request) (input : Wire) (transport : Transport) 
                   exact ⟨rfl, checked, lookup⟩
                 · rintro ⟨rfl, _, same⟩
                   exact ⟨rfl, Option.some.inj (lookup.symm.trans same)⟩
-          · simp only [consume?, decoded, checked, if_false, reduceCtorEq, Option.some.injEq,
+          · simp only [consume?, decoded, checked, ite_false, reduceCtorEq, Option.some.injEq,
               false_iff]
             rintro ⟨rfl, valid, _⟩
             exact checked valid
@@ -307,7 +307,7 @@ theorem encoded_receipt_not_native_proof (receipt : Receipt) (transport : Transp
 theorem consume_rejects_invalid {expected : Request} {receipt : Receipt}
     (rejected : validate expected receipt = false) :
     consume? expected (admittedWire receipt) = none := by
-  simp only [consume?, decodeAdmitted_admittedWire, rejected, Bool.false_eq_true, if_false]
+  simp only [consume?, decodeAdmitted_admittedWire, rejected, Bool.false_eq_true, ite_false]
 
 theorem consume_rejects_index {expected : Request} {receipt : Receipt}
     (different : receipt.request.index ≠ expected.index) :

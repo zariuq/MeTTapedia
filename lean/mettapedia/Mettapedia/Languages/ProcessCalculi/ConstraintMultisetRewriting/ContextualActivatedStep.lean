@@ -297,14 +297,14 @@ theorem Valid.retained_row_transports_captures [DecidableEq O]
     intro made
     exact Finset.disjoint_left.mp valid.occurrences.fresh
       (by simpa [Selection.commit] using made) old
-  exact if_neg notMade
+  exact ite_eq_right notMade
 
 theorem produced_row_is_shared [DecidableEq O] (selection : Selection O) {Γ : Ctx S} {sort : S.Srt}
     (outputs : O → Term (signature S (target locals captures)) Γ sort)
     (rows : O → ContextualStoredRows.Row locals captures Γ sort)
     {occurrence : O} (made : occurrence ∈ selection.made) :
     resultRows locals captures selection outputs rows occurrence = .shared (outputs occurrence) :=
-  if_pos made
+  ite_eq_left made
 
 theorem produced_occurrence_is_present [DecidableEq O] (occupied : Finset Nat) (selection : Selection O)
     {Γ : Ctx S} {sort : S.Srt}

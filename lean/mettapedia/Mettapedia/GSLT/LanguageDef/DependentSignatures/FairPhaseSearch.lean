@@ -81,7 +81,7 @@ private theorem bridge (hints : Hints D E P Γ) {Q : Pool D Γ (equations E) →
 
 theorem eventually_moves (formed : FormationSensitive.ContextFormation R Γ) (good : ∀ e ∈ E, e.Qualified R)
     (hints : Hints D E P Γ) (s t : Tm H n) :
-    (modulo R (fun e => e ∈ E) (fun r => r ∈ P) Γ A).Step s t ↔
+    (modulo R {e | e ∈ E} {r | r ∈ P} Γ A).Step s t ↔
       ∃ k, ∀ j, k ≤ j → t ∈ moves D atoms E P Γ A hints j s :=
   (StructuralPhaseSearch.source_step_iff D E P Γ A formed good s t).trans
     (bridge D atoms E P Γ hints (Q := fun ep rp => t ∈ stepSet D E P Γ A ep rp s)
@@ -89,8 +89,8 @@ theorem eventually_moves (formed : FormationSensitive.ContextFormation R Γ) (go
 
 theorem eventually_reachable (formed : Formed R Γ A)
     (eg : ∀ e ∈ E, e.Qualified R) (pg : ∀ r ∈ P, r.Qualified R) (hints : Hints D E P Γ)
-    (s t : (fiber R (fun e => e ∈ E) (fun r => r ∈ P) Γ A).Term) :
-    (fiber R (fun e => e ∈ E) (fun r => r ∈ P) Γ A).MultiStep s t ↔
+    (s t : (fiber R {e | e ∈ E} {r | r ∈ P} Γ A).Term) :
+    (fiber R {e | e ∈ E} {r | r ∈ P} Γ A).MultiStep s t ↔
       ∃ k, ∀ j, k ≤ j → t.val ∈ reachable D atoms E P Γ A hints j s.val :=
   (StructuralPhaseSearch.fiber_iff D E P Γ A formed eg pg s t).trans
     (bridge D atoms E P Γ hints (Q := fun ep rp => t.val ∈ reached D E P Γ A ep rp s.val)

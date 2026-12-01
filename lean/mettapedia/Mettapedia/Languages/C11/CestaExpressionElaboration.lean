@@ -47,7 +47,7 @@ theorem decimalDigit_iff (character : Char) (value : Nat) :
     cases digit with
     | digit bound spelling =>
         have bounds : 48 ≤ character.toNat ∧ character.toNat ≤ 57 := by omega
-        simp only [decimalDigit?, if_pos bounds, Option.some.injEq]
+        simp only [decimalDigit?, ite_eq_left bounds, Option.some.injEq]
         omega
 
 def decimalDigits? : List Char → Option Nat
@@ -98,9 +98,9 @@ def DecimalToken (spelling : String) (value : Nat) : Prop :=
 theorem decimal_iff (spelling : String) (value : Nat) :
     decimal? spelling = some value ↔ DecimalToken spelling value := by
   by_cases formed : DecimalShape spelling.toList
-  · rw [decimal?, if_pos formed]
+  · rw [decimal?, ite_eq_left formed]
     simp only [DecimalToken, formed, true_and, decimalDigits_iff]
-  · rw [decimal?, if_neg formed]
+  · rw [decimal?, ite_eq_right formed]
     simp only [reduceCtorEq, DecimalToken, formed, false_and]
 
 def literal? (model : Model) (spelling : String) : Option (IntegerScalar.Value model.parameters) := do
@@ -267,10 +267,10 @@ private theorem selectInteger_sound (specifiers : List PrimitiveSpecifier)
   | nil => cases parsed
   | cons row rows ih =>
       by_cases matching : specifiers.Perm row.1
-      · simp only [selectInteger?, if_pos matching, Option.some.injEq] at parsed
+      · simp only [selectInteger?, ite_eq_left matching, Option.some.injEq] at parsed
         subst type
         exact ⟨row.1, List.mem_cons_self, matching⟩
-      · obtain ⟨canonical, member, perm⟩ := ih (by simpa only [selectInteger?, if_neg matching] using parsed)
+      · obtain ⟨canonical, member, perm⟩ := ih (by simpa only [selectInteger?, ite_eq_right matching] using parsed)
         exact ⟨canonical, List.mem_cons_of_mem _ member, perm⟩
 
 private theorem selectInteger_complete (specifiers : List PrimitiveSpecifier)
@@ -284,13 +284,13 @@ private theorem selectInteger_complete (specifiers : List PrimitiveSpecifier)
       by_cases selected : specifiers.Perm row.1
       · have same : row.2 = type := integerForms_consistent row (included row List.mem_cons_self)
           (canonical, type) (included _ member) (selected.symm.trans matching)
-        simp only [selectInteger?, if_pos selected, same]
+        simp only [selectInteger?, ite_eq_left selected, same]
       · have following : (canonical, type) ∈ rows := by
           rcases List.mem_cons.mp member with same | following
           · cases same
             exact False.elim (selected matching)
           · exact following
-        simpa only [selectInteger?, if_neg selected] using
+        simpa only [selectInteger?, ite_eq_right selected] using
           (ih (fun candidate found => included candidate (List.mem_cons_of_mem _ found)) following)
 
 theorem selectInteger_iff (specifiers : List PrimitiveSpecifier) (type : IntegerType IntegerExtension) :

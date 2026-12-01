@@ -79,7 +79,7 @@ theorem capture_stable {profile : Profile} {caller : Frame} {left right : Value}
   have covered := ((capture_exact ..).mp observed).1
   have later := RawBindingReconciliation.query_covered_later profile depth extra _ covered
   have replay := RawBindingReconciliation.query_replay profile depth extra _ covered
-  simpa only [capture,covered,later,if_true,replay] using observed
+  simpa only [capture,covered,later,ite_true,replay] using observed
 
 /-- An unchanged reply carries the caller's frame. A consequent carries
 its own reached classes and an as-yet unread template. -/

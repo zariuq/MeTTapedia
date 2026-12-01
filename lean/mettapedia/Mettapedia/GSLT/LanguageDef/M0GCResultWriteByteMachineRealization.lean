@@ -142,7 +142,7 @@ theorem rangeOffset?_cellAddress
       unfold ByteMemory.rangeOffset?
       rw [addition]
       simp only [ByteMemory.ofCheckerMemory]
-      erw [dif_pos ⟨baseBefore, endInside⟩]
+      erw [dite_eq_left ⟨baseBefore, endInside⟩]
       congr 1
       rw [addressValue, wellFormed.resultBase_eq]
       omega

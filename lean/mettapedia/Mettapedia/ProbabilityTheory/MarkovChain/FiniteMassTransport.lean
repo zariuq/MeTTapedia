@@ -56,7 +56,7 @@ theorem normalize_row_sum (w : ι → ι → ℝ) (i : ι) :
     ∑ j, normalize w i j = 1 := by
   by_cases h : (∑ k, w i k) = 0
   · simp [normalize, h]
-  · simp only [normalize, h, if_false]
+  · simp only [normalize, h, ite_false]
     simp only [div_eq_mul_inv, ← Finset.sum_mul]
     exact mul_inv_cancel₀ h
 

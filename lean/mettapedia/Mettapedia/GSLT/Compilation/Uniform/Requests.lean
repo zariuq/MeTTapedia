@@ -693,10 +693,10 @@ mutual
         split at held
         · rename_i inRests
           obtain ⟨tail, value, listed⟩ := held
-          rw [if_pos inRests, OrderedRows.inst_vectorTerm (list := .var (labelCode name)) (items := tail) listed]
+          rw [ite_eq_left inRests, OrderedRows.inst_vectorTerm (list := .var (labelCode name)) (items := tail) listed]
           exact congrArg encode value.symm
         · rename_i outside
-          rw [if_neg outside]
+          rw [ite_eq_right outside]
           exact held
     | .bvar _, _, _, _, _, lowered, _, _, _, _, _, _ => by
         simp only [requestRow?, Option.some.injEq, Prod.mk.injEq] at lowered
@@ -724,7 +724,7 @@ mutual
           simp only [Option.map_eq_some_iff, Prod.mk.injEq] at lowered
           obtain ⟨⟨list, listGoals, last⟩, found, rfl, rfl, rfl⟩ := lowered
           have held := holds rest (by simp [names])
-          simp only [OrderedRows.Holds, if_pos inRests] at held
+          simp only [OrderedRows.Holds, ite_eq_left inRests] at held
           obtain ⟨tail, value, closed⟩ := held
           rw [OrderedRows.inst_vectorTerm (requestRows_sound build elements found
             (fun name member => holds name (by simp [names, member])) (by simpa only [bagRests] using opened)
@@ -747,7 +747,7 @@ mutual
               RootRewritesOnTheStep.inst_symTerm] at unwrapped
             have restRow := CollectionMatching.unwrap_sound build.onlyUnwraps unwrapped
             have restHolds := holds rest (by simp [names])
-            simp only [OrderedRows.Holds, if_neg notRest] at restHolds
+            simp only [OrderedRows.Holds, ite_eq_right notRest] at restHolds
             obtain ⟨items, restValue, listIs⟩ := PatternRows.encode_closed_inv (restHolds.symm.trans restRow).symm
             have listed := requestRows_sound build elements found
               (fun name member => holds name (by simp [names, member]))
@@ -793,7 +793,7 @@ mutual
               RootRewritesOnTheStep.inst_symTerm] at unwrapped
             have restRow := CollectionMatching.unwrap_sound build.onlyUnwraps unwrapped
             have restHolds := holds rest (by simp [names])
-            simp only [OrderedRows.Holds, if_neg notRest] at restHolds
+            simp only [OrderedRows.Holds, ite_eq_right notRest] at restHolds
             obtain ⟨items, restValue, listIs⟩ := PatternRows.encode_closed_inv (restHolds.symm.trans restRow).symm
             have listed := requestRows_sound build elements found
               (fun name member => holds name (by simp [names, member]))
@@ -839,7 +839,7 @@ mutual
               RootRewritesOnTheStep.inst_symTerm] at unwrapped
             have restRow := CollectionMatching.unwrap_sound build.onlyUnwraps unwrapped
             have restHolds := holds rest (by simp [names])
-            simp only [OrderedRows.Holds, if_neg notRest] at restHolds
+            simp only [OrderedRows.Holds, ite_eq_right notRest] at restHolds
             obtain ⟨items, restValue, listIs⟩ := PatternRows.encode_closed_inv (restHolds.symm.trans restRow).symm
             have listed := requestRows_sound build elements found
               (fun name member => holds name (by simp [names, member]))
@@ -982,7 +982,7 @@ mutual
           simp only [Option.map_eq_some_iff, Prod.mk.injEq] at lowered
           obtain ⟨⟨list, listGoals, last⟩, found, rfl, rfl, rfl⟩ := lowered
           have held := holds rest (by simp [names])
-          simp only [OrderedRows.Holds, if_pos inRests] at held
+          simp only [OrderedRows.Holds, ite_eq_left inRests] at held
           obtain ⟨tail, value, closed⟩ := held
           obtain ⟨θ', agree, listed, goalsHold⟩ := requestRows_complete build elements found
             (fun name inside => named name (by simp [names, inside]))
@@ -1038,7 +1038,7 @@ mutual
               rw [agree₂ _ (untouched_name restNamed _ _), θ₁Is,
                 Function.update_of_ne (listUnknown_ne restNamed next).symm]
               have held := holds rest (by simp [names])
-              simp only [OrderedRows.Holds, if_neg notRest] at held
+              simp only [OrderedRows.Holds, ite_eq_right notRest] at held
               rw [held]
               simp [lookupOrFvar, applyBindings, restFound]
             refine ⟨θ₂, fun u untouched => ?_, ?_, fun g inside => ?_⟩
@@ -1121,7 +1121,7 @@ mutual
               rw [agree₂ _ (untouched_name restNamed _ _), θ₁Is,
                 Function.update_of_ne (listUnknown_ne restNamed next).symm]
               have held := holds rest (by simp [names])
-              simp only [OrderedRows.Holds, if_neg notRest] at held
+              simp only [OrderedRows.Holds, ite_eq_right notRest] at held
               rw [held]
               simp [lookupOrFvar, applyBindings, restFound]
             refine ⟨θ₂, fun u untouched => ?_, ?_, fun g inside => ?_⟩
@@ -1204,7 +1204,7 @@ mutual
               rw [agree₂ _ (untouched_name restNamed _ _), θ₁Is,
                 Function.update_of_ne (listUnknown_ne restNamed next).symm]
               have held := holds rest (by simp [names])
-              simp only [OrderedRows.Holds, if_neg notRest] at held
+              simp only [OrderedRows.Holds, ite_eq_right notRest] at held
               rw [held]
               simp [lookupOrFvar, applyBindings, restFound]
             refine ⟨θ₂, fun u untouched => ?_, ?_, fun g inside => ?_⟩

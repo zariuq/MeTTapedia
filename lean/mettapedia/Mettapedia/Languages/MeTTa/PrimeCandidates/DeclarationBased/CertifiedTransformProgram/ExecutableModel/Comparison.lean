@@ -369,7 +369,7 @@ theorem linear_constantType {name : DeclName} {type : Tower.Tm 0}
     (declared : rules.constantType name = some type) :
     linearRules.constantType name = some type := by
   change (if true then allTypes name else none) = some type at declared
-  rw [if_pos rfl] at declared
+  rw [ite_eq_left rfl] at declared
   have mem := mem_of_lookup (show declarations.lookup name = some type from declared)
   simp only [declarations, List.mem_cons, Prod.mk.injEq, List.not_mem_nil, or_false] at mem
   rcases mem with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ |

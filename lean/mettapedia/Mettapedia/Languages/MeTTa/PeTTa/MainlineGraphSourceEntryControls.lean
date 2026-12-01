@@ -139,7 +139,7 @@ def overapplicationIsOutsideTheSourceInvocation : Bool :=
   let entered := reachedP false
   let world := sourceWorld [] entered.memory
   match openCommitted world 0 entered rfl (callable true [0]) with
-  | .error (.overapplication _ allowed given) => allowed == [0] && given == 1
+  | .error (.overapplication _ allowed «given») => allowed == [0] && «given» == 1
   | _ => false
 #guard overapplicationIsOutsideTheSourceInvocation
 

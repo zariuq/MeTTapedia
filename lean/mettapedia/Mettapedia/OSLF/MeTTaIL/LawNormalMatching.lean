@@ -157,13 +157,13 @@ theorem recoverValue?_normalize (laws : List Laws) {dependencies : List TypeExpr
   rename_i targetScoped
   have normalScoped : (normalize laws target).isWellScopedAt (depth + ambient) = true :=
     normalize_scoped laws target (by simpa using targetScoped)
-  simp only [normalScoped, Bool.not_true, Bool.false_eq_true, if_false]
+  simp only [normalScoped, Bool.not_true, Bool.false_eq_true, ite_false]
   simp only [Option.bind_eq_bind, Option.bind_eq_some_iff] at found ⊢
   obtain ⟨indices, spine, found⟩ := found
   refine ⟨indices, spine, ?_⟩
   split at found <;> [cases found; skip]
   rename_i lengths
-  simp only [lengths, Bool.false_eq_true, if_false]
+  simp only [lengths, Bool.false_eq_true, ite_false]
   split at found <;> [skip; cases found]
   rename_i forward
   cases found
@@ -214,7 +214,7 @@ theorem assign_map (f : Pattern → Pattern) {assignment final : ScopedRuleMatch
     simp only [Option.map_some]
     by_cases same : prior = value
     · subst same
-      simp only [beq_self_eq_true, if_true, Option.some.injEq] at assigned ⊢
+      simp only [beq_self_eq_true, ite_true, Option.some.injEq] at assigned ⊢
       rw [assigned]
     · simp [same] at assigned
 

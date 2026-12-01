@@ -227,7 +227,7 @@ theorem expansions_eq_fuel (fuel : Nat)
   | succ fuel inductionHypothesis =>
       have livePrefix : InferenceControl.Snapshot.LiveThrough system controller fuel source :=
         fun elapsed less => live elapsed (Nat.lt_trans less (Nat.lt_succ_self fuel))
-      simp only [expansions, if_neg (live fuel (Nat.lt_succ_self fuel)),
+      simp only [expansions, ite_eq_right (live fuel (Nat.lt_succ_self fuel)),
         inductionHypothesis livePrefix]
 
 theorem expansions_le_fuel (fuel : Nat)

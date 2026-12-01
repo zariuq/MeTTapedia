@@ -38,7 +38,7 @@ theorem counts_round_trip (belief : PLNBelief) (finite : belief.evidence.total �
       ENNReal.toReal_ne_zero.mpr ⟨empty, finite⟩
     have proportion : (U belief).f =
         belief.evidence.pos.toReal / belief.evidence.total.toReal := by
-      simp only [U, empty, if_false, ENNReal.toReal_div]
+      simp only [U, empty, ite_false, ENNReal.toReal_div]
     have weight : c2w (U belief).c = belief.evidence.total.toReal := U_weight_eq_total belief finite
     apply BinaryEvidence.ext'
     · change ENNReal.ofReal ((U belief).f * c2w (U belief).c) = belief.evidence.pos

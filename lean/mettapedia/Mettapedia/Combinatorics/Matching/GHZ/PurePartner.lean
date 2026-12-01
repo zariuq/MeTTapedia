@@ -129,7 +129,7 @@ theorem testSum_expand (W : Sym2 (V × Fin 3) → ℂ) (u : V) (α : Fin 3) (ψ 
         rw [hval b w this, hval α w this]
       rw [h1, h2, h3, hvv b]
       first
-      | (simp only [if_true]; ring)
+      | (simp only [ite_true]; ring)
     rw [Finset.sum_congr rfl (fun b _ => hrest b), ← Finset.mul_sum, hann v hv, mul_zero]
   · -- the indicator refuses every term
     refine Finset.sum_eq_zero (fun b _ => ?_)
@@ -611,7 +611,7 @@ theorem pure_of_annihilators (W : Sym2 (V × Fin 3) → ℂ)
   refine ⟨hKne, fun b hb => ?_, ?_⟩
   · have hb' := row_mul_pairK W hzero h12 α (fun x => if x = b then (1:ℂ) else 0) ψ hann
     rw [hsel b] at hb'
-    have hz' : (if (α : Fin 3) = b then (1:ℂ) else 0) = 0 := if_neg (Ne.symm hb)
+    have hz' : (if (α : Fin 3) = b then (1:ℂ) else 0) = 0 := ite_eq_right (Ne.symm hb)
     simp only [hz', mul_zero, zero_mul] at hb'
     exact (mul_eq_zero.mp hb').resolve_right hKne
   · intro h
@@ -905,7 +905,7 @@ theorem column_lemma (W : Sym2 (V × Fin 3) → ℂ)
       rw [Finset.prod_const]
       by_cases hj : j = α
       · simp [hj]
-      · rw [if_neg hj, zero_pow hcard]
+      · rw [ite_eq_right hj, zero_pow hcard]
     rw [Finset.sum_congr rfl (fun j _ => by rw [hprod j])] at key
     rw [Finset.sum_eq_single_of_mem α (Finset.mem_univ α)
       (fun j _ hj => by simp [hj])] at key
@@ -914,7 +914,7 @@ theorem column_lemma (W : Sym2 (V × Fin 3) → ℂ)
     exact (mul_eq_zero.mp key).resolve_right (hone α)
   · intro v hv
     rw [Finset.sum_eq_single_of_mem α (Finset.mem_univ α) (fun b _ hb => by simp [hb])]
-    rw [if_pos rfl, one_mul]
+    rw [ite_eq_left rfl, one_mul]
     exact h v hv
 
 
@@ -1033,14 +1033,14 @@ theorem rho_fan (W : Sym2 (V × Fin 3) → ℂ)
       by_cases h1 : w = w₁
       · subst h1; simpa using hx₁a
       · by_cases h2 : w = w₂
-        · subst h2; simp only [if_neg h1]; exact hx₂a
-        · simp only [if_neg h1, if_neg h2]; exact (hg w hw).1
+        · subst h2; simp only [ite_eq_right h1]; exact hx₂a
+        · simp only [ite_eq_right h1, ite_eq_right h2]; exact (hg w hw).1
     · intro w hw
       by_cases h1 : w = w₁
       · subst h1; simpa using hx₁k
       · by_cases h2 : w = w₂
-        · subst h2; simp only [if_neg h1]; exact hx₂k
-        · simp only [if_neg h1, if_neg h2]; exact (hg w hw).2
+        · subst h2; simp only [ite_eq_right h1]; exact hx₂k
+        · simp only [ite_eq_right h1, ite_eq_right h2]; exact (hg w hw).2
   by_cases hZ : ∃ w₀ ∈ S, r w₀ k = 0
   · -- one site whose contracted row misses the colour kills both others at once
     obtain ⟨w₀, hw₀, hr0⟩ := hZ
@@ -1049,15 +1049,15 @@ theorem rho_fan (W : Sym2 (V × Fin 3) → ℂ)
     · intro w hw
       by_cases h1 : w = w₀
       · have hsel : (if w = w₀ then (fun b : Fin 3 => if b = k then (1:ℂ) else 0)
-            else g w) = (fun b : Fin 3 => if b = k then (1:ℂ) else 0) := if_pos h1
+            else g w) = (fun b : Fin 3 => if b = k then (1:ℂ) else 0) := ite_eq_left h1
         rw [hsel, Finset.sum_eq_single_of_mem k (Finset.mem_univ k)
           (fun b _ hb => by simp [hb]), h1]
         simp [hr0]
-      · simp only [if_neg h1]; exact (hg w hw).1
+      · simp only [ite_eq_right h1]; exact (hg w hw).1
     · intro w hw
       by_cases h1 : w = w₀
       · subst h1; simp
-      · simp only [if_neg h1]; exact (hg w hw).2
+      · simp only [ite_eq_right h1]; exact (hg w hw).2
   · push Not at hZ
     have hsplit : ∀ w ∈ S, r w k' ≠ 0 ∨ r w k'' ≠ 0 := by
       intro w hw
@@ -1174,9 +1174,9 @@ theorem exists_column_partner (W : Sym2 (V × Fin 3) → ℂ)
     match i with
     | Sum.inl q =>
         by_cases hq : colForm W u q.1 q.2 = 0
-        · simp only [hP, hq, if_pos]
+        · simp only [hP, hq, ite_eq_left]
           exact bot_ne_top
-        · simp only [hP, hq, if_neg, not_false_iff]
+        · simp only [hP, hq, ite_eq_right, not_false_iff]
           exact fun h => hq (LinearMap.ker_eq_top.mp h)
     | Sum.inr j =>
         simp only [hP]
@@ -1203,7 +1203,7 @@ theorem exists_column_partner (W : Sym2 (V × Fin 3) → ℂ)
   · refine entry_eq_zero_of_colForm W u w b ?_ a
     by_contra hq
     exact hmem (Sum.inl (w, b)) (by
-      simp only [hP, hq, if_neg, not_false_iff]
+      simp only [hP, hq, ite_eq_right, not_false_iff]
       exact LinearMap.mem_ker.mpr (hpure b hb))
   · by_contra hall
     push Not at hall
@@ -1504,23 +1504,23 @@ theorem witness_of_orthogonal (W : Sym2 (V × Fin 3) → ℂ)
       (∑ b : Fin 3, ψ v b * (∑ a : Fin 3, ρ a * W s((u, a), (v, b)))) = 0 := by
     intro v hv
     by_cases hvS : v ∈ S
-    · simp only [hψ, if_pos hvS]
+    · simp only [hψ, ite_eq_left hvS]
       exact (hg v hv hvS).1
-    · simp only [hψ, if_neg hvS]
+    · simp only [hψ, ite_eq_right hvS]
       rw [Finset.sum_eq_single_of_mem α (Finset.mem_univ α) (fun b _ hb => by simp [hb]),
-        if_pos rfl, one_mul]
+        ite_eq_left rfl, one_mul]
       exact h v hv hvS
   have key := master_relation W hzero u ρ ψ hann
   obtain ⟨w₀, hw₀, hw₀S⟩ := hS
   have hval : ∀ w : V, w ∉ S → ∀ k : Fin 3, ψ w k = if k = α then 1 else 0 := by
-    intro w hw k; simp only [hψ, if_neg hw]
+    intro w hw k; simp only [hψ, ite_eq_right hw]
   have hkill : ∀ k : Fin 3, k ≠ α →
       (∏ w ∈ Finset.univ.erase u, ψ w k) = 0 :=
     fun k hk => Finset.prod_eq_zero hw₀ (by rw [hval w₀ hw₀S k]; simp [hk])
   have hpos : (∏ w ∈ Finset.univ.erase u, ψ w α) ≠ 0 := by
     refine Finset.prod_ne_zero_iff.mpr (fun w hw => ?_)
     by_cases hwS : w ∈ S
-    · simp only [hψ, if_pos hwS]
+    · simp only [hψ, ite_eq_left hwS]
       exact (hg w hw hwS).2
     · rw [hval w hwS α]; simp
   rw [Finset.sum_eq_single_of_mem α (Finset.mem_univ α)
@@ -1556,7 +1556,7 @@ theorem pmSum_eq_zero_of_row (W : Sym2 (V × Fin 3) → ℂ)
     intro w hw
     rw [Finset.sum_eq_single_of_mem (c w) (Finset.mem_univ (c w))
       (fun x _ hx => by simp [hψ, hx])]
-    simp only [hψ, if_pos rfl, one_mul]
+    simp only [hψ, ite_eq_left rfl, one_mul]
     exact hd w hw
   -- the complementary sum collapses to one matching sum
   have hK : pairK W u v α α ψ = pmSum W c S := by
@@ -1605,7 +1605,7 @@ theorem pmSum_eq_zero_of_row (W : Sym2 (V × Fin 3) → ℂ)
   have key := row_mul_pairK W hzero hv α (fun x => if x = b then (1:ℂ) else 0) ψ hann
   rw [hK, hprod, mul_zero] at key
   rw [Finset.sum_eq_single_of_mem b (Finset.mem_univ b)
-    (fun x _ hx => by simp [hx]), if_pos rfl, one_mul] at key
+    (fun x _ hx => by simp [hx]), ite_eq_left rfl, one_mul] at key
   exact (mul_eq_zero.mp key).resolve_left hrow
 
 
@@ -1899,11 +1899,11 @@ theorem mem_span_of_pairK_ne_zero (W : Sym2 (V × Fin 3) → ℂ)
       rw [Finset.sum_eq_single_of_mem k (Finset.mem_univ k)
         (fun b _ hb => by rw [hsingle k a b (Or.inr hb), zero_mul])]
       by_cases hak : a = k
-      · rw [hak, if_pos rfl]
-      · rw [if_neg hak, hsingle k a k (Or.inl hak), zero_mul]
+      · rw [hak, ite_eq_left rfl]
+      · rw [ite_eq_right hak, hsingle k a k (Or.inl hak), zero_mul]
     rw [Finset.sum_congr rfl (fun a _ => by rw [hz a]),
       Finset.sum_eq_single_of_mem k (Finset.mem_univ k)
-        (fun a _ ha => by rw [if_neg ha, zero_mul]), if_pos rfl] at h0
+        (fun a _ ha => by rw [ite_eq_right ha, zero_mul]), ite_eq_left rfl] at h0
     have h1 : ψ (wn k) k * ρ k = 0 := by
       rw [mul_assoc] at h0
       exact (mul_eq_zero.mp h0).resolve_left (hlive k)

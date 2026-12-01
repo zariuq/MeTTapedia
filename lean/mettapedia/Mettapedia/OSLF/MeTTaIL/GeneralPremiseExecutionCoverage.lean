@@ -535,7 +535,7 @@ theorem delivered_root_body_retains_guarded_firing
   · rename_i actual actualRead
     have same : actual = target := Option.some.inj (actualRead.symm.trans converted)
     subst actual
-    simp only [dif_pos checked]
+    simp only [dite_eq_left checked]
 
 end Mettapedia.OSLF.MeTTaIL.GeneralPremise.Execution
 

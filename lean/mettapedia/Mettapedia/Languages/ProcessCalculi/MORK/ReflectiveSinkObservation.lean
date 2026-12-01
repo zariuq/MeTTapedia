@@ -91,7 +91,7 @@ private theorem reflectiveSinkMembership_add_of_row
   have staged : candidate ∈ (rows.foldl (stageReflectiveSupportSink (.add template)) []) :=
     (mem_foldl_stageReflectiveSupportSink_iff _ _ _ _).mpr
       (Or.inr ⟨row, matched, instantiated⟩)
-  simp only [reflectiveSinkMembership, staged, if_pos]
+  simp only [reflectiveSinkMembership, staged, ite_eq_left]
 
 /-- A matched add contributes its atom at its authored position. A suffix
 without remove sinks preserves that contribution. -/

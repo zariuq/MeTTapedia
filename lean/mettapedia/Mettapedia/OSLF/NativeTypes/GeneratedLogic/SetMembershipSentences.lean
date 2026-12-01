@@ -357,18 +357,18 @@ theorem denote_typedFormula : ∀ (type : TypeExpr) {Γ : Ctx Unit} (valuation :
     (x : Term Symbol Γ setTy), (model.denote (typedFormula type x) valuation).down ↔ SetTyped (setValue x valuation) type
   | .base sort, _, valuation, x => by
     by_cases named : sort = "Set"
-    · simp only [typedFormula, if_pos named]
+    · simp only [typedFormula, ite_eq_left named]
       exact iff_of_true (denote_truth valuation) named
-    · simp only [typedFormula, if_neg named]
+    · simp only [typedFormula, ite_eq_right named]
       exact (denote_falsity valuation).trans (iff_of_false id named)
   | .collection kind element, _, valuation, x => by
     by_cases set : kind = .hashSet
-    · simp only [typedFormula, if_pos set]
+    · simp only [typedFormula, ite_eq_left set]
       change (∀ z : ZFSet.{0}, True → (model.denote (member (.var .vz) (weaken x)) (model.extend (σ := setTy) valuation z)).down →
         (model.denote (typedFormula element (.var .vz)) (model.extend (σ := setTy) valuation z)).down) ↔ _
       simp only [true_implies, denote_member, setValue_weaken_set, setValue_newest, denote_typedFormula element]
       exact ⟨fun every => ⟨set, every⟩, fun found => found.2⟩
-    · simp only [typedFormula, if_neg set]
+    · simp only [typedFormula, ite_eq_right set]
       exact (denote_falsity valuation).trans (iff_of_false id fun found => set found.1)
   | .arrow _ _, _, valuation, _ => (denote_falsity valuation).trans (iff_of_false id id)
   | .multiBinder _, _, valuation, _ => (denote_falsity valuation).trans (iff_of_false id id)
@@ -841,22 +841,22 @@ theorem subst_nativeFormula_regional {Γ Γ' : Ctx Unit} (θ : Subst Symbol Γ �
   | _, .split kind left right, modal, x, env => by
     simp only [Formula.regional, Bool.and_eq_true] at modal
     by_cases isSet : kind = .hashSet
-    · simp only [nativeFormula, if_pos isSet, subst_existentialInline, subst_conjunctionFormula, subst_splitCore,
+    · simp only [nativeFormula, ite_eq_left isSet, subst_existentialInline, subst_conjunctionFormula, subst_splitCore,
         subst_nativeFormula_regional (Subst.lift (Subst.lift θ)) left modal.1,
         subst_nativeFormula_regional (Subst.lift (Subst.lift θ)) right modal.2, subst_underElement,
         Mettapedia.Logic.HOL.subst_weaken]
       rfl
-    · simp only [nativeFormula, if_neg isSet]
+    · simp only [nativeFormula, ite_eq_right isSet]
       rfl
   | _, .everySplit kind left right, modal, x, env => by
     simp only [Formula.regional, Bool.and_eq_true] at modal
     by_cases isSet : kind = .hashSet
-    · simp only [nativeFormula, if_pos isSet, subst, subst_disjunctionFormula, subst_splitCore,
+    · simp only [nativeFormula, ite_eq_left isSet, subst, subst_disjunctionFormula, subst_splitCore,
         subst_nativeFormula_regional (Subst.lift (Subst.lift θ)) left modal.1,
         subst_nativeFormula_regional (Subst.lift (Subst.lift θ)) right modal.2, subst_underElement,
         Mettapedia.Logic.HOL.subst_weaken]
       rfl
-    · simp only [nativeFormula, if_neg isSet]
+    · simp only [nativeFormula, ite_eq_right isSet]
       rfl
   | _, .sometimeBefore _ _, modal, _, _ | _, .alwaysBefore _ _, modal, _, _ | _, .atLeast _ .backward _ _, modal, _, _ | _, .allButFewer _ .backward _ _, modal, _, _ | _, .built _ _, modal, _, _ | _, .everyBuilt _ _, modal, _, _ | _, .body _, modal, _, _ | _, .everyBody _, modal, _, _ | _, .multiBody _ _, modal, _, _ | _, .everyMultiBody _ _, modal, _, _ | _, .bound _, modal, _, _ | _, .notBound _, modal, _, _ | _, .mapsAll _ _, modal, _, _ | _, .mapsSome _ _, modal, _, _ | _, .someOf _ _, modal, _, _ | _, .everyOf _ _, modal, _, _ => absurd modal Bool.false_ne_true
 
@@ -1058,7 +1058,7 @@ theorem denote_nativeFormula_regional : ∀ {n : ℕ} (formula : Formula n), for
     simp only [Formula.regional, Bool.and_eq_true] at modal
     replace modal := modal.2
     by_cases labelled : memberLabel label
-    · simp only [nativeFormula, if_pos labelled]
+    · simp only [nativeFormula, ite_eq_left labelled]
       rw [denote_existentialInline]
       change (∃ z : ZFSet.{0}, True ∧ (model.denote (conjunctionFormula (member (.var .vz) (weaken x))
         (nativeFormula inner (.var .vz) (underElement env))) (model.extend (σ := setTy) valuation z)).down) ↔ _
@@ -1066,38 +1066,38 @@ theorem denote_nativeFormula_regional : ∀ {n : ℕ} (formula : Formula n), for
       refine exists_congr fun z => ?_
       rw [denote_nativeFormula_regional inner modal _ (.var .vz) (underElement env) sets (envAgrees_underElement valuation agrees z)]
       exact ⟨fun ⟨member, holds⟩ => ⟨⟨labelled, member⟩, holds⟩, fun ⟨⟨_, member⟩, holds⟩ => ⟨member, holds⟩⟩
-    · simp only [nativeFormula, if_neg labelled]
+    · simp only [nativeFormula, ite_eq_right labelled]
       exact (denote_falsity valuation).trans (iff_of_false id fun ⟨_, ⟨found, _⟩, _⟩ => labelled found)
   | _, .necessarily label inner, modal, _, valuation, x, env, sets, agrees => by
     simp only [Formula.regional, Bool.and_eq_true] at modal
     replace modal := modal.2
     by_cases labelled : memberLabel label
-    · simp only [nativeFormula, if_pos labelled]
+    · simp only [nativeFormula, ite_eq_left labelled]
       change (∀ z : ZFSet.{0}, True → (model.denote (member (.var .vz) (weaken x)) (model.extend (σ := setTy) valuation z)).down →
         (model.denote (nativeFormula inner (.var .vz) (underElement env)) (model.extend (σ := setTy) valuation z)).down) ↔ _
       simp only [true_implies, denote_member, setValue_weaken_set, setValue_newest]
       refine forall_congr' fun z => ?_
       rw [denote_nativeFormula_regional inner modal _ (.var .vz) (underElement env) sets (envAgrees_underElement valuation agrees z)]
       exact ⟨fun holds step => holds step.2, fun holds member => holds ⟨labelled, member⟩⟩
-    · simp only [nativeFormula, if_neg labelled]
+    · simp only [nativeFormula, ite_eq_right labelled]
       exact iff_of_true (denote_truth valuation) fun _ step => (labelled step.1).elim
   | _, .is term, _, _, valuation, x, _, _, _ => by
     by_cases holds : hereditary membership hfRule.category term = true
-    · simp only [nativeFormula, if_pos holds]
+    · simp only [nativeFormula, ite_eq_left holds]
       rw [denote_describesSomeOf ((hereditary_iff _).mp holds)]
       exact ⟨fun same => ⟨(hereditary_iff _).mp holds, same⟩, fun found => found.2⟩
-    · simp only [nativeFormula, if_neg holds]
+    · simp only [nativeFormula, ite_eq_right holds]
       exact (denote_falsity valuation).trans (iff_of_false id fun found => holds ((hereditary_iff _).mpr found.1))
   | _, .isNot term, _, _, valuation, x, _, _, _ => by
     by_cases holds : hereditary membership hfRule.category term = true
-    · simp only [nativeFormula, if_pos holds]
+    · simp only [nativeFormula, ite_eq_left holds]
       rw [denote_negCore, denote_describesSomeOf ((hereditary_iff _).mp holds)]
       exact not_congr ⟨fun same => ⟨(hereditary_iff _).mp holds, same⟩, fun found => found.2⟩
-    · simp only [nativeFormula, if_neg holds]
+    · simp only [nativeFormula, ite_eq_right holds]
       exact iff_of_true (denote_truth valuation) fun found => holds ((hereditary_iff _).mpr found.1)
   | _, .empty kind, _, _, valuation, x, _, _, _ => by
     by_cases set : kind = .hashSet
-    · simp only [nativeFormula, if_pos set]
+    · simp only [nativeFormula, ite_eq_left set]
       change (∀ z : ZFSet.{0}, True → (model.denote (negCore (member (.var .vz) (weaken x)))
         (model.extend (σ := setTy) valuation z)).down) ↔ _
       simp only [true_implies, denote_negCore, denote_member, setValue_weaken_set, setValue_newest]
@@ -1107,11 +1107,11 @@ theorem denote_nativeFormula_regional : ∀ {n : ℕ} (formula : Formula n), for
       · rintro ⟨-, isEmpty⟩ z member
         rw [show setValue x valuation = ∅ from isEmpty] at member
         exact ZFSet.notMem_empty z member
-    · simp only [nativeFormula, if_neg set]
+    · simp only [nativeFormula, ite_eq_right set]
       exact (denote_falsity valuation).trans (iff_of_false id fun found => set found.1)
   | _, .nonEmpty kind, _, _, valuation, x, _, _, _ => by
     by_cases set : kind = .hashSet
-    · simp only [nativeFormula, if_pos set]
+    · simp only [nativeFormula, ite_eq_left set]
       rw [denote_negCore]
       refine not_congr ?_
       change (∀ z : ZFSet.{0}, True → (model.denote (negCore (member (.var .vz) (weaken x)))
@@ -1123,7 +1123,7 @@ theorem denote_nativeFormula_regional : ∀ {n : ℕ} (formula : Formula n), for
       · rintro ⟨-, isEmpty⟩ z member
         rw [show setValue x valuation = ∅ from isEmpty] at member
         exact ZFSet.notMem_empty z member
-    · simp only [nativeFormula, if_neg set]
+    · simp only [nativeFormula, ite_eq_right set]
       exact iff_of_true (denote_truth valuation) fun found => set found.1
   | _, .typed type, _, _, valuation, x, _, _, _ => denote_typedFormula type valuation x
   | _, .untyped type, _, _, valuation, x, _, _, _ => by
@@ -1132,7 +1132,7 @@ theorem denote_nativeFormula_regional : ∀ {n : ℕ} (formula : Formula n), for
   | _, .single kind inner, modal, _, valuation, x, env, sets, agrees => by
     simp only [Formula.regional] at modal
     by_cases set : kind = .hashSet
-    · simp only [nativeFormula, if_pos set]
+    · simp only [nativeFormula, ite_eq_left set]
       rw [denote_existentialInline]
       change (∃ z : ZFSet.{0}, True ∧ (model.denote (conjunctionFormula (member (.var .vz) (weaken x))
         (conjunctionFormula (nativeFormula inner (.var .vz) (underElement env)) (onlyMember (weaken x) (.var .vz))))
@@ -1155,12 +1155,12 @@ theorem denote_nativeFormula_regional : ∀ {n : ℕ} (formula : Formula n), for
           exact ZFSet.mem_singleton.mpr rfl
         · rw [single] at inside
           exact ZFSet.mem_singleton.mp inside
-    · simp only [nativeFormula, if_neg set]
+    · simp only [nativeFormula, ite_eq_right set]
       exact (denote_falsity valuation).trans (iff_of_false id fun ⟨_, ⟨found, _⟩, _⟩ => set found)
   | _, .everySingle kind inner, modal, _, valuation, x, env, sets, agrees => by
     simp only [Formula.regional] at modal
     by_cases set : kind = .hashSet
-    · simp only [nativeFormula, if_pos set]
+    · simp only [nativeFormula, ite_eq_left set]
       change (∀ z : ZFSet.{0}, True → (model.denote (member (.var .vz) (weaken x)) (model.extend (σ := setTy) valuation z)).down →
         (model.denote (onlyMember (weaken x) (.var .vz)) (model.extend (σ := setTy) valuation z)).down →
         (model.denote (nativeFormula inner (.var .vz) (underElement env)) (model.extend (σ := setTy) valuation z)).down) ↔ _
@@ -1178,7 +1178,7 @@ theorem denote_nativeFormula_regional : ∀ {n : ℕ} (formula : Formula n), for
       · intro holds member only
         exact holds ⟨set, ZFSet.ext fun w => ⟨fun inside => by rw [only w inside]; exact ZFSet.mem_singleton.mpr rfl,
           fun inside => by rw [ZFSet.mem_singleton.mp inside]; exact member⟩⟩
-    · simp only [nativeFormula, if_neg set]
+    · simp only [nativeFormula, ite_eq_right set]
       exact iff_of_true (denote_truth valuation) fun _ found => (set found.1).elim
   | _, .atLeast count .forward label inner, modal, _, valuation, x, env, sets, agrees => by
     simp only [Formula.regional, Bool.and_eq_true] at modal
@@ -1186,12 +1186,12 @@ theorem denote_nativeFormula_regional : ∀ {n : ℕ} (formula : Formula n), for
     change _ ↔ extensional.AtLeast count fun other =>
       (memberLabel label ∧ other ∈ setValue x valuation) ∧ extensional.sat sets inner other
     by_cases labelled : memberLabel label
-    · simp only [nativeFormula, if_pos labelled]
+    · simp only [nativeFormula, ite_eq_left labelled]
       rw [denote_countWith sets (extensional.sat sets inner) (fun valuation' y env' agrees' =>
         denote_nativeFormula_regional inner modal valuation' y env' sets agrees') count valuation x env agrees, countIn_iff_atLeast]
       exact ⟨fun many => many.mono fun _ found => ⟨⟨labelled, found.1⟩, found.2⟩,
         fun many => many.mono fun _ found => ⟨found.1.2, found.2⟩⟩
-    · simp only [nativeFormula, if_neg labelled]
+    · simp only [nativeFormula, ite_eq_right labelled]
       rw [atLeast_unlabelled labelled]
       split_ifs with zero
       · exact iff_of_true (denote_truth valuation) zero
@@ -1202,13 +1202,13 @@ theorem denote_nativeFormula_regional : ∀ {n : ℕ} (formula : Formula n), for
     change _ ↔ ¬ extensional.AtLeast count fun other =>
       (memberLabel label ∧ other ∈ setValue x valuation) ∧ ¬ extensional.sat sets inner other
     by_cases labelled : memberLabel label
-    · simp only [nativeFormula, if_pos labelled]
+    · simp only [nativeFormula, ite_eq_left labelled]
       rw [denote_negCore, denote_countWith sets (fun z => ¬ extensional.sat sets inner z) (fun valuation' y env' agrees' => by
         rw [denote_negCore, denote_nativeFormula_regional inner modal valuation' y env' sets agrees']) count valuation x env agrees,
         countIn_iff_atLeast]
       exact not_congr ⟨fun many => many.mono fun _ found => ⟨⟨labelled, found.1⟩, found.2⟩,
         fun many => many.mono fun _ found => ⟨found.1.2, found.2⟩⟩
-    · simp only [nativeFormula, if_neg labelled]
+    · simp only [nativeFormula, ite_eq_right labelled]
       rw [atLeast_unlabelled labelled]
       split_ifs with zero
       · exact (denote_falsity valuation).trans (iff_of_false id (not_not.mpr zero))
@@ -1216,7 +1216,7 @@ theorem denote_nativeFormula_regional : ∀ {n : ℕ} (formula : Formula n), for
   | _, .split kind left right, modal, _, valuation, x, env, sets, agrees => by
     simp only [Formula.regional, Bool.and_eq_true] at modal
     by_cases isSet : kind = .hashSet
-    · simp only [nativeFormula, if_pos isSet]
+    · simp only [nativeFormula, ite_eq_left isSet]
       rw [denote_existentialInline]
       change (∃ a : ZFSet.{0}, True ∧ (model.denote (existentialInline (σ := setTy) (conjunctionFormula
         (splitCore (weaken (weaken x)) (.var (.vs .vz)) (.var .vz))
@@ -1242,12 +1242,12 @@ theorem denote_nativeFormula_regional : ∀ {n : ℕ} (formula : Formula n), for
       simp only [setValue_weaken_set]
       exact ⟨fun ⟨union, holdsLeft, holdsRight⟩ => ⟨⟨isSet, union⟩, holdsLeft, holdsRight⟩,
         fun ⟨⟨_, union⟩, holdsLeft, holdsRight⟩ => ⟨union, holdsLeft, holdsRight⟩⟩
-    · simp only [nativeFormula, if_neg isSet]
+    · simp only [nativeFormula, ite_eq_right isSet]
       exact (denote_falsity valuation).trans (iff_of_false id fun ⟨_, _, ⟨found, _⟩, _⟩ => isSet found)
   | _, .everySplit kind left right, modal, _, valuation, x, env, sets, agrees => by
     simp only [Formula.regional, Bool.and_eq_true] at modal
     by_cases isSet : kind = .hashSet
-    · simp only [nativeFormula, if_pos isSet]
+    · simp only [nativeFormula, ite_eq_left isSet]
       change (∀ a : ZFSet.{0}, True → ∀ b : ZFSet.{0}, True →
         (model.denote (splitCore (weaken (weaken x)) (.var (.vs .vz)) (.var .vz))
           (model.extend (σ := setTy) (model.extend (σ := setTy) valuation a) b)).down →
@@ -1264,7 +1264,7 @@ theorem denote_nativeFormula_regional : ∀ {n : ℕ} (formula : Formula n), for
         denote_nativeFormula_regional right modal.2 _ (.var .vz) _ sets agreesTwo]
       simp only [setValue_weaken_set]
       exact ⟨fun holds split => holds split.2, fun holds union => holds ⟨isSet, union⟩⟩
-    · simp only [nativeFormula, if_neg isSet]
+    · simp only [nativeFormula, ite_eq_right isSet]
       exact iff_of_true (denote_truth valuation) fun _ _ split => absurd split.1 isSet
   | _, .sometimeBefore _ _, modal, _, _, _, _, _, _ | _, .alwaysBefore _ _, modal, _, _, _, _, _, _ | _, .atLeast _ .backward _ _, modal, _, _, _, _, _, _ | _, .allButFewer _ .backward _ _, modal, _, _, _, _, _, _ | _, .built _ _, modal, _, _, _, _, _, _ | _, .everyBuilt _ _, modal, _, _, _, _, _, _ | _, .body _, modal, _, _, _, _, _, _ | _, .everyBody _, modal, _, _, _, _, _, _ | _, .multiBody _ _, modal, _, _, _, _, _, _ | _, .everyMultiBody _ _, modal, _, _, _, _, _, _ | _, .bound _, modal, _, _, _, _, _, _ | _, .notBound _, modal, _, _, _, _, _, _ | _, .mapsAll _ _, modal, _, _, _, _, _, _ | _, .mapsSome _ _, modal, _, _, _, _, _, _ | _, .someOf _ _, modal, _, _, _, _, _, _ | _, .everyOf _ _, modal, _, _, _, _, _, _ => absurd modal Bool.false_ne_true
 

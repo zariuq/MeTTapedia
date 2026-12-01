@@ -76,7 +76,7 @@ theorem semCheck_exactAt (ρ R : Ty String) :
       have hst' : st = ⟨st.kind, [Sem.ok S]⟩ := by
         rw [← hst]
       rw [hst', ShapeTyping.Controls.semCheck_one ρ R P Ps st.kind S ss Θ hP,
-        if_pos hstep]
+        ite_eq_left hstep]
       rw [semCheck_exactAt ρ R Ps Ss ss (narrow Θ P S) rest restP
         ⟨θ0, ⟨hθ0, hP0⟩, ((hjc θ0).mp hj0).2⟩]
       congr 2
@@ -99,7 +99,7 @@ theorem build_exactAt {Γ : Decls} {c : String} {ρ : Ty String} {Ts : List (Ty 
   obtain ⟨rows, split⟩ := ctorRow_spec row
   obtain ⟨T0, θ0, hj0, -⟩ := ne
   have len : Ts.length = args.length := by simpa using checked.length_eq
-  rw [ExactAt, stamp_ctor Γ c ρ Ts R rows split, if_pos len]
+  rw [ExactAt, stamp_ctor Γ c ρ Ts R rows split, ite_eq_left len]
   simp only
   rw [semCheck_exactAt ρ R Ts Ss _ Set.univ exact checked ⟨θ0, trivial, hj0⟩]
   congr 2

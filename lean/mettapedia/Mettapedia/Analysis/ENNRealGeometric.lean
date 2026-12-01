@@ -44,7 +44,7 @@ theorem sum_discounted_geometric_tail_le (support : Finset Nat)
       apply Finset.sum_congr rfl
       intro m _
       by_cases active : cutoff ≤ m
-      · simp only [if_pos active, ENNReal.inv_pow, mul_pow, mul_assoc]
+      · simp only [ite_eq_left active, ENNReal.inv_pow, mul_pow, mul_assoc]
       · simp [active]
     _ ≤ ∑' m : ℕ, if cutoff ≤ m then scale * (growth * discount⁻¹) ^ m else 0 :=
       ENNReal.sum_le_tsum support

@@ -40,8 +40,8 @@ theorem full_table (declared : Declared plan footprint) :
   funext name
   rw [FreeTypeContext.ofList_entriesOn]
   by_cases member : name ∈ footprint
-  · rw [if_pos member]
-  · rw [if_neg member]
+  · rw [ite_eq_left member]
+  · rw [ite_eq_right member]
     cases found : plan.snapshot.free name with
     | none => rfl
     | some type => exact absurd (declared name type found) member

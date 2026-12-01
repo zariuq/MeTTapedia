@@ -101,14 +101,14 @@ theorem mem_targets (rule : Rule (Actions := Actions) operator) {X : S.Families}
     target ∈ rule.targets arguments ↔
       ∃ input : Input rule.pattern X, Matches rule.pattern arguments input ∧ rule.output input = target := by
   by_cases negatives : ∀ address ∈ rule.pattern.negative, (arguments address.1).2 address.2 = ∅
-  · rw [targets, if_pos negatives, Finset.mem_image]
+  · rw [targets, ite_eq_left negatives, Finset.mem_image]
     constructor
     · rintro ⟨input, member, same⟩
       obtain ⟨originals, derivatives⟩ := (Pattern.mem_inputs _ _ _).mp member
       exact ⟨input, ⟨originals, derivatives, negatives⟩, same⟩
     · rintro ⟨input, matching, same⟩
       exact ⟨input, (Pattern.mem_inputs _ _ _).mpr ⟨matching.1, matching.2.1⟩, same⟩
-  · rw [targets, if_neg negatives]
+  · rw [targets, ite_eq_right negatives]
     constructor
     · intro impossible
       exact False.elim (Finset.notMem_empty _ impossible)

@@ -154,13 +154,13 @@ omit [IsStrictOrderedRing 𝕜] in
 theorem separator_self_zero {x y : S} (different : ¬ LogicallyEquivalent P c x y) :
     (separator P c x y).eval P c y = 0 := by
   unfold separator
-  rw [dif_neg different]
+  rw [dite_eq_right different]
   exact separatorOf_self_zero P c _ x y
 
 theorem separator_pos {x y : S} (different : ¬ LogicallyEquivalent P c x y) :
     0 < (separator P c x y).eval P c x := by
   unfold separator
-  rw [dif_neg different]
+  rw [dite_eq_right different]
   exact separatorOf_pos P c (Classical.choose_spec (not_forall.mp different))
 
 end Separation
@@ -325,7 +325,7 @@ theorem classCoupling_supported {μ ν : S → 𝕜} (first : IsDistribution μ)
     LogicallyEquivalent P c y z := by
   classical
   by_contra different
-  exact positive (if_neg different)
+  exact positive (ite_eq_right different)
 
 end Coupling
 

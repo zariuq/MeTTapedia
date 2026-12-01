@@ -6867,7 +6867,7 @@ private theorem admit_tagged_endpoint
     all_goals (first | exact decide_eq_true rfl | rfl)
   refine ⟨?_, residual⟩
   unfold admitIssued admitComparable
-  simp only [presented, views, residual, if_true]
+  simp only [presented, views, residual, ite_true]
 
 private theorem earned_endpoint_is_admitted
     {target : JointMachine}
@@ -6973,9 +6973,9 @@ private theorem admitComparable_keeps (issued : SourceCertificate)
       have accountEq : account = presented := by
         simpa [RetainedAdmit.kept] using keptViews
       by_cases hres : residualAgrees issued presented = true
-      · rw [if_pos hres]
+      · rw [ite_eq_left hres]
         simpa [RetainedAdmit.kept] using accountEq
-      · rw [if_neg hres]
+      · rw [ite_eq_right hres]
         simp [RetainedAdmit.kept]
 
 private theorem admitIssued_keeps (issued : SourceCertificate) (presented : PresentedAccount) :
@@ -7112,7 +7112,7 @@ theorem suspended_consumer_resumes_the_source (suffix : Nat) :
   have accountCut : (endpointAccount history).cut = jointForceCut := by
     simp only [endpointAccount, haltedTarget, earnedTrace, occEq, payLeaf,
       jointForceCut, cutEq]
-    simp only [if_neg Bool.false_ne_true]
+    simp only [ite_eq_right Bool.false_ne_true]
   have resumed : (resumeAccepted (endpointAccount history) cert.ledger suffix).resumed =
       contributions jointSource (3 + suffix) jointInitial := by
     simp only [resumeAccepted, accountCut, jointForceCut]
@@ -7215,7 +7215,7 @@ theorem earned_suspension_resumes_the_halted_run :
   have accountCut : (endpointAccount history).cut = jointEarnedCut := by
     simp only [endpointAccount, haltedTarget, earnedTrace, occEq, payLeaf,
       jointEarnedCut, cutEq]
-    simp only [if_neg Bool.false_ne_true]
+    simp only [ite_eq_right Bool.false_ne_true]
   have resumed : (resumeAccepted (endpointAccount history) cert.ledger 9).resumed =
       jointRun := by
     simp only [resumeAccepted, accountCut]
@@ -8591,12 +8591,12 @@ private theorem inspect_preserves_law {Production : Type} (earned : Production)
       have publishedEq :
           ((applyShared earned (SharedAct.inspect client) state).seats client).published =
             (state.seats client).published := by
-        rw [seatsEq client, if_pos rfl, (inspect_keeps_publication earned (state.seats client)).1]
+        rw [seatsEq client, ite_eq_left rfl, (inspect_keeps_publication earned (state.seats client)).1]
       rw [publishedEq, law.published client, deliveriesEq]
     · have publishedEq :
           ((applyShared earned (SharedAct.inspect client) state).seats index).published =
             (state.seats index).published := by
-        rw [seatsEq index, if_neg same]
+        rw [seatsEq index, ite_eq_right same]
       rw [publishedEq, law.published index, deliveriesEq]
   · intro index
     by_cases same : index = client
@@ -8604,32 +8604,32 @@ private theorem inspect_preserves_law {Production : Type} (earned : Production)
       have liveEq :
           ((applyShared earned (SharedAct.inspect client) state).seats client).live =
             (state.seats client).live := by
-        rw [seatsEq client, if_pos rfl, (inspect_keeps_publication earned (state.seats client)).2]
+        rw [seatsEq client, ite_eq_left rfl, (inspect_keeps_publication earned (state.seats client)).2]
       rw [ownershipEq, law.cursor client, liveEq]
     · have liveEq :
           ((applyShared earned (SharedAct.inspect client) state).seats index).live =
             (state.seats index).live := by
-        rw [seatsEq index, if_neg same]
+        rw [seatsEq index, ite_eq_right same]
       rw [ownershipEq, law.cursor index, liveEq]
   · intro index liveNext
     rw [handlesEq]
     apply law.liveHandle index
     by_cases same : index = client
     · subst index
-      rw [seatsEq client, if_pos rfl,
+      rw [seatsEq client, ite_eq_left rfl,
         (inspect_keeps_publication earned (state.seats client)).2] at liveNext
       exact liveNext
-    · rw [seatsEq index, if_neg same] at liveNext
+    · rw [seatsEq index, ite_eq_right same] at liveNext
       exact liveNext
   · intro index liveNext
     rw [handlesEq, registryEq]
     apply law.liveAuthority index
     by_cases same : index = client
     · subst index
-      rw [seatsEq client, if_pos rfl,
+      rw [seatsEq client, ite_eq_left rfl,
         (inspect_keeps_publication earned (state.seats client)).2] at liveNext
       exact liveNext
-    · rw [seatsEq index, if_neg same] at liveNext
+    · rw [seatsEq index, ite_eq_right same] at liveNext
       exact liveNext
 
 private theorem publish_idle_preserves_law {Production : Type} (earned : Production)
@@ -8692,7 +8692,7 @@ private theorem publish_once_preserves_law {Production : Type} (earned : Product
   have absent : client ∉ state.deliveries := by
     intro member
     have eqPublished := law.published client
-    rw [if_pos member, noneOld] at eqPublished
+    rw [ite_eq_left member, noneOld] at eqPublished
     cases eqPublished
   have deliveriesEq :
       (applyShared earned (SharedAct.publish client) state).deliveries =
@@ -8722,15 +8722,15 @@ private theorem publish_once_preserves_law {Production : Type} (earned : Product
       have publishedEq :
           ((applyShared earned (SharedAct.publish client) state).seats client).published =
             some earned := by
-        rw [seatsEq client, if_pos rfl, publish_sets_publication earned (state.seats client),
-          fresh, if_pos rfl]
+        rw [seatsEq client, ite_eq_left rfl, publish_sets_publication earned (state.seats client),
+          fresh, ite_eq_left rfl]
       have member : client ∈ state.deliveries ++ [client] := by
         simp [List.mem_append]
-      rw [publishedEq, deliveriesEq, if_pos member]
+      rw [publishedEq, deliveriesEq, ite_eq_left member]
     · have publishedEq :
           ((applyShared earned (SharedAct.publish client) state).seats index).published =
             (state.seats index).published := by
-        rw [seatsEq index, if_neg same]
+        rw [seatsEq index, ite_eq_right same]
       have memberIff : index ∈ state.deliveries ++ [client] ↔ index ∈ state.deliveries := by
         constructor
         · intro member
@@ -8741,38 +8741,38 @@ private theorem publish_once_preserves_law {Production : Type} (earned : Product
         · exact fun kept => List.mem_append_left _ kept
       rw [publishedEq, law.published index, deliveriesEq]
       by_cases present : index ∈ state.deliveries
-      · rw [if_pos present, if_pos (memberIff.mpr present)]
-      · rw [if_neg present, if_neg (fun hit => present (memberIff.mp hit))]
+      · rw [ite_eq_left present, ite_eq_left (memberIff.mpr present)]
+      · rw [ite_eq_right present, ite_eq_right (fun hit => present (memberIff.mp hit))]
   · intro index
     by_cases same : index = client
     · subst index
       have liveEq :
           ((applyShared earned (SharedAct.publish client) state).seats client).live =
             (state.seats client).live := by
-        rw [seatsEq client, if_pos rfl, publish_keeps_live earned (state.seats client)]
+        rw [seatsEq client, ite_eq_left rfl, publish_keeps_live earned (state.seats client)]
       rw [ownershipEq, law.cursor client, liveEq]
     · have liveEq :
           ((applyShared earned (SharedAct.publish client) state).seats index).live =
             (state.seats index).live := by
-        rw [seatsEq index, if_neg same]
+        rw [seatsEq index, ite_eq_right same]
       rw [ownershipEq, law.cursor index, liveEq]
   · intro index liveNext
     rw [handlesEq]
     apply law.liveHandle index
     by_cases same : index = client
     · subst index
-      rw [seatsEq client, if_pos rfl, publish_keeps_live earned (state.seats client)] at liveNext
+      rw [seatsEq client, ite_eq_left rfl, publish_keeps_live earned (state.seats client)] at liveNext
       exact liveNext
-    · rw [seatsEq index, if_neg same] at liveNext
+    · rw [seatsEq index, ite_eq_right same] at liveNext
       exact liveNext
   · intro index liveNext
     rw [handlesEq, registryEq]
     apply law.liveAuthority index
     by_cases same : index = client
     · subst index
-      rw [seatsEq client, if_pos rfl, publish_keeps_live earned (state.seats client)] at liveNext
+      rw [seatsEq client, ite_eq_left rfl, publish_keeps_live earned (state.seats client)] at liveNext
       exact liveNext
-    · rw [seatsEq index, if_neg same] at liveNext
+    · rw [seatsEq index, ite_eq_right same] at liveNext
       exact liveNext
 
 private theorem publish_preserves_law {Production : Type} (earned : Production)
@@ -8802,10 +8802,10 @@ private theorem retire_shape_preserves_law {Production : Type} (earned : Product
     by_cases same : index = client
     · subst index
       have publishedEq : (next.seats client).published = (state.seats client).published := by
-        rw [seatsEq client, if_pos rfl, (retire_keeps_publication earned (state.seats client)).2]
+        rw [seatsEq client, ite_eq_left rfl, (retire_keeps_publication earned (state.seats client)).2]
       rw [publishedEq, law.published client, deliveriesEq]
     · have publishedEq : (next.seats index).published = (state.seats index).published := by
-        rw [seatsEq index, if_neg same]
+        rw [seatsEq index, ite_eq_right same]
       rw [publishedEq, law.published index, deliveriesEq]
   · intro index
     by_cases same : index = client
@@ -8814,37 +8814,37 @@ private theorem retire_shape_preserves_law {Production : Type} (earned : Product
         rw [ownershipEq]
         exact unread_cancel_self state.ownership.log client
       have dead : (next.seats client).live = false := by
-        rw [seatsEq client, if_pos rfl, (retire_keeps_publication earned (state.seats client)).1]
-      rw [unreadNil, dead, if_neg Bool.false_ne_true]
+        rw [seatsEq client, ite_eq_left rfl, (retire_keeps_publication earned (state.seats client)).1]
+      rw [unreadNil, dead, ite_eq_right Bool.false_ne_true]
     · have kept : unread next.ownership.log index = unread state.ownership.log index := by
         rw [ownershipEq]
         exact unread_cancel_other state.ownership.log client index same
       have liveEq : (next.seats index).live = (state.seats index).live := by
-        rw [seatsEq index, if_neg same]
+        rw [seatsEq index, ite_eq_right same]
       rw [kept, law.cursor index, liveEq]
   · intro index liveNext
     by_cases same : index = client
     · subst index
       have dead : (next.seats client).live = false := by
-        rw [seatsEq client, if_pos rfl, (retire_keeps_publication earned (state.seats client)).1]
+        rw [seatsEq client, ite_eq_left rfl, (retire_keeps_publication earned (state.seats client)).1]
       rw [dead] at liveNext
       cases liveNext
     · rw [handlesOther index same]
       apply law.liveHandle index
       have liveEq : (next.seats index).live = (state.seats index).live := by
-        rw [seatsEq index, if_neg same]
+        rw [seatsEq index, ite_eq_right same]
       rw [← liveEq]
       exact liveNext
   · intro index liveNext
     by_cases same : index = client
     · subst index
       have dead : (next.seats client).live = false := by
-        rw [seatsEq client, if_pos rfl, (retire_keeps_publication earned (state.seats client)).1]
+        rw [seatsEq client, ite_eq_left rfl, (retire_keeps_publication earned (state.seats client)).1]
       rw [dead] at liveNext
       cases liveNext
     · have liveOld : (state.seats index).live = true := by
         have liveEq : (next.seats index).live = (state.seats index).live := by
-          rw [seatsEq index, if_neg same]
+          rw [seatsEq index, ite_eq_right same]
         rw [← liveEq]
         exact liveNext
       exact (registryLive index same liveOld).trans (law.liveAuthority index liveOld)
@@ -8970,9 +8970,9 @@ private theorem retire_preserves_law {Production : Type} (earned : Production)
                         state.handles index := by
                     intro index distinct
                     simp only [applyShared, hlive, hrel]
-                    rw [if_pos trivial]
+                    rw [ite_eq_left trivial]
                     simp only [updateAt]
-                    rw [if_neg distinct]
+                    rw [ite_eq_right distinct]
                   have registryLive : ∀ index, index ≠ client →
                       (state.seats index).live = true →
                       (jointAuthenticated
@@ -9279,7 +9279,7 @@ theorem retire_one_client_preserves_the_named_survivor
     simp only [cancelConsumer]
     exact unread_cancel_other state.ownership.log 0 1 (by decide)
   have cursor := law.cursor 1
-  rw [live1, if_pos rfl] at cursor
+  rw [live1, ite_eq_left rfl] at cursor
   have deliveriesEq : (applyShared earned (SharedAct.retire 0) state).deliveries =
       state.deliveries := by
     rw [shape]
@@ -9531,7 +9531,7 @@ private theorem pending_passive_package :
   let pending : JointOccurrence := ⟨pending0.state, jointForceTrace⟩
   have cutShape : (endpointAccount history).cut = [(.inr pending, (1 : Nat))] := by
     simp only [endpointAccount, haltedTarget]
-    simp only [if_neg Bool.false_ne_true, traceHistory, payHistory]
+    simp only [ite_eq_right Bool.false_ne_true, traceHistory, payHistory]
     rfl
   have resumedCut : weightedResume jointSource 0 (endpointAccount history).cut =
       jointForceCut := by
@@ -11514,7 +11514,7 @@ theorem owned_return_replays_the_retained_request :
       decide_eq_false (fun h : (retained leaf.1).trace ≠ cert.trace => h traceSame),
       decide_eq_false (fun h : denote ledger ≠ cert.payment => h paySame),
       Bool.or_false]
-    rw [if_neg Bool.false_ne_true]
+    rw [ite_eq_right Bool.false_ne_true]
     rw [replayLedger, replayCut, earned_endpoint_is_admitted issued]
   exact ⟨record, leaf, history, cert, kept, member, runEq, followEq,
     by rw [← replayLedger]; exact replayEq, issued, certLedger,
@@ -11704,7 +11704,7 @@ theorem owned_replay_refuses_missing_or_corrupted_evidence :
         rw [returnWalk]
         simp only [decide_eq_false notLedger, decide_eq_false notSubmitted,
           decide_eq_false notTrace, decide_eq_false notPay, Bool.or_false]
-        rw [if_neg Bool.false_ne_true]
+        rw [ite_eq_right Bool.false_ne_true]
         rw [replayCut]
         let presented : PresentedAccount :=
           { endpointAccount history with
@@ -11747,7 +11747,7 @@ theorem owned_replay_refuses_missing_or_corrupted_evidence :
       ((endpointAccount history).cut.map fun item =>
           (sourceRetained item.1).state.control) =
         [.halted (.value jointValue)] := by
-    simp only [endpointAccount, haltedLeaf, if_true, retainInl, controlLeaf,
+    simp only [endpointAccount, haltedLeaf, ite_true, retainInl, controlLeaf,
       List.map_cons, List.map_nil]
   have forgedControl :
       ((([(Sum.inr (⟨jointStart, jointReturnTrace⟩ : JointOccurrence),
@@ -11764,7 +11764,7 @@ theorem owned_replay_refuses_missing_or_corrupted_evidence :
     rfl
   have acceptedTag :
       ((endpointAccount history).cut.map fun item => item.1.isLeft) = [true] := by
-    simp only [endpointAccount, haltedLeaf, if_true, List.map_cons, List.map_nil, Sum.isLeft]
+    simp only [endpointAccount, haltedLeaf, ite_true, List.map_cons, List.map_nil, Sum.isLeft]
   have forgedTag :
       ((([(Sum.inr (⟨(sourceRetained leaf.1).state, jointReturnTrace⟩ : JointOccurrence),
           denote cert.ledger)] : JointCut).map
@@ -11774,7 +11774,7 @@ theorem owned_replay_refuses_missing_or_corrupted_evidence :
       ((endpointAccount history).cut.map fun item =>
           (sourceRetained item.1).state) =
         [(sourceRetained leaf.1).state] := by
-    simp only [endpointAccount, haltedLeaf, if_true, retainInl, List.map_cons, List.map_nil]
+    simp only [endpointAccount, haltedLeaf, ite_true, retainInl, List.map_cons, List.map_nil]
   have forgedState :
       ((([(Sum.inr (⟨(sourceRetained leaf.1).state, jointReturnTrace⟩ : JointOccurrence),
           denote cert.ledger)] : JointCut).map
@@ -11867,7 +11867,7 @@ theorem accept_owned_replay_accepts_the_earned_endpoint
       rw [walk]
       simp only [decide_eq_false notAccount, decide_eq_false notTrace,
         decide_eq_false notPay, Bool.or_false, not_true_eq_false, decide_false]
-      rw [if_neg Bool.false_ne_true]
+      rw [ite_eq_right Bool.false_ne_true]
       rw [replayCut, earned_endpoint_is_admitted issued]
   | true =>
       have cutShape : (endpointAccount history).cut =
@@ -11882,7 +11882,7 @@ theorem accept_owned_replay_accepts_the_earned_endpoint
       rw [walk]
       simp only [decide_eq_false notAccount, decide_eq_false notTrace,
         decide_eq_false notPay, Bool.or_false, not_true_eq_false, decide_false]
-      rw [if_neg Bool.false_ne_true]
+      rw [ite_eq_right Bool.false_ne_true]
       rw [replayCut, earned_endpoint_is_admitted issued]
 
 /-- Replay validates the submitted account. Acceptance runs `resumeAccepted`
@@ -11994,7 +11994,7 @@ theorem accepted_replay_is_the_earned_endpoint
       simp only [decide_eq_false separated.1.1.1, decide_eq_false separated.1.1.2,
         decide_eq_false separated.1.2, decide_eq_false separated.2,
         Bool.or_false] at granted
-      rw [if_neg Bool.false_ne_true] at granted
+      rw [ite_eq_right Bool.false_ne_true] at granted
       split at granted
       · rename_i checked hadmit
         injection granted with acceptedEq
@@ -12213,7 +12213,7 @@ theorem unobserved_heap_entry_is_not_the_accepted_machine :
     rw [replayWalk]
     simp only [submitted, decide_eq_false notAccount, decide_eq_false notTrace,
       decide_eq_false notPay, Bool.or_false, not_true_eq_false, decide_false]
-    rw [if_neg Bool.false_ne_true]
+    rw [ite_eq_right Bool.false_ne_true]
     rw [replayCut]
     have overlay :
         { endpointAccount history with
@@ -12482,7 +12482,7 @@ theorem empty_held_pending_keeps_the_paid_account :
     rw [walk]
     simp only [paid, decide_eq_false notAccount, decide_eq_false notTrace,
       decide_eq_false notPay, Bool.or_false, not_true_eq_false, decide_false]
-    rw [if_neg Bool.false_ne_true]
+    rw [ite_eq_right Bool.false_ne_true]
     rw [replayImage]
     have overlay :
         { endpointAccount history with
@@ -12762,7 +12762,7 @@ theorem owned_replay_separates_reconstruction_from_refusal :
     rw [replayWalk]
     simp only [decide_eq_false notLedger, decide_eq_false notTrace,
       decide_eq_false notPay, Bool.or_false]
-    rw [if_neg Bool.false_ne_true]
+    rw [ite_eq_right Bool.false_ne_true]
     rw [replayCut]
     let presented : PresentedAccount :=
       { endpointAccount history with
@@ -12872,7 +12872,7 @@ theorem owned_replay_separates_reconstruction_from_refusal :
     rw [replayWalk]
     simp only [erasedAccount, decide_eq_false notTrace, decide_eq_false notPay,
       Bool.or_false, not_true_eq_false, decide_false]
-    rw [if_neg Bool.false_ne_true]
+    rw [ite_eq_right Bool.false_ne_true]
     have rightsEq : cert.rights = (endpointAccount history).requested := by
       have mapped := source_issue_reads_the_three_cuts.2.2.2.2.2.1
       rw [cutIssued] at mapped
@@ -13130,7 +13130,7 @@ theorem paid_pending_empty_request_resumes_the_source :
     rw [walk]
     simp only [narrowed, decide_eq_false notAccount, decide_eq_false notTrace,
       decide_eq_false notPay, Bool.or_false, not_true_eq_false, decide_false]
-    rw [if_neg Bool.false_ne_true]
+    rw [ite_eq_right Bool.false_ne_true]
     rw [replayImage]
     have overlay :
         { endpointAccount history with
@@ -13314,7 +13314,7 @@ theorem owned_replay_checks_the_submitted_claim_and_request :
     rw [replayWalk]
     simp only [conflicted, decide_eq_false notAccount, decide_eq_false notTrace,
       decide_eq_false notPay, Bool.or_false, not_true_eq_false, decide_false]
-    rw [if_neg Bool.false_ne_true]
+    rw [ite_eq_right Bool.false_ne_true]
     rw [replayCut]
     have overlay :
         { endpointAccount history with
@@ -13353,7 +13353,7 @@ theorem owned_replay_checks_the_submitted_claim_and_request :
     rw [replayWalk]
     simp only [compatible, decide_eq_false notAccount, decide_eq_false notTrace,
       decide_eq_false notPay, Bool.or_false, not_true_eq_false, decide_false]
-    rw [if_neg Bool.false_ne_true]
+    rw [ite_eq_right Bool.false_ne_true]
     rw [replayCut]
     have overlay :
         { endpointAccount history with
@@ -13393,7 +13393,7 @@ theorem owned_replay_checks_the_submitted_claim_and_request :
     rw [replayWalk]
     simp only [narrowed, decide_eq_false notAccount, decide_eq_false notTrace,
       decide_eq_false notPay, Bool.or_false, not_true_eq_false, decide_false]
-    rw [if_neg Bool.false_ne_true]
+    rw [ite_eq_right Bool.false_ne_true]
     rw [replayCut]
     have overlay :
         { endpointAccount history with
@@ -13421,7 +13421,7 @@ theorem owned_replay_checks_the_submitted_claim_and_request :
     rw [replayWalk]
     simp only [escalated, decide_eq_false notAccount, decide_eq_false notTrace,
       decide_eq_false notPay, Bool.or_false, not_true_eq_false, decide_false]
-    rw [if_neg Bool.false_ne_true]
+    rw [ite_eq_right Bool.false_ne_true]
     rw [replayCut]
     have overlay :
         { endpointAccount history with

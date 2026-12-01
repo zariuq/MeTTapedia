@@ -81,7 +81,7 @@ theorem select_exact [DecidableEq L] (region : Finset X) (labels : Finset L) (pr
     (next : L → X → Finset X) (word : List L) (front : Finset X) :
     select region labels project next word front = (raw next word front).image project := by
   by_cases cert : Qualified region labels project next
-  · simp only [select,if_pos cert]
+  · simp only [select,ite_eq_left cert]
     split
     · rename_i supported
       exact word_exact cert word (fun a h => of_decide_eq_true ((List.all_eq_true.mp supported.2) a h)) front supported.1

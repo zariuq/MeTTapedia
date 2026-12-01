@@ -233,7 +233,7 @@ theorem record_frame {signature : Kernel.TermSignature} {cache : Handle} {terms 
     obtain ⟨entries, readBefore, readAfter⟩ := Effects.insert_reads_back inserted
     have different : wanted ≠ key := by intro same; subst wanted; omega
     simp only [storedQuery, readBefore, readAfter, Option.map_some]
-    rw [key_query_append entries terms literal wanted key, if_neg different, List.append_nil]
+    rw [key_query_append entries terms literal wanted key, ite_eq_right different, List.append_nil]
 
 theorem ready_record {signature : Kernel.TermSignature} {terms : Atom} {cache : Handle}
     {before after : State} (ready : Ready signature terms cache before)
@@ -374,10 +374,10 @@ private theorem cache_rows_query (handle : Handle) (terms context expression : A
             fun bound => applySubst bound (.var "value")) = _
         simp only [SpaceSemantics.matchValue.matchValues, test "terms" terms t termsBound]
         by_cases one : t = terms
-        · simp only [one, if_true, Option.bind_eq_bind, Option.bind_some,
+        · simp only [one, ite_true, Option.bind_eq_bind, Option.bind_some,
             test "ctx" context c contextBound]
           by_cases two : c = context
-          · simp only [two, if_true, Option.bind_some, test "expression" expression e expressionBound]
+          · simp only [two, ite_true, Option.bind_some, test "expression" expression e expressionBound]
             by_cases three : e = expression
             · have valueBind : SpaceSemantics.matchValue env (.var "value") value =
                   some (("value", value) :: env) := by

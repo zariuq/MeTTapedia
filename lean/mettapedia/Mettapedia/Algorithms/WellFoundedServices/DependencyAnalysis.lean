@@ -180,18 +180,18 @@ theorem sweep_inl {s s' : Sweep α} {hs : c.sweep.measure s' < c.sweep.measure s
     (e : c.sweep.step s = .inl ⟨s', hs⟩) : s' = ⟨s.seen ++ c.fresh s, c.fresh s⟩ := by
   simp only [sweep] at e
   by_cases h : c.fresh s = []
-  · rw [dif_pos h] at e; cases e
-  · rw [dif_neg h] at e
+  · rw [dite_eq_left h] at e; cases e
+  · rw [dite_eq_right h] at e
     exact (congrArg Subtype.val (Sum.inl.inj e)).symm
 
 theorem sweep_inr {s : Sweep α} {b : List α} (e : c.sweep.step s = .inr b) :
     c.fresh s = [] ∧ b = s.seen := by
   simp only [sweep] at e
   by_cases h : c.fresh s = []
-  · rw [dif_pos h] at e
+  · rw [dite_eq_left h] at e
     simp only [Sum.inr.injEq] at e
     exact ⟨h, e.symm⟩
-  · rw [dif_neg h] at e; cases e
+  · rw [dite_eq_right h] at e; cases e
 
 /-- The invariant of the sweep from `changed`. -/
 structure SweepInv (changed : List α) (s : Sweep α) : Prop where
@@ -423,26 +423,26 @@ theorem kahn_inl {p p' : Plan α} {hs : c.kahn.measure p' < c.kahn.measure p}
       p.remaining.filter fun x => decide (x ∉ c.ready p.remaining)⟩ := by
   simp only [kahn] at e
   by_cases h0 : p.remaining = []
-  · rw [if_pos h0] at e; cases e
-  · rw [if_neg h0] at e
+  · rw [ite_eq_left h0] at e; cases e
+  · rw [ite_eq_right h0] at e
     by_cases h : c.ready p.remaining = []
-    · rw [dif_pos h] at e; cases e
-    · rw [dif_neg h] at e
+    · rw [dite_eq_left h] at e; cases e
+    · rw [dite_eq_right h] at e
       exact ⟨h, (congrArg Subtype.val (Sum.inl.inj e)).symm⟩
 
 theorem kahn_inr {target : List α} {p : Plan α} {b : Schedule α} (inv : c.PlanInv target p)
     (e : c.kahn.step p = .inr b) : c.ScheduleSpec target b := by
   simp only [kahn] at e
   by_cases h0 : p.remaining = []
-  · rw [if_pos h0] at e
+  · rw [ite_eq_left h0] at e
     simp only [Sum.inr.injEq] at e
     exact e ▸ c.planInv_waves inv h0
-  · rw [if_neg h0] at e
+  · rw [ite_eq_right h0] at e
     by_cases h : c.ready p.remaining = []
-    · rw [dif_pos h] at e
+    · rw [dite_eq_left h] at e
       simp only [Sum.inr.injEq] at e
       exact e ▸ c.planInv_blocked inv h0 h
-    · rw [dif_neg h] at e; cases e
+    · rw [dite_eq_right h] at e; cases e
 
 /-- **The schedule is correct.** -/
 theorem schedule_spec (target : List α) : c.ScheduleSpec target (c.schedule target) :=
@@ -492,11 +492,11 @@ theorem Respects.orderMeasure_lt {order : List α} (h : c.Respects order)
     (hcov : ∀ x ∈ c.items, x ∈ order) {x y : α} (hu : c.Uses x y) :
     c.orderMeasure order y < c.orderMeasure order x := by
   unfold orderMeasure
-  rw [if_pos hu.1]
+  rw [ite_eq_left hu.1]
   by_cases hy : y ∈ c.items
-  · rw [if_pos hy]
+  · rw [ite_eq_left hy]
     exact Nat.succ_lt_succ (h.idxOf_lt (hcov x hu.1) (hcov y hy) hu.2)
-  · rw [if_neg hy]
+  · rw [ite_eq_right hy]
     exact Nat.succ_pos _
 
 /-- A respecting order of the whole catalogue excludes dependency cycles. -/
@@ -600,7 +600,7 @@ theorem cycleAt_spec {y : α} :
         have hab : c.Uses b a := (List.isChain_cons_cons.1 hc).1
         obtain ⟨rest, e, hch, hlast, hmem⟩ := cycleAt_spec (List.isChain_cons_cons.1 hc).2 hyl
         have e' : cycleAt y (a :: b :: l') = cycleAt y (b :: l') ++ [a] := by
-          simp only [cycleAt, if_neg ha]
+          simp only [cycleAt, ite_eq_right ha]
         rw [e']
         refine ⟨rest ++ [a], by rw [e]; rfl, ?_, ?_, ?_⟩
         · refine isChain_append_singleton hch fun u hu => ?_
@@ -625,8 +625,8 @@ theorem walk_inl {B path path' : List α}
   · cases e
   · rename_i y h
     by_cases hy : y ∈ x :: rest
-    · rw [dif_pos hy] at e; cases e
-    · rw [dif_neg hy] at e
+    · rw [dite_eq_left hy] at e; cases e
+    · rw [dite_eq_right hy] at e
       have e' := congrArg Subtype.val (Sum.inl.inj e)
       dsimp only at e'
       subst e'
@@ -648,7 +648,7 @@ theorem walk_inr {B path w : List α} (hB : c.Blocked B) (hBI : ∀ x ∈ B, x �
     exact absurd h (c.nextIn_ne_none hy hyB)
   · rename_i y h
     by_cases hy : y ∈ x :: rest
-    · rw [dif_pos hy] at e
+    · rw [dite_eq_left hy] at e
       have e' := Sum.inr.inj e
       subst e'
       obtain ⟨hd, -⟩ := c.nextIn_spec h
@@ -659,7 +659,7 @@ theorem walk_inr {B path w : List α} (hB : c.Blocked B) (hBI : ∀ x ∈ B, x �
       rw [hlast, List.head?_cons, Option.mem_some_iff] at hu
       rw [← hu]
       exact ⟨hBI x (inv.sub x List.mem_cons_self), hd⟩
-    · rw [dif_neg hy] at e; cases e
+    · rw [dite_eq_right hy] at e; cases e
 
 /-- **The cycle found through a blocked set is a cycle inside it.** -/
 theorem findCycle_spec {B : List α} (hB : c.Blocked B) (hBI : ∀ x ∈ B, x ∈ c.items) :
@@ -828,11 +828,11 @@ theorem depFold_eq (A : c.Acyclic) {β : Type v} (f : α → List β → β) (x 
   rw [depFold, Acyclic.recOrder_eq]
   unfold foldStep
   by_cases hx : x ∈ c.items
-  · rw [dif_pos hx, if_pos hx]
+  · rw [dite_eq_left hx, ite_eq_left hx]
     congr 1
     conv_rhs => rw [← List.attach_map_subtype_val (c.deps x), List.map_map]
     rfl
-  · rw [dif_neg hx, if_neg hx]
+  · rw [dite_eq_right hx, ite_eq_right hx]
 
 /-- Interpret a dependency fold through an algebra morphism, retaining the
 listed dependency occurrences and their order. -/
@@ -846,10 +846,10 @@ theorem depFold_map (A : c.Acyclic) {β : Type v} {γ : Type w}
   | intro item _ ih =>
       rw [c.depFold_eq A combine item, c.depFold_eq A combine' item, hom]
       by_cases admitted : item ∈ c.items
-      · simp only [if_pos admitted, List.map_map]
+      · simp only [ite_eq_left admitted, List.map_map]
         congr 1
         exact List.map_congr_left fun child member => ih child ⟨admitted, member⟩
-      · simp only [if_neg admitted, List.map_nil]
+      · simp only [ite_eq_right admitted, List.map_nil]
 
 
 /-- An algebra that preserves a property yields that property for every
@@ -863,11 +863,11 @@ theorem depFold_preserves (A : c.Acyclic) {β : Type v}
       rw [c.depFold_eq A combine item]
       apply closed
       by_cases admitted : item ∈ c.items
-      · simp only [if_pos admitted]
+      · simp only [ite_eq_left admitted]
         intro value member
         obtain ⟨child, included, rfl⟩ := List.mem_map.mp member
         exact ih child ⟨admitted, included⟩
-      · simp only [if_neg admitted, List.not_mem_nil, false_implies, implies_true]
+      · simp only [ite_eq_right admitted, List.not_mem_nil, false_implies, implies_true]
 
 /-- **Incremental rebuild is sound.** If a fold changes only at changed items,
 its values outside the affected set do not change. -/
@@ -974,7 +974,7 @@ theorem FoldDerivation.value_eq_depFold (A : c.Acyclic) {β : Type v}
           rw [List.map_cons, ih child ⟨admitted, included child List.mem_cons_self⟩ value derivation,
             inductionHypothesis (fun other member => included other (List.mem_cons_of_mem _ member))]
       rw [values children (fun _ member => member), c.depFold_eq A combine item,
-        if_pos admitted]
+        ite_eq_left admitted]
 
 /-- A closed acyclic catalogue derives the executable fold's value at every
 admitted item, by the independent judgment. -/
@@ -984,7 +984,7 @@ theorem depFold_has_derivation (A : c.Acyclic) {β : Type v}
     c.FoldDerivation combine item (c.depFold A combine item) := by
   induction acc_of_accCode (A.accCode item) with
   | intro item _ ih =>
-    rw [c.depFold_eq A combine item, if_pos admitted]
+    rw [c.depFold_eq A combine item, ite_eq_left admitted]
     apply FoldDerivation.node admitted
     rw [List.forall₂_map_right_iff, List.forall₂_same]
     intro child member
@@ -1010,7 +1010,7 @@ theorem unfoldingWork_eq (A : c.Acyclic) (localWork : α → Nat)
     c.unfoldingWork A localWork item =
       localWork item + ((c.deps item).map (c.unfoldingWork A localWork)).sum := by
   exact (c.depFold_eq A (fun item childWork => localWork item + childWork.sum) item).trans
-    (by rw [if_pos admitted])
+    (by rw [ite_eq_left admitted])
 
 end Catalogue
 
@@ -1093,7 +1093,7 @@ theorem Graph.sourceValuation_eq (graph : Graph) (acyclic : graph.catalogue.Acyc
   change graph.catalogue.depFold acyclic graph.sourceCombine node =
     graph.sourceCombine node ((graph.catalogue.deps node).map
       (graph.catalogue.depFold acyclic graph.sourceCombine))
-  rw [graph.catalogue.depFold_eq, if_pos admitted]
+  rw [graph.catalogue.depFold_eq, ite_eq_left admitted]
 
 theorem Graph.dependencyDepth_eq (graph : Graph) (acyclic : graph.catalogue.Acyclic) (node : Nat)
     (admitted : node ∈ graph.catalogue.items) :
@@ -1102,7 +1102,7 @@ theorem Graph.dependencyDepth_eq (graph : Graph) (acyclic : graph.catalogue.Acyc
   change graph.catalogue.depFold acyclic graph.depthCombine node =
     graph.depthCombine node ((graph.catalogue.deps node).map
       (graph.catalogue.depFold acyclic graph.depthCombine))
-  rw [graph.catalogue.depFold_eq, if_pos admitted]
+  rw [graph.catalogue.depFold_eq, ite_eq_left admitted]
 
 /-- A closed source catalogue independently derives the paired result;
 the computed cache is not an assumption of this judgment. -/
@@ -3106,7 +3106,7 @@ open Mettapedia.Machines
 theorem step_of_stopped (graph : Graph) (maximum : Nat) (state : State)
     (stopped : state.status ≠ .pending) (metric : Metric := .unfolding) :
     step graph maximum state metric = state := by
-  simp only [step, if_pos stopped]
+  simp only [step, ite_eq_left stopped]
 
 theorem run_of_stopped (graph : Graph) (maximum fuel : Nat) (state : State)
     (stopped : state.status ≠ .pending) (metric : Metric := .unfolding) :
@@ -3131,9 +3131,9 @@ theorem sliceMachine_run (graph : Graph) (maximum fuel : Nat) (state : State) :
   | zero => rfl
   | succ fuel ih =>
       by_cases pending : state.status = .pending
-      · simpa only [MachineCore.runSlice, sliceMachine, if_pos pending, run] using
+      · simpa only [MachineCore.runSlice, sliceMachine, ite_eq_left pending, run] using
           ih (step graph maximum state)
-      · simp only [MachineCore.runSlice, sliceMachine, if_neg pending]
+      · simp only [MachineCore.runSlice, sliceMachine, ite_eq_right pending]
         exact (run_of_stopped graph maximum (fuel + 1) state pending).symm
 
 open scoped BigOperators
@@ -3239,12 +3239,12 @@ theorem step_continuation_exact (graph : Graph) (maximum : Nat) (state : State)
       structuralRank graph (step graph maximum state) + 1 = structuralRank graph state := by
   unfold step at continues ⊢
   by_cases stopped : state.status ≠ .pending
-  · simp only [if_pos stopped] at continues
+  · simp only [ite_eq_left stopped] at continues
     exact False.elim (stopped continues)
-  · simp only [if_neg stopped] at continues ⊢
+  · simp only [ite_eq_right stopped] at continues ⊢
     by_cases refused : state.capacity ≠ graph.nodes.length ∨ state.stack = [] ∨ state.ticks = maximum
     · simp [refused, fail] at continues
-    · simp only [if_neg refused] at continues ⊢
+    · simp only [ite_eq_right refused] at continues ⊢
       let paid : State := { state with ticks := state.ticks + 1 }
       have paidValid : Valid graph maximum paid :=
         valid.withCounters (state.ticks + 1) state.indexVisits (by
@@ -3257,12 +3257,12 @@ theorem step_continuation_exact (graph : Graph) (maximum : Nat) (state : State)
         simp only [stack] at continues
         simp only
         by_cases finished : frame.row = (graph.rows frame.node).length
-        · simp only [if_pos finished]
+        · simp only [ite_eq_left finished]
           have progress := structuralRank_finish graph maximum paid paidValid frame rest stack finished
           have same : structuralRank graph paid = structuralRank graph state := rfl
           rw [same] at progress
           exact ⟨rfl, by simpa only [paid, stack] using progress⟩
-        · simp only [if_neg finished] at continues ⊢
+        · simp only [ite_eq_right finished] at continues ⊢
           cases found : (graph.rows frame.node)[frame.row]? with
           | none => simp [found, fail] at continues
           | some row =>
@@ -3272,7 +3272,7 @@ theorem step_continuation_exact (graph : Graph) (maximum : Nat) (state : State)
             by_cases badRow : row.physical = 0 ∨
                 (row.successor.any fun child => graph.nodes.length ≤ child)
             · simp [badRow, fail] at continues
-            · simp only [if_neg badRow] at continues ⊢
+            · simp only [ite_eq_right badRow] at continues ⊢
               cases visited : ((graph.rows frame.node).take frame.row).findIdx?
                   (fun earlier => earlier.physical == row.physical) with
               | some index => simp [visited, fail] at continues
@@ -3306,7 +3306,7 @@ theorem step_continuation_exact (graph : Graph) (maximum : Nat) (state : State)
                     simp only
                     by_cases full : (frame :: rest).length = state.capacity
                     · simp [full, fail] at continues
-                    · simp only [if_neg full] at continues ⊢
+                    · simp only [ite_eq_right full] at continues ⊢
                       have progress := structuralRank_push graph scanned child childAdmitted color
                       rw [same] at progress
                       exact ⟨rfl, by simpa only [scanned, paid, stack] using progress⟩
@@ -3315,7 +3315,7 @@ theorem step_continuation_exact (graph : Graph) (maximum : Nat) (state : State)
                     simp only
                     by_cases overflow : state.memo child = maximum
                     · simp [overflow, fail] at continues
-                    · simp only [if_neg overflow] at continues ⊢
+                    · simp only [ite_eq_right overflow] at continues ⊢
                       have after : (addRow maximum scanned frame rest (1 + state.memo child)).status =
                           .pending := by simpa only [scanned, paid, stack] using continues
                       have progress := structuralRank_addRow graph maximum scanned frame rest stack available
@@ -3399,7 +3399,7 @@ theorem sliceMachine_final_with_structural_allowance (graph : Graph) (maximum : 
       (MachineCore.runSlice (sliceMachine graph maximum) (structuralRank graph state + 1) state).1 = none := by
   have stopped := run_stops_with_structural_allowance graph maximum
     (structuralRank graph state + 1) state valid (Nat.lt_succ_self _)
-  simp only [sliceMachine_run, sliceMachine, if_neg stopped]
+  simp only [sliceMachine_run, sliceMachine, ite_eq_right stopped]
 
 /-- The structural allowance produces an inspected verdict. Only `.bound`
 provides a finite-success certificate; the cycle, invalid-input/administrative
@@ -3422,7 +3422,7 @@ theorem initialized_run_verdict (graph : Graph) (maximum root : Nat) (state : St
       let value := (run graph maximum (structuralRank graph state + 1) state).memo
         (run graph maximum (structuralRank graph state + 1) state).root
       have reported : bound? (run graph maximum (structuralRank graph state + 1) state) = some value := by
-        simp only [bound?, if_pos verdict, value]
+        simp only [bound?, ite_eq_left verdict, value]
       have accepted := (bound_derived graph maximum _ value valid reported).1.accepted
       exact ⟨value, reported, by simpa only [run_root, init_root graph root state issued] using accepted⟩
   | cycle => exact Or.inr (Or.inl rfl)
@@ -3534,13 +3534,13 @@ theorem scan_account_exact (graph : Graph) (maximum fuel : Nat) (state : State) 
       · have later := ih (step graph maximum state)
         have monotone := (step_indexVisits_bounds graph maximum state
           (graph.nodes.map List.length).sum graph.rows_length_le_total).1
-        simp only [MachineCore.sliceCost_succ, sliceMachine, if_pos pending, run]
+        simp only [MachineCore.sliceCost_succ, sliceMachine, ite_eq_left pending, run]
         change state.indexVisits +
           (scanWork graph maximum state + MachineCore.sliceCost (sliceMachine graph maximum)
             (scanWork graph maximum) fuel (step graph maximum state)) = _
         unfold scanWork at *
         omega
-      · simp only [MachineCore.sliceCost_succ, sliceMachine, if_neg pending, Nat.add_zero]
+      · simp only [MachineCore.sliceCost_succ, sliceMachine, ite_eq_right pending, Nat.add_zero]
         rw [run_of_stopped graph maximum (fuel + 1) state pending]
 
 /-- Terminal probes perform no row scan. They are nevertheless real attempted
@@ -3553,9 +3553,9 @@ theorem attempted_scan_account_exact (graph : Graph) (maximum fuel : Nat) (state
   · have final := MachineCore.runSlice_under_budget_final (sliceMachine graph maximum) fuel state early
     have stopped : (MachineCore.runSlice (sliceMachine graph maximum) fuel state).1.status ≠ .pending := by
       simpa only [sliceMachine, ite_eq_right_iff, Option.some_ne_none, imp_false] using final
-    rw [if_pos early, scanWork_of_stopped graph maximum _ stopped, Nat.add_zero]
+    rw [ite_eq_left early, scanWork_of_stopped graph maximum _ stopped, Nat.add_zero]
     exact scan_account_exact graph maximum fuel state
-  · rw [if_neg early, Nat.add_zero]
+  · rw [ite_eq_right early, Nat.add_zero]
     exact scan_account_exact graph maximum fuel state
 
 /-- A scan-aware price for an actual attempt. Fixed service work, memory
@@ -3828,7 +3828,7 @@ theorem Graph.admissionValuation_eq_sourceValuation (graph : Graph)
     rw [graph.catalogue.depFold_eq acyclic (graph.admissionCombine answersAt) node,
       graph.catalogue.depFold_eq acyclic graph.sourceCombine node]
     by_cases admitted : node ∈ graph.catalogue.items
-    · rw [if_pos admitted, if_pos admitted]
+    · rw [ite_eq_left admitted, ite_eq_left admitted]
       have children :
           (graph.catalogue.deps node).map
               (graph.catalogue.depFold acyclic (graph.admissionCombine answersAt)) =
@@ -3847,7 +3847,7 @@ theorem Graph.admissionValuation_eq_sourceValuation (graph : Graph)
       exact graph.admissionCombine_eq_sourceCombine answersAt node
         ((graph.catalogue.deps node).map
           (graph.catalogue.depFold acyclic graph.sourceCombine)) aligned
-    · rw [if_neg admitted, if_neg admitted]
+    · rw [ite_eq_right admitted, ite_eq_right admitted]
       have emptyRows : graph.rows node = [] := by
         unfold Graph.rows
         cases found : graph.nodes[node]? with
@@ -3916,7 +3916,7 @@ private theorem unfoldingWork_outside (graph : Graph) (acyclic : graph.catalogue
   have rows := rows_of_outside graph outside
   have eq := graph.catalogue.depFold_eq acyclic
     (fun item childWork => (graph.rows item).length + childWork.sum) node
-  rw [if_neg outside] at eq
+  rw [ite_eq_right outside] at eq
   simp [rows] at eq
   exact eq
 

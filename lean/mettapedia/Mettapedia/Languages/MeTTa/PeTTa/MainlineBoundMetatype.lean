@@ -67,7 +67,7 @@ theorem attempt_sound {registered : String → Bool} {value expected : TypeTerm}
   | none => simp [solved] at accepted
   | some matched =>
     by_cases passed : clause.test registered (matched.applyTerm value) = true
-    · simp only [solved, bind, Option.bind, if_pos passed, Option.some.injEq] at accepted
+    · simp only [solved, bind, Option.bind, ite_eq_left passed, Option.some.injEq] at accepted
       subst bindings
       exact ⟨unifyTotal_sound _ _ solved, passed, unifyTotal_mgu _ _ solved⟩
     · simp [solved, passed] at accepted

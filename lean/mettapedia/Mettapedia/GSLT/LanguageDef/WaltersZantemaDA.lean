@@ -197,11 +197,11 @@ theorem semanticDigitProductNumeral_toPattern (schema : Schema)
       digitProductNumeral schema first second := by
   by_cases productZero : first * second = 0
   · simp only [semanticDigitProductNumeral, digitProductNumeral, productZero,
-      if_pos]
+      ite_eq_left]
     rfl
   · by_cases highZero : first * second / schema.radix = 0
     · simp only [semanticDigitProductNumeral, digitProductNumeral, productZero,
-        highZero, if_pos]
+        highZero, ite_eq_left]
       rfl
     · simp only [semanticDigitProductNumeral, digitProductNumeral, productZero,
         highZero]
@@ -526,7 +526,7 @@ theorem semanticDigitProductNumeral_denote (schema : Schema)
       simp [semanticDigitProductNumeral, productZero, highZero,
         SemanticTerm.denote, Nat.mod_eq_of_lt productLt]
     · have decomposition := Nat.mod_add_div (first * second) schema.radix
-      simp only [semanticDigitProductNumeral, productZero, highZero, if_false,
+      simp only [semanticDigitProductNumeral, productZero, highZero, ite_false,
         SemanticTerm.denote]
       simpa [Nat.add_comm, Nat.mul_comm] using decomposition
 
@@ -570,7 +570,7 @@ theorem authoredRule4_sound (schema : Schema) {first second : Nat}
           rw [quotientOne]
         _ = schema.radix + (first + second) % schema.radix := by ring
     simp only [authoredRule4, SemanticTerm.denote,
-      semanticCarryApply, carry, if_pos, digitSum]
+      semanticCarryApply, carry, ite_eq_left, digitSum]
     calc
       (schema.radix * valuation "x" + first) +
           (schema.radix * valuation "y" + second) =
@@ -587,7 +587,7 @@ theorem authoredRule4_sound (schema : Schema) {first second : Nat}
     have remainder : (first + second) % schema.radix = first + second :=
       Nat.mod_eq_of_lt sumLt
     simp only [authoredRule4, SemanticTerm.denote,
-      semanticCarryApply, carry, if_false, digitSum]
+      semanticCarryApply, carry, ite_false, digitSum]
     calc
       (schema.radix * valuation "x" + first) +
           (schema.radix * valuation "y" + second) =
@@ -636,7 +636,7 @@ theorem authoredRule8_sound (schema : Schema) {index : Nat}
           rw [quotientOne]
         _ = schema.radix + (1 + index) % schema.radix := by ring
     simp only [authoredRule8, SemanticTerm.denote,
-      semanticCarryApply, carry, if_pos, digitSum]
+      semanticCarryApply, carry, ite_eq_left, digitSum]
     calc
       schema.radix * valuation "x" + index + 1 =
           schema.radix * valuation "x" + (1 + index) := by ring
@@ -651,7 +651,7 @@ theorem authoredRule8_sound (schema : Schema) {index : Nat}
     have remainder : (1 + index) % schema.radix = 1 + index :=
       Nat.mod_eq_of_lt sumLt
     simp only [authoredRule8, SemanticTerm.denote,
-      semanticCarryApply, carry, if_false, digitSum]
+      semanticCarryApply, carry, ite_false, digitSum]
     calc
       schema.radix * valuation "x" + index + 1 =
           schema.radix * valuation "x" + (1 + index) := by ring

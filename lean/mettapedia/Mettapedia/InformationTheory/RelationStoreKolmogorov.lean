@@ -35,7 +35,7 @@ theorem throughAlgorithm_of_mem {U : Algorithm} {R : BinString → Option β}
   classical
   obtain ⟨hdom, hget⟩ := h
   unfold throughAlgorithm
-  rw [dif_pos hdom, hget]
+  rw [dite_eq_left hdom, hget]
 
 /-- A program shorter than `L` for the encoding of `s` describes `s` in fewer
 than `L` bits. -/

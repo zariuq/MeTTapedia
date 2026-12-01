@@ -118,7 +118,7 @@ theorem first_structural_readout {request : Request}
   unfold readFrontierStructural checkFrontierStructural checkStructural
   rw [first_represented request checked]
   simp only [lookup, beq_self_eq_true, List.any_cons, List.any_nil,
-    constructed, Option.isSome_some, Bool.or_false, Bool.and_self, if_true]
+    constructed, Option.isSome_some, Bool.or_false, Bool.and_self, ite_true]
 
 theorem first_component_root {parent : Request} {expected : TypeExpr} {source : Pattern}
     (checked : componentAdmission parent expected source = true)
@@ -138,11 +138,11 @@ theorem first_component_root {parent : Request} {expected : TypeExpr} {source : 
     rw [same]
     exact checked
   unfold readComponentFormula
-  rw [if_pos checked]
+  rw [ite_eq_left checked]
   change readFrontierFormula request (run request 1 (start request)) (.root index) = some true
   simp only [readFrontierFormula, show request.plan.snapshot.language.terms[index]? =
       some declaration from lookup, show request.expected = .base declaration.category from sameSort,
-    beq_self_eq_true, if_true]
+    beq_self_eq_true, ite_true]
   apply first_structural_readout (former := ⟨index, declaration⟩) rootChecked lookup
   rw [rootSame]
   exact constructed
@@ -195,7 +195,7 @@ theorem existentialCoverage_conclusive {answers : List (Option Bool)} {outerComp
   split
   · exact ⟨true, rfl⟩
   · unfold existentialCoverage at checked
-    rw [if_pos checked]
+    rw [ite_eq_left checked]
     exact ⟨false, rfl⟩
 
 end Mettapedia.OSLF.NativeTypes.Structural

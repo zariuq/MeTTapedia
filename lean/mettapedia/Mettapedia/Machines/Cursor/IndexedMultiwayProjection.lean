@@ -45,7 +45,7 @@ theorem probe_exact (r : Range Key) (key : Key) (sorted : r.Sorted) :
     then decide (r.read (binaryPartition (fun i => decide (r.read i < key)) r.lo r.hi).1 = key)
     else false) = true ↔ _
   by_cases inRange : (binaryPartition (fun i => decide (r.read i < key)) r.lo r.hi).1 < r.hi
-  · rw [if_pos inRange]
+  · rw [ite_eq_left inRange]
     simp only [decide_eq_true_eq]
     constructor
     · intro same
@@ -61,7 +61,7 @@ theorem probe_exact (r : Range Key) (key : Key) (sorted : r.Sorted) :
         have notSmaller := after _ le_rfl inRange
         simp only [decide_eq_false_iff_not] at notSmaller
         exact False.elim (notSmaller (by simpa [same] using smaller))
-  · rw [if_neg inRange]
+  · rw [ite_eq_right inRange]
     simp only [Bool.false_eq_true, false_iff, not_exists, not_and]
     intro i lo hi same
     have smaller := before i lo (by omega)

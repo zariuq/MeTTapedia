@@ -276,7 +276,7 @@ theorem collectWorlds_incomplete_of_open {root : Configuration T O} (member : ro
       .incomplete (worlds.map fun root => branchBag A label catalogue budget root observe respects).sum := by
   classical
   unfold collectWorlds
-  rw [if_neg fun closed => open_ (closed root member)]
+  rw [ite_eq_right fun closed => open_ (closed root member)]
 
 /-- **Complete collection is exact**: every world contributes the observation of each of its
 terminal causal classes, once. -/
@@ -304,8 +304,8 @@ theorem collectWorlds_perm {worlds' : List (Configuration T O)} (perm : worlds.P
       fun closed root member => closed root (perm.mem_iff.mp member)⟩
   unfold collectWorlds
   by_cases closed : ∀ root ∈ worlds, Closed A label catalogue budget root
-  · rw [if_pos closed, if_pos (conditions.mp closed), sums]
-  · rw [if_neg closed, if_neg fun closed' => closed (conditions.mpr closed'), sums]
+  · rw [ite_eq_left closed, ite_eq_left (conditions.mp closed), sums]
+  · rw [ite_eq_right closed, ite_eq_right fun closed' => closed (conditions.mpr closed'), sums]
 
 /-- **Duplicates are kept**: the count of an answer adds over the worlds and their branches. -/
 theorem collectWorlds_count (a : Answer) [DecidableEq Answer] :

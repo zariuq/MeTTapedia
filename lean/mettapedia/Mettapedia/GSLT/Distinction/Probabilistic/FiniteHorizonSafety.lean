@@ -58,7 +58,7 @@ theorem survival_nonneg (transition : ℕ → State → SubDistribution State) (
   | zero => simp [survival]; split_ifs <;> norm_num
   | succ n ih =>
       by_cases admitted : safe state
-      · rw [survival, if_pos admitted]
+      · rw [survival, ite_eq_left admitted]
         exact Finset.sum_nonneg fun target _ =>
           mul_nonneg ((transition time state).nonneg target) (ih _ _)
       · simp [survival, admitted]
@@ -70,7 +70,7 @@ theorem survival_le_one (transition : ℕ → State → SubDistribution State) (
   | zero => simp [survival]; split_ifs <;> norm_num
   | succ n ih =>
       by_cases admitted : safe state
-      · rw [survival, if_pos admitted]
+      · rw [survival, ite_eq_left admitted]
         calc
           _ ≤ ∑ target ∈ (transition time state).weight.support,
               (transition time state).weight target * 1 :=
@@ -94,7 +94,7 @@ theorem survival_ge (transition : ℕ → State → SubDistribution State) (safe
       let law := transition time state
       let weight := survivalBound keep (time + 1) n
       have weightNonneg : 0 ≤ weight := survivalBound_nonneg keep nonneg _ _
-      rw [survival, if_pos admitted]
+      rw [survival, ite_eq_left admitted]
       calc
         survivalBound keep time (n + 1) = keep time * weight := rfl
         _ ≤ law.mass safe * weight :=
@@ -105,9 +105,9 @@ theorem survival_ge (transition : ℕ → State → SubDistribution State) (safe
           apply Finset.sum_le_sum
           intro target _
           by_cases stillSafe : safe target
-          · rw [if_pos stillSafe]
+          · rw [ite_eq_left stillSafe]
             exact mul_le_mul_of_nonneg_left (ih _ _ stillSafe) (law.nonneg target)
-          · rw [if_neg stillSafe, zero_mul]
+          · rw [ite_eq_right stillSafe, zero_mul]
             exact mul_nonneg (law.nonneg target) (survival_nonneg transition safe _ _ _)
 
 theorem survivalBound_constant (keep : ℝ) (time steps : ℕ) :
@@ -174,7 +174,7 @@ theorem survival_readback {Code : Type*} (read : State → Code)
   | succ n ih =>
       by_cases safeNow : safe (read state)
       · have fineSafe : (safe ∘ read) state := safeNow
-        rw [survival, if_pos fineSafe, survival, if_pos safeNow]
+        rw [survival, ite_eq_left fineSafe, survival, ite_eq_left safeNow]
         simp only [ih]
         exact read_expectation read _ _ (agrees time state) (survival observed safe (time + 1) n)
       · simp [survival, safeNow]
@@ -199,7 +199,7 @@ theorem trial_survival (keep : ℝ) (nonneg : 0 ≤ keep) (bounded : keep ≤ 1)
   induction steps generalizing time with
   | zero => simp [survival]
   | succ n ih =>
-      rw [survival, if_pos rfl]
+      rw [survival, ite_eq_left rfl]
       rw [Finset.sum_subset (Finset.subset_univ (trial keep nonneg bounded).weight.support)
         (f := fun target => (trial keep nonneg bounded).weight target *
           survival (fun _ _ => trial keep nonneg bounded) (· = true) (time + 1) n target)

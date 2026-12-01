@@ -73,7 +73,7 @@ theorem payload_from_materialize (states : States) (index : Nat) (types : List A
     have impossible := congrArg UInt32.toNat zero
     simp only [value, UInt32.toNat_zero] at impossible
     omega
-  simpa only [payload, nonzero, if_false, value, Nat.add_sub_cancel] using materialized
+  simpa only [payload, nonzero, ite_false, value, Nat.add_sub_cancel] using materialized
 
 def keyMatches (address : UInt64) (question : UInt32) (entry : Entry) : Bool :=
   entry.address != 0 && entry.address == address && entry.question == question
@@ -105,12 +105,12 @@ theorem inquiryRead_code (entries : Table) (states : States) (address : UInt64)
     (direct : Bool) (arena : UInt32) (epoch : UInt64) :
     inquiryRead entries states address (modeCode direct) arena epoch =
       read entries states address (modeCode direct) arena epoch := by
-  simp only [inquiryRead, mode_readback, Option.isSome_some, if_true]
+  simp only [inquiryRead, mode_readback, Option.isSome_some, ite_true]
 
 theorem inquiryRead_unsupported (entries : Table) (states : States) (address : UInt64)
     (question arena : UInt32) (epoch : UInt64) (unsupported : mode question = none) :
     inquiryRead entries states address question arena epoch = none := by
-  simp only [inquiryRead, unsupported, Option.isSome_none, Bool.false_eq_true, if_false]
+  simp only [inquiryRead, unsupported, Option.isSome_none, Bool.false_eq_true, ite_false]
 
 /-- The abstract memo retains all incarnation fields, rather than treating
 the address/question hash as proof of ownership. -/
@@ -167,11 +167,11 @@ theorem find_replace_other (entries : Table) (entry : Entry) (address : UInt64) 
           exact all.2
         have skip : keyMatches address question old = false := by
           rcases different with different | different <;> simp [keyMatches, fields.1, fields.2, Ne.symm different]
-        simpa only [List.filter_cons, removed, Bool.not_true, Bool.false_eq_true, if_false,
+        simpa only [List.filter_cons, removed, Bool.not_true, Bool.false_eq_true, ite_false,
           List.find?_cons, skip] using ih
       · have kept : keyMatches entry.address entry.question old = false := Bool.eq_false_of_not_eq_true removed
         cases selected : keyMatches address question old <;>
-          simp only [List.filter_cons, kept, Bool.not_false, if_true, List.find?_cons, selected]
+          simp only [List.filter_cons, kept, Bool.not_false, ite_true, List.find?_cons, selected]
         exact ih
 
 def storedPayload (states : States) (entry : Entry) : Option (Nat × Nat × Option (List Atom)) :=

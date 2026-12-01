@@ -216,7 +216,7 @@ theorem mem_insertAliasSource_iff {α : Type} [DecidableEq α]
       identity ∈ seen ∨ (identity = source ∧ source ≠ target) := by
   unfold insertAliasSource
   by_cases condition : source = target ∨ source ∈ seen
-  · rw [if_pos condition]
+  · rw [ite_eq_left condition]
     constructor
     · exact Or.inl
     · intro member
@@ -225,7 +225,7 @@ theorem mem_insertAliasSource_iff {α : Type} [DecidableEq α]
       · rcases condition with same | present
         · exact False.elim (different same)
         · exact present
-  · rw [if_neg condition]
+  · rw [ite_eq_right condition]
     simp only [List.mem_append, List.mem_singleton]
     constructor
     · intro member
@@ -423,13 +423,13 @@ theorem map_insertAliasSource
           logicVarExecutableName source ∈
             seen.map logicVarExecutableName := by
       simpa only [sameIff, memberIff] using condition
-    rw [if_pos condition, if_pos executableCondition]
+    rw [ite_eq_left condition, ite_eq_left executableCondition]
   · have executableCondition :
         ¬ (logicVarExecutableName source = logicVarExecutableName target ∨
           logicVarExecutableName source ∈
             seen.map logicVarExecutableName) := by
       simpa only [sameIff, memberIff] using condition
-    rw [if_neg condition, if_neg executableCondition, List.map_append]
+    rw [ite_eq_right condition, ite_eq_right executableCondition, List.map_append]
     rfl
 
 /-- Accumulator-general commutation of stable alias deduplication with an

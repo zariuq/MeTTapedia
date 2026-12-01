@@ -1839,7 +1839,7 @@ private theorem finishNormalizeReflectiveApply_quote_eq_of_not_drop
         declaration declaration.quoteConstructor [argument] =
       .apply declaration.quoteConstructor [argument] := by
   unfold Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution.finishNormalizeReflectiveApply
-  simp only [beq_self_eq_true, if_true]
+  simp only [beq_self_eq_true, ite_true]
   cases argument with
   | apply constructor arguments =>
       cases arguments with
@@ -2002,7 +2002,7 @@ theorem substituteAt_canonicalize_equationEquiv_of_resultsQuoted
                           assignment.assignment 0
                           (.apply declaration.dropConstructor [name])] := by
                   simp only [ReflectiveContextSupport.substituteAt, chosenQuote,
-                    if_true, List.map_cons, List.map_nil]
+                    ite_true, List.map_cons, List.map_nil]
                 rw [leftSubstitution] at cancellation
                 exact cancellation
               simpa [ReflectiveContextSupport.substituteAt,
@@ -2819,7 +2819,7 @@ theorem canonicalize_renameAmbientBVarsAt_factor
           · subst collectionType
             simp only [ContextSubstitution.renameAmbientBVarsAt,
               Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical.canonicalize,
-              beq_self_eq_true, if_true]
+              beq_self_eq_true, ite_true]
             rw [listFactor]
             let sourceCanonical :=
               Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical.canonicalizeList
@@ -2836,7 +2836,7 @@ theorem canonicalize_renameAmbientBVarsAt_factor
                       none) := by
                   dsimp [sourceCanonical]
                   simp only [Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical.canonicalize,
-                    beq_self_eq_true, if_true]
+                    beq_self_eq_true, ite_true]
               _ = Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical.canonicalize
                     declaration
                     (.collection declaration.parallelCollection

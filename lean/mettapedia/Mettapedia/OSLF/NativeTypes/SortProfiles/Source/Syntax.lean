@@ -78,7 +78,7 @@ theorem carries_read {carriers : Nat → TypeExpr} {code : Code language} {carri
     (formed : Carries carriers code carrier) : code.carrier? carriers = some carrier := by
   induction formed with
   | variableCode index => rfl
-  | constructor index arguments children ih => exact if_pos ih
+  | constructor index arguments children ih => exact ite_eq_left ih
 
 theorem carrier_read_carries (carriers : Nat → TypeExpr) (code : Code language) :
     ∀ carrier, code.carrier? carriers = some carrier → Carries carriers code carrier := by
@@ -106,7 +106,7 @@ theorem kinded_read {profile : Profile language} {sorts : Nat → HSort}
     code.kind? profile sorts = some sort := by
   induction formed with
   | variableCode index => rfl
-  | constructor index arguments children ih => exact if_pos ih
+  | constructor index arguments children ih => exact ite_eq_left ih
 
 theorem kind_read_kinded (profile : Profile language) (sorts : Nat → HSort) (code : Code language) :
     ∀ sort, code.kind? profile sorts = some sort → Kinded profile sorts code sort := by

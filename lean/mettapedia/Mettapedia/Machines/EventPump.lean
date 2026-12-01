@@ -345,7 +345,7 @@ theorem selective_receive_uses_oldest_match (s : Inbox) (accepts : Event → Boo
 theorem event_disposition_removes_only_its_pending_serial (s : Inbox) (id : Nat)
     (queued : s.phase id = some .queued) :
     pending (settle (claim s id) id) = (pending s).filter (fun e => decide (e.serial ≠ id)) := by
-  simp only [pending, claim, queued, if_pos, settle, List.filter_filter]
+  simp only [pending, claim, queued, ite_eq_left, settle, List.filter_filter]
   apply congrArg (fun predicate => s.journal.filter predicate)
   funext e
   by_cases same : e.serial = id
@@ -648,7 +648,7 @@ private theorem step_receipts_unique (s : Inbox) (action : Action)
           intro present
           have done := sound serial present
           simp [claimed] at done
-        simp only [step, settle, claimed, if_pos]
+        simp only [step, settle, claimed, ite_eq_left]
         apply List.nodup_append.mpr
         refine ⟨unique, by simp, ?_⟩
         intro a present b last equal
@@ -917,7 +917,7 @@ theorem pending_prefix_service (s : Inbox) (well : WellFormed s) (arrivals : Nat
   have old : event ∈ s.journal := (List.mem_filter.mp member).1
   obtain ⟨suffix, extended⟩ := pump_journal_extends (before.length + 1) arrivals s well
   refine ⟨finalWell.2.2.2.2 event.serial receipt, ?_, ?_, ?_⟩
-  · simpa only [if_pos receipt] using finalWell.2.2.2.1.count (a := event.serial)
+  · simpa only [ite_eq_left receipt] using finalWell.2.2.2.1.count (a := event.serial)
   · rw [extended]
     exact List.mem_append_left _ old
   · exact (well.1.2.1 event old).trans (pump_preserves_owner _ arrivals s).symm
@@ -957,7 +957,7 @@ theorem pump_receipt_origin (slots : Nat) (arrivals : Nat → List Event) (s : I
   obtain ⟨event, member, same⟩ := List.mem_map.mp known
   refine ⟨event, member, same, ?_, settled, ?_⟩
   · exact (finalWell.1.2.1 event member).trans (pump_preserves_owner slots arrivals s)
-  · simpa only [if_pos received] using finalWell.2.2.2.1.count (a := serial)
+  · simpa only [ite_eq_left received] using finalWell.2.2.2.1.count (a := serial)
 
 
 private theorem recordBurst_preserves_settlement (events : List Event) (s : Inbox)

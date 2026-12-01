@@ -79,7 +79,7 @@ theorem open_close (a : ℕ) : ∀ (t : Tm) (k : ℕ), LCAt k t →
     openAt k a (closeAt k a t) = t
   | bvar i, k, hlc => by
       have h : i < k := hlc
-      simp only [closeAt, openAt, if_neg (Nat.ne_of_lt h)]
+      simp only [closeAt, openAt, ite_eq_right (Nat.ne_of_lt h)]
   | fvar b, k, _ => by
       by_cases h : b = a
       · subst h; simp [closeAt, openAt]
@@ -95,7 +95,7 @@ theorem fvar_notMem_close (a : ℕ) : ∀ (t : Tm) (k : ℕ), ¬ FreeIn a (close
   | fvar b, k => by
       by_cases h : b = a
       · subst h; simp [closeAt, FreeIn]
-      · simpa [closeAt, if_neg h, FreeIn] using h
+      · simpa [closeAt, ite_eq_right h, FreeIn] using h
   | app f e, k => by
       simp only [closeAt, FreeIn]
       rintro (h | h)

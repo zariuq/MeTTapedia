@@ -3802,9 +3802,9 @@ theorem lintegral_nnnorm_tendsto_zero_of_integral_abs_tendsto_zero
           = ∫⁻ ω, ‖fn n ω - f ω‖ₑ ∂μ := by
             apply lintegral_congr_ae
             filter_upwards with ω
-            exact (enorm_eq_nnnorm (fn n ω - f ω)).symm
+            exact (eNorm_eq_nnNorm (fn n ω - f ω)).symm
       _ = ENNReal.ofReal (∫ ω, ‖fn n ω - f ω‖ ∂μ) := by
-          exact (ofReal_integral_norm_eq_lintegral_enorm (h_int n)).symm
+          exact (ofReal_integral_norm_eq_lintegral_eNorm (h_int n)).symm
       _ = ENNReal.ofReal (∫ ω, |fn n ω - f ω| ∂μ) := by
           simp only [Real.norm_eq_abs]
   simpa [h_eq] using h_ofReal
@@ -5084,12 +5084,12 @@ theorem successorMatrixPartialExchangeable_start_restrict_of_markovExchangeable_
     fun i => measurable_rowSuccessorVisitProcess (k := k) i
   have hf : Measurable (fun ω : ℕ → Fin k => fun j : Fin m' =>
       rowSuccessorVisitProcess (k := k) (anchor j) ω (σ' (anchor j) (idx j))) := by
-    apply measurable_pi_lambda
+    apply Measurable.of_eval
     intro j
     exact (measurable_pi_apply (σ' (anchor j) (idx j))).comp (hmeas_rsp (anchor j))
   have hg : Measurable (fun ω : ℕ → Fin k => fun j : Fin m' =>
       rowSuccessorVisitProcess (k := k) (anchor j) ω (idx j)) := by
-    apply measurable_pi_lambda
+    apply Measurable.of_eval
     intro j
     exact (measurable_pi_apply (idx j)).comp (hmeas_rsp (anchor j))
   apply MeasureTheory.Measure.ext_of_singleton

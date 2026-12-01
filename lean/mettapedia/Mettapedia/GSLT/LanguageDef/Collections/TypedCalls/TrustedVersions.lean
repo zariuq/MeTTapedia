@@ -195,14 +195,14 @@ theorem Holds.of_count {v : Atom} {T : Ty Empty} (h : count (info Γ v) T = 1) :
   unfold Holds
   split_ifs
   · unfold TypedCalls.guardCount
-    rw [if_neg (by omega), h]
+    rw [ite_eq_right (by omega), h]
   · exact h
 
 /-- Away from the metatype names a fact is the relation's. -/
 theorem Holds.count {v : Atom} {T : Ty Empty} (h : Holds Γ grounded v T) (hm : ¬ MetaName T) :
     TypedCalls.count (info Γ v) T = 1 := by
   unfold Holds at h
-  rwa [if_neg hm] at h
+  rwa [ite_eq_right hm] at h
 
 /-- Under functional declarations, a guard that succeeds meets the fact. -/
 theorem Holds.of_guardCount (hΓ : Functional Γ) {v : Atom} {T : Ty Empty}
@@ -288,7 +288,7 @@ theorem entryFacts_of_argCount (hΓ : Functional Γ) :
   | A :: As, v :: vs, h => by
       simp only [argCount] at h
       refine .cons (fun hg => ?_) (entryFacts_of_argCount hΓ fun h0 => h (by rw [h0, mul_zero]))
-      rw [if_pos hg] at h
+      rw [ite_eq_left hg] at h
       exact Holds.of_guardCount hΓ fun h0 => h (by rw [h0, zero_mul])
   | [], _ :: _, h => (h rfl).elim
   | _ :: _, [], h => by simp [argCount] at h
@@ -333,7 +333,7 @@ theorem version_eq_protocol {bodyP bodyV : (List Atom → Multiset Atom) → Lis
   | n + 1, vs, hvs => by
       simp only [protocolRun, versionRun]
       rw [chainCall_closed, argCount_of_entryFacts hvs, one_nsmul]
-      simp only [if_pos h.resultGuarded]
+      simp only [ite_eq_left h.resultGuarded]
       rw [h.calls _ _ (version_eq_protocol h n) (fun ws hws r hr => by
           rw [version_eq_protocol h n ws hws] at hr
           exact version_results h n ws hws r hr) vs hvs]
@@ -383,7 +383,7 @@ theorem checked_call_version {bodyP bodyV : (List Atom → Multiset Atom) → Li
     chainCall Γ (metatype grounded) (bodyV (versionRun bodyV n)) (arrow (As.map Ty.lift) R.lift) vs =
       bodyV (versionRun bodyV n) vs := by
   rw [chainCall_closed, argCount_of_entryFacts hvs, one_nsmul]
-  simp only [if_pos h.resultGuarded]
+  simp only [ite_eq_left h.resultGuarded]
   exact version_range_met h n vs hvs
 
 /-! ### Versions whose range is checked at the entry -/
@@ -449,7 +449,7 @@ theorem tail_version_eq_protocol (hΓ : Functional Γ)
       obtain ⟨A, C, hC, hP, hV⟩ := tail vs hvs
       simp only [protocolRun, versionRun]
       rw [chainCall_closed, argCount_of_entryFacts hvs, one_nsmul]
-      simp only [if_pos rg]
+      simp only [ite_eq_left rg]
       change rangeCheck Γ grounded R (bodyP _ vs) = _
       rw [hP, hV, rangeCheck_add, rangeCheck_add, rangeCheck_bind, rangeCheck_bind]
       congr 1
@@ -467,7 +467,7 @@ theorem tail_checked_call_eq (hΓ : Functional Γ)
       protocolRun Γ grounded bodyP (arrow (As.map Ty.lift) R.lift) (n + 1) vs := by
   rw [tail_version_eq_protocol hΓ rg tail (n + 1) vs hvs, chainCall_closed,
     argCount_of_entryFacts hvs, one_nsmul]
-  simp only [if_pos rg]
+  simp only [ite_eq_left rg]
   rfl
 
 /-! ### Tail chains through other heads -/
@@ -532,7 +532,7 @@ theorem chain_version_eq_protocol (hΓ : Functional Γ) {H : Type}
         subst hR
         simp only [protocolRunH, hrow]
         rw [chainCall_closed, argCount_of_entryFacts (hvs As R' hrow), one_nsmul]
-        simp only [if_pos rg]
+        simp only [ite_eq_left rg]
         exact checked
       refine ⟨?_, typedCase⟩
       cases hrow : rows h with
@@ -571,7 +571,7 @@ theorem checksAt_closed {As : List (Ty Empty)} {R : Ty Empty} {vs : List Atom}
     (rg : ResultGuarded R.lift) (h : argCount Γ (metatype grounded) As vs = 1) :
     ChecksAt Γ grounded (arrow (As.map Ty.lift) R.lift) vs R := fun body => by
   rw [chainCall_closed, h, one_nsmul]
-  simp only [if_pos rg]
+  simp only [ite_eq_left rg]
   rfl
 
 /-- What passed a range check meets the range's fact. -/
@@ -1362,8 +1362,8 @@ theorem count_int (Γ : Decls) (n : ℤ) : count (info Γ (.grounded (.int n))) 
   unfold count
   rw [info_int]
   unfold eff
-  simp only [Multiset.card_singleton, one_ne_zero, if_false, Multiset.filter_singleton]
-  rw [if_pos ⟨fun _ => default, (solves_append _ _ _).mpr ⟨by simp [classDeriv],
+  simp only [Multiset.card_singleton, one_ne_zero, ite_false, Multiset.filter_singleton]
+  rw [ite_eq_left ⟨fun _ => default, (solves_append _ _ _).mpr ⟨by simp [classDeriv],
     (solves_singleton _ _).mpr rfl⟩⟩]
   rfl
 
@@ -1391,7 +1391,7 @@ theorem lookup_of_mem_keys : ∀ (ρ : List (String × Atom)) (x : String), x �
 theorem holds_literal {c : String} {r : Atom} (h : Literal c r) : Holds Γ grounded r (.sym c) := by
   cases r with
   | grounded g =>
-      exact Holds.of_count (by rw [count_class Γ (show valueClass g = some c from h), if_pos rfl])
+      exact Holds.of_count (by rw [count_class Γ (show valueClass g = some c from h), ite_eq_left rfl])
   | symbol _ => exact (h : False).elim
   | var _ => exact (h : False).elim
   | expression _ => exact (h : False).elim
@@ -1945,9 +1945,9 @@ theorem tail_decomp (hΓ : Functional Γ) (hE : EnvOK Γ grounded res E) {en : S
             fun A ⟨C, hC, h⟩ => ⟨C, hC, fun o => ?_⟩
           · by_cases hw : w = truth
             · obtain ⟨A, C, hC, h⟩ := tail_decomp hΓ hE enRes ht ρ facts hct
-              exact ⟨A, C, hC, fun o => by rw [if_pos hw]; exact h o⟩
+              exact ⟨A, C, hC, fun o => by rw [ite_eq_left hw]; exact h o⟩
             · obtain ⟨A, C, hC, h⟩ := tail_decomp hΓ hE enRes he ρ facts hce
-              exact ⟨A, C, hC, fun o => by rw [if_neg hw]; exact h o⟩
+              exact ⟨A, C, hC, fun o => by rw [ite_eq_right hw]; exact h o⟩
           · rw [← h o]
             simp only [Expr.eval]
             rw [eval_noSelf E en o (fun _ => 0) c ρ hc']
@@ -2045,7 +2045,7 @@ variable {Γ grounded}
 /-- A type `get-type` never checks is not guarded. -/
 theorem demand_of_unchecked {A : Ty String} (h : Unchecked A) : demand A = .unchecked := by
   unfold demand
-  rw [if_neg, if_pos h]
+  rw [ite_eq_right, ite_eq_left h]
   rintro rfl
   exact h.elim (fun e => absurd e (by decide)) fun e => absurd e (by decide)
 
@@ -2342,19 +2342,19 @@ theorem repeated_rows_break_version (grounded : String → Bool) :
       {num 0} := by
     simp only [protocolRun]
     rw [chainCall_closed]
-    simp only [if_pos number_guarded]
+    simp only [ite_eq_left number_guarded]
     have argNil : argCount (decls.addRow "Cons" consRow) (metatype grounded) [listNumber]
         [sym "Nil"] = 1 := by
-      simp only [argCount, guardedList, if_true, mul_one]
+      simp only [argCount, guardedList, ite_true, mul_one]
       rw [guardCount_of_not_meta notMetaList, countNil]
     rw [argNil, one_nsmul, lsum_body_nil, Multiset.singleton_bind,
       guardCount_of_not_meta notMetaNumber, count_int, one_nsmul]
   simp only [protocolRun]
   rw [chainCall_closed]
-  simp only [if_pos number_guarded]
+  simp only [ite_eq_left number_guarded]
   have argFive : argCount (decls.addRow "Cons" consRow) (metatype grounded) [listNumber]
       [app "Cons" [num 5, sym "Nil"]] = 2 := by
-    simp only [argCount, guardedList, if_true, mul_one]
+    simp only [argCount, guardedList, ite_true, mul_one]
     rw [guardCount_of_not_meta notMetaList, countFive]
   rw [argFive, lsum_body_cons]
   simp only [protocolRun] at inner
@@ -2384,7 +2384,7 @@ theorem unproven_range_not_met (grounded : String → Bool) :
         (arrow (([] : List (Ty Empty)).map Ty.lift) (Ty.sym "Number" : Ty Empty).lift) [] = 0 := by
   have notMeta : ¬ MetaName (Ty.sym "Number") := by simp [MetaName]
   rw [chainCall_closed]
-  simp only [argCount, one_nsmul, if_pos number_guarded, Multiset.singleton_bind]
+  simp only [argCount, one_nsmul, ite_eq_left number_guarded, Multiset.singleton_bind]
   rw [guardCount_of_not_meta notMeta, count_class decls (g := .string "a") rfl]
   decide
 
@@ -2402,11 +2402,11 @@ theorem constant_closed_arrow (grounded : String → Bool) (res : String → Ty 
     HasType decls res Φ R (.const (sym "inc")) numArrow ∧
       argCount decls (metatype grounded) [numArrow] [sym "inc"] = 1 := by
   have count1 : count (info decls (sym "inc")) numArrow = 1 := by
-    rw [count_symbol_closed decls "inc" numArrow (by simp [decls]; rfl), if_pos rfl]
+    rw [count_symbol_closed decls "inc" numArrow (by simp [decls]; rfl), ite_eq_left rfl]
   have notMeta : ¬ MetaName numArrow := by simp [MetaName, numArrow, arrow]
   have guarded : demand (numArrow.lift : Ty String) = .guarded := by decide
   refine ⟨.const count1, ?_⟩
-  simp only [argCount, guarded, if_true, mul_one]
+  simp only [argCount, guarded, ite_true, mul_one]
   rw [guardCount_of_not_meta notMeta, count1]
 
 /-- **A closed symbol type that differs from the formal gives no fact**: `dblS`,
@@ -2419,13 +2419,13 @@ theorem constant_other_arrow (grounded : String → Bool) (res : String → Ty E
       argCount decls (metatype grounded) [numArrow] [sym "dblS"] = 0 := by
   have count0 : count (info decls (sym "dblS")) numArrow = 0 := by
     rw [count_symbol_closed decls "dblS" (arrow [.sym "String"] (.sym "String")) (by simp [decls]; rfl),
-      if_neg (by simp [numArrow, arrow])]
+      ite_eq_right (by simp [numArrow, arrow])]
   have notMeta : ¬ MetaName numArrow := by simp [MetaName, numArrow, arrow]
   have guarded : demand (numArrow.lift : Ty String) = .guarded := by decide
   refine ⟨fun h => ?_, ?_⟩
   · cases h with
     | const hc => rw [count0] at hc; cases hc
-  · simp only [argCount, guarded, if_true, mul_one]
+  · simp only [argCount, guarded, ite_true, mul_one]
     rw [guardCount_of_not_meta notMeta, count0]
 
 /-! ### Versions whose range is checked at the entry -/
@@ -2561,20 +2561,20 @@ theorem used_call_breaks (grounded : String → Bool) :
   have notMeta : ¬ MetaName (Ty.sym "Number") := by simp [MetaName]
   have guarded : demand ((Ty.sym "Number" : Ty Empty).lift) = .guarded := by decide
   have argNum : ∀ k : ℤ, argCount decls (metatype grounded) [.sym "Number"] [num k] = 1 := fun k => by
-    simp only [argCount, guarded, if_true, mul_one]
+    simp only [argCount, guarded, ite_true, mul_one]
     rw [guardCount_of_not_meta notMeta, count_int]
   refine ⟨?_, ?_⟩
   · have inner : protocolRun decls grounded usedBody
         (arrow ([Ty.sym "Number"].map Ty.lift) (Ty.sym "Number" : Ty Empty).lift) 1 [num 0] = 0 := by
       simp only [protocolRun]
       rw [chainCall_closed, argNum, one_nsmul]
-      simp only [if_pos number_guarded]
+      simp only [ite_eq_left number_guarded]
       show (({str "s"} : Multiset Atom).bind fun r =>
         guardCount (info decls r) (.sym "Number") (metatype grounded r) • {r}) = 0
       exact (range_number grounded).1
     simp only [protocolRun]
     rw [chainCall_closed, argNum, one_nsmul]
-    simp only [if_pos number_guarded]
+    simp only [ite_eq_left number_guarded]
     simp only [protocolRun] at inner
     show ((((chainCall decls (metatype grounded) (usedBody fun _ => 0)
         (arrow ([Ty.sym "Number"].map Ty.lift) (Ty.sym "Number" : Ty Empty).lift) [num 0]).bind
@@ -2603,7 +2603,7 @@ theorem argCount_number {Γ : Decls} (grounded : String → Bool) (n : ℤ) :
     argCount Γ (metatype grounded) [.sym "Number"] [num n] = 1 := by
   have notMeta : ¬ MetaName (Ty.sym "Number") := by simp [MetaName]
   have guarded : demand ((Ty.sym "Number" : Ty Empty).lift) = .guarded := by decide
-  simp only [argCount, guarded, if_true, mul_one]
+  simp only [argCount, guarded, ite_true, mul_one]
   rw [guardCount_of_not_meta notMeta, count_int]
 
 /-- `(-> Number %Undefined% …)` passes a number and any second argument once. -/
@@ -2612,7 +2612,7 @@ theorem cnt_argCount (grounded : String → Bool) (n : ℤ) (a : Atom) :
   have notMeta : ¬ MetaName (Ty.sym "Number") := by simp [MetaName]
   have guarded : demand ((Ty.sym "Number" : Ty Empty).lift) = .guarded := by decide
   have unchecked : demand ((Ty.sym "%Undefined%" : Ty Empty).lift) ≠ .guarded := by decide
-  simp only [argCount, guarded, if_true, if_neg unchecked, mul_one]
+  simp only [argCount, guarded, ite_true, ite_eq_right unchecked, mul_one]
   rw [guardCount_of_not_meta notMeta, count_int]
 
 theorem string_guarded : ResultGuarded ((Ty.sym "String" : Ty Empty).lift) := by decide
@@ -2706,7 +2706,7 @@ theorem cnt_succ (grounded : String → Bool) (k : ℕ) (o : Option (Ty Empty)) 
       machineRunS decls grounded cntOwe cntSteps k (o.or (some (.sym "Number"))) .cnt
         [num (n - 1), num (m + 1)] := by
   show (cntSteps .cnt _ [num n, num m]).bind _ = _
-  simp only [cntSteps, if_neg hn, plus, Multiset.map_singleton, Multiset.singleton_bind, cntOwe]
+  simp only [cntSteps, ite_eq_right hn, plus, Multiset.map_singleton, Multiset.singleton_bind, cntOwe]
 
 /-- **A call outside a tail position starts its own chain** (`(+ 1 (cnt 10 0))` of
 `prepared_return_checks`): `(cnt 3 0)` runs as an activation owing `Number`, its
@@ -2771,8 +2771,8 @@ theorem hand_hyps (grounded : String → Bool) :
       cases hT
       have notMetaS : ¬ MetaName (Ty.sym "String") := by simp [MetaName]
       rw [chainCall_closed, argCount_number, one_nsmul]
-      simp only [handSteps, outcomeAnswers, Multiset.singleton_bind, if_pos string_guarded]
-      rw [guardCount_of_not_meta notMetaS, count_class decls (g := .string "done") rfl, if_pos rfl, one_nsmul]
+      simp only [handSteps, outcomeAnswers, Multiset.singleton_bind, ite_eq_left string_guarded]
+      rw [guardCount_of_not_meta notMetaS, count_class decls (g := .string "done") rfl, ite_eq_left rfl, one_nsmul]
   congr := by
     rintro o (_ | _) vs hA O O' - -
     · obtain ⟨-, n, m, rfl⟩ := hA
@@ -2804,7 +2804,7 @@ theorem hand_succ (grounded : String → Bool) (k : ℕ) (o : Option (Ty Empty))
     machineRunS decls grounded handOwe handSteps (k + 1) o .hand [num n, a] =
       machineRunS decls grounded handOwe handSteps k (o.or (some (.sym "Number"))) .hand [num (n - 1), a] := by
   show (handSteps .hand _ [num n, a]).bind _ = _
-  simp only [handSteps, if_neg hn, Multiset.singleton_bind, handOwe]
+  simp only [handSteps, ite_eq_right hn, Multiset.singleton_bind, handOwe]
 
 theorem label_run (grounded : String → Bool) (k : ℕ) (o : Option (Ty Empty)) (a : Atom) :
     machineRunS decls grounded handOwe handSteps (k + 1) o .label [a] = owedCheck decls grounded o {str "done"} := by
@@ -2933,20 +2933,20 @@ theorem owe_caller_breaks (grounded : String → Bool) (k : ℕ) :
       {num 5} := by
     rw [let_run]
     simp only [letOwe, owedCheck]
-    rw [rangeCheck_value grounded (g := .string "s") (c := "String") rfl notMetaS, if_pos rfl,
-      Multiset.singleton_bind, rangeCheck_value grounded (g := .int 5) (c := "Number") rfl notMeta, if_pos rfl]
+    rw [rangeCheck_value grounded (g := .string "s") (c := "String") rfl notMetaS, ite_eq_left rfl,
+      Multiset.singleton_bind, rangeCheck_value grounded (g := .int 5) (c := "Number") rfl notMeta, ite_eq_left rfl]
   refine ⟨?_, right, ?_, fun h => ?_⟩
   · rw [← machine_call_eq_protocol decls_functional (let_hyps grounded) (h := .main) ⟨rfl, 1, rfl⟩]
     exact right
   · rw [let_run]
     simp only [letOweCaller, owedCheck]
-    rw [rangeCheck_value grounded (g := .string "s") (c := "String") rfl notMeta, if_neg (by decide)]
+    rw [rangeCheck_value grounded (g := .string "s") (c := "String") rfl notMeta, ite_eq_right (by decide)]
     rfl
   · have := h fun _ => {str "s"}
     rw [chainCall_closed, argCount_number, one_nsmul] at this
-    simp only [Multiset.singleton_bind, if_pos string_guarded] at this
-    rw [guardCount_of_not_meta notMetaS, count_class decls (g := .string "s") rfl, if_pos rfl, one_nsmul,
-      rangeCheck_value grounded (g := .string "s") (c := "String") rfl notMeta, if_neg (by decide)] at this
+    simp only [Multiset.singleton_bind, ite_eq_left string_guarded] at this
+    rw [guardCount_of_not_meta notMetaS, count_class decls (g := .string "s") rfl, ite_eq_left rfl, one_nsmul,
+      rangeCheck_value grounded (g := .string "s") (c := "String") rfl notMeta, ite_eq_right (by decide)] at this
     exact Multiset.singleton_ne_zero _ this
 
 /-! ### The tail condition is the relation's -/
@@ -3049,7 +3049,7 @@ theorem mixed_equations_break (grounded : String → Bool) :
         (arrow ([Ty.sym "Number"].map Ty.lift) (Ty.sym "Number" : Ty Empty).lift) 1 [num 0] = 0 := by
       simp only [protocolRun]
       rw [chainCall_closed, argNum, one_nsmul, ml_body_zero]
-      simp only [if_pos number_guarded, Multiset.singleton_bind]
+      simp only [ite_eq_left number_guarded, Multiset.singleton_bind]
       rw [guardCount_of_not_meta (by simp [MetaName]), count_class decls (g := .string "z") rfl]
       simp
     simp only [protocolRun] at inner ⊢
@@ -3361,7 +3361,7 @@ theorem tree_protocol_zero (grounded : String → Bool)
   simp only [protocolRun]
   rw [chainCall_closed]
   have zero : argCount treeDecls (metatype grounded) [treeTy] [v] = 0 := by
-    simp only [argCount, (show demand (treeTy.lift : Ty String) = .guarded by decide), if_true, mul_one]
+    simp only [argCount, (show demand (treeTy.lift : Ty String) = .guarded by decide), ite_true, mul_one]
     rw [guardCount_of_not_meta (by simp [MetaName]) v, hv]
   rw [zero, zero_nsmul]
 
@@ -3516,12 +3516,12 @@ theorem mk_version : ∀ k m : ℕ, versionRun mkBody (k + 1 + m) [num k] = {ful
   | 0, m => by
       rw [show 0 + 1 + m = m + 1 by omega]
       show mkBody (versionRun mkBody m) [num 0] = _
-      rw [mk_body, if_pos rfl]
+      rw [mk_body, ite_eq_left rfl]
       rfl
   | k + 1, m => by
       rw [show k + 1 + 1 + m = (k + 1 + m) + 1 by omega]
       show mkBody (versionRun mkBody (k + 1 + m)) [num ((k + 1 : ℕ) : ℤ)] = _
-      rw [mk_body, if_neg (by omega), show ((k + 1 : ℕ) : ℤ) - 1 = (k : ℤ) by push_cast; ring,
+      rw [mk_body, ite_eq_right (by omega), show ((k + 1 : ℕ) : ℤ) - 1 = (k : ℤ) by push_cast; ring,
         mk_version k m]
       simp [fullTree]
 
@@ -3555,7 +3555,7 @@ theorem tsize_mk (grounded : String → Bool) :
   have machine : ((structuralRun treeDecls grounded mkBody mkBody [.sym "Number"] treeTy 7 [num 6]).bind
       fun t => structuralRun treeDecls grounded tsizeBody tsizeBody [treeTy] (.sym "Number") 7 [t]) =
         {num 127} := by
-    rw [structuralRun, if_pos mkAcc, hmk, Multiset.singleton_bind, structuralRun, if_pos treeAcc, hts]
+    rw [structuralRun, ite_eq_left mkAcc, hmk, Multiset.singleton_bind, structuralRun, ite_eq_left treeAcc, hts]
   refine ⟨machine, ?_⟩
   rw [← structuralRun_oracle (mk_hyps grounded) 7, ← structuralRun_oracle (tsize_hyps grounded) 7]
   exact machine
@@ -3568,7 +3568,7 @@ theorem tsize_bad (grounded : String → Bool) (n : ℕ) :
         [nodeA (num 1) (num 2)] = 0 := by
   have bad := tree_bad_rejected (num 1) (num 2) (.inl (num_not_tree 1))
   refine ⟨bad, ?_⟩
-  rw [structuralRun, if_neg bad]
+  rw [structuralRun, ite_eq_right bad]
   exact tree_protocol_zero grounded _ _ n _ (node_count_zero _ _ (.inl (num_not_tree 1)))
 
 /-- `(= (twice $t) (+ (tsize $t) (tsize $t)))`, untyped: its calls to `tsize`, read
@@ -3594,10 +3594,10 @@ theorem twice_checked (grounded : String → Bool) :
   · show ((structuralRun treeDecls grounded tsizeBody tsizeBody [treeTy] (.sym "Number") 3
       [fullTree 1]).bind fun a => (structuralRun treeDecls grounded tsizeBody tsizeBody [treeTy]
         (.sym "Number") 3 [fullTree 1]).bind fun b => plus a b) = _
-    rw [structuralRun, if_pos treeAcc, three]
+    rw [structuralRun, ite_eq_left treeAcc, three]
     simp [plus]
   · unfold twiceBody
-    rw [structuralRun, if_neg (tree_bad_rejected _ _ (.inr (num_not_tree 7))),
+    rw [structuralRun, ite_eq_right (tree_bad_rejected _ _ (.inr (num_not_tree 7))),
       tree_protocol_zero grounded _ _ 2 _ bad, Multiset.zero_bind]
 
 /-- `(= (tag $t) 1)` at `(: tag (-> Tree Number))`. -/
@@ -3632,7 +3632,7 @@ theorem tag_needs_check (grounded : String → Bool) :
         [nodeA (num 1) (num 2)] = 0 := by
   have bad := node_count_zero (num 1) (num 2) (.inl (num_not_tree 1))
   refine ⟨tag_body _ _, tree_protocol_zero grounded _ _ 0 _ bad, ?_⟩
-  rw [structuralRun, if_neg (tree_bad_rejected _ _ (.inl (num_not_tree 1)))]
+  rw [structuralRun, ite_eq_right (tree_bad_rejected _ _ (.inl (num_not_tree 1)))]
   exact tree_protocol_zero grounded _ _ 0 _ bad
 
 /-- `(= (mkbad $n) (if (== $n 0) Leaf 5))`. -/
@@ -3684,20 +3684,20 @@ theorem mkbad_answers (grounded : String → Bool) :
         structuralRun treeDecls grounded tsizeBody tsizeBody [treeTy] (.sym "Number") 1 [t]) = 0 := by
   have none1 : protocolRun treeDecls grounded mkbadBody mkRow 1 [num 1] = 0 := by
     simp only [protocolRun]
-    rw [chainCall_closed, argCount_number, one_nsmul, mkbad_body, if_neg (by decide)]
-    simp only [if_pos tree_guarded, Multiset.singleton_bind]
+    rw [chainCall_closed, argCount_number, one_nsmul, mkbad_body, ite_eq_right (by decide)]
+    simp only [ite_eq_left tree_guarded, Multiset.singleton_bind]
     rw [guardCount_of_not_meta (by simp [MetaName]), num_not_tree, zero_nsmul]
   have leaf0 : protocolRun treeDecls grounded mkbadBody mkRow 1 [num 0] = {leafA} := by
     simp only [protocolRun]
-    rw [chainCall_closed, argCount_number, one_nsmul, mkbad_body, if_pos rfl]
-    simp only [if_pos tree_guarded, Multiset.singleton_bind]
+    rw [chainCall_closed, argCount_number, one_nsmul, mkbad_body, ite_eq_left rfl]
+    simp only [ite_eq_left tree_guarded, Multiset.singleton_bind]
     rw [guardCount_of_not_meta (by simp [MetaName]), leaf_tree, one_nsmul]
   have leafAcc : MachineAccepts treeDecls [treeTy] [leafA] :=
     .cons (.inr (.inl ⟨tree_structural, leaf_tree⟩)) .nil
   refine ⟨?_, none1, leaf0, ?_, ?_⟩
   · show mkbadBody (versionRun mkbadBody 0) [num 1] = _
-    rw [mkbad_body, if_neg (by decide)]
-  · rw [leaf0, Multiset.singleton_bind, structuralRun, if_pos leafAcc]
+    rw [mkbad_body, ite_eq_right (by decide)]
+  · rw [leaf0, Multiset.singleton_bind, structuralRun, ite_eq_left leafAcc]
     exact tsize_version 0 0
   · rw [none1, Multiset.zero_bind]
 
@@ -3820,7 +3820,7 @@ theorem tagged_mk (grounded : String → Bool) :
   have machine : ((structuralRun treeDecls grounded mkBody mkBody [.sym "Number"] treeTy 4 [num 3]).bind
       fun t => structuralRun treeDecls grounded taggedBody taggedBody [treeTy, undefTy] (.sym "Number") 4
         [t, sym "anything"]) = {num 8} := by
-    rw [structuralRun, if_pos mkAcc, hmk, Multiset.singleton_bind, structuralRun, if_pos treeAcc, htg]
+    rw [structuralRun, ite_eq_left mkAcc, hmk, Multiset.singleton_bind, structuralRun, ite_eq_left treeAcc, htg]
   refine ⟨machine, ?_⟩
   rw [← structuralRun_oracle (mk_hyps grounded) 4, ← structuralRun_oracle (tagged_hyps grounded) 4]
   exact machine

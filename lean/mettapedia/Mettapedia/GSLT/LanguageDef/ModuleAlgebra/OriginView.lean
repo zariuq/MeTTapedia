@@ -139,9 +139,9 @@ theorem orderedJoin_agrees (first second : List (Entry Origin Label Body)) :
 theorem check_eq_some_iff {entries : Fragment (Origin := Origin) (Label := Label) (Body := Body)}
     {p : Presentation Origin Label Body} : check entries = some p ↔ entries = p.val := by
   by_cases h : Valid entries
-  · simp only [check, dif_pos h, Option.some.injEq]
+  · simp only [check, dite_eq_left h, Option.some.injEq]
     exact Subtype.ext_iff
-  · simp only [check, dif_neg h, reduceCtorEq, false_iff]
+  · simp only [check, dite_eq_right h, reduceCtorEq, false_iff]
     intro same
     exact h (same ▸ p.property)
 

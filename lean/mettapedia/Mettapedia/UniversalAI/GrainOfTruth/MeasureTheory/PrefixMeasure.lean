@@ -52,13 +52,13 @@ theorem tailPrefix_truncate {t m : ℕ} (traj : Trajectory) :
 
 theorem headPrefix_measurable {t m : ℕ} : Measurable (headPrefix (t := t) (m := m)) := by
   classical
-  apply measurable_pi_lambda
+  apply Measurable.of_eval
   intro i
   exact measurable_pi_apply (⟨i.val, Nat.lt_of_lt_of_le i.isLt (Nat.le_add_right t m)⟩ : Fin (t + m))
 
 theorem tailPrefix_measurable {t m : ℕ} : Measurable (tailPrefix (t := t) (m := m)) := by
   classical
-  apply measurable_pi_lambda
+  apply Measurable.of_eval
   intro j
   exact measurable_pi_apply (⟨t + j.val, Nat.add_lt_add_left j.isLt t⟩ : Fin (t + m))
 

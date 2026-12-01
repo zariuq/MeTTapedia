@@ -127,7 +127,7 @@ theorem typedTheory_symbol (theory : Theory) (codes : String) (extra : String �
     (e.typedTheory theory codes extra).constType (e.name s) =
       some (e.declaredType (.con codes) s) := by
   have found : ∃ s', e.name s' = e.name s := ⟨s, rfl⟩
-  simp only [typedTheory, dif_pos found]
+  simp only [typedTheory, dite_eq_left found]
   rw [e.injective found.choose_spec]
 
 theorem typedTheory_codes (theory : Theory) {codes : String} (extra : String → Option LF.Term)
@@ -430,7 +430,7 @@ theorem holideControl_extends :
         cases declared
         exact holideControl.typedTheory_el TwoRoutes.holTheory _ holideControlHub.el_unnamed
           (by decide)
-      · simp only [Encoding.typedTheory, dif_neg named, if_neg isType, if_neg isEl]
+      · simp only [Encoding.typedTheory, dite_eq_right named, ite_eq_right isType, ite_eq_right isEl]
         exact declared
 
 /-- `(λ x. pred x) point`, typed in Holide's encoding of the controls. -/

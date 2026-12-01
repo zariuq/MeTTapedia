@@ -72,7 +72,7 @@ private theorem selected {q : Probe rows n} (ok : checked D Γ rows provide q = 
 
 theorem checked_source (formed : FormationSensitive.ContextFormation R Γ) {q : Probe rows n}
     (ok : checked D Γ rows provide q = true) :
-    InstanceAt R (fun r => r ∈ rows) Γ q.display q.source q.target := by
+    InstanceAt R {r | r ∈ rows} Γ q.display q.source q.target := by
   obtain ⟨c,_,_,seen⟩ := selected D Γ rows provide ok
   exact (Receipts.instance_iff D rows formed _ _ _).mpr ⟨c,seen⟩
 
@@ -169,7 +169,7 @@ def query := run (R := inventoryRules) inventoryDecoder context rows offer probe
 theorem accepted : probes.all (checked (R := inventoryRules) inventoryDecoder context rows offer) = true := by decide +kernel
 
 theorem source_and_transform (q : Probe rows 5) (used : q ∈ probes) :
-    InstanceAt inventoryRules (fun r => r ∈ rows) context q.display q.source q.target ∧
+    InstanceAt inventoryRules {r | r ∈ rows} context q.display q.source q.target ∧
     (wire 5).store (q.display,q.target) ∈ query ((wire 5).store (q.display,q.source)) := by
   have yes := List.all_eq_true.mp accepted q used
   exact ⟨checked_source (R := inventoryRules) inventoryDecoder context rows offer solved_qualified.left.context yes,
@@ -383,7 +383,7 @@ theorem accepted : probes.all (checked (R := checkingRules) checkingDecoder cont
   simp only [probes,List.all_cons,p,d,bp,bd,List.all_nil,Bool.and_true]
 
 theorem source_and_transform (q : Probe rows 4) (used : q ∈ probes) :
-    InstanceAt checkingRules (fun r => r ∈ rows) context q.display q.source q.target ∧
+    InstanceAt checkingRules {r | r ∈ rows} context q.display q.source q.target ∧
     (wire 4).store (q.display,q.target) ∈ query ((wire 4).store (q.display,q.source)) := by
   have yes := List.all_eq_true.mp accepted q used
   exact ⟨checked_source (R := checkingRules) checkingDecoder context rows offer solved_qualified.left.context yes,

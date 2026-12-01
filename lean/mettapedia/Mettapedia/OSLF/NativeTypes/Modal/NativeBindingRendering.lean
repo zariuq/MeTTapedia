@@ -119,7 +119,7 @@ theorem assignment_variable {source target : List String}
   unfold assignment
   have inside : (varIdx (S := signature language) position).val < source.length :=
     (varIdx (S := signature language) position).isLt
-  rw [if_pos inside]
+  rw [ite_eq_left inside]
   exact (PatternRendering.encodeSub_at_var (rendering language) substitution position).trans
     (print_render _).symm
 

@@ -128,7 +128,7 @@ mutual
         obtain ⟨found, is⟩ := pickGoals_some (rests := rests) (avoid := avoid) (next + 1) .hashBag
           (.var (CollectionMatching.listUnknown avoid next)) elements rest
           (fun pair inside => apart pair (by simp [bagRests, inside]))
-        exact ⟨_, by simp only [matchRow, outside, if_true, is, Option.map_some]; rfl⟩
+        exact ⟨_, by simp only [matchRow, outside, ite_true, is, Option.map_some]; rfl⟩
     | .collection .hashSet elements rest, next, apart => by
         have outside : rest.all (fun name => !rests.contains name) = true := by
           cases rest with
@@ -139,7 +139,7 @@ mutual
         obtain ⟨found, is⟩ := pickGoals_some (rests := rests) (avoid := avoid) (next + 1) .hashSet
           (.var (CollectionMatching.listUnknown avoid next)) elements rest
           (fun pair inside => apart pair (by simp [bagRests, inside]))
-        exact ⟨_, by simp only [matchRow, outside, if_true, is, Option.map_some]; rfl⟩
+        exact ⟨_, by simp only [matchRow, outside, ite_true, is, Option.map_some]; rfl⟩
     | .lambda _ body, next, apart => by
         obtain ⟨found, is⟩ := matchRow_some (rests := rests) (avoid := avoid) body next
           (by simpa [bagRests] using apart)
@@ -585,7 +585,7 @@ theorem flows_some_of_flows {settled : List String} {bags : List (String × Coll
           · exact .inl (.inr inBags)
           · exact .inr vector
         · exact .inl (.inl (by simpa using inBound))
-      simp only [flows?, premiseFlows?, checked, if_true, Option.bind_some]
+      simp only [flows?, premiseFlows?, checked, ite_true, Option.bind_some]
       exact ih
   | forAll _ _ ihBody ih =>
       simp only [flows?, Option.bind_eq_some_iff] at ihBody
@@ -635,7 +635,7 @@ theorem tripleChecked_ok {lower : ℕ → Pattern → Pattern → List Premise �
     (lowered : lower relation left right premises = some c) :
     tripleChecked lower relation name left right premises = .ok c := by
   unfold tripleChecked
-  rw [if_pos canonical, if_pos (List.all_eq_true.mpr splices), flows_some_of_flows flows, lowered]
+  rw [ite_eq_left canonical, ite_eq_left (List.all_eq_true.mpr splices), flows_some_of_flows flows, lowered]
 
 /-! ## Triples under binding declarations -/
 
@@ -1292,7 +1292,7 @@ theorem orientationTriple_declared {equation : Equation} {orientation : Orientat
     ∃ c, EquationRules.orientationTriple equation orientation = some c := by
   obtain ⟨spec, declaredIs, declaredReads⟩ := EquationRules.orientationDeclaredReads_spec reads
   unfold EquationRules.orientationTriple
-  rw [if_neg (by simp [notRaw]), declaredIs]
+  rw [ite_eq_right (by simp [notRaw]), declaredIs]
   exact declaredTriple_some declaredReads
 
 /-- **The converse of an orientation read under its declaration is lowered** whenever the clauses under the
@@ -1302,7 +1302,7 @@ theorem orientationConverse_declared {equation : Equation} {orientation : Orient
     ∃ c, EquationRules.orientationConverse equation orientation = some c := by
   obtain ⟨spec, declaredIs, declaredReads⟩ := EquationRules.orientationDeclaredReads_spec reads
   unfold EquationRules.orientationConverse
-  rw [if_neg (by simp [notRaw]), declaredIs]
+  rw [ite_eq_right (by simp [notRaw]), declaredIs]
   exact declaredConverse_some declaredReads
 
 theorem orientationClauses_ok {equation : Equation} (wellFormed : EquationWellFormed signatures language equation)
@@ -1328,7 +1328,7 @@ theorem orientationClauses_ok {equation : Equation} (wellFormed : EquationWellFo
       have reads := compilable.declared (by simpa using notRaw) orientation emitted
       obtain ⟨triple, tripleIs⟩ := orientationTriple_declared (by simpa using notRaw) reads
       obtain ⟨converse, converseIs⟩ := orientationConverse_declared (by simpa using notRaw) reads
-      rw [if_pos reads, tripleIs, converseIs]
+      rw [ite_eq_left reads, tripleIs, converseIs]
       exact ⟨_, rfl⟩
   · exact ⟨[], rfl⟩
 
@@ -1364,7 +1364,7 @@ theorem equationClauses_ok {equation : Equation} (wellFormed : EquationWellForme
     · exact fun empty => here forwardIs (List.append_eq_nil_iff.mp empty).1
     · exact fun empty => here reverseIs (List.append_eq_nil_iff.mp empty).2
   unfold EquationRules.equationClauses
-  rw [if_neg (by simp [determined]), if_neg (by simp [typedSomewhere]), forwardIs, reverseIs]
+  rw [ite_eq_right (by simp [determined]), ite_eq_right (by simp [typedSomewhere]), forwardIs, reverseIs]
   rcases clausesCase : forward ++ reverse with _ | ⟨c, cs⟩
   · exact absurd clausesCase nonempty
   · exact ⟨c :: cs, by simp [clausesCase]⟩

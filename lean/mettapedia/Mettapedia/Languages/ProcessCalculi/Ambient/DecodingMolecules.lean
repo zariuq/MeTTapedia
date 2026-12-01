@@ -53,7 +53,7 @@ theorem WellLocated.part {isLoc : Pattern → Prop} {place : Pattern} {count : N
           (freeIn_child isChild)
   refine WellLocated.comap (relabel := ungroup count first) (ungroup_injective nodup inside)
     (fun index below => by
-      simp only [ungroup, below, if_true]
+      simp only [ungroup, below, ite_true]
       rw [List.getD_eq_getElem _ _ below]
       exact inside _ (List.getElem_mem below))
     (fun offset => by simp only [ungroup]; split_ifs <;> omega) ?_ locVariables
@@ -115,11 +115,11 @@ theorem decode_split {bound : List TypeExpr} {isLoc : Pattern → Prop} {outer c
         have notSecond : ¬ second.contains source = true := fun found =>
           parts.disjoint source inFirst (List.contains_iff_mem.mp found)
         have place : splitPlace count first second source = second.length + first.idxOf source := by
-          simp only [splitPlace, if_neg notSecond, if_pos (List.contains_iff_mem.mpr inFirst)]
+          simp only [splitPlace, ite_eq_right notSecond, ite_eq_left (List.contains_iff_mem.mpr inFirst)]
         have := List.idxOf_lt_length_of_mem inFirst; omega
       · have inSecond := twoUses original inTwo source sourceFree sourceInside
         have place : splitPlace count first second source = second.idxOf source := by
-          simp only [splitPlace, if_pos (List.contains_iff_mem.mpr inSecond)]
+          simp only [splitPlace, ite_eq_left (List.contains_iff_mem.mpr inSecond)]
         have := List.idxOf_lt_length_of_mem inSecond; omega
     · omega
   have apart : ∀ component ∈ (partOne ++ partTwo).map (rename (Prenex.permute count order)),
@@ -155,8 +155,8 @@ theorem decode_split {bound : List TypeExpr} {isLoc : Pattern → Prop} {outer c
         simp only [Prenex.groupIndex, lowerAbove]
         by_cases below : index < count
         · have low := uses component member index freeHere below
-          simp only [below, if_true, low, idxOf_range low]
-        · simp only [below, if_false, List.length_range, show ¬ index < kept by omega]; omega
+          simp only [below, ite_true, low, idxOf_range low]
+        · simp only [below, ite_false, List.length_range, show ¬ index < kept by omega]; omega
     rw [List.map_congr_left lowered]
     simp only [Prenex.par, List.map_append, List.map_map]
     exact congrArg₂ (· ++ ·)
@@ -393,7 +393,7 @@ theorem molecule_facts {bound : List TypeExpr} {isLoc : Pattern → Prop} {outer
     refine ⟨rename (Prenex.groupIndex count group.restrictions) original,
       List.mem_map.mpr ⟨original, inGroup, rfl⟩, ?_⟩
     have moved : Prenex.groupIndex count group.restrictions group.restrictions[index] = index := by
-      simp only [Prenex.groupIndex, partition.inside group member _ listed, if_true]
+      simp only [Prenex.groupIndex, partition.inside group member _ listed, ite_true]
       exact List.Nodup.idxOf_getElem (partition.nodup group member) _ _
     exact (Mettapedia.GSLT.LanguageDef.RestrictionBlocks.mentions_iff _ index).mpr
       ((Mettapedia.GSLT.LanguageDef.RestrictionBlocks.freeIn_rename original).mpr ⟨_, freeHere, moved⟩)
@@ -472,7 +472,7 @@ theorem replicated_entry {bound : List TypeExpr} {isLoc : Pattern → Prop} {out
         simp only [placeAt, size, sizeList]
         rw [show 2 * (size (Prenex.toPattern locatedBlock form) + 0 + 1) + 1 =
           (2 * size (Prenex.toPattern locatedBlock form) + 2) + 1 by omega]
-        simp only [placeOf, if_true, decomposed]
+        simp only [placeOf, ite_true, decomposed]
       rw [unfolded]
       obtain ⟨count, components⟩ := form
       refine outerPlace_well well sits fun _ member => ?_

@@ -183,10 +183,10 @@ theorem getElem?_readbacks (s : Store L) (i k : Nat) :
   | succ i ih =>
     rw [readbacks_succ]
     rcases Nat.lt_trichotomy k i with h | rfl | h
-    · rw [List.getElem?_append_left (by simpa using h), ih, if_pos h, if_pos (by omega)]
-    · rw [List.getElem?_append_right (by simp), if_pos (by omega)]
+    · rw [List.getElem?_append_left (by simpa using h), ih, ite_eq_left h, ite_eq_left (by omega)]
+    · rw [List.getElem?_append_right (by simp), ite_eq_left (by omega)]
       simp
-    · rw [List.getElem?_append_right (by simp; omega), if_neg (by omega)]
+    · rw [List.getElem?_append_right (by simp; omega), ite_eq_right (by omega)]
       simp
       omega
 
@@ -213,7 +213,7 @@ children. -/
 theorem readback_eq_node {s : Store L} {i : Nat} (hi : i < s.length)
     (h : ∀ k ∈ s[i].kids, k < i) :
     readback s i = .node s[i].label (s[i].kids.map (readback s)) := by
-  rw [readback_of_lt hi, List.map_congr_left fun k hk => if_pos (h k hk)]
+  rw [readback_of_lt hi, List.map_congr_left fun k hk => ite_eq_left (h k hk)]
 
 theorem treeAt_append {s : Store L} (t : Store L) {i : Nat} (hi : i < s.length)
     (ts : List (Tree L)) : treeAt (s ++ t) i ts = treeAt s i ts := by
@@ -376,7 +376,7 @@ theorem idxOf?_append_singleton {s : Store L} {n : Node L} (h : n ∉ s) :
   | nil => simp
   | cons x xs ih =>
     have hx : ¬ (x == n) = true := fun e => h (beq_iff_eq.mp e ▸ List.mem_cons_self)
-    rw [List.cons_append, List.idxOf?_cons, if_neg hx,
+    rw [List.cons_append, List.idxOf?_cons, ite_eq_right hx,
       ih fun e => h (List.mem_cons_of_mem _ e)]
     rfl
 
@@ -424,7 +424,7 @@ theorem readback_intern [Inhabited L] {s : Store L} (hs : Interning s) {n : Node
     show readback (s ++ [n]) s.length = _
     rw [readback_of_lt (by simp), List.getElem_concat_length rfl]
     congr 1
-    exact List.map_congr_left fun k hk => by rw [if_pos (hn k hk), readback_append _ (hn k hk)]
+    exact List.map_congr_left fun k hk => by rw [ite_eq_left (hn k hk), readback_append _ (hn k hk)]
 
 /-- Interning leaves the read-backs of existing ids unchanged. -/
 theorem readback_intern_of_lt [Inhabited L] (s : Store L) (n : Node L) {i : Nat}
@@ -831,15 +831,15 @@ theorem join_getElem?_store :
     show ((store [] i c)[j]?).join = _
     rw [join_getElem?_store [] i c j]
     by_cases h : j = i
-    · rw [if_pos h, if_pos (congrArg (· + 1) h)]
-    · rw [if_neg h, if_neg (fun e => h (Nat.succ.inj e))]
+    · rw [ite_eq_left h, ite_eq_left (congrArg (· + 1) h)]
+    · rw [ite_eq_right h, ite_eq_right (fun e => h (Nat.succ.inj e))]
       rfl
   | _ :: xs, i + 1, c, j + 1 => by
     show ((store xs i c)[j]?).join = _
     rw [join_getElem?_store xs i c j]
     by_cases h : j = i
-    · rw [if_pos h, if_pos (congrArg (· + 1) h)]
-    · rw [if_neg h, if_neg (fun e => h (Nat.succ.inj e))]
+    · rw [ite_eq_left h, ite_eq_left (congrArg (· + 1) h)]
+    · rw [ite_eq_right h, ite_eq_right (fun e => h (Nat.succ.inj e))]
       rfl
 
 theorem store_length (cells : List (Option C)) (c : C) :
@@ -889,7 +889,7 @@ theorem IsReadback.trieSet {cn : C} {cells : List (Option C)} {t : Trie C}
       simp [hji, hne]
   get_of_not_canon k hk := by
     have hne : k ≠ enc i := fun e => hk (e ▸ canon_enc i)
-    rw [trieGet_trieSet, if_neg hne, h.get_of_not_canon k hk]
+    rw [trieGet_trieSet, ite_eq_right hne, h.get_of_not_canon k hk]
 
 /-- The trie of the cells listed last first: each stored cell `"trie-set"` at its id. -/
 def rbRev (cn : C) : List (Option C) → Trie C

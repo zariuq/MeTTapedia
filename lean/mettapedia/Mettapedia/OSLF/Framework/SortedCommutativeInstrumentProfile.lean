@@ -119,7 +119,7 @@ def cut (instrument : Probe arity) (suppliedProbe : Value arity (.probe instrume
     (Fin.cases suppliedProbe (fun position => by
       change Value arity (if position.succ = 0 then .probe instrument
         else InstrumentCutContexts.receiver (sourceArity arity) instrument)
-      simpa only [Fin.succ_ne_zero, if_false] using body))
+      simpa only [Fin.succ_ne_zero, ite_false] using body))
 
 def probeContext (instrument : Probe arity) :
     RawContext (signature arity) (Parallel arity)

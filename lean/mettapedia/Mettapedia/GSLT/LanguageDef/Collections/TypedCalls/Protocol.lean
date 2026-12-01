@@ -144,7 +144,7 @@ theorem dedupAlpha_cons_fresh (τ : Ty String) (rows : List (Ty String))
           exact ih (acc ++ [x]) fun σ hσ => hl σ (by simp [hσ])
   unfold dedupAlpha
   rw [List.foldl_cons]
-  simp only [List.any_nil, Bool.false_eq_true, if_false, List.nil_append]
+  simp only [List.any_nil, Bool.false_eq_true, ite_false, List.nil_append]
   exact step [] rows fresh
 
 /-- **A row distinct from the function's rows adds its alternatives.** -/
@@ -310,7 +310,7 @@ open Classical in
 theorem guard_of_getType {U : Type} (e : DVar → U) (S : List (Eqn U)) (T : Ty U) (j : Info)
     (kindName : String) (h : getType e S T j ≠ 0) : guard e S T j kindName = getType e S T j := by
   unfold guard
-  rw [if_neg (by rwa [Multiset.card_eq_zero])]
+  rw [ite_eq_right (by rwa [Multiset.card_eq_zero])]
 
 /-- Under functional declarations a guard at a closed type continues at most once. -/
 theorem guardCount_le_one {Γ : Decls} (hΓ : Functional Γ) (v : Atom) (T : Ty Empty) (kindName : String) :
@@ -373,9 +373,9 @@ theorem guard_agree {U : Type} (e : DVar → U) {S S' : List (Eqn U)} (h : SameS
   split_ifs
   · rw [Multiset.filter_singleton, Multiset.filter_singleton]
     by_cases hs : Sat (S ++ [(.sym kindName, T)])
-    · rw [if_pos hs, if_pos ((h.append _).sat_iff.mp hs)]
+    · rw [ite_eq_left hs, ite_eq_left ((h.append _).sat_iff.mp hs)]
       exact .cons ⟨h.append _, hs⟩ .zero
-    · rw [if_neg hs, if_neg fun hs' => hs ((h.append _).sat_iff.mpr hs')]
+    · rw [ite_eq_right hs, ite_eq_right fun hs' => hs ((h.append _).sat_iff.mpr hs')]
       exact .zero
   · exact rel
 
@@ -443,7 +443,7 @@ theorem guard_literal {U : Type} (e : DVar → U) {S : List (Eqn U)} (hS : Sat S
       (solves_singleton _ _).mpr (by simp [classDeriv])⟩⟩
   have one : getType e S (.sym c) (info Γ (.grounded g)) =
       {S ++ [(.sym c, .sym c)]} := by
-    rw [getType_of_eff e S _ heff, if_pos sat]
+    rw [getType_of_eff e S _ heff, ite_eq_left sat]
     simp [classDeriv]
   rw [guard_of_getType e S _ _ kindName (by rw [one]; exact Multiset.singleton_ne_zero _), one]
 
@@ -508,18 +508,18 @@ theorem identity_row (result : Atom) (resultType : String)
   have arg : guard (atGuard 0) [] ((Ty.var "t").map Sum.inl) (info decls (num 1)) (probeKind (num 1)) =
       {S₁} := by
     have gt := getType_of_eff (atGuard 0) [] ((Ty.var "t").map Sum.inl) (eff_num 1)
-    rw [if_pos sat₁] at gt
+    rw [ite_eq_left sat₁] at gt
     rw [guard_of_getType _ _ _ _ _ (by rw [gt]; exact Multiset.singleton_ne_zero _), gt]
   have dt : demand (Ty.var "t") = .guarded := by decide
   have gs : guards decls probeKind 0 [Ty.var "t"] [num 1] [] = {S₁} := by
-    simp only [guards, if_pos dt, arg, Multiset.singleton_bind]
+    simp only [guards, ite_eq_left dt, arg, Multiset.singleton_bind]
   have rg : ResultGuarded (Ty.var "t") := by decide
   unfold chainCall
   rw [arrowSplit_arrow]
   dsimp only
   rw [gs, Multiset.singleton_bind, Multiset.singleton_bind]
   unfold resultGuard
-  rw [if_pos rg, show [Ty.var "t"].length = 1 from rfl]
+  rw [ite_eq_left rg, show [Ty.var "t"].length = 1 from rfl]
   have gt := getType_of_eff (atGuard 1) S₁ ((Ty.var "t").map Sum.inl) eff_result
   by_cases hr : resultType = "Number"
   · subst hr
@@ -530,8 +530,8 @@ theorem identity_row (result : Atom) (resultType : String)
       simp [hS₁, classDeriv] at he
       subst he
       rfl
-    rw [if_pos sat₂] at gt
-    rw [guard_of_getType _ _ _ _ _ (by rw [gt]; exact Multiset.singleton_ne_zero _), gt, if_pos rfl]
+    rw [ite_eq_left sat₂] at gt
+    rw [guard_of_getType _ _ _ _ _ (by rw [gt]; exact Multiset.singleton_ne_zero _), gt, ite_eq_left rfl]
     simp
   · have unsat : ¬ Sat (S₁ ++ (classDeriv resultType).eqs.map (Eqn.map (atGuard 1)) ++
         [((classDeriv resultType).ty.map (atGuard 1), (Ty.var "t").map Sum.inl)]) := by
@@ -541,8 +541,8 @@ theorem identity_row (result : Atom) (resultType : String)
       simp only [classDeriv, Ty.map_sym, Ty.map_var, Ty.bind_sym, Ty.bind_var'] at h1 h2
       rw [← h1] at h2
       exact hr (Ty.sym.inj h2)
-    rw [if_neg unsat] at gt
-    rw [if_neg hr]
+    rw [ite_eq_right unsat] at gt
+    rw [ite_eq_right hr]
     unfold guard
     rw [gt, kindResult]
     -- the metatype `Grounded` does not meet `$t`, fixed at `Number`
@@ -553,7 +553,7 @@ theorem identity_row (result : Atom) (resultType : String)
       simp only [classDeriv, Ty.map_sym, Ty.map_var, Ty.bind_sym, Ty.bind_var'] at h1 h2
       rw [← h1] at h2
       simp at h2
-    rw [if_pos (by simp), Multiset.filter_singleton, if_neg noMeta]
+    rw [ite_eq_left (by simp), Multiset.filter_singleton, ite_eq_right noMeta]
     rfl
 
 /-- **Distinct rows are alternatives**: with `(: g2 (-> Number Number))` and
@@ -563,14 +563,14 @@ theorem distinct_rows_two_answers :
     typedCall decls probeKind (fun _ => {num 2}) [numberRow, identityRow] [num 1] =
       {num 2, num 2} := by
   rw [typedCall_cons_fresh _ _ _ _ _ (by intro σ hσ; simp at hσ; subst hσ; decide), typedCall_single,
-    number_row_once, identity_row (num 2) "Number" (eff_num 2) rfl, if_pos rfl]
+    number_row_once, identity_row (num 2) "Number" (eff_num 2) rfl, ite_eq_left rfl]
   rfl
 
 /-- **The shared variable checks the result**: a body answering a string through
 `(-> $t $t)` at a number has no answer. -/
 theorem shared_variable_checks_result :
     chainCall decls probeKind (fun _ => {str "a"}) identityRow [num 1] = 0 := by
-  rw [identity_row (str "a") "String" (eff_str "a") rfl, if_neg (by decide)]
+  rw [identity_row (str "a") "String" (eff_str "a") rfl, ite_eq_right (by decide)]
 
 end Controls
 
@@ -607,7 +607,7 @@ theorem typedCall_of_none (admits : Ty String → List Atom → ℕ) (cause : Ty
     typedCall admits cause body rows vs = ((rows.map fun τ => Answer.error τ (cause τ vs)) : List Answer) ∧
       Multiset.card (typedCall admits cause body rows vs) = rows.length := by
   unfold typedCall
-  rw [if_pos none_]
+  rw [ite_eq_left none_]
   exact ⟨rfl, by simp⟩
 
 /-- **When some row admits them, HE's answers are values**: each admitted row's
@@ -618,7 +618,7 @@ theorem typedCall_of_some (admits : Ty String → List Atom → ℕ) (cause : Ty
     typedCall admits cause body rows vs =
       (rows : Multiset (Ty String)).bind fun τ => admits τ vs • (body vs).map Answer.value := by
   unfold typedCall
-  rw [if_neg]
+  rw [ite_eq_right]
   rintro h
   obtain ⟨τ, hτ, hne⟩ := some_
   exact hne (h τ hτ)

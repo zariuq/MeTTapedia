@@ -213,7 +213,7 @@ theorem mem_interpret {atoms : List Atom} (complete : ∀ atom, atom ∈ atoms)
   | _, _, .primitive symbol, input, ⟨output, evidence⟩ => by
       refine List.mem_filterMap.2 ⟨output, complete output, ?_⟩
       unfold primitiveAnswer
-      rw [dif_pos (PLift.down evidence)]
+      rw [dite_eq_left (PLift.down evidence)]
       rfl
   | _, _, .chain earlier later, input, ⟨output, evidence⟩ =>
       List.mem_flatMap.2 ⟨⟨evidence.1, evidence.2.1⟩,

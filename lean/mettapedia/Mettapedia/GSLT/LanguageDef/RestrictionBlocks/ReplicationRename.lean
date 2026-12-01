@@ -98,25 +98,25 @@ theorem permute_split_inside {count : Nat} {restrictions : List Nat} {index : Na
     (inside : index < count) :
     Prenex.permute count (splitOrder count (outsideOf count restrictions) restrictions) index =
       restrictions.idxOf index := by
-  rw [Prenex.permute, if_pos inside, splitOrder_getD inside, splitPlace, if_pos (List.contains_iff_mem.mpr member)]
+  rw [Prenex.permute, ite_eq_left inside, splitOrder_getD inside, splitPlace, ite_eq_left (List.contains_iff_mem.mpr member)]
 
 theorem permute_split_outside {count : Nat} {restrictions : List Nat} {index : Nat} (notMember : index ∉ restrictions)
     (inside : index < count) :
     Prenex.permute count (splitOrder count (outsideOf count restrictions) restrictions) index =
       restrictions.length + (outsideOf count restrictions).idxOf index := by
-  rw [Prenex.permute, if_pos inside, splitOrder_getD inside, splitPlace,
-    if_neg (fun found => notMember (List.contains_iff_mem.mp found)),
-    if_pos (List.contains_iff_mem.mpr (mem_outsideOf.mpr ⟨inside, notMember⟩))]
+  rw [Prenex.permute, ite_eq_left inside, splitOrder_getD inside, splitPlace,
+    ite_eq_right (fun found => notMember (List.contains_iff_mem.mp found)),
+    ite_eq_left (List.contains_iff_mem.mpr (mem_outsideOf.mpr ⟨inside, notMember⟩))]
 
 theorem permute_split_above {count : Nat} {restrictions : List Nat} {index : Nat} (above : count ≤ index) :
     Prenex.permute count (splitOrder count (outsideOf count restrictions) restrictions) index = index := by
-  rw [Prenex.permute, if_neg (by omega)]
+  rw [Prenex.permute, ite_eq_right (by omega)]
 
 theorem groupIndex_below {count : Nat} {kept : List Nat} {index : Nat} (inside : index < count) :
-    Prenex.groupIndex count kept index = kept.idxOf index := if_pos inside
+    Prenex.groupIndex count kept index = kept.idxOf index := ite_eq_left inside
 
 theorem groupIndex_above {count : Nat} {kept : List Nat} {index : Nat} (above : count ≤ index) :
-    Prenex.groupIndex count kept index = index - count + kept.length := if_neg (by omega)
+    Prenex.groupIndex count kept index = index - count + kept.length := ite_eq_right (by omega)
 
 /-- The restrictions outside a list of them number the rest. -/
 theorem outsideOf_length {count : Nat} {restrictions : List Nat} (nodup : restrictions.Nodup)
@@ -188,7 +188,7 @@ theorem copyRelabel_outside (image : ImageOf count count' relabel restrictions r
   have member : index ∈ outsideOf count restrictions := mem_outsideOf.mpr ⟨inside, notMember⟩
   have placed := List.idxOf_lt_length_of_mem member
   rw [outsideOf_length image.nodup image.inside] at placed
-  rw [copyRelabel, if_pos placed, List.getD_eq_getElem _ _ (List.idxOf_lt_length_of_mem member),
+  rw [copyRelabel, ite_eq_left placed, List.getD_eq_getElem _ _ (List.idxOf_lt_length_of_mem member),
     List.getElem_idxOf]
 
 /-- The renamed copy reads a name outside the block through the renaming. -/
@@ -197,7 +197,7 @@ theorem copyRelabel_above (image : ImageOf count count' relabel restrictions res
     copyRelabel count count' relabel restrictions restrictions' (index - restrictions.length) =
       relabel index - restrictions.length := by
   have small := image.length_le
-  rw [copyRelabel, if_neg (by omega), Nat.sub_add_cancel (by omega)]
+  rw [copyRelabel, ite_eq_right (by omega), Nat.sub_add_cancel (by omega)]
 
 theorem copyRelabel_injective (image : ImageOf count count' relabel restrictions restrictions')
     (preserving : Preserving count count' relabel) :
@@ -224,22 +224,22 @@ theorem copyRelabel_injective (image : ImageOf count count' relabel restrictions
   unfold copyRelabel at same
   by_cases firstBelow : first < count - restrictions.length <;>
     by_cases secondBelow : second < count - restrictions.length
-  · rw [if_pos firstBelow, if_pos secondBelow] at same
+  · rw [ite_eq_left firstBelow, ite_eq_left secondBelow] at same
     have equalImages := SplitParts.eq_of_idxOf_eq (imageOutside first firstBelow) (imageOutside second secondBelow) same
     have equalPlaces := preserving.injective equalImages
     have firstIn : first < (outsideOf count restrictions).length := by omega
     have secondIn : second < (outsideOf count restrictions).length := by omega
     rw [List.getD_eq_getElem _ _ firstIn, List.getD_eq_getElem _ _ secondIn] at equalPlaces
     exact (List.Nodup.getElem_inj_iff ((List.nodup_range).filter _)).mp equalPlaces
-  · rw [if_pos firstBelow, if_neg secondBelow] at same
+  · rw [ite_eq_left firstBelow, ite_eq_right secondBelow] at same
     have placed := List.idxOf_lt_length_of_mem (imageOutside first firstBelow)
     have big := bigAbove second secondBelow
     omega
-  · rw [if_neg firstBelow, if_pos secondBelow] at same
+  · rw [ite_eq_right firstBelow, ite_eq_left secondBelow] at same
     have placed := List.idxOf_lt_length_of_mem (imageOutside second secondBelow)
     have big := bigAbove first firstBelow
     omega
-  · rw [if_neg firstBelow, if_neg secondBelow] at same
+  · rw [ite_eq_right firstBelow, ite_eq_right secondBelow] at same
     have bigFirst := bigAbove first firstBelow
     have bigSecond := bigAbove second secondBelow
     have equal := preserving.injective (show relabel (first + restrictions.length) =
@@ -284,17 +284,17 @@ theorem split_comp (image : ImageOf count count' relabel restrictions restrictio
     · have imageMember := (image.mem_iff (relabel index)).mpr ⟨index, member, rfl⟩
       have placed := List.idxOf_lt_length_of_mem member
       rw [permute_split_inside imageMember (preserving.below index inside), permute_split_inside member inside,
-        liftIndex, if_pos placed, Prenex.permute, if_pos placed, copyOrder,
+        liftIndex, ite_eq_left placed, Prenex.permute, ite_eq_left placed, copyOrder,
         List.getD_eq_getElem _ _ (by simpa using placed), List.getElem_map, List.getElem_idxOf]
     · have imageNot := image.not_mem_image preserving member
       rw [permute_split_outside imageNot (preserving.below index inside), permute_split_outside member inside,
-        liftIndex, if_neg (by omega), Nat.add_sub_cancel_left, image.copyRelabel_outside inside member,
-        Prenex.permute, if_neg (by omega), lengthEq]
+        liftIndex, ite_eq_right (by omega), Nat.add_sub_cancel_left, image.copyRelabel_outside inside member,
+        Prenex.permute, ite_eq_right (by omega), lengthEq]
       omega
   · have above : count ≤ index := Nat.le_of_not_lt inside
     have imageAbove := preserving.above index above
-    rw [permute_split_above imageAbove, permute_split_above above, liftIndex, if_neg (by omega),
-      image.copyRelabel_above above, Prenex.permute, if_neg (by omega)]
+    rw [permute_split_above imageAbove, permute_split_above above, liftIndex, ite_eq_right (by omega),
+      image.copyRelabel_above above, Prenex.permute, ite_eq_right (by omega)]
     omega
 
 /-- **The names a replicated argument reads**, renumbered for the renamed copy, are its renumbering for the original
@@ -349,7 +349,7 @@ theorem decompose_restricts_atoms {block : Block} {components : List Pattern}
       rw [Prenex.restricts_succ, decompose_restrict,
         decompose_restricts_atoms atomic count fun index below => used index (by omega)]
       unfold Prenex.close
-      rw [if_pos (used count (by omega))]
+      rw [ite_eq_left (used count (by omega))]
       rfl
 
 /-- **A block of atoms, every restriction used, is the block of its pattern.** -/
@@ -397,7 +397,7 @@ theorem used_permute {count : Nat} {components : List Pattern} (used : (Prenex.m
   refine ⟨rename (Prenex.permute count order) component, List.mem_map_of_mem member, ?_⟩
   rw [mentions_iff, freeIn_rename]
   refine ⟨position, (mentions_iff _ _).mp mentioned, ?_⟩
-  rw [Prenex.permute, if_pos positionBelow, List.getD_eq_getElem _ _ inside, atPosition]
+  rw [Prenex.permute, ite_eq_left positionBelow, List.getD_eq_getElem _ _ inside, atPosition]
 
 /-! ## A group of the renamed block -/
 
@@ -557,7 +557,7 @@ theorem canonicalOf_copyOf_rename (preserving : Preserving count count' relabel)
   have originalUsed : original.Used := copyBlock_used
   set renamed := original.renameOuter copyRelabel' with renamedIs
   have renamedAtomic : renamed.Atomic block.toBlock := atomic_map_rename originalAtomic _
-  have renamedUsed : renamed.Used := used_rename originalUsed fun index below => if_pos below
+  have renamedUsed : renamed.Used := used_rename originalUsed fun index below => ite_eq_left below
   set reordered : Prenex := ⟨restrictions.length, renamed.components.map (rename (Prenex.permute restrictions.length
     order))⟩ with reorderedIs
   have reorderedAtomic : reordered.Atomic block.toBlock := atomic_map_rename renamedAtomic _

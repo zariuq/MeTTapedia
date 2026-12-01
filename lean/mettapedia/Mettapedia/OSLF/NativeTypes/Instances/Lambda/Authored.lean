@@ -74,7 +74,7 @@ theorem lam_readouts {Evidence : Type} (oracle : StepOracle Evidence)
     have checked := encodeTerm_scoped target
     change (encodeTerm target).isWellScopedAt (Γ.length + 1) = true at checked
     simpa only [Nat.add_comm] using checked
-  simp only [applyRuleWithOracle, bound, lam_admitted, if_true,
+  simp only [applyRuleWithOracle, bound, lam_admitted, ite_true,
     matched,
     List.flatMap_singleton, premises, runPremises, premiseResults, localScoped,
     show localStep.binders.length = 1 from rfl,
@@ -122,7 +122,7 @@ theorem appL_readouts {Evidence : Type} (oracle : StepOracle Evidence)
       reduct? appCongLRule appCongLSpec Γ.length (appCompletedL function argument target) =
         some (encodeTerm (appT target argument)) :=
     LambdaAuthoredAppCongExecutionComparison.appL_reduct function argument target
-  simp only [applyRuleWithOracle, bound, appCongL_binding_admitted, if_true,
+  simp only [applyRuleWithOracle, bound, appCongL_binding_admitted, ite_true,
     matched, List.flatMap_singleton, premises, runPremises, premiseResults, localScoped,
     show appCongLStep.binders.length = 0 from rfl,
     stepResults, instantiated, Nat.zero_add, encodeTerm_scoped, answers,
@@ -162,7 +162,7 @@ theorem appR_readouts {Evidence : Type} (oracle : StepOracle Evidence)
       reduct? appCongRRule appCongRSpec Γ.length (appCompletedR function argument target) =
         some (encodeTerm (appT function target)) :=
     LambdaAuthoredAppCongExecutionComparison.appR_reduct function argument target
-  simp only [applyRuleWithOracle, bound, appCongR_binding_admitted, if_true,
+  simp only [applyRuleWithOracle, bound, appCongR_binding_admitted, ite_true,
     matched, List.flatMap_singleton, premises, runPremises, premiseResults, localScoped,
     show appCongRStep.binders.length = 0 from rfl,
     stepResults, instantiated, Nat.zero_add, encodeTerm_scoped, answers,

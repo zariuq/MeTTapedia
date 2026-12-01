@@ -245,8 +245,8 @@ private theorem rewrites_validate :
 validation gate. -/
 theorem language_validate : language.validate = [] := by
   apply LanguageDef.validate_eq_nil_of_concreteSyntaxAndRewrites
-  all_goals try decide
-  exact rewrites_validate
+    (hrewriteValid := rewrites_validate)
+  all_goals decide
 
 theorem instruction_count : instructionTerms.length = 14 := by decide
 theorem transition_count : transitions.length = 7 := by decide

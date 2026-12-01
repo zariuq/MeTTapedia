@@ -333,9 +333,9 @@ theorem publication_prefix (program : ProgramRun) (extra : Nat) :
       · exact List.prefix_refl _
     simp only [resume, List.map_cons, publication] at ih ⊢
     by_cases done : job.complete = true
-    · rw [if_pos done, JobRun.resume_settled job (JobRun.settled_of_complete done), if_pos done]
+    · rw [ite_eq_left done, JobRun.resume_settled job (JobRun.settled_of_complete done), ite_eq_left done]
       exact List.prefix_append_right_inj _ |>.mpr ih
-    · rw [if_neg done]
+    · rw [ite_eq_right done]
       exact (JobRun.receipts_prefix job extra).trans (later _)
 
 /-- Once every job is complete, publication is the whole readout. -/
@@ -345,7 +345,7 @@ theorem publication_complete (program : ProgramRun) (complete : ∀ job ∈ prog
   | nil => rfl
   | cons job rest ih =>
     simp only [publication, aggregate, List.flatMap_cons]
-    rw [if_pos (complete job (List.mem_cons_self ..))]
+    rw [ite_eq_left (complete job (List.mem_cons_self ..))]
     rw [ih fun other member => complete other (List.mem_cons_of_mem _ member)]
     rfl
 
@@ -368,10 +368,10 @@ theorem publication_conservation (program : ProgramRun)
       fun other member => reachable other (List.mem_cons_of_mem _ member)
     simp only [publication, withheld, totalReceipts, List.flatMap_cons]
     by_cases done : job.complete = true
-    · rw [if_pos done, if_pos done, List.append_assoc, ih restReachable,
+    · rw [ite_eq_left done, ite_eq_left done, List.append_assoc, ih restReachable,
         JobRun.receipts_eq_total_of_complete (reachable job (List.mem_cons_self ..)) done]
       rfl
-    · rw [if_neg done, if_neg done, ← List.append_assoc,
+    · rw [ite_eq_right done, ite_eq_right done, ← List.append_assoc,
         JobRun.receipt_conservation (reachable job (List.mem_cons_self ..)),
         retained_receipts_eq_total rest restReachable]
       rfl

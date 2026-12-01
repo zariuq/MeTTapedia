@@ -123,7 +123,7 @@ theorem read_round (eqPool : Pool D Γ (equations E)) (rulePool : Pool D Γ P) (
 to after path of one installed Transform program for some fixed finite pools. -/
 theorem step_iff (formed : FormationSensitive.ContextFormation R Γ) (good : ∀ e ∈ E, e.Qualified R)
     (a x y : Tm H n) :
-    (modulo R (fun e => e ∈ E) (fun r => r ∈ P) Γ a).Step x y ↔
+    (modulo R {e | e ∈ E} {r | r ∈ P} Γ a).Step x y ↔
       ∃ eqPool rulePool, Crosses codec scalars D E P Γ eqPool rulePool
         ((wire codec scalars).store (a,x)) ((wire codec scalars).store (a,y)) := by
   have prior := StructuralModuloPrograms.reaction_iff codec scalars D E P Γ formed good a x ((wire codec scalars).store (a,y))
@@ -140,7 +140,7 @@ theorem step_iff (formed : FormationSensitive.ContextFormation R Γ) (good : ∀
 Transform firings, all under the same finite pools. -/
 theorem transform_step_iff (formed : FormationSensitive.ContextFormation R Γ) (good : ∀ e ∈ E, e.Qualified R)
     (a x y : Tm H n) :
-    (modulo R (fun e => e ∈ E) (fun r => r ∈ P) Γ a).Step x y ↔
+    (modulo R {e | e ∈ E} {r | r ∈ P} Γ a).Step x y ↔
       ∃ eqPool rulePool, ReflTransGen (fun u v => ∃ r ∈ program codec scalars E P,
         RelationStep (provider codec scalars D E P Γ eqPool rulePool).relates r.rule {u} {v})
         (frame false ((wire codec scalars).store (a,x))) (frame true ((wire codec scalars).store (a,y))) :=

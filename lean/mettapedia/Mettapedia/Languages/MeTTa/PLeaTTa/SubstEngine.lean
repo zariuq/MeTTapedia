@@ -77,7 +77,7 @@ def advanceCounterPastPreparedResult (counter : Nat)
           | nil =>
               unfold advanceCounterPastPreparedResult
               by_cases equal : cached.1.sameAtom atom = true
-              · simp only [equal, if_true]
+              · simp only [equal, ite_true]
                 have atomEq :=
                   PersistentSubst.PreparedAtom.sameAtom_eq_true equal
                 subst atom
@@ -2242,7 +2242,7 @@ theorem erasePreparedSource_erase
       simp only [List.filter_cons,
         PersistentSubst.PreparedAtom.eraseSubst, List.map_cons]
       by_cases keep : name != source
-      · simp only [keep, if_true]
+      · simp only [keep, ite_true]
         simpa [PersistentSubst.PreparedAtom.eraseSubst] using ih
       · simp only [keep]
         simpa [PersistentSubst.PreparedAtom.eraseSubst] using ih
@@ -2516,7 +2516,7 @@ theorem unifyRounds_valid :
                     target.variables.contains source = false := by
                   simpa using sourceMember
                 simp only [decomposed, cachedFalse, Bool.false_eq_true,
-                  if_false] at unified
+                  ite_false] at unified
                 exact ih
                   ((constraintEquationsPrepared rest).map
                     (applyOneEquation source target))
@@ -2907,7 +2907,7 @@ private theorem substErase_eq_self_of_name_not_mem (entries : Subst)
       simp only [List.map_cons, List.mem_cons, not_or] at absent
       have keep : (key != name) = true := by
         simp [Ne.symm absent.1]
-      simp only [Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.erase, List.filter_cons, keep, if_true]
+      simp only [Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.erase, List.filter_cons, keep, ite_true]
       congr 1
       exact ih absent.2
 
@@ -3039,7 +3039,7 @@ private theorem unifyRounds_independent
             ((name, target) :: generated) tailDecomposed
             tailIndependent tailDisjoint tailBound
           simp only [Mettapedia.Languages.MeTTa.PLeaTTa.Source.Unify.unifyRounds, decomposed, occursFalse,
-            Bool.false_eq_true, if_false]
+            Bool.false_eq_true, ite_false]
           rw [mapped, extendEq, tailResult]
           simp [List.reverse_cons, List.append_assoc]
 
@@ -3115,7 +3115,7 @@ private theorem unifyRounds_eliminationOrdered
             ((name, target) :: generated) tailDecomposed tailOrdered
             tailDisjoint tailBound
           simp only [Mettapedia.Languages.MeTTa.PLeaTTa.Source.Unify.unifyRounds, decomposed, occursFalse,
-            Bool.false_eq_true, if_false]
+            Bool.false_eq_true, ite_false]
           rw [mapped, extendEq, tailResult]
           simp [List.reverse_cons, List.append_assoc]
 
@@ -3159,7 +3159,7 @@ theorem unifyTopFast_eq (left right : Atom) :
                     intro equality
                     rw [fast] at equality
                     contradiction
-                  rw [if_neg notFast]
+                  rw [ite_eq_right notFast]
               | true =>
                   have independent :
                       IndependentConstraints constraintsBatch :=
@@ -3319,7 +3319,7 @@ theorem unifyTopPrepared_eq (left right : PersistentSubst.PreparedAtom)
                     else unifyTopFast left.atom right.atom) =
                       Mettapedia.Languages.MeTTa.PLeaTTa.Source.Unify.unifyTop left.atom right.atom
                   rw [checked]
-                  simp only [if_true]
+                  simp only [ite_true]
                   rw [eraseReverse, unified]
 
 /-- PeTTa-facing prepared unification uses the exact Prolog comparator at

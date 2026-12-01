@@ -316,7 +316,7 @@ theorem process_of_canon_eq {term other : Pattern} (otherIn : processes other) (
   by_contra outside
   have canonIs : canon term = term := by
     unfold canon
-    rw [if_neg outside]
+    rw [ite_eq_right outside]
   rw [canonIs] at same
   exact outside (same ▸ (canonical RelationEnv.empty).admitted_canon otherIn)
 

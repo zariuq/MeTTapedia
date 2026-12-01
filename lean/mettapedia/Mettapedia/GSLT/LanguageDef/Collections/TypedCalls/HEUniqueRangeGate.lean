@@ -125,7 +125,7 @@ theorem prepare_applicable {space : Space} {lookup : TypeLookup} {params args : 
   have returns := (sole_some_iff _ selected).mp returned
   rw [checkIfFunctionTypeIsApplicable]
   simp only [getFunctionArgTypes_arrowType, getFunctionRetType_arrowType, lengths,
-    bne_self_eq_false, Bool.false_eq_true, if_false]
+    bne_self_eq_false, Bool.false_eq_true, ite_false]
   rw [loop]
   simp [returns]
 

@@ -337,7 +337,7 @@ theorem substName_of_not_mem : ∀ {substitutions : List (Name × Name)} {name :
   | [], _, _ => rfl
   | (old, new) :: rest, name, absent => by
     simp only [substNames, Finset.mem_insert, not_or] at absent
-    simp only [substName, if_neg absent.1]
+    simp only [substName, ite_eq_right absent.1]
     exact substName_of_not_mem absent.2.2
 
 theorem substName_mem : ∀ (substitutions : List (Name × Name)) (name : Name),
@@ -346,11 +346,11 @@ theorem substName_mem : ∀ (substitutions : List (Name × Name)) (name : Name),
   | (old, new) :: rest, name => by
     simp only [substName, substNames, Finset.mem_insert]
     by_cases same : name = old
-    · simp only [if_pos same]
+    · simp only [ite_eq_left same]
       rcases substName_mem rest new with stays | named
       · exact Or.inr (Or.inr (Or.inl stays))
       · exact Or.inr (Or.inr (Or.inr named))
-    · simp only [if_neg same]
+    · simp only [ite_eq_right same]
       rcases substName_mem rest name with stays | named
       · exact Or.inl stays
       · exact Or.inr (Or.inr (Or.inr named))
@@ -387,10 +387,10 @@ theorem substList_receive (substitutions : List (Name × Name)) (body : Process)
     notFree ((freeVars_piToPattern body fresh).mp (same ▸ member))
   simp only [Function.comp]
   by_cases isBinder : name = binder
-  · simp only [if_pos isBinder, substName_of_not_mem away, if_true]
-  · simp only [if_neg isBinder]
+  · simp only [ite_eq_left isBinder, substName_of_not_mem away, ite_true]
+  · simp only [ite_eq_right isBinder]
     rcases substName_mem substitutions name with stays | named
-    · rw [stays, if_neg notFresh]
-    · rw [if_neg (fun (same : substName substitutions name = fresh) => away (same ▸ named))]
+    · rw [stays, ite_eq_right notFresh]
+    · rw [ite_eq_right (fun (same : substName substitutions name = fresh) => away (same ▸ named))]
 
 end Mettapedia.Languages.ProcessCalculi.PiCalculus

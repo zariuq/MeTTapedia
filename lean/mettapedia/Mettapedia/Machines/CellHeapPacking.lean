@@ -193,13 +193,13 @@ private theorem rollback_image_at {retained : Finset Nat} (renameTerm : (Nat →
 private theorem restore_before_mark (heap : Heap Term) (history : Undo Term) {mark slot : Nat}
     (markInHeap : mark ≤ heap.top) (before : slot < mark) :
     (restore heap mark history).read slot = some (MarkedUndoLog.rollback history heap.cells slot) :=
-  if_pos (show slot < (restore heap mark history).top by
+  ite_eq_left (show slot < (restore heap mark history).top by
     change slot < min mark heap.top
     simpa only [Nat.min_eq_left markInHeap] using before)
 
 private theorem restore_after_mark (heap : Heap Term) (history : Undo Term) {mark slot : Nat}
     (notBefore : ¬slot < mark) : (restore heap mark history).read slot = none :=
-  if_neg fun inside => notBefore (Nat.lt_of_lt_of_le inside (Nat.min_le_left mark heap.top))
+  ite_eq_right fun inside => notBefore (Nat.lt_of_lt_of_le inside (Nat.min_le_left mark heap.top))
 
 /-- Relocating the complete undo history and the allocation mark commutes
 with restoring every retained cell. This includes the reclaimed suffix,
@@ -218,7 +218,7 @@ theorem restore_after_pack {retained : Finset Nat} (renameTerm : (Nat → Nat) �
     rw [restore_before_mark _ _ packedMark beforePacked, restore_before_mark _ _ markInHeap before]
     apply congrArg some
     apply rollback_image_at renameTerm history heap.cells (pack retained renameTerm heap).cells kept liveUndo
-    have current : heap.read slot = some (heap.cells slot) := if_pos (Nat.lt_of_lt_of_le before markInHeap)
+    have current : heap.read slot = some (heap.cells slot) := ite_eq_left (Nat.lt_of_lt_of_le before markInHeap)
     have relocated := pack_read renameTerm kept current
     have packedBound := (pack retained renameTerm heap).read_bound relocated
     simpa [Heap.read, packedBound] using relocated

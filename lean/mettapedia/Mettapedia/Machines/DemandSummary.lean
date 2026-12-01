@@ -803,7 +803,7 @@ theorem probe_found_cell (table : Table Key Value) (key : Key) (positions : List
       | some entry =>
           rcases entry with ⟨other, image⟩
           by_cases same : key = other
-          · simp only [probe, stored, same, if_true, Probe.found.injEq] at found
+          · simp only [probe, stored, same, ite_true, Probe.found.injEq] at found
             obtain ⟨rfl, rfl⟩ := found
             exact ⟨by simp, by simpa [same] using stored⟩
           · have tail := ih (by simpa [probe, stored, same] using found)
@@ -1400,7 +1400,7 @@ theorem growth_step_invariant (old : Table Key Value) (oldUnique : Unique old)
                 refine ⟨core, bounded, covered_finish_row old _ rest key value covered ?_⟩
                 simpa [equal] using present
               · dsimp only [growthStep]
-                simp only [stored, if_neg same]
+                simp only [stored, ite_eq_right same]
                 dsimp only [Invariant, destination]
                 refine ⟨core, bounded, covered, origin, ?_, ?_⟩
                 · obtain ⟨before, split⟩ := suffix
@@ -1602,10 +1602,10 @@ private theorem migration_advance_invariant (old : Table Key Value) (unique : Un
       | pulling value =>
           dsimp only [Cursor.advance, growthClient, Cursor.Fold.client]
           by_cases ended : terminal growth = true
-          · simp only [growthProvider, ended, if_true]
+          · simp only [growthProvider, ended, ite_true]
             exact ih (.finished value) growth invariant
           · have notEnded : terminal growth = false := by simpa using ended
-            simp only [growthProvider, notEnded, Bool.false_eq_true, if_false]
+            simp only [growthProvider, notEnded, Bool.false_eq_true, ite_false]
             exact ih (.pulling ()) (growthStep old capacity order growth)
               (growth_step_invariant old unique capacity order growth invariant)
 

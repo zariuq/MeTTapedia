@@ -327,18 +327,18 @@ theorem unsupported_not_completed {env : Env} {expression : SExpr}
 /-! ## Executable boundary controls -/
 
 private theorem repr_seven : Int.repr 7 = "7" := by
-  rw [Int.repr_eq_if]
+  rw [Int.repr_eq_ite]
   decide
 
 @[simp] theorem integerValue?_one : integerValue? "1" = some 1 := by
   have spelling : toString (1 : Int) = "1" := by
-    rw [Int.toString_eq_repr, Int.repr_eq_if]
+    rw [Int.toString_eq_repr, Int.repr_eq_ite]
     decide
   simpa only [spelling] using integerValue?_repr 1
 
 @[simp] theorem integerValue?_two : integerValue? "2" = some 2 := by
   have spelling : toString (2 : Int) = "2" := by
-    rw [Int.toString_eq_repr, Int.repr_eq_if]
+    rw [Int.toString_eq_repr, Int.repr_eq_ite]
     decide
   simpa only [spelling] using integerValue?_repr 2
 

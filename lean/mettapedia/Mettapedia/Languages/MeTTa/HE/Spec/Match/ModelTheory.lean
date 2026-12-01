@@ -689,7 +689,7 @@ theorem canonicalValuation_eq_chosenDependencyNode
         (chosenDependencyNode assignment hoccurs) := by
   have hsupport := assignment_value_var_mem_bindingSupport
     assignment.2.1 hoccurs
-  simp only [canonicalValuation, dif_pos hsupport]
+  simp only [canonicalValuation, dite_eq_left hsupport]
   apply congrArg (canonicalNodeValue bindings hloopFree hnonvariable)
   apply Subtype.ext
   rfl
@@ -713,7 +713,7 @@ theorem canonicalNodeValue_eq_applyClassSolution_of_chosen
   apply applyClassSolution_congr_of_eq_on_vars
   intro dependency hdependency
   have hoccurs := atomOccurs_iff_mem_translated_vars.mpr hdependency
-  simp only [dif_pos hoccurs]
+  simp only [dite_eq_left hoccurs]
   exact (canonicalValuation_eq_chosenDependencyNode
     hloopFree hnonvariable assignment hoccurs).symm
 
@@ -735,7 +735,7 @@ theorem canonicalValuation_eq_var_representative_of_no_classAssignment
         bindings.eqRepresentative name :=
     (eqRepresentative_eq_of_mem_eqClass
       (eqRepresentative_mem_eqClass bindings name)).symm
-  rw [canonicalValuation, dif_pos hsupport]
+  rw [canonicalValuation, dite_eq_left hsupport]
   rw [canonicalNodeValue, WellFounded.fix_eq]
   simp only [representativeNode]
   rw [show chosenClassAssignment bindings
@@ -756,8 +756,8 @@ theorem canonicalValuation_eq_of_mem_eqClass
   have hrightSupport :=
     mem_bindingSupport_of_mem_eqClass hleftSupport hmem
   have hrepresentative := eqRepresentative_eq_of_mem_eqClass hmem
-  simp only [canonicalValuation, dif_pos hleftSupport,
-    dif_pos hrightSupport]
+  simp only [canonicalValuation, dite_eq_left hleftSupport,
+    dite_eq_left hrightSupport]
   apply congrArg (canonicalNodeValue bindings hloopFree hnonvariable)
   apply Subtype.ext
   exact hrepresentative
@@ -874,12 +874,12 @@ theorem apply_canonicalValuation_eq_of_satisfied
   intro name
   classical
   by_cases hsupport : name ∈ bindingSupport bindings
-  · rw [canonicalValuation, dif_pos hsupport,
+  · rw [canonicalValuation, dite_eq_left hsupport,
       apply_canonicalNodeValue_eq_of_satisfied
         hloopFree hnonvariable hspecific]
     exact (hspecific.eq_of_mem_eqClass
       (eqRepresentative_mem_eqClass bindings name)).symm
-  · rw [canonicalValuation, dif_neg hsupport]
+  · rw [canonicalValuation, dite_eq_right hsupport]
     simp [applyClassSolution]
 
 /-- The remaining consistency obligation for a spec derivation: every stored
@@ -918,7 +918,7 @@ theorem canonicalValuation_satisfies_of_classCoherent
     let assignment : ClassAssignment bindings source.1 :=
       ⟨(key, value), hassignment, hkeyClass⟩
     have hsource := hcoherent source assignment
-    simpa only [canonicalValuation, dif_pos hkeySupport] using hsource
+    simpa only [canonicalValuation, dite_eq_left hkeySupport] using hsource
   · exact canonicalValuation_satisfies_equalities hloopFree hnonvariable
 
 /-- The class chosen by the canonical evaluator is coherent by construction.

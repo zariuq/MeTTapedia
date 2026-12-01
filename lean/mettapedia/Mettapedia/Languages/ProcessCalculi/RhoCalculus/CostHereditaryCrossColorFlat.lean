@@ -482,6 +482,6 @@ theorem substituteAt_reifyWith_quote_depth_invariant
             arguments)) := by
   simp only [CostStaticAtomKeyCospan.reifyWith,
     ReflectiveContextSupport.substituteAt,
-    rho_isQuoteConstructor_colorQuote color, if_true]
+    rho_isQuoteConstructor_colorQuote color, ite_true]
 
 end Mettapedia.Languages.ProcessCalculi.RhoCalculus

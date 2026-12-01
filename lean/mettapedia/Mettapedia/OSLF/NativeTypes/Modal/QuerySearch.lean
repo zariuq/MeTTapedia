@@ -50,9 +50,9 @@ theorem runUntil_add (request : Request) (stop : State request → Bool)
   | zero => simp only [Nat.zero_add, runUntil]
   | succ first ih =>
       by_cases stopped : stop state = true
-      · simp only [Nat.succ_add, runUntil, stopped, if_true]
+      · simp only [Nat.succ_add, runUntil, stopped, ite_true]
         exact (runUntil_of_stop request stop state stopped second).symm
-      · simp only [Nat.succ_add, runUntil, if_neg stopped]
+      · simp only [Nat.succ_add, runUntil, ite_eq_right stopped]
         exact ih (tick request state)
 
 /-- The stopped runner is a genuine execution prefix. Every preceding
@@ -71,14 +71,14 @@ theorem runUntil_execution_prefix (request : Request) (stop : State request → 
   | succ budget ih =>
       by_cases stopped : stop state = true
       · refine ⟨0, Nat.zero_le _, ?_, ?_, Or.inr ?_⟩
-        · simp only [runUntil, stopped, if_true, run]
+        · simp only [runUntil, stopped, ite_true, run]
         · intro earlier impossible
           omega
-        · rw [runUntil, if_pos stopped]
+        · rw [runUntil, ite_eq_left stopped]
           exact stopped
       · obtain ⟨used, bounded, executed, before, final⟩ := ih (tick request state)
         refine ⟨used + 1, by omega, ?_, ?_, ?_⟩
-        · simp only [runUntil, if_neg stopped, run]
+        · simp only [runUntil, ite_eq_right stopped, run]
           exact executed
         · intro earlier shorter
           cases earlier with
@@ -87,7 +87,7 @@ theorem runUntil_execution_prefix (request : Request) (stop : State request → 
               simpa only [run] using before earlier (by omega)
         · rcases final with exhausted | witnessed
           · exact Or.inl (by omega)
-          · exact Or.inr (by simpa only [runUntil, if_neg stopped] using witnessed)
+          · exact Or.inr (by simpa only [runUntil, ite_eq_right stopped] using witnessed)
 
 theorem runUntil_reachable {request : Request} {stop : State request → Bool}
     {state : State request} (reached : Reachable request state) (budget : Nat) :
@@ -139,7 +139,7 @@ theorem found_evidence_readout {kind : ModalQuery} {request : Request}
     modalReadout kind request state test =
       .decided (match kind with | .possibility => true | .outgoingUniversal => false) := by
   cases kind <;> unfold evidenceFound at found <;>
-    simp only [modalReadout, found, if_true]
+    simp only [modalReadout, found, ite_true]
 
 /-- Stopping after evidence never converts pending work into coverage. -/
 theorem stopped_pending_remains_incomplete {kind : ModalQuery} {request : Request}

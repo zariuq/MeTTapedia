@@ -272,7 +272,7 @@ theorem levelOf_universeSet (c : L) {d : L} (below : d < c) :
     levelOf h seed c (universeSet h seed d) = d := by
   have known : IsStandard h seed c (universeSet h seed d) := ⟨d, below, rfl⟩
   unfold levelOf
-  rw [dif_pos known]
+  rw [dite_eq_left known]
   exact universeSet_injective h seed (Classical.choose_spec known).2
 
 variable {h seed}
@@ -296,7 +296,7 @@ theorem familyValue_at (N : NameSets h seed L) (heads : Head L → ZFSet.{u})
     {d : L} (below : d < F.bound) :
     traceApp (familyValue N heads consts extra F) (universeSet h seed d) =
       ev heads consts (F.body (.const d)) Fin.elim0 := by
-  rw [familyValue, traceApp_graph_beta _ (N.universe_mem below), if_pos ⟨d, below, rfl⟩,
+  rw [familyValue, traceApp_graph_beta _ (N.universe_mem below), ite_eq_left ⟨d, below, rfl⟩,
     levelOf_universeSet h seed F.bound below]
 
 /-- The value of a family at a name that is no universe below its bound. -/
@@ -304,7 +304,7 @@ theorem familyValue_extra (N : NameSets h seed L) (heads : Head L → ZFSet.{u})
     (consts : DeclName → ZFSet.{u}) (extra : DeclName → ZFSet.{u} → ZFSet.{u}) (F : Family L)
     {x : ZFSet.{u}} (hx : x ∈ N.names F.bound) (other : ¬ IsStandard h seed F.bound x) :
     traceApp (familyValue N heads consts extra F) x = extra F.name x := by
-  rw [familyValue, traceApp_graph_beta _ hx, if_neg other]
+  rw [familyValue, traceApp_graph_beta _ hx, ite_eq_right other]
 
 /-- The value of a family reads only the constants its values at the closed levels below its
 bound mention. -/
@@ -317,11 +317,11 @@ theorem familyValue_congr (N : NameSets h seed L) (heads : Head L → ZFSet.{u})
   congr 1
   refine graph_congr fun x _ => ?_
   by_cases standard : IsStandard h seed F.bound x
-  · rw [if_pos standard, if_pos standard]
+  · rw [ite_eq_left standard, ite_eq_left standard]
     obtain ⟨d, below, rfl⟩ := standard
     rw [levelOf_universeSet h seed F.bound below]
     exact ev_congr_consts heads consts _ (same d below) Fin.elim0
-  · rw [if_neg standard, if_neg standard]
+  · rw [ite_eq_right standard, ite_eq_right standard]
 
 /-- **An assignment of values fits a list of families** when it gives each family its value. -/
 def Fits (N : NameSets h seed L) (heads : Head L → ZFSet.{u})
@@ -385,7 +385,7 @@ theorem familyModel (N : NameSets h seed L) {Fs : List (Family L)} (admitted : A
       change (if n = F.name then some (.pi (levelsBelow (.const F.bound)) F.type)
         else declared Fs n) = some T at found
       by_cases isFamily : n = F.name
-      · rw [if_pos isFamily] at found
+      · rw [ite_eq_left isFamily] at found
         cases found
         subst isFamily
         change consts F.name ∈ tracePiSet (N.names F.bound)
@@ -393,7 +393,7 @@ theorem familyModel (N : NameSets h seed L) {Fs : List (Family L)} (admitted : A
         rw [fits.2]
         refine traceLam_graph_mem fun x hx => ?_
         by_cases standard : IsStandard h seed F.bound x
-        · rw [if_pos standard]
+        · rw [ite_eq_left standard]
           obtain ⟨d, below, rfl⟩ := standard
           rw [levelOf_universeSet h seed F.bound below]
           have typed := CDerivable.sound (ih fits.1 earlierTyped (valid_unbounded ν))
@@ -401,9 +401,9 @@ theorem familyModel (N : NameSets h seed L) {Fs : List (Family L)} (admitted : A
               (fun _ _ => LevelOrder.succ_le_of_lt below)) Fin.elim0 (sat_nil _ _ Fin.elim0)
           rw [ev_inst0] at typed
           exact typed
-        · rw [if_neg standard]
+        · rw [ite_eq_right standard]
           exact extraTyped F (.head _) x hx standard
-      · rw [if_neg isFamily] at found
+      · rw [ite_eq_right isFamily] at found
         exact before.constants found
     · intro n Γ left right premises step required holds ρ sat
       cases step with
@@ -453,9 +453,9 @@ theorem Fits.congr {N : NameSets h seed L} {heads : Head L → ZFSet.{u}}
     · change (if n = F.name then some (CTm.pi (levelsBelow (.const F.bound)) F.type)
         else declared Fs n) ≠ none
       by_cases isFamily : n = F.name
-      · rw [if_pos isFamily]
+      · rw [ite_eq_left isFamily]
         exact fun impossible => nomatch impossible
-      · rw [if_neg isFamily]
+      · rw [ite_eq_right isFamily]
         exact known
     · have known : declared (F :: Fs) F.name ≠ none := declared_ne_none_of_mem (.head _)
       rw [same F.name known, fits.2]
@@ -506,7 +506,7 @@ theorem familyValues_fits (N : NameSets h seed L) (heads : Head L → ZFSet.{u})
   | @cons F Fs level earlier fresh unused selfFree stable formed instances ih =>
     have elsewhere : ∀ {n : DeclName}, n ≠ F.name →
         familyValues N heads extra (F :: Fs) n = familyValues N heads extra Fs n :=
-      fun other => if_neg other
+      fun other => ite_eq_right other
     refine ⟨Fits.congr (fun n known => elsewhere ?_)
       (fun F' mem d below n used => elsewhere ?_) ih, ?_⟩
     · rintro rfl
@@ -517,7 +517,7 @@ theorem familyValues_fits (N : NameSets h seed L) (heads : Head L → ZFSet.{u})
           familyValue N heads (familyValues N heads extra Fs) extra F
         else familyValues N heads extra Fs F.name) =
         familyValue N heads (familyValues N heads extra (F :: Fs)) extra F
-      rw [if_pos rfl]
+      rw [ite_eq_left rfl]
       refine familyValue_congr N heads extra F fun d below n used => (elsewhere ?_).symm
       rintro rfl
       exact selfFree d below used
@@ -652,24 +652,24 @@ variable (h : CofinalInaccessibles.{u}) (seed : ZFSet.{u}) (x : ZFSet.{u})
 /-- At the extra name the upper decoder is the least universe. -/
 theorem seededDecoderValue_upper :
     seededDecoderValue L h seed el univ' el' univ' x =
-      universeSet h seed (LevelOrder.bot : L) := if_pos rfl
+      universeSet h seed (LevelOrder.bot : L) := ite_eq_left rfl
 
 /-- At the extra name the upper decoder of members is the identity on the least universe. -/
 theorem seededDecoderValue_upperEl (distinct' : el' ≠ univ') :
     seededDecoderValue L h seed el univ' el' el' x =
       traceLam (graph (universeSet h seed (LevelOrder.bot : L)) fun A => A) := by
-  rw [seededDecoderValue, if_neg distinct', if_pos rfl]
+  rw [seededDecoderValue, ite_eq_right distinct', ite_eq_left rfl]
 
 /-- At the extra name the lower decoder is the empty set. -/
 theorem seededDecoderValue_lower (distinct : el ≠ univ) (univNotUniv : univ' ≠ univ)
     (elNotUniv : el' ≠ univ) : seededDecoderValue L h seed el univ' el' univ x = ∅ := by
-  rw [seededDecoderValue, if_neg (Ne.symm univNotUniv), if_neg (Ne.symm elNotUniv),
-    if_neg (Ne.symm distinct)]
+  rw [seededDecoderValue, ite_eq_right (Ne.symm univNotUniv), ite_eq_right (Ne.symm elNotUniv),
+    ite_eq_right (Ne.symm distinct)]
 
 /-- At the extra name the lower decoder of members is the function on the empty set. -/
 theorem seededDecoderValue_lowerEl (univNotEl : univ' ≠ el) (elNotEl : el' ≠ el) :
     seededDecoderValue L h seed el univ' el' el x = traceLam (graph ∅ fun A => A) := by
-  rw [seededDecoderValue, if_neg (Ne.symm univNotEl), if_neg (Ne.symm elNotEl), if_pos rfl]
+  rw [seededDecoderValue, ite_eq_right (Ne.symm univNotEl), ite_eq_right (Ne.symm elNotEl), ite_eq_left rfl]
 
 end SeededValues
 
@@ -784,7 +784,7 @@ theorem untyped_instance_no_setModel (h : CofinalInaccessibles.{u}) (seed ground
   intro model
   have typed : consts self ∈
       tracePiSet (earlierStages h seed c) (fun _ => universeSet h seed c) :=
-    model.constants (c := self) (T := .pi (levelsBelow (.const c)) (CU c)) (if_pos rfl)
+    model.constants (c := self) (T := .pi (levelsBelow (.const c)) (CU c)) (ite_eq_left rfl)
   have step : CStep [selfFamily c self]
       (.app (.const self) (levelName (.const d)) : CTm (Head L) 0) (CU c) :=
     CStep.family (n := 0) (F := selfFamily c self) (e := .const d) (.head _) ⟨d, rfl⟩
@@ -860,13 +860,13 @@ theorem rigidModel (positive : LevelOrder.bot < c) (distinct : el ≠ univ) :
     change (if n = el then some (CTm.pi (levelsBelow (.const c)) (elFamily c univ el).type)
       else if n = univ then some (CTm.pi (levelsBelow (.const c)) (CU c))
       else none) = some T at found
-    have univValue : constantValue h c univ el univ = constantUnivValue h c := if_pos rfl
+    have univValue : constantValue h c univ el univ = constantUnivValue h c := ite_eq_left rfl
     by_cases isEl : n = el
-    · rw [if_pos isEl] at found
+    · rw [ite_eq_left isEl] at found
       cases found
       subst isEl
       have elValue : constantValue h c univ n n = constantElValue h c := by
-        rw [constantValue, if_neg distinct, if_pos rfl]
+        rw [constantValue, ite_eq_right distinct, ite_eq_left rfl]
       change constantValue h c univ n n ∈ tracePiSet (earlierStages h ∅ c)
         (fun x => tracePiSet (traceApp (constantValue h c univ n univ) x)
           (fun _ => universeSet h ∅ c))
@@ -876,16 +876,16 @@ theorem rigidModel (positive : LevelOrder.bot < c) (distinct : el ≠ univ) :
         tracePiSet (traceApp (constantUnivValue h c) x) (fun _ => universeSet h ∅ c)
       rw [constantUnivValue, traceApp_graph_beta _ hx]
       exact traceLam_graph_mem fun A hA => universeSet_mono h ∅ (le_of_lt positive) hA
-    · rw [if_neg isEl] at found
+    · rw [ite_eq_right isEl] at found
       by_cases isUniv : n = univ
-      · rw [if_pos isUniv] at found
+      · rw [ite_eq_left isUniv] at found
         cases found
         subst isUniv
         change constantValue h c n el n ∈
           tracePiSet (earlierStages h ∅ c) (fun _ => universeSet h ∅ c)
         rw [univValue]
         exact traceLam_graph_mem fun _ _ => universeSet_mem_of_lt h ∅ positive
-      · rw [if_neg isUniv] at found
+      · rw [ite_eq_right isUniv] at found
         cases found
   steps := fun step => step.elim
 
@@ -902,7 +902,7 @@ theorem rigid_not_equal (distinct : el ≠ univ) {d : L} (positive : LevelOrder.
     Fin.elim0 (sat_nil _ _ Fin.elim0)
   have values : traceApp (constantValue h c univ el univ) (universeSet h ∅ d) =
       universeSet h ∅ d := holds.1
-  have univValue : constantValue h c univ el univ = constantUnivValue h c := if_pos rfl
+  have univValue : constantValue h c univ el univ = constantUnivValue h c := ite_eq_left rfl
   rw [univValue, constantUnivValue,
     traceApp_graph_beta _ (mem_earlierStages.mpr ⟨d, below, rfl⟩)] at values
   exact ne_of_lt positive (universeSet_injective h ∅ values)

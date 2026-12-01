@@ -150,23 +150,23 @@ theorem evaluation_baseChange (f : X ⟶ P)
   have base := presheafGeneralPi_evaluation_baseChange f A B0
   have baseValue := congrArg
     (fun k => k.app index
-      ((((CategoryOfElements.π A').ran).map regroup).app index.1 function)) base
+      ((((Functor.Elements.π A').ran).map regroup).app index.1 function)) base
   rw [displayedEvaluation_value, displayedEvaluation_value]
   rw [piSubstitutionIso_hom]
   change
     (generalPiEvaluation (context := Cat.of P.Elements) A B0).app
       ((mapPrecompElements f.mapElements A).obj index)
       (((presheafGeneralPi_formation_baseChangeIso f A B0).hom.app index.1)
-        ((((CategoryOfElements.π A').ran).map regroup).app index.1 function)) =
+        ((((Functor.Elements.π A').ran).map regroup).app index.1 function)) =
     (generalPiEvaluation (context := Cat.of X.Elements) A' B').app index function
   have regroupAt : regroup.app index = 𝟙 _ := codomainBaseChange_app f A B index
   have evaluated :
       (generalPiEvaluation (context := Cat.of X.Elements) A' B1).app index
-          ((((CategoryOfElements.π A').ran).map regroup).app index.1 function) =
+          ((((Functor.Elements.π A').ran).map regroup).app index.1 function) =
         (generalPiEvaluation (context := Cat.of X.Elements) A' B').app index function := by
     change
       (generalPiEvaluation (context := Cat.of X.Elements) A' B1).app index
-          ((((CategoryOfElements.π A').ran).map regroup).app index.1 function) =
+          ((((Functor.Elements.π A').ran).map regroup).app index.1 function) =
         regroup.app index
           ((generalPiEvaluation (context := Cat.of X.Elements) A' B').app index function)
         at naturalValue

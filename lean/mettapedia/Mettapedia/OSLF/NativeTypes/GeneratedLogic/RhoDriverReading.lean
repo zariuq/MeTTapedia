@@ -180,7 +180,7 @@ theorem rule_iff {rule : GrammarRule} (member : rule ∈ rhoCalc.terms) (categor
       ((∃ value : Value FreeTypeContext.empty [] rule, canonicalize source = canonicalize value.val.pattern) ↔
         (referenceStructure relEnv rhoCalc reading).sat Env.closed (ruleFormula rule) source) := by
     intro rule member notBare notQuote
-    rw [ruleFormula, if_neg (by rw [notBare]; decide)]
+    rw [ruleFormula, ite_eq_right (by rw [notBare]; decide)]
     exact ordinary_iff member (fun bare => by
       rw [← usesBareCollection?_eq_true_iff, notBare] at bare
       cases bare) notQuote admitted
@@ -190,7 +190,7 @@ theorem rule_iff {rule : GrammarRule} (member : rule ∈ rhoCalc.terms) (categor
   · exact ordinary rhoMember rfl (by decide)
   · exact ordinary rhoMember rfl (by decide)
   · simp at category
-  · rw [ruleFormula, if_pos (by decide)]
+  · rw [ruleFormula, ite_eq_left (by decide)]
     exact parallel_iff rfl admitted
   · exact ordinary rhoMember rfl (by decide)
   · exact ordinary rhoMember rfl (by decide)

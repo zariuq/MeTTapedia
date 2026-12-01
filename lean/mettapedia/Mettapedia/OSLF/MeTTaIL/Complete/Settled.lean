@@ -172,7 +172,7 @@ theorem classes_stable : Stable (Classes.search plan bound expected) := by
   simp only [Classes.search, rounds_complete plan bound expected run done work]
   refine ⟨trivial, ?_⟩
   have same : Classes.complete plan { run with round := run.round + work } = Classes.complete plan run := rfl
-  simp only [Classes.status, same, done, if_true]
+  simp only [Classes.status, same, done, ite_true]
 
 /-- **Normalized exploration may stop once settled.** -/
 theorem normalized_stable (mode : Normalized.Commit := .standard) : Stable (Normalized.search plan bound expected mode) :=

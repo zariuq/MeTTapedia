@@ -139,13 +139,13 @@ private theorem single_applicable_stream {space : Space} {dispatch : GroundedDis
           fun result => invoke space dispatch (.ordinary (callReturnType range)) result.1 result.2 fuel live := by
   rw [interpretExpression]
   simp only [declared, List.flatMap_cons, List.flatMap_nil, List.append_nil,
-    isFunctionType_arrowType, if_true, applicable,
+    isFunctionType_arrowType, ite_true, applicable,
     callReturnType_arrowType]
   have nonFunction : ([arrowType params range].any fun type =>
       !isFunctionType type || type == Atom.undefinedType) = false := by
     simp [isFunctionType_arrowType, arrowType_beq_symbol, Atom.undefinedType]
-  simp only [nonFunction, Bool.false_eq_true, if_false, List.append_nil,
-    Bool.not_false, if_true, List.all_cons, List.all_nil, Bool.and_true,
+  simp only [nonFunction, Bool.false_eq_true, ite_false, List.append_nil,
+    Bool.not_false, ite_true, List.all_cons, List.all_nil, Bool.and_true,
     isFunctionType_arrowType, applicable]
   generalize (interpretFunction space dispatch (.expression (.symbol head :: args))
       (arrowType params range) selected fuel (callReturnType range :: live)).flatMap

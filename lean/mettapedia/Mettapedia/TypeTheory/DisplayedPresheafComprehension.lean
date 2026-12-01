@@ -42,7 +42,7 @@ def point (value : base.Elements) (evidence : family.obj value) :
 /-- Forget only the displayed evidence while retaining the contextual base
 value and its substitution action. -/
 def projection : family.Elements ⥤ base.Elements :=
-  CategoryOfElements.π family
+  Functor.Elements.π family
 
 @[simp] theorem projection_point (value : base.Elements)
     (evidence : family.obj value) :

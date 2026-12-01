@@ -400,7 +400,7 @@ theorem finish_qwForward (distinct : declaration.dropConstructor ≠ declaration
         by_cases shaped' : ∃ name', argument' = .apply declaration.dropConstructor [name']
         · obtain ⟨name', rfl⟩ := shaped'
           rw [finish_drop]
-          simp only [beq_self_eq_true, Bool.and_self, if_true]
+          simp only [beq_self_eq_true, Bool.and_self, ite_true]
           exact quoted.tail (.inl (.collapse name'))
         · rw [finish_quote_plain fun name same => shaped' ⟨name, same⟩]
           exact quoted
@@ -551,7 +551,7 @@ theorem parallelLeaves_wrapperNormal (compatible : BinderWrapperCompatible laws 
         (parallelLeaves declaration (.collection kind elements rest)).map (wrapperNormal laws) := by
       by_cases parallel : kind = declaration.parallelCollection ∧ rest = none
       · obtain ⟨rfl, rfl⟩ := parallel
-        simp only [parallelLeaves, if_true, parallelLeavesList_eq_flatMap, List.flatMap_map,
+        simp only [parallelLeaves, ite_true, parallelLeavesList_eq_flatMap, List.flatMap_map,
           List.map_flatMap]
         exact List.flatMap_congr fun element member => ih element member
       · have same : wrapperNormal laws (.collection kind elements rest) =
@@ -748,7 +748,7 @@ private theorem substituteResolved_wrapper (compatible : BinderWrapperCompatible
         (.apply declaration.quoteConstructor [process']) (.bvar depth))) := by
     intro depth constructor
     rw [lifted, lifted]
-    simp only [receive, if_true]
+    simp only [receive, ite_true]
     exact QWForward.liftBVars forwardProcess 0 _
   intro body
   induction body using Pattern.inductionOn with
@@ -783,7 +783,7 @@ private theorem substituteResolved_wrapper (compatible : BinderWrapperCompatible
         simp only [matchesBinder,
           WrapperForward.binderHead_eq compatible (to_wrapperNormal payload)]
       by_cases quoted : label = declaration.quoteConstructor
-      · simp only [quoted, if_true]
+      · simp only [quoted, ite_true]
         exact QWForward.ofWrapper (wrapperForward_apply _ (.cons (to_wrapperNormal payload) .nil))
       · by_cases dropped : label = declaration.dropConstructor
         · have notQuote : ¬ declaration.dropConstructor = declaration.quoteConstructor :=
@@ -791,12 +791,12 @@ private theorem substituteResolved_wrapper (compatible : BinderWrapperCompatible
           subst dropped
           by_cases hit : matchesBinder declaration depth payload = true
           · have hit' : matchesBinder declaration depth (wrapperNormal laws payload) = true := decision ▸ hit
-            simp only [notQuote, if_false, if_true, hit, hit']
+            simp only [notQuote, ite_false, ite_true, hit, hit']
             exact received depth _
           · have hit' : ¬ matchesBinder declaration depth (wrapperNormal laws payload) = true := decision ▸ hit
-            simp only [notQuote, if_false, if_true, hit, hit', Bool.false_eq_true]
+            simp only [notQuote, ite_false, ite_true, hit, hit', Bool.false_eq_true]
             exact qwForward_apply _ (.cons (ih payload (by simp) depth) .nil)
-        · simp only [quoted, dropped, if_false]
+        · simp only [quoted, dropped, ite_false]
           exact qwForward_apply _ (.cons (ih payload (by simp) depth) .nil)
   | hcollection kind elements rest ih =>
     intro depth
@@ -853,9 +853,9 @@ theorem receive_unary_qwForward (constructor label : String) {value value' : Pat
       (receive declaration constructor (.apply label [value'])) := by
   unfold receive
   by_cases quoted : label = declaration.quoteConstructor
-  · simp only [quoted, if_true]
+  · simp only [quoted, ite_true]
     exact forward
-  · simp only [quoted, if_false]
+  · simp only [quoted, ite_false]
     exact qwForward_apply _ (.cons (qwForward_apply _ (.cons forward .nil)) .nil)
 
 /-- Ordinary binder elimination by forward-related quoted replacements gives forward-related actions. -/
@@ -891,19 +891,19 @@ theorem inside_actionForward (view : QuoteView) {outside outside' : Nat → Nat 
   · exact forward
   · refine ⟨fun level index => ?_, fun level constructor => ?_⟩
     · by_cases same : index = level
-      · simp only [QuoteView.inside, same, if_true]
+      · simp only [QuoteView.inside, same, ite_true]
         exact .refl
-      · simp only [QuoteView.inside, same, if_false]
+      · simp only [QuoteView.inside, same, ite_false]
         exact forward.1 level index
-    · simp only [QuoteView.inside, if_true]
+    · simp only [QuoteView.inside, ite_true]
       exact .refl
   · refine ⟨fun level index => ?_, fun level constructor => ?_⟩
     · by_cases same : index = level
-      · simp only [QuoteView.inside, same, if_true]
+      · simp only [QuoteView.inside, same, ite_true]
         exact qwForward_apply _ (.cons (forward.1 level level) .nil)
-      · simp only [QuoteView.inside, same, if_false]
+      · simp only [QuoteView.inside, same, ite_false]
         exact forward.1 level index
-    · simp only [QuoteView.inside, if_true]
+    · simp only [QuoteView.inside, ite_true]
       exact receive_unary_qwForward constructor context (forward.1 level level)
 
 /-- Substitution that enters quotations maps removal of wrappers in the body and
@@ -948,7 +948,7 @@ theorem substituteViewed_wrapper (compatible : BinderWrapperCompatible laws decl
         simp only [matchesBinder,
           WrapperForward.binderHead_eq compatible (to_wrapperNormal payload)]
       by_cases quoted : label = declaration.quoteConstructor
-      · simp only [quoted, if_true]
+      · simp only [quoted, ite_true]
         exact qwForward_apply _ (.cons (ih payload (by simp) insideForward depth) .nil)
       · by_cases dropped : label = declaration.dropConstructor
         · have notQuote : ¬ declaration.dropConstructor = declaration.quoteConstructor :=
@@ -956,12 +956,12 @@ theorem substituteViewed_wrapper (compatible : BinderWrapperCompatible laws decl
           subst dropped
           by_cases hit : matchesBinder declaration depth payload = true
           · have hit' : matchesBinder declaration depth (wrapperNormal laws payload) = true := decision ▸ hit
-            simp only [notQuote, if_false, if_true, hit, hit']
+            simp only [notQuote, ite_false, ite_true, hit, hit']
             exact forward.2 depth _
           · have hit' : ¬ matchesBinder declaration depth (wrapperNormal laws payload) = true := decision ▸ hit
-            simp only [notQuote, if_false, if_true, hit, hit', Bool.false_eq_true]
+            simp only [notQuote, ite_false, ite_true, hit, hit', Bool.false_eq_true]
             exact qwForward_apply _ (.cons (ih payload (by simp) forward depth) .nil)
-        · simp only [quoted, dropped, if_false]
+        · simp only [quoted, dropped, ite_false]
           exact qwForward_apply _ (.cons (ih payload (by simp) forward depth) .nil)
   | hcollection kind elements rest ih =>
     intro atIndex atIndex' forward depth
@@ -1044,7 +1044,7 @@ theorem reflectiveOperation_wrapper (distinct : declaration.dropConstructor ≠ 
       (ScopedRuleInstantiation.reflectiveOperation declaration (.apply declaration.quoteConstructor [payload'])
         (wrapperNormal laws body)) := by
   unfold ScopedRuleInstantiation.reflectiveOperation
-  simp only [normalizeReflectiveReplacement, beq_self_eq_true, if_true]
+  simp only [normalizeReflectiveReplacement, beq_self_eq_true, ite_true]
   exact instantiateDeclared_wrapper compatible (normal_qwForward_of_qwForward distinct forwardPayload) body 0
 
 /-! ## Typing along forward chains -/

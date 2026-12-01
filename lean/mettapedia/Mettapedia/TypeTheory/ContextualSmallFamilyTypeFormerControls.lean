@@ -232,7 +232,7 @@ open LabelledContextPaths
 def historyParameters : World ⥤ Type := terminal
 
 def historyDomain : historyParameters.Elements ⥤ Type :=
-  ContextualSmallFamilyUniverse.restrict (CategoryOfElements.π historyParameters) arguments
+  ContextualSmallFamilyUniverse.restrict (Functor.Elements.π historyParameters) arguments
 
 def historyPoint : historyParameters.Elements := { obj := initial, val := PUnit.unit }
 

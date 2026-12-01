@@ -253,7 +253,7 @@ noncomputable def presheafChangeOfBase (C : Type u) [Category C] :
         le_iSup_of_le θ (by simp [hθ'])
       have hlower : (if θ.preimage f ≤ φ then θ else
           (⊥ : CategoryTheory.Subfunctor Y)) ≤ θ := by
-        simp only [if_pos hθ, le_refl]
+        simp only [ite_eq_left hθ, le_refl]
       exact le_trans hlower hθsup
     · simp [hθ]
   · intro X Y f φ ψ

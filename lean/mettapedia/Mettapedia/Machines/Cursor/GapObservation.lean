@@ -108,7 +108,7 @@ theorem byteAfter_eq_some_iff {q key : List β} {c : β} :
         exact ⟨tail, by simp⟩
   · intro h
     have isPrefix : q <+: key := List.IsPrefix.trans ⟨[c], rfl⟩ h
-    rw [if_pos isPrefix]
+    rw [ite_eq_left isPrefix]
     obtain ⟨tail, rfl⟩ := h
     simp
 

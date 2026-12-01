@@ -253,7 +253,7 @@ theorem unstep_eq_some_iff (event : Event V) (source target : Multiset V) :
       · intro fires
         cases fires with
         | evolve member =>
-            simp only [unstep, if_pos (Multiset.mem_cons_self _ _), Multiset.erase_cons_head,
+            simp only [unstep, ite_eq_left (Multiset.mem_cons_self _ _), Multiset.erase_cons_head,
               Multiset.cons_erase member]
   | fork x =>
       constructor
@@ -266,7 +266,7 @@ theorem unstep_eq_some_iff (event : Event V) (source target : Multiset V) :
       · intro fires
         cases fires with
         | fork member =>
-            simp only [unstep, Multiset.erase_cons_head, if_pos member]
+            simp only [unstep, Multiset.erase_cons_head, ite_eq_left member]
   | merge x y =>
       constructor
       · intro undone
@@ -279,7 +279,7 @@ theorem unstep_eq_some_iff (event : Event V) (source target : Multiset V) :
       · intro fires
         cases fires with
         | merge enabled =>
-            simp only [unstep, if_pos (Multiset.mem_cons_self _ _), Multiset.erase_cons_head,
+            simp only [unstep, ite_eq_left (Multiset.mem_cons_self _ _), Multiset.erase_cons_head,
               add_tsub_cancel_of_le enabled]
   | erase x =>
       constructor
@@ -540,9 +540,9 @@ theorem fault_reading_eq_one_iff (R : NodeReadings K V) (live : Multiset V) :
   refine exists_congr fun x => and_congr Iff.rfl ?_
   unfold faultIndicator
   cases faulty : R.faulty x
-  · simp only [Bool.false_eq_true, if_false, iff_false]
+  · simp only [Bool.false_eq_true, ite_false, iff_false]
     exact ne_of_lt K.one_pos
-  · simp only [if_true]
+  · simp only [ite_true]
 
 omit [DecidableEq V] in
 /-- **The fault reading is `0` exactly when no faulty node is live.** -/
@@ -553,8 +553,8 @@ theorem fault_reading_eq_zero_iff (R : NodeReadings K V) (live : Multiset V) :
   refine forall_congr' fun x => imp_congr_right fun _ => ?_
   unfold faultIndicator
   cases faulty : R.faulty x
-  · simp only [Bool.false_eq_true, if_false]
-  · simp only [if_true, Bool.true_eq_false, iff_false]
+  · simp only [Bool.false_eq_true, ite_false]
+  · simp only [ite_true, Bool.true_eq_false, iff_false]
     exact ne_of_gt K.one_pos
 
 omit [DecidableEq V] in

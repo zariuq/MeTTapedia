@@ -133,8 +133,8 @@ theorem mass_eq_of_coupling (ω : Coupling μ ν) (supported : ∀ y z, ω.weigh
   · simp [zero]
   · have same := closed y z (supported y z zero)
     by_cases holds : C y
-    · rw [if_pos holds, if_pos (same.mp holds)]
-    · rw [if_neg holds, if_neg fun other => holds (same.mpr other)]
+    · rw [ite_eq_left holds, ite_eq_left (same.mp holds)]
+    · rw [ite_eq_right holds, ite_eq_right fun other => holds (same.mpr other)]
 
 end Classes
 

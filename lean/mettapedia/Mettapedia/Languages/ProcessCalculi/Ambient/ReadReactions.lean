@@ -983,7 +983,7 @@ theorem open_local {bound : List TypeExpr} {count : Nat} {components : List Patt
     have capabilityChild : (childOf capability == some location) = false := by
       simp [capabilityIs, childOf, markers]
     have counted := (hereSplit.filter (fun component => childOf component == some location)).length_eq
-    simp only [List.filter_cons, markerChild, capabilityChild, if_true, Bool.false_eq_true, if_false,
+    simp only [List.filter_cons, markerChild, capabilityChild, ite_true, Bool.false_eq_true, ite_false,
       List.length_cons] at counted
     have inFiltered : marker ∈ others.filter (fun component => childOf component == some location) :=
       List.mem_filter.mpr ⟨inOthers, markerChild⟩
@@ -1161,7 +1161,7 @@ theorem open_local {bound : List TypeExpr} {count : Nat} {components : List Patt
       have erased := hereSplit.erase capability
       simpa using erased
     have mapped := erasedPerm.map (fun component => if component = marker then marker' else component)
-    rw [List.map_cons, if_pos rfl] at mapped
+    rw [List.map_cons, ite_eq_left rfl] at mapped
     have othersSame : others.map (fun component => if component = marker then marker' else component) = others := by
       conv_rhs => rw [← List.map_id others]
       exact List.map_congr_left fun component inOthers => by

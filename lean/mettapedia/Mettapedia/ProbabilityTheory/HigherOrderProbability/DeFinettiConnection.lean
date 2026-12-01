@@ -222,7 +222,7 @@ theorem pmf_map_takePrefix_eq (θ : Theta) {m n : ℕ} (hmn : m ≤ n) :
           if xs = p then pmf (n := m) θ p else 0 := by
     intro p
     by_cases hxp : xs = p
-    · rw [if_pos hxp]
+    · rw [ite_eq_left hxp]
       calc
         ∑ q : Fin d → Bool, g (Fin.append p q)
             = ∑ q : Fin d → Bool, pmf (n := m + d) θ (Fin.append p q) := by

@@ -1137,7 +1137,7 @@ theorem toStrength_of_scaled (s t : ℝ≥0∞) (hs : s ≤ 1) (ht0 : t ≠ 0) (
   simp only
   have h_sum : s * t + (1 - s) * t = t := by
     rw [← add_mul, add_tsub_cancel_of_le hs, one_mul]
-  rw [h_sum, if_neg ht0]
+  rw [h_sum, ite_eq_right ht0]
   exact ENNReal.mul_div_cancel_right ht0 htT
 
 end BinaryEvidence

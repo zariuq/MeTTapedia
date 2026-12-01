@@ -396,7 +396,7 @@ theorem QuoteDropWithBags.settle_eq {lang : LanguageDef} (laws : QuoteDropWithBa
     · rw [settle, settle, contract_quoted_dropped]
   · cases derived with
     | bagPerm _ _ permutation =>
-        rw [settle_collection, settle_collection, if_pos ⟨rfl, rfl⟩, if_pos ⟨rfl, rfl⟩]
+        rw [settle_collection, settle_collection, ite_eq_left ⟨rfl, rfl⟩, ite_eq_left ⟨rfl, rfl⟩]
         exact normalizeBag_perm none (permutation.map _)
     | setPerm declaration typed _ =>
         have uses := usesCollection_eq_true_of_collectionTypedAt declaration typed
@@ -420,7 +420,7 @@ apart, so they are not equal. -/
 theorem settle_separates :
     settle (soup [unitAtom]) ≠ settle (soup [unitAtom, unitAtom]) := by
   intro same
-  rw [soup, soup, settle_collection, settle_collection, if_pos ⟨rfl, rfl⟩, if_pos ⟨rfl, rfl⟩]
+  rw [soup, soup, settle_collection, settle_collection, ite_eq_left ⟨rfl, rfl⟩, ite_eq_left ⟨rfl, rfl⟩]
     at same
   simp only [normalizeBag, Pattern.collection.injEq, true_and, and_true] at same
   have lengths := congrArg List.length same

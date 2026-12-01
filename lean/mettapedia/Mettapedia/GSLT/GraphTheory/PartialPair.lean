@@ -86,10 +86,10 @@ theorem disjointUnionCode_inl_some_iff (D₁ D₂ : GraphModel)
         Sum.inl (D₁.coding.code (projectLeft support, output)) = token := by
   simp only [disjointUnionCode]
   by_cases h : support = (projectLeft support).map Function.Embedding.inl
-  · rw [if_pos h]
+  · rw [ite_eq_left h]
     exact ⟨fun hCode => ⟨h, Option.some.inj hCode⟩,
       fun hCode => congrArg some hCode.2⟩
-  · rw [if_neg h]
+  · rw [ite_eq_right h]
     constructor
     · intro hCode; cases hCode
     · intro hCode; exact (h hCode.1).elim
@@ -102,10 +102,10 @@ theorem disjointUnionCode_inr_some_iff (D₁ D₂ : GraphModel)
         Sum.inr (D₂.coding.code (projectRight support, output)) = token := by
   simp only [disjointUnionCode]
   by_cases h : support = (projectRight support).map Function.Embedding.inr
-  · rw [if_pos h]
+  · rw [ite_eq_left h]
     exact ⟨fun hCode => ⟨h, Option.some.inj hCode⟩,
       fun hCode => congrArg some hCode.2⟩
-  · rw [if_neg h]
+  · rw [ite_eq_right h]
     constructor
     · intro hCode; cases hCode
     · intro hCode; exact (h hCode.1).elim
@@ -190,7 +190,7 @@ theorem disjointUnionCode_inl_none_of_inr_mem (D₁ D₂ : GraphModel)
       hTwoSort ▸ hOther
     obtain ⟨value, _, hValue⟩ := Finset.mem_map.mp hMember
     cases hValue
-  simp only [disjointUnionCode, if_neg hNotPure]
+  simp only [disjointUnionCode, ite_eq_right hNotPure]
 
 theorem disjointUnionCode_inr_none_of_inl_mem (D₁ D₂ : GraphModel)
     (support : Finset (D₁.Carrier ⊕ D₂.Carrier)) (output : D₂.Carrier)
@@ -202,7 +202,7 @@ theorem disjointUnionCode_inr_none_of_inl_mem (D₁ D₂ : GraphModel)
       hTwoSort ▸ hOther
     obtain ⟨value, _, hValue⟩ := Finset.mem_map.mp hMember
     cases hValue
-  simp only [disjointUnionCode, if_neg hNotPure]
+  simp only [disjointUnionCode, ite_eq_right hNotPure]
 
 /-- A missing mixed-component code proves the source union is genuinely
 proper. Its completion cannot be replaced by a cast to a total pair. -/

@@ -411,7 +411,7 @@ private theorem rho_receive (replacementName : Pattern) :
         have lhs : receive rhoReflectivePresentation.toReflectivePresentationDecl
             rhoReflectivePresentation.dropConstructor (.apply quote [process]) =
             .apply "PDrop" [.apply quote [process]] := by
-          simp only [receive, notQuote, if_false]; rfl
+          simp only [receive, notQuote, ite_false]; rfl
         rw [lhs]
         split
         · rename_i same _
@@ -451,11 +451,11 @@ private theorem rhoProc_fiber_agrees
       decision]
     show _ = semanticSubstProc depth replacementName (.apply "PDrop" [name])
     by_cases hit : Canonical.canonicalize name = .bvar depth
-    · simp only [hit, decide_true, if_true, preserving]
+    · simp only [hit, decide_true, ite_true, preserving]
       rw [rho_receive]
-      simp only [semanticSubstProc, semanticSubstNameMark, hit, if_true]
+      simp only [semanticSubstProc, semanticSubstNameMark, hit, ite_true]
       rfl
-    · simp only [hit, decide_false, Bool.false_eq_true, if_false]
+    · simp only [hit, decide_false, Bool.false_eq_true, ite_false]
       rw [agrees]
       simp [semanticSubstProc, semanticSubstNameMark, semanticSubstName, hit,
         rhoReflectivePresentation]
@@ -560,7 +560,7 @@ private theorem rhoName_canonical_agrees
   rw [← canonical]
   by_cases hit : canonicalize rhoReflectivePresentation name = .bvar depth
   · rw [hit]; simp [substituteResolved, preserving]
-  · simp only [hit, if_false]
+  · simp only [hit, ite_false]
     rw [← normalizeReflective_rhoName_agrees typed, canonicalize_normalizeReflective rho_distinct]
     have fixed : substituteResolved rhoReflectivePresentation (preserving replacementName) depth
         (canonicalize rhoReflectivePresentation name) = canonicalize rhoReflectivePresentation name := by
@@ -636,15 +636,15 @@ theorem canonicalize_semanticSubstProc
     have nameAgrees := rhoName_canonical_agrees nameTyped depth replacementName
     rw [dropCanonical, substituteResolved_drop rho_distinct, decision]
     by_cases hit : Canonical.canonicalize name = .bvar depth
-    · simp only [hit, decide_true, if_true, preserving]
+    · simp only [hit, decide_true, ite_true, preserving]
       rw [rho_receive]
-      simp only [semanticSubstProc, semanticSubstNameMark, hit, if_true]
+      simp only [semanticSubstProc, semanticSubstNameMark, hit, ite_true]
       rfl
-    · simp only [hit, decide_false, Bool.false_eq_true, if_false]
+    · simp only [hit, decide_false, Bool.false_eq_true, ite_false]
       unfold semanticSubstName semanticSubstNameMark at nameAgrees
-      simp only [hit, if_false] at nameAgrees
+      simp only [hit, ite_false] at nameAgrees
       rw [dropCanonical, ← nameAgrees]
-      simp only [semanticSubstProc, semanticSubstNameMark, hit, if_false]
+      simp only [semanticSubstProc, semanticSubstNameMark, hit, ite_false]
       split
       · simp_all
       · exact dropCanonical _
@@ -742,7 +742,7 @@ private theorem rho_member_typed
     subst membership; exact .input channelTyped bodyTyped
   case parallel =>
     intro bound processes _ processesIH member membership
-    simp only [parallelLeaves, if_true, parallelLeavesList_eq_flatMap, List.mem_flatMap] at membership
+    simp only [parallelLeaves, ite_true, parallelLeavesList_eq_flatMap, List.mem_flatMap] at membership
     obtain ⟨element, elementMember, membership⟩ := membership
     exact processesIH element elementMember member membership
   case nil => intro bound process membership; simp at membership
@@ -773,7 +773,7 @@ theorem rhoProc_resolveQuotes_typed
         (resolveQuotesList rhoReflectivePresentation processes))
   case quote =>
     intro bound process _ processIH
-    simp only [resolveQuotes, resolveQuotesList, finishResolveApply, if_true]
+    simp only [resolveQuotes, resolveQuotesList, finishResolveApply, ite_true]
     split
     · rename_i name exposed
       have member := rho_member_typed processIH
@@ -791,7 +791,7 @@ theorem rhoProc_resolveQuotes_typed
     intro bound name _ nameIH
     simp only [resolveQuotes, resolveQuotesList, finishResolveApply,
       show ¬ (rhoReflectivePresentation.dropConstructor =
-        rhoReflectivePresentation.toReflectivePresentationDecl.quoteConstructor) by decide, if_false]
+        rhoReflectivePresentation.toReflectivePresentationDecl.quoteConstructor) by decide, ite_false]
     exact .drop nameIH
   case output =>
     intro bound channel payload _ _ channelIH payloadIH

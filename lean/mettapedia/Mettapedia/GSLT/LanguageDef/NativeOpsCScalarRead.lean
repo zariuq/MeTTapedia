@@ -169,7 +169,7 @@ theorem decimal_signed_value (magnitude : Nat) (inRange : magnitude < 2 ^ 31) :
     (signedDecimal? (Ptr := Ptr) magnitude).map (fun value => match value with
       | .signed value => value.toInt
       | _ => 0) = some (magnitude : Int) := by
-  simp only [signedDecimal?, if_pos inRange, Option.map_some]
+  simp only [signedDecimal?, ite_eq_left inRange, Option.map_some]
   exact congrArg some (Int32.toInt_ofNat_of_lt inRange)
 
 omit [DecidableEq Ptr] in
@@ -184,14 +184,14 @@ theorem signed_negation_preserves_integer (value : Int32) (nonoverflow : value �
     simpa only [Int32.toInt_minValue] using equality
   have lower := Int32.le_toInt value
   have upper := Int32.toInt_lt value
-  simp only [numericNegation?, if_neg nonoverflow, Option.map_some]
+  simp only [numericNegation?, ite_eq_right nonoverflow, Option.map_some]
   exact congrArg some (Int32.toInt_ofInt_of_le (by omega) (by omega))
 
 omit [DecidableEq Ptr] in
 theorem signed_negation_is_machine_negation (value : Int32)
     (nonoverflow : value ≠ Int32.minValue) :
     numericNegation? (Ptr := Ptr) (.signed value) = some (.signed (-value)) := by
-  simp only [numericNegation?, if_neg nonoverflow]
+  simp only [numericNegation?, ite_eq_right nonoverflow]
   have operation : -value = Int32.ofInt (-value.toInt) := by
     calc
       -value = -(Int32.ofInt value.toInt) := congrArg Neg.neg (Int32.ofInt_toInt value).symm
@@ -809,7 +809,7 @@ theorem unsigned_shift_right_implements_c11 (value count : UInt32)
       ShiftEvaluation (.unsigned 32 (by decide)) policy .right
         (unsigned32Value value) count.toNat
         (.value ((value >>> count).toNat : Int) false) := by
-  exact ⟨by simp only [unsignedBinary, if_pos within],
+  exact ⟨by simp only [unsignedBinary, ite_eq_left within],
     unsigned32_shift_right_c11 value count within policy⟩
 
 omit [DecidableEq Ptr] in
@@ -894,7 +894,7 @@ theorem unsigned32_signed_right_c11 (value : UInt32) (count : Int32)
   obtain ⟨same, signed⟩ := unsigned32_signed_count_value count within
   have small : (UInt32.ofNat count.toInt.toNat).toNat < 32 := by omega
   constructor
-  · simp only [numericBinary, reduceCtorEq, ↓reduceIte, unsignedSignedShift, if_pos within, unsignedBinary, if_pos small]
+  · simp only [numericBinary, reduceCtorEq, ↓reduceIte, unsignedSignedShift, ite_eq_left within, unsignedBinary, ite_eq_left small]
   · simpa only [signed] using unsigned32_shift_right_c11 value _ small policy
 
 theorem unsigned32_signed_left_c11 (value : UInt32) (count : Int32)
@@ -907,7 +907,7 @@ theorem unsigned32_signed_left_c11 (value : UInt32) (count : Int32)
   obtain ⟨same, signed⟩ := unsigned32_signed_count_value count within
   have small : (UInt32.ofNat count.toInt.toNat).toNat < 32 := by omega
   constructor
-  · simp only [numericBinary, reduceCtorEq, ↓reduceIte, unsignedSignedShift, if_pos within, unsignedBinary, if_pos small]
+  · simp only [numericBinary, reduceCtorEq, ↓reduceIte, unsignedSignedShift, ite_eq_left within, unsignedBinary, ite_eq_left small]
   · simpa only [signed] using unsigned32_shift_left_c11 value _ small policy
 
 theorem signed_count_negative_refuses (value : UInt32) (count : Int32)
@@ -1150,7 +1150,7 @@ theorem unsigned32_remainder_implements_c11 (left right : UInt32) (nonzero : rig
       IntegerBinaryEvaluation (.unsigned 32 (by decide))
         (unsigned32Value left) (unsigned32Value right) .remainder
         (.value ((left % right).toNat : Int)) :=
-  ⟨by simp only [unsignedBinary, if_neg nonzero],
+  ⟨by simp only [unsignedBinary, ite_eq_right nonzero],
     unsigned32_remainder_c11 left right nonzero⟩
 
 theorem unsigned64_remainder_implements_c11 (left right : UInt64) (nonzero : right ≠ 0) :
@@ -1158,7 +1158,7 @@ theorem unsigned64_remainder_implements_c11 (left right : UInt64) (nonzero : rig
       IntegerBinaryEvaluation (.unsigned 64 (by decide))
         (unsigned64Value left) (unsigned64Value right) .remainder
         (.value ((left % right).toNat : Int)) :=
-  ⟨by simp only [unsigned64Binary, if_neg nonzero],
+  ⟨by simp only [unsigned64Binary, ite_eq_right nonzero],
     unsigned64_remainder_c11 left right nonzero⟩
 
 theorem unsigned32_zero_remainder_implements_undefined (left : UInt32) :
@@ -1206,7 +1206,7 @@ theorem hash_capacity_remainder_implements_c11 (hash : UInt64) (capacity : UInt3
     have equality := congrArg UInt64.toNat zero
     rw [UInt64.toNat_ofNat_of_lt' bound] at equality
     exact nonzero (UInt32.toNat.inj equality)
-  exact ⟨by simp only [numericBinary, unsigned64Binary, if_neg notZero],
+  exact ⟨by simp only [numericBinary, unsigned64Binary, ite_eq_right notZero],
     unsigned32_widens_to64 capacity policy,
     unsigned64_remainder_c11 hash (UInt64.ofNat capacity.toNat) notZero⟩
 

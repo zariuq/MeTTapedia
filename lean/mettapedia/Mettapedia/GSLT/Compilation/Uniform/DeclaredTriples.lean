@@ -203,7 +203,7 @@ mutual
         have inside := named name (by simp [Pattern.freeFvarNames])
         obtain ⟨instance', freshFound, valued⟩ :=
           held ⟨freshName avoid next, name, path, depth⟩ (by simp [rewriteOccurrences, inside])
-        simp only [rewriteOccurrences, inside, if_true, applyBindingsScoped, find?_append_of_some freshFound,
+        simp only [rewriteOccurrences, inside, ite_true, applyBindingsScoped, find?_append_of_some freshFound,
           uncaptured next]
         exact valued
     | path, depth, next, .apply label arguments, plain, rests, named, held => by
@@ -350,9 +350,9 @@ mutual
     | path, depth, next, .fvar other, _ => by
         intro name inside
         by_cases bound' : other ∈ bound
-        · simp only [rewriteOccurrences, bound', if_true, names, List.mem_singleton] at inside ⊢
+        · simp only [rewriteOccurrences, bound', ite_true, names, List.mem_singleton] at inside ⊢
           exact .inl ⟨_, rfl, inside.symm⟩
-        · simp only [rewriteOccurrences, bound', if_false, names, List.mem_singleton] at inside ⊢
+        · simp only [rewriteOccurrences, bound', ite_false, names, List.mem_singleton] at inside ⊢
           subst inside
           exact .inr ⟨rfl, bound'⟩
     | path, depth, next, .apply _ arguments, rests => by
@@ -421,7 +421,7 @@ mutual
     | path, depth, next, .fvar other => by
         intro occurrence member
         by_cases bound' : other ∈ bound
-        · simp only [rewriteOccurrences, bound', if_true, List.mem_singleton] at member
+        · simp only [rewriteOccurrences, bound', ite_true, List.mem_singleton] at member
           subst member
           exact ⟨bound', by simp [names]⟩
         · simp [rewriteOccurrences, bound'] at member
@@ -480,7 +480,7 @@ mutual
     | path, depth, next, .fvar other => by
         intro occurrence member
         by_cases bound' : other ∈ bound
-        · simp only [rewriteOccurrences, bound', if_true, List.mem_singleton] at member ⊢
+        · simp only [rewriteOccurrences, bound', ite_true, List.mem_singleton] at member ⊢
           subst member
           simp [names]
         · simp [rewriteOccurrences, bound'] at member
@@ -614,7 +614,7 @@ theorem renaming_apply_occurrenceIndex (capture depth : ℕ) (binding use : List
   · rw [List.getD_eq_getElem?_getD, List.getElem?_map, List.getElem?_range below]
     rfl
   · rw [List.getD_eq_getElem?_getD, List.getElem?_eq_none (by simp; omega)]
-    simp only [Option.getD_none, occurrenceIndex, below, if_false]
+    simp only [Option.getD_none, occurrenceIndex, below, ite_false]
     omega
 
 /-- **An occurrence with a renaming instantiates the contextual value of a binding by renaming the value**, in every

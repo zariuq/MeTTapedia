@@ -231,8 +231,8 @@ theorem restrict_involutive {σ : Equiv.Perm V} (hinv : ∀ x, σ (σ x) = x)
   intro x
   simp only
   by_cases hx : x ∈ A
-  · rw [if_pos hx, if_pos (hA x hx), hinv]
-  · rw [if_neg hx, if_neg hx]
+  · rw [ite_eq_left hx, ite_eq_left (hA x hx), hinv]
+  · rw [ite_eq_right hx, ite_eq_right hx]
 
 /-- **The restriction of a matching to a set it closes**: a matching of `A`,
 extended by the identity outside. -/
@@ -240,10 +240,10 @@ def restrict {σ : Equiv.Perm V} (hinv : ∀ x, σ (σ x) = x) (hne : ∀ x, σ 
     {A : Finset V} (hA : ∀ x ∈ A, σ x ∈ A) : LocalSwap V A where
   perm := Function.Involutive.toPerm _ (restrict_involutive hinv hA)
   involutive := restrict_involutive hinv hA
-  fixes_outside := fun _ hx => if_neg hx
+  fixes_outside := fun _ hx => ite_eq_right hx
   moves_inside := fun x hx => by
     show (if x ∈ A then σ x else x) ≠ x
-    rw [if_pos hx]
+    rw [ite_eq_left hx]
     exact hne x
 
 omit [Fintype V] in
@@ -256,7 +256,7 @@ theorem mem_config_restrict {σ : Equiv.Perm V} (hmem : σ ∈ pairings V)
     (hinv : ∀ x, σ (σ x) = x) (hne : ∀ x, σ x ≠ x)
     {A : Finset V} (hA : ∀ x ∈ A, σ x ∈ A) :
     σ ∈ config (restrict hinv hne hA) :=
-  mem_config.mpr ⟨hmem, fun x hx => by rw [restrict_perm_apply, if_pos hx]⟩
+  mem_config.mpr ⟨hmem, fun x hx => by rw [restrict_perm_apply, ite_eq_left hx]⟩
 
 /-- **A matching has a configuration on `A` exactly when it closes `A`.** -/
 theorem closes_iff_exists_config {σ : Equiv.Perm V} (hmem : σ ∈ pairings V)
@@ -498,7 +498,7 @@ theorem filter_closing_eq_biUnion (A : Finset V) :
   · rintro ⟨hmem, hcl⟩
     obtain ⟨hinv, hne⟩ := (Finset.mem_filter.mp hmem).2
     refine ⟨(restrict hinv hne hcl).perm, LocalSwap.perm_mem_pairingsOn _, ?_⟩
-    exact Finset.mem_filter.mpr ⟨hmem, fun x hx => by rw [restrict_perm_apply, if_pos hx]⟩
+    exact Finset.mem_filter.mpr ⟨hmem, fun x hx => by rw [restrict_perm_apply, ite_eq_left hx]⟩
   · rintro ⟨ρ, hρ, hσ⟩
     obtain ⟨hmem, hagree⟩ := Finset.mem_filter.mp hσ
     refine ⟨hmem, fun x hx => ?_⟩

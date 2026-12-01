@@ -499,7 +499,7 @@ theorem selected_nonempty (profile : Profile) :
     (selected profile).Nonempty := by
   by_cases hempty : licensedCandidates profile = ∅
   · exact ⟨.unresolved, by simp [selected, hempty]⟩
-  · rw [selected, if_neg hempty]
+  · rw [selected, ite_eq_right hempty]
     exact Finset.nonempty_iff_ne_empty.2 hempty
 
 /-- Trust-facing subset of the complete premises.  This deliberately says

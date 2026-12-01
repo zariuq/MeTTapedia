@@ -57,7 +57,7 @@ theorem pick_valuation {value : Pattern} (closedValue : ClosedValue value) (type
   · rcases List.mem_singleton.mp member with rfl
     exact ⟨closedValue, typedValue⟩
   · have different : name ≠ "x" := fun same => outside (by simp [sideContext, Context.names, same])
-    simp only [pick, different, if_false]
+    simp only [pick, different, ite_false]
 
 def sideStage : site.Stage := ⟨sideContext, pick heads, pick_valuation heads_value.1 heads_value.2⟩
 

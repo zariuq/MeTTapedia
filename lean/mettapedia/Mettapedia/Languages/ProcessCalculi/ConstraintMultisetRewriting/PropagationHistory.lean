@@ -221,7 +221,7 @@ theorem chr_record_agrees (installation : Nat) (selection : Mettapedia.Languages
       selection.key installation :: history.map chrKey := by
   have tracked : (chrEvent installation selection).tracked = true := by
     simp [chrEvent,Event.tracked,readOnly]
-  simp only [record,tracked,if_true,List.map_cons,chr_key_agrees installation selection readOnly]
+  simp only [record,tracked,ite_true,List.map_cons,chr_key_agrees installation selection readOnly]
 
 namespace Controls
 

@@ -151,7 +151,7 @@ theorem restrict (world : World Origin Rule Value StableFault RetryableFault Eff
       { world with heap := world.heap.restrict kept } := by
   refine ⟨rfl, rfl, rfl, rfl, rfl, ?_⟩
   intro cell retained
-  rw [Heap.lookup_restrict _ _ recorded, if_pos retained]
+  rw [Heap.lookup_restrict _ _ recorded, ite_eq_left retained]
 
 theorem fresh_eq (same : WorldAgreement domain left right) (generation : Nat) :
     left.freshCell generation = right.freshCell generation := by
@@ -749,7 +749,7 @@ theorem collectMachine_machineAgreement
     obtain ⟨record, found⟩ := (machine.world.heap.allocated_iff_lookup recorded cell).mp allocated
     have collectedFound : collected.world.heap.lookup cell = some record := by
       change (machine.world.heap.restrict kept).lookup cell = some record
-      rw [Heap.lookup_restrict _ _ recorded, if_pos retained]
+      rw [Heap.lookup_restrict _ _ recorded, ite_eq_left retained]
       exact found
     have captured := collectedClosed.1 cell record collectedFound
     exact ⟨record, found, discipline.origin_mono grows captured.1, discipline.cache_mono grows captured.2⟩

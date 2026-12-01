@@ -336,11 +336,11 @@ theorem updateRange_commute (before : Heap (Excl (Option Byte)))
         offset < right.offset + second.length
       · exact False.elim (disjoint.excludes (leftHere.1.symm.trans rightHere.1) offset
           ⟨leftHere.2, rightHere.2⟩)
-      · simp only [updateRange_cell, if_pos leftHere, if_neg rightHere]
+      · simp only [updateRange_cell, ite_eq_left leftHere, ite_eq_right rightHere]
     · by_cases rightHere : allocation = right.allocation ∧ right.offset ≤ offset ∧
         offset < right.offset + second.length
-      · simp only [updateRange_cell, if_neg leftHere, if_pos rightHere]
-      · simp only [updateRange_cell, if_neg leftHere, if_neg rightHere]
+      · simp only [updateRange_cell, ite_eq_right leftHere, ite_eq_left rightHere]
+      · simp only [updateRange_cell, ite_eq_right leftHere, ite_eq_right rightHere]
 
 theorem updateRange_frame (before frame : Heap (Excl (Option Byte))) (address : Address)
     (contents : List (Option Byte)) (separate : before ## frame)
@@ -359,8 +359,8 @@ theorem updateRange_frame (before frame : Heap (Excl (Option Byte))) (address : 
       rw [offsetEqual, ← changed.1] at held
       have frameZero : (frame allocation).2 offset = 0 :=
         eq_zero_of_whole_separate (held ▸ (separate allocation).2 offset)
-      simp only [updateRange_cell, if_pos changed, heap_add_cell, frameZero, SepAlgebra.add_zero]
-    · simp only [updateRange_cell, if_neg changed, heap_add_cell]
+      simp only [updateRange_cell, ite_eq_left changed, heap_add_cell, frameZero, SepAlgebra.add_zero]
+    · simp only [updateRange_cell, ite_eq_right changed, heap_add_cell]
 
 theorem updateRange_separate (before frame : Heap (Excl (Option Byte))) (address : Address)
     (contents : List (Option Byte)) (separate : before ## frame)
@@ -379,9 +379,9 @@ theorem updateRange_separate (before frame : Heap (Excl (Option Byte))) (address
       rw [offsetEqual, ← changed.1] at held
       have frameZero : (frame allocation).2 offset = 0 :=
         eq_zero_of_whole_separate (held ▸ (separate allocation).2 offset)
-      rw [updateRange_cell, if_pos changed, frameZero]
+      rw [updateRange_cell, ite_eq_left changed, frameZero]
       exact SepAlgebra.separate_zero _
-    · simpa only [updateRange_cell, if_neg changed] using (separate allocation).2 offset
+    · simpa only [updateRange_cell, ite_eq_right changed] using (separate allocation).2 offset
 
 theorem ReadRange.frame (before frame : Heap (Excl (Option Byte))) (range : Range)
     (contents : List (Option Byte)) (separate : before ## frame)

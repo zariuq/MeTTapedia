@@ -214,7 +214,7 @@ theorem generate_snapshot (language : LanguageDef) (free : FreeTypeContext)
       generate language free permissions bound expected source := by
   apply generate_congr_free
   intro name occurs
-  rw [FreeTypeContext.ofList_entriesOn, if_pos (covers name occurs)]
+  rw [FreeTypeContext.ofList_entriesOn, ite_eq_left (covers name occurs)]
 
 private theorem attached_position {α : Type} {elements : List α}
     {element : {item // item ∈ elements}} {index : Nat}
@@ -414,7 +414,7 @@ theorem generate_complete {language : LanguageDef} {free : FreeTypeContext}
     site ∈ generate language free permissions bound expected source := by
   induction licensed with
   | here enabled object typed =>
-    rw [generate.eq_def, if_pos ⟨enabled, object, checkHasType_complete_of_object typed object⟩]
+    rw [generate.eq_def, ite_eq_left ⟨enabled, object, checkHasType_complete_of_object typed object⟩]
     exact List.mem_cons_self
   | @application bound rule declaration index arguments argument parameter parameterType inner
       declared ordinary typed objects selected parameterSelected parameterTyped permitted innerLicensed ih =>
@@ -425,45 +425,45 @@ theorem generate_complete {language : LanguageDef} {free : FreeTypeContext}
       | false => rfl
       | true => exact False.elim (ordinary ((usesBareCollection?_eq_true_iff rule).mp checked))
     have argsChecked := checkArgumentsHaveTypes_complete_of_objects typed objects
-    rw [generate.eq_def, if_pos accepted]
+    rw [generate.eq_def, ite_eq_left accepted]
     apply List.mem_cons_of_mem
     dsimp only
     apply List.mem_flatMap.mpr
     refine ⟨(rule, declaration), declared, ?_⟩
     dsimp only
-    rw [if_pos ⟨rfl, rfl, ordinaryChecked, argsChecked⟩]
+    rw [ite_eq_left ⟨rfl, rfl, ordinaryChecked, argsChecked⟩]
     apply List.mem_flatMap.mpr
     refine ⟨((⟨argument, List.mem_of_getElem? selected⟩ : {item // item ∈ arguments}), index),
       attached_position_mem selected, ?_⟩
     dsimp only
-    rw [if_pos ((permitsArgument_spec permissions rule.label index).mpr permitted)]
+    rw [ite_eq_left ((permitsArgument_spec permissions rule.label index).mpr permitted)]
     rw [parameterSelected, Option.bind_some, parameterTyped]
     exact List.mem_map.mpr ⟨inner, ih, rfl⟩
   | @lambda bound binder body domain codomain inner permitted innerLicensed ih =>
     have accepted := licensed_checked (Licensed.lambda (binder := binder) permitted innerLicensed)
-    rw [generate.eq_def, if_pos accepted]
+    rw [generate.eq_def, ite_eq_left accepted]
     apply List.mem_cons_of_mem
     dsimp only
-    rw [if_pos permitted]
+    rw [ite_eq_left permitted]
     exact List.mem_map.mpr ⟨_, ih, rfl⟩
   | @multiLambda bound arity binders body domain codomain inner permitted innerLicensed ih =>
     have accepted := licensed_checked
       (Licensed.multiLambda (arity := arity) (binders := binders) permitted innerLicensed)
-    rw [generate.eq_def, if_pos accepted]
+    rw [generate.eq_def, ite_eq_left accepted]
     apply List.mem_cons_of_mem
     dsimp only
-    rw [if_pos permitted]
+    rw [ite_eq_left permitted]
     exact List.mem_map.mpr ⟨_, ih, rfl⟩
   | @directCollection bound kind elements index element elementType inner
       permitted typed objects selected innerLicensed ih =>
     have accepted := licensed_checked (Licensed.directCollection permitted typed objects selected innerLicensed)
     have elementsChecked := checkElementsHaveType_complete_of_objects typed objects
-    rw [generate.eq_def, if_pos accepted]
+    rw [generate.eq_def, ite_eq_left accepted]
     apply List.mem_cons_of_mem
     dsimp only
-    rw [if_pos permitted]
+    rw [ite_eq_left permitted]
     apply List.mem_append_left
-    rw [if_pos ⟨rfl, elementsChecked⟩]
+    rw [ite_eq_left ⟨rfl, elementsChecked⟩]
     apply List.mem_flatMap.mpr
     exact ⟨((⟨element, List.mem_of_getElem? selected⟩ : {item // item ∈ elements}), index),
       attached_position_mem selected, List.mem_map.mpr ⟨inner, ih, rfl⟩⟩
@@ -475,17 +475,17 @@ theorem generate_complete {language : LanguageDef} {free : FreeTypeContext}
     have elementResult : bareCollectionElementType? rule kind (.base rule.category) = some elementType :=
       (bareCollectionElementType?_eq_some_iff rule kind (.base rule.category) elementType).mpr
         ⟨rfl, parameterName, shape⟩
-    rw [generate.eq_def, if_pos accepted]
+    rw [generate.eq_def, ite_eq_left accepted]
     apply List.mem_cons_of_mem
     dsimp only
-    rw [if_pos permitted]
+    rw [ite_eq_left permitted]
     apply List.mem_append_right
     apply List.mem_flatMap.mpr
     refine ⟨(rule, declaration), declared, ?_⟩
     dsimp only
     rw [elementResult]
     dsimp only
-    rw [if_pos elementsChecked]
+    rw [ite_eq_left elementsChecked]
     apply List.mem_flatMap.mpr
     exact ⟨((⟨element, List.mem_of_getElem? selected⟩ : {item // item ∈ elements}), index),
       attached_position_mem selected, List.mem_map.mpr ⟨inner, ih, rfl⟩⟩

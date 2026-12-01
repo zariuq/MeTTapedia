@@ -40,18 +40,18 @@ theorem enter_atom_denote (space : Space) (dispatch : GroundedDispatch)
   | zero => rfl
   | succ fuel =>
       by_cases empty : isEmptyOrError value = true
-      · simp only [enter, Task.denote, evalAtom, empty, if_true]
+      · simp only [enter, Task.denote, evalAtom, empty, ite_true]
         rfl
       · by_cases trivial : (expected == Atom.atomType || expected == getMetaType value ||
             getMetaType value == Atom.variableType) = true
-        · simp only [enter, Task.denote, evalAtom, empty, trivial, if_true]
+        · simp only [enter, Task.denote, evalAtom, empty, trivial, ite_true]
           rfl
         · by_cases scalar : (getMetaType value == Atom.symbolType ||
               getMetaType value == Atom.groundedType || value == Atom.unit) = true
-          · simp only [enter, Task.denote, evalAtom, empty, trivial, scalar, if_true]
+          · simp only [enter, Task.denote, evalAtom, empty, trivial, scalar, ite_true]
             rfl
           · by_cases expression : (getMetaType value == Atom.expressionType) = true
-            · simp only [enter, Task.denote, evalAtom, empty, trivial, scalar, expression, if_true]
+            · simp only [enter, Task.denote, evalAtom, empty, trivial, scalar, expression, ite_true]
               rfl
             · simp only [enter, Task.denote, evalAtom, empty, trivial, scalar, expression]
               rfl
@@ -79,13 +79,13 @@ theorem enter_expression_denote (space : Space) (dispatch : GroundedDispatch)
                   (fun type => !isFunctionType type || type == Atom.undefinedType) with
               | true =>
                   simp only [enter, rawTypeLookup, Task.denote, interpretExpression, selected, Bool.not_true,
-                    Bool.false_eq_true, if_false, if_true, expandedDenote, List.foldl_cons,
+                    Bool.false_eq_true, ite_false, ite_true, expandedDenote, List.foldl_cons,
                     List.foldl_nil, Frame.denote, Control.denote]
                   change functions ++ tuples = (if !(functions ++ tuples).isEmpty then functions ++ tuples else [])
                   exact (keep_nonempty (functions ++ tuples)).symm
               | false =>
                   simp only [enter, rawTypeLookup, Task.denote, interpretExpression, selected, Bool.false_eq_true,
-                    if_false, Bool.not_false, if_true, expandedDenote, List.foldl_cons,
+                    ite_false, Bool.not_false, ite_true, expandedDenote, List.foldl_cons,
                     List.foldl_nil, Frame.denote, Control.denote, List.append_nil]
                   rfl
 

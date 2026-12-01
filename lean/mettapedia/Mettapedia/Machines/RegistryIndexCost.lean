@@ -125,7 +125,7 @@ theorem scanPos_spec (slot : Nat → Nat) (k : Nat) :
             obtain ⟨r, hr, hsr⟩ := hfirst
             exact ihq r hr (by omega) hsr
       by_cases hn : slot n = k
-      · rw [if_pos hn]
+      · rw [ite_eq_left hn]
         constructor
         · rintro ⟨⟩; exact ⟨by omega, hn, hnone⟩
         · rintro ⟨hp, hsp, hpmin⟩
@@ -133,7 +133,7 @@ theorem scanPos_spec (slot : Nat → Nat) (k : Nat) :
             by_contra hne
             exact hnone p (by omega) hsp
           rw [this]
-      · rw [if_neg hn]
+      · rw [ite_eq_right hn]
         constructor
         · intro h'; cases h'
         · rintro ⟨hp, hsp, _⟩
@@ -214,13 +214,13 @@ theorem valid_swapRemove (r : Reg) (hr : Valid r) (p : Nat) (hp : p < r.len) :
   · intro q hq
     simp only [swapRemove] at hq ⊢
     by_cases hpl : p = r.len - 1
-    · rw [if_pos hpl]
+    · rw [ite_eq_left hpl]
       have hqp : q ≠ p := by omega
       rw [Function.update_of_ne hqp]
       have hne : r.slot q ≠ r.slot p := fun h => hqp (hinj q (by omega) p hp h)
       rw [Function.update_of_ne hne]
       exact hr.1 q (by omega)
-    · rw [if_neg hpl]
+    · rw [ite_eq_right hpl]
       by_cases hqp : q = p
       · subst hqp; simp
       · rw [Function.update_of_ne hqp]
@@ -232,7 +232,7 @@ theorem valid_swapRemove (r : Reg) (hr : Valid r) (p : Nat) (hp : p < r.len) :
   · intro j q hj
     simp only [swapRemove] at hj ⊢
     by_cases hpl : p = r.len - 1
-    · rw [if_pos hpl] at hj
+    · rw [ite_eq_left hpl] at hj
       by_cases hjp : j = r.slot p
       · subst hjp; simp at hj
       · rw [Function.update_of_ne hjp] at hj
@@ -241,7 +241,7 @@ theorem valid_swapRemove (r : Reg) (hr : Valid r) (p : Nat) (hp : p < r.len) :
           intro h; subst h; exact hjp hsq.symm
         refine ⟨by omega, ?_⟩
         rw [Function.update_of_ne hqp]; exact hsq
-    · rw [if_neg hpl] at hj
+    · rw [ite_eq_right hpl] at hj
       by_cases hjm : j = r.slot (r.len - 1)
       · subst hjm; simp at hj; subst hj
         exact ⟨by omega, by simp⟩

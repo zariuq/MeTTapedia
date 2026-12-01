@@ -925,7 +925,7 @@ theorem premiseLeaf_some {index : Nat} {goal : Pattern} (found : context[index]?
     ∃ leaf, premiseLeaf (definition := definition) (context := context) index goal = some leaf := by
   obtain ⟨bound, value⟩ := List.getElem?_eq_some_iff.mp found
   have same : context.get ⟨index, bound⟩ = goal := by simpa using value
-  exact ⟨_, by unfold premiseLeaf; rw [dif_pos bound, dif_pos same]⟩
+  exact ⟨_, by unfold premiseLeaf; rw [dite_eq_left bound, dite_eq_left same]⟩
 
 /-- The proof standing for a node the comparisons reject. -/
 def noProof : RawOpenProof := .premise 0
@@ -1053,7 +1053,7 @@ theorem inferenceProof_accepted (parents : List Nat) : ∀ (request : InferenceR
       have accepted := checkOpenRaw_erase (assumeStep calculus (context := context) semantics)
       simp only [assumeStep, eraseOpen_ofThmOpen] at accepted
       simp only [inferenceProof]
-      rw [dif_pos ((Ty.same_eq_true_iff _ _).mpr semantics.1)]
+      rw [dite_eq_left ((Ty.same_eq_true_iff _ _).mpr semantics.1)]
       exact accepted
   | .trans left right, out, semantics, premises => by
       have leftAt : context[parents.getD 0 0]? = some (sequentJ left.sequent) :=
@@ -1065,8 +1065,8 @@ theorem inferenceProof_accepted (parents : List Nat) : ∀ (request : InferenceR
       have accepted := checkOpenRaw_erase (transStep calculus semantics leftLeaf rightLeaf)
       simp only [transStep, eraseOpen_ofThmOpen] at accepted
       simp only [inferenceProof, leftFound, rightFound]
-      rw [dif_pos ((DBTerm.same_eq_true_iff _ _).mpr (transLeftShape semantics)),
-        dif_pos ((DBTerm.same_eq_true_iff _ _).mpr (transRightShape semantics))]
+      rw [dite_eq_left ((DBTerm.same_eq_true_iff _ _).mpr (transLeftShape semantics)),
+        dite_eq_left ((DBTerm.same_eq_true_iff _ _).mpr (transRightShape semantics))]
       exact accepted
   | .mkComb functions arguments, out, semantics, premises => by
       have functionsAt : context[parents.getD 0 0]? = some (sequentJ functions.sequent) :=
@@ -1078,8 +1078,8 @@ theorem inferenceProof_accepted (parents : List Nat) : ∀ (request : InferenceR
       have accepted := checkOpenRaw_erase (mkCombStep calculus semantics functionsLeaf argumentsLeaf)
       simp only [mkCombStep, eraseOpen_ofThmOpen] at accepted
       simp only [inferenceProof, functionsFound, argumentsFound]
-      rw [dif_pos ((DBTerm.same_eq_true_iff _ _).mpr (appFunctionShape semantics)),
-        dif_pos ((DBTerm.same_eq_true_iff _ _).mpr (appArgumentShape semantics))]
+      rw [dite_eq_left ((DBTerm.same_eq_true_iff _ _).mpr (appFunctionShape semantics)),
+        dite_eq_left ((DBTerm.same_eq_true_iff _ _).mpr (appArgumentShape semantics))]
       exact accepted
   | .abs binder input, out, semantics, premises => by
       have inputAt : context[parents.getD 0 0]? = some (sequentJ input.sequent) :=
@@ -1088,14 +1088,14 @@ theorem inferenceProof_accepted (parents : List Nat) : ∀ (request : InferenceR
       have accepted := checkOpenRaw_erase (absStep calculus semantics inputLeaf)
       simp only [absStep, eraseOpen_ofThmOpen] at accepted
       simp only [inferenceProof, inputFound]
-      rw [dif_pos ((DBTerm.same_eq_true_iff _ _).mpr (absInputShape semantics)),
-        dif_pos (List.all_eq_true.mpr fun term member => by simp [absAbsent semantics term member])]
+      rw [dite_eq_left ((DBTerm.same_eq_true_iff _ _).mpr (absInputShape semantics)),
+        dite_eq_left (List.all_eq_true.mpr fun term member => by simp [absAbsent semantics term member])]
       exact accepted
   | .beta source, out, semantics, _ => by
       have accepted := checkOpenRaw_erase (betaStep calculus (context := context) semantics)
       simp only [betaStep, betaStepAt, eraseOpen_ofThmOpen] at accepted
       simp only [inferenceProof]
-      rw [dif_pos ((SourceTerm.same_eq_true_iff _ _).mpr (redex_parts semantics.1))]
+      rw [dite_eq_left ((SourceTerm.same_eq_true_iff _ _).mpr (redex_parts semantics.1))]
       exact accepted
   | .eqMp equality premise, out, semantics, premises => by
       have equalityAt : context[parents.getD 0 0]? = some (sequentJ equality.sequent) :=
@@ -1107,8 +1107,8 @@ theorem inferenceProof_accepted (parents : List Nat) : ∀ (request : InferenceR
       have accepted := checkOpenRaw_erase (eqMpStep calculus semantics equalityLeaf premiseLeaf')
       simp only [eqMpStep, eraseOpen_ofThmOpen] at accepted
       simp only [inferenceProof, equalityFound, premiseFound]
-      rw [dif_pos ((DBTerm.same_eq_true_iff _ _).mpr (eqMpEqualityShape semantics)),
-        dif_pos ((DBTerm.same_eq_true_iff _ _).mpr (eqMpPremiseShape semantics))]
+      rw [dite_eq_left ((DBTerm.same_eq_true_iff _ _).mpr (eqMpEqualityShape semantics)),
+        dite_eq_left ((DBTerm.same_eq_true_iff _ _).mpr (eqMpPremiseShape semantics))]
       exact accepted
   | .deductAntisym left right, out, semantics, premises => by
       have leftAt : context[parents.getD 0 0]? = some (sequentJ left.sequent) :=
@@ -1123,7 +1123,7 @@ theorem inferenceProof_accepted (parents : List Nat) : ∀ (request : InferenceR
       have types : left.sequent.concl.ty = right.sequent.concl.ty := by
         obtain ⟨_, ⟨types, -⟩, -⟩ := semantics
         exact types
-      rw [dif_pos ((Ty.same_eq_true_iff _ _).mpr types)]
+      rw [dite_eq_left ((Ty.same_eq_true_iff _ _).mpr types)]
       exact accepted
   | .instType entries input, out, semantics, premises => by
       have inputAt : context[parents.getD 0 0]? = some (sequentJ input.sequent) :=
@@ -1144,7 +1144,7 @@ theorem inferenceProof_accepted (parents : List Nat) : ∀ (request : InferenceR
         obtain ⟨substitution, admitted, -⟩ := semantics
         exact (SourceSubstitution.all_termMapletB_eq_true_iff maplets).mpr
           ((SourceSubstitution.admitTermSubstitution_isSome_iff maplets).mp (by rw [admitted]; rfl))
-      rw [dif_pos admissible]
+      rw [dite_eq_left admissible]
       exact accepted
 
 include calculus in
@@ -1160,7 +1160,7 @@ theorem ruleProof_accepted {policy : AxiomPolicy} (inList : ∀ sequent, policy 
         (axiomStep calculus (context := context) (inList sequent semantics.2.1) semantics.2.2)
       simp only [axiomStep, eraseOpen_recastOpen] at accepted
       simp only [ruleProof]
-      rw [dif_pos (inList sequent semantics.2.1)]
+      rw [dite_eq_left (inList sequent semantics.2.1)]
       exact accepted
 
 end Calculus

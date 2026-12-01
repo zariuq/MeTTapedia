@@ -328,7 +328,7 @@ theorem runtime_bisimulation_preserves_view (presentation : Presentation Symbols
           (lower_authored presentation (.node second compared)) otherHead rfl length
         have same := presentation.names_injective (Pattern.apply.inj shape).1
         subst second
-        simp only [view, if_pos opened]
+        simp only [view, ite_eq_left opened]
         congr 1
         funext position
         obtain ⟨sort, projectable⟩ := presentation.projectable constructor position
@@ -359,7 +359,7 @@ theorem runtime_bisimulation_preserves_view (presentation : Presentation Symbols
             (List.mem_map_of_mem (presentation.declared constructor)) rfl length
           have same := presentation.names_injective (Pattern.apply.inj shape).1
           exact False.elim (opened (same ▸ otherOpened))
-        · simp only [view, if_neg opened, if_neg otherOpened]
+        · simp only [view, ite_eq_right opened, ite_eq_right otherOpened]
 
 theorem runtime_bisimulation_preserves_tests (presentation : Presentation Symbols arity)
     (kit : List Symbols) (cut : CollType) (base : BasePremiseEvaluator)

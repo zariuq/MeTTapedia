@@ -126,7 +126,7 @@ theorem eta_target_iff (inventory : EtaInventory) (captured target : Nat) :
       · cases chosen
   · rintro ⟨member, larger, lowest, authorized⟩
     have m := smallest.mpr ⟨member, larger, lowest⟩
-    simp only [EtaInventory.target?, m, Bool.or_eq_true_iff.mpr (authorized.imp id uniqueArity.mpr), if_true]
+    simp only [EtaInventory.target?, m, Bool.or_eq_true_iff.mpr (authorized.imp id uniqueArity.mpr), ite_true]
 
 /-- Separates a private partial visible in the translated return term from
 a value that might become a partial only when the body runs. -/

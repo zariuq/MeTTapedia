@@ -51,12 +51,12 @@ theorem target_list (input : Bool) : targets (request input) (states input) = [t
     have read := congrArg (List.map GeneralRho.FrontierControls.Readout.target) GeneralRho.FrontierControls.actual_received_drop
     simpa only [GeneralRho.FrontierControls.readouts, List.map_map, List.map_cons, List.map_nil,
       targets, request, states, source, target, GeneralRho.FrontierControls.rawReadout, Function.comp_def,
-      Bool.false_eq_true, if_false, if_true] using read
+      Bool.false_eq_true, ite_false, ite_true] using read
   | true =>
     have read := congrArg (List.map GeneralRho.FrontierControls.Readout.target) GeneralRho.FrontierControls.actual_parallel_context
     simpa only [GeneralRho.FrontierControls.readouts, List.map_map, List.map_cons, List.map_nil,
       targets, request, states, source, target, GeneralRho.FrontierControls.rawReadout, Function.comp_def,
-      Bool.false_eq_true, if_false, if_true] using read
+      Bool.false_eq_true, ite_false, ite_true] using read
 
 theorem checked : parameters.check states = true := by
   apply List.all_eq_true.mpr

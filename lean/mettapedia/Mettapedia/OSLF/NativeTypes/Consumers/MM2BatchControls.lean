@@ -38,7 +38,7 @@ theorem complete_check :
   rw [check_completed .sinkMajor .leaveInert joinSource _ checkpoint100 100 177 finished
     captured_join selected continued_cursor_finishes]
   change (if after .sinkMajor completeReceipt = target then CheckResult.proved completeReceipt 177 else CheckResult.refuted) = _
-  rw [if_pos complete_receipt_after]
+  rw [ite_eq_left complete_receipt_after]
 
 theorem generated_native_type_holds :
     Inhabits .sinkMajor .leaveInert target (joinSource, .matching checkpoint100) :=
@@ -66,7 +66,7 @@ theorem unknown_is_not_refutation :
 theorem stale_snapshot_refuted :
     check .sinkMajor .leaveInert (.symbol "changed" :: joinSource) target checkpoint100 100 = .refuted := by
   unfold check
-  rw [if_neg]
+  rw [ite_eq_right]
   intro same
   have sizes := congrArg List.length same
   change joinSource.length + 1 = joinSource.length at sizes
@@ -81,7 +81,7 @@ theorem wrong_target_refuted :
   rw [check_completed .sinkMajor .leaveInert joinSource _ checkpoint100 100 177 finished
     captured_join selected continued_cursor_finishes]
   change (if after .sinkMajor completeReceipt = [] then CheckResult.proved completeReceipt 177 else CheckResult.refuted) = _
-  rw [if_neg]
+  rw [ite_eq_right]
   rw [complete_receipt_after]
   decide +kernel
 
@@ -145,7 +145,7 @@ theorem row_major_check :
     ProgrammableSpaceMM2RowMajorControls.selected
     ProgrammableSpaceMM2RowMajorControls.continued_cursor_finishes]
   change (if after .rowMajor rowReceipt = rowTarget then CheckResult.proved rowReceipt 30 else CheckResult.refuted) = _
-  rw [if_pos row_receipt_after]
+  rw [ite_eq_left row_receipt_after]
 
 theorem sink_major_check :
     check .sinkMajor .leaveInert rowSource sinkTarget rowCheckpoint 100 = .proved rowReceipt 30 := by
@@ -154,7 +154,7 @@ theorem sink_major_check :
     ProgrammableSpaceMM2RowMajorControls.selected
     ProgrammableSpaceMM2RowMajorControls.continued_cursor_finishes]
   change (if after .sinkMajor rowReceipt = sinkTarget then CheckResult.proved rowReceipt 30 else CheckResult.refuted) = _
-  rw [if_pos sink_receipt_after]
+  rw [ite_eq_left sink_receipt_after]
 
 theorem row_major_rejects_sink_target :
     check .rowMajor .leaveInert rowSource sinkTarget rowCheckpoint 100 = .refuted := by
@@ -163,7 +163,7 @@ theorem row_major_rejects_sink_target :
     ProgrammableSpaceMM2RowMajorControls.selected
     ProgrammableSpaceMM2RowMajorControls.continued_cursor_finishes]
   change (if after .rowMajor rowReceipt = sinkTarget then CheckResult.proved rowReceipt 30 else CheckResult.refuted) = _
-  rw [if_neg]
+  rw [ite_eq_right]
   exact fun same => row_target_ne_sink_target (row_receipt_after.symm.trans same)
 
 theorem sink_major_rejects_row_target :
@@ -173,7 +173,7 @@ theorem sink_major_rejects_row_target :
     ProgrammableSpaceMM2RowMajorControls.selected
     ProgrammableSpaceMM2RowMajorControls.continued_cursor_finishes]
   change (if after .sinkMajor rowReceipt = rowTarget then CheckResult.proved rowReceipt 30 else CheckResult.refuted) = _
-  rw [if_neg]
+  rw [ite_eq_right]
   exact fun same => row_target_ne_sink_target (same.symm.trans sink_receipt_after)
 
 /-- These are distinct generated native types because the actual public

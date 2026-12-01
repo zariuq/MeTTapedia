@@ -199,7 +199,7 @@ theorem shift_mkLet (c : ℕ) : ∀ (e b : Tm), shift c (mkLet e b) = mkLet (shi
     by_cases hb : b = .call .size [.var 0]
     · subst hb
       rw [mkLet_var_size]
-      simp only [shift, shifts, show (0 : ℕ) < c + 1 by omega, if_true]
+      simp only [shift, shifts, show (0 : ℕ) < c + 1 by omega, ite_true]
       rw [mkLet_var_size]
     · rw [mkLet_var_of_ne j b hb]
       have hb' : shift (c + 1) b ≠ .call .size [.var 0] := fun h => hb (shift_size_var0 h)
@@ -209,7 +209,7 @@ theorem shift_mkLet (c : ℕ) : ∀ (e b : Tm), shift c (mkLet e b) = mkLet (shi
     by_cases hx : x = .var 0
     · subst hx
       rw [mkLet_letEta]
-      simp only [shift, show (0 : ℕ) < c + 1 by omega, if_true]
+      simp only [shift, show (0 : ℕ) < c + 1 by omega, ite_true]
       rw [mkLet_letEta, shift_mkLet c e b]
     · rw [mkLet_plain (.let_ e x) b (by simp) (by simp [hx])]
       have hx' : shift (c + 1) x ≠ .var 0 := fun h => hx (shift_var_eq_zero h)
@@ -339,7 +339,7 @@ theorem N_shift : ∀ (Γ Γ' : Facts) (c : ℕ) (t : Tm), N Γ' (shift c t) = s
     simp only [shift, N, N_shift Γ Γ' c e, NAlts_shift Γ Γ' c alts, shift_mkCase]
   | Γ, Γ', c, .sup xs => by simp only [shift, N, Ns_shift Γ Γ' c xs, shift_mkSup]
   | Γ, Γ', c, .once b => by
-    simp only [shift, N, N_shift Γ Γ' c b, show (0 : ℕ) < c + 1 by omega, if_true]
+    simp only [shift, N, N_shift Γ Γ' c b, show (0 : ℕ) < c + 1 by omega, ite_true]
   | Γ, Γ', c, .call f args => by
     simp only [shift, N, Ns_shift Γ Γ' c args, shift_mkCall Γ Γ' c f]
   | Γ, Γ', c, .iterC k ops f => by

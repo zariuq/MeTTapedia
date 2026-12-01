@@ -378,7 +378,7 @@ theorem count_split (bag : Multiset W) (p q : W → Bool) :
       rw [ih]
       cases hp : p w <;> cases hq : q w <;>
         simp only [Bool.and_true, Bool.and_false, Bool.not_true, Bool.not_false,
-          Bool.false_eq_true, if_true, if_false] <;> omega
+          Bool.false_eq_true, ite_true, ite_false] <;> omega
 
 /-- **Fréchet upper bound**: a conjunction holds at most as often as each conjunct. -/
 theorem frechet_upper (bag : Multiset W) (φ ψ : W → Bool) :
@@ -388,7 +388,7 @@ theorem frechet_upper (bag : Multiset W) (φ ψ : W → Bool) :
   | cons w bag ih =>
       simp only [count, Multiset.countP_cons] at ih ⊢
       cases hφ : φ w <;> cases hψ : ψ w <;>
-        simp only [Bool.and_true, Bool.and_false, Bool.false_eq_true, if_true, if_false] <;> omega
+        simp only [Bool.and_true, Bool.and_false, Bool.false_eq_true, ite_true, ite_false] <;> omega
 
 /-- **Fréchet lower bound**: `a + b ≤ c + n`. -/
 theorem frechet_lower (bag : Multiset W) (φ ψ : W → Bool) :
@@ -398,7 +398,7 @@ theorem frechet_lower (bag : Multiset W) (φ ψ : W → Bool) :
   | cons w bag ih =>
       simp only [count, Multiset.countP_cons, Multiset.card_cons] at ih ⊢
       cases hφ : φ w <;> cases hψ : ψ w <;>
-        simp only [Bool.and_true, Bool.and_false, Bool.false_eq_true, if_true, if_false] <;> omega
+        simp only [Bool.and_true, Bool.and_false, Bool.false_eq_true, ite_true, ite_false] <;> omega
 
 theorem countP_replicate' {α : Type*} (p : α → Prop) [DecidablePred p] (n : ℕ) (a : α) :
     Multiset.countP p (Multiset.replicate n a) = if p a then n else 0 := by
@@ -749,8 +749,8 @@ theorem card_split (bag : Multiset W) (B : W → Bool) :
   | cons w bag ih =>
       simp only [count, Multiset.countP_cons, Multiset.card_cons] at ih ⊢
       rw [ih]
-      cases hB : B w <;> simp only [Bool.not_true, Bool.not_false, Bool.false_eq_true, if_true,
-        if_false] <;> omega
+      cases hB : B w <;> simp only [Bool.not_true, Bool.not_false, Bool.false_eq_true, ite_true,
+        ite_false] <;> omega
 
 /-- **PLN deduction is exact under screening off**: if, in the counts of a bag of
 worlds, `C` is independent of `A` given `B` and given `¬B`, the frequency of `C`
@@ -1160,7 +1160,7 @@ theorem deductionEvidence_posits_four :
     have one := BinaryEvidence.toStrength_le_one (⟨1, 1⟩ : BinaryEvidence)
     simp only [BinaryEvidence.deductionStrength, BinaryEvidence.directPathStrength,
       BinaryEvidence.indirectPathStrength, BinaryEvidence.complementStrength, zero_ne_one,
-      if_false, zero_mul, tsub_zero, ENNReal.zero_div, mul_zero, add_zero]
+      ite_false, zero_mul, tsub_zero, ENNReal.zero_div, mul_zero, add_zero]
     exact mul_le_one' one one
   refine (deductionEvidence_total ⟨1, 1⟩ ⟨1, 1⟩ 0 0 one_one_total_ne one_one_total_ne zero_ne_one
     strengthLe).trans ?_

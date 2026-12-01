@@ -75,9 +75,9 @@ theorem editBody_transports {source target : Profile} (ports : ProfileRenaming p
       | some other =>
         simp only [Option.map_some,renamed_members,contains_renamed]
         by_cases already : group.members.contains second = true
-        · simpa only [if_pos already] using
+        · simpa only [ite_eq_left already] using
             (pure_one (p := p) (readFirst := readFirst) (readSecond := readSecond) frame)
-        · simp only [if_neg already,renamed_payload]
+        · simp only [ite_eq_right already,renamed_payload]
           cases leftValue : group.payload with
           | none =>
             cases rightValue : other.payload with
@@ -145,9 +145,9 @@ private theorem atoms_transports {source target : Profile} (ports : ProfileRenam
   case expression.expression firstStatus first secondStatus second =>
     simp only [List.length_map]
     by_cases arity : (first.length == second.length) = true
-    · simp only [if_pos arity]
+    · simp only [ite_eq_left arity]
       exact ask_transports reads (.lists first second [[]])
-    · simp only [if_neg arity]
+    · simp only [ite_eq_right arity]
       exact Projects.pure _ _
   case symbol.grounded written token =>
     simpa only [Value.rename_symbol,Value.rename_grounded] using fallback (.symbol written) (.grounded token)

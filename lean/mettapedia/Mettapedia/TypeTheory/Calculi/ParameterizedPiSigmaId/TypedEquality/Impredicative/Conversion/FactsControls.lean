@@ -167,7 +167,7 @@ def loop : Rules Nat :=
 /-- The looping constant computes with no argument; every other name is rigid. -/
 def loopRoles : Roles Nat := fun c => if c = loopName then .computes 0 .leaf else .rigid
 
-theorem loopRoles_loop : loopRoles loopName = .computes 0 .leaf := if_pos rfl
+theorem loopRoles_loop : loopRoles loopName = .computes 0 .leaf := ite_eq_left rfl
 
 theorem loopRoles_not_inductive (T : DeclName) (cs : List (DeclName × List (Field Nat))) :
     loopRoles T ≠ .inductive cs := by
@@ -212,7 +212,7 @@ def loopSetting : Setting Nat Nat where
 /-- The looping constant is declared in the lowest universe. -/
 theorem loop_declared : loop.constantType loopName = some (.head 0) := by
   show (if loopName = loopName then some (Tm.head 0 : Tm Nat 0) else none) = some (.head 0)
-  exact if_pos rfl
+  exact ite_eq_left rfl
 
 /-- The looping constant is a type of the lowest universe. -/
 theorem loop_typed {n : Nat} {Γ : Ctx Nat n} : Typed loop Γ (.const loopName) (.head 0) :=

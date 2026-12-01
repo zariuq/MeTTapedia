@@ -44,7 +44,7 @@ theorem EquationsReadAlike.declared (equations : EquationsReadAlike language) {e
     (member : equation ∈ language.equations) (notRaw : readsRaw equation = false) :
     ∀ premise ∈ equation.premises, premiseAligned (closedSites equation.premises) premise = true := by
   have read := equations equation member
-  simp only [equationReadAlike, notRaw, Bool.false_eq_true, if_false, List.all_eq_true] at read
+  simp only [equationReadAlike, notRaw, Bool.false_eq_true, ite_false, List.all_eq_true] at read
   exact read
 
 /-- An aligned language whose equations are aligned reads them alike. -/

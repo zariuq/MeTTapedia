@@ -508,7 +508,7 @@ theorem terminal_argument_step {User : Type} (services : Services User)
     step services policy program source = .silent (install source scope parents
       (argumentContinuations services source control context origins frame outside slot stores) pending) := by
   have depth' : frame.scopeDepth = (scope :: parents).length := by simpa only [scopes] using depth
-  simp only [step, scopes, frontier, calls, if_pos depth', phase, terminal,
+  simp only [step, scopes, frontier, calls, ite_eq_left depth', phase, terminal,
     List.isEmpty_nil, ↓reduceIte, resolved, consumeArgument, served]
 
 /-- Return checking precedes restoration of the caller's continuation. The
@@ -528,7 +528,7 @@ theorem terminal_body_step {User : Type} (services : Services User)
     step services policy program source = consumeBody services source scope parents control context
       origins pending frame outside (EagerDFS.Destination.read environment control.destination) := by
   have depth' : frame.scopeDepth = (scope :: parents).length := by simpa only [scopes] using depth
-  simp only [step, scopes, frontier, calls, if_pos depth', phase, terminal,
+  simp only [step, scopes, frontier, calls, ite_eq_left depth', phase, terminal,
     List.isEmpty_nil, ↓reduceIte, resolved]
 
 end Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaOccurrenceOverlay

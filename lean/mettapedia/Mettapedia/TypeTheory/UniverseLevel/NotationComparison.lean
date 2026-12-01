@@ -594,7 +594,7 @@ theorem pred?_eq_none_iff_repr_zero_or_isSuccLimit {x : Level} :
     | inl h0 =>
       have hsum : (toNONote p).repr + 1 = 0 := by
         rw [← Order.succ_eq_add_one, ← hs, h0]
-      exact one_ne_zero (Ordinal.add_eq_zero_iff.mp hsum).2
+      exact one_ne_zero (add_eq_zero.mp hsum).2
     | inr hlim =>
       exact Order.not_isSuccLimit_succ (toNONote p).repr (hs.symm ▸ hlim)
 

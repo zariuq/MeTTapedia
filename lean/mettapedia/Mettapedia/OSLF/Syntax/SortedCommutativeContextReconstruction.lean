@@ -45,12 +45,12 @@ theorem reifyMixed_normalize {source target : signature.Srt}
   | left parallel inner sibling inductionHypothesis =>
     apply (reifyMixed_addResidue inner.normalize (residueOf parallel sibling)).trans
     apply (RawContext.addBag_congr _ inductionHypothesis).trans
-    simp only [RawContext.addBag, dif_pos parallel]
+    simp only [RawContext.addBag, dite_eq_left parallel]
     exact .left parallel (.refl inner) (pile_residueOf parallel sibling)
   | right parallel sibling inner inductionHypothesis =>
     apply (reifyMixed_addResidue inner.normalize (residueOf parallel sibling)).trans
     apply (RawContext.addBag_congr _ inductionHypothesis).trans
-    simp only [RawContext.addBag, dif_pos parallel]
+    simp only [RawContext.addBag, dite_eq_left parallel]
     exact (ContextEquation.left parallel (.refl inner) (pile_residueOf parallel sibling)).trans
       (.comm parallel inner sibling)
 

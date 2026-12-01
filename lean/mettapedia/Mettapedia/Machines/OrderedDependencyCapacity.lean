@@ -71,7 +71,7 @@ decreasing_by omega
 
 theorem sufficient_capacity_is_unchanged (required next : Nat) (fits : required ≤ next) :
     grow required next = next := by
-  rw [grow, dif_neg (by omega)]
+  rw [grow, dite_eq_right (by omega)]
 
 def unsignedStep (required next : UInt32) : UInt32 :=
   if next > 2147483647 then required else next * 2

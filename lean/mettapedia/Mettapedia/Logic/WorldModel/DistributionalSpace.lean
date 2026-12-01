@@ -221,7 +221,7 @@ theorem independent_likelihood (prior : Θ → Prob Ω)
     intro outcomes
     simp only [Model.accepts, independentModel, decide_eq_true_eq, independent]
     by_cases h : ∀ i ∈ E, outcomes i = observed i
-    · rw [if_pos h]
+    · rw [ite_eq_left h]
       apply Finset.prod_congr rfl
       intro i _
       by_cases hi : i ∈ E <;> simp [hi, h]
@@ -230,7 +230,7 @@ theorem independent_likelihood (prior : Θ → Prob Ω)
       have hz : (∏ j, (if j ∈ E then if outcomes j = observed j then
           (channels θ w j).1 (outcomes j) else 0 else (channels θ w j).1 (outcomes j))) = 0 :=
         Finset.prod_eq_zero (Finset.mem_univ i) (by simp [hi, hb])
-      rw [if_neg h, hz]
+      rw [ite_eq_right h, hz]
   change (∑ outcomes : Id → O, if (independentModel prior channels observed).accepts E outcomes
     then (independent (channels θ w)).1 outcomes else 0) = _
   simp_rw [term]
@@ -280,7 +280,7 @@ theorem independent_update (prior : Θ → Prob Ω)
     rw [evidence_posterior] at second
     exact (div_pos_iff_of_pos_right first).mp second
   change m.posterior? θ (E ∪ F) = _
-  rw [Model.posterior?, dif_pos pos]
+  rw [Model.posterior?, dite_eq_left pos]
   congr 1
   rw [posterior_posterior]
   simp only [law]

@@ -70,7 +70,7 @@ noncomputable def totalFamily (a : ZFSet.{u}) (b : Elements a → ZFSet.{u})
 
 theorem totalFamily_at (a : ZFSet.{u}) (b : Elements a → ZFSet.{u}) (x : Elements a) :
     totalFamily a b x.1 = b x := by
-  simp only [totalFamily, dif_pos x.2]
+  simp only [totalFamily, dite_eq_left x.2]
 
 noncomputable def piFamily {Γ : Type (u + 1)} (a : SetFamily Γ)
     (b : SetFamily (Extension a)) : SetFamily Γ :=

@@ -367,7 +367,7 @@ theorem preparation_full_defers (owner instanceId revision : BitVec 64)
       change (PreparationFootprint.system owner instanceId revision).selectWaveAux _ _
           (PreparationFootprint.entry owner instanceId revision x ::
             PreparationFootprint.entries owner instanceId revision rest) = _
-      rw [Mettapedia.GSLT.Causality.ResourceInteraction.System.selectWaveAux, if_neg refused,
+      rw [Mettapedia.GSLT.Causality.ResourceInteraction.System.selectWaveAux, ite_eq_right refused,
         preparation_full_defers owner instanceId revision catalogue workers done full rest]
       rfl
 
@@ -408,7 +408,7 @@ theorem preparation_selectWaveAux (owner instanceId revision : BitVec 64)
         change (PreparationFootprint.system owner instanceId revision).selectWaveAux _ _
             (PreparationFootprint.entry owner instanceId revision x ::
               PreparationFootprint.entries owner instanceId revision rest) = _
-        rw [Mettapedia.GSLT.Causality.ResourceInteraction.System.selectWaveAux, if_pos admitted,
+        rw [Mettapedia.GSLT.Causality.ResourceInteraction.System.selectWaveAux, ite_eq_left admitted,
           later, hk]
         rfl
       · have full : done.length = workers := by omega
@@ -1342,9 +1342,9 @@ theorem new_source_row_recorded_handoff {O V T P : Type u} [LinearOrder O] [Deci
   apply QueueDelivery.recorded_notice_bounded_handoff_and_ack key inbox ⟨serial, key, 0⟩
     (recheckQueue (scan label current) key (fun rows => !List.isEmpty rows) (some observation) state)
     tasks offered (by simp [recheckQueue, owned]) owner rfl rfl fresh (by simpa [recheckQueue, owned] using valid) (by simpa [recheckQueue, owned] using empty)
-  · simpa only [recheckQueue, if_pos owned, Function.update_self, checking, finished] using armed
-  · simpa only [recheckQueue, if_pos owned] using admitted
-  · simpa only [recheckQueue, if_pos owned] using binding
+  · simpa only [recheckQueue, ite_eq_left owned, Function.update_self, checking, finished] using armed
+  · simpa only [recheckQueue, ite_eq_left owned] using admitted
+  · simpa only [recheckQueue, ite_eq_left owned] using binding
 
 /-! ### Registration-bound acquired source uses
 
@@ -1515,7 +1515,7 @@ theorem readCurrent_requires_owned_use (key : AsyncWait.Identity) (use : Use)
     split at rest
     · rename_i admitted
       exact ⟨owned, owner, found, admitted.1, admitted.2, admitted.2.1,
-        by simpa only [AcquiredUse.readUse, if_pos admitted.2.1] using rest⟩
+        by simpa only [AcquiredUse.readUse, ite_eq_left admitted.2.1] using rest⟩
     · cases rest
   · cases read
 
@@ -3043,7 +3043,7 @@ theorem choose_iff (label : O → T) (store born : Finset O) (index : Nat) (made
     rcases selected with ⟨position, row, outputs⟩
     cases positionEq
     cases madeEq
-    simp only [found, Option.bind_some, if_pos valid]
+    simp only [found, Option.bind_some, ite_eq_left valid]
 
 omit [DecidableEq T] in
 /-- The executable proposal is order-free. Reifying its predicate multiset

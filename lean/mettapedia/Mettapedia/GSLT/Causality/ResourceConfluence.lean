@@ -178,25 +178,25 @@ theorem inference_conflictFree {Fact : Type} [DecidableEq Fact]
             rw [isI]
             intro same
             exact apart (InferRes.ticket.inj same)
-          rw [if_pos isI, if_neg notJ]
-          rw [if_pos isI] at atI
+          rw [ite_eq_left isI, ite_eq_right notJ]
+          rw [ite_eq_left isI] at atI
           omega
-        · rw [if_neg isI]
+        · rw [ite_eq_right isI]
           by_cases isJ : (InferRes.ticket k : InferRes Fact) = InferRes.ticket j
-          · rw [if_pos isJ]
-            rw [if_pos isJ] at atJ
+          · rw [ite_eq_left isJ]
+            rw [ite_eq_left isJ] at atJ
             omega
-          · rw [if_neg isJ]
+          · rw [ite_eq_right isJ]
             exact Nat.zero_le _
     | fact value =>
-        rw [Multiset.count_singleton, Multiset.count_singleton, if_neg (by simp),
-          if_neg (by simp), zero_add, zero_add]
+        rw [Multiset.count_singleton, Multiset.count_singleton, ite_eq_right (by simp),
+          ite_eq_right (by simp), zero_add, zero_add]
         rcases which with rfl | rfl
         · have atI := Multiset.count_le_of_le (InferRes.fact value) firstEnabled
-          rw [Multiset.count_add, Multiset.count_singleton, if_neg (by simp), zero_add] at atI
+          rw [Multiset.count_add, Multiset.count_singleton, ite_eq_right (by simp), zero_add] at atI
           exact atI
         · have atJ := Multiset.count_le_of_le (InferRes.fact value) secondEnabled
-          rw [Multiset.count_add, Multiset.count_singleton, if_neg (by simp), zero_add] at atJ
+          rw [Multiset.count_add, Multiset.count_singleton, ite_eq_right (by simp), zero_add] at atJ
           exact atJ
   exact ⟨fits i (Or.inl rfl), fits j (Or.inr rfl)⟩
 

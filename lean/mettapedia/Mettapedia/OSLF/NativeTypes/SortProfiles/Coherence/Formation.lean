@@ -54,7 +54,7 @@ theorem formed_evaluate {profile : Profile S} {valuation : Nat → HSort}
       change (if ∀ position, (arguments position).evaluate (partialModel profile)
         (fun index => some (valuation index)) = some (input profile operation position)
       then some (output profile operation) else none) = some (output profile operation)
-      exact if_pos ih
+      exact ite_eq_left ih
 
 theorem evaluate_formed (profile : Profile S) (valuation : Nat → HSort) (term : Term S) :
     ∀ sort, term.evaluate (partialModel profile) (fun index => some (valuation index)) = some sort →

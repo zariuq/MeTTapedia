@@ -97,14 +97,14 @@ lemma nthClassVisitTime_singleton (i : Fin k) (ω : ℕ → Fin k) (n : ℕ) :
               nthVisitTimeExists (k := k) ω i n :=
     nthClassVisitTimeExists_singleton (k := k) i ω n
   by_cases h : nthVisitTimeExists (k := k) ω i n
-  · simp only [dif_pos h, dif_pos (hiff.2 h)]
+  · simp only [dite_eq_left h, dite_eq_left (hiff.2 h)]
     congr 1
     apply Nat.le_antisymm
     · apply Nat.find_le
       exact (isNthClassVisitTime_singleton (k := k) i ω n _).2 (Nat.find_spec h)
     · apply Nat.find_le
       exact (isNthClassVisitTime_singleton (k := k) i ω n _).1 (Nat.find_spec (hiff.2 h))
-  · simp only [dif_neg h, dif_neg (fun hc => h (hiff.1 hc))]
+  · simp only [dite_eq_right h, dite_eq_right (fun hc => h (hiff.1 hc))]
 
 end ClassVisits
 
@@ -721,7 +721,7 @@ lemma idxOf_filter_eq_countP_take_idxOf
             intro hax
             subst hax
             exact ha (List.mem_of_mem_filter hx')
-          rw [List.filter_cons, if_pos hp]
+          rw [List.filter_cons, ite_eq_left hp]
           rw [List.idxOf_cons_ne (a := x) (b := a) (l := List.filter p l) hxa.symm,
             List.idxOf_cons_ne (a := x) (b := a) (l := l) hxa.symm]
           simp [hp, idxOf_filter_eq_countP_take_idxOf p hnd' hx']
@@ -731,7 +731,7 @@ lemma idxOf_filter_eq_countP_take_idxOf
           intro hax
           subst hax
           simp [hp] at hx'
-        rw [List.filter_cons, if_neg hp]
+        rw [List.filter_cons, ite_eq_right hp]
         rw [List.idxOf_cons_ne (a := x) (b := a) (l := l) hxa.symm]
         simp [hp, idxOf_filter_eq_countP_take_idxOf p hnd' hx']
 

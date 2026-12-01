@@ -108,28 +108,28 @@ theorem tmodelRoles_eq {name : DeclName} (fresh : name ∉ coeNameList) :
   simp only [coeNameList, List.mem_cons, List.not_mem_nil, or_false, not_or] at fresh
   obtain ⟨h₁, h₂, h₃, h₄, h₅⟩ := fresh
   unfold tmodelRoles
-  rw [if_neg h₁, if_neg h₂, if_neg h₃, if_neg h₄, if_neg h₅]
+  rw [ite_eq_right h₁, ite_eq_right h₂, ite_eq_right h₃, ite_eq_right h₄, ite_eq_right h₅]
 
 theorem tmodelRoles_coe : tmodelRoles coeN = .computes 3 (headAt 1) := by
   unfold tmodelRoles
-  rw [if_pos rfl]
+  rw [ite_eq_left rfl]
 
 theorem tmodelRoles_coeU : tmodelRoles coeUN = .computes 3 headAtBoth := by
   unfold tmodelRoles
-  rw [if_neg (by decide), if_pos rfl]
+  rw [ite_eq_right (by decide), ite_eq_left rfl]
 
 theorem tmodelRoles_coeConst : tmodelRoles coeConstN = .computes 3 (headAt 1) := by
   unfold tmodelRoles
-  rw [if_neg (by decide), if_neg (by decide), if_pos rfl]
+  rw [ite_eq_right (by decide), ite_eq_right (by decide), ite_eq_left rfl]
 
 theorem tmodelRoles_coePi : tmodelRoles coePiN = .computes 4 (headAt 2) := by
   unfold tmodelRoles
-  rw [if_neg (by decide), if_neg (by decide), if_neg (by decide), if_pos rfl]
+  rw [ite_eq_right (by decide), ite_eq_right (by decide), ite_eq_right (by decide), ite_eq_left rfl]
 
 theorem tmodelRoles_coeSigma : tmodelRoles coeSigmaN = .computes 4 (headAt 2) := by
   unfold tmodelRoles
-  rw [if_neg (by decide), if_neg (by decide), if_neg (by decide), if_neg (by decide),
-    if_pos rfl]
+  rw [ite_eq_right (by decide), ite_eq_right (by decide), ite_eq_right (by decide), ite_eq_right (by decide),
+    ite_eq_left rfl]
 
 theorem tmodelRoles_num : tmodelRoles numN = .inductive ctors :=
   (tmodelRoles_eq (by decide)).trans modelRoles_num

@@ -107,8 +107,8 @@ theorem constants_valid (enabled : ComputationProfiles.Selection)
     rw [reading_recursor, nrConst]
     exact projT_projT _ _
   have bottom : reading.const name = Ideal.bot := by
-    simp only [reading, constructorReading, baseReading, if_neg isRecursor,
-      if_neg isZero, if_neg isSuccessor, if_neg isNat]
+    simp only [reading, constructorReading, baseReading, ite_eq_right isRecursor,
+      ite_eq_right isZero, ite_eq_right isSuccessor, ite_eq_right isNat]
   rw [bottom]
   exact Ideal.le_antisymm (projT_le _ _) (Ideal.bot_le _)
 

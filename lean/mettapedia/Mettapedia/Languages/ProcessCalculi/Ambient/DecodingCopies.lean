@@ -52,7 +52,7 @@ theorem rep_location {isLoc : Pattern → Prop} {place : Pattern} {count : Nat} 
   · simpa using same
   · exfalso
     apply apart
-    simp only [Nat.add_sub_cancel, insideLoc, below, if_true]
+    simp only [Nat.add_sub_cancel, insideLoc, below, ite_true]
     exact marked
 
 section Copy

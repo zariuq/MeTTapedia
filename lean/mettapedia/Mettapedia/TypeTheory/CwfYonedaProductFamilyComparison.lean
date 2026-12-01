@@ -31,7 +31,7 @@ theorem productFamilyForward_generic (products : StableProducts C) {Γ Δ : C.Ct
         ((productFamilyForward C products A B).app { obj := op (context C Δ), val := σ } function) =
       sourceFunctionGenericEquiv C products A B σ function := by
   have generic := RightKanInitialValue.comparison_evaluation
-    (CategoryOfElements.π (family C A)) (indexedBodyFamily C A B)
+    (Functor.Elements.π (family C A)) (indexedBodyFamily C A B)
     ({ obj := op (context C Δ), val := σ } : (contextFace C Γ).Elements)
     (genericArgument C A σ) (genericArgumentInitial C A σ)
   have reading := ConcreteCategory.congr_hom generic

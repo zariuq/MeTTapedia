@@ -138,7 +138,7 @@ theorem free_positional_readout_executes :
   rw [discovered_cases]
   simp only [List.map_cons, List.map_nil, readSplitCase, readoutBinaryShape, first_atom,
     first_zero, readBinary, Bool.and_self, readExistential, List.any_cons, List.any_nil, beq_self_eq_true,
-    Bool.or_false, if_true]
+    Bool.or_false, ite_true]
 
 theorem free_positional_readout_semantics :
     Holds readoutLanguage readoutSnapshot.free [] (frontierEquation readoutRequest)
@@ -202,7 +202,7 @@ theorem free_false_component_refuted :
       rw [all_free_cases_same inside, false_free_case] at same
       rw [← same]
       rfl
-    rw [if_pos all]
+    rw [ite_eq_left all]
 
 theorem unfinished_false_component_unknown :
     readGeneratedFormula readoutRequest discoveredFree 0 (.split 2 .top .bottom) = none := by
@@ -299,7 +299,7 @@ theorem rho_real_bag_partition_executes :
     unfold readComponentFormula at zeroRead ⊢
     split at zeroRead
     · rename_i checked
-      rw [if_pos checked]
+      rw [ite_eq_left checked]
       change readBinary Bool.and (some true)
         (readFrontierFormula (componentRequest rhoPartitionRequest (.base "Proc") rhoZeroValue)
           (componentState rhoPartitionRequest (.base "Proc") rhoZeroValue 1) (.root 0)) = some true
@@ -308,7 +308,7 @@ theorem rho_real_bag_partition_executes :
     · cases zeroRead
   simp only [List.map_cons, List.map_nil, show rhoPartitionRequest.expected = .base "Proc" from rfl,
     rho_first_zero, conjoint, readBinary, Bool.and_self, readExistential, List.any_cons,
-    List.any_nil, beq_self_eq_true, Bool.or_false, if_true]
+    List.any_nil, beq_self_eq_true, Bool.or_false, ite_true]
 
 theorem rho_real_bag_partition_semantics :
     Holds GeneralRho.language GeneralRho.snapshot.free [] (frontierEquation rhoPartitionRequest)

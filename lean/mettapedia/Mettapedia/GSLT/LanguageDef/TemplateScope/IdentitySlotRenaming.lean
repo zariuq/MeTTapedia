@@ -228,10 +228,10 @@ theorem ne_of_codeFree {a b : Nm (Slot X)} (ha : codeFreeS a = false)
 
 /-- `if` on a `Bool` is `ite (c = true)`, so `cond` does not rewrite it. -/
 theorem ite_bool_false {α : Sort u} {a b : α} : (if false then a else b) = b :=
-  if_neg Bool.false_ne_true
+  ite_eq_right Bool.false_ne_true
 
 theorem ite_bool_true {α : Sort u} {a b : α} : (if true then a else b) = a :=
-  if_pos rfl
+  ite_eq_left rfl
 
 /-- The spelling test in `CodeId.same` is a `Bool` conjunction. -/
 theorem ite_bool_and_left {α : Sort u} {p q : Prop} [Decidable p] [Decidable q]
@@ -988,11 +988,11 @@ theorem same_fwd_plain {o₁ o₂ : Owner} {y₁ y₂ : X}
     ⟨fun e => codeFwd_injective e, fun e => congrArg codeFwd e⟩
   rcases h with h | h
   · have e : codeFwd (.src (o₁, y₁)) = (.src (.slot ⟨y₁, o₁, o₁, .head⟩) : Nm (BId X)) := by
-      simp only [codeFwd, if_neg h]
+      simp only [codeFwd, ite_eq_right h]
     rw [e, same_slot_left, ← e]
     exact decide_eq_decide.mpr hiff
   · have e : codeFwd (.src (o₂, y₂)) = (.src (.slot ⟨y₂, o₂, o₂, .head⟩) : Nm (BId X)) := by
-      simp only [codeFwd, if_neg h]
+      simp only [codeFwd, ite_eq_right h]
     rw [e, same_slot_right, ← e]
     exact decide_eq_decide.mpr hiff
 
@@ -1032,7 +1032,7 @@ theorem same_codeFwd (a b : Nm (Slot X)) :
           by_cases h₁ : codeBound o₁ = true ∨ o₁ = codeFreeParam
           · rw [codeFwd_code h₁]
             rfl
-          · simp only [codeFwd, if_neg h₁]
+          · simp only [codeFwd, ite_eq_right h₁]
             rfl
   | inst ρ n =>
       cases b with
@@ -1043,7 +1043,7 @@ theorem same_codeFwd (a b : Nm (Slot X)) :
           by_cases h₂ : codeBound o₂ = true ∨ o₂ = codeFreeParam
           · rw [codeFwd_code h₂]
             rfl
-          · simp only [codeFwd, if_neg h₂]
+          · simp only [codeFwd, ite_eq_right h₂]
             rfl
       | inst ρ' m =>
           simp only [codeFwd, CodeId.same]
@@ -1600,10 +1600,10 @@ theorem gate_split {x₁ : Nm (Slot X)} {own₁ : List (Slot X)} {x₂ : Nm (BId
         · by_cases heo : o₁ = o
           · refine Or.inr ⟨?_, ?_, e₁, e₂, Or.inl ⟨hS, hI⟩, ?_, Or.inr (codeFreeS_bound hbb), ?_⟩
             · rw [heo, e₁, same_src_eq, hbb]
-              simp only [eq_self, Bool.and_self, decide_eq_true trivial, if_pos trivial]
+              simp only [eq_self, Bool.and_self, decide_eq_true trivial, ite_eq_left trivial]
             · rw [heo, e₂, codeFwd_code (Or.inl hbb)]
               simp only [same_code_eq, hbb, eq_self, Bool.and_self,
-                decide_eq_true trivial, if_pos trivial]
+                decide_eq_true trivial, ite_eq_left trivial]
             · intro hf
               rw [codeFreeS_bound hb1] at hf
               exact absurd hf Bool.false_ne_true
@@ -1738,9 +1738,9 @@ theorem match_frag [DecidableEq S] {ν μ : Nm (Slot X) → Nm (BId X)} {k : Kd}
       | sym s' =>
           simp only [matchCodeIn, mapCode]
           by_cases hs : s = s'
-          · simp only [if_pos hs]
+          · simp only [ite_eq_left hs]
             exact hσ
-          · simp only [if_neg hs]
+          · simp only [ite_eq_right hs]
             trivial
       | fn _ | var _ | pvar _ | lam _ _ _ | app _ _ | quote _ | pquote _ | ctx _ _ | letP _ _ _ | alt _ _ =>
           simp only [matchCodeIn, mapCode]
@@ -1751,9 +1751,9 @@ theorem match_frag [DecidableEq S] {ν μ : Nm (Slot X) → Nm (BId X)} {k : Kd}
       | fn F' =>
           simp only [matchCodeIn, mapCode]
           by_cases hs : F = F'
-          · simp only [if_pos hs]
+          · simp only [ite_eq_left hs]
             exact hσ
-          · simp only [if_neg hs]
+          · simp only [ite_eq_right hs]
             trivial
       | sym _ | var _ | pvar _ | lam _ _ _ | app _ _ | quote _ | pquote _ | ctx _ _ | letP _ _ _ | alt _ _ =>
           simp only [matchCodeIn, mapCode]

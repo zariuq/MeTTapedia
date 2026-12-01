@@ -310,7 +310,7 @@ theorem halting_respects_cap : ReductsRespect (rules := halting) (capClasses 4) 
   · rfl
   · have notThree : first ≠ 3 := by omega
     have notThree' : second ≠ 3 := by omega
-    simp only [halting_reducts, notThree, notThree', if_false, List.map_cons, List.map_nil,
+    simp only [halting_reducts, notThree, notThree', ite_false, List.map_cons, List.map_nil,
       abstract_counter, capClasses]
     rw [show min (first + 1) 4 = min (second + 1) 4 by omega]
 
@@ -365,7 +365,7 @@ theorem halting_parity_not_matching :
   have reached : target ∈ rootReducts halting (counter 1) :=
     (halting_profile'.general_step_iff_rootReducts [] one).mp stepped
   rw [halting_reducts] at reached
-  simp only [show (1 : Nat) ≠ 3 by decide, if_false, List.mem_singleton] at reached
+  simp only [show (1 : Nat) ≠ 3 by decide, ite_false, List.mem_singleton] at reached
   rw [reached, abstract_counter] at classes
   simp [abstract, halted, counter, parityClasses, numeral] at classes
 

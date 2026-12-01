@@ -60,7 +60,7 @@ section Proofs
 variable {B T : Rules H} {Γ : Ctx H n} {K : Tm H n → Prop} {E P moreE moreP : List (Schema H)}
 variable (d : Discipline B T Γ K E P moreE moreP) (A : Tm H n)
 private abbrev atRows (R : Rules H) (Γ : Ctx H n) (A : Tm H n) (rows : List (Schema H)) :=
-  InstanceAt R (fun s => s ∈ rows) Γ A
+  InstanceAt R {s | s ∈ rows} Γ A
 
 private theorem split_rows (R : Rules H) (Γ : Ctx H n) (rows extra : List (Schema H)) (x y : Tm H n) :
     atRows R Γ A (rows ++ extra) x y ↔ atRows R Γ A rows x y ∨ atRows R Γ A extra x y := by
@@ -108,7 +108,7 @@ private theorem equation_generator :
       exact ⟨(preserves keep).mpr inside,Or.inr keep⟩
 
 theorem equation_agreement :
-    ClosedAgreement K (Equated B (fun e => e ∈ E) Γ A) (Equated T (fun e => e ∈ E ++ moreE) Γ A) := by
+    ClosedAgreement K (Equated B {e | e ∈ E} Γ A) (Equated T {e | e ∈ E ++ moreE} Γ A) := by
   have full := (equation_generator d A).paths
   simpa only [Relation.EqvGen.reflTransGen_symmGen,Equated,atRows] using full
 
@@ -125,8 +125,8 @@ private theorem rule_agreement : ClosedAgreement K (atRows B Γ A P) (atRows T �
       exact (d.freshRewrites r mem σ inside).elim
 
 theorem reaction_agreement : ClosedAgreement K
-    (modulo B (fun s => s ∈ E) (fun s => s ∈ P) Γ A).Step
-    (modulo T (fun s => s ∈ E ++ moreE) (fun s => s ∈ P ++ moreP) Γ A).Step where
+    (modulo B {s | s ∈ E} {s | s ∈ P} Γ A).Step
+    (modulo T {s | s ∈ E ++ moreE} {s | s ∈ P ++ moreP} Γ A).Step where
   includeStep inside p := by
     obtain ⟨a,b,pre,fire,post⟩ := p
     have a1 := (equation_agreement d A).includeStep inside pre
@@ -144,18 +144,18 @@ theorem reaction_agreement : ClosedAgreement K
 /-- Every finite extended execution from old data stays in the old region.
 All of its endpoints were already reachable in the prior presentation. -/
 theorem reach_agreement : ClosedAgreement K
-    (modulo B (fun s => s ∈ E) (fun s => s ∈ P) Γ A).MultiStep
-    (modulo T (fun s => s ∈ E ++ moreE) (fun s => s ∈ P ++ moreP) Γ A).MultiStep where
+    (modulo B {s | s ∈ E} {s | s ∈ P} Γ A).MultiStep
+    (modulo T {s | s ∈ E ++ moreE} {s | s ∈ P ++ moreP} Γ A).MultiStep where
   includeStep inside path := by
-    let S := modulo B (fun s => s ∈ E) (fun s => s ∈ P) Γ A
-    let U := modulo T (fun s => s ∈ E ++ moreE) (fun s => s ∈ P ++ moreP) Γ A
+    let S := modulo B {s | s ∈ E} {s | s ∈ P} Γ A
+    let U := modulo T {s | s ∈ E ++ moreE} {s | s ∈ P ++ moreP} Γ A
     refine @GSLT.MultiStep.rec S (fun a b _ => K a → U.MultiStep a b) (fun a _ => .refl _) ?_ _ _ path inside
     intro a b z edge _ tail old
     have first := (reaction_agreement d A).includeStep old edge
     exact .step first (tail ((reaction_agreement d A).reflectStep old first).1)
   reflectStep inside path := by
-    let S := modulo B (fun s => s ∈ E) (fun s => s ∈ P) Γ A
-    let U := modulo T (fun s => s ∈ E ++ moreE) (fun s => s ∈ P ++ moreP) Γ A
+    let S := modulo B {s | s ∈ E} {s | s ∈ P} Γ A
+    let U := modulo T {s | s ∈ E ++ moreE} {s | s ∈ P ++ moreP} Γ A
     refine @GSLT.MultiStep.rec U (fun a b _ => K a → K b ∧ S.MultiStep a b) (fun a h => ⟨h,.refl _⟩) ?_ _ _ path inside
     intro a b z edge _ tail old
     obtain ⟨next,first⟩ := (reaction_agreement d A).reflectStep old edge
@@ -170,11 +170,11 @@ theorem fiber_iff (bformed : Formed B Γ A) (tformed : Formed T Γ A)
     (te : ∀ r ∈ E ++ moreE, r.Qualified T) (tp : ∀ r ∈ P ++ moreP, r.Qualified T)
     {x y : Tm H n} (old : K x)
     (bx : Judgment B Γ x A) (by' : Judgment B Γ y A) (tx : Judgment T Γ x A) (ty : Judgment T Γ y A) :
-    (fiber B (fun s => s ∈ E) (fun s => s ∈ P) Γ A).MultiStep ⟨x,bx⟩ ⟨y,by'⟩ ↔
-      (fiber T (fun s => s ∈ E ++ moreE) (fun s => s ∈ P ++ moreP) Γ A).MultiStep ⟨x,tx⟩ ⟨y,ty⟩ :=
-  (fiber_reach_iff B (fun s => s ∈ E) (fun s => s ∈ P) Γ A be bp bformed ⟨x,bx⟩ ⟨y,by'⟩).trans <| Iff.trans
+    (fiber B {s | s ∈ E} {s | s ∈ P} Γ A).MultiStep ⟨x,bx⟩ ⟨y,by'⟩ ↔
+      (fiber T {s | s ∈ E ++ moreE} {s | s ∈ P ++ moreP} Γ A).MultiStep ⟨x,tx⟩ ⟨y,ty⟩ :=
+  (fiber_reach_iff B {s | s ∈ E} {s | s ∈ P} Γ A be bp bformed ⟨x,bx⟩ ⟨y,by'⟩).trans <| Iff.trans
     ⟨(reach_agreement d A).includeStep old,fun path => ((reach_agreement d A).reflectStep old path).2⟩
-    (fiber_reach_iff T (fun s => s ∈ E ++ moreE) (fun s => s ∈ P ++ moreP) Γ A te tp tformed ⟨x,tx⟩ ⟨y,ty⟩).symm
+    (fiber_reach_iff T {s | s ∈ E ++ moreE} {s | s ∈ P ++ moreP} Γ A te tp tformed ⟨x,tx⟩ ⟨y,ty⟩).symm
 
 end Proofs
 
@@ -249,7 +249,7 @@ theorem conversions : ConversionConservativeExtension base extended := by
     change False at root
     exact root
 
-abbrev withoutEqs : Set (Schema Tower.Head) := fun r => r ∈ ([] : List (Schema Tower.Head))
+abbrev withoutEqs : Set (Schema Tower.Head) := {r | r ∈ ([] : List (Schema Tower.Head))}
 
 private theorem code_typed : Judgment extended fields (code (.var 1) (.var 0)) natTm := by
   have sigType : Judgment base .nil opType (sortTm elementLevel) := checked (by decide +kernel)
@@ -347,8 +347,8 @@ theorem numeral_discipline : Discipline base extended .nil Numeric [] [predRow] 
     obtain rfl := List.mem_singleton.mp mem
     exact numeral_old k (eq ▸ excludes_fresh_head (c := operation) (r := audit.left) rfl σ)
 
-abbrev countdown := modulo base withoutEqs (fun r => r ∈ [predRow]) .nil natTm
-abbrev countdownExtended := modulo extended withoutEqs (fun r => r ∈ [predRow,audit]) .nil natTm
+abbrev countdown := modulo base withoutEqs {r | r ∈ [predRow]} .nil natTm
+abbrev countdownExtended := modulo extended withoutEqs {r | r ∈ [predRow,audit]} .nil natTm
 
 theorem pred_qualified : predRow.Qualified base :=
   ⟨checked (by decide +kernel),checked (by decide +kernel),.refl _⟩
@@ -407,14 +407,14 @@ theorem countdown_on_ordinary_terms (n m : Nat) :
 
 /-- The finite path calculation specializes to the old objects in the
 extended typed fibre, with the same native Nat as displayed sort. -/
-def numericObject (k : Nat) : (fiber extended withoutEqs (fun r => r ∈ [predRow,audit]) .nil natTm).Term :=
+def numericObject (k : Nat) : (fiber extended withoutEqs {r | r ∈ [predRow,audit]} .nil natTm).Term :=
   ⟨numeral k,(Judgment.mk ContextFormation.nil (numeral_typed k)).includeSignature added⟩
 
-theorem countdown_fiber (n m : Nat) : (fiber extended withoutEqs (fun r => r ∈ [predRow,audit]) .nil natTm).MultiStep
+theorem countdown_fiber (n m : Nat) : (fiber extended withoutEqs {r | r ∈ [predRow,audit]} .nil natTm).MultiStep
     (numericObject n) (numericObject m) ↔ m ≤ n := by
   have formed : Formed extended .nil natTm :=
     ⟨_,.sort _,(checked (Γ := .nil) (t := natTm) (a := sortTm elementLevel) (by decide +kernel)).includeSignature added⟩
-  refine (fiber_reach_iff extended withoutEqs (fun r => r ∈ [predRow,audit]) .nil natTm ?_ ?_ formed _ _).trans
+  refine (fiber_reach_iff extended withoutEqs {r | r ∈ [predRow,audit]} .nil natTm ?_ ?_ formed _ _).trans
     (countdown_on_ordinary_terms n m)
   · intro r member; cases member
   · intro r member
@@ -430,25 +430,25 @@ theorem constant_family_query (n m : Nat) :
     let model : Set (Sigma fun _ : Nat => Nat) := {p | p.2 ≤ p.1}
     (dependentInstitution Nat).satisfies ((simpleToDependent Nat).mapSignature.obj Nat)
         (CategoryTheory.Discrete.mk model) ((simpleToDependent Nat).mapSentence.app Nat ⟨n,m⟩) ↔
-      (fiber extended withoutEqs (fun r => r ∈ [predRow,audit]) .nil natTm).MultiStep
+      (fiber extended withoutEqs {r | r ∈ [predRow,audit]} .nil natTm).MultiStep
         (numericObject n) (numericObject m) := by
   dsimp only
   refine (satisfaction_iff Nat Nat _ _).trans ?_
   exact (countdown_fiber n m).symm
 
-private theorem modern_firing : InstanceAt extended (fun r => r ∈ [predRow,audit]) .nil natTm call two :=
+private theorem modern_firing : InstanceAt extended {r | r ∈ [predRow,audit]} .nil natTm call two :=
   ⟨audit,.tail _ (.head _),values,fields_checked,rfl,rfl,.refl _⟩
 
 theorem new_move : countdownExtended.Step call two := ⟨_,_,.refl _,modern_firing,.refl _⟩
 
-abbrev unsafeEquations := modulo extended (fun r => r ∈ [hide]) (fun r => r ∈ [predRow,audit]) .nil natTm
+abbrev unsafeEquations := modulo extended {r | r ∈ [hide]} {r | r ∈ [predRow,audit]} .nil natTm
 
 /-- Keeping the declarations and rewrite schemas fixed, add an equation
 with a fresh left head and old right endpoint. Its converse now connects
 two old numerals that had no finite path in the safe extension. -/
 theorem converse_changes_old_reach :
     unsafeEquations.Step zeroTm two ∧ ¬ countdownExtended.MultiStep zeroTm two := by
-  have hidden : InstanceAt extended (fun r => r ∈ [hide]) .nil natTm call zeroTm :=
+  have hidden : InstanceAt extended {r | r ∈ [hide]} .nil natTm call zeroTm :=
     ⟨hide,.head _,values,fields_checked,rfl,rfl,.refl _⟩
   exact ⟨⟨call,two,.symm _ _ (.rel _ _ hidden),modern_firing,.refl _⟩,
     fun path => (by decide : ¬ (2 ≤ 0)) ((countdown_on_ordinary_terms 0 2).mp path)⟩

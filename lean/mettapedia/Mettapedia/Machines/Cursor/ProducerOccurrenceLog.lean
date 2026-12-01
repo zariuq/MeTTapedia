@@ -466,7 +466,7 @@ theorem retireConsumer_resumes_other
     rw [SharedOccurrenceLog.cancel_preserves_other state.delivery.log retired other distinct]
     rw [SharedOccurrenceLog.cancel_pull_other state.delivery.log retired other distinct.symm]
   unfold retireConsumer deliver
-  simp only [ready, if_true, advanceOther]
+  simp only [ready, ite_true, advanceOther]
 
 theorem retireConsumer_resume_does_not_step_producer
     [DecidableEq Stored] [DecidableEq Output]
@@ -888,10 +888,10 @@ private theorem admit_retains_producer
       simp only
       split
       · by_cases closed : state.delivery.log.completed = true
-        · simp only [SharedOccurrenceLog.append, closed, if_pos]
+        · simp only [SharedOccurrenceLog.append, closed, ite_eq_left]
           exact ⟨execution, attached, rfl, rfl, rfl⟩
         · by_cases room : state.delivery.log.rows.length < state.delivery.log.limit
-          · simp only [SharedOccurrenceLog.append, closed, room, if_pos]
+          · simp only [SharedOccurrenceLog.append, closed, room, ite_eq_left]
             exact ⟨_, rfl, rfl, rfl, rfl⟩
           · simp only [SharedOccurrenceLog.append, closed, room]
             exact ⟨execution, attached, rfl, rfl, rfl⟩
@@ -1174,7 +1174,7 @@ private theorem admit_metadata (capture : Borrowed → Option Stored) (capacity 
       simp only
       split
       · by_cases closed : state.delivery.log.completed = true
-        · simp only [SharedOccurrenceLog.append, closed, if_pos]
+        · simp only [SharedOccurrenceLog.append, closed, ite_eq_left]
           simp
         · by_cases room : state.delivery.log.rows.length < state.delivery.log.limit <;>
             simp [SharedOccurrenceLog.append, closed, room]
@@ -2264,7 +2264,7 @@ def clearedHeap : Heap Nat Nat where
     simp only [Finset.mem_range]
     constructor
     · intro within
-      exact ⟨clearedCell address, if_pos (by omega)⟩
+      exact ⟨clearedCell address, ite_eq_left (by omega)⟩
     · rintro ⟨_, found⟩
       split at found
       next within => omega
@@ -2301,14 +2301,14 @@ private theorem embeddedEdge : (chainHeap 1).lookup 0 = some (chainCell 1 0) ∧
     1 ∈ (chainCell 1 0).references ∧
     (chainHeap 1).lookup 1 = some (chainCell 1 1) := by
   refine ⟨?_, ?_, ?_⟩
-  · simp only [chainHeap, if_pos (Nat.le_succ 0)]
-  · simp only [chainCell, if_pos (Nat.lt_succ_self 0), Finset.mem_singleton]
-  · simp only [chainHeap, if_pos (Nat.le_refl 1)]
+  · simp only [chainHeap, ite_eq_left (Nat.le_succ 0)]
+  · simp only [chainCell, ite_eq_left (Nat.lt_succ_self 0), Finset.mem_singleton]
+  · simp only [chainHeap, ite_eq_left (Nat.le_refl 1)]
 
 private theorem embeddedSourceWalk :
     walk (chainHeap 1) 0 [1] = some (1, chainCell 1 1) := by
   obtain ⟨lookup0, edge, lookup1⟩ := embeddedEdge
-  simp only [walk, lookup0, Option.bind_some, if_pos edge, lookup1, Option.map_some]
+  simp only [walk, lookup0, Option.bind_some, ite_eq_left edge, lookup1, Option.map_some]
 
 /-- Dropping the recorder root leaves the recording in place while the
 operational edge still names it. The ordered step `0` then `1` remains. -/
@@ -2424,9 +2424,9 @@ theorem cleared_receipt_is_absent_after_transport :
     have lookup0 : (forgetOptionalRecord clearedSession carrier).1.heap.lookup 0 =
         some (clearedCell 0) := by
       rw [lookupHolder]
-      simp only [clearedHeap, if_pos (Nat.le_succ 0)]
+      simp only [clearedHeap, ite_eq_left (Nat.le_succ 0)]
     simp only [walk, lookup0, Option.bind_some, clearedCell,
-      if_neg (Finset.notMem_empty (1 : Nat))]
+      ite_eq_right (Finset.notMem_empty (1 : Nat))]
   have moved : copy.address 1 = 0 := by
     show names 1 = 0
     exact Equiv.swap_apply_right 0 1
@@ -3350,7 +3350,7 @@ theorem pump_mapProducer (f : Producer → OtherProducer)
               · simp [absent, Execution.mapProducer]
               · simp only [absent]
                 by_cases room : delivery.log.rows.length < delivery.log.limit
-                · simp only [room, if_true]
+                · simp only [room, ite_true]
                   cases staged with
                   | none =>
                       simp only
@@ -3791,7 +3791,7 @@ theorem pump_mapCarriers [DecidableEq Output] [DecidableEq Stored']
                   Notice.mapCarriers]
               · simp only [absent]
                 by_cases room : delivery.log.rows.length < delivery.log.limit
-                · simp only [room, if_true]
+                · simp only [room, ite_true]
                   cases staged with
                   | none =>
                       rw [stepLaw]
@@ -4621,7 +4621,7 @@ def serviceHeap : Heap Nat (StoredFields Nat Nat Nat) where
     simp only [Finset.mem_range]
     constructor
     · intro within
-      exact ⟨serviceCell address, if_pos (by omega)⟩
+      exact ⟨serviceCell address, ite_eq_left (by omega)⟩
     · rintro ⟨_, found⟩
       split at found
       next within => omega
@@ -4776,7 +4776,7 @@ private theorem service_walk_receipt :
     rw [refs]
     exact Finset.mem_union.mpr (Or.inr (Finset.mem_insert.mpr (Or.inl rfl)))
   simp only [walk, lookup0, Option.bind_some]
-  rw [if_pos edge, lookup1]
+  rw [ite_eq_left edge, lookup1]
   rfl
 
 private theorem service_projected_walk_misses_receipt :
@@ -4788,7 +4788,7 @@ private theorem service_projected_walk_misses_receipt :
     rw [refs, Finset.mem_singleton]
     decide
   simp only [walk, lookup0, Option.bind_some]
-  rw [if_neg missing]
+  rw [ite_eq_right missing]
 
 /-- Recorded and unrecorded execution admit the same occurrence and the same
 paid count. The private image reads stored operational payload 7, keeps the
@@ -4969,7 +4969,7 @@ theorem service_erasure_splits_shared_and_observer_receipt :
     have walk0 : walk (projectHeap serviceHeap serviceHeap_stores) 0 [2] =
         some (2, projectCell (serviceCell 2)) := by
       simp only [walk, lookup0, Option.bind_some]
-      rw [if_pos edge, lookup2]
+      rw [ite_eq_left edge, lookup2]
       rfl
     have walk2 : walk (projectHeap serviceHeap serviceHeap_stores) 2 [] =
         some (2, projectCell (serviceCell 2)) := by
@@ -5862,7 +5862,7 @@ theorem cancellation_is_not_a_delivery [DecidableEq Stored] [DecidableEq Output]
       SharedOccurrenceLog.pull, cancelled]
   unfold deliver
   rw [readyAfter]
-  simp only [if_true, retireConsumer]
+  simp only [ite_true, retireConsumer]
   simp [pulled, deliveryUse?, deliveryAnswer?]
 
 /-- One admitted row, delivered to two consumers. Both uses cite that admission
@@ -6215,7 +6215,7 @@ theorem deliver_cursor
         | _ => some position
       else some position := by
   by_cases same : witness = recipient
-  · rw [if_pos same]
+  · rw [ite_eq_left same]
     cases ready : compatible state.context with
     | false =>
         simp only [buffered_context_refusal_preserves_complete_residual compatible
@@ -6252,7 +6252,7 @@ theorem deliver_cursor
               SharedOccurrenceOwnership.acknowledge, SharedOccurrenceOwnership.prepare,
               SharedOccurrenceLog.pull, peekEq]
             exact same ▸ live
-  · rw [if_neg same]
+  · rw [ite_eq_right same]
     cases ready : compatible state.context with
     | false =>
         simp only [buffered_context_refusal_preserves_complete_residual compatible
@@ -6341,7 +6341,7 @@ theorem count_after_retained_demand
               ih (account * deliveryCharge (deliver compatible state recipient output).1)
                 (deliver compatible state recipient output).2 position' kept spared.2
           by_cases same : other = recipient
-          · rw [if_pos same] at equation
+          · rw [ite_eq_left same] at equation
             cases replyEq : (deliver compatible state recipient output).1 with
             | observed reply =>
                 cases reply with
@@ -6363,7 +6363,7 @@ theorem count_after_retained_demand
             | contextRefused =>
                 simp only [replyEq] at equation
                 exact ⟨position, equation⟩
-          · rw [if_neg same] at equation
+          · rw [ite_eq_right same] at equation
             exact ⟨position, equation⟩
 
 /-- The uncounted walk is the configuration component of `count_after_retained_demand`. -/
@@ -7609,7 +7609,7 @@ private theorem observed_answer_is_peek
       .observed (.answer position value)) :
     peek state.delivery.log client = .answer position value := by
   unfold deliver at reply
-  rw [if_pos ready] at reply
+  rw [ite_eq_left ready] at reply
   have inner : (Cursor.SharedOccurrenceOwnership.advance state.delivery client output).1 =
       .answer position value := by
     simpa [DeliveryReply.observed.injEq] using reply
@@ -7732,7 +7732,7 @@ private theorem deliver_one_cursor
             simp only [answerUnits]
             rw [Finset.sum_eq_single client]
             · have moved := deliver_cursor compatible state client client output found cursor
-              simp only [replyEq, if_true] at moved
+              simp only [replyEq, ite_true] at moved
               simp only [cursorAdvance, cursor, moved]
               exact Nat.add_sub_cancel_left found 1
             · intro witness _ distinct
@@ -7740,7 +7740,7 @@ private theorem deliver_one_cursor
               | none => simp [cursorAdvance]
               | some position =>
                   have moved := deliver_cursor compatible state client witness output position old
-                  simp only [replyEq, if_neg distinct] at moved
+                  simp only [replyEq, ite_eq_right distinct] at moved
                   simp [cursorAdvance, moved]
             · simp
           · intro witness
@@ -7752,10 +7752,10 @@ private theorem deliver_one_cursor
                 have moved := deliver_cursor compatible state client witness output position old
                 by_cases same : witness = client
                 · subst same
-                  simp only [replyEq, if_true] at moved
+                  simp only [replyEq, ite_true] at moved
                   simp only [CursorStep, moved]
                   exact Nat.le_add_right position 1
-                · simp only [replyEq, if_neg same] at moved
+                · simp only [replyEq, ite_eq_right same] at moved
                   simp only [CursorStep, moved]
                   exact Nat.le_refl position
       | paused =>
@@ -9654,7 +9654,7 @@ private theorem deliver_answer_cursor (state : Cfg) (client : Fin clients) (outp
   have advanced := SharedOccurrenceOwnership.advance_answer state.delivery client output
     position value waiting
   unfold deliver
-  rw [if_pos ready, advanced]
+  rw [ite_eq_left ready, advanced]
   refine ⟨rfl, rfl, rfl, rfl, rfl, ?_, ?_⟩
   · simp [SharedOccurrenceLog.setPosition_self]
   · intro other distinct
@@ -9746,7 +9746,7 @@ private theorem protocolSync_deliver (events : List Occurrence) (state : Cfg)
               have unchanged : deliveredPositions (events ++ [deliveryCausal client position])
                   witness = deliveredPositions events witness := by
                 rw [deliveredPositions_append]
-                simp only [deliveredPositions, deliveryCausal, if_neg (Ne.symm same),
+                simp only [deliveredPositions, deliveryCausal, ite_eq_right (Ne.symm same),
                   List.append_nil]
               rw [unchanged]
               exact synced.deliveries witness cursor oldPresent
@@ -9805,7 +9805,7 @@ theorem repeated_delivery_adds_no_event (state : Cfg) (client : Fin clients) (ou
       some (position + 1) := stepped.2.2.2.2.2.1
   have readyNext : compatible (deliver compatible state client output).2.context = true := by
     unfold deliver
-    rw [if_pos ready]
+    rw [ite_eq_left ready]
     exact ready
   let next := (deliver compatible state client output).2
   cases peekNext : SharedOccurrenceLog.peek next.delivery.log client with
@@ -9825,7 +9825,7 @@ theorem repeated_delivery_adds_no_event (state : Cfg) (client : Fin clients) (ou
   | paused =>
       have eqResult : deliver compatible next client output = (.observed .paused, next) := by
         unfold deliver
-        rw [if_pos readyNext]
+        rw [ite_eq_left readyNext]
         simp [peekNext, SharedOccurrenceOwnership.advance,
           SharedOccurrenceOwnership.acknowledge, SharedOccurrenceOwnership.prepare,
           SharedOccurrenceLog.pull]
@@ -9836,7 +9836,7 @@ theorem repeated_delivery_adds_no_event (state : Cfg) (client : Fin clients) (ou
   | completed =>
       have eqResult : deliver compatible next client output = (.observed .completed, next) := by
         unfold deliver
-        rw [if_pos readyNext]
+        rw [ite_eq_left readyNext]
         simp [peekNext, SharedOccurrenceOwnership.advance,
           SharedOccurrenceOwnership.acknowledge, SharedOccurrenceOwnership.prepare,
           SharedOccurrenceLog.pull]
@@ -9847,7 +9847,7 @@ theorem repeated_delivery_adds_no_event (state : Cfg) (client : Fin clients) (ou
   | cancelled =>
       have eqResult : deliver compatible next client output = (.observed .cancelled, next) := by
         unfold deliver
-        rw [if_pos readyNext]
+        rw [ite_eq_left readyNext]
         simp [peekNext, SharedOccurrenceOwnership.advance,
           SharedOccurrenceOwnership.acknowledge, SharedOccurrenceOwnership.prepare,
           SharedOccurrenceLog.pull]
@@ -9858,7 +9858,7 @@ theorem repeated_delivery_adds_no_event (state : Cfg) (client : Fin clients) (ou
   | invalid =>
       have eqResult : deliver compatible next client output = (.observed .invalid, next) := by
         unfold deliver
-        rw [if_pos readyNext]
+        rw [ite_eq_left readyNext]
         simp [peekNext, SharedOccurrenceOwnership.advance,
           SharedOccurrenceOwnership.acknowledge, SharedOccurrenceOwnership.prepare,
           SharedOccurrenceLog.pull]

@@ -475,7 +475,7 @@ def offByOneModel : BackendModel NativeOp where
         | _, _ => none
     | _, _ => natModel.run op arguments
 
-theorem opOf_padd : opOf paddDecl = .add := if_pos rfl
+theorem opOf_padd : opOf paddDecl = .add := ite_eq_left rfl
 
 theorem offByOne_returns :
     offByOneModel.run (realization.implementation paddAdmitted)
@@ -487,7 +487,7 @@ theorem offByOne_returns :
   change offByOneModel.run (opOf paddDecl) [pattern belowLarge, pattern .one] = _
   rw [opOf_padd]
   simp only [offByOneModel, read_pattern]
-  rw [if_pos sum]
+  rw [ite_eq_left sum]
 
 /-- **The faulty backend does not meet the meaning**: it returns `2^64 + 1` for
 `(2^64 - 1) + 1`, which the declared semantics does not relate to that call. -/

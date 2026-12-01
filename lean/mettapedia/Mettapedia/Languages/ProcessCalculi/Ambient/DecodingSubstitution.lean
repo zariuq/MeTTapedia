@@ -187,7 +187,7 @@ theorem lowerBy_substitute_some {count : Nat} {assignment : Assignment} {pattern
       cases out
       simp only [substitute]
       unfold Mettapedia.OSLF.MeTTaIL.ContextSubstitution.lift
-      rw [if_neg (by omega)]
+      rw [ite_eq_right (by omega)]
       exact lowerBy_lift_variable (receives _ rfl)
   | fvar name =>
       simp only [lowerBy, Option.some.injEq] at out
@@ -245,7 +245,7 @@ theorem places_substitute : ∀ (fuel : Nat),
                 split_ifs with isRep
                 · rw [decompose_substitute (messages_atomic messages)]
                   exact outerBelow assignment _ messages fun index outer =>
-                    found index (by rw [if_pos isRep]; exact outer)
+                    found index (by rw [ite_eq_left isRep]; exact outer)
                 · rfl
             | [first, second, third], _ =>
                 simp only [substitute, substituteList_eq_map, List.map_cons, List.map_nil, placeOf]
@@ -273,7 +273,7 @@ theorem places_substitute : ∀ (fuel : Nat),
                 simp only [lowerBy] at nothing
                 split_ifs at nothing with above
                 unfold Mettapedia.OSLF.MeTTaIL.ContextSubstitution.lift
-                rw [if_pos (by omega)]
+                rw [ite_eq_left (by omega)]
                 rfl), placed, Option.map_some, Option.bind_some]
               exact lowerBy_substitute_none nothing
         · simp only [Function.comp]
@@ -290,7 +290,7 @@ theorem places_substitute : ∀ (fuel : Nat),
                 split_ifs at out with above
                 cases out
                 unfold Mettapedia.OSLF.MeTTaIL.ContextSubstitution.lift
-                rw [if_neg (by omega), isVariable_lift]
+                rw [ite_eq_right (by omega), isVariable_lift]
                 exact receives _ rfl), placed, Option.map_some, Option.bind_some]
               exact lowerBy_substitute_some out receives
 
@@ -408,7 +408,7 @@ theorem substitute_lift_below {assignment : Assignment} {count index : Nat} (bel
     substitute (lift count assignment) (.bvar index) = .bvar index := by
   show lift count assignment index = _
   unfold Mettapedia.OSLF.MeTTaIL.ContextSubstitution.lift
-  rw [if_pos below]
+  rw [ite_eq_left below]
 
 namespace LocatedAssignment
 
@@ -456,7 +456,7 @@ theorem underBinder (assigned : LocatedAssignment isLoc bound assignment) (sort 
     | zero => rfl
     | succ index =>
         unfold Mettapedia.OSLF.MeTTaIL.ContextSubstitution.lift
-        rw [if_neg (by omega), isVariable_lift, Nat.add_sub_cancel]
+        rw [ite_eq_right (by omega), isVariable_lift, Nat.add_sub_cancel]
         exact assigned.names index (by simpa using found)
   places := by
     intro location under
@@ -481,8 +481,8 @@ theorem insideLoc_lifted {isLoc : Pattern → Prop} (locVariables : LocVariables
   have isVar := locVariables place placeLoc
   cases place with
   | bvar index =>
-      simp only [liftBVars, Nat.zero_le, if_true, insideLoc]
-      rw [if_neg (by omega), Nat.add_sub_cancel]
+      simp only [liftBVars, Nat.zero_le, ite_true, insideLoc]
+      rw [ite_eq_right (by omega), Nat.add_sub_cancel]
       exact placeLoc
   | fvar name => exact placeLoc
   | _ => simp [isVariable] at isVar
@@ -567,7 +567,7 @@ theorem decode_substitute : ∀ (fuel : Nat),
           · rw [same]
             exact insideLoc_lifted locVariables well.placeIsLoc count all
           · show insideLoc isLoc count all (.bvar index)
-            simp only [insideLoc, if_pos below]
+            simp only [insideLoc, ite_eq_left below]
             exact marked
         have keep : ∀ component ∈ components, placedAt (substitute (lift count assignment) place)
             (substitute (lift count assignment) component) = placedAt place component := by
@@ -617,14 +617,14 @@ theorem decode_substitute : ∀ (fuel : Nat),
               · simp [markers] at isMarker
             have nameVar' := name_substitute assignedInside.names nameTyped nameVar
             have marked : insideLoc isLoc count all (.bvar index) := by
-              simp only [insideLoc, if_pos below]
+              simp only [insideLoc, ite_eq_left below]
               exact ⟨_, member, childOf_ofMarker isMarker _ _ _⟩
             have inner := placedBelow locVariables well typed assigned (.bvar index) components marked within
             rw [substitute_lift_below below] at inner
             simp only [substitute, substituteList_eq_map, List.map_cons, List.map_nil]
             rw [show lift count assignment index = .bvar index from substitute_lift_below below]
-            simp only [readComponent, if_pos isMarker]
-            rw [if_pos nameVar', if_pos nameVar, inner, wrapContent_substitute, substitute_body]
+            simp only [readComponent, ite_eq_left isMarker]
+            rw [ite_eq_left nameVar', ite_eq_left nameVar, inner, wrapContent_substitute, substitute_body]
         | @capability label at' name continuation listed =>
             rw [placeAt_capability listed] at placed
             cases placed
@@ -641,8 +641,8 @@ theorem decode_substitute : ∀ (fuel : Nat),
             have inner := formsBelow (insideLoc_locVariables isLoc count all) (well.capability_well member listed)
               (decompose_sound (language := locatedCalc) (block := locatedBlock) continuationTyped).1 assignedInside
             simp only [substitute, substituteList_eq_map, List.map_cons, List.map_nil]
-            simp only [readComponent, if_neg (not_marker_of_capability listed), if_pos listed]
-            rw [if_pos nameVar', if_pos nameVar, decompose_substitute (messages_atomic assignedInside.messages),
+            simp only [readComponent, ite_eq_right (not_marker_of_capability listed), ite_eq_left listed]
+            rw [ite_eq_left nameVar', ite_eq_left nameVar, decompose_substitute (messages_atomic assignedInside.messages),
               inner, toPattern_substituteOuter]
             simp [substitute, substituteList_eq_map]
         | @replication argument =>
@@ -650,7 +650,7 @@ theorem decode_substitute : ∀ (fuel : Nat),
               (decompose_sound (language := locatedCalc) (block := locatedBlock) (rep_inv componentTyped)).1
               assignedInside
             simp only [substitute, substituteList_eq_map, List.map_cons, List.map_nil]
-            simp only [readComponent, if_true]
+            simp only [readComponent, ite_true]
             rw [decompose_substitute (messages_atomic assignedInside.messages), inner, toPattern_substituteOuter]
             simp [substitute, substituteList_eq_map]
         | @cap at' message continuation =>
@@ -671,8 +671,8 @@ theorem decode_substitute : ∀ (fuel : Nat),
                 continuationTyped).1 assignedInside
             simp only [substitute, substituteList_eq_map, List.map_cons, List.map_nil]
             simp only [readComponent, show "LCap" ∉ markers by simp [markers],
-              show "LCap" ∉ capabilities by simp [capabilities], if_false, if_true]
-            rw [if_pos messageIs', if_pos messageIs, decompose_substitute (messages_atomic assignedInside.messages),
+              show "LCap" ∉ capabilities by simp [capabilities], ite_false, ite_true]
+            rw [ite_eq_left messageIs', ite_eq_left messageIs, decompose_substitute (messages_atomic assignedInside.messages),
               inner, toPattern_substituteOuter]
             simp [substitute, substituteList_eq_map]
         | @input label at' binder body listed =>
@@ -714,7 +714,7 @@ theorem decode_substitute : ∀ (fuel : Nat),
             have messageIs' := message_substitute assignedInside.messages assignedInside.names sorted messageTyped
               messageIs
             simp only [substitute, substituteList_eq_map, List.map_cons, List.map_nil]
-            rw [readComponent_output listed, readComponent_output listed, if_pos messageIs', if_pos messageIs]
+            rw [readComponent_output listed, readComponent_output listed, ite_eq_left messageIs', ite_eq_left messageIs]
             simp [substitute, substituteList_eq_map]
 
 /-- **Reading a process back commutes with an assignment its well-located block can receive.** -/

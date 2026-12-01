@@ -64,20 +64,20 @@ theorem pushed_gatedShare (weight : Outcome → R) (price : Outcome → Nat) (bu
     pushed observe (gatedShare observe weight price budget) outcome =
       if price outcome ≤ budget then weight outcome else 0 := by
   by_cases affordable : price outcome ≤ budget
-  · rw [if_pos affordable]
+  · rw [ite_eq_left affordable]
     calc pushed observe (gatedShare observe weight price budget) outcome
         = pushed observe (share observe weight) outcome := by
           unfold pushed
           apply Finset.sum_congr rfl
           intro origin member
           unfold gatedShare
-          rw [(mem_fibre observe origin outcome).mp member, if_pos affordable]
+          rw [(mem_fibre observe origin outcome).mp member, ite_eq_left affordable]
       _ = weight outcome := pushed_share observe weight outcome inhabited
-  · rw [if_neg affordable]
+  · rw [ite_eq_right affordable]
     unfold pushed
     apply Finset.sum_eq_zero
     intro origin member
     unfold gatedShare
-    rw [(mem_fibre observe origin outcome).mp member, if_neg affordable]
+    rw [(mem_fibre observe origin outcome).mp member, ite_eq_right affordable]
 
 end Mettapedia.GSLT.Weighting.OutcomeFibreRates

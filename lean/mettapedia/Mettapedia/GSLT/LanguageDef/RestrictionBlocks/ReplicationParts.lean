@@ -91,7 +91,7 @@ theorem recanon_apply_restrict (arguments : List Pattern) :
   unfold recanon
   obtain ⟨fuel, fuelIs⟩ : ∃ fuel, 3 * size (Pattern.apply block.restrict arguments) + 2 = fuel + 1 := ⟨_, rfl⟩
   rw [fuelIs]
-  simp only [recanonWith, if_true]
+  simp only [recanonWith, ite_true]
 
 theorem recanon_apply_multiset {label : String} {arguments : List Pattern} (notRestrict : label ≠ block.restrict)
     (listed : label ∈ block.multisets) :
@@ -99,7 +99,7 @@ theorem recanon_apply_multiset {label : String} {arguments : List Pattern} (notR
   unfold recanon
   obtain ⟨fuel, fuelIs⟩ : ∃ fuel, 3 * size (Pattern.apply label arguments) + 2 = fuel + 1 := ⟨_, rfl⟩
   rw [fuelIs]
-  simp only [recanonWith, if_neg notRestrict, if_pos listed]
+  simp only [recanonWith, ite_eq_right notRestrict, ite_eq_left listed]
   congr 1
   refine List.map_congr_left fun argument member => recanonMultisetWith_settled ?_
   have := size_lt_of_mem member
@@ -112,7 +112,7 @@ theorem recanon_apply_other {label : String} {arguments : List Pattern} (notRest
   unfold recanon
   obtain ⟨fuel, fuelIs⟩ : ∃ fuel, 3 * size (Pattern.apply label arguments) + 2 = fuel + 1 := ⟨_, rfl⟩
   rw [fuelIs]
-  simp only [recanonWith, if_neg notRestrict, if_neg notListed]
+  simp only [recanonWith, ite_eq_right notRestrict, ite_eq_right notListed]
   congr 1
   refine List.map_congr_left fun argument member => canonArgument_congr fun pattern small =>
     toPattern_normalizeWith_settled ?_

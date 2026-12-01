@@ -77,7 +77,7 @@ theorem compiled_context (pools : Join.Pools) (ordinal : Nat) (clause : Clause) 
   cases safe : clause.checkRangeRestriction with
   | false => simp [Join.compileClause?,safe] at formed
   | true =>
-    simp only [Join.compileClause?,safe,Bool.not_true,Bool.false_eq_true,if_false] at formed
+    simp only [Join.compileClause?,safe,Bool.not_true,Bool.false_eq_true,ite_false] at formed
     change ((Join.atom? pools clause.body.length clause.head).bind fun right =>
       ((Join.orderedBody clause).zipIdx.mapM fun entry => Join.bodyPremise? pools entry.2 entry.1).bind fun premises =>
         some ({

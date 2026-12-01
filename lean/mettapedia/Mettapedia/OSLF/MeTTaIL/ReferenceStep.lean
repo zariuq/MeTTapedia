@@ -169,7 +169,7 @@ theorem ruleReduct?_of_readsByCapture {rule : RewriteRule} (reads : readsByCaptu
     ruleReduct? rule bindings = some (applyBindingsScoped (captureSites rule) bindings 0 rule.right) := by
   unfold ruleReduct?
   split
-  · rw [if_pos reads]
+  · rw [ite_eq_left reads]
   · rfl
 
 /-- **A rule whose declaration does not read by capture has its declared reduct.** -/
@@ -177,7 +177,7 @@ theorem ruleReduct?_of_declared {rule : RewriteRule} {spec : RuleBindingSpec} (d
     (notByCapture : readsByCapture rule = false) (bindings : Bindings) :
     ruleReduct? rule bindings = DeclaredInstantiation.declaredReduct? rule spec (captureSites rule)
       (DeclaredInstantiation.support (captureSites rule) bindings) bindings := by
-  simp only [ruleReduct?, declared, notByCapture, Bool.false_eq_true, if_false]
+  simp only [ruleReduct?, declared, notByCapture, Bool.false_eq_true, ite_false]
 
 /-- Whether a rule reads by capture reads its sides, binding sites and declaration. -/
 theorem readsByCapture_congr {rule other : RewriteRule} (left : rule.left = other.left)
@@ -729,7 +729,7 @@ theorem checkPremise_eq_some_iff : ∀ (witness : Witness) {sites : Pattern} {bi
       | step endpoints stepped matchedMember merged =>
         rw [endpoints]
         simp only
-        rw [if_pos ⟨(checkStep_eq_some_iff step).mpr stepped, matchedMember, merged⟩]
+        rw [ite_eq_left ⟨(checkStep_eq_some_iff step).mpr stepped, matchedMember, merged⟩]
   | .rule _ _ _, sites, bindings, result, premise => by
     cases premise <;> simp only [checkPremise, reduceCtorEq, false_iff] <;> intro valid <;> cases valid
   | .forAll bodies, sites, bindings, result, premise => by

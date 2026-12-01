@@ -97,7 +97,7 @@ theorem orientationSorts_sound {language : LanguageDef} {equation : Equation} {o
     RuleTyping language (orientedRule equation orientation) (orientationScope language equation orientation type)
       type := by
   have checked := (List.mem_filter.mp member).2
-  simp only [orientationTyped, raw, if_true] at checked
+  simp only [orientationTyped, raw, ite_true] at checked
   exact ruleTyping_of_check checked
 
 /-- **A computed sort of a declared orientation is a typing against its declaration.** -/
@@ -108,7 +108,7 @@ theorem orientationSorts_declared_sound {language : LanguageDef} {equation : Equ
       DeclaredTyping language (orientedRule equation orientation) spec
         (orientationScope language equation orientation type) type := by
   have checked := (List.mem_filter.mp member).2
-  simp only [orientationTyped, notRaw, Bool.false_eq_true, if_false] at checked
+  simp only [orientationTyped, notRaw, Bool.false_eq_true, ite_false] at checked
   cases declared : (orientedRule equation orientation).bindings with
   | none => simp [declared] at checked
   | some spec =>
@@ -267,7 +267,7 @@ theorem orientationSorts_complete {language : LanguageDef} (valid : language.val
     unfold ruleUseContext scopedUse
     rw [agree name (.inr member)]
   refine List.mem_filter.mpr ⟨candidate, ?_⟩
-  simp only [orientationTyped, raw, if_true, checkRuleTyping, Bool.and_eq_true]
+  simp only [orientationTyped, raw, ite_true, checkRuleTyping, Bool.and_eq_true]
   exact ⟨⟨checkScopedHasType_complete (scopedHasType_congr typed.left leftAgree) matchedPlain,
     checkScopedHasType_complete (scopedHasType_congr typed.right rightAgree) producedPlain⟩, typed.canonical⟩
 
@@ -338,7 +338,7 @@ theorem orientationSorts_declared_complete {language : LanguageDef} (valid : lan
     intro name member binders
     simp only [captureContext, agree name member]
   refine List.mem_filter.mpr ⟨candidate, ?_⟩
-  simp only [orientationTyped, notRaw, Bool.false_eq_true, if_false, declared, checkDeclaredTyping,
+  simp only [orientationTyped, notRaw, Bool.false_eq_true, ite_false, declared, checkDeclaredTyping,
     Bool.and_eq_true, List.all_eq_true]
   refine ⟨⟨⟨⟨checkScopedHasType_complete (scopedHasType_congr typed.left leftAgree) matchedPlain,
     checkDeclaredHasType_complete typed.right⟩, typed.canonical⟩, fun entry member => ?_⟩, fun name member => ?_⟩

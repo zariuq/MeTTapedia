@@ -836,7 +836,7 @@ theorem validate?_success
       admitted = source.toAdmitted := by
   unfold validate? at success
   by_cases physical : program.encodable? = true
-  · rw [if_pos physical] at success
+  · rw [ite_eq_left physical] at success
     cases admission : admit? program with
     | none =>
         rw [admission] at success
@@ -847,15 +847,15 @@ theorem validate?_success
           (if reconstructed = source.toAdmitted then some reconstructed
             else none) = some admitted at success
         by_cases exactMeaning : reconstructed = source.toAdmitted
-        · rw [if_pos exactMeaning] at success
+        · rw [ite_eq_left exactMeaning] at success
           have same : reconstructed = admitted := Option.some.inj success
           subst admitted
           exact
             ⟨(Program.encodable?_eq_true_iff program).mp physical,
               rfl, exactMeaning⟩
-        · rw [if_neg exactMeaning] at success
+        · rw [ite_eq_right exactMeaning] at success
           contradiction
-  · rw [if_neg physical] at success
+  · rw [ite_eq_right physical] at success
     contradiction
 
 /-- Successful typed lowering has exactly the source program's meaning. -/

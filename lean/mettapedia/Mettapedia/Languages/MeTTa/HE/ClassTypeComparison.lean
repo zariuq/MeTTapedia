@@ -78,7 +78,7 @@ private theorem add_exact (before : Bindings) (name : String) (actual : Atom)
       exact member.elim id (agree value)
     simp only [compare, values]
     by_cases same : prior = actual
-    · rw [if_pos same, List.mem_singleton]
+    · rw [ite_eq_left same, List.mem_singleton]
       constructor
       · intro step
         cases step with
@@ -89,7 +89,7 @@ private theorem add_exact (before : Bindings) (name : String) (actual : Atom)
         | reconcile order inconsistent _ _ => exact (inconsistent (uniform before name prior all order).2).elim
       · rintro rfl
         exact .same (by rw [values]) agree same.symm
-    · simp only [if_neg same, List.not_mem_nil, iff_false]
+    · simp only [ite_eq_right same, List.not_mem_nil, iff_false]
       intro step
       cases step with
       | fresh absent => rw [values] at absent; cases absent
@@ -232,12 +232,12 @@ theorem ordered_family (before : Bindings) (name : String) (actual : Atom) (dept
       · subst actual
         simp [addVarBinding, compare, values, consistent]
       · have failed : matchAtoms prior actual depth = [] := by
-          rw [(closed_match_exact depth).1 prior actual priorClosed closed (enough prior rest values), if_neg same]
+          rw [(closed_match_exact depth).1 prior actual priorClosed closed (enough prior rest values), ite_eq_right same]
         simp [addVarBinding, compare, values, consistent, same, failed]
   constructor
-  · simp only [matchTypes, forwardNotWildcard, Bool.false_eq_true, if_false, forward,
+  · simp only [matchTypes, forwardNotWildcard, Bool.false_eq_true, ite_false, forward,
       List.flatMap_cons, List.flatMap_nil, List.append_nil, mergeBindings_single_assign, equations]
-  · simp only [matchTypes, reverseNotWildcard, Bool.false_eq_true, if_false, reverse,
+  · simp only [matchTypes, reverseNotWildcard, Bool.false_eq_true, ite_false, reverse,
       List.flatMap_cons, List.flatMap_nil, List.append_nil, mergeBindings_single_assign, equations]
 
 #print axioms coherent_of_model

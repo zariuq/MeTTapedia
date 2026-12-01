@@ -433,11 +433,11 @@ theorem Store.referencesClosed_setMemo {store : Store} (closed : store.reference
     cases old : store.cells[index]? with
     | none => simp [old] at lookup
     | some original =>
-        simp only [old, if_true, Option.map_eq_map, Option.map_some,
+        simp only [old, ite_true, Option.map_eq_map, Option.map_some,
           Option.some.injEq] at lookup
         rw [← lookup]
         exact ⟨(closed original (List.mem_of_getElem? old)).1, cached⟩
-  · simp only [selected, if_false, Option.map_eq_map, Option.map_id'] at lookup
+  · simp only [selected, ite_false, Option.map_eq_map, Option.map_id'] at lookup
     exact closed cell (List.mem_of_getElem? lookup)
 
 theorem Store.referencesClosed_emit {store : Store} (closed : store.referencesClosed)
@@ -1050,9 +1050,9 @@ theorem run_sound (P : Program) :
               rw [hr] at h
               simp only at h
               by_cases ha : r.arity = args.length
-              · rw [if_pos ha] at h
+              · rw [ite_eq_left ha] at h
                 exact .callRule hr ha (ih _ _ h)
-              · rw [if_neg ha] at h
+              · rw [ite_eq_right ha] at h
                 simp only [Option.some.injEq] at h
                 subst h
                 refine .callRuleNone ?_

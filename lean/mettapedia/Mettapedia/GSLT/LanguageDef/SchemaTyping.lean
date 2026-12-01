@@ -40,7 +40,7 @@ theorem ofList_mapTypeContext (symbols : LanguageDefSymbolMap)
       by_cases equality : name = sought
       · subst sought
         simp [ofList, mapTypeContext, FreeTypeContext.map]
-      · simp only [mapTypeContext, List.map_cons, ofList, equality, if_false,
+      · simp only [mapTypeContext, List.map_cons, ofList, equality, ite_false,
           FreeTypeContext.map]
         exact inductionHypothesis
 
@@ -73,7 +73,7 @@ theorem ofList_entriesOn (context : FreeTypeContext) (names : List String) (name
           by_cases equal : first = name
           · subst first
             simp [ofList, value]
-          · simp only [ofList, equal, if_false, ih, List.mem_cons,
+          · simp only [ofList, equal, ite_false, ih, List.mem_cons,
               Ne.symm equal, false_or]
 
 /-- A finite view reads an existing context; it assigns no new types. -/
@@ -109,10 +109,10 @@ theorem HasType.finiteFree_iff (language : LanguageDef)
   constructor
   · intro typed
     exact typed.recontextualizeFree fun member lookup => by
-      simpa only [FreeTypeContext.ofList_entriesOn, if_pos member] using lookup
+      simpa only [FreeTypeContext.ofList_entriesOn, ite_eq_left member] using lookup
   · intro typed
     exact typed.recontextualizeFree fun member lookup => by
-      simpa only [FreeTypeContext.ofList_entriesOn, if_pos member] using lookup
+      simpa only [FreeTypeContext.ofList_entriesOn, ite_eq_left member] using lookup
 
 #print axioms HasType.finiteFree_iff
 

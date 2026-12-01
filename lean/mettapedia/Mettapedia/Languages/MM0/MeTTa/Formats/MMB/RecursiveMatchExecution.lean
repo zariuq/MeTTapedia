@@ -1174,7 +1174,7 @@ private theorem match_returns (state : State) (images context resolver : Atom) (
                 (listValue (MMBExecution.commandValue 50 index start after :: rest)) (expressionValue pointer expression node))
               state fuel pointer index start after stored slots rest
               images context resolver expression node value shape "fuel" "matching" "codes" "target" rfl rfl rfl rfl found
-            by_cases same : stored = pointer <;> simpa only [same, if_true, if_false, resultValue, callExpression] using returned
+            by_cases same : stored = pointer <;> simpa only [same, ite_true, ite_false, resultValue, callExpression] using returned
         | unavailable _ pointer index start after _ rest expression node found =>
             exact MMBAssertionMatchExecution.match_reference_unavailable_returns _ state fuel pointer index start after slots rest
               images context resolver expression node "fuel" "matching" "codes" "target" rfl rfl rfl rfl found
@@ -1397,7 +1397,7 @@ private theorem slots_prefix (images context resolver : Atom) (fuel : Nat) :
         | dummyApplication => simp at accepted
         | reference _ pointer index start next stored _ unread expression node value shape found =>
             by_cases same : stored = pointer
-            · simp only [same, if_true, Option.some.injEq, Prod.mk.injEq] at accepted
+            · simp only [same, ite_true, Option.some.injEq, Prod.mk.injEq] at accepted
               obtain ⟨rfl, rfl⟩ := accepted
               exact ⟨[], by simp⟩
             · simp [same] at accepted
@@ -1524,7 +1524,7 @@ private theorem SlotsWellFormed.reserve (save : Bool) (slots : List Atom) (shape
   intro slot member
   cases save
   · exact shaped slot member
-  · simp only [reservedSlots, if_true, List.mem_append, List.mem_singleton] at member
+  · simp only [reservedSlots, ite_true, List.mem_append, List.mem_singleton] at member
     rcases member with old | rfl
     · exact shaped slot old
     · exact .inl rfl
@@ -1615,11 +1615,11 @@ private theorem match_total (images : List Atom) (context resolver : Atom) (fuel
                     exact ⟨none, .unavailable fuel pointer data start after slots rest value node (.inr lookup), resultWellFormed_none⟩
                   · refine ⟨_, .reference fuel pointer data start after stored slots rest value node expression shape lookup, ?_⟩
                     by_cases same : stored = pointer
-                    · simp only [same, if_true]
+                    · simp only [same, ite_true]
                       intro middle unread accepted
                       cases accepted
                       exact ⟨slotsShape, restShape⟩
-                    · simpa only [same, if_false] using resultWellFormed_none
+                    · simpa only [same, ite_false] using resultWellFormed_none
             by_cases is51 : opcode = 51
             · subst opcode
               cases nodeShape with

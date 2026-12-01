@@ -543,7 +543,7 @@ theorem retirements_safe (s : State ArenaId Resource) (sources : Finset ArenaId)
       ∀ r ∈ nodes.flatten, Held result r ∧ r ∉ result.released := by
   have absent : receiver ∉ retired := fun member => separate receiver member rfl
   have log := resets_arenas (capture s sources receiver shareable nodes).2 retired candidates receiver
-  rw [if_neg absent, admitted_log s sources receiver shareable nodes admitted] at log
+  rw [ite_eq_right absent, admitted_log s sources receiver shareable nodes admitted] at log
   have safe := resets_inv (capture s sources receiver shareable nodes).2 retired candidates
     (inv_capture s sources receiver shareable nodes inv)
   refine ⟨log, safe, ?_⟩
@@ -585,7 +585,7 @@ theorem final_release (s : State ArenaId Resource) (sources : Finset ArenaId)
     rw [reset_frame before receiver owner 0 nodes.flatten.toFinset different]
     change (retired.foldl (fun current owner => reset current owner 0 candidates)
       (capture s sources receiver shareable nodes).2).arenas owner = s.arenas owner
-    rw [resets_arenas, if_neg retained, frame s sources receiver shareable nodes owner different]
+    rw [resets_arenas, ite_eq_right retained, frame s sources receiver shareable nodes owner different]
   have unheld (r : Resource) (required : r ∈ nodes.flatten) : ¬ Held after r := by
     rintro ⟨owner, node, member, refers⟩
     by_cases same : owner = receiver
@@ -599,7 +599,7 @@ theorem final_release (s : State ArenaId Resource) (sources : Finset ArenaId)
           rw [reset_frame before receiver owner 0 nodes.flatten.toFinset same]
           change (retired.foldl (fun current owner => reset current owner 0 candidates)
             (capture s sources receiver shareable nodes).2).arenas owner = []
-          rw [resets_arenas, if_pos gone]
+          rw [resets_arenas, ite_eq_left gone]
         rw [empty] at member
         cases member
       · have positive : 0 < logHolds (s.arenas owner) r := by
@@ -734,7 +734,7 @@ theorem two_receivers_survive_family_retirement_and_cancel_independently :
   have emptied (owner : Nat) (listed : owner ∈ ([0, 3, 1] : List Nat)) :
       beforeFinal.arenas owner = [] := by
     have raw := resets_arenas secondImage [0, 3, 1] nodes.flatten.toFinset owner
-    rw [if_pos listed] at raw
+    rw [ite_eq_left listed] at raw
     exact raw
   refine ⟨second_admitted, ?_, emptied 0 (by decide), emptied 3 (by decide),
     emptied 1 (by decide), kept, unrelatedLog,

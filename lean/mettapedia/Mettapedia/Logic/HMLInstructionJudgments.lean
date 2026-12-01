@@ -97,24 +97,24 @@ def reconstruct (environment : BooleanEnv State n) (instruction : Instruction St
   | gatherAny count =>
       by_cases enough : count ≤ stack.length
       · have readout : some ((stack.take count).any id :: stack.drop count) = some output := by
-          simpa only [Instruction.execute, if_pos enough] using checked
+          simpa only [Instruction.execute, ite_eq_left enough] using checked
         have same := Option.some.inj readout
         cases same
         have judgment := InstructionJudgment.gatherAny (environment := environment)
           (stack.take count) (stack.drop count)
         simpa only [List.length_take_of_le enough, List.take_append_drop] using judgment
-      · simp only [Instruction.execute, if_neg enough] at checked
+      · simp only [Instruction.execute, ite_eq_right enough] at checked
         cases checked
   | gatherAll count =>
       by_cases enough : count ≤ stack.length
       · have readout : some ((stack.take count).all id :: stack.drop count) = some output := by
-          simpa only [Instruction.execute, if_pos enough] using checked
+          simpa only [Instruction.execute, ite_eq_left enough] using checked
         have same := Option.some.inj readout
         cases same
         have judgment := InstructionJudgment.gatherAll (environment := environment)
           (stack.take count) (stack.drop count)
         simpa only [List.length_take_of_le enough, List.take_append_drop] using judgment
-      · simp only [Instruction.execute, if_neg enough] at checked
+      · simp only [Instruction.execute, ite_eq_right enough] at checked
         cases checked
 
 theorem exists_iff (environment : BooleanEnv State n) (instruction : Instruction State n)

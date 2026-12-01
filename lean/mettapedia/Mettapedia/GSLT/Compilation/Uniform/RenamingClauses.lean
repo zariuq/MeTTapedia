@@ -91,12 +91,12 @@ theorem Renaming.apply_nil_succ (base index : ℕ) :
 /-- At cutoff zero, an index is renamed. -/
 theorem rename_bvar_zero (rename : ℕ → ℕ) (index : ℕ) :
     renameAmbientBVarsAt rename 0 (.bvar index) = .bvar (rename index) := by
-  rw [renameAmbientBVarsAt, if_neg (by omega), Nat.zero_add, Nat.sub_zero]
+  rw [renameAmbientBVarsAt, ite_eq_right (by omega), Nat.zero_add, Nat.sub_zero]
 
 /-- Index zero is below a positive cutoff, and stays. -/
 theorem rename_succ_bvar_zero (rename : ℕ → ℕ) (cutoff : ℕ) :
     renameAmbientBVarsAt rename (cutoff + 1) (.bvar 0) = .bvar 0 := by
-  rw [renameAmbientBVarsAt, if_pos (by omega)]
+  rw [renameAmbientBVarsAt, ite_eq_left (by omega)]
 
 /-- **Under one more binder, a successor index goes as its predecessor goes, one binder out.** -/
 theorem rename_succ_bvar_succ (rename : ℕ → ℕ) (cutoff index renamed : ℕ)
@@ -104,17 +104,17 @@ theorem rename_succ_bvar_succ (rename : ℕ → ℕ) (cutoff index renamed : ℕ
     renameAmbientBVarsAt rename (cutoff + 1) (.bvar (index + 1)) = .bvar (renamed + 1) := by
   rw [renameAmbientBVarsAt] at out ⊢
   by_cases below : index < cutoff
-  · rw [if_pos below, Pattern.bvar.injEq] at out
-    rw [if_pos (by omega), out]
-  · rw [if_neg below, Pattern.bvar.injEq] at out
-    rw [if_neg (by omega), Nat.add_sub_add_right, ← out, Nat.add_right_comm]
+  · rw [ite_eq_left below, Pattern.bvar.injEq] at out
+    rw [ite_eq_left (by omega), out]
+  · rw [ite_eq_right below, Pattern.bvar.injEq] at out
+    rw [ite_eq_right (by omega), Nat.add_sub_add_right, ← out, Nat.add_right_comm]
 
 /-- A bound occurrence renames to a bound occurrence. -/
 theorem rename_bvar_exists (rename : ℕ → ℕ) (cutoff index : ℕ) :
     ∃ renamed, renameAmbientBVarsAt rename cutoff (.bvar index) = .bvar renamed := by
   by_cases below : index < cutoff
-  · exact ⟨index, by rw [renameAmbientBVarsAt, if_pos below]⟩
-  · exact ⟨cutoff + rename (index - cutoff), by rw [renameAmbientBVarsAt, if_neg below]⟩
+  · exact ⟨index, by rw [renameAmbientBVarsAt, ite_eq_left below]⟩
+  · exact ⟨cutoff + rename (index - cutoff), by rw [renameAmbientBVarsAt, ite_eq_right below]⟩
 
 /-- **Weakening is the renaming by a shift.** -/
 theorem rename_shift (cutoff shift : ℕ) (pattern : Pattern) :

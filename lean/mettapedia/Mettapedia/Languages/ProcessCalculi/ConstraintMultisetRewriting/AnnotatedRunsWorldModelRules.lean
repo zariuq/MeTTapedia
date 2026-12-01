@@ -237,9 +237,9 @@ theorem GuardBits.holds_iff {A : SubstitutionAction T S} (bits : GuardBits A) (�
     (bits.check verdict).Holds A σ label store ↔ verdict = true := by
   cases verdict
   · simp only [GuardBits.check, Check.Holds, SubstitutionAction.Solves, Bool.false_eq_true,
-      if_false, iff_false]
+      ite_false, iff_false]
     exact bits.apart σ
-  · simp only [GuardBits.check, Check.Holds, SubstitutionAction.Solves, if_true, iff_true]
+  · simp only [GuardBits.check, Check.Holds, SubstitutionAction.Solves, ite_true, iff_true]
     exact A.equivalence.refl _
 
 variable (a b c : W → Bool)

@@ -96,7 +96,7 @@ def decisions : ModalInstanceDecisions codes where
 
 theorem selected_former_is_actual : (generated.modalFormer? schema codes.actualInputs).isSome = true := by
   unfold Generated.modalFormer?
-  rw [if_pos ⟨actual_equation_admission, rfl,
+  rw [ite_eq_left ⟨actual_equation_admission, rfl,
     generated_schema_admitted (List.getElem_mem catalogue_nonempty)⟩]
   split
   · rename_i absent
@@ -162,8 +162,8 @@ theorem request_admitted : admitModalInstance? codes decisions supplied source =
       subst actual
       have sourceCanonical : source.hasCanonicalBinderMetadata = true := instanceRequest.sourceCanonical
       have targetCanonical : target.hasCanonicalBinderMetadata = true := instanceRequest.targetCanonical
-      rw [dif_pos sourceCanonical, dif_pos targetCanonical,
-        dif_pos checked_focus, dif_pos checked_assignment]
+      rw [dite_eq_left sourceCanonical, dite_eq_left targetCanonical,
+        dite_eq_left checked_focus, dite_eq_left checked_assignment]
       rfl
 
 open GeneralOccurrenceFrontier
@@ -215,7 +215,7 @@ theorem actual_response_found : (checkModalResponse? decisions instanceRequest (
   apply modal_response_exists instanceRequest decisions (targetState 0) actualAnswer
   · apply Option.isSome_iff_exists.mp
     have same : instanceRequest.target = actualAnswer.val.target := actual_answer_target.symm
-    simp only [contractumPath?, dif_pos same, Option.isSome_some]
+    simp only [contractumPath?, dite_eq_left same, Option.isSome_some]
   · exact accepts_continuation
 
 def response : CheckedModalInstance instanceRequest :=

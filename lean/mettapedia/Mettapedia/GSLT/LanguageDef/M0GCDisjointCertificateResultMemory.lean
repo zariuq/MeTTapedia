@@ -454,7 +454,7 @@ theorem readResult?_writeResultNext_at {memory next : CheckerMemory}
             simp [writeResultNext?, room, addressResult, cellsResult] at accepted
             subst next
             simp only [readResult?]
-            rw [dif_pos (by omega)]
+            rw [dite_eq_left (by omega)]
             have sameAddress :
                 ({ memory with
                     cells := cells
@@ -493,7 +493,7 @@ theorem readResult?_writeResultNext_before
               omega
             have nextBefore : index < memory.resultUsed + 1 := by omega
             simp only [readResult?]
-            rw [dif_pos nextBefore, dif_pos before]
+            rw [dite_eq_left nextBefore, dite_eq_left before]
             have sameAddress :
                 ({ memory with
                     cells := cells

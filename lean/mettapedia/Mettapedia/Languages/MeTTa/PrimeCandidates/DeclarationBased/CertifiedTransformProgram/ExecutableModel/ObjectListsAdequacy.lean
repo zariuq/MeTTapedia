@@ -105,7 +105,7 @@ theorem multiplicity_metaVars {N : Nat} (v : Fin N) :
         rw [List.map_cons, List.map_cons, List.sum_cons,
           ih fun m => hv (List.mem_cons_of_mem _ m)]
         show (if i = v then 1 else 0) + 0 = 0
-        rw [if_neg fun e => hv (by rw [← e]; exact List.mem_cons_self)]
+        rw [ite_eq_right fun e => hv (by rw [← e]; exact List.mem_cons_self)]
   have one : ∀ l : List (Fin N), l.Nodup → v ∈ l →
       ((l.map Tm.var).map (AlgebraicSchema.variableMultiplicity (Head := Head) v)).sum = 1 := by
     intro l
@@ -118,8 +118,8 @@ theorem multiplicity_metaVars {N : Nat} (v : Fin N) :
         show (if i = v then 1 else 0) + _ = 1
         by_cases hi : i = v
         · subst hi
-          rw [if_pos rfl, zero l nodup.1]
-        · rw [if_neg hi, ih nodup.2 ((List.mem_cons.1 m).resolve_left (Ne.symm hi)), Nat.zero_add]
+          rw [ite_eq_left rfl, zero l nodup.1]
+        · rw [ite_eq_right hi, ih nodup.2 ((List.mem_cons.1 m).resolve_left (Ne.symm hi)), Nat.zero_add]
   rw [metaVars]
   exact one _ (List.nodup_reverse.2 (List.nodup_finRange N))
     (List.mem_reverse.2 (List.mem_finRange v))
@@ -215,14 +215,14 @@ theorem ctorArity?_getElem? : ∀ {cs : List (DeclName × List CtorField)} {i : 
       have h' : cs[i]? = some (k, fs) := by simpa using h
       have hk : k ≠ c.1 := fun e =>
         nodup.1 (e ▸ List.mem_map.2 ⟨(k, fs), List.mem_of_getElem? h', rfl⟩)
-      rw [ctorArity?, if_neg hk, ctorArity?_getElem? nodup.2 h']
+      rw [ctorArity?, ite_eq_right hk, ctorArity?_getElem? nodup.2 h']
 
 theorem ctorArity?_none : ∀ {cs : List (DeclName × List CtorField)} {k : DeclName},
     k ∉ cs.map Prod.fst → ctorArity? cs k = none
   | [], _, _ => rfl
   | c :: cs, k, h => by
       rw [List.map_cons, List.mem_cons, not_or] at h
-      rw [ctorArity?, if_neg h.1, ctorArity?_none h.2]
+      rw [ctorArity?, ite_eq_right h.1, ctorArity?_none h.2]
 
 theorem ctorArity?_some : ∀ {cs : List (DeclName × List CtorField)} {k : DeclName} {a : Nat},
     ctorArity? cs k = some a → ∃ fs, (k, fs) ∈ cs ∧ a = fs.length
@@ -270,25 +270,25 @@ variable {d} {base : Roles Tower.Head} (distinct : DistinctNames d.type d.ctors 
 include distinct
 
 omit distinct in
-theorem dataRoles_type : dataRolesOver d base d.type = .inductive d.ctors := if_pos rfl
+theorem dataRoles_type : dataRolesOver d base d.type = .inductive d.ctors := ite_eq_left rfl
 
 theorem dataRoles_ctor {i : Nat} {k : DeclName} {fs : List CtorField}
     (h : d.ctors[i]? = some (k, fs)) : dataRolesOver d base k = .constructor fs.length := by
   have hk : k ≠ d.type := fun e => distinct.typeNotCtor
     (e ▸ List.mem_map.2 ⟨(k, fs), List.mem_of_getElem? h, rfl⟩)
-  simp only [dataRolesOver, if_neg hk, ctorArity?_getElem? distinct.ctorsNodup h]
+  simp only [dataRolesOver, ite_eq_right hk, ctorArity?_getElem? distinct.ctorsNodup h]
 
 theorem dataRoles_rec :
     dataRolesOver d base d.recursor = .computes (d.ctors.length + 2)
       (.split (d.ctors.length + 1) .constructor fun _ => .leaf) := by
-  simp only [dataRolesOver, if_neg distinct.recNotType, ctorArity?_none distinct.recNotCtor,
-    if_true]
+  simp only [dataRolesOver, ite_eq_right distinct.recNotType, ctorArity?_none distinct.recNotCtor,
+    ite_true]
 
 omit distinct in
 theorem dataRoles_outside {c : DeclName} (h : c ∉ dataNames d) :
     dataRolesOver d base c = base c := by
   simp only [dataNames, List.mem_cons, not_or] at h
-  simp only [dataRolesOver, if_neg h.1, ctorArity?_none h.2.2, if_neg h.2.1]
+  simp only [dataRolesOver, ite_eq_right h.1, ctorArity?_none h.2.2, ite_eq_right h.2.1]
 
 omit distinct in
 /-- A name that is rigid in `base` whenever it is a name of the datatype keeps its role when it
@@ -310,9 +310,9 @@ theorem dataRoles_constructor {c : DeclName} {arity : Nat}
       (c ∉ dataNames d ∧ base c = .constructor arity) := by
   unfold dataRolesOver at role
   by_cases h₁ : c = d.type
-  · rw [if_pos h₁] at role
+  · rw [ite_eq_left h₁] at role
     cases role
-  rw [if_neg h₁] at role
+  rw [ite_eq_right h₁] at role
   cases found : ctorArity? d.ctors c with
   | some a =>
       simp only [found] at role
@@ -321,9 +321,9 @@ theorem dataRoles_constructor {c : DeclName} {arity : Nat}
   | none =>
       simp only [found] at role
       by_cases h₂ : c = d.recursor
-      · rw [if_pos h₂] at role
+      · rw [ite_eq_left h₂] at role
         cases role
-      rw [if_neg h₂] at role
+      rw [ite_eq_right h₂] at role
       refine .inr ⟨fun mem => ?_, role⟩
       simp only [dataNames, List.mem_cons] at mem
       rcases mem with rfl | rfl | mem
@@ -345,10 +345,10 @@ theorem dataRoles_inductive
     (T = numN ∧ cs = ctors) ∨ (T = d.type ∧ cs = d.ctors) := by
   unfold dataRolesOver at role
   by_cases h₁ : T = d.type
-  · rw [if_pos h₁] at role
+  · rw [ite_eq_left h₁] at role
     cases role
     exact .inr ⟨h₁, rfl⟩
-  rw [if_neg h₁] at role
+  rw [ite_eq_right h₁] at role
   cases found : ctorArity? d.ctors T with
   | some a =>
       simp only [found] at role
@@ -356,9 +356,9 @@ theorem dataRoles_inductive
   | none =>
       simp only [found] at role
       by_cases h₂ : T = d.recursor
-      · rw [if_pos h₂] at role
+      · rw [ite_eq_left h₂] at role
         cases role
-      rw [if_neg h₂] at role
+      rw [ite_eq_right h₂] at role
       exact .inl (baseInd role)
 
 /-- **The constructors of the numbers and of the datatype are declared**, when those of `base`
@@ -787,7 +787,7 @@ theorem dataExtension_param {j : Nat} {n : Nat} {B : CTm Tower.Head n}
     ∃ F, (paramTypes d.ctors)[j]? = some F ∧ B = (liftTm F).liftClosed := by
   change (((if d.type = d.type then (paramTypes d.ctors).map liftTm else [])[j]?).map
     CTm.liftClosed) = some B at h
-  rw [if_pos rfl, List.getElem?_map] at h
+  rw [ite_eq_left rfl, List.getElem?_map] at h
   cases e : (paramTypes d.ctors)[j]? with
   | none => rw [e] at h; cases h
   | some F =>
@@ -876,7 +876,7 @@ theorem dataFieldType {i : Nat} {k : DeclName} {fs : List CtorField}
   · rfl
   · change (((if d.type = d.type then (paramTypes d.ctors).map liftTm else [])[r]?).map
       CTm.liftClosed) = _
-    rw [if_pos rfl, List.getElem?_map, hF]
+    rw [ite_eq_left rfl, List.getElem?_map, hF]
     rfl
 
 omit hd in
@@ -1707,12 +1707,12 @@ abbrev caseCtx : CCtx Tower.Head (caseArity d fs) :=
 
 theorem caseEntry_method {j : Nat} (hj : j ≤ d.ctors.length) :
     caseEntry d fs j = recEntry d.type d.motiveUniverse d.ctors j := by
-  rw [caseEntry, dif_pos (by omega), iotaEntry_of_le hj]
+  rw [caseEntry, dite_eq_left (by omega), iotaEntry_of_le hj]
 
 theorem caseEntry_field {p : Nat} (hp : p < fs.length) :
     caseEntry d fs (1 + d.ctors.length + p) =
       Presentation.liftClosed ((fs.getD p .recursive).type d.type) := by
-  rw [caseEntry, dif_pos (by omega), Nat.add_comm 1 d.ctors.length, iotaEntry_field hp]
+  rw [caseEntry, dite_eq_left (by omega), Nat.add_comm 1 d.ctors.length, iotaEntry_field hp]
 
 theorem caseEntry_prefix {q : Nat} (hq : q ≤ d.ctors.length + 1) :
     ofEntries (caseEntry d fs) q = ofEntries (recEntry d.type d.motiveUniverse d.ctors) q :=
@@ -1730,7 +1730,7 @@ theorem caseEntry_hyp_subst {q m : Nat} (h₁ : 1 + d.ctors.length + fs.length �
   have e₂ : q - 1 - (q - 1 - (1 + d.ctors.length +
       hypField fs (q - (1 + d.ctors.length + fs.length)))) =
       1 + d.ctors.length + hypField fs (q - (1 + d.ctors.length + fs.length)) := by omega
-  rw [caseEntry, dif_neg (by omega)]
+  rw [caseEntry, dite_eq_right (by omega)]
   exact congrArg₂ CTm.app (congrArg (fun j => ts.getD j _) e₁)
     (congrArg (fun j => ts.getD j _) e₂)
 
@@ -1746,7 +1746,7 @@ theorem caseEntry_hyp_cinterp (Rd : Reading Tower.Head) {q : Nat}
   have e₂ : q - 1 - (q - 1 - (1 + d.ctors.length +
       hypField fs (q - (1 + d.ctors.length + fs.length)))) =
       1 + d.ctors.length + hypField fs (q - (1 + d.ctors.length + fs.length)) := by omega
-  rw [caseEntry, dif_neg (by omega)]
+  rw [caseEntry, dite_eq_right (by omega)]
   exact congrArg₂ Ideal.app (congrArg (fun j => vs.getD j _) e₁)
     (congrArg (fun j => vs.getD j _) e₂)
 

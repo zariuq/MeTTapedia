@@ -98,7 +98,7 @@ theorem step_keeps {User : Type} {saved : CallFrame} {argument : Atom}
                       by_cases level : frame.scopeDepth = parents.length + 1
                       · have depth : frame.scopeDepth = source.2.scopes.length := by
                           simpa only [scopes, List.length_cons] using level
-                        simp only [PettaOccurrenceOverlay.step, scopes, front, calls, List.length_cons, if_pos level]
+                        simp only [PettaOccurrenceOverlay.step, scopes, front, calls, List.length_cons, ite_eq_left level]
                         cases phase : frame.phase with
                         | nextArgument =>
                             exact next_argument_keeps operations source current parents control context origins pending mark pendingMarks
@@ -106,7 +106,7 @@ theorem step_keeps {User : Type} {saved : CallFrame} {argument : Atom}
                               (not_selected_argument control context origins mark frame outside active calls body (by simp [phase]))
                         | argument formal slot =>
                             by_cases terminal : control.goals.isEmpty = true
-                            · simp only [terminal, if_true]
+                            · simp only [terminal, ite_true]
                               cases resolved : resolve control.bindings with
                               | none => exact call_keeps _ source _ held
                               | some environment =>
@@ -121,7 +121,7 @@ theorem step_keeps {User : Type} {saved : CallFrame} {argument : Atom}
                                 pendingMarks callerMark parentMarks held depths good inactive scopes front
                         | body =>
                             by_cases terminal : control.goals.isEmpty = true
-                            · simp only [terminal, if_true]
+                            · simp only [terminal, ite_true]
                               cases resolved : resolve control.bindings with
                               | none => exact call_keeps _ source _ held
                               | some environment =>
@@ -137,7 +137,7 @@ theorem step_keeps {User : Type} {saved : CallFrame} {argument : Atom}
                           simpa only [scopes, List.length_cons] using level
                         have inactive : frameActive source = false := by
                           simpa only [calls, decide_false, notDepth, Bool.false_and] using view
-                        simp only [PettaOccurrenceOverlay.step, scopes, front, calls, List.length_cons, if_neg level]
+                        simp only [PettaOccurrenceOverlay.step, scopes, front, calls, List.length_cons, ite_eq_right level]
                         exact delegate_keeps operations program source current parents control context origins pending mark pendingMarks
                           callerMark parentMarks held depths good inactive scopes front
 

@@ -257,7 +257,7 @@ def base (elimination : Elimination formation) (boundary : Boundary reflexivity 
   have endpoint := congrArg (fun pair => pair.2) (congrFun (boundary.1 left) point)
   change (if (show Bool from (elimination.reflSection left point).1.2) = false
     then PUnit else Empty)
-  exact if_pos endpoint ▸ PUnit.unit
+  exact ite_eq_left endpoint ▸ PUnit.unit
 
 /-- Formation and reflexivity on the same full CwF cannot supply based J
 for the indiscrete identity. Even its beta equation is unnecessary here. -/

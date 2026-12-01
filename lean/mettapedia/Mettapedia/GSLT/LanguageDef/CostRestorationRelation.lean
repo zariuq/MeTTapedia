@@ -1481,7 +1481,7 @@ theorem parallel_at_keyDepth_of_key_perm_of_cross_ties
   apply CommonRestorationApex.leafAligned
   apply PatternLeafAligned.leaf
   intro depth
-  simp only [canonicalizeByAt, beq_self_eq_true, if_true]
+  simp only [canonicalizeByAt, beq_self_eq_true, ite_true]
   exact substituteAt_collapseParallel_sortPatternsBy_eq_of_key_perm_of_cross_ties
     cospan declaration keyDepth depth keyPermutation ties
 

@@ -127,7 +127,7 @@ theorem wm_queryStrength_ideal_eq_two_thirds :
     rw [demo_restrictedTotalMass_eq_three]
     norm_num
   unfold restrictedMassSemantics Mettapedia.ProbabilityTheory.MassSemantics.queryProb
-  rw [if_neg htotal_ne_zero]
+  rw [ite_eq_right htotal_ne_zero]
   change
     restrictedQueryMass demoMLN (Finset.univ : Finset DemoWorld) DemoQuery.ideal /
       restrictedTotalMass demoMLN (Finset.univ : Finset DemoWorld) = (2 : ENNReal) / 3
@@ -143,7 +143,7 @@ theorem wm_queryStrength_reachable_eq_one :
     rw [demo_restrictedTotalMass_eq_three]
     norm_num
   unfold restrictedMassSemantics Mettapedia.ProbabilityTheory.MassSemantics.queryProb
-  rw [if_neg htotal_ne_zero]
+  rw [ite_eq_right htotal_ne_zero]
   change
     restrictedQueryMass demoMLN (Finset.univ : Finset DemoWorld) DemoQuery.reachable /
       restrictedTotalMass demoMLN (Finset.univ : Finset DemoWorld) = 1
@@ -160,7 +160,7 @@ theorem wm_queryStrength_impossible_eq_zero :
     rw [demo_restrictedTotalMass_eq_three]
     norm_num
   unfold restrictedMassSemantics Mettapedia.ProbabilityTheory.MassSemantics.queryProb
-  rw [if_neg htotal_ne_zero]
+  rw [ite_eq_right htotal_ne_zero]
   change
     restrictedQueryMass demoMLN (Finset.univ : Finset DemoWorld) DemoQuery.impossible /
       restrictedTotalMass demoMLN (Finset.univ : Finset DemoWorld) = 0

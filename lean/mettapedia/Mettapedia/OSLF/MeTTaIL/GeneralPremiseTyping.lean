@@ -27,7 +27,7 @@ theorem mem_removeParameter {parameter : String} {assignment : Assignment}
       · simp only [removeParameter, same, beq_self_eq_true, ite_true] at member
         exact List.mem_cons_of_mem _ (inductionHypothesis member)
       · simp only [removeParameter, show (name == parameter) = false by simp [same],
-          Bool.false_eq_true, if_false, List.mem_cons] at member
+          Bool.false_eq_true, ite_false, List.mem_cons] at member
         rcases member with equal | member
         · exact List.mem_cons.mpr (Or.inl equal)
         · exact List.mem_cons_of_mem _ (inductionHypothesis member)

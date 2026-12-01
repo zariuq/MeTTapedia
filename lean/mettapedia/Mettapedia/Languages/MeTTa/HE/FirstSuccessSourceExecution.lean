@@ -713,7 +713,7 @@ theorem produced_ordinary_realizes (space : Space) (value : Atom) (bindings : Bi
         (.returning [(value, bindings)], []) := by
     simp only [FirstSuccessRecursiveStrategy.enter, RecursiveMachine.enter,
       show (InvocationProvenance.emitted == InvocationProvenance.completed) = false from rfl,
-      Bool.false_eq_true, if_false]
+      Bool.false_eq_true, ite_false]
     split
     · exact (ordinary ⟨_, rfl⟩).elim
     · rfl
@@ -767,7 +767,7 @@ theorem producer_ordinary_realizes (space : Space) (original expected : Atom)
   apply begin.trans
   have nonempty := List.isEmpty_eq_false_iff.mpr present
   simpa only [FirstSuccessRecursiveStrategy.enter, RecursiveMachine.enter, nonempty,
-    Bool.false_eq_true, if_false, InvocationMode.pendingScope, List.cons_append, List.nil_append,
+    Bool.false_eq_true, ite_false, InvocationMode.pendingScope, List.cons_append, List.nil_append,
     returned] using production.trans (resumed.trans (by
       simpa only [RecursiveMachine.resume, List.nil_append, returned] using finish))
 
@@ -788,7 +788,7 @@ theorem producer_refused_realizes (space : Space) (original expected : Atom)
   have finish := returns_realizes space original expected fuel live children stack emitted
   exact begin.trans (by
     simpa only [FirstSuccessRecursiveStrategy.enter, RecursiveMachine.enter,
-      List.isEmpty_nil, if_true, List.cons_append, List.nil_append, returned] using
+      List.isEmpty_nil, ite_true, List.cons_append, List.nil_append, returned] using
       resumed.trans (by simpa only [RecursiveMachine.resume, returned, List.nil_append,
         List.flatten_cons, List.flatten_nil, List.append_nil] using finish))
 
@@ -831,7 +831,7 @@ theorem call_query_realizes (space : Space) (name : String) (arguments : List At
   apply begin.trans
   apply invoked.trans
   simpa only [FirstSuccessRecursiveStrategy.enter, RecursiveMachine.enter,
-    InvocationMode.errorPassthrough, notError, Bool.false_eq_true, if_false,
+    InvocationMode.errorPassthrough, notError, Bool.false_eq_true, ite_false,
     GroundedDispatch.none, ordinary, InvocationMode.expected, List.nil_append,
     List.cons_append, query] using prepared.trans (resumed.trans (by
       simpa only [RecursiveMachine.resume, List.nil_append, after,
@@ -1022,12 +1022,12 @@ theorem argument_heads_branches_realizes (space : Space) (original : Atom)
   · rintro ⟨value, bindings⟩ rest stopped stack emitted
     simp only [plan, argumentBranchPlan] at stopped
     simpa only [plan, argumentBranchPlan, FirstSuccessRecursiveStrategy.enter, RecursiveMachine.enter,
-      stopped, if_true, List.cons_append, List.nil_append] using
+      stopped, ite_true, List.cons_append, List.nil_append] using
       enter_request space HE.GroundedDispatch.none (Task.argumentHeads original remaining types fuel (⟨value, bindings⟩ :: rest) live) stack emitted
   · rintro ⟨value, bindings⟩ rest running stack emitted
     simp only [plan, argumentBranchPlan] at running
     simpa only [plan, argumentBranchPlan, FirstSuccessRecursiveStrategy.enter, RecursiveMachine.enter,
-      running, Bool.false_eq_true, if_false, List.cons_append, List.nil_append] using
+      running, Bool.false_eq_true, ite_false, List.cons_append, List.nil_append] using
       enter_request space HE.GroundedDispatch.none (Task.argumentHeads original remaining types fuel (⟨value, bindings⟩ :: rest) live) stack emitted
   · intro row replies stack emitted
     simpa only [plan, argumentBranchPlan, RecursiveMachine.resume, List.cons_append, List.nil_append] using
@@ -1104,7 +1104,7 @@ theorem argument_heads_realizes (space : Space) (original : Atom) (remaining typ
         · simp [same]
         · simp [clean]
       refine .cons ?_ (ih (fun next member => safe next (List.mem_cons_of_mem _ member)))
-      simpa only [guard, Bool.false_eq_true, if_false] using branch
+      simpa only [guard, Bool.false_eq_true, ite_false] using branch
 
 /-- The actual argument instruction composes a full head computation with
 its branch-specific residual arguments, preserving the surrounding caller. -/
@@ -2028,7 +2028,7 @@ theorem addVarBinding_cases {bindings output : Bindings} (frame : ClosedBindingF
       · subst previous
         simp only [BEq.rfl, ite_true, List.mem_singleton] at member
         exact Or.inr ⟨rfl, member⟩
-      · rw [if_neg (by simpa using same), closed_match_failure previousClosed closed same fuel] at member
+      · rw [ite_eq_right (by simpa using same), closed_match_failure previousClosed closed same fuel] at member
         simp at member
 
 theorem addVarBinding_source {bindings output : Bindings} (frame : ClosedBindingFrame bindings)
@@ -3569,7 +3569,7 @@ theorem produced_ordinary_realizes (space : Space) (value : Atom) (bindings : Bi
         (.returning [(value, bindings)], []) := by
     simp only [FirstSuccessRecursiveStrategy.enter, RecursiveMachine.enter,
       show (InvocationProvenance.emitted == InvocationProvenance.completed) = false from rfl,
-      Bool.false_eq_true, if_false]
+      Bool.false_eq_true, ite_false]
     split
     · exact (ordinary ⟨_, rfl⟩).elim
     · rfl
@@ -3623,7 +3623,7 @@ theorem producer_ordinary_realizes (space : Space) (original expected : Atom)
   apply begin.trans
   have nonempty := List.isEmpty_eq_false_iff.mpr present
   simpa only [FirstSuccessRecursiveStrategy.enter, RecursiveMachine.enter, nonempty,
-    Bool.false_eq_true, if_false, InvocationMode.pendingScope, List.cons_append, List.nil_append,
+    Bool.false_eq_true, ite_false, InvocationMode.pendingScope, List.cons_append, List.nil_append,
     returned] using production.trans (resumed.trans (by
       simpa only [RecursiveMachine.resume, List.nil_append, returned] using finish))
 
@@ -3644,7 +3644,7 @@ theorem producer_refused_realizes (space : Space) (original expected : Atom)
   have finish := returns_realizes space original expected fuel live children stack emitted
   exact begin.trans (by
     simpa only [FirstSuccessRecursiveStrategy.enter, RecursiveMachine.enter,
-      List.isEmpty_nil, if_true, List.cons_append, List.nil_append, returned] using
+      List.isEmpty_nil, ite_true, List.cons_append, List.nil_append, returned] using
       resumed.trans (by simpa only [RecursiveMachine.resume, returned, List.nil_append,
         List.flatten_cons, List.flatten_nil, List.append_nil] using finish))
 
@@ -3693,7 +3693,7 @@ theorem call_query_realizes (space : Space) (name : String) (arguments : List At
   apply begin.trans
   apply invoked.trans
   simpa only [FirstSuccessRecursiveStrategy.enter, RecursiveMachine.enter,
-    InvocationMode.errorPassthrough, notError, Bool.false_eq_true, if_false,
+    InvocationMode.errorPassthrough, notError, Bool.false_eq_true, ite_false,
     GroundedDispatch.none, ordinary, InvocationMode.expected, List.nil_append,
     List.cons_append, query] using prepared.trans (resumed.trans (by
       simpa only [RecursiveMachine.resume, List.nil_append, after,
@@ -3793,12 +3793,12 @@ theorem argument_heads_branches_realizes (space : Space) (original : Atom)
   · rintro ⟨value, bindings⟩ rest stopped stack emitted
     simp only [plan, argumentBranchPlan] at stopped
     simpa only [plan, argumentBranchPlan, FirstSuccessRecursiveStrategy.enter, RecursiveMachine.enter,
-      stopped, if_true, List.cons_append, List.nil_append] using
+      stopped, ite_true, List.cons_append, List.nil_append] using
       enter_request space (Task.argumentHeads original remaining types fuel (⟨value, bindings⟩ :: rest) live) stack emitted
   · rintro ⟨value, bindings⟩ rest running stack emitted
     simp only [plan, argumentBranchPlan] at running
     simpa only [plan, argumentBranchPlan, FirstSuccessRecursiveStrategy.enter, RecursiveMachine.enter,
-      running, Bool.false_eq_true, if_false, List.cons_append, List.nil_append] using
+      running, Bool.false_eq_true, ite_false, List.cons_append, List.nil_append] using
       enter_request space (Task.argumentHeads original remaining types fuel (⟨value, bindings⟩ :: rest) live) stack emitted
   · intro row replies stack emitted
     simpa only [plan, argumentBranchPlan, RecursiveMachine.resume, List.cons_append, List.nil_append] using
@@ -3821,7 +3821,7 @@ theorem argument_heads_realizes (space : Space) (original : Atom) (remaining typ
         · simp [same]
         · simp [clean]
       refine .cons ?_ (ih (fun next member => safe next (List.mem_cons_of_mem _ member)))
-      simpa only [guard, Bool.false_eq_true, if_false] using branch
+      simpa only [guard, Bool.false_eq_true, ite_false] using branch
 
 
 theorem arguments_cons_with_branches_realizes (space : Space) (original expected : Atom)
@@ -4111,8 +4111,8 @@ theorem retained_leaf (space : Space) (value expected : Atom) (incoming : Bindin
   have expanded : FirstSuccessRecursiveStrategy.enter space HE.GroundedDispatch.none
       (.atom value expected incoming (fuel + 1) live) = (.returning [(value, incoming)], []) := by
     rcases (leaf_gate value expected).mp leaf with failed | passed
-    · simp only [FirstSuccessRecursiveStrategy.enter, RecursiveMachine.enter, failed, if_true]
-    · simp only [FirstSuccessRecursiveStrategy.enter, RecursiveMachine.enter, passed, if_true, ite_self]
+    · simp only [FirstSuccessRecursiveStrategy.enter, RecursiveMachine.enter, failed, ite_true]
+    · simp only [FirstSuccessRecursiveStrategy.enter, RecursiveMachine.enter, passed, ite_true, ite_self]
   simpa only [expanded, List.nil_append] using
     enter_request space (.atom value expected incoming (fuel + 1) live) stack emitted ready
 
@@ -4145,15 +4145,15 @@ theorem body_results_realizes (space : Space) (fuel : Nat) (live : List Atom)
       (.bodyResults fuel (⟨value, bindings⟩ :: rest) live caller) stack emitted covered
     cases running : minimalInstruction (bindings.applyFull value fuel) with
     | false =>
-        simp only [running, Bool.false_eq_true, if_false] at continuation
+        simp only [running, Bool.false_eq_true, ite_false] at continuation
         subst output
         simpa only [FirstSuccessRecursiveStrategy.enter, RecursiveMachine.enter, running,
-          Bool.false_eq_true, if_false, List.cons_append, List.nil_append] using begin
+          Bool.false_eq_true, ite_false, List.cons_append, List.nil_append] using begin
     | true =>
-        simp only [running, if_true] at continuation
+        simp only [running, ite_true] at continuation
         apply begin.trans
         simpa only [FirstSuccessRecursiveStrategy.enter, RecursiveMachine.enter, running,
-          if_true, List.cons_append, List.nil_append] using
+          ite_true, List.cons_append, List.nil_append] using
           continuation (.append (.bodyResults fuel rest live caller) :: stack) emitted
 
 /-- Entering a function body retains its receiver while the actual minimal
@@ -4202,7 +4202,7 @@ theorem produced_function_realizes (space : Space) (body : Atom) (bindings : Bin
   apply begin.trans
   simpa only [FirstSuccessRecursiveStrategy.enter, RecursiveMachine.enter,
     show (InvocationProvenance.emitted == InvocationProvenance.completed) = false from rfl,
-    Bool.false_eq_true, if_false, List.nil_append] using child stack emitted
+    Bool.false_eq_true, ite_false, List.nil_append] using child stack emitted
 
 /-- The already-completed lane keeps its explicit producer tag and exact
 reply, even when the reply happens to have function syntax. -/
@@ -4213,7 +4213,7 @@ theorem produced_completed_realizes (space : Space) (value : Atom) (bindings : B
   intro stack emitted
   simpa only [FirstSuccessRecursiveStrategy.enter, RecursiveMachine.enter,
     show (InvocationProvenance.completed == InvocationProvenance.completed) = true from rfl,
-    if_true, List.nil_append] using
+    ite_true, List.nil_append] using
     enter_request space (.produced value bindings (fuel + 1) live caller .completed) stack emitted
 
 /-- Producers are traversed by physical list occurrence. Equal replies are
@@ -4410,7 +4410,7 @@ theorem minimal_data_realizes (space : Space) (value : Atom) (bindings : Binding
     Realizes space (.minimal value bindings (fuel + 1) live caller) [(value, bindings)] := by
   intro stack emitted
   simpa only [FirstSuccessRecursiveStrategy.enter, RecursiveMachine.enter, data,
-    Bool.false_eq_true, if_false, List.nil_append] using
+    Bool.false_eq_true, ite_false, List.nil_append] using
     enter_request space (.minimal value bindings (fuel + 1) live caller) stack emitted
 
 theorem minimal_instruction_realizes (space : Space) (value : Atom) (bindings : Bindings)
@@ -4422,7 +4422,7 @@ theorem minimal_instruction_realizes (space : Space) (value : Atom) (bindings : 
   have expanded : FirstSuccessRecursiveStrategy.enter space GroundedDispatch.none
       (.minimal value bindings (fuel + 1) live caller) =
         (.work (.primitive value bindings fuel live caller), []) := by
-    simp only [FirstSuccessRecursiveStrategy.enter, RecursiveMachine.enter, instruction, if_true]
+    simp only [FirstSuccessRecursiveStrategy.enter, RecursiveMachine.enter, instruction, ite_true]
     split
     · exact (notChain ⟨_, rfl⟩).elim
     · rfl
@@ -4541,7 +4541,7 @@ theorem raw_query_realizes (space : Space) (name : String) (arguments : List Ato
     (rawQueryResults space query Atom.undefinedType incoming fuel live) stack emitted
   apply invoked.trans
   simpa only [FirstSuccessRecursiveStrategy.enter, RecursiveMachine.enter,
-    InvocationMode.errorPassthrough, Bool.false_eq_true, if_false,
+    InvocationMode.errorPassthrough, Bool.false_eq_true, ite_false,
     GroundedDispatch.none, nonembedded, InvocationMode.expected, List.nil_append,
     List.cons_append, query] using prepared.trans (resumed.trans (by
       simpa only [RecursiveMachine.resume, List.nil_append, after,
@@ -4560,7 +4560,7 @@ theorem raw_producer_results_realizes (space : Space) (original : Atom)
   apply begin.trans
   have nonempty := List.isEmpty_eq_false_iff.mpr present
   simpa only [FirstSuccessRecursiveStrategy.enter, RecursiveMachine.enter, nonempty,
-    Bool.false_eq_true, if_false, InvocationMode.pendingScope, List.cons_append, List.nil_append,
+    Bool.false_eq_true, ite_false, InvocationMode.pendingScope, List.cons_append, List.nil_append,
     receiver, RecursiveMachine.resume] using (production (receiver :: stack) emitted).trans resumed
 
 theorem raw_producer_refused_realizes (space : Space) (original : Atom)
@@ -4574,7 +4574,7 @@ theorem raw_producer_refused_realizes (space : Space) (original : Atom)
   have resumed := consume_continuation space receiver [(Atom.notReducible, incoming)] stack emitted
   exact begin.trans (by
     simpa only [FirstSuccessRecursiveStrategy.enter, RecursiveMachine.enter, List.isEmpty_nil,
-      if_true, List.cons_append, List.nil_append, receiver, RecursiveMachine.resume] using resumed)
+      ite_true, List.cons_append, List.nil_append, receiver, RecursiveMachine.resume] using resumed)
 
 theorem primitive_eval_realizes (space : Space) (atom : Atom) (incoming : Bindings)
     (fuel : Nat) (live : List Atom) (caller : Option Atom) (results : ResultSet)
@@ -4752,7 +4752,7 @@ theorem PrimitiveDerivation.sound {space : Space} {live : List Atom} {caller : O
       | true => simp [loop] at emitted
       | false =>
           have pair : (merged.applyFull yes (merged.resolutionFuel yes), merged) = result := by
-            simpa only [loop, Bool.false_eq_true, if_false, Option.some.injEq] using emitted
+            simpa only [loop, Bool.false_eq_true, ite_false, Option.some.injEq] using emitted
           cases pair
           obtain ⟨output, next, candidate, renewed, read⟩ :=
             unify_selected_frame_of_actual_merge matchedMember mergeMember loop input related
@@ -4880,10 +4880,10 @@ theorem PrimitiveDerivation.covered_realizes {space : Space} {live : List Atom} 
       exact Covered.primitive_chain_realizes space atom name template incoming fuel live caller raw
         child.covered_realizes covered
   | unifySuccess live caller target pattern yes no incoming fuel covered nonempty =>
-      simpa only [List.isEmpty_eq_false_iff.mpr nonempty, Bool.false_eq_true, if_false] using
+      simpa only [List.isEmpty_eq_false_iff.mpr nonempty, Bool.false_eq_true, ite_false] using
         Covered.primitive_unify_realizes space target pattern yes no incoming fuel live caller covered
   | unifyNoMatch live caller target pattern yes no incoming fuel covered empty =>
-      simpa only [empty, List.isEmpty_nil, if_true] using
+      simpa only [empty, List.isEmpty_nil, ite_true] using
         Covered.primitive_unify_realizes space target pattern yes no incoming fuel live caller covered
   | consAtom live caller head tail incoming fuel =>
       intro stack emitted
@@ -4920,8 +4920,8 @@ theorem FunctionBodyDerivation.covered_realizes {space : Space} {live : List Ato
         intro request present
         refine ⟨covered request present, ?_⟩
         cases instruction : minimalInstruction (request.2.applyFull request.1 fuel) with
-        | false => simpa only [instruction, Bool.false_eq_true, if_false] using terminal request present instruction
-        | true => simpa only [instruction, if_true] using (resumed request present instruction).covered_realizes
+        | false => simpa only [instruction, Bool.false_eq_true, ite_false] using terminal request present instruction
+        | true => simpa only [instruction, ite_true] using (resumed request present instruction).covered_realizes
       simpa only [← List.flatMap_def] using
         Covered.body_results_realizes space fuel live caller children
 termination_by fuel
@@ -5120,7 +5120,7 @@ theorem producer_results_realizes (space : Space) (original expected : Atom)
   apply begin.trans
   have nonempty := List.isEmpty_eq_false_iff.mpr present
   simpa only [FirstSuccessRecursiveStrategy.enter, RecursiveMachine.enter, nonempty,
-    Bool.false_eq_true, if_false, InvocationMode.pendingScope, List.cons_append, List.nil_append,
+    Bool.false_eq_true, ite_false, InvocationMode.pendingScope, List.cons_append, List.nil_append,
     receiver] using (production (receiver :: stack) emitted).trans (resumed.trans (by
       simpa only [RecursiveMachine.resume, List.nil_append, receiver] using returned stack emitted))
 
@@ -5175,7 +5175,7 @@ theorem producer_results_realizes (space : Space) (original expected : Atom)
   apply begin.trans
   have nonempty := List.isEmpty_eq_false_iff.mpr present
   simpa only [FirstSuccessRecursiveStrategy.enter, RecursiveMachine.enter, nonempty,
-    Bool.false_eq_true, if_false, InvocationMode.pendingScope, List.cons_append, List.nil_append,
+    Bool.false_eq_true, ite_false, InvocationMode.pendingScope, List.cons_append, List.nil_append,
     receiver] using (production (receiver :: stack) emitted).trans (resumed.trans (by
       simpa only [RecursiveMachine.resume, List.nil_append, receiver] using returned stack emitted))
 
@@ -5249,12 +5249,12 @@ theorem tuple_heads_realizes (space : Space) (tail : Atom) (fuel : Nat) (live : 
   · rintro ⟨value, bindings⟩ rest stopped stack emitted
     simp only [plan, tupleBranchPlan] at stopped
     simpa only [plan, tupleBranchPlan, FirstSuccessRecursiveStrategy.enter, RecursiveMachine.enter,
-      stopped, if_true, List.cons_append, List.nil_append] using
+      stopped, ite_true, List.cons_append, List.nil_append] using
       enter_request space HE.GroundedDispatch.none (Task.tupleHeads tail fuel (⟨value, bindings⟩ :: rest) live) stack emitted
   · rintro ⟨value, bindings⟩ rest running stack emitted
     simp only [plan, tupleBranchPlan] at running
     simpa only [plan, tupleBranchPlan, FirstSuccessRecursiveStrategy.enter, RecursiveMachine.enter,
-      running, Bool.false_eq_true, if_false, List.cons_append, List.nil_append] using
+      running, Bool.false_eq_true, ite_false, List.cons_append, List.nil_append] using
       enter_request space HE.GroundedDispatch.none (Task.tupleHeads tail fuel (⟨value, bindings⟩ :: rest) live) stack emitted
   · intro row replies stack emitted
     simpa only [plan, tupleBranchPlan, RecursiveMachine.resume, List.cons_append, List.nil_append] using
@@ -5321,7 +5321,7 @@ theorem untyped_tuple_realizes (space : Space) (operator : Atom) (arguments : Li
   have selection := selected.trans (by
     simpa only [FirstSuccessRecursiveStrategy.enter, FirstSuccessRecursiveStrategy.select,
       FirstSuccessRecursiveStrategy.readPolicy, FirstSuccessRecursiveStrategy.noteNonFunction,
-      Atom.undefinedType, if_true, List.map_nil, List.cons_append, List.nil_append, saved] using tupleEntered)
+      Atom.undefinedType, ite_true, List.map_nil, List.cons_append, List.nil_append, saved] using tupleEntered)
   have interpreted := expression.trans (by
     simpa only [FirstSuccessRecursiveStrategy.enter, rawTypeLookup, types, value,
       List.nil_append] using selection)
@@ -5341,7 +5341,7 @@ theorem error_call_realizes (space : Space) (value expected : Atom) (incoming : 
     (.invocation (.ordinary expected) value incoming (fuel + 1) live none) stack emitted
   exact first.trans (by
     simpa only [FirstSuccessRecursiveStrategy.enter, RecursiveMachine.enter,
-      InvocationMode.errorPassthrough, nativeError, if_true, List.nil_append] using invoked)
+      InvocationMode.errorPassthrough, nativeError, ite_true, List.nil_append] using invoked)
 
 namespace Covered
 
@@ -5375,12 +5375,12 @@ theorem tuple_heads_realizes (space : Space) (tail : Atom) (fuel : Nat) (live : 
   · rintro ⟨value, bindings⟩ rest stopped stack emitted
     simp only [plan, tupleBranchPlan] at stopped
     simpa only [plan, tupleBranchPlan, FirstSuccessRecursiveStrategy.enter, RecursiveMachine.enter,
-      stopped, if_true, List.cons_append, List.nil_append] using
+      stopped, ite_true, List.cons_append, List.nil_append] using
       enter_request space (Task.tupleHeads tail fuel (⟨value, bindings⟩ :: rest) live) stack emitted
   · rintro ⟨value, bindings⟩ rest running stack emitted
     simp only [plan, tupleBranchPlan] at running
     simpa only [plan, tupleBranchPlan, FirstSuccessRecursiveStrategy.enter, RecursiveMachine.enter,
-      running, Bool.false_eq_true, if_false, List.cons_append, List.nil_append] using
+      running, Bool.false_eq_true, ite_false, List.cons_append, List.nil_append] using
       enter_request space (Task.tupleHeads tail fuel (⟨value, bindings⟩ :: rest) live) stack emitted
   · intro row replies stack emitted
     simpa only [plan, tupleBranchPlan, RecursiveMachine.resume, List.cons_append, List.nil_append] using
@@ -5452,7 +5452,7 @@ theorem untyped_tuple_realizes (space : Space) (operator : Atom) (arguments : Li
   have selection := selected.trans (by
     simpa only [FirstSuccessRecursiveStrategy.enter, FirstSuccessRecursiveStrategy.select,
       FirstSuccessRecursiveStrategy.readPolicy, FirstSuccessRecursiveStrategy.noteNonFunction,
-      Atom.undefinedType, if_true, List.map_nil, List.cons_append, List.nil_append, saved] using tupleEntered)
+      Atom.undefinedType, ite_true, List.map_nil, List.cons_append, List.nil_append, saved] using tupleEntered)
   have interpreted := expression.trans (by
     simpa only [FirstSuccessRecursiveStrategy.enter, rawTypeLookup, types, value,
       List.nil_append] using selection)
@@ -5474,7 +5474,7 @@ theorem error_call_realizes (space : Space) (value expected : Atom) (incoming : 
         InvocationMode.errorPassthrough, nativeError])
   exact first.trans (by
     simpa only [FirstSuccessRecursiveStrategy.enter, RecursiveMachine.enter,
-      InvocationMode.errorPassthrough, nativeError, if_true, List.nil_append] using invoked)
+      InvocationMode.errorPassthrough, nativeError, ite_true, List.nil_append] using invoked)
 
 end Covered
 
@@ -6044,7 +6044,7 @@ private theorem scoped_type_alias_resolve {bindings : Bindings} {left right actu
     simp only [Bindings.resolveFull, scoped_type_class_fresh leftFresh,
       EqualityClosure.eqClassOrdered_addEquality_of_fresh leftFresh rightEdges different,
       lookups, List.findSome?_cons, assigned, Option.isNone_some, Bool.and_false,
-      Bool.false_eq_true, if_false, read]
+      Bool.false_eq_true, ite_false, read]
   · simp only [Bindings.resolveFull,
       EqualityClosure.eqClassOrdered_addEquality_of_outside_fresh
         leftFresh rightEdges different same outside, lookups, read]
@@ -6263,7 +6263,7 @@ theorem scoped_type_alias_frame {native source : Bindings} {table : TypeSubst}
             (native.boundVars.toFinset.card * (native.resolutionValueDepth + 1) + 2)
           simpa only [Bindings.resolutionFuel, Bindings.boundVars, Bindings.resolutionValueDepth,
             Bindings.addEquality, Bindings.atomScanFuel, TypeSubst.apply, TypeSubst.lookup_bind,
-            if_pos rfl, ite_true, Option.getD_some, Nat.add_assoc] using read
+            ite_eq_left rfl, ite_true, Option.getD_some, Nat.add_assoc] using read
         · have sameAt : ∀ fuel, (native.addEquality left right).applyFull (.var name) fuel =
               native.applyFull (.var name) fuel := by
             intro fuel
@@ -6948,13 +6948,13 @@ theorem TupleDerivation.sound {space : Space} {comparison : SourceBindingCompari
       obtain ⟨middle, source, middleRelated⟩ := first.sound selected present scope independentIncoming related
       cases stopped : isEmptyOrError selected.1 with
       | true =>
-          simp only [stopped, if_true, List.mem_singleton] at outputMember
+          simp only [stopped, ite_true, List.mem_singleton] at outputMember
           subst result
           exact ⟨middle, .headError head (second :: remaining) independentIncoming
             (selected.1, middle) (by simp) source
             ((Conformance.isEmptyOrErrorRel_iff_isEmptyOrError _).mpr stopped), middleRelated⟩
       | false =>
-          simp only [stopped, Bool.false_eq_true, if_false, RecursiveTasks.tupleTail] at outputMember
+          simp only [stopped, Bool.false_eq_true, ite_false, RecursiveTasks.tupleTail] at outputMember
           obtain ⟨rest, restMember, rfl⟩ := List.mem_map.mp outputMember
           obtain ⟨output, tailSource, outputRelated⟩ :=
             (children selected present stopped).sound rest restMember middle middleRelated scope
@@ -6963,12 +6963,12 @@ theorem TupleDerivation.sound {space : Space} {comparison : SourceBindingCompari
               Bool.false_eq_true, not_false_eq_true]
           cases tailStopped : isEmptyOrError rest.1 with
           | true =>
-              simp only [if_true]
+              simp only [ite_true]
               exact ⟨output, .tailError head (second :: remaining) independentIncoming
                 (selected.1, middle) (rest.1, output) (by simp) source clean tailSource
                 ((Conformance.isEmptyOrErrorRel_iff_isEmptyOrError _).mpr tailStopped), outputRelated⟩
           | false =>
-              simp only [Bool.false_eq_true, if_false]
+              simp only [Bool.false_eq_true, ite_false]
               have tailClean : ¬IsEmptyOrErrorRel rest.1 := by
                 simp only [Conformance.isEmptyOrErrorRel_iff_isEmptyOrError, tailStopped,
                   Bool.false_eq_true, not_false_eq_true]
@@ -8699,13 +8699,13 @@ theorem argument_tail_spec {space : Space} {dispatch : Spec.Eval.GroundedDispatc
         else (argumentPacket (head.1 :: argumentValues tail.1), tail.2)) := by
   cases packet : argumentsSucceeded tail.1 with
   | false =>
-      simp only [if_true]
+      simp only [ite_true]
       apply InterpretArgsRel.tailError _ _ _ _ _ _ _ evaluated safe continued
       intro values same
       rw [same, argumentsSucceeded_packet] at packet
       cases packet
   | true =>
-      simp only [Bool.true_eq_false, if_false]
+      simp only [Bool.true_eq_false, ite_false]
       exact InterpretArgsRel.success _ _ _ _ _ _ _ evaluated safe continued
         (argumentsSucceeded_iff.mp packet)
 
@@ -8737,7 +8737,7 @@ theorem argument_outputs_sound {space : Space} {dispatch : Spec.Eval.GroundedDis
   obtain ⟨independentHead, evaluated, headRelated⟩ := headSound head present independentIncoming related
   cases guard : head.1 != original && isEmptyOrError head.1 with
   | true =>
-      simp only [guard, if_true, List.mem_singleton] at produced
+      simp only [guard, ite_true, List.mem_singleton] at produced
       subst result
       have parts : head.1 ≠ original ∧ isEmptyOrError head.1 = true := by
         simpa only [Bool.and_eq_true, bne_iff_ne] using guard
@@ -8746,7 +8746,7 @@ theorem argument_outputs_sound {space : Space} {dispatch : Spec.Eval.GroundedDis
           ((Spec.Type.Conformance.isEmptyOrErrorRel_iff_isEmptyOrError _).mpr parts.2) parts.1,
         headRelated⟩
   | false =>
-      simp only [guard, Bool.false_eq_true, if_false, RecursiveTasks.argumentTail] at produced
+      simp only [guard, Bool.false_eq_true, ite_false, RecursiveTasks.argumentTail] at produced
       obtain ⟨tail, inTail, same⟩ := List.mem_map.mp produced
       obtain ⟨independentTail, continued, tailRelated⟩ :=
         tailSound head present guard tail inTail independentHead headRelated
@@ -8760,11 +8760,11 @@ theorem argument_outputs_sound {space : Space} {dispatch : Spec.Eval.GroundedDis
       have combined := argument_tail_spec evaluated safe continued
       cases packet : argumentsSucceeded tail.1 with
       | false =>
-          simp only [packet, if_true] at same combined
+          simp only [packet, ite_true] at same combined
           subst result
           exact ⟨independentTail, combined, tailRelated⟩
       | true =>
-          simp only [packet, Bool.true_eq_false, if_false] at same combined
+          simp only [packet, Bool.true_eq_false, ite_false] at same combined
           subst result
           exact ⟨independentTail, combined, tailRelated⟩
 
@@ -9363,7 +9363,7 @@ theorem mismatched_domain_refused (bindings : Bindings) :
   simp only [NativeArgumentControl.deliver,
     show (callerWaiting bindings).frames =
       .waiting (.evaluate (callerArgument bindings) callerPrepared) 0 :: [] from rfl]
-  rw [if_pos different]
+  rw [ite_eq_left different]
 
 /-- Refusal retains the entire controller and does not consume the forged
 charge, fresh serial or reply history. -/
@@ -9555,7 +9555,7 @@ theorem equation_argument_branches_retain_bindings :
     [.symbol "tail"] [Atom.atomType] equationCaller (controlFuel + 3) []
     (typed_equation_expression_retains_bindings_under _ rfl) safe branches
   simpa only [RecursiveTasks.argumentTail, List.map_cons, List.map_nil, argumentsSucceeded_packet,
-    Bool.true_eq_false, if_false, argumentValues_packet, ← List.flatMap_def,
+    Bool.true_eq_false, ite_false, argumentValues_packet, ← List.flatMap_def,
     List.flatMap_singleton', equationAnswers, List.flatMap_cons, List.flatMap_nil,
     List.append_nil, List.nil_append, List.cons_append, Nat.add_assoc, List.flatten_cons,
     List.flatten_nil] using realized
@@ -11171,7 +11171,7 @@ theorem rejected_argument_source (incoming : Bindings) (fuel : Nat)
   have exactReplies : argumentOutputs bad (failures incoming) (fun _ => []) = failures incoming := by
     have failed : (failure != bad && isEmptyOrError failure) = true := by decide
     simp only [argumentOutputs, failures, List.flatMap_cons, List.flatMap_nil, failed,
-      if_true, List.append_nil, List.singleton_append]
+      ite_true, List.append_nil, List.singleton_append]
   simpa only [exactReplies, Nat.add_assoc] using joined
 
 /-- A preceding selected argument remains in the independent history when a
@@ -15009,7 +15009,7 @@ private theorem tuple_cons (scope : List Atom) (head second : Atom) (tail : List
     scope head second tail state fuel [(value,next)] (fun _ => rows) first children
   have covered := TupleDerivation.Covered.cons firstCovered childrenCovered
   simpa only [tupleOutputs,List.flatMap_cons,List.flatMap_nil,List.append_nil,clean,
-    Bool.false_eq_true,if_false] using (⟨derived,covered⟩ : ∃ d, d.Covered)
+    Bool.false_eq_true,ite_false] using (⟨derived,covered⟩ : ∃ d, d.Covered)
 
 theorem queried : equationCandidates context innerLive query Atom.undefinedType incoming 4099 =
     [candidate 0,candidate 1] := by decide +kernel

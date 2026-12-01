@@ -171,7 +171,7 @@ theorem coarseContent_collision : coarseContent 0 ≠ coarseContent 1 ∧
   constructor
   · intro equal
     have values := congrArg (fun c : MeasurableContent CoarseBool => c {CoarseBool.yes}) equal
-    simp only [coarseContent_apply, if_neg notMeasurable, zero_ne_one] at values
+    simp only [coarseContent_apply, ite_eq_right notMeasurable, zero_ne_one] at values
   · apply (toMeasure_eq_iff _ _ _ _).mpr
     intro s hs
     simp [hs]

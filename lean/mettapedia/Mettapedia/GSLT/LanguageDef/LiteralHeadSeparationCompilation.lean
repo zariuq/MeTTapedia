@@ -149,7 +149,7 @@ theorem matchRepresentation_eq_some_iff [DecidableEq Token]
       | cons actualHead actualTail =>
           by_cases equal : head = actualHead
           · subst actualHead
-            simp only [matchRepresentation, if_pos]
+            simp only [matchRepresentation, ite_eq_left]
             rw [LiteralHoleRunCompilation.compactMatch_eq_some_iff]
             cases runEq :
                 LiteralHoleRunCompilation.instantiateRun σ residual <;>

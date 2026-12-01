@@ -104,7 +104,7 @@ theorem deliver_of_no_raw (eval : Atom → Multiset Atom) :
       (∀ A ∈ As, demand A ≠ .raw) → deliver eval As args = evalArgs eval args
   | [], [], _, _ => rfl
   | A :: As, a :: as, len, h => by
-      simp only [deliver, evalArgs, if_neg (h A (by simp))]
+      simp only [deliver, evalArgs, ite_eq_right (h A (by simp))]
       rw [deliver_of_no_raw eval As as (by simpa using len) fun B hB => h B (by simp [hB])]
   | [], _ :: _, len, _ => by simp at len
   | _ :: _, [], len, _ => by simp at len

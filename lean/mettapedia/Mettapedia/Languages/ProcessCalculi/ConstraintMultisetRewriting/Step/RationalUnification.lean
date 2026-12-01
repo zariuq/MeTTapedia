@@ -162,7 +162,7 @@ noncomputable def classVar (C : Raw σ → Prop) : Option σ.vars :=
 
 theorem classVar_spec {C : Raw σ → Prop} (exists_var : ∃ w, C (leaf w)) :
     ∃ w, classVar C = some w ∧ C (leaf w) :=
-  ⟨Classical.choose exists_var, dif_pos exists_var, Classical.choose_spec exists_var⟩
+  ⟨Classical.choose exists_var, dite_eq_left exists_var, Classical.choose_spec exists_var⟩
 
 variable (store) in
 open Classical in
@@ -186,16 +186,16 @@ theorem classTree_structured {C : Raw σ → Prop} (structured : Structured C) {
   cases p with
   | nil =>
     show classAt store [] C = some h
-    simp only [classAt, dif_pos structured, root]
+    simp only [classAt, dite_eq_left structured, root]
   | cons i q =>
     show classAt store (i :: q) C = node h _ (i :: q)
-    simp only [classAt, dif_pos structured, root, arityOf, node]
+    simp only [classAt, dite_eq_left structured, root, arityOf, node]
     rfl
 
 theorem classTree_cons_of_not {C : Raw σ → Prop} (unstructured : ¬ Structured C) (i : ℕ)
     (q : List ℕ) : classTree store C (i :: q) = none := by
   show classAt store (i :: q) C = none
-  simp only [classAt, dif_neg unstructured]
+  simp only [classAt, dite_eq_right unstructured]
 
 theorem classTree_var {C : Raw σ → Prop} (unstructured : ¬ Structured C) {w : σ.vars}
     (found : classVar C = some w) : classTree store C = leaf w := by
@@ -203,7 +203,7 @@ theorem classTree_var {C : Raw σ → Prop} (unstructured : ¬ Structured C) {w 
   cases p with
   | nil =>
     show classAt store [] C = some (.var w)
-    simp only [classAt, dif_neg unstructured, found, Option.map_some]
+    simp only [classAt, dite_eq_right unstructured, found, Option.map_some]
   | cons i q =>
     rw [classTree_cons_of_not unstructured]
     rfl

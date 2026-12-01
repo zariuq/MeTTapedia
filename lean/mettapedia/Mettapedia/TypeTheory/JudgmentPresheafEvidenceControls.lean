@@ -30,7 +30,7 @@ def modelDiagram : Worlds ⥤ Algebra source :=
   parallelPair (interpretation ledger) (interpretation ledger)
 
 def models : programs.Elements ⥤ Algebra source :=
-  CategoryOfElements.π programs ⋙ walkingParallelPairOpEquiv.inverse ⋙ modelDiagram
+  Functor.Elements.π programs ⋙ walkingParallelPairOpEquiv.inverse ⋙ modelDiagram
 
 def upper : programs.Elements := programs.elementsMk (Opposite.op .one) (7 : Nat)
 def lower : programs.Elements := programs.elementsMk (Opposite.op .zero) (7 : Nat)

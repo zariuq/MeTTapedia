@@ -344,11 +344,11 @@ def decls (c : DeclName) : Option (CTm Head 0) :=
   if c = prop then some (.head v₀) else if c = holds then some (.pi (.const prop) (.head u₀))
   else none
 
-theorem decls_prop : decls u₀ v₀ prop = some (.head v₀) := if_pos rfl
+theorem decls_prop : decls u₀ v₀ prop = some (.head v₀) := ite_eq_left rfl
 
 theorem decls_holds : decls u₀ v₀ holds = some (.pi (.const prop) (.head u₀)) := by
   unfold decls
-  rw [if_neg holds_ne_prop, if_pos rfl]
+  rw [ite_eq_right holds_ne_prop, ite_eq_left rfl]
 
 /-- **The declared types of the extension**: at a shifted name the package's declared type,
 its constants renamed; `prop` and `holds` at their names. -/
@@ -385,11 +385,11 @@ identity on it; every other name is its constant. -/
 def inst (c : DeclName) : CTm Head 0 :=
   if c = prop then .head u₀ else if c = holds then .lam (.head u₀) (.var 0) else .const c
 
-theorem inst_prop : inst u₀ prop = .head u₀ := if_pos rfl
+theorem inst_prop : inst u₀ prop = .head u₀ := ite_eq_left rfl
 
 theorem inst_holds : inst u₀ holds = .lam (.head u₀) (.var 0) := by
   unfold inst
-  rw [if_neg holds_ne_prop, if_pos rfl]
+  rw [ite_eq_right holds_ne_prop, ite_eq_left rfl]
 
 /-- **The instantiation back from the extension**: each shifted name by its constant, the
 other names as `inst`. -/

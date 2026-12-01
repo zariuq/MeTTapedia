@@ -524,10 +524,10 @@ theorem recoverValue?_substitute {dependencies : List TypeExpr} {ambient depth :
       have within : index < indices.length := by omega
       rw [List.getD_eq_getElem?_getD, List.getElem?_map, List.getElem?_eq_getElem within]
       simp only [Option.map_some, Option.getD_some, substitute, recoveryAssignment,
-        below _ (List.getElem_mem within), if_true, List.getElem_mem within]
+        below _ (List.getElem_mem within), ite_true, List.getElem_mem within]
       rw [List.Nodup.idxOf_getElem nodup index within]
     · simp only [substitute, recoveryAssignment]
-      rw [if_neg (by omega)]
+      rw [ite_eq_right (by omega)]
       congr 1
       omega
   have recovered : substitute (recoveryAssignment depth dependencies.length ambient indices)
@@ -806,15 +806,15 @@ theorem DepthCoherent.collectionChild {rule : RewriteRule} {site : RulePatternSi
     DepthCoherent rule site (path ++ [index]) depth pattern := by
   intro suffix
   have within := (List.getElem?_eq_some_iff.mp selected).1
-  simpa only [List.append_assoc, List.singleton_append, RuleBinding.occurrenceDepthAt?, if_pos within,
+  simpa only [List.append_assoc, List.singleton_append, RuleBinding.occurrenceDepthAt?, ite_eq_left within,
     selected, Option.bind_some] using coherent (index :: suffix)
 
 theorem DepthCoherent.collectionRest {rule : RewriteRule} {site : RulePatternSite}
     {path : List Nat} {depth : Nat} {kind : CollType} {patterns : List Pattern} {name : String}
     (coherent : DepthCoherent rule site path depth (.collection kind patterns (some name))) :
     RuleBinding.occurrenceDepthAtSite? rule site (path ++ [patterns.length]) = some depth := by
-  simpa only [RuleBinding.occurrenceDepthAt?, lt_self_iff_false, if_false, beq_self_eq_true,
-    List.isEmpty_nil, Bool.and_true, Option.isSome_some, if_true] using coherent [patterns.length]
+  simpa only [RuleBinding.occurrenceDepthAt?, lt_self_iff_false, ite_false, beq_self_eq_true,
+    List.isEmpty_nil, Bool.and_true, Option.isSome_some, ite_true] using coherent [patterns.length]
 
 /-- Each cursor index is the physical child address in the authored row. -/
 def ArgumentsDepthCoherent (rule : RewriteRule) (site : RulePatternSite) (path : List Nat)

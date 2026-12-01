@@ -550,9 +550,9 @@ private theorem lexLt_stringShortlex (s1 s2 : String) :
   simp only [show s1.length = s1.toList.length from rfl,
     show s2.length = s2.toList.length from rfl]
   by_cases h1 : s1.toList.length < s2.toList.length
-  · rw [lexLt_cons_lt _ _ _ _ h1, if_pos h1]
+  · rw [lexLt_cons_lt _ _ _ _ h1, ite_eq_left h1]
   · by_cases h2 : s2.toList.length < s1.toList.length
-    · rw [lexLt_cons_gt _ _ _ _ h2, if_neg h1, if_pos h2]
+    · rw [lexLt_cons_gt _ _ _ _ h2, ite_eq_right h1, ite_eq_left h2]
     · have heq : s1.toList.length = s2.toList.length := by omega
       rw [heq, lexLt_cons_eq]
       simp only [Nat.lt_irrefl, ite_false]
@@ -570,7 +570,7 @@ private theorem lexLt_twoStrings (s1a s1b s2a s2b : String) :
   by_cases h1 : s1a.toList.length < s2a.toList.length
   · rw [lexLt_cons_lt _ _ _ _ h1]
     have : stringShortlexLt s1a s2a = true := by
-      unfold stringShortlexLt; exact if_pos h1
+      unfold stringShortlexLt; exact ite_eq_left h1
     simp only [this, ite_true]
   · by_cases h2 : s2a.toList.length < s1a.toList.length
     · rw [lexLt_cons_gt _ _ _ _ h2]
@@ -578,12 +578,12 @@ private theorem lexLt_twoStrings (s1a s1b s2a s2b : String) :
         unfold stringShortlexLt
         simp only [show s1a.length = s1a.toList.length from rfl,
           show s2a.length = s2a.toList.length from rfl]
-        rw [if_neg h1, if_pos h2]
+        rw [ite_eq_right h1, ite_eq_left h2]
       have ht : stringShortlexLt s2a s1a = true := by
         unfold stringShortlexLt
         simp only [show s1a.length = s1a.toList.length from rfl,
           show s2a.length = s2a.toList.length from rfl]
-        exact if_pos h2
+        exact ite_eq_left h2
       simp only [hf, ht]; simp
     · have hlen : s1a.toList.length = s2a.toList.length := by omega
       rw [hlen, lexLt_cons_eq]
@@ -593,13 +593,13 @@ private theorem lexLt_twoStrings (s1a s1b s2a s2b : String) :
         unfold stringShortlexLt
         simp only [show s1a.length = s1a.toList.length from rfl,
           show s2a.length = s2a.toList.length from rfl]
-        rw [if_neg h1, if_neg (show ¬ s1a.toList.length > s2a.toList.length from by omega)]
+        rw [ite_eq_right h1, ite_eq_right (show ¬ s1a.toList.length > s2a.toList.length from by omega)]
       have hf2 : stringShortlexLt s2a s1a = lexLt (s2a.toList.map Char.toNat) (s1a.toList.map Char.toNat) := by
         unfold stringShortlexLt
         simp only [show s1a.length = s1a.toList.length from rfl,
           show s2a.length = s2a.toList.length from rfl]
-        rw [if_neg (show ¬ s2a.toList.length < s1a.toList.length from by omega),
-            if_neg (show ¬ s2a.toList.length > s1a.toList.length from by omega)]
+        rw [ite_eq_right (show ¬ s2a.toList.length < s1a.toList.length from by omega),
+            ite_eq_right (show ¬ s2a.toList.length > s1a.toList.length from by omega)]
       simp only [hf1, hf2]
       split_ifs <;> rfl
 

@@ -115,7 +115,7 @@ theorem lookupFrom_indexedHeapFrom (offset index : Nat)
       | succ index =>
           have different : offset ≠ offset + (index + 1) := by omega
           simp only [indexedHeapFrom, FiniteOccurrenceLookup.lookupFrom,
-            different, if_false,
+            different, ite_false,
             List.getElem?_cons_succ, List.length_cons]
           simpa only [Nat.add_assoc, Nat.add_comm, Nat.add_left_comm,
             Nat.add_one, Nat.add_succ, Nat.succ_add, Nat.zero_add] using

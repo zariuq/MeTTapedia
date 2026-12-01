@@ -141,8 +141,8 @@ theorem nameType_swapName {space : Space} {left right : String}
         simp only [Instance, same constant]
       simp only [swapName, nameType]
       by_cases isInstance : Instance space constant occurrence instanceType
-      · rw [if_pos (instanceIff.mpr isInstance), if_pos isInstance]
-      · rw [if_neg (fun swapped => isInstance (instanceIff.mp swapped)), if_neg isInstance]
+      · rw [ite_eq_left (instanceIff.mpr isInstance), ite_eq_left isInstance]
+      · rw [ite_eq_right (fun swapped => isInstance (instanceIff.mp swapped)), ite_eq_right isInstance]
   | .apply _ _ => rfl
   | .pair _ => rfl
   | .fst _ => rfl

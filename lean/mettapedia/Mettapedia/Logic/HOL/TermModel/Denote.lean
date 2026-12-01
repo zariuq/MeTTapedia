@@ -34,7 +34,7 @@ noncomputable def treify (M : World (WithParams Const)) :
 theorem rep_treify (M : World (WithParams Const)) {τ : Ty Base}
     {d : Ty.denote (termCarrier M) τ} (h : admissible M τ d) :
     Rep M τ d (treify M τ d) := by
-  rw [treify, dif_pos h]
+  rw [treify, dite_eq_left h]
   exact h.choose_spec
 
 /-- Denotation of a closed term in the canonical general model, by recursion on type:

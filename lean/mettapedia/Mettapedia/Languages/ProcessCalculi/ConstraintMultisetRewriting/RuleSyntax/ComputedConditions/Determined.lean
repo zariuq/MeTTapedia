@@ -127,14 +127,14 @@ def readingWith (τ : Subst rowSig) (x : ℕ) (value : Expr) : Subst rowSig :=
   fun y => if y = x then toTerm value else τ y
 
 theorem readingWith_self (τ : Subst rowSig) (x : ℕ) (value : Expr) : readingWith τ x value x = toTerm value :=
-  if_pos rfl
+  ite_eq_left rfl
 
 theorem readingWith_apart (τ : Subst rowSig) {x : ℕ} (value : Expr) {p : Tm} (apart : x ∉ p.freeVars) :
     (readingWith τ x value).applyTerm p = τ.applyTerm p := by
   apply Subst.applyTerm_congr
   intro y vars
   show (if y = x then toTerm value else τ y) = τ y
-  exact if_neg fun (same : y = x) => apart (same ▸ vars)
+  exact ite_eq_right fun (same : y = x) => apart (same ▸ vars)
 
 /-! ## Determined unknowns -/
 

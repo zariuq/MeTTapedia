@@ -207,17 +207,17 @@ theorem verdict_outside {left right : Term}
     (outside : ¬ (decision.Fragment left ∧ decision.Fragment right)) :
     decision.verdict left right = .outsideFragment () := by
   unfold verdict
-  rw [dif_neg outside]
+  rw [dite_eq_right outside]
 
 /-- Inside the fragment the verdict is decided. -/
 theorem verdict_isDecided {left right : Term} (leftIn : decision.Fragment left)
     (rightIn : decision.Fragment right) : (decision.verdict left right).isDecided = true := by
   unfold verdict
-  rw [dif_pos ⟨leftIn, rightIn⟩]
+  rw [dite_eq_left ⟨leftIn, rightIn⟩]
   by_cases answered : decision.answer left right leftIn rightIn = true
-  · rw [dif_pos answered]
+  · rw [dite_eq_left answered]
     rfl
-  · rw [dif_neg answered]
+  · rw [dite_eq_right answered]
     rfl
 
 /-- **Inside the fragment the verdict is exact**: established exactly when the
@@ -226,12 +226,12 @@ theorem verdict_asBool_true_iff {left right : Term} (leftIn : decision.Fragment 
     (rightIn : decision.Fragment right) :
     (decision.verdict left right).asBool = some true ↔ Strong left right := by
   unfold verdict
-  rw [dif_pos ⟨leftIn, rightIn⟩]
+  rw [dite_eq_left ⟨leftIn, rightIn⟩]
   by_cases answered : decision.answer left right leftIn rightIn = true
-  · rw [dif_pos answered]
+  · rw [dite_eq_left answered]
     exact ⟨fun _ => (decision.answer_exact left right leftIn rightIn).mp answered,
       fun _ => rfl⟩
-  · rw [dif_neg answered]
+  · rw [dite_eq_right answered]
     exact ⟨fun impossible => absurd impossible (by simp [Outcome.asBool]),
       fun holds => absurd ((decision.answer_exact left right leftIn rightIn).mpr holds) answered⟩
 
@@ -321,7 +321,7 @@ theorem verdict_budget_mono (Fragment : Term → Prop) [DecidablePred Fragment]
       (observer.verdict Fragment left right fuel') := by
   unfold verdict
   by_cases inside : Fragment left ∧ Fragment right
-  · rw [if_pos inside, if_pos inside]
+  · rw [ite_eq_left inside, ite_eq_left inside]
     by_cases found : (observer.pair fuel left right).isSome = true
     · have pairEq : observer.pair fuel left right = some ((observer.pair fuel left right).get found) :=
         (Option.some_get found).symm
@@ -333,27 +333,27 @@ theorem verdict_budget_mono (Fragment : Term → Prop) [DecidablePred Fragment]
           (observer.pair fuel left right).get found := by
         obtain ⟨_, getSome⟩ := Option.eq_some_iff_get_eq.mp pairEq'
         exact getSome
-      rw [dif_pos found, dif_pos found']
+      rw [dite_eq_left found, dite_eq_left found']
       by_cases same : ((observer.pair fuel left right).get found).1 =
           ((observer.pair fuel left right).get found).2
       · have same' : ((observer.pair fuel' left right).get found').1 =
             ((observer.pair fuel' left right).get found').2 := by
           rw [getEq]
           exact same
-        rw [dif_pos same, dif_pos same']
+        rw [dite_eq_left same, dite_eq_left same']
         exact .established _ _
       · have same' : ¬ ((observer.pair fuel' left right).get found').1 =
             ((observer.pair fuel' left right).get found').2 := by
           rw [getEq]
           exact same
-        rw [dif_neg same, dif_neg same']
+        rw [dite_eq_right same, dite_eq_right same']
         exact .refuted _ _
-    · rw [dif_neg found]
+    · rw [dite_eq_right found]
       split_ifs
       · exact .incompleteEstablished _ _
       · exact .incompleteRefuted _ _
       · exact .incomplete _ _
-  · rw [if_neg inside, if_neg inside]
+  · rw [ite_eq_right inside, ite_eq_right inside]
     exact .outsideFragment _
 
 /-- The fragment of terms whose normal form is reached within `budget term`. -/

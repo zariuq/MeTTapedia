@@ -159,21 +159,21 @@ theorem sat_extend_private_iff (e : DVar → U) (injective : Function.Injective 
     · rw [solves_map]
       refine (solves_congr fun v _ => ?_).mpr hτ.1
       have h : ∃ w, e w = e v := ⟨v, rfl⟩
-      simp only [Function.comp, dif_pos h]
+      simp only [Function.comp, dite_eq_left h]
       rw [injective h.choose_spec]
     · rw [Ty.bind_map, Ty.bind_map]
       have left : d.ty.bind ((fun u => if h : ∃ v, e v = u then τ h.choose
           else if h' : ∃ x ∈ F.vars, ι x = u then σ h'.choose else σS u) ∘ e) = d.ty.bind τ := by
         refine Ty.bind_congr _ fun v _ => ?_
         have h : ∃ w, e w = e v := ⟨v, rfl⟩
-        simp only [Function.comp, dif_pos h]
+        simp only [Function.comp, dite_eq_left h]
         rw [injective h.choose_spec]
       have right : F.bind ((fun u => if h : ∃ v, e v = u then τ h.choose
           else if h' : ∃ x ∈ F.vars, ι x = u then σ h'.choose else σS u) ∘ ι) = F.bind σ := by
         refine Ty.bind_congr _ fun x hx => ?_
         have h1 : ¬ ∃ v, e v = ι x := fun ⟨v, hv⟩ => apart v x hv
         have h2 : ∃ y ∈ F.vars, ι y = ι x := ⟨x, hx, rfl⟩
-        simp only [Function.comp, dif_neg h1, dif_pos h2]
+        simp only [Function.comp, dite_eq_right h1, dite_eq_left h2]
         rw [injι h2.choose_spec.2]
       rw [left, right]
       exact hτ.2
@@ -224,19 +224,19 @@ theorem card_guard_private (e : DVar → U) (injective : Function.Injective e) (
   have hc := card_getType_private e injective ι injι S hS freshE F freshF apart j
   unfold guard guardCountPoly
   by_cases h0 : polyCount j F = 0
-  · rw [if_pos (by rw [hc, h0]), if_pos h0]
+  · rw [ite_eq_left (by rw [hc, h0]), ite_eq_left h0]
     by_cases hk : ∃ σ : String → Ty Empty, F.bind σ = .sym kind
-    · rw [if_pos hk, Multiset.card_eq_one]
+    · rw [ite_eq_left hk, Multiset.card_eq_one]
       exact ⟨_, Multiset.filter_eq_self.mpr fun x hx => by
         rw [Multiset.mem_singleton] at hx
         subst hx
         exact metaIff.mpr hk⟩
-    · rw [if_neg hk, Multiset.card_eq_zero, Multiset.filter_eq_nil]
+    · rw [ite_eq_right hk, Multiset.card_eq_zero, Multiset.filter_eq_nil]
       intro x hx
       rw [Multiset.mem_singleton] at hx
       subst hx
       exact fun h => hk (metaIff.mp h)
-  · rw [if_neg (by rw [hc]; exact h0), if_neg h0]
+  · rw [ite_eq_right (by rw [hc]; exact h0), ite_eq_right h0]
     exact hc
 
 end Private
@@ -263,9 +263,9 @@ theorem polyCount_functional (hΓ : Functional Γ) (v : Atom) (F : Ty String) :
     rw [count_eq_ite hΓ]
     split_ifs with h <;> simp [h]
   by_cases h : ∃ σ : String → Ty Empty, count (info Γ v) (F.bind σ) = 1
-  · rw [if_pos (iff.mpr h), if_pos h]
+  · rw [ite_eq_left (iff.mpr h), ite_eq_left h]
     rfl
-  · rw [if_neg (fun h' => h (iff.mp h')), if_neg h]
+  · rw [ite_eq_right (fun h' => h (iff.mp h')), ite_eq_right h]
     rfl
 
 open Classical in
@@ -282,8 +282,8 @@ theorem guardCountPoly_functional (hΓ : Functional Γ) (v : Atom) (ts : List (T
   unfold guardCountPoly
   rw [polyCount_functional hΓ]
   by_cases h : PolyHolds Γ v (.app ts)
-  · rw [if_pos h, if_neg one_ne_zero]
-  · rw [if_neg h, if_pos rfl, if_neg noMeta]
+  · rw [ite_eq_left h, ite_eq_right one_ne_zero]
+  · rw [ite_eq_right h, ite_eq_left rfl, ite_eq_right noMeta]
 
 /-- **Inversion at a private formal**: an application of a constructor typed at
 some instance of a named formal gives its checked fields their instances. -/
@@ -508,7 +508,7 @@ theorem argCountPoly_drop (pre : List (Ty String)) (F : Ty String) (post : List 
       cases us with
       | nil =>
           have unchecked : demand uncheckedFormal ≠ .guarded := by decide
-          simp only [List.nil_append, argCountPoly, if_neg unchecked, one_mul]
+          simp only [List.nil_append, argCountPoly, ite_eq_right unchecked, one_mul]
       | cons _ _ => simp at len
   | cons B pre ih =>
       cases us with
@@ -534,7 +534,7 @@ formal passes the formal's guard once. -/
 theorem guardCountPoly_of_polyHolds (hΓ : Functional Γ) {v : Atom} {F : Ty String}
     (h : PolyHolds Γ v F) (kindName : String) : guardCountPoly (info Γ v) F kindName = 1 := by
   unfold guardCountPoly
-  rw [polyCount_functional hΓ, if_pos h]
+  rw [polyCount_functional hΓ, ite_eq_left h]
   rfl
 
 /-- **A value typed at an instance of a callee's range is typed at an instance of
@@ -607,25 +607,25 @@ theorem allows_extend (k : ℕ) (S : List (Eqn CallVar)) (fresh : ∀ d, atGuard
       · rw [solves_map]
         refine (solves_congr fun v _ => ?_).mpr hτ.1
         have h : ∃ w, atGuard k w = atGuard k v := ⟨v, rfl⟩
-        simp only [Function.comp, dif_pos h]
+        simp only [Function.comp, dite_eq_left h]
         rw [atGuard_injective k h.choose_spec]
       · rw [Ty.bind_map, Ty.bind_map]
         have left : d.ty.bind ((fun u => if h : ∃ v, atGuard k v = u then τ h.choose else ρS u) ∘
             atGuard k) = d.ty.bind τ := by
           refine Ty.bind_congr _ fun v _ => ?_
           have h : ∃ w, atGuard k w = atGuard k v := ⟨v, rfl⟩
-          simp only [Function.comp, dif_pos h]
+          simp only [Function.comp, dite_eq_left h]
           rw [atGuard_injective k h.choose_spec]
         have right : F.bind ((fun u => if h : ∃ v, atGuard k v = u then τ h.choose else ρS u) ∘
             Sum.inl) = F.bind σ := by
           refine Ty.bind_congr _ fun x _ => ?_
           have h : ¬ ∃ v, atGuard k v = Sum.inl x := fun ⟨v, hv⟩ => by cases hv
-          simp only [Function.comp, dif_neg h]
+          simp only [Function.comp, dite_eq_right h]
           exact hσ x
         rw [left, right]
         exact hτ.2
     · have h : ¬ ∃ v, atGuard k v = Sum.inl x := fun ⟨v, hv⟩ => by cases hv
-      simp only [dif_neg h]
+      simp only [dite_eq_right h]
       exact hσ x
 
 /-- A formal that no instance makes a metatype name: an application, or a closed
@@ -702,13 +702,13 @@ theorem guard_shared {Γ : Decls} (hΓ : Functional Γ) (grounded : String → B
     split_ifs with h <;> simp [h]
   have gt := getType_of_eff (atGuard k) S (A.map Sum.inl) (eff_theDeriv hΓ v)
   by_cases h : ∃ σ, Allows S σ ∧ count (info Γ v) (A.bind σ) = 1
-  · rw [if_pos (iff.mpr h)] at gt
-    rw [if_pos h, guard_of_getType _ _ _ _ _ (by rw [gt]; exact Multiset.singleton_ne_zero _), gt]
-  · rw [if_neg (fun hs => h (iff.mp hs))] at gt
-    rw [if_neg h]
+  · rw [ite_eq_left (iff.mpr h)] at gt
+    rw [ite_eq_left h, guard_of_getType _ _ _ _ _ (by rw [gt]; exact Multiset.singleton_ne_zero _), gt]
+  · rw [ite_eq_right (fun hs => h (iff.mp hs))] at gt
+    rw [ite_eq_right h]
     unfold guard
-    rw [gt, Multiset.card_zero, if_pos rfl, Multiset.filter_singleton,
-      if_neg (not_sat_meta hA grounded v)]
+    rw [gt, Multiset.card_zero, ite_eq_left rfl, Multiset.filter_singleton,
+      ite_eq_right (not_sat_meta hA grounded v)]
     rfl
 
 theorem freshFrom_extend {k : ℕ} {S : List (Eqn CallVar)} (h : FreshFrom k S) (d : Deriv)
@@ -744,7 +744,7 @@ theorem guards_shared {Γ : Decls} (hΓ : Functional Γ) (grounded : String → 
       have : ∃ σ, Allows S σ ∧ AllTyped Γ [] [] σ := by
         obtain ⟨σ, hσ⟩ := (sat_iff_allows S).mp hS
         exact ⟨σ, hσ, by simp [AllTyped]⟩
-      rw [if_pos this]
+      rw [ite_eq_left this]
       rfl
   | k, A :: As, v :: vs, S, len, hAs, hS, fresh => by
       obtain ⟨guarded, noMeta⟩ := hAs A (by simp)
@@ -758,10 +758,10 @@ theorem guards_shared {Γ : Decls} (hΓ : Functional Γ) (grounded : String → 
           count (info Γ v) (A.bind σ) = 1 ∧ AllTyped Γ As vs σ := by
         intro σ
         simp only [AllTyped, List.zip_cons_cons, List.mem_cons, forall_eq_or_imp]
-      simp only [guards, guarded, if_true]
+      simp only [guards, guarded, ite_true]
       rw [guard_shared hΓ grounded k S (fun d => fresh k d le_rfl) A noMeta v]
       by_cases h : ∃ σ, Allows S σ ∧ count (info Γ v) (A.bind σ) = 1
-      · rw [if_pos h, Multiset.singleton_bind]
+      · rw [ite_eq_left h, Multiset.singleton_bind]
         have hS₁sat : Sat S₁ := (sat_iff_allows S₁).mpr (by
           obtain ⟨σ, hσ⟩ := h
           exact ⟨σ, (allows₁ σ).mpr hσ⟩)
@@ -779,9 +779,9 @@ theorem guards_shared {Γ : Decls} (hΓ : Functional Γ) (grounded : String → 
             exact ⟨σ, (allows₁ σ).mpr ⟨hσ, ((zip σ).mp hall).1⟩, ((zip σ).mp hall).2⟩
         · rw [hallows, allows₁, zip]
           tauto
-      · rw [if_neg h, Multiset.zero_bind]
+      · rw [ite_eq_right h, Multiset.zero_bind]
         refine ⟨[(.sym "a", .sym "b")], ?_, fun σ => ?_, fun k' d _ => by simp [eqnVars, Eqn.vars]⟩
-        · rw [if_neg]
+        · rw [ite_eq_right]
           rintro ⟨σ, hσ, hall⟩
           exact h ⟨σ, hσ, ((zip σ).mp hall).1⟩
         · constructor
@@ -813,10 +813,10 @@ theorem chainCall_shared {Γ : Decls} (hΓ : Functional Γ) (grounded : String �
     (fun _ _ _ h => by simp [eqnVars] at h)
   rw [hguards]
   by_cases cond : ∃ σ, Allows [] σ ∧ AllTyped Γ As vs σ
-  · rw [if_pos cond, Multiset.singleton_bind]
+  · rw [ite_eq_left cond, Multiset.singleton_bind]
     refine Multiset.bind_congr fun r _ => ?_
     unfold resultGuard
-    rw [if_pos hR, guard_shared hΓ grounded As.length S' (fun d => hfresh As.length d (by omega)) R
+    rw [ite_eq_left hR, guard_shared hΓ grounded As.length S' (fun d => hfresh As.length d (by omega)) R
       noMetaR r]
     have iff : (∃ σ, Allows S' σ ∧ count (info Γ r) (R.bind σ) = 1) ↔
         ∃ σ, AllTyped Γ As vs σ ∧ count (info Γ r) (R.bind σ) = 1 := by
@@ -824,11 +824,11 @@ theorem chainCall_shared {Γ : Decls} (hΓ : Functional Γ) (grounded : String �
       rw [hallows]
       exact ⟨fun h => ⟨h.1.2, h.2⟩, fun h => ⟨⟨allows_nil σ, h.1⟩, h.2⟩⟩
     by_cases h : ∃ σ, AllTyped Γ As vs σ ∧ count (info Γ r) (R.bind σ) = 1
-    · rw [if_pos (iff.mpr h), if_pos h, Multiset.map_singleton]
-    · rw [if_neg (fun h' => h (iff.mp h')), if_neg h, Multiset.map_zero]
-  · rw [if_neg cond, Multiset.zero_bind]
+    · rw [ite_eq_left (iff.mpr h), ite_eq_left h, Multiset.map_singleton]
+    · rw [ite_eq_right (fun h' => h (iff.mp h')), ite_eq_right h, Multiset.map_zero]
+  · rw [ite_eq_right cond, Multiset.zero_bind]
     symm
-    rw [Multiset.bind_congr (g := fun _ => 0) fun r _ => if_neg fun ⟨σ, hall, _⟩ =>
+    rw [Multiset.bind_congr (g := fun _ => 0) fun r _ => ite_eq_right fun ⟨σ, hall, _⟩ =>
       cond ⟨σ, allows_nil σ, hall⟩, Multiset.bind_zero]
 
 /-! ## Facts read at a type with variables -/
@@ -917,7 +917,7 @@ theorem instance_version_eq_protocol {Γ : Decls} (hΓ : Functional Γ) {grounde
           rw [instance_version_eq_protocol hΓ θ hAs hR noMetaR h n ws hws] at hr
           exact version_results h n ws hws r hr) vs hvs]
       refine (Multiset.bind_congr (g := fun r => ({r} : Multiset Atom)) fun r hr => ?_).trans ?_
-      · rw [if_pos ⟨θ, typed,
+      · rw [ite_eq_left ⟨θ, typed,
           (h.results _ (version_results h n) vs hvs r hr).count (noMetaR θ)⟩]
       · rw [Multiset.bind_singleton, Multiset.map_id']
 
@@ -965,7 +965,7 @@ is typed once at `D`, so a constant parameter's fact is the entry fact of the
 instance that `D` fixes. -/
 theorem constant_holds {Γ : Decls} {grounded : String → Bool} {f : String} {D : Ty Empty}
     (row : Γ f = [D.lift]) : Holds Γ grounded (.symbol f) D :=
-  Holds.of_count (by rw [count_symbol_closed Γ f D row, if_pos rfl])
+  Holds.of_count (by rw [count_symbol_closed Γ f D row, ite_eq_left rfl])
 
 /-! ### Private formals in the analysis -/
 
@@ -977,7 +977,7 @@ theorem guardCountPoly_of_entry {Γ : Decls} (hΓ : Functional Γ) {grounded : S
   obtain ⟨τ, hτ⟩ := h
   have hp : PolyHolds Γ v F := ⟨τ, hτ.count (hF τ)⟩
   unfold guardCountPoly
-  rw [polyCount_functional hΓ, if_pos hp]
+  rw [polyCount_functional hΓ, ite_eq_left hp]
   simp
 
 theorem argCountPoly_of_entry {Γ : Decls} (hΓ : Functional Γ) {grounded : String → Bool} :
@@ -1009,12 +1009,12 @@ theorem entryPoly_instance {Γ : Decls} {grounded : String → Bool} :
       refine ⟨fun y => if y ∈ F.vars then τ y else σ' y, .cons (fun _ => ?_) ?_⟩
       · show Holds Γ grounded v (F.bind fun y => if y ∈ F.vars then τ y else σ' y)
         rw [show F.bind (fun y => if y ∈ F.vars then τ y else σ' y) = F.bind τ from
-          Ty.bind_congr F fun y hy => if_pos hy]
+          Ty.bind_congr F fun y hy => ite_eq_left hy]
         exact hτ
       · have same : (Fs.map fun F' => F'.bind fun y => if y ∈ F.vars then τ y else σ' y) =
             Fs.map fun F' => F'.bind σ' :=
           List.map_congr_left fun F' hF' => Ty.bind_congr F' fun y hy =>
-            if_neg fun hyF => priv.1 F' hF' y hyF hy
+            ite_eq_right fun hyF => priv.1 F' hF' y hyF hy
         rw [same]
         exact hσ'
 
@@ -1039,7 +1039,7 @@ theorem private_accepted_version_eq_protocol {Γ : Decls} (hΓ : Functional Γ) 
     (fun ws hws => argCountPoly_of_entry hΓ noMeta hws)
     (fun r hr => by
       show (if ResultGuarded R.lift then guardCount (info Γ r) R (metatype grounded r) else 1) = 1
-      rw [if_pos rg]
+      rw [ite_eq_left rg]
       exact hr.guardCount)
     (fun o o' agree oracle ws hws => ?_) (fun o oracle ws hws r hr => ?_) n vs hvs).1
   · obtain ⟨σ, hσ⟩ := entryPoly_instance priv hws
@@ -1166,7 +1166,7 @@ theorem partsOf_vars : ∀ (k : ℕ) (ds : List Deriv), ∀ t ∈ (partsOf k ds)
 
 theorem eff_single_cands {j : Info} {d : Deriv} (h : j.cands = {d}) : eff j = {d} := by
   unfold eff
-  rw [h, if_neg (by simp)]
+  rw [h, ite_eq_right (by simp)]
 
 /-- An application whose head has no rows has its one tuple derivation. -/
 theorem eff_tuple {h : Atom} {es : List Atom} (hh : HeadFree Γ h) {ds : List Deriv}
@@ -1179,7 +1179,7 @@ theorem eff_tuple {h : Atom} {es : List Atom} (hh : HeadFree Γ h) {ds : List De
     rfl
   apply eff_single_cands
   rw [info_expression, List.map_cons]
-  simp only [nodeInfo, noFun, Multiset.card_zero, if_true, tupleTrees]
+  simp only [nodeInfo, noFun, Multiset.card_zero, ite_true, tupleTrees]
   rw [tupleParts_single 0 _ ds (by rw [← List.map_cons]; exact List.forall₂_map_left_iff.mpr each)]
   rfl
 
@@ -1275,7 +1275,7 @@ theorem structAll_of_safe (hΓ : Functional Γ) (θ : String → Atom) :
         · rw [← hρ₀'']
           refine List.map_congr_left fun t ht => Ty.bind_congr t fun u hu => ?_
           obtain ⟨k', hk, hhead⟩ := partsOf_vars (i + 1) dvs t ht u hu
-          rw [if_neg (by rw [hhead]; intro h; cases h; omega)]
+          rw [ite_eq_right (by rw [hhead]; intro h; cases h; omega)]
 end
 
 /-- `(-> $a $a)`: a parameter whose type variable the result shares. -/
@@ -1310,9 +1310,9 @@ theorem pair_once (hΓ : Functional Γ) (kind : Atom → String) {θ : String �
     rfl
   have g0 : guard (atGuard 0) [] ((Ty.var "a" : Ty String).map Sum.inl) (info Γ v) (kind v) = {S₀} := by
     rw [guard_of_getType _ _ _ _ _ (by
-        rw [Ty.map_var, getType_of_eff _ _ _ hve, if_pos sat0]
+        rw [Ty.map_var, getType_of_eff _ _ _ hve, ite_eq_left sat0]
         exact Multiset.singleton_ne_zero _),
-      Ty.map_var, getType_of_eff _ _ _ hve, if_pos sat0, hdv]
+      Ty.map_var, getType_of_eff _ _ _ hve, ite_eq_left sat0, hdv]
     rfl
   -- the result guard at the store
   have sat1 : Sat (S₀ ++ dr.eqs.map (Eqn.map (atGuard 1)) ++
@@ -1333,16 +1333,16 @@ theorem pair_once (hΓ : Functional Γ) (kind : Atom → String) {θ : String �
       (kind (substA θ v)) = {S₀ ++ dr.eqs.map (Eqn.map (atGuard 1)) ++
         [(dr.ty.map (atGuard 1), (Ty.var (Sum.inl "a") : Ty CallVar))]} := by
     rw [guard_of_getType _ _ _ _ _ (by
-        rw [Ty.map_var, getType_of_eff _ _ _ hre, if_pos sat1]
+        rw [Ty.map_var, getType_of_eff _ _ _ hre, ite_eq_left sat1]
         exact Multiset.singleton_ne_zero _),
-      Ty.map_var, getType_of_eff _ _ _ hre, if_pos sat1]
+      Ty.map_var, getType_of_eff _ _ _ hre, ite_eq_left sat1]
   unfold chainCall
   rw [arrowSplit_arrow]
   dsimp only
   have guarded : demand (Ty.var "a" : Ty String) = .guarded := by decide
-  simp only [guards, guarded, if_true, g0, Multiset.singleton_bind, List.length_singleton]
+  simp only [guards, guarded, ite_true, g0, Multiset.singleton_bind, List.length_singleton]
   unfold resultGuard
-  rw [if_pos (by decide), g1, Multiset.map_singleton]
+  rw [ite_eq_left (by decide), g1, Multiset.map_singleton]
 
 /-- **An uninterpreted value** (`oem_value_uninterpreted`): no symbol of it is
 declared. -/
@@ -1410,9 +1410,9 @@ theorem pair_zero (kind : Atom → String) {v r : Atom} {dv : Deriv} (hve : eff 
     rfl
   have g0 : guard (atGuard 0) [] ((Ty.var "a" : Ty String).map Sum.inl) (info Γ v) (kind v) = {S₀} := by
     rw [guard_of_getType _ _ _ _ _ (by
-        rw [Ty.map_var, getType_of_eff _ _ _ hve, if_pos sat0]
+        rw [Ty.map_var, getType_of_eff _ _ _ hve, ite_eq_left sat0]
         exact Multiset.singleton_ne_zero _),
-      Ty.map_var, getType_of_eff _ _ _ hve, if_pos sat0, hdv]
+      Ty.map_var, getType_of_eff _ _ _ hve, ite_eq_left sat0, hdv]
     rfl
   have g1 : guard (atGuard 1) S₀ ((Ty.var "a" : Ty String).map Sum.inl) (info Γ r) (kind r) = 0 := by
     have none : getType (atGuard 1) S₀ (.var (.inl "a")) (info Γ r) = 0 := by
@@ -1426,7 +1426,7 @@ theorem pair_zero (kind : Atom → String) {v r : Atom} {dv : Deriv} (hve : eff 
       simp only [S₀, solves_singleton, Ty.bind_var', Ty.bind_map] at h0 h1
       exact apart d hd (ρ ∘ atGuard 0) (ρ ∘ atGuard 1) (h0.trans h1.symm)
     unfold guard
-    rw [Ty.map_var, if_pos (by rw [none]; rfl), Multiset.filter_singleton, if_neg]
+    rw [Ty.map_var, ite_eq_left (by rw [none]; rfl), Multiset.filter_singleton, ite_eq_right]
     · rfl
     · rintro ⟨ρ, hρ⟩
       rw [solves_append] at hρ
@@ -1440,9 +1440,9 @@ theorem pair_zero (kind : Atom → String) {v r : Atom} {dv : Deriv} (hve : eff 
   rw [arrowSplit_arrow]
   dsimp only
   have guarded : demand (Ty.var "a" : Ty String) = .guarded := by decide
-  simp only [guards, guarded, if_true, g0, Multiset.singleton_bind, List.length_singleton]
+  simp only [guards, guarded, ite_true, g0, Multiset.singleton_bind, List.length_singleton]
   unfold resultGuard
-  rw [if_pos (by decide), g1, Multiset.map_zero]
+  rw [ite_eq_left (by decide), g1, Multiset.map_zero]
 
 mutual
 /-- The identity substitution leaves a value as it is. -/
@@ -1493,7 +1493,7 @@ theorem PairStores.sat_iff {T : Ty DVar} {a : String} {k m : ℕ} {So Sc : List 
   · rintro ⟨ρ, hρ⟩
     rw [solves_append] at hρ
     let ρ' : CallVar → Ty Empty := fun w => if w = .inl a then (T.map (atGuard k)).bind ρ else ρ w
-    have agree : ∀ w, w ≠ .inl a → ρ' w = ρ w := fun w hw => if_neg hw
+    have agree : ∀ w, w ≠ .inl a → ρ' w = ρ w := fun w hw => ite_eq_right hw
     have hT : (T.map (atGuard k)).bind ρ' = (T.map (atGuard k)).bind ρ := by
       refine Ty.bind_congr _ fun w hw => agree w ?_
       rw [Ty.vars_map, List.mem_map] at hw
@@ -1553,9 +1553,9 @@ theorem guard_closed_pairStores {T : Ty DVar} {a : String} {k m j : ℕ} (hjk : 
       simp [eqnVars, Eqn.vars] at hw
     rw [Multiset.filter_singleton, Multiset.filter_singleton]
     by_cases hs : Sat (So ++ [(.sym kn, A.lift)])
-    · rw [if_pos hs, if_pos ((h.append _ hY).sat_iff.mp hs)]
+    · rw [ite_eq_left hs, ite_eq_left ((h.append _ hY).sat_iff.mp hs)]
       exact .cons (h.append _ hY) .zero
-    · rw [if_neg hs, if_neg fun hs' => hs ((h.append _ hY).sat_iff.mpr hs')]
+    · rw [ite_eq_right hs, ite_eq_right fun hs' => hs ((h.append _ hY).sat_iff.mpr hs')]
       exact .zero
   · exact rel
 
@@ -1592,15 +1592,15 @@ theorem guard_var_uninterp {a : String} {k : ℕ} {S : List (Eqn CallVar)} (hS :
     · obtain ⟨_, _, _, rfl⟩ := hS.2 w hw
       simp
     · rw [solves_singleton]
-      simp only [Ty.bind_var', if_true]
+      simp only [Ty.bind_var', ite_true]
       refine Ty.bind_congr _ fun w hw => ?_
       rw [Ty.vars_map, List.mem_map] at hw
       obtain ⟨d, -, rfl⟩ := hw
       simp [atGuard]
   rw [Ty.map_var, guard_of_getType _ _ _ _ _ (by
-      rw [getType_of_eff _ _ _ hdv, if_pos sat]
+      rw [getType_of_eff _ _ _ hdv, ite_eq_left sat]
       exact Multiset.singleton_ne_zero _),
-    getType_of_eff _ _ _ hdv, if_pos sat, hdve, List.map_nil, List.append_nil]
+    getType_of_eff _ _ _ hdv, ite_eq_left sat, hdve, List.map_nil, List.append_nil]
 
 open Classical in
 /-- **The result guard at `$a` passes an instance of the argument once**, on a store
@@ -1626,10 +1626,10 @@ theorem pair_result_once (hΓ : Functional Γ) (kind : Atom → String) {a : Str
   have agree : ∀ w, w ≠ .inl a → (∀ d, w ≠ atGuard k d) → (∀ d, w ≠ atGuard m d) → ρ w = ρc w := by
     intro w h1 h2 h3
     rcases w with x | ⟨j, d⟩
-    · simp only [ρ, if_neg h1]
+    · simp only [ρ, ite_eq_right h1]
     · have hjk : j ≠ k := fun e => h2 d (by rw [e]; rfl)
       have hjm : j ≠ m := fun e => h3 d (by rw [e]; rfl)
-      simp only [ρ, if_neg hjk, if_neg hjm]
+      simp only [ρ, ite_eq_right hjk, ite_eq_right hjm]
   have atK : ρ ∘ atGuard k = ρ₀ := funext fun d => by simp [ρ, atGuard]
   have atM : ρ ∘ atGuard m = ρ₁ := funext fun d => by simp [ρ, atGuard, Ne.symm hkm]
   have atA : ρ (.inl a) = dr.ty.bind ρ₁ := by simp [ρ]
@@ -1644,9 +1644,9 @@ theorem pair_result_once (hΓ : Functional Γ) (kind : Atom → String) {a : Str
       exact hρ₁
     · rw [Ty.bind_map, atM, Ty.bind_var', atA]
   unfold resultGuard
-  rw [if_pos (by refine ⟨?_, ?_⟩ <;> simp [Unchecked]), Ty.map_var,
-    guard_of_getType _ _ _ _ _ (by rw [getType_of_eff _ _ _ hre, if_pos sat]; exact Multiset.singleton_ne_zero _),
-    getType_of_eff _ _ _ hre, if_pos sat, Multiset.map_singleton]
+  rw [ite_eq_left (by refine ⟨?_, ?_⟩ <;> simp [Unchecked]), Ty.map_var,
+    guard_of_getType _ _ _ _ _ (by rw [getType_of_eff _ _ _ hre, ite_eq_left sat]; exact Multiset.singleton_ne_zero _),
+    getType_of_eff _ _ _ hre, ite_eq_left sat, Multiset.map_singleton]
 
 /-- The stores the guards of closed parameters leave are as many as their count. -/
 theorem card_guards_closed (kind : Atom → String) {k : ℕ} {S : List (Eqn CallVar)} (hS : StoreOK k S)
@@ -1689,8 +1689,8 @@ theorem pair_protocol (hΓ : Functional Γ) (kind : Atom → String) (pre post :
     rw [show 0 + (pre.map (Ty.lift : Ty Empty → Ty String)).length = pre.length by simp]
     have guarded : demand (Ty.var a : Ty String) = .guarded := by
       unfold demand
-      rw [if_neg (fun h => by cases h), if_neg (show ¬ Unchecked (Ty.var a : Ty String) from fun h => h)]
-    simp only [guards, guarded, if_true]
+      rw [ite_eq_right (fun h => by cases h), ite_eq_right (show ¬ Unchecked (Ty.var a : Ty String) from fun h => h)]
+    simp only [guards, guarded, ite_true]
     rw [guard_var_uninterp hS hdv hdve, Multiset.singleton_bind]
     have clearS : PairClear a pre.length (pre.length + 1 + post.length) S := by
       intro w hw
@@ -1870,7 +1870,7 @@ theorem len_guard (grounded : String → Bool) :
       guardCountPoly (info decls (sym "Nil")) listA (metatype grounded (sym "Nil")) = 1 := by
   have formal : listA = Ty.app [.sym "List", .var "a"] := rfl
   refine ⟨?_, ?_, ?_⟩
-  · rw [formal, guardCountPoly_functional decls_functional, if_neg]
+  · rw [formal, guardCountPoly_functional decls_functional, ite_eq_right]
     rintro ⟨σ, hσ⟩
     obtain ⟨σ₁, hσ₁, fields⟩ := ctor_inversion decls_functional cons_row _ rfl _
       (by simp [Named]) hσ
@@ -1886,7 +1886,7 @@ theorem len_guard (grounded : String → Bool) :
     rw [Ty.bind_var', a₂, a₁, count_str] at elem
     have isString : σ "a" = .sym "String" := by
       by_contra h
-      rw [if_neg h] at elem
+      rw [ite_eq_right h] at elem
       cases elem
     rw [isString] at head
     have := count_num_number 1
@@ -1896,9 +1896,9 @@ theorem len_guard (grounded : String → Bool) :
       simpa using h
     rw [numCount] at head
     cases head
-  · rw [formal, guardCountPoly_functional decls_functional, if_pos]
+  · rw [formal, guardCountPoly_functional decls_functional, ite_eq_left]
     exact ⟨fun _ => .sym "String", by simpa [listOf] using string_cell_typed "x"⟩
-  · rw [formal, guardCountPoly_functional decls_functional, if_pos]
+  · rw [formal, guardCountPoly_functional decls_functional, ite_eq_left]
     exact ⟨fun _ => .sym "Number", by simpa [listOf] using count_nil (.sym "Number")⟩
 
 /-- `(-> Number (List $a) (List $a))`: the result shares `$a` with a parameter. -/
@@ -1921,7 +1921,7 @@ theorem shared_nil (grounded : String → Bool) :
   classical
   rw [show sharedRow = arrow [.sym "Number", listA] (.app [.sym "List", .var "a"]) from rfl,
     chainCall_shared decls_functional grounded _ _ _ _ rfl sharedRow_hyps (by decide)
-    (noMeta_app _), Multiset.singleton_bind, if_pos]
+    (noMeta_app _), Multiset.singleton_bind, ite_eq_left]
   refine ⟨fun _ => .sym "Number", fun p hp => ?_, ?_⟩
   · simp only [List.zip_cons_cons, List.zip_nil_right, List.mem_cons, List.not_mem_nil,
       or_false] at hp
@@ -1938,7 +1938,7 @@ theorem shared_strings (grounded : String → Bool) :
   classical
   rw [show sharedRow = arrow [.sym "Number", listA] (.app [.sym "List", .var "a"]) from rfl,
     chainCall_shared decls_functional grounded _ _ _ _ rfl sharedRow_hyps (by decide)
-    (noMeta_app _), Multiset.singleton_bind, if_neg]
+    (noMeta_app _), Multiset.singleton_bind, ite_eq_right]
   rintro ⟨σ, hall, hres⟩
   have arg := hall (listA, app "Cons" [str "x", sym "Nil"]) (by simp)
   obtain ⟨σ₁, hσ₁, fields⟩ := ctor_inversion decls_functional cons_row _ rfl _
@@ -1948,7 +1948,7 @@ theorem shared_strings (grounded : String → Bool) :
   rw [Ty.bind_var', a₁, count_str] at elem
   have isString : σ "a" = .sym "String" := by
     by_contra h
-    rw [if_neg h] at elem
+    rw [ite_eq_right h] at elem
     cases elem
   obtain ⟨σ₂, hσ₂, fields₂⟩ := ctor_inversion decls_functional cons_row _ rfl _
     (by simp [Named]) hres
@@ -2078,7 +2078,7 @@ theorem build_off_instance (grounded : String → Bool) :
     rw [show (arrow [.sym "Number", listA] listA : Ty String) =
         arrow [.sym "Number", listA] (.app [.sym "List", .var "a"]) from rfl,
       chainCall_shared decls_functional grounded _ _ _ _ rfl sharedRow_hyps (by decide)
-      (noMeta_app _), body, Multiset.singleton_bind, if_pos]
+      (noMeta_app _), body, Multiset.singleton_bind, ite_eq_left]
     refine ⟨fun _ => .sym "String", fun p hp => ?_, by simpa [listOf] using string_cell_typed "a"⟩
     simp only [List.zip_cons_cons, List.zip_nil_right, List.mem_cons, List.not_mem_nil,
       or_false] at hp
@@ -2090,7 +2090,7 @@ theorem build_off_instance (grounded : String → Bool) :
     have notMeta : ¬ MetaName listNumber := by simp [MetaName, listNumber, listOf]
     have guardedList : demand ((listNumber : Ty Empty).lift) = .guarded := by
       simp [demand, listNumber, listOf, Ty.lift, Unchecked]
-    simp only [argCount, guardedList, if_true, guardCount_of_not_meta notMeta, untyped,
+    simp only [argCount, guardedList, ite_true, guardCount_of_not_meta notMeta, untyped,
       zero_mul, mul_zero, zero_nsmul]
 
 /-! ### A constant function parameter -/
@@ -2252,11 +2252,11 @@ theorem eff_incOne : ∃ E, eff (info decls (.expression [sym "inc", num 1])) = 
   have funT : funTrees (info decls (sym "inc")) [info decls (num 1)] =
       {⟨(Ty.sym "Number").map DVar.own, ctorEqs 1 [.sym "Number"] [classDeriv "Number"]⟩} := by
     rw [info_symbol, row, funTrees_arrow _ _ _ _ rfl, args, Multiset.map_singleton,
-      Multiset.filter_singleton, if_pos sat]
+      Multiset.filter_singleton, ite_eq_left sat]
   refine ⟨ctorEqs 1 [.sym "Number"] [classDeriv "Number"], eff_single_cands ?_⟩
   rw [info_expression]
   simp only [List.map_cons, List.map_nil, nodeInfo, funT, Multiset.card_singleton, one_ne_zero,
-    if_false]
+    ite_false]
   rfl
 
 /-- **The pair accepts instances that keep the heads free**: `($g 1)` with `$g`
@@ -2468,7 +2468,7 @@ theorem pairP_shared (grounded : String → Bool) :
       subst hA
       exact ⟨by decide, noMeta_app _⟩
     rw [chainCall_shared decls_functional grounded _ _ _ _ rfl hAs (by decide)
-      (fun σ => by rw [Ty.lift_bind_ground]; simp [MetaName]), Multiset.singleton_bind, if_neg]
+      (fun σ => by rw [Ty.lift_bind_ground]; simp [MetaName]), Multiset.singleton_bind, ite_eq_right]
     rintro ⟨σ, hall, -⟩
     have five := hall (listA, cons5) (by simp)
     have strs := hall (listA, consS) (by simp)
@@ -2484,11 +2484,11 @@ theorem pairP_shared (grounded : String → Bool) :
     rw [Ty.bind_var', a₂, count_str] at hs
     have e₁ : σ "a" = .sym "Number" := by
       by_contra h
-      rw [if_neg h] at hn
+      rw [ite_eq_right h] at hn
       cases hn
     have e₂ : σ "a" = .sym "String" := by
       by_contra h
-      rw [if_neg h] at hs
+      rw [ite_eq_right h] at hs
       cases hs
     rw [e₁] at e₂
     simp at e₂
@@ -2498,11 +2498,11 @@ theorem pairP_shared (grounded : String → Bool) :
     have strTyped : PolyHolds decls consS listA :=
       ⟨fun _ => .sym "String", by simpa [listA, listOf] using string_cell_typed "s"⟩
     have unchecked : demand uncheckedFormal ≠ .guarded := by decide
-    simp only [argCountPoly, if_neg unchecked, if_pos (show demand listA = .guarded by decide),
+    simp only [argCountPoly, ite_eq_right unchecked, ite_eq_left (show demand listA = .guarded by decide),
       guardCountPoly_of_polyHolds decls_functional strTyped, mul_one, one_nsmul,
       Multiset.singleton_bind]
     have notMeta : ¬ MetaName (Ty.sym "Number") := by simp [MetaName]
-    rw [if_pos (by decide), guardCount_of_not_meta notMeta, count_int, one_nsmul]
+    rw [ite_eq_left (by decide), guardCount_of_not_meta notMeta, count_int, one_nsmul]
 
 /-- **A range that matches no instance of the formal is outside the rule**:
 `(: mktree (-> Number (Tree2 Number)))`'s range is no instance of `lenP`'s
@@ -2595,7 +2595,7 @@ theorem lead_succ (grounded : String → Bool) (k : ℕ) (o : Option (Ty Empty))
     machineRunS decls grounded leadOwe leadSteps (k + 1) o .lead [x, num n] =
       machineRunS decls grounded leadOwe leadSteps k (o.or (classOf x)) .lead [x, num (n - 1)] := by
   show (leadSteps .lead _ [x, num n]).bind _ = _
-  simp only [leadSteps, if_neg hn, Multiset.singleton_bind, leadOwe]
+  simp only [leadSteps, ite_eq_right hn, Multiset.singleton_bind, leadOwe]
 
 theorem flip_zero (grounded : String → Bool) (k : ℕ) (o : Option (Ty Empty)) (x : Atom) :
     machineRunS decls grounded leadOwe leadSteps (k + 1) o .flip [num 0, x] =
@@ -2607,7 +2607,7 @@ theorem flip_succ (grounded : String → Bool) (k : ℕ) (o : Option (Ty Empty))
     machineRunS decls grounded leadOwe leadSteps (k + 1) o .flip [num n, x] =
       machineRunS decls grounded leadOwe leadSteps k (o.or (classOf x)) .flip [num (n - 1), x] := by
   show (leadSteps .flip _ [num n, x]).bind _ = _
-  simp only [leadSteps, if_neg hn, Multiset.singleton_bind, leadOwe]
+  simp only [leadSteps, ite_eq_right hn, Multiset.singleton_bind, leadOwe]
 
 /-- **`$t` first, as an owed class** (`lead` of `prepared_parameter_range`): `(lead
 "s" 3)` runs as an activation owing `String`, the class of its argument at `$t`,
@@ -2627,7 +2627,7 @@ theorem lead_chain (grounded : String → Bool) (k : ℕ) :
     norm_num
     rw [lead_zero]
     simp only [owedCheck]
-    rw [rangeCheck_value grounded (g := .string "s") (c := "String") rfl notMetaS, if_pos rfl]
+    rw [rangeCheck_value grounded (g := .string "s") (c := "String") rfl notMetaS, ite_eq_left rfl]
   · rw [← machine_call_eq_protocol decls_functional (lead_hyps grounded) (h := .lead)
       ⟨"Number", num 4, 2, .inl rfl, rfl, rfl, rfl⟩]
     simp only [leadOwe, classOf_literal (c := "Number") (x := num 4) rfl]
@@ -2635,7 +2635,7 @@ theorem lead_chain (grounded : String → Bool) (k : ℕ) :
     norm_num
     rw [lead_zero]
     simp only [owedCheck]
-    rw [rangeCheck_value grounded (g := .int 4) (c := "Number") rfl notMeta, if_pos rfl]
+    rw [rangeCheck_value grounded (g := .int 4) (c := "Number") rfl notMeta, ite_eq_left rfl]
 
 /-- **An answer of another class than the argument's** (`flip` of
 `prepared_parameter_range`): `(flip 2 "s")` owes `String`, and its answer `7` is
@@ -2654,7 +2654,7 @@ theorem flip_chain (grounded : String → Bool) (k : ℕ) :
     norm_num
     rw [flip_zero]
     simp only [owedCheck]
-    rw [rangeCheck_value grounded (g := .int 7) (c := "Number") rfl notMetaS, if_neg (by decide)]
+    rw [rangeCheck_value grounded (g := .int 7) (c := "Number") rfl notMetaS, ite_eq_right (by decide)]
   · rw [← machine_call_eq_protocol decls_functional (lead_hyps grounded) (h := .flip)
       ⟨"Number", num 5, 2, .inl rfl, rfl, rfl, rfl⟩]
     simp only [leadOwe, classOf_literal (c := "Number") (x := num 5) rfl]
@@ -2662,7 +2662,7 @@ theorem flip_chain (grounded : String → Bool) (k : ℕ) :
     norm_num
     rw [flip_zero]
     simp only [owedCheck]
-    rw [rangeCheck_value grounded (g := .int 7) (c := "Number") rfl notMeta, if_pos rfl]
+    rw [rangeCheck_value grounded (g := .int 7) (c := "Number") rfl notMeta, ite_eq_left rfl]
 
 end Controls
 

@@ -138,7 +138,7 @@ theorem decode_encode (parts : Parts) (word : BitVec 64) (encoded : encode? part
     decode? word = some parts := by
   have details := encoded_toNat parts word encoded
   have source : frameIdentity.encode [parts.handle, parts.generation] = some word.toNat := by
-    rw [encode_nat_exact, if_pos details.1, details.2.1]
+    rw [encode_nat_exact, ite_eq_left details.1, details.2.1]
   have returned := Code.decode_encode facts source
   simp [decode?, returned]
 
@@ -152,7 +152,7 @@ theorem locate_live (word : Nat) (bound : word < 2 ^ 62) :
     frameIdentity.trie.locate 64 word = (liveCase, 0, 2) := by
   have high : word / 2 ^ 63 = 0 := Nat.div_eq_of_lt (by omega)
   have low : word / 2 ^ 62 = 0 := Nat.div_eq_of_lt bound
-  simp only [frameIdentity, Trie.locate, Nat.reduceSub, high, low, if_true,
+  simp only [frameIdentity, Trie.locate, Nat.reduceSub, high, low, ite_true,
     Nat.mod_eq_of_lt (show word < 2 ^ 63 by omega), Nat.zero_add, Nat.reduceAdd]
 
 theorem parts_live (word : Nat) (bound : word < 2 ^ 62) :
@@ -168,10 +168,10 @@ theorem reserved_case (word : Nat) (reserved : 2 ^ 62 ≤ word) :
   by_cases bound : word < 2 ^ 63
   · have high : word / 2 ^ 63 = 0 := Nat.div_eq_of_lt bound
     have low : ¬word / 2 ^ 62 = 0 := by omega
-    simp only [frameIdentity, Trie.locate, Nat.reduceSub, high, if_true,
-      Nat.mod_eq_of_lt bound, low, if_false, reserved01]
+    simp only [frameIdentity, Trie.locate, Nat.reduceSub, high, ite_true,
+      Nat.mod_eq_of_lt bound, low, ite_false, reserved01]
   · have high : ¬word / 2 ^ 63 = 0 := by omega
-    simp only [frameIdentity, Trie.locate, Nat.reduceSub, high, if_false, reserved1]
+    simp only [frameIdentity, Trie.locate, Nat.reduceSub, high, ite_false, reserved1]
 
 theorem decode_nat_exact (word : Nat) :
     frameIdentity.decode word =
@@ -190,7 +190,7 @@ theorem decode_nat_exact (word : Nat) :
       live_admits ⟨word % 2 ^ 32, word / 2 ^ 32⟩, decide_eq_true_eq, test, bound, true_and]
   · have reserved := reserved_case word (by omega)
     simp only [Code.decode, show frameIdentity.width = 64 from rfl, Case.admits, reserved,
-      Bool.not_true, Bool.false_and, Bool.and_false, Bool.false_eq_true, if_false, bound, false_and]
+      Bool.not_true, Bool.false_and, Bool.and_false, Bool.false_eq_true, ite_false, bound, false_and]
 
 theorem decode_exact (word : BitVec 64) :
     decode? word =
@@ -206,7 +206,7 @@ theorem encode_decode (word : BitVec 64) (parts : Parts) (decoded : decode? word
   next admitted =>
     cases Option.some.inj decoded
     have source : frameIdentity.decode word.toNat = some [word.toNat % 2 ^ 32, word.toNat / 2 ^ 32] := by
-      rw [decode_nat_exact, if_pos admitted]
+      rw [decode_nat_exact, ite_eq_left admitted]
     have encoded := Code.encode_decode facts source
     change (frameIdentity.encode [word.toNat % 2 ^ 32, word.toNat / 2 ^ 32]).map (BitVec.ofNat 64) = some word
     rw [encoded]
@@ -222,16 +222,16 @@ theorem decoded_valid (word : BitVec 64) (parts : Parts) (decoded : decode? word
   (encoded_toNat parts word (encode_decode word parts decoded)).1
 
 theorem reserved_rejected (word : BitVec 64) (reserved : 2 ^ 62 ≤ word.toNat) : decode? word = none := by
-  rw [decode_exact, if_neg (by omega)]
+  rw [decode_exact, ite_eq_right (by omega)]
 
 theorem zero_handle_rejected (word : BitVec 64) (zero : word.toNat % 2 ^ 32 = 0) : decode? word = none := by
-  rw [decode_exact, if_neg (by omega)]
+  rw [decode_exact, ite_eq_right (by omega)]
 
 theorem zero_generation_rejected (word : BitVec 64) (zero : word.toNat / 2 ^ 32 = 0) : decode? word = none := by
-  rw [decode_exact, if_neg (by omega)]
+  rw [decode_exact, ite_eq_right (by omega)]
 
 theorem invalid_not_wrapped (parts : Parts) (invalid : ¬Valid parts) : encode? parts = none := by
-  rw [encode_exact, if_neg invalid]
+  rw [encode_exact, ite_eq_right invalid]
 
 theorem arity : ∀ leaf ∈ frameIdentity.trie.leaves, leaf.1.places.length = 2 := by
   intro leaf member
@@ -281,7 +281,7 @@ theorem generated_admitted_parts (parts : Parts) (word : BitVec 64) (encoded : e
     (LayoutBitVec.evalBV [word] (LayoutLowering.partExpr 64 1 frameIdentity.trie 0)).map BitVec.toNat = some parts.generation := by
   have details := encoded_toNat parts word encoded
   have source : frameIdentity.encode [parts.handle, parts.generation] = some word.toNat := by
-    rw [encode_nat_exact, if_pos details.1, details.2.1]
+    rw [encode_nat_exact, ite_eq_left details.1, details.2.1]
   have read := Code.decode_parts (Code.decode_encode facts source)
   constructor
   · simpa only [read, List.getD_cons_zero] using generated_part word 0
@@ -292,7 +292,7 @@ theorem native_hot_fields (parts : Parts) (word : BitVec 64) (encoded : encode? 
     Mettapedia.GSLT.LanguageDef.LayoutAlgebra.get word.toNat 32 30 = parts.generation := by
   have details := encoded_toNat parts word encoded
   have source : frameIdentity.encode [parts.handle, parts.generation] = some word.toNat := by
-    rw [encode_nat_exact, if_pos details.1, details.2.1]
+    rw [encode_nat_exact, ite_eq_left details.1, details.2.1]
   have read := Code.decode_parts (Code.decode_encode facts source)
   rw [parts_live word.toNat details.2.2] at read
   simp only [List.cons.injEq, and_true] at read

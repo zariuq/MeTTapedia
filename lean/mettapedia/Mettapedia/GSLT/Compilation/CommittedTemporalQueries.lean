@@ -42,8 +42,9 @@ theorem check_iff (D : Finset S.Term) (rows : S.Term → Finset S.Term)
     (read : Expr → P → Bool) (tests : List (Expr → Bool)) (f : Formula P) :
     check D rows s encode read tests f = true ↔
       ∃ w, Compatible R p moves physical (encode s.val) tests w ∧ Holds read w f 0 := by
-  refine (TemporalPrefixVerdicts.region_may (S := S) D rows closed covers s (fun x a => read (encode x) a)
-    (tests.map fun c x => c (encode x)) f).trans ?_
+  unfold check
+  rw [TemporalPrefixVerdicts.region_may (S := S) D rows closed covers s (fun x => read (encode x))
+    (tests.map fun c x => c (encode x)) f]
   constructor
   · rintro ⟨path,⟨start,edges,fits⟩,yes⟩
     refine ⟨fun t => encode (path t),⟨(words _).mpr ⟨path,start,edges,fun _ => rfl⟩,

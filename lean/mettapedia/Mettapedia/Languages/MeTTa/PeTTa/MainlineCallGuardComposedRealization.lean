@@ -120,7 +120,7 @@ theorem stopRun_arguments (owner : SpaceOwner) (revision : Nat) (head : String) 
       cases compileArgMode expected with
       | none => simp [observable]
       | some mode =>
-          simp only [observable, Bool.false_eq_true, if_false]
+          simp only [observable, Bool.false_eq_true, ite_false]
           rw [stopRun_arguments owner revision head arity declaration remaining accepted inputs
             (modes ++ [mode])]
           cases compileArgumentModes inputs with
@@ -140,10 +140,10 @@ theorem stopRun_budget (control : CompileControl) :
           by_cases relevant : Relevant declaration head arity
           · show stopRun (declaration.inputTypes.length + 2 + 1) _ = _
             rw [stopRun]
-            simp only [fineOf, compileLanguageStep?, relevant, if_true, observable,
-              Bool.false_eq_true, if_false]
+            simp only [fineOf, compileLanguageStep?, relevant, ite_true, observable,
+              Bool.false_eq_true, ite_false]
             rw [stopRun_arguments]
-            simp only [compileStep?, relevant, if_true, compileGuard, List.nil_append]
+            simp only [compileStep?, relevant, ite_true, compileGuard, List.nil_append]
             cases compileArgumentModes declaration.inputTypes with
             | none => rfl
             | some modes =>

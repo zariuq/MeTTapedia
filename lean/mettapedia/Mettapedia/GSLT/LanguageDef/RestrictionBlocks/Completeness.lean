@@ -161,16 +161,16 @@ theorem IsOrder.lt {count : Nat} {order : List Nat} (isOrder : IsOrder count ord
 
 theorem permute_lt {count : Nat} {order : List Nat} (isOrder : IsOrder count order) {index : Nat}
     (inside : index < count) : Prenex.permute count order index < count := by
-  simp only [Prenex.permute, if_pos inside]
+  simp only [Prenex.permute, ite_eq_left inside]
   exact isOrder.lt inside
 
 theorem permute_of_lt {count : Nat} {order : List Nat} (length : order.length = count) {index : Nat}
     (inside : index < count) : Prenex.permute count order index = order[index]'(by omega) := by
-  simp only [Prenex.permute, if_pos inside, List.getD_eq_getElem _ _ (by omega : index < order.length)]
+  simp only [Prenex.permute, ite_eq_left inside, List.getD_eq_getElem _ _ (by omega : index < order.length)]
 
 theorem permute_of_ge {count : Nat} (order : List Nat) {index : Nat} (outside : ¬ index < count) :
     Prenex.permute count order index = index := by
-  simp only [Prenex.permute, if_neg outside]
+  simp only [Prenex.permute, ite_eq_right outside]
 
 /-- **Renaming by one order and then another is renaming by a third.** -/
 theorem permute_comp {count : Nat} (first : List Nat) {second : List Nat} (secondOrder : IsOrder count second) :
@@ -190,7 +190,7 @@ theorem range_map_permute {count : Nat} {order : List Nat} (isOrder : IsOrder co
   · simp [isOrder.length]
   · intro index first second
     simp only [List.getElem_map, List.getElem_range, Prenex.permute]
-    rw [if_pos (by simpa using first), List.getD_eq_getElem _ _ second]
+    rw [ite_eq_left (by simpa using first), List.getD_eq_getElem _ _ second]
 
 /-- The composite of two orders is an order. -/
 theorem IsOrder.comp {count : Nat} {first second : List Nat} (firstOrder : IsOrder count first)
@@ -237,14 +237,14 @@ theorem permute_inverse {count : Nat} {order : List Nat} (isOrder : IsOrder coun
   by_cases inside : index < count
   · have length := isOrder.length
     have value : Prenex.permute count order index = order[index]'(by omega) := by
-      simp only [Prenex.permute, if_pos inside, List.getD_eq_getElem _ _ (by omega : index < order.length)]
+      simp only [Prenex.permute, ite_eq_left inside, List.getD_eq_getElem _ _ (by omega : index < order.length)]
     rw [value]
     have valueInside : order[index]'(by omega) < count := isOrder.getElem_lt _
-    simp only [Prenex.permute, if_pos valueInside, inverse]
+    simp only [Prenex.permute, ite_eq_left valueInside, inverse]
     rw [List.getD_eq_getElem _ _ (by simpa using valueInside)]
     simp only [List.getElem_map, List.getElem_range]
     exact isOrder.nodup.idxOf_getElem _ _
-  · simp only [Prenex.permute, if_neg inside]
+  · simp only [Prenex.permute, ite_eq_right inside]
 
 /-! ## Renamings -/
 
@@ -457,7 +457,7 @@ theorem rename_liftBVars_zero {inner outer : Nat → Nat} (shift : Nat)
   rw [liftBVars_eq_rename, liftBVars_eq_rename, rename_comp, rename_comp]
   congr 1
   funext index
-  simp only [Function.comp, shiftAbove, Nat.not_lt_zero, if_false]
+  simp only [Function.comp, shiftAbove, Nat.not_lt_zero, ite_false]
   exact same index
 
 /-- **Renaming commutes with putting blocks side by side.** -/
@@ -472,7 +472,7 @@ theorem par_renameOuter (relabel : Nat → Nat) (first second : Prenex) :
     rw [liftBVars_eq_rename, liftBVars_eq_rename, rename_comp, rename_comp]
     congr 1
     funext index
-    simp only [Function.comp, shiftAbove, Nat.not_lt_zero, if_false, liftIndex]
+    simp only [Function.comp, shiftAbove, Nat.not_lt_zero, ite_false, liftIndex]
     split_ifs with first second <;> try omega
     rw [show index + inner - (outer + inner) = index - outer by omega]
     omega
@@ -587,11 +587,11 @@ mutual
       rw [renamedIs, decompose_multiset notRestriction, decompose_multiset renamedNotRestriction,
         decompose_renameOuter relabel argument]
       by_cases empty : decompose block argument = Prenex.nil
-      · rw [if_pos ⟨listed, by rw [empty, nil_renameOuter]⟩, if_pos ⟨listed, empty⟩, nil_renameOuter]
+      · rw [ite_eq_left ⟨listed, by rw [empty, nil_renameOuter]⟩, ite_eq_left ⟨listed, empty⟩, nil_renameOuter]
       · have notEmpty : ¬ (label ∈ block.emptyUnits ∧ (decompose block argument).renameOuter relabel = Prenex.nil) := by
           rintro ⟨-, renamedNil⟩
           exact empty (renameOuter_eq_nil renamedNil)
-        rw [if_neg notEmpty, if_neg (fun both => empty both.2), atom_renameOuter, renamedIs]
+        rw [ite_eq_right notEmpty, ite_eq_right (fun both => empty both.2), atom_renameOuter, renamedIs]
     have renamedNotEmpty : ∀ label argument,
         rename relabel pattern = .apply label [argument] → label ∉ block.emptyUnits := by
       intro label argument equal listed
@@ -1001,7 +1001,7 @@ theorem Similar.close {fuel : Nat} {first second : Prenex} (similar : Similar bl
       simp only [Function.comp]
       by_cases inside : index < count
       · have below := permute_lt isOrder inside
-        simp only [dropIndex, if_pos inside, if_pos below]
+        simp only [dropIndex, ite_eq_left inside, ite_eq_left below]
       · rw [show dropIndex count index = index - 1 by simp [dropIndex, inside], permute_ge isOrder (by omega),
           permute_ge isOrder (by omega)]
         simp [dropIndex, inside]
@@ -1031,9 +1031,9 @@ theorem permute_after {count : Nat} {order : List Nat} (isOrder : IsOrder count 
   funext index
   have length := isOrder.length
   by_cases low : index < before
-  · rw [if_pos low, permute_of_lt (by simp [length]; omega) (by omega), List.getElem_append_left (by simpa using low)]
+  · rw [ite_eq_left low, permute_of_lt (by simp [length]; omega) (by omega), List.getElem_append_left (by simpa using low)]
     simp
-  · rw [if_neg low]
+  · rw [ite_eq_right low]
     by_cases inside : index < count + before
     · rw [permute_of_lt (by simp [length]; omega) inside, List.getElem_append_right (by simpa using Nat.le_of_not_gt low),
         permute_of_lt length (by omega)]
@@ -1069,8 +1069,8 @@ theorem rename_shifted_lift_other {before count : Nat} {relabel : Nat → Nat} (
   simp only [Function.comp, shiftAbove]
   by_cases low : index < before
   · simp [low]
-  · simp only [low, if_false]
-    rw [if_neg (by omega), confined.above _ (by omega)]
+  · simp only [low, ite_false]
+    rw [ite_eq_right (by omega), confined.above _ (by omega)]
     omega
 
 theorem rename_confined_lift {count : Nat} {relabel : Nat → Nat} (confined : Confined count relabel) :
@@ -1079,7 +1079,7 @@ theorem rename_confined_lift {count : Nat} {relabel : Nat → Nat} (confined : C
   simp only [Function.comp, liftBVars_eq_rename, rename_comp]
   congr 1
   funext index
-  simp only [Function.comp, shiftAbove, Nat.not_lt_zero, if_false]
+  simp only [Function.comp, shiftAbove, Nat.not_lt_zero, ite_false]
   exact confined.above _ (by omega)
 
 theorem rename_confined_lift_other {count shift : Nat} {relabel : Nat → Nat} (confined : Confined count relabel) :
@@ -1091,7 +1091,7 @@ theorem rename_confined_lift_other {count shift : Nat} {relabel : Nat → Nat} (
   simp only [Function.comp, shiftAbove]
   by_cases inside : index < count
   · simp [inside, confined.below _ inside]
-  · rw [if_neg inside, confined.above _ (by omega), confined.above _ (by omega), if_neg (by omega)]
+  · rw [ite_eq_right inside, confined.above _ (by omega), confined.above _ (by omega), ite_eq_right (by omega)]
 
 /-- **A block beside similar blocks keeps them similar**, on either side. -/
 theorem Similar.par_left {fuel : Nat} {first second : Prenex} (similar : Similar block fuel first second) (other : Prenex) :
@@ -1215,13 +1215,13 @@ theorem permute_exchangeBlocks (first second : Nat) :
   funext index
   have length : (exchangeBlocks first second).length = second + first := by simp [exchangeBlocks]
   by_cases low : index < second
-  · rw [if_pos low, permute_of_lt length (by omega)]
+  · rw [ite_eq_left low, permute_of_lt length (by omega)]
     simp [exchangeBlocks, low]
-  · rw [if_neg low]
+  · rw [ite_eq_right low]
     by_cases inside : index < second + first
-    · rw [if_pos inside, permute_of_lt length inside]
+    · rw [ite_eq_left inside, permute_of_lt length inside]
       simp [exchangeBlocks, List.getElem_append, low]
-    · rw [if_neg inside, permute_of_ge _ inside]
+    · rw [ite_eq_right inside, permute_of_ge _ inside]
 
 /-- **Blocks side by side commute**, up to the order of their restrictions. -/
 theorem par_comm_similar (fuel : Nat) (first second : Prenex) : Similar block fuel (first.par second) (second.par first) := by
@@ -1257,7 +1257,7 @@ theorem par_comm_similar (fuel : Nat) (first second : Prenex) : Similar block fu
 theorem liftIndex_shiftAbove_zero (cutoff shift : Nat) :
     liftIndex cutoff (shiftAbove 0 shift) = shiftAbove cutoff shift := by
   funext index
-  simp only [liftIndex, shiftAbove, Nat.not_lt_zero, if_false]
+  simp only [liftIndex, shiftAbove, Nat.not_lt_zero, ite_false]
   split_ifs <;> omega
 
 theorem mentions_liftBVars_zero (index shift : Nat) (component : Pattern) :
@@ -1266,7 +1266,7 @@ theorem mentions_liftBVars_zero (index shift : Nat) (component : Pattern) :
   rw [mentions_iff, mentions_iff, liftBVars_eq_rename, freeIn_rename]
   constructor
   · rintro ⟨original, free, equal⟩
-    simp only [shiftAbove, Nat.not_lt_zero, if_false] at equal
+    simp only [shiftAbove, Nat.not_lt_zero, ite_false] at equal
     rwa [show index = original by omega]
   · intro free
     exact ⟨index, free, by simp [shiftAbove]⟩
@@ -1310,7 +1310,7 @@ theorem extrusion_block (first other : Prenex) :
       apply rename_congr
       intro index free
       have different : index ≠ count := fun equal => unused component member (equal ▸ free)
-      simp only [Function.comp, shiftAbove, dropIndex, Nat.not_lt_zero, if_false]
+      simp only [Function.comp, shiftAbove, dropIndex, Nat.not_lt_zero, ite_false]
       split_ifs <;> omega
     · refine List.map_congr_left fun component _ => ?_
       simp only [Function.comp, liftBVars_eq_rename, rename_comp]
@@ -2026,7 +2026,7 @@ theorem emptyMultiset_nil {label : String} (listed : label ∈ block.emptyUnits)
       .apply block.restrict [.lambda binder body] := by
     intro binder body equal
     simp at equal
-  rw [decompose_multiset notRestriction, if_pos ⟨listed, by rw [decompose_bag]; rfl⟩]
+  rw [decompose_multiset notRestriction, ite_eq_left ⟨listed, by rw [decompose_bag]; rfl⟩]
 
 /-- **Every authored instance of the static theory gives similar blocks.** -/
 theorem instance_similar (fuel : Nat) {base : BasePremiseEvaluator} {premiseFuel : Nat} {source target : Pattern}
@@ -2113,7 +2113,7 @@ theorem freePast_par (first second : Prenex) (index : Nat) :
   · rintro ⟨_, (⟨component, member, rfl⟩ | ⟨component, member, rfl⟩), free⟩
     · rw [liftBVars_eq_rename, freeIn_rename] at free
       obtain ⟨original, originalFree, equal⟩ := free
-      simp only [shiftAbove, Nat.not_lt_zero, if_false] at equal
+      simp only [shiftAbove, Nat.not_lt_zero, ite_false] at equal
       exact .inl ⟨component, member, by rwa [show index + a = original by omega]⟩
     · rw [liftBVars_eq_rename, freeIn_rename] at free
       obtain ⟨original, originalFree, equal⟩ := free
@@ -2299,7 +2299,7 @@ theorem Similar.renameOuter {fuel : Nat} {first second : Prenex} (similar : Simi
     simp only [Function.comp, liftIndex]
     by_cases inside : index < count
     · simp [inside, confined.below _ inside]
-    · rw [if_neg inside, confined.above _ (by omega), confined.above _ (by omega), if_neg inside]
+    · rw [ite_eq_right inside, confined.above _ (by omega), confined.above _ (by omega), ite_eq_right inside]
   simp only [Prenex.renameOuter]
   rw [commute]
   exact forall₂_alike_rename _ related
@@ -2687,14 +2687,14 @@ theorem component_canon {context : OneHoleContext} (notHole : 0 < frames context
   | apply constructor before middle after =>
       have middleObject := isObject_apply_member object
       by_cases isMultiset : constructor ∈ block.multisets
-      · simp only [OneHoleContext.fill, canonComponentWith, if_pos isMultiset, List.map_append, List.map_cons]
+      · simp only [OneHoleContext.fill, canonComponentWith, ite_eq_left isMultiset, List.map_append, List.map_cons]
         congr 3
         have secondObject : isObjectPattern (middle.fill second) = true := by
           rw [← isObject_fill_congr pair.object middle]
           exact middleObject
         exact canonMultisetWith_eq_of_similar middleObject secondObject
           (inner middle (by simp only [frames]; omega) pair spare (by simp [frames] at enough; omega) middleObject)
-      simp only [OneHoleContext.fill, canonComponentWith, if_neg isMultiset, List.map_append, List.map_cons]
+      simp only [OneHoleContext.fill, canonComponentWith, ite_eq_right isMultiset, List.map_append, List.map_cons]
       congr 3
       cases middle with
       | hole =>
@@ -2842,14 +2842,14 @@ theorem context_similar_step {context : OneHoleContext} (inner : Undetected bloc
       by_cases firstEmpty : decompose block (inner'.fill first) = Prenex.nil
       · have secondEmpty := middleSimilar.eq_nil firstEmpty
         rw [filledIs, filledIs, decompose_multiset (notRestriction _), decompose_multiset (notRestriction _),
-          if_pos ⟨listed, firstEmpty⟩, if_pos ⟨listed, secondEmpty⟩]
+          ite_eq_left ⟨listed, firstEmpty⟩, ite_eq_left ⟨listed, secondEmpty⟩]
         exact Similar.refl fuel _
       · have secondNotEmpty : decompose block (inner'.fill second) ≠ Prenex.nil := fun secondEmpty =>
           firstEmpty (middleSimilar.symm.eq_nil secondEmpty)
         have atoms := Similar.of_alike (component_alike positive inner pair enough object)
         rw [filledIs, filledIs] at atoms ⊢
         rw [decompose_multiset (notRestriction _), decompose_multiset (notRestriction _),
-          if_neg (fun both => firstEmpty both.2), if_neg (fun both => secondNotEmpty both.2)]
+          ite_eq_right (fun both => firstEmpty both.2), ite_eq_right (fun both => secondNotEmpty both.2)]
         exact atoms
   · rw [decompose_fill_atom positive framed pair.firstNotLambda, decompose_fill_atom positive framed pair.secondNotLambda]
     exact Similar.of_alike (component_alike positive inner pair enough object)
@@ -3068,13 +3068,13 @@ theorem fuel_settles : ∀ (bound : Nat),
         | subst => rfl
         | apply constructor arguments =>
             by_cases isMultiset : constructor ∈ block.multisets
-            · simp only [canonComponentWith, if_pos isMultiset]
+            · simp only [canonComponentWith, ite_eq_left isMultiset]
               congr 1
               refine List.map_congr_left fun argument member => ?_
               have argumentSmall := size_lt_of_mem member
               simp only [size] at small enough enough'
               exact multisetSettles argument (by omega) first second (by omega) (by omega)
-            simp only [canonComponentWith, if_neg isMultiset]
+            simp only [canonComponentWith, ite_eq_right isMultiset]
             congr 1
             refine List.map_congr_left fun argument member => ?_
             have argumentSmall := size_lt_of_mem member

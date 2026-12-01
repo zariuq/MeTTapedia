@@ -277,7 +277,7 @@ def idcValue : Ideal := projT (cpi univIdeal fun _ => univIdeal) (Ideal.lam fun 
 def idcReading : Reading CtlHead := ctlReading fun _ => idcValue
 
 theorem idc_declared : Pid.constantType idcName = some idcTypeC :=
-  show (if idcName = idcName then some idcTypeC else none) = some idcTypeC from if_pos rfl
+  show (if idcName = idcName then some idcTypeC else none) = some idcTypeC from ite_eq_left rfl
 
 /-- **The reading of `idc` is valid**: its value is an element of its declared type,
 and the spine facts of the left side of `idc a ⟶ a` make the argument an element of
@@ -354,7 +354,7 @@ theorem rcReading_valid : ReadingValid rcReading Prc :=
     (fun step => step.elim)
 
 theorem rc_declared : Prc.constantType rcName = some rcTypeC :=
-  show (if rcName = rcName then some rcTypeC else none) = some rcTypeC from if_pos rfl
+  show (if rcName = rcName then some rcTypeC else none) = some rcTypeC from ite_eq_left rfl
 
 section Rc
 
@@ -437,7 +437,7 @@ def Pc : ChurchRules Rc where
   erase_step := fun h => h.elim
 
 theorem c_declared : Pc.constantType cName = some U₀ :=
-  show (if cName = cName then some U₀ else none) = some U₀ from if_pos rfl
+  show (if cName = cName then some U₀ else none) = some U₀ from ite_eq_left rfl
 
 theorem c_typed : CTyped Pc .nil (.const cName) U₀ :=
   .const c_declared (.headType (CtlHead.Typing.univ 0)) (CtlHead.IsUniverse.univ _)
@@ -508,10 +508,10 @@ def Pcd : ChurchRules Rcd where
 def cdReading : Reading CtlHead := ctlReading fun n => if n = cName then univIdeal else natI
 
 theorem cdReading_c : cdReading.const cName = univIdeal :=
-  show (if cName = cName then univIdeal else natI) = univIdeal from if_pos rfl
+  show (if cName = cName then univIdeal else natI) = univIdeal from ite_eq_left rfl
 
 theorem cdReading_d : cdReading.const dName = natI :=
-  show (if dName = cName then univIdeal else natI) = natI from if_neg dName_ne_cName
+  show (if dName = cName then univIdeal else natI) = natI from ite_eq_right dName_ne_cName
 
 /-- **The condition on constants holds** for the reading of `c` and `d` as the universe
 and the numbers: both are types. -/
@@ -533,10 +533,10 @@ theorem cdReading_constants :
   · exact Impredicative.Domain.EliminatorControls.natI_type
 
 theorem c_declared_cd : Pcd.constantType cName = some U₀ :=
-  show (if cName = cName ∨ cName = dName then some U₀ else none) = some U₀ from if_pos (Or.inl rfl)
+  show (if cName = cName ∨ cName = dName then some U₀ else none) = some U₀ from ite_eq_left (Or.inl rfl)
 
 theorem d_declared_cd : Pcd.constantType dName = some U₀ :=
-  show (if dName = cName ∨ dName = dName then some U₀ else none) = some U₀ from if_pos (Or.inr rfl)
+  show (if dName = cName ∨ dName = dName then some U₀ else none) = some U₀ from ite_eq_left (Or.inr rfl)
 
 theorem c_typed_cd : CTyped Pcd .nil (.const cName) U₀ :=
   .const c_declared_cd (.headType (CtlHead.Typing.univ 0)) (CtlHead.IsUniverse.univ _)

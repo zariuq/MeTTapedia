@@ -249,8 +249,8 @@ theorem observer_extends_of_factors {V W W' : Type} {fine : V → W} {coarse : V
   change (if fine first = fine second then (1 : ℚ) else 0) ≤
     (if coarse first = coarse second then 1 else 0)
   by_cases same : fine first = fine second
-  · rw [if_pos same, if_pos (factors.constantOnFibers first second same)]
-  · rw [if_neg same]
+  · rw [ite_eq_left same, ite_eq_left (factors.constantOnFibers first second same)]
+  · rw [ite_eq_right same]
     split_ifs <;> norm_num
 
 namespace RuleSignature

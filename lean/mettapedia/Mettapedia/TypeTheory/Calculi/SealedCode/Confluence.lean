@@ -220,7 +220,7 @@ theorem Par.to_dev {n : Nat} {M N : Term n} (h : Par M N) : Par N (dev M) := by
       have developed : dev M = ofClosed M₀ := (normal.ofClosed.par_eq ih)
       have named : ∃ M₁ : Term 0, dev M = ofClosed M₁ ∧ Normal M₁ :=
         ⟨M₀, developed, normal⟩
-      simp only [dev, dif_pos named]
+      simp only [dev, dite_eq_left named]
       have chosen : named.choose = M₀ :=
         ofClosed_injective (named.choose_spec.1.symm.trans developed)
       rw [chosen]

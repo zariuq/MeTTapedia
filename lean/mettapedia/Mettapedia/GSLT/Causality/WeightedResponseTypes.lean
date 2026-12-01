@@ -318,7 +318,7 @@ noncomputable def untreatedPopulation (never helped hurt always : ℝ)
       cases natural <;> cases response <;> simp [responseWeight, n, h, u, a],
     by
       rw [sum_individual]
-      simp only [responseWeight, if_true, Bool.true_eq_false, if_false]
+      simp only [responseWeight, ite_true, Bool.true_eq_false, ite_false]
       linarith⟩
 
 section Untreated
@@ -336,7 +336,7 @@ theorem mass_untreatedPopulation (event : Set Individual) :
       never * event.indicator 1 (false, .never) + helped * event.indicator 1 (false, .helped) +
         hurt * event.indicator 1 (false, .hurt) + always * event.indicator 1 (false, .always) := by
   rw [mass_eq_sum, sum_individual]
-  simp only [untreatedPopulation_apply, responseWeight, if_true, Bool.true_eq_false, if_false,
+  simp only [untreatedPopulation_apply, responseWeight, ite_true, Bool.true_eq_false, ite_false,
     zero_mul, add_zero]
 
 theorem experimental_untreated_true :

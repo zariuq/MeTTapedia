@@ -255,12 +255,12 @@ theorem decode_typed {free : FreeTypeContext} : ∀ (fuel : Nat),
                   · exact acap_typed (message_typed secondTyped isMsg) (toPatternTyped place third thirdTyped)
                   · exact Mettapedia.Languages.ProcessCalculi.Ambient.Comm.coreSignature.unit_typed
                 all_goals simp only [readComponent]
-                · simp only [if_pos isMarker]
+                · simp only [ite_eq_left isMarker]
                   split_ifs with isVar
                   · exact wrapContent_typed label (variable_typed thirdTyped isVar)
                       (body_typed (placedBelow second components members))
                   · exact Mettapedia.Languages.ProcessCalculi.Ambient.Comm.coreSignature.unit_typed
-                · simp only [if_neg (not_marker_of_capability listed), if_pos listed]
+                · simp only [ite_eq_right (not_marker_of_capability listed), ite_eq_left listed]
                   split_ifs with isVar
                   · exact prefix_typed (ambientCapability_mem listed) (variable_typed secondTyped isVar)
                       (toPatternTyped place third thirdTyped)

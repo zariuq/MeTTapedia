@@ -244,11 +244,11 @@ theorem normal_par_absorbed {first second : Prenex} (firstAtomic : first.Atomic 
   -- the first block's copy groups, renamed and beside the second block
   have preserving : Preserving a (a + b) (shiftAbove 0 b) := by
     refine ⟨fun first second same => ?_, fun index below => ?_, fun index above => ?_⟩
-    · simp only [shiftAbove, Nat.not_lt_zero, if_false] at same
+    · simp only [shiftAbove, Nat.not_lt_zero, ite_false] at same
       omega
-    · simp only [shiftAbove, Nat.not_lt_zero, if_false]
+    · simp only [shiftAbove, Nat.not_lt_zero, ite_false]
       omega
-    · simp only [shiftAbove, Nat.not_lt_zero, if_false]
+    · simp only [shiftAbove, Nat.not_lt_zero, ite_false]
       omega
   have renamedIso := rename_iso preserving (below_all fresh restrictFresh _) firstAtomic
   have appendIso := append_iso (block := block) (a + b) lifted others
@@ -264,7 +264,7 @@ theorem normal_par_absorbed {first second : Prenex} (firstAtomic : first.Atomic 
     rw [List.mem_toFinset, mem_usedRestrictions, placeValue_append_left (by rw [lengthIs]; exact inside), liftedIs,
       placeValue_map_rename, mentions_iff, freeIn_rename] at mentionedIs
     obtain ⟨_, original, _, maps⟩ := mentionedIs
-    simp only [shiftAbove, Nat.not_lt_zero, if_false] at maps
+    simp only [shiftAbove, Nat.not_lt_zero, ite_false] at maps
     omega
   have othersMentions : ∀ place ∈ extra, ∀ restriction ∈ (blockSystem block ⟨a + b, lifted ++ others⟩).mentions place,
       restriction < b := by
@@ -380,14 +380,14 @@ theorem normal_par_prune {first second : Prenex} (firstAtomic : first.Atomic blo
   let back : Nat → Nat := fun index =>
     if index < b then index else if index < used.length + b then used.getD (index - b) 0 + b
     else index - used.length + a
-  have backLow : ∀ index, index < b → back index = index := fun index low => by simp only [back, if_pos low]
+  have backLow : ∀ index, index < b → back index = index := fun index low => by simp only [back, ite_eq_left low]
   have backMiddle : ∀ index (low : b ≤ index) (high : index < used.length + b),
       back index = used[index - b]'(by omega) + b := fun index low high => by
     have position : index - b < used.length := by omega
-    simp only [back, if_neg (by omega : ¬ index < b), if_pos high]
+    simp only [back, ite_eq_right (by omega : ¬ index < b), ite_eq_left high]
     rw [usedValue _ position]
   have backHigh : ∀ index, used.length + b ≤ index → back index = index - used.length + a := fun index high => by
-    simp only [back, if_neg (by omega : ¬ index < b), if_neg (by omega : ¬ index < used.length + b)]
+    simp only [back, ite_eq_right (by omega : ¬ index < b), ite_eq_right (by omega : ¬ index < used.length + b)]
   have preserving : Preserving (used.length + b) (a + b) back := by
     refine ⟨fun first second same => ?_, fun index below => ?_, fun index above => ?_⟩
     · by_cases firstLow : first < b <;> by_cases secondLow : second < b
@@ -452,11 +452,11 @@ theorem normal_par_prune {first second : Prenex} (firstAtomic : first.Atomic blo
           exact ⟨below, component, member, (mentions_iff _ _).mpr free⟩
         have position := List.idxOf_lt_length_of_mem inUsed
         rw [groupIndex_below below]
-        simp only [shiftAbove, Nat.not_lt_zero, if_false]
+        simp only [shiftAbove, Nat.not_lt_zero, ite_false]
         rw [backMiddle _ (by omega) (by omega)]
         simp only [Nat.add_sub_cancel, List.getElem_idxOf]
       · rw [groupIndex_above (by omega)]
-        simp only [shiftAbove, Nat.not_lt_zero, if_false]
+        simp only [shiftAbove, Nat.not_lt_zero, ite_false]
         rw [backHigh _ (by omega)]
         omega
     · refine List.map_congr_left fun component _ => ?_
@@ -465,8 +465,8 @@ theorem normal_par_prune {first second : Prenex} (firstAtomic : first.Atomic blo
       funext index
       simp only [Function.comp, shiftAbove]
       by_cases low : index < b
-      · rw [if_pos low, if_pos low, backLow _ low]
-      · rw [if_neg low, if_neg low, backHigh _ (by omega)]
+      · rw [ite_eq_left low, ite_eq_left low, backLow _ low]
+      · rw [ite_eq_right low, ite_eq_right low, backHigh _ (by omega)]
         omega
   rw [prunedIs]
   calc normal block ((Prenex.mk used.length (firstComponents.map (rename (Prenex.groupIndex a used)))).par
@@ -506,23 +506,23 @@ theorem normal_par_reading {first second : Prenex} (firstAtomic : first.Atomic b
     exact isOrder.map _
   have permuteFirst : Prenex.permute (a + b) order' ∘ shiftAbove 0 b = shiftAbove 0 b ∘ Prenex.permute a order := by
     funext index
-    simp only [Function.comp, shiftAbove, Nat.not_lt_zero, if_false, Prenex.permute]
+    simp only [Function.comp, shiftAbove, Nat.not_lt_zero, ite_false, Prenex.permute]
     by_cases below : index < a
-    · rw [if_pos (by omega), if_pos below, List.getD_eq_getElem _ _ (by simp [orderIs', orderLength]; omega),
+    · rw [ite_eq_left (by omega), ite_eq_left below, List.getD_eq_getElem _ _ (by simp [orderIs', orderLength]; omega),
         List.getD_eq_getElem _ _ (by omega)]
       simp only [orderIs', List.getElem_append_right (by simp : (List.range b).length ≤ index + b), List.length_range,
         Nat.add_sub_cancel, List.getElem_map]
-    · rw [if_neg (by omega), if_neg below]
+    · rw [ite_eq_right (by omega), ite_eq_right below]
   have permuteSecond : Prenex.permute (a + b) order' ∘ shiftAbove b a = shiftAbove b a := by
     funext index
     simp only [Function.comp]
     by_cases low : index < b
-    · have shifted : shiftAbove b a index = index := by simp only [shiftAbove, if_pos low]
-      rw [shifted, Prenex.permute, if_pos (by omega), List.getD_eq_getElem _ _ (by simp [orderIs', orderLength]; omega)]
+    · have shifted : shiftAbove b a index = index := by simp only [shiftAbove, ite_eq_left low]
+      rw [shifted, Prenex.permute, ite_eq_left (by omega), List.getD_eq_getElem _ _ (by simp [orderIs', orderLength]; omega)]
       simp only [orderIs', List.getElem_append_left (by simp; omega : index < (List.range b).length),
         List.getElem_range]
-    · have shifted : shiftAbove b a index = index + a := by simp only [shiftAbove, if_neg low]
-      rw [shifted, Prenex.permute, if_neg (by omega)]
+    · have shifted : shiftAbove b a index = index + a := by simp only [shiftAbove, ite_eq_right low]
+      rw [shifted, Prenex.permute, ite_eq_right (by omega)]
   have readAtomic : ∀ component ∈ firstComponents, decompose block.toBlock (read component) = Prenex.atom (read component) := by
     intro component member
     have bundle := bundle_all fresh restrictFresh (size component + 1)
@@ -550,7 +550,7 @@ theorem normal_par_reading {first second : Prenex} (firstAtomic : first.Atomic b
       simp only [Function.comp_apply, liftBVars_eq_rename, rename_comp, permuteFirst]
       rw [← rename_comp]
       exact (alike_recanon_all fresh restrictFresh _).rename (fun first second same => by
-        simp only [shiftAbove, Nat.not_lt_zero, if_false] at same
+        simp only [shiftAbove, Nat.not_lt_zero, ite_false] at same
         omega)
     · rw [List.map_map, List.forall₂_map_left_iff, List.forall₂_map_right_iff]
       refine List.forall₂_same.mpr fun component _ => ?_
@@ -565,7 +565,7 @@ theorem normal_par_reading {first second : Prenex} (firstAtomic : first.Atomic b
     intro first second same
     rw [liftBVars_eq_rename, liftBVars_eq_rename] at same
     exact rename_injective (fun x y equal => by
-      simp only [shiftAbove, Nat.not_lt_zero, if_false] at equal
+      simp only [shiftAbove, Nat.not_lt_zero, ite_false] at equal
       omega) same
   have liftReplicated : ∀ component, isReplicated block (liftBVars 0 b component) = isReplicated block component :=
     fun component => by rw [liftBVars_eq_rename, isReplicated_rename]

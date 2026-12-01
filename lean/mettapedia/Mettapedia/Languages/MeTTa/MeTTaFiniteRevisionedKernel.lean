@@ -2651,12 +2651,12 @@ theorem onAtom_source (substitution : Subst) (atom : Atom) :
       | false =>
           have failed := (Mettapedia.Languages.ProcessCalculi.MORK.matchSourceGuard_refused_exact
             substitution guard).mp checked
-          simpa only [onAtom, lowered, checked, Bool.false_eq_true, if_false] using
+          simpa only [onAtom, lowered, checked, Bool.false_eq_true, ite_false] using
             AtomFreshnessOutcome.failed formed failed
       | true =>
           have held := (Mettapedia.Languages.ProcessCalculi.MORK.matchSourceGuard_exact
             substitution guard).mp checked
-          simpa only [onAtom, lowered, checked, if_true] using
+          simpa only [onAtom, lowered, checked, ite_true] using
             AtomFreshnessOutcome.held formed held
 
 theorem onAtom_complete {substitution : Subst} {atom : Atom}
@@ -2666,11 +2666,11 @@ theorem onAtom_complete {substitution : Subst} {atom : Atom}
   cases source with
   | held formed holds =>
       simp only [onAtom, (lowerAtomFreshness?_exact _ _).mpr formed,
-        (Mettapedia.Languages.ProcessCalculi.MORK.matchSourceGuard_exact _ _).mpr holds, if_true]
+        (Mettapedia.Languages.ProcessCalculi.MORK.matchSourceGuard_exact _ _).mpr holds, ite_true]
   | failed formed fails =>
       simp only [onAtom, (lowerAtomFreshness?_exact _ _).mpr formed,
         (Mettapedia.Languages.ProcessCalculi.MORK.matchSourceGuard_refused_exact _ _).mpr fails,
-        Bool.false_eq_true, if_false]
+        Bool.false_eq_true, ite_false]
   | retained unknown =>
       cases lowered : lowerAtomFreshness? atom with
       | none => simp only [onAtom, lowered]
@@ -2901,14 +2901,14 @@ inductive RowsMeaning (arguments : List Mettapedia.OSLF.MeTTaIL.Syntax.Pattern) 
         cases truth with
         | false =>
             have result : rows = [] := by
-              simpa only [queryRows, checked, Option.map_some, Bool.false_eq_true, if_false,
+              simpa only [queryRows, checked, Option.map_some, Bool.false_eq_true, ite_false,
                 Option.some.injEq] using computed.symm
             subst rows
             obtain ⟨nameValue, subject, image, source⟩ := (query_failed_exact arguments).mp checked
             exact .failed image source
         | true =>
             have result : rows = [arguments] := by
-              simpa only [queryRows, checked, Option.map_some, if_true,
+              simpa only [queryRows, checked, Option.map_some, ite_true,
                 Option.some.injEq] using computed.symm
             subst rows
             obtain ⟨nameValue, subject, image, source⟩ := (query_accepted_exact arguments).mp checked
@@ -3885,7 +3885,7 @@ private theorem completeQuery {environment : Environment} {relation : String}
     runPremise environment (.query origin)
       (.expression (.symbol relation :: arguments)) initial = .accepted final := by
   simp only [runPremise]
-  rw [if_pos ⟨ordinary, directed⟩, (runQuery_exact _ _ _ _ _ _).mpr queried]
+  rw [ite_eq_left ⟨ordinary, directed⟩, (runQuery_exact _ _ _ _ _ _).mpr queried]
 
 private theorem completeCons {environment : Environment} {head tail : Evidence}
     {guard : Atom} {guards : List Atom} {initial middle final : Subst}

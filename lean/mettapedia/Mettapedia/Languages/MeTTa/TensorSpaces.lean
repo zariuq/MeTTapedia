@@ -219,7 +219,7 @@ theorem presenceDict_apply (tensor : Mettapedia.Algebra.SupportTensor.Value I R)
     | none => simp
     | some stored' =>
         simp only [Finsupp.single_apply, Prod.mk.injEq]
-        rw [if_neg (fun same => different same.1)]
+        rw [ite_eq_right (fun same => different same.1)]
   · intro absent
     exact absurd (Finset.mem_univ i) absent
 

@@ -89,7 +89,7 @@ theorem clip_apply_eq (specific : Family A X) (assignment : X → Element A X) (
   | inl value => rfl
   | inr name =>
     change assignment name ∈ targetAlphabet specific at observed
-    simp only [FlatElementEncoding.apply_variable, clip, dif_pos observed]
+    simp only [FlatElementEncoding.apply_variable, clip, dite_eq_left observed]
 
 /-- A factorization witness's relevant outputs already occur in the target.
 Clipping every other output therefore preserves all actual family fields. -/

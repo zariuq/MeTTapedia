@@ -120,7 +120,7 @@ def compile (fuel : Nat) : Option (Table δ start) :=
   else none
 
 theorem compiles_iff (fuel : Nat) : (compile δ start fuel).isSome = true ↔ closed δ (candidates δ start fuel) = true := by
-  simp only [compile,dif_pos (initial_mem δ start fuel)]
+  simp only [compile,dite_eq_left (initial_mem δ start fuel)]
   split <;> simp_all
 
 /-- A refusal identifies a missing successor of a reached state. It leaves

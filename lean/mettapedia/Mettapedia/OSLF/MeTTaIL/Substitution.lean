@@ -1442,7 +1442,7 @@ theorem applySubst_openBVar_comm {x : String} {q : Pattern} {z : String}
                  SubstEnv.find_extend_empty_ne (Ne.symm hne)]
     · -- n ≠ k: both sides reduce to .bvar n
       have hnk' : (n == k) = false := beq_eq_false_iff_ne.mpr hnk
-      simp only [openBVar, hnk', if_neg Bool.false_ne_true, applySubst]
+      simp only [openBVar, hnk', ite_eq_right Bool.false_ne_true, applySubst]
   | hfvar name =>
     intro k _ hlc'
     simp only [openBVar, applySubst]

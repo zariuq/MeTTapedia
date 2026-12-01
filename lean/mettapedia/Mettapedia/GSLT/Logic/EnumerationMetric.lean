@@ -36,14 +36,14 @@ theorem enumerated_distance_first {State : Type u} (reading : Nat → State → 
     change Nat at index
     change (if reading index left ↔ reading index right then 0 else (1 / 2 : ℝ) ^ index) ≤ _
     by_cases earlier : index < first
-    · rw [if_pos (before index earlier)]
+    · rw [ite_eq_left (before index earlier)]
       exact (pow_pos (by norm_num : (0 : ℝ) < 1 / 2) first).le
     · exact ((enumeratedTests reading).score_le_weight index left right).trans
         (pow_le_pow_of_le_one (by norm_num : (0 : ℝ) ≤ 1 / 2)
           (by norm_num : (1 / 2 : ℝ) ≤ 1) (Nat.le_of_not_gt earlier))
   · have lower := (enumeratedTests reading).score_le_distance first left right
     change (if reading first left ↔ reading first right then 0 else (1 / 2 : ℝ) ^ first) ≤ _ at lower
-    rwa [if_neg different] at lower
+    rwa [ite_eq_right different] at lower
 
 /-- Enumerating the same tests in a different order preserves equivalence.
 No order or cost preservation is needed for this zero-kernel result. -/

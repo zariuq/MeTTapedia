@@ -90,7 +90,7 @@ theorem mem_codesUpTo (bound : ℕ) (bits : List Bool) : bits ∈ codesUpTo boun
       assumption
     · cases member
   · intro bounded
-    exact ⟨bits.length, by omega, by rw [if_pos bounded]; exact mem_bitStrings.mpr rfl⟩
+    exact ⟨bits.length, by omega, by rw [ite_eq_left bounded]; exact mem_bitStrings.mpr rfl⟩
 
 /-- The geometric sum of powers of two. -/
 theorem geometric : ∀ top : ℕ, ((List.range (top + 1)).map fun index => 2 ^ (top - index)).sum + 1 = 2 ^ (top + 1)
@@ -139,7 +139,7 @@ theorem codes_kraft (bound : ℕ) :
   · have zero : ∀ length ∈ List.range (bound + 1),
         (if 2 * length + 2 ≤ bound then 2 ^ (bound - 2 - length) else 0) = 0 := by
       intro length _
-      rw [if_neg (by omega)]
+      rw [ite_eq_right (by omega)]
     rw [List.map_congr_left zero, List.map_const', List.sum_replicate, smul_zero]
     exact Nat.zero_le _
   · obtain ⟨top, rfl⟩ : ∃ top, bound = top + 2 := ⟨bound - 2, by omega⟩
@@ -148,7 +148,7 @@ theorem codes_kraft (bound : ℕ) :
           if length ≤ top then 2 ^ (top - length) else 0 := by
       intro length _
       split
-      · rw [if_pos (by omega)]
+      · rw [ite_eq_left (by omega)]
         exact le_of_eq (congrArg (2 ^ ·) (by omega))
       · exact Nat.zero_le _
     calc ((List.range (top + 2 + 1)).map fun length =>
@@ -162,13 +162,13 @@ theorem codes_kraft (bound : ℕ) :
             intro entry member
             simp only [List.mem_map, List.mem_range] at member
             obtain ⟨offset, -, rfl⟩ := member
-            rw [if_neg (by omega)]
+            rw [ite_eq_right (by omega)]
           rw [List.map_congr_left tail, List.map_const', List.sum_replicate, smul_zero, add_zero]
           apply congrArg List.sum
           apply List.map_congr_left
           intro length member
           rw [List.mem_range] at member
-          rw [if_pos (by omega)]
+          rw [ite_eq_left (by omega)]
       _ ≤ 2 ^ (top + 2) := by
           have := geometric top
           have growth : 2 ^ (top + 1) ≤ 2 ^ (top + 2) := Nat.pow_le_pow_right (by norm_num) (by omega)
@@ -204,14 +204,14 @@ def codeSearcher (bits : List Bool) : Searcher {candidate // check candidate = t
     | some candidate =>
       simp only [decoded] at found ⊢
       by_cases checked : check candidate = true
-      · rw [dif_pos checked] at found ⊢
+      · rw [dite_eq_left checked] at found ⊢
         by_cases affordable : cost candidate ≤ work
-        · rw [if_pos affordable] at found
-          rw [if_pos (by omega)]
+        · rw [ite_eq_left affordable] at found
+          rw [ite_eq_left (by omega)]
           exact found
-        · rw [if_neg affordable] at found
+        · rw [ite_eq_right affordable] at found
           cases found
-      · rw [dif_neg checked] at found
+      · rw [dite_eq_right checked] at found
         cases found
 
 /-- **The portfolio of explanations**: every code, with its description length. -/

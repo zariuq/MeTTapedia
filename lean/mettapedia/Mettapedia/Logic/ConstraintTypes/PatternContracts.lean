@@ -235,7 +235,7 @@ theorem admitted_call_filters_once [DecidableEq P] [DecidableEq Q] [DecidableEq 
   have entry := (entryAccepted_iff seed model compiler context arguments declarations).2 admitted
   cases declarations with
   | nil => obtain ⟨_,present,_⟩ := admitted; cases present
-  | cons first rest => simp only [invoke,runFrame,Boundary.call,entry,if_true]
+  | cons first rest => simp only [invoke,runFrame,Boundary.call,entry,ite_true]
 
 theorem unrestricted_result_preserves_computation [DecidableEq P] [DecidableEq Q] [DecidableEq C] {Fault Effect : Type}
     (seed : Closed Q C typeArity) (model : Model sig Carrier Context Q C typeArity) (compiler : Compiler model)

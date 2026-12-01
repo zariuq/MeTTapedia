@@ -364,7 +364,7 @@ theorem mapPattern_canonicalizeByDepths
                 mapReflectivePresentation]
             simp only [canonicalizeByDepths, mapPattern,
               mapPatternList_eq_map, beq_self_eq_true,
-              targetParallelDecision, if_true]
+              targetParallelDecision, ite_true]
             rw [mapPattern_collapseParallel]
             rw [mapPattern_normalizeParallelElementsBy, listFactor]
           · have sourceNotParallel :
@@ -707,7 +707,7 @@ theorem thickenAmbientBVars_canonicalizeByDepths
               collectionType = declaration.parallelCollection
           · subst collectionType
             simp only [canonicalizeByDepths, CostStaticTypeThinning.thickenAmbientBVars_collection,
-              beq_self_eq_true, if_true]
+              beq_self_eq_true, ite_true]
             rw [thickenAmbientBVars_collapseParallel]
             rw [thickenAmbientBVars_normalizeParallelElementsBy, listFactor]
           · have notParallel :
@@ -874,7 +874,7 @@ theorem constructorsWithin_canonicalizeByDepths_iff
               (supported element membership)
       by_cases selected : collectionType = declaration.parallelCollection
       · subst collectionType
-        simp only [canonicalizeByDepths, beq_self_eq_true, if_true]
+        simp only [canonicalizeByDepths, beq_self_eq_true, ite_true]
         rw [constructorsWithin_collapseParallel_iff declaration
           reflectiveAllowed.parallelUnit]
         rw [constructorListWithin_normalizeParallelElementsBy_iff

@@ -2477,7 +2477,7 @@ theorem substErase_eq_self_of_key_not_mem
       have keep : (key != name) = true := by
         simp [Ne.symm fresh.1]
       unfold Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.erase at inductionHypothesis ⊢
-      simp only [List.filter_cons, keep, if_true]
+      simp only [List.filter_cons, keep, ite_true]
       rw [inductionHypothesis fresh.2]
 
 /-- The executable comparator-parametric round loop realizes every

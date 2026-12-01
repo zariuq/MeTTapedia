@@ -247,7 +247,7 @@ theorem run_spec (fuel : Nat) (cursors : List (Active Key))
             obtain ⟨result, completed, members, ordered, trace⟩ :=
               ih (rest ++ [next]) (by simp) nextReady nextSorted nextBudget
             refine ⟨addStep first rest (successor first rest).2 result, ?_, ?_, ?_, ?_⟩
-            · rw [run, dif_pos positive]
+            · rw [run, dite_eq_left positive]
               change (run fuel (rest ++ [next])).map (addStep first rest (successor first rest).2) = _
               rw [completed]
               rfl
@@ -279,7 +279,7 @@ theorem run_spec (fuel : Nat) (cursors : List (Active Key))
           · have empty : (successor first rest).1.width = 0 := by omega
             have viewEmpty := view_empty (successor first rest).1 empty
             refine ⟨addStep first rest (successor first rest).2 ⟨[], 0, 0⟩,
-              by simp only [run, dif_neg positive], ?_, ?_, ?_⟩
+              by simp only [run, dite_eq_right positive], ?_, ?_, ?_⟩
             · intro key
               have step := successor_exact first rest ready sorted key
               rw [viewEmpty] at step

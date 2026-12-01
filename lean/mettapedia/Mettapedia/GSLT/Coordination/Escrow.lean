@@ -138,7 +138,7 @@ theorem held_step {s : State L} (inv : Inv s) (e : Event L) : held (step s e) = 
           obtain ⟨t, inSent, same⟩ := inv.appliedSent target id member
           exact fresh t inSent same
         have shareSum := sum_update_add s.share source (s.share source - amount)
-        simp only [held, inflight, Finset.sum_insert notSent, notApplied, if_false]
+        simp only [held, inflight, Finset.sum_insert notSent, notApplied, ite_false]
         omega
       · rfl
   | deliver t =>

@@ -143,7 +143,7 @@ theorem step_iff (n d : Nat) (target : Pattern) :
       rw [reducts] at member
       by_cases positive : 0 < d <;> simp_all
   · rintro ⟨positive, rfl⟩
-    exact ⟨1, mem_rewriteAt_iff_stepAt.mp (by simpa only [reducts, if_pos positive]
+    exact ⟨1, mem_rewriteAt_iff_stepAt.mp (by simpa only [reducts, ite_eq_left positive]
       using (List.mem_singleton_self (sampleTarget n d)))⟩
 
 theorem positive_control :

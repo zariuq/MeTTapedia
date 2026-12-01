@@ -122,9 +122,9 @@ private theorem arrow_exact {fuel : Nat} {child : Query} {query : MainlineRecurs
   refine sequence_exact (post_exact _ _ _) ?_
   intro matched
   by_cases spine : isVariable (matched.read (frame.activate fact).1.type) = true
-  · simp only [if_pos spine, freeArrowClause, MainlineRecursiveTypeQuery.openSpine, traceOf, primitive, post,
+  · simp only [ite_eq_left spine, freeArrowClause, MainlineRecursiveTypeQuery.openSpine, traceOf, primitive, post,
       callPairs_exact aligned]
-  · simp only [if_neg spine]
+  · simp only [ite_eq_right spine]
     cases shape : elements (matched.read (frame.activate fact).1.type) with
     | none => rfl
     | some fields =>
@@ -150,20 +150,20 @@ private theorem functions_exact {fuel : Nat} {child : Query} {query : MainlineRe
     | nil => simp only [functionClauses, functions, shape, traceOf]
     | cons head rest =>
       by_cases openHead : isVariable head = true
-      · simp only [functionClauses, functions, shape, if_pos openHead, traceOf]
-      · simp only [functionClauses, functions, shape, if_neg openHead]
+      · simp only [functionClauses, functions, shape, ite_eq_left openHead, traceOf]
+      · simp only [functionClauses, functions, shape, ite_eq_right openHead]
         exact disjoin_exact fuel _ _ (arrow_exact aligned frame head rest wanted) library
 
 private theorem list_exact {fuel : Nat} {child : Query} {query : MainlineRecursiveTypeQuery.Query}
     (aligned : Agreement fuel child query) (frame : Frame) (actuals : List TypeTerm) (wanted : TypeTerm) :
     traceOf (primitive fuel) (listClause child frame actuals wanted) = structural fuel query frame actuals wanted := by
   by_cases newResult : isVariable (frame.read wanted) = true
-  · simp only [listClause, structural, if_pos newResult]
+  · simp only [listClause, structural, ite_eq_left newResult]
     exact sequence_exact (post_exact _ _ _) (callLists_exact aligned _ _)
   · cases shape : elements (frame.read wanted) with
-    | none => simp only [listClause, structural, if_neg newResult, shape, traceOf]
+    | none => simp only [listClause, structural, ite_eq_right newResult, shape, traceOf]
     | some fields =>
-      simp only [listClause, structural, if_neg newResult, shape]
+      simp only [listClause, structural, ite_eq_right newResult, shape]
       exact callLists_exact aligned actuals fields frame
 
 private theorem candidate_exact {fuel : Nat} {child : Query} {query : MainlineRecursiveTypeQuery.Query}
@@ -189,18 +189,18 @@ theorem public_exact {fuel : Nat} {child : Query} {query : MainlineRecursiveType
     Agreement fuel (publicClause child library) (MainlineRecursiveTypeQuery.step fuel query library) := by
   intro frame subject wanted
   by_cases independent : isVariable (frame.read wanted) = true
-  · simp only [publicClause, MainlineRecursiveTypeQuery.step, if_pos independent, traceOf_soft,
+  · simp only [publicClause, MainlineRecursiveTypeQuery.step, ite_eq_left independent, traceOf_soft,
       candidate_exact aligned, post_exact, freshOutput]
     cases candidates fuel query library frame.fresh.2 subject frame.fresh.1 with
     | done | fault _ | answer _ _ => rfl
     | effect impossible _ => cases impossible
   · by_cases undefined : frame.read wanted = undefinedType
-    · simp only [publicClause, MainlineRecursiveTypeQuery.step, if_neg independent, if_pos undefined, traceOf_probe, candidate_exact aligned,
+    · simp only [publicClause, MainlineRecursiveTypeQuery.step, ite_eq_right independent, ite_eq_left undefined, traceOf_probe, candidate_exact aligned,
         traceOf, demandUndefined]
       cases candidates fuel query library frame.fresh.2 subject frame.fresh.1 with
       | done | fault _ | answer _ _ => rfl
       | effect impossible _ => cases impossible
-    · simp only [publicClause, MainlineRecursiveTypeQuery.step, if_neg independent, if_neg undefined, candidate_exact aligned]
+    · simp only [publicClause, MainlineRecursiveTypeQuery.step, ite_eq_right independent, ite_eq_right undefined, candidate_exact aligned]
 
 theorem plan_exact (graphFuel depth : Nat) (library : List Annotation) :
     Agreement graphFuel (plan library depth) (run graphFuel library depth) := by

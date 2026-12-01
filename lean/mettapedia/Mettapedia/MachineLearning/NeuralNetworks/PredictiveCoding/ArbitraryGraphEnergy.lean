@@ -163,9 +163,9 @@ theorem residual_coordinatePerturb_hasDerivAt
         (fun delta : ℝ => if target = vertex then delta else 0)
         (if target = vertex then 1 else 0) 0 := by
     by_cases htarget : target = vertex
-    · simpa only [htarget, if_true, id_eq] using
+    · simpa only [htarget, ite_true, id_eq] using
         (hasDerivAt_id' (𝕜 := ℝ) (0 : ℝ))
-    · simpa only [htarget, if_false] using
+    · simpa only [htarget, ite_false] using
         (hasDerivAt_const (x := (0 : ℝ)) (0 : ℝ))
   rw [show
       (fun delta =>
@@ -489,7 +489,7 @@ theorem prediction_weightPerturb_exact
     rw [Finset.sum_add_distrib]
     congr 1
     simp
-  · simp only [htarget, if_false]
+  · simp only [htarget, ite_false]
     simp
 
 /-- Exact residual response to one weight perturbation. -/

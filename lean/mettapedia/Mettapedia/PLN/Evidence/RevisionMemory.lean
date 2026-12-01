@@ -38,7 +38,7 @@ theorem revised_strength (counts : Counts) (positive : Bool) :
     (counts.revise positive).strength =
       (if positive then (counts.pos : ℚ) + 1 else counts.pos) / ((counts.total : ℚ) + 1) := by
   cases positive <;>
-    simp only [Counts.revise, Bool.false_eq_true, if_false, if_true, Counts.strength,
+    simp only [Counts.revise, Bool.false_eq_true, ite_false, ite_true, Counts.strength,
       Counts.total, Nat.cast_add, Nat.cast_one] <;> ring
 
 /-- The separation of two one-step probes recovers the evidence total. -/
@@ -46,7 +46,7 @@ theorem probe_gap (counts : Counts) :
     (counts.revise true).strength - (counts.revise false).strength =
       1 / ((counts.total : ℚ) + 1) := by
   rw [revised_strength, revised_strength]
-  simp only [Bool.false_eq_true, if_false, if_true]
+  simp only [Bool.false_eq_true, ite_false, ite_true]
   ring
 
 theorem probes_injective : Function.Injective
@@ -63,9 +63,9 @@ theorem probes_injective : Function.Injective
     exact_mod_cast (add_right_cancel denominator : (first.total : ℚ) = second.total)
   have totalNonzero : (first.total : ℚ) + 1 ≠ 0 := by positivity
   rw [revised_strength, revised_strength, ← totals] at negative
-  simp only [Bool.false_eq_true, if_false] at negative
+  simp only [Bool.false_eq_true, ite_false] at negative
   have positives : first.pos = second.pos := by
-    exact_mod_cast (div_left_inj' totalNonzero).mp negative
+    exact_mod_cast (div_left_inj₀ totalNonzero).mp negative
   have negatives : first.neg = second.neg := by
     dsimp [Counts.total] at totals
     omega
@@ -104,7 +104,7 @@ theorem historyCounts_coordinates (history : List Bool) (initial : Counts) :
   | nil => simp
   | cons observation history ih =>
     cases observation <;>
-      simp only [List.foldl_cons, Counts.revise, Bool.false_eq_true, if_true, if_false, ih,
+      simp only [List.foldl_cons, Counts.revise, Bool.false_eq_true, ite_true, ite_false, ih,
         List.count_cons_self, List.count_cons_of_ne Bool.false_ne_true,
         List.count_cons_of_ne (by decide : true ≠ false)] <;>
       congr 1 <;> omega
@@ -122,7 +122,7 @@ theorem historyCounts_surjective : Function.Surjective historyCounts := by
   cases counts
   simp only [historyCounts, historyCounts_coordinates, List.count_append, List.count_replicate,
     beq_self_eq_true, (show (false == true) = false from rfl),
-    (show (true == false) = false from rfl), Bool.false_eq_true, if_true, if_false, zero_add, add_zero]
+    (show (true == false) = false from rfl), Bool.false_eq_true, ite_true, ite_false, zero_add, add_zero]
 
 /-- Interpret the historical rational fixture in the shared sample-count carrier. -/
 def sampleCounts (counts : Counts) : Evidence ℕ := ⟨counts.pos, counts.neg⟩
@@ -144,7 +144,7 @@ theorem binary_strength (counts : Counts) :
   · have posZero : counts.pos = 0 := by dsimp [Counts.total] at empty; omega
     simp [empty, Counts.strength, posZero]
   · have nonzero : (counts.total : ENNReal) ≠ 0 := by exact_mod_cast empty
-    simp only [nonzero, if_false, CountRegimes.sampleEmbedding_pos,
+    simp only [nonzero, ite_false, CountRegimes.sampleEmbedding_pos,
       ENNReal.toReal_div, ENNReal.toReal_natCast, sampleCounts, Counts.strength]
     push_cast
     rfl
@@ -247,7 +247,7 @@ theorem equal_counts_different_replay :
       ledgerEvidence id positive (deliver {false} true) := by
   simp only [deliver, ledgerEvidence, Finset.insert_eq_of_mem (Finset.mem_singleton_self true),
     Finset.sum_singleton, Finset.sum_insert (by decide : true ∉ ({false} : Finset Bool)),
-    sampleEvidence, positive, if_true]
+    sampleEvidence, positive, ite_true]
   constructor
   · trivial
   · intro equal

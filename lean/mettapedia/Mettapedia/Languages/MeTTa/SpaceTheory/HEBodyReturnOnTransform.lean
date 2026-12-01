@@ -285,10 +285,10 @@ private theorem world_read_exact (code : Presentation Context World)
       ∃ next body frames, plan world scope task next body frames ∧ frames.length = width.slots.length ∧
         data = .app (atom (code.world next)) (replyData body frames) := by
   constructor
-  · rintro ⟨w, c, actual, next, body, frames, given, licensed, count, built⟩
+  · rintro ⟨w, c, actual, next, body, frames, «given», licensed, count, built⟩
     simp only [List.cons.injEq, and_true, atom_injective.eq_iff, code.world_injective.eq_iff,
-      code.context_injective.eq_iff, taskData_injective.eq_iff] at given
-    obtain ⟨rfl, rfl, rfl⟩ := given
+      code.context_injective.eq_iff, taskData_injective.eq_iff] at «given»
+    obtain ⟨rfl, rfl, rfl⟩ := «given»
     exact ⟨next, body, frames, licensed, count, built⟩
   · rintro ⟨next, body, frames, licensed, count, built⟩
     exact ⟨world, scope, task, next, body, frames, rfl, licensed, count, built⟩

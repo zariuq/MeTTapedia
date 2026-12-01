@@ -1376,7 +1376,7 @@ theorem compileTypeSubstituteType_checked (index : Nat)
   induction body generalizing index with
   | var varIndex =>
       by_cases below : varIndex < index
-      · simp only [compileTypeSubstituteType, dif_pos below, node,
+      · simp only [compileTypeSubstituteType, dite_eq_left below, node,
           checkRaw, validated, instantiateRule?]
         rw [lookup_substituteTypeVarBelowRule]
         simp [argumentsValidAt, argumentValidAt,
@@ -1389,7 +1389,7 @@ theorem compileTypeSubstituteType_checked (index : Nat)
         simpa [validated, lessThan, a] using
           lessArticle_checked varIndex index below
       · by_cases equal : varIndex = index
-        · simp only [compileTypeSubstituteType, dif_neg below, dif_pos equal,
+        · simp only [compileTypeSubstituteType, dite_eq_right below, dite_eq_left equal,
             node, checkRaw, validated, instantiateRule?]
           rw [lookup_substituteTypeVarEqualRule]
           simp [argumentsValidAt, argumentValidAt,
@@ -1405,7 +1405,7 @@ theorem compileTypeSubstituteType_checked (index : Nat)
             compileTypeShift_checked index 0 replacement
         · have above : index < varIndex := by omega
           have predecessor : varIndex = varIndex - 1 + 1 := by omega
-          simp only [compileTypeSubstituteType, dif_neg below, dif_neg equal,
+          simp only [compileTypeSubstituteType, dite_eq_right below, dite_eq_right equal,
             node, checkRaw, validated, instantiateRule?]
           rw [lookup_substituteTypeVarAboveRule]
           simp [argumentsValidAt, argumentValidAt,
@@ -1970,7 +1970,7 @@ theorem compileTermSubstitute_checked (index : Nat)
   induction body generalizing index with
   | db varIndex =>
       by_cases below : varIndex < index
-      · simp only [compileTermSubstitute, dif_pos below, node,
+      · simp only [compileTermSubstitute, dite_eq_left below, node,
           checkRaw, validated, instantiateRule?]
         rw [lookup_substituteTermVarBelowRule]
         simp [argumentsValidAt, argumentValidAt,
@@ -1987,7 +1987,7 @@ theorem compileTermSubstitute_checked (index : Nat)
           TermQuantifiedKernel.a] using
           lessArticle_checked varIndex index below
       · by_cases equal : varIndex = index
-        · simp only [compileTermSubstitute, dif_neg below, dif_pos equal,
+        · simp only [compileTermSubstitute, dite_eq_right below, dite_eq_left equal,
             node, checkRaw, validated, instantiateRule?]
           rw [lookup_substituteTermVarEqualRule]
           simp [argumentsValidAt, argumentValidAt,
@@ -2006,7 +2006,7 @@ theorem compileTermSubstitute_checked (index : Nat)
             compileTermShift_checked index 0 replacement
         · have above : index < varIndex := by omega
           have predecessor : varIndex = varIndex - 1 + 1 := by omega
-          simp only [compileTermSubstitute, dif_neg below, dif_neg equal,
+          simp only [compileTermSubstitute, dite_eq_right below, dite_eq_right equal,
             node, checkRaw, validated, instantiateRule?]
           rw [lookup_substituteTermVarAboveRule]
           simp [argumentsValidAt, argumentValidAt,

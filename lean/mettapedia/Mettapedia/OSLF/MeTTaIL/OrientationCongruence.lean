@@ -492,13 +492,13 @@ mutual
       dsimp only at all
       cases found : paramTypes language label with
       | none =>
-        rw [mapFrame_apply_unknown data occurs found, FrameAll.eq_def, if_neg data, if_neg occurs]
+        rw [mapFrame_apply_unknown data occurs found, FrameAll.eq_def, ite_eq_right data, ite_eq_right occurs]
         simp only [found]
       | some types =>
         rw [found] at all
         dsimp only at all
         rw [mapFrame_apply_structural data occurs found] at structural ⊢
-        rw [FrameAll.eq_def, if_neg data, if_neg structural]
+        rw [FrameAll.eq_def, ite_eq_right data, ite_eq_right structural]
         simp only [found]
         exact frameAllArgs_mapFrame keeps bodyNotData bodySort dataStep variableStep depth types arguments all
     | depth, type, .lambda binder body, all => by
@@ -506,64 +506,64 @@ mutual
       cases type with
       | arrow domain codomain =>
         dsimp only at all
-        rw [mapFrame_lambda data, FrameAll.eq_def, if_neg data, if_neg (by simp [decorated?])]
+        rw [mapFrame_lambda data, FrameAll.eq_def, ite_eq_right data, ite_eq_right (by simp [decorated?])]
         exact frameAll_mapFrame keeps bodyNotData bodySort dataStep variableStep (depth + 1) codomain body all
       | base sort =>
         have notArrow : ∀ domain codomain, TypeExpr.base sort ≠ .arrow domain codomain := by simp
-        rw [mapFrame_lambda_other data notArrow, FrameAll.eq_def, if_neg data, if_neg occurs]
+        rw [mapFrame_lambda_other data notArrow, FrameAll.eq_def, ite_eq_right data, ite_eq_right occurs]
         trivial
       | collection kind element =>
         have notArrow : ∀ domain codomain, TypeExpr.collection kind element ≠ .arrow domain codomain := by simp
-        rw [mapFrame_lambda_other data notArrow, FrameAll.eq_def, if_neg data, if_neg occurs]
+        rw [mapFrame_lambda_other data notArrow, FrameAll.eq_def, ite_eq_right data, ite_eq_right occurs]
         trivial
       | multiBinder inner =>
         have notArrow : ∀ domain codomain, TypeExpr.multiBinder inner ≠ .arrow domain codomain := by simp
-        rw [mapFrame_lambda_other data notArrow, FrameAll.eq_def, if_neg data, if_neg occurs]
+        rw [mapFrame_lambda_other data notArrow, FrameAll.eq_def, ite_eq_right data, ite_eq_right occurs]
         trivial
     | depth, type, .multiLambda arity binders body, all => by
       transport_cases (.multiLambda arity binders body)
       cases type with
       | arrow domain codomain =>
         dsimp only at all
-        rw [mapFrame_multiLambda data, FrameAll.eq_def, if_neg data, if_neg (by simp [decorated?])]
+        rw [mapFrame_multiLambda data, FrameAll.eq_def, ite_eq_right data, ite_eq_right (by simp [decorated?])]
         exact frameAll_mapFrame keeps bodyNotData bodySort dataStep variableStep (depth + arity) codomain body all
       | base sort =>
         have notArrow : ∀ domain codomain, TypeExpr.base sort ≠ .arrow domain codomain := by simp
-        rw [mapFrame_multiLambda_other data notArrow, FrameAll.eq_def, if_neg data, if_neg occurs]
+        rw [mapFrame_multiLambda_other data notArrow, FrameAll.eq_def, ite_eq_right data, ite_eq_right occurs]
         trivial
       | collection kind element =>
         have notArrow : ∀ domain codomain, TypeExpr.collection kind element ≠ .arrow domain codomain := by simp
-        rw [mapFrame_multiLambda_other data notArrow, FrameAll.eq_def, if_neg data, if_neg occurs]
+        rw [mapFrame_multiLambda_other data notArrow, FrameAll.eq_def, ite_eq_right data, ite_eq_right occurs]
         trivial
       | multiBinder inner =>
         have notArrow : ∀ domain codomain, TypeExpr.multiBinder inner ≠ .arrow domain codomain := by simp
-        rw [mapFrame_multiLambda_other data notArrow, FrameAll.eq_def, if_neg data, if_neg occurs]
+        rw [mapFrame_multiLambda_other data notArrow, FrameAll.eq_def, ite_eq_right data, ite_eq_right occurs]
         trivial
     | depth, type, .collection kind elements rest, all => by
       transport_cases (.collection kind elements rest)
       dsimp only at all
       cases found : elementType language type kind with
       | none =>
-        rw [mapFrame_collection_unknown data found, FrameAll.eq_def, if_neg data, if_neg occurs]
+        rw [mapFrame_collection_unknown data found, FrameAll.eq_def, ite_eq_right data, ite_eq_right occurs]
         simp only [found]
       | some element =>
         rw [found] at all
         dsimp only at all
-        rw [mapFrame_collection data found, FrameAll.eq_def, if_neg data, if_neg (by simp [decorated?])]
+        rw [mapFrame_collection data found, FrameAll.eq_def, ite_eq_right data, ite_eq_right (by simp [decorated?])]
         simp only [found]
         exact frameAllList_mapFrame keeps bodyNotData bodySort dataStep variableStep depth element elements all
     | depth, type, .bvar index, all => by
       transport_cases (.bvar index)
-      rw [mapFrame_leaf data occurs (.inl ⟨index, rfl⟩), FrameAll.eq_def, if_neg data, if_neg occurs]
+      rw [mapFrame_leaf data occurs (.inl ⟨index, rfl⟩), FrameAll.eq_def, ite_eq_right data, ite_eq_right occurs]
       trivial
     | depth, type, .fvar name, all => by
       transport_cases (.fvar name)
-      rw [mapFrame_leaf data occurs (.inr (.inl ⟨name, rfl⟩)), FrameAll.eq_def, if_neg data, if_neg occurs]
+      rw [mapFrame_leaf data occurs (.inr (.inl ⟨name, rfl⟩)), FrameAll.eq_def, ite_eq_right data, ite_eq_right occurs]
       trivial
     | depth, type, .subst body replacement, all => by
       transport_cases (.subst body replacement)
-      rw [mapFrame_leaf data occurs (.inr (.inr ⟨body, replacement, rfl⟩)), FrameAll.eq_def, if_neg data,
-        if_neg occurs]
+      rw [mapFrame_leaf data occurs (.inr (.inr ⟨body, replacement, rfl⟩)), FrameAll.eq_def, ite_eq_right data,
+        ite_eq_right occurs]
       trivial
   termination_by _ _ pattern _ => sizeOf pattern
   decreasing_by all_goals sizeOf_pattern_dec
@@ -647,7 +647,7 @@ mutual
       | some types =>
         dsimp only
         rw [mapFrame_apply_structural data occurs found] at structural all
-        rw [FrameAll.eq_def, if_neg data, if_neg structural] at all
+        rw [FrameAll.eq_def, ite_eq_right data, ite_eq_right structural] at all
         simp only [found] at all
         exact frameAllArgs_reflect keeps bodyNotData dataBack variableBack depth types arguments all
     | depth, type, .lambda binder body, all => by
@@ -655,7 +655,7 @@ mutual
       cases type with
       | arrow domain codomain =>
         dsimp only
-        rw [mapFrame_lambda data, FrameAll.eq_def, if_neg data, if_neg (by simp [decorated?])] at all
+        rw [mapFrame_lambda data, FrameAll.eq_def, ite_eq_right data, ite_eq_right (by simp [decorated?])] at all
         exact frameAll_reflect keeps bodyNotData dataBack variableBack (depth + 1) codomain body all
       | _ => trivial
     | depth, type, .multiLambda arity binders body, all => by
@@ -663,7 +663,7 @@ mutual
       cases type with
       | arrow domain codomain =>
         dsimp only
-        rw [mapFrame_multiLambda data, FrameAll.eq_def, if_neg data, if_neg (by simp [decorated?])] at all
+        rw [mapFrame_multiLambda data, FrameAll.eq_def, ite_eq_right data, ite_eq_right (by simp [decorated?])] at all
         exact frameAll_reflect keeps bodyNotData dataBack variableBack (depth + arity) codomain body all
       | _ => trivial
     | depth, type, .collection kind elements rest, all => by
@@ -673,7 +673,7 @@ mutual
       | none => trivial
       | some element =>
         dsimp only
-        rw [mapFrame_collection data found, FrameAll.eq_def, if_neg data, if_neg (by simp [decorated?])] at all
+        rw [mapFrame_collection data found, FrameAll.eq_def, ite_eq_right data, ite_eq_right (by simp [decorated?])] at all
         simp only [found] at all
         exact frameAllList_reflect keeps bodyNotData dataBack variableBack depth element elements all
     | depth, type, .bvar index, all => by reflect_cases (.bvar index); trivial

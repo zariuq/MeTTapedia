@@ -73,7 +73,7 @@ theorem dedupReplicated_plain : ∀ {components : List Pattern},
     (∀ component ∈ components, isReplicated block component = false) → dedupReplicated block components = components
   | [], _ => rfl
   | component :: rest, plain => by
-      simp only [dedupReplicated, plain component List.mem_cons_self, Bool.false_and, Bool.false_eq_true, if_false]
+      simp only [dedupReplicated, plain component List.mem_cons_self, Bool.false_and, Bool.false_eq_true, ite_false]
       rw [dedupReplicated_plain fun other member => plain other (List.mem_cons_of_mem _ member)]
 
 section Plain

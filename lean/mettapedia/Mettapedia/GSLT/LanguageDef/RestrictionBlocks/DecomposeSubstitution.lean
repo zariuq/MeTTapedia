@@ -32,7 +32,7 @@ theorem freeIn_lift_of {assignment : Assignment} {arity original index : Nat}
     (image : FreeIn index (assignment original)) :
     FreeIn (index + arity) (lift arity assignment (original + arity)) := by
   unfold Mettapedia.OSLF.MeTTaIL.ContextSubstitution.lift
-  rw [if_neg (by omega), Nat.add_sub_cancel]
+  rw [ite_eq_right (by omega), Nat.add_sub_cancel]
   exact freeIn_liftBVars.mpr image
 
 /-- **A variable of an image is a variable of the substitution** wherever the substituted variable occurs. -/
@@ -93,7 +93,7 @@ theorem freeIn_substitute_lift_iff {count : Nat} {assignment : Assignment} (patt
   · intro free
     refine freeIn_substitute_of pattern free ?_
     unfold Mettapedia.OSLF.MeTTaIL.ContextSubstitution.lift
-    rw [if_pos (Nat.lt_succ_self count)]
+    rw [ite_eq_left (Nat.lt_succ_self count)]
     exact .bvar count
 
 /-! ## Substitutions agreeing on the free variables -/
@@ -104,7 +104,7 @@ theorem lift_congr_free {first second : Assignment} {arity index : Nat}
   unfold Mettapedia.OSLF.MeTTaIL.ContextSubstitution.lift
   by_cases inside : index < arity
   · simp [inside]
-  · simp only [inside, if_false]
+  · simp only [inside, ite_false]
     rw [agree (by omega)]
 
 /-- **Substitutions agreeing on the free variables of a pattern substitute it alike.** -/
@@ -216,8 +216,8 @@ theorem rename_dropIndex_lift (assignment : Assignment) {count index : Nat} (dif
     rename (dropIndex count) (lift (count + 1) assignment index) = lift count assignment (dropIndex count index) := by
   unfold Mettapedia.OSLF.MeTTaIL.ContextSubstitution.lift
   by_cases below : index < count
-  · rw [if_pos (by omega), rename_bvar, dropIndex, if_pos below, if_pos below]
-  · rw [if_neg (by omega), rename_dropIndex_liftBVars, dropIndex, if_neg below, if_neg (by omega),
+  · rw [ite_eq_left (by omega), rename_bvar, dropIndex, ite_eq_left below, ite_eq_left below]
+  · rw [ite_eq_right (by omega), rename_dropIndex_liftBVars, dropIndex, ite_eq_right below, ite_eq_right (by omega),
       show index - 1 - count = index - (count + 1) by omega]
 
 /-- **Substitution commutes with closing a restriction**: the restriction is the variable just past the block's own,
@@ -358,12 +358,12 @@ mutual
       rw [substituted, decompose_multiset notRestriction, decompose_multiset substitutedNotRestriction,
         decompose_substitute atomic argument]
       by_cases empty : decompose block argument = Prenex.nil
-      · rw [if_pos ⟨listed, by rw [empty, nil_substituteOuter]⟩, if_pos ⟨listed, empty⟩, nil_substituteOuter]
+      · rw [ite_eq_left ⟨listed, by rw [empty, nil_substituteOuter]⟩, ite_eq_left ⟨listed, empty⟩, nil_substituteOuter]
       · have notEmpty : ¬ (label ∈ block.emptyUnits ∧
             (decompose block argument).substituteOuter assignment = Prenex.nil) := by
           rintro ⟨-, substitutedNil⟩
           exact empty (substituteOuter_eq_nil substitutedNil)
-        rw [if_neg notEmpty, if_neg (fun both => empty both.2), atom_substituteOuter, substituted]
+        rw [ite_eq_right notEmpty, ite_eq_right (fun both => empty both.2), atom_substituteOuter, substituted]
     obtain ⟨notNil', notRestriction', notBag', notEmpty'⟩ := substitute_keeps_atom (assignment := assignment)
       (fun index => (atomic index).2) (fun index equal => isBVar ⟨index, equal⟩) isNil
       (fun binder body equal => isRestriction ⟨binder, body, equal⟩) (fun elements equal => isBag ⟨elements, equal⟩)

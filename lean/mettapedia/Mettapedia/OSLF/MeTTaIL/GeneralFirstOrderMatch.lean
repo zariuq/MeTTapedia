@@ -46,7 +46,7 @@ theorem lookup_none_iff_not_mem_names (bindings : Bindings) (name : String) :
     · subst key
       simp [Bindings.lookup]
     · have test : (key == name) = false := by simp [same]
-      simpa only [Bindings.lookup, List.find?_cons, test, Bool.false_eq_true, if_false,
+      simpa only [Bindings.lookup, List.find?_cons, test, Bool.false_eq_true, ite_false,
         List.map_cons, List.mem_cons, not_or, ne_eq, Ne.symm same, false_or,
         true_and] using ih
 

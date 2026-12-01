@@ -57,7 +57,7 @@ theorem assignWith_mono
       · rename_i accepted
         have parts := Bool.and_eq_true_iff.mp accepted
         have strongerAccepted := accept name prior.body value.body parts.2
-        simp only [parts.1, strongerAccepted, Bool.and_self, if_true]
+        simp only [parts.1, strongerAccepted, Bool.and_self, ite_true]
         exact success
       · cases success
 
@@ -238,7 +238,7 @@ theorem applyRuleComparedWithAt_mono
   | none => exact .refl _
   | some spec =>
       by_cases ready : admittedFor rule spec = true
-      · simp only [ready, if_true]
+      · simp only [ready, ite_true]
         exact (matchRuleWithAt_mono accept rule spec ambient term).flatMap _
       · simp only [ready]
         exact .refl _

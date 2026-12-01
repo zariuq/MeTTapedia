@@ -413,24 +413,24 @@ theorem extension_eq {source : SourceDocument}
   dsimp only at admission
   by_cases disjoint :
       (equationFactDelta source).disjointFrom basePresentation.1 = true
-  · rw [dif_pos disjoint] at admission
+  · rw [dite_eq_left disjoint] at admission
     by_cases policy :
         (equationFactDelta source).policyHolds basePresentation.1
           .newJudgmentsOnly = true
-    · rw [dif_pos policy] at admission
+    · rw [dite_eq_left policy] at admission
       by_cases valid :
           ((equationFactDelta source).apply
             basePresentation.1).isValid = true
-      · rw [dif_pos valid] at admission
+      · rw [dite_eq_left valid] at admission
         have equality := Option.some.inj admission
         exact (congrArg
           (fun extension : ValidatedCalculusLanguageExtension basePresentation =>
             extension.extension) equality).symm
-      · rw [dif_neg valid] at admission
+      · rw [dite_eq_right valid] at admission
         contradiction
-    · rw [dif_neg policy] at admission
+    · rw [dite_eq_right policy] at admission
       contradiction
-  · rw [dif_neg disjoint] at admission
+  · rw [dite_eq_right disjoint] at admission
     contradiction
 
 theorem policy_eq {source : SourceDocument}
@@ -441,24 +441,24 @@ theorem policy_eq {source : SourceDocument}
   dsimp only at admission
   by_cases disjoint :
       (equationFactDelta source).disjointFrom basePresentation.1 = true
-  · rw [dif_pos disjoint] at admission
+  · rw [dite_eq_left disjoint] at admission
     by_cases policy :
         (equationFactDelta source).policyHolds basePresentation.1
           .newJudgmentsOnly = true
-    · rw [dif_pos policy] at admission
+    · rw [dite_eq_left policy] at admission
       by_cases valid :
           ((equationFactDelta source).apply
             basePresentation.1).isValid = true
-      · rw [dif_pos valid] at admission
+      · rw [dite_eq_left valid] at admission
         have equality := Option.some.inj admission
         exact congrArg
           (fun extension : ValidatedCalculusLanguageExtension basePresentation =>
             extension.policy) equality.symm
-      · rw [dif_neg valid] at admission
+      · rw [dite_eq_right valid] at admission
         contradiction
-    · rw [dif_neg policy] at admission
+    · rw [dite_eq_right policy] at admission
       contradiction
-  · rw [dif_neg disjoint] at admission
+  · rw [dite_eq_right disjoint] at admission
     contradiction
 
 end AdmittedFacts

@@ -178,9 +178,9 @@ theorem targetLeaveScope_self {World : Type} (frame : TargetFrame) (state : Targ
       frame.temporaries identity else none) = frame.temporaries := by
     funext identity
     by_cases present : frame.temporaryNames.contains identity = true
-    · rw [if_pos present]
+    · rw [ite_eq_left present]
     · have absent : frame.temporaryNames.contains identity = false := Bool.eq_false_iff.mpr present
-      rw [if_neg present, completeNames identity absent]
+      rw [ite_eq_right present, completeNames identity absent]
   simp only [targetLeaveScope, targetDropLocals_empty, same]
 
 theorem scope_exit_correspondence {SourceWorld TargetWorld : Type}
@@ -217,12 +217,12 @@ theorem outer_temporary_update_survives_scope_exit {World : Type}
     (outer : marker.temporaryNames.contains identity = true) :
     (targetLeaveScope marker current state).1.temporaries identity =
       current.temporaries identity := by
-  simp only [targetLeaveScope, outer, if_true]
+  simp only [targetLeaveScope, outer, ite_true]
 
 theorem inner_temporary_does_not_escape_scope {World : Type}
     (marker current : TargetFrame) (state : TargetState World) (identity : Nat)
     (inner : marker.temporaryNames.contains identity = false) :
     (targetLeaveScope marker current state).1.temporaries identity = none := by
-  simp only [targetLeaveScope, inner, Bool.false_eq_true, if_false]
+  simp only [targetLeaveScope, inner, Bool.false_eq_true, ite_false]
 
 end Mettapedia.GSLT.LanguageDef.NativeOps

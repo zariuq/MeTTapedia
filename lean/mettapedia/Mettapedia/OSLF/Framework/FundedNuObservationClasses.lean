@@ -33,7 +33,7 @@ def representative (budget : Nat) : Class budget → Option Nat := Option.map Fi
     classify budget (representative budget code) = code := by
   cases code with
   | none => rfl
-  | some length => simp only [representative, Option.map_some, classify, length.isLt, dif_pos]
+  | some length => simp only [representative, Option.map_some, classify, length.isLt, dite_eq_left]
 
 theorem representative_profiles (budget : Nat) (state : Option Nat) :
     view budget (representative budget (classify budget state)) = view budget state := by
@@ -41,8 +41,8 @@ theorem representative_profiles (budget : Nat) (state : Option Nat) :
   | none => rfl
   | some length =>
       by_cases visible : length < budget
-      · simp only [classify, dif_pos visible, representative, Option.map_some]
-      · simp only [classify, dif_neg visible, representative, Option.map_none]
+      · simp only [classify, dite_eq_left visible, representative, Option.map_some]
+      · simp only [classify, dite_eq_right visible, representative, Option.map_none]
         exact (bounded_views_agree length budget (by omega)).symm
 
 theorem loop_never_refutes (budget index : Nat) :
@@ -75,7 +75,7 @@ theorem profile_equality_classifies (budget : Nat) (first second : Option Nat) :
                 ⟨by omega, visible⟩
               have agrees := congrArg (fun profile => (profile (length + 1)).1) same
               exact loop_never_refutes budget (length + 1) (agrees.trans refutes)
-            simp only [classify, dif_neg invisible]
+            simp only [classify, dite_eq_right invisible]
     | some firstLength =>
         cases second with
         | none =>
@@ -85,7 +85,7 @@ theorem profile_equality_classifies (budget : Nat) (first second : Option Nat) :
                 ⟨by omega, visible⟩
               have agrees := congrArg (fun profile => (profile (firstLength + 1)).1) same
               exact loop_never_refutes budget (firstLength + 1) (agrees.symm.trans refutes)
-            simp only [classify, dif_neg invisible]
+            simp only [classify, dite_eq_right invisible]
         | some secondLength =>
             by_cases firstVisible : firstLength < budget
             · have firstRefutes := (finite_refutation_iff budget (firstLength + 1) firstLength).mpr
@@ -108,7 +108,7 @@ theorem profile_equality_classifies (budget : Nat) (first second : Option Nat) :
                 have agrees := congrArg (fun profile => (profile (secondLength + 1)).1) same
                 exact firstVisible ((finite_refutation_iff budget (secondLength + 1) firstLength).mp
                   (agrees.trans secondRefutes)).2
-              simp only [classify, dif_neg firstVisible, dif_neg secondInvisible]
+              simp only [classify, dite_eq_right firstVisible, dite_eq_right secondInvisible]
   · intro same
     exact (representative_profiles budget first).symm.trans
       ((congrArg (fun code => view budget (representative budget code)) same).trans

@@ -628,33 +628,33 @@ theorem askKnown_proved {language : LanguageDef} {fuel : ℕ} {formula : Formula
   · exact thenDecide_proved (fun found => askFound_proved found) answered
   · unfold bagFormsOf bagFormsIn
     split at answered
-    · rw [if_pos ‹_›]
+    · rw [ite_eq_left ‹_›]
       split at answered
       · rename_i noEquations
-        rw [dif_pos noEquations]
+        rw [dite_eq_left noEquations]
         split at answered
         · rename_i noAlgebra
-          rw [dif_pos noAlgebra]
+          rw [dite_eq_left noAlgebra]
           split at answered
           · rename_i guarded
-            rw [dif_pos guarded]
+            rw [dite_eq_left guarded]
             exact thenDecide_proved (fun found => askFound_proved found) answered
           · rename_i unguarded
-            rw [dif_neg unguarded]
+            rw [dite_eq_right unguarded]
             split at answered
             · rename_i judged
-              rw [dif_pos judged]
+              rw [dite_eq_left judged]
               exact thenDecide_proved (fun found => askFound_proved found) answered
             · rename_i unjudged
-              rw [dif_neg unjudged]
+              rw [dite_eq_right unjudged]
               exact thenDecide_proved (fun found => askFound_proved found) answered
         · rename_i algebra
-          rw [dif_neg algebra]
+          rw [dite_eq_right algebra]
           exact thenDecide_proved (fun found => askFound_proved found) answered
       · rename_i equations
-        rw [dif_neg equations]
+        rw [dite_eq_right equations]
         exact thenDecide_proved (fun found => askFound_proved found) answered
-    · rw [if_neg ‹_›]
+    · rw [ite_eq_right ‹_›]
       split at answered
       · exact thenDecide_proved (fun found => askFound_proved found) answered
       · exact thenDecide_proved (fun found => askFound_proved found) answered
@@ -671,33 +671,33 @@ theorem askKnown_refuted {language : LanguageDef} {fuel : ℕ} {formula : Formul
   · exact thenDecide_refuted (fun found => askFound_refuted found) answered
   · unfold bagFormsOf bagFormsIn
     split at answered
-    · rw [if_pos ‹_›]
+    · rw [ite_eq_left ‹_›]
       split at answered
       · rename_i noEquations
-        rw [dif_pos noEquations]
+        rw [dite_eq_left noEquations]
         split at answered
         · rename_i noAlgebra
-          rw [dif_pos noAlgebra]
+          rw [dite_eq_left noAlgebra]
           split at answered
           · rename_i guarded
-            rw [dif_pos guarded]
+            rw [dite_eq_left guarded]
             exact thenDecide_refuted (fun found => askFound_refuted found) answered
           · rename_i unguarded
-            rw [dif_neg unguarded]
+            rw [dite_eq_right unguarded]
             split at answered
             · rename_i judged
-              rw [dif_pos judged]
+              rw [dite_eq_left judged]
               exact thenDecide_refuted (fun found => askFound_refuted found) answered
             · rename_i unjudged
-              rw [dif_neg unjudged]
+              rw [dite_eq_right unjudged]
               exact thenDecide_refuted (fun found => askFound_refuted found) answered
         · rename_i algebra
-          rw [dif_neg algebra]
+          rw [dite_eq_right algebra]
           exact thenDecide_refuted (fun found => askFound_refuted found) answered
       · rename_i equations
-        rw [dif_neg equations]
+        rw [dite_eq_right equations]
         exact thenDecide_refuted (fun found => askFound_refuted found) answered
-    · rw [if_neg ‹_›]
+    · rw [ite_eq_right ‹_›]
       split at answered
       · exact thenDecide_refuted (fun found => askFound_refuted found) answered
       · exact thenDecide_refuted (fun found => askFound_refuted found) answered
@@ -1001,33 +1001,33 @@ theorem askIn_proved
   unfold askIn at answered
   unfold bagFormsIn
   split at answered
-  · rw [if_pos ‹_›]
+  · rw [ite_eq_left ‹_›]
     split at answered
     · rename_i noEquations
-      rw [dif_pos noEquations]
+      rw [dite_eq_left noEquations]
       split at answered
       · rename_i noAlgebra
-        rw [dif_pos noAlgebra]
+        rw [dite_eq_left noAlgebra]
         split at answered
         · rename_i guarded
-          rw [dif_pos guarded]
+          rw [dite_eq_left guarded]
           exact thenDecide_proved (fun found => askFound_proved found) answered
         · rename_i unguarded
-          rw [dif_neg unguarded]
+          rw [dite_eq_right unguarded]
           split at answered
           · rename_i judged
-            rw [dif_pos judged]
+            rw [dite_eq_left judged]
             exact thenDecide_proved (fun found => askFound_proved found) answered
           · rename_i unjudged
-            rw [dif_neg unjudged]
+            rw [dite_eq_right unjudged]
             exact thenDecide_proved (fun found => askFound_proved found) answered
       · rename_i algebra
-        rw [dif_neg algebra]
+        rw [dite_eq_right algebra]
         exact thenDecide_proved (fun found => askFound_proved found) answered
     · rename_i equations
-      rw [dif_neg equations]
+      rw [dite_eq_right equations]
       exact thenDecide_proved (fun found => askFound_proved found) answered
-  · rw [if_neg ‹_›]
+  · rw [ite_eq_right ‹_›]
     exact thenDecide_proved (fun found => askFound_proved found) answered
 
 /-- **What `askIn` refutes fails** in the environment, in the reading of its sorted bags. -/
@@ -1038,33 +1038,33 @@ theorem askIn_refuted
   unfold askIn at answered
   unfold bagFormsIn
   split at answered
-  · rw [if_pos ‹_›]
+  · rw [ite_eq_left ‹_›]
     split at answered
     · rename_i noEquations
-      rw [dif_pos noEquations]
+      rw [dite_eq_left noEquations]
       split at answered
       · rename_i noAlgebra
-        rw [dif_pos noAlgebra]
+        rw [dite_eq_left noAlgebra]
         split at answered
         · rename_i guarded
-          rw [dif_pos guarded]
+          rw [dite_eq_left guarded]
           exact thenDecide_refuted (fun found => askFound_refuted found) answered
         · rename_i unguarded
-          rw [dif_neg unguarded]
+          rw [dite_eq_right unguarded]
           split at answered
           · rename_i judged
-            rw [dif_pos judged]
+            rw [dite_eq_left judged]
             exact thenDecide_refuted (fun found => askFound_refuted found) answered
           · rename_i unjudged
-            rw [dif_neg unjudged]
+            rw [dite_eq_right unjudged]
             exact thenDecide_refuted (fun found => askFound_refuted found) answered
       · rename_i algebra
-        rw [dif_neg algebra]
+        rw [dite_eq_right algebra]
         exact thenDecide_refuted (fun found => askFound_refuted found) answered
     · rename_i equations
-      rw [dif_neg equations]
+      rw [dite_eq_right equations]
       exact thenDecide_refuted (fun found => askFound_refuted found) answered
-  · rw [if_neg ‹_›]
+  · rw [ite_eq_right ‹_›]
     exact thenDecide_refuted (fun found => askFound_refuted found) answered
 
 end InEnvironment

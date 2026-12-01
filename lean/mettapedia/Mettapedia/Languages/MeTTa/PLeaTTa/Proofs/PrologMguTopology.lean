@@ -849,7 +849,7 @@ theorem runtime_lookup_ne_none_iff_mem_keys
       · subst name
         simp [Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.lookup]
       · have check : (name == key) = false := by simp [same]
-        simp only [Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.lookup, check, Bool.false_eq_true, if_false,
+        simp only [Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.lookup, check, Bool.false_eq_true, ite_false,
           List.map_cons, List.mem_cons]
         rw [inductionHypothesis]
         simp [same]
@@ -880,7 +880,7 @@ theorem AlphaTreeSubstitutionAgrees.of_runtime_lookup
           ⟨identity, tree, by simp, linked, replacement⟩
       · have check : (name == key) = false := by simp [same]
         simp only [Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.lookup, check, Bool.false_eq_true,
-          if_false] at lookup
+          ite_false] at lookup
         obtain ⟨source, target, member, sourceLinked, targetAgrees⟩ :=
           inductionHypothesis lookup
         exact

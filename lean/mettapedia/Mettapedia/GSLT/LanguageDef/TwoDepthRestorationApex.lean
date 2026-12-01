@@ -629,7 +629,7 @@ theorem keyDepthThroughContext_ne_restorationDepthThroughContext_at_foreignQuote
       restorationDepthThroughContext source depth
         (.apply constructor before .hole after) := by
   simp only [keyDepthThroughContext, restorationDepthThroughContext,
-    beq_eq_false_iff_ne.mpr foreign, isQuote, if_true]
+    beq_eq_false_iff_ne.mpr foreign, isQuote, ite_true]
   exact positive
 
 /-! ## Paired one-hole contexts carrying both disciplines -/

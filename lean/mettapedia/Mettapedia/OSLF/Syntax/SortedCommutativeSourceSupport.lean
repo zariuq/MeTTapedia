@@ -116,7 +116,7 @@ theorem siblingCount_zero {constructor : Constructor arity}
   have bounded := Finset.single_le_sum
     (fun index _ => Nat.zero_le (if different : index ≠ position then observerCount (siblings index different) else 0))
     (Finset.mem_univ other)
-  simp only [dif_pos absent] at bounded
+  simp only [dite_eq_left absent] at bounded
   change _ ≤ siblingCount constructor position siblings at bounded
   omega
 

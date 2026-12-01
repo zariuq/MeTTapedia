@@ -210,7 +210,7 @@ theorem pattern_inv {decls : DeclName → Option (CTm Head 0)}
           simp only [ite_true] at h
           rw [← hX T h]
           exact typing
-        · simp only [if_neg hj] at h
+        · simp only [ite_eq_right hj] at h
           cases h
       · simp [elaborate, Knowledge.empty] at h
       · simp [patternEquations] at he

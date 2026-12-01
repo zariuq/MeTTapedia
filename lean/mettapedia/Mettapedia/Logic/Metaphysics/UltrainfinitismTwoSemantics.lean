@@ -320,7 +320,7 @@ theorem isUltraSet_pointUltra (x : ℕ → Bool) :
     rw [← SetLike.mem_coe, Clopens.coe_inf]
     exact ⟨hx, hy⟩
   proper hbot := by
-    rw [Set.mem_setOf_eq, ← SetLike.mem_coe, Clopens.coe_bot] at hbot
+    rw [Set.mem_ofPred_eq, ← SetLike.mem_coe, Clopens.coe_bot] at hbot
     exact hbot
   total K := by
     rcases em (x ∈ K) with hx | hx

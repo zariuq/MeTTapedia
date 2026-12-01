@@ -33,8 +33,8 @@ def sectionComparison (F : C ⥤ D) (A : D ⥤ Type u) :
 /-- The canonical mate assembled as a natural transformation between
 the actual evidence-family functors. -/
 noncomputable def nativeComparison (F : C ⥤ D) (A : D ⥤ Type u) :
-    (CategoryOfElements.π A).ran ⋙ precomposition F ⟶
-      precomposition (Functor.Elements.precomp F A) ⋙ (CategoryOfElements.π (F ⋙ A)).ran :=
+    (Functor.Elements.π A).ran ⋙ precomposition F ⟶
+      precomposition (Functor.Elements.precomp F A) ⋙ (Functor.Elements.π (F ⋙ A)).ran :=
   (Functor.isoWhiskerRight (nativeIso A) (precomposition F)).hom ≫
     sectionComparison F A ≫
       (Functor.isoWhiskerLeft (precomposition (Functor.Elements.precomp F A))

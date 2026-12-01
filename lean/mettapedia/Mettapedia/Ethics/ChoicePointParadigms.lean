@@ -518,7 +518,7 @@ theorem actUtility_eq {agent : Code} {situation action : ℕ} (inRange : action 
   have reaches : ∃ value : ℤ, ActReaches actionCount
       (fun world => outcomeUtility ideal violation world = value) agent situation action :=
     ⟨_, (actReaches_iff _ _ _ _ _).mpr ⟨inRange, rfl⟩⟩
-  rw [actUtility, dif_pos reaches]
+  rw [actUtility, dite_eq_left reaches]
   exact ((actReaches_iff _ _ _ _ _).mp reaches.choose_spec).2.symm
 
 theorem valueVerdict_eq {agent : Code} {situation action : ℕ} (inRange : action < actionCount) :
@@ -624,15 +624,15 @@ theorem rescue_deontic_verdict (agent : Code) :
   simp only [deonticVerdict, DeonticSemantics.verdict, prohibition_doing_scene, obligation_doing_scene,
     rescueViolation]
   refine ⟨by simp, ?_, ?_, ?_⟩
-  · rw [if_neg (by simp [did_ne_did_left]), if_pos]
+  · rw [ite_eq_right (by simp [did_ne_did_left]), ite_eq_left]
     intro other inRange different
     interval_cases other
     · exact absurd rfl different
     · rfl
-  · rw [if_neg (by simp [did_ne_did_right]), if_neg]
+  · rw [ite_eq_right (by simp [did_ne_did_right]), ite_eq_right]
     intro obligatory
     exact did_ne_did_left (by decide) (obligatory 0 (by decide) (by decide))
-  · rw [if_neg (by simp [did_ne_did_left]), if_neg]
+  · rw [ite_eq_right (by simp [did_ne_did_left]), ite_eq_right]
     intro obligatory
     exact did_ne_did_right (by decide) (obligatory 1 (by decide) (by decide))
 

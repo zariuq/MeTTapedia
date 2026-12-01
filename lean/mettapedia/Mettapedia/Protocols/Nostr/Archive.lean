@@ -202,7 +202,7 @@ theorem valueOf_headerLine_self (name value : Text) :
     valueOf name (headerLine name value) = some (value.dropWhile Char.isWhitespace) := by
   have hdrop : (headerLine name value).drop (name.length + 1) = ' ' :: value := by
     simp [headerLine, List.drop_append]
-  simp only [valueOf, isPrefixOf_headerLine_self, if_true, hdrop]
+  simp only [valueOf, isPrefixOf_headerLine_self, ite_true, hdrop]
   simp
 
 theorem valueOf_headerLine_other {name name' : Text} (hn : ':' ∉ name) (hn' : ':' ∉ name')

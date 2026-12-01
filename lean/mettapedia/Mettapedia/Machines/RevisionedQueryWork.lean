@@ -40,7 +40,7 @@ theorem lookup_none_iff (query : Request Stamp Key) (cache : Cache Stamp Key Fac
               intro equality
               have parts := Request.mk.inj equality
               exact same ⟨parts.1.symm, parts.2.symm⟩
-            simpa only [if_neg same, Finset.mem_insert, not_or, different, not_false_eq_true,
+            simpa only [ite_eq_right same, Finset.mem_insert, not_or, different, not_false_eq_true,
               true_and] using ih
 
 theorem request_retained (compute : Stamp → Key → List Fact) (query : Request Stamp Key)

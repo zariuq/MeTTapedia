@@ -179,7 +179,7 @@ theorem decompose_multiset {block : Block} {label : String} {argument : Pattern}
   | lambda binder body =>
       have different : label ≠ block.restrict := fun same => notRestriction binder body (by rw [same])
       have notNil : decompose block (.lambda binder body) ≠ nil := by simp [decompose, atom, nil]
-      rw [if_neg (fun empty => notNil empty.2)]
+      rw [ite_eq_right (fun empty => notNil empty.2)]
       simp [decompose, different]
   | _ => simp only [decompose]
 
@@ -188,7 +188,7 @@ theorem decompose_multiset_atom {block : Block} {label : String} {argument : Pat
     (notRestriction : ∀ binder body, Pattern.apply label [argument] ≠ .apply block.restrict [.lambda binder body])
     (notEmpty : ¬ (label ∈ block.emptyUnits ∧ decompose block argument = nil)) :
     decompose block (.apply label [argument]) = atom (.apply label [argument]) := by
-  rw [decompose_multiset notRestriction, if_neg notEmpty]
+  rw [decompose_multiset notRestriction, ite_eq_right notEmpty]
 
 /-- **Anything else is its own block.** -/
 theorem decompose_atom {block : Block} {process : Pattern} (notUnit : process ≠ .apply block.unit [])

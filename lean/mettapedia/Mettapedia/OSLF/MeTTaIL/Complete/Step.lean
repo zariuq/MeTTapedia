@@ -111,7 +111,7 @@ theorem lift_of_valid {source : Pattern} {receipt : GeneralRuleJobs.Receipt}
     rw [← endpoint]
     exact checkOpenPatternWellSorted_complete typed
   unfold lift
-  rw [if_pos (by simp only [firingOf, Bool.and_eq_true]; exact ⟨represented, checked⟩)]
+  rw [ite_eq_left (by simp only [firingOf, Bool.and_eq_true]; exact ⟨represented, checked⟩)]
   cases receipt
   simp only [firingOf] at endpoint ⊢
   rw [endpoint]

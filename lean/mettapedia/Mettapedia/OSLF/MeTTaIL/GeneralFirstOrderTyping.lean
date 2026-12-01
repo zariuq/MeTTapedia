@@ -28,7 +28,7 @@ open Mettapedia.GSLT.LanguageDef.WellSorted
     · subst key
       simp [FreeTypeContext.ofList, List.lookup]
     · have tested : (name == key) = false := by simpa using Ne.symm same
-      simpa only [FreeTypeContext.ofList, same, if_false, List.lookup, tested] using ih
+      simpa only [FreeTypeContext.ofList, same, ite_false, List.lookup, tested] using ih
 
  theorem merge_members {first second combined : Bindings}
     (merged : mergeBindings first second = some combined) :

@@ -157,7 +157,7 @@ theorem shift_fresh_of_bound {s : SState O} (g : Firing O E {r | r ∈ rules} s.
   · intro t mentioned
     show Subst.applyTerm u (Subst.applyTerm (Subst.id rowSig) t) = g'.applyTerm t
     rw [Subst.applyTerm_id]
-    exact Subst.applyTerm_congr fun v vars => if_neg (Nat.not_le.mpr (lt_stateBound mentioned vars))
+    exact Subst.applyTerm_congr fun v vars => ite_eq_right (Nat.not_le.mpr (lt_stateBound mentioned vars))
   · intro t _
     show Subst.applyTerm u (Subst.applyTerm g.opening t) = h.applyTerm t
     rw [opening, ← Subst.applyTerm_comp]
@@ -165,7 +165,7 @@ theorem shift_fresh_of_bound {s : SState O} (g : Firing O E {r | r ∈ rules} s.
     funext x
     show (if stateBound s ≤ x + stateBound s then h (x + stateBound s - stateBound s)
       else g' (x + stateBound s)) = h x
-    rw [if_pos (Nat.le_add_left _ _), Nat.add_sub_cancel]
+    rw [ite_eq_left (Nat.le_add_left _ _), Nat.add_sub_cancel]
 
 /-- The solution that reads each renamed unknown as its row and every other unknown as a given solution does. -/
 def mixedSolution (N : ℕ) (θ : ℕ → Expr) (σ₀ : Subst rowSig) : Subst rowSig :=
@@ -176,12 +176,12 @@ theorem mixed_reads (N : ℕ) (θ : ℕ → Expr) (σ₀ : Subst rowSig) (t : Tm
   rw [← Subst.applyTerm_comp, ← applyTerm_lift]
   refine Subst.applyTerm_congr fun x _ => ?_
   show (if N ≤ x + N then toTerm (θ (x + N - N)) else σ₀ (x + N)) = toTerm (θ x)
-  rw [if_pos (Nat.le_add_left _ _), Nat.add_sub_cancel]
+  rw [ite_eq_left (Nat.le_add_left _ _), Nat.add_sub_cancel]
 
 theorem mixed_below (N : ℕ) (θ : ℕ → Expr) (σ₀ : Subst rowSig) {t : Tm}
     (below : ∀ v ∈ Term.freeVars (σ := rowSig) t, v < N) :
     (mixedSolution N θ σ₀).applyTerm t = σ₀.applyTerm t :=
-  Subst.applyTerm_congr fun v vars => if_neg (Nat.not_le.mpr (below v vars))
+  Subst.applyTerm_congr fun v vars => ite_eq_right (Nat.not_le.mpr (below v vars))
 
 /-! ## Solutions of a firing's information -/
 
@@ -256,7 +256,7 @@ theorem rowsAfter_of_not_mem (rows : O → Expr) :
   | o' :: rest, e :: es, o, absent => by
       have other : o ≠ o' := fun same => absent (List.mem_cons.mpr (Or.inl same))
       have later : o ∉ rest := fun inside => absent (List.mem_cons.mpr (Or.inr inside))
-      simp only [rowsAfter, if_neg other]
+      simp only [rowsAfter, ite_eq_right other]
       exact rowsAfter_of_not_mem rows rest es later
 
 theorem rowsAfter_map (rows : O → Expr) :
@@ -270,10 +270,10 @@ theorem rowsAfter_map (rows : O → Expr) :
       have tailEq : rest.map (rowsAfter rows (o' :: rest) (e :: es)) = rest.map (rowsAfter rows rest es) := by
         refine List.map_congr_left fun o member => ?_
         have other : o ≠ o' := fun same => notIn (same ▸ member)
-        simp only [rowsAfter, if_neg other]
+        simp only [rowsAfter, ite_eq_right other]
       have headEq : rowsAfter rows (o' :: rest) (e :: es) o' = e := by
         show (if o' = o' then e else rowsAfter rows rest es o') = e
-        exact if_pos rfl
+        exact ite_eq_left rfl
       rw [List.map_cons, tailEq, headEq,
         rowsAfter_map rows rest es (List.nodup_cons.mp nodup).2 (Nat.succ.inj lengths)]
 
@@ -307,9 +307,9 @@ theorem relabel_reads {σ : Subst rowSig} (old : O → Tm) (rows : O → Expr) (
   | _ :: _, [], lengths, _, _ => by simp at lengths
   | o' :: rest, p :: ps, lengths, each, other => by
       by_cases same : o = o'
-      · simp only [relabel, rowsAfter, List.map_cons, if_pos same]
+      · simp only [relabel, rowsAfter, List.map_cons, ite_eq_left same]
         exact each p List.mem_cons_self
-      · simp only [relabel, rowsAfter, List.map_cons, if_neg same]
+      · simp only [relabel, rowsAfter, List.map_cons, ite_eq_right same]
         exact relabel_reads old rows opening val rest ps (Nat.succ.inj lengths)
           (fun q member => each q (List.mem_cons_of_mem _ member))
           (fun absent => other fun inside => (List.mem_cons.mp inside).elim same absent)

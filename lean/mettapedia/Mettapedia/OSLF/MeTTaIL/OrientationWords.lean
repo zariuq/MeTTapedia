@@ -321,7 +321,7 @@ theorem reduce_of_reduced : ∀ {letters : List (Letter G)}, Reduced letters →
     simp only [reduce, List.foldr_cons] at tail ⊢
     rw [tail]
     unfold push
-    rw [if_neg (by simp [reduced.1 letter List.mem_cons_self])]
+    rw [ite_eq_right (by simp [reduced.1 letter List.mem_cons_self])]
     have chain := reduced.2
     match letter, rest, chain with
     | .const g, [], _ => rfl
@@ -463,10 +463,10 @@ theorem letters_of_read (constant : String → Option G) : ∀ (datum : Pattern)
     rw [read] at readOk
     rw [letters]
     by_cases unit : label = decl.unit
-    · rw [if_pos unit] at readOk ⊢
+    · rw [ite_eq_left unit] at readOk ⊢
       cases readOk
       exact ⟨[], rfl, (map_one (Monoid.CoprodI.of (M := Summand G) (i := none))).symm⟩
-    · rw [if_neg unit] at readOk ⊢
+    · rw [ite_eq_right unit] at readOk ⊢
       rw [readOk]
       exact ⟨[.const x], rfl, by
         simp only [evalLetters, List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, mul_one]; rfl⟩
@@ -474,19 +474,19 @@ theorem letters_of_read (constant : String → Option G) : ∀ (datum : Pattern)
     rw [read] at readOk
     rw [letters]
     by_cases inverse : label = decl.inverse
-    · rw [if_pos inverse] at readOk ⊢
+    · rw [ite_eq_left inverse] at readOk ⊢
       obtain ⟨y, inner, rfl⟩ := Option.map_eq_some_iff.mp readOk
       obtain ⟨found, parsed, value⟩ := letters_of_read constant argument inner
       refine ⟨invertLetters found, by rw [parsed]; rfl, ?_⟩
       rw [evalLetters_invert, value]
       exact (map_inv (Monoid.CoprodI.of (M := Summand G) (i := none)) y).symm
-    · rw [if_neg inverse] at readOk
+    · rw [ite_eq_right inverse] at readOk
       cases readOk
   | .apply label [left, right], x, readOk => by
     rw [read] at readOk
     rw [letters]
     by_cases multiply : label = decl.multiply
-    · rw [if_pos multiply] at readOk ⊢
+    · rw [ite_eq_left multiply] at readOk ⊢
       split at readOk
       · rename_i y z leftRead rightRead
         cases readOk
@@ -495,7 +495,7 @@ theorem letters_of_read (constant : String → Option G) : ∀ (datum : Pattern)
         refine ⟨leftFound ++ rightFound, by rw [leftParsed, rightParsed], ?_⟩
         rw [evalLetters_append, leftValue, rightValue, constEval_mul]
       · cases readOk
-    · rw [if_neg multiply] at readOk
+    · rw [ite_eq_right multiply] at readOk
       cases readOk
   | .apply label (first :: second :: third :: rest), x, readOk => by simp [read] at readOk
   | .bvar index, x, readOk => by simp [read] at readOk
@@ -517,7 +517,7 @@ theorem letters_powerWord (v : DataVar) : ∀ n : Nat,
   | n + 2 => by
     obtain ⟨found, parsed, value⟩ := letters_powerWord v (n + 1)
     refine ⟨.power v 1 :: found, ?_, ?_⟩
-    · rw [powerWord, letters, if_pos rfl, parsed]
+    · rw [powerWord, letters, ite_eq_left rfl, parsed]
       cases v <;> simp [letters, DataVar.pattern]
     · rw [evalLetters_cons, value]
       have : ((n + 2 : Nat) : ℤ) = 1 + ((n + 1 : Nat) : ℤ) := by push_cast; omega
@@ -540,7 +540,7 @@ theorem letters_render (letter : Letter G) :
     obtain ⟨found, parsed, value⟩ := letters_powerWord (reading := reading) v (n + 1)
     refine ⟨invertLetters found, ?_, ?_⟩
     · simp only [Letter.render]
-      rw [letters, if_pos rfl, parsed]
+      rw [letters, ite_eq_left rfl, parsed]
       rfl
     · rw [evalLetters_invert, value]
       have : Int.negSucc n = -((n + 1 : Nat) : ℤ) := rfl
@@ -565,7 +565,7 @@ theorem letters_renderWord : ∀ found : List (Letter G),
     · show letters decl reading.constant
           (.apply decl.multiply [letter.render decl reading, renderWord decl reading (second :: rest)]) =
         some (front ++ back)
-      rw [letters, if_pos rfl, frontParsed, backParsed]
+      rw [letters, ite_eq_left rfl, frontParsed, backParsed]
     · simp only [evalLetters_append, frontValue, backValue, evalLetters_cons]
 
 /-- **Two data words have the same normal form exactly when they are equal in `G ∗ F(V)`.** -/

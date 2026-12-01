@@ -106,11 +106,11 @@ theorem isRegular_iff (e : BinaryEvidence) :
     constructor
     · by_cases zero : e.pos = 0
       · exact Or.inl zero
-      · rw [if_neg zero] at pos
+      · rw [ite_eq_right zero] at pos
         exact Or.inr pos.symm
     · by_cases zero : e.neg = 0
       · exact Or.inl zero
-      · rw [if_neg zero] at neg
+      · rw [ite_eq_right zero] at neg
         exact Or.inr neg.symm
   · rintro ⟨pos, neg⟩
     ext
@@ -374,13 +374,13 @@ theorem present_occurrenceOf (instances : Finset α) (reason : α → Prop) [Dec
   unfold occurrenceOf
   by_cases zero : (instances.filter reason).card = 0
   · simp [zero, Occurrence.present]
-  · rw [if_neg zero]
+  · rw [ite_eq_right zero]
     have present : decide ((instances.filter reason).card ≠ 0) = true := decide_eq_true zero
     rw [present]
     by_cases full : (instances.filter reason).card = instances.card
-    · rw [if_pos full]
+    · rw [ite_eq_left full]
       rfl
-    · rw [if_neg full]
+    · rw [ite_eq_right full]
       rfl
 
 /-- The wheel position of a reason over finite similar and dissimilar instances. -/

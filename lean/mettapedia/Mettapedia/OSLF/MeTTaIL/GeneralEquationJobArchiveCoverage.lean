@@ -32,7 +32,7 @@ theorem initial_forest_covers (request : Request)
       GeneralScopedMatchMachine.start request.matcher, .start, 0⟩
   have tasks : (start request licensed).agenda = [Task.matching frame] := by
     unfold start
-    rw [dif_pos sourceChecked]
+    rw [dite_eq_left sourceChecked]
   let chosen := tasks ▸ forest
   have sameAnswers := TaskForest.answers_cast tasks forest
   cases chosenEq : chosen with

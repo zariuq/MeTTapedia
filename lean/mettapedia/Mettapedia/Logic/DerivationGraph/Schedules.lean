@@ -190,7 +190,7 @@ theorem replayWith_iff_local (step : Node J W Origin → List α → Option α) 
                   lookupPremises_indices_lt found
                 have agreePrefix : ∀ i < prefix_.size, cache[i]? = prefix_[i]? := by
                   intro i hi
-                  rw [agree i (by simp; omega), Array.getElem?_push, if_neg (by omega)]
+                  rw [agree i (by simp; omega), Array.getElem?_push, ite_eq_right (by omega)]
                 refine ⟨by simp at size ⊢; omega, agreePrefix, ?_⟩
                 intro k hk
                 cases k with
@@ -229,7 +229,7 @@ theorem replayWith_iff_local (step : Node J W Origin → List α → Option α) 
           by_cases last : i = prefix_.size
           · subst last
             rw [valueEq, Array.getElem?_push_size]
-          · rw [Array.getElem?_push, if_neg last]
+          · rw [Array.getElem?_push, ite_eq_right last]
             exact agree i (by simp at hi; omega)
         · intro k hk
           obtain ⟨backward', premises', found', computed'⟩ := local_ (k + 1) (by simp; omega)
@@ -445,7 +445,7 @@ theorem replayWith_permute_refused (step : Node J W Origin → List α → Optio
         simp only [Node.relocate]
         exact List.mem_map_of_mem member
       have := backward _ cited
-      simp only [positionMap, hj, dif_pos, Array.size_empty, Nat.zero_add] at this
+      simp only [positionMap, hj, dite_eq_left, Array.size_empty, Nat.zero_add] at this
       have := Fin.lt_def.mpr this
       exact absurd late (not_le.mpr this)
 

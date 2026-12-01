@@ -581,7 +581,7 @@ theorem amplitudeCollection_incomplete_of_open (open_ : ¬ Closed A label catalo
       .incomplete (branchAmplitudes A label amp catalogue budget root Q) := by
   classical
   unfold amplitudeCollection
-  rw [if_neg open_]
+  rw [ite_eq_right open_]
 
 end Branches
 

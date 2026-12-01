@@ -510,7 +510,7 @@ theorem emitRule?_checked {definition : ValidatedCalculusLanguageDef}
               (judgment conclusion) inputs (List.range inputs.length) specPair.2 origin specPair.1).bind
                 (fun finalPair => some (finish finalPair.1 finalPair.2)))))
     else none) = _
-  rw [if_pos length, axiomComputed, Option.bind_some, substituted, Option.bind_some,
+  rw [ite_eq_left length, axiomComputed, Option.bind_some, substituted, Option.bind_some,
     specComputed, Option.bind_some, implicationsComputed]
   rfl
 
@@ -653,7 +653,7 @@ theorem emitRule?_parts {definition : ValidatedCalculusLanguageDef} {ruleInstanc
                         | some finalPair =>
                             obtain ⟨result, root⟩ := finalPair
                             have same : finish result root = block := by
-                              simpa [emitRule?, admitted, if_pos length, found, axiomPolicy, axiomComputed,
+                              simpa [emitRule?, admitted, ite_eq_left length, found, axiomPolicy, axiomComputed,
                                 instantiated, specComputed, implicationsComputed] using computed
                             refine ⟨premises, conclusion, rule, afterAxiom, axiomRoot, instanceTheorem,
                               afterSpec, specRoot, result, root, ?_, length, ?_, ?_, ?_, ?_, ?_, same⟩

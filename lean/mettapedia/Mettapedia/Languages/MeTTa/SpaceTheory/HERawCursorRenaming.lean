@@ -66,10 +66,10 @@ theorem Cursor.Exits.renamed (p : Equiv.Perm String) {cursor : Cursor} {shared :
   unfold Cursor.Exits at exited ⊢
   rw [cursor.atRoot_renamed, cursor.returnScope_renamed]
   by_cases root : cursor.atRoot = true
-  · simp only [root, if_true] at exited ⊢
+  · simp only [root, ite_true] at exited ⊢
     rcases exited with ⟨rfl,rfl⟩
     exact ⟨rfl,rfl⟩
-  · rw [if_neg root] at exited ⊢
+  · rw [ite_eq_right root] at exited ⊢
     cases live : cursor.returnScope shared with
     | none => simp [live] at exited
     | some names =>

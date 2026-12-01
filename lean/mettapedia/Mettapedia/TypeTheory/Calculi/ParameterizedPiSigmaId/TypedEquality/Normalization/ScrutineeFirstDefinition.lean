@@ -65,12 +65,12 @@ theorem teleMoveBack_teleMove (s d : Nat) (i : Fin (s + 1 + d)) :
   rw [teleMoveBack_val, teleMove_val]
   have := i.isLt
   by_cases h₁ : i.val < d
-  · rw [if_pos h₁, if_pos h₁]
-  · rw [if_neg h₁]
+  · rw [ite_eq_left h₁, ite_eq_left h₁]
+  · rw [ite_eq_right h₁]
     by_cases h₂ : i.val = d
-    · rw [if_pos h₂, if_neg (by omega), if_neg (by omega)]
+    · rw [ite_eq_left h₂, ite_eq_right (by omega), ite_eq_right (by omega)]
       omega
-    · rw [if_neg h₂, if_neg (by omega), if_pos (by omega)]
+    · rw [ite_eq_right h₂, ite_eq_right (by omega), ite_eq_left (by omega)]
       omega
 
 theorem teleMove_teleMoveBack (s d : Nat) (j : Fin (0 + 1 + (s + d))) :
@@ -79,12 +79,12 @@ theorem teleMove_teleMoveBack (s d : Nat) (j : Fin (0 + 1 + (s + d))) :
   rw [teleMove_val, teleMoveBack_val]
   have := j.isLt
   by_cases h₁ : j.val < d
-  · rw [if_pos h₁, if_pos h₁]
-  · rw [if_neg h₁]
+  · rw [ite_eq_left h₁, ite_eq_left h₁]
+  · rw [ite_eq_right h₁]
     by_cases h₂ : j.val < d + s
-    · rw [if_pos h₂, if_neg (by omega), if_neg (by omega)]
+    · rw [ite_eq_left h₂, ite_eq_right (by omega), ite_eq_right (by omega)]
       omega
-    · rw [if_neg h₂, if_neg (by omega), if_pos rfl]
+    · rw [ite_eq_right h₂, ite_eq_right (by omega), ite_eq_left rfl]
       omega
 
 /-! ## The scrutinee replaced, by values -/
@@ -96,16 +96,16 @@ theorem replaceScrut_apply {m : Nat} (s : Nat) (x : Tm Head m) :
       replaceScrut s x d σ i = if i.val = d then x else σ i
   | 0, σ, i => by
       refine Fin.cases ?_ (fun j => ?_) i
-      · exact (if_pos rfl).symm
-      · exact (if_neg (Nat.succ_ne_zero j.val)).symm
+      · exact (ite_eq_left rfl).symm
+      · exact (ite_eq_right (Nat.succ_ne_zero j.val)).symm
   | d + 1, σ, i => by
       refine Fin.cases ?_ (fun j => ?_) i
-      · exact (if_neg (Nat.succ_ne_zero d).symm).symm
+      · exact (ite_eq_right (Nat.succ_ne_zero d).symm).symm
       · show replaceScrut s x d (tailSub σ) j = _
         rw [replaceScrut_apply s x d (tailSub σ) j]
         by_cases h : j.val = d
-        · rw [if_pos h, if_pos (by rw [Fin.val_succ, h])]
-        · rw [if_neg h, if_neg (by rw [Fin.val_succ]; omega)]
+        · rw [ite_eq_left h, ite_eq_left (by rw [Fin.val_succ, h])]
+        · rw [ite_eq_right h, ite_eq_right (by rw [Fin.val_succ]; omega)]
 
 /-- Replacing the scrutinee and then moving the arguments is moving them and
 then replacing the scrutinee at its new place. -/
@@ -117,11 +117,11 @@ theorem replaceScrut_teleMoveBack {m : Nat} (s d : Nat) (x : Tm Head m)
   rw [replaceScrut_apply, replaceScrut_apply, teleMoveBack_val]
   have := j.isLt
   by_cases h₁ : j.val < d
-  · rw [if_pos h₁, if_neg (by omega), if_neg (by omega)]
-  · rw [if_neg h₁]
+  · rw [ite_eq_left h₁, ite_eq_right (by omega), ite_eq_right (by omega)]
+  · rw [ite_eq_right h₁]
     by_cases h₂ : j.val < d + s
-    · rw [if_pos h₂, if_neg (by omega), if_neg (by omega)]
-    · rw [if_neg h₂, if_pos rfl, if_pos (by omega)]
+    · rw [ite_eq_left h₂, ite_eq_right (by omega), ite_eq_right (by omega)]
+    · rw [ite_eq_right h₂, ite_eq_left rfl, ite_eq_left (by omega)]
 
 /-! ## The match, by values, and under the block move
 
@@ -137,20 +137,20 @@ theorem extendSub_apply {n m : Nat} (ρ : Sub Head n m) (values : Nat → Tm Hea
         if h : i.val < b then values (b - 1 - i.val)
         else ρ ⟨i.val - b, by have := i.isLt; omega⟩
   | 0, i => by
-      rw [show extendSub ρ values 0 = ρ from rfl, dif_neg (Nat.not_lt_zero _)]
+      rw [show extendSub ρ values 0 = ρ from rfl, dite_eq_right (Nat.not_lt_zero _)]
       exact congrArg ρ (Fin.ext rfl)
   | b + 1, ⟨0, _⟩ => by
       show values b = _
       dsimp only
-      rw [dif_pos (show 0 < b + 1 by omega), show b + 1 - 1 - 0 = b by omega]
+      rw [dite_eq_left (show 0 < b + 1 by omega), show b + 1 - 1 - 0 = b by omega]
   | b + 1, ⟨k + 1, hk⟩ => by
       show extendSub ρ values b ⟨k, by omega⟩ = _
       rw [extendSub_apply ρ values b ⟨k, by omega⟩]
       dsimp only
       by_cases h : k < b
-      · rw [dif_pos h, dif_pos (show k + 1 < b + 1 by omega),
+      · rw [dite_eq_left h, dite_eq_left (show k + 1 < b + 1 by omega),
           show b + 1 - 1 - (k + 1) = b - 1 - k by omega]
-      · rw [dif_neg h, dif_neg (show ¬ k + 1 < b + 1 by omega)]
+      · rw [dite_eq_right h, dite_eq_right (show ¬ k + 1 < b + 1 by omega)]
         exact congrArg ρ (Fin.ext (by show k - b = k + 1 - (b + 1); omega))
 
 /-- `matchSub` by its values: the later arguments, then the fields in
@@ -163,29 +163,29 @@ theorem matchSub_apply {m : Nat} (s a : Nat) (as : List (Tm Head m)) :
         else σ ⟨i.val - a + 1, by have := i.isLt; omega⟩
   | 0, σ, i => by
       show extendSub (tailSub σ) (fun l => as.getD l defaultTm) a i = _
-      rw [extendSub_apply, dif_neg (Nat.not_lt_zero _)]
+      rw [extendSub_apply, dite_eq_right (Nat.not_lt_zero _)]
       by_cases h : i.val < a
-      · rw [dif_pos h, dif_pos (show i.val < 0 + a by omega),
+      · rw [dite_eq_left h, dite_eq_left (show i.val < 0 + a by omega),
           show a - 1 - (i.val - 0) = a - 1 - i.val by omega]
-      · rw [dif_neg h, dif_neg (show ¬ i.val < 0 + a by omega)]
+      · rw [dite_eq_right h, dite_eq_right (show ¬ i.val < 0 + a by omega)]
         exact congrArg σ (Fin.ext rfl)
   | d + 1, σ, ⟨0, _⟩ => by
       show σ 0 = _
       dsimp only
-      rw [dif_pos (show 0 < d + 1 by omega)]
+      rw [dite_eq_left (show 0 < d + 1 by omega)]
       exact congrArg σ (Fin.ext rfl)
   | d + 1, σ, ⟨k + 1, hk⟩ => by
       show matchSub s a as d (tailSub σ) ⟨k, by omega⟩ = _
       rw [matchSub_apply s a as d (tailSub σ) ⟨k, by omega⟩]
       dsimp only
       by_cases h₁ : k < d
-      · rw [dif_pos h₁, dif_pos (show k + 1 < d + 1 by omega)]
+      · rw [dite_eq_left h₁, dite_eq_left (show k + 1 < d + 1 by omega)]
         exact congrArg σ (Fin.ext rfl)
-      · rw [dif_neg h₁, dif_neg (show ¬ k + 1 < d + 1 by omega)]
+      · rw [dite_eq_right h₁, dite_eq_right (show ¬ k + 1 < d + 1 by omega)]
         by_cases h₂ : k < d + a
-        · rw [dif_pos h₂, dif_pos (show k + 1 < d + 1 + a by omega),
+        · rw [dite_eq_left h₂, dite_eq_left (show k + 1 < d + 1 + a by omega),
             show a - 1 - (k + 1 - (d + 1)) = a - 1 - (k - d) by omega]
-        · rw [dif_neg h₂, dif_neg (show ¬ k + 1 < d + 1 + a by omega)]
+        · rw [dite_eq_right h₂, dite_eq_right (show ¬ k + 1 < d + 1 + a by omega)]
           exact congrArg σ (Fin.ext (by show k - a + 1 + 1 = k + 1 - a + 1; omega))
 
 /-- The match of the scrutinee-first form at the moved index is the authored
@@ -200,23 +200,23 @@ theorem matchSub_blockMove {m : Nat} (s a d : Nat) (as : List (Tm Head m))
   rcases Nat.lt_or_ge i.val d with h₁ | h₁
   · rw [show blockMove s a d i = ⟨i.val, by omega⟩ by simp [blockMove, h₁]]
     dsimp only
-    rw [dif_pos (show i.val < s + d by omega), dif_pos h₁]
-    exact congrArg σ (Fin.ext (by rw [teleMoveBack_val]; dsimp only; rw [if_pos h₁]))
+    rw [dite_eq_left (show i.val < s + d by omega), dite_eq_left h₁]
+    exact congrArg σ (Fin.ext (by rw [teleMoveBack_val]; dsimp only; rw [ite_eq_left h₁]))
   · rcases Nat.lt_or_ge i.val (d + a) with h₂ | h₂
     · rw [show blockMove s a d i = ⟨i.val + s, by omega⟩ by
         simp [blockMove, Nat.not_lt.mpr h₁, h₂]]
       dsimp only
-      rw [dif_neg (show ¬ i.val + s < s + d by omega),
-        dif_pos (show i.val + s < s + d + a by omega), dif_neg (Nat.not_lt.mpr h₁), dif_pos h₂,
+      rw [dite_eq_right (show ¬ i.val + s < s + d by omega),
+        dite_eq_left (show i.val + s < s + d + a by omega), dite_eq_right (Nat.not_lt.mpr h₁), dite_eq_left h₂,
         show a - 1 - (i.val + s - (s + d)) = a - 1 - (i.val - d) by omega]
     · rw [show blockMove s a d i = ⟨i.val - a, by omega⟩ by
         simp [blockMove, Nat.not_lt.mpr h₁, Nat.not_lt.mpr h₂]]
       dsimp only
-      rw [dif_pos (show i.val - a < s + d by omega), dif_neg (Nat.not_lt.mpr h₁),
-        dif_neg (Nat.not_lt.mpr h₂)]
+      rw [dite_eq_left (show i.val - a < s + d by omega), dite_eq_right (Nat.not_lt.mpr h₁),
+        dite_eq_right (Nat.not_lt.mpr h₂)]
       exact congrArg σ (Fin.ext (by
         rw [teleMoveBack_val]; dsimp only
-        rw [if_neg (show ¬ i.val - a < d by omega), if_pos (show i.val - a < d + s by omega)]))
+        rw [ite_eq_right (show ¬ i.val - a < d by omega), ite_eq_left (show i.val - a < d + s by omega)]))
 
 /-! ## The right-hand side of the definition -/
 
@@ -303,7 +303,7 @@ theorem hypMove_hyp (s a d r : Nat) (k : Fin r) :
   show extendSub _ _ r ⟨k.val, _⟩ = _
   rw [extendSub_apply]
   dsimp only
-  rw [dif_pos k.isLt, dif_pos (show r - 1 - k.val < r by omega)]
+  rw [dite_eq_left k.isLt, dite_eq_left (show r - 1 - k.val < r by omega)]
   exact congrArg (fun v => appSpine (.var v) (prefixVars s a d r))
     (Fin.ext (by show r - 1 - (r - 1 - k.val) = k.val; omega))
 
@@ -323,7 +323,7 @@ theorem hypSub_hyp (f : DeclName) (e : (i : Nat) → Tm Head i) (s d : Nat)
   show extendSub _ _ _ ⟨k.val, _⟩ = _
   rw [extendSub_apply]
   dsimp only
-  rw [dif_pos k.isLt]
+  rw [dite_eq_left k.isLt]
 
 /-- The prefix variables past the hypotheses, under the hypothesis
 substitution: the prefix variables of the pattern context. -/
@@ -401,11 +401,11 @@ theorem prefixVars_matchSub {m : Nat} (s a d : Nat) (as : List (Tm Head m))
   show matchSub 0 a as (s + d) (fun j => σ (teleMoveBack s d j)) ⟨d + (s - 1 - p.val), _⟩ = _
   rw [matchSub_apply]
   dsimp only
-  rw [dif_pos (show d + (s - 1 - p.val) < s + d by omega)]
+  rw [dite_eq_left (show d + (s - 1 - p.val) < s + d by omega)]
   exact congrArg σ (Fin.ext (by
     rw [teleMoveBack_val]; dsimp only
-    rw [if_neg (show ¬ d + (s - 1 - p.val) < d by omega),
-      if_pos (show d + (s - 1 - p.val) < d + s by omega)]
+    rw [ite_eq_right (show ¬ d + (s - 1 - p.val) < d by omega),
+      ite_eq_left (show d + (s - 1 - p.val) < d + s by omega)]
     omega))
 
 /-! ## The two instantiations of the authored body, by index
@@ -499,21 +499,21 @@ theorem liftSubN_apply {n m : Nat} (τ : Sub Head n m) :
         else Presentation.rename (wkN j) (τ ⟨i.val - j, by have := i.isLt; omega⟩)
   | 0, i => by
       show τ i = _
-      rw [dif_neg (Nat.not_lt_zero _), wkN_zero, rename_id]
+      rw [dite_eq_right (Nat.not_lt_zero _), wkN_zero, rename_id]
       exact congrArg τ (Fin.ext rfl)
   | j + 1, ⟨0, _⟩ => by
       show Tm.var 0 = _
       dsimp only
-      rw [dif_pos (show 0 < j + 1 by omega)]
+      rw [dite_eq_left (show 0 < j + 1 by omega)]
       rfl
   | j + 1, ⟨k + 1, hk⟩ => by
       show Presentation.rename wk (liftSubN τ j ⟨k, by omega⟩) = _
       rw [liftSubN_apply τ j ⟨k, by omega⟩]
       dsimp only
       by_cases h : k < j
-      · rw [dif_pos h, dif_pos (show k + 1 < j + 1 by omega)]
+      · rw [dite_eq_left h, dite_eq_left (show k + 1 < j + 1 by omega)]
         rfl
-      · rw [dif_neg h, dif_neg (show ¬ k + 1 < j + 1 by omega), rename_comp]
+      · rw [dite_eq_right h, dite_eq_right (show ¬ k + 1 < j + 1 by omega), rename_comp]
         exact congrArg (fun v => Presentation.rename (wkN (j + 1)) (τ v))
           (Fin.ext (by show k - j = k + 1 - (j + 1); omega))
 

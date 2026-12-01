@@ -153,7 +153,7 @@ theorem ordinary_lookup_member {assignment : Assignment} {key : String} {value :
           intro same
           exact parts.1 (List.mem_map.mpr ⟨(key,value),later,same.symm⟩)
         simp only [GeneralPremise.lookup_cons,beq_eq_false_iff_ne.mpr different,
-          Bool.false_eq_true,if_false]
+          Bool.false_eq_true,ite_false]
         exact ih parts.2 later
 
 theorem ordinary_compatible_extension {initial final : Assignment}
@@ -381,7 +381,7 @@ theorem freshness_toReference {environment : GeneralPremise.Environment} {contex
             rw [specification] at instantiated
             exact instantiation_readout shape roots instantiated
           simp only [Engine.premiseStepWithEnv,namedRaw,subjectRaw]
-          rw [if_pos (show Substitution.checkFreshness ⟨atom,subject⟩ = true from
+          rw [ite_eq_left (show Substitution.checkFreshness ⟨atom,subject⟩ = true from
             (GeneralPremise.syntactic_freshness_iff _ _).mpr fresh)]
           exact List.mem_singleton_self _
 
@@ -547,14 +547,14 @@ theorem raw_bindParameter_lookup (bindings : Bindings) (parameter : String) (ele
   · subst parameter
     simp [ReferenceStep.bindParameter,Bindings.lookup]
   · simp only [ReferenceStep.bindParameter,Bindings.lookup,List.find?_cons,
-      beq_eq_false_iff_ne.mpr same,Bool.false_eq_true,if_false]
+      beq_eq_false_iff_ne.mpr same,Bool.false_eq_true,ite_false]
     have filtered : (bindings.filter (fun entry => entry.1 != parameter)).find?
         (fun entry => entry.1 == name) = bindings.find? (fun entry => entry.1 == name) := by
       induction bindings with
       | nil => rfl
       | cons entry tail ih =>
           by_cases removed : entry.1 = parameter
-          · simp only [List.filter_cons,removed,bne_self_eq_false,Bool.false_eq_true,if_false,
+          · simp only [List.filter_cons,removed,bne_self_eq_false,Bool.false_eq_true,ite_false,
               List.find?_cons,beq_eq_false_iff_ne.mpr same]
             exact ih
           · simp only [List.filter_cons,show (entry.1 != parameter) = true by simp [removed],
@@ -580,7 +580,7 @@ theorem bindingAgreement_bindParameter {names : List String} {assignment : Assig
     by_cases same : name = parameter
     · subst name
       simp only [GeneralPremise.lookup_bind_parameter,Option.map_some,GeneralPremise.localValue,
-        beq_self_eq_true,if_true]
+        beq_self_eq_true,ite_true]
     · rw [GeneralPremise.lookup_bind_other _ _ _ _ same,
         show (parameter == name) = false by simp [Ne.symm same]]
       exact agreement.lookups name
@@ -771,7 +771,7 @@ theorem validation_toReference_bindings {environment : GeneralPremise.Environmen
           have member : bindings ∈ Engine.premiseStepWithEnv relEnv environment.language bindings
               (.freshness condition) := by
             simp only [Engine.premiseStepWithEnv,rawNamed,rawSubject]
-            rw [if_pos (show Substitution.checkFreshness ⟨atom,subject⟩ = true from
+            rw [ite_eq_left (show Substitution.checkFreshness ⟨atom,subject⟩ = true from
               (GeneralPremise.syntactic_freshness_iff _ _).mpr fresh)]
             exact List.mem_singleton_self _
           exact ⟨.base bindings,bindings,.base rfl member,agreement⟩
@@ -2445,7 +2445,7 @@ theorem directed_premise_toReference_of_forward {Schema : Pattern → Prop} [Bin
             (applyBindings_eq_of_lookup_agreement _ (fun name _ => (lookups name).symm)).trans subjectRead
           have member : bindings ∈ Engine.premiseStepWithEnv relEnv environment.language bindings (.freshness condition) := by
             simp only [Engine.premiseStepWithEnv,rawNamed,rawSubject]
-            rw [if_pos (show Substitution.checkFreshness ⟨atom,subject⟩ = true from
+            rw [ite_eq_left (show Substitution.checkFreshness ⟨atom,subject⟩ = true from
               (GeneralPremise.syntactic_freshness_iff _ _).mpr fresh)]
             exact List.mem_singleton_self _
           exact ⟨.base bindings,bindings,.base rfl member,agreement⟩

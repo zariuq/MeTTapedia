@@ -159,7 +159,7 @@ theorem renameAmbientBVarsAt_id (depth : Nat) (pattern : Pattern) :
   | hbvar index =>
       by_cases inside : index < depth
       · simp [renameAmbientBVarsAt, inside]
-      · simp only [renameAmbientBVarsAt, if_neg inside, id_eq,
+      · simp only [renameAmbientBVarsAt, ite_eq_right inside, id_eq,
           Pattern.bvar.injEq]
         omega
   | hfvar name => simp [renameAmbientBVarsAt]
@@ -197,7 +197,7 @@ theorem renameAmbientBVarsAt_comp (first second : Nat → Nat)
       · simp [renameAmbientBVarsAt, inside]
       · have embeddedOutside :
             ¬ depth + first (index - depth) < depth := by omega
-        simp only [renameAmbientBVarsAt, if_neg inside, if_neg embeddedOutside,
+        simp only [renameAmbientBVarsAt, ite_eq_right inside, ite_eq_right embeddedOutside,
           Function.comp_apply, Pattern.bvar.injEq]
         rw [Nat.add_sub_cancel_left]
   | hfvar name => simp [renameAmbientBVarsAt]
@@ -315,20 +315,20 @@ theorem binderSafeAt_liftBVars
           | nil =>
               by_cases quoted : constructor = quoteConstructor
               · subst constructor
-                simp only [binderSafeAt, beq_self_eq_true, if_true] at safe ⊢
+                simp only [binderSafeAt, beq_self_eq_true, ite_true] at safe ⊢
                 have ordinaryZero :=
                   isWellScopedAt_of_binderSafeAt quoteConstructor safe
                 have ordinaryCutoff := isWellScopedAt_mono ordinaryZero
                   (Nat.zero_le cutoff)
                 simp only [liftBVars,
                   Mettapedia.OSLF.MeTTaIL.Substitution.liftBVarsList_eq_map,
-                  List.map, binderSafeAt, beq_self_eq_true, if_true] at ⊢
+                  List.map, binderSafeAt, beq_self_eq_true, ite_true] at ⊢
                 change binderSafeAt quoteConstructor 0
                   (liftBVars cutoff shift argument) = true
                 rw [liftBVars_eq_self_of_isWellScopedAt ordinaryCutoff]
                 exact safe
               · simp only [liftBVars, Mettapedia.OSLF.MeTTaIL.Substitution.liftBVarsList_eq_map, binderSafeAt, beq_iff_eq,
-                  List.map, if_neg quoted, binderSafeListAt,
+                  List.map, ite_eq_right quoted, binderSafeListAt,
                   Bool.and_true] at safe ⊢
                 exact inductionHypothesis argument (by simp) safe
           | cons second remainder =>
@@ -417,7 +417,7 @@ private theorem getElem?_insert
           · have beyond' : Nat.succ index ≥ (head :: inner).length := by
               simp only [List.length_cons]
               omega
-            simp only [beyond, beyond', if_pos] at shifted ⊢
+            simp only [beyond, beyond', ite_eq_left] at shifted ⊢
             simpa [Nat.succ_add] using shifted
           · have within' : ¬ Nat.succ index ≥ (head :: inner).length := by
               simp only [List.length_cons]

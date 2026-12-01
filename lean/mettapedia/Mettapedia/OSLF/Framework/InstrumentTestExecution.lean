@@ -61,7 +61,7 @@ theorem inspect_readout (formula : Formula Symbols arity) (tree : Tree Symbols a
           by_cases same : second = constructor
           · subst second
             unfold inspect evaluate traversalWork
-            simp only [dif_pos, cast_eq]
+            simp only [dite_eq_left, cast_eq]
             have compared :
                 List.ofFn (fun position => inspect (formulas position) (arguments position)) =
                   List.ofFn (fun position =>
@@ -71,7 +71,7 @@ theorem inspect_readout (formula : Formula Symbols arity) (tree : Tree Symbols a
                 inductionHypothesis position (arguments position)))
             rw [compared, all_ofFn_readout]
             simp only [List.map_ofFn, Fin.sum_ofFn, Function.comp_apply]
-          · simp only [inspect, evaluate, traversalWork, dif_neg same]
+          · simp only [inspect, evaluate, traversalWork, dite_eq_right same]
 
 theorem inspect_answer_iff (formula : Formula Symbols arity) (tree : Tree Symbols arity) :
     (inspect formula tree).1 = true ↔ Satisfies formula tree := by

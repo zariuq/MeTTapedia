@@ -34,7 +34,7 @@ theorem universal_counterexample_sound {request : Request} {state : State reques
     ¬ ModalHolds .outgoingUniversal request test := by
   simp only [modalReadout] at read
   by_cases all : (targets request state).all test = true
-  · simp only [all, Bool.not_true, Bool.false_eq_true, if_false] at read
+  · simp only [all, Bool.not_true, Bool.false_eq_true, ite_false] at read
     split at read <;> cases read
   · have notAll : ¬ (targets request state).all test = true := all
     obtain ⟨target, member, rejected⟩ := List.all_eq_false.mp
@@ -55,7 +55,7 @@ theorem universal_confirmation_sound {request : Request} {state : State request}
     ModalHolds .outgoingUniversal request test := by
   simp only [modalReadout] at read
   by_cases all : (targets request state).all test = true
-  · simp only [all, Bool.not_true, Bool.false_eq_true, if_false] at read
+  · simp only [all, Bool.not_true, Bool.false_eq_true, ite_false] at read
     split at read
     · rename_i certified
       simp only [Bool.and_eq_true] at certified

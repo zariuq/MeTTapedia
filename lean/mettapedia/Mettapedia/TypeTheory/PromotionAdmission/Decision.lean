@@ -100,20 +100,20 @@ theorem admissionRun_eventually_decided {q : PromotionRequest F V}
     (cps.flatMap fun cp => [cp.left, cp.right])
   refine ⟨k, ?_⟩
   unfold admissionRun
-  rw [dif_pos format]
+  rw [dite_eq_left format]
   by_cases loop : loopExact q.rules = .found
-  · rw [dif_pos loop]; rfl
-  · rw [dif_neg loop, dif_pos cert]
+  · rw [dite_eq_left loop]; rfl
+  · rw [dite_eq_right loop, dite_eq_left cert]
     by_cases joined : allJoined q.rules k cps = true
-    · rw [dif_pos joined]; rfl
-    · rw [dif_neg joined]
+    · rw [dite_eq_left joined]; rfl
+    · rw [dite_eq_right joined]
       have apart : someApart q.rules k cps = true := by
         simp only [allJoined, List.all_eq_true, not_forall] at joined
         obtain ⟨cp, mem, notJoined⟩ := joined
         refine someApart_spec.mpr ⟨cp, mem, notJoined, ?_, ?_⟩
         · exact saturated _ (List.mem_flatMap.mpr ⟨cp, mem, by simp⟩)
         · exact saturated _ (List.mem_flatMap.mpr ⟨cp, mem, by simp⟩)
-      rw [dif_pos apart]; rfl
+      rw [dite_eq_left apart]; rfl
 
 /-! ## Axiom audit -/
 

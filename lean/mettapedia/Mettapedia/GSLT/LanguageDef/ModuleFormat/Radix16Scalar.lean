@@ -79,7 +79,7 @@ theorem encodeClass?_isSome_iff (profile : ParserProfileLayer) (className : Stri
 theorem class_roundtrip (profile : ParserProfileLayer) (className : String) (point : Nat)
     (evidence : profile.ClassEvidence className point) :
     (encodeClass? profile className point).bind decode? = some point := by
-  simpa only [encodeClass?, if_pos evidence] using scalar_roundtrip point (classEvidence_scalar _ _ _ evidence)
+  simpa only [encodeClass?, ite_eq_left evidence] using scalar_roundtrip point (classEvidence_scalar _ _ _ evidence)
 
 private def control : ParserProfileLayer := {
   name := "ScalarControl", startSort := "Start",

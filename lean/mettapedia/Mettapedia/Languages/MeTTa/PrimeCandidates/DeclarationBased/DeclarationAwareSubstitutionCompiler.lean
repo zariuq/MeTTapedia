@@ -378,10 +378,10 @@ theorem weakenRawProof_accepts (cutoff : Nat) (term : RawTerm) :
   induction term generalizing cutoff with
   | var index =>
       by_cases below : index < cutoff
-      · simp only [weakenRawProof, if_pos below, weakenRaw_var_below below]
+      · simp only [weakenRawProof, ite_eq_left below, weakenRaw_var_below below]
         check_authored weakenVarBelowRule
         exact ltRawProof_accepts below
-      · simp only [weakenRawProof, if_neg below, weakenRaw_var_atOrAbove below]
+      · simp only [weakenRawProof, ite_eq_right below, weakenRaw_var_atOrAbove below]
         check_authored weakenVarAtOrAboveRule
         have above : cutoff < index + 1 := by omega
         exact ltRawProof_accepts above
@@ -542,13 +542,13 @@ theorem substituteRawProof_accepts
         simp only [substituteRawProof, substituteRaw_var_equal]
         check_authored substVarEqualRule
       · by_cases below : variableIndex < index
-        · simp only [substituteRawProof, if_neg equal, if_pos below,
+        · simp only [substituteRawProof, ite_eq_right equal, ite_eq_left below,
             substituteRaw_var_below replacement equal below]
           check_authored substVarBelowRule
           exact ltRawProof_accepts below
         · have above : index < variableIndex := by omega
           have encoded := encodeNat_pred_succ (value := variableIndex) (by omega)
-          simp only [substituteRawProof, if_neg equal, if_neg below,
+          simp only [substituteRawProof, ite_eq_right equal, ite_eq_right below,
             substituteRaw_var_above replacement equal below, encodeRaw_var, ← encoded]
           check_authored substVarAboveRule
           rw [show Pattern.apply "prime-nat-succ" [encodeNat (variableIndex - 1)] =

@@ -190,13 +190,13 @@ theorem freeAt_lift (c a : ℕ) (t : Term Head) (i : ℕ) :
   cases t with
   | idx n =>
       by_cases h : n < c
-      · simp only [Term.lift, h, if_true, freeAt_idx, decide_eq_true_eq]
+      · simp only [Term.lift, h, ite_true, freeAt_idx, decide_eq_true_eq]
         constructor
         · rintro rfl; exact Or.inl ⟨h, rfl⟩
         · rintro (⟨_, e⟩ | ⟨le, e⟩)
           · exact e
           · omega
-      · simp only [Term.lift, h, if_false, freeAt_idx, decide_eq_true_eq]
+      · simp only [Term.lift, h, ite_false, freeAt_idx, decide_eq_true_eq]
         constructor
         · intro e; right; constructor <;> omega
         · rintro (⟨lt, e⟩ | ⟨le, e⟩)
@@ -386,9 +386,9 @@ theorem above_isLeast (c : ℕ) (t : Term Head) :
   cases t with
   | idx n =>
       by_cases h : c ≤ n
-      · simp only [above, h, if_true, IsLeast, freeAt_idx, decide_eq_true_eq]
+      · simp only [above, h, ite_true, IsLeast, freeAt_idx, decide_eq_true_eq]
         exact ⟨by omega, fun j' e => by omega⟩
-      · simp only [above, h, if_false, IsLeast, freeAt_idx, decide_eq_true_eq]
+      · simp only [above, h, ite_false, IsLeast, freeAt_idx, decide_eq_true_eq]
         intro j e; omega
   | node head fields =>
       simp only [above, freeAt_node]
@@ -474,7 +474,7 @@ theorem lift_lower (c m : ℕ) (t : Term Head) (gap : ∀ j < m, freeAt t (c + j
           simp only [freeAt_idx, decide_eq_false_iff_not] at this
           omega
         have h' : ¬ n - m < c := by omega
-        simp only [lower, h, if_false, Term.lift, h', Term.idx.injEq]
+        simp only [lower, h, ite_false, Term.lift, h', Term.idx.injEq]
         omega
   | node head fields =>
       simp only [lower, Term.lift]
@@ -573,7 +573,7 @@ theorem lower_lift_ge (e c k m : ℕ) (big : c + m ≤ k) (t : Term Head) :
       · have h' : n < e + c := by omega
         simp [Term.lift, lower, h, h']
       · have h' : ¬ n + k < e + c := by omega
-        simp only [Term.lift, h, if_false, lower, h', Term.idx.injEq]
+        simp only [Term.lift, h, ite_false, lower, h', Term.idx.injEq]
         omega
   | node head fields =>
       simp [Term.lift, lower, fields_lower_lift_ge e c k m big fields]
@@ -611,7 +611,7 @@ theorem lower_lift_lt (e c k m : ℕ) (small : k ≤ c) (t : Term Head)
             omega
           have h1 : ¬ n + k < e + c := by omega
           have h2 : ¬ n - m < e := by omega
-          simp only [Term.lift, h, if_false, lower, h1, h', h2, Term.idx.injEq]
+          simp only [Term.lift, h, ite_false, lower, h1, h', h2, Term.idx.injEq]
           omega
   | node head fields =>
       simp only [Term.lift, lower]
@@ -662,7 +662,7 @@ theorem instantiateAt_lift_le (r : Term Head) (e d k : ℕ) (le : k ≤ d) (t : 
             have h0 : ¬ e + (d - k) < e := by omega
             have h2 : e + (d - k) + k = e + d := by omega
             have lhs : Term.lift e k (.idx (e + (d - k)) : Term Head) = .idx (e + d) := by
-              simp only [Term.lift, h0, if_false, h2]
+              simp only [Term.lift, h0, ite_false, h2]
             have l1 : Term.instantiateAt (e + d) r (.idx (e + d) : Term Head) =
                 Term.lift 0 (e + d) r := by
               simp [Term.instantiateAt]
@@ -673,7 +673,7 @@ theorem instantiateAt_lift_le (r : Term Head) (e d k : ℕ) (le : k ≤ d) (t : 
           · have h1 : ¬ n + k < e + d := by omega
             have h2 : ¬ n + k = e + d := by omega
             have h3 : ¬ n - 1 < e := by omega
-            simp only [Term.lift, h, if_false, Term.instantiateAt, h1, h2, lt, eq, h3,
+            simp only [Term.lift, h, ite_false, Term.instantiateAt, h1, h2, lt, eq, h3,
               Term.idx.injEq]
             omega
   | node head fields =>
@@ -706,7 +706,7 @@ theorem instantiateAt_lift_gt (r : Term Head) (e d k : ℕ) (gt : d < k) (t : Te
         simp [Term.lift, Term.instantiateAt, h, h1]
       · have h1 : ¬ n + k < e + d := by omega
         have h2 : ¬ n + k = e + d := by omega
-        simp only [Term.lift, h, if_false, Term.instantiateAt, h1, h2, Term.idx.injEq]
+        simp only [Term.lift, h, ite_false, Term.instantiateAt, h1, h2, Term.idx.injEq]
         omega
   | node head fields =>
       simp only [Term.lift, Term.instantiateAt]

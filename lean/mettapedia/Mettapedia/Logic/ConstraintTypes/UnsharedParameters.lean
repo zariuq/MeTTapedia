@@ -111,8 +111,8 @@ theorem waive_weakens_entry (model : Model sig Carrier Context Q C typeArity) (c
   rintro ⟨parameters, inputs⟩
   refine ⟨parameters, fun i => ?_⟩
   by_cases same : i = slot
-  · simp only [waive, same, if_true]; exact .any _ _
-  · simp only [waive, same, if_false]; exact inputs i
+  · simp only [waive, same, ite_true]; exact .any _ _
+  · simp only [waive, same, ite_false]; exact inputs i
 
 /-- An unshared parameter check is exactly the wildcard on a value that has a
 proper type. -/
@@ -130,7 +130,7 @@ theorem waive_entry_iff [DecidableEq P] (model : Model sig Carrier Context Q C t
     rw [unshared.whole, matches_proper_iff]
     simpa [TypeExpr.substitute] using member
   · have checked := inputs i
-    simp only [waive, same, if_false] at checked
+    simp only [waive, same, ite_false] at checked
     exact (matches_congr model _ _ _
       (update_agrees parameters parameter type _ (unshared.elsewhere i same)) _ _).2 checked
 
@@ -150,7 +150,7 @@ theorem waive_joint_iff [DecidableEq P] (model : Model sig Carrier Context Q C t
         rw [unshared.whole, matches_proper_iff]
         simpa [TypeExpr.substitute] using member
       · have checked := inputs i
-        simp only [waive, same, if_false] at checked
+        simp only [waive, same, ite_false] at checked
         exact (matches_congr model _ _ _
           (update_agrees parameters parameter type _ (unshared.elsewhere i same)) _ _).2 checked
     · exact (matches_congr model _ _ _
@@ -158,8 +158,8 @@ theorem waive_joint_iff [DecidableEq P] (model : Model sig Carrier Context Q C t
   · rintro ⟨parameters, inputs, output⟩
     refine ⟨parameters, fun i => ?_, output⟩
     by_cases same : i = slot
-    · simp only [waive, same, if_true]; exact .any _ _
-    · simp only [waive, same, if_false]; exact inputs i
+    · simp only [waive, same, ite_true]; exact .any _ _
+    · simp only [waive, same, ite_false]; exact inputs i
 
 /-- The hypothesis cannot be dropped: a value with no proper type fails the
 parameter check, while the wildcard accepts it. -/

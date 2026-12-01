@@ -698,7 +698,7 @@ theorem runFuel_add {fuel a b : ℕ} (bounded : b ≤ fuel) :
         omega
   have identity : runFuel fuel Code.id a = some a := by
     simp [runFuel, Code.id, Nat.pair_unpair]
-  simp only [addCode, runFuel, Nat.unpair_pair, if_pos bounded]
+  simp only [addCode, runFuel, Nat.unpair_pair, ite_eq_left bounded]
   rw [identity, loop]
 
 theorem runFuel_double {fuel x : ℕ} (bounded : x ≤ fuel) :
@@ -799,7 +799,7 @@ theorem runFuel_complete : ∀ (c : Code) (n y : ℕ), y ∈ c.eval n →
             exact run₂ fuel (le_of_max_le_right enough)
       obtain ⟨T, run⟩ := loop n.unpair.2 y member
       refine ⟨max T n.unpair.2, fun fuel enough => ?_⟩
-      simp only [runFuel, if_pos (le_of_max_le_right enough)]
+      simp only [runFuel, ite_eq_left (le_of_max_le_right enough)]
       exact run fuel (le_of_max_le_left enough)
   | .rfind' f, n, y, member => by
       rw [← Nat.pair_unpair n] at member

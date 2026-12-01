@@ -36,7 +36,7 @@ abbrev reindexedPiDiagram (substitution : source ⟶ target)
     (point : source.Elements) :
     reindexedStructuredFutureIndex substitution domain point ⥤ Type wResult :=
   StructuredArrow.proj point
-      (CategoryOfElements.π (substitution.mapElements ⋙ domain)) ⋙
+      (Functor.Elements.π (substitution.mapElements ⋙ domain)) ⋙
     mapPrecompElements substitution.mapElements domain ⋙ codomain
 
 /-- The observed pointwise dependent-product diagram reads the same
@@ -47,7 +47,7 @@ abbrev observedPiDiagram (substitution : source ⟶ target)
     (point : source.Elements) :
     structuredFutureIndex substitution domain point ⥤ Type wResult :=
   StructuredArrow.proj (substitution.mapElements.obj point)
-    (CategoryOfElements.π domain) ⋙ codomain
+    (Functor.Elements.π domain) ⋙ codomain
 
 /-- The equivalence of dependent future indices identifies their
 pointwise codomain diagrams on objects and morphisms. -/
@@ -152,7 +152,7 @@ noncomputable abbrev reindexedPiFamily
     (domain : target.Elements ⥤ Type wEvidence)
     (codomain : domain.Elements ⥤ Type (max u v w wEvidence)) :
     source.Elements ⥤ Type (max u v w wEvidence) :=
-  (CategoryOfElements.π (substitution.mapElements ⋙ domain)).pointwiseRightKanExtension
+  (Functor.Elements.π (substitution.mapElements ⋙ domain)).pointwiseRightKanExtension
     (mapPrecompElements substitution.mapElements domain ⋙ codomain)
 
 /-- The target dependent product observed at source contexts. -/
@@ -162,7 +162,7 @@ noncomputable abbrev observedPiFamily
     (codomain : domain.Elements ⥤ Type (max u v w wEvidence)) :
     source.Elements ⥤ Type (max u v w wEvidence) :=
   substitution.mapElements ⋙
-    (CategoryOfElements.π domain).pointwiseRightKanExtension codomain
+    (Functor.Elements.π domain).pointwiseRightKanExtension codomain
 
 /-- The two ways of reaching one observed future question have equal
 limit projections. Their index objects are canonically isomorphic;
@@ -359,16 +359,16 @@ noncomputable def chosenPresheafPiBaseChangeIso
     (substitution : source ⟶ target)
     (domain : target.Elements ⥤ Type wEvidence)
     (codomain : domain.Elements ⥤ Type (max u v w wEvidence)) :
-    (CategoryOfElements.π (substitution.mapElements ⋙ domain)).rightKanExtension
+    (Functor.Elements.π (substitution.mapElements ⋙ domain)).rightKanExtension
         (mapPrecompElements substitution.mapElements domain ⋙ codomain) ≅
       substitution.mapElements ⋙
-        (CategoryOfElements.π domain).rightKanExtension codomain :=
+        (Functor.Elements.π domain).rightKanExtension codomain :=
   (chosenRightKanPointwiseIso
-    (CategoryOfElements.π (substitution.mapElements ⋙ domain))
+    (Functor.Elements.π (substitution.mapElements ⋙ domain))
     (mapPrecompElements substitution.mapElements domain ⋙ codomain)).trans
       ((presheafPiBaseChangeIso substitution domain codomain).trans
         (Functor.isoWhiskerLeft substitution.mapElements
-          (chosenRightKanPointwiseIso (CategoryOfElements.π domain) codomain).symm))
+          (chosenRightKanPointwiseIso (Functor.Elements.π domain) codomain).symm))
 
 #print axioms reindexedPiDiagram
 #print axioms observedPiDiagram

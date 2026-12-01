@@ -35,14 +35,14 @@ private theorem longestPrefixUpTo_some_iff (input : List α) (k n : Nat) :
   induction k with
   | zero =>
     by_cases empty : input.take 0 ∈ L
-    · simp only [longestPrefixUpTo, if_pos empty, Option.some.injEq]
+    · simp only [longestPrefixUpTo, ite_eq_left empty, Option.some.injEq]
       constructor
       · intro eq
         subst n
         exact ⟨by omega, empty, by omega⟩
       · intro h
         omega
-    · rw [longestPrefixUpTo, if_neg empty]
+    · rw [longestPrefixUpTo, ite_eq_right empty]
       constructor
       · intro h
         cases h
@@ -51,7 +51,7 @@ private theorem longestPrefixUpTo_some_iff (input : List α) (k n : Nat) :
         exact False.elim (empty (this ▸ h.2.1))
   | succ k ih =>
     by_cases accepted : input.take (k + 1) ∈ L
-    · simp only [longestPrefixUpTo, if_pos accepted, Option.some.injEq]
+    · simp only [longestPrefixUpTo, ite_eq_left accepted, Option.some.injEq]
       constructor
       · intro eq
         subst n
@@ -59,7 +59,7 @@ private theorem longestPrefixUpTo_some_iff (input : List α) (k n : Nat) :
       · intro h
         have := h.2.2 (k + 1) le_rfl accepted
         omega
-    · rw [longestPrefixUpTo, if_neg accepted, ih]
+    · rw [longestPrefixUpTo, ite_eq_right accepted, ih]
       constructor
       · rintro ⟨bound, member, largest⟩
         refine ⟨by omega, member, ?_⟩
@@ -112,7 +112,7 @@ theorem longestPrefix_none_iff (input : List α) :
           intro h n hn
           by_cases top : input.take (k + 1) ∈ L
           · simp [longestPrefixUpTo, top] at h
-          · rw [longestPrefixUpTo, if_neg top] at h
+          · rw [longestPrefixUpTo, ite_eq_right top] at h
             by_cases lower : n ≤ k
             · exact ih h n lower
             · have : n = k + 1 := by omega
@@ -308,6 +308,15 @@ theorem search_some_iff (input : List α) (span : MatchSpan) :
         have restored : previous.shift = span := MatchSpan.shift_predecessor span positive
         refine ⟨previous, (ih previous).mpr ?_, restored⟩
         exact (leftmostLongest_shift_iff L a input hp previous).mp (restored.symm ▸ h)
+
+/-- An accepted whole input already starts earliest and has the largest possible length. -/
+theorem search_whole_of_mem (input : List α) (member : input ∈ L) :
+    search L input = some ⟨0, input.length⟩ := by
+  apply (search_some_iff L input _).mpr
+  refine ⟨(spanMatch_zero_iff L input _).mpr ⟨le_rfl, ?_⟩, fun other _ => Nat.zero_le _, ?_⟩
+  · simpa only [List.take_length] using member
+  · intro other matched _
+    exact (Nat.le_add_left _ _).trans matched.1
 
 theorem search_exists_of_match (input : List α) (span : MatchSpan)
     (matched : SpanMatch L input span) : ∃ found, search L input = some found := by

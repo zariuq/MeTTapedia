@@ -73,7 +73,7 @@ theorem checkReceipt_complete {index : Fin installed.headers.length} {bound : Li
   obtain ⟨answer, checked, same⟩ := recheck_complete installed.operational.structural valid
   have chosen : answer.index = (installed.schema index).ordinal :=
     (congrArg Payload.index same).trans selected
-  exact ⟨⟨answer, chosen⟩, by simp only [checkReceipt, checked, dif_pos chosen], same⟩
+  exact ⟨⟨answer, chosen⟩, by simp only [checkReceipt, checked, dite_eq_left chosen], same⟩
 
 theorem checkReceipt_exact (index : Fin installed.headers.length) (bound : List TypeExpr)
     (type : TypeExpr) (source : Pattern) (payload : Payload) :

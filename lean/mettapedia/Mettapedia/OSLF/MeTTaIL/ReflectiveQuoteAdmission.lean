@@ -179,7 +179,7 @@ theorem mentions_canonicalize (pattern : Pattern) :
             simp [mentions, mentionsList_eq_any, List.not_any_eq_all_not]
           · have notParallel : (kind == declaration.parallelCollection) = false := by
               simpa using isParallel
-            simp only [canonicalize, notParallel, Bool.false_eq_true, if_false,
+            simp only [canonicalize, notParallel, Bool.false_eq_true, ite_false,
               canonicalizeList_eq_map, mentions, mentionsList_eq_any, any]
 
 theorem mentions_resolveQuotes (level : Nat) (pattern : Pattern) :
@@ -321,9 +321,9 @@ theorem closedCode_canonicalize {pattern : Pattern} (resolved : QuotesResolved d
       | [payload], resolved, ih =>
           rw [canonicalize_unary_of_resolved resolved]
           by_cases isQuote : constructor = declaration.quoteConstructor
-          · simp only [closedCode, isQuote, if_true, isWellScopedAt_canonicalize,
+          · simp only [closedCode, isQuote, ite_true, isWellScopedAt_canonicalize,
               ih payload (by simp) resolved.1.1]
-          · simp only [closedCode, isQuote, if_false, ih payload (by simp) resolved.1.1]
+          · simp only [closedCode, isQuote, ite_false, ih payload (by simp) resolved.1.1]
       | first :: second :: rest, resolved, ih =>
           have each := (quotesResolvedList_iff _).mp resolved.1
           have mapped : ((first :: second :: rest).map (canonicalize declaration)).all
@@ -350,7 +350,7 @@ theorem closedCode_canonicalize {pattern : Pattern} (resolved : QuotesResolved d
             exact (closedCodeList_eq_all elements).symm
           · have notParallel : (kind == declaration.parallelCollection) = false := by
               simpa using isParallel
-            simp only [canonicalize, notParallel, Bool.false_eq_true, if_false,
+            simp only [canonicalize, notParallel, Bool.false_eq_true, ite_false,
               canonicalizeList_eq_map, closedCode, closedCodeList_eq_all, mapped]
 
 /-- A term is admitted exactly when its canonical form has closed code. -/
@@ -408,7 +408,7 @@ theorem closedCode_eq_parallelLeaves (pattern : Pattern) :
       | some rest => simp [parallelLeaves]
       | none =>
           by_cases isParallel : kind = declaration.parallelCollection
-          · simp only [parallelLeaves, isParallel, if_true, parallelLeavesList_eq_flatMap, closedCode,
+          · simp only [parallelLeaves, isParallel, ite_true, parallelLeavesList_eq_flatMap, closedCode,
               closedCodeList_eq_all, List.all_flatMap]
             exact all_congr_of_mem fun element member => ih element member
           · simp [parallelLeaves, isParallel]
@@ -423,7 +423,7 @@ theorem closedCode_of_exposedDrop {pattern name : Pattern}
   split at exposed
   · rename_i constructor argument leaves
     by_cases dropped : constructor = declaration.dropConstructor
-    · simp only [dropped, if_true, Option.some.injEq] at exposed
+    · simp only [dropped, ite_true, Option.some.injEq] at exposed
       subst exposed
       rw [leaves] at closed
       simp only [List.all_cons, List.all_nil, Bool.and_true] at closed
@@ -463,15 +463,15 @@ theorem closedCode_resolveQuotes {pattern : Pattern} :
           simp only [List.map_cons, List.map_nil, finishResolveApply]
           by_cases isQuote : constructor = declaration.quoteConstructor
           · have inScope : payload.isWellScopedAt 0 = true := by
-              simp only [closedCode, isQuote, if_true, Bool.and_eq_true] at closed
+              simp only [closedCode, isQuote, ite_true, Bool.and_eq_true] at closed
               exact closed.1
-            simp only [isQuote, if_true]
+            simp only [isQuote, ite_true]
             cases found : exposedDrop? declaration (resolveQuotes declaration payload) with
             | some name => exact closedCode_of_exposedDrop found resolvedClosed
             | none =>
-                simp only [closedCode, if_true, resolveQuotes_isWellScopedAt inScope, resolvedClosed,
+                simp only [closedCode, ite_true, resolveQuotes_isWellScopedAt inScope, resolvedClosed,
                   Bool.and_self]
-          · simp only [isQuote, if_false, closedCode, resolvedClosed]
+          · simp only [isQuote, ite_false, closedCode, resolvedClosed]
       | first :: second :: rest, closed, ih =>
           simp only [closedCode, closedCodeList_eq_all, List.all_eq_true] at closed
           simp only [List.map_cons, finishResolveApply, closedCode, closedCodeList_eq_all, List.all_eq_true,
@@ -509,7 +509,7 @@ theorem closedCode_iff_of_exposedDrop (distinct : declaration.dropConstructor �
   split at exposed
   · rename_i constructor argument leaves
     by_cases dropped : constructor = declaration.dropConstructor
-    · simp only [dropped, if_true, Option.some.injEq] at exposed
+    · simp only [dropped, ite_true, Option.some.injEq] at exposed
       subst exposed
       rw [leaves]
       simp [closedCode, dropped, distinct]
@@ -527,7 +527,7 @@ theorem quotesClosed_of_quote (distinct : declaration.dropConstructor ≠ declar
     {payload : Pattern} (admitted : QuotesClosed declaration (.apply declaration.quoteConstructor [payload])) :
     QuotesClosed declaration payload := by
   unfold QuotesClosed at admitted ⊢
-  simp only [resolveQuotes, resolveQuotesList, finishResolveApply, if_true] at admitted
+  simp only [resolveQuotes, resolveQuotesList, finishResolveApply, ite_true] at admitted
   cases found : exposedDrop? declaration (resolveQuotes declaration payload) with
   | some name =>
       rw [found] at admitted
@@ -535,7 +535,7 @@ theorem quotesClosed_of_quote (distinct : declaration.dropConstructor ≠ declar
       exact admitted
   | none =>
       rw [found] at admitted
-      simp only [closedCode, if_true, Bool.and_eq_true] at admitted
+      simp only [closedCode, ite_true, Bool.and_eq_true] at admitted
       exact admitted.2
 
 theorem quotesClosed_apply_long (constructor : String) (first second : Pattern) (rest : List Pattern) :
@@ -598,7 +598,7 @@ theorem closedCode_resolveQuotes_substituteResolved {atIndex : Nat → Nat → P
           have payloadResolved : QuotesResolved declaration payload := resolved.1.1
           by_cases isQuote : constructor = declaration.quoteConstructor
           · have genuine : exposedDrop? declaration payload = none := resolved.2 payload rfl isQuote
-            simp only [substituteResolved, isQuote, if_true, resolveQuotes, resolveQuotesList,
+            simp only [substituteResolved, isQuote, ite_true, resolveQuotes, resolveQuotesList,
               resolveQuotes_of_resolved payloadResolved, finishResolveApply, genuine]
             rw [← isQuote]
             simpa [resolveQuotes_of_resolved payloadResolved] using
@@ -608,11 +608,11 @@ theorem closedCode_resolveQuotes_substituteResolved {atIndex : Nat → Nat → P
             by_cases isDrop : constructor = declaration.dropConstructor
             · by_cases selected : matchesBinder declaration depth payload = true
               · subst isDrop
-                simp only [substituteResolved, isQuote, if_false, if_true, selected]
+                simp only [substituteResolved, isQuote, ite_false, ite_true, selected]
                 exact received depth
               · rw [show substituteResolved declaration atIndex depth (.apply constructor [payload]) =
                     .apply constructor [substituteResolved declaration atIndex depth payload] by
-                    simp only [substituteResolved, if_neg isQuote, if_pos isDrop, if_neg selected],
+                    simp only [substituteResolved, ite_eq_right isQuote, ite_eq_left isDrop, ite_eq_right selected],
                   resolveQuotes_unary_of_ne isQuote, closedCode_unary_of_ne isQuote]
                 exact ih payload (by simp) payloadResolved payloadClosed depth
             · rw [show substituteResolved declaration atIndex depth (.apply constructor [payload]) =
@@ -645,7 +645,7 @@ theorem closedCode_resolveQuotes_receive (distinct : declaration.dropConstructor
     split
     · rename_i isQuote
       subst isQuote
-      simp only [resolveQuotes, resolveQuotesList, finishResolveApply, if_true] at admitted
+      simp only [resolveQuotes, resolveQuotesList, finishResolveApply, ite_true] at admitted
       cases found : exposedDrop? declaration (resolveQuotes declaration process) with
       | some exposedName =>
           rw [found] at admitted
@@ -654,7 +654,7 @@ theorem closedCode_resolveQuotes_receive (distinct : declaration.dropConstructor
           split at found
           · rename_i constructor argument leaves
             by_cases dropped : constructor = declaration.dropConstructor
-            · simp only [dropped, if_true, Option.some.injEq] at found
+            · simp only [dropped, ite_true, Option.some.injEq] at found
               subst found
               rw [leaves]
               simp [closedCode, dropped, distinct, admitted]
@@ -662,11 +662,11 @@ theorem closedCode_resolveQuotes_receive (distinct : declaration.dropConstructor
           · cases found
       | none =>
           rw [found] at admitted
-          simp only [closedCode, if_true, Bool.and_eq_true] at admitted
+          simp only [closedCode, ite_true, Bool.and_eq_true] at admitted
           exact admitted.2
-    · simp only [resolveQuotes, resolveQuotesList, finishResolveApply, distinct, if_false, closedCode]
+    · simp only [resolveQuotes, resolveQuotesList, finishResolveApply, distinct, ite_false, closedCode]
       exact admitted
-  · simp only [resolveQuotes, resolveQuotesList, finishResolveApply, distinct, if_false, closedCode]
+  · simp only [resolveQuotes, resolveQuotesList, finishResolveApply, distinct, ite_false, closedCode]
     exact admitted
 
 /-- **Eliminating a binder by an admitted closed name keeps admission.** -/
@@ -686,14 +686,14 @@ theorem quotesClosed_instantiate (distinct : declaration.dropConstructor ≠ dec
     rcases Nat.lt_trichotomy index level with below | same | above
     · simp [instantiateBVarAt, below, resolveQuotes, closedCode]
     · subst same
-      simp only [instantiateBVarAt, Nat.lt_irrefl, if_false, if_true, lifted]
+      simp only [instantiateBVarAt, Nat.lt_irrefl, ite_false, ite_true, lifted]
       exact replacementAdmitted
     · simp [instantiateBVarAt, Nat.not_lt.mpr above.le, Nat.ne_of_gt above, resolveQuotes, closedCode]
   · intro level
     show closedCode declaration (resolveQuotes declaration
       (receive declaration declaration.dropConstructor (instantiateBVarAt level replacement (.bvar level)))) =
         true
-    simp only [instantiateBVarAt, Nat.lt_irrefl, if_false, if_true, lifted]
+    simp only [instantiateBVarAt, Nat.lt_irrefl, ite_false, ite_true, lifted]
     exact closedCode_resolveQuotes_receive distinct replacementAdmitted
 
 /-- **Binder-preserving substitution of an admitted closed name keeps admission.** -/
@@ -706,10 +706,10 @@ theorem quotesClosed_substituteReflective (distinct : declaration.dropConstructo
   apply closedCode_resolveQuotes_substituteResolved _ _ (resolveQuotes_resolved body) bodyAdmitted depth
   · intro level index
     by_cases same : index = level
-    · simp only [same, if_true]; exact replacementAdmitted
-    · simp only [same, if_false]; rfl
+    · simp only [same, ite_true]; exact replacementAdmitted
+    · simp only [same, ite_false]; rfl
   · intro level
-    simp only [if_true]
+    simp only [ite_true]
     exact closedCode_resolveQuotes_receive distinct replacementAdmitted
 
 /-- **Quote-sealed scope gives closed code.** If every quotation's payload is
@@ -725,11 +725,11 @@ theorem closedCode_of_binderSafeAt {pattern : Pattern} {depth : Nat}
       · rfl
       · by_cases quoted : constructor = declaration.quoteConstructor
         · subst quoted
-          simp only [binderSafeAt, beq_self_eq_true, if_true] at safe
-          simp only [closedCode, if_true, isWellScopedAt_of_binderSafeAt _ safe,
+          simp only [binderSafeAt, beq_self_eq_true, ite_true] at safe
+          simp only [closedCode, ite_true, isWellScopedAt_of_binderSafeAt _ safe,
             ih payload (by simp) safe, Bool.and_self]
-        · simp only [binderSafeAt, beq_iff_eq, if_neg quoted, binderSafeListAt, Bool.and_true] at safe
-          simp only [closedCode, if_neg quoted]
+        · simp only [binderSafeAt, beq_iff_eq, ite_eq_right quoted, binderSafeListAt, Bool.and_true] at safe
+          simp only [closedCode, ite_eq_right quoted]
           exact ih payload (by simp) safe
       · simp only [binderSafeAt] at safe
         rw [closedCode, closedCodeList_eq_all, List.all_eq_true]
@@ -766,11 +766,11 @@ theorem quoteAdmits_of_quotesClosed (declaration : ReflectivePresentationDecl) {
   unfold quoteAdmits
   split
   · unfold QuotesClosed at payloadAdmitted
-    simp only [resolveQuotes, resolveQuotesList, finishResolveApply, if_true]
+    simp only [resolveQuotes, resolveQuotesList, finishResolveApply, ite_true]
     cases found : exposedDrop? declaration (resolveQuotes declaration payload) with
     | some name => exact closedCode_of_exposedDrop found payloadAdmitted
     | none =>
-        simp only [closedCode, if_true, resolveQuotes_isWellScopedAt payloadClosed, payloadAdmitted,
+        simp only [closedCode, ite_true, resolveQuotes_isWellScopedAt payloadClosed, payloadAdmitted,
           Bool.and_self]
   · rfl
 

@@ -208,7 +208,7 @@ theorem applyBindingsScoped_object {lhs : Pattern} {bindings : Bindings} {rests 
       have restObject := kept.1 _ (List.mem_of_find?_eq_some found)
       have restMembers := (object_collection_iff.mp restObject).2
       rw [BagForms.restSplice_collection lhs depth .hashSet .hashSet found]
-      simp only [beq_self_eq_true, if_true]
+      simp only [beq_self_eq_true, ite_true]
       refine object_collection_iff.mpr ⟨rfl, fun element member => ?_⟩
       rcases List.mem_append.mp member with inElements | inRest
       · exact elementsObject element inElements

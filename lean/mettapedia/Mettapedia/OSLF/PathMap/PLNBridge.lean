@@ -236,7 +236,7 @@ noncomputable instance {α : Type*} [DecidableEq α] :
       have hcard0 : ¬(W₁ ∩ W₂).card = 0 := by
         have := Finset.card_pos.mpr ⟨x, Finset.mem_inter.mpr ⟨hx1, hx2⟩⟩; omega
       simp only [PathMapLattice.pmeet] at hMeetNone
-      rw [if_neg hcard0] at hMeetNone
+      rw [ite_eq_right hcard0] at hMeetNone
       split_ifs at hMeetNone
     -- pjoin resolves to W₁ ∪ W₂ in all cases (each subset case degenerates)
     have hResolve : (PathMapLattice.pjoin W₁ W₂ : AlgebraicResult (Finset α)).resolve W₁ W₂ =
@@ -272,6 +272,6 @@ theorem finsetPathEvidence_strength {α : Type*} [DecidableEq α] (W q : Finset 
     exact_mod_cast Finset.card_inter_add_card_sdiff W q
   change (if ((W ∩ q).card : ℝ≥0∞) + (W \ q).card = 0 then 0
     else (W ∩ q).card / (((W ∩ q).card : ℝ≥0∞) + (W \ q).card)) = _
-  rw [hTotal, if_neg hW]
+  rw [hTotal, ite_eq_right hW]
 
 end Mettapedia.OSLF.PathMap.PLNBridge

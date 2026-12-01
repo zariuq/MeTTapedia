@@ -243,7 +243,7 @@ theorem conditionalProjection_complex {n : ℕ}
   change (if mass = 0 then none else some (fromPair
       ((projectedValue projection input i j).re / mass,
        (projectedValue projection input i j).im / mass))).map intoComplex = _
-  rw [if_neg pos.ne', Option.map_some, Option.some.injEq]
+  rw [ite_eq_right pos.ne', Option.map_some, Option.some.injEq]
   have entry := projectedValue_complex projection input ρ represented i j
   apply Complex.ext
   · have re := congrArg Complex.re entry

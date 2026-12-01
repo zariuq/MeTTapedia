@@ -129,7 +129,7 @@ theorem reacts_finite (agent : Multiset String) :
   obtain rfl : (netRule.produced : Multiset String) = k := bag_injective reactumEq
   have presented : ∃ netRule : NetRule, netRule.Presents rule := ⟨netRule, presents⟩
   refine ⟨rule, member, ?_⟩
-  simp only [result, dif_pos presented]
+  simp only [result, dite_eq_left presented]
   rw [presented.choose_spec.unique presents, resultEq]
 
 /-- **A marking beside tokens reacts to finitely many markings.** -/

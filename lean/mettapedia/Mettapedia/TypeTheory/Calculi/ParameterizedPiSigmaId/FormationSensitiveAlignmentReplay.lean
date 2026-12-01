@@ -101,7 +101,7 @@ theorem align_replay_factor (fuel : Nat) {n : Nat} (context : Ctx Head n)
     by_cases same : source = target
     · simp [align,alignReplayGuard,same]
     · cases source <;> cases target <;>
-        simp only [align,alignReplayGuard,same,if_false]
+        simp only [align,alignReplayGuard,same,ite_false]
       all_goals try exact fallback
       all_goals
         split_ifs <;> simp only [*]

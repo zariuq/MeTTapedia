@@ -502,9 +502,9 @@ theorem semanticSubstName_transport_to_representative (k : Nat) (q name : Patter
       (semanticSubstName k (.apply "NQuote" [semanticNormalizeProc q]) name)
       (semanticSubstName k (.apply "NQuote" [q]) name) := by
   by_cases hit : Canonical.canonicalize name = .bvar k
-  · simpa only [semanticSubstName, semanticSubstNameMark, if_pos hit] using
+  · simpa only [semanticSubstName, semanticSubstNameMark, ite_eq_left hit] using
       quote_respects_structural (semanticNormalizeProc_sound q)
-  · simp only [semanticSubstName, semanticSubstNameMark, if_neg hit]
+  · simp only [semanticSubstName, semanticSubstNameMark, ite_eq_right hit]
     exact NameEquiv.refl _
 
 theorem semanticSubstProcList_length (k : Nat) (replacementName : Pattern) :
@@ -663,7 +663,7 @@ theorem semanticSubstName_equiv_rhoOpenNameBVar_of_rhoNameCoreShape (k : Nat) (q
           rhoOpenNameBVar, beq_self_eq_true]
         exact NameEquiv.refl _
       · simp only [semanticSubstName, semanticSubstNameMark, Canonical.canonicalize,
-          Pattern.bvar.injEq, if_neg equal, semanticNormalizeName, rhoOpenNameBVar,
+          Pattern.bvar.injEq, ite_eq_right equal, semanticNormalizeName, rhoOpenNameBVar,
           beq_eq_false_iff_ne.mpr equal, Bool.false_eq_true]
         exact NameEquiv.refl _
   | fvar name => exact NameEquiv.refl _

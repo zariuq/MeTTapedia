@@ -66,7 +66,7 @@ theorem runPremise_complete (environment : Environment) (oracle : Oracle environ
       · rename_i atom subject observed
         have same := Option.some.inj (observed.symm.trans read)
         rcases Prod.mk.inj same with ⟨rfl, rfl⟩
-        rw [dif_pos checked]
+        rw [dite_eq_left checked]
         exact List.mem_singleton.mpr rfl
     | @step _ source target actualSource actualTarget type initial final captured completed
         childIndex trace targetTrace history typed interpreted child matched finalTyped =>
@@ -199,7 +199,7 @@ theorem runRoot_complete (environment : Environment) (oracle : Oracle environmen
           contradiction
         · rename_i foundSpec observed
           cases Option.some.inj (observed.symm.trans specified)
-          rw [dif_pos admitted, dif_pos sourceCheck]
+          rw [dite_eq_left admitted, dite_eq_left sourceCheck]
           apply List.mem_flatMap.mpr
           refine ⟨⟨wanted, foundValid⟩, member, ?_⟩
           simp only [finishRootMatch, wanted, captureCheck, ↓reduceDIte]
@@ -211,7 +211,7 @@ theorem runRoot_complete (environment : Environment) (oracle : Oracle environmen
             contradiction
           · rename_i foundTarget observed
             cases Option.some.inj (observed.symm.trans converted)
-            rw [dif_pos targetCheck]
+            rw [dite_eq_left targetCheck]
 
 /-- Depth completeness is earned over the original authored declaration
 catalogue for every language, context and finite provider snapshot. -/

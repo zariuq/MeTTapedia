@@ -1463,7 +1463,7 @@ theorem normal_productOf {chosen : List Pattern} (atomic : ∀ atom ∈ chosen, 
   rcases productOf_cases (decl := decl) chosen with ⟨_, found⟩ | ⟨atom, permutation, found⟩ | ⟨_, found⟩
   · rw [found]; exact normal_constant _
   · rw [found]; exact stable atom (permutation.symm.subset (by simp))
-  · rw [found, normal_collection, if_pos rfl]
+  · rw [found, normal_collection, ite_eq_left rfl]
     have mapped : (sortLex chosen).map (normal decl) = sortLex chosen := by
       conv => rhs; rw [← List.map_id (sortLex chosen)]
       exact List.map_congr_left fun atom member => stable atom ((sortLex_perm chosen).subset member)
@@ -1516,11 +1516,11 @@ theorem normal_sumOf (valid : decl.Valid) {cs : List (List Pattern)} (atomic : A
     intro p
     rw [(sortLex_perm _).mem_iff, List.mem_dedup, List.mem_map]
   rcases sumOf_cases (decl := decl) cs with ⟨rfl, found⟩ | ⟨c, cMember, found⟩ | ⟨long, found⟩
-  · rw [found, normal_collection, if_neg (fun same => valid.distinct same.symm), if_pos rfl]
+  · rw [found, normal_collection, ite_eq_right (fun same => valid.distinct same.symm), ite_eq_left rfl]
     simp [add, sumOf]
     rfl
   · rw [found]; exact normal_productOf (atomic c cMember) (stable c cMember)
-  · rw [found, normal_collection, if_neg (fun same => valid.distinct same.symm), if_pos rfl]
+  · rw [found, normal_collection, ite_eq_right (fun same => valid.distinct same.symm), ite_eq_left rfl]
     have stableL : ∀ p ∈ sortLex (cs.map (productOf decl)).dedup, normal decl p = p := fun p member => by
       obtain ⟨c, cMember, rfl⟩ := (memL p).mp member
       exact normal_productOf (atomic c cMember) (stable c cMember)
@@ -1705,7 +1705,7 @@ theorem normal_stable (valid : decl.Valid) : ∀ (pattern : Pattern), restFree p
       exact (itemsStable item itemMember).2 factor itemFound c cMember atom inC
     rw [normal_collection]
     by_cases isProduct : kind = decl.product
-    · rw [if_pos isProduct]
+    · rw [ite_eq_left isProduct]
       unfold multiply
       cases found : (elements.map (normal decl)).mapM (products decl) with
       | none => exact ⟨normal_constant _, fun ps absorbed => by simp [products_none.mpr rfl] at absorbed⟩
@@ -1719,9 +1719,9 @@ theorem normal_stable (valid : decl.Valid) : ∀ (pattern : Pattern), restFree p
         refine ⟨normal_sumOf valid atomic stable, fun ps sumFound chosen member atom inChosen => ?_⟩
         obtain ⟨c, cMember, inC⟩ := products_sumOf_atoms valid atomic sumFound chosen member atom inChosen
         exact stable c cMember atom inC
-    · rw [if_neg isProduct]
+    · rw [ite_eq_right isProduct]
       by_cases isSum : kind = decl.sum
-      · rw [if_pos isSum]
+      · rw [ite_eq_left isSum]
         unfold add
         cases found : (elements.map (normal decl)).mapM (products decl) with
         | none => exact ⟨normal_constant _, fun ps absorbed => by simp [products_none.mpr rfl] at absorbed⟩
@@ -1738,14 +1738,14 @@ theorem normal_stable (valid : decl.Valid) : ∀ (pattern : Pattern), restFree p
           refine ⟨normal_sumOf valid atomic stable, fun ps sumFound chosen member atom inChosen => ?_⟩
           obtain ⟨c, cMember, inC⟩ := products_sumOf_atoms valid atomic sumFound chosen member atom inChosen
           exact stable c cMember atom inC
-      · rw [if_neg isSum]
+      · rw [ite_eq_right isSum]
         have arranged : (arrange kind (elements.map (normal decl))).map (normal decl) =
             arrange kind (elements.map (normal decl)) := by
           conv => rhs; rw [← List.map_id (arrange kind (elements.map (normal decl)))]
           exact List.map_congr_left fun item member => (itemsStable item ((arrange_mem item).mp member)).1
         have selfStable : normal decl (.collection kind (arrange kind (elements.map (normal decl))) none) =
             .collection kind (arrange kind (elements.map (normal decl))) none := by
-          rw [normal_collection, if_neg isProduct, if_neg isSum, arranged, arrange_idem]
+          rw [normal_collection, ite_eq_right isProduct, ite_eq_right isSum, arranged, arrange_idem]
         refine ⟨selfStable, fun ps found chosen member atom inChosen => ?_⟩
         simp [products, isProduct, isSum] at found
         subst found; simp at member; subst member; simp at inChosen; subst inChosen; exact selfStable
@@ -1899,11 +1899,11 @@ theorem canonical_map (valid : decl.Valid) {items : List Pattern} (freeItems : �
 
 theorem normal_product (elements : List Pattern) :
     normal decl (.collection decl.product elements none) = multiply decl (elements.map (normal decl)) := by
-  rw [normal_collection, if_pos rfl]
+  rw [normal_collection, ite_eq_left rfl]
 
 theorem normal_sum (valid : decl.Valid) (elements : List Pattern) :
     normal decl (.collection decl.sum elements none) = add decl (elements.map (normal decl)) := by
-  rw [normal_collection, if_neg (Ne.symm valid.distinct), if_pos rfl]
+  rw [normal_collection, ite_eq_right (Ne.symm valid.distinct), ite_eq_left rfl]
 
 theorem canonical_append {left right : List Pattern} (canonicalLeft : ∀ item ∈ left, Canonical decl item)
     (canonicalRight : ∀ item ∈ right, Canonical decl item) : ∀ item ∈ left ++ right, Canonical decl item := by

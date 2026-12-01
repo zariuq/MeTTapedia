@@ -28,7 +28,7 @@ private theorem filter_judgments_by_head_eq_singleton
       rcases headsNodup with ⟨headFresh, tailNodup⟩
       rcases List.mem_cons.mp membership with equality | tailMembership
       · subst head
-        simp only [List.filter_cons, beq_self_eq_true, Bool.true_and, if_true]
+        simp only [List.filter_cons, beq_self_eq_true, Bool.true_and, ite_true]
         have tailFilter :
             tail.filter (fun candidate =>
               candidate.head == declaration.head &&

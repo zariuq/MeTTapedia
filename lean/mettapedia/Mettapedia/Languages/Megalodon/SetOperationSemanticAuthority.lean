@@ -517,7 +517,7 @@ theorem AxiomTag.checker_accepted (tag : AxiomTag) :
       (SelectedTheoryProfile.checker environment).check
         (profileClaim tag.formula) tag.proof
     else false) = true
-  simp only [tag.covered?_eq_true, if_true]
+  simp only [tag.covered?_eq_true, ite_true]
   exact tag.native_accepted
 
 theorem checker_authority : checker.Authority Covered where
@@ -611,7 +611,7 @@ theorem universalMembership_rejected (proof : Pf) :
     intro accepted
     exact universalMembership_not_covered
       ((covered?_eq_true_iff universalMembership).mp accepted)
-  simp only [checker, coverage, Bool.false_eq_true, if_false]
+  simp only [checker, coverage, Bool.false_eq_true, ite_false]
 
 @[simp] theorem environment_lookup_unknown :
     environment.lookupKnown? "not-in-selected-operation-environment" = none := by
@@ -627,7 +627,7 @@ theorem unknown_known_rejected (tag : AxiomTag) :
         (profileClaim tag.formula)
         (.known "not-in-selected-operation-environment")
     else false) = false
-  simp only [tag.covered?_eq_true, if_true]
+  simp only [tag.covered?_eq_true, ite_true]
   change checkProof environment 32 0 [] []
     (.known "not-in-selected-operation-environment") tag.formula.erase = false
   unfold checkProof
@@ -646,7 +646,7 @@ theorem empty_certificate_rejected_at_unionIntro :
     else false) = false
   have coverage : covered? unionIntroFormula = true :=
     (covered?_eq_true_iff unionIntroFormula).mpr ⟨.unionIntro, rfl⟩
-  simp only [coverage, if_true]
+  simp only [coverage, ite_true]
   change checkProof environment 32 0 [] []
     AxiomTag.emptyElim.proof unionIntroFormula.erase = false
   unfold checkProof

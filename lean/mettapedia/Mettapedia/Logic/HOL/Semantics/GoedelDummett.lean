@@ -200,10 +200,10 @@ theorem lc_all_intro_of_instances
   · intro ξ hξ
     rcases List.mem_map.mp hξ with ⟨ψ, hψ, rfl⟩
     by_cases hs : PrelinShape (Base := Base) ψ
-    · simp only [hs, if_true]
+    · simp only [hs, ite_true]
       exact Set.mem_insert_of_mem _ (Set.mem_union_right _
         (PrelinShape.all (PrelinShape.abstract c₀ [] hs)))
-    · simp only [hs, if_false]
+    · simp only [hs, ite_false]
       exact hΓ ψ hψ
   · refine ExtDerivation.allI ?_
     refine ExtDerivation.cut_hyps (Δ₁ := Γ.map (abstractConstAt (Base := Base) c₀ [])) key' ?_
@@ -219,7 +219,7 @@ theorem lc_all_intro_of_instances
             then .all (abstractConstAt (Base := Base) c₀ [] ψ) else ψ)) := by
         unfold weakenHyps
         refine List.mem_map.mpr ⟨_, List.mem_map.mpr ⟨ψ, hψ, ?_⟩, rfl⟩
-        simp only [hs, if_true]
+        simp only [hs, ite_true]
       have hall := ExtDerivation.allE (Const := WithParams Const)
         (φ := rename (Rename.lift (Rename.weaken (Base := Base)
             (Γ := ([] : Ctx Base)) (σ := σ')))
@@ -240,7 +240,7 @@ theorem lc_all_intro_of_instances
       refine ExtDerivation.hyp ?_
       unfold weakenHyps
       refine List.mem_map.mpr ⟨_, List.mem_map.mpr ⟨ψ, hψ, ?_⟩, rfl⟩
-      simp only [hs, if_false]
+      simp only [hs, ite_false]
 
 /-- Substitution preserves prelinearity shapes. -/
 theorem PrelinShape.subst_preserve {Γall : Ctx Base}

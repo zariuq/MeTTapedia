@@ -2854,7 +2854,7 @@ theorem no_boxed_root_stepModulo (permitted : Bool) (items : List Pattern) (targ
   subst actual
   have labels : (("Flow" : String) == "Box") = false := by decide
   simp only [ReflectiveCanonical.matchPatternForRule_eq_syntactic,SearchAgreement.rule_left,boxed,Match.matchPattern,
-    labels,Bool.false_and,Bool.false_eq_true,if_false]
+    labels,Bool.false_and,Bool.false_eq_true,ite_false]
 
 /-- Explicitly lifting the actual root StepModulo through the checked Box
 context gives exactly the existing Box-enabled Search successor classes. -/

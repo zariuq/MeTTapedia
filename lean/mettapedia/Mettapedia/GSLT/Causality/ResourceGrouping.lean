@@ -241,9 +241,9 @@ theorem reduced_sub_runs : ∀ (fuel : ℕ) (M : Multiset R) (sleep : List S.Ent
       unfold reduced at member
       unfold runs
       split
-      · next empty => rw [if_pos empty] at member; exact member
+      · next empty => rw [ite_eq_left empty] at member; exact member
       · next nonempty =>
-          rw [if_neg nonempty] at member
+          rw [ite_eq_right nonempty] at member
           obtain ⟨entry, enabled, z, tail, tailMember, rfl⟩ :=
             S.mem_siblings [] _ run member
           exact List.mem_flatMap.mpr ⟨entry, enabled,
@@ -276,7 +276,7 @@ theorem siblings_complete (fuel : ℕ) (M : Multiset R) (sleep : List S.Entry)
   | done, entry :: later, enabledSleep, notFree, enabledLater, witness => by
       unfold siblings
       by_cases asleep : entry ∈ sleep
-      · rw [if_pos asleep]
+      · rw [ite_eq_left asleep]
         refine siblings_complete fuel M sleep childComplete path N length catalogued fires
           terminal done later enabledSleep notFree
           (fun other member => enabledLater other (List.mem_cons_of_mem _ member)) ?_
@@ -284,7 +284,7 @@ theorem siblings_complete (fuel : ℕ) (M : Multiset R) (sleep : List S.Entry)
         rcases List.mem_cons.mp foundMember with rfl | later'
         · exact absurd foundFree (notFree found (List.mem_append_left _ asleep))
         · exact ⟨found, later', foundFree⟩
-      · rw [if_neg asleep]
+      · rw [ite_eq_right asleep]
         by_cases free : S.FreeFirst M entry path
         · obtain ⟨rest, equiv⟩ := free
           have restFires : S.Fires rest (S.fire M entry.2) N :=
@@ -368,7 +368,7 @@ theorem reduced_complete : ∀ (fuel : ℕ) (M : Multiset R) (sleep : List S.Ent
         | nil => rw [h] at firstEnabled; cases firstEnabled
         | cons _ _ => rfl
       unfold reduced
-      rw [if_neg (by simp [nonempty])]
+      rw [ite_eq_right (by simp [nonempty])]
       exact S.siblings_complete catalogue fuel M sleep
         (fun M' sleep' path N' => reduced_complete fuel M' sleep' path N')
         (first :: rest) N length catalogued fires terminal [] (S.enabledAt catalogue M)

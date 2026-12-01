@@ -44,7 +44,7 @@ theorem complete_natlit {R : List FORule} (hR : kernelRules ⊆ R) (n : Nat) :
     let q6 := q5 / 256
     let q7 := q6 / 256
     let q8 := q7 / 256
-    rw [natLiteral, if_neg hn]
+    rw [natLiteral, ite_eq_right hn]
     simp only [leBytes, encBytes_cons, uint8_toNat_ofNat_mod, encBytes_nil]
     exact intro_rNatlitLarge (literalRule_in hR (by simp [literalRules]))
       (isData_encNat n) (isData_encNat q1) (isData_encNat q2) (isData_encNat q3)

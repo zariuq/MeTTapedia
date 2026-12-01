@@ -39,13 +39,13 @@ theorem select?_eq_some_iff {source target : C.toCwf.Ctx}
       C.toCwf.compS (assumptions.inclusion predicate) selected = substitution := by
   classical
   by_cases guard : doctrine.reindex substitution predicate = ⊤
-  · rw [select?, dif_pos guard, Option.some.injEq]
+  · rw [select?, dite_eq_left guard, Option.some.injEq]
     constructor
     · intro same
       exact same ▸ assumptions.select_beta predicate substitution guard
     · intro projection
       exact (select_unique assumptions predicate substitution guard selected projection).symm
-  · rw [select?, dif_neg guard]
+  · rw [select?, dite_eq_right guard]
     constructor
     · intro impossible
       cases impossible

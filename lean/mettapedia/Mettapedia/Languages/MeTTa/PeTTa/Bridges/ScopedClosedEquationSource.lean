@@ -352,7 +352,7 @@ theorem choices_singleton (program : SpaceSemantics.Program) (control : Control)
         simp [chosen, ih restDistinct, notHeld]
       · simp [refused index same, ih restDistinct, Ne.symm same]
   obtain ⟨bound, _actual⟩ := List.getElem?_eq_some_iff.mp row
-  simpa only [ClauseChoice.choices, List.mem_range, if_pos bound] using
+  simpa only [ClauseChoice.choices, List.mem_range, ite_eq_left bound] using
     scan (List.range program.equations.length) List.nodup_range
 
 theorem local_fresh (control : Control) (occurrence : Nat) (definition : Definition)

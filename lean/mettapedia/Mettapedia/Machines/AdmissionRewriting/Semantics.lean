@@ -445,7 +445,7 @@ theorem eval_shift (hnb : ∀ t t' v, D.nonBool t v = D.nonBool t' v) (hif2 : D.
     congr 1
     exact bindT_congr _ fun w => by rw [hnb]
   | c, .if2 a b, ρ => by
-    simp only [shift, eval, hif2, if_true, eval_shift hnb hif2 v c a ρ, eval_shift hnb hif2 v c b ρ]
+    simp only [shift, eval, hif2, ite_true, eval_shift hnb hif2 v c a ρ, eval_shift hnb hif2 v c b ρ]
     congr 1
     exact bindT_congr _ fun w => by rw [hnb]
   | c, .let_ e b, ρ => by
@@ -552,7 +552,7 @@ include hm
 theorem if2_sound (h2 : D.if2 = true) (c t : Tm)
     (hnb : D.elseOnNonBool = true ∨ ∀ v, D.nonBool (.if2 c t) v = D.nonBool (.if3 c t .empty) v)
     (ρ : List Val) : eval D (.if2 c t) ρ = eval D (.if3 c t .empty) ρ := by
-  simp only [eval, h2, if_true, hm, List.nil_append]
+  simp only [eval, h2, ite_true, hm, List.nil_append]
   refine bindT_congr _ fun v => ?_
   rcases hnb with he | hnb
   · simp [he]
@@ -777,10 +777,10 @@ theorem step_sound {D : Dialect} (hD : Ready D) {top : Bool} {Γ : Facts} {t t' 
     intro ρ hρ; simp only [eval, ih ρ hρ]; congr 1
     exact bindT_congr _ fun v => by rw [hD.nonBool]
   | if2c t _ ih =>
-    intro ρ hρ; simp only [eval, ih ρ hρ, hD.if2, if_true]; congr 1
+    intro ρ hρ; simp only [eval, ih ρ hρ, hD.if2, ite_true]; congr 1
     exact bindT_congr _ fun v => by rw [hD.nonBool]
   | if2t c _ ih =>
-    intro ρ hρ; simp only [eval, ih ρ hρ, hD.if2, if_true]; congr 1
+    intro ρ hρ; simp only [eval, ih ρ hρ, hD.if2, ite_true]; congr 1
     exact bindT_congr _ fun v => by rw [hD.nonBool]
   | letE b _ ih => intro ρ hρ; simp only [eval, ih ρ hρ]
   | letB e _ ih =>

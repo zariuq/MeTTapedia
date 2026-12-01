@@ -65,7 +65,7 @@ theorem positive_iff {S : GSLT} (code : Fin n → S.Term) (a : Table n) (K : Fin
       obtain ⟨y,pos,rfl⟩ := (covers x _).mp move
       refine ⟨finProdFinEquiv (y,δ q y),⟨?_,?_⟩,coordsAt y (δ q y)⟩
       · simpa [goal,accept] using running
-      · rw [← RegularFirstPassage.represents a K rep δ,RegularFirstPassage.table_at,if_pos rfl]
+      · rw [← RegularFirstPassage.represents a K rep δ,RegularFirstPassage.table_at,ite_eq_left rfl]
         exact_mod_cast pos
     · rintro ⟨u,⟨running,pos⟩,same⟩
       obtain ⟨⟨y,t⟩,rfl⟩ := finProdFinEquiv.surjective u

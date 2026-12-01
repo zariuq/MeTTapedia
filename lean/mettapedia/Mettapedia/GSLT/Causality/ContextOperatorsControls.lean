@@ -102,7 +102,7 @@ theorem same_key_not_commute (key : Key) {first second : Value} (different : fir
       (fun _ => first) key at equal
   rw [bindingPlug_eq, bindingPlug_eq] at equal
   simp only [lookupValue_graft, doBinding, lookupValue_bind, lookupValue_empty, override_apply,
-    single, if_pos] at equal
+    single, ite_eq_left] at equal
   exact different (by simpa using equal)
 
 /-! ### Infinitely many keys at once -/

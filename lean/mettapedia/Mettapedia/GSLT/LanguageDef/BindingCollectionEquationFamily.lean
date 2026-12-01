@@ -665,7 +665,7 @@ theorem checkSourceAlgebras_sound {laws : List Laws} {language : LanguageDef}
     (accepted : checkSourceAlgebras laws language = true) : SourceAlgebras laws language := by
   intro rule member kind parameter law shape found
   have rowChecked := List.all_eq_true.mp accepted rule member
-  simp only [checkSourceAlgebraRow, shape, if_true, found] at rowChecked
+  simp only [checkSourceAlgebraRow, shape, ite_true, found] at rowChecked
   obtain ⟨receipt, _⟩ := Option.isSome_iff_exists.mp rowChecked
   exact receipt.down
 
@@ -678,7 +678,7 @@ theorem checkSourceAlgebras_complete {laws : List Laws} {language : LanguageDef}
   next parameter kind category shape =>
     by_cases same : category = rule.category
     · subst category
-      simp only [if_true]
+      simp only [ite_true]
       cases found : lawFor laws kind with
       | none => rfl
       | some law =>
@@ -686,7 +686,7 @@ theorem checkSourceAlgebras_complete {laws : List Laws} {language : LanguageDef}
           obtain ⟨receipt, checked⟩ := checkedAlgebra?_complete declaration
             ((GrammarRule.bareParams_cons_iff _ _ _).mp shape).2
           simp only [checked, Option.isSome_some]
-    · simp only [same, if_false]
+    · simp only [same, ite_false]
   next => rfl
 
 theorem checkSourceAlgebras_exact (laws : List Laws) (language : LanguageDef) :

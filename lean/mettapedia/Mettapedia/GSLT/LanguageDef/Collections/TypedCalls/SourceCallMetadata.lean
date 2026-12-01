@@ -58,7 +58,7 @@ theorem polymorphic_entry_once {decls : Decls} (kind : Atom → String) (value :
   obtain ⟨derivation, _, typed, _, equations, _⟩ :=
     UninterpretedLocalMultiplicity.struct_clean Atom.var value (fun _ => trivial) clean
   have demanded : demand (Ty.var "a" : Ty String) = .guarded := by decide +kernel
-  simp only [BoundaryProtocol.pettaRow, Multiset.card_map, guards, demanded, if_true]
+  simp only [BoundaryProtocol.pettaRow, Multiset.card_map, guards, demanded, ite_true]
   rw [guard_var_uninterp StoreOK.nil typed equations]
   simp
 

@@ -130,9 +130,9 @@ theorem run_inv (K R a : ℕ) (hK : 0 < K) (alloc : ℕ → Finset α)
   | succ t ih =>
     obtain ⟨hlt, hcard⟩ := ih
     by_cases hz : (run K alloc keep start t).2 + 1 = K
-    · simp only [run, hz, if_true, zero_mul, add_zero]
+    · simp only [run, hz, ite_true, zero_mul, add_zero]
       exact ⟨hK, hkeep _ _⟩
-    · simp only [run, hz, if_false]
+    · simp only [run, hz, ite_false]
       refine ⟨by omega, ?_⟩
       calc ((run K alloc keep start t).1 ∪ alloc t).card
           ≤ (run K alloc keep start t).1.card + (alloc t).card := Finset.card_union_le _ _
@@ -176,9 +176,9 @@ theorem runMade_inv (W R : ℕ) (alloc : ℕ → Finset α)
   | succ t ih =>
     obtain ⟨hlt, hcard⟩ := ih
     by_cases hz : (runMade W alloc keep start t).2 + (alloc t).card ≥ W
-    · simp only [runMade, hz, if_true, add_zero]
+    · simp only [runMade, hz, ite_true, add_zero]
       exact ⟨hW, hkeep _ _⟩
-    · simp only [runMade, hz, if_false]
+    · simp only [runMade, hz, ite_false]
       refine ⟨by omega, ?_⟩
       calc ((runMade W alloc keep start t).1 ∪ alloc t).card
           ≤ (runMade W alloc keep start t).1.card + (alloc t).card :=
@@ -254,7 +254,7 @@ theorem sliceWork_sum_le (allowance largest : ℕ) (costs : List ℕ)
     by_cases stop : allowance ≤ cost
     · simp [sliceWork, stop]
       omega
-    · simp only [sliceWork, stop, if_false, List.sum_cons]
+    · simp only [sliceWork, stop, ite_false, List.sum_cons]
       have bound := ih (allowance - cost) hr
       omega
 

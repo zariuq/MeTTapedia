@@ -169,22 +169,22 @@ theorem agendaDerivableFO_of_replay_true (clauses : ConnFOCNF σ) (uFuel : Nat) 
       cases step with
       | step_reduce selected =>
           by_cases member : selected ∈ path
-          · simp only [replayFOAgenda, if_pos member] at checked
+          · simp only [replayFOAgenda, ite_eq_left member] at checked
             cases unified : unifyComplementLit? uFuel literal selected with
             | none => simp only [unified, Bool.false_eq_true] at checked
             | some substitution =>
                 exact .reduce literal rest path selected steps substitution member unified
                   (agendaDerivableFO_of_replay_true clauses uFuel _ steps (by simpa only [unified] using checked))
-          · simp only [replayFOAgenda, if_neg member, Bool.false_eq_true] at checked
+          · simp only [replayFOAgenda, ite_eq_right member, Bool.false_eq_true] at checked
       | step_extend clause selected =>
           by_cases member : clause ∈ clauses ∧ selected ∈ clause
-          · simp only [replayFOAgenda, if_pos member] at checked
+          · simp only [replayFOAgenda, ite_eq_left member] at checked
             cases unified : unifyComplementLit? uFuel literal selected with
             | none => simp only [unified, Bool.false_eq_true] at checked
             | some substitution =>
                 exact .extend literal rest path clause selected steps substitution member.1 member.2 unified
                   (agendaDerivableFO_of_replay_true clauses uFuel _ steps (by simpa only [unified] using checked))
-          · simp only [replayFOAgenda, if_neg member, Bool.false_eq_true] at checked
+          · simp only [replayFOAgenda, ite_eq_right member, Bool.false_eq_true] at checked
 
 theorem traceDerivableFO_of_replayFO_true (clauses : ConnFOCNF σ) (uFuel : Nat)
     (goals path : ConnFOClause σ) (trace : FOProofTrace σ) (checked : replayFO clauses uFuel goals path trace = true) :

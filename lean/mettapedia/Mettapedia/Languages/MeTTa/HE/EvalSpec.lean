@@ -649,7 +649,7 @@ theorem OrdinaryCallReturnRel.atom_type
   by_cases same : value = Atom.notReducible
   · simp only [same]
     exact .notReducible _ _ _ _ rfl
-  · simp only [if_neg same]
+  · simp only [ite_eq_right same]
     by_cases stopped : isEmptyOrError value = true
     · exact .stopped _ _ _ _ same stopped
     · exact .evaluated _ _ _ _ _ same (by simpa using stopped)

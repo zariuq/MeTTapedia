@@ -79,7 +79,7 @@ private theorem firstAcceptingRank_eq_zero_of_accepting
     {state : State} (active : controller.active state = true)
     (accepted : system.accepting state = true) :
     controller.firstAcceptingRank system uniform state = 0 := by
-  rw [MemorylessController.firstAcceptingRank, dif_pos active]
+  rw [MemorylessController.firstAcceptingRank, dite_eq_left active]
   apply Nat.eq_zero_of_le_zero
   apply Nat.find_min'
   simpa using accepted
@@ -95,8 +95,8 @@ private theorem firstAcceptingRank_decreases
     (notAccepted : system.accepting state = false) :
     controller.firstAcceptingRank system uniform (controller.next state) <
       controller.firstAcceptingRank system uniform state := by
-  simp only [MemorylessController.firstAcceptingRank, dif_pos active,
-    dif_pos nextActive]
+  simp only [MemorylessController.firstAcceptingRank, dite_eq_left active,
+    dite_eq_left nextActive]
   let sourceWitness := eventuallyAccepting_of_buchi (uniform state active)
   let nextWitness :=
     eventuallyAccepting_of_buchi (uniform (controller.next state) nextActive)

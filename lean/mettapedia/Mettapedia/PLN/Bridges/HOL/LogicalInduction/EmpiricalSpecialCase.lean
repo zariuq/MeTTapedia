@@ -108,7 +108,7 @@ theorem staticQueryStrength_toReal_eq_empiricalPrice
     rw [BinaryEvidence.toStrength, crispEvidence_total holSatisfies W _]
     have hcardENN : (W.card : ℝ≥0∞) ≠ 0 := by
       exact_mod_cast hcard
-    rw [if_neg hcardENN, ENNReal.toReal_div]
+    rw [ite_eq_right hcardENN, ENNReal.toReal_div]
     simp [crispEvidence, empiricalBeliefDay, empiricalPrice, hcard]
 
 theorem empiricalDayStrength_eq_staticQueryStrength

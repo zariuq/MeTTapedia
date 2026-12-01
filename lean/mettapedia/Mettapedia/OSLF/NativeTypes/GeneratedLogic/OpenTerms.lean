@@ -288,7 +288,7 @@ def contextSite : Site Pattern where
         dsimp only
         rw [freeSubst_comp]
         refine freeSubst_congr (names := second.1.names) (fun name' member' => ?_) (outerFree _ entry)
-        simp only [member', if_true]
+        simp only [member', ite_true]
       · rfl
   Elem stage := {family | (∃ term, freeWithin stage.1.names term = true ∧ family = fun point => freeSubst point.1 term) ∨
     ∃ value, family = fun _ => value}
@@ -301,7 +301,7 @@ def contextSite : Site Pattern where
       · show freeSubst (map point).1 term = freeSubst point.1 (freeSubst images term)
         rw [mapIs, freeSubst_comp]
         refine freeSubst_congr (names := target.1.names) (fun name member => ?_) within
-        simp only [restrictTo, member, if_true]
+        simp only [restrictTo, member, ite_true]
     · exact .inr ⟨value, rfl⟩
   const_mem _ value := .inr ⟨value, rfl⟩
   terminal := ⟨[], Pattern.fvar, valuation_nil T⟩
@@ -347,7 +347,7 @@ theorem openHolds_subst {source target : Context} {images : String → Pattern} 
   have instance' := holds _ (substitution.2 assignment valuation)
   have same : freeSubst (restrictTo target fun name => freeSubst assignment (images name)) term =
       freeSubst (fun name => freeSubst assignment (images name)) term :=
-    freeSubst_congr (names := target.names) (fun name member => by simp only [restrictTo, member, if_true]) within
+    freeSubst_congr (names := target.names) (fun name member => by simp only [restrictTo, member, ite_true]) within
   rwa [same, ← freeSubst_comp] at instance'
 
 /-- **A closed term**: the judgment is its formula, in an inhabited context. -/
@@ -384,17 +384,17 @@ theorem openHolds_cons {name : String} {type : TypeExpr} {context : Context} {fo
     have extended : Valuation T ((name, type) :: context) (fun other => if other = name then value else assignment other) := by
       refine ⟨fun entry member => ?_, fun other outside => ?_⟩
       · rcases List.mem_cons.mp member with rfl | member
-        · simp only [if_true]
+        · simp only [ite_true]
           exact ⟨closedValue, typedValue⟩
         · have different : entry.1 ≠ name := fun same =>
             fresh (same ▸ Context.mem_names.mpr ⟨entry.2, member⟩)
-          simp only [different, if_false]
+          simp only [different, ite_false]
           exact valuation.1 entry member
       · have different : other ≠ name := fun same => outside (by simp [Context.names, same])
         have outside' : other ∉ context.names := fun inside => outside (by
           simp only [Context.names, List.map_cons, List.mem_cons] at inside ⊢
           exact .inr inside)
-        simp only [different, if_false]
+        simp only [different, ite_false]
         exact valuation.2 other outside'
     have agree : ∀ other ∈ name :: context.names,
         (fun other => if other = name then value else assignment other) other =
@@ -404,7 +404,7 @@ theorem openHolds_cons {name : String} {type : TypeExpr} {context : Context} {fo
       · subst same
         simp only [single]
         exact (freeSubst_of_closed closedValue.2 _).symm
-      · simp only [single, if_neg same, freeSubst]
+      · simp only [single, ite_eq_right same, freeSubst]
     rw [← freeSubst_congr agree within]
     exact holds _ extended
   · intro holds assignment valuation
@@ -413,11 +413,11 @@ theorem openHolds_cons {name : String} {type : TypeExpr} {context : Context} {fo
       refine ⟨fun entry' member => ?_, fun other outside => ?_⟩
       · have different : entry'.1 ≠ name := fun same =>
           fresh (same ▸ Context.mem_names.mpr ⟨entry'.2, member⟩)
-        simp only [different, if_false]
+        simp only [different, ite_false]
         exact valuation.1 entry' (List.mem_cons_of_mem _ member)
       · by_cases same : other = name
-        · simp only [same, if_true]
-        · simp only [same, if_false]
+        · simp only [same, ite_true]
+        · simp only [same, ite_false]
           refine valuation.2 other fun inside => ?_
           simp only [Context.names, List.map_cons, List.mem_cons] at inside
           exact inside.elim same outside
@@ -431,7 +431,7 @@ theorem openHolds_cons {name : String} {type : TypeExpr} {context : Context} {fo
       · subst same
         simp only [single]
         exact freeSubst_of_closed entry.1.2 _
-      · simp only [single, if_neg same, freeSubst]
+      · simp only [single, ite_eq_right same, freeSubst]
     rwa [freeSubst_congr agree within] at instance'
 
 /-! ## Forcing at a context -/

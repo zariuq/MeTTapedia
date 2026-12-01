@@ -87,10 +87,10 @@ theorem Symbol.instantiate_substitute (symbol : Symbol Head) (substitution : Sub
         fun index => subst substitution (SchemaTableConversionCode.argumentSub arguments.reverse length index) := by
       funext index
       simp [SchemaTableConversionCode.argumentSub, List.getElem_reverse]
-    simp only [instantiate, dif_pos length, dif_pos mapped, Option.map_some, assignments, subst_comp]
+    simp only [instantiate, dite_eq_left length, dite_eq_left mapped, Option.map_some, assignments, subst_comp]
   · have mapped : ¬ (arguments.map (subst substitution)).reverse.length = symbol.arity := by
       simpa only [List.length_reverse, List.length_map] using length
-    simp only [instantiate, dif_neg length, dif_neg mapped, Option.map_none]
+    simp only [instantiate, dite_eq_right length, dite_eq_right mapped, Option.map_none]
 
 def findSymbol (symbols : List (Symbol Head)) (name : String) : Option (Symbol Head) :=
   match symbols.filter (fun symbol => symbol.name == name) with

@@ -59,14 +59,14 @@ theorem next_gt (window live : Nat) (h : 0 < window) : live < next window live :
 theorem exact_empty_baseline (window promoted : Nat) (h : 0 < window) :
     ¬ majorDue (thresholdExact window 0 promoted) (0 + promoted) := by
   unfold majorDue thresholdExact
-  simp only [if_true]
+  simp only [ite_true]
   have := next_gt window (0 + promoted) h
   omega
 
 theorem one_byte_flips (window promoted : Nat) (h : window < promoted) :
     majorDue (thresholdExact window 1 promoted) (1 + promoted) := by
   unfold majorDue thresholdExact
-  simp only [one_ne_zero, if_false]
+  simp only [one_ne_zero, ite_false]
   omega
 
 /-- The immediate major collection copies what is live in the old
@@ -82,7 +82,7 @@ theorem floor_rule_no_immediate_major (window floor old promoted : Nat)
     (hw : 0 < window) (hold : old < floor) :
     ¬ majorDue (thresholdFloor window floor old promoted) (old + promoted) := by
   unfold majorDue thresholdFloor
-  simp only [hold, if_true]
+  simp only [hold, ite_true]
   have := next_gt window (old + promoted) hw
   omega
 

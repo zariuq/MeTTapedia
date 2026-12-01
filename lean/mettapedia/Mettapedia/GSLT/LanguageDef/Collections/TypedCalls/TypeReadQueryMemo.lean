@@ -143,7 +143,7 @@ theorem hit (ops : NativeTypeViews.Ops Atom TypeScopeMatcher.State Atom)
     (allowed : allow call = true) (admitted : eligible call = true)
     (found : RevisionedQueryFacts.lookup authority call state.cache = some types) :
     evaluate ops source external authority allow (depth + 1) call state = (some (.types types), state) := by
-  simp only [evaluate, allowed, admitted, Bool.and_self, if_true, found]
+  simp only [evaluate, allowed, admitted, Bool.and_self, ite_true, found]
 
 theorem evaluate_remembers (ops : NativeTypeViews.Ops Atom TypeScopeMatcher.State Atom)
     (source : Source) (external : ExternalView) (authority : Nat) (allow : Call → Bool) (depth : Nat) :

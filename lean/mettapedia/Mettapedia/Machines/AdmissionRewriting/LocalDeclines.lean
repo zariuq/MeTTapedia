@@ -80,7 +80,7 @@ def tierOf (E : Engines ι σf σg) (adm : ι → Bool) : Tiered ι σf σg wher
   dec := E.dec
   sim i f h s := by
     by_cases ha : adm i
-    · simp only [ha, if_true, Option.some.injEq] at h; subst h; exact E.sim i s
+    · simp only [ha, ite_true, Option.some.injEq] at h; subst h; exact E.sim i s
     · simp [ha] at h
   dec_enc := E.dec_enc
 
@@ -152,7 +152,7 @@ theorem localCost_le_general (E : Engines ι σf σg) (cf cg : ι → ℕ) (Γd 
     simp only [List.map_cons, List.sum_cons]
     have : (if A.adm Γd i then A.cost cf Γd i else cg i) ≤ cg i := by
       by_cases ha : A.adm Γd i
-      · simp only [ha, if_true]; exact hle i ha
+      · simp only [ha, ite_true]; exact hle i ha
       · simp [ha]
     omega
 
@@ -184,7 +184,7 @@ theorem localCost_lt_wholeCost (E : Engines ι σf σg) (declOK : Decls H Decl �
     (hrun : ∀ i ∈ is, A.adm Γd i = true)
     (hcheap : ∃ j ∈ is, A.cost cf Γd j < cg j) :
     localCost A E cf cg Γd is < wholeCost A declOK sites cf cg Γd is := by
-  simp only [wholeCost, hrefused, Bool.false_eq_true, if_false]
+  simp only [wholeCost, hrefused, Bool.false_eq_true, ite_false]
   rw [localCost_eq]
   obtain ⟨j, hj, hlt⟩ := hcheap
   induction is with
@@ -233,21 +233,21 @@ theorem type_monotone [DecidableEq H] (E : Engines ι σf σg) (cf cg : ι → �
     by_cases hf : A.head i = f
     · have hΓ : Function.update Γd f (some d) (A.head i) = some d := by simp [hf]
       have hΓ0 : Γd (A.head i) = none := by rw [hf]; exact hnone
-      simp only [hf, decide_true, if_true, List.map_cons, List.sum_cons]
+      simp only [hf, decide_true, ite_true, List.map_cons, List.sum_cons]
       simp only [SiteAdmission.adm, SiteAdmission.cost, hΓ, hΓ0, hcheck] at ih ⊢
       by_cases ha : A.admit none i = true
-      · simp only [hext i hf ha, ha, if_true]; omega
+      · simp only [hext i hf ha, ha, ite_true]; omega
       · simp only [Bool.not_eq_true] at ha
-        simp only [ha, Bool.false_eq_true, if_false]
+        simp only [ha, Bool.false_eq_true, ite_false]
         by_cases hb : A.admit (some d) i = true
-        · simp only [hb, if_true]; have := hfg i; omega
-        · simp only [Bool.not_eq_true] at hb; simp only [hb, Bool.false_eq_true, if_false]; omega
+        · simp only [hb, ite_true]; have := hfg i; omega
+        · simp only [Bool.not_eq_true] at hb; simp only [hb, Bool.false_eq_true, ite_false]; omega
     · have hΓ : Function.update Γd f (some d) (A.head i) = Γd (A.head i) := by simp [hf]
       have hhead : (if A.adm (Function.update Γd f (some d)) i then
             A.cost cf (Function.update Γd f (some d)) i else cg i) =
           (if A.adm Γd i then A.cost cf Γd i else cg i) := by
         unfold SiteAdmission.adm SiteAdmission.cost; rw [hΓ]
-      simp only [hf, decide_false, Bool.false_eq_true, if_false]
+      simp only [hf, decide_false, Bool.false_eq_true, ite_false]
       rw [hhead]
       omega
 
@@ -278,7 +278,7 @@ theorem contagious_not_monotone [DecidableEq H] (declOK : Decls H Decl → Bool)
   have hfilter : is.filter (fun i => A.head i = f) = [] := by
     simp only [List.filter_eq_nil_iff, decide_eq_true_eq]
     exact fun i hi => hnot i hi
-  simp only [wholeCost, hbefore, if_true, hafter, Bool.false_and, Bool.false_eq_true, if_false,
+  simp only [wholeCost, hbefore, ite_true, hafter, Bool.false_and, Bool.false_eq_true, ite_false,
     hfilter, List.map_nil, List.sum_nil, add_zero]
   obtain ⟨j, hj, hlt⟩ := hcheap
   induction is with
@@ -449,7 +449,7 @@ theorem tierOf_extends (E : Engines ι σf σg) (adm adm' : ι → Bool)
   fast := by
     intro i f hf
     by_cases ha : adm i = true
-    · simp only [tierOf, ha, if_true, Option.some.injEq] at hf
+    · simp only [tierOf, ha, ite_true, Option.some.injEq] at hf
       simp [tierOf, h i ha, hf]
     · simp [tierOf, ha] at hf
   dec := fun _ _ h => h

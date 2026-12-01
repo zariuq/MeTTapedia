@@ -305,7 +305,7 @@ noncomputable def collect (h : Heap Address Value)
   }
   · intro a
     by_cases live : Live h roots a
-    · simp only [mem_footprint, live, if_pos, true_iff]
+    · simp only [mem_footprint, live, ite_eq_left, true_iff]
       exact (h.allocated_iff a).mp (live_allocated h roots live)
     · simp [live]
   · intro a c found b reference
@@ -477,7 +477,7 @@ theorem walk_append_of_success (heap : Heap Address Value) (path suffix : List A
           simp only [walk, found, Option.bind_some] at success
           split at success
           next reference =>
-            simpa only [List.cons_append, walk, found, Option.bind_some, if_pos reference] using
+            simpa only [List.cons_append, walk, found, Option.bind_some, ite_eq_left reference] using
               ih success
           next _ => cases success
 
@@ -807,7 +807,7 @@ theorem read_exact [DecidableEq Owner]
   have epochs : current.stamp.epoch = origin.stamp.epoch :=
     congrArg Stamp.epoch (currentStamp.symm.trans issued)
   have immutable := history.immutable_of_epoch epochs
-  simp only [read, if_pos currentStamp]
+  simp only [read, ite_eq_left currentStamp]
   congr 1
   apply List.map_congr_left
   intro query member
@@ -822,7 +822,7 @@ theorem read_reset_rejected [DecidableEq Owner]
     have epochs := congrArg Stamp.epoch (issued.symm.trans equal)
     simp only [reset] at epochs
     omega
-  simp only [read, if_neg different]
+  simp only [read, ite_eq_right different]
 
 theorem read_foreign_rejected [DecidableEq Owner]
     (region : Region Owner Address Value) (view : View Owner Address)
@@ -830,7 +830,7 @@ theorem read_foreign_rejected [DecidableEq Owner]
     read region view = none := by
   have unequal : view.stamp ≠ region.stamp :=
     fun equal => different (congrArg Stamp.identity equal)
-  simp only [read, if_neg unequal]
+  simp only [read, ite_eq_right unequal]
 
 end RequestBorrow
 
@@ -1071,9 +1071,9 @@ theorem Relocation.walk_eq {source : Heap Address Value}
               exact Finset.mem_image.mpr ⟨b, member, rfl⟩
           simp only [membership]
           by_cases present : b ∈ cell.references
-          · simp only [if_pos present]
+          · simp only [ite_eq_left present]
             exact ih b
-          · simp only [if_neg present, Option.map_none]
+          · simp only [ite_eq_right present, Option.map_none]
 
 /-- An injective copy preserves and reflects alias identity; equal payloads
 at different addresses are not silently identified. -/
@@ -1208,11 +1208,11 @@ theorem transport_read_eq (source : Region Owner Address Value)
       (read source view).map (List.map (Option.map fun pair =>
         (copy.address pair.1, pair.2.relocate copy.address copy.payload))) := by
   by_cases issued : view.stamp = source.stamp
-  · simp only [transport, View.transportIfCurrent, if_pos issued, Option.bind_some, read, ↓reduceIte,
+  · simp only [transport, View.transportIfCurrent, ite_eq_left issued, Option.bind_some, read, ↓reduceIte,
       Option.map_some]
     congr 1
     exact copy.observe_paths_eq view.paths
-  · simp only [transport, View.transportIfCurrent, Option.bind_none, read, if_neg issued,
+  · simp only [transport, View.transportIfCurrent, Option.bind_none, read, ite_eq_right issued,
       Option.map_none]
 
 /-- Unchanged generations permit further immutable destination allocations.
@@ -1226,15 +1226,15 @@ theorem transport_read_history (source : Region Owner Address Value)
       (read source view).map (List.map (Option.map fun pair =>
         (copy.address pair.1, pair.2.relocate copy.address copy.payload))) := by
   by_cases issued : view.stamp = source.stamp
-  · simp only [transport, View.transportIfCurrent, if_pos issued, Option.bind_some]
+  · simp only [transport, View.transportIfCurrent, ite_eq_left issued, Option.bind_some]
     rw [read_exact history _ rfl same.symm]
-    · simp only [read, if_pos issued, Option.map_some]
+    · simp only [read, ite_eq_left issued, Option.map_some]
       congr 1
       exact copy.observe_paths_eq view.paths
     · intro query member
       obtain ⟨original, present, rfl⟩ := List.mem_map.mp member
       exact (copy.allocated_iff original.1).mpr (valid original present)
-  · simp only [transport, View.transportIfCurrent, Option.bind_none, read, if_neg issued,
+  · simp only [transport, View.transportIfCurrent, Option.bind_none, read, ite_eq_right issued,
       Option.map_none]
 
 omit [DecidableEq Address] in
@@ -1268,9 +1268,9 @@ theorem transport_destination_reset_rejected (source : Region Owner Address Valu
     (transport source destination copy view).bind (read (reset destination replacement)) =
       none := by
   by_cases issued : view.stamp = source.stamp
-  · simp only [transport, View.transportIfCurrent, if_pos issued, Option.bind_some]
+  · simp only [transport, View.transportIfCurrent, ite_eq_left issued, Option.bind_some]
     exact read_reset_rejected _ _ _ rfl
-  · simp only [transport, View.transportIfCurrent, if_neg issued, Option.bind_none]
+  · simp only [transport, View.transportIfCurrent, ite_eq_right issued, Option.bind_none]
 
 end RequestBorrow
 
@@ -1576,7 +1576,7 @@ theorem release_transferred_source (roots : Roots Owner Address) (source destina
   · intro member
     refine ⟨member, ?_⟩
     obtain ⟨original, present, rfl⟩ := Finset.mem_image.mp member
-    simp only [retag, owned original present, if_true, Finset.mem_singleton]
+    simp only [retag, owned original present, ite_true, Finset.mem_singleton]
     exact different
 
 /-! ## In-flight borrows with other owners still present -/
@@ -1600,7 +1600,7 @@ theorem rootAddresses_release_after_fork (roots : Roots Owner Address)
     · refine Finset.mem_image.mpr ⟨retag source borrower pair, ?_, same⟩
       apply (mem_release (fork roots source borrower) source _).mpr
       refine ⟨Finset.mem_union_right roots (Finset.mem_image.mpr ⟨pair, original, rfl⟩), ?_⟩
-      simpa only [retag, fromSource, if_true] using different
+      simpa only [retag, fromSource, ite_true] using different
     · exact Finset.mem_image.mpr ⟨pair,
         (mem_release (fork roots source borrower) source pair).mpr
           ⟨Finset.mem_union_left _ original, fromSource⟩, same⟩
@@ -1621,10 +1621,10 @@ theorem release_fresh_fork (roots : Roots Owner Address) (source borrower : Owne
       by_cases fromSource : original.1 = source
       · have borrowerOwner : pair.1 = borrower := by
           rw [← same]
-          simp only [retag, fromSource, if_true]
+          simp only [retag, fromSource, ite_true]
         exact False.elim (notBorrower borrowerOwner)
       · have originalIsPair : original = pair := by
-          simpa only [retag, fromSource, if_false] using same
+          simpa only [retag, fromSource, ite_false] using same
         exact originalIsPair ▸ member
   · intro original
     exact (mem_release (fork roots source borrower) borrower pair).mpr
@@ -1698,7 +1698,7 @@ theorem live_after_detach (heap : Heap Address Value) (old : Roots Owner Address
   apply (mem_release (fork old store reader) store pair).mpr
   refine ⟨Finset.mem_union_right old present, ?_⟩
   obtain ⟨original, member, rfl⟩ := Finset.mem_image.mp present
-  simp only [retag, owned original member, if_true]
+  simp only [retag, owned original member, ite_true]
   exact different
 
 /-- Ordered repeated path observations survive logical reset and collection.
@@ -1727,7 +1727,7 @@ theorem last_reader_releases (old : Roots Owner Address) (store reader : Owner)
   rcases Finset.mem_union.mp present with original | transferred
   · exact notStore (owned pair original)
   · obtain ⟨original, originalMember, rfl⟩ := Finset.mem_image.mp transferred
-    simp only [retag, owned original originalMember, if_true] at notReader
+    simp only [retag, owned original originalMember, ite_true] at notReader
     exact notReader rfl
 
 /-- Actual cell reclamation follows the last-reader operation, including cells
@@ -2003,7 +2003,7 @@ theorem transitionCurrent_comp {SecondReply : Type uReply}
         simp only [Option.map_some, Option.bind_some]
         have stillAllowed : ({ state with resource := some (first resource).2 }).current = true ∧
             mayMutate use { state with resource := some (first resource).2 } := allowed
-        simp only [if_pos stillAllowed, Option.map_some]
+        simp only [ite_eq_left stillAllowed, Option.map_some]
   · rfl
 
 namespace TransitionControls
@@ -2154,10 +2154,10 @@ theorem acquire_wellFormed (limit : Nat) (mode : Mode) (holder : Holder) (use : 
     · exact ⟨fun _ => Or.inl admitted.1, fun _ => valid.retained.mpr (Or.inl admitted.1)⟩
     · intro other exclusive
       by_cases modeExclusive : mode = .exclusive
-      · simp only [modeExclusive, if_true] at exclusive
+      · simp only [modeExclusive, ite_true] at exclusive
         cases Option.some.inj exclusive
         exact Finset.mem_insert_self _ _
-      · simp only [modeExclusive, if_false] at exclusive
+      · simp only [modeExclusive, ite_false] at exclusive
         exact Finset.mem_insert_of_mem (valid.exclusive_issued other exclusive)
   · cases accepted
 
@@ -2193,7 +2193,7 @@ theorem releaseUse_wellFormed (use : Use) {state : State Holder Use Resource}
     · intro other exclusive
       by_cases held : state.exclusive = some use
       · simp [held] at exclusive
-      · simp only [held, if_false] at exclusive
+      · simp only [held, ite_false] at exclusive
         apply Finset.mem_erase.mpr
         refine ⟨?_, valid.exclusive_issued other exclusive⟩
         intro same
@@ -2267,10 +2267,10 @@ theorem moveUse_wellFormed (source destination : Use)
         fun _ => valid.retained.mpr (Or.inr ⟨source, admitted.1⟩)⟩
     · intro other exclusive
       by_cases held : state.exclusive = some source
-      · simp only [held, if_true] at exclusive
+      · simp only [held, ite_true] at exclusive
         cases Option.some.inj exclusive
         exact Finset.mem_insert_self _ _
-      · simp only [held, if_false] at exclusive
+      · simp only [held, ite_false] at exclusive
         apply Finset.mem_insert_of_mem
         apply Finset.mem_erase.mpr
         refine ⟨?_, valid.exclusive_issued other exclusive⟩
@@ -2978,7 +2978,7 @@ theorem releaseUse_keeps_other_roots (use other : Use) (address : Resource → A
   · cases Option.some.inj accepted
     have still : other ∈ state.uses.erase use := Finset.mem_erase.mpr ⟨different, issued⟩
     have nonempty : state.uses.erase use ≠ ∅ := Finset.ne_empty_of_mem still
-    simp only [extract, nonempty, and_false, if_false]
+    simp only [extract, nonempty, and_false, ite_false]
     refine ⟨still, trivial, ?_⟩
     cases retained : state.resource with
     | none => simp [roots, retained]
@@ -3195,7 +3195,7 @@ theorem RequestBorrow.transport_read_after_source_retirement
       (RequestBorrow.read source view).map (List.map (Option.map fun pair =>
         (copy.address pair.1, pair.2.relocate copy.address copy.payload))) := by
   by_cases issued : view.stamp = source.stamp
-  · simp only [RequestBorrow.transport, RequestBorrow.View.transportIfCurrent, if_pos issued, Option.bind_some,
+  · simp only [RequestBorrow.transport, RequestBorrow.View.transportIfCurrent, ite_eq_left issued, Option.bind_some,
       RequestBorrow.read, ↓reduceIte, Option.map_some]
     congr 1
     simp only [RequestBorrow.observe, RequestBorrow.relocatePaths, List.map_map]
@@ -3207,7 +3207,7 @@ theorem RequestBorrow.transport_read_after_source_retirement
         (live query member))]
     exact copy.walk_eq query.1 query.2
   · simp only [RequestBorrow.transport, RequestBorrow.View.transportIfCurrent, Option.bind_none, RequestBorrow.read,
-      if_neg issued, Option.map_none]
+      ite_eq_right issued, Option.map_none]
 
 end RelocationLifecycle
 
@@ -3756,9 +3756,9 @@ def heap : Heap (Fin 4) Nat where
       simp [vacant, finite a vacant]
   closed a foundCell found next reference := by
     by_cases vacant : a = 3
-    · simp only [if_pos vacant] at found
+    · simp only [ite_eq_left vacant] at found
       cases found
-    · simp only [if_neg vacant, Option.some.injEq] at found
+    · simp only [ite_eq_right vacant, Option.some.injEq] at found
       subst foundCell
       have finite : ∀ root next : Fin 4, next ∈ (cell root).references →
           next ∈ ({0, 1, 2} : Finset (Fin 4)) := by decide
@@ -3851,7 +3851,7 @@ def chainHeap (last : Nat) : Heap Nat Nat where
     simp only [Finset.mem_range]
     constructor
     · intro within
-      exact ⟨chainCell last a, if_pos (by omega)⟩
+      exact ⟨chainCell last a, ite_eq_left (by omega)⟩
     · rintro ⟨c, found⟩
       split at found
       next within => omega
@@ -5314,7 +5314,7 @@ def Heap.writePayload (heap : Heap Address Value) (address : Address) (value : V
   allocated := heap.allocated
   allocated_iff query := by
     by_cases same : query = address
-    · simp only [same, if_true]
+    · simp only [same, ite_true]
       constructor
       · intro live
         obtain ⟨cell, found⟩ := (heap.allocated_iff address).mp live
@@ -5322,14 +5322,14 @@ def Heap.writePayload (heap : Heap Address Value) (address : Address) (value : V
       · rintro ⟨cell, found⟩
         obtain ⟨original, present, _⟩ := Option.map_eq_some_iff.mp found
         exact (heap.allocated_iff address).mpr ⟨original, present⟩
-    · simpa only [same, if_false] using heap.allocated_iff query
+    · simpa only [same, ite_false] using heap.allocated_iff query
   closed query cell found next reference := by
     by_cases same : query = address
-    · simp only [same, if_true] at found
+    · simp only [same, ite_true] at found
       obtain ⟨original, present, equal⟩ := Option.map_eq_some_iff.mp found
       cases equal
       exact heap.closed address original present next reference
-    · simp only [same, if_false] at found
+    · simp only [same, ite_false] at found
       exact heap.closed query cell found next reference
 
 @[simp] theorem Heap.writePayload_lookup_same (heap : Heap Address Value)
@@ -5502,7 +5502,7 @@ theorem writeRead_same (heap : Heap Address Value) (writes reads : Finset Addres
     (address : Address) (value : Value) (writable : address ∈ writes) (readable : address ∈ reads)
     (live : address ∈ heap.allocated) :
     writeRead heap writes reads address address value = some value := by
-  simp only [writeRead, writable, readable, live, and_self, if_true]
+  simp only [writeRead, writable, readable, live, and_self, ite_true]
   exact Heap.readPayload_write_same heap address value live
 
 theorem writeRead_other (heap : Heap Address Value) (writes reads : Finset Address)
@@ -5510,7 +5510,7 @@ theorem writeRead_other (heap : Heap Address Value) (writes reads : Finset Addre
     (holeLive : hole ∈ heap.allocated) (anchorLive : anchor ∈ heap.allocated)
     (different : anchor ≠ hole) :
     writeRead heap writes reads hole anchor value = heap.readPayload anchor := by
-  simp only [writeRead, writable, readable, holeLive, anchorLive, and_self, if_true]
+  simp only [writeRead, writable, readable, holeLive, anchorLive, and_self, ite_true]
   exact Heap.readPayload_write_other heap hole anchor value different
 
 theorem writeRead_admitted_isSome (heap : Heap Address Value) (writes reads : Finset Address)

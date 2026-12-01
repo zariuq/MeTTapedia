@@ -127,14 +127,14 @@ theorem represented_returns (state : State) (pattern : Pattern) : ∀ reps : Lis
         congrArg InferenceCettaWire.encodePattern (beq_iff_eq.mp same)
       complete_eval unfolding [encodeList, repTerm]
       all_goals
-        rw [if_pos equal]
+        rw [ite_eq_left equal]
         simp only [same, List.any_cons, Bool.true_or]
         metta_eval with completeProof_checked in completeProof_agreement
     · have different : InferenceCettaWire.encodePattern rep.pattern ≠ InferenceCettaWire.encodePattern pattern :=
         fun equal => same (beq_iff_eq.mpr (InferenceCettaWire.encodePattern_injective equal))
       complete_eval unfolding [encodeList, repTerm]
       all_goals
-        rw [if_neg different]
+        rw [ite_eq_right different]
         simp only [Bool.eq_false_iff.mpr same, List.any_cons, Bool.false_or]
         metta_eval [later] with completeProof_checked in completeProof_agreement
           unfolding [Mettapedia.Languages.ProcessCalculi.MORK.applySubst,
@@ -158,10 +158,10 @@ theorem add_discoveries_returns (state : State) (born : Nat) : ∀ (events : Lis
     have represented := represented_returns state pattern reps
     rw [Complete.Classes.addDiscoveries]
     by_cases found : (reps.any fun rep => rep.pattern == pattern) = true
-    · rw [if_pos found]
+    · rw [ite_eq_left found]
       have later := add_discoveries_returns state born rest reps
       complete_eval [represented, later] unfolding [encodeList, eventTerm, found]
-    · rw [if_neg found]
+    · rw [ite_eq_right found]
       have grown := complete_append_returns repTerm state reps [⟨pattern, conversions, born⟩]
       have later := add_discoveries_returns state born rest (reps ++ [⟨pattern, conversions, born⟩])
       complete_eval [represented, grown, later]

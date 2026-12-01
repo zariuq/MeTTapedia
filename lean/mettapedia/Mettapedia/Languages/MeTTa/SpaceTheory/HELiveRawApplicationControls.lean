@@ -121,7 +121,7 @@ private theorem retained_at {names : List String} (keep : key ∈ names) (value 
   have exposed : RawBindingScopeExit.Exposes classes names.contains scope value value := by
     apply (RawBindingScopeExit.exposes_iff ..).mpr
     unfold RawBindingScopeExit.expose
-    simp only [noDeparture, Bool.false_eq_true, if_false, Value.substitute_identity]
+    simp only [noDeparture, Bool.false_eq_true, ite_false, Value.substitute_identity]
   have refresh : List.Forall₂ (RawBindingScopeExit.Refreshes []) classes classes := by
     exact .cons ((RawBindingScopeExit.refreshes_iff ..).mpr (by cbv)) .nil
   exact .returnToParent allowed exposed (.nil _) refresh
@@ -183,58 +183,79 @@ private theorem inner_read : HEPullRawApplicability.Reads visible.read source li
   apply (HEPullRawApplicability.read_exact ..).mpr
   exact ⟨28, by cbv⟩
 
+private theorem head_cast_read (reqScope : List String) (live : List Atom)
+    (head : Value) (signature : SelectedTypePolicy) (beforeNames afterNames : TypeReadSupply.Supply)
+    (opened : ∃ cursor later,
+      (run visible.read ((HEPullRawCast.ports source limits
+        ⟨reqScope, live, head, signature.functionType, record⟩).beginTypes
+          beforeNames record head.erase signature.functionType)).answer =
+        (some cursor, afterNames) ∧
+      (run visible.read ((HEPullRawCast.ports source limits
+        ⟨reqScope, live, head, signature.functionType, record⟩).pullType
+          afterNames cursor)).answer =
+        (.item (.type signature.functionType) later, afterNames))
+    (covered : matchTypesCovered signature.functionType signature.functionType record 12 = true)
+    (literal : matchTypes signature.functionType signature.functionType record 12 = [record])
+    (closed : ¬ CheckedTypeComparison.Wild signature.functionType signature.functionType)
+    (atoms : RawMatchingSearch.search 7 (.atoms signature.functionType signature.functionType) = [Bindings.empty]) :
+    HEPullRawCast.Read visible.read source limits
+      ⟨reqScope, live, head, signature.functionType, record⟩ beforeNames afterNames [(head,record)] := by
+  let request : HEPullRawCast.Request := ⟨reqScope, live, head, signature.functionType, record⟩
+  have checked : (HEPullRawComparison.compare record signature.functionType signature.functionType
+      limits.orderedDepth limits.sourceDepth).map HEPullRawComparison.Word.records = some [record] := by
+    change (HEPullRawComparison.compare record signature.functionType signature.functionType 12 7).map
+      HEPullRawComparison.Word.records = _
+    have merged : RawMatchingSearch.search 7 (.merge record Bindings.empty) = [record] := by cbv
+    have reached : record ∈ CheckedTypeChoices.search record signature.functionType signature.functionType 7 := by
+      simp [CheckedTypeChoices.search, closed, atoms, merged]
+    have present : ([record].all fun read =>
+      decide (read ∈ CheckedTypeChoices.search record signature.functionType signature.functionType 7)) = true := by
+      simp [reached]
+    have validated : (HEPullRawComparison.validate record signature.functionType signature.functionType 7
+        (matchTypes signature.functionType signature.functionType record 12)).isSome = true := by
+      rw [literal]
+      simp only [HEPullRawComparison.validate, dite_eq_left present, Option.isSome_some]
+    cases ready : HEPullRawComparison.validate record signature.functionType signature.functionType 7
+        (matchTypes signature.functionType signature.functionType record 12) with
+    | none => simp [ready] at validated
+    | some proof =>
+      simp [HEPullRawComparison.compare, covered, ready, literal]
+  obtain ⟨word,complete,same⟩ := Option.map_eq_some_iff.mp checked
+  have compared := (HEPullRawCast.comparison_exact visible.read source limits request signature.functionType
+    afterNames afterNames [record]).mpr ⟨rfl,word,complete,same⟩
+  obtain ⟨cursor,later,began,item⟩ := opened
+  exact ⟨.selected (.matched signature.functionType record []),
+    ⟨cursor,afterNames,began,.selects item compared⟩,rfl⟩
+
 private theorem outer_head_read : HEPullRawCast.Read visible.read source limits
     (rootHead.cast scope record) outerSelected.names outerHeadReached.names [(shell,record)] := by
   let request := rootHead.cast scope record
   let ports := HEPullRawCast.ports source limits request
   let names := outerHeadReached.names
-  let cursor := (run visible.read (ports.beginTypes outerSelected.names record request.original.erase request.expected)).answer.1
+  let cursor := (run visible.read (ports.beginTypes outerSelected.names record shell.erase outer.functionType)).answer.1
     |>.getD (.family [])
   let later := match (run visible.read (ports.pullType names cursor)).answer.1 with
     | .item _ rest => rest
     | _ => .family []
-  have opened : ∃ cursor later,
-      (run visible.read (ports.beginTypes outerSelected.names record request.original.erase request.expected)).answer =
-        (some cursor,names) ∧
-      (run visible.read (ports.pullType names cursor)).answer = (.item (.type outer.functionType) later,names) := by
-    refine ⟨cursor,later,?_,?_⟩
-    · dsimp only [cursor, names, ports, request]
-      cbv
-    · dsimp only [later, cursor, names, ports, request]
-      cbv
-  have checked : (HEPullRawComparison.compare record outer.functionType outer.functionType
-      limits.orderedDepth limits.sourceDepth).map HEPullRawComparison.Word.records = some [record] := by
-    change (HEPullRawComparison.compare record outer.functionType outer.functionType 12 7).map
-      HEPullRawComparison.Word.records = _
-    have covered : matchTypesCovered outer.functionType outer.functionType record 12 = true := by decide +kernel
-    have literal : matchTypes outer.functionType outer.functionType record 12 = [record] := by decide +kernel
-    have reached : record ∈ CheckedTypeChoices.search record outer.functionType outer.functionType 7 := by
-      have closed : ¬ CheckedTypeComparison.Wild outer.functionType outer.functionType := by decide +kernel
-      have atoms : RawMatchingSearch.search 7 (.atoms outer.functionType outer.functionType) = [Bindings.empty] := by cbv
-      have merged : RawMatchingSearch.search 7 (.merge record Bindings.empty) = [record] := by cbv
-      simp [CheckedTypeChoices.search, closed, atoms, merged]
-    have present : ([record].all fun read =>
-      decide (read ∈ CheckedTypeChoices.search record outer.functionType outer.functionType 7)) = true := by
-      simp [reached]
-    have validated : (HEPullRawComparison.validate record outer.functionType outer.functionType 7
-        (matchTypes outer.functionType outer.functionType record 12)).isSome = true := by
-      rw [literal]
-      simp only [HEPullRawComparison.validate, dif_pos present, Option.isSome_some]
-    cases ready : HEPullRawComparison.validate record outer.functionType outer.functionType 7
-        (matchTypes outer.functionType outer.functionType record 12) with
-    | none => simp [ready] at validated
-    | some proof =>
-      simp [HEPullRawComparison.compare, covered, ready, literal]
-  obtain ⟨word,complete,same⟩ := Option.map_eq_some_iff.mp checked
-  have compared := (HEPullRawCast.comparison_exact visible.read source limits request outer.functionType names names
-    [record]).mpr ⟨rfl,word,complete,same⟩
-  obtain ⟨cursor,later,began,item⟩ := opened
-  exact ⟨.selected (.matched outer.functionType record []), ⟨cursor,names,began,.selects item compared⟩,rfl⟩
+  exact head_cast_read request.scope request.live shell outer outerSelected.names outerHeadReached.names
+    ⟨cursor, later, by dsimp only [cursor, names, ports, request]; cbv,
+      by dsimp only [later, cursor, names, ports, request]; cbv⟩
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by cbv)
 
 private theorem inner_head_read : HEPullRawCast.Read visible.read source limits
     (childHead.cast childScope record) innerSelected.names innerHeadReached.names [(leaf,record)] := by
-  apply (HEPullRawCast.read_exact ..).mpr
-  exact ⟨24,.selected (.matched inner.functionType record []), by cbv, rfl⟩
+  let request := childHead.cast childScope record
+  let ports := HEPullRawCast.ports source limits request
+  let names := innerHeadReached.names
+  let cursor := (run visible.read (ports.beginTypes innerSelected.names record leaf.erase inner.functionType)).answer.1
+    |>.getD (.family [])
+  let later := match (run visible.read (ports.pullType names cursor)).answer.1 with
+    | .item _ rest => rest
+    | _ => .family []
+  exact head_cast_read request.scope request.live leaf inner innerSelected.names innerHeadReached.names
+    ⟨cursor, later, by dsimp only [cursor, names, ports, request]; cbv,
+      by dsimp only [later, cursor, names, ports, request]; cbv⟩
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by cbv)
 
 private theorem head_mode (name : String) (notEmpty : name ≠ "Empty") (signature : SelectedTypePolicy) :
     Rel Policy.ready.reentry .active (.symbol name) signature.functionType .cast := by

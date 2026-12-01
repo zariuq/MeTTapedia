@@ -246,13 +246,13 @@ theorem social_worldWeight_fullSupport_eq
     intro wc h
     classical
     unfold WeightedGroundClause.eval
-    exact if_pos h
+    exact ite_eq_left h
   have eval_unsat : ∀ (wc : WeightedGroundClause (GroundAtom SmokePred Person)),
       ¬ wc.clause.holds W → wc.eval W = wc.unsatisfiedPotential := by
     intro wc h
     classical
     unfold WeightedGroundClause.eval
-    exact if_neg h
+    exact ite_eq_right h
   -- Prove clause-not-holds (unsatisfied) for 2-literal clauses
   -- Pattern: clause = {neg a, pos b}, bad ↔ W a = true ∧ W b = false
   have clause_not_holds_2 :
@@ -284,9 +284,9 @@ theorem social_worldWeight_fullSupport_eq
         if W sAlice = true ∧ W cAlice = false then 0 else 1 := by
     simp only [socialGroundMLN]
     by_cases hbad : W sAlice = true ∧ W cAlice = false
-    · rw [if_pos hbad]
+    · rw [ite_eq_left hbad]
       exact eval_unsat _ (clause_not_holds_2 sAlice cAlice hbad.1 hbad.2)
-    · rw [if_neg hbad]; push Not at hbad
+    · rw [ite_eq_right hbad]; push Not at hbad
       by_cases hs : W sAlice = true
       · exact eval_sat _ (clause_holds_pos sAlice cAlice
           (by cases h : W cAlice <;> simp_all))
@@ -297,9 +297,9 @@ theorem social_worldWeight_fullSupport_eq
         if W sBob = true ∧ W cBob = false then 0 else 1 := by
     simp only [socialGroundMLN]
     by_cases hbad : W sBob = true ∧ W cBob = false
-    · rw [if_pos hbad]
+    · rw [ite_eq_left hbad]
       exact eval_unsat _ (clause_not_holds_2 sBob cBob hbad.1 hbad.2)
-    · rw [if_neg hbad]; push Not at hbad
+    · rw [ite_eq_right hbad]; push Not at hbad
       by_cases hs : W sBob = true
       · exact eval_sat _ (clause_holds_pos sBob cBob
           (by cases h : W cBob <;> simp_all))
@@ -310,9 +310,9 @@ theorem social_worldWeight_fullSupport_eq
         if W sAlice = true ∧ W sBob = false then 1 else 3 := by
     simp only [socialGroundMLN]
     by_cases hbad : W sAlice = true ∧ W sBob = false
-    · rw [if_pos hbad]
+    · rw [ite_eq_left hbad]
       exact eval_unsat _ (clause_not_holds_2 sAlice sBob hbad.1 hbad.2)
-    · rw [if_neg hbad]; push Not at hbad
+    · rw [ite_eq_right hbad]; push Not at hbad
       by_cases hs : W sAlice = true
       · exact eval_sat _ (clause_holds_pos sAlice sBob
           (by cases h : W sBob <;> simp_all))
@@ -323,12 +323,12 @@ theorem social_worldWeight_fullSupport_eq
         if W sAlice = false then 0 else 1 := by
     simp only [socialGroundMLN]
     by_cases hbad : W sAlice = false
-    · rw [if_pos hbad]
+    · rw [ite_eq_left hbad]
       apply eval_unsat
       intro ⟨l, hl, hW⟩
       rw [Finset.mem_singleton] at hl; subst hl
       simp [Literal.holds] at hW; exact Bool.false_ne_true (hbad.symm.trans hW)
-    · rw [if_neg hbad]
+    · rw [ite_eq_right hbad]
       apply eval_sat
       have hs : W sAlice = true := by cases h : W sAlice <;> simp_all
       exact ⟨.pos sAlice, Finset.mem_singleton_self _, by simp [Literal.holds, hs]⟩
@@ -491,7 +491,7 @@ theorem social_queryProb_smokesBob_eq_three_fifths :
   have htotal : (clauseMassSemantics socialGroundMLN socialFullSupport).totalMass ≠ 0 := by
     rw [social_totalMass_eq_five]; norm_num
   unfold Mettapedia.ProbabilityTheory.MassSemantics.queryProb
-  rw [if_neg htotal, social_queryMass_smokesBob_eq_three, social_totalMass_eq_five]
+  rw [ite_eq_right htotal, social_queryMass_smokesBob_eq_three, social_totalMass_eq_five]
 
 theorem social_queryProb_cancerBob_eq_four_fifths :
     (clauseMassSemantics socialGroundMLN socialFullSupport).queryProb cancerBobQuery =
@@ -499,7 +499,7 @@ theorem social_queryProb_cancerBob_eq_four_fifths :
   have htotal : (clauseMassSemantics socialGroundMLN socialFullSupport).totalMass ≠ 0 := by
     rw [social_totalMass_eq_five]; norm_num
   unfold Mettapedia.ProbabilityTheory.MassSemantics.queryProb
-  rw [if_neg htotal, social_queryMass_cancerBob_eq_four, social_totalMass_eq_five]
+  rw [ite_eq_right htotal, social_queryMass_cancerBob_eq_four, social_totalMass_eq_five]
 
 /-! ### Canary theorems -/
 

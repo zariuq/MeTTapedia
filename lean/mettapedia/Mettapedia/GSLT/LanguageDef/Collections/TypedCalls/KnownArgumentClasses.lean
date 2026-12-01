@@ -800,12 +800,12 @@ theorem structKnown_accepts {hd : SHead} {lowered callee frame : ℕ} {discharge
     · simp
     · cases hself : (frame == callee)
       · simp only [hhe, hst, hself, Bool.not_false, Bool.not_true, Bool.false_or, Bool.true_and,
-          Bool.false_eq_true, if_false, Bool.and_eq_true] at hk ⊢
+          Bool.false_eq_true, ite_false, Bool.and_eq_true] at hk ⊢
         refine ⟨hk.1, all_imp (fun i _ hi => ?_) hk.2⟩
         simp only [Bool.or_eq_true, Bool.false_and, Bool.or_false] at hi ⊢
         tauto
       · simp
-  · simp only [hhe, Bool.not_true, Bool.false_and, Bool.false_eq_true, if_false, if_true,
+  · simp only [hhe, Bool.not_true, Bool.false_and, Bool.false_eq_true, ite_false, ite_true,
       Bool.and_eq_true, Bool.true_and] at hk ⊢
     refine ⟨hk.1, all_imp (fun i _ hi => ?_) hk.2⟩
     simp only [Bool.or_eq_true] at hi ⊢
@@ -946,7 +946,7 @@ theorem prog_wf (incBody' : Node) (shownInc : classify (prog true incBody') oneC
           meets := fun i w hw => by
             by_cases h0 : i = 0
             · subst h0
-              simp only [oneSlot, if_true, Option.some.injEq] at hw
+              simp only [oneSlot, ite_true, Option.some.injEq] at hw
               subst hw
               simpa [oneClass, Meets] using hacc
             · simp [oneSlot, h0] at hw }
@@ -962,7 +962,7 @@ theorem prog_wf (incBody' : Node) (shownInc : classify (prog true incBody') oneC
           meets := fun i w hw => by
             by_cases h0 : i = 0
             · subst h0
-              simp only [oneSlot, if_true, Option.some.injEq] at hw
+              simp only [oneSlot, ite_true, Option.some.injEq] at hw
               subst hw
               simpa [oneClass, Meets] using hacc
             · simp [oneSlot, h0] at hw }

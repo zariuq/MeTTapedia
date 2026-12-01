@@ -257,7 +257,7 @@ theorem revoke_seals {caps : Delegation.State Sub (Facet × N)} {owner : Sub} {A
   obtain ⟨c, member, holder, target, -⟩ := held
   have notDerived := Delegation.revoke_removes_derived caps owner i c member heldI
   have kept : c ∈ caps.caps := by
-    simp only [Delegation.step, heldI, if_true] at member
+    simp only [Delegation.step, heldI, ite_true] at member
     exact (List.mem_filter.mp member).1
   exact notDerived (stratified c kept (by rw [holder]; exact notOwner) n atA target)
 

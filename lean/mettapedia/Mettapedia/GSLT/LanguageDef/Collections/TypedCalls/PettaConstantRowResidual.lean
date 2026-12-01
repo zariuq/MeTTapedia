@@ -102,6 +102,6 @@ theorem constant_guard_once (entry : AcceptedConstant) (declarations : Decls) (s
       (info declarations (.symbol symbol)) (metatype grounded (.symbol symbol)) =
       {store ++ [(((entry.declaration.map DVar.own).map (atGuard index) : Ty CallVar), entry.formal.map Sum.inl)]} := by
   rw [ConstantInstances.constant_guard oneDeclaration noMeta grounded index store fresh]
-  exact if_pos ⟨assignment entry residual, allowed, every_residual_assignment_fits entry residual⟩
+  exact ite_eq_left ⟨assignment entry residual, allowed, every_residual_assignment_fits entry residual⟩
 
 end Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaConstantRowResidual

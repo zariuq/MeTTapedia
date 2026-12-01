@@ -153,7 +153,7 @@ of full natural maps of proof-relevant functions. -/
 theorem native_mixed_square (change : F ⟶ G) (A : D ⥤ Type u)
     (B : A.Elements ⥤ Type u) :
     nativeRestriction F A B ≫
-        (CategoryOfElements.π (F ⋙ A)).ran.map (codomainChange change A B) =
+        (Functor.Elements.π (F ⋙ A)).ran.map (codomainChange change A B) =
       Functor.whiskerRight change (generalPiFamily (context := Cat.of D) A B) ≫
         nativeRestriction G A B ≫
           nativePrecomposition (argumentChange change A) (restrictedFamily G A B) := by

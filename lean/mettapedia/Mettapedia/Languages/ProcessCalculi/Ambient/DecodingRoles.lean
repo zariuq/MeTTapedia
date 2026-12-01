@@ -111,7 +111,7 @@ theorem copy_placed_binder {isLoc : Pattern → Prop} {place : Pattern} {count :
   · simpa using same
   · exfalso
     apply apart
-    simp only [Nat.add_sub_cancel, insideLoc, below, if_true]
+    simp only [Nat.add_sub_cancel, insideLoc, below, ite_true]
     rcases well.placed component inComponents _ sits with same | ⟨marked, -, same, isMarked⟩
     · cases place with
       | bvar outer => simp [liftBVars] at same; omega
@@ -201,7 +201,7 @@ theorem copy_placed_outer {isLoc : Pattern → Prop} {outer count : Nat} {compon
   · simpa using same
   · exfalso
     apply apart
-    simp only [Nat.add_sub_cancel, insideLoc, show ¬ outer + count < count by omega, if_false,
+    simp only [Nat.add_sub_cancel, insideLoc, show ¬ outer + count < count by omega, ite_false,
       show outer + count - count = outer by omega]
     exact well.placeIsLoc
 

@@ -151,7 +151,7 @@ theorem generated_schema_parameters_complete (snapshot : Snapshot) (language : L
       (schema_original_declaration schema) schema.position assignment assignmentMember assignmentOrigin name relies
   unfold Generated.modalParameters?
   rw [found]
-  simp only [complete, dif_pos]
+  simp only [complete, dite_eq_left]
   exact ⟨_, rfl⟩
 
 /-- Logical disabling or rejected equation admission can remove a catalogue;

@@ -1437,7 +1437,7 @@ theorem four_distSq_eq (v w : PBit ℝ) (nonzero : v.magnitude * w.magnitude ≠
   have hw : w.magnitude ^ 2 = w.embed.1 ^ 2 + w.embed.2 ^ 2 := Real.sq_sqrt (by positivity)
   have cancel : v.magnitude * w.magnitude * (v.dot w / (v.magnitude * w.magnitude)) = v.dot w := by
     rw [← mul_div_assoc, mul_div_cancel_left₀ _ nonzero]
-  rw [align, if_neg nonzero, hv, hw, ← (embed_sq_dist v w).2, mul_assoc, cancel]
+  rw [align, ite_eq_right nonzero, hv, hw, ← (embed_sq_dist v w).2, mul_assoc, cancel]
   simp only [dot]
   ring
 
@@ -1474,14 +1474,14 @@ theorem cosine_not_metric :
   have a₁ : align supported halfOpposed = s := by
     have d : (supported : PBit ℝ).dot halfOpposed = 1 / 2 := by
       norm_num [dot, embed, supported, halfOpposed]
-    rw [align, m₁, m₃, one_mul, if_neg spos.ne', d, sq_div]
+    rw [align, m₁, m₃, one_mul, ite_eq_right spos.ne', d, sq_div]
   have a₂ : align halfOpposed both = s := by
     have d : halfOpposed.dot (both : PBit ℝ) = 1 / 2 := by
       norm_num [dot, embed, both, halfOpposed]
-    rw [align, m₂, m₃, mul_one, if_neg spos.ne', d, sq_div]
+    rw [align, m₂, m₃, mul_one, ite_eq_right spos.ne', d, sq_div]
   have a₃ : align (supported : PBit ℝ) both = 0 := by
     have d : (supported : PBit ℝ).dot both = 0 := by norm_num [dot, embed, supported, both]
-    rw [align, m₁, m₂, if_neg (by norm_num), d, zero_div]
+    rw [align, m₁, m₂, ite_eq_right (by norm_num), d, zero_div]
   simp only [cosineSimilarity, a₁, a₂, a₃]
   nlinarith
 
@@ -1666,7 +1666,7 @@ theorem two_interference_eq [DecidableEq ι] (a : ι → R) (z : ι → K → R)
       · rw [wdot_sub_self]
         ring
     rw [Finset.sum_congr rfl fun j _ => each j, Finset.sum_sub_distrib, ← Finset.mul_sum,
-      Finset.sum_ite_eq Finset.univ i, if_pos (Finset.mem_univ i)]
+      Finset.sum_ite_eq Finset.univ i, ite_eq_left (Finset.mem_univ i)]
   rw [Finset.sum_congr rfl fun i _ => diag i, Finset.sum_sub_distrib, ← Finset.mul_sum,
     ← Finset.mul_sum, interference, wdot_sum_sum]
   ring
@@ -2346,7 +2346,7 @@ theorem magnitude_matters :
       twin, embedCoord, embed, neither]
     norm_num
   · have m : (neither : PBit ℝ).magnitude = 1 := by norm_num [magnitude, embed, neither]
-    rw [align, m, mul_one, if_neg one_ne_zero]
+    rw [align, m, mul_one, ite_eq_right one_ne_zero]
     norm_num [dot, embed, neither]
 
 /-! ### A raw sorites and its exact closure cost (§8.2) -/
@@ -2471,7 +2471,7 @@ theorem two_context_alignment : align (sourceReport : PBit ℝ) receiverReport =
   have m₂ : (receiverReport : PBit ℝ).magnitude = √(1 / 2) := by
     rw [magnitude]; congr 1; norm_num [embed, receiverReport]
   have half : √(1 / 2 : ℝ) * √(1 / 2) = 1 / 2 := Real.mul_self_sqrt (by norm_num)
-  rw [align, m₁, m₂, half, if_neg (by norm_num)]
+  rw [align, m₁, m₂, half, ite_eq_right (by norm_num)]
   norm_num [dot, embed, sourceReport, receiverReport]
 
 /-! ### A polarity triangle generates a stable conflicted report (§8.4) -/

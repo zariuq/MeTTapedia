@@ -67,7 +67,7 @@ theorem actual_context_action_is_not_identity :
 
 def base : Worldsᵒᵖ ⥤ Type := (Functor.const _).obj PUnit
 
-def witnesses : DisplayedFamily base := CategoryOfElements.π base ⋙ changingContext
+def witnesses : DisplayedFamily base := Functor.Elements.π base ⋙ changingContext
 
 /-- The section assigns zero at the source of both routes and one at
 their target; successor and reset both send that zero to one. -/

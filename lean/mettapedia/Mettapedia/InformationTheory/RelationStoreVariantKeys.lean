@@ -270,7 +270,7 @@ theorem idxOf_map_of_injOn (l : List V) (f : V → V)
         · exact h
       rw [List.map_cons, List.idxOf_cons, List.idxOf_cons, ih hxs v hv']
       simp only [beq_eq_false_iff_ne.mpr hfx, beq_eq_false_iff_ne.mpr hxv,
-        cond_false]
+        Bool.cond_false]
 
 theorem idxOf_renameInvariant : RenameInvariant (firstOccurrence (V := V)) :=
   fun l f hinj v hv => idxOf_map_of_injOn l f hinj v hv

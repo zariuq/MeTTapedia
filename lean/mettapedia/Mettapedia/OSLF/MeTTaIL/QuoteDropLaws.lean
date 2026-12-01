@@ -281,7 +281,7 @@ theorem QuoteDropStep.normalize_eq (distinct : declaration.dropConstructor ≠ d
     have plainDrop : finishNormalizeReflectiveApply declaration declaration.dropConstructor [normal declaration name] =
         .apply declaration.dropConstructor [normal declaration name] := by
       unfold finishNormalizeReflectiveApply
-      rw [if_neg (by simpa using distinct)]
+      rw [ite_eq_right (by simpa using distinct)]
     rw [plainDrop, finish_drop]
     simp
   | apply _ ih =>

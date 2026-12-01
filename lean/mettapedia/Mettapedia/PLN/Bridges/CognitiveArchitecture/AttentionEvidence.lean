@@ -160,7 +160,7 @@ theorem attenuation_strength (a : ℝ≥0∞) (ha0 : a ≠ 0) (hatop : a ≠ ⊤
   · have hscaled : (attenuate a e).total ≠ 0 := by
       rw [attenuation_total]
       exact mul_ne_zero ha0 ht
-    rw [BinaryEvidence.toStrength, if_neg hscaled, BinaryEvidence.toStrength, if_neg ht,
+    rw [BinaryEvidence.toStrength, ite_eq_right hscaled, BinaryEvidence.toStrength, ite_eq_right ht,
       attenuation_total]
     change a * e.pos / (a * e.total) = e.pos / e.total
     exact ENNReal.mul_div_mul_left _ _ ha0 hatop

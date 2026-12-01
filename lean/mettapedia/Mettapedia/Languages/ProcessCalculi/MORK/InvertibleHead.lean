@@ -1355,7 +1355,7 @@ theorem reverseEval_inverts_forwardEval
                   · exact ⟨applySubst σ (.var rv), by simp [Subst.lookup_cons, hwr], hrecarg_ground⟩
                   · rcases hrecov with hw_outer | hw_rec
                     · obtain ⟨b, hlook, hb⟩ := houter_binds w (by simpa [atomFreeVars, lhsArgVars_eq_atomFreeVarsList] using hw_outer)
-                      exact ⟨b, by rw [Subst.lookup_cons, if_neg (by simp [Ne.symm hwr])]; exact hlook, hb⟩
+                      exact ⟨b, by rw [Subst.lookup_cons, ite_eq_right (by simp [Ne.symm hwr])]; exact hlook, hb⟩
                     · simp [lhsArgVars, atomFreeVars, hwr] at hw_rec
                 have happly_eq : applySubst ((rv, applySubst σ (.var rv)) :: σ_outer) lhsPat = arg := by
                   rw [applySubst_compatWith_ground _ σ lhsPat (Subst.compatWith_cons rfl hcompat)

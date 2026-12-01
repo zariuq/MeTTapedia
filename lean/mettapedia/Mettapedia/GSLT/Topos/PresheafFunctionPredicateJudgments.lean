@@ -59,7 +59,7 @@ instance decidableSource (U : Stageᵒᵖ) (n : ℕ) :
     Decidable (n ∈ sourcePred.obj U) := by
   unfold sourcePred
   by_cases h : U.unop = true
-  · simp only [h, if_true]
+  · simp only [h, ite_true]
     exact inferInstanceAs (Decidable (n % 2 = 0))
   · simp only [h]
     exact inferInstanceAs (Decidable True)

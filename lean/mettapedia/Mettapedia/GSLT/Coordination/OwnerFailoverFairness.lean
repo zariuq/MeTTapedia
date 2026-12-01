@@ -145,7 +145,7 @@ theorem promise_or_owner (fencedOn : fenced = true)
     have first : Msg.prepare c e ∈ (trace quorum fenced valid (eventsOf c r) (T + 1)).sent := by
       show Msg.prepare c e ∈ (apply quorum fenced valid (trace quorum fenced valid (eventsOf c r) T) (eventsOf c r T)).sent
       rw [stable.starts]
-      simp only [apply, if_pos (stable.above_cand c)]
+      simp only [apply, ite_eq_left (stable.above_cand c)]
       exact List.mem_cons_self ..
     exact trace_sent_mono (quorum := quorum) (fenced := fenced) (valid := valid) _ (by omega) _ first
   have below : ∀ n, T < n → ((trace quorum fenced valid (eventsOf c r) n).acc a).promised < e := by
@@ -164,7 +164,7 @@ theorem promise_or_owner (fencedOn : fenced = true)
     show apply quorum fenced valid (r.state n) (.promise a c e) ≠ r.state n
     rw [state_eq_trace c r init n]
     apply ne_of_sent_cons (m := .promise a c e ((trace quorum fenced valid (eventsOf c r) n).acc a).acceptedEpoch ((trace quorum fenced valid (eventsOf c r) n).acc a).log)
-    simp only [apply, if_pos (And.intro (prepared n (by omega)) (below n (by omega)))]
+    simp only [apply, ite_eq_left (And.intro (prepared n (by omega)) (below n (by omega)))]
   have isPromise : eventsOf c r n = .promise a c e := by
     simp only [promiseTask, LTS.liftTask] at fires
     cases h : r.label n with
@@ -176,7 +176,7 @@ theorem promise_or_owner (fencedOn : fenced = true)
   apply (never (n + 1) (by omega)).1 ((trace quorum fenced valid (eventsOf c r) n).acc a).acceptedEpoch ((trace quorum fenced valid (eventsOf c r) n).acc a).log
   show Msg.promise a c e _ _ ∈ (apply quorum fenced valid (trace quorum fenced valid (eventsOf c r) n) (eventsOf c r n)).sent
   rw [isPromise]
-  simp only [apply, if_pos (And.intro (prepared n (by omega)) (below n (by omega)))]
+  simp only [apply, ite_eq_left (And.intro (prepared n (by omega)) (below n (by omega)))]
   exact List.mem_cons_self ..
 
 /-- **With weak fairness, the stable candidate becomes the owner and stays the owner.** -/
@@ -224,7 +224,7 @@ theorem fair_stable_owns (fencedOn : fenced = true) (system : QuorumSystem quoru
     show apply quorum fenced valid (r.state n) (.elect c Q ae al) ≠ r.state n
     rw [state_eq_trace c r init n]
     apply ne_of_sent_cons (m := .accept c ((trace quorum fenced valid (eventsOf c r) n).cand c).epoch al)
-    simp only [apply, if_pos guard]
+    simp only [apply, ite_eq_left guard]
   -- the elect step fired and changed the state: its guard held, so the candidate owns its epoch
   cases h : r.label n with
   | none => rw [h] at fires; simp [electTask, LTS.liftTask] at fires
@@ -239,11 +239,11 @@ theorem fair_stable_owns (fencedOn : fenced = true) (system : QuorumSystem quoru
       have guard : ElectOK quorum (trace quorum fenced valid (eventsOf c r) n) c Q ae al := by
         by_contra notGuard
         apply allowed
-        simp only [apply, if_neg notGuard]
+        simp only [apply, ite_eq_right notGuard]
       apply never (n + 1) (by omega) al
       show ((apply quorum fenced valid (trace quorum fenced valid (eventsOf c r) n) (eventsOf c r n)).cand c).phase = .owner al
       rw [show eventsOf c r n = .elect c Q ae al by simp [eventsOf, h]]
-      simp only [apply, if_pos guard]
+      simp only [apply, ite_eq_left guard]
       simp
 
 /-- **A member accepts the log, or already holds a longer log of the epoch.** -/
@@ -281,7 +281,7 @@ theorem accepted_extending (fencedOn : fenced = true) (system : QuorumSystem quo
     show apply quorum fenced valid (r.state n) (.accept a c e L) ≠ r.state n
     rw [state_eq_trace c r init n]
     apply ne_of_sent_cons (m := .accepted a e L)
-    simp only [apply, if_pos (guardAt n le)]
+    simp only [apply, ite_eq_left (guardAt n le)]
   have isAccept : eventsOf c r n = .accept a c e L := by
     cases h : r.label n with
     | none => rw [h] at fires; exact absurd fires (by simp [acceptTask, LTS.liftTask])
@@ -292,7 +292,7 @@ theorem accepted_extending (fencedOn : fenced = true) (system : QuorumSystem quo
   apply never (n + 1) L (List.prefix_refl _)
   show Msg.accepted a e L ∈ (apply quorum fenced valid (trace quorum fenced valid (eventsOf c r) n) (eventsOf c r n)).sent
   rw [isAccept]
-  simp only [apply, if_pos (guardAt n le)]
+  simp only [apply, ite_eq_left (guardAt n le)]
   exact List.mem_cons_self ..
 
 /-- **With weak fairness, every log the stable owner sends is chosen.** -/

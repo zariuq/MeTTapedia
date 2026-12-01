@@ -45,7 +45,7 @@ theorem substitute_shift (shift : Nat) (pattern : Pattern) :
       · have notAbove : ¬ index ≥ cutoff := by omega
         simp [substitute, lift, liftBVars, below, notAbove]
       · have above : index ≥ cutoff := by omega
-        simp only [substitute, lift, below, if_false, liftBVars, above, if_true, Nat.zero_le,
+        simp only [substitute, lift, below, ite_false, liftBVars, above, ite_true, Nat.zero_le,
           Pattern.bvar.injEq]
         omega
   | hfvar name => intro cutoff; rfl
@@ -765,8 +765,8 @@ theorem lift_drop {pattern : Pattern} {cutoff : Nat} (unused : ¬ FreeIn cutoff 
   by_cases below : index < cutoff
   · simp [below]
   · have above : ¬ index - 1 < cutoff := by omega
-    simp only [below, above, if_false, liftBVars]
-    rw [if_pos (Nat.zero_le _)]
+    simp only [below, above, ite_false, liftBVars]
+    rw [ite_eq_left (Nat.zero_le _)]
     congr 1
     omega
 
@@ -943,7 +943,7 @@ mutual
     · obtain ⟨label, argument, rfl, listed⟩ := isEmptyCandidate
       have notRestriction := fun binder body equal => isRestriction ⟨binder, body, equal⟩
       by_cases empty : decompose block argument = Prenex.nil
-      · rw [decompose_multiset notRestriction, if_pos ⟨listed, empty⟩]
+      · rw [decompose_multiset notRestriction, ite_eq_left ⟨listed, empty⟩]
         obtain rfl := empty_multiset_shape typed listed empty
         refine ⟨by simp [Members], ?_⟩
         simpa [Prenex.toPattern, Prenex.restricts, Prenex.body] using empty_unit_equivalent listed typed
@@ -1228,14 +1228,14 @@ theorem permute_swapAdjacent {count position : Nat} {order : List Nat} (length :
   · have swappedSmall : swapAt position index < count := by
       unfold swapAt
       split_ifs <;> omega
-    rw [if_pos small, if_pos swappedSmall, List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD,
+    rw [ite_eq_left small, ite_eq_left swappedSmall, List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD,
       swapAdjacent_getElem? position order (by omega) index]
     rw [List.getElem?_eq_getElem (by omega)]
     rfl
   · have same : swapAt position index = index := by
       unfold swapAt
       split_ifs <;> omega
-    rw [if_neg small, same, if_neg small]
+    rw [ite_eq_right small, same, ite_eq_right small]
 
 theorem permute_range (count : Nat) : Prenex.permute count (List.range count) = id := by
   funext index
@@ -1598,7 +1598,7 @@ mutual
                   CollectionTypeOccurs .hashBag (.base elementSort) parameter.typeExpr :=
                 ⟨rule, member, _, by rw [params]; exact List.mem_singleton_self _, .here⟩
               obtain ⟨canonTyped, chain⟩ := canonMultisetWith_sound fuel context other carrier argumentTyped
-              simp only [canonComponentWith, if_pos isMultiset, List.map_cons, List.map_nil]
+              simp only [canonComponentWith, ite_eq_left isMultiset, List.map_cons, List.map_nil]
               have rebuild : ∀ filling, HasType language free bound filling (.collection .hashBag (.base elementSort)) →
                   HasType language free bound (OneHoleContext.fill (.apply constructor [] .hole []) filling)
                     (.base sort) := by
@@ -1618,7 +1618,7 @@ mutual
               have rebuilt := Mettapedia.GSLT.LanguageDef.WellSorted.HasType.constructor member notBare canonArguments
               simp only [List.nil_append] at chain
               rw [← labelIs, ← typeIs] at rebuilt chain
-              simp only [canonComponentWith, if_neg isMultiset]
+              simp only [canonComponentWith, ite_eq_right isMultiset]
               exact ⟨rebuilt, chain⟩
         | collection kind elements rest =>
             rcases Mettapedia.GSLT.LanguageDef.WellSorted.hasType_collection_inversion typed with
@@ -1710,7 +1710,7 @@ mutual
                 have unfolded : canonMultisetWith block (fuel + 1) (.collection .hashBag elements none) =
                     .collection .hashBag (sortComponents (elements.map (canonComponentWith block fuel))) none := by
                   simp only [canonMultisetWith, decompose_bag, decomposeList_atoms atoms, List.range_zero, orders,
-                    List.map_cons, List.map_nil, identity, rename_id, least, List.foldl_nil, multisetOf, if_pos]
+                    List.map_cons, List.map_nil, identity, rename_id, least, List.foldl_nil, multisetOf, ite_eq_left]
                 rw [unfolded]
                 have parts : ∀ element ∈ elements,
                     HasType language free bound (canonComponentWith block fuel element) (.base sort) ∧

@@ -213,7 +213,7 @@ theorem revisionSelect_filter_eq {Rev : Type} [DecidableEq Rev]
       = equations.filter (matchB g) := by
   unfold revisionSelect
   by_cases h : planRev = current
-  · simp only [h, if_pos]
+  · simp only [h, ite_eq_left]
     exact filter_admits_eq admits matchB hcov g equations
   · simp [h]
 

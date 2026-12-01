@@ -49,7 +49,7 @@ theorem visitedAt_found (request : Request) (state : State request) (pattern : P
   | some item =>
       have same : item.val.pattern = pattern := by
         simpa only [beq_iff_eq] using List.find?_some found
-      exact ⟨⟨item.val, same⟩, by simp only [visitedAt, found, Option.bind_some, dif_pos same]⟩
+      exact ⟨⟨item.val, same⟩, by simp only [visitedAt, found, Option.bind_some, dite_eq_left same]⟩
 
 theorem edgeDiscoveries_forward (request : Request) (state : State request) (edge : Edge request)
     (visited : edge.source ∈ representedPatterns request state) :
@@ -84,7 +84,7 @@ theorem patternTracked_tick (request : Request) (state : State request) (pattern
               · have represented : representative.pattern ∈ representedPatterns request state := by
                   simpa only [representedPatterns, List.contains_iff_mem] using seen
                 exact represented_tick_mono request state pattern (promise ▸ represented)
-              · simp only [representedPatterns, tick, agenda, expand, if_neg seen, List.map_append,
+              · simp only [representedPatterns, tick, agenda, expand, ite_eq_right seen, List.map_append,
                   List.map_cons, List.map_nil, List.mem_append, List.mem_cons, List.not_mem_nil, or_false]
                 exact Or.inr promise.symm
           | incoming representative edges =>
@@ -98,7 +98,7 @@ theorem patternTracked_tick (request : Request) (state : State request) (pattern
                     right
                     by_cases backward : representative.pattern = first.receipt.target
                     · refine ⟨.visit (first.reverse request representative backward), ?_, ?_⟩
-                      · simp only [tick, agenda, expand, dif_pos backward, List.mem_append,
+                      · simp only [tick, agenda, expand, dite_eq_left backward, List.mem_append,
                           List.mem_cons, List.not_mem_nil, or_false]
                         exact Or.inl (Or.inl True.intro)
                       · rcases joins with ⟨forward, target⟩ | ⟨_, source⟩
@@ -106,21 +106,21 @@ theorem patternTracked_tick (request : Request) (state : State request) (pattern
                         · exact source.symm
                     · rcases joins with ⟨forward, target⟩ | ⟨impossible, _⟩
                       · refine ⟨.visit (first.forward request representative forward), ?_, target.symm⟩
-                        simp only [tick, agenda, expand, dif_neg backward, dif_pos forward,
+                        simp only [tick, agenda, expand, dite_eq_right backward, dite_eq_left forward,
                           List.mem_append, List.mem_cons, List.not_mem_nil, or_false]
                         exact Or.inl (Or.inl True.intro)
                       · exact False.elim (backward impossible)
                   · right
                     refine ⟨.incoming representative tail, ?_, edge, later, joins⟩
                     by_cases backward : representative.pattern = first.receipt.target
-                    · simp only [tick, agenda, expand, dif_pos backward, List.mem_append,
+                    · simp only [tick, agenda, expand, dite_eq_left backward, List.mem_append,
                         List.mem_cons, List.not_mem_nil, or_false]
                       exact Or.inl (Or.inr True.intro)
                     · by_cases forward : representative.pattern = first.source
-                      · simp only [tick, agenda, expand, dif_neg backward, dif_pos forward,
+                      · simp only [tick, agenda, expand, dite_eq_right backward, dite_eq_left forward,
                           List.mem_append, List.mem_cons, List.not_mem_nil, or_false]
                         exact Or.inl (Or.inr True.intro)
-                      · simp only [tick, agenda, expand, dif_neg backward, dif_neg forward,
+                      · simp only [tick, agenda, expand, dite_eq_right backward, dite_eq_right forward,
                           List.mem_append, List.mem_cons, List.not_mem_nil, or_false]
                         exact Or.inl True.intro
           | «universe» | scanUniverse _ | equation _ | rule _ => exact False.elim promise

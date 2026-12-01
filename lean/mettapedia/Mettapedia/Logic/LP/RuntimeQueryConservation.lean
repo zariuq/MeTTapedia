@@ -208,7 +208,7 @@ theorem recordCollectionChoice_map
       by_cases h : older.length = mark
       · simp [h]
         cases choice <;> rfl
-      · simp only [h, if_false]
+      · simp only [h, ite_false]
         rw [ih]
         cases recordCollectionChoice mark answer older <;> rfl
 
@@ -836,9 +836,9 @@ theorem openQueryCore_conserves {SourceQuery₁ SourceQuery₂ : Type*}
   unfold openQueryCore
   rw [realizes.materialize memory queryScope query]
   by_cases hScope : queryScope < nextScope
-  · simp only [hScope, if_true]
+  · simp only [hScope, ite_true]
     by_cases hFresh : heapScopesBelow memory.heap nextScope
-    · simp only [hFresh, if_true]
+    · simp only [hFresh, ite_true]
       cases sourceMaterializer.materialize memory queryScope query <;> rfl
     · simp [Except.map, hFresh]
   · simp [Except.map, hScope]

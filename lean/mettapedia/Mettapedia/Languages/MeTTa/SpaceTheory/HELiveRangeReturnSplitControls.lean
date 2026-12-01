@@ -135,7 +135,6 @@ private theorem related (maximum : Nat) : TypedReplyWorlds caller caller () () a
   · rw [show first.sharedScopes.flatten = [] from by cbv]
     exact fun _ absent => by cases absent
   · rw [show entry.support (payload true) (env maximum).rangeReturnToken = live from by cbv]
-    exact fun _ h => h
 
 private def Compared (maximum count : Nat) (value output : Value) : Prop :=
   ∃ (q : Equiv.Perm String) (known : List String) (after : State) (replies : List Answer),

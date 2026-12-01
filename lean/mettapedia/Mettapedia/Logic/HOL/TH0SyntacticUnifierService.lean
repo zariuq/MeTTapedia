@@ -277,7 +277,7 @@ theorem certificateA_accepted :
 theorem certificateB_rejected :
     check baseProblem certificateB = false := by
   unfold check baseProblem certificateB
-  rw [if_pos (by rfl), if_pos (by rfl)]
+  rw [ite_eq_left (by rfl), ite_eq_left (by rfl)]
   rw [substitutePacket?_encode, substitutePacket?_encode]
   simp [sourceVariable, sourceA, substituteB, closedB, subst,
     Subst.single, constantA, constantB, encodeTerm]

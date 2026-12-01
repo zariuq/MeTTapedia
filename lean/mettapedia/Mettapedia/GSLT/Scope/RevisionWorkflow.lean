@@ -407,12 +407,12 @@ theorem countReports_append_closed (log : Log) (r r' : Road) (seenOpen : Bool) :
   · have single : ([(r, false)] : Log).filter (fun report => decide (report = (r', seenOpen))) =
         [(r, false)] := by
       simp [hit]
-    rw [if_pos hit, single]
+    rw [ite_eq_left hit, single]
     rfl
   · have single : ([(r, false)] : Log).filter (fun report => decide (report = (r', seenOpen))) =
         [] := by
       simp [hit]
-    rw [if_neg hit, single]
+    rw [ite_eq_right hit, single]
     rfl
 
 /-- **The refinement square**: appending a closed report and then tallying is
@@ -428,7 +428,7 @@ theorem tally_close (r : Road) (log : Log) : tally (closeLog r log) = close r (t
     simp
   · have differ : ¬ (r, false) = (r', false) := fun h => same (Prod.mk.inj h).1.symm
     have differ' : ¬ (r, false) = (r', true) := fun h => same (Prod.mk.inj h).1.symm
-    rw [if_neg differ, if_neg differ', if_neg same]
+    rw [ite_eq_right differ, ite_eq_right differ', ite_eq_right same]
     rfl
 
 /-- **Every consumer of the evidence reads the same value in both

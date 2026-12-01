@@ -223,7 +223,7 @@ theorem develop_app_plain {n : Nat} (function argument : Tower.Tm n)
                   have notAll : ¬ (name = proofName ∧ operation = `HOLUniformList.universal) := by
                     rintro ⟨rfl, rfl⟩
                     exact noUniversal ⟨first, second, rfl, rfl⟩
-                  simp only [develop, if_neg notImp, if_neg notAll]
+                  simp only [develop, ite_eq_right notImp, ite_eq_right notAll]
               | _ => rfl
           | _ => rfl
       | _ => rfl

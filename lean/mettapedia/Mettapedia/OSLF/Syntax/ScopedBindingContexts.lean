@@ -125,7 +125,7 @@ theorem encodeFrame_fill {source target : Scope S} (frame : BindingFrame S sourc
     by_cases same : other = position
     · subst other
       simp only [dite_true]
-    · simp only [dif_neg same]
+    · simp only [dite_eq_right same]
 
 def encodeContext {source target : Scope S} (context : BindingContext S source target) :
     SortedConstructors.Context (signature S) source target :=

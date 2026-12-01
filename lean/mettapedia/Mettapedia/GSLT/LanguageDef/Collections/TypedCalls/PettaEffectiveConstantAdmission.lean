@@ -129,7 +129,7 @@ theorem effective_constant_guard_once (entry : AcceptedConstant) (declarations :
     exact ⟨assignment entry residual,
       (PettaConstantRowResidual.constant_constraint_allows_exactly entry index store fresh residual).mpr allowed⟩
   have actual := getType_of_eff (atGuard index) store (entry.formal.map Sum.inl) exactDerivation
-  simp only [List.map_nil, List.append_nil, if_pos satisfiable] at actual
+  simp only [List.map_nil, List.append_nil, ite_eq_left satisfiable] at actual
   rw [guard_of_getType _ _ _ _ _ (by rw [actual]; exact Multiset.singleton_ne_zero _), actual]
 
 theorem effective_constant_ordered_guard_once (entry : AcceptedConstant) (declarations : Decls)

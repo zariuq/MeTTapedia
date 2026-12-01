@@ -162,7 +162,7 @@ theorem phase_next_of_ne {σ : OState T O R} {a : OLabel T O R} (allowed : oAllo
   | commit t =>
       obtain ⟨⟨d, isActive⟩, _⟩ := allowed
       have ne : x ≠ t := fun h => other h.symm
-      simp only [oNext, isActive, ne, if_false]
+      simp only [oNext, isActive, ne, ite_false]
       cases p : σ.phase x with
       | active c v =>
           by_cases invalid : Invalidates label mode d c
@@ -190,7 +190,7 @@ theorem invalidation_cause {σ : OState T O R} {a : OLabel T O R} (allowed : oAl
   · exfalso
     obtain rfl := allowed_eq_commit_of_active_true allowed before mine
     obtain ⟨⟨_, isActive⟩, _⟩ := allowed
-    simp only [oNext, isActive, if_true] at after
+    simp only [oNext, isActive, ite_true] at after
     split_ifs at after
   · rcases phase_next_of_ne (mode := mode) allowed mine with same | ⟨u, c', d, rfl, activeU, activeX, _, invalid⟩
     · rw [same, before] at after; simp at after
@@ -443,7 +443,7 @@ theorem no_valid_elder [Fintype T] (hyps : ElderHyps key r t n₀ a)
     intro g m b c le keyG below valid
     have w : Witness g := ⟨m, le, ⟨b, keyG, below⟩, c, valid⟩
     obtain ⟨c', le', keyG', below', valid'⟩ := Classical.choose_spec (Classical.choose_spec (chosen g w))
-    simp only [keyOf, dif_pos w]
+    simp only [keyOf, dite_eq_left w]
     exact keyAt g _ _ _ m b c le' keyG' below' valid' le keyG below valid
   obtain ⟨g, inV, least⟩ := Finset.exists_min_image V keyOf nonempty
   obtain ⟨m, b, c, le, keyG, below, valid⟩ := chosen g (by simpa [V] using inV)
@@ -738,7 +738,7 @@ def staticRun (takes : Check.takes ∈ mode) :
       rintro ⟨g, ne, ⟨b, keyG, older⟩, _⟩
       cases g
       · exact ne rfl
-      · simp only [staticKey, if_true, Option.some.injEq] at keyG
+      · simp only [staticKey, ite_true, Option.some.injEq] at keyG
         have := older 0 (by simp [staticKey]); omega
     · rw [l3] at allowed ⊢; exact allowed
   step _ := rfl
@@ -769,7 +769,7 @@ theorem staticPriority_starves (takes : Check.takes ∈ mode) :
     apply allowed.2
     refine ⟨false, by decide, ⟨0, rfl, fun b' keyT => ?_⟩, bump N, takeTok N, false₂, true₂,
       Or.inl ⟨takes, by simp [bump, takeTok]⟩⟩
-    simp only [staticKey, if_true, Option.some.injEq] at keyT; omega
+    simp only [staticKey, ite_true, Option.some.injEq] at keyT; omega
 
 /-- **Finished, positive**: a committed transaction is finished. -/
 theorem committed_finished : Finished (.committed : Phase ℕ Unit) := trivial

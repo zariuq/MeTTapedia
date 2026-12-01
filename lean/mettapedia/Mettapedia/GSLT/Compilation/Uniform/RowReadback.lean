@@ -25,14 +25,14 @@ decreasing_by exact Nat.div_lt_self (Nat.pos_of_ne_zero h) (by decide)
 
 theorem characters_code (chars : List Char) : characters (charsCode chars) = chars := by
   induction chars with
-  | nil => rw [charsCode, characters, dif_pos rfl]
+  | nil => rw [charsCode, characters, dite_eq_left rfl]
   | cons first rest ih =>
       have low := char_toNat_lt first
       have remainder : (first.toNat + 1 + 1114113 * charsCode rest) % 1114113 = first.toNat + 1 := by
         omega
       have quotient : (first.toNat + 1 + 1114113 * charsCode rest) / 1114113 = charsCode rest := by
         omega
-      rw [charsCode, characters, dif_neg (by omega), remainder, quotient, ih]
+      rw [charsCode, characters, dite_eq_right (by omega), remainder, quotient, ih]
       simp
 
 def label (n : ℕ) : String := String.ofList (characters n)

@@ -295,7 +295,7 @@ theorem compilePlans_reduces {R : Rules Head} {ambient : Nat}
   have lengthSame : plans.length = clauses.length := by
     have same := congrArg List.length coverage
     simpa using same.symm
-  simp only [compilePlans, if_pos coverage] at accepted
+  simp only [compilePlans, ite_eq_left coverage] at accepted
   have reductions := compile_list_reduces (R := R) forbidden _ methods accepted
   refine ⟨?_, reductions⟩
   simpa only [List.length_zip, lengthSame, Nat.min_self] using reductions.length_eq.symm

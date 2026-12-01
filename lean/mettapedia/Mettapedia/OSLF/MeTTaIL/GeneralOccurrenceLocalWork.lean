@@ -244,8 +244,8 @@ theorem first_tick_agenda {request : Request} (empty : request.plan.equations = 
     (checked : sourceChecked request = true) :
     (tick request (start request)).agenda =
       ruleTasks request (rootRepresentative request) ++ [.incoming (rootRepresentative request) []] := by
-  simp only [start, checked, if_true, tick, expand, List.map_nil, List.contains_nil,
-    Bool.false_eq_true, if_false, equationTasks_empty empty, List.append_nil]
+  simp only [start, checked, ite_true, tick, expand, List.map_nil, List.contains_nil,
+    Bool.false_eq_true, ite_false, equationTasks_empty empty, List.append_nil]
 
 theorem ruleTasks_local (request : Request) (representative : Representative request) :
     LocalAgenda request (ruleTasks request representative) := by
@@ -270,15 +270,15 @@ theorem workBound_drains {request : Request} (empty : request.plan.equations = [
     (run request (workBound request)).agenda = [] := by
   by_cases checked : sourceChecked request = true
   · unfold run workBound
-    rw [if_pos checked, GeneralOccurrenceFrontier.run]
+    rw [ite_eq_left checked, GeneralOccurrenceFrontier.run]
     let forest : TaskForest (localExpansion request) (tick request (start request)).agenda :=
       (first_tick_agenda empty checked).symm ▸ remainingForest request
     apply finite_work_drains request _ _ (first_tick_local empty checked) forest
     simp only [forest, TaskForest.cost_cast]
     exact Nat.le_refl _
   · unfold run workBound
-    rw [if_neg checked]
-    simp only [GeneralOccurrenceFrontier.run, start, if_neg checked]
+    rw [ite_eq_right checked]
+    simp only [GeneralOccurrenceFrontier.run, start, ite_eq_right checked]
 
 theorem run_stable {request : Request} (empty : request.plan.equations = [])
     (budget : Nat) (enough : workBound request ≤ budget) :

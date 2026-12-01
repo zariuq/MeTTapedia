@@ -25,7 +25,7 @@ def machine (original : Machine State Event Verdict Request) (stop : State → B
 theorem boundary_step (original : Machine State Event Verdict Request) (stop : State → Bool)
     (state : State) (atBoundary : stop state = true) :
     (machine original stop).step state = some (.call (.inl ()) state) := by
-  simp only [machine, atBoundary, if_true]
+  simp only [machine, atBoundary, ite_true]
 
 theorem boundary_run (original : Machine State Event Verdict Request) (stop : State → Bool)
     (state : State) (atBoundary : stop state = true) (fuel : Nat) :
@@ -36,7 +36,7 @@ theorem interior_step (original : Machine State Event Verdict Request) (stop : S
     (state : State) (inside : stop state = false) :
     (machine original stop).step state =
       (original.step state).map (Transition.relabel id id Sum.inr) := by
-  simp only [machine, inside, Bool.false_eq_true, if_false]
+  simp only [machine, inside, Bool.false_eq_true, ite_false]
 
 def Interior (original : Machine State Event Verdict Request) (stop : State → Bool)
     (before after : State) : Prop :=
@@ -66,13 +66,13 @@ theorem boundary_path (original : Machine State Event Verdict Request) (stop : S
               cases action with
               | silent next =>
                   have nextReached : ((machine original stop).run fuel next).2 = .suspended (.inl ()) after := by
-                    simpa only [Machine.run, machine, checked, Bool.false_eq_true, if_false, advanced,
+                    simpa only [Machine.run, machine, checked, Bool.false_eq_true, ite_false, advanced,
                       Option.map_some, Transition.relabel] using reached
                   obtain ⟨path, atBoundary⟩ := ih next nextReached
                   exact ⟨.head ⟨checked, .inl advanced⟩ path, atBoundary⟩
               | publish events next =>
                   have nextReached : ((machine original stop).run fuel next).2 = .suspended (.inl ()) after := by
-                    simpa only [Machine.run, machine, checked, Bool.false_eq_true, if_false, advanced,
+                    simpa only [Machine.run, machine, checked, Bool.false_eq_true, ite_false, advanced,
                       Option.map_some, Transition.relabel] using reached
                   obtain ⟨path, atBoundary⟩ := ih next nextReached
                   exact ⟨.head ⟨checked, .inr ⟨events, advanced⟩⟩ path, atBoundary⟩

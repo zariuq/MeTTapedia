@@ -155,7 +155,7 @@ theorem matrix_nonneg (S : Finset ι) (a j : ι) : 0 ≤ D.matrix S a j := by
 theorem matrix_row_sum (S : Finset ι) (a : ι) : ∑ j, D.matrix S a j = 1 := by
   unfold matrix
   by_cases ha : a ∈ S
-  · simp only [ha, if_true, Finset.sum_add_distrib, Finset.sum_ite_eq, Finset.mem_univ]
+  · simp only [ha, ite_true, Finset.sum_add_distrib, Finset.sum_ite_eq, Finset.mem_univ]
     unfold given
     ring
   · simp [ha]
@@ -302,7 +302,7 @@ theorem focusWages_fixed (ρ w θ : ℝ) (hρ1 : ρ < 1) (hθ : 0 < θ) (hw : (1
   funext j
   unfold focusWages
   by_cases hj : j ∈ A
-  · simp only [hj, if_true, hθw]
+  · simp only [hj, ite_true, hθw]
     field_simp
     ring
   · simp [hj, not_le.mpr hθ]
@@ -313,7 +313,7 @@ theorem focusWages_out (ρ w θ : ℝ) (hρ0 : 0 ≤ ρ) (hρ1 : ρ ≤ 1) (x : 
     (hx0 : 0 ≤ x j) (hx : x j < θ) :
     0 ≤ focusWages ρ w θ x j ∧ focusWages ρ w θ x j < θ := by
   unfold focusWages
-  simp only [not_le.mpr hx, if_false, add_zero]
+  simp only [not_le.mpr hx, ite_false, add_zero]
   exact ⟨mul_nonneg hρ0 hx0, lt_of_le_of_lt (mul_le_of_le_one_left hx0 hρ1) hx⟩
 
 omit [Fintype ι] in
@@ -321,7 +321,7 @@ omit [Fintype ι] in
 theorem focusWages_in (ρ w θ : ℝ) (hρ0 : 0 ≤ ρ) (hw : (1 - ρ) * θ ≤ w) (x : ι → ℝ) (j : ι)
     (hx : θ ≤ x j) : θ ≤ focusWages ρ w θ x j := by
   unfold focusWages
-  simp only [hx, if_true]
+  simp only [hx, ite_true]
   nlinarith
 
 omit [Fintype ι] in
@@ -331,7 +331,7 @@ theorem wage_not_additive (ρ w θ : ℝ) (hθ : 0 < θ) (hw : w ≠ 0) (j : ι)
       focusWages ρ w θ (fun _ => θ / 2) j + focusWages ρ w θ (fun _ => θ / 2) j := by
   unfold focusWages
   have hhalf : ¬ θ ≤ θ / 2 := by linarith
-  simp only [add_halves, le_refl, if_true, hhalf, if_false, add_zero]
+  simp only [add_halves, le_refl, ite_true, hhalf, ite_false, add_zero]
   intro h
   apply hw
   linarith
@@ -354,7 +354,7 @@ theorem rent_below_target (base target buffer funds : ℝ) (hb : 0 < base)
   have hmax : max (min ((target - funds) / buffer) 1) (-0.99) =
       min ((target - funds) / buffer) 1 := max_eq_left (by linarith)
   have hle : min ((target - funds) / buffer) 1 ≤ 1 := min_le_right _ _
-  simp only [rent, not_le.mpr (sub_pos.mpr h), if_false, hmax]
+  simp only [rent, not_le.mpr (sub_pos.mpr h), ite_false, hmax]
   constructor <;> nlinarith
 
 /-- One bank cycle: rent from `n` focus atoms comes in, wages go out. -/

@@ -100,9 +100,9 @@ theorem complete_subst_shape {R : List FORule} (hR : kernelRules ⊆ R)
   · cases t with
     | bvar b =>
         simp only [depth] at hlo
-        rw [substGo, if_neg hlo] at hs
+        rw [substGo, ite_eq_right hlo] at hs
         by_cases hp : b - offset < numArgs
-        · rw [if_pos hp] at hs
+        · rw [ite_eq_left hp] at hs
           let i := numArgs - 1 - (b - offset)
           have hi : i < args.length := by dsimp [i]; omega
           let a := args[i]
@@ -123,9 +123,9 @@ theorem complete_subst_shape {R : List FORule} (hR : kernelRules ⊆ R)
             (isData_encTerm sig result) hbase (complete_nlt hR (b - offset) numArgs hp)
             (complete_nadd hR (b - offset) 1) hindex (complete_nth_terms hR sig args i a hget)
             (complete_shift_shape hR sig offset 0 a result hsa hs)
-        · rw [if_neg hp] at hs
+        · rw [ite_eq_right hp] at hs
           by_cases hb : b - offset + 1 < wordBound
-          · rw [if_pos hb] at hs
+          · rw [ite_eq_left hb] at hs
             have he : Term.bvar (b - offset) = result := Option.some.inj hs
             subst result
             have hbase := complete_nadd hR offset (b - offset)
@@ -136,14 +136,14 @@ theorem complete_subst_shape {R : List FORule} (hR : kernelRules ⊆ R)
               (isData_encNat (b - offset + 1)) hbase
               (complete_nle hR numArgs (b - offset) (by omega))
               (complete_nadd hR (b - offset) 1) (complete_nword hR (b - offset + 1) hb)
-          · rw [if_neg hb] at hs
+          · rw [ite_eq_right hb] at hs
             cases hs
     | lit bytes => simp [depth] at hlo
     | app s ts =>
         obtain ⟨info, hsig, harity, hw⟩ := TermShape.app_iff.mp hShape
         have hlen : (bindersOf sig s).length = ts.length := by
           simpa only [bindersOf, hsig, SymInfo.arity] using harity.symm
-        simp only [substGo, if_neg hlo, substGoArgs_eq, List.drop_zero] at hs
+        simp only [substGo, ite_eq_right hlo, substGoArgs_eq, List.drop_zero] at hs
         cases hus : substList sig numArgs args offset (bindersOf sig s) ts with
         | none => simp [hus] at hs
         | some us =>
@@ -199,7 +199,7 @@ theorem complete_substList_shape {R : List FORule} (hR : kernelRules ⊆ R)
                 | some u, some us' => some (u :: us')
                 | _, _ => none
               else none) = some us at hs
-            rw [if_pos hb] at hs
+            rw [ite_eq_left hb] at hs
             cases ht : substGo sig numArgs args (offset + b) t with
             | none => simp [ht] at hs
             | some u =>
@@ -278,12 +278,12 @@ theorem complete_substTop_shape {R : List FORule} (hR : kernelRules ⊆ R)
       (encTerm sig t) (encTerm sig result)) := by
   by_cases hz : numArgs = 0
   · rw [hz] at hs ⊢
-    have he : t = result := by simpa only [substBVars, if_true, Option.some.injEq] using hs
+    have he : t = result := by simpa only [substBVars, ite_true, Option.some.injEq] using hs
     subst result
     exact intro_rSubsttop0 (substRule_in hR (by simp [substRules]))
       (isData_encTermList sig args) (isData_encTerm sig t)
   · have hpos : 1 ≤ numArgs := by omega
-    rw [substBVars, if_neg hz] at hs
+    rw [substBVars, ite_eq_right hz] at hs
     rw [encNat_pos numArgs hpos]
     exact intro_rSubsttopP (substRule_in hR (by simp [substRules]))
       (isData_encPos numArgs) (isData_encTermList sig args) (isData_encTerm sig t)

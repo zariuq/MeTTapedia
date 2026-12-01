@@ -291,7 +291,7 @@ theorem outside_of_row (E : CheckedErasureProvider F)
           cases accepted : E.outside S q with
           | false => simp [erasureRows, scopeDecode, queryDecode, accepted] at returned
           | true =>
-              simp only [erasureRows, scopeDecode, queryDecode, accepted, if_true,
+              simp only [erasureRows, scopeDecode, queryDecode, accepted, ite_true,
                 List.mem_singleton] at returned
               exact ⟨returned, S, q, rfl, rfl, E.outside_sound S q accepted⟩
 

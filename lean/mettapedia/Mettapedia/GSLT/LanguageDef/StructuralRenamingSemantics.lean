@@ -164,7 +164,7 @@ theorem mergeBindings_mapBindings
           simp only [Option.map_some] at lookup
           by_cases equality : existingValue = value
           · subst existingValue
-            simp only [found, lookup, beq_self_eq_true, if_true]
+            simp only [found, lookup, beq_self_eq_true, ite_true]
             simpa [mergeBindings] using inductionHypothesis left
           · have mappedInequality :
                 mapPattern symbols existingValue ≠ mapPattern symbols value :=
@@ -544,7 +544,7 @@ theorem restSplice_mapPattern (symbols : LanguageDefSymbolMap)
                   · subst same
                     simp only [Mettapedia.OSLF.MeTTaIL.Match.restSplice, found, lookup,
                       mapPattern, mapPatternList_eq_map, captureDepth_mapPattern,
-                      beq_self_eq_true, if_pos, Prod.mk.injEq, and_true]
+                      beq_self_eq_true, ite_eq_left, Prod.mk.injEq, and_true]
                     cases captureDepth rv 0 lhs with
                     | none => simp
                     | some dc =>
@@ -743,7 +743,7 @@ theorem applyRule_equivariance
   unfold applyRule mapRewriteRule
   simp only [List.isEmpty_map]
   by_cases premiseFree : rule.premises.isEmpty
-  · simp only [premiseFree, if_true,
+  · simp only [premiseFree, ite_true,
       matchPattern_equivariance symbols constructorInjective]
     simp only [List.map_map]
     apply List.map_congr_left

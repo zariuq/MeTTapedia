@@ -65,7 +65,7 @@ theorem referenceQuality_eq_fused
       nlinarith
     have denominator_ne : positive + negative + prior ≠ 0 :=
       ne_of_gt denominator_positive
-    simp only [total_zero, if_false]
+    simp only [total_zero, ite_false]
     field_simp [total_zero, denominator_ne]
 
 /-- Exact quality comparison needs no division: positive denominators permit
@@ -138,7 +138,7 @@ theorem binaryEvidenceReferenceQuality_eq_fused
       positive_zero]
   · unfold binaryEvidenceReferenceQuality binaryEvidenceFusedQuality
     rw [BinaryEvidence.toStrength]
-    simp only [total_zero, if_false, BinaryEvidence.toConfidence]
+    simp only [total_zero, ite_false, BinaryEvidence.toConfidence]
     calc
       evidence.pos / evidence.total *
             (evidence.total / (evidence.total + prior)) =
@@ -203,7 +203,7 @@ theorem refresh_exact
   intro key
   by_cases key_changed : changed key
   · simp [refresh, key_changed]
-  · simp only [refresh, key_changed, if_false]
+  · simp only [refresh, key_changed, ite_false]
     rw [cache_exact key, local_update key key_changed]
 
 /-- A cache lookup fails closed when its revision does not match the request. -/

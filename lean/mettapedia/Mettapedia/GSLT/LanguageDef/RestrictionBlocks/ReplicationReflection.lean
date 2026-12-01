@@ -468,7 +468,7 @@ theorem reflect_kept {count : Nat} {components : List Pattern}
       obtain ⟨place, -, rfl⟩ := List.mem_map.mp member
       have inParts : place ∈ partPlaces := by
         by_contra notIn
-        simp only [roleIs, notIn, if_false] at isPart
+        simp only [roleIs, notIn, ite_false] at isPart
         split_ifs at isPart
       have read := partsPlain _ (List.mem_map_of_mem (List.mem_map_of_mem inParts))
       simpa [readIs, isReplicated_recanon, isReplicated_rename] using read
@@ -712,7 +712,7 @@ theorem replication_reflection (reactions : ReplicationReactions language block 
   have partOfIs : ∀ {argument : Pattern} (relabel : Nat → Nat), decompose block.toBlock argument = Prenex.atom argument →
       partOf block block.replicate (rename relabel argument) = recanon block (rename relabel argument) := by
     intro argument relabel argumentAtomic
-    simp only [partOf, if_neg restrictFresh, if_neg multisetFresh]
+    simp only [partOf, ite_eq_right restrictFresh, ite_eq_right multisetFresh]
     exact canonicalOf_atom (atomic_rename argumentAtomic relabel)
   -- the canonical form's replicated components copy one component each
   have kServers : ∀ component ∈ (normal block ⟨count, components⟩).components, ∀ argument,

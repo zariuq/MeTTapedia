@@ -548,7 +548,7 @@ theorem materializeTermAux_spec {σ : LPSignature} [DecidableEq σ.vars] :
                 rw [hidx]
                 exact hExt
             simp only [Bind.bind, Except.bind, hChildren]
-            rw [dif_pos (by simp [List.length_finRange])]
+            rw [dite_eq_left (by simp [List.length_finRange])]
             refine congrArg Except.ok ?_
             refine congrArg (Term.app symbol) ?_
             funext index
@@ -575,7 +575,7 @@ theorem allocate_trail_irrelevant {σ : LPSignature} {heap : Heap σ}
   unfold Memory.allocate at h ⊢
   split at h
   · split at h
-    · rw [if_pos ‹_›, if_pos ‹_›]
+    · rw [ite_eq_left ‹_›, ite_eq_left ‹_›]
       rw [hmem]
       rfl
     · rcases hfind :
@@ -840,7 +840,7 @@ theorem materializeAtomAux_spec {σ : LPSignature} [DecidableEq σ.vars]
           exact hp.2
       rw [hChildren]
       dsimp only
-      rw [dif_pos (by simp [List.length_finRange])]
+      rw [dite_eq_left (by simp [List.length_finRange])]
       refine congrArg Except.ok ?_
       cases atom with
       | mk symbol args =>
@@ -988,26 +988,26 @@ theorem runChecked_ok {σ : LPSignature} {α : Type _}
       state.heap.checkWellShaped = true := by
   unfold RuntimeMaterialize.runChecked at h
   by_cases hWF : heap.checkWellFormed
-  case neg => rw [if_neg hWF] at h; cases h
+  case neg => rw [ite_eq_right hWF] at h; cases h
   case pos =>
-  rw [if_pos hWF] at h
+  rw [ite_eq_left hWF] at h
   by_cases hWS : heap.checkWellShaped
-  case neg => rw [if_neg hWS] at h; cases h
+  case neg => rw [ite_eq_right hWS] at h; cases h
   case pos =>
-  rw [if_pos hWS] at h
+  rw [ite_eq_left hWS] at h
   cases hrun : action.run (BuilderState.start heap) with
   | error e => rw [hrun] at h; cases h
   | ok pair =>
       rw [hrun] at h
       dsimp only at h
       by_cases hWF' : pair.2.heap.checkWellFormed
-      case neg => rw [if_neg hWF'] at h; cases h
+      case neg => rw [ite_eq_right hWF'] at h; cases h
       case pos =>
-      rw [if_pos hWF'] at h
+      rw [ite_eq_left hWF'] at h
       by_cases hWS' : pair.2.heap.checkWellShaped
-      case neg => rw [if_neg hWS'] at h; cases h
+      case neg => rw [ite_eq_right hWS'] at h; cases h
       case pos =>
-      rw [if_pos hWS'] at h
+      rw [ite_eq_left hWS'] at h
       cases h
       exact ⟨hWF, hWS, by first | exact hrun | rfl, hWF', hWS'⟩
 
@@ -1031,7 +1031,7 @@ theorem materializeTerm_roundtrip {σ : LPSignature} [DecidableEq σ.vars]
       rw [hrc] at h
       dsimp only at h
       by_cases hRoot : root < state.heap.size
-      · rw [if_pos hRoot] at h
+      · rw [ite_eq_left hRoot] at h
         cases h
         obtain ⟨hWF, _, hrun, _, _⟩ := runChecked_ok hrc
         obtain ⟨build, _, hRead⟩ :=
@@ -1042,7 +1042,7 @@ theorem materializeTerm_roundtrip {σ : LPSignature} [DecidableEq σ.vars]
         refine ⟨?_, ?_, build.wf, build.cells⟩
         · simpa [BuilderState.start] using hExtends
         · simpa [RuntimeReadback.Heap.readTerm] using hRead
-      · rw [if_neg hRoot] at h
+      · rw [ite_eq_right hRoot] at h
         cases h
 
 /-- **Public goals round-trip**: a materialized query's runtime atoms read
@@ -1069,9 +1069,9 @@ theorem materializeGoals_roundtrip {σ : LPSignature} [DecidableEq σ.vars]
       obtain ⟨hWF, hWS, hrun, hWF', hWS'⟩ := runChecked_ok hrc
       by_cases hCheck : (runtimeGoals.all
           fun atom => atom.checkWellFormed state.heap) = true
-      case neg => rw [if_neg hCheck] at h; cases h
+      case neg => rw [ite_eq_right hCheck] at h; cases h
       case pos =>
-        rw [if_pos hCheck] at h
+        rw [ite_eq_left hCheck] at h
         cases h
         obtain ⟨bOk, hLen, hPoint⟩ :=
           materializeAtomsMapM_spec goals hrun
@@ -1113,9 +1113,9 @@ theorem materializeClause_roundtrip {σ : LPSignature} [DecidableEq σ.vars]
       obtain ⟨hWF, hWS, hrun, hWF', hWS'⟩ := runChecked_ok hrc
       by_cases hCheck :
           runtimeClause.checkWellFormed state.heap = true
-      case neg => rw [if_neg hCheck] at h; cases h
+      case neg => rw [ite_eq_right hCheck] at h; cases h
       case pos =>
-        rw [if_pos hCheck] at h
+        rw [ite_eq_left hCheck] at h
         cases h
         simp only [materializeClauseAux, BuilderM.run_bind] at hrun
         cases hHead : (materializeAtomAux clause.head).run
@@ -1416,9 +1416,9 @@ theorem materializeGoals_freshInv {σ : LPSignature} [DecidableEq σ.vars]
       obtain ⟨_, _, hrun, _, _⟩ := runChecked_ok hrc
       by_cases hCheck : (runtimeGoals.all
           fun atom => atom.checkWellFormed state.heap) = true
-      case neg => rw [if_neg hCheck] at h; cases h
+      case neg => rw [ite_eq_right hCheck] at h; cases h
       case pos =>
-        rw [if_pos hCheck] at h
+        rw [ite_eq_left hCheck] at h
         cases h
         have hStart : FreshInv Fresh (BuilderState.start memory.heap) := by
           refine ⟨?_, ?_, ?_⟩
@@ -1456,9 +1456,9 @@ theorem materializeClause_freshInv {σ : LPSignature} [DecidableEq σ.vars]
       obtain ⟨_, _, hrun, _, _⟩ := runChecked_ok hrc
       by_cases hCheck :
           runtimeClause.checkWellFormed state.heap = true
-      case neg => rw [if_neg hCheck] at h; cases h
+      case neg => rw [ite_eq_right hCheck] at h; cases h
       case pos =>
-        rw [if_pos hCheck] at h
+        rw [ite_eq_left hCheck] at h
         cases h
         simp only [materializeClauseAux, BuilderM.run_bind] at hrun
         cases hHead : (materializeAtomAux clause.head).run
@@ -1714,9 +1714,9 @@ theorem materializeGoals_descendingOrConst {σ : LPSignature}
       obtain ⟨_, _, hrun, _, _⟩ := runChecked_ok hrc
       by_cases hCheck : (runtimeGoals.all
           fun atom => atom.checkWellFormed state.heap) = true
-      case neg => rw [if_neg hCheck] at h; cases h
+      case neg => rw [ite_eq_right hCheck] at h; cases h
       case pos =>
-        rw [if_pos hCheck] at h
+        rw [ite_eq_left hCheck] at h
         cases h
         exact mapM_heap_preserves materializeAtomAux goals
           (fun i _ => fun {s₀ s₁ value} h' hp =>
@@ -1749,9 +1749,9 @@ theorem materializeClause_descendingOrConst {σ : LPSignature}
       obtain ⟨_, _, hrun, _, _⟩ := runChecked_ok hrc
       by_cases hCheck :
           runtimeClause.checkWellFormed state.heap = true
-      case neg => rw [if_neg hCheck] at h; cases h
+      case neg => rw [ite_eq_right hCheck] at h; cases h
       case pos =>
-        rw [if_pos hCheck] at h
+        rw [ite_eq_left hCheck] at h
         cases h
         simp only [materializeClauseAux, BuilderM.run_bind] at hrun
         cases hHead : (materializeAtomAux clause.head).run
@@ -1858,9 +1858,9 @@ theorem materializeGoals_scopesBelow {σ : LPSignature}
       obtain ⟨_, _, hrun, _, _⟩ := runChecked_ok hrc
       by_cases hCheck : (runtimeGoals.all
           fun atom => atom.checkWellFormed state.heap) = true
-      case neg => rw [if_neg hCheck] at h; cases h
+      case neg => rw [ite_eq_right hCheck] at h; cases h
       case pos =>
-        rw [if_pos hCheck] at h
+        rw [ite_eq_left hCheck] at h
         cases h
         refine mapM_heap_preserves materializeAtomAux
           (queryAtScope queryScope goals)
@@ -1904,9 +1904,9 @@ theorem materializeClause_scopesBelow {σ : LPSignature}
       obtain ⟨_, _, hrun, _, _⟩ := runChecked_ok hrc
       by_cases hCheck :
           runtimeClause.checkWellFormed state.heap = true
-      case neg => rw [if_neg hCheck] at h; cases h
+      case neg => rw [ite_eq_right hCheck] at h; cases h
       case pos =>
-        rw [if_pos hCheck] at h
+        rw [ite_eq_left hCheck] at h
         cases h
         simp only [materializeClauseAux, BuilderM.run_bind] at hrun
         cases hHead : (materializeAtomAux

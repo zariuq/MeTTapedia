@@ -246,7 +246,7 @@ theorem relabel_rename (π : Equiv.Perm O) {a : Obj} (old : O → Tm a) :
       · subst same
         simp
       · have other : π.symm o ≠ m := fun h => same (by rw [← h]; simp)
-        rw [if_neg same, if_neg other]
+        rw [ite_eq_right same, ite_eq_right other]
         exact relabel_rename π old rest ts o
 
 theorem fire_rename (π : Equiv.Perm O) (W : Finset O) (selection : Selection O) :

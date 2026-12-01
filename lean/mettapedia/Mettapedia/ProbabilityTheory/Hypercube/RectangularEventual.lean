@@ -137,7 +137,7 @@ theorem minimal [DecidableEq I] :
   have attains (x : X) (miss : goal x = false) : expectation (rows x (σ x)) f = f x := by
     have fixed := lower_fixed rows goal x
     change f x = lowerStep rows goal f x at fixed
-    rw [lowerStep,if_neg (by simp [miss])] at fixed
+    rw [lowerStep,ite_eq_right (by simp [miss])] at fixed
     rw [fixed]
     apply le_antisymm (Finset.le_inf' _ _ fun i inside => best x i inside)
     exact Finset.inf'_le _ (Finset.mem_univ _)

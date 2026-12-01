@@ -157,11 +157,11 @@ theorem AFAClosed.existsUnique_setDecoration {U N E : HSet.{u}} (hU : AFAClosed 
       · rintro ⟨i, rfl⟩
         have h : ∃ i', g i' = g i := ⟨i, rfl⟩
         refine ⟨g i, node i, ?_⟩
-        simp only [dif_pos h, injective h.choose_spec]
+        simp only [dite_eq_left h, injective h.choose_spec]
       · rintro ⟨n, hn, rfl⟩
         have h : ∃ i, g i = n := (hNg n).mp hn
         refine ⟨h.choose, ?_⟩
-        simp only [dif_pos h, h.choose_spec]
+        simp only [dite_eq_left h, h.choose_spec]
   exact ⟨D, decoration, DInU, fun D' hD' => hD'.unique decoration⟩
 
 /-- **Anti-foundation holds inside `B_κ` as sets**, for `κ = ℵ₀` and for `κ` inaccessible. -/

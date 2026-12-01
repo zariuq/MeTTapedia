@@ -117,11 +117,11 @@ def keep (x : Nat) (σ : Nat → LevelExpr L) : Nat → LevelExpr L :=
 
 /-- The kept variable is sent to itself. -/
 @[simp] theorem keep_self (x : Nat) (σ : Nat → LevelExpr L) : keep x σ x = .param x :=
-  if_pos rfl
+  ite_eq_left rfl
 
 /-- Another variable is sent to its image. -/
 theorem keep_of_ne {x i : Nat} (h : i ≠ x) (σ : Nat → LevelExpr L) : keep x σ i = σ i :=
-  if_neg h
+  ite_eq_right h
 
 /-- Keeping a variable of the identity substitution is the identity substitution. -/
 theorem keep_param (x : Nat) : keep x (LevelExpr.param : Nat → LevelExpr L) = .param := by
@@ -148,9 +148,9 @@ theorem avoids_instantiate {x y : Nat} {a : LevelExpr L} (h : a.occurs y = false
   intro i hi
   unfold LevelExpr.instantiate
   by_cases hix : i = x
-  · rw [if_pos hix]
+  · rw [ite_eq_left hix]
     exact h
-  · rw [if_neg hix]
+  · rw [ite_eq_right hix]
     simpa [LevelExpr.occurs] using hi
 
 /-- A name that does not occur in an expression and is avoided by a substitution does not
@@ -176,7 +176,7 @@ theorem keep_subst_instantiate {σ : Nat → LevelExpr L} {x : Nat} (hσ : Avoid
   by_cases hix : i = x
   · subst hix
     simp [keep, LevelExpr.subst, instantiate]
-  · rw [keep_of_ne hix, if_neg hix]
+  · rw [keep_of_ne hix, ite_eq_right hix]
     refine subst_eq_self fun j hj => ?_
     have hjx : j ≠ x := fun hjx => by
       subst hjx
@@ -331,12 +331,12 @@ def bind (Δ : LevelBounds L) (x : Nat) (c : L) : LevelBounds L :=
 
 /-- The new variable has the new bound. -/
 @[simp] theorem bind_self (Δ : LevelBounds L) (x : Nat) (c : L) : Δ.bind x c x = some c :=
-  if_pos rfl
+  ite_eq_left rfl
 
 /-- Another variable keeps its bound. -/
 theorem bind_of_ne (Δ : LevelBounds L) {x i : Nat} (h : i ≠ x) (c : L) :
     Δ.bind x c i = Δ i :=
-  if_neg h
+  ite_eq_right h
 
 /-- A variable that the extended bounds do not bound was not bounded. -/
 theorem eq_none_of_bind {Δ : LevelBounds L} {x y : Nat} {c : L} (h : Δ.bind x c y = none) :
@@ -374,8 +374,8 @@ theorem closing_bind (Δ : LevelBounds L) (ρ : Nat → L) (x : Nat) (c d : L) :
   unfold closing
   by_cases hix : i = x
   · subst hix
-    rw [bind_self, Function.update_self, if_pos rfl]
-  · rw [bind_of_ne Δ hix, Function.update_of_ne hix, if_neg hix]
+    rw [bind_self, Function.update_self, ite_eq_left rfl]
+  · rw [bind_of_ne Δ hix, Function.update_of_ne hix, ite_eq_right hix]
 
 /-- Closing a level expression under the extended bounds is closing it under the binder and
 instantiating the bound variable. -/
@@ -466,7 +466,7 @@ theorem bounded_of_occurs {Δ : LevelBounds L} (pos : Δ.Positive) {e : LevelExp
     pos.valid_single fun b hb => by rw [hnone] at hb; exact nomatch hb
   have h₁ : c ≤ e.eval fun j => if j = y then c else bot := by
     have := LevelExpr.le_eval_of_occurs (fun j => if j = y then c else bot) hy
-    rwa [if_pos rfl] at this
+    rwa [ite_eq_left rfl] at this
   exact absurd (lt_of_lt_of_le (lt_of_le_of_lt h₁ (lt_succ _)) (below _ valid)) (lt_irrefl c)
 
 /-! ## Closing the bounded variables -/

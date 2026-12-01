@@ -35,7 +35,7 @@ private theorem variableType_typeEntries (entries : List (Name × Ty)) (name : N
       by_cases same : name = key
       · subst key
         simp [variableType, List.lookup]
-      · simp only [List.map_cons, variableType, if_neg same]
+      · simp only [List.map_cons, variableType, ite_eq_right same]
         have missed : (name == key) = false := by simp [same]
         rw [List.lookup_cons, missed]
         exact ih
@@ -633,7 +633,7 @@ theorem betaExpansion?_complete {redex : CanonicalTerm} {out : Theorem}
           | some type => some (betaExpansion domain body type bodyChecked argument
               ((Ty.same_eq_true_iff _ _).mp sameType).symm)
           | none => none) else none) = _
-        rw [dif_pos matchB]
+        rw [dite_eq_left matchB]
         split
         · rename_i type actual
           have same := Option.some.inj (actual.symm.trans bodyResult)

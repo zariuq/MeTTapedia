@@ -3106,7 +3106,7 @@ private theorem transitive_increasing_spines : IncreasingSpines actualRule actua
     intro refused
     unfold arguments? at found
     rw [dependencyEmpty] at found
-    simp only [refused, guard, pure, Bool.false_eq_true, if_false] at found
+    simp only [refused, guard, pure, Bool.false_eq_true, ite_false] at found
     cases found
   have sameRead := arguments_empty_of_admitted admitted dependencyEmpty actual
   have empty : arguments = [] := Option.some.inj (found.symm.trans sameRead)

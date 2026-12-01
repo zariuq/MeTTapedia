@@ -247,7 +247,7 @@ theorem redexWeight_of_unfunded (map : WeightMap K R) {source : theory.Term}
     (redex : P.Enabled source) (unfunded : ¬ funded redex) :
     A.redexWeight funded map redex = 0 := by
   unfold redexWeight gate
-  rw [if_neg unfunded, mul_zero]
+  rw [ite_eq_right unfunded, mul_zero]
 
 /-- **Among funded redexes the weights are those without cost.** -/
 theorem redexWeight_of_funded (map : WeightMap K R) {source : theory.Term}
@@ -255,7 +255,7 @@ theorem redexWeight_of_funded (map : WeightMap K R) {source : theory.Term}
     A.redexWeight funded map redex =
       map (keyOf redex.evidence) * A.geometricFactor redex.evidence := by
   unfold redexWeight gate
-  rw [if_pos isFunded, mul_one]
+  rw [ite_eq_left isFunded, mul_one]
 
 /-- **Cost gates the support; weight distributes over it.** The total
 propensity is the sum of the cost-free weights of the funded redexes. -/
@@ -267,8 +267,8 @@ theorem totalPropensity_eq_funded [∀ source : theory.Term, Fintype (P.Enabled 
   rw [Finset.sum_filter]
   refine Finset.sum_congr rfl fun redex _ => ?_
   by_cases isFunded : funded redex
-  · rw [if_pos isFunded, A.redexWeight_of_funded funded map redex isFunded]
-  · rw [if_neg isFunded, A.redexWeight_of_unfunded funded map redex isFunded]
+  · rw [ite_eq_left isFunded, A.redexWeight_of_funded funded map redex isFunded]
+  · rw [ite_eq_right isFunded, A.redexWeight_of_unfunded funded map redex isFunded]
 
 /-- **Exhaustion halts.** When no redex is funded, the total propensity is
 zero. -/

@@ -354,14 +354,14 @@ theorem reverse_raw_scan_cons_exact {n m : Nat}
       simp only [decodeFin?_finPattern] at adjacency ⊢
       split
       next edge =>
-        simp only [if_pos edge.symm] at adjacency
+        simp only [ite_eq_left edge.symm] at adjacency
         simp only [rawReverseScanPattern]
         walk_rewrite
         simp only [relationEnv, sourceAdjacent] at adjacency
         simp [adjacency]
       next nonedge =>
         have reverseNonedge : ¬ graph.Adj vertex current := fun edge => nonedge edge.symm
-        simp only [if_neg reverseNonedge] at adjacency
+        simp only [ite_eq_right reverseNonedge] at adjacency
         simp only [rawReverseScanPattern]
         walk_rewrite
         simp only [relationEnv, sourceAdjacent] at adjacency
@@ -376,7 +376,7 @@ theorem reverse_scan_cons_exact {n m : Nat}
     rewriteOnce graph other hom
         (reverseScanPattern (Walk.cons edge tail) accumulator) =
       [reverseScanPattern tail (Walk.cons edge.symm accumulator)] := by
-  simpa only [decodeFin?_finPattern, dif_pos edge, rawReverseScanPattern,
+  simpa only [decodeFin?_finPattern, dite_eq_left edge, rawReverseScanPattern,
     reverseScanPattern, walkNodePattern, walkPattern] using
     reverse_raw_scan_cons_exact graph other hom (target := target) (finPattern next)
       (walkNodePattern tail) accumulator
@@ -695,7 +695,7 @@ theorem reverse_nonedge_scan_rejected {n m : Nat}
     (nonedge : ¬ graph.Adj current next) :
     rewriteOnce graph other hom
       (uncheckedReverseScanPattern tail accumulator) = [] := by
-  simpa only [decodeFin?_finPattern, dif_neg nonedge, rawReverseScanPattern,
+  simpa only [decodeFin?_finPattern, dite_eq_right nonedge, rawReverseScanPattern,
     uncheckedReverseScanPattern, walkPattern] using
     reverse_raw_scan_cons_exact graph other hom (target := target) (finPattern next)
       (walkNodePattern tail) accumulator

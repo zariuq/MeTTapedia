@@ -116,7 +116,7 @@ theorem equation_native_code_accepts {generated : Generated} {bound : List TypeE
     (universeFormation : Kinded generated.vertex.2 (leafSorts leaves) expression sort) :
     compileEquationNativeCode generated bound leaves expression = .accepted
       ⟨carrier, sort, classify expression carrierFormation universeFormation⟩ := by
-  simp only [compileEquationNativeCode, enabled, if_true, admitted]
+  simp only [compileEquationNativeCode, enabled, ite_true, admitted]
   split
   · rename_i missing
     have present := carries_read carrierFormation
@@ -157,7 +157,7 @@ theorem equation_modal_code_native_comparison {generated : Generated} {schema : 
   split at accepted
   · rename_i permitted
     unfold Mettapedia.OSLF.NativeTypes.Generation.Generated.modalFormer?
-    rw [if_pos permitted]
+    rw [ite_eq_left permitted]
     split at accepted
     · cases accepted
     · rename_i parameters computed
@@ -195,7 +195,7 @@ theorem generated_equation_modal_formation_complete
   have forms : (compileEquationModalNativeCode (Mettapedia.OSLF.NativeTypes.Generation.generate snapshot fragment logic vertex)
       schema inputs).isSome = true := by
     unfold compileEquationModalNativeCode
-    rw [if_pos ⟨admitted, enabled, Mettapedia.OSLF.NativeTypes.Generation.generated_schema_admitted member⟩]
+    rw [ite_eq_left ⟨admitted, enabled, Mettapedia.OSLF.NativeTypes.Generation.generated_schema_admitted member⟩]
     split
     · rename_i absent
       rw [computed] at absent

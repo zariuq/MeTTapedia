@@ -45,7 +45,7 @@ theorem lookupType_agrees {context : List (String × TypeExpr)} {name : String} 
           · have bad := congrArg Prod.fst here
             exact False.elim (same bad.symm)
           · exact later
-        simp only [FreeTypeContext.ofList, same, if_false]
+        simp only [FreeTypeContext.ofList, same, ite_false]
         exact ih later (fun entry present named => consistent entry (List.mem_cons_of_mem first present) named)
 
 theorem consistent_occurrence_typed (context : List (String × TypeExpr)) (rows : List Occurrence)

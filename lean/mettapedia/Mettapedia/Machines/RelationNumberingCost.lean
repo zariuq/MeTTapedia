@@ -87,21 +87,21 @@ theorem step_inv (a c₀ : Nat) (ac : a ≤ c₀) (s : St) (op : Op) (inv : Inv 
   cases op with
   | add f r =>
     by_cases h : s.live + s.dead + makes a s f r ≤ s.room
-    · simp only [step, if_pos h, Inv]
+    · simp only [step, ite_eq_left h, Inv]
       simp only [makes, revives, max_def, min_def] at h roomy ⊢
       split_ifs at * <;> omega
-    · simp only [step, if_neg h, Inv]
+    · simp only [step, ite_eq_right h, Inv]
       simp only [makes, revives, max_def, min_def] at h roomy ⊢
       split_ifs at * <;> omega
   | remove k =>
     by_cases h₁ : s.slots < a
-    · simp only [step, if_pos h₁]
+    · simp only [step, ite_eq_left h₁]
       exact ⟨held, few, fit, floor, roomy⟩
     · by_cases h₂ : 2 * (s.slots - a) + c₀ < s.dead + kills a s k
-      · simp only [step, if_neg h₁, if_pos h₂, Inv]
+      · simp only [step, ite_eq_right h₁, ite_eq_left h₂, Inv]
         simp only [kills, max_def, min_def] at h₂ roomy ⊢
         split_ifs at * <;> omega
-      · simp only [step, if_neg h₁, if_neg h₂, Inv]
+      · simp only [step, ite_eq_right h₁, ite_eq_right h₂, Inv]
         simp only [kills, max_def, min_def] at h₂ roomy ⊢
         split_ifs at * <;> omega
 
@@ -141,21 +141,21 @@ theorem step_amortized (a c₀ : Nat) (ac : a ≤ c₀) (s : St) (op : Op)
   cases op with
   | add f r =>
     by_cases h : s.live + s.dead + makes a s f r ≤ s.room
-    · simp only [step, if_pos h, potential]
+    · simp only [step, ite_eq_left h, potential]
       simp only [makes, revives, max_def, min_def] at h roomy ⊢
       split_ifs at * <;> omega
-    · simp only [step, if_neg h, potential]
+    · simp only [step, ite_eq_right h, potential]
       simp only [makes, revives, max_def, min_def] at h roomy ⊢
       split_ifs at * <;> omega
   | remove k =>
     by_cases h₁ : s.slots < a
-    · simp only [step, if_pos h₁]
+    · simp only [step, ite_eq_left h₁]
       omega
     · by_cases h₂ : 2 * (s.slots - a) + c₀ < s.dead + kills a s k
-      · simp only [step, if_neg h₁, if_pos h₂, potential]
+      · simp only [step, ite_eq_right h₁, ite_eq_left h₂, potential]
         simp only [kills, max_def, min_def] at h₂ roomy ⊢
         split_ifs at * <;> omega
-      · simp only [step, if_neg h₁, if_neg h₂, potential]
+      · simp only [step, ite_eq_right h₁, ite_eq_right h₂, potential]
         simp only [kills, max_def, min_def] at h₂ roomy ⊢
         split_ifs at * <;> omega
 

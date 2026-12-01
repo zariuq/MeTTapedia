@@ -271,7 +271,7 @@ theorem exists_isCycle_length_le_two_mul_add_one
     obtain ⟨uH, cH, hcH, _⟩ := (SimpleGraph.exists_girth_eq_length (G := H)).mpr hH_notAcyclic
     have hcg_le : c.length ≤ cH.length := by
       have : G.girth ≤ cH.length := by
-        simpa using (SimpleGraph.girth_le_length (G := G) (h := hcH.mapLe hHle))
+        simpa using (IsCycle.girth_le_length (G := G) (h := hcH.mapLe hHle))
       simpa [hg] using this
     have hHedge :
         H.edgeFinset = a.toSubgraph.spanningCoe.edgeFinset ∪ qW.toSubgraph.spanningCoe.edgeFinset := by

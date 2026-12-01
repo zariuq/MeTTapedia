@@ -249,7 +249,7 @@ theorem decode_run (graph : X → Finset X) (initial : Finset X) (w : Nat → Op
       change pad p t = w t
       by_cases ht : t < n+1
       · exact (live_at p ⟨t,ht⟩).trans (represents ⟨t,ht⟩)
-      · rw [pad,dif_neg ht]
+      · rw [pad,dite_eq_right ht]
         symm
         simpa only [Nat.add_sub_of_le (Nat.le_of_not_gt ht)] using remains (t-(n+1))
   · have live (t : Nat) : (w t).isSome := Option.isSome_iff_ne_none.mpr (fun bad => ended ⟨t,bad⟩)

@@ -104,19 +104,19 @@ def ofReport [DecidableEq Y] (report : X → Y) (positive : 0 ≤ one) : ScaleTo
   similarity x y := if report x = report y then one else 0
   nonnegative x y := by
     by_cases same : report x = report y
-    · rw [if_pos same]
+    · rw [ite_eq_left same]
       exact positive
-    · rw [if_neg same]
+    · rw [ite_eq_right same]
   bounded x y := by
     by_cases same : report x = report y
-    · rw [if_pos same]
-    · rw [if_neg same]
+    · rw [ite_eq_left same]
+    · rw [ite_eq_right same]
       exact positive
-  reflexive x := if_pos rfl
+  reflexive x := ite_eq_left rfl
   symmetric x y := by
     by_cases same : report x = report y
-    · rw [if_pos same, if_pos same.symm]
-    · rw [if_neg same, if_neg fun other => same other.symm]
+    · rw [ite_eq_left same, ite_eq_left same.symm]
+    · rw [ite_eq_right same, ite_eq_right fun other => same other.symm]
 
 /-- **A crisp report is a metric tolerance.** -/
 theorem ofReport_metric [DecidableEq Y] (report : X → Y) (positive : 0 ≤ one) :
@@ -128,14 +128,14 @@ theorem ofReport_metric [DecidableEq Y] (report : X → Y) (positive : 0 ≤ one
     · have outer : report x = report z := first.trans second
       change one - (if report x = report z then one else 0) ≤
         (one - if report x = report y then one else 0) + (one - if report y = report z then one else 0)
-      rw [if_pos outer, if_pos first, if_pos second, sub_self, add_zero]
+      rw [ite_eq_left outer, ite_eq_left first, ite_eq_left second, sub_self, add_zero]
     · change one - (if report x = report z then one else 0) ≤
         (one - if report x = report y then one else 0) + (one - if report y = report z then one else 0)
-      rw [if_pos first, if_neg second, sub_self, zero_add, sub_zero]
+      rw [ite_eq_left first, ite_eq_right second, sub_self, zero_add, sub_zero]
       exact sub_le_self one (by split <;> first | exact positive | exact le_rfl)
   · change one - (if report x = report z then one else 0) ≤
       (one - if report x = report y then one else 0) + (one - if report y = report z then one else 0)
-    rw [if_neg first, sub_zero]
+    rw [ite_eq_right first, sub_zero]
     exact le_add_of_le_of_nonneg (sub_le_self one (by split <;> first | exact positive | exact le_rfl))
       (nonneg y z)
 

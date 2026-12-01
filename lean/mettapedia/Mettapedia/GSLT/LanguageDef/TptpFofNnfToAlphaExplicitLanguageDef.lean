@@ -463,13 +463,14 @@ local macro "validate_label_row" : tactic =>
 
 theorem language_validate : language.validate = [] := by
   apply LanguageDef.validate_eq_nil_of_concreteSyntaxAndRewrites
-  all_goals try decide +kernel
-  intro rewrite membership
-  simp only [language_rewrites, rewrites, List.mem_cons, List.not_mem_nil,
-    or_false] at membership
-  rcases membership with
-    (rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl) <;>
-    validate_label_row
+  case hrewriteValid =>
+    intro rewrite membership
+    simp only [language_rewrites, rewrites, List.mem_cons, List.not_mem_nil,
+      or_false] at membership
+    rcases membership with
+      (rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl) <;>
+      validate_label_row
+  all_goals decide +kernel
 
 def validated : ValidatedLanguageDef := ⟨language, language_validate⟩
 

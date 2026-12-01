@@ -165,7 +165,7 @@ private theorem flatMap_zipIdx_of_lt (collect : Pattern → List String) (target
   | [], _, _ => rfl
   | element :: rest, start, below => by
       simp only [List.zipIdx_cons, List.flatMap_cons,
-        if_neg (by omega : ¬ start = target)]
+        ite_eq_right (by omega : ¬ start = target)]
       rw [flatMap_zipIdx_of_lt collect target rest (start + 1) (by omega)]
 
 private theorem flatMap_zipIdx_skip (collect : Pattern → List String) :
@@ -177,14 +177,14 @@ private theorem flatMap_zipIdx_skip (collect : Pattern → List String) :
   | [], focus, after, start, target, shape => by
       have same : start = target := by
         simp only [List.length_nil, Nat.add_zero] at shape; omega
-      simp only [List.nil_append, List.zipIdx_cons, List.flatMap_cons, if_pos same,
+      simp only [List.nil_append, List.zipIdx_cons, List.flatMap_cons, ite_eq_left same,
         List.flatMap_nil, List.nil_append]
       rw [flatMap_zipIdx_of_lt collect target after (start + 1) (by omega)]
   | element :: rest, focus, after, start, target, shape => by
       have notHere : ¬ start = target := by simp only [List.length_cons] at shape; omega
       have deeper : target = (start + 1) + rest.length := by
         simp only [List.length_cons] at shape; omega
-      simp only [List.cons_append, List.zipIdx_cons, List.flatMap_cons, if_neg notHere]
+      simp only [List.cons_append, List.zipIdx_cons, List.flatMap_cons, ite_eq_right notHere]
       rw [flatMap_zipIdx_skip collect rest focus after (start + 1) target deeper]
       simp
 

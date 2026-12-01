@@ -322,10 +322,10 @@ theorem memoUpTo_miss (R : Judgment Sig J) (σ : Sig) :
     ∀ k i, k < i → memoUpTo R σ k (acc i) = none
   | 0, i, lt => by
       simp only [memoUpTo, record]
-      rw [if_neg (fun h => absurd (acc_injective h) (by omega))]
+      rw [ite_eq_right (fun h => absurd (acc_injective h) (by omega))]
   | k + 1, i, lt => by
       simp only [memoUpTo, record]
-      rw [if_neg (fun h => absurd (acc_injective h) (by omega))]
+      rw [ite_eq_right (fun h => absurd (acc_injective h) (by omega))]
       exact memoUpTo_miss R σ k i (by omega)
 
 /-- With the previous accumulator recorded, a step visits four nodes. -/

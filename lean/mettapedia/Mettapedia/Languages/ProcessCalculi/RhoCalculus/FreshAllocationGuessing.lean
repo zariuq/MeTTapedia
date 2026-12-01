@@ -90,7 +90,7 @@ theorem adaptive_bound {pool : List String} {reserved : Finset String}
     (law pool reserved live).toOuterMeasure {a | Won policy a q []} ≤
       min 1 (q / ((available pool reserved).card : ℝ≥0∞)) := by
   classical
-  rw [law, PMF.toOuterMeasure_uniformOfFinset_apply]
+  rw [law_event]
   apply le_min
   · calc
       _ ≤ (available pool reserved).card / ((available pool reserved).card : ℝ≥0∞) :=
@@ -110,8 +110,9 @@ theorem public_history_bound {View : Type*} (prior : PMF View)
       {p | Won (policy p.1) p.2 (budget p.1) []} ≤
       ∑' v, prior v * min 1 (budget v / ((available (pool v) (reserved v)).card : ℝ≥0∞)) := by
   rw [PMF.toOuterMeasure_bind_apply]
-  apply ENNReal.tsum_le_tsum
+  apply tsum_le_tsum
   intro v
+  dsimp only
   rw [PMF.toOuterMeasure_map_apply]
   exact mul_le_mul_right (adaptive_bound (live v) (policy v) (budget v)) _
 
@@ -183,7 +184,7 @@ theorem one_probe_probability {pool : List String} {reserved : Finset String} {a
     · rintro rfl
       exact .hit rfl (.quote_drop _)
   rw [event, PMF.toOuterMeasure_apply_singleton]
-  exact PMF.uniformOfFinset_apply_of_mem _ eligible
+  exact law_apply_of_mem _ eligible
 
 /-- With the first handle publicly known, the second allocation draws
 from a pool smaller by one. Its conditional guessing bound uses that

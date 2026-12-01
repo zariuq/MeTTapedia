@@ -96,7 +96,7 @@ theorem restResolution_canon (bindings : Bindings) (kind : CollType) (rest : Opt
         | some _ => rfl
         | none =>
           by_cases same : (boundKind == kind) = true
-          · simp only [same, if_true, List.mem_flatMap]
+          · simp only [same, ite_true, List.mem_flatMap]
             constructor
             · rintro ⟨item, member, inside⟩
               obtain ⟨original, originalMember, rfl⟩ := List.mem_map.mp ((arrange_mem _).mp member)

@@ -328,7 +328,7 @@ theorem unfoldTm_const_self : unfoldTm name body (.const name : Tm Head n) = lif
 
 theorem unfoldTm_const_of_ne {c : DeclName} (distinct : c ≠ name) :
     unfoldTm name body (.const c : Tm Head n) = .const c := by
-  simp only [unfoldTm, expand, unfoldBodies, if_neg distinct]
+  simp only [unfoldTm, expand, unfoldBodies, ite_eq_right distinct]
   rfl
 
 /-- A term in which the published name does not occur is its own unfolding. -/

@@ -132,7 +132,7 @@ theorem run_donations (σ : State L) (s : L) :
           insert ⟨b, x, s, σ.share x⟩ τ.sent, τ.applied, τ.spends⟩ : State L) := by
         rw [τ₁Def]
         simp only [step]
-        rw [if_pos accepted]
+        rw [ite_eq_left accepted]
       have sent₁ : τ₁.sent = insert ⟨b, x, s, σ.share x⟩ τ.sent := by rw [stepEq]
       have share₁ : ∀ y, τ₁.share y = if y = x then 0 else τ.share y := by
         intro y
@@ -150,7 +150,7 @@ theorem run_donations (σ : State L) (s : L) :
           · simp
           · have := fresh t old; omega)
         (fun y inXs => by
-          rw [share₁, if_neg (fun (same : y = x) => xNotXs (same ▸ inXs))]
+          rw [share₁, ite_eq_right (fun (same : y = x) => xNotXs (same ▸ inXs))]
           exact shares y (List.mem_cons_of_mem _ inXs))
       have unfold : run τ ((donationTransfers σ s b (x :: xs)).map sendEvent) =
           run τ₁ ((donationTransfers σ s (b + 1) xs).map sendEvent) := rfl
@@ -163,10 +163,10 @@ theorem run_donations (σ : State L) (s : L) :
           List.mem_cons]
         tauto
       · rcases List.mem_cons.mp member with rfl | later
-        · rw [same₂ y xNotXs, share₁, if_pos rfl]
+        · rw [same₂ y xNotXs, share₁, ite_eq_left rfl]
         · exact empty₂ y later
       · rw [same₂ y (fun inXs => away (List.mem_cons_of_mem _ inXs)), share₁,
-          if_neg (fun (same : y = x) => away (same ▸ List.mem_cons_self))]
+          ite_eq_right (fun (same : y = x) => away (same ▸ List.mem_cons_self))]
 
 /-! ## The round -/
 
@@ -210,7 +210,7 @@ theorem rebalance_facts (σ : State L) (s : L) :
   · apply Finset.sum_eq_zero
     intro t member
     rw [sent₃, sent₂, Finset.mem_union] at member
-    rw [if_pos]
+    rw [ite_eq_left]
     rcases member with old | new
     · rw [sent₁] at old
       have := applies₁ t (Finset.mem_toList.2 old) old
@@ -241,7 +241,7 @@ theorem rebalance_progress (σ : State L) (inv : Inv σ) (s : L) {a : ℕ}
   have share := rebalance_share σ inv s
   show (step (run σ (rebalance σ s)) (.spend s a)).spends = _
   simp only [step]
-  rw [if_pos (share ▸ enough)]
+  rw [ite_eq_left (share ▸ enough)]
 
 /-! ## Control -/
 

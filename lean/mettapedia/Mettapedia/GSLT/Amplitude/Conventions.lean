@@ -71,8 +71,8 @@ theorem matching_convention_reading {E : Type*} [DecidableEq E] (a b : Amplitude
     (normalized : born a + born b = 1) :
     endReadout (fun _ : Bool => o) (fun x => if x then a else b) Finset.univ =
       1 + interference a b := by
-  rw [endReadout_of_one_end _ Finset.univ_nonempty fun _ _ => rfl, Fintype.sum_bool, if_pos rfl,
-    if_neg (by decide), born_add, normalized]
+  rw [endReadout_of_one_end _ Finset.univ_nonempty fun _ _ => rfl, Fintype.sum_bool, ite_eq_left rfl,
+    ite_eq_right (by decide), born_add, normalized]
 
 /-! ## The race -/
 

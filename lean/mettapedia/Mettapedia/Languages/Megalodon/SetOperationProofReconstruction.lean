@@ -27,11 +27,11 @@ private def knownPosition (declarations : List KnownDecl) (name : Name) (raw : T
   | head :: tail =>
       if same : (head.name == name) = true then
         have literal : some head.proposition = some raw := by
-          simpa only [lookupKnownList?, if_pos same] using found
+          simpa only [lookupKnownList?, ite_eq_left same] using found
         exact ⟨⟨0, by simp⟩, Option.some.inj literal⟩
       else
         have rest : lookupKnownList? tail name = some raw := by
-          simpa only [lookupKnownList?, if_neg same] using found
+          simpa only [lookupKnownList?, ite_eq_right same] using found
         let later := knownPosition tail name raw rest
         exact ⟨later.val.succ, later.property⟩
 termination_by declarations.length

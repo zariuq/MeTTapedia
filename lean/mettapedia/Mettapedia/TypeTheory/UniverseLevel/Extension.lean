@@ -103,10 +103,10 @@ theorem map_absorb (f : Embedding L L') (c : L) (s : Nat) :
   cases decision : decide (c ≤ ofNat s) with
   | true =>
     have held := of_decide_eq_true decision
-    rw [if_pos held, if_pos (flip.mpr held), f.map_bot]
+    rw [ite_eq_left held, ite_eq_left (flip.mpr held), f.map_bot]
   | false =>
     have missed := of_decide_eq_false decision
-    rw [if_neg missed, if_neg (flip.not.mpr missed)]
+    rw [ite_eq_right missed, ite_eq_right (flip.not.mpr missed)]
 
 theorem map_succNF (f : Embedding L L') :
     ∀ nf : LevelNF L, succNF (map f nf) = map f (succNF nf)
@@ -333,9 +333,9 @@ theorem LevelExpr.map_subst_instantiate (f : K → K') (x : Nat) (c : K) (e : Le
   funext i
   unfold LevelExpr.instantiate
   by_cases h : i = x
-  · rw [if_pos h, if_pos h]
+  · rw [ite_eq_left h, ite_eq_left h]
     rfl
-  · rw [if_neg h, if_neg h]
+  · rw [ite_eq_right h, ite_eq_right h]
     rfl
 
 /-- **The supremum over a bounded variable commutes with an initial embedding.** -/
@@ -356,12 +356,12 @@ theorem LevelExpr.boundedSup_map {f : Embedding K K'} (initial : f.Initial) (x :
     rw [LevelExpr.occurs_map]
     cases LevelExpr.occurs x e with
     | true =>
-      rw [if_pos rfl, if_pos rfl]
+      rw [ite_eq_left rfl, ite_eq_left rfl]
       show LevelExpr.max ((e.subst (LevelExpr.instantiate x (.const bot))).map f)
         (.const (f c)) = _
       rw [LevelExpr.map_subst_instantiate, f.map_bot]
     | false =>
-      rw [if_neg (by simp), if_neg (by simp), LevelExpr.map_subst_instantiate, f.map_bot]
+      rw [ite_eq_right (by simp), ite_eq_right (by simp), LevelExpr.map_subst_instantiate, f.map_bot]
 
 /-- A comparison under bounds of expressions with natural-number constants and bounds has
 the same answer over the natural numbers and over any level order with predecessors. -/

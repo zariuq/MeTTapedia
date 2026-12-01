@@ -110,7 +110,7 @@ theorem uint8_toNat_ofNat_mod (v : Nat) : (UInt8.ofNat (v % 256)).toNat = v % 25
 theorem encBytes_natLiteral_small (x : Nat) (h : x < 256) :
     encBytes (natLiteral x) = cCons (encNat x) cNil := by
   have hx : (UInt8.ofNat x).toNat = x := by simp only [UInt8.toNat_ofNat', Nat.reducePow]; omega
-  simp only [natLiteral, h, if_true, encBytes_cons, hx, encBytes_nil]
+  simp only [natLiteral, h, ite_true, encBytes_cons, hx, encBytes_nil]
 
 theorem encBytes_leBytes_succ (w v : Nat) :
     encBytes (leBytes (w + 1) v) = cCons (encNat (v % 256)) (encBytes (leBytes w (v / 256))) := by
@@ -162,7 +162,7 @@ theorem ms_rNatlitLarge : ∀ n q1 q2 q3 q4 q5 q6 q7 q8 r1 r2 r3 r4 r5 r6 r7 r8 
   obtain ⟨e6, rfl⟩ := divmod256_step h6 e5
   obtain ⟨e7, rfl⟩ := divmod256_step h7 e6
   obtain ⟨_, rfl⟩ := divmod256_step h8 e7
-  rw [natLiteral, if_neg (by omega)]
+  rw [natLiteral, ite_eq_right (by omega)]
   simp only [leBytes, encBytes_cons, uint8_toNat_ofNat_mod, encBytes_nil]
 
 /-! ## Theorems -/
@@ -214,8 +214,8 @@ theorem ms_rInst : ∀ phi fid fbs n v dv psi : Pattern,
     simp [bindersOf, hinfo, SymInfo.arity]
   refine ⟨ψ, rfl, Derives.instantiate (F := sid) hdφ hwf ?_⟩
   simp only [instantiateStatement, hinfo]
-  rw [if_pos ⟨hkinfo, by rw [← harity]; exact hle⟩, ← harity, hinst]
-  simp only [hdψ, if_true]
+  rw [ite_eq_left ⟨hkinfo, by rw [← harity]; exact hle⟩, ← harity, hinst]
+  simp only [hdψ, ite_true]
 
 section Literals
 variable {T}

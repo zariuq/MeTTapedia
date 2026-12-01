@@ -203,7 +203,7 @@ theorem model_laws : model.Laws where
         · by_cases h₂ : a = allPredN
           · subst h₂
             rfl
-          · rw [if_neg h₁, if_neg h₂] at found
+          · rw [ite_eq_right h₁, ite_eq_right h₂] at found
             cases found
       eq := fun found => by cases found
       impNotEq := rfl }
@@ -217,15 +217,15 @@ theorem codes_quantifiers {a : DeclName} {T : Tm Tower.Head 0} (found : codes.qu
     (a = allPropN ∧ T = .const propN) ∨ (a = allPredN ∧ T = .pi (.const propN) (.const propN)) := by
   simp only [codes] at found
   by_cases h₁ : a = allPropN
-  · rw [if_pos h₁] at found
+  · rw [ite_eq_left h₁] at found
     cases found
     exact .inl ⟨h₁, rfl⟩
-  · rw [if_neg h₁] at found
+  · rw [ite_eq_right h₁] at found
     by_cases h₂ : a = allPredN
-    · rw [if_pos h₂] at found
+    · rw [ite_eq_left h₂] at found
       cases found
       exact .inr ⟨h₂, rfl⟩
-    · rw [if_neg h₂] at found
+    · rw [ite_eq_right h₂] at found
       cases found
 
 theorem codes_read : CodesRead model codes where
@@ -284,10 +284,10 @@ theorem sound_base : Sound signature.baseRules model where
         change (if c = jN then some (elimType U0 U0) else none) = some T at declared
         by_cases hj : c = jN
         · subst hj
-          rw [if_pos rfl] at declared
+          rw [ite_eq_left rfl] at declared
           cases declared
           exact valid_j
-        · rw [if_neg hj] at declared
+        · rw [ite_eq_right hj] at declared
           cases declared
 
 /-! ## The model computes the recursor -/

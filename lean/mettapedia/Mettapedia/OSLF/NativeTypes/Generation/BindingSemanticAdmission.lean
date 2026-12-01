@@ -362,7 +362,7 @@ def sort? (language : LanguageDef) (source : TypeExpr) : Option (DeclaredSort la
 theorem sort?_readback {language : LanguageDef} (source : DeclaredSort language) :
     sort? language source.val = some source := by
   unfold sort?
-  rw [dif_pos ((declaredTypeCheck_exact language source.val).mpr source.property)]
+  rw [dite_eq_left ((declaredTypeCheck_exact language source.val).mpr source.property)]
 
 theorem sort?_source {language : LanguageDef} {source : TypeExpr} {sorted : DeclaredSort language}
     (accepted : sort? language source = some sorted) : sorted.val = source := by

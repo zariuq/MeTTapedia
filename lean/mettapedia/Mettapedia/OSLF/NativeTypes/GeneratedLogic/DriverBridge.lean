@@ -805,12 +805,12 @@ def closing (index : Fin (width used)) : Formula 0 :=
 theorem closesPositive (leaf : Leaf) : closing used formulaOf (positiveIndex used leaf) = test used formulaOf leaf := by
   have := List.idxOf_le_length (a := leaf) (l := used)
   unfold closing positiveIndex test
-  rw [if_pos (by simp only; omega)]
+  rw [ite_eq_left (by simp only; omega)]
 
 theorem closesNegative (leaf : Leaf) :
     closing used formulaOf (negativeIndex used leaf) = (test used formulaOf leaf).dual := by
   unfold closing negativeIndex test
-  rw [if_neg (by simp only; omega)]
+  rw [ite_eq_right (by simp only; omega)]
   simp only [Nat.add_sub_cancel_left]
 
 omit [DecidableEq Leaf] in
@@ -830,7 +830,7 @@ theorem closingForward (forward : ∀ leaf ∈ used, (formulaOf leaf).forward = 
 /-- **A listed test's formula is its own.** -/
 theorem test_of_mem {leaf : Leaf} (member : leaf ∈ used) : test used formulaOf leaf = formulaOf leaf := by
   unfold test formulaAt
-  rw [dif_pos (List.idxOf_lt_length_of_mem member), List.getElem_idxOf]
+  rw [dite_eq_left (List.idxOf_lt_length_of_mem member), List.getElem_idxOf]
 
 end LeafTable
 

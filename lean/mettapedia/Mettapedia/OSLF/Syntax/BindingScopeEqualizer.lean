@@ -80,7 +80,7 @@ def strengthener : Strengthener equalizer.inclusion where
   un_rho := by
     intro sort position
     unfold recognize
-    rw [dif_pos (equalizer.commutes sort position), equalizer.recover_pair]
+    rw [dite_eq_left (equalizer.commutes sort position), equalizer.recover_pair]
   rho_un := by
     intro sort position original found
     unfold recognize at found

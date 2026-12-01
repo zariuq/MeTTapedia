@@ -67,7 +67,7 @@ theorem let_replies {space : Space} {dispatch : GroundedDispatch} (pattern value
   simp only [List.cons_append, List.nil_append]
   rw [evalAtom_held]
   have held : (pattern != pattern && isEmptyOrError pattern) = false := by simp
-  simp only [List.flatMap_cons, List.flatMap_nil, List.append_nil, held, Bool.false_eq_true, if_false]
+  simp only [List.flatMap_cons, List.flatMap_nil, List.append_nil, held, Bool.false_eq_true, ite_false]
   rw [interpretArgs]
   rw [List.map_flatMap]
   rw [List.map_eq_flatMap]
@@ -81,7 +81,7 @@ theorem let_replies {space : Space} {dispatch : GroundedDispatch} (pattern value
     simp [hf, fault, hfa]
   · have hf : (answer.1 != value && isEmptyOrError answer.1) = false := by
       simpa [Fault] using fault
-    simp only [hf, Bool.false_eq_true, if_false, fault]
+    simp only [hf, Bool.false_eq_true, ite_false, fault]
     rw [interpretArgs, evalAtom_held]
     simp [interpretArgs, argumentsSucceeded, unpackArguments, argumentPacket, argumentValues]
 
@@ -104,7 +104,7 @@ theorem switch_replies {space : Space} {dispatch : GroundedDispatch} (key : Atom
     simp [hf, fault]
   · have hf : (answer.1 != key && isEmptyOrError answer.1) = false := by
       simpa [Fault] using fault
-    simp only [hf, Bool.false_eq_true, if_false, fault]
+    simp only [hf, Bool.false_eq_true, ite_false, fault]
     have expr : evalAtom space dispatch (.expression cases) Atom.expressionType answer.2 (fuel + 1)
         (answer.1 :: live) = [(.expression cases, answer.2)] := by
       rw [evalAtom]
@@ -160,7 +160,7 @@ theorem let_answers {space : Space} {dispatch : GroundedDispatch} {pattern value
   intro answer _
   by_cases fault : Fault value answer = true
   · by_cases err : isErrorAtom answer.1 = true
-    · simp only [fault, err, and_self, if_true]
+    · simp only [fault, err, and_self, ite_true]
       exact fault_delivered err answer.2 (fuel + 4) live
     · simp [fault, err]
   · simp [fault]
@@ -198,7 +198,7 @@ theorem switch_answers {space : Space} {dispatch : GroundedDispatch} {key expect
   intro answer _
   by_cases fault : Fault key answer = true
   · by_cases err : isErrorAtom answer.1 = true
-    · simp only [fault, err, and_self, if_true]
+    · simp only [fault, err, and_self, ite_true]
       exact fault_delivered err answer.2 (fuel + 3) live
     · simp [fault, err]
   · simp [fault]

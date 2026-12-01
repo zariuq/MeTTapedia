@@ -46,7 +46,7 @@ theorem held_formation_executes_quote {context : OutputPlan.Context} {equation :
     funext term
     exact Unifying.resolve_of_unbound term (by intro name present; rfl)
   simp only [OutputPlan.normalized, OutputPlan.Supply.plan, OutputPlan.Plan.value, normal, id_eq,
-    OutputPlan.Plan.execute, OutputPlan.sequence, beq_self_eq_true, if_true]
+    OutputPlan.Plan.execute, OutputPlan.sequence, beq_self_eq_true, ite_true]
 
 /-- The common clause renamer acts on the actual held body, including every
 open field. It does not freshen the formal independently of that body. -/

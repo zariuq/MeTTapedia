@@ -178,9 +178,9 @@ theorem extend_binds {θ θ' : Bindings σ} {p : Term σ} {v : GroundTerm σ}
   let other : Term σ := if τ₁ x = Term.var x then v.toTerm else Term.var x
   have differs : other ≠ τ₁ x := by
     by_cases identity : τ₁ x = Term.var x
-    · simp only [other, identity, if_true]
+    · simp only [other, identity, ite_true]
       exact ground_ne_var v x
-    · simp only [other, identity, if_false]
+    · simp only [other, identity, ite_false]
       exact fun same => identity same.symm
   let τ₂ : Subst σ := fun y => if y = x then other else τ₁ y
   have agree₂ : ∀ y h, (y, h) ∈ θ ++ new → τ₂ y = h.toTerm := by
@@ -188,7 +188,7 @@ theorem extend_binds {θ θ' : Bindings σ} {p : Term σ} {v : GroundTerm σ}
     by_cases same : y = x
     · subst same
       exact absurd ⟨h, inside⟩ unbound
-    · simp only [τ₂, same, if_false]
+    · simp only [τ₂, same, ite_false]
       exact agree₁ y h inside
   have sound₁ := collectBindingsList_sound [p] [v] new collected τ₁
     (fun y h inside => agree₁ y h (List.mem_append_right _ inside))
@@ -196,7 +196,7 @@ theorem extend_binds {θ θ' : Bindings σ} {p : Term σ} {v : GroundTerm σ}
     (fun y h inside => agree₂ y h (List.mem_append_right _ inside))
   simp only [List.map_cons, List.map_nil, List.cons.injEq, and_true] at sound₁ sound₂
   have same := RuleSyntax.SetStoreSyntax.agree_of_apply_eq τ₁ τ₂ p (sound₁.trans sound₂.symm) x mentions
-  simp only [τ₂, if_true] at same
+  simp only [τ₂, ite_true] at same
   exact differs same.symm
 
 /-- Accepted premises keep earlier bindings and bind every variable of their patterns. -/

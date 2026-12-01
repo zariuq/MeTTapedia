@@ -268,8 +268,8 @@ theorem drift_two_winners :
   · cases v <;> simp [drifting]
   · cases p <;> cases q <;> simp [drifting]
     all_goals omega
-  · simp only [drifting, if_true]; omega
-  · simp only [drifting, if_true]; omega
+  · simp only [drifting, ite_true]; omega
+  · simp only [drifting, ite_true]; omega
   · intro v apart _ before
     cases v
     · exact apart rfl

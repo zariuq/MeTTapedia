@@ -192,10 +192,10 @@ theorem raise_of_not_mentions :
   | .const _, _, _, _ => rfl
   | .param i, c, σ, h => by
     have unsolved : S i = false := h
-    simp only [raise, unsolved, Bool.false_eq_true, if_false]
+    simp only [raise, unsolved, Bool.false_eq_true, ite_false]
   | .succ e, c, σ, h => by
     have inner : mentions S e = false := h
-    simp only [raise, inner, Bool.false_eq_true, if_false]
+    simp only [raise, inner, Bool.false_eq_true, ite_false]
   | .max a b, c, σ, h => by
     have parts : mentions S a = false ∧ mentions S b = false := Bool.or_eq_false_iff.mp h
     simp only [raise, parts.1, parts.2]
@@ -210,7 +210,7 @@ theorem raise_extends :
     simp only [raise, Option.some.injEq] at h
     subst h
     by_cases solved : S i = true
-    · rw [if_pos solved]
+    · rw [ite_eq_left solved]
       refine ⟨fun j => ?_, fun j unsolved => ?_⟩
       · by_cases same : j = i
         · subst same
@@ -221,11 +221,11 @@ theorem raise_extends :
           rw [same, solved] at unsolved
           exact absurd unsolved (by decide)
         rw [Function.update_of_ne other]
-    · rw [if_neg solved]
+    · rw [ite_eq_right solved]
       exact Extends.refl S σ
   | .succ e, c, σ, σ', h => by
     by_cases inner : mentions S e = true
-    · simp only [raise, inner, if_true] at h
+    · simp only [raise, inner, ite_true] at h
       cases under : B.under c with
       | none =>
         rw [under] at h
@@ -233,7 +233,7 @@ theorem raise_extends :
       | some u =>
         rw [under] at h
         exact raise_extends e u σ σ' h
-    · simp only [raise, inner, Bool.false_eq_true, if_false, Option.some.injEq] at h
+    · simp only [raise, inner, Bool.false_eq_true, ite_false, Option.some.injEq] at h
       subst h
       exact Extends.refl S σ
   | .max a b, c, σ, σ', h => by
@@ -242,7 +242,7 @@ theorem raise_extends :
     · cases h
       exact Extends.refl S σ
     · by_cases prime : B.prime c = true
-      · rw [if_pos prime] at h
+      · rw [ite_eq_left prime] at h
         cases decided : B.le c (value σ a) with
         | none =>
           rw [decided] at h
@@ -254,10 +254,10 @@ theorem raise_extends :
             cases h
             exact Extends.refl S σ
           | false => exact raise_extends b c σ σ' h
-      · rw [if_neg prime] at h
+      · rw [ite_eq_right prime] at h
         exact nomatch h
     · by_cases prime : B.prime c = true
-      · rw [if_pos prime] at h
+      · rw [ite_eq_left prime] at h
         cases decided : B.le c (value σ b) with
         | none =>
           rw [decided] at h
@@ -269,7 +269,7 @@ theorem raise_extends :
             cases h
             exact Extends.refl S σ
           | false => exact raise_extends a c σ σ' h
-      · rw [if_neg prime] at h
+      · rw [ite_eq_right prime] at h
         exact nomatch h
     · exact nomatch h
 
@@ -280,14 +280,14 @@ theorem raise_reaches :
   | .const _, _, _, _, _, solved => nomatch solved
   | .param i, c, σ, σ', h, solved => by
     have solved' : S i = true := solved
-    simp only [raise, solved', if_true, Option.some.injEq] at h
+    simp only [raise, solved', ite_true, Option.some.injEq] at h
     subst h
     show c ≤ Function.update σ i (σ i ⊔ c) i
     rw [Function.update_self]
     exact le_sup_right
   | .succ e, c, σ, σ', h, solved => by
     have inner : mentions S e = true := solved
-    simp only [raise, inner, if_true] at h
+    simp only [raise, inner, ite_true] at h
     cases under : B.under c with
     | none =>
       rw [under] at h
@@ -305,7 +305,7 @@ theorem raise_reaches :
       rw [none_] at solved
       exact nomatch solved
     · by_cases prime : B.prime c = true
-      · rw [if_pos prime] at h
+      · rw [ite_eq_left prime] at h
         cases decided : B.le c (value σ a) with
         | none =>
           rw [decided] at h
@@ -317,10 +317,10 @@ theorem raise_reaches :
             cases h
             exact le_trans (B.le_true decided) le_sup_left
           | false => exact le_trans (raise_reaches b c σ σ' h right) le_sup_right
-      · rw [if_neg prime] at h
+      · rw [ite_eq_right prime] at h
         exact nomatch h
     · by_cases prime : B.prime c = true
-      · rw [if_pos prime] at h
+      · rw [ite_eq_left prime] at h
         cases decided : B.le c (value σ b) with
         | none =>
           rw [decided] at h
@@ -332,7 +332,7 @@ theorem raise_reaches :
             cases h
             exact le_trans (B.le_true decided) le_sup_right
           | false => exact le_trans (raise_reaches a c σ σ' h left) le_sup_left
-      · rw [if_neg prime] at h
+      · rw [ite_eq_right prime] at h
         exact nomatch h
     · exact nomatch h
 
@@ -348,7 +348,7 @@ theorem raise_forced :
     simp only [raise, Option.some.injEq] at h
     subst h
     by_cases solved : S i = true
-    · rw [if_pos solved]
+    · rw [ite_eq_left solved]
       refine ⟨fun j => ?_, fun j unsolved => ?_⟩
       · by_cases same : j = i
         · subst same
@@ -361,11 +361,11 @@ theorem raise_forced :
           exact absurd unsolved (by decide)
         rw [Function.update_of_ne other]
         exact above.agree j unsolved
-    · rw [if_neg solved]
+    · rw [ite_eq_right solved]
       exact above
   | .succ e, c, σ, σ', h, τ, above, reach => by
     by_cases inner : mentions S e = true
-    · simp only [raise, inner, if_true] at h
+    · simp only [raise, inner, ite_true] at h
       cases under : B.under c with
       | none =>
         rw [under] at h
@@ -373,7 +373,7 @@ theorem raise_forced :
       | some u =>
         rw [under] at h
         exact raise_forced e u σ σ' h τ above ((B.under_spec under _).mp reach)
-    · simp only [raise, inner, Bool.false_eq_true, if_false, Option.some.injEq] at h
+    · simp only [raise, inner, Bool.false_eq_true, ite_false, Option.some.injEq] at h
       subst h
       exact above
   | .max a b, c, σ, σ', h, τ, above, reach => by
@@ -383,7 +383,7 @@ theorem raise_forced :
     · cases h
       exact above
     · by_cases prime : B.prime c = true
-      · rw [if_pos prime] at h
+      · rw [ite_eq_left prime] at h
         cases decided : B.le c (value σ a) with
         | none =>
           rw [decided] at h
@@ -399,10 +399,10 @@ theorem raise_forced :
             rcases B.prime_spec prime _ _ reach' with other | here
             · exact absurd other (B.le_false decided)
             · exact raise_forced b c σ σ' h τ above here
-      · rw [if_neg prime] at h
+      · rw [ite_eq_right prime] at h
         exact nomatch h
     · by_cases prime : B.prime c = true
-      · rw [if_pos prime] at h
+      · rw [ite_eq_left prime] at h
         cases decided : B.le c (value σ b) with
         | none =>
           rw [decided] at h
@@ -418,7 +418,7 @@ theorem raise_forced :
             rcases B.prime_spec prime _ _ reach' with here | other
             · exact raise_forced a c σ σ' h τ above here
             · exact absurd other (B.le_false decided)
-      · rw [if_neg prime] at h
+      · rw [ite_eq_right prime] at h
         exact nomatch h
     · exact nomatch h
 
@@ -827,7 +827,7 @@ theorem trial_step_loses_solution :
       rintro rfl
       exact absurd unsolved (by decide)
     show (if i = 0 then 3 else 0) = 0
-    rw [if_neg other]
+    rw [ite_eq_right other]
   · simp only [fixedAtThree, List.mem_cons, List.not_mem_nil, or_false] at mem
     subst mem
     rfl

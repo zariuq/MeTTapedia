@@ -129,7 +129,7 @@ def tableListing (todo : List Pattern) (table : List Entry) (certified : Bool)
     obtain ⟨isCertified, visited⟩ := enoughAt
     obtain ⟨entry, inside, sameRedex, sameRule, sameTarget⟩ := TableCertified.complete (checked isCertified) visited valid
     refine ⟨entry.2.1, ?_, admits_of_ruleIndex sameRule⟩
-    rw [if_pos isCertified]
+    rw [ite_eq_left isCertified]
     simp only [tableStepper, List.mem_map, List.mem_filter, beq_iff_eq]
     exact ⟨entry, ⟨inside, sameRedex⟩, by rw [← sameTarget]⟩
 

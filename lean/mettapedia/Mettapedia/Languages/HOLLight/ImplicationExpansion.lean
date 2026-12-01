@@ -471,7 +471,7 @@ theorem implicationOperands?_complete (input : CanonicalTerm) (left right : Cano
         unfold implicationOperands?
         simp only [impAppDB]
         have sameSymbol := (DBTerm.same_eq_true_iff impDB impDB).mpr rfl
-        rw [dif_pos sameSymbol]
+        rw [dite_eq_left sameSymbol]
         split
         · rename_i type actual
           have equal := Option.some.inj (actual.symm.trans checkedLeft)
@@ -481,7 +481,7 @@ theorem implicationOperands?_complete (input : CanonicalTerm) (left right : Cano
             have equal := Option.some.inj (actual.symm.trans checkedRight)
             subst type
             have sameBool := (Ty.same_eq_true_iff Ty.bool Ty.bool).mpr rfl
-            rw [dif_pos sameBool, dif_pos sameBool]
+            rw [dite_eq_left sameBool, dite_eq_left sameBool]
           · rename_i rejected
             rw [checkedRight] at rejected
             contradiction

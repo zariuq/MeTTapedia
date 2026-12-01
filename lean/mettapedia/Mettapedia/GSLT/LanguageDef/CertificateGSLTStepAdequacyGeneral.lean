@@ -574,13 +574,13 @@ private theorem mergeStep_some_inversion {accumulated merged : Bindings}
           (if (existing == entry.2) = true then some accumulated else none) =
             some merged := step
       by_cases sameValue : (existing == entry.2) = true
-      · rw [if_pos sameValue] at step'
+      · rw [ite_eq_left sameValue] at step'
         have valueEq : existing = entry.2 := by simpa using sameValue
         refine Or.inr ⟨?_, (Option.some.inj step').symm⟩
         unfold Bindings.lookup
         rw [found, ← valueEq]
         rfl
-      · rw [if_neg sameValue] at step'
+      · rw [ite_eq_right sameValue] at step'
         cases step'
 
 /-- Folding merge steps preserves every successful lookup of the
@@ -721,7 +721,7 @@ private theorem foldl_mergeStep_some_of_agree {ambient : Bindings} :
             refine ⟨accumulated, ?_, accAgrees⟩
             show (if (existing == entry.2) = true then some accumulated
               else none) = some accumulated
-            rw [if_pos (by simpa using valueEq)]
+            rw [ite_eq_left (by simpa using valueEq)]
       obtain ⟨middle, step, middleAgrees⟩ := stepResult
       obtain ⟨merged, fold, mergedAgrees⟩ :=
         inductionHypothesis middle middleAgrees restAgrees
@@ -1116,11 +1116,11 @@ theorem lookupArgumentAt?_eq_zip_lookup :
           simp only [lookupArgumentAt?, zipBindings]
           by_cases nameMatch : formalName = name
           · subst nameMatch
-            rw [if_pos rfl]
+            rw [ite_eq_left rfl]
             unfold Bindings.lookup
             rw [List.find?_cons_of_pos (by simp)]
             rfl
-          · rw [if_neg (by simp [nameMatch])]
+          · rw [ite_eq_right (by simp [nameMatch])]
             unfold Bindings.lookup
             rw [List.find?_cons_of_neg (by simpa using nameMatch)]
             exact inductionHypothesis
@@ -2500,7 +2500,7 @@ theorem generated_rewrite_instantiation (source : DirectTraceLanguage)
     (rewriteStepRule rewrite) arguments (rewriteStepRule_sideConditions rewrite)
   simp only [instantiateRule?, generatedValidated_fst]
   rw [generated_lookup_rewrite source nodupNames rewriteMember]
-  simp only [argumentsValid, if_true, sideConditionsTrue,
+  simp only [argumentsValid, ite_true, sideConditionsTrue,
     instantiateSchemas?, instantiateSchema?, rewriteStepRule_premises,
     rewriteStepRule_conclusion, premisesAligned, conclusionAligned,
     option_some_bind, applyBindings_stepJudgment]
@@ -2696,7 +2696,7 @@ private theorem general_sound_bounded (source : DirectTraceLanguage)
               have sideConditionsTrue := RuleSchema.sideConditionsHold_of_empty
                 (rewriteStepRule rewrite) ruleInstance.arguments
                 (rewriteStepRule_sideConditions rewrite)
-              rw [if_pos argumentsValid, if_pos sideConditionsTrue]
+              rw [ite_eq_left argumentsValid, ite_eq_left sideConditionsTrue]
                 at executable
               simp only [instantiateSchemas?, instantiateSchema?,
                 rewriteStepRule_premises, rewriteStepRule_conclusion,
@@ -2778,7 +2778,7 @@ private theorem general_sound_bounded (source : DirectTraceLanguage)
               · intro stepSource stepTarget goalEq'
                 exact absurd goalEq'
                   (stepJudgment_ne_stepsJudgment _ _ _ _)
-            · rw [if_neg argumentsValid] at executable
+            · rw [ite_eq_right argumentsValid] at executable
               simp at executable
           · -- The reflexivity schema.
             by_cases argumentsValid : argumentsValidAt
@@ -2786,7 +2786,7 @@ private theorem general_sound_bounded (source : DirectTraceLanguage)
             · obtain ⟨point, argumentsEq, wfPoint⟩ :=
                 argumentsValidAt_one_inversion
                   (by simpa [stepReflRule] using argumentsValid)
-              rw [if_pos argumentsValid] at executable
+              rw [ite_eq_left argumentsValid] at executable
               rw [argumentsEq] at executable
               simp [stepReflRule, RuleSchema.sideConditionsHold,
                 instantiateSchemas?, instantiateSchema?,
@@ -2806,7 +2806,7 @@ private theorem general_sound_bounded (source : DirectTraceLanguage)
                     stepsJudgment point point =
                       stepsJudgment stepSource stepTarget)
                 rw [← sourceEq, ← targetEq]
-            · rw [if_neg argumentsValid] at executable
+            · rw [ite_eq_right argumentsValid] at executable
               simp at executable
           · -- The transitivity schema.
             by_cases argumentsValid : argumentsValidAt
@@ -2815,7 +2815,7 @@ private theorem general_sound_bounded (source : DirectTraceLanguage)
                   wfM, wfT⟩ :=
                 argumentsValidAt_three_inversion
                   (by simpa [stepTransRule] using argumentsValid)
-              rw [if_pos argumentsValid] at executable
+              rw [ite_eq_left argumentsValid] at executable
               rw [argumentsEq] at executable
               simp [stepTransRule, RuleSchema.sideConditionsHold,
                 instantiateSchemas?, instantiateSchema?,
@@ -2848,7 +2848,7 @@ private theorem general_sound_bounded (source : DirectTraceLanguage)
                       stepsJudgment stepSource stepTarget)
                 rw [← sourceEq, ← targetEq]
                 exact Relation.ReflTransGen.head stepFact starFact
-            · rw [if_neg argumentsValid] at executable
+            · rw [ite_eq_right argumentsValid] at executable
               simp at executable
 
 /-- Soundness of a single checked derivation. -/

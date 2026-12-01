@@ -103,7 +103,7 @@ theorem absorption_not_isometry {h c : Cfg} (hh : nf h) (hc : ¬ nf c) (reach : 
   intro iso
   have hne : h ≠ c := fun e => hc (e ▸ hh)
   have := iso h (by simp) c (by simp)
-  rw [if_neg hne] at this
+  rw [ite_eq_right hne] at this
   exact absorption hh hc reach this
 
 /-- **Termination is not unitary**: if a running configuration reaches a normal form, the
@@ -197,9 +197,9 @@ theorem overlap_haltTagged (k : Fin (β + 1)) {x y : Tagged Cfg β} (hx : x ∈ 
   simp only [layer, Finset.mem_filter, Finset.mem_univ, true_and] at hx hy
   by_cases run : s = none ∧ ¬ nf c ∧ t = none ∧ ¬ nf d
   · obtain ⟨rfl, hc, rfl, hd⟩ := run
-    rw [if_pos ⟨rfl, hc, rfl, hd⟩]
+    rw [ite_eq_left ⟨rfl, hc, rfl, hd⟩]
     exact overlap_haltTagged_running k hc hd
-  · rw [if_neg run]
+  · rw [ite_eq_right run]
     by_cases singleX : s ≠ none ∨ nf c
     · rw [overlap_of_col_eq_single_left (col_haltTagged_single k singleX)]
       cases t with
@@ -266,12 +266,12 @@ theorem isometryOn_haltTagged_iff (k : Fin (β + 1)) :
   · intro iso x hx y hy
     rw [overlap_haltTagged k hx hy]
     split_ifs with run hxy hxy
-    · rw [iso x.1 (by simpa using run.2.1) y.1 (by simpa using run.2.2.2), if_pos (by
+    · rw [iso x.1 (by simpa using run.2.1) y.1 (by simpa using run.2.2.2), ite_eq_left (by
         obtain ⟨c, s⟩ := x
         obtain ⟨d, t⟩ := y
         simp only [Prod.mk.injEq] at hxy
         exact hxy.1)]
-    · rw [iso x.1 (by simpa using run.2.1) y.1 (by simpa using run.2.2.2), if_neg (by
+    · rw [iso x.1 (by simpa using run.2.1) y.1 (by simpa using run.2.2.2), ite_eq_right (by
         obtain ⟨c, s⟩ := x
         obtain ⟨d, t⟩ := y
         intro hcd
@@ -304,7 +304,7 @@ theorem absorption_repaired :
     have := (Finset.mem_filter.mp hd).2
     omega
   subst hc' hd'
-  rw [if_pos rfl, overlap, Fin.sum_univ_two]
+  rw [ite_eq_left rfl, overlap, Fin.sum_univ_two]
   simp [terminates]
 
 end Control

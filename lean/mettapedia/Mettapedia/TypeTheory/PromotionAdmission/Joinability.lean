@@ -495,22 +495,22 @@ def joinCheck (R : List (Rule F V)) :
     intro j small large le
     unfold joinRun
     by_cases format : rulesWellFormed R = true
-    · simp only [format, dif_pos]
+    · simp only [format, dite_eq_left]
       by_cases joined : joinedAt R small j.1 j.2 = true
-      · rw [dif_pos joined, dif_pos (joinedAt_mono le joined)]
+      · rw [dite_eq_left joined, dite_eq_left (joinedAt_mono le joined)]
         exact .established _ _
-      · rw [dif_neg joined]
+      · rw [dite_eq_right joined]
         by_cases saturated : saturatedAt R small j.1 = true ∧ saturatedAt R small j.2 = true
-        · rw [dif_pos saturated]
+        · rw [dite_eq_left saturated]
           obtain ⟨sat₁, same₁⟩ := saturated_persists saturated.1 le
           obtain ⟨sat₂, same₂⟩ := saturated_persists saturated.2 le
           have notJoined : ¬ joinedAt R large j.1 j.2 = true := by
             intro joinedLarge
             obtain ⟨u, left, right⟩ := joinedAt_iff.mp joinedLarge
             exact joined (joinedAt_iff.mpr ⟨u, (same₁ u).mp left, (same₂ u).mp right⟩)
-          rw [dif_neg notJoined, dif_pos ⟨sat₁, sat₂⟩]
+          rw [dite_eq_right notJoined, dite_eq_left ⟨sat₁, sat₂⟩]
           exact .refuted _ _
-        · rw [dif_neg saturated]
+        · rw [dite_eq_right saturated]
           split
           · exact .incompleteEstablished _ _
           · split

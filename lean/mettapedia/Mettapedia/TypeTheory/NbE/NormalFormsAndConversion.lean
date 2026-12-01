@@ -512,14 +512,14 @@ theorem compare_step_mono {reducer : ExecutableReduction.Reducer R}
       | head val =>
           dsimp only at h ⊢
           by_cases hU : R.isUniverse val
-          · rw [dif_pos hU] at h ⊢
+          · rw [dite_eq_left hU] at h ⊢
             cases hTy : ExecutableConversion.types R reducer fuel Γ t u with
             | none => simp [hTy] at h
             | some cTy =>
                 obtain ⟨cTy', hTy'⟩ := ihTypes hTy
                 rw [hTy']
                 exact ⟨_, rfl⟩
-          · rw [dif_neg hU] at h ⊢
+          · rw [dite_eq_right hU] at h ⊢
             exact ihCompareNeutral h
       | id carrier a b =>
           dsimp only at h ⊢
@@ -649,9 +649,9 @@ theorem types_step_mono {reducer : ExecutableReduction.Reducer R}
             case head b =>
               dsimp only at h ⊢
               by_cases hSame : a = b ∨ R.headEq a b
-              · rw [dif_pos hSame]
+              · rw [dite_eq_left hSame]
                 exact ⟨_, rfl⟩
-              · rw [dif_neg hSame] at h
+              · rw [dite_eq_right hSame] at h
                 cases h
           case pi dom body =>
             cases sVal <;> try (dsimp only at h ⊢; exact hFallback h)
@@ -962,7 +962,7 @@ theorem ExecutableConversion.compare_complete_sort {reducer : ExecutableReductio
   refine ⟨fuel + 1, ?_⟩
   unfold ExecutableConversion.compare
   rw [hT']
-  simp only [Option.bind_eq_bind, Option.bind, dif_pos hu]
+  simp only [Option.bind_eq_bind, Option.bind, dite_eq_left hu]
   rw [hSub']
   exact ⟨_, rfl⟩
 
@@ -1047,7 +1047,7 @@ theorem ExecutableConversion.compare_complete_spine {reducer : ExecutableReducti
   | sigma d b => exact False.elim (hNotSigma d b rfl)
   | head val =>
       dsimp only
-      rw [dif_neg (hNotUniv val rfl)]
+      rw [dite_eq_right (hNotUniv val rfl)]
       exact hCN'
   | id carrier a b =>
       dsimp only
@@ -1079,7 +1079,7 @@ theorem ExecutableConversion.types_complete_heads {reducer : ExecutableReduction
   simp only [Option.bind_eq_bind, Option.bind]
   rw [hB']
   dsimp only [Option.bind]
-  rw [dif_pos hSame]
+  rw [dite_eq_left hSame]
   exact ⟨_, rfl⟩
 
 theorem ExecutableConversion.types_complete_pi {reducer : ExecutableReduction.Reducer R}
@@ -1205,7 +1205,7 @@ theorem ExecutableConversion.neutral_complete_var (reducer : ExecutableReduction
       some ⟨Ctx.lookup Γ i, c⟩ := by
   unfold ExecutableConversion.neutral
   dsimp only
-  rw [dif_pos rfl]
+  rw [dite_eq_left rfl]
   exact ⟨_, rfl⟩
 
 theorem ExecutableConversion.neutral_complete_const (reducer : ExecutableReduction.Reducer R)
@@ -1215,7 +1215,7 @@ theorem ExecutableConversion.neutral_complete_const (reducer : ExecutableReducti
       some ⟨liftClosed type, c⟩ := by
   unfold ExecutableConversion.neutral
   dsimp only
-  rw [dif_pos rfl]
+  rw [dite_eq_left rfl]
   split
   next type' hEq =>
     rw [hKnown] at hEq

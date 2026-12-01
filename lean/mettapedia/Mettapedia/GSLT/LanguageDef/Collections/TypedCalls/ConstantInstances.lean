@@ -200,13 +200,13 @@ theorem constant_guard {f : String} {D F : Ty String} (row : Γ f = [D]) (noMeta
     rw [sat_iff_allows]
     exact exists_congr fun σ => constant_allows k S fresh σ
   by_cases h : ∃ σ, Allows S σ ∧ ∃ ρ : String → Ty Empty, D.bind ρ = F.bind σ
-  · rw [if_pos (iff.mpr h)] at gt
-    rw [if_pos h, guard_of_getType _ _ _ _ _ (by rw [gt]; exact Multiset.singleton_ne_zero _), gt]
-  · rw [if_neg (fun hs => h (iff.mp hs))] at gt
-    rw [if_neg h]
+  · rw [ite_eq_left (iff.mpr h)] at gt
+    rw [ite_eq_left h, guard_of_getType _ _ _ _ _ (by rw [gt]; exact Multiset.singleton_ne_zero _), gt]
+  · rw [ite_eq_right (fun hs => h (iff.mp hs))] at gt
+    rw [ite_eq_right h]
     unfold guard
-    rw [gt, Multiset.card_zero, if_pos rfl, Multiset.filter_singleton,
-      if_neg (not_sat_meta noMeta grounded _)]
+    rw [gt, Multiset.card_zero, ite_eq_left rfl, Multiset.filter_singleton,
+      ite_eq_right (not_sat_meta noMeta grounded _)]
     rfl
 
 end Check
@@ -238,9 +238,9 @@ theorem count_constant {Γ : Decls} {f : String} {D : Ty String} (row : Γ f = [
   rw [eff_constant row, Multiset.filter_singleton]
   simp only [List.nil_append]
   by_cases h : ∃ ρ : String → Ty Empty, D.bind ρ = T
-  · rw [if_pos ((sat_row_iff D T).mpr h), if_pos h]
+  · rw [ite_eq_left ((sat_row_iff D T).mpr h), ite_eq_left h]
     rfl
-  · rw [if_neg (fun hs => h ((sat_row_iff D T).mp hs)), if_neg h]
+  · rw [ite_eq_right (fun hs => h ((sat_row_iff D T).mp hs)), ite_eq_right h]
     rfl
 
 /-- **The constant meets the entry fact of the derived instance** (CONSTANT as
@@ -253,7 +253,7 @@ theorem constant_entry {Γ : Decls} (grounded : String → Bool) {f : String} {D
     support (Atom.symbol f) = ∅ ∧ Holds Γ grounded (.symbol f) (F.bind σ) := by
   refine ⟨by simp [support, UnifyAtoms.encode, Mettapedia.Logic.LP.Term.freeVars], ?_⟩
   apply Holds.of_count
-  rw [count_constant row, if_pos ((selects_closed derived closed σ).mpr agree)]
+  rw [count_constant row, ite_eq_left ((selects_closed derived closed σ).mpr agree)]
 
 /-! ## Controls -/
 
@@ -448,7 +448,7 @@ theorem dblS_off_instance :
         some (.sym "String") ∧
       count (info decls (sym "dblS")) arrowNumber = 0 := by
   refine ⟨by cbv, ?_⟩
-  rw [count_constant (D := arrow [.sym "String"] (.sym "String")) (by simp [decls]), if_neg]
+  rw [count_constant (D := arrow [.sym "String"] (.sym "String")) (by simp [decls]), ite_eq_right]
   rintro ⟨ρ, same⟩
   simp [arrow, arrowNumber, Ty.bind_app] at same
 

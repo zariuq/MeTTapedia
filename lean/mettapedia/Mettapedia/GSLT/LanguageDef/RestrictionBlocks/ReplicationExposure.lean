@@ -116,7 +116,7 @@ theorem normal_rename_used (fresh : block.replicate ∉ block.emptyUnits) (restr
     · have usedIndex : index ∈ used := List.mem_filter.mpr ⟨List.mem_range.mpr inside,
         List.any_eq_true.mpr ⟨component, member, (mentions_iff _ _).mpr free⟩⟩
       have placed := List.idxOf_lt_length_of_mem usedIndex
-      rw [groupIndex_below (below index usedIndex), groupIndex_below inside, Prenex.permute, if_pos placed,
+      rw [groupIndex_below (below index usedIndex), groupIndex_below inside, Prenex.permute, ite_eq_left placed,
         List.getD_eq_getElem _ _ (by simpa [orderIs] using placed), List.getElem_map, List.getElem_idxOf]
     · have above : count ≤ index := by omega
       rw [groupIndex_above (outerGe index above), groupIndex_above above]
@@ -161,7 +161,7 @@ theorem count_dedupReplicated_replicated {target : Pattern} (replicated : isRepl
       have recurse := count_dedupReplicated_replicated replicated rest
       unfold dedupReplicated
       by_cases drop : (isReplicated block component && rest.contains component) = true
-      · rw [if_pos drop, recurse]
+      · rw [ite_eq_left drop, recurse]
         simp only [Bool.and_eq_true, List.contains_iff_mem] at drop
         have same : target ∈ component :: rest ↔ target ∈ rest := by
           constructor
@@ -171,7 +171,7 @@ theorem count_dedupReplicated_replicated {target : Pattern} (replicated : isRepl
             · exact inRest
           · exact List.mem_cons_of_mem _
         simp only [same]
-      · rw [if_neg drop, List.count_cons, recurse]
+      · rw [ite_eq_right drop, List.count_cons, recurse]
         by_cases same : component = target
         · subst same
           have notRest : component ∉ rest := fun member => drop (by simp [replicated, member])

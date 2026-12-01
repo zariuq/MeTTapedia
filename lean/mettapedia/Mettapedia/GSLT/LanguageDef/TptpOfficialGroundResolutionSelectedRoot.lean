@@ -269,7 +269,7 @@ theorem valid_admission_exact :
     simpa [valid] using
       TptpOfficialGroundResolutionVerifier.Canary.valid_is_admitted
   unfold TptpOfficialDerivationAdmission.admit?
-  rw [dif_pos admitted]
+  rw [dite_eq_left admitted]
   rfl
 
 def inferenceRule (name : String) : Pattern :=
@@ -658,7 +658,7 @@ theorem unknown_admission_exact :
         (.base "TptpSemantic:derivation") = true := by
     simpa [unknownRule] using unknown_rule_is_admitted
   unfold TptpOfficialDerivationAdmission.admit?
-  rw [dif_pos admitted]
+  rw [dite_eq_left admitted]
   rfl
 
 theorem unknown_compilation_is_unsupported :
@@ -702,7 +702,7 @@ theorem missing_parent_admission_rejected :
         (.base "TptpSemantic:derivation") = true := by
     simpa [missingParent] using missing_parent_is_admitted
   unfold TptpOfficialDerivationAdmission.admit?
-  rw [dif_pos admitted]
+  rw [dite_eq_left admitted]
   rfl
 
 theorem missing_parent_is_rejected :
@@ -752,7 +752,7 @@ theorem invented_admission_exact :
         (.base "TptpSemantic:derivation") = true := by
     simpa [inventedResult] using invented_result_is_admitted
   unfold TptpOfficialDerivationAdmission.admit?
-  rw [dif_pos admitted]
+  rw [dite_eq_left admitted]
   rfl
 
 def inventedProgram : TptpGroundResolutionCheckService.Program := [

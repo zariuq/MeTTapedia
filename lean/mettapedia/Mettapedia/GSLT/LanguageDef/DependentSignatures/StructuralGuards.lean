@@ -178,7 +178,7 @@ theorem reflects (supply : Supply D P Γ)
     (type s : Tm H 0) (y : Expr)
     (hit : y ∈ Executable.successors (provider (authorized codec scalars D P Γ supply)) (program codec scalars P)
       ((enc codec scalars).store (type,s))) :
-    ∃ t, (enc codec scalars).store (type,t) = y ∧ InstanceAt R (fun r => r ∈ P) Γ type s t := by
+    ∃ t, (enc codec scalars).store (type,t) = y ∧ InstanceAt R {r | r ∈ P} Γ type s t := by
   obtain ⟨_,c,_,_,ok,start,finish⟩ := (program_exact codec scalars D P Γ supply ranged _ _).mp hit
   obtain ⟨sortEq,termEq⟩ := Prod.mk.inj ((enc codec scalars).injective start)
   refine ⟨subst c.assignment P[c.index].right,?_,?_⟩

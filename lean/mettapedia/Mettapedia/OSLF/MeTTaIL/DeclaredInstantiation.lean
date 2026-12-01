@@ -392,7 +392,7 @@ theorem contextualValue?_captureSpine {rule : RewriteRule} {spec : RuleBindingSp
   have recovered := recoverValue?_substitute (ambient := value.looseBVarRange - depth)
     (variableSpine?_captureSpine depth) (by simp [arity]) inScope
   rw [arity, own] at recovered
-  simp only [contextualValue?, capture, if_pos fits, declared, binding, Option.bind_eq_bind, Option.bind_some,
+  simp only [contextualValue?, capture, ite_eq_left fits, declared, binding, Option.bind_eq_bind, Option.bind_some,
     recovered, Option.pure_def]
 
 /-- **A contextual value is the scoped matcher's recovery** at the binding occurrence, in every ambient context
@@ -407,7 +407,7 @@ theorem contextualValue?_eq_recoverValue? {rule : RewriteRule} {spec : RuleBindi
   generalize captureIs : (captureDepth name 0 sites).getD 0 = capture at fits
   have valueFits : value.isWellScopedAt (capture + (value.looseBVarRange - capture)) = true :=
     (Pattern.isWellScopedAt_iff_looseBVarRange_le _ _).mpr (by omega)
-  simp only [contextualValue?, captureIs, if_pos fits]
+  simp only [contextualValue?, captureIs, ite_eq_left fits]
   cases dependencies? spec name with
   | none => rfl
   | some dependencies =>
@@ -434,7 +434,7 @@ theorem contextualValue?_eq_recoverValue? {rule : RewriteRule} {spec : RuleBindi
 theorem contextualValue?_beyond {rule : RewriteRule} {spec : RuleBindingSpec} {sites : Pattern} {ambient : Nat}
     {name : String} {value : Pattern} (beyond : ambient < value.looseBVarRange - (captureDepth name 0 sites).getD 0) :
     contextualValue? rule spec sites ambient name value = none := by
-  simp only [contextualValue?, if_neg (Nat.not_le.mpr beyond)]
+  simp only [contextualValue?, ite_eq_right (Nat.not_le.mpr beyond)]
 
 /-- **A contextual value is the recovery in its ambient context**: the binding occurrence's arguments recover it
 there. -/
@@ -481,7 +481,7 @@ theorem contextualValue?_ambient {rule : RewriteRule} {spec : RuleBindingSpec} {
     (secondFits : value.looseBVarRange - (captureDepth name 0 sites).getD 0 ≤ second) :
     contextualValue? rule spec sites first name value =
       (contextualValue? rule spec sites second name value).map fun contextual => { contextual with ambient := first } := by
-  simp only [contextualValue?, if_pos firstFits, if_pos secondFits]
+  simp only [contextualValue?, ite_eq_left firstFits, ite_eq_left secondFits]
   cases dependencies? spec name <;> simp only [Option.bind_eq_bind, Option.bind_none, Option.bind_some,
     Option.map_none]
   cases bindingArguments? rule spec ((captureDepth name 0 sites).getD 0) name <;>

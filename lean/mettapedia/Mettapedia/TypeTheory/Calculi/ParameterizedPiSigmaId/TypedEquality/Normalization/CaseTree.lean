@@ -426,7 +426,7 @@ theorem CaseBranches.inspect_find :
       split at found
       · obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Option.some.inj found)
         simp [*]
-      · rw [if_neg (by assumption)]
+      · rw [ite_eq_right (by assumption)]
         exact CaseBranches.inspect_find found
 
 /-- Every value a skeleton inspects is accepted, down to a leaf. -/

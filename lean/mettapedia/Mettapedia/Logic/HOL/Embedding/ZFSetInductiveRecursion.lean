@@ -249,7 +249,7 @@ theorem applyConstructor_eq {sig : Signature.{u}} (distinct : DistinctTags sig)
       onConstructor i args (mapRec f c.fields args) := by
   have member := constructor_mem_carrier atIndex fitting
   obtain ⟨hi, hc, ha⟩ := inversionOf_spec distinct member atIndex fitting rfl
-  rw [applyConstructor, dif_pos member, hi, hc, ha]
+  rw [applyConstructor, dite_eq_left member, hi, hc, ha]
 
 theorem mapRec_at_congr {f g : ZFSet.{u} → ZFSet.{u}} {X : ZFSet.{u}}
     {fs : List Field.{u}} {args : List ZFSet.{u}} (fitting : Fits X fs args)
@@ -290,7 +290,7 @@ theorem subRec_recFun {sig : Signature.{u}} (distinct : DistinctTags sig)
   apply congrArg (onConstructor i args)
   refine mapRec_at_congr fitting ?_
   intro a pos
-  rw [dif_pos ⟨subPlus_at atIndex fitting pos⟩]
+  rw [dite_eq_left ⟨subPlus_at atIndex fitting pos⟩]
 
 /-! ## Two arguments, lexicographically -/
 
@@ -800,8 +800,8 @@ noncomputable def solutionAlt (x : ZFSet.{u}) : ZFSet.{u} :=
     natEmbed 0
 
 theorem solutionAlt_zero : solutionAlt (natEmbed 0) = natEmbed 0 := by
-  rw [solutionAlt, dif_pos (natEmbed_mem 0),
-    if_pos (inversionOf_spec natSignature_distinct (natEmbed_mem 0) (i := 0)
+  rw [solutionAlt, dite_eq_left (natEmbed_mem 0),
+    ite_eq_left (inversionOf_spec natSignature_distinct (natEmbed_mem 0) (i := 0)
       (c := ⟨numeral 0, []⟩) rfl Fits.nil rfl).1]
 
 theorem solutionAlt_successor (x : ZFSet.{u}) (member : x ∈ carrier natSignature) :
@@ -810,7 +810,7 @@ theorem solutionAlt_successor (x : ZFSet.{u}) (member : x ∈ carrier natSignatu
     (c := ⟨numeral 1, [Field.recursive]⟩) rfl (Fits.recursive member Fits.nil)
   have indexOne := (inversionOf_spec natSignature_distinct (i := 1)
     (c := ⟨numeral 1, [Field.recursive]⟩) inCarrier rfl (Fits.recursive member Fits.nil) rfl).1
-  rw [solutionAlt, dif_pos inCarrier, if_neg (by rw [indexOne]; decide)]
+  rw [solutionAlt, dite_eq_left inCarrier, ite_eq_right (by rw [indexOne]; decide)]
 
 theorem solutionAlt_shift (x : ZFSet.{u}) (member : x ∈ carrier natSignature) :
     solutionAlt (constructorValue (numeral 1) [x]) =

@@ -149,7 +149,7 @@ theorem embedContext_fill {source target : (signature arity).Srt}
     by_cases same : other = position
     · subst other
       simpa only [RawContext.insert, dite_true] using inductionHypothesis
-    · simp only [RawContext.insert, dif_neg same]
+    · simp only [RawContext.insert, dite_eq_right same]
   | left _ inner sibling inductionHypothesis => exact congrArg (fun term => Term.cut (signature := SortedCommutativeInstruments.signature arity)
     (Parallel := SortedCommutativeInstruments.Parallel arity) rfl term (embed sibling)) inductionHypothesis
   | right _ sibling inner inductionHypothesis => exact congrArg (Term.cut (signature := SortedCommutativeInstruments.signature arity)

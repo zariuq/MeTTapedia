@@ -155,11 +155,11 @@ theorem derivative_language (a : α) (p : Regex α) :
       change language (derivative a (.comp p q)) = leftDerivative a (language p * language q)
       by_cases h : p.matchEpsilon = true
       · have hn := (nullable_correct p).mp h
-        simp only [derivative, if_pos h, language_add, language_mul, hp, hq,
-          leftDerivative_mul, if_pos hn]
+        simp only [derivative, ite_eq_left h, language_add, language_mul, hp, hq,
+          leftDerivative_mul, ite_eq_left hn]
       · have hn : [] ∉ language p := fun hm => h ((nullable_correct p).mpr hm)
-        simp only [derivative, if_neg h, language_mul, hp,
-          leftDerivative_mul, if_neg hn, add_zero]
+        simp only [derivative, ite_eq_right h, language_mul, hp,
+          leftDerivative_mul, ite_eq_right hn, add_zero]
   | star p hp => simp [derivative, language, leftDerivative_kstar, hp]
 
 /-- Match an entire word, consuming one actual alphabet element per step. -/

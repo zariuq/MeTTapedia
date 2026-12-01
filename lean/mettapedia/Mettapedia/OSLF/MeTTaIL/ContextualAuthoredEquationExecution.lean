@@ -358,7 +358,7 @@ theorem contextual_complete (relEnv : Engine.RelationEnv) (language : LanguageDe
       rw [← target]
       dsimp only
       rw [scoping, checked]
-      simp only [Bool.and_self, if_true]
+      simp only [Bool.and_self, ite_true]
       cases receipt
       simp_all
 

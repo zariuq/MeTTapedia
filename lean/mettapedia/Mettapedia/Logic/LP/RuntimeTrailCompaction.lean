@@ -115,7 +115,7 @@ theorem unwind_at_split (heap : Heap σ) (older recent : List (TrailEntry σ)) :
   have difference : (withHistory heap older recent).trail.size - older.length = recent.length := by
     rw [size]
     omega
-  simp only [Memory.unwindTrail, dif_pos live, difference]
+  simp only [Memory.unwindTrail, dite_eq_left live, difference]
 
 def compactIntervals (intervals : List (List (TrailEntry σ))) : List (List (TrailEntry σ)) :=
   intervals.map compactInterval
@@ -197,7 +197,7 @@ theorem remap_mark_at_boundary (intervals : List (List (TrailEntry σ))) (bounda
     | succ k =>
       simp only [boundary_succ, compactIntervals, List.map_cons]
       have whole : interval.length ≤ interval.length + boundaryMark rest k := Nat.le_add_right _ _
-      simp only [remapMark, if_pos whole, Nat.add_sub_cancel_left, ih, Option.map_some, compactIntervals]
+      simp only [remapMark, ite_eq_left whole, Nat.add_sub_cancel_left, ih, Option.map_some, compactIntervals]
 
 /-- No interior position is silently treated as another live mark. The
 existence of its preimage is proved from the actual scan. -/
@@ -207,7 +207,7 @@ theorem remap_mark_has_boundary {intervals : List (List (TrailEntry σ))} {old m
   induction intervals generalizing old moved with
   | nil =>
     by_cases first : old = 0
-    · simp only [remapMark, if_pos first, Option.some.injEq] at accepted
+    · simp only [remapMark, ite_eq_left first, Option.some.injEq] at accepted
       exact ⟨0,Nat.le_refl 0,first,accepted.symm⟩
     · simp [remapMark, first] at accepted
   | cons interval rest ih =>
@@ -216,7 +216,7 @@ theorem remap_mark_has_boundary {intervals : List (List (TrailEntry σ))} {old m
       | none => simp [remapMark, across, tail] at accepted
       | some offset =>
         have movedSum : (compactInterval interval).length + offset = moved := by
-          simpa only [remapMark, if_pos across, tail, Option.map_some, Option.some.injEq] using accepted
+          simpa only [remapMark, ite_eq_left across, tail, Option.map_some, Option.some.injEq] using accepted
         obtain ⟨k,valid,source,target⟩ := ih tail
         refine ⟨k+1,Nat.succ_le_succ valid,?_,?_⟩
         · rw [boundary_succ,← source]
@@ -226,7 +226,7 @@ theorem remap_mark_has_boundary {intervals : List (List (TrailEntry σ))} {old m
           rw [← target, movedSum]
     · by_cases first : old = 0
       · have isZero : 0 = moved := by
-          simpa only [remapMark, if_neg across, if_pos first, Option.some.injEq] using accepted
+          simpa only [remapMark, ite_eq_right across, ite_eq_left first, Option.some.injEq] using accepted
         exact ⟨0,Nat.zero_le _,first,isZero.symm⟩
       · simp [remapMark, across, first] at accepted
 
@@ -388,8 +388,8 @@ theorem restore_compacted_boundary (heap : Heap σ) (intervals : List (List (Tra
       (fun restored => {restored with trail := ((compactIntervals intervals).take boundary).flatten.toArray}) := by
   obtain ⟨cells, _, originalRun, compactedRun⟩ := unwind_compacted_boundary heap intervals boundary later legal
   simp only [Memory.restorePreserving, Memory.restore, checkpointAt,
-    if_pos (show max height floor ≤ (withHistory heap intervals.flatten later).heap.size from inside),
-    if_pos (show max height floor ≤ (withHistory heap (compactIntervals intervals).flatten later).heap.size from inside),
+    ite_eq_left (show max height floor ≤ (withHistory heap intervals.flatten later).heap.size from inside),
+    ite_eq_left (show max height floor ≤ (withHistory heap (compactIntervals intervals).flatten later).heap.size from inside),
     originalRun, compactedRun]
   exact checked_result_remaps_trail (cells.extract 0 (max height floor)) _ _
 

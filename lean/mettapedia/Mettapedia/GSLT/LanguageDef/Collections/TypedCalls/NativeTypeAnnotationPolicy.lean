@@ -63,7 +63,7 @@ theorem sourceNode_without_annotations (ops : Ops TypeAtom Bind Kind) (policy : 
   cases reads.classify head values with
   | nativeMork | listValue => rfl
   | ordinary =>
-      simp only [empty, List.isEmpty_nil, if_true]
+      simp only [empty, List.isEmpty_nil, ite_true]
       split
       · exact sourceRows_policy ops policy reads values _
       · rfl

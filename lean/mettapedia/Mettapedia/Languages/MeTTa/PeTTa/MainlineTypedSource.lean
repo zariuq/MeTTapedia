@@ -42,7 +42,7 @@ structure Schedule (Fault Result : Type) where
 
 def translateStop {Fault Result : Type} (schedule : Schedule Fault Result) : Stop → Exit World Fault
   | .source issue => .source (schedule.sourceIssue issue)
-  | .overapplication head allowed given => .overapplication head allowed given
+  | .overapplication head allowed «given» => .overapplication head allowed «given»
   | .unfoldingLimit world expression => .unfoldingLimit world expression
   | .openDeclaration world declaration => .openDeclaration world declaration
   | .constraintDelay world reason => .constraintDelay world reason

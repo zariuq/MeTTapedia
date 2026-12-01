@@ -386,7 +386,7 @@ theorem DistinctTags.index_eq (distinct : DistinctTags sig) {i j : Nat} {c d : C
   have bound : i < (sig.map Constructor.tag).length := by
     rw [List.length_map]
     exact some_index_lt atI
-  exact (List.getElem?_inj bound distinct).mp (by
+  exact (List.Nodup.getElem?_inj bound distinct).mp (by
     simp only [List.getElem?_map, atI, atJ, Option.map_some, sameTag])
 
 /-- Two constructors with different tags have distinct tags. -/

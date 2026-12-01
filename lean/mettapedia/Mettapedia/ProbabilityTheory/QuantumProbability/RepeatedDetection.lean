@@ -172,7 +172,7 @@ theorem plan_survival (ρ : DensityMatrix n) (h : Nat) :
     apply Finset.sum_congr rfl
     intro o _
     by_cases pos : 0 < I.mass ρ o
-    · rw [dif_pos pos]
+    · rw [dite_eq_left pos]
       cases hit o with
       | true => simp [hitReport]
       | false =>
@@ -180,7 +180,7 @@ theorem plan_survival (ρ : DensityMatrix n) (h : Nat) :
         change I.mass ρ o * L (I.posterior ρ o pos).ρ = L (I.operation o ρ)
         rw [← I.posterior_scaled ρ o pos,map_smul,smul_eq_mul]
     · have zero := le_antisymm (le_of_not_gt pos) (I.mass_nonneg ρ o)
-      rw [dif_neg pos]
+      rw [dite_eq_right pos]
       change I.mass ρ o * _ = _
       cases hit o <;> simp [zero,branch_density,I.impossible_operation ρ o zero]
 

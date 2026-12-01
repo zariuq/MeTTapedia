@@ -242,7 +242,7 @@ theorem inferType_instantiateAt
         have inContext : index < context.length := by
           simp only [List.length_append, List.length_singleton] at inExtendedRange
           omega
-        simp only [instantiateAt, if_neg target, inferType]
+        simp only [instantiateAt, ite_eq_right target, inferType]
         rw [← checked, List.getElem?_append_left inContext]
   | app function argument functionIH argumentIH =>
       simp only [inferType] at checked

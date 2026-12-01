@@ -691,7 +691,7 @@ theorem rhoCutOrderLeftHereditaryValues_boundaryAssignment :
   unfold TypedCostRegionBoundaryTable.Values.assignment
   rw [decodeCostRegionSourceVariableName_boundary]
   unfold TypedCostRegionBoundaryTable.Values.resolve
-  simp only [if_pos]
+  simp only [ite_eq_left]
   exact rhoCutOrderBoundaryChild_normalizeHereditary
 
 /-- Proof-relevant semantic environment of the left endpoint after its

@@ -179,10 +179,10 @@ theorem antiUnify_left {leftContext rightContext : List Pattern} :
       simp only [antiUnify, rootRule?]
       by_cases same : ruleInstance.ruleId = ruleInstance'.ruleId ∧
           ruleInstance.arguments = ruleInstance'.arguments ∧ premises = premises'
-      · rw [dif_pos same]
+      · rw [dite_eq_left same]
         simp only [OpenDerivation.bind]
         rw [antiUnifyList_left children]
-      · rw [dif_neg same]
+      · rw [dite_eq_right same]
         rfl
 
 /-- Pointwise form. -/
@@ -217,14 +217,14 @@ theorem antiUnify_right {leftContext rightContext : List Pattern} :
       simp only [antiUnify, rootRule?]
       by_cases same : ruleInstance.ruleId = ruleInstance'.ruleId ∧
           ruleInstance.arguments = ruleInstance'.arguments ∧ premises = premises'
-      · rw [dif_pos same]
+      · rw [dite_eq_left same]
         obtain ⟨sameId, sameArguments, samePremises⟩ := same
         have sameInstance := ruleInstance_ext sameId sameArguments
         subst sameInstance
         subst samePremises
         simp only [OpenDerivation.bind]
         rw [antiUnifyList_right children children']
-      · rw [dif_neg same]
+      · rw [dite_eq_right same]
         rfl
 
 /-- Pointwise form. -/

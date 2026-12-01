@@ -66,7 +66,7 @@ theorem assumptionMap?_eq_some_iff {P Q : Cᵒᵖ ⥤ Type u} (predicate : Subfu
       restricted ≫ predicate.ι = substitution := by
   classical
   by_cases satisfies : ∀ world value, substitution.app world value ∈ predicate.obj world
-  · rw [assumptionMap?, dif_pos satisfies, Option.some.injEq]
+  · rw [assumptionMap?, dite_eq_left satisfies, Option.some.injEq]
     constructor
     · intro equal
       exact equal ▸ assumptionMap_inclusion predicate substitution satisfies
@@ -74,7 +74,7 @@ theorem assumptionMap?_eq_some_iff {P Q : Cᵒᵖ ⥤ Type u} (predicate : Subfu
       ext world value
       apply Subtype.ext
       exact (ConcreteCategory.congr_hom (NatTrans.congr_app equal world) value).symm
-  · rw [assumptionMap?, dif_neg satisfies]
+  · rw [assumptionMap?, dite_eq_right satisfies]
     constructor
     · intro impossible
       cases impossible

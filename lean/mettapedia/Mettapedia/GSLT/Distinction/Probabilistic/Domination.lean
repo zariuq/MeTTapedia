@@ -120,7 +120,7 @@ theorem exists_floor [Fintype A] :
     exact Or.inl le_rfl
   · rw [Finset.fold_min_le]
     refine Or.inr ⟨(a, s, x), Finset.mem_univ _, ?_⟩
-    simp only [value, if_pos positive, le_rfl]
+    simp only [value, ite_eq_left positive, le_rfl]
 
 /-- **Observables in `[0, 1]` keep the Kantorovich distance at most one.** -/
 theorem bisimulationMetric_le_one [Fintype A] [Fintype Atom] (bounded : UnitObservables P)

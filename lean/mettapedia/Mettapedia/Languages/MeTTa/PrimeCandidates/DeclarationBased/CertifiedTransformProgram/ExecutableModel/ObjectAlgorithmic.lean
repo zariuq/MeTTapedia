@@ -630,7 +630,7 @@ theorem spine_decodings (formed : CtxFormed X.realRules Δ) {t u U : Tower.Tm m}
             some (typeTerm type) := by
           change (if true = true then (SetProfile.eqInstance? (SetProfile.eqName type)).map typeTerm
             else none) = _
-          rw [if_pos rfl, found]
+          rw [ite_eq_left rfl, found]
           rfl
         have step := DecoderStep.eq carrier x y
         have step' := DecoderStep.eq carrier b' b

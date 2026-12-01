@@ -116,7 +116,7 @@ theorem mem_disequalityRules {signature : List (String × Nat)} {rule : RewriteR
   · exact .inl equal
   · by_cases same : first.1 = second.1
     · simp [same] at made
-    · simp only [same, if_false, Option.some.injEq] at made
+    · simp only [same, ite_false, Option.some.injEq] at made
       exact .inr (.inl ⟨first, firstMember, second, secondMember, same, made.symm⟩)
   · exact .inr (.inr ⟨constructor, member, position, inside, made.symm⟩)
 

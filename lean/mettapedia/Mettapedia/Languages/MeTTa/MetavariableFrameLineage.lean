@@ -110,8 +110,8 @@ def gatedProject (keep : Fin n → Bool) (f : Frame V n) : Frame V n :=
 theorem project_output (keep : Fin n → Bool) (f : Frame V n) (i : Fin n) :
     (f.project keep).output i = if keep i then f.output i else none := by
   cases h : keep i
-  · simp only [output, project, h, if_false, Bool.false_eq_true]
-  · simp only [output, project, after, h, if_true]
+  · simp only [output, project, h, ite_false, Bool.false_eq_true]
+  · simp only [output, project, after, h, ite_true]
     rfl
 
 /-- A write to a kept slot commutes with projection. -/
@@ -260,7 +260,7 @@ one, so the two differ exactly when every kept slot is unbound. -/
 theorem gated_agrees_with_a_bound_kept_slot :
     ancestor.gatedProject (fun _ => true) = ancestor.project (fun _ => true) := by
   unfold gatedProject
-  rw [if_pos (by decide)]
+  rw [ite_eq_left (by decide)]
 
 /-! ## The actual generational entry boundary -/
 

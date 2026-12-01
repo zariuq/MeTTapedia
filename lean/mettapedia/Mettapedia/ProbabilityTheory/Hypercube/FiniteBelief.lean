@@ -83,14 +83,14 @@ theorem bounds (a : Allocation m) (event : Finset X) :
     intro A _
     by_cases included : A ⊆ event
     · simp [included, a.event_total_of_subset included]
-    · simpa only [if_neg included] using Finset.sum_nonneg (fun x _ => a.nonneg A x)
+    · simpa only [ite_eq_right included] using Finset.sum_nonneg (fun x _ => a.nonneg A x)
   · apply Finset.sum_le_sum
     intro A _
     by_cases hit : (A ∩ event).Nonempty
-    · rw [if_pos hit, ← a.total A]
+    · rw [ite_eq_left hit, ← a.total A]
       exact Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ event)
         (fun x _ _ => a.nonneg A x)
-    · rw [if_neg hit]
+    · rw [ite_eq_right hit]
       apply le_of_eq
       apply Finset.sum_eq_zero
       intro x hx
@@ -280,7 +280,7 @@ private theorem liftRow_pushforward (f : X → Y) (A : Finset X) (w : Y → ℝ)
       by_cases covered : y ∈ A.image f
       · let x := (Finset.mem_image.mp covered).choose
         have maps : f x = y := (Finset.mem_image.mp covered).choose_spec.2
-        simp only [representative, dif_pos covered, ← show
+        simp only [representative, dite_eq_left covered, ← show
           x = (Finset.mem_image.mp covered).choose from rfl, Option.some.injEq, Finset.sum_ite_eq,
           Finset.mem_filter, Finset.mem_univ, true_and, maps]
       · simp [representative, covered, supported y covered]
@@ -300,7 +300,7 @@ noncomputable def lift (f : X → Y) (b : Allocation (m.pushforward f)) : Alloca
   supported A x outside := by
     apply Finset.sum_eq_zero
     intro y _
-    exact if_neg fun selected => outside (representative_spec selected).1
+    exact ite_eq_right fun selected => outside (representative_spec selected).1
   total A := by
     let ratio := m.m A / (m.pushforward f).m (A.image f)
     change (∑ x, liftRow f A (fun y => ratio * b.weight (A.image f) y) x) = m.m A
@@ -362,7 +362,7 @@ theorem credal_singleFocal_univ [Nonempty X] :
       nonneg := by intro A x; split_ifs <;> simp [p.2.1]
       supported := by
         intro A x outside
-        apply if_neg
+        apply ite_eq_right
         intro full
         exact outside (full ▸ Finset.mem_univ x)
       total := by

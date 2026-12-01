@@ -77,10 +77,10 @@ theorem put_of_canonicalGet (codec : Codec α) (wire : Data) (value : α)
   | none => simp only [canonicalGet, decoded, Bind.bind, Option.bind] at accepted; cases accepted
   | some result =>
       by_cases same : codec.put result = wire
-      · simp only [canonicalGet, decoded, Bind.bind, Option.bind, if_pos same, Option.some.injEq] at accepted
+      · simp only [canonicalGet, decoded, Bind.bind, Option.bind, ite_eq_left same, Option.some.injEq] at accepted
         cases accepted
         exact same
-      · simp only [canonicalGet, decoded, Bind.bind, Option.bind, if_neg same] at accepted
+      · simp only [canonicalGet, decoded, Bind.bind, Option.bind, ite_eq_right same] at accepted
         cases accepted
 
 def putList (element : Codec α) : List α → Data

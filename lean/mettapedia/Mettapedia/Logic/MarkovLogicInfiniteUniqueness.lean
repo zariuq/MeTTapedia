@@ -1008,7 +1008,7 @@ theorem singletonLogOddsClauseContribution_abs_sub_le
   by_cases hb : b ∈ (M.clause j).atoms.erase a
   · have hform1 := M.singletonLogOddsClauseContribution_eq a j ξ₁
     have hform2 := M.singletonLogOddsClauseContribution_eq a j ξ₂
-    rw [hform1, hform2, if_pos hb]
+    rw [hform1, hform2, ite_eq_left hb]
     by_cases hother1 : GroundClause.boundarySatisfiedExcluding (M.clause j) a ξ₁
     · by_cases hother2 : GroundClause.boundarySatisfiedExcluding (M.clause j) a ξ₂
       · simp [hother1, hother2]
@@ -1035,7 +1035,7 @@ theorem singletonLogOddsClauseContribution_abs_sub_le
           intro h2
           exact h1 (hother.mpr h2)
         simp [h1, h2]
-    rw [if_neg hb, hcontrib, sub_self, abs_zero]
+    rw [ite_eq_right hb, hcontrib, sub_self, abs_zero]
 
 theorem singletonLogOdds_abs_sub_le_pairwiseInfluence
     (M : ClassicalInfiniteGroundMLNSpec Atom ClauseId)
@@ -1497,7 +1497,7 @@ theorem le_finiteRegionSupSeminorm
     d a ≤ finiteRegionSupSeminorm Λ d := by
   by_cases hΛ : Λ.Nonempty
   · unfold finiteRegionSupSeminorm
-    rw [dif_pos hΛ]
+    rw [dite_eq_left hΛ]
     exact Finset.le_sup' d ha
   · exact (hΛ ⟨a, ha⟩).elim
 
@@ -1520,7 +1520,7 @@ theorem finiteRegionSupSeminorm_mono
     finiteRegionSupSeminorm Λ d₁ ≤ finiteRegionSupSeminorm Λ d₂ := by
   by_cases hΛ : Λ.Nonempty
   · obtain ⟨a, ha, hsup⟩ := Finset.exists_mem_eq_sup' hΛ d₁
-    rw [finiteRegionSupSeminorm, dif_pos hΛ, hsup]
+    rw [finiteRegionSupSeminorm, dite_eq_left hΛ, hsup]
     exact le_trans (hmono a ha) (le_finiteRegionSupSeminorm (Λ := Λ) (d := d₂) ha)
   · simp [finiteRegionSupSeminorm, hΛ]
 
@@ -1534,7 +1534,7 @@ theorem finiteRegionSupSeminorm_le_of_bound
     finiteRegionSupSeminorm Λ d ≤ c := by
   by_cases hΛ : Λ.Nonempty
   · obtain ⟨a, ha, hsup⟩ := Finset.exists_mem_eq_sup' hΛ d
-    rw [finiteRegionSupSeminorm, dif_pos hΛ, hsup]
+    rw [finiteRegionSupSeminorm, dite_eq_left hΛ, hsup]
     exact hbound a ha
   · simp [finiteRegionSupSeminorm, hΛ, hc]
 
@@ -1547,7 +1547,7 @@ theorem finiteRegionSupSeminorm_eq_zero_of_eq_zero
   apply le_antisymm
   · by_cases hΛ : Λ.Nonempty
     · obtain ⟨a, ha, hsup⟩ := Finset.exists_mem_eq_sup' hΛ d
-      rw [finiteRegionSupSeminorm, dif_pos hΛ, hsup, hzero a ha]
+      rw [finiteRegionSupSeminorm, dite_eq_left hΛ, hsup, hzero a ha]
     · simp [finiteRegionSupSeminorm, hΛ]
   · exact finiteRegionSupSeminorm_nonneg (fun a ha => by simp [hzero a ha])
 
@@ -1648,7 +1648,7 @@ theorem finiteRegionSupSeminorm_pairwiseDobrushinOperator_le
       M.finiteRegionPairwiseDobrushinConstant Λ * finiteRegionSupSeminorm Λ d := by
   by_cases hΛ : Λ.Nonempty
   · obtain ⟨a, ha, hsup⟩ := Finset.exists_mem_eq_sup' hΛ (M.pairwiseDobrushinOperator Λ d)
-    rw [finiteRegionSupSeminorm, dif_pos hΛ, hsup]
+    rw [finiteRegionSupSeminorm, dite_eq_left hΛ, hsup]
     refine le_trans (M.pairwiseDobrushinOperator_le_rowSum_mul_finiteRegionSupSeminorm a) ?_
     have hrow_le :
         Finset.sum Λ (fun b => M.pairwiseDobrushinCoefficient a b) ≤
@@ -1702,7 +1702,7 @@ theorem finiteRegionSupSeminorm_disagreementIndicator_le_one
     finiteRegionSupSeminorm Δ (disagreementIndicator x y) ≤ 1 := by
   by_cases hΔ : Δ.Nonempty
   · obtain ⟨a, ha, hsup⟩ := Finset.exists_mem_eq_sup' hΔ (disagreementIndicator x y)
-    rw [finiteRegionSupSeminorm, dif_pos hΔ, hsup]
+    rw [finiteRegionSupSeminorm, dite_eq_left hΔ, hsup]
     unfold disagreementIndicator
     split_ifs <;> norm_num
   · simp [finiteRegionSupSeminorm, hΔ]

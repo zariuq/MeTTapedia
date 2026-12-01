@@ -68,7 +68,7 @@ theorem answers_length (duplicate : Bool) : (discovered duplicate).answers.lengt
   have lengths := congrArg List.length (actual_readouts duplicate)
   cases duplicate <;>
     simpa only [List.length_map, expectedReadouts, count, Bool.false_eq_true,
-      if_false, if_true, List.length_cons, List.length_nil] using lengths
+      ite_false, ite_true, List.length_cons, List.length_nil] using lengths
 
 def occurrence (duplicate : Bool) (slot : Fin (count duplicate)) :
     GeneralOccurrenceFrontier.Answer (request duplicate) :=
@@ -84,7 +84,7 @@ theorem actual_targets (duplicate : Bool) :
   have targets := congrArg (List.map FrontierControls.Readout.target) (actual_readouts duplicate)
   cases duplicate <;>
     simpa only [List.map_map, Function.comp_def, FrontierControls.rawReadout,
-      expectedReadouts, count, Bool.false_eq_true, if_false, if_true,
+      expectedReadouts, count, Bool.false_eq_true, ite_false, ite_true,
       List.map_cons, List.map_nil, List.replicate_succ, List.replicate_zero] using targets
 
 theorem occurrence_target (duplicate : Bool) (slot : Fin (count duplicate)) :
@@ -155,7 +155,7 @@ theorem completed_answer (duplicate : Bool) (slot : Fin (count duplicate)) :
   have response := paid_responses (request duplicate) (discovered duplicate)
     (protocol duplicate) slot.val 0 23 5 29 5 (occurrence duplicate slot)
     (occurrence_found duplicate slot)
-  rw [if_pos (by change 2 + 3 ≤ 5; decide), target_test, occurrence_target] at response
+  rw [ite_eq_left (by change 2 + 3 ≤ 5; decide), target_test, occurrence_target] at response
   exact response
 
 theorem exact_spend_and_balance (duplicate : Bool) (slot : Fin (count duplicate)) :
@@ -280,7 +280,7 @@ theorem duplicate_traces :
       (occurrence true ⟨1, by decide⟩).val.firing.matcherTrace = secondInputTrace := by
   have first := congrArg (fun values => values[0]?) (actual_readouts true)
   have second := congrArg (fun values => values[1]?) (actual_readouts true)
-  simp only [List.getElem?_map, expectedReadouts, if_true, List.getElem?_cons_zero,
+  simp only [List.getElem?_map, expectedReadouts, ite_true, List.getElem?_cons_zero,
     List.getElem?_cons_succ] at first second
   rw [occurrence_found true ⟨0, by decide⟩, Option.map_some] at first
   rw [occurrence_found true ⟨1, by decide⟩, Option.map_some] at second

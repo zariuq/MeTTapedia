@@ -61,7 +61,7 @@ theorem fixed_complete (families : Key → List Family) (children : Family → L
   obtain ⟨family, present, _⟩ := (next_mem _ _ _ _ _ _).mp member
   have known := inventory key (by intro empty; simp [empty] at present)
   have equality := lookup_round families children allow keys cache key
-  rw [fixed, if_pos known] at equality
+  rw [fixed, ite_eq_left known] at equality
   exact equality.symm ▸ member
 
 variable [DecidableEq Family]

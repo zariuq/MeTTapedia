@@ -141,7 +141,7 @@ theorem declaredDepthTerm_zipIdx (plan : GeneralExecutionAdmission.Plan) :
     · cases here
       simp [declaredDepthTerm]
     · have bounded : start + 1 ≤ position := (List.mem_zipIdx later).1
-      rw [declaredDepthTerm, if_neg (by omega)]
+      rw [declaredDepthTerm, ite_eq_right (by omega)]
       exact declaredDepthTerm_zipIdx plan rest (start + 1) equation position later
 
 /-- The premise limit of an equation at a capture. -/
@@ -185,7 +185,7 @@ theorem equations_limit_returns (state : State) (plan : GeneralExecutionAdmissio
   by_cases checks : (StructuralDescent.checkEnvironment (GeneralPlanEnvironment.environment plan) &&
       StructuralDescent.checkPremises equation.rule equation.binding.spec 0 equation.rule.premises) = true
   · have weighed := equations_weight_returns state captured equation.rule.left.freeFvarNames
-    rw [if_pos checks]
+    rw [ite_eq_left checks]
     cases weight : weightOf captured equation.rule.left.freeFvarNames with
     | none =>
       complete_eval [depth, weighed]
@@ -205,7 +205,7 @@ theorem equations_limit_returns (state : State) (plan : GeneralExecutionAdmissio
   · have unchecked : (StructuralDescent.checkEnvironment (GeneralPlanEnvironment.environment plan) &&
         StructuralDescent.checkPremises equation.rule equation.binding.spec 0 equation.rule.premises) = false := by
       simpa using checks
-    rw [if_neg checks]
+    rw [ite_eq_right checks]
     complete_eval [depth] unfolding [planValue, CompletePlanWire.planTerm, CompletePlanWire.equationDepthTerm, unchecked]
 
 end Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution

@@ -314,10 +314,10 @@ theorem flatMapOccurrenceSource_name (expand : Pattern → List Pattern)
   | cons head tail inductionHypothesis =>
       rw [flatMapOccurrenceSource]
       by_cases inHead : occurrence.position.val < (expand head).length
-      · rw [dif_pos inHead]
+      · rw [dite_eq_left inHead]
         apply castRoot_name
         exact (List.getElem_append_left inHead).symm
-      · rw [dif_neg inHead]
+      · rw [dite_eq_right inHead]
         let tailPosition : Fin (tail.flatMap expand).length :=
           ⟨occurrence.position.val - (expand head).length, by
             have bound : occurrence.position.val <

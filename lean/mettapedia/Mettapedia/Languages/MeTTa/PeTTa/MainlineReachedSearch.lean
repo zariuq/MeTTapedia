@@ -51,7 +51,7 @@ def publish (runtime : Runtime World Fault Result) (packPartial : Carrier → Ty
           yieldOne ⟨offered.value, session.world, Subst.comp offered.bindings reached.bindings, none⟩
   | .closure name actuals => readWorld fun session =>
       yieldOne ⟨packPartial ⟨named name, actuals⟩, session.world, reached.bindings, none⟩
-  | .excess name allowed given => raise (.overapplication (named name) allowed given)
+  | .excess name allowed «given» => raise (.overapplication (named name) allowed «given»)
   | .data head actuals => readWorld fun session =>
       yieldOne ⟨row (head :: actuals), session.world, reached.bindings, none⟩
 

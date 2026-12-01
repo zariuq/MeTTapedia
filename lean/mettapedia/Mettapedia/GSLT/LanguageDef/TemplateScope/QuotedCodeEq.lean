@@ -65,13 +65,13 @@ private def codeBack : Nm (BId X) → Nm (Slot X)
 omit [DecidableEq S] [DecidableEq X] in
 private theorem codeFwd_code {o : Owner} {y : X} (h : codeBound o = true ∨ o = codeFreeParam) :
     codeFwd (.src (o, y)) = .src (.code y o) := by
-  simp only [codeFwd, if_pos h]
+  simp only [codeFwd, ite_eq_left h]
 
 omit [DecidableEq S] [DecidableEq X] in
 private theorem codeFwd_scope {o : Owner} {y : X}
     (h : ¬ (codeBound o = true ∨ o = codeFreeParam)) :
     codeFwd (.src (o, y)) = .src (.slot ⟨y, o, o, .head⟩) := by
-  simp only [codeFwd, if_neg h]
+  simp only [codeFwd, ite_eq_right h]
 
 omit [DecidableEq S] [DecidableEq X] in
 private theorem codeBack_codeFwd : ∀ n : Nm (Slot X), codeBack (codeFwd n) = n
@@ -373,9 +373,9 @@ private theorem lookup_bound {l : List (X × Owner)} (hl : ∀ p ∈ l, codeBoun
       have hrest : ∀ q ∈ rest, codeBound q.2 = true := fun q hq => hl q (List.mem_cons_of_mem _ hq)
       simp only [codeLookup] at h
       by_cases hz : z = y
-      · simp only [hz, if_true, Option.some.injEq] at h
+      · simp only [hz, ite_true, Option.some.injEq] at h
         exact h ▸ hoz
-      · simp only [hz, if_false] at h
+      · simp only [hz, ite_false] at h
         exact ih hrest h
 
 omit [DecidableEq S] [DecidableEq X] in

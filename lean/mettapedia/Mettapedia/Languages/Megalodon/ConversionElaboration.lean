@@ -577,7 +577,7 @@ theorem memberArticle_checked {name found : Name} {type : Tp} {body : Tm} :
         subst same
         have encodedEq : encoded ({ name := found, type := type, definition := some body } :: rest) =
             a "MDeclDefinition" [a found, ETp type, ETm body, encoded rest] := rfl
-        rw [encodedEq, memberArticle, if_pos rfl, node,
+        rw [encodedEq, memberArticle, ite_eq_left rfl, node,
           checkRaw_node [] (instantiate_definitionHere found type body (encoded rest)
             (by simp) (by simp))]
         simp [checkRawChildren]
@@ -588,7 +588,7 @@ theorem memberArticle_checked {name found : Name} {type : Tp} {body : Tm} :
         | none =>
             have encodedEq : encoded ({ name := headName, type := headType, definition := none } :: rest) =
                 a "MDeclParameter" [a headName, ETp headType, encoded rest] := rfl
-            rw [encodedEq, memberArticle, if_neg same]
+            rw [encodedEq, memberArticle, ite_eq_right same]
             simp only
             rw [node, checkRaw_node _ (instantiate_definitionThereParameter headName headType
               (encoded rest) name type body (by simp) (by simp)), checkRawChildren_one]
@@ -597,7 +597,7 @@ theorem memberArticle_checked {name found : Name} {type : Tp} {body : Tm} :
             have encodedEq :
                 encoded ({ name := headName, type := headType, definition := some headBody } :: rest) =
                   a "MDeclDefinition" [a headName, ETp headType, ETm headBody, encoded rest] := rfl
-            rw [encodedEq, memberArticle, if_neg same]
+            rw [encodedEq, memberArticle, ite_eq_right same]
             simp only
             rw [node, checkRaw_node _ (instantiate_definitionThereDefinition headName headType
               headBody (encoded rest) name type body (by simp) (by simp)), checkRawChildren_one]
@@ -1276,7 +1276,7 @@ theorem elaborateRun_spec (fuel : Nat) (term : Tm) {result : Tm} {steps : List S
       simp only [elaborateRun, passOut] at elaborated
       cases stable
       · simp at elaborated
-      · simp only [if_true, Option.some.injEq, Prod.mk.injEq] at elaborated
+      · simp only [ite_true, Option.some.injEq, Prod.mk.injEq] at elaborated
         obtain ⟨rfl, rfl⟩ := elaborated
         refine ⟨?_, passChain, passValid⟩
         simp [Tm.normalize, ← passEq]
@@ -1292,13 +1292,13 @@ theorem elaborateRun_spec (fuel : Nat) (term : Tm) {result : Tm} {steps : List S
         | none => simp [restElaborated] at elaborated
         | some restOutput =>
           obtain ⟨final, rest⟩ := restOutput
-          simp only [Bool.false_eq_true, if_false, restElaborated, Option.some.injEq,
+          simp only [Bool.false_eq_true, ite_false, restElaborated, Option.some.injEq,
             Prod.mk.injEq] at elaborated
           obtain ⟨rfl, rfl⟩ := elaborated
           obtain ⟨restNormal, restChain, restValid⟩ := fuelIH passResult restElaborated
           refine ⟨?_, Chain.append passChain restChain, valid_append declarations passValid restValid⟩
           simp [Tm.normalize, ← passEq, restNormal]
-      · simp only [if_true, Option.some.injEq, Prod.mk.injEq] at elaborated
+      · simp only [ite_true, Option.some.injEq, Prod.mk.injEq] at elaborated
         obtain ⟨rfl, rfl⟩ := elaborated
         refine ⟨?_, passChain, passValid⟩
         simp [Tm.normalize, ← passEq]
@@ -1317,7 +1317,7 @@ theorem elaborateRun_complete (fuel : Nat) (term : Tm) {result : Tm}
       simp only [elaborateRun, passOut]
       cases stable
       · simp at normal
-      · simp only [if_true, Option.some.injEq] at normal ⊢
+      · simp only [ite_true, Option.some.injEq] at normal ⊢
         subst normal
         exact ⟨_, rfl⟩
   | succ fuel fuelIH =>
@@ -1328,11 +1328,11 @@ theorem elaborateRun_complete (fuel : Nat) (term : Tm) {result : Tm}
       simp only [Tm.normalize, ← passEq] at normal
       simp only [elaborateRun, passOut]
       cases stable
-      · simp only [Bool.false_eq_true, if_false] at normal ⊢
+      · simp only [Bool.false_eq_true, ite_false] at normal ⊢
         obtain ⟨rest, restElaborated⟩ := fuelIH passResult normal
         simp only [restElaborated]
         exact ⟨_, rfl⟩
-      · simp only [if_true, Option.some.injEq] at normal ⊢
+      · simp only [ite_true, Option.some.injEq] at normal ⊢
         subst normal
         exact ⟨_, rfl⟩
 

@@ -119,9 +119,9 @@ theorem rewindSaved_characterization [DecidableEq σ.vars] [DecidableEq σ.const
   | ok memory =>
       simp only [Bind.bind, Except.bind]
       by_cases agrees : memory.heap.extract 0 saved.heap.size = saved.heap ∧ memory.trail = saved.trail
-      · simp only [dif_pos agrees, Except.map, Pure.pure, Except.pure, Except.ok.injEq]
+      · simp only [dite_eq_left agrees, Except.map, Pure.pure, Except.pure, Except.ok.injEq]
         exact ⟨fun same => ⟨same, same ▸ (show Extends saved memory from ⟨agrees.1, agrees.2⟩)⟩, And.left⟩
-      · simp only [dif_neg agrees, Except.map, reduceCtorEq, Except.ok.injEq, false_iff]
+      · simp only [dite_eq_right agrees, Except.map, reduceCtorEq, Except.ok.injEq, false_iff]
         rintro ⟨rfl, preserves⟩
         exact agrees ⟨preserves.heap, preserves.trail⟩
 

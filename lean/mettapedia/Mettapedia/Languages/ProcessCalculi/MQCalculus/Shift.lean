@@ -80,28 +80,28 @@ theorem shift_comm (p : Process) (c d : ℕ) (hcd : c ≤ d) :
       simp [shift, h1, h3, Nat.lt_succ_of_lt h1]
     · -- c ≤ i < d: outer shift increments i, inner doesn't; d+1 sees i+1 < d+1
       have hci : c ≤ i := Nat.le_of_not_lt h3
-      simp only [shift, if_pos h1, if_neg h3,
-                 if_pos (show i + 1 < d + 1 from by omega)]
+      simp only [shift, ite_eq_left h1, ite_eq_right h3,
+                 ite_eq_left (show i + 1 < d + 1 from by omega)]
     · exact absurd (Nat.lt_of_lt_of_le h3 hcd) h1
     · -- d ≤ i: both shifts increment
       have hdi : d ≤ i := Nat.le_of_not_lt h1
       have hci : c ≤ i := Nat.le_of_not_lt h3
-      simp only [shift, if_neg h1, if_neg h3,
-                 if_neg (show ¬ (i + 1 < c) from by omega),
-                 if_neg (show ¬ (i + 1 < d + 1) from by omega)]
+      simp only [shift, ite_eq_right h1, ite_eq_right h3,
+                 ite_eq_right (show ¬ (i + 1 < c) from by omega),
+                 ite_eq_right (show ¬ (i + 1 < d + 1) from by omega)]
   | MQIn i p q ihp ihq =>
     by_cases h1 : i < d <;> by_cases h3 : i < c
     · simp [shift, h1, h3, ihp c d hcd, ihq c d hcd, Nat.lt_succ_of_lt h1]
     · have hci : c ≤ i := Nat.le_of_not_lt h3
-      simp only [shift, if_pos h1, if_neg h3,
-                 if_pos (show i + 1 < d + 1 from by omega),
+      simp only [shift, ite_eq_left h1, ite_eq_right h3,
+                 ite_eq_left (show i + 1 < d + 1 from by omega),
                  ihp c d hcd, ihq c d hcd]
     · exact absurd (Nat.lt_of_lt_of_le h3 hcd) h1
     · have hdi : d ≤ i := Nat.le_of_not_lt h1
       have hci : c ≤ i := Nat.le_of_not_lt h3
-      simp only [shift, if_neg h1, if_neg h3,
-                 if_neg (show ¬ (i + 1 < c) from by omega),
-                 if_neg (show ¬ (i + 1 < d + 1) from by omega),
+      simp only [shift, ite_eq_right h1, ite_eq_right h3,
+                 ite_eq_right (show ¬ (i + 1 < c) from by omega),
+                 ite_eq_right (show ¬ (i + 1 < d + 1) from by omega),
                  ihp c d hcd, ihq c d hcd]
 
 end Mettapedia.Languages.ProcessCalculi.MQCalculus

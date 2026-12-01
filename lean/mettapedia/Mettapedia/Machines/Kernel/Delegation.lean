@@ -231,7 +231,7 @@ theorem holds_new_pass {st : State S O} {a b : S} {x : Target S O} {g : Bool} (h
     (hb : Holds st a (.subj b) true) : Holds (step st (.pass a x g b)) b x g := by
   obtain ⟨c, hc⟩ := source_of_holds hx
   have hm := (mayGrant_iff st a b).mpr hb
-  simp only [step, hc, hm, if_true]
+  simp only [step, hc, hm, ite_true]
   exact ⟨_, List.mem_cons_self, rfl, rfl, fun h => h⟩
 
 /-- A pass is monotone in what is held before it. -/
@@ -300,7 +300,7 @@ theorem revoke_removes_derived (st : State S O) (a : S) (i : Nat) :
     ∀ c ∈ (step st (.revoke a i)).caps, st.caps.any (fun c => c.id == i && c.holder == a) = true →
       i ∉ c.ancestry := by
   intro c hc hheld
-  simp only [step, hheld, if_true] at hc
+  simp only [step, hheld, ite_true] at hc
   have := (List.mem_filter.mp hc).2
   simpa [List.contains_iff_mem] using this
 

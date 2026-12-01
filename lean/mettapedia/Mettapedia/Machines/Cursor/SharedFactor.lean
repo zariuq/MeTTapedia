@@ -202,17 +202,17 @@ theorem peek_decode (state : State Input Value clients) (client : Fin clients)
   cases present : state.positions client with
   | none => rfl
   | some position =>
-      simp only [Nat.zero_le, if_true, Nat.sub_zero, records_getElem? _ _ valid,
+      simp only [Nat.zero_le, ite_true, Nat.sub_zero, records_getElem? _ _ valid,
         SharedOccurrenceLog.pastEnd, length_records _ _ valid, Nat.zero_add]
       by_cases inside : position < state.view.stop - state.view.start
-      · simp only [inside, if_true]
+      · simp only [inside, ite_true]
         have allocated : state.view.start + position < state.backing.size := by
           have := valid.1
           have := valid.2
           omega
         simp only [getElem?_pos state.backing (state.view.start + position) allocated,
           Option.map_some]
-      · simp only [inside, if_false]
+      · simp only [inside, ite_false]
         rfl
 
 def setPosition (state : State Input Value clients) (client : Fin clients)

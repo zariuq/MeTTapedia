@@ -51,7 +51,7 @@ theorem moment_uniqueness_is_false :
         f =ᵐ[μ_arg] g) := by
   intro h
   have : IsFiniteMeasure μ := by
-    constructor; simp only [μ, Measure.coe_add, Pi.add_apply, Measure.smul_apply,
+    constructor; simp only [μ, FunLike.coe_add, Pi.add_apply, Measure.smul_apply,
       smul_eq_mul, Measure.dirac_apply_of_mem (Set.mem_univ _)]; norm_num
   have hae := h μ f g (measurable_of_finite _) (measurable_of_finite _)
     f_le g_le lintegral_pow_eq
@@ -64,7 +64,7 @@ theorem moment_uniqueness_is_false :
     ext ω; simp [f_ne_g_everywhere ω]] at hzero
   -- But μ is nonzero: contradiction
   have hpos : μ Set.univ > 0 := by
-    simp only [μ, Measure.coe_add, Pi.add_apply, Measure.smul_apply,
+    simp only [μ, FunLike.coe_add, Pi.add_apply, Measure.smul_apply,
       smul_eq_mul, Measure.dirac_apply_of_mem (Set.mem_univ _)]
     norm_num
   exact absurd hzero (ne_of_gt hpos)
@@ -349,7 +349,7 @@ lemma contractable_indicatorProcess
   -- g : (Fin m → α) → (Fin m → ℝ) is the pointwise indicator
   let g : (Fin m → α) → (Fin m → ℝ) := fun f i => if f i = b then (1 : ℝ) else 0
   have hg_meas : Measurable g := by
-    apply measurable_pi_lambda
+    apply Measurable.of_eval
     intro i
     apply Measurable.ite _ measurable_const measurable_const
     -- Need: MeasurableSet {f : Fin m → α | f i = b}

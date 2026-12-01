@@ -1,5 +1,6 @@
 import Mettapedia.GSLT.LanguageDef.ContextualOperationDeclarations
 import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
+import Batteries.Tactic.OpenPrivate
 
 /-! # Reading an optional Operations document
 

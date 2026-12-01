@@ -127,19 +127,19 @@ theorem multisetOf_injective {first second : Prenex} (firstAtomic : first.Atomic
   unfold multisetOf at same
   simp only at same
   by_cases firstZero : count = 0 <;> by_cases secondZero : count' = 0
-  · rw [if_pos firstZero, if_pos secondZero] at same
+  · rw [ite_eq_left firstZero, ite_eq_left secondZero] at same
     simp only [Pattern.collection.injEq, true_and, and_true] at same
     simp only [Prenex.mk.injEq]
     exact ⟨by omega, same⟩
-  · rw [if_pos firstZero, if_neg secondZero] at same
+  · rw [ite_eq_left firstZero, ite_eq_right secondZero] at same
     simp only [Pattern.collection.injEq, true_and, and_true] at same
     subst same
     exact absurd (firstAtomic _ (List.mem_singleton_self _)) (restrictionAtom (Nat.pos_of_ne_zero secondZero))
-  · rw [if_neg firstZero, if_pos secondZero] at same
+  · rw [ite_eq_right firstZero, ite_eq_left secondZero] at same
     simp only [Pattern.collection.injEq, true_and, and_true] at same
     subst same
     exact absurd (secondAtomic _ (List.mem_singleton_self _)) (restrictionAtom (Nat.pos_of_ne_zero firstZero))
-  · rw [if_neg firstZero, if_neg secondZero] at same
+  · rw [ite_eq_right firstZero, ite_eq_right secondZero] at same
     simp only [Pattern.collection.injEq, true_and, and_true, List.cons.injEq] at same
     exact toPattern_injective firstAtomic secondAtomic same
 
@@ -182,7 +182,7 @@ mutual
     by_cases isEmptyCandidate : ∃ label argument, pattern = .apply label [argument] ∧ label ∈ base.emptyUnits
     · obtain ⟨label, argument, rfl, listed⟩ := isEmptyCandidate
       by_cases empty : label ∈ base.emptyUnits ∧ decompose base argument = Prenex.nil
-      · rw [decompose_multiset (fun binder body equal => isRestriction ⟨binder, body, equal⟩), if_pos empty]
+      · rw [decompose_multiset (fun binder body equal => isRestriction ⟨binder, body, equal⟩), ite_eq_left empty]
         intro other member
         simp [Prenex.nil] at member
       · exact atom_atomic (decompose_multiset_atom (fun binder body equal => isRestriction ⟨binder, body, equal⟩) empty)
@@ -355,12 +355,12 @@ theorem recanon_apply (label : String) (arguments : List Pattern) :
   by_cases isRestrict : label = block.restrict
   · subst isRestrict
     rw [recanon_apply_restrict]
-    simp only [partOf, if_true, List.map_id]
+    simp only [partOf, ite_true, List.map_id]
   by_cases listed : label ∈ block.multisets
   · rw [recanon_apply_multiset isRestrict listed]
-    simp only [partOf, if_neg isRestrict, if_pos listed]
+    simp only [partOf, ite_eq_right isRestrict, ite_eq_left listed]
   · rw [recanon_apply_other isRestrict listed]
-    simp only [partOf, if_neg isRestrict, if_neg listed]
+    simp only [partOf, ite_eq_right isRestrict, ite_eq_right listed]
     congr 1
     exact List.map_congr_left fun argument _ => canonArgument_canonicalOf argument
 
@@ -776,7 +776,7 @@ theorem partOf_nil {bound : Nat}
     rw [emptyCanonical] at stays
     exact stays rfl
   unfold partOf at empty
-  rw [if_neg notRestrict] at empty
+  rw [ite_eq_right notRestrict] at empty
   split_ifs at empty with listed
   · by_cases special : (∃ kind elements rest, argument = .collection kind elements (some rest)) ∨
         ∃ body replacement, argument = .subst body replacement
@@ -817,7 +817,7 @@ theorem recanon_atomic {bound : Nat}
       rw [recanon_apply]
       by_cases isRestrict : label = block.restrict
       · subst isRestrict
-        simp only [partOf, if_true, List.map_id]
+        simp only [partOf, ite_true, List.map_id]
         exact atomic
       have notRestriction : ∀ binder body, Pattern.apply label (arguments.map (partOf block label)) ≠
           .apply block.restrict [.lambda binder body] := fun _ _ equal => isRestrict (Pattern.apply.inj equal).1
@@ -836,7 +836,7 @@ theorem recanon_atomic {bound : Nat}
         have argumentEmpty := partOf_nil atomicBelow nonEmptyBelow isRestrict argumentSmall empty
         have emptyComponent : decompose block.toBlock (.apply label [argument]) = Prenex.nil := by
           rw [decompose_multiset (fun binder body equal => isRestrict (Pattern.apply.inj equal).1),
-            if_pos ⟨listed, argumentEmpty⟩]
+            ite_eq_left ⟨listed, argumentEmpty⟩]
         rw [emptyComponent] at atomic
         simp [Prenex.nil, Prenex.atom] at atomic
       · exact decompose_atom (by simp) notRestriction (by simp) (fun _ _ equal => by simp at equal)

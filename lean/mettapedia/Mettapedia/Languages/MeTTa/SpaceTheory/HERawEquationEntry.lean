@@ -43,11 +43,11 @@ theorem last_operand_is_assembled {job : Job} {head : Value} {earlier : List Val
     (clean : (ReturnTo.operand job head earlier current []).stops after.value = false) :
     finalCall (.operand job head earlier current []) after =
       some (.assemble job head (earlier.reverse ++ [after.value]) after.frame) := by
-  simp only [finalCall, clean, Bool.false_eq_true, if_false]
+  simp only [finalCall, clean, Bool.false_eq_true, ite_false]
 
 theorem a_dependent_stop_never_invokes (target : ReturnTo) (after : Returned)
     (blocked : target.DependentStop after.value) : finalCall target after = none := by
-  simp only [finalCall, (target.stops_exact after.value).mpr blocked, if_true]
+  simp only [finalCall, (target.stops_exact after.value).mpr blocked, ite_true]
 
 def Call.input (call : Call) : Value := RawBindingReadout.materialize (RawBindingScopeExit.graph call.frame) call.reduced
 

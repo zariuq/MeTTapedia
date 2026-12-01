@@ -155,8 +155,8 @@ theorem aboveF_eq {St : Store Head} (topo : Topo St) :
       simp only [aboveF]
       rw [inner 0, inner (c - r.shift), unfold_eq topo]
       by_cases le : c ≤ r.shift
-      · rw [if_pos le, above_lift_zero_le le]
-      · rw [if_neg le, above_lift_zero_ge (by omega)]
+      · rw [ite_eq_left le, above_lift_zero_le le]
+      · rw [ite_eq_right le, above_lift_zero_ge (by omega)]
 
 /-- The least free index past `c` of the tree a reference stands for. -/
 def aboveRef (St : Store Head) (c : ℕ) (r : Ref) : Option ℕ := aboveF St (r.id + 1) c r
@@ -280,18 +280,18 @@ theorem lowerF_spec [DecidableEq Head] : ∀ (fuel : ℕ) (St : Store Head) (c m
       have unfoldR : unfold St r = Term.lift 0 r.shift T := unfold_eq topo r
       simp only [lowerF]
       by_cases closedTest : aboveRef St 0 ⟨0, r.id⟩ = none
-      · rw [if_pos closedTest]
+      · rw [ite_eq_left closedTest]
         have closed : Closed T := (aboveRef_node_none_iff topo r.id).mp closedTest
         refine ⟨List.prefix_refl St, canon, hr, ?_⟩
         rw [unfoldR, lift_of_closed closed, lower_of_closed closed]
-      · rw [if_neg closedTest]
+      · rw [ite_eq_right closedTest]
         have open_ : ¬ Closed T := fun c' => closedTest ((aboveRef_node_none_iff topo r.id).mpr c')
         have uses : freeAt T 0 = true := (canon.tight r.id hr.valid).resolve_left open_
         have canonOpen : ∀ (St' : Store Head) (k i : ℕ), Canonical St' → i < St'.length →
             ¬ Closed (nodeTree St' i) → CanonRef St' ⟨k, i⟩ :=
           fun St' k i _ valid op => ⟨valid, fun cl => absurd cl op⟩
         by_cases far : c ≤ r.shift
-        · rw [if_pos far]
+        · rw [ite_eq_left far]
           have big : c + m ≤ r.shift := by
             by_contra small
             have f := (freeAt_lift_zero r.shift T r.shift).mpr ⟨le_refl _, by simpa using uses⟩
@@ -303,7 +303,7 @@ theorem lowerF_spec [DecidableEq Head] : ∀ (fuel : ℕ) (St : Store Head) (c m
           rw [unfold_eq topo, unfoldR]
           have := lower_lift_ge 0 c r.shift m big T
           simpa using this.symm
-        · rw [if_neg far]
+        · rw [ite_eq_right far]
           have gapT : Gap m (c - r.shift) T := gap_of_lift (by omega) (unfoldR ▸ gap)
           cases hn : St[r.id]? with
           | none =>

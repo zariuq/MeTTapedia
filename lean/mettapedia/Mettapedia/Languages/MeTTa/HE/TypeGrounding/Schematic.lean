@@ -279,9 +279,9 @@ theorem project_groundFirstOrder (atom : Atom) : GroundFirstOrder (project atom)
       ∀ atom ∈ atoms.map project, GroundFirstOrder atom) with
   | symbol name =>
       by_cases reserved : name ∈ reservedTypeNames
-      · simp only [project, if_pos reserved]
+      · simp only [project, ite_eq_left reserved]
         exact ⟨reservedFree_symbol_iff.mpr type_not_reserved, rfl⟩
-      · simp only [project, if_neg reserved]
+      · simp only [project, ite_eq_right reserved]
         exact ⟨reservedFree_symbol_iff.mpr reserved, rfl⟩
   | var name =>
       simp only [project]
@@ -586,7 +586,7 @@ theorem elaborates_instance_iff {space : Space} {name : Atom × Atom} {type : Ty
   · rintro ⟨instanceOf, rfl⟩
     have lookup : instanceConstType space name = some (toTy name.2) := by
       unfold instanceConstType
-      rw [if_pos instanceOf]
+      rw [ite_eq_left instanceOf]
     exact ⟨_, instanceSignature_some lookup⟩
 
 /-! ## Instance annotations -/
@@ -734,9 +734,9 @@ theorem exists_argument_model (base : String → Atom) {avoid : List String}
             simp [model, notMember.1, outside name notMember.2]
           · intro baseFirstOrder name
             by_cases member : name ∈ TypeSubst.typeVars freshType
-            · simp only [model, if_pos member]
+            · simp only [model, ite_eq_left member]
               exact firstOrder _
-            · simp only [model, if_neg member]
+            · simp only [model, ite_eq_right member]
               exact tailFirstOrder baseFirstOrder name
           · refine .cons ?_ ?_
             · rw [presentation, applyTypeValuation_renameTypeVars, ← instanceEq]
@@ -746,7 +746,7 @@ theorem exists_argument_model (base : String → Atom) {avoid : List String}
                 rw [presentation,
                   Spec.Type.Presentation.ScopeObservation.typeVars_renameTypeVars]
                 exact List.mem_map.mpr ⟨name, member, rfl⟩
-              simp only [Function.comp_apply, model, if_pos renamed]
+              simp only [Function.comp_apply, model, ite_eq_left renamed]
               rw [Function.leftInverse_invFun injective name]
             · refine forall₂_imp_of_mem tailEqs ?_
               intro other otherMember target equal
@@ -1105,15 +1105,15 @@ private theorem exists_operator_base (rename : String → String)
     then valuation (Function.invFun rename name) else .symbol "Type", ?_, ?_⟩
   · intro name
     by_cases member : name ∈ TypeSubst.typeVars (renameTypeVars rename scheme)
-    · simp only [if_pos member]
+    · simp only [ite_eq_left member]
       exact firstOrder _
-    · simp only [if_neg member]
+    · simp only [ite_eq_right member]
       exact ⟨reservedFree_symbol_iff.mpr type_not_reserved, rfl⟩
   · intro name member
     have renamed : rename name ∈ TypeSubst.typeVars (renameTypeVars rename scheme) := by
       rw [Spec.Type.Presentation.ScopeObservation.typeVars_renameTypeVars]
       exact List.mem_map.mpr ⟨name, member, rfl⟩
-    simp only [if_pos renamed]
+    simp only [ite_eq_left renamed]
     rw [Function.leftInverse_invFun injective name]
 
 private theorem typeVars_component {scheme returnType component : Atom}

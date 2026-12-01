@@ -755,7 +755,7 @@ theorem pattern_par {m n : Nat} {flag : Bool} {term : Tm Head m}
           omega
         · rename_i different
           show (if index = candidate then target else substitution index) = substitution index
-          rw [if_neg (fun (same : index = candidate) => different same.symm)]
+          rw [ite_eq_right (fun (same : index = candidate) => different same.symm)]
   | const constructor =>
       exact ⟨substitution, par_const system step, fun index occurs => by
         simp only [variableMultiplicity] at occurs; exfalso; omega, fun _ _ => rfl⟩
@@ -1104,11 +1104,11 @@ theorem not_redex_pair {n : Nat} (first second : Tm Head n) :
 
 theorem develop_lam {n : Nat} (body : Tm Head (n + 1)) :
     develop system (.lam body : Tm Head n) = .lam (develop system body) := by
-  rw [develop, dif_neg (not_redex_lam system body)]
+  rw [develop, dite_eq_right (not_redex_lam system body)]
 
 theorem develop_pair {n : Nat} (first second : Tm Head n) :
     develop system (.pair first second) = .pair (develop system first) (develop system second) := by
-  rw [develop, dif_neg (not_redex_pair system first second)]
+  rw [develop, dite_eq_right (not_redex_pair system first second)]
 
 /-- Every parallel reduct of a term reaches its complete development. -/
 theorem par_develop (symmetric : Std.Symm headEq) :
@@ -1121,7 +1121,7 @@ theorem par_develop (symmetric : Std.Symm headEq) :
   | succ bound ih =>
     intro n source target small step
     by_cases found : Nonempty (Redex system source)
-    · rw [develop, dif_pos found]
+    · rw [develop, dite_eq_left found]
       have key : ∀ redex : Redex system source,
           ParRed headEq system.schema target (subst (fun index =>
             if occurs : 0 < variableMultiplicity index redex.left then
@@ -1137,7 +1137,7 @@ theorem par_develop (symmetric : Std.Symm headEq) :
               else redex.instantiation index) redex.right =
               subst (fun index => develop system (redex.instantiation index)) redex.right :=
             subst_congr_occurring redex.right (fun index occurs => by
-              simp only [dif_pos (system.covered redex.rule index occurs)])
+              simp only [dite_eq_left (system.covered redex.rule index occurs)])
           rw [developed, system.determined redex.rule rule redex.instantiation instantiation
             (redex.agrees.trans agrees.symm) (develop system)]
           have agreeRight : subst instantiation' right = subst (fun index =>
@@ -1159,14 +1159,14 @@ theorem par_develop (symmetric : Std.Symm headEq) :
         · refine .algebraic redex.rule substitution' _ (parSub_of_pointwise system ?_)
           intro index
           by_cases occurs : 0 < variableMultiplicity index redex.left
-          · simp only [dif_pos occurs]
+          · simp only [dite_eq_left occurs]
             have size := redex.sizeOf_lt occurs
             exact ih (by omega) (occurringPar index occurs)
           · have absent : variableMultiplicity index redex.left = 0 := by omega
-            simp only [dif_neg occurs, rest index absent]
+            simp only [dite_eq_right occurs, rest index absent]
             exact par_refl _
       exact key _
-    · rw [develop, dif_neg found]
+    · rw [develop, dite_eq_right found]
       cases step with
       | var index => exact .var index
       | const name => exact .const name

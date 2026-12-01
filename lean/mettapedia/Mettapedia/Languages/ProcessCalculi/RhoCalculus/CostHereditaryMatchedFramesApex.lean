@@ -69,7 +69,7 @@ theorem normalizeValues_assignment_head
   unfold TypedCostRegionBoundaryTable.Values.assignment
   rw [decodeCostRegionSourceVariableName_boundary]
   unfold TypedCostRegionBoundaryTable.Values.resolve
-  simp only [if_pos]
+  simp only [ite_eq_left]
 
 /-- An atom normalized in the sealed (empty-support) regime is closed at
 ambient depth zero.  This supplies the exact scopedness premise used when the

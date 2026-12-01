@@ -694,7 +694,7 @@ theorem decodeRawExactRowsV4?_of_invalid
     (hinvalid : ¬ raw.Valid) :
     decodeRawExactRowsV4? queryCtx raw = none := by
   unfold decodeRawExactRowsV4?
-  rw [dif_neg hinvalid]
+  rw [dite_eq_right hinvalid]
 
 /-- The proposed exact-row v4 field-level encoder satisfies header/count validity. -/
 theorem encodeRawExactRowsV4_valid
@@ -717,7 +717,7 @@ theorem decode_encode_raw_exact_rows_v4_of_covers
         (encodeExactRowPacketListV4 context slotOf rows)) =
       some (expandExactRowSpecsV4 rows) := by
   unfold decodeRawExactRowsV4?
-  rw [dif_pos (encodeRawExactRowsV4_valid contexts
+  rw [dite_eq_left (encodeRawExactRowsV4_valid contexts
     (encodeExactRowPacketListV4 context slotOf rows))]
   exact decode_expand_encode_exact_row_packet_list_v4_of_covers
     queryCtx (rawV4ContextTable contexts) context slotOf rows hcover
@@ -890,7 +890,7 @@ theorem decodeRawQueryPacketV4?_of_invalid
     (hinvalid : ¬ raw.Valid) :
     decodeRawQueryPacketV4? queryCtx raw = none := by
   unfold decodeRawQueryPacketV4?
-  rw [dif_neg hinvalid]
+  rw [dite_eq_right hinvalid]
 
 /-- The proposed query-binding v4 field-level encoder satisfies header/count validity. -/
 theorem encodeRawQueryPacketV4_valid
@@ -919,7 +919,7 @@ theorem decode_encode_raw_query_packet_v4_of_mixed_covers
         (encodeQueryPacketV4 querySlotOf valueSlotOf valueContext rows)) =
       some rows := by
   unfold decodeRawQueryPacketV4?
-  rw [dif_pos (encodeRawQueryPacketV4_valid contexts valueFlags
+  rw [dite_eq_left (encodeRawQueryPacketV4_valid contexts valueFlags
     (encodeQueryPacketV4 querySlotOf valueSlotOf valueContext rows) hflags)]
   simp
   exact decode_encode_query_packet_v4_of_mixed_covers

@@ -57,7 +57,7 @@ theorem success_any_after_empty (classify : Value → Kind) (rows : List Value) 
   cases found : rows.any (fun row => !isEmpty classify row) with
   | false => simp [removeEmpty, found]
   | true =>
-      simp only [removeEmpty, found, if_true, List.any_filter]
+      simp only [removeEmpty, found, ite_true, List.any_filter]
       apply congrArg (fun predicate => rows.any predicate)
       funext row
       cases classified : classify row <;> simp [isEmpty, isSuccess, classified]
@@ -78,8 +78,8 @@ theorem reference_when_success (classify : Value → Kind) (rows : List Value)
     apply List.any_eq_true.mpr
     refine ⟨row, member, ?_⟩
     cases classified : classify row <;> simp [isSuccess, isEmpty, classified] at *
-  simp only [reference, success_any_after_empty, found, if_true]
-  rw [removeEmpty, if_pos nonempty]
+  simp only [reference, success_any_after_empty, found, ite_true]
+  rw [removeEmpty, ite_eq_left nonempty]
   exact removing_empty_then_error_keeps_successes classify rows
 
 theorem reference_priority (classify : Value → Kind) (rows : List Value) :
@@ -103,8 +103,8 @@ theorem reference_priority (classify : Value → Kind) (rows : List Value) :
             intro current present
             have absent := noSuccess current present
             cases classified : classify current <;> simp [isSuccess, isEmpty, isError, classified] at *
-          simp only [reference, success_any_after_empty, success, Bool.false_eq_true, if_false]
-          rw [removeEmpty, if_pos nonempty]
+          simp only [reference, success_any_after_empty, success, Bool.false_eq_true, ite_false]
+          rw [removeEmpty, ite_eq_left nonempty]
           exact selected
       | false =>
           have noError := List.any_eq_false.mp error
@@ -121,8 +121,8 @@ theorem reference_priority (classify : Value → Kind) (rows : List Value) :
             apply List.filter_eq_self.mpr
             intro row member
             simp [isEmpty, allEmpty row member]
-          simp only [reference, success_any_after_empty, success, Bool.false_eq_true, if_false]
-          simp only [removeEmpty, nonempty, Bool.false_eq_true, if_false]
+          simp only [reference, success_any_after_empty, success, Bool.false_eq_true, ite_false]
+          simp only [removeEmpty, nonempty, Bool.false_eq_true, ite_false]
           exact selected.symm
 
 structure State (Value : Type) where
@@ -452,7 +452,7 @@ theorem retained_pending_exact (classify : Value → Kind) (rows : List Value) :
   unfold retainedPending
   cases found : rows.any (isSuccess classify) with
   | true =>
-      simp only [found, if_true, List.length_nil] at errorCount emptyCount ⊢
+      simp only [found, ite_true, List.length_nil] at errorCount emptyCount ⊢
       omega
   | false =>
       simp [found] at errorCount emptyCount ⊢

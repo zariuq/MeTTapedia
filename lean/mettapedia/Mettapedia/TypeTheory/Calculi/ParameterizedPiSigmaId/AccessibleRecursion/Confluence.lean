@@ -164,10 +164,10 @@ def arity (J : DeclName) (K : Codes Head) (c : DeclName) : Nat :=
 
 variable {J : DeclName} {K : Codes Head}
 
-theorem arity_j : arity (Head := Head) J K J = 6 := if_pos rfl
+theorem arity_j : arity (Head := Head) J K J = 6 := ite_eq_left rfl
 
 theorem arity_holds (names : Names J K) : arity (Head := Head) J K K.holds = 1 := by
-  simp only [arity, if_neg (Ne.symm names.j_ne_holds), if_true]
+  simp only [arity, ite_eq_right (Ne.symm names.j_ne_holds), ite_true]
 
 theorem not_defined_of_ne {c : DeclName} (hJ : c ≠ J) (hholds : c ≠ K.holds) : ¬ Defined J K c := by
   rintro (h | h)

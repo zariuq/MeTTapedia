@@ -231,7 +231,7 @@ theorem etaLong_rekind (pattern : Pattern) :
       rw [rekind, etaLong_apply]
       split at fixed
       · rename_i evaluation
-        rw [if_pos evaluation, etaScope_nil, etaList_eq_map]
+        rw [ite_eq_left evaluation, etaScope_nil, etaList_eq_map]
         simp only [etaScope_nil, etaList_eq_map, Pattern.apply.injEq, true_and, map_eq_self_iff] at fixed
         simp only [Pattern.apply.injEq, true_and, map_eq_self_iff]
         intro read member
@@ -239,7 +239,7 @@ theorem etaLong_rekind (pattern : Pattern) :
           exists_of_forall₂_mem (rekindArguments_spec language (paramsOf language label) arguments) member
         exact ih written writtenMember expected' (fixed written writtenMember)
       · rename_i evaluation
-        rw [if_neg evaluation]
+        rw [ite_eq_right evaluation]
         simp only [Pattern.apply.injEq, true_and] at fixed ⊢
         clear evaluation
         generalize paramsOf language label = parameters at fixed ⊢

@@ -63,7 +63,7 @@ theorem mem_dom_of_arg_dep {k : Kind} {i : Nat} {C : List Tok} {s c : Tok} {T : 
   · rw [List.mem_singleton.1 hr]; exact h
   · rw [ent_arg, List.all_nil, Bool.true_and]
     apply ent_of_mem
-    simp only [args_cons_arg, args_nil, List.append_nil, and_self, true_and, if_true,
+    simp only [args_cons_arg, args_nil, List.append_nil, and_self, true_and, ite_true,
       List.mem_append]
     exact .inr hc
 
@@ -74,7 +74,7 @@ theorem mem_dom_of_fn_dep {k : Kind} {C Z Y : List Tok} {c : Tok} {T : Ideal}
   · rw [List.mem_singleton.1 hr]; exact h
   · rw [ent_arg, List.all_nil, Bool.true_and]
     apply ent_of_mem
-    simp only [args_cons_fn, args_nil, List.append_nil, and_self, if_true]
+    simp only [args_cons_fn, args_nil, List.append_nil, and_self, ite_true]
     exact hc
 
 /-- The domain token of a component `0` is in the domain. -/

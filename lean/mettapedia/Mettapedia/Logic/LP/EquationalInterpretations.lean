@@ -99,7 +99,7 @@ theorem relates_of_coordinate_updates {arity : ℕ} {α : Type*} {step : α → 
     | insert position changed notMember ih =>
         refine trans _ _ _ ih ?_
         have one := single (fun index => if index ∈ changed then right index else left index)
-          position (right position) (by simpa only [if_neg notMember] using pointwise position)
+          position (right position) (by simpa only [ite_eq_right notMember] using pointwise position)
         have same : Function.update
             (fun index => if index ∈ changed then right index else left index) position
               (right position) =

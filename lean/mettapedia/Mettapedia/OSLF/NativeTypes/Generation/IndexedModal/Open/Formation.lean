@@ -75,7 +75,7 @@ theorem selected_check_exact (index : installed.Index) :
 theorem full_check (index : installed.Index) :
     NativeLogic.check NativeLogic.full (certificate installed index) (judgment installed index) = .accepted := by
   unfold NativeLogic.check
-  simp only [if_true, certificate, Certificates.Refinement.check_erase]
+  simp only [ite_true, certificate, Certificates.Refinement.check_erase]
 
 theorem meaning (index : installed.Index) :
     Interprets (Interpretation.model installed) (judgment installed index) :=

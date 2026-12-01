@@ -70,7 +70,7 @@ theorem hidden_move (nu unit : String) :
     have node : LanguageDef.BagNormalForm.IsBagNode
         (LanguageDef.BagNormalForm.normalForm (some unit) (context.fill (restrictionNil nu unit).left)) := by
       simp only [context, OneHoleContext.fill, restrictionNil,
-        LanguageDef.BagNormalForm.normalForm, if_pos, and_self]
+        LanguageDef.BagNormalForm.normalForm, ite_eq_left, and_self]
       apply LanguageDef.BagNormalForm.normalizeBag_isBagNode_of_length
       simp [atom, LanguageDef.BagNormalForm.normalForm, LanguageDef.BagNormalForm.normalFormList,
         LanguageDef.BagNormalForm.bagContents, LanguageDef.BagNormalForm.splice]

@@ -358,7 +358,7 @@ theorem answer_spent_is_charge (core : AnswerMachineCore Term Answer) (price : c
           | some next =>
               have advanced := answer_step core (show core.toMachineCore.StepRel state next from step)
               simp only [Machine.spent, Machine.run, advanced, computationalPrice, step, Option.isSome_some,
-                if_true, List.singleton_append, charge, List.foldr_cons]
+                ite_true, List.singleton_append, charge, List.foldr_cons]
               exact congrArg (price state + ·) (ih next)
 
 theorem answer_computational_count (core : AnswerMachineCore Term Answer) (fuel : Nat) (state : core.State) :
@@ -698,7 +698,7 @@ theorem machine_completes (consume : Accumulator → Item → Option Accumulator
   let final := advance consume items.length (start items accumulator)
   have observed : (core consume).answer final = some final := by
     simp only [core]
-    exact if_pos (settled_within consume _ _ (by rfl))
+    exact ite_eq_left (settled_within consume _ _ (by rfl))
   have finalTick : (retainedTick (core consume).toMachineCore)^[items.length] (start items accumulator) = final := by
     rw [retainedTick_eq]
     rfl

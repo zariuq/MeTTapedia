@@ -53,7 +53,6 @@ theorem finish_support (head : String) (args : List Atom) (result : Option Atom)
   cases result with
   | none =>
       rw [finish, Option.getD_none, arityError_support]
-      exact fun _ member => member
   | some atom => exact supported atom rfl
 
 theorem finish_closed (head : String) (args : List Atom) (safe : resourceFreeList args = true)

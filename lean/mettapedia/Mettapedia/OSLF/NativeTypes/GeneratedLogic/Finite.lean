@@ -67,13 +67,13 @@ theorem count_lt {smaller larger : Carrier → Bool} (le : Le smaller larger) {e
       List.countP_mono_left fun entry _ holds => le entry holds
     rw [List.countP_cons, List.countP_cons]
     rcases List.mem_cons.mp member with rfl | member
-    · rw [if_neg (by simp [outside]), if_pos inside]
+    · rw [ite_eq_right (by simp [outside]), ite_eq_left inside]
       omega
     · have below := previous member
       by_cases smallerHolds : smaller first = true
-      · rw [if_pos smallerHolds, if_pos (le first smallerHolds)]
+      · rw [ite_eq_left smallerHolds, ite_eq_left (le first smallerHolds)]
         omega
-      · rw [if_neg smallerHolds]
+      · rw [ite_eq_right smallerHolds]
         split <;> omega
 
 variable {elements}

@@ -215,7 +215,7 @@ theorem answersAlike_small {language : LanguageDef} : AnswersAlike smallEnv lang
           · have smallSame : smallTerm term' = smallTerm term := by
               rw [← smallTerm_canon term', ← smallTerm_canon term]
               exact congrArg smallTerm sameTerm.symm
-            simp only [smallEnv, if_pos isSmall, smallSame, holds, if_true, List.mem_singleton]
+            simp only [smallEnv, ite_eq_left isSmall, smallSame, holds, ite_true, List.mem_singleton]
         · exact absurd provided List.not_mem_nil
     · exact absurd provided List.not_mem_nil
 

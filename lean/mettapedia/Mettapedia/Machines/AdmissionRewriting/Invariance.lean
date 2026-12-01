@@ -77,7 +77,7 @@ def tier (D : Dialect) (hD : Ready D) (Γ : Facts) (adm : Tm → Bool) : Route (
   fast t := if adm t then some (fun ρ => eval D t ρ.1) else none
   sound p o h := by
     by_cases ha : adm p
-    · simp only [ha, if_true, Option.some.injEq] at h; exact h.symm
+    · simp only [ha, ite_true, Option.some.injEq] at h; exact h.symm
     · simp [ha] at h
 
 theorem tier_normalized_isSome (D : Dialect) (hD : Ready D) (Γ : Facts) (adm : Tm → Bool)

@@ -83,7 +83,7 @@ theorem body_dispatch {User : Type} (original : Services User) (program : SpaceS
     simpa only [view.scopes, List.length_cons] using view.depth
   have terminal : view.control.goals = [] := view.active.resolve_left (by simp [phase])
   simp only [PettaOccurrenceOverlay.step, scopes, frontier, calls, List.length_cons,
-    List.length_map, if_pos depth, phase, terminal, List.isEmpty_nil, if_true]
+    List.length_map, ite_eq_left depth, phase, terminal, List.isEmpty_nil, ite_true]
   rfl
 
 theorem unresolved_body_handoff {User : Type} (original : Services User) (program : SpaceSemantics.Program)

@@ -51,7 +51,7 @@ theorem extendRest_of_avoids {rest : String} {frame : List Pattern} :
     ∀ {bindings : Bindings}, (∀ entry ∈ bindings, entry.1 ≠ rest) → extendRest rest frame bindings = bindings
   | [], _ => rfl
   | entry :: bindings, avoids => by
-      simp only [extendRest, List.map_cons, avoids entry (List.mem_cons_self ..), if_false, List.cons.injEq, true_and]
+      simp only [extendRest, List.map_cons, avoids entry (List.mem_cons_self ..), ite_false, List.cons.injEq, true_and]
       exact extendRest_of_avoids fun other member => avoids other (List.mem_cons_of_mem _ member)
 
 /-- Extending the rest does not change what other names find. -/
@@ -87,8 +87,8 @@ theorem mergeBindings_cons (accumulated : Bindings) (next : String × Pattern) (
       obtain ⟨name, existing⟩ := entry
       simp only [found]
       by_cases agrees : existing == next.2
-      · simp only [agrees, if_true]; rfl
-      · simp only [agrees, Bool.false_eq_true, if_false]; rfl
+      · simp only [agrees, ite_true]; rfl
+      · simp only [agrees, Bool.false_eq_true, ite_false]; rfl
 
 /-- Merging a name the accumulated bindings lack adds it in front. -/
 theorem mergeBindings_cons_of_missing {accumulated : Bindings} {next : String × Pattern} (added : Bindings)
@@ -228,7 +228,7 @@ theorem mergeBindings_extendRest_of_avoids {rest : String} {frame : List Pattern
         exact mergeBindings_extendRest_of_avoids tail merged
       · split at merged
         · rename_i agrees
-          simp only [agrees, if_true]
+          simp only [agrees, ite_true]
           exact mergeBindings_extendRest_of_avoids tail merged
         · cases merged
 
@@ -254,14 +254,14 @@ theorem mergeBindings_extendRest {rest : String} {frame : List Pattern} :
             obtain ⟨entry, member, same⟩ := List.mem_map.mp present
             exact avoids entry member (same.trans isRest)
         rw [mergeBindings_cons_of_missing added missing] at merged
-        rw [extendRest_cons, if_pos isRest, extendRest_of_avoids laterAvoid,
+        rw [extendRest_cons, ite_eq_left isRest, extendRest_of_avoids laterAvoid,
           mergeBindings_cons_of_missing (next := (next.1, appendFrame frame next.2)) added missing]
         have extendedAccumulated : extendRest rest frame (next :: accumulated) =
             (next.1, appendFrame frame next.2) :: accumulated := by
-          rw [extendRest_cons, if_pos isRest, extendRest_of_avoids avoids]
+          rw [extendRest_cons, ite_eq_left isRest, extendRest_of_avoids avoids]
         rw [← extendedAccumulated]
         exact mergeBindings_extendRest_of_avoids laterAvoid merged
-      · rw [extendRest_cons, if_neg isRest]
+      · rw [extendRest_cons, ite_eq_right isRest]
         have nextAvoids : ∀ entry ∈ next :: accumulated, entry.1 ≠ rest := by
           intro entry member
           rcases List.mem_cons.mp member with same | earlier
@@ -278,7 +278,7 @@ theorem mergeBindings_extendRest {rest : String} {frame : List Pattern} :
             rw [mergeBindings_cons_of_found _ found]
             split at merged
             · rename_i agrees
-              rw [if_pos agrees]
+              rw [ite_eq_left agrees]
               exact mergeBindings_extendRest avoids distinct.2 merged
             · cases merged
 

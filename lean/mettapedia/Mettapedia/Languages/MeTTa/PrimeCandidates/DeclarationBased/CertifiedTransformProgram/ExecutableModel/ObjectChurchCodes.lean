@@ -158,7 +158,7 @@ theorem all_templateTyped (type : HOL.Ty SetProfile.SetBase) :
   · intro i
     obtain rfl : i = 0 := Subsingleton.elim i 0
     simp only [patternKnowledge, elaborate, objectDecls_allName,
-      Option.map_some, Knowledge.merge, Knowledge.empty, if_true]
+      Option.map_some, Knowledge.merge, Knowledge.empty, ite_true]
     rw [show SetProfile.allType type = typeAt SetProfile.types 0 (.arr (.arr type .prop) .prop)
       from rfl, liftClosed_liftTm_typeAt]
     simp only [liftCtx_lookup, Ctx.lookup_snoc_zero, typeAt_rename]
@@ -229,10 +229,10 @@ theorem eq_templateTyped (type : HOL.Ty SetProfile.SetBase) :
       Knowledge.merge, Knowledge.empty, liftClosed_liftTm_eqType, CTm.inst0, CTm.subst,
       subst_liftTm_typeAt, liftCtx_lookup]
     refine Fin.cases ?_ (fun j => ?_) i
-    · simp only [Fin.isValue, zero_ne_one, if_false, if_true]
+    · simp only [Fin.isValue, zero_ne_one, ite_false, ite_true]
       rw [Ctx.lookup_snoc_zero, typeAt_rename]
     · obtain rfl : j = 0 := Subsingleton.elim j 0
-      simp only [Fin.succ_zero_eq_one, Fin.isValue, if_true]
+      simp only [Fin.succ_zero_eq_one, Fin.isValue, ite_true]
       change some _ = some (liftTm (Presentation.rename wk (Presentation.rename wk
         (typeAt SetProfile.types 0 type))))
       rw [typeAt_rename, typeAt_rename]

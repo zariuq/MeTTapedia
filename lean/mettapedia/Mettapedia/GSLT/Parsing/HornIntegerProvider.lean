@@ -326,7 +326,7 @@ theorem evalBoolean?_quotedEqual_refused {left right : GroundTerm}
       (.cons (.app "quote" (.cons right .nil)) .nil))) = none := by
   have blocked : ¬ (checkAliasFree left = true ∧ checkAliasFree right = true) := by
     simpa only [checkAliasFree_iff] using not_and_or.mpr noncanonical
-  simpa only [evalBoolean?, Bool.and_eq_true] using if_neg blocked
+  simpa only [evalBoolean?, Bool.and_eq_true] using ite_eq_right blocked
 
 def evalAnswers? : GroundTerm → Option (List GroundTerm)
   | .app "quote" (.cons value .nil) => some [value]

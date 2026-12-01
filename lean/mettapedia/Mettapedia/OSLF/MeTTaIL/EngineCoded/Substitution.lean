@@ -25,10 +25,7 @@ open CodeComputable
 
 theorem parts_computable : CodeComputable parts :=
   ⟨fun n => Encodable.encode (partsCode n), Primrec.encode.to_comp.comp partsCode_primrec.to_comp,
-    fun pattern => by
-      show Encodable.encode (partsCode (patternCode pattern)) = Encodable.encode ((parts pattern).map code)
-      rw [partsCode_patternCode]
-      rfl⟩
+    fun pattern => congrArg Encodable.encode (partsCode_patternCode pattern)⟩
 
 theorem withParts_computable : CodeComputable₂ withParts :=
   ⟨fun n => rebuildCode n.unpair.1 (Denumerable.ofNat (List ℕ) n.unpair.2),

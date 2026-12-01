@@ -148,7 +148,7 @@ private theorem variable_exact (policy : Policy) (before : Frame) (name : String
                 simpa only [variableDepth, members] using enough)
           have source := ClassTypeComparison.source_iff before.bindings name value typed.1 typed.2.1 typed.2.2 coherent
           by_cases same : prior = value
-          · simp only [if_pos same] at returned
+          · simp only [ite_eq_left same] at returned
             subst frames
             have present : before.bindings ∈ ClassTypeComparison.compare before.bindings name value := by
               simp [ClassTypeComparison.compare, members, same]
@@ -159,7 +159,7 @@ private theorem variable_exact (policy : Policy) (before : Frame) (name : String
             obtain ⟨left, right⟩ := raw depth enough
             exact ⟨by rw [left]; simp [ClassTypeComparison.compare, members, same],
               by rw [right]; simp [ClassTypeComparison.compare, members, same]⟩
-          · simp only [if_neg same] at returned
+          · simp only [ite_eq_right same] at returned
             subst frames
             have missing : ClassTypeComparison.compare before.bindings name value = [] := by
               simp [ClassTypeComparison.compare, members, same]

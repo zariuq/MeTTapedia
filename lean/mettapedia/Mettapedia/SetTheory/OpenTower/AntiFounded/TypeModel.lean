@@ -66,9 +66,9 @@ theorem HClosed.mem_of_family {U X b : HSet.{u}} (hU : HClosed U) (hX : X ∈ U)
   · rw [hb]
     constructor
     · rintro ⟨⟨x, hx⟩, rfl⟩
-      exact ⟨x, hx, by simp only [dif_pos hx]⟩
+      exact ⟨x, hx, by simp only [dite_eq_left hx]⟩
     · rintro ⟨x, hx, rfl⟩
-      exact ⟨⟨x, hx⟩, by simp only [dif_pos hx]⟩
+      exact ⟨⟨x, hx⟩, by simp only [dite_eq_left hx]⟩
 
 /-! ## Dependent pairs and function graphs -/
 

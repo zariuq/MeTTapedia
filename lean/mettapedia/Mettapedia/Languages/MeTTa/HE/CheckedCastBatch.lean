@@ -250,14 +250,14 @@ theorem renew_eventually (p : Policy) (before : Frame) (lookup : TypeLookupRel) 
       renew p before lookup subject expected actual earlier later after allowance queried skipped valid model = some renewed := by
   by_cases same : after = before.bindings
   · refine ⟨0, fun _ _ => ⟨⟨before, same.symm, .same _⟩, ?_⟩⟩
-    simp only [renew, dif_pos same]
+    simp only [renew, dite_eq_left same]
   · have compatible := modelled_candidate valid same model
     obtain ⟨environment, unified, _⟩ := Entry.Value.UnifyRel.of_source_candidate (policy := p.rebuilding)
       before.certified compatible
     obtain ⟨cutoff, computes⟩ := CheckedAnnotatedUnification.solve_eventually p.rebuilding unified
     refine ⟨cutoff, fun allowance enough => ?_⟩
     have solved := computes allowance enough
-    simp only [renew, dif_neg same]
+    simp only [renew, dite_eq_right same]
     split
     · rename_i absent
       cases solved.symm.trans absent

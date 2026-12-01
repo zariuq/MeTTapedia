@@ -59,9 +59,9 @@ theorem job_has_a_model (occurrence : Nat) :
     · by_cases second : occurrence = 2
       · subst occurrence
         with_unfolding_all rfl
-      · simp only [tuple, alternatives, first, second, if_false]
+      · simp only [tuple, alternatives, first, second, ite_false]
         dsimp only [value]
-        rw [if_neg second]
+        rw [ite_eq_right second]
         with_unfolding_all rfl
   obtain ⟨Next, next, candidate, solved⟩ := match_gives_joint_model queries locals captures
     (generator captures) [] single alternatives (tuple occurrence) (by intro equation member; cases member) matched

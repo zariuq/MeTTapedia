@@ -289,7 +289,7 @@ theorem constantType_numbers {name : DeclName} (h₁ : name ≠ addOntoFirst) (h
   show (if name = addOntoFirst then some firstType
     else if name = addOnto then some authoredType
     else TowerNumbersModel.constantType lv name) = _
-  rw [if_neg h₁, if_neg h₂]
+  rw [ite_eq_right h₁, ite_eq_right h₂]
   rfl
 
 theorem declaredNum : (rules lv).constantType num = some (.head u) := by
@@ -351,7 +351,7 @@ theorem sub₂First : RulesSub TowerNumbersModel.rules₂ firstStage :=
   ⟨id, id, id, id, id, fun {name type} declared => (by
       show (if name = addOntoFirst then some firstType
         else TowerNumbersModel.rules₂.constantType name) = some type
-      rw [if_neg]
+      rw [ite_eq_right]
       · exact declared
       · rintro rfl
         simp [TowerNumbersModel.rules₂, num_ne_first.symm, zero_ne_first.symm,
@@ -407,12 +407,12 @@ theorem declaredFirstCheck : (firstCheckStage lv).constantType addOntoFirst = so
   simp [firstCheckStage]
 
 theorem declaredNumCheck : (firstCheckStage lv).constantType num = some (.head u) := by
-  simp only [firstCheckStage, if_neg num_ne_first]
+  simp only [firstCheckStage, ite_eq_right num_ne_first]
   exact TowerNumbersModel.declaredNum lv
 
 theorem declaredSuccCheck :
     (firstCheckStage lv).constantType succ = some (ctorType num [.recursive]) := by
-  simp only [firstCheckStage, if_neg succ_ne_first]
+  simp only [firstCheckStage, ite_eq_right succ_ne_first]
   exact TowerNumbersModel.declaredSucc lv
 
 /-- No type the natural numbers declare mentions the scrutinee-first form. -/

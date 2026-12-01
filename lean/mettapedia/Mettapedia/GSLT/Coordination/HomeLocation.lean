@@ -158,7 +158,7 @@ theorem mem_store_commit {net : Net O L} {p : Placed O R L} (accepts : Accepts l
       if site = p.site then (o ∈ net.store p.site ∧ o ∉ p.commit.taken) ∨
         (o ∈ p.commit.made ∧ home (label o) = p.site)
       else o ∈ net.store site := by
-  simp only [step, if_pos accepts, Function.update_apply]
+  simp only [step, ite_eq_left accepts, Function.update_apply]
   split_ifs with same
   · simp [madeHere, Finset.mem_sdiff]
   · rfl
@@ -167,7 +167,7 @@ omit [Fintype L] in
 theorem mem_inflight_commit {net : Net O L} {p : Placed O R L} (accepts : Accepts label net p) (o : O) :
     o ∈ (step label home net (.commit p)).inflight ↔
       o ∈ net.inflight ∨ (o ∈ p.commit.made ∧ home (label o) ≠ p.site) := by
-  simp [step, if_pos accepts, madeAway]
+  simp [step, ite_eq_left accepts, madeAway]
 
 /-- **Every network commit is an atomic commit of the whole store.** -/
 theorem commit_refines {program : List (Placed O R L)} {net : Net O L} (inv : Inv label home program net)
@@ -220,11 +220,11 @@ theorem commit_refines {program : List (Placed O R L)} {net : Net O L} (inv : In
     · rintro (⟨⟨site, inStore⟩ | flying, notTaken⟩ | made)
       · by_cases same : site = p.site
         · subst same
-          exact Or.inl ⟨p.site, by rw [if_pos rfl]; exact Or.inl ⟨inStore, notTaken⟩⟩
-        · exact Or.inl ⟨site, by rw [if_neg same]; exact inStore⟩
+          exact Or.inl ⟨p.site, by rw [ite_eq_left rfl]; exact Or.inl ⟨inStore, notTaken⟩⟩
+        · exact Or.inl ⟨site, by rw [ite_eq_right same]; exact inStore⟩
       · exact Or.inr (Or.inl flying)
       · by_cases here : home (label o) = p.site
-        · exact Or.inl ⟨p.site, by rw [if_pos rfl]; exact Or.inr ⟨made, here⟩⟩
+        · exact Or.inl ⟨p.site, by rw [ite_eq_left rfl]; exact Or.inr ⟨made, here⟩⟩
         · exact Or.inr (Or.inr ⟨made, here⟩)
 
 /-- A commit preserves the network invariant. -/
@@ -236,7 +236,7 @@ theorem inv_commit {program : List (Placed O R L)} (homedAll : ∀ p ∈ program
   have wholeEq := (commit_refines inv inProgram (homedAll p inProgram) accepts).2
   refine ⟨?_, fun site o member => ?_, fun site => ?_, fun o member q inQ read reads => ?_⟩
   · have usedEq : (step label home net (.commit p)).used = net.used ∪ p.commit.made := by
-      simp [step, if_pos accepts]
+      simp [step, ite_eq_left accepts]
     rw [wholeEq, usedEq]
     intro o member
     rcases mem_fire.mp member with ⟨inWhole, _⟩ | made
@@ -295,7 +295,7 @@ theorem deliver_whole {net : Net O L} (o : O) : whole (step label home net (.del
         · exact inStore
       · by_cases same : x = o
         · subst same
-          exact Or.inl ⟨home (label x), by rw [if_pos rfl]; exact Finset.mem_insert_self _ _⟩
+          exact Or.inl ⟨home (label x), by rw [ite_eq_left rfl]; exact Finset.mem_insert_self _ _⟩
         · exact Or.inr ⟨same, inFlight⟩
   · rfl
 
@@ -305,7 +305,7 @@ theorem inv_deliver {program : List (Placed O R L)} {net : Net O L} (inv : Inv l
   have wholeEq := deliver_whole (label := label) (home := home) (net := net) o
   simp only [step] at wholeEq ⊢
   split_ifs with flying
-  · rw [if_pos flying] at wholeEq
+  · rw [ite_eq_left flying] at wholeEq
     refine ⟨wholeEq ▸ inv.used, fun site x member => ?_, fun site => ?_, fun x member => ?_⟩
     · simp only [Function.update_apply] at member
       split_ifs at member with same
@@ -365,11 +365,11 @@ theorem run_refines {program : List (Placed O R L)} (homedAll : ∀ p ∈ progra
           by_cases accepts : Accepts label net p
           · obtain ⟨enabled, wholeEq⟩ := commit_refines inv pIn (homedAll p pIn) accepts
             obtain ⟨legal, final⟩ := ih restProgram _ (inv_commit homedAll closed inv pIn accepts)
-            simp only [performedAll, performed, if_pos accepts, List.singleton_append, runNet]
+            simp only [performedAll, performed, ite_eq_left accepts, List.singleton_append, runNet]
             rw [wholeEq] at legal final
             exact ⟨Executable.cons enabled legal, final⟩
           · have same : step label home net (.commit p) = net := by simp [step, accepts]
-            simp only [performedAll, performed, if_neg accepts, List.nil_append, runNet, same]
+            simp only [performedAll, performed, ite_eq_right accepts, List.nil_append, runNet, same]
             exact ih restProgram net inv
       | deliver o =>
           obtain ⟨legal, final⟩ := ih restProgram _ (inv_deliver inv o)
@@ -448,7 +448,7 @@ theorem reply_program_atomic :
       fun o member => by simp [start] at member⟩
     cases site
     · simp [start] at member
-    · simp only [start, if_true, Finset.mem_singleton] at member
+    · simp only [start, ite_true, Finset.mem_singleton] at member
       subst member
       rfl
 

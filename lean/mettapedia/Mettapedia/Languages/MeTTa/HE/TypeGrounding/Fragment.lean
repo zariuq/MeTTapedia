@@ -509,22 +509,22 @@ theorem declaredType?_withPrimitiveKinds_symbol (space : Space) (name : String) 
     · have member : name ∈ primitiveKindNames.filter
           (fun name => getAnnotatedTypes space (.symbol name) = []) :=
         List.mem_filter.mpr ⟨condition.2, by simpa using condition.1⟩
-      rw [if_pos member, if_pos condition]
+      rw [ite_eq_left member, ite_eq_left condition]
       rfl
     · have notMember : name ∉ primitiveKindNames.filter
           (fun name => getAnnotatedTypes space (.symbol name) = []) := by
         intro member
         obtain ⟨inNames, empty⟩ := List.mem_filter.mp member
         exact condition ⟨by simpa using empty, inNames⟩
-      rw [if_neg notMember, if_neg condition]
+      rw [ite_eq_right notMember, ite_eq_right condition]
       rfl
   simp only [declaredType?]
   rw [extended]
   by_cases condition :
       getAnnotatedTypes space (.symbol name) = [] ∧ name ∈ primitiveKindNames
-  · rw [if_pos condition, if_pos condition, condition.1]
+  · rw [ite_eq_left condition, ite_eq_left condition, condition.1]
     rfl
-  · rw [if_neg condition, if_neg condition, List.append_nil]
+  · rw [ite_eq_right condition, ite_eq_right condition, List.append_nil]
 
 /-- The primitive kind declarations annotate symbols only. -/
 theorem getAnnotatedTypes_withPrimitiveKinds_expression (space : Space)

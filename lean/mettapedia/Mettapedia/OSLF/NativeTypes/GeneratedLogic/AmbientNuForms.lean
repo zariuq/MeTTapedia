@@ -166,7 +166,7 @@ theorem canon_facts {term : Pattern} (admitted : domain term = true) :
   obtain ⟨-, canonEquivalent⟩ := canonR_sound (block := ambientRepBlock) names_context readTyped
   obtain ⟨canonTyped, equivalent⟩ := pure_equiv (.trans _ _ _ readEquivalent canonEquivalent) typed
   unfold canon
-  rw [if_pos admitted]
+  rw [ite_eq_left admitted]
   exact ⟨canonTyped, isObject_canonR (block := ambientRepBlock) readObject, equivalent⟩
 
 /-- **The located canonical form read back gives canonical forms** on closed object processes, in the typed
@@ -180,7 +180,7 @@ theorem canonical (relEnv : RelationEnv) : Canonical relEnv ambientNuCalc canon 
   stepsAdmitted {redex witness contractum} _ _ _ canonAdmitted := by
     by_contra notAdmitted
     unfold canon at canonAdmitted
-    rw [if_neg notAdmitted] at canonAdmitted
+    rw [ite_eq_right notAdmitted] at canonAdmitted
     exact notAdmitted canonAdmitted
   equivalent {term} admitted := by
     obtain ⟨typed, object⟩ := typed_of_domain admitted
@@ -191,7 +191,7 @@ theorem canonical (relEnv : RelationEnv) : Canonical relEnv ambientNuCalc canon 
     obtain ⟨firstTyped, firstObject⟩ := typed_of_domain admitted
     obtain ⟨secondTyped, secondObject⟩ := typed_of_domain secondAdmitted
     unfold canon
-    rw [if_pos admitted, if_pos secondAdmitted]
+    rw [ite_eq_left admitted, ite_eq_left secondAdmitted]
     exact congrArg (canonR ambientRepBlock) (canonA_same names_names (core_typed firstTyped) firstObject
       (core_typed secondTyped) secondObject
       (coreExtension.objectChain_extend (objectChain_of_objectEquivalent equivalent admitted)))
@@ -262,8 +262,8 @@ theorem coherentPlain (fuel : ℕ) :
       · rw [presentations_canon admitted]
         exact shownIn
       · unfold canon
-        rw [if_pos (domain_of_typed contractum'Pure contractum'Object),
-          if_pos (domain_of_typed contractumPure contractumObject)]
+        rw [ite_eq_left (domain_of_typed contractum'Pure contractum'Object),
+          ite_eq_left (domain_of_typed contractumPure contractumObject)]
         exact congrArg (canonR ambientRepBlock) (canonA_same names_names contractum'Typed contractum'Object
           contractumTyped contractumObject
           (ambient_objectChain names_context equivalent contractum'Object contractumObject))

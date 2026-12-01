@@ -208,7 +208,7 @@ theorem evidence_not_boolean : ¬∀ e : BinaryEvidence, e ⊔ eᶜ = ⊤ := by
     have heq : (himp e ⊥).pos = if e.pos ≤ (⊥ : BinaryEvidence).pos then ⊤ else (⊥ : BinaryEvidence).pos := rfl
     rw [heq, hbot_pos, he_pos]
     -- Now goal is: (if 1 ≤ 0 then ⊤ else 0) = 0
-    rw [if_neg hone_not_le_zero]
+    rw [ite_eq_right hone_not_le_zero]
   -- e ⊔ eᶜ has pos component = max(e.pos, eᶜ.pos) = max(1, 0) = 1
   have hsup_pos : (e ⊔ eᶜ).pos = max e.pos eᶜ.pos := rfl
   have he_pos : e.pos = (1 : ℝ≥0∞) := rfl
@@ -257,7 +257,7 @@ theorem pln_in_int_models (v : PropVar → BinaryEvidence) :
   -- Int.axioms instances come from substitution into EFQ formula
   constructor
   intro φ hφ
-  simp only [Axiom.instances, Set.mem_setOf_eq] at hφ
+  simp only [Axiom.instances, Set.mem_ofPred_eq] at hφ
   obtain ⟨ψ, hψ_mem, s, hs⟩ := hφ
   -- ψ ∈ Int.axioms means ψ = Axioms.EFQ (.atom 0)
   simp only [Int.axioms, Set.mem_singleton_iff] at hψ_mem
@@ -783,7 +783,7 @@ theorem pln_in_lc_models (v : PropVar → BinaryEvidence) :
     (PLNSemantics v) ⊧* LC.axioms.instances := by
   constructor
   intro φ hφ
-  simp only [Axiom.instances, Set.mem_setOf_eq] at hφ
+  simp only [Axiom.instances, Set.mem_ofPred_eq] at hφ
   obtain ⟨ψ, hψ_mem, s, hs⟩ := hφ
   simp only [LC.axioms, Set.mem_insert_iff, Set.mem_singleton_iff] at hψ_mem
   rcases hψ_mem with hψ_mem | hψ_mem

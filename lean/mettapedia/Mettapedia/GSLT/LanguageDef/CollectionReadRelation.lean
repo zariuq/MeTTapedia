@@ -37,7 +37,7 @@ theorem member_iff (kind : CollType) (elements : List Pattern) (query element : 
 theorem row_iff (kind : CollType) (elements : List Pattern) (query : Pattern) (row : List Pattern) :
     row ∈ environment.tuples name [.collection kind elements none, query] ↔
       ∃ element ∈ elements, row = [.collection kind elements none, element] := by
-  simp only [environment, if_true, rows, List.mem_map]
+  simp only [environment, ite_true, rows, List.mem_map]
   constructor
   · rintro ⟨element, member, rfl⟩
     exact ⟨element, member, rfl⟩

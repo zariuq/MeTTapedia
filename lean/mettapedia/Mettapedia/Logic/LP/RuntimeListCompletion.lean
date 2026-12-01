@@ -289,12 +289,12 @@ private theorem Allocation.unwindLoop {before after unwound : Memory σ.scoped} 
       | none => simp [Memory.unwindLoop, latest] at accepted
       | some entry =>
           by_cases live : entry.address < before.heap.size
-          · simp only [Memory.unwindLoop, latest, dif_pos live] at accepted
+          · simp only [Memory.unwindLoop, latest, dite_eq_left live] at accepted
             obtain ⟨moved, undo, preserves⟩ := ih
               (allocation.writeBoth entry.address entry.previous live before.trail.pop) accepted
             have afterLive := live.trans_le allocation.grows
             exact ⟨moved, by
-              simp only [Memory.unwindLoop, allocation.trail, latest, dif_pos afterLive, undo],
+              simp only [Memory.unwindLoop, allocation.trail, latest, dite_eq_left afterLive, undo],
               preserves⟩
           · simp [Memory.unwindLoop, latest, live] at accepted
 
@@ -302,7 +302,7 @@ private theorem Allocation.unwind {before after unwound : Memory σ.scoped} {mar
     (allocation : Allocation before after) (accepted : before.unwindTrail mark = .ok unwound) :
     ∃ moved, after.unwindTrail mark = .ok moved ∧ Allocation unwound moved := by
   by_cases valid : mark ≤ before.trail.size
-  · simp only [Memory.unwindTrail, dif_pos valid] at accepted
+  · simp only [Memory.unwindTrail, dite_eq_left valid] at accepted
     obtain ⟨moved, operations, same⟩ := allocation.unwindLoop accepted
     exact ⟨moved, by simpa [Memory.unwindTrail, allocation.trail, valid] using operations, same⟩
   · simp [Memory.unwindTrail, valid] at accepted
@@ -311,7 +311,7 @@ private theorem Allocation.restore {before after restored : Memory σ.scoped} {s
     (allocation : Allocation before after) (accepted : before.restore saved = .ok restored) :
     after.restore saved = .ok restored := by
   by_cases valid : saved.heapSize ≤ before.heap.size
-  · rw [Memory.restore, if_pos valid] at accepted
+  · rw [Memory.restore, ite_eq_left valid] at accepted
     cases untrailed : before.unwindTrail saved.trailSize with
     | error _ => simp [untrailed] at accepted
     | ok unwound =>
@@ -319,7 +319,7 @@ private theorem Allocation.restore {before after restored : Memory σ.scoped} {s
         obtain ⟨moved, operations, same⟩ := allocation.unwind untrailed
         have fits : saved.heapSize ≤ unwound.heap.size := by
           rwa [Memory.unwindTrail_heap_size untrailed]
-        simpa only [Memory.restore, if_pos (valid.trans allocation.grows), operations,
+        simpa only [Memory.restore, ite_eq_left (valid.trans allocation.grows), operations,
           same.extractBelow _ fits, same.trail] using accepted
   · simp [Memory.restore, valid] at accepted
 
@@ -338,7 +338,7 @@ theorem backtrack_after_completion {encoding : CollectionEncoding σ} {entry : F
     exact allocated.grows
   have undo : result.memory.unwindTrail entry.memory.trail.size = .ok withList := by
     simpa only [Memory.trailMark, allocated.trail] using Memory.unwindTrail_write written
-  simp only [Memory.restore, Memory.checkpoint, heapLive, if_true, undo, allocated.extract, formed, shaped]
+  simp only [Memory.restore, Memory.checkpoint, heapLive, ite_true, undo, allocated.extract, formed, shaped]
   rw [allocated.trail]
 
 /-- The relational `append` output consists of a cons segment over the

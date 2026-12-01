@@ -407,13 +407,13 @@ theorem strength_two_one : BinaryEvidence.toStrength ⟨2, 1⟩ = 2 / 3 := by
   have total : BinaryEvidence.total ⟨2, 1⟩ = 3 := by
     show (2 : ENNReal) + 1 = 3
     norm_num
-  rw [BinaryEvidence.toStrength, total, if_neg (by norm_num)]
+  rw [BinaryEvidence.toStrength, total, ite_eq_right (by norm_num)]
 
 theorem strength_one_two : BinaryEvidence.toStrength ⟨1, 2⟩ = 1 / 3 := by
   have total : BinaryEvidence.total ⟨1, 2⟩ = 3 := by
     show (1 : ENNReal) + 2 = 3
     norm_num
-  rw [BinaryEvidence.toStrength, total, if_neg (by norm_num)]
+  rw [BinaryEvidence.toStrength, total, ite_eq_right (by norm_num)]
 
 /-- **Their strengths differ.** -/
 theorem strength_leaning_ne_doubting (atom : Atom) :

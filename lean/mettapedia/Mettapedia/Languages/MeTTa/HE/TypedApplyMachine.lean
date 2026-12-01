@@ -207,38 +207,38 @@ theorem processApplyFrame_spec (eval1 applyEnv mergeEnv extendBinder isTrivial)
     simp [h_ge]
     by_cases h_types : st.idx < st.argTypes.length
     · -- argType = st.argTypes[st.idx]
-      simp [dif_pos h_types]
+      simp [dite_eq_left h_types]
       by_cases h_triv : (isTrivial st.argTypes[st.idx] || st.origArgs[st.idx].isVariable) = true
       · have h_prop : isTrivial st.argTypes[st.idx] = true ∨ st.origArgs[st.idx].isVariable = true :=
           by rcases Bool.or_eq_true_iff.mp h_triv with h | h <;> [exact Or.inl h; exact Or.inr h]
-        simp [if_pos h_prop]
+        simp [ite_eq_left h_prop]
         cases h_ext : extendBinder st.env st.argTypes[st.idx] (applyEnv st.env st.origArgs[st.idx]) with
         | none =>
-          exact .applyTrivialFail st rest emitted _ _ h_lt h_prop rfl ((dif_pos h_types).symm) h_ext
+          exact .applyTrivialFail st rest emitted _ _ h_lt h_prop rfl ((dite_eq_left h_types).symm) h_ext
         | some env' =>
-          exact .applyTrivialOk st rest emitted _ _ env' h_lt h_prop rfl ((dif_pos h_types).symm) h_ext
+          exact .applyTrivialOk st rest emitted _ _ env' h_lt h_prop rfl ((dite_eq_left h_types).symm) h_ext
       · have h_prop : ¬(isTrivial st.argTypes[st.idx] = true ∨ st.origArgs[st.idx].isVariable = true) := by
           intro h_or; rcases h_or with h | h
           · exact absurd (show (_ || _) = true by simp [h]) h_triv
           · exact absurd (show (_ || _) = true by simp [h]) h_triv
-        simp [if_neg h_prop]
-        exact .applyEval st rest emitted _ _ _ _ h_lt h_prop rfl ((dif_pos h_types).symm) rfl rfl
+        simp [ite_eq_right h_prop]
+        exact .applyEval st rest emitted _ _ _ _ h_lt h_prop rfl ((dite_eq_left h_types).symm) rfl rfl
     · -- argType = Atom.undefinedType
-      simp [dif_neg h_types]
+      simp [dite_eq_right h_types]
       by_cases h_triv : (isTrivial Atom.undefinedType || st.origArgs[st.idx].isVariable) = true
       · have h_prop : isTrivial Atom.undefinedType = true ∨ st.origArgs[st.idx].isVariable = true :=
           by rcases Bool.or_eq_true_iff.mp h_triv with h | h <;> [exact Or.inl h; exact Or.inr h]
-        simp [if_pos h_prop]
+        simp [ite_eq_left h_prop]
         cases h_ext : extendBinder st.env Atom.undefinedType (applyEnv st.env st.origArgs[st.idx]) with
         | none =>
-          exact .applyTrivialFail st rest emitted _ _ h_lt h_prop rfl (by simp [dif_neg h_types]) h_ext
+          exact .applyTrivialFail st rest emitted _ _ h_lt h_prop rfl (by simp [dite_eq_right h_types]) h_ext
         | some env' =>
-          exact .applyTrivialOk st rest emitted _ _ env' h_lt h_prop rfl (by simp [dif_neg h_types]) h_ext
+          exact .applyTrivialOk st rest emitted _ _ env' h_lt h_prop rfl (by simp [dite_eq_right h_types]) h_ext
       · have h_prop : ¬(isTrivial Atom.undefinedType = true ∨ st.origArgs[st.idx].isVariable = true) := by
           intro h_or; rcases h_or with h | h
           · exact absurd (show (_ || _) = true by simp [h]) h_triv
           · exact absurd (show (_ || _) = true by simp [h]) h_triv
-        simp [if_neg h_prop]
+        simp [ite_eq_right h_prop]
         exact .applyEval st rest emitted _ _ _ _ h_lt h_prop rfl (by simp [h_types]) rfl rfl
 
 theorem processConsumerFrame_spec (eval1 applyEnv mergeEnv extendBinder isTrivial)
@@ -936,7 +936,7 @@ theorem typedApplyMachine_pause_resume (eval1 applyEnv mergeEnv extendBinder isT
       · rw [typedApplyMachine_done_stable _ _ _ _ _ cfg _ done,
             typedApplyMachine_done_stable _ _ _ _ _ cfg _ done,
             typedApplyMachine_done_stable _ _ _ _ _ cfg _ done]
-      · simpa only [Nat.succ_add, machineRun, if_neg done] using
+      · simpa only [Nat.succ_add, machineRun, ite_eq_right done] using
           ih (stepConfig eval1 applyEnv mergeEnv extendBinder isTrivial cfg)
 
 /-- Cancellation at a saved boundary keeps an ordered prefix of the direct

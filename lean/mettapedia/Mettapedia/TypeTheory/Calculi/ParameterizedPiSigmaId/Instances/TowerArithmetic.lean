@@ -180,7 +180,7 @@ variable (valuation : Nat → Nat)
 theorem constantType_ne_add {name : DeclName} (h : name ≠ add) :
     (rules lv).constantType name = (TowerNumbersModel.rules lv).constantType name := by
   show (if name = add then some addType else TowerNumbersModel.constantType lv name) = _
-  rw [if_neg h]
+  rw [ite_eq_right h]
   rfl
 
 theorem declaredNum : (rules lv).constantType num = some (.head u) := by

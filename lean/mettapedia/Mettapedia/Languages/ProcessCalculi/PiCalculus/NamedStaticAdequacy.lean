@@ -112,10 +112,10 @@ theorem liftIndex_add (outer inner : Nat) (relabel : Nat → Nat) :
     simp [belowOuter, below]
   · by_cases belowInner : index - outer < inner
     · have below : index < inner + outer := by omega
-      simp only [belowOuter, belowInner, below, if_false, if_true]
+      simp only [belowOuter, belowInner, below, ite_false, ite_true]
       omega
     · have notBelow : ¬ index < inner + outer := by omega
-      simp only [belowOuter, belowInner, notBelow, if_false]
+      simp only [belowOuter, belowInner, notBelow, ite_false]
       rw [show index - outer - inner = index - (inner + outer) by omega]
       omega
 

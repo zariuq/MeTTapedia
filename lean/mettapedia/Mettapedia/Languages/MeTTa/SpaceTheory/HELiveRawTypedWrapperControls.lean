@@ -117,7 +117,7 @@ private theorem retains (names : List String) (keep : names.contains "operation"
     · subst name; simp [RawBindingScopeExit.departing,RawBindingScopeExit.names,binding,inNames]
     · simp [RawBindingScopeExit.departing,RawBindingScopeExit.names,binding,same]
   exact .returnToParent complete ((RawBindingScopeExit.exposes_iff ..).mpr (by
-    simp only [RawBindingScopeExit.expose,stable,Bool.false_eq_true,if_false,Value.substitute_identity]))
+    simp only [RawBindingScopeExit.expose,stable,Bool.false_eq_true,ite_false,Value.substitute_identity]))
     (.nil binding) (.cons ((RawBindingScopeExit.refreshes_iff ..).mpr rfl) .nil)
 
 private theorem saved_keeps_operation (body : Value) : (saved body).scope.contains "operation" = true := by

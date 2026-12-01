@@ -203,7 +203,7 @@ theorem holds_apply (policy : Policy) (model : List (Event Input Call Result) �
   cases op with
   | arrive x =>
     cases hd : s.done
-    · simp only [apply, arrive, hd, if_false, Bool.false_eq_true]
+    · simp only [apply, arrive, hd, ite_false, Bool.false_eq_true]
       refine ⟨?_, by simp⟩
       intro y hy
       rcases List.mem_append.mp hy with hy | hy
@@ -211,14 +211,14 @@ theorem holds_apply (policy : Policy) (model : List (Event Input Call Result) �
         · exact Or.inl (List.mem_append_left _ h)
         · exact Or.inr h
       · simp at hy; subst hy; exact Or.inl (by simp)
-    · simp only [apply, arrive, hd, if_true, List.append_nil]
+    · simp only [apply, arrive, hd, ite_true, List.append_nil]
       exact ⟨hmem, hdone⟩
   | ask =>
     simp only [apply, List.append_nil]
     cases hd : s.done
     · cases hi : s.inflight with
       | none =>
-        simp only [ask, hd, hi, if_false, Bool.false_eq_true]
+        simp only [ask, hd, hi, ite_false, Bool.false_eq_true]
         refine ⟨?_, by simp⟩
         intro y hy
         right
@@ -226,9 +226,9 @@ theorem holds_apply (policy : Policy) (model : List (Event Input Call Result) �
         · exact List.mem_append_right _ (List.mem_map.mpr ⟨y, h, rfl⟩)
         · exact List.mem_append_left _ h
       | some c =>
-        simp only [ask, hd, hi, if_false, Bool.false_eq_true]
+        simp only [ask, hd, hi, ite_false, Bool.false_eq_true]
         exact ⟨hmem, hdone⟩
-    · simp only [ask, hd, if_true]
+    · simp only [ask, hd, ite_true]
       exact ⟨hmem, hdone⟩
   | commit =>
     simp only [apply, List.append_nil]

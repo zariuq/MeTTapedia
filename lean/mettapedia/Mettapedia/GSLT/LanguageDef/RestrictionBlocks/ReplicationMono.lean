@@ -312,7 +312,7 @@ theorem permute_comp_liftIndex {count : Nat} {order : List Nat} (isOrder : IsOrd
   by_cases below : index < count
   · rw [liftIndex_of_lt relabel below, liftIndex_of_lt relabel (permute_lt isOrder below)]
   · have above : ¬ liftIndex count relabel index < count := by
-      simp only [liftIndex, below, if_false]
+      simp only [liftIndex, below, ite_false]
       omega
     rw [permute_of_ge order above, permute_of_ge order below]
 
@@ -431,7 +431,7 @@ theorem rename_groupIndex_liftIndex {count : Nat} {outside : List Nat} (relabel 
   simp only [Function.comp_apply]
   by_cases below : index < count
   · have position : Prenex.groupIndex count outside index < outside.length := by
-      simp only [Prenex.groupIndex, below, if_true]
+      simp only [Prenex.groupIndex, below, ite_true]
       exact List.idxOf_lt_length_of_mem (within index free below)
     rw [liftIndex_of_lt relabel below, liftIndex_of_lt relabel position]
   · have lifted : liftIndex count relabel index = relabel (index - count) + count := by
@@ -628,7 +628,7 @@ theorem multisetOf_renameOuter (relabel : Nat → Nat) (form : Prenex) :
   by_cases empty : count = 0
   · subst empty
     simp [rename_collection, liftIndex_zero]
-  · simp only [empty, if_false]
+  · simp only [empty, ite_false]
     rw [rename_collection, List.map_singleton, rename_toPattern]
     rfl
 

@@ -73,7 +73,7 @@ theorem step_correspondence (operation : Acc → Item → Acc)
   | done result => simp only [step?, Option.map_none, reduceCtorEq, decode]; constructor <;> intro h <;> cases h
   | active slice accumulator =>
       by_cases positive : 0 < slice.count
-      · rw [step?, dif_pos positive, Option.map_some]
+      · rw [step?, dite_eq_left positive, Option.map_some]
         simp only [decode]
         rw [slice_cons slice positive]
         constructor
@@ -83,7 +83,7 @@ theorem step_correspondence (operation : Acc → Item → Acc)
           apply List.eq_nil_of_length_eq_zero
           rw [slice_toList_length]
           omega
-        simp only [step?, dif_neg positive, Option.map_some, decode, empty]
+        simp only [step?, dite_eq_right positive, Option.map_some, decode, empty]
         constructor
         · intro h; cases h; exact .finish _
         · intro step; cases step; rfl

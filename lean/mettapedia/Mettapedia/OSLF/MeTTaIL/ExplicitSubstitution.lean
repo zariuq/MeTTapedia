@@ -113,7 +113,7 @@ theorem liftBVars_bvar_of_le {cutoff index : Nat} (above : cutoff ≤ index) (sh
 
 theorem liftBVars_bvar_of_lt {cutoff index : Nat} (below : index < cutoff) (shift : Nat) :
     liftBVars cutoff shift (.bvar index) = .bvar index := by
-  simp only [liftBVars, ge_iff_le, Nat.not_le.mpr below, if_false]
+  simp only [liftBVars, ge_iff_le, Nat.not_le.mpr below, ite_false]
 
 /-- A lift is a collection exactly when it lifts one, of its kind and rest. -/
 theorem liftBVars_eq_collection {cutoff shift : Nat} {pattern : Pattern} {kind : CollType}

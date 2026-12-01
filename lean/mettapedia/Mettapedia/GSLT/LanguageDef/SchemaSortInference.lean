@@ -673,7 +673,7 @@ theorem mem_rootCandidates {language : LanguageDef} {metaContext : MetaContext}
       FreeTypeContext.ofList reading name = some sort → FreeTypeContext.ofList context name = some sort) :
     type ∈ rootCandidates language reading pattern := by
   unfold rootCandidates
-  rw [if_pos sorted]
+  rw [ite_eq_left sorted]
   exact mem_rootSorts answers typed sorted agree
 
 /-- A root with a candidate sort is sorted. -/
@@ -699,11 +699,11 @@ theorem mem_stepCandidates {language : LanguageDef} {first second : MetaContext}
   rw [List.mem_eraseDups]
   rcases sorted with sourceSorted | targetSorted
   · refine List.mem_append_left _ ?_
-    rw [if_pos sourceSorted]
+    rw [ite_eq_left sourceSorted]
     exact mem_rootSorts firstAnswers sourceTyped sourceSorted fun name member =>
       agree name (List.mem_append_left _ member)
   · refine List.mem_append_right _ ?_
-    rw [if_pos targetSorted]
+    rw [ite_eq_left targetSorted]
     exact mem_rootSorts secondAnswers targetTyped targetSorted fun name member =>
       agree name (List.mem_append_right _ member)
 
@@ -909,7 +909,7 @@ theorem argumentReading_typed (valid : language.validate = []) (choice : Collect
       | nil => simp [argumentReading, computed]
       | cons first others =>
           simp only [argumentReading, computed]
-          rw [if_pos (candidate computed (List.cons_ne_nil _ _))]
+          rw [ite_eq_left (candidate computed (List.cons_ne_nil _ _))]
           exact List.mem_singleton_self _
   | none =>
       cases computed : (rootCandidates language reading pattern).eraseDups with
@@ -1090,7 +1090,7 @@ theorem premiseReadings_typed (valid : language.validate = []) (choice : Collect
             by_cases bound : parameter = name
             · subst bound
               simpa [FreeTypeContext.ofList] using found
-            · simp only [FreeTypeContext.ofList, bound, if_false] at found ⊢
+            · simp only [FreeTypeContext.ofList, bound, ite_false] at found ⊢
               exact agree name (List.mem_cons_of_mem _ (List.mem_filter.mpr ⟨member, by simpa using Ne.symm bound⟩))
                 sort found
           have bodyKnown : ∀ name ∈ parameter :: known,
@@ -1111,7 +1111,7 @@ theorem premiseReadings_typed (valid : language.validate = []) (choice : Collect
               have lookupParameter := sorted occurrence inside
               by_cases named : occurrence.name = parameter
               · rw [named] at lookupParameter
-                simp only [FreeTypeContext.ofList, if_true, Option.some.injEq] at lookupParameter
+                simp only [FreeTypeContext.ofList, ite_true, Option.some.injEq] at lookupParameter
                 simp [named, lookupParameter]
               · simp [named]
             simp only [closeParameter, none]
@@ -1477,7 +1477,7 @@ theorem premiseTyping_congr {scope : BinderScope} :
       · by_cases isParameter : parameter = name
         · subst isParameter
           simp [FreeTypeContext.ofList]
-        · simp only [FreeTypeContext.ofList, isParameter, if_false]
+        · simp only [FreeTypeContext.ofList, isParameter, ite_false]
           exact agree name (List.mem_cons_of_mem _
             (List.mem_filter.mpr ⟨member, by simpa using Ne.symm isParameter⟩))
 

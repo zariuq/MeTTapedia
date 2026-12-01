@@ -119,7 +119,7 @@ private theorem tame_rec {P : ∀ p, tame p = true → Prop}
   | fvar x => exact fvar x
   | apply c args ih =>
       by_cases h : c = "MFor"
-      · subst h; simp only [tame, if_true] at hp
+      · subst h; simp only [tame, ite_true] at hp
         obtain ⟨t, x, k, rfl, cT, fT, tX, tK⟩ := (tameFor_iff _).mp hp
         exact guard t x k cT fT tX tK (ih x (by simp) tX) (ih k (by simp) tK)
       · have ha : ∀ q ∈ args, tame q = true := by simpa [tame, h, tameList_iff] using hp
@@ -174,7 +174,7 @@ theorem binders_rename (g : String → String) (p : Pattern) :
   | apply c args ih =>
       rw [rename_apply, binders_apply, binders_apply]
       by_cases guard : c = "MFor"
-      · simp only [guard, if_true]
+      · simp only [guard, ite_true]
         by_cases short : args.length < 3
         · rw [bindersFor_short _ (by simpa using short), bindersFor_short _ short,
             List.flatMap_map, List.map_flatMap]
@@ -187,7 +187,7 @@ theorem binders_rename (g : String → String) (p : Pattern) :
                 List.flatMap_map]
               simp only [List.map_append, List.map_flatMap]
               exact congrArg _ (List.flatMap_congr fun q m => ih q (by simp [m]))
-      · simp only [guard, if_false, List.flatMap_map, List.map_flatMap]
+      · simp only [guard, ite_false, List.flatMap_map, List.map_flatMap]
         exact List.flatMap_congr ih
   | lambda _ _ ih | multiLambda _ _ _ ih => simpa [rename, psubst, binders] using ih
   | subst _ _ ihb ihr =>
@@ -290,7 +290,7 @@ theorem envName_cons_mem (n : ℕ → ℕ → String) {f : List String} {env : L
 
 theorem envName_cons_not_mem (n : ℕ → ℕ → String) {f : List String} {env : List (List String)}
     {v : String} (outside : v ∉ f) : envName n (f :: env) v = envName n env v := by
-  unfold envName; simp only [lookupBound, outside, if_false]
+  unfold envName; simp only [lookupBound, outside, ite_false]
   cases lookupBound env v with
   | none => rfl
   | some _ => simp only [Option.map_some, List.length_cons]; congr 1; omega
@@ -307,8 +307,8 @@ theorem named_closeIn_pattern (n : ℕ → ℕ → String) (D : ℕ) (l : List S
   | apply c args ih =>
       simp only [calcTerm, calcList_iff] at calcT
       simp only [guardFree, Bool.and_eq_true, bne_iff_ne, ne_eq, guardFreeList_iff] at free
-      rw [closeIn_apply, if_neg free.1, rename_apply]
-      simp only [named, if_neg free.1, namedList_eq_map, List.map_map]
+      rw [closeIn_apply, ite_eq_right free.1, rename_apply]
+      simp only [named, ite_eq_right free.1, namedList_eq_map, List.map_map]
       exact congrArg _ (List.map_congr_left fun q m =>
         ih q m (calcT q m) (free.2 q m) fun v h => inside v (mem_pvars_apply_of m h))
   | collection _ _ _ ih =>
@@ -362,8 +362,8 @@ theorem named_closeIn (n : ℕ → ℕ → String) (p : Pattern) (tameP : tame p
         · rw [envName_cons_not_mem n m]; simp [levelRename, m]
   | apply c args hne _ ih =>
       intro env clean fresh
-      rw [closeIn_apply, if_neg hne]
-      simp only [canon, if_neg hne, canonList_eq_map, named, namedList_eq_map, rename_apply, List.map_map]
+      rw [closeIn_apply, ite_eq_right hne]
+      simp only [canon, ite_eq_right hne, canonList_eq_map, named, namedList_eq_map, rename_apply, List.map_map]
       exact congrArg _ (List.map_congr_left fun q m =>
         ih q m env clean fun v h => fresh v (mem_pvars_apply_of m h))
   | collection _ _ _ ih =>
@@ -397,11 +397,11 @@ theorem pvars_canon (n : ℕ → ℕ → String) (p : Pattern) (tameP : tame p =
       · obtain ⟨v, vIn, rfl⟩ := List.mem_map.mp inK
         by_cases m : v ∈ frame t
         · exact .inr ⟨D, (frame t).idxOf v, le_rfl, by simp [levelRename, m]⟩
-        · simp only [levelRename, m, if_false]
+        · simp only [levelRename, m, ite_false]
           exact (ihK (D + 1) v vIn).imp (mem_pvars_apply_of (by simp)) fun ⟨L, i, d, e⟩ => ⟨L, i, by omega, e⟩
   | apply c args hne _ ih =>
       intro D w occurs
-      simp only [canon, if_neg hne, canonList_eq_map, pvars_apply, pvarsList_eq_flatMap,
+      simp only [canon, ite_eq_right hne, canonList_eq_map, pvars_apply, pvarsList_eq_flatMap,
         List.flatMap_map, List.mem_flatMap] at occurs
       obtain ⟨q, m, inQ⟩ := occurs
       exact (ih q m D w inQ).imp (mem_pvars_apply_of m) id
@@ -419,7 +419,7 @@ theorem binders_canon (n : ℕ → ℕ → String) (p : Pattern) (tameP : tame p
   | guard t x k _ freeT _ _ ihX ihK =>
       intro D w occurs
       rw [canon_pFor] at occurs
-      simp only [pFor, binders_apply, if_true] at occurs
+      simp only [pFor, binders_apply, ite_true] at occurs
       rw [bindersFor_cons3] at occurs
       simp only [List.flatMap_nil, List.append_nil, List.mem_append] at occurs
       rcases occurs with (inT | inX) | inK
@@ -432,12 +432,12 @@ theorem binders_canon (n : ℕ → ℕ → String) (p : Pattern) (tameP : tame p
         obtain ⟨v, vIn, rfl⟩ := List.mem_map.mp inK
         by_cases m : v ∈ frame t
         · exact ⟨D, (frame t).idxOf v, le_rfl, by simp [levelRename, m]⟩
-        · simp only [levelRename, m, if_false]
+        · simp only [levelRename, m, ite_false]
           obtain ⟨L, i, d, rfl⟩ := ihK (D + 1) v vIn
           exact ⟨L, i, by omega, rfl⟩
   | apply c args hne _ ih =>
       intro D w occurs
-      simp only [canon, if_neg hne, canonList_eq_map, binders_apply, List.flatMap_map,
+      simp only [canon, ite_eq_right hne, canonList_eq_map, binders_apply, List.flatMap_map,
         List.mem_flatMap] at occurs
       obtain ⟨q, m, inQ⟩ := occurs
       exact ih q m D w inQ
@@ -462,7 +462,7 @@ theorem alpha_rename_frame (n : ℕ → ℕ → String)
   have frameIs : frame t = pvars t := frame_of_guardFree t free
   intro vs; induction vs with
   | nil =>
-      intro _ _; simp only [List.not_mem_nil, if_false]; rw [rename_id, rename_id]; exact .refl _
+      intro _ _; simp only [List.not_mem_nil, ite_false]; rw [rename_id, rename_id]; exact .refl _
   | cons y vs ih =>
       intro nodup inside
       obtain ⟨yOut, vsNodup⟩ := List.nodup_cons.mp nodup
@@ -483,12 +483,12 @@ theorem alpha_rename_frame (n : ℕ → ℕ → String)
           rw [pvars_rename]; rintro h'; obtain ⟨w, wIn, same⟩ := List.mem_map.mp h'
           by_cases m : w ∈ vs
           · exact notZ w m same
-          · simp only [h, m, if_false] at same; exact freshT w wIn D _ same.symm)
+          · simp only [h, m, ite_false] at same; exact freshT w wIn D _ same.symm)
         (by
           rw [pvars_rename]; rintro h'; obtain ⟨w, wIn, same⟩ := List.mem_map.mp h'
           by_cases m : w ∈ vs
           · exact notZ w m same
-          · simp only [h, m, if_false] at same
+          · simp only [h, m, ite_false] at same
             rcases bodyNames w wIn with clean | ⟨L, _, deeper, rfl⟩
             · exact clean D _ same.symm
             · have := (inj _ _ _ _ same).1; omega)
@@ -496,7 +496,7 @@ theorem alpha_rename_frame (n : ℕ → ℕ → String)
           rw [binders_rename]; rintro h'; obtain ⟨w, wIn, same⟩ := List.mem_map.mp h'
           obtain ⟨L, i, _, rfl⟩ := bodyBinders w wIn
           have notVs : n L i ∉ vs := fun m => freshT _ (frame_subset t _ (insideVs _ m)) L i rfl
-          simp only [h, notVs, if_false] at same; exact yClean L i same)
+          simp only [h, notVs, ite_false] at same; exact yClean L i same)
         (by rw [guardFree_rename]; exact free)
       have swapped (p : Pattern) : rename (swapTo y z) (rename h p) =
           rename (fun v => if v ∈ y :: vs then levelRename n D (frame t) v else v) p := by
@@ -561,7 +561,7 @@ theorem alpha_canon (n : ℕ → ℕ → String) (inj : ∀ L i L' i', n L i = n
       exact .trans channel (.trans body hren)
   | apply c args hne _ ih =>
       intro D fresh
-      simp only [canon, if_neg hne, canonList_eq_map]
+      simp only [canon, ite_eq_right hne, canonList_eq_map]
       simpa using alpha_apply_map c hne (canon n D) [] args fun a m =>
         ih a m D fun v h => fresh v (mem_pvars_apply_of m h)
   | collection ct elems _ ih =>

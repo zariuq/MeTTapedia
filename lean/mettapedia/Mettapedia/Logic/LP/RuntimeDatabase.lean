@@ -210,8 +210,8 @@ private theorem eraseFirst_preserves_previous
         rcases hErase with ⟨rfl, rfl⟩
         have hStillVisible :=
           Entry.eraseAt_visible_previous entry generation hTarget.2
-        rw [visibleClausesIn, if_pos hStillVisible]
-        rw [visibleClausesIn, if_pos hTarget.2]
+        rw [visibleClausesIn, ite_eq_left hStillVisible]
+        rw [visibleClausesIn, ite_eq_left hTarget.2]
         rfl
       · simp [hTarget] at hErase
         cases hRest : eraseFirst reference generation rest with

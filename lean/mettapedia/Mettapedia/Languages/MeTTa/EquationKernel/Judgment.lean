@@ -198,7 +198,7 @@ theorem exists_context_of_subatom? :
           rw [← atIndex, ← List.drop_eq_getElem_cons bound, List.take_append_drop]
         · intro replacement
           simp only [replaceAt?, lookup, innerReplace, Option.map_some, Context.fill]
-          rw [List.set_eq_take_append_cons_drop, if_pos bound]
+          rw [List.set_eq_take_append_cons_drop, ite_eq_left bound]
       · cases found
   | .symbol _, _ :: _, _, found => by cases found
   | .var _, _ :: _, _, found => by cases found

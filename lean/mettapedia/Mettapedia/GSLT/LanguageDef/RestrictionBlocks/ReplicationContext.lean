@@ -36,11 +36,11 @@ theorem canonP_single {label : String} {argument : Pattern} (notLambda : ∀ bin
   unfold singleOf
   by_cases isReplicate : label = block.replicate
   · subst isReplicate
-    rw [if_pos rfl, canonP_replicate notLambda]
-  rw [if_neg isReplicate]
+    rw [ite_eq_left rfl, canonP_replicate notLambda]
+  rw [ite_eq_right isReplicate]
   by_cases empty : label ∈ block.emptyUnits ∧ canonP block argument = Prenex.nil
-  · rw [if_pos empty, canonP_empty empty.1 isReplicate notLambda empty.2]
-  rw [if_neg empty, canonP_apply (by simp)
+  · rw [ite_eq_left empty, canonP_empty empty.1 isReplicate notLambda empty.2]
+  rw [ite_eq_right empty, canonP_apply (by simp)
     (fun binder body equal => notLambda binder body (by simpa using equal.2))
     (fun other _ equal => isReplicate equal.1)
     (fun other _ equal listed nil => by

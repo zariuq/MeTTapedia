@@ -169,7 +169,7 @@ theorem answer_within (state : State Value clients) (client : Fin clients)
     by_cases lower : state.base ≤ found
     · cases present : state.rows[found - state.base]? with
       | some item =>
-        simp only [peek, cursor, if_pos lower, present] at answer
+        simp only [peek, cursor, ite_eq_left lower, present] at answer
         have same : found = position := (Reply.answer.inj answer).1
         have available : found - state.base < state.rows.length := by
           by_contra notAvailable
@@ -180,11 +180,11 @@ theorem answer_within (state : State Value clients) (client : Fin clients)
         have upper : found < pastEnd state := by simp only [pastEnd]; omega
         exact ⟨congrArg some same, same ▸ lower, same ▸ upper⟩
       | none =>
-        simp only [peek, cursor, if_pos lower, present] at answer
+        simp only [peek, cursor, ite_eq_left lower, present] at answer
         by_cases last : found = pastEnd state
-        · simp only [if_pos last] at answer
+        · simp only [ite_eq_left last] at answer
           cases done : state.completed <;> simp [done] at answer
-        · simp only [if_neg last] at answer
+        · simp only [ite_eq_right last] at answer
           cases answer
     · simp [peek, cursor, lower] at answer
 
@@ -218,7 +218,7 @@ theorem valid_peek_is_not_invalid (state : State Value clients) (client : Fin cl
   | none => simp [peek, cursor]
   | some position =>
       obtain ⟨lower, upper⟩ := valid.2 client position cursor
-      simp only [peek, cursor, if_pos lower]
+      simp only [peek, cursor, ite_eq_left lower]
       cases row : state.rows[position - state.base]? with
       | some value => simp
       | none =>
@@ -226,7 +226,7 @@ theorem valid_peek_is_not_invalid (state : State Value clients) (client : Fin cl
           have atEnd : position = pastEnd state := by
             simp only [pastEnd] at upper ⊢
             omega
-          rw [if_pos atEnd]
+          rw [ite_eq_left atEnd]
           cases state.completed <;> simp
 
 def cancel (state : State Value clients) (client : Fin clients) : State Value clients :=
@@ -322,7 +322,7 @@ theorem trim_preserves_peek (state : State Value clients) (client : Fin clients)
       have rows := trim_lookup state position valid retained
       have newCursor : (trim state).positions client = some position := present
       have newLower : (trim state).base ≤ position := retained
-      simp only [peek, newCursor, present, if_pos lower, if_pos newLower]
+      simp only [peek, newCursor, present, ite_eq_left lower, ite_eq_left newLower]
       rw [rows, trim_end state valid]
       rfl
 
@@ -369,7 +369,7 @@ theorem answer_unread (state : State Value clients) (client : Fin clients)
     simp only [pastEnd] at upper
     omega
   have same : state.rows[position - state.base] = value := by
-    simpa only [peek, cursor, if_pos lower, List.getElem?_eq_getElem available,
+    simpa only [peek, cursor, ite_eq_left lower, List.getElem?_eq_getElem available,
       Reply.answer.injEq, true_and] using answer
   simp only [unread, cursor, setPosition_self]
   change state.rows.drop (position - state.base) =
@@ -469,7 +469,7 @@ theorem append_resumes_waiting_consumer (state : State Value clients) (client : 
     rw [index, List.getElem?_append_right le_rfl]
     simp
   rw [admitted]
-  simp only [peek, waiting, if_pos lower, row]
+  simp only [peek, waiting, ite_eq_left lower, row]
 
 /-- Extending the retained suffix preserves an already buffered occurrence.
 Completion and retention limits may change; the cursor and base must still
@@ -487,8 +487,8 @@ theorem extension_preserves_prior_answer (state next : State Value clients)
     omega
   have retained : (state.rows ++ suffix)[position - state.base]? =
       state.rows[position - state.base]? := List.getElem?_append_left available
-  simp only [peek, sameCursor, cursor, sameBase, if_pos lower, extended, retained]
-  simp only [peek, cursor, if_pos lower] at answer
+  simp only [peek, sameCursor, cursor, sameBase, ite_eq_left lower, extended, retained]
+  simp only [peek, cursor, ite_eq_left lower] at answer
   cases found : state.rows[position - state.base]? with
   | some old => simpa only [found] using answer
   | none =>
@@ -517,7 +517,7 @@ theorem peek_at_end (state : State Value clients) (client : Fin clients)
   have missing : state.rows[pastEnd state - state.base]? = none := by
     apply List.getElem?_eq_none_iff.mpr
     simp [pastEnd]
-  simp only [peek, cursor, if_pos lower, missing, ite_true]
+  simp only [peek, cursor, ite_eq_left lower, missing, ite_true]
 
 /-- Bounded observation uses the actual cursor operation and stops at its first
 non-answer. It never changes a paused, completed or cancelled residual. -/
@@ -582,7 +582,7 @@ theorem drain_spec (budget : Nat) (state : State Value clients) (client : Fin cl
             simpa only [List.getElem?_drop, Nat.add_zero] using head
           have stopped : ∀ p value, peek state client ≠ .answer p value := by
             intro p value
-            simp only [peek, present, if_pos lower, missing]
+            simp only [peek, present, ite_eq_left lower, missing]
             split
             · split <;> simp
             · simp
@@ -596,7 +596,7 @@ theorem drain_spec (budget : Nat) (state : State Value clients) (client : Fin cl
               rw [suffix]; rfl
             simpa only [List.getElem?_drop, Nat.add_zero] using first
           have answer : peek state client = .answer position value := by
-            simp only [peek, present, if_pos lower, head]
+            simp only [peek, present, ite_eq_left lower, head]
           have tail : state.rows.drop (position + 1 - state.base) = rest := by
             calc
               state.rows.drop (position + 1 - state.base) =
@@ -741,17 +741,17 @@ theorem map_peek {Other : Type u} (f : Value → Other) (state : State Value cli
   | some position =>
       simp only [peek, State.map, cursor, List.getElem?_map, pastEnd, List.length_map]
       by_cases lower : state.base ≤ position
-      · simp only [if_pos lower]
+      · simp only [ite_eq_left lower]
         cases row : state.rows[position - state.base]? with
         | some value => simp [Reply.map]
         | none =>
             by_cases last : position = state.base + state.rows.length
-            · simp only [last, if_pos, Option.map_none]
+            · simp only [last, ite_eq_left, Option.map_none]
               by_cases done : state.completed = true
               · simp [done, Reply.map]
               · simp [done, Reply.map]
             · simp [Reply.map, Option.map_none, last]
-      · simp [if_neg lower, Reply.map]
+      · simp [ite_eq_right lower, Reply.map]
 
 theorem map_pull {Other : Type u} (f : Value → Other) (state : State Value clients)
     (client : Fin clients) :

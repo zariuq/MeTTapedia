@@ -112,7 +112,7 @@ theorem sourceCandidates_eq_lookup_toList_of_compile?
                   simp only [Option.toList_none] at tailCandidates
                   rw [List.filter_cons]
                   rw [show (keyOf? rule == some key) = true by simp [keyEq]]
-                  simp only [if_true]
+                  simp only [ite_true]
                   rw [tailCandidates]
                   simp [lookup]
                 · have reverse : key ≠ query := Ne.symm same

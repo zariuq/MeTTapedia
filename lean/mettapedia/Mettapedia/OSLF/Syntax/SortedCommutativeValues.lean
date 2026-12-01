@@ -68,9 +68,9 @@ theorem residue_inventory {sort : signature.Srt}
     (value : Class signature Parallel sort) :
     inventoryQ (residue supplied value) = supplied.map Subtype.val + inventoryQ value := by
   by_cases parallel : Parallel sort
-  · rw [residue, dif_pos parallel, inventoryQ_classCut, inventoryQ_assemble]
+  · rw [residue, dite_eq_left parallel, inventoryQ_classCut, inventoryQ_assemble]
   · have empty : supplied = 0 := Multiset.eq_zero_of_forall_notMem (fun head _ => parallel head.property)
-    rw [residue, dif_neg parallel, empty, Multiset.map_zero, zero_add]
+    rw [residue, dite_eq_right parallel, empty, Multiset.map_zero, zero_add]
 
 theorem residue_zero {sort : signature.Srt} (value : Class signature Parallel sort) :
     residue 0 value = value := by

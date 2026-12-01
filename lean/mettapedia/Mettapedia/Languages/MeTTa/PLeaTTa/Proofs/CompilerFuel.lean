@@ -160,7 +160,7 @@ theorem compileAppDefaultWith_success_stable
   intro env start head arguments outcome compiled
   unfold compileAppDefaultWith at compiled ⊢
   by_cases prolog : env.prologFunctions.contains head = true
-  · simp only [prolog, if_true, Bind.bind, Except.bind] at compiled ⊢
+  · simp only [prolog, ite_true, Bind.bind, Except.bind] at compiled ⊢
     split at compiled
     · contradiction
     · rename_i argsOutcome argsValue argsEq
@@ -168,9 +168,9 @@ theorem compileAppDefaultWith_success_stable
       exact compiled
   · have prologFalse : env.prologFunctions.contains head = false :=
       Bool.eq_false_iff.mpr prolog
-    simp only [prologFalse, Bool.false_eq_true, if_false] at compiled ⊢
+    simp only [prologFalse, Bool.false_eq_true, ite_false] at compiled ⊢
     by_cases defined : env.defined.contains head = true
-    · simp only [defined, if_true] at compiled ⊢
+    · simp only [defined, ite_true] at compiled ⊢
       have shortageFalse :
           typedDispatchInputShortage (env.typeChains head)
             arguments.length = false := by
@@ -178,11 +178,11 @@ theorem compileAppDefaultWith_success_stable
             arguments.length with
         | false => rfl
         | true =>
-            simp only [shortage, if_true] at compiled
+            simp only [shortage, ite_true] at compiled
             cases compiled
-      simp only [shortageFalse, Bool.false_eq_true, if_false] at compiled ⊢
+      simp only [shortageFalse, Bool.false_eq_true, ite_false] at compiled ⊢
       by_cases typed : shouldUseTypedDispatch (env.typeChains head) = true
-      · simp only [typed, if_true] at compiled ⊢
+      · simp only [typed, ite_true] at compiled ⊢
         let result := (fresh start).1
         let firstCounter := (fresh start).2
         let lowStep := compileTypedDispatchStepWith lowTyped result head
@@ -212,10 +212,10 @@ theorem compileAppDefaultWith_success_stable
           rw [foldStable _ branchesEq]
           cases empty : branchesValue.1.isEmpty with
           | false =>
-              simp only [empty, Bool.false_eq_true, if_false] at compiled ⊢
+              simp only [empty, Bool.false_eq_true, ite_false] at compiled ⊢
               exact compiled
           | true =>
-              simp only [empty, if_true] at compiled ⊢
+              simp only [empty, ite_true] at compiled ⊢
               split at compiled
               · contradiction
               · rename_i argsOutcome argsValue argsEq
@@ -224,7 +224,7 @@ theorem compileAppDefaultWith_success_stable
       · have typedFalse :
             shouldUseTypedDispatch (env.typeChains head) = false :=
           Bool.eq_false_iff.mpr typed
-        simp only [typedFalse, Bool.false_eq_true, if_false,
+        simp only [typedFalse, Bool.false_eq_true, ite_false,
           Bind.bind, Except.bind] at compiled ⊢
         split at compiled
         · contradiction
@@ -233,9 +233,9 @@ theorem compileAppDefaultWith_success_stable
           exact compiled
     · have definedFalse : env.defined.contains head = false :=
         Bool.eq_false_iff.mpr defined
-      simp only [definedFalse, Bool.false_eq_true, if_false] at compiled ⊢
+      simp only [definedFalse, Bool.false_eq_true, ite_false] at compiled ⊢
       by_cases binary : env.isBin head = true
-      · simp only [binary, if_true, Bind.bind, Except.bind] at compiled ⊢
+      · simp only [binary, ite_true, Bind.bind, Except.bind] at compiled ⊢
         split at compiled
         · contradiction
         · rename_i argsOutcome argsValue argsEq
@@ -243,7 +243,7 @@ theorem compileAppDefaultWith_success_stable
           exact compiled
       · have binaryFalse : env.isBin head = false :=
           Bool.eq_false_iff.mpr binary
-        simp only [binaryFalse, Bool.false_eq_true, if_false,
+        simp only [binaryFalse, Bool.false_eq_true, ite_false,
           Bind.bind, Except.bind] at compiled ⊢
         split at compiled
         · contradiction
@@ -435,7 +435,7 @@ theorem compileTypedArgsFuel_stable_step (fuel : Nat)
           cases expression : (ty == (.sym "Expression" : Mettapedia.Languages.MeTTa.PLeaTTa.Source.Atom)) with
           | true =>
               rw [compileTypedArgsFuel.eq_def] at compiled ⊢
-              simp only [expression, if_true] at compiled ⊢
+              simp only [expression, ite_true] at compiled ⊢
               simp only [Bind.bind, Except.bind] at compiled ⊢
               split at compiled
               · contradiction
@@ -626,7 +626,7 @@ theorem compileAppFuel_stable_step (fuel : Nat)
   split at compiled
   · exact ih.expr _ _ _ _ _ _ compiled
   · split at compiled
-    · simp_all only [if_true]
+    · simp_all only [ite_true]
       simp only [Bind.bind, Except.bind] at compiled ⊢
       split at compiled
       · contradiction
@@ -706,7 +706,7 @@ theorem compilePatternFuel_stable_step (fuel : Nat)
                   rw [show fuel + 2 = (fuel + 1) + 1 by omega,
                     compilePatternFuel_sym_nil_eq]
                   split at compiled
-                  · simp_all only [if_true]
+                  · simp_all only [ite_true]
                     exact ih.expr _ _ _ _ _ _ compiled
                   · simp_all only
                     simp only [Bind.bind, Except.bind] at compiled ⊢
@@ -722,7 +722,7 @@ theorem compilePatternFuel_stable_step (fuel : Nat)
                       rw [show fuel + 2 = (fuel + 1) + 1 by omega,
                         compilePatternFuel_sym_singleton_eq]
                       split at compiled
-                      · simp_all only [if_true]
+                      · simp_all only [ite_true]
                         exact ih.expr _ _ _ _ _ _ compiled
                       · simp_all only
                         simp only [Bind.bind, Except.bind] at compiled ⊢
@@ -761,7 +761,7 @@ theorem compilePatternFuel_stable_step (fuel : Nat)
                                 compilePatternFuel_sym_pair_other_eq (fuel + 1)
                                   env start name first second chain consName]
                               split at compiled
-                              · simp_all only [if_true]
+                              · simp_all only [ite_true]
                                 exact ih.expr _ _ _ _ _ _ compiled
                               · simp_all only
                                 simp only [Bind.bind, Except.bind] at compiled ⊢
@@ -775,7 +775,7 @@ theorem compilePatternFuel_stable_step (fuel : Nat)
                           rw [show fuel + 2 = (fuel + 1) + 1 by omega,
                             compilePatternFuel_sym_many_eq]
                           split at compiled
-                          · simp_all only [if_true]
+                          · simp_all only [ite_true]
                             exact ih.expr _ _ _ _ _ _ compiled
                           · simp_all only
                             simp only [Bind.bind, Except.bind] at compiled ⊢

@@ -51,7 +51,7 @@ theorem BindingFrame.slot_fill_readback {context : Binding.Ctx S} {sort : S.Srt}
   refine ⟨?_, ?_⟩
   · simpa only [dite_true] using congrFun readings position
   · funext other absent
-    simpa only [dif_neg absent] using congrFun readings other
+    simpa only [dite_eq_right absent] using congrFun readings other
 
 theorem BindingFrame.fill_injective {source target : Scope S}
     (frame : BindingFrame S source target) : Function.Injective frame.fill := by

@@ -396,10 +396,10 @@ mutual
           unfold Captured
           split
           · rename_i inRests
-            rw [if_pos inRests] at met
+            rw [ite_eq_left inRests] at met
             exact OrderedRows.list_of_vectorTerm (list := .var _) met
           · rename_i outside
-            rw [if_neg outside] at met
+            rw [ite_eq_right outside] at met
             exact ⟨s, met⟩
         · have held := holds name (by simp [names])
           have value : lookupOrFvar witness name = s := by
@@ -407,11 +407,11 @@ mutual
             split at held
             · rename_i inRests
               obtain ⟨tail, value, listed⟩ := held
-              rw [if_pos inRests, OrderedRows.inst_vectorTerm (list := .var _) (items := tail) listed] at met
+              rw [ite_eq_left inRests, OrderedRows.inst_vectorTerm (list := .var _) (items := tail) listed] at met
               rw [value]
               exact RootRewritesOnTheStep.encode_injective met
             · rename_i outside
-              rw [if_neg outside] at met
+              rw [ite_eq_right outside] at met
               exact RootRewritesOnTheStep.encode_injective (held.symm.trans met)
           exact ⟨[(name, s)], .fvar, valued_single value, by simpa [names] using covers_single name s⟩
     | .bvar index, _, _, _, _, lowered, θ, s, met, _ => by
@@ -461,12 +461,12 @@ mutual
           · simp only [names, Option.toList_some, List.mem_append, List.mem_singleton] at inside
             rcases inside with inElements | rfl
             · exact captured name inElements
-            · simp only [Captured, if_pos inRests]
+            · simp only [Captured, ite_eq_left inRests]
               exact ⟨tail, closed⟩
           · obtain ⟨bindings, matched, valued, covered⟩ :=
               matching witness fun name inside => holds name (by simp [names, inside])
             have restHolds := holds restName (by simp [names])
-            simp only [Holds, if_pos inRests] at restHolds
+            simp only [Holds, ite_eq_left inRests] at restHolds
             obtain ⟨tail', restValue, restListed⟩ := restHolds
             have sameTail : tail' = tail := RootRewritesOnTheStep.encodeList_inj _ _ (restListed.symm.trans closed)
             subst sameTail
@@ -486,12 +486,12 @@ mutual
           · simp only [names, Option.toList_some, List.mem_append, List.mem_singleton] at inside
             rcases inside with inElements | rfl
             · exact captured name inElements
-            · simp only [Captured, if_neg notRest]
+            · simp only [Captured, ite_eq_right notRest]
               exact ⟨_, restIs⟩
           · obtain ⟨bindings, matched, valued, covered⟩ :=
               matching witness fun name inside => holds name (by simp [names, inside])
             have restHolds := holds restName (by simp [names])
-            simp only [Holds, if_neg notRest] at restHolds
+            simp only [Holds, ite_eq_right notRest] at restHolds
             exact vector_of_rest lengths matched valued covered
               (RootRewritesOnTheStep.encode_injective (restHolds.symm.trans restIs))
     | .collection .hashBag elements rest, next, _, _, _, lowered, θ, s, met, goals => by
@@ -624,10 +624,10 @@ mutual
             refine ⟨fun name inside => ?_, fun witness holds => ?_⟩
             · simp only [namesList, Option.toList_some, List.nil_append, List.mem_singleton] at inside
               subst inside
-              simp only [Captured, if_neg notRest]
+              simp only [Captured, ite_eq_right notRest]
               exact ⟨_, restIs⟩
             · have held := holds restName (by simp [namesList])
-              simp only [Holds, if_neg notRest] at held
+              simp only [Holds, ite_eq_right notRest] at held
               have value : lookupOrFvar witness restName = .collection kind items none :=
                 RootRewritesOnTheStep.encode_injective (held.symm.trans restIs)
               exact ⟨_, .nilRest, valued_single value, by simpa [namesList] using covers_single restName _⟩
@@ -937,10 +937,10 @@ theorem holds_congr {θ θ' : ℕ → Expr} {witness : Bindings} {name : String}
     Holds rests θ' witness name := by
   unfold Holds at holds ⊢
   by_cases inRests : name ∈ rests
-  · rw [if_pos inRests] at holds ⊢
+  · rw [ite_eq_left inRests] at holds ⊢
     obtain ⟨tail, value, listed⟩ := holds
     exact ⟨tail, value, same.trans listed⟩
-  · rw [if_neg inRests] at holds ⊢
+  · rw [ite_eq_right inRests] at holds ⊢
     exact same.trans holds
 
 theorem lookup_of_extends_single {name : String} {value : Pattern} {witness : Bindings}
@@ -1031,9 +1031,9 @@ mutual
         split at held
         · rename_i inRests
           obtain ⟨tail, restValue, listed⟩ := held
-          rw [if_pos inRests, OrderedRows.inst_vectorTerm (list := .var _) (items := tail) listed, ← restValue, value]
+          rw [ite_eq_left inRests, OrderedRows.inst_vectorTerm (list := .var _) (items := tail) listed, ← restValue, value]
         · rename_i outside
-          rw [if_neg outside, DemandTransformation.inst_unknown, held, value]
+          rw [ite_eq_right outside, DemandTransformation.inst_unknown, held, value]
     | .bvar _, _, _, _, _, lowered, _, s, found, matched, _, _, _, θ, _ => by
         simp only [matchRow, Option.some.injEq, Prod.mk.injEq] at lowered
         obtain ⟨rfl, rfl, rfl⟩ := lowered
@@ -1090,7 +1090,7 @@ mutual
                 obtain ⟨rfl, data⟩ := data
                 have restValue := lookup_of_extends_single (extends_of_merge_right merged above)
                 have restHolds := holds restName (by simp [names])
-                simp only [Holds, if_pos inRests] at restHolds
+                simp only [Holds, ite_eq_left inRests] at restHolds
                 obtain ⟨tail, restIs, restListed⟩ := restHolds
                 rw [restValue] at restIs
                 cases restIs
@@ -1124,7 +1124,7 @@ mutual
                 have restNamed := named restName (by simp [names])
                 have restValue := lookup_of_extends_single (extends_of_merge_right merged above)
                 have restHolds := holds restName (by simp [names])
-                simp only [Holds, if_neg notRest, restValue] at restHolds
+                simp only [Holds, ite_eq_right notRest, restValue] at restHolds
                 have prefixData : OrderedMatching.isDataList (items.take elements.length) = true :=
                   OrderedMatching.isDataList_iff.mpr fun term member =>
                     OrderedMatching.isDataList_iff.mp data term (List.mem_of_mem_take member)
@@ -1348,7 +1348,7 @@ mutual
             cases matched
             have notRest : restName ∉ rests := by simpa using outside
             have held := holds restName (by simp [namesList])
-            simp only [Holds, if_neg notRest] at held
+            simp only [Holds, ite_eq_right notRest] at held
             rw [lookup_of_extends_single above] at held
             simpa [restRow, held] using wrapped
     | element :: elements, next, _, kind, list, rest, _, lowered, outside, named, items, found, matched,
@@ -1683,7 +1683,7 @@ theorem invertGoal_holds {R : Relations} {program : List Clause} (collections : 
           exact pick_of_insert collections depth derived
         · rintro ⟨depth, derived⟩
           exact insert_of_pick collections depth derived
-      · simp only [invertGoal, readBack, show wrapRelation ≠ pickRelation by decide, if_false, goalHolds]
+      · simp only [invertGoal, readBack, show wrapRelation ≠ pickRelation by decide, ite_false, goalHolds]
         exact ⟨wrap_of_unwrap collections, unwrap_of_wrap collections⟩
 
 /-- **Goals of matching read back hold exactly when they hold.** -/
@@ -1856,10 +1856,10 @@ mutual
         · rename_i inRests
           obtain ⟨tail, listed⟩ := held
           exact ⟨.collection .vec tail none, by
-            rw [if_pos inRests, OrderedRows.inst_vectorTerm (list := .var (labelCode name)) (items := tail) listed]⟩
+            rw [ite_eq_left inRests, OrderedRows.inst_vectorTerm (list := .var (labelCode name)) (items := tail) listed]⟩
         · rename_i outside
           obtain ⟨value, valued⟩ := held
-          exact ⟨value, by rw [if_neg outside, DemandTransformation.inst_unknown, valued]⟩
+          exact ⟨value, by rw [ite_eq_right outside, DemandTransformation.inst_unknown, valued]⟩
     | .bvar index, _, _, _, _, lowered, θ, _, _ => by
         simp only [matchRow, Option.some.injEq, Prod.mk.injEq] at lowered
         obtain ⟨rfl, rfl, rfl⟩ := lowered
@@ -1885,7 +1885,7 @@ mutual
           simp only [Option.map_eq_some_iff, Prod.mk.injEq] at lowered
           obtain ⟨⟨list, elementGoals, last⟩, found, rfl, rfl, rfl⟩ := lowered
           have restCaptured := captured restName (by simp [names])
-          simp only [Captured, if_pos inRests] at restCaptured
+          simp only [Captured, ite_eq_left inRests] at restCaptured
           obtain ⟨tail, listed⟩ := restCaptured
           obtain ⟨heads, headsListed⟩ := matchRows_decodes collections elements found goals
             (fun name inside => captured name (by simp [names, inside])) (tail := tail) (by simpa using listed)
@@ -1894,7 +1894,7 @@ mutual
           simp only [Option.map_eq_some_iff, Prod.mk.injEq] at lowered
           obtain ⟨⟨list, elementGoals, last⟩, found, rfl, rfl, rfl⟩ := lowered
           have restCaptured := captured restName (by simp [names])
-          simp only [Captured, if_neg notRest] at restCaptured
+          simp only [Captured, ite_eq_right notRest] at restCaptured
           obtain ⟨value, valued⟩ := restCaptured
           have wrapped := goals _ (List.mem_append_right _ List.mem_cons_self)
           simp only [goalHolds, RootRewritesOnTheStep.inst_appTerm, RootRewritesOnTheStep.inst_symTerm, restRow,
@@ -1992,7 +1992,7 @@ mutual
         | some restName =>
             have restCaptured := captured restName (by simp)
             have notRest : restName ∉ rests := by simpa using outside
-            simp only [Captured, if_neg notRest] at restCaptured
+            simp only [Captured, ite_eq_right notRest] at restCaptured
             obtain ⟨value, valued⟩ := restCaptured
             simp only [restRow, DemandTransformation.inst_unknown, valued] at wrapped
             exact wrap_decodes collections.onlyWraps wrapped
@@ -2442,11 +2442,11 @@ mutual
         split at held
         · rename_i inRests
           obtain ⟨tail, value, listed⟩ := held
-          rw [if_pos inRests, OrderedRows.inst_vectorTerm (list := .var (labelCode name)) (items := tail) listed] at met
+          rw [ite_eq_left inRests, OrderedRows.inst_vectorTerm (list := .var (labelCode name)) (items := tail) listed] at met
           rw [← RootRewritesOnTheStep.encode_injective met, ← value]
           exact valueData
         · rename_i outside
-          rw [if_neg outside, DemandTransformation.inst_unknown, held] at met
+          rw [ite_eq_right outside, DemandTransformation.inst_unknown, held] at met
           rw [← RootRewritesOnTheStep.encode_injective met]
           exact valueData
     | .bvar index, _, _, _, _, lowered, θ, s, _, met, _, _, _ => by
@@ -2481,7 +2481,7 @@ mutual
           obtain ⟨items, rfl, listed⟩ := collection_of_row (kind := .vec) met
           have restHolds := holds restName (by simp [names])
           have restData := data restName (by simp [names])
-          simp only [Holds, if_pos inRests] at restHolds
+          simp only [Holds, ite_eq_left inRests] at restHolds
           obtain ⟨tail', restValue, restListed⟩ := restHolds
           rw [restValue] at restData
           have itemsData := matchRows_data collections elements found listed goals
@@ -2498,7 +2498,7 @@ mutual
           obtain ⟨items, rfl, listed⟩ := collection_of_row (kind := .vec) met
           have restHolds := holds restName (by simp [names])
           have restData := data restName (by simp [names])
-          simp only [Holds, if_neg notRest] at restHolds
+          simp only [Holds, ite_eq_right notRest] at restHolds
           have wrapped := goals _ (List.mem_append_right _ List.mem_cons_self)
           simp only [goalHolds, RootRewritesOnTheStep.inst_appTerm, RootRewritesOnTheStep.inst_symTerm, restRow,
             DemandTransformation.inst_unknown] at wrapped
@@ -2637,7 +2637,7 @@ mutual
             have notRest : restName ∉ rests := by simpa using outside
             have held := holds restName (by simp)
             have restData := data restName (by simp)
-            simp only [Holds, if_neg notRest] at held
+            simp only [Holds, ite_eq_right notRest] at held
             simp only [restRow, DemandTransformation.inst_unknown, held] at restIs
             rw [RootRewritesOnTheStep.encode_injective restIs] at restData
             simpa [OrderedMatching.isData] using restData

@@ -134,7 +134,7 @@ theorem incrementReversePrefix_valid
         change digit ∈
           (if head < 5 then (head + 1) :: tail
             else 1 :: incrementReversePrefix tail) at member
-        rw [if_pos less] at member
+        rw [ite_eq_left less] at member
         rcases List.mem_cons.mp member with rfl | member
         · omega
         · exact tailValid digit member
@@ -143,7 +143,7 @@ theorem incrementReversePrefix_valid
         change digit ∈
           (if head < 5 then (head + 1) :: tail
             else 1 :: incrementReversePrefix tail) at member
-        rw [if_neg less] at member
+        rw [ite_eq_right less] at member
         rcases List.mem_cons.mp member with rfl | member
         · omega
         · exact induction tailValid digit member
@@ -167,7 +167,7 @@ theorem incrementReversePrefix_value
               (if head < 5 then (head + 1) :: tail
                 else 1 :: incrementReversePrefix tail) =
             compressedPrefixValue (head :: tail) + 1
-        rw [if_pos less]
+        rw [ite_eq_left less]
         change
           5 * compressedPrefixValue tail + (head + 1) =
             5 * compressedPrefixValue tail + head + 1
@@ -178,7 +178,7 @@ theorem incrementReversePrefix_value
               (if head < 5 then (head + 1) :: tail
                 else 1 :: incrementReversePrefix tail) =
             compressedPrefixValue (head :: tail) + 1
-        rw [if_neg less]
+        rw [ite_eq_right less]
         change
           5 * compressedPrefixValue (incrementReversePrefix tail) + 1 =
             5 * compressedPrefixValue tail + head + 1
@@ -204,14 +204,14 @@ theorem next_valid {code : CompressedIndexCode} (valid : code.Valid) :
   rcases valid with ⟨prefixValid, terminalValid⟩
   by_cases less : code.terminalDigit < 19
   · unfold next
-    rw [if_pos less]
+    rw [ite_eq_left less]
     change
       (∀ digit ∈ code.reversePrefixDigits, 1 ≤ digit ∧ digit ≤ 5) ∧
         code.terminalDigit + 1 < 20
     exact ⟨prefixValid, by omega⟩
   · have terminal_eq : code.terminalDigit = 19 := by omega
     unfold next
-    rw [if_neg less]
+    rw [ite_eq_right less]
     change
       (∀ digit ∈ incrementReversePrefix code.reversePrefixDigits,
           1 ≤ digit ∧ digit ≤ 5) ∧
@@ -225,13 +225,13 @@ theorem next_value {code : CompressedIndexCode} (valid : code.Valid) :
   rcases valid with ⟨prefixValid, terminalValid⟩
   by_cases less : code.terminalDigit < 19
   · unfold next
-    rw [if_pos less]
+    rw [ite_eq_left less]
     unfold value compressedIndexValue
     dsimp
     omega
   · have terminal_eq : code.terminalDigit = 19 := by omega
     unfold next
-    rw [if_neg less]
+    rw [ite_eq_right less]
     unfold value compressedIndexValue
     dsimp
     rw [terminal_eq]

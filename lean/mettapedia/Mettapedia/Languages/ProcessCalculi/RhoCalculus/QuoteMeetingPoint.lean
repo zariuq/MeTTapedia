@@ -136,11 +136,11 @@ theorem substProc_quote_sc {a a' : Pattern} (congruent : a ≡ a') :
     ?multiLambda ?subst ?collection ?other ?nil ?cons
   case boundHit =>
     intro k n hit
-    rw [semanticSubstProc.eq_1, semanticSubstProc.eq_1, if_pos hit, if_pos hit]
+    rw [semanticSubstProc.eq_1, semanticSubstProc.eq_1, ite_eq_left hit, ite_eq_left hit]
     exact quote_sc congruent
   case boundMiss =>
     intro k n miss
-    rw [semanticSubstProc.eq_1, semanticSubstProc.eq_1, if_neg miss, if_neg miss]
+    rw [semanticSubstProc.eq_1, semanticSubstProc.eq_1, ite_eq_right miss, ite_eq_right miss]
     exact .refl _
   case free =>
     intro k x

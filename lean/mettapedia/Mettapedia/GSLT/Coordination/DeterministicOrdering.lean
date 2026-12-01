@@ -212,12 +212,12 @@ theorem ordered_refines :
       intro stores parts
       by_cases votes : ∀ l, LocalEnabled label homeOf l (stores l) c
       · have enabled := (localEnabled_iff parts c).mp votes
-        simp only [ordered, serial, if_pos votes, if_pos enabled]
+        simp only [ordered, serial, ite_eq_left votes, ite_eq_left enabled]
         rw [← union_localFire stores c]
         exact ih _ (partitioned_localFire parts c)
       · have notEnabled : ¬ Enabled label (union stores) c := fun enabled =>
           votes ((localEnabled_iff parts c).mpr enabled)
-        simp only [ordered, serial, if_neg votes, if_neg notEnabled]
+        simp only [ordered, serial, ite_eq_right votes, ite_eq_right notEnabled]
         exact ih stores parts
 
 /-- **The committed commits are a run of the atomic semantics**, ending at the serial store. -/
@@ -230,10 +230,10 @@ theorem committed_legal :
   | cons c rest ih =>
       intro store
       by_cases enabled : Enabled label store c
-      · simp only [committed, serial, if_pos enabled]
+      · simp only [committed, serial, ite_eq_left enabled]
         obtain ⟨legal, final⟩ := ih (fire store c)
         exact ⟨Executable.cons enabled legal, by simpa [fireList] using final⟩
-      · simp only [committed, serial, if_neg enabled]
+      · simp only [committed, serial, ite_eq_right enabled]
         exact ih store
 
 open Classical in
@@ -314,9 +314,9 @@ theorem whim_diverges :
     intro l
     cases l <;> refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> decide
   constructor
-  · rw [withWhim, if_pos ⟨votes, rfl⟩]
+  · rw [withWhim, ite_eq_left ⟨votes, rfl⟩]
     decide
-  · rw [withWhim, if_neg (fun h => absurd h.2 (by decide))]
+  · rw [withWhim, ite_eq_right (fun h => absurd h.2 (by decide))]
     decide
 
 /-- Labels: the parity of an occurrence. -/

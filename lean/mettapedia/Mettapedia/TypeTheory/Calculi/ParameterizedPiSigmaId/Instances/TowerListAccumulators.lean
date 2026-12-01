@@ -347,7 +347,7 @@ theorem numbers_to_list₁ {name : DeclName} {type : Tm Tower.Head 0}
     (declared : TowerNumbersModel.rules₂.constantType name = some type) :
     listStage₁.constantType name = some type := by
   show (if name = list then some (.head u) else TowerNumbersModel.rules₂.constantType name) = _
-  rw [if_neg]
+  rw [ite_eq_right]
   · exact declared
   · rintro rfl
     have none : TowerNumbersModel.rules₂.constantType list = none := rfl
@@ -370,14 +370,14 @@ theorem list₁_to_list₂ {name : DeclName} {type : Tm Tower.Head 0}
       have none : listStage₁.constantType cons = none := rfl
       rw [none] at declared
       cases declared
-    · rw [if_neg h₁, if_neg h₂]
+    · rw [ite_eq_right h₁, ite_eq_right h₂]
       exact declared
 
 theorem list₂_to_body {name : DeclName} {type : Tm Tower.Head 0}
     (declared : listStage₂.constantType name = some type) :
     bodyStage.constantType name = some type := by
   show (if name = step then some stepType else listStage₂.constantType name) = _
-  rw [if_neg]
+  rw [ite_eq_right]
   · exact declared
   · rintro rfl
     have none : listStage₂.constantType step = none := rfl
@@ -400,7 +400,7 @@ theorem body_to_def {name : DeclName} {type : Tm Tower.Head 0}
       have none : bodyStage.constantType runFirst = none := rfl
       rw [none] at declared
       cases declared
-    · rw [if_neg h₁, if_neg h₂]
+    · rw [ite_eq_right h₁, ite_eq_right h₂]
       exact declared
 
 theorem def_to_rules {name : DeclName} {type : Tm Tower.Head 0}
@@ -431,7 +431,7 @@ theorem def_to_rules {name : DeclName} {type : Tm Tower.Head 0}
           have none : defStage.constantType numRec = none := rfl
           rw [none] at declared
           cases declared
-        · rw [if_neg h₁, if_neg h₂, if_neg h₃, if_neg h₄]
+        · rw [ite_eq_right h₁, ite_eq_right h₂, ite_eq_right h₃, ite_eq_right h₄]
           exact declared
 
 theorem sub_numbers : RulesSub TowerNumbersModel.rules₂ (rules lv) :=
@@ -661,7 +661,7 @@ theorem body_to_stage {name : DeclName} {type : Tm Tower.Head 0}
       have none : bodyStage.constantType numRec = none := rfl
       rw [none] at declared
       cases declared
-    · rw [if_neg h₁, if_neg h₂]
+    · rw [ite_eq_right h₁, ite_eq_right h₂]
       exact declared
 
 theorem stage_to_rules {name : DeclName} {type : Tm Tower.Head 0}
@@ -684,7 +684,7 @@ theorem stage_to_rules {name : DeclName} {type : Tm Tower.Head 0}
     · change (if name = listRec then some (recType list (.sort lv) listCtors)
         else if name = numRec then some (recType num (.sort lv) ctors)
         else bodyStage.constantType name) = some type at declared
-      rw [if_neg h₁, if_neg h₂] at declared
+      rw [ite_eq_right h₁, ite_eq_right h₂] at declared
       exact def_to_rules lv (body_to_def declared)
 
 theorem stage_sub_numbers : RulesSub TowerNumbersModel.rules₂ (stageRules lv) :=
@@ -812,7 +812,7 @@ theorem checkStage_declared {c : DeclName} {type : Tm Tower.Head 0}
     (checkStage lv f fType).constantType c = some type := by
   have hcf : c ≠ f := by
     rcases hf with rfl | rfl <;> rcases hc with rfl | rfl | rfl | rfl <;> decide
-  simp only [checkStage, if_neg hcf]
+  simp only [checkStage, ite_eq_right hcf]
   exact declared
 
 /-- No type the checking package declares mentions `f`. -/

@@ -127,56 +127,56 @@ section Rules
 variable (node : String → Nat → Nat)
 
 theorem activityNode_output (d : Nat) : activityNode "POutput" d = if d = 0 then 1 else 0 :=
-  if_pos (Or.inl rfl)
+  ite_eq_left (Or.inl rfl)
 
 theorem activityNode_input (d : Nat) : activityNode "PInput" d = if d = 0 then 1 else 0 :=
-  if_pos (Or.inr rfl)
+  ite_eq_left (Or.inr rfl)
 
 theorem activityNode_other {f : String} (notPrefix : ¬ (f = "POutput" ∨ f = "PInput"))
     (d : Nat) : activityNode f d = 0 :=
-  if_neg notPrefix
+  ite_eq_right notPrefix
 
 theorem activityNode_deep (f : String) {d : Nat} (deep : 1 ≤ d) : activityNode f d = 0 := by
   unfold activityNode
-  rw [if_neg (show ¬ d = 0 by omega)]
+  rw [ite_eq_right (show ¬ d = 0 by omega)]
   split_ifs <;> rfl
 
 theorem activityNode_output_top : activityNode "POutput" 0 = 1 := by
-  rw [activityNode_output, if_pos rfl]
+  rw [activityNode_output, ite_eq_left rfl]
 
 theorem activityNode_input_top : activityNode "PInput" 0 = 1 := by
-  rw [activityNode_input, if_pos rfl]
+  rw [activityNode_input, ite_eq_left rfl]
 
 theorem dropNode_drop (d : Nat) : dropNode "PDrop" d = if d < 2 then 1 else 0 :=
-  if_pos rfl
+  ite_eq_left rfl
 
 theorem dropNode_other {f : String} (notDrop : f ≠ "PDrop") (d : Nat) : dropNode f d = 0 :=
-  if_neg notDrop
+  ite_eq_right notDrop
 
 theorem argDepth_NQuote (d i : Nat) : argDepth "NQuote" d i = d + 2 :=
-  if_pos rfl
+  ite_eq_left rfl
 
 theorem argDepth_PDrop (d i : Nat) :
     argDepth "PDrop" d i = if 2 ≤ d then d - 2 else d := by
   unfold argDepth
-  rw [if_neg (show ¬ ("PDrop" = "NQuote") by decide), if_pos rfl]
+  rw [ite_eq_right (show ¬ ("PDrop" = "NQuote") by decide), ite_eq_left rfl]
 
 theorem argDepth_POutput_zero (d : Nat) : argDepth "POutput" d 0 = d := by
   unfold argDepth
-  rw [if_neg (show ¬ ("POutput" = "NQuote") by decide),
-    if_neg (show ¬ ("POutput" = "PDrop") by decide), if_pos rfl,
-    if_neg (show ¬ ((0 : Nat) = 1) by decide)]
+  rw [ite_eq_right (show ¬ ("POutput" = "NQuote") by decide),
+    ite_eq_right (show ¬ ("POutput" = "PDrop") by decide), ite_eq_left rfl,
+    ite_eq_right (show ¬ ((0 : Nat) = 1) by decide)]
 
 theorem argDepth_POutput_one (d : Nat) : argDepth "POutput" d 1 = d + 1 := by
   unfold argDepth
-  rw [if_neg (show ¬ ("POutput" = "NQuote") by decide),
-    if_neg (show ¬ ("POutput" = "PDrop") by decide), if_pos rfl, if_pos rfl]
+  rw [ite_eq_right (show ¬ ("POutput" = "NQuote") by decide),
+    ite_eq_right (show ¬ ("POutput" = "PDrop") by decide), ite_eq_left rfl, ite_eq_left rfl]
 
 theorem argDepth_PInput (d i : Nat) : argDepth "PInput" d i = d := by
   unfold argDepth
-  rw [if_neg (show ¬ ("PInput" = "NQuote") by decide),
-    if_neg (show ¬ ("PInput" = "PDrop") by decide),
-    if_neg (show ¬ ("PInput" = "POutput") by decide)]
+  rw [ite_eq_right (show ¬ ("PInput" = "NQuote") by decide),
+    ite_eq_right (show ¬ ("PInput" = "PDrop") by decide),
+    ite_eq_right (show ¬ ("PInput" = "POutput") by decide)]
 
 theorem weightList_append (d : Nat) (first second : List Pattern) :
     weightList node d (first ++ second) = weightList node d first + weightList node d second := by
@@ -220,7 +220,7 @@ theorem activityNode_laws : NodeLaws activityNode :=
 
 theorem dropNode_laws : NodeLaws dropNode :=
   ⟨fun d => dropNode_other (by decide) d, fun d => dropNode_other (by decide) d,
-    fun d => by rw [dropNode_drop, if_neg (by omega)]⟩
+    fun d => by rw [dropNode_drop, ite_eq_right (by omega)]⟩
 
 section Invariance
 
@@ -322,7 +322,7 @@ theorem weight_sc (laws : NodeLaws node) {left right : Pattern} (congruent : lef
   | quote_drop n =>
       intro d
       simp only [weight, weightArgs, argDepth_NQuote, argDepth_PDrop, laws.quote,
-        laws.guardedDrop, if_pos (show 2 ≤ d + 2 by omega), Nat.add_sub_cancel, Nat.add_zero,
+        laws.guardedDrop, ite_eq_left (show 2 ≤ d + 2 by omega), Nat.add_sub_cancel, Nat.add_zero,
         Nat.zero_add]
   | par_empty => intro d; simp only [weight, weightList, weightArgs, laws.zero]
 
@@ -547,11 +547,11 @@ theorem substProc_weights {q : Pattern}
     ?subst ?collection ?other ?nil ?cons k body
   case bvarHit =>
     intro k n hit d _
-    rw [semanticSubstProc.eq_1, if_pos hit]
+    rw [semanticSubstProc.eq_1, ite_eq_left hit]
     exact ⟨by rw [quoteActivity d]; exact Nat.zero_le _, quoteDrops d⟩
   case bvarMiss =>
     intro k n miss d drops
-    rw [semanticSubstProc.eq_1, if_neg miss]
+    rw [semanticSubstProc.eq_1, ite_eq_right miss]
     exact ⟨le_refl _, drops⟩
   case fvar =>
     intro k x d drops
@@ -578,7 +578,7 @@ theorem substProc_weights {q : Pattern}
       rw [weight_drop] at drops
       have deep : 2 ≤ d := by
         by_contra shallow
-        rw [dropNode_drop, if_pos (show d < 2 by omega)] at drops
+        rw [dropNode_drop, ite_eq_left (show d < 2 by omega)] at drops
         omega
       exact ⟨by rw [(inertPayload d deep).1]; exact Nat.zero_le _, (inertPayload d deep).2⟩
     · exact absurd (Prod.mk.inj isReplacement).2 (fun same => Bool.noConfusion same)
@@ -835,7 +835,7 @@ theorem not_reduces_to_beside {X P : Pattern} (inert : CodeInert X)
 theorem one_le_unguarded_duplicator (x : Pattern) : 1 ≤ unguarded 0 (duplicator x) := by
   change 1 ≤ weight dropNode 0 (duplicator x)
   have runningDrop : weight dropNode 0 (.apply "PDrop" [.bvar 0]) = 1 := by
-    rw [weight_drop, dropNode_drop, if_pos (show 0 < 2 by decide)]
+    rw [weight_drop, dropNode_drop, ite_eq_left (show 0 < 2 by decide)]
     rfl
   unfold duplicator duplicatorBody
   rw [weight_input, weight_par_pair, runningDrop]

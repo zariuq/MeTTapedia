@@ -42,15 +42,15 @@ theorem typedFormula_eq : ∀ (type : TypeExpr) {Γ : Ctx Unit} (x : Term Symbol
     typedFormula type x = plainAt (typePlain type) x
   | .base sort, _, _ => by
     by_cases named : sort = "Set"
-    · simp only [typedFormula, typePlain, if_pos named]
+    · simp only [typedFormula, typePlain, ite_eq_left named]
       rfl
-    · simp only [typedFormula, typePlain, if_neg named]
+    · simp only [typedFormula, typePlain, ite_eq_right named]
       rfl
   | .collection kind element, _, x => by
     by_cases set : kind = .hashSet
-    · simp only [typedFormula, typePlain, if_pos set]
+    · simp only [typedFormula, typePlain, ite_eq_left set]
       rw [plainAt_necessarily (show memberLabel .any from trivial), typedFormula_eq element]
-    · simp only [typedFormula, typePlain, if_neg set]
+    · simp only [typedFormula, typePlain, ite_eq_right set]
       rfl
   | .arrow _ _, _, _ => rfl
   | .multiBinder _, _, _ => rfl
@@ -60,14 +60,14 @@ theorem typePlain_eval_iff : ∀ (type : TypeExpr) {term : Pattern}, IsHF term �
   | .base sort, _, _ => by
     simp only [typePlain, SetTyped]
     by_cases named : sort = "Set"
-    · rw [if_pos named]
+    · rw [ite_eq_left named]
       exact iff_of_true rfl named
-    · rw [if_neg named]
+    · rw [ite_eq_right named]
       exact iff_of_false Bool.false_ne_true named
   | .collection kind element, term, holds => by
     simp only [typePlain, SetTyped]
     by_cases set : kind = .hashSet
-    · rw [if_pos set]
+    · rw [ite_eq_left set]
       simp only [PlainFormula.eval, set, true_and, show decide (memberLabel StepLabel.any) = true from rfl,
         Bool.not_true, Bool.false_or, List.all_eq_true]
       constructor
@@ -77,7 +77,7 @@ theorem typePlain_eval_iff : ∀ (type : TypeExpr) {term : Pattern}, IsHF term �
       · intro every value valueMember
         exact (typePlain_eval_iff element (hf_members holds value valueMember)).mpr
           (every _ ((mem_zfOf_hf holds).mpr ⟨value, valueMember, rfl⟩))
-    · rw [if_neg set]
+    · rw [ite_eq_right set]
       exact iff_of_false Bool.false_ne_true fun found => set found.1
   | .arrow _ _, _, _ => iff_of_false Bool.false_ne_true id
   | .multiBinder _, _, _ => iff_of_false Bool.false_ne_true id
@@ -85,15 +85,15 @@ theorem typePlain_eval_iff : ∀ (type : TypeExpr) {term : Pattern}, IsHF term �
 theorem typePlain_plain : ∀ type : TypeExpr, (typePlain type).toFormula.plainModal = true
   | .base sort => by
     by_cases named : sort = "Set"
-    · simp only [typePlain, if_pos named]
+    · simp only [typePlain, ite_eq_left named]
       rfl
-    · simp only [typePlain, if_neg named]
+    · simp only [typePlain, ite_eq_right named]
       rfl
   | .collection kind element => by
     by_cases set : kind = .hashSet
-    · simp only [typePlain, if_pos set, PlainFormula.toFormula, Formula.plainModal, typePlain_plain element]
+    · simp only [typePlain, ite_eq_left set, PlainFormula.toFormula, Formula.plainModal, typePlain_plain element]
       rfl
-    · simp only [typePlain, if_neg set]
+    · simp only [typePlain, ite_eq_right set]
       rfl
   | .arrow _ _ => rfl
   | .multiBinder _ => rfl
@@ -156,7 +156,7 @@ theorem denote_pastFormula : ∀ {formula : Formula 0}, formula.pastPlain = true
   case sometimeBefore label inner =>
     have plain : inner.plainModal = true := past
     by_cases labelled : memberLabel label
-    · simp only [pastFormula, if_pos labelled]
+    · simp only [pastFormula, ite_eq_left labelled]
       rw [denote_existentialInline]
       change (∃ y : ZFSet.{0}, True ∧ (model.denote (conjunctionFormula (hfFormula (.var .vz))
         (conjunctionFormula (member (weaken x) (.var .vz)) (nativeFormula inner (.var .vz) Fin.elim0)))
@@ -168,12 +168,12 @@ theorem denote_pastFormula : ∀ {formula : Formula 0}, formula.pastPlain = true
         exact ⟨⟨y, yFinite⟩, ⟨labelled, inside⟩, (hfSets_sat_iff plain ⟨y, yFinite⟩).mpr holds⟩
       · rintro ⟨previous, ⟨_, inside⟩, holds⟩
         exact ⟨previous.1, previous.2, inside, (hfSets_sat_iff plain previous).mp holds⟩
-    · simp only [pastFormula, if_neg labelled]
+    · simp only [pastFormula, ite_eq_right labelled]
       exact (denote_falsity valuation).trans (iff_of_false id fun ⟨_, ⟨found, _⟩, _⟩ => labelled found)
   case alwaysBefore label inner =>
     have plain : inner.plainModal = true := past
     by_cases labelled : memberLabel label
-    · simp only [pastFormula, if_pos labelled]
+    · simp only [pastFormula, ite_eq_left labelled]
       change (∀ y : ZFSet.{0}, True → (model.denote (hfFormula (.var .vz)) (model.extend (σ := setTy) valuation y)).down →
         (model.denote (member (weaken x) (.var .vz)) (model.extend (σ := setTy) valuation y)).down →
           (model.denote (nativeFormula inner (.var .vz) Fin.elim0) (model.extend (σ := setTy) valuation y)).down) ↔ _
@@ -184,7 +184,7 @@ theorem denote_pastFormula : ∀ {formula : Formula 0}, formula.pastPlain = true
         exact (hfSets_sat_iff plain previous).mpr (every previous.1 previous.2 inside)
       · intro every y yFinite inside
         exact (hfSets_sat_iff plain ⟨y, yFinite⟩).mp (every ⟨y, yFinite⟩ ⟨labelled, inside⟩)
-    · simp only [pastFormula, if_neg labelled]
+    · simp only [pastFormula, ite_eq_right labelled]
       exact iff_of_true (denote_truth valuation) fun _ step => absurd step.1 labelled
   case someOf type inner =>
     have plain : inner.plainModal = true := past
@@ -263,7 +263,7 @@ theorem denote_pastFormula_regional : ∀ {formula : Formula 0}, formula.pastReg
   case sometimeBefore label inner =>
     have regional : inner.regional = true := past
     by_cases labelled : memberLabel label
-    · simp only [pastFormula, if_pos labelled]
+    · simp only [pastFormula, ite_eq_left labelled]
       rw [denote_existentialInline]
       change (∃ y : ZFSet.{0}, True ∧ (model.denote (conjunctionFormula (hfFormula (.var .vz))
         (conjunctionFormula (member (weaken x) (.var .vz)) (nativeFormula inner (.var .vz) Fin.elim0)))
@@ -275,12 +275,12 @@ theorem denote_pastFormula_regional : ∀ {formula : Formula 0}, formula.pastReg
         exact ⟨⟨y, yFinite⟩, ⟨labelled, inside⟩, (hfSets_sat_iff_regional regional ⟨y, yFinite⟩).mpr holds⟩
       · rintro ⟨previous, ⟨_, inside⟩, holds⟩
         exact ⟨previous.1, previous.2, inside, (hfSets_sat_iff_regional regional previous).mp holds⟩
-    · simp only [pastFormula, if_neg labelled]
+    · simp only [pastFormula, ite_eq_right labelled]
       exact (denote_falsity valuation).trans (iff_of_false id fun ⟨_, ⟨found, _⟩, _⟩ => labelled found)
   case alwaysBefore label inner =>
     have regional : inner.regional = true := past
     by_cases labelled : memberLabel label
-    · simp only [pastFormula, if_pos labelled]
+    · simp only [pastFormula, ite_eq_left labelled]
       change (∀ y : ZFSet.{0}, True → (model.denote (hfFormula (.var .vz)) (model.extend (σ := setTy) valuation y)).down →
         (model.denote (member (weaken x) (.var .vz)) (model.extend (σ := setTy) valuation y)).down →
           (model.denote (nativeFormula inner (.var .vz) Fin.elim0) (model.extend (σ := setTy) valuation y)).down) ↔ _
@@ -291,7 +291,7 @@ theorem denote_pastFormula_regional : ∀ {formula : Formula 0}, formula.pastReg
         exact (hfSets_sat_iff_regional regional previous).mpr (every previous.1 previous.2 inside)
       · intro every y yFinite inside
         exact (hfSets_sat_iff_regional regional ⟨y, yFinite⟩).mp (every ⟨y, yFinite⟩ ⟨labelled, inside⟩)
-    · simp only [pastFormula, if_neg labelled]
+    · simp only [pastFormula, ite_eq_right labelled]
       exact iff_of_true (denote_truth valuation) fun _ step => absurd step.1 labelled
   case someOf type inner =>
     have regional : inner.regional = true := past

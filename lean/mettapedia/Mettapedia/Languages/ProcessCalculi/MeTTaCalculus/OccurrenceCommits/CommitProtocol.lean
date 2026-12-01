@@ -732,7 +732,7 @@ theorem stale_epoch_aborts :
     (by simp [lockRace, unlessLocked]) (Or.inr ⟨?_, ?_⟩)
   · simp [commitState, protocolStart]
   · simp only [commitState]
-    rw [if_pos ⟨1, by simp [lockRace, lockMaker], rfl⟩]
+    rw [ite_eq_left ⟨1, by simp [lockRace, lockMaker], rfl⟩]
     simp
 
 /-- The first rival has begun. -/

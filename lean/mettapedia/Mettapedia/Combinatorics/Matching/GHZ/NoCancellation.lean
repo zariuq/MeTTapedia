@@ -1790,10 +1790,10 @@ theorem amplitude_split_one_crossing (W : Sym2 (V × Fin 3) → ℂ) (c : V → 
         have hpA : p ∈ A := Finset.mem_of_mem_erase (Finset.mem_of_mem_erase hp)
         have hpx : p ≠ x := (Finset.mem_erase.mp (Finset.mem_erase.mp hp).2).1
         exact hcut p hpA q (Finset.mem_sdiff.mp hq).2 (Or.inl hpx)
-      rw [if_pos hvmem, GHZ.Separation.pmSum_split W c ((A.erase x).erase v).card _ _ rfl hsub hcut2,
+      rw [ite_eq_left hvmem, GHZ.Separation.pmSum_split W c ((A.erase x).erase v).card _ _ rfl hsub hcut2,
         hsd, mul_assoc]
       rfl
-    · rw [if_neg (fun h => hvA (Finset.mem_of_mem_erase h)), zero_mul]
+    · rw [ite_eq_right (fun h => hvA (Finset.mem_of_mem_erase h)), zero_mul]
       by_cases hvy : v = y
       · refine mul_eq_zero_of_right _ ?_
         refine pmSum_eq_zero_of_odd_part W c (A := A.erase x) (fun q hq => ?_) hodd (fun p hp q hq => ?_)
@@ -1845,15 +1845,15 @@ theorem false_of_even_part_one_crossing (W : Sym2 (V × Fin 3) → ℂ)
     by_cases hj : j = 0
     · simp only [hj]
       exact pmSum_congr_colour W (fun z hz => hcc z hz)
-    · simp only [if_neg hj]
+    · simp only [ite_eq_right hj]
   · intro j c c' hcc
     by_cases hj : j = 0
     · simp only [hj]
       exact pmSum_congr_colour W (fun z hz => hcc z hz)
-    · simp only [if_neg hj]
+    · simp only [ite_eq_right hj]
   · intro c
     rw [Fin.sum_univ_two]
-    simp only [if_neg (by decide : (1 : Fin 2) ≠ 0), mul_zero, add_zero]
+    simp only [ite_eq_right (by decide : (1 : Fin 2) ≠ 0), mul_zero, add_zero]
     exact amplitude_split_one_crossing W c hAeven hx hy
       (fun p hp q hq hor => hcut p hp q hq _ _ hor)
 
@@ -1879,7 +1879,7 @@ theorem amplitude_single_crossing_odd (W : Sym2 (V × Fin 3) → ℂ) (c : V →
     have hvx : v ≠ x := (Finset.mem_erase.mp hv).1
     by_cases hvy : v = y
     · subst hvy
-      rw [if_pos rfl]
+      rw [ite_eq_left rfl]
       have hsub : A.erase x ⊆ ((Finset.univ : Finset V).erase x).erase v := by
         intro q hq
         simp only [Finset.mem_erase, Finset.mem_univ, and_true] at hq ⊢
@@ -1901,7 +1901,7 @@ theorem amplitude_single_crossing_odd (W : Sym2 (V × Fin 3) → ℂ) (c : V →
         have hpx : p ≠ x := (Finset.mem_erase.mp hp).1
         have hqA : q ∉ A := (Finset.mem_sdiff.mp (Finset.mem_of_mem_erase hq)).2
         exact hcut p hpA q hqA (Or.inl hpx)
-    · rw [if_neg hvy]
+    · rw [ite_eq_right hvy]
       by_cases hvA : v ∈ A
       · refine mul_eq_zero_of_right _ ?_
         refine pmSum_eq_zero_of_odd_part W c (A := (A.erase x).erase v) (fun q hq => ?_) ?_
@@ -1925,7 +1925,7 @@ theorem amplitude_single_crossing_odd (W : Sym2 (V × Fin 3) → ℂ) (c : V →
           exact hcut p hpA q hqA (Or.inl hpx)
       · exact mul_eq_zero_of_left (hcut x hx v hvA (Or.inr hvy)) _
   rw [Finset.sum_congr rfl hterm, Finset.sum_ite_eq' ((Finset.univ : Finset V).erase x)]
-  rw [if_pos (Finset.mem_erase.mpr ⟨fun h => hy (by rw [h]; exact hx), Finset.mem_univ y⟩)]
+  rw [ite_eq_left (Finset.mem_erase.mpr ⟨fun h => hy (by rw [h]; exact hx), Finset.mem_univ y⟩)]
 
 /-- With a rank-one crossing block the factorisation becomes a genuine product across the cut,
 so the flattening has rank one and the equations are contradicted.
@@ -1951,7 +1951,7 @@ theorem false_of_odd_part_rank_one_crossing (W : Sym2 (V × Fin 3) → ℂ)
     · simp only [hj, hcc x hx,
         pmSum_congr_colour W (c := c) (c' := c')
           (fun z hz => hcc z (Finset.mem_of_mem_erase hz))]
-    · simp only [if_neg hj]
+    · simp only [ite_eq_right hj]
   · intro j c c' hcc
     by_cases hj : j = 0
     · have hyc : c y = c' y :=
@@ -1959,10 +1959,10 @@ theorem false_of_odd_part_rank_one_crossing (W : Sym2 (V × Fin 3) → ℂ)
       simp only [hj, hyc,
         pmSum_congr_colour W (c := c) (c' := c')
           (fun z hz => hcc z (Finset.mem_of_mem_erase hz))]
-    · simp only [if_neg hj]
+    · simp only [ite_eq_right hj]
   · intro c
     rw [Fin.sum_univ_two]
-    simp only [if_neg (by decide : (1 : Fin 2) ≠ 0), mul_zero, add_zero, if_true]
+    simp only [ite_eq_right (by decide : (1 : Fin 2) ≠ 0), mul_zero, add_zero, ite_true]
     rw [amplitude_single_crossing_odd W c hAodd hx hy
       (fun p hp q hq hor => hcut p hp q hq _ _ hor), hrank]
     ring
@@ -2013,10 +2013,10 @@ theorem pmSum_split_one_crossing (W : Sym2 (V × Fin 3) → ℂ) (c : V → Fin 
         have hpA : p ∈ A := Finset.mem_of_mem_erase (Finset.mem_of_mem_erase hp)
         have hpx : p ≠ x := (Finset.mem_erase.mp (Finset.mem_erase.mp hp).2).1
         exact hcut p hpA q (Finset.mem_sdiff.mp hq).1 (Finset.mem_sdiff.mp hq).2 (Or.inl hpx)
-      rw [if_pos hvmem, GHZ.Separation.pmSum_split W c ((A.erase x).erase v).card _ _ rfl hsub hcut2,
+      rw [ite_eq_left hvmem, GHZ.Separation.pmSum_split W c ((A.erase x).erase v).card _ _ rfl hsub hcut2,
         hsd, mul_assoc]
       rfl
-    · rw [if_neg (fun h => hvA (Finset.mem_of_mem_erase h)), zero_mul]
+    · rw [ite_eq_right (fun h => hvA (Finset.mem_of_mem_erase h)), zero_mul]
       by_cases hvy : v = y
       · subst hvy
         refine mul_eq_zero_of_right _ ?_
@@ -2057,7 +2057,7 @@ theorem pmSum_single_crossing_odd (W : Sym2 (V × Fin 3) → ℂ) (c : V → Fin
     have hvT : v ∈ T := (Finset.mem_erase.mp hv).2
     by_cases hvy : v = y
     · subst hvy
-      rw [if_pos rfl]
+      rw [ite_eq_left rfl]
       have hsub : A.erase x ⊆ (T.erase x).erase v := by
         intro q hq
         simp only [Finset.mem_erase] at hq ⊢
@@ -2079,7 +2079,7 @@ theorem pmSum_single_crossing_odd (W : Sym2 (V × Fin 3) → ℂ) (c : V → Fin
         have hpx : p ≠ x := (Finset.mem_erase.mp hp).1
         have h1 := Finset.mem_sdiff.mp (Finset.mem_of_mem_erase hq)
         exact hcut p hpA q h1.1 h1.2 (Or.inl hpx)
-    · rw [if_neg hvy]
+    · rw [ite_eq_right hvy]
       by_cases hvA : v ∈ A
       · refine mul_eq_zero_of_right _ ?_
         have hoddv : ¬ Even ((A.erase x).erase v).card := by
@@ -2102,7 +2102,7 @@ theorem pmSum_single_crossing_odd (W : Sym2 (V × Fin 3) → ℂ) (c : V → Fin
           exact hcut p hpA q h3.2 hqA (Or.inl hpx)
       · exact mul_eq_zero_of_left (hcut x hx v hvT hvA (Or.inr hvy)) _
   rw [Finset.sum_congr rfl hterm, Finset.sum_ite_eq' (T.erase x)]
-  rw [if_pos (Finset.mem_erase.mpr ⟨fun h => hyA (by rw [h]; exact hx), hy⟩)]
+  rw [ite_eq_left (Finset.mem_erase.mpr ⟨fun h => hyA (by rw [h]; exact hx), hy⟩)]
 
 /-- **Every even part has two live crossings.**  The positive reading of the previous theorem:
 whatever crossing pair one names, another live one exists.  No liveness is assumed of the named
@@ -2244,15 +2244,15 @@ theorem amplitude_split_two_crossings (W : Sym2 (V × Fin 3) → ℂ) (c : V →
     have hvx₁ : v ≠ x₁ := (Finset.mem_erase.mp hv).1
     by_cases hvA : v ∈ A
     · have hvmem : v ∈ A.erase x₁ := Finset.mem_erase.mpr ⟨hvx₁, hvA⟩
-      rw [if_pos hvmem, if_neg (fun h => hy₁ (by rw [← h]; exact hvA)), add_zero,
+      rw [ite_eq_left hvmem, ite_eq_right (fun h => hy₁ (by rw [← h]; exact hvA)), add_zero,
         hinside v hvmem, ← mul_assoc]
       rfl
-    · rw [if_neg (fun h => hvA (Finset.mem_of_mem_erase h)), zero_mul, zero_add]
+    · rw [ite_eq_right (fun h => hvA (Finset.mem_of_mem_erase h)), zero_mul, zero_add]
       by_cases hvy₁ : v = y₁
       · subst hvy₁
-        rw [if_pos rfl, hbranch₁]
+        rw [ite_eq_left rfl, hbranch₁]
         rfl
-      · rw [if_neg hvy₁]
+      · rw [ite_eq_right hvy₁]
         refine mul_eq_zero_of_left ?_ _
         refine hcut x₁ hx₁ v hvA ?_
         rintro (⟨-, h⟩ | ⟨h, -⟩)
@@ -2260,7 +2260,7 @@ theorem amplitude_split_two_crossings (W : Sym2 (V × Fin 3) → ℂ) (c : V →
         · exact hx h
   rw [Finset.sum_congr rfl hterm, Finset.sum_add_distrib, ← Finset.sum_mul,
     Finset.sum_ite_eq' ((Finset.univ : Finset V).erase x₁),
-    if_pos (Finset.mem_erase.mpr ⟨hy₁x₁, Finset.mem_univ y₁⟩)]
+    ite_eq_left (Finset.mem_erase.mpr ⟨hy₁x₁, Finset.mem_univ y₁⟩)]
   congr 2
   rw [pmSum_expand W c hx₁, ← Finset.sum_filter]
   refine Finset.sum_congr ?_ (fun v _ => rfl)
@@ -2301,19 +2301,19 @@ theorem false_of_even_part_two_rank_one_crossings (W : Sym2 (V × Fin 3) → ℂ
     by_cases hj : j = 0
     · simp only [hj]
       exact pmSum_congr_colour W (fun z hz => hcc z hz)
-    · simp only [if_neg hj, hcc x₁ hx₁, hcc x₂ hx₂,
+    · simp only [ite_eq_right hj, hcc x₁ hx₁, hcc x₂ hx₂,
         pmSum_congr_colour W (c := c) (c' := c')
           (fun z hz => hcc z (Finset.mem_of_mem_erase (Finset.mem_of_mem_erase hz)))]
   · intro j c c' hcc
     by_cases hj : j = 0
     · simp only [hj]
       exact pmSum_congr_colour W (fun z hz => hcc z hz)
-    · simp only [if_neg hj, hcc y₁ hy₁mem, hcc y₂ hy₂mem,
+    · simp only [ite_eq_right hj, hcc y₁ hy₁mem, hcc y₂ hy₂mem,
         pmSum_congr_colour W (c := c) (c' := c')
           (fun z hz => hcc z (Finset.mem_of_mem_erase (Finset.mem_of_mem_erase hz)))]
   · intro c
     rw [Fin.sum_univ_two]
-    simp only [if_neg (by decide : (1 : Fin 2) ≠ 0), if_true]
+    simp only [ite_eq_right (by decide : (1 : Fin 2) ≠ 0), ite_true]
     rw [amplitude_split_two_crossings W c hAeven hx₁ hx₂ hy₁ hy₂ hx hy
       (fun p hp q hq hno => hcut p hp q hq _ _ hno), hr₁, hr₂]
     ring
@@ -2431,10 +2431,10 @@ theorem amplitude_split_two_crossings_odd (W : Sym2 (V × Fin 3) → ℂ) (c : V
     have hvx₁ : v ≠ x₁ := (Finset.mem_erase.mp hv).1
     by_cases hvA : v ∈ A
     · have hv' : v ∈ A.erase x₁ := Finset.mem_erase.mpr ⟨hvx₁, hvA⟩
-      rw [if_neg (fun h => hy₁ (by rw [← h]; exact hvA)), zero_add]
+      rw [ite_eq_right (fun h => hy₁ (by rw [← h]; exact hvA)), zero_add]
       by_cases hvx₂ : v = x₂
       · subst hvx₂
-        rw [if_neg (fun h => (Finset.mem_erase.mp h).1 rfl), zero_mul]
+        rw [ite_eq_right (fun h => (Finset.mem_erase.mp h).1 rfl), zero_mul]
         refine mul_eq_zero_of_right _ ?_
         have hsub : (A.erase x₁).erase v ⊆ ((Finset.univ : Finset V).erase x₁).erase v := by
           intro q hq
@@ -2458,18 +2458,18 @@ theorem amplitude_split_two_crossings_odd (W : Sym2 (V × Fin 3) → ℂ) (c : V
         rintro (⟨h, -⟩ | ⟨h, -⟩)
         · exact hpx₁ h
         · exact hpv h
-      · rw [if_pos (Finset.mem_erase.mpr ⟨hvx₂, hv'⟩), hinside v
+      · rw [ite_eq_left (Finset.mem_erase.mpr ⟨hvx₂, hv'⟩), hinside v
           (Finset.mem_erase.mpr ⟨hvx₂, hv'⟩)]
         have hpaint : W (Sym2.map (paint c) s(x₁, v)) = W s((x₁, c x₁), (v, c v)) := rfl
         rw [hpaint]
         ring
-    · rw [if_neg (fun h => hvA (Finset.mem_of_mem_erase (Finset.mem_of_mem_erase h))),
+    · rw [ite_eq_right (fun h => hvA (Finset.mem_of_mem_erase (Finset.mem_of_mem_erase h))),
         zero_mul, add_zero]
       by_cases hvy₁ : v = y₁
       · subst hvy₁
-        rw [if_pos rfl, hbranch₁]
+        rw [ite_eq_left rfl, hbranch₁]
         rfl
-      · rw [if_neg hvy₁]
+      · rw [ite_eq_right hvy₁]
         refine mul_eq_zero_of_left ?_ _
         refine hcut x₁ hx₁ v hvA ?_
         rintro (⟨-, h⟩ | ⟨h, -⟩)
@@ -2487,7 +2487,7 @@ theorem amplitude_split_two_crossings_odd (W : Sym2 (V × Fin 3) → ℂ) (c : V
     tauto
   rw [Finset.sum_congr rfl hterm, Finset.sum_add_distrib,
     Finset.sum_ite_eq' ((Finset.univ : Finset V).erase x₁),
-    if_pos (Finset.mem_erase.mpr ⟨hy₁x₁, Finset.mem_univ y₁⟩), ← Finset.sum_mul, hsum]
+    ite_eq_left (Finset.mem_erase.mpr ⟨hy₁x₁, Finset.mem_univ y₁⟩), ← Finset.sum_mul, hsum]
   ring
 
 /-- **Three crossings are needed on an odd cut too.**
@@ -2523,24 +2523,24 @@ theorem false_of_odd_part_two_rank_one_crossings (W : Sym2 (V × Fin 3) → ℂ)
   · intro j c c' hcc
     by_cases hj : j = 0
     · subst hj
-      simp only [if_true]
+      simp only [ite_true]
       rw [hcc x₁ hx₁, pmSum_congr_colour W (c := c) (c' := c')
         (fun z hz => hcc z (Finset.mem_of_mem_erase hz))]
-    · simp only [if_neg hj]
+    · simp only [ite_eq_right hj]
       rw [hcc x₂ hx₂, pmSum_congr_colour W (c := c) (c' := c')
         (fun z hz => hcc z (Finset.mem_of_mem_erase hz))]
   · intro j c c' hcc
     by_cases hj : j = 0
     · subst hj
-      simp only [if_true]
+      simp only [ite_true]
       rw [hcc y₁ hy₁mem, pmSum_congr_colour W (c := c) (c' := c')
         (fun z hz => hcc z (Finset.mem_of_mem_erase hz))]
-    · simp only [if_neg hj]
+    · simp only [ite_eq_right hj]
       rw [hcc y₂ hy₂mem, pmSum_congr_colour W (c := c) (c' := c')
         (fun z hz => hcc z (Finset.mem_of_mem_erase hz))]
   · intro c
     rw [Fin.sum_univ_two]
-    simp only [if_neg (by decide : (1 : Fin 2) ≠ 0), if_true]
+    simp only [ite_eq_right (by decide : (1 : Fin 2) ≠ 0), ite_true]
     rw [amplitude_split_two_crossings_odd W c hAodd hx₁ hx₂ hy₁ hy₂ hx hy
       (fun p hp q hq hno => hcut p hp q hq _ _ hno), hr₁, hr₂]
     ring
@@ -2589,7 +2589,7 @@ theorem amplitude_split_crossings_at_one_site (W : Sym2 (V × Fin 3) → ℂ) (c
           refine ⟨⟨fun h => hqA ?_, fun h => hqA ?_⟩, fun hcon => hqA hcon.2.2⟩
           · rw [h]; exact hvA
           · rw [h]; exact hx
-      rw [if_pos hvmem, GHZ.Separation.pmSum_split W c ((A.erase x).erase v).card _ _ rfl hsub ?_,
+      rw [ite_eq_left hvmem, GHZ.Separation.pmSum_split W c ((A.erase x).erase v).card _ _ rfl hsub ?_,
         hsd, mul_assoc]
       · rfl
       · intro p hp q hq
@@ -2597,7 +2597,7 @@ theorem amplitude_split_crossings_at_one_site (W : Sym2 (V × Fin 3) → ℂ) (c
         have hpA : p ∈ A := Finset.mem_of_mem_erase (Finset.mem_of_mem_erase hp)
         have hpx : p ≠ x := (Finset.mem_erase.mp (Finset.mem_erase.mp hp).2).1
         exact hcut p hpA q (Finset.mem_sdiff.mp hq).2 hpx
-    · rw [if_neg (fun h => hvA (Finset.mem_of_mem_erase h)), zero_mul]
+    · rw [ite_eq_right (fun h => hvA (Finset.mem_of_mem_erase h)), zero_mul]
       refine mul_eq_zero_of_right _ ?_
       refine pmSum_eq_zero_of_odd_part W c (A := A.erase x) (fun q hq => ?_) hodd
         (fun p hp q hq => ?_)
@@ -2634,15 +2634,15 @@ theorem false_of_even_part_crossings_at_one_site (W : Sym2 (V × Fin 3) → ℂ)
     by_cases hj : j = 0
     · simp only [hj]
       exact pmSum_congr_colour W (fun z hz => hcc z hz)
-    · simp only [if_neg hj]
+    · simp only [ite_eq_right hj]
   · intro j c c' hcc
     by_cases hj : j = 0
     · simp only [hj]
       exact pmSum_congr_colour W (fun z hz => hcc z hz)
-    · simp only [if_neg hj]
+    · simp only [ite_eq_right hj]
   · intro c
     rw [Fin.sum_univ_two]
-    simp only [if_neg (by decide : (1 : Fin 2) ≠ 0), mul_zero, add_zero, if_true]
+    simp only [ite_eq_right (by decide : (1 : Fin 2) ≠ 0), mul_zero, add_zero, ite_true]
     exact amplitude_split_crossings_at_one_site W c hAeven hx
       (fun p hp q hq hpx => hcut p hp q hq hpx _ _)
 
@@ -3417,7 +3417,7 @@ theorem fiber_pendant_one (_hab : a ≠ b) (_har : a ≠ r) (_hpb : p ≠ b) (_h
   by_cases h : z ∈ ({a, p} : Finset V)
   · simp [h]
   · refine ⟨fun hz => ?_, fun hz => absurd hz h⟩
-    rw [if_neg h] at hz
+    rw [ite_eq_right h] at hz
     split at hz <;> exact absurd hz (by decide)
 
 theorem fiber_pendant_two (hab : a ≠ b) (har : a ≠ r) (hpb : p ≠ b) (hpr : p ≠ r) :
@@ -3430,12 +3430,12 @@ theorem fiber_pendant_two (hab : a ≠ b) (har : a ≠ r) (hpb : p ≠ b) (hpr :
   ext z
   simp only [mem_fiber, pendantColoring]
   by_cases h : z ∈ ({a, p} : Finset V)
-  · rw [if_pos h]
+  · rw [ite_eq_left h]
     exact ⟨fun hz => absurd hz (by decide), fun hz => absurd hz (hdisj z h)⟩
-  · rw [if_neg h]
+  · rw [ite_eq_right h]
     by_cases h2 : z ∈ ({b, r} : Finset V)
     · simp [h2]
-    · simp only [if_neg h2]
+    · simp only [ite_eq_right h2]
       exact ⟨fun hz => absurd hz (by decide), fun hz => absurd hz h2⟩
 
 theorem fiber_pendant_zero :
@@ -3447,13 +3447,13 @@ theorem fiber_pendant_zero :
   simp only [mem_fiber, pendantColoring, Finset.mem_sdiff, Finset.mem_univ, true_and, hmem,
     not_or]
   by_cases h : z ∈ ({a, p} : Finset V)
-  · rw [if_pos h]
+  · rw [ite_eq_left h]
     exact ⟨fun hz => absurd hz (by decide), fun hz => absurd h hz.1⟩
-  · rw [if_neg h]
+  · rw [ite_eq_right h]
     by_cases h2 : z ∈ ({b, r} : Finset V)
-    · simp only [if_pos h2]
+    · simp only [ite_eq_left h2]
       exact ⟨fun hz => absurd hz (by decide), fun hz => absurd h2 hz.2⟩
-    · simp only [if_neg h2]
+    · simp only [ite_eq_right h2]
       simp [h, h2]
 
 omit [Fintype V] in
@@ -3461,12 +3461,12 @@ theorem pendant_not_monochromatic (hab : a ≠ b) (hpb : p ≠ b) :
     ¬ Amplitude.Monochromatic (pendantColoring a p b r) := by
   rintro ⟨k, hk⟩
   have ha : pendantColoring a p b r a = 1 := by
-    simp only [pendantColoring, if_pos (by simp : a ∈ ({a, p} : Finset V))]
+    simp only [pendantColoring, ite_eq_left (by simp : a ∈ ({a, p} : Finset V))]
   have hb : pendantColoring a p b r b = 2 := by
     have hbn : b ∉ ({a, p} : Finset V) := by
       simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
       exact ⟨Ne.symm hab, Ne.symm hpb⟩
-    simp only [pendantColoring, if_neg hbn, if_pos (by simp : b ∈ ({b, r} : Finset V))]
+    simp only [pendantColoring, ite_eq_right hbn, ite_eq_left (by simp : b ∈ ({b, r} : Finset V))]
   have h12 : (1 : Fin 3) = 2 := by rw [← ha, ← hb, hk a, hk b]
   exact absurd h12 (by decide)
 
@@ -3772,20 +3772,20 @@ theorem fiber_part_one : fiber (partColoring S₁ S₂) 1 = S₁ := by
   by_cases h : z ∈ S₁
   · simp [h]
   · refine ⟨fun hz => ?_, fun hz => absurd hz h⟩
-    rw [if_neg h] at hz
+    rw [ite_eq_right h] at hz
     split at hz <;> exact absurd hz (by decide)
 
 theorem fiber_part_two (hdisj : Disjoint S₁ S₂) : fiber (partColoring S₁ S₂) 2 = S₂ := by
   ext z
   simp only [mem_fiber, partColoring]
   by_cases h : z ∈ S₁
-  · rw [if_pos h]
+  · rw [ite_eq_left h]
     exact ⟨fun hz => absurd hz (by decide),
       fun hz => absurd hz (Finset.disjoint_left.mp hdisj h)⟩
-  · rw [if_neg h]
+  · rw [ite_eq_right h]
     by_cases h2 : z ∈ S₂
     · simp [h2]
-    · simp only [if_neg h2]
+    · simp only [ite_eq_right h2]
       exact ⟨fun hz => absurd hz (by decide), fun hz => absurd hz h2⟩
 
 theorem fiber_part_zero : fiber (partColoring S₁ S₂) 0 = Finset.univ \ (S₁ ∪ S₂) := by
@@ -3793,13 +3793,13 @@ theorem fiber_part_zero : fiber (partColoring S₁ S₂) 0 = Finset.univ \ (S₁
   simp only [mem_fiber, partColoring, Finset.mem_sdiff, Finset.mem_univ, true_and,
     Finset.mem_union, not_or]
   by_cases h : z ∈ S₁
-  · rw [if_pos h]
+  · rw [ite_eq_left h]
     exact ⟨fun hz => absurd hz (by decide), fun hz => absurd h hz.1⟩
-  · rw [if_neg h]
+  · rw [ite_eq_right h]
     by_cases h2 : z ∈ S₂
-    · simp only [if_pos h2]
+    · simp only [ite_eq_left h2]
       exact ⟨fun hz => absurd hz (by decide), fun hz => absurd h2 hz.2⟩
-    · simp only [if_neg h2]
+    · simp only [ite_eq_right h2]
       simp [h, h2]
 
 omit [Fintype V] in
@@ -3808,9 +3808,9 @@ theorem part_not_monochromatic (h1 : S₁.Nonempty) (h2 : S₂.Nonempty) (hdisj 
   rintro ⟨k, hk⟩
   obtain ⟨x, hx⟩ := h1
   obtain ⟨y, hy⟩ := h2
-  have hxv : partColoring S₁ S₂ x = 1 := by simp only [partColoring, if_pos hx]
+  have hxv : partColoring S₁ S₂ x = 1 := by simp only [partColoring, ite_eq_left hx]
   have hyv : partColoring S₁ S₂ y = 2 := by
-    simp only [partColoring, if_neg (Finset.disjoint_right.mp hdisj hy), if_pos hy]
+    simp only [partColoring, ite_eq_right (Finset.disjoint_right.mp hdisj hy), ite_eq_left hy]
   have h12 : (1 : Fin 3) = 2 := by rw [← hxv, ← hyv, hk x, hk y]
   exact absurd h12 (by decide)
 
@@ -7410,37 +7410,37 @@ theorem false_of_matched_partition (W : Sym2 (V × Fin 3) → ℂ)
   have hy₀F : y₀ ∉ F := (Finset.mem_sdiff.mp hy₀).2
   have hnotmono : ¬ Amplitude.Monochromatic c := by
     rintro ⟨k, hk⟩
-    have h1 : c x₀ = m := by simp only [hc, if_pos hx₀]
-    have h2 : c y₀ = j := by simp only [hc, if_neg hy₀F]
+    have h1 : c x₀ = m := by simp only [hc, ite_eq_left hx₀]
+    have h2 : c y₀ = j := by simp only [hc, ite_eq_right hy₀F]
     exact hjm (by rw [← h2, hk y₀, ← hk x₀, h1])
   have hcut : ∀ x ∈ F, ∀ y ∈ Finset.univ \ F, W s((x, c x), (y, c y)) = 0 := by
     intro x hx y hy
     have hyF : y ∉ F := (Finset.mem_sdiff.mp hy).2
     have hyx : y ≠ x := fun h => hyF (h ▸ hx)
-    rw [show c x = m from by simp only [hc, if_pos hx],
-      show c y = j from by simp only [hc, if_neg hyF]]
+    rw [show c x = m from by simp only [hc, ite_eq_left hx],
+      show c y = j from by simp only [hc, ite_eq_right hyF]]
     exact hmono x y hyx m j (Ne.symm hjm)
   have hsplit := GHZ.Separation.pmSum_split W c F.card F Finset.univ rfl (Finset.subset_univ F) hcut
   rw [pmSum_univ] at hsplit
   have hFsum : pmSum W c F ≠ 0 := by
     refine pmSum_ne_zero_of_forced W c p hp hinv hpne (fun x hx => ?_) (fun x hx y hy hyx hyp => ?_)
     · have : (Sym2.map (Amplitude.paint c) s(x, p x)) = s((x, m), (p x, m)) := by
-        simp only [hc, Sym2.map_mk, Amplitude.paint, if_pos hx, if_pos (hp x hx)]
+        simp only [hc, Sym2.map_mk, Amplitude.paint, ite_eq_left hx, ite_eq_left (hp x hx)]
       rw [this]; exact hplive x hx
     · have : (Sym2.map (Amplitude.paint c) s(x, y)) = s((x, m), (y, m)) := by
-        simp only [hc, Sym2.map_mk, Amplitude.paint, if_pos hx, if_pos hy]
+        simp only [hc, Sym2.map_mk, Amplitude.paint, ite_eq_left hx, ite_eq_left hy]
       rw [this]; exact hpuniq x hx y hy hyx hyp
   have hGsum : pmSum W c (Finset.univ \ F) ≠ 0 := by
     refine pmSum_ne_zero_of_forced W c q hq hqinv hqne (fun x hx => ?_) (fun x hx y hy hyx hyq => ?_)
     · have hxF : x ∉ F := (Finset.mem_sdiff.mp hx).2
       have hqxF : q x ∉ F := (Finset.mem_sdiff.mp (hq x hx)).2
       have : (Sym2.map (Amplitude.paint c) s(x, q x)) = s((x, j), (q x, j)) := by
-        simp only [hc, Sym2.map_mk, Amplitude.paint, if_neg hxF, if_neg hqxF]
+        simp only [hc, Sym2.map_mk, Amplitude.paint, ite_eq_right hxF, ite_eq_right hqxF]
       rw [this]; exact hqlive x hx
     · have hxF : x ∉ F := (Finset.mem_sdiff.mp hx).2
       have hyF : y ∉ F := (Finset.mem_sdiff.mp hy).2
       have : (Sym2.map (Amplitude.paint c) s(x, y)) = s((x, j), (y, j)) := by
-        simp only [hc, Sym2.map_mk, Amplitude.paint, if_neg hxF, if_neg hyF]
+        simp only [hc, Sym2.map_mk, Amplitude.paint, ite_eq_right hxF, ite_eq_right hyF]
       rw [this]; exact hquniq x hx y hy hyx hyq
   exact (mul_ne_zero hFsum hGsum) (hsplit ▸ hzero c hnotmono)
 
@@ -7478,41 +7478,41 @@ theorem false_of_live_pair_removal (W : Sym2 (V × Fin 3) → ℂ)
   · intro x hx
     rw [hcompl] at hx ⊢
     by_cases h : x = u
-    · simp only [hq, if_pos h]; simp
-    · simp only [hq, if_neg h]; simp
+    · simp only [hq, ite_eq_left h]; simp
+    · simp only [hq, ite_eq_right h]; simp
   · intro x hx
     rw [hcompl] at hx
     rcases Finset.mem_insert.mp hx with rfl | hx'
-    · simp only [hq, if_pos rfl, if_neg (Ne.symm huv)]
+    · simp only [hq, ite_eq_left rfl, ite_eq_right (Ne.symm huv)]
     · rw [Finset.mem_singleton] at hx'
       subst hx'
-      simp only [hq, if_neg (Ne.symm huv), if_pos rfl]
+      simp only [hq, ite_eq_right (Ne.symm huv), ite_eq_left rfl]
   · intro x hx
     rw [hcompl] at hx
     rcases Finset.mem_insert.mp hx with rfl | hx'
-    · simp only [hq, if_pos rfl]; exact Ne.symm huv
+    · simp only [hq, ite_eq_left rfl]; exact Ne.symm huv
     · rw [Finset.mem_singleton] at hx'
       subst hx'
-      simp only [hq, if_neg (Ne.symm huv)]; exact huv
+      simp only [hq, ite_eq_right (Ne.symm huv)]; exact huv
   · intro x hx
     rw [hcompl] at hx
     rcases Finset.mem_insert.mp hx with rfl | hx'
-    · simp only [hq, if_pos rfl]; exact hjlive
+    · simp only [hq, ite_eq_left rfl]; exact hjlive
     · rw [Finset.mem_singleton] at hx'
       subst hx'
-      simp only [hq, if_neg (Ne.symm huv)]
+      simp only [hq, ite_eq_right (Ne.symm huv)]
       rw [Sym2.eq_swap]; exact hjlive
   · intro x hx y hy hyx hyq
     rw [hcompl] at hx hy
     exfalso
     rcases Finset.mem_insert.mp hx with rfl | hx'
-    · simp only [hq, if_pos rfl] at hyq
+    · simp only [hq, ite_eq_left rfl] at hyq
       rcases Finset.mem_insert.mp hy with rfl | hy'
       · exact hyx rfl
       · exact hyq (Finset.mem_singleton.mp hy')
     · rw [Finset.mem_singleton] at hx'
       subst hx'
-      simp only [hq, if_neg (Ne.symm huv)] at hyq
+      simp only [hq, ite_eq_right (Ne.symm huv)] at hyq
       rcases Finset.mem_insert.mp hy with rfl | hy'
       · exact hyq rfl
       · exact hyx (Finset.mem_singleton.mp hy')
@@ -7579,14 +7579,14 @@ theorem false_of_two_pairs_and_pendant_rest (W : Sym2 (V × Fin 3) → ℂ)
   classical
   set c : V → Fin 3 := fun z =>
     if z ∈ ({a, b} : Finset V) then j else if z ∈ ({x, y} : Finset V) then i else m with hcdef
-  have hca : c a = j := by simp only [hcdef]; rw [if_pos (by simp)]
-  have hcb : c b = j := by simp only [hcdef]; rw [if_pos (by simp)]
+  have hca : c a = j := by simp only [hcdef]; rw [ite_eq_left (by simp)]
+  have hcb : c b = j := by simp only [hcdef]; rw [ite_eq_left (by simp)]
   have hcx : c x = i := by
     simp only [hcdef]
-    rw [if_neg (by simp [Ne.symm hax, Ne.symm hbx]), if_pos (by simp)]
+    rw [ite_eq_right (by simp [Ne.symm hax, Ne.symm hbx]), ite_eq_left (by simp)]
   have hcy : c y = i := by
     simp only [hcdef]
-    rw [if_neg (by simp [Ne.symm hay, Ne.symm hby]), if_pos (by simp)]
+    rw [ite_eq_right (by simp [Ne.symm hay, Ne.symm hby]), ite_eq_left (by simp)]
   have hpb : p b = a := by rw [← hpa, hinv]
   have hpy : p y = x := by rw [← hpx, hinv]
   have hmemK : ∀ z : V, z ∈ ({a, b, x, y} : Finset V) ↔ z = a ∨ z = b ∨ z = x ∨ z = y := by
@@ -7596,7 +7596,7 @@ theorem false_of_two_pairs_and_pendant_rest (W : Sym2 (V × Fin 3) → ℂ)
     rw [hmemK] at hz
     push Not at hz
     simp only [hcdef]
-    rw [if_neg (by simp [hz.1, hz.2.1]), if_neg (by simp [hz.2.2.1, hz.2.2.2])]
+    rw [ite_eq_right (by simp [hz.1, hz.2.1]), ite_eq_right (by simp [hz.2.2.1, hz.2.2.2])]
   have hcover : ∀ k : Fin 3, k = j ∨ k = i ∨ k = m := by
     intro k
     by_contra hk
@@ -7614,16 +7614,16 @@ theorem false_of_two_pairs_and_pendant_rest (W : Sym2 (V × Fin 3) → ℂ)
     · simpa using h1
     · exfalso
       by_cases h2 : w ∈ ({x, y} : Finset V)
-      · simp only [hcdef, if_neg h1, if_pos h2] at hw; exact hji hw.symm
-      · simp only [hcdef, if_neg h1, if_neg h2] at hw; exact hjm hw.symm
+      · simp only [hcdef, ite_eq_right h1, ite_eq_left h2] at hw; exact hji hw.symm
+      · simp only [hcdef, ite_eq_right h1, ite_eq_right h2] at hw; exact hjm hw.symm
   have hci : ∀ w : V, c w = i → w = x ∨ w = y := by
     intro w hw
     by_cases h2 : w ∈ ({x, y} : Finset V)
     · simpa using h2
     · exfalso
       by_cases h1 : w ∈ ({a, b} : Finset V)
-      · simp only [hcdef, if_pos h1] at hw; exact hji hw
-      · simp only [hcdef, if_neg h1, if_neg h2] at hw; exact him hw.symm
+      · simp only [hcdef, ite_eq_left h1] at hw; exact hji hw
+      · simp only [hcdef, ite_eq_right h1, ite_eq_right h2] at hw; exact him hw.symm
   have hcm : ∀ w : V, c w = m → w ∉ ({a, b, x, y} : Finset V) := by
     intro w hw hmem
     rcases (hmemK w).mp hmem with rfl | rfl | rfl | rfl
@@ -7779,8 +7779,8 @@ theorem false_of_same_color_pairs_and_rest (W : Sym2 (V × Fin 3) → ℂ)
   set K : Finset V := ({a, b, x, y} : Finset V) with hKdef
   have hmemK : ∀ z : V, z ∈ K ↔ z = a ∨ z = b ∨ z = x ∨ z = y := by intro z; simp [hKdef]
   set c : V → Fin 3 := fun z => if z ∈ K then j else m with hcdef
-  have hcK : ∀ z ∈ K, c z = j := by intro z hz; simp only [hcdef, if_pos hz]
-  have hcout : ∀ z ∉ K, c z = m := by intro z hz; simp only [hcdef, if_neg hz]
+  have hcK : ∀ z ∈ K, c z = j := by intro z hz; simp only [hcdef, ite_eq_left hz]
+  have hcout : ∀ z ∉ K, c z = m := by intro z hz; simp only [hcdef, ite_eq_right hz]
   have hpb : p b = a := by rw [← hpa, hinv]
   have hpy : p y = x := by rw [← hpx, hinv]
   have haK : a ∈ K := by rw [hmemK]; exact Or.inl rfl
@@ -7859,8 +7859,8 @@ theorem false_of_blocks_and_matched_rest (W : Sym2 (V × Fin 3) → ℂ)
     False := by
   classical
   set c : V → Fin 3 := fun z => if z ∈ K then d z else m with hcdef
-  have hcK : ∀ z ∈ K, c z = d z := by intro z hz; simp only [hcdef, if_pos hz]
-  have hcout : ∀ z ∉ K, c z = m := by intro z hz; simp only [hcdef, if_neg hz]
+  have hcK : ∀ z ∈ K, c z = d z := by intro z hz; simp only [hcdef, ite_eq_left hz]
+  have hcout : ∀ z ∉ K, c z = m := by intro z hz; simp only [hcdef, ite_eq_right hz]
   refine false_of_rigid_coloring W hzero (c := c) ?_ p hinv hpne ?_ ?_
   · rintro ⟨k, hk⟩
     obtain ⟨z, hz⟩ := hKne
@@ -8171,35 +8171,35 @@ theorem false_of_two_pairs_and_unique_rest (W : Sym2 (V × Fin 3) → ℂ)
   have hmemK : ∀ z : V, z ∈ K ↔ z = a ∨ z = b ∨ z = x ∨ z = y := by intro z; simp [hKdef]
   set c : V → Fin 3 := fun z =>
     if z ∈ ({a, b} : Finset V) then j else if z ∈ ({x, y} : Finset V) then i else m with hcdef
-  have hca : c a = j := by simp only [hcdef]; rw [if_pos (by simp)]
-  have hcb : c b = j := by simp only [hcdef]; rw [if_pos (by simp)]
+  have hca : c a = j := by simp only [hcdef]; rw [ite_eq_left (by simp)]
+  have hcb : c b = j := by simp only [hcdef]; rw [ite_eq_left (by simp)]
   have hcx : c x = i := by
-    simp only [hcdef]; rw [if_neg (by simp [Ne.symm hax, Ne.symm hbx]), if_pos (by simp)]
+    simp only [hcdef]; rw [ite_eq_right (by simp [Ne.symm hax, Ne.symm hbx]), ite_eq_left (by simp)]
   have hcy : c y = i := by
-    simp only [hcdef]; rw [if_neg (by simp [Ne.symm hay, Ne.symm hby]), if_pos (by simp)]
+    simp only [hcdef]; rw [ite_eq_right (by simp [Ne.symm hay, Ne.symm hby]), ite_eq_left (by simp)]
   have hpb : p b = a := by rw [← hpa, hinv]
   have hpy : p y = x := by rw [← hpx, hinv]
   have hcout : ∀ z ∉ K, c z = m := by
     intro z hz
     rw [hmemK] at hz; push Not at hz
     simp only [hcdef]
-    rw [if_neg (by simp [hz.1, hz.2.1]), if_neg (by simp [hz.2.2.1, hz.2.2.2])]
+    rw [ite_eq_right (by simp [hz.1, hz.2.1]), ite_eq_right (by simp [hz.2.2.1, hz.2.2.2])]
   have hcj : ∀ w : V, c w = j → w = a ∨ w = b := by
     intro w hw
     by_cases h1 : w ∈ ({a, b} : Finset V)
     · simpa using h1
     · exfalso
       by_cases h2 : w ∈ ({x, y} : Finset V)
-      · simp only [hcdef, if_neg h1, if_pos h2] at hw; exact hji hw.symm
-      · simp only [hcdef, if_neg h1, if_neg h2] at hw; exact hjm hw.symm
+      · simp only [hcdef, ite_eq_right h1, ite_eq_left h2] at hw; exact hji hw.symm
+      · simp only [hcdef, ite_eq_right h1, ite_eq_right h2] at hw; exact hjm hw.symm
   have hci : ∀ w : V, c w = i → w = x ∨ w = y := by
     intro w hw
     by_cases h2 : w ∈ ({x, y} : Finset V)
     · simpa using h2
     · exfalso
       by_cases h1 : w ∈ ({a, b} : Finset V)
-      · simp only [hcdef, if_pos h1] at hw; exact hji hw
-      · simp only [hcdef, if_neg h1, if_neg h2] at hw; exact him hw.symm
+      · simp only [hcdef, ite_eq_left h1] at hw; exact hji hw
+      · simp only [hcdef, ite_eq_right h1, ite_eq_right h2] at hw; exact him hw.symm
   set f : V → V := fun z => p z with hfdef
   have hinvol : Function.Involutive f := fun z => hinv z
   set σ₀ : Equiv.Perm V := hinvol.toPerm f with hσdef
@@ -8295,8 +8295,8 @@ theorem false_of_blocks_and_unique (W : Sym2 (V × Fin 3) → ℂ)
     False := by
   classical
   set c : V → Fin 3 := fun z => if z ∈ K then d z else m with hcdef
-  have hcK : ∀ z ∈ K, c z = d z := by intro z hz; simp only [hcdef, if_pos hz]
-  have hcout : ∀ z ∉ K, c z = m := by intro z hz; simp only [hcdef, if_neg hz]
+  have hcK : ∀ z ∈ K, c z = d z := by intro z hz; simp only [hcdef, ite_eq_left hz]
+  have hcout : ∀ z ∉ K, c z = m := by intro z hz; simp only [hcdef, ite_eq_right hz]
   set f : V → V := fun z => p z with hfdef
   have hinvol : Function.Involutive f := fun z => hinv z
   set σ₀ : Equiv.Perm V := hinvol.toPerm f with hσdef
@@ -8654,10 +8654,10 @@ theorem pmSum_delete_live_pair_zero (W : Sym2 (V × Fin 3) → ℂ)
     pmSum W (Amplitude.const (V := V) j) (S \ ({u, v} : Finset V)) = 0 := by
   classical
   set c : V → Fin 3 := fun z => if z ∈ ({u, v} : Finset V) then m else j with hcdef
-  have hcu : c u = m := by simp only [hcdef]; rw [if_pos (by simp)]
-  have hcv : c v = m := by simp only [hcdef]; rw [if_pos (by simp)]
+  have hcu : c u = m := by simp only [hcdef]; rw [ite_eq_left (by simp)]
+  have hcv : c v = m := by simp only [hcdef]; rw [ite_eq_left (by simp)]
   have hcout : ∀ z ∉ ({u, v} : Finset V), c z = j := by
-    intro z hz; simp only [hcdef]; rw [if_neg hz]
+    intro z hz; simp only [hcdef]; rw [ite_eq_right hz]
   have hsub : ({u, v} : Finset V) ⊆ S := by
     intro z hz
     rcases Finset.mem_insert.mp hz with rfl | hz'
@@ -8732,8 +8732,8 @@ theorem pmSum_two_color_product (W : Sym2 (V × Fin 3) → ℂ)
       * pmSum W (Amplitude.const (V := V) j) (Finset.univ \ A) = 0 := by
   classical
   set c : V → Fin 3 := fun z => if z ∈ A then m else j with hcdef
-  have hcin : ∀ z ∈ A, c z = m := by intro z hz; simp only [hcdef, if_pos hz]
-  have hcout : ∀ z ∉ A, c z = j := by intro z hz; simp only [hcdef, if_neg hz]
+  have hcin : ∀ z ∈ A, c z = m := by intro z hz; simp only [hcdef, ite_eq_left hz]
+  have hcout : ∀ z ∉ A, c z = j := by intro z hz; simp only [hcdef, ite_eq_right hz]
   have hcut : ∀ z ∈ A, ∀ w ∈ Finset.univ \ A, W s((z, c z), (w, c w)) = 0 := by
     intro z hz w hw
     have hwout : w ∉ A := (Finset.mem_sdiff.mp hw).2
@@ -9031,7 +9031,7 @@ theorem excess_pair_partner_in_fibre (W : Sym2 (V × Fin 3) → ℂ)
     intro z hz
     have hzv : z ≠ v := Finset.ne_of_mem_erase hz
     have hzu : z ≠ u := Finset.ne_of_mem_erase (Finset.mem_of_mem_erase hz)
-    simp only [hcdef]; rw [if_neg (by push Not; exact ⟨hzu, hzv⟩)]
+    simp only [hcdef]; rw [ite_eq_right (by push Not; exact ⟨hzu, hzv⟩)]
   have hcne : pmSum W c S ≠ 0 := by
     rw [pmSum_congr_colour W (fun z hz => hcS z hz)]; exact hc₀
   have hnc : ¬ Amplitude.Monochromatic c := by
@@ -9143,7 +9143,7 @@ theorem exists_survivor_coloring (W : Sym2 (V × Fin 3) → ℂ)
     intro z hz
     have hzv : z ≠ v := Finset.ne_of_mem_erase hz
     have hzu : z ≠ u := Finset.ne_of_mem_erase (Finset.mem_of_mem_erase hz)
-    simp only [hcdef]; rw [if_neg (by push Not; exact ⟨hzu, hzv⟩)]
+    simp only [hcdef]; rw [ite_eq_right (by push Not; exact ⟨hzu, hzv⟩)]
   have hcne : pmSum W c S ≠ 0 := by
     rw [pmSum_congr_colour W (fun z hz => hcS z hz)]; exact hc₀
   have hnc : ¬ Amplitude.Monochromatic c := by
@@ -9338,9 +9338,9 @@ theorem sum_powerset_pmSum_eq (W Wp : Sym2 (V × Fin 3) → ℂ)
         = W s((u, if u ∈ T then k₀ else k₁), (v, if v ∈ T then k₀ else k₁)) := by
       intro T
       have h1 : mergeCol k₀ k₁ k₂ S T u = if u ∈ T then k₀ else k₁ := by
-        simp only [mergeCol, if_pos hu]
+        simp only [mergeCol, ite_eq_left hu]
       have h2 : mergeCol k₀ k₁ k₂ S T v = if v ∈ T then k₀ else k₁ := by
-        simp only [mergeCol, if_pos hvS]
+        simp only [mergeCol, ite_eq_left hvS]
       show W s((u, mergeCol k₀ k₁ k₂ S T u), (v, mergeCol k₀ k₁ k₂ S T v)) = _
       rw [h1, h2]
     have hcolR : ∀ T : Finset V, T ⊆ R →
@@ -9349,7 +9349,7 @@ theorem sum_powerset_pmSum_eq (W Wp : Sym2 (V × Fin 3) → ℂ)
       refine pmSum_congr_colour W (fun z hz => ?_)
       have hzS : z ∈ S := by
         rw [hSeq]; exact Finset.mem_insert_of_mem (Finset.mem_insert_of_mem hz)
-      simp only [mergeCol, if_pos hzS, if_pos hz]
+      simp only [mergeCol, ite_eq_left hzS, ite_eq_left hz]
     have hshift : ∀ (T A : Finset V), T ⊆ R → (∀ z ∈ A, z ∉ R) →
         pmSum W (mergeCol k₀ k₁ k₂ S (A ∪ T)) R = pmSum W (mergeCol k₀ k₁ k₂ R T) R := by
       intro T A hT hA
@@ -9357,7 +9357,7 @@ theorem sum_powerset_pmSum_eq (W Wp : Sym2 (V × Fin 3) → ℂ)
       have hzS : z ∈ S := by
         rw [hSeq]; exact Finset.mem_insert_of_mem (Finset.mem_insert_of_mem hz)
       have hzA : z ∉ A := fun h => hA z h hz
-      simp only [mergeCol, if_pos hzS, if_pos hz, Finset.mem_union, hzA, false_or]
+      simp only [mergeCol, ite_eq_left hzS, ite_eq_left hz, Finset.mem_union, hzA, false_or]
     have hpow : S.powerset = (insert u (insert v R)).powerset := by rw [← hSeq]
     rw [hpow, Finset.sum_powerset_insert huR, Finset.sum_powerset_insert hvR,
       Finset.sum_powerset_insert hvR, ← Finset.sum_add_distrib, ← Finset.sum_add_distrib,
@@ -9389,14 +9389,14 @@ theorem sum_powerset_pmSum_eq (W Wp : Sym2 (V × Fin 3) → ℂ)
       hP, hPv, hPu, hPuv]
     have huT : u ∉ T := fun h => huR (Finset.mem_insert_of_mem (hTR h))
     have hvT : v ∉ T := fun h => hvR (hTR h)
-    have e1 : (if u ∈ T then k₀ else k₁) = k₁ := if_neg huT
-    have e2 : (if v ∈ T then k₀ else k₁) = k₁ := if_neg hvT
-    have e3 : (if u ∈ insert v T then k₀ else k₁) = k₁ := if_neg (by simp [Ne.symm hvu, huT])
-    have e4 : (if v ∈ insert v T then k₀ else k₁) = k₀ := if_pos (by simp)
-    have e5 : (if u ∈ insert u T then k₀ else k₁) = k₀ := if_pos (by simp)
-    have e6 : (if v ∈ insert u T then k₀ else k₁) = k₁ := if_neg (by simp [hvu, hvT])
-    have e7 : (if u ∈ insert u (insert v T) then k₀ else k₁) = k₀ := if_pos (by simp)
-    have e8 : (if v ∈ insert u (insert v T) then k₀ else k₁) = k₀ := if_pos (by simp)
+    have e1 : (if u ∈ T then k₀ else k₁) = k₁ := ite_eq_right huT
+    have e2 : (if v ∈ T then k₀ else k₁) = k₁ := ite_eq_right hvT
+    have e3 : (if u ∈ insert v T then k₀ else k₁) = k₁ := ite_eq_right (by simp [Ne.symm hvu, huT])
+    have e4 : (if v ∈ insert v T then k₀ else k₁) = k₀ := ite_eq_left (by simp)
+    have e5 : (if u ∈ insert u T then k₀ else k₁) = k₀ := ite_eq_left (by simp)
+    have e6 : (if v ∈ insert u T then k₀ else k₁) = k₁ := ite_eq_right (by simp [hvu, hvT])
+    have e7 : (if u ∈ insert u (insert v T) then k₀ else k₁) = k₀ := ite_eq_left (by simp)
+    have e8 : (if v ∈ insert u (insert v T) then k₀ else k₁) = k₀ := ite_eq_left (by simp)
     rw [e1, e2, e3, e4, e5, e6, e7, e8]
     have hmix1 : W s((u, k₁), (v, k₀)) = 0 := hmono u v hvu k₁ k₀ (Ne.symm h01)
     have hmix2 : W s((u, k₀), (v, k₁)) = 0 := hmono u v hvu k₀ k₁ h01
@@ -9429,12 +9429,12 @@ theorem pmSum_mixed_product (W Wp : Sym2 (V × Fin 3) → ℂ)
   set c : V → Fin 3 := mergeCol k₀ k₁ k₂ B T with hc
   have hcin : ∀ z ∈ B, c z = k₀ ∨ c z = k₁ := by
     intro z hz
-    simp only [hc, mergeCol, if_pos hz]
+    simp only [hc, mergeCol, ite_eq_left hz]
     by_cases hzT : z ∈ T
-    · exact Or.inl (if_pos hzT)
-    · exact Or.inr (if_neg hzT)
+    · exact Or.inl (ite_eq_left hzT)
+    · exact Or.inr (ite_eq_right hzT)
   have hcout : ∀ z ∉ B, c z = k₂ := by
-    intro z hz; simp only [hc, mergeCol, if_neg hz]
+    intro z hz; simp only [hc, mergeCol, ite_eq_right hz]
   have hcut : ∀ z ∈ B, ∀ w ∈ Finset.univ \ B, W s((z, c z), (w, c w)) = 0 := by
     intro z hz w hw
     have hwB : w ∉ B := (Finset.mem_sdiff.mp hw).2
@@ -9586,15 +9586,15 @@ theorem sum_powerset_pmSum_gen (W Wp : Sym2 (V × Fin 3) → ℂ) (f₀ f₁ : V
       · rw [Finset.mem_singleton] at hz'; exact hz' ▸ hvR
     rw [hpaint T, hpaint (insert v T), hpaint (insert u T), hpaint (insert u (insert v T)),
       hPv, hPu, hPuv]
-    have e1 : (if u ∈ T then f₀ u else f₁ u) = f₁ u := if_neg huT
-    have e2 : (if v ∈ T then f₀ v else f₁ v) = f₁ v := if_neg hvT
+    have e1 : (if u ∈ T then f₀ u else f₁ u) = f₁ u := ite_eq_right huT
+    have e2 : (if v ∈ T then f₀ v else f₁ v) = f₁ v := ite_eq_right hvT
     have e3 : (if u ∈ insert v T then f₀ u else f₁ u) = f₁ u :=
-      if_neg (by simp [Ne.symm hvu, huT])
-    have e4 : (if v ∈ insert v T then f₀ v else f₁ v) = f₀ v := if_pos (by simp)
-    have e5 : (if u ∈ insert u T then f₀ u else f₁ u) = f₀ u := if_pos (by simp)
-    have e6 : (if v ∈ insert u T then f₀ v else f₁ v) = f₁ v := if_neg (by simp [hvu, hvT])
-    have e7 : (if u ∈ insert u (insert v T) then f₀ u else f₁ u) = f₀ u := if_pos (by simp)
-    have e8 : (if v ∈ insert u (insert v T) then f₀ v else f₁ v) = f₀ v := if_pos (by simp)
+      ite_eq_right (by simp [Ne.symm hvu, huT])
+    have e4 : (if v ∈ insert v T then f₀ v else f₁ v) = f₀ v := ite_eq_left (by simp)
+    have e5 : (if u ∈ insert u T then f₀ u else f₁ u) = f₀ u := ite_eq_left (by simp)
+    have e6 : (if v ∈ insert u T then f₀ v else f₁ v) = f₁ v := ite_eq_right (by simp [hvu, hvT])
+    have e7 : (if u ∈ insert u (insert v T) then f₀ u else f₁ u) = f₀ u := ite_eq_left (by simp)
+    have e8 : (if v ∈ insert u (insert v T) then f₀ v else f₁ v) = f₀ v := ite_eq_left (by simp)
     rw [e1, e2, e3, e4, e5, e6, e7, e8]
     have hWp : Wp (Sym2.map (Amplitude.paint f₀) s(u, v)) = _ := hplus u v
     rw [hWp]
@@ -9661,16 +9661,16 @@ theorem pmSum_nonsplit_vanishes (W Wp : Sym2 (V × Fin 3) → ℂ)
   match k with
   | 0 =>
     refine ⟨z₁, ?_, ?_⟩
-    · rw [hf₀ z₁, if_neg hz₁', if_pos hz₁]; decide
-    · rw [hf₁ z₁, if_neg hz₁', if_pos hz₁]; decide
+    · rw [hf₀ z₁, ite_eq_right hz₁', ite_eq_left hz₁]; decide
+    · rw [hf₁ z₁, ite_eq_right hz₁', ite_eq_left hz₁]; decide
   | 1 =>
     refine ⟨z₂, ?_, ?_⟩
-    · rw [hf₀ z₂, if_neg hz₂'.1, if_neg hz₂'.2]; decide
-    · rw [hf₁ z₂, if_neg hz₂'.1, if_neg hz₂'.2]; decide
+    · rw [hf₀ z₂, ite_eq_right hz₂'.1, ite_eq_right hz₂'.2]; decide
+    · rw [hf₁ z₂, ite_eq_right hz₂'.1, ite_eq_right hz₂'.2]; decide
   | 2 =>
     refine ⟨z₀, ?_, ?_⟩
-    · rw [hf₀ z₀, if_pos hz₀]; decide
-    · rw [hf₁ z₀, if_pos hz₀]; decide
+    · rw [hf₀ z₀, ite_eq_left hz₀]; decide
+    · rw [hf₁ z₀, ite_eq_left hz₀]; decide
 
 /-! ### Exclusion: one forbidden colour per site
 
@@ -10594,19 +10594,19 @@ theorem false_of_mixed_pure_matching (W : Sym2 (V × Fin 3) → ℂ)
       intro v
       by_cases h : γ v = a
       · have hN : γ (N v) = a := by rw [hgN v]; exact h
-        simp only [if_pos h, if_pos hN, hinv]
-      · simp only [if_neg h]
+        simp only [ite_eq_left h, ite_eq_left hN, hinv]
+      · simp only [ite_eq_right h]
     let σ : Equiv.Perm V := ⟨fun w => if γ w = a then N w else w,
       fun w => if γ w = a then N w else w, hff, hff⟩
     have hσ : ∀ v, σ v = if γ v = a then N v else v := fun _ => rfl
     have hmem : σ ∈ pairingsOn ((Finset.univ : Finset V) ∩ fiber γ a) := by
       refine mem_pairingsOn.mpr ⟨fun x => hff x, fun x hx => ?_, fun x hx => ?_⟩
-      · rw [hσ, if_pos ((hmemS x).mp hx)]; exact hfix x
-      · rw [hσ, if_neg (fun h => hx ((hmemS x).mpr h))]
+      · rw [hσ, ite_eq_left ((hmemS x).mp hx)]; exact hfix x
+      · rw [hσ, ite_eq_right (fun h => hx ((hmemS x).mpr h))]
     refine pmSum_ne_zero_of_unique_matching W γ hmem (fun z hz => ?_) (fun τ hτ hne => ?_)
     · have hza : γ z = a := (hmemS z).mp hz
       have hp : (Sym2.map (Amplitude.paint γ) s(z, σ z)) = s((z, γ z), (σ z, γ (σ z))) := rfl
-      rw [hp, hσ, if_pos hza, hgN z]
+      rw [hp, hσ, ite_eq_left hza, hgN z]
       exact hlive z
     · have : ∃ z : V, τ z ≠ σ z := by
         by_contra hall
@@ -10616,9 +10616,9 @@ theorem false_of_mixed_pure_matching (W : Sym2 (V × Fin 3) → ℂ)
       obtain ⟨-, hfixτ, houtτ⟩ := mem_pairingsOn.mp hτ
       have hzS : z ∈ (Finset.univ : Finset V) ∩ fiber γ a := by
         by_contra hzn
-        exact hz (by rw [houtτ z hzn, hσ, if_neg (fun h => hzn ((hmemS z).mpr h))])
+        exact hz (by rw [houtτ z hzn, hσ, ite_eq_right (fun h => hzn ((hmemS z).mpr h))])
       have hza : γ z = a := (hmemS z).mp hzS
-      have hzN : τ z ≠ N z := by rw [hσ, if_pos hza] at hz; exact hz
+      have hzN : τ z ≠ N z := by rw [hσ, ite_eq_left hza] at hz; exact hz
       have hzz : τ z ≠ z := hfixτ z hzS
       have hτz : γ (τ z) = a := (hmemS _).mp (pairingsOn_closed hτ z hzS)
       refine ⟨z, hzS, ?_⟩
@@ -11607,30 +11607,30 @@ theorem second_matching_of_invariant_set (W : Sym2 (V × Fin 3) → ℂ)
     rwa [hBinv x] at this
   have hres := second_live_matching_of_invariant_split W hzero hmono hab hXne hXuniv
     (MatchingRestriction.restrictPerm_mem hAmem (Finset.subset_univ X) hinvA)
-    (fun z hz => by rw [MatchingRestriction.restrictPerm_apply, if_pos hz]; exact hAlive z)
+    (fun z hz => by rw [MatchingRestriction.restrictPerm_apply, ite_eq_left hz]; exact hAlive z)
     (MatchingRestriction.restrictPerm_mem hBmem
       (Finset.subset_univ ((Finset.univ : Finset V) \ X)) hinvBc)
-    (fun z hz => by rw [MatchingRestriction.restrictPerm_apply, if_pos hz]; exact hBlive z)
+    (fun z hz => by rw [MatchingRestriction.restrictPerm_apply, ite_eq_left hz]; exact hBlive z)
   rcases hres with ⟨τ, hτ, hne, hlive⟩ | ⟨τ, hτ, hne, hlive⟩
   · refine Or.inl ⟨τ, hτ, ?_, hlive⟩
     by_contra hall
     refine hne (Equiv.ext fun z => ?_)
     simp only [MatchingRestriction.restrictPerm_apply]
     by_cases hz : z ∈ X
-    · rw [if_pos hz]
+    · rw [ite_eq_left hz]
       by_contra hzz
       exact hall ⟨z, hz, hzz⟩
-    · rw [if_neg hz]
+    · rw [ite_eq_right hz]
       exact (MatchingSum.mem_pairingsOn.mp hτ).2.2 z hz
   · refine Or.inr ⟨τ, hτ, ?_, hlive⟩
     by_contra hall
     refine hne (Equiv.ext fun z => ?_)
     simp only [MatchingRestriction.restrictPerm_apply]
     by_cases hz : z ∈ (Finset.univ : Finset V) \ X
-    · rw [if_pos hz]
+    · rw [ite_eq_left hz]
       by_contra hzz
       exact hall ⟨z, hz, hzz⟩
-    · rw [if_neg hz]
+    · rw [ite_eq_right hz]
       exact (MatchingSum.mem_pairingsOn.mp hτ).2.2 z hz
 
 /-! ### The endgame as a hypothesis about matchings
@@ -11672,23 +11672,23 @@ theorem certifiedPartition_of_pureMixedMatching (h : pureMixedMatching) : certif
     intro v
     by_cases hv : γ v = m
     · have hN : γ (N v) = m := by rw [hgN v]; exact hv
-      simp only [if_pos hv, if_pos hN, hinv]
-    · simp only [if_neg hv]
+      simp only [ite_eq_left hv, ite_eq_left hN, hinv]
+    · simp only [ite_eq_right hv]
   let σ : Equiv.Perm V := ⟨fun w => if γ w = m then N w else w,
     fun w => if γ w = m then N w else w, hff, hff⟩
   have hσ : ∀ v, σ v = if γ v = m then N v else v := fun _ => rfl
   have hmem : σ ∈ pairingsOn (fiber γ m) := by
     refine MatchingSum.mem_pairingsOn.mpr ⟨fun x => hff x, ?_, ?_⟩
     · intro x hx
-      rw [hσ, if_pos ((hmemS x).mp hx)]
+      rw [hσ, ite_eq_left ((hmemS x).mp hx)]
       exact hfix x
     · intro x hx
-      rw [hσ, if_neg (fun hc => hx ((hmemS x).mpr hc))]
+      rw [hσ, ite_eq_right (fun hc => hx ((hmemS x).mpr hc))]
   refine pmSum_ne_zero_of_unique_matching W (Amplitude.const (V := V) m) hmem ?_ ?_
   · intro z hz
     have hzm : γ z = m := (hmemS z).mp hz
     have : W s((z, m), (σ z, m)) ≠ 0 := by
-      rw [hσ, if_pos hzm]
+      rw [hσ, ite_eq_left hzm]
       have := hlive z
       rwa [hzm] at this
     exact this
@@ -11699,14 +11699,14 @@ theorem certifiedPartition_of_pureMixedMatching (h : pureMixedMatching) : certif
     have hzS : z ∈ fiber γ m := by
       by_contra hzn
       have h1 : τ z = z := (MatchingSum.mem_pairingsOn.mp hτ).2.2 z hzn
-      have h2 : σ z = z := by rw [hσ, if_neg (fun hc => hzn ((hmemS z).mpr hc))]
+      have h2 : σ z = z := by rw [hσ, ite_eq_right (fun hc => hzn ((hmemS z).mpr hc))]
       exact hz (by rw [h1, h2])
     have hzm : γ z = m := (hmemS z).mp hzS
     have hτz : τ z ∈ fiber γ m := MatchingSum.pairingsOn_closed hτ z hzS
     have hne1 : τ z ≠ z := (MatchingSum.mem_pairingsOn.mp hτ).2.1 z hzS
     have hne2 : τ z ≠ N z := by
       intro hc
-      exact hz (by rw [hc, hσ, if_pos hzm])
+      exact hz (by rw [hc, hσ, ite_eq_left hzm])
     refine ⟨z, hzS, ?_⟩
     have := hpure z (τ z) hne1 hne2 (by rw [(hmemS _).mp hτz, hzm])
     rwa [hzm] at this
@@ -12094,12 +12094,12 @@ theorem false_of_two_live_same_color (W : Sym2 (V × Fin 3) → ℂ)
     · exact hv'u (congrArg Prod.fst h1).symm
   have hXv : ∀ a b : Fin 3, X s((u, a), (v, b)) = 0 := by
     intro a b
-    rw [hXdef, tweakStar, if_neg (hedge_ne a b)]
+    rw [hXdef, tweakStar, ite_eq_right (hedge_ne a b)]
     exact GHZ.MinimalSupport.zeroPair_target W u v a b
   have hXoff : ∀ (x y : V) (a b : Fin 3), ¬ (x = u ∧ y = v) → ¬ (x = v ∧ y = u) →
       s((x, a), (y, b)) ≠ s((u, m), (v', m)) → X s((x, a), (y, b)) = W s((x, a), (y, b)) := by
     intro x y a b h1 h2 h3
-    rw [hXdef, tweakStar, if_neg h3, GHZ.MinimalSupport.zeroPair, if_neg]
+    rw [hXdef, tweakStar, ite_eq_right h3, GHZ.MinimalSupport.zeroPair, ite_eq_right]
     intro hc
     simp only [Sym2.map_mk] at hc
     rcases Sym2.eq_iff.mp hc with ⟨e1, e2⟩ | ⟨e1, e2⟩
@@ -12165,14 +12165,14 @@ theorem false_of_two_live_same_color (W : Sym2 (V × Fin 3) → ℂ)
       by_cases hkm : k = m
       · subst hkm
         have hXv'term : X s((u, c u), (v', c v')) = z := by
-          rw [hXdef, tweakStar, if_pos (by rw [hk u, hk v'])]
+          rw [hXdef, tweakStar, ite_eq_left (by rw [hk u, hk v'])]
         rw [hXvterm, hXv'term, hcongr v, hcongr v', hk u, hk v, hk v', hzdef]
         field_simp
         ring
       · have hdeadv : W s((u, c u), (v, c v)) = 0 := by
           rw [hk u, hk v]; exact hdead k hkm
         have hXv'term : X s((u, c u), (v', c v')) = W s((u, c u), (v', c v')) := by
-          rw [hXdef, tweakStar, if_neg, GHZ.MinimalSupport.zeroPair, if_neg]
+          rw [hXdef, tweakStar, ite_eq_right, GHZ.MinimalSupport.zeroPair, ite_eq_right]
           · intro hcc
             simp only [Sym2.map_mk] at hcc
             rcases Sym2.eq_iff.mp hcc with ⟨e1, e2⟩ | ⟨e1, e2⟩
@@ -12197,7 +12197,7 @@ theorem false_of_two_live_same_color (W : Sym2 (V × Fin 3) → ℂ)
             exact (mul_eq_zero.mp this).resolve_left hlive'
           rw [hP, mul_zero, mul_zero, sub_self]
         · have : X s((u, c u), (v', c v')) = W s((u, c u), (v', c v')) := by
-            rw [hXdef, tweakStar, if_neg, GHZ.MinimalSupport.zeroPair, if_neg]
+            rw [hXdef, tweakStar, ite_eq_right, GHZ.MinimalSupport.zeroPair, ite_eq_right]
             · intro hcc
               simp only [Sym2.map_mk] at hcc
               rcases Sym2.eq_iff.mp hcc with ⟨e1, e2⟩ | ⟨e1, e2⟩

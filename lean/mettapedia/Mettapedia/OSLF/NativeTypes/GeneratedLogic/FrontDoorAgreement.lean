@@ -294,7 +294,7 @@ theorem askThrough_of_decided {closed : Formula 0} (found : Embeddings.closedFor
       if answer then .proved .decided else .refuted .decided := by
   unfold askThrough askWith
   rw [found]
-  simp only [queryDecider, found, if_true, read, decidedAnswer]
+  simp only [queryDecider, found, ite_true, read, decidedAnswer]
   cases answer <;> rfl
 
 /-- **More budget keeps the runtime's answer.** -/

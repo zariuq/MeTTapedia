@@ -431,7 +431,7 @@ theorem log_congr {w : List Id} {first second : Store Id Cell Value}
         cases reads : (O.footprint i).reads cell with
         | false => simp [seen, reads]
         | true =>
-            simp only [seen, reads, if_true]
+            simp only [seen, reads, ite_true]
             rw [agree cell ⟨i, List.mem_cons_self .., reads⟩]
       have rest : O.log w (O.apply i first) = O.log w (O.apply i second) := by
         apply ih
@@ -1000,8 +1000,8 @@ theorem observationValuation_descends :
   by_cases seenFirst : O.channel pair.first.site = some channel
   · have unseenSecond : O.channel pair.second.site ≠ some channel :=
       fun seenSecond => independent.no_common_channel ⟨channel, seenFirst, seenSecond⟩
-    simp only [seenFirst, unseenSecond, if_true, if_false, add_zero, zero_add]
-  · simp only [seenFirst, if_false, add_zero, zero_add]
+    simp only [seenFirst, unseenSecond, ite_true, ite_false, add_zero, zero_add]
+  · simp only [seenFirst, ite_false, add_zero, zero_add]
 
 end Occurrences
 
@@ -1047,12 +1047,12 @@ theorem resourceFrontier_checkedView_invariant
   have sameFresh := (equivalent.perm.map identity).nodup_iff
   by_cases fresh : (first.map identity).Nodup
   · simp only [Mettapedia.Machines.CausalReceipt.ResourceFrontier.receipt?,
-      if_pos fresh, if_pos (sameFresh.mp fresh), Option.map_some]
+      ite_eq_left fresh, ite_eq_left (sameFresh.mp fresh), Option.map_some]
     exact congrArg some (resourceFrontier_dependencyView_invariant
       identity consume read produce equivalent)
   · have refused : ¬ (second.map identity).Nodup := fun valid => fresh (sameFresh.mpr valid)
     simp only [Mettapedia.Machines.CausalReceipt.ResourceFrontier.receipt?,
-      if_neg fresh, if_neg refused, Option.map_none]
+      ite_eq_right fresh, ite_eq_right refused, Option.map_none]
 
 /-- Declared work and dependency span survive source-independent swaps of
 fresh occurrences. Required occurrence identity and the graph remain explicit. -/

@@ -57,7 +57,7 @@ theorem embed_loc_castLE (fill : Fin n → V) (C : (P.restrict le).Config) (i : 
     (embed fill C).loc (Fin.castLE le i) = C.loc i := by
   show (if hj : (Fin.castLE le i).val < m then C.loc ⟨(Fin.castLE le i).val, hj⟩
     else P.start _ (fill _)) = C.loc i
-  rw [dif_pos (by simp [i.isLt])]
+  rw [dite_eq_left (by simp [i.isLt])]
   rfl
 
 theorem restrict_decision (fill : Fin n → V) (C : (P.restrict le).Config) (i : Fin m) :
@@ -74,20 +74,20 @@ theorem embed_update (fill : Fin n → V) (C : (P.restrict le).Config) (s : T.St
     Function.update (embed fill C).loc (Fin.castLE le i) l j
   by_cases hj : j = Fin.castLE le i
   · subst hj
-    rw [Function.update_self, dif_pos (by simp [i.isLt])]
+    rw [Function.update_self, dite_eq_left (by simp [i.isLt])]
     have e : (⟨(Fin.castLE le i).val, by simp [i.isLt]⟩ : Fin m) = i := Fin.ext rfl
     rw [e, Function.update_self]
   · rw [Function.update_of_ne hj]
     by_cases hm : j.val < m
-    · rw [dif_pos hm]
+    · rw [dite_eq_left hm]
       have ne : (⟨j.val, hm⟩ : Fin m) ≠ i := by
         intro h; apply hj; ext; simp [← h]
       rw [Function.update_of_ne ne]
       show C.loc ⟨j.val, hm⟩ = (if hj : j.val < m then C.loc ⟨j.val, hj⟩ else P.start j (fill j))
-      rw [dif_pos hm]
-    · rw [dif_neg hm]
+      rw [dite_eq_left hm]
+    · rw [dite_eq_right hm]
       show P.start j (fill j) = (if hj : j.val < m then C.loc ⟨j.val, hj⟩ else P.start j (fill j))
-      rw [dif_neg hm]
+      rw [dite_eq_right hm]
 
 /-- **A step of one of the first `m` processes is a step of the whole protocol.** -/
 theorem embed_step (fill : Fin n → V) {C D : (P.restrict le).Config} {i : Fin m}

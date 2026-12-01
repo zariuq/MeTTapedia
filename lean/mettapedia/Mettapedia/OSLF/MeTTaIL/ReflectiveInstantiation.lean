@@ -111,7 +111,7 @@ theorem substituteNameMark_closed (declaration : ReflectivePresentationDecl)
     intro equality
     have safe := canonicalize_scoped declaration resolvedClosed
     simp [equality, Pattern.isWellScopedAt] at safe
-  simp only [substituteNameMark, miss, Bool.false_eq_true, if_false, substituteReflective]
+  simp only [substituteNameMark, miss, Bool.false_eq_true, ite_false, substituteReflective]
   rw [substituteResolved_of_isWellScopedAt _ (fun level index below => by simp [Nat.ne_of_lt below])
     (isWellScopedAt_mono resolvedClosed (Nat.zero_le _))]
 
@@ -239,19 +239,19 @@ theorem binderSafeAt_of_mem_parallelLeaves (declaration : ReflectivePresentation
           simp only [parallelLeaves, List.mem_singleton] at membership; subst membership; exact safe
       | none =>
           by_cases parallel : kind = declaration.parallelCollection
-          · simp only [parallelLeaves, parallel, if_true, parallelLeavesList_eq_flatMap,
+          · simp only [parallelLeaves, parallel, ite_true, parallelLeavesList_eq_flatMap,
               List.mem_flatMap] at membership
             obtain ⟨element, elementMember, membership⟩ := membership
             exact ih element elementMember
               ((binderSafeListAt_eq_true_iff _ _ _).mp safe element elementMember) membership
-          · simp only [parallelLeaves, parallel, if_false, List.mem_singleton] at membership
+          · simp only [parallelLeaves, parallel, ite_false, List.mem_singleton] at membership
             subst membership; exact safe
   | happly constructor arguments ih =>
       cases arguments with
       | nil =>
           by_cases unit : constructor = declaration.parallelUnitConstructor
           · simp [parallelLeaves, unit] at membership
-          · simp only [parallelLeaves, unit, if_false, List.mem_singleton] at membership
+          · simp only [parallelLeaves, unit, ite_false, List.mem_singleton] at membership
             subst membership; exact safe
       | cons argument arguments =>
           simp only [parallelLeaves, List.mem_singleton] at membership; subst membership; exact safe
@@ -310,7 +310,7 @@ theorem resolveQuotes_binderSafeAt (declaration : ReflectivePresentationDecl)
           rw [binderSafeAt_unary] at safe
           simp only [List.map_cons, List.map_nil, finishResolveApply]
           by_cases quoted : constructor = declaration.quoteConstructor
-          · simp only [quoted, if_true] at safe ⊢
+          · simp only [quoted, ite_true] at safe ⊢
             have payloadSafe := ih payload (by simp) safe
             split
             · rename_i name exposed
@@ -322,9 +322,9 @@ theorem resolveQuotes_binderSafeAt (declaration : ReflectivePresentationDecl)
                 · exact dropSafe
                 · exact dropSafe
               exact binderSafeAt_mono _ nameSafe (Nat.zero_le _)
-            · rw [binderSafeAt_unary, if_pos rfl]; exact payloadSafe
-          · simp only [quoted, if_false] at safe ⊢
-            rw [binderSafeAt_unary, if_neg quoted]
+            · rw [binderSafeAt_unary, ite_eq_left rfl]; exact payloadSafe
+          · simp only [quoted, ite_false] at safe ⊢
+            rw [binderSafeAt_unary, ite_eq_right quoted]
             exact ih payload (by simp) safe
 
 /-- Open instantiation preserves ordinary scope when literal source quotes are
@@ -381,12 +381,12 @@ theorem instantiate_scoped (declaration : ReflectivePresentationDecl)
       | [payload], resolvedSafe, ih =>
           rw [binderSafeAt_unary] at resolvedSafe
           by_cases quoted : constructor = declaration.quoteConstructor
-          · simp only [quoted, if_true] at resolvedSafe
-            simp only [substituteResolved, quoted, if_true]
+          · simp only [quoted, ite_true] at resolvedSafe
+            simp only [substituteResolved, quoted, ite_true]
             have closed := isWellScopedAt_of_binderSafeAt _ resolvedSafe
             simpa [Pattern.isWellScopedAt, Pattern.isWellScopedListAt] using
               isWellScopedAt_mono closed (Nat.zero_le (ambient + depth))
-          · simp only [quoted, if_false] at resolvedSafe
+          · simp only [quoted, ite_false] at resolvedSafe
             have received : (instantiateBVarAt depth replacement (.bvar depth)).isWellScopedAt
                 (ambient + depth) = true :=
               instantiateBVarAt_isWellScopedAt (by simp [Pattern.isWellScopedAt]; omega) replacementSafe
@@ -395,7 +395,7 @@ theorem instantiate_scoped (declaration : ReflectivePresentationDecl)
                 payload]).isWellScopedAt (ambient + depth) = true := by
               simpa [Pattern.isWellScopedAt, Pattern.isWellScopedListAt] using
                 ih payload (by simp) resolvedSafe
-            simp only [substituteResolved, quoted, if_false]
+            simp only [substituteResolved, quoted, ite_false]
             split
             · split
               · rcases receive_cases (declaration := declaration) constructor

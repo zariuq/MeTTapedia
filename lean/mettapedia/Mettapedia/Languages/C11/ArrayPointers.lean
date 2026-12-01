@@ -251,7 +251,7 @@ theorem subtract_sound (profile : DifferenceProfile) (storage : Storage.State By
   | some descriptor =>
       by_cases valid : left.object = right.object ∧ left.index ≤ descriptor.count ∧
         right.index ≤ descriptor.count ∧ profile.format.Represents ((left.index : Int) - (right.index : Int))
-      · simp only [subtract, found, bind, Option.bind_some, if_pos valid] at computed
+      · simp only [subtract, found, bind, Option.bind_some, ite_eq_left valid] at computed
         have equal := Option.some.inj computed
         rw [← equal]
         exact ⟨descriptor, ⟨descriptor_sound storage catalog left.object descriptor found, valid.2.1⟩,
@@ -267,7 +267,7 @@ theorem subtract_complete (profile : DifferenceProfile) (storage : Storage.State
       right.index ≤ descriptor.count ∧ profile.format.Represents ((left.index : Int) - (right.index : Int)) :=
     ⟨same, leftBound, rightBound, representable⟩
   simp only [subtract, descriptor_complete storage catalog left.object descriptor live,
-    bind, Option.bind_some, if_pos valid]
+    bind, Option.bind_some, ite_eq_left valid]
 
 theorem subtract_iff (profile : DifferenceProfile) (storage : Storage.State Byte) (catalog : Catalog)
     (left right : Pointer) (difference : Int) : subtract profile storage catalog left right = some difference ↔

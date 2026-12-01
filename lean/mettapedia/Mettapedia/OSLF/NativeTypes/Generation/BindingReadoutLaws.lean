@@ -91,6 +91,6 @@ theorem unfinished_empty_unknown (source : Source) (predicate : Syntax.Pattern â
     installed.possibility source predicate state = .unknown âˆ§
       installed.outgoingAll source predicate state = .unknown := by
   simp only [possibility, outgoingAll, empty, List.any_nil, Bool.false_eq_true,
-    if_false, unfinished, and_self]
+    ite_false, unfinished, and_self]
 
 end Mettapedia.OSLF.NativeTypes.Generation.BindingPipeline.Installed

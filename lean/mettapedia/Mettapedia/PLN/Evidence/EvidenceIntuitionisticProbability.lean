@@ -71,13 +71,13 @@ noncomputable def trivialValuation : Valuation BinaryEvidence where
   val_bot := by
     -- ⊥ = ⟨0, 0⟩, so condition is true
     have h : (⊥ : BinaryEvidence).pos = 0 ∧ (⊥ : BinaryEvidence).neg = 0 := ⟨rfl, rfl⟩
-    exact if_pos h
+    exact ite_eq_left h
   val_top := by
     have h : ¬((⊤ : BinaryEvidence).pos = 0 ∧ (⊤ : BinaryEvidence).neg = 0) := by
       simp only [not_and]
       intro _
       exact ENNReal.top_ne_zero
-    exact if_neg h
+    exact ite_eq_right h
 
 /-! ## Intuitionistic Probability Rules
 

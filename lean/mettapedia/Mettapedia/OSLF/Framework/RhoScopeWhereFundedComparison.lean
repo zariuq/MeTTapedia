@@ -89,7 +89,7 @@ theorem completed_response (sample : Verdict) :
   rw [fiveTokenRound, completedRound_responses]
   dsimp only [request]
   rw [AssayProbeDelivery.observed_some]
-  rw [if_pos (show (configured (fun _ => 2) (fun _ => 3)).deliveryCost Unit.unit (specimen sample) +
+  rw [ite_eq_left (show (configured (fun _ => 2) (fun _ => 3)).deliveryCost Unit.unit (specimen sample) +
     (configured (fun _ => 2) (fun _ => 3)).inspectionCost Unit.unit (specimen sample) ≤ 5 by
       change 2 + 3 ≤ 5
       decide)]
@@ -101,7 +101,7 @@ theorem underfunded_response_absent (sample : Verdict) :
   rw [fiveTokenRound, completedRound_responses]
   dsimp only [request]
   rw [AssayProbeDelivery.observed_some]
-  rw [if_neg (show ¬ (configured (fun _ => 2) (fun _ => 3)).deliveryCost Unit.unit (specimen sample) +
+  rw [ite_eq_right (show ¬ (configured (fun _ => 2) (fun _ => 3)).deliveryCost Unit.unit (specimen sample) +
     (configured (fun _ => 2) (fun _ => 3)).inspectionCost Unit.unit (specimen sample) ≤ 4 by
       change ¬ 2 + 3 ≤ 4
       decide)]

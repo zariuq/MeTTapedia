@@ -208,7 +208,7 @@ theorem storeToEnv_fresh (store : Multiset StoreAtom) (pr : String)
     (hfresh : ∀ r, StoreAtom.bind pr r ∉ store) :
     storeToEnv store pr = none := by
   simp only [storeToEnv]
-  rw [dif_neg]
+  rw [dite_eq_right]
   exact fun ⟨r, _, hb, _⟩ => hfresh r hb
 
 /-- After V4: the store has a binding, so `storeToEnv` returns `some _`. -/
@@ -218,7 +218,7 @@ theorem storeToEnv_after_V4 (store : Multiset StoreAtom) (pr r : String)
     (href : StoreAtom.ref r pos ∈ store) :
     (storeToEnv store pr).isSome = true := by
   simp only [storeToEnv]
-  rw [dif_pos ⟨r, pos, hbind, href⟩]
+  rw [dite_eq_left ⟨r, pos, hbind, href⟩]
   rfl
 
 /-- Grammar-state-level evidence semantics.
@@ -406,7 +406,7 @@ theorem storeToEnv_unique (store : Multiset StoreAtom) (pr r : String)
   have hexists : ∃ r' pos', StoreAtom.bind pr r' ∈ store ∧ StoreAtom.ref r' pos' ∈ store :=
     ⟨r, pos, hbind, href⟩
   -- After dif_pos, result is some h.choose_spec.choose for some witnesses
-  simp only [storeToEnv, dif_pos hexists]
+  simp only [storeToEnv, dite_eq_left hexists]
   -- The chosen witnesses must agree with r, pos by the invariants
   have hchoose_spec := hexists.choose_spec
   have hbind' := hchoose_spec.choose_spec.1
@@ -609,7 +609,7 @@ theorem storeToEnv_add_bind_ne
                                StoreAtom.ref r' pos ∈ σ + ({StoreAtom.bind pr r} : Multiset _) :=
         ⟨rx, posx, Multiset.mem_add.mpr (Or.inl hbind_x),
                    Multiset.mem_add.mpr (Or.inl href_x)⟩
-      rw [dif_pos hexists]
+      rw [dite_eq_left hexists]
       -- The chosen rx' := hexists.choose satisfies bind x rx' ∈ extended
       -- Pull back: bind x rx' ∈ σ (since x ≠ pr)
       have hb_σ := bind_back hexists.choose hexists.choose_spec.choose_spec.1
@@ -625,10 +625,10 @@ theorem storeToEnv_add_bind_ne
   · -- Negative: x has no resolution in σ
     -- storeToEnv σ x = none
     have h1 : storeToEnv σ x = none := by
-      simp only [storeToEnv]; rw [dif_neg h]
+      simp only [storeToEnv]; rw [dite_eq_right h]
     -- storeToEnv (σ + {bind pr r}) x = none
     have h2 : storeToEnv (σ + {StoreAtom.bind pr r}) x = none := by
-      simp only [storeToEnv]; rw [dif_neg]
+      simp only [storeToEnv]; rw [dite_eq_right]
       rintro ⟨rx, posx, hb, hr⟩
       exact h ⟨rx, posx, bind_back rx hb, ref_back rx posx hr⟩
     rw [h1, h2]
@@ -814,7 +814,7 @@ theorem storeToEnv_invariant_equiv
     have h₂ : ∃ r pos, StoreAtom.bind x r ∈ σ₂ ∧ StoreAtom.ref r pos ∈ σ₂ := by
       obtain ⟨r, pos, hb, hr⟩ := h₁
       exact ⟨r, pos, (hbind x r).mp hb, (href r pos).mp hr⟩
-    rw [dif_pos h₁, dif_pos h₂]
+    rw [dite_eq_left h₁, dite_eq_left h₂]
     -- Extract Classical.choice witnesses from h₁ (do NOT obtain-destruct h₁)
     have hb₁ := h₁.choose_spec.choose_spec.1
     have hr₁ := h₁.choose_spec.choose_spec.2
@@ -836,7 +836,7 @@ theorem storeToEnv_invariant_equiv
     have h₂ : ¬∃ r pos, StoreAtom.bind x r ∈ σ₂ ∧ StoreAtom.ref r pos ∈ σ₂ := by
       intro ⟨r, pos, hb, hr⟩
       exact h₁ ⟨r, pos, (hbind x r).mpr hb, (href r pos).mpr hr⟩
-    rw [dif_neg h₁, dif_neg h₂]
+    rw [dite_eq_right h₁, dite_eq_right h₂]
 
 /-- Grammar states with the same term and equivalent stores (under invariants)
     produce the same evidence for any formula.

@@ -80,7 +80,7 @@ private theorem validate_eventually {before : Bindings} {left right : Atom} {rec
     obtain ⟨lower, reached⟩ := CheckedTypeChoices.rawCheck_eventually_empty before left right (source.absent rfl)
     refine ⟨lower, fun depth enough => ?_⟩
     obtain ⟨table, checked, empty⟩ := reached depth enough
-    simp only [validate, checked, bind, Option.bind_some, dif_pos empty]
+    simp only [validate, checked, bind, Option.bind_some, dite_eq_left empty]
     exact ⟨⟨source⟩, True.intro⟩
   | cons first later =>
     have bounded : ∀ records : List Bindings,
@@ -101,7 +101,7 @@ private theorem validate_eventually {before : Bindings} {left right : Atom} {rec
     obtain ⟨lower, reached⟩ := bounded _ source.occurrence
     refine ⟨lower, fun depth enough => ?_⟩
     have all := List.all_eq_true.mpr (fun record present => decide_eq_true (reached depth enough record present))
-    simp only [validate, dif_pos all]
+    simp only [validate, dite_eq_left all]
     exact ⟨⟨source⟩, True.intro⟩
 
 /-- Given a covered source word, increasing the validation budget eventually
@@ -115,7 +115,7 @@ theorem eventually {before : Bindings} {left right : Atom} {orderedDepth : Nat}
   obtain ⟨lower, reached⟩ := validate_eventually source
   refine ⟨lower, fun depth enough => ?_⟩
   obtain ⟨proof, valid⟩ := reached depth enough
-  simp only [compare, covered, if_true, valid, bind, Option.bind_some]
+  simp only [compare, covered, ite_true, valid, bind, Option.bind_some]
   exact ⟨_, rfl, rfl⟩
 
 /-- When both interpretations are available at the same comparison, the

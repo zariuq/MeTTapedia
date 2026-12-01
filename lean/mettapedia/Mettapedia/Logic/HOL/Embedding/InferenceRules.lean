@@ -238,7 +238,7 @@ theorem formalBindings_agree (rules : List FORule) {names : List String}
     (argument := (valuation (Var.ofFinRepeat dataTy names.length
       ⟨names.idxOf name, List.idxOf_lt_length_iff.mpr member⟩)).down.val)
     (by simp [valuationArguments, List.idxOf_lt_length_iff.mpr member])
-  simpa only [formalValues, dif_pos member, HenkinModel.denote, PreModel.denote] using found
+  simpa only [formalValues, dite_eq_left member, HenkinModel.denote, PreModel.denote] using found
 
 /-- Admission of the ordinary first-order rule schemas, independently of a checker. -/
 structure SchemaPackage (rules : List FORule) : Prop where

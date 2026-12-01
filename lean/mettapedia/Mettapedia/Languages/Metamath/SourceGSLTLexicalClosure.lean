@@ -491,7 +491,7 @@ theorem segmentStep_charsets {mode : SegMode} {tok : LocatedToken}
   | floatBody site label acc =>
       simp only [segmentStep] at h
       by_cases hterm : tok.bytes = statementEndBytes
-      · rw [if_pos hterm] at h
+      · rw [ite_eq_left hterm] at h
         cases hrev : acc.reverse with
         | nil =>
             rw [hrev] at h
@@ -519,7 +519,7 @@ theorem segmentStep_charsets {mode : SegMode} {tok : LocatedToken}
                 | cons w rest3 =>
                     rw [hrev] at h
                     exact nomatch h
-      · rw [if_neg hterm] at h
+      · rw [ite_eq_right hterm] at h
         repeat' split at h
         all_goals cases h
         all_goals
@@ -531,7 +531,7 @@ theorem segmentStep_charsets {mode : SegMode} {tok : LocatedToken}
   | essentialBody site label acc =>
       simp only [segmentStep] at h
       by_cases hterm : tok.bytes = statementEndBytes
-      · rw [if_pos hterm] at h
+      · rw [ite_eq_left hterm] at h
         cases hsp : splitFormula site acc with
         | rejected r =>
             simp only [hsp] at h
@@ -551,7 +551,7 @@ theorem segmentStep_charsets {mode : SegMode} {tok : LocatedToken}
               refine hmode.2 n ?_
               rw [← List.mem_reverse, hrev]
               simp [hn]
-      · rw [if_neg hterm] at h
+      · rw [ite_eq_right hterm] at h
         repeat' split at h
         all_goals cases h
         all_goals
@@ -563,7 +563,7 @@ theorem segmentStep_charsets {mode : SegMode} {tok : LocatedToken}
   | axiomBody site label acc =>
       simp only [segmentStep] at h
       by_cases hterm : tok.bytes = statementEndBytes
-      · rw [if_pos hterm] at h
+      · rw [ite_eq_left hterm] at h
         cases hsp : splitFormula site acc with
         | rejected r =>
             simp only [hsp] at h
@@ -583,7 +583,7 @@ theorem segmentStep_charsets {mode : SegMode} {tok : LocatedToken}
               refine hmode.2 n ?_
               rw [← List.mem_reverse, hrev]
               simp [hn]
-      · rw [if_neg hterm] at h
+      · rw [ite_eq_right hterm] at h
         repeat' split at h
         all_goals cases h
         all_goals
@@ -619,7 +619,7 @@ theorem segmentStep_charsets {mode : SegMode} {tok : LocatedToken}
   | proofNormal site label formula separator acc =>
       simp only [segmentStep] at h
       by_cases hterm : tok.bytes = statementEndBytes
-      · rw [if_pos hterm] at h
+      · rw [ite_eq_left hterm] at h
         cases hsp : splitFormula site formula with
         | rejected r =>
             simp only [hsp] at h
@@ -641,7 +641,7 @@ theorem segmentStep_charsets {mode : SegMode} {tok : LocatedToken}
               simp [hn]
             · intro st hst
               exact hmode.2.2 st (List.mem_reverse.mp hst)
-      · rw [if_neg hterm] at h
+      · rw [ite_eq_right hterm] at h
         repeat' split at h
         all_goals cases h
         all_goals
@@ -669,11 +669,11 @@ theorem segmentStep_charsets {mode : SegMode} {tok : LocatedToken}
       header acc =>
       simp only [segmentStep] at h
       by_cases hterm : tok.bytes = statementEndBytes
-      · rw [if_pos hterm] at h
+      · rw [ite_eq_left hterm] at h
         by_cases hacc : acc.isEmpty
-        · rw [if_pos hacc] at h
+        · rw [ite_eq_left hacc] at h
           exact nomatch h
-        · rw [if_neg hacc] at h
+        · rw [ite_eq_right hacc] at h
           cases hsp : splitFormula site formula with
           | rejected r =>
               simp only [hsp] at h
@@ -696,7 +696,7 @@ theorem segmentStep_charsets {mode : SegMode} {tok : LocatedToken}
               · exact hmode.2.2.1
               · intro w hw
                 exact hmode.2.2.2 w (List.mem_reverse.mp hw)
-      · rw [if_neg hterm] at h
+      · rw [ite_eq_right hterm] at h
         repeat' split at h
         all_goals cases h
         all_goals
@@ -954,9 +954,9 @@ private theorem grounded_proofStep {n : LocatedName}
     TokenGrounded (proofStepToken n) := by
   obtain ⟨bs, hbs, hname⟩ := h
   by_cases hq : n.name = "?"
-  · rw [proofStepToken, if_pos hq]
+  · rw [proofStepToken, ite_eq_left hq]
     exact grounded_keyword (by decide)
-  · rw [proofStepToken, if_neg hq]
+  · rw [proofStepToken, ite_eq_right hq]
     refine grounded_proofLabel ⟨bs, ?_, hname⟩
     exact proofTokenValid_ne_question hbs (by
       rw [← hname]

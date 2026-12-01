@@ -114,7 +114,7 @@ theorem consuming_target_tracks_loss (n q : Pattern) :
     commSystem.theory.rewrites (endpoints (redex n q)) (endpoints contractum) ∧
       Endpoint.output ∈ endpoints (redex n q) ∧ Endpoint.output ∉ endpoints contractum := by
   have distinct : redex n q ≠ contractum := by simp [redex, contractum]
-  simp only [endpoints, distinct, if_false, if_true]
+  simp only [endpoints, distinct, ite_false, ite_true]
   refine ⟨⟨(), (), ?_, ?_⟩, by decide, by decide⟩
   · unfold System.Enables
     decide

@@ -29,7 +29,7 @@ theorem comparison_inverse (substitution : Q ⟶ P) (A : P.Elements ⥤ Type u)
     nativeRestriction substitution.mapElements A B =
       (presheafGeneralPi_formation_baseChangeIso substitution A B).inv := by
   let comparison := presheafGeneralPi_formation_baseChangeIso substitution A B
-  let projection := CategoryOfElements.π (substitution.mapElements ⋙ A)
+  let projection := Functor.Elements.π (substitution.mapElements ⋙ A)
   have inverse : Functor.whiskerLeft projection comparison.inv ≫
       generalPiEvaluation (context := Cat.of Q.Elements)
         (substitution.mapElements ⋙ A)

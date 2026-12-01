@@ -191,7 +191,7 @@ theorem ms_rOccFvar : ∀ fvars idv bs ts ann hh hs rest : Pattern,
   have hfs' : f = s := encSym_inj T.sig (hfeq.trans hs')
   subst hfs'
   rw [fvarOccurrences_app, isFvarSym_eq, hkf]
-  simp only [beq_self_eq_true, if_true, List.singleton_append, consumeHints, hf]
+  simp only [beq_self_eq_true, ite_true, List.singleton_append, consumeHints, hf]
   exact h2 fids args hl' hfs hts rfl
 
 theorem ms_rOccargsNil : ∀ fvars hs : Pattern, Meaning T (jOccArgs fvars cNil hs hs) := by

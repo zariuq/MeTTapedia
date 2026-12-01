@@ -114,7 +114,7 @@ def bitChurch : ChurchRules bitRules where
     · subst hp; rfl
     by_cases hh : name = holdsName
     · subst hh; rfl
-    simp only [bitRules, bitConstType, bitConstTypeA, hb, ht, hf, hn, hp, hh, if_false,
+    simp only [bitRules, bitConstType, bitConstTypeA, hb, ht, hf, hn, hp, hh, ite_false,
       Option.map_none]
   erase_step := fun {_ _ _} h => by
     cases h with
@@ -129,42 +129,42 @@ def bitRoles : Roles Nat := fun name =>
   else .rigid
 
 theorem bitRoles_bit : bitRoles bitName = .inductive [(ttName, []), (ffName, [])] := by
-  rw [bitRoles, if_pos rfl]
+  rw [bitRoles, ite_eq_left rfl]
 
 theorem bitRoles_tt : bitRoles ttName = .constructor 0 := by
   have hb : ttName ≠ bitName := by decide
-  rw [bitRoles, if_neg hb, if_pos rfl]
+  rw [bitRoles, ite_eq_right hb, ite_eq_left rfl]
 
 theorem bitRoles_ff : bitRoles ffName = .constructor 0 := by
   have hb : ffName ≠ bitName := by decide
   have ht : ffName ≠ ttName := by decide
-  rw [bitRoles, if_neg hb, if_neg ht, if_pos rfl]
+  rw [bitRoles, ite_eq_right hb, ite_eq_right ht, ite_eq_left rfl]
 
 theorem bitRoles_not :
     bitRoles notName = .computes 1 (.split 0 .constructor fun _ => .leaf) := by
   have hb : notName ≠ bitName := by decide
   have ht : notName ≠ ttName := by decide
   have hf : notName ≠ ffName := by decide
-  rw [bitRoles, if_neg hb, if_neg ht, if_neg hf, if_pos rfl]
+  rw [bitRoles, ite_eq_right hb, ite_eq_right ht, ite_eq_right hf, ite_eq_left rfl]
 
 theorem bitRoles_rigid {c : DeclName} (hb : c ≠ bitName) (ht : c ≠ ttName) (hf : c ≠ ffName)
     (hn : c ≠ notName) : bitRoles c = .rigid := by
-  rw [bitRoles, if_neg hb, if_neg ht, if_neg hf, if_neg hn]
+  rw [bitRoles, ite_eq_right hb, ite_eq_right ht, ite_eq_right hf, ite_eq_right hn]
 
 theorem declared_bit : bitChurch.constantType bitName = some (.head 0) := by
   change bitConstTypeA bitName = some (.head 0)
-  rw [bitConstTypeA, if_pos rfl]
+  rw [bitConstTypeA, ite_eq_left rfl]
 
 theorem declared_tt : bitChurch.constantType ttName = some (.const bitName) := by
   have hb : ttName ≠ bitName := by decide
   change bitConstTypeA ttName = some (.const bitName)
-  rw [bitConstTypeA, if_neg hb, if_pos rfl]
+  rw [bitConstTypeA, ite_eq_right hb, ite_eq_left rfl]
 
 theorem declared_ff : bitChurch.constantType ffName = some (.const bitName) := by
   have hb : ffName ≠ bitName := by decide
   have ht : ffName ≠ ttName := by decide
   change bitConstTypeA ffName = some (.const bitName)
-  rw [bitConstTypeA, if_neg hb, if_neg ht, if_pos rfl]
+  rw [bitConstTypeA, ite_eq_right hb, ite_eq_right ht, ite_eq_left rfl]
 
 theorem declared_not :
     bitChurch.constantType notName = some (.pi (.const bitName) (.const bitName)) := by
@@ -172,7 +172,7 @@ theorem declared_not :
   have ht : notName ≠ ttName := by decide
   have hf : notName ≠ ffName := by decide
   change bitConstTypeA notName = some (.pi (.const bitName) (.const bitName))
-  rw [bitConstTypeA, if_neg hb, if_neg ht, if_neg hf, if_pos rfl]
+  rw [bitConstTypeA, ite_eq_right hb, ite_eq_right ht, ite_eq_right hf, ite_eq_left rfl]
 
 theorem declared_prop : bitChurch.constantType propName = some (.head 1) := by
   have hb : propName ≠ bitName := by decide
@@ -180,7 +180,7 @@ theorem declared_prop : bitChurch.constantType propName = some (.head 1) := by
   have hf : propName ≠ ffName := by decide
   have hn : propName ≠ notName := by decide
   change bitConstTypeA propName = some (.head 1)
-  rw [bitConstTypeA, if_neg hb, if_neg ht, if_neg hf, if_neg hn, if_pos rfl]
+  rw [bitConstTypeA, ite_eq_right hb, ite_eq_right ht, ite_eq_right hf, ite_eq_right hn, ite_eq_left rfl]
 
 theorem declared_holds :
     bitChurch.constantType holdsName = some (.pi (.const propName) (.head 0)) := by
@@ -190,7 +190,7 @@ theorem declared_holds :
   have hn : holdsName ≠ notName := by decide
   have hp : holdsName ≠ propName := by decide
   change bitConstTypeA holdsName = some (.pi (.const propName) (.head 0))
-  rw [bitConstTypeA, if_neg hb, if_neg ht, if_neg hf, if_neg hn, if_neg hp, if_pos rfl]
+  rw [bitConstTypeA, ite_eq_right hb, ite_eq_right ht, ite_eq_right hf, ite_eq_right hn, ite_eq_right hp, ite_eq_left rfl]
 
 theorem bit_head_typed : CTyped bitChurch .nil (.head 0) (.head 1) :=
   .headType rfl
@@ -615,27 +615,27 @@ theorem neutral_const_bit {n : Nat} {c : DeclName}
       role | ⟨_, _, _, _, _, _, roleC, _, _, _, _, _⟩
   · by_cases hc : c = bitName
     · exact hc
-    · rw [neutralRoles, if_neg hc] at role
+    · rw [neutralRoles, ite_eq_right hc] at role
       cases role
   · by_cases hc : c = bitName
-    · rw [neutralRoles, if_pos hc] at roleC
+    · rw [neutralRoles, ite_eq_left hc] at roleC
       cases roleC
-    · rw [neutralRoles, if_neg hc] at roleC
+    · rw [neutralRoles, ite_eq_right hc] at roleC
       cases roleC
 
 theorem neutralRoles_rigid (c : DeclName) (role : neutralRoles c = .rigid) : c = bitName := by
   by_cases hc : c = bitName
   · exact hc
-  · rw [neutralRoles, if_neg hc] at role
+  · rw [neutralRoles, ite_eq_right hc] at role
     cases role
 
 theorem neutralRoles_not_computes {c : DeclName} {arity : Nat} {inspect : InspectTree} :
     neutralRoles c ≠ .computes arity inspect := by
   intro role
   by_cases hc : c = bitName
-  · rw [neutralRoles, if_pos hc] at role
+  · rw [neutralRoles, ite_eq_left hc] at role
     cases role
-  · rw [neutralRoles, if_neg hc] at role
+  · rw [neutralRoles, ite_eq_right hc] at role
     cases role
 
 theorem not_core_neutral {n : Nat} (t : CTm Nat n) :
@@ -966,7 +966,7 @@ theorem bitFacts : Progress.ProgressFacts bitChurch bitRoles where
     subst hC
     exact CTypeEq.neutral_not_former_sub bitLevels bitValid bitGroundHeads bitGroundEq bitStuck
       bitSub (fun _ => bitConstAdequate) bitNeutralNormal equal.symm formed
-      (Neutral.rigid [] (by rw [neutralRoles, if_pos rfl])) former
+      (Neutral.rigid [] (by rw [neutralRoles, ite_eq_left rfl])) former
   constDistinct := by
     intro C C' hC hC' hne n Γ formed equal
     exact hne ((relevant_only hC).trans (relevant_only hC').symm)

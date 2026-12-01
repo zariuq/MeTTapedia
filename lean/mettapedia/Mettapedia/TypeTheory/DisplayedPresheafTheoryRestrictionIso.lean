@@ -35,7 +35,7 @@ noncomputable def productIso (F : C ⥤ D) [F.IsEquivalence]
   exact DependentProductNativeComparison.nativeRestrictionIso
     (Functor.Elements.precomp F.op P) A
       (DisplayedPresheafIndexedCwfBridge.displayedToTotalElements A ⋙ B) ≪≫
-        (CategoryOfElements.π (restrictFamily F P A)).ran.mapIso (codomainComparison F P A B)
+        (Functor.Elements.π (restrictFamily F P A)).ran.mapIso (codomainComparison F P A B)
 
 theorem productIso_hom (F : C ⥤ D) [F.IsEquivalence]
     (P : Dᵒᵖ ⥤ Type u) (A : DisplayedFamily P)

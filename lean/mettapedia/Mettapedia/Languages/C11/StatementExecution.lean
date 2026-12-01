@@ -319,7 +319,7 @@ theorem finishedExpression_iff (expression : Expression model)
     have pending : saved.pending = [] := completed.pending
     have continuing : saved.halted = none := completed.continuing
     unfold finishedExpression?
-    rw [if_pos permitted]
+    rw [ite_eq_left permitted]
     simp only [pending, continuing]
     exact completed.result
 

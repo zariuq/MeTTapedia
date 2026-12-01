@@ -597,7 +597,7 @@ theorem heView_identity_quirk :
   rw [evaluate_myid _ (Or.inl rfl), evaluate_myid _ (Or.inr rfl)]
   constructor
   · simp [heView]
-  · rw [heView, Multiset.filter_singleton, if_pos]
+  · rw [heView, Multiset.filter_singleton, ite_eq_left]
     simp [noneAtom, emptyAtom, sym]
 
 /-- Evaluation without inert retention: only what interprets the subject. -/
@@ -659,7 +659,7 @@ theorem evaluateTwoChannel_eq_of_answers (model : Model) (space : model.Space)
     intro zero
     exact nonempty (add_eq_zero.mp zero).2
   simp only [evaluateTwoChannel, answers, evaluateOne, interpretedResults, grounded,
-    if_neg nonzero]
+    ite_eq_right nonzero]
 
 /-- **They differ exactly where the operation answers nothing**: zero answers instead of
 retention. -/
@@ -670,7 +670,7 @@ theorem evaluateTwoChannel_answers_zero (model : Model) (space : model.Space)
       evaluateOne model space subject = {subject} := by
   constructor
   · simp only [evaluateTwoChannel, answers, uninterpreted, add_zero]
-  · simp only [evaluateOne, interpretedResults, uninterpreted, grounded, add_zero, if_true]
+  · simp only [evaluateOne, interpretedResults, uninterpreted, grounded, add_zero, ite_true]
 
 /-- A null test on lookups: no value, or the value `None`. -/
 def nullTest (bag : Multiset Pattern) : Prop :=
@@ -869,7 +869,7 @@ theorem heNormalize_eq_withoutErrors {bag : Multiset Pattern} (noEmpty : emptyAt
   unfold heNormalize
   rw [kept]
   unfold dropErrorsIfSuccess
-  rw [if_neg success]
+  rw [ite_eq_right success]
   rfl
 
 /-! ### The same collapse across programs

@@ -93,27 +93,27 @@ theorem objectRoles_of_modelRoles {T : DeclName} (role : modelRoles T = .rigid)
     intro e
     rw [e] at role
     change (if jName = jName then Role.computes 6 .leaf else _) = _ at role
-    rw [if_pos rfl] at role
+    rw [ite_eq_left rfl] at role
     cases role
   have hi : T ≠ impN := by
     intro e
     rw [e] at role
     change (if impN = jName then Role.computes 6 .leaf else
       if impN = impN then Role.constructor 2 else _) = _ at role
-    rw [if_neg (by decide), if_pos rfl] at role
+    rw [ite_eq_right (by decide), ite_eq_left rfl] at role
     cases role
   cases ha : SetProfile.allInstance? T with
   | some _ =>
       unfold modelRoles at role
-      rw [if_neg hj, if_neg hi, ha] at role
+      rw [ite_eq_right hj, ite_eq_right hi, ha] at role
       cases role
   | none =>
       cases he : SetProfile.eqInstance? T with
       | some _ =>
           unfold modelRoles at role
-          rw [if_neg hj, if_neg hi, ha] at role
-          simp only [Option.isSome_none, Bool.false_eq_true, if_false, he, Option.isSome_some,
-            if_true] at role
+          rw [ite_eq_right hj, ite_eq_right hi, ha] at role
+          simp only [Option.isSome_none, Bool.false_eq_true, ite_false, he, Option.isSome_some,
+            ite_true] at role
           cases role
       | none =>
           rw [objectRoles_of notHolds hi ha he, ← modelRoles_of hj hi ha he]

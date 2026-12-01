@@ -417,10 +417,10 @@ theorem accepted_acknowledgement_cannot_replay
   dsimp
   apply stale_acknowledgement_stutters
   unfold acknowledgeHuman
-  rw [if_pos (show (ContextEpoch.prepare state.1.context receipt).epoch =
+  rw [ite_eq_left (show (ContextEpoch.prepare state.1.context receipt).epoch =
     state.1.context from rfl)]
   dsimp only
-  rw [if_neg (show ContextAttention.acknowledge state.2
+  rw [ite_eq_right (show ContextAttention.acknowledge state.2
     (ContextEpoch.prepare state.1.context receipt).payload ≠ state.2 from changes)]
   exact ContextEpoch.old_consumer_request_is_not_current state.1.context
     state.1.context receipt

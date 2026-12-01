@@ -136,10 +136,10 @@ theorem Pat.eq_of_compatAll_splitAllAt (c₁ c₂ : DeclName) (k₁ k₂ : Nat) 
       simp only [Pat.splitAllAt] at h
       simp only [Pat.varsAll_cons] at hp
       by_cases hlt : position < p.vars
-      · rw [if_pos hlt, if_pos hlt] at h
+      · rw [ite_eq_left hlt, ite_eq_left hlt] at h
         simp only [Pat.compatAll, Bool.and_eq_true] at h
         exact Pat.eq_of_compat_splitAt c₁ c₂ k₁ k₂ p position hlt h.1
-      · rw [if_neg hlt, if_neg hlt] at h
+      · rw [ite_eq_right hlt, ite_eq_right hlt] at h
         simp only [Pat.compatAll, Bool.and_eq_true] at h
         exact Pat.eq_of_compatAll_splitAllAt c₁ c₂ k₁ k₂ ps (position - p.vars) (by omega)
           h.2
@@ -301,16 +301,16 @@ theorem varTerms_variableMultiplicity : ∀ {vars : Nat} (index : Fin vars),
           exact variableMultiplicity_rename_of_avoids _ wk 0 (fun i => Fin.succ_ne_zero i)
         · show (if Fin.succ i = Fin.succ j then 1 else 0) = (if i = j then 1 else 0)
           by_cases same : i = j
-          · rw [if_pos same, if_pos (congrArg Fin.succ same)]
-          · rw [if_neg same, if_neg (fun e => same (Fin.succ_injective _ e))]
+          · rw [ite_eq_left same, ite_eq_left (congrArg Fin.succ same)]
+          · rw [ite_eq_right same, ite_eq_right (fun e => same (Fin.succ_injective _ e))]
       rw [varTerms, List.map_append, List.sum_append, shifted]
       refine Fin.cases ?_ (fun j => ?_) index
       · show ((varTerms vars).map fun _ => 0).sum + (if (0 : Fin (vars + 1)) = 0 then 1 else 0) +
           0 = 1
-        rw [sum_map_zero, if_pos rfl]
+        rw [sum_map_zero, ite_eq_left rfl]
       · show ((varTerms vars).map (variableMultiplicity j)).sum +
           (if (0 : Fin (vars + 1)) = Fin.succ j then 1 else 0) + 0 = 1
-        rw [varTerms_variableMultiplicity j, if_neg (Fin.succ_ne_zero j).symm]
+        rw [varTerms_variableMultiplicity j, ite_eq_right (Fin.succ_ne_zero j).symm]
 
 /-- In a leaf equation, every variable occurs exactly once on the left. -/
 theorem leafLeft_variableMultiplicity {m : Nat} (f : DeclName) {N : List Pat}
@@ -405,10 +405,10 @@ theorem CaseBranches.constructors_find :
       simp only [CaseBranches.find] at found
       simp only [CaseBranches.constructors, List.mem_cons, List.mem_append]
       by_cases same : c = c₀
-      · rw [if_pos same] at found
+      · rw [ite_eq_left same] at found
         cases found
         exact ⟨.inl same, fun c' mem => .inr (.inl mem)⟩
-      · rw [if_neg same] at found
+      · rw [ite_eq_right same] at found
         obtain ⟨mem, sub⟩ := CaseBranches.constructors_find found
         exact ⟨.inr (.inr mem), fun c' mem' => .inr (.inr (sub c' mem'))⟩
 
@@ -499,11 +499,11 @@ theorem arityOf_of_mem : ∀ {defs : List (CaseTreeDefinition Head)},
   | d' :: ds, names, d, mem => by
       simp only [arityOf]
       rcases List.mem_cons.mp mem with rfl | mem'
-      · exact if_pos rfl
+      · exact ite_eq_left rfl
       · have fresh : d'.name ∉ ds.map CaseTreeDefinition.name := (List.nodup_cons.mp names).1
         have ne : d'.name ≠ d.name := fun same =>
           fresh (same ▸ List.mem_map_of_mem mem')
-        rw [if_neg ne]
+        rw [ite_eq_right ne]
         exact arityOf_of_mem (List.nodup_cons.mp names).2 mem'
 
 /-- Case-tree definitions whose leaf equations form a constructor system:

@@ -916,13 +916,13 @@ theorem recursionBranches_find_mem :
         else (recursionBranches f e s d body rest).find k) = _
       rcases List.mem_cons.mp mem with same | mem'
       · obtain ⟨rfl, rfl⟩ := Prod.mk.inj same
-        rw [if_pos rfl]
+        rw [ite_eq_left rfl]
       · have inRest : k ∈ rest.map Prod.fst := List.mem_map_of_mem (f := Prod.fst) mem'
         have ne : k ≠ k' := by
           intro h
           rw [h] at inRest
           exact nodup.1 inRest
-        rw [if_neg ne]
+        rw [ite_eq_right ne]
         exact recursionBranches_find_mem nodup.2 mem'
 
 /-- Each equation of a structural recursion is a step of its tree, when the
@@ -1036,7 +1036,7 @@ theorem DeclaresRecursion.equation_typed {k : DeclName} {fields : List (Field He
       (if h : (recPositions fields)[j] < fields.length then
         .var ⟨d + (fields.length - 1 - (recPositions fields)[j]), by omega⟩
       else defaultTm) _
-    rw [dif_pos hl, decl.scrutinee]
+    rw [dite_eq_left hl, decl.scrutinee]
     have h := Derivable.var (R := S.R) (Γ := patternCtx T k e s d fields)
       ⟨d + (fields.length - 1 - (recPositions fields)[j]), by omega⟩
     rw [lookup_patternCtx_field T k e s d fields hl, hrec] at h

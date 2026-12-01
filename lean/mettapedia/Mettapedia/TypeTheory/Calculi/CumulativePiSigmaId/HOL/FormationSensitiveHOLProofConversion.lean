@@ -52,7 +52,7 @@ private theorem opaque_insert (signature : Signature Tower.Head) (name : DeclNam
   by_cases equal : candidate = name
   · subst candidate
     exact Signature.valueOf_insert_eq signature name ⟨type, none⟩
-  · simpa only [Signature.valueOf?, Signature.insert, if_neg equal] using noValues candidate
+  · simpa only [Signature.valueOf?, Signature.insert, ite_eq_right equal] using noValues candidate
 
 theorem declarations_opaque (name : DeclName) : declarations.valueOf? name = none := by
   have source : ∀ candidate, FormationSensitiveHOLUniformList.declarations.valueOf? candidate = none := by

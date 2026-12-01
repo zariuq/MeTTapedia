@@ -25,6 +25,7 @@ set_option autoImplicit false
 namespace Mettapedia.OSLF.MeTTaIL.Distributive
 
 open Syntax CanonicalBags PatternLexOrder
+open Syntax.Pattern (restFree)
 open scoped Pointwise
 
 variable {decl : Decl}
@@ -63,13 +64,13 @@ theorem canonical_normals (valid : decl.Valid) {elements : List Pattern} (isFree
 theorem denote_product (valid : decl.Valid) {elements : List Pattern} (isFree : ∀ element ∈ elements, restFree element = true) :
     denote decl (.collection decl.product elements none) = totalOf decl elements := by
   unfold denote
-  rw [normal_collection, if_pos rfl, (multiply_total valid (canonical_normals valid isFree)).2, total_map_normal]
+  rw [normal_collection, ite_eq_left rfl, (multiply_total valid (canonical_normals valid isFree)).2, total_map_normal]
 
 /-- A sum denotes the union of what its elements denote. -/
 theorem denote_sum (valid : decl.Valid) {elements : List Pattern} (isFree : ∀ element ∈ elements, restFree element = true) :
     denote decl (.collection decl.sum elements none) = unionOf decl elements := by
   unfold denote
-  rw [normal_collection, if_neg (fun same => valid.distinct same.symm), if_pos rfl,
+  rw [normal_collection, ite_eq_right (fun same => valid.distinct same.symm), ite_eq_left rfl,
     (add_union valid (canonical_normals valid isFree)).2, union_map_normal]
 
 theorem totalOf_cons (element : Pattern) (elements : List Pattern) :

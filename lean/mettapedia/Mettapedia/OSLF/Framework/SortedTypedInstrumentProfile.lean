@@ -136,7 +136,7 @@ def cut (instrument : Probe source Parallel) (suppliedProbe : Value (.probe inst
   .node (signature := signature source Parallel) (Parallel := NativeParallel)
     (.cut instrument) (Fin.cases suppliedProbe (fun position => by
     change Value (if position.succ = 0 then .probe instrument else receiver instrument)
-    simpa only [Fin.succ_ne_zero, if_false] using body))
+    simpa only [Fin.succ_ne_zero, ite_false] using body))
 
 def probeContext (instrument : Probe source Parallel) :
     RawContext (signature source Parallel) NativeParallel (receiver instrument) (result instrument) :=

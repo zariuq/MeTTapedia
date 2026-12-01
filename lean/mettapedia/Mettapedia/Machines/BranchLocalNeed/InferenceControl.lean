@@ -822,7 +822,7 @@ theorem takeUse_transfers_exact_computation (source destination : Use) (index : 
     have different : source ≠ destination := by
       intro same
       exact admitted.2 (same ▸ admitted.1)
-    simp only [owned.2.2, if_true]
+    simp only [owned.2.2, ite_true]
     refine ⟨⟨owned.1, ?_⟩, ?_, session, selected, node, held, rfl, found, search, memory, sealed⟩
     · exact ⟨Finset.mem_insert_self _ _, rfl⟩
     · intro old

@@ -115,7 +115,7 @@ theorem source_from_parts {Context World : Type} (environment : WorldEnvironment
       ([(assembled head delivered, argumentsFrame)].map (readResult policy))
       [readResult policy (assembled head delivered, argumentsFrame)] := by
     simpa only [List.map_cons, List.map_nil, List.filter_cons, readResult, clean,
-      Bool.not_false, if_true, List.filter_nil] using
+      Bool.not_false, ite_true, List.filter_nil] using
       (SuccessPriorityRel.successes (isError := fun result : Result => isErrorAtom result.1.erase)
         (raw := [readResult policy (assembled head delivered, argumentsFrame)])
         ⟨readResult policy (assembled head delivered, argumentsFrame), by simp, clean⟩)

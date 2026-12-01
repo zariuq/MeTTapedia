@@ -64,7 +64,7 @@ theorem fresh_per_call (own : List X) {y : X} (hy : y ∈ own) {ρ ρ' : Path} (
       (renameOwn ρ own (.src y) : Option (Tm S X)) ≠ renameOwn ρ' own (.src y) := by
   have hk : ownKey own (.src y) = true := by simp [ownKey, hy]
   refine ⟨by simp [renameOwn, hk], ?_⟩
-  simp only [renameOwn, hk, if_true, ne_eq, Option.some.injEq, Tm.var.injEq, Nm.inst.injEq,
+  simp only [renameOwn, hk, ite_true, ne_eq, Option.some.injEq, Tm.var.injEq, Nm.inst.injEq,
     and_true]
   exact h
 

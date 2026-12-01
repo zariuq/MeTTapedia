@@ -636,7 +636,7 @@ private theorem communication_erased {Label : Type u} (selected : Label → Bool
     (input : selected chosen.inputOrigin = true) (output : selected chosen.outputOrigin = true) :
     erase selected marks redex = par nil nil := by
   cases chosen <;> simp_all only [MarkedCommunication.inputOrigin,
-    MarkedCommunication.outputOrigin, par, out1, out2, inp1, inp2, erase, if_true]
+    MarkedCommunication.outputOrigin, par, out1, out2, inp1, inp2, erase, ite_true]
 
 private theorem communication_count {Label : Type u} (selected : Label → Bool)
     {Γ : Ctx sig} {redex reduct : Proc Γ}
@@ -645,7 +645,7 @@ private theorem communication_count {Label : Type u} (selected : Label → Bool)
     (input : selected chosen.inputOrigin = true) (output : selected chosen.outputOrigin = true) :
     originCount selected marks = 2 := by
   cases chosen <;> simp_all only [MarkedCommunication.inputOrigin,
-    MarkedCommunication.outputOrigin, originCount, if_true]
+    MarkedCommunication.outputOrigin, originCount, ite_true]
 
 /-- The actual pair's two selected origins contribute exactly their own
 counts, independently of the continuation marking. -/

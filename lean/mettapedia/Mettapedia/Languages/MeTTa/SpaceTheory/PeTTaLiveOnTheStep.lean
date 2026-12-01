@@ -143,7 +143,7 @@ theorem operations_at (state : Effects.State) (names : List String) (name : Nat)
     operations name (if needsProgram name then encoded (stateData state names) :: args else args) reply ↔
       pinned state.core name args reply := by
   by_cases uses : needsProgram name = true
-  · simp only [operations, uses, if_true]
+  · simp only [operations, uses, ite_true]
     constructor
     · rintro ⟨store, tail, atoms, equal, captured, selected⟩
       obtain ⟨rfl, rfl⟩ := List.cons.inj equal

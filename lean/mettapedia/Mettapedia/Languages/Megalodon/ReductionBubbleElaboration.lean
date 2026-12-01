@@ -73,7 +73,7 @@ def justify (declarations : List TermDecl) {source target : Tm}
     obtain ⟨reduction, sourceEq, targetEq, valid⟩ := step
     have edgeChecked : checkEdge declarations ⟨reduction, false⟩ = true := valid
     subst sourceEq targetEq
-    simp only [checkPath, Edge.source, Edge.target, Bool.false_eq_true, if_false,
+    simp only [checkPath, Edge.source, Edge.target, Bool.false_eq_true, ite_false,
       edgeChecked, decide_true, Bool.and_self]⟩
 
 /-- The explicit receipt of a conversion tree of the bubble. -/

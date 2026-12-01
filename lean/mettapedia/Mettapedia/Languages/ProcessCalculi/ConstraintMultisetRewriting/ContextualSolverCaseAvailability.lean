@@ -57,9 +57,9 @@ theorem same_hole_available (identity : V) {Γ : Ctx S}
   intro declined
   by_cases identical : arguments = remaining
   · subst remaining
-    simp only [trySameTerms, Operator.key, dif_pos rfl] at declined
+    simp only [trySameTerms, Operator.key, dite_eq_left rfl] at declined
     cases declined
-  · simp only [trySameTerms, Operator.key, dif_pos rfl, dif_neg identical] at declined
+  · simp only [trySameTerms, Operator.key, dite_eq_left rfl, dite_eq_right identical] at declined
     split at declined
     · rename_i computed
       cases firstSpine.symm.trans computed
@@ -79,7 +79,7 @@ theorem different_hole_available (first second : V) (different : first ≠ secon
     tryFlexEquation (observe (Term.op (.inr (.mk first)) arguments),
       observe (Term.op (.inr (.mk second)) remaining)) ≠ none := by
   intro declined
-  simp only [tryFlexEquation, observe, dif_pos different, dif_pos sorts, dite_true] at declined
+  simp only [tryFlexEquation, observe, dite_eq_left different, dite_eq_left sorts, dite_true] at declined
   split at declined
   · rename_i computed
     cases firstSpine.symm.trans computed

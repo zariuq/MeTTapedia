@@ -64,7 +64,7 @@ theorem birthday_lt_subset_range (α : Ordinal) :
       by_cases hγ : γ < p.length
       · rw [signAt_of_lt (show γ < (⟨p.length, fun δ => if h : δ < α then p.sign δ else false⟩
             : PreSurreal).length from hγ), signAt_of_lt hγ]
-        simp only [dif_pos (hγ.trans hlen)]
+        simp only [dite_eq_left (hγ.trans hlen)]
       · have hA : (⟨p.length, fun δ => if h : δ < α then p.sign δ else false⟩
             : PreSurreal).signAt γ = Sign.zero := signAt_of_ge (not_lt.mp hγ)
         have hB : p.signAt γ = Sign.zero := signAt_of_ge (not_lt.mp hγ)

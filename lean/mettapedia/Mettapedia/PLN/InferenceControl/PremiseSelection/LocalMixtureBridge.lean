@@ -73,7 +73,7 @@ theorem localCountKernel_spec
   have hk :
       ∃ v : Fin n → Bool, Mettapedia.ProbabilityTheory.Exchangeability.countTrue v = k := ⟨vals, rfl⟩
   unfold localCountKernel
-  rw [dif_pos hk]
+  rw [dite_eq_left hk]
   have hchoose :
       Mettapedia.ProbabilityTheory.Exchangeability.countTrue (Classical.choose hk) = k :=
     Classical.choose_spec hk

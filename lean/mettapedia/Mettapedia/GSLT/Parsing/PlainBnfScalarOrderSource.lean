@@ -313,7 +313,7 @@ theorem noncanonical_integer_guard_refused :
   have integer : "01".toInt? = some (1 : Int) :=
     String.toInt?_eq_some_of_toNat?_eq_some parsed
   have spelling : toString (1 : Int) = "1" := by
-    rw [Int.toString_eq_repr, Int.repr_eq_if]
+    rw [Int.toString_eq_repr, Int.repr_eq_ite]
     decide
   have rejected : SourceIntegerProvider.integerValue? "01" = none := by
     unfold SourceIntegerProvider.integerValue?

@@ -1565,12 +1565,12 @@ theorem contract_sapply_sk_sA_sB :
     fun name => if name = "a" then typeB else if name = "b" then typeC else .var name, ?_, ?_⟩
   · intro name
     by_cases isA : name = "a"
-    · simp only [if_pos isA]
+    · simp only [ite_eq_left isA]
       exact contractB.1
     · by_cases isB : name = "b"
-      · simp only [if_neg isA, if_pos isB]
+      · simp only [ite_eq_right isA, ite_eq_left isB]
         exact contractC.1
-      · simp only [if_neg isA, if_neg isB]
+      · simp only [ite_eq_right isA, ite_eq_right isB]
         exact .var name
   · simp [applyTypeValuation, arrowAtom]
 

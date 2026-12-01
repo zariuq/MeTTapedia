@@ -151,7 +151,7 @@ theorem boundedFieldAgreement_of_reencodesPrefix
     BoundedFieldAgreement read width := by
   intro input
   by_cases enough : width ≤ input.length
-  · rw [if_pos enough]
+  · rw [ite_eq_left enough]
     cases sourceResult : read input with
     | none =>
         unfold readerValue?
@@ -190,7 +190,7 @@ theorem boundedFieldAgreement_of_reencodesPrefix
         unfold readerExhaustive? readerValue?
         rw [prefixCanonical, roundTripEmpty, sourceResult]
         rfl
-  · rw [if_neg enough]
+  · rw [ite_eq_right enough]
     unfold readerValue?
     cases sourceResult : read input with
     | none => rfl
@@ -228,13 +228,13 @@ theorem readField?_ofList
       simp only [List.length_drop]
       omega
     have exact := agreement (bytes.drop offset)
-    rw [if_pos enough] at exact
+    rw [ite_eq_left enough] at exact
     simpa [complete] using exact
   · have short : ¬width ≤ (bytes.drop offset).length := by
       simp only [List.length_drop]
       omega
     have exact := agreement (bytes.drop offset)
-    rw [if_neg short] at exact
+    rw [ite_eq_right short] at exact
     simpa [complete] using exact
 
 /-- A bounded field read depends only on the prefix ending at that field.
@@ -641,7 +641,7 @@ theorem readCertificateMemory?_ofList (bytes : List UInt8) :
       rw [headerResult]
       dsimp only [Bind.bind, instMonadOption, Option.bind]
       rw [readBodyAtMemory?_ofList]
-      simp only [headerFits, if_true]
+      simp only [headerFits, ite_true]
       by_cases bodyExact :
           (bytes.drop 104).length =
             bodyByteLength (BodyCounts.ofHeader header)
@@ -663,7 +663,7 @@ theorem readCertificateMemory?_ofList (bytes : List UInt8) :
             readBodyFlat? (BodyCounts.ofHeader header) (bytes.drop 104) =
               none := by
           unfold readBodyFlat?
-          rw [if_neg bodyExact]
+          rw [ite_eq_right bodyExact]
         rw [bodyRejected]
         cases (ofList bytes).loadBytes? 104
             (bodyByteLength (BodyCounts.ofHeader header)) <;> rfl

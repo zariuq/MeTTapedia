@@ -376,7 +376,7 @@ private theorem materializeTermsLoop_buildsPrefix
           rw [materializeTermsLoop, symbolEq] at materialized
           dsimp at materialized
           by_cases arityEq : node.arity = symbol.arity
-          · rw [if_pos arityEq] at materialized
+          · rw [ite_eq_left arityEq] at materialized
             cases sliceEq : checkedSlice? children node.childStart.toNat
                 node.arity.toNat with
             | none =>
@@ -398,14 +398,14 @@ private theorem materializeTermsLoop_buildsPrefix
                         dsimp at materialized
                         by_cases hashEq : node.termHash =
                             structuralTermHash node.symbol node.arity childHashes
-                        · rw [if_pos hashEq] at materialized
+                        · rw [ite_eq_left hashEq] at materialized
                           have extended := prefixModel.push symbolEq arityEq
                             sliceEq patternsEq
                           have tailModel := inductionHypothesis extended materialized
                           simpa [List.append_assoc] using tailModel
-                        · rw [if_neg hashEq] at materialized
+                        · rw [ite_eq_right hashEq] at materialized
                           contradiction
-          · rw [if_neg arityEq] at materialized
+          · rw [ite_eq_right arityEq] at materialized
             contradiction
 
 /-- The abstract semantic table model required by the identifier matcher is
@@ -892,10 +892,10 @@ theorem matchRuleIds_sound_of_decode
           dsimp at matched physicalDecoded
           by_cases argumentCountEq :
               argumentIds.length = rule.argumentCount.toNat
-          · rw [if_pos argumentCountEq] at matched
+          · rw [ite_eq_left argumentCountEq] at matched
             by_cases premiseCountEq :
                 premiseConcreteIds.length = rule.premiseCount.toNat
-            · rw [if_pos premiseCountEq] at matched
+            · rw [ite_eq_left premiseCountEq] at matched
               cases rootsEq : checkedSlice? tables.premiseRoots
                   layout.premiseStart.toNat rule.premiseCount.toNat with
               | none =>
@@ -941,9 +941,9 @@ theorem matchRuleIds_sound_of_decode
                               conclusionTemplateEq conclusionResolved
                           simp [RuleTemplate.instantiate?, argumentPatternLength,
                             premisesInstantiate, conclusionInstantiates]
-            · rw [if_neg premiseCountEq] at matched
+            · rw [ite_eq_right premiseCountEq] at matched
               contradiction
-          · rw [if_neg argumentCountEq] at matched
+          · rw [ite_eq_right argumentCountEq] at matched
             contradiction
 
 /-- The physical rule matcher is sound directly against the independently

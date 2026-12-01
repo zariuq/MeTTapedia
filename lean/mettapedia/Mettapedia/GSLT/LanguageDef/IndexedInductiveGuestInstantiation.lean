@@ -56,7 +56,7 @@ def assignment (parameters : Sub Head n m) (motive : Tm Head m)
   simp only [assignment, Fin.addCases_left]
   simp only [Guest.assignment, methodSlot]
   have bound := index.rev.isLt
-  erw [dif_neg (by omega), dif_neg (by omega)]
+  erw [dite_eq_right (by omega), dite_eq_right (by omega)]
   have same : (⟨fieldCount (admitted.constructors.get occurrence).body + index.rev.val -
       fieldCount (admitted.constructors.get occurrence).body, by omega⟩ :
       Fin admitted.constructors.length) = index.rev := by
@@ -71,7 +71,7 @@ def assignment (parameters : Sub Head n m) (motive : Tm Head m)
     assignment admitted occurrence parameters motive methods fields
       (Fin.castAdd n (fieldSlot admitted occurrence index)) = fields index := by
   simp only [assignment, Fin.addCases_left, Guest.assignment, fieldSlot]
-  erw [dif_pos index.rev.isLt]
+  erw [dite_eq_left index.rev.isLt]
   exact congrArg fields (Fin.rev_rev index)
 
 theorem instantiate_parameter_term (parameters : Sub Head n m) (motive : Tm Head m)

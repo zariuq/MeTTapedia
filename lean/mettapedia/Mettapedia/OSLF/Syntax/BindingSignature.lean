@@ -1855,17 +1855,17 @@ theorem matchT_mono : ∀ {Γ : Ctx S} {s : S.Srt} (acc acc' : PSub S Γ)
       | some u =>
           rw [hx] at hm
           by_cases hu : u = t
-          · simp only [if_pos hu, Option.some.injEq] at hm
+          · simp only [ite_eq_left hu, Option.some.injEq] at hm
             subst hm
             exact fun _ _ _ h => h
-          · simp [if_neg hu] at hm
+          · simp [ite_eq_right hu] at hm
   | _, _, acc, acc', .op o args, .op o' args', hm => by
       simp only [matchT] at hm
       by_cases h : o = o'
-      · rw [dif_pos h] at hm
+      · rw [dite_eq_left h] at hm
         subst h
         exact matchA_mono acc acc' _ args' hm
-      · simp [dif_neg h] at hm
+      · simp [dite_eq_right h] at hm
   | _, _, _, _, .op _ _, .var v, _ => nomatch v
 
 theorem matchA_mono : ∀ {as : List (List S.Srt × S.Srt)} {Γ : Ctx S}
@@ -1890,9 +1890,9 @@ theorem matchA_mono : ∀ {as : List (List S.Srt × S.Srt)} {Γ : Ctx S}
       | b :: rest =>
           simp only [matchA] at hm
           by_cases heq : hd = weakenInto (b :: rest) hd'
-          · rw [if_pos heq] at hm
+          · rw [ite_eq_left heq] at hm
             exact matchA_mono acc acc' tl tl' hm
-          · rw [if_neg heq] at hm
+          · rw [ite_eq_right heq] at hm
             exact absurd hm (by simp)
 end
 
@@ -1913,17 +1913,17 @@ theorem matchT_sound : ∀ {Γ : Ctx S} {s : S.Srt} (acc acc' : PSub S Γ)
       | some u =>
           rw [hx] at hm
           by_cases hu : u = t
-          · simp only [if_pos hu, Option.some.injEq] at hm
+          · simp only [ite_eq_left hu, Option.some.injEq] at hm
             subst hm
             exact he _ x t (by rw [hx, hu])
-          · simp [if_neg hu] at hm
+          · simp [ite_eq_right hu] at hm
   | _, _, acc, acc', .op o args, .op o' args', hm, sigma, he => by
       simp only [matchT] at hm
       by_cases h : o = o'
-      · rw [dif_pos h] at hm
+      · rw [dite_eq_left h] at hm
         subst h
         simp only [bind, matchA_sound acc acc' args args' hm sigma he]
-      · simp [dif_neg h] at hm
+      · simp [dite_eq_right h] at hm
   | _, _, _, _, .op _ _, .var v, _, _, _ => nomatch v
 
 theorem matchA_sound : ∀ {as : List (List S.Srt × S.Srt)} {Γ : Ctx S}
@@ -1948,11 +1948,11 @@ theorem matchA_sound : ∀ {as : List (List S.Srt × S.Srt)} {Γ : Ctx S}
       | b :: rest =>
           simp only [matchA] at hm
           by_cases heq : hd = weakenInto (b :: rest) hd'
-          · rw [if_pos heq] at hm
+          · rw [ite_eq_left heq] at hm
             subst heq
             simp only [bindArgs, bind_weakenInto sigma (b :: rest) hd',
               matchA_sound acc acc' tl tl' hm sigma he]
-          · rw [if_neg heq] at hm
+          · rw [ite_eq_right heq] at hm
             exact absurd hm (by simp)
 end
 
@@ -2554,9 +2554,9 @@ theorem patEqB_sound : ∀ {Δ : Ctx S} {s : S.Srt}
       simp only [patEqB] at h
       by_cases hf : f = f'
       · subst hf
-        rw [dif_pos rfl] at h
+        rw [dite_eq_left rfl] at h
         simp only [embed, patArgsEqB_sound args args' h]
-      · rw [dif_neg hf] at h
+      · rw [dite_eq_right hf] at h
         exact absurd h (by simp)
   | _, _, .op (Sum.inr _) _, _, h => by simp [patEqB] at h
   | _, _, .var _, .op _ _, h => by simp [patEqB] at h

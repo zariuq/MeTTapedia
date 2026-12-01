@@ -135,20 +135,20 @@ theorem emit?_ok {spec : Spec} {name : String} {emitted : Program} (ok : emit? s
   · cases ok
   · rename_i none
     by_cases empty : spec.plan.equations.isEmpty = true
-    · rw [if_pos empty] at ok
+    · rw [ite_eq_left empty] at ok
       by_cases finite : spec.plan.snapshot.provider.dynamicRelations.isEmpty = true
-      · rw [if_pos finite] at ok
+      · rw [ite_eq_left finite] at ok
         by_cases stratified : GeneralPremise.checkStepStratification
             (GeneralPlanEnvironment.environment spec.plan).language = true
-        · rw [if_pos stratified] at ok
+        · rw [ite_eq_left stratified] at ok
           by_cases fresh : namesFresh spec name = true
-          · rw [if_pos fresh] at ok
+          · rw [ite_eq_left fresh] at ok
             cases ok
             exact ⟨rfl, none, List.isEmpty_iff.mp empty, List.isEmpty_iff.mp finite, stratified, fresh⟩
-          · rw [if_neg fresh] at ok; cases ok
-        · rw [if_neg stratified] at ok; cases ok
-      · rw [if_neg finite] at ok; cases ok
-    · rw [if_neg empty] at ok; cases ok
+          · rw [ite_eq_right fresh] at ok; cases ok
+        · rw [ite_eq_right stratified] at ok; cases ok
+      · rw [ite_eq_right finite] at ok; cases ok
+    · rw [ite_eq_right empty] at ok; cases ok
 
 /-! ## The runtime runs unchanged beneath the module -/
 
@@ -240,7 +240,7 @@ private theorem entry_raw (fresh : namesFresh spec name = true) :
   refine ⟨fun index bounded => ?_, fun index bounded => ?_⟩
   · unfold argumentIsRaw
     rw [known₁]
-    simp only [Bool.false_eq_true, if_false, emittedRuntime, SpaceSemantics.Program.append, List.any_append,
+    simp only [Bool.false_eq_true, ite_false, emittedRuntime, SpaceSemantics.Program.append, List.any_append,
       Bool.or_eq_true]
     refine .inr ?_
     have zero : index = 0 := by omega
@@ -248,7 +248,7 @@ private theorem entry_raw (fresh : namesFresh spec name = true) :
     simp [program, declaration]
   · unfold argumentIsRaw
     rw [known₂]
-    simp only [Bool.false_eq_true, if_false, emittedRuntime, SpaceSemantics.Program.append, List.any_append,
+    simp only [Bool.false_eq_true, ite_false, emittedRuntime, SpaceSemantics.Program.append, List.any_append,
       Bool.or_eq_true]
     refine .inr ?_
     interval_cases index <;> simp [program, declaration]

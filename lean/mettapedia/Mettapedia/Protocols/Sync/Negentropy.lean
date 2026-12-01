@@ -538,7 +538,7 @@ theorem answerGo_responder : ∀ (rs : Msg H) (prev : ℕ) (skipping : Bool) (em
     · exact ⟨rfl, rfl⟩
     · exact answerGo_responder rest _ _ _ _ _ _ _
   | ⟨hi, .ids l⟩ :: rest, _, _, _, _, _, _, _ => by
-    simp only [answerGo, Bool.false_eq_true, if_false]
+    simp only [answerGo, Bool.false_eq_true, ite_false]
     split_ifs
     · exact answerGo_responder rest _ _ _ _ _ _ _
     · exact ⟨rfl, rfl⟩
@@ -845,7 +845,7 @@ theorem answerGo_complete (hcut : ∀ e h, c.cut e h = e) (hD : D ⊆ symmDiff X
         intro p hp
         cases skipping
         · simp at hp
-        · simp only [if_true, List.mem_singleton] at hp
+        · simp only [ite_true, List.mem_singleton] at hp
           subst hp
           exact ⟨inv.le, inv.ptop⟩
       · rw [hw]
@@ -882,7 +882,7 @@ theorem answerGo_complete (hcut : ∀ e h, c.cut e h = e) (hD : D ⊆ symmDiff X
       · intro p hp
         cases skipping
         · simp at hp
-        · simp only [if_true, List.mem_singleton] at hp
+        · simp only [ite_true, List.mem_singleton] at hp
           subst hp
           exact ⟨inv.le, inv.ptop⟩
       · intro p hp

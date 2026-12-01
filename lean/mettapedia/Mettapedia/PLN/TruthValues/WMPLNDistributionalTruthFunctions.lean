@@ -320,7 +320,7 @@ theorem hypergeometricClippedCountCDF_at_upper
         hypergeometricClippedCountWindow n a b :=
     Finset.filter_true_of_mem fun i hi => (Finset.mem_Icc.mp hi).2
   unfold hypergeometricClippedCountCDF
-  rw [dif_neg h0]
+  rw [dite_eq_right h0]
   unfold hypergeometricClippedCountCDFMass
   rw [hfilter]
   simpa [hypergeometricClippedCountMass] using
@@ -338,19 +338,19 @@ private theorem min'_filter_window_bounds {n a b : ℕ} {p : ℕ → Prop} [Deci
 theorem hypergeometricCDF95LowerCount_le_supportUpper (n a b : ℕ) :
     hypergeometricCDF95LowerCount n a b ≤ hypergeometricSupportUpperCount n a b := by
   by_cases hS : (hypergeometricCDF95LowerCandidates n a b).Nonempty
-  · rw [hypergeometricCDF95LowerCount, dif_pos hS]; exact (min'_filter_window_bounds hS).2
+  · rw [hypergeometricCDF95LowerCount, dite_eq_left hS]; exact (min'_filter_window_bounds hS).2
   · simpa [hypergeometricCDF95LowerCount, hS] using hypergeometricSupportLowerCount_le_upperCount n a b
 
 theorem hypergeometricSupportLowerCount_le_CDF95UpperCount (n a b : ℕ) :
     hypergeometricSupportLowerCount n a b ≤ hypergeometricCDF95UpperCount n a b := by
   by_cases hS : (hypergeometricCDF95UpperCandidates n a b).Nonempty
-  · rw [hypergeometricCDF95UpperCount, dif_pos hS]; exact (min'_filter_window_bounds hS).1
+  · rw [hypergeometricCDF95UpperCount, dite_eq_left hS]; exact (min'_filter_window_bounds hS).1
   · simpa [hypergeometricCDF95UpperCount, hS] using hypergeometricSupportLowerCount_le_upperCount n a b
 
 theorem hypergeometricCDF95UpperCount_le_supportUpper (n a b : ℕ) :
     hypergeometricCDF95UpperCount n a b ≤ hypergeometricSupportUpperCount n a b := by
   by_cases hS : (hypergeometricCDF95UpperCandidates n a b).Nonempty
-  · rw [hypergeometricCDF95UpperCount, dif_pos hS]; exact (min'_filter_window_bounds hS).2
+  · rw [hypergeometricCDF95UpperCount, dite_eq_left hS]; exact (min'_filter_window_bounds hS).2
   · simp [hypergeometricCDF95UpperCount, hS]
 
 theorem hypergeometricCDF95LowerCount_le_upperCount (n a b : ℕ) :

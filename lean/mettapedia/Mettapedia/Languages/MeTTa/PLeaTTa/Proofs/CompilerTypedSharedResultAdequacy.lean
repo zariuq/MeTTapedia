@@ -127,7 +127,7 @@ theorem bindTypedSharedResult_after_unary_partial
       exact False.elim (outputNeRight equality)
     · simp [same]
   unfold bindTypedSharedResult
-  simp only [branchBeq, Bool.false_eq_true, if_false, sharedSubst,
+  simp only [branchBeq, Bool.false_eq_true, ite_false, sharedSubst,
     branchSubst, unifyTopExact_unary_partial_alias head left right
       leftNeRight]
   simp [Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.compose, Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.apply, Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.lookup,
@@ -161,7 +161,7 @@ theorem bindTypedSharedResult_fresh_initial (fresh : String) (target : Atom)
     apply subst_eq_self_of_domain_free [] target
     simp [Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.lookup]
   unfold bindTypedSharedResult
-  simp only [beqFalse, Bool.false_eq_true, if_false, sharedFixed, targetFixed,
+  simp only [beqFalse, Bool.false_eq_true, ite_false, sharedFixed, targetFixed,
     unifyTopExact_fresh_variable fresh target occurs, Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.compose,
     List.map_nil, List.nil_append]
 

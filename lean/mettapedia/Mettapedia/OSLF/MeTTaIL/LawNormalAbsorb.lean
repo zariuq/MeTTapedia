@@ -59,7 +59,7 @@ theorem normalize_flatten {kind : CollType} {law : Laws} (found : lawFor laws ki
   have sameKind : law.kind = kind := lawFor_kind found
   rw [List.map_append, List.map_cons, List.flatMap_append, List.flatMap_cons, List.map_append, List.map_append,
     List.flatMap_append, List.flatMap_append, normalize_collection']
-  simp only [splice, sameKind, if_true]
+  simp only [splice, sameKind, ite_true]
   unfold normalElements
   rw [found]
   simp only [List.append_assoc]

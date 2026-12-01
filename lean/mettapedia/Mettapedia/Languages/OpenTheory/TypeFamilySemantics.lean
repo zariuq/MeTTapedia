@@ -210,7 +210,7 @@ theorem evaluate_extend_formed (signature : SignatureFormation.Signature)
         cases formed.1
       have miss : TypeOp.same candidate operator = false :=
         Bool.eq_false_iff.mpr (fun hit => different ((TypeOp.same_eq_true_iff _ _).mp hit))
-      simp only [evaluate_op, extend, miss, Bool.false_eq_true, if_false]
+      simp only [evaluate_op, extend, miss, Bool.false_eq_true, ite_false]
       congr 1
       exact List.map_congr_left (fun argument member =>
         evaluate_extend_formed signature operators operator family assignment fresh

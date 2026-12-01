@@ -44,7 +44,7 @@ noncomputable def positiveAddress {sort : S.Srt} {operator : S.Operator sort}
   have present : address ∈ rule.observed := by
     by_contra missing
     simp [observedGuard, missing] at available
-  exact ⟨⟨address, present⟩, by simpa only [observedGuard, dif_pos present] using available⟩
+  exact ⟨⟨address, present⟩, by simpa only [observedGuard, dite_eq_left present] using available⟩
 
 variable (presentation : AuthoredFinitePresentation (S := S) Actions)
 variable (worlds : Cᵒᵖ ⥤ S.Families)

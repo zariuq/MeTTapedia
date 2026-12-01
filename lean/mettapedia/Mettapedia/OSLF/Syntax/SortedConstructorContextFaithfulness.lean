@@ -107,7 +107,7 @@ theorem wrap_step_eq {firstSource secondSource target : signature.Srt}
     have siblings : firstSiblings = secondSiblings := by
       funext position absent
       have readout := congrFun arguments position
-      simp only [dif_neg absent] at readout
+      simp only [dite_eq_right absent] at readout
       exact closed.inj readout
     subst secondSiblings
     exact ⟨rfl, HEq.rfl, heq_of_eq inner⟩

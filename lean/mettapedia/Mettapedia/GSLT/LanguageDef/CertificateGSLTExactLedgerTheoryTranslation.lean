@@ -214,8 +214,8 @@ theorem exactDerivationComprehension_projection
     (interpretation : Interpretation source target)
     (linear : interpretation.PreservesOrderedPremises) :
     interpretation.exactDerivationComprehensionFunctor linear ⋙
-        CategoryOfElements.π (exactDerivationDisplayedFamily target.definition) =
-      CategoryOfElements.π (exactDerivationDisplayedFamily source.definition) ⋙
+        Functor.Elements.π (exactDerivationDisplayedFamily target.definition) =
+      Functor.Elements.π (exactDerivationDisplayedFamily source.definition) ⋙
         interpretation.goalLedgerElementsFunctor linear := by
   rfl
 

@@ -114,7 +114,7 @@ theorem needSystem_runFrontier
       by_cases done : machines.all isHalted = true
       · simp [OrderedSystem.runFrontier, NeedReference.runFrontier, halted, done]
       · simp only [OrderedSystem.runFrontier, NeedReference.runFrontier, halted, done,
-          Bool.false_eq_true, if_false, ih]
+          Bool.false_eq_true, ite_false, ih]
         congr 1
         exact List.flatMap_congr fun machine _ => needSystem_advance spec machine
 

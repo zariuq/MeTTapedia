@@ -1011,7 +1011,7 @@ theorem phaseNext_of_one {τ : Type} (acceptA : σ → Bool) (acceptB : τ → B
     phaseNext acceptA acceptB qA qB 1 =
       if acceptB qB = true then (0 : Fin 2) else 1 := by
   unfold phaseNext
-  rw [if_neg fin2_one_ne_zero]
+  rw [ite_eq_right fin2_one_ne_zero]
 
 /-- The phase forced by a pair of runs, starting at phase `0`. -/
 def phaseRun {τ : Type} (acceptA : σ → Bool) (acceptB : τ → Bool)
@@ -2069,7 +2069,7 @@ theorem rankPath_at_stage [Fintype σ] [DecidableEq σ]
     have := stages_ge A w K n
     omega
   have hidx := stageIndex_at A w K n
-  rw [rankPath_at_index A w K stem hge hidx, if_pos rfl]
+  rw [rankPath_at_index A w K stem hge hidx, ite_eq_left rfl]
 
 theorem rankPath_start [Fintype σ] [DecidableEq σ]
     (A : NBA α σ) (w : Nat → α) (K : NoSafe A w) (stem : Nat → σ)
@@ -2082,7 +2082,7 @@ theorem rankPath_start [Fintype σ] [DecidableEq σ]
       rw [stages_zero_i] at hidx0
       exact hidx0
     have hpt := rankPath_at_index A w K stem hge hidx
-    rw [if_pos (stages_zero_i A w K).symm] at hpt
+    rw [ite_eq_left (stages_zero_i A w K).symm] at hpt
     rw [stages_zero_q] at hpt
     rw [← h0, hpt, ← hstemEnd, h0]
     exact hstart
@@ -2130,17 +2130,17 @@ theorem rankPath_step [Fintype σ] [DecidableEq σ]
       by_cases heq : t = s.pt.i
       · have hne : t + 1 ≠ s.pt.i := by omega
         have h0 : t + 1 - (s.pt.i + 1) = 0 := by omega
-        rw [if_pos heq] at hpt
-        rw [if_neg hne, h0, s.ext.path0] at hpt1
+        rw [ite_eq_left heq] at hpt
+        rw [ite_eq_right hne, h0, s.ext.path0] at hpt1
         rw [hpt, hpt1, heq]
         exact s.ext.step1
       · have hgt : s.pt.i + 1 ≤ t := by omega
         have hk : t - (s.pt.i + 1) < s.ext.j - (s.pt.i + 1) := by omega
         have hk1 : t + 1 - (s.pt.i + 1) = t - (s.pt.i + 1) + 1 := by omega
         have htime : s.pt.i + 1 + (t - (s.pt.i + 1)) = t := by omega
-        rw [if_neg heq] at hpt
+        rw [ite_eq_right heq] at hpt
         have hne : t + 1 ≠ s.pt.i := by omega
-        rw [if_neg hne, hk1] at hpt1
+        rw [ite_eq_right hne, hk1] at hpt1
         have hstep := s.ext.steps (t - (s.pt.i + 1)) hk
         rw [htime] at hstep
         rw [hpt, hpt1]
@@ -2153,7 +2153,7 @@ theorem rankPath_step [Fintype σ] [DecidableEq σ]
       have htime1 : t + 1 = (stages A w K (n + 1)).pt.i := by
         rw [stages_succ_i A w K n]
         simpa [s, n] using hcross
-      rw [htime1, if_pos rfl] at hpt1
+      rw [htime1, ite_eq_left rfl] at hpt1
       rw [stages_succ_q A w K n] at hpt1
       by_cases heq : t = s.pt.i
       · have hzero : s.ext.j - (s.pt.i + 1) = 0 := by omega
@@ -2161,7 +2161,7 @@ theorem rankPath_step [Fintype σ] [DecidableEq σ]
           have hend := s.ext.pathEnd
           rw [hzero, s.ext.path0] at hend
           exact hend.symm
-        rw [if_pos heq] at hpt
+        rw [ite_eq_left heq] at hpt
         rw [← htime1] at hpt1
         rw [hpt, hpt1, heq, hdst]
         exact s.ext.step1
@@ -2172,7 +2172,7 @@ theorem rankPath_step [Fintype σ] [DecidableEq σ]
         have hlast : s.ext.path (t - (s.pt.i + 1) + 1) = s.ext.dst := by
           rw [hk1]
           exact s.ext.pathEnd
-        rw [if_neg heq] at hpt
+        rw [ite_eq_right heq] at hpt
         rw [← htime1] at hpt1
         have hstep := s.ext.steps (t - (s.pt.i + 1)) hk
         rw [htime, hlast] at hstep
@@ -2442,14 +2442,14 @@ theorem rankOf_pos [Fintype σ] [DecidableEq σ]
     rankOf A w hrej i q =
       some (Classical.choose (exists_rank_drop A w hrej h)) := by
   unfold rankOf
-  exact dif_pos h
+  exact dite_eq_left h
 
 theorem rankOf_neg [Fintype σ] [DecidableEq σ]
     (A : NBA α σ) (w : Nat → α) (hrej : ¬ Accepts A w)
     {i : Nat} {q : σ} (h : ¬ reachable A w i q) :
     rankOf A w hrej i q = none := by
   unfold rankOf
-  exact dif_neg h
+  exact dite_eq_right h
 
 theorem rankOf_spec [Fintype σ] [DecidableEq σ]
     (A : NBA α σ) (w : Nat → α) (hrej : ¬ Accepts A w)
@@ -3035,9 +3035,9 @@ theorem canonical_even_of_owe [Fintype σ] [DecidableEq σ]
   | succ i =>
     rw [canonicalOwe_succ] at h
     by_cases hempty : noOwe (canonicalOwe A w hrej i)
-    · rw [if_pos ((propBit_iff _).mpr hempty)] at h
+    · rw [ite_eq_left ((propBit_iff _).mpr hempty)] at h
       exact (propBit_iff _).mp h
-    · rw [if_neg (by
+    · rw [ite_eq_right (by
         intro ht
         exact hempty ((propBit_iff _).mp ht))] at h
       exact ((propBit_iff _).mp h).1
@@ -3048,7 +3048,7 @@ theorem canonical_pred [Fintype σ] [DecidableEq σ]
     (hq : canonicalOwe A w hrej (i + 1) q = true) :
     ∃ p, canonicalOwe A w hrej i p = true ∧ A.step p (w i) q = true := by
   rw [canonicalOwe_succ] at hq
-  rw [if_neg (by
+  rw [ite_eq_right (by
     intro ht
     exact hnon ((propBit_iff _).mp ht))] at hq
   exact ((propBit_iff _).mp hq).2
@@ -3103,11 +3103,11 @@ theorem canonical_step [Fintype σ] [DecidableEq σ]
       · intro ho
         have ho' : canonicalOwe A w hrej (i + 1) q = true := by
           simpa [canonicalState] using ho
-        rw [canonicalOwe_succ, if_pos ((propBit_iff _).mpr hempty)] at ho'
+        rw [canonicalOwe_succ, ite_eq_left ((propBit_iff _).mpr hempty)] at ho'
         simpa [canonicalState] using (propBit_iff _).mp ho'
       · intro he
         have ho' : canonicalOwe A w hrej (i + 1) q = true := by
-          rw [canonicalOwe_succ, if_pos ((propBit_iff _).mpr hempty)]
+          rw [canonicalOwe_succ, ite_eq_left ((propBit_iff _).mpr hempty)]
           exact (propBit_iff _).mpr (by simpa [canonicalState] using he)
         simpa [canonicalState] using ho'
     · refine Or.inr ⟨by simpa [canonicalState] using hempty, ?_⟩
@@ -3116,7 +3116,7 @@ theorem canonical_step [Fintype σ] [DecidableEq σ]
       · intro ho
         have ho' : canonicalOwe A w hrej (i + 1) q = true := by
           simpa [canonicalState] using ho
-        rw [canonicalOwe_succ, if_neg (by
+        rw [canonicalOwe_succ, ite_eq_right (by
           intro ht
           exact hempty ((propBit_iff _).mp ht))] at ho'
         simpa [canonicalState] using (propBit_iff _).mp ho'
@@ -3128,7 +3128,7 @@ theorem canonical_step [Fintype σ] [DecidableEq σ]
         obtain ⟨hev, hex⟩ := he'
         obtain ⟨p, hp, hst⟩ := hex
         have ho' : canonicalOwe A w hrej (i + 1) q = true := by
-          rw [canonicalOwe_succ, if_neg (by
+          rw [canonicalOwe_succ, ite_eq_right (by
             intro ht
             exact hempty ((propBit_iff _).mp ht))]
           exact (propBit_iff _).mpr ⟨hev, ⟨p, hp, hst⟩⟩
@@ -3157,28 +3157,28 @@ theorem owe_back [Fintype σ] [DecidableEq σ]
     let path : Nat → σ := fun k => if k ≤ M then path0 k else q
     refine ⟨path, ?_, ?_, ?_⟩
     · have hnot : ¬ M + 1 ≤ M := by omega
-      simp [path, if_neg hnot]
+      simp [path, ite_eq_right hnot]
     · intro k hk
       by_cases hle : k ≤ M
       · have howek := howe k hle
-        simpa [path, if_pos hle] using howek
+        simpa [path, ite_eq_left hle] using howek
       · have hkEq : k = M + 1 := by omega
         have hnot : ¬ M + 1 ≤ M := by omega
         rw [hkEq]
-        simpa [path, if_neg hnot] using hq
+        simpa [path, ite_eq_right hnot] using hq
     · intro k hk
       by_cases hlt : k < M
       · have hle : k ≤ M := Nat.le_of_lt hlt
         have hk1 : k + 1 ≤ M := Nat.succ_le_of_lt hlt
         have hs := hst k hlt
-        simpa [path, if_pos hle, if_pos hk1] using hs
+        simpa [path, ite_eq_left hle, ite_eq_left hk1] using hs
       · have hkEq : k = M := by omega
         have hleft : path k = p := by
           rw [hkEq]
-          simp [path, if_pos le_rfl, hend]
+          simp [path, ite_eq_left le_rfl, hend]
         have hright : path (k + 1) = q := by
           have hnot : ¬ k + 1 ≤ M := by omega
-          simp [path, if_neg hnot]
+          simp [path, ite_eq_right hnot]
         rw [hleft, hright, hkEq]
         exact hstep
 
@@ -3753,13 +3753,13 @@ theorem oddRejectBit_iff {n : Nat} (A : NBA α (Fin n)) (c : Fin (guessCard n)) 
       · simp [supportedBit, hd]
       · rw [decide_eq_true_iff, ← hv]
         exact hodd
-    rw [if_pos hcond, decide_eq_true_iff] at hq
+    rw [ite_eq_left hcond, decide_eq_true_iff] at hq
     exact hq
   · intro h q _
     by_cases hcond :
         (supportedBit n c.val q &&
           decide ((rankDigit n c.val q.val - 1) % 2 = 1)) = true
-    · rw [if_pos hcond]
+    · rw [ite_eq_left hcond]
       rw [Bool.and_eq_true_iff] at hcond
       obtain ⟨hsup, hmod⟩ := hcond
       rw [decide_eq_true_iff] at hmod
@@ -3778,7 +3778,7 @@ theorem oddRejectBit_iff {n : Nat} (A : NBA α (Fin n)) (c : Fin (guessCard n)) 
         rfl
       rw [decide_eq_true_iff]
       exact h q _ hr hmod
-    · rw [if_neg hcond]
+    · rw [ite_eq_right hcond]
 
 theorem supportedBit_eq {n code : Nat} {q : Fin n} :
     supportedBit n code q = true ↔ rankDigit n code q.val ≠ 0 := by
@@ -3842,7 +3842,7 @@ theorem monoRankBit_iff {n : Nat} (A : NBA α (Fin n)) (a : α)
         (supportedBit n s.val p && supportedBit n t.val q && A.step p a q) = true := by
       rw [Bool.and_eq_true_iff, Bool.and_eq_true_iff]
       exact ⟨⟨by simp [supportedBit, hsp], by simp [supportedBit, hsq]⟩, hstep⟩
-    rw [if_pos hflag, decide_eq_true_iff] at hcond
+    rw [ite_eq_left hflag, decide_eq_true_iff] at hcond
     rw [← hvq, ← hvp] at hcond
     exact hcond
   · intro h p _
@@ -3850,7 +3850,7 @@ theorem monoRankBit_iff {n : Nat} (A : NBA α (Fin n)) (a : α)
     intro q _
     by_cases hflag :
         (supportedBit n s.val p && supportedBit n t.val q && A.step p a q) = true
-    · rw [if_pos hflag]
+    · rw [ite_eq_left hflag]
       rw [Bool.and_eq_true_iff, Bool.and_eq_true_iff] at hflag
       obtain ⟨⟨hsp, hsq⟩, hstep⟩ := hflag
       have hpd : rankDigit n s.val p.val ≠ 0 := by
@@ -3882,7 +3882,7 @@ theorem monoRankBit_iff {n : Nat} (A : NBA α (Fin n)) (a : α)
       have hle := h p q _ _ hp hq hstep
       rw [decide_eq_true_iff]
       exact hle
-    · rw [if_neg hflag]
+    · rw [ite_eq_right hflag]
 
 theorem oweStepBit_iff {n : Nat} (A : NBA α (Fin n)) (a : α)
     (s t : Fin (guessCard n)) :
@@ -3890,7 +3890,7 @@ theorem oweStepBit_iff {n : Nat} (A : NBA α (Fin n)) (a : α)
       oweStep A a (toRankGuess t).rank (toRankGuess s).owe (toRankGuess t).owe := by
   unfold oweStepBit
   by_cases hempty : noOweBit n s.val = true
-  · rw [if_pos hempty, listAll_iff]
+  · rw [ite_eq_left hempty, listAll_iff]
     constructor
     · intro h
       refine Or.inl ⟨(noOweBit_iff s).mp hempty, ?_⟩
@@ -3905,7 +3905,7 @@ theorem oweStepBit_iff {n : Nat} (A : NBA α (Fin n)) (a : α)
         rw [← owe_toRankGuess, ← evenAt_iff]
         exact hall q
       · exact absurd ((noOweBit_iff s).mp hempty) hnot
-  · rw [if_neg hempty, listAll_iff]
+  · rw [ite_eq_right hempty, listAll_iff]
     have hnot : ¬ noOwe (toRankGuess s).owe := by
       intro h
       exact hempty ((noOweBit_iff s).mpr h)
@@ -4061,7 +4061,7 @@ theorem toRankGuess_ofRankGuess {n : Nat} (g : RankGuess (Fin n)) :
       have hz : rankIndex (g.rank q) = 0 := by simp [hg, rankIndex]
       rw [hz] at hdigit
       simp only [rawRank, hdigit]
-      rw [dif_pos trivial]
+      rw [dite_eq_left trivial]
       rfl
     | some k =>
       have hidx : rankIndex (g.rank q) = k.val + 1 := by simp [hg, rankIndex]

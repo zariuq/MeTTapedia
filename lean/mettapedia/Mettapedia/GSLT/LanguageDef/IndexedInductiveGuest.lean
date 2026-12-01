@@ -394,7 +394,7 @@ theorem schema_instance (indexSyntax : IndexSyntax I Head) (admitted : Admitted 
   · funext i
     simp only [subst, assignment, methodSlot]
     have bound := i.rev.isLt
-    erw [dif_neg (by omega), dif_neg (by omega)]
+    erw [dite_eq_right (by omega), dite_eq_right (by omega)]
     have same : (⟨fieldCount (admitted.constructors.get occurrence).body + i.rev.val -
         fieldCount (admitted.constructors.get occurrence).body, by omega⟩ :
         Fin admitted.constructors.length) = i.rev := by
@@ -403,7 +403,7 @@ theorem schema_instance (indexSyntax : IndexSyntax I Head) (admitted : Admitted 
     rw [same, Fin.rev_rev]
   · funext i
     simp only [subst, assignment, fieldSlot]
-    erw [dif_pos i.rev.isLt]
+    erw [dite_eq_left i.rev.isLt]
     exact congrArg arguments (Fin.rev_rev i)
 
 /-- The concrete indexed unfolding relation is stated directly using source

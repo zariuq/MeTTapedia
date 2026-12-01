@@ -217,15 +217,15 @@ theorem ghostRename_typePreserving (support : List DeclarativeVR) (base : Nat) :
   intro v
   unfold ghostRename
   by_cases h : (findVar (varMapOfFrame fr) v).isSome
-  · rw [if_pos h]
-  · rw [if_neg h]
+  · rw [ite_eq_left h]
+  · rw [ite_eq_right h]
 
 theorem ghostRename_declared {support : List DeclarativeVR} {base : Nat}
     {v : DeclarativeVR} {w : Metamath.Spec.Variable}
     (h : findVar (varMapOfFrame fr) v = some w) :
     ghostRename fr support base v = v := by
   unfold ghostRename
-  rw [if_pos (by rw [h]; rfl)]
+  rw [ite_eq_left (by rw [h]; rfl)]
 
 theorem ghostRename_ghost {support : List DeclarativeVR} {base : Nat}
     {v : DeclarativeVR} (h : findVar (varMapOfFrame fr) v = none) :
@@ -436,11 +436,11 @@ theorem findVar_allocate (bound : Nat) :
       by_cases hhead : v₀ = v
       · subst hhead
         unfold posOf
-        rw [if_pos rfl]
+        rw [ite_eq_left rfl]
         unfold findVar allocate varMapOfFrameAux
         simp [List.find?]
       · unfold posOf
-        rw [if_neg hhead]
+        rw [ite_eq_right hhead]
         have hvtail : v ∈ rest := by
           rcases List.mem_cons.mp hv with rfl | htail
           · exact absurd rfl hhead
@@ -664,11 +664,11 @@ theorem findVar_typedAlong {support : List DeclarativeVR}
       · subst hhead
         refine ⟨x, ?_⟩
         unfold posOf
-        rw [if_pos rfl]
+        rw [ite_eq_left rfl]
         unfold findVar varMapOfFrameAux
         simp [List.find?, htype]
       · unfold posOf
-        rw [if_neg hhead]
+        rw [ite_eq_right hhead]
         have hvtail : v ∈ support := by
           rcases List.mem_cons.mp hv with rfl | htl
           · exact absurd rfl hhead

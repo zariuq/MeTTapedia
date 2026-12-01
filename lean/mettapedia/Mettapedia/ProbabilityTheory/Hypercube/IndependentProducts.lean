@@ -153,7 +153,7 @@ theorem mixed_cumulant_zero [DecidableEq C] (cumulants : C → (n : ℕ) → (Fi
   obtain ⟨i, different⟩ := different
   have not_constant : ¬ ∀ j : Fin (n + 1), (word j).1 = (word 0).1 :=
     fun equal => different (equal i)
-  simp only [independentCumulants, if_neg not_constant]
+  simp only [independentCumulants, ite_eq_right not_constant]
 
 noncomputable def free [DecidableEq C] (moments : LocalMoments C A R) (unit : ∀ c, moments c [] = 1)
     (word : List (C × A)) : R :=

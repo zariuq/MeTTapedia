@@ -102,7 +102,7 @@ theorem direct_sound (services : Services) (state : TypedApplyState) (result : R
                   services.extend services.raw (state.advance value extended)) at unfolded
     by_cases held : services.raw (getArgType state) = true ∨
         state.origArgs[state.idx].isVariable = true
-    · simp only [Bool.or_eq_true, if_pos held] at unfolded
+    · simp only [Bool.or_eq_true, ite_eq_left held] at unfolded
       cases extended : services.extend state.env (getArgType state)
           (services.apply state.env state.origArgs[state.idx]) with
       | none => simp [extended] at unfolded
@@ -110,19 +110,19 @@ theorem direct_sound (services : Services) (state : TypedApplyState) (result : R
           rw [extended] at unfolded
           exact .held state live environment result held extended
             (direct_sound services _ result unfolded)
-    · simp only [Bool.or_eq_true, if_neg held, List.mem_flatMap] at unfolded
+    · simp only [Bool.or_eq_true, ite_eq_right held, List.mem_flatMap] at unfolded
       obtain ⟨⟨value, evaluated⟩, selected, remaining⟩ := unfolded
       cases mergedBindings : services.merge state.env evaluated with
       | none => simp [mergedBindings] at remaining
       | some merged =>
           rw [mergedBindings] at remaining
           by_cases error : isEmptyOrError value = true ∧ value ≠ state.origArgs[state.idx]
-          · simp only [Bool.and_eq_true, decide_eq_true_eq, if_pos error,
+          · simp only [Bool.and_eq_true, decide_eq_true_eq, ite_eq_left error,
               List.mem_singleton] at remaining
             subst result
             exact .changedError state live value evaluated merged held selected
               mergedBindings error.1 error.2
-          · simp only [Bool.and_eq_true, decide_eq_true_eq, if_neg error] at remaining
+          · simp only [Bool.and_eq_true, decide_eq_true_eq, ite_eq_right error] at remaining
             have ordinary : isEmptyOrError value = false ∨ value = state.origArgs[state.idx] := by
               by_cases failed : isEmptyOrError value = true
               · exact Or.inr (by by_contra changed; exact error ⟨failed, changed⟩)
@@ -150,14 +150,14 @@ theorem direct_complete (services : Services) {state : TypedApplyState} {result 
       simp only [show ¬state.idx ≥ state.origArgs.length by omega, dite_false]
       change result ∈ (if services.raw (getArgType state) || state.origArgs[state.idx].isVariable
         then _ else _)
-      simp only [Bool.or_eq_true, if_pos held, extended]
+      simp only [Bool.or_eq_true, ite_eq_left held, extended]
       exact ih
   | changedError state live value evaluated merged interpreted selected mergedBindings error changed =>
       unfold typedApplyDirect
       simp only [show ¬state.idx ≥ state.origArgs.length by omega, dite_false]
       change (value, merged) ∈ (if services.raw (getArgType state) ||
         state.origArgs[state.idx].isVariable then _ else _)
-      simp only [Bool.or_eq_true, if_neg interpreted, List.mem_flatMap]
+      simp only [Bool.or_eq_true, ite_eq_right interpreted, List.mem_flatMap]
       refine ⟨(value, evaluated), selected, ?_⟩
       simp [mergedBindings, error, changed]
   | selected state live value evaluated merged extended result interpreted selected
@@ -167,7 +167,7 @@ theorem direct_complete (services : Services) {state : TypedApplyState} {result 
       simp only [show ¬state.idx ≥ state.origArgs.length by omega, dite_false]
       change result ∈ (if services.raw (getArgType state) ||
         state.origArgs[state.idx].isVariable then _ else _)
-      simp only [Bool.or_eq_true, if_neg interpreted, List.mem_flatMap]
+      simp only [Bool.or_eq_true, ite_eq_right interpreted, List.mem_flatMap]
       refine ⟨(value, evaluated), selected, ?_⟩
       rcases ordinary with ordinary | ordinary
       · simpa [mergedBindings, ordinary, extendedBindings, TypedApplyState.advance] using ih

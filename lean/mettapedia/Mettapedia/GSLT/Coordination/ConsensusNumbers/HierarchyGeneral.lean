@@ -151,8 +151,8 @@ theorem respCount_pos_of_closed (j : Fin n) :
               if k = j then true else openAfter j true h := rfl
           rw [step] at closed
           by_cases hk : k = j
-          · rw [if_pos hk] at closed; cases closed
-          · rw [if_neg hk] at closed; have := ih closed; omega
+          · rw [ite_eq_left hk] at closed; cases closed
+          · rw [ite_eq_right hk] at closed; have := ih closed; omega
       | respond k r =>
           by_cases hk : k = j
           · subst hk; simp [respCount]
@@ -286,16 +286,16 @@ theorem doneFlag_update_done {A : (atomic Y P.init n).Config} {j : Fin n} {op : 
     doneFlag (Function.update A.loc j (.busy ((atomic Y P.init n).next j (.pending op) r)) i) =
       doneFlag (A.loc i) + if i = j then 1 else 0 := by
   by_cases hi : i = j
-  · subst hi; rw [Function.update_self, hj, if_pos rfl]; rfl
-  · rw [Function.update_of_ne hi, if_neg hi, add_zero]
+  · subst hi; rw [Function.update_self, hj, ite_eq_left rfl]; rfl
+  · rw [Function.update_of_ne hi, ite_eq_right hi, add_zero]
 
 theorem doneFlag_update_idle {A : (atomic Y P.init n).Config} {j : Fin n} {r : Y.Res}
     (hj : A.loc j = .busy (.done r)) (m : Unit) (i : Fin n) :
     doneFlag (Function.update A.loc j (.idle m) i) + (if i = j then 1 else 0) =
       doneFlag (A.loc i) := by
   by_cases hi : i = j
-  · subst hi; rw [Function.update_self, hj, if_pos rfl]; rfl
-  · rw [Function.update_of_ne hi, if_neg hi, add_zero]
+  · subst hi; rw [Function.update_self, hj, ite_eq_left rfl]; rfl
+  · rw [Function.update_of_ne hi, ite_eq_right hi, add_zero]
 
 theorem count_cons_ite (j i : Fin n) (σ : List (Fin n)) :
     (j :: σ).count i = σ.count i + if i = j then 1 else 0 := by
@@ -602,7 +602,7 @@ theorem qinv_step (noop : NoOp X a₀) {x : Fin n → V} {C D : (compose P I a�
               rw [locD, client_snoc]
               by_cases hj : j = i
               · subst hj; simp [composeNext, hP, clientStep]
-              · rw [if_neg hj, clients j]; rfl
+              · rw [ite_eq_right hj, clients j]; rfl
       | busy w =>
           cases hI : I.move i w with
           | call a =>
@@ -612,7 +612,7 @@ theorem qinv_step (noop : NoOp X a₀) {x : Fin n → V} {C D : (compose P I a�
               rw [locD]
               by_cases hj : j = i
               · subst hj; simp [composeNext, hI]
-              · rw [if_neg hj, clients j]
+              · rw [ite_eq_right hj, clients j]
           | ret r' m =>
               simp only [qEvent, hI, Option.toList_some]
               refine ⟨fun j => ?_, consistent_snoc cons fun _ _ he => by cases he⟩
@@ -620,7 +620,7 @@ theorem qinv_step (noop : NoOp X a₀) {x : Fin n → V} {C D : (compose P I a�
               rw [locD, client_snoc]
               by_cases hj : j = i
               · subst hj; simp [composeNext, hI, clientStep]
-              · rw [if_neg hj, clients j]; simp [clientStep, Ne.symm hj]
+              · rw [ite_eq_right hj, clients j]; simp [clientStep, Ne.symm hj]
   | @waits op hact never =>
       change composeAction P I a₀ i (C.loc i) = _ at hact
       rcases hC : C.loc i with ⟨l, st⟩; rw [hC] at hact

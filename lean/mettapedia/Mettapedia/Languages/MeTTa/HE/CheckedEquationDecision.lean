@@ -58,11 +58,11 @@ private theorem packet_names (side : Bool) (incoming : Bindings) (name : String)
     (occurs : name ∈ typeVars (if side then bindingLeftPacket incoming else bindingRightPacket incoming)) :
     name ∈ specBindingVars incoming := by
   cases side
-  · simp only [Bool.false_eq_true, if_false, bindingRightPacket, typeVars] at occurs
+  · simp only [Bool.false_eq_true, ite_false, bindingRightPacket, typeVars] at occurs
     obtain ⟨_, listed, within⟩ := exists_mem_of_mem_typeVarsList occurs
     obtain ⟨entry, present, rfl⟩ := List.mem_map.mp listed
     exact any_equation_name present (Or.inr within)
-  · simp only [if_true, bindingLeftPacket, typeVars] at occurs
+  · simp only [ite_true, bindingLeftPacket, typeVars] at occurs
     obtain ⟨_, listed, within⟩ := exists_mem_of_mem_typeVarsList occurs
     obtain ⟨entry, present, rfl⟩ := List.mem_map.mp listed
     exact any_equation_name present (Or.inl within)

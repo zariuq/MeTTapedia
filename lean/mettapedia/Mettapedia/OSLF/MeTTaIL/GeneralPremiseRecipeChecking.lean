@@ -248,7 +248,7 @@ theorem query_complete {environment : Environment} {context : Context} {relation
         split
         · rename_i selectedRow found
           simp at found
-        · rw [dif_pos ⟨by omega, registered⟩]
+        · rw [dite_eq_left ⟨by omega, registered⟩]
           split
           · rename_i absent
             simp [input] at absent
@@ -423,7 +423,7 @@ mutual
       · rename_i actualRule actualSpec gotRule gotSpec
         cases Option.some.inj (gotRule.symm.trans declared)
         cases Option.some.inj (gotSpec.symm.trans specified)
-        rw [dif_pos ⟨admitted, checkOpenPatternWellSorted_complete sorted, guided,
+        rw [dite_eq_left ⟨admitted, checkOpenPatternWellSorted_complete sorted, guided,
           checkTypedAssignment_complete captureTyped, finished, reduced,
           checkOpenPatternWellSorted_complete targetTyped⟩]
         rfl
@@ -439,12 +439,12 @@ mutual
   | .query source => by
       obtain ⟨packet, ran, same⟩ := Option.map_eq_some_iff.mp (query_complete source)
       cases same
-      rw [premise?.eq_1, dif_pos ⟨rfl, rfl⟩]
+      rw [premise?.eq_1, dite_eq_left ⟨rfl, rfl⟩]
       simp only [ran, Bind.bind, Option.bind]
       rfl
   | .freshness interpreted fresh => by
       rw [premise?.eq_2]
-      rw [dif_pos ⟨rfl, rfl, interpreted, (syntactic_freshness_iff _ _).mpr fresh⟩]
+      rw [dite_eq_left ⟨rfl, rfl, interpreted, (syntactic_freshness_iff _ _).mpr fresh⟩]
       rfl
   | .step typed interpreted child matched finalTyped => by
       obtain ⟨packet, ran⟩ := Option.isSome_iff_exists.mp (root_complete child)
@@ -455,26 +455,26 @@ mutual
         simp [typed] at absent
       · rename_i actualType present
         cases Option.some.inj (present.symm.trans typed)
-        rw [dif_pos ⟨rfl, rfl, rfl, interpreted⟩]
+        rw [dite_eq_left ⟨rfl, rfl, rfl, interpreted⟩]
         simp only [ran, Bind.bind, Option.bind]
         split
         · rename_i absent
           simp [guided] at absent
         · rename_i actualFinal present
           cases Option.some.inj (present.symm.trans guided)
-          rw [dif_pos (checkTypedAssignment_complete finalTyped)]
+          rw [dite_eq_left (checkTypedAssignment_complete finalTyped)]
           rfl
   | .scopedStep interpreted child matched finalTyped => by
       obtain ⟨packet, ran⟩ := Option.isSome_iff_exists.mp (root_complete child)
       have guided := guided_complete matched
-      rw [premise?.eq_4, dif_pos ⟨rfl, rfl, rfl, interpreted⟩]
+      rw [premise?.eq_4, dite_eq_left ⟨rfl, rfl, rfl, interpreted⟩]
       simp only [ran, Bind.bind, Option.bind]
       split
       · rename_i absent
         simp [guided] at absent
       · rename_i actualFinal present
         cases Option.some.inj (present.symm.trans guided)
-        rw [dif_pos (checkTypedAssignment_complete finalTyped)]
+        rw [dite_eq_left (checkTypedAssignment_complete finalTyped)]
         rfl
   | .quantified interpreted elements => by
       obtain ⟨packet, ran, same⟩ := Option.map_eq_some_iff.mp (quantified_complete elements)
@@ -485,7 +485,7 @@ mutual
         simp [interpreted] at absent
       · rename_i actualKind actualElements present
         cases Option.some.inj (present.symm.trans interpreted)
-        rw [dif_pos ⟨rfl, rfl, rfl⟩]
+        rw [dite_eq_left ⟨rfl, rfl, rfl⟩]
         simp only [ran, Bind.bind, Option.bind]
         rfl
  termination_by structural held
@@ -523,7 +523,7 @@ mutual
       obtain ⟨tail, ranTail, same⟩ := Option.map_eq_some_iff.mp tailComplete
       cases same
       rw [quantified?.eq_2]
-      rw [dif_pos ⟨rfl, rfl, checkTypedAssignment_complete typed⟩]
+      rw [dite_eq_left ⟨rfl, rfl, checkTypedAssignment_complete typed⟩]
       simp only [ranHead, ranTail, Bind.bind, Option.bind]
       rfl
  termination_by structural held

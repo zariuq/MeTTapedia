@@ -58,7 +58,7 @@ theorem result_reply_values_exact {User : Type} (services : Services User) (worl
       resultGuard (services.declarations world) (services.kind world)
         frame.index frame.row.range frame.store value := by
   by_cases checked : ResultGuarded frame.row.range
-  · rw [resultGuard, if_pos checked, ← result_guard_exact services world frame value stores checked served]
+  · rw [resultGuard, ite_eq_left checked, ← result_guard_exact services world frame value stores checked served]
     simp
   · have singleton := unchecked_result_keeps_entry_store services world frame value checked
     rw [singleton] at served
@@ -154,7 +154,7 @@ theorem published_terminal_origin {User : Type} (services : Services User)
         simp only [PettaOccurrenceOverlay.step, roots, frontier, calls, List.length_cons, List.length_nil,
           depth] at published
         cases phase : frame.phase <;>
-          simp only [phase, terminal, List.isEmpty_nil, if_true, resolved] at published
+          simp only [phase, terminal, List.isEmpty_nil, ite_true, resolved] at published
         all_goals repeat' first
           | (cases published)
           | (unfold nextArgument at published)

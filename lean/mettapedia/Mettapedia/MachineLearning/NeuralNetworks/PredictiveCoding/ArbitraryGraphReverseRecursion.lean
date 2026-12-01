@@ -87,7 +87,7 @@ theorem satisfiesDAGReverseRecursion_unique
           apply Finset.sum_congr rfl
           intro edge _hedge
           by_cases hs : G.source edge = u
-          · simp only [hs, if_true]
+          · simp only [hs, ite_true]
             congr 1
             apply ih (dagMaxRank G - G.rank (G.target edge))
             · rw [← hmeasure]

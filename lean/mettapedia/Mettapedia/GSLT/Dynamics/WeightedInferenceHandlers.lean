@@ -122,7 +122,7 @@ theorem multinomial_conditional (z : I → S) (w : I → ℝ) (hn : ∀ i, 0 ≤
     rw [product_coordinate (fun _ : I => parentLaw w hn) j
       (fun i => ((∑ i, w i) / Fintype.card I) * f (z i))]
     by_cases hp : 0 < ∑ i, w i
-    · simp only [parentLaw, dif_pos hp, expectation]
+    · simp only [parentLaw, dite_eq_left hp, expectation]
       conv_rhs => rw [Finset.sum_div]
       apply Finset.sum_congr rfl
       intro i _

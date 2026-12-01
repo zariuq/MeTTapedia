@@ -118,7 +118,7 @@ theorem denote_step {source target : CompileLanguageControl}
           · rename_i relevant
             simp only [Option.some.injEq] at step
             subst step
-            simp only [denote, compileRelevantGuards, relevant, if_true, compileGuard]
+            simp only [denote, compileRelevantGuards, relevant, ite_true, compileGuard]
             cases modes : compileArgumentModes declaration.inputTypes with
             | none => simp [prependPlans]
             | some modes =>

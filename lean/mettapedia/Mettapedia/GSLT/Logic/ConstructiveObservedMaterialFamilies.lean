@@ -53,7 +53,7 @@ def classModel (point : D) : PresentedType ((Classes worlds arrows source atoms 
     (ContextualObservedMaterialFamily.graphs source atoms worlds arrows atomCoding) point).symm
 
 def readingNative : (parameters worlds arrows source atoms atomCoding).Elements ⥤ Type (u + 1) :=
-  PresheafSiteLift.compose (CategoryOfElements.π (parameters worlds arrows source atoms atomCoding))
+  PresheafSiteLift.compose (Functor.Elements.π (parameters worlds arrows source atoms atomCoding))
     (PresheafSiteLift.compose PresheafSiteLift.Site.downFunctor
       (PresheafSiteLift.compose (Classes worlds arrows source atoms atomCoding) uliftFunctor.{u + 1, u}))
 

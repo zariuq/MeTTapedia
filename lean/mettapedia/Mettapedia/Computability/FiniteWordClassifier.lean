@@ -583,7 +583,7 @@ noncomputable def emitRun (words : Fin n → List Γ) (failure success : Γ) (st
         have next := emitRun words failure success state ⟨index.val + 1, by omega⟩ temporary output
         have joined := EvalsToInTime.trans _ _ _ _ _ _ first next
         rw [emitWire,emitCost]
-        simpa only [dif_pos inside, selected, Bool.false_eq_true, ↓reduceIte, List.nil_append,
+        simpa only [dite_eq_left inside, selected, Bool.false_eq_true, ↓reduceIte, List.nil_append,
           Fin.val_mk, Nat.add_comm] using joined
     | true =>
         have first := StackMachineComposition.oneStep
@@ -598,7 +598,7 @@ noncomputable def emitRun (words : Fin n → List Γ) (failure success : Γ) (st
           simp [inside, selected, entry, List.reverse_append, List.append_assoc]
         omega
   · rw [emitWire,emitCost]
-    simpa only [dif_neg inside,List.nil_append,List.reverse_nil] using
+    simpa only [dite_eq_right inside,List.nil_append,List.reverse_nil] using
       StackMachineComposition.oneStep (emit_end words failure success state index inside temporary output)
 termination_by n - index.val
 
@@ -672,7 +672,7 @@ theorem emitWire_length_le (words : Fin n → List Γ) (seen : Fin n → Bool) (
     (emitWire words seen index).length ≤ (n - index) * (basisBytes words + 1) := by
   rw [emitWire]
   by_cases inside : index < n
-  · simp only [dif_pos inside,List.length_append]
+  · simp only [dite_eq_left inside,List.length_append]
     have later := emitWire_length_le words seen (index + 1)
     have headBound : (if seen ⟨index,inside⟩ then (words ⟨index,inside⟩).map some ++ [none] else []).length ≤
         basisBytes words + 1 := by
@@ -684,7 +684,7 @@ theorem emitWire_length_le (words : Fin n → List Γ) (seen : Fin n → Bool) (
     calc
       _ ≤ (basisBytes words + 1) + ((n - (index + 1)) * (basisBytes words + 1)) := Nat.add_le_add headBound later
       _ = (n - index) * (basisBytes words + 1) := by rw [difference,Nat.add_mul]; omega
-  · simp only [dif_neg inside,List.length_nil]; omega
+  · simp only [dite_eq_right inside,List.length_nil]; omega
 termination_by n - index
 
 omit [DecidableEq Γ] [Fintype Γ] [Inhabited Γ] in
@@ -692,7 +692,7 @@ theorem emitCost_le (words : Fin n → List Γ) (seen : Fin n → Bool) (index :
     emitCost words seen index ≤ (n - index) * (basisBytes words + 2) + 1 := by
   rw [emitCost]
   by_cases inside : index < n
-  · simp only [dif_pos inside]
+  · simp only [dite_eq_left inside]
     have later := emitCost_le words seen (index + 1)
     have headBound : (if seen ⟨index,inside⟩ then (words ⟨index,inside⟩).length + 2 else 1) ≤
         basisBytes words + 2 := by
@@ -703,7 +703,7 @@ theorem emitCost_le (words : Fin n → List Γ) (seen : Fin n → Bool) (index :
     calc
       _ ≤ (basisBytes words + 2) + ((n - (index + 1)) * (basisBytes words + 2) + 1) := Nat.add_le_add headBound later
       _ = (n - index) * (basisBytes words + 2) + 1 := by rw [difference,Nat.add_mul]; omega
-  · simp only [dif_neg inside]; omega
+  · simp only [dite_eq_right inside]; omega
 termination_by n - index
 
 /-- The all-input bound includes malformed framing, complete-word membership

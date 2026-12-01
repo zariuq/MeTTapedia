@@ -101,17 +101,17 @@ private theorem atoms_exact (left right : Atom) (out : Bindings) :
   case symbol.symbol a b =>
     by_cases isSame : a = b
     · subst b
-      simp only [if_true, admitted_yields]
+      simp only [ite_true, admitted_yields]
       exact ⟨(by rintro ⟨equal, valid⟩; subst out; exact .symSym _ valid),
         fun valid => by cases valid with | symSym _ good => exact ⟨rfl, good⟩⟩
-    · simp only [if_neg isSame, Layer.Yields, false_iff]
+    · simp only [ite_eq_right isSame, Layer.Yields, false_iff]
       intro valid
       cases valid
       exact isSame rfl
   case grounded.grounded a b =>
     by_cases isSame : a = b
     · subst b
-      simp only [if_true, admitted_yields]
+      simp only [ite_true, admitted_yields]
       constructor
       · rintro ⟨rfl, ok⟩
         exact .groundedLeftCustom rfl trivial ⟨rfl, rfl⟩ ok
@@ -120,7 +120,7 @@ private theorem atoms_exact (left right : Atom) (out : Bindings) :
         | groundedLeftCustom _ _ matchResult safe => exact ⟨matchResult.2, matchResult.2 ▸ safe⟩
         | groundedRightCustom _ prior _ _ _ => exact (prior trivial).elim
         | groundedFallback prior _ _ => exact (prior trivial).elim
-    · simp only [if_neg isSame, Layer.Yields, false_iff]
+    · simp only [ite_eq_right isSame, Layer.Yields, false_iff]
       intro valid
       cases valid with
       | groundedLeftCustom _ _ matchResult _ => exact isSame (Atom.grounded.inj matchResult.1).symm
@@ -163,14 +163,14 @@ private theorem assign_exact (seed : Bindings) (name : String) (value : Atom) (o
       by_cases coherent : ValuesAgree (first :: rest)
       · have agrees := (consistent_iff _).mpr coherent
         by_cases equal : value = first
-        · simp only [assignIn, agrees, if_true, equal, Layer.Yields] at valid
+        · simp only [assignIn, agrees, ite_true, equal, Layer.Yields] at valid
           subst out
           exact .same permuted coherent equal
-        · simp only [assignIn, agrees, if_true, if_neg equal, Layer.Yields, Licensed] at valid
+        · simp only [assignIn, agrees, ite_true, ite_eq_right equal, Layer.Yields, Licensed] at valid
           obtain ⟨matched, firstLeg, reached, tailLeg, rfl⟩ := valid
           exact .conflict permuted coherent equal firstLeg tailLeg
       · have notConsistent : ¬ Bindings.valuesConsistent (first :: rest) = true := fun h => coherent ((consistent_iff _).mp h)
-        simp only [assignIn, if_neg notConsistent, Layer.Yields, Licensed] at valid
+        simp only [assignIn, ite_eq_right notConsistent, Layer.Yields, Licensed] at valid
         obtain ⟨matched, firstLeg, reached, tailLeg, rfl⟩ := valid
         exact .reconcile permuted coherent firstLeg tailLeg
   · intro valid
@@ -178,15 +178,15 @@ private theorem assign_exact (seed : Bindings) (name : String) (value : Atom) (o
     | fresh empty => exact ⟨[], empty ▸ List.Perm.refl [], rfl⟩
     | same permuted agrees same =>
       refine ⟨_, permuted, ?_⟩
-      simp only [assignIn, (consistent_iff _).mpr agrees, if_true, same, Layer.Yields]
+      simp only [assignIn, (consistent_iff _).mpr agrees, ite_true, same, Layer.Yields]
     | conflict permuted agrees differs firstLeg tailLeg =>
       refine ⟨_, permuted, ?_⟩
-      simp only [assignIn, (consistent_iff _).mpr agrees, if_true, if_neg differs, Layer.Yields, Licensed]
+      simp only [assignIn, (consistent_iff _).mpr agrees, ite_true, ite_eq_right differs, Layer.Yields, Licensed]
       exact ⟨_, firstLeg, _, tailLeg, rfl⟩
     | reconcile permuted clash firstLeg tailLeg =>
       refine ⟨_, permuted, ?_⟩
       have notConsistent : ¬ Bindings.valuesConsistent _ = true := fun h => clash ((consistent_iff _).mp h)
-      simp only [assignIn, if_neg notConsistent, Layer.Yields, Licensed]
+      simp only [assignIn, ite_eq_right notConsistent, Layer.Yields, Licensed]
       exact ⟨_, firstLeg, _, tailLeg, rfl⟩
 
 private theorem equate_exact (seed : Bindings) (left right : String) (out : Bindings) :
@@ -208,7 +208,7 @@ private theorem equate_exact (seed : Bindings) (left right : String) (out : Bind
       | cons first rest =>
         by_cases coherent : Bindings.valuesConsistent (first :: rest) = true
         · simp [reconcileEquality, coherent, Layer.Yields] at valid
-        · simp only [reconcileEquality, if_neg coherent, Layer.Yields, Licensed] at valid
+        · simp only [reconcileEquality, ite_eq_right coherent, Layer.Yields, Licensed] at valid
           obtain ⟨matched, firstLeg, reached, tailLeg, rfl⟩ := valid
           exact .reconcile permuted (fun regular => coherent ((consistent_iff _).mpr regular)) firstLeg tailLeg
   · intro valid
@@ -217,13 +217,13 @@ private theorem equate_exact (seed : Bindings) (left right : String) (out : Bind
       apply Or.inl
       change values = _ at reads
       have all : Bindings.valuesConsistent values = true := (consistent_iff _).mpr (by rw [reads]; exact regular)
-      simp only [all, if_true, Layer.Yields]
+      simp only [all, ite_true, Layer.Yields]
       rfl
     | reconcile permuted irregular firstLeg tailLeg =>
       right
       refine ⟨_, permuted, ?_⟩
       have notConsistent : ¬ Bindings.valuesConsistent _ = true := fun h => irregular ((consistent_iff _).mp h)
-      simp only [reconcileEquality, if_neg notConsistent, Layer.Yields, Licensed]
+      simp only [reconcileEquality, ite_eq_right notConsistent, Layer.Yields, Licensed]
       exact ⟨_, firstLeg, _, tailLeg, rfl⟩
 
 theorem layer_exact (request : Request) (out : Bindings) : (body request).Yields Licensed out ↔ Licensed request out := by
@@ -321,19 +321,19 @@ private theorem assign_seen {seed : Bindings} {name : String} {value : Atom} {ou
     apply witnessed
     simp only [body, Layer.yields_choose, List.mem_permutations]
     refine ⟨_, permuted, ?_⟩
-    simp only [assignIn, (consistent_iff _).mpr agree, if_true, equal, Layer.Yields]
+    simp only [assignIn, (consistent_iff _).mpr agree, ite_true, equal, Layer.Yields]
   | .conflict permuted agree differs matching merged => by
     apply witnessed
     simp only [body, Layer.yields_choose, List.mem_permutations]
     refine ⟨_, permuted, ?_⟩
-    simp only [assignIn, (consistent_iff _).mpr agree, if_true, if_neg differs, Layer.Yields]
+    simp only [assignIn, (consistent_iff _).mpr agree, ite_true, ite_eq_right differs, Layer.Yields]
     exact ⟨_, atoms_seen matching, _, merge_seen merged, rfl⟩
   | .reconcile permuted irregular matching merged => by
     apply witnessed
     simp only [body, Layer.yields_choose, List.mem_permutations]
     refine ⟨_, permuted, ?_⟩
     have conflict : ¬ Bindings.valuesConsistent _ = true := fun yes => irregular ((consistent_iff _).mp yes)
-    simp only [assignIn, if_neg conflict, Layer.Yields]
+    simp only [assignIn, ite_eq_right conflict, Layer.Yields]
     exact ⟨_, children_seen matching, _, merge_seen merged, rfl⟩
 
 private theorem equate_seen {seed out : Bindings} {left right : String}
@@ -344,14 +344,14 @@ private theorem equate_seen {seed out : Bindings} {left right : String}
     apply Or.inl
     have coherent : Bindings.valuesConsistent ((seed.addEquality left right).classValues left) = true :=
       (consistent_iff _).mpr (by rw [read]; exact agrees)
-    simp only [coherent, if_true, Layer.Yields]
+    simp only [coherent, ite_true, Layer.Yields]
   | .reconcile permuted irregular matching merged => by
     apply witnessed
     apply Or.inr
     simp only [Layer.yields_choose, List.mem_permutations]
     refine ⟨_, permuted, ?_⟩
     have conflict : ¬ Bindings.valuesConsistent _ = true := fun yes => irregular ((consistent_iff _).mp yes)
-    simp only [reconcileEquality, if_neg conflict, Layer.Yields]
+    simp only [reconcileEquality, ite_eq_right conflict, Layer.Yields]
     exact ⟨_, children_seen matching, _, merge_seen merged, rfl⟩
 
 private theorem fold_seen {seed out : Bindings} {order : List Constraint}

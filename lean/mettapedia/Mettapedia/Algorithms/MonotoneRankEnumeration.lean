@@ -105,7 +105,7 @@ theorem demand_is_prefix (graph : Graph Node) (requested fuel : Nat) (state : St
   | zero => rfl
   | succ fuel ih =>
       by_cases progresses : state.published.length < requested ∧ state.frontier ≠ []
-      · simp only [Mettapedia.Machines.MachineCore.runSlice, demandMachine, if_pos progresses]
+      · simp only [Mettapedia.Machines.MachineCore.runSlice, demandMachine, ite_eq_left progresses]
         have projection := congrArg Prod.fst (ih (tick graph state))
         simp only at projection
         apply Prod.ext
@@ -125,7 +125,7 @@ theorem demand_no_overshoot (graph : Graph Node) (requested fuel : Nat) (state :
   | zero => exact within
   | succ fuel ih =>
       by_cases progresses : state.published.length < requested ∧ state.frontier ≠ []
-      · simp only [Mettapedia.Machines.MachineCore.runSlice, demandMachine, if_pos progresses]
+      · simp only [Mettapedia.Machines.MachineCore.runSlice, demandMachine, ite_eq_left progresses]
         apply ih
         rw [tick_publishes_one graph state progresses.2]
         omega
@@ -144,7 +144,7 @@ theorem demand_allowance_suffices (graph : Graph Node) (requested fuel : Nat)
   | succ fuel ih =>
       by_cases progresses : state.published.length < requested ∧ state.frontier ≠ []
       · simp only [Mettapedia.Machines.MachineCore.runSlice, demandMachine,
-          if_pos progresses]
+          ite_eq_left progresses]
         have count := tick_publishes_one graph state progresses.2
         apply ih
         · omega
@@ -174,7 +174,7 @@ theorem demand_open_unsatisfied_spent (graph : Graph Node) (requested fuel : Nat
   | succ fuel ih =>
       by_cases progresses : state.published.length < requested ∧ state.frontier ≠ []
       · simp only [Mettapedia.Machines.MachineCore.runSlice, demandMachine,
-          if_pos progresses] at live unsatisfied ⊢
+          ite_eq_left progresses] at live unsatisfied ⊢
         have earlier := ih (tick graph state) live unsatisfied
         change ((demandMachine graph requested).runSlice fuel (tick graph state)).2 + 1 = _
         omega

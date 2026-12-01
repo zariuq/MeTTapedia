@@ -295,7 +295,7 @@ theorem separator_holds (closed : FragmentClosed fragment) (first second : Carri
 theorem separator_fails (closed : FragmentClosed fragment) {first second : Carrier}
     (differ : ¬ S.AgreeOn fragment first second) : ¬ S.sat Env.closed (S.separator closed first second) second := by
   unfold separator
-  rw [dif_neg differ]
+  rw [dite_eq_right differ]
   exact (Classical.choose_spec (distinguish closed differ)).2.2
 
 /-- The conjunction of the separators from an element to each of a list holds at the element. -/

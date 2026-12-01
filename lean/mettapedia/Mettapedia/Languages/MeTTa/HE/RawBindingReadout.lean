@@ -240,7 +240,7 @@ theorem Resolves.exact {graph : Graph} {request : Request} {reply : Reply} (sour
   | representative fresh found => rw [resolve_unfold]; simp [body, fresh, found, run]
   | assigned store fresh found _ ih =>
     rw [resolve_unfold]
-    simp only [body, if_neg fresh, found, run_map]
+    simp only [body, ite_eq_right fresh, found, run_map]
     rw [run_eq_of_agrees store (resolve graph) _ ih]
 
 theorem resolves (graph : Graph) (request : Request) : Resolves graph request (resolve graph request) := by
@@ -373,8 +373,8 @@ theorem materialize_erases (graph : Graph) (term : Value) :
   have erased : observed.erase = _ := Option.some.inj (by
     have law := walk_surface_erases [] (resolve graph) term
     simpa only [checked, Option.map_some] using law)
-  cases replaced <;> simp only [materialize, surface, run_map, checked, Bool.false_eq_true, if_false,
-    if_true, Value.erase_withStatus, erased]
+  cases replaced <;> simp only [materialize, surface, run_map, checked, Bool.false_eq_true, ite_false,
+    ite_true, Value.erase_withStatus, erased]
 
 theorem expression_status (graph : Graph) (previous : Status) (children : List Value) :
     (materialize graph (.expression previous children)).status =

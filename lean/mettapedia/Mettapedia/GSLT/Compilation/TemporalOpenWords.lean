@@ -117,11 +117,11 @@ theorem eventually_verdict (word : List Bool) :
     monitor letter word (.eventually p) = some (if true ∈ word then .yes else .pending) := by
   rw [monitor_exact]
   by_cases observed : true ∈ word
-  · rw [if_pos observed,PrefixVerdicts.verdict_yes_iff ⟨_,fill_agrees word true⟩]
+  · rw [ite_eq_left observed,PrefixVerdicts.verdict_yes_iff ⟨_,fill_agrees word true⟩]
     intro s agree
     obtain ⟨n,hit⟩ := seen agree observed
     exact (eventually_iff ..).mpr ⟨n,by simpa [p,Holds,letter] using hit⟩
-  · rw [if_neg observed,PrefixVerdicts.verdict_pending_iff]
+  · rw [ite_eq_right observed,PrefixVerdicts.verdict_pending_iff]
     refine ⟨⟨_,fill_agrees word true,(eventually_iff ..).mpr ⟨word.length,fill_after _ _ (by omega)⟩⟩,
       ⟨fun _ => false,constant_when_absent word false observed,?_⟩⟩
     simp [p,Holds,letter]
@@ -130,12 +130,12 @@ theorem always_verdict (word : List Bool) :
     monitor letter word (.always p) = some (if false ∈ word then .no else .pending) := by
   rw [monitor_exact]
   by_cases observed : false ∈ word
-  · rw [if_pos observed,PrefixVerdicts.verdict_no_iff ⟨_,fill_agrees word false⟩]
+  · rw [ite_eq_left observed,PrefixVerdicts.verdict_no_iff ⟨_,fill_agrees word false⟩]
     intro s agree property
     obtain ⟨n,miss⟩ := seen agree observed
     have hit : s n = true := by simpa [p,Holds,letter] using (always_iff ..).mp property n
     simp [miss] at hit
-  · rw [if_neg observed,PrefixVerdicts.verdict_pending_iff]
+  · rw [ite_eq_right observed,PrefixVerdicts.verdict_pending_iff]
     refine ⟨⟨fun _ => true,constant_when_absent word true observed,(always_iff ..).mpr (fun _ => rfl)⟩,
       ⟨_,fill_agrees word false,?_⟩⟩
     intro property

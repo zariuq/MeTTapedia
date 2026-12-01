@@ -79,7 +79,7 @@ theorem bindGround_correct {identifier : Nat} {value : GroundTerm}
         exact List.nodup_cons.mpr ⟨absent, valid⟩
   | some previous =>
       by_cases equal : previous = value
-      · simp only [bindGround, found, if_pos equal, Option.some.injEq] at bound
+      · simp only [bindGround, found, ite_eq_left equal, Option.some.injEq] at bound
         subst after
         exact ⟨by simpa [equal] using found, .refl _, fun valid => valid⟩
       · simp [bindGround, found, equal] at bound

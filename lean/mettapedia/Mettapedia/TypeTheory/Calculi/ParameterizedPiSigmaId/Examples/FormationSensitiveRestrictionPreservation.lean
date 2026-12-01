@@ -48,7 +48,7 @@ theorem manifest_valid (retainBody : Bool) : HoldsAll rules (manifest retainBody
   have second : rules.constantType aliasName = some (sortTm Tower.zero) := by decide
   have body : signature.valueOf? secondAliasName = some (.const aliasName) := by decide
   cases retainBody <;>
-    simp only [manifest, Bool.false_eq_true, if_false, List.append_nil, if_true,
+    simp only [manifest, Bool.false_eq_true, ite_false, List.append_nil, ite_true,
       List.cons_append, List.nil_append, holdsAll_cons, holdsAll_nil, and_true,
       Requirement.Holds]
   · exact ⟨first, RootStep.delta (base := Tower.rules) body⟩
@@ -59,7 +59,7 @@ theorem selected_lookup (retainBody : Bool) :
   have first : rules.constantType secondAliasName = some (sortTm Tower.zero) := by decide
   change (if secondAliasName ∈ constantNames (manifest retainBody) then
     rules.constantType secondAliasName else none) = some (sortTm Tower.zero)
-  rw [if_pos (constantName_mem (type := sortTm Tower.zero) (by simp [manifest]))]
+  rw [ite_eq_left (constantName_mem (type := sortTm Tower.zero) (by simp [manifest]))]
   exact first
 
 theorem omitted_body_lookup : (selected false).constantType aliasName = none := by
@@ -70,7 +70,7 @@ theorem retained_body_lookup :
   have second : rules.constantType aliasName = some (sortTm Tower.zero) := by decide
   change (if aliasName ∈ constantNames (manifest true) then
     rules.constantType aliasName else none) = some (sortTm Tower.zero)
-  rw [if_pos (constantName_mem (type := sortTm Tower.zero) (by simp [manifest]))]
+  rw [ite_eq_left (constantName_mem (type := sortTm Tower.zero) (by simp [manifest]))]
   exact second
 
 /-- This is the identical admitted source term for either manifest. -/
@@ -159,7 +159,7 @@ private theorem retained_shape (retainBody : Bool) {left right : Tower.Tm n}
   induction step with
   | seed member =>
       cases retainBody <;>
-        simp only [manifest, Bool.false_eq_true, if_false, List.append_nil, if_true,
+        simp only [manifest, Bool.false_eq_true, ite_false, List.append_nil, ite_true,
           List.cons_append, List.nil_append, List.mem_cons, List.not_mem_nil, or_false] at member
       · rcases member with member | member <;> cases member
         exact ⟨rfl, rfl⟩
@@ -187,7 +187,7 @@ def conversionQualification (retainBody : Bool) :
       change Conv Tower.HeadEq (.const secondAliasName) (.const aliasName)
         (selected retainBody).computation
       exact .rel _ _ (.root (retained_step retainBody))
-    · simp only [expandedBodies, if_neg same]
+    · simp only [expandedBodies, ite_eq_right same]
       exact .refl _
   roots := by
     intro n left right step

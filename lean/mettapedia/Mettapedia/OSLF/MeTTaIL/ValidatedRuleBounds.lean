@@ -29,11 +29,11 @@ theorem validated_premise_free_bound (language : LanguageDef) (rule : RewriteRul
   have noConstructor : (language.terms.map GrammarRule.label).contains name = false := by
     cases found : (language.terms.map GrammarRule.label).contains name with
     | false => rfl
-    | true => simp only [found, if_true, List.cons_ne_nil] at collision
+    | true => simp only [found, ite_true, List.cons_ne_nil] at collision
   have outputListed := List.mem_eraseDups.mpr present
   have supplied := (List.flatMap_eq_nil_iff.mp patterns.2) name outputListed
   cases found : rule.left.freeFvarNames.contains name with
-  | false => simp only [found, noConstructor, Bool.or_self, Bool.false_eq_true, if_false, List.cons_ne_nil] at supplied
+  | false => simp only [found, noConstructor, Bool.or_self, Bool.false_eq_true, ite_false, List.cons_ne_nil] at supplied
   | true => exact List.contains_iff_mem.mp found
 
 #print axioms validated_premise_free_bound

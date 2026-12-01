@@ -44,11 +44,11 @@ private theorem ofList_member {entries : List (DeclName × Entry Tower.Head)}
   | cons first rest ih =>
       by_cases equal : name = first.1
       · have entryEqual : first.2 = entry := by
-          simpa only [Signature.ofList, List.foldr, Signature.insert, if_pos equal,
+          simpa only [Signature.ofList, List.foldr, Signature.insert, ite_eq_left equal,
             Option.some.injEq] using known
         exact List.mem_cons.mpr (Or.inl (Prod.ext equal entryEqual.symm))
       · have prior : (Signature.ofList rest).entries name = some entry := by
-          simpa only [Signature.ofList, List.foldr, Signature.insert, if_neg equal] using known
+          simpa only [Signature.ofList, List.foldr, Signature.insert, ite_eq_right equal] using known
         exact List.mem_cons.mpr (Or.inr (ih prior))
 
 theorem constant_images {element : Tower.Tm 0}
@@ -68,7 +68,7 @@ theorem constant_images {element : Tower.Tm 0}
       FormationSensitiveHOLProofListIntegration.proof_typed
         (FormationSensitiveHOLProofFamily.proofConstant_typed .nil)
   have sourceKnown : FormationSensitiveHOLUniformList.declarations.entries name = some entry := by
-    simpa only [FormationSensitiveHOLProofFamily.declarations, Signature.insert, if_neg equal] using entryKnown
+    simpa only [FormationSensitiveHOLProofFamily.declarations, Signature.insert, ite_eq_right equal] using entryKnown
   have member := ofList_member sourceKnown
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at member
   rcases member with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ |

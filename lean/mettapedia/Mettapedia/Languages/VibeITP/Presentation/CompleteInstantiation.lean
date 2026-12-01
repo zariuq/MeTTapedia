@@ -70,7 +70,7 @@ theorem complete_inst_shape {R : List FORule} (hR : kernelRules ⊆ R)
             cSym (encNat (symNumber F)) cKFvar (encNatList (bindersOf sig F)) := by
           rw [encSym_eq, hF.2.1]
           rfl
-        simp only [instGo, if_neg hfv, instArgs_eq, List.drop_zero] at hs
+        simp only [instGo, ite_eq_right hfv, instArgs_eq, List.drop_zero] at hs
         cases hus : instList sig F arity value offset (bindersOf sig s) args with
         | none => simp [hus] at hs
         | some us =>
@@ -106,7 +106,7 @@ theorem complete_inst_shape {R : List FORule} (hR : kernelRules ⊆ R)
                     (complete_substTop_shape hR sig arity us w result huslen
                       husShape hwShape hsubst)
             · have he : Term.app s us = result := by
-                simpa only [hus, if_neg hhit, Option.some.injEq] using hs
+                simpa only [hus, ite_eq_right hhit, Option.some.injEq] using hs
               subst result
               have hann := complete_annArgs hR sig (bindersOf sig s) us hlen'
               rw [encTerm_app' sig s args, encTerm_app' sig s us, hinput, encSym_eq sig s]
@@ -167,7 +167,7 @@ theorem complete_instList_shape {R : List FORule} (hR : kernelRules ⊆ R)
               | _, _ => none
             else none) = some us at hs
           by_cases hb : offset + b < wordBound
-          · rw [if_pos hb] at hs
+          · rw [ite_eq_left hb] at hs
             cases hterm : instGo sig F arity value (offset + b) t with
             | none => simp [hterm] at hs
             | some u =>
@@ -188,7 +188,7 @@ theorem complete_instList_shape {R : List FORule} (hR : kernelRules ⊆ R)
                       (complete_inst_shape hR sig F arity value (offset + b) t u hF hvalue ht hterm)
                       (complete_instList_shape hR sig F arity value offset bs ts us'
                         hF hvalue hlen' hts hus)
-          · rw [if_neg hb] at hs; cases hs
+          · rw [ite_eq_right hb] at hs; cases hs
 termination_by sizeOf ts
 end
 
@@ -339,13 +339,13 @@ theorem complete_instantiateStatement {R : List FORule} (hR : kernelRules ⊆ R)
   | none => simp [instantiateStatement, hsig] at hs
   | some info =>
       by_cases hgood : info.kind = .fvar ∧ depth T.sig value ≤ info.arity
-      · simp only [instantiateStatement, hsig, if_pos hgood] at hs
+      · simp only [instantiateStatement, hsig, ite_eq_left hgood] at hs
         cases hinst : instGo T.sig F info.arity value 0 φ with
         | none => simp [hinst] at hs
         | some result =>
             by_cases hclosed : depth T.sig result = 0
             · have he : result = ψ := by
-                simpa only [hinst, if_pos hclosed, Option.some.injEq] using hs
+                simpa only [hinst, ite_eq_left hclosed, Option.some.injEq] using hs
               subst ψ
               have hF : IsFvarOf T.sig F info.arity := by
                 exact ⟨by simp [hsig], by simp [kindOf, hsig, hgood.1],

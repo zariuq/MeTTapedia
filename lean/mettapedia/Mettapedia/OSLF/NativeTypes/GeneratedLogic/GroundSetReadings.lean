@@ -530,13 +530,13 @@ theorem keep_residual_mem {values residual taken : List Pattern} {copies : ℕ}
   by_cases inValues : value ∈ values
   · by_cases inTaken : value ∈ taken
     · have := enough value inTaken
-      simp only [inValues, inTaken, if_true, Nat.mul_one] at equation
+      simp only [inValues, inTaken, ite_true, Nat.mul_one] at equation
       simp only [inValues, iff_true]
       omega
-    · simp only [inValues, inTaken, if_true, if_false, Nat.mul_one] at equation
+    · simp only [inValues, inTaken, ite_true, ite_false, Nat.mul_one] at equation
       simp only [inValues, iff_true]
       omega
-  · simp only [inValues, if_false, Nat.mul_zero] at equation
+  · simp only [inValues, ite_false, Nat.mul_zero] at equation
     simp only [inValues, iff_false]
     omega
 
@@ -545,7 +545,7 @@ theorem width_takes {language : LanguageDef} {rule : RewriteRule} {takes gives :
     takes.length ≤ setWidth language := by
   have := width_le member
   rw [ground.left] at this
-  simp only [setPatternWidth, if_true, List.length_map] at this
+  simp only [setPatternWidth, ite_true, List.length_map] at this
   omega
 
 /-- **Keep, characterized**: from a canonical set of atoms, a step finds a rule's atoms in it and adds the rule's
@@ -688,7 +688,7 @@ theorem either_residual_mem {presented residual : List Pattern} {takes : List St
   rw [← List.count_pos_iff, ← List.count_pos_iff]
   by_cases inTaken : value ∈ takes.map token
   · obtain ⟨label, member, rfl⟩ := List.mem_map.mp inTaken
-    simp only [inTaken, if_true] at equation
+    simp only [inTaken, ite_true] at equation
     have keptIff : token label ∈ (takes.filter fun other => 2 ≤ presented.count (token other)).map token ↔
         2 ≤ presented.count (token label) := by
       rw [List.mem_map]
@@ -705,7 +705,7 @@ theorem either_residual_mem {presented residual : List Pattern} {takes : List St
     · rintro ⟨-, notTaken | twice⟩
       · exact absurd inTaken notTaken
       · omega
-  · simp only [inTaken, if_false, Nat.add_zero] at equation
+  · simp only [inTaken, ite_false, Nat.add_zero] at equation
     simp only [inTaken, not_false_eq_true, true_or, and_true]
     omega
 
@@ -768,21 +768,21 @@ theorem fires_at_copies {values : List Pattern} (atoms : Atoms language sort val
   by_cases inValues : value ∈ values
   · by_cases inTaken : value ∈ takes.map token
     · by_cases inCopies : value ∈ copies
-      · simp only [inValues, inCopies, inTaken, if_true] at equation
+      · simp only [inValues, inCopies, inTaken, ite_true] at equation
         simp only [inValues, inCopies, true_and, or_true, iff_true]
         omega
-      · simp only [inValues, inCopies, inTaken, if_true, if_false] at equation
+      · simp only [inValues, inCopies, inTaken, ite_true, ite_false] at equation
         simp only [inValues, inTaken, inCopies, true_and, not_true_eq_false, or_self, iff_false]
         omega
     · by_cases inCopies : value ∈ copies
-      · simp only [inValues, inCopies, inTaken, if_true, if_false] at equation
+      · simp only [inValues, inCopies, inTaken, ite_true, ite_false] at equation
         simp only [inValues, inTaken, not_false_eq_true, true_or, and_self, iff_true]
         omega
-      · simp only [inValues, inCopies, inTaken, if_true, if_false] at equation
+      · simp only [inValues, inCopies, inTaken, ite_true, ite_false] at equation
         simp only [inValues, inTaken, not_false_eq_true, true_or, and_self, iff_true]
         omega
   · have notCopied : value ∉ copies := fun member => inValues (copiesInValues value member)
-    simp only [inValues, notCopied, if_false] at equation
+    simp only [inValues, notCopied, ite_false] at equation
     simp only [inValues, false_and, iff_false]
     omega
 

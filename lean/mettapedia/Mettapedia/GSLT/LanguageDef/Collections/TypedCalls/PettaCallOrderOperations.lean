@@ -72,14 +72,14 @@ theorem next_argument_keeps {User : Type} (operations : Services User) (source :
   | cons parameter rest =>
       rcases parameter with ⟨formal, argument⟩
       by_cases raw : demand formal = .raw
-      · simp only [nextArgument, remaining, if_pos raw]
+      · simp only [nextArgument, remaining, ite_eq_left raw]
         apply PettaContextFacts.silent_keeps
         apply PettaContextFacts.install_keeps source current parents control context origins pending _ good scopes frontier
         intro ordered item member
         cases List.mem_singleton.mp member
         exact update ordered calls
           {frame with remaining := rest, ready := frame.ready ++ [argument], index := frame.index + 1} rfl
-      · simp only [nextArgument, remaining, if_neg raw]
+      · simp only [nextArgument, remaining, ite_eq_right raw]
         apply PettaContextFacts.silent_keeps
         apply PettaContextFacts.install_keeps source current parents control context origins pending _ good scopes frontier
         intro ordered item member

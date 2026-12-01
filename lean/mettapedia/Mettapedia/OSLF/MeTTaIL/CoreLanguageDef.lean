@@ -579,7 +579,7 @@ mutual
   theorem pruneOp_nil : ∀ operator : SyntaxPatternOp, pruneOp [] operator = [.op operator]
     | .var _ => rfl
     | .opt inner => by
-        simp only [pruneOp, mentionsAny_nil inner, Bool.false_and, Bool.false_eq_true, if_false, pruneItems_nil inner]
+        simp only [pruneOp, mentionsAny_nil inner, Bool.false_and, Bool.false_eq_true, ite_false, pruneItems_nil inner]
     | .sep _ _ _ => rfl
     | .zip _ _ => rfl
     | .map _ _ _ => rfl

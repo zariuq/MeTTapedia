@@ -73,7 +73,7 @@ theorem unfold_packed {retained : Finset Nat} {heap : Heap (TermNode Label)}
   induction depth generalizing slot with
   | zero => rfl
   | succ lower ih =>
-    have before : heap.read slot = some (heap.cells slot) := if_pos (allocated slot kept)
+    have before : heap.read slot = some (heap.cells slot) := ite_eq_left (allocated slot kept)
     have after := pack_read TermNode.relocate kept before
     simp only [MovingCollectionHolders.unfold, asGraph, before, after, Option.map_some,
       relocated_label, relocated_references, List.map_map, Function.comp_def]
@@ -179,7 +179,7 @@ theorem collect_references_live (mode : Mode) (state : Generations (TermNode Lab
   let original := originalAddress retained index
   have kept : original ∈ retained := original_kept retained index
   have before : state.machine.heap.read original = some (state.machine.heap.cells original) :=
-    if_pos ((mode.retained_iff state roots original).mp kept).1
+    ite_eq_left ((mode.retained_iff state roots original).mp kept).1
   have moved := pack_read TermNode.relocate kept before
   rw [show rank retained original = source from rank_original_address retained index] at moved
   have same := Option.some.inj (stored.symm.trans moved)

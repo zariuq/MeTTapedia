@@ -154,7 +154,7 @@ theorem initial_eq (word : List (Option Alphabet)) :
   · subst key
     simp [show inputKey premiseCount internalCount block safe = (target premiseCount internalCount block safe).k₀ from rfl]
   · have different : key ≠ (target premiseCount internalCount block safe).k₀ := same
-    simp only [dif_neg same,dif_neg different]
+    simp only [dite_eq_right same,dite_eq_right different]
 
 def selectedKeys (arity premiseCount internalCount : Nat) : List (selectedAddressMachine arity premiseCount internalCount).K :=
   none :: (([Indexed.Stack.input,.result,.output,.temporary].map (some ∘ Sum.inl)) ++

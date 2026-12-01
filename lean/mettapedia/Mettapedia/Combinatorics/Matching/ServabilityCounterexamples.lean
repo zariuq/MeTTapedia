@@ -106,7 +106,7 @@ private theorem product_M0 (ι : Fin 4 → Fin 3) :
     (∏ e ∈ M0, edgeWeight witness ι e) = if ι = fun _ => 0 then 1 else 0 := by
   by_cases h : ι = fun _ => 0
   · subst ι
-    rw [if_pos rfl]
+    rw [ite_eq_left rfl]
     exact Finset.prod_eq_one fun e he => by simp [edgeWeight, witness, he]
   · have hz : (∏ e ∈ M0, edgeWeight witness ι e) = 0 := by
       by_contra hn
@@ -117,7 +117,7 @@ private theorem product_M1 (ι : Fin 4 → Fin 3) :
     (∏ e ∈ M1, edgeWeight witness ι e) = if ι = fun _ => 1 then 1 else 0 := by
   by_cases h : ι = fun _ => 1
   · subst ι
-    rw [if_pos rfl]
+    rw [ite_eq_left rfl]
     exact Finset.prod_eq_one fun e he => by simp [edgeWeight, witness, he]
   · have hz : (∏ e ∈ M1, edgeWeight witness ι e) = 0 := by
       by_contra hn
@@ -128,7 +128,7 @@ private theorem product_M2 (ι : Fin 4 → Fin 3) :
     (∏ e ∈ M2, edgeWeight witness ι e) = if ι = fun _ => 2 then 1 else 0 := by
   by_cases h : ι = fun _ => 2
   · subst ι
-    rw [if_pos rfl]
+    rw [ite_eq_left rfl]
     exact Finset.prod_eq_one fun e he => by simp [edgeWeight, witness, he]
   · have hz : (∏ e ∈ M2, edgeWeight witness ι e) = 0 := by
       by_contra hn

@@ -146,7 +146,7 @@ theorem publication_membership (location : O → R) (prepared : R → Finset O)
       rw [publish, ih _ (fun r member => ready r (List.mem_cons_of_mem _ member))]
       by_cases inLater : location o ∈ later
       · simp [inLater]
-      · rw [if_neg inLater, ready region List.mem_cons_self, mem_install_slice]
+      · rw [ite_eq_right inLater, ready region List.mem_cons_self, mem_install_slice]
         simp [inLater]
 
 theorem selected_publication_membership (location : O → R) (picked : Selection O)

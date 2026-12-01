@@ -74,7 +74,7 @@ theorem compile_exact (arguments : List CanonicalTerm) (sources : Fin arguments.
       · simp [compile, inside, sourceWords]
         refine ⟨sources ⟨index-depth,by omega⟩, ?_, rfl⟩
         exact independent ⟨index-depth,by omega⟩ binders
-      · simp only [compile, dif_neg inside, named?]
+      · simp only [compile, dite_eq_right inside, named?]
         cases binders[index]? <;> simp [Templates.literal_exact, encodeWith, sourceTermCodec]
   | app function argument first second =>
       have firstExact := first depth binders

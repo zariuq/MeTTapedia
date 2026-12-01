@@ -297,12 +297,12 @@ private theorem lookup_pair_mem (entries : Subst) (name : String)
       rcases binding with ⟨key, target⟩
       by_cases hkey : name = key
       · subst key
-        simp only [Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.lookup, beq_self_eq_true, if_true,
+        simp only [Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.lookup, beq_self_eq_true, ite_true,
           Option.some.injEq] at lookup
         subst target
         simp
       · have hbeq : (name == key) = false := by simp [hkey]
-        simp only [Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.lookup, hbeq, Bool.false_eq_true, if_false]
+        simp only [Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.lookup, hbeq, Bool.false_eq_true, ite_false]
           at lookup
         exact List.mem_cons_of_mem (key, target) (ih lookup)
 
@@ -842,7 +842,7 @@ theorem lookup_eq_none_of_dependenciesTouched_false (generated : Subst)
         exact False.elim (Bool.noConfusion (contains.symm.trans parts.1))
       have hbeq : (dependency == key) = false :=
         beq_eq_false_iff_ne.mpr hkey
-      simp only [Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.lookup, hbeq, Bool.false_eq_true, if_false]
+      simp only [Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.lookup, hbeq, Bool.false_eq_true, ite_false]
       exact ih parts.2
 
 theorem transformDependencies_eq_self_of_lookup_none (generated : Subst)
@@ -882,14 +882,14 @@ theorem DependencyGraph.reverseContains_addReverse
   rw [Std.HashMap.getElem?_insert]
   by_cases hdependency : dependency = queryDependency
   · subst queryDependency
-    simp only [beq_self_eq_true, Bool.true_and, if_true]
+    simp only [beq_self_eq_true, Bool.true_and, ite_true]
     cases husers : graph.reverse[dependency]? with
     | none => simp [Std.HashSet.contains_insert]
     | some users => simp [Std.HashSet.contains_insert]
   · have hbeq : (dependency == queryDependency) = false := by
       simp [hdependency]
     simp only [hbeq, Bool.false_eq_true, Bool.false_and, Bool.false_or,
-      if_false]
+      ite_false]
 
 theorem DependencyGraph.reverseContains_removeReverse
     (graph : DependencyGraph) (dependency source queryDependency querySource : String) :
@@ -915,11 +915,11 @@ theorem DependencyGraph.reverseContains_removeReverse
           exact hempty
         have hremaining : remaining.contains querySource = false :=
           (Std.HashSet.isEmpty_iff_forall_contains.mp hisEmpty) querySource
-        simp only [remaining, hempty, if_true]
+        simp only [remaining, hempty, ite_true]
         rw [Std.HashMap.getElem?_erase]
         by_cases hdependency : dependency = queryDependency
         · subst queryDependency
-          simp only [beq_self_eq_true, if_true, Bool.true_and]
+          simp only [beq_self_eq_true, ite_true, Bool.true_and]
           have removed :
               (!(source == querySource) && users.contains querySource) =
                 false := by
@@ -934,11 +934,11 @@ theorem DependencyGraph.reverseContains_removeReverse
           · rfl
           · exact False.elim (hempty hvalue)
         simp only [remaining, hemptyFalse, Bool.false_eq_true,
-          if_false]
+          ite_false]
         rw [Std.HashMap.getElem?_insert]
         by_cases hdependency : dependency = queryDependency
         · subst queryDependency
-          simp only [beq_self_eq_true, if_true, Bool.true_and]
+          simp only [beq_self_eq_true, ite_true, Bool.true_and]
           rw [Std.HashSet.contains_erase]
           simp [husers]
         · have hbeq : (dependency == queryDependency) = false := by
@@ -1253,7 +1253,7 @@ theorem DependencyGraph.retainList_models (graph : DependencyGraph)
   | cons source rest ih =>
       cases hretained : retained.contains source with
       | true =>
-          simp only [DependencyGraph.retainList, hretained, if_true]
+          simp only [DependencyGraph.retainList, hretained, ite_true]
           have tail := ih graph values coherent
           apply tail.congr
           intro query
@@ -1263,7 +1263,7 @@ theorem DependencyGraph.retainList_models (graph : DependencyGraph)
           · simp [Ne.symm hsource]
       | false =>
           simp only [DependencyGraph.retainList, hretained,
-            Bool.false_eq_true, if_false]
+            Bool.false_eq_true, ite_false]
           let nextValues := fun query =>
             if (source == query) = true then none else values query
           have nextCoherent : (graph.unbindSource source).Models nextValues :=
@@ -1385,7 +1385,7 @@ theorem DependencyGraph.addGenerated_models (graph : DependencyGraph)
           have hcontains : graph.forward.contains key = true := by
             rw [Std.HashMap.contains_eq_isSome_getElem?, hforward]
             rfl
-          simp only [DependencyGraph.addGenerated, hcontains, if_true]
+          simp only [DependencyGraph.addGenerated, hcontains, ite_true]
           have tail := ih graph values coherent
           apply tail.congr
           intro query
@@ -1407,7 +1407,7 @@ theorem DependencyGraph.addGenerated_models (graph : DependencyGraph)
             graph.bindSource_models_of_none values key value.vars coherent
               hvalue
           simp only [DependencyGraph.addGenerated, hcontains,
-            Bool.false_eq_true, if_false]
+            Bool.false_eq_true, ite_false]
           rw [atomDependencies_eq_vars]
           have tail := ih (graph.bindSource key value.vars) nextValues
             nextCoherent
@@ -1473,7 +1473,7 @@ theorem DependencyGraph.ofList_coherent (entries : Subst) :
         · have hforward : (source == query) = false := by simp [hsource]
           have hreverse : (query == source) = false := by
             exact beq_eq_false_iff_ne.mpr (Ne.symm hsource)
-          simp only [hforward, Bool.false_eq_true, if_false,
+          simp only [hforward, Bool.false_eq_true, ite_false,
             Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.lookup, hreverse]
           exact ih.forward_eq query
       · intro dependency query
@@ -1607,11 +1607,11 @@ theorem foldl_buildIndex_getElem? (entries : Subst) (index : Index)
               ⟨hmem, hvalue⟩
             rw [Std.HashMap.getElem?_insertIfNew]
             simp only [beq_self_eq_true, true_and, hmem, not_true_eq_false,
-              if_false, hget]
+              ite_false, hget]
       · have hbeq : (key == name) = false := by simp [hkey]
         have hbeqReverse : (name == key) = false := by simp [Ne.symm hkey]
         rw [Std.HashMap.getElem?_insertIfNew]
-        simp only [hbeq, Bool.false_eq_true, false_and, if_false,
+        simp only [hbeq, Bool.false_eq_true, false_and, ite_false,
           Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.lookup, hbeqReverse]
 
 theorem buildIndex_getElem? (entries : Subst) (name : String) :
@@ -1770,7 +1770,7 @@ theorem Graph.cons_coherent (graph : Graph) (entries : Subst)
       simp [Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.lookup]
     · have hforward : (name == query) = false := by simp [hname]
       have hreverse : (query == name) = false := by simp [Ne.symm hname]
-      simp only [hforward, Bool.false_eq_true, if_false,
+      simp only [hforward, Bool.false_eq_true, ite_false,
         Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.lookup, hreverse]
       simpa [Graph.lookup] using hlookup query
 
@@ -1791,9 +1791,9 @@ theorem lookup_append (left right : Subst) (name : String) :
       rcases entry with ⟨key, value⟩
       simp only [List.cons_append, Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.lookup]
       by_cases hkey : (name == key) = true
-      · rw [if_pos hkey, if_pos hkey]
+      · rw [ite_eq_left hkey, ite_eq_left hkey]
         simp
-      · rw [if_neg hkey, if_neg hkey]
+      · rw [ite_eq_right hkey, ite_eq_right hkey]
         exact ih
 
 /-- The non-eager composition graph (`generated ++ base`) has the same
@@ -1902,7 +1902,7 @@ def SubstTopological.append_of_avoids (base generated : Subst)
                       generatedTopological.order.length :=
                   List.idxOf_lt_length_of_mem hdependencyMem
                 simp only [List.idxOf_append, hdependencyMem,
-                  hsourceNotGenerated, if_true, if_false]
+                  hsourceNotGenerated, ite_true, ite_false]
                 omega
 
 theorem lookup_append_eq_none_iff_lookup_compose_eq_none
@@ -2187,7 +2187,7 @@ theorem eraseInactiveEntries_getElem?_of_retained
           · rfl
           · exact False.elim (hname hvalue)
         simp only [eraseInactiveEntries, hnameFalse, Bool.false_eq_true,
-          if_false]
+          ite_false]
         rw [ih, Std.TreeMap.getElem?_erase]
         simp [hne]
 
@@ -2850,7 +2850,7 @@ theorem Scoped.cachedClosedPrepared_some (state : Scoped) (name : String)
       prepared.atom.vars = [] := by
   unfold Scoped.cachedClosedPrepared at found
   by_cases hactive : state.active.contains name = true
-  · simp only [hactive, if_true] at found
+  · simp only [hactive, ite_true] at found
     cases hcached : state.memo.cachedPrepared name with
     | none => simp [hcached] at found
     | some candidate =>
@@ -2858,7 +2858,7 @@ theorem Scoped.cachedClosedPrepared_some (state : Scoped) (name : String)
         cases hempty : candidate.variables.isEmpty with
         | false => simp [hempty] at found
         | true =>
-            simp only [hempty, if_true, Option.some.injEq] at found
+            simp only [hempty, ite_true, Option.some.injEq] at found
             subst candidate
             have cached := Memo.cachedPrepared_some state.memo name prepared
               hcached
@@ -2931,7 +2931,7 @@ theorem extendGenerated_preserves_active_get (entries : MemoIndex)
       have hentryNext : nextEntries[name]? = some entry := by
         by_cases hkey : key = name
         · subst key
-          simp only [nextEntries, hactive, if_true]
+          simp only [nextEntries, hactive, ite_true]
           rcases (Std.TreeMap.getElem?_eq_some_iff.mp hentry) with
             ⟨hmem, hvalue⟩
           rw [Std.TreeMap.getElem?_insertIfNew]
@@ -2963,7 +2963,7 @@ theorem extendGenerated_inactive_get_of_lookup_some (entries : MemoIndex)
         else entries.insert key cached
       by_cases hkey : key = name
       · subst key
-        simp only [Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.lookup, beq_self_eq_true, if_true,
+        simp only [Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.lookup, beq_self_eq_true, ite_true,
           Option.some.injEq] at hlookup
         subst target
         have hentryNext : nextEntries[name]? =
@@ -3073,7 +3073,7 @@ theorem extendGeneratedPrepared_preserves_active_get (entries : MemoIndex)
       have hentryNext : nextEntries[name]? = some entry := by
         by_cases hkey : key = name
         · subst key
-          simp only [nextEntries, hactive, if_true]
+          simp only [nextEntries, hactive, ite_true]
           rcases (Std.TreeMap.getElem?_eq_some_iff.mp hentry) with
             ⟨hmem, hvalue⟩
           rw [Std.TreeMap.getElem?_insertIfNew]
@@ -3112,7 +3112,7 @@ theorem extendGeneratedPrepared_inactive_get_of_lookup_some
         else entries.insert key cached
       by_cases hkey : key = name
       · subst key
-        simp only [PreparedAtom.lookup, beq_self_eq_true, if_true,
+        simp only [PreparedAtom.lookup, beq_self_eq_true, ite_true,
           Option.some.injEq] at hlookup
         subst value
         have hentryNext : nextEntries[name]? =
@@ -3228,7 +3228,7 @@ theorem Scoped.entry_of_lookup_some (state : Scoped) (name : String)
   have hpeek := coherent.peek_eq name
   unfold Scoped.peek at hpeek
   rw [hactive] at hpeek
-  simp only [if_true] at hpeek
+  simp only [ite_true] at hpeek
   rw [hlookup] at hpeek
   unfold Memo.peek at hpeek
   cases hentry : state.memo.entries[name]? with
@@ -3264,7 +3264,7 @@ theorem Scoped.peek_compose (state : Scoped) (generated : Subst)
       simp only [Scoped.compose_active, Scoped.compose_entries,
         Scoped.compose_layers, Scoped.compose_version,
         hfinalActive, hactive, hfinalEntry]
-      simp only [Bool.true_or, if_true, Option.map_some]
+      simp only [Bool.true_or, ite_true, Option.map_some]
       rw [hsubtract, Memo.advance_cons_succ, hvalue]
   | none =>
       have hinactive := state.inactive_of_lookup_none name coherent hold
@@ -3370,7 +3370,7 @@ theorem Scoped.refresh_coherent (state : Scoped) (name : String)
   · intro query
     unfold Scoped.peek
     by_cases hqueryActive : state.active.contains query = true
-    · simp only [hqueryActive, if_true]
+    · simp only [hqueryActive, ite_true]
       unfold Memo.peek Memo.refresh
       rw [Std.TreeMap.getElem?_insert]
       by_cases hname : name = query
@@ -3382,14 +3382,14 @@ theorem Scoped.refresh_coherent (state : Scoped) (name : String)
       · simp [hname]
         have hreference := coherent.peek_eq query
         unfold Scoped.peek at hreference
-        simp only [hqueryActive, if_true] at hreference
+        simp only [hqueryActive, ite_true] at hreference
         change state.memo.peek query = Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.lookup state.denote query
         exact hreference
     · have hqueryFalse : state.active.contains query = false := by
         cases hcontains : state.active.contains query
         · rfl
         · exact False.elim (hqueryActive hcontains)
-      simp only [hqueryFalse, Bool.false_eq_true, if_false]
+      simp only [hqueryFalse, Bool.false_eq_true, ite_false]
       have hdomain := coherent.domain_eq query
       rw [hqueryFalse] at hdomain
       have hlookup : Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.lookup state.denote query = none := by
@@ -3407,8 +3407,8 @@ theorem Scoped.lookup_fst_eq_reference (state : Scoped) (name : String)
   by_cases hactive : state.active.contains name = true
   · have hpeek := coherent.peek_eq name
     unfold Scoped.peek at hpeek
-    simp only [hactive, if_true] at hpeek
-    simp only [Scoped.lookup, hactive, if_true]
+    simp only [hactive, ite_true] at hpeek
+    simp only [Scoped.lookup, hactive, ite_true]
     unfold Memo.lookup
     cases hvalue : state.memo.peek name <;> simp_all
   · have hdomain := coherent.domain_eq name
@@ -3421,21 +3421,21 @@ theorem Scoped.lookup_fst_eq_reference (state : Scoped) (name : String)
       cases hvalue : Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.lookup state.denote name with
       | none => rfl
       | some value => simp [hvalue] at hdomain
-    simp only [Scoped.lookup, hinactive, Bool.false_eq_true, if_false]
+    simp only [Scoped.lookup, hinactive, Bool.false_eq_true, ite_false]
     exact hlookup.symm
 
 theorem Scoped.lookup_snd_coherent (state : Scoped) (name : String)
     (coherent : state.Coherent) :
     (state.lookup name).2.Coherent := by
   by_cases hactive : state.active.contains name = true
-  · simp only [Scoped.lookup, hactive, if_true]
+  · simp only [Scoped.lookup, hactive, ite_true]
     unfold Memo.lookup
     split
     · exact coherent
     · next value hvalue =>
         apply Scoped.refresh_coherent state name value coherent
         unfold Scoped.peek
-        simp only [hactive, if_true]
+        simp only [hactive, ite_true]
         exact hvalue
   · have hinactive : state.active.contains name = false := by
       cases hcontains : state.active.contains name
@@ -3714,7 +3714,7 @@ theorem Scoped.subst_eq_reference (state : Scoped) (atom : Atom)
         (state.memo.depth + 1) atom state coherent
       unfold Scoped.subst
       rw [hnonzero]
-      simp only [Bool.false_eq_true, if_false]
+      simp only [Bool.false_eq_true, ite_false]
       unfold Mettapedia.Languages.MeTTa.PLeaTTa.subst
       rw [← coherent.depth_eq]
       exact href
@@ -3758,7 +3758,7 @@ theorem Scoped.substPrepared_eq_reference (state : Scoped) (atom : Atom)
             have hzero : (state.memo.depth == 0) = true := by
               simp [hdepth]
             rw [hzero]
-            simp only [if_true]
+            simp only [ite_true]
             refine ⟨?_, PreparedAtom.ofAtom_valid atom, coherent, True.intro⟩
             exact (Mettapedia.Languages.MeTTa.PLeaTTa.subst_nil atom).symm.trans (by rw [← hdenote])
           · have hnonzero : (state.memo.depth == 0) = false := by
@@ -3766,7 +3766,7 @@ theorem Scoped.substPrepared_eq_reference (state : Scoped) (atom : Atom)
             have href := Scoped.substPreparedN_run_eq_reference
               (state.memo.depth + 1) atom state coherent
             rw [hnonzero]
-            simp only [Bool.false_eq_true, if_false]
+            simp only [Bool.false_eq_true, ite_false]
             unfold Mettapedia.Languages.MeTTa.PLeaTTa.subst
             rw [← coherent.depth_eq]
             exact href
@@ -3813,7 +3813,7 @@ theorem Scoped.substManyPrepared_eq_reference (state : Scoped)
         coherent.recent_valid
       unfold Scoped.substManyPrepared
       rw [hzero]
-      simp only [if_true]
+      simp only [ite_true]
       refine ⟨?_, valid, ?_, ?_⟩
       · rw [hdenote]
         symm
@@ -3837,7 +3837,7 @@ theorem Scoped.substManyPrepared_eq_reference (state : Scoped)
         state coherent
       unfold Scoped.substManyPrepared
       rw [hnonzero]
-      simp only [Bool.false_eq_true, if_false]
+      simp only [Bool.false_eq_true, ite_false]
       refine ⟨?_, href.2.1, ?_, href.2.2.2⟩
       · exact href.1
       · exact Scoped.withRecent_coherent _ _ href.2.2.1
@@ -3965,7 +3965,7 @@ theorem addVisiblePreparedBinding_eq (visible : VarSet)
   rw [valid.variables_eq]
   cases closed : atomClosed target.atom with
   | false =>
-      simp only [Bool.false_eq_true, if_false]
+      simp only [Bool.false_eq_true, ite_false]
       exact congrArg Prod.fst
         (addFreshNames_atom_vars
           (visible.insert source,
@@ -4055,7 +4055,7 @@ theorem Scoped.peek_composePrepared (state : Scoped)
         Scoped.composePrepared_entries, Scoped.composePrepared_layers,
         Scoped.composePrepared_version,
       hfinalActive, hactive, hfinalEntry]
-      simp only [Bool.true_or, if_true, Option.map_some]
+      simp only [Bool.true_or, ite_true, Option.map_some]
       rw [hsubtract, Memo.advance_cons_succ, hvalue]
   | none =>
       have hinactive := state.inactive_of_lookup_none name coherent hold
@@ -4291,7 +4291,7 @@ theorem closeScoped_refines (fuel : Nat) (state : ClosureState)
   | succ fuel ih =>
       simp only [closeScoped, Mettapedia.Languages.MeTTa.PLeaTTa.closeSubstVars]
       by_cases hempty : (state.frontier.size == 0) = true
-      · simp only [hempty, if_true]
+      · simp only [hempty, ite_true]
         exact ⟨coherent, hdenote, True.intro⟩
       · simp only [hempty]
         let empty : VarSet :=
@@ -4372,7 +4372,7 @@ private theorem subst_mem_iff_lookup_of_keys_nodup (entries : Subst)
       by_cases hkey : name = key
       · subst key
         simp only [List.mem_cons, Prod.mk.injEq, true_and,
-          Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.lookup, beq_self_eq_true, if_true,
+          Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.lookup, beq_self_eq_true, ite_true,
           Option.some.injEq]
         constructor
         · intro member
@@ -4615,15 +4615,15 @@ theorem Scoped.trimWithSlow_coherent (state : Scoped) (roots : VarSet)
     have hpeek := hclosedCoherent.peek_eq name
     unfold Scoped.peek at hpeek
     rw [hparts.1] at hpeek
-    simp only [if_true] at hpeek
+    simp only [ite_true] at hpeek
     rw [hclosedDenote] at hpeek
     have hfiltered := Mettapedia.Languages.MeTTa.PLeaTTa.filterLiveSubst_lookup_empty
       closed.live state.denote name
     rw [hparts.2] at hfiltered
-    simp only [if_true] at hfiltered
+    simp only [ite_true] at hfiltered
     unfold Scoped.peek
     rw [hparts.1]
-    simp only [if_true]
+    simp only [ite_true]
     rw [hreferenceClosed]
     exact hpeek.trans hfiltered.symm
   have hreferenceNodup :
@@ -4680,7 +4680,7 @@ theorem Scoped.trimWithSlow_coherent (state : Scoped) (roots : VarSet)
         cases hlookup : Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.lookup
             (referenceTrim state.denote) name with
         | none =>
-            simp only [Bool.false_eq_true, if_false]
+            simp only [Bool.false_eq_true, ite_false]
             change none = Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.lookup
               (referenceTrim state.denote) name
             exact hlookup.symm
@@ -4694,15 +4694,15 @@ theorem Scoped.trimWithSlow_coherent (state : Scoped) (roots : VarSet)
         have hpeek := hclosedCoherent.peek_eq name
         unfold Scoped.peek at hpeek
         rw [hparts.1] at hpeek
-        simp only [if_true] at hpeek
+        simp only [ite_true] at hpeek
         rw [hclosedDenote] at hpeek
         have hfiltered := Mettapedia.Languages.MeTTa.PLeaTTa.filterLiveSubst_lookup_empty
           closed.live state.denote name
         rw [hparts.2] at hfiltered
-        simp only [if_true] at hfiltered
+        simp only [ite_true] at hfiltered
         unfold Scoped.peek
         rw [hretained]
-        simp only [if_true]
+        simp only [ite_true]
         unfold Memo.peek
         rw [retainMemoEntries_getElem?_of_retained
           closed.subst.memo.entries closed.subst.active retained name
@@ -4782,7 +4782,7 @@ theorem Scoped.trimWithGraph_coherent (state : Scoped) (roots : VarSet)
     have hparts := hretainedParts name hretained
     rw [hreferenceClosed,
       Mettapedia.Languages.MeTTa.PLeaTTa.filterLiveSubst_lookup_empty, hparts.2]
-    simp only [if_true]
+    simp only [ite_true]
     exact coherent.peek_eq name
   have hretainedForward : ∀ name, retained.contains name = true →
       state.dependencies.forward[name]? =
@@ -4791,7 +4791,7 @@ theorem Scoped.trimWithGraph_coherent (state : Scoped) (roots : VarSet)
     have hparts := hretainedParts name hretained
     rw [hreferenceClosed,
       Mettapedia.Languages.MeTTa.PLeaTTa.filterLiveSubst_lookup_empty, hparts.2]
-    simp only [if_true]
+    simp only [ite_true]
     exact coherent.dependencies_eq.forward_eq name
   have hreferenceNodup :
       ((referenceTrim state.denote).map Prod.fst).Nodup := by
@@ -4846,7 +4846,7 @@ theorem Scoped.trimWithGraph_coherent (state : Scoped) (roots : VarSet)
         cases hlookup : Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.lookup
             (referenceTrim state.denote) name with
         | none =>
-            simp only [Bool.false_eq_true, if_false]
+            simp only [Bool.false_eq_true, ite_false]
             change none = Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.lookup
               (referenceTrim state.denote) name
             exact hlookup.symm
@@ -4855,7 +4855,7 @@ theorem Scoped.trimWithGraph_coherent (state : Scoped) (roots : VarSet)
         have hparts := hretainedParts name hretained
         unfold Scoped.peek
         rw [hretained]
-        simp only [if_true]
+        simp only [ite_true]
         unfold Memo.peek
         rw [retainMemoEntries_getElem?_of_retained state.memo.entries
           state.active retained name hretained]

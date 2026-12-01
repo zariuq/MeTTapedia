@@ -161,7 +161,7 @@ theorem Keys.insert_spec : ∀ {t : Keys} {lo hi : Option Nat} {x : Nat}, t.With
   | .node l k r, lo, hi, x, ⟨hk1, hk2, hl, hr⟩, hlo, hhi => by
       simp only [Keys.insert]
       by_cases h1 : x < k
-      · rw [if_pos h1]
+      · rw [ite_eq_left h1]
         have ih := Keys.insert_spec (x := x) hl hlo (fun b hb => by cases hb; exact h1)
         cases hi' : l.insert x with
         | none => rw [hi'] at ih; exact Or.inl ih
@@ -174,9 +174,9 @@ theorem Keys.insert_spec : ∀ {t : Keys} {lo hi : Option Nat} {x : Nat}, t.With
               · exact hn h
               · omega
               · have := (Keys.mem_bounds hr h).1 k rfl; omega
-      · rw [if_neg h1]
+      · rw [ite_eq_right h1]
         by_cases h2 : k < x
-        · rw [if_pos h2]
+        · rw [ite_eq_left h2]
           have ih := Keys.insert_spec (x := x) hr (fun a ha => by cases ha; exact h2) hhi
           cases hi' : r.insert x with
           | none => rw [hi'] at ih; exact Or.inr (Or.inr ih)
@@ -189,7 +189,7 @@ theorem Keys.insert_spec : ∀ {t : Keys} {lo hi : Option Nat} {x : Nat}, t.With
                 · have := (Keys.mem_bounds hl h).2 k rfl; omega
                 · omega
                 · exact hn h
-        · rw [if_neg h2]
+        · rw [ite_eq_right h2]
           exact Or.inr (Or.inl (by omega))
 
 theorem allDistinct_sound : ∀ {xs : List Nat} {t : Keys}, t.Within none none → allDistinct xs t = true →

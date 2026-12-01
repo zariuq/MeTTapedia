@@ -31,7 +31,7 @@ theorem walk_of_missing (position : Position) (visited : List String) (read : Re
     simp [walk,consume,run,missing]
   | expression status children ih =>
     have readChildren := ih (by simpa only [Value.erase,atomVariables] using absent)
-    simp only [walk,run_map,readChildren,Option.map_some,Bool.false_eq_true,if_false]
+    simp only [walk,run_map,readChildren,Option.map_some,Bool.false_eq_true,ite_false]
   | nil => rfl
   | cons first later ihFirst ihLater =>
     rename_i covers
@@ -45,7 +45,7 @@ theorem walk_of_missing (position : Position) (visited : List String) (read : Re
   have missing (name : String) : resolve [] ⟨[],name⟩ = .missing :=
     (Resolves.missing (by simp) rfl).exact
   have seen := walk_of_missing .surface [] (resolve []) term (fun name _ => missing name)
-  simp only [materialize,surface,run_map,seen,Bool.false_eq_true,if_false]
+  simp only [materialize,surface,run_map,seen,Bool.false_eq_true,ite_false]
 
 end RawBindingReadout
 
@@ -74,9 +74,9 @@ theorem exit_retaining_all (frame : Frame) (visible : Visibility) (schedule : Sc
   · have lengths := done.1.length_eq
     rw [emptyRetirement,List.length_map,List.length_nil] at lengths
     have noEdits : schedule.removals = [] := List.length_eq_zero_iff.mp lengths
-    simp only [if_pos done,noEdits,retire,Bind.bind,Option.bind,Option.pure_def,expose,neverDeparts,
-      Bool.false_eq_true,if_false,Value.substitute_identity,noRefresh,List.map_id]
-  · simp only [if_neg done]
+    simp only [ite_eq_left done,noEdits,retire,Bind.bind,Option.bind,Option.pure_def,expose,neverDeparts,
+      Bool.false_eq_true,ite_false,Value.substitute_identity,noRefresh,List.map_id]
+  · simp only [ite_eq_right done]
 
 theorem exits_retaining_all_iff {frame : Frame} {visible : Visibility} {schedule : Schedule} {term projected : Value}
     {kept : Frame} (covers : ∀ name ∈ names frame, visible name = true) :

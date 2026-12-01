@@ -47,7 +47,7 @@ theorem nested_slot_rejects_conflicting_body :
   unfold nestedSlot nestedSlotTarget
   rw [smatchA_recovered_slot _ nestedIndex subsetWithOrdinary nestedSelected .nil .nil nestedBody (by rfl)]
   simp only [setMeta_self]
-  rw [if_neg]
+  rw [ite_eq_right]
   intro equality
   have mismatch := congrArg BindingSyntax.erase equality
   cases mismatch

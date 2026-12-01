@@ -243,7 +243,7 @@ theorem inst_wellFormed (sig : Sig) (F : SymId) (arity : Nat) (value : Term)
                         simpa only [symArity, hs] using hF.2.2
                       exact substBVars_wellFormed sig arity us value' u 0
                         (hout.2.trans (hw.1.trans harity)) hout.1 hv hop
-                · simp only [hus, if_neg hsid, Option.some.injEq] at hop
+                · simp only [hus, ite_eq_right hsid, Option.some.injEq] at hop
                   subst u
                   simpa only [WellFormed, hs, Bool.and_eq_true, decide_eq_true_eq] using
                     And.intro (hout.2.trans hw.1) hout.1
@@ -487,7 +487,7 @@ theorem inst_termShape (sig : Sig) (F : SymId) (arity : Nat) (value : Term)
                     simpa only [symArity, hs] using hF.2.2
                   exact substBVars_termShape sig arity us value' u 0
                     (hout.2.trans (htslen.trans harity)) hout.1 hv hop
-            · simp only [hus, if_neg hsid, Option.some.injEq] at hop
+            · simp only [hus, ite_eq_right hsid, Option.some.injEq] at hop
               subst u
               exact .app hs (hout.2.trans htslen) hout.1
 termination_by sizeOf t

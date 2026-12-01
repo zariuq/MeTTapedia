@@ -491,7 +491,7 @@ private theorem mem_toBindings_iff {θ : Subst sig} {vs : List String} {entry : 
     · cases produced
     · rename_i moved; cases produced; exact ⟨inside, moved, rfl⟩
   · rintro ⟨inside, moved, valEq⟩
-    exact ⟨entry.1, inside, by rw [if_neg moved, ← valEq]⟩
+    exact ⟨entry.1, inside, by rw [ite_eq_right moved, ← valEq]⟩
 
 theorem getD_lookup_toBindings (θ : Subst sig) (vs : List String) (v : String) :
     ((toBindings θ vs).lookup v).getD (.fvar v) = if v ∈ vs then decode (θ v) else .fvar v := by
@@ -500,11 +500,11 @@ theorem getD_lookup_toBindings (θ : Subst sig) (vs : List String) (v : String) 
   | cons w ws ih =>
       rw [toBindings_cons]
       by_cases fixed : decode (θ w) = .fvar w
-      · rw [if_pos fixed, ih]; by_cases same : v = w <;> simp [same, fixed]
-      · rw [if_neg fixed, lookup_cons]
+      · rw [ite_eq_left fixed, ih]; by_cases same : v = w <;> simp [same, fixed]
+      · rw [ite_eq_right fixed, lookup_cons]
         by_cases same : w = v
         · subst same; simp
-        · simp only [same, if_false, ih, List.mem_cons]
+        · simp only [same, ite_false, ih, List.mem_cons]
           by_cases inside : v ∈ ws <;> simp [inside, Ne.symm same]
 
 theorem lookup_toBindings_of_fixed (θ : Subst sig) (vs : List String) {x : String}

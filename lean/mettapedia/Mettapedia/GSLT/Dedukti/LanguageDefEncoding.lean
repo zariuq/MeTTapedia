@@ -296,19 +296,19 @@ theorem exists_assignment_of_applyBindings (bindings : Bindings) :
             · exact inst_congr_patternVars functionAlgebraic fun index member => by simp [member]
             · refine inst_congr_patternVars argumentAlgebraic fun index member => ?_
               by_cases inFunction : index ∈ patternVars function
-              · simp only [inFunction, if_true]
+              · simp only [inFunction, ite_true]
                 exact (encode_injective ((functionValues index inFunction).symm.trans
                   (argumentValues index member))).symm
               · simp [inFunction]
           · intro index member
             by_cases inFunction : index ∈ patternVars function
-            · simp only [inFunction, if_true]
+            · simp only [inFunction, ite_true]
               exact functionValues index inFunction
             · have inArgument : index ∈ patternVars argument := by
                 rcases List.mem_append.mp member with here | there
                 · exact absurd here inFunction
                 · exact there
-              simp only [inFunction, if_false]
+              simp only [inFunction, ite_false]
               exact argumentValues index inArgument
       | var index => simp [toPattern, applyBindings, encode] at same
       | srt sort => cases sort <;> simp [toPattern, applyBindings, encode] at same
@@ -333,7 +333,7 @@ theorem applyBindingsScoped_toPattern {lhs : Term} (algebraicLeft : algebraic tr
       · simp only [usesOnly, below, decide_false, Bool.false_or, decide_eq_true_eq] at uses
         have value := values _ uses
         have captured := captureDepth_toPattern_of_mem algebraicLeft _ uses
-        simp only [toPattern, below, if_false, instantiate]
+        simp only [toPattern, below, ite_false, instantiate]
         unfold lookupOrFvar at value
         simp only [applyBindings] at value
         cases found : bindings.find? (fun entry => entry.1 == metaName (index - depth)) with

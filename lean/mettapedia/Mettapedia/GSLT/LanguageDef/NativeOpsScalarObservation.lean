@@ -182,7 +182,7 @@ theorem checked_expression_observation {SourceWorld TargetWorld : Type}
         exact ⟨_, read, rfl⟩
       · refine ⟨?_, ?_⟩
         · simpa only [targetObserve_state] using states
-        · simp only [targetObserve, states.fault, clear, Option.isNone_none, if_true, Except.map]
+        · simp only [targetObserve, states.fault, clear, Option.isNone_none, ite_true, Except.map]
   | error fault =>
       rcases related with ⟨states, failed, returned⟩
       change post.fault = some fault at failed

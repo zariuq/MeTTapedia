@@ -40,7 +40,7 @@ theorem exists_branch {κ R : Type*} [Field R]
   intro index
   by_cases zero : coordinates index = 0
   · simp [coordinateBranch, zero]
-  · simp only [zero, if_false, coordinateBranch, if_true]
+  · simp only [zero, ite_false, coordinateBranch, ite_true]
     exact ⟨(coordinates index)⁻¹, by simp [zero]⟩
 
 /-- If all Boolean coordinate branches are impossible together with the

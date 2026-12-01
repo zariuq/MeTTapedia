@@ -210,7 +210,7 @@ theorem runFrom_take {C : P.Config} {τ : List (Fin n)} {r : Fin n} {σ : ℕ �
   | succ m ih =>
       intro le
       have lt : m < τ.length := le
-      rw [runFrom, ih (le_of_lt lt), hσ, dif_pos lt, List.take_add_one, List.getElem?_eq_getElem lt,
+      rw [runFrom, ih (le_of_lt lt), hσ, dite_eq_left lt, List.take_add_one, List.getElem?_eq_getElem lt,
         Option.toList_some, run_append']
       rfl
 
@@ -220,7 +220,7 @@ theorem runFrom_solo {C : P.Config} {τ : List (Fin n)} {r : Fin n} {σ : ℕ �
   induction k with
   | zero => simpa [run] using runFrom_take hσ τ.length le_rfl
   | succ k ih =>
-      rw [← add_assoc, runFrom, ih, hσ, dif_neg (by omega), List.replicate_succ', run_append']
+      rw [← add_assoc, runFrom, ih, hσ, dite_eq_right (by omega), List.replicate_succ', run_append']
       rfl
 
 /-- **A process running alone decides**, from any reachable configuration. -/
@@ -230,7 +230,7 @@ theorem Solves.solo (S : P.Solves) {x : Fin n → V} {C : P.Config} (reach : P.R
   let σ : ℕ → Fin n := fun m => if h : m < τ.length then τ[m] else r
   have hσ : ∀ m, σ m = if h : m < τ.length then τ[m] else r := fun _ => rfl
   have often : InfinitelyOften σ r := fun N =>
-    ⟨N + τ.length, by omega, by rw [hσ, dif_neg (by omega)]⟩
+    ⟨N + τ.length, by omega, by rw [hσ, dite_eq_right (by omega)]⟩
   obtain ⟨m, hm⟩ := S.waitFree x σ (P.runFrom (P.initial x) σ) rfl
     (execution_runFrom _ σ) r often
   obtain ⟨v, hv⟩ := Option.isSome_iff_exists.mp hm

@@ -97,12 +97,12 @@ theorem incrementDigits_in_range (schema : Schema) {digits : List Nat}
         exact inRange value (List.mem_cons_of_mem digit member)
       by_cases noCarry : digit + 1 < schema.radix
       · intro value member
-        rw [incrementDigits, if_pos noCarry] at member
+        rw [incrementDigits, ite_eq_left noCarry] at member
         rcases List.mem_cons.mp member with rfl | member
         · exact noCarry
         · exact tailRange value member
       · intro value member
-        rw [incrementDigits, if_neg noCarry] at member
+        rw [incrementDigits, ite_eq_right noCarry] at member
         rcases List.mem_cons.mp member with rfl | member
         · exact lt_of_lt_of_le (by decide : 0 < 2) schema.radix_ge_two
         · exact inductionHypothesis tailRange value member
@@ -204,7 +204,7 @@ theorem normalizeDigits_in_range (schema : Schema) {digits : List Nat}
           by_cases digitZero : digit = 0
           · simp [digitZero, DigitsInRange]
           · intro value member
-            simp only [digitZero, if_false, List.mem_cons,
+            simp only [digitZero, ite_false, List.mem_cons,
               List.not_mem_nil, or_false] at member
             subst value
             exact digitRange
@@ -304,12 +304,12 @@ theorem addDigits_in_range (schema : Schema) {left right : List Nat}
           have recursiveRange := inductionHypothesis leftTailRange rightTailRange
           by_cases carry : schema.radix ≤ first + second
           · intro digit member
-            rw [addDigits, if_pos carry] at member
+            rw [addDigits, ite_eq_left carry] at member
             rcases List.mem_cons.mp member with rfl | member
             · exact Nat.mod_lt _ radixPositive
             · exact incrementDigits_in_range schema recursiveRange digit member
           · intro digit member
-            rw [addDigits, if_neg carry] at member
+            rw [addDigits, ite_eq_right carry] at member
             rcases List.mem_cons.mp member with rfl | member
             · exact Nat.mod_lt _ radixPositive
             · exact recursiveRange digit member

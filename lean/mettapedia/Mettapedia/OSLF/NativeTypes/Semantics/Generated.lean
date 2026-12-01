@@ -153,7 +153,7 @@ theorem native_modal_retains_raw_former {generated : Generated} {schema : Schema
       unfold Generated.modalFormer? at present ⊢
       split at present
       · rename_i admitted
-        rw [if_pos admitted]
+        rw [ite_eq_left admitted]
         split
         · rename_i absent
           rw [computed] at absent

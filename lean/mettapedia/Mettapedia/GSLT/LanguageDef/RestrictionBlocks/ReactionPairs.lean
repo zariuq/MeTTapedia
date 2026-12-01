@@ -35,7 +35,7 @@ theorem liftBVars_zero_zero (first second : Nat) (pattern : Pattern) :
   rw [liftBVars_eq_rename, liftBVars_eq_rename, liftBVars_eq_rename, rename_comp]
   congr 1
   funext index
-  simp only [Function.comp, shiftAbove, Nat.not_lt_zero, if_false]
+  simp only [Function.comp, shiftAbove, Nat.not_lt_zero, ite_false]
   omega
 
 /-- Lifting above a lift by the cutoff lifts by both. -/
@@ -44,7 +44,7 @@ theorem liftBVars_above_lift (cutoff shift : Nat) (pattern : Pattern) :
   rw [liftBVars_eq_rename, liftBVars_eq_rename, liftBVars_eq_rename, rename_comp]
   congr 1
   funext index
-  simp only [Function.comp, shiftAbove, Nat.not_lt_zero, if_false]
+  simp only [Function.comp, shiftAbove, Nat.not_lt_zero, ite_false]
   split_ifs <;> omega
 
 theorem liftBVars_bag (cutoff shift : Nat) (elements : List Pattern) :

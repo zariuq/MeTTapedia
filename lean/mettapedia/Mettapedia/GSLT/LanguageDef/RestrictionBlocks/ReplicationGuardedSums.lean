@@ -657,7 +657,7 @@ theorem canonR_sum {free : FreeTypeContext} {bound : List TypeExpr} {guards : Li
       exact bagNotNil)]
   have inMultisets : spec.sumLabel ∈ block.multisets := by rw [spec.multisets_eq]; simp
   simp only [canonsP, List.zipWith_cons_cons, List.zipWith_nil_right, argumentOf, bagIs, inMultisets,
-    if_true, multisetOf, normal_count_zero]
+    ite_true, multisetOf, normal_count_zero]
   rfl
 
 /-- **A sum of atoms read again** is the sum of their canonical block. -/

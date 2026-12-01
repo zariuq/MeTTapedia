@@ -86,7 +86,7 @@ theorem callSub_vars {l : Nat} (hl : l < a) : ∀ i, ∃ x, callSub (Head := Hea
   refine Fin.cases ?_ (fun j => ?_) i
   · refine ⟨⟨d + (a - 1 - l), by omega⟩, ?_⟩
     show (if h : l < a then _ else _) = _
-    rw [dif_pos hl]
+    rw [dite_eq_left hl]
   · exact ⟨_, rfl⟩
 
 /-- A recursive call on a field is a call of `f` on `s + 1` variables, and its
@@ -126,7 +126,7 @@ theorem recCall_injective {l l' : Nat} (hl : l < a) (hl' : l' < a)
   simp only [telescopeArgs_ofEntries_succ, List.getLast?_append, List.getLast?_singleton,
     Option.some_or] at last
   have v := Option.some.inj last
-  simp only [callSub, consSub, Fin.cases_zero, dif_pos hl, dif_pos hl', Tm.var.injEq,
+  simp only [callSub, consSub, Fin.cases_zero, dite_eq_left hl, dite_eq_left hl', Tm.var.injEq,
     Fin.mk.injEq] at v
   omega
 
@@ -153,12 +153,12 @@ theorem subst_lookup_extendEntries {n : Nat} (Γ : Ctx Head n) (entry : (j : Nat
           (fun q => Presentation.subst (extendSub ids values q) (entry q)) (r - 1 - i.val)
         else Ctx.lookup Γ ⟨i.val - r, by have := i.isLt; omega⟩
   | 0, i => by
-      rw [dif_neg (Nat.not_lt_zero _)]
+      rw [dite_eq_right (Nat.not_lt_zero _)]
       show Presentation.subst ids (Ctx.lookup Γ i) = _
       rw [subst_ids]
       exact congrArg _ (Fin.ext rfl)
   | r + 1, ⟨0, h⟩ => by
-      rw [dif_pos (Nat.succ_pos r)]
+      rw [dite_eq_left (Nat.succ_pos r)]
       show Presentation.subst (consSub (values r) (extendSub ids values r))
         (Presentation.rename wk (entry r)) = _
       rw [subst_consSub_rename_wk]
@@ -168,10 +168,10 @@ theorem subst_lookup_extendEntries {n : Nat} (Γ : Ctx Head n) (entry : (j : Nat
         (Presentation.rename wk (Ctx.lookup (extendEntries Γ entry r) ⟨i, by omega⟩)) = _
       rw [subst_consSub_rename_wk, subst_lookup_extendEntries Γ entry values r ⟨i, by omega⟩]
       by_cases hi : i < r
-      · rw [dif_pos hi, dif_pos (by omega : i + 1 < r + 1)]
+      · rw [dite_eq_left hi, dite_eq_left (by omega : i + 1 < r + 1)]
         exact congrArg (fun q => Presentation.subst (extendSub ids values q) (entry q))
           (show r - 1 - i = r + 1 - 1 - (i + 1) by omega)
-      · rw [dif_neg hi, dif_neg (by omega : ¬ i + 1 < r + 1)]
+      · rw [dite_eq_right hi, dite_eq_right (by omega : ¬ i + 1 < r + 1)]
         exact congrArg _ (Fin.ext (show i - r = i + 1 - (r + 1) by omega))
 
 
@@ -274,7 +274,7 @@ theorem CtxConstFree.of_hypCtx {T k : DeclName} {e : (i : Nat) → Tm Head i} {s
       rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hj, Option.getD_some]
       exact (recPositions_spec fields j hj).1
     show ConstFree f (if h : _ < fields.length then _ else _)
-    rw [dif_pos hl]
+    rw [dite_eq_left hl]
     trivial
   · trivial
 
@@ -358,7 +358,7 @@ theorem hypSub_callContexts {R : Rules Head} (freeCtx : CtxConstFree f (hypCtx T
       obtain ⟨xs, _, hcall, _, _⟩ := recCall_call f e s fields.length d hl C
       rw [h₁, hcall] at h
       exact appSpine_const_ne_var h
-    · rw [dif_neg hi] at lookup
+    · rw [dite_eq_right hi] at lookup
       rw [hypSub_at_pattern f e s d fields i hi] at h
       cases h
       exact Reduces.of_eq lookup
@@ -376,7 +376,7 @@ theorem hypSub_callContexts {R : Rules Head} (freeCtx : CtxConstFree f (hypCtx T
           (recCallType e s fields.length d ((recPositions fields).getD j 0) C))
         (fun j => recCall f e s fields.length d ((recPositions fields).getD j 0))
         (recPositions fields).length i
-      rw [dif_pos hi] at lookup
+      rw [dite_eq_left hi] at lookup
       refine lookup.trans ?_
       show Presentation.subst (extendSub ids _ _) (Presentation.rename (wkN _) _) = _
       rw [subst_extendSub_wkN, subst_ids, ← hl₁, htype]

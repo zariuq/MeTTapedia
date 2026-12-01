@@ -763,7 +763,7 @@ theorem existence_applied :
       some (⟨coreContext, [identityExistence]⟩ : Output) else none).bind
     (fun result => some (⟨result.context, #[] ++ result.theorems.toArray,
       #[⟨existenceCommand, result.theorems⟩]⟩ : State))) = some withExistence
-  rw [if_pos existence_formation]
+  rw [ite_eq_left existence_formation]
   rfl
 
 theorem existence_checked :
@@ -811,9 +811,9 @@ theorem defined_core_admitted :
   · have names : TypeNamesFresh coreContext.names identityTypeRequest ∧
         identityTypeRequest.typeVariables = sortedParameters identityTypeRequest.predicateSource :=
       ⟨identityType_admissible.1, identityType_admissible.2.2⟩
-    simp only [admitTypeInTheoryFromApplication, if_pos inputs, dif_pos represented,
-      dif_pos (core_includes.1 _ _ function_registered), dif_pos identityType_admissible.1,
-      admitType, if_pos names, sourceChecked]
+    simp only [admitTypeInTheoryFromApplication, ite_eq_left inputs, dite_eq_left represented,
+      dite_eq_left (core_includes.1 _ _ function_registered), dite_eq_left identityType_admissible.1,
+      admitType, ite_eq_left names, sourceChecked]
     rfl
   · simp [identityTypeRequest, identityPredicate, DefinitionAdapters.Controls.identityTerm,
       CanonicalTerm.applicationOfFunction, CanonicalTerm.constant, DBTerm.typeVariables,
@@ -832,7 +832,7 @@ theorem defined_type_admitted :
     rw [← admitTypeInTheory_eq_fromApplication _ _ _ _ _ identityType_application]
     exact defined_core_admitted
   simp only [core]
-  rw [dif_pos ((CanonicalTerm.isBoolB_eq_true_iff _).mpr (by rfl))]
+  rw [dite_eq_left ((CanonicalTerm.isBoolB_eq_true_iff _).mpr (by rfl))]
   rfl
 
 theorem defined_type_formation :
@@ -879,8 +879,8 @@ theorem type_definition_applied :
           ⟨typeCommand, result.theorems⟩⟩ : State))) = some withDefinedType
   have same : identityExistence.structuralSame identityTypeRequest.existence = true :=
     (Theorem.structuralSame_eq_true_iff _ _).mpr rfl
-  rw [if_pos same, defined_type_admitted]
-  simp only [defined_type_formation.1, defined_type_formation.2, and_self, if_true,
+  rw [ite_eq_left same, defined_type_admitted]
+  simp only [defined_type_formation.1, defined_type_formation.2, and_self, ite_true,
     Option.bind_some]
   rfl
 

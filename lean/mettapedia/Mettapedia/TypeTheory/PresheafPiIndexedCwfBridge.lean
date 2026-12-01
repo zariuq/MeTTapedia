@@ -52,7 +52,7 @@ theorem presheafGeneralPi_evaluation_baseChange
     (domain : target.Elements ⥤ Type u)
     (codomain : domain.Elements ⥤ Type u) :
     Functor.whiskerLeft
-        (CategoryOfElements.π (substitution.mapElements ⋙ domain))
+        (Functor.Elements.π (substitution.mapElements ⋙ domain))
         (presheafGeneralPi_formation_baseChangeIso
           substitution domain codomain).hom ≫
       Functor.whiskerLeft
@@ -86,7 +86,7 @@ theorem presheafGeneralPi_baseChange_hom_unique
           generalPiFamily (context := Cat.of target.Elements) domain codomain)
     (evaluation :
       Functor.whiskerLeft
-          (CategoryOfElements.π (substitution.mapElements ⋙ domain))
+          (Functor.Elements.π (substitution.mapElements ⋙ domain))
           candidate ≫
         Functor.whiskerLeft
           (mapPrecompElements substitution.mapElements domain)

@@ -39,7 +39,7 @@ private theorem erase_embedContext_fill_heq {target : (signature arity).Srt}
       simp only [RawContext.insert, dite_true]
       change erase ((embedContext inner).fill supplied) = inner.fill (erase supplied)
       exact eq_of_heq inductionHypothesis
-    · simp only [RawContext.insert, dif_neg same]
+    · simp only [RawContext.insert, dite_eq_right same]
       change erase (embed (siblings other same)) = siblings other same
       exact erase_embed (siblings other same)
   · intro target parallel inner sibling inductionHypothesis

@@ -72,11 +72,11 @@ theorem splitAtByte_rejoin (b : UInt8) (children : List (UInt8 × FTrie V))
     obtain ⟨k, c⟩ := hd
     simp only [splitAtByte] at hsplit
     by_cases hkb : (k == b) = true
-    · rw [if_pos hkb] at hsplit
+    · rw [ite_eq_left hkb] at hsplit
       simp only [Option.some.injEq, Prod.mk.injEq] at hsplit
       obtain ⟨rfl, rfl, rfl⟩ := hsplit
       simp [rejoinChildren, beq_iff_eq.mp hkb]
-    · rw [if_neg hkb] at hsplit
+    · rw [ite_eq_right hkb] at hsplit
       match hsplit' : splitAtByte b tl with
       | some (left', child', right') =>
         rw [hsplit'] at hsplit
@@ -163,11 +163,11 @@ theorem splitAtByte_lookupChild (b : UInt8) (rest : List UInt8)
     obtain ⟨k, c⟩ := hd
     simp only [splitAtByte] at hsplit
     by_cases hkb : (k == b) = true
-    · rw [if_pos hkb] at hsplit
+    · rw [ite_eq_left hkb] at hsplit
       simp only [Option.some.injEq, Prod.mk.injEq] at hsplit
       obtain ⟨_, hc, _⟩ := hsplit; subst hc
       simp only [FTrie.lookupChild, hkb, ↓reduceIte]
-    · rw [if_neg hkb] at hsplit
+    · rw [ite_eq_right hkb] at hsplit
       match hsplit' : splitAtByte b tl with
       | some (left', child', right') =>
         rw [hsplit'] at hsplit

@@ -133,7 +133,7 @@ theorem splice_keeps_or_lighter (law : Laws) (item : Pattern) :
     cases rest with
     | none =>
       by_cases same : kind = law.kind
-      · right; simp only [splice, same, if_true, weight_collection]; omega
+      · right; simp only [splice, same, ite_true, weight_collection]; omega
       · left; simp [splice, same]
     | some name => left; simp [splice]
   | apply label arguments =>

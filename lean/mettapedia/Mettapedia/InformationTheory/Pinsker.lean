@@ -170,8 +170,8 @@ theorem l1_sq_le_two_klSum {S : Type*} [Fintype S] (p q : Prob S)
   have hfilter : ∀ s, φ s = 0 ↔ q.1 s ≤ p.1 s := by
     intro s
     by_cases hs : q.1 s ≤ p.1 s
-    · simp [φ, if_pos hs, hs]
-    · simp [φ, if_neg hs, hs]
+    · simp [φ, ite_eq_left hs, hs]
+    · simp [φ, ite_eq_right hs, hs]
   have hset : univ.filter (fun s => φ s = 0) = univ.filter (fun s => q.1 s ≤ p.1 s) := by
     ext s
     simp only [Finset.mem_filter, Finset.mem_univ, true_and]

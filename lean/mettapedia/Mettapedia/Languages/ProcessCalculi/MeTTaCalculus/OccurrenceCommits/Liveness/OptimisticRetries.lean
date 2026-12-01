@@ -340,9 +340,9 @@ theorem oInv_next {σ : OState T O R} (inv : OInv label mode prog σ) {a : OLabe
         intro t' c' v' h
         by_cases same : t' = t
         · subst same
-          simp only [if_true] at h
+          simp only [ite_true] at h
           split_ifs at h
-        · simp only [same, if_false] at h
+        · simp only [same, ite_false] at h
           exact ⟨same, invalidate_eq_active h⟩
       simp only [oNext, isActive]
       refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
@@ -641,9 +641,9 @@ theorem allValid_next {refuse : OState T O R → T → Prop} (never : NeverInval
       simp only [oNext, isActive] at h
       by_cases same : t' = t
       · subst same
-        simp only [if_true] at h
+        simp only [ite_true] at h
         split_ifs at h
-      · simp only [same, if_false] at h
+      · simp only [same, ite_false] at h
         cases p : σ.phase t' with
         | active c₀ v₁ =>
             have v₁true : v₁ = true := valid t' c₀ v₁ p

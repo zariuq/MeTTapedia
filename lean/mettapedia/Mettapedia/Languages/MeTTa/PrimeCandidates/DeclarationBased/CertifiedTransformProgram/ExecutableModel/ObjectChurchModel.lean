@@ -773,7 +773,7 @@ theorem objectSchemas_valid {k : Nat} {L R : Tm Tower.Head k} (rule : objectSche
           exact all_valid type
     · change (if true = true then (SetProfile.eqInstance? e).map typeTerm else none) = some A
         at carrier
-      rw [if_pos rfl] at carrier
+      rw [ite_eq_left rfl] at carrier
       cases found : SetProfile.eqInstance? e with
       | none => rw [found] at carrier; cases carrier
       | some type =>

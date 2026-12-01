@@ -1148,7 +1148,7 @@ private theorem native_fields_tuple (world : World) (label : Bool) (scope : List
       cases rest with
       | nil =>
           have good := fun bad => here ((Spec.Type.Conformance.isEmptyOrErrorRel_iff_isEmptyOrError _).mpr bad)
-          simpa only [List.map_singleton, Completed.tupleSingleton, if_neg good] using
+          simpa only [List.map_singleton, Completed.tupleSingleton, ite_eq_right good] using
             Stateful.TupleRel.singleton (literal value List.mem_cons_self live)
       | cons next rest =>
           have remaining : ∀ child ∈ next :: rest, ¬IsEmptyOrErrorRel child.erase ∧ child.erase ≠ .symbol "Error" :=
@@ -1169,7 +1169,7 @@ private theorem native_fields_tuple (world : World) (label : Bool) (scope : List
             · obtain ⟨tail, shape⟩ := error
               simp only [Entry.Value.erase, List.map_cons, Atom.expression.injEq, List.cons.injEq] at shape
               exact headOfTail shape.1
-          simpa only [List.map_singleton, List.append_nil, Completed.tuplePrepend, if_neg clean] using combined
+          simpa only [List.map_singleton, List.append_nil, Completed.tuplePrepend, ite_eq_right clean] using combined
 
 def demandPut : Entry.Value := command "put" (.symbol "written-by-demand")
 def demandWritten (label : Bool) : World :=
@@ -1601,7 +1601,7 @@ private theorem bound_template_executes (label : Bool) (frame : Frame) (environm
       simp only [List.mem_cons, List.not_mem_nil, or_false] at found
       rcases found with rfl | rfl | rfl <;>
         exact let_reached_word label _ (by decide) (by decide) (by decide) (by decide)
-    · rw [execute, if_neg (by decide), if_pos rfl, if_pos (reached_has_unit label)]
+    · rw [execute, ite_eq_right (by decide), ite_eq_left rfl, ite_eq_left (reached_has_unit label)]
       congr 1
       funext other
       by_cases same : other = label
@@ -1843,7 +1843,7 @@ theorem authored_effectful_let (label : Bool) :
     have priority : SuccessPriorityRel (fun row : Result => isErrorAtom row.1.erase)
         ([(unitReply, result)].map (readResult .unmarked)) [(unitReply, result)] := by
       rw [raw]
-      simpa only [List.filter_cons, good, Bool.not_false, if_true, List.filter_nil] using
+      simpa only [List.filter_cons, good, Bool.not_false, ite_true, List.filter_nil] using
         (SuccessPriorityRel.successes (isError := fun row : Result => isErrorAtom row.1.erase)
           (raw := [(unitReply, result)]) ⟨_, List.mem_singleton_self _, good⟩)
     simpa only [List.map_singleton, unmarked_publish letInput.erase (unitReply, result) rfl] using

@@ -298,23 +298,23 @@ theorem valid_codeS {c : DeclName} {T : Tm Head 0} (declared : K.codeType c = so
     ValidTmS M .nil (.const c) T := by
   unfold Codes.codeType at declared
   by_cases hp : c = K.prop
-  · rw [if_pos hp] at declared
+  · rw [ite_eq_left hp] at declared
     cases declared
     rw [hp]
     exact valid_propS laws read
-  rw [if_neg hp] at declared
+  rw [ite_eq_right hp] at declared
   by_cases hh : c = K.holds
-  · rw [if_pos hh] at declared
+  · rw [ite_eq_left hh] at declared
     cases declared
     rw [hh]
     exact valid_holdsS laws read
-  rw [if_neg hh] at declared
+  rw [ite_eq_right hh] at declared
   by_cases hi : c = K.imp
-  · rw [if_pos hi] at declared
+  · rw [ite_eq_left hi] at declared
     cases declared
     rw [hi]
     exact valid_impS laws read
-  rw [if_neg hi] at declared
+  rw [ite_eq_right hi] at declared
   cases carrier : K.quantifiers c with
   | some A =>
       rw [carrier] at declared

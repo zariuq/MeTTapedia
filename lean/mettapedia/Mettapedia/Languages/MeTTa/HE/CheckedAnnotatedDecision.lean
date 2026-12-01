@@ -37,7 +37,7 @@ private theorem project_immediate (policy : RebuildPolicy) (before : Environment
   by_cases equal : left.erase = right.erase
   · simp [head, reduced, reduceInto, equal, immediate]
   · cases ltag : variableName left <;> cases rtag : variableName right <;>
-      simp only [head, reduced, reduceInto, equal, if_false, ltag, rtag] <;>
+      simp only [head, reduced, reduceInto, equal, ite_false, ltag, rtag] <;>
       split <;> rfl
 
 private theorem head_solved {policy : RebuildPolicy} {before after : Environment} {left right : Value}
@@ -63,7 +63,7 @@ private theorem right_binding (policy : RebuildPolicy) (before : Environment) (l
   have absent : variableName left = none := by cases left <;> simp_all [variableName, Value.erase]
   have differs : left.erase ≠ (Value.var name).erase := by simpa only [Value.erase] using notVar name
   have present : variableName (.var name) = some name := rfl
-  simp only [head, reduceInto, differs, if_false, absent, present, fresh]
+  simp only [head, reduceInto, differs, ite_false, absent, present, fresh]
 
 private theorem head_clash {policy : RebuildPolicy} {before after : Environment} {left right : Value}
     (clash : head policy before left right = .clash) :

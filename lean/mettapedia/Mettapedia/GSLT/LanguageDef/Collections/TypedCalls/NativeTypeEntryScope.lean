@@ -38,7 +38,7 @@ theorem same_authority_snapshot {size : Nat} (configuration : Source) (before : 
       (NativeTypingScopeOverlays.execute before.scope actions) (NativeTypingScopeOverlays.token before.scope) &&
       inheritedBound before.scope) = true
   · have flags := Bool.and_eq_true_iff.mp accepted
-    simp only [refresh, accepted, if_true]
+    simp only [refresh, accepted, ite_true]
     exact snapshot_validated configuration before.scope actions ((inheritedBound_iff _).mp flags.2) flags.1
   · dsimp only [refresh] at same
     split at same
@@ -57,10 +57,10 @@ theorem refreshed_sound {size : Nat} (configuration : Source) (external : Extern
       (snapshot configuration (refresh before actions).scope) external)
       (refreshImage before actions image).entries (refreshImage before actions image).states := by
   by_cases same : (refresh before actions).authority = before.authority
-  · simp only [refreshImage, same, if_true]
+  · simp only [refreshImage, same, ite_true]
     rw [same_authority_snapshot configuration before actions same]
     exact valid
-  · simp only [refreshImage, same, if_false]
+  · simp only [refreshImage, same, ite_false]
     exact empty_sound heap _ []
 
 theorem refreshed_state_ids {size : Nat} (before : Session size)
@@ -68,8 +68,8 @@ theorem refreshed_state_ids {size : Nat} (before : Session size)
     (valid : StateIdsPresent image.entries image.states) :
     StateIdsPresent (refreshImage before actions image).entries (refreshImage before actions image).states := by
   by_cases same : (refresh before actions).authority = before.authority
-  · simpa only [refreshImage, same, if_true] using valid
-  · simp only [refreshImage, same, if_false]
+  · simpa only [refreshImage, same, ite_true] using valid
+  · simp only [refreshImage, same, ite_false]
     intro entry impossible
     cases impossible
 
@@ -78,8 +78,8 @@ theorem refreshed_payloads_valid {size : Nat} (before : Session size)
     (valid : RetainedTypePayloads.Valid image.states) :
     RetainedTypePayloads.Valid (refreshImage before actions image).states := by
   by_cases same : (refresh before actions).authority = before.authority
-  · simpa only [refreshImage, same, if_true] using valid
-  · simp only [refreshImage, same, if_false]
+  · simpa only [refreshImage, same, ite_true] using valid
+  · simp only [refreshImage, same, ite_false]
     intro types impossible
     cases impossible
 

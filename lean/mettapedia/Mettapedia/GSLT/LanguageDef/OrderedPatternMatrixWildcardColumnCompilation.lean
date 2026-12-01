@@ -517,7 +517,7 @@ theorem compile?_all_correct
                                     by_cases present :
                                         query ∈ OPM.rigidPrefixKeys (row :: rows)
                                     · simp only [DecisionProgram.evalAll]
-                                      rw [branchExact, if_pos present,
+                                      rw [branchExact, ite_eq_left present,
                                         defaultExact]
                                       exact
                                         (OPM.runMatrixAll_constructor_decomposition
@@ -527,7 +527,7 @@ theorem compile?_all_correct
                                         Mettapedia.GSLT.LanguageDef.OrderedPatternMatrixCompilation.specializePrefix_eq_nil_of_not_mem_keys
                                           query (row :: rows) present
                                       simp only [DecisionProgram.evalAll]
-                                      rw [branchExact, if_neg present,
+                                      rw [branchExact, ite_eq_right present,
                                         defaultExact]
                                       have decomposition :=
                                         OPM.runMatrixAll_constructor_decomposition

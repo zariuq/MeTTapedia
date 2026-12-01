@@ -571,9 +571,9 @@ theorem embedAtom_iff {n : Nat} (a : Atom n) (env : Fin n → Nat) :
         exact ⟨z, (lt_body_iff left right env z).mpr hz⟩
   | dvd modulus term =>
       by_cases hmodulus : modulus = 0
-      · rw [embedAtom, if_pos hmodulus, Atom.sat, HenkinModel.denote, PreModel.denote]
+      · rw [embedAtom, ite_eq_left hmodulus, Atom.sat, HenkinModel.denote, PreModel.denote]
         simp [hmodulus]
-      · rw [embedAtom, if_neg hmodulus, Atom.sat]
+      · rw [embedAtom, ite_eq_right hmodulus, Atom.sat]
         refine (denote_ex_nat _ (envAt env)).trans ?_
         constructor
         · rintro ⟨z, hbody⟩
@@ -700,9 +700,9 @@ theorem embedAtom_baseOnly {n : Nat} (a : Atom n) : baseOnly (embedAtom a) = tru
           (by rw [baseOnly_weaken, embedLin_baseOnly]))
   | dvd modulus term =>
       by_cases hmodulus : modulus = 0
-      · rw [embedAtom, if_pos hmodulus]
+      · rw [embedAtom, ite_eq_left hmodulus]
         rfl
-      · rw [embedAtom, if_neg hmodulus]
+      · rw [embedAtom, ite_eq_right hmodulus]
         exact baseOnly_ex_base _
           (baseOnly_eq_base _ _
             (by rw [baseOnly_weaken, embedLin_baseOnly])

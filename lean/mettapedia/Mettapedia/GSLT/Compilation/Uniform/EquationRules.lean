@@ -462,8 +462,8 @@ theorem mem_equationQuantifiedClauses {language : LanguageDef} {equations : List
       · exact absurd backward List.not_mem_nil
   · rintro ⟨e, eIn, orientation, emitted, inside⟩
     cases orientation
-    · exact ⟨e, eIn, .inl (by rw [if_pos emitted]; exact inside)⟩
-    · exact ⟨e, eIn, .inr (by rw [if_pos emitted]; exact inside)⟩
+    · exact ⟨e, eIn, .inl (by rw [ite_eq_left emitted]; exact inside)⟩
+    · exact ⟨e, eIn, .inr (by rw [ite_eq_left emitted]; exact inside)⟩
 
 /-- **The clauses of a language**: its rules, the clauses of collections, of scopes, of lowering, of quantified
 premises, of data over a supply and of the moves of a run; and when its presentation has equations or laws, the
@@ -830,9 +830,9 @@ theorem orientationClauses_spec {language : LanguageDef} {equation : Equation} {
         obtain ⟨-, converseLowered⟩ := tripleChecked_spec converseOk
         refine ⟨fun _ => ⟨fun _ => shape, fun notRaw => absurd raw (by simp [notRaw]), triple, converse, ?_, ?_,
           rfl⟩, fun notEmitted => absurd emitted (by simp [notEmitted])⟩
-        · simp only [orientationTriple, raw, if_true]
+        · simp only [orientationTriple, raw, ite_true]
           exact tripleLowered
-        · simp only [orientationConverse, raw, if_true]
+        · simp only [orientationConverse, raw, ite_true]
           exact converseLowered
       · cases computed
       · cases computed
@@ -1365,7 +1365,7 @@ theorem clausesOf_generates {language : LanguageDef} {supply : List String} {pro
   obtain ⟨c, inside, isOf⟩ := allEquationClauses_generates equationsComputed e member
   refine ⟨c, ?_, isOf⟩
   unfold programOf
-  rw [if_neg (by simp [notFree_of_equation member])]
+  rw [ite_eq_right (by simp [notFree_of_equation member])]
   exact List.mem_append_right _ (by simp [inside])
 
 /-- **Where a clause of a compiled program comes from**, with its relation. -/
@@ -1470,7 +1470,7 @@ theorem clausesOf_spec {language : LanguageDef} {supply : List String} {program 
       c ∈ programOf language supply ruleCs equationCs :=
     fun notFree c inside => by
       unfold programOf
-      rw [if_neg (by simp [notFree])]
+      rw [ite_eq_right (by simp [notFree])]
       exact List.mem_append_right _ inside
   have collections : CollectionProgram (programOf language supply ruleCs equationCs) := by
     refine collectionProgram_of (fun c inside => prefixIn c (by simp only [List.mem_append] at inside ⊢; tauto)) (fun c inside => ?_)
@@ -1694,7 +1694,7 @@ theorem tripleChecked_canonical {lower : ℕ → Pattern → Pattern → List Pr
     (canonical : right.hasCanonicalBinderMetadata = true) (other : String) :
     tripleChecked lower relation name left right premises ≠ .error (.binderNames other) := by
   unfold tripleChecked
-  rw [if_pos canonical]
+  rw [ite_eq_left canonical]
   split
   · split <;> simp
   · simp
@@ -1825,7 +1825,7 @@ theorem arguments_of_inst {θ : ℕ → Expr} {arity : ℕ} {arguments : List Pa
   have at_ := congrArg (fun list => list[position]?) lists
   have inRange : position < arity := lengths ▸ below
   simp only [List.getElem?_map, List.getElem?_range inRange, Option.map_some, List.getElem?_eq_getElem below,
-    Option.some.injEq, if_neg (Nat.ne_of_lt inRange)] at at_
+    Option.some.injEq, ite_eq_right (Nat.ne_of_lt inRange)] at at_
   exact at_
 
 /-- The arguments a clause writes, the one at `index` replaced. -/
@@ -2157,7 +2157,7 @@ theorem derivesAt_inContext (valid : language.validate = []) (choice : Collectio
             · rw [← output]
               have filled := inst_argumentsTerm_set (θ := θ) (index := index) values contractumIs
               rw [lengthIs] at filled
-              rw [filled, List.set_eq_take_append_cons_drop, if_pos inBounds]
+              rw [filled, List.set_eq_take_append_cons_drop, ite_eq_left inBounds]
               simp [encode, OneHoleContext.fill]
     · intro bound element xs w typed occurs derived
       obtain ⟨c, member, isElement, θ, input, output, goals⟩ := derived
@@ -2339,15 +2339,15 @@ theorem complete_inContext (valid : language.validate = []) (choice : Collection
         else if position = arguments.length + 1 then bodyRow else arityRow
       have values : ∀ (position : ℕ) (below : position < arguments.length),
           θ position = encode arguments[position] := fun position below => by
-        simp only [θ, dif_pos below]
+        simp only [θ, dite_eq_left below]
       have contextIs : θ arguments.length = contextRow bound := by simp [θ]
       have bodyIs : θ (arguments.length + 1) = bodyRow := by
         simp only [θ]
-        rw [dif_neg (by omega), if_neg (by omega)]
+        rw [dite_eq_right (by omega), ite_eq_right (by omega)]
         simp
       have arityIs : θ (arguments.length + 2) = arityRow := by
         simp only [θ]
-        rw [dif_neg (by omega), if_neg (by omega), if_neg (by omega)]
+        rw [dite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
       have replacementIs := rowIs θ _ _ arityIs bodyIs
       have clause := derives_of_clause clauseIn θ (fun g inside => by
         simp only [argumentClause, List.mem_singleton] at inside
@@ -3473,7 +3473,7 @@ theorem bodies_openRows {guards : List Pattern} (data : isDataList guards = true
   rw [isBody] at offered
   have builtin : ∀ asked, builtinRelationTuples calling "Body" asked = [] := fun _ => by
     simp [builtinRelationTuples]
-  simp only [QueryPremises.queryRows, builtin, bodies, List.nil_append, if_pos, List.mem_singleton] at offered
+  simp only [QueryPremises.queryRows, builtin, bodies, List.nil_append, ite_eq_left, List.mem_singleton] at offered
   subst offered
   simp [isDataList, isData, data]
 

@@ -63,7 +63,7 @@ theorem jFree_untyped {n : Nat} {Γ : Tower.Ctx n} (args : List (Tower.Tm n)) {T
   have absent : ¬ allowed jName = true := by
     rw [jFree]
     exact Bool.false_ne_true
-  rw [if_neg absent] at declared
+  rw [ite_eq_right absent] at declared
   cases declared
 
 /-- In a stage without `id:eliminate`, its applications have no root step. -/

@@ -120,11 +120,11 @@ theorem finalize_commit
           · cases outcome <;>
               apply RunSegment.of_singleton (lookups := 1) (updates := 1) (receipts := 1) (allocations := 0) <;>
               intro work <;>
-              simp only [step, present, cached, dif_pos same, finalize, if_pos same,
+              simp only [step, present, cached, dite_eq_left same, finalize, ite_eq_left same,
                 retryResult, retryMachine, finished, recorded]
           · apply RunSegment.of_singleton (lookups := 1) (updates := 0) (receipts := 1) (allocations := 0)
             intro work
-            simp only [step, present, cached, dif_neg same, finalize, if_neg same,
+            simp only [step, present, cached, dite_eq_right same, finalize, ite_eq_right same,
               retryResult, retryMachine, finished, recorded]
       | suspended | value _ | stableFault _ =>
           apply RunSegment.of_singleton (lookups := 1) (updates := 0) (receipts := 1) (allocations := 0)
@@ -152,13 +152,13 @@ theorem finalize_successor
       | evaluating actual =>
           by_cases same : actual = owner
           · cases outcome <;>
-              simp only [step, control, present, cached, dif_pos same, List.mem_singleton] at member <;>
+              simp only [step, control, present, cached, dite_eq_left same, List.mem_singleton] at member <;>
               subst next <;>
-              simp only [finalize, present, cached, if_pos same, retryResult, retryMachine, finished, recorded,
+              simp only [finalize, present, cached, ite_eq_left same, retryResult, retryMachine, finished, recorded,
                 and_self]
-          · simp only [step, control, present, cached, dif_neg same, List.mem_singleton] at member
+          · simp only [step, control, present, cached, dite_eq_right same, List.mem_singleton] at member
             subst next
-            simp only [finalize, present, cached, if_neg same, retryResult, retryMachine, finished, recorded,
+            simp only [finalize, present, cached, ite_eq_right same, retryResult, retryMachine, finished, recorded,
               and_self]
       | suspended | value _ | stableFault _ =>
           simp only [step, control, present, cached, List.mem_singleton] at member

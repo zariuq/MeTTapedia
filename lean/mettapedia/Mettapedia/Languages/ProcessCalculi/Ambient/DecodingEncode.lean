@@ -385,7 +385,7 @@ private theorem decodeForm_atom_placed (step here : Nat) {component : Pattern}
   have placedHere : placedAt (.bvar here) component = true := by simp [placedAt, placed]
   have lifted : liftBVars 0 0 (Pattern.bvar here) = .bvar here := by simp [liftBVars]
   simp only [decodeForm, Prenex.atom, readPlaced_succ, lifted, List.filter_cons, placedHere,
-    Bool.not_true, Bool.false_eq_true, if_true, if_false, List.filter_nil, List.map_cons,
+    Bool.not_true, Bool.false_eq_true, ite_true, ite_false, List.filter_nil, List.map_cons,
     List.map_nil, Prenex.toPattern, Prenex.restricts, Prenex.body]
 
 /-- Uniform `EncodeFacts` constructor for a single non-marker, non-replication located component
@@ -455,7 +455,7 @@ theorem encodeFacts_capability {isLoc : Pattern → Prop} {here : Nat} {bound : 
     (fun _ h => by simp at h)
     (fun _ h => by simp [childOf, notMarker] at h)
     (fun found hn => by
-      simp only [nameOf, if_neg notMarker, if_pos listed, Option.some.injEq] at hn
+      simp only [nameOf, ite_eq_right notMarker, ite_eq_left listed, Option.some.injEq] at hn
       subst hn; exact ⟨nameVar, fun inside => nameApart (insideLoc_zero_imp inside)⟩)
     (fun _ _ _ _ hc _ => by
       simp only [Pattern.apply.injEq, List.cons.injEq, and_true] at hc
@@ -466,7 +466,7 @@ theorem encodeFacts_capability {isLoc : Pattern → Prop} {here : Nat} {bound : 
     (fun _ _ _ hc => by simp only [Pattern.apply.injEq] at hc; exact absurd hc.1 notCap)
     (fun _ _ _ _ hi _ => by simp at hi)
     (fun step enough => by
-      simp only [readComponent, if_neg notMarker, if_pos listed, if_pos nameVar, decomposed]
+      simp only [readComponent, ite_eq_right notMarker, ite_eq_left listed, ite_eq_left nameVar, decomposed]
       exact prefix_fill (ambientCapability_mem listed) (variable_typed nameTyped nameVar) (reads step enough))
 
 /-- **A prefix by a capability term's located form is one component, its continuation read canonically at its
@@ -492,7 +492,7 @@ theorem encodeFacts_cap {isLoc : Pattern → Prop} {here : Nat} {bound : List Ty
     (fun _ _ _ _ hc hl => by
       simp only [Pattern.apply.injEq] at hc; obtain ⟨rfl, -⟩ := hc; simp [capabilities] at hl)
     (fun msg hm => by
-      simp only [messageOf, if_true, Option.some.injEq] at hm
+      simp only [messageOf, ite_true, Option.some.injEq] at hm
       subst hm; exact ⟨messageIs, fun n hn inside => messageApart n hn (insideLoc_zero_imp inside)⟩)
     (fun _ _ _ hc => by
       simp only [Pattern.apply.injEq, List.cons.injEq, and_true, true_and] at hc
@@ -501,7 +501,7 @@ theorem encodeFacts_cap {isLoc : Pattern → Prop} {here : Nat} {bound : List Ty
       exact innerWell.mono locVariables (fun _ => insideLoc_zero_imp) (by simpa [insideLoc] using hereLoc))
     (fun _ _ _ _ hi _ => by simp at hi)
     (fun step enough => by
-      rw [readComponent_cap, if_pos messageIs]
+      rw [readComponent_cap, ite_eq_left messageIs]
       simp only [decodeAt]
       rw [decomposed]
       exact acap_fill (message_typed messageTyped messageIs) (reads step enough))
@@ -567,13 +567,13 @@ theorem encodeFacts_output {isLoc : Pattern → Prop} {here : Nat} {bound : List
     (fun _ hn => by simp [nameOf] at hn)
     (fun _ _ _ _ hc _ => by simp at hc)
     (fun msg hm => by
-      simp only [messageOf, if_pos isOutput, Option.some.injEq] at hm
+      simp only [messageOf, ite_eq_left isOutput, Option.some.injEq] at hm
       subst hm; exact ⟨messageIs, fun n hn inside => messageApart n hn (insideLoc_zero_imp inside)⟩)
     (fun _ _ _ hc => by simp at hc)
     (fun _ _ _ _ hi hl => by
       simp only [Pattern.apply.injEq] at hi; obtain ⟨rfl, -⟩ := hi
       exact absurd isOutput (not_output_of_input hl))
-    (fun _ _ => by rw [readComponent_output isOutput, if_pos messageIs]; exact .refl _)
+    (fun _ _ => by rw [readComponent_output isOutput, ite_eq_left messageIs]; exact .refl _)
 
 /-- **A replication's located form, its replicated molecules, reads back as the replication of its argument's
 reading.** -/
@@ -715,7 +715,7 @@ theorem decode_encode_sorted (names : NameContext free) :
         cases index with
         | zero => simp [liftIndex, underName]
         | succ index =>
-            simp only [liftIndex, show ¬ index + 1 < 1 by omega, if_false, Nat.add_sub_cancel, underName]
+            simp only [liftIndex, show ¬ index + 1 < 1 by omega, ite_false, Nat.add_sub_cancel, underName]
             exact namesApart index (by simpa using below)
       have sortedCons : ∀ sort : TypeExpr, sort = nameType ∨ sort = capType →
           ∀ type ∈ sort :: bound', type = nameType ∨ type = capType := by

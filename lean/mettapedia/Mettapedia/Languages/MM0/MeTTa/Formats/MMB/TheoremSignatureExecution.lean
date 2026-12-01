@@ -3200,15 +3200,15 @@ theorem contextWalk_canonical (sorts : List MMUResolution.Binding)
             cases flag : first.bound with
             | false =>
                 have within : ∀ rank ∈ first.deps, rank < (Statements.boundPositions earlier).length := by
-                  simpa only [flag, Bool.false_eq_true, if_false] using headValid
+                  simpa only [flag, Bool.false_eq_true, ite_false] using headValid
                 have selected := regular_dependencies earlier (first :: rest) first within
                 simp only [canonicalTypes, List.map_cons, contextWalk, lookup, flag,
-                  Bool.false_eq_true, if_false]
+                  Bool.false_eq_true, ite_false]
                 rw [selected]
                 simp [target, Data.binder, Data.dependencies, flag, boundPositions_append_single]
             | true =>
                 have singleton : first.deps = {(Statements.boundPositions earlier).length} := by
-                  simpa only [flag, if_true] using headValid
+                  simpa only [flag, ite_true] using headValid
                 simp [canonicalTypes, contextWalk, lookup, flag, singleton,
                   target, Data.binder, boundPositions_append_single]
           have restValid : PrefixValid ((earlier ++ [first]) ++ rest) := by
@@ -3335,10 +3335,10 @@ theorem prefixValid_of_loadArgs (sorts : List Kernel.SortInfo) (arguments : List
     position arguments[position] (List.getElem?_eq_getElem position.isLt)
   cases flag : arguments[position].bound with
   | false =>
-      simp only [flag, Bool.false_eq_true, if_false] at checked ⊢
+      simp only [flag, Bool.false_eq_true, ite_false] at checked ⊢
       intro rank member
       exact Finset.mem_range.mp (checked member)
-  | true => simpa only [flag, if_true] using checked
+  | true => simpa only [flag, ite_true] using checked
 
 theorem context_canonical_of_loadArgs (sorts : List MMUResolution.Binding) (arguments : List ExprType)
     (information : List Kernel.SortInfo) (loaded : Formats.MMB.State)

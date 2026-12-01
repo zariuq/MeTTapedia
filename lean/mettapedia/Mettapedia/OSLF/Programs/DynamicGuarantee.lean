@@ -151,13 +151,13 @@ theorem infer_complete {Γ : List GType} {t : Term} {A : GType} (typed : HasType
   | bool => rfl
   | add _ _ hA hB iha ihb =>
     simp only [infer, iha, ihb, consisB_iff.mpr hA, consisB_iff.mpr hB, Bool.and_self,
-      if_true]
+      ite_true]
   | ite _ hC _ _ hM ihc iht ihe =>
-    simp only [infer, ihc, iht, ihe, consisB_iff.mpr hC, if_true, hM]
+    simp only [infer, ihc, iht, ihe, consisB_iff.mpr hC, ite_true, hM]
   | lam _ ih => simp only [infer, ih, Option.map_some]
   | app _ _ hD hAD hC ihf iha =>
-    simp only [infer, ihf, iha, hD, hC, consisB_iff.mpr hAD, if_true]
-  | asc _ hAB ih => simp only [infer, ih, consisB_iff.mpr hAB, if_true]
+    simp only [infer, ihf, iha, hD, hC, consisB_iff.mpr hAD, ite_true]
+  | asc _ hAB ih => simp only [infer, ih, consisB_iff.mpr hAB, ite_true]
 
 /-- **Type inference is the typing relation.** -/
 theorem infer_iff {Γ : List GType} {t : Term} {A : GType} : infer Γ t = some A ↔ HasType Γ t A :=

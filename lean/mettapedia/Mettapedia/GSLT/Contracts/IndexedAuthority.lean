@@ -326,7 +326,7 @@ theorem no_arrow_into_consume (a : Access) :
   rintro ⟨φ⟩
   have update := φ.2
   change FrameUpdate (crossingTransport φ.1 a) Access.consume at update
-  simp only [crossingTransport, and_self, if_true] at update
+  simp only [crossingTransport, and_self, ite_true] at update
   exact Access.not_frameUpdate_read_consume (fun c separate => update c rfl)
 
 /-- **Revocation breaks the Cartesian property**: the projection of revoking

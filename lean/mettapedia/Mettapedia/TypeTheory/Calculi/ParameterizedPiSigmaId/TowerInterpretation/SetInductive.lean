@@ -1221,7 +1221,7 @@ theorem iota_valid (names : (ctors.map (·.1)).Nodup)
     have motiveTyped : motive ∈ tracePiSet (consts T) fun _ => heads v := by
       have member := sat 0 (by omega)
       have unfolded : iotaEntry T v ctors fields 0 = recEntry T v ctors 0 :=
-        if_pos (Nat.zero_le _)
+        ite_eq_left (Nat.zero_le _)
       rw [unfolded] at member
       exact member
     have methodsTyped : ∀ (j : Nat) (c : ZFSetInductive.Constructor.{u}),
@@ -1233,7 +1233,7 @@ theorem iota_valid (names : (ctors.map (·.1)).Nodup)
       have belowj : j < ctors.length := ZFSetInductive.some_index_lt entryj
       have member := sat (j + 1) (by omega)
       have unfolded : iotaEntry T v ctors fields (j + 1) = recEntry T v ctors (j + 1) :=
-        if_pos (Nat.succ_le_of_lt belowj)
+        ite_eq_left (Nat.succ_le_of_lt belowj)
       have first : ev heads consts (liftTm (.var (Fin.last j) : Tm Head (j + 1)))
           (envOf (motive :: rest) (j + 1)) = motive := envOf_last (motive :: rest) j
       rw [unfolded, recEntry_method T v ctors entryj, ev_caseType (reading.apply entryj),
@@ -1249,7 +1249,7 @@ theorem iota_valid (names : (ctors.map (·.1)).Nodup)
       have member := sat (ctors.length + 1 + j) (by omega)
       have unfolded : iotaEntry T v ctors fields (ctors.length + 1 + j) =
           Presentation.liftClosed ((fields.getD j .recursive).type T) := by
-        rw [iotaEntry, if_neg (by omega), Nat.add_sub_cancel_left]
+        rw [iotaEntry, ite_eq_right (by omega), Nat.add_sub_cancel_left]
       rw [unfolded, ev_fieldType] at member
       have same : (rest.drop ctors.length).getD j ∅ =
           (motive :: rest).getD (ctors.length + 1 + j) ∅ := by

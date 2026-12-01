@@ -352,10 +352,10 @@ theorem mem_codeVars_renCode (ρ : Path) (own : List X) :
   | .fn _, _, h => by simp [renCode, codeVars] at h
   | .var n, m, h => by
       by_cases hk : ownKey own n = true
-      · simp only [renCode, hk, if_true, codeVars, List.mem_singleton] at h
+      · simp only [renCode, hk, ite_true, codeVars, List.mem_singleton] at h
         exact Or.inr ⟨n, by simp [codeVars], hk, h⟩
       · have hk' : ownKey own n = false := by simpa using hk
-        simp only [renCode, hk, Bool.false_eq_true, if_false, codeVars, List.mem_singleton] at h
+        simp only [renCode, hk, Bool.false_eq_true, ite_false, codeVars, List.mem_singleton] at h
         subst h
         exact Or.inl ⟨by simp [codeVars], hk'⟩
   | .pvar _, _, h => by simp [renCode, codeVars] at h
@@ -768,22 +768,22 @@ theorem matchCodeIn_eq_refineRun :
       | true =>
           cases hg : contextualVal bound t with
           | none =>
-              simp only [if_true]
+              simp only [ite_true]
               rfl
           | some g =>
-              simp only [if_true, Option.map_some, Option.bind_some]
+              simp only [ite_true, Option.map_some, Option.bind_some]
               rw [refineRun_cons]
               cases refineStep σ (n, g) <;> rfl
       | false =>
-          simp only [Bool.false_eq_true, if_false]
+          simp only [Bool.false_eq_true, ite_false]
           cases t with
           | var m =>
               dsimp only
               cases CodeId.same n m with
               | true =>
-                  rw [if_pos rfl, if_pos rfl, Option.bind_some, refineRun_nil]
+                  rw [ite_eq_left rfl, ite_eq_left rfl, Option.bind_some, refineRun_nil]
               | false =>
-                  simp only [Bool.false_eq_true, if_false, Option.bind_none]
+                  simp only [Bool.false_eq_true, ite_false, Option.bind_none]
           | sym _ | fn _ | pvar _ | lam _ _ _ | app _ _ | quote _ | pquote _ | ctx _ _ | letP _ _ _ | alt _ _ =>
               rfl
   | _, .pvar x, t, σ => by
@@ -792,9 +792,9 @@ theorem matchCodeIn_eq_refineRun :
           simp only [matchCodeIn, matchCodeStepsIn]
           cases CodeId.same x y with
           | true =>
-              rw [if_pos rfl, if_pos rfl, Option.bind_some, refineRun_nil]
+              rw [ite_eq_left rfl, ite_eq_left rfl, Option.bind_some, refineRun_nil]
           | false =>
-              simp only [Bool.false_eq_true, if_false, Option.bind_none]
+              simp only [Bool.false_eq_true, ite_false, Option.bind_none]
       | sym _ | fn _ | var _ | lam _ _ _ | app _ _ | quote _ | pquote _ | ctx _ _ | letP _ _ _ | alt _ _ =>
           rfl
   | bound, .lam x₁ own₁ b₁, t, σ => by
@@ -803,10 +803,10 @@ theorem matchCodeIn_eq_refineRun :
           simp only [matchCodeIn, matchCodeStepsIn]
           cases CodeId.same x₁ x₂ && decide (own₁ = own₂) with
           | true =>
-              rw [if_pos rfl, if_pos rfl]
+              rw [ite_eq_left rfl, ite_eq_left rfl]
               exact matchCodeIn_eq_refineRun (bound ++ [x₂]) b₁ b₂ σ
           | false =>
-              simp only [Bool.false_eq_true, if_false, Option.bind_none]
+              simp only [Bool.false_eq_true, ite_false, Option.bind_none]
       | sym _ | fn _ | var _ | pvar _ | app _ _ | quote _ | pquote _ | ctx _ _ | letP _ _ _ | alt _ _ =>
           rfl
   | bound, .app p₁ p₂, t, σ => by
@@ -905,8 +905,8 @@ theorem matchCodeIn_eq_refineRun :
       | sym s₂ =>
           simp only [matchCodeIn, matchCodeStepsIn]
           by_cases h : s₁ = s₂
-          · rw [if_pos h, if_pos h, Option.bind_some, refineRun_nil]
-          · rw [if_neg h, if_neg h]; rfl
+          · rw [ite_eq_left h, ite_eq_left h, Option.bind_some, refineRun_nil]
+          · rw [ite_eq_right h, ite_eq_right h]; rfl
       | fn _ | var _ | pvar _ | lam _ _ _ | app _ _ | quote _ | pquote _ | ctx _ _ | letP _ _ _ | alt _ _ =>
           rfl
   | _, .fn F₁, t, σ => by
@@ -914,8 +914,8 @@ theorem matchCodeIn_eq_refineRun :
       | fn F₂ =>
           simp only [matchCodeIn, matchCodeStepsIn]
           by_cases h : F₁ = F₂
-          · rw [if_pos h, if_pos h, Option.bind_some, refineRun_nil]
-          · rw [if_neg h, if_neg h]; rfl
+          · rw [ite_eq_left h, ite_eq_left h, Option.bind_some, refineRun_nil]
+          · rw [ite_eq_right h, ite_eq_right h]; rfl
       | sym _ | var _ | pvar _ | lam _ _ _ | app _ _ | quote _ | pquote _ | ctx _ _ | letP _ _ _ | alt _ _ =>
           rfl
   | _, .quote c₁, t, σ => by
@@ -924,9 +924,9 @@ theorem matchCodeIn_eq_refineRun :
           simp only [matchCodeIn, matchCodeStepsIn]
           cases codeEq c₁ c₂ with
           | true =>
-              rw [if_pos rfl, if_pos rfl, Option.bind_some, refineRun_nil]
+              rw [ite_eq_left rfl, ite_eq_left rfl, Option.bind_some, refineRun_nil]
           | false =>
-              simp only [Bool.false_eq_true, if_false, Option.bind_none]
+              simp only [Bool.false_eq_true, ite_false, Option.bind_none]
       | sym _ | fn _ | var _ | pvar _ | lam _ _ _ | app _ _ | pquote _ | ctx _ _ | letP _ _ _ | alt _ _ =>
           rfl
   | bound, .pquote pc, t, σ => by

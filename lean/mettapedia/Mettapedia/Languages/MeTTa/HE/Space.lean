@@ -956,7 +956,7 @@ private theorem freeSuffix_spec (avoid : List String) (name : String) :
   | 0, index => Or.inr ⟨rfl, fun _ bound => absurd bound (Nat.not_lt_zero _)⟩
   | budget + 1, index => by
       by_cases taken : suffixName name index ∈ avoid
-      · simp only [freeSuffix, taken, if_true]
+      · simp only [freeSuffix, taken, ite_true]
         rcases freeSuffix_spec avoid name budget (index + 1) with fresh | ⟨result, earlier⟩
         · exact Or.inl fresh
         · refine Or.inr ⟨by omega, fun offset bound => ?_⟩
@@ -966,7 +966,7 @@ private theorem freeSuffix_spec (avoid : List String) (name : String) :
               have := earlier offset (by omega)
               rwa [show index + 1 + offset = index + (offset + 1) by omega] at this
       · left
-        simpa only [freeSuffix, taken, if_false] using taken
+        simpa only [freeSuffix, taken, ite_false] using taken
 
 /-- With a budget equal to the length of `avoid`, the search always succeeds:
 the candidates are pairwise distinct spellings, so they cannot all be avoided. -/
@@ -1450,7 +1450,7 @@ theorem capture_stable {before after : AtomicRead} (depth extra : Nat) (pattern 
   have closed : (run (read before depth) (program pattern)).reads.all
       (fun sampled => sampled.2.isSome) = true := by
     by_contra incomplete
-    simp only [capture, if_neg incomplete] at complete
+    simp only [capture, ite_eq_right incomplete] at complete
     cases complete
   have valid : Agrees (read after (depth + extra)) (run (read before depth) (program pattern)).reads := by
     rintro ⟨request,value⟩ found
@@ -1470,8 +1470,8 @@ theorem capture_stable {before after : AtomicRead} (depth extra : Nat) (pattern 
         have later := matchCovered_mono depth extra (.merge hit incoming) known
         have answer := matchCovered_stable depth extra (.merge hit incoming) known
         change mergeBindings hit incoming (depth + extra) = mergeBindings hit incoming depth at answer
-        rw [read, if_pos later, answer]
-        simpa only [read, if_pos known] using replied
+        rw [read, ite_eq_left later, answer]
+        simpa only [read, ite_eq_left known] using replied
   have equal := run_eq_of_agrees (read before depth) (read after (depth + extra)) (program pattern) valid
   simpa only [capture, equal] using complete
 

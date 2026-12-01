@@ -200,7 +200,7 @@ theorem check_vocabulary_exact (fragment : Fragment)
   split
   · rename_i same
     subst fragment
-    simp only [checkedVocabulary, full_accepts, full_certificateAllowed, Bool.true_and, if_true]
+    simp only [checkedVocabulary, full_accepts, full_certificateAllowed, Bool.true_and, ite_true]
   · rfl
 
 theorem check_exact (fragment : Fragment) (certificate : Certificates.Refinement.Certificate D)

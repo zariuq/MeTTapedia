@@ -122,7 +122,7 @@ theorem clauseWM_total_eq_totalMass
   intro w
   change (if constraintQueryHolds [] w then M.worldWeight support w else 0) = M.worldWeight support w
   -- if (∀ c ∈ [], w c.1 = c.2) then worldWeight else 0 = worldWeight
-  rw [if_pos]
+  rw [ite_eq_left]
   intro c hc; exact absurd hc List.not_mem_nil
 
 /-- Source evidence from the clause WM matches the semantic mass evidence. -/

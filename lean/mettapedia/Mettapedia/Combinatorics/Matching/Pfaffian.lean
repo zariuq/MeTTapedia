@@ -39,7 +39,7 @@ decreasing_by
 
 omit [Fintype V] in
 @[simp] theorem pfSum_empty (W : Sym2 (V × C) → R) (c : V → C) : pfSum W c ∅ = 1 := by
-  rw [pfSum, dif_neg Finset.not_nonempty_empty]
+  rw [pfSum, dite_eq_right Finset.not_nonempty_empty]
 
 omit [Fintype V] in
 /-- The defining recursion, at the smallest site `u` of `S`. -/
@@ -49,7 +49,7 @@ theorem pfSum_min (W : Sym2 (V × C) → R) (c : V → C) {S : Finset V} {u : V}
       (-1) ^ (pos S v + 1) * W (Sym2.map (paint c) s(u, v)) * pfSum W c ((S.erase u).erase v) := by
   have h : S.Nonempty := ⟨u, hu⟩
   have hm : S.min' h = u := le_antisymm (Finset.min'_le S u hu) (hmin _ (S.min'_mem h))
-  rw [pfSum, dif_pos h, hm]
+  rw [pfSum, dite_eq_left h, hm]
 
 /-! ### Positions -/
 
@@ -87,7 +87,7 @@ theorem pfSum_of_odd (W : Sym2 (V × C) → R) (c : V → C) {S : Finset V} (hS 
     rcases Nat.eq_zero_or_pos S.card with h0 | h0
     · exact absurd (h0 ▸ (⟨0, rfl⟩ : Even 0)) hS
     · exact h0)
-  rw [pfSum, dif_pos hne]
+  rw [pfSum, dite_eq_left hne]
   refine Finset.sum_eq_zero fun v hv => ?_
   have hm := S.min'_mem hne
   have hcard : ((S.erase (S.min' hne)).erase v).card + 2 = S.card := by
@@ -108,7 +108,7 @@ theorem pfSum_congr (W W' : Sym2 (V × C) → R) (c : V → C) {S : Finset V}
   induction hn : S.card using Nat.strong_induction_on generalizing S with
   | _ n ih =>
   by_cases hne : S.Nonempty
-  · rw [pfSum, dif_pos hne, pfSum, dif_pos hne]
+  · rw [pfSum, dite_eq_left hne, pfSum, dite_eq_left hne]
     refine Finset.sum_congr rfl fun v hv => ?_
     have hm := S.min'_mem hne
     have hvS : v ∈ S := Finset.mem_of_mem_erase hv
@@ -129,7 +129,7 @@ theorem pfSum_congr_colour (W : Sym2 (V × C) → R) {c c' : V → C} {S : Finse
   induction hn : S.card using Nat.strong_induction_on generalizing S with
   | _ n ih =>
   by_cases hne : S.Nonempty
-  · rw [pfSum, dif_pos hne, pfSum, dif_pos hne]
+  · rw [pfSum, dite_eq_left hne, pfSum, dite_eq_left hne]
     refine Finset.sum_congr rfl fun v hv => ?_
     have hm := S.min'_mem hne
     have hvS : v ∈ S := Finset.mem_of_mem_erase hv
@@ -260,21 +260,21 @@ theorem pfSum_expand (W : Sym2 (V × C) → R) (c : V → C) {S : Finset V} {u :
     have e4 := pos_erase (Finset.mem_erase.mpr ⟨hwm, hw'⟩) v
     have e5 := pos_erase hu w
     have e6 := pos_erase (Finset.mem_erase.mpr ⟨hvu, hv'⟩) w
-    rw [if_pos hmu] at e1
-    rw [if_pos hmv] at e3
+    rw [ite_eq_left hmu] at e1
+    rw [ite_eq_left hmv] at e3
     apply neg_one_pow_congr
     rcases lt_or_gt_of_ne hwu with h1 | h1 <;> rcases lt_or_gt_of_ne hvw with h2 | h2
-    · rw [if_pos h1] at e2; rw [if_neg (not_lt.mpr h1.le)] at e5
-      rw [if_neg (not_lt.mpr h2.le)] at e4; rw [if_pos h2] at e6
+    · rw [ite_eq_left h1] at e2; rw [ite_eq_right (not_lt.mpr h1.le)] at e5
+      rw [ite_eq_right (not_lt.mpr h2.le)] at e4; rw [ite_eq_left h2] at e6
       omega
-    · rw [if_pos h1] at e2; rw [if_neg (not_lt.mpr h1.le)] at e5
-      rw [if_pos h2] at e4; rw [if_neg (not_lt.mpr h2.le)] at e6
+    · rw [ite_eq_left h1] at e2; rw [ite_eq_right (not_lt.mpr h1.le)] at e5
+      rw [ite_eq_left h2] at e4; rw [ite_eq_right (not_lt.mpr h2.le)] at e6
       omega
-    · rw [if_neg (not_lt.mpr h1.le)] at e2; rw [if_pos h1] at e5
-      rw [if_neg (not_lt.mpr h2.le)] at e4; rw [if_pos h2] at e6
+    · rw [ite_eq_right (not_lt.mpr h1.le)] at e2; rw [ite_eq_left h1] at e5
+      rw [ite_eq_right (not_lt.mpr h2.le)] at e4; rw [ite_eq_left h2] at e6
       omega
-    · rw [if_neg (not_lt.mpr h1.le)] at e2; rw [if_pos h1] at e5
-      rw [if_pos h2] at e4; rw [if_neg (not_lt.mpr h2.le)] at e6
+    · rw [ite_eq_right (not_lt.mpr h1.le)] at e2; rw [ite_eq_left h1] at e5
+      rw [ite_eq_left h2] at e4; rw [ite_eq_right (not_lt.mpr h2.le)] at e6
       omega
 
 end MatchingPfaffian

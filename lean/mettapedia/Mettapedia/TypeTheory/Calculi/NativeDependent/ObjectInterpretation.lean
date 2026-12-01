@@ -24,7 +24,7 @@ variable (D : Cᵒᵖ ⥤ Type u)
 
 /-- Every extended context binds another object of the given presheaf. -/
 def objectFamily (P : Cᵒᵖ ⥤ Type u) : DisplayedFamily P :=
-  CategoryOfElements.π P ⋙ D
+  Functor.Elements.π P ⋙ D
 
 /-- The empty context and successive object binders are independent of
 atomic predicates and proof declarations. -/

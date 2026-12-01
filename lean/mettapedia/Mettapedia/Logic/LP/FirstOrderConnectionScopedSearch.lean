@@ -42,7 +42,7 @@ private theorem reduce_source_checked (source : Nat → ConnFOCNF σ) (uFuel nex
               have same : .step_reduce selected :: tail = trace := by
                 simpa only [tryReducePathFO, unified, solved, Option.some.injEq] using computed
               subst trace
-              simp only [replayFOClauseSource, if_pos (within selected (by simp)), unified]
+              simp only [replayFOClauseSource, ite_eq_left (within selected (by simp)), unified]
               exact sound _ tail solved
 
 private theorem extend_clause_source_checked (source : Nat → ConnFOCNF σ) (uFuel nextScope : Nat)
@@ -73,7 +73,7 @@ private theorem extend_clause_source_checked (source : Nat → ConnFOCNF σ) (uF
                 simpa only [tryExtendClauseFO, unified, solved, Option.some.injEq] using computed
               subst trace
               have belongs : clause ∈ source nextScope ∧ selected ∈ clause := ⟨installed, within selected (by simp)⟩
-              simp only [replayFOClauseSource, if_pos belongs, unified]
+              simp only [replayFOClauseSource, ite_eq_left belongs, unified]
               exact sound _ tail solved
 
 private theorem extend_source_checked (source : Nat → ConnFOCNF σ) (uFuel nextScope : Nat)
@@ -183,7 +183,7 @@ theorem connProveFOClauseSourceDFS_complete_of_checked_trace (source : Nat → C
               cases step with
               | step_reduce selected =>
                   by_cases member : selected ∈ path
-                  · simp only [replayFOClauseSource, if_pos member] at checked
+                  · simp only [replayFOClauseSource, ite_eq_left member] at checked
                     cases unified : unifyComplementLit? uFuel literal selected with
                     | none => simp only [unified, Bool.false_eq_true] at checked
                     | some substitution =>
@@ -196,10 +196,10 @@ theorem connProveFOClauseSourceDFS_complete_of_checked_trace (source : Nat → C
                           (pl := selected) (θ := substitution)
                           member unified (earlier nextScope _ steps smaller tailChecked)
                         exact ⟨found, by simp only [connProveFOClauseSourceDFS, reduced]⟩
-                  · simp only [replayFOClauseSource, if_neg member, Bool.false_eq_true] at checked
+                  · simp only [replayFOClauseSource, ite_eq_right member, Bool.false_eq_true] at checked
               | step_extend clause selected =>
                   by_cases member : clause ∈ source nextScope ∧ selected ∈ clause
-                  · simp only [replayFOClauseSource, if_pos member] at checked
+                  · simp only [replayFOClauseSource, ite_eq_left member] at checked
                     cases unified : unifyComplementLit? uFuel literal selected with
                     | none => simp only [unified, Bool.false_eq_true] at checked
                     | some substitution =>
@@ -217,7 +217,7 @@ theorem connProveFOClauseSourceDFS_complete_of_checked_trace (source : Nat → C
                           uFuel literal rest path path with
                         | some result => exact ⟨result, by simp only [connProveFOClauseSourceDFS, reduced]⟩
                         | none => exact ⟨found, by simpa only [connProveFOClauseSourceDFS, reduced] using extended⟩
-                  · simp only [replayFOClauseSource, if_neg member, Bool.false_eq_true] at checked
+                  · simp only [replayFOClauseSource, ite_eq_right member, Bool.false_eq_true] at checked
 
 theorem connProveScopedFODFS_unsatisfiable (clauses : ConnFOCNF σ) (uFuel fuel : Nat)
     (root : ConnFOClause σ) (proof : FOProofObj σ.scoped)

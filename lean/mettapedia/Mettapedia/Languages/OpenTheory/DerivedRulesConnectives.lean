@@ -403,7 +403,7 @@ theorem conj {hyp hyp' : Finset CanonicalTerm} {p q : DBTerm}
   have hpair := abs _ (mkComb (apTerm hselector (eqtIntro hp)) (eqtIntro hq)) fresh
   simp only [closeFreeAt, DBTerm.closeFreeAt_of_not_freeOccurrence absentP,
     DBTerm.closeFreeAt_of_not_freeOccurrence absentQ, sourceVarSame_eq_true_iff,
-    if_true, closeFreeAt_truthDB] at hpair
+    ite_true, closeFreeAt_truthDB] at hpair
   exact convRule (sym (andAppDB_beta hp.inferType hq.inferType)) hpair
 
 /-- `⊢ (λf. f p q) s = s p q`. -/
@@ -569,7 +569,7 @@ theorem existsIntroApp {hyp : Finset CanonicalTerm} {A : Ty} {predicate argument
   have hgen := gen _ hdisch fun occurs => fresh (freeInHypotheses_mono hsubset occurs)
   simp only [closeFreeAt_impAppDB, closeFreeAt_forallAppDB, closeFreeAt,
     DBTerm.closeFreeAt_of_not_freeOccurrence absentPredicate, sourceVarSame_eq_true_iff,
-    if_true] at hgen
+    ite_true] at hgen
   exact weaken (convRule (sym (existsAppDB_beta hpredicate)) hgen) hsubset h.hyp_isBool
 
 /-- EXISTS: from `A ⊢ t[u/x]` derive `A ⊢ ∃x. t`. -/
@@ -597,7 +597,7 @@ theorem chooseOfImp {hyp hyp' : Finset CanonicalTerm} {predicate concl : DBTerm}
   obtain ⟨-, hconcl, -⟩ :=
     (inferType_binary_iff DefinedConnectives.impDB_inferType).mp himp.inferType
   have hgen := gen sourceVar himp fresh
-  simp only [closeFreeAt_impAppDB, closeFreeAt, sourceVarSame_eq_true_iff, if_true,
+  simp only [closeFreeAt_impAppDB, closeFreeAt, sourceVarSame_eq_true_iff, ite_true,
     DBTerm.closeFreeAt_of_not_freeOccurrence absentPredicate,
     DBTerm.closeFreeAt_of_not_freeOccurrence absentConcl] at hgen
   have hinstance := spec (convRule (existsAppDB_beta hpredicate) hexists) hconcl
@@ -670,7 +670,7 @@ private theorem orAppDB_of_matrix {hyp : Finset CanonicalTerm} {p q : DBTerm}
   obtain ⟨name, ty⟩ := sourceVar
   subst hbool
   have hgen := gen _ h fresh
-  simp only [closeFreeAt_impAppDB, closeFreeAt, sourceVarSame_eq_true_iff, if_true,
+  simp only [closeFreeAt_impAppDB, closeFreeAt, sourceVarSame_eq_true_iff, ite_true,
     DBTerm.closeFreeAt_of_not_freeOccurrence absentP,
     DBTerm.closeFreeAt_of_not_freeOccurrence absentQ] at hgen
   exact convRule (sym (orAppDB_beta hp hq)) hgen

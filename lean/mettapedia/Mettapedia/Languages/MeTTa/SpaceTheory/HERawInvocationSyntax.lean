@@ -177,20 +177,20 @@ theorem metta_entry_agrees_on_nonfailure {policy : ReentryPolicy} {status : Stat
   cases entered with
   | stopped bad => exact (clean bad).elim
   | pass _ typed keeps =>
-    simp only [mettaEntryAction, (metaTypeRel_iff.mp typed), if_pos keeps]
+    simp only [mettaEntryAction, (metaTypeRel_iff.mp typed), ite_eq_left keeps]
   | held _ refused reused held =>
     have retained : policy = .reuse ∧ status = .held := ⟨reused,held⟩
-    simp only [mettaEntryAction,getMetaType,if_neg refused,if_pos retained]
+    simp only [mettaEntryAction,getMetaType,ite_eq_right refused,ite_eq_left retained]
   | cast _ typed refused scalar allowed =>
     unfold mettaEntryAction
-    rw [metaTypeRel_iff.mp typed,if_neg refused]
+    rw [metaTypeRel_iff.mp typed,ite_eq_right refused]
     rcases scalar with ⟨_,rfl⟩ | ⟨_,rfl⟩ | rfl
     · rfl
     · rfl
     · have active := allowed rfl
       cases policy <;> cases status <;> simp_all [Atom.unit]
   | expression _ refused active =>
-    simp only [mettaEntryAction,getMetaType,if_neg refused,List.isEmpty_cons,Bool.false_eq_true,if_false]
+    simp only [mettaEntryAction,getMetaType,ite_eq_right refused,List.isEmpty_cons,Bool.false_eq_true,ite_false]
     cases policy <;> cases status <;> simp_all
 
 theorem metta_entry_exact_on_nonfailure {policy : ReentryPolicy} {status : Status}

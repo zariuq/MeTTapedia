@@ -323,12 +323,12 @@ theorem unknownInv_step {r : Runner A} (inv : UnknownInv r) (e : RunnerEvent A) 
       · dsimp only at h ⊢
         by_cases wasBegun : r.status x = .begun
         · simp [wasBegun] at h
-        · simp only [wasBegun, if_false] at h
+        · simp only [wasBegun, ite_false] at h
           exact inv.absentNone x h
       · dsimp only at h ⊢
         by_cases wasBegun : r.status x = .begun
         · simp [wasBegun] at h
-        · simp only [wasBegun, if_false] at h
+        · simp only [wasBegun, ite_false] at h
 
 omit [DecidableEq A] in
 theorem unknownInv_fresh : UnknownInv (Runner.fresh : Runner A) :=

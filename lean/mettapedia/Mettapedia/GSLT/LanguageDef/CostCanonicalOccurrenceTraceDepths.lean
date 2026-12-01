@@ -292,7 +292,7 @@ mutual
             by_cases parallel :
                 collectionType = declaration.parallelCollection
             · subst collectionType
-              rw [dif_pos rfl]
+              rw [dite_eq_left rfl]
               let phaseEquality :
                   canonicalizeByDepths key declaration availableDepth
                       scopeDepth
@@ -321,7 +321,7 @@ mutual
                     normalizedElements finalOccurrence).trans
                 (CostStaticFVarOccurrence.castRoot_name phaseEquality
                   occurrence)))
-            · rw [dif_neg parallel]
+            · rw [dite_eq_right parallel]
               let phaseEquality :
                   canonicalizeByDepths key declaration availableDepth
                       scopeDepth

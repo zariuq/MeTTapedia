@@ -80,7 +80,7 @@ theorem deviation_bound_tendsto_zero (θ : Set.Icc (0:ℝ) 1) (ε : ℝ) (hε : 
   -- Connect to the if-then-else form
   apply Tendsto.congr' _ h1
   filter_upwards [eventually_gt_atTop 0] with n hn'
-  simp only [hn', dif_pos]
+  simp only [hn', dite_eq_left]
   rfl
 
 /-- For any ε > 0, there exists N such that for n ≥ N,
@@ -95,7 +95,7 @@ theorem deviation_bound_eventually_small (θ : Set.Icc (0:ℝ) 1) (ε : ℝ) (h�
   intro n hn hn_pos
   have hn' : n ≥ N := Nat.le_of_succ_le hn
   specialize hN n hn'
-  simp only [hn_pos, dif_pos, Real.dist_eq, sub_zero] at hN
+  simp only [hn_pos, dite_eq_left, Real.dist_eq, sub_zero] at hN
   have h_nonneg : 0 ≤ θ.val * (1 - θ.val) / n / ε^2 := by
     apply div_nonneg
     apply div_nonneg

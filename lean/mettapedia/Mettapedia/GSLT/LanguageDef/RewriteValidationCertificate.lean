@@ -103,7 +103,7 @@ theorem Certificate.patternsClean
       (constructorLabels language) rewrite.typeContext rewrite.premises
       rewrite.left rewrite.right = [] := by
   unfold LanguageDef.validateRulePatterns
-  simp only [certificate.allPatternsScoped, if_true,
+  simp only [certificate.allPatternsScoped, ite_true,
     List.append_eq_nil_iff, true_and]
   refine ⟨⟨⟨?_, ?_⟩, ?_⟩, ?_⟩
   · apply List.flatMap_eq_nil_iff.mpr

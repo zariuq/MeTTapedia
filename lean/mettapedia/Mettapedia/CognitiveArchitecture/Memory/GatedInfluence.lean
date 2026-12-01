@@ -83,9 +83,9 @@ theorem curated_determined_by_decisions (k : Nat) (s : State) (acts : List Act) 
     | edit t => exact ih _
     | promote t =>
       by_cases ok : k ≤ (distinct (supporters s t)).length
-      · simp only [run, ok, decide_true, if_true, replay]
+      · simp only [run, ok, decide_true, ite_true, replay]
         exact ih _
-      · simp only [run, ok, decide_false, Bool.false_eq_true, if_false, replay]
+      · simp only [run, ok, decide_false, Bool.false_eq_true, ite_false, replay]
         exact ih _
 
 /-! ## A design with a second, direct channel -/
@@ -159,7 +159,7 @@ theorem one_principal_no_promotion (k p : Nat) (hk : 2 ≤ k) (s : State) (acts 
         exact hs e he
       have hlen := distinct_length_le_one all
       have notok : ¬ k ≤ (distinct (supporters s t)).length := by omega
-      simp only [run, notok, decide_false, Bool.false_eq_true, if_false]
+      simp only [run, notok, decide_false, Bool.false_eq_true, ite_false]
       intro d hd
       simp only [List.mem_cons] at hd
       rcases hd with rfl | hd

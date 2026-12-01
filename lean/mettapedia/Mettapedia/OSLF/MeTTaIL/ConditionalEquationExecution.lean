@@ -407,7 +407,7 @@ theorem queryResults_indexed_complete (relEnv : RelationEnv) (language : Languag
           (relationQueryStep relEnv language root relation arguments).zipIdx :=
         List.mem_zipIdx_iff_getElem?.mpr atResult
       unfold FocusedRelationQueryExecution.queryResults
-      simp only [supported, Bool.false_eq_true, if_false, projected]
+      simp only [supported, Bool.false_eq_true, ite_false, projected]
       apply List.mem_filterMap.mpr
       exact ⟨(alternative.result, resultIndex), selected, by simp [reconciled]⟩
 
@@ -433,7 +433,7 @@ theorem queryResults_complete (relEnv : RelationEnv) (language : LanguageDef)
         simp [List.getElem?_eq_getElem below, atOrdinal]
       refine ⟨ordinal, ?_⟩
       unfold FocusedRelationQueryExecution.queryResults
-      simp only [supported, Bool.false_eq_true, if_false, projected]
+      simp only [supported, Bool.false_eq_true, ite_false, projected]
       apply List.mem_filterMap.mpr
       exact ⟨(result, ordinal), selected, by simp [reconciled]⟩
 
@@ -476,7 +476,7 @@ theorem mem_typedQueryResults_iff (relEnv : RelationEnv) (language : LanguageDef
           bound.length index relation arguments initial ∧
         checkAssignment language free bound rule spec final = true := by
   by_cases supported : arguments.all queryArgumentSupported = true
-  · simp only [typedQueryResults, supported, if_true, List.mem_filter, true_and]
+  · simp only [typedQueryResults, supported, ite_true, List.mem_filter, true_and]
   · simp [typedQueryResults, supported]
 
 def runQueries (relEnv : RelationEnv) (language : LanguageDef)
@@ -840,10 +840,10 @@ theorem applyRuleAtOutcome_complete (relEnv : RelationEnv) (language : LanguageD
         List.mem_zipIdx_iff_getElem?.mpr position
       have queryMember := runQueries_complete (supported spec declared) premises
       have finished := finishTyped?_complete language free bound expected rule spec receipt readout targetSorted
-      simp only [applyRuleAtOutcome, sourceChecked, if_true, declared, admitted, receiptsFor,
+      simp only [applyRuleAtOutcome, sourceChecked, ite_true, declared, admitted, receiptsFor,
         List.mem_flatMap]
       refine ⟨(receipt.captured, receipt.matchIndex), selected, ?_⟩
-      simp only [capturedChecked, if_true, List.mem_filterMap]
+      simp only [capturedChecked, ite_true, List.mem_filterMap]
       exact ⟨(receipt.completed, receipt.history), queryMember, finished⟩
 
 theorem applyRuleAtOutcome_iff (relEnv : RelationEnv) (language : LanguageDef)
@@ -1063,7 +1063,7 @@ theorem queryPending_unavailable (relEnv : RelationEnv) (language : LanguageDef)
       (.relationQuery relation arguments :: rest) assignment =
         [.unavailableProjection index assignment] := by
   simp only [queryPending, supported, argumentsSupported, Bool.not_true, Bool.false_eq_true,
-    if_false, unavailable]
+    ite_false, unavailable]
 
 theorem applyRuleAtOutcome_source_rejected (relEnv : RelationEnv) (language : LanguageDef)
     (free : FreeTypeContext) (bound : List TypeExpr) (expected : TypeExpr)
@@ -1071,7 +1071,7 @@ theorem applyRuleAtOutcome_source_rejected (relEnv : RelationEnv) (language : La
     (rejected : checkOpenPatternWellSorted language free bound expected source = false) :
     applyRuleAtOutcome relEnv language free bound expected rule source =
       ⟨[], [.sourceRejected]⟩ := by
-  simp only [applyRuleAtOutcome, rejected, Bool.false_eq_true, if_false]
+  simp only [applyRuleAtOutcome, rejected, Bool.false_eq_true, ite_false]
 
 end Mettapedia.OSLF.MeTTaIL.ConditionalEquationExecution
 
@@ -1131,7 +1131,7 @@ theorem checkAssignment_finiteFree (language : LanguageDef)
   apply checkAssignment_congrFree
   intro name value member freeName variableMember
   rw [FreeTypeContext.ofList_entriesOn]
-  apply if_pos
+  apply ite_eq_left
   exact List.mem_flatMap.mpr ⟨(name, value), member, variableMember⟩
 
 
@@ -1143,7 +1143,7 @@ theorem checkAssignment_snapshot (language : LanguageDef) (free : FreeTypeContex
       bound rule spec assignment = checkAssignment language free bound rule spec assignment := by
   apply checkAssignment_congrFree
   intro captureName value member name occurs
-  rw [FreeTypeContext.ofList_entriesOn, if_pos]
+  rw [FreeTypeContext.ofList_entriesOn, ite_eq_left]
   exact covers name (List.mem_flatMap.mpr ⟨(captureName, value), member, occurs⟩)
 theorem assignment_free_names_covered (footprint : List String) (assignment : Assignment)
     (stored : assignmentFreeWithin footprint assignment) :

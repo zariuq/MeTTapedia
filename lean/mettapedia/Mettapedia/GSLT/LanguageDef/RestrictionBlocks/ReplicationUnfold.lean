@@ -84,7 +84,7 @@ theorem size_argument_lt {form : Prenex} (atomic : form.Atomic block.toBlock) {c
   have partIs : ∀ pattern, partOf block block.replicate pattern = canonicalOf block pattern := by
     intro pattern
     unfold partOf
-    rw [if_neg restrictFresh, if_neg multisetFresh]
+    rw [ite_eq_right restrictFresh, ite_eq_right multisetFresh]
   have readIs : recanon block (rename relabel (placeValue block form.components kept)) =
       .apply block.replicate [canonicalOf block (rename relabel argument)] := by
     rw [keptIs, rename_apply, List.map_cons, List.map_nil, recanon_apply, List.map_cons, List.map_nil, partIs]
@@ -134,7 +134,7 @@ theorem mentions_lift_false {count index : Nat} (below : index < count) (pattern
   intro mentioned
   rw [mentions_iff, freeIn_rename] at mentioned
   obtain ⟨original, _, maps⟩ := mentioned
-  simp only [shiftAbove, Nat.not_lt_zero, if_false] at maps
+  simp only [shiftAbove, Nat.not_lt_zero, ite_false] at maps
   omega
 
 omit multisetFresh fresh restrictFresh in
@@ -144,7 +144,7 @@ theorem rename_lower_lift (count : Nat) (pattern : Pattern) :
   conv_rhs => rw [← rename_id pattern]
   apply rename_congr
   intro index _
-  simp only [Function.comp_apply, shiftAbove, Nat.not_lt_zero, if_false, id]
+  simp only [Function.comp_apply, shiftAbove, Nat.not_lt_zero, ite_false, id]
   rw [groupIndex_above (by omega)]
   simp
 
@@ -424,7 +424,7 @@ theorem isCopy_molecule {count : Nat} {components : List Pattern}
     rw [rename_comp]
     apply rename_congr
     intro position _
-    simp only [Function.comp_apply, shiftAbove, Nat.not_lt_zero, if_false, shiftIs]
+    simp only [Function.comp_apply, shiftAbove, Nat.not_lt_zero, ite_false, shiftIs]
     rw [groupIndex_above (by omega), outsideOf_length usedNodup usedBelow]
     omega
   rw [argumentIs, renamedArgument]
@@ -455,7 +455,7 @@ theorem isCopy_molecule {count : Nat} {components : List Pattern}
   · intro component inComponents replicated
     rw [(below_all fresh restrictFresh (size canonical + 1)).sized canonical (Nat.lt_succ_self _)
       (shiftAbove 0 count) (fun first second same => by
-        simp only [shiftAbove, Nat.not_lt_zero, if_false] at same
+        simp only [shiftAbove, Nat.not_lt_zero, ite_false] at same
         omega), canonicalFixed]
     have inRestricted : component ∈ (restrictTo block ⟨count, components⟩ group).components := by
       obtain ⟨place, inItems, rfl⟩ := List.mem_map.mp inComponents
@@ -608,7 +608,7 @@ theorem normal_par_replicatedOf {form : Prenex} (atomic : form.Atomic block.toBl
     exact isReplicated_bang _
   set lift := rename (shiftAbove 0 count) with liftIs
   have liftInjective : Function.Injective (shiftAbove 0 count) := fun first second same => by
-    simp only [shiftAbove, Nat.not_lt_zero, if_false] at same
+    simp only [shiftAbove, Nat.not_lt_zero, ite_false] at same
     omega
   have parIs : (Prenex.mk count components).par ⟨0, entries⟩ = ⟨count, components ++ entries.map lift⟩ := by
     simp only [Prenex.par, Nat.add_zero, Prenex.mk.injEq, true_and]
@@ -735,7 +735,7 @@ theorem normal_par_replicatedOf {form : Prenex} (atomic : form.Atomic block.toBl
           exact ⟨by omega, (mentions_iff _ _).mpr free⟩
         rw [alone] at inKeys
         cases inKeys
-      simp only [Function.comp_apply, id, shiftAbove, Nat.not_lt_zero, if_false]
+      simp only [Function.comp_apply, id, shiftAbove, Nat.not_lt_zero, ite_false]
       rw [groupIndex_above far, List.length_nil]
       omega
     conv_lhs => rw [back]

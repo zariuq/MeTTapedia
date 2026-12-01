@@ -740,13 +740,14 @@ private theorem inheritedRewrite_validate
 
 theorem language_validate : language.validate = [] := by
   apply LanguageDef.validate_eq_nil_of_concreteSyntaxAndRewrites
-  all_goals try decide +kernel
-  intro rewrite membership
-  simp only [language_rewrites, List.mem_append] at membership
-  rcases membership with inherited | authored
-  · exact inheritedRewrite_validate rewrite inherited
-  · exact RewriteValidationCertificate.validateRewrite_eq_nil_of_all
-      constructorLabels_nodup authoredRewrites_checked rewrite authored
+  case hrewriteValid =>
+    intro rewrite membership
+    simp only [language_rewrites, List.mem_append] at membership
+    rcases membership with inherited | authored
+    · exact inheritedRewrite_validate rewrite inherited
+    · exact RewriteValidationCertificate.validateRewrite_eq_nil_of_all
+        constructorLabels_nodup authoredRewrites_checked rewrite authored
+  all_goals decide +kernel
 
 def validated : ValidatedLanguageDef := ⟨language, language_validate⟩
 

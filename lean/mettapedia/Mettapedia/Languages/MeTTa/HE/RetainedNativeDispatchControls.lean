@@ -295,7 +295,7 @@ private theorem leaf_grows (world : World) (label : Bool) (depth extra : Nat)
     else none) = some answers at complete
   have covered : work.all (matchCovered depth) = true := by
     by_contra outside
-    simp only [if_neg outside] at complete
+    simp only [ite_eq_right outside] at complete
     cases complete
   have grows : work.all (matchCovered (depth + extra)) = true :=
     List.all_eq_true.mpr fun request member =>
@@ -305,8 +305,8 @@ private theorem leaf_grows (world : World) (label : Bool) (depth extra : Nat)
       matchCovered_stable depth extra request (List.all_eq_true.mp covered request member)
   change (if work.all (matchCovered (depth + extra)) then
     some (work.flatMap (evalMatch (depth + extra))) else none) = some answers
-  rw [if_pos grows,answer]
-  simpa only [if_pos covered] using complete
+  rw [ite_eq_left grows,answer]
+  simpa only [ite_eq_left covered] using complete
 
 /-- The concrete capture does not depend on exhausting the matcher's fuel. -/
 theorem capture_depth_stable (extra : Nat) :

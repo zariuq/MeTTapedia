@@ -78,11 +78,11 @@ theorem exactE2Payload_strict_extension_eq_none
       obtain ⟨head, rest⟩ := fields
       simp only [hDecode, Option.bind_some] at hPayload
       by_cases hRest : rest = []
-      · rw [if_pos hRest] at hPayload
+      · rw [ite_eq_left hRest] at hPayload
         have hHead : head = payload := Option.some.inj hPayload
         rw [e2decode_append_of_success hDecode suffix]
         simp [hRest, hSuffix]
-      · rw [if_neg hRest] at hPayload
+      · rw [ite_eq_right hRest] at hPayload
         simp at hPayload
 
 /-! ## The induced prefix-free machine -/
@@ -151,12 +151,12 @@ theorem source_program_of_selfDelimitingConditionalMachine
           obtain ⟨head, rest⟩ := fields
           simp only [hDecode, Option.bind_some] at hExact
           by_cases hRest : rest = []
-          · rw [if_pos hRest] at hExact
+          · rw [ite_eq_left hRest] at hExact
             have hHead : head = payload := Option.some.inj hExact
             subst rest
             subst head
             rfl
-          · rw [if_neg hRest] at hExact
+          · rw [ite_eq_right hRest] at hExact
             simp at hExact
 
 /-- The explicit negative machine example: a nonempty suffix after a complete

@@ -51,7 +51,7 @@ theorem conversion_of_reaches {environment : Environment} {source target : Tm}
       have edge : checkEdge environment.terms ⟨step, false⟩ = true := valid
       have first : Conversion environment.terms source step.target := by
         have := edge_sound environment.terms ⟨step, false⟩ edge
-        simpa only [Edge.source, Edge.target, Bool.false_eq_true, if_false, sourceEq] using this
+        simpa only [Edge.source, Edge.target, Bool.false_eq_true, ite_false, sourceEq] using this
       exact Relation.EqvGen.trans _ _ _ first rest
 
 /-- A found path witnesses reaching. -/

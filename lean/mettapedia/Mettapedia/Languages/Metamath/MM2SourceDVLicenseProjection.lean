@@ -256,7 +256,7 @@ theorem pair_mem_firstMarkedPairs_markOccurrencesFrom
   | nil => simp [markOccurrencesFrom, firstMarkedPairs]
   | cons head rest induction =>
       by_cases headSeen : head ∈ seen
-      · simp only [markOccurrencesFrom, markOccurrenceKind, if_pos headSeen,
+      · simp only [markOccurrencesFrom, markOccurrenceKind, ite_eq_left headSeen,
           firstMarkedPairs]
         rw [induction]
         constructor
@@ -278,7 +278,7 @@ theorem pair_mem_firstMarkedPairs_markOccurrencesFrom
           have pairNotSeenAppend : pair ∉ seen ++ [head] := by
             simp [pairNotSeen, pairNeHead]
           exact ⟨pairRest, pairNotSeenAppend⟩
-      · simp only [markOccurrencesFrom, markOccurrenceKind, if_neg headSeen,
+      · simp only [markOccurrencesFrom, markOccurrenceKind, ite_eq_right headSeen,
           firstMarkedPairs, List.mem_cons]
         rw [induction]
         constructor

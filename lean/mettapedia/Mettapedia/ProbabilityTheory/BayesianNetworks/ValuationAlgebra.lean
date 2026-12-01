@@ -640,7 +640,7 @@ lemma perm_filter_partition (p : Valuation V β K → Bool) (fs : List (Valuatio
       by_cases h : p a = true
       · simp [List.filter, h, ih, List.cons_append]
       · have h' : p a = false := by
-          exact eq_false_of_ne_true h
+          exact Bool.eq_false_of_ne_true h
         have ih' : fs.Perm (fs.filter p ++ fs.filter (fun x => !p x)) := ih
         have hcons : (a :: fs).Perm (a :: (fs.filter p ++ fs.filter (fun x => !p x))) := by
           exact ih'.cons a

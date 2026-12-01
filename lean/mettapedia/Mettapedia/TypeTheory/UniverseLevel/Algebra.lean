@@ -133,7 +133,7 @@ theorem lookupParam_none_of_forall_lt {ps : List (Nat × Nat)} {i : Nat}
   | nil => rfl
   | cons b rest ih =>
       simp only [lookupParam]
-      rw [if_neg (Nat.ne_of_lt (h b (by simp)))]
+      rw [ite_eq_right (Nat.ne_of_lt (h b (by simp)))]
       exact ih (fun c hc => h c (by simp [hc]))
 
 theorem lookupParam_none_of_sorted_head_lt {ps : List (Nat × Nat)}
@@ -156,10 +156,10 @@ theorem lookupParam_unique_of_sorted {ps : List (Nat × Nat)}
   | cons b rest ih =>
       simp only [lookupParam] at h₁ h₂
       by_cases hEq : i = b.1
-      · rw [if_pos hEq] at h₁ h₂
+      · rw [ite_eq_left hEq] at h₁ h₂
         simp at h₁ h₂
         omega
-      · rw [if_neg hEq] at h₁ h₂
+      · rw [ite_eq_right hEq] at h₁ h₂
         exact ih (sorted_tail hSort) h₁ h₂
 
 /-- The offsets-fold version of accumulator absorption. -/
@@ -194,11 +194,11 @@ theorem supOffsets_ge_of_lookup {ps : List (Nat × Nat)} {i k : Nat}
   | cons b rest ih =>
       simp only [lookupParam] at h
       by_cases hEq : i = b.1
-      · rw [if_pos hEq] at h
+      · rw [ite_eq_left hEq] at h
         rw [Option.some.injEq] at h
         rw [supOffsets_cons, h]
         exact Nat.le_max_right _ _
-      · rw [if_neg hEq] at h
+      · rw [ite_eq_right hEq] at h
         rw [supOffsets_cons]
         exact Nat.le_trans (ih h) (Nat.le_max_left _ _)
 
@@ -226,14 +226,14 @@ theorem eq_of_mem_lookupParam_sorted {ps : List (Nat × Nat)} {i l : Nat}
       obtain ⟨j, l'⟩ := b
       cases hx with
       | head =>
-          rw [lookupParam, if_pos rfl] at h
+          rw [lookupParam, ite_eq_left rfl] at h
           exact Option.some.inj h
       | tail _ hmem =>
           have hNeq : i ≠ j := by
             have hlt := (List.pairwise_cons.mp hs).1 (i, l) hmem
             exact Nat.ne_of_gt hlt
           exact ih (sorted_tail hs) hmem
-            (by rwa [lookupParam, if_neg hNeq] at h)
+            (by rwa [lookupParam, ite_eq_right hNeq] at h)
 
 /-- Membership in a sorted atom list determines a successful lookup. -/
 theorem lookupParam_eq_some_of_mem {ps : List (Nat × Nat)} {i k : Nat}
@@ -244,12 +244,12 @@ theorem lookupParam_eq_some_of_mem {ps : List (Nat × Nat)} {i k : Nat}
   | cons b rest ih =>
       obtain ⟨j, l⟩ := b
       cases hx with
-      | head => rw [lookupParam, if_pos rfl]
+      | head => rw [lookupParam, ite_eq_left rfl]
       | tail _ hmem =>
           have hij : i ≠ j := by
             have hlt := (List.pairwise_cons.mp hs).1 (i, k) hmem
             exact Nat.ne_of_gt hlt
-          rw [lookupParam, if_neg hij]
+          rw [lookupParam, ite_eq_right hij]
           exact ih (sorted_tail hs) hmem
 
 /-- A successful lookup is a membership. -/
@@ -261,10 +261,10 @@ theorem mem_of_lookupParam_eq_some {ps : List (Nat × Nat)} {i k : Nat}
       obtain ⟨j, l⟩ := b
       simp only [lookupParam] at h
       by_cases hij : i = j
-      · rw [if_pos hij] at h
+      · rw [ite_eq_left hij] at h
         rw [hij, ← Option.some.inj h]
         exact List.Mem.head rest
-      · rw [if_neg hij] at h
+      · rw [ite_eq_right hij] at h
         exact List.Mem.tail _ (ih h)
 
 /-! ### Insertion -/
@@ -292,16 +292,16 @@ theorem key_eq_of_mem_insertParam {i k : Nat} {ps : List (Nat × Nat)}
       unfold insertParam at hx
       by_cases hij : i = j
       · subst hij
-        rw [if_pos rfl] at hx
+        rw [ite_eq_left rfl] at hx
         rcases List.mem_cons.mp hx with rfl | hmem
         · exact .inl rfl
         · exact .inr ⟨x, List.Mem.tail _ hmem, rfl⟩
       · by_cases hl : i < j
-        · rw [if_neg hij, if_pos hl] at hx
+        · rw [ite_eq_right hij, ite_eq_left hl] at hx
           rcases List.mem_cons.mp hx with rfl | hmem
           · exact .inl rfl
           · exact .inr ⟨x, hmem, rfl⟩
-        · rw [if_neg hij, if_neg hl] at hx
+        · rw [ite_eq_right hij, ite_eq_right hl] at hx
           rcases List.mem_cons.mp hx with rfl | hmem
           · exact .inr ⟨(j, l), by simp, rfl⟩
           · rcases ih hmem with h | ⟨y, hy, hf⟩
@@ -319,11 +319,11 @@ theorem sorted_insert {i k : Nat} {ps : List (Nat × Nat)}
       unfold insertParam
       by_cases hij : i = j
       · subst hij
-        rw [if_pos rfl]
+        rw [ite_eq_left rfl]
         exact Sorted.snd_irrelevant (a := (i, l))
           (b := (i, max k l)) rfl hs
       · by_cases hl : i < j
-        · rw [if_neg hij, if_pos hl]
+        · rw [ite_eq_right hij, ite_eq_left hl]
           show List.Pairwise (fun x y => x.1 < y.1)
             ((i, k) :: (j, l) :: rest)
           rw [List.pairwise_cons]
@@ -331,7 +331,7 @@ theorem sorted_insert {i k : Nat} {ps : List (Nat × Nat)}
           rcases List.mem_cons.mp hx with rfl | hmem
           · exact hl
           · exact lt_trans hl ((List.pairwise_cons.mp hs).1 _ hmem)
-        · rw [if_neg hij, if_neg hl]
+        · rw [ite_eq_right hij, ite_eq_right hl]
           show List.Pairwise (fun x y => x.1 < y.1)
             ((j, l) :: insertParam i k rest)
           rw [List.pairwise_cons]
@@ -354,14 +354,14 @@ theorem lookupParam_insert_self {i k : Nat} {ps : List (Nat × Nat)}
       unfold insertParam
       by_cases hij : i = j
       · subst hij
-        rw [if_pos rfl, lookupParam, if_pos rfl, lookupParam, if_pos rfl]
+        rw [ite_eq_left rfl, lookupParam, ite_eq_left rfl, lookupParam, ite_eq_left rfl]
         rfl
       · by_cases hl : i < j
-        · rw [if_neg hij, if_pos hl, lookupParam, if_pos rfl,
+        · rw [ite_eq_right hij, ite_eq_left hl, lookupParam, ite_eq_left rfl,
             lookupParam_none_of_sorted_head_lt hs hl, Option.getD_none]
           simp
-        · rw [if_neg hij, if_neg hl, lookupParam, if_neg hij,
-            ih (sorted_tail hs), lookupParam, if_neg hij]
+        · rw [ite_eq_right hij, ite_eq_right hl, lookupParam, ite_eq_right hij,
+            ih (sorted_tail hs), lookupParam, ite_eq_right hij]
 
 /-- Insertion under a different parameter leaves the entry alone. -/
 theorem lookupParam_insert_other {i j k : Nat} {ps : List (Nat × Nat)}
@@ -374,14 +374,14 @@ theorem lookupParam_insert_other {i j k : Nat} {ps : List (Nat × Nat)}
       unfold insertParam
       by_cases hjj : j = j'
       · subst hjj
-        rw [if_pos rfl, lookupParam, lookupParam, if_neg hij, if_neg hij]
+        rw [ite_eq_left rfl, lookupParam, lookupParam, ite_eq_right hij, ite_eq_right hij]
       · by_cases hl : j < j'
-        · rw [if_neg hjj, if_pos hl, lookupParam, if_neg hij]
-        · rw [if_neg hjj, if_neg hl]
+        · rw [ite_eq_right hjj, ite_eq_left hl, lookupParam, ite_eq_right hij]
+        · rw [ite_eq_right hjj, ite_eq_right hl]
           by_cases hij' : i = j'
           · subst hij'
-            rw [lookupParam, if_pos rfl, lookupParam, if_pos rfl]
-          · rw [lookupParam, if_neg hij', lookupParam, if_neg hij']
+            rw [lookupParam, ite_eq_left rfl, lookupParam, ite_eq_left rfl]
+          · rw [lookupParam, ite_eq_right hij', lookupParam, ite_eq_right hij']
             exact ih (sorted_tail hs)
 
 /-- Merging preserves sortedness. -/
@@ -414,7 +414,7 @@ theorem lookupParam_map_succ {ps : List (Nat × Nat)} {i k : Nat} :
       simp only [lookupParam]
       by_cases hij : i = j
       · subst hij
-        rw [if_pos rfl, if_pos rfl]
+        rw [ite_eq_left rfl, ite_eq_left rfl]
         constructor
         · intro h
           rw [Option.some.injEq] at h
@@ -431,7 +431,7 @@ theorem lookupParam_map_succ {ps : List (Nat × Nat)} {i k : Nat} :
           | succ k =>
               simp only [Nat.add_sub_cancel_right] at h
               exact congrArg (· + 1) h.1
-      · rw [if_neg hij, if_neg hij]
+      · rw [ite_eq_right hij, ite_eq_right hij]
         exact ih
 
 /-- Sorted atom lists with the same lookup function are equal. -/
@@ -442,12 +442,12 @@ theorem params_eq_of_lookup_eq :
   | [], b :: _, _, _, h => by
       have hb := h b.1
       rw [lookupParam] at hb
-      rw [lookupParam, if_pos rfl] at hb
+      rw [lookupParam, ite_eq_left rfl] at hb
       exact absurd hb.symm (Option.some_ne_none b.2)
   | b :: _, [], _, _, h => by
       have hb := h b.1
       rw [lookupParam] at hb
-      rw [lookupParam, if_pos rfl] at hb
+      rw [lookupParam, ite_eq_left rfl] at hb
       exact absurd hb (Option.some_ne_none b.2)
   | b₁ :: rest₁, b₂ :: rest₂, hs₁, hs₂, h => by
       obtain ⟨a₁, k₁⟩ := b₁
@@ -456,7 +456,7 @@ theorem params_eq_of_lookup_eq :
       simp only [lookupParam] at hb1
       by_cases hEq : a₁ = a₂
       · subst hEq
-        rw [if_pos rfl] at hb1
+        rw [ite_eq_left rfl] at hb1
         simp at hb1
         subst hb1
         exact congrArg ((a₁, k₁) :: ·)
@@ -469,9 +469,9 @@ theorem params_eq_of_lookup_eq :
                     (fun x hx => (List.pairwise_cons.mp hs₁).1 x hx),
                   lookupParam_none_of_forall_lt (ps := rest₂)
                     (fun x hx => (List.pairwise_cons.mp hs₂).1 x hx)]
-              · simp only [lookupParam, if_neg hiEq] at hi
+              · simp only [lookupParam, ite_eq_right hiEq] at hi
                 exact hi))
-      · rw [if_neg hEq] at hb1
+      · rw [ite_eq_right hEq] at hb1
         exfalso
         by_cases hlt : a₂ < a₁
         · have hNoneFull : lookupParam ((a₁, k₁) :: rest₁) a₂ =
@@ -483,7 +483,7 @@ theorem params_eq_of_lookup_eq :
         · have hNoneFull : lookupParam ((a₂, k₂) :: rest₂) a₁ =
               none :=
             lookupParam_none_of_sorted_head_lt hs₂ (by omega)
-          rw [lookupParam, if_neg hEq] at hNoneFull
+          rw [lookupParam, ite_eq_right hEq] at hNoneFull
           rw [hNoneFull] at hb1
           simp at hb1
 
@@ -569,10 +569,10 @@ theorem atom_le_eval {ps : List (Nat × Nat)} {i k : Nat} (v : Nat → L)
       simp only [lookupParam] at h
       by_cases hij : i = j
       · subst hij
-        rw [if_pos rfl] at h
+        rw [ite_eq_left rfl] at h
         rw [eval_cons, Option.some.inj h]
         exact le_max_right _ _
-      · rw [if_neg hij] at h
+      · rw [ite_eq_right hij] at h
         rw [eval_cons]
         exact le_trans (ih h c) (le_max_left _ _)
 
@@ -605,9 +605,9 @@ theorem eval_absorb (v : Nat → L) (c : L) (ps : List (Nat × Nat)) :
     eval v ⟨if c ≤ ofNat (supOffsets ps) then bot else c, ps⟩ =
       max c (eval v ⟨bot, ps⟩) := by
   by_cases hc : c ≤ ofNat (supOffsets ps)
-  · rw [if_pos hc]
+  · rw [ite_eq_left hc]
     exact (max_eq_right (le_trans hc (eval_ge_sup v ps))).symm
-  · rw [if_neg hc, eval_constPart]
+  · rw [ite_eq_right hc, eval_constPart]
 
 /-- The finite level of the offsets supremum sits strictly below a surviving
 constant. -/
@@ -621,7 +621,7 @@ theorem sup_lt_const_of_wf {c : L} {ps : List (Nat × Nat)}
       obtain ⟨j, l⟩ := b
       rw [supOffsets_cons, ofNat_max]
       have hl : ofNat l < c := by
-        rcases hwf j l (by rw [lookupParam, if_pos rfl]) with h | h
+        rcases hwf j l (by rw [lookupParam, ite_eq_left rfl]) with h | h
         · exact absurd h hc
         · exact h
       have hrec : ofNat (supOffsets rest) < c := by
@@ -636,7 +636,7 @@ theorem sup_lt_const_of_wf {c : L} {ps : List (Nat × Nat)}
           rw [hNone] at hk
           exact Option.some_ne_none k hk.symm
         · apply hwf i k
-          rw [lookupParam, if_neg hij]
+          rw [lookupParam, ite_eq_right hij]
           exact hk
       exact max_lt hrec hl
 
@@ -657,12 +657,12 @@ theorem eval_insert (v : Nat → L) (c : L) (i k : Nat) (ps : List (Nat × Nat))
       unfold insertParam
       by_cases hij : i = j
       · subst hij
-        rw [if_pos rfl, eval_cons, eval_cons, addNat_max_right,
+        rw [ite_eq_left rfl, eval_cons, eval_cons, addNat_max_right,
           max_left_comm (eval v ⟨c, rest⟩) (addNat (v i) k) (addNat (v i) l),
           max_comm (addNat (v i) k)]
       · by_cases hl : i < j
-        · rw [if_neg hij, if_pos hl, eval_cons, eval_cons]
-        · rw [if_neg hij, if_neg hl, eval_cons, eval_cons, ih,
+        · rw [ite_eq_right hij, ite_eq_left hl, eval_cons, eval_cons]
+        · rw [ite_eq_right hij, ite_eq_right hl, eval_cons, eval_cons, ih,
             max_stutter]
 
 /-! ### Successor -/
@@ -720,9 +720,9 @@ theorem wf_succNF {nf : LevelNF L} (hwf : WF nf) : WF (succNF nf) := by
   · intro i k hk
     by_cases hAbs : succ c ≤
         ofNat (supOffsets (ps.map fun (i, k) => (i, k + 1)))
-    · rw [if_pos hAbs]
+    · rw [ite_eq_left hAbs]
       exact .inl rfl
-    · rw [if_neg hAbs]
+    · rw [ite_eq_right hAbs]
       exact .inr (lt_of_le_of_lt
         (ofNat_le_ofNat_iff.mpr (supOffsets_ge_of_lookup hk)) (lt_of_not_ge hAbs))
 
@@ -819,9 +819,9 @@ theorem wf_mergeNF {nf₁ nf₂ : LevelNF L}
   by_cases hAbs : max c₁ c₂ ≤ ofNat (supOffsets
       (p₁.foldl (fun acc (ik : Nat × Nat) =>
         insertParam ik.1 ik.2 acc) p₂))
-  · rw [if_pos hAbs]
+  · rw [ite_eq_left hAbs]
     exact .inl rfl
-  · rw [if_neg hAbs]
+  · rw [ite_eq_right hAbs]
     exact .inr (lt_of_le_of_lt
       (ofNat_le_ofNat_iff.mpr (supOffsets_ge_of_lookup hk)) (lt_of_not_ge hAbs))
 
@@ -886,14 +886,14 @@ theorem eval_single_of_none {ps : List (Nat × Nat)} {i : Nat}
       simp only [lookupParam] at h
       have hij : i ≠ j := by
         intro heq
-        rw [heq, if_pos rfl] at h
+        rw [heq, ite_eq_left rfl] at h
         exact Option.some_ne_none l h
       have hrest : lookupParam rest i = none := by
-        rw [if_neg hij] at h
+        rw [ite_eq_right hij] at h
         exact h
       rw [eval_cons,
         show (if j = i then M else bot) = (bot : L) from
-          if_neg (Ne.symm hij),
+          ite_eq_right (Ne.symm hij),
         ih hrest, supOffsets_cons, ofNat_max, max_assoc]
       rfl
 
@@ -912,15 +912,15 @@ theorem eval_single_of_some {ps : List (Nat × Nat)} {i k : Nat}
     by_cases hij : j = i
     · subst hij
       have hlk : l = k := eq_of_mem_lookupParam_sorted hs hx h
-      rw [hlk, if_pos rfl]
+      rw [hlk, ite_eq_left rfl]
       exact le_max_right _ _
-    · rw [if_neg hij]
+    · rw [ite_eq_right hij]
       exact le_trans (le_trans (ofNat_le_ofNat_iff.mpr (supOffsets_ge_of_mem hx)) hM)
         (le_trans (le_addNat M k) (le_max_right _ _))
   · have hAtom : addNat M k ≤
         eval (fun j => if j = i then M else bot) ⟨c, ps⟩ := by
       have h' := atom_le_eval (fun j => if j = i then M else bot) h c
-      rwa [if_pos rfl] at h'
+      rwa [ite_eq_left rfl] at h'
     exact max_le (const_le_eval _ c ps) hAtom
 
 /-! ### Decidable semantic order

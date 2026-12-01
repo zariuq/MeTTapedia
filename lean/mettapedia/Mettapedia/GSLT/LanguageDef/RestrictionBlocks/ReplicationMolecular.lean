@@ -271,7 +271,7 @@ theorem members_rename_lifted {language : LanguageDef} {free : FreeTypeContext} 
     · have := inside (index - inner) (by omega)
       omega
   · simp only [liftIndex]
-    rw [if_neg (by omega), outside (index - inner) (by omega)]
+    rw [ite_eq_right (by omega), outside (index - inner) (by omega)]
     omega
 
 section Compress
@@ -490,7 +490,7 @@ theorem compress_unfolds {free : FreeTypeContext} {bound : List TypeExpr} (conte
           show liftIndex copyC.count embed index = index - (copyC.count + compressed.count) + (copy.count + next.count)
           rw [countSame]
           simp only [liftIndex]
-          rw [if_neg (by omega), comp.outside (index - copyC.count) (by omega)]
+          rw [ite_eq_right (by omega), comp.outside (index - copyC.count) (by omega)]
           omega
         · show (next.components.map (liftBVars 0 copy.count) ++ copy.components).Perm
             ((compressed.components.map (liftBVars 0 copyC.count) ++ copyC.components).map

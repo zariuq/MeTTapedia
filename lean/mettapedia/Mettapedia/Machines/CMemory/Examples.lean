@@ -79,7 +79,7 @@ theorem realloc_may_move :
 theorem moved_old_cell (k : ℕ) (inside : k < cs.length) :
     (((blockMemory (L := L) b cs).move b cs.length (b + 1) n) b).2 k = 0 := by
   simp only [Heap.move, Function.update_of_ne (next_block_ne b), Heap.kill,
-    Function.update_self, Heap.killedBlock, if_pos inside]
+    Function.update_self, Heap.killedBlock, ite_eq_left inside]
 
 theorem moved_old_header :
     (((blockMemory (L := L) b cs).move b cs.length (b + 1) n) b).1 =
@@ -116,7 +116,7 @@ theorem moved_contents_reachable_through_new_pointer (k : ℕ) (inside : k < cs.
   have atCell := segment_at (L := L) 0 (cs.map whole) (k := k) (by simpa using inside)
   simp only [Nat.zero_add, List.getElem_map] at atCell
   simp only [Heap.move, Function.update_self, Heap.grownBlock, atBlock_same,
-    if_pos (And.intro inside fits), atCell, read_whole]
+    ite_eq_left (And.intro inside fits), atCell, read_whole]
 
 end Move
 
@@ -201,7 +201,7 @@ theorem fresh_cell_read_undefined (n : ℕ) (positive : 0 < n) :
     prim_runs (Or.inr ⟨0, rfl, rfl, rfl⟩)
   refine not_safe_bind runs ?_
   rintro ⟨⟨v, readV⟩, -⟩
-  simp only [Function.update_self, freshBlock, if_pos positive, read_whole] at readV
+  simp only [Function.update_self, freshBlock, ite_eq_left positive, read_whole] at readV
   cases readV
 
 /-- **Negative control: `realloc` of a live block to size zero is undefined**

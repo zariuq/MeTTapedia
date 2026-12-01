@@ -162,8 +162,8 @@ theorem not_metric : ¬ hues.Metric := by
   intro metric
   have triangle := metric 0 1 2
   simp only [DistinctionCalculus.Tolerance.distance, hues, similarity] at triangle
-  rw [if_neg (show ¬ near 0 2 by decide), if_pos (show near 0 1 by decide),
-    if_pos (show near 1 2 by decide)] at triangle
+  rw [ite_eq_right (show ¬ near 0 2 by decide), ite_eq_left (show near 0 1 by decide),
+    ite_eq_left (show near 1 2 by decide)] at triangle
   norm_num at triangle
 
 theorem excluded_zero : excluded hues.Apart {0} = {2, 3, 4} := by

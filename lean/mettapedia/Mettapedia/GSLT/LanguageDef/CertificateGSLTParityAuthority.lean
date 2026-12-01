@@ -510,7 +510,7 @@ theorem legalSuccessor_controlled
     (active : strategy.active source = true) :
     strategy.ControlledEdge game source
       (legalSuccessor localValidity source) := by
-  rw [legalSuccessor, dif_pos active]
+  rw [legalSuccessor, dite_eq_left active]
   exact Classical.choose_spec (localValidity.2 source active).1
 
 theorem legalSuccessor_active

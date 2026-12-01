@@ -320,10 +320,10 @@ theorem Corr.set_named {φ : List CellId} {σ : Store} {w w' : MWorld} {ℓ : Na
     by_cases he : ℓ = ℓ'
     · subst he
       rw [hs] at hs'
-      simp only [if_true, Option.map_eq_map, Option.map_some, Option.some.injEq] at hs'
+      simp only [ite_true, Option.map_eq_map, Option.map_some, Option.some.injEq] at hs'
       subst hs'
       exact ⟨c, rec', hc, hnew, hrel⟩
-    · simp only [he, if_false, Option.map_eq_map, Option.map_id'] at hs'
+    · simp only [he, ite_false, Option.map_eq_map, Option.map_id'] at hs'
       obtain ⟨c', rec, hc', hl, hr⟩ := h.cells ℓ' s' hs'
       have hne : c' ≠ c := by
         intro hcc; subst hcc

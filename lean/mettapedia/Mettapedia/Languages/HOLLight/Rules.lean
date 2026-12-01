@@ -263,10 +263,10 @@ theorem check_eq_some_iff (policy : AxiomPolicy) [DecidablePred policy]
   | inference request => exact InferenceRequest.check_eq_some_iff request out
   | «axiom» sequent =>
       by_cases allowed : sequent.hyp = ∅ ∧ policy sequent
-      · simp only [check, if_pos allowed, Semantics, checkAxiom_eq_some_iff]
+      · simp only [check, ite_eq_left allowed, Semantics, checkAxiom_eq_some_iff]
         exact ⟨fun semantics => ⟨allowed.1, allowed.2, semantics⟩,
           fun semantics => semantics.2.2⟩
-      · simp only [check, if_neg allowed, Semantics]
+      · simp only [check, ite_eq_right allowed, Semantics]
         constructor
         · intro impossible
           cases impossible

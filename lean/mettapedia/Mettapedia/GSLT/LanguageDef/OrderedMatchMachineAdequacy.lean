@@ -251,7 +251,7 @@ theorem reaches_bdRun_iff (decision : Decision) :
           cases constructorTest : isConstructorOf focused expected arity with
           | false => simp [machineStep, projection, constructorTest]
           | true =>
-              simp only [machineStep, projection, constructorTest, if_true, List.mem_singleton,
+              simp only [machineStep, projection, constructorTest, ite_true, List.mem_singleton,
                 exists_eq_left]
               exact inductionHypothesis subject kont result
   | join head tail headHypothesis tailHypothesis =>
@@ -371,7 +371,7 @@ theorem reaches_prefilter_iff (leaf : Leaf) (subject result : Pattern) :
       rw [reaches_done_iff_succ relations source (fun _ => MachineState.noConfusion)]
       simp only [machineStep]
       by_cases keyTest : subjectKey focused = (⟨head, children.length⟩ : Key)
-      · rw [if_pos keyTest]
+      · rw [ite_eq_left keyTest]
         simp only [List.mem_singleton, exists_eq_left]
         rw [reaches_prefilter_iff leaf subject result (children ++ patterns)
           (subjectChildren focused ++ cursor)]
@@ -384,7 +384,7 @@ theorem reaches_prefilter_iff (leaf : Leaf) (subject result : Pattern) :
           Mettapedia.GSLT.LanguageDef.OrderedPatternMatrixCompilation.structuralMatchList_append
             children patterns _ _ (by simp [lengthEqual])]
         simp [headEqual]
-      · rw [if_neg keyTest]
+      · rw [ite_eq_right keyTest]
         simp only [List.not_mem_nil, false_and, exists_false, false_iff, not_and]
         intro structural
         exfalso
@@ -467,12 +467,12 @@ mutual
         rw [reaches_done_iff_succ relations source (fun _ => MachineState.noConfusion)]
         simp only [machineStep]
         by_cases keyTest : subjectKey focused = key
-        · rw [if_pos keyTest]
+        · rw [ite_eq_left keyTest]
           simp only [List.mem_singleton, exists_eq_left]
           rw [reaches_run_iff program subject (subjectChildren focused ++ cursor) result]
           simp [Mettapedia.GSLT.LanguageDef.OrderedDecisionRuleFusion.Program.evalBranchAll,
             keyTest]
-        · rw [if_neg keyTest]
+        · rw [ite_eq_right keyTest]
           simp only [List.mem_singleton, exists_eq_left]
           rw [reaches_dispatch_iff rest subject focused cursor result]
           simp [Mettapedia.GSLT.LanguageDef.OrderedDecisionRuleFusion.Program.evalBranchAll,
@@ -1087,7 +1087,7 @@ private theorem receiptMeaning_step (current : ReceiptState) :
               | node head children =>
                   dsimp [receiptMeaning, annotatedStep, machineStep, retainFiringContext]
                   by_cases keyTest : subjectKey focused = (⟨head, children.length⟩ : Key)
-                  · rw [if_pos keyTest]
+                  · rw [ite_eq_left keyTest]
                     dsimp [List.map, List.flatMap, receiptMeaning]
                     simp only [subjectKey,
                       Mettapedia.GSLT.LanguageDef.OrderedPatternMatrixCompilation.ConstructorKey.mk.injEq]
@@ -1104,7 +1104,7 @@ private theorem receiptMeaning_step (current : ReceiptState) :
                           children patterns _ _ (by simp [lengthEqual])]
                       simp [headEqual]
                     simp only [structural, List.append_nil]
-                  · rw [if_neg keyTest]
+                  · rw [ite_eq_right keyTest]
                     dsimp [List.map, List.flatMap]
                     have failed :
                         OPM.structuralMatchList (.node head children :: patterns)

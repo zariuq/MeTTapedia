@@ -193,13 +193,13 @@ theorem step_both (left right : Closed) :
       FinitePowerset.map (fun next => both next right) (step left) ∪
         FinitePowerset.map (fun next => both left next) (step right) := by
   change successors .both (fun position => evaluate (if position then right else left)) = _
-  simp only [successors, if_true, Bool.false_eq_true, if_false, evaluate_source]
+  simp only [successors, ite_true, Bool.false_eq_true, ite_false, evaluate_source]
   rfl
 
 theorem step_same (left right : Closed) :
     step (same left right) = if left = right then {idle} else ∅ := by
   change successors .same (fun position => evaluate (if position then right else left)) = _
-  simp only [successors, if_true, Bool.false_eq_true, if_false, evaluate_source]
+  simp only [successors, ite_true, Bool.false_eq_true, ite_false, evaluate_source]
 
 /-- The closed transition system of these rules. -/
 def system : Endofunctor.Coalgebra (behaviourFunctor signature actions) where
@@ -255,7 +255,7 @@ theorem same_separates (transitions : Transitions)
   have available := Bisimulation.bisimilar_availability (S := signature) (Actions := actions)
     PUnit.unit () related ()
   change transitions PUnit.unit () _ () = ∅ ↔ transitions PUnit.unit () _ () = ∅ at available
-  rw [agree, agree, step_same, step_same, if_neg both_idle_ne_idle, if_pos rfl] at available
+  rw [agree, agree, step_same, step_same, ite_eq_right both_idle_ne_idle, ite_eq_left rfl] at available
   exact Finset.singleton_ne_empty idle (available.mp rfl)
 
 /-- Bisimilarity of these rules is not a congruence: the arguments are pairwise

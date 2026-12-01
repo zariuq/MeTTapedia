@@ -76,7 +76,7 @@ theorem continuation_observations_differ :
       (observationMass (extend second (extend first rightWeight)) Prod.snd).query id = some 0 := by
   rw [staged_mass_eq, staged_mass_eq]
   simp only [observationMass, Fintype.sum_bool, second, leftWeight, rightWeight,
-    Bool.false_eq_true, if_true, if_false]
+    Bool.false_eq_true, ite_true, ite_false]
   norm_num [MassSemantics.query, MassSemantics.queryProb]
 
 end Controls

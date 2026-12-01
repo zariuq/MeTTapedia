@@ -548,7 +548,7 @@ theorem dedupFirst_append (l₁ l₂ : List β) :
 theorem dedupFirst_append_cons_of_mem {l₁ : List β} {a : β} (member : a ∈ l₁) (l₂ : List β) :
     dedupFirst (l₁ ++ a :: l₂) = dedupFirst (l₁ ++ l₂) := by
   rw [dedupFirst_append, dedupFirst_append, dedupFirst_cons, List.filter_cons,
-    if_neg (by simpa using member), List.filter_filter]
+    ite_eq_right (by simpa using member), List.filter_filter]
   congr 1
   apply List.filter_congr
   intro b _
@@ -711,7 +711,7 @@ theorem Conv.dedupFirst_children {laws : K → KindLaws} {k : K}
           subst split
           simpa using Conv.of_step step
         refine absorbed.trans ((ih before).trans ?_)
-        rw [dedupFirst_cons, List.filter_cons, if_neg (by simpa using present),
+        rw [dedupFirst_cons, List.filter_cons, ite_eq_right (by simpa using present),
           List.filter_filter]
         have agree : (dedupFirst cs).filter (fun c => decide (c ∉ before) && decide (c ≠ a)) =
             (dedupFirst cs).filter (fun c => decide (c ∉ before)) := by
@@ -726,7 +726,7 @@ theorem Conv.dedupFirst_children {laws : K → KindLaws} {k : K}
       · have rest := ih (before ++ [a])
         simp only [List.append_assoc, List.singleton_append] at rest
         refine rest.trans ?_
-        rw [dedupFirst_cons, List.filter_cons, if_pos (by simpa using present),
+        rw [dedupFirst_cons, List.filter_cons, ite_eq_left (by simpa using present),
           List.filter_filter]
         have agree : (dedupFirst cs).filter (fun c => decide (c ∉ before ++ [a])) =
             (dedupFirst cs).filter (fun c => decide (c ∉ before) && decide (c ≠ a)) := by
@@ -806,7 +806,7 @@ theorem arrange_perm (injective : Function.Injective key) {k : K}
     (commutative : (laws k).commutative = true) {cs ds : List (Term K α)}
     (permuted : cs.Perm ds) : arrange laws key k cs = arrange laws key k ds := by
   unfold arrange keep
-  simp only [commutative, if_true]
+  simp only [commutative, ite_true]
   split
   · exact sortBy_eq_of_perm injective (dedupFirst_perm permuted)
   · exact sortBy_eq_of_perm injective permuted
@@ -816,7 +816,7 @@ theorem arrange_absorb {k : K} (idempotent : (laws k).idempotent = true)
     arrange laws key k (before ++ child :: (middle ++ child :: after)) =
       arrange laws key k (before ++ child :: (middle ++ after)) := by
   unfold arrange keep
-  simp only [idempotent, if_true, dedupFirst_absorb]
+  simp only [idempotent, ite_true, dedupFirst_absorb]
 
 /-- Each law preserves the normal form. -/
 theorem normalize_of_step (injective : Function.Injective key) {s t : Term K α}
@@ -919,7 +919,7 @@ theorem canonical_bag_leaves (laws : K → KindLaws) {k : K} (bag : laws k = Kin
     (l : List α) :
     canonical laws (.node k (l.map .leaf)) = .node k ((l.insertionSort (· ≤ ·)).map .leaf) := by
   simp only [canonical, normalize_node, List.map_map, Function.comp_def, normalize_leaf]
-  simp only [arrange, keep, bag, KindLaws.bag, if_true, if_false, Bool.false_eq_true]
+  simp only [arrange, keep, bag, KindLaws.bag, ite_true, ite_false, Bool.false_eq_true]
   exact congrArg _ (sortBy_serialize_leaves l)
 
 /-- A flat set of atoms prints its distinct atoms sorted. -/
@@ -928,7 +928,7 @@ theorem canonical_set_leaves (laws : K → KindLaws) {k : K} (set : laws k = Kin
     canonical laws (.node k (l.map .leaf)) =
       .node k (((dedupFirst l).insertionSort (· ≤ ·)).map .leaf) := by
   simp only [canonical, normalize_node, List.map_map, Function.comp_def, normalize_leaf]
-  simp only [arrange, keep, set, KindLaws.set, if_true]
+  simp only [arrange, keep, set, KindLaws.set, ite_true]
   rw [show (l.map fun a => (Term.leaf a : Term K α)) = l.map Term.leaf from rfl,
     dedupFirst_map (fun _ _ same => by cases same; rfl)]
   exact congrArg _ (sortBy_serialize_leaves _)
@@ -1261,10 +1261,10 @@ theorem conv_iff_forall_instances {A : Type v} {V : Type w} (s t : Term K (A ⊕
         have absent : ¬ ∃ v, Sum.inr v ∈ s.leaves ++ t.leaves ∧ σ₀ v = a := by
           rintro ⟨v, occurs, rfl⟩
           exact fresh v occurs member
-        simp only [Sum.elim_inl, id_eq, undo, dif_neg absent]
+        simp only [Sum.elim_inl, id_eq, undo, dite_eq_right absent]
     | inr v =>
         have found : ∃ w, Sum.inr w ∈ s.leaves ++ t.leaves ∧ σ₀ w = σ₀ v := ⟨v, member, rfl⟩
-        simp only [Sum.elim_inr, undo, dif_pos found, Sum.inr.injEq]
+        simp only [Sum.elim_inr, undo, dite_eq_left found, Sum.inr.injEq]
         exact injectiveOn _ _ found.choose_spec.1 member found.choose_spec.2
   · intro conv σ
     exact conv.map _
@@ -1290,7 +1290,7 @@ theorem exists_fresh_instantiation {A : Type v} {V : Type w} [Infinite A]
   · intro v w vOccurs wOccurs same
     have vIn := mem_occurring v vOccurs
     have wIn := mem_occurring w wOccurs
-    simp only [σ₀, dif_pos vIn, dif_pos wIn] at same
+    simp only [σ₀, dite_eq_left vIn, dite_eq_left wIn] at same
     have indices := fresh.injective (Subtype.ext same)
     have pairs := occurring.equivFin.injective (Fin.ext indices)
     exact congrArg Subtype.val pairs

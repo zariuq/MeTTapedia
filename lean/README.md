@@ -3,7 +3,7 @@
 A formalized-mathematics encyclopedia in Lean 4 — probability, logic, computability,
 category theory, universal AI, process calculi, and more.
 
-The flagship package uses **Lean 4.33.1**, selected by its `lean-toolchain`.
+The flagship package uses **Lean 4.36.0**, selected by its `lean-toolchain`.
 Mathlib's revision is pinned in `mettapedia/lake-manifest.json`. Other packages
 declare their own toolchains.
 
@@ -18,7 +18,7 @@ lake exe cache get                   # download Mathlib's prebuilt oleans
 scripts/check_library_sanity.sh      # build aggregates and check freshness, sources and coverage
 ```
 
-The migration bundle in `upgrades/4.33.1/` records compatible external source
+The migration bundle in `upgrades/4.36.0/` records compatible external source
 profiles. Mathlib's cache does not guarantee a prebuilt cache for every external
 dependency.
 

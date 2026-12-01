@@ -118,7 +118,7 @@ theorem attenuating_edge (time : Nat) (coordinate : Coordinate) :
     attenuatingTrajectory.propagates (time, coordinate) (time + 1, opposite coordinate) := by
   refine ⟨rfl, ?_, attenuating_positive time coordinate⟩
   change 0 < if opposite coordinate = coordinate then 0 else (1 / 2 : ℚ)
-  rw [if_neg (opposite_ne coordinate)]
+  rw [ite_eq_right (opposite_ne coordinate)]
   norm_num
 
 /-- The actual time-indexed activity has an endlessly continuing separation

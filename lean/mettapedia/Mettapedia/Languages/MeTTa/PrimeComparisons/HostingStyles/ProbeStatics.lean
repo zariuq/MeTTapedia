@@ -228,7 +228,7 @@ theorem weight_pos (pattern : Pattern) : 0 < weight pattern := by
         have positive := ih argument (List.mem_singleton.mpr rfl)
         simp only [weightList]
         omega
-      · simp only [nodeWeight, counted, if_false]
+      · simp only [nodeWeight, counted, ite_false]
         omega
   | hlambda binder body ih => rw [weight]; omega
   | hmultiLambda arity binders body ih => rw [weight]; omega

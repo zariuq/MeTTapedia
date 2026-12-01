@@ -154,7 +154,7 @@ theorem atIndex_eq_some {j : J} {packet : Packed F} {tree : F.Derivation () j}
     simp only [atIndex_self, Option.some.injEq] at accepted
     cases accepted
     rfl
-  · simp only [atIndex, dif_neg equal] at accepted
+  · simp only [atIndex, dite_eq_right equal] at accepted
     cases accepted
 
 theorem assemble_eq_some (indices : List J) (packets : List (Option (Packed F)))

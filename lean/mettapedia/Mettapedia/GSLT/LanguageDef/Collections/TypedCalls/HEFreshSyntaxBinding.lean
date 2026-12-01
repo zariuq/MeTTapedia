@@ -94,7 +94,7 @@ theorem prior_binding_read (policy : Policy) (before : Frame) (left right : Stri
   simp only [Entry.Value.resolve, List.lookup_cons, List.filter_cons]
   rw [comparison]
   simp only [bne_iff_ne]
-  rw [if_pos reverse]
+  rw [ite_eq_left reverse]
   simp only [List.map_cons, List.lookup_cons, beq_self_eq_true, Option.getD_some]
   exact ground_substitution policy.rebuilding _ yes yesClosed
 

@@ -142,12 +142,12 @@ theorem related_visible_term (opened : Policy Symbols)
     cases value with
     | node second compared =>
       by_cases secondPermission : opened second
-      · simp only [readout, view, if_pos permission, if_pos secondPermission,
+      · simp only [readout, view, ite_eq_left permission, ite_eq_left secondPermission,
           Readout.term.injEq] at same
         obtain ⟨sameConstructor, sameArguments⟩ := View.visible.inj same
         subst second
         exact ⟨compared, rfl, fun position => congrFun (eq_of_heq sameArguments) position⟩
-      · simp only [readout, view, if_pos permission, if_neg secondPermission,
+      · simp only [readout, view, ite_eq_left permission, ite_eq_right secondPermission,
           Readout.term.injEq] at same
         cases same
 
@@ -168,7 +168,7 @@ theorem related_visible_bundle (opened : Policy Symbols)
       change some constructor = some second at sameTag
       have sameConstructor := Option.some.inj sameTag
       subst second
-      simp only [readout, view, if_pos permission,
+      simp only [readout, view, ite_eq_left permission,
         Readout.bundle.injEq, true_and, Option.some.injEq] at same
       obtain ⟨_, sameArguments⟩ := View.visible.inj same
       exact ⟨compared, rfl, fun position => congrFun (eq_of_heq sameArguments) position⟩
@@ -186,7 +186,7 @@ theorem kernel_forward (opened : Policy Symbols)
   | ask constructor arguments permission =>
       obtain ⟨compared, rfl, children⟩ := related_visible_term opened permission same
       refine ⟨.bundle (.node constructor compared), ⟨.ask constructor compared permission⟩, ?_⟩
-      simp only [readout, view, if_pos permission]
+      simp only [readout, view, ite_eq_left permission]
       exact congrArg (fun values => Readout.bundle constructor
         (some (View.visible constructor values))) (funext children)
   | get constructor arguments permission position =>
@@ -196,7 +196,7 @@ theorem kernel_forward (opened : Policy Symbols)
   | build constructor arguments permission =>
       obtain ⟨compared, rfl, children⟩ := related_visible_bundle opened permission same
       refine ⟨.term (.node constructor compared), ⟨.build constructor compared permission⟩, ?_⟩
-      simp only [readout, view, if_pos permission]
+      simp only [readout, view, ite_eq_left permission]
       exact congrArg (fun values => Readout.term (View.visible constructor values))
         (funext children)
 
@@ -235,7 +235,7 @@ theorem term_views_of_bisimulation (opened : Policy Symbols)
         · obtain ⟨matched, ⟨event⟩, bundles⟩ :=
             bisimulation.forward related ⟨Event.ask constructor arguments permission⟩
           cases event
-          simp only [view, if_pos permission]
+          simp only [view, ite_eq_left permission]
           congr 1
           funext position
           obtain ⟨matched, ⟨projection⟩, children⟩ :=
@@ -247,7 +247,7 @@ theorem term_views_of_bisimulation (opened : Policy Symbols)
               bisimulation.backward related ⟨Event.ask second compared secondPermission⟩
             cases event
             exact False.elim (permission secondPermission)
-          · simp only [view, if_neg permission, if_neg secondPermission]
+          · simp only [view, ite_eq_right permission, ite_eq_right secondPermission]
 
 theorem term_bisimilar_iff_view (opened : Policy Symbols) (left right : Tree Symbols arity) :
     Bisimilar opened (.term left) (.term right) ↔ view opened left = view opened right := by

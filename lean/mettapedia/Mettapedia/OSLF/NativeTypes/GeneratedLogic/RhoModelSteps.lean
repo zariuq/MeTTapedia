@@ -118,7 +118,7 @@ theorem rootFiring_step {source : Pattern} {index : ℕ} {trace : List GeneralSc
       (finalBindings := commBindingsAt elements inputIndex outputIndex channel body payload)
       comm_rule_mem ?_ (PremisesAt.nil _) ?_
     · show _ ∈ (if carrier (.collection .hashBag elements none) then _ else [])
-      rw [if_pos (by simp [carrier, sorted_of_plan sourceSorted, safe])]
+      rw [ite_eq_left (by simp [carrier, sorted_of_plan sourceSorted, safe])]
       exact comm_matches inputBound outputBound inputEq outputEq
     · exact apply_commBindingsAt_resolved bodyTyped payloadTyped elements inputIndex outputIndex channel
 
@@ -164,7 +164,7 @@ theorem parCong_step {elements : List Pattern} {index : ℕ} (bound : index < el
       ("S", elements[index])])
     parCong_rule_mem ?_ ?_ ?_
   · show _ ∈ (if carrier (.collection .hashBag elements none) then _ else [])
-    rw [if_pos typed, matchPattern_iff_matchRel]
+    rw [ite_eq_left typed, matchPattern_iff_matchRel]
     exact .collection (by decide) (.cons index bound .fvar .nilRest rfl)
   · refine PremisesAt.cons (PremiseAt.congruence (candidate := target) (premiseBindings := [("T", target)]) ?_ ?_ rfl)
       (PremisesAt.nil _)
@@ -471,10 +471,10 @@ theorem step_receipt : ∀ (fuel : ℕ) {source target : Pattern}, Step fuel sou
     | rule member matched premises applied =>
       have admitted : carrier source = true := by
         by_contra outside
-        simp only [interpretation, outside, if_false] at matched
+        simp only [interpretation, outside, ite_false] at matched
         cases matched
       change _ ∈ (if carrier source then _ else []) at matched
-      rw [if_pos admitted] at matched
+      rw [ite_eq_left admitted] at matched
       rw [rewrites_eq] at member
       simp only [List.mem_cons, List.not_mem_nil, or_false] at member
       rcases member with rfl | rfl
@@ -534,10 +534,10 @@ theorem step_rho : ∀ (fuel : ℕ) {source target : Pattern}, Step fuel source 
     | rule member matched premises applied =>
       have admitted : carrier source = true := by
         by_contra outside
-        simp only [interpretation, outside, if_false] at matched
+        simp only [interpretation, outside, ite_false] at matched
         cases matched
       change _ ∈ (if carrier source then _ else []) at matched
-      rw [if_pos admitted] at matched
+      rw [ite_eq_left admitted] at matched
       rw [rewrites_eq] at member
       simp only [List.mem_cons, List.not_mem_nil, or_false] at member
       rcases member with rfl | rfl

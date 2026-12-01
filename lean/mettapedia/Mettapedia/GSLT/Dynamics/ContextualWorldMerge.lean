@@ -107,7 +107,7 @@ theorem worldsFor_merge {Fact : Type uFact} {World : Type uWorld}
   | cons occurrence rest inductionHypothesis =>
       unfold merge at inductionHypothesis ⊢
       by_cases same : occurrence.fact = fact
-      · simp only [List.cons_append, worldsFor, same, if_pos]
+      · simp only [List.cons_append, worldsFor, same, ite_eq_left]
         rw [inductionHypothesis]
         exact (Finset.union_assoc _ _ _).symm
       · simp only [List.cons_append, worldsFor, same]

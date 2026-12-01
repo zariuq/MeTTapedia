@@ -688,7 +688,7 @@ theorem Action.lift_injective {first second : Action} {count : Nat} (same : firs
     rw [isRename]
     apply rename_injective
     intro first second equal
-    simp only [shiftAbove, Nat.not_lt_zero, if_false] at equal
+    simp only [shiftAbove, Nat.not_lt_zero, ite_false] at equal
     omega
   cases first <;> cases second <;> simp only [Action.lift, Action.act.injEq, Action.coact.injEq, reduceCtorEq] at same
   · rw [injective same]
@@ -722,7 +722,7 @@ theorem LStep.lift_inv (admitted : admits definitions = true) {source : Pattern}
       target' = liftBVars 0 1 target := by
   have injective : Function.Injective (shiftAbove 0 1) := by
     intro first second equal
-    simp only [shiftAbove, Nat.not_lt_zero, if_false] at equal
+    simp only [shiftAbove, Nat.not_lt_zero, ite_false] at equal
     omega
   rw [liftBVars_eq_rename] at step
   obtain ⟨action, target, step', rfl, rfl⟩ := step.rename_inv admitted injective rfl

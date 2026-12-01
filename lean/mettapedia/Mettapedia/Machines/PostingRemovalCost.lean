@@ -141,10 +141,10 @@ theorem lazyAll_cost (xs : List Nat) :
     have hcard : (insert x s.marks).card = s.marks.card + 1 :=
       Finset.card_insert_of_notMem hrx.2
     by_cases hc : s.rows.length ≤ 2 * (insert x s.marks).card
-    · simp only [lazyRemove, if_pos hc, Finset.card_empty, mul_zero, zero_add] at this ⊢
+    · simp only [lazyRemove, ite_eq_left hc, Finset.card_empty, mul_zero, zero_add] at this ⊢
       rw [hcard] at hc
       omega
-    · simp only [lazyRemove, if_neg hc] at this ⊢
+    · simp only [lazyRemove, ite_eq_right hc] at this ⊢
       rw [hcard] at this
       omega
 

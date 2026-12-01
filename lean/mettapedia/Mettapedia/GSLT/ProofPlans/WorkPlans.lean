@@ -498,7 +498,7 @@ theorem residual_empty {goal : Pattern}
       have childClosed : holeListList children = [] := by
         simpa [holeList] using closed
       unfold residualRules
-      rw [if_pos childClosed]
+      rw [ite_eq_left childClosed]
 
 theorem residualList_empty {goals : List Pattern}
     (plans : OpenDerivationList kernelDefinition context goals)
@@ -533,7 +533,7 @@ theorem speval_of_closed {goal : Pattern} :
       · simp only [speval, valuesSome, journalExecutor]
       · simp only [speval, valuesSome, journalExecutor, stateEquation, List.append_assoc]
         unfold determinedRules
-        rw [if_pos childClosed]
+        rw [ite_eq_left childClosed]
 
 theorem spevalList_of_closed {goals : List Pattern} :
     (plans : OpenDerivationList kernelDefinition context goals) → (state : List RuleId) →
@@ -609,7 +609,7 @@ theorem speval_state {goal : Pattern}
           have noneValues := values_none children state childOpen
           simp only [speval, noneValues]
           unfold determinedRules
-          rw [if_neg childOpen]
+          rw [ite_eq_right childOpen]
           exact spevalList_state children state
 
 theorem spevalList_state {goals : List Pattern}
@@ -653,7 +653,7 @@ theorem sresume_append {goal : Pattern}
           simp only [speval, noneValues, sresume, journalExecutor]
           rw [sresumeList_append children state₀ state environment]
           unfold residualRules
-          rw [if_neg childOpen]
+          rw [ite_eq_right childOpen]
           simp [List.append_assoc]
 
 theorem sresumeList_append {goals : List Pattern}
@@ -956,22 +956,22 @@ theorem positioned_facts {goal : Pattern} :
             exact List.map_eq_nil_iff.mp mapped
           refine ⟨?_, ?_, ?_, ?_, ?_⟩
           · unfold positioned
-            rw [if_pos childHoles]
+            rw [ite_eq_left childHoles]
             simp only [citedJournal, child.next_eq, List.length_append, List.length_singleton]
             omega
           · unfold positioned
             unfold determinedRules
-            rw [if_pos childHoles, if_pos childHoles]
+            rw [ite_eq_left childHoles, ite_eq_left childHoles]
             simp [List.map_append, List.map_cons, List.map_nil, child.determined_snd]
           · unfold positioned
-            rw [if_pos childHoles]
+            rw [ite_eq_left childHoles]
             simp [holeList, evidNil, childHoles, journalsAt]
           · unfold positioned
             unfold residualRules
-            rw [if_pos childHoles, if_pos childHoles]
+            rw [ite_eq_left childHoles, ite_eq_left childHoles]
             simp [residualNil]
           · unfold positioned
-            rw [if_pos childHoles]
+            rw [ite_eq_left childHoles]
             simp only [citedJournal, evidNil, residualNil, List.append_nil]
             rw [child.next_eq]
             have extended := child.permutation.append
@@ -990,20 +990,20 @@ theorem positioned_facts {goal : Pattern} :
             simp [childHoles]
           refine ⟨?_, ?_, ?_, ?_, ?_⟩
           · simp only [positioned]
-            rw [if_neg childOpen]
+            rw [ite_eq_right childOpen]
             simp only [citedJournal, child.next_eq, List.length_append, List.length_singleton]
             omega
           · simp only [positioned, determinedRules]
-            rw [if_neg childOpen, if_neg childOpen]
+            rw [ite_eq_right childOpen, ite_eq_right childOpen]
             exact child.determined_snd
           · simp only [positioned, holeList]
-            rw [if_neg childOpen]
+            rw [ite_eq_right childOpen]
             exact child.evidence_snd
           · simp only [positioned, residualRules]
-            rw [if_neg childOpen, if_neg childOpen]
+            rw [ite_eq_right childOpen, ite_eq_right childOpen]
             simp [List.map_append, List.map_cons, List.map_nil, child.residual_snd]
           · simp only [positioned]
-            rw [if_neg childOpen]
+            rw [ite_eq_right childOpen]
             simp only [citedJournal]
             rw [child.next_eq]
             have extended := child.permutation.append

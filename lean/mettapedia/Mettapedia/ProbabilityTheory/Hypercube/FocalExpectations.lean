@@ -51,7 +51,7 @@ theorem lower_bound {m : MassFunction X} (a : Allocation m) (f : X → ℝ) :
   apply Finset.sum_le_sum
   intro A _
   by_cases nonempty : A.Nonempty
-  · rw [dif_pos nonempty, ← a.total A,Finset.sum_mul]
+  · rw [dite_eq_left nonempty, ← a.total A,Finset.sum_mul]
     apply Finset.sum_le_sum
     intro x _
     by_cases inside : x ∈ A

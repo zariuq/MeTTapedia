@@ -201,7 +201,7 @@ theorem span_domination (W : Sym2 (V × Fin 3) → ℂ)
     obtain ⟨w, hw, hwa⟩ := hnc a
     have hwmem : w ∈ Finset.univ.erase u := Finset.mem_of_mem_erase hw
     have hzero0 : ψ w a = 0 := by
-      rw [hψS w hw]; exact if_neg fun h => hwa h.symm
+      rw [hψS w hw]; exact ite_eq_right fun h => hwa h.symm
     rw [Finset.prod_eq_zero hwmem hzero0, mul_zero]
   rw [hzeroRHS] at hkey
   have hpair : pairK W u v 0 0 ψ = pmSum W c ((Finset.univ.erase u).erase v) := by

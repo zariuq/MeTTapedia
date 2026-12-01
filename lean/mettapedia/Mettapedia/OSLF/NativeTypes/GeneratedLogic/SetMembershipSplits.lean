@@ -112,11 +112,11 @@ def setDecider : Decider RelationEnv.empty membership where
   exact := by
     intro formula term answer decided
     by_cases fit : (formula.regional && hereditary membership hfRule.category term) = true
-    · rw [if_pos fit] at decided
+    · rw [ite_eq_left fit] at decided
       obtain rfl := Option.some.inj decided
       obtain ⟨regional, hereditaryTerm⟩ := Bool.and_eq_true_iff.mp fit
       exact (decideRegional_iff regional ((hereditary_iff _).mp hereditaryTerm)).symm
-    · rw [if_neg fit] at decided
+    · rw [ite_eq_right fit] at decided
       cases decided
 
 end Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetReadings

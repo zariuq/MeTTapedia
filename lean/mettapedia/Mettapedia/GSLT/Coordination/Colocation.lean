@@ -124,7 +124,7 @@ theorem mem_move {moving : R → Bool} {target : L} {net : Net O L} {l : L} {o :
         (l = target ∧ moving (label o) = true ∧ ∃ l', o ∈ net.store l') := by
   by_cases h : l = target
   · subst h
-    simp only [move, if_true, Finset.mem_union, Finset.mem_filter, Finset.mem_biUnion,
+    simp only [move, ite_true, Finset.mem_union, Finset.mem_filter, Finset.mem_biUnion,
       Finset.mem_univ, true_and]
     constructor
     · rintro (stays | ⟨l', inStore, isMoving⟩)

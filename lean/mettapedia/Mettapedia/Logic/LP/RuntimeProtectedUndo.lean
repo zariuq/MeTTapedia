@@ -35,7 +35,7 @@ theorem unwind_last_entry (heap : Heap σ) (older recent : List (TrailEntry σ))
       (withHistory heap older recent).trail.push entry := by
     simp [withHistory,List.append_assoc]
   simp only [List.length_append,List.length_singleton,Memory.unwindLoop,appended,Array.back?_push,Array.pop_push]
-  exact dif_pos live
+  exact dite_eq_left live
 
 private theorem clip_update (heap : Heap σ) (top : Nat) (entry : TrailEntry σ)
     (inside : top ≤ heap.size) (live : entry.address < heap.size) :
@@ -71,19 +71,19 @@ theorem clipped_unwind_with_retained_undo (top : Nat) (older recent : List (Trai
     have rightInside : top ≤ right.size := size ▸ inside
     rw [unwind_last_entry left older recent entry live,retained_append]
     by_cases reachable : entry.address < top
-    · rw [if_pos reachable,unwind_last_entry right older (retainedUndo top recent) entry (size ▸ live)]
+    · rw [ite_eq_left reachable,unwind_last_entry right older (retainedUndo top recent) entry (size ▸ live)]
       apply ih
       · simpa only [Array.size_set] using inside
       · simpa only [Array.size_set] using size
       · rw [clip_update left top entry inside live,clip_update right top entry rightInside (size ▸ live),same]
       · intro e logged
         simpa only [Array.size_set] using prior e logged
-    · rw [if_neg reachable,List.append_nil]
+    · rw [ite_eq_right reachable,List.append_nil]
       apply ih
       · simpa only [Array.size_set] using inside
       · simpa only [Array.size_set] using size
       · rw [Array.extract_set live]
-        simpa only [Nat.not_lt_zero,dite_false,min_eq_left inside,dif_neg reachable] using same
+        simpa only [Nat.not_lt_zero,dite_false,min_eq_left inside,dite_eq_right reachable] using same
       · intro e logged
         simpa only [Array.size_set] using prior e logged
 

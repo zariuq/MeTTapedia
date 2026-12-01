@@ -193,7 +193,7 @@ noncomputable def fibres {h : CofinalInaccessibles.{u}} {seed : ZFSet.{u}} {i j 
 theorem fibres_at {h : CofinalInaccessibles.{u}} {seed : ZFSet.{u}} {i j : L}
     (a : Code h seed i) (b : El a → Code h seed j) (x : El a) :
     fibres a b x.1 = (b x).1 := by
-  simp only [fibres, dif_pos x.2]
+  simp only [fibres, dite_eq_left x.2]
 
 noncomputable def piCode {h : CofinalInaccessibles.{u}} {seed : ZFSet.{u}} {i j : L}
     (a : Code h seed i) (b : El a → Code h seed j) : Code h seed (max i j) :=

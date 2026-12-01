@@ -28,7 +28,7 @@ private theorem eraseDups_fixed {A : Type*} [BEq A] [LawfulBEq A] (xs : List A) 
     split
     · exact ih
     · rename_i fresh
-      rw [eraseDups_snoc, if_neg (fun listed => fresh (List.mem_eraseDups.mp listed)), ih]
+      rw [eraseDups_snoc, ite_eq_right (fun listed => fresh (List.mem_eraseDups.mp listed)), ih]
 
 theorem eraseDups_nodup {A : Type*} [BEq A] [LawfulBEq A] (xs : List A) : xs.eraseDups.Nodup := by
   induction xs using List.reverseRecOn with
@@ -62,9 +62,9 @@ theorem key_addEquality (record : Bindings) (left right : String) :
       if (left, right) ∈ record.equalities then record.equalities.eraseDups else record.equalities.eraseDups ++ [(left, right)] :=
     eraseDups_snoc _ _
   by_cases stored : (left, right) ∈ record.equalities
-  · simp only [stored, if_true] at same ⊢
+  · simp only [stored, ite_true] at same ⊢
     exact congrArg (Bindings.mk record.assignments) same
-  · simp only [stored, if_false] at same ⊢
+  · simp only [stored, ite_false] at same ⊢
     exact congrArg (Bindings.mk record.assignments) same
 
 theorem key_addEquality_key (record : Bindings) (left right : String) :
@@ -127,9 +127,9 @@ theorem values_length (record : Bindings) (root : String) : (record.classValues 
     let base : Bindings := ⟨assignments, edges⟩
     change (key (base.addEquality left right)).eqVarsInOrder = (base.addEquality left right).eqVarsInOrder
     by_cases stored : (left, right) ∈ base.equalities
-    · rw [key_addEquality, if_pos stored, EqualityClosure.eqVarsInOrder_addEquality_of_mem stored]
+    · rw [key_addEquality, ite_eq_left stored, EqualityClosure.eqVarsInOrder_addEquality_of_mem stored]
       exact ih
-    · rw [key_addEquality, if_neg stored, order_step, order_step]
+    · rw [key_addEquality, ite_eq_right stored, order_step, order_step]
       exact congrArg (fun names => see names (left, right)) ih
 
 @[simp] theorem key_class (record : Bindings) (root : String) :
@@ -182,10 +182,10 @@ private theorem constraints_step (record : Bindings) (left right : String) :
     let base : Bindings := ⟨assignments, edges⟩
     change constraints (key (base.addEquality left right)) = constraints (base.addEquality left right)
     by_cases stored : (left, right) ∈ base.equalities
-    · rw [key_addEquality, if_pos stored, constraints_step, if_pos stored]
+    · rw [key_addEquality, ite_eq_left stored, constraints_step, ite_eq_left stored]
       exact ih
     · have missing : (left, right) ∉ (key base).equalities := fun seen => stored ((mem_key_edges _ _).mp seen)
-      rw [key_addEquality, if_neg stored, constraints_step, constraints_step, if_neg missing, if_neg stored]
+      rw [key_addEquality, ite_eq_right stored, constraints_step, constraints_step, ite_eq_right missing, ite_eq_right stored]
       exact congrArg (· ++ [Constraint.equality left right]) ih
 
 end Mettapedia.Languages.MeTTa.HE.RawBindingKey

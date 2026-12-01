@@ -117,7 +117,7 @@ theorem paid_negative_response :
   rw [run, completedRound_responses]
   dsimp only [request]
   rw [AssayProbeDelivery.observed_some]
-  rw [if_pos (show protocol.deliveryCost Unit.unit excludedName +
+  rw [ite_eq_left (show protocol.deliveryCost Unit.unit excludedName +
     protocol.inspectionCost Unit.unit excludedName ≤ 5 by decide)]
   change {(0, ComplementaryAssay.verdictOf
     (RhoGeneratedScopeDecision.guard (questions Unit.unit).holds (questions Unit.unit).holds excludedName),
@@ -150,7 +150,7 @@ theorem underfunded_grounded_positive_yields_no_verdict :
   dsimp only [request]
   rw [AssayProbeDelivery.observed_some]
   change (if 2 + 3 ≤ 4 then _ else 0) = 0
-  exact if_neg (by decide)
+  exact ite_eq_right (by decide)
 
 end
 

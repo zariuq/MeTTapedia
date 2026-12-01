@@ -207,7 +207,7 @@ theorem goal_activations_embed (aligned : ProgramBindsAhead L PA PF)
     cases unifiedF : unifyAll S (instArgs L params (S.fresh σA k).1) args (S.fresh σF k).2 with
     | none =>
         refine .inl ⟨by simp, doomedA ?_⟩
-        refine Set.subset_eq_empty ?_ ((shape ▸ rejectF unifiedF))
+        refine Set.eq_empty_of_subset ?_ ((shape ▸ rejectF unifiedF))
         rintro w ⟨⟨inSol, _⟩, inP⟩
         exact ⟨inSol, inP⟩
     | some σF' =>
@@ -220,7 +220,7 @@ theorem goal_activations_embed (aligned : ProgramBindsAhead L PA PF)
             refine .inl ⟨by simp [met], doomedA ?_⟩
             have empty := rejectM met
             rw [solsF, shape] at empty
-            refine Set.subset_eq_empty ?_ empty
+            refine Set.eq_empty_of_subset ?_ empty
             rintro w ⟨⟨inSol, _, inMeets⟩, inP⟩
             exact ⟨⟨inSol, inP⟩, inMeets⟩
         | some σF'' =>
@@ -256,7 +256,7 @@ theorem goal_activations_doomed (aligned : ProgramBindsAhead L PA PF)
     (unifyAll_exact X _ args (S.fresh σ k).2 (X.fresh_wellFormed k good)).1 σ' unified
   rw [X.fresh_solutions] at sols'
   refine GoalDoomed.unsatisfiable _ _ σ' dest ahead (fun _ _ => rfl) frames good' ?_
-  refine Set.subset_eq_empty ?_ empty
+  refine Set.eq_empty_of_subset ?_ empty
   rintro w ⟨⟨inSol, _⟩, inP⟩
   rw [sols'] at inSol
   exact ⟨inSol.1, inP⟩
@@ -291,7 +291,7 @@ theorem goal_successors_doomed (aligned : ProgramBindsAhead L PA PF)
           | some σ' =>
               refine GoalDoomed.unsatisfiable _ origin σ' dest' ahead agrees rest
                 (X.unify_wellFormed good unified) ?_
-              refine Set.subset_eq_empty ?_ empty
+              refine Set.eq_empty_of_subset ?_ empty
               rintro w ⟨⟨inSol, inPending⟩, inP⟩
               rw [X.unify_some good unified] at inSol
               refine ⟨⟨inSol.1, ?_⟩, inPending, inP⟩
@@ -348,7 +348,7 @@ theorem goal_successors_related (aligned : ProgramBindsAhead L PA PF)
           cases unified : S.unify (L.inst p (reconstruct captured)) v σA with
           | none =>
               have empty := X.unify_none goodA unified
-              exact absurd (Set.subset_eq_empty solved empty)
+              exact absurd (Set.eq_empty_of_subset solved empty)
                 (X.wellFormed_nonempty goodF).ne_empty
           | some σA' =>
               refine .keep (GoalRelated.mk _ origin σA' σF dest' ahead agrees rest

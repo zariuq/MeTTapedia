@@ -95,7 +95,7 @@ theorem refresh_eq (program : Program source) (state : source.Cfg) : refresh pro
     congr 1
     funext key
     have exactLookup := @sparse_lookup source.K program.keyEquality source.Γ contents program.keys key
-    rw [if_pos (program.all_keys key)] at exactLookup
+    rw [ite_eq_left (program.all_keys key)] at exactLookup
     exact exactLookup
 
 def prepareCache {Key : Type} {Cells : Key → Type} {Labels Registers : Type} [DecidableEq Labels]
@@ -361,10 +361,10 @@ theorem initial_eq (word : List (Option ChronologicalInsertion.Alphabet)) : init
   by_cases same : key=inputKey
   · subst key
     have original : inputKey=target.k₀ := rfl
-    simp only [dif_pos original]
+    simp only [dite_eq_left original]
     rfl
   · have different : key≠target.k₀ := same
-    simp only [dif_neg same,dif_neg different]
+    simp only [dite_eq_right same,dite_eq_right different]
 
 def step := @TM2.step target.K target.Γ target.Λ target.σ keyEquality body
 theorem step_eq : step=target.step := by

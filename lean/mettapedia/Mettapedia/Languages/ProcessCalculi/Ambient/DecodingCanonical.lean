@@ -288,7 +288,7 @@ theorem WellLocated.uses_place {isLoc : Pattern → Prop} {outer count : Nat} {c
     ∀ component ∈ components, FreeIn (outer + count) component →
       placeAt component = some (.bvar (outer + count)) := by
   have placeInside : insideLoc isLoc count components (.bvar (outer + count)) := by
-    simp only [insideLoc, show ¬ outer + count < count by omega, if_false, show outer + count - count = outer by omega]
+    simp only [insideLoc, show ¬ outer + count < count by omega, ite_false, show outer + count - count = outer by omega]
     exact well.placeIsLoc
   have notName : ∀ c ∈ components, ∀ name, nameOf c = some name → ¬ FreeIn (outer + count) name := fun c hc n hn f => by
     obtain ⟨isVar, apart⟩ := well.names c hc n hn
@@ -357,7 +357,7 @@ theorem WellLocated.uses_place {isLoc : Pattern → Prop} {outer count : Nat} {c
         · simp only [Nat.add_sub_cancel] at same; rw [placed]
           cases at' with
           | bvar index =>
-              simp only [liftBVars, Nat.zero_le, if_true, Pattern.bvar.injEq] at same
+              simp only [liftBVars, Nat.zero_le, ite_true, Pattern.bvar.injEq] at same
               simp only [Option.some.injEq, Pattern.bvar.injEq]; omega
           | _ => simp [liftBVars] at same
         · exact absurd (by simpa [underName] using placeInside) apart
@@ -409,7 +409,7 @@ theorem placeAt_replicated_canonical {isLoc : Pattern → Prop} {outer : Nat} {a
     simp only [placeAt, size, sizeList]
     rw [show 2 * (size (canonicalOf locatedRepBlock argument) + 0 + 1) + 1 =
       (2 * size (canonicalOf locatedRepBlock argument) + 2) + 1 by omega]
-    simp only [placeOf, if_true]
+    simp only [placeOf, ite_true]
     rw [decompose_canonicalOf fresh restrictFresh, ← formIs, ← canonicalIs]
   rw [unfolded]
   refine outerPlace_well normalWell ⟨witness, witnessMember, sits⟩ fun component member => ?_
@@ -804,14 +804,14 @@ theorem decode_recanon {bound : List TypeExpr} {isLoc : Pattern → Prop} {outer
         · exact variable_typed nt nameVar
         · simp [capabilities] at listed
       simp only [innerWeight] at weight
-      simp only [readComponent, if_neg notMarker, if_pos listed, if_pos nameVar]
+      simp only [readComponent, ite_eq_right notMarker, ite_eq_left listed, ite_eq_left nameVar]
       rw [decompose_canonicalOf fresh restrictFresh]
       exact prefix_fill (ambientCapability_mem listed) nameTyped
         ((innerNormal innerWell insideVariables innerContext innerMembers).2 fuel' (by omega) (by omega))
     · obtain ⟨⟨_, rfl⟩, innerWell, innerNormal, innerTyped, weight⟩ :=
         partFacts _ member inner _ placed (.inr (.inl rfl))
       obtain ⟨innerMembers, -⟩ := decompose_sound (language := locatedCalc) (block := locatedBlock) innerTyped
-      simp only [innerWeight] at weight; simp only [readComponent, if_true]
+      simp only [innerWeight] at weight; simp only [readComponent, ite_true]
       rw [decompose_canonicalOf fresh restrictFresh]
       exact replicate_fill (language := ambientCoreCalc) (block := ambientRepBlock)
         ((innerNormal innerWell insideVariables innerContext innerMembers).2 fuel' (by omega) (by omega))
@@ -826,7 +826,7 @@ theorem decode_recanon {bound : List TypeExpr} {isLoc : Pattern → Prop} {outer
         · simp [capabilities] at listed
         · exact message_typed t messageIs
       simp only [innerWeight] at weight
-      rw [readComponent_cap, readComponent_cap, if_pos messageIs, if_pos messageIs]
+      rw [readComponent_cap, readComponent_cap, ite_eq_left messageIs, ite_eq_left messageIs]
       simp only [decodeAt]; rw [decompose_canonicalOf fresh restrictFresh]
       exact acap_fill messageTyped
         ((innerNormal innerWell insideVariables innerContext innerMembers).2 fuel' (by omega) (by omega))
@@ -910,7 +910,7 @@ theorem WellLocated.prune {isLoc : Pattern → Prop} {place : Pattern} {form : P
     List.mem_filter.mpr ⟨List.mem_range.mpr below, List.any_eq_true.mpr ⟨c, hc, (mentions_iff c idx).mpr free⟩⟩
   simp only [Prenex.prune, ← keptIs]
   refine WellLocated.comap (relabel := ungroup count kept) (ungroup_injective (List.nodup_range.filter _) inside)
-    (fun idx below => by simp only [ungroup, below, if_true]; rw [List.getD_eq_getElem _ _ below]; exact inside _ (List.getElem_mem below))
+    (fun idx below => by simp only [ungroup, below, ite_true]; rw [List.getD_eq_getElem _ _ below]; exact inside _ (List.getElem_mem below))
     (fun _ => by simp only [ungroup]; split_ifs <;> omega) ?_ locVariables
   rwa [ungroup_restores inside uses]
 

@@ -108,7 +108,7 @@ mutual
       simp only [Bool.and_eq_true] at free
       cases found : paramTypes language label with
       | none =>
-        rw [mapFrame_apply_unknown data occurs found, actionFree.eq_def, if_neg data, if_neg occurs]
+        rw [mapFrame_apply_unknown data occurs found, actionFree.eq_def, ite_eq_right data, ite_eq_right occurs]
         dsimp only
         rw [found]
         simp only [Bool.and_true]
@@ -116,7 +116,7 @@ mutual
       | some types =>
         rw [found] at free
         rw [mapFrame_apply_structural data occurs found] at structural ⊢
-        rw [actionFree.eq_def, if_neg data, if_neg structural]
+        rw [actionFree.eq_def, ite_eq_right data, ite_eq_right structural]
         dsimp only
         rw [found]
         dsimp only
@@ -127,58 +127,58 @@ mutual
       cases type with
       | arrow domain codomain =>
         dsimp only at free
-        rw [mapFrame_lambda data, actionFree.eq_def, if_neg data, if_neg (by simp [decorated?])]
+        rw [mapFrame_lambda data, actionFree.eq_def, ite_eq_right data, ite_eq_right (by simp [decorated?])]
         exact actionFree_mapFrame keeps bodyNotData (depth + 1) codomain body free
       | base sort =>
         have notArrow : ∀ domain codomain, TypeExpr.base sort ≠ .arrow domain codomain := by simp
-        rw [mapFrame_lambda_other data notArrow, actionFree.eq_def, if_neg data, if_neg occurs]
+        rw [mapFrame_lambda_other data notArrow, actionFree.eq_def, ite_eq_right data, ite_eq_right occurs]
       | collection kind element =>
         have notArrow : ∀ domain codomain, TypeExpr.collection kind element ≠ .arrow domain codomain := by simp
-        rw [mapFrame_lambda_other data notArrow, actionFree.eq_def, if_neg data, if_neg occurs]
+        rw [mapFrame_lambda_other data notArrow, actionFree.eq_def, ite_eq_right data, ite_eq_right occurs]
       | multiBinder inner =>
         have notArrow : ∀ domain codomain, TypeExpr.multiBinder inner ≠ .arrow domain codomain := by simp
-        rw [mapFrame_lambda_other data notArrow, actionFree.eq_def, if_neg data, if_neg occurs]
+        rw [mapFrame_lambda_other data notArrow, actionFree.eq_def, ite_eq_right data, ite_eq_right occurs]
     | depth, type, .multiLambda arity binders body, free => by
       keep_free_cases (.multiLambda arity binders body)
       cases type with
       | arrow domain codomain =>
         dsimp only at free
-        rw [mapFrame_multiLambda data, actionFree.eq_def, if_neg data, if_neg (by simp [decorated?])]
+        rw [mapFrame_multiLambda data, actionFree.eq_def, ite_eq_right data, ite_eq_right (by simp [decorated?])]
         exact actionFree_mapFrame keeps bodyNotData (depth + arity) codomain body free
       | base sort =>
         have notArrow : ∀ domain codomain, TypeExpr.base sort ≠ .arrow domain codomain := by simp
-        rw [mapFrame_multiLambda_other data notArrow, actionFree.eq_def, if_neg data, if_neg occurs]
+        rw [mapFrame_multiLambda_other data notArrow, actionFree.eq_def, ite_eq_right data, ite_eq_right occurs]
       | collection kind element =>
         have notArrow : ∀ domain codomain, TypeExpr.collection kind element ≠ .arrow domain codomain := by simp
-        rw [mapFrame_multiLambda_other data notArrow, actionFree.eq_def, if_neg data, if_neg occurs]
+        rw [mapFrame_multiLambda_other data notArrow, actionFree.eq_def, ite_eq_right data, ite_eq_right occurs]
       | multiBinder inner =>
         have notArrow : ∀ domain codomain, TypeExpr.multiBinder inner ≠ .arrow domain codomain := by simp
-        rw [mapFrame_multiLambda_other data notArrow, actionFree.eq_def, if_neg data, if_neg occurs]
+        rw [mapFrame_multiLambda_other data notArrow, actionFree.eq_def, ite_eq_right data, ite_eq_right occurs]
     | depth, type, .collection kind elements rest, free => by
       keep_free_cases (.collection kind elements rest)
       dsimp only at free
       cases found : elementType language type kind with
       | none =>
-        rw [mapFrame_collection_unknown data found, actionFree.eq_def, if_neg data, if_neg occurs]
+        rw [mapFrame_collection_unknown data found, actionFree.eq_def, ite_eq_right data, ite_eq_right occurs]
         dsimp only
         rw [found]
       | some element =>
         rw [found] at free
         dsimp only at free
-        rw [mapFrame_collection data found, actionFree.eq_def, if_neg data, if_neg (by simp [decorated?])]
+        rw [mapFrame_collection data found, actionFree.eq_def, ite_eq_right data, ite_eq_right (by simp [decorated?])]
         dsimp only
         rw [found]
         exact actionFreeList_mapFrame keeps bodyNotData depth element elements free
     | depth, type, .bvar index, free => by
       keep_free_cases (.bvar index)
-      rw [mapFrame_leaf data occurs (.inl ⟨index, rfl⟩), actionFree.eq_def, if_neg data, if_neg occurs]
+      rw [mapFrame_leaf data occurs (.inl ⟨index, rfl⟩), actionFree.eq_def, ite_eq_right data, ite_eq_right occurs]
     | depth, type, .fvar name, free => by
       keep_free_cases (.fvar name)
-      rw [mapFrame_leaf data occurs (.inr (.inl ⟨name, rfl⟩)), actionFree.eq_def, if_neg data, if_neg occurs]
+      rw [mapFrame_leaf data occurs (.inr (.inl ⟨name, rfl⟩)), actionFree.eq_def, ite_eq_right data, ite_eq_right occurs]
     | depth, type, .subst body replacement, free => by
       keep_free_cases (.subst body replacement)
-      rw [mapFrame_leaf data occurs (.inr (.inr ⟨body, replacement, rfl⟩)), actionFree.eq_def, if_neg data,
-        if_neg occurs]
+      rw [mapFrame_leaf data occurs (.inr (.inr ⟨body, replacement, rfl⟩)), actionFree.eq_def, ite_eq_right data,
+        ite_eq_right occurs]
   termination_by _ _ pattern _ => sizeOf pattern
   decreasing_by all_goals sizeOf_pattern_dec
 
@@ -236,7 +236,7 @@ theorem settle_actionNode {dataType bodyType : TypeExpr}
   dsimp only
   rw [actionTypes]
   dsimp only
-  rw [if_pos rfl]
+  rw [ite_eq_left rfl]
   simp only [settleArgs]
   rfl
 
@@ -318,22 +318,22 @@ mutual
           cases inner with
           | none =>
             dsimp only
-            rw [actionFree.eq_def, if_neg data, if_pos ⟨by rw [decorated?_action _ _ bare]; rfl, atBody.1⟩]
+            rw [actionFree.eq_def, ite_eq_right data, ite_eq_left ⟨by rw [decorated?_action _ _ bare]; rfl, atBody.1⟩]
           | some c =>
             dsimp only
-            rw [actionFree.eq_def, if_neg data, if_pos ⟨by rw [decorated?_action _ _ bare]; rfl, atBody.1⟩]
+            rw [actionFree.eq_def, ite_eq_right data, ite_eq_left ⟨by rw [decorated?_action _ _ bare]; rfl, atBody.1⟩]
       · rw [settle_apply_other isAction]
         cases found : paramTypes language label with
         | none =>
           dsimp only
-          rw [actionFree.eq_def, if_neg data, if_neg (by rw [decorated?_apply_other isAction]; simp)]
+          rw [actionFree.eq_def, ite_eq_right data, ite_eq_right (by rw [decorated?_apply_other isAction]; simp)]
           dsimp only
           rw [found]
           simp [isAction]
         | some types =>
           rw [found] at rest
           dsimp only at rest ⊢
-          rw [actionFree.eq_def, if_neg data, if_neg (by rw [decorated?_apply_other isAction]; simp)]
+          rw [actionFree.eq_def, ite_eq_right data, ite_eq_right (by rw [decorated?_apply_other isAction]; simp)]
           dsimp only
           rw [found]
           dsimp only
@@ -345,22 +345,22 @@ mutual
       cases type with
       | arrow domain codomain =>
         dsimp only at placed ⊢
-        rw [actionFree.eq_def, if_neg data, if_neg (by simp [decorated?])]
+        rw [actionFree.eq_def, ite_eq_right data, ite_eq_right (by simp [decorated?])]
         exact actionFree_settle bodyNotData bodySort codomain body placed
       | _ =>
         dsimp only
-        rw [actionFree.eq_def, if_neg data, if_neg occurs]
+        rw [actionFree.eq_def, ite_eq_right data, ite_eq_right occurs]
     | type, .multiLambda arity binders body, placed => by
       settle_free_cases (.multiLambda arity binders body)
       rw [settle.eq_def]
       cases type with
       | arrow domain codomain =>
         dsimp only at placed ⊢
-        rw [actionFree.eq_def, if_neg data, if_neg (by simp [decorated?])]
+        rw [actionFree.eq_def, ite_eq_right data, ite_eq_right (by simp [decorated?])]
         exact actionFree_settle bodyNotData bodySort codomain body placed
       | _ =>
         dsimp only
-        rw [actionFree.eq_def, if_neg data, if_neg occurs]
+        rw [actionFree.eq_def, ite_eq_right data, ite_eq_right occurs]
     | type, .collection kind elements rest, placed => by
       settle_free_cases (.collection kind elements rest)
       rw [settle.eq_def]
@@ -368,25 +368,25 @@ mutual
       cases found : elementType language type kind with
       | none =>
         dsimp only
-        rw [actionFree.eq_def, if_neg data, if_neg occurs]
+        rw [actionFree.eq_def, ite_eq_right data, ite_eq_right occurs]
         dsimp only
         rw [found]
       | some element =>
         rw [found] at placed
         dsimp only at placed ⊢
-        rw [actionFree.eq_def, if_neg data, if_neg (by simp [decorated?])]
+        rw [actionFree.eq_def, ite_eq_right data, ite_eq_right (by simp [decorated?])]
         dsimp only
         rw [found]
         exact actionFreeList_settleList bodyNotData bodySort element elements placed
     | type, .bvar index, placed => by
       settle_free_cases (.bvar index)
-      rw [settle_bvar, actionFree.eq_def, if_neg data, if_neg occurs]
+      rw [settle_bvar, actionFree.eq_def, ite_eq_right data, ite_eq_right occurs]
     | type, .fvar name, placed => by
       settle_free_cases (.fvar name)
-      rw [settle_fvar, actionFree.eq_def, if_neg data, if_neg occurs]
+      rw [settle_fvar, actionFree.eq_def, ite_eq_right data, ite_eq_right occurs]
     | type, .subst body replacement, placed => by
       settle_free_cases (.subst body replacement)
-      rw [settle.eq_def, actionFree.eq_def, if_neg data, if_neg occurs]
+      rw [settle.eq_def, actionFree.eq_def, ite_eq_right data, ite_eq_right occurs]
   termination_by _ pattern _ => sizeOf pattern
   decreasing_by all_goals sizeOf_pattern_dec
 
@@ -446,7 +446,7 @@ theorem letters_liftBVars (cutoff shift : Nat) :
       obtain ⟨lifted, liftedParsed⟩ := letters_liftBVars cutoff shift argument innerParsed
       refine ⟨invertLetters lifted, ?_⟩
       simp only [Substitution.liftBVars, Substitution.liftBVarsList]
-      rw [letters, if_pos isInverse, liftedParsed]
+      rw [letters, ite_eq_left isInverse, liftedParsed]
       rfl
     · cases parsed
   | .apply label [left, right], found, parsed => by
@@ -459,7 +459,7 @@ theorem letters_liftBVars (cutoff shift : Nat) :
         obtain ⟨rightLifted, rightLiftedParsed⟩ := letters_liftBVars cutoff shift right rightParsed
         refine ⟨leftLifted ++ rightLifted, ?_⟩
         simp only [Substitution.liftBVars, Substitution.liftBVarsList]
-        rw [letters, if_pos isMultiply, leftLiftedParsed, rightLiftedParsed]
+        rw [letters, ite_eq_left isMultiply, leftLiftedParsed, rightLiftedParsed]
       · cases parsed
     · cases parsed
   | .apply label (_ :: _ :: _ :: _), found, parsed => by simp [letters] at parsed
@@ -478,9 +478,9 @@ theorem letters_frameWord_some {g : Pattern} {gLetters : List (Letter G)}
   | .bvar index, found, parsed => by
     by_cases inside : index < depth
     · refine ⟨invertLetters gLetters ++ [.power (.bound index) 1], ?_⟩
-      simp only [frameWord, if_pos inside]
+      simp only [frameWord, ite_eq_left inside]
       exact letters_mulWord (letters_invWord gParsed) (by rw [letters])
-    · exact ⟨found, by simp only [frameWord, if_neg inside]; exact parsed⟩
+    · exact ⟨found, by simp only [frameWord, ite_eq_right inside]; exact parsed⟩
   | .fvar name, found, parsed => ⟨found, by simp only [frameWord]; exact parsed⟩
   | .apply label [], found, parsed => ⟨found, by simp only [frameWord, frameWords]; exact parsed⟩
   | .apply label [argument], found, parsed => by
@@ -491,7 +491,7 @@ theorem letters_frameWord_some {g : Pattern} {gLetters : List (Letter G)}
       obtain ⟨framed, framedParsed⟩ := letters_frameWord_some gParsed depth argument innerParsed
       refine ⟨invertLetters framed, ?_⟩
       simp only [frameWord, frameWords]
-      rw [letters, if_pos isInverse, framedParsed]
+      rw [letters, ite_eq_left isInverse, framedParsed]
       rfl
     · cases parsed
   | .apply label [left, right], found, parsed => by
@@ -504,7 +504,7 @@ theorem letters_frameWord_some {g : Pattern} {gLetters : List (Letter G)}
         obtain ⟨rightFramed, rightFramedParsed⟩ := letters_frameWord_some gParsed depth right rightParsed
         refine ⟨leftFramed ++ rightFramed, ?_⟩
         simp only [frameWord, frameWords]
-        rw [letters, if_pos isMultiply, leftFramedParsed, rightFramedParsed]
+        rw [letters, ite_eq_left isMultiply, leftFramedParsed, rightFramedParsed]
       · cases parsed
     · cases parsed
   | .apply label (_ :: _ :: _ :: _), found, parsed => by simp [letters] at parsed
@@ -661,7 +661,7 @@ mutual
         simp only [actionsAtBodyArgs, Bool.and_eq_true] at rest
         simp only [FrameAllArgs] at words
         obtain ⟨coefficientWord, bodyWords, _⟩ := words
-        rw [FrameAll.eq_def, if_pos rfl] at coefficientWord
+        rw [FrameAll.eq_def, ite_eq_left rfl] at coefficientWord
         obtain ⟨cLetters, cParsed⟩ := Option.isSome_iff_exists.mp coefficientWord
         have bodySettled := wordsAt_settle multiplyNe bodyNotData dataSorted bodySort depth type body rest.2.1 bodyWords
         rw [settle_actionNode dataSorted, settle_word multiplyNe reading.constant coefficient cParsed]
@@ -676,7 +676,7 @@ mutual
           cases inner with
           | none =>
             dsimp only
-            rw [FrameAll.eq_def, if_neg data, if_pos ⟨by rw [decorated?_action _ _ bare]; rfl, atBody.1⟩]
+            rw [FrameAll.eq_def, ite_eq_right data, ite_eq_left ⟨by rw [decorated?_action _ _ bare]; rfl, atBody.1⟩]
             intro c v found
             rw [decorated?_action _ _ bare] at found
             cases found
@@ -686,10 +686,10 @@ mutual
             dsimp only
             have innerParses := bodySettled
             unfold WordsAt at innerParses
-            rw [FrameAll.eq_def, if_neg data,
-              if_pos ⟨by rw [settledBody]; rfl, atBody.1⟩] at innerParses
+            rw [FrameAll.eq_def, ite_eq_right data,
+              ite_eq_left ⟨by rw [settledBody]; rfl, atBody.1⟩] at innerParses
             obtain ⟨innerLetters, innerParsed⟩ := Option.isSome_iff_exists.mp (innerParses c occurrenceVar settledBody)
-            rw [FrameAll.eq_def, if_neg data, if_pos ⟨by rw [decorated?_action _ _ bare]; rfl, atBody.1⟩]
+            rw [FrameAll.eq_def, ite_eq_right data, ite_eq_left ⟨by rw [decorated?_action _ _ bare]; rfl, atBody.1⟩]
             intro c' v found
             rw [decorated?_action _ _ bare] at found
             cases found
@@ -699,14 +699,14 @@ mutual
         cases found : paramTypes language label with
         | none =>
           dsimp only
-          rw [FrameAll.eq_def, if_neg data, if_neg occurs]
+          rw [FrameAll.eq_def, ite_eq_right data, ite_eq_right occurs]
           dsimp only
           rw [found]
           trivial
         | some types =>
           rw [found] at rest words
           dsimp only at rest words ⊢
-          rw [FrameAll.eq_def, if_neg data, if_neg (by rw [decorated?_apply_other isAction]; simp)]
+          rw [FrameAll.eq_def, ite_eq_right data, ite_eq_right (by rw [decorated?_apply_other isAction]; simp)]
           dsimp only
           rw [found]
           dsimp only
@@ -717,11 +717,11 @@ mutual
       cases type with
       | arrow domain codomain =>
         dsimp only at placed words ⊢
-        rw [FrameAll.eq_def, if_neg data, if_neg (by simp [decorated?])]
+        rw [FrameAll.eq_def, ite_eq_right data, ite_eq_right (by simp [decorated?])]
         exact wordsAt_settle multiplyNe bodyNotData dataSorted bodySort (depth + 1) codomain body placed words
       | _ =>
         dsimp only
-        rw [FrameAll.eq_def, if_neg data, if_neg occurs]
+        rw [FrameAll.eq_def, ite_eq_right data, ite_eq_right occurs]
         trivial
     | depth, type, .multiLambda arity binders body, placed, words => by
       words_cases (.multiLambda arity binders body)
@@ -729,11 +729,11 @@ mutual
       cases type with
       | arrow domain codomain =>
         dsimp only at placed words ⊢
-        rw [FrameAll.eq_def, if_neg data, if_neg (by simp [decorated?])]
+        rw [FrameAll.eq_def, ite_eq_right data, ite_eq_right (by simp [decorated?])]
         exact wordsAt_settle multiplyNe bodyNotData dataSorted bodySort (depth + arity) codomain body placed words
       | _ =>
         dsimp only
-        rw [FrameAll.eq_def, if_neg data, if_neg occurs]
+        rw [FrameAll.eq_def, ite_eq_right data, ite_eq_right occurs]
         trivial
     | depth, type, .collection kind elements rest, placed, words => by
       words_cases (.collection kind elements rest)
@@ -742,28 +742,28 @@ mutual
       cases found : elementType language type kind with
       | none =>
         dsimp only
-        rw [FrameAll.eq_def, if_neg data, if_neg occurs]
+        rw [FrameAll.eq_def, ite_eq_right data, ite_eq_right occurs]
         dsimp only
         rw [found]
         trivial
       | some element =>
         rw [found] at placed words
         dsimp only at placed words ⊢
-        rw [FrameAll.eq_def, if_neg data, if_neg (by simp [decorated?])]
+        rw [FrameAll.eq_def, ite_eq_right data, ite_eq_right (by simp [decorated?])]
         dsimp only
         rw [found]
         exact wordsAtList_settleList multiplyNe bodyNotData dataSorted bodySort depth element elements placed words
     | depth, type, .bvar index, placed, words => by
       words_cases (.bvar index)
-      rw [settle_bvar, FrameAll.eq_def, if_neg data, if_neg occurs]
+      rw [settle_bvar, FrameAll.eq_def, ite_eq_right data, ite_eq_right occurs]
       trivial
     | depth, type, .fvar name, placed, words => by
       words_cases (.fvar name)
-      rw [settle_fvar, FrameAll.eq_def, if_neg data, if_neg occurs]
+      rw [settle_fvar, FrameAll.eq_def, ite_eq_right data, ite_eq_right occurs]
       trivial
     | depth, type, .subst body replacement, placed, words => by
       words_cases (.subst body replacement)
-      rw [settle.eq_def, FrameAll.eq_def, if_neg data, if_neg occurs]
+      rw [settle.eq_def, FrameAll.eq_def, ite_eq_right data, ite_eq_right occurs]
       trivial
   termination_by _ _ pattern _ _ => sizeOf pattern
   decreasing_by all_goals sizeOf_pattern_dec
@@ -985,7 +985,7 @@ mutual
       simp only [Bool.and_eq_true] at free
       cases found : paramTypes language label with
       | none =>
-        rw [mapFrame_apply_unknown data occurs found, actionsAtBody.eq_def, if_neg data, if_neg occurs]
+        rw [mapFrame_apply_unknown data occurs found, actionsAtBody.eq_def, ite_eq_right data, ite_eq_right occurs]
         dsimp only
         rw [found]
         simp only [Bool.and_true]
@@ -993,7 +993,7 @@ mutual
       | some types =>
         rw [found] at free
         rw [mapFrame_apply_structural data occurs found] at structural ⊢
-        rw [actionsAtBody.eq_def, if_neg data, if_neg structural]
+        rw [actionsAtBody.eq_def, ite_eq_right data, ite_eq_right structural]
         dsimp only
         rw [found]
         dsimp only
@@ -1006,58 +1006,58 @@ mutual
       cases type with
       | arrow domain codomain =>
         dsimp only at free
-        rw [mapFrame_lambda data, actionsAtBody.eq_def, if_neg data, if_neg (by simp [decorated?])]
+        rw [mapFrame_lambda data, actionsAtBody.eq_def, ite_eq_right data, ite_eq_right (by simp [decorated?])]
         exact actionsAtBody_mapFrame keeps bodyNotData (depth + 1) codomain body free
       | base sort =>
         have notArrow : ∀ domain codomain, TypeExpr.base sort ≠ .arrow domain codomain := by simp
-        rw [mapFrame_lambda_other data notArrow, actionsAtBody.eq_def, if_neg data, if_neg occurs]
+        rw [mapFrame_lambda_other data notArrow, actionsAtBody.eq_def, ite_eq_right data, ite_eq_right occurs]
       | collection kind element =>
         have notArrow : ∀ domain codomain, TypeExpr.collection kind element ≠ .arrow domain codomain := by simp
-        rw [mapFrame_lambda_other data notArrow, actionsAtBody.eq_def, if_neg data, if_neg occurs]
+        rw [mapFrame_lambda_other data notArrow, actionsAtBody.eq_def, ite_eq_right data, ite_eq_right occurs]
       | multiBinder inner =>
         have notArrow : ∀ domain codomain, TypeExpr.multiBinder inner ≠ .arrow domain codomain := by simp
-        rw [mapFrame_lambda_other data notArrow, actionsAtBody.eq_def, if_neg data, if_neg occurs]
+        rw [mapFrame_lambda_other data notArrow, actionsAtBody.eq_def, ite_eq_right data, ite_eq_right occurs]
     | depth, type, .multiLambda arity binders body, free => by
       keep_placed_cases (.multiLambda arity binders body)
       cases type with
       | arrow domain codomain =>
         dsimp only at free
-        rw [mapFrame_multiLambda data, actionsAtBody.eq_def, if_neg data, if_neg (by simp [decorated?])]
+        rw [mapFrame_multiLambda data, actionsAtBody.eq_def, ite_eq_right data, ite_eq_right (by simp [decorated?])]
         exact actionsAtBody_mapFrame keeps bodyNotData (depth + arity) codomain body free
       | base sort =>
         have notArrow : ∀ domain codomain, TypeExpr.base sort ≠ .arrow domain codomain := by simp
-        rw [mapFrame_multiLambda_other data notArrow, actionsAtBody.eq_def, if_neg data, if_neg occurs]
+        rw [mapFrame_multiLambda_other data notArrow, actionsAtBody.eq_def, ite_eq_right data, ite_eq_right occurs]
       | collection kind element =>
         have notArrow : ∀ domain codomain, TypeExpr.collection kind element ≠ .arrow domain codomain := by simp
-        rw [mapFrame_multiLambda_other data notArrow, actionsAtBody.eq_def, if_neg data, if_neg occurs]
+        rw [mapFrame_multiLambda_other data notArrow, actionsAtBody.eq_def, ite_eq_right data, ite_eq_right occurs]
       | multiBinder inner =>
         have notArrow : ∀ domain codomain, TypeExpr.multiBinder inner ≠ .arrow domain codomain := by simp
-        rw [mapFrame_multiLambda_other data notArrow, actionsAtBody.eq_def, if_neg data, if_neg occurs]
+        rw [mapFrame_multiLambda_other data notArrow, actionsAtBody.eq_def, ite_eq_right data, ite_eq_right occurs]
     | depth, type, .collection kind elements rest, free => by
       keep_placed_cases (.collection kind elements rest)
       dsimp only at free
       cases found : elementType language type kind with
       | none =>
-        rw [mapFrame_collection_unknown data found, actionsAtBody.eq_def, if_neg data, if_neg occurs]
+        rw [mapFrame_collection_unknown data found, actionsAtBody.eq_def, ite_eq_right data, ite_eq_right occurs]
         dsimp only
         rw [found]
       | some element =>
         rw [found] at free
         dsimp only at free
-        rw [mapFrame_collection data found, actionsAtBody.eq_def, if_neg data, if_neg (by simp [decorated?])]
+        rw [mapFrame_collection data found, actionsAtBody.eq_def, ite_eq_right data, ite_eq_right (by simp [decorated?])]
         dsimp only
         rw [found]
         exact actionsAtBodyList_mapFrame keeps bodyNotData depth element elements free
     | depth, type, .bvar index, free => by
       keep_placed_cases (.bvar index)
-      rw [mapFrame_leaf data occurs (.inl ⟨index, rfl⟩), actionsAtBody.eq_def, if_neg data, if_neg occurs]
+      rw [mapFrame_leaf data occurs (.inl ⟨index, rfl⟩), actionsAtBody.eq_def, ite_eq_right data, ite_eq_right occurs]
     | depth, type, .fvar name, free => by
       keep_placed_cases (.fvar name)
-      rw [mapFrame_leaf data occurs (.inr (.inl ⟨name, rfl⟩)), actionsAtBody.eq_def, if_neg data, if_neg occurs]
+      rw [mapFrame_leaf data occurs (.inr (.inl ⟨name, rfl⟩)), actionsAtBody.eq_def, ite_eq_right data, ite_eq_right occurs]
     | depth, type, .subst body replacement, free => by
       keep_placed_cases (.subst body replacement)
-      rw [mapFrame_leaf data occurs (.inr (.inr ⟨body, replacement, rfl⟩)), actionsAtBody.eq_def, if_neg data,
-        if_neg occurs]
+      rw [mapFrame_leaf data occurs (.inr (.inr ⟨body, replacement, rfl⟩)), actionsAtBody.eq_def, ite_eq_right data,
+        ite_eq_right occurs]
   termination_by _ _ pattern _ => sizeOf pattern
   decreasing_by all_goals sizeOf_pattern_dec
 
@@ -1138,7 +1138,7 @@ mutual
       simp only [Bool.and_eq_true] at free
       cases found : paramTypes language label with
       | none =>
-        rw [mapFrame_apply_unknown data occurs found, closedActions.eq_def, if_neg data, if_neg occurs]
+        rw [mapFrame_apply_unknown data occurs found, closedActions.eq_def, ite_eq_right data, ite_eq_right occurs]
         dsimp only
         rw [found]
         simp only [Bool.and_true]
@@ -1146,7 +1146,7 @@ mutual
       | some types =>
         rw [found] at free
         rw [mapFrame_apply_structural data occurs found] at structural ⊢
-        rw [closedActions.eq_def, if_neg data, if_neg structural]
+        rw [closedActions.eq_def, ite_eq_right data, ite_eq_right structural]
         dsimp only
         rw [found]
         dsimp only
@@ -1172,58 +1172,58 @@ mutual
       cases type with
       | arrow domain codomain =>
         dsimp only at free
-        rw [mapFrame_lambda data, closedActions.eq_def, if_neg data, if_neg (by simp [decorated?])]
+        rw [mapFrame_lambda data, closedActions.eq_def, ite_eq_right data, ite_eq_right (by simp [decorated?])]
         exact closedActions_mapFrame keeps bodyNotData dataSorted dataClosed variableClosed (depth + 1) codomain body free
       | base sort =>
         have notArrow : ∀ domain codomain, TypeExpr.base sort ≠ .arrow domain codomain := by simp
-        rw [mapFrame_lambda_other data notArrow, closedActions.eq_def, if_neg data, if_neg occurs]
+        rw [mapFrame_lambda_other data notArrow, closedActions.eq_def, ite_eq_right data, ite_eq_right occurs]
       | collection kind element =>
         have notArrow : ∀ domain codomain, TypeExpr.collection kind element ≠ .arrow domain codomain := by simp
-        rw [mapFrame_lambda_other data notArrow, closedActions.eq_def, if_neg data, if_neg occurs]
+        rw [mapFrame_lambda_other data notArrow, closedActions.eq_def, ite_eq_right data, ite_eq_right occurs]
       | multiBinder inner =>
         have notArrow : ∀ domain codomain, TypeExpr.multiBinder inner ≠ .arrow domain codomain := by simp
-        rw [mapFrame_lambda_other data notArrow, closedActions.eq_def, if_neg data, if_neg occurs]
+        rw [mapFrame_lambda_other data notArrow, closedActions.eq_def, ite_eq_right data, ite_eq_right occurs]
     | depth, type, .multiLambda arity binders body, free => by
       keep_closed_cases (.multiLambda arity binders body)
       cases type with
       | arrow domain codomain =>
         dsimp only at free
-        rw [mapFrame_multiLambda data, closedActions.eq_def, if_neg data, if_neg (by simp [decorated?])]
+        rw [mapFrame_multiLambda data, closedActions.eq_def, ite_eq_right data, ite_eq_right (by simp [decorated?])]
         exact closedActions_mapFrame keeps bodyNotData dataSorted dataClosed variableClosed (depth + arity) codomain body free
       | base sort =>
         have notArrow : ∀ domain codomain, TypeExpr.base sort ≠ .arrow domain codomain := by simp
-        rw [mapFrame_multiLambda_other data notArrow, closedActions.eq_def, if_neg data, if_neg occurs]
+        rw [mapFrame_multiLambda_other data notArrow, closedActions.eq_def, ite_eq_right data, ite_eq_right occurs]
       | collection kind element =>
         have notArrow : ∀ domain codomain, TypeExpr.collection kind element ≠ .arrow domain codomain := by simp
-        rw [mapFrame_multiLambda_other data notArrow, closedActions.eq_def, if_neg data, if_neg occurs]
+        rw [mapFrame_multiLambda_other data notArrow, closedActions.eq_def, ite_eq_right data, ite_eq_right occurs]
       | multiBinder inner =>
         have notArrow : ∀ domain codomain, TypeExpr.multiBinder inner ≠ .arrow domain codomain := by simp
-        rw [mapFrame_multiLambda_other data notArrow, closedActions.eq_def, if_neg data, if_neg occurs]
+        rw [mapFrame_multiLambda_other data notArrow, closedActions.eq_def, ite_eq_right data, ite_eq_right occurs]
     | depth, type, .collection kind elements rest, free => by
       keep_closed_cases (.collection kind elements rest)
       dsimp only at free
       cases found : elementType language type kind with
       | none =>
-        rw [mapFrame_collection_unknown data found, closedActions.eq_def, if_neg data, if_neg occurs]
+        rw [mapFrame_collection_unknown data found, closedActions.eq_def, ite_eq_right data, ite_eq_right occurs]
         dsimp only
         rw [found]
       | some element =>
         rw [found] at free
         dsimp only at free
-        rw [mapFrame_collection data found, closedActions.eq_def, if_neg data, if_neg (by simp [decorated?])]
+        rw [mapFrame_collection data found, closedActions.eq_def, ite_eq_right data, ite_eq_right (by simp [decorated?])]
         dsimp only
         rw [found]
         exact closedActionsList_mapFrame keeps bodyNotData dataSorted dataClosed variableClosed depth element elements free
     | depth, type, .bvar index, free => by
       keep_closed_cases (.bvar index)
-      rw [mapFrame_leaf data occurs (.inl ⟨index, rfl⟩), closedActions.eq_def, if_neg data, if_neg occurs]
+      rw [mapFrame_leaf data occurs (.inl ⟨index, rfl⟩), closedActions.eq_def, ite_eq_right data, ite_eq_right occurs]
     | depth, type, .fvar name, free => by
       keep_closed_cases (.fvar name)
-      rw [mapFrame_leaf data occurs (.inr (.inl ⟨name, rfl⟩)), closedActions.eq_def, if_neg data, if_neg occurs]
+      rw [mapFrame_leaf data occurs (.inr (.inl ⟨name, rfl⟩)), closedActions.eq_def, ite_eq_right data, ite_eq_right occurs]
     | depth, type, .subst body replacement, free => by
       keep_closed_cases (.subst body replacement)
-      rw [mapFrame_leaf data occurs (.inr (.inr ⟨body, replacement, rfl⟩)), closedActions.eq_def, if_neg data,
-        if_neg occurs]
+      rw [mapFrame_leaf data occurs (.inr (.inr ⟨body, replacement, rfl⟩)), closedActions.eq_def, ite_eq_right data,
+        ite_eq_right occurs]
   termination_by _ _ pattern _ => sizeOf pattern
   decreasing_by all_goals sizeOf_pattern_dec
 
@@ -1431,7 +1431,7 @@ mutual
         simp only [actionsAtBodyArgs, Bool.and_eq_true, closedActionsArgs] at rest closedRest
         simp only [FrameAllArgs] at wordsHere
         obtain ⟨coefficientWord, bodyWords, _⟩ := wordsHere
-        rw [FrameAll.eq_def, if_pos rfl] at coefficientWord
+        rw [FrameAll.eq_def, ite_eq_left rfl] at coefficientWord
         obtain ⟨cLetters, cParsed⟩ := Option.isSome_iff_exists.mp coefficientWord
         obtain ⟨x, cRead⟩ := Option.isSome_iff_exists.mp
           (coefficientClosed.resolve_left (fun h => h rfl))
@@ -1463,10 +1463,10 @@ mutual
         · have occurs₁ : (decorated? decl settledNormal).isSome := by rw [sameOccurs]; exact occurs₀
           have parses₀ := wordsSettled
           unfold WordsAt at parses₀
-          rw [FrameAll.eq_def, if_neg notData, if_pos ⟨occurs₀, bodySort⟩] at parses₀
+          rw [FrameAll.eq_def, ite_eq_right notData, ite_eq_left ⟨occurs₀, bodySort⟩] at parses₀
           have parses₁ := wordsNormalSettled
           unfold WordsAt at parses₁
-          rw [FrameAll.eq_def, if_neg notData, if_pos ⟨occurs₁, bodySort⟩] at parses₁
+          rw [FrameAll.eq_def, ite_eq_right notData, ite_eq_left ⟨occurs₁, bodySort⟩] at parses₁
           obtain ⟨composed₀, composed₀Letters, inner₀, inner₀Letters, var₀, result₀, normal₀, composed₀Parsed,
             inner₀Parsed, composed₀Value, bare₀⟩ := settled_onOccurrence cParsed occurs₀ parses₀ depth type
           obtain ⟨composed₁, composed₁Letters, inner₁, inner₁Letters, var₁, result₁, normal₁, composed₁Parsed,
@@ -1849,7 +1849,7 @@ mutual
         simp only [actionsAtBodyArgs, Bool.and_eq_true, closedActionsArgs] at rest closedRest
         simp only [FrameAllArgs] at words
         obtain ⟨coefficientWord, bodyWords, _⟩ := words
-        rw [FrameAll.eq_def, if_pos rfl] at coefficientWord
+        rw [FrameAll.eq_def, ite_eq_left rfl] at coefficientWord
         obtain ⟨cLetters, cParsed⟩ := Option.isSome_iff_exists.mp coefficientWord
         obtain ⟨x, cRead⟩ := Option.isSome_iff_exists.mp (coefficientClosed'.resolve_left (fun h => h rfl))
         have bodyClosed := closedActions_settle multiplyNe bodyNotData dataSorted bodySort depth type body rest.2.1
@@ -1863,11 +1863,11 @@ mutual
           obtain ⟨inner, occurrenceVar⟩ := pair
           obtain ⟨bare, _, _⟩ := decorated?_shape settledBody
           have settledOccurs : (decorated? decl (settle language decl type body)).isSome := by rw [settledBody]; rfl
-          rw [closedActions.eq_def, if_neg data, if_pos ⟨settledOccurs, atBody.1⟩, settledBody] at bodyClosed
+          rw [closedActions.eq_def, ite_eq_right data, ite_eq_left ⟨settledOccurs, atBody.1⟩, settledBody] at bodyClosed
           cases inner with
           | none =>
             dsimp only
-            rw [closedActions.eq_def, if_neg data, if_pos ⟨decorated?_some_of_action _ bare, atBody.1⟩,
+            rw [closedActions.eq_def, ite_eq_right data, ite_eq_left ⟨decorated?_some_of_action _ bare, atBody.1⟩,
               decorated?_action _ _ bare]
             dsimp only
             rw [cRead]
@@ -1875,7 +1875,7 @@ mutual
           | some c =>
             dsimp only at bodyClosed ⊢
             obtain ⟨z, innerRead⟩ := Option.isSome_iff_exists.mp bodyClosed
-            rw [closedActions.eq_def, if_neg data, if_pos ⟨decorated?_some_of_action _ bare, atBody.1⟩,
+            rw [closedActions.eq_def, ite_eq_right data, ite_eq_left ⟨decorated?_some_of_action _ bare, atBody.1⟩,
               decorated?_action _ _ bare]
             dsimp only
             rw [read_mulWord cRead innerRead]
@@ -1884,14 +1884,14 @@ mutual
         cases found : paramTypes language label with
         | none =>
           dsimp only
-          rw [closedActions.eq_def, if_neg data, if_neg occurs]
+          rw [closedActions.eq_def, ite_eq_right data, ite_eq_right occurs]
           dsimp only
           rw [found]
           simp [isAction]
         | some types =>
           rw [found] at rest closedRest words
           dsimp only at rest closedRest words ⊢
-          rw [closedActions.eq_def, if_neg data, if_neg (by rw [decorated?_apply_other isAction]; simp)]
+          rw [closedActions.eq_def, ite_eq_right data, ite_eq_right (by rw [decorated?_apply_other isAction]; simp)]
           dsimp only
           rw [found]
           dsimp only
@@ -1904,24 +1904,24 @@ mutual
       cases type with
       | arrow domain codomain =>
         dsimp only at placed closed words ⊢
-        rw [closedActions.eq_def, if_neg data, if_neg (by simp [decorated?])]
+        rw [closedActions.eq_def, ite_eq_right data, ite_eq_right (by simp [decorated?])]
         exact closedActions_settle multiplyNe bodyNotData dataSorted bodySort (depth + 1) codomain body placed closed
           words
       | _ =>
         dsimp only
-        rw [closedActions.eq_def, if_neg data, if_neg occurs]
+        rw [closedActions.eq_def, ite_eq_right data, ite_eq_right occurs]
     | depth, type, .multiLambda arity binders body, placed, closed, words => by
       closed_settle_cases (.multiLambda arity binders body)
       rw [settle.eq_def]
       cases type with
       | arrow domain codomain =>
         dsimp only at placed closed words ⊢
-        rw [closedActions.eq_def, if_neg data, if_neg (by simp [decorated?])]
+        rw [closedActions.eq_def, ite_eq_right data, ite_eq_right (by simp [decorated?])]
         exact closedActions_settle multiplyNe bodyNotData dataSorted bodySort (depth + arity) codomain body placed
           closed words
       | _ =>
         dsimp only
-        rw [closedActions.eq_def, if_neg data, if_neg occurs]
+        rw [closedActions.eq_def, ite_eq_right data, ite_eq_right occurs]
     | depth, type, .collection kind elements rest, placed, closed, words => by
       closed_settle_cases (.collection kind elements rest)
       rw [settle.eq_def]
@@ -1929,26 +1929,26 @@ mutual
       cases found : elementType language type kind with
       | none =>
         dsimp only
-        rw [closedActions.eq_def, if_neg data, if_neg occurs]
+        rw [closedActions.eq_def, ite_eq_right data, ite_eq_right occurs]
         dsimp only
         rw [found]
       | some element =>
         rw [found] at placed closed words
         dsimp only at placed closed words ⊢
-        rw [closedActions.eq_def, if_neg data, if_neg (by simp [decorated?])]
+        rw [closedActions.eq_def, ite_eq_right data, ite_eq_right (by simp [decorated?])]
         dsimp only
         rw [found]
         exact closedActionsList_settleList multiplyNe bodyNotData dataSorted bodySort depth element elements placed
           closed words
     | depth, type, .bvar index, placed, closed, words => by
       closed_settle_cases (.bvar index)
-      rw [settle_bvar, closedActions.eq_def, if_neg data, if_neg occurs]
+      rw [settle_bvar, closedActions.eq_def, ite_eq_right data, ite_eq_right occurs]
     | depth, type, .fvar name, placed, closed, words => by
       closed_settle_cases (.fvar name)
-      rw [settle_fvar, closedActions.eq_def, if_neg data, if_neg occurs]
+      rw [settle_fvar, closedActions.eq_def, ite_eq_right data, ite_eq_right occurs]
     | depth, type, .subst body replacement, placed, closed, words => by
       closed_settle_cases (.subst body replacement)
-      rw [settle.eq_def, closedActions.eq_def, if_neg data, if_neg occurs]
+      rw [settle.eq_def, closedActions.eq_def, ite_eq_right data, ite_eq_right occurs]
   termination_by _ _ pattern _ _ _ => sizeOf pattern
   decreasing_by all_goals sizeOf_pattern_dec
 

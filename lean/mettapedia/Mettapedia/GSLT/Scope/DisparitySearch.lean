@@ -687,7 +687,7 @@ variable {root : Index} {adjacency : ∀ j : Index, List (Σ p : Index, S.Step p
 
 theorem searchRound_zero_root :
     searchRound root adjacency 0 root = some (none, .nil root) := by
-  rw [searchRound, dif_pos rfl]
+  rw [searchRound, dite_eq_left rfl]
   rfl
 
 theorem searchRound_succ_of_eq_some {n : ℕ} {j : Index}
@@ -875,11 +875,11 @@ theorem mem_adjacencyOfEdges {edges : List (Σ i j : Index, S.Edge i j)}
   cases step with
   | forward edge =>
     refine List.mem_flatMap.mpr ⟨⟨p, j, edge⟩, complete edge, List.mem_append_left _ ?_⟩
-    rw [dif_pos rfl]
+    rw [dite_eq_left rfl]
     exact List.mem_singleton_self _
   | backward edge =>
     refine List.mem_flatMap.mpr ⟨⟨j, p, edge⟩, complete edge, List.mem_append_right _ ?_⟩
-    rw [dif_pos rfl]
+    rw [dite_eq_left rfl]
     exact List.mem_singleton_self _
 
 end Rounds
@@ -948,7 +948,7 @@ theorem exists_closedWalkOfRank_eq {outSteps : ∀ i : Index, List (Σ j : Index
   unfold closedWalkOfRank
   rw [at_, read]
   show (if same : root = root then some (cast (congrArg (S.Walk root) same) loop) else none) = _
-  rw [dif_pos rfl]
+  rw [dite_eq_left rfl]
   rfl
 
 /-- The steps out of an index, read off a list of edges. -/
@@ -969,11 +969,11 @@ theorem mem_outStepsOfEdges {edges : List (Σ i j : Index, S.Edge i j)}
   cases step with
   | forward edge =>
     refine List.mem_flatMap.mpr ⟨⟨i, j, edge⟩, complete edge, List.mem_append_left _ ?_⟩
-    rw [dif_pos rfl]
+    rw [dite_eq_left rfl]
     exact List.mem_singleton_self _
   | backward edge =>
     refine List.mem_flatMap.mpr ⟨⟨j, i, edge⟩, complete edge, List.mem_append_right _ ?_⟩
-    rw [dif_pos rfl]
+    rw [dite_eq_left rfl]
     exact List.mem_singleton_self _
 
 /-- **Fair search over a locally finite index graph**: when the steps out of every index are
@@ -1024,11 +1024,11 @@ theorem search_eq_none_iff [DecidableEq (S.View root)] {chords : List (Σ i j : 
     have inner := List.findSome?_eq_none_iff.mp
       (List.findSome?_eq_none_iff.mp missing chord member) value memberValue
     exact if fixed : S.transport (T.cycle chord.2.2) value = value then fixed
-      else by rw [dif_neg fixed] at inner; exact nomatch inner
+      else by rw [dite_eq_right fixed] at inner; exact nomatch inner
   · intro fixed
     refine List.findSome?_eq_none_iff.mpr fun chord member => ?_
     refine List.findSome?_eq_none_iff.mpr fun value memberValue => ?_
-    rw [dif_pos (fixed chord member value memberValue)]
+    rw [dite_eq_left (fixed chord member value memberValue)]
 
 /-- When the search over a list containing every chord and a listing of the view at the root finds
 nothing, holonomy at the root is trivial. -/
@@ -1239,7 +1239,7 @@ theorem examine_of_scheduled {schedule : ℕ → Option ((S.Walk root root × S.
     examine apartness schedule stage = some ⟨loop, value, apartness.test_sound confirmed⟩ := by
   unfold examine
   rw [scheduled]
-  exact dif_pos confirmed
+  exact dite_eq_left confirmed
 
 /-- **Soundness**: nothing is reported without a certificate.  A report names the closed walk and
 the value examined at its stage, with a budget at which the test confirms that they are apart. -/
@@ -1771,7 +1771,7 @@ def pointOfRank (rank : ℕ) : Option (Fin 3) :=
 theorem exists_pointOfRank_eq (point : Fin 3) : ∃ rank, pointOfRank rank = some point :=
   ⟨point.1, by
     unfold pointOfRank
-    rw [dif_pos point.2]⟩
+    rw [dite_eq_left point.2]⟩
 
 /-- **The fair search over every closed walk and every point reports every disparity of the
 swapped cycle** at some finite stage; the closed walks are enumerated from the listed edges. -/

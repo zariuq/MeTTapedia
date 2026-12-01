@@ -314,7 +314,7 @@ theorem sols_row (τ : Ty String) (g : String → DVar) (hg : Function.Injective
     apply Ty.bind_congr
     intro x _
     have h : ∃ y, g y = g x := ⟨x, rfl⟩
-    simp only [Function.comp, dif_pos h]
+    simp only [Function.comp, dite_eq_left h]
     rw [hg h.choose_spec]
 
 theorem sols_classDeriv (c : String) : sols (classDeriv c) = {.sym c} := by
@@ -662,9 +662,9 @@ theorem stepMatch_rowSols (E : List (Eqn DVar)) (P : Ty String) {i : ℕ} (hi : 
       simp only [stepMatch, Typing.solve, semStep]
       rw [← rowSols_extend E P d hi hE]
       by_cases h : Sat (extendEqs E (P.map own0) i d)
-      · rw [if_pos h, if_pos ((rowSols_nonempty_iff _).mpr h)]
+      · rw [ite_eq_left h, ite_eq_left ((rowSols_nonempty_iff _).mpr h)]
         rfl
-      · rw [if_neg h, if_neg (fun h' => h ((rowSols_nonempty_iff _).mp h'))]
+      · rw [ite_eq_right h, ite_eq_right (fun h' => h ((rowSols_nonempty_iff _).mp h'))]
         rfl
 
 /-- **HE's argument check read by solutions is the check on stamps.** -/
@@ -690,24 +690,24 @@ theorem checkArgs_solve (ρ R : Ty String) :
         simp only [Function.comp, Typing.isOk_solve]
       simp only [List.map_cons, checkArgs, semCheck, HeInfo.stamp, List.isEmpty_map, heUnchecked_map]
       by_cases c : (j.typs.isEmpty || heUnchecked P j.kind) = true
-      · rw [if_pos c, if_pos c]
+      · rw [ite_eq_left c, ite_eq_left c]
         exact checkArgs_solve ρ R Ps js (i + 1) E (by omega) (below_mono hE (by omega))
-      · rw [if_neg c, if_neg c, hall]
+      · rw [ite_eq_right c, ite_eq_right c, hall]
         by_cases c2 : j.typs.all (fun t => !t.isOk) = true
-        · rw [if_pos c2, if_pos c2, List.map_map]
+        · rw [ite_eq_left c2, ite_eq_left c2, List.map_map]
           congr 1
           funext t
           exact Typing.solve_push i t
-        · rw [if_neg c2, if_neg c2]
+        · rw [ite_eq_right c2, ite_eq_right c2]
           rw [← hm, List.isEmpty_map]
           by_cases c3 : (j.typs.filterMap (stepMatch E (P.map own0) i)).isEmpty = true
-          · rw [if_pos c3, if_pos c3, List.map_map, List.filter_map, List.map_map]
+          · rw [ite_eq_left c3, ite_eq_left c3, List.map_map, List.filter_map, List.map_map]
             have hf : (Sem.isOk ∘ Typing.solve) = Typing.isOk := funext Typing.isOk_solve
             rw [hf]
             congr 1
             funext t
             simp only [Function.comp, Typing.solve, sols_row ρ own0 own0_injective]
-          · rw [if_neg c3, if_neg c3, List.map_flatMap, List.flatMap_map]
+          · rw [ite_eq_right c3, ite_eq_right c3, List.map_flatMap, List.flatMap_map]
             apply flatMap_congr_mem
             intro E' hE'
             rw [List.mem_filterMap] at hE'
@@ -948,10 +948,10 @@ theorem TransitionTable.valid_record {δ : TransitionTable} (valid : δ.Valid)
   intro rows' args' s h
   simp only at h
   by_cases e : rows' = rows ∧ args' = args
-  · rw [if_pos e] at h
+  · rw [ite_eq_left e] at h
     cases h
     rw [e.1, e.2]
-  · rw [if_neg e] at h
+  · rw [ite_eq_right e] at h
     exact valid rows' args' s h
 
 /-- **Recorded stamps**: a check that stops at every recorded state is the full
@@ -1068,7 +1068,7 @@ theorem step_keeps_cell (H : Heap Addr) (op : HeapOp Addr) {p : Addr} {t : Atom}
       by_cases hab : a = b
       · subst hab
         simp [step] at he
-      · simp only [step, hp, if_neg hab]
+      · simp only [step, hp, ite_eq_right hab]
 
 /-- **An address keeps its atom while its arena's epoch is unchanged.** -/
 theorem run_keeps_cell (H : Heap Addr) (ops : List (HeapOp Addr)) {p : Addr} {t : Atom} {a : ℕ}
@@ -1334,7 +1334,7 @@ theorem stamp_a : stamp decls (.symbol "a") = ⟨"Symbol", [.ok {gc "A"}, .ok {g
   simp only [readRows, tc, undefinedTy, ne_eq, Ty.sym.injEq, decide_eq_true_eq, List.filter_cons,
     List.filter_nil]
   simp only [show ("A" = "%Undefined%") = False from by simp, show ("B" = "%Undefined%") = False from by simp,
-    not_false_eq_true, if_true]
+    not_false_eq_true, ite_true]
   rw [show (Ty.sym "A" : Ty String) = tc "A" from rfl, show (Ty.sym "B" : Ty String) = tc "B" from rfl]
   simp only [List.map_cons, List.map_nil, inst_const]
 
@@ -1372,7 +1372,7 @@ theorem cons_number (n : ℤ) (tl : Atom) (S : Set (Ty Empty))
       (read_one _ (by decide)) rfl,
     semCheck_one _ _ (tv "x") _ "Grounded" {gc "Number"} _ _ rfl]
   have h1 : (narrow Set.univ (tv "x") {gc "Number"}).Nonempty := nonempty_var _ _ _ fun _ => trivial
-  rw [if_pos h1, semCheck_one _ _ (listT (tv "x")) _ (metaName tl) S _ _ rfl]
+  rw [ite_eq_left h1, semCheck_one _ _ (listT (tv "x")) _ (metaName tl) S _ _ rfl]
   have bind_list : ∀ θ : String → Ty Empty, (listT (tv "x")).bind θ = glist (θ "x") := fun θ => by
     simp only [listT, tv, glist, Ty.bind_app, List.map_cons, List.map_nil, Ty.bind_sym, Ty.bind_var']
   have mem : ∀ θ : String → Ty Empty, θ ∈ narrow Set.univ (tv "x") {gc "Number"} →
@@ -1395,7 +1395,7 @@ theorem cons_number (n : ℤ) (tl : Atom) (S : Set (Ty Empty))
       rw [bind_list, hx]
     · rintro rfl
       exact ⟨fun _ => gc "Number", mem _ ⟨trivial, rfl⟩, bind_list _⟩
-  rw [if_pos h2, semCheck_end, hset]
+  rw [ite_eq_left h2, semCheck_end, hset]
 
 /-- A list of numbers ending in `Nil`. -/
 def numList : List ℤ → Atom
@@ -1427,7 +1427,7 @@ theorem peano_stamp : ∀ n, (stamp decls (peano n)).typs = [.ok {gc "Nat"}]
         semNode_one succRow (tc "Nat") [tc "Nat"] _ succRow_split rfl (read_one _ (by decide)) rfl,
         semCheck_one _ _ (tc "Nat") _ _ {gc "Nat"} _ _ hk]
       have h1 : (narrow Set.univ (tc "Nat") {gc "Nat"}).Nonempty := ⟨fun _ => default, trivial, rfl⟩
-      rw [if_pos h1, semCheck_end, range_const _ _ h1]
+      rw [ite_eq_left h1, semCheck_end, range_const _ _ h1]
 
 /-- Complete binary trees. -/
 def tree : ℕ → Atom
@@ -1447,10 +1447,10 @@ theorem tree_stamp : ∀ n, (stamp decls (tree n)).typs = [.ok {gc "Tree"}]
           (read_one _ (by decide)) rfl,
         semCheck_one _ _ (tc "Tree") _ _ {gc "Tree"} _ _ hk]
       have h1 : (narrow Set.univ (tc "Tree") {gc "Tree"}).Nonempty := ⟨fun _ => default, trivial, rfl⟩
-      rw [if_pos h1, semCheck_one _ _ (tc "Tree") _ _ {gc "Tree"} _ _ hk]
+      rw [ite_eq_left h1, semCheck_one _ _ (tc "Tree") _ _ {gc "Tree"} _ _ hk]
       have h2 : (narrow (narrow Set.univ (tc "Tree") {gc "Tree"}) (tc "Tree") {gc "Tree"}).Nonempty :=
         ⟨fun _ => default, ⟨trivial, rfl⟩, rfl⟩
-      rw [if_pos h2, semCheck_end, range_const _ _ h2]
+      rw [ite_eq_left h2, semCheck_end, range_const _ _ h2]
 
 /-- `(Cons "x" (Cons 1 Nil))`. -/
 def stringFirst : Atom := app "Cons" [str "x", numList [1]]
@@ -1465,7 +1465,7 @@ theorem wrong_class : (stamp decls stringFirst).typs = [.err (inst consRow)] := 
       (read_one _ (by decide)) rfl,
     semCheck_one _ _ (tv "x") _ "Grounded" {gc "String"} _ _ rfl]
   have h1 : (narrow Set.univ (tv "x") {gc "String"}).Nonempty := nonempty_var _ _ _ fun _ => trivial
-  rw [if_pos h1, semCheck_one _ _ (listT (tv "x")) _ "Expression" {glist (gc "Number")} _ _ rfl]
+  rw [ite_eq_left h1, semCheck_one _ _ (listT (tv "x")) _ "Expression" {glist (gc "Number")} _ _ rfl]
   have h2 : ¬ (narrow (narrow Set.univ (tv "x") {gc "String"}) (listT (tv "x"))
       {glist (gc "Number")}).Nonempty := by
     rintro ⟨θ, ⟨-, hx⟩, hl⟩
@@ -1474,12 +1474,12 @@ theorem wrong_class : (stamp decls stringFirst).typs = [.err (inst consRow)] := 
     simp only [listT, tv, glist, gc, Ty.bind_app, List.map_cons, List.map_nil, Ty.bind_sym,
       Ty.bind_var', hx] at hl
     simp at hl
-  rw [if_neg h2]
+  rw [ite_eq_right h2]
 
 theorem wrong_class_answers : answers decls stringFirst = [] := by
   have h := answers_sols decls stringFirst
   rw [stampAnswers, wrong_class] at h
-  simp only [List.isEmpty_cons, Bool.false_eq_true, if_false, List.filterMap_cons, Sem.okSet,
+  simp only [List.isEmpty_cons, Bool.false_eq_true, ite_false, List.filterMap_cons, Sem.okSet,
     List.filterMap_nil, List.map_eq_nil_iff] at h
   exact h
 
@@ -1509,7 +1509,7 @@ theorem nil_after (Θ : Set (String → Ty Empty)) (c : String)
       rw [bind_list, hx]
     · rintro rfl
       exact ⟨fun _ => gc c, mem _ inΘ, bind_list _⟩
-  rw [if_pos h1, semCheck_end, hset]
+  rw [ite_eq_left h1, semCheck_end, hset]
 
 /-- **Negative control, an element with two declarations**: the list has two
 typings, `(List A)` and `(List B)`, as HE answers. -/
@@ -1550,7 +1550,7 @@ theorem head_two_rows :
   have h2 : ¬ (narrow Set.univ (tc "String") {gc "Number"}).Nonempty := by
     rintro ⟨θ, -, h⟩
     simp [tc, gc] at h
-  rw [if_pos h1, if_neg h2, semCheck_end, range_const _ _ h1]
+  rw [ite_eq_left h1, ite_eq_right h2, semCheck_end, range_const _ _ h1]
   rfl
 
 /-- `(Box Z)` fails both rows: two errors, and `get-type` answers nothing. -/
@@ -1568,7 +1568,7 @@ theorem head_two_rows_fail :
   have h2 : ¬ (narrow Set.univ (tc "String") {gc "Nat"}).Nonempty := by
     rintro ⟨θ, -, h⟩
     simp [tc, gc] at h
-  rw [if_neg h1, if_neg h2]
+  rw [ite_eq_right h1, ite_eq_right h2]
   rfl
 
 /-- `(Wrap a)` and `(Wrap 1)`, where `Wrap`'s range does not mention its parameter. -/
@@ -1594,7 +1594,7 @@ theorem unfixed_parameter_one : (stamp decls wrapOne).typs = [.ok {gc "W"}] := b
     semNode_one wrapRow (tc "W") [tv "y"] _ wrapRow_split rfl (read_one _ (by decide)) rfl,
     semCheck_one _ _ (tv "y") _ "Grounded" {gc "Number"} _ _ rfl]
   have h1 : (narrow Set.univ (tv "y") {gc "Number"}).Nonempty := nonempty_var _ _ _ fun _ => trivial
-  rw [if_pos h1, semCheck_end, range_const _ _ h1]
+  rw [ite_eq_left h1, semCheck_end, range_const _ _ h1]
 
 /-- `(Ph 1)`, where a variable of `Ph`'s range is fixed by no parameter. -/
 def phOne : Atom := app "Ph" [num 1]
@@ -1619,8 +1619,8 @@ theorem unfixed_range :
       refine ⟨fun x => if x = "w" then U else gc "Number", ⟨trivial, ?_⟩, ?_⟩
       · show (if "v" = "w" then U else gc "Number") ∈ ({gc "Number"} : Set (Ty Empty))
         simp
-      · simp only [tv, Ty.bind_app, List.map_cons, List.map_nil, Ty.bind_sym, Ty.bind_var', if_true]
-  rw [if_pos h1, semCheck_end, hset]
+      · simp only [tv, Ty.bind_app, List.map_cons, List.map_nil, Ty.bind_sym, Ty.bind_var', ite_true]
+  rw [ite_eq_left h1, semCheck_end, hset]
 
 /-- **Negative control, address reuse**: an entry kept for `Z` at address `0`
 of arena `1`; the arena is reset and the address reused for `Leaf`. Without

@@ -728,7 +728,7 @@ theorem splice_ok (hwf : WellFormed G C L) {p : Production} (hp : p ∈ G.produc
             cases hj
         · have hne : p.rhs ≠ [x] := by rw [h]; simp
           have hacts := h2 hne
-          simp only [if_true] at hacts
+          simp only [ite_true] at hacts
           rw [h, values_append, values_value hx, values_fixedSyms,
             values_value (x := .rule p.lhs) rfl, values_nil] at hj
           simp only [List.cons_append, List.nil_append] at hj
@@ -750,7 +750,7 @@ theorem splice_ok (hwf : WellFormed G C L) {p : Production} (hp : p ∈ G.produc
             cases hj
         · have hne : p.rhs ≠ [x] := by rw [h]; simp
           have hacts := h2 hne
-          simp only [Bool.false_eq_true, if_false] at hacts
+          simp only [Bool.false_eq_true, ite_false] at hacts
           rw [h, values_append, values_value (x := .rule p.lhs) rfl, values_fixedSyms,
             values_value hx, values_nil] at hj
           simp only [List.cons_append, List.nil_append] at hj
@@ -1208,7 +1208,7 @@ theorem list_prints (hwf : WellFormed G C L) {p : Production} (hp : p ∈ G.prod
         simpa [arrange] using this
       · have hne : p.rhs ≠ [x] := by rw [h]; simp
         have hacts := h2 hne
-        simp only [if_true] at hacts
+        simp only [ite_true] at hacts
         rw [h, List.cons_append] at hw
         obtain ⟨t, kids', sub, toks', rfl, rfl, hw', hkid⟩ := items_head hx hw
         obtain ⟨toks2, rfl, hw2⟩ := items_fixedSyms sep hw'
@@ -1246,7 +1246,7 @@ theorem list_prints (hwf : WellFormed G C L) {p : Production} (hp : p ∈ G.prod
         simpa [arrange] using this
       · have hne : p.rhs ≠ [x] := by rw [h]; simp
         have hacts := h2 hne
-        simp only [Bool.false_eq_true, if_false] at hacts
+        simp only [Bool.false_eq_true, ite_false] at hacts
         rw [h, List.cons_append] at hw
         obtain ⟨tr, kids', subr, toks', rfl, rfl, hw', hkidr⟩ := items_head rfl hw
         obtain ⟨toks2, rfl, hw2⟩ := items_fixedSyms sep hw'
@@ -1656,7 +1656,7 @@ theorem printed_of_prints (hwf : WellFormed G C L) :
     simp only [ListForm.Spec] at hspec
     obtain ⟨hx, _, hk1, _, h2⟩ := hspec
     have hacts := h2 (by rw [hqr]; simp)
-    simp only [if_true] at hacts
+    simp only [ite_true] at hacts
     obtain ⟨t, w, k?, hwt, hc, hitems⟩ := printed_kid hx ih
     obtain ⟨tr, hdr, hwr⟩ := ihs r key hL
     have hk : DerivesItems G q.rhs (toks₁ ++ fixedToks sep ++ toks₂) [t, tr] := by
@@ -1679,7 +1679,7 @@ theorem printed_of_prints (hwf : WellFormed G C L) :
     simp only [ListForm.Spec] at hspec
     obtain ⟨hx, _, hk1, _, h2⟩ := hspec
     have hacts := h2 (by rw [hqr]; simp)
-    simp only [Bool.false_eq_true, if_false] at hacts
+    simp only [Bool.false_eq_true, ite_false] at hacts
     obtain ⟨t, w, k?, hwt, hc, hitems⟩ := printed_kid hx ih
     obtain ⟨tr, hdr, hwr⟩ := ihs r key hL
     have hk : DerivesItems G q.rhs (toks₁ ++ fixedToks sep ++ toks₂) [tr, t] := by
@@ -2522,7 +2522,7 @@ theorem list_shape (hwf : WellFormed G C L) {q : Production} (hq : q ∈ G.produ
         obtain ⟨rfl, rfl⟩ := hnode none _ hk (deliver_one_arg hwk (h1 h))
         exact ⟨[named k'? w], rfl, rfl, h ▸ .sepOne _ sep true [k] _ he⟩
       · have hacts := h2 (by rw [h]; simp)
-        simp only [if_true] at hacts
+        simp only [ite_true] at hacts
         rw [h] at hd
         obtain ⟨k, kids', sub₀, toks', rfl, rfl, hdx, hd'⟩ := items_split_value hx hd
         obtain ⟨toks2, rfl, hd2⟩ := derivesItems_fixedSyms_inv sep hd'
@@ -2550,7 +2550,7 @@ theorem list_shape (hwf : WellFormed G C L) {q : Production} (hq : q ∈ G.produ
         obtain ⟨rfl, rfl⟩ := hnode none _ hk (deliver_one_arg hwk (h1 h))
         exact ⟨[named k'? w], rfl, rfl, h ▸ .sepOne _ sep false [k] _ he⟩
       · have hacts := h2 (by rw [h]; simp)
-        simp only [Bool.false_eq_true, if_false] at hacts
+        simp only [Bool.false_eq_true, ite_false] at hacts
         rw [h] at hd
         cases kids with
         | nil => cases hd

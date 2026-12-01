@@ -126,7 +126,7 @@ theorem par_reads {avoid : Finset Name} {env : List Name} {first second : Proces
     · rw [liftBVars_eq_rename]
       refine (firstReads.readable original originalMember).rename _ fun index free => ?_
       have below := free.lt_of_scoped (firstReads.readable original originalMember).inScope
-      simp only [shiftAbove, Nat.not_lt_zero, if_false, Prenex.par_count]
+      simp only [shiftAbove, Nat.not_lt_zero, ite_false, Prenex.par_count]
       omega
     · rw [liftBVars_eq_rename]
       refine (secondReads.readable original originalMember).rename _ fun index free => ?_
@@ -177,11 +177,11 @@ theorem par_reads {avoid : Finset Name} {env : List Name} {first second : Proces
       refine (readBack_rename _ ((firstReadable _ member).depth (by simp; omega)) (fun index' free => ?_)
         (fun index' free => ?_)).symm
       · have below := free.lt_of_scoped (firstReadable _ member).inScope
-        simp only [shiftAbove, Nat.not_lt_zero, if_false, List.length_append, List.length_reverse]
+        simp only [shiftAbove, Nat.not_lt_zero, ite_false, List.length_append, List.length_reverse]
         rw [split, List.length_append]
         omega
       · have shifted := envAssignment_shift [] secondNames.reverse (firstNames.reverse ++ env) index'
-        simp only [List.nil_append, List.length_nil, Nat.not_lt_zero, if_false, List.length_reverse] at shifted
+        simp only [List.nil_append, List.length_nil, Nat.not_lt_zero, ite_false, List.length_reverse] at shifted
         rw [split, List.reverse_append, List.append_assoc]
         simpa [shiftAbove, secondLength] using shifted
     · rw [Function.comp_apply, liftBVars_eq_rename]
@@ -385,17 +385,17 @@ theorem reorder_perm {names : List Name} {order : List Nat} (isOrder : IsOrder n
 theorem envAssignment_append_lt {front back : List Name} {index : Nat} (inside : index < front.length) :
     envAssignment (front ++ back) index = .fvar (front.getD index "") := by
   unfold envAssignment
-  rw [dif_pos (by simp; omega)]
+  rw [dite_eq_left (by simp; omega)]
   simp [List.getElem_append_left inside, List.getElem?_eq_getElem inside]
 
 theorem envAssignment_append_ge {front front' back : List Name} (same : front.length = front'.length) {index : Nat}
     (outside : front.length ≤ index) : envAssignment (front ++ back) index = envAssignment (front' ++ back) index := by
   unfold envAssignment
   by_cases inBack : index < front.length + back.length
-  · rw [dif_pos (by simp; omega), dif_pos (by simp; omega)]
+  · rw [dite_eq_left (by simp; omega), dite_eq_left (by simp; omega)]
     rw [List.getElem_append_right (by omega), List.getElem_append_right (by omega)]
     simp [same]
-  · rw [dif_neg (by simp; omega), dif_neg (by simp; omega)]
+  · rw [dite_eq_right (by simp; omega), dite_eq_right (by simp; omega)]
     simp [same]
 
 /-- **Renaming a block's restrictions by an order is reading it back at the reordered names.** -/

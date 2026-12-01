@@ -3566,7 +3566,7 @@ theorem own_write_advances_currency {State : Type} (turn : State → State)
       ((turn state.1, ⟨live, OrderedDependencyStore.readStamp live.store state.2.currency.reader,
         state.2.pastReads⟩), .ok ()) := by
   dsimp only
-  simp only [step, if_pos current, if_pos enabled, selected]
+  simp only [step, ite_eq_left current, ite_eq_left enabled, selected]
   rw [Mettapedia.Machines.Cursor.ReadOnlyQuery.OwnWrite.own_write_uses_current_store authority required _ _ allowed]
 
 /-- Admission reads only the selected request and its current context. It
@@ -3597,8 +3597,8 @@ theorem step_status {State : Type} (turn : State → State) (effect : State → 
       | some event =>
           by_cases allowed : FrameUpdate state.2.live.point.authority
               (required (interpret event) state.2.live.point.world)
-          · simp only [Cursor.ReadOnlyQuery.OwnWrite.step, if_pos allowed]
-          · simp only [Cursor.ReadOnlyQuery.OwnWrite.step, if_neg allowed]
+          · simp only [Cursor.ReadOnlyQuery.OwnWrite.step, ite_eq_left allowed]
+          · simp only [Cursor.ReadOnlyQuery.OwnWrite.step, ite_eq_right allowed]
     · rfl
   · rfl
 

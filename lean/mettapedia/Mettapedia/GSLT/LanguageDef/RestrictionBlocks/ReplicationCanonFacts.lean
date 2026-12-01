@@ -136,13 +136,13 @@ theorem partOf_argumentOf {label : String} {argument : Pattern} {form : Prenex} 
   rw [argumentOf_object object]
   unfold partOf
   by_cases isRestrict : label = block.restrict
-  · simp only [if_pos isRestrict, id]
+  · simp only [ite_eq_left isRestrict, id]
   · by_cases listed : label ∈ block.multisets
-    · simp only [if_neg isRestrict, if_pos listed]
+    · simp only [ite_eq_right isRestrict, ite_eq_left listed]
       obtain ⟨elements, bagIs⟩ := multisetOf_shape block.toBlock form
       rw [bagIs, multisetPart_other (fun _ _ _ equal => by cases equal) (fun _ _ equal => by cases equal), ← bagIs,
         decompose_multisetOf atomic used, fixed]
-    · simp only [if_neg isRestrict, if_neg listed]
+    · simp only [ite_eq_right isRestrict, ite_eq_right listed]
       exact canonicalOf_toPattern_fixed atomic used fixed
 
 omit fresh restrictFresh in

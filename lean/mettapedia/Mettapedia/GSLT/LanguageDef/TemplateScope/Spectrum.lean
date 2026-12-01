@@ -702,7 +702,7 @@ theorem frame_read_eq (ρ : Path) (own : List X) (h : own.Nodup) (σ : GStore S 
       ((frameInventory own h).exists_resolve?_eq_some_iff y).2 hy
     have hreify : (frameInventory own h).reify slot = y :=
       ((frameInventory own h).resolve?_eq_some_iff y slot).1 hslot
-    rw [hslot, if_pos hy]
+    rw [hslot, ite_eq_left hy]
     simp only [lookupLocal, resolveLocal, frameCells, hreify]
     cases σ (.inst ρ (.src y)) <;> rfl
   · have hnone : (frameInventory own h).resolve? y = none := by
@@ -711,7 +711,7 @@ theorem frame_read_eq (ρ : Path) (own : List X) (h : own.Nodup) (σ : GStore S 
       | some slot =>
           exact absurd (((frameInventory own h).exists_resolve?_eq_some_iff y).1
             ⟨slot, hr⟩) hy
-    rw [hnone, if_neg hy]
+    rw [hnone, ite_eq_right hy]
 
 omit [DecidableEq S] in
 /-- Right after activation the fresh slots are unbound: the frame reads a
@@ -721,6 +721,6 @@ theorem frame_shields (ρ : Path) (own : List X) (h : own.Nodup) (σ : GStore S 
     (hy : y ∈ own) (hfresh : σ (.inst ρ (.src y)) = Option.none) :
     readBoundary (frameInventory own h) (fun x => σ (.src x)) (frameCells ρ own h σ) y =
       some Option.none := by
-  rw [frame_read_eq, frameKey, if_pos hy, hfresh]
+  rw [frame_read_eq, frameKey, ite_eq_left hy, hfresh]
 
 end Mettapedia.GSLT.LanguageDef.TemplateScope

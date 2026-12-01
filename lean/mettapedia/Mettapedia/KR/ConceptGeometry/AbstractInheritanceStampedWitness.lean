@@ -235,7 +235,7 @@ theorem guardedListRevise_eq (xs : List (StampedBinaryEvidence Stamp)) :
   | cons x xs ih =>
       rw [guardedListRevise_cons, ih]
       by_cases h : xs.Pairwise StampDisjoint
-      · simp only [if_pos h, Option.bind_some]
+      · simp only [ite_eq_left h, Option.bind_some]
         simp [List.pairwise_cons, h, ← stampDisjoint_listRevise_iff, listRevise_cons]
       · simp [h, List.pairwise_cons]
 

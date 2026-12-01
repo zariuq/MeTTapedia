@@ -318,7 +318,7 @@ theorem PWorld.setAtoms_spaceCoherent (w : PWorld) (space : Atom)
     dsimp only
     constructor
     · exact (coherent hready).1
-    · rw [if_pos hready]
+    · rw [ite_eq_left hready]
 
 theorem PWorld.addAtom_spaceCoherent (w : PWorld) (space atom : Atom)
     (coherent : w.SpaceIndexCoherent) :
@@ -329,7 +329,7 @@ theorem PWorld.addAtom_spaceCoherent (w : PWorld) (space atom : Atom)
     change w.spaceIndexReady = true at hready
     rcases coherent hready with ⟨hself, hnamed⟩
     constructor
-    · rw [if_pos hready]
+    · rw [ite_eq_left hready]
       exact hself.push atom
     · exact hnamed
   · dsimp only
@@ -338,7 +338,7 @@ theorem PWorld.addAtom_spaceCoherent (w : PWorld) (space atom : Atom)
     rcases coherent hready with ⟨hself, hnamed⟩
     constructor
     · exact hself
-    · rw [if_pos hready]
+    · rw [ite_eq_left hready]
       let xs := (w.spaceAtoms.lookup space).getD []
       have hcurrent :
           ((w.spaceAtoms.map fun entry =>
@@ -379,7 +379,7 @@ theorem PWorld.removeAtom_spaceCoherent (w : PWorld) (space atom : Atom)
     change w.spaceIndexReady = true at hready
     rcases coherent hready with ⟨hself, hnamed⟩
     constructor
-    · rw [if_pos hready]
+    · rw [ite_eq_left hready]
       split
       next hsame =>
         have hlength :
@@ -396,7 +396,7 @@ theorem PWorld.removeAtom_spaceCoherent (w : PWorld) (space atom : Atom)
     rcases coherent hready with ⟨hself, hnamed⟩
     constructor
     · exact hself
-    · rw [if_pos hready]
+    · rw [ite_eq_left hready]
       let keep := fun x => (Mettapedia.Languages.MeTTa.PLeaTTa.Source.Unify.unifyTop x atom).isNone
       let xs := (w.spaceAtoms.lookup space).getD []
       let atomsNewest := xs.filter keep
@@ -478,10 +478,10 @@ theorem PWorld.atomCandidates_length_le (w : PWorld)
   · unfold atomCandidates atomsOf
     simp only [hready, Bool.not_true]
     by_cases hself : space == selfSpace
-    · simp only [hself, if_true, List.length_reverse]
+    · simp only [hself, ite_true, List.length_reverse]
       exact SpaceIndex.Valid.candidates_length_le
         (w.selfAtomIndex_valid coherent hready) query
-    · simp only [hself, Bool.false_eq_true, if_false, List.length_reverse]
+    · simp only [hself, Bool.false_eq_true, ite_false, List.length_reverse]
       exact SpaceIndex.Valid.candidates_length_le
         (w.namedAtomIndex_valid space coherent hready) query
   · have hfalse : w.spaceIndexReady = false := by
@@ -499,7 +499,7 @@ theorem PWorld.atomCandidates_filter_compatible (w : PWorld)
   · unfold atomCandidates atomsOf
     simp only [hready, Bool.not_true]
     by_cases hself : space == selfSpace
-    · simp only [hself, if_true]
+    · simp only [hself, ite_true]
       exact (w.selfAtomIndex_valid coherent hready).filteredCandidates query
     · simp only [hself]
       exact (w.namedAtomIndex_valid space coherent hready).filteredCandidates
@@ -1067,12 +1067,12 @@ private theorem substLookup_mem (b : Subst) (name : String) (value : Atom)
       rcases entry with ⟨key, target⟩
       by_cases heq : name = key
       · subst key
-        simp only [Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.lookup, beq_self_eq_true, if_true,
+        simp only [Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.lookup, beq_self_eq_true, ite_true,
           Option.some.injEq] at hlookup
         subst target
         simp
       · have hbeq : (name == key) = false := by simp [heq]
-        simp only [Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.lookup, hbeq, Bool.false_eq_true, if_false]
+        simp only [Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.lookup, hbeq, Bool.false_eq_true, ite_false]
           at hlookup
         exact List.mem_cons_of_mem (key, target) (ih hlookup)
 
@@ -2358,11 +2358,11 @@ private theorem foldl_substIndex_getElem? (entries : Subst)
               ⟨hmem, hvalue⟩
             rw [Std.HashMap.getElem?_insertIfNew]
             simp only [beq_self_eq_true, true_and, hmem, not_true_eq_false,
-              if_false, hget]
+              ite_false, hget]
       · have hbeq : (key == name) = false := by simp [hkey]
         have hbeqReverse : (name == key) = false := by simp [Ne.symm hkey]
         rw [Std.HashMap.getElem?_insertIfNew]
-        simp only [hbeq, Bool.false_eq_true, false_and, if_false,
+        simp only [hbeq, Bool.false_eq_true, false_and, ite_false,
           Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.lookup, hbeqReverse]
 
 theorem substIndex_getElem? (b : Subst) (name : String) :
@@ -2482,7 +2482,7 @@ private theorem idxOf_filter_lt_of_idxOf_lt (predicate : String → Bool)
           · exact False.elim (hne heq.symm)
           · exact hmem
         have hbeq : (earlier == later) = false := by simp [hne]
-        simp only [List.filter_cons, hkeepEarlier, if_true,
+        simp only [List.filter_cons, hkeepEarlier, ite_true,
           List.idxOf_cons_self]
         rw [List.idxOf_cons, hbeq]
         exact Nat.zero_lt_succ _
@@ -3634,7 +3634,7 @@ private theorem filterLiveSubst_eq_self (live seen : VarSet) (b : Subst)
       have hxRest : x ∉ rest.map Prod.fst := by
         simpa using (List.nodup_cons.mp hnodup).1
       simp only [filterLiveSubst, hxLive, hxUnseen, Bool.not_false,
-        Bool.and_true, if_true, List.cons.injEq, true_and]
+        Bool.and_true, ite_true, List.cons.injEq, true_and]
       apply ih
       · intro y value hy
         exact hlive y value (by simp [hy])
@@ -3665,7 +3665,7 @@ theorem filterLiveSubst_lookup_of_live (live seen : VarSet)
         rw [hbeq]
         split
         next hkeep =>
-          simp only [Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.lookup, hbeq, Bool.false_eq_true, if_false]
+          simp only [Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.lookup, hbeq, Bool.false_eq_true, ite_false]
           apply ih (seen.insert y)
           simp [Std.HashSet.contains_insert, hyx, hunseen]
         next hskip => exact ih seen hunseen

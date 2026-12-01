@@ -98,13 +98,13 @@ theorem pair_mem (hU : HClosed U) {a b : HSet.{u}} (ha : a ∈ U) (hb : b ∈ U)
     constructor
     · rintro (rfl | rfl)
       · refine ⟨∅, HSet.mem_powerset.mpr (HSet.subset_iff.mpr fun z hz =>
-          absurd hz (HSet.notMem_empty z)), if_pos rfl⟩
+          absurd hz (HSet.notMem_empty z)), ite_eq_left rfl⟩
       · refine ⟨{∅}, HSet.mem_powerset.mpr (HSet.subset_iff.mpr fun _ hz => hz), ?_⟩
-        exact if_neg HSet.empty_ne_singleton_empty.symm
+        exact ite_eq_right HSet.empty_ne_singleton_empty.symm
     · rintro ⟨z, _, rfl⟩
       by_cases hz : z = ∅
-      · exact Or.inl (if_pos hz)
-      · exact Or.inr (if_neg hz)
+      · exact Or.inl (ite_eq_left hz)
+      · exact Or.inr (ite_eq_right hz)
 
 /-- Below a member, every hyperset reached by membership is a member. -/
 theorem mem_of_reflTransGen (hU : HClosed U) {x z : HSet.{u}} (hx : x ∈ U)

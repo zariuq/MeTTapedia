@@ -353,9 +353,9 @@ theorem relationStep_of_step (moded : Moded relEnv language inputs) (dataRows : 
       obtain ⟨tail, found⟩ := settled name inRests
       have value : lookupOrFvar bindings name = .collection .vec tail none := by
         simp [lookupOrFvar, applyBindings, found]
-      exact ⟨tail, value, by rw [valued, valueRow, if_pos inRests, value]⟩
+      exact ⟨tail, value, by rw [valued, valueRow, ite_eq_left inRests, value]⟩
     · rename_i outside
-      rw [valued, valueRow, if_neg outside]
+      rw [valued, valueRow, ite_eq_right outside]
   refine ⟨_, inProgram, θ, 0, ?_, by simp [rowRule], by simp [rowRule, equationsOf], ?_, ?_⟩
   · simp [rowRule, inst_lower rule.left leftLowered fun name _ => agree name]
   · intro c inConditions

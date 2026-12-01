@@ -114,13 +114,13 @@ theorem extendArity_of_tree {system : System Head} {defs : List (CaseTreeDefinit
     {c : DeclName} (defined : nameDefined defs c = true) :
     extendArity system defs c = arityOf defs c := by
   rw [extendArity, defined]
-  exact if_pos rfl
+  exact ite_eq_left rfl
 
 theorem extendArity_of_base {system : System Head} {defs : List (CaseTreeDefinition Head)}
     {c : DeclName} (fresh : nameDefined defs c = false) :
     extendArity system defs c = system.arity c := by
   rw [extendArity, fresh]
-  exact if_neg Bool.false_ne_true
+  exact ite_eq_right Bool.false_ne_true
 
 theorem not_definedIn_of_names {defs : List (CaseTreeDefinition Head)} {system : System Head}
     (apart : Apart defs system) {name : DeclName} (defined : system.defined name) :
@@ -323,10 +323,10 @@ theorem treeOf_of_mem :
   | d' :: ds, names, d, mem => by
       rw [treeOf]
       rcases List.mem_cons.mp mem with rfl | mem'
-      · exact if_pos rfl
+      · exact ite_eq_left rfl
       · have fresh : d'.name ∉ ds.map CaseTreeDefinition.name := (List.nodup_cons.mp names).1
         have ne : d'.name ≠ d.name := fun same => fresh (same.symm ▸ List.mem_map_of_mem mem')
-        rw [if_neg ne]
+        rw [ite_eq_right ne]
         exact treeOf_of_mem (List.nodup_cons.mp names).2 mem'
 
 theorem treeOf_eq_none :
@@ -338,7 +338,7 @@ theorem treeOf_eq_none :
       have ne : d.name ≠ c := fun same =>
         fresh (same ▸
           (List.mem_cons_self : d.name ∈ d.name :: ds.map CaseTreeDefinition.name))
-      rw [if_neg ne]
+      rw [ite_eq_right ne]
       exact treeOf_eq_none ds c fun mem => fresh (List.mem_cons_of_mem _ mem)
 
 /-- Roles of the extension: a tree name computes by its tree, and every other

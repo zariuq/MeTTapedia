@@ -1250,9 +1250,9 @@ theorem release_wellFormed {allocator next : Allocator} {token : Token}
   obtain ⟨cell, present, _, owned, rfl⟩ := changeOwners_success released
   have bounds := valid token.handle cell present
   by_cases lastOwner : cell.owners = 1
-  · simp only [releasedCell, if_pos lastOwner]
+  · simp only [releasedCell, ite_eq_left lastOwner]
     exact put_wellFormed valid _ _ (Nat.succ_le_of_lt (bounds.2 owned)) (by simp)
-  · simp only [releasedCell, if_neg lastOwner]
+  · simp only [releasedCell, ite_eq_right lastOwner]
     exact put_wellFormed valid _ _ bounds.1 (fun _ => bounds.2 owned)
 
 theorem Step.wellFormed {before after : Allocator} (step : Step before after)
@@ -1448,7 +1448,7 @@ private theorem ImageOf.inventory_count (image : ImageOf Payload) (handle : Nat)
     ⟨⟨handle, entry.generation⟩, (ImageOf.mem_inventory image _).mpr ⟨entry, present, rfl⟩, rfl⟩
   have count := (image.inventory_handles_nodup).count (a := handle)
   simpa only [List.count, List.countP_map, Function.comp_def, Bool.beq_comm,
-    if_pos member] using count
+    ite_eq_left member] using count
 
 /-- Publish a complete immutable image only after every present token is retained.
 Failed prefixes remain internal to the checked fold; no partial image or allocator
@@ -1854,7 +1854,7 @@ theorem Image.stale_owned_lookup {before after : Allocator} {token : Token} {cel
     image.lookupOwned after (token.ref slot) = none := by
   have stale := stale_forever present older trace
   change (if Live after token then image.lookup (token.ref slot) else none) = none
-  exact if_neg stale
+  exact ite_eq_right stale
 
 theorem ImageOf.mapPayload_id (image : ImageOf Payload) :
     image.mapPayload id = image := by

@@ -534,7 +534,7 @@ def adjustedAt {Dependency : Type}
 
 theorem wrong_scope_does_not_transfer_calibration {Dependency : Type}
     (scope : Scope) (assessment : Assessment Scope Dependency) (different : assessment.scope ≠ scope) :
-    calibrationAt scope assessment = none := by simp only [calibrationAt, if_neg different]
+    calibrationAt scope assessment = none := by simp only [calibrationAt, ite_eq_right different]
 
 namespace Adoption
 
@@ -793,7 +793,7 @@ private theorem consider_data (claim : Nat) :
     Adoption.consider (meaning calibrated) registry scope prior factOf [original, independent]
       ⟨2⟩ (result calibrated claim) = .established (eligibleResult calibrated claim, ⟨2, 0⟩, ∅) := by
   simp only [Adoption.consider]
-  rw [if_pos (show prior.scope = scope from rfl)]
+  rw [ite_eq_left (show prior.scope = scope from rfl)]
   rw [two_counts, show prior.profile = perfectProfile from rfl, perfect_preserves]
   rfl
 
@@ -808,7 +808,7 @@ theorem perfect_prior_cannot_complete_an_unfinished_observation :
     (choiceView calibrated (pendingChoice calibrated)).1 = 2 ∧
       (choiceView calibrated (pendingChoice calibrated)).2.2.2 = {2} := by
   simp only [pendingChoice, Adoption.consider]
-  rw [if_pos (show prior.scope = scope from rfl)]
+  rw [ite_eq_left (show prior.scope = scope from rfl)]
   rw [pending_counts, show prior.profile = perfectProfile from rfl, perfect_preserves]
   exact ⟨rfl, rfl⟩
 
@@ -1122,7 +1122,7 @@ theorem quorums_overlap_at_realized_honest_resource (faulty first second : Finse
   obtain ⟨principal, left, right, honest⟩ := honest_quorum_overlap faulty first second faultBound firstSize secondSize
   refine ⟨principal, honest, by simp [coalition, left], by simp [coalition, right], ?_⟩
   intro separate
-  exact Excl.not_separate_own key key (by simpa only [coalition, if_pos left, if_pos right] using separate principal)
+  exact Excl.not_separate_own key key (by simpa only [coalition, ite_eq_left left, ite_eq_left right] using separate principal)
 
 /-- An ordinary request word uses the same guarded handler. The fault family
 is a specification parameter; the local decision procedure never receives it. -/

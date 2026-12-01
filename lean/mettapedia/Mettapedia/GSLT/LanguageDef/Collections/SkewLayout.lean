@@ -113,12 +113,12 @@ theorem get?_eq : ∀ {r : ℕ} (t : Tree A n r) (i : ℕ), t.get? i = t.toList[
   | _, .node (r := r) b left right, i => by
       simp only [get?, toList]
       by_cases inRoot : i < n
-      · rw [if_pos inRoot, List.getElem?_append_left (by rw [b.property]; exact inRoot)]
-      · rw [if_neg inRoot, List.getElem?_append_right (by rw [b.property]; omega), b.property]
+      · rw [ite_eq_left inRoot, List.getElem?_append_left (by rw [b.property]; exact inRoot)]
+      · rw [ite_eq_right inRoot, List.getElem?_append_right (by rw [b.property]; omega), b.property]
         by_cases inLeft : i - n < n * treeBlocks r
-        · rw [if_pos inLeft, get?_eq left,
+        · rw [ite_eq_left inLeft, get?_eq left,
             List.getElem?_append_left (by rw [length_toList]; exact inLeft)]
-        · rw [if_neg inLeft, get?_eq right,
+        · rw [ite_eq_right inLeft, get?_eq right,
             List.getElem?_append_right (by rw [length_toList]; omega), length_toList]
 
 /-- Reading a tree through an equation of ranks changes nothing. -/
@@ -161,8 +161,8 @@ theorem get?_eq : ∀ (ds : Forest A n) (i : ℕ), get? ds i = (toList ds)[i]?
   | ⟨r, t⟩ :: ds, i => by
       simp only [get?, toList]
       by_cases inTree : i < n * treeBlocks r
-      · rw [if_pos inTree, Tree.get?_eq, List.getElem?_append_left (by rw [Tree.length_toList]; exact inTree)]
-      · rw [if_neg inTree, get?_eq ds, List.getElem?_append_right (by rw [Tree.length_toList]; omega),
+      · rw [ite_eq_left inTree, Tree.get?_eq, List.getElem?_append_left (by rw [Tree.length_toList]; exact inTree)]
+      · rw [ite_eq_right inTree, get?_eq ds, List.getElem?_append_right (by rw [Tree.length_toList]; omega),
           Tree.length_toList]
 
 /-- **Skew-binary insertion of a full block**: when the first two trees have
@@ -308,8 +308,8 @@ theorem nth_eq : ∀ (body : Body A n) (i : ℕ), body.nth i = body.elements[i]?
   | .packed front forest, i => by
       simp only [nth, elements]
       by_cases inFront : i < front.length
-      · rw [if_pos inFront, List.getElem?_append_left inFront]
-      · rw [if_neg inFront, Forest.get?_eq, List.getElem?_append_right (by omega)]
+      · rw [ite_eq_left inFront, List.getElem?_append_left inFront]
+      · rw [ite_eq_right inFront, Forest.get?_eq, List.getElem?_append_right (by omega)]
   | .delta _ _, 0 => rfl
   | .delta _ rest, i + 1 => by rw [nth, nth_eq rest i]; rfl
 

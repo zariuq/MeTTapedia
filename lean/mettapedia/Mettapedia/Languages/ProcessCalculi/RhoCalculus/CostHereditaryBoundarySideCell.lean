@@ -742,7 +742,7 @@ theorem CostStaticRegionNode.canonicalizeByDepths_sourceSemanticPatternKeyAt_eq_
           by_cases parallel :
               collectionType = rhoReflectivePresentation.parallelCollection
           · subst collectionType
-            simp only [canonicalizeByDepths, beq_self_eq_true, if_true]
+            simp only [canonicalizeByDepths, beq_self_eq_true, ite_true]
             rw [normalizedElementsEq]
             apply congrArg (collapseParallel rhoReflectivePresentation)
             unfold normalizeParallelElementsBy

@@ -138,14 +138,14 @@ theorem supportAtDepth_iff (snapshot : Snapshot) (depth : Nat) (value type : Ter
       · have noType := absent.mp none
         have noCurrent : ¬ CandidateUsing snapshot (BoundAtDepth snapshot depth)
             (FreshAtDepth snapshot depth) value type := fun present => noType ⟨type, present⟩
-        rw [if_pos none]
+        rw [ite_eq_left none]
         constructor
         · intro member
           exact .inr ⟨noType, List.mem_singleton.mp member⟩
         · rintro (bad | ⟨_, same⟩)
           · exact False.elim (noCurrent bad)
           · exact List.mem_singleton.mpr same
-      · rw [if_neg none]
+      · rw [ite_eq_right none]
         constructor
         · intro member
           exact .inl ((candidateCorrect type).mp member)

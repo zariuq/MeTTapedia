@@ -112,7 +112,7 @@ def missingResult : Services Unit := {services with
     by_cases missing : index = 1
     · simp [missing] at served
     · exact PettaSourceTypeServices.orderedGuard_exact [] world index store expected value answers
-        (by simpa only [missing, if_false] using served)}
+        (by simpa only [missing, ite_false] using served)}
 
 def suspended : Option (State Unit) :=
   match ((PettaOccurrenceOverlay.machine missingResult .eagerValue (program false false)).run 120 (initial false false false)).2 with

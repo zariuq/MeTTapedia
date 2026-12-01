@@ -352,7 +352,7 @@ theorem three_monoAt [Infinite F] {W : Sym2 (V × Fin 3) → F} (hW : isGHZOver 
   have hJ : ∀ b ∈ B, nz b → (J b).1 ≠ (J b).2 ∧ (∃ a, W s((w, a), (b, (J b).1)) ≠ 0) ∧
       ∃ a, W s((w, a), (b, (J b).2)) ≠ 0 := by
     intro b hb h
-    simp only [J, dif_pos (And.intro hb h)]
+    simp only [J, dite_eq_left (And.intro hb h)]
     exact (htwo b hb h).choose_spec.choose_spec
   -- a generic vector at `w`
   let L : V → Fin 3 → MvPolynomial (Fin 3) F := fun b j => ∑ a, X a * C (W s((w, a), (b, j)))
@@ -422,12 +422,12 @@ theorem three_monoAt [Infinite F] {W : Sym2 (V × Fin 3) → F} (hW : isGHZOver 
     (fun h => ((hmemB v).mp h).2.2 rfl) (by simp) hBcard z ?_ ?_
   · intro g hgu hgv c
     by_cases hgw : g = w
-    · simp only [z, if_pos hgw]; exact hn0 c
-    · simp only [z, if_neg hgw]; exact (hy g ((hmemB g).mpr ⟨hgw, hgu, hgv⟩)).1 c
+    · simp only [z, ite_eq_left hgw]; exact hn0 c
+    · simp only [z, ite_eq_right hgw]; exact (hy g ((hmemB g).mpr ⟨hgw, hgu, hgv⟩)).1 c
   · intro a ha b hb
     rw [Finset.mem_singleton.mp ha]
     have hbw : b ≠ w := ((hmemB b).mp hb).1
-    simp only [z, if_pos rfl, if_neg hbw]
+    simp only [z, ite_eq_left rfl, ite_eq_right hbw]
     rw [← (hy b hb).2, Finset.sum_comm]
     refine Finset.sum_congr rfl fun j _ => ?_
     rw [Finset.sum_mul]

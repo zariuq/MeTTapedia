@@ -180,7 +180,7 @@ theorem externalChannels_comm (a e : Pattern) :
     externalChannels a e = externalChannels e a := by
   unfold externalChannels
   ext x
-  simp only [Set.mem_setOf, Set.mem_inter_iff]
+  simp only [Set.mem_ofPred, Set.mem_inter_iff]
   constructor
   · intro ⟨⟨ha, he⟩, hcan⟩
     exact ⟨⟨he, ha⟩, (canInteract_perm List.perm_append_comm x).mp hcan⟩
@@ -195,7 +195,7 @@ theorem int_disjoint_env (a e : Pattern) :
     internalChannels a e ∩ freeNames e = ∅ := by
   unfold internalChannels
   ext x
-  simp only [Set.mem_inter_iff, Set.mem_setOf, Set.mem_sdiff, Set.mem_empty_iff_false]
+  simp only [Set.mem_inter_iff, Set.mem_ofPred, Set.mem_sdiff, Set.mem_empty_iff_false]
   tauto
 
 
@@ -234,7 +234,7 @@ theorem presentMoment_nonempty_iff {a e : Pattern} :
         -- External case: x ∈ externalChannels a e
         obtain ⟨x, hx_surf⟩ := h_surf
         unfold externalChannels at hx_surf
-        simp only [Set.mem_setOf] at hx_surf
+        simp only [Set.mem_ofPred] at hx_surf
         obtain ⟨hx_free, hx_interact⟩ := hx_surf
         -- hx_interact: canInteract on flat bag (parComponents a ++ parComponents e)
         -- Use reduces_of_canInteract to get COMM reduction on the flat bag
@@ -257,9 +257,9 @@ theorem presentMoment_nonempty_iff {a e : Pattern} :
         refine ⟨⟨EvalContext.par e EvalContext.hole, x⟩, ?_⟩
         left
         unfold presentMomentExt
-        simp only [Set.mem_setOf]
+        simp only [Set.mem_ofPred]
         have hx_surf_mem : x ∈ externalChannels a e := by
-          unfold externalChannels; simp only [Set.mem_setOf]
+          unfold externalChannels; simp only [Set.mem_ofPred]
           exact ⟨hx_free, hx_interact⟩
         exact ⟨x, hx_surf_mem, EvalContext.par e EvalContext.hole, rfl, rfl,
                q_flat, h_ltrans⟩
@@ -267,7 +267,7 @@ theorem presentMoment_nonempty_iff {a e : Pattern} :
         -- Internal case: x ∈ internalChannels a e
         obtain ⟨x, hx_int⟩ := h_int
         unfold internalChannels at hx_int
-        simp only [Set.mem_setOf] at hx_int
+        simp only [Set.mem_ofPred] at hx_int
         obtain ⟨hx_names, hx_interact⟩ := hx_int
         -- canInteract only returns non-False for .collection .hashBag elems none
         match ha : a with
@@ -344,12 +344,12 @@ theorem presentMoment_nonempty_iff {a e : Pattern} :
             -- Assemble the presentMomentInt witness
             have hx_int_mem :
                 x ∈ internalChannels (.collection .hashBag elems none) e := by
-              unfold internalChannels; simp only [Set.mem_setOf]
+              unfold internalChannels; simp only [Set.mem_ofPred]
               exact ⟨hx_names, ⟨⟨p_body, h_input⟩, ⟨q_payload, h_output⟩⟩⟩
             refine ⟨⟨EvalContext.par agent2 EvalContext.hole, x⟩, ?_⟩
             right
             unfold presentMomentInt
-            simp only [Set.mem_setOf]
+            simp only [Set.mem_ofPred]
             exact ⟨x, hx_int_mem, input_proc, agent2, h_struct_cong,
                    EvalContext.par agent2 EvalContext.hole, rfl, rfl,
                    result, h_ltrans⟩
@@ -392,7 +392,7 @@ theorem presentMoment_subset_futureStates (a e : Pattern) :
         Reduces.equiv (StructuralCongruence.par_comm a e) h_reduces (StructuralCongruence.refl _)
       refine ⟨q_res, ?_⟩
       unfold futureStates
-      simp only [Set.mem_setOf_eq]
+      simp only [Set.mem_ofPred_eq]
       exact ⟨ReducesN.succ h_comm (ReducesN.zero q_res)⟩
   | inr h_int =>
       -- Internal present moment case
@@ -437,7 +437,7 @@ theorem presentMoment_subset_futureStates (a e : Pattern) :
             (.collection .hashBag [q, e] none) :=
         Reduces.equiv h_cong_ae h_par_red (StructuralCongruence.refl _)
       exact ⟨.collection .hashBag [q, e] none, by
-        unfold futureStates; simp only [Set.mem_setOf_eq]
+        unfold futureStates; simp only [Set.mem_ofPred_eq]
         exact ⟨ReducesN.succ h_final (ReducesN.zero _)⟩⟩
 
 /-! ## Race Conditions

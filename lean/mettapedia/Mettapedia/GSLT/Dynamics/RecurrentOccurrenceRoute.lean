@@ -1386,7 +1386,7 @@ theorem runIndexed_truncated
           (recordedPrefix controller root fuel)) = none
     unfold Prefix.complete?
     rw [omittedEq]
-    exact if_neg positive
+    exact ite_eq_right positive
   · rw [recorded, Option.map_some, omittedEq]
   · rw [recorded, Option.map_some]
     exact congrArg some

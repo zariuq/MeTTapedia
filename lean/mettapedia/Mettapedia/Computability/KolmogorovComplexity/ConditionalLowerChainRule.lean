@@ -571,11 +571,11 @@ theorem lowerChainProgramEvent_some
           by_cases hFirst : firstEligibleBoundedConditionalOutputAt
               trimmedHeadOutputCode fields.2 (lowerChainCandidate index).1
                 decoded = some fields.1.1
-          · rw [if_pos hFirst] at h
+          · rw [ite_eq_left hFirst] at h
             have hDecoded : decoded = program := Option.some.inj h
             subst decoded
             exact ⟨fields, rfl, rfl, hFirst⟩
-          · rw [if_neg hFirst] at h
+          · rw [ite_eq_right hFirst] at h
             contradiction
 
 /-- A source program cannot be emitted by two distinct outer slots. -/
@@ -693,7 +693,7 @@ theorem lowerChainProgramsUpTo_subperm_bitstrings
     unfold eligibleBoundedConditionalOutputAt at hEligible
     by_cases hFits : program.length ≤ (lowerChainCandidate index).1
     · exact hFits
-    · rw [if_neg hFits] at hEligible
+    · rw [ite_eq_right hFits] at hEligible
       contradiction
   have hStageIndex : (lowerChainCandidate index).1 ≤ index := by
     exact Nat.unpair_left_le index
@@ -732,7 +732,7 @@ theorem boundedHead_of_lowerChainProgramEvent
   have hStageCount : (lowerChainCandidate index).1 ≤ count := by omega
   unfold eligibleBoundedConditionalOutputAt at hEligible
   by_cases hLength : program.length ≤ (lowerChainCandidate index).1
-  · rw [if_pos hLength] at hEligible
+  · rw [ite_eq_left hLength] at hEligible
     have hLater :
         boundedConditionalOutputAt trimmedHeadOutputCode base count program =
           some head :=
@@ -744,7 +744,7 @@ theorem boundedHead_of_lowerChainProgramEvent
         (fun _stage _hLe hAt => boundedConditionalOutputAt_succ hAt)
         count hStageCount
     exact ⟨hLength.trans hStageCount, hLater⟩
-  · rw [if_neg hLength] at hEligible
+  · rw [ite_eq_right hLength] at hEligible
     contradiction
 
 /-- On a genuine event, the finite contribution is its exact dyadic source
@@ -1079,7 +1079,7 @@ theorem lowerChainComplexity_le_program_add_cost
   have hEligible := eligible_of_firstEligibleBoundedConditionalOutputAt hFirst
   unfold eligibleBoundedConditionalOutputAt at hEligible
   by_cases hLength : program.length ≤ (lowerChainCandidate index).1
-  · rw [if_pos hLength] at hEligible
+  · rw [ite_eq_left hLength] at hEligible
     have hSource : IsProgram (firstOutputMachine trimmedIndexedHost)
         program base head :=
       source_compute_of_boundedConditionalOutputAt
@@ -1087,7 +1087,7 @@ theorem lowerChainComplexity_le_program_add_cost
         trimmedHeadOutputCode_spec hEligible
     exact (trimmedHeadComplexity_le_sourceProgram hSource).trans
       (Nat.add_le_add_left lowerChainProjectionCost_le_innerCost _)
-  · rw [if_neg hLength] at hEligible
+  · rw [ite_eq_right hLength] at hEligible
     contradiction
 
 /-- Raising the source-program denominator to `max count L` preserves the
@@ -1170,7 +1170,7 @@ theorem exists_lowerChainProgramEvent_of_pairProgram
   have hEligible : eligibleBoundedConditionalOutputAt trimmedHeadOutputCode
       base stage program = some head := by
     unfold eligibleBoundedConditionalOutputAt
-    rw [if_pos hLength]
+    rw [ite_eq_left hLength]
     exact hBounded
   obtain ⟨first, _hFirstLe, hFirst⟩ :=
     exists_firstEligibleBoundedConditionalOutputAt hEligible

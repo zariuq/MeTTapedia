@@ -116,14 +116,14 @@ theorem latency_wins_iff (p : Prices) (launch handoff work : ℝ)
     (ready : launch + p.compile < work) :
     (overlap p launch handoff work).latency < work ↔
       handoff < gap p * (work - (launch + p.compile)) := by
-  simp only [overlap, if_neg (not_le.mpr ready), gap]
+  simp only [overlap, ite_eq_right (not_le.mpr ready), gap]
   constructor <;> intro h <;> nlinarith only [h]
 
 theorem cpu_wins_iff (p : Prices) (launch handoff work : ℝ)
     (ready : launch + p.compile < work) :
     (overlap p launch handoff work).cpu < work ↔
       handoff + p.compile < gap p * (work - (launch + p.compile)) := by
-  simp only [overlap, if_neg (not_le.mpr ready), gap]
+  simp only [overlap, ite_eq_right (not_le.mpr ready), gap]
   constructor <;> intro h <;> nlinarith only [h]
 
 /-- A launch with an unknown horizon cannot improve both ledgers on
@@ -134,7 +134,7 @@ theorem short_call_costs_cpu (p : Prices) (launch handoff : ℝ) (l : 0 ≤ laun
   have h : launch + p.compile / 2 ≤ launch + p.compile := by linarith [p.compile_pos]
   refine ⟨launch + p.compile / 2, by linarith [p.compile_pos], ?_, ?_⟩
   · simp [overlap, h]
-  · simp only [overlap, if_pos h]
+  · simp only [overlap, ite_eq_left h]
     have benefit : 0 < max 0 (launch + p.compile / 2 - launch) := by
       exact lt_max_of_lt_right (by linarith [p.compile_pos])
     linarith
@@ -156,7 +156,7 @@ theorem latency_and_cpu_strictly_diverge (p : Prices) (launch handoff : ℝ) (h 
   refine ⟨work, arrives, (latency_wins_iff p launch handoff work arrives).mpr ?_, ?_⟩
   · rw [remaining, fee]
     linarith [p.compile_pos]
-  · simp only [overlap, if_neg (not_le.mpr arrives)]
+  · simp only [overlap, ite_eq_right (not_le.mpr arrives)]
     dsimp [gap] at fee
     dsimp [work, ready] at *
     nlinarith only [fee, p.compile_pos]

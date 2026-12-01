@@ -312,8 +312,8 @@ theorem patternKnowledge_mapHead (g : HeadOne → HeadTwo)
     show (if j = i then expected.map (CTm.mapHead g) else none) =
       (if j = i then expected else none).map (CTm.mapHead g)
     by_cases same : j = i
-    · rw [if_pos same, if_pos same]
-    · rw [if_neg same, if_neg same]
+    · rw [ite_eq_left same, ite_eq_left same]
+    · rw [ite_eq_right same, ite_eq_right same]
       rfl
   | app f a ihf iha =>
     intro expected

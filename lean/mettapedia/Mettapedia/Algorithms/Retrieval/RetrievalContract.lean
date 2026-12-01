@@ -376,7 +376,7 @@ theorem rrfTerm_le (hc : 0 ≤ c) (r : List X) (x : X) : rrfTerm c r x ≤ 1 / (
 theorem rrfTerm_anti (hc : 0 ≤ c) {r : List X} {x y : X} (hx : x ∈ r)
     (hxy : y ∈ r → r.idxOf x ≤ r.idxOf y) : rrfTerm c r y ≤ rrfTerm c r x := by
   unfold rrfTerm
-  rw [if_pos hx]
+  rw [ite_eq_left hx]
   split_ifs with hy
   · apply one_div_le_one_div_of_le (rank_pos r x hc)
     have : ((r.idxOf x + 1 : ℕ) : ℚ) ≤ ((r.idxOf y + 1 : ℕ) : ℚ) := by
@@ -442,7 +442,7 @@ theorem rrf_ge_of_rank (hc : 0 ≤ c) {rs : List (List X)} {r : List X} (hr : r 
     rcases List.mem_cons.mp hr with rfl | hr
     · have hterm : 1 / (c + m) ≤ rrfTerm c r x := by
         unfold rrfTerm
-        rw [if_pos hx]
+        rw [ite_eq_left hx]
         apply one_div_le_one_div_of_le (rank_pos r x hc)
         have : ((r.idxOf x + 1 : ℕ) : ℚ) ≤ (m : ℚ) := by exact_mod_cast hm
         linarith

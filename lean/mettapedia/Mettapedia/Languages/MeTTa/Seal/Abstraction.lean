@@ -158,11 +158,11 @@ theorem readOne_rel (sr : SealedRel S s₁ s₂ R) (nick : String) {v₁ v₂ : 
   | @boxed nick' h₁ h₂ related =>
       simp only [readOne]
       by_cases mine : nick' = nick
-      · rw [if_pos mine, if_pos mine]
+      · rw [ite_eq_left mine, ite_eq_left mine]
         obtain ⟨t₁, t₂, at₁, at₂, st⟩ := sr.stored h₁ h₂ related
         rw [at₁, at₂]
         exact .some st
-      · rw [if_neg mine, if_neg mine]
+      · rw [ite_eq_right mine, ite_eq_right mine]
         exact .none
 
 /-- Related arguments read to the same data and related abstract values. -/

@@ -160,13 +160,13 @@ theorem wheelOf_right_iff_strength :
       exact_mod_cast similarPresent
     have dissimilarZero : dissimilarCount = 0 := by
       rw [dissimilarCount_def, dissimilarAbsent, Nat.cast_zero]
-    rw [dissimilarZero, add_zero, if_neg similarNonzero]
+    rw [dissimilarZero, add_zero, ite_eq_right similarNonzero]
     exact ENNReal.div_self similarNonzero similarFinite
   · intro one
     by_cases zero : similarCount + dissimilarCount = 0
-    · rw [if_pos zero] at one
+    · rw [ite_eq_left zero] at one
       exact absurd one zero_ne_one
-    · rw [if_neg zero] at one
+    · rw [ite_eq_right zero] at one
       have equal := (ENNReal.div_eq_one_iff zero (ENNReal.add_ne_top.mpr ⟨similarFinite,
         dissimilarFinite⟩)).mp one
       have dissimilarZero : dissimilarCount = 0 := by
@@ -224,9 +224,9 @@ theorem wheelOf_inverted_iff_strength :
       rw [similarCountZero, zero_add]
       exact dissimilarNonzero
     refine ⟨?_, totalNonzero⟩
-    rw [if_neg totalNonzero, similarCountZero, ENNReal.zero_div]
+    rw [ite_eq_right totalNonzero, similarCountZero, ENNReal.zero_div]
   · rintro ⟨zeroStrength, totalNonzero⟩
-    rw [if_neg totalNonzero, ENNReal.div_eq_zero_iff] at zeroStrength
+    rw [ite_eq_right totalNonzero, ENNReal.div_eq_zero_iff] at zeroStrength
     rcases zeroStrength with similarCountZero | infinite
     · have similarZero : (similar.filter reason).card = 0 := by
         rw [similarCount_def] at similarCountZero

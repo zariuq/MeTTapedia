@@ -179,11 +179,11 @@ section Beside
 variable {D C : State (Terms T) O}
 
 theorem beside_label_left {o : O} (inD : o ∈ D.present) : (beside D C).label o = D.label o :=
-  if_pos inD
+  ite_eq_left inD
 
 theorem beside_label_right (apart : Disjoint D.present C.present) {o : O} (inC : o ∈ C.present) :
     (beside D C).label o = C.label o :=
-  if_neg (Finset.disjoint_right.mp apart inC)
+  ite_eq_right (Finset.disjoint_right.mp apart inC)
 
 /-- **What two systems side by side mention is what each mentions.** -/
 theorem mentions_beside (apart : Disjoint D.present C.present) (t : T) :
@@ -537,14 +537,14 @@ theorem result_beside (f : Firing O (ext A) P PUnit.unit) (apart : Disjoint D.pr
       else relabel (f.row (frames A) C) f.selection.made (f.opened (frames A)).produce o
     by_cases inD : o ∈ D.present
     · have notMade : o ∉ f.selection.made := fun made => madeNew o made inD
-      rw [if_pos inD, Firing.relabel_of_not_mem _ _ _ notMade]
+      rw [ite_eq_left inD, Firing.relabel_of_not_mem _ _ _ notMade]
       show A.apply A.identity (if o ∈ D.present then D.label o else C.label o) = D.label o
-      rw [if_pos inD, A.apply_identity]
-    · rw [if_neg inD]
+      rw [ite_eq_left inD, A.apply_identity]
+    · rw [ite_eq_right inD]
       apply relabel_congr
       show A.apply A.identity (if o ∈ D.present then D.label o else C.label o) =
         A.apply A.identity (C.label o)
-      rw [if_neg inD]
+      rw [ite_eq_right inD]
 
 end Beside
 

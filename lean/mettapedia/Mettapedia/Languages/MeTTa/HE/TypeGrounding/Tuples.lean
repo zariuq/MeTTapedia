@@ -388,11 +388,11 @@ theorem elaborates_tuple_iff {space : Space} {componentTypes : List Atom} {type 
   by_cases condition : (∃ headType rest, componentTypes = headType :: rest ∧
       ¬ArrowShaped headType) ∧ ∀ type ∈ componentTypes, StaticType type
   · have lookup : tupleConstType space (.tuple componentTypes) =
-        some (spineTy componentTypes (tupleType componentTypes)) := if_pos condition
+        some (spineTy componentTypes (tupleType componentTypes)) := ite_eq_left condition
     rw [lookup, Option.some.injEq]
     exact ⟨fun equal => ⟨condition.1, condition.2, equal.symm⟩,
       fun ⟨_, _, equal⟩ => equal.symm⟩
-  · have lookup : tupleConstType space (.tuple componentTypes) = none := if_neg condition
+  · have lookup : tupleConstType space (.tuple componentTypes) = none := ite_eq_right condition
     rw [lookup]
     simp only [reduceCtorEq, false_iff]
     rintro ⟨shape, static, _⟩
@@ -615,7 +615,7 @@ theorem referenceAnnotation_tuple {space : Space} {head : Atom} {arguments : Lis
   have tupleNode : ∃ headType argumentTypes, ReferenceType space head headType ∧
       ¬ArrowShaped headType ∧ ReferenceTypes space arguments argumentTypes :=
     ⟨headType, argumentTypes, headTyped, headNotArrow, argumentsTyped⟩
-  simp only [referenceAnnotation, dif_pos tupleNode, Option.some.injEq, List.cons.injEq]
+  simp only [referenceAnnotation, dite_eq_left tupleNode, Option.some.injEq, List.cons.injEq]
   have spec := tupleNode.choose_spec.choose_spec
   exact ⟨ReferenceType.unique spec.1 headTyped, ReferenceTypes.unique spec.2.2 argumentsTyped⟩
 
@@ -629,7 +629,7 @@ theorem referenceAnnotation_application {space : Space} {name : String}
     rintro ⟨headType, _, headTyped, headNotArrow, _⟩
     rw [ReferenceType.constant_eq declared headTyped] at headNotArrow
     exact headNotArrow (ArrowShaped.of_functionType function)
-  simp only [referenceAnnotation, dif_neg notTuple]
+  simp only [referenceAnnotation, dite_eq_right notTuple]
 
 mutual
 
@@ -657,7 +657,7 @@ theorem elaborates_of_reference {space : Space} :
         simp [argumentsTyped.length_eq]
       simp only [toNamedTuple]
       rw [referenceAnnotation_tuple headTyped headNotArrow argumentsTyped]
-      simp only [lengthOk, if_true]
+      simp only [lengthOk, ite_true]
       rw [tupleSpine_eq_foldl, elaborates_foldl_app_iff]
       refine ⟨argumentTypes.map toTy, ?_,
         List.forall₂_map_right_iff.mpr (elaborates_of_references argumentsTyped)⟩

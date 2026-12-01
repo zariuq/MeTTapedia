@@ -171,6 +171,6 @@ theorem complete_budgets_exist [DecidableEq O] {Γ : Ctx S} {sort : S.Srt}
   refine ⟨budget, ?_⟩
   apply decide_eq_true
   intro chosen present
-  simpa only [scan, budget, dif_pos present] using Classical.choose_spec (each chosen present)
+  simpa only [scan, budget, dite_eq_left present] using Classical.choose_spec (each chosen present)
 
 end Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualQueryAnswers

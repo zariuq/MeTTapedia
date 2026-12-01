@@ -34,7 +34,7 @@ theorem VariantBatch.symm {first second : List (Term σ)} (same : VariantBatch f
   let backward := fun name => if atName : ∃ old, Occurs first old ∧ forward old = name then atName.choose else name
   have retract (old : σ.vars) (present : Occurs first old) : backward (forward old) = old := by
     let witnessed : ∃ firstName, Occurs first firstName ∧ forward firstName = forward old := ⟨old, present, rfl⟩
-    simp only [backward, dif_pos witnessed]
+    simp only [backward, dite_eq_left witnessed]
     exact injective witnessed.choose_spec.1 present witnessed.choose_spec.2
   refine ⟨backward, ?_, ?_⟩
   · intro one onePresent two twoPresent equal

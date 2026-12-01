@@ -71,8 +71,8 @@ theorem flattenPremise_cases (left : Pattern) (premise : Premise) :
   cases premise with
   | scopedStep inner =>
     by_cases fits : fitsScope left inner = true
-    · exact .inr ⟨inner, rfl, fits, by simp only [flattenPremise, fits, if_true]⟩
-    · exact .inl (by simp only [flattenPremise, fits, if_false, Bool.false_eq_true])
+    · exact .inr ⟨inner, rfl, fits, by simp only [flattenPremise, fits, ite_true]⟩
+    · exact .inl (by simp only [flattenPremise, fits, ite_false, Bool.false_eq_true])
   | freshness _ | congruence _ _ | relationQuery _ _ | forAll _ _ _ => exact .inl rfl
 
 /-! ## Endpoints, depths and sites -/

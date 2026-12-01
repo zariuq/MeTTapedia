@@ -55,7 +55,7 @@ theorem observationMass_id_injective :
   have singleton := congrArg
     (fun mass : MassSemantics (S → Bool) => mass.queryMass (fun x => decide (x = source))) equal
   simp only [observationMass, id_eq, decide_eq_true_eq,
-    Finset.sum_ite_eq', Finset.mem_univ, if_true] at singleton
+    Finset.sum_ite_eq', Finset.mem_univ, ite_true] at singleton
   exact ENNReal.coe_inj.mp singleton
 
 /-- Exact conservation has a pointwise criterion; singleton queries prove necessity. -/
@@ -173,7 +173,7 @@ theorem query_eq_some (weight : S → ℝ≥0) (positive : (∑ source, weight s
       some (((∑ source, if query source then weight source else 0) /
         ∑ source, weight source : ℝ≥0) : ℝ≥0∞) := by
   simp only [MassSemantics.query, MassSemantics.queryProb, observationMass, id_eq,
-    ENNReal.coe_eq_zero, positive, if_false]
+    ENNReal.coe_eq_zero, positive, ite_false]
   rw [ENNReal.coe_div positive]
 
 /-- With positive totals, all normalized answers agree precisely when the
@@ -190,7 +190,7 @@ theorem queries_eq_iff_proportional (source target : S → ℝ≥0)
     have singleton := equal (fun y => decide (y = x))
     rw [query_eq_some target targetPositive.ne', query_eq_some source sourcePositive.ne'] at singleton
     have ratio : target x / (∑ y, target y) = source x / (∑ y, source y) := by
-      simpa only [decide_eq_true_eq, Finset.sum_ite_eq', Finset.mem_univ, if_true,
+      simpa only [decide_eq_true_eq, Finset.sum_ite_eq', Finset.mem_univ, ite_true,
         Option.some.injEq, ENNReal.coe_inj] using singleton
     calc
       target x = (source x / ∑ y, source y) * ∑ y, target y :=

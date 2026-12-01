@@ -149,7 +149,7 @@ theorem integral_layer {a : ℝ} (h₀ : 0 ≤ a) (h₁ : a ≤ 1) :
     intro s t st
     by_cases ht : t ≤ a
     · simp [ht, st.trans ht]
-    · simp only [ht, if_false]
+    · simp only [ht, ite_false]
       split_ifs <;> norm_num
   rw [← intervalIntegral.integral_add_adjacent_intervals (b := a) anti.intervalIntegrable
     anti.intervalIntegrable]
@@ -174,7 +174,7 @@ theorem graphtropy_eq_integral_layers {V : Type u} [Fintype V] (p : Distribution
     refine mul_le_mul_of_nonneg_left ?_ (mul_nonneg (p.nonnegative x) (p.nonnegative y))
     by_cases ht : t ≤ a.similarity x y
     · simp [ht, st.trans ht]
-    · simp only [ht, if_false]
+    · simp only [ht, ite_false]
       split_ifs <;> norm_num
   have row : ∀ x, Antitone fun t : ℝ =>
       ∑ y, p.weight x * p.weight y * (if t ≤ a.similarity x y then (1 : ℝ) else 0) :=

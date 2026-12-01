@@ -719,7 +719,7 @@ theorem joint_pending_prepend_fresh
     have tail : sourcePending.map (read extended) = sourcePending.map (read environment) := by
       rw [read_eq_fun, read_eq_fun]
       exact applyTypeValuationList_congr_of_typeVars sourcePending fun k hk => by
-        simp only [extended, if_neg fun hf => (sourceFresh k hf).2 hk]
+        simp only [extended, ite_eq_right fun hf => (sourceFresh k hf).2 hk]
     exact ⟨extended,kept,by simpa only [List.map_append, front, tail, pendingSame] using returned⟩
   · rintro ⟨environment,model,returned⟩
     obtain ⟨valuation,old,pendingSame⟩ : sourcePending.map (read environment) ∈ observedTuples incoming pending :=
@@ -729,12 +729,12 @@ theorem joint_pending_prepend_fresh
       else valuation key
     have kept : TypeBindingSatisfied extended incoming :=
       (specTypeBindingSatisfied_congr_of_bindingVars (left := valuation) (right := extended) fun k hk => by
-        simp only [extended, if_neg fun hf => (heFresh k hf).1 hk]).mp old
+        simp only [extended, ite_eq_right fun hf => (heFresh k hf).1 hk]).mp old
     have front : freshAtoms.map (applyTypeValuation extended) = freshAtoms.map (read environment) := by
       rw [read_eq_fun]; exact applyTypeValuationList_congr_of_typeVars freshAtoms fun k hk => by simp [extended, hk]
     have tail : pending.map (applyTypeValuation extended) = pending.map (applyTypeValuation valuation) :=
       applyTypeValuationList_congr_of_typeVars pending fun k hk => by
-        simp only [extended, if_neg fun hf => (heFresh k hf).2 hk]
+        simp only [extended, ite_eq_right fun hf => (heFresh k hf).2 hk]
     exact ⟨extended,kept,by simpa only [List.map_append, front, tail, pendingSame] using returned⟩
 
 /-- The query, fresh pattern, fresh body and pending caller are one correlated

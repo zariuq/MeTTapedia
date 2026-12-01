@@ -73,9 +73,9 @@ theorem echoOnce_mass (condition : BinString) :
   rw [domain]
   simp only [Set.mem_ofPred_eq]
   rw [tsum_eq_single [false]]
-  · exact if_pos rfl
+  · exact ite_eq_left rfl
   · intro other different
-    exact if_neg different
+    exact ite_eq_right different
 
 theorem echoOnce_mass_half (condition : BinString) :
     ConditionalPrefix.haltingMass echoOnce echoOnce_effective condition = 1 / 2 := by

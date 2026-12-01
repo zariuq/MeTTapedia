@@ -66,14 +66,14 @@ theorem recoverValue?_map {f : Pattern → Pattern} (map : BodyMap f) {dependenc
   split at found
   · cases found
   · rename_i inScope
-    rw [if_neg inScope]
+    rw [ite_eq_right inScope]
     simp only [Option.bind_eq_bind, Option.bind_eq_some_iff] at found ⊢
     obtain ⟨indices, spine, rest⟩ := found
     refine ⟨indices, spine, ?_⟩
     split at rest
     · cases rest
     · rename_i lengths
-      rw [if_neg lengths]
+      rw [ite_eq_right lengths]
       have body : ContextSubstitution.substitute (recoveryAssignment depth dependencies.length ambient indices)
           (f target) =
           f (ContextSubstitution.substitute (recoveryAssignment depth dependencies.length ambient indices) target) :=
@@ -202,7 +202,7 @@ theorem assign_wrapper (rests : List String) {assignment final : ScopedRuleMatch
     simp only [Option.map_some]
     by_cases same : prior = value
     · subst same
-      simp only [beq_self_eq_true, if_true, Option.some.injEq] at assigned ⊢
+      simp only [beq_self_eq_true, ite_true, Option.some.injEq] at assigned ⊢
       rw [assigned]
     · simp [same] at assigned
 
@@ -226,7 +226,7 @@ theorem capture?_ordinary {rests : List String} {rule : RewriteRule} {spec : Rul
     capture? rule spec ambient depth site path (wrapperAssignment laws rests assignment) name
         (wrapperNormal laws target) = some (wrapperAssignment laws rests final) := by
   have := capture?_wrapper (laws := laws) rests captured
-  rwa [captureMap, if_neg ordinary] at this
+  rwa [captureMap, ite_eq_right ordinary] at this
 
 /-- A rest capture: the rest keeps its shape, with its elements in wrapper normal form. -/
 theorem captureRest?_wrapper {rests : List String} {rule : RewriteRule} {spec : RuleBindingSpec}
@@ -237,7 +237,7 @@ theorem captureRest?_wrapper {rests : List String} {rule : RewriteRule} {spec : 
         (elements.map (wrapperNormal laws)) = some (wrapperAssignment laws rests final) := by
   unfold captureRest? at captured ⊢
   have := capture?_wrapper (laws := laws) rests captured
-  rwa [captureMap, if_pos isRest, wrapperInner_collection] at this
+  rwa [captureMap, ite_eq_left isRest, wrapperInner_collection] at this
 
 /-! ## Patterns that never match a wrapper -/
 

@@ -234,18 +234,18 @@ private theorem filterByFrame_eq_taggedVariableNames
             rw [hcfalse] at hctrue
             contradiction
           rw [List.filterMap_cons]
-          simp only [Metamath.Verify.Sym.value, if_neg hcnot,
+          simp only [Metamath.Verify.Sym.value, ite_eq_right hcnot,
             taggedVariableNames]
-          erw [if_neg hcnot]
+          erw [ite_eq_right hcnot]
           exact ih hrespect.2
       | var variableName =>
           simp only [symbolRespectsFrame] at hrespect
           have hmem : variableName ∈ floatingVariables :=
             List.contains_iff_mem.mp hrespect.1
           rw [List.filterMap_cons]
-          simp only [Metamath.Verify.Sym.value, if_pos hmem,
+          simp only [Metamath.Verify.Sym.value, ite_eq_left hmem,
             taggedVariableNames]
-          erw [if_pos hmem]
+          erw [ite_eq_left hmem]
           exact congrArg (List.cons variableName) (ih hrespect.2)
 
 /-- The executable frame gate is exactly what makes runtime name-filtering

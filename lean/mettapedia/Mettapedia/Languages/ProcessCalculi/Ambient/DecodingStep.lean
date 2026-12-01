@@ -284,7 +284,7 @@ theorem decode_absorb_step {bound : List TypeExpr} {isLoc : Pattern → Prop} {o
       Prenex.permute count order index = group.restrictions.idxOf index := by
     intro index listed
     have below := ownedInside index listed
-    simp only [Prenex.permute, below, if_true, orderIs, splitOrder]
+    simp only [Prenex.permute, below, ite_true, orderIs, splitOrder]
     rw [List.getD_eq_getElem _ _ (by simp [below]), List.getElem_map, List.getElem_range]
     simp [splitPlace, listed]
   have ownedBelow : ∀ index ∈ group.restrictions, Prenex.permute count order index < owned := by
@@ -367,7 +367,7 @@ theorem decode_absorb_step {bound : List TypeExpr} {isLoc : Pattern → Prop} {o
   have keptLowWell : WellLocated isLoc (.bvar outer) ⟨others.length, keptLow⟩ := by
     refine WellLocated.comap (relabel := ungroup count others) (ungroup_injective othersNodup othersInside)
       (fun index below => by
-        simp only [ungroup, below, if_true]
+        simp only [ungroup, below, ite_true]
         rw [List.getD_eq_getElem _ _ below]
         exact othersInside _ (List.getElem_mem below))
       (fun offset => by simp only [ungroup]; split_ifs <;> omega) ?_ locVariables
@@ -383,7 +383,7 @@ theorem decode_absorb_step {bound : List TypeExpr} {isLoc : Pattern → Prop} {o
       obtain ⟨original, -, rfl⟩ := List.mem_map.mp member
       rw [liftBVars_eq_rename] at free
       obtain ⟨source, -, image⟩ := (freeIn_rename original).mp free
-      simp only [shiftAbove, Nat.not_lt_zero, if_false] at image
+      simp only [shiftAbove, Nat.not_lt_zero, ite_false] at image
       omega) copyPlaced copyChildren homeLoc
   have copyLocVariables : LocVariables
       (fun pattern => insideLoc isLoc count (keptLow.map (liftBVars 0 owned) ++ copyParts) (liftBVars 0 owned pattern)) := by
@@ -482,7 +482,7 @@ theorem decode_absorb_step {bound : List TypeExpr} {isLoc : Pattern → Prop} {o
     intro component member isChild
     obtain ⟨index, below, same⟩ := childOf_bvar_of_kind (keptLowWell.kinds component member) isChild
     change index < others.length at below
-    simp only [liftBVars, Nat.zero_le, if_true, Pattern.bvar.injEq] at same
+    simp only [liftBVars, Nat.zero_le, ite_true, Pattern.bvar.injEq] at same
     omega
   have core := absorb_core copyMembers copyPlaced copyChildren copyEquiv fuel keptLowMembers repLow homePlace top
     keptLowWell.unique_any (fun component member name isName => (keptLowWell.names component member name isName).1)

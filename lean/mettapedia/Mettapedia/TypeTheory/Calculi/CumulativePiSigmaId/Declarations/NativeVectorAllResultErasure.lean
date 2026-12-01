@@ -184,7 +184,7 @@ theorem output_step_expansion {n : Nat} {left right : Tower.Tm n}
   change NativeNaturalVectorFamilies.iotaComputation.step
     ((ConstantExpansion.expand bodies left).mapConst OriginalInputUniverses.names.symm)
     ((ConstantExpansion.expand bodies right).mapConst OriginalInputUniverses.names.symm)
-  simpa only [naturalBodies, if_true, ConstantExpansion.expand_mapConst] using expanded
+  simpa only [naturalBodies, ite_true, ConstantExpansion.expand_mapConst] using expanded
 
 private theorem list_nil_fixed : bodies NativeIndexedFamilies.Intrinsic.nilName =
     .const NativeIndexedFamilies.Intrinsic.nilName := rfl

@@ -126,7 +126,7 @@ theorem interpretFunction_delivered {space : Space} {dispatch : GroundedDispatch
       (interpretArgs space dispatch args params bindings (fuel + 1) (.symbol head :: live)).map
         fun reply => (delivered head reply.1, reply.2) := by
   rw [interpretFunction, evalAtom_head declared ground notEmpty bindings enough]
-  simp only [isEmptyOrError_symbol notEmpty, Bool.false_eq_true, if_false,
+  simp only [isEmptyOrError_symbol notEmpty, Bool.false_eq_true, ite_false,
     getFunctionArgTypes_arrowType, List.flatMap_cons, List.flatMap_nil, List.append_nil]
   apply List.map_congr_left
   intro reply _
@@ -157,12 +157,12 @@ theorem interpretExpression_strict {space : Space} {dispatch : GroundedDispatch}
             reply.2 (fuel + 2) live := by
   have first : getAtomTypes space (.symbol head) = arrowType params range :: [] := declared
   rw [interpretExpression]
-  simp only [declared, isFunctionType_arrowType, if_true, applicable,
+  simp only [declared, isFunctionType_arrowType, ite_true, applicable,
     List.flatMap_cons, List.flatMap_nil, List.append_nil, callReturnType_arrowType]
   have nonFunction : ([arrowType params range].any fun type =>
       !isFunctionType type || type == Atom.undefinedType) = false := by
     simp [isFunctionType_arrowType, arrowType_beq_symbol, Atom.undefinedType]
-  simp only [nonFunction, Bool.false_eq_true, if_false, List.append_nil]
+  simp only [nonFunction, Bool.false_eq_true, ite_false, List.append_nil]
   have body : (bs.flatMap fun b =>
       (interpretFunction space dispatch (.expression (.symbol head :: args))
         (arrowType params range) b (fuel + 2) (callReturnType range :: live)).flatMap fun r =>
@@ -248,7 +248,7 @@ theorem interpretArgs_one {space : Space} {dispatch : GroundedDispatch} (arg par
   obtain ⟨v, vb⟩ := answer
   by_cases pass : (v != arg && isEmptyOrError v) = true
   · simp [pass]
-  · simp only [pass, Bool.false_eq_true, if_false]
+  · simp only [pass, Bool.false_eq_true, ite_false]
     rw [interpretArgs]
     simp
 

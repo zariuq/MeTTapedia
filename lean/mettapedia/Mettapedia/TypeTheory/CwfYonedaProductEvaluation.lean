@@ -73,7 +73,7 @@ theorem evaluatorArgumentLift_substitution (products : StableProducts C) {Γ : C
 argument and every supplied function display map. -/
 def sourceEvaluationBody (products : StableProducts C) {Γ : C.Ctx}
     (A : C.Ty Γ) (B : C.Ty (C.ext Γ A)) :
-    CategoryOfElements.π (family C A) ⋙ family C (products.operations.pi A B) ⟶
+    Functor.Elements.π (family C A) ⋙ family C (products.operations.pi A B) ⟶
       indexedBodyFamily C A B where
   app point := TypeCat.ofHom fun function =>
     ⟨C.compS (evaluation products.operations products.substitution.1 A B)
@@ -111,7 +111,7 @@ def productFamilyForward (products : StableProducts C) {Γ : C.Ctx}
 recovers the actual original evaluation body. -/
 theorem productFamilyForward_evaluation (products : StableProducts C) {Γ : C.Ctx}
     (A : C.Ty Γ) (B : C.Ty (C.ext Γ A)) :
-    Functor.whiskerLeft (CategoryOfElements.π (family C A))
+    Functor.whiskerLeft (Functor.Elements.π (family C A))
         (productFamilyForward C products A B) ≫
       generalPiEvaluation (context := Cat.of (contextFace C Γ).Elements)
         (family C A) (indexedBodyFamily C A B) =

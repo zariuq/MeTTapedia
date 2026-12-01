@@ -181,7 +181,7 @@ section Strata
 
 variable (rules : List (NormalClause σ)) (base : Set (GroundAtom σ)) (s : Stratification σ)
 
-def stratumBase : Nat → Set (GroundAtom σ)
+noncomputable def stratumBase : Nat → Set (GroundAtom σ)
   | 0 => base
   | k+1 => stratifiedModel rules base s k
 
@@ -380,7 +380,7 @@ theorem stable_unique (S T : Set (GroundAtom σ))
   have levels : ∀ k, ∀ a, s a ≤ k → (a ∈ S ↔ a ∈ T) := by
     intro k
     induction k using Nat.strong_induction_on with
-    | h k ih =>
+    | ind k ih =>
       have operators : T_normal_orderHom (lowerRules rules s k) (base ∩ {a | s a ≤ k}) S =
           T_normal_orderHom (lowerRules rules s k) (base ∩ {a | s a ≤ k}) T := by
         apply OrderHom.ext

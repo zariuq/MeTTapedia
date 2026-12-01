@@ -2245,7 +2245,7 @@ theorem deriveUnion_max : ∀ firsts seconds : List LabeledTree,
         have result := weight_treesP_cons first (treeUnion firsts (second :: seconds))
         have unfolded : treeUnion (first :: firsts) (second :: seconds) =
             first :: treeUnion firsts (second :: seconds) := by
-          rw [treeUnion, if_pos lower]
+          rw [treeUnion, ite_eq_left lower]
         erw [maxJudgment_fireAt, maxJudgments_cons, maxJudgments_cons, maxJudgments_nil, Nat.max_zero]
         refine max_le (le_refl _) (max_le (le_trans (deriveLt_max_ground calculus _ _ _) ?_) (le_trans rest ?_))
         · rw [weight_ltJudgment, weight_unionJ]
@@ -2258,7 +2258,7 @@ theorem deriveUnion_max : ∀ firsts seconds : List LabeledTree,
           have result := weight_treesP_cons second (treeUnion (first :: firsts) seconds)
           have unfolded : treeUnion (first :: firsts) (second :: seconds) =
               second :: treeUnion (first :: firsts) seconds := by
-            rw [treeUnion, if_neg lower, if_pos upper]
+            rw [treeUnion, ite_eq_right lower, ite_eq_left upper]
           erw [maxJudgment_fireAt, maxJudgments_cons, maxJudgments_cons, maxJudgments_nil, Nat.max_zero]
           refine max_le (le_refl _) (max_le (le_trans (deriveLt_max_ground calculus _ _ _) ?_) (le_trans rest ?_))
           · rw [weight_ltJudgment, weight_unionJ]
@@ -2269,7 +2269,7 @@ theorem deriveUnion_max : ∀ firsts seconds : List LabeledTree,
           have rest := deriveUnion_max firsts seconds
           have result := weight_treesP_cons first (treeUnion firsts seconds)
           have unfolded : treeUnion (first :: firsts) (second :: seconds) = first :: treeUnion firsts seconds := by
-            rw [treeUnion, if_neg lower, if_neg upper]
+            rw [treeUnion, ite_eq_right lower, ite_eq_right upper]
           erw [maxJudgment_fireAt, maxJudgments_cons, maxJudgments_nil, Nat.max_zero]
           refine max_le (le_refl _) (le_trans rest ?_)
           rw [weight_unionJ, weight_unionJ, unfolded]
@@ -2309,7 +2309,7 @@ theorem deriveErase_max (tree : LabeledTree) : ∀ trees : List LabeledTree,
       · erw [maxJudgment_fireAt, maxJudgments_nil, Nat.max_zero]
       · rename_i different
         have unfolded : treeErase tree (first :: rest) = first :: treeErase tree rest := by
-          rw [treeErase, if_neg different]
+          rw [treeErase, ite_eq_right different]
         erw [maxJudgment_fireAt, maxJudgments_cons, maxJudgments_cons, maxJudgments_nil, Nat.max_zero]
         refine max_le (le_refl _) (max_le (le_trans (deriveNeq_max_ground calculus _ _ _) ?_)
           (le_trans (deriveErase_max tree rest) ?_))
@@ -2361,7 +2361,7 @@ theorem deriveInsert_max (tree : LabeledTree) : ∀ trees : List LabeledTree,
           omega
         · rename_i same lower
           have unfolded : treeInsert tree (first :: rest) = first :: treeInsert tree rest := by
-            rw [treeInsert, if_neg same, if_neg lower]
+            rw [treeInsert, ite_eq_right same, ite_eq_right lower]
           erw [maxJudgment_fireAt, maxJudgments_cons, maxJudgments_cons, maxJudgments_nil, Nat.max_zero]
           refine max_le (le_refl _) (max_le (le_trans (deriveLt_max_ground calculus _ _ _) ?_)
             (le_trans (deriveInsert_max tree rest) ?_))
@@ -2590,7 +2590,7 @@ theorem deriveVarType_max : ∀ (entries : List (Ty × Ty)) (name : Name),
       · rename_i different
         have unfolded : SourceSubstitution.variableType ((replacement, .var key) :: rest) name =
             SourceSubstitution.variableType rest name := by
-          rw [SourceSubstitution.variableType, if_neg different]
+          rw [SourceSubstitution.variableType, ite_eq_right different]
         erw [maxJudgment_fireAt, maxJudgments_cons, maxJudgments_cons, maxJudgments_nil, Nat.max_zero]
         refine max_le (le_refl _) (max_le (le_trans (deriveNeq_max_ground calculus _ _ _) ?_)
           (le_trans (deriveVarType_max rest name) ?_))

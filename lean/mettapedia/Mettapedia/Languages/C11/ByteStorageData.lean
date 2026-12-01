@@ -37,7 +37,7 @@ def decodeByte (profile : Profile) (data : Nat) : Option (Byte profile) :=
 theorem decodeByte_encode (profile : Profile) (byte : Byte profile) :
     decodeByte profile (encodeByte byte) = some byte := by
   unfold decodeByte encodeByte
-  rw [dif_pos byte.isLt]
+  rw [dite_eq_left byte.isLt]
   exact congrArg some (BitVec.eq_of_toNat_eq rfl)
 
 theorem encodeByte_decode (profile : Profile) (data : Nat) (byte : Byte profile)

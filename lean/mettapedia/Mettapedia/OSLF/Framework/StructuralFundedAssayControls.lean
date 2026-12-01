@@ -61,7 +61,7 @@ theorem fixed_depth_can_exceed_any_purse (budget : Nat) :
         observed (evaluate formula) (traversalWork formula) 20 7 (some paired) budget = 0 := by
   obtain ⟨formula, depth, holds, expensive⟩ := fixed_depth_has_unbounded_work budget paired
   refine ⟨formula, depth, holds, ?_⟩
-  rw [observed_some, if_neg (Nat.not_le_of_lt expensive)]
+  rw [observed_some, ite_eq_right (Nat.not_le_of_lt expensive)]
 
 theorem actual_traversal_fee_conserved :
     5 = (rightPart (completed (evaluate pairedFormula) (traversalWork pairedFormula)

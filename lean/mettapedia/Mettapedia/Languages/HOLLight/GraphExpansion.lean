@@ -803,7 +803,7 @@ theorem emit_preserves_lookup {policy : AxiomPolicy} [DecidablePred policy]
   obtain ⟨output, _, _, cacheSame, _, _⟩ :=
     (emit_eq_some_iff request parents origin state result root).mp emitted
   have inside := (Array.getElem?_eq_some_iff.mp found).1
-  rw [cacheSame, Array.getElem?_push, if_neg (Nat.ne_of_lt inside)]
+  rw [cacheSame, Array.getElem?_push, ite_eq_right (Nat.ne_of_lt inside)]
   exact found
 
 /-- A future parent is refused even if the primitive checker independently

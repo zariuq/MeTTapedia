@@ -248,7 +248,7 @@ mutual
           | true =>
               exact False.elim
                 (ordinary ((usesBareCollection?_eq_true_iff rule).mp checked))
-        simp only [constructorCandidate?, dif_pos ordinaryCheck]
+        simp only [constructorCandidate?, dite_eq_left ordinaryCheck]
         cases result : reifyArguments? language patterns rule.params with
         | none => simp [result] at argumentsSome
         | some receipt => simp

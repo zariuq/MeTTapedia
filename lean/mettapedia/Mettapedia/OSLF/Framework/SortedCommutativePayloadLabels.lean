@@ -137,7 +137,7 @@ theorem addBag_zero {source target : Srt arity} (label : Label arity source targ
   classical
   by_cases parallel : Parallel arity target
   · simp [addBag, parallel]
-  · simp only [addBag, dif_neg parallel]
+  · simp only [addBag, dite_eq_right parallel]
 
 def frameFromEdge {source middle target : Srt arity}
     (edge : Frame (signature arity) (Parallel arity) middle target)
@@ -180,8 +180,8 @@ theorem read_frameLabel {source : Srt arity} (constructor : Constructor arity)
   apply congrArg (Frame.slot (signature := signature arity) (Parallel := Parallel arity) constructor position)
   funext other absent
   by_cases process : processSort ((signature arity).input constructor other) = true
-  · simp only [frameSiblings, dif_pos process, frameLabel]
-  · simp only [frameSiblings, dif_neg process]
+  · simp only [frameSiblings, dite_eq_left process, frameLabel]
+  · simp only [frameSiblings, dite_eq_right process]
     exact (rigidValue_read _ (rigid_of_not_process _ process) (siblings other absent)).symm
 
 theorem read_frameFromEdge {source middle target : Srt arity}
@@ -204,11 +204,11 @@ theorem read_addBag {source target : Srt arity}
   classical
   by_cases parallel : Parallel arity target
   · by_cases empty : supplied = 0
-    · rw [addBag, dif_pos parallel, if_pos empty, empty, MixedContext.addResidue_zero]
-    · simp only [addBag, dif_pos parallel, if_neg empty, read_parallelLabel,
+    · rw [addBag, dite_eq_left parallel, ite_eq_left empty, empty, MixedContext.addResidue_zero]
+    · simp only [addBag, dite_eq_left parallel, ite_eq_right empty, read_parallelLabel,
         valueResidue_residueValue]
   · have empty := residue_empty_of_not_parallel parallel supplied
-    simp only [addBag, dif_neg parallel, empty, MixedContext.addResidue_zero]
+    simp only [addBag, dite_eq_right parallel, empty, MixedContext.addResidue_zero]
 
 theorem read_encodeMixed {source target : Interface (signature arity) (Parallel arity)}
     (context : Mettapedia.CategoryTheory.MixedResidue.Context

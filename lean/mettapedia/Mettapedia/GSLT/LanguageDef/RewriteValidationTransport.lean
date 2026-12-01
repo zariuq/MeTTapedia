@@ -62,15 +62,15 @@ theorem certificate_of_validate {language : LanguageDef} {rewrite : RewriteRule}
   · intro name member collision
     have issue := List.flatMap_eq_nil_iff.mp freeNames name member
     change name ∈ language.terms.map (·.label) at collision
-    simp only [List.contains_iff_mem, collision, if_true, List.cons_ne_nil] at issue
+    simp only [List.contains_iff_mem, collision, ite_true, List.cons_ne_nil] at issue
   · intro name member collision
     have issue := List.flatMap_eq_nil_iff.mp binderNames name member
     change name ∈ language.terms.map (·.label) at collision
-    simp only [List.contains_iff_mem, collision, if_true, List.cons_ne_nil] at issue
+    simp only [List.contains_iff_mem, collision, ite_true, List.cons_ne_nil] at issue
   · intro entry member collision
     have issue := List.filterMap_eq_nil_iff.mp contextNames entry member
     change entry.1 ∈ language.terms.map (·.label) at collision
-    simp only [List.contains_iff_mem, collision, if_true, Option.some_ne_none] at issue
+    simp only [List.contains_iff_mem, collision, ite_true, Option.some_ne_none] at issue
   · intro name member
     have fresh : name ∉ constructorLabels language := by
       intro collision
@@ -82,11 +82,11 @@ theorem certificate_of_validate {language : LanguageDef} {rewrite : RewriteRule}
           (List.mem_append_right _ (List.mem_eraseDups.mp member)))
       have issue := List.flatMap_eq_nil_iff.mp freeNames name memberOfFree
       change name ∈ language.terms.map (·.label) at collision
-      simp only [List.contains_iff_mem, collision, if_true, List.cons_ne_nil] at issue
+      simp only [List.contains_iff_mem, collision, ite_true, List.cons_ne_nil] at issue
     change name ∉ language.terms.map (·.label) at fresh
     by_contra absent
     have noDangling := List.flatMap_eq_nil_iff.mp rhs name member
-    simp only [Bool.or_eq_true, List.contains_iff_mem, fresh, absent, or_self, if_false,
+    simp only [Bool.or_eq_true, List.contains_iff_mem, fresh, absent, or_self, ite_false,
       List.cons_ne_nil] at noDangling
 
 /-- Inherited rules retain their validation when the appended constructor

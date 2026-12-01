@@ -758,9 +758,9 @@ none when one of them binds it. -/
 theorem tokens_variable_var (depth index : Nat) :
     tokens variableLabel (atomAt depth (.var index)) = if index < depth then 0 else 1 := by
   by_cases below : index < depth
-  · rw [atomAt_var_of_lt below, if_pos below]
+  · rw [atomAt_var_of_lt below, ite_eq_left below]
     rfl
-  · rw [atomAt_var_of_le (Nat.le_of_not_lt below), if_neg below]
+  · rw [atomAt_var_of_le (Nat.le_of_not_lt below), ite_eq_right below]
     have inner : tokens variableLabel (numeral (index - depth)) = 0 :=
       tokens_numeral (by decide) (by decide) _
     simp [variableAtom, tokens, tokensList, variableLabel, inner]

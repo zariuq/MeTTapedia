@@ -139,7 +139,7 @@ theorem RawContext.fill_equation {source target : signature.Srt}
     by_cases same : other = position
     · subst other
       simpa only [RawContext.insert, dite_true] using inductionHypothesis
-    · simpa only [RawContext.insert, dif_neg same] using Equation.refl (siblings other same)
+    · simpa only [RawContext.insert, dite_eq_right same] using Equation.refl (siblings other same)
   | left parallel _ sibling inductionHypothesis => exact Equation.cut parallel inductionHypothesis (Equation.refl sibling)
   | right parallel sibling _ inductionHypothesis => exact Equation.cut parallel (Equation.refl sibling) inductionHypothesis
 
@@ -156,7 +156,7 @@ theorem ContextEquation.fill {source target : signature.Srt}
     by_cases same : other = position
     · subst other
       simpa only [RawContext.insert, dite_true] using inductionHypothesis
-    · simpa only [RawContext.insert, dif_neg same] using siblings other same
+    · simpa only [RawContext.insert, dite_eq_right same] using siblings other same
   | left parallel _ sibling inner => exact Equation.cut parallel inner sibling
   | right parallel sibling _ inner => exact Equation.cut parallel sibling inner
   | comm parallel inner sibling => exact Equation.comm parallel (inner.fill value) sibling

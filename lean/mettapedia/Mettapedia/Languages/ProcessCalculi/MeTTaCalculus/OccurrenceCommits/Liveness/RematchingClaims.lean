@@ -133,7 +133,7 @@ theorem progress_available {σ : ProtocolState O R T} (wf : WellFormed label txn
     Classical.choose (chosen t₀ inP)
   have nextSpec : ∀ t (h : t ∈ P), NextNeeded (txn := txn) σ t (next t) := by
     intro t h
-    simp only [next, dif_pos h]
+    simp only [next, dite_eq_left h]
     exact Classical.choose_spec (chosen t h)
   obtain ⟨t, member, largest⟩ := Finset.exists_max_image P next ⟨t₀, inP⟩
   obtain ⟨seen, active⟩ := (Finset.mem_filter.1 member).2

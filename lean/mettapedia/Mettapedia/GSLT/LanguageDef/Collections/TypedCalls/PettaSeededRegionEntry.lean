@@ -116,7 +116,7 @@ theorem actual_ready_body_entry {User : Type} (operations : Services User)
   have owned := Bridges.ScopedQuerySource.owned_keeps_completed_step .eagerValue program before after
     noOwnership noEntry noCase base
   simp only [PettaOccurrenceOverlay.step, readyRoot, depth, List.length_cons, List.length_nil,
-    if_true, phase, atCall, List.isEmpty_cons, Bool.false_eq_true, if_false, delegate]
+    ite_true, phase, atCall, List.isEmpty_cons, Bool.false_eq_true, ite_false, delegate]
   exact congrArg liftSource owned
 
 theorem seed_frames_bounded {User : Type} (program : SpaceSemantics.Program) (control : DControl)
@@ -191,7 +191,7 @@ theorem ready_checkpoint_contract {User : Type} (operations : Services User)
   have notStopped : carriedExit before = false := by
     simp [before, readyRoot, carriedExit, atCall]
   have first : PettaBodyRegionTransport.step carriedExit operations program before = .silent (state saved seeded) := by
-    simp only [PettaBodyRegionTransport.step, notStopped, Bool.false_eq_true, if_false, entered, Transition.relabel]
+    simp only [PettaBodyRegionTransport.step, notStopped, Bool.false_eq_true, ite_false, entered, Transition.relabel]
   have remainder : ((PettaBodyRegionTransport.machine carriedExit operations program).run fuel (state saved seeded)).2 =
       .suspended (.inl ()) final := by
     have firstMachine : (PettaBodyRegionTransport.machine carriedExit operations program).step before =

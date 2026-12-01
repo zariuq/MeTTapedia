@@ -85,7 +85,7 @@ def cons (head tail : SpineTerm) : SpineTerm :=
 @[simp] theorem cons_freeVars (head tail : SpineTerm) :
     (cons head tail).freeVars = head.freeVars ∪ tail.freeVars := by
   ext name
-  change name ∈ (Term.app (Sum.inr ()) (fun index : Fin 2 => if index.val = 0 then head else tail)).freeVars ↔ _
+  unfold cons
   rw [Term.mem_freeVars_app (σ := spineSignature)]
   simp only [Finset.mem_union]
   constructor

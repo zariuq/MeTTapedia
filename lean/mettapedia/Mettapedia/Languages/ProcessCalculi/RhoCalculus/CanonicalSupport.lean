@@ -842,7 +842,7 @@ theorem canonicalizeByDepths_supportSafe
                 Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical.canonicalizeListByDepths]
               rw [show ("NQuote" == rhoReflectivePresentation.quoteConstructor) =
                 true by rfl]
-              simp only [if_true]
+              simp only [ite_true]
               exact finishRhoQuote_eq _
             rw [keyedQuoteEq]
             simpa [TypeExpr.name, TypeExpr.baseType] using
@@ -959,7 +959,7 @@ theorem canonicalizeByDepths_supportSafe
                 Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical.canonicalizeByDepths]
               rw [show (.hashBag == rhoReflectivePresentation.parallelCollection) =
                 true by rfl]
-              simp only [if_true]
+              simp only [ite_true]
               exact collapseRhoParallel_eq _
             rw [keyedParallelEq]
             simpa [TypeExpr.proc, TypeExpr.baseType] using

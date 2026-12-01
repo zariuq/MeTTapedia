@@ -158,7 +158,7 @@ theorem units_lt_bound (m : ℕ) : units m < 2 ^ 52 * 2 ^ (m / 2 ^ 52) := by
 theorem units_ge_bound {m : ℕ} (h : m / 2 ^ 52 ≠ 0) :
     2 ^ 52 * 2 ^ (m / 2 ^ 52 - 1) ≤ units m := by
   unfold units
-  rw [if_neg h]
+  rw [ite_eq_right h]
   exact Nat.mul_le_mul_right _ (Nat.le_add_right _ _)
 
 /-- **The encoding is monotone**: a larger magnitude has a larger value. -/
@@ -205,18 +205,18 @@ theorem finiteFloatRat_formula (s : Bool) (e f : ℕ) :
       (if s then -1 else 1) * (k : ℚ) := by
     intro k
     cases s
-    · rw [if_neg Bool.false_ne_true, Rat.ofInt_eq_cast, Int.ofNat_eq_natCast, Int.cast_natCast,
-        if_neg Bool.false_ne_true, one_mul]
-    · rw [if_pos rfl, Rat.ofInt_eq_cast, Int.ofNat_eq_natCast, Int.cast_neg, Int.cast_natCast,
-        if_pos rfl, neg_one_mul]
+    · rw [ite_eq_right Bool.false_ne_true, Rat.ofInt_eq_cast, Int.ofNat_eq_natCast, Int.cast_natCast,
+        ite_eq_right Bool.false_ne_true, one_mul]
+    · rw [ite_eq_left rfl, Rat.ofInt_eq_cast, Int.ofNat_eq_natCast, Int.cast_neg, Int.cast_natCast,
+        ite_eq_left rfl, neg_one_mul]
   have hpow : ∀ k : ℕ, Rat.ofInt (Int.ofNat (2 ^ k)) = (2 : ℚ) ^ k := by
     intro k
     rw [Rat.ofInt_eq_cast, Int.ofNat_eq_natCast, Int.cast_natCast, Nat.cast_pow, Nat.cast_ofNat]
   by_cases he : e = 0
-  · rw [if_pos he, if_pos he, if_pos he, if_neg (by norm_num : ¬ 1075 ≤ 1), hsig, hpow]
-  · rw [if_neg he, if_neg he, if_neg he]
+  · rw [ite_eq_left he, ite_eq_left he, ite_eq_left he, ite_eq_right (by norm_num : ¬ 1075 ≤ 1), hsig, hpow]
+  · rw [ite_eq_right he, ite_eq_right he, ite_eq_right he]
     by_cases hle : 1075 ≤ e
-    · rw [if_pos hle]
+    · rw [ite_eq_left hle]
       have hp : (2 : ℚ) ^ (e - 1) = 2 ^ (e - 1075) * 2 ^ 1074 := by
         rw [← pow_add]
         congr 1
@@ -224,7 +224,7 @@ theorem finiteFloatRat_formula (s : Bool) (e f : ℕ) :
       rw [Rat.ofInt_eq_cast, Int.cast_mul, ← Rat.ofInt_eq_cast, hsig, ← Rat.ofInt_eq_cast, hpow,
         Nat.cast_mul, Nat.cast_pow, Nat.cast_ofNat, hp]
       field_simp
-    · rw [if_neg hle, hsig, hpow]
+    · rw [ite_eq_right hle, hsig, hpow]
       have hp : (2 : ℚ) ^ 1074 = 2 ^ (1075 - e) * 2 ^ (e - 1) := by
         rw [← pow_add]
         congr 1
@@ -260,17 +260,17 @@ theorem totalKey_eq (b : UInt64) :
   have hs := signBit_iff b
   unfold totalKey mag
   cases h : signBit b <;> rw [h] at hs <;> simp only [Bool.false_eq_true, false_iff, true_iff,
-    not_le, if_true, if_false] at hs ⊢
-  · rw [if_pos hs]
+    not_le, ite_true, ite_false] at hs ⊢
+  · rw [ite_eq_left hs]
     omega
-  · rw [if_neg (by omega)]
+  · rw [ite_eq_right (by omega)]
     omega
 
 theorem totalKey_injective : Function.Injective totalKey := by
   intro b c h
   rw [totalKey_eq, totalKey_eq] at h
   cases hb : signBit b <;> cases hc : signBit c <;> rw [hb, hc] at h <;>
-    simp only [Bool.false_eq_true, if_true, if_false] at h
+    simp only [Bool.false_eq_true, ite_true, ite_false] at h
   · exact eq_of_sign_mag (hb.trans hc.symm) (by omega)
   · omega
   · omega
@@ -298,7 +298,7 @@ theorem finiteFloatRat_lt_of_key {b c : UInt64} (h : totalKey b < totalKey c) :
   rw [totalKey_eq, totalKey_eq] at h
   have hP : (0 : ℚ) < 2 ^ 1074 := by positivity
   cases hb : signBit b <;> cases hc : signBit c <;> rw [hb, hc] at h <;>
-    simp only [Bool.false_eq_true, if_true, if_false] at h ⊢
+    simp only [Bool.false_eq_true, ite_true, ite_false] at h ⊢
   · left
     have := units_strictMono (by omega : mag b < mag c)
     rw [one_mul, one_mul]
@@ -342,14 +342,14 @@ theorem patVal_zero : patVal 0 = 0 := by decide +kernel
 theorem isNaN_bitsNum {b : UInt64} : isNaN (bitsNum b) = isNaNBits b := by
   unfold bitsNum
   cases h : isNaNBits b
-  · simp only [Bool.false_eq_true, if_false]
+  · simp only [Bool.false_eq_true, ite_false]
     split_ifs <;> rfl
   · rfl
 
 theorem valOf_bitsNum {b : UInt64} (hb : isNaNBits b = false) : valOf (bitsNum b) = patVal b := by
   unfold bitsNum
   rw [hb]
-  simp only [Bool.false_eq_true, if_false]
+  simp only [Bool.false_eq_true, ite_false]
   split_ifs with h
   · rw [h, patVal_negZero]
     rfl
@@ -362,7 +362,7 @@ theorem inf_sign_of_lt {b c : UInt64} (hc : isNaNBits c = false) (hb : isInfinit
   rw [totalKey_eq, totalKey_eq] at h
   cases hsb : signBit b
   · cases hsc : signBit c <;> rw [hsb, hsc] at h <;>
-      simp only [Bool.false_eq_true, if_true, if_false] at h <;> omega
+      simp only [Bool.false_eq_true, ite_true, ite_false] at h <;> omega
   · rfl
 
 theorem inf_sign_of_gt {b c : UInt64} (hc : isNaNBits c = false) (hb : isInfinityBits b = true)
@@ -373,7 +373,7 @@ theorem inf_sign_of_gt {b c : UInt64} (hc : isNaNBits c = false) (hb : isInfinit
   cases hsb : signBit b
   · rfl
   · cases hsc : signBit c <;> rw [hsb, hsc] at h <;>
-      simp only [Bool.false_eq_true, if_true, if_false] at h <;> omega
+      simp only [Bool.false_eq_true, ite_true, ite_false] at h <;> omega
 
 /-- **On patterns that are not NaN, the value follows the key**: a smaller key reads as a
 smaller value, but for `-0.0` against `0.0`. -/
@@ -383,17 +383,17 @@ theorem patVal_lt_of_key {b c : UInt64} (hb : isNaNBits b = false) (hc : isNaNBi
   unfold patVal
   cases hib : isInfinityBits b
   · cases hic : isInfinityBits c
-    · simp only [Bool.false_eq_true, if_false]
+    · simp only [Bool.false_eq_true, ite_false]
       rcases finiteFloatRat_lt_of_key h with h' | ⟨h1, h2, h3, h4⟩
       · exact Or.inl (WithBot.coe_lt_coe.mpr (WithTop.coe_lt_coe.mpr h'))
       · right
         exact ⟨eq_of_sign_mag (h1.trans (by decide)) (h2.trans (by decide)),
           eq_of_sign_mag (h3.trans (by decide)) (h4.trans (by decide))⟩
     · have hs : signBit c = false := inf_sign_of_gt hb hic h
-      simp only [Bool.false_eq_true, if_false, if_true, hs]
+      simp only [Bool.false_eq_true, ite_false, ite_true, hs]
       exact Or.inl (WithBot.coe_lt_coe.mpr (WithTop.coe_lt_top _))
   · have hs : signBit b = true := inf_sign_of_lt hc hib h
-    simp only [if_true, hs]
+    simp only [ite_true, hs]
     cases hic : isInfinityBits c
     · exact Or.inl (WithBot.bot_lt_coe _)
     · have hsc : signBit c = false := by
@@ -401,7 +401,7 @@ theorem patVal_lt_of_key {b c : UInt64} (hb : isNaNBits b = false) (hc : isNaNBi
         rw [Bool.not_eq_false] at hsc
         exact hne (eq_of_sign_mag (hs.trans hsc.symm)
           (((isInfinityBits_iff b).mp hib).trans ((isInfinityBits_iff c).mp hic).symm))
-      simp only [if_true, hsc, Bool.false_eq_true, if_false]
+      simp only [ite_true, hsc, Bool.false_eq_true, ite_false]
       exact Or.inl (WithBot.bot_lt_coe _)
 
 /-- **The number of a pattern follows the key**: on patterns that are not NaN, SWI's order of
@@ -422,16 +422,16 @@ theorem rankKey_bitsNum_lt {b c : UInt64} (hb : isNaNBits b = false) (hc : isNaN
 theorem compareRat_eq (x y : ℚ) : compareRat x y = compare x y := by
   unfold compareRat
   rcases lt_trichotomy x y with h | rfl | h
-  · rw [if_pos h, compare_lt_iff_lt.mpr h]
-  · rw [if_neg (lt_irrefl _), if_neg (lt_irrefl _), compare_eq_iff_eq.mpr rfl]
-  · rw [if_neg (not_lt.mpr h.le), if_pos h, compare_gt_iff_gt.mpr h]
+  · rw [ite_eq_left h, compare_lt_iff_lt.mpr h]
+  · rw [ite_eq_right (lt_irrefl _), ite_eq_right (lt_irrefl _), compare_eq_iff_eq.mpr rfl]
+  · rw [ite_eq_right (not_lt.mpr h.le), ite_eq_left h, compare_gt_iff_gt.mpr h]
 
 theorem compareInt_eq (m n : ℤ) : compareInt m n = compare m n := by
   unfold compareInt
   rcases lt_trichotomy m n with h | rfl | h
-  · rw [if_pos h, compare_lt_iff_lt.mpr h]
-  · rw [if_neg (lt_irrefl _), if_neg (lt_irrefl _), compare_eq_iff_eq.mpr rfl]
-  · rw [if_neg (not_lt.mpr h.le), if_pos h, compare_gt_iff_gt.mpr h]
+  · rw [ite_eq_left h, compare_lt_iff_lt.mpr h]
+  · rw [ite_eq_right (lt_irrefl _), ite_eq_right (lt_irrefl _), compare_eq_iff_eq.mpr rfl]
+  · rw [ite_eq_right (not_lt.mpr h.le), ite_eq_left h, compare_gt_iff_gt.mpr h]
 
 theorem finiteFloatRat_zeros {b c : UInt64} (hb : mag b = 0) (hc : mag c = 0) :
     finiteFloatRat b = finiteFloatRat c := by
@@ -442,11 +442,11 @@ theorem compareFloatBits_lt {b c : UInt64} (hb : isNaNBits b = false) (hc : isNa
     (h : totalKey b < totalKey c) : compareFloatBits b c = .lt := by
   have hne : b ≠ c := fun e => lt_irrefl _ (e ▸ h)
   unfold compareFloatBits
-  rw [if_neg hne, hb, hc]
-  simp only [Bool.false_eq_true, if_false]
+  rw [ite_eq_right hne, hb, hc]
+  simp only [Bool.false_eq_true, ite_false]
   cases hib : isInfinityBits b
   · cases hic : isInfinityBits c
-    · simp only [Bool.false_eq_true, if_false]
+    · simp only [Bool.false_eq_true, ite_false]
       rcases finiteFloatRat_lt_of_key h with h' | ⟨h1, h2, _, h4⟩
       · rw [compareRat_eq, compare_lt_iff_lt.mpr h']
       · rw [finiteFloatRat_zeros h2 h4, compareRat_eq, compare_eq_iff_eq.mpr rfl, h1]
@@ -458,11 +458,11 @@ theorem compareFloatBits_gt {b c : UInt64} (hb : isNaNBits b = false) (hc : isNa
     (h : totalKey c < totalKey b) : compareFloatBits b c = .gt := by
   have hne : b ≠ c := fun e => lt_irrefl _ (e ▸ h)
   unfold compareFloatBits
-  rw [if_neg hne, hb, hc]
-  simp only [Bool.false_eq_true, if_false]
+  rw [ite_eq_right hne, hb, hc]
+  simp only [Bool.false_eq_true, ite_false]
   cases hib : isInfinityBits b
   · cases hic : isInfinityBits c
-    · simp only [Bool.false_eq_true, if_false]
+    · simp only [Bool.false_eq_true, ite_false]
       rcases finiteFloatRat_lt_of_key h with h' | ⟨_, h2, h3, h4⟩
       · rw [compareRat_eq, compare_gt_iff_gt.mpr h']
       · rw [finiteFloatRat_zeros h4 h2, compareRat_eq, compare_eq_iff_eq.mpr rfl, h3]
@@ -478,7 +478,7 @@ theorem compareFloatBits_eq_totalKey {b c : UInt64} (hb : isNaNBits b = false)
   · rw [compare_lt_iff_lt.mpr h, compareFloatBits_lt hb hc h]
   · rw [totalKey_injective h, compare_eq_iff_eq.mpr rfl]
     unfold compareFloatBits
-    rw [if_pos rfl]
+    rw [ite_eq_left rfl]
   · rw [compare_gt_iff_gt.mpr h, compareFloatBits_gt hb hc h]
 
 /-- **SWI puts every NaN first**: SourceTermOrder places a NaN pattern before every pattern
@@ -487,7 +487,7 @@ theorem compareFloatBits_nan {b c : UInt64} (hb : isNaNBits b = true) (hc : isNa
     compareFloatBits b c = .lt := by
   have hne : b ≠ c := fun e => by rw [e, hc] at hb; exact Bool.false_ne_true hb
   unfold compareFloatBits
-  rw [if_neg hne, hb, hc]
+  rw [ite_eq_right hne, hb, hc]
   rfl
 
 /-! ## IEEE 754's clauses for `totalOrder` -/
@@ -516,7 +516,7 @@ theorem totalKey_nan {b c : UInt64} (hb : isNaNBits b = true) (hc : isNaNBits c 
   have hcm := mag_le_of_not_nan hc
   rw [totalKey_eq, totalKey_eq]
   constructor <;> intro hs <;> rw [hs] <;> cases signBit c <;>
-    simp only [Bool.false_eq_true, if_true, if_false] <;> omega
+    simp only [Bool.false_eq_true, ite_true, ite_false] <;> omega
 
 /-- Among NaNs `totalOrder` puts the negative ones first; positive NaNs come by payload, the
 negative ones by payload reversed (clause c). -/
@@ -533,7 +533,7 @@ theorem totalKey_nans {b c : UInt64} (hb : isNaNBits b = true) (hc : isNaNBits c
   simp only [infMag] at hbm hcm
   rw [totalKey_eq, totalKey_eq, fractionBits_eq, fractionBits_eq]
   refine ⟨fun h1 h2 => ?_, fun h1 h2 => ?_, fun h1 h2 => ?_⟩ <;>
-    simp only [h1, h2, Bool.false_eq_true, if_true, if_false] <;> omega
+    simp only [h1, h2, Bool.false_eq_true, ite_true, ite_false] <;> omega
 
 /-! ## NaN payloads -/
 
@@ -625,7 +625,7 @@ theorem compareFloatBits_nans {b c : UInt64} (hb : isNaNBits b = true) (hc : isN
   by_cases hbc : b = c
   · subst hbc
     unfold compareFloatBits
-    rw [if_pos rfl, compare_eq_iff_eq.mpr rfl]
+    rw [ite_eq_left rfl, compare_eq_iff_eq.mpr rfl]
   have hbm := (isNaNBits_iff b).mp hb
   have hcm := (isNaNBits_iff c).mp hc
   have hb2 := mag_lt b
@@ -641,8 +641,8 @@ theorem compareFloatBits_nans {b c : UInt64} (hb : isNaNBits b = true) (hc : isN
     lt_of_le_of_lt (Nat.zero_le _) (units_strictMono (by omega : 0 < 1023 * 2 ^ 52 +
       fractionBits c)) |>.trans_eq' units_zero.symm
   unfold compareFloatBits
-  rw [if_neg hbc, hb, hc]
-  simp only [if_true]
+  rw [ite_eq_right hbc, hb, hc]
+  simp only [ite_true]
   rw [compareRat_eq, nanPayloadRat_eq, nanPayloadRat_eq, totalKey_eq, totalKey_eq]
   have cmp : ∀ (p q : ℚ) (k l : ℤ), (p < q ↔ k < l) → (q < p ↔ l < k) → compare p q = compare k l :=
     fun p q k l h1 h2 => by
@@ -665,7 +665,7 @@ theorem compareFloatBits_nans {b c : UInt64} (hb : isNaNBits b = true) (hc : isN
       · exact lt_asymm h (mono g f e)
   apply cmp <;> rw [div_lt_div_iff_of_pos_right hP] <;>
     cases hsb : signBit b <;> cases hsc : signBit c <;>
-    simp only [Bool.false_eq_true, if_true, if_false, one_mul, neg_one_mul, neg_lt_neg_iff] <;>
+    simp only [Bool.false_eq_true, ite_true, ite_false, one_mul, neg_one_mul, neg_lt_neg_iff] <;>
     constructor <;> intro h <;>
     first | linarith | omega | (have := mono' _ _ h; omega) | exact mono _ _ (by omega)
 
@@ -673,7 +673,7 @@ theorem compareFloatBits_nan_right {b c : UInt64} (hb : isNaNBits b = false)
     (hc : isNaNBits c = true) : compareFloatBits b c = .gt := by
   have hne : b ≠ c := fun e => by rw [e, hc] at hb; exact Bool.noConfusion hb
   unfold compareFloatBits
-  rw [if_neg hne, hb, hc]
+  rw [ite_eq_right hne, hb, hc]
   rfl
 
 /-- **SWI's order of floats against IEEE 754's `totalOrder`, on every pair of patterns**: they
@@ -731,13 +731,13 @@ theorem compareFloatBits_eq_swiCompare {b c : UInt64}
   by_cases hbc : b = c
   · subst hbc
     unfold compareFloatBits swiCompare
-    rw [if_pos rfl, compare_eq_iff_eq.mpr rfl]
+    rw [ite_eq_left rfl, compare_eq_iff_eq.mpr rfl]
   cases hb : isNaNBits b <;> cases hc : isNaNBits c
   · rw [compareFloatBits_eq_totalKey hb hc, swiCompare_bitsNum hb hc]
   · have hb' : isNaN (bitsNum b) = false := by rw [isNaN_bitsNum, hb]
     have hc' : bitsNum c = .flt .nan := by simp [bitsNum, hc]
     unfold compareFloatBits swiCompare
-    rw [if_neg hbc, hb, hc, hc', rankKey_nan, compare_gt_iff_gt.mpr
+    rw [ite_eq_right hbc, hb, hc, hc', rankKey_nan, compare_gt_iff_gt.mpr
       (bot_lt_iff_ne_bot.mpr (rankKey_ne_bot hb'))]
     rfl
   · have hc' : isNaN (bitsNum c) = false := by rw [isNaN_bitsNum, hc]
@@ -753,9 +753,9 @@ theorem compareFloatInt_eq_swiCompare (b : UInt64) (n : ℤ) :
   cases hb : isNaNBits b
   · have hb' : isNaN (bitsNum b) = false := by rw [isNaN_bitsNum, hb]
     have hv := valOf_bitsNum hb
-    simp only [Bool.false_eq_true, if_false]
+    simp only [Bool.false_eq_true, ite_false]
     cases hib : isInfinityBits b
-    · simp only [Bool.false_eq_true, if_false]
+    · simp only [Bool.false_eq_true, ite_false]
       have hpv : patVal b = ofQ (finiteFloatRat b) := by simp [patVal, hib]
       rw [compareRat_eq, Rat.ofInt_eq_cast]
       rcases lt_trichotomy (finiteFloatRat b) (n : ℚ) with h | h | h
@@ -769,7 +769,7 @@ theorem compareFloatInt_eq_swiCompare (b : UInt64) (n : ℤ) :
           rfl
         · unfold bitsNum
           rw [hb]
-          simp only [Bool.false_eq_true, if_false]
+          simp only [Bool.false_eq_true, ite_false]
           split_ifs <;> simp [swiRank]
       · rw [compare_gt_iff_gt.mpr h]
         refine (compare_gt_iff_gt.mpr ((rankKey_lt rfl hb').mpr (Or.inl ?_))).symm
@@ -777,11 +777,11 @@ theorem compareFloatInt_eq_swiCompare (b : UInt64) (n : ℤ) :
         exact WithBot.coe_lt_coe.mpr (WithTop.coe_lt_coe.mpr h)
     · have hpv : patVal b = if signBit b then ⊥ else ⊤ := by simp [patVal, hib]
       cases hs : signBit b
-      · simp only [if_true, Bool.false_eq_true, if_false]
+      · simp only [ite_true, Bool.false_eq_true, ite_false]
         refine (compare_gt_iff_gt.mpr ((rankKey_lt rfl hb').mpr (Or.inl ?_))).symm
         rw [hv, hpv, hs]
         exact WithBot.coe_lt_coe.mpr (WithTop.coe_lt_top _)
-      · simp only [if_true]
+      · simp only [ite_true]
         refine (compare_lt_iff_lt.mpr ((rankKey_lt hb' rfl).mpr (Or.inl ?_))).symm
         rw [hv, hpv, hs]
         exact WithBot.bot_lt_coe _

@@ -315,7 +315,7 @@ theorem returningWalletGoodConcept_globalEnvelopeMidpoint_eq_half :
         Mettapedia.KR.ConceptOntology.upperConceptFamily
           (Gate := Bool) valueGateFamily valueAttributionFromCasesEvidence := by
     exact returningWalletGoodConcept_mem_upper
-  rw [if_neg hLower, if_pos hUpper] at h
+  rw [ite_eq_right hLower, ite_eq_left hUpper] at h
   simpa using h
 
 theorem betrayalBadConcept_globalEnvelopeWidthComplement_eq_one :
@@ -335,7 +335,7 @@ theorem betrayalBadConcept_globalEnvelopeWidthComplement_eq_one :
     Mettapedia.KR.ConceptOntology.globalEnvelopeWidthComplement_conceptFormationGamble_eq
       (Gate := Bool) valueGateFamily valueAttributionFromCasesEvidence
       betrayalBadConcept
-  rw [if_neg hNotMixed] at h
+  rw [ite_eq_right hNotMixed] at h
   simpa using h
 
 end Mettapedia.Ethics

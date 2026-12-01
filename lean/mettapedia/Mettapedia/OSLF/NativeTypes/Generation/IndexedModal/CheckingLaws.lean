@@ -43,6 +43,6 @@ theorem full_check_erased_rejected {judgment : Judgment S} (tree : Derivation D 
     | false => rfl
     | true => exact False.elim (different ((check_erased_against tree requested).mp checked))
   unfold NativeLogic.check
-  simp only [if_true, rejected, Bool.false_eq_true, if_false]
+  simp only [ite_true, rejected, Bool.false_eq_true, ite_false]
 
 end Mettapedia.OSLF.NativeTypes.Generation.IndexedModal

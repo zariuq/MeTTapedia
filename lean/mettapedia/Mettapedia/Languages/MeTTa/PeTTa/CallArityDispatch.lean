@@ -111,7 +111,7 @@ theorem occurrence_count (kind : Kind) (supplied : Nat) (signature : Signature)
       if eligible kind supplied signature then family.count signature else 0 := by
   by_cases admitted : eligible kind supplied signature = true
   · simp [select, admitted]
-  · rw [if_neg admitted]
+  · rw [ite_eq_right admitted]
     apply List.count_eq_zero.mpr
     intro member
     exact admitted ((List.mem_filter.mp member).2)

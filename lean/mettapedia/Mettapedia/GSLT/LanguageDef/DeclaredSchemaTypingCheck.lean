@@ -83,11 +83,11 @@ theorem checkDeclaredRest_iff {rule : RewriteRule} {spec : RuleBindingSpec} {pat
   | some name =>
       simp only [checkDeclaredRest, Bool.and_eq_true, beq_iff_eq, occurrenceCheck_iff]
       constructor
-      · rintro ⟨declared, dependencies, arguments, found, given, typed⟩
-        exact .some declared found given typed
+      · rintro ⟨declared, dependencies, arguments, found, «given», typed⟩
+        exact .some declared found «given» typed
       · intro typed
         cases typed with
-        | some declared found given argumentsTyped => exact ⟨declared, _, _, found, given, argumentsTyped⟩
+        | some declared found «given» argumentsTyped => exact ⟨declared, _, _, found, «given», argumentsTyped⟩
 
 mutual
   /-- **Check a produced side against a binding declaration** at one expected type, following child addresses. -/
@@ -204,8 +204,8 @@ theorem checkDeclaredHasType_sound {pattern : Pattern} :
   | hfvar name =>
       intro path bound expected checked
       simp only [checkDeclaredHasType, Bool.and_eq_true, beq_iff_eq, occurrenceCheck_iff] at checked
-      obtain ⟨declared, dependencies, arguments, found, given, typed⟩ := checked
-      exact .fvar declared found given typed
+      obtain ⟨declared, dependencies, arguments, found, «given», typed⟩ := checked
+      exact .fvar declared found «given» typed
   | happly constructor arguments inductionHypothesis =>
       intro path bound expected checked
       simp only [checkDeclaredHasType, List.any_eq_true, Bool.and_eq_true, beq_iff_eq,
@@ -287,9 +287,9 @@ mutual
         DeclaredHasType language rule spec path bound pattern type →
         checkDeclaredHasType language rule spec path bound pattern type = true
     | _, _, _, _, .bvar lookup => by simp [checkDeclaredHasType, lookup]
-    | _, _, _, _, .fvar declared found given typed => by
+    | _, _, _, _, .fvar declared found «given» typed => by
         simp only [checkDeclaredHasType, Bool.and_eq_true, beq_iff_eq, occurrenceCheck_iff]
-        exact ⟨declared, _, _, found, given, typed⟩
+        exact ⟨declared, _, _, found, «given», typed⟩
     | _, _, _, _, @DeclaredHasType.constructor _ _ _ _ _ grammarRule _ member notBare arguments => by
         have bare : usesBareCollection? grammarRule = false := by
           cases checked : usesBareCollection? grammarRule with
@@ -308,9 +308,9 @@ mutual
         elements rest => by
         simp only [checkDeclaredHasType, Bool.or_eq_true, List.any_eq_true]
         refine .inr ⟨grammarRule, member, ?_⟩
-        have given : bareCollectionElementType? grammarRule kind (.base grammarRule.category) = some element :=
+        have «given» : bareCollectionElementType? grammarRule kind (.base grammarRule.category) = some element :=
           (bareCollectionElementType?_eq_some_iff _ _ _ _).mpr ⟨rfl, _, shape⟩
-        rw [given]
+        rw [«given»]
         simp only [Bool.and_eq_true]
         exact ⟨checkDeclaredElements_complete elements, checkDeclaredRest_iff.mpr rest⟩
 
@@ -449,10 +449,10 @@ theorem bindingTyped_of_check {rule : RewriteRule} {spec : RuleBindingSpec} {sco
   cases found : dependencies? spec name with
   | none => simp [found] at spined
   | some dependencies =>
-      cases given : arguments? rule spec name .left path with
-      | none => simp [found, given] at spined
+      cases «given» : arguments? rule spec name .left path with
+      | none => simp [found, «given»] at spined
       | some arguments =>
-          simp only [found, given] at spined
+          simp only [found, «given»] at spined
           cases spineIs : boundSpine? arguments with
           | none => simp [spineIs] at spined
           | some spine =>
@@ -464,8 +464,8 @@ theorem bindingTyped_of_check {rule : RewriteRule} {spec : RuleBindingSpec} {sco
 theorem bindingCheck_of_typed {rule : RewriteRule} {spec : RuleBindingSpec} {scope : BinderScope}
     {name : String} {path : List Nat} (typed : BindingTyped rule spec scope name path) :
     bindingCheck rule spec scope name path = true := by
-  obtain ⟨captured, dependencies, spine, found, given, permutation, argumentsTyped⟩ := typed
-  simp [bindingCheck, captured, found, given, boundSpine?_map_bvar, permutation,
+  obtain ⟨captured, dependencies, spine, found, «given», permutation, argumentsTyped⟩ := typed
+  simp [bindingCheck, captured, found, «given», boundSpine?_map_bvar, permutation,
     argumentsTyped_iff_check.mp argumentsTyped]
 
 /-! ## Typings of rules -/

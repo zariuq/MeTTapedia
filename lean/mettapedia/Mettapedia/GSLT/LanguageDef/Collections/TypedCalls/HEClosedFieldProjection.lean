@@ -171,8 +171,8 @@ theorem constructor_field (Γ : Decls) (head : String) (whole : Ty String)
   rw [stamp_ctor Γ head whole formals range rows split] at present
   by_cases length : formals.length = arguments.length
   swap
-  · simp [if_neg length] at present
-  simp only [if_pos length] at present
+  · simp [ite_eq_right length] at present
+  simp only [ite_eq_left length] at present
   obtain ⟨assignments, _, _, ranges, each⟩ :=
     semCheck_ok_inv whole range formals _ Set.univ types ⟨fun _ => default, trivial⟩ present
   subst ranges

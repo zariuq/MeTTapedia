@@ -188,8 +188,8 @@ theorem getValue_graphSpace_key [DecidableEq Key] [DecidableEq X] (keyed : Keyed
   ext element
   rw [getValue_apply, graphSpace_apply, Finsupp.single_apply]
   by_cases same : value.2 position = element
-  · rw [if_pos same, if_pos ((mem_graph keyed value _ _).mpr ⟨position, rfl, same⟩)]
-  · rw [if_neg same, if_neg]
+  · rw [ite_eq_left same, ite_eq_left ((mem_graph keyed value _ _).mpr ⟨position, rfl, same⟩)]
+  · rw [ite_eq_right same, ite_eq_right]
     rintro member
     obtain ⟨other, otherKey, otherElement⟩ := (mem_graph keyed value _ _).mp member
     have : other = position := (keyed.key value.1).injective otherKey
@@ -200,7 +200,7 @@ theorem getValue_graphSpace_absent [DecidableEq Key] [DecidableEq X] (keyed : Ke
     (value : P X) (key : Key) (absent : ∀ position, keyed.key value.1 position ≠ key) :
     getValue (graphSpace keyed value) key = 0 := by
   ext element
-  rw [getValue_apply, graphSpace_apply, if_neg]
+  rw [getValue_apply, graphSpace_apply, ite_eq_right]
   · rfl
   · rintro member
     obtain ⟨position, positionKey, _⟩ := (mem_graph keyed value _ _).mp member

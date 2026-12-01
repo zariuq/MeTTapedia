@@ -40,10 +40,10 @@ theorem updateFun_comm (e f : V × C) : updateFun W P Q a e f = updateFun W P Q 
   rw [Sym2.eq_swap]
   congr 1
   by_cases h1 : e.1 < f.1
-  · rw [if_pos h1, if_neg (not_lt.mpr h1.le), if_pos h1]
+  · rw [ite_eq_left h1, ite_eq_right (not_lt.mpr h1.le), ite_eq_left h1]
   · by_cases h2 : f.1 < e.1
-    · rw [if_neg h1, if_pos h2, if_pos h2]
-    · rw [if_neg h1, if_neg h2, if_neg h2, if_neg h1]
+    · rw [ite_eq_right h1, ite_eq_left h2, ite_eq_left h2]
+    · rw [ite_eq_right h1, ite_eq_right h2, ite_eq_right h2, ite_eq_right h1]
 
 /-- **The updated weights** `a · W - P ⊗ Q + Q ⊗ P`. -/
 def update : Sym2 (V × C) → R := Sym2.lift ⟨updateFun W P Q a, updateFun_comm W P Q a⟩
@@ -53,7 +53,7 @@ theorem update_of_lt {x y : V} (hxy : x < y) (α β : C) :
     update W P Q a s((x, α), (y, β)) = a * W s((x, α), (y, β)) + rankTwo P Q x α y β := by
   show updateFun W P Q a (x, α) (y, β) = _
   unfold updateFun
-  rw [if_pos hxy]
+  rw [ite_eq_left hxy]
 
 /-- The matchings that use the rank-two part once: `x` reached through `P`, `y` through `Q`. -/
 noncomputable def reach (c : V → C) (S : Finset V) : R :=
@@ -147,7 +147,7 @@ theorem reach_expand_min {S : Finset V} {u : V} (hu : u ∈ S) (hmin : ∀ w ∈
     have huSx : u ∈ S.erase x := Finset.mem_erase.mpr ⟨fun h => hxu h.symm, hu⟩
     rw [← Finset.add_sum_erase _ _ huSx]
     congr 1
-    · rw [hpu, if_neg (not_lt.mpr (hlt x hx).le), erase_erase_comm S x u]
+    · rw [hpu, ite_eq_right (not_lt.mpr (hlt x hx).le), erase_erase_comm S x u]
       apply congrArg₂ (· * ·) _ rfl
       rw [show 1 + pos S x + 0 + 0 = pos S x + 1 by omega]
     · have hset : (S.erase x).erase u = A.erase x := erase_erase_comm S x u
@@ -174,7 +174,7 @@ theorem reach_expand_min {S : Finset V} {u : V} (hu : u ∈ S) (hmin : ∀ w ∈
       = ∑ v ∈ A, (-1) ^ (pos S v + 1) * rankTwo P Q u (c u) v (c v) * pfSum W c (A.erase v) := by
     rw [← Finset.sum_add_distrib]
     refine Finset.sum_congr rfl fun v hv => ?_
-    rw [hpu, if_pos (hlt v hv), ← hA]
+    rw [hpu, ite_eq_left (hlt v hv), ← hA]
     unfold rankTwo
     rw [show 1 + 0 + pos S v + 1 = pos S v + 1 + 1 by omega, pow_succ]
     ring
@@ -211,21 +211,21 @@ theorem reach_expand_min {S : Finset V} {u : V} (hu : u ∈ S) (hmin : ∀ w ∈
     have e4 := pos_erase hwA x
     have e5 := pos_erase hu y
     have e6 := pos_erase hwA y
-    rw [if_pos (hlt x hxA)] at e3
-    rw [if_pos (hlt y hyA)] at e5
+    rw [ite_eq_left (hlt x hxA)] at e3
+    rw [ite_eq_left (hlt y hyA)] at e5
     rw [← hA] at e3 e5
     rcases lt_or_gt_of_ne hxw with h1 | h1 <;> rcases lt_or_gt_of_ne hyw with h2 | h2
-    · rw [if_pos h1] at e1; rw [if_neg (not_lt.mpr h1.le)] at e4
-      rw [if_pos h2] at e2; rw [if_neg (not_lt.mpr h2.le)] at e6
+    · rw [ite_eq_left h1] at e1; rw [ite_eq_right (not_lt.mpr h1.le)] at e4
+      rw [ite_eq_left h2] at e2; rw [ite_eq_right (not_lt.mpr h2.le)] at e6
       split_ifs <;> omega
-    · rw [if_pos h1] at e1; rw [if_neg (not_lt.mpr h1.le)] at e4
-      rw [if_neg (not_lt.mpr h2.le)] at e2; rw [if_pos h2] at e6
+    · rw [ite_eq_left h1] at e1; rw [ite_eq_right (not_lt.mpr h1.le)] at e4
+      rw [ite_eq_right (not_lt.mpr h2.le)] at e2; rw [ite_eq_left h2] at e6
       split_ifs <;> omega
-    · rw [if_neg (not_lt.mpr h1.le)] at e1; rw [if_pos h1] at e4
-      rw [if_pos h2] at e2; rw [if_neg (not_lt.mpr h2.le)] at e6
+    · rw [ite_eq_right (not_lt.mpr h1.le)] at e1; rw [ite_eq_left h1] at e4
+      rw [ite_eq_left h2] at e2; rw [ite_eq_right (not_lt.mpr h2.le)] at e6
       split_ifs <;> omega
-    · rw [if_neg (not_lt.mpr h1.le)] at e1; rw [if_pos h1] at e4
-      rw [if_neg (not_lt.mpr h2.le)] at e2; rw [if_pos h2] at e6
+    · rw [ite_eq_right (not_lt.mpr h1.le)] at e1; rw [ite_eq_left h1] at e4
+      rw [ite_eq_right (not_lt.mpr h2.le)] at e2; rw [ite_eq_left h2] at e6
       split_ifs <;> omega
   rw [hl]
   have hsw : ((A.erase w).erase x).erase y = (((A.erase w).erase x).erase y) := rfl
@@ -259,7 +259,7 @@ theorem double_reach_eq_zero {S : Finset V} {u : V} (hu : u ∈ S) (hmin : ∀ w
     intro v hv x hx
     have e1 := pos_erase hu x
     have e2 := pos_erase hv x
-    rw [if_pos (hlt x (Finset.mem_of_mem_erase hx))] at e1
+    rw [ite_eq_left (hlt x (Finset.mem_of_mem_erase hx))] at e1
     rw [← hA] at e1
     omega
   have hswap1 : ∀ v ∈ A, ∀ x ∈ A.erase v, ∀ y ∈ (A.erase v).erase x, ε x v y = - ε v x y := by
@@ -281,8 +281,8 @@ theorem double_reach_eq_zero {S : Finset V} {u : V} (hu : u ∈ S) (hmin : ∀ w
     have hxy' : x ≠ y := fun h => (Finset.mem_erase.mp hy).1 h.symm
     rcases lt_or_gt_of_ne hvx' with h1 | h1 <;> rcases lt_or_gt_of_ne hvy' with h2 | h2 <;>
       rcases lt_or_gt_of_ne hxy' with h3 | h3 <;>
-      simp only [h1, h2, h3, if_true, not_lt.mpr h1.le, not_lt.mpr h2.le, not_lt.mpr h3.le,
-        if_false] at a1 a2 a3 a4 ⊢ <;> omega
+      simp only [h1, h2, h3, ite_true, not_lt.mpr h1.le, not_lt.mpr h2.le, not_lt.mpr h3.le,
+        ite_false] at a1 a2 a3 a4 ⊢ <;> omega
   have hswap2 : ∀ v ∈ A, ∀ x ∈ A.erase v, ∀ y ∈ (A.erase v).erase x, ε y x v = - ε v x y := by
     intro v hv x hx y hy
     have hxA : x ∈ A := Finset.mem_of_mem_erase hx
@@ -302,8 +302,8 @@ theorem double_reach_eq_zero {S : Finset V} {u : V} (hu : u ∈ S) (hmin : ∀ w
     have hxy' : x ≠ y := fun h => (Finset.mem_erase.mp hy).1 h.symm
     rcases lt_or_gt_of_ne hvx' with h1 | h1 <;> rcases lt_or_gt_of_ne hvy' with h2 | h2 <;>
       rcases lt_or_gt_of_ne hxy' with h3 | h3 <;>
-      simp only [h1, h2, h3, if_true, not_lt.mpr h1.le, not_lt.mpr h2.le, not_lt.mpr h3.le,
-        if_false] at a1 a2 a3 a4 ⊢ <;> omega
+      simp only [h1, h2, h3, ite_true, not_lt.mpr h1.le, not_lt.mpr h2.le, not_lt.mpr h3.le,
+        ite_false] at a1 a2 a3 a4 ⊢ <;> omega
   -- write the double reach as two triple sums
   have hexp : ∀ v ∈ A, (-1 : R) ^ (pos S v + 1) * rankTwo P Q u (c u) v (c v) *
       reach W P Q c ((S.erase u).erase v)
@@ -337,21 +337,21 @@ theorem double_reach_eq_zero {S : Finset V} {u : V} (hu : u ∈ S) (hmin : ∀ w
         · have hy' : y ∈ A.erase x := Finset.mem_of_mem_erase h.2
           have hv' : v ∈ (A.erase x).erase y :=
             Finset.mem_erase.mpr ⟨fun e => (Finset.mem_erase.mp h.2).1 e.symm, h.1⟩
-          rw [if_pos ⟨hy', hv'⟩, if_pos h]
+          rw [ite_eq_left ⟨hy', hv'⟩, ite_eq_left h]
           have hvA : v ∈ A := Finset.mem_of_mem_erase h.1
           have hxv : x ∈ A.erase v := Finset.mem_erase.mpr ⟨fun e => (Finset.mem_erase.mp h.1).1 e.symm, hx⟩
           have hyvx : y ∈ (A.erase v).erase x := by rw [hset]; exact h.2
           rw [hswap2 v hvA x hxv y hyvx, hDsym2]
           ring
-        · rw [if_neg h]
+        · rw [ite_eq_right h]
           by_cases h' : y ∈ A.erase x ∧ v ∈ (A.erase x).erase y
           · exfalso
             refine h ⟨Finset.mem_of_mem_erase h'.2, Finset.mem_erase.mpr
               ⟨fun e => (Finset.mem_erase.mp h'.2).1 e.symm, h'.1⟩⟩
-          · rw [if_neg h', neg_zero])
+          · rw [ite_eq_right h', neg_zero])
     rw [← key]
     refine Finset.sum_congr rfl fun v hv => Finset.sum_congr rfl fun y hy => ?_
-    rw [if_pos ⟨hv, hy⟩]
+    rw [ite_eq_left ⟨hv, hy⟩]
   -- the part through `Q u`: antisymmetric in the two `P`-indices `v, x`
   have hT2 : ∑ v ∈ A, ∑ x ∈ A.erase v, ∑ y ∈ (A.erase v).erase x,
       ε v x y * (Q u (c u) * P v (c v) * P x (c x) * Q y (c y) * pfSum W c (D v x y)) = 0 := by
@@ -363,19 +363,19 @@ theorem double_reach_eq_zero {S : Finset V} {u : V} (hu : u ∈ S) (hmin : ∀ w
         · have hx' : x ∈ A := Finset.mem_of_mem_erase h.2
           have hv' : v ∈ A.erase x :=
             Finset.mem_erase.mpr ⟨fun e => (Finset.mem_erase.mp h.2).1 e.symm, h.1⟩
-          rw [if_pos ⟨hx', hv'⟩, if_pos h, erase_erase_comm A x v, ← Finset.sum_neg_distrib]
+          rw [ite_eq_left ⟨hx', hv'⟩, ite_eq_left h, erase_erase_comm A x v, ← Finset.sum_neg_distrib]
           refine Finset.sum_congr rfl fun y hy => ?_
           rw [hswap1 v h.1 x h.2 y hy, hDsym1]
           ring
-        · rw [if_neg h]
+        · rw [ite_eq_right h]
           by_cases h' : x ∈ A ∧ v ∈ A.erase x
           · exfalso
             exact h ⟨Finset.mem_of_mem_erase h'.2, Finset.mem_erase.mpr
               ⟨fun e => (Finset.mem_erase.mp h'.2).1 e.symm, h'.1⟩⟩
-          · rw [if_neg h', neg_zero])
+          · rw [ite_eq_right h', neg_zero])
     rw [← key]
     refine Finset.sum_congr rfl fun v hv => Finset.sum_congr rfl fun x hx => ?_
-    rw [if_pos ⟨hv, hx⟩]
+    rw [ite_eq_left ⟨hv, hx⟩]
   rw [hT1, hT2, neg_zero, zero_add]
 
 end Reach

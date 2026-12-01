@@ -47,7 +47,7 @@ theorem resume_range_exact {env : Environment Context World} {site : Site Contex
     refine ⟨(resumed,layout),read,?_⟩
     change (if resumed.args.space = env.services.contextPayload site.typeContext then
       some (prepareRange site demand resumed layout frame before) else none) = some (next,reached)
-    rw [if_pos named,pending]
+    rw [ite_eq_left named,pending]
 
 /-- A stopped result skips the range check, not the return through
 the handlers. It does not consume a private name for a nonexistent child. -/

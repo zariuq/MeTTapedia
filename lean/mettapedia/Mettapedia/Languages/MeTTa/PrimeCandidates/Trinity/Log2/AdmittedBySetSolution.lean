@@ -1061,16 +1061,16 @@ theorem pattern_spec : ∀ q ∈ d.readings, ∀ η : Env.{u} q.equation.arity,
         d.caseOf (ev (objHeads h) base q.pattern η) = ⟨q, η⟩ := by
   refine d.forall_readings (fun η _ => ?_) (fun η _ => ?_) (fun (η : Env.{u} 1) sat => ?_)
   · have value : ev (objHeads h) base d.zeroReading.pattern η = numeral 0 := zero_value h agrees
-    rw [value, caseOf, natOf_numeral, if_pos rfl]
+    rw [value, caseOf, natOf_numeral, ite_eq_left rfl]
     exact ⟨numeral_mem_omega 0, congrArg (Sigma.mk _) (funext fun i => i.elim0)⟩
   · have value : ev (objHeads h) base d.oneReading.pattern η = numeral 1 := one_value h agrees η
-    rw [value, caseOf, natOf_numeral, if_neg one_ne_zero, if_pos rfl]
+    rw [value, caseOf, natOf_numeral, ite_eq_right one_ne_zero, ite_eq_left rfl]
     exact ⟨numeral_mem_omega 1, congrArg (Sigma.mk _) (funext fun i => i.elim0)⟩
   · have hx := number_of_sat h agrees sat
     obtain ⟨above, size⟩ := two_more hx
     have value : ev (objHeads h) base d.stepReading.pattern η =
         insert (insert (η 0) (η 0)) (insert (η 0) (η 0)) := twoMore_value h agrees hx
-    rw [value, caseOf, size, if_neg (by omega), if_neg (by omega)]
+    rw [value, caseOf, size, ite_eq_right (by omega), ite_eq_right (by omega)]
     refine ⟨above, congrArg (Sigma.mk _) (funext fun i => ?_)⟩
     match i with
     | ⟨0, _⟩ =>

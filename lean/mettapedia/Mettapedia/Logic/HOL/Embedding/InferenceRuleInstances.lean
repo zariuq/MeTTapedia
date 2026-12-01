@@ -56,7 +56,7 @@ theorem subst_formalValues {names : List String} {arguments : List Pattern}
   have bound : names.idxOf name < arguments.length := by
     rw [arity]
     exact List.idxOf_lt_length_iff.mpr member
-  simp only [formalValues, dif_pos member, subst, argumentSubstitution,
+  simp only [formalValues, dite_eq_left member, subst, argumentSubstitution,
     substOfValues_ofFinRepeat, argumentValues, argumentAt,
     List.getElem?_eq_getElem bound, Option.getD_some]
 

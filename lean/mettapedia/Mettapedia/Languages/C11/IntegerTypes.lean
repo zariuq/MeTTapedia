@@ -186,21 +186,21 @@ theorem promoteIntegerType_sound {Extension : Type u} [DecidableEq Extension]
     IntegerPromotion parameters source (promoteIntegerType parameters source) := by
   by_cases eligible : PromotionEligible parameters source
   · by_cases included : ValueRangeIncludes (IntegerType.int.format parameters) (source.format parameters)
-    · simpa only [promoteIntegerType, if_pos eligible, if_pos included] using
+    · simpa only [promoteIntegerType, ite_eq_left eligible, ite_eq_left included] using
         IntegerPromotion.toInt source eligible included
-    · simpa only [promoteIntegerType, if_pos eligible, if_neg included] using
+    · simpa only [promoteIntegerType, ite_eq_left eligible, ite_eq_right included] using
         IntegerPromotion.toUnsignedInt source eligible included
-  · simpa only [promoteIntegerType, if_neg eligible] using IntegerPromotion.unchanged source eligible
+  · simpa only [promoteIntegerType, ite_eq_right eligible] using IntegerPromotion.unchanged source eligible
 
 theorem promoteIntegerType_complete {Extension : Type u} [DecidableEq Extension]
     (parameters : IntegerTypeParameters Extension) (source target : IntegerType Extension)
     (promoted : IntegerPromotion parameters source target) :
     promoteIntegerType parameters source = target := by
   cases promoted with
-  | unchanged ineligible => simp only [promoteIntegerType, if_neg ineligible]
-  | toInt eligible included => simp only [promoteIntegerType, if_pos eligible, if_pos included]
+  | unchanged ineligible => simp only [promoteIntegerType, ite_eq_right ineligible]
+  | toInt eligible included => simp only [promoteIntegerType, ite_eq_left eligible, ite_eq_left included]
   | toUnsignedInt eligible notIncluded =>
-      simp only [promoteIntegerType, if_pos eligible, if_neg notIncluded]
+      simp only [promoteIntegerType, ite_eq_left eligible, ite_eq_right notIncluded]
 
 theorem promoteIntegerType_iff {Extension : Type u} [DecidableEq Extension]
     (parameters : IntegerTypeParameters Extension) (source target : IntegerType Extension) :
@@ -242,17 +242,17 @@ theorem promoteIntegerType_ineligible {Extension : Type u} [DecidableEq Extensio
     ¬ PromotionEligible parameters (promoteIntegerType parameters source) := by
   by_cases eligible : PromotionEligible parameters source
   · by_cases included : ValueRangeIncludes (IntegerType.int.format parameters) (source.format parameters)
-    · rw [promoteIntegerType, if_pos eligible, if_pos included]
+    · rw [promoteIntegerType, ite_eq_left eligible, ite_eq_left included]
       intro impossible
       exact impossible.1 rfl
-    · rw [promoteIntegerType, if_pos eligible, if_neg included]
+    · rw [promoteIntegerType, ite_eq_left eligible, ite_eq_right included]
       intro impossible
       exact impossible.2.1 rfl
-  · simpa only [promoteIntegerType, if_neg eligible] using eligible
+  · simpa only [promoteIntegerType, ite_eq_right eligible] using eligible
 
 theorem promoteIntegerType_idempotent {Extension : Type u} [DecidableEq Extension]
     (parameters : IntegerTypeParameters Extension) (source : IntegerType Extension) :
     promoteIntegerType parameters (promoteIntegerType parameters source) = promoteIntegerType parameters source := by
-  rw [promoteIntegerType, if_neg (promoteIntegerType_ineligible parameters source)]
+  rw [promoteIntegerType, ite_eq_right (promoteIntegerType_ineligible parameters source)]
 
 end Mettapedia.Languages.C11

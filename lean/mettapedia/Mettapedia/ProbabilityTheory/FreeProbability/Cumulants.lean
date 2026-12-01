@@ -67,12 +67,12 @@ def partitionEvaluation {ι : Type*} (k : (n : ℕ) → (Fin n → ι) → R)
   ∏ B ∈ P.parts, k B.card (fun i => a (blockPosition B i))
 
 @[simp] theorem jointCumulant_zero (φ : AlgebraicState R A) : jointCumulant φ 0 = 0 := by
-  rw [jointCumulant, if_pos rfl]
+  rw [jointCumulant, ite_eq_left rfl]
 
 theorem jointCumulant_rec (φ : AlgebraicState R A) {n : ℕ} (hn : 0 < n) (a : Fin n → A) :
     jointCumulant φ n a = wordMoment φ n a -
       ∑ P ∈ properNoncrossingPartitions n, partitionEvaluation (fun n => jointCumulant φ n) P a := by
-  rw [jointCumulant, if_neg (Nat.ne_of_gt hn)]
+  rw [jointCumulant, ite_eq_right (Nat.ne_of_gt hn)]
   simp only [sub_apply, _root_.sum_apply, partitionMultilinear_apply]
   congr 1
   calc
@@ -137,7 +137,7 @@ theorem cumulantTable_eq (φ : AlgebraicState R A) (bound n : ℕ) (hn : n ≤ b
     by_cases h : n = 0
     · subst n
       simp [cumulantTable]
-    · rw [cumulantTable, if_neg h, jointCumulant, if_neg h]
+    · rw [cumulantTable, ite_eq_right h, jointCumulant, ite_eq_right h]
       simp only [sub_apply, _root_.sum_apply, partitionMultilinear_apply]
       congr 1
       apply Fintype.sum_congr _ _

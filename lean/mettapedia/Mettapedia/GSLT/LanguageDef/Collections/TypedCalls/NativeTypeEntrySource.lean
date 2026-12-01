@@ -172,7 +172,7 @@ theorem payload_intern_preserved (external : ExternalView) (hash : List Atom →
     payload after id = some types := by
   by_cases zero : id = 0
   · simp [zero, zero_is_miss] at before
-  · simp only [payload, zero, if_false] at before ⊢
+  · simp only [payload, zero, ite_false] at before ⊢
     exact RetainedTypePayloads.intern_preserves_materialized external hash query states index after stored
       (id.toNat - 1) types before
 

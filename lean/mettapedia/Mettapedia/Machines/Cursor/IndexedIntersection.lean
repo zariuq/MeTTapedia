@@ -91,7 +91,7 @@ theorem tail_sorted (r : Range Key) (sorted : r.Sorted) : r.tail.Sorted := by
 theorem partition_bounds (before : Nat → Bool) (lo hi : Nat) (bounds : lo ≤ hi) :
     lo ≤ (binaryPartition before lo hi).1 ∧ (binaryPartition before lo hi).1 ≤ hi := by
   induction width : hi - lo using Nat.strong_induction_on generalizing lo hi with
-  | h width ih =>
+  | ind width ih =>
       rw [binaryPartition]
       split
       next active =>
@@ -201,11 +201,11 @@ theorem run_refines (fuel : Nat) (first second : Range Key)
       by_cases leftEmpty : first.width = 0
       · simp [run, leftEmpty, view_empty first leftEmpty, navigate, Result.erase]
       by_cases rightEmpty : second.width = 0
-      · rw [run, if_pos (Or.inr rightEmpty), view_empty second rightEmpty]
+      · rw [run, ite_eq_left (Or.inr rightEmpty), view_empty second rightEmpty]
         cases first.view <;> simp [navigate, Result.erase]
       have leftActive : 0 < first.width := Nat.pos_of_ne_zero leftEmpty
       have rightActive : 0 < second.width := Nat.pos_of_ne_zero rightEmpty
-      rw [run, if_neg (not_or.mpr ⟨leftEmpty, rightEmpty⟩),
+      rw [run, ite_eq_right (not_or.mpr ⟨leftEmpty, rightEmpty⟩),
         view_cons first leftActive, view_cons second rightActive, navigate]
       dsimp only
       split
@@ -279,14 +279,14 @@ theorem intersection_refines (first second : Range Key)
     (intersection first second).map Result.erase =
       OrderedIntersection.intersection first.view second.view := by
   by_cases leftEmpty : first.width = 0
-  · rw [intersection, if_pos (Or.inl leftEmpty), view_empty first leftEmpty]
+  · rw [intersection, ite_eq_left (Or.inl leftEmpty), view_empty first leftEmpty]
     cases second.view <;> simp [OrderedIntersection.intersection, navigate, Result.erase]
   by_cases rightEmpty : second.width = 0
-  · rw [intersection, if_pos (Or.inr rightEmpty), view_empty second rightEmpty]
+  · rw [intersection, ite_eq_left (Or.inr rightEmpty), view_empty second rightEmpty]
     cases first.view <;> simp [OrderedIntersection.intersection, navigate, Result.erase]
   have firstShape := view_cons first (Nat.pos_of_ne_zero leftEmpty)
   have secondShape := view_cons second (Nat.pos_of_ne_zero rightEmpty)
-  rw [intersection, if_neg (not_or.mpr ⟨leftEmpty, rightEmpty⟩)]
+  rw [intersection, ite_eq_right (not_or.mpr ⟨leftEmpty, rightEmpty⟩)]
   split
   · rw [run_refines _ _ _ secondSorted firstSorted (by omega), firstShape, secondShape]
     simp_all only [OrderedIntersection.intersection, ↓reduceIte]

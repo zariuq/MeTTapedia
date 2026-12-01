@@ -322,7 +322,7 @@ theorem map_canonP_atomic {patterns : List Pattern} (object : ∀ pattern ∈ pa
 
 omit fresh restrictFresh in
 theorem shiftAbove_injective : Function.Injective (shiftAbove 0 1) := fun first second same => by
-  simp only [shiftAbove, Nat.not_lt_zero, if_false] at same
+  simp only [shiftAbove, Nat.not_lt_zero, ite_false] at same
   omega
 
 include multisetFresh in

@@ -89,11 +89,11 @@ theorem isReplicated_recanonWith (fuel : Nat) (component : Pattern) :
       cases component with
       | apply constructor arguments =>
           by_cases isRestrict : constructor = block.restrict
-          · simp only [recanonWith, if_pos isRestrict]
+          · simp only [recanonWith, ite_eq_left isRestrict]
           by_cases isMultiset : constructor ∈ block.multisets
-          · simp only [recanonWith, if_neg isRestrict, if_pos isMultiset]
+          · simp only [recanonWith, ite_eq_right isRestrict, ite_eq_left isMultiset]
             rcases arguments with _ | ⟨first, _ | ⟨second, rest⟩⟩ <;> rfl
-          · simp only [recanonWith, if_neg isRestrict, if_neg isMultiset]
+          · simp only [recanonWith, ite_eq_right isRestrict, ite_eq_right isMultiset]
             rcases arguments with _ | ⟨first, _ | ⟨second, rest⟩⟩ <;> rfl
       | bvar => rfl
       | fvar => rfl
@@ -274,7 +274,7 @@ theorem guard_step {fuel : Nat} (components : RecanonSound language block fuel) 
   intro free bound context elements sort other carrier membersTyped
   rw [normalizeWith_unreplicated fuel (fun element member => notReplicated_of_other (membersTyped element member)
     other)]
-  simp only [multisetOf, if_pos]
+  simp only [multisetOf, ite_eq_left]
   have parts : ∀ element ∈ elements,
       HasType language free bound (recanonWith block fuel element) (.base sort) ∧
         SortedEquiv language free bound (.base sort) element (recanonWith block fuel element) :=
@@ -333,7 +333,7 @@ theorem recanon_step {fuel : Nat} (patterns : PatternSound language block fuel)
   | multiLambda arity binders body => cases typed
   | apply constructor arguments =>
       by_cases isRestrict : constructor = block.restrict
-      · simp only [recanonWith, if_pos isRestrict]
+      · simp only [recanonWith, ite_eq_left isRestrict]
         exact ⟨typed, .refl _⟩
       by_cases isMultiset : constructor ∈ block.multisets
       · obtain ⟨rule, member, labelIs, notBare, typeIs, parameterName, elementSort, argument, params, other,
@@ -342,7 +342,7 @@ theorem recanon_step {fuel : Nat} (patterns : PatternSound language block fuel)
             CollectionTypeOccurs .hashBag (.base elementSort) parameter.typeExpr :=
           ⟨rule, member, _, by rw [params]; exact List.mem_singleton_self _, .here⟩
         obtain ⟨canonTyped, chain⟩ := multisets context other carrier argumentTyped
-        simp only [recanonWith, if_neg isRestrict, if_pos isMultiset, List.map_cons, List.map_nil]
+        simp only [recanonWith, ite_eq_right isRestrict, ite_eq_left isMultiset, List.map_cons, List.map_nil]
         have rebuild : ∀ filling, HasType language free bound filling (.collection .hashBag (.base elementSort)) →
             HasType language free bound (OneHoleContext.fill (.apply constructor [] .hole []) filling)
               (.base sort) := by
@@ -362,7 +362,7 @@ theorem recanon_step {fuel : Nat} (patterns : PatternSound language block fuel)
         have rebuilt := Mettapedia.GSLT.LanguageDef.WellSorted.HasType.constructor member notBare canonArguments
         simp only [List.nil_append] at chain
         rw [← labelIs, ← typeIs] at rebuilt chain
-        simp only [recanonWith, if_neg isRestrict, if_neg isMultiset]
+        simp only [recanonWith, ite_eq_right isRestrict, ite_eq_right isMultiset]
         exact ⟨rebuilt, chain⟩
   | collection kind elements rest =>
       rcases hasType_collection_inversion typed with
@@ -475,7 +475,7 @@ theorem sound_zero : AllSound language block 0 := by
   · intro free bound context argument sort other carrier typed
     exact ⟨typed, .refl _⟩
   · intro free bound context elements sort other carrier membersTyped
-    simp only [normalizeWith, multisetOf, if_pos]
+    simp only [normalizeWith, multisetOf, ite_eq_left]
     exact ⟨.collection (elementsHaveType_iff.mpr membersTyped), .refl _⟩
   · intro free bound context term sort typed
     simp only [normalizeWith]
@@ -561,7 +561,7 @@ theorem canonP_apply {label : String} {arguments : List Pattern}
   | [.apply constructor inner], _, _, notReplicated, notEmpty =>
       have different : label ≠ block.replicate := fun same => notReplicated _ (by simp) ⟨same, rfl⟩
       have notNil := notEmpty _ (by simp) rfl
-      simp only [canonP, different, if_false, canonsP, List.zipWith_cons_cons, List.zipWith_nil_right]
+      simp only [canonP, different, ite_false, canonsP, List.zipWith_cons_cons, List.zipWith_nil_right]
       split_ifs with empty
       · exact absurd empty.2 (notNil empty.1)
       · rfl
@@ -574,7 +574,7 @@ theorem canonP_apply {label : String} {arguments : List Pattern}
   | [.collection kind elements rest], _, _, notReplicated, notEmpty =>
       have different : label ≠ block.replicate := fun same => notReplicated _ (by simp) ⟨same, rfl⟩
       have notNil := notEmpty _ (by simp) rfl
-      simp only [canonP, different, if_false, canonsP, List.zipWith_cons_cons, List.zipWith_nil_right]
+      simp only [canonP, different, ite_false, canonsP, List.zipWith_cons_cons, List.zipWith_nil_right]
       split_ifs with empty
       · exact absurd empty.2 (notNil empty.1)
       · rfl
@@ -797,7 +797,7 @@ theorem empty_sound {label : String} {argument : Pattern} (listed : label ∈ bl
   have isMultiset := (laws.emptyUnitShape label listed).1
   have notReplicate : label ≠ block.replicate := fun equal => laws.replicateFresh.2.2 (equal ▸ isMultiset)
   have canonical : argumentOf block label argument (canonP block argument) = .collection .hashBag [] none := by
-    simp only [argumentOf, if_pos isMultiset, empty]
+    simp only [argumentOf, ite_eq_left isMultiset, empty]
     cases argument with
     | collection kind elements rest =>
         cases rest with
@@ -895,10 +895,10 @@ theorem constructor_sound {label : String} {arguments : List Pattern} (notMultis
     have pointwise : ∀ argument ∈ arguments,
         argumentOf block label argument (canonP block argument) = canonArgument canonical argument := by
       intro argument member
-      simp only [argumentOf, if_neg notMultiset]
+      simp only [argumentOf, ite_eq_right notMultiset]
       cases argument with
       | lambda binder body =>
-          have chosen : canonical body = canonR block body := if_pos ⟨_, member, .inr ⟨binder, rfl⟩⟩
+          have chosen : canonical body = canonR block body := ite_eq_left ⟨_, member, .inr ⟨binder, rfl⟩⟩
           simp only [canonArgument, chosen, canonP_lambda, toPattern_atom, canonR]
       | bvar index => simp [canonP, canonArgument, Prenex.toPattern, Prenex.restricts, Prenex.body, Prenex.atom]
       | fvar name => simp [canonP, canonArgument, Prenex.toPattern, Prenex.restricts, Prenex.body, Prenex.atom]
@@ -906,15 +906,15 @@ theorem constructor_sound {label : String} {arguments : List Pattern} (notMultis
           simp [canonP, canonArgument, Prenex.toPattern, Prenex.restricts, Prenex.body, Prenex.atom]
       | apply constructor inner =>
           have chosen : canonical (.apply constructor inner) = canonR block (.apply constructor inner) :=
-            if_pos ⟨_, member, .inl rfl⟩
+            ite_eq_left ⟨_, member, .inl rfl⟩
           simp only [canonArgument, chosen, canonR]
       | multiLambda arity binders body =>
           have chosen : canonical (.multiLambda arity binders body) =
-              canonR block (.multiLambda arity binders body) := if_pos ⟨_, member, .inl rfl⟩
+              canonR block (.multiLambda arity binders body) := ite_eq_left ⟨_, member, .inl rfl⟩
           simp only [canonArgument, chosen, canonR]
       | collection kind elements rest =>
           have chosen : canonical (.collection kind elements rest) = canonR block (.collection kind elements rest) :=
-            if_pos ⟨_, member, .inl rfl⟩
+            ite_eq_left ⟨_, member, .inl rfl⟩
           simp only [canonArgument, chosen, canonR]
     exact zipWith_map_self _ _ _ arguments pointwise
   have sound : ∀ {bound : List TypeExpr} {free : FreeTypeContext}, BaseContext free bound → ∀ {term : Pattern}
@@ -923,12 +923,12 @@ theorem constructor_sound {label : String} {arguments : List Pattern} (notMultis
         SortedEquiv language free bound (.base sort) term (canonical term) := by
     intro bound free context term sort typed
     by_cases chosen : ∃ argument ∈ arguments, argument = term ∨ ∃ binder, argument = .lambda binder term
-    · have isCanon : canonical term = canonR block term := if_pos chosen
+    · have isCanon : canonical term = canonR block term := ite_eq_left chosen
       rw [isCanon]
       obtain ⟨argument, member, rfl | ⟨binder, rfl⟩⟩ := chosen
       · exact (recurse argument member).1.base context typed
       · exact ((recurse _ member).2 binder term rfl).base context typed
-    · have isSame : canonical term = term := if_neg chosen
+    · have isSame : canonical term = term := ite_eq_right chosen
       rw [isSame]
       exact ⟨typed, .refl _⟩
   have baseSound : ∀ {free : FreeTypeContext} {bound : List TypeExpr}, BaseContext free bound → ∀ {sort : String},
@@ -1045,7 +1045,7 @@ theorem bag_sound {elements : List Pattern} (recurse : ∀ element ∈ elements,
         multisetOf block.toBlock (normalizeWith block
           (3 * size ((Prenex.mk 0 (elements.map (canonR block))).toPattern block.toBlock) + 3)
           ⟨0, elements.map (canonR block)⟩) := by
-      simp only [argumentOf, if_pos isMultiset, canonP_bag, atoms, foldr_par_atoms, normal]
+      simp only [argumentOf, ite_eq_left isMultiset, canonP_bag, atoms, foldr_par_atoms, normal]
     rw [reading]
     exact ⟨guardTyped, .trans _ _ _ chain guardChain⟩
 
@@ -1110,7 +1110,7 @@ theorem collection_sound {kind : CollType} {elements : List Pattern} {rest : Opt
       have reading : argumentOf block label (.collection .hashBag elements (some name))
           (canonP block (.collection .hashBag elements (some name))) =
           .collection .hashBag (elements.map (canonR block)) (some name) := by
-        simp only [argumentOf, if_pos isMultiset, isAtom, toPattern_atom]
+        simp only [argumentOf, ite_eq_left isMultiset, isAtom, toPattern_atom]
       rw [reading]
       refine ⟨.collection (elementsHaveType_iff.mpr fun element member => ?_), chain⟩
       obtain ⟨original, originalMember, rfl⟩ := List.mem_map.mp member

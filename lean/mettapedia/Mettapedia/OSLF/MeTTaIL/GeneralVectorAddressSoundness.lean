@@ -31,7 +31,7 @@ theorem vector_address_sound {schema : Pattern} (shape : VectorFirstOrder schema
       obtain ⟨index, suffix, selected, same, found⟩ := vector_argument_address_sound children site path 0 address inside
       refine ⟨index :: suffix, by simpa only [Nat.zero_add] using same, ?_⟩
       have before : index < arguments.length := by simpa using selected
-      simpa only [occurrenceAt?, before, if_true] using found
+      simpa only [occurrenceAt?, before, ite_true] using found
 termination_by sizeOf schema
 
 theorem vector_argument_address_sound {schemas : List Pattern}

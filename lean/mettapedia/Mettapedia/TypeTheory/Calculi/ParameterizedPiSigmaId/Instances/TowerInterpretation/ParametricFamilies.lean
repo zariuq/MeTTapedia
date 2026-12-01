@@ -93,13 +93,13 @@ theorem termConsts_mapHead {H H' : Type} (g : H → H') :
 /-- The parameter `0` instantiated by an expression is that expression. -/
 theorem instantiate_zero (e : LevelExpr L) : LevelExpr.instantiate 0 e 0 = e := by
   show (if (0 : Nat) = 0 then e else .param 0) = e
-  exact if_pos rfl
+  exact ite_eq_left rfl
 
 /-- Another parameter is kept. -/
 theorem instantiate_other (e : LevelExpr L) {i : Nat} (other : i ≠ 0) :
     LevelExpr.instantiate 0 e i = .param i := by
   show (if i = 0 then e else .param i) = .param i
-  exact if_neg other
+  exact ite_eq_right other
 
 /-! ## Values at every closed level -/
 
@@ -385,7 +385,7 @@ theorem universes_admitted (limit : LevelOrder.IsLimit c) (distinct : universes 
     (.appElim (A := levelsBelow (.const c)) (B := CU c) (family_const_typed first) (.var 0)) ?_
   · show (if universes = next then some (CTm.pi (levelsBelow (.const c)) (CU c)) else none) =
       (none : Option (CTm (Head L) 0))
-    rw [if_neg distinct]
+    rw [ite_eq_right distinct]
   · intro F' mem d _ used
     obtain rfl := List.mem_singleton.mp mem
     exact absurd used List.not_mem_nil
@@ -430,7 +430,7 @@ theorem secondNext_admitted (limit : LevelOrder.IsLimit c) (distinct : second �
     (lift_bare (universeAt_typed _)) (family_app_typed first (succ_param_below limit))
   · show (if second = next then some (CTm.pi (levelsBelow (.const c)) (CU c)) else none) =
       (none : Option (CTm (Head L) 0))
-    rw [if_neg distinct]
+    rw [ite_eq_right distinct]
   · intro F' mem d _ used
     obtain rfl := List.mem_singleton.mp mem
     exact absurd used List.not_mem_nil

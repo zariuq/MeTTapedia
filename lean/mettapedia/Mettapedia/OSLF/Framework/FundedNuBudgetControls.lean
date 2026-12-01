@@ -65,7 +65,7 @@ theorem zero_purse_makes_no_verdict (index : Nat) :
   have loopEmpty : observation 0 index none = (none, 0) := by
     rw [loop_observation]
     have unaffordable : ¬ index + 1 ≤ 0 := by omega
-    simp only [if_neg unaffordable, Nat.zero_min]
+    simp only [ite_eq_right unaffordable, Nat.zero_min]
   exact ⟨loopEmpty, (bounded_observations_agree 0 0 index le_rfl).trans loopEmpty⟩
 
 theorem actual_new_refutation_certificate :

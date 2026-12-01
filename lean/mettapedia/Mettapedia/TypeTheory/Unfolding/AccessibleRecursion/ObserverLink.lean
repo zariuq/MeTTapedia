@@ -158,8 +158,8 @@ theorem syntactic_observer_separates :
         (allObservers A P [prop] prop).Admissible context}))
   have normalForms : (Normalization.normalize (reader (.var .zero))).normalForm =
       (Normalization.normalize (reader identityRedex)).normalForm := agree.mp rfl
-  have readerRedex : reader identityRedex = falsum := if_pos rfl
-  have readerVariable : reader (.var .zero) = .var .zero := if_neg (by
+  have readerRedex : reader identityRedex = falsum := ite_eq_left rfl
+  have readerVariable : reader (.var .zero) = .var .zero := ite_eq_right (by
     intro same
     cases same)
   rw [readerRedex, readerVariable] at normalForms

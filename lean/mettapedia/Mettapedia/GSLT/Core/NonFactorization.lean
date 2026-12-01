@@ -59,7 +59,7 @@ theorem factors_iff_fibres_and_nonempty {A : Sort uA} {S : Sort uS} {V : Sort uV
       else Classical.choice (possible ⟨value⟩), fun a => ?_⟩
     have seen : ∃ other, shadow other = shadow a := ⟨a, rfl⟩
     dsimp only
-    rw [dif_pos seen]
+    rw [dite_eq_left seen]
     exact constant seen.choose a seen.choose_spec
 
 /-- An inhabited result type supplies all unused observation values. -/

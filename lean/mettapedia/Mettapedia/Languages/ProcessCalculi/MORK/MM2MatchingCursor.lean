@@ -218,7 +218,7 @@ theorem find_atoms (space : List Entry) (target : Atom) :
       · have unequal : (item.1 == target) = false := by simp [equal]
         have reversed : (target == item.1) = false := by simp [Ne.symm equal]
         rw [List.map_cons, List.contains_cons, reversed]
-        simpa only [List.find?_cons, unequal, Bool.false_eq_true, if_false,
+        simpa only [List.find?_cons, unequal, Bool.false_eq_true, ite_false,
           Bool.false_or] using ih
 
 theorem erase_atoms (space : List Entry) (target : Atom) :

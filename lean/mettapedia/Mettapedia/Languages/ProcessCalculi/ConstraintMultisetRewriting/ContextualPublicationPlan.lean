@@ -38,7 +38,7 @@ theorem flagsFor_map : ∀ (occurrences : List O) (kinds : List Bool),
         have different : occurrence ≠ first := by
           intro same
           exact (List.nodup_cons.mp unique).1 (same ▸ member)
-        exact if_neg different
+        exact ite_eq_right different
       rw [restEqual,flagsFor_map rest kinds (List.nodup_cons.mp unique).2 (Nat.succ.inj lengths)]
 
 theorem flagsFor_rename [DecidableEq P] (change : O → P) (injective : Function.Injective change) :

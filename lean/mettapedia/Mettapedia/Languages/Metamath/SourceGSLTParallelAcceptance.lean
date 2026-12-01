@@ -399,7 +399,7 @@ theorem FlattenedRunBinding.accepted
       output) :
     runSource files policy root fuel = .ok state obligations := by
   simp only [runSource, binding.expanded, binding.resolved,
-    binding.segmented, binding.folded, binding.complete, if_true]
+    binding.segmented, binding.folded, binding.complete, ite_true]
 
 /-- Minimum token-equivalent final-state evidence still required above the
 parallel certificate: every proof obligation has a source-native lifecycle

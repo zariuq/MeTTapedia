@@ -86,7 +86,7 @@ theorem left_priority_readout :
       some (priority (pure 11) (pure 20)) := by
   have enabled : inputGuard actions offered ⟨left, 7⟩ = true := by decide
   change instantiate actions rules Operator.priority offered 7 = _
-  simp only [instantiate, instantiateAt, rules, enabled, dif_pos, Option.map_some]
+  simp only [instantiate, instantiateAt, rules, enabled, dite_eq_left, Option.map_some]
   rw [rename_priority]
   rfl
 

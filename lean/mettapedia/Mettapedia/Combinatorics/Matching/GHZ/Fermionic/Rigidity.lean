@@ -39,7 +39,7 @@ theorem pfSum_pair (W : Sym2 (V × C) → R) (c : V → C) {u v : V} (huv : u �
     rw [herase, Finset.sum_singleton, Finset.erase_singleton, pfSum_empty, mul_one]
     have hpos : pos {s, t} t = 1 := by
       unfold pos
-      rw [Finset.filter_insert, if_pos hst, Finset.filter_singleton, if_neg (lt_irrefl t)]
+      rw [Finset.filter_insert, ite_eq_left hst, Finset.filter_singleton, ite_eq_right (lt_irrefl t)]
       simp
     rw [hpos]
     norm_num
@@ -76,18 +76,18 @@ theorem pfSum_four (W : Sym2 (V × C) → R) (c : V → C) {a b x y : V}
   have pb : pos ({a, b, x, y} : Finset V) b = 1 := by
     unfold pos
     rw [Finset.filter_insert, Finset.filter_insert, Finset.filter_insert, Finset.filter_singleton,
-      if_pos hab, if_neg (lt_irrefl b), if_neg (not_lt.mpr hbx.le), if_neg (not_lt.mpr hby.le)]
+      ite_eq_left hab, ite_eq_right (lt_irrefl b), ite_eq_right (not_lt.mpr hbx.le), ite_eq_right (not_lt.mpr hby.le)]
     simp
   have px : pos ({a, b, x, y} : Finset V) x = 2 := by
     unfold pos
     rw [Finset.filter_insert, Finset.filter_insert, Finset.filter_insert, Finset.filter_singleton,
-      if_pos hax, if_pos hbx, if_neg (lt_irrefl x), if_neg (not_lt.mpr hxy.le)]
+      ite_eq_left hax, ite_eq_left hbx, ite_eq_right (lt_irrefl x), ite_eq_right (not_lt.mpr hxy.le)]
     rw [Finset.card_insert_of_notMem (by simp [hab.ne])]
     simp
   have py : pos ({a, b, x, y} : Finset V) y = 3 := by
     unfold pos
     rw [Finset.filter_insert, Finset.filter_insert, Finset.filter_insert, Finset.filter_singleton,
-      if_pos hay, if_pos hby, if_pos hxy, if_neg (lt_irrefl y)]
+      ite_eq_left hay, ite_eq_left hby, ite_eq_left hxy, ite_eq_right (lt_irrefl y)]
     rw [Finset.card_insert_of_notMem (by simp [hab.ne, hax.ne]),
       Finset.card_insert_of_notMem (by simp [hbx.ne])]
     simp
@@ -147,11 +147,11 @@ theorem pfSum_univ_eq_amplitude_twist (W : Sym2 (U × Fin 3) → F) {a b x y : U
       = W (Sym2.map (paint col) s(u, v)) := by
     intro u v h
     unfold twist
-    rw [if_neg]
+    rw [ite_eq_right]
     simpa [Sym2.map_mk, paint] using h
   have tax : twist W a x (Sym2.map (paint col) s(a, x)) = - W (Sym2.map (paint col) s(a, x)) := by
     unfold twist
-    rw [if_pos]
+    rw [ite_eq_left]
     simp [Sym2.map_mk, paint]
   have n1 : s(a, b) ≠ s(a, x) := fun h => hbx.ne (by
     rcases Sym2.eq_iff.mp h with ⟨-, h⟩ | ⟨h1, -⟩

@@ -94,7 +94,7 @@ theorem packed_scan {retained : Finset Nat} {heap : Heap σ}
     · have ready := allocated root kept
       have stored : heap[root]? = some heap[root] := Array.getElem?_eq_getElem ready
       have moved := packHeap_read kept stored
-      simp only [scan,circles,if_neg revisits,stored,moved,forwards_references]
+      simp only [scan,circles,ite_eq_right revisits,stored,moved,forwards_references]
       apply moved_children
       intro child edge
       have childKept := closed root kept _ stored child edge
@@ -133,7 +133,7 @@ theorem scan_stable_at_sufficient_budgets {retained : Finset Nat} {heap : Heap �
         have reduced : (retained \ (root :: active).toFinset).card < (retained \ active.toFinset).card := by
           rw [active_erase]
           exact Finset.card_erase_lt_of_mem remaining
-        simp only [scan,if_neg revisit,stored]
+        simp only [scan,ite_eq_right revisit,stored]
         apply children_congr
         intro child edge
         exact ih second (root :: active) child (closed root kept _ stored child edge)

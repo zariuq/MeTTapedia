@@ -206,7 +206,7 @@ theorem select_form (adm : Admitted P V c f forms) {t : CanonicalTerm} {φ : For
   have hsome : (P.select f [.sym s, encode t]).isSome := by
     unfold Program.select
     refine List.findSome?_isSome_iff.2 ⟨e₀, he₀, ?_⟩
-    rw [if_pos ⟨hf₀, by rw [hps₀]; rfl⟩, hps₀]
+    rw [ite_eq_left ⟨hf₀, by rw [hps₀]; rfl⟩, hps₀]
     simp [matchTerms, hσp, hσv]
   obtain ⟨⟨e, σ⟩, hsel⟩ := Option.isSome_iff_exists.1 hsome
   obtain ⟨e', he', hfe⟩ := List.exists_of_findSome?_eq_some hsel
@@ -247,7 +247,7 @@ theorem apply_form (adm : Admitted P V c f forms) (H : Host) (n : Nat) {t : Cano
     show (f == f && (2 == 2)) = true
     rw [CanonicalGrammar.string_beq_self]
     rfl
-  simp only [apply, applyWith, hdef, if_true, hsel]
+  simp only [apply, applyWith, hdef, ite_true, hsel]
 
 /-- Under an admitted morphism and a host that keeps the vocabulary's promises,
 a call of the head on any canonical term ends. -/
@@ -289,13 +289,13 @@ theorem delivers_length {p : Production} :
   | value i v hv rest hnext k w k? hw kids args _ ih =>
     intro hne
     have := ih hnext
-    simp only [values_value hv, List.length_cons, countArgs, if_neg hne]
+    simp only [values_value hv, List.length_cons, countArgs, ite_eq_right hne]
     omega
   | extended i v hv hr rest hext k w k? hw kh es key hh hnext kids args _ ih =>
     intro hne
     have := ih hnext
     simp only [values_value hv, values_value (x := .rule hr) rfl, List.length_cons, countArgs,
-      if_neg hne, if_pos hext, show i + 1 + 1 = i + 2 from rfl]
+      ite_eq_right hne, ite_eq_left hext, show i + 1 + 1 = i + 2 from rfl]
     omega
 
 /-- The forms a grammar's canonical values take: a constructor by its name
@@ -599,7 +599,7 @@ theorem weigh_call {x : String} (hx : x = "a" ∨ x = "b") :
   unfold weigh
   simp only [List.length_cons, List.length_nil, Nat.zero_add, Nat.reduceAdd, hrange,
     List.filter_cons, List.filter_nil, List.getD_cons_succ, List.getD_cons_zero, carried_var,
-    Option.isSome_some, Bool.not_true, if_true, Bool.false_eq_true, ite_false,
+    Option.isSome_some, Bool.not_true, ite_true, Bool.false_eq_true, ite_false,
     List.cons_append, List.nil_append, costAt, cost_var hx, hslack]
   rfl
 
@@ -619,7 +619,7 @@ theorem decides_call {x : String} (hx : x = "a" ∨ x = "b") :
         decides sumTree noVocabulary sumAddEq ⟨"sum-tree", [.var "p", .var x], []⟩ []
       else false) = true
   rw [weigh_call hx]
-  exact if_pos hle
+  exact ite_eq_left hle
 
 theorem sumTree_descends : Descends sumTree noVocabulary sumCertificate := by
   refine ⟨by unfold LeftLinear; decide, ?_, ?_⟩
@@ -735,20 +735,20 @@ theorem sumTyping_sig {f : String} {n : Nat} {Ss : List MSort} {S : MSort}
     else if f = "plus" ∧ n = 2 then some ([MSort.tree, .tree], MSort.tree) else none) =
       some (Ss, S) at h
   by_cases h₁ : f = "sum-tree" ∧ n = 2
-  · rw [if_pos h₁] at h
+  · rw [ite_eq_left h₁] at h
     cases h
     exact .inl ⟨h₁.1, h₁.2, rfl, rfl⟩
-  · rw [if_neg h₁] at h
+  · rw [ite_eq_right h₁] at h
     by_cases h₂ : f = "leaf" ∧ n = 1
-    · rw [if_pos h₂] at h
+    · rw [ite_eq_left h₂] at h
       cases h
       exact .inr (.inl ⟨h₂.1, h₂.2, rfl, rfl⟩)
-    · rw [if_neg h₂] at h
+    · rw [ite_eq_right h₂] at h
       by_cases h₃ : f = "plus" ∧ n = 2
-      · rw [if_pos h₃] at h
+      · rw [ite_eq_left h₃] at h
         cases h
         exact .inr (.inr ⟨h₃.1, h₃.2, rfl, rfl⟩)
-      · rw [if_neg h₃] at h
+      · rw [ite_eq_right h₃] at h
         cases h
 
 theorem sumTree_wellTyped : WellTyped sumTyping sumTree noPrimitives where

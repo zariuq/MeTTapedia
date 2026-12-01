@@ -760,13 +760,13 @@ theorem admitTypeInTheoryFromApplication_isSome_iff
   unfold admitTypeInTheoryFromApplication
   by_cases inputs : annotationsFormedB context.signature witnesses predicate.term = true ∧
       annotationsFormedB context.signature witnesses witness.term = true
-  · simp only [if_pos inputs]
+  · simp only [ite_eq_left inputs]
     by_cases formed : typeFormedB context.signature witness.ty = true
-    · simp only [dif_pos formed]
+    · simp only [dite_eq_left formed]
       by_cases functionArity : context.signature.typeOperators TypeOp.function = some 2
-      · simp only [dif_pos functionArity]
+      · simp only [dite_eq_left functionArity]
         by_cases fresh : TypeNamesFresh context.names request
-        · simp only [dif_pos fresh]
+        · simp only [dite_eq_left fresh]
           cases checked : admitType context.names request with
           | none =>
               have refused := admitType_isSome_iff context.names request

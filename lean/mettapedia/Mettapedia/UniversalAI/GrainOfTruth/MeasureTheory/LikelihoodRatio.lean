@@ -597,7 +597,7 @@ theorem logLikelihoodRatio_decomposition_ae (ν ν_star : Environment) (t : ℕ)
       have h_star_toReal_ne0 :
           (historyProbability ν_star (trajectoryToHistory traj t.succ)).toReal ≠ 0 :=
         ne_of_gt h_star_hist_toReal_pos
-      simp [if_neg h_star_toReal_ne0]
+      simp [ite_eq_right h_star_toReal_ne0]
       -- Replace the full-history probabilities using the chain rule and `ENNReal.toReal_mul`.
       simp [h_chain_star, h_chain_nu, ENNReal.toReal_mul]
       -- At this point, `simp` has already reduced the `if`-branches in `stepLogLikelihood`
@@ -617,7 +617,7 @@ theorem logLikelihoodRatio_decomposition_ae (ν ν_star : Environment) (t : ℕ)
         ne_of_gt h_star_step_toReal_pos
       -- After these rewrites, the RHS matches `h_log`.
       simpa [logLikelihoodRatio, stepLogLikelihood, h, a, x,
-        if_neg h_star_toReal_ne0_t, if_neg h_star_step_toReal_ne0,
+        ite_eq_right h_star_toReal_ne0_t, ite_eq_right h_star_step_toReal_ne0,
         mul_assoc, add_assoc, add_left_comm, add_comm] using h_log
 
     -- Finish by rewriting with the one-step increment identity.
@@ -671,7 +671,7 @@ theorem conditional_stepLogLikelihood (ν ν_star : Environment) (h : History) (
     have h_all_zero : ∀ x, stepLogLikelihood ν ν_star h ⟨a, x⟩ = 0 := by
       intro x
       simp only [stepLogLikelihood]
-      rw [if_pos h_hist]
+      rw [ite_eq_left h_hist]
     simp only [h_all_zero, mul_zero, Finset.sum_const_zero, le_refl]
   · -- History has positive probability
     -- Rewrite stepLogLikelihood using its definition
@@ -679,7 +679,7 @@ theorem conditional_stepLogLikelihood (ν ν_star : Environment) (h : History) (
         if P x = 0 then 0 else Real.log (Q x / P x) := by
       intro x
       simp only [stepLogLikelihood]
-      rw [if_neg h_hist]
+      rw [ite_eq_right h_hist]
 
     -- Terms with P(x) = 0 contribute 0 to the sum
     have h_sum_eq : ∑ x : Percept, P x * stepLogLikelihood ν ν_star h ⟨a, x⟩ =
@@ -1588,7 +1588,7 @@ theorem likelihoodRatio_converges_to_zero_of_logLikelihoodRatio_diverges' (ν ν
     -- Since p_star > 0, we're in the else branch
     have h_p_star_ne : (historyProbability ν_star (trajectoryToHistory traj t)).toReal ≠ 0 :=
       ne_of_gt ht
-    simp only [if_neg h_p_star_ne]
+    simp only [ite_eq_right h_p_star_ne]
     -- Now we have exp(log(p_ν / p_star))
     -- Need to show this equals (p_ν_ENNReal / p_star_ENNReal).toReal
     rw [ENNReal.toReal_div]
@@ -1612,7 +1612,7 @@ theorem likelihoodRatio_converges_to_zero_of_logLikelihoodRatio_diverges' (ν ν
       have h_llr_eq : logLikelihoodRatio ν ν_star t traj =
                       Real.log ((historyProbability ν (trajectoryToHistory traj t)).toReal /
                                 (historyProbability ν_star (trajectoryToHistory traj t)).toReal) := by
-        simp only [logLikelihoodRatio, if_neg h_p_star_ne]
+        simp only [logLikelihoodRatio, ite_eq_right h_p_star_ne]
       -- So logLikelihoodRatio = 0
       rw [h_llr_eq, h_log_zero] at ht_le
       -- But ht_le says 0 ≤ -1, contradiction

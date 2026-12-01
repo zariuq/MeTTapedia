@@ -129,9 +129,9 @@ theorem characteristic_admitted (kit : List Symbols) (tree : Tree Symbols arity)
   induction tree with
   | node constructor arguments inductionHypothesis =>
     by_cases allowed : constructor ∈ kit
-    · simp only [characteristic, if_pos allowed]
+    · simp only [characteristic, ite_eq_left allowed]
       exact .headed constructor _ allowed inductionHypothesis
-    · simp only [characteristic, if_neg allowed]
+    · simp only [characteristic, ite_eq_right allowed]
       exact noneOpened_admitted kit
 
 theorem noneOpened_iff_opaque (kit : List Symbols) (tree : Tree Symbols arity) :
@@ -142,9 +142,9 @@ theorem noneOpened_iff_opaque (kit : List Symbols) (tree : Tree Symbols arity) :
   | node constructor arguments =>
     rw [satisfies_noneOpened]
     by_cases allowed : constructor ∈ kit
-    · simp only [view, if_pos allowed]
+    · simp only [view, ite_eq_left allowed]
       simp [allowed]
-    · simp only [view, if_neg allowed]
+    · simp only [view, ite_eq_right allowed]
       simp [allowed]
 
 theorem characteristic_spec (kit : List Symbols) (left right : Tree Symbols arity) :
@@ -155,10 +155,10 @@ theorem characteristic_spec (kit : List Symbols) (left right : Tree Symbols arit
   induction left generalizing right with
   | node constructor arguments inductionHypothesis =>
     by_cases allowed : constructor ∈ kit
-    · simp only [characteristic, if_pos allowed]
+    · simp only [characteristic, ite_eq_left allowed]
       constructor
       · rintro ⟨compared, rfl, holds⟩
-        simp only [view, if_pos allowed]
+        simp only [view, ite_eq_left allowed]
         congr 1
         funext position
         exact (inductionHypothesis position _).1 (holds position)
@@ -169,7 +169,7 @@ theorem characteristic_spec (kit : List Symbols) (left right : Tree Symbols arit
             (congrArg Readout.term same)
         exact ⟨compared, State.term.inj shape,
           fun position => (inductionHypothesis position _).2 (readings position)⟩
-    · simp only [characteristic, view, if_neg allowed]
+    · simp only [characteristic, view, ite_eq_right allowed]
       exact (noneOpened_iff_opaque kit right).trans eq_comm
 
 def LogicallyEquivalent (opened : Policy Symbols) (left right : Tree Symbols arity) : Prop :=
@@ -246,9 +246,9 @@ theorem equations_preserve_view (opened : Policy Symbols)
   | trans _ _ firstIH secondIH => exact firstIH.trans secondIH
   | congruence constructor first second _ inductionHypothesis =>
     by_cases allowed : opened constructor
-    · simp only [view, if_pos allowed]
+    · simp only [view, ite_eq_left allowed]
       exact congrArg (View.visible constructor) (funext inductionHypothesis)
-    · simp only [view, if_neg allowed]
+    · simp only [view, ite_eq_right allowed]
 
 theorem equation_descent_iff (opened : Policy Symbols)
     (generators : Tree Symbols arity → Tree Symbols arity → Prop) :

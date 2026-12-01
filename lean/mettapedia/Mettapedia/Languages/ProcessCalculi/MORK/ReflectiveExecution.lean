@@ -441,7 +441,7 @@ theorem mem_foldl_stageReflectiveSupportSink_iff
         | some atom =>
             by_cases present : atom ∈ staged
             · simp only [stageReflectiveSupportSink, instantiated,
-                insertSupport, present, if_pos]
+                insertSupport, present, ite_eq_left]
               constructor
               · exact Or.inl
               · rintro (member | equal)

@@ -215,7 +215,7 @@ theorem complete_possibility_iff {request : Request} {state : State request}
       ∃ target, (GeneralOccurrenceSemantics.gslt request.plan request.bound request.expected).Step
         request.root target ∧ test target = true := by
   rw [← certified_outgoing_diamond admitted certificate test invariant]
-  simp only [modalReadout, admission, certificate, Bool.true_and, if_true]
+  simp only [modalReadout, admission, certificate, Bool.true_and, ite_true]
   cases observed : (targets request state).any test <;> simp
 
 theorem complete_outgoing_universal_iff {request : Request} {state : State request}
@@ -228,7 +228,7 @@ theorem complete_outgoing_universal_iff {request : Request} {state : State reque
       ∀ target, (GeneralOccurrenceSemantics.gslt request.plan request.bound request.expected).Step
         request.root target → test target = true := by
   rw [← certified_outgoing_universal admitted certificate test invariant]
-  simp only [modalReadout, admission, certificate, Bool.true_and, if_true]
+  simp only [modalReadout, admission, certificate, Bool.true_and, ite_true]
   cases observed : (targets request state).all test <;> simp
 
 theorem unfinished_empty_is_unknown (request : Request) (state : State request)

@@ -107,8 +107,8 @@ theorem overlap_is_mixture :
 up, because `1 + 1 = 1`. -/
 theorem presence_hides_overlap :
     linearClause bothKeys (fun _ : Bool => (1 : Presence)) () = 1 := by
-  rw [linearClause, Fintype.sum_bool, if_pos (show bothKeys true () from trivial),
-    if_pos (show bothKeys false () from trivial), mul_one]
+  rw [linearClause, Fintype.sum_bool, ite_eq_left (show bothKeys true () from trivial),
+    ite_eq_left (show bothKeys false () from trivial), mul_one]
   exact Presence.add_self 1
 
 end Mettapedia.GSLT.Weighting.ClauseNormalForm

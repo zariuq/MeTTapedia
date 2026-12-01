@@ -123,7 +123,7 @@ theorem applySubst_compose {σ : Subst} (ground : GroundValues σ) {name : Strin
             rintro rfl
             rw [unbound] at found
             cases found
-          simp only [applySubst, found, Option.getD_some, lookup_cons, distinct, if_false]
+          simp only [applySubst, found, Option.getD_some, lookup_cons, distinct, ite_false]
           exact applySubst_of_ground _ _ (lookup_ground ground found)
       | none =>
           simp only [applySubst, found, Option.getD_none, lookup_cons]
@@ -211,7 +211,7 @@ theorem ground_clash (eliminate : Equations → Subst → Unification) :
     cases fuel with
     | zero => exact absurd small (Nat.not_lt_zero _)
     | succ fuel =>
-      simp only [solveWithin, distinct, if_false]
+      simp only [solveWithin, distinct, ite_false]
       cases left with
       | var name => simp [isGroundAtom] at leftGround
       | symbol a =>
@@ -442,7 +442,7 @@ theorem solveWithin_corr (eliminate : Equations → Subst → Unification) (boun
                   simp only [beq_eq_false_iff_ne]
                   intro equal
                   exact isInstance (by rw [value, equal])
-                simp only [cmatchEqs, cmatchAtom, found, different, Bool.false_eq_true, if_false,
+                simp only [cmatchEqs, cmatchAtom, found, different, Bool.false_eq_true, ite_false,
                   Option.bind_none]
                 exact .clash
             | none =>
@@ -451,7 +451,7 @@ theorem solveWithin_corr (eliminate : Equations → Subst → Unification) (boun
                 have notVar : Atom.var name ≠ right := by rwa [← value]
                 have freeVars : atomFreeVars right = [] := atomFreeVars_of_ground right rightG
                 rw [applied, value]
-                simp only [solveWithin, notVar, if_false, freeVars, List.contains_nil, Bool.false_eq_true]
+                simp only [solveWithin, notVar, ite_false, freeVars, List.contains_nil, Bool.false_eq_true]
                 rw [bindSolved_ground groundθ, applyLeft_substitute groundσ found right restGround]
                 simp only [cmatchEqs, cmatchAtom, found, Option.bind_some]
                 apply good rest ((name, right) :: σ) ((name, right) :: θ) restGround (groundσ.cons rightG)
@@ -472,7 +472,7 @@ theorem solveWithin_corr (eliminate : Equations → Subst → Unification) (boun
                   simp only [beq_eq_false_iff_ne]
                   intro equal
                   exact isInstance (by rw [value, equal])
-                simp only [cmatchEqs, cmatchAtom, different, Bool.false_eq_true, if_false, Option.bind_none]
+                simp only [cmatchEqs, cmatchAtom, different, Bool.false_eq_true, ite_false, Option.bind_none]
                 exact .clash
             | _ => simp only [cmatchEqs, cmatchAtom, Option.bind_none]; exact .clash
         | grounded leftValue =>
@@ -485,7 +485,7 @@ theorem solveWithin_corr (eliminate : Equations → Subst → Unification) (boun
                   simp only [beq_eq_false_iff_ne]
                   intro equal
                   exact isInstance (by rw [value, equal])
-                simp only [cmatchEqs, cmatchAtom, different, Bool.false_eq_true, if_false, Option.bind_none]
+                simp only [cmatchEqs, cmatchAtom, different, Bool.false_eq_true, ite_false, Option.bind_none]
                 exact .clash
             | _ => simp only [cmatchEqs, cmatchAtom, Option.bind_none]; exact .clash
         | expression lefts =>
@@ -495,19 +495,19 @@ theorem solveWithin_corr (eliminate : Equations → Subst → Unification) (boun
             | symbol _ =>
                 rw [applied, value]
                 simp only [solveWithin]
-                rw [if_neg (by simp)]
+                rw [ite_eq_right (by simp)]
                 simp only [cmatchEqs, cmatchAtom, Option.bind_none]
                 exact .clash
             | grounded _ =>
                 rw [applied, value]
                 simp only [solveWithin]
-                rw [if_neg (by simp)]
+                rw [ite_eq_right (by simp)]
                 simp only [cmatchEqs, cmatchAtom, Option.bind_none]
                 exact .clash
             | expression rights =>
                 rw [applied, value]
                 simp only [solveWithin]
-                rw [if_neg (by rwa [← value])]
+                rw [ite_eq_right (by rwa [← value])]
                 simp only [length_applySubstList]
                 split
                 · rename_i sameLength
@@ -613,10 +613,10 @@ theorem solveWithin_headClash (eliminate : Equations → Subst → Unification) 
     injection lists with heads
     injection heads with names
     exact distinct names
-  simp only [solveWithin, notEqual, if_false, List.length_cons, Nat.add_right_cancel_iff]
+  simp only [solveWithin, notEqual, ite_false, List.length_cons, Nat.add_right_cancel_iff]
   split
   · simp only [List.zip_cons_cons, List.cons_append, solveWithin]
-    rw [if_neg (by simpa using distinct)]
+    rw [ite_eq_right (by simpa using distinct)]
   · rfl
 
 /-- **A stored atom whose head differs from the pattern's never unifies with it.** -/
@@ -794,7 +794,7 @@ theorem lookup_inputRow (θ : Subst) (name : String) :
       simp only [inputRow, List.map_cons, lookup_cons]
       by_cases same : first = name
       · subst same; simp
-      · rw [if_neg same]
+      · rw [ite_eq_right same]
         have := lookup_inputRow θ name rest
         simp only [inputRow] at this
         rw [this]
@@ -806,10 +806,10 @@ theorem inputRow_sameLookup {θ σ : Subst} {names : List String} (same : SameLo
   intro name
   rw [lookup_inputRow]
   by_cases member : name ∈ names
-  · rw [if_pos member]
+  · rw [ite_eq_left member]
     obtain ⟨value, found⟩ := Option.isSome_iff_exists.1 ((domain name).2 member)
     simp [applySubst, same name, found]
-  · rw [if_neg member]
+  · rw [ite_eq_right member]
     cases found : Subst.lookup σ name with
     | none => rfl
     | some _ => exact absurd ((domain name).1 (by simp [found])) member

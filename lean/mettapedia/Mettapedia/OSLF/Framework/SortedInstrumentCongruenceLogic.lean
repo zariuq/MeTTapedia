@@ -436,7 +436,7 @@ theorem separator_fails {sort : signature.Srt} {left right : Term signature sort
     ¬ Holds base (fragment.separator left right) right := by
   classical
   unfold separator
-  rw [dif_neg distinct]
+  rw [dite_eq_right distinct]
   exact (Classical.choose_spec (fragment.exists_separator distinct)).2.2
 
 /-- Equivalence in the fragment, read on states. Bundles are compared

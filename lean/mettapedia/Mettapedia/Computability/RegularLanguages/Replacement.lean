@@ -168,7 +168,7 @@ theorem replaceAll_correct (template : ReplacementTemplate α) (input : List α)
       ReplacementDerivation.noMatch (L := L) (template := template) input
         ((search_none_iff L input).mp absent)
   | case2 input span found final =>
-    simpa only [replaceAll, found, if_pos final] using
+    simpa only [replaceAll, found, ite_eq_left final] using
       ReplacementDerivation.finalEmpty (L := L) (template := template) input span
         ((search_some_iff L input span).mp found) final
   | case3 input span found nonfinal rest ih =>
@@ -328,12 +328,12 @@ private theorem span_decompose (input : List α) (span : MatchSpan) :
       input.drop span.nextCursor = input := by
   by_cases empty : span.length = 0
   · simp only [MatchSpan.text, empty, List.take_zero, List.append_nil, MatchSpan.emptyGap,
-      if_true, MatchSpan.nextCursor, max_eq_right (by omega : 0 ≤ 1)]
+      ite_true, MatchSpan.nextCursor, max_eq_right (by omega : 0 ≤ 1)]
     have nextDrop : input.drop (span.start + 1) = (input.drop span.start).drop 1 :=
       List.drop_drop.symm
     rw [nextDrop, List.append_assoc, List.take_append_drop, List.take_append_drop]
   · have positive : 1 ≤ span.length := by omega
-    simp only [MatchSpan.text, MatchSpan.emptyGap, if_neg empty, List.append_nil,
+    simp only [MatchSpan.text, MatchSpan.emptyGap, ite_eq_right empty, List.append_nil,
       MatchSpan.nextCursor, max_eq_left positive]
     rw [← List.take_add, List.take_append_drop]
 
@@ -359,10 +359,10 @@ theorem replaceAll_whole (input : List α) :
 
 section Examples
 
-private def epsilonWords : Language Char := fun word => word = []
+private def epsilonWords : Language Char := {word | word = []}
 private instance : DecidablePred (· ∈ epsilonWords) := fun _ => inferInstanceAs (Decidable (_ = []))
 
-private def allA : Language Char := fun word => ∀ c ∈ word, c = 'a'
+private def allA : Language Char := {word | ∀ c ∈ word, c = 'a'}
 private instance : DecidablePred (· ∈ allA) := fun word => inferInstanceAs
   (Decidable (∀ c ∈ word, c = 'a'))
 
@@ -392,7 +392,7 @@ theorem allA_eq_literalStar : allA = ({['a']} : Language Char)∗ := by
     have same : part = ['a'] := members part hp
     simpa [same] using hc
 
-private def oneOrTwoA : Language Char := fun word => word = ['a'] ∨ word = ['a', 'a']
+private def oneOrTwoA : Language Char := {word | word = ['a'] ∨ word = ['a', 'a']}
 private instance : DecidablePred (· ∈ oneOrTwoA) := fun _ => inferInstanceAs
   (Decidable (_ = ['a'] ∨ _ = ['a', 'a']))
 
@@ -416,8 +416,10 @@ theorem replaceAll_epsilon_empty :
 /-- A nonempty longest match can be followed by the final empty match. -/
 theorem replaceAll_allA :
     replaceAll allA (.literal ['x']) ['a'] = ⟨['x', 'x'], [⟨0, 1⟩, ⟨1, 0⟩]⟩ := by
-  have first : search allA ['a'] = some ⟨0, 1⟩ := by decide
-  have last : search allA [] = some ⟨0, 0⟩ := by decide
+  have first : search allA ['a'] = some ⟨0, 1⟩ :=
+    search_whole_of_mem allA ['a'] (by intro c hc; simpa using hc)
+  have last : search allA [] = some ⟨0, 0⟩ :=
+    search_whole_of_mem allA [] (fun _ hc => False.elim (List.not_mem_nil hc))
   simp [replaceAll_step _ _ _ _ first (by decide), replaceAll_of_finalEmpty _ _ _ _ last (by decide),
     MatchSpan.nextCursor,
     MatchSpan.emptyGap, MatchSpan.shiftBy, ReplacementTemplate.render]

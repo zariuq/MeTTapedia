@@ -292,7 +292,7 @@ lemma qSatisfies_mono_env (qlts : QLTS Q S Act) {n : ℕ}
               · simp [h0]
               · -- 4.31: bare `simp [h0]` no longer fires `dif_neg`; reduce the `dite`s explicitly,
                 -- then apply `h_eq` at the predecessor index (`≠ i`, else `j = i.succ`).
-                simp only [dif_neg h0]
+                simp only [dite_eq_right h0]
                 exact h_eq ⟨j.val - 1, by omega⟩ t' (by
                   intro heq
                   apply hj
@@ -323,7 +323,7 @@ lemma qSatisfies_mono_env (qlts : QLTS Q S Act) {n : ℕ}
               · simp [h0]
               · -- 4.31: bare `simp [h0]` no longer fires `dif_neg`; reduce the `dite`s explicitly,
                 -- then apply `h_eq` at the predecessor index (`≠ i`, else `j = i.succ`).
-                simp only [dif_neg h0]
+                simp only [dite_eq_right h0]
                 exact h_eq ⟨j.val - 1, by omega⟩ t' (by
                   intro heq
                   apply hj
@@ -360,7 +360,7 @@ lemma qSatisfies_mono_env (qlts : QLTS Q S Act) {n : ℕ}
               · simp [h0]
               · -- 4.31: bare `simp [h0]` no longer fires `dif_neg`; reduce the `dite`s explicitly,
                 -- then apply `h_eq` at the predecessor index (`≠ i`, else `j = i.succ`).
-                simp only [dif_neg h0]
+                simp only [dite_eq_right h0]
                 exact h_eq ⟨j.val - 1, by omega⟩ t' (by
                   intro heq
                   apply hj
@@ -392,7 +392,7 @@ lemma qSatisfies_mono_env (qlts : QLTS Q S Act) {n : ℕ}
               · simp [h0]
               · -- 4.31: bare `simp [h0]` no longer fires `dif_neg`; reduce the `dite`s explicitly,
                 -- then apply `h_eq` at the predecessor index (`≠ i`, else `j = i.succ`).
-                simp only [dif_neg h0]
+                simp only [dite_eq_right h0]
                 exact h_eq ⟨j.val - 1, by omega⟩ t' (by
                   intro heq
                   apply hj

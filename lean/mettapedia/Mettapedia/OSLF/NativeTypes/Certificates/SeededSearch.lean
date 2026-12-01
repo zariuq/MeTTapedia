@@ -23,7 +23,7 @@ def candidate (seeds : List (Tree P)) (position : Nat) : Option (Tree P) :=
 
 theorem candidate_at_encoded (seeds : List (Tree P)) (certificate : Tree P) :
     candidate seeds (seeds.length + Encodable.encode certificate) = some certificate := by
-  rw [candidate, if_neg (by omega), Nat.add_sub_cancel_left, Tree.decode_encode]
+  rw [candidate, ite_eq_right (by omega), Nat.add_sub_cancel_left, Tree.decode_encode]
 
 variable [DecidableEq P.Judgment]
 

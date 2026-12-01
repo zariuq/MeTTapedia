@@ -409,7 +409,7 @@ theorem topic_strength_converges (p : ℝ) (hp : 0 ≤ p) (hp' : p ≤ 1)
     rw [hkm]
     exact Nat.cast_ne_zero.mpr (Nat.pos_iff_ne_zero.mp hn)
   unfold toStrength
-  rw [if_neg hne, hkm]
+  rw [ite_eq_right hne, hkm]
   -- Now prove |k/n - p| ≤ 1/n
   -- We have: p * n - 1 < floor(p * n) ≤ p * n
   -- So: (p * n - 1)/n < k/n ≤ p
@@ -545,7 +545,7 @@ theorem effectiveSampleSize_single (s₀ nObs₀ : ℝ)
   have hvar_ne : 1 ^ 2 * (s₀ * (1 - s₀) / (nObs₀ + 2)) ≠ 0 := by
     rw [one_pow, one_mul]
     exact div_ne_zero (mul_ne_zero hs_ne hs1_ne) (by linarith)
-  rw [if_neg hvar_ne]
+  rw [ite_eq_right hvar_ne]
   field_simp
   ring
 

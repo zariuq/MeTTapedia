@@ -76,10 +76,10 @@ theorem matchArgument_sound {before after : Environment} {argument : Argument} {
     | some previous =>
       simp only [found] at checked
       by_cases same : previous = value
-      · rw [if_pos same] at checked
+      · rw [ite_eq_left same] at checked
         cases checked
         exact ⟨Extends.refl _, by simpa only [Argument.Matches, assignment, same] using found⟩
-      · rw [if_neg same] at checked
+      · rw [ite_eq_right same] at checked
         cases checked
 
 theorem matchArgument_complete (before : Environment) (model : Assignment)

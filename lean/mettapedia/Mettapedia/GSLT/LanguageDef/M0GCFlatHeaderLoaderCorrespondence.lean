@@ -198,7 +198,7 @@ theorem readHeaderFlat?_eq_some_iff
   · intro accepted
     unfold readHeaderFlat? at accepted
     by_cases magicExact : bytes.take 4 = M0GCWireFormat.magic
-    · rw [if_pos magicExact] at accepted
+    · rw [ite_eq_left magicExact] at accepted
       cases versionResult : readAt? readUInt16LE bytes 4 with
       | none =>
           rw [versionResult] at accepted
@@ -310,7 +310,7 @@ theorem readHeaderFlat?_eq_some_iff
                                                         bodyChecksumRead :=
                                                           bodyChecksumResult }
           · simp [versionExact] at accepted
-    · rw [if_neg magicExact] at accepted
+    · rw [ite_eq_right magicExact] at accepted
       simp at accepted
   · intro reads
     simp [readHeaderFlat?, reads.magicExact, reads.versionRead,

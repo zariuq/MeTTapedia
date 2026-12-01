@@ -391,16 +391,16 @@ theorem prestrict_assoc {α : Type*} [DecidableEq α] (a b c : Finset α)
           rw [← Finset.inter_assoc]; exact Finset.inter_eq_left.mpr h3
         -- Use h2 (¬(a ∩ b).card = 0) after h5 rewrites a ∩ (b ∩ c) → a ∩ b
         simp only [PathMapQuantale.prestrict, AlgebraicResult.resolve,
-                   if_pos h3, if_neg hne_ab, h5, if_neg h2]
+                   ite_eq_left h3, ite_eq_right hne_ab, h5, ite_eq_right h2]
       · by_cases h4 : (a ∩ b ∩ c).card = 0
         · -- Both sides: none
           have h4' : (a ∩ (b ∩ c)).card = 0 := by rwa [← key]
           simp only [PathMapQuantale.prestrict, AlgebraicResult.resolve,
-                     if_neg h3, if_pos h4, if_neg hne_ab, if_pos h4']
+                     ite_eq_right h3, ite_eq_left h4, ite_eq_right hne_ab, ite_eq_left h4']
         · -- Both sides: some (a ∩ b ∩ c) = some (a ∩ (b ∩ c))
           have h4' : (a ∩ (b ∩ c)).card ≠ 0 := by rwa [← key]
           simp only [PathMapQuantale.prestrict, AlgebraicResult.resolve,
-                     if_neg h3, if_neg h4, if_neg hne_ab, if_neg h4']
+                     ite_eq_right h3, ite_eq_right h4, ite_eq_right hne_ab, ite_eq_right h4']
           exact congrArg some key
 
 /-! ## Unit Tests -/

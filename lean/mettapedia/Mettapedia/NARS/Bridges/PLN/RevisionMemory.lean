@@ -45,8 +45,8 @@ theorem chart_frequency_nonempty (counts : Counts) (present : counts.total ≠ 0
   have nonzero : (sampleEmbedding (Fresh.sampleCounts counts)).total ≠ 0 := by
     rw [sampleEmbedding_total, Fresh.sampleCounts_total]
     exact_mod_cast present
-  rw [← Fresh.binary_strength, Mettapedia.PLN.Evidence.BinaryEvidence.toStrength, if_neg nonzero]
-  simp only [fromCounts, Mettapedia.NARS.Bridges.PLN.InformationAdjunction.U, nonzero, if_false]
+  rw [← Fresh.binary_strength, Mettapedia.PLN.Evidence.BinaryEvidence.toStrength, ite_eq_right nonzero]
+  simp only [fromCounts, Mettapedia.NARS.Bridges.PLN.InformationAdjunction.U, nonzero, ite_false]
 
 /-- An empty canonical chart uses frequency one half, not the rational fixture's zero. -/
 theorem empty_chart_frequency : (fromCounts (Fresh.sampleCounts ⟨0, 0⟩)).f = 1 / 2 := by
@@ -63,7 +63,7 @@ theorem chart_confidence (counts : Counts) :
 
 theorem revised_total_positive (counts : Counts) (positive : Bool) :
     0 < (counts.revise positive).total := by
-  cases positive <;> simp only [Counts.revise, Bool.false_eq_true, if_false, if_true, Counts.total] <;> omega
+  cases positive <;> simp only [Counts.revise, Bool.false_eq_true, ite_false, ite_true, Counts.total] <;> omega
 
 /-- The actual NARS core update agrees on full canonical chart values. -/
 theorem chart_revision (counts : Counts) (positive : Bool) :

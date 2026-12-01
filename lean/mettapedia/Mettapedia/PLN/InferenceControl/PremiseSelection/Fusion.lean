@@ -430,7 +430,7 @@ theorem fuseFamily_toStrength_normalized_totals
       BinaryEvidence.toStrength ((fuseFamily sn).score g f)
         = ((fuseFamily sn).score g f).pos / ((fuseFamily sn).score g f).total := by
     unfold BinaryEvidence.toStrength
-    exact if_neg htot_ne
+    exact ite_eq_right htot_ne
   calc
     BinaryEvidence.toStrength ((fuseFamily sn).score g f)
         = ((fuseFamily sn).score g f).pos / ((fuseFamily sn).score g f).total := houter

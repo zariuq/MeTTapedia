@@ -77,7 +77,7 @@ theorem map_toNat_map_ofNat (ids : List Nat) :
 theorem decodeOperatorTrace_encode {program : Prog}
     (hwellFormed : WellFormed orgMemoSignature program) :
     decodeOperatorTrace ((rpnTokens program).map Int.ofNat) = some program := by
-  rw [decodeOperatorTrace, if_pos (nonnegativeTokens_map_ofNat _),
+  rw [decodeOperatorTrace, ite_eq_left (nonnegativeTokens_map_ofNat _),
     map_toNat_map_ofNat]
   exact parse_emit_roundTrip hwellFormed
 
@@ -101,7 +101,7 @@ theorem exists_step_iff_mem (state : MaskState) (token : PyToken) :
       subst token
       unfold opLegal at hopLegal
       by_cases htime : state.tokensEmitted < state.maxLen
-      · rw [if_pos htime] at hopLegal
+      · rw [ite_eq_left htime] at hopLegal
         cases hnext : nextDepth? orgMemoSignature id state.depth with
         | none => simp [hnext] at hopLegal
         | some nextDepth =>
@@ -111,7 +111,7 @@ theorem exists_step_iff_mem (state : MaskState) (token : PyToken) :
                  maxLen := state.maxLen }, ?_⟩
             unfold step?
             have htoNat : (Int.ofNat id).toNat = id := by simp
-            rw [if_pos hmem, if_neg (ofNat_ne_eos id), htoNat, hnext]
+            rw [ite_eq_left hmem, ite_eq_right (ofNat_ne_eos id), htoNat, hnext]
       · simp [htime] at hopLegal
 
 /-- Any successful sealed action already certifies viability of its source. -/
@@ -131,7 +131,7 @@ theorem viable_of_step {state next : MaskState} {token : PyToken}
       ⟨id, htoken, hid, hopLegal⟩
     unfold opLegal at hopLegal
     by_cases htime : state.tokensEmitted < state.maxLen
-    · rw [if_pos htime] at hopLegal
+    · rw [ite_eq_left htime] at hopLegal
       cases hnext : nextDepth? orgMemoSignature id state.depth with
       | none => simp [hnext] at hopLegal
       | some nextDepth =>
@@ -214,9 +214,9 @@ def orgMemoLaws : RefinementLaws orgMemoRoot where
     change decodeOperatorTrace trace = some program at hdecode
     unfold decodeOperatorTrace at hdecode
     by_cases hnonnegative : nonnegativeTokens trace = true
-    · rw [if_pos hnonnegative] at hdecode
+    · rw [ite_eq_left hnonnegative] at hdecode
       exact recognize_sound hdecode
-    · rw [if_neg hnonnegative] at hdecode
+    · rw [ite_eq_right hnonnegative] at hdecode
       contradiction
   complete := by
     intro budget program hbudget hwellFormed hcost

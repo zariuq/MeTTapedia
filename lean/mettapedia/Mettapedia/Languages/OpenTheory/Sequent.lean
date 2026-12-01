@@ -175,7 +175,7 @@ theorem ofObjectTerms?_eq_some_iff
       exact ⟨hnodup, rfl, rfl⟩
     · simp [ofObjectTerms?, hnodup] at hresult
   · rintro ⟨hnodup, hhyp, hconcl⟩
-    simp only [ofObjectTerms?, if_pos hnodup, Option.some.injEq]
+    simp only [ofObjectTerms?, ite_eq_left hnodup, Option.some.injEq]
     cases sequent
     simp_all
 

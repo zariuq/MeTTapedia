@@ -231,7 +231,7 @@ theorem models_choice : Members W ⊧ₘ Axiom.choice := by
     intro X hX
     obtain ⟨x, hx⟩ := nonempty X hX
     have exists_member : ∃ x, x ∈ X.1 := ⟨x.1, hx⟩
-    simp only [pick, dif_pos exists_member]
+    simp only [pick, dite_eq_left exists_member]
     exact Classical.choose_spec exists_member
   let C : ZFSet.{u} := ZFSet.sep (fun x => ∃ X : Members W, X.1 ∈ 𝓧.1 ∧ pick X.1 = x)
     (ZFSet.sUnion 𝓧.1)
@@ -300,7 +300,7 @@ theorem models_replacement (φ : SyntacticSemiformula ℒₛₑₜ 2) :
   let G : ZFSet.{u} → ZFSet.{u} := fun z => if hz : z ∈ U then (F ⟨z, hz⟩).1 else ∅
   have hG : ∀ z (hz : z ∈ U), G z = (F ⟨z, hz⟩).1 := by
     intro z hz
-    simp only [G, dif_pos hz]
+    simp only [G, dite_eq_left hz]
   refine ⟨⟨replacement X.1 G, hU.replacement_mem X.2 G (fun z hz => by
     rw [hG z (hU.transitive _ X.2 hz)]
     exact (F _).2)⟩, fun y => ?_⟩

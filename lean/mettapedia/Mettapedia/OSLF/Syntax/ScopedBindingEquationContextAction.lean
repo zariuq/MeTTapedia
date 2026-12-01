@@ -56,7 +56,7 @@ theorem frame_respects (E : List (EqAxiom S M)) {source target : Scope S}
     by_cases same : other = position
     · subst other
       simpa only [dite_true] using related
-    · simp only [dif_neg same]
+    · simp only [dite_eq_right same]
       exact .refl _
 
 theorem path_respects (E : List (EqAxiom S M)) {source target : Scope S}

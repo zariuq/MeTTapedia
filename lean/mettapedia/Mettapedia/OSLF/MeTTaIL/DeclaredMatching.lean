@@ -71,7 +71,7 @@ theorem lookup_of_mergeBindings_eq_some : ∀ {left right merged : Bindings},
           rw [found] at mergedEq
           obtain ⟨priorKey, existing⟩ := prior
           by_cases agree : (existing == value) = true
-          · simp only [agree, if_true, Option.bind_eq_bind, Option.bind_some] at mergedEq
+          · simp only [agree, ite_true, Option.bind_eq_bind, Option.bind_some] at mergedEq
             have later := lookup_of_mergeBindings_eq_some (left := left) mergedEq name
             rw [later]
             by_cases same : key = name
@@ -103,7 +103,7 @@ theorem mem_of_mergeBindings_eq_some : ∀ {left right merged : Bindings},
           rw [found] at mergedEq
           obtain ⟨priorKey, existing⟩ := prior
           by_cases agree : (existing == value) = true
-          · simp only [agree, if_true, Option.bind_eq_bind, Option.bind_some] at mergedEq
+          · simp only [agree, ite_true, Option.bind_eq_bind, Option.bind_some] at mergedEq
             rcases mem_of_mergeBindings_eq_some (left := left) mergedEq entry member with inLeft | inRight
             · exact .inl inLeft
             · exact .inr (List.mem_cons_of_mem _ inRight)

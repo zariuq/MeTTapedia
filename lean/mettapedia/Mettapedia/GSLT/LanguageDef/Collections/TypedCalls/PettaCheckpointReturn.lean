@@ -120,7 +120,7 @@ theorem terminal_dispatch {User : Type} {inputs : User → Atom} (saved : CallFr
         simp [scope, view.frontier, work]
       have calls : (context saved view.context).calls = [saved] := by simp [context, view.noCalls]
       simp only [PettaOccurrenceOverlay.step, scopes, frontier, calls, List.length_cons, List.length_nil,
-        depth, if_true, phase, view.terminal, List.isEmpty_nil, resolved]
+        depth, ite_true, phase, view.terminal, List.isEmpty_nil, resolved]
 
 theorem served_guard_exact {User : Type} {inputs : User → Atom} (saved : CallFrame)
     (original : Services User) (program : SpaceSemantics.Program) (source : State User)

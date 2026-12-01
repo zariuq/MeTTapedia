@@ -520,7 +520,7 @@ theorem exact_current_permitted_resume
     originalSelected selected sameRead
   refine ⟨next, ?_, stepped, original.trans stepped⟩
   unfold resumeActivation
-  rw [if_pos ⟨selected, currentRead⟩, controlled]
+  rw [ite_eq_left ⟨selected, currentRead⟩, controlled]
 
 theorem exact_current_stop_retains
     (authorized : List Atom → RawExecFact → Bool)
@@ -540,7 +540,7 @@ theorem exact_current_stop_retains
       selected .stopBefore hit).2.1 rfl
   rw [currentRead] at retained
   unfold resumeActivation
-  rw [if_pos ⟨selected, currentRead⟩, retained]
+  rw [ite_eq_left ⟨selected, currentRead⟩, retained]
 
 #print axioms activation_authorization_precedes_inspection
 #print axioms blocked_activation_retains_directive_and_read
@@ -613,7 +613,7 @@ theorem selected_default_strategy
     (space : List Atom) (raw : RawExecFact)
     (least : selectNextScheduled (cRawExecFacts space) = some raw) :
     activateSelectedRaw authorized inspect space raw = .sameOwner (controlledActivation authorized inspect space) := by
-  simp only [activateSelectedRaw, if_pos (selectNextScheduled_mem least), controlledActivation, least]
+  simp only [activateSelectedRaw, ite_eq_left (selectNextScheduled_mem least), controlledActivation, least]
 
 /-- An admitted result has a real current source shell, the current permit,
 and exactly the selected consume transition. No least-key premise is needed. -/
@@ -650,7 +650,7 @@ theorem selected_permitted_exact
   cases moved : cConsumeRuleScopedRawExecFact space raw with
   | none => simp [moved] at possible
   | some next =>
-      exact ⟨next, by simp only [activateSelectedRaw, if_pos live, gatedRawActivation, pass, moved], rfl⟩
+      exact ⟨next, by simp only [activateSelectedRaw, ite_eq_left live, gatedRawActivation, pass, moved], rfl⟩
 
 theorem selected_nonpermit_keeps_source
     (authorized : List Atom → RawExecFact → Bool)
@@ -663,7 +663,7 @@ theorem selected_nonpermit_keeps_source
     (activationGate authorized inspect space raw = .incomplete →
       activateSelectedRaw authorized inspect space raw = .sameOwner (.held ⟨.incomplete, raw, activationRead space raw, space⟩)) := by
   refine ⟨?_, ?_, ?_⟩ <;> intro decision <;>
-    simp only [activateSelectedRaw, if_pos live, gatedRawActivation, decision]
+    simp only [activateSelectedRaw, ite_eq_left live, gatedRawActivation, decision]
 
 /-- A retained programmable choice resumes itself, not the default strategy.
 Restored logical read equality is weaker than native live-token currency. -/
@@ -693,7 +693,7 @@ theorem selected_stale_keeps_source
     (held : HeldActivation) (current : List Atom)
     (changed : activationRead current held.directive ≠ held.read) :
     resumeSelectedRaw authorized inspect held current = .changed current := by
-  simp only [resumeSelectedRaw, if_neg changed]
+  simp only [resumeSelectedRaw, ite_eq_right changed]
 
 /-- Exact execution of the retained chosen shell under a current permit.
 The complete result is the existing consume operation in both logical reads. -/
@@ -709,7 +709,7 @@ theorem selected_resume_exact
       cConsumeRuleScopedRawExecFact current held.directive = some next ∧
       cConsumeRuleScopedRawExecFact held.space held.directive = some next := by
   obtain ⟨next, activated, actual⟩ := selected_permitted_exact authorized inspect current held.directive live pass
-  exact ⟨next, by simpa only [resumeSelectedRaw, if_pos currentRead] using activated, actual,
+  exact ⟨next, by simpa only [resumeSelectedRaw, ite_eq_left currentRead] using activated, actual,
     (equal_read_same_selected_consume held.space current held.directive (retained.trans currentRead.symm)).trans actual⟩
 
 /-- The first perform and every retry use the same captured-source validator.
@@ -743,7 +743,7 @@ theorem selected_supported_exact_remainder
     (decoded : decodeSupportedSourceExec raw = some directive) :
     activateSelectedRaw authorized inspect space raw =
       .sameOwner (.advanced (cFireRuleScopedSourceExecFact space directive)) := by
-  simp only [activateSelectedRaw, if_pos live, gatedRawActivation, pass,
+  simp only [activateSelectedRaw, ite_eq_left live, gatedRawActivation, pass,
     cConsumeRuleScopedRawExecFact_supported space raw directive decoded]
 
 /-- A failed match still consumes the selected shell, leaving exactly the

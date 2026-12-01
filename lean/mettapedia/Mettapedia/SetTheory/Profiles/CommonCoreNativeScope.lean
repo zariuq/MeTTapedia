@@ -51,12 +51,12 @@ private theorem core_decimalByteValue (fuel number : Nat) (tail : List Char) (en
       rw [Nat.toDigitsCore]
       have small : number % 10 < 10 := Nat.mod_lt _ (by decide)
       by_cases finished : number / 10 = 0
-      · rw [if_pos finished, digit_bytes small]
+      · rw [ite_eq_left finished, digit_bytes small]
         simp only [decimalByteValue, List.foldl_cons, Nat.mul_zero, Nat.zero_add]
         rw [UInt8.toNat_ofNat', Nat.mod_eq_of_lt (by omega)]
         congr 1
         omega
-      · rw [if_neg finished, ih (number / 10) (Nat.digitChar (number % 10) :: tail) (by omega)]
+      · rw [ite_eq_right finished, ih (number / 10) (Nat.digitChar (number % 10) :: tail) (by omega)]
         rw [digit_bytes small]
         simp only [decimalByteValue, List.foldl_cons]
         rw [digit_step small]
@@ -109,7 +109,7 @@ theorem lookup_absent {count : Nat} (environment : Fin count → String) (name :
   induction count with
   | zero => rfl
   | succ count ih =>
-      simp only [lookup, if_neg (absent 0), ih _ (fun index => absent index.succ)]
+      simp only [lookup, ite_eq_right (absent 0), ih _ (fun index => absent index.succ)]
       rfl
 
 theorem lookup_index {count : Nat} (environment : Fin count → String)
@@ -126,7 +126,7 @@ theorem lookup_index {count : Nat} (environment : Fin count → String)
         have tailUnique : Function.Injective (fun old : Fin count => environment old.succ) := by
           intro first second same
           exact Fin.succ_injective _ (unique same)
-        simp only [lookup, if_neg different, ih _ tailUnique earlier]
+        simp only [lookup, ite_eq_right different, ih _ tailUnique earlier]
         rfl
 
 def Fresh {sets props : Nat} (name : String) (environment : Fin sets → String)
@@ -291,7 +291,7 @@ theorem decode_encode {sets props : Nat} (body : Logical sets props)
               (Fin.cases (setName (sets+props)) environment) propositions
               (encode body (Fin.cases (setName (sets+props)) environment) propositions)
             else none) = some (Logical.allSet body)
-          rw [if_pos scope.set_fresh, bodyIH fuel bound _ _ scope.pushSet]
+          rw [ite_eq_left scope.set_fresh, bodyIH fuel bound _ _ scope.pushSet]
           rfl
   | @allProp sets props body bodyIH =>
       cases fuel with
@@ -303,7 +303,7 @@ theorem decode_encode {sets props : Nat} (body : Logical sets props)
               (Fin.cases (propName (sets+props)) propositions)
               (encode body environment (Fin.cases (propName (sets+props)) propositions))
             else none) = some (Logical.allProp body)
-          rw [if_pos scope.prop_fresh, bodyIH fuel bound _ _ scope.pushProp]
+          rw [ite_eq_left scope.prop_fresh, bodyIH fuel bound _ _ scope.pushProp]
           rfl
 
 /-- Every closed logical term reconstructs with its exact two de Bruijn

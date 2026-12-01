@@ -87,7 +87,7 @@ theorem TypedRangeFrame.retains_declared_name
         some range.saved.scope := TypedRangeFrame.reached_scope space token before visible call
   change (range.cursor call space before.sharedScopes.length).Exits (range.install before).sharedScopes
     frame schedule value projected kept at exits
-  simp only [HERawFunctionFrames.Cursor.Exits,cursor,Bool.false_eq_true,if_false,reached] at exits
+  simp only [HERawFunctionFrames.Cursor.Exits,cursor,Bool.false_eq_true,ite_false,reached] at exits
   cases exits with
   | returnToParent complete _ retired refreshed =>
     rw [names_of_refreshed _ _ _ refreshed,retired.surviving_members unique]

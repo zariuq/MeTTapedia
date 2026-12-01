@@ -1109,7 +1109,7 @@ theorem preparation_does_not_fill_received_slots (stored : List Arg)
     shiftedLookup stored (ambientShift + received) index = none := by
   have past : (stored.length : Int) ≤ (stored.length : Int) + (ambientShift + received) - index - 1 := by omega
   unfold shiftedLookup
-  rw [if_neg (by omega)]
+  rw [ite_eq_right (by omega)]
   apply List.getElem?_eq_none
   omega
 
@@ -1133,7 +1133,7 @@ structure EvalScope (Arg Supply : Type*) where
 theorem pushed_lookup_below_shift (stored added : List Arg) {shift index : Nat}
     (below : index < shift) : shiftedLookup (stored ++ added) shift index = none := by
   unfold shiftedLookup
-  rw [if_neg (by omega)]
+  rw [ite_eq_right (by omega)]
   apply List.getElem?_eq_none
   omega
 
@@ -1141,7 +1141,7 @@ theorem pushed_lookup_new (stored added : List Arg) (shift : Nat) {index : Nat}
     (inside : index < added.length) :
     shiftedLookup (stored ++ added) shift (shift + index) = added[added.length - index - 1]? := by
   simp only [shiftedLookup, List.length_append]
-  rw [if_neg (by omega), List.getElem?_append_right (by omega)]
+  rw [ite_eq_right (by omega), List.getElem?_append_right (by omega)]
   congr 1
   omega
 
@@ -1159,11 +1159,11 @@ theorem shiftedLookup_unshifted (stored : List Arg) (index : Nat) :
   by_cases inside : index < stored.length
   · have inside' : index < stored.reverse.length := by simpa
     unfold shiftedLookup
-    rw [if_neg (by omega), List.getElem?_eq_getElem inside', List.getElem_reverse]
+    rw [ite_eq_right (by omega), List.getElem?_eq_getElem inside', List.getElem_reverse]
     have key : ((stored.length : Int) + (0 : Nat) - index - 1).toNat =
         stored.length - 1 - index := by omega
     rw [key, List.getElem?_eq_getElem]
-  · rw [shiftedLookup, if_pos (by omega), List.getElem?_eq_none]
+  · rw [shiftedLookup, ite_eq_left (by omega), List.getElem?_eq_none]
     simpa using inside
 
 /-- A successful nonempty packet starts a process body in an empty ambient
@@ -1377,7 +1377,7 @@ theorem open_new_private_lookup_injective {Uri Body Supply Credit Fault : Type*}
   have inRange : n - i - 1 < (drawBindings draw n scope.random).1.length := by
     rw [drawBindings_length]
     omega
-  have same := (List.getElem?_inj inRange distinct).mp equal
+  have same := (List.Nodup.getElem?_inj inRange distinct).mp equal
   omega
 
 /-! ## Atomic surface reads and split peek publication -/
@@ -2078,7 +2078,7 @@ theorem joined_report_iff {Start Request Offer Fault Result : Type*} [DecidableE
     report batch skip abort exhausted many slots = some outcome ↔
       ∃ values : List (Except Fault Result), List.ofFn slots = values.map some ∧
         aggregate skip abort exhausted many values = outcome := by
-  simp only [report, joined, if_true, Option.map_eq_some_iff, slot_sequence_iff]
+  simp only [report, joined, ite_true, Option.map_eq_some_iff, slot_sequence_iff]
 
 /-- Writing results of distinct workers in the other order changes
 neither their positions nor what the parent can report afterwards.
@@ -2272,24 +2272,24 @@ theorem slot_after_put_injective (live : Finset (Ch × Int)) (channel : Ch) (fre
   · subst source
     have sameSlot : (if first = freshKey then (0 : Int) else first + 1) =
         (if later = freshKey then 0 else later + 1) := by
-      simpa only [slotAfterPut, if_true, Prod.fst, Prod.snd] using congrArg Prod.snd equal
+      simpa only [slotAfterPut, ite_true, Prod.fst, Prod.snd] using congrArg Prod.snd equal
     by_cases left : first = freshKey
     · by_cases right : later = freshKey
       · exact left.trans right.symm
       · have old : (channel, later) ∈ live :=
           (Finset.mem_insert.mp recent).resolve_left (fun same => right (Prod.mk.inj same).2)
         have positive := indices _ old
-        simp only [if_pos left, if_neg right] at sameSlot
+        simp only [ite_eq_left left, ite_eq_right right] at sameSlot
         omega
     · by_cases right : later = freshKey
       · have old : (channel, first) ∈ live :=
           (Finset.mem_insert.mp earlier).resolve_left (fun same => left (Prod.mk.inj same).2)
         have positive := indices _ old
-        simp only [if_neg left, if_pos right] at sameSlot
+        simp only [ite_eq_right left, ite_eq_left right] at sameSlot
         omega
-      · simp only [if_neg left, if_neg right] at sameSlot
+      · simp only [ite_eq_right left, ite_eq_right right] at sameSlot
         omega
-  · simpa only [slotAfterPut, if_neg changed, Prod.fst, Prod.snd] using congrArg Prod.snd equal
+  · simpa only [slotAfterPut, ite_eq_right changed, Prod.fst, Prod.snd] using congrArg Prod.snd equal
 
 /-- Storing the datum and re-indexing the array does not change the
 value view used to certify that the offer was a miss. -/

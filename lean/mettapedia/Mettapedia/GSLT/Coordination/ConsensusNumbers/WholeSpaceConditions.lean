@@ -240,7 +240,7 @@ theorem whole_configuration_encoding :
       rw [only _ _ run] at barb
       by_contra h
       simp [wholeEncoding, h, hasDone] at barb
-  · simp only [wholeEncoding, if_neg absence_blocked, if_pos absence_fires]
+  · simp only [wholeEncoding, ite_eq_right absence_blocked, ite_eq_left absence_fires]
     intro h
     have := congrArg (Multiset.card) h
     simp at this

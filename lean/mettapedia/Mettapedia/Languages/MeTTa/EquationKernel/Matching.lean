@@ -485,11 +485,11 @@ theorem contextClaim_complete {program : List Atom} {table : List Claim} {prior 
           obtain ⟨bound, found'⟩ := Option.ne_none_iff_exists'.mp
             (aroundCovers name ((Context.vars_fill _ _ _).mpr (.inl member)))
           have agreed := aroundAgrees name bound found'
-          simp only [ρ, different, if_false, Option.getD_none] at agreed
+          simp only [ρ, different, ite_false, Option.getD_none] at agreed
           simp [Bindings.toSubst, lookup_cons, different, found', agreed, SubstitutionAlgebra.empty]).trans
           (Context.substitute_empty context)
       unfold contextClaim?
-      simp only [atPrior, sides, once, Citation.valid_spaceOf.mp cited, and_self, if_true, aroundEq,
+      simp only [atPrior, sides, once, Citation.valid_spaceOf.mp cited, and_self, ite_true, aroundEq,
         holeBound, innerAt]
       have recovered : subst (Bindings.toSubst ((hole, subst (inner ++ bindingsOn σ (rightOnly left' right')).toSubst left') :: around))
           (context.fill (.var hole)) = current := by
@@ -497,6 +497,6 @@ theorem contextClaim_complete {program : List Atom} {table : List Claim} {prior 
       have target : subst (Bindings.toSubst ((hole, subst (inner ++ bindingsOn σ (rightOnly left' right')).toSubst right') :: around))
           (context.fill (.var hole)) = context.fill (subst σ right') := by
         rw [Context.substitute_fill, keptSame, combinedRight]; simp [subst, Bindings.toSubst]
-      rw [if_pos recovered, target]
+      rw [ite_eq_left recovered, target]
 
 end Mettapedia.Languages.MeTTa.EquationKernel

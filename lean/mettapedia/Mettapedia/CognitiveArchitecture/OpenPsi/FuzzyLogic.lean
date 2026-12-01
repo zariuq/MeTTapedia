@@ -176,7 +176,7 @@ theorem fuzzySatisfaction_in_range (level : UnitValue) (target : DemandTarget)
     (h : inTargetRange level target) :
     fuzzySatisfaction level target = UnitValue.one := by
   unfold fuzzySatisfaction inTargetRange at *
-  rw [dif_pos h]
+  rw [dite_eq_left h]
 
 /-- Satisfaction is at most 1 -/
 theorem fuzzySatisfaction_le_one (level : UnitValue) (target : DemandTarget) :

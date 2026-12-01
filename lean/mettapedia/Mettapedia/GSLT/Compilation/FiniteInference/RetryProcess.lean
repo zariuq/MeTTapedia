@@ -62,7 +62,7 @@ private theorem rule_result (i j : Fin 3) :
 private theorem fires (x y : Fin 3) (edge : (x,y) ∈ links) :
     SortedStep (engineBasePremises RelationEnv.empty) language FreeTypeContext.empty [] state (term x) (term y) := by
   refine ⟨1,.rule (rule := rewrite (x,y)) (scope := BinderScope.empty) (initialBindings := []) (finalBindings := [])
-    (List.mem_map.mpr ⟨_,edge,rfl⟩) (by rw [matcher,if_pos rfl]; simp) (.nil []) (ruleTyping_of_check ?_)
+    (List.mem_map.mpr ⟨_,edge,rfl⟩) (by rw [matcher,ite_eq_left rfl]; simp) (.nil []) (ruleTyping_of_check ?_)
     (sortedBindings_of_check rfl) (restsSpliced_of_check rfl) (rule_result _ _)⟩
   have all : ∀ i j : Fin 3, checkRuleTyping language (rewrite (i,j)) BinderScope.empty state = true := by decide +kernel
   exact all x y
@@ -156,7 +156,7 @@ theorem physical_order :
     have formed := RegularFirstPassage.stochastic retry (ordered first second) valid
     change ExactFirstPassage.compile? (RegularFirstPassage.table retry (ordered first second))
       (RegularFirstPassage.goal accepted) (RegularFirstPassage.start (ordered first second) 0 0) = some ar at ha
-    obtain rfl := Option.some.inj (by simpa only [ExactFirstPassage.compile?,if_pos formed] using ha)
+    obtain rfl := Option.some.inj (by simpa only [ExactFirstPassage.compile?,ite_eq_left formed] using ha)
     exact ⟨p,hp,fun physical represented => exactRun Nat physical represented v fired⟩
   obtain ⟨p,hp,pos⟩ := audit 0 1 (2/3) RegularFirstPassage.Controls.ordered_firings.1
   obtain ⟨q,hq,neg⟩ := audit 1 0 0 RegularFirstPassage.Controls.ordered_firings.2

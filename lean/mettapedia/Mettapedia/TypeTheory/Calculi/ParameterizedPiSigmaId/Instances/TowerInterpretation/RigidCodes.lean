@@ -197,16 +197,16 @@ noncomputable def codeValue (c : DeclName) : ZFSet.{u} :=
   else if c = SystemF.allProp then allValue
   else ∅
 
-theorem codeValue_prop : codeValue.{u} SystemF.codes.prop = omega := if_pos rfl
+theorem codeValue_prop : codeValue.{u} SystemF.codes.prop = omega := ite_eq_left rfl
 
 theorem codeValue_holds : codeValue.{u} SystemF.codes.holds = holdsValue := by
-  rw [codeValue, if_neg holds_ne_prop, if_pos rfl]
+  rw [codeValue, ite_eq_right holds_ne_prop, ite_eq_left rfl]
 
 theorem codeValue_imp : codeValue.{u} SystemF.codes.imp = impValue := by
-  rw [codeValue, if_neg imp_ne.1, if_neg imp_ne.2, if_pos rfl]
+  rw [codeValue, ite_eq_right imp_ne.1, ite_eq_right imp_ne.2, ite_eq_left rfl]
 
 theorem codeValue_allProp : codeValue.{u} SystemF.allProp = allValue := by
-  rw [codeValue, if_neg allProp_ne.1, if_neg allProp_ne.2.1, if_neg allProp_ne.2.2, if_pos rfl]
+  rw [codeValue, ite_eq_right allProp_ne.1, ite_eq_right allProp_ne.2.1, ite_eq_right allProp_ne.2.2, ite_eq_left rfl]
 
 /-- The truth values lie in every level of the tower. -/
 theorem omega_mem_universeSet (h : CofinalInaccessibles.{u}) (k : Nat) :
@@ -364,7 +364,7 @@ def lamDeclared : Rules Tower.Head :=
 theorem lamDeclared_not_rigid : ¬ lamDeclared.Rigid := fun rigid => by
   have declared : lamDeclared.constantType lamName = some lamType := by
     show (if lamName = lamName then some lamType else none) = _
-    exact if_pos rfl
+    exact ite_eq_left rfl
   have h := rigid.lamFree declared
   cases h
 

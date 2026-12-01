@@ -407,7 +407,7 @@ theorem noncanonical_integer_spelling :
     simpa [spelling, Nat.ofDigitChars] using String.toNat?_eq_some_ofDigitChars digits
   have parsed : "01".toInt? = some 1 := String.toInt?_eq_some_of_toNat?_eq_some natural
   rw [integer_apply_iff, parsed]
-  simp [Int.toString_eq_repr, Int.repr_eq_if]
+  simp [Int.toString_eq_repr, Int.repr_eq_ite]
   decide
 
 theorem float_not_integer : ¬ Checked (.apply "1.0" []) "Integer" := by

@@ -100,7 +100,7 @@ private theorem terminalResolutionSeedRev_digits
       have hrest : ∀ next ∈ rest, Char.isDigit next = true := by
         intro next member
         exact allDigits next (List.mem_cons_of_mem char member)
-      simp only [List.cons_append, terminalResolutionSeedRev, hchar, if_true]
+      simp only [List.cons_append, terminalResolutionSeedRev, hchar, ite_true]
       rw [ih (char :: accumulator) hrest]
       simp [List.reverse_cons, List.append_assoc]
 
@@ -821,7 +821,7 @@ theorem residualFreshNames_lookup_length_ge (maxLength index : Nat)
         exact Nat.le_refl _
       · have hbeq : (source == head) = false := by simp [hsource]
         simp only [residualFreshNames, Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.lookup, hbeq,
-          Bool.false_eq_true, if_false] at hlookup
+          Bool.false_eq_true, ite_false] at hlookup
         have htail := ih (index + 1) hlookup
         omega
 
@@ -848,7 +848,7 @@ theorem residualFreshNames_lookup_injective (maxLength index : Nat)
         · exact hrightHead.symm
         · have hbeq : (right == head) = false := by simp [hrightHead]
           simp only [residualFreshNames, Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.lookup, hbeq,
-            Bool.false_eq_true, if_false] at hright
+            Bool.false_eq_true, ite_false] at hright
           have hlong := residualFreshNames_lookup_length_ge maxLength
             (index + 1) tail right
             (residualFreshName (maxLength + index + 1)) hright
@@ -856,7 +856,7 @@ theorem residualFreshNames_lookup_injective (maxLength index : Nat)
           omega
       · have hleftBeq : (left == head) = false := by simp [hleftHead]
         simp only [residualFreshNames, Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.lookup, hleftBeq,
-          Bool.false_eq_true, if_false] at hleft
+          Bool.false_eq_true, ite_false] at hleft
         by_cases hrightHead : right = head
         · subst right
           simp [residualFreshNames, Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.lookup] at hright
@@ -868,7 +868,7 @@ theorem residualFreshNames_lookup_injective (maxLength index : Nat)
           omega
         · have hrightBeq : (right == head) = false := by simp [hrightHead]
           simp only [residualFreshNames, Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.lookup, hrightBeq,
-            Bool.false_eq_true, if_false] at hright
+            Bool.false_eq_true, ite_false] at hright
           exact ih (index + 1) left right target hleft hright
 
 /-- Every variable in a retained source-binding value belongs to the one
@@ -1967,7 +1967,7 @@ theorem installBuiltClauses_clauseIndexCoherent (w : PWorld)
   intro hready
   unfold installBuiltClauses at hready ⊢
   simp only at hready ⊢
-  rw [if_pos hready]
+  rw [ite_eq_left hready]
   rfl
 
 theorem installBuiltClauses_spaceIndexCoherent (w : PWorld)
@@ -4759,12 +4759,12 @@ private theorem subst_lookup_mem (binding : Subst) (name : String)
       rcases entry with ⟨headName, headValue⟩
       by_cases hname : name = headName
       · subst headName
-        simp only [Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.lookup, beq_self_eq_true, if_true,
+        simp only [Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.lookup, beq_self_eq_true, ite_true,
           Option.some.injEq] at hlookup
         subst headValue
         simp
       · have hbeq : (name == headName) = false := by simp [hname]
-        simp only [Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.lookup, hbeq, Bool.false_eq_true, if_false]
+        simp only [Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.lookup, hbeq, Bool.false_eq_true, ite_false]
           at hlookup
         exact List.mem_cons_of_mem (headName, headValue) (ih hlookup)
 
@@ -4792,7 +4792,7 @@ theorem subst_lookup_of_mem_of_keys_nodup (binding : Subst)
           subst name
           exact hnodup.1 hnameMem
         have hbeq : (name == headName) = false := by simp [hdifferent]
-        simp only [Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.lookup, hbeq, Bool.false_eq_true, if_false]
+        simp only [Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.lookup, hbeq, Bool.false_eq_true, ite_false]
         exact ih hnodup.2 htail
 
 /-- One-pass application of a captured specialization binding is
@@ -4905,12 +4905,12 @@ private theorem lookup_map_apply (copy source : Subst) (name : String)
       rcases entry with ⟨headName, headValue⟩
       by_cases hname : name = headName
       · subst headName
-        simp only [Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.lookup, beq_self_eq_true, if_true,
+        simp only [Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.lookup, beq_self_eq_true, ite_true,
           Option.some.injEq] at hlookup
         subst headValue
         simp [Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.lookup]
       · have hbeq : (name == headName) = false := by simp [hname]
-        simp only [Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.lookup, hbeq, Bool.false_eq_true, if_false]
+        simp only [Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.lookup, hbeq, Bool.false_eq_true, ite_false]
           at hlookup
         simpa [Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.lookup, hbeq] using ih hlookup
 
@@ -5441,7 +5441,7 @@ theorem specializationBindingExactlySupported_witness
   | nil => contradiction
   | cons entry rest =>
       unfold specializationBindingExactlySupported at hsupported
-      simp only [List.isEmpty_cons, Bool.false_eq_true, if_false] at hsupported
+      simp only [List.isEmpty_cons, Bool.false_eq_true, ite_false] at hsupported
       split at hsupported
       · contradiction
       · split at hsupported
@@ -7192,7 +7192,7 @@ private theorem resolveFoldStep_preserves
     simp only [resolveFoldStep, freshenResolutionClause]
     rw [← hparams, ← hresult]
     simp only [harity, hparamsTrue, hresultTrue,
-      Bool.not_true, Bool.false_eq_true, if_false]
+      Bool.not_true, Bool.false_eq_true, ite_false]
     exact ⟨trivial, .cons (.branch _ _ _ _ hrenamed) altsRel⟩
 
 private theorem resolveFold_preserves
@@ -7328,7 +7328,7 @@ private theorem resolveFoldStep_rawArgs_preserves
         prologMatchCompat (subst b res) clause.result = true := by
       cases h : prologMatchCompat (subst b res) clause.result <;> simp_all
     simp only [resolveFoldStep, harity, hparamsTrue, hresultTrue,
-      Bool.not_true, Bool.false_eq_true, if_false]
+      Bool.not_true, Bool.false_eq_true, ite_false]
     exact ⟨trivial, .cons (.branch _ _ _) altsRel⟩
 
 private theorem resolveFold_rawArgs_preserves

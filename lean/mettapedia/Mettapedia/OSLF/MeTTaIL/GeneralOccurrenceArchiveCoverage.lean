@@ -193,7 +193,7 @@ theorem expansion_visit_jobs (request : Request) (state : State request) (task :
       · rename_i fresh
         simp only [List.mem_singleton] at visited
         subst candidate
-        rw [if_neg fresh]
+        rw [ite_eq_right fresh]
         obtain ⟨frame, same, jobSame, active⟩ := ruleTasks_frame request representative job member
         exact ⟨frame, same, jobSame, by simp only [List.mem_append]; exact Or.inl (Or.inl active)⟩
   | incoming candidate edges =>

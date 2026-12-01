@@ -210,7 +210,7 @@ private theorem retireFirst_live_projection
         intro candidate member
         exact closed candidate (by simp [member])
       by_cases hit : entry.id = id ∧ entry.erased = none
-      · simp only [retireFirst, hit, and_self, if_true,
+      · simp only [retireFirst, hit, and_self, ite_true,
           Option.some.injEq] at retired
         subst after
         have entryVisible : entry.visibleAt generation = true := by
@@ -230,7 +230,7 @@ private theorem retireFirst_live_projection
             hit.1, hit.2, ?_⟩
         · simp [entryVisible]
         · simp only [List.filter_cons, retiredInvisibleId,
-            Bool.false_eq_true, if_false, List.nil_append]
+            Bool.false_eq_true, ite_false, List.nil_append]
           exact restStable
         · intro candidate member
           simp only [List.mem_cons] at member

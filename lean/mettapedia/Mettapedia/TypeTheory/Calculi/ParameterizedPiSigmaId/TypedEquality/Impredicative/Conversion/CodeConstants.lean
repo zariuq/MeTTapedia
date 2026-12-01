@@ -417,23 +417,23 @@ theorem valid_codeN
   have declared₀ := declared
   unfold Codes.codeType at declared
   by_cases hp : c = K.prop
-  · rw [if_pos hp] at declared
+  · rw [ite_eq_left hp] at declared
     cases declared
     rw [hp]
     exact valid_propN laws read
-  rw [if_neg hp] at declared
+  rw [ite_eq_right hp] at declared
   by_cases hh : c = K.holds
-  · rw [if_pos hh] at declared
+  · rw [ite_eq_left hh] at declared
     cases declared
     subst hh
     exact valid_holdsN laws read declared₀ validType partsType
-  rw [if_neg hh] at declared
+  rw [ite_eq_right hh] at declared
   by_cases hi : c = K.imp
-  · rw [if_pos hi] at declared
+  · rw [ite_eq_left hi] at declared
     cases declared
     subst hi
     exact valid_impN laws read declared₀ validType
-  rw [if_neg hi] at declared
+  rw [ite_eq_right hi] at declared
   cases carrier : K.quantifiers c with
   | some A =>
       rw [carrier] at declared

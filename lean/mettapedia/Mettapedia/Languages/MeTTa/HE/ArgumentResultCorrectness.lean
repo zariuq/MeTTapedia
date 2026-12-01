@@ -141,11 +141,11 @@ theorem interpretArgs_raw
               rw [interpretArgs]
               simp only [evalAtom_raw_positive, List.flatMap_cons, List.flatMap_nil,
                 bne_self_eq_false, Bool.false_and, Bool.false_eq_true,
-                if_false]
+                ite_false]
               rw [ih (fuel + 1) tailEnough]
               simp only [List.map_cons, List.map_nil,
                 argumentsSucceeded_packet, Bool.true_eq_false, argumentValues_packet,
-                List.append_nil, if_false]
+                List.append_nil, ite_false]
 
 /-- Arbitrary raw data in a successful packet cannot be mistaken for failure. -/
 theorem interpretArgs_raw_not_failed

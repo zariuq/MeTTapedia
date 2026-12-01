@@ -1024,7 +1024,7 @@ theorem key_of_card_zero {Γ : Ctx sig} :
       change Multiset.card (atoms a + atoms b) = 0 at h
       rw [Multiset.card_add] at h
       change key (parT a b) = none
-      rw [key_par, if_pos (by omega), key_of_card_zero a (by omega)]
+      rw [key_par, ite_eq_left (by omega), key_of_card_zero a (by omega)]
   | .op Op.nil .nil, _ => key_nil
   | .op Op.out args, h => by
       change Multiset.card ({cls (.op Op.out args)} : Multiset (Cls Γ Srt.pr)) = 0 at h
@@ -1065,7 +1065,7 @@ theorem key_invariant {Γ : Ctx sig} {s : Srt} {t u : Term sig Γ s}
     · exact key_par_comm _ _
     · exact key_par_assoc _ _ _
     · change key (parT (close _ .zero) nilT) = key (close _ .zero)
-      exact if_pos rfl
+      exact ite_eq_left rfl
     · change key (quoT (drpT (close _ .zero))) = key (close _ .zero)
       rw [key_name (close _ .zero)]
       change some (qcore (quoT (drpT (close _ .zero)))) = _
@@ -1143,19 +1143,19 @@ theorem drop_of_key {Γ : Ctx sig} :
       change key (parT a b) = some k at h
       rw [key_par] at h
       by_cases hb : Multiset.card (atoms b) = 0
-      · rw [if_pos hb] at h
+      · rw [ite_eq_left hb] at h
         obtain ⟨m, hp, hmk, hm⟩ := drop_of_key a k h
         have hbnil : EqClosure equations b nilT := cls_eq_iff.mp
           (cls_eq_of_atoms_eq (Multiset.card_eq_zero.mp hb))
         exact ⟨m, (equiv_parT hp hbnil).trans (parT_nil _), hmk, hm⟩
-      · rw [if_neg hb] at h
+      · rw [ite_eq_right hb] at h
         by_cases ha : Multiset.card (atoms a) = 0
-        · rw [if_pos ha] at h
+        · rw [ite_eq_left ha] at h
           obtain ⟨m, hp, hmk, hm⟩ := drop_of_key b k h
           have hanil : EqClosure equations a nilT := cls_eq_iff.mp
             (cls_eq_of_atoms_eq (Multiset.card_eq_zero.mp ha))
           exact ⟨m, (equiv_parT hanil hp).trans (nil_parT _), hmk, hm⟩
-        · rw [if_neg ha] at h
+        · rw [ite_eq_right ha] at h
           cases h
   | .op Op.nil .nil, k, h => by cases h
   | .op Op.out _, k, h => by cases h

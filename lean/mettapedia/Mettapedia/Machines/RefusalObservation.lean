@@ -269,12 +269,12 @@ theorem run_append (refuses : Nat → Bool) (guarded : Bool) (start : Nat) :
         simp only [Search.size] at bound
         simp only [List.cons_append, step]
         by_cases refusedHere : refuses attempts = true
-        · rw [if_pos refusedHere, if_pos refusedHere]
+        · rw [ite_eq_left refusedHere, ite_eq_left refusedHere]
           have := ih (refused :: more) rest (attempts + 1)
             (refusals + if counted then 1 else 0)
             (by simp only [weight, List.map_cons, List.sum_cons]; omega)
           simpa using this
-        · rw [if_neg refusedHere, if_neg refusedHere]
+        · rw [ite_eq_right refusedHere, ite_eq_right refusedHere]
           have := ih (next :: more) rest (attempts + 1) refusals
             (by simp only [weight, List.map_cons, List.sum_cons]; omega)
           simpa using this
@@ -337,7 +337,7 @@ theorem andThen_of_completed {first : Result Answer} (next : Nat → Nat → Res
     (first.andThen next).yields = first.yields ++ (next first.attempts first.refusals).yields ∧
       (first.andThen next).refusals = (next first.attempts first.refusals).refusals := by
   unfold Result.andThen
-  rw [if_pos done]
+  rw [ite_eq_left done]
   exact ⟨rfl, rfl⟩
 
 /-! ## The count never decreases, and a moved count stops the run -/
@@ -455,11 +455,11 @@ theorem moved_count_stops (refuses : Nat → Bool) (start : Nat) :
         simp only [Search.size] at bound
         simp only [step]
         by_cases refusedHere : refuses attempts = true
-        · rw [if_pos refusedHere]
+        · rw [ite_eq_left refusedHere]
           exact ih ⟨refused :: rest, attempts + 1, refusals + if counted then 1 else 0⟩
             (by simp only [weight, List.map_cons, List.sum_cons]; omega)
             (by dsimp only; split_ifs <;> omega) (by simp)
-        · rw [if_neg refusedHere]
+        · rw [ite_eq_right refusedHere]
           exact ih ⟨next :: rest, attempts + 1, refusals⟩
             (by simp only [weight, List.map_cons, List.sum_cons]; omega) moved (by simp)
 
@@ -498,10 +498,10 @@ theorem completed_unmoved (refuses : Nat → Bool) (start : Nat) :
   induction s with
   | answer a =>
     intro attempts _
-    rw [run_answer, if_neg (by simp)]
+    rw [run_answer, ite_eq_right (by simp)]
   | fail =>
     intro attempts _
-    rw [run_fail, if_neg (by simp)]
+    rw [run_fail, ite_eq_right (by simp)]
   | choice first second firstIh secondIh =>
     intro attempts done
     rw [run_choice] at done ⊢
@@ -514,16 +514,16 @@ theorem completed_unmoved (refuses : Nat → Bool) (start : Nat) :
     intro attempts done
     rw [run_acquire] at done ⊢
     by_cases refusedHere : refuses attempts = true
-    · rw [if_pos refusedHere] at done ⊢
+    · rw [ite_eq_left refusedHere] at done ⊢
       cases counted
-      · rw [if_neg Bool.false_ne_true, Nat.add_zero] at done ⊢
+      · rw [ite_eq_right Bool.false_ne_true, Nat.add_zero] at done ⊢
         exact refusedIh (attempts + 1) done
-      · rw [if_pos rfl] at done
+      · rw [ite_eq_left rfl] at done
         have := (moved_count_stops refuses start _ ⟨[refused], attempts + 1, start + 1⟩
           (Nat.lt_succ_self _) (by dsimp only; omega) (by simp)).2
         rw [this] at done
         exact absurd done Bool.false_ne_true
-    · rw [if_neg refusedHere] at done ⊢
+    · rw [ite_eq_right refusedHere] at done ⊢
       exact nextIh (attempts + 1) done
 
 /-- A counted refusal during a guarded run makes it incomplete. -/
@@ -554,11 +554,11 @@ theorem quiet_refusal_neutral (refuses : Nat → Bool) (start : Nat) :
   induction s with
   | answer a =>
     intro attempts _ _
-    rw [run_answer, if_neg (by simp)]
+    rw [run_answer, ite_eq_right (by simp)]
     simp [Search.answers]
   | fail =>
     intro attempts _ _
-    rw [run_fail, if_neg (by simp)]
+    rw [run_fail, ite_eq_right (by simp)]
     simp [Search.answers]
   | choice first second firstIh secondIh =>
     intro attempts neutral done
@@ -573,16 +573,16 @@ theorem quiet_refusal_neutral (refuses : Nat → Bool) (start : Nat) :
     obtain ⟨nextNeutral, refusedNeutral, fallback⟩ := neutral
     rw [run_acquire] at done ⊢
     by_cases refusedHere : refuses attempts = true
-    · rw [if_pos refusedHere] at done ⊢
+    · rw [ite_eq_left refusedHere] at done ⊢
       cases counted
-      · rw [if_neg Bool.false_ne_true, Nat.add_zero] at done ⊢
+      · rw [ite_eq_right Bool.false_ne_true, Nat.add_zero] at done ⊢
         exact (refusedIh (attempts + 1) refusedNeutral done).trans (fallback rfl)
-      · rw [if_pos rfl] at done
+      · rw [ite_eq_left rfl] at done
         have := (moved_count_stops refuses start _ ⟨[refused], attempts + 1, start + 1⟩
           (Nat.lt_succ_self _) (by dsimp only; omega) (by simp)).2
         rw [this] at done
         exact absurd done Bool.false_ne_true
-    · rw [if_neg refusedHere] at done ⊢
+    · rw [ite_eq_right refusedHere] at done ⊢
       exact nextIh (attempts + 1) nextNeutral done
 
 /-- An exact observation of a guarded run, with neutral quiet fallbacks, is the
@@ -617,11 +617,11 @@ theorem unrefused_exact (guarded : Bool) (start : Nat) :
   induction s with
   | answer a =>
     intro attempts
-    rw [run_answer, if_neg (by simp)]
+    rw [run_answer, ite_eq_right (by simp)]
     simp [Search.answers]
   | fail =>
     intro attempts
-    rw [run_fail, if_neg (by simp)]
+    rw [run_fail, ite_eq_right (by simp)]
     simp [Search.answers]
   | choice first second firstIh secondIh =>
     intro attempts
@@ -639,7 +639,7 @@ theorem unrefused_exact (guarded : Bool) (start : Nat) :
     · rw [refusals, secondSame]
   | acquire counted next refused nextIh _ =>
     intro attempts
-    rw [run_acquire, if_neg (by simp)]
+    rw [run_acquire, ite_eq_right (by simp)]
     obtain ⟨nextDone, nextAnswers, nextSame⟩ := nextIh (attempts + 1)
     exact ⟨nextDone, nextAnswers, nextSame⟩
 
@@ -648,7 +648,7 @@ theorem unrefused_observe (guarded : Bool) (start : Nat) (s : Search Answer) :
   unfold observe
   obtain ⟨done, answers, _⟩ := unrefused_exact (Answer := Answer) guarded start s 0
   dsimp only
-  rw [if_pos done, answers]
+  rw [ite_eq_left done, answers]
 
 /-! ## Controls -/
 

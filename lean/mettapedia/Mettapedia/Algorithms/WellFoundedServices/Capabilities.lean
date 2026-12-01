@@ -153,8 +153,8 @@ theorem runFor_step_incomplete :
   | k + 1, n, m, h => by
       simp only [runFor, step] at h
       by_cases ha : S.accept (S.candidate n) = true
-      · rw [dif_pos ha] at h; cases h
-      · rw [dif_neg ha] at h
+      · rw [dite_eq_left ha] at h; cases h
+      · rw [dite_eq_right ha] at h
         obtain ⟨hm, hi⟩ := runFor_step_incomplete k (n + 1) m h
         refine ⟨by omega, fun i h₁ h₂ => ?_⟩
         rcases Nat.eq_or_lt_of_le h₁ with rfl | h₁
@@ -181,9 +181,9 @@ theorem runFor_step_of_accept :
   | k + 1, n, i, h₁, h₂, hi => by
       simp only [runFor, step]
       by_cases ha : S.accept (S.candidate n) = true
-      · rw [dif_pos ha]
+      · rw [dite_eq_left ha]
         exact ⟨_, rfl⟩
-      · rw [dif_neg ha]
+      · rw [dite_eq_right ha]
         rcases Nat.eq_or_lt_of_le h₁ with rfl | h₁
         · exact absurd hi ha
         · exact runFor_step_of_accept k (n + 1) i h₁ (by omega) hi

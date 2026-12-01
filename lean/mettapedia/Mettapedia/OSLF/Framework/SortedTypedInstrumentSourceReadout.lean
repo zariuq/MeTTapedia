@@ -34,7 +34,7 @@ theorem optionTuple_some {Index : Type i} {Carrier : Index → Type j}
   classical
   have supplied : ∃ chosen : (index : Index) → Carrier index,
       ∀ index, some (tuple index) = some (chosen index) := ⟨tuple, fun _ => rfl⟩
-  rw [optionTuple, dif_pos supplied]
+  rw [optionTuple, dite_eq_left supplied]
   apply congrArg some
   funext index
   exact (Option.some.inj (supplied.choose_spec index)).symm

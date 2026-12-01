@@ -131,7 +131,7 @@ private theorem ofNat_toNat_of_unicodeScalar (value : Nat)
   have validNatural : value.isValidChar := by
     simp [isUnicodeScalar, Nat.isValidChar] at valid ⊢
     omega
-  rw [Char.ofNat, dif_pos validNatural]
+  rw [Char.ofNat, dite_eq_left validNatural]
   rfl
 
 def nameCharsValue (characters : List Char) : Atom :=

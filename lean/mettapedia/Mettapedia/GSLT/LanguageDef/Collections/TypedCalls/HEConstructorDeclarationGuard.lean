@@ -103,7 +103,7 @@ theorem node_uses_own_arrow {Bind Kind : Type} (ops : Ops Atom Bind Kind) (reads
     (arrow : ops.arrow row = some (formals, range)) :
     sourceNode ops reads true (.symbol head) values = sourceRows ops reads values [row] := by
   simp only [sourceNode, ordinary, annotationRead, no_expression_annotations rows head accepted values,
-    if_true, List.isEmpty_nil, headRead, List.any_cons, arrow, Option.isSome_some,
+    ite_true, List.isEmpty_nil, headRead, List.any_cons, arrow, Option.isSome_some,
     Bool.true_or]
 
 /-- This is the precise extra conclusion earned by the new declaration-only
@@ -134,7 +134,7 @@ theorem structural_question_uses_arrow {Value TypeAtom Bind Kind : Type}
     (ordinary : reads.classify head values = .ordinary)
     (headRead : reads.headRows head = [row]) (arrow : ops.arrow row = some (formals, range)) :
     sourceNode ops reads false head values = sourceRows ops reads values [row] := by
-  simp only [sourceNode, ordinary, Bool.false_eq_true, if_false, List.isEmpty_nil, if_true,
+  simp only [sourceNode, ordinary, Bool.false_eq_true, ite_false, List.isEmpty_nil, ite_true,
     headRead, List.any_cons, arrow, Option.isSome_some, Bool.true_or]
 
 theorem structural_count_earns_argument_check {Value TypeAtom Bind Kind : Type}

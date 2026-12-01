@@ -184,7 +184,7 @@ theorem eager_total (construct : Item → Value → Value)
       by_cases zero : parameter = 0
       · obtain ⟨result, done⟩ := eager_total construct callbackConstruct program programGood
           items parameter yes (bodyGood.1.strengthen yes id False.elim)
-        exact ⟨result, by rw [eager, if_pos zero]; exact done⟩
+        exact ⟨result, by rw [eager, ite_eq_left zero]; exact done⟩
       · obtain ⟨result, done⟩ := eager_total construct callbackConstruct program programGood
           items parameter no
           (bodyGood.2.strengthen no id (fun _ => Nat.pos_of_ne_zero zero))
@@ -193,7 +193,7 @@ theorem eager_total (construct : Item → Value → Value)
       by_cases empty : items = []
       · obtain ⟨result, done⟩ := eager_total construct callbackConstruct program programGood
           items parameter yes (bodyGood.1.strengthen yes False.elim id)
-        exact ⟨result, by rw [eager, if_pos empty]; exact done⟩
+        exact ⟨result, by rw [eager, ite_eq_left empty]; exact done⟩
       · obtain ⟨result, done⟩ := eager_total construct callbackConstruct program programGood
           items parameter no (bodyGood.2.strengthen no (fun _ => empty) id)
         exact ⟨result, by simp [eager, empty, done]⟩

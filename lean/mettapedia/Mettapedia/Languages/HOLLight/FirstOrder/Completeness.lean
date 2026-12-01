@@ -1267,19 +1267,19 @@ def deriveUnion : (firsts seconds : List LabeledTree) →
       if lower : first < second then
         fireAt (r := setRules[2]) (member_of_setRules calculus (List.getElem_mem _)) (rule_shape (by decide +kernel))
           [groundP first, treesP firsts, groundP second, treesP seconds, treesP (treeUnion firsts (second :: seconds))]
-          rfl (by simp [valid_treesP, valid_groundP]) rfl (by rw [treeUnion, if_pos lower]; rfl)
+          rfl (by simp [valid_treesP, valid_groundP]) rfl (by rw [treeUnion, ite_eq_left lower]; rfl)
           (.cons (deriveLt calculus first second lower) (.cons (deriveUnion firsts (second :: seconds)) .nil))
       else if upper : second < first then
         fireAt (r := setRules[3]) (member_of_setRules calculus (List.getElem_mem _)) (rule_shape (by decide +kernel))
           [groundP first, treesP firsts, groundP second, treesP seconds, treesP (treeUnion (first :: firsts) seconds)]
-          rfl (by simp [valid_treesP, valid_groundP]) rfl (by rw [treeUnion, if_neg lower, if_pos upper]; rfl)
+          rfl (by simp [valid_treesP, valid_groundP]) rfl (by rw [treeUnion, ite_eq_right lower, ite_eq_left upper]; rfl)
           (.cons (deriveLt calculus second first upper) (.cons (deriveUnion (first :: firsts) seconds) .nil))
       else
         have same : first = second := (lt_trichotomy first second).resolve_left lower |>.resolve_right upper
         fireAt (r := setRules[4]) (member_of_setRules calculus (List.getElem_mem _)) (rule_shape (by decide +kernel))
           [groundP first, treesP firsts, treesP seconds, treesP (treeUnion firsts seconds)]
           rfl (by simp [valid_treesP, valid_groundP]) rfl
-          (by rw [treeUnion, if_neg lower, if_neg upper, ← same]; rfl)
+          (by rw [treeUnion, ite_eq_right lower, ite_eq_right upper, ← same]; rfl)
           (.cons (deriveUnion firsts seconds) .nil)
 termination_by firsts seconds => firsts.length + seconds.length
 
@@ -1293,11 +1293,11 @@ def deriveErase (tree : LabeledTree) : (trees : List LabeledTree) →
       if same : first = tree then
         fireAt (r := setRules[6]) (member_of_setRules calculus (List.getElem_mem _)) (rule_shape (by decide +kernel))
           [groundP tree, treesP rest] rfl (by simp [valid_treesP, valid_groundP]) rfl
-          (by rw [treeErase, if_pos same, same]; rfl) .nil
+          (by rw [treeErase, ite_eq_left same, same]; rfl) .nil
       else
         fireAt (r := setRules[7]) (member_of_setRules calculus (List.getElem_mem _)) (rule_shape (by decide +kernel))
           [groundP tree, groundP first, treesP rest, treesP (treeErase tree rest)] rfl
-          (by simp [valid_treesP, valid_groundP]) rfl (by rw [treeErase, if_neg same]; rfl)
+          (by simp [valid_treesP, valid_groundP]) rfl (by rw [treeErase, ite_eq_right same]; rfl)
           (.cons (deriveNeq calculus tree first fun equal => same equal.symm) (.cons (deriveErase tree rest) .nil))
 
 include calculus in
@@ -1310,17 +1310,17 @@ def deriveInsert (tree : LabeledTree) : (trees : List LabeledTree) →
       if same : tree = first then
         fireAt (r := sortRules[1]) (member_of_sortRules calculus (List.getElem_mem _)) (rule_shape (by decide +kernel))
           [groundP tree, treesP rest] rfl (by simp [valid_treesP, valid_groundP]) rfl
-          (by rw [treeInsert, if_pos same, ← same]; rfl) .nil
+          (by rw [treeInsert, ite_eq_left same, ← same]; rfl) .nil
       else if lower : tree < first then
         fireAt (r := sortRules[2]) (member_of_sortRules calculus (List.getElem_mem _)) (rule_shape (by decide +kernel))
           [groundP tree, groundP first, treesP rest] rfl (by simp [valid_treesP, valid_groundP]) rfl
-          (by rw [treeInsert, if_neg same, if_pos lower]; rfl)
+          (by rw [treeInsert, ite_eq_right same, ite_eq_left lower]; rfl)
           (.cons (deriveLt calculus tree first lower) .nil)
       else
         have upper : first < tree := (lt_trichotomy tree first).resolve_left lower |>.resolve_left same
         fireAt (r := sortRules[3]) (member_of_sortRules calculus (List.getElem_mem _)) (rule_shape (by decide +kernel))
           [groundP tree, groundP first, treesP rest, treesP (treeInsert tree rest)] rfl
-          (by simp [valid_treesP, valid_groundP]) rfl (by rw [treeInsert, if_neg same, if_neg lower]; rfl)
+          (by simp [valid_treesP, valid_groundP]) rfl (by rw [treeInsert, ite_eq_right same, ite_eq_right lower]; rfl)
           (.cons (deriveLt calculus first tree upper) (.cons (deriveInsert tree rest) .nil))
 
 include calculus in
@@ -1369,14 +1369,14 @@ def deriveVarType : (entries : List (Ty × Ty)) → (name : Name) →
           (rule_shape (by decide +kernel))
           [groundP (encodeTy replacement), groundP (encodeName key), typeMapletsP rest] rfl
           (by simp [valid_groundP, valid_typeMapletsP]) rfl
-          (by subst same; simp only [SourceSubstitution.variableType, if_true]; rfl) .nil
+          (by subst same; simp only [SourceSubstitution.variableType, ite_true]; rfl) .nil
       else
         fireAt (r := typeActionRules[2]) (member_of_typeActionRules calculus (List.getElem_mem _))
           (rule_shape (by decide +kernel))
           [groundP (encodeTy replacement), groundP (encodeName key), typeMapletsP rest, groundP (encodeName name),
             groundP (encodeTy (SourceSubstitution.variableType rest name))] rfl
           (by simp [valid_groundP, valid_typeMapletsP]) rfl
-          (by simp only [SourceSubstitution.variableType, if_neg same]; rfl)
+          (by simp only [SourceSubstitution.variableType, ite_eq_right same]; rfl)
           (.cons (deriveNeq calculus _ _ fun equal => same (encodeName_injective equal))
             (.cons (deriveVarType rest name) .nil))
   | (replacement, .op operator arguments) :: rest, name =>

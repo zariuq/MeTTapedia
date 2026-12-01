@@ -132,7 +132,7 @@ theorem complete_frame_scoped (policy : Policy) (live : List Atom) (before : Fra
       · have apart : rename name ≠ rename "atom" := fun equal => same (injective equal)
         have stillFresh := HEFreshSyntaxBinding.other_stays_fresh policy before (rename "atom") (rename name)
           (HECollectionSquareRange.call lower upper) (fresh "atom") (fresh name) apart closed
-        simpa only [if_neg same] using HEFreshSyntaxBinding.resolve_fresh captured (rename name) stillFresh
+        simpa only [ite_eq_right same] using HEFreshSyntaxBinding.resolve_fresh captured (rename name) stillFresh
     simp only [CollectionStdlibSource.collapseBody, CollectionStdlibSource.app, renameTypeVars, Entry.Value.ofAtom,
       List.map_cons, List.map_nil, Frame.read, Entry.Value.substitute, resolved,
       HEFreshEquationFrames.Range.active_rebuild, HECollectionCollapseFunction.function, HECollectionCollapseFunction.body,

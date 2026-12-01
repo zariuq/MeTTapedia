@@ -126,14 +126,14 @@ private theorem buchi_has_path {S : Type u} [Finite S] {Act : Type v}
           lts environment (returnBody action) rfl target previous atPrevious
       have targetMember := (unfoldWinning target).mpr targetInner
       refine ⟨target, edge, targetMember, fun _ => ?_⟩
-      simp only [rank, dif_pos member, dif_pos targetMember]
+      simp only [rank, dite_eq_left member, dite_eq_left targetMember]
       omega
   let next : S → S := fun state =>
     if member : state ∈ winning then (nextExists state member).choose else state
   have nextSpec (state : S) (member : state ∈ winning) :
       lts.trans state action (next state) ∧ next state ∈ winning ∧
         (state ∉ accepting → rank (next state) < rank state) := by
-    simpa only [next, dif_pos member] using (nextExists state member).choose_spec
+    simpa only [next, dite_eq_left member] using (nextExists state member).choose_spec
   let system : LabeledSystem S Unit :=
     ⟨fun source _ target => decide (lts.trans source action target),
       fun state => decide (state ∈ accepting)⟩

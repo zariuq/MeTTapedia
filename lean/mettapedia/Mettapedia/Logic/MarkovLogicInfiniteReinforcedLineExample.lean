@@ -965,9 +965,9 @@ theorem reinforcedLine_originFalseDomainWallMass_le_invFactor_mul_originTrueQuer
                     M.finiteVolumeWeight Λ (reinforcedLineFlipPrefix n k x)
                       linePlusBoundary := by
                   rw [← hboost]
-            rw [if_pos hwallTrue]
+            rw [ite_eq_left hwallTrue]
             exact hweightInv.le.trans_eq
-              (congrArg (fun value => factor⁻¹ * value) (if_pos hsatTrue)).symm
+              (congrArg (fun value => factor⁻¹ * value) (ite_eq_left hsatTrue)).symm
           · simp [hwall]
     _ = factor⁻¹ *
         (∑ x : LocalAssignment LineNode Λ,
@@ -1035,7 +1035,7 @@ theorem reinforcedLine_originFalseQueryMass_le_sum_domainWallMass
       Finset.single_le_sum hnonneg hkRange
     have htermk : term k = M.finiteVolumeWeight Λ x linePlusBoundary := by
       simp [term, hwallAt]
-    exact (if_pos hsatFalse).le.trans ((congrArg (fun value => value ≤ ∑ j ∈ Finset.range (n + 1), term j) htermk).mp hsingle)
+    exact (ite_eq_left hsatFalse).le.trans ((congrArg (fun value => value ≤ ∑ j ∈ Finset.range (n + 1), term j) htermk).mp hsingle)
   · simp [hsatFalse]
 
 theorem reinforcedLine_originFalseQueryMass_le_wallFactorSum_mul_originTrueQueryMass

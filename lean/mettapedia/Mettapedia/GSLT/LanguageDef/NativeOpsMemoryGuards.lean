@@ -46,18 +46,18 @@ theorem extent_correspondence (count width : Word) :
     observeNat (targetExtent (encode count) (encode width)) = sourceExtent count width := by
   simp only [sourceExtent, targetExtent, encode_eq_zero]
   by_cases nonzero : width.val = 0
-  · simp only [nonzero, if_true, observeNat, Except.map]
-  · simp only [nonzero, if_false]
+  · simp only [nonzero, ite_true, observeNat, Except.map]
+  · simp only [nonzero, ite_false]
     by_cases bounded : count.val * width.val < bound
     · have guard : ¬(BitVec.allOnes 64 / encode width < encode count) :=
         fun overflow => (Nat.not_le_of_lt bounded) ((extent_unsigned_guard count width nonzero).mp overflow)
-      simp only [guard, if_false, bounded, if_true, observeNat, Except.map, BitVec.toNat_mul,
+      simp only [guard, ite_false, bounded, ite_true, observeNat, Except.map, BitVec.toNat_mul,
         encode_toNat]
       simp only [bound] at bounded
       rw [Nat.mod_eq_of_lt bounded]
     · have guard : BitVec.allOnes 64 / encode width < encode count :=
         (extent_unsigned_guard count width nonzero).mpr (Nat.le_of_not_lt bounded)
-      simp only [guard, if_true, bounded, if_false, observeNat, Except.map]
+      simp only [guard, ite_true, bounded, ite_false, observeNat, Except.map]
 
 theorem sourceExtent_success {count width : Word} {bytes : Nat}
     (success : sourceExtent count width = .ok bytes) :
@@ -208,7 +208,7 @@ theorem slice_correspondence (length width start count : Word) (nonnull : Bool) 
       · simp [beyond, observeSlice, Except.map]
       · have within : start.val ≤ length.val := Nat.le_of_not_lt beyond
         rw [subtraction_without_underflow length start within]
-        simp only [beyond, false_or, if_false, encode_eq_zero]
+        simp only [beyond, false_or, ite_false, encode_eq_zero]
         by_cases tooLong : length.val - start.val < count.val
         · simp [tooLong, observeSlice, Except.map]
         · have offset : start.val * width.val < bound :=
@@ -384,7 +384,7 @@ theorem allocation_extent_correspondence (count width metadata liveBytes : Word)
       by_cases empty : bytes = 0
       · simp [empty, observeSlice, Except.map]
       · have nonempty : bytes.toNat ≠ 0 := by simpa [← BitVec.toNat_inj] using empty
-        simp only [empty, nonempty, if_false, Bool.or_eq_true, remaining_extent_guard, decide_eq_true_eq]
+        simp only [empty, nonempty, ite_false, Bool.or_eq_true, remaining_extent_guard, decide_eq_true_eq]
         split <;> simp_all [observeSlice, Except.map]
 
 theorem allocation_extent_result_iff (count width metadata liveBytes : Word)

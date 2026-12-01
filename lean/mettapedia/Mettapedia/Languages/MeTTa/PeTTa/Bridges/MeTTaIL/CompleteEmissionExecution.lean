@@ -156,7 +156,7 @@ theorem entry_raw (head : String) (arity : Nat) (known : StdLib.known head = fal
   intro index bounded
   unfold argumentIsRaw
   rw [known]
-  simp only [Bool.false_eq_true, if_false, emittedRuntime, SpaceSemantics.Program.append, List.any_append,
+  simp only [Bool.false_eq_true, ite_false, emittedRuntime, SpaceSemantics.Program.append, List.any_append,
     Bool.or_eq_true]
   refine .inr (List.any_eq_true.mpr ⟨declaration head arity, declared, ?_⟩)
   have inside : index < (List.replicate arity (Atom.symbol "Atom")).length := by simpa using bounded

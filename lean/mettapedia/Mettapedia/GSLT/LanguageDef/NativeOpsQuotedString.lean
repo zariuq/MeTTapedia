@@ -78,7 +78,7 @@ theorem body_plain (characters : List Char)
         fun character member => plain character (by simp [member])
       simp only [List.cons_append]
       rw [body?]
-      simp only [Nat.not_lt_of_ge first.2.2, if_false, ih tail, Option.map_some]
+      simp only [Nat.not_lt_of_ge first.2.2, ite_false, ih tail, Option.map_some]
       all_goals simp_all [PlainCharacter]
 
 theorem decode_plain (characters : List Char)

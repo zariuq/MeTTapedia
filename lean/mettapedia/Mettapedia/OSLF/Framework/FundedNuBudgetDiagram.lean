@@ -27,9 +27,9 @@ theorem classify_lower_representative (smaller larger : Nat) (within : smaller �
   | none => rfl
   | some length =>
       by_cases visible : length < larger
-      · simp only [classify, dif_pos visible, representative, Option.map_some]
+      · simp only [classify, dite_eq_left visible, representative, Option.map_some]
       · have invisible : ¬ length < smaller := by omega
-        simp only [classify, dif_neg visible, dif_neg invisible, representative, Option.map_none]
+        simp only [classify, dite_eq_right visible, dite_eq_right invisible, representative, Option.map_none]
 
 def restriction (smaller larger : Nat) (_within : smaller ≤ larger) : Class larger → Class smaller :=
   fun code => classify smaller (representative larger code)

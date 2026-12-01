@@ -69,7 +69,7 @@ noncomputable def productMap (F : C ⥤ D) (P : Dᵒᵖ ⥤ Type u) (A : Display
   Functor.whiskerLeft (precomposition (displayedToTotalElements A))
       (nativeComparison (Functor.Elements.precomp F.op P) A) ≫
     (Functor.isoWhiskerRight (codomainIso F P A)
-      (CategoryOfElements.π (restrictFamily F P A)).ran).hom
+      (Functor.Elements.π (restrictFamily F P A)).ran).hom
 
 /-- The natural comparison uses the already established native component. -/
 theorem productMap_app (F : C ⥤ D) (P : Dᵒᵖ ⥤ Type u) (A : DisplayedFamily P)

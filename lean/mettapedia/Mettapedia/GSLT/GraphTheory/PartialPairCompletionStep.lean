@@ -81,10 +81,10 @@ theorem code_inl_some_iff (pair : PartialPair) (support : Finset (Carrier pair))
         oldCode pair (support.toLeft, output) = token := by
   simp only [code]
   by_cases h : support = support.toLeft.map Function.Embedding.inl
-  · rw [if_pos h]
+  · rw [ite_eq_left h]
     exact ⟨fun hCode => ⟨h, Option.some.inj hCode⟩,
       fun hCode => congrArg some hCode.2⟩
-  · rw [if_neg h]
+  · rw [ite_eq_right h]
     constructor
     · intro hCode; cases hCode
     · intro hCode; exact (h hCode.1).elim
@@ -157,7 +157,7 @@ theorem code_none_of_fresh_mem (pair : PartialPair) (support : Finset (Carrier p
       hTwoSort ▸ hFresh
     obtain ⟨value, _, hValue⟩ := Finset.mem_map.mp hMember
     cases hValue
-  simp only [code, if_neg hNotPure]
+  simp only [code, ite_eq_right hNotPure]
 
 /-- Definedness at this step is exactly membership in the embedded old inputs. -/
 theorem domain_iff (pair : PartialPair) (input : (successor pair).web.FiniteSubsets ×

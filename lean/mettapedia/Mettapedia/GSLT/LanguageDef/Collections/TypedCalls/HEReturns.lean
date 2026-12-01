@@ -124,7 +124,7 @@ theorem evalAtom_expression {space : Space} {dispatch : GroundedDispatch} {head 
   have notAtom' : ¬type_ = Atom.symbol "Atom" := notAtom
   have notExpression' : ¬type_ = Atom.symbol "Expression" := notExpression
   rw [evalAtom]
-  simp only [clean, Bool.false_eq_true, if_false]
+  simp only [clean, Bool.false_eq_true, ite_false]
   simp [getMetaType, Atom.expressionType, Atom.symbolType, Atom.groundedType,
     Atom.variableType, Atom.atomType, Atom.unit, notAtom', notExpression', keep]
 
@@ -218,7 +218,7 @@ theorem he_returning (space : Space) (dispatch : GroundedDispatch) (range : Atom
   unfold heReturn resultTypeOf
   by_cases atomRange : range = Atom.atomType
   · subst atomRange
-    simp only [if_true, Evaluation.Dialect.he]
+    simp only [ite_true, Evaluation.Dialect.he]
     exact HECorrespondence.he_atom_demand space dispatch value bindings fuel live
   · simp [atomRange, Evaluation.Dialect.he]
 
@@ -291,13 +291,13 @@ theorem untyped_call_at_expected {space : Space} {dispatch : GroundedDispatch} {
   rw [interpretExpression]
   simp only [untyped, tuple, List.flatMap_cons, List.flatMap_nil, List.append_nil, invoked]
   have function : isFunctionType Atom.undefinedType = false := rfl
-  simp only [function, Bool.false_eq_true, if_false, List.nil_append, List.any_cons,
-    List.any_nil, Bool.not_false, beq_self_eq_true, Bool.or_true, Bool.or_false, if_true]
+  simp only [function, Bool.false_eq_true, ite_false, List.nil_append, List.any_cons,
+    List.any_nil, Bool.not_false, beq_self_eq_true, Bool.or_true, Bool.or_false, ite_true]
   split
   · rfl
   · next empty =>
       simp only [Bool.not_eq_true', Bool.not_eq_false] at empty
-      simp only [Bool.not_true, Bool.false_eq_true, if_false]
+      simp only [Bool.not_true, Bool.false_eq_true, ite_false]
       exact (List.isEmpty_iff.mp (by simpa using empty)).symm
 
 /-! ## A value at a type is a class test -/
@@ -440,7 +440,7 @@ theorem interpretArgs_values {space : Space} {dispatch : GroundedDispatch} {bind
         obtain ⟨k, rfl⟩ : ∃ k, fuel = k + 1 := ⟨fuel - 1, by omega⟩
         rw [evalAtom_grounded value valueClass.ground valueClass.notAtom valueClass.notGrounded
           bindings (by rw [valueClass.matchFuel_eq]; omega) live,
-          if_pos (List.forall₂_cons.mp passes).1]
+          ite_eq_left (List.forall₂_cons.mp passes).1]
       exact interpretArgs_cons_self first rest live
   | [], _ :: _, _, passes, _, _, _ => by cases passes
   | _ :: _, [], _, passes, _, _, _ => by cases passes
@@ -583,7 +583,7 @@ theorem value_call_classRun {space : Space} {dispatch : GroundedDispatch} {head 
         rw [ordinaryCallReturn_grounded,
           evalAtom_grounded answer.1 rangeClass.ground rangeClass.notAtom rangeClass.notGrounded
             answer.2 (by have := length_lt_matchFuel_arrow params range; rw [rangeClass.matchFuel_eq]; omega) live,
-          if_pos (passing.2 answer member)]
+          ite_eq_left (passing.2 answer member)]
       rw [List.flatMap_map, List.flatMap_congr each, ← List.map_eq_flatMap]
       exact keep_clean fun r member => by
         obtain ⟨answer, _, rfl⟩ := List.mem_map.mp member
@@ -683,7 +683,7 @@ theorem matchTypes_var_grounded (value : GroundedValue) (name : String) (binding
   have notUndefined' : ¬label = "%Undefined%" := fun h => notUndefined (by rw [h]; rfl)
   have notAtom' : ¬label = "Atom" := fun h => notAtom (by rw [h]; rfl)
   unfold matchTypes
-  rw [if_neg (by simp [Atom.undefinedType, Atom.atomType, notUndefined', notAtom']),
+  rw [ite_eq_right (by simp [Atom.undefinedType, Atom.atomType, notUndefined', notAtom']),
     matchAtoms_var_symbol]
   simp
 
@@ -720,12 +720,12 @@ theorem evalAtom_grounded_var {space : Space} {dispatch : GroundedDispatch}
     rw [matchTypes_var_grounded value name bindings notUndefined notAtom,
       mergeBindings_single_assign]
     rw [addVarBinding]
-    simp only [carries, Bindings.valuesConsistent, List.all_nil, if_true]
+    simp only [carries, Bindings.valuesConsistent, List.all_nil, ite_true]
     by_cases same : getGroundedType value = fixed
     · simp [same]
     · have distinct : (fixed == getGroundedType value) = false :=
         beq_eq_false_iff_ne.mpr (Ne.symm same)
-      rw [if_neg (by simp [distinct]), if_neg same,
+      rw [ite_eq_right (by simp [distinct]), ite_eq_right same,
         (matchAtoms_ground_ne fuel).1 fixed (getGroundedType value) fixedGround
           (getGroundedType_ground value) (Ne.symm same)]
       rfl
@@ -760,7 +760,7 @@ theorem eqStep_self {name : String} : ∀ (equalities : List (String × String))
       have contains : acc.contains name = true := by simpa using member
       unfold Bindings.eqStep
       rw [List.foldl_cons]
-      simp only [contains, Bool.not_true, Bool.and_false, Bool.false_eq_true, if_false]
+      simp only [contains, Bool.not_true, Bool.and_false, Bool.false_eq_true, ite_false]
       exact eqStep_self rest (fun e' member' => self e' (by simp [member'])) acc member
 
 theorem eqClassAux_self {name : String} {equalities : List (String × String)}
@@ -1062,7 +1062,7 @@ theorem evalAtom_head_selfMatch {space : Space} {dispatch : GroundedDispatch} {h
       [⟨bindings.assignments, bindings.equalities ++ List.replicate ((.symbol "->" ::
         (params ++ [range]) : List Atom).count (.var name)) (name, name)⟩] := by
     unfold matchTypes
-    rw [if_neg (by simp [arrowType, Atom.undefinedType, Atom.atomType]), selfMatch,
+    rw [ite_eq_right (by simp [arrowType, Atom.undefinedType, Atom.atomType]), selfMatch,
       List.flatMap_singleton]
     exact merged
   rw [evalAtom_symbol notEmpty notAtomType notSymbolType bindings (f + 1) live]
@@ -1158,7 +1158,7 @@ theorem valueSelves {space : Space} {dispatch : GroundedDispatch} {record : Bind
       obtain ⟨k, rfl⟩ : ∃ k, m = k + 1 := ⟨m - 1, by omega⟩
       rw [evalAtom_grounded value positionClass.ground positionClass.notAtom
         positionClass.notGrounded record (by rw [positionClass.matchFuel_eq]; omega) live,
-        if_pos passes.1]
+        ite_eq_left passes.1]
   | [], _ :: _, _, passes => by simp [classTests] at passes
   | _ :: _, [], _, passes => by simp [classTests] at passes
 
@@ -1212,7 +1212,7 @@ theorem param_range_call {space : Space} {dispatch : GroundedDispatch} {head : S
     intro m bound live
     obtain ⟨k, rfl⟩ : ∃ k, m = k + 3 := ⟨m - 3, by omega⟩
     rw [evalAtom_grounded_var value record (getGroundedType_ground value) notUndefined notAtom
-      k live, if_pos rfl]
+      k live, ite_eq_left rfl]
   have selves := List.rel_append (valueSelves (space := space) (dispatch := dispatch)
     (record := checkedRecord bindings name (getGroundedType value)) pre preValues preClasses
     passPre) (List.Forall₂.cons valueAtVariable (valueSelves post postValues postClasses passPost))
@@ -1241,7 +1241,7 @@ theorem param_range_call {space : Space} {dispatch : GroundedDispatch} {head : S
     have general := interpretFunction_general headEval (isEmptyOrError_symbol notEmpty)
       (getFunctionArgTypes_arrowType _ _) arguments live
     simp only [argumentsSucceeded_packet, argumentValues_packet, Bool.true_eq_false,
-      if_false] at general
+      ite_false] at general
     exact general
   have returnType : callReturnType (.var name) = .var name := by
     simp [callReturnType, Atom.expressionType]
@@ -1304,7 +1304,7 @@ theorem param_range_classRun {space : Space} {dispatch : GroundedDispatch} {head
     intro answer member
     rw [ordinaryCallReturn_grounded, evalAtom_grounded_var answer.1 (keeps answer member)
       (getGroundedType_ground value) (by rw [sameClass answer member]; exact notUndefined)
-      (by rw [sameClass answer member]; exact notAtom) g live, if_pos (sameClass answer member)]
+      (by rw [sameClass answer member]; exact notAtom) g live, ite_eq_left (sameClass answer member)]
   rw [List.flatMap_congr each, ← List.map_eq_flatMap]
   exact keep_clean fun r member => by
     obtain ⟨answer, _, rfl⟩ := List.mem_map.mp member
@@ -1333,7 +1333,7 @@ theorem matchTypes_class_var {expected : Atom} (expectedClass : ValueClass expec
   have notUndefined' : ¬label = "%Undefined%" := fun h => notUndefined (by rw [h]; rfl)
   have notAtom' : ¬label = "Atom" := fun h => expectedClass.notAtom (by rw [h]; rfl)
   unfold matchTypes
-  rw [if_neg (by simp [Atom.undefinedType, Atom.atomType, notUndefined', notAtom']),
+  rw [ite_eq_right (by simp [Atom.undefinedType, Atom.atomType, notUndefined', notAtom']),
     matchAtoms_symbol_var, List.flatMap_singleton]
   exact mergeBindings_single_assign_fresh unbound noEqualities fuel
 
@@ -1458,7 +1458,7 @@ theorem if_call {space : Space} {dispatch : GroundedDispatch} {name : String}
     have general := interpretFunction_general headEval (isEmptyOrError_symbol (by decide))
       (getFunctionArgTypes_arrowType _ _) arguments live
     simp only [argumentsSucceeded_packet, argumentValues_packet, Bool.true_eq_false,
-      if_false] at general
+      ite_false] at general
     exact general
   have returnType : callReturnType (.var name) = .var name := by
     simp [callReturnType, Atom.expressionType]
@@ -1678,7 +1678,7 @@ theorem keep_congr {first second : ResultSet}
       cases h : second.filter (fun r => !isErrorAtom r.1) with
       | nil => exact absurd h none
       | cons _ _ => rfl
-    simp only [full, Bool.not_false, if_true]
+    simp only [full, Bool.not_false, ite_true]
 
 /-- The evaluator's filter of a concatenation of filtered parts is its filter of
 the concatenation. -/
@@ -1787,7 +1787,7 @@ theorem Reads.sound {space : Space} {dispatch : GroundedDispatch} {expected : At
           undefinedClass.notGrounded bindings (by rw [undefinedClass.matchFuel_eq]; omega) live]
       have undefinedAccepts : accepts Atom.undefinedType (getGroundedType value) = true := by
         simp [accepts]
-      rw [if_pos undefinedAccepts]
+      rw [ite_eq_left undefinedAccepts]
       simp only [treat, List.flatMap_cons, List.flatMap_nil, List.append_nil, castAt]
       split
       · exact (keep_clean (by simp [isErrorAtom])).symm
@@ -1930,7 +1930,7 @@ theorem cast_would_be_error :
   have cast := evalAtom_grounded (space := castSpace) (dispatch := GroundedDispatch.none)
     (.string "s") numberClass.ground numberClass.notAtom numberClass.notGrounded Bindings.empty
     (fuel := 1) (by rw [numberClass.matchFuel_eq]) []
-  rw [if_neg (by decide)] at cast
+  rw [ite_eq_right (by decide)] at cast
   exact cast
 
 set_option maxHeartbeats 8000000 in

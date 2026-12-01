@@ -349,7 +349,7 @@ theorem lookupFirst_eq_some_iff {steps : Steps N V} :
     intro hc n v
     rw [lookupFirst_cons]
     by_cases hpn : p.1 = n
-    · rw [if_pos hpn]
+    · rw [ite_eq_left hpn]
       constructor
       · intro h
         injection h with h
@@ -360,7 +360,7 @@ theorem lookupFirst_eq_some_iff {steps : Steps N V} :
         · have hval := hc p (List.mem_cons_self) (n, v)
             (List.mem_cons_of_mem p ht) hpn
           simp [hval]
-    · rw [if_neg hpn, ih hc.tail]
+    · rw [ite_eq_right hpn, ih hc.tail]
       constructor
       · exact fun h => List.mem_cons_of_mem p h
       · intro hmem
@@ -396,20 +396,20 @@ theorem refineRun_of_consistent {steps : Steps N V} (hc : Consistent steps) :
         have hw : w = p.2 := hs p (List.mem_cons_self) w hsp
         refine ⟨s, by simp [hw], fun n => ?_⟩
         by_cases hn : n = p.1
-        · rw [if_pos hn, hn, hsp, hw]
-        · rw [if_neg hn]
+        · rw [ite_eq_left hn, hn, hsp, hw]
+        · rw [ite_eq_right hn]
     obtain ⟨s', hstepEq, hs'⟩ := hstep
     have hs'ok : ∀ q ∈ rest, ∀ w, s' q.1 = some w → w = q.2 := by
       intro q hq w hw
       rw [hs' q.1] at hw
       by_cases hqp : q.1 = p.1
-      · rw [if_pos hqp] at hw
+      · rw [ite_eq_left hqp] at hw
         injection hw with hw
         have hpq : p.2 = q.2 := hc p (List.mem_cons_self) q
           (List.mem_cons_of_mem p hq) hqp.symm
         rw [← hw]
         exact hpq
-      · rw [if_neg hqp] at hw
+      · rw [ite_eq_right hqp] at hw
         exact hs q (List.mem_cons_of_mem p hq) w hw
     obtain ⟨t, hrun, hsome, hnone⟩ := ih hc.tail s' hs'ok
     refine ⟨t, ?_, ?_, ?_⟩
@@ -419,20 +419,20 @@ theorem refineRun_of_consistent {steps : Steps N V} (hc : Consistent steps) :
     · intro n v hlook
       rw [lookupFirst_cons] at hlook
       by_cases hpn : p.1 = n
-      · rw [if_pos hpn] at hlook
+      · rw [ite_eq_left hpn] at hlook
         injection hlook with hlook
         have hbind : s' n = some v := by
-          rw [hs' n, if_pos hpn.symm, hlook]
+          rw [hs' n, ite_eq_left hpn.symm, hlook]
         exact refineRun_mono hrun n v hbind
-      · rw [if_neg hpn] at hlook
+      · rw [ite_eq_right hpn] at hlook
         exact hsome n v hlook
     · intro n hlook
       rw [lookupFirst_cons] at hlook
       by_cases hpn : p.1 = n
-      · rw [if_pos hpn] at hlook
+      · rw [ite_eq_left hpn] at hlook
         cases hlook
-      · rw [if_neg hpn] at hlook
-        rw [hnone n hlook, hs' n, if_neg (fun h => hpn h.symm)]
+      · rw [ite_eq_right hpn] at hlook
+        rw [hnone n hlook, hs' n, ite_eq_right (fun h => hpn h.symm)]
 
 /-- Refine rejects exactly the inconsistent step lists (from the empty
 store). -/
@@ -458,7 +458,7 @@ theorem refineRun_empty_eq_solveConj (steps : Steps N V) :
     refineRun (Store.empty : Store N V) steps = solveConj steps := by
   unfold solveConj
   by_cases hc : Consistent steps
-  · rw [if_pos hc]
+  · rw [ite_eq_left hc]
     obtain ⟨t, hrun, hsome, hnone⟩ :=
       refineRun_of_consistent hc Store.empty (fun p _ w hw => by cases hw)
     rw [hrun]
@@ -467,7 +467,7 @@ theorem refineRun_empty_eq_solveConj (steps : Steps N V) :
     cases hl : lookupFirst steps n with
     | none => rw [hnone n hl]; rfl
     | some v => rw [hsome n v hl]
-  · rw [if_neg hc]
+  · rw [ite_eq_right hc]
     exact refineRun_none_of_inconsistent hc
 
 /-- The shadow semantics disagrees with the conjunction reading on the
@@ -495,7 +495,7 @@ theorem solveConj_perm {l l' : Steps N V} (hp : l.Perm l') :
   unfold solveConj
   by_cases hc : Consistent l
   · have hc' : Consistent l' := hc.perm hp
-    rw [if_pos hc, if_pos hc']
+    rw [ite_eq_left hc, ite_eq_left hc']
     congr 1
     funext n
     cases hl : lookupFirst l n with
@@ -512,7 +512,7 @@ theorem solveConj_perm {l l' : Steps N V} (hp : l.Perm l') :
         rw [hl] at this
         cases this
   · have hc' : ¬ Consistent l' := fun h => hc (h.perm hp.symm)
-    rw [if_neg hc, if_neg hc']
+    rw [ite_eq_right hc, ite_eq_right hc']
 
 /-- Shadowing is essentially order-dependent: reversing the two steps
 changes the observable answer. -/
@@ -566,7 +566,7 @@ theorem observeStep_conflict_iff {s : Store N V} {p : N × V} {n : N}
   | some w =>
     by_cases hw : w = p.2
     · simp [hw]
-    · simp only [if_neg hw]
+    · simp only [ite_eq_right hw]
       constructor
       · intro h
         injection h with h1 h2 h3

@@ -75,7 +75,7 @@ theorem find?_bindParameter (bindings : Bindings) (parameter : String) (element 
     simp [bindParameter]
   · have skipped : (parameter == name) = false := by
       simpa [beq_iff_eq] using fun equal => same equal.symm
-    simp only [bindParameter, List.find?_cons, skipped, if_neg same]
+    simp only [bindParameter, List.find?_cons, skipped, ite_eq_right same]
     induction bindings with
     | nil => rfl
     | cons entry rest ih =>

@@ -1382,10 +1382,10 @@ theorem runSteps_success_orderedFF {σ : LPSignature}
                           | root rightRoot =>
                               simp only [hdr] at hstep
                               by_cases hroots : leftRoot = rightRoot
-                              · rw [if_pos hroots] at hstep
+                              · rw [ite_eq_left hroots] at hstep
                                 cases hstep
                                 exact ih { c with agenda := rest, phase := .compare } m rfl hrun hwf
-                              · rw [if_neg hroots] at hstep
+                              · rw [ite_eq_right hroots] at hstep
                                 cases hcl : c.memory.heap[leftRoot]? with
                                 | none =>
                                     simp only [hcl] at hstep
@@ -1441,7 +1441,7 @@ theorem runSteps_success_orderedFF {σ : LPSignature}
                                                           at hstep
                                                         by_cases hord :
                                                             leftRoot < rightRoot
-                                                        · rw [if_pos hord]
+                                                        · rw [ite_eq_left hord]
                                                             at hstep
                                                           cases hstep
                                                           exact
@@ -1449,7 +1449,7 @@ theorem runSteps_success_orderedFF {σ : LPSignature}
                                                               ih c m rest hphase
                                                               hcr (.inl hord)
                                                               hrun hwf
-                                                        · rw [if_neg hord]
+                                                        · rw [ite_eq_right hord]
                                                             at hstep
                                                           cases hstep
                                                           exact
@@ -1506,10 +1506,10 @@ theorem runSteps_success_orderedFF {σ : LPSignature}
                                                 simp only [hcl, hcr] at hstep
                                                 by_cases hsym :
                                                     symbolL = symbolR
-                                                · rw [if_pos hsym] at hstep
+                                                · rw [ite_eq_left hsym] at hstep
                                                   cases hstep
                                                   exact ih { c with agenda := rest, phase := .compare } m rfl hrun hwf
-                                                · rw [if_neg hsym] at hstep
+                                                · rw [ite_eq_right hsym] at hstep
                                                   cases hstep
                                                   exact absurd hrun
                                                     (beginRollback_no_success
@@ -1626,7 +1626,7 @@ theorem rollback_failure_exact {σ : LPSignature} [DecidableEq σ.constants]
           | zero =>
               cases hW
               have hcond : c.memory.trail.size = c.entryMark := hmark.symm
-              rw [if_pos hcond] at hstep
+              rw [ite_eq_left hcond] at hstep
               cases hstep
               cases reason with
               | unificationFailure =>
@@ -1644,12 +1644,12 @@ theorem rollback_failure_exact {σ : LPSignature} [DecidableEq σ.constants]
                 show ¬ (c.memory.trailMark = c.entryMark)
                 rw [htrail, hmark]
                 omega
-              rw [if_neg hne] at hstep
+              rw [ite_eq_right hne] at hstep
               have hlt : c.entryMark < c.memory.trail.size := by
                 show c.entryMark < c.memory.trailMark
                 rw [htrail, hmark]
                 omega
-              rw [if_pos hlt] at hstep
+              rw [ite_eq_left hlt] at hstep
               cases hW with
               | tail history hw =>
                   rw [Memory.undoLast_write hw] at hstep
@@ -1753,10 +1753,10 @@ theorem runSteps_failure_exact {σ : LPSignature}
                           | root rightRoot =>
                               simp only [hdr] at hstep
                               by_cases hroots : leftRoot = rightRoot
-                              · rw [if_pos hroots] at hstep
+                              · rw [ite_eq_left hroots] at hstep
                                 cases hstep
                                 exact ih { c with agenda := rest, phase := .compare } m m₀ k rfl hW hmark hrun
-                              · rw [if_neg hroots] at hstep
+                              · rw [ite_eq_right hroots] at hstep
                                 cases hcl : c.memory.heap[leftRoot]? with
                                 | none =>
                                     simp only [hcl] at hstep
@@ -1839,7 +1839,7 @@ theorem runSteps_failure_exact {σ : LPSignature}
                                                           at hstep
                                                         by_cases hord :
                                                             leftRoot < rightRoot
-                                                        · rw [if_pos hord]
+                                                        · rw [ite_eq_left hord]
                                                             at hstep
                                                           cases hstep
                                                           exact
@@ -1847,7 +1847,7 @@ theorem runSteps_failure_exact {σ : LPSignature}
                                                               ih c m m₀ k rest
                                                               hphase hW hmark
                                                               hrun
-                                                        · rw [if_neg hord]
+                                                        · rw [ite_eq_right hord]
                                                             at hstep
                                                           cases hstep
                                                           exact
@@ -1900,10 +1900,10 @@ theorem runSteps_failure_exact {σ : LPSignature}
                                                 simp only [hcl, hcr] at hstep
                                                 by_cases hsym :
                                                     symbolL = symbolR
-                                                · rw [if_pos hsym] at hstep
+                                                · rw [ite_eq_left hsym] at hstep
                                                   cases hstep
                                                   exact ih { c with agenda := rest, phase := .compare } m m₀ k rfl hW hmark hrun
-                                                · rw [if_neg hsym] at hstep
+                                                · rw [ite_eq_right hsym] at hstep
                                                   cases hstep
                                                   exact
                                                     beginRollback_failure_exact
@@ -1943,17 +1943,17 @@ theorem runSteps_failure_exact {σ : LPSignature}
                                                 by_cases hshape :
                                                     symbolL = symbolR ∧
                                                       argsL.size = argsR.size
-                                                · rw [if_pos hshape] at hstep
+                                                · rw [ite_eq_left hshape] at hstep
                                                   by_cases hseen :
                                                       seen c.visited leftRoot
                                                         rightRoot = true
-                                                  · rw [if_pos hseen] at hstep
+                                                  · rw [ite_eq_left hseen] at hstep
                                                     cases hstep
                                                     exact ih { c with agenda := rest, phase := .compare } m m₀ k rfl hW hmark hrun
-                                                  · rw [if_neg hseen] at hstep
+                                                  · rw [ite_eq_right hseen] at hstep
                                                     cases hstep
                                                     exact ih { c with agenda := argsL.toList.zip argsR.toList ++ rest, visited := orderedPair leftRoot rightRoot :: c.visited, phase := .compare } m m₀ k rfl hW hmark hrun
-                                                · rw [if_neg hshape] at hstep
+                                                · rw [ite_eq_right hshape] at hstep
                                                   cases hstep
                                                   exact
                                                     beginRollback_failure_exact

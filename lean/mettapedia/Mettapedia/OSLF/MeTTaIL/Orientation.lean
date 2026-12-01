@@ -149,12 +149,12 @@ variable {language decl}
 
 theorem mapData_variable {f : Pattern → Pattern} {type : TypeExpr} {pattern : Pattern}
     (isVar : isVariable pattern = true) : mapData language decl f type pattern = pattern := by
-  rw [mapData.eq_def, if_pos isVar]
+  rw [mapData.eq_def, ite_eq_left isVar]
 
 theorem mapData_data {f : Pattern → Pattern} {type : TypeExpr} {pattern : Pattern}
     (notVariable : isVariable pattern = false) (data : type = .base decl.dataSort) :
     mapData language decl f type pattern = f pattern := by
-  rw [mapData.eq_def, if_neg (by simp [notVariable]), if_pos data]
+  rw [mapData.eq_def, ite_eq_right (by simp [notVariable]), ite_eq_left data]
 
 theorem mapData_apply {f : Pattern → Pattern} {type : TypeExpr} (notData : type ≠ .base decl.dataSort)
     (label : String) (arguments : List Pattern) :
@@ -162,37 +162,37 @@ theorem mapData_apply {f : Pattern → Pattern} {type : TypeExpr} (notData : typ
       match paramTypes language label with
       | some types => .apply label (mapArgs language decl f types arguments)
       | none => .apply label arguments := by
-  rw [mapData.eq_def, if_neg (by simp [isVariable]), if_neg notData]
+  rw [mapData.eq_def, ite_eq_right (by simp [isVariable]), ite_eq_right notData]
 
 theorem mapData_lambda_arrow {f : Pattern → Pattern} (domain codomain : TypeExpr) (binder : Option String)
     (body : Pattern) :
     mapData language decl f (.arrow domain codomain) (.lambda binder body) =
       .lambda binder (mapData language decl f codomain body) := by
-  rw [mapData.eq_def, if_neg (by simp [isVariable]), if_neg (by simp)]
+  rw [mapData.eq_def, ite_eq_right (by simp [isVariable]), ite_eq_right (by simp)]
 
 theorem mapData_lambda_other {f : Pattern → Pattern} {type : TypeExpr} (notData : type ≠ .base decl.dataSort)
     (notArrow : ∀ domain codomain, type ≠ .arrow domain codomain) (binder : Option String) (body : Pattern) :
     mapData language decl f type (.lambda binder body) = .lambda binder body := by
-  rw [mapData.eq_def, if_neg (by simp [isVariable]), if_neg notData]
+  rw [mapData.eq_def, ite_eq_right (by simp [isVariable]), ite_eq_right notData]
   simp only
 
 theorem mapData_multiLambda_arrow {f : Pattern → Pattern} (domain codomain : TypeExpr) (arity : Nat)
     (binders : List String) (body : Pattern) :
     mapData language decl f (.arrow domain codomain) (.multiLambda arity binders body) =
       .multiLambda arity binders (mapData language decl f codomain body) := by
-  rw [mapData.eq_def, if_neg (by simp [isVariable]), if_neg (by simp)]
+  rw [mapData.eq_def, ite_eq_right (by simp [isVariable]), ite_eq_right (by simp)]
 
 theorem mapData_multiLambda_other {f : Pattern → Pattern} {type : TypeExpr} (notData : type ≠ .base decl.dataSort)
     (notArrow : ∀ domain codomain, type ≠ .arrow domain codomain) (arity : Nat) (binders : List String)
     (body : Pattern) :
     mapData language decl f type (.multiLambda arity binders body) = .multiLambda arity binders body := by
-  rw [mapData.eq_def, if_neg (by simp [isVariable]), if_neg notData]
+  rw [mapData.eq_def, ite_eq_right (by simp [isVariable]), ite_eq_right notData]
   simp only
 
 theorem mapData_subst {f : Pattern → Pattern} {type : TypeExpr} (notData : type ≠ .base decl.dataSort)
     (body replacement : Pattern) :
     mapData language decl f type (.subst body replacement) = .subst body replacement := by
-  rw [mapData.eq_def, if_neg (by simp [isVariable]), if_neg notData]
+  rw [mapData.eq_def, ite_eq_right (by simp [isVariable]), ite_eq_right notData]
 
 theorem mapData_collection {f : Pattern → Pattern} {type : TypeExpr} (notData : type ≠ .base decl.dataSort)
     (kind : CollType) (elements : List Pattern) (rest : Option String) :
@@ -200,7 +200,7 @@ theorem mapData_collection {f : Pattern → Pattern} {type : TypeExpr} (notData 
       match elementType language type kind with
       | some element => .collection kind (mapList language decl f element elements) rest
       | none => .collection kind elements rest := by
-  rw [mapData.eq_def, if_neg (by simp [isVariable]), if_neg notData]
+  rw [mapData.eq_def, ite_eq_right (by simp [isVariable]), ite_eq_right notData]
 
 mutual
   /-- **Traversals fuse**, when the inner function never turns a datum into a variable. -/
@@ -303,11 +303,11 @@ end
 
 theorem dataOf_variable {type : TypeExpr} {pattern : Pattern} (isVar : isVariable pattern = true) :
     dataOf language decl type pattern = [] := by
-  rw [dataOf.eq_def, if_pos isVar]
+  rw [dataOf.eq_def, ite_eq_left isVar]
 
 theorem dataOf_data {type : TypeExpr} {pattern : Pattern} (notVariable : isVariable pattern = false)
     (data : type = .base decl.dataSort) : dataOf language decl type pattern = [pattern] := by
-  rw [dataOf.eq_def, if_neg (by simp [notVariable]), if_pos data]
+  rw [dataOf.eq_def, ite_eq_right (by simp [notVariable]), ite_eq_left data]
 
 theorem dataOf_apply {type : TypeExpr} (notData : type ≠ .base decl.dataSort) (label : String)
     (arguments : List Pattern) :
@@ -315,16 +315,16 @@ theorem dataOf_apply {type : TypeExpr} (notData : type ≠ .base decl.dataSort) 
       match paramTypes language label with
       | some types => dataArgs language decl types arguments
       | none => [] := by
-  rw [dataOf.eq_def, if_neg (by simp [isVariable]), if_neg notData]
+  rw [dataOf.eq_def, ite_eq_right (by simp [isVariable]), ite_eq_right notData]
 
 theorem dataOf_lambda_arrow (domain codomain : TypeExpr) (binder : Option String) (body : Pattern) :
     dataOf language decl (.arrow domain codomain) (.lambda binder body) = dataOf language decl codomain body := by
-  rw [dataOf.eq_def, if_neg (by simp [isVariable]), if_neg (by simp)]
+  rw [dataOf.eq_def, ite_eq_right (by simp [isVariable]), ite_eq_right (by simp)]
 
 theorem dataOf_multiLambda_arrow (domain codomain : TypeExpr) (arity : Nat) (binders : List String) (body : Pattern) :
     dataOf language decl (.arrow domain codomain) (.multiLambda arity binders body) =
       dataOf language decl codomain body := by
-  rw [dataOf.eq_def, if_neg (by simp [isVariable]), if_neg (by simp)]
+  rw [dataOf.eq_def, ite_eq_right (by simp [isVariable]), ite_eq_right (by simp)]
 
 theorem dataOf_collection {type : TypeExpr} (notData : type ≠ .base decl.dataSort) (kind : CollType)
     (elements : List Pattern) (rest : Option String) :
@@ -332,7 +332,7 @@ theorem dataOf_collection {type : TypeExpr} (notData : type ≠ .base decl.dataS
       match elementType language type kind with
       | some element => dataList language decl element elements
       | none => [] := by
-  rw [dataOf.eq_def, if_neg (by simp [isVariable]), if_neg notData]
+  rw [dataOf.eq_def, ite_eq_right (by simp [isVariable]), ite_eq_right notData]
 
 mutual
   /-- **Traversals agree** when their functions agree on the data the term holds. -/
@@ -471,10 +471,10 @@ theorem read_multiply (constant : String → Option G) (left right : Pattern) :
       match read decl constant left, read decl constant right with
       | some x, some y => some (x * y)
       | _, _ => none := by
-  rw [read, if_pos rfl]
+  rw [read, ite_eq_left rfl]
 
 theorem read_unit (constant : String → Option G) : read decl constant (.apply decl.unit []) = some 1 := by
-  rw [read, if_pos rfl]
+  rw [read, ite_eq_left rfl]
 
 theorem read_variable (constant : String → Option G) {datum : Pattern} (isVar : isVariable datum = true) :
     read decl constant datum = none := by

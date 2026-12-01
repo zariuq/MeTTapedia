@@ -48,7 +48,7 @@ theorem sorted_instance_listed {L : LanguageDef} {bound : List TypeExpr} {type :
     cases premises
     apply List.mem_flatMap.mpr
     refine ⟨e, member, List.mem_flatMap.mpr ⟨dir, by cases dir <;> simp, ?_⟩⟩
-    exact List.mem_filterMap.mpr ⟨_, matched, by simp only [raw, allowed e member dir _ _ typed, if_true, applied]⟩
+    exact List.mem_filterMap.mpr ⟨_, matched, by simp only [raw, allowed e member dir _ _ typed, ite_true, applied]⟩
   | declared member raw _prem _specIs _object matched _typed _bindings _spliced applied =>
     rename_i e dir _scope _spec bs
     apply List.mem_flatMap.mpr

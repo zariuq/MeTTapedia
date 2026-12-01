@@ -278,7 +278,7 @@ theorem tower_union_mem {s : ℕ → ZFSet.{u}} (chain : StageChain s) {C : ZFSe
   have index_natCode : ∀ n, index (natCode.{u} n) = n := by
     intro n
     have hx : ∃ m, natCode.{u} m = natCode.{u} n := ⟨n, rfl⟩
-    simp only [index, dif_pos hx]
+    simp only [index, dite_eq_left hx]
     exact natCode_injective (Classical.choose_spec hx)
   let image := replacement ZFSet.omega (fun x => s (index x))
   have image_mem : image ∈ C :=

@@ -230,7 +230,7 @@ theorem connective_separation :
   change (himp half quarter).val = 1 / 4 ∧ (productImp half quarter).val = 1 / 2 ∧
     half * half ≠ half ⊓ half
   refine ⟨?_, ?_, ?_⟩
-  · rw [himp, if_neg (by norm_num [half, quarter] : ¬ half.val ≤ quarter.val)]
+  · rw [himp, ite_eq_right (by norm_num [half, quarter] : ¬ half.val ≤ quarter.val)]
   · rw [productImp_val_of_ne _ _ (by norm_num [half])]
     norm_num [half, quarter]
   · intro h

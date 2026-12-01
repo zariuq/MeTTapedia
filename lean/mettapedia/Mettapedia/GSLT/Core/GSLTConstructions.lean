@@ -769,8 +769,8 @@ theorem exists_policy_not_factoring (erase : Elaborated → Compact)
     fun compactPolicy equal => ?_⟩
   have atX := congrFun equal x
   have atY := congrFun equal y
-  rw [if_pos rfl] at atX
-  rw [if_neg (fun h => distinct h.symm)] at atY
+  rw [ite_eq_left rfl] at atX
+  rw [ite_eq_right (fun h => distinct h.symm)] at atY
   simp only [Function.comp_apply] at atX atY
   rw [identified] at atX
   exact separated (atX.trans atY.symm)

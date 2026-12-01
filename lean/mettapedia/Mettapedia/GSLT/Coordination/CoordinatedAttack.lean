@@ -83,8 +83,8 @@ def senderOf (n : ℕ) : Bool := decide (n % 2 = 0)
 theorem slot_senderOf (n : ℕ) : slot (n / 2) (senderOf n) = n := by
   unfold slot senderOf
   by_cases even : n % 2 = 0
-  · simp only [even, decide_true, if_true]; omega
-  · simp only [even, decide_false, Bool.false_eq_true, if_false]; omega
+  · simp only [even, decide_true, ite_true]; omega
+  · simp only [even, decide_false, Bool.false_eq_true, ite_false]; omega
 
 /-- No message to `p` is delivered. -/
 def Silent (delivered : Delivery) (p : Bool) : Prop := ∀ round, delivered round (!p) = false

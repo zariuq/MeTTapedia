@@ -286,7 +286,7 @@ theorem build_lower {Γ : Decls} {c : String} {ρ : Ty String} {Ts : List (Ty St
     have h1 : Ts.length = Ss.length := List.Forall₂.length_eq hj0
     have h2 : Ss.length = (args.map (stamp Γ)).length := List.Forall₂.length_eq below
     simpa using h1.trans h2
-  rw [stamp_ctor Γ c ρ Ts R rows split, if_pos len]
+  rw [stamp_ctor Γ c ρ Ts R rows split, ite_eq_left len]
   obtain ⟨X, hX, hsub⟩ := semCheck_lower ρ R Ts Ss _ Set.univ below ⟨θ0, trivial, hj0⟩
   refine ⟨⟨T0, θ0, hj0, hT0⟩, .inr ⟨X, hX, fun T hT => hsub ?_⟩⟩
   obtain ⟨θ, hj, hT⟩ := hT
@@ -309,7 +309,7 @@ theorem build_typed {Γ : Decls} {c : String} {ρ : Ty String} {Ts : List (Ty St
       have h2 : Ss.length = (args.map (stamp Γ)).length := List.Forall₂.length_eq below
       simpa using h1.trans h2
     obtain ⟨X, hX, -⟩ := semCheck_lower ρ R Ts Ss _ Set.univ below ⟨θ0, trivial, hj0⟩
-    rw [stamp_ctor Γ c ρ Ts R rows split, if_pos len] at h
+    rw [stamp_ctor Γ c ρ Ts R rows split, ite_eq_left len] at h
     simp only at h
     rw [h] at hX
     cases hX
@@ -394,11 +394,11 @@ theorem field_lower {Γ : Decls} {c : String} {ρ : Ty String} {Ts : List (Ty St
   by_cases len : Ts.length = args.length
   swap
   · exfalso
-    simp only [if_neg len] at below
+    simp only [ite_eq_right len] at below
     rcases below with h | ⟨X, hX, -⟩
     · cases h
     · simp at hX
-  simp only [if_pos len] at below
+  simp only [ite_eq_left len] at below
   rcases below with h | ⟨X, hX, hMX⟩
   · exact absurd h (semCheck_ne_nil ρ R Ts _ Set.univ (by simpa using len))
   obtain ⟨Θ', -, -, hXe, each⟩ := semCheck_ok_inv ρ R Ts _ Set.univ X ⟨fun _ => default, trivial⟩ hX
@@ -1477,7 +1477,7 @@ theorem buildSet_mono (Γ : Decls) (c : String) {kids kids' : List TySet}
       obtain ⟨ρ, Ts, R⟩ := r
       simp only [buildSet, hrow, len]
       by_cases hlen : Ts.length = kids'.length
-      · rw [if_pos hlen, if_pos hlen]
+      · rw [ite_eq_left hlen, ite_eq_left hlen]
         cases hs' : scan kids' with
         | any => exact le_none _
         | empty =>
@@ -1486,7 +1486,7 @@ theorem buildSet_mono (Γ : Decls) (c : String) {kids kids' : List TySet}
         | members Mss' =>
             dsimp only
             by_cases hall' : ∀ Ss ∈ Mss'.sections, (combo Ts R Ss).Nonempty
-            · rw [if_pos hall']
+            · rw [ite_eq_left hall']
               rcases hmem Mss' hs' with he | ⟨Mss, hs, each⟩
               · rw [he]
                 intro S hS
@@ -1495,13 +1495,13 @@ theorem buildSet_mono (Γ : Decls) (c : String) {kids kids' : List TySet}
                   fun Ss hSs => hall' Ss (sections_mono each hSs)
                 rw [hs]
                 dsimp only
-                rw [if_pos hall]
+                rw [ite_eq_left hall]
                 intro S hS
                 obtain ⟨Ss, hSs, rfl⟩ := List.mem_map.mp hS
                 exact List.mem_map_of_mem (sections_mono each hSs)
-            · rw [if_neg hall']
+            · rw [ite_eq_right hall']
               exact le_none _
-      · rw [if_neg hlen, if_neg hlen]
+      · rw [ite_eq_right hlen, ite_eq_right hlen]
         trivial
 
 /-- **A discharge decided on wider sets holds on narrower ones.** -/
@@ -1915,7 +1915,7 @@ theorem esc_conditions :
     rw [hentry]
     unfold buildSet
     rw [ctorRow_succ]
-    simp only [List.length_cons, List.length_nil, if_true, scan, Scan.cons]
+    simp only [List.length_cons, List.length_nil, ite_true, scan, Scan.cons]
     split_ifs with hall
     · intro S hS
       simpa [escSt, List.sections] using hS
@@ -1950,12 +1950,12 @@ theorem succ_one_fails : ¬ HEPasses decls "S" [num 1] := by
   rintro ⟨X, hX⟩
   obtain ⟨rows, split⟩ := ctorRow_spec ctorRow_succ
   rw [stamp_ctor decls "S" succRow [tc "Nat"] (tc "Nat") rows split] at hX
-  simp only [List.length_cons, List.length_nil, if_true, List.map_cons, List.map_nil, stamp_num] at hX
+  simp only [List.length_cons, List.length_nil, ite_true, List.map_cons, List.map_nil, stamp_num] at hX
   rw [ShapeTyping.Controls.semCheck_one _ _ (tc "Nat") [] "Grounded" {gc "Number"} [] Set.univ rfl] at hX
   have hne : ¬ (narrow Set.univ (tc "Nat") {gc "Number"}).Nonempty := by
     rintro ⟨θ, -, h⟩
     simp [tc, gc] at h
-  rw [if_neg hne] at hX
+  rw [ite_eq_right hne] at hX
   simp at hX
 
 /-- HE's run does not reach `(S 1)`: the static call builds `(S Z)`, and the
@@ -2046,7 +2046,7 @@ theorem fieldC_box :
   classical
   have hchk : CheckedTy (listT (tv "a")) := fun _ => rfl
   have hne : (fieldOf (tc "Box") (listT (tv "a")) {gc "Box"}).Nonempty := ⟨_, string_list_field⟩
-  simp only [fieldSetC, ctorRow_mkbox, List.getElem?_cons_zero, if_pos hchk, List.map_cons, List.map_nil]
+  simp only [fieldSetC, ctorRow_mkbox, List.getElem?_cons_zero, ite_eq_left hchk, List.map_cons, List.map_nil]
   simp [hne]
 
 /-- **A field the range does not fix is not bounded by the member**
@@ -2139,7 +2139,7 @@ theorem failing_lower_combination_builds :
   have hC : buildSetC decls "Cons" kids7 = some [] := by
     unfold buildSetC
     rw [ctorRow_cons]
-    simp only [kids7, List.length_cons, List.length_nil, if_true]
+    simp only [kids7, List.length_cons, List.length_nil, ite_true]
     rw [show scan [some [{gc "Number"}], some [{glist (gc "String")}]] =
         .members [[{gc "Number"}], [{glist (gc "String")}]] from rfl]
     dsimp only
@@ -2167,11 +2167,11 @@ theorem failing_lower_combination_builds :
     simp at hX
   · unfold buildSet
     rw [ctorRow_cons]
-    simp only [kids7, List.length_cons, List.length_nil, if_true]
+    simp only [kids7, List.length_cons, List.length_nil, ite_true]
     rw [show scan [some [{gc "Number"}], some [{glist (gc "String")}]] =
         .members [[{gc "Number"}], [{glist (gc "String")}]] from rfl]
     dsimp only
-    rw [sections7, if_neg]
+    rw [sections7, ite_eq_right]
     intro hall
     have := hall _ (List.mem_singleton_self _)
     rw [combo7] at this

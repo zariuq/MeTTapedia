@@ -101,8 +101,8 @@ theorem chain_lookup_linear (m : ℕ) : ((chainBody (m + 1)).nthCounted m).2 = m
         | zero => rfl
         | succ i =>
             simp only [List.map_cons, Forest.getCounted, treeBlocks, Nat.one_mul]
-            rw [if_neg (by omega), Nat.add_sub_cancel, ih i (by simpa using inside)]
-  simp only [chainBody, Body.nthCounted, List.length_nil, Nat.not_lt_zero, if_false, Nat.sub_zero, chain]
+            rw [ite_eq_right (by omega), Nat.add_sub_cancel, ih i (by simpa using inside)]
+  simp only [chainBody, Body.nthCounted, List.length_nil, Nat.not_lt_zero, ite_false, Nat.sub_zero, chain]
   rw [walk _ m (by simp)]
 
 /-- The chain breaks the skew ranks. -/

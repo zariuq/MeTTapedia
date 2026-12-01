@@ -441,12 +441,12 @@ theorem set_instance (laws : E.BagLaws) : Models (setPlan.over E) setTheory := b
       fresh x (Multiset.mem_coe.mpr member) rfl
     rw [view_over, view_over, over_run_add, Engine.rows_perform_bag laws]
     show List.foldl Delta.onBag _ (if x ∈ _ then [] else [.append x]) = _
-    rw [if_neg absent]
+    rw [ite_eq_right absent]
     rfl
   · rw [view_over] at member
     rw [view_over, view_over, over_run_add, Engine.rows_perform_bag laws]
     show List.foldl Delta.onBag _ (if x ∈ _ then [] else [.append x]) = _
-    rw [if_pos (Multiset.mem_coe.mp member)]
+    rw [ite_eq_left (Multiset.mem_coe.mp member)]
     rfl
 
 /-- The set, by a plan that does not read the rows. -/
@@ -678,11 +678,11 @@ theorem overlayOver_view (laws : E.BagLaws) (base : List α) (history : List (Co
               else if x ∈ (base : Multiset α) - E.rows state.1 then (E.append state.1 x, state.2)
               else state).2 = _
           by_cases own : x ∈ E.rows state.2
-          · rw [if_pos own, if_pos (Multiset.mem_coe.mpr own), laws.rows_erase]
-          · rw [if_neg own, if_neg (fun h => own (Multiset.mem_coe.mp h))]
+          · rw [ite_eq_left own, ite_eq_left (Multiset.mem_coe.mpr own), laws.rows_erase]
+          · rw [ite_eq_right own, ite_eq_right (fun h => own (Multiset.mem_coe.mp h))]
             by_cases inBase : x ∈ (base : Multiset α) - E.rows state.1
-            · rw [if_pos inBase, if_pos inBase, laws.rows_append]
-            · rw [if_neg inBase, if_neg inBase]
+            · rw [ite_eq_left inBase, ite_eq_left inBase, laws.rows_append]
+            · rw [ite_eq_right inBase, ite_eq_right inBase]
 
 end OverlayOver
 
@@ -785,10 +785,10 @@ theorem rows_needed {K : Type*} (laws : E.BagLaws) (P : Plan α)
   have before : ((E.rows ((P.over E).run [.add a]) : List α) : Multiset α).count b =
       ((E.rows ((P.over E).run []) : List α) : Multiset α).count b := by
     rw [← view_over, ← view_over, view_add_nil empty fresh a, view_nil empty,
-      Multiset.count_singleton, if_neg (Ne.symm different), Multiset.count_zero]
+      Multiset.count_singleton, ite_eq_right (Ne.symm different), Multiset.count_zero]
   have := count_foldl_onBag b (P.add (E.rows ((P.over E).run [])) b) before
   rw [refused, alone, Multiset.count_singleton_self, Multiset.count_singleton,
-    if_neg (Ne.symm different)] at this
+    ite_eq_right (Ne.symm different)] at this
   exact absurd this (by decide)
 
 end Necessity

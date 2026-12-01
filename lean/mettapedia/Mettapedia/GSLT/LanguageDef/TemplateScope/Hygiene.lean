@@ -665,7 +665,7 @@ theorem lams_elabMI : ∀ (t : Tm S X) (E : List X) (lv pv : X → Lv) (d : ℕ)
           by_cases hy : y ∈ ownM E b
           · simp [lvUpdate, hy, ownKey] at hk
           · refine ⟨_, rfl, ?_⟩
-            simp only [lvUpdate, hy, if_false]
+            simp only [lvUpdate, hy, ite_false]
             rcases hlv y with h | ⟨j, h1, h2, h3⟩
             · exact Or.inl h
             · exact Or.inr ⟨j, h1, by omega, h3⟩
@@ -677,7 +677,7 @@ theorem lams_elabMI : ∀ (t : Tm S X) (E : List X) (lv pv : X → Lv) (d : ℕ)
           · subst hz
             simp [lvUpdate] at hne
           · refine ⟨_, rfl, ?_⟩
-            simp only [lvUpdate, List.mem_singleton, hz, if_false]
+            simp only [lvUpdate, List.mem_singleton, hz, ite_false]
             obtain ⟨j, h1, h2⟩ := hpv z
             exact ⟨j, by omega, h2⟩
         · intro p hp
@@ -791,10 +791,10 @@ theorem tableMI_rule_some {κ : S} {r : ApplyRule S (Lv × X)}
     ∃ L, InProg L ∧ name L = κ ∧ defunRule name L = some r ∧
       (tableMI name B InProg).rank κ = B - lamLevel L := by
   by_cases hex : ∃ L, InProg L ∧ name L = κ
-  · have hr : (tableMI name B InProg).rule κ = defunRule name hex.choose := dif_pos hex
-    have hk : (tableMI name B InProg).rank κ = B - lamLevel hex.choose := dif_pos hex
+  · have hr : (tableMI name B InProg).rule κ = defunRule name hex.choose := dite_eq_left hex
+    have hk : (tableMI name B InProg).rank κ = B - lamLevel hex.choose := dite_eq_left hex
     exact ⟨hex.choose, hex.choose_spec.1, hex.choose_spec.2, hr ▸ h, hk⟩
-  · have hr : (tableMI name B InProg).rule κ = none := dif_neg hex
+  · have hr : (tableMI name B InProg).rule κ = none := dite_eq_right hex
     rw [hr] at h
     cases h
 
@@ -807,8 +807,8 @@ theorem tableMI_rule (hinj : ∀ L L', InProg L → InProg L' → name L = name 
       (tableMI name B InProg).rank (name L) = B - lamLevel L := by
   have hex : ∃ L', InProg L' ∧ name L' = name L := ⟨L, hL, rfl⟩
   have hc : hex.choose = L := hinj _ _ hex.choose_spec.1 hL hex.choose_spec.2
-  have hr : (tableMI name B InProg).rule (name L) = defunRule name hex.choose := dif_pos hex
-  have hk : (tableMI name B InProg).rank (name L) = B - lamLevel hex.choose := dif_pos hex
+  have hr : (tableMI name B InProg).rule (name L) = defunRule name hex.choose := dite_eq_left hex
+  have hk : (tableMI name B InProg).rank (name L) = B - lamLevel hex.choose := dite_eq_left hex
   rw [hc] at hr hk
   exact ⟨hr, hk⟩
 
@@ -816,7 +816,7 @@ open Classical in
 /-- A symbol that names no program lambda has no rule. -/
 theorem tableMI_rule_none {κ : S} (h : ∀ L, InProg L → name L ≠ κ) :
     (tableMI name B InProg).rule κ = none :=
-  dif_neg fun ⟨L, hL, he⟩ => h L hL he
+  dite_eq_right fun ⟨L, hL, he⟩ => h L hL he
 
 /-- **The table is well formed** when every program lambda sits at a level
 from 1 to `B`, with its binders scoped by level. -/
@@ -843,7 +843,7 @@ theorem tableMI_wf (hIn : ∀ L, InProg L → ∃ k, 1 ≤ k ∧ k ≤ B ∧ Lam
     obtain ⟨k, z, hk1, -, hx, -, hk, -⟩ := key κ r h
     rw [hk, hx]
     show (if k = 0 then none else some (B - k)) = _
-    rw [if_neg (by omega)]
+    rw [ite_eq_right (by omega)]
   · intro κ r h
     obtain ⟨-, -, -, -, -, -, -, L, hr, -, x, own, b, rfl⟩ := key κ r h
     exact (defunRule_wf name x own b hr).1
@@ -902,7 +902,7 @@ theorem tableMI_defunctionalizes
       · subst hj
         rfl
       · show CloTable.rankOK _ _ (if j = 0 then none else some (B - j)) = true
-        rw [if_neg hj]
+        rw [ite_eq_right hj]
         simp only [CloTable.rankOK, hrank, decide_eq_true_eq]
         omega
   · intro L hL

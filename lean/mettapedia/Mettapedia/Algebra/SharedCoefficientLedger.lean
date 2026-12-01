@@ -361,7 +361,7 @@ theorem selected_claimed [DecidableEq Identity] (entry : Nat) (owner : Owner)
     (handle entry owner world).claims factor.identity = some owner := by
   have member : factor.identity ∈ identities (selected entry world) :=
     List.mem_map.mpr ⟨factor, present, rfl⟩
-  simp only [handle, claimSnapshot, member, if_true]
+  simp only [handle, claimSnapshot, member, ite_true]
 
 /-- Handling a nested scope cannot move a contribution away from its existing
 owner, including one inherited from a shared producer. -/
@@ -450,7 +450,7 @@ theorem selectedSince_claimed [DecidableEq Identity] (capture : Ledger Identity 
     (handleSince capture owner world).claims factor.identity = some owner := by
   have member : factor.identity ∈ identities (selectedSince capture world) :=
     List.mem_map.mpr ⟨factor, present, rfl⟩
-  simp only [handleSince, claimSnapshot, member, if_true]
+  simp only [handleSince, claimSnapshot, member, ite_true]
 
 theorem handleSince_prior_claim_preserved [DecidableEq Identity]
     (capture : Ledger Identity Dependency V) (owner : Owner)

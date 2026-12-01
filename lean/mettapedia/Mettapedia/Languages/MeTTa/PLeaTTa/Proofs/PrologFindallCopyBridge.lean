@@ -633,7 +633,7 @@ theorem coveredRuntimeName_linked
     {alpha : List (LogicVar × String)} {identity : LogicVar}
     (covered : AlphaCovers alpha identity) :
     (identity, coveredRuntimeName alpha identity) ∈ alpha := by
-  simp only [coveredRuntimeName, dif_pos covered]
+  simp only [coveredRuntimeName, dite_eq_left covered]
   exact Classical.choose_spec covered
 
 /-- Choose the unique left identity paired with one right identity.  As with
@@ -659,7 +659,7 @@ theorem rightToLeftIdentity_of_mem
   have linked :
       ∃ candidateLeft, (candidateLeft, rightIdentity) ∈ pairs :=
     ⟨leftIdentity, member⟩
-  rw [rightToLeftIdentity, dif_pos linked]
+  rw [rightToLeftIdentity, dite_eq_left linked]
   exact shared.backward (Classical.choose_spec linked) member
 
 /-- Minimal independent support for one observed residual-variant value. -/

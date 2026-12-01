@@ -113,12 +113,12 @@ theorem runFrontier_add (first second : ℕ) (states : List State) :
   | succ first ih =>
       rw [show first + 1 + second = (first + second) + 1 by omega]
       by_cases stopped : states.all system.halted = true
-      · cases second <;> simp only [runFrontier, stopped, if_true]
+      · cases second <;> simp only [runFrontier, stopped, ite_true]
       · simp [runFrontier, stopped, ih]
 
 theorem runFrontier_halted (fuel : ℕ) (states : List State)
     (halted : states.all system.halted = true) : system.runFrontier fuel states = states := by
-  cases fuel <;> simp only [runFrontier, halted, if_true]
+  cases fuel <;> simp only [runFrontier, halted, ite_true]
 
 /-- Local halting must have no successors to justify distributing a synchronous
 frontier across independently serviced blocks. `OrderedSystem` itself does not
@@ -155,7 +155,7 @@ theorem runFrontier_append
       simp only [runFrontier_succ system stable, List.flatMap_append, ih]
 
 @[simp] theorem runFrontier_nil (fuel : ℕ) : system.runFrontier fuel [] = [] := by
-  cases fuel <;> simp only [runFrontier, List.all_nil, if_true]
+  cases fuel <;> simp only [runFrontier, List.all_nil, ite_true]
 
 /-- Independent local runs reproduce the synchronous frontier precisely when
 halted states are inert. Blocks stay in source order and duplicates remain. -/
@@ -510,7 +510,7 @@ theorem runFrontier (simulation : OccurrenceSimulation source target related) (f
   | succ fuel ih =>
       cases halted : states.all source.halted with
       | true =>
-          simp only [OrderedSystem.runFrontier, simulation.all_halted lists, halted, if_true]
+          simp only [OrderedSystem.runFrontier, simulation.all_halted lists, halted, ite_true]
           exact lists
       | false =>
           simp only [OrderedSystem.runFrontier, simulation.all_halted lists, halted]

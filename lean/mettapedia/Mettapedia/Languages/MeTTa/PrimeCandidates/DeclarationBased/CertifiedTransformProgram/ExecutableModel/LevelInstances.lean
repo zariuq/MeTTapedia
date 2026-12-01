@@ -125,10 +125,10 @@ def numRecLevel? (name : DeclName) : Option (LevelExpr Nat) :=
   | none => none
 
 @[simp] theorem jLevels?_jAt (lu lw : LevelExpr Nat) : jLevels? (jAt lu lw) = some (lu, lw) := by
-  simp only [jLevels?, jAt, readLevel_appendLevel, if_pos]
+  simp only [jLevels?, jAt, readLevel_appendLevel, ite_eq_left]
 
 @[simp] theorem numRecLevel?_numRecAt (lr : LevelExpr Nat) : numRecLevel? (numRecAt lr) = some lr := by
-  simp only [numRecLevel?, numRecAt, readLevel_appendLevel, if_pos]
+  simp only [numRecLevel?, numRecAt, readLevel_appendLevel, ite_eq_left]
 
 theorem jLevels?_eq_some {name : DeclName} {lu lw : LevelExpr Nat}
     (found : jLevels? name = some (lu, lw)) : name = jAt lu lw := by
@@ -173,7 +173,7 @@ theorem numRecLevel?_of_readLevel {name : DeclName} (none_ : readLevel name = no
 
 @[simp] theorem numRecLevel?_jAt (lu lw : LevelExpr Nat) : numRecLevel? (jAt lu lw) = none := by
   simp only [numRecLevel?, jAt, readLevel_appendLevel]
-  exact if_neg (appendLevel_ne_str jName lu .anonymous "num-rec")
+  exact ite_eq_right (appendLevel_ne_str jName lu .anonymous "num-rec")
 
 /-! ## The object package declares no instance -/
 
@@ -184,9 +184,9 @@ theorem objectRules_constantType_num (p : DeclName) (k : Nat) :
   have noEq : SetProfile.eqInstance? (.num p k) = none := rfl
   have code : programCodes.codeType (.num p k) = none := by
     simp only [Codes.codeType, programCodes, noAll, noEq, Option.map_none, Codes.equationCarrier,
-      if_true]
-    rw [if_neg (Lean.Name.noConfusion), if_neg (Lean.Name.noConfusion),
-      if_neg (Lean.Name.noConfusion)]
+      ite_true]
+    rw [ite_eq_right (Lean.Name.noConfusion), ite_eq_right (Lean.Name.noConfusion),
+      ite_eq_right (Lean.Name.noConfusion)]
   change (programCodes.codeType (.num p k)).orElse (fun _ => rules.constantType (.num p k)) = none
   rw [code]
   rfl
@@ -452,11 +452,11 @@ theorem objectRules_type_fixed {f : DeclName → DeclName}
           change (Codes.equationCarrier programCodes name).map programCodes.eqType = some _ at code
           cases found : SetProfile.eqInstance? name with
           | none =>
-              simp only [Codes.equationCarrier, programCodes, if_true, found, Option.map_none]
+              simp only [Codes.equationCarrier, programCodes, ite_true, found, Option.map_none]
                 at code
               cases code
           | some type =>
-              simp only [Codes.equationCarrier, programCodes, if_true, found, Option.map_some,
+              simp only [Codes.equationCarrier, programCodes, ite_true, found, Option.map_some,
                 Option.some.injEq] at code
               subst code
               simp only [Codes.eqType, Codes.propT, Tm.mapConst, Tm.mapConst_rename,
@@ -464,7 +464,7 @@ theorem objectRules_type_fixed {f : DeclName → DeclName}
   | none =>
       rw [code] at declared
       change (if true then allTypes name else none) = some type at declared
-      rw [if_pos rfl] at declared
+      rw [ite_eq_left rfl] at declared
       have mem : (name, type) ∈ declarations := mem_of_lookup declared
       simp only [declarations, List.mem_cons, Prod.mk.injEq, List.not_mem_nil, or_false] at mem
       rcases mem with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ |
@@ -568,7 +568,7 @@ theorem plainRules_step_mapConst {f : DeclName → DeclName}
           rw [SetProfile.allInstance?_eq_some found]
           exact fixName (plainName_allName type)
     · change (if true then (SetProfile.eqInstance? c).map typeTerm else none) = some A at carrier
-      rw [if_pos rfl] at carrier
+      rw [ite_eq_left rfl] at carrier
       cases found : SetProfile.eqInstance? c with
       | none => rw [found] at carrier; cases carrier
       | some type =>
@@ -582,7 +582,7 @@ theorem plainRules_step_mapConst {f : DeclName → DeclName}
           cases carrier
           exact mapConst_typeTerm fixes type
     · change (if true then (SetProfile.eqInstance? c).map typeTerm else none) = some A at carrier
-      rw [if_pos rfl] at carrier
+      rw [ite_eq_left rfl] at carrier
       cases found : SetProfile.eqInstance? c with
       | none => rw [found] at carrier; cases carrier
       | some type =>
@@ -703,17 +703,17 @@ section Instantiate
 variable (lu lw lr : LevelExpr Nat)
 
 @[simp] theorem instanceRenaming_j : instanceRenaming lu lw lr jName = jAt lu lw := by
-  simp only [instanceRenaming, if_pos]
+  simp only [instanceRenaming, ite_eq_left]
 
 @[simp] theorem instanceRenaming_numRec : instanceRenaming lu lw lr numRecName = numRecAt lr := by
   unfold instanceRenaming
-  rw [if_neg (by decide), if_pos rfl]
+  rw [ite_eq_right (by decide), ite_eq_left rfl]
 
 theorem instanceRenaming_plain : ∀ c, plainName c = true → instanceRenaming lu lw lr c = c := by
   intro c plain
   simp only [plainName, Bool.and_eq_true, bne_iff_ne, ne_eq] at plain
   unfold instanceRenaming
-  rw [if_neg plain.1.2, if_neg plain.2]
+  rw [ite_eq_right plain.1.2, ite_eq_right plain.2]
 
 /-- **The object package at every level without `sucMove`'s equation**: its
 declarations, and every rule of the object package other than `sucMove`'s
@@ -751,7 +751,7 @@ theorem objectRulesAtWithoutSucMove_renames :
     rw [objectRulesAt_other lu lw lr hj hr] at declared
     have fixName : instanceRenaming lu lw lr name = name := by
       unfold instanceRenaming
-      rw [if_neg hj, if_neg hr]
+      rw [ite_eq_right hj, ite_eq_right hr]
     rw [fixName, objectRules_type_fixed (instanceRenaming_plain lu lw lr) declared,
       objectRulesInstances_other (readLevel_of_declared declared)]
     exact declared

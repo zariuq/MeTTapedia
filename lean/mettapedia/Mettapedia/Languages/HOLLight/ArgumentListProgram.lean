@@ -118,6 +118,6 @@ theorem initial_eq (arity : Nat) (word : List Alphabet) :
             StackMachineComposition.leftKey, CertificateArgumentFraming.Execution.machine]
         · simp [inputKey, machine, StackMachineComposition.machine,
             StackMachineComposition.leftKey, CertificateArgumentFraming.Execution.machine] at same ⊢
-          simp only [dif_neg same]
+          simp only [dite_eq_right same]
 
 end Mettapedia.Languages.HOLLight.ArgumentListRendering.Program

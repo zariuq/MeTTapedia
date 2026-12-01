@@ -192,7 +192,7 @@ theorem compoundBindingBefore_readback :
   simp [Heap.readTerm, readTermFuel, readListFuel, compoundBindingBefore,
     compoundPairTerm, uSig]
   simp only [Bind.bind, Except.bind]
-  rw [dif_pos (by rfl)]
+  rw [dite_eq_left (by rfl)]
 
 theorem compoundBindingAfter_readback :
     Heap.readTerm compoundBindingAfter 2 =
@@ -200,7 +200,7 @@ theorem compoundBindingAfter_readback :
   simp [Heap.readTerm, readTermFuel, readListFuel, compoundBindingAfter,
     compoundPairTerm, uSig]
   simp only [Bind.bind, Except.bind]
-  rw [dif_pos (by rfl)]
+  rw [dite_eq_left (by rfl)]
 
 theorem finite_compound_readback_is_natural :
     ∃ beforeTerm afterTerm,

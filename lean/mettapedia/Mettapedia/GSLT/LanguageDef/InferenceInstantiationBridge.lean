@@ -227,7 +227,7 @@ theorem bindingsOfArguments?_lookup_eq_lookupArgumentAt? :
                   intro equal
                   exact differentName (Prod.mk.inj equal).1
                 rw [bindings_lookup_cons_ne differentName]
-                simp only [lookupArgumentAt?, if_neg differentFormal]
+                simp only [lookupArgumentAt?, ite_eq_right differentFormal]
                 exact inductionHypothesis namesParts.2 tailEq formal tailMember
 
 /-- Every declared formal has one exact checker lookup in a valid argument

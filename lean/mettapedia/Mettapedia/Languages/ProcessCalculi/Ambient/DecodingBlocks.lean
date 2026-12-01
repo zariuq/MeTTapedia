@@ -160,16 +160,16 @@ theorem decode_marker {label : String} (isMarker : label ∈ markers) (fuel : Na
   rw [readPlaced_succ]
   have filtered : (Pattern.apply label [top, .bvar count, liftBVars 0 count name] :: components).filter
       (placedAt top) = [.apply label [top, .bvar count, liftBVars 0 count name]] := by
-    rw [List.filter_cons, if_pos (by simp [placedAt, placeAt_ofMarker isMarker]), List.filter_eq_nil_iff.mpr
+    rw [List.filter_cons, ite_eq_left (by simp [placedAt, placeAt_ofMarker isMarker]), List.filter_eq_nil_iff.mpr
       (fun component member => by simp [apart component member])]
   rw [filtered, List.map_singleton]
   have nameVariable : isVariable (liftBVars 0 count name) = true := by
     cases name <;> simp [isVariable, liftBVars] at isName ⊢
-  simp only [readComponent, if_pos isMarker, nameVariable, if_true]
+  simp only [readComponent, ite_eq_left isMarker, nameVariable, ite_true]
   -- the ambient's content is everything else
   have elsewhereIs : (Pattern.apply label [top, .bvar count, liftBVars 0 count name] :: components).filter
       (fun other => !placedAt (liftBVars 0 count (shiftName here)) other) = components := by
-    rw [← topIs, List.filter_cons, if_neg (by simp [placedAt, placeAt_ofMarker isMarker])]
+    rw [← topIs, List.filter_cons, ite_eq_right (by simp [placedAt, placeAt_ofMarker isMarker])]
     conv_rhs => rw [← List.filter_true components]
     exact List.filter_congr fun component member => by simp [apart component member]
   rw [elsewhereIs]

@@ -493,7 +493,7 @@ noncomputable def guardedOutputs (policy : AxiomPolicy) [DecidablePred policy]
           (status false :: inputWire pattern origin)
           (some (output policy input body checked shape pattern origin))
           ((inputWire pattern origin).length + 2) := by
-        simpa only [output, admitted, Bool.false_eq_true, if_false, guardedMachine] using refused
+        simpa only [output, admitted, Bool.false_eq_true, ite_false, guardedMachine] using refused
       exact WordEqualityMachine.within result (by omega)
   | true =>
       have executed := successOutputs policy input body checked shape pattern origin admitted
@@ -503,7 +503,7 @@ noncomputable def guardedOutputs (policy : AxiomPolicy) [DecidablePred policy]
           (status true :: inputWire pattern origin)
           (some (output policy input body checked shape pattern origin))
           (coefficient input body checked * ((inputWire pattern origin).length + 1)^3 + 1) := by
-        simpa only [output, admitted, if_true, guardedMachine] using guarded
+        simpa only [output, admitted, ite_true, guardedMachine] using guarded
       exact WordEqualityMachine.within result (by omega)
 
 /-- Admission, raw rendering, original naming and the complete SPEC block
@@ -589,9 +589,9 @@ theorem run_accepted (policy : AxiomPolicy) [DecidablePred policy]
   have result := run_decodes policy input body checked shape pattern origin word run
   rw [decoded] at result
   cases admitted : argumentValidAt 0 pattern with
-  | false => simp only [admitted, Bool.false_eq_true, if_false] at result; contradiction
+  | false => simp only [admitted, Bool.false_eq_true, ite_false] at result; contradiction
   | true =>
-      simp only [admitted, if_true, Option.some.injEq] at result
+      simp only [admitted, ite_true, Option.some.injEq] at result
       subst block
       refine ⟨rfl, QuantifierEmission.built_checked policy input dataType body checked
         (renderedArgument pattern) (renderedArgument_ty pattern) shape origin, ?_, ?_⟩
@@ -613,7 +613,7 @@ theorem refused_not_decodable (policy : AxiomPolicy) [DecidablePred policy]
     (refused : argumentValidAt 0 pattern = false)
     (run : TM2Outputs (machine input body checked) (inputWire pattern origin) (some word)) :
     decodeCertificate word = none := by
-  simpa only [refused, Bool.false_eq_true, if_false] using
+  simpa only [refused, Bool.false_eq_true, ite_false] using
     run_decodes policy input body checked shape pattern origin word run
 
 end Mettapedia.Languages.HOLLight.SourceQuantifierEmission

@@ -33,7 +33,7 @@ theorem representedProductGenericIso_section {Γ Δ : C.Ctx}
       ((piSectionEquiv (family C A) (dependentBodyFamily C A B)).symm function).val
         ((displayedToTotalElements (family C A)).obj (genericArgument C A σ).right) := by
   have read := RightKanInitialValue.comparison_evaluation
-    (CategoryOfElements.π (family C A)) (indexedBodyFamily C A B)
+    (Functor.Elements.π (family C A)) (indexedBodyFamily C A B)
     ({ obj := op (context C Δ), val := σ } : (contextFace C Γ).Elements)
     (genericArgument C A σ) (genericArgumentInitial C A σ)
   have evaluated := ConcreteCategory.congr_hom read (function.val { obj := op (context C Δ), val := σ })

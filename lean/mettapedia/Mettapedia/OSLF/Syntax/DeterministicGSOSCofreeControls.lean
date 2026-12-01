@@ -96,9 +96,9 @@ theorem prefix_step {X : signature.Families} (steps : VariableCoalgebra actions 
   change (instantiate actions rules (Operator.prefix label) _ action).map
     (IndexedPolynomial.Free.join signature.polynomial) = _
   by_cases fires : action = label
-  · simp only [instantiate, instantiateAt, rules, if_pos fires, Option.map_some]
+  · simp only [instantiate, instantiateAt, rules, ite_eq_left fires, Option.map_some]
     rfl
-  · simp only [instantiate, instantiateAt, rules, if_neg fires, Option.map_none]
+  · simp only [instantiate, instantiateAt, rules, ite_eq_right fires, Option.map_none]
 
 /-- A real operational step followed by a future action retains the complete target colour. -/
 theorem actual_distributive_future_readout :

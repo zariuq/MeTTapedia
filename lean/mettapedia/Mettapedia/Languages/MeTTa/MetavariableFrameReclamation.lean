@@ -191,7 +191,7 @@ theorem collect_safe {s : State ArenaId Token} (inv : Inv s) {destination : Aren
       node ∈ (collect s destination reachable collected candidates).arenas destination := by
     intro node member
     unfold collect
-    rw [freeAll_arenas, if_neg kept, copyAll_arenas, if_pos rfl]
+    rw [freeAll_arenas, ite_eq_right kept, copyAll_arenas, ite_eq_left rfl]
     exact List.mem_append_right _ member
   refine ⟨finalInv, fun node member r refers => ?_, fun r released fresh node member refers => ?_⟩
   · exact ⟨⟨destination, node, copies node member, refers⟩,
@@ -229,7 +229,7 @@ theorem collect_reclaims (s : State ArenaId Token) {destination : ArenaId}
       · exact ⟨node, member, refers⟩
       · cases member
     · rintro ⟨node, member, refers⟩
-      exact ⟨destination, node, by rw [arenas, if_pos rfl]; exact member, refers⟩
+      exact ⟨destination, node, by rw [arenas, ite_eq_left rfl]; exact member, refers⟩
   refine ⟨holds, fun r candidate unreferenced => ?_⟩
   apply freeAll_releases nonempty candidate
   intro held
@@ -256,12 +256,12 @@ theorem release_all {identity : BitVec 64} {token : Token} (spelled : decode? id
     intro s live segment last
     have found : s.cell? token.handle = some (s.cells token.handle) := by
       unfold Store.cell?
-      rw [if_pos ⟨representable.1, representable.2.1, segment⟩]
+      rw [ite_eq_left ⟨representable.1, representable.2.1, segment⟩]
     have current : (s.cells token.handle).generation = token.generation ∧
         0 < (s.cells token.handle).references := live
     have released : ∃ after, s.release? identity = some after := by
       unfold Store.release?
-      rw [spelled, Option.bind_some, found, Option.bind_some, if_pos current]
+      rw [spelled, Option.bind_some, found, Option.bind_some, ite_eq_left current]
       exact ⟨_, rfl⟩
     obtain ⟨after, release⟩ := released
     refine ⟨after, by simp [releaseTimes, release], final_release_ends spelled last release,
@@ -270,12 +270,12 @@ theorem release_all {identity : BitVec 64} {token : Token} (spelled : decode? id
     intro s live segment count
     have found : s.cell? token.handle = some (s.cells token.handle) := by
       unfold Store.cell?
-      rw [if_pos ⟨representable.1, representable.2.1, segment⟩]
+      rw [ite_eq_left ⟨representable.1, representable.2.1, segment⟩]
     have current : (s.cells token.handle).generation = token.generation ∧
         0 < (s.cells token.handle).references := live
     have released : ∃ middle, s.release? identity = some middle := by
       unfold Store.release?
-      rw [spelled, Option.bind_some, found, Option.bind_some, if_pos current]
+      rw [spelled, Option.bind_some, found, Option.bind_some, ite_eq_left current]
       exact ⟨_, rfl⟩
     obtain ⟨middle, release⟩ := released
     obtain ⟨other, decoded, _, cells⟩ := release?_cells release
@@ -375,7 +375,7 @@ theorem nursery_alone_keeps_promoted_garbage :
   have tenured : [⟨3, 1⟩] ∈
       (collect heap .fresh [[⟨1, 1⟩]] [.nursery] candidates).arenas .tenured := by
     unfold collect
-    rw [freeAll_arenas, if_neg (by decide), copyAll_arenas, if_neg (by decide)]
+    rw [freeAll_arenas, ite_eq_right (by decide), copyAll_arenas, ite_eq_right (by decide)]
     simp [heap]
   have held : Held (collect heap .fresh [[⟨1, 1⟩]] [.nursery] candidates) ⟨3, 1⟩ :=
     ⟨.tenured, [⟨3, 1⟩], tenured, by simp⟩

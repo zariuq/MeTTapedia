@@ -46,8 +46,8 @@ theorem substitute_lift_bvar (rename : ℕ → ℕ) (pattern : Pattern) :
       · simp [substitute,
           lift, renameAmbientBVarsAt, below]
       · simp only [substitute,
-          lift, renameAmbientBVarsAt, below, if_false, liftBVars,
-          ge_iff_le, Nat.zero_le, if_true, Pattern.bvar.injEq]
+          lift, renameAmbientBVarsAt, below, ite_false, liftBVars,
+          ge_iff_le, Nat.zero_le, ite_true, Pattern.bvar.injEq]
         omega
   | hfvar _ =>
       intro depth
@@ -134,7 +134,7 @@ theorem recoveryAssignment_perm (permutation : binding.Perm (List.range capture)
   simp only [recoveryAssignment, recoverIndex]
   by_cases below : index < capture
   · simp [below, mem_of_perm_range permutation below]
-  · simp only [below, if_false, Pattern.bvar.injEq]
+  · simp only [below, ite_false, Pattern.bvar.injEq]
     omega
 
 /-- At the binding occurrence, a value read back through its dependencies is the value. -/
@@ -146,10 +146,10 @@ theorem occurrenceAssignment_recover (permutation : binding.Perm (List.range cap
     have inBinding : binding.idxOf index < binding.length := by
       rw [length_of_perm_range permutation]
       exact position
-    simp only [below, if_true, position]
+    simp only [below, ite_true, position]
     rw [List.getD_eq_getElem?_getD, List.getElem?_map, List.getElem?_eq_getElem inBinding]
     simp [List.getElem_idxOf inBinding]
-  · simp only [below, if_false, Pattern.bvar.injEq]
+  · simp only [below, ite_false, Pattern.bvar.injEq]
     omega
 
 /-- The renaming a binding occurrence that names every capture binder once reads keeps the context of the capture
@@ -224,7 +224,7 @@ theorem contextualValue?_permutation {rule : RewriteRule} {spec : RuleBindingSpe
   have inScope : value.isWellScopedAt
       ((captureDepth name 0 sites).getD 0 + (value.looseBVarRange - (captureDepth name 0 sites).getD 0)) = true :=
     (Pattern.isWellScopedAt_iff_looseBVarRange_le _ _).mpr (by omega)
-  simp only [contextualValue?, if_pos fits, declared, bound, Option.bind_eq_bind, Option.bind_some,
+  simp only [contextualValue?, ite_eq_left fits, declared, bound, Option.bind_eq_bind, Option.bind_some,
     recoverValue?_permutation permutation arity inScope, Option.pure_def]
 
 /-- **The instance of a value at an occurrence whose arguments are bound variables in its context is the value
@@ -250,10 +250,10 @@ theorem instantiateValue?_renaming (permutation : binding.Perm (List.range captu
     intro index
     simp only [substitute, occurrenceAssignment, recoverIndex, occurrenceIndex]
     by_cases below : index < dependencies.length
-    · simp only [below, if_true, idxOf_lt_of_perm_range permutation below]
+    · simp only [below, ite_true, idxOf_lt_of_perm_range permutation below]
       rw [List.getD_eq_getElem?_getD, List.getElem?_map, List.getD_eq_getElem?_getD]
       cases use[binding.idxOf index]? <;> rfl
-    · simp only [below, if_false]
+    · simp only [below, ite_false]
   have instance' : substitute (occurrenceAssignment dependencies.length depth (use.map .bvar))
       (renameAmbientBVarsAt (recoverIndex dependencies.length binding) 0 value) =
         renameAmbientBVarsAt (occurrenceIndex dependencies.length depth binding use) 0 value := by
@@ -280,11 +280,11 @@ theorem occurrenceIndex_captureSpine {capture depth : ℕ} (fits : capture ≤ d
   · have position : (List.range capture).idxOf index = index := by
       have := List.Nodup.idxOf_getElem (List.nodup_range) index (by simpa using below)
       simpa [List.getElem_range] using this
-    simp only [below, if_true, position]
+    simp only [below, ite_true, position]
     rw [List.getD_eq_getElem?_getD, List.getElem?_map, List.getElem?_range below]
     simp only [Option.map_some, Option.getD_some]
     omega
-  · simp only [below, if_false]
+  · simp only [below, ite_false]
     omega
 
 /-- The capture spines rename as weakening does. -/

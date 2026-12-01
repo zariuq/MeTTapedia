@@ -323,7 +323,7 @@ theorem foldl_addRep_matched : ∀ (candidates reps : List Pattern),
     by_cases matched : reps.any (fun r => vec r == vec candidate) = true
     · have unchanged : addRep vec reps candidate = reps := by
         unfold addRep
-        rw [if_pos matched]
+        rw [ite_eq_left matched]
       rw [unchanged] at same
       intro other inside
       rcases List.mem_cons.mp inside with rfl | inside
@@ -332,7 +332,7 @@ theorem foldl_addRep_matched : ∀ (candidates reps : List Pattern),
       · exact foldl_addRep_matched candidates reps same other inside
     · have more : addRep vec reps candidate = reps ++ [candidate] := by
         unfold addRep
-        rw [if_neg matched]
+        rw [ite_eq_right matched]
       rw [more] at grown same
       simp only [List.length_append, List.length_singleton] at grown
       omega

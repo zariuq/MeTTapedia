@@ -44,7 +44,7 @@ theorem terminal_byte_family_exact
       ← accumulatorAgreement]
     simp only [decodeByte]
     rw [byteExact]
-    rw [if_pos (by omega)]
+    rw [ite_eq_left (by omega)]
     congr 4
     all_goals omega
 
@@ -78,7 +78,7 @@ theorem prefix_byte_family_exact
       ← accumulatorAgreement]
     simp only [decodeByte]
     rw [byteExact]
-    rw [if_neg (by omega), if_pos (by omega)]
+    rw [ite_eq_right (by omega), ite_eq_left (by omega)]
     congr 3
     all_goals omega
 

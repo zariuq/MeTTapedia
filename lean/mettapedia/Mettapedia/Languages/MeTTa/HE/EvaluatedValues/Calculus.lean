@@ -333,7 +333,7 @@ theorem eval_eq_some_iff {rule : ReturnRule} {P : Program} {t : MAtom} {R : List
     · simp at h
   · rintro ⟨n, hn⟩
     have hex : ∃ n, (evalFuel rule P n t).isSome := ⟨n, by simp [hn]⟩
-    simp only [eval, dif_pos hex]
+    simp only [eval, dite_eq_left hex]
     obtain ⟨R', hR'⟩ := Option.isSome_iff_exists.mp (Nat.find_spec hex)
     rw [hR', evalFuel_det rule P hR' hn]
 

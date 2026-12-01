@@ -380,7 +380,7 @@ theorem hintsAdmit_iff (fids : List SymId) (hints : List Nat) (occ : List SymId)
         | nil => simp at hlen
         | cons h hs =>
             simp only [List.zip_cons_cons, List.mem_cons, forall_eq_or_imp] at hzip
-            simp only [consumeHints, hzip.1, if_true]
+            simp only [consumeHints, hzip.1, ite_true]
             exact ih hs hzip.2 (by simpa using hlen)
   · rintro ⟨hall, hsome⟩
     refine ⟨⟨hall, ?_⟩, ?_⟩ <;> clear hall

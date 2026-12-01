@@ -220,7 +220,7 @@ theorem unifyRoundsWith_groundEquiv :
                   cases value : Subst.occurs name target with
                   | false => rfl
                   | true => exact False.elim (occurs value)
-                simp only [occursFalse, Bool.false_eq_true, if_false]
+                simp only [occursFalse, Bool.false_eq_true, ite_false]
                 exact unifyRoundsWith_groundEquiv fuel
                   (rest.map fun pair =>
                     (Subst.apply [(name, target)] (Atom.var pair.1),

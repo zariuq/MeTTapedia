@@ -1235,7 +1235,7 @@ theorem valid_iff_le (s : Store) (fp : Footprint) :
       · rw [List.count_eq_zero_of_not_mem ha]
         exact Nat.zero_le _
     · have := h a ha
-      rw [if_pos hr] at this
+      rw [ite_eq_left hr] at this
       omega
   · rintro ⟨le, spare⟩ a ha
     split
@@ -1313,7 +1313,7 @@ theorem applyTakes_of_reads (all : Footprint) :
       have hm : m = .read := reads _ (List.mem_cons_self ..)
       subst hm
       simp only [applyTakes]
-      rw [if_neg (by simp)]
+      rw [ite_eq_right (by simp)]
       exact applyTakes_of_reads all more done s
         (fun e he => reads e (List.mem_cons_of_mem _ he))
 
@@ -1639,10 +1639,10 @@ theorem fire_retained_reads_check {A : Type} {entry s : Store}
         some (s, (matchConj s σ (ext.getD [])).flatMap emit)
       else none := by
   by_cases ready : g.all (fun e => s.contains e.2) = true
-  · rw [if_pos ready]
+  · rw [ite_eq_left ready]
     exact fire_retained_reads ground proposed (fun e member =>
       List.contains_iff_mem.mp (List.all_eq_true.mp ready e member))
-  · rw [if_neg ready]
+  · rw [ite_eq_right ready]
     by_contra fired
     apply ready
     apply List.all_eq_true.mpr
@@ -1924,7 +1924,7 @@ theorem fire_absent (s : Store) (q : Query) (emit : Subst → Answers) :
   by_cases none : matchConj s [] q.parts = []
   · have cands : candidates s [] { kernel := [.absent q] } = [⟨[], [([], [])]⟩] := by
       simp [candidates, guided, walk_absent, none, walk]
-    rw [fire_of_first cands rfl, if_pos none]
+    rw [fire_of_first cands rfl, ite_eq_left none]
     simp [Candidate.footprint, Candidate.instances, commit, applyTakes]
   · have cands : candidates s [] { kernel := [.absent q] } = [] := by
       simp [candidates, guided, walk_absent, none]
@@ -1938,14 +1938,14 @@ theorem transform_absent (s : Store) (q : Query) (template : Atom) :
   rw [transform, transformWith_drain]
   by_cases none : matchConj s [] q.parts = []
   · have props : proposals s { kernel := [.absent q] } = [[]] := by
-      rw [proposals, walk_absent, if_pos none]
+      rw [proposals, walk_absent, ite_eq_left none]
       rfl
-    rw [props, if_pos none]
+    rw [props, ite_eq_left none]
     simp [branchStep, fire_absent, none]
   · have props : proposals s { kernel := [.absent q] } = [] := by
-      rw [proposals, walk_absent, if_neg none]
+      rw [proposals, walk_absent, ite_eq_right none]
       rfl
-    rw [props, if_neg none]
+    rw [props, ite_eq_right none]
     rfl
 
 /-- **`unique` proposes iff its query has exactly one joint tuple**, and the proposal's
@@ -1998,11 +1998,11 @@ theorem fire_unique_joint (s : Store) (m : Mode) (q : Query) (g : Footprint)
             split <;> simp
           rw [fire, cands]
           by_cases same : g.map Prod.snd = t.2
-          · rw [if_pos same]
+          · rw [ite_eq_left same]
             by_cases ok : valid s (t.2.map fun a => (m, a)) = true
             · simp [same, ok, Candidate.footprint, Candidate.instances]
             · simp [same, ok, Candidate.footprint]
-          · rw [if_neg same]
+          · rw [ite_eq_right same]
             simp [Ne.symm same]
 
 @[simp] theorem takes_map_take_self (t : List Atom) :
@@ -2144,9 +2144,9 @@ theorem takes_collect_conj (s : Store) (ps : List Atom) (ts : List (List Atom)) 
   intro x
   rw [count_flatMap_replicate, participants, count_eraseDups]
   by_cases hx : x ∈ ts.flatten
-  · rw [if_pos hx, List.count_filter (by simpa using hx)]
+  · rw [ite_eq_left hx, List.count_filter (by simpa using hx)]
     simp
-  · rw [if_neg hx, Nat.zero_mul, eq_comm, List.count_eq_zero]
+  · rw [ite_eq_right hx, Nat.zero_mul, eq_comm, List.count_eq_zero]
     intro member
     exact hx (by simpa using (List.mem_filter.mp member).2)
 

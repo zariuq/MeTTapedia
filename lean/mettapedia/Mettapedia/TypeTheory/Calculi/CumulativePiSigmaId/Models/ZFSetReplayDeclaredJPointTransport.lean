@@ -117,7 +117,7 @@ theorem unchanged_image_value (h : CofinalInaccessibles.{u})
       pointChecked pointConverted index).value env = env index := by
   have assembled := image_assembles h heads constants point pointCode
     pointConversion pointChecked pointConverted index
-  simp only [NativeDeclaredJPointConversion.substitutePoint, if_neg different] at assembled
+  simp only [NativeDeclaredJPointConversion.substitutePoint, ite_eq_right different] at assembled
   exact agrees_with_type_expressions heads (identityConstants h ∅ 0 1 constants)
     (imageCodes point pointCode pointConversion index) (.var index)
     (subst (NativeDeclaredJPointConversion.substitutePoint point)

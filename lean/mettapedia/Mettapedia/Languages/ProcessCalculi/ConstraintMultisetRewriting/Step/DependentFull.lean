@@ -275,7 +275,7 @@ theorem relabel_of_not_mem {Δ : Context rules} (row : O → TotalTerm Δ) :
   | m :: rest, typed, o, absent => by
       have other : o ≠ m.1 := fun same => absent (List.mem_cons.mpr (Or.inl same))
       have later : o ∉ rest.map Prod.fst := fun inside => absent (List.mem_cons.mpr (Or.inr inside))
-      simp only [relabel, if_neg other]
+      simp only [relabel, ite_eq_right other]
       exact relabel_of_not_mem row rest _ later
 
 theorem relabel_of_mem {Δ : Context rules} (row : O → TotalTerm Δ) :
@@ -286,14 +286,14 @@ theorem relabel_of_mem {Δ : Context rules} (row : O → TotalTerm Δ) :
   | m :: rest, typed, o, inside => by
       by_cases same : o = m.1
       · refine ⟨m, List.mem_cons.mpr (Or.inl rfl), same.symm, ?_⟩
-        simp only [relabel, if_pos same]
+        simp only [relabel, ite_eq_left same]
       · have later : o ∈ rest.map Prod.fst := by
           rcases List.mem_cons.mp inside with first | later
           · exact absurd first same
           · exact later
         obtain ⟨m', member, named, eq⟩ := relabel_of_mem row rest _ later
         refine ⟨m', List.mem_cons.mpr (Or.inr member), named, ?_⟩
-        simp only [relabel, if_neg same]
+        simp only [relabel, ite_eq_right same]
         exact eq
 
 namespace Firing

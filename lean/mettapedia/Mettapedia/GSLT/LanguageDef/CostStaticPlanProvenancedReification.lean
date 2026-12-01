@@ -161,7 +161,7 @@ mutual
           (fun a b => stop a b ∨
             MemberFVarPair leftRootFree rightRootFree a b)
           left right
-    | _, _, .leaf given, _, _ => .leaf (Or.inl given)
+    | _, _, .leaf «given», _, _ => .leaf (Or.inl «given»)
     | _, _, .bvar index, _, _ => .bvar index
     | _, _, .fvar name, includeLeft, includeRight =>
         .leaf (Or.inr ⟨name, rfl, rfl,
@@ -292,8 +292,8 @@ mutual
               scopeDepth (leftEnvironment.reify left))
             (canonicalizeByDepths rightKey declaration availableDepth
               scopeDepth (rightEnvironment.reify right))
-    | _, _, .leaf given, availableDepth, scopeDepth =>
-        mapStop availableDepth scopeDepth given
+    | _, _, .leaf «given», availableDepth, scopeDepth =>
+        mapStop availableDepth scopeDepth «given»
     | _, _, .bvar index, availableDepth, scopeDepth => by
         simp only [CostStaticAtomEnvironment.reify, canonicalizeByDepths]
         exact .bvar index
@@ -308,7 +308,7 @@ mutual
           beq_eq_false_iff_ne.mpr ne
         simp only [CostStaticAtomEnvironment.reify, canonicalizeByDepths,
           Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution.finishNormalizeReflectiveApply,
-          notQuoteBeq, Bool.false_eq_true, if_false]
+          notQuoteBeq, Bool.false_eq_true, ite_false]
         exact .apply constructor normalizedArguments
     | _, _, .lambda binder body, availableDepth, scopeDepth => by
         simpa only [CostStaticAtomEnvironment.reify,
@@ -467,8 +467,8 @@ mutual
                 (mapPattern (color.symbols source)
                   (canonicalizeByDepths rightKey declaration availableDepth scopeDepth
                     (rightEnvironment.reify right)))))
-    | _, _, .leaf given, availableDepth, scopeDepth, rootDepth =>
-        mapStop availableDepth scopeDepth rootDepth given
+    | _, _, .leaf «given», availableDepth, scopeDepth, rootDepth =>
+        mapStop availableDepth scopeDepth rootDepth «given»
     | _, _, .bvar index, _, scopeDepth, rootDepth => by
         apply CostStaticAtomKeyCospan.CommonRestorationApex.of_eq
           (source := source) (leftEnvironment.semanticKeyCospan rightEnvironment)
@@ -490,7 +490,7 @@ mutual
           beq_eq_false_iff_ne.mpr ne
         simp only [CostStaticAtomEnvironment.reify, canonicalizeByDepths,
           finishNormalizeReflectiveApply, notQuoteBeq, Bool.false_eq_true,
-          if_false, mapPattern, CostStaticTypeThinning.thickenAmbientBVars_apply,
+          ite_false, mapPattern, CostStaticTypeThinning.thickenAmbientBVars_apply,
           CostStaticAtomKeyCospan.reifyLeft, CostStaticAtomKeyCospan.reifyRight,
           CostStaticAtomKeyCospan.reifyWith]
         apply CostStaticAtomKeyCospan.CommonRestorationApex.apply mappedConstructor

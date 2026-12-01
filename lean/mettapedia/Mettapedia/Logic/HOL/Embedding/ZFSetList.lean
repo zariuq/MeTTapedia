@@ -282,7 +282,7 @@ noncomputable def zero : Elements (varying (nil carrier.{u})) :=
 
 noncomputable def step (x : Elements carrier.{u}) (xs : Elements (listCode carrier))
     (_ : Elements (varying xs)) : Elements (varying (cons x xs)) :=
-  ⟨ZFSet.powerset ∅, by simp only [varying, if_neg (cons_ne_nil x xs)]; simp⟩
+  ⟨ZFSet.powerset ∅, by simp only [varying, ite_eq_right (cons_ne_nil x xs)]; simp⟩
 
 theorem dependent_graph_nil :
     (graphValue (eliminateGraph varying.{u} zero step) (nil carrier)).1 = ∅ :=

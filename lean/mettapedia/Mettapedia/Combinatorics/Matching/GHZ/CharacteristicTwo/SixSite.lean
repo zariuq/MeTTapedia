@@ -88,14 +88,14 @@ theorem val_assign {f π : Nat} (hf : f < 15) (hπ : π < 6) :
   have h2 : 15 + 6 * f + π < 105 := by omega
   have h3 : (15 + 6 * f + π - 15) / 6 = f := by omega
   have h4 : (15 + 6 * f + π - 15) % 6 = π := by omega
-  simp only [val, assign, if_neg h1, if_pos h2, h3, h4]
+  simp only [val, assign, ite_eq_right h1, ite_eq_left h2, h3, h4]
 
 theorem val_alive {T : Nat} (hT : T < 15) : val W (alive T) ↔ isAlive W T := by
   have h1 : ¬ 105 + T < 15 := by omega
   have h2 : ¬ 105 + T < 105 := by omega
   have h3 : 105 + T < 120 := by omega
   have h4 : 105 + T - 105 = T := by omega
-  simp only [val, alive, if_neg h1, if_neg h2, if_pos h3, h4]
+  simp only [val, alive, ite_eq_right h1, ite_eq_right h2, ite_eq_left h3, h4]
 
 theorem val_const {T d : Nat} (hT : T < 15) (hd : d < 3) :
     val W (SixCNF.const T d) ↔ isConst W T d := by
@@ -105,7 +105,7 @@ theorem val_const {T d : Nat} (hT : T < 15) (hd : d < 3) :
   have h4 : 120 + 3 * T + d < 165 := by omega
   have h5 : (120 + 3 * T + d - 120) / 3 = T := by omega
   have h6 : (120 + 3 * T + d - 120) % 3 = d := by omega
-  simp only [val, SixCNF.const, if_neg h1, if_neg h2, if_neg h3, if_pos h4, h5, h6]
+  simp only [val, SixCNF.const, ite_eq_right h1, ite_eq_right h2, ite_eq_right h3, ite_eq_left h4, h5, h6]
 
 theorem val_pin {T v c : Nat} (hT : T < 15) (hv : v < 6) (hc : c < 3) :
     val W (pin T v c) ↔ isPin W T v c := by
@@ -117,7 +117,7 @@ theorem val_pin {T v c : Nat} (hT : T < 15) (hv : v < 6) (hc : c < 3) :
   have h6 : (165 + 18 * T + 3 * v + c - 165) / 18 = T := by omega
   have h7 : (165 + 18 * T + 3 * v + c - 165) % 18 / 3 = v := by omega
   have h8 : (165 + 18 * T + 3 * v + c - 165) % 3 = c := by omega
-  simp only [val, pin, if_neg h1, if_neg h2, if_neg h3, if_neg h4, if_pos h5, h6, h7, h8]
+  simp only [val, pin, ite_eq_right h1, ite_eq_right h2, ite_eq_right h3, ite_eq_right h4, ite_eq_left h5, h6, h7, h8]
 
 theorem val_witness {p d x : Nat} (hp : p < 6) (hd : d < 3) (hx : x < 6) :
     val W (witness p d x) ↔ isWitness W p d x := by
@@ -129,7 +129,7 @@ theorem val_witness {p d x : Nat} (hp : p < 6) (hd : d < 3) (hx : x < 6) :
   have h6 : (435 + 18 * p + 6 * d + x - 435) / 18 = p := by omega
   have h7 : (435 + 18 * p + 6 * d + x - 435) % 18 / 6 = d := by omega
   have h8 : (435 + 18 * p + 6 * d + x - 435) % 6 = x := by omega
-  simp only [val, witness, if_neg h1, if_neg h2, if_neg h3, if_neg h4, if_neg h5, h6, h7, h8]
+  simp only [val, witness, ite_eq_right h1, ite_eq_right h2, ite_eq_right h3, ite_eq_right h4, ite_eq_right h5, h6, h7, h8]
 
 end Atoms
 

@@ -243,11 +243,11 @@ theorem no_common_feasible_upper_bound :
   have first : b.similarity 0 1 = 1 := by
     apply le_antisymm (b.bounded 0 1)
     have := aboveAB 0 1
-    rwa [Tolerance.ofSetoid_similarity, if_pos (show mergeAB 0 1 by decide)] at this
+    rwa [Tolerance.ofSetoid_similarity, ite_eq_left (show mergeAB 0 1 by decide)] at this
   have second : b.similarity 1 2 = 1 := by
     apply le_antisymm (b.bounded 1 2)
     have := aboveBC 1 2
-    rwa [Tolerance.ofSetoid_similarity, if_pos (show mergeBC 1 2 by decide)] at this
+    rwa [Tolerance.ofSetoid_similarity, ite_eq_left (show mergeBC 1 2 by decide)] at this
   have ends : b.similarity 0 2 = 1 := by
     have zero := (b.zeroSetoid metric).trans'
       ((Tolerance.indistinguishable_iff_similarity_one b 0 1).mpr first)

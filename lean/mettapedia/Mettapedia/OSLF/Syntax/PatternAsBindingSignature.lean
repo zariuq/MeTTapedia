@@ -336,9 +336,9 @@ theorem shiftsAtBy_liftRen {Γ Δ : Ctx patSig} {rho : Ren patSig Γ Δ} {c k : 
               else varIndex w + 1
           rw [ih]
           by_cases hc : c + bs.length ≤ varIndex w
-          · rw [if_pos hc, if_pos (show c + (bs.length + 1) ≤ varIndex w + 1 by omega)]
+          · rw [ite_eq_left hc, ite_eq_left (show c + (bs.length + 1) ≤ varIndex w + 1 by omega)]
             omega
-          · rw [if_neg hc, if_neg (show ¬ (c + (bs.length + 1) ≤ varIndex w + 1) by omega)]
+          · rw [ite_eq_right hc, ite_eq_right (show ¬ (c + (bs.length + 1) ≤ varIndex w + 1) by omega)]
 
 theorem shiftsAt_liftRen {Γ Δ : Ctx patSig} {rho : Ren patSig Γ Δ} {c : Nat}
     (h : ShiftsAt rho c) (bs : List PatSrt) :
@@ -463,18 +463,18 @@ theorem liftBVars_instantiateBVarAt_bvar (R : Pattern) (d n : Nat) :
       = instantiateBVarAt (d + 1) R (Pattern.bvar (n + 1)) := by
   simp only [instantiateBVarAt]
   by_cases h1 : n < d
-  · rw [if_pos h1, if_pos (show n + 1 < d + 1 by omega)]
+  · rw [ite_eq_left h1, ite_eq_left (show n + 1 < d + 1 by omega)]
     simp only [liftBVars]
-    rw [if_pos (show n ≥ 0 by omega)]
-  · rw [if_neg h1, if_neg (show ¬ (n + 1 < d + 1) by omega)]
+    rw [ite_eq_left (show n ≥ 0 by omega)]
+  · rw [ite_eq_right h1, ite_eq_right (show ¬ (n + 1 < d + 1) by omega)]
     by_cases h2 : n = d
-    · rw [if_pos h2, if_pos (show n + 1 = d + 1 by omega)]
+    · rw [ite_eq_left h2, ite_eq_left (show n + 1 = d + 1 by omega)]
       rw [liftBVars_liftBVars 1 d R 0]
       congr 1
       omega
-    · rw [if_neg h2, if_neg (show ¬ (n + 1 = d + 1) by omega)]
+    · rw [ite_eq_right h2, ite_eq_right (show ¬ (n + 1 = d + 1) by omega)]
       simp only [liftBVars]
-      rw [if_pos (show n - 1 ≥ 0 by omega)]
+      rw [ite_eq_left (show n - 1 ≥ 0 by omega)]
       congr 1
       omega
 
@@ -488,7 +488,7 @@ theorem instAt_liftSub {Γ Δ : Ctx patSig} {sigma : Sub patSig Γ Δ} {c : Nat}
       | zero =>
           show Pattern.bvar 0 = instantiateBVarAt (c + (bs.length + 1)) R (Pattern.bvar 0)
           simp only [instantiateBVarAt]
-          rw [if_pos (show (0 : Nat) < c + (bs.length + 1) by omega)]
+          rw [ite_eq_left (show (0 : Nat) < c + (bs.length + 1) by omega)]
       | succ w =>
           have ih := instAt_liftSub h bs s w
           show erase (weaken (liftSub sigma bs s w))

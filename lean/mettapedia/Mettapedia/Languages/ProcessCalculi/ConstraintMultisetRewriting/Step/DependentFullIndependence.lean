@@ -69,12 +69,12 @@ theorem relabel_irrelevant [DecidableEq O] {Δ : Context rules} (row row' : O �
   | [], _, _, _, inside => absurd inside List.not_mem_nil
   | m :: rest, typed, typed', o, inside => by
       by_cases same : o = m.1
-      · simp only [relabel, if_pos same]
+      · simp only [relabel, ite_eq_left same]
       · have later : o ∈ rest.map Prod.fst := by
           rcases List.mem_cons.mp inside with first | later
           · exact absurd first same
           · exact later
-        simp only [relabel, if_neg same]
+        simp only [relabel, ite_eq_right same]
         exact relabel_irrelevant row row' rest _ _ later
 
 /-- **Relabellings by disjoint made rows commute.** -/

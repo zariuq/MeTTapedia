@@ -40,7 +40,7 @@ private theorem getElem?_insert
           · have beyond' : Nat.succ index ≥ (head :: inner).length := by
               simp only [List.length_cons]
               omega
-            simp only [beyond, beyond', if_pos] at shifted ⊢
+            simp only [beyond, beyond', ite_eq_left] at shifted ⊢
             simpa [Nat.succ_add] using shifted
           · have within' : ¬ Nat.succ index ≥ (head :: inner).length := by
               simp only [List.length_cons]

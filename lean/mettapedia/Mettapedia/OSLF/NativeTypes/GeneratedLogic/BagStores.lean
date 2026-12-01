@@ -108,7 +108,7 @@ theorem respectsCanon_table {table : Table} (first : ∀ row ∈ table.rows, ∀
         have checked : isFirstOrderList tuple = true := by
           simp only [Bool.and_eq_true] at condition
           exact condition.1
-        rw [map_canon_firstOrder (isFirstOrderList_iff_firstOrder.mp checked), if_pos condition]
+        rw [map_canon_firstOrder (isFirstOrderList_iff_firstOrder.mp checked), ite_eq_left condition]
         exact List.mem_singleton_self _
       · simp at offered
     · simp [isRelation, isComplement] at offered

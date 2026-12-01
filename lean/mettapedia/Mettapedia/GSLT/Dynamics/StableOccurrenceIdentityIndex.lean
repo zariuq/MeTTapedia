@@ -152,7 +152,7 @@ theorem mem_index_source
   | nil => simp [index] at member
   | cons occurrence occurrences inductionHypothesis =>
       by_cases accepted : accept occurrence.payload
-      · simp only [index, accepted, if_true, identities, List.map_cons,
+      · simp only [index, accepted, ite_true, identities, List.map_cons,
           List.mem_cons] at member ⊢
         exact member.elim Or.inl fun tailMember =>
           Or.inr (inductionHypothesis tailMember)

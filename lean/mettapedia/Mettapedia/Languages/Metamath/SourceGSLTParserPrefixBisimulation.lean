@@ -1053,7 +1053,7 @@ theorem tokenText_injective : Function.Injective tokenText := by
         Char.ofNat byte.toNat = Char.ofUInt8 byte := by
       have valid : byte.toNat.isValidChar :=
         Or.inl (lt_trans byte.toNat_lt (by decide))
-      rw [Char.ofNat, dif_pos valid]
+      rw [Char.ofNat, dite_eq_left valid]
       apply Char.ext
       rfl
     rw [ofNat_eq_ofUInt8 leftByte, ofNat_eq_ofUInt8 rightByte]
@@ -1246,8 +1246,8 @@ theorem toMath_eq_fold (token : ByteSlice) :
         result.snd.push (Metamath.Verify.uint8ToChar byte)⟩)
     (fun byte result => by
       by_cases valid : Metamath.Verify.isMathChar byte = true
-      · rw [if_pos valid, if_pos valid]
-      · rw [if_neg valid, if_neg (by simpa using valid)]),
+      · rw [ite_eq_left valid, ite_eq_left valid]
+      · rw [ite_eq_right valid, ite_eq_right (by simpa using valid)]),
     ← SourceGSLTCompressedMMLean4.sliceBytes_eq_sliceList]
 
 theorem mathFold_fst (bytes : List UInt8) :
@@ -2686,20 +2686,20 @@ theorem SpelledCallTrace.mathSymbols_final
                           source.activeVariables.contains name.name ≠ true := by
                         intro variablePresent
                         unfold tagSymbol at symbol_eq
-                        rw [if_pos variablePresent] at symbol_eq
+                        rw [ite_eq_left variablePresent] at symbol_eq
                         exact nomatch symbol_eq
                       have constantPresent :
                           source.declaredConstants.contains name.name = true := by
                         unfold tagSymbol at symbol_eq
-                        rw [if_neg variableAbsent] at symbol_eq
+                        rw [ite_eq_right variableAbsent] at symbol_eq
                         by_cases present :
                             source.declaredConstants.contains name.name = true
                         · exact present
-                        · rw [if_neg present] at symbol_eq
+                        · rw [ite_eq_right present] at symbol_eq
                           exact nomatch symbol_eq
                       have embedded_eq : embedded = name.name := by
                         unfold tagSymbol at symbol_eq
-                        rw [if_neg variableAbsent, if_pos constantPresent]
+                        rw [ite_eq_right variableAbsent, ite_eq_left constantPresent]
                           at symbol_eq
                         exact Sym.const.inj
                           (FoldResult.ok.inj symbol_eq).symm
@@ -2719,16 +2719,16 @@ theorem SpelledCallTrace.mathSymbols_final
                         by_cases present :
                             source.activeVariables.contains name.name = true
                         · exact present
-                        · rw [if_neg present] at symbol_eq
+                        · rw [ite_eq_right present] at symbol_eq
                           by_cases constantPresent :
                               source.declaredConstants.contains name.name = true
-                          · rw [if_pos constantPresent] at symbol_eq
+                          · rw [ite_eq_left constantPresent] at symbol_eq
                             exact nomatch symbol_eq
-                          · rw [if_neg constantPresent] at symbol_eq
+                          · rw [ite_eq_right constantPresent] at symbol_eq
                             exact nomatch symbol_eq
                       have embedded_eq : embedded = name.name := by
                         unfold tagSymbol at symbol_eq
-                        rw [if_pos variablePresent] at symbol_eq
+                        rw [ite_eq_left variablePresent] at symbol_eq
                         exact Sym.var.inj
                           (FoldResult.ok.inj symbol_eq).symm
                       subst embedded

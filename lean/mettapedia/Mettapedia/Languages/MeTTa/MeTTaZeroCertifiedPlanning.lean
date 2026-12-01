@@ -132,9 +132,9 @@ noncomputable def plannedRealization (model : Model) :
         else
           .inr request) = semanticAnswers request
     by_cases available : environment (entryPoint request) = true
-    · rw [if_pos available]
+    · rw [ite_eq_left available]
       exact (authoredRealization model).adequate () request
-    · rw [if_neg available]
+    · rw [ite_eq_right available]
       rfl
 
 /-- Freezing any availability environment yields an ordinary exact-bag

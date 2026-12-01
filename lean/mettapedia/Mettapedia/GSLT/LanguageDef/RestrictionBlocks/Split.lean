@@ -127,29 +127,29 @@ theorem splitPlace_injective (parts : SplitParts count first second) {left right
   unfold splitPlace at same
   by_cases leftSecond : second.contains left = true
   · by_cases rightSecond : second.contains right = true
-    · rw [if_pos leftSecond, if_pos rightSecond] at same
+    · rw [ite_eq_left leftSecond, ite_eq_left rightSecond] at same
       exact eq_of_idxOf_eq (List.contains_iff_mem.mp leftSecond) (List.contains_iff_mem.mp rightSecond) same
     · have := bound leftSecond
-      rw [if_pos leftSecond, if_neg rightSecond] at same
+      rw [ite_eq_left leftSecond, ite_eq_right rightSecond] at same
       split_ifs at same <;> omega
   · by_cases rightSecond : second.contains right = true
     · have := bound rightSecond
-      rw [if_neg leftSecond, if_pos rightSecond] at same
+      rw [ite_eq_right leftSecond, ite_eq_left rightSecond] at same
       split_ifs at same <;> omega
-    · rw [if_neg leftSecond, if_neg rightSecond] at same
+    · rw [ite_eq_right leftSecond, ite_eq_right rightSecond] at same
       by_cases leftFirst : first.contains left = true
       · by_cases rightFirst : first.contains right = true
-        · rw [if_pos leftFirst, if_pos rightFirst] at same
+        · rw [ite_eq_left leftFirst, ite_eq_left rightFirst] at same
           exact eq_of_idxOf_eq (List.contains_iff_mem.mp leftFirst) (List.contains_iff_mem.mp rightFirst)
             (by omega)
         · have := bound leftFirst
-          rw [if_pos leftFirst, if_neg rightFirst] at same
+          rw [ite_eq_left leftFirst, ite_eq_right rightFirst] at same
           omega
       · by_cases rightFirst : first.contains right = true
         · have := bound rightFirst
-          rw [if_neg leftFirst, if_pos rightFirst] at same
+          rw [ite_eq_right leftFirst, ite_eq_left rightFirst] at same
           omega
-        · rw [if_neg leftFirst, if_neg rightFirst] at same
+        · rw [ite_eq_right leftFirst, ite_eq_right rightFirst] at same
           exact eq_of_idxOf_eq (unusedOf leftInside leftSecond leftFirst) (unusedOf rightInside rightSecond rightFirst)
             (by change second.length + first.length + (unusedRestrictions count first second).idxOf left =
               second.length + first.length + (unusedRestrictions count first second).idxOf right at same; omega)
@@ -202,11 +202,11 @@ theorem first_part_renaming (parts : SplitParts count first second) {component :
     have notSecond : ¬ second.contains index = true := fun found =>
       parts.disjoint index inFirst (List.contains_iff_mem.mp found)
     have place : splitPlace count first second index = second.length + first.idxOf index := by
-      simp only [splitPlace, if_neg notSecond, if_pos (List.contains_iff_mem.mpr inFirst)]
+      simp only [splitPlace, ite_eq_right notSecond, ite_eq_left (List.contains_iff_mem.mpr inFirst)]
     have bound := List.idxOf_lt_length_of_mem inFirst
-    simp only [if_pos inside, splitOrder_getD inside, place]
+    simp only [ite_eq_left inside, splitOrder_getD inside, place]
     split_ifs <;> omega
-  · simp only [if_neg inside]
+  · simp only [ite_eq_right inside]
     split_ifs <;> omega
 
 /-- **A component of the second part**, renamed by the split order and with the unused restrictions dropped, is its
@@ -224,11 +224,11 @@ theorem second_part_renaming (parts : SplitParts count first second) {component 
   by_cases inside : index < count
   · have inSecond := uses index free inside
     have place : splitPlace count first second index = second.idxOf index := by
-      simp only [splitPlace, if_pos (List.contains_iff_mem.mpr inSecond)]
+      simp only [splitPlace, ite_eq_left (List.contains_iff_mem.mpr inSecond)]
     have bound := List.idxOf_lt_length_of_mem inSecond
-    simp only [if_pos inside, splitOrder_getD inside, place]
+    simp only [ite_eq_left inside, splitOrder_getD inside, place]
     split_ifs <;> omega
-  · simp only [if_neg inside]
+  · simp only [ite_eq_right inside]
     split_ifs <;> omega
 
 /-! ## Dropping the unused restrictions -/
@@ -270,7 +270,7 @@ theorem drop_outer_equivalent {free : FreeTypeContext} {bound : List TypeExpr} (
       have dropped : Prenex.close ⟨kept + amount, components⟩ =
           ⟨kept + amount, components.map (rename (dropIndex (kept + amount)))⟩ := by
         simp only [Prenex.close]
-        rw [if_neg]
+        rw [ite_eq_right]
         intro anyUsed
         obtain ⟨component, member, used⟩ := List.any_eq_true.mp anyUsed
         exact outermost component member ((mentions_iff component _).mp used)
@@ -337,11 +337,11 @@ theorem part_members {free : FreeTypeContext} {bound : List TypeExpr} {count : N
   by_cases below : index < count
   · have listed := uses component componentMember index freeHere below
     have position := List.idxOf_lt_length_of_mem listed
-    rw [if_pos below]
+    rw [ite_eq_left below]
     rw [List.getElem?_append_left (by simpa using below), List.getElem?_replicate] at lookup
     rw [List.getElem?_append_left (by simpa using position), List.getElem?_replicate]
     simpa [below, position] using lookup
-  · rw [if_neg below]
+  · rw [ite_eq_right below]
     rw [List.getElem?_append_right (by simpa using Nat.le_of_not_lt below)] at lookup
     rw [List.getElem?_append_right (by simp), List.length_replicate]
     simpa [Nat.add_sub_cancel] using lookup
@@ -378,12 +378,12 @@ theorem split_equivalent {free : FreeTypeContext} {bound : List TypeExpr} {count
         have notSecond : ¬ second.contains source = true := fun found =>
           parts.disjoint source inFirst (List.contains_iff_mem.mp found)
         have place : splitPlace count first second source = second.length + first.idxOf source := by
-          simp only [splitPlace, if_neg notSecond, if_pos (List.contains_iff_mem.mpr inFirst)]
+          simp only [splitPlace, ite_eq_right notSecond, ite_eq_left (List.contains_iff_mem.mpr inFirst)]
         have := List.idxOf_lt_length_of_mem inFirst
         omega
       · have inSecond := twoUses original inTwo source sourceFree sourceInside
         have place : splitPlace count first second source = second.idxOf source := by
-          simp only [splitPlace, if_pos (List.contains_iff_mem.mpr inSecond)]
+          simp only [splitPlace, ite_eq_left (List.contains_iff_mem.mpr inSecond)]
         have := List.idxOf_lt_length_of_mem inSecond
         omega
     · omega

@@ -130,7 +130,7 @@ decreasing_by
   split
   · rename_i h
     simp at h
-  · rw [dif_pos ((Ty.isBool_eq_true_iff _).mpr rfl)]
+  · rw [dite_eq_left ((Ty.isBool_eq_true_iff _).mpr rfl)]
 
 theorem toHOL_of_isAtomic {ty : Ty} (atomic : ty.IsAtomic) :
     ty.toHOL = .base ⟨ty, atomic⟩ := by
@@ -139,7 +139,7 @@ theorem toHOL_of_isAtomic {ty : Ty} (atomic : ty.IsAtomic) :
   · rename_i h
     rw [atomic.1] at h
     contradiction
-  · rw [dif_neg (by simp [atomic.2])]
+  · rw [dite_eq_right (by simp [atomic.2])]
 
 /-- Every OpenTheory type is a function type, `bool`, or atomic. -/
 theorem function_or_bool_or_isAtomic (ty : Ty) :
@@ -783,13 +783,13 @@ theorem abstractConstAt_const_of_ne {Γ : HOL.Ctx AtomicTy} {σ τ : HOL.Ty Atom
     (target : Symbol σ) (Ξ : HOL.Ctx AtomicTy) (symbol : Symbol τ)
     (different : (⟨τ, symbol⟩ : Sigma Symbol) ≠ ⟨σ, target⟩) :
     HOL.abstractConstAt (Γ := Γ) target Ξ (.const symbol) = .const symbol := by
-  rw [HOL.abstractConstAt, dif_neg different]
+  rw [HOL.abstractConstAt, dite_eq_right different]
 
 theorem abstractConstAt_const_self {Γ : HOL.Ctx AtomicTy} {σ : HOL.Ty AtomicTy}
     (target : Symbol σ) (Ξ : HOL.Ctx AtomicTy) :
     HOL.abstractConstAt (Γ := Γ) target Ξ (.const target) =
       .var (HOL.varAtDepth Ξ) := by
-  rw [HOL.abstractConstAt, dif_pos rfl]
+  rw [HOL.abstractConstAt, dite_eq_left rfl]
   rfl
 
 namespace TranslatesCompositionally

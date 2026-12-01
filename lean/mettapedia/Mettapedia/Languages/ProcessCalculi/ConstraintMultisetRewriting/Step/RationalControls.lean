@@ -100,7 +100,7 @@ theorem subst_un_var (δ : RSubst ctlSig) (s : Sym) (v : ℕ) :
   show Raw.subst (fun w => (δ w).1) (Raw.ofTerm (.app s fun _ => .var v)) = _
   rw [subst_ofTerm_app]
   exact Raw.node_congr fun i inside => by
-    rw [dif_pos (show i < Sym.arity s from inside)]
+    rw [dite_eq_left (show i < Sym.arity s from inside)]
     exact Raw.subst_leaf (σ := ctlSig) _ v
 
 /-- `δ(v)` is `δ v`. -/
@@ -184,7 +184,7 @@ theorem raw_loop_not_finite {s : Sym} (pos : 0 < Sym.arity s) :
     rw [Raw.ofTerm_app_child ts ⟨0, pos⟩] at kids
     have loopChild : child 0 (loop s').1 = (loop s').1 := by
       show child 0 ((loopGraph s').unfold ()) = (loopGraph s').unfold ()
-      rw [Raw.Graph.child_unfold, if_pos (show 0 < ((loopGraph s').label ()).arity from pos)]
+      rw [Raw.Graph.child_unfold, ite_eq_left (show 0 < ((loopGraph s').label ()).arity from pos)]
     exact ih ⟨0, pos⟩ (kids.trans loopChild)
 
 /-- **The infinite tree is not finite.** -/
@@ -255,7 +255,7 @@ theorem selfApplication_typable_only_rationally :
     show (loop .arrow).1 = Raw.subst (fun _ => (loop .arrow).1) (Raw.ofTerm (arrowT X Y))
     rw [arrowT, subst_ofTerm_app]
     refine (loop_eq .arrow).trans (Raw.node_congr fun i inside => ?_)
-    rw [dif_pos (show i < Sym.arity Sym.arrow from inside)]
+    rw [dite_eq_left (show i < Sym.arity Sym.arrow from inside)]
     split_ifs
     · exact (Raw.subst_leaf (fun _ => (loop .arrow).1) (0 : ℕ)).symm
     · exact (Raw.subst_leaf (fun _ => (loop .arrow).1) (1 : ℕ)).symm

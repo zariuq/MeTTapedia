@@ -259,7 +259,7 @@ theorem readyValue_denotes {spec : PureOperatorSpec Op Value}
       have arity : operands.length = spec.arity op := by
         have := wf.aritiesOk _ member
         simpa [Instruction.arityOk] using this
-      simp only [readyValue, if_pos arity] at ready
+      simp only [readyValue, ite_eq_left arity] at ready
       cases operandValues : evalOperands env operands with
       | none => rw [operandValues] at ready; cases ready
       | some values =>
@@ -471,7 +471,7 @@ theorem progress {spec : PureOperatorSpec Op Value} {p : Program Op Value}
                           exists_unavailable_of_evalOperands_none
                             operandValues
                         rw [denoteCell_succ, isInput, writer] at evaluated
-                        simp only [if_pos arity] at evaluated
+                        simp only [ite_eq_left arity] at evaluated
                         cases childValues :
                             denoteOperands spec p fuel operands with
                         | none => rw [childValues] at evaluated; cases evaluated
@@ -626,7 +626,7 @@ theorem readyValue_cons_of_none {spec : PureOperatorSpec Op Value}
       · cases values : evalOperands env operands with
         | none => simp [readyValue, arity, values] at ready
         | some arguments =>
-            simpa only [readyValue, if_pos arity,
+            simpa only [readyValue, ite_eq_left arity,
               values, evalOperands_cons_of_none fresh value values] using ready
       · simp [readyValue, arity] at ready
 

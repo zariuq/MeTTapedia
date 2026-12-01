@@ -78,6 +78,6 @@ theorem m_form_checked (index : I) :
       (.term (SignatureSum.contextLeft (parameters (interfaces index))) (modalCode interfaces index)
         (SignatureSum.typeLeft (result (interfaces index)))) = .accepted := by
   unfold check NativeLogic.check
-  simp only [if_true, certificate, Certificates.Refinement.check_erase]
+  simp only [ite_true, certificate, Certificates.Refinement.check_erase]
 
 end Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Declarations

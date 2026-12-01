@@ -56,7 +56,7 @@ noncomputable def extend {X : ZFSet.{u}} (F : El Mem X → ZFSet.{u}) (x : ZFSet
 theorem extend_el {X : ZFSet.{u}} (F : El Mem X → ZFSet.{u}) (a : El Mem X) :
     extend F a.1 = F a := by
   unfold extend
-  rw [dif_pos a.2]
+  rw [dite_eq_left a.2]
 
 noncomputable def dependentReplacement : DependentReplacement Mem.{u} where
   image X F := ZFSetHenkinInterpretation.replacement X (extend F)

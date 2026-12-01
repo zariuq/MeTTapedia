@@ -256,7 +256,7 @@ theorem locate_spec : ∀ (t : Trie) (bits w : Nat), t.depth ≤ bits → w < 2 
       have hw' : w % 2 ^ k < 2 ^ k := Nat.mod_lt _ (Nat.two_pow_pos k)
       have hsplit : w = 2 ^ k * (w / 2 ^ k) + w % 2 ^ k := (Nat.div_add_mod w (2 ^ k)).symm
       by_cases h0 : w / 2 ^ k = 0
-      · rw [if_pos h0]
+      · rw [ite_eq_left h0]
         obtain ⟨hm, hdk, hweq⟩ := locate_spec z k (w % 2 ^ k) (by omega) hw'
         generalize z.locate k (w % 2 ^ k) = r at hm hdk hweq ⊢
         refine ⟨?_, by simp only; omega, ?_⟩
@@ -269,7 +269,7 @@ theorem locate_spec : ∀ (t : Trie) (bits w : Nat), t.depth ≤ bits → w < 2 
           have : k + 1 - (r.2.2 + 1) = k - r.2.2 := by omega
           rw [this]
           exact hweq
-      · rw [if_neg h0]
+      · rw [ite_eq_right h0]
         have h1 : w / 2 ^ k = 1 := by
           generalize w / 2 ^ k = q at hb h0 ⊢; omega
         have hw1 : w = 2 ^ k + w % 2 ^ k := by rw [h1, Nat.mul_one] at hsplit; exact hsplit
@@ -311,7 +311,7 @@ theorem locate_leaf : ∀ (t : Trie) (bits : Nat) (l : Case × Nat × Nat) (low 
           rw [Nat.add_mul, Nat.one_mul] at this
           omega
         have h0 : (m.2.1 * 2 ^ (k - m.2.2) + low) / 2 ^ k = 0 := Nat.div_eq_of_lt hlt
-        rw [if_pos h0, Nat.mod_eq_of_lt hlt]
+        rw [ite_eq_left h0, Nat.mod_eq_of_lt hlt]
         simp only [locate_leaf z k m low hm (by omega) hl]
       · obtain ⟨hp, hdm⟩ := leaves_spec o m hm
         simp only at hl ⊢
@@ -331,7 +331,7 @@ theorem locate_leaf : ∀ (t : Trie) (bits : Nat) (l : Case × Nat × Nat) (low 
         have hmod : ((2 ^ m.2.2 + m.2.1) * 2 ^ (k - m.2.2) + low) % 2 ^ k =
             m.2.1 * 2 ^ (k - m.2.2) + low := by
           rw [hw, Nat.mul_add_mod, Nat.mod_eq_of_lt hlt]
-        rw [if_neg (by omega), hmod]
+        rw [ite_eq_right (by omega), hmod]
         simp only [locate_leaf o k m low hm (by omega) hl]
 
 end Trie

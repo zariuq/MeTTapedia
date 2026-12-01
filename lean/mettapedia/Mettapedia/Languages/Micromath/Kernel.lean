@@ -160,14 +160,14 @@ theorem equality_symmetry {axioms : Set Claim} {first second : Symbol}
     (equality : Derives axioms (symbolEquality first second)) : Derives axioms (symbolEquality second first) := by
   apply substitute2 equality (projectionFirst 0 1) (projectionSecond 0 1) (reflexivity second)
   unfold substitute2?
-  exact if_pos ⟨rfl,rfl,rfl,rfl,rfl,rfl,rfl⟩
+  exact ite_eq_left ⟨rfl,rfl,rfl,rfl,rfl,rfl,rfl⟩
 
 theorem equality_transitivity {axioms : Set Claim} {first second third : Symbol}
     (earlier : Derives axioms (symbolEquality first second))
     (later : Derives axioms (symbolEquality second third)) : Derives axioms (symbolEquality first third) := by
   apply substitute1 later (projectionFirst 0 1) (projectionSecond 0 1) earlier
   unfold substitute1?
-  exact if_pos ⟨rfl,rfl,rfl,rfl,rfl,rfl,rfl⟩
+  exact ite_eq_left ⟨rfl,rfl,rfl,rfl,rfl,rfl,rfl⟩
 end Derives
 
 #print axioms substitute1_holds

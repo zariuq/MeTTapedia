@@ -88,7 +88,7 @@ theorem encode_fixed_of_fresh {selected : DeclName}
       intro same
       subst name
       exact declared fresh
-    simp only [ConstantExpansion.projectConstant, different, if_false]
+    simp only [ConstantExpansion.projectConstant, different, ite_false]
   have opened := congrArg (fun term : Tower.Tm 0 => rename (m := n) Fin.elim0 term) closed
   simpa only [← ConstantExpansion.expand_rename, NativeWireData.rename_encode] using opened
 

@@ -663,7 +663,7 @@ theorem activate_lam {ν μ : Nm X₁ → Nm X₂} {x₁ : Nm X₁} {own₁ : Li
     rw [hνs n (by simp [relNames, hn])]
     by_cases ho : ownKey own₁ n = true
     · have h2 : ownKey own₂ (νb n) = true := by rw [hown n hn]; exact ho
-      simp only [renameOwn, ho, h2, if_true, Option.getD_some]
+      simp only [renameOwn, ho, h2, ite_true, Option.getD_some]
       rw [← openMap_own (ρ := ρ) (τ := fun m => Nm.inst ρ' (νb m)) (ν := ν) ho]
       exact .var (.inst ρ n) <| by
         rw [openMap_own (ρ := ρ) (τ := fun m => Nm.inst ρ' (νb m)) (ν := ν) ho]
@@ -671,7 +671,7 @@ theorem activate_lam {ν μ : Nm X₁ → Nm X₂} {x₁ : Nm X₁} {own₁ : Li
           (C.preserve_inst ρ' (νb n))
     · have ho' : ownKey own₁ n = false := by simpa using ho
       have h2 : ownKey own₂ (νb n) = false := by rw [hown n hn]; exact ho'
-      simp only [renameOwn, ho', h2, Bool.false_eq_true, if_false, Option.getD_none]
+      simp only [renameOwn, ho', h2, Bool.false_eq_true, ite_false, Option.getD_none]
       rw [hνb n ho', ← openMap_other (ρ := ρ) (own := own₁) (τ := fun m => Nm.inst ρ' (νb m))
         (ν := ν) (hav n (Or.inl (by simp [relNames, mem_freeNames_lam.2 ⟨hn, ho'⟩])))]
       exact .var n <| by
@@ -681,7 +681,7 @@ theorem activate_lam {ν μ : Nm X₁ → Nm X₂} {x₁ : Nm X₁} {own₁ : Li
   · intro x hx
     rw [freeParams_sealRen] at hx
     obtain rfl := hcl x hx
-    simp only [Sub.single, if_true, Option.getD_some, hμx]
+    simp only [Sub.single, ite_true, Option.getD_some, hμx]
     refine ha.congr (fun m hm => (openMap_other (hav m (Or.inr (by simp [relNames, hm])))).symm)
       (fun m hm => Or.inr (openMap_other (hav m (Or.inr (by simp [relNames, hm])))).symm)
       (fun _ _ => rfl)
@@ -699,7 +699,7 @@ theorem activate_lam {ν μ : Nm X₁ → Nm X₂} {x₁ : Nm X₁} {own₁ : Li
   · intro x hx w hw
     rw [freeParams_sealRen] at hx
     obtain rfl := hcl x hx
-    simp only [Sub.single, if_true] at hw
+    simp only [Sub.single, ite_true] at hw
     injection hw with hw
     subst hw
     exact ⟨hca₁, hpa₁⟩
@@ -713,7 +713,7 @@ theorem activate_lam {ν μ : Nm X₁ → Nm X₂} {x₁ : Nm X₁} {own₁ : Li
   · intro x hx w hw
     rw [freeParams_sealRen] at hx
     obtain rfl := hcl x hx
-    simp only [Sub.single, hμx, if_true] at hw
+    simp only [Sub.single, hμx, ite_true] at hw
     injection hw with hw
     subst hw
     exact ⟨hca₂, hpa₂⟩
@@ -745,7 +745,7 @@ theorem activate_lam {ν μ : Nm X₁ → Nm X₂} {x₁ : Nm X₁} {own₁ : Li
   · intro x hx w hw
     rw [freeParams_sealRen] at hx
     obtain rfl := hcl x hx
-    simp only [Sub.single, if_true] at hw
+    simp only [Sub.single, ite_true] at hw
     injection hw with hw
     subst hw
     exact hsa₁
@@ -771,13 +771,13 @@ theorem open_body {ν νi μ : Nm X₁ → Nm X₂} {own : List X₁} {ℓ : Nm 
     exact h
   · intro n hn
     by_cases ho : ownKey own n = true
-    · simp only [renameOwn, ho, if_true, Option.getD_some, Sub.none, Option.getD_none]
+    · simp only [renameOwn, ho, ite_true, Option.getD_some, Sub.none, Option.getD_none]
       rw [← openMap_own (ρ := ρ) (τ := νi) (ν := ν) ho]
       exact .var (.inst ρ n) <| by
         rw [openMap_own (ρ := ρ) (τ := νi) (ν := ν) ho]
         exact C.varHole_instL ρ (hu.varHole_free hn)
     · have ho' : ownKey own n = false := by simpa using ho
-      simp only [renameOwn, ho', Bool.false_eq_true, if_false, Option.getD_none, Sub.none]
+      simp only [renameOwn, ho', Bool.false_eq_true, ite_false, Option.getD_none, Sub.none]
       rw [hνi n ho', ← openMap_other (ρ := ρ) (own := own) (τ := νi) (ν := ν) (hav n hn ho')]
       exact .var n <| by
         rw [openMap_other (ρ := ρ) (own := own) (τ := νi) (ν := ν) (hav n hn ho'), ← hνi n ho']
@@ -845,10 +845,10 @@ theorem subst_var {ν μ : Nm X₁ → Nm X₂} {k : Kd} {Res : List (Nm X₂)} 
   · intro n hn
     by_cases hnf : n = f
     · subst hnf
-      simp only [Sub.single, if_true, Option.getD_some]
+      simp only [Sub.single, ite_true, Option.getD_some]
       exact hw
     · have hne : ν n ≠ ν f := fun e => hnf (hinj n hn e)
-      simp only [Sub.single, hnf, hne, if_false, Option.getD_none]
+      simp only [Sub.single, hnf, hne, ite_false, Option.getD_none]
       exact .var n (hb.varHole_free hn)
   · intro x hx
     exact .pvar x (hb.parOK_free hx)

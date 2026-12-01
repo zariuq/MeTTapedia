@@ -184,9 +184,9 @@ private theorem producer_projections (fuel : Nat) :
                 Option.map_none,Function.comp_def,ih.2.2])
       · intro n context term source target evidence
         by_cases same : source = target
-        · simp only [align,alignPresence,same,if_true,Option.pure_def,Option.map_some]
+        · simp only [align,alignPresence,same,ite_true,Option.pure_def,Option.map_some]
         · cases source <;> cases target <;>
-            simp only [align,alignPresence,same,if_false,Option.bind_eq_bind,Option.pure_def,Option.map_bind,
+            simp only [align,alignPresence,same,ite_false,Option.bind_eq_bind,Option.pure_def,Option.map_bind,
               Option.bind_map,Function.comp_def,← ih.1,Bool.false_eq_true]
           all_goals
             try (split_ifs <;> simp only [*,Option.map_bind,

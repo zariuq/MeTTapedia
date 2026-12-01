@@ -215,8 +215,8 @@ theorem rcOrderCmp_eq {same : Tree (RcLabel C) → Tree (RcLabel C) → Bool}
     ∀ (s : S) (t u : Tree (RcLabel C)), rcOrderCmp same σ s t u = structuralOrder σ s t u
   | s, .node a as, .node b bs => by
     by_cases h : same (.node a as) (.node b bs) = true
-    · rw [rcOrderCmp, if_pos h, hsame _ _ h, structuralOrder_refl]
-    · rw [rcOrderCmp, if_neg h, structuralOrder]
+    · rw [rcOrderCmp, ite_eq_left h, hsame _ _ h, structuralOrder_refl]
+    · rw [rcOrderCmp, ite_eq_right h, structuralOrder]
       exact congrArg (nodeCmp σ s a b) (funext fun c => rcOrderKids_eq hsame σ (σ.asort c) as bs)
 termination_by structural _ t _ => t
 

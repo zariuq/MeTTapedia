@@ -241,7 +241,7 @@ theorem executeCertified?_exists {snapshot : GeneralExecutionAdmission.Snapshot}
   change checkOpenPatternWellSorted snapshot.language snapshot.free bound expected
     (Request.fromSnapshot snapshot permissions bound expected source).root = true at sourceChecked
   unfold executeCertified?
-  rw [dif_pos checked, dif_pos sourceChecked]
+  rw [dite_eq_left checked, dite_eq_left sourceChecked]
   exact ⟨_, rfl⟩
 
 theorem executeCertified?_complete {snapshot : GeneralExecutionAdmission.Snapshot}

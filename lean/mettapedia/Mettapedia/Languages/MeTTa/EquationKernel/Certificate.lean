@@ -244,7 +244,7 @@ theorem Row.claim?_exact (program : List Atom) (table : List Claim) (row : Row) 
             have sides : equationSides citation.equation = some (left, right) :=
               equationSides_eq_some.mpr equation
             simp only [Row.claim?, atPrior, sides]
-            rw [if_pos ⟨Citation.valid_spaceOf.mp cited, found⟩, replaced]
+            rw [ite_eq_left ⟨Citation.valid_spaceOf.mp cited, found⟩, replaced]
             rfl
   | congr left inner right =>
       simp only [Row.claim?]
@@ -269,7 +269,7 @@ theorem Row.claim?_exact (program : List Atom) (table : List Claim) (row : Row) 
       · intro valid
         cases valid with
         | trans atFirst atSecond =>
-            simp only [Row.claim?, atFirst, atSecond, if_true]
+            simp only [Row.claim?, atFirst, atSecond, ite_true]
 
 theorem checkRows_exact (program : List Atom) (table : List Claim) (rows : List Row)
     (final : List Claim) :
@@ -756,7 +756,7 @@ theorem exists_trace_iff_reaches (program : List Atom) (source target : Atom) :
         have cited : 0 < program.count (Atom.equality left right) :=
           Citation.valid_spaceOf.mp (Citation.exists_valid stored)
         simp only [Option.bind_some, replay, StepData.apply?, equationSides_equality, sameLeft, sameRight,
-          found, replaced, cited, and_self, if_true, Option.bind_some]
+          found, replaced, cited, and_self, ite_true, Option.bind_some]
 
 /-! ## Reordering the space -/
 

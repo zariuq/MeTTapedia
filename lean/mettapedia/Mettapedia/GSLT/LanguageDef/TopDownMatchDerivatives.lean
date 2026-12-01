@@ -172,12 +172,12 @@ theorem derive_valid (observation : Observation Head) (observations : List (Obse
   | cons o os ih =>
       by_cases samePosition : o.position = observation.position
       · by_cases sameKey : o.key = observation.key
-        · simp only [valid, List.all_cons, lookup, samePosition, if_true,
+        · simp only [valid, List.all_cons, lookup, samePosition, ite_true,
             sameKey, decide_true, Bool.true_and, derive]
           exact ih
         · have different : observation.key ≠ o.key := Ne.symm sameKey
           simp [valid, lookup, derive, samePosition, sameKey, different]
-      · simp only [valid, List.all_cons, lookup, samePosition, if_false, derive]
+      · simp only [valid, List.all_cons, lookup, samePosition, ite_false, derive]
         change (decide (lookup observations o.position = some o.key) &&
           valid (lookup (observation :: observations)) os) = _
         rw [ih]
@@ -204,7 +204,7 @@ theorem derive_sublist (observation : Observation Head) (obligations residual : 
   | cons o os ih =>
       by_cases samePosition : o.position = observation.position
       · by_cases sameKey : o.key = observation.key
-        · simp only [derive, samePosition, sameKey, if_true] at computed
+        · simp only [derive, samePosition, sameKey, ite_true] at computed
           exact (ih residual computed).cons _
         · simp [derive, samePosition, sameKey] at computed
       · cases remaining : derive observation os with
@@ -246,7 +246,7 @@ theorem lookup_shift_other (observations : List (Observation Head))
         intro h; have := List.cons.inj h; exact different this.1.symm
       change (if j :: path = i :: o.position then some o.key
         else lookup (shift [i] os) (j :: path)) = none
-      simp only [unequal, if_false, ih]
+      simp only [unequal, ite_false, ih]
 
 mutual
   /-- Read the subject top-down once, producing immutable position observations. -/
@@ -293,7 +293,7 @@ mutual
         cases path with
         | nil => simp [observe, lookup, keyAt, project, key]
         | cons i path =>
-            simp only [observe, lookup, List.cons_ne_nil, if_false, keyAt, project]
+            simp only [observe, lookup, List.cons_ne_nil, ite_false, keyAt, project]
             simpa [keyAt, Option.bind_map] using lookup_observeChildren 0 i cs path (by omega)
 
   theorem lookup_observeChildren (next i : Nat) (subjects : List (Subject Head))

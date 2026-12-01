@@ -61,7 +61,7 @@ theorem lift_subst_below (term : Term) :
         · by_cases belowCutoff : index < cutoff + 1
           · simp [lift, subst, same, above, belowCutoff, show index - 1 < cutoff by omega]
           · simp only [lift, subst, same, above, belowCutoff, show ¬ index - 1 < cutoff by omega,
-              show index + amount ≠ target by omega, show target < index + amount by omega, if_true, if_false]
+              show index + amount ≠ target by omega, show target < index + amount by omega, ite_true, ite_false]
             congr 1; omega
         · simp [lift, subst, same, above, show index < cutoff + 1 by omega, show index < cutoff by omega]
   | srt _ | con _ => intro _ _ _ _ _; rfl
@@ -91,7 +91,7 @@ theorem lift_instantiate (assignment : Nat → Term) (pattern : Term) :
       intro depth amount cutoff
       by_cases below : index < depth
       · simp [instantiate, lift, below, show index < cutoff + depth by omega]
-      · simp only [instantiate, below, if_false]
+      · simp only [instantiate, below, ite_false]
         exact (lift_lift (assignment (index - depth)) depth amount 0 cutoff (Nat.zero_le _)).symm
   | srt _ | con _ => intro _ _ _; rfl
   | pi _ _ ihDomain ihBody | lam _ _ ihDomain ihBody =>
@@ -117,7 +117,7 @@ theorem lift_lift_merge (term : Term) :
       intro outer inner cutoff base ordered
       by_cases below : index < base
       · simp [lift, below, show index < cutoff + base by omega]
-      · simp only [lift, below, show ¬ index + inner < cutoff + base by omega, if_false]
+      · simp only [lift, below, show ¬ index + inner < cutoff + base by omega, ite_false]
         congr 1; omega
   | srt _ | con _ => intro _ _ _ _ _; rfl
   | pi _ _ ihDomain ihBody | lam _ _ ihDomain ihBody =>
@@ -139,7 +139,7 @@ theorem subst_lift_above (term : Term) :
       by_cases below : index < base
       · simp [lift, subst, below, show index ≠ target + base by omega, show ¬ target + base < index by omega]
       · simp only [lift, subst, below, show index + amount ≠ target + base by omega,
-          show target + base < index + amount by omega, if_true, if_false]
+          show target + base < index + amount by omega, ite_true, ite_false]
         congr 1; omega
   | srt _ | con _ => intro _ _ _ _ _; rfl
   | pi _ _ ihDomain ihBody | lam _ _ ihDomain ihBody =>
@@ -224,7 +224,7 @@ theorem ctxLookup_insert (front back : Ctx) (inserted : Term) (index : Nat) :
       (ctxLookup (front ++ back) index).map (lift 1 front.length) := by
   rw [ctxLookup_eq_getElem?, ctxLookup_eq_getElem?]
   by_cases below : index < front.length
-  · simp only [below, if_true]
+  · simp only [below, ite_true]
     rw [List.getElem?_append_left (by simpa using below), List.getElem?_append_left below, liftCtx_getElem?]
     cases front[index]? with
     | none => rfl
@@ -233,7 +233,7 @@ theorem ctxLookup_insert (front back : Ctx) (inserted : Term) (index : Nat) :
         have commute := lift_lift value (index + 1) 1 0 (front.length - 1 - index) (Nat.zero_le _)
         rw [show front.length - 1 - index + (index + 1) = front.length by omega] at commute
         rw [commute]
-  · simp only [below, if_false]
+  · simp only [below, ite_false]
     rw [List.getElem?_append_right (by simp; omega), List.getElem?_append_right (by omega),
       show index + 1 - (liftCtx front).length = index - front.length + 1 by simp; omega, List.getElem?_cons_succ]
     cases back[index - front.length]? with
@@ -392,7 +392,7 @@ theorem HasType.subst_at {profile : Profile} (closedBodies : theory.ClosedBodies
       by_cases below : index < front.length
       · have lookup := ctxLookup_subst_below front back domain argument below
         rw [found] at lookup
-        simp only [LFTyping.subst, show index ≠ front.length by omega, show ¬ front.length < index by omega, if_false]
+        simp only [LFTyping.subst, show index ≠ front.length by omega, show ¬ front.length < index by omega, ite_false]
         exact .var lookup
       · by_cases isSame : index = front.length
         · subst isSame
@@ -402,11 +402,11 @@ theorem HasType.subst_at {profile : Profile} (closedBodies : theory.ClosedBodies
           rw [Nat.add_zero] at cancel
           have weakened := argumentTyped.weaken_many closedBodies closedTypes (substCtx argument front)
           rw [substCtx_length] at weakened
-          simp only [LFTyping.subst, if_true]; rwa [typeSame, cancel]
+          simp only [LFTyping.subst, ite_true]; rwa [typeSame, cancel]
         · have above : front.length < index := by omega
           have lookup := ctxLookup_subst_above front back domain argument above
           rw [found] at lookup
-          simp only [LFTyping.subst, isSame, above, if_true, if_false]
+          simp only [LFTyping.subst, isSame, above, ite_true, ite_false]
           exact .var lookup
   | @con _ _ _ declared =>
       intro front _

@@ -201,7 +201,7 @@ theorem expand_debt_without_visit (request : Request) (state : State request) (t
       split
       · simp only [tasksDebt_nil, taskDebt]; omega
       · rename_i unseen
-        simp only [if_neg unseen] at unchanged
+        simp only [ite_eq_right unseen] at unchanged
         exact False.elim (List.cons_ne_nil _ _ unchanged)
   | incoming representative edges =>
       cases edges with

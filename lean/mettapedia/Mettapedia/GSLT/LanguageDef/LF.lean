@@ -182,8 +182,8 @@ theorem ctxIdx_lt : ∀ {ctx : List String} {s : String} {i : Nat},
     simp only [ctxIdx] at h
     simp only [List.length_cons]
     by_cases he : hd = s
-    · rw [if_pos he] at h; simp only [Option.some.injEq] at h; omega
-    · rw [if_neg he] at h
+    · rw [ite_eq_left he] at h; simp only [Option.some.injEq] at h; omega
+    · rw [ite_eq_right he] at h
       cases hj : ctxIdx tl s with
       | none => rw [hj] at h; simp at h
       | some j => rw [hj] at h; simp at h; have := ih hj; omega

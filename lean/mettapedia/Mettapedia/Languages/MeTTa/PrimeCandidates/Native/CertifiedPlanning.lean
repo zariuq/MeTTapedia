@@ -109,7 +109,7 @@ theorem rule_occurrence_change_preserves_candidate_selector_identity_v1
     (changed := {.ruleOccurrence occurrence})
   · intro dependency notChanged
     simp only [zeroEnvironmentV1, changeOccurrenceV1]
-    rw [if_neg]
+    rw [ite_eq_right]
     intro equal
     subst dependency
     exact notChanged (by simp)
@@ -193,9 +193,9 @@ def selectedRouteV1ToLazyCell (model : Model)
       lazyRoute model space subject result occurrence copy)
     (lazyRoute model space subject result occurrence copy)
   by_cases direct : environment .evaluationRoute = 0
-  · rw [if_pos direct]
+  · rw [ite_eq_left direct]
     exact directLazyTwoCell model space subject result occurrence copy
-  · rw [if_neg direct]
+  · rw [ite_eq_right direct]
     exact GeneratedTwoCell.refl
       (Generator := EvaluationCell model)
       (lazyRoute model space subject result occurrence copy)

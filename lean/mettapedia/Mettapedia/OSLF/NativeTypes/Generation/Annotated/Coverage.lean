@@ -76,7 +76,7 @@ theorem generated_annotated_parameters_complete (snapshot : Snapshot) (language 
       original checked.schema.position assignment member origin name relies
   unfold Generated.modalParameters?
   rw [found]
-  simp only [complete, dif_pos]
+  simp only [complete, dite_eq_left]
   exact ⟨_, rfl⟩
 
 /-- M-FORM for every accepted annotated instance, before any modal inhabitant

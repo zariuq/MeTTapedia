@@ -374,10 +374,10 @@ theorem Installs.exact {region : InstallRegion} {outside : List String} {input :
     change (if region = .throughFunctions then
       plan region outside body (.function status (wrapperScope outside frames) :: frames)
       else ⟨.pending input,frames⟩) = reached
-    rw [if_pos enters]
+    rw [ite_eq_left enters]
     exact inner
   | rejected opened => rw [plan,opened]
-  | suspendedFunction opened separated => subst region; rw [plan,opened]; simp only [reduceCtorEq, if_false]
+  | suspendedFunction opened separated => subst region; rw [plan,opened]; simp only [reduceCtorEq, ite_false]
   | pending opened => rw [plan,opened]
 
 theorem plan_installs (region : InstallRegion) (outside : List String) (input : Value) (frames : List WrapperFrame) :
@@ -561,7 +561,7 @@ theorem completeFrom_noninstruction (parent : Option Value) {value : Value}
   split
   · rename_i _ result
     exact (notReturn result.erase (by simp [Value.erase])).elim
-  · simp only [terminal, Bool.false_eq_true, if_false]
+  · simp only [terminal, Bool.false_eq_true, ite_false]
     cases parent <;> rfl
 
 theorem complete_capture_requests_the_reached_parent {value : Value}
@@ -572,7 +572,7 @@ theorem complete_capture_requests_the_reached_parent {value : Value}
   split
   · rename_i _ result
     exact (notReturn result.erase (by simp [Value.erase])).elim
-  · simp only [terminal, Bool.false_eq_true, if_false]
+  · simp only [terminal, Bool.false_eq_true, ite_false]
 
 theorem complete_unparented_noninstruction {value : Value}
     (terminal : embeddedInstruction value.erase = false)
@@ -582,7 +582,7 @@ theorem complete_unparented_noninstruction {value : Value}
   split
   · rename_i _ result
     exact (notReturn result.erase (by simp [Value.erase])).elim
-  · simp only [terminal, Bool.false_eq_true, if_false]
+  · simp only [terminal, Bool.false_eq_true, ite_false]
 
 theorem complete_returns_without_reading_again (caller : Atom) (status : Spec.Eval.Entry.Status) (value : Value) :
     complete caller (.expression status [.symbol "return",value]) = .returned value := rfl

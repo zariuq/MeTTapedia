@@ -1201,10 +1201,10 @@ theorem initial_exact (definition : CalculusLanguageDef) (word : List (Option Al
   by_cases same : key = inputKey definition
   · subst key
     have original : inputKey definition = (target definition).k₀ := rfl
-    simp only [dif_pos original]
+    simp only [dite_eq_left original]
     rfl
   · have original : key ≠ (target definition).k₀ := same
-    simp only [dif_neg same, dif_neg original]
+    simp only [dite_eq_right same, dite_eq_right original]
 
 private def optionKeys {A : Type} (keys : List A) : List (Option A) := none :: keys.map some
 private theorem optionKeys_complete {A : Type} (keys : List A) (complete : ∀ key, key ∈ keys) :

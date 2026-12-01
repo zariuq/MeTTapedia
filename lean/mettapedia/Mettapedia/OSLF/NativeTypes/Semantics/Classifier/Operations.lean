@@ -102,7 +102,7 @@ def certifiedDecodeIso (carrier : D.Carrier) (kind : HSort) :
 def certifiedRead (carrier : D.Carrier) (kind : HSort) :
     (show DisplayedFamily.{u,u,u,u} (Families.emptyScope (W := W)).1 from
       (certifiedMeaning operational carrier kind).decoded) ⟶
-      CategoryOfElements.π Families.emptyScope.1 ⋙ validPresheaf operational carrier kind where
+      Functor.Elements.π Families.emptyScope.1 ⋙ validPresheaf operational carrier kind where
   app point := TypeCat.ofHom fun value => by
     let pair := (certifiedDecodeIso operational carrier kind).hom.app point value
     have formed : Code.Member pair.1 (.sort kind) := by
@@ -124,7 +124,7 @@ def validInclusion (carrier : D.Carrier) (kind : HSort) :
 def closedReadSection {P target : Wᵒᵖ ⥤ Type u}
     (type : NativeType (Families.emptyScope (W := W)).1)
     (read : (show DisplayedFamily.{u,u,u,u} Families.emptyScope.1 from type.decoded) ⟶
-      CategoryOfElements.π Families.emptyScope.1 ⋙ target)
+      Functor.Elements.π Families.emptyScope.1 ⋙ target)
     (value : (type.reindex ((NativeModel W).toEmpty P)).decoded.sections) : P ⟶ target where
   app world := TypeCat.ofHom fun argument =>
     read.app { obj := world, val := PUnit.unit } (value.val { obj := world, val := argument })

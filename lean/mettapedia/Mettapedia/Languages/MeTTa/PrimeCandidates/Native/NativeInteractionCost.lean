@@ -515,7 +515,7 @@ theorem cheaper_later_occurrence_wins :
       have spec := (Fold.StableMinimum.scan_specification cheaperLaterKey duplicateStream _).mp chosen
       have noWorse := spec.2.1 (other, otherOrdinal) otherIncluded
       have cheapest : cheaperLaterKey firing = 0 := by
-        simpa only [cheaperLaterKey, if_neg different, Nat.le_zero] using noWorse
+        simpa only [cheaperLaterKey, ite_eq_right different, Nat.le_zero] using noWorse
       have notFirst : firing ≠ firstEnumerated := by
         intro same
         simp only [cheaperLaterKey, same] at cheapest

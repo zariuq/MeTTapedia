@@ -40,10 +40,10 @@ theorem expansion_equationArchive_unresolved (request : Request) (state : State 
       | nil => simp only [expand, List.not_mem_nil] at archived
       | cons edge tail =>
           by_cases backward : representative.pattern = edge.receipt.target
-          · simp only [expand, dif_pos backward, List.not_mem_nil] at archived
+          · simp only [expand, dite_eq_left backward, List.not_mem_nil] at archived
           · by_cases forward : representative.pattern = edge.source
-            · simp only [expand, dif_neg backward, dif_pos forward, List.not_mem_nil] at archived
-            · simp only [expand, dif_neg backward, dif_neg forward, List.not_mem_nil] at archived
+            · simp only [expand, dite_eq_right backward, dite_eq_left forward, List.not_mem_nil] at archived
+            · simp only [expand, dite_eq_right backward, dite_eq_right forward, List.not_mem_nil] at archived
   | «universe» => simp only [expand, List.not_mem_nil] at archived
   | scanUniverse patterns => cases patterns <;> simp only [expand, List.not_mem_nil] at archived
   | rule frame =>

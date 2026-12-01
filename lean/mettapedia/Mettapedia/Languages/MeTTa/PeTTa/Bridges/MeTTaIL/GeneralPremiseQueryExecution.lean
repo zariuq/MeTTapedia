@@ -1016,7 +1016,7 @@ theorem constructor_head_mismatch (caller : Subst) (left right : String) (patter
     exact ordinary (Atom.symbol.inj (List.cons.inj equal).1))]
   rw [SpaceSemantics.matchValue.matchValues]
   simp only [SpaceSemantics.matchValue, matchAtom, beq_iff_eq,
-    if_neg different, Option.bind_eq_bind]
+    ite_eq_right different, Option.bind_eq_bind]
   rfl
 
 theorem select_skip_constructor (caller : Subst) (left right : String) (patterns values : List Atom)
@@ -1520,7 +1520,7 @@ theorem start_returns (program : Program)
       PremiseSchedulerExecution.schedulerExpansionTerm, InferenceCettaWire.encodePatterns_eq_encodeList,
       encodeList, encodeOption, WireKit.apply, v]
   · rename_i signature found
-    simp only [dif_neg unregistered]
+    simp only [dite_eq_right unregistered]
     have read := signatureRead
     simp only [found] at read
     apply start_branch_returns program agreement host environment request matcher codec free profile _ view

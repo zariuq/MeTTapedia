@@ -126,7 +126,7 @@ theorem compress_records_prior_alias (machine : Machine Term) (choice : ChoicePo
     {slot direct root : Nat} (stored : machine.heap.read slot = some (.alias direct))
     (resolves : derefFuel machine.heap machine.heap.top slot = some root) (shortcut : root ≠ direct) :
     (machine.compress slot).choices = choice.record slot (.alias direct) :: older := by
-  simp only [Machine.compress, stored, resolves, if_neg shortcut, Machine.write, head]
+  simp only [Machine.compress, stored, resolves, ite_eq_right shortcut, Machine.write, head]
 
 def Machine.trailMark (machine : Machine Term) (depth : Nat) : Nat :=
   (trail (machine.choices.drop (depth + 1))).length
@@ -169,12 +169,12 @@ theorem rollback_write_below_mark (heap : Heap Term) (choice : ChoicePoint Term)
     MarkedUndoLog.rollback (choice.record slot prior).undo (heap.write slot fresh).cells watched =
       MarkedUndoLog.rollback choice.undo heap.cells watched := by
   by_cases record : slot < choice.heapMark
-  · simp only [ChoicePoint.record, if_pos record, MarkedUndoLog.rollback_append]
+  · simp only [ChoicePoint.record, ite_eq_left record, MarkedUndoLog.rollback_append]
     apply MarkedUndoLog.rollback_congr_at
     by_cases hit : watched = slot
     · simp [MarkedUndoLog.rollback, MarkedUndoLog.restore, Heap.write, hit, cells_of_read stored]
     · simp [MarkedUndoLog.rollback, MarkedUndoLog.restore, Heap.write, hit]
-  · simp only [ChoicePoint.record, if_neg record]
+  · simp only [ChoicePoint.record, ite_eq_right record]
     apply MarkedUndoLog.rollback_congr_at
     have miss : watched ≠ slot := fun same => record (same ▸ inside)
     simp [Heap.write, MarkedUndoLog.restore, miss]
@@ -281,11 +281,11 @@ theorem absorb_preserves_outer_read (heap : Heap Term) (survivor : ChoicePoint T
   · have below : slot < survivor.heapMark :=
       Nat.lt_of_lt_of_le within (Nat.le_trans (Nat.min_le_left _ _) ordered)
     simp only [restore, Heap.read, Heap.rewind, ChoicePoint.absorb, List.append_assoc]
-    simp only [if_pos within, Option.some.injEq, MarkedUndoLog.rollback_append earlier]
+    simp only [ite_eq_left within, Option.some.injEq, MarkedUndoLog.rollback_append earlier]
     apply MarkedUndoLog.rollback_congr_at
     exact MarkedUndoLog.rollback_retainLive _ _ heap.cells slot (by simp [below])
   · have absent (history : Undo Term) : (restore heap outerMark history).read slot = none :=
-      if_neg (show ¬slot < (restore heap outerMark history).top from within)
+      ite_eq_right (show ¬slot < (restore heap outerMark history).top from within)
     simp only [absent]
 
 @[simp] theorem cut_keeps_current_cells (machine : Machine Term) (bypass : Nat) :

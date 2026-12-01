@@ -233,7 +233,7 @@ theorem HEBindingSolutionSizeBound.assign
   · intro storedKey storedValue hmem
     by_cases hbound : b.isBound key = true
     · unfold Bindings.assign at hmem
-      simp only [hbound, if_true] at hmem
+      simp only [hbound, ite_true] at hmem
       obtain ⟨binding, hbinding, hmap⟩ := List.mem_map.mp hmem
       rcases binding with ⟨oldKey, oldValue⟩
       by_cases hsame : oldKey = key
@@ -246,7 +246,7 @@ theorem HEBindingSolutionSizeBound.assign
     · have hbound' : b.isBound key = false := by
         cases hb : b.isBound key <;> simp_all
       unfold Bindings.assign at hmem
-      simp only [hbound', Bool.false_eq_true, if_false] at hmem
+      simp only [hbound', Bool.false_eq_true, ite_false] at hmem
       rcases List.mem_append.mp hmem with hold | hnew
       · exact h.1 storedKey storedValue hold
       · simp only [List.mem_singleton, Prod.mk.injEq] at hnew
@@ -404,7 +404,7 @@ theorem HEAssignmentsSizeBound.assign
   intro storedKey storedValue hmem
   by_cases hbound : b.isBound key = true
   · unfold Bindings.assign at hmem
-    simp only [hbound, if_true] at hmem
+    simp only [hbound, ite_true] at hmem
     obtain ⟨binding, hbinding, hmap⟩ := List.mem_map.mp hmem
     rcases binding with ⟨oldKey, oldValue⟩
     by_cases hkey : oldKey = key
@@ -417,7 +417,7 @@ theorem HEAssignmentsSizeBound.assign
   · have hbound' : b.isBound key = false := by
       cases hb : b.isBound key <;> simp_all
     unfold Bindings.assign at hmem
-    simp only [hbound', Bool.false_eq_true, if_false] at hmem
+    simp only [hbound', Bool.false_eq_true, ite_false] at hmem
     rcases List.mem_append.mp hmem with hold | hnew
     · exact h storedKey storedValue hold
     · simp only [List.mem_singleton, Prod.mk.injEq] at hnew

@@ -211,7 +211,7 @@ theorem uncell_eq_some {t : Atom} {f : s.Fields} {r : Atom} :
     have hlen : (fs ++ r :: gs).length = s.arity := by
       simp [hfs, hgs, arity]
       omega
-    simp only [cell, uncell, hlen, and_true, dif_pos, Option.some.injEq, Prod.mk.injEq,
+    simp only [cell, uncell, hlen, and_true, dite_eq_left, Option.some.injEq, Prod.mk.injEq,
       Subtype.mk.injEq]
     refine ⟨⟨?_, ?_⟩, ?_⟩
     · rw [List.take_append_of_le_length (by omega), List.take_of_length_le (by omega)]
@@ -318,7 +318,7 @@ theorem foldExact_eq_some_iff (op : Op) {base : ℤ} (hb : I64 base) :
           (ih _).mpr ⟨fun j hj => by simpa using hall (j + 1) (by simpa using hj), rfl⟩
         have hin : I64 (op.apply x (exactFold op base xs)) := by simpa [exactFold] using hall 0 (by simp)
         rw [hrest]
-        simp only [stepExact, Option.bind_some, if_pos hin]
+        simp only [stepExact, Option.bind_some, ite_eq_left hin]
         rfl
 
 /-- **The exact fold declines exactly where some step leaves the machine
@@ -798,9 +798,9 @@ theorem equations_eq_runExact (s : Spec) (wf : s.WF) (E : Env) (hE : PrimExact E
   unfold runExact Spec.readSpine at h
   by_cases hstop : (s.family.spine t).stop = .symbol s.nil
   swap
-  · rw [if_neg hstop] at h
+  · rw [ite_eq_right hstop] at h
     simp at h
-  rw [if_pos hstop] at h
+  rw [ite_eq_left hstop] at h
   cases hxs : (s.family.spine t).elems.mapM s.operand with
   | none => simp [hxs] at h
   | some xs =>

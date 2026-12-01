@@ -165,7 +165,7 @@ theorem termZipperAt?_occurrenceAt?
             (fun inner => OneHoleContext.collection kind
               (elements.take index) inner (elements.drop (index + 1)) rest)
             selectedInner
-          simp only [occurrenceAt?, if_pos inBounds,
+          simp only [occurrenceAt?, ite_eq_left inBounds,
             selectedElement, Option.bind_some]
           exact inductionHypothesis innerDecoded
 
@@ -368,7 +368,7 @@ theorem termZipperAt?_depth
               (elements.take index) inner (elements.drop (index + 1)) rest)
             selectedInner
           subst context
-          simp only [occurrenceDepthAt?, if_pos inBounds,
+          simp only [occurrenceDepthAt?, ite_eq_left inBounds,
             selectedElement, Option.bind_some, binderCount]
           exact inductionHypothesis innerDecoded depth
 

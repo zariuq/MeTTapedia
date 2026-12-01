@@ -195,7 +195,7 @@ theorem bridge_checked {reductSide valueSide : Subst signature} {isOutput : Nat 
   | .var v, code, bridged => by
       unfold bridge at bridged
       cases output : isOutput v
-      · rw [output, if_neg Bool.false_ne_true] at bridged
+      · rw [output, ite_eq_right Bool.false_ne_true] at bridged
         cases denoted : (denote ops (valueSide v) : Option (Tm Head n)) with
         | none =>
             rw [denoted] at bridged
@@ -207,7 +207,7 @@ theorem bridge_checked {reductSide valueSide : Subst signature} {isOutput : Nat 
             change denote ops (reductSide v) = some b
             rw [others v output]
             exact denoted
-      · rw [output, if_pos rfl] at bridged
+      · rw [output, ite_eq_left rfl] at bridged
         exact outputImages v code output bridged
   | .const name, code, bridged => by
       simp only [bridge, Option.some.injEq] at bridged

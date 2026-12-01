@@ -242,7 +242,7 @@ theorem realize {start state : α} (reach : Reachable T I start state) :
         · exact below e inEvents
         · exact pos
       · rw [exec_append]
-        simp only [exec, Event.apply, eq, ok, if_true, Function.update_self]
+        simp only [exec, Event.apply, eq, ok, ite_true, Function.update_self]
   | merge _ _ _ ihFirst ihSecond => exact realize_merge ihFirst ihSecond
 
 /-- **The criterion**: coordination-free execution is globally valid exactly when the transactions
@@ -352,11 +352,11 @@ theorem ownedInv_apply {net : L → L → β} (inv : OwnedInv (J := J) net) (e :
         refine ⟨fun r l => ?_, fun r r' l => ?_, fun r l => ?_⟩
         · rw [entry, entry]
           by_cases h : l = P.owner k
-          · rw [if_pos (show l = P.owner k ∧ l = P.owner k from ⟨h, h⟩)]
+          · rw [ite_eq_left (show l = P.owner k ∧ l = P.owner k from ⟨h, h⟩)]
             split_ifs
             · exact le_rfl
             · subst h; exact (inv.below r _).trans grows
-          · rw [if_neg fun h' => h h'.2, if_neg fun h' => h h'.2]
+          · rw [ite_eq_right fun h' => h h'.2, ite_eq_right fun h' => h h'.2]
             exact inv.below r l
         · rw [entry, entry]
           by_cases h : l = P.owner k
@@ -366,7 +366,7 @@ theorem ownedInv_apply {net : L → L → β} (inv : OwnedInv (J := J) net) (e :
             · exact Or.inr ((inv.below r' _).trans grows)
             · exact Or.inl ((inv.below r _).trans grows)
             · exact inv.comparable r r' _
-          · rw [if_neg fun h' => h h'.2, if_neg fun h' => h h'.2]
+          · rw [ite_eq_right fun h' => h h'.2, ite_eq_right fun h' => h h'.2]
             exact inv.comparable r r' l
         · rw [entry]
           split_ifs with h

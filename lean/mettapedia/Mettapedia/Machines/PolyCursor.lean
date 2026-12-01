@@ -333,7 +333,7 @@ theorem card_words : ∀ t : Trie σ, (words t).card = count t
       intro w h₁ h₂
       cases b
       · simp at h₁
-      · simp only [if_true, Finset.mem_singleton] at h₁
+      · simp only [ite_true, Finset.mem_singleton] at h₁
         subst h₁
         simp at h₂
 
@@ -385,9 +385,9 @@ theorem trieCursor_lang [DecidableEq σ] (t : Trie σ) :
         if h : a ∈ p.2 then some (f ⟨a, h⟩) else none := rfl
     rw [hstep]
     by_cases ha : a ∈ p.2
-    · rw [dif_pos ha, ih]
+    · rw [dite_eq_left ha, ih]
       exact ⟨fun hw => ⟨ha, hw⟩, fun ⟨_, hw⟩ => hw⟩
-    · rw [dif_neg ha]
+    · rw [dite_eq_right ha]
       have dead : ∀ v : List σ, v ∉ (trieCursor : Cursor σ (Option (Trie σ))).lang none := by
         intro v; induction v with
         | nil => exact fun h => h
@@ -727,7 +727,7 @@ theorem leapfrog_of_all {Ls : List (List κ)} {hs : List κ} {m : κ} (h : heads
     · rename_i hm'; rw [hm] at hm'; cases hm'
     · rename_i m' hm'
       rw [hm] at hm'; cases hm'
-      rw [dif_pos hall]
+      rw [dite_eq_left hall]
 
 theorem leapfrog_of_not_all {Ls : List (List κ)} {hs : List κ} {m : κ} (h : heads Ls = some hs)
     (hm : hs.max? = some m) (hall : ¬ ∀ x ∈ hs, x = m) : leapfrog Ls = leapfrog (seekAll m Ls) := by
@@ -739,7 +739,7 @@ theorem leapfrog_of_not_all {Ls : List (List κ)} {hs : List κ} {m : κ} (h : h
     · rename_i hm'; rw [hm] at hm'; cases hm'
     · rename_i m' hm'
       rw [hm] at hm'; cases hm'
-      rw [dif_neg hall]
+      rw [dite_eq_right hall]
 
 omit [LinearOrder κ] in
 theorem heads_none : ∀ Ls : List (List κ), heads Ls = none → [] ∈ Ls

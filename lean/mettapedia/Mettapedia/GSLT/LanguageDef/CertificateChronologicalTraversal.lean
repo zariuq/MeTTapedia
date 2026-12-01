@@ -520,7 +520,7 @@ noncomputable def outputs (source : Source) :
     (some 4, none) [] []
   have root := fieldRun true none (CertificateDataEncoding.proofCodec.put source.2) []
     ((CertificateArgumentFraming.framedArguments rowCodec source.1).reverse ++ []) [] (some 2)
-  simp only [if_true, List.append_nil] at root
+  simp only [ite_true, List.append_nil] at root
   have checked := StackMachineComposition.oneStep (check_end (none, none)
     (none :: (CertificateDataEncoding.encodeProof source.2).reverse.map some ++
       (CertificateArgumentFraming.framedArguments rowCodec source.1).reverse ++ []) [])

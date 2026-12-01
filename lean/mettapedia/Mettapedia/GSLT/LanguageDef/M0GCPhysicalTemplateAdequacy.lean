@@ -348,12 +348,12 @@ theorem instantiateFlatRule?_of_decode
                       dsimp
                       by_cases arity :
                           arguments.length = rule.argumentCount.toNat
-                      · rw [if_pos arity, rootsEq]
+                      · rw [ite_eq_left arity, rootsEq]
                         dsimp
                         rw [instantiateFlatTemplates?_of_decode premisesEq]
                         rw [instantiateFlatTemplate?_of_decode conclusionEq]
-                        rw [if_pos arity]
-                      · rw [if_neg arity, if_neg arity]
+                        rw [ite_eq_left arity]
+                      · rw [ite_eq_right arity, ite_eq_right arity]
 
 /-- The complete semantic seam: when the same logical template is obtained
 from authored source compilation and from physical rule-table decoding,

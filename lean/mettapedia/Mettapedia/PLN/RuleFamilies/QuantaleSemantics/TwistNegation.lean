@@ -160,9 +160,9 @@ theorem cdNeg_timp_ne_tmeet :
 theorem tmeet_timp_pos_le (a b : BinaryEvidence) : (tmeet a (timp a b)).pos ≤ b.pos := by
   show min a.pos (if a.pos ≤ b.pos then ⊤ else b.pos) ≤ b.pos
   by_cases le : a.pos ≤ b.pos
-  · rw [if_pos le]
+  · rw [ite_eq_left le]
     exact (min_le_left _ _).trans le
-  · rw [if_neg le]
+  · rw [ite_eq_right le]
     exact min_le_right _ _
 
 /-- Strong negation is paraconsistent: `both` and its strong negation are both

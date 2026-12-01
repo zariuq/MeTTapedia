@@ -129,13 +129,13 @@ theorem opening_prepares_on_the_original_spine
     decodeAddressList collectionEncoding entered.memory.heap entered.spine = .ok entered.actuals ∧
     ReachedQuery.startPreparingAt SourceRuntime.services world retainedTop build entered = .ok session := by
   have live := opening_checks_roots_before_allocation build world retainedTop entered owns opened
-  simp only [openOnSpine, live, if_true] at opened
+  simp only [openOnSpine, live, ite_true] at opened
   cases decoded : decodeAddressList collectionEncoding world.memory.heap entered.spine with
   | error _ => simp [decoded, bind, Except.bind] at opened
   | ok actuals =>
       simp only [decoded, bind, Except.bind] at opened
       by_cases agreed : actuals = entered.actuals
-      · rw [if_pos agreed] at opened
+      · rw [ite_eq_left agreed] at opened
         exact ⟨by rw [← owns, decoded, agreed], opened⟩
       · simp [agreed] at opened
 

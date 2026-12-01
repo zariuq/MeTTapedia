@@ -878,7 +878,7 @@ theorem holds_step_eq (type : Mettapedia.Logic.HOL.Ty SetProfile.SetBase) (y z :
       programCodes.decoders.eqCarrier (SetProfile.eqName type) = some (typeTerm type) := by
     change (if true = true then (SetProfile.eqInstance? (SetProfile.eqName type)).map typeTerm
       else none) = some (typeTerm type)
-    rw [if_pos rfl, SetProfile.eqInstance?_eqName]
+    rw [ite_eq_left rfl, SetProfile.eqInstance?_eqName]
     rfl
   exact root_of_erase (Or.inr (DecoderStep.eq carrier y.erase z.erase))
 

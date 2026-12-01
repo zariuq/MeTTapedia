@@ -56,13 +56,13 @@ theorem check_exact (fragment : NativeLogic.Fragment) (certificate : Certificate
         obtain ⟨tree, found, _checked⟩ := Shared.accepted_original certificate judgment shared
         exact ⟨tree, found, by
           unfold NativeLogic.check
-          rw [if_pos rfl, if_pos (Certificates.Refinement.check_erase tree)]⟩
+          rw [ite_eq_left rfl, ite_eq_left (Certificates.Refinement.check_erase tree)]⟩
       · cases accepted
     · rintro ⟨tree, found, _⟩
       have checked : Shared.check certificate judgment = true := by
         simp only [Shared.check, found]
         rfl
-      rw [if_pos checked]
+      rw [ite_eq_left checked]
   · constructor
     · intro accepted
       split at accepted
@@ -81,6 +81,6 @@ theorem check_exact (fragment : NativeLogic.Fragment) (certificate : Certificate
 theorem emit_checked {judgment : Judgment S} (tree : Derivation signature judgment) :
     check signature NativeLogic.full (Shared.emit tree) judgment = .accepted := by
   unfold check
-  rw [if_pos rfl, if_pos (Shared.emit_checked (P := Certificates.Refinement.presentation signature) tree)]
+  rw [ite_eq_left rfl, ite_eq_left (Shared.emit_checked (P := Certificates.Refinement.presentation signature) tree)]
 
 end Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.SharedChecking

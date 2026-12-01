@@ -92,7 +92,7 @@ theorem apply_lift (names : List X) (substitution : Fin names.length → Word A 
         simp only [lowerWord, BoundedSequence.applyInto_constant]
         exact congrArg (List.cons (.inl value)) tail
     | inr name =>
-        simp only [lowerWord, BoundedSequence.applyInto_variable, lift, dif_pos (covered name List.mem_cons_self)]
+        simp only [lowerWord, BoundedSequence.applyInto_variable, lift, dite_eq_left (covered name List.mem_cons_self)]
         exact congrArg (substitution (index names name (covered name List.mem_cons_self)) ++ ·) tail
 
 omit [DecidableEq X] in
@@ -140,7 +140,7 @@ def InstanceOnActive (left right : Word A X) (general : X → Word A Y) (specifi
 
 theorem liftCode_outside (left right : Word A X) (bound : Nat) (code : Code left right bound) (name : X)
     (outside : name ∉ inventory left right) : liftCode left right bound code name = [] := by
-  simp only [liftCode, lift, dif_neg outside]
+  simp only [liftCode, lift, dite_eq_right outside]
 
 theorem liftCode_bounded (left right : Word A X) (bound : Nat) (code : Code left right bound) :
     Within bound (liftCode left right bound code) := by
@@ -188,7 +188,7 @@ theorem complete (left right : Word A X) (bound : Nat) (substitution : X → Wor
   refine ⟨code, member, residual, ?_⟩
   intro name present
   have actual := represented (index names name present)
-  simpa only [liftCode, lift, dif_pos present, restrict, name_index] using actual
+  simpa only [liftCode, lift, dite_eq_left present, restrict, name_index] using actual
 
 omit [DecidableEq A] in
 /-- Altering only unused original variables cannot change this equation. -/

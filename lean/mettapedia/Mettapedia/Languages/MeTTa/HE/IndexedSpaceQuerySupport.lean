@@ -109,7 +109,7 @@ theorem reserve_eq_self_of_protected (opening : Opening) (exposed : List String)
     | nil => rfl
     | cons name rest ih =>
       have old : name ∈ known := contained List.mem_cons_self
-      rw [List.foldl_cons, Mettapedia.Machines.FirstAppearanceOrdinal.remember, if_pos old]
+      rw [List.foldl_cons, Mettapedia.Machines.FirstAppearanceOrdinal.remember, ite_eq_left old]
       exact ih (fun _ member => contained (List.mem_cons_of_mem _ member))
   simp only [reserve, unchanged _ _ protectedNames]
 
@@ -252,15 +252,15 @@ theorem prepare_tracks (alphabet : Alphabet) (trie : Trie) (pending : List Value
   | cons target tail =>
     rw [prepare.eq_def]
     by_cases stopped : terminal trie = true
-    · simp only [if_pos stopped]
+    · simp only [ite_eq_left stopped]
       exact Tracks.pure _ (some [])
-    · simp only [if_neg stopped]
+    · simp only [ite_eq_right stopped]
       by_cases flexible : classify alphabet target = .unifying
-      · simp only [if_pos flexible]
+      · simp only [ite_eq_left flexible]
         apply scanBranches_tracks
         intro (stored,child) state
         exact tryStored_tracks state stored target _ (prepare_tracks alphabet child.1 tail)
-      · simp only [if_neg flexible]
+      · simp only [ite_eq_right flexible]
         cases equalBranches alphabet trie target with
         | none => exact Tracks.pure _ (none : Option (List Candidate))
         | some choices =>

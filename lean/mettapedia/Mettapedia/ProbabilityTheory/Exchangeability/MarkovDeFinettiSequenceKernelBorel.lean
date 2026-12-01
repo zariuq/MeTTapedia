@@ -694,7 +694,7 @@ theorem markovPairedTrajectoryMeasure_prefix_apply_succAssemble
           else 0 := by
       intro z
       by_cases hz : z = pairedPrefixOfState (k := k) θ n x
-      · rw [hpre z, if_pos hz]
+      · rw [hpre z, ite_eq_left hz]
         subst hz
         rw [pairPrefixKernel, ProbabilityTheory.Kernel.comap_apply']
         simpa [pairedPrefixOfState, pairPrefixOfState, lastCoord] using
@@ -705,7 +705,7 @@ theorem markovPairedTrajectoryMeasure_prefix_apply_succAssemble
               Set (PairPrefix k n × PairState k)) = (∅ : Set (PairState k)) := by
           ext y
           simp [hz]
-        rw [pairPrefixKernel, ProbabilityTheory.Kernel.comap_apply', hset0, if_neg hz]
+        rw [pairPrefixKernel, ProbabilityTheory.Kernel.comap_apply', hset0, ite_eq_right hz]
         simp
     rw [show
       (fun z : PairPrefix k n =>

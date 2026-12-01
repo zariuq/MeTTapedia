@@ -150,7 +150,7 @@ theorem normalizer : Complete.Coherence.Normalizer
     · subst source
       exact .rel _ _ ⟨conversionReceipt .forward ⟨0, by decide⟩,
         conversion_receipt_valid .forward ⟨0, by decide⟩, rfl⟩
-    · simpa only [normal, same, if_false] using
+    · simpa only [normal, same, ite_false] using
         Relation.EqvGen.refl (r := GeneralOccurrenceSemantics.Equation plan [] term) source
   canonical source target edge := by
     rcases equation_edge_shape edge with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;>
@@ -159,14 +159,14 @@ theorem normalizer : Complete.Coherence.Normalizer
 theorem normal_source {source : Pattern} (typed : Source source) : Source (normal source) := by
   by_cases same : source = one
   · simpa [normal, same] using literal_source two (.inr (.inl rfl))
-  · simpa only [normal, same, if_false] using typed
+  · simpa only [normal, same, ite_false] using typed
 
 theorem normal_source_iff (source : Pattern) : Source (normal source) ↔ Source source := by
   constructor
   · intro typed
     by_cases same : source = one
     · simpa only [same] using literal_source one (.inl rfl)
-    · simpa only [normal, same, if_false] using typed
+    · simpa only [normal, same, ite_false] using typed
   · exact normal_source
 
 theorem primitive_shape {source : Pattern} {receipt : GeneralRuleJobs.Receipt}
@@ -283,18 +283,18 @@ def rawBackend : Backend raw Source where
   sound budget source receipt member := by
     have nonzero : budget ≠ 0 := by
       intro same
-      simp only [frontier, same, if_pos, List.not_mem_nil] at member
-    exact receipts_sound source receipt (by simpa only [frontier, nonzero, if_false] using member)
+      simp only [frontier, same, ite_eq_left, List.not_mem_nil] at member
+    exact receipts_sound source receipt (by simpa only [frontier, nonzero, ite_false] using member)
   coverage budget source finished target step := by
     have nonzero : budget ≠ 0 := by simpa using finished
     obtain ⟨receipt, listed, equal⟩ := receipts_cover source target step
-    exact ⟨receipt, by simpa only [frontier, nonzero, if_false] using listed, equal⟩
+    exact ⟨receipt, by simpa only [frontier, nonzero, ite_false] using listed, equal⟩
   target_admitted budget source _ receipt member := by
     have nonzero : budget ≠ 0 := by
       intro same
-      simp only [frontier, same, if_pos, List.not_mem_nil] at member
+      simp only [frontier, same, ite_eq_left, List.not_mem_nil] at member
     have step := receipts_sound source receipt
-      (by simpa only [frontier, nonzero, if_false] using member)
+      (by simpa only [frontier, nonzero, ite_false] using member)
     rw [(raw_step_iff source receipt.target).mp step |>.2]
     exact literal_source done (.inr (.inr rfl))
   completionBudget _ := 1
@@ -419,9 +419,9 @@ def profile : Profile generated [] term where
       change receipt ∈ frontier budget source at member
       have nonzero : budget ≠ 0 := by
         intro same
-        simp only [frontier, same, if_pos, List.not_mem_nil] at member
+        simp only [frontier, same, ite_eq_left, List.not_mem_nil] at member
       exact receipts_valid source receipt
-        (by simpa only [frontier, nonzero, if_false] using member)
+        (by simpa only [frontier, nonzero, ite_false] using member)
     finite_target _ _ := rfl
     cursorOrigin _ receipt := receipt
     cursor_valid := by

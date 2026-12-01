@@ -594,7 +594,7 @@ private theorem inner_decode : Soundness.decode store 1 = some imageInner := by
   have found : store[1]? = some ⟨.app 0 [0], applicationType⟩ := rfl
   rw [Soundness.decode, found]
   dsimp only
-  rw [dif_pos (show ∀ argument ∈ [0], argument < 1 from by simp)]
+  rw [dite_eq_left (show ∀ argument ∈ [0], argument < 1 from by simp)]
   rw [List.mapM_subtype (g := Soundness.decode store)]
   · simp [variable_decode, imageInner, Preterm.applyArgs]
   · intros
@@ -604,7 +604,7 @@ private theorem outer_decode : Soundness.decode store 2 = some imageOuter := by
   have found : store[2]? = some ⟨.app 0 [1], applicationType⟩ := rfl
   rw [Soundness.decode, found]
   dsimp only
-  rw [dif_pos (show ∀ argument ∈ [1], argument < 2 from by simp)]
+  rw [dite_eq_left (show ∀ argument ∈ [1], argument < 2 from by simp)]
   rw [List.mapM_subtype (g := Soundness.decode store)]
   · simp [inner_decode, imageOuter, Preterm.applyArgs]
   · intros

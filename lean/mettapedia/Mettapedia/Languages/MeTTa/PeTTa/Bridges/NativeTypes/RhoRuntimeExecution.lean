@@ -72,7 +72,7 @@ private theorem hit_cons_miss_returns (state : Effects.State) (standard receipt 
     fun equal => different (InferenceCettaWire.encodePattern_injective equal)
   rho_native_eval [here] unfolding [encodeList]
   all_goals
-    rw [if_neg encoded_ne]
+    rw [ite_eq_right encoded_ne]
     metta_eval [later] with helpers_checked
       unfolding [Mettapedia.Languages.ProcessCalculi.MORK.applySubst,
         Mettapedia.Languages.ProcessCalculi.MORK.applySubst.applySubstList,

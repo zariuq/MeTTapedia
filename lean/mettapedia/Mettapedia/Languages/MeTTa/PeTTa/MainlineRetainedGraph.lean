@@ -156,7 +156,7 @@ theorem successful_resume_keeps_control_and_takes_the_live_world
       .ok reached.state.memory ∧ Extends saved.state.memory reached.state.memory := by
   simp only [resumeSource] at resumed
   by_cases floor : saved.state.persistentHeapFloor ≤ caller.world.retainedTop
-  · simp only [if_pos floor] at resumed
+  · simp only [ite_eq_left floor] at resumed
     cases restored : rewindSaved caller.world.world.memory saved.state.memory caller.world.retainedTop with
     | error _ => simp [restored, Except.mapError, Bind.bind, Except.bind] at resumed
     | ok recovered =>

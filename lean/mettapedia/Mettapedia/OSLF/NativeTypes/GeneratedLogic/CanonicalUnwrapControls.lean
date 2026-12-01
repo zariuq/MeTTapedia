@@ -185,9 +185,9 @@ theorem unwrap_fill : ∀ (context : OneHoleContext) (pattern : Pattern),
   | .apply name before inner after, pattern => by
     by_cases frame : name = "Wrap" ∧ before = [] ∧ after = []
     · obtain ⟨rfl, rfl, rfl⟩ := frame
-      rw [unwrapContext, if_pos ⟨rfl, rfl, rfl⟩, ← unwrap_fill inner pattern]
+      rw [unwrapContext, ite_eq_left ⟨rfl, rfl, rfl⟩, ← unwrap_fill inner pattern]
       simp [OneHoleContext.fill, unwrap, unwrapList, unwrapped]
-    · rw [unwrapContext, if_neg frame]
+    · rw [unwrapContext, ite_eq_right frame]
       simp only [OneHoleContext.fill, unwrap, unwrapList_eq_map, List.map_append, List.map_cons,
         unwrap_fill inner pattern]
       apply unwrapped_eq_apply
@@ -313,10 +313,10 @@ theorem unwrap_generator {source target : Pattern} (generator : Generator relEnv
     · exact (unwrap_wrap source).symm
   · exact absurd derived no_derived
 
-theorem canon_of_object {term : Pattern} (object : IsObject term) : unwrapCanon term = unwrap term := if_pos object
+theorem canon_of_object {term : Pattern} (object : IsObject term) : unwrapCanon term = unwrap term := ite_eq_left object
 
 theorem canon_of_not_object {term : Pattern} (notObject : ¬ IsObject term) : unwrapCanon term = term :=
-  if_neg notObject
+  ite_eq_right notObject
 
 theorem unwrap_same {first second : Pattern} (equivalent : ObjectEquivalent relEnv wrapped .syntax first second) :
     unwrapCanon first = unwrapCanon second := by

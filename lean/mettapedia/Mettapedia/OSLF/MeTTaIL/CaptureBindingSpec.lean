@@ -46,14 +46,14 @@ theorem lift_shiftAssignment (cutoff shift arity : Nat) :
   funext index
   simp only [lift, shiftAssignment]
   by_cases local' : index < arity
-  · rw [if_pos local', if_pos (by omega)]
-  · rw [if_neg local']
+  · rw [ite_eq_left local', ite_eq_left (by omega)]
+  · rw [ite_eq_right local']
     by_cases low : index - arity < cutoff
-    · rw [if_pos low, if_pos (by omega)]
+    · rw [ite_eq_left low, ite_eq_left (by omega)]
       simp only [liftBVars, ge_iff_le, Nat.zero_le, ↓reduceIte]
       congr 1
       omega
-    · rw [if_neg low, if_neg (by omega)]
+    · rw [ite_eq_right low, ite_eq_right (by omega)]
       simp only [liftBVars, ge_iff_le, Nat.zero_le, ↓reduceIte]
       congr 1
       omega
@@ -66,8 +66,8 @@ theorem substitute_shiftAssignment (pattern : Pattern) :
       intro cutoff shift
       simp only [substitute, shiftAssignment, liftBVars, ge_iff_le]
       by_cases below : index < cutoff
-      · rw [if_pos below, if_neg (by omega)]
-      · rw [if_neg below, if_pos (by omega)]
+      · rw [ite_eq_left below, ite_eq_right (by omega)]
+      · rw [ite_eq_right below, ite_eq_left (by omega)]
   | hfvar _ => intro _ _; rfl
   | happly label arguments recurse =>
       intro cutoff shift
@@ -94,12 +94,12 @@ theorem occurrenceAssignment_captureSpine {capture depth : Nat} (fits : capture 
   funext index
   simp only [occurrenceAssignment, shiftAssignment, Nat.not_lt_zero, ↓reduceIte]
   by_cases dependency : index < capture
-  · rw [if_pos dependency, List.getD_eq_getElem?_getD]
+  · rw [ite_eq_left dependency, List.getD_eq_getElem?_getD]
     simp only [captureSpine, List.getElem?_map, List.getElem?_range dependency, Option.map_some,
       Option.getD_some]
     congr 1
     omega
-  · rw [if_neg dependency]
+  · rw [ite_eq_right dependency]
     congr 1
     omega
 
@@ -125,10 +125,10 @@ theorem instantiateValue?_captureSpine (value : ContextualValue) (ambient depth 
     rw [same] at shifted
     exact shifted
   unfold instantiateValue?
-  rw [if_neg (by simp [sameAmbient]), if_neg (by simp), if_neg (by simp [bodyScoped]),
-    if_neg (by simp [argumentsScoped])]
+  rw [ite_eq_right (by simp [sameAmbient]), ite_eq_right (by simp), ite_eq_right (by simp [bodyScoped]),
+    ite_eq_right (by simp [argumentsScoped])]
   dsimp only
-  rw [occurrenceAssignment_captureSpine fits, substitute_shiftAssignment, if_pos lifted]
+  rw [occurrenceAssignment_captureSpine fits, substitute_shiftAssignment, ite_eq_left lifted]
 
 /-! ## Occurrences and the declaration -/
 
@@ -390,7 +390,7 @@ theorem spineOccurrences_address (capture : String → Nat) (site : RulePatternS
         rw [Nat.sub_zero] at selected
         have within : index < elements.length := (List.getElem?_eq_some_iff.mp selected).1
         refine ⟨sameSite, index :: relative, by simpa using address, ?_⟩
-        simp only [occurrenceAt?, if_pos within, selected, Option.bind_some]
+        simp only [occurrenceAt?, ite_eq_left within, selected, Option.bind_some]
         exact found
       · refine ⟨rfl, [elements.length], rfl, ?_⟩
         simp [occurrenceAt?, named]

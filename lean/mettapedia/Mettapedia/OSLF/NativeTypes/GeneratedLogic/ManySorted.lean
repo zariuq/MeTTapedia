@@ -256,16 +256,16 @@ theorem core_iff : ∀ {Γ : List Srt} (formula : SFormula Srt Γ) {oneEnv : Env
   | Γ, .var index, _, _, related, element => by
     show element.1 = Γ.get index ∧ element ∈ _ ↔ T.sat _ (if Γ.get index = element.1 then .var index else .bot) _
     by_cases same : Γ.get index = element.1
-    · rw [if_pos same]
+    · rw [ite_eq_left same]
       exact ⟨fun ⟨_, member⟩ => (related index element same.symm).mpr member,
         fun member => ⟨same.symm, (related index element same.symm).mp member⟩⟩
-    · rw [if_neg same]
+    · rw [ite_eq_right same]
       exact ⟨fun ⟨sortIs, _⟩ => same sortIs.symm, fun impossible => impossible.elim⟩
   | _, .mu bound inner, oneEnv, env, related, ⟨sort, element, typed⟩ => by
     show sort = bound ∧ _ ↔ T.sat _ (if bound = sort then _ else .bot) element
     by_cases same : bound = sort
     · subst same
-      rw [if_pos rfl]
+      rw [ite_eq_left rfl]
       constructor
       · rintro ⟨-, least⟩ oneSet closedUnder
         have agree : ∀ other : (restrict T toType).Element, other.1 = bound →
@@ -288,13 +288,13 @@ theorem core_iff : ∀ {Γ : List Srt} (formula : SFormula Srt Γ) {oneEnv : Env
           ⟨otherTyped, closedUnder (lift bound other otherTyped) rfl
             ((core_iff inner (related.extend bound agree) (lift bound other otherTyped)).mpr holds)⟩
         exact member
-    · rw [if_neg same]
+    · rw [ite_eq_right same]
       exact ⟨fun ⟨sortIs, _⟩ => same sortIs.symm, fun impossible => impossible.elim⟩
   | _, .nu bound inner, oneEnv, env, related, ⟨sort, element, typed⟩ => by
     show sort = bound ∧ _ ↔ T.sat _ (if bound = sort then _ else .bot) element
     by_cases same : bound = sort
     · subst same
-      rw [if_pos rfl]
+      rw [ite_eq_left rfl]
       constructor
       · rintro ⟨-, set, member, preserved⟩
         let oneSet : Set Carrier := {other | ∃ typed : T.typed other (toType bound), lift bound other typed ∈ set}
@@ -316,7 +316,7 @@ theorem core_iff : ∀ {Γ : List Srt} (formula : SFormula Srt Γ) {oneEnv : Env
         subst sortIs'
         obtain ⟨-, holds⟩ := preserved _ otherMember
         exact (core_iff inner (related.extend bound agree) (lift bound other otherTyped)).mpr holds
-    · rw [if_neg same]
+    · rw [ite_eq_right same]
       exact ⟨fun ⟨sortIs, _⟩ => same sortIs.symm, fun impossible => impossible.elim⟩
   | _, .possibly label formula, _, _, related, ⟨sort, element, typed⟩ => by
     constructor

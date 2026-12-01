@@ -116,7 +116,7 @@ theorem mergeBindings_alike {name : String} : ∀ (second second' acc acc' : Bin
         rw [found] at merged
         obtain ⟨hitName, hitValue⟩ := hit
         by_cases agree : hitValue = entry.2
-        · simp only [agree, beq_self_eq_true, if_true, Option.bind_some] at merged ⊢
+        · simp only [agree, beq_self_eq_true, ite_true, Option.bind_some] at merged ⊢
           exact mergeBindings_alike entries entries' acc acc' accAlike tail
             (fun hasName other member => fresh hasName other (List.mem_cons_of_mem _ member)) tailOnce merged
         · simp [agree] at merged
@@ -155,7 +155,7 @@ theorem mergeBindings_once {name : String} : ∀ (second acc : Bindings) {result
       rw [found] at merged
       obtain ⟨hitName, hitValue⟩ := hit
       by_cases agree : hitValue = entry.2
-      · simp only [agree, beq_self_eq_true, if_true, Option.bind_some] at merged
+      · simp only [agree, beq_self_eq_true, ite_true, Option.bind_some] at merged
         exact mergeBindings_once entries acc accOnce tailOnce
           (fun hasName other member => fresh hasName other (List.mem_cons_of_mem _ member)) merged
       · simp [agree] at merged
@@ -231,18 +231,18 @@ theorem copies_transfer {language : LanguageDef} {sort : String} {width : ℕ} {
       rw [arrange_mem, List.count_pos_iff]
     by_cases member : value ∈ values
     · have positive := inValues.mp member
-      simp only [member, if_true, extra]
+      simp only [member, ite_true, extra]
       constructor
       · intro small
-        simp only [small, if_true]
+        simp only [small, ite_true]
         omega
       · intro large
-        simp only [show ¬ (terms.map BagForms.sortBags).count value ≤ patterns.length by omega, if_false]
+        simp only [show ¬ (terms.map BagForms.sortBags).count value ≤ patterns.length by omega, ite_false]
         omega
     · have zero : (terms.map BagForms.sortBags).count value = 0 := by
         by_contra nonzero
         exact member (inValues.mpr (by omega))
-      simp only [member, if_false, zero]
+      simp only [member, ite_false, zero]
       exact ⟨fun _ => trivial, fun impossible => absurd impossible (Nat.not_lt_zero _)⟩
   obtain ⟨bindings', bag', sameBindings, captures⟩ := flat_transfer patterns rest terms (values ++ copies) bindings flat
     termsHold othersCanonical covers bag
@@ -335,7 +335,7 @@ theorem mem_of_mergeBindings : ∀ (second first : Bindings) {combined : Binding
     | some hit =>
       rw [found] at merged
       by_cases agree : hit.2 = head.2
-      · simp only [agree, beq_self_eq_true, if_true, Option.bind_some] at merged
+      · simp only [agree, beq_self_eq_true, ite_true, Option.bind_some] at merged
         rcases mem_of_mergeBindings tail first merged entry member with inFirst | inTail
         · exact Or.inl inFirst
         · exact Or.inr (List.mem_cons_of_mem _ inTail)

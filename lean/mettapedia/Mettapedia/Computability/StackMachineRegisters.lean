@@ -718,7 +718,7 @@ theorem lookup_snapshot {K : Type u} [DecidableEq K] (Γ : K → Type v)
       rcases List.mem_cons.mp member with equal | included
       · exact False.elim (same equal.symm)
       · exact included
-     simpa only [snapshot,List.map_cons,lookup,dif_neg same] using ih included
+     simpa only [snapshot,List.map_cons,lookup,dite_eq_right same] using ih included
 
 
 end Mettapedia.Computability.StackMachineRegisters.StackSnapshot

@@ -45,7 +45,7 @@ theorem capture_attach (suffix : List Goal) (caller : Control)
       | none => simpa only [matched] using ih (offset + 1)
       | some bindings =>
           by_cases ready : (resolve (extend caller.bindings bindings)).isSome = true
-          · simp only [if_pos ready]
+          · simp only [ite_eq_left ready]
             rw [ih, bodyControl_attach]
             cases capture caller pattern body destination older (offset + 1) rows <;> simp [ready]
           · simp [ready]

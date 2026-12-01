@@ -491,9 +491,9 @@ theorem StreamExpr.observation_value : ∀ (p : StreamExpr) (k : Nat),
         sconsStream_apply (numeral_mem_omega k)]
       unfold sconsAt
       cases k with
-      | zero => rw [natOf_numeral, if_pos rfl]; rfl
+      | zero => rw [natOf_numeral, ite_eq_left rfl]; rfl
       | succ k =>
-          rw [natOf_numeral, if_neg (Nat.succ_ne_zero k), Nat.add_sub_cancel,
+          rw [natOf_numeral, ite_eq_right (Nat.succ_ne_zero k), Nat.add_sub_cancel,
             s.observation_value k]
           rfl
 

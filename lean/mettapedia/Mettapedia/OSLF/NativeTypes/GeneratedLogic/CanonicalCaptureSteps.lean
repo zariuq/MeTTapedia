@@ -371,9 +371,9 @@ theorem step_listed_below (lang : StepSetLanguage relEnv language carrier width 
                   BagForms.sortBags (pick name value) = value := by
                 intro name value canonical
                 by_cases chosen : name = source ∧ value = BagForms.sortBags entry.2
-                · simp only [pick, if_pos chosen]
+                · simp only [pick, ite_eq_left chosen]
                   rw [childClass, chosen.2]
-                · simp only [pick, if_neg chosen]
+                · simp only [pick, ite_eq_right chosen]
                   exact canonical
               let extra : List ℕ → Pattern → Prop := fun bounds term =>
                 height term + depth ≤ bounds.length ∧ ∀ bound ∈ bounds, width ≤ bound
@@ -382,14 +382,14 @@ theorem step_listed_below (lang : StepSetLanguage relEnv language carrier width 
                   pick name (BagForms.sortBags term) ∈ capturePresentations bounds (BagForms.sortBags term) := by
                 intro bounds name term termHolds termExtra
                 by_cases chosen : name = source ∧ BagForms.sortBags term = BagForms.sortBags entry.2
-                · simp only [pick, if_pos chosen]
+                · simp only [pick, ite_eq_left chosen]
                   rw [chosen.2]
                   refine capturePresentations_mono (boundsLe_replicate ?_ termExtra.2) listedChild
                   have heights : height (BagForms.sortBags entry.2) = height term := by
                     rw [← chosen.2, height_sortBags]
                   rw [heights]
                   exact termExtra.1
-                · simp only [pick, if_neg chosen]
+                · simp only [pick, ite_eq_right chosen]
                   exact self_mem_capturePresentations _ _
               have descend : ∀ {bound : ℕ} {bounds : List ℕ} {values : List Pattern}, extra (bound :: bounds) (set values) →
                   ∀ value ∈ values, extra bounds value := by

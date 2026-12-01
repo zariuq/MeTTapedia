@@ -45,19 +45,19 @@ theorem root_tree_obligations (request : Request) (frame : Frame request)
           · have empty : frame.state.agenda = [] := List.isEmpty_iff.mp idle
             have forestEmpty := forest.obligations_empty empty
             have tasks : (expand request (.root frame)).tasks = [] := by
-              simp only [expand, found, idle, if_true]
+              simp only [expand, found, idle, ite_true]
             have same : children.obligations = [] := by
               rw [← TaskForest.obligations_cast tasks children]
               cases tasks ▸ children
               rfl
             change (expand request (.root frame)).unresolved ++ children.obligations = _
             rw [same, forestEmpty]
-            simp only [expand, found, idle, if_true, List.append_nil]
+            simp only [expand, found, idle, ite_true, List.append_nil]
           · have tasks : (expand request (.root frame)).tasks =
                 [Task.root {frame with state :=
                   GeneralPremise.Execution.tick request.environment request.goal frame.state}] := by
               simp only [expand, found, Bool.eq_false_iff.mpr idle,
-                Bool.false_eq_true, if_false]
+                Bool.false_eq_true, ite_false]
             let selectedChildren := tasks ▸ children
             have sameObligations := TaskForest.obligations_cast tasks children
             have sameCost := TaskForest.cost_cast tasks children
@@ -77,7 +77,7 @@ theorem root_tree_obligations (request : Request) (frame : Frame request)
                 rw [pendingReadout] at later
                 have forwarded : (expand request (.root frame)).unresolved = [] := by
                   simp only [expand, found, Bool.eq_false_iff.mpr idle,
-                    Bool.false_eq_true, if_false]
+                    Bool.false_eq_true, ite_false]
                 change (expand request (.root frame)).unresolved ++ children.obligations = _
                 rw [forwarded, List.nil_append]
                 rw [← sameObligations]

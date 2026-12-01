@@ -69,7 +69,7 @@ theorem substitution_inverse (substitution : Q ⟶ P) (A : DisplayedFamily P)
     (B : DisplayedFamily (totalSpace A)) :
     (piSubstitutionIso substitution A B).inv =
       nativeRestriction substitution.mapElements A (displayedToTotalElements A ⋙ B) ≫
-        (CategoryOfElements.π (reindexDisplayed substitution A)).ran.map
+        (Elements.π (reindexDisplayed substitution A)).ran.map
           (eqToHom (codomainBaseChange substitution A B).symm) := by
   rw [DependentProductPresheafSubstitution.comparison_inverse]
   rfl

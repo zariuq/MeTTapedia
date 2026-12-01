@@ -233,7 +233,7 @@ private theorem selectedPart_both_true_spec
       selectedPart gunky valuation child compatible cell <
         cellValue valuation cell := by
   classical
-  simp only [selectedPart, dif_pos positive, dif_pos negative]
+  simp only [selectedPart, dite_eq_left positive, dite_eq_left negative]
   exact (gunky (cellValue valuation cell)
     (parent_nonzero_of_child_true compatible cell true positive)).choose_spec
 

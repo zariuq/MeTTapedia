@@ -352,7 +352,7 @@ def Dense.multiply? [Semiring R] (left right : Dense R) : Option (Dense R) :=
 theorem Dense.add_encode [Add R] {m n : Nat}
     (left right : Matrix (Fin m) (Fin n) R) :
     Dense.add? (Dense.encode left) (Dense.encode right) = some (Dense.encode (left + right)) := by
-  simp only [Dense.add?, Dense.encode, Dense.Valid, rowMajor_length, and_self, if_true]
+  simp only [Dense.add?, Dense.encode, Dense.Valid, rowMajor_length, and_self, ite_true]
   rw [rowMajor, rowMajor, zipWith?_ofFn]
   rfl
 
@@ -360,7 +360,7 @@ theorem Dense.multiply_encode [Semiring R] {m n k : Nat}
     (left : Matrix (Fin m) (Fin n) R) (right : Matrix (Fin n) (Fin k) R) :
     Dense.multiply? (Dense.encode left) (Dense.encode right) =
       some (Dense.encode (left * right)) := by
-  simp only [Dense.multiply?, Dense.encode, Dense.Valid, rowMajor_length, and_self, if_true]
+  simp only [Dense.multiply?, Dense.encode, Dense.Valid, rowMajor_length, and_self, ite_true]
   rw [contract_rowMajor]
 
 /-- Every shape-valid physical buffer has its own exact coordinate interpretation. -/

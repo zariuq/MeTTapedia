@@ -66,9 +66,9 @@ theorem capPf_eq (W : Sym2 (V × C) → R) {p q : V} (κ μ : C → R) (c : V �
     simp only [Finset.mem_insert, not_or]; exact ⟨hpq, hp⟩
   -- position bookkeeping
   have ep : pos (insert p (insert q S)) p = pos S p + if q < p then 1 else 0 := by
-    rw [pos_insert hpqS, pos_insert hq, if_neg (lt_irrefl p)]; omega
+    rw [pos_insert hpqS, pos_insert hq, ite_eq_right (lt_irrefl p)]; omega
   have eq' : pos (insert p (insert q S)) q = pos S q + if p < q then 1 else 0 := by
-    rw [pos_insert hpqS, pos_insert hq, if_neg (lt_irrefl q)]; omega
+    rw [pos_insert hpqS, pos_insert hq, ite_eq_right (lt_irrefl q)]; omega
   have ev : ∀ v, pos (insert p (insert q S)) v
       = pos S v + (if q < v then 1 else 0) + if p < v then 1 else 0 := fun v => by
     rw [pos_insert hpqS, pos_insert hq]
@@ -125,8 +125,8 @@ theorem capPf_eq (W : Sym2 (V × C) → R) {p q : V} (κ μ : C → R) (c : V �
       rw [← pow_add]
       apply neg_one_pow_congr
       rcases lt_or_gt_of_ne hpq with h | h
-      · rw [if_pos h, if_neg (not_lt.mpr h.le)]; omega
-      · rw [if_neg (not_lt.mpr h.le), if_pos h]; omega
+      · rw [ite_eq_left h, ite_eq_right (not_lt.mpr h.le)]; omega
+      · rw [ite_eq_right (not_lt.mpr h.le), ite_eq_left h]; omega
     simp only [hs, Finset.mul_sum, Finset.sum_mul]
     refine Finset.sum_congr rfl fun α _ => Finset.sum_congr rfl fun β _ => ?_
     ring
@@ -146,7 +146,7 @@ theorem capPf_eq (W : Sym2 (V × C) → R) {p q : V} (κ μ : C → R) (c : V �
     have e2 := pos_insert hqS' l
     have e3 := pos_erase hv q
     have e4 := pos_erase hv l
-    rw [if_neg (lt_irrefl q)] at e1
+    rw [ite_eq_right (lt_irrefl q)] at e1
     have hsign : (-1 : R) ^ E v l
         = (-1) ^ (pos S p + pos S q + (if q < p then 1 else 0)) *
             ((-1) ^ (1 + pos S v + pos S l + (if v < l then 1 else 0)) *
@@ -157,8 +157,8 @@ theorem capPf_eq (W : Sym2 (V × C) → R) {p q : V} (κ μ : C → R) (c : V �
       rw [e1, e2]
       rcases lt_or_gt_of_ne hvp with h1 | h1 <;> rcases lt_or_gt_of_ne hvq with h2 | h2 <;>
         rcases lt_or_gt_of_ne hlq with h3 | h3 <;> rcases lt_or_gt_of_ne hlv with h4 | h4 <;>
-        simp only [h1, h2, h3, h4, if_true, not_lt.mpr h1.le, not_lt.mpr h2.le, not_lt.mpr h3.le,
-          not_lt.mpr h4.le, if_false] at e3 e4 ⊢ <;> omega
+        simp only [h1, h2, h3, h4, ite_true, not_lt.mpr h1.le, not_lt.mpr h2.le, not_lt.mpr h3.le,
+          not_lt.mpr h4.le, ite_false] at e3 e4 ⊢ <;> omega
     simp only [hM]
     rw [hsign]
     ring

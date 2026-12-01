@@ -89,7 +89,7 @@ def cut (instrument : Probe Symbols arity) (suppliedProbe : Value arity (.probe 
   Term.node (signature := signature arity) (Constructor.cut instrument)
     (Fin.cases suppliedProbe (fun position => by
       change Value arity (if position.succ = 0 then .probe instrument else receiver arity instrument)
-      simpa only [Fin.succ_ne_zero, if_false] using body))
+      simpa only [Fin.succ_ne_zero, ite_false] using body))
 
 def probeFrame (instrument : Probe Symbols arity) :
     Frame (signature arity) (receiver arity instrument) (result arity instrument) :=

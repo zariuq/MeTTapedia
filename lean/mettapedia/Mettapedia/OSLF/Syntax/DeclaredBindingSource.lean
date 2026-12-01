@@ -30,7 +30,7 @@ theorem lookup_outside : ∀ (names : List Nat) (name : Nat),
   | first :: rest, name, absent => by
       have different : first ≠ name := fun equal => absent (by simp [equal])
       have missing : name ∉ rest := fun member => absent (by simp [member])
-      simp only [lookup, if_neg different, lookup_outside rest name missing, Option.map_none]
+      simp only [lookup, ite_eq_right different, lookup_outside rest name missing, Option.map_none]
 
 inductive Payload where
   | name (name : Nat)

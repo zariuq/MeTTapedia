@@ -33,7 +33,7 @@ noncomputable def displayedProductFunctor
     DisplayedFamily.{u, u, u, u} (totalSpace A) ⥤
       DisplayedFamily.{u, u, u, u} P :=
   (totalElementsEquivalence A).congrLeft.functor ⋙
-    (CategoryOfElements.π A).ran
+    (Functor.Elements.π A).ran
 
 /-- The indexed-family product has the same left adjoint as the product
 along the total-presheaf projection. -/

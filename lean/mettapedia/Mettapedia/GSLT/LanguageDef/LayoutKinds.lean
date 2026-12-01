@@ -91,8 +91,8 @@ theorem testBit_maskOf (fields : List (Slot × Kind)) (p : Kind → Bool) (i : N
       unfold maskOf at ih ⊢
       simp only [List.foldr_cons, List.any_cons]
       by_cases hp : p f.2 = true
-      · rw [if_pos hp, testBit_or, testBit_slotMask, ih, hp, Bool.true_and]
-      · rw [if_neg hp, ih]
+      · rw [ite_eq_left hp, testBit_or, testBit_slotMask, ih, hp, Bool.true_and]
+      · rw [ite_eq_right hp, ih]
         simp [hp]
 
 /-! ## Deriving a parent's word -/

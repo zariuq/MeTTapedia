@@ -154,9 +154,9 @@ theorem risk_le_allowance {s : State} {bank : ℝ} (run : C.Run C.accountGate s 
   apply expect_le_allowance (run := run) _ solvent
   intro state balance nonneg
   by_cases occurs : state ∈ system.bad
-  · rw [if_pos occurs]
+  · rw [ite_eq_left occurs]
     exact (C.on_bad state occurs).trans (le_add_of_nonneg_right nonneg)
-  · rw [if_neg occurs]
+  · rw [ite_eq_right occurs]
     exact add_nonneg (C.nonneg state) nonneg
 
 /-- Signed charges averaged over the branches that actually publish. -/
@@ -204,9 +204,9 @@ theorem risk_transport {s : State} {bank : ℝ} (run : C.Run policy s bank) :
   refine (expect_mono (run := run) ?_).trans (expect_value_le_charges run)
   intro state _
   by_cases bad : state ∈ system.bad
-  · rw [if_pos bad]
+  · rw [ite_eq_left bad]
     exact C.on_bad _ bad
-  · rw [if_neg bad]
+  · rw [ite_eq_right bad]
     exact C.nonneg _
 
 

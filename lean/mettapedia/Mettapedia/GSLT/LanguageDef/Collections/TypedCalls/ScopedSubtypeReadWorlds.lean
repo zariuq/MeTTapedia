@@ -70,13 +70,13 @@ theorem one_row_coordinates (world : ExternalView) (previous : Equiv.Perm String
     cases found : TypeScopeClosure.subtypeRow world input resultName (fresh first row).1 with
     | none =>
         have related := (empty_related next live _ _ firstKeeps secondKeeps).change_base agrees
-        simpa only [rows, if_pos possible, found, replyCarried, Option.map_none,
+        simpa only [rows, ite_eq_left possible, found, replyCarried, Option.map_none,
           Option.toList_none, List.nil_append] using related
     | some result =>
         have related := (remember_related next live _ _ firstKeeps secondKeeps [result]).change_base agrees
-        simpa only [rows, if_pos possible, found, replyCarried, Option.map_some,
+        simpa only [rows, ite_eq_left possible, found, replyCarried, Option.map_some,
           Option.toList_some, List.map_cons, List.map_nil, List.append_nil] using related
-  · simpa only [rows, if_neg possible] using empty_related previous live first second firstProtected secondProtected
+  · simpa only [rows, ite_eq_right possible] using empty_related previous live first second firstProtected secondProtected
 
 /-- Induction follows the actual state-threaded row scan. A later freshener
 must preserve the entire previously returned family, not only the original

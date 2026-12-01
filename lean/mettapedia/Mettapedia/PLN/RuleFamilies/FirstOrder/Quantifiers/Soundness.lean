@@ -143,7 +143,7 @@ theorem main_theorem_5_functoriality
   rw [f.map_sSup']
   congr 1
   ext e
-  simp only [Set.mem_image, Set.mem_setOf, WeightFunction.map_μ]
+  simp only [Set.mem_image, Set.mem_ofPred, WeightFunction.map_μ]
   constructor
   · intro ⟨e', ⟨uv, huv, he'⟩, he⟩
     rw [← he]

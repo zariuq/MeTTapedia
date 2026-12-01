@@ -40,14 +40,14 @@ theorem step_keeps {User : Type} (operations : Services User) (program : SpaceSe
               exact delegate_keeps operations program source current parents control context origins pending good scopes frontier
           | cons frame outside =>
               by_cases depth : frame.scopeDepth = parents.length + 1
-              · simp only [PettaOccurrenceOverlay.step, scopes, frontier, calls, List.length_cons, if_pos depth]
+              · simp only [PettaOccurrenceOverlay.step, scopes, frontier, calls, List.length_cons, ite_eq_left depth]
                 cases phase : frame.phase with
                 | nextArgument =>
                     exact next_argument_keeps operations source current parents control context origins pending
                       frame outside good scopes frontier calls phase
                 | argument formal slot =>
                     by_cases terminal : control.goals.isEmpty = true
-                    · simp only [terminal, if_true]
+                    · simp only [terminal, ite_true]
                       cases resolved : resolve control.bindings with
                       | none => exact call_keeps source _ good
                       | some environment =>
@@ -58,7 +58,7 @@ theorem step_keeps {User : Type} (operations : Services User) (program : SpaceSe
                         good scopes frontier
                 | body =>
                     by_cases terminal : control.goals.isEmpty = true
-                    · simp only [terminal, if_true]
+                    · simp only [terminal, ite_true]
                       cases resolved : resolve control.bindings with
                       | none => exact call_keeps source _ good
                       | some environment =>
@@ -67,7 +67,7 @@ theorem step_keeps {User : Type} (operations : Services User) (program : SpaceSe
                     · simp only [terminal]
                       exact delegate_keeps operations program source current parents control context origins pending
                         good scopes frontier
-              · simp only [PettaOccurrenceOverlay.step, scopes, frontier, calls, List.length_cons, if_neg depth]
+              · simp only [PettaOccurrenceOverlay.step, scopes, frontier, calls, List.length_cons, ite_eq_right depth]
                 exact delegate_keeps operations program source current parents control context origins pending good scopes frontier
 
 theorem run_retained {User : Type} (operations : Services User) (program : SpaceSemantics.Program)

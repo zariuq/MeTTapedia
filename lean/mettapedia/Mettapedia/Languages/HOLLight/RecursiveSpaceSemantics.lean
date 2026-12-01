@@ -89,11 +89,11 @@ noncomputable def injectPair {A : Type u} (first second : Relation A) : Relation
 
 @[simp] theorem injectPair_left {A : Type u} (first second : Relation A) (n : Nat) (a : A) :
     injectPair first second (numberSum true n) a = first n a := by
-  simp only [injectPair, numberUnsum_sum, if_true]
+  simp only [injectPair, numberUnsum_sum, ite_true]
 
 @[simp] theorem injectPair_right {A : Type u} (first second : Relation A) (n : Nat) (a : A) :
     injectPair first second (numberSum false n) a = second n a := by
-  simp only [injectPair, numberUnsum_sum, Bool.false_eq_true, if_false]
+  simp only [injectPair, numberUnsum_sum, Bool.false_eq_true, ite_false]
 
 theorem injectPair_injective {A : Type u} (first second first' second' : Relation A) :
     injectPair first second = injectPair first' second' ↔ first = first' ∧ second = second' := by
@@ -174,7 +174,7 @@ noncomputable def abstract {A : Type u} (filler : Relation A) (relation : Relati
 
 @[simp] theorem abstract_represent {A : Type u} (filler : Relation A) (value : Carrier filler) :
     abstract filler value.val = value := by
-  simp only [abstract, dif_pos value.property]
+  simp only [abstract, dite_eq_left value.property]
 
 @[simp] theorem represent_abstract {A : Type u} (filler : Relation A) (relation : Relation A) :
     (abstract filler relation).val = relation ↔ RawMember filler relation := by

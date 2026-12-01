@@ -126,7 +126,7 @@ theorem codeType_names {c : DeclName} {T : Tower.Tm 0} (code : programCodes.code
     · obtain ⟨A, carrier, rfl⟩ := Option.map_eq_some_iff.mp code
       have carrier' : (SetProfile.eqInstance? c).map typeTerm = some A := by
         change (if true = true then _ else none) = some A at carrier
-        rwa [if_pos rfl] at carrier
+        rwa [ite_eq_left rfl] at carrier
       obtain ⟨type, -, rfl⟩ := Option.map_eq_some_iff.mp carrier'
       intro d mem
       change d ∈ constantNames (typeTerm type) ++
@@ -145,7 +145,7 @@ theorem declared_names {c : DeclName} {A : Tower.Tm 0}
   | none =>
       rw [code] at declared
       change (if true then allTypes c else none) = some A at declared
-      rw [if_pos rfl] at declared
+      rw [ite_eq_left rfl] at declared
       exact declarations_names (c, A) (mem_of_lookup declared)
   | some T =>
       rw [code] at declared
@@ -235,7 +235,7 @@ theorem objectRules_unfoldStable {name : DeclName} {body : Tower.Tm 0}
     intro e A carrier
     have carrier' : (SetProfile.eqInstance? e).map typeTerm = some A := by
       change (if true = true then _ else none) = some A at carrier
-      rwa [if_pos rfl] at carrier
+      rwa [ite_eq_left rfl] at carrier
     obtain ⟨type, -, rfl⟩ := Option.map_eq_some_iff.mp carrier'
     exact ⟨fixedCode (programCodes.codeType_isSome_of_equation carrier),
       fixes (typeAt_names type)⟩

@@ -47,7 +47,7 @@ private theorem selectFrom_mem (first : Z → X) (event : Set X) (choices : List
   | cons f rest ih =>
     by_cases hit : f z ∈ event
     · exact Or.inr ⟨f, by simp, by simp [selectFrom, hit]⟩
-    · simpa only [selectFrom, List.foldr_cons, if_neg hit] using
+    · simpa only [selectFrom, List.foldr_cons, ite_eq_right hit] using
         ih.imp_right (fun ⟨g, mem, eq⟩ => ⟨g, List.mem_cons_of_mem _ mem, eq⟩)
 
 omit [MeasurableSpace Z] [MeasurableSpace X] in

@@ -65,7 +65,7 @@ private theorem normalize_dup : semanticNormalizeProc dup = dup := by
 
 theorem substitute_channel (replacement : Pattern) :
     semanticSubstName 0 replacement atZero = atZero := by
-  rw [substName_eq, if_neg atZero_channelInert]
+  rw [substName_eq, ite_eq_right atZero_channelInert]
   simp [atZero, semanticNormalizeName, semanticNormalizeProc]
 
 /-- **The loop's COMM recreates the loop.** -/

@@ -83,9 +83,9 @@ theorem step_refines {User : Type} (original : Services User) (program : SpaceSe
   | inr source => exact erase_host_action _
   | inl source =>
       cases checked : PettaInheritedContext.boundary source with
-      | true => simp only [step, checked, if_true, erase_host_action, decode]
+      | true => simp only [step, checked, ite_true, erase_host_action, decode]
       | false =>
-          simp only [step, checked, Bool.false_eq_true, if_false, erase_local_action, decode]
+          simp only [step, checked, Bool.false_eq_true, ite_false, erase_local_action, decode]
           exact (PettaInheritedContext.interior_step original program source checked).symm
 
 theorem run_refines {User : Type} (original : Services User) (program : SpaceSemantics.Program)

@@ -221,7 +221,7 @@ theorem collapse_eq_iff {original label : String} (notA : label ≠ "A")
   unfold collapseSymbols
   by_cases isB : original = "B"
   · subst isB
-    simp only [if_true]
+    simp only [ite_true]
     constructor
     · intro same
       exact absurd same.symm notA

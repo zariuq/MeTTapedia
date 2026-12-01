@@ -76,7 +76,7 @@ theorem fastNormalForm_eq (pattern : Pattern) : fastNormalForm unit pattern = no
     by_cases closed : kind = .hashBag ∧ rest = none
     · obtain ⟨rfl, rfl⟩ := closed
       rw [normalForm_bag]
-      simp only [fastNormalForm, and_self, if_true, mapped, normalizeBag, sortByCode_eq]
+      simp only [fastNormalForm, and_self, ite_true, mapped, normalizeBag, sortByCode_eq]
     · simp [fastNormalForm, normalForm, closed, mapped]
 
 end Mettapedia.OSLF.NativeTypes.GeneratedLogic.ComputedNormalForm

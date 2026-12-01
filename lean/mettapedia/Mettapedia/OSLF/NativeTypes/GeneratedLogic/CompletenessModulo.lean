@@ -162,10 +162,10 @@ theorem growCanonical_closed {term : Pattern} {closure : List Pattern} {rules : 
       other ∈ closure := by
     intro source member other listed
     by_cases isState : isStateBool source = true
-    · rw [nextCanonical, if_pos isState] at listed
+    · rw [nextCanonical, ite_eq_left isState] at listed
       obtain ⟨entry, entryMember, rfl⟩ := List.mem_map.mp listed
       exact bounded.closed source member isState entry entryMember
-    · rw [nextCanonical, if_neg isState] at listed
+    · rw [nextCanonical, ite_eq_right isState] at listed
       cases listed
   have still := iterate_closed (List.cons_ne_nil _ _) (List.nodup_singleton _) starts closedNext enoughRounds
   simp only [canonicalRegion, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true, beq_iff_eq, Bool.or_eq_true,
@@ -183,7 +183,7 @@ theorem growCanonical_closed {term : Pattern} {closure : List Pattern} {rules : 
   · have inClosure := iterate_subset starts closedNext rounds state member
     exact Or.inr ⟨⟨bounded.presented state inClosure isState (stateCanonical state member),
       bounded.listed state inClosure isState⟩, fun entry entryMember => still state member _
-        (by rw [nextCanonical, if_pos isState]; exact List.mem_map.mpr ⟨entry, entryMember, rfl⟩)⟩
+        (by rw [nextCanonical, ite_eq_left isState]; exact List.mem_map.mpr ⟨entry, entryMember, rfl⟩)⟩
   · exact Or.inl (by simpa using isState)
 
 /-- **Every behavioural formula is decided** modulo the equations, and the verdict is the truth. -/
@@ -202,7 +202,7 @@ theorem decideCanonical_complete {admissible : StepLabel → Bool} (canonical : 
         (growCanonical relEnv language fuel canon presentations term rounds reading.rules) reading.rules).check
         formula ⟨0, growCanonical_length_pos relEnv language fuel canon presentations term rounds reading.rules⟩) := by
     unfold decideCanonical
-    rw [if_pos (by rw [bounded.subject, closed]; rfl)]
+    rw [ite_eq_left (by rw [bounded.subject, closed]; rfl)]
   exact ⟨_, decided, decideCanonical_sound_on canonical coherent behavioural decided⟩
 
 variable {signature : Mettapedia.OSLF.Framework.FiniteModels.Signature}

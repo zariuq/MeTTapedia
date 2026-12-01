@@ -541,11 +541,11 @@ private theorem every_rewrite_checked (rewrite : RewriteRule)
 
 theorem language_validate : language.validate = [] := by
   apply LanguageDef.validate_eq_nil_of_concreteSyntaxAndRewrites
-  all_goals try decide +kernel
-  intro rewrite membership
-  apply RewriteValidationCertificate.validateRewrite_eq_nil_of_check
-    constructorLabels_nodup
-  exact every_rewrite_checked rewrite membership
+  case hrewriteValid =>
+    intro rewrite membership
+    exact RewriteValidationCertificate.validateRewrite_eq_nil_of_check
+      constructorLabels_nodup (every_rewrite_checked rewrite membership)
+  all_goals decide +kernel
 
 def validated : ValidatedLanguageDef := ⟨language, language_validate⟩
 

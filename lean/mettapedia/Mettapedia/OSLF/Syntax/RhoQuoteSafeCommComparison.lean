@@ -137,7 +137,7 @@ theorem noBoundUnderQuote_of_binderSafeAt :
               by_cases quoted : constructor = "NQuote"
               · subst constructor
                 have bodySafe : binderSafeAt "NQuote" 0 first = true := by
-                  simpa only [binderSafeAt, beq_self_eq_true, if_true] using hsafe
+                  simpa only [binderSafeAt, beq_self_eq_true, ite_true] using hsafe
                 have bodyScope := isWellScopedAt_of_binderSafeAt
                   "NQuote" bodySafe
                 simpa only [noBoundUnderQuote] using

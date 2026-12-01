@@ -66,7 +66,7 @@ theorem search_eventually {before after : Bindings} {expected actual : Atom}
     obtain ⟨m, ready⟩ := RawMatchingSearch.search_eventually (request := .atoms expected actual) checked
     obtain ⟨n, finished⟩ := RawMatchingSearch.search_eventually (request := .merge before matched) merged
     refine ⟨max m n, fun depth enough => ?_⟩
-    simp only [search, if_neg wild, List.mem_flatMap]
+    simp only [search, ite_eq_right wild, List.mem_flatMap]
     exact ⟨matched, ready depth (Nat.le_trans (Nat.le_max_left ..) enough),
       finished depth (Nat.le_trans (Nat.le_max_right ..) enough)⟩
 
@@ -124,7 +124,7 @@ theorem projectedRawCheck_eventually (before : Bindings) (expected actual : Atom
       projectedRawCheck before expected actual depth = some cover := by
   by_cases wild : Wild expected actual
   · refine ⟨0, fun _ _ => ?_⟩
-    simp only [projectedRawCheck, dif_pos wild]
+    simp only [projectedRawCheck, dite_eq_left wild]
     exact ⟨_, rfl⟩
   obtain ⟨first, reaches⟩ := RawMatchingKeySearch.check_eventually (.atoms expected actual)
   obtain ⟨initial, _⟩ := reaches first le_rfl
@@ -143,7 +143,7 @@ theorem projectedRawCheck_eventually (before : Bindings) (expected actual : Atom
       (Nat.le_trans (Nat.le_max_right ..) enough)
     exact Option.isSome_iff_exists.mpr ⟨cover, ready⟩
   obtain ⟨_, merged⟩ := Option.isSome_iff_exists.mp mergedReady
-  simp only [projectedRawCheck, dif_neg wild, arrives, bind, Option.bind_some, merged]
+  simp only [projectedRawCheck, dite_eq_right wild, arrives, bind, Option.bind_some, merged]
   exact ⟨_, rfl⟩
 
 /-- A proved raw mismatch always gets an executable negative certificate.
@@ -168,7 +168,7 @@ theorem rawCheck_eventually_empty (before : Bindings) (expected actual : Atom)
       obtain ⟨value, seen⟩ := List.exists_mem_of_ne_nil _ hasValue
       obtain ⟨raw, licensed, _⟩ := (projected.exact value).mp seen
       exact unmatched raw licensed
-    simp only [rawCheck, exactRead, Option.orElse, checked, bind, Option.bind_some, dif_pos empty]
+    simp only [rawCheck, exactRead, Option.orElse, checked, bind, Option.bind_some, dite_eq_left empty]
     exact ⟨_, rfl, rfl⟩
 
 theorem raw_theory {before after : Bindings} {expected actual : Atom} (ordinary : ¬ Wild expected actual)
@@ -250,14 +250,14 @@ theorem compare_eventually_empty (p : TypeMatchingPolicy) (before : Frame) (expe
     cases decision with
     | hit _ solved =>
       refine ⟨withModel p raw (common_model ordinary solved), ?_, empty⟩
-      simp only [compare, dif_neg ordinary, verdict, bind, Option.bind_some, checked, Option.map_some]
+      simp only [compare, dite_eq_right ordinary, verdict, bind, Option.bind_some, checked, Option.map_some]
     | miss no =>
       cases p with
       | raw =>
-        simp only [compare, dif_neg ordinary, verdict, bind, Option.bind_some, withoutModel, checked, Option.map_some]
+        simp only [compare, dite_eq_right ordinary, verdict, bind, Option.bind_some, withoutModel, checked, Option.map_some]
         exact ⟨_, rfl, empty⟩
       | finite =>
-        simp only [compare, dif_neg ordinary, verdict, bind, Option.bind_some, withoutModel]
+        simp only [compare, dite_eq_right ordinary, verdict, bind, Option.bind_some, withoutModel]
         exact ⟨_, rfl, rfl⟩
   · push Not at noRaw
     obtain ⟨out, raw⟩ := noRaw
@@ -269,7 +269,7 @@ theorem compare_eventually_empty (p : TypeMatchingPolicy) (before : Frame) (expe
       cases decision with
       | hit _ solved => exact (denied out ⟨raw, common_model ordinary solved out raw⟩).elim
       | miss no =>
-        simp only [compare, dif_neg ordinary, verdict, bind, Option.bind_some, withoutModel]
+        simp only [compare, dite_eq_right ordinary, verdict, bind, Option.bind_some, withoutModel]
         exact ⟨_, rfl, rfl⟩
 
 private abbrev eraseTable (frame : Frame) := Spec.Eval.Entry.Value.eraseEnvironment frame.environment
@@ -286,7 +286,7 @@ theorem finite_eventually_empty (before : Frame) (expected actual : Atom) (ordin
   obtain ⟨reply, verdict⟩ := solves allowance enough
   cases reply with
   | miss _ =>
-    simp only [compare, dif_neg ordinary, verdict, bind, Option.bind_some, withoutModel]
+    simp only [compare, dite_eq_right ordinary, verdict, bind, Option.bind_some, withoutModel]
     exact ⟨_, rfl, rfl⟩
   | hit _ candidate =>
     obtain ⟨valuation, model⟩ := (Exists.choose_spec candidate).2.2
@@ -313,13 +313,13 @@ theorem renew_eventually (p : Policy) (before : Frame) (expected actual : Atom) 
     ∃ lower, ∀ allowance, lower ≤ allowance → ∃ after, renew p before expected actual allowance out accepted model = some after := by
   by_cases same : out = before.bindings
   · refine ⟨0, fun _ _ => ?_⟩
-    simp only [renew, dif_pos same]
+    simp only [renew, dite_eq_left same]
     exact ⟨_, rfl⟩
   · obtain ⟨_, done, _⟩ := Spec.Eval.Entry.Value.UnifyRel.of_source_candidate (policy := p.rebuilding)
       before.certified (CheckedCastBatch.modelled_candidate accepted.source same model)
     obtain ⟨lower, ready⟩ := CheckedAnnotatedUnification.solve_eventually p.rebuilding done
     refine ⟨lower, fun allowance enough => ?_⟩
-    simp only [renew, dif_neg same]
+    simp only [renew, dite_eq_right same]
     split
     · rename_i exhausted
       cases exhausted.symm.trans (ready allowance enough)
@@ -430,10 +430,10 @@ theorem select_eventually (p : Policy) (before after : Frame) (expected actual :
   have exactFrame := renew_unique chosen.property.2 source chosen.property.1
   refine ⟨chosen, ?_, exactFrame⟩
   by_cases wild : Wild expected actual
-  · simpa only [select, dif_pos ready, dif_pos wild] using done
+  · simpa only [select, dite_eq_left ready, dite_eq_left wild] using done
   · obtain ⟨decision, decided⟩ := decides allowance (Nat.le_trans (Nat.le_max_left ..) budgetOK)
     cases decision with
     | miss impossible => exact (no_model wild impossible _ source.source model).elim
-    | hit _ _ => simpa only [select, dif_pos ready, dif_neg wild, decided, bind, Option.bind_some] using done
+    | hit _ _ => simpa only [select, dite_eq_left ready, dite_eq_right wild, decided, bind, Option.bind_some] using done
 
 end Mettapedia.Languages.MeTTa.HE.CheckedTypeChoices

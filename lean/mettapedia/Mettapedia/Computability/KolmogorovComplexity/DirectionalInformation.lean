@@ -61,7 +61,7 @@ def machine : ConditionalPrefixFreeMachine where
           rcases hpref with ⟨suffix, hsuffix⟩
           simp at hsuffix
         simp [hqFalse, hqTrue]
-      · rw [if_neg hpFalse] at hp
+      · rw [ite_eq_right hpFalse] at hp
         have hpTrue : p = [true] := by
           by_contra h
           simp [h] at hp
@@ -75,7 +75,7 @@ def machine : ConditionalPrefixFreeMachine where
           rcases hpref with ⟨suffix, hsuffix⟩
           simp at hsuffix
         simp [hqFalse, hqTrue]
-    · rw [if_neg hcEmpty] at hp ⊢
+    · rw [ite_eq_right hcEmpty] at hp ⊢
       by_cases hcModel : condition = model
       · subst condition
         simp only [ite_true] at hp ⊢
@@ -87,7 +87,7 @@ def machine : ConditionalPrefixFreeMachine where
           intro h
           exact hpq h.symm
         simp [hqFalse]
-      · rw [if_neg hcModel] at hp ⊢
+      · rw [ite_eq_right hcModel] at hp ⊢
         by_cases hcParameter : condition = parameter
         · subst condition
           simp only [ite_true] at hp ⊢

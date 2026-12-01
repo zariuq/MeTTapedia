@@ -230,7 +230,7 @@ theorem runList_annihilate (l : List O) (W W' : Finset O) :
   | cons o rest ih =>
     rw [runList_cons]
     by_cases h : o ∈ W
-    · rw [show annihilate o W = some (W.erase o) from if_pos h, Option.bind_some, ih]
+    · rw [show annihilate o W = some (W.erase o) from ite_eq_left h, Option.bind_some, ih]
       constructor
       · rintro ⟨nodup, mem, rfl⟩
         have notIn : o ∉ rest := fun inRest => (Finset.mem_erase.mp (mem o inRest)).1 rfl
@@ -251,7 +251,7 @@ theorem runList_annihilate (l : List O) (W W' : Finset O) :
         simp only [Finset.mem_sdiff, Finset.mem_erase, List.mem_toFinset, List.toFinset_cons,
           Finset.mem_insert]
         tauto
-    · rw [show annihilate o W = none from if_neg h, Option.bind_none]
+    · rw [show annihilate o W = none from ite_eq_right h, Option.bind_none]
       constructor
       · intro hnone
         exact absurd hnone (by simp)
@@ -274,13 +274,13 @@ theorem runList_create (l : List O) (W W' : Finset O) :
   | cons o rest ih =>
     rw [runList_cons]
     by_cases h : o ∈ W
-    · rw [show create o W = none from if_pos h, Option.bind_none]
+    · rw [show create o W = none from ite_eq_left h, Option.bind_none]
       constructor
       · intro hnone
         exact absurd hnone (by simp)
       · rintro ⟨-, mem, -⟩
         exact absurd h (mem o (by simp))
-    · rw [show create o W = some (insert o W) from if_neg h, Option.bind_some, ih]
+    · rw [show create o W = some (insert o W) from ite_eq_right h, Option.bind_some, ih]
       constructor
       · rintro ⟨nodup, mem, rfl⟩
         have notIn : o ∉ rest := fun inRest => mem o inRest (Finset.mem_insert_self o W)
@@ -541,9 +541,9 @@ theorem absentOn_eq_product (l : List O) : absentOn l.toFinset = runList vacant 
   funext W
   by_cases h : Disjoint l.toFinset W
   · have all : ∀ o ∈ l, o ∉ W := fun o ho => Finset.disjoint_left.mp h (by simpa using ho)
-    rw [show absentOn l.toFinset W = some W from if_pos h]
+    rw [show absentOn l.toFinset W = some W from ite_eq_left h]
     exact ((runList_vacant l W W).mpr ⟨all, rfl⟩).symm
-  · rw [show absentOn l.toFinset W = none from if_neg h]
+  · rw [show absentOn l.toFinset W = none from ite_eq_right h]
     symm
     rcases hrun : runList vacant l W with _ | W'
     · rfl
@@ -569,15 +569,15 @@ theorem absentOn_comm_commit (region : Finset O) (taken read made : List O)
     · intro hd o hr
       exact ⟨fun hw => absurd hw (hd hr), fun hm => apartM o hm hr⟩
   by_cases hd : Disjoint region W
-  · rw [show absentOn region W = some W from if_pos hd, Option.bind_some]
+  · rw [show absentOn region W = some W from ite_eq_left hd, Option.bind_some]
     rcases hc : commit taken read made W with _ | W'
     · rfl
-    · simp only [Option.bind_some, absentOn, (frame W' hc).mpr hd, if_true]
-  · rw [show absentOn region W = none from if_neg hd, Option.bind_none]
+    · simp only [Option.bind_some, absentOn, (frame W' hc).mpr hd, ite_true]
+  · rw [show absentOn region W = none from ite_eq_right hd, Option.bind_none]
     rcases hc : commit taken read made W with _ | W'
     · rfl
     · simp only [Option.bind_some, absentOn]
-      rw [if_neg (fun h => hd ((frame W' hc).mp h))]
+      rw [ite_eq_right (fun h => hd ((frame W' hc).mp h))]
 
 /-- E5 (producer `P` of row 1, taker `C` of row 1, absence guard `G` of row 1, from the empty
 world): `G;P;C` and `P;C;G` run, `P;G;C` does not, and `G` commutes with neither `P` nor `C`. -/

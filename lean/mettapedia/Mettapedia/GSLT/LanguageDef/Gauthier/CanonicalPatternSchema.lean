@@ -163,7 +163,7 @@ theorem idxOf_map_injective {α β : Type*}
           beq_false_of_ne renamed_head_ne
         have head_beq : (head == needle) = false := beq_false_of_ne head_ne
         simp only [List.map_cons, List.idxOf_cons, renamed_beq, head_beq,
-          cond_false, inductionHypothesis]
+          Bool.cond_false, inductionHypothesis]
 
 /-- `idxOf` is invariant when a map is injective only on the list being
 mapped.  This is the exact finite-support statement needed by canonical
@@ -197,7 +197,7 @@ theorem idxOf_map_injectiveOn {α β : Type*}
           exact injectiveOn left (by simp [left_mem]) right (by simp [right_mem])
         have tail_result := inductionHypothesis needle_tail tail_injective
         simp only [List.map_cons, List.idxOf_cons, renamed_beq, head_beq,
-          cond_false, tail_result]
+          Bool.cond_false, tail_result]
 
 /-- Record, at every occurrence, the position of that value's first
 occurrence. -/

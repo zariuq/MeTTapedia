@@ -22,7 +22,7 @@ variable (C : Cwf.{u, u, w, w'})
 
 abbrev FutureArguments {Γ Δ : C.Ctx} (A : C.Ty Γ) (σ : C.Sub Δ Γ) :=
   StructuredArrow ((contextFace C Γ).elementsMk (op (context C Δ)) σ)
-    (CategoryOfElements.π (family C A))
+    (Functor.Elements.π (family C A))
 
 def genericArgument {Γ Δ : C.Ctx} (A : C.Ty Γ) (σ : C.Sub Δ Γ) :
     FutureArguments C A σ :=

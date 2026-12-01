@@ -125,7 +125,7 @@ theorem unsealMsg_eq_some {b a : P} {c m : M P} (h : unsealMsg b a c = some m) :
   cases d with
   | pair m' s =>
       by_cases hv : verify (pkOf a) s = .pair (pkOf b) m'
-      · simp only [hv, if_true, Option.some.injEq] at h
+      · simp only [hv, ite_true, Option.some.injEq] at h
         subst h
         exact ⟨s, eq_senc_of_sdec hd (by simp), hv⟩
       · simp [hv] at h

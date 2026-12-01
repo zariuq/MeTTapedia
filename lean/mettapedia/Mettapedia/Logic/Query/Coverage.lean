@@ -405,7 +405,7 @@ theorem reindex_leftAdjoint_forallAlong
     (Q : Y → Prop) (P : X → Prop) :
     Entails (reindex map Q) P ↔ Entails Q (forallAlong map P) := by
   dsimp only [Entails, reindex, forallAlong]
-  simpa only [Set.setOf_mem_eq] using Set.preimage_kernImage (f := map) {y | Q y} {x | P x}
+  simpa only [Set.ofPred_mem_eq] using Set.preimage_kernImage (f := map) {y | Q y} {x | P x}
 
 /-- The context projection used for quantification. -/
 def projection {Context : Type u} {Domain : Type v} :

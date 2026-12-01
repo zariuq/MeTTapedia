@@ -93,18 +93,18 @@ theorem digit_build (one : 1 < b) {f : ℕ → ℕ} (small : ∀ z, f z < b) (bo
         rw [← pow_succ, ← pow_add]
         congr 1
         omega
-      rw [if_pos (by omega)]
+      rw [ite_eq_left (by omega)]
       have previous := ih
-      rw [if_pos lower] at previous
+      rw [ite_eq_left lower] at previous
       unfold digit at previous ⊢
       rw [split, ← mul_assoc, ← mul_assoc, Nat.add_mul_div_right _ _ (pow_pos positive _),
         Nat.add_mul_mod_self_right]
       exact previous
-    · rw [if_pos (by omega)]
+    · rw [ite_eq_left (by omega)]
       unfold digit
       rw [Nat.add_mul_div_right _ _ (pow_pos positive _), Nat.div_eq_of_lt below, zero_add,
         Nat.mod_eq_of_lt (small _)]
-    · rw [if_neg (by omega)]
+    · rw [ite_eq_right (by omega)]
       have total : build b bound f + f bound * b ^ bound < b ^ z :=
         lt_of_lt_of_le (build_add_lt small below) (Nat.pow_le_pow_right positive (Nat.succ_le_of_lt higher))
       unfold digit
@@ -160,7 +160,7 @@ theorem level_levelOf {P : S.World → Prop} (up : S.Upward P) (w : S.World) : S
   obtain ⟨d, small, same⟩ := S.level_onto P up
   have h : ∃ d, d < S.count ∧ ∀ w, S.level d w ↔ P w := ⟨d, small, same⟩
   unfold levelOf
-  rw [dif_pos h]
+  rw [dite_eq_left h]
   exact (Nat.find_spec h).2 w
 
 /-- The truth value of the empty set of stages is `0`. -/
@@ -169,7 +169,7 @@ theorem levelOf_eq_zero {P : S.World → Prop} (never : ∀ w, ¬ P w) : S.level
   have h : ∃ d, d < S.count ∧ ∀ w, S.level d w ↔ P w :=
     ⟨0, lt_trans Nat.zero_lt_one S.one_lt_count, fun w => iff_of_false (S.level_zero w) (never w)⟩
   unfold levelOf
-  rw [dif_pos h]
+  rw [dite_eq_left h]
   exact Nat.eq_zero_of_le_zero (Nat.find_min' h ⟨lt_trans Nat.zero_lt_one S.one_lt_count,
     fun w => iff_of_false (S.level_zero w) (never w)⟩)
 

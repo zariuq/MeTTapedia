@@ -161,7 +161,7 @@ theorem inPackage_of_subst {n m : Nat} {σ : Sub Tower.Head n m} (t : Tower.Tm n
       by_cases same : j = i
       · subst same
         exact inT
-      · rw [if_neg same] at occurs
+      · rw [ite_eq_right same] at occurs
         exact absurd occurs (Nat.lt_irrefl 0)
   | const c => exact absurd occurs (Nat.lt_irrefl 0)
   | head h => exact absurd occurs (Nat.lt_irrefl 0)
@@ -358,7 +358,7 @@ def StatementIn : Statement Tower.Head → Prop
 theorem constant_inPackage {name : DeclName} {type : Tower.Tm 0}
     (declared : rules.constantType name = some type) : name ∈ packageNames := by
   change (if true then allTypes name else none) = some type at declared
-  rw [if_pos rfl] at declared
+  rw [ite_eq_left rfl] at declared
   exact List.mem_map_of_mem (mem_of_lookup (show declarations.lookup name = some type from declared))
 
 /-- The terms of the statements derivable in the package are its terms. -/

@@ -151,12 +151,12 @@ theorem unrefused_differs :
       builtin call ≠ owned call := by
   refine ⟨?_, by decide, by simp [builtin, owned]⟩
   unfold canon
-  rw [if_neg (by decide), if_pos ⟨ownedPlus, List.mem_singleton_self _, ownedPlus_matches⟩]
+  rw [ite_eq_right (by decide), ite_eq_left ⟨ownedPlus, List.mem_singleton_self _, ownedPlus_matches⟩]
 
 /-- **In `&self` the builtin is protected**: the same equation there leaves `3`. -/
 theorem self_protected : canon ⟨true, [ownedPlus]⟩ builtin owned call = [.num 3] := by
   unfold canon
-  rw [if_pos rfl]
+  rw [ite_eq_left rfl]
   rfl
 
 end Controls

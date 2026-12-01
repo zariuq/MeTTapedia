@@ -103,7 +103,7 @@ def assignment {language : LanguageDef} {free : FreeTypeContext}
       have typeEquality : dependencies[index]'isDependency = type := by
         exact Option.some.inj
           ((List.getElem?_eq_getElem isDependency).symm.trans dependencyLookup)
-      simp only [occurrenceAssignment, if_pos isDependency]
+      simp only [occurrenceAssignment, ite_eq_left isDependency]
       rw [arguments.raw_getD isDependency]
       simpa [typeEquality] using typedArgument
     · have ambientLookup : ambient[index - dependencies.length]? =

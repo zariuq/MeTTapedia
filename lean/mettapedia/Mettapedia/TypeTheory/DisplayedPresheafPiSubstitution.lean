@@ -56,7 +56,7 @@ noncomputable def piSubstitutionIso (f : Q ⟶ P)
     piDisplayed (reindexDisplayed f A)
         (reindexDisplayed (totalReindexMap f A) B) ≅
       reindexDisplayed f (piDisplayed A B) :=
-  ((CategoryOfElements.π (reindexDisplayed f A)).ran).mapIso
+  ((Functor.Elements.π (reindexDisplayed f A)).ran).mapIso
       (eqToIso (codomainBaseChange f A B)) ≪≫
     presheafGeneralPi_formation_baseChangeIso f A (displayedToTotalElements A ⋙ B)
 
@@ -64,7 +64,7 @@ theorem piSubstitutionIso_hom (f : Q ⟶ P)
     (A : DisplayedFamily.{u, u, u, u} P)
     (B : DisplayedFamily.{u, u, u, u} (totalSpace A)) :
     (piSubstitutionIso f A B).hom =
-      ((CategoryOfElements.π (reindexDisplayed f A)).ran).map
+      ((Functor.Elements.π (reindexDisplayed f A)).ran).map
           (eqToHom (codomainBaseChange f A B)) ≫
         (presheafGeneralPi_formation_baseChangeIso f A
           (displayedToTotalElements A ⋙ B)).hom := rfl

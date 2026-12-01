@@ -714,10 +714,10 @@ theorem scanStep_iff_scanNext (source target : ScanState) :
     | .scan (head :: rest) target', next =>
         by_cases same : head = target'
         · subst same
-          simp only [scanNext, if_true, Option.some.injEq] at next
+          simp only [scanNext, ite_true, Option.some.injEq] at next
           subst next
           exact .hit head rest
-        · simp only [scanNext, same, if_false, Option.some.injEq] at next
+        · simp only [scanNext, same, ite_false, Option.some.injEq] at next
           subst next
           exact .skip head target' rest same
 

@@ -653,7 +653,7 @@ theorem withFallback_compile_fast {Base : Type uBase}
     (accepted : fast.accepts base source = true) :
     (fast.withFallback fallback agreement).compile base source =
       .inl (fast.compile base source accepted) := by
-  simp only [withFallback, dif_pos accepted]
+  simp only [withFallback, dite_eq_left accepted]
 
 theorem withFallback_compile_fallback {Base : Type uBase}
     {Source : Base → Type uSource}
@@ -668,7 +668,7 @@ theorem withFallback_compile_fallback {Base : Type uBase}
     (rejected : fast.accepts base source ≠ true) :
     (fast.withFallback fallback agreement).compile base source =
       .inr (fallback.compile base source) := by
-  simp only [withFallback, dif_neg rejected]
+  simp only [withFallback, dite_eq_right rejected]
 
 /-- The total fallback assembly is semantically joined to its reference
 backend for every request, including requests admitted by the fast path. -/

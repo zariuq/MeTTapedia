@@ -99,7 +99,7 @@ theorem node (first second : ExternalView) (normalizeFirst normalizeSecond : Ato
             normalizeSafe normalizers subtypesFirst subtypesSecond head values
           cases direct with
           | false =>
-              simpa only [Bool.false_eq_true, if_false, TypeScopeMatcher.currentOps,
+              simpa only [Bool.false_eq_true, ite_false, TypeScopeMatcher.currentOps,
                 NativeTypeAnnotationPolicy.ordinary_policy] using ordinary
           | true =>
               apply NativeTypePlanRelated.typesRead (.inl (.annotations (.expression (head :: values)))) trivial

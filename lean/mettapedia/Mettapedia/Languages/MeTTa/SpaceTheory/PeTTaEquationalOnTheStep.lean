@@ -274,7 +274,7 @@ private theorem ordinary_operations (entryView : EntryView) {r : RuleWithConditi
   simp only [Bool.and_eq_true, bne_iff_ne] at different
   change operations entryView previous.name args reply ↔ PeTTaLiveOnTheStep.operations previous.name args reply
   unfold operations
-  rw [if_neg different.1, if_neg different.2]
+  rw [ite_eq_right different.1, ite_eq_right different.2]
 
 def nextNames (before : State) (names : List String) : List String :=
   match before with

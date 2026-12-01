@@ -274,7 +274,7 @@ private theorem external_relation_commutes
       combinedOperationalBase (.relationQuery relation arguments) := by
   intro bindings
   simp only [combinedOperationalBase, mapPremise]
-  rw [if_pos tagged]
+  rw [ite_eq_left tagged]
   rw [external_inverse_bindings]
   simp only [external_inverse_relation, List.map_map,
     external_inverse_patterns]
@@ -291,7 +291,7 @@ private theorem radix_relation_commutes
       (radixSymbols.relation relation).startsWith "E:" = false := by
     change ("R:" ++ relation).startsWith "E:" = false
     simp
-  rw [if_neg (by exact Bool.eq_false_iff.mp externalFalse), if_pos tagged]
+  rw [ite_eq_right (by exact Bool.eq_false_iff.mp externalFalse), ite_eq_left tagged]
   rw [radix_inverse_bindings]
   simp only [radix_inverse_relation, List.map_map, radix_inverse_patterns]
 

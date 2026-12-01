@@ -423,7 +423,7 @@ theorem mpPlan_payload (input premise : Theorem) (left right : CanonicalTerm)
     rfl
   rw [requestsSame]
   simp only [List.map_cons, List.map_nil]
-  apply (List.sum_le_card_nsmul _ (100000 * budget) ?_).trans
+  apply (List.sum_le_length_nsmul _ (100000 * budget) ?_).trans
   · simp only [List.length_cons, List.length_nil, Nat.nsmul_eq_mul]
     change 20 * (100000 * budget) ≤ 2000000 * budget
     omega

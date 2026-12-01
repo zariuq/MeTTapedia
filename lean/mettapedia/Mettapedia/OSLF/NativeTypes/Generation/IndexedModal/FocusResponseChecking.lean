@@ -76,8 +76,8 @@ theorem checkResponse_complete {focus source : Pattern} {values : RelyValues ins
     rw [samePayload]
     exact target
   refine ⟨⟨source, receipt, sameFocus, indexMatch, relyMatch, targetMatch⟩, ?_⟩
-  simp only [checkResponse, checked, dif_pos sameFocus, dif_pos indexMatch,
-    dif_pos relyMatch, dif_pos targetMatch]
+  simp only [checkResponse, checked, dite_eq_left sameFocus, dite_eq_left indexMatch,
+    dite_eq_left relyMatch, dite_eq_left targetMatch]
 
 theorem checkResponse_exact (focus : Pattern) (values : RelyValues installed index ambient)
     (source : Pattern) (payload : Payload) :

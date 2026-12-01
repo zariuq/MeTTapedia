@@ -122,7 +122,7 @@ theorem constructorsWithin_finishNormalizeReflectiveApply_iff
   unfold finishNormalizeReflectiveApply
   by_cases quote : constructor = declaration.quoteConstructor
   · subst constructor
-    simp only [beq_self_eq_true, if_true]
+    simp only [beq_self_eq_true, ite_true]
     cases arguments with
     | nil => simp [reflectiveAllowed.quote]
     | cons first remaining =>
@@ -209,7 +209,7 @@ theorem constructorsWithin_canonicalize_iff
           by_cases selected :
               collectionType = declaration.parallelCollection
           · subst collectionType
-            simp only [canonicalize, beq_self_eq_true, if_true]
+            simp only [canonicalize, beq_self_eq_true, ite_true]
             rw [constructorsWithin_collapseParallel_iff declaration
               reflectiveAllowed.parallelUnit]
             rw [constructorListWithin_normalizeParallelElements_iff declaration

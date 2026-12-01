@@ -122,7 +122,7 @@ theorem costAt_stopped (noHit : ℝ≥0∞) (cost : ℕ → State → State → 
   classical
   by_cases h : τ ω = ⊤
   · simp [costAt, h]
-  · simp only [costAt, dif_neg h, prefixCost]
+  · simp only [costAt, dite_eq_right h, prefixCost]
     apply Finset.sum_congr rfl
     intro k hk
     have before := Finset.mem_range.mp hk

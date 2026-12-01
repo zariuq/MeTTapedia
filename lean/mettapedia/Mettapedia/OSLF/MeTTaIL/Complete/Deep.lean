@@ -245,7 +245,7 @@ theorem run_levelStart (depth : Nat) (published : List family.Payload) :
       left
       simpa [List.isEmpty_iff] using busy
     unfold tick
-    rw [if_neg (by simp [keep])]
+    rw [ite_eq_right (by simp [keep])]
     change (⟨depth, StructuralDescent.Scheduled.tick _ _ _, published⟩ : State family) = _
     congr 1
     unfold StructuralDescent.Scheduled.tick StructuralDescent.Scheduled.run
@@ -287,7 +287,7 @@ theorem tick_deepens (depth : Nat) (published : List family.Payload)
     tick family (drainedAt family depth published) =
       levelStart family (depth + 1) (drainedAt family depth published).publication := by
   unfold tick
-  rw [if_pos (by simp [deepens, StructuralDescent.Scheduled.finish_settled, uncertified])]
+  rw [ite_eq_left (by simp [deepens, StructuralDescent.Scheduled.finish_settled, uncertified])]
 
 /-! ## Certified levels are exact -/
 
@@ -386,7 +386,7 @@ theorem exact_of_complete (work : Nat) (done : (run family work (start family)).
 theorem tick_complete {state : State family} (done : state.complete = true) : tick family state = state := by
   simp only [State.complete, Bool.and_eq_true] at done
   unfold tick
-  rw [if_neg (by simp [deepens, done.2])]
+  rw [ite_eq_right (by simp [deepens, done.2])]
   have idle : state.level.agenda = [] := by simpa [List.isEmpty_iff] using done.1
   change (⟨state.depth, StructuralDescent.Scheduled.tick _ _ state.level, state.published⟩ : State family) = state
   unfold StructuralDescent.Scheduled.tick

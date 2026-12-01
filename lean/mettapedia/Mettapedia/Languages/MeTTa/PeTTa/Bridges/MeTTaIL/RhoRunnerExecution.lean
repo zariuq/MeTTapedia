@@ -285,7 +285,7 @@ theorem step_saturated {process : Pattern} {budget : Nat}
   split
   · rename_i receipt rest _
     exact .inl ⟨receipt.target, rfl⟩
-  · exact .inr (by rw [if_pos complete])
+  · exact .inr (by rw [ite_eq_left complete])
 
 /-- **With enough budget the runner finds a step whenever the process has one.** -/
 theorem step_complete {process target : Pattern} {budget : Nat}
@@ -1138,7 +1138,7 @@ theorem commitPublished_refuses (history : List Commit) (search : Search)
     (candidate : GeneralRuleJobs.Receipt) (absent : candidate ∉ search.program.publication) :
     (Execution.commitPublished ⟨history, .live search⟩ candidate) = ⟨history, .live search⟩ := by
   simp only [Execution.commitPublished]
-  exact if_neg (fun h => absent ((published_wire_member _ _).mp h.2))
+  exact ite_eq_right (fun h => absent ((published_wire_member _ _).mp h.2))
 
 theorem commitPublished_history_prefix (execution : Execution) (candidate : GeneralRuleJobs.Receipt) :
     execution.history <+: (execution.commitPublished candidate).history := by
@@ -1606,7 +1606,7 @@ theorem Operation.history_prefix (operation : Operation) (execution : Execution)
           cases status : search.program.status with
           | complete =>
             by_cases accepted : receiptWireEq candidate receipt = true
-            · simp only [Operation.apply, Execution.commitCandidate, published, status, accepted, if_true]
+            · simp only [Operation.apply, Execution.commitCandidate, published, status, accepted, ite_true]
               exact commit_history_prefix ⟨history, .live search⟩
             · simp [Operation.apply, Execution.commitCandidate, published, status, accepted]
           | pending => simp [Operation.apply, Execution.commitCandidate, published, status]

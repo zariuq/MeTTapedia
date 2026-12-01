@@ -1271,7 +1271,7 @@ theorem GoalsAgree.conditionThen
       (executableGoals ++ [executableDecision]) := by
   unfold PeTTaSpec.PrologCore.conditionThen
   by_cases empty : PeTTaSpec.PrologCore.Goals.flatWidth referenceGoals = 0
-  · simp only [empty, if_pos]
+  · simp only [empty, ite_eq_left]
     have width := goals.flatWidth
     have lengthZero : executableGoals.length = 0 := by omega
     have executableEmpty : executableGoals = [] :=

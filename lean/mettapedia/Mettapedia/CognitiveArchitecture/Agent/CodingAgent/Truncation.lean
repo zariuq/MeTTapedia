@@ -142,9 +142,9 @@ theorem middleCut_compose (m : List α) (h t h' t' : ℕ) (hh : h' ≤ h) (ht : 
       have ht' : t' = t := by omega
       subst hh' ht'
       unfold middleCut
-      rw [if_pos hfit, if_neg hlong]
+      rw [ite_eq_left hfit, ite_eq_right hlong]
     · have hlong' : ¬ s.length ≤ h' + t' := by omega
-      simp only [middleCut, hfit, hlong', if_false]
+      simp only [middleCut, hfit, hlong', ite_false]
       have hhead : (s.take h ++ m ++ lastN t s).take h' = s.take h' := by
         rw [List.append_assoc, List.take_append_of_le_length (by simp; omega)]
         simp [List.take_take, Nat.min_eq_left hh]
@@ -168,7 +168,7 @@ theorem recut_underreports (marker : ℕ → List α) (h t h' t' : ℕ) (hh : h'
   have hlt : (lastN t s).length = t := length_lastN t s (by omega)
   have hm := hshort (s.length - h - t) (by omega)
   unfold omitted middleCut
-  rw [if_neg (by omega)]
+  rw [ite_eq_right (by omega)]
   simp [hlt]
   omega
 

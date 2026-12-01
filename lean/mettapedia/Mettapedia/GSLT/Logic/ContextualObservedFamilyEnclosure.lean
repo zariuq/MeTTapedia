@@ -963,15 +963,15 @@ def positiveTransport : PowerClassPresheafDescent.MaterialTransport
     · have initialX : stageIndex X = 0 := by
         have below := growthLe step
         omega
-      simpa only [positiveGraphs, initialX, initialY, if_pos] using member.2
-    · simp only [positiveGraphs, initialY, if_false]
+      simpa only [positiveGraphs, initialX, initialY, ite_eq_left] using member.2
+    · simp only [positiveGraphs, initialY, ite_false]
       by_cases initialX : stageIndex X = 0
       · have old : member.1 ∈ HSet.mk (OutcomeLabels.chainGraph 1) := by
-          simpa only [positiveGraphs, initialX, if_pos] using member.2
+          simpa only [positiveGraphs, initialX, ite_eq_left] using member.2
         rw [OutcomeLabels.mk_chainGraph, OutcomeLabels.chainValue] at old
         rw [HSet.mem_singleton.mp old]
         exact HSet.mem_range.mpr ⟨false, HSet.mk_empty⟩
-      · simpa only [positiveGraphs, initialX, if_false] using member.2⟩
+      · simpa only [positiveGraphs, initialX, ite_false] using member.2⟩
   map_id_value _ _ _ := rfl
   map_comp_value _ _ _ _ := rfl
   compatible _ := by intro _ _ _ _ _ same; exact same
@@ -983,13 +983,13 @@ def positiveTerm (point : profile.sourceFace.Elements) : El (· ∈ ·) (HSet.mk
         have bound := point.2.1.isLt
         change point.2.1.val < stageIndex point.1 + 1 at bound
         omega
-      simp only [positiveGraphs, initial, first, if_pos, OutcomeLabels.mk_chainGraph, OutcomeLabels.chainValue]
+      simp only [positiveGraphs, initial, first, ite_eq_left, OutcomeLabels.mk_chainGraph, OutcomeLabels.chainValue]
       exact HSet.mem_singleton_self ∅
-    · simp only [positiveGraphs, initial, if_false]
+    · simp only [positiveGraphs, initial, ite_false]
       by_cases first : point.2.1.val = 0
-      · simp only [first, if_pos]
+      · simp only [first, ite_eq_left]
         exact HSet.mem_range.mpr ⟨false, HSet.mk_empty⟩
-      · simp only [first, if_false]
+      · simp only [first, ite_false]
         exact HSet.mem_range.mpr ⟨true, HSet.mk_loop⟩⟩
 
 theorem positiveTerm_compatible : PowerClassPresheafDescent.ContextualCompatible
@@ -1036,9 +1036,9 @@ open PowerClassPresheafProducts
 def emptyTerm (point : profile.sourceFace.Elements) : El (· ∈ ·) (HSet.mk (positiveGraphs point)) :=
   ⟨∅, by
     by_cases initial : stageIndex point.1 = 0
-    · simp only [positiveGraphs, initial, if_pos, OutcomeLabels.mk_chainGraph, OutcomeLabels.chainValue]
+    · simp only [positiveGraphs, initial, ite_eq_left, OutcomeLabels.mk_chainGraph, OutcomeLabels.chainValue]
       exact HSet.mem_singleton_self ∅
-    · simp only [positiveGraphs, initial, if_false]
+    · simp only [positiveGraphs, initial, ite_false]
       exact HSet.mem_range.mpr ⟨false, HSet.mk_empty⟩⟩
 
 theorem emptyTerm_compatible : PowerClassPresheafDescent.ContextualCompatible

@@ -63,7 +63,7 @@ theorem evaluate_iff (formula : Formula Symbols arity) (tree : Tree Symbols arit
           subst compared
           exact fun position => (inductionHypothesis position (arguments position)).2 (holds position)
       · change (if identical : second = constructor then _ else false) = true ↔ _
-        rw [dif_neg same]
+        rw [dite_eq_right same]
         constructor
         · intro falseTrue; cases falseTrue
         · rintro ⟨_, equalTree, _⟩

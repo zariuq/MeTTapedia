@@ -134,9 +134,9 @@ theorem HClosed.smallMembers_of_mem {U : HSet.{u}} (hU : HClosed U) {κ : Cardin
   have ordOf_lt : ∀ y, ordOf y < κ.ord := by
     intro y
     by_cases h : ∃ t, g (e t) = y
-    · simp only [ordOf, dif_pos h]
+    · simp only [ordOf, dite_eq_left h]
       exact Ordinal.typein_lt_self _
-    · simp only [ordOf, dif_neg h]
+    · simp only [ordOf, dite_eq_right h]
       exact positive
   have member : HSet.ofZFSet κ.ord.toZFSet ∈ U := by
     refine hU.image_mem hz (fun y hy => ?_)
@@ -154,7 +154,7 @@ theorem HClosed.smallMembers_of_mem {U : HSet.{u}} (hU : HClosed U) {κ : Cardin
         refine ⟨g (e t), (hzg _).mpr ⟨e t, rfl⟩, ?_⟩
         have h : ∃ t', g (e t') = g (e t) := ⟨t, rfl⟩
         have chosen : h.choose = t := e.injective (hg h.choose_spec)
-        simp only [ordOf, dif_pos h, chosen, ht]
+        simp only [ordOf, dite_eq_left h, chosen, ht]
       · rintro ⟨x, _, rfl⟩
         exact ⟨(ordOf x).toZFSet, Ordinal.mem_toZFSet_iff.mpr ⟨ordOf x, ordOf_lt x, rfl⟩, rfl⟩
   have below := mem_toZFSet_iff.mpr member
@@ -531,11 +531,11 @@ theorem not_valid_dot3_hclosed :
   obtain ⟨W, _, hW⟩ := forced ⟨⟨⟨U, hU⟩, hset_empty_subset U, by simp [val]⟩,
     ⟨⟨V, hV⟩, hset_empty_subset V, by simp [val]⟩⟩
   rcases hW with ⟨h0, W', hWW', h1⟩ | ⟨h1, W', hWW', h0⟩
-  · simp only [val, if_pos rfl] at h0
-    simp only [val, one_ne_zero, if_false] at h1
+  · simp only [val, ite_eq_left rfl] at h0
+    simp only [val, one_ne_zero, ite_false] at h1
     exact hUV (h0 ▸ h1 ▸ hWW')
-  · simp only [val, one_ne_zero, if_false] at h1
-    simp only [val, if_pos rfl] at h0
+  · simp only [val, one_ne_zero, ite_false] at h1
+    simp only [val, ite_eq_left rfl] at h0
     exact hVU (h1 ▸ h0 ▸ hWW')
 
 #print axioms hclosed_classification

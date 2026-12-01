@@ -333,17 +333,17 @@ theorem groundInstance_of_typed {space : Space} {expression : Atom} {answers : L
   have values : ∀ key ∈ answer.freeVars, valuation (keyName key) = decode (ρ key) := by
     intro key keyMember
     have named : ∃ other ∈ answer.freeVars, keyName other = keyName key := ⟨key, keyMember, rfl⟩
-    simp only [valuation, dif_pos named]
+    simp only [valuation, dite_eq_left named]
     rw [keyName_injective named.choose_spec.2]
   refine ⟨valuation, ?_, ?_⟩
   · intro name
     by_cases named : ∃ key ∈ answer.freeVars, keyName key = name
-    · simp only [valuation, dif_pos named]
+    · simp only [valuation, dite_eq_left named]
       obtain ⟨sub, subatom, value⟩ :=
         subatom_of_applyTerm answer named.choose_spec.1 instance'
       rw [value, decode_rigid]
       exact groundFirstOrder_of_subatom subatom ground
-    · simp only [valuation, dif_neg named]
+    · simp only [valuation, dite_eq_right named]
       refine ⟨?_, by simp [TypeSubst.typeVars, TypeSubst.typeVarsList]⟩
       exact Schematic.reservedFree_expression_iff.mpr (by simp)
   · rw [applyTypeValuation_display free values, instance', decode_rigid]

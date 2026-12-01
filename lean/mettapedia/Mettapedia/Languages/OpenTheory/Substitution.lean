@@ -174,7 +174,7 @@ private theorem lookup_eraseKey_ne_raw
   | cons entry rest ih =>
       rw [List.filter_cons]
       by_cases retained : entry.1 ≠ name
-      · simp only [decide_eq_true retained, if_true]
+      · simp only [decide_eq_true retained, ite_true]
         rw [List.lookup_cons, List.lookup_cons]
         split
         · rfl

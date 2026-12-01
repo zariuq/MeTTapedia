@@ -73,12 +73,12 @@ end
 theorem constructorCount_apply_self (f : String) (args : List Pattern) :
     constructorCount f (.apply f args) = constructorCountList f args + 1 := by
   show (if f = f then 1 else 0) + constructorCountList f args = _
-  rw [if_pos rfl, Nat.add_comm]
+  rw [ite_eq_left rfl, Nat.add_comm]
 
 theorem constructorCount_apply_of_ne {f g : String} (h : g ≠ f) (args : List Pattern) :
     constructorCount f (.apply g args) = constructorCountList f args := by
   show (if g = f then 1 else 0) + constructorCountList f args = _
-  rw [if_neg h, Nat.zero_add]
+  rw [ite_eq_right h, Nat.zero_add]
 
 theorem constructorCountList_append (f : String) :
     (l₁ l₂ : List Pattern) →

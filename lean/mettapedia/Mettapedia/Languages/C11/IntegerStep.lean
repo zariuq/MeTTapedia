@@ -102,25 +102,25 @@ def decodeFormat : FormatData → Option IntegerFormat
 
 theorem decodeFormat_encode (format : IntegerFormat) : decodeFormat (encodeFormat format) = some format := by
   cases format with
-  | unsigned precision positive => simp only [encodeFormat, decodeFormat, dif_pos positive]
-  | signed precision positive representation => simp only [encodeFormat, decodeFormat, dif_pos positive]
+  | unsigned precision positive => simp only [encodeFormat, decodeFormat, dite_eq_left positive]
+  | signed precision positive representation => simp only [encodeFormat, decodeFormat, dite_eq_left positive]
 
 theorem encodeFormat_decode (data : FormatData) (format : IntegerFormat)
     (decoded : decodeFormat data = some format) : encodeFormat format = data := by
   cases data with
   | unsigned precision =>
       by_cases positive : 0 < precision
-      · simp only [decodeFormat, dif_pos positive] at decoded
+      · simp only [decodeFormat, dite_eq_left positive] at decoded
         cases decoded
         rfl
-      · simp only [decodeFormat, dif_neg positive] at decoded
+      · simp only [decodeFormat, dite_eq_right positive] at decoded
         cases decoded
   | signed precision representation =>
       by_cases positive : 0 < precision
-      · simp only [decodeFormat, dif_pos positive] at decoded
+      · simp only [decodeFormat, dite_eq_left positive] at decoded
         cases decoded
         rfl
-      · simp only [decodeFormat, dif_neg positive] at decoded
+      · simp only [decodeFormat, dite_eq_right positive] at decoded
         cases decoded
 
 inductive DestinationData where
@@ -161,15 +161,15 @@ def decodeValue (format : IntegerFormat) (integer : Int) : Option (IntegerValue 
 theorem decodeValue_encode (format : IntegerFormat) (value : IntegerValue format) :
     decodeValue format value.value = some value := by
   cases value with
-  | mk integer valid => simp only [decodeValue, dif_pos valid]
+  | mk integer valid => simp only [decodeValue, dite_eq_left valid]
 
 theorem value_decode (format : IntegerFormat) (integer : Int) (value : IntegerValue format)
     (decoded : decodeValue format integer = some value) : value.value = integer := by
   by_cases valid : format.Represents integer
-  · simp only [decodeValue, dif_pos valid] at decoded
+  · simp only [decodeValue, dite_eq_left valid] at decoded
     cases decoded
     rfl
-  · simp only [decodeValue, dif_neg valid] at decoded
+  · simp only [decodeValue, dite_eq_right valid] at decoded
     cases decoded
 
 inductive InstructionData where

@@ -129,9 +129,9 @@ theorem solve_iff (p : Constraint) (e : Store) (a : Assignment) :
     | some v =>
       by_cases same : v = t
       · subst v
-        simp only [solve, bind, lookup, if_true, List.mem_singleton, exists_eq_left, holds, beq_iff_eq]
+        simp only [solve, bind, lookup, ite_true, List.mem_singleton, exists_eq_left, holds, beq_iff_eq]
         exact ⟨fun agrees => ⟨agrees, agrees k t lookup⟩, And.left⟩
-      · simp only [solve, bind, lookup, if_neg same, List.not_mem_nil, false_and, exists_false, holds, beq_iff_eq,
+      · simp only [solve, bind, lookup, ite_eq_right same, List.not_mem_nil, false_and, exists_false, holds, beq_iff_eq,
           false_iff]
         intro h
         exact same (Option.some.inj ((h.1 k v lookup).symm.trans h.2))

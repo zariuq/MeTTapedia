@@ -172,7 +172,7 @@ theorem mem_matchRelationArgs_iff {seed : Bindings} {result : String}
       by_cases same : argument = value
       · subst same
         have mergedSeed : mergeBindings seed [] = some seed := rfl
-        simp only [if_true, List.flatMap_cons, List.flatMap_nil, List.append_nil, mergedSeed, List.mem_filterMap]
+        simp only [ite_true, List.flatMap_cons, List.flatMap_nil, List.append_nil, mergedSeed, List.mem_filterMap]
         constructor
         · rintro ⟨tail, inTail, merged⟩
           obtain ⟨answer, rfl, rfl⟩ := (rest values tail).mp inTail
@@ -183,7 +183,7 @@ theorem mem_matchRelationArgs_iff {seed : Bindings} {result : String}
           simp only [List.cons.injEq, true_and] at sameTuple
           subst sameTuple
           exact ⟨[(result, answer)], (rest _ _).mpr ⟨answer, rfl, rfl⟩, by simp [mergeBindings]⟩
-      · simp only [same, if_false, List.flatMap_nil, List.not_mem_nil, false_iff, not_exists, not_and]
+      · simp only [same, ite_false, List.flatMap_nil, List.not_mem_nil, false_iff, not_exists, not_and]
         intro answer sameTuple
         simp only [List.cons.injEq] at sameTuple
         exact absurd sameTuple.1.symm same
@@ -273,7 +273,7 @@ theorem hostStep_iff (relEnv : RelationEnv) (language : LanguageDef) {index : �
     have matchedRule : initial ∈ matchPatternForRule (withHost language) (hostRule rule) (.apply rule.label arguments) := by
       rw [matchPatternForRule, Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical.matchPatternForRule_eq_syntactic_of_no_presentations rfl]
       simp only [hostRule, matchPattern]
-      rw [if_pos (by simp [length_argumentNames, lengths])]
+      rw [ite_eq_left (by simp [length_argumentNames, lengths])]
       exact matched
     have member : ((resultName, target) :: initial) ∈
         premiseStepWithEnv relEnv (withHost language) initial

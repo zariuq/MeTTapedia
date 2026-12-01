@@ -48,12 +48,12 @@ decreasing_by assumption
 theorem finishMatcher_finished (request : GeneralScopedMatchMachine.Request)
     (state : GeneralScopedMatchMachine.State) (finished : GeneralScopedMatchMachine.complete state = true) :
     finishMatcher request state = state := by
-  rw [finishMatcher.eq_def, dif_pos finished]
+  rw [finishMatcher.eq_def, dite_eq_left finished]
 
 theorem finishMatcher_tick (request : GeneralScopedMatchMachine.Request)
     (state : GeneralScopedMatchMachine.State) (pending : GeneralScopedMatchMachine.complete state = false) :
     finishMatcher request (GeneralScopedMatchMachine.tick request state) = finishMatcher request state := by
-  rw [finishMatcher.eq_def request state, dif_neg (Bool.eq_false_iff.mp pending)]
+  rw [finishMatcher.eq_def request state, dite_eq_right (Bool.eq_false_iff.mp pending)]
 
 /-- The structurally recursive finisher agrees with any sufficiently long
 run of the small-step matcher.  This identifies the complete-machine runtime

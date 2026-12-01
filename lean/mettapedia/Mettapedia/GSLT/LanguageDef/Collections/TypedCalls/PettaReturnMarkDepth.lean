@@ -150,11 +150,11 @@ theorem same_scope_depth {User : Type} {owner depth : Nat} (source : State User)
             simp only [PettaReturnMarkUpdate.sameScope, front] at computed
             cases active : PettaReturnMarkUpdate.frameActive source with
             | true =>
-                simp only [active, if_true] at computed
+                simp only [active, ite_true] at computed
                 cases Option.some.inj computed
                 exact ScopeAt.forward mark pendingMarks caller held before _
             | false =>
-                simp only [active, Bool.false_eq_true, if_false] at computed
+                simp only [active, Bool.false_eq_true, ite_false] at computed
                 split at computed
                 next older atCommit =>
                   cases Option.some.inj computed

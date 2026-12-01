@@ -81,7 +81,7 @@ theorem tryExtendWith_sound_of_some (solver : ConnAgenda α → Option (ProofTra
   | nil => simp [tryExtendWith] at computed
   | cons clause tail earlier =>
       by_cases complementary : literal.complement ∈ clause
-      · simp only [tryExtendWith, if_pos complementary] at computed
+      · simp only [tryExtendWith, ite_eq_left complementary] at computed
         cases branch : solver (connectionGoals (clause.erase literal.complement) (literal :: path) ++ rest) with
         | none =>
             exact earlier (fun other member => subset other (List.mem_cons_of_mem _ member))
@@ -92,7 +92,7 @@ theorem tryExtendWith_sound_of_some (solver : ConnAgenda α → Option (ProofTra
             exact .extend literal rest path clause subtrace (subset clause List.mem_cons_self) complementary
               (sound _ _ branch)
       · exact earlier (fun other member => subset other (List.mem_cons_of_mem _ member))
-          (by simpa only [tryExtendWith, if_neg complementary] using computed)
+          (by simpa only [tryExtendWith, ite_eq_right complementary] using computed)
 
 theorem connProveAgendaDFS_sound_of_some (clauses : ConnCNF α) :
     ∀ fuel agenda trace, connProveAgendaDFS clauses agenda fuel = some trace → AgendaTraceDerivable clauses agenda trace
@@ -112,7 +112,7 @@ theorem connProveAgendaDFS_sound_of_some (clauses : ConnCNF α) :
         (literal := literal) (rest := rest) (path := path) (candidates := clauses) (trace := trace)
         (fun _ member => member)
       by_cases complementary : literal.complement ∈ path
-      · simp only [connProveAgendaDFS, if_pos complementary] at computed
+      · simp only [connProveAgendaDFS, ite_eq_left complementary] at computed
         cases reduced : connProveAgendaDFS clauses rest fuel with
         | none => exact extendSound (by simpa only [reduced] using computed)
         | some subtrace =>
@@ -120,7 +120,7 @@ theorem connProveAgendaDFS_sound_of_some (clauses : ConnCNF α) :
             subst trace
             exact .reduce literal rest path subtrace complementary
               (connProveAgendaDFS_sound_of_some clauses fuel rest subtrace reduced)
-      · exact extendSound (by simpa only [connProveAgendaDFS, if_neg complementary] using computed)
+      · exact extendSound (by simpa only [connProveAgendaDFS, ite_eq_right complementary] using computed)
 
 theorem connProveDFS_sound_of_some (clauses : ConnCNF α) (fuel : Nat) (goals path : ConnClause α) (trace : ProofTrace α)
     (computed : connProveDFS clauses goals path fuel = some trace) : TraceDerivable clauses goals path trace :=
@@ -207,7 +207,7 @@ theorem tryExtendWith_some_mem_tryExtendAllWith (solver : ConnAgenda α → Opti
   | nil => simp [tryExtendWith] at computed
   | cons clause tail earlier =>
       by_cases complementary : literal.complement ∈ clause
-      · simp only [tryExtendWith, if_pos complementary] at computed
+      · simp only [tryExtendWith, ite_eq_left complementary] at computed
         cases branch : solver (connectionGoals (clause.erase literal.complement) (literal :: path) ++ rest) with
         | none =>
             have inTail := earlier (by simpa only [branch] using computed)
@@ -216,9 +216,9 @@ theorem tryExtendWith_some_mem_tryExtendAllWith (solver : ConnAgenda α → Opti
             have same : .step_extend literal clause :: subtrace = trace := by simpa only [branch, Option.some.injEq] using computed
             subst trace
             apply List.mem_append_left
-            simpa only [tryExtendAllWith, if_pos complementary] using
+            simpa only [tryExtendAllWith, ite_eq_left complementary] using
               mem_prependStepToTraces_of_mem (step := .step_extend literal clause) (included _ _ branch)
-      · have inTail := earlier (by simpa only [tryExtendWith, if_neg complementary] using computed)
+      · have inTail := earlier (by simpa only [tryExtendWith, ite_eq_right complementary] using computed)
         exact List.mem_append_right _ inTail
 
 theorem connProveAgendaDFS_some_mem_all (clauses : ConnCNF α) :
@@ -239,7 +239,7 @@ theorem connProveAgendaDFS_some_mem_all (clauses : ConnCNF α) :
         (included := fun agenda trace checked => connProveAgendaDFS_some_mem_all clauses fuel agenda trace checked)
         (clauses := clauses) (literal := literal) (rest := rest) (path := path) (candidates := clauses) (trace := trace)
       by_cases complementary : literal.complement ∈ path
-      · simp only [connProveAgendaDFS, if_pos complementary] at computed
+      · simp only [connProveAgendaDFS, ite_eq_left complementary] at computed
         cases reduced : connProveAgendaDFS clauses rest fuel with
         | none =>
             have member := extension (by simpa only [reduced] using computed)
@@ -248,9 +248,9 @@ theorem connProveAgendaDFS_some_mem_all (clauses : ConnCNF α) :
             have same : .step_reduce literal :: subtrace = trace := by simpa only [reduced, Option.some.injEq] using computed
             subst trace
             apply List.mem_append_left
-            simpa only [if_pos complementary] using mem_prependStepToTraces_of_mem
+            simpa only [ite_eq_left complementary] using mem_prependStepToTraces_of_mem
               (step := .step_reduce literal) (connProveAgendaDFS_some_mem_all clauses fuel rest subtrace reduced)
-      · have member := extension (by simpa only [connProveAgendaDFS, if_neg complementary] using computed)
+      · have member := extension (by simpa only [connProveAgendaDFS, ite_eq_right complementary] using computed)
         exact List.mem_append_right _ member
 
 theorem connProveDFS_some_mem_connProveAll (clauses : ConnCNF α) (fuel : Nat) (goals path : ConnClause α)
@@ -269,11 +269,11 @@ theorem tryExtendAllWith_sound_of_mem (solver : ConnAgenda α → List (ProofTra
       simp only [tryExtendAllWith, List.mem_append] at member
       rcases member with here | later
       · by_cases complementary : literal.complement ∈ clause
-        · rw [if_pos complementary] at here
+        · rw [ite_eq_left complementary] at here
           obtain ⟨subtrace, subMember, rfl⟩ := List.mem_map.mp here
           exact .extend literal rest path clause subtrace (subset clause List.mem_cons_self) complementary
             (sound _ _ subMember)
-        · simp only [if_neg complementary, List.not_mem_nil] at here
+        · simp only [ite_eq_right complementary, List.not_mem_nil] at here
       · exact earlier (fun other selected => subset other (List.mem_cons_of_mem _ selected)) later
 
 theorem connProveAgendaAll_sound_of_mem (clauses : ConnCNF α) :
@@ -290,11 +290,11 @@ theorem connProveAgendaAll_sound_of_mem (clauses : ConnCNF α) :
   | fuel + 1, ⟨literal, path⟩ :: rest, trace, member => by
       rcases List.mem_append.mp member with reduced | extended
       · by_cases complementary : literal.complement ∈ path
-        · rw [if_pos complementary] at reduced
+        · rw [ite_eq_left complementary] at reduced
           obtain ⟨subtrace, subMember, rfl⟩ := List.mem_map.mp reduced
           exact .reduce literal rest path subtrace complementary
             (connProveAgendaAll_sound_of_mem clauses fuel rest subtrace subMember)
-        · simp only [if_neg complementary, List.not_mem_nil] at reduced
+        · simp only [ite_eq_right complementary, List.not_mem_nil] at reduced
       · exact tryExtendAllWith_sound_of_mem
           (solver := fun agenda => connProveAgendaAll clauses agenda fuel)
           (sound := fun agenda trace selected => connProveAgendaAll_sound_of_mem clauses fuel agenda trace selected)

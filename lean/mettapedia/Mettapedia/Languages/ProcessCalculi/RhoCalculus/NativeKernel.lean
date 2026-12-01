@@ -333,7 +333,7 @@ def annotateRule (rule : Rule) : Label :=
 theorem readConclusion_annotateRule (rule : Rule) :
     readConclusion (annotateRule rule) = some (conclusion rule) := by
   cases rule <;> simp only [annotateRule, readConclusion, conclusion, conclusionWithComm]
-  exact if_pos (SemanticSubstitutionEvidence.check_certificate _ _)
+  exact ite_eq_left (SemanticSubstitutionEvidence.check_certificate _ _)
 
 /-- Every original finite proof tree supplies a literal computation witness
 at each COMM occurrence, preserving the source child positions. -/
@@ -374,7 +374,7 @@ theorem read_fromTree (tree : Proof) (claim : Judgment)
         checkChildren_ofFn (premises rule) _ (fun position => ih position _ (accepted position))
       change (if checkChildren (List.ofFn (fun position => fromTree (children position))) (premises rule) then
         some (conclusion rule) else none) = some claim
-      rw [ready, if_pos rfl, root]
+      rw [ready, ite_eq_left rfl, root]
 
 theorem check_complete (claim : Judgment) :
     NativeEvidence.Meaning claim ↔ ∃ evidence : Evidence, check claim evidence = true := by
@@ -568,7 +568,7 @@ theorem checkRawRequest_exact (goal : Claim) (word : List Alphabet) :
   | some packet =>
       rcases packet with ⟨found, wire⟩
       by_cases valid : encodeRawRequest found wire = word ∧ checkRaw found wire = true
-      · simp only [checkRawRequest, decoded, Bind.bind, Option.bind, if_pos valid, Option.some.injEq]
+      · simp only [checkRawRequest, decoded, Bind.bind, Option.bind, ite_eq_left valid, Option.some.injEq]
         constructor
         · intro same
           cases same
@@ -578,7 +578,7 @@ theorem checkRawRequest_exact (goal : Claim) (word : List Alphabet) :
           change decodeWith rawRequest (encodeRawRequest goal original) = _ at recovered
           rw [exactInput, decoded] at recovered
           exact congrArg Prod.fst (Option.some.inj recovered)
-      · simp only [checkRawRequest, decoded, Bind.bind, Option.bind, if_neg valid]
+      · simp only [checkRawRequest, decoded, Bind.bind, Option.bind, ite_eq_right valid]
         constructor
         · intro impossible; cases impossible
         · rintro ⟨original, exactInput, accepted⟩
@@ -648,7 +648,7 @@ theorem checkExplicitRequest_exact (goal : RequestGoal) (word : List Alphabet) :
   | some packet =>
       rcases packet with ⟨found, evidence⟩
       by_cases valid : encodeExplicitRequest found evidence = word ∧ checkExplicit found evidence = true
-      · simp only [checkExplicitRequest, decoded, Bind.bind, Option.bind, if_pos valid, Option.some.injEq]
+      · simp only [checkExplicitRequest, decoded, Bind.bind, Option.bind, ite_eq_left valid, Option.some.injEq]
         constructor
         · intro same
           cases same
@@ -658,7 +658,7 @@ theorem checkExplicitRequest_exact (goal : RequestGoal) (word : List Alphabet) :
           change decodeWith explicitRequest (encodeExplicitRequest goal original) = _ at recovered
           rw [exactInput, decoded] at recovered
           exact congrArg Prod.fst (Option.some.inj recovered)
-      · simp only [checkExplicitRequest, decoded, Bind.bind, Option.bind, if_neg valid]
+      · simp only [checkExplicitRequest, decoded, Bind.bind, Option.bind, ite_eq_right valid]
         constructor
         · intro impossible; cases impossible
         · rintro ⟨original, exactInput, accepted⟩

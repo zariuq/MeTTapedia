@@ -158,7 +158,7 @@ theorem levelsBelow_iff :
   intro l k h n ξ A R
   unfold InterpAt levelsBelow
   rw [UniverseLevel.below_eq _ _ l]
-  simp only [if_pos h]
+  simp only [ite_eq_left h]
 
 end Consistency
 end Impredicative

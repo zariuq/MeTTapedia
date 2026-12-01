@@ -74,13 +74,13 @@ theorem capture_observed (external : ExternalView) (rows : List Atom)
           have tailSafe : TypeDependencyAdmission.resourceFreeList (capture rows) = true := by
             simpa [capture, relevant] using safe
           simpa only [observeList, capture, List.filter_cons, classified, relevant,
-            Bool.false_eq_true, if_false] using ih shape.2 tailSafe
+            Bool.false_eq_true, ite_false] using ih shape.2 tailSafe
       | true =>
           have both : TypeDependencyAdmission.resourceFree row = true ∧
               TypeDependencyAdmission.resourceFreeList (capture rows) = true := by
             simpa [capture, relevant, TypeDependencyAdmission.resourceFreeList] using safe
           have unchanged := TypeDependencyAdmission.observe_resourceFree external row both.1
-          simp only [observeList, capture, List.filter_cons, classified, relevant, if_true]
+          simp only [observeList, capture, List.filter_cons, classified, relevant, ite_true]
           rw [unchanged]
           exact congrArg (row :: ·) (ih shape.2 both.2)
 
@@ -127,10 +127,10 @@ theorem subtype_rows_capture (external : ExternalView) (input : Atom) (resultNam
             cases possible : ScopedSubtypeReads.possibleRow row with
             | false => rfl
             | true => have yes := possible_is_potential row possible; simp_all
-          simpa only [capture, List.filter_cons, relevant, Bool.false_eq_true, if_false,
+          simpa only [capture, List.filter_cons, relevant, Bool.false_eq_true, ite_false,
             ScopedSubtypeReads.rows, skipped] using ih supply
       | true =>
-          simp only [capture, List.filter_cons, relevant, if_true, ScopedSubtypeReads.rows]
+          simp only [capture, List.filter_cons, relevant, ite_true, ScopedSubtypeReads.rows]
           split
           · rw [ih]
           · exact ih supply

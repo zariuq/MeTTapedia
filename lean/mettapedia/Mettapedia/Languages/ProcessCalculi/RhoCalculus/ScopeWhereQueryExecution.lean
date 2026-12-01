@@ -74,7 +74,7 @@ theorem firing_query_readout {Evidence : Type} (guard : Name [] → Bool)
   rw [queryReadout] at row
   by_cases admitted : enabled guard branch payload = true
   · rw [admitted] at row
-    simp only [if_true, List.zipIdx_cons, List.zipIdx_nil, List.mem_singleton,
+    simp only [ite_true, List.zipIdx_cons, List.zipIdx_nil, List.mem_singleton,
       Prod.mk.injEq] at row
     obtain ⟨resultReadout, ordinalReadout⟩ := row
     subst result

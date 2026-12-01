@@ -360,7 +360,7 @@ private theorem leaves_material_body (maximum : Nat) (value : Value) {next : Tas
       decide +kernel
     have exposes : RawBindingScopeExit.Exposes operationFrame materialSaved.scope.contains ["operation"] value value :=
       (RawBindingScopeExit.exposes_iff ..).mpr (by
-        simp only [RawBindingScopeExit.expose,nondeparting,Bool.false_eq_true,if_false,Value.substitute_identity])
+        simp only [RawBindingScopeExit.expose,nondeparting,Bool.false_eq_true,ite_false,Value.substitute_identity])
     exact .returnToParent complete exposes (.nil _)
       (.cons ((RawBindingScopeExit.refreshes_iff ..).mpr (by cbv)) .nil)
   exact range_receives_at_suffix (env := env maximum) (saved := materialSaved) (address := 0) [] []

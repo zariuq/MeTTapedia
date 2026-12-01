@@ -50,8 +50,8 @@ theorem ennreal_compl (h : ℝ≥0∞) : hᶜ = if h = 0 then ⊤ else 0 := by
 theorem ennreal_compl_compl (h : ℝ≥0∞) : hᶜᶜ = if h = 0 then 0 else ⊤ := by
   rw [ennreal_compl h]
   by_cases h0 : h = 0
-  · rw [if_pos h0, if_pos h0, ennreal_compl, if_neg ENNReal.top_ne_zero]
-  · rw [if_neg h0, if_neg h0, ennreal_compl, if_pos rfl]
+  · rw [ite_eq_left h0, ite_eq_left h0, ennreal_compl, ite_eq_right ENNReal.top_ne_zero]
+  · rw [ite_eq_right h0, ite_eq_right h0, ennreal_compl, ite_eq_left rfl]
 
 /-- The positive point passes through double negation. -/
 theorem positivePoint_holds_compl_compl (h : ℝ≥0∞) :
@@ -59,8 +59,8 @@ theorem positivePoint_holds_compl_compl (h : ℝ≥0∞) :
   show 0 < hᶜᶜ ↔ 0 < h
   rw [ennreal_compl_compl]
   by_cases h0 : h = 0
-  · rw [if_pos h0, h0]
-  · rw [if_neg h0]
+  · rw [ite_eq_left h0, h0]
+  · rw [ite_eq_right h0]
     exact ⟨fun _ => pos_iff_ne_zero.mpr h0, fun _ => ENNReal.zero_lt_top⟩
 
 theorem iInf_inv_nat : (⨅ n : ℕ, (n : ℝ≥0∞)⁻¹) = 0 := by

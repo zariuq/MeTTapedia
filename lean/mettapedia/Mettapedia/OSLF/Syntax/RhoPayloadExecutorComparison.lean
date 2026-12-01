@@ -383,11 +383,11 @@ private theorem tProc_leaves {Γ : Ctx sig} (ρ : Env Γ) (p : Pattern) :
       by_cases bag : kind = .hashBag
       · subst bag
         have each := tProcs_isSome_mem ρ elements (by rwa [tProc.eq_5] at defined)
-        simp only [parallelLeaves, parallelKind, if_true, parallelLeavesList_eq_flatMap,
+        simp only [parallelLeaves, parallelKind, ite_true, parallelLeavesList_eq_flatMap,
           List.mem_flatMap] at member
         obtain ⟨element, elementMember, leafMember⟩ := member
         exact ih element elementMember (each element elementMember) q leafMember
-      · simp only [parallelLeaves, parallelKind, bag, if_false, List.mem_singleton] at member
+      · simp only [parallelLeaves, parallelKind, bag, ite_false, List.mem_singleton] at member
         subst member; exact defined
   | happly constructor arguments _ =>
     intro defined q member

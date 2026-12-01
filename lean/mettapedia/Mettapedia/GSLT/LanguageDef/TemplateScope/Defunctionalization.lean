@@ -428,10 +428,10 @@ theorem paramSub_mem :
   | q :: ps, w :: vs, p, v, h => by
       simp only [paramSub] at h
       by_cases hp : p = q
-      · simp only [hp, if_true, Option.some.injEq] at h
+      · simp only [hp, ite_true, Option.some.injEq] at h
         subst h
         exact List.mem_cons_self
-      · simp only [hp, if_false] at h
+      · simp only [hp, ite_false] at h
         exact List.mem_cons_of_mem _ (paramSub_mem ps vs p v h)
 
 omit [DecidableEq S] in
@@ -458,7 +458,7 @@ theorem subst_eq_of_agree : ∀ (t : Tm S X) (θ₁ θ₂ φ₁ φ₂ : Sub S X)
         unfold Sub.hideParam
         by_cases hx : p = x
         · simp [hx]
-        · simp only [hx, if_false]
+        · simp only [hx, ite_false]
           exact hφ p (by simp [freeParams, hp, hx])
   | .app f a, θ₁, θ₂, φ₁, φ₂, hθ, hφ => by
       simp only [freeNames, freeParams, List.mem_append] at hθ hφ
@@ -817,7 +817,7 @@ theorem clo?_eq_some {t : Tm S X} {κ : S} {vs : List (Tm S X)} {r : ApplyRule S
     obtain ⟨⟨κ', vs'⟩, hs, h⟩ := Option.bind_eq_some_iff.mp h
     obtain ⟨r', hr, h⟩ := Option.bind_eq_some_iff.mp h
     by_cases hl : vs'.length = r'.params.length
-    · simp only [hl, if_true, Option.some.injEq, Prod.mk.injEq] at h
+    · simp only [hl, ite_true, Option.some.injEq, Prod.mk.injEq] at h
       obtain ⟨rfl, rfl, rfl⟩ := h
       exact ⟨hs, hr, hl⟩
     · simp [hl] at h
@@ -1065,8 +1065,8 @@ theorem toGVal?_eq_none_of_not_lamFree : ∀ (s : Tm S X), s.lamFree = false →
 theorem toGVal?_eq_ground? {s t : Tm S X} (h : T.rel s t = true) : s.toGVal? = T.ground? t := by
   unfold ground?
   cases hl : s.lamFree
-  · rw [if_pos (T.hasClo_of_rel_not_lamFree s t h hl), toGVal?_eq_none_of_not_lamFree s hl]
-  · rw [if_neg (by simp [T.hasClo_eq_false_of_rel s t h hl]), T.rel_eq_of_lamFree s t h hl]
+  · rw [ite_eq_left (T.hasClo_of_rel_not_lamFree s t h hl), toGVal?_eq_none_of_not_lamFree s hl]
+  · rw [ite_eq_right (by simp [T.hasClo_eq_false_of_rel s t h hl]), T.rel_eq_of_lamFree s t h hl]
 
 /-! ## Substitution preserves the relation -/
 
@@ -1366,7 +1366,7 @@ theorem matchT_rel : ∀ (p p' t : Tm S X) (σ : GStore S X), T.rel p p' = true 
       rw [T.matchT_clo_eq_none hcl hc σ]
       have e : matchT σ (.lam x own b) t = if Tm.lam x own b = t then some σ else none := by
         cases t <;> rfl
-      rw [e, if_neg]
+      rw [e, ite_eq_right]
       rintro rfl
       simp [Tm.lamFree] at ht
   | .app f a, p', t, σ, h, ht, hc => by
@@ -1420,11 +1420,11 @@ theorem matchT_storeOK : ∀ (p t : Tm S X) (σ σ' : GStore S X) (p' : Tm S X),
               subst hm
               by_cases hmn : m = n
               · subst hmn
-                simp only [if_true, Option.some.injEq] at hm'
+                simp only [ite_true, Option.some.injEq] at hm'
                 subst hm'
                 rw [toGVal?_toTm hg]
                 exact ⟨ht, hgt⟩
-              · simp only [hmn, if_false] at hm'
+              · simp only [hmn, ite_false] at hm'
                 exact hσ m g' hm'
           | some w =>
               rw [hσn] at hm
@@ -1472,12 +1472,12 @@ theorem matchT_storeOK : ∀ (p t : Tm S X) (σ σ' : GStore S X) (p' : Tm S X),
           simp only [matchT] at hm
           cases hce : codeEq c c₂ with
           | true =>
-              rw [if_pos hce] at hm
+              rw [ite_eq_left hce] at hm
               simp only [Option.some.injEq] at hm
               subst hm
               exact hσ
           | false =>
-              simp only [hce, Bool.false_eq_true, if_false] at hm
+              simp only [hce, Bool.false_eq_true, ite_false] at hm
               cases hm
       | sym _ | fn _ | var _ | pvar _ | lam _ _ _ | app _ _ | pquote _ | ctx _ _ | letP _ _ _ | alt _ _ =>
           simp only [matchT] at hm
@@ -2109,7 +2109,7 @@ theorem subst_single_paramSub (p : Nm X) (v : Tm S X) (ps : List (Nm X)) (vs : L
   | .pvar q, _ => by
       by_cases hq : q = p
       · subst hq
-        simp only [subst, Sub.single, if_true, Option.getD_some, paramSub]
+        simp only [subst, Sub.single, ite_true, Option.getD_some, paramSub]
         rw [subst_eq_of_agree v Sub.none Sub.none (paramSub ps vs) Sub.none (fun _ _ => rfl)
           (fun q hq' => by simpa [Sub.none] using hv q hq'), subst_none_none]
       · simp [subst, Sub.single, paramSub, hq]

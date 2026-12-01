@@ -238,7 +238,7 @@ theorem unfoldWire_wellFormed {sig : Signature σ} {dag : WireProgramDAG}
   cases haccepted : wireAccepted sig dag with
   | false => simp [haccepted] at hunfold
   | true =>
-      simp only [haccepted, if_true] at hunfold
+      simp only [haccepted, ite_true] at hunfold
       cases hresolved : resolveWireNodes dag.nodes [] with
       | none => simp [hresolved] at hunfold
       | some programs =>

@@ -122,7 +122,7 @@ theorem runs_complete : ∀ (fuel : ℕ) (M : Multiset R) (path : List S.Entry) 
         | nil => rw [h] at enabledMember; cases enabledMember
         | cons _ _ => rfl
       unfold runs
-      rw [if_neg (by simp [nonempty])]
+      rw [ite_eq_right (by simp [nonempty])]
       refine List.mem_flatMap.mpr ⟨entry, enabledMember, ?_⟩
       refine List.mem_map.mpr ⟨(rest, N), ?_, rfl⟩
       exact runs_complete fuel _ rest N (by simpa using length)

@@ -917,7 +917,7 @@ theorem bernsteinMoment_tendsto (m : ℕ → ℝ)
       _ = _ := by rw [bernsteinWeight_descFactorial_moment]; ring
   have limit := tendsto_finsetSum (Finset.range (k + 1))
     (fun r hr => stirling_term_tendsto m k r (Nat.lt_succ_iff.mp (Finset.mem_range.mp hr)))
-  simpa only [← formula, Finset.sum_ite_eq', Finset.mem_range, Nat.lt_succ_self, if_true]
+  simpa only [← formula, Finset.sum_ite_eq', Finset.mem_range, Nat.lt_succ_self, ite_true]
     using limit
 
 /-- Compact-domain construction from Bernstein functionals and Riesz–Markov representation. -/

@@ -1103,7 +1103,7 @@ theorem piToPattern_open_twice {substitutions : List (Name × Name)} {first seco
     · subst isSecond
       simp [isFirst, sFirst, substName_of_not_mem sAway, substName_of_not_mem secondFreshAway', facts,
         Ne.symm fSecondNew]
-    · simp only [if_neg isFirst, if_neg isSecond]
+    · simp only [ite_eq_right isFirst, ite_eq_right isSecond]
       rcases substName_mem substitutions name with stays | named
       · rw [stays]
         simp [neFirstFresh, neSecondFresh, neFirstFresh', neSecondFresh']

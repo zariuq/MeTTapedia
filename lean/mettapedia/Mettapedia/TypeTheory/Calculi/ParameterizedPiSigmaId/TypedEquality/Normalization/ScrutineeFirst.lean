@@ -316,9 +316,9 @@ theorem extendEntries_lookup_closed {n : Nat} {Γ : Ctx Head n} {F : Fin n → T
           (Ctx.lookup (extendEntries Γ (fun j => liftClosed (G j)) d) j) = _
         rw [extendEntries_lookup_closed closed G d j, rename_liftClosed]
         by_cases h : j.val < d
-        · rw [dif_pos h, dif_pos (by rw [Fin.val_succ]; omega), Fin.val_succ,
+        · rw [dite_eq_left h, dite_eq_left (by rw [Fin.val_succ]; omega), Fin.val_succ,
             show d + 1 - 1 - (j.val + 1) = d - 1 - j.val by omega]
-        · rw [dif_neg h, dif_neg (by rw [Fin.val_succ]; omega)]
+        · rw [dite_eq_right h, dite_eq_right (by rw [Fin.val_succ]; omega)]
           exact congrArg (fun x => liftClosed (F x))
             (Fin.ext (by show j.val - d = (Fin.succ j).val - (d + 1); rw [Fin.val_succ]; omega))
 
@@ -432,23 +432,23 @@ theorem ctxRen_patternCtx_scrutineeFirst (T k : DeclName) (F : Nat → Tm Head 0
   · rw [show blockMove s fields.length d i = ⟨i.val, by omega⟩ by simp [blockMove, h₁],
       scrutineeFirst_later]
     dsimp only
-    rw [dif_pos (by omega : i.val < s + d), dif_pos h₁,
-      if_neg (by omega : ¬ s + d - 1 - i.val < s)]
+    rw [dite_eq_left (by omega : i.val < s + d), dite_eq_left h₁,
+      ite_eq_right (by omega : ¬ s + d - 1 - i.val < s)]
     exact congrArg F (by omega)
   · rcases Nat.lt_or_ge i.val (d + fields.length) with h₂ | h₂
     · rw [show blockMove s fields.length d i = ⟨i.val + s, by omega⟩ by
         simp [blockMove, Nat.not_lt.mpr h₁, h₂]]
       dsimp only
-      rw [dif_neg (by omega : ¬ i.val + s < s + d),
-        dif_pos (by omega : i.val + s - (s + d) < fields.length), dif_neg (Nat.not_lt.mpr h₁),
-        dif_pos (by omega : i.val - d < fields.length)]
+      rw [dite_eq_right (by omega : ¬ i.val + s < s + d),
+        dite_eq_left (by omega : i.val + s - (s + d) < fields.length), dite_eq_right (Nat.not_lt.mpr h₁),
+        dite_eq_left (by omega : i.val - d < fields.length)]
       exact congrArg (fun l => (fields.getD l .recursive).type T) (by omega)
     · rw [show blockMove s fields.length d i = ⟨i.val - fields.length, by omega⟩ by
         simp [blockMove, Nat.not_lt.mpr h₁, Nat.not_lt.mpr h₂], scrutineeFirst_later]
       dsimp only
-      rw [dif_pos (by omega : i.val - fields.length < s + d),
-        if_pos (by omega : s + d - 1 - (i.val - fields.length) < s), dif_neg (Nat.not_lt.mpr h₁),
-        dif_neg (by omega : ¬ i.val - d < fields.length)]
+      rw [dite_eq_left (by omega : i.val - fields.length < s + d),
+        ite_eq_left (by omega : s + d - 1 - (i.val - fields.length) < s), dite_eq_right (Nat.not_lt.mpr h₁),
+        dite_eq_right (by omega : ¬ i.val - d < fields.length)]
       exact congrArg F (by omega)
 
 /-! ## Iterated η over a telescope of closed types

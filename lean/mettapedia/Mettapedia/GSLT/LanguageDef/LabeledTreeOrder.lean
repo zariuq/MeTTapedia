@@ -226,19 +226,19 @@ mutual
           unfold ltB at decided
           by_cases lower : firstLabel < secondLabel
           · exact .label lower
-          · rw [if_neg lower] at decided
+          · rw [ite_eq_right lower] at decided
             by_cases same : firstLabel = secondLabel
             · subst same
-              rw [if_pos rfl] at decided
+              rw [ite_eq_left rfl] at decided
               exact .children ((listLtB_iff firstChildren secondChildren).mp decided)
-            · rw [if_neg same] at decided
+            · rw [ite_eq_right same] at decided
               exact absurd decided Bool.false_ne_true
         · intro smaller
           unfold ltB
           cases smaller with
-          | label lower => rw [if_pos lower]
+          | label lower => rw [ite_eq_left lower]
           | children lower =>
-              rw [if_neg (Nat.lt_irrefl _), if_pos rfl]
+              rw [ite_eq_right (Nat.lt_irrefl _), ite_eq_left rfl]
               exact (listLtB_iff firstChildren secondChildren).mpr lower
 
   theorem listLtB_iff : ∀ (first second : List LabeledTree),
@@ -258,21 +258,21 @@ mutual
           unfold listLtB at decided
           by_cases lower : ltB firstHead secondHead = true
           · exact .head ((ltB_iff firstHead secondHead).mp lower)
-          · rw [if_neg lower] at decided
+          · rw [ite_eq_right lower] at decided
             by_cases same : firstHead = secondHead
             · subst same
-              rw [if_pos rfl] at decided
+              rw [ite_eq_left rfl] at decided
               exact .tail ((listLtB_iff firstTail secondTail).mp decided)
-            · rw [if_neg same] at decided
+            · rw [ite_eq_right same] at decided
               exact absurd decided Bool.false_ne_true
         · intro smaller
           unfold listLtB
           cases smaller with
-          | head lower => rw [if_pos ((ltB_iff firstHead secondHead).mpr lower)]
+          | head lower => rw [ite_eq_left ((ltB_iff firstHead secondHead).mpr lower)]
           | tail lower =>
               have notLower : ¬ ltB firstHead firstHead = true := fun decided =>
                 TreeLt.irrefl firstHead ((ltB_iff firstHead firstHead).mp decided)
-              rw [if_neg notLower, if_pos rfl]
+              rw [ite_eq_right notLower, ite_eq_left rfl]
               exact (listLtB_iff firstTail secondTail).mpr lower
 end
 

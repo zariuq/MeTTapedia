@@ -188,7 +188,7 @@ def scalarContext : ScalarWorldsᵒᵖ ⥤ Type where
       (Nat.mul_left_comm first.unop second.unop number)
 
 def scalarBase : ScalarWorldsᵒᵖ ⥤ Type := (Functor.const _).obj PUnit
-def scalarWitnesses : DisplayedFamily scalarBase := CategoryOfElements.π scalarBase ⋙ scalarContext
+def scalarWitnesses : DisplayedFamily scalarBase := Functor.Elements.π scalarBase ⋙ scalarContext
 def scalarResults : DisplayedFamily (totalSpace scalarWitnesses) :=
   (totalProjection scalarWitnesses).mapElements ⋙ scalarWitnesses
 

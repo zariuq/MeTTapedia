@@ -50,11 +50,11 @@ theorem checked_clause (program : SpaceSemantics.Program) (index fuel : Nat) (eq
       cases raw : OutputPlan.rawOutput program equation.head equation.arguments.length with
       | true =>
           apply Certificate.held raw
-          simpa only [checksClause, formal, raw, if_true, beq_iff_eq] using checked
+          simpa only [checksClause, formal, raw, ite_true, beq_iff_eq] using checked
       | false =>
           have accepted : DestinationDataReturnFunction.checksData program recipe = true ∧
               ScopedReturnSyntax.checksSurfaceReturn recipe fuel equation.body = true := by
-            simpa only [checksClause, formal, raw, Bool.false_eq_true, if_false, Bool.and_eq_true] using checked
+            simpa only [checksClause, formal, raw, Bool.false_eq_true, ite_false, Bool.and_eq_true] using checked
           exact .evaluated raw (DestinationDataReturnFunction.checksData_sound program recipe accepted.1)
             (ScopedReturnSyntax.checksSurfaceReturn_sound recipe fuel equation.body accepted.2)
 

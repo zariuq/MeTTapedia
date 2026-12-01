@@ -330,7 +330,7 @@ def renderBytes (value : Term) : ByteArray := (render value).toUTF8
     readBytes? (renderBytes value) = some value := by
   have utf8 (source : String) : String.fromUTF8? source.toUTF8 = some source := by
     rw [String.toUTF8_eq_toByteArray]
-    simp only [String.fromUTF8?, dif_pos source.isValidUTF8]
+    simp only [String.fromUTF8?, dite_eq_left source.isValidUTF8]
     cases source
     rfl
   unfold readBytes? renderBytes

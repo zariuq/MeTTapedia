@@ -249,9 +249,9 @@ theorem vars_subst_single {x : X} {t : Term F X} (fresh : x ∉ t.vars) (u : Ter
   obtain ⟨y, yMember, zMember⟩ := member
   by_cases same : y = x
   · subst same
-    simp only [single, if_true] at zMember
+    simp only [single, ite_true] at zMember
     exact ⟨fun h => fresh (h ▸ zMember), Or.inr zMember⟩
-  · simp only [single, same, if_false, vars_var, List.mem_singleton] at zMember
+  · simp only [single, same, ite_false, vars_var, List.mem_singleton] at zMember
     subst zMember
     exact ⟨same, Or.inl yMember⟩
 
@@ -436,18 +436,18 @@ theorem unify_terminates (E : List (Term F X × Term F X)) : ∃ n, unify n E �
             (fun z hz => by rw [eqVars_cons]; simp [hz])
             (fun z hz => by rw [eqVars_cons]; simp [hz])) _ rfl
           refine ⟨n + 1, ?_⟩
-          simp only [unify, same, occurs, if_false]
+          simp only [unify, same, occurs, ite_false]
           exact UnifyResult.compose_ne_outOfFuel_of hn
   | (.app f ss, .var y) :: rest =>
       by_cases occurs : y ∈ (Term.app f ss).vars
-      · exact ⟨1, by simp only [unify, occurs, if_true]; exact fun h => by cases h⟩
+      · exact ⟨1, by simp only [unify, occurs, ite_true]; exact fun h => by cases h⟩
       · obtain ⟨n, hn⟩ := ih _ (measure_lt_of_elim (rest := rest) occurs
           (by rw [eqVars_cons]; simp)
           (fun z hz => by rw [eqVars_cons]; simp [hz])
           (fun z hz => by rw [eqVars_cons]; simp only [List.mem_append]; exact Or.inl (Or.inl hz)))
           _ rfl
         refine ⟨n + 1, ?_⟩
-        simp only [unify, occurs, if_false]
+        simp only [unify, occurs, ite_false]
         exact UnifyResult.compose_ne_outOfFuel_of hn
   | (.app f ss, .app g ts) :: rest =>
       by_cases heads : f = g ∧ ss.length = ts.length
@@ -462,7 +462,7 @@ theorem unify_terminates (E : List (Term F X × Term F X)) : ∃ n, unify n E �
             simp only [size_app]
             omega)) _ rfl
         exact ⟨n + 1, by simpa [unify, heads] using hn⟩
-      · exact ⟨1, by simp only [unify, heads, if_false]; exact fun h => by cases h⟩
+      · exact ⟨1, by simp only [unify, heads, ite_false]; exact fun h => by cases h⟩
 
 /-- A unification problem has a decided answer at every large enough fuel. -/
 theorem unify_eventually (E : List (Term F X × Term F X)) :

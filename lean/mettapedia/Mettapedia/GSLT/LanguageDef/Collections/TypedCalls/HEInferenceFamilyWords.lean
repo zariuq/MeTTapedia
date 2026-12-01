@@ -108,31 +108,31 @@ theorem argument_word_iff {Presentation : Type} (matcher : Matcher Presentation)
     constructor
     · intro read
       by_cases held : acceptsByShape child formal family = true
-      · exact .kept held ((ih ..).mp (by simpa only [argumentTypes,if_pos held] using read))
+      · exact .kept held ((ih ..).mp (by simpa only [argumentTypes,ite_eq_left held] using read))
       by_cases empty : (validTypes family).isEmpty = true
-      · have fixed : family = word := Option.some.inj (by simpa only [argumentTypes,if_neg held,if_pos empty] using read)
+      · have fixed : family = word := Option.some.inj (by simpa only [argumentTypes,ite_eq_right held,ite_eq_left empty] using read)
         subst word
         exact .childDiagnostics held empty
-      simp only [argumentTypes,if_neg held,if_neg empty,Option.bind_eq_bind] at read
+      simp only [argumentTypes,ite_eq_right held,ite_eq_right empty,Option.bind_eq_bind] at read
       obtain ⟨comparisons,finished,continues⟩ := Option.bind_eq_some_iff.mp read
       by_cases noMatch : comparisons.flatten.isEmpty = true
-      · rw [if_pos noMatch] at continues
+      · rw [ite_eq_left noMatch] at continues
         cases Option.some.inj continues
         exact .rejected held empty ((comparisonGraph comparisons).mp finished) noMatch
-      · rw [if_neg noMatch] at continues
+      · rw [ite_eq_right noMatch] at continues
         obtain ⟨words,visited,rfl⟩ := Option.map_eq_some_iff.mp continues
         exact .compared held empty ((comparisonGraph comparisons).mp finished) noMatch
           ((continuationGraph comparisons.flatten words).mp visited)
     · intro source
       cases source with
-      | kept held tail => simpa only [argumentTypes,if_pos held] using (ih ..).mpr tail
-      | childDiagnostics needs empty => simp only [argumentTypes,if_neg needs,if_pos empty]
+      | kept held tail => simpa only [argumentTypes,ite_eq_left held] using (ih ..).mpr tail
+      | childDiagnostics needs empty => simp only [argumentTypes,ite_eq_right needs,ite_eq_left empty]
       | rejected needs hasType compared noMatch =>
-        simp only [argumentTypes,if_neg needs,if_neg hasType,Option.bind_eq_bind, (comparisonGraph _).mpr compared,
-          Option.bind_some,if_pos noMatch]
+        simp only [argumentTypes,ite_eq_right needs,ite_eq_right hasType,Option.bind_eq_bind, (comparisonGraph _).mpr compared,
+          Option.bind_some,ite_eq_left noMatch]
       | compared needs hasType compared nonempty tail =>
-        simp only [argumentTypes,if_neg needs,if_neg hasType,Option.bind_eq_bind, (comparisonGraph _).mpr compared,
-          Option.bind_some,if_neg nonempty,(continuationGraph _ _).mpr tail,Option.map_some]
+        simp only [argumentTypes,ite_eq_right needs,ite_eq_right hasType,Option.bind_eq_bind, (comparisonGraph _).mpr compared,
+          Option.bind_some,ite_eq_right nonempty,(continuationGraph _ _).mpr tail,Option.map_some]
 
 theorem unfinished_comparison_blocks_argument {Presentation : Type} (matcher : Matcher Presentation)
     (expression arrow range child formal : Atom) (family : List Inferred) (position : Nat) (state : Presentation)
@@ -151,7 +151,7 @@ theorem unfinished_comparison_blocks_argument {Presentation : Type} (matcher : M
       obtain ⟨_,complete⟩ := option_mapM_input _ _ visit actual present
       rw [unfinished] at complete
       cases complete
-  simp only [argumentTypes, needs, hasTypes, Bool.false_eq_true, if_false, Option.bind_eq_bind, blocked, Option.bind_none]
+  simp only [argumentTypes, needs, hasTypes, Bool.false_eq_true, ite_false, Option.bind_eq_bind, blocked, Option.bind_none]
 
 theorem completed_expression_checks_all_arrows {Key Reply Presentation : Type} (read : Key → Reply)
     (source : SourceReads Key Reply) (matcher : Matcher Presentation) (expression : Atom) (heads : List Inferred)
@@ -211,10 +211,10 @@ theorem applicationTypes_completed_replay {Presentation : Type} {older newer : M
   | none => simpa only [applicationTypes,parsed] using completed
   | some signature =>
     by_cases arity : children.length = signature.argumentTypes.length
-    · simp only [applicationTypes,parsed,if_pos arity] at completed ⊢
+    · simp only [applicationTypes,parsed,ite_eq_left arity] at completed ⊢
       rw [coverage.empty]
       exact argumentTypes_completed_replay coverage completed
-    · simpa only [applicationTypes,parsed,if_neg arity] using completed
+    · simpa only [applicationTypes,parsed,ite_eq_right arity] using completed
 
 theorem expressionTypes_completed_replay {Key Reply Presentation : Type} (store : Key → Reply)
     (source : SourceReads Key Reply) {older newer : Matcher Presentation} (coverage : older.Extends newer)

@@ -691,9 +691,9 @@ def presentedDecider (forms : CanonicalForms relEnv language fuel)
   exact := by
     intro formula term answer decided
     by_cases fragment : formula.presentedIn forms.labels listing.types = true
-    · rw [if_pos fragment] at decided
+    · rw [ite_eq_left fragment] at decided
       exact (decidePresented_sound forms.canonical forms.coherent fragment decided).symm
-    · rw [if_neg fragment] at decided
+    · rw [ite_eq_right fragment] at decided
       cases decided
 
 end Mettapedia.OSLF.NativeTypes.GeneratedLogic

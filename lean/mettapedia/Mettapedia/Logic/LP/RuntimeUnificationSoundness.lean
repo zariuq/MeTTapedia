@@ -161,10 +161,10 @@ theorem readTermFuel_freeVar_unbound {σ : LPSignature}
                   by_cases hLength :
                       children.length = σ.functionArity symbol
                   case neg =>
-                    rw [dif_neg hLength] at h
+                    rw [dite_eq_right hLength] at h
                     exact absurd h (by simp)
                   case pos =>
-                    rw [dif_pos hLength] at h
+                    rw [dite_eq_left hLength] at h
                     have hterm :
                         Term.app symbol (fun index =>
                           children.get (Fin.cast hLength.symm index)) =
@@ -186,7 +186,7 @@ theorem cellOf_unbound {σ : LPSignature} {heap : Heap σ}
   unfold cellOf
   have hex : ∃ a : Addr, ∃ link, heap[a]? = some (Cell.var w link) :=
     ⟨b, none, hb⟩
-  rw [dif_pos hex]
+  rw [dite_eq_left hex]
   obtain ⟨link, hl⟩ := hex.choose_spec
   exact congrArg some (inj _ b w link none hl hb)
 
@@ -357,7 +357,7 @@ theorem cellOf_of_cell {σ : LPSignature} {heap : Heap σ}
   unfold cellOf
   have hex : ∃ a : Addr, ∃ l, heap[a]? = some (Cell.var w l) :=
     ⟨b, link, hb⟩
-  rw [dif_pos hex]
+  rw [dite_eq_left hex]
   obtain ⟨l', hl'⟩ := hex.choose_spec
   exact congrArg some (inj _ b w l' link hl' hb)
 
@@ -415,9 +415,9 @@ private theorem readTerm_app_inv {σ : LPSignature} {heap : Heap σ}
   | ok children =>
       simp only [hChildren] at hRead
       by_cases hLength : children.length = σ.functionArity symbol
-      · rw [dif_pos hLength] at hRead
+      · rw [dite_eq_left hLength] at hRead
         exact ⟨children, hLength, rfl, by simpa using hRead.symm⟩
-      · rw [dif_neg hLength] at hRead
+      · rw [dite_eq_right hLength] at hRead
         simp at hRead
 
 /-- A closed visited-application graph is sound for every finite readback.
@@ -657,7 +657,7 @@ theorem readTermFuel_naturality_finite {σ : LPSignature}
                   simp only [hArgs₀] at h₀
                   by_cases hLength₀ :
                       children₀.length = σ.functionArity symbol
-                  · rw [dif_pos hLength₀] at h₀
+                  · rw [dite_eq_left hLength₀] at h₀
                     have ht₀ : Term.app symbol (fun index =>
                         children₀.get (Fin.cast hLength₀.symm index)) = t₀ := by
                       simpa using h₀
@@ -674,7 +674,7 @@ theorem readTermFuel_naturality_finite {σ : LPSignature}
                         simp only [hArgs₁] at h₁
                         by_cases hLength₁ :
                             children₁.length = σ.functionArity symbol
-                        · rw [dif_pos hLength₁] at h₁
+                        · rw [dite_eq_left hLength₁] at h₁
                           have ht₁ : Term.app symbol (fun index =>
                               children₁.get (Fin.cast hLength₁.symm index)) =
                               t₁ := by
@@ -705,9 +705,9 @@ theorem readTermFuel_naturality_finite {σ : LPSignature}
                           have hChild := ih args.toList[k] children₀[k]
                             hOld children₁[k] hLater
                           simpa [k, List.get_eq_getElem] using hChild
-                        · rw [dif_neg hLength₁] at h₁
+                        · rw [dite_eq_right hLength₁] at h₁
                           simp at h₁
-                  · rw [dif_neg hLength₀] at h₀
+                  · rw [dite_eq_right hLength₀] at h₀
                     simp at h₀
 
 /-- Public naturality statement at the standard finite readback budget. -/
@@ -1040,7 +1040,7 @@ theorem readableOn_of_orderedFF {σ : LPSignature} {heap : Heap σ}
     ⟨address, link, hcell⟩
   have hcellOf : cellOf heap v = some hex.choose := by
     unfold cellOf
-    rw [dif_pos hex]
+    rw [dite_eq_left hex]
   obtain ⟨link', hchoose⟩ := hex.choose_spec
   obtain ⟨term, hterm⟩ :=
     readTerm_total_of_orderedFF hwf (lt_of_getElem?_some hchoose)
@@ -1249,13 +1249,13 @@ theorem openQuery_ok_inv {σ : LPSignature} [DecidableEq σ.vars]
       state = openedState memory nextScope result := by
   unfold openQuery openQueryCore lpQueryMaterializer at h
   by_cases hScope : queryScope < nextScope
-  case neg => rw [if_neg hScope] at h; cases h
+  case neg => rw [ite_eq_right hScope] at h; cases h
   case pos =>
-  rw [if_pos hScope] at h
+  rw [ite_eq_left hScope] at h
   by_cases hBelow : heapScopesBelow memory.heap nextScope = true
-  case neg => rw [if_neg hBelow] at h; cases h
+  case neg => rw [ite_eq_right hBelow] at h; cases h
   case pos =>
-  rw [if_pos hBelow] at h
+  rw [ite_eq_left hBelow] at h
   dsimp only at h
   cases hMat : materializeGoals memory (queryAtScope queryScope goals) with
   | error e => rw [hMat] at h; cases h
@@ -1680,9 +1680,9 @@ theorem materializeClause_facts {σ : LPSignature} [DecidableEq σ.vars]
       obtain ⟨hWF, _, hrun, hWF', hWS'⟩ := runChecked_ok hrc
       by_cases hCheck :
           runtimeClause.checkWellFormed state.heap = true
-      case neg => rw [if_neg hCheck] at h; cases h
+      case neg => rw [ite_eq_right hCheck] at h; cases h
       case pos =>
-        rw [if_pos hCheck] at h
+        rw [ite_eq_left hCheck] at h
         cases h
         simp only [materializeClauseAux, BuilderM.run_bind] at hrun
         cases hHead : (materializeAtomAux clause.head).run
@@ -1729,9 +1729,9 @@ theorem materializeGoals_facts {σ : LPSignature} [DecidableEq σ.vars]
       obtain ⟨_, _, _, hWF', hWS'⟩ := runChecked_ok hrc
       by_cases hCheck : (runtimeGoals.all
           fun atom => atom.checkWellFormed state.heap) = true
-      case neg => rw [if_neg hCheck] at h; cases h
+      case neg => rw [ite_eq_right hCheck] at h; cases h
       case pos =>
-        rw [if_pos hCheck] at h
+        rw [ite_eq_left hCheck] at h
         cases h
         exact ⟨fun atom hatom => RuntimeAtom.wellFormed_of_check
           (List.all_eq_true.mp hCheck atom hatom), hWF', hWS'⟩
@@ -2077,10 +2077,10 @@ theorem readAtom_ok_inv {σ : LPSignature} {heap : Heap σ}
       rw [hChildren] at h
       dsimp only at h
       by_cases hlen : children.length = σ.relationArity ratom.symbol
-      · rw [dif_pos hlen] at h
+      · rw [dite_eq_left hlen] at h
         cases h
         exact ⟨rfl, children, hlen, rfl, HEq.rfl⟩
-      · rw [dif_neg hlen] at h
+      · rw [dite_eq_right hlen] at h
         cases h
 
 /-- Atom readback is total when each allocated address has a finite readback. -/
@@ -2116,7 +2116,7 @@ theorem readAtom_total {σ : LPSignature} {heap : Heap σ}
   simp only [Bind.bind, Except.bind]
   rw [hChildren]
   dsimp only
-  rw [dif_pos hlen]
+  rw [dite_eq_left hlen]
 
 /-- Goal-list readback is total under the same finite-readback boundary. -/
 theorem readGoals_total {σ : LPSignature} {heap : Heap σ}
@@ -2539,7 +2539,7 @@ theorem root_cons_reindex {σ : LPSignature} [DecidableEq σ.vars]
       θnew v = (θ₁ ∘ₛ heapSubst H) v := by
     intro v h0
     simp only [hθnew]
-    rw [if_neg (by simp [h0])]
+    rw [ite_eq_right (by simp [h0])]
   refine ⟨θ₁' ∘ₛ θnew, ?_, ?_⟩
   · refine SLDScopedTree.cons 1 next a rootRest c θnew θ₁'
       (Nat.lt_of_le_of_lt hs hfresh) hc ?_ ?_
@@ -2552,7 +2552,7 @@ theorem root_cons_reindex {σ : LPSignature} [DecidableEq σ.vars]
         apply applyAtom_atScope_reindex
         intro name
         simp only [hθnew]
-        rw [if_pos (ScopedVar.at_scope 1 name)]
+        rw [ite_eq_left (ScopedVar.at_scope 1 name)]
         rfl
       rw [hLHS, hRHS]
       exact hunif
@@ -2569,7 +2569,7 @@ theorem root_cons_reindex {σ : LPSignature} [DecidableEq σ.vars]
           apply applyAtom_atScope_reindex
           intro name
           simp only [hθnew]
-          rw [if_pos (ScopedVar.at_scope 1 name)]
+          rw [ite_eq_left (ScopedVar.at_scope 1 name)]
           rfl
         · apply List.map_congr_left
           intro atom hatom
@@ -3066,7 +3066,7 @@ theorem pull_root_sound {σ : LPSignature} [DecidableEq σ.vars]
                             state.memory.heap[a]? =
                               some (Cell.var pair.1 l) :=
                           ⟨pair.2, link, hcell⟩
-                        rw [dif_pos hex]
+                        rw [dite_eq_left hex]
                         obtain ⟨l', hl'⟩ := hex.choose_spec
                         exact congrArg some
                           (hq.inj _ pair.2 pair.1 l' link hl' hcell)
@@ -3283,7 +3283,7 @@ theorem materializeGoals_nil_varMap {σ : LPSignature} [DecidableEq σ.vars]
         ([] : List (Atom σ)).mapM materializeAtomAux from rfl,
         run_mapM_nil] at hrun
       cases hrun
-      simp only [List.all_nil, if_true] at h
+      simp only [List.all_nil, ite_true] at h
       cases h
       rfl
 

@@ -132,14 +132,14 @@ theorem recoverValue?_map {dependencies : List TypeExpr} {ambient depth : Nat} {
   split at recovered
   · cases recovered
   rename_i wellScoped
-  rw [if_neg wellScoped]
+  rw [ite_eq_right wellScoped]
   simp only [Option.bind_eq_bind, Option.bind_eq_some_iff] at recovered ⊢
   obtain ⟨indices, spine, recovered⟩ := recovered
   refine ⟨indices, spine, ?_⟩
   split at recovered
   · cases recovered
   rename_i lengths
-  rw [List.length_map, if_neg lengths]
+  rw [List.length_map, ite_eq_right lengths]
   split at recovered
   · cases recovered
     have built : mapValue symbols ⟨dependencies, ambient,
@@ -173,7 +173,7 @@ theorem assign_map {assignment result : Assignment} {name : String} {value : Con
       simp only [stored] at assigned
       by_cases same : prior = value
       · subst same
-        simp only [beq_self_eq_true, if_true, Option.some.injEq] at assigned
+        simp only [beq_self_eq_true, ite_true, Option.some.injEq] at assigned
         subst assigned
         simp
       · simp [same] at assigned
@@ -313,7 +313,7 @@ theorem arguments?_map {source target : RewriteRule} (maps : RuleMaps symbols so
   | some dependencies =>
       simp only [Option.map_some, Option.bind_eq_bind, Option.bind_some, occurrenceDeclared_rule maps]
       by_cases declared : occurrenceDeclared source { name, site, path, arguments := [] } = true
-      · simp only [declared, guard, if_true, Option.pure_def, Option.bind_some]
+      · simp only [declared, guard, ite_true, Option.pure_def, Option.bind_some]
         have rows : (mapRuleBindingSpec symbols spec).occurrences.filter
             (fun row => row.name == name && row.site == site && row.path == path) =
             (spec.occurrences.filter
@@ -406,7 +406,7 @@ theorem matchBag_map {source target : RewriteRule} (maps : RuleMaps symbols sour
           simp only [matchBagAtWith, List.map_nil, List.isEmpty_map] at matched ⊢
           split at matched
           · rename_i empty
-            simp only [empty, if_true, List.mem_singleton] at matched ⊢
+            simp only [empty, ite_true, List.mem_singleton] at matched ⊢
             rw [matched]
           · cases matched
       | some name =>
@@ -450,7 +450,7 @@ theorem matchAt_map {source target : RewriteRule} (maps : RuleMaps symbols sourc
           · rename_i same
             simp only [beq_iff_eq] at same
             subst same
-            simp only [beq_self_eq_true, if_true]
+            simp only [beq_self_eq_true, ite_true]
             exact matchArgs_map symbols spec ambient site path depth patterns inductionHypothesis
               0 assignment terms found matched
           · cases matched
@@ -469,7 +469,7 @@ theorem matchAt_map {source target : RewriteRule} (maps : RuleMaps symbols sourc
           simp only [matchAtWith, mapPattern] at matched ⊢
           split at matched
           · rename_i same
-            simp only [same, if_true]
+            simp only [same, ite_true]
             exact inductionHypothesis _ _ _ _ _ matched
           · cases matched
       | _ => simp [matchAtWith] at matched
@@ -490,10 +490,10 @@ theorem matchAt_map {source target : RewriteRule} (maps : RuleMaps symbols sourc
           unfold matchAtWith at matched ⊢
           split at matched
           · rename_i admitted
-            simp only [admitted, if_true]
+            simp only [admitted, ite_true]
             split at matched
             · rename_i isVector
-              simp only [isVector, if_true]
+              simp only [isVector, ite_true]
               cases rest with
               | none =>
                   exact matchArgs_map symbols spec ambient site path depth patterns inductionHypothesis

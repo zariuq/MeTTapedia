@@ -30,10 +30,10 @@ theorem discover_parent_bound (store : Key → Reply) (comparison : Comparisons)
     have tailBound : ∀ pair ∈ rest, pair.2 < before.known.length :=
       fun pair present => old pair (List.mem_cons_of_mem _ present)
     cases failed : entry.error with
-    | true => simpa only [discover,failed,if_true] using ih names tailBound
+    | true => simpa only [discover,failed,ite_true] using ih names tailBound
     | false =>
       intro added present
-      simp only [discover,failed,Bool.false_eq_true,if_false,run,run_map,List.mem_append] at present
+      simp only [discover,failed,Bool.false_eq_true,ite_false,run,run_map,List.mem_append] at present
       rcases present with localMatch | later
       · obtain ⟨_,_,rfl⟩ := List.mem_map.mp localMatch
         exact ⟨index,old (entry,index) (List.mem_cons_self ..),rfl⟩
@@ -71,7 +71,7 @@ theorem drive_parents {Witness : Type} (store : Key → Reply) (comparison : Com
       | cons first rest =>
         by_cases limited : 0 < limit ∧ cursor.depth = limit
         · simpa [limited,run] using valid
-        · simp only [if_neg limited]
+        · simp only [ite_eq_right limited]
           apply ih
           apply append_parents _ _ valid
           have all := frontier_discovery_parent_bound store comparison cursor.discovered cursor.supply

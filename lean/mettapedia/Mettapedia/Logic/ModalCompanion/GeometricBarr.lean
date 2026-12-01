@@ -187,13 +187,13 @@ theorem countP_lt_countP {α : Type*} {p q : α → Bool} {c : α} :
     have hmono : l.countP p ≤ l.countP q :=
       List.countP_mono_left fun x hx => hpq x (List.mem_cons_of_mem a hx)
     rcases List.mem_cons.mp hc with rfl | hc'
-    · rw [if_neg (by rw [hpc]; decide), if_pos hqc]
+    · rw [ite_eq_right (by rw [hpc]; decide), ite_eq_left hqc]
       exact Nat.lt_succ_of_le hmono
     · have ih := countP_lt_countP (fun x hx => hpq x (List.mem_cons_of_mem a hx)) hc' hpc hqc
       have hle : (if p a = true then 1 else 0) ≤ (if q a = true then 1 else 0) := by
         cases hpa : p a
         · exact Nat.zero_le _
-        · rw [if_pos rfl, if_pos (hpq a List.mem_cons_self hpa)]
+        · rw [ite_eq_left rfl, ite_eq_left (hpq a List.mem_cons_self hpa)]
       exact Nat.add_lt_add_of_lt_of_le ih hle
 
 theorem gap_cons_lt {𝔄 : List (GeoImp β)} {X : List β} {c : β} (hc : c ∈ heads 𝔄)

@@ -107,8 +107,8 @@ theorem pending_worker_step (source : HE.GroundedDispatch) (job : Job) :
       (.atom job.value job.expected job.bindings (job.evaluatorFuel + 1) []) =
         (.returning [job.reply], []) := by
     rcases (leaf_gate job.value job.expected).mp job.leaf with failed | passed
-    · simp only [FirstSuccessRecursiveStrategy.enter, RecursiveMachine.enter, failed, if_true, Job.reply]
-    · simp only [FirstSuccessRecursiveStrategy.enter, RecursiveMachine.enter, passed, if_true,
+    · simp only [FirstSuccessRecursiveStrategy.enter, RecursiveMachine.enter, failed, ite_true, Job.reply]
+    · simp only [FirstSuccessRecursiveStrategy.enter, RecursiveMachine.enter, passed, ite_true,
         ite_self, Job.reply]
   simp only [machine, next, Job.pending, entered, List.nil_append, Job.ready]
 

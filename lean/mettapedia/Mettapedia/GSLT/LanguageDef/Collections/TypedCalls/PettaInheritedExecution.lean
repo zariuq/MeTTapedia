@@ -48,9 +48,9 @@ theorem execute_eq_actual {User : Type} (original : Services User) (program : Sp
   | zero => rfl
   | succ fuel ih =>
       cases tested : boundary source with
-      | true => simp only [execute, tested, if_true]
+      | true => simp only [execute, tested, ite_true]
       | false =>
-          simp only [execute, tested, Bool.false_eq_true, if_false, Machine.run,
+          simp only [execute, tested, Bool.false_eq_true, ite_false, Machine.run,
             PettaOccurrenceOverlay.machine, interior_step original program source tested]
           cases advanced : PettaOccurrenceOverlay.step (services original) .eagerValue program source with
           | silent next => simpa only [advanced, action, PettaOccurrenceOverlay.machine] using ih next
@@ -70,7 +70,7 @@ theorem handoff_keeps_budget_and_reached_state {User : Type} (original : Service
     (atBoundary : boundary source = true) :
     execute original program (fuel + 1) source =
       (PettaOccurrenceOverlay.machine original .eagerValue program).run (fuel + 1) (state source) := by
-  simp only [execute, atBoundary, if_true]
+  simp only [execute, atBoundary, ite_true]
 
 theorem ordered_packets_exact {User : Type} (original : Services User) (program : SpaceSemantics.Program)
     (fuel : Nat) (source : LocalState User) :

@@ -61,7 +61,7 @@ theorem applicationMachine_effective
   exact (hArguments.bind hRun).of_eq fun input => by
     unfold applicationMachineArguments
     by_cases hProgram : input.1 = []
-    · rw [if_pos hProgram]
+    · rw [ite_eq_left hProgram]
       cases hFields : unpairCondition input.2 with
       | none => simp [applicationMachine, hProgram, hFields, Part.ofOption]
       | some fields =>

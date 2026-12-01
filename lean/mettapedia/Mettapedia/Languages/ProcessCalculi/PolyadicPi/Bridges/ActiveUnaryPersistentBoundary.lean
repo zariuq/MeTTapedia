@@ -76,10 +76,10 @@ theorem persistent_endpoint {Label : Type u} [DecidableEq Label] {Γ : Ctx sig}
       (par (out1 (.var channel) (.var datum)) (par (rep (inp1 (.var channel) body)) frame)) :=
     .par (.out1 output _ _) (.par (.rep (.inp1 input _ guardFits)) frameFits)
   have ordinaryOutput : RepFree onlyOutput sourceMarks := by
-    simp only [sourceMarks, RepFree, originCount, onlyInput, Bool.false_eq_true, if_false, true_and]
+    simp only [sourceMarks, RepFree, originCount, onlyInput, Bool.false_eq_true, ite_false, true_and]
     exact repFree_of_zero onlyOutput frameMarks outputZero
   have oneOutput : originCount onlyOutput sourceMarks = 1 := by
-    simp only [sourceMarks, originCount, onlyInput, onlyRequest, outputZero, Bool.false_eq_true, if_true, if_false, Nat.add_zero]
+    simp only [sourceMarks, originCount, onlyInput, onlyRequest, outputZero, Bool.false_eq_true, ite_true, ite_false, Nat.add_zero]
   have commOutput : originCount onlyOutput flat.redexMarks = 1 := by
     rw [ActiveOriginObservations.communication_count onlyOutput flat.continuation,
       sameInput, chosenInput, sameOutput, chosenOutput, onlyInput, onlyRequest]
@@ -141,11 +141,11 @@ theorem receiver_guard_fits {Label : Type u} {Γ : Ctx sig} (persistent : Bool)
     Fits marked body := by
   cases persistent with
   | false =>
-      simp only [receiver, receiverMarks, Bool.false_eq_true, if_false] at fitted
+      simp only [receiver, receiverMarks, Bool.false_eq_true, ite_false] at fitted
       cases fitted with
       | inp1 _ _ inside => exact inside
   | true =>
-      simp only [receiver, receiverMarks, if_true] at fitted
+      simp only [receiver, receiverMarks, ite_true] at fitted
       cases fitted with
       | rep inside => cases inside with
         | inp1 _ _ inside => exact inside
@@ -171,14 +171,14 @@ theorem receiver_endpoint {Label : Type u} [DecidableEq Label] {Γ : Ctx sig}
       (if persistent then par (rep (inp1 (.var channel) body)) frame else frame)) := by
   cases persistent with
   | false =>
-      simp only [Bool.false_eq_true, if_false]
+      simp only [Bool.false_eq_true, ite_false]
       apply ordinary_endpoint channel datum body frame input output guardMarks frameMarks guardFits frameFits
         frameUnused frameSingle (fun origin => decide (origin = input ∨ origin = output)) zero
         (by simp) (by simp) actual traced unary
       · simp only [chosenInput, decide_true, true_or]
       · simp only [chosenOutput, decide_true, or_true]
   | true =>
-      simp only [if_true]
+      simp only [ite_true]
       exact persistent_endpoint channel datum body frame input output different guardMarks frameMarks
         guardFits frameFits frameUnused frameSingle zero actual traced unary chosenInput chosenOutput
 

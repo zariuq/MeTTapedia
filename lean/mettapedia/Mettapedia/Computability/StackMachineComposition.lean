@@ -344,7 +344,7 @@ theorem liftFirst_stepAux (bridge : first.Γ first.k₁ ≃ second.Γ second.k�
       exact ih _ _
   | branch condition yes no ihYes ihNo =>
       simp only [liftFirst, Turing.TM2.stepAux]
-      cases condition state <;> simp only [cond_false, cond_true]
+      cases condition state <;> simp only [Bool.cond_false, Bool.cond_true]
       · exact ihNo _ _
       · exact ihYes _ _
   | goto label => rfl
@@ -375,7 +375,7 @@ theorem liftSecond_stepAux (bridge : first.Γ first.k₁ ≃ second.Γ second.k�
       exact ih _ _
   | branch condition yes no ihYes ihNo =>
       simp only [liftSecond, Turing.TM2.stepAux]
-      cases condition state <;> simp only [cond_false, cond_true]
+      cases condition state <;> simp only [Bool.cond_false, Bool.cond_true]
       · exact ihNo _ _
       · exact ihYes _ _
   | goto label => rfl
@@ -783,7 +783,7 @@ theorem lift_stepAux (statement : program.Stmt) (state : program.σ)
   | load update rest ih => exact ih _ _
   | branch condition yes no yesIH noIH =>
       simp only [lift, Turing.TM2.stepAux]
-      cases condition state <;> simp only [cond_false, cond_true]
+      cases condition state <;> simp only [Bool.cond_false, Bool.cond_true]
       · exact noIH _ _
       · exact yesIH _ _
   | goto label => rfl
@@ -898,7 +898,7 @@ theorem discard_empty (accept : program.Γ program.k₀ → Bool) (refused : Lis
   simp only [FinTM2.step, machine, inputConfig, Turing.TM2.step]
   have empty := input_empty_contents program
   rw [empty]
-  simp only [Turing.TM2.stepAux, List.head?_nil, List.tail_nil, Option.isSome_none, cond_false,
+  simp only [Turing.TM2.stepAux, List.head?_nil, List.tail_nil, Option.isSome_none, Bool.cond_false,
     Function.update_eq_self, emit_stepAux, List.append_nil, empty_output_contents]
   rfl
 

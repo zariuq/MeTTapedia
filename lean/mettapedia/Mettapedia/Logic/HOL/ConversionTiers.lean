@@ -874,7 +874,7 @@ def explicitElaboration {Γ : Ctx Base} :
     constructor
     · intro accepted
       have checked : explicitCheck claim evidence = true := accepted
-      refine ⟨_, if_pos checked, ?_⟩
+      refine ⟨_, ite_eq_left checked, ?_⟩
       have joinable := (explicit_locallySound (Const := Const) (Γ := Γ) []).2 claim evidence accepted
       exact decide_eq_true (joinable_iff_normalForm.mp joinable)
     · rintro ⟨lowered, produced, _⟩
@@ -1315,7 +1315,7 @@ theorem explicitAboveFuelled_not_writes : ¬ (explicitAboveFuelled (Const := NoC
   have produced : (explicitAboveFuelled (Const := NoConstant) (Γ := []) []).conversionElaboration.elaborate
       ⟨chain 2, chain 2⟩ ([], []) = some (normalSteps (chain 2), normalSteps (chain 2)) := by
     simp only [explicitAboveFuelled, explicitElaboration]
-    rw [if_pos (by decide)]
+    rw [ite_eq_left (by decide)]
   have bounded := writes.2 _ _ _ produced
   rw [normalSteps_chain] at bounded
   change Nat.size 2 + Nat.size 2 ≤ 0 + 0 + 1 at bounded

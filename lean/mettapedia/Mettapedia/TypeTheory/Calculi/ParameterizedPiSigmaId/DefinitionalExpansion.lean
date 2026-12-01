@@ -153,7 +153,7 @@ theorem expand_projectConstant {selected : DeclName} {term : Tm Head n}
       have different : name ≠ selected := by
         intro equal
         exact absent (equal ▸ present)
-      simp only [projectConstant, different, if_false]
+      simp only [projectConstant, different, ite_false]
     _ = term := expand_identity term
 
 /-- The interpreted checker application has exactly two ordinary beta steps. -/

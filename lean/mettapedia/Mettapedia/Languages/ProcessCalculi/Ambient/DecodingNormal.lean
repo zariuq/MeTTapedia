@@ -170,7 +170,7 @@ theorem permute_lift (count : Nat) (order : List Nat) (place : Pattern) :
   rw [liftBVars_eq_rename, rename_comp]
   congr 1
   funext index
-  simp only [Function.comp, shiftAbove, Nat.not_lt_zero, if_false]
+  simp only [Function.comp, shiftAbove, Nat.not_lt_zero, ite_false]
   exact permute_of_ge order (by omega)
 
 /-- **A block with its restrictions reordered reads back equivalently.** -/
@@ -230,10 +230,10 @@ theorem ungroup_groupIndex {index : Nat} (kept_or_outside : index ∈ kept ∨ c
   simp only [ungroup, Prenex.groupIndex]
   rcases kept_or_outside with member | outside
   · have below := inside index member
-    simp only [below, if_true, List.idxOf_lt_length_iff.mpr member]
+    simp only [below, ite_true, List.idxOf_lt_length_iff.mpr member]
     rw [List.getD_eq_getElem _ _ (List.idxOf_lt_length_iff.mpr member), List.getElem_idxOf]
   · have notBelow : ¬ index < count := by omega
-    simp only [notBelow, if_false]
+    simp only [notBelow, ite_false]
     split_ifs <;> omega
 
 /-- **Renumbering a block's kept restrictions and putting them back is nothing**, for components using only those. -/
@@ -275,7 +275,7 @@ theorem decode_drop {bound : List TypeExpr} (fuel : Nat) (place : Pattern) {coun
     rw [liftBVars_eq_rename, liftBVars_eq_rename, rename_comp]
     congr 1
     funext index
-    simp only [Function.comp, shiftAbove, Nat.not_lt_zero, if_false, ungroup]
+    simp only [Function.comp, shiftAbove, Nat.not_lt_zero, ite_false, ungroup]
     split_ifs <;> omega
   have renamed := (decode_rename fuel injective).2.1 (liftBVars 0 kept.length place)
     (components.map (rename (Prenex.groupIndex count kept)))

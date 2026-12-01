@@ -34,7 +34,7 @@ theorem emptyType_inhabited (c : DeclName) :
   have formed := Typed.to_addConstant (c := c) (T := emptyType) rfl emptyType_typed
   have declared :
       ((LevelTower.rules Nat).addConstant c emptyType).constantType c = some emptyType := by
-    simp only [Rules.addConstant, beq_self_eq_true, cond_true]
+    simp only [Rules.addConstant, beq_self_eq_true, Bool.cond_true]
   have typedConst := Derivable.const (Γ := .nil) declared formed (.sort _)
   rw [Tm.liftClosed_at_zero] at typedConst
   exact typedConst

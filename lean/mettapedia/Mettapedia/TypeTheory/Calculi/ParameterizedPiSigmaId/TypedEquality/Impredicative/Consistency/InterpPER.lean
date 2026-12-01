@@ -319,7 +319,7 @@ theorem levelsBelow_lt {k : L} {n : Nat} {ξ : World M.reading n} {A : Tm Head n
   by_contra hk
   unfold levelsBelow at h
   rw [UniverseLevel.below_eq _ _ l] at h
-  simp only [if_neg hk, IRel.empty] at h
+  simp only [ite_eq_right hk, IRel.empty] at h
 
 /-- The interpretations below a level are deterministic. -/
 theorem levelsBelow_deterministic (laws : M.Laws) (k : L) {n : Nat} {ξ : World M.reading n}

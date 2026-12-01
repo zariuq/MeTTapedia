@@ -95,7 +95,7 @@ theorem mem_matchAtWith_bag {patterns : List Pattern} {rest : Option String} {ta
       · simp only [Bool.and_eq_true, beq_iff_eq, Option.isNone_iff_eq_none] at admitted
         obtain ⟨rfl, rfl⟩ := admitted
         simp
-      · rw [if_neg admitted]
+      · rw [ite_eq_right admitted]
         simp only [List.not_mem_nil, false_iff, not_exists, not_and]
         intro other equal
         simp only [Pattern.collection.injEq] at equal

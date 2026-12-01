@@ -153,8 +153,8 @@ theorem closeFVar_open {name : String} {env : List Name} (absentEnv : name ∉ e
         · have above : index - level = (index - (level + 1)) + 1 := by omega
           have notBelow' : ¬ index < level + 1 := by omega
           have insideEnv : index - (level + 1) < env.length := by omega
-          simp only [below, notBelow', if_false, above, envAssignment, List.length_cons,
-            show index - (level + 1) + 1 < env.length + 1 by omega, insideEnv, dif_pos, List.getElem_cons_succ]
+          simp only [below, notBelow', ite_false, above, envAssignment, List.length_cons,
+            show index - (level + 1) + 1 < env.length + 1 by omega, insideEnv, dite_eq_left, List.getElem_cons_succ]
           simp only [liftBVars, closeFVar]
           have different : env[index - (level + 1)] ≠ name := fun same => absentEnv (same ▸ List.getElem_mem _)
           simp [different]

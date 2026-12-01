@@ -510,7 +510,7 @@ theorem rootNormal_normalForm (unit : String) (pattern : Pattern) :
           exact recurse original originalMember
         · exact mem_sortPatterns.mp membership
       · intro components same
-        simp only [normalForm, closedBag, if_false, Pattern.collection.injEq] at same
+        simp only [normalForm, closedBag, ite_false, Pattern.collection.injEq] at same
         exact absurd ⟨same.1, same.2.2⟩ closedBag
 
 /-! ## Equivalent patterns have one normal form -/

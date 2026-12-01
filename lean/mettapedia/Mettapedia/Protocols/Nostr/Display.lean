@@ -162,12 +162,12 @@ theorem unescape_escapeHex {c : Char} (hc : invisible c.toNat = true) (rest : Li
     unescape (escapeHex c ++ rest) = (unescape rest).map (c :: ·) := by
   unfold escapeHex
   by_cases hx : c.toNat < 0x80
-  · rw [if_pos hx]
+  · rw [ite_eq_left hx]
     have h1 : c.toNat / 16 < 16 := by omega
     have h2 : c.toNat % 16 < 16 := Nat.mod_lt _ (by omega)
     simp only [List.cons_append, List.nil_append, unescape, hexVal_hexDigit h1, hexVal_hexDigit h2]
     rw [show 16 * (c.toNat / 16) + c.toNat % 16 = c.toNat by omega, Char.ofNat_toNat]
-  · rw [if_neg hx]
+  · rw [ite_eq_right hx]
     have hlt := lt_of_invisible hc
     have h1 : c.toNat / 4096 % 16 < 16 := Nat.mod_lt _ (by omega)
     have h2 : c.toNat / 256 % 16 < 16 := Nat.mod_lt _ (by omega)
@@ -188,8 +188,8 @@ theorem unescape_escapeChar (c : Char) (rest : List Char) :
   | none =>
     simp only
     by_cases hi : invisible c.toNat = true
-    · rw [if_pos hi, unescape_escapeHex hi]
-    · rw [if_neg hi]
+    · rw [ite_eq_left hi, unescape_escapeHex hi]
+    · rw [ite_eq_right hi]
       exact unescape_plain (ne_of_lookup_none hl).1 (ne_of_lookup_none hl).2 rest
 
 theorem unescape_flatMap (name : List Char) : unescape (name.flatMap escapeChar) = some name := by
@@ -218,7 +218,7 @@ theorem flatMap_escapeChar_injective : Function.Injective (List.flatMap escapeCh
 theorem shown_injective : Function.Injective shown := by
   intro a b h
   unfold shown at h
-  cases ha : needsQuote a <;> cases hb : needsQuote b <;> simp only [ha, hb, if_true, if_false,
+  cases ha : needsQuote a <;> cases hb : needsQuote b <;> simp only [ha, hb, ite_true, ite_false,
     Bool.false_eq_true] at h
   · exact h
   · -- `a` plain, `b` quoted: then `a` begins with `$'`, so it needs quoting
@@ -244,7 +244,7 @@ theorem escapeChar_visible (c : Char) : ∀ d ∈ escapeChar c, invisible d.toNa
   | none =>
     simp only
     by_cases hi : invisible c.toNat = true
-    · rw [if_pos hi]
+    · rw [ite_eq_left hi]
       intro d hd
       unfold escapeHex at hd
       split at hd
@@ -268,7 +268,7 @@ theorem escapeChar_visible (c : Char) : ∀ d ∈ escapeChar c, invisible d.toNa
         · exact hexDigit_visible_all _ h2
         · exact hexDigit_visible_all _ h3
         · exact hexDigit_visible_all _ h4
-    · rw [if_neg hi]
+    · rw [ite_eq_right hi]
       intro d hd
       simp only [List.mem_singleton] at hd
       subst hd

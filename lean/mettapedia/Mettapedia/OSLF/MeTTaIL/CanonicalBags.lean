@@ -557,18 +557,18 @@ theorem recoverValue?_bagStep {target permuted : Pattern} (step : BagStep target
   have scopeSame := step.wellScoped (depth + ambient)
   by_cases targetScoped : target.isWellScopedAt (depth + ambient) = true
   · have permutedScoped : permuted.isWellScopedAt (depth + ambient) = true := scopeSame ▸ targetScoped
-    simp only [targetScoped, permutedScoped, Bool.not_true, Bool.false_eq_true, if_false, Option.bind_eq_bind,
+    simp only [targetScoped, permutedScoped, Bool.not_true, Bool.false_eq_true, ite_false, Option.bind_eq_bind,
       Option.bind_eq_some_iff] at found ⊢
     obtain ⟨indices, spine, found⟩ := found
     by_cases sameLength : indices.length = dependencies.length
-    · simp only [sameLength, bne_self_eq_false, Bool.false_eq_true, if_false] at found
+    · simp only [sameLength, bne_self_eq_false, Bool.false_eq_true, ite_false] at found
       have bodyStep : BagStep
           (ContextSubstitution.substitute (recoveryAssignment depth dependencies.length ambient indices) target)
           (ContextSubstitution.substitute (recoveryAssignment depth dependencies.length ambient indices) permuted) :=
         step.substitute (recoveryAssignment depth dependencies.length ambient indices)
       by_cases forward : instantiateValue? (ContextualValue.mk dependencies ambient (ContextSubstitution.substitute (recoveryAssignment depth dependencies.length ambient indices) target))
           ambient depth arguments = some target
-      · simp only [forward, beq_self_eq_true, if_true, Option.some.injEq] at found
+      · simp only [forward, beq_self_eq_true, ite_true, Option.some.injEq] at found
         obtain ⟨sameAmbient, lengthOk, bodyScoped, argumentsScoped, roundTrip, _⟩ :=
           (instantiateValue?_eq_some_iff _ _ _ _ _).mp forward
         have imageForward : instantiateValue? (ContextualValue.mk dependencies ambient (ContextSubstitution.substitute (recoveryAssignment depth dependencies.length ambient indices) permuted))
@@ -578,18 +578,18 @@ theorem recoverValue?_bagStep {target permuted : Pattern} (step : BagStep target
           · rw [← bodyStep.wellScoped]; exact bodyScoped
           · exact (step.roundTrip _ _).mp roundTrip
         refine ⟨(ContextualValue.mk dependencies ambient (ContextSubstitution.substitute (recoveryAssignment depth dependencies.length ambient indices) permuted)), ⟨indices, spine, ?_⟩, ?_, ?_, ?_⟩
-        · simp only [sameLength, bne_self_eq_false, Bool.false_eq_true, if_false, imageForward, beq_self_eq_true,
-            if_true]
+        · simp only [sameLength, bne_self_eq_false, Bool.false_eq_true, ite_false, imageForward, beq_self_eq_true,
+            ite_true]
         · rw [← found]
         · rw [← found]
         · rw [← found]; exact bodyStep
       · have notForward : (instantiateValue? (ContextualValue.mk dependencies ambient (ContextSubstitution.substitute (recoveryAssignment depth dependencies.length ambient indices) target))
             ambient depth arguments == some target) = false := by
           simpa using forward
-        simp only [notForward, Bool.false_eq_true, if_false, reduceCtorEq] at found
+        simp only [notForward, Bool.false_eq_true, ite_false, reduceCtorEq] at found
     · have notLength : (indices.length != dependencies.length) = true := by simpa using sameLength
-      simp only [notLength, if_true, reduceCtorEq] at found
-  · simp only [targetScoped, Bool.not_false, if_true, reduceCtorEq] at found
+      simp only [notLength, ite_true, reduceCtorEq] at found
+  · simp only [targetScoped, Bool.not_false, ite_true, reduceCtorEq] at found
 
 /-! ## Equal canonical forms, node by node -/
 
@@ -743,7 +743,7 @@ theorem assignWith_same {left right : ScopedRuleMatching.Assignment} (same : Ass
       simp only [Option.some.injEq] at accepted
       subst accepted
       rw [test] at passed
-      simp only [passed, if_true, Option.some.injEq, exists_eq_left']
+      simp only [passed, ite_true, Option.some.injEq, exists_eq_left']
       exact same
     · cases accepted
 
@@ -825,7 +825,7 @@ theorem matchAtWith_same : ∀ (pattern : Pattern) (site : RulePatternSite) (pat
       simp only [ScopedRuleMatching.matchAtWith] at member ⊢
       split at member
       · simp only [List.mem_singleton] at member; subst member
-        rename_i equal; simp only [equal, if_true, List.mem_singleton, exists_eq_left]; exact same
+        rename_i equal; simp only [equal, ite_true, List.mem_singleton, exists_eq_left]; exact same
       · cases member
     | _ => simp [ScopedRuleMatching.matchAtWith] at member
   | .apply constructor patterns, site, path, depth, left, right, target, other, free, same, sameTarget => by
@@ -836,7 +836,7 @@ theorem matchAtWith_same : ∀ (pattern : Pattern) (site : RulePatternSite) (pat
       simp only [ScopedRuleMatching.matchAtWith] at member ⊢
       split at member
       · rename_i equal
-        simp only [equal, if_true]
+        simp only [equal, ite_true]
         exact matchArgsAtWith_same patterns site path depth left right 0 targets others
           (setFreeList_iff.mp (by simpa [setFree] using free)) same (forall₂_same_of_map mapped) found member
       · cases member
@@ -858,7 +858,7 @@ theorem matchAtWith_same : ∀ (pattern : Pattern) (site : RulePatternSite) (pat
       simp only [ScopedRuleMatching.matchAtWith] at member ⊢
       split at member
       · rename_i equal
-        simp only [equal, if_true]
+        simp only [equal, ite_true]
         exact matchAtWith_same body site (path ++ [0]) (depth + arity) left right targetBody otherBody
           (by simpa [setFree] using free) same sameBody found member
       · cases member
@@ -888,7 +888,7 @@ theorem matchAtWith_same : ∀ (pattern : Pattern) (site : RulePatternSite) (pat
       unfold ScopedRuleMatching.matchAtWith at member ⊢
       split at member
       · rename_i admitted
-        simp only [admitted, if_true]
+        simp only [admitted, ite_true]
         have kindEq : kind = actualKind := by simpa using (Bool.and_eq_true _ _).mp admitted |>.1
         subst kindEq
         split at member
@@ -930,7 +930,7 @@ theorem matchAtWith_same : ∀ (pattern : Pattern) (site : RulePatternSite) (pat
             | vec => simp at isNotVec
             | hashBag => exact presents
             | hashSet => exact absurd rfl notSet
-          simp only [isNotVec, Bool.false_eq_true, if_false]
+          simp only [isNotVec, Bool.false_eq_true, ite_false]
           exact matchBagAtWith_same patterns site path depth left right 0 rest kind targets others elementsFree
             unordered same perm found member
       · cases member
@@ -986,7 +986,7 @@ theorem matchBagAtWith_same : ∀ (patterns : List Pattern) (site : RulePatternS
         have := perm.length_eq; simp only [List.length_map] at this
         simp only [List.isEmpty_iff] at empty ⊢; subst empty; exact List.length_eq_zero_iff.mp this.symm
       simp only [List.mem_singleton] at member; subst member
-      simp only [otherEmpty, if_true, List.mem_singleton, exists_eq_left]; exact same
+      simp only [otherEmpty, ite_true, List.mem_singleton, exists_eq_left]; exact same
     · cases member
   | [], site, path, depth, left, right, index, some name, kind, targets, others, _, unordered, same, perm => by
     intro found member
@@ -1449,7 +1449,7 @@ private theorem spliced (laws : List Laws) {kind : CollType} {law : Laws} (found
           simp only [List.append_assoc] at later move ⊢
           exact .trans _ _ _ (.rel _ _ move) later
         · have later := spliced laws found rest (before ++ [.collection actual inner none]) tail
-          simp only [splice, same, if_false, List.append_assoc, List.singleton_append] at later ⊢
+          simp only [splice, same, ite_false, List.append_assoc, List.singleton_append] at later ⊢
           exact later
       | some name =>
         have later := spliced laws found rest (before ++ [.collection actual inner (some name)]) tail
@@ -1462,10 +1462,10 @@ private theorem spliced (laws : List Laws) {kind : CollType} {law : Laws} (found
         · have move : LawStep laws (.collection kind (before ++ .apply label [] :: tail) rest)
               (.collection kind (before ++ tail) rest) := .unit found unit
           have later := spliced laws found rest before tail
-          simp only [splice, unit, if_true, List.nil_append] at later ⊢
+          simp only [splice, unit, ite_true, List.nil_append] at later ⊢
           exact .trans _ _ _ (.rel _ _ move) later
         · have later := spliced laws found rest (before ++ [.apply label []]) tail
-          simp only [splice, unit, if_false, List.append_assoc, List.singleton_append] at later ⊢
+          simp only [splice, unit, ite_false, List.append_assoc, List.singleton_append] at later ⊢
           exact later
       | cons first others =>
         have later := spliced laws found rest (before ++ [.apply label (first :: others)]) tail
@@ -1562,9 +1562,9 @@ theorem splice_same_presents (law : Laws) {left right : Pattern} (same : Same le
     | none =>
       by_cases match_ : kind = law.kind
       · subst match_
-        simp only [splice, if_true]
+        simp only [splice, ite_true]
         exact arrange_eq arranged
-      · simp only [splice, match_, if_false, List.map_cons, List.map_nil]
+      · simp only [splice, match_, ite_false, List.map_cons, List.map_nil]
         rw [show canon (.collection kind elements none) = canon (.collection kind others none) from same]
         exact Presents.refl _ _
     | some name =>
@@ -1777,9 +1777,9 @@ private theorem bodyItems_flatten (laws : List Laws) {kind : CollType} {law : La
   · rename_i actual elements
     by_cases same : actual = kind
     · subst same
-      simp only [if_true]
+      simp only [ite_true]
       exact .rel _ _ (.flatten found)
-    · simp only [same, if_false, List.singleton_append, List.append_assoc]
+    · simp only [same, ite_false, List.singleton_append, List.append_assoc]
       exact .refl _
   · simp only [List.singleton_append, List.append_assoc]
     exact .refl _

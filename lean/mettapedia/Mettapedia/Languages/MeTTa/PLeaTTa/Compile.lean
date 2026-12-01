@@ -480,7 +480,7 @@ theorem rewriteStreamOp_trace_pair (message value : Atom) :
       some (.expr [.sym "progn", .expr [.sym "println!", message], value]) := by
   simp only [rewriteStreamOp?, rewriteStreamOpForHead,
     show ("trace!" == "trace!") = true by decide,
-    if_true, rewriteTrace?]
+    ite_true, rewriteTrace?]
 
 /-- `unquote` is not one of pinned `rewrite_streamops/2`'s source heads. -/
 theorem rewriteStreamOp_unquote_none (args : List Atom) :
@@ -1994,7 +1994,7 @@ theorem compileArgsAtFuel_staged_eq (fuel : Nat) (env : CEnv)
         let (terms, goals, nextCounter) ←
           compileArgsAtFuel fuel env middleCounter head (index + 1) sources
         pure (term :: terms, termGoals ++ goals, nextCounter))) = _
-  simp only [staged, if_true]
+  simp only [staged, ite_true]
 
 set_option maxHeartbeats 2000000 in
 /-- A non-`Expression` argument is translated before traversal continues at
@@ -2107,7 +2107,7 @@ theorem compileTypedArgsFuel_expression_eq (fuel : Nat) (env : CEnv)
         pure (chainify source :: terms, goals, nextCounter)) := by
   simp only [compileTypedArgsFuel,
     show ((.sym "Expression" : Atom) == .sym "Expression") = true by decide,
-    if_true]
+    ite_true]
   rfl
 
 /-- Every non-`Expression` declared type evaluates its source argument, emits
@@ -2439,7 +2439,7 @@ theorem compileExprFuel_superpose_eq (branchFuel : Nat) (env : CEnv)
     "superpose" [.expr (first :: sources)] (by rfl) (by simp) noHook]
   simp only [compileAppCoreFuel, classifyAppCoreHead, List.isEmpty_cons]
   rw [compiled]
-  simp only [Bool.false_eq_true, if_false, Bind.bind, Except.bind, fresh]
+  simp only [Bool.false_eq_true, ite_false, Bind.bind, Except.bind, fresh]
   rw [normalized]
 
 /-- Exact executable rejection corresponding to pinned `disj_list/2` having

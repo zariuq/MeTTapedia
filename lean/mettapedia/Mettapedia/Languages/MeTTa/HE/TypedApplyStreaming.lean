@@ -87,8 +87,8 @@ theorem run_readback (services : Services) (budget : Nat) (state : Configuration
   | succ budget ih =>
       by_cases done : state.isDone = true
       · simp only [Machine.run, step_done services state done, readback,
-          machineRun, if_pos done]
-      · rw [machineRun, if_neg done]
+          machineRun, ite_eq_left done]
+      · rw [machineRun, ite_eq_right done]
         by_cases silent : events state (next services state) = []
         · rw [(machine services).run_succ_silent (step_silent services state done silent)]
           exact ih (next services state)
@@ -106,11 +106,11 @@ theorem run_history (services : Services) (budget : Nat) (state : Configuration)
   | succ budget ih =>
       by_cases done : state.isDone = true
       · simp only [Machine.run, step_done services state done, machineRun,
-          if_pos done, List.append_nil]
+          ite_eq_left done, List.append_nil]
       · have pending : state.worklist ≠ [] := by
           simpa [TypedApplyConfig.isDone, List.isEmpty_iff] using done
         have history := next_history services state pending
-        rw [machineRun, if_neg done]
+        rw [machineRun, ite_eq_right done]
         by_cases silent : events state (next services state) = []
         · have same : state.emitted = (next services state).emitted := by
             simpa [silent] using history
@@ -187,7 +187,7 @@ def productive (services : Services) : (machine services).Productive where
     · have pending : state.worklist ≠ [] := by
         simpa [TypedApplyConfig.isDone, List.isEmpty_iff] using done
       have smaller := next_rank services state pending
-      simp only [machine, if_neg done] at stepped
+      simp only [machine, ite_eq_right done] at stepped
       split at stepped
       · cases stepped
         omega
@@ -297,7 +297,7 @@ theorem spent_plus_remaining (services : Services)
   | zero => simp [Machine.spent, machineRun]
   | succ budget ih =>
       by_cases done : state.isDone = true
-      · simp only [Machine.spent, step_done services state done, price, if_pos done,
+      · simp only [Machine.spent, step_done services state done, price, ite_eq_left done,
           machineRun, Nat.zero_add]
       · have pending : state.worklist ≠ [] := by
           simpa [TypedApplyConfig.isDone, List.isEmpty_iff] using done
@@ -307,12 +307,12 @@ theorem spent_plus_remaining (services : Services)
         have tail := ih (next services state)
         by_cases silent : events state (next services state) = []
         · simp only [Machine.spent, step_silent services state done silent,
-            price, if_neg done, machineRun, Nat.add_assoc]
+            price, ite_eq_right done, machineRun, Nat.add_assoc]
           dsimp only [next] at tail ⊢
           rw [tail]
           simpa only [Nat.add_assoc] using conserved.symm
         · simp only [Machine.spent, step_publish services state done silent,
-            price, if_neg done, machineRun, Nat.add_assoc]
+            price, ite_eq_right done, machineRun, Nat.add_assoc]
           dsimp only [next] at tail ⊢
           rw [tail]
           simpa only [Nat.add_assoc] using conserved.symm

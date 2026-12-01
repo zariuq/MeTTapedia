@@ -362,10 +362,10 @@ theorem IsProbabilisticBisimulation.couplingBound {Rel : S → T → Prop}
         refine Finset.sum_eq_zero fun x _ => Finset.sum_eq_zero fun y _ => ?_
         by_cases positive : ω.weight x y = 0
         · rw [positive, zero_mul]
-        · simp only [if_pos (supported x y positive), mul_zero]
-      rw [zero, mul_zero, if_pos related]
+        · simp only [ite_eq_left (supported x y positive), mul_zero]
+      rw [zero, mul_zero, ite_eq_left related]
     · refine ⟨Coupling.independent (P.isDistribution a s) (Q.isDistribution a t), ?_⟩
-      rw [if_neg related]
+      rw [ite_eq_right related]
       have cost_le := (Coupling.independent (P.isDistribution a s)
         (Q.isDistribution a t)).cost_le_of_le (P.isDistribution a s)
           (m := fun s t => if Rel s t then 0 else B) (B := B)
@@ -620,10 +620,10 @@ theorem couplingBound_of_isApproxBisimulation [Nonempty A] {Rel : S → T → Pr
   · by_cases related : Rel s t
     · obtain ⟨_, moved, related'⟩ := (bisimulation a).1.forth related (f a s) rfl
       subst moved
-      rw [if_pos related, if_pos related']
+      rw [ite_eq_left related, ite_eq_left related']
       calc c * ε ≤ 1 * ε := mul_le_mul_of_nonneg_right c_le ε_nonneg
         _ = ε := one_mul ε
-    · rw [if_neg related]
+    · rw [ite_eq_right related]
       calc c * _ ≤ c * B := mul_le_mul_of_nonneg_left (below _ _) c_nonneg
         _ ≤ 1 * B := mul_le_mul_of_nonneg_right c_le B_nonneg
         _ = B := one_mul B

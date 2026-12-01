@@ -244,7 +244,7 @@ theorem nodePlan_exact (ops : Ops TypeAtom Bind Kind)
       cases question with
       | false => simpa using ordinaryPlan_exact ops reads head values
       | true =>
-          simp only [if_true, typesRead, run, sourceStore]
+          simp only [ite_true, typesRead, run, sourceStore]
           split
           · exact ordinaryPlan_exact ops reads head values
           · exact annotatedPlan_exact ops reads head values (reads.annotations head values)

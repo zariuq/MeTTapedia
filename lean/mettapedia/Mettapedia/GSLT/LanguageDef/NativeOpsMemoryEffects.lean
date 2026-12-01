@@ -61,7 +61,7 @@ theorem source_read_after_write (memory : SourceMemory) (address : Address)
         apply Option.some.inj
         simpa only [sourceWrite, previous, changed, bind, Option.bind_some] using wrote
       rw [← same]
-      simp only [sourceRead, sourceStoreCell, and_self, if_true, Option.bind_some]
+      simp only [sourceRead, sourceStoreCell, and_self, ite_true, Option.bind_some]
       exact source_path_after_write address.fields replacement old value changed
 
 theorem source_write_preserves_owned (memory : SourceMemory) (address : Address)
@@ -107,7 +107,7 @@ theorem source_write_preserves_other_cells (memory : SourceMemory) (address : Ad
       have distinct : ¬ (storage = address.storage ∧ element = address.element) := by
         rintro ⟨sameStorage, sameElement⟩
         exact other.elim (fun different => different sameStorage) (fun different => different sameElement)
-      simp only [sourceStoreCell, distinct, if_false]
+      simp only [sourceStoreCell, distinct, ite_false]
 
 theorem source_write_preserves_other_reads (memory : SourceMemory) (address : Address)
     (replacement : SourceValue) (post : SourceMemory)

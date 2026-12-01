@@ -385,7 +385,7 @@ theorem sat_append_map_iff {S : List (Eqn U)} {E : List (Eqn V)} (e : V → U)
     · rw [solves_map]
       refine (solves_congr fun v _ => ?_).mpr hτ
       have h : ∃ w, e w = e v := ⟨v, rfl⟩
-      simp only [Function.comp, dif_pos h]
+      simp only [Function.comp, dite_eq_left h]
       rw [injective h.choose_spec]
 
 end Equations
@@ -898,7 +898,7 @@ theorem card_getType_fresh (e : DVar → U) (injective : Function.Injective e) (
     have : u ≠ t := fun h => tOut (h ▸ hu)
     simp [this]
   · rw [Ty.bind_var']
-    simp only [if_true]
+    simp only [ite_true]
     exact Ty.bind_congr _ fun u hu => by
       have : u ≠ t := fun h => tyOut (h ▸ hu)
       simp [this]
@@ -921,7 +921,7 @@ theorem card_guard_fresh {Γ : Decls} (hΓ : Functional Γ) (e : DVar → U)
     (kind : String) : Multiset.card (guard e S (.var t) (info Γ v) kind) = 1 := by
   have one := card_getType_fresh_eq_one hΓ e injective S fresh hS t tFresh tNew v
   unfold guard
-  rw [if_neg (by omega)]
+  rw [ite_eq_right (by omega)]
   exact one
 
 /-- The number of continuations of the guard at a closed formal: the answers of
@@ -1191,7 +1191,7 @@ theorem dedupAlpha_covers (l : List (Ty String)) :
 theorem dedupAlpha_append_alpha (l : List (Ty String)) (τ : Ty String)
     (repeated : ∃ σ ∈ l, AlphaEq σ τ) : dedupAlpha (l ++ [τ]) = dedupAlpha l := by
   unfold dedupAlpha
-  rw [List.foldl_append, List.foldl_cons, List.foldl_nil, if_pos]
+  rw [List.foldl_append, List.foldl_cons, List.foldl_nil, ite_eq_left]
   obtain ⟨σ, hσ, hστ⟩ := repeated
   obtain ⟨ρ, hρ, hρσ⟩ := dedupAlpha_covers l σ hσ
   exact List.any_eq_true.mpr ⟨ρ, hρ, decide_eq_true (hρσ.trans hστ)⟩
@@ -1266,11 +1266,11 @@ theorem count_class (Γ : Decls) {g : GroundedValue} {c : String} (hg : valueCla
   unfold count
   rw [info_grounded_class Γ hg]
   unfold eff
-  simp only [Multiset.card_singleton, one_ne_zero, if_false, Multiset.filter_singleton]
+  simp only [Multiset.card_singleton, one_ne_zero, ite_false, Multiset.filter_singleton]
   by_cases h : T = .sym c
-  · rw [if_pos ((sat_classDeriv_iff c T).mpr h), if_pos h]
+  · rw [ite_eq_left ((sat_classDeriv_iff c T).mpr h), ite_eq_left h]
     rfl
-  · rw [if_neg (fun hs => h ((sat_classDeriv_iff c T).mp hs)), if_neg h]
+  · rw [ite_eq_right (fun hs => h ((sat_classDeriv_iff c T).mp hs)), ite_eq_right h]
     rfl
 
 /-- **A variable value has every type once**, without binding it. -/
@@ -1279,8 +1279,8 @@ theorem count_var (Γ : Decls) (x : String) (T : Ty Empty) : count (info Γ (.va
   unfold count
   rw [info_var]
   unfold eff
-  simp only [Multiset.card_singleton, one_ne_zero, if_false, Multiset.filter_singleton]
-  rw [if_pos ⟨fun _ => T, (solves_append _ _ _).mpr ⟨by simp, (solves_singleton _ _).mpr (by
+  simp only [Multiset.card_singleton, one_ne_zero, ite_false, Multiset.filter_singleton]
+  rw [ite_eq_left ⟨fun _ => T, (solves_append _ _ _).mpr ⟨by simp, (solves_singleton _ _).mpr (by
     rw [Ty.bind_var', Ty.lift_bind_ground])⟩⟩]
   rfl
 
@@ -1292,7 +1292,7 @@ theorem count_symbol_closed (Γ : Decls) (s : String) (τ : Ty Empty) (h : Γ s 
   rw [info_symbol, h]
   unfold eff
   simp only [List.map_cons, List.map_nil, Multiset.coe_singleton, Multiset.card_singleton,
-    one_ne_zero, if_false, Multiset.filter_singleton]
+    one_ne_zero, ite_false, Multiset.filter_singleton]
   have own : ((τ.lift : Ty String).map DVar.own) = (τ.lift : Ty DVar) := by
     rw [Ty.lift, Ty.map_map]
     congr 1
@@ -1301,10 +1301,10 @@ theorem count_symbol_closed (Γ : Decls) (s : String) (τ : Ty Empty) (h : Γ s 
   rw [own]
   by_cases hT : T = τ
   · subst hT
-    rw [if_pos ⟨fun _ => default, (solves_append _ _ _).mpr ⟨by simp,
-      (solves_singleton _ _).mpr rfl⟩⟩, if_pos rfl]
+    rw [ite_eq_left ⟨fun _ => default, (solves_append _ _ _).mpr ⟨by simp,
+      (solves_singleton _ _).mpr rfl⟩⟩, ite_eq_left rfl]
     rfl
-  · rw [if_neg, if_neg hT]
+  · rw [ite_eq_right, ite_eq_right hT]
     · rfl
     · rintro ⟨σ, hσ⟩
       rw [solves_append, solves_singleton, Ty.lift_bind_ground, Ty.lift_bind_ground] at hσ
@@ -1343,7 +1343,7 @@ theorem sat_map_injective {V W : Type} {g : V → W} (hg : Function.Injective g)
     have same : (fun w => if h : ∃ v, g v = w then ρ h.choose else default) ∘ g = ρ := by
       funext v
       have h : ∃ v', g v' = g v := ⟨v, rfl⟩
-      simp only [Function.comp, dif_pos h]
+      simp only [Function.comp, dite_eq_left h]
       rw [hg h.choose_spec]
     rw [same]
     exact hρ
@@ -1465,9 +1465,9 @@ theorem argEqs_ren {f : String → String} : ∀ (i : ℕ) (As : List (Ty String
         cases A <;> simp [Unchecked, Ty.map]
       simp only [List.map_cons, argEqs]
       by_cases hu : Unchecked A
-      · rw [if_pos hu, if_pos (unchecked.mpr hu)]
+      · rw [ite_eq_left hu, ite_eq_left (unchecked.mpr hu)]
         exact Multiset.Rel.mono rest fun E _ E' _ h => mono E E' h
-      · rw [if_neg hu, if_neg fun h => hu (unchecked.mp h)]
+      · rw [ite_eq_right hu, ite_eq_right fun h => hu (unchecked.mp h)]
         refine Multiset.rel_bind (fun d d' ⟨g, hg, hd'⟩ => ?_) hj
         rw [Multiset.rel_map]
         refine Multiset.Rel.mono rest fun E _ E' _ ⟨G, hG, hE⟩ => ?_

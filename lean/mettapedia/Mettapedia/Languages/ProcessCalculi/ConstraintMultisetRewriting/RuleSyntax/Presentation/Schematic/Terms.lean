@@ -375,7 +375,7 @@ theorem groundPart_spec {τ : Subst rowSig} {x : ℕ} {e : Expr} (assigned : τ 
   classical
   have found : ∃ e, τ x = toTerm e := ⟨e, assigned⟩
   unfold groundPart
-  rw [dif_pos found]
+  rw [dite_eq_left found]
   exact toTerm_injective (found.choose_spec.symm.trans assigned)
 
 /-- **A substitution that sends a term to a ground row sends each of its unknowns to a ground row**, and
@@ -617,7 +617,7 @@ theorem groundOf_spec {b : Bindings} {x : ℕ} {e : Expr}
   classical
   have exists' : ∃ e, b.find? (·.1 == unknownName x) = some (unknownName x, rowCode e) := ⟨e, found⟩
   unfold groundOf
-  rw [dif_pos exists']
+  rw [dite_eq_left exists']
   have same := exists'.choose_spec.symm.trans found
   exact rowCode_injective (Prod.ext_iff.mp (Option.some.inj same)).2
 
@@ -710,7 +710,7 @@ theorem assignment_unknown (θ : ℕ → Expr) (x : ℕ) : assignment θ (unknow
   classical
   have found : ∃ y, unknownName y = unknownName x := ⟨x, rfl⟩
   unfold assignment
-  rw [dif_pos found, unknownName_injective found.choose_spec]
+  rw [dite_eq_left found, unknownName_injective found.choose_spec]
 
 /-- **The code of a term matches the code of each of its instances**, with bindings that are exactly the
 instantiation on the term's unknowns. -/

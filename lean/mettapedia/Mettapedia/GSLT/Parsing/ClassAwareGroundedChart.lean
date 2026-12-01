@@ -209,7 +209,7 @@ theorem groundInstance_family_mem_chartForest
     grounding.family ∈ (chartForest profile plan input).families := by
   simp only [chartForest, List.mem_filterMap]
   refine ⟨grounding, groundingMember, ?_⟩
-  rw [if_pos familyPresent]
+  rw [ite_eq_left familyPresent]
 
 theorem TerminalMatchesAt.stop_le_length
     {profile : ParserProfileLayer} {input : List Nat}

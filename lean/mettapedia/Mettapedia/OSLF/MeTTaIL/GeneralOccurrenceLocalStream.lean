@@ -189,16 +189,16 @@ theorem stream_readouts (request : Request) (empty : request.plan.equations = []
     have runSame : GeneralOccurrenceFrontier.run request forest.cost cursor.state =
         run request (workBound request) := by
       rw [cost]
-      simp only [run, workBound, checked, if_true, cursor, initial, GeneralOccurrenceFrontier.run]
+      simp only [run, workBound, checked, ite_true, cursor, initial, GeneralOccurrenceFrontier.run]
     change (fromCursor cursor).flatten =
         (GeneralOccurrenceFrontier.run request forest.cost cursor.state).answers ∧
       (fromCursor cursor).workBound = forest.cost +
         (GeneralOccurrenceFrontier.run request forest.cost cursor.state).answers.length at result
     rw [runSame] at result
     change (fromCursor cursor).flatten = _ ∧ 1 + (fromCursor cursor).workBound = _
-    exact ⟨result.1, by rw [result.2, cost]; simp only [workBound, checked, if_true]; omega⟩
+    exact ⟨result.1, by rw [result.2, cost]; simp only [workBound, checked, ite_true]; omega⟩
   · rename_i rejected
-    simp only [run, workBound, if_neg rejected, GeneralOccurrenceFrontier.run, start,
+    simp only [run, workBound, ite_eq_right rejected, GeneralOccurrenceFrontier.run, start,
       Stream.flatten, Stream.workBound, List.length_nil]
     exact ⟨trivial, trivial⟩
 

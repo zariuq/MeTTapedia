@@ -104,7 +104,7 @@ theorem framedCode_reading {source target : signature.Srt} {whole : Class signat
           ((.frame bag frame inner, input) : Reading (Parallel := Parallel) source (signature.output constructor)))
         apply congrArg (Frame.slot constructor position)
         funext other absent
-        simp only [Frame.insert, dif_neg absent]
+        simp only [Frame.insert, dite_eq_right absent]
 
 theorem framedCode_injective {source target : signature.Srt} {whole : Class signature Parallel target} :
     Function.Injective (framedCode (source := source) (whole := whole)) := by

@@ -238,7 +238,7 @@ theorem ageDebt_erase_le [DecidableEq Node]
         · subst head
           simp [ageDebt, headSelected]
         · simp only [List.erase_cons, beq_iff_eq, headSelected,
-            if_false, ageDebt, List.idxOf_cons_ne _ headTarget]
+            ite_false, ageDebt, List.idxOf_cons_ne _ headTarget]
           exact Nat.succ_le_succ inductionHypothesis
 
 /-- FIFO integration appends newly generated work after every occurrence that
@@ -1272,7 +1272,7 @@ def collidingFrontier : PortfolioFrontier Nat 2 where
   queue_complete lane := by
     by_cases first : lane = 0
     · simp [first]
-    · simp only [first, if_false]
+    · simp only [first, ite_false]
       exact List.reverse_perm [0, 2, 1]
 
 def collapseKey (node : Nat) : Nat := if node = 1 then 0 else node

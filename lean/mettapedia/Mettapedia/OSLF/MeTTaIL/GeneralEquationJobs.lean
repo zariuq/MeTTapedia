@@ -182,10 +182,10 @@ theorem finish_complete {plan : Plan}
     (complete : Completion plan bound expected source receipt) :
     finish plan bound expected receipt.job receipt.matcherTrace receipt.captured receipt.completed receipt.premiseHistory = some receipt := by
   unfold finish
-  rw [if_pos (by simp only [Bool.and_eq_true]; exact ⟨GeneralPremise.checkTypedAssignment_complete complete.capturedTyped,
+  rw [ite_eq_left (by simp only [Bool.and_eq_true]; exact ⟨GeneralPremise.checkTypedAssignment_complete complete.capturedTyped,
     GeneralPremise.checkTypedAssignment_complete complete.completedTyped⟩)]
   simp only [complete.reduct, Option.bind_eq_bind, Option.bind_some]
-  rw [if_pos ((acceptable_iff plan bound expected receipt.job receipt.rawReduct).mpr complete.accepted)]
+  rw [ite_eq_left ((acceptable_iff plan bound expected receipt.job receipt.rawReduct).mpr complete.accepted)]
   apply congrArg some
   cases receipt
   simp only [Receipt.mk.injEq, true_and]

@@ -37,7 +37,7 @@ theorem logRatioInformationGainBits_eq_logBase2_ratio
     (hPosterior : 0 < posterior) (hPrior : 0 < prior) :
     logRatioInformationGainBits posterior prior = logBase2 (posterior / prior) := by
   unfold logRatioInformationGainBits
-  rw [if_pos ⟨hPosterior, hPrior⟩]
+  rw [ite_eq_left ⟨hPosterior, hPrior⟩]
 
 theorem logRatioInformationGainBits_eq_log2_ratio
     {posterior prior : ℝ}

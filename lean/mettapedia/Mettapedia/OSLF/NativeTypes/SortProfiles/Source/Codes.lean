@@ -142,7 +142,7 @@ theorem compile_native_code_accepts {generated : Generated} {bound : List TypeEx
     (universeFormation : Kinded generated.vertex.2 (leafSorts leaves) expression sort) :
     compileNativeCode generated bound leaves expression = .accepted
       ⟨carrier, sort, classify expression carrierFormation universeFormation⟩ := by
-  simp only [compileNativeCode, enabled, if_true, admitted]
+  simp only [compileNativeCode, enabled, ite_true, admitted]
   split
   · rename_i missing
     have present := carries_read carrierFormation
@@ -214,7 +214,7 @@ theorem wrong_universe_is_refused {generated : Generated} {bound : List TypeExpr
     (formed : Carries (leafCarriers leaves) expression carrier)
     (wrong : expression.kind? generated.vertex.2 (leafSorts leaves) = none) :
     compileNativeCode generated bound leaves expression = .refused .malformedUniverse := by
-  simp only [compileNativeCode, enabled, if_true, admitted]
+  simp only [compileNativeCode, enabled, ite_true, admitted]
   split
   · rename_i missing
     have present := carries_read formed

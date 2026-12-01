@@ -305,7 +305,7 @@ theorem admitted_call_filters_once [DecidableEq P] [DecidableEq Q] [DecidableEq 
   have accepted := (entryAccepted_iff seed system observe context arguments declarations).2 admitted
   cases declarations with
   | nil => obtain ⟨_, impossible, _⟩ := admitted; cases impossible
-  | cons first rest => simp only [invoke, runFrame, Boundary.call, accepted, if_true]
+  | cons first rest => simp only [invoke, runFrame, Boundary.call, accepted, ite_true]
 
 theorem admitted_effects_preserved [DecidableEq P] [DecidableEq Q] [DecidableEq C] {Fault Effect : Type}
     (seed : Closed Q C typeArity) (system : System Context P Q C S typeArity valueArity)

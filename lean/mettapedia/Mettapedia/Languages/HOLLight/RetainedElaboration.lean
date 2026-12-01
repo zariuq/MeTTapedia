@@ -527,8 +527,8 @@ theorem abstractSymbol_eq (variable_ : SourceVar) :
   | Ξ, _, .const symbol => by
       rw [abstractSymbol, HOL.abstractConstAt]
       by_cases same : (⟨_, symbol⟩ : Σ τ, Symbol τ) = ⟨_, Symbol.ofVar variable_⟩
-      · rw [dif_pos same, dif_pos same]
-      · rw [dif_neg same, dif_neg same]
+      · rw [dite_eq_left same, dite_eq_left same]
+      · rw [dite_eq_right same, dite_eq_right same]
   | Ξ, _, .app function argument => by
       rw [abstractSymbol, HOL.abstractConstAt, abstractSymbol_eq variable_ Ξ function,
         abstractSymbol_eq variable_ Ξ argument]
@@ -965,7 +965,7 @@ theorem elabAbs_correct {variable_ : SourceVar} {input out : Theorem}
       .lam (abstractSymbol (Γ := []) variable_ [] right'),
       .eqLam (HOL.ProofSyntax.castIndices weakened (by simp only [abstractSymbol])
         (abstractProof (Γ := []) variable_ (Ξ := []) proof))⟩, ?_, ?_, ?_⟩
-  · simp only [elabAbs, found, Option.bind_eq_bind, Option.bind_some, dif_pos weakened]
+  · simp only [elabAbs, found, Option.bind_eq_bind, Option.bind_some, dite_eq_left weakened]
   · rw [conclusion, equalityTerm]
     exact .equalityDB (translation_type leftAbsTranslated) leftAbsTranslated rightAbsTranslated
   · intro ψ member
@@ -1110,7 +1110,7 @@ theorem Agree.push {theorems : Array Theorem} {retained : Array Retained}
   obtain ⟨sizes, entries⟩ := agree
   refine ⟨by simp [sizes], fun index bound => ?_⟩
   rcases Nat.lt_or_ge index theorems.size with earlier | later
-  · simp only [Array.getElem_push, earlier, dif_pos, sizes ▸ earlier]
+  · simp only [Array.getElem_push, earlier, dite_eq_left, sizes ▸ earlier]
     exact entries index earlier
   · have last : index = theorems.size := by
       simp only [Array.size_push] at bound
@@ -1348,7 +1348,7 @@ theorem bridge_complete_aux (term : DBTerm) :
                         simp only [Option.bind_eq_bind, Option.bind_some]
                         unfold bridgeEquality
                         dsimp only
-                        rw [dif_pos rfl, dif_pos rfl]
+                        rw [dite_eq_left rfl, dite_eq_left rfl]
                     | constant unrecognized _ =>
                         rw [recognized] at unrecognized
                         cases unrecognized
@@ -1362,7 +1362,7 @@ theorem bridge_complete_aux (term : DBTerm) :
                 simp only [Option.bind_eq_bind, Option.bind_some]
                 unfold bridgeApp
                 dsimp only
-                rw [dif_pos rfl]
+                rw [dite_eq_left rfl]
       · cases same
         exact argumentIh.1
 
@@ -1487,7 +1487,7 @@ theorem primitiveOf_translated {term : CanonicalTerm} {formula : HOL.ClosedFormu
   have source := untranslate_eq translated
   unfold primitiveOf primitiveHypothesis
   rw [source, found]
-  simp only [dif_pos]
+  simp only [dite_eq_left]
   exact primitiveTranslated
 
 /-- **Conversion to the translation with primitive equality is correct.** -/
@@ -1502,7 +1502,7 @@ theorem toPrimitive_correct {out : Theorem} {retained : Retained} (correct : Cor
         retained.proof)⟩, ?_, primitiveTranslated, ?_⟩
   · unfold toPrimitive
     rw [found]
-    simp only [dif_pos]
+    simp only [dite_eq_left]
   · intro ψ member
     obtain ⟨compositional, compositionalMember, rfl⟩ := List.mem_map.mp member
     obtain ⟨term, termMember, translated⟩ := correct.2 compositional compositionalMember

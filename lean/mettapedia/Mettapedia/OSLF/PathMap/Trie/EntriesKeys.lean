@@ -126,7 +126,7 @@ mutual
           intro heq
           have hkeq := beq_iff_eq.mp heq; subst hkeq
           exact absurd hgt (by simp [UInt8.not_lt])
-        rw [if_neg hne]
+        rw [ite_eq_right hne]
         exact entriesChildren_to_lookupChild rest pb prest v hpw' hcs' hrest
 end
 

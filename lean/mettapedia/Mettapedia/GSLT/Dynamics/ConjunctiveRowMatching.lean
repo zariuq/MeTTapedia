@@ -64,7 +64,7 @@ theorem bindCell_complete {before target : Environment n Value} (extension : Ext
     (cell : Cell (Fin n) Value) (value : Value) (held : holds target cell value) :
     ∃ after, bindCell before cell value = some after ∧ Extends after target := by
   cases cell with
-  | constant expected => exact ⟨before, if_pos held, extension⟩
+  | constant expected => exact ⟨before, ite_eq_left held, extension⟩
   | «variable» name =>
       cases old : before name with
       | none =>

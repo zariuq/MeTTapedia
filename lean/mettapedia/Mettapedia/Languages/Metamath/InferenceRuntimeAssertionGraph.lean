@@ -125,9 +125,9 @@ theorem assertionLabelStepGraph_iff_stepNormal_ok
     have hstack : frame.hyps.size ≤ pr.stack.size := by
       by_cases hvalue : frame.hyps.size ≤ pr.stack.size
       · exact hvalue
-      · rw [dif_neg hvalue] at hstep
+      · rw [dite_eq_right hvalue] at hstep
         simp at hstep
-    rw [dif_pos hstack] at hstep
+    rw [dite_eq_left hstack] at hstep
     have hhead : formula.hasConstHead = true := by
       cases hvalue : formula.hasConstHead with
       | false => simp [hvalue] at hstep

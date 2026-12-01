@@ -371,16 +371,16 @@ theorem runChecked_map {σ : LPSignature} (action : BuilderM σ α)
         runChecked action heap := by
   unfold runChecked
   by_cases hWellFormed : heap.checkWellFormed = true
-  · simp only [hWellFormed, if_true]
+  · simp only [hWellFormed, ite_true]
     by_cases hWellShaped : heap.checkWellShaped = true
-    · simp only [hWellShaped, if_true]
+    · simp only [hWellShaped, ite_true]
       cases hRun : action.run (BuilderState.start heap) with
       | error error =>
           simp [BuilderM.map_run, hRun]
       | ok result =>
           rcases result with ⟨value, state⟩
           by_cases hResultFormed : state.heap.checkWellFormed = true
-          · simp only [hResultFormed, if_true]
+          · simp only [hResultFormed, ite_true]
             by_cases hResultShaped : state.heap.checkWellShaped = true
             · simp [BuilderM.map_run, hRun, hResultShaped]
               exact hResultFormed

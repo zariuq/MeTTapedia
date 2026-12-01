@@ -164,7 +164,7 @@ theorem indistObs_is_revStepBisimulation
       have : sem R I (f t hmem) t := by
         apply htΨ
         simp only [formulas, List.mem_map]
-        exact ⟨t, Multiset.mem_toList.mpr (Finset.mem_val.mpr hmem), dif_pos hmem⟩
+        exact ⟨t, Multiset.mem_toList.mpr (Finset.mem_val.mpr hmem), dite_eq_left hmem⟩
       exact (hf t hmem).2.2 this
     -- Use ¬□¬Ψ = .imp (.box (.imp Ψ .bot)) .bot
     -- At p: p has predecessor p' satisfying Ψ, so □(¬Ψ) fails at p, so ¬□(¬Ψ) holds
@@ -218,7 +218,7 @@ theorem indistObs_is_revStepBisimulation
       have : sem R I (f t hmem) t := by
         apply htΨ
         simp only [formulas, List.mem_map]
-        exact ⟨t, Multiset.mem_toList.mpr (Finset.mem_val.mpr hmem), dif_pos hmem⟩
+        exact ⟨t, Multiset.mem_toList.mpr (Finset.mem_val.mpr hmem), dite_eq_left hmem⟩
       exact (hf t hmem).2.2 this
     have hqForm : sem R I (.imp (.box (.imp Ψ .bot)) .bot) q := by
       intro hbox

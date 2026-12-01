@@ -398,7 +398,7 @@ theorem iotaEntry_of_le {T : DeclName} {v : Head} {ctors : List (DeclName × Lis
     {fields : List (Field Head)} {q : Nat} (hq : q ≤ ctors.length) :
     iotaEntry T v ctors fields q = Normalization.recEntry T v ctors q := by
   unfold iotaEntry
-  rw [if_pos hq]
+  rw [ite_eq_left hq]
 
 theorem iotaEntry_field {T : DeclName} {v : Head} {ctors : List (DeclName × List (Field Head))}
     {fields : List (Field Head)} {p : Nat} (_hp : p < fields.length) :
@@ -409,7 +409,7 @@ theorem iotaEntry_field {T : DeclName} {v : Head} {ctors : List (DeclName × Lis
     intro hle
     have hsucc : ctors.length + 1 ≤ ctors.length := Nat.le_trans (Nat.le_add_right _ p) hle
     exact Nat.lt_irrefl _ (Nat.lt_of_succ_le hsucc)
-  rw [if_neg hgt, Nat.add_sub_cancel_left]
+  rw [ite_eq_right hgt, Nat.add_sub_cancel_left]
 
 /-- A field entry is closed, so renaming it into the rule's context leaves the field's type. -/
 theorem iotaEntry_field_at {T : DeclName} {v : Head}
@@ -862,7 +862,7 @@ theorem twiceDeclared :
     (twiceDecls twiceF : Option (CTm Head 0)) =
       some (liftTm (closeType (Normalization.ofEntries twiceEntry 2) twiceC)) := by
   unfold twiceDecls
-  exact if_pos rfl
+  exact ite_eq_left rfl
 
 def twiceTs : List (Tm Head 1) := [.var 0, .var 0]
 

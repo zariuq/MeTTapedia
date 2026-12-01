@@ -536,7 +536,7 @@ theorem persistent_copies {Γ : List (KeepRule A)} {a : A}
       by_cases same : b = a
       · subst same
         omega
-      · simp only [same, if_false, add_zero] at this
+      · simp only [same, ite_false, add_zero] at this
         exact this
     refine ⟨M - ρ.take + ρ.make, ⟨ρ, inΓ, leM, rfl⟩, ?_⟩
     ext b

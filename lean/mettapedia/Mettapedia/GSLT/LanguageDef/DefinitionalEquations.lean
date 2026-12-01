@@ -371,7 +371,7 @@ theorem unfoldOne_applyBindings (row : Row) {names : List String} (bindings : Bi
       | constructor schemas =>
         obtain ⟨differs, inside⟩ := (constructorsWithin_apply _ _ _).mp absent
         rw [applyBindings_apply, applyBindings_apply, unfoldOne_apply,
-          if_neg (fun both => differs both.1), List.map_map]
+          ite_eq_right (fun both => differs both.1), List.map_map]
         congr 1
         apply List.map_congr_left
         intro argument member
@@ -434,7 +434,7 @@ theorem unfoldOne_instance_self {row : Row} (formed : row.WellFormed)
     (absent : Avoids row.head row.body) (bindings : Bindings) :
     unfoldOne row (applyBindings bindings row.left) =
       unfoldOne row (applyBindings bindings row.body) := by
-  rw [applyBindings_left, unfoldOne_apply, if_pos ⟨rfl, by simp⟩, List.map_map,
+  rw [applyBindings_left, unfoldOne_apply, ite_eq_left ⟨rfl, by simp⟩, List.map_map,
     unfoldOne_applyBindings row bindings row.body formed.schema absent]
   apply applyBindings_schema_congr (names := row.formals) _ row.body formed.schema
   intro name member

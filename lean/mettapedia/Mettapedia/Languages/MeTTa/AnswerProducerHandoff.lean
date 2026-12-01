@@ -180,11 +180,11 @@ theorem producerStep_simulates_unfinished (program : Program Head Value)
           simp [searchStep, outcome, handoff, Frame.choice]
       | call callee callArgument =>
           by_cases more : ordinal + 1 < (program head).length
-          · simp only [producerStep, lookup, outcome, more, if_true,
+          · simp only [producerStep, lookup, outcome, more, ite_true,
               Option.some.injEq, Prod.mk.injEq] at step
             obtain ⟨rfl, rfl⟩ := step
             simp [searchStep, outcome, handoff, Frame.choice]
-          · simp only [producerStep, lookup, outcome, more, if_false,
+          · simp only [producerStep, lookup, outcome, more, ite_false,
               Option.some.injEq, Prod.mk.injEq] at step
             obtain ⟨rfl, rfl⟩ := step
             have last : (program head).drop (ordinal + 1) = [] :=

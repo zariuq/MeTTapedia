@@ -81,7 +81,7 @@ abbrev Reach := Relation.ReflTransGen (Edge K goal)
 
 private theorem positive_successor (n : Nat) {s : X} (miss : goal s = false) :
     0 < byTime K goal (n+1) s ↔ ∃ t, Edge K goal s t ∧ 0 < byTime K goal n t := by
-  rw [byTime_successor,if_neg (by simp [miss]),Finset.sum_pos_iff_of_nonneg
+  rw [byTime_successor,ite_eq_right (by simp [miss]),Finset.sum_pos_iff_of_nonneg
     (fun y _ => mul_nonneg ((K s).2.1 y) (byTime_range K goal n y).1)]
   constructor
   · rintro ⟨t,_,both⟩

@@ -422,7 +422,7 @@ def truncate (count : ℕ) : Substitution ℕ := fun a => if a < count then .ato
 theorem truncate_below (count : ℕ) : ∀ a, AtomsBelow count (truncate count a) := by
   intro a
   by_cases below : a < count
-  · rw [truncate, if_pos below]
+  · rw [truncate, ite_eq_left below]
     exact below
   · simp [truncate, below, AtomsBelow]
 

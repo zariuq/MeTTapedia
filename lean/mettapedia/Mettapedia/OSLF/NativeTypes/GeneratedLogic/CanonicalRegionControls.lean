@@ -276,10 +276,10 @@ theorem rename_generator (laws : AliasLaws language) {source target : Pattern}
     · rw [rename_a, rename_b]
   · exact absurd derived (no_derived laws)
 
-theorem canon_of_object {term : Pattern} (object : IsObject term) : aliasCanon term = rename term := if_pos object
+theorem canon_of_object {term : Pattern} (object : IsObject term) : aliasCanon term = rename term := ite_eq_left object
 
 theorem canon_of_not_object {term : Pattern} (notObject : ¬ IsObject term) : aliasCanon term = term :=
-  if_neg notObject
+  ite_eq_right notObject
 
 theorem alias_same (laws : AliasLaws language) {first second : Pattern}
     (equivalent : ObjectEquivalent relEnv language .syntax first second) : aliasCanon first = aliasCanon second := by

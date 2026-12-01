@@ -71,7 +71,7 @@ theorem decompose_canon {term : Pattern} (termIn : processes term) :
   obtain ⟨typed, object⟩ := typed_of_domain termIn
   have facts := canonFacts fresh restrictFresh object (restrictionsBind_of_typed (block := piSumRepBlock) term typed)
   unfold canon canonR
-  rw [if_pos termIn]
+  rw [ite_eq_left termIn]
   exact decompose_toPattern facts.atomic facts.used
 
 /-- **Equivalent processes have one store.** -/
@@ -82,7 +82,7 @@ theorem store_eq {first second : Pattern} (firstIn : processes first)
   have secondIn := (domain_iff_of_equivalent equivalent).mp firstIn
   have canonSame := canonical.same firstIn equivalent
   unfold canon at canonSame
-  rw [if_pos firstIn, if_pos secondIn] at canonSame
+  rw [ite_eq_left firstIn, ite_eq_left secondIn] at canonSame
   obtain ⟨firstTyped, firstObject⟩ := typed_of_domain firstIn
   obtain ⟨secondTyped, secondObject⟩ := typed_of_domain secondIn
   exact toPattern_injective
@@ -103,7 +103,7 @@ theorem reduces_of_store {source next : Pattern} (sourceIn : processes source)
     unfold presentations replicationPresentations
     rw [decompose_canon sourceIn]
     unfold presentationDepth
-    rw [if_pos (moleculeServers_of_flat (replicate_not_emptyUnit (language := piSumCalc))
+    rw [ite_eq_left (moleculeServers_of_flat (replicate_not_emptyUnit (language := piSumCalc))
       (replicate_ne_restrict (language := piSumCalc)) flat)]
     exact List.mem_map_of_mem ((mem_unfoldings _ _ _).mpr unfolds)
   obtain ⟨shownIn, shownCanon⟩ := presentation_process sourceIn presented

@@ -353,8 +353,8 @@ theorem called_step (x : Fin n → V) (k : ℕ) (hk : k < n) :
   · have ne : i.val ≠ k := fun h => same (Fin.ext h)
     simp only [called, Function.update_of_ne same]
     by_cases lt : i.val < k
-    · rw [if_pos (by omega), if_pos lt]
-    · rw [if_neg (by omega), if_neg lt]
+    · rw [ite_eq_left (by omega), ite_eq_left lt]
+    · rw [ite_eq_right (by omega), ite_eq_right lt]
 
 theorem run_called (x : Fin n → V) :
     ∀ k, k ≤ n → ∃ cs h, I.Run I.initial cs h (called I x k) ∧
@@ -494,8 +494,8 @@ theorem solvable_of_implements_consensus (impl : Implements X (consensusObject V
         fun k => if k < n then called I x k else (besideSeq exec (called I x n) h₀ (k - n)).1,
         ?_, ?_, ?_⟩
       · by_cases hn : 0 < n
-        · simp only [if_pos hn]; exact called_zero x
-        · simp only [if_neg hn]
+        · simp only [ite_eq_left hn]; exact called_zero x
+        · simp only [ite_eq_right hn]
           rw [Nat.zero_sub]
           show called I x n = I.initial
           have : n = 0 := by omega
@@ -504,17 +504,17 @@ theorem solvable_of_implements_consensus (impl : Implements X (consensusObject V
       · intro k
         by_cases hk : k < n
         · refine ⟨some (.invoke ⟨k, hk⟩ (x ⟨k, hk⟩)), ?_⟩
-          simp only [dif_pos hk, if_pos hk]
+          simp only [dite_eq_left hk, ite_eq_left hk]
           by_cases hk' : k + 1 < n
-          · simp only [if_pos hk']; exact called_step x k hk
-          · simp only [if_neg hk']
+          · simp only [ite_eq_left hk']; exact called_step x k hk
+          · simp only [ite_eq_right hk']
             have last := called_step (I := I) x k hk
             rw [show k + 1 = n by omega] at last
             rw [show k + 1 - n = 0 by omega]
             exact last
         · obtain ⟨e, step⟩ := besideSeq_step exec (called I x n) h₀ (k - n)
           refine ⟨e, ?_⟩
-          simp only [dif_neg hk, if_neg hk, if_neg (show ¬ k + 1 < n by omega)]
+          simp only [dite_eq_right hk, ite_eq_right hk, ite_eq_right (show ¬ k + 1 < n by omega)]
           rw [show k + 1 - n = k - n + 1 by omega]
           exact step
       · intro k hk

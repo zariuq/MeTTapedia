@@ -404,7 +404,7 @@ theorem node?_key (table : KeyedTable Key Label) (node : table.Node) :
     table.node? (table.key node) = some node := by
   have same : table.nodeOf (table.key node) (table.key_mem node) = node :=
     table.key_injective (table.key_nodeOf _ _)
-  simp only [node?, dif_pos (table.key_mem node), same]
+  simp only [node?, dite_eq_left (table.key_mem node), same]
 
 theorem node?_eq_some_iff (table : KeyedTable Key Label) (wanted : Key) (node : table.Node) :
     table.node? wanted = some node ↔ table.key node = wanted := by

@@ -681,7 +681,7 @@ theorem check_open_pattern_snapshot (language : LanguageDef) (free : FreeTypeCon
       bound expected pattern = checkOpenPatternWellSorted language free bound expected pattern := by
   apply check_open_pattern_congr_free
   intro name occurs
-  rw [FreeTypeContext.ofList_entriesOn, if_pos (covers name occurs)]
+  rw [FreeTypeContext.ofList_entriesOn, ite_eq_left (covers name occurs)]
 
 #print axioms Mettapedia.GSLT.LanguageDef.WellSorted.check_open_pattern_congr_free
 #print axioms Mettapedia.GSLT.LanguageDef.WellSorted.check_open_pattern_snapshot

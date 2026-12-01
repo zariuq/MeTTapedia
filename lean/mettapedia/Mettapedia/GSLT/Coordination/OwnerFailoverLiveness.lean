@@ -111,7 +111,7 @@ theorem afterStart_first
   have higher := stable.above_cand c
   show AfterStart (apply quorum fenced valid (trace quorum fenced valid events T) (events T)) c e
   rw [stable.starts]
-  simp only [apply, if_pos higher]
+  simp only [apply, ite_eq_left higher]
   refine ⟨by simp, by simp, fun w apart => ?_, fun a => (stable.above_acc a).le, fun a reached => ?_⟩
   · simp only [Function.update_of_ne apart]; exact stable.above_cand w
   · dsimp only at reached
@@ -331,7 +331,7 @@ theorem stable_candidate_owns (fencedOn : fenced = true)
           apply this
           show Msg.prepare c e ∈ (apply quorum fenced valid (trace quorum fenced valid events T) (events T)).sent
           rw [stable.starts]
-          simp only [apply, if_pos (stable.above_cand c)]
+          simp only [apply, ite_eq_left (stable.above_cand c)]
           exact List.mem_cons_self ..
         have holdsT := afterStart_all fencedOn stable t after
         have result : (∃ ae al, Msg.promise a c e ae al ∈ (trace quorum fenced valid events (t + 1)).sent) ∨
@@ -368,7 +368,7 @@ theorem stable_candidate_owns (fencedOn : fenced = true)
       refine ⟨al, ?_⟩
       show ((apply quorum fenced valid s (events tE)).cand c).phase = .owner al
       rw [elects]
-      simp only [apply, if_pos guard]
+      simp only [apply, ite_eq_left guard]
       simp
     · obtain ⟨log, isOwner⟩ := owner
       have := owner_stays stable afterT ⟨log, isOwner⟩ (tE + 1) (by omega)
@@ -396,7 +396,7 @@ theorem stable_owner_log_chosen (fencedOn : fenced = true) (system : QuorumSyste
     · refine ⟨t + 1, L, List.prefix_refl _, ?_⟩
       show Msg.accepted a e L ∈ (apply quorum fenced valid s (events t)).sent
       rw [isAccept]
-      simp only [apply, if_pos guard]
+      simp only [apply, ite_eq_left guard]
       exact List.mem_cons_self ..
     · -- the guard fails only because the acceptor already holds a longer log of epoch `e`
       have notAbove : (s.acc a).acceptedEpoch ≤ e := (inv.acc_le a).trans (holds.acc_le a)
@@ -552,7 +552,7 @@ theorem duelInv_step {n : ℕ} {s : State (Fin 1) Bool Bool} (inv : DuelInv n s)
     have ev : duel n = .start true (2 * k + 1) := by simp [duel, j, hk]
     have higher : (s.cand true).epoch < 2 * k + 1 := by have := epochTrue j; omega
     rw [ev]
-    simp only [apply, if_pos higher]
+    simp only [apply, ite_eq_left higher]
     refine ⟨fun a e L h => ?_, ?_, fun h => by (try dsimp only); omega, ?_, fun _ => ?_, ?_, fun _ => ?_, fun h => by (try dsimp only); omega⟩
     all_goals try dsimp only
     · rcases List.mem_cons.mp h with h | h
@@ -569,7 +569,7 @@ theorem duelInv_step {n : ℕ} {s : State (Fin 1) Bool Bool} (inv : DuelInv n s)
     have prepared := prepTrue (by omega)
     have below : (s.acc 0).promised < 2 * k + 1 := by rw [promised]; simp [promisedAt, j, ← hk]
     rw [ev]
-    simp only [apply, if_pos (And.intro prepared below)]
+    simp only [apply, ite_eq_left (And.intro prepared below)]
     refine ⟨fun a e L h => ?_, ?_, fun h => by (try dsimp only); omega, ?_, fun h => by (try dsimp only); omega, ?_, fun _ => ?_,
       fun h => by (try dsimp only); omega⟩
     all_goals try dsimp only
@@ -610,7 +610,7 @@ theorem duelInv_step {n : ℕ} {s : State (Fin 1) Bool Bool} (inv : DuelInv n s)
     have ev : duel n = .start false (2 * k + 2) := by simp [duel, j, hk]
     have higher : (s.cand false).epoch < 2 * k + 2 := by have := epochFalse (by omega); omega
     rw [ev]
-    simp only [apply, if_pos higher]
+    simp only [apply, ite_eq_left higher]
     refine ⟨fun a e L h => ?_, ?_, fun h => by (try dsimp only); omega, ?_, fun h => by (try dsimp only); omega, ?_, fun _ => ?_, fun _ => ?_⟩
     all_goals try dsimp only
     · rcases List.mem_cons.mp h with h | h
@@ -627,7 +627,7 @@ theorem duelInv_step {n : ℕ} {s : State (Fin 1) Bool Bool} (inv : DuelInv n s)
     have prepared := prepFalse (by omega)
     have below : (s.acc 0).promised < 2 * k + 2 := by rw [promised]; simp [promisedAt, j, ← hk]
     rw [ev]
-    simp only [apply, if_pos (And.intro prepared below)]
+    simp only [apply, ite_eq_left (And.intro prepared below)]
     refine ⟨fun a e L h => ?_, ?_, fun h => by (try dsimp only); omega, ?_, fun h => by (try dsimp only); omega, ?_, fun _ => ?_, fun _ => ?_⟩
     all_goals try dsimp only
     · rcases List.mem_cons.mp h with h | h
@@ -717,7 +717,7 @@ theorem lonely_noAccept : ∀ n, NoAccept (trace (IsMajority (V := Fin 3)) true 
           · exact ih w e L h
         · rw [show lonely n = .elect true {0} 0 [] by simp [lonely, zero, odd]] at h
           simp only [apply] at h
-          rw [if_neg fun guard => absurd guard.2.1 (by decide)] at h
+          rw [ite_eq_right fun guard => absurd guard.2.1 (by decide)] at h
           exact ih w e L h
 
 /-- **Without a reachable quorum nothing is chosen**: the candidate is stable and correct, the one
@@ -790,7 +790,7 @@ theorem duel_not_stable :
   have grows : (apply (IsMajority (V := Fin 1)) true any (trace (IsMajority (V := Fin 1)) true any duel 4)
       (duel 4)).sent.length = (trace (IsMajority (V := Fin 1)) true any duel 4).sent.length + 1 := by
     show (apply (IsMajority (V := Fin 1)) true any _ (.start false 2)).sent.length = _
-    simp only [apply, if_pos below, List.length_cons]
+    simp only [apply, ite_eq_left below, List.length_cons]
   rw [quiet] at grows
   omega
 

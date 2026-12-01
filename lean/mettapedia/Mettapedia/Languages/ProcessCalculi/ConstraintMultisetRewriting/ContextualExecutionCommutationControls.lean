@@ -88,7 +88,7 @@ theorem raw_private_outputs_require_scope_transport :
     (same.trans (Producer.two_target_rows second first rfl separate_outputs.symm 99))
   have left : 99 ∈ first.made := by decide
   have right : 99 ∉ second.made := by decide
-  simp only [if_pos left, if_neg right] at formula
+  simp only [ite_eq_left left, ite_eq_right right] at formula
   have terms := ContextualStoredRows.Row.shared.inj formula
   have supports := congrArg support terms
   change [earlier (V := Nat) (Mettapedia.Logic.LP.ScopedVar.at 8 0)] =

@@ -219,7 +219,7 @@ theorem othersProb_updateAgent_eq {n : ℕ}
     othersProb (π.updateAgent i agent) h ja i = othersProb π h ja i := by
   apply Finset.prod_congr rfl
   intro j member
-  simp only [MultiAgentPolicy.updateAgent, if_neg (Finset.mem_erase.mp member).1]
+  simp only [MultiAgentPolicy.updateAgent, ite_eq_right (Finset.mem_erase.mp member).1]
 
 theorem actionValueStep_updateAgent_eq (μ : MultiAgentEnvironment n) (π : MultiAgentPolicy n)
     (γ : DiscountFactor) (i : Fin n) (h : MultiAgentHistory n) (a : Action) (agent : Agent)

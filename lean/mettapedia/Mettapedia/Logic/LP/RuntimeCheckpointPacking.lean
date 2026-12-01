@@ -98,7 +98,7 @@ theorem pack_unwind_loop {retained : Finset Nat} {steps : Nat} {before after : M
               packMemory retained next := by
           simp only [packMemory,packEntry,next,packHeap_set retained before.heap live kept,Array.map_pop]
         refine ⟨?_,remaining⟩
-        simp only [Memory.unwindLoop,packedBack,dif_pos packedLive,packedNext]
+        simp only [Memory.unwindLoop,packedBack,dite_eq_left packedLive,packedNext]
         exact continues
       · contradiction
 

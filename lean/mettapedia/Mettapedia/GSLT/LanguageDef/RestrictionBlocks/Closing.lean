@@ -61,7 +61,7 @@ theorem closeFVar_liftBVars (name : String) (pattern : Pattern) :
       intro level cutoff below
       simp only [liftBVars, closeFVar]
       split
-      · simp only [liftBVars, show level ≥ cutoff from below, if_true]
+      · simp only [liftBVars, show level ≥ cutoff from below, ite_true]
       · rfl
   | happly constructor arguments recurse =>
       intro level cutoff below

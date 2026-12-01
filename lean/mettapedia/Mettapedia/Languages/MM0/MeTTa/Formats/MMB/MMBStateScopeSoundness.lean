@@ -769,7 +769,7 @@ theorem decodeHyps_statement_images (signature : TermSignature) (context : Conte
               have noDummies : middleSource.dummies = [] := by
                 by_contra nonempty
                 simp [nonempty] at remainingRead
-              rw [if_neg (not_not.mpr noDummies)] at remainingRead
+              rw [ite_eq_right (not_not.mpr noDummies)] at remainingRead
               obtain ⟨earlier, others, sameSources⟩ := Option.bind_eq_some_iff.mp remainingRead
               have ordered : earlier ++ [source] = sources := Option.some.inj sameSources
               subst sources

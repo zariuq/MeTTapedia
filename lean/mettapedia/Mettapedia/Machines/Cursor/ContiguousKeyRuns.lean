@@ -170,11 +170,11 @@ theorem filter_bucket [DecidableEq Key] (key : Row → Key) (target : Key) (buck
     bucket.rows.filter (fun row => decide (key row = target)) =
       if key bucket.first = target then bucket.rows else [] := by
   by_cases same : key bucket.first = target
-  · rw [if_pos same]
+  · rw [ite_eq_left same]
     apply List.filter_eq_self.mpr
     intro row member
     exact decide_eq_true (homogeneous row member |>.trans same)
-  · rw [if_neg same]
+  · rw [ite_eq_right same]
     apply List.filter_eq_nil_iff.mpr
     intro row member
     simpa only [decide_eq_true_eq] using
@@ -190,7 +190,7 @@ theorem filter_flatten_empty [DecidableEq Key] (key : Row → Key) (target : Key
   | cons bucket rest ih =>
       change (bucket.rows ++ flatten rest).filter _ = _
       rw [List.filter_append, filter_bucket key target bucket (homogeneous bucket (by simp)),
-        if_neg (missing bucket (by simp)), List.nil_append]
+        ite_eq_right (missing bucket (by simp)), List.nil_append]
       exact ih (fun other member => homogeneous other (by simp [member]))
         (fun other member => missing other (by simp [member]))
 

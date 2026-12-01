@@ -353,7 +353,7 @@ theorem loadChildren_below (registers : ℕ → Option (Term σ)) {target : ℕ}
     {arity : ℕ} (children : Fin arity → Term σ) {index : ℕ} (below : index < target) :
     loadChildren registers target children index = registers index := by
   simp only [loadChildren]
-  rw [dif_neg (by omega)]
+  rw [dite_eq_right (by omega)]
 
 omit [DecidableEq σ.vars] [DecidableEq σ.constants] [DecidableEq σ.functionSymbols]
   [DecidableEq Slot] in
@@ -361,7 +361,7 @@ theorem loadChildren_at (registers : ℕ → Option (Term σ)) (target : ℕ)
     {arity : ℕ} (children : Fin arity → Term σ) (i : Fin arity) :
     loadChildren registers target children (target + i) = some (children i) := by
   simp only [loadChildren]
-  rw [dif_pos (by omega)]
+  rw [dite_eq_left (by omega)]
   congr 2
   ext
   simp
@@ -491,7 +491,7 @@ theorem exists_extension (injective : Function.Injective name) (δ : Subst σ)
     else δ w, ?_, ?_⟩
   · intro i
     have found : ∃ j : Fin arity, name (start + j) = name (start + i) := ⟨i, rfl⟩
-    simp only [dif_pos found]
+    simp only [dite_eq_left found]
     congr 1
     apply Fin.ext
     have := injective found.choose_spec
@@ -500,7 +500,7 @@ theorem exists_extension (injective : Function.Injective name) (δ : Subst σ)
     have missing : ¬ ∃ i : Fin arity, name (start + i) = w := by
       rintro ⟨i, rfl⟩
       exact notIn (name_inSupply name start i)
-    simp only [dif_neg missing]
+    simp only [dite_eq_right missing]
 
 /-! ## Binding a query variable -/
 
@@ -1333,7 +1333,7 @@ theorem variantOffSupply_of_instances {Slot : Type*} {n : ℕ}
   have onShown : ∀ x ∈ shown, ρ₁ x = .var (ρ x) := by
     intro x member
     have found := toVar x member
-    simp only [ρ, dif_pos found]
+    simp only [ρ, dite_eq_left found]
     exact found.choose_spec
   refine ⟨ρ, fun x memberX x' memberX' same => ?_, fun v outside => ?_, fun slot => ?_⟩
   · have atX := roundTrip x memberX

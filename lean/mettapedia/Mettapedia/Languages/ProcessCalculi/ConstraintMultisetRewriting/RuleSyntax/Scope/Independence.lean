@@ -134,13 +134,13 @@ theorem independent_of_disjoint {F G : Term sig → Prop}
     apply Subst.applyTerm_congr
     intro v inside
     show (if UnknownsOf F v then σ v else τ v) = σ v
-    exact if_pos ⟨t, member, inside⟩
+    exact ite_eq_left ⟨t, member, inside⟩
   · show Subst.applyTerm _ t = Subst.applyTerm τ t
     apply Subst.applyTerm_congr
     intro v inside
     have notF : ¬ UnknownsOf F v := fun inF => apart v inF ⟨t, member, inside⟩
     show (if UnknownsOf F v then σ v else τ v) = τ v
-    exact if_neg notF
+    exact ite_eq_right notF
 
 /-- **Two substitutions that agree on a term agree on each of its unknowns.** -/
 theorem agree_of_applyTerm_eq {ρ σ : Subst sig} (t : Term sig) :

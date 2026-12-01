@@ -234,8 +234,8 @@ noncomputable def nonadditiveBounds : EventBounds Bool where
   valid _ := le_refl _
   nonneg A := by split_ifs <;> norm_num
   le_one A := by split_ifs <;> norm_num
-  empty_zero := ⟨if_neg Set.empty_ne_univ, if_neg Set.empty_ne_univ⟩
-  full_one := ⟨if_pos rfl, if_pos rfl⟩
+  empty_zero := ⟨ite_eq_right Set.empty_ne_univ, ite_eq_right Set.empty_ne_univ⟩
+  full_one := ⟨ite_eq_left rfl, ite_eq_left rfl⟩
 
 theorem nonadditiveBounds_precise : nonadditiveBounds.isPrecise := fun _ => rfl
 
@@ -253,7 +253,7 @@ theorem nonadditiveBounds_not_additive :
   change (if ({false} ∪ {true} : Set Bool) = Set.univ then (1 : ℝ) else 0) ≠
     (if ({false} : Set Bool) = Set.univ then 1 else 0) +
       (if ({true} : Set Bool) = Set.univ then 1 else 0)
-  rw [hall, if_pos rfl, if_neg hf, if_neg ht]
+  rw [hall, ite_eq_left rfl, ite_eq_right hf, ite_eq_right ht]
   norm_num
 
 end ImpreciseProbability

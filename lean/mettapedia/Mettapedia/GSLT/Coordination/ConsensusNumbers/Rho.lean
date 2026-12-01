@@ -113,7 +113,7 @@ theorem unhist_hist (inj : Function.Injective lit) (h : List T.Op) : unhist lit 
   | cons a h ih =>
       simp only [hist, unhist]
       have ex : ∃ b, lit (some b) = lit (some a) := ⟨a, rfl⟩
-      rw [dif_pos ex, ih]
+      rw [dite_eq_left ex, ih]
       have := Exists.choose_spec ex
       rw [Option.some.inj (inj this)]
 

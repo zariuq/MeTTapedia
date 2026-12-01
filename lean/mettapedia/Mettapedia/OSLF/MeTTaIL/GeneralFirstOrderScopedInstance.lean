@@ -87,7 +87,7 @@ open Mettapedia.GSLT.LanguageDef.WellSorted
         have reversed : (name == key) = false := by simp [Ne.symm same]
         have restFound : rest.lookup name = some type := by simpa only [reversed] using found
         have remaining := ih keys.2 restFound
-        simp only [List.filter_cons, absent, Bool.false_eq_true, if_false, remaining]
+        simp only [List.filter_cons, absent, Bool.false_eq_true, ite_false, remaining]
 
  theorem inferred_dependencies_of_lookup (rule : RewriteRule) {name : String} {type : TypeExpr}
     (unique : (rule.typeContext.map Prod.fst).Nodup) (found : rule.typeContext.lookup name = some type) :
@@ -250,7 +250,7 @@ theorem arguments_empty_of_admitted {rule : RewriteRule} {spec : RuleBindingSpec
       simp_all [rootValue]
     refine ⟨initial, ?_, before⟩
     simp only [capture?, dependency, arguments, reduced, Option.bind_eq_bind, Option.bind_some, assign, prior, same,
-      beq_self_eq_true, if_true]
+      beq_self_eq_true, ite_true]
 
  theorem capture_instance {rule : RewriteRule} {ambient : Nat} {site : RulePatternSite} {path : List Nat}
     {environment : Bindings} {initial : ScopedRuleMatching.Assignment} {name : String} {target : Pattern}
@@ -491,7 +491,7 @@ theorem NameCoherent.collection_arguments {rule : RewriteRule} {site : RulePatte
   have within : offset < schemas.length := (List.getElem?_eq_some_iff.mp selected).1
   have read := coherent (offset :: suffix)
   simpa only [Nat.zero_add,List.append_assoc,List.singleton_append,occurrenceAt?,
-    if_pos within,selected,Option.bind_some] using read
+    ite_eq_left within,selected,Option.bind_some] using read
 
 /-- A rest capture is the real final occurrence in the authored collection
 schema, independent of the number of target elements remaining at that point. -/
@@ -502,7 +502,7 @@ theorem NameCoherent.collection_rest {rule : RewriteRule} {site : RulePatternSit
   intro suffix
   have read := coherent (schemas.length :: suffix)
   cases suffix <;> simpa only [List.append_assoc,List.singleton_append,occurrenceAt?,
-    Nat.lt_irrefl,if_false,beq_self_eq_true,List.isEmpty_nil,List.isEmpty_cons,
+    Nat.lt_irrefl,ite_false,beq_self_eq_true,List.isEmpty_nil,List.isEmpty_cons,
     Bool.and_self,Bool.true_and,Bool.false_eq_true,↓reduceIte] using read
 
 /-- Every actual pair on either side of a successful merge is retained.

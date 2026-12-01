@@ -213,7 +213,7 @@ theorem typeSupport_congr {first second : Space}
   | expression elements =>
       by_cases empty : elements.isEmpty
       · simp [empty]
-      · simp only [empty, Bool.false_eq_true, if_false]
+      · simp only [empty, Bool.false_eq_true, ite_false]
         exact mem_getAnnotatedTypes_congr same _ x
 
 /-! ## A store of the present atoms -/

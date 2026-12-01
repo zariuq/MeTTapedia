@@ -66,14 +66,14 @@ theorem next_argument {User : Type} {Held : Nat → Work User → Prop} (laws : 
   | cons parameter unprocessed =>
     rcases parameter with ⟨formal, value⟩
     by_cases raw : demand formal = .raw
-    · simp only [nextArgument, remaining, if_pos raw]
+    · simp only [nextArgument, remaining, ite_eq_left raw]
       refine .inr ⟨_, rfl, ?_⟩
       intro item member
       cases List.mem_singleton.mp member
       exact laws.protect (laws.update control context origins frame rest held calls control
         {frame with remaining := unprocessed, ready := frame.ready ++ [value], index := frame.index + 1}
         (.refl _) rfl rfl) operations source
-    · simp only [nextArgument, remaining, if_neg raw]
+    · simp only [nextArgument, remaining, ite_eq_right raw]
       refine .inr ⟨_, rfl, ?_⟩
       intro item member
       cases List.mem_singleton.mp member

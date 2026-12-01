@@ -295,7 +295,7 @@ theorem parallelSplice {relation : String → String → Prop}
           by_cases selected : collectionType = declaration.parallelCollection
           · subst collectionType
             simpa only [Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical.parallelSplice,
-              beq_self_eq_true, if_true] using
+              beq_self_eq_true, ite_true] using
               elements.toForall₂
           · have selectedFalse :
                 (collectionType == declaration.parallelCollection) = false :=
@@ -410,13 +410,13 @@ theorem finishNormalizeReflectiveApply
   · cases aligned with
     | nil =>
         simp only [Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution.finishNormalizeReflectiveApply,
-          quoteHead, if_true]
+          quoteHead, ite_true]
         exact .apply constructor .nil
     | cons head tail =>
         cases tail with
         | cons second rest =>
             simp only [Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution.finishNormalizeReflectiveApply,
-              quoteHead, if_true]
+              quoteHead, ite_true]
             exact .apply constructor (.cons head (.cons second rest))
         | nil =>
             cases head with

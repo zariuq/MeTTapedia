@@ -431,13 +431,13 @@ def insert (c : Candidate V) : Tree V → Tree V
 private theorem mem_tags_insert {tags : List V} {v u : V} :
     u ∈ (if v ∈ tags then tags else v :: tags) ↔ u ∈ tags ∨ u = v := by
   by_cases hv : v ∈ tags
-  · rw [if_pos hv]
+  · rw [ite_eq_left hv]
     constructor
     · exact Or.inl
     · rintro (h | rfl)
       · exact h
       · exact hv
-  · rw [if_neg hv, List.mem_cons]
+  · rw [ite_eq_right hv, List.mem_cons]
     exact or_comm
 
 theorem shaped_insert {ps : List Path} {t : Tree V} (c : Candidate V) (h : Shaped ps t) :
@@ -459,15 +459,15 @@ theorem shaped_insert {ps : List Path} {t : Tree V} (c : Candidate V) (h : Shape
         refine ⟨rfl, fun u => ?_, hfree, fun u hu => ?_⟩
         · show Shaped ps (if u = v then insert c (tagged u) else tagged u)
           by_cases huv : u = v
-          · rw [if_pos huv]
+          · rw [ite_eq_left huv]
             exact ih (htag u)
-          · rw [if_neg huv]
+          · rw [ite_eq_right huv]
             exact htag u
         · show IsEmpty (if u = v then insert c (tagged u) else tagged u)
           rw [mem_tags_insert] at hu
           have huv : u ≠ v := fun e => hu (Or.inr e)
           have hut : u ∉ tags := fun m => hu (Or.inl m)
-          rw [if_neg huv]
+          rw [ite_eq_right huv]
           exact hidden u hut
       | none =>
         dsimp only
@@ -485,9 +485,9 @@ private theorem mem_traverse_tagged_insert {ps : List Path} {tagged : V → Tree
     x ∈ traverse (if u = v then insert c (tagged u) else tagged u) o ↔
       x ∈ traverse (tagged u) o ∨ (u = v ∧ x = c.id ∧ conflictsOn ps o c.pat = false) := by
   by_cases huv : u = v
-  · rw [if_pos huv, ih (hshaped u)]
+  · rw [ite_eq_left huv, ih (hshaped u)]
     simp [huv]
-  · rw [if_neg huv]
+  · rw [ite_eq_right huv]
     simp [huv]
 
 /-- Inserting an occurrence adds exactly its id, and only when the sampled positions

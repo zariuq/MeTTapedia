@@ -1,3 +1,4 @@
+import Batteries.Tactic.OpenPrivate
 import Mettapedia.Languages.MeTTa.HE.RawBindingReconciliation
 import Mettapedia.Languages.MeTTa.HE.RawBindingFrameRenaming
 import Mettapedia.Languages.MeTTa.HE.Spec.Bindings.ScopeObservation

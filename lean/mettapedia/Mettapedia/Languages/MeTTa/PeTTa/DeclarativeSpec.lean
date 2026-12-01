@@ -179,7 +179,7 @@ theorem arity_of_selected {program : Program} {head : String} {values : List Ato
   unfold clauses at member
   obtain ⟨equation, equationMember, selected⟩ := List.mem_filterMap.mp member
   by_cases same : equation.head = head
-  · simp only [same, if_true] at selected
+  · simp only [same, ite_true] at selected
     cases matched : SpaceSemantics.matchValue.matchValues [] equation.arguments values with
     | none => simp [matched] at selected
     | some bindings =>
@@ -208,7 +208,7 @@ theorem application_classified (program : Program) (head : String) (values : Lis
 theorem application_saturated {program : Program} {head : String} {values : List Atom}
     (saturated : values.length ∈ arities program head) :
     application program head values = .sequence (clauses program head values) [] := by
-  rw [application_classified, if_pos saturated]
+  rw [application_classified, ite_eq_left saturated]
 
 def readCases : List Atom → Option Cases
   | [] => some []

@@ -104,11 +104,11 @@ theorem successor?_accepted_iff (value : Nat) :
     (successor? value).isSome = true ↔ value + 1 < UInt64.size := by
   by_cases fits : value < UInt64.size
   · have wordView : (UInt64.ofNat value).toNat = value := UInt64.toNat_ofNat_of_lt' fits
-    simp only [successor?, encode?, if_pos fits, Option.bind_some, wordSuccessor?]
+    simp only [successor?, encode?, ite_eq_left fits, Option.bind_some, wordSuccessor?]
     by_cases nextFits : UInt64.ofNat value < maxWord
-    · simp only [if_pos nextFits, Option.isSome_some, true_iff]
+    · simp only [ite_eq_left nextFits, Option.isSome_some, true_iff]
       simpa only [wordView] using (wordSuccessor_guard _).mp nextFits
-    · simp only [if_neg nextFits, Option.isSome_none, Bool.false_eq_true, false_iff]
+    · simp only [ite_eq_right nextFits, Option.isSome_none, Bool.false_eq_true, false_iff]
       simpa only [wordView] using (not_congr (wordSuccessor_guard _)).mp nextFits
   · have cannot : ¬ value + 1 < UInt64.size := by omega
     simp [successor?, encode?, fits, cannot]

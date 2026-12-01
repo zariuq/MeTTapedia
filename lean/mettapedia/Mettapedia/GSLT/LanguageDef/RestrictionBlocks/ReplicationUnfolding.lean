@@ -142,7 +142,7 @@ theorem liftBVars_liftBVars (first second : Nat) (pattern : Pattern) :
   rw [liftBVars_eq_rename, liftBVars_eq_rename, liftBVars_eq_rename, rename_comp]
   congr 1
   funext index
-  simp only [Function.comp, shiftAbove, Nat.not_lt_zero, if_false]
+  simp only [Function.comp, shiftAbove, Nat.not_lt_zero, ite_false]
   omega
 
 /-- **Renaming outside an unfolded block** renames the block and the copy, the copy past the block's restrictions. -/
@@ -158,8 +158,8 @@ theorem unfoldWith_renameOuter (form copy : Prenex) (relabel : Nat → Nat) :
     refine rename_liftBVars_zero copies (fun index => ?_) component
     simp only [liftIndex]
     by_cases below : index < count
-    · rw [if_pos (by omega), if_pos below]
-    · rw [if_neg (by omega), if_neg below, show index + copies - (copies + count) = index - count by omega]
+    · rw [ite_eq_left (by omega), ite_eq_left below]
+    · rw [ite_eq_right (by omega), ite_eq_right below, show index + copies - (copies + count) = index - count by omega]
       omega
   · rw [liftIndex_liftIndex]
 

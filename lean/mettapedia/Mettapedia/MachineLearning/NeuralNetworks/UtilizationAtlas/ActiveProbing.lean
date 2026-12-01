@@ -308,7 +308,7 @@ theorem selectorOfFiberConstancy_sound
     SelectorSound observe decideFor
       (selectorOfFiberConstancy observe decideFor fallback hconstant) := by
   intro regime
-  rw [selectorOfFiberConstancy, dif_pos ⟨regime, rfl⟩]
+  rw [selectorOfFiberConstancy, dite_eq_left ⟨regime, rfl⟩]
   apply hconstant (Classical.choose (show ∃ candidate,
     observe candidate = observe regime from ⟨regime, rfl⟩)) regime
   exact Classical.choose_spec (show ∃ candidate,

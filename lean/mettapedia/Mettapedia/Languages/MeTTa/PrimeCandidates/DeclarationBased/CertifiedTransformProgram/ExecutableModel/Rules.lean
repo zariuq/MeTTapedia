@@ -178,10 +178,10 @@ theorem stage_sub {allowed allowed' : DeclName → Bool}
     change (if allowed name then allTypes name else none) = some type at declared
     change (if allowed' name then allTypes name else none) = some type
     by_cases h : allowed name = true
-    · rw [if_pos h] at declared
-      rw [if_pos (le name h)]
+    · rw [ite_eq_left h] at declared
+      rw [ite_eq_left (le name h)]
       exact declared
-    · rw [if_neg h] at declared
+    · rw [ite_eq_right h] at declared
       cases declared
   computation := by
     intro n l r step
@@ -253,7 +253,7 @@ theorem roles_inductive {T : DeclName} {cs : List (DeclName × List CtorField)}
     exact ⟨rfl, (Role.inductive.inj role).symm⟩
   · exfalso
     change (if T = numN then .inductive ctors else (behaviour T).role) = _ at role
-    rw [if_neg h] at role
+    rw [ite_eq_right h] at role
     generalize behaviour T = b at role
     cases b <;> cases role
 
@@ -261,9 +261,9 @@ theorem roles_inductive {T : DeclName} {cs : List (DeclName × List CtorField)}
 private theorem ite_of {α : Sort _} (P : α → Prop) {p : Prop} [Decidable p] {a b : α}
     (ha : P a) (hb : P b) : P (if p then a else b) := by
   by_cases h : p
-  · rw [if_pos h]
+  · rw [ite_eq_left h]
     exact ha
-  · rw [if_neg h]
+  · rw [ite_eq_right h]
     exact hb
 
 /-- A behaviour whose skeleton, if it computes, inspects only constructor forms. -/
@@ -291,7 +291,7 @@ theorem roles_onlyConstructors {c : DeclName} {arity : Nat} {inspect : InspectTr
   · subst h
     cases role
   · change (if c = numN then .inductive ctors else (behaviour c).role) = _ at role
-    rw [if_neg h] at role
+    rw [ite_eq_right h] at role
     generalize hb : behaviour c = b at role
     cases b with
     | computes k t =>

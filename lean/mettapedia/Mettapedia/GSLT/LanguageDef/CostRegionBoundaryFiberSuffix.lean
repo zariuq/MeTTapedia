@@ -662,7 +662,7 @@ theorem collectCostStaticBoundaryFibersAt_availabilitySuffix_of_scoped
                         source color targetFree inner outerContext constructor
                           arguments expected sourceConstructor decoded intrinsic
                             intrinsicEquation
-                    rw [if_pos quoted, commonEquation] at branch
+                    rw [ite_eq_left quoted, commonEquation] at branch
                     rw [branch] at smallCollected
                     contradiction
                 | some common =>
@@ -677,7 +677,7 @@ theorem collectCostStaticBoundaryFibersAt_availabilitySuffix_of_scoped
                           source color targetFree inner outerContext constructor
                             arguments expected sourceConstructor decoded intrinsic
                               intrinsicEquation
-                      rw [if_pos quoted, commonEquation] at branch
+                      rw [ite_eq_left quoted, commonEquation] at branch
                       simpa [expectedFibers] using branch
                     have largeProduced : collectCostStaticBoundaryFibersAt
                         source color targetFree (inner ++ ambient) outerContext
@@ -688,7 +688,7 @@ theorem collectCostStaticBoundaryFibersAt_availabilitySuffix_of_scoped
                           source color targetFree (inner ++ ambient) outerContext
                             constructor arguments expected sourceConstructor
                               decoded intrinsic intrinsicEquation
-                      rw [if_pos quoted, commonEquation] at branch
+                      rw [ite_eq_left quoted, commonEquation] at branch
                       simpa [expectedFibers] using branch
                     apply CostRegionBoundaryFibers.AvailabilitySuffix.congr
                       (Option.some.inj (smallProduced.symm.trans smallCollected))
@@ -709,7 +709,7 @@ theorem collectCostStaticBoundaryFibersAt_availabilitySuffix_of_scoped
                         source color targetFree inner outerContext constructor
                           arguments expected sourceConstructor decoded intrinsic
                             intrinsicEquation
-                    rw [if_neg quoted, smallRawEquation] at branch
+                    rw [ite_eq_right quoted, smallRawEquation] at branch
                     rw [branch] at smallCollected
                     contradiction
                 | some smallRaw =>
@@ -726,7 +726,7 @@ theorem collectCostStaticBoundaryFibersAt_availabilitySuffix_of_scoped
                               outerContext constructor arguments expected
                                 sourceConstructor decoded intrinsic
                                   intrinsicEquation
-                        rw [if_neg quoted, largeRawEquation] at branch
+                        rw [ite_eq_right quoted, largeRawEquation] at branch
                         rw [branch] at largeCollected
                         contradiction
                     | some largeRaw =>
@@ -758,7 +758,7 @@ theorem collectCostStaticBoundaryFibersAt_availabilitySuffix_of_scoped
                               source color targetFree inner outerContext
                                 constructor arguments expected sourceConstructor
                                   decoded intrinsic intrinsicEquation
-                          rw [if_neg quoted, smallRawEquation] at branch
+                          rw [ite_eq_right quoted, smallRawEquation] at branch
                           simpa [smallExpected] using branch
                         have largeProduced :
                             collectCostStaticBoundaryFibersAt source color
@@ -771,7 +771,7 @@ theorem collectCostStaticBoundaryFibersAt_availabilitySuffix_of_scoped
                                 outerContext constructor arguments expected
                                   sourceConstructor decoded intrinsic
                                     intrinsicEquation
-                          rw [if_neg quoted, largeRawEquation] at branch
+                          rw [ite_eq_right quoted, largeRawEquation] at branch
                           simpa [largeExpected] using branch
                         apply
                           CostRegionBoundaryFibers.AvailabilitySuffix.congr

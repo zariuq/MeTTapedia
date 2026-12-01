@@ -293,9 +293,9 @@ theorem commSuccessors_listed {term next : Pattern} (termIn : processes term)
       ⟨(canonP piRepBlock term).count, (canonP piRepBlock term).components ++ copiesOf input output⟩ ∈
         presentations (canon term) := by
     unfold canon presentations replicationPresentations
-    rw [if_pos termIn, decomposed]
+    rw [ite_eq_left termIn, decomposed]
     unfold presentationDepth
-    rw [if_pos (moleculeServers_of_flat fresh restrictFresh flat)]
+    rw [ite_eq_left (moleculeServers_of_flat fresh restrictFresh flat)]
     exact List.mem_map_of_mem ((mem_unfoldings _ _ _).mpr within)
   -- and the communication is one of its successors
   unfold communicate at communicated
@@ -367,7 +367,7 @@ theorem reduces_commSuccessors {term target : Pattern} (termIn : processes term)
   have sameStore : canonP piRepBlock term = canonP piRepBlock redex := by
     have canonSame := canonical.same termIn before
     unfold canon at canonSame
-    rw [if_pos termIn, if_pos redexIn] at canonSame
+    rw [ite_eq_left termIn, ite_eq_left redexIn] at canonSame
     obtain ⟨termTyped, termObject⟩ := typed_of_domain termIn
     exact toPattern_injective
       (canonFacts fresh restrictFresh termObject (restrictionsBind_of_typed (block := piRepBlock) term termTyped)).atomic
@@ -470,7 +470,7 @@ theorem reduces_commSuccessors {term target : Pattern} (termIn : processes term)
   have contractumIn := process_of_raw redexIn raw
   refine .trans _ _ _ (.symm _ _ after) (equivalent_of_canon_eq contractumIn nextIn ?_)
   unfold canon
-  rw [if_pos contractumIn, if_pos nextIn]
+  rw [ite_eq_left contractumIn, ite_eq_left nextIn]
   exact canonR_complete (block := piRepBlock) (typed_of_domain contractumIn).2 (typed_of_domain nextIn).2
     (restrictionsBind_of_typed (block := piRepBlock) _ (typed_of_domain contractumIn).1)
     (Relation.EqvGen.symm _ _ toContractum)

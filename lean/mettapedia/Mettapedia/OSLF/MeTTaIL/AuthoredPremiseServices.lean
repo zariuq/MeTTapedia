@@ -286,7 +286,7 @@ theorem routed_accepted_iff (scope handler : Lean.Name) (dynamic : DynamicProvid
   change (if requested = serviceHead then
     (if check scope handler dynamic plan bound type native nativeProof then some native else none) else none) = some output ↔ _
   by_cases role : requested = serviceHead
-  · rw [if_pos role]
+  · rw [ite_eq_left role]
     cases checked : check scope handler dynamic plan bound type native nativeProof with
     | false =>
         simp only [Bool.false_eq_true, ↓reduceIte, reduceCtorEq, false_iff]
@@ -299,7 +299,7 @@ theorem routed_accepted_iff (scope handler : Lean.Name) (dynamic : DynamicProvid
         exact ⟨fun same => ⟨role, same,
           (check_exact scope handler dynamic plan bound type native nativeProof).mp checked⟩,
           fun valid => valid.2.1⟩
-  · rw [if_neg role]
+  · rw [ite_eq_right role]
     simp only [reduceCtorEq, false_iff]
     intro valid
     exact role valid.1
@@ -310,7 +310,7 @@ theorem wrong_role_refused (scope handler : Lean.Name) (dynamic : DynamicProvide
     invokeRouted scope handler dynamic plan bound type requested native nativeProof = none := by
   change (if requested = serviceHead then
     (if check scope handler dynamic plan bound type native nativeProof then some native else none) else none) = none
-  rw [if_neg wrong]
+  rw [ite_eq_right wrong]
 
 /-- Application and both argument objects use the actual existing declared
 physical wire constructors. The role is operational service selection, never a

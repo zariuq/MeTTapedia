@@ -80,7 +80,7 @@ private theorem staticQueryStrength_eq_count_ratio
       else (crispEvidence holSatisfies W φ).pos /
         (crispEvidence holSatisfies W φ).total) =
       (Multiset.countP p W : ℝ≥0∞) / (W.card : ℝ≥0∞)
-  rw [crispEvidence_total holSatisfies W _, if_neg hcardENN]
+  rw [crispEvidence_total holSatisfies W _, ite_eq_right hcardENN]
   simp [crispEvidence, p]
 
 /-- The uniform empirical measure induced by a nonempty multiset is a probability measure. -/

@@ -809,11 +809,11 @@ theorem compileProgram?_exact (scope handler : Lean.Name) (dynamic : DynamicProv
       proof.ValidWith dynamic plan bound type claim.1 ∧ proof.target = claim.2 := by
   rw [compileProgram?_value]
   by_cases accepted : GeneralPremiseNativeEvidence.check dynamic plan bound type claim proof = true
-  · rw [if_pos accepted]
+  · rw [ite_eq_left accepted]
     have valid := (GeneralPremiseNativeEvidence.check_exact dynamic plan bound type claim proof).mp accepted
     simp only [Option.some.injEq]
     exact ⟨fun same => ⟨same.symm, valid⟩, fun pair => pair.1.symm⟩
-  · rw [if_neg accepted]
+  · rw [ite_eq_right accepted]
     constructor
     · intro impossible; cases impossible
     · intro valid

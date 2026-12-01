@@ -517,7 +517,7 @@ theorem forward_constructorFormula (rule : GrammarRule) : (constructorFormula ru
 /-- **The variable of a test at a polarity**, among `n` tests: one pair of variables per test. -/
 def pairVariable {n : ℕ} (index : Fin n) (polarity : Bool) : Fin (2 * n) :=
   ⟨2 * index.val + (if polarity then 0 else 1), by
-    cases polarity <;> (simp only [if_true, Bool.false_eq_true, if_false]; omega)⟩
+    cases polarity <;> (simp only [ite_true, Bool.false_eq_true, ite_false]; omega)⟩
 
 /-- **The closing formulas of `n` test formulas**: each test's formula at its positive variable, and its dual at its
 negative one. -/
@@ -527,7 +527,7 @@ def pairClosing {n : ℕ} (formulaOf : Fin n → Formula 0) (slot : Fin (2 * n))
 theorem pairClosing_positive {n : ℕ} (formulaOf : Fin n → Formula 0) (index : Fin n) :
     pairClosing formulaOf (pairVariable index true) = formulaOf index := by
   have parity : (2 * index.val + 0) % 2 = 0 := by omega
-  simp only [pairClosing, pairVariable, if_true, parity]
+  simp only [pairClosing, pairVariable, ite_true, parity]
   congr 2
   omega
 
@@ -535,7 +535,7 @@ theorem pairClosing_negative {n : ℕ} (formulaOf : Fin n → Formula 0) (index 
     pairClosing formulaOf (pairVariable index false) = (formulaOf index).dual := by
   have half : (2 * index.val + 1) / 2 = index.val := by omega
   have parity : (2 * index.val + 1) % 2 = 1 := by omega
-  simp only [pairClosing, pairVariable, Bool.false_eq_true, if_false, parity, one_ne_zero, if_false]
+  simp only [pairClosing, pairVariable, Bool.false_eq_true, ite_false, parity, one_ne_zero, ite_false]
   congr 2
   exact Fin.ext half
 

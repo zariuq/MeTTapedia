@@ -88,7 +88,7 @@ theorem query_expand_safe {allowed : List Token} {choice : Choice} {bound : List
   cases task with
   | start =>
       simp only [GeneralPremise.Query.expand, query_signature,
-        dif_neg (query_unregistered allowed choice bound initial), List.mem_singleton] at member
+        dite_eq_right (query_unregistered allowed choice bound initial), List.mem_singleton] at member
       subst next
       rfl
   | rows frame =>

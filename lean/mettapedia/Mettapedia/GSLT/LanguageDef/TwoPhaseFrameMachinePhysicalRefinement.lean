@@ -402,7 +402,7 @@ theorem runPhysical_compile [DecidableEq Token]
       runSource apartCheck source stack := by
   by_cases aligned : source.frame.instructions.length = stack.length
   · unfold runPhysical runSource compile
-    rw [if_pos aligned]
+    rw [ite_eq_left aligned]
     have bindersRefinement :
         runPhysicalBinders
             (compileBindsFrom 0 source.frame.instructions) stack
@@ -448,7 +448,7 @@ theorem runPhysical_compile [DecidableEq Token]
       runBinders_eq_none_of_length_ne
         source.frame.instructions stack emptySubstitution aligned
     unfold runPhysical runSource compile
-    rw [if_neg aligned]
+    rw [ite_eq_right aligned]
     simp [sourceRejected]
 
 def physicalFrameRealization [DecidableEq Token]

@@ -80,7 +80,7 @@ theorem printed_preferred (e : Setoid A) (written : Finset A) (edge : A → A �
     printed e written edge score c ∈ eligibleMembers (members e written c) edge ∧
       ∀ a ∈ eligibleMembers (members e written c) edge, score (printed e written edge score c) ≤ score a := by
   classical
-  rw [printed, dif_pos nonempty]
+  rw [printed, dite_eq_left nonempty]
   exact (Finset.exists_min_image (eligibleMembers (members e written c) edge) score
     (eligible_nonempty nonempty)).choose_spec
 
@@ -93,7 +93,7 @@ theorem printed_preferred (e : Setoid A) (written : Finset A) (edge : A → A �
     have member : printed e written edge score c ∈ members e written c :=
       (Finset.mem_filter.mp eligible).1
     exact (Finset.mem_filter.mp member).2
-  · rw [printed, dif_neg someWritten]
+  · rw [printed, dite_eq_right someWritten]
     exact Quotient.out_eq c
 
 theorem same_print_iff (e : Setoid A) (written : Finset A) (edge : A → A → Prop)

@@ -299,8 +299,8 @@ theorem elabEC_congr : ∀ (t : Src S X) (env env' : REnv X) (pos : Owner),
       intro y hy
       unfold REnv.update
       by_cases hown : y ∈ crossOwn xs (Src.uses b) (Src.uses b).dedup
-      · simp only [hown, if_true]
-      · simp only [hown, if_false]
+      · simp only [hown, ite_true]
+      · simp only [hown, ite_false]
         apply h
         simp only [freeEC]
         refine mem_crossing_of_not_mem_crossOwn ?_ hown
@@ -336,7 +336,7 @@ theorem elabEC_congr : ∀ (t : Src S X) (env env' : REnv X) (pos : Owner),
             unfold REnv.update
             by_cases hmem : y ∈ y₀ :: ys
             · simp [hmem]
-            · simp only [hmem, if_false]
+            · simp only [hmem, ite_false]
               exact h y (Or.inr ⟨hy, by rw [hcons]; exact hmem⟩)
           rw [elabEC_congr p _ _ _ (fun y hy => hupd _ y (Or.inl hy)),
             elabEC_congr b _ _ _ (fun y hy => hupd _ y (Or.inr hy)), hw]
@@ -362,8 +362,8 @@ theorem elabEC_congr : ∀ (t : Src S X) (env env' : REnv X) (pos : Owner),
       intro y hy
       unfold REnv.update
       by_cases hm : y ∈ y₀ :: ys
-      · simp only [hm, if_true]
-      · simp only [hm, if_false]
+      · simp only [hm, ite_true]
+      · simp only [hm, ite_false]
         exact h y ⟨hy, hm⟩
   | .form _ b, env, env', pos, h => by
       simp only [elabEC, formedLam]
@@ -371,7 +371,7 @@ theorem elabEC_congr : ∀ (t : Src S X) (env env' : REnv X) (pos : Owner),
       apply elabEC_congr b
       intro y hy
       unfold REnv.update
-      simp only [List.not_mem_nil, if_false]
+      simp only [List.not_mem_nil, ite_false]
       exact h y hy
 
 /-- A closure with no crossing set elaborates identically in every context. -/
@@ -417,8 +417,8 @@ theorem elabLF_congr : ∀ (t : Src S X) (env env' : REnv X) (cr : List X) (pos 
       intro y hy
       unfold REnv.update
       by_cases hown : y ∈ crossOwn xs (Src.uses b) []
-      · simp only [hown, if_true]
-      · simp only [hown, if_false]
+      · simp only [hown, ite_true]
+      · simp only [hown, ite_false]
         exact h y (by simp only [freeLF, List.mem_filter, decide_eq_true_eq]; exact ⟨hy, hown⟩)
   | .app f a, env, env', cr, pos, h => by
       simp only [freeLF, List.mem_append] at h
@@ -448,7 +448,7 @@ theorem elabLF_congr : ∀ (t : Src S X) (env env' : REnv X) (cr : List X) (pos 
             unfold REnv.update
             by_cases hmem : y ∈ y₀ :: ys
             · simp [hmem]
-            · simp only [hmem, if_false]
+            · simp only [hmem, ite_false]
               exact h y (Or.inr ⟨hy, hmem⟩)
           rw [elabLF_congr p _ _ _ _ (fun y hy => hupd _ y (Or.inl hy)),
             elabLF_congr b _ _ _ _ (fun y hy => hupd _ y (Or.inr hy)), hw]
@@ -475,8 +475,8 @@ theorem elabLF_congr : ∀ (t : Src S X) (env env' : REnv X) (cr : List X) (pos 
       intro y hy
       unfold REnv.update
       by_cases hm : y ∈ y₀ :: ys
-      · simp only [hm, if_true]
-      · simp only [hm, if_false]
+      · simp only [hm, ite_true]
+      · simp only [hm, ite_false]
         exact h y ⟨hy, hm⟩
   | .form _ b, env, env', cr, pos, h => by
       simp only [elabLF, formedLam]
@@ -484,7 +484,7 @@ theorem elabLF_congr : ∀ (t : Src S X) (env env' : REnv X) (cr : List X) (pos 
       apply elabLF_congr b
       intro y hy
       unfold REnv.update
-      simp only [List.not_mem_nil, if_false]
+      simp only [List.not_mem_nil, ite_false]
       exact h y hy
 
 /-! ## The cone law for the evaluator -/

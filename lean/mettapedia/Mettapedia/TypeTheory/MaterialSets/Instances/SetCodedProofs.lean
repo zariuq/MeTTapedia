@@ -123,13 +123,13 @@ noncomputable def extend {X : Elements U} (F : El (Mem U) X → Elements U) (x :
 theorem extend_el {X : Elements U} (F : El (Mem U) X → Elements U) (a : El (Mem U) X) :
     extend closed F a.1.1 = (F a).1 := by
   unfold extend
-  rw [dif_pos (mem_of_proof U a.2)]
+  rw [dite_eq_left (mem_of_proof U a.2)]
   exact congrArg (fun c => (F c).1) (El.ext (propositional U) rfl)
 
 theorem extend_mem {X : Elements U} (F : El (Mem U) X → Elements U) (x : ZFSet.{u})
     (hx : x ∈ X.1) : extend closed F x ∈ U := by
   unfold extend
-  rw [dif_pos hx]
+  rw [dite_eq_left hx]
   exact (F _).2
 
 noncomputable def dependentReplacement : DependentReplacement (Mem U) where

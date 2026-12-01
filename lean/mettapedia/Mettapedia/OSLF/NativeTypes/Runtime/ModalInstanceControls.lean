@@ -136,7 +136,7 @@ theorem formed (permit : Bool) :
   apply Mettapedia.OSLF.NativeTypes.Decision.Admission.Formed.atom
   change (generated.modalFormer? schema (codes permit).actualInputs).isSome = true
   unfold Mettapedia.OSLF.NativeTypes.Generation.Generated.modalFormer?
-  rw [if_pos ⟨Mettapedia.OSLF.NativeTypes.Instances.Partrec.Generated.generated_equation_admission,
+  rw [ite_eq_left ⟨Mettapedia.OSLF.NativeTypes.Instances.Partrec.Generated.generated_equation_admission,
     rfl, Mettapedia.OSLF.NativeTypes.Generation.generated_schema_admitted actual_schema⟩]
   split
   · rename_i absent

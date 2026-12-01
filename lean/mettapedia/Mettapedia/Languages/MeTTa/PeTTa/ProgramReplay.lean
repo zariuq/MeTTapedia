@@ -1521,20 +1521,20 @@ theorem step_exact (source target : State) : step source = some target ↔ Trans
       rw [← targetEq]
       have execution := (Eval.step_iff_transition _ _ _).mp computed
       by_cases entry : AtEntry source.2
-      · simp only [activeRows, if_pos entry] at execution ⊢
+      · simp only [activeRows, ite_eq_left entry] at execution ⊢
         exact .entered _ (SpaceSemantics.index_exact _) entry execution
-      · simp only [activeRows, if_neg entry] at execution ⊢
+      · simp only [activeRows, ite_eq_right entry] at execution ⊢
         exact .retained _ (SpaceSemantics.index_exact _) entry execution
   · intro actual
     cases actual with
     | retained program declarations ordinary execution =>
       have same := declarations.unique (SpaceSemantics.index_exact _)
       subst same
-      simp only [step, activeRows, if_neg ordinary, transition_step execution, Option.map_some]
+      simp only [step, activeRows, ite_eq_right ordinary, transition_step execution, Option.map_some]
     | entered program declarations entry execution =>
       have same := declarations.unique (SpaceSemantics.index_exact _)
       subst same
-      simp only [step, activeRows, if_pos entry, transition_step execution, Option.map_some]
+      simp only [step, activeRows, ite_eq_left entry, transition_step execution, Option.map_some]
 
 def decode (packet : Packet) : State := (packet.1, packet.2.decode)
 

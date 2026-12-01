@@ -327,7 +327,7 @@ theorem generated_check_conclusive {sort : signature.Srt} (term : Term signature
   | error reason => rw [elaborated] at formedCheck; cases formedCheck
   | ok judgment =>
       refine ⟨answer, ?_⟩
-      simp only [Generated.checkFormula, elaborated, admitted, formulaReadout, sourceAdmitted, if_true]
+      simp only [Generated.checkFormula, elaborated, admitted, formulaReadout, sourceAdmitted, ite_true]
       exact congrArg (fun result => match result with
         | some value => CheckResult.decided value
         | none => CheckResult.unknown) observed

@@ -357,7 +357,7 @@ private theorem reference_constant_checked {context : TheoryContext}
   change (if theoremFormedB result.context.signature
       (ExportReplay.instanceCertificates result.context.signature) result.output.definitionTheorem then
     some (⟨result.context, [result.output.definitionTheorem]⟩ : ProofExecution.Registered.Output) else none) = _
-  rw [if_pos formed]
+  rw [ite_eq_left formed]
 
 private theorem truthCommand_checked (cache : Array Theorem) :
     (ProofExecution.Registered.Command.constant ("hol-light-export", 0) (Name.global "T")

@@ -710,7 +710,7 @@ theorem reifyWith_canonicalizeByDepths
                 collectionType = declaration.parallelCollection
             · subst collectionType
               simp only [canonicalizeByDepths, reifyWith,
-                beq_self_eq_true, if_true]
+                beq_self_eq_true, ite_true]
               rw [cospan.reifyWith_collapseParallel]
               rw [cospan.reifyWith_normalizeParallelElementsBy, listFactor]
             · have notParallel :
@@ -836,7 +836,7 @@ theorem mem_freeFvarNames_canonicalizeByDepths_iff
             by_cases selected :
                 collectionType = declaration.parallelCollection
             · subst collectionType
-              simp only [canonicalizeByDepths, beq_self_eq_true, if_true]
+              simp only [canonicalizeByDepths, beq_self_eq_true, ite_true]
               rw [mem_freeFvarNames_collapseParallel_iff,
                 mem_flatMap_freeFvarNames_normalizeParallelElementsBy_iff]
               simpa [Pattern.freeFvarNames] using listSupport
@@ -1452,7 +1452,7 @@ theorem substituteAt_canonicalizeByAt_parallel_eq_of_perm
           (.collection declaration.parallelCollection rightPatterns none)) := by
   simp only [
     Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical.canonicalizeByAt,
-    beq_self_eq_true, if_true]
+    beq_self_eq_true, ite_true]
   exact
     cospan.substituteAt_collapseParallel_normalizeParallelElementsBy_commonSemanticPatternKeyAt_eq_of_perm
       source availableDepth declaration permutation
@@ -3032,7 +3032,7 @@ theorem reifyWith_canonicalizeByDepths_semanticPatternKeyAt
                   declaration availableDepth scopeDepth element).mpr
                     (elementCovered element elementMembership)
               simp only [canonicalizeByDepths,
-                CostStaticAtomKeyCospan.reifyWith, beq_self_eq_true, if_true]
+                CostStaticAtomKeyCospan.reifyWith, beq_self_eq_true, ite_true]
               rw [cospan.reifyWith_collapseParallel]
               rw [environment.reifyWith_normalizeParallelElementsBy_semanticPatternKeyAt
                 cospan leg commutes availableDepth declaration

@@ -107,7 +107,7 @@ def truncate (n : ℕ) : Trajectory → (Fin n → Step) :=
 
 /-- Truncation is measurable. -/
 theorem truncate_measurable (n : ℕ) : Measurable (truncate n) := by
-  apply measurable_pi_lambda
+  apply Measurable.of_eval
   intro i
   exact measurable_pi_apply i.val
 
@@ -132,7 +132,7 @@ theorem sigmaAlgebraUpTo_mono {i j : ℕ} (hij : i ≤ j) :
   constructor
   · -- Measurability: proj is measurable, so preimage of measurable set is measurable
     have h_proj_meas : Measurable proj := by
-      apply measurable_pi_lambda
+      apply Measurable.of_eval
       intro k
       have hk : k.val < j := Nat.lt_of_lt_of_le k.isLt hij
       exact measurable_pi_apply (Fin.mk k.val hk)
@@ -1006,7 +1006,7 @@ def stepToIic0 : Step ≃ (Π i : Iic 0, StepFamily i) where
 
 /-- stepToIic0 is measurable. -/
 theorem stepToIic0_measurable : Measurable stepToIic0 := by
-  apply measurable_pi_lambda
+  apply Measurable.of_eval
   intro _
   exact measurable_id
 

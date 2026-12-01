@@ -240,15 +240,15 @@ theorem prepare_ready (alphabet : Alphabet) (trie : Trie) (pending : List Value)
   | cons target tail =>
     rw [prepare.eq_def]
     by_cases stopped : terminal trie = true
-    · simp only [if_pos stopped]
+    · simp only [ite_eq_left stopped]
       exact Ready.pure _
-    · simp only [if_neg stopped]
+    · simp only [ite_eq_right stopped]
       by_cases flexible : classify alphabet target = .unifying
-      · simp only [if_pos flexible]
+      · simp only [ite_eq_left flexible]
         apply scanBranches_ready
         intro (stored,child) state
         exact tryStored_ready state stored target _ (prepare_ready alphabet child.1 tail)
-      · simp only [if_neg flexible]
+      · simp only [ite_eq_right flexible]
         cases equalBranches alphabet trie target with
         | none => exact Ready.pure _
         | some choices =>

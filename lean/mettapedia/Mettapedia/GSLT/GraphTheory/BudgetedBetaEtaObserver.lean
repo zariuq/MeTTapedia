@@ -107,15 +107,15 @@ theorem eq_shift_of_unshift : ∀ {term result : LambdaTerm} {cutoff : ℕ},
   | .var n, result, cutoff, found => by
       simp only [unshift] at found
       by_cases below : n < cutoff
-      · rw [if_pos below] at found
+      · rw [ite_eq_left below] at found
         injection found with found
         subst found
         exact (shift_var_lt n 1 cutoff below).symm
-      · rw [if_neg below] at found
+      · rw [ite_eq_right below] at found
         by_cases same : n = cutoff
-        · rw [if_pos same] at found
+        · rw [ite_eq_left same] at found
           cases found
-        · rw [if_neg same] at found
+        · rw [ite_eq_right same] at found
           injection found with found
           subst found
           rw [shift_var_ge (n - 1) 1 cutoff (by omega)]
@@ -148,10 +148,10 @@ theorem unshift_shift : ∀ (term : LambdaTerm) (cutoff : ℕ),
   | .var n, cutoff => by
       by_cases below : n < cutoff
       · rw [shift_var_lt n 1 cutoff below]
-        simp only [unshift, if_pos below]
+        simp only [unshift, ite_eq_left below]
       · rw [shift_var_ge n 1 cutoff (by omega)]
         simp only [unshift]
-        rw [if_neg (by omega), if_neg (by omega)]
+        rw [ite_eq_right (by omega), ite_eq_right (by omega)]
         rfl
   | .lam body, cutoff => by
       rw [shift_lam]
@@ -489,6 +489,6 @@ theorem unrestricted_omega_incomplete (fuel : ℕ) :
     rw [noPair]
     decide
   unfold NormalFormObserver.verdict
-  rw [if_pos ⟨trivial, trivial⟩, dif_neg notFound]
+  rw [ite_eq_left ⟨trivial, trivial⟩, dite_eq_right notFound]
 
 end Mettapedia.GSLT.GraphTheory.BetaEta

@@ -150,7 +150,7 @@ theorem distance_le_half_of_mayReturn_agreement {Γ : Ctx sig} {left right : Exp
   · have equalReading := zero_budget_observation test.2 zero same
     change (if MayReturn (test.2.plug left) ↔ MayReturn (test.2.plug right) then (0 : ℝ)
       else testWeight test) ≤ _
-    rw [if_pos equalReading]
+    rw [ite_eq_left equalReading]
     norm_num
   · have positive : 1 ≤ test.2.budget := Nat.one_le_iff_ne_zero.mpr zero
     have decreasing := pow_le_pow_of_le_one (by norm_num : (0 : ℝ) ≤ 1 / 2)

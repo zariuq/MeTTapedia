@@ -78,7 +78,7 @@ theorem services_related : ServicesRelated controlWorlds Protected cold warm := 
   subst secondKey
   cases firstKey with
   | true =>
-      simpa only [cold, warm, if_true, controlWorlds] using
+      simpa only [cold, warm, ite_true, controlWorlds] using
         TypeReadQueryServices.annotation source external source_safe world first second supplies (.symbol "K")
           ⟨by simp [atomVariables], by simp [atomVariables]⟩
   | false =>

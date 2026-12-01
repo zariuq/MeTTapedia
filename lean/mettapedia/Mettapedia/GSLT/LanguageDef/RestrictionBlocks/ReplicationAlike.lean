@@ -77,19 +77,19 @@ theorem exists_injective_agree (relabel : Nat → Nat) (bound : Nat) (inside : N
     have := List.le_sum_of_mem (List.mem_map_of_mem (f := relabel) (List.mem_range.mpr below))
     omega
   refine ⟨fun index => if index < bound ∧ inside index then relabel index else top + index, ?_,
-    fun index below holds => if_pos ⟨below, holds⟩⟩
+    fun index below holds => ite_eq_left ⟨below, holds⟩⟩
   intro first second same
   simp only at same
   by_cases firstIn : first < bound ∧ inside first <;> by_cases secondIn : second < bound ∧ inside second
-  · rw [if_pos firstIn, if_pos secondIn] at same
+  · rw [ite_eq_left firstIn, ite_eq_left secondIn] at same
     exact injOn first second firstIn.1 firstIn.2 secondIn.1 secondIn.2 same
-  · rw [if_pos firstIn, if_neg secondIn] at same
+  · rw [ite_eq_left firstIn, ite_eq_right secondIn] at same
     have := bigger first firstIn.1
     omega
-  · rw [if_neg firstIn, if_pos secondIn] at same
+  · rw [ite_eq_right firstIn, ite_eq_left secondIn] at same
     have := bigger second secondIn.1
     omega
-  · rw [if_neg firstIn, if_neg secondIn] at same
+  · rw [ite_eq_right firstIn, ite_eq_right secondIn] at same
     omega
 
 /-- **A renaming injective on the free names of some patterns renames them as an injective renaming does.** -/
@@ -551,12 +551,12 @@ theorem normal_similar {first second : Prenex} (similar : SimilarR block first s
   -- the restrictions reordered
   have preserving : Preserving count count (Prenex.permute count order) := by
     refine ⟨permute_injective isOrder, fun index below => ?_, fun index above => ?_⟩
-    · rw [Prenex.permute, if_pos below]
+    · rw [Prenex.permute, ite_eq_left below]
       have lengthIs := isOrder.length_eq
       simp only [List.length_range] at lengthIs
       rw [List.getD_eq_getElem _ _ (by omega)]
       exact List.mem_range.mp (isOrder.subset (List.getElem_mem _))
-    · rw [Prenex.permute, if_neg (by omega)]
+    · rw [Prenex.permute, ite_eq_right (by omega)]
       exact above
   have reorderedMass : (Prenex.mk count (components.map (rename (Prenex.permute count order)))).mass =
       (Prenex.mk count components).mass := by
@@ -570,7 +570,7 @@ theorem normal_similar {first second : Prenex} (similar : SimilarR block first s
       normal block ⟨count, components⟩ := by
     rw [normalIs, normalIs', renameOuter_of_id fun index => by
       unfold pruneRelabel
-      rw [Prenex.permute, if_neg (by omega)]
+      rw [Prenex.permute, ite_eq_right (by omega)]
       omega]
   -- the components replaced by alike ones
   have middleMass : (Prenex.mk count middle).mass = (Prenex.mk count components').mass := by

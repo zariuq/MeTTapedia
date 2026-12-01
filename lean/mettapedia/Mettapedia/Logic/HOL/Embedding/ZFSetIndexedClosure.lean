@@ -29,7 +29,7 @@ theorem range_mem_of_index {I : Type v} [Small.{u} I]
     if present : ∃ i, index i = x then f present.choose else ∅
   have atIndex (i : I) : decode (index i) = f i := by
     dsimp only [decode]
-    rw [dif_pos ⟨i, rfl⟩]
+    rw [dite_eq_left ⟨i, rfl⟩]
     congr 1
     exact injective (Exists.choose_spec (show ∃ j, index j = index i from ⟨i, rfl⟩))
   have equality : replacement (ZFSet.range index) decode = ZFSet.range f := by

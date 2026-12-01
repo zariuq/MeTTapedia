@@ -44,7 +44,7 @@ private theorem lookup_filter (keep : List String) (key : String) :
         by_cases same : key = name
         · subst key
           simp only [List.filter_cons, admitted, ↓reduceIte,
-            List.lookup_cons, BEq.rfl, if_pos included]
+            List.lookup_cons, BEq.rfl, ite_eq_left included]
         · have distinct : (key == name) = false := by simpa using same
           simpa only [List.filter_cons, admitted, ↓reduceIte,
             List.lookup_cons, distinct] using ih
@@ -52,7 +52,7 @@ private theorem lookup_filter (keep : List String) (key : String) :
         by_cases same : key = name
         · subst key
           simpa only [List.filter_cons, refused, Bool.false_eq_true, ↓reduceIte,
-            List.lookup_cons, BEq.rfl, if_neg included] using ih
+            List.lookup_cons, BEq.rfl, ite_eq_right included] using ih
         · have distinct : (key == name) = false := by simpa using same
           simpa only [List.filter_cons, refused, Bool.false_eq_true, ↓reduceIte,
             List.lookup_cons, distinct] using ih

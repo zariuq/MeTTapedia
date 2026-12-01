@@ -136,7 +136,7 @@ theorem validateRulePatterns_noPremises_eq_nil
       left right = [] := by
   unfold LanguageDef.validateRulePatterns
   simp only [List.flatMap_nil, List.append_nil,
-    List.all_nil, Bool.and_true, leftScoped, rightScoped, if_true,
+    List.all_nil, Bool.and_true, leftScoped, rightScoped, ite_true,
     List.nil_append, List.append_eq_nil_iff]
   refine ⟨⟨⟨?_, ?_⟩, ?_⟩, ?_⟩
   · apply List.flatMap_eq_nil_iff.mpr

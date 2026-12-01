@@ -925,7 +925,7 @@ theorem checkRequest_exact (claim : Judgment) (word : List Alphabet) :
   | some packet =>
       rcases packet with ⟨found, wire⟩
       by_cases valid : encodeRequest found wire = word ∧ checkWire found wire = true
-      · simp only [checkRequest, decoded, Bind.bind, Option.bind, if_pos valid, Option.some.injEq]
+      · simp only [checkRequest, decoded, Bind.bind, Option.bind, ite_eq_left valid, Option.some.injEq]
         constructor
         · intro sameClaim
           cases sameClaim
@@ -936,7 +936,7 @@ theorem checkRequest_exact (claim : Judgment) (word : List Alphabet) :
           change decodeWith request (encodeRequest claim (Tree.encodeDerivation derivation)) = _ at recovered
           rw [exactWord, decoded] at recovered
           exact congrArg Prod.fst (Option.some.inj recovered)
-      · simp only [checkRequest, decoded, Bind.bind, Option.bind, if_neg valid]
+      · simp only [checkRequest, decoded, Bind.bind, Option.bind, ite_eq_right valid]
         constructor
         · intro impossible; cases impossible
         · rintro ⟨derivation, exactWord⟩

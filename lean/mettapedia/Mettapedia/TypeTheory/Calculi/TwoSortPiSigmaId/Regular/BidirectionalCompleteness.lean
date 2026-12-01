@@ -296,7 +296,7 @@ theorem RegularInferred.asFormedType?_complete_of_conversion
   have accepted : decideRegularConversion context inferred.status (.top rfl) = true :=
     (decideRegularConversion_correct context inferred.status (.top rfl)).2
       conversion
-  rw [dif_pos accepted]
+  rw [dite_eq_left accepted]
   exact ⟨_, rfl⟩
 
 /-- Literal synthesis of the upper sort is the reflexive special case. -/
@@ -713,7 +713,7 @@ theorem checkRegularTop_complete {Γ : Ctx n} (context : RegularCtx Γ)
   have accepted : decideRegularConversion context inferred.status (.top rfl) = true :=
     (decideRegularConversion_correct context inferred.status (.top rfl)).2
       conversion'
-  rw [dif_pos accepted]
+  rw [dite_eq_left accepted]
   exact ⟨_, rfl⟩
 
 /-- Completeness reaches the actual certificate-free publication bit, not a
@@ -727,7 +727,7 @@ theorem regularCheckBool_complete {Γ : Ctx n} {context : RegularCtx Γ}
       rcases checkRegularTop_complete context termSynth.complete conversion with
         ⟨checked, computed⟩
       unfold regularCheckBool checkRegularType
-      rw [dif_pos rfl, computed]
+      rw [dite_eq_left rfl, computed]
       rfl
   | formed expectedSynth expectedSort termCheck =>
       have expectedFormed := expectedSynth.sound
@@ -743,7 +743,7 @@ theorem regularCheckBool_complete {Γ : Ctx n} {context : RegularCtx Γ}
         ⟨formed, formedComputed⟩
       rcases termCheck.complete formed.down with ⟨checked, checkedComputed⟩
       unfold regularCheckBool checkRegularType
-      rw [dif_neg expectedNotTop, expectedComputed]
+      rw [dite_eq_right expectedNotTop, expectedComputed]
       dsimp [Pure.pure, Bind.bind, Except.instMonad, Except.pure, Except.bind]
       rw [formedComputed]
       dsimp [Pure.pure, Bind.bind, Except.instMonad, Except.pure, Except.bind]
@@ -1204,10 +1204,10 @@ theorem checkRegularType_reflects {Γ : Ctx n} (context : RegularCtx Γ)
   by_cases top : expected = .u1
   · subst expected
     unfold checkRegularType at computed
-    rw [dif_pos rfl] at computed
+    rw [dite_eq_left rfl] at computed
     exact checkRegularTop_reflects context term checked computed
   · unfold checkRegularType at computed
-    rw [dif_neg top] at computed
+    rw [dite_eq_right top] at computed
     cases expectedComputed : inferRegularType context expected with
     | error failure =>
         rw [expectedComputed] at computed

@@ -148,7 +148,7 @@ def finiteFit (cutoff input : Nat) : Nat :=
 
 theorem finiteFit_training (cutoff input : Nat) (within : input ≤ cutoff) :
     finiteFit cutoff input = Source.double input := by
-  simp only [finiteFit, if_pos within]
+  simp only [finiteFit, ite_eq_left within]
 
 theorem finiteFit_fails_universal (cutoff : Nat) :
     Source.half (finiteFit cutoff (cutoff + 1)) ≠ cutoff + 1 := by

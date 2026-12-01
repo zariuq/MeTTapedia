@@ -36,7 +36,7 @@ mutual
     | op operator arguments =>
       obtain ⟨entries, matched, consistent, covered⟩ := assignments_list_instance substitution arguments
       refine ⟨entries,?_,consistent,covered⟩
-      simpa only [TypeSubst.apply_op,assignments,(TypeOp.same_eq_true_iff _ _).mpr rfl,if_true] using matched
+      simpa only [TypeSubst.apply_op,assignments,(TypeOp.same_eq_true_iff _ _).mpr rfl,ite_true] using matched
   termination_by sizeOf schema
 
   theorem assignments_list_instance (substitution : TypeSubst) (schemas : List Ty) :

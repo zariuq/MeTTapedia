@@ -167,7 +167,7 @@ private theorem authorize_success {adapter : Adapter} {supplied expected : Snaps
 private theorem authorize_expected (adapter : Adapter) (expected : Snapshot) (fragment : LanguageFragment)
     (earned : Installed) : authorize adapter expected expected fragment fragment earned = .ok earned := by
   unfold authorize
-  rw [if_pos rfl, if_pos rfl]
+  rw [ite_eq_left rfl, ite_eq_left rfl]
 
 /-- **The scoped λ request installs its earned profile.** -/
 theorem generate_scopedLambda (configuration : Mettapedia.OSLF.NativeTypes.Instances.Lambda.Driver.Configuration)

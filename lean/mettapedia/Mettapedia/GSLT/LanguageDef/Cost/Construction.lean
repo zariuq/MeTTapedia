@@ -116,7 +116,7 @@ theorem costClosureConstructorName_signed_ne_base (source : WrappableIGSLT) :
     exact (costBaseConstructorName_ne_apparatus
       source.cut.environment.constructor.1.label "signed").symm
   rw [costClosureConstructorName]
-  simp only [notProgram, notEnvironment, false_or, if_false]
+  simp only [notProgram, notEnvironment, false_or, ite_false]
   exact (costBaseConstructorName_ne_wrapped _ _).symm
 
 @[simp]
@@ -311,7 +311,7 @@ theorem costClosureConstructorName_of_nonprincipal (source : WrappableIGSLT)
     source.costClosureConstructorName constructor.label =
       costWrappedConstructorName constructor.label := by
   unfold costClosureConstructorName
-  rw [if_neg]
+  rw [ite_eq_right]
   exact fun equality => equality.elim notProgram notEnvironment
 
 @[simp]
@@ -558,7 +558,7 @@ theorem costClosureConstructorChoice
       exact
         ((source.costContinuationRetyping.mem_wrappedConstructors_iff
           authored).1 wrapped).1 program
-    rw [if_neg notWrapped, ruleEquality]
+    rw [ite_eq_right notWrapped, ruleEquality]
     exact source.costClosureConstructorName_program.symm
   · by_cases environment :
         authored = source.costInteractionCut.environment.constructor
@@ -576,7 +576,7 @@ theorem costClosureConstructorChoice
         exact
           ((source.costContinuationRetyping.mem_wrappedConstructors_iff
             authored).1 wrapped).2 environment
-      rw [if_neg notWrapped, ruleEquality]
+      rw [ite_eq_right notWrapped, ruleEquality]
       exact source.costClosureConstructorName_environment.symm
     · have wrapped :
           rule.label ∈ source.costContinuationRetyping.wrappedLabels := by
@@ -586,7 +586,7 @@ theorem costClosureConstructorChoice
         exact
           (source.costContinuationRetyping.mem_wrappedConstructors_iff
             authored).2 ⟨program, environment⟩
-      rw [if_pos wrapped]
+      rw [ite_eq_left wrapped]
       exact
         (source.costClosureConstructorName_of_nonprincipalAuthored
           authored program environment).symm
@@ -924,7 +924,7 @@ mutual
                 Function.comp_def, costBaseConstructor_def,
                 costBaseLanguageDefSymbolMap, mapTypeExpr,
                 costClosureSymbols, costClosureSortName,
-                costBaseSortName_ne_wrapped, if_false] using target
+                costBaseSortName_ne_wrapped, ite_false] using target
             · have generatedLabelEquality :=
                 congrArg GrammarRule.label ruleEquality
               exact False.elim
@@ -1193,7 +1193,7 @@ theorem costBaseMappedRedex_retyped (source : WrappableIGSLT) :
         exact lookup)
   simpa only [mapPattern_mapPatternSchemaNames, List.map_nil,
     mapTypeExpr, costClosureSymbols, costClosureSortName,
-    costBaseSortName_ne_wrapped, if_false] using renamed
+    costBaseSortName_ne_wrapped, ite_false] using renamed
 
 private theorem costApparatusConstructor_not_selected
     (source : WrappableIGSLT) (rule : GrammarRule) (suffix : String)

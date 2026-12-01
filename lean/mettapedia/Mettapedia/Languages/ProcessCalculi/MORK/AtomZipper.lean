@@ -223,7 +223,7 @@ private theorem descendExprChild_collection_aux
     some ⟨tl[i], ⟨(tl.take i).reverse ++ [hd], tl.drop (i + 1)⟩ :: ctx⟩ := by
   simp only [descendExprChild?]
   have hlen : i + 1 < (hd :: tl).length := by simp; omega
-  rw [dif_pos hlen]
+  rw [dite_eq_left hlen]
   congr 1
   · simp [List.getElem_cons_succ, List.take_succ_cons, List.reverse_cons,
          List.drop_succ_cons]

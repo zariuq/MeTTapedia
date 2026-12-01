@@ -33,10 +33,10 @@ theorem expand_visit_origin (request : Request) (state : State request) (task : 
       | nil => simp only [expand, List.not_mem_nil] at member
       | cons edge tail =>
           by_cases backward : representative.pattern = edge.receipt.target
-          · simp only [expand, dif_pos backward, List.not_mem_nil] at member
+          · simp only [expand, dite_eq_left backward, List.not_mem_nil] at member
           · by_cases forward : representative.pattern = edge.source
-            · simp only [expand, dif_neg backward, dif_pos forward, List.not_mem_nil] at member
-            · simp only [expand, dif_neg backward, dif_neg forward, List.not_mem_nil] at member
+            · simp only [expand, dite_eq_right backward, dite_eq_left forward, List.not_mem_nil] at member
+            · simp only [expand, dite_eq_right backward, dite_eq_right forward, List.not_mem_nil] at member
   | «universe» => simp only [expand, List.not_mem_nil] at member
   | scanUniverse patterns => cases patterns <;> simp only [expand, List.not_mem_nil] at member
   | equation frame =>
@@ -65,7 +65,7 @@ theorem added_visit_tracks_neighbor (request : Request) (state : State request) 
   split at added
   · simp only [List.not_mem_nil] at added
   · rename_i fresh
-    simp only [tick, agenda, expand, if_neg fresh, List.mem_append, List.mem_cons,
+    simp only [tick, agenda, expand, ite_eq_right fresh, List.mem_append, List.mem_cons,
       List.not_mem_nil, or_false]
     exact Or.inl (Or.inr True.intro)
 
@@ -93,10 +93,10 @@ theorem expand_edge_origin (request : Request) (state : State request) (task : T
       | nil => simp only [expand, List.not_mem_nil] at member
       | cons edge tail =>
           by_cases backward : representative.pattern = edge.receipt.target
-          · simp only [expand, dif_pos backward, List.not_mem_nil] at member
+          · simp only [expand, dite_eq_left backward, List.not_mem_nil] at member
           · by_cases forward : representative.pattern = edge.source
-            · simp only [expand, dif_neg backward, dif_pos forward, List.not_mem_nil] at member
-            · simp only [expand, dif_neg backward, dif_neg forward, List.not_mem_nil] at member
+            · simp only [expand, dite_eq_right backward, dite_eq_left forward, List.not_mem_nil] at member
+            · simp only [expand, dite_eq_right backward, dite_eq_right forward, List.not_mem_nil] at member
   | «universe» => simp only [expand, List.not_mem_nil] at member
   | scanUniverse patterns => cases patterns <;> simp only [expand, List.not_mem_nil] at member
   | rule frame =>

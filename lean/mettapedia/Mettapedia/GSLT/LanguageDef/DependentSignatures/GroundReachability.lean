@@ -202,13 +202,13 @@ theorem fiber_iff_eventually (D : StructuralConversionCode.RootDecoder R.computa
     (grows : ∀ i j, i ≤ j → stages i ⊆ stages j)
     (publishes : ∀ (c : Receipts.Move D E P Γ) u v, Receipts.Move.endpoints D A c = some (u,v) →
       ∃ k, (u,v) ∈ checked (Receipts.Move.endpoints D A) (stages k))
-    (x y : (fiber R (fun e => e ∈ E) (fun p => p ∈ P) Γ A).Term) :
-    (fiber R (fun e => e ∈ E) (fun p => p ∈ P) Γ A).MultiStep x y ↔
+    (x y : (fiber R {e | e ∈ E} {p | p ∈ P} Γ A).Term) :
+    (fiber R {e | e ∈ E} {p | p ∈ P} Γ A).MultiStep x y ↔
       ∃ k, ∀ j, k ≤ j → y.val ∈ endpoints (Receipts.Move.endpoints D A) (stages j) x.val := by
-  refine (fiber_reach_iff R (fun e => e ∈ E) (fun p => p ∈ P) Γ A eqs rules formed x y).trans ?_
-  let : DecidableEq (modulo R (fun e => e ∈ E) (fun p => p ∈ P) Γ A).Term :=
+  refine (fiber_reach_iff R {e | e ∈ E} {p | p ∈ P} Γ A eqs rules formed x y).trans ?_
+  let : DecidableEq (modulo R {e | e ∈ E} {p | p ∈ P} Γ A).Term :=
     inferInstanceAs (DecidableEq (Tm H n))
-  apply eventually_iff (S := modulo R (fun e => e ∈ E) (fun p => p ∈ P) Γ A)
+  apply eventually_iff (S := modulo R {e | e ∈ E} {p | p ∈ P} Γ A)
     (Receipts.Move.endpoints D A) stages grows
   intro u v
   obtain ⟨_,_,formation⟩ := formed
@@ -249,10 +249,10 @@ set_option maxRecDepth 16384 in
 set_option maxHeartbeats 4000000 in
 theorem unrelated_target : zeroTm ∉ addition pool := by decide +kernel
 
-abbrev source := modulo Programs.rules (fun e => e ∈ eqs) (fun r => r ∈ decls) (.nil : Tower.Ctx 0) natTm
+abbrev source := modulo Programs.rules {e | e ∈ eqs} {r | r ∈ decls} (.nil : Tower.Ctx 0) natTm
 
 private theorem no_equations {a b : Tower.Tm 0}
-    (eq : Equated Programs.rules (fun e => e ∈ eqs) .nil natTm a b) : a = b := by
+    (eq : Equated Programs.rules {e | e ∈ eqs} .nil natTm a b) : a = b := by
   induction eq with
   | rel _ _ generator => obtain ⟨_,member,_⟩ := generator; cases member
   | refl => rfl

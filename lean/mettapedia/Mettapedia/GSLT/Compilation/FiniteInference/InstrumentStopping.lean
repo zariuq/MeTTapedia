@@ -29,7 +29,7 @@ theorem basis_post (ρ : DensityMatrix n) (i : Fin n) (pos : 0 < (FiniteInstrume
     (FiniteInstrument.basis n).posterior ρ i pos = MeasuredStopping.posterior ρ i := by
   have law : (FiniteInstrument.basis n).mass ρ i = ρ.readout.1 i :=
     congrFun (congrArg Subtype.val (basis_law ρ)) i
-  rw [MeasuredStopping.posterior,dif_pos (law ▸ pos)]
+  rw [MeasuredStopping.posterior,dite_eq_left (law ▸ pos)]
   apply ext_state
   change ((FiniteInstrument.basis n).mass ρ i)⁻¹ • (FiniteInstrument.basis n).operation i ρ =
     (projectedState ρ (basisProjector i)).trace.re⁻¹ • projectedState ρ (basisProjector i)

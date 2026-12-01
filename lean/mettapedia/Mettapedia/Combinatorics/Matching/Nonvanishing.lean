@@ -30,9 +30,9 @@ theorem pmSum_ne_zero_of_forced [NoZeroDivisors R] [Nontrivial R]
   have hinvol : Function.Involutive f := by
     intro x
     by_cases hx : x ∈ F
-    · simp only [hf, if_pos hx, if_pos (hp x hx)]
+    · simp only [hf, ite_eq_left hx, ite_eq_left (hp x hx)]
       exact hinv x hx
-    · simp only [hf, if_neg hx]
+    · simp only [hf, ite_eq_right hx]
   set σ : Equiv.Perm V := hinvol.toPerm f with hσdef
   have hcoe : ∀ x, σ x = f x := fun x => rfl
   have hmem : σ ∈ pairingsOn F := by
@@ -40,15 +40,15 @@ theorem pmSum_ne_zero_of_forced [NoZeroDivisors R] [Nontrivial R]
     · rw [hcoe, hcoe]
       exact hinvol x
     · rw [hcoe]
-      simp only [hf, if_pos hx]
+      simp only [hf, ite_eq_left hx]
       exact hpne x hx
     · rw [hcoe]
-      simp only [hf, if_neg hx]
+      simp only [hf, ite_eq_right hx]
   rw [pmSum, Finset.sum_eq_single_of_mem σ hmem]
   · refine Finset.prod_ne_zero_iff.mpr (fun e he => ?_)
     obtain ⟨x, hx, rfl⟩ := Finset.mem_image.mp he
     rw [hcoe]
-    simp only [hf, if_pos hx]
+    simp only [hf, ite_eq_left hx]
     exact hlive x hx
   · intro τ hτ hne
     obtain ⟨x, hx⟩ : ∃ x, τ x ≠ σ x := by
@@ -58,13 +58,13 @@ theorem pmSum_ne_zero_of_forced [NoZeroDivisors R] [Nontrivial R]
     have hxF : x ∈ F := by
       by_contra hout
       rw [(mem_pairingsOn.mp hτ).2.2 x hout, hcoe] at hx
-      exact hx (by simp only [hf, if_neg hout])
+      exact hx (by simp only [hf, ite_eq_right hout])
     refine Finset.prod_eq_zero (i := s(x, τ x))
       (Finset.mem_image.mpr ⟨x, hxF, rfl⟩) ?_
     refine hunique x hxF (τ x) (pairingsOn_closed hτ x hxF)
       ((mem_pairingsOn.mp hτ).2.1 x hxF) ?_
     intro heq
-    exact hx (by rw [heq, hcoe]; simp only [hf, if_pos hxF])
+    exact hx (by rw [heq, hcoe]; simp only [hf, ite_eq_left hxF])
 
 /-- A matching sum is nonzero when exactly one matching has all of its selected
 edge weights nonzero. -/

@@ -509,23 +509,23 @@ theorem canonicalDetermined (laws : BareBagTheory language bag unit) (sorted : s
   determined term := by
     unfold canon
     by_cases admitted : domain language bag term = true
-    · rw [if_pos admitted, admitted]
+    · rw [ite_eq_left admitted, admitted]
       exact domain_iff.mpr (normalForm_admissible laws (domain_iff.mp admitted))
-    · rw [if_neg admitted]
+    · rw [ite_eq_right admitted]
   equivalent {term} admitted := by
     unfold canon
-    rw [if_pos admitted]
+    rw [ite_eq_left admitted]
     exact objectEquivalent_of_path laws
       (path_normalForm laws defaultBasePremises term (domain_iff.mp admitted) rfl) (domain_iff.mp admitted)
   same {first second} admitted equivalent := by
     have secondAdmitted := (admissible_iff_of_equivalent laws sorted equivalent).mp (domain_iff.mp admitted)
     unfold canon
-    rw [if_pos admitted, if_pos (domain_iff.mpr secondAdmitted)]
+    rw [ite_eq_left admitted, ite_eq_left (domain_iff.mpr secondAdmitted)]
     exact normalForm_eq_of_equationEquiv laws.toBagTheory
       (equationEquiv_of_objectEquivalent laws.equationsEmpty defaultBasePremises equivalent)
   closed {term} admitted := by
     unfold canon
-    rw [if_pos admitted]
+    rw [ite_eq_left admitted]
     have before := (domain_iff.mp admitted).typed.isWellScopedAt
     have after := (normalForm_admissible laws (domain_iff.mp admitted)).typed.isWellScopedAt
     simp only [List.length_nil] at before after

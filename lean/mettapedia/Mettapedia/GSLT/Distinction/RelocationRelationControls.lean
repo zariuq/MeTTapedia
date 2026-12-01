@@ -87,7 +87,7 @@ def cleanHeap : Heap (Fin 2) ℕ where
   closed := by
     intro a cell found b member
     by_cases zero : a = 0
-    · simp only [zero, if_true, Option.some.injEq] at found
+    · simp only [zero, ite_true, Option.some.injEq] at found
       subst found
       simp at member
     · simp [zero] at found

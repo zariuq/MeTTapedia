@@ -70,7 +70,7 @@ theorem orgMemo_legalTokens_nodup (state : MaskState) :
     exact (hids.filter _).map Int.ofNat_injective
   by_cases hterminal : state.depth = 1 ∧ state.tokensEmitted ≤ state.maxLen
   · unfold legalTokens
-    rw [if_pos hterminal]
+    rw [ite_eq_left hterminal]
     apply List.Nodup.append (by simp) hops
     rw [List.disjoint_left]
     intro token htoken hmem
@@ -79,7 +79,7 @@ theorem orgMemo_legalTokens_nodup (state : MaskState) :
     rcases List.mem_map.mp hmem with ⟨id, _hid, heq⟩
     exact ofNat_ne_eos id heq
   · unfold legalTokens
-    rw [if_neg hterminal]
+    rw [ite_eq_right hterminal]
     exact hops
 
 /-- Gauthier exposes either the unique continuation hole or no hole. -/

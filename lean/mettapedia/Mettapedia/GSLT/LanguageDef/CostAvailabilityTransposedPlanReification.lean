@@ -99,7 +99,7 @@ theorem ofTargetThinning_append_embedIndexAt_of_lt
   unfold embedIndexAt
   by_cases insideDepth : index < depth
   · simp [insideDepth]
-  · simp only [if_neg insideDepth]
+  · simp only [ite_eq_right insideDepth]
     congr 1
     apply ofTargetThinning_append_toTargetIndex_of_lt
     omega

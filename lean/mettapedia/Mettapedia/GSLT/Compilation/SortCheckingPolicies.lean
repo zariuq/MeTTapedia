@@ -72,13 +72,13 @@ theorem directAnswer?_correct {language : LanguageDef} {R} {program} (typed : Ty
   | unify => cases settled
   | checkOpen =>
     by_cases object : isObjectPattern p = true
-    · simp only [directAnswer?, if_pos object, Option.some.injEq] at settled
+    · simp only [directAnswer?, ite_eq_left object, Option.some.injEq] at settled
       rw [← settled]
       exact OpenSortChecking.open_iff_compiled typed bound p T object
     · simp [directAnswer?, object] at settled
   | checkWhenScoped =>
     by_cases valid : (isObjectPattern p && p.isWellScopedAt bound.length && p.freeFvarNames.isEmpty) = true
-    · simp only [directAnswer?, if_pos valid, Option.some.injEq] at settled
+    · simp only [directAnswer?, ite_eq_left valid, Option.some.injEq] at settled
       rcases Bool.and_eq_true_iff.mp valid with ⟨objectScope, names⟩
       obtain ⟨object, boundScope⟩ := Bool.and_eq_true_iff.mp objectScope
       rw [← settled]

@@ -251,7 +251,7 @@ theorem retained_row_keeps_private_locals [DecidableEq O]
     (notMade : occurrence ∉ selection.made) :
     resultRows locals captures change selection outputs rows occurrence =
       (rows occurrence).map locals (Assignment.compose change (ContextualSelectionViews.capturedTarget locals captures)) := by
-  simp only [resultRows, ContextualActivatedStep.resultRows, if_neg notMade]
+  simp only [resultRows, ContextualActivatedStep.resultRows, ite_eq_right notMade]
   exact ContextualStoredRows.Row.map_compose locals _ _ _
 
 end Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualTransportedActivation

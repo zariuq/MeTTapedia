@@ -539,7 +539,7 @@ theorem workerPlacementAdvice_pure (v : Vocabulary) {op : Operation}
 theorem queryEffect_writer (v : Vocabulary) {op : Operation} {f : Footprint String} (hf : op.footprint = some f)
     {r : String} (hr : r ∈ f.writes) (hs : r ∈ v.stores) : queryEffect v op = some 2 := by
   have : f.writes.any v.stores.contains = true := List.any_eq_true.mpr ⟨r, hr, by simpa using hs⟩
-  simp only [queryEffect, hf, Option.map_some, this, if_true]
+  simp only [queryEffect, hf, Option.map_some, this, ite_true]
 
 /-- An unknown footprint derives no query effect: it is never read as pure. -/
 theorem queryEffect_unknown (v : Vocabulary) {op : Operation} (h : op.footprint = none) :
@@ -734,7 +734,7 @@ theorem chunkCodes_append {v : Vocabulary} {a b : List Atom} {x y : List (Nat ×
   have hall : (oa ++ ob).all (operationOk v) = true := by simp only [List.all_append, halla, hallb, Bool.and_self]
   have hm : (a ++ b).mapM decodeOperation = some (oa ++ ob) := by simp [List.mapM_append, hma, hmb]
   unfold chunkCodes
-  rw [hm, Option.bind_some, if_pos hall, List.map_append]
+  rw [hm, Option.bind_some, ite_eq_left hall, List.map_append]
 
 /-- Chunks whose codes are distinct make an admitted table. -/
 theorem tableAdmitted_of_codes {va : Atom} {oas : List Atom} {v : Vocabulary} {cs : List (Nat × Nat × Nat)}

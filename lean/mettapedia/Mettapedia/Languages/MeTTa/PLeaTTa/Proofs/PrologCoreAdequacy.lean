@@ -371,7 +371,7 @@ theorem cutTo_below_own_barrier {Binding : Type}
   | nil => rfl
   | cons head tail =>
       unfold cutTo
-      rw [if_neg (by omega)]
+      rw [ite_eq_right (by omega)]
 
 /-- The private `onceg` cut deletes every inner alternative and its own
 barrier, independently of how many nested barriers occur in the inner stack. -/
@@ -383,7 +383,7 @@ theorem cutTo_own_barrier {Binding : Type}
   | nil =>
       simp only [List.nil_append]
       unfold cutTo
-      rw [if_pos (by simp)]
+      rw [ite_eq_left (by simp)]
       exact cutTo_below_own_barrier outer
   | cons head tail ih =>
       rw [List.cons_append]
@@ -392,7 +392,7 @@ theorem cutTo_own_barrier {Binding : Type}
           barrierCount (head :: (tail ++ Alt.barrier :: outer)) := by
         cases head <;> simp
         all_goals omega
-      rw [if_pos hcount]
+      rw [ite_eq_left hcount]
       exact ih
 
 /-- At the first successful body answer, the private cut commits to that

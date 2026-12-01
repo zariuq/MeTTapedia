@@ -119,7 +119,7 @@ in the ordered ledger. -/
 def Covers
     (history : List (LinkMetadata LinkId ToolId Revision SourceId LicenseId))
     (required : Set LinkId) : Prop :=
-  forall link, required link -> link ∈ linkIds history
+  forall link, link ∈ required -> link ∈ linkIds history
 
 /-- Coverage composes across concatenated histories and unioned requirements. -/
 theorem covers_append_union
@@ -317,7 +317,7 @@ theorem missingLinkChain_not_complete :
     Not (History.Covers
       (missingLinkChain.provenance missingLinkChainWitness) bothLinks) := by
   intro covers
-  have invokeRequired : bothLinks LinkId.invoke :=
+  have invokeRequired : LinkId.invoke ∈ bothLinks :=
     Set.mem_univ LinkId.invoke
   have invokeCovered := covers LinkId.invoke invokeRequired
   simp [History.linkIds, compileMetadata] at invokeCovered

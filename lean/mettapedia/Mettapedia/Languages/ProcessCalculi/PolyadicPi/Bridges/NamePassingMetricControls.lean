@@ -38,7 +38,7 @@ theorem caller_distance_at_least_half :
   have different : ¬ (NamePassingObserverAdequacy.MayReturn (caller.plug identity) ↔
       NamePassingObserverAdequacy.MayReturn (caller.plug constant)) :=
     fun same => identity_call_does_not_return (same.mpr constant_call_returns)
-  rw [if_neg different] at lower
+  rw [ite_eq_right different] at lower
   simpa only [caller, NamePassing.Context.budget, Nat.zero_add, pow_one] using lower
 
 theorem compiled_caller_distance_at_least_half :
@@ -68,7 +68,7 @@ theorem after_caller_distance_one :
   have different : ¬ (NamePassingObserverAdequacy.MayReturn (caller.plug identity) ↔
       NamePassingObserverAdequacy.MayReturn (caller.plug constant)) :=
     fun same => identity_call_does_not_return (same.mpr constant_call_returns)
-  simpa only [if_neg different, pow_zero] using lower
+  simpa only [ite_eq_right different, pow_zero] using lower
 
 theorem compiled_after_caller_distance_one :
     (targetTests names).distance ((translate caller).plug (program identity))
@@ -107,7 +107,7 @@ theorem weak_public_distance_one :
   have lower := system.abs_eval_sub_le_logicalDistance (.atom ()) identity free
   change |(if NamePassingObserverAdequacy.MayReturn identity then (1 : ℝ) else 0) -
     (if NamePassingObserverAdequacy.MayReturn free then (1 : ℝ) else 0)| ≤ _ at lower
-  simpa only [if_pos identity_returns, if_neg free_does_not_return, sub_zero, abs_one] using lower
+  simpa only [ite_eq_left identity_returns, ite_eq_right free_does_not_return, sub_zero, abs_one] using lower
 
 theorem actual_rho_public_distance_one :
     (GradedSystem.stepping RhoUnaryReadback.Target.closure

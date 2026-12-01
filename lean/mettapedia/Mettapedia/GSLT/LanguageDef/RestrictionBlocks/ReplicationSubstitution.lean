@@ -222,15 +222,15 @@ theorem LawShape.closed (name : String) (level : Nat) {source target : Pattern} 
       exact .twice _
   | par first second rest swapped =>
       cases swapped <;>
-        simp only [close_replicate, close_bag, List.map_cons, List.map_nil, Bool.false_eq_true, if_false,
-          if_true] <;>
+        simp only [close_replicate, close_bag, List.map_cons, List.map_nil, Bool.false_eq_true, ite_false,
+          ite_true] <;>
         first
           | exact .par (closeFVar level name first) (closeFVar level name second) rest false
           | exact .par (closeFVar level name first) (closeFVar level name second) rest true
   | parReverse first second rest swapped =>
       cases swapped <;>
-        simp only [close_replicate, close_bag, List.map_cons, List.map_nil, Bool.false_eq_true, if_false,
-          if_true] <;>
+        simp only [close_replicate, close_bag, List.map_cons, List.map_nil, Bool.false_eq_true, ite_false,
+          ite_true] <;>
         first
           | exact .parReverse (closeFVar level name first) (closeFVar level name second) rest false
           | exact .parReverse (closeFVar level name first) (closeFVar level name second) rest true

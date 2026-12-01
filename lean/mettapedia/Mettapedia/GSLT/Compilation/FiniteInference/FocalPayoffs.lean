@@ -169,7 +169,7 @@ private theorem numeric_exact (bound : Bound) (pay : Fin n → ℚ) (f : Fin n �
     let members := x::xs
     have live : members.toFinset.Nonempty := ⟨x,List.mem_toFinset.mpr (.head _)⟩
     change _ = extremal bound f members.toFinset
-    rw [extremal,dif_pos live]
+    rw [extremal,dite_eq_left live]
     cases bound with
     | lower =>
       let chosen := FocalExpectations.leastPoint f members.toFinset live

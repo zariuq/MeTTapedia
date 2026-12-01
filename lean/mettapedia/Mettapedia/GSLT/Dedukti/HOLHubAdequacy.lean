@@ -963,30 +963,30 @@ theorem rootStep {source target : LF.Term} (applied : Applied name source)
     · simp only [STTfa.etaDef, STTfa.etap, inst, Dedukti.instantiate]
       exact .lam (neC (by decide)) (.app (neC (by decide)) (.app (neC (by decide)) (.var 0)))
     · simp only [STTfa.etapArrow, STTfa.etap, STTfa.eta, STTfa.binary, inst, Dedukti.instantiate,
-        Nat.lt_irrefl, if_false, Nat.sub_zero, Mettapedia.GSLT.Dedukti.lift_zero,
+        Nat.lt_irrefl, ite_false, Nat.sub_zero, Mettapedia.GSLT.Dedukti.lift_zero,
         show (1 : Nat) - 1 = 0 from rfl, show ¬ (1 : Nat) < 0 from by decide] at applied ⊢
       have code := applied.app_con_argument.app_con_argument
       have left := code.app_function (by intro _ h; cases h; exact neS (s := "arrow") (by decide) rfl)
       exact .pi (.app (neC (by decide)) left.app_con_argument) (.app (neC (by decide)) (code.app_argument.lift 1 0))
-    · simp only [STTfa.etapForall, STTfa.etap, inst, Dedukti.instantiate, Nat.lt_irrefl, if_false,
-        Nat.sub_self, Mettapedia.GSLT.Dedukti.lift_zero, show (0 : Nat) < 1 from by decide, if_true] at applied ⊢
+    · simp only [STTfa.etapForall, STTfa.etap, inst, Dedukti.instantiate, Nat.lt_irrefl, ite_false,
+        Nat.sub_self, Mettapedia.GSLT.Dedukti.lift_zero, show (0 : Nat) < 1 from by decide, ite_true] at applied ⊢
       exact .pi (neC (by decide)) (.app (neC (by decide)) (.app (applied.app_con_argument.app_con_argument.lift 1 0) (.var 0)))
     · simp only [STTfa.epsForall, STTfa.eps, STTfa.eta, STTfa.binary, inst, Dedukti.instantiate,
-        Nat.lt_irrefl, if_false, Nat.sub_zero, Mettapedia.GSLT.Dedukti.lift_zero,
-        show ¬ (1 : Nat) < 0 from by decide, show (0 : Nat) < 1 from by decide, if_true,
+        Nat.lt_irrefl, ite_false, Nat.sub_zero, Mettapedia.GSLT.Dedukti.lift_zero,
+        show ¬ (1 : Nat) < 0 from by decide, show (0 : Nat) < 1 from by decide, ite_true,
         show (1 : Nat) - 1 = 0 from rfl] at applied ⊢
       have code := applied.app_con_argument
       have left := code.app_function (by intro _ h; cases h; exact neS (s := "forall") (by decide) rfl)
       exact .pi (.app (neC (by decide)) left.app_con_argument)
         (.app (neC (by decide)) (.app (code.app_argument.lift 1 0) (.var 0)))
     · simp only [STTfa.epsImpl, STTfa.eps, STTfa.binary, inst, Dedukti.instantiate, Nat.lt_irrefl,
-        if_false, Nat.sub_zero, Mettapedia.GSLT.Dedukti.lift_zero, show ¬ (1 : Nat) < 0 from by decide,
+        ite_false, Nat.sub_zero, Mettapedia.GSLT.Dedukti.lift_zero, show ¬ (1 : Nat) < 0 from by decide,
         show (1 : Nat) - 1 = 0 from rfl] at applied ⊢
       have code := applied.app_con_argument
       have left := code.app_function (by intro _ h; cases h; exact neS (s := "impl") (by decide) rfl)
       exact .pi (.app (neC (by decide)) left.app_con_argument) (.app (neC (by decide)) (code.app_argument.lift 1 0))
-    · simp only [STTfa.epsForallP, STTfa.eps, inst, Dedukti.instantiate, Nat.lt_irrefl, if_false,
-        Nat.sub_self, Mettapedia.GSLT.Dedukti.lift_zero, show (0 : Nat) < 1 from by decide, if_true] at applied ⊢
+    · simp only [STTfa.epsForallP, STTfa.eps, inst, Dedukti.instantiate, Nat.lt_irrefl, ite_false,
+        Nat.sub_self, Mettapedia.GSLT.Dedukti.lift_zero, show (0 : Nat) < 1 from by decide, ite_true] at applied ⊢
       exact .pi (neC (by decide)) (.app (neC (by decide)) (.app (applied.app_con_argument.app_con_argument.lift 1 0) (.var 0)))
 
 /-- **Steps of the hub keep every occurrence of `name` applied.** -/

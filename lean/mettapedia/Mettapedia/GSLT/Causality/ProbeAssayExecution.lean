@@ -63,14 +63,14 @@ theorem observed_some (test : X → Bool) (deliveryCost inspectionCost : X → N
   by_cases deliveryAffordable : deliveryCost value ≤ budget
   · by_cases inspectionAffordable : inspectionCost value ≤ budget - deliveryCost value
     · have total : deliveryCost value + inspectionCost value ≤ budget := by omega
-      simp only [observed, execute, dif_pos deliveryAffordable, dif_pos inspectionAffordable,
-        paidTested, leftPart_marking, outputs_tested, if_pos total]
+      simp only [observed, execute, dite_eq_left deliveryAffordable, dite_eq_left inspectionAffordable,
+        paidTested, leftPart_marking, outputs_tested, ite_eq_left total]
     · have total : ¬ deliveryCost value + inspectionCost value ≤ budget := by omega
-      simp only [observed, execute, dif_pos deliveryAffordable, dif_neg inspectionAffordable,
-        paidReceived, leftPart_marking, outputs_received, if_neg total]
+      simp only [observed, execute, dite_eq_left deliveryAffordable, dite_eq_right inspectionAffordable,
+        paidReceived, leftPart_marking, outputs_received, ite_eq_right total]
   · have total : ¬ deliveryCost value + inspectionCost value ≤ budget := by omega
-    simp only [observed, execute, dif_neg deliveryAffordable, initial, paidOffered,
-      leftPart_marking, outputs_offered, if_neg total]
+    simp only [observed, execute, dite_eq_right deliveryAffordable, initial, paidOffered,
+      leftPart_marking, outputs_offered, ite_eq_right total]
 
 theorem observed_iff_affordable (test : X → Bool) (deliveryCost inspectionCost : X → Nat)
     (session : Nat) (provider : Providers) (client : Clients) (value : X) (budget : Nat) :

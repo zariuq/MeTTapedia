@@ -148,7 +148,7 @@ theorem canonical : Canonical RelationEnv.empty piSyncCalc canon domain reading 
   admitted_canon {term} admitted := by
     obtain ⟨typed, object⟩ := typed_of_domain admitted
     unfold canon
-    rw [if_pos admitted]
+    rw [ite_eq_left admitted]
     exact domain_of_typed (canonR_sound (block := piRepBlock) names_context typed).1
       (isObject_canonR (block := piRepBlock) object)
   invariant admitted equivalent := (domain_iff_of_equivalent equivalent).mp admitted
@@ -161,7 +161,7 @@ theorem canonical : Canonical RelationEnv.empty piSyncCalc canon domain reading 
     obtain ⟨typed, object⟩ := typed_of_domain admitted
     obtain ⟨canonTyped, equivalent⟩ := canonR_sound (block := piRepBlock) names_context typed
     unfold canon
-    rw [if_pos admitted]
+    rw [ite_eq_left admitted]
     exact objectEquivalent_of_equationEquiv RelationEnv.empty typed canonTyped object
       (isObject_canonR (block := piRepBlock) object) equivalent.toEquationEquiv
   same {first second} admitted equivalent := by
@@ -169,13 +169,13 @@ theorem canonical : Canonical RelationEnv.empty piSyncCalc canon domain reading 
     obtain ⟨firstTyped, firstObject⟩ := typed_of_domain admitted
     obtain ⟨-, secondObject⟩ := typed_of_domain secondAdmitted
     unfold canon
-    rw [if_pos admitted, if_pos secondAdmitted]
+    rw [ite_eq_left admitted, ite_eq_left secondAdmitted]
     exact canonR_complete (block := piRepBlock) firstObject secondObject
       (restrictionsBind_of_typed (block := piRepBlock) first firstTyped) (equationEquiv_of_objectEquivalent equivalent)
   closed {term} admitted := by
     obtain ⟨typed, object⟩ := typed_of_domain admitted
     unfold canon
-    rw [if_pos admitted]
+    rw [ite_eq_left admitted]
     have before := typed.isWellScopedAt
     have after := (canonR_sound (block := piRepBlock) names_context typed).1.isWellScopedAt
     simp only [List.length_nil] at before after
@@ -188,12 +188,12 @@ theorem presentation_process {state shown : Pattern} (stateIn : domain state = t
   obtain ⟨canonTyped, canonEquivalent⟩ := canonR_sound (block := piRepBlock) names_context typed
   have canonObject := isObject_canonR (block := piRepBlock) object
   unfold canon at presented ⊢
-  rw [if_pos stateIn] at presented ⊢
+  rw [ite_eq_left stateIn] at presented ⊢
   obtain ⟨shownTyped, shownObject, shownCanon⟩ :=
     replicationPresentations_admitted (block := piRepBlock) names_context canonTyped canonObject 2 shown presented
   have shownIn := domain_of_typed shownTyped shownObject
   refine ⟨shownIn, ?_⟩
-  rw [if_pos shownIn, shownCanon]
+  rw [ite_eq_left shownIn, shownCanon]
   exact canonR_complete (block := piRepBlock) (base := engineBasePremises RelationEnv.empty) canonObject object
     (restrictionsBind_of_typed (block := piRepBlock) _ canonTyped)
     (Relation.EqvGen.symm _ _ canonEquivalent.toEquationEquiv)
@@ -220,10 +220,10 @@ theorem coherentPlain (fuel : ℕ) :
       exact domain_of_typed steppedTyped steppedObject
     refine ⟨shown, ?_, witness', contractum', valid', ?_⟩
     · unfold canon presentations
-      rw [if_pos admitted]
+      rw [ite_eq_left admitted]
       exact presented
     · unfold canon
-      rw [if_pos contractum'Admitted, if_pos contractumAdmitted]
+      rw [ite_eq_left contractum'Admitted, ite_eq_left contractumAdmitted]
       exact canonR_complete (block := piRepBlock) (typed_of_domain contractum'Admitted).2
         (typed_of_domain contractumAdmitted).2
         (restrictionsBind_of_typed (block := piRepBlock) _ (typed_of_domain contractum'Admitted).1) equivalent

@@ -102,11 +102,11 @@ theorem return_and_source_step {plan : GeneralExecutionAdmission.Plan}
   | false =>
       refine ⟨.returned (.literal (.boolean false)) rest, rfl, ?_⟩
       rw [output]
-      simp only [Bool.false_eq_true, if_false, state?, value, resolved, Option.bind_eq_bind, Option.bind_some, Option.pure_def]
+      simp only [Bool.false_eq_true, ite_false, state?, value, resolved, Option.bind_eq_bind, Option.bind_some, Option.pure_def]
   | true =>
       refine ⟨.evaluate right capturedEnvironment (.booleanResult :: rest), rfl, ?_⟩
       rw [output]
-      simp only [if_true, state?, continuation?, frame?, resolved, Option.bind_eq_bind, Option.bind_some, Option.pure_def]
+      simp only [ite_true, state?, continuation?, frame?, resolved, Option.bind_eq_bind, Option.bind_some, Option.pure_def]
 
 theorem return_or_source_step {plan : GeneralExecutionAdmission.Plan}
     {row : GeneralExecutionAdmission.RulePlan} {ordinal : Nat} {program : OCaml.Program}
@@ -131,12 +131,12 @@ theorem return_or_source_step {plan : GeneralExecutionAdmission.Plan}
   | false =>
       refine ⟨.evaluate right capturedEnvironment (.booleanResult :: rest), rfl, ?_⟩
       rw [output]
-      simp only [Bool.false_eq_true, if_false, state?, continuation?, frame?, resolved,
+      simp only [Bool.false_eq_true, ite_false, state?, continuation?, frame?, resolved,
         Option.bind_eq_bind, Option.bind_some, Option.pure_def]
   | true =>
       refine ⟨.returned (.literal (.boolean true)) rest, rfl, ?_⟩
       rw [output]
-      simp only [if_true, state?, value, resolved, Option.bind_eq_bind, Option.bind_some, Option.pure_def]
+      simp only [ite_true, state?, value, resolved, Option.bind_eq_bind, Option.bind_some, Option.pure_def]
 
 theorem return_boolean_source_step {plan : GeneralExecutionAdmission.Plan}
     {row : GeneralExecutionAdmission.RulePlan} {ordinal : Nat} {program : OCaml.Program}

@@ -56,7 +56,7 @@ theorem reference_slice_values (domain : Finset Value) (before target : Environm
     simp only [same, valuation, Option.getD_some]
   have projected := projected_witnesses_exact before (valuation outside target) factors
   rw [valued, show extendsTo before target = true from (extendsTo_iff _ _).mpr extension,
-    if_pos rfl, project_is_key_slice before target factors covered] at projected
+    ite_eq_left rfl, project_is_key_slice before target factors covered] at projected
   have paired := congrArg (List.map (target, ·)) projected
   rw [List.map_map] at paired
   have unchanged :

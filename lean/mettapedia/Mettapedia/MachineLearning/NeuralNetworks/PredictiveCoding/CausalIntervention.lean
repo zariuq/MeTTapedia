@@ -188,7 +188,7 @@ theorem errorClampedInterventionalStep_eq_mutilatedConditionalStep
   by_cases hvertex : vertex = intervention
   · simp [errorClampedInterventionalStep, mutilatedConditionalStep, hvertex]
   · simp only [errorClampedInterventionalStep, mutilatedConditionalStep,
-      hvertex, if_false]
+      hvertex, ite_false]
     rw [errorClamp_force_eq_mutilated_force
       activation activationDerivative weight state intervention vertex hvertex]
 

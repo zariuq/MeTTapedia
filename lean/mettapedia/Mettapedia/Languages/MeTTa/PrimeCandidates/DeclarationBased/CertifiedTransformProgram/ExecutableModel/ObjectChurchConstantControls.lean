@@ -324,7 +324,7 @@ def brokenReading : Reading Tower.Head :=
 theorem brokenReading_iter : brokenReading.const iterName =
     projT (cinterp objectChurchReading (liftTm Package.iterType) Env.nil) brokenIterRaw := by
   show (if iterName = iterName then _ else objectChurchReading.const iterName) = _
-  exact if_pos rfl
+  exact ite_eq_left rfl
 
 /-- The broken reading interprets the iterator's declared type as the object reading does. -/
 theorem brokenReading_cinterp_iterType :
@@ -336,7 +336,7 @@ theorem brokenReading_cinterp_iterType :
     rintro rfl
     exact absurd hs (by decide)
   show (if c = iterName then _ else objectChurchReading.const c) = _
-  exact if_neg hne
+  exact ite_eq_right hne
 
 /-- The declared type of the iterator stays adequate under the broken reading. -/
 theorem brokenReading_adequateType :

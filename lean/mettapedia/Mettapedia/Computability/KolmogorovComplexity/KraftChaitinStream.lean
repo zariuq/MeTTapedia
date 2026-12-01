@@ -396,7 +396,7 @@ theorem kcMachine_realizes_request
   have hindex : Nat.find hassigned = index :=
     streamCode_index_injective budget hfound hcode
   refine ⟨code, hlength, ?_⟩
-  simp only [kcMachine, kcCompute, dif_pos hassigned]
+  simp only [kcMachine, kcCompute, dite_eq_left hassigned]
   rw [hindex]
 
 /-- Kraft–Chaitin complexity theorem: every budgeted request is realized by a

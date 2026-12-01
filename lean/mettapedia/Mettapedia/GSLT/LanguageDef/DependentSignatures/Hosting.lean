@@ -117,7 +117,7 @@ def rootMove {E P : List (Schema H)} {Γ : Ctx H n} (r : Receipts.Instance D P �
 /-- At one step the actual executable Transform rule publishes the encoded
 destination iff some checked receipt supplies a qualified source move. -/
 theorem hosted_step_iff (formed : FormationSensitive.ContextFormation R Γ) (x y : Tm H n) :
-    (modulo R (fun e => e ∈ E) (fun p => p ∈ P) Γ A).Step x y ↔
+    (modulo R {e | e ∈ E} {p | p ∈ P} Γ A).Step x y ↔
       ∃ receipts : List (Receipts.Move D E P Γ),
         encoding.store y ∈ Executable.successors
           (builtins encoding (frontier (Receipts.Move.endpoints D A) receipts)) [schema] (encoding.store x) := by
@@ -136,14 +136,14 @@ theorem hosted_step_iff (formed : FormationSensitive.ContextFormation R Γ) (x y
 typed fibre. Each receipt is rechecked; the finite list need not exhaust
 the frontier for any state. -/
 theorem hosted_reach_iff (eqs : ∀ s ∈ E, s.Qualified R) (rules : ∀ s ∈ P, s.Qualified R)
-    (formed : Formed R Γ A) (x y : (fiber R (fun e => e ∈ E) (fun p => p ∈ P) Γ A).Term) :
-    (fiber R (fun e => e ∈ E) (fun p => p ∈ P) Γ A).MultiStep x y ↔
+    (formed : Formed R Γ A) (x y : (fiber R {e | e ∈ E} {p | p ∈ P} Γ A).Term) :
+    (fiber R {e | e ∈ E} {p | p ∈ P} Γ A).MultiStep x y ↔
       ∃ (receipts : List (Receipts.Move D E P Γ)) (final : _),
         (compiledStep encoding (frontier (Receipts.Move.endpoints D A) receipts)).MultiStep
           (rowState (encoding.store x.val)) final ∧ ReadsBag final {encoding.store y.val} := by
-  refine (fiber_reach_iff R (fun e => e ∈ E) (fun p => p ∈ P) Γ A eqs rules formed x y).trans ?_
+  refine (fiber_reach_iff R {e | e ∈ E} {p | p ∈ P} Γ A eqs rules formed x y).trans ?_
   obtain ⟨_,_,result⟩ := formed
-  refine (finite_receipts (S := modulo R (fun e => e ∈ E) (fun p => p ∈ P) Γ A)
+  refine (finite_receipts (S := modulo R {e | e ∈ E} {p | p ∈ P} Γ A)
     (Receipts.Move.endpoints D A) (Receipts.move_iff D E P result.context A) x.val y.val).trans ?_
   apply exists_congr
   intro receipts

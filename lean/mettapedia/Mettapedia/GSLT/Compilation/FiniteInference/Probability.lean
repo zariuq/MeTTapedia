@@ -88,7 +88,7 @@ theorem posterior_prob {n : ℕ} (prior : Prob (Fin n)) (event : Finset (Fin n))
     (h : 0 < eventProbability prior event) (outcome : Fin n) :
     (posterior prior.1 event outcome).value = some ((condition prior event h).1 outcome) := by
   simp only [posterior, Scalar.value, Option.bind, eventWeight_value, Operation.execute,
-    ← eventProbability_eq_sum, if_neg h.ne', condition_apply]
+    ← eventProbability_eq_sum, ite_eq_right h.ne', condition_apply]
 
 theorem posterior_impossible {n : ℕ} (prior : Prob (Fin n)) (event : Finset (Fin n))
     (h : eventProbability prior event = 0) (outcome : Fin n) :
@@ -299,7 +299,7 @@ theorem combineMass_value (left : Fin p → Finset (Fin n)) (right : Fin q → F
     rw [accepted] at conflict
     contradiction
   simp only [combineMass, Scalar.value, intersectionWeight_value, Option.bind, decide_eq_true_eq,
-    denominator, Operation.execute, if_neg nonzero]
+    denominator, Operation.execute, ite_eq_right nonzero]
   by_cases empty : focal = ∅
   · subst focal
     simp [M.m_empty]

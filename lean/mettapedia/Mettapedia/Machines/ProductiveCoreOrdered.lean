@@ -96,7 +96,7 @@ theorem ordered_frontier_walk (core : MachineCore Term) (fuel : Nat) (states : L
   | zero => simp [OrderedSystem.runFrontier, walk]
   | succ fuel ih =>
       by_cases halted : states.all (orderedCore core).halted = true
-      · simp only [OrderedSystem.runFrontier, halted, if_true]
+      · simp only [OrderedSystem.runFrontier, halted, ite_true]
         exact (halted_frontier_fixed core (fuel + 1) states halted).symm
       · simp only [OrderedSystem.runFrontier, halted, ih, frontier_advance, List.map_map]
         apply List.map_congr_left
@@ -228,11 +228,11 @@ theorem latency_step_iff (core : MachineCore Term) (delay : core.State → Nat)
     | some following =>
         cases remaining with
         | zero =>
-            simp only [found, if_true, Option.some.injEq] at stepped
+            simp only [found, ite_true, Option.some.injEq] at stepped
             subst next
             exact .computational found
         | succ remaining =>
-            simp only [found, Nat.add_one_ne_zero, if_false, Nat.add_sub_cancel,
+            simp only [found, Nat.add_one_ne_zero, ite_false, Nat.add_sub_cancel,
               Option.some.injEq] at stepped
             subst next
             exact .administrative found remaining
@@ -241,10 +241,10 @@ theorem latency_step_iff (core : MachineCore Term) (delay : core.State → Nat)
     | administrative moving remaining =>
         change core.step _ = some _ at moving
         simp only [MachineCore.StepRel, latencyCore, moving, Nat.add_one_ne_zero,
-          if_false, Nat.add_sub_cancel]
+          ite_false, Nat.add_sub_cancel]
     | computational moving =>
         change core.step _ = some _ at moving
-        simp only [MachineCore.StepRel, latencyCore, moving, if_true]
+        simp only [MachineCore.StepRel, latencyCore, moving, ite_true]
 
 theorem latency_final_iff (core : MachineCore Term) (delay : core.State → Nat)
     (state : LatencyState core) : (latencyCore core delay).Final state ↔ core.Final state.1 := by
@@ -314,9 +314,9 @@ theorem latency_walk_block (core : MachineCore Term) (delay : core.State → Nat
     walk (latencyCore core delay) (remaining + 1) (state, remaining) = (next, delay next) := by
   change core.step state = some next at moving
   induction remaining with
-  | zero => simp only [walk, latencyCore, moving, if_true]
+  | zero => simp only [walk, latencyCore, moving, ite_true]
   | succ remaining ih =>
-      simpa only [walk, latencyCore, moving, Nat.add_one_ne_zero, if_false,
+      simpa only [walk, latencyCore, moving, Nat.add_one_ne_zero, ite_false,
         Nat.add_sub_cancel] using ih
 
 /-- The common machine interface observes original computational occurrences.
@@ -335,9 +335,9 @@ theorem latency_machine_block (core : MachineCore Term) (delay : core.State → 
       ([(state, next)], .exhausted (next, delay next)) := by
   change core.step state = some next at moving
   induction remaining with
-  | zero => simp only [Machine.run, latencyMachine, moving, if_true, List.append_nil]
+  | zero => simp only [Machine.run, latencyMachine, moving, ite_true, List.append_nil]
   | succ remaining ih =>
-      simpa only [Machine.run, latencyMachine, moving, Nat.add_one_ne_zero, if_false,
+      simpa only [Machine.run, latencyMachine, moving, Nat.add_one_ne_zero, ite_false,
         Nat.add_sub_cancel] using ih
 
 theorem latency_machine_rank (core : MachineCore Term) (delay : core.State → Nat)
@@ -349,9 +349,9 @@ theorem latency_machine_rank (core : MachineCore Term) (delay : core.State → N
   | none => simp only [latencyMachine, found, reduceCtorEq] at silent
   | some following =>
       cases remaining with
-      | zero => simp only [latencyMachine, found, if_true, Option.some.injEq, reduceCtorEq] at silent
+      | zero => simp only [latencyMachine, found, ite_true, Option.some.injEq, reduceCtorEq] at silent
       | succ remaining =>
-          simp only [latencyMachine, found, Nat.add_one_ne_zero, if_false,
+          simp only [latencyMachine, found, Nat.add_one_ne_zero, ite_false,
             Nat.add_sub_cancel, Option.some.injEq, Transition.silent.injEq] at silent
           subst next
           omega
@@ -363,11 +363,11 @@ theorem latency_slice_block (core : MachineCore Term) (delay : core.State → Na
       ((next, delay next), remaining + 1) := by
   change core.step state = some next at moving
   induction remaining with
-  | zero => simp only [MachineCore.runSlice, latencyCore, moving, if_true]
+  | zero => simp only [MachineCore.runSlice, latencyCore, moving, ite_true]
   | succ remaining ih =>
       have advanced : (latencyCore core delay).step (state, remaining + 1) =
           some (state, remaining) := by
-        simp only [latencyCore, moving, Nat.add_one_ne_zero, if_false, Nat.add_sub_cancel]
+        simp only [latencyCore, moving, Nat.add_one_ne_zero, ite_false, Nat.add_sub_cancel]
       rw [MachineCore.runSlice, advanced]
       simp only [ih]
 
@@ -393,7 +393,7 @@ theorem latency_machine_spent (core : MachineCore Term) (delay : core.State → 
       dsimp only [latencyMachine, coreMachine, latencyCore] at ih
       cases found : core.step state <;> cases remaining <;>
         simp only [Machine.spent, latencyMachine, coreMachine, latencyCore, found,
-          Option.map_none, Option.map_some, if_true, Nat.add_one_ne_zero, if_false,
+          Option.map_none, Option.map_some, ite_true, Nat.add_one_ne_zero, ite_false,
           Nat.add_sub_cancel, ih]
 
 /-- The executable clock sums precisely the inserted phase and original edge

@@ -142,7 +142,7 @@ theorem declaredCostConstructorRole_map
             exact Or.inl morphism.mapsProgramConstructor
           · subst constructor
             exact Or.inr morphism.mapsEnvironmentConstructor
-        rw [if_pos targetPrincipal, if_pos sourcePrincipal]
+        rw [ite_eq_left targetPrincipal, ite_eq_left sourcePrincipal]
       · have targetNotPrincipal :
             ¬ (morphism.underlying.structural.structural.mapConstructor constructor =
                   target.cut.program.constructor ∨
@@ -157,7 +157,7 @@ theorem declaredCostConstructorRole_map
           · exact Or.inr (Subtype.ext
               (morphism.reflectsEnvironmentConstructor constructor.1
                 (congrArg Subtype.val targetEnvironment)))
-        rw [if_neg targetNotPrincipal, if_neg sourcePrincipal]
+        rw [ite_eq_right targetNotPrincipal, ite_eq_right sourcePrincipal]
   | wrapped constructor =>
       rfl
   | apparatus kind =>

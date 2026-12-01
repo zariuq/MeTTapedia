@@ -398,26 +398,26 @@ def Pairing.exchange (σ τ : Pairing V) (s : Finset V)
   partner_partner := by
     intro x
     by_cases hx : x ∈ s
-    · rw [if_pos hx, if_pos (hτ x hx), τ.partner_partner]
+    · rw [ite_eq_left hx, ite_eq_left (hτ x hx), τ.partner_partner]
     · have hnot : σ.partner x ∉ s := by
         intro hmem
         have := hσ _ hmem
         rw [σ.partner_partner] at this
         exact hx this
-      rw [if_neg hx, if_neg hnot, σ.partner_partner]
+      rw [ite_eq_right hx, ite_eq_right hnot, σ.partner_partner]
   partner_ne := by
     intro x
     by_cases hx : x ∈ s
-    · rw [if_pos hx]; exact τ.partner_ne x
-    · rw [if_neg hx]; exact σ.partner_ne x
+    · rw [ite_eq_left hx]; exact τ.partner_ne x
+    · rw [ite_eq_right hx]; exact σ.partner_ne x
 
 @[simp] theorem Pairing.exchange_of_mem (σ τ : Pairing V) (s : Finset V)
     (hσ : ∀ x ∈ s, σ.partner x ∈ s) (hτ : ∀ x ∈ s, τ.partner x ∈ s) {x : V} (hx : x ∈ s) :
-    (σ.exchange τ s hσ hτ).partner x = τ.partner x := if_pos hx
+    (σ.exchange τ s hσ hτ).partner x = τ.partner x := ite_eq_left hx
 
 @[simp] theorem Pairing.exchange_of_notMem (σ τ : Pairing V) (s : Finset V)
     (hσ : ∀ x ∈ s, σ.partner x ∈ s) (hτ : ∀ x ∈ s, τ.partner x ∈ s) {x : V} (hx : x ∉ s) :
-    (σ.exchange τ s hσ hτ).partner x = σ.partner x := if_neg hx
+    (σ.exchange τ s hσ hτ).partner x = σ.partner x := ite_eq_right hx
 
 /-- **Exchange produces nothing new below eight vertices.**  On seven vertices or
 fewer, an exchange between two perfect matchings along any closed set returns one

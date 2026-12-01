@@ -1571,682 +1571,682 @@ theorem roundtrip_contextNil  :
 
 theorem roundtrip_contextExtend { n : Nat } (context : ContextExpr S n) (type : TypeExpr S n) :
     getRule symbols D (putRule symbols D (RuleCode.contextExtend context type)) = some (RuleCode.contextExtend context type) := by
-  simp only [putRule, getRule, getRuleGroup0, getPayload_contextExtend, Nat.reduceLT, Nat.reduceSub, if_true, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup0, getPayload_contextExtend, Nat.reduceLT, Nat.reduceSub, ite_true, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_variable { n : Nat } (context : ContextExpr S n) (index : Fin n) :
     getRule symbols D (putRule symbols D (RuleCode.variable context index)) = some (RuleCode.variable context index) := by
-  simp only [putRule, getRule, getRuleGroup0, getPayload_variable, Nat.reduceLT, Nat.reduceSub, if_true, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup0, getPayload_variable, Nat.reduceLT, Nat.reduceSub, ite_true, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_typeFamily { n : Nat } (context : ContextExpr S n) (symbol : S.TypeSymbol) (arguments : Substitution S (S.typeArity symbol) n) :
     getRule symbols D (putRule symbols D (RuleCode.typeFamily context symbol arguments)) = some (RuleCode.typeFamily context symbol arguments) := by
-  simp only [putRule, getRule, getRuleGroup0, getPayload_typeFamily, Nat.reduceLT, Nat.reduceSub, if_true, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup0, getPayload_typeFamily, Nat.reduceLT, Nat.reduceSub, ite_true, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_primitive { n : Nat } (context : ContextExpr S n) (symbol : S.TermSymbol) (arguments : Substitution S (S.termArity symbol) n) :
     getRule symbols D (putRule symbols D (RuleCode.primitive context symbol arguments)) = some (RuleCode.primitive context symbol arguments) := by
-  simp only [putRule, getRule, getRuleGroup0, getPayload_primitive, Nat.reduceLT, Nat.reduceSub, if_true, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup0, getPayload_primitive, Nat.reduceLT, Nat.reduceSub, ite_true, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_piFormation { n : Nat } (context : ContextExpr S n) (domain : TypeExpr S n) (body : TypeExpr S (n + 1)) :
     getRule symbols D (putRule symbols D (RuleCode.piFormation context domain body)) = some (RuleCode.piFormation context domain body) := by
-  simp only [putRule, getRule, getRuleGroup0, getPayload_piFormation, Nat.reduceLT, Nat.reduceSub, if_true, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup0, getPayload_piFormation, Nat.reduceLT, Nat.reduceSub, ite_true, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_sigmaFormation { n : Nat } (context : ContextExpr S n) (domain : TypeExpr S n) (body : TypeExpr S (n + 1)) :
     getRule symbols D (putRule symbols D (RuleCode.sigmaFormation context domain body)) = some (RuleCode.sigmaFormation context domain body) := by
-  simp only [putRule, getRule, getRuleGroup0, getPayload_sigmaFormation, Nat.reduceLT, Nat.reduceSub, if_true, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup0, getPayload_sigmaFormation, Nat.reduceLT, Nat.reduceSub, ite_true, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_lambda { n : Nat } (context : ContextExpr S n) (domain : TypeExpr S n) (body : TypeExpr S (n + 1)) (term : TermExpr S (n + 1)) :
     getRule symbols D (putRule symbols D (RuleCode.lambda context domain body term)) = some (RuleCode.lambda context domain body term) := by
-  simp only [putRule, getRule, getRuleGroup0, getPayload_lambda, Nat.reduceLT, Nat.reduceSub, if_true, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup0, getPayload_lambda, Nat.reduceLT, Nat.reduceSub, ite_true, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_application { n : Nat } (context : ContextExpr S n) (domain : TypeExpr S n) (body : TypeExpr S (n + 1)) (function : TermExpr S n) (argument : TermExpr S n) :
     getRule symbols D (putRule symbols D (RuleCode.application context domain body function argument)) = some (RuleCode.application context domain body function argument) := by
-  simp only [putRule, getRule, getRuleGroup0, getPayload_application, Nat.reduceLT, Nat.reduceSub, if_true, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup0, getPayload_application, Nat.reduceLT, Nat.reduceSub, ite_true, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_pairIntroduction { n : Nat } (context : ContextExpr S n) (domain : TypeExpr S n) (body : TypeExpr S (n + 1)) (first : TermExpr S n) (second : TermExpr S n) :
     getRule symbols D (putRule symbols D (RuleCode.pairIntroduction context domain body first second)) = some (RuleCode.pairIntroduction context domain body first second) := by
-  simp only [putRule, getRule, getRuleGroup0, getPayload_pairIntroduction, Nat.reduceLT, Nat.reduceSub, if_true, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup0, getPayload_pairIntroduction, Nat.reduceLT, Nat.reduceSub, ite_true, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_firstProjection { n : Nat } (context : ContextExpr S n) (domain : TypeExpr S n) (body : TypeExpr S (n + 1)) (pair : TermExpr S n) :
     getRule symbols D (putRule symbols D (RuleCode.firstProjection context domain body pair)) = some (RuleCode.firstProjection context domain body pair) := by
-  simp only [putRule, getRule, getRuleGroup0, getPayload_firstProjection, Nat.reduceLT, Nat.reduceSub, if_true, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup0, getPayload_firstProjection, Nat.reduceLT, Nat.reduceSub, ite_true, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_secondProjection { n : Nat } (context : ContextExpr S n) (domain : TypeExpr S n) (body : TypeExpr S (n + 1)) (pair : TermExpr S n) :
     getRule symbols D (putRule symbols D (RuleCode.secondProjection context domain body pair)) = some (RuleCode.secondProjection context domain body pair) := by
-  simp only [putRule, getRule, getRuleGroup0, getPayload_secondProjection, Nat.reduceLT, Nat.reduceSub, if_true, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup0, getPayload_secondProjection, Nat.reduceLT, Nat.reduceSub, ite_true, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_sigmaElimination { n : Nat } (context : ContextExpr S n) (domain : TypeExpr S n) (body : TypeExpr S (n + 1)) (motive : TypeExpr S (n + 1)) (branch : TermExpr S (n + 2)) (pair : TermExpr S n) :
     getRule symbols D (putRule symbols D (RuleCode.sigmaElimination context domain body motive branch pair)) = some (RuleCode.sigmaElimination context domain body motive branch pair) := by
-  simp only [putRule, getRule, getRuleGroup0, getPayload_sigmaElimination, Nat.reduceLT, Nat.reduceSub, if_true, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup0, getPayload_sigmaElimination, Nat.reduceLT, Nat.reduceSub, ite_true, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_termConversion { n : Nat } (context : ContextExpr S n) (term : TermExpr S n) (first : TypeExpr S n) (second : TypeExpr S n) :
     getRule symbols D (putRule symbols D (RuleCode.termConversion context term first second)) = some (RuleCode.termConversion context term first second) := by
-  simp only [putRule, getRule, getRuleGroup0, getPayload_termConversion, Nat.reduceLT, Nat.reduceSub, if_true, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup0, getPayload_termConversion, Nat.reduceLT, Nat.reduceSub, ite_true, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_substitutionNil { n : Nat } (context : ContextExpr S n) :
     getRule symbols D (putRule symbols D (RuleCode.substitutionNil context)) = some (RuleCode.substitutionNil context) := by
-  simp only [putRule, getRule, getRuleGroup0, getPayload_substitutionNil, Nat.reduceLT, Nat.reduceSub, if_true, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup0, getPayload_substitutionNil, Nat.reduceLT, Nat.reduceSub, ite_true, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_substitutionExtend { n : Nat } { m : Nat } (source : ContextExpr S n) (target : ContextExpr S m) (type : TypeExpr S m) (substitution : Substitution S m n) (term : TermExpr S n) :
     getRule symbols D (putRule symbols D (RuleCode.substitutionExtend source target type substitution term)) = some (RuleCode.substitutionExtend source target type substitution term) := by
-  simp only [putRule, getRule, getRuleGroup0, getPayload_substitutionExtend, Nat.reduceLT, Nat.reduceSub, if_true, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup0, getPayload_substitutionExtend, Nat.reduceLT, Nat.reduceSub, ite_true, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_substitutionIdentity { n : Nat } (context : ContextExpr S n) :
     getRule symbols D (putRule symbols D (RuleCode.substitutionIdentity context)) = some (RuleCode.substitutionIdentity context) := by
-  simp only [putRule, getRule, getRuleGroup1, getPayload_substitutionIdentity, Nat.reduceLT, Nat.reduceSub, if_true, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup1, getPayload_substitutionIdentity, Nat.reduceLT, Nat.reduceSub, ite_true, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_substitutionCompose { n : Nat } { m : Nat } { k : Nat } (source : ContextExpr S n) (middle : ContextExpr S m) (target : ContextExpr S k) (first : Substitution S m n) (second : Substitution S k m) :
     getRule symbols D (putRule symbols D (RuleCode.substitutionCompose source middle target first second)) = some (RuleCode.substitutionCompose source middle target first second) := by
-  simp only [putRule, getRule, getRuleGroup1, getPayload_substitutionCompose, Nat.reduceLT, Nat.reduceSub, if_true, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup1, getPayload_substitutionCompose, Nat.reduceLT, Nat.reduceSub, ite_true, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_substitutionWeaken { n : Nat } (context : ContextExpr S n) (type : TypeExpr S n) :
     getRule symbols D (putRule symbols D (RuleCode.substitutionWeaken context type)) = some (RuleCode.substitutionWeaken context type) := by
-  simp only [putRule, getRule, getRuleGroup1, getPayload_substitutionWeaken, Nat.reduceLT, Nat.reduceSub, if_true, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup1, getPayload_substitutionWeaken, Nat.reduceLT, Nat.reduceSub, ite_true, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_substituteType { n : Nat } { m : Nat } (source : ContextExpr S n) (target : ContextExpr S m) (substitution : Substitution S m n) (type : TypeExpr S m) :
     getRule symbols D (putRule symbols D (RuleCode.substituteType source target substitution type)) = some (RuleCode.substituteType source target substitution type) := by
-  simp only [putRule, getRule, getRuleGroup1, getPayload_substituteType, Nat.reduceLT, Nat.reduceSub, if_true, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup1, getPayload_substituteType, Nat.reduceLT, Nat.reduceSub, ite_true, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_substituteTerm { n : Nat } { m : Nat } (source : ContextExpr S n) (target : ContextExpr S m) (substitution : Substitution S m n) (term : TermExpr S m) (type : TypeExpr S m) :
     getRule symbols D (putRule symbols D (RuleCode.substituteTerm source target substitution term type)) = some (RuleCode.substituteTerm source target substitution term type) := by
-  simp only [putRule, getRule, getRuleGroup1, getPayload_substituteTerm, Nat.reduceLT, Nat.reduceSub, if_true, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup1, getPayload_substituteTerm, Nat.reduceLT, Nat.reduceSub, ite_true, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_contextReflexivity { n : Nat } (context : ContextExpr S n) :
     getRule symbols D (putRule symbols D (RuleCode.contextReflexivity context)) = some (RuleCode.contextReflexivity context) := by
-  simp only [putRule, getRule, getRuleGroup1, getPayload_contextReflexivity, Nat.reduceLT, Nat.reduceSub, if_true, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup1, getPayload_contextReflexivity, Nat.reduceLT, Nat.reduceSub, ite_true, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_contextSymmetry { n : Nat } (first : ContextExpr S n) (second : ContextExpr S n) :
     getRule symbols D (putRule symbols D (RuleCode.contextSymmetry first second)) = some (RuleCode.contextSymmetry first second) := by
-  simp only [putRule, getRule, getRuleGroup1, getPayload_contextSymmetry, Nat.reduceLT, Nat.reduceSub, if_true, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup1, getPayload_contextSymmetry, Nat.reduceLT, Nat.reduceSub, ite_true, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_contextTransitivity { n : Nat } (first : ContextExpr S n) (middle : ContextExpr S n) (last : ContextExpr S n) :
     getRule symbols D (putRule symbols D (RuleCode.contextTransitivity first middle last)) = some (RuleCode.contextTransitivity first middle last) := by
-  simp only [putRule, getRule, getRuleGroup1, getPayload_contextTransitivity, Nat.reduceLT, Nat.reduceSub, if_true, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup1, getPayload_contextTransitivity, Nat.reduceLT, Nat.reduceSub, ite_true, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_contextExtendEquality { n : Nat } (first : ContextExpr S n) (second : ContextExpr S n) (firstType : TypeExpr S n) (secondType : TypeExpr S n) :
     getRule symbols D (putRule symbols D (RuleCode.contextExtendEquality first second firstType secondType)) = some (RuleCode.contextExtendEquality first second firstType secondType) := by
-  simp only [putRule, getRule, getRuleGroup1, getPayload_contextExtendEquality, Nat.reduceLT, Nat.reduceSub, if_true, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup1, getPayload_contextExtendEquality, Nat.reduceLT, Nat.reduceSub, ite_true, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_transportType { n : Nat } (first : ContextExpr S n) (second : ContextExpr S n) (type : TypeExpr S n) :
     getRule symbols D (putRule symbols D (RuleCode.transportType first second type)) = some (RuleCode.transportType first second type) := by
-  simp only [putRule, getRule, getRuleGroup1, getPayload_transportType, Nat.reduceLT, Nat.reduceSub, if_true, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup1, getPayload_transportType, Nat.reduceLT, Nat.reduceSub, ite_true, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_transportTerm { n : Nat } (first : ContextExpr S n) (second : ContextExpr S n) (term : TermExpr S n) (type : TypeExpr S n) :
     getRule symbols D (putRule symbols D (RuleCode.transportTerm first second term type)) = some (RuleCode.transportTerm first second term type) := by
-  simp only [putRule, getRule, getRuleGroup1, getPayload_transportTerm, Nat.reduceLT, Nat.reduceSub, if_true, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup1, getPayload_transportTerm, Nat.reduceLT, Nat.reduceSub, ite_true, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_transportSubstitution { n : Nat } { m : Nat } (source : ContextExpr S n) (source' : ContextExpr S n) (target : ContextExpr S m) (target' : ContextExpr S m) (substitution : Substitution S m n) :
     getRule symbols D (putRule symbols D (RuleCode.transportSubstitution source source' target target' substitution)) = some (RuleCode.transportSubstitution source source' target target' substitution) := by
-  simp only [putRule, getRule, getRuleGroup1, getPayload_transportSubstitution, Nat.reduceLT, Nat.reduceSub, if_true, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup1, getPayload_transportSubstitution, Nat.reduceLT, Nat.reduceSub, ite_true, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_typeReflexivity { n : Nat } (context : ContextExpr S n) (type : TypeExpr S n) :
     getRule symbols D (putRule symbols D (RuleCode.typeReflexivity context type)) = some (RuleCode.typeReflexivity context type) := by
-  simp only [putRule, getRule, getRuleGroup1, getPayload_typeReflexivity, Nat.reduceLT, Nat.reduceSub, if_true, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup1, getPayload_typeReflexivity, Nat.reduceLT, Nat.reduceSub, ite_true, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_typeSymmetry { n : Nat } (context : ContextExpr S n) (first : TypeExpr S n) (second : TypeExpr S n) :
     getRule symbols D (putRule symbols D (RuleCode.typeSymmetry context first second)) = some (RuleCode.typeSymmetry context first second) := by
-  simp only [putRule, getRule, getRuleGroup1, getPayload_typeSymmetry, Nat.reduceLT, Nat.reduceSub, if_true, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup1, getPayload_typeSymmetry, Nat.reduceLT, Nat.reduceSub, ite_true, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_typeTransitivity { n : Nat } (context : ContextExpr S n) (first : TypeExpr S n) (middle : TypeExpr S n) (last : TypeExpr S n) :
     getRule symbols D (putRule symbols D (RuleCode.typeTransitivity context first middle last)) = some (RuleCode.typeTransitivity context first middle last) := by
-  simp only [putRule, getRule, getRuleGroup1, getPayload_typeTransitivity, Nat.reduceLT, Nat.reduceSub, if_true, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup1, getPayload_typeTransitivity, Nat.reduceLT, Nat.reduceSub, ite_true, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_termReflexivity { n : Nat } (context : ContextExpr S n) (term : TermExpr S n) (type : TypeExpr S n) :
     getRule symbols D (putRule symbols D (RuleCode.termReflexivity context term type)) = some (RuleCode.termReflexivity context term type) := by
-  simp only [putRule, getRule, getRuleGroup1, getPayload_termReflexivity, Nat.reduceLT, Nat.reduceSub, if_true, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup1, getPayload_termReflexivity, Nat.reduceLT, Nat.reduceSub, ite_true, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_termSymmetry { n : Nat } (context : ContextExpr S n) (first : TermExpr S n) (second : TermExpr S n) (type : TypeExpr S n) :
     getRule symbols D (putRule symbols D (RuleCode.termSymmetry context first second type)) = some (RuleCode.termSymmetry context first second type) := by
-  simp only [putRule, getRule, getRuleGroup2, getPayload_termSymmetry, Nat.reduceLT, Nat.reduceSub, if_true, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup2, getPayload_termSymmetry, Nat.reduceLT, Nat.reduceSub, ite_true, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_termTransitivity { n : Nat } (context : ContextExpr S n) (first : TermExpr S n) (middle : TermExpr S n) (last : TermExpr S n) (type : TypeExpr S n) :
     getRule symbols D (putRule symbols D (RuleCode.termTransitivity context first middle last type)) = some (RuleCode.termTransitivity context first middle last type) := by
-  simp only [putRule, getRule, getRuleGroup2, getPayload_termTransitivity, Nat.reduceLT, Nat.reduceSub, if_true, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup2, getPayload_termTransitivity, Nat.reduceLT, Nat.reduceSub, ite_true, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_equalityConversion { n : Nat } (context : ContextExpr S n) (first : TermExpr S n) (second : TermExpr S n) (firstType : TypeExpr S n) (secondType : TypeExpr S n) :
     getRule symbols D (putRule symbols D (RuleCode.equalityConversion context first second firstType secondType)) = some (RuleCode.equalityConversion context first second firstType secondType) := by
-  simp only [putRule, getRule, getRuleGroup2, getPayload_equalityConversion, Nat.reduceLT, Nat.reduceSub, if_true, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup2, getPayload_equalityConversion, Nat.reduceLT, Nat.reduceSub, ite_true, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_transportTypeEquality { n : Nat } (source : ContextExpr S n) (target : ContextExpr S n) (first : TypeExpr S n) (second : TypeExpr S n) :
     getRule symbols D (putRule symbols D (RuleCode.transportTypeEquality source target first second)) = some (RuleCode.transportTypeEquality source target first second) := by
-  simp only [putRule, getRule, getRuleGroup2, getPayload_transportTypeEquality, Nat.reduceLT, Nat.reduceSub, if_true, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup2, getPayload_transportTypeEquality, Nat.reduceLT, Nat.reduceSub, ite_true, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_transportTermEquality { n : Nat } (source : ContextExpr S n) (target : ContextExpr S n) (first : TermExpr S n) (second : TermExpr S n) (type : TypeExpr S n) :
     getRule symbols D (putRule symbols D (RuleCode.transportTermEquality source target first second type)) = some (RuleCode.transportTermEquality source target first second type) := by
-  simp only [putRule, getRule, getRuleGroup2, getPayload_transportTermEquality, Nat.reduceLT, Nat.reduceSub, if_true, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup2, getPayload_transportTermEquality, Nat.reduceLT, Nat.reduceSub, ite_true, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_piCongruence { n : Nat } (context : ContextExpr S n) (firstDomain : TypeExpr S n) (secondDomain : TypeExpr S n) (firstBody : TypeExpr S (n + 1)) (secondBody : TypeExpr S (n + 1)) :
     getRule symbols D (putRule symbols D (RuleCode.piCongruence context firstDomain secondDomain firstBody secondBody)) = some (RuleCode.piCongruence context firstDomain secondDomain firstBody secondBody) := by
-  simp only [putRule, getRule, getRuleGroup2, getPayload_piCongruence, Nat.reduceLT, Nat.reduceSub, if_true, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup2, getPayload_piCongruence, Nat.reduceLT, Nat.reduceSub, ite_true, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_sigmaCongruence { n : Nat } (context : ContextExpr S n) (firstDomain : TypeExpr S n) (secondDomain : TypeExpr S n) (firstBody : TypeExpr S (n + 1)) (secondBody : TypeExpr S (n + 1)) :
     getRule symbols D (putRule symbols D (RuleCode.sigmaCongruence context firstDomain secondDomain firstBody secondBody)) = some (RuleCode.sigmaCongruence context firstDomain secondDomain firstBody secondBody) := by
-  simp only [putRule, getRule, getRuleGroup2, getPayload_sigmaCongruence, Nat.reduceLT, Nat.reduceSub, if_true, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup2, getPayload_sigmaCongruence, Nat.reduceLT, Nat.reduceSub, ite_true, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_familyCongruence { n : Nat } (context : ContextExpr S n) (symbol : S.TypeSymbol) (first : Substitution S (S.typeArity symbol) n) (second : Substitution S (S.typeArity symbol) n) :
     getRule symbols D (putRule symbols D (RuleCode.familyCongruence context symbol first second)) = some (RuleCode.familyCongruence context symbol first second) := by
-  simp only [putRule, getRule, getRuleGroup2, getPayload_familyCongruence, Nat.reduceLT, Nat.reduceSub, if_true, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup2, getPayload_familyCongruence, Nat.reduceLT, Nat.reduceSub, ite_true, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_primitiveCongruence { n : Nat } (context : ContextExpr S n) (symbol : S.TermSymbol) (first : Substitution S (S.termArity symbol) n) (second : Substitution S (S.termArity symbol) n) :
     getRule symbols D (putRule symbols D (RuleCode.primitiveCongruence context symbol first second)) = some (RuleCode.primitiveCongruence context symbol first second) := by
-  simp only [putRule, getRule, getRuleGroup2, getPayload_primitiveCongruence, Nat.reduceLT, Nat.reduceSub, if_true, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup2, getPayload_primitiveCongruence, Nat.reduceLT, Nat.reduceSub, ite_true, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_lambdaCongruence { n : Nat } (context : ContextExpr S n) (domain : TypeExpr S n) (body : TypeExpr S (n + 1)) (first : TermExpr S (n + 1)) (second : TermExpr S (n + 1)) :
     getRule symbols D (putRule symbols D (RuleCode.lambdaCongruence context domain body first second)) = some (RuleCode.lambdaCongruence context domain body first second) := by
-  simp only [putRule, getRule, getRuleGroup2, getPayload_lambdaCongruence, Nat.reduceLT, Nat.reduceSub, if_true, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup2, getPayload_lambdaCongruence, Nat.reduceLT, Nat.reduceSub, ite_true, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_applicationCongruence { n : Nat } (context : ContextExpr S n) (domain : TypeExpr S n) (body : TypeExpr S (n + 1)) (firstFunction : TermExpr S n) (secondFunction : TermExpr S n) (firstArgument : TermExpr S n) (secondArgument : TermExpr S n) :
     getRule symbols D (putRule symbols D (RuleCode.applicationCongruence context domain body firstFunction secondFunction firstArgument secondArgument)) = some (RuleCode.applicationCongruence context domain body firstFunction secondFunction firstArgument secondArgument) := by
-  simp only [putRule, getRule, getRuleGroup2, getPayload_applicationCongruence, Nat.reduceLT, Nat.reduceSub, if_true, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup2, getPayload_applicationCongruence, Nat.reduceLT, Nat.reduceSub, ite_true, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_pairCongruence { n : Nat } (context : ContextExpr S n) (domain : TypeExpr S n) (body : TypeExpr S (n + 1)) (firstLeft : TermExpr S n) (secondLeft : TermExpr S n) (firstRight : TermExpr S n) (secondRight : TermExpr S n) :
     getRule symbols D (putRule symbols D (RuleCode.pairCongruence context domain body firstLeft secondLeft firstRight secondRight)) = some (RuleCode.pairCongruence context domain body firstLeft secondLeft firstRight secondRight) := by
-  simp only [putRule, getRule, getRuleGroup2, getPayload_pairCongruence, Nat.reduceLT, Nat.reduceSub, if_true, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup2, getPayload_pairCongruence, Nat.reduceLT, Nat.reduceSub, ite_true, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_firstCongruence { n : Nat } (context : ContextExpr S n) (domain : TypeExpr S n) (body : TypeExpr S (n + 1)) (first : TermExpr S n) (second : TermExpr S n) :
     getRule symbols D (putRule symbols D (RuleCode.firstCongruence context domain body first second)) = some (RuleCode.firstCongruence context domain body first second) := by
-  simp only [putRule, getRule, getRuleGroup2, getPayload_firstCongruence, Nat.reduceLT, Nat.reduceSub, if_true, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup2, getPayload_firstCongruence, Nat.reduceLT, Nat.reduceSub, ite_true, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_secondCongruence { n : Nat } (context : ContextExpr S n) (domain : TypeExpr S n) (body : TypeExpr S (n + 1)) (first : TermExpr S n) (second : TermExpr S n) :
     getRule symbols D (putRule symbols D (RuleCode.secondCongruence context domain body first second)) = some (RuleCode.secondCongruence context domain body first second) := by
-  simp only [putRule, getRule, getRuleGroup2, getPayload_secondCongruence, Nat.reduceLT, Nat.reduceSub, if_true, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup2, getPayload_secondCongruence, Nat.reduceLT, Nat.reduceSub, ite_true, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_sigmaEliminationCongruence { n : Nat } (context : ContextExpr S n) (domain : TypeExpr S n) (body : TypeExpr S (n + 1)) (motive : TypeExpr S (n + 1)) (firstBranch : TermExpr S (n + 2)) (secondBranch : TermExpr S (n + 2)) (firstPair : TermExpr S n) (secondPair : TermExpr S n) :
     getRule symbols D (putRule symbols D (RuleCode.sigmaEliminationCongruence context domain body motive firstBranch secondBranch firstPair secondPair)) = some (RuleCode.sigmaEliminationCongruence context domain body motive firstBranch secondBranch firstPair secondPair) := by
-  simp only [putRule, getRule, getRuleGroup2, getPayload_sigmaEliminationCongruence, Nat.reduceLT, Nat.reduceSub, if_true, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup2, getPayload_sigmaEliminationCongruence, Nat.reduceLT, Nat.reduceSub, ite_true, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_lambdaAnnotationCongruence { n : Nat } (context : ContextExpr S n) (firstDomain : TypeExpr S n) (secondDomain : TypeExpr S n) (firstBody : TypeExpr S (n + 1)) (secondBody : TypeExpr S (n + 1)) (first : TermExpr S (n + 1)) (second : TermExpr S (n + 1)) :
     getRule symbols D (putRule symbols D (RuleCode.lambdaAnnotationCongruence context firstDomain secondDomain firstBody secondBody first second)) = some (RuleCode.lambdaAnnotationCongruence context firstDomain secondDomain firstBody secondBody first second) := by
-  simp only [putRule, getRule, getRuleGroup2, getPayload_lambdaAnnotationCongruence, Nat.reduceLT, Nat.reduceSub, if_true, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup2, getPayload_lambdaAnnotationCongruence, Nat.reduceLT, Nat.reduceSub, ite_true, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_applicationAnnotationCongruence { n : Nat } (context : ContextExpr S n) (firstDomain : TypeExpr S n) (secondDomain : TypeExpr S n) (firstBody : TypeExpr S (n + 1)) (secondBody : TypeExpr S (n + 1)) (firstFunction : TermExpr S n) (secondFunction : TermExpr S n) (firstArgument : TermExpr S n) (secondArgument : TermExpr S n) :
     getRule symbols D (putRule symbols D (RuleCode.applicationAnnotationCongruence context firstDomain secondDomain firstBody secondBody firstFunction secondFunction firstArgument secondArgument)) = some (RuleCode.applicationAnnotationCongruence context firstDomain secondDomain firstBody secondBody firstFunction secondFunction firstArgument secondArgument) := by
-  simp only [putRule, getRule, getRuleGroup3, getPayload_applicationAnnotationCongruence, Nat.reduceLT, Nat.reduceSub, if_true, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup3, getPayload_applicationAnnotationCongruence, Nat.reduceLT, Nat.reduceSub, ite_true, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_pairAnnotationCongruence { n : Nat } (context : ContextExpr S n) (firstDomain : TypeExpr S n) (secondDomain : TypeExpr S n) (firstBody : TypeExpr S (n + 1)) (secondBody : TypeExpr S (n + 1)) (firstLeft : TermExpr S n) (secondLeft : TermExpr S n) (firstRight : TermExpr S n) (secondRight : TermExpr S n) :
     getRule symbols D (putRule symbols D (RuleCode.pairAnnotationCongruence context firstDomain secondDomain firstBody secondBody firstLeft secondLeft firstRight secondRight)) = some (RuleCode.pairAnnotationCongruence context firstDomain secondDomain firstBody secondBody firstLeft secondLeft firstRight secondRight) := by
-  simp only [putRule, getRule, getRuleGroup3, getPayload_pairAnnotationCongruence, Nat.reduceLT, Nat.reduceSub, if_true, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup3, getPayload_pairAnnotationCongruence, Nat.reduceLT, Nat.reduceSub, ite_true, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_firstAnnotationCongruence { n : Nat } (context : ContextExpr S n) (firstDomain : TypeExpr S n) (secondDomain : TypeExpr S n) (firstBody : TypeExpr S (n + 1)) (secondBody : TypeExpr S (n + 1)) (first : TermExpr S n) (second : TermExpr S n) :
     getRule symbols D (putRule symbols D (RuleCode.firstAnnotationCongruence context firstDomain secondDomain firstBody secondBody first second)) = some (RuleCode.firstAnnotationCongruence context firstDomain secondDomain firstBody secondBody first second) := by
-  simp only [putRule, getRule, getRuleGroup3, getPayload_firstAnnotationCongruence, Nat.reduceLT, Nat.reduceSub, if_true, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup3, getPayload_firstAnnotationCongruence, Nat.reduceLT, Nat.reduceSub, ite_true, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_secondAnnotationCongruence { n : Nat } (context : ContextExpr S n) (firstDomain : TypeExpr S n) (secondDomain : TypeExpr S n) (firstBody : TypeExpr S (n + 1)) (secondBody : TypeExpr S (n + 1)) (first : TermExpr S n) (second : TermExpr S n) :
     getRule symbols D (putRule symbols D (RuleCode.secondAnnotationCongruence context firstDomain secondDomain firstBody secondBody first second)) = some (RuleCode.secondAnnotationCongruence context firstDomain secondDomain firstBody secondBody first second) := by
-  simp only [putRule, getRule, getRuleGroup3, getPayload_secondAnnotationCongruence, Nat.reduceLT, Nat.reduceSub, if_true, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup3, getPayload_secondAnnotationCongruence, Nat.reduceLT, Nat.reduceSub, ite_true, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_sigmaEliminationAnnotationCongruence { n : Nat } (context : ContextExpr S n) (firstDomain : TypeExpr S n) (secondDomain : TypeExpr S n) (firstBody : TypeExpr S (n + 1)) (secondBody : TypeExpr S (n + 1)) (firstMotive : TypeExpr S (n + 1)) (secondMotive : TypeExpr S (n + 1)) (firstBranch : TermExpr S (n + 2)) (secondBranch : TermExpr S (n + 2)) (firstPair : TermExpr S n) (secondPair : TermExpr S n) :
     getRule symbols D (putRule symbols D (RuleCode.sigmaEliminationAnnotationCongruence context firstDomain secondDomain firstBody secondBody firstMotive secondMotive firstBranch secondBranch firstPair secondPair)) = some (RuleCode.sigmaEliminationAnnotationCongruence context firstDomain secondDomain firstBody secondBody firstMotive secondMotive firstBranch secondBranch firstPair secondPair) := by
-  simp only [putRule, getRule, getRuleGroup3, getPayload_sigmaEliminationAnnotationCongruence, Nat.reduceLT, Nat.reduceSub, if_true, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup3, getPayload_sigmaEliminationAnnotationCongruence, Nat.reduceLT, Nat.reduceSub, ite_true, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_piBeta { n : Nat } (context : ContextExpr S n) (domain : TypeExpr S n) (body : TypeExpr S (n + 1)) (term : TermExpr S (n + 1)) (argument : TermExpr S n) :
     getRule symbols D (putRule symbols D (RuleCode.piBeta context domain body term argument)) = some (RuleCode.piBeta context domain body term argument) := by
-  simp only [putRule, getRule, getRuleGroup3, getPayload_piBeta, Nat.reduceLT, Nat.reduceSub, if_true, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup3, getPayload_piBeta, Nat.reduceLT, Nat.reduceSub, ite_true, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_piEta { n : Nat } (context : ContextExpr S n) (domain : TypeExpr S n) (body : TypeExpr S (n + 1)) (function : TermExpr S n) :
     getRule symbols D (putRule symbols D (RuleCode.piEta context domain body function)) = some (RuleCode.piEta context domain body function) := by
-  simp only [putRule, getRule, getRuleGroup3, getPayload_piEta, Nat.reduceLT, Nat.reduceSub, if_true, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup3, getPayload_piEta, Nat.reduceLT, Nat.reduceSub, ite_true, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_sigmaFirstBeta { n : Nat } (context : ContextExpr S n) (domain : TypeExpr S n) (body : TypeExpr S (n + 1)) (first : TermExpr S n) (second : TermExpr S n) :
     getRule symbols D (putRule symbols D (RuleCode.sigmaFirstBeta context domain body first second)) = some (RuleCode.sigmaFirstBeta context domain body first second) := by
-  simp only [putRule, getRule, getRuleGroup3, getPayload_sigmaFirstBeta, Nat.reduceLT, Nat.reduceSub, if_true, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup3, getPayload_sigmaFirstBeta, Nat.reduceLT, Nat.reduceSub, ite_true, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_sigmaSecondBeta { n : Nat } (context : ContextExpr S n) (domain : TypeExpr S n) (body : TypeExpr S (n + 1)) (first : TermExpr S n) (second : TermExpr S n) :
     getRule symbols D (putRule symbols D (RuleCode.sigmaSecondBeta context domain body first second)) = some (RuleCode.sigmaSecondBeta context domain body first second) := by
-  simp only [putRule, getRule, getRuleGroup3, getPayload_sigmaSecondBeta, Nat.reduceLT, Nat.reduceSub, if_true, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup3, getPayload_sigmaSecondBeta, Nat.reduceLT, Nat.reduceSub, ite_true, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_sigmaEta { n : Nat } (context : ContextExpr S n) (domain : TypeExpr S n) (body : TypeExpr S (n + 1)) (pair : TermExpr S n) :
     getRule symbols D (putRule symbols D (RuleCode.sigmaEta context domain body pair)) = some (RuleCode.sigmaEta context domain body pair) := by
-  simp only [putRule, getRule, getRuleGroup3, getPayload_sigmaEta, Nat.reduceLT, Nat.reduceSub, if_true, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup3, getPayload_sigmaEta, Nat.reduceLT, Nat.reduceSub, ite_true, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_sigmaEliminationBeta { n : Nat } (context : ContextExpr S n) (domain : TypeExpr S n) (body : TypeExpr S (n + 1)) (motive : TypeExpr S (n + 1)) (branch : TermExpr S (n + 2)) (first : TermExpr S n) (second : TermExpr S n) :
     getRule symbols D (putRule symbols D (RuleCode.sigmaEliminationBeta context domain body motive branch first second)) = some (RuleCode.sigmaEliminationBeta context domain body motive branch first second) := by
-  simp only [putRule, getRule, getRuleGroup3, getPayload_sigmaEliminationBeta, Nat.reduceLT, Nat.reduceSub, if_true, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup3, getPayload_sigmaEliminationBeta, Nat.reduceLT, Nat.reduceSub, ite_true, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_sigmaEliminationEta { n : Nat } (context : ContextExpr S n) (domain : TypeExpr S n) (body : TypeExpr S (n + 1)) (motive : TypeExpr S (n + 1)) (term : TermExpr S (n + 1)) (pair : TermExpr S n) :
     getRule symbols D (putRule symbols D (RuleCode.sigmaEliminationEta context domain body motive term pair)) = some (RuleCode.sigmaEliminationEta context domain body motive term pair) := by
-  simp only [putRule, getRule, getRuleGroup3, getPayload_sigmaEliminationEta, Nat.reduceLT, Nat.reduceSub, if_true, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup3, getPayload_sigmaEliminationEta, Nat.reduceLT, Nat.reduceSub, ite_true, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_substituteTypeEquality { n : Nat } { m : Nat } (source : ContextExpr S n) (target : ContextExpr S m) (substitution : Substitution S m n) (first : TypeExpr S m) (second : TypeExpr S m) :
     getRule symbols D (putRule symbols D (RuleCode.substituteTypeEquality source target substitution first second)) = some (RuleCode.substituteTypeEquality source target substitution first second) := by
-  simp only [putRule, getRule, getRuleGroup3, getPayload_substituteTypeEquality, Nat.reduceLT, Nat.reduceSub, if_true, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup3, getPayload_substituteTypeEquality, Nat.reduceLT, Nat.reduceSub, ite_true, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_substituteTermEquality { n : Nat } { m : Nat } (source : ContextExpr S n) (target : ContextExpr S m) (substitution : Substitution S m n) (first : TermExpr S m) (second : TermExpr S m) (type : TypeExpr S m) :
     getRule symbols D (putRule symbols D (RuleCode.substituteTermEquality source target substitution first second type)) = some (RuleCode.substituteTermEquality source target substitution first second type) := by
-  simp only [putRule, getRule, getRuleGroup3, getPayload_substituteTermEquality, Nat.reduceLT, Nat.reduceSub, if_true, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup3, getPayload_substituteTermEquality, Nat.reduceLT, Nat.reduceSub, ite_true, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_substitutionReflexivity { n : Nat } { m : Nat } (source : ContextExpr S n) (target : ContextExpr S m) (substitution : Substitution S m n) :
     getRule symbols D (putRule symbols D (RuleCode.substitutionReflexivity source target substitution)) = some (RuleCode.substitutionReflexivity source target substitution) := by
-  simp only [putRule, getRule, getRuleGroup3, getPayload_substitutionReflexivity, Nat.reduceLT, Nat.reduceSub, if_true, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup3, getPayload_substitutionReflexivity, Nat.reduceLT, Nat.reduceSub, ite_true, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_substitutionSymmetry { n : Nat } { m : Nat } (source : ContextExpr S n) (target : ContextExpr S m) (first : Substitution S m n) (second : Substitution S m n) :
     getRule symbols D (putRule symbols D (RuleCode.substitutionSymmetry source target first second)) = some (RuleCode.substitutionSymmetry source target first second) := by
-  simp only [putRule, getRule, getRuleGroup3, getPayload_substitutionSymmetry, Nat.reduceLT, Nat.reduceSub, if_true, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup3, getPayload_substitutionSymmetry, Nat.reduceLT, Nat.reduceSub, ite_true, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_substitutionTransitivity { n : Nat } { m : Nat } (source : ContextExpr S n) (target : ContextExpr S m) (first : Substitution S m n) (middle : Substitution S m n) (last : Substitution S m n) :
     getRule symbols D (putRule symbols D (RuleCode.substitutionTransitivity source target first middle last)) = some (RuleCode.substitutionTransitivity source target first middle last) := by
-  simp only [putRule, getRule, getRuleGroup4, getPayload_substitutionTransitivity, Nat.reduceLT, Nat.reduceSub, if_true, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup4, getPayload_substitutionTransitivity, Nat.reduceLT, Nat.reduceSub, ite_true, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_substitutionExtendEquality { n : Nat } { m : Nat } (source : ContextExpr S n) (target : ContextExpr S m) (type : TypeExpr S m) (first : Substitution S m n) (second : Substitution S m n) (firstTerm : TermExpr S n) (secondTerm : TermExpr S n) :
     getRule symbols D (putRule symbols D (RuleCode.substitutionExtendEquality source target type first second firstTerm secondTerm)) = some (RuleCode.substitutionExtendEquality source target type first second firstTerm secondTerm) := by
-  simp only [putRule, getRule, getRuleGroup4, getPayload_substitutionExtendEquality, Nat.reduceLT, Nat.reduceSub, if_true, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup4, getPayload_substitutionExtendEquality, Nat.reduceLT, Nat.reduceSub, ite_true, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_typeSubstitutionCongruence { n : Nat } { m : Nat } (source : ContextExpr S n) (target : ContextExpr S m) (first : Substitution S m n) (second : Substitution S m n) (type : TypeExpr S m) :
     getRule symbols D (putRule symbols D (RuleCode.typeSubstitutionCongruence source target first second type)) = some (RuleCode.typeSubstitutionCongruence source target first second type) := by
-  simp only [putRule, getRule, getRuleGroup4, getPayload_typeSubstitutionCongruence, Nat.reduceLT, Nat.reduceSub, if_true, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup4, getPayload_typeSubstitutionCongruence, Nat.reduceLT, Nat.reduceSub, ite_true, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_termSubstitutionCongruence { n : Nat } { m : Nat } (source : ContextExpr S n) (target : ContextExpr S m) (first : Substitution S m n) (second : Substitution S m n) (term : TermExpr S m) (type : TypeExpr S m) :
     getRule symbols D (putRule symbols D (RuleCode.termSubstitutionCongruence source target first second term type)) = some (RuleCode.termSubstitutionCongruence source target first second term type) := by
-  simp only [putRule, getRule, getRuleGroup4, getPayload_termSubstitutionCongruence, Nat.reduceLT, Nat.reduceSub, if_true, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup4, getPayload_termSubstitutionCongruence, Nat.reduceLT, Nat.reduceSub, ite_true, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_contextAssume { n : Nat } (context : ContextExpr S n) (predicate : PropExpr S n) :
     getRule symbols D (putRule symbols D (RuleCode.contextAssume context predicate)) = some (RuleCode.contextAssume context predicate) := by
-  simp only [putRule, getRule, getRuleGroup4, getPayload_contextAssume, Nat.reduceLT, Nat.reduceSub, if_true, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup4, getPayload_contextAssume, Nat.reduceLT, Nat.reduceSub, ite_true, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_propositionType { n : Nat } (context : ContextExpr S n) :
     getRule symbols D (putRule symbols D (RuleCode.propositionType context)) = some (RuleCode.propositionType context) := by
-  simp only [putRule, getRule, getRuleGroup4, getPayload_propositionType, Nat.reduceLT, Nat.reduceSub, if_true, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup4, getPayload_propositionType, Nat.reduceLT, Nat.reduceSub, ite_true, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_predicatePrimitive { n : Nat } (context : ContextExpr S n) (symbol : S.PredicateSymbol) (arguments : Substitution S (S.predicateArity symbol) n) :
     getRule symbols D (putRule symbols D (RuleCode.predicatePrimitive context symbol arguments)) = some (RuleCode.predicatePrimitive context symbol arguments) := by
-  simp only [putRule, getRule, getRuleGroup4, getPayload_predicatePrimitive, Nat.reduceLT, Nat.reduceSub, if_true, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup4, getPayload_predicatePrimitive, Nat.reduceLT, Nat.reduceSub, ite_true, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_truthFormation { n : Nat } (context : ContextExpr S n) :
     getRule symbols D (putRule symbols D (RuleCode.truthFormation context)) = some (RuleCode.truthFormation context) := by
-  simp only [putRule, getRule, getRuleGroup4, getPayload_truthFormation, Nat.reduceLT, Nat.reduceSub, if_true, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup4, getPayload_truthFormation, Nat.reduceLT, Nat.reduceSub, ite_true, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_falsehoodFormation { n : Nat } (context : ContextExpr S n) :
     getRule symbols D (putRule symbols D (RuleCode.falsehoodFormation context)) = some (RuleCode.falsehoodFormation context) := by
-  simp only [putRule, getRule, getRuleGroup4, getPayload_falsehoodFormation, Nat.reduceLT, Nat.reduceSub, if_true, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup4, getPayload_falsehoodFormation, Nat.reduceLT, Nat.reduceSub, ite_true, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_conjunctionFormation { n : Nat } (context : ContextExpr S n) (first : PropExpr S n) (second : PropExpr S n) :
     getRule symbols D (putRule symbols D (RuleCode.conjunctionFormation context first second)) = some (RuleCode.conjunctionFormation context first second) := by
-  simp only [putRule, getRule, getRuleGroup4, getPayload_conjunctionFormation, Nat.reduceLT, Nat.reduceSub, if_true, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup4, getPayload_conjunctionFormation, Nat.reduceLT, Nat.reduceSub, ite_true, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_disjunctionFormation { n : Nat } (context : ContextExpr S n) (first : PropExpr S n) (second : PropExpr S n) :
     getRule symbols D (putRule symbols D (RuleCode.disjunctionFormation context first second)) = some (RuleCode.disjunctionFormation context first second) := by
-  simp only [putRule, getRule, getRuleGroup4, getPayload_disjunctionFormation, Nat.reduceLT, Nat.reduceSub, if_true, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup4, getPayload_disjunctionFormation, Nat.reduceLT, Nat.reduceSub, ite_true, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_implicationFormation { n : Nat } (context : ContextExpr S n) (first : PropExpr S n) (second : PropExpr S n) :
     getRule symbols D (putRule symbols D (RuleCode.implicationFormation context first second)) = some (RuleCode.implicationFormation context first second) := by
-  simp only [putRule, getRule, getRuleGroup4, getPayload_implicationFormation, Nat.reduceLT, Nat.reduceSub, if_true, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup4, getPayload_implicationFormation, Nat.reduceLT, Nat.reduceSub, ite_true, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_universalFormation { n : Nat } (context : ContextExpr S n) (domain : TypeExpr S n) (predicate : PropExpr S (n + 1)) :
     getRule symbols D (putRule symbols D (RuleCode.universalFormation context domain predicate)) = some (RuleCode.universalFormation context domain predicate) := by
-  simp only [putRule, getRule, getRuleGroup4, getPayload_universalFormation, Nat.reduceLT, Nat.reduceSub, if_true, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup4, getPayload_universalFormation, Nat.reduceLT, Nat.reduceSub, ite_true, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_existentialFormation { n : Nat } (context : ContextExpr S n) (domain : TypeExpr S n) (predicate : PropExpr S (n + 1)) :
     getRule symbols D (putRule symbols D (RuleCode.existentialFormation context domain predicate)) = some (RuleCode.existentialFormation context domain predicate) := by
-  simp only [putRule, getRule, getRuleGroup4, getPayload_existentialFormation, Nat.reduceLT, Nat.reduceSub, if_true, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup4, getPayload_existentialFormation, Nat.reduceLT, Nat.reduceSub, ite_true, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_holdsFormation { n : Nat } (context : ContextExpr S n) (term : TermExpr S n) :
     getRule symbols D (putRule symbols D (RuleCode.holdsFormation context term)) = some (RuleCode.holdsFormation context term) := by
-  simp only [putRule, getRule, getRuleGroup4, getPayload_holdsFormation, Nat.reduceLT, Nat.reduceSub, if_true, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup4, getPayload_holdsFormation, Nat.reduceLT, Nat.reduceSub, ite_true, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_imageFormation { n : Nat } (context : ContextExpr S n) (type : TypeExpr S n) :
     getRule symbols D (putRule symbols D (RuleCode.imageFormation context type)) = some (RuleCode.imageFormation context type) := by
-  simp only [putRule, getRule, getRuleGroup4, getPayload_imageFormation, Nat.reduceLT, Nat.reduceSub, if_true, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup4, getPayload_imageFormation, Nat.reduceLT, Nat.reduceSub, ite_true, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_quote { n : Nat } (context : ContextExpr S n) (predicate : PropExpr S n) :
     getRule symbols D (putRule symbols D (RuleCode.quote context predicate)) = some (RuleCode.quote context predicate) := by
-  simp only [putRule, getRule, getRuleGroup5, getPayload_quote, Nat.reduceLT, Nat.reduceSub, if_true, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup5, getPayload_quote, Nat.reduceLT, Nat.reduceSub, ite_true, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_comprehensionFormation { n : Nat } (context : ContextExpr S n) (domain : TypeExpr S n) (predicate : PropExpr S (n + 1)) :
     getRule symbols D (putRule symbols D (RuleCode.comprehensionFormation context domain predicate)) = some (RuleCode.comprehensionFormation context domain predicate) := by
-  simp only [putRule, getRule, getRuleGroup5, getPayload_comprehensionFormation, Nat.reduceLT, Nat.reduceSub, if_true, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup5, getPayload_comprehensionFormation, Nat.reduceLT, Nat.reduceSub, ite_true, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_comprehensionIntroduction { n : Nat } (context : ContextExpr S n) (domain : TypeExpr S n) (predicate : PropExpr S (n + 1)) (value : TermExpr S n) :
     getRule symbols D (putRule symbols D (RuleCode.comprehensionIntroduction context domain predicate value)) = some (RuleCode.comprehensionIntroduction context domain predicate value) := by
-  simp only [putRule, getRule, getRuleGroup5, getPayload_comprehensionIntroduction, Nat.reduceLT, Nat.reduceSub, if_true, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup5, getPayload_comprehensionIntroduction, Nat.reduceLT, Nat.reduceSub, ite_true, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_comprehensionElimination { n : Nat } (context : ContextExpr S n) (domain : TypeExpr S n) (predicate : PropExpr S (n + 1)) (value : TermExpr S n) :
     getRule symbols D (putRule symbols D (RuleCode.comprehensionElimination context domain predicate value)) = some (RuleCode.comprehensionElimination context domain predicate value) := by
-  simp only [putRule, getRule, getRuleGroup5, getPayload_comprehensionElimination, Nat.reduceLT, Nat.reduceSub, if_true, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup5, getPayload_comprehensionElimination, Nat.reduceLT, Nat.reduceSub, ite_true, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_comprehensionGuard { n : Nat } (context : ContextExpr S n) (domain : TypeExpr S n) (predicate : PropExpr S (n + 1)) (value : TermExpr S n) :
     getRule symbols D (putRule symbols D (RuleCode.comprehensionGuard context domain predicate value)) = some (RuleCode.comprehensionGuard context domain predicate value) := by
-  simp only [putRule, getRule, getRuleGroup5, getPayload_comprehensionGuard, Nat.reduceLT, Nat.reduceSub, if_true, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup5, getPayload_comprehensionGuard, Nat.reduceLT, Nat.reduceSub, ite_true, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_comprehensionBeta { n : Nat } (context : ContextExpr S n) (domain : TypeExpr S n) (predicate : PropExpr S (n + 1)) (value : TermExpr S n) :
     getRule symbols D (putRule symbols D (RuleCode.comprehensionBeta context domain predicate value)) = some (RuleCode.comprehensionBeta context domain predicate value) := by
-  simp only [putRule, getRule, getRuleGroup5, getPayload_comprehensionBeta, Nat.reduceLT, Nat.reduceSub, if_true, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup5, getPayload_comprehensionBeta, Nat.reduceLT, Nat.reduceSub, ite_true, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_comprehensionEta { n : Nat } (context : ContextExpr S n) (domain : TypeExpr S n) (predicate : PropExpr S (n + 1)) (value : TermExpr S n) :
     getRule symbols D (putRule symbols D (RuleCode.comprehensionEta context domain predicate value)) = some (RuleCode.comprehensionEta context domain predicate value) := by
-  simp only [putRule, getRule, getRuleGroup5, getPayload_comprehensionEta, Nat.reduceLT, Nat.reduceSub, if_true, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup5, getPayload_comprehensionEta, Nat.reduceLT, Nat.reduceSub, ite_true, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_quoteHolds { n : Nat } (context : ContextExpr S n) (term : TermExpr S n) :
     getRule symbols D (putRule symbols D (RuleCode.quoteHolds context term)) = some (RuleCode.quoteHolds context term) := by
-  simp only [putRule, getRule, getRuleGroup5, getPayload_quoteHolds, Nat.reduceLT, Nat.reduceSub, if_true, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup5, getPayload_quoteHolds, Nat.reduceLT, Nat.reduceSub, ite_true, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_holdsQuote { n : Nat } (context : ContextExpr S n) (predicate : PropExpr S n) :
     getRule symbols D (putRule symbols D (RuleCode.holdsQuote context predicate)) = some (RuleCode.holdsQuote context predicate) := by
-  simp only [putRule, getRule, getRuleGroup5, getPayload_holdsQuote, Nat.reduceLT, Nat.reduceSub, if_true, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup5, getPayload_holdsQuote, Nat.reduceLT, Nat.reduceSub, ite_true, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_hypothesis { n : Nat } (context : ContextExpr S n) (predicate : PropExpr S n) (member : Hypothesis context predicate) :
     getRule symbols D (putRule symbols D (RuleCode.hypothesis context predicate member)) = some (RuleCode.hypothesis context predicate member) := by
-  simp only [putRule, getRule, getRuleGroup5, getPayload_hypothesis, Nat.reduceLT, Nat.reduceSub, if_true, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup5, getPayload_hypothesis, Nat.reduceLT, Nat.reduceSub, ite_true, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_truthIntroduction { n : Nat } (context : ContextExpr S n) :
     getRule symbols D (putRule symbols D (RuleCode.truthIntroduction context)) = some (RuleCode.truthIntroduction context) := by
-  simp only [putRule, getRule, getRuleGroup5, getPayload_truthIntroduction, Nat.reduceLT, Nat.reduceSub, if_true, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup5, getPayload_truthIntroduction, Nat.reduceLT, Nat.reduceSub, ite_true, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_falsehoodElimination { n : Nat } (context : ContextExpr S n) (predicate : PropExpr S n) :
     getRule symbols D (putRule symbols D (RuleCode.falsehoodElimination context predicate)) = some (RuleCode.falsehoodElimination context predicate) := by
-  simp only [putRule, getRule, getRuleGroup5, getPayload_falsehoodElimination, Nat.reduceLT, Nat.reduceSub, if_true, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup5, getPayload_falsehoodElimination, Nat.reduceLT, Nat.reduceSub, ite_true, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_conjunctionIntroduction { n : Nat } (context : ContextExpr S n) (first : PropExpr S n) (second : PropExpr S n) :
     getRule symbols D (putRule symbols D (RuleCode.conjunctionIntroduction context first second)) = some (RuleCode.conjunctionIntroduction context first second) := by
-  simp only [putRule, getRule, getRuleGroup5, getPayload_conjunctionIntroduction, Nat.reduceLT, Nat.reduceSub, if_true, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup5, getPayload_conjunctionIntroduction, Nat.reduceLT, Nat.reduceSub, ite_true, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_conjunctionFirst { n : Nat } (context : ContextExpr S n) (first : PropExpr S n) (second : PropExpr S n) :
     getRule symbols D (putRule symbols D (RuleCode.conjunctionFirst context first second)) = some (RuleCode.conjunctionFirst context first second) := by
-  simp only [putRule, getRule, getRuleGroup5, getPayload_conjunctionFirst, Nat.reduceLT, Nat.reduceSub, if_true, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup5, getPayload_conjunctionFirst, Nat.reduceLT, Nat.reduceSub, ite_true, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_conjunctionSecond { n : Nat } (context : ContextExpr S n) (first : PropExpr S n) (second : PropExpr S n) :
     getRule symbols D (putRule symbols D (RuleCode.conjunctionSecond context first second)) = some (RuleCode.conjunctionSecond context first second) := by
-  simp only [putRule, getRule, getRuleGroup5, getPayload_conjunctionSecond, Nat.reduceLT, Nat.reduceSub, if_true, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup5, getPayload_conjunctionSecond, Nat.reduceLT, Nat.reduceSub, ite_true, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_disjunctionFirst { n : Nat } (context : ContextExpr S n) (first : PropExpr S n) (second : PropExpr S n) :
     getRule symbols D (putRule symbols D (RuleCode.disjunctionFirst context first second)) = some (RuleCode.disjunctionFirst context first second) := by
-  simp only [putRule, getRule, getRuleGroup5, getPayload_disjunctionFirst, Nat.reduceLT, Nat.reduceSub, if_true, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup5, getPayload_disjunctionFirst, Nat.reduceLT, Nat.reduceSub, ite_true, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_disjunctionSecond { n : Nat } (context : ContextExpr S n) (first : PropExpr S n) (second : PropExpr S n) :
     getRule symbols D (putRule symbols D (RuleCode.disjunctionSecond context first second)) = some (RuleCode.disjunctionSecond context first second) := by
-  simp only [putRule, getRule, getRuleGroup6, getPayload_disjunctionSecond, Nat.reduceLT, Nat.reduceSub, if_true, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup6, getPayload_disjunctionSecond, Nat.reduceLT, Nat.reduceSub, ite_true, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_disjunctionElimination { n : Nat } (context : ContextExpr S n) (first : PropExpr S n) (second : PropExpr S n) (consequent : PropExpr S n) :
     getRule symbols D (putRule symbols D (RuleCode.disjunctionElimination context first second consequent)) = some (RuleCode.disjunctionElimination context first second consequent) := by
-  simp only [putRule, getRule, getRuleGroup6, getPayload_disjunctionElimination, Nat.reduceLT, Nat.reduceSub, if_true, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup6, getPayload_disjunctionElimination, Nat.reduceLT, Nat.reduceSub, ite_true, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_implicationIntroduction { n : Nat } (context : ContextExpr S n) (first : PropExpr S n) (second : PropExpr S n) :
     getRule symbols D (putRule symbols D (RuleCode.implicationIntroduction context first second)) = some (RuleCode.implicationIntroduction context first second) := by
-  simp only [putRule, getRule, getRuleGroup6, getPayload_implicationIntroduction, Nat.reduceLT, Nat.reduceSub, if_true, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup6, getPayload_implicationIntroduction, Nat.reduceLT, Nat.reduceSub, ite_true, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_implicationElimination { n : Nat } (context : ContextExpr S n) (first : PropExpr S n) (second : PropExpr S n) :
     getRule symbols D (putRule symbols D (RuleCode.implicationElimination context first second)) = some (RuleCode.implicationElimination context first second) := by
-  simp only [putRule, getRule, getRuleGroup6, getPayload_implicationElimination, Nat.reduceLT, Nat.reduceSub, if_true, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup6, getPayload_implicationElimination, Nat.reduceLT, Nat.reduceSub, ite_true, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_universalIntroduction { n : Nat } (context : ContextExpr S n) (domain : TypeExpr S n) (predicate : PropExpr S (n + 1)) :
     getRule symbols D (putRule symbols D (RuleCode.universalIntroduction context domain predicate)) = some (RuleCode.universalIntroduction context domain predicate) := by
-  simp only [putRule, getRule, getRuleGroup6, getPayload_universalIntroduction, Nat.reduceLT, Nat.reduceSub, if_true, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup6, getPayload_universalIntroduction, Nat.reduceLT, Nat.reduceSub, ite_true, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_universalElimination { n : Nat } (context : ContextExpr S n) (domain : TypeExpr S n) (predicate : PropExpr S (n + 1)) (value : TermExpr S n) :
     getRule symbols D (putRule symbols D (RuleCode.universalElimination context domain predicate value)) = some (RuleCode.universalElimination context domain predicate value) := by
-  simp only [putRule, getRule, getRuleGroup6, getPayload_universalElimination, Nat.reduceLT, Nat.reduceSub, if_true, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup6, getPayload_universalElimination, Nat.reduceLT, Nat.reduceSub, ite_true, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_existentialIntroduction { n : Nat } (context : ContextExpr S n) (domain : TypeExpr S n) (predicate : PropExpr S (n + 1)) (value : TermExpr S n) :
     getRule symbols D (putRule symbols D (RuleCode.existentialIntroduction context domain predicate value)) = some (RuleCode.existentialIntroduction context domain predicate value) := by
-  simp only [putRule, getRule, getRuleGroup6, getPayload_existentialIntroduction, Nat.reduceLT, Nat.reduceSub, if_true, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup6, getPayload_existentialIntroduction, Nat.reduceLT, Nat.reduceSub, ite_true, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_existentialElimination { n : Nat } (context : ContextExpr S n) (domain : TypeExpr S n) (predicate : PropExpr S (n + 1)) (consequent : PropExpr S n) :
     getRule symbols D (putRule symbols D (RuleCode.existentialElimination context domain predicate consequent)) = some (RuleCode.existentialElimination context domain predicate consequent) := by
-  simp only [putRule, getRule, getRuleGroup6, getPayload_existentialElimination, Nat.reduceLT, Nat.reduceSub, if_true, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup6, getPayload_existentialElimination, Nat.reduceLT, Nat.reduceSub, ite_true, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_imageIntroduction { n : Nat } (context : ContextExpr S n) (type : TypeExpr S n) (value : TermExpr S n) :
     getRule symbols D (putRule symbols D (RuleCode.imageIntroduction context type value)) = some (RuleCode.imageIntroduction context type value) := by
-  simp only [putRule, getRule, getRuleGroup6, getPayload_imageIntroduction, Nat.reduceLT, Nat.reduceSub, if_true, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup6, getPayload_imageIntroduction, Nat.reduceLT, Nat.reduceSub, ite_true, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_imageElimination { n : Nat } (context : ContextExpr S n) (type : TypeExpr S n) (predicate : PropExpr S n) :
     getRule symbols D (putRule symbols D (RuleCode.imageElimination context type predicate)) = some (RuleCode.imageElimination context type predicate) := by
-  simp only [putRule, getRule, getRuleGroup6, getPayload_imageElimination, Nat.reduceLT, Nat.reduceSub, if_true, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup6, getPayload_imageElimination, Nat.reduceLT, Nat.reduceSub, ite_true, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_substitutionWeakenAssumption { n : Nat } (context : ContextExpr S n) (predicate : PropExpr S n) :
     getRule symbols D (putRule symbols D (RuleCode.substitutionWeakenAssumption context predicate)) = some (RuleCode.substitutionWeakenAssumption context predicate) := by
-  simp only [putRule, getRule, getRuleGroup6, getPayload_substitutionWeakenAssumption, Nat.reduceLT, Nat.reduceSub, if_true, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup6, getPayload_substitutionWeakenAssumption, Nat.reduceLT, Nat.reduceSub, ite_true, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_substitutionIntoAssumption { n : Nat } { m : Nat } (source : ContextExpr S n) (target : ContextExpr S m) (predicate : PropExpr S m) (substitution : Substitution S m n) :
     getRule symbols D (putRule symbols D (RuleCode.substitutionIntoAssumption source target predicate substitution)) = some (RuleCode.substitutionIntoAssumption source target predicate substitution) := by
-  simp only [putRule, getRule, getRuleGroup6, getPayload_substitutionIntoAssumption, Nat.reduceLT, Nat.reduceSub, if_true, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup6, getPayload_substitutionIntoAssumption, Nat.reduceLT, Nat.reduceSub, ite_true, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_substitutionLift { n : Nat } { m : Nat } (source : ContextExpr S n) (target : ContextExpr S m) (type : TypeExpr S m) (substitution : Substitution S m n) :
     getRule symbols D (putRule symbols D (RuleCode.substitutionLift source target type substitution)) = some (RuleCode.substitutionLift source target type substitution) := by
-  simp only [putRule, getRule, getRuleGroup6, getPayload_substitutionLift, Nat.reduceLT, Nat.reduceSub, if_true, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup6, getPayload_substitutionLift, Nat.reduceLT, Nat.reduceSub, ite_true, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_substitutionAssumptionLift { n : Nat } { m : Nat } (source : ContextExpr S n) (target : ContextExpr S m) (predicate : PropExpr S m) (substitution : Substitution S m n) :
     getRule symbols D (putRule symbols D (RuleCode.substitutionAssumptionLift source target predicate substitution)) = some (RuleCode.substitutionAssumptionLift source target predicate substitution) := by
-  simp only [putRule, getRule, getRuleGroup6, getPayload_substitutionAssumptionLift, Nat.reduceLT, Nat.reduceSub, if_true, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup6, getPayload_substitutionAssumptionLift, Nat.reduceLT, Nat.reduceSub, ite_true, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_substitutePredicate { n : Nat } { m : Nat } (source : ContextExpr S n) (target : ContextExpr S m) (substitution : Substitution S m n) (predicate : PropExpr S m) :
     getRule symbols D (putRule symbols D (RuleCode.substitutePredicate source target substitution predicate)) = some (RuleCode.substitutePredicate source target substitution predicate) := by
-  simp only [putRule, getRule, getRuleGroup6, getPayload_substitutePredicate, Nat.reduceLT, Nat.reduceSub, if_true, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup6, getPayload_substitutePredicate, Nat.reduceLT, Nat.reduceSub, ite_true, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_substituteEntailment { n : Nat } { m : Nat } (source : ContextExpr S n) (target : ContextExpr S m) (substitution : Substitution S m n) (predicate : PropExpr S m) :
     getRule symbols D (putRule symbols D (RuleCode.substituteEntailment source target substitution predicate)) = some (RuleCode.substituteEntailment source target substitution predicate) := by
-  simp only [putRule, getRule, getRuleGroup6, getPayload_substituteEntailment, Nat.reduceLT, Nat.reduceSub, if_true, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup6, getPayload_substituteEntailment, Nat.reduceLT, Nat.reduceSub, ite_true, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_transportPredicate { n : Nat } (first : ContextExpr S n) (second : ContextExpr S n) (predicate : PropExpr S n) :
     getRule symbols D (putRule symbols D (RuleCode.transportPredicate first second predicate)) = some (RuleCode.transportPredicate first second predicate) := by
-  simp only [putRule, getRule, getRuleGroup7, getPayload_transportPredicate, Nat.reduceLT, Nat.reduceSub, if_true, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup7, getPayload_transportPredicate, Nat.reduceLT, Nat.reduceSub, ite_true, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_transportEntailment { n : Nat } (first : ContextExpr S n) (second : ContextExpr S n) (predicate : PropExpr S n) :
     getRule symbols D (putRule symbols D (RuleCode.transportEntailment first second predicate)) = some (RuleCode.transportEntailment first second predicate) := by
-  simp only [putRule, getRule, getRuleGroup7, getPayload_transportEntailment, Nat.reduceLT, Nat.reduceSub, if_true, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup7, getPayload_transportEntailment, Nat.reduceLT, Nat.reduceSub, ite_true, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_predicateReflexivity { n : Nat } (context : ContextExpr S n) (predicate : PropExpr S n) :
     getRule symbols D (putRule symbols D (RuleCode.predicateReflexivity context predicate)) = some (RuleCode.predicateReflexivity context predicate) := by
-  simp only [putRule, getRule, getRuleGroup7, getPayload_predicateReflexivity, Nat.reduceLT, Nat.reduceSub, if_true, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup7, getPayload_predicateReflexivity, Nat.reduceLT, Nat.reduceSub, ite_true, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_predicateSymmetry { n : Nat } (context : ContextExpr S n) (first : PropExpr S n) (second : PropExpr S n) :
     getRule symbols D (putRule symbols D (RuleCode.predicateSymmetry context first second)) = some (RuleCode.predicateSymmetry context first second) := by
-  simp only [putRule, getRule, getRuleGroup7, getPayload_predicateSymmetry, Nat.reduceLT, Nat.reduceSub, if_true, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup7, getPayload_predicateSymmetry, Nat.reduceLT, Nat.reduceSub, ite_true, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_predicateTransitivity { n : Nat } (context : ContextExpr S n) (first : PropExpr S n) (middle : PropExpr S n) (last : PropExpr S n) :
     getRule symbols D (putRule symbols D (RuleCode.predicateTransitivity context first middle last)) = some (RuleCode.predicateTransitivity context first middle last) := by
-  simp only [putRule, getRule, getRuleGroup7, getPayload_predicateTransitivity, Nat.reduceLT, Nat.reduceSub, if_true, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup7, getPayload_predicateTransitivity, Nat.reduceLT, Nat.reduceSub, ite_true, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_predicateExtensionality { n : Nat } (context : ContextExpr S n) (first : PropExpr S n) (second : PropExpr S n) :
     getRule symbols D (putRule symbols D (RuleCode.predicateExtensionality context first second)) = some (RuleCode.predicateExtensionality context first second) := by
-  simp only [putRule, getRule, getRuleGroup7, getPayload_predicateExtensionality, Nat.reduceLT, Nat.reduceSub, if_true, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup7, getPayload_predicateExtensionality, Nat.reduceLT, Nat.reduceSub, ite_true, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_entailmentConversion { n : Nat } (context : ContextExpr S n) (first : PropExpr S n) (second : PropExpr S n) :
     getRule symbols D (putRule symbols D (RuleCode.entailmentConversion context first second)) = some (RuleCode.entailmentConversion context first second) := by
-  simp only [putRule, getRule, getRuleGroup7, getPayload_entailmentConversion, Nat.reduceLT, Nat.reduceSub, if_true, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup7, getPayload_entailmentConversion, Nat.reduceLT, Nat.reduceSub, ite_true, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_contextAssumeEquality { n : Nat } (first : ContextExpr S n) (second : ContextExpr S n) (firstPredicate : PropExpr S n) (secondPredicate : PropExpr S n) :
     getRule symbols D (putRule symbols D (RuleCode.contextAssumeEquality first second firstPredicate secondPredicate)) = some (RuleCode.contextAssumeEquality first second firstPredicate secondPredicate) := by
-  simp only [putRule, getRule, getRuleGroup7, getPayload_contextAssumeEquality, Nat.reduceLT, Nat.reduceSub, if_true, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup7, getPayload_contextAssumeEquality, Nat.reduceLT, Nat.reduceSub, ite_true, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_comprehensionCongruence { n : Nat } (context : ContextExpr S n) (firstDomain : TypeExpr S n) (secondDomain : TypeExpr S n) (firstPredicate : PropExpr S (n + 1)) (secondPredicate : PropExpr S (n + 1)) :
     getRule symbols D (putRule symbols D (RuleCode.comprehensionCongruence context firstDomain secondDomain firstPredicate secondPredicate)) = some (RuleCode.comprehensionCongruence context firstDomain secondDomain firstPredicate secondPredicate) := by
-  simp only [putRule, getRule, getRuleGroup7, getPayload_comprehensionCongruence, Nat.reduceLT, Nat.reduceSub, if_true, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup7, getPayload_comprehensionCongruence, Nat.reduceLT, Nat.reduceSub, ite_true, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_quoteCongruence { n : Nat } (context : ContextExpr S n) (first : PropExpr S n) (second : PropExpr S n) :
     getRule symbols D (putRule symbols D (RuleCode.quoteCongruence context first second)) = some (RuleCode.quoteCongruence context first second) := by
-  simp only [putRule, getRule, getRuleGroup7, getPayload_quoteCongruence, Nat.reduceLT, Nat.reduceSub, if_true, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup7, getPayload_quoteCongruence, Nat.reduceLT, Nat.reduceSub, ite_true, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_holdsCongruence { n : Nat } (context : ContextExpr S n) (first : TermExpr S n) (second : TermExpr S n) :
     getRule symbols D (putRule symbols D (RuleCode.holdsCongruence context first second)) = some (RuleCode.holdsCongruence context first second) := by
-  simp only [putRule, getRule, getRuleGroup7, getPayload_holdsCongruence, Nat.reduceLT, Nat.reduceSub, if_true, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup7, getPayload_holdsCongruence, Nat.reduceLT, Nat.reduceSub, ite_true, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_imageCongruence { n : Nat } (context : ContextExpr S n) (first : TypeExpr S n) (second : TypeExpr S n) :
     getRule symbols D (putRule symbols D (RuleCode.imageCongruence context first second)) = some (RuleCode.imageCongruence context first second) := by
-  simp only [putRule, getRule, getRuleGroup7, getPayload_imageCongruence, Nat.reduceLT, Nat.reduceSub, if_true, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup7, getPayload_imageCongruence, Nat.reduceLT, Nat.reduceSub, ite_true, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_refineCongruence { n : Nat } (context : ContextExpr S n) (domain : TypeExpr S n) (predicate : PropExpr S (n + 1)) (first : TermExpr S n) (second : TermExpr S n) :
     getRule symbols D (putRule symbols D (RuleCode.refineCongruence context domain predicate first second)) = some (RuleCode.refineCongruence context domain predicate first second) := by
-  simp only [putRule, getRule, getRuleGroup7, getPayload_refineCongruence, Nat.reduceLT, Nat.reduceSub, if_true, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup7, getPayload_refineCongruence, Nat.reduceLT, Nat.reduceSub, ite_true, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_forgetCongruence { n : Nat } (context : ContextExpr S n) (domain : TypeExpr S n) (predicate : PropExpr S (n + 1)) (first : TermExpr S n) (second : TermExpr S n) :
     getRule symbols D (putRule symbols D (RuleCode.forgetCongruence context domain predicate first second)) = some (RuleCode.forgetCongruence context domain predicate first second) := by
-  simp only [putRule, getRule, getRuleGroup7, getPayload_forgetCongruence, Nat.reduceLT, Nat.reduceSub, if_true, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup7, getPayload_forgetCongruence, Nat.reduceLT, Nat.reduceSub, ite_true, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_predicatePrimitiveCongruence { n : Nat } (context : ContextExpr S n) (symbol : S.PredicateSymbol) (first : Substitution S (S.predicateArity symbol) n) (second : Substitution S (S.predicateArity symbol) n) :
     getRule symbols D (putRule symbols D (RuleCode.predicatePrimitiveCongruence context symbol first second)) = some (RuleCode.predicatePrimitiveCongruence context symbol first second) := by
-  simp only [putRule, getRule, getRuleGroup7, getPayload_predicatePrimitiveCongruence, Nat.reduceLT, Nat.reduceSub, if_true, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup7, getPayload_predicatePrimitiveCongruence, Nat.reduceLT, Nat.reduceSub, ite_true, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_conjunctionCongruence { n : Nat } (context : ContextExpr S n) (first : PropExpr S n) (second : PropExpr S n) (third : PropExpr S n) (fourth : PropExpr S n) :
     getRule symbols D (putRule symbols D (RuleCode.conjunctionCongruence context first second third fourth)) = some (RuleCode.conjunctionCongruence context first second third fourth) := by
-  simp only [putRule, getRule, getRuleGroup7, getPayload_conjunctionCongruence, Nat.reduceLT, Nat.reduceSub, if_true, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup7, getPayload_conjunctionCongruence, Nat.reduceLT, Nat.reduceSub, ite_true, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_disjunctionCongruence { n : Nat } (context : ContextExpr S n) (first : PropExpr S n) (second : PropExpr S n) (third : PropExpr S n) (fourth : PropExpr S n) :
     getRule symbols D (putRule symbols D (RuleCode.disjunctionCongruence context first second third fourth)) = some (RuleCode.disjunctionCongruence context first second third fourth) := by
-  simp only [putRule, getRule, getRuleGroup8, getPayload_disjunctionCongruence, Nat.reduceLT, Nat.reduceSub, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup8, getPayload_disjunctionCongruence, Nat.reduceLT, Nat.reduceSub, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_implicationCongruence { n : Nat } (context : ContextExpr S n) (first : PropExpr S n) (second : PropExpr S n) (third : PropExpr S n) (fourth : PropExpr S n) :
     getRule symbols D (putRule symbols D (RuleCode.implicationCongruence context first second third fourth)) = some (RuleCode.implicationCongruence context first second third fourth) := by
-  simp only [putRule, getRule, getRuleGroup8, getPayload_implicationCongruence, Nat.reduceLT, Nat.reduceSub, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup8, getPayload_implicationCongruence, Nat.reduceLT, Nat.reduceSub, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_universalCongruence { n : Nat } (context : ContextExpr S n) (firstDomain : TypeExpr S n) (secondDomain : TypeExpr S n) (firstPredicate : PropExpr S (n + 1)) (secondPredicate : PropExpr S (n + 1)) :
     getRule symbols D (putRule symbols D (RuleCode.universalCongruence context firstDomain secondDomain firstPredicate secondPredicate)) = some (RuleCode.universalCongruence context firstDomain secondDomain firstPredicate secondPredicate) := by
-  simp only [putRule, getRule, getRuleGroup8, getPayload_universalCongruence, Nat.reduceLT, Nat.reduceSub, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup8, getPayload_universalCongruence, Nat.reduceLT, Nat.reduceSub, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_existentialCongruence { n : Nat } (context : ContextExpr S n) (firstDomain : TypeExpr S n) (secondDomain : TypeExpr S n) (firstPredicate : PropExpr S (n + 1)) (secondPredicate : PropExpr S (n + 1)) :
     getRule symbols D (putRule symbols D (RuleCode.existentialCongruence context firstDomain secondDomain firstPredicate secondPredicate)) = some (RuleCode.existentialCongruence context firstDomain secondDomain firstPredicate secondPredicate) := by
-  simp only [putRule, getRule, getRuleGroup8, getPayload_existentialCongruence, Nat.reduceLT, Nat.reduceSub, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup8, getPayload_existentialCongruence, Nat.reduceLT, Nat.reduceSub, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_substitutePredicateEquality { n : Nat } { m : Nat } (source : ContextExpr S n) (target : ContextExpr S m) (substitution : Substitution S m n) (first : PropExpr S m) (second : PropExpr S m) :
     getRule symbols D (putRule symbols D (RuleCode.substitutePredicateEquality source target substitution first second)) = some (RuleCode.substitutePredicateEquality source target substitution first second) := by
-  simp only [putRule, getRule, getRuleGroup8, getPayload_substitutePredicateEquality, Nat.reduceLT, Nat.reduceSub, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup8, getPayload_substitutePredicateEquality, Nat.reduceLT, Nat.reduceSub, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_predicateSubstitutionCongruence { n : Nat } { m : Nat } (source : ContextExpr S n) (target : ContextExpr S m) (first : Substitution S m n) (second : Substitution S m n) (predicate : PropExpr S m) :
     getRule symbols D (putRule symbols D (RuleCode.predicateSubstitutionCongruence source target first second predicate)) = some (RuleCode.predicateSubstitutionCongruence source target first second predicate) := by
-  simp only [putRule, getRule, getRuleGroup8, getPayload_predicateSubstitutionCongruence, Nat.reduceLT, Nat.reduceSub, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup8, getPayload_predicateSubstitutionCongruence, Nat.reduceLT, Nat.reduceSub, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_refineAnnotationCongruence { n : Nat } (context : ContextExpr S n) (firstDomain : TypeExpr S n) (secondDomain : TypeExpr S n) (firstPredicate : PropExpr S (n + 1)) (secondPredicate : PropExpr S (n + 1)) (first : TermExpr S n) (second : TermExpr S n) :
     getRule symbols D (putRule symbols D (RuleCode.refineAnnotationCongruence context firstDomain secondDomain firstPredicate secondPredicate first second)) = some (RuleCode.refineAnnotationCongruence context firstDomain secondDomain firstPredicate secondPredicate first second) := by
-  simp only [putRule, getRule, getRuleGroup8, getPayload_refineAnnotationCongruence, Nat.reduceLT, Nat.reduceSub, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup8, getPayload_refineAnnotationCongruence, Nat.reduceLT, Nat.reduceSub, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_forgetAnnotationCongruence { n : Nat } (context : ContextExpr S n) (firstDomain : TypeExpr S n) (secondDomain : TypeExpr S n) (firstPredicate : PropExpr S (n + 1)) (secondPredicate : PropExpr S (n + 1)) (first : TermExpr S n) (second : TermExpr S n) :
     getRule symbols D (putRule symbols D (RuleCode.forgetAnnotationCongruence context firstDomain secondDomain firstPredicate secondPredicate first second)) = some (RuleCode.forgetAnnotationCongruence context firstDomain secondDomain firstPredicate secondPredicate first second) := by
-  simp only [putRule, getRule, getRuleGroup8, getPayload_forgetAnnotationCongruence, Nat.reduceLT, Nat.reduceSub, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup8, getPayload_forgetAnnotationCongruence, Nat.reduceLT, Nat.reduceSub, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem roundtrip_substitutionIntoAssumptionEquality { n : Nat } { m : Nat } (source : ContextExpr S n) (target : ContextExpr S m) (predicate : PropExpr S m) (first : Substitution S m n) (second : Substitution S m n) :
     getRule symbols D (putRule symbols D (RuleCode.substitutionIntoAssumptionEquality source target predicate first second)) = some (RuleCode.substitutionIntoAssumptionEquality source target predicate first second) := by
-  simp only [putRule, getRule, getRuleGroup8, getPayload_substitutionIntoAssumptionEquality, Nat.reduceLT, Nat.reduceSub, if_false, Codec.get_put, Bind.bind, Option.bind]
+  simp only [putRule, getRule, getRuleGroup8, getPayload_substitutionIntoAssumptionEquality, Nat.reduceLT, Nat.reduceSub, ite_false, Codec.get_put, Bind.bind, Option.bind]
   rfl
 
 theorem get_putRule (rule : RuleCode D) : getRule symbols D (putRule symbols D rule) = some rule := by

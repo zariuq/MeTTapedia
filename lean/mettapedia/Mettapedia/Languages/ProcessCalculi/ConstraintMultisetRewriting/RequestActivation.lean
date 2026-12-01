@@ -48,7 +48,7 @@ theorem boundedAssignment_binds (layer : TermLayer Nat (Term Head) P)
   by_cases inside : index < arity
   · exact False.elim (outside recipe.request (by simp [Recipe.matchingRule, GuardedMultisetRewriting.requestRule])
       (contains index inside))
-  · exact if_neg inside
+  · exact ite_eq_right inside
 
 def fromValues (falseHead trueHead : Head) (request : Term Head) (premises : List (Term Head))
     (conclusion : Term Head) (decision : Bool) : RuleInstance (Term Head) :=

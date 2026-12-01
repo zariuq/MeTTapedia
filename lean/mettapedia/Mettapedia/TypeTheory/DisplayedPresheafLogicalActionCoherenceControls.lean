@@ -28,7 +28,7 @@ abbrev Worlds := WalkingParallelPairᵒᵖ
 def base : Worldsᵒᵖ ⥤ Type := (Functor.const _).obj PUnit
 
 def arguments : DisplayedFamily base :=
-  CategoryOfElements.π base ⋙ (opOpEquivalence WalkingParallelPair).functor ⋙
+  Elements.π base ⋙ (opOpEquivalence WalkingParallelPair).functor ⋙
     DependentProductRestrictionControls.argumentFamily
 
 def results : DisplayedFamily (totalSpace arguments) := (Functor.const _).obj Bool

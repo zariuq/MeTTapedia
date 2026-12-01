@@ -473,8 +473,8 @@ def nodupRefinesSet {engine : Machine.{u, u, w} (Command α) (Multiset α)}
           else engine.step state.1 (.add atom)) =
           Multiset.ndinsert atom (engine.observe state.1)
         by_cases present : atom ∈ engine.observe state.1
-        · rw [if_pos present, Multiset.ndinsert_of_mem present]
-        · rw [if_neg present, Multiset.ndinsert_of_notMem present]
+        · rw [ite_eq_left present, Multiset.ndinsert_of_mem present]
+        · rw [ite_eq_right present, Multiset.ndinsert_of_notMem present]
           exact observe_step_add refines state.1 atom
     | remove atom =>
         show engine.observe (engine.step state.1 (.remove atom)) =

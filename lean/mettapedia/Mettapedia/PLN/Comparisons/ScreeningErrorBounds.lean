@@ -27,7 +27,7 @@ variable {n : ℕ}
 private theorem jointAB_of_readout (J : JointDistribution n) (a b : Fin n)
     (possible : marginalProb J a ≠ 0) :
     deductionJointAB (marginalProb J a) (condProb J b a) = jointProb2 J a b := by
-  simp only [deductionJointAB, Mettapedia.PLN.Core.CompletePLN.condProb, possible, if_false, jointProb2_comm J b a]
+  simp only [deductionJointAB, Mettapedia.PLN.Core.CompletePLN.condProb, possible, ite_false, jointProb2_comm J b a]
   field_simp
 
 private theorem jointBC_of_readout (J : JointDistribution n) (b c : Fin n) :
@@ -115,7 +115,7 @@ theorem queryAllocation_strength_eq (J : JointDistribution n) (a b c : Fin n)
     (hA : marginalProb J a ≠ 0) :
     (queryAllocation J a b c hA).strengthAC = completeDeduction J a b c := by
   simp only [DeductionBranchAllocation.strengthAC, DeductionBranchAllocation.jointAC,
-    queryAllocation, completeDeduction, Mettapedia.PLN.Core.CompletePLN.condProb, hA, if_false]
+    queryAllocation, completeDeduction, Mettapedia.PLN.Core.CompletePLN.condProb, hA, ite_false]
   rw [← joint_partition J a b c, jointProb2_comm J a c]
 
 /-- The actual conditional query lies in the no-independence interval. -/

@@ -202,7 +202,7 @@ theorem liftBVars_zero_fun : Substitution.liftBVars 0 0 = id := funext fun patte
 theorem scoped_rest (lhs : Pattern) {bindings : Bindings} {name : String} {items : List Pattern}
     (found : bindings.find? (·.1 == name) = some (name, bag items)) :
     restSplice lhs bindings 0 .hashBag (some name) = (items, none) := by
-  simp only [restSplice, found, beq_self_eq_true, if_true]
+  simp only [restSplice, found, beq_self_eq_true, ite_true]
   split <;> simp [liftBVars_zero_fun]
 
 theorem scoped_collection (lhs : Pattern) (bindings : Bindings) (depth : ℕ) (kind : CollType) (elements : List Pattern)

@@ -90,8 +90,8 @@ theorem mass_congr {C D : α → Prop} (same : ∀ x ∈ μ.weight.support, C x 
   unfold mass
   refine Finset.sum_congr rfl fun x member => ?_
   by_cases holds : C x
-  · rw [if_pos holds, if_pos ((same x member).mp holds)]
-  · rw [if_neg holds, if_neg fun other => holds ((same x member).mpr other)]
+  · rw [ite_eq_left holds, ite_eq_left ((same x member).mp holds)]
+  · rw [ite_eq_right holds, ite_eq_right fun other => holds ((same x member).mpr other)]
 
 /-- **Positive mass is a supported witness.** -/
 theorem mass_pos_iff (C : α → Prop) : 0 < μ.mass C ↔ ∃ x ∈ μ.weight.support, C x := by
@@ -102,12 +102,12 @@ theorem mass_pos_iff (C : α → Prop) : 0 < μ.mass C ↔ ∃ x ∈ μ.weight.s
     obtain ⟨x, member, nonzero⟩ := Finset.exists_ne_zero_of_sum_ne_zero positive.ne'
     by_cases holds : C x
     · exact ⟨x, member, holds⟩
-    · rw [if_neg holds] at nonzero
+    · rw [ite_eq_right holds] at nonzero
       exact absurd rfl nonzero
   · rintro ⟨x, member, holds⟩
     refine Finset.sum_pos' (fun y _ => by
       split_ifs <;> first | exact μ.nonneg y | exact le_rfl) ⟨x, member, ?_⟩
-    rw [if_pos holds]
+    rw [ite_eq_left holds]
     exact μ.weight_pos member
 
 theorem mass_le_total (C : α → Prop) : μ.mass C ≤ μ.total := by
@@ -286,10 +286,10 @@ theorem chance_toWeighting (enabled : 0 < (M.kernel label source).total)
       Set.indicator {ω | M.support.sat formula ω.1} 1 x = _
   by_cases holds : M.support.sat formula x.1
   · rw [Set.indicator_of_mem (show x ∈ {ω : (M.kernel label source).weight.support |
-      M.support.sat formula ω.1} from holds), if_pos holds]
+      M.support.sat formula ω.1} from holds), ite_eq_left holds]
     simp
   · rw [Set.indicator_of_notMem (show x ∉ {ω : (M.kernel label source).weight.support |
-      M.support.sat formula ω.1} from holds), if_neg holds]
+      M.support.sat formula ω.1} from holds), ite_eq_right holds]
     simp
 
 /-- **Erasure through `Weighting.erasure`**: for an enabled step the support

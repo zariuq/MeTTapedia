@@ -645,10 +645,10 @@ theorem readBodyAt?_refines_neutral
               bodyBase.toNat + compiledLayout.premiseOffset.toNat <
                 UInt64.size := by
             simpa [compiledLayout] using premiseStartFits
-          rw [if_pos wordBodyExact]
+          rw [ite_eq_left wordBodyExact]
           unfold ByteRegion.readBodyAtMemory?
           simp only [toNeutral]
-          erw [if_pos bodyExact]
+          erw [ite_eq_left bodyExact]
           rw [checkedAdd_of_lt bodyBase compiledLayout.termOffset
             termStartFits']
           rw [checkedAdd_of_lt bodyBase compiledLayout.childOffset

@@ -82,7 +82,7 @@ theorem canonicalizeByDepths_foreignQuote_preserves_depth
         (canonicalizeListByDepths key declaration availableDepth scopeDepth
           arguments) := by
   simp only [canonicalizeByDepths, beq_eq_false_iff_ne.mpr foreign,
-    Bool.false_eq_true, if_false]
+    Bool.false_eq_true, ite_false]
 
 /-- **The contrasting half.**  At the declaration's own quote the
 canonicalizer resets the available depth to zero, so its arguments are
@@ -95,7 +95,7 @@ theorem canonicalizeByDepths_ownQuote_resets_depth
         (.apply declaration.quoteConstructor arguments) =
       finishNormalizeReflectiveApply declaration declaration.quoteConstructor
         (canonicalizeListByDepths key declaration 0 scopeDepth arguments) := by
-  simp only [canonicalizeByDepths, beq_self_eq_true, if_true]
+  simp only [canonicalizeByDepths, beq_self_eq_true, ite_true]
 
 
 /-! ## Where one index cannot serve both disciplines
@@ -139,7 +139,7 @@ theorem restorationDepth_ne_keyDepth_at_foreignQuote
       (owner.quoteConstructor == declaration.quoteConstructor) = false :=
     beq_eq_false_iff_ne.mpr foreign
   rw [restoration, keying]
-  simp only [if_true, if_false, Bool.false_eq_true]
+  simp only [ite_true, ite_false, Bool.false_eq_true]
   exact fun contra => positive contra.symm
 
 /-- **A reaching presentation draws no restoration boundary.**  Its binders

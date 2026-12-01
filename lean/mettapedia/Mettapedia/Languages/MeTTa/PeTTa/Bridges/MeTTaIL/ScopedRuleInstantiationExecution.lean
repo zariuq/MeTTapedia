@@ -1198,7 +1198,7 @@ private theorem apply_drop_returns (state : State) (declaration : ReflectivePres
     · by_cases quoted : constructor = declaration.quoteConstructor
       · simpa [ReflectiveSubstitution.BinderHead.apply, quoted, nameBound] using
           variable_returns runtime selected state "name"
-      · simp only [quoted, beq_iff_eq, if_false]
+      · simp only [quoted, beq_iff_eq, ite_false]
         apply bool_if_returns selected state _ (constructor == declaration.dropConstructor) _ _ _
         · apply strings_equal_returns selected state constructor declaration.dropConstructor
             "constructor" "drop"
@@ -1495,7 +1495,7 @@ theorem binder_head_returns (state : State) (declaration : ReflectivePresentatio
           · simp [selected, applySubst, Subst.lookup]
           · simp [selected, caller, values, environment, Helper.names, applySubst, Subst.lookup]
         · by_cases parallel : kind = declaration.parallelCollection
-          · rw [if_pos (decide_eq_true parallel)]
+          · rw [ite_eq_left (decide_eq_true parallel)]
             have restReturned : PureReturns runtime selected state (v "rest") state
                 (encoded (InferenceCettaWire.encodeRest rest)) := by
               simpa [selected, applySubst, Subst.lookup] using variable_returns runtime selected state "rest"
@@ -1536,7 +1536,7 @@ theorem binder_head_returns (state : State) (declaration : ReflectivePresentatio
                     restReturned matched (symbol_returns runtime other state "BinderOpaque")
           · have isOpaque : ReflectiveSubstitution.BinderHead.ofPattern declaration (.collection kind elements rest) = .opaque := by
               cases rest <;> simp [ReflectiveSubstitution.BinderHead.ofPattern, parallel]
-            rw [isOpaque, if_neg (by simpa using parallel)]
+            rw [isOpaque, ite_eq_right (by simpa using parallel)]
             exact symbol_returns runtime selected state "BinderOpaque"
 
 private theorem nonunary_selection (caller : Subst) (pattern : Pattern)
@@ -1749,7 +1749,7 @@ private theorem mode_unary_of_ne (depth : Nat) {head : String} (payload : Patter
       else .apply head [substituteMode declaration mode replacement depth payload] := by
   cases mode <;>
     simp only [substituteMode, ReflectiveSubstitution.substituteResolved, ReflectiveSubstitution.substituteViewed,
-      if_neg notQuote]
+      ite_eq_right notQuote]
 
 private theorem mode_quote_none (depth : Nat) (payload : Pattern) :
     substituteMode declaration none replacement depth (.apply declaration.quoteConstructor [payload]) =
@@ -1805,10 +1805,10 @@ private theorem receive_returns (state : State) (declaration : ReflectivePresent
         · simp [bound, caller, values, environment, Helper.names, applySubst, Subst.lookup]
       · by_cases quoted : quote = declaration.quoteConstructor
         · have equal : (quote == declaration.quoteConstructor) = true := by simp [quoted]
-          simp only [equal, ite_true, ReflectiveSubstitution.receive, if_pos quoted]
+          simp only [equal, ite_true, ReflectiveSubstitution.receive, ite_eq_left quoted]
           simpa [bound, applySubst, Subst.lookup] using variable_returns runtime bound state "process"
         · have unequal : (quote == declaration.quoteConstructor) = false := by simp [quoted]
-          simp only [unequal, Bool.false_eq_true, ite_false, ReflectiveSubstitution.receive, if_neg quoted]
+          simp only [unequal, Bool.false_eq_true, ite_false, ReflectiveSubstitution.receive, ite_eq_right quoted]
           apply unary_constructor_returns bound state "head" "name" constructor (.apply quote [process])
           · simp [bound, caller, values, environment, Helper.names, applySubst, Subst.lookup]
           · simp [bound, caller, values, environment, Helper.names, applySubst, Subst.lookup]
@@ -1992,12 +1992,12 @@ private theorem leaves_returns (state : State) (declaration : ReflectivePresenta
               · simp [selected, caller, values, environment, Helper.names, applySubst, Subst.lookup]
             · by_cases unit : head = declaration.parallelUnitConstructor
               · have equal : (head == declaration.parallelUnitConstructor) = true := by simp [unit]
-                simp only [equal, ite_true, ReflectiveSubstitution.parallelLeaves, if_pos unit]
+                simp only [equal, ite_true, ReflectiveSubstitution.parallelLeaves, ite_eq_left unit]
                 simpa [InferenceCettaWire.encodePatterns, CettaWireAtom.encode] using
                   symbol_returns runtime selected state "LNil"
               · have unequal : (head == declaration.parallelUnitConstructor) = false := by simp [unit]
                 simp only [unequal, Bool.false_eq_true, ite_false, ReflectiveSubstitution.parallelLeaves,
-                  if_neg unit]
+                  ite_eq_right unit]
                 exact singleton_returns selected state "pattern" (.apply head [])
                   (by simp [selected, caller, values, environment, Helper.names, applySubst, Subst.lookup])
         | cons first rest =>
@@ -2053,7 +2053,7 @@ private theorem leaves_returns (state : State) (declaration : ReflectivePresenta
           · simp [selected, applySubst, Subst.lookup]
           · simp [selected, caller, values, environment, Helper.names, applySubst, Subst.lookup]
         · by_cases parallel : kind = declaration.parallelCollection
-          · rw [if_pos (decide_eq_true parallel)]
+          · rw [ite_eq_left (decide_eq_true parallel)]
             have restReturned : PureReturns runtime selected state (v "rest") state
                 (encoded (InferenceCettaWire.encodeRest rest)) := by
               simpa [selected, applySubst, Subst.lookup] using variable_returns runtime selected state "rest"
@@ -2064,7 +2064,7 @@ private theorem leaves_returns (state : State) (declaration : ReflectivePresenta
                       [v "parallel-kind", v "parallel-unit", v "elements"]) := by
                   simp [leavesRestRows, InferenceCettaWire.encodeRest, CettaWireAtom.encode,
                     SpaceSemantics.selectCase, SpaceSemantics.matchValue, matchAtom, Helper.head]
-                simp only [ReflectiveSubstitution.parallelLeaves, if_pos parallel]
+                simp only [ReflectiveSubstitution.parallelLeaves, ite_eq_left parallel]
                 exact branch_returns selected selected state (v "rest") _ leavesRestRows _ _ restReturned matched
                   (helper_capture .leavesList selected state _ _ _ rfl
                     (by simp [selected, caller, values, environment, Helper.names, applySubst, Subst.lookup])
@@ -2081,7 +2081,7 @@ private theorem leaves_returns (state : State) (declaration : ReflectivePresenta
                 exact branch_returns selected other state (v "rest") _ leavesRestRows _ _ restReturned matched
                   (singleton_returns other state "pattern" _
                     (by simp [other, selected, caller, values, environment, Helper.names, applySubst, Subst.lookup]))
-          · rw [if_neg (by simpa using parallel)]
+          · rw [ite_eq_right (by simpa using parallel)]
             have single : ReflectiveSubstitution.parallelLeaves declaration (.collection kind elements rest) =
                 [.collection kind elements rest] := by
               cases rest <;> simp [ReflectiveSubstitution.parallelLeaves, parallel]
@@ -2126,13 +2126,13 @@ private theorem exposed_case_returns (caller : Subst) (state : State)
         · simpa [selected, applySubst, lookup_cons] using dropCaptured
       · by_cases dropped : constructor = declaration.dropConstructor
         · have equal : (constructor == declaration.dropConstructor) = true := by simp [dropped]
-          simp only [equal, ite_true, if_pos dropped]
+          simp only [equal, ite_true, ite_eq_left dropped]
           simpa [optionValue, CettaWireAtom.encode, CettaWireAtom.encodeMany, applySubst,
             applySubst.applySubstList, lookup_cons, selected] using
             PureData.template_return runtime selected state (a "Some" [v "name"])
               (data_constructor "Some" ["name"] (by decide))
         · have unequal : (constructor == declaration.dropConstructor) = false := by simp [dropped]
-          simp only [unequal, Bool.false_eq_true, ite_false, if_neg dropped]
+          simp only [unequal, Bool.false_eq_true, ite_false, ite_eq_right dropped]
           exact symbol_returns runtime selected state "None"
   next notExposed =>
     have matched : SpaceSemantics.selectCase caller (patternsValue leaves) exposedRows =
@@ -2240,7 +2240,7 @@ private theorem resolve_finish_returns (state : State) (declaration : Reflective
         · simp [selected, caller, values, environment, Helper.names, applySubst, Subst.lookup]
       · by_cases quoted : constructor = declaration.quoteConstructor
         · have equal : (constructor == declaration.quoteConstructor) = true := by simp [quoted]
-          simp only [equal, ite_true, ReflectiveSubstitution.finishResolveApply, if_pos quoted]
+          simp only [equal, ite_true, ReflectiveSubstitution.finishResolveApply, ite_eq_left quoted]
           have exposedReturned := exposed_drop_returns state declaration payload
           cases found : ReflectiveSubstitution.exposedDrop? declaration payload with
           | none =>
@@ -2278,7 +2278,7 @@ private theorem resolve_finish_returns (state : State) (declaration : Reflective
                 · simpa [named, applySubst, Subst.lookup] using variable_returns runtime named state "name"
         · have unequal : (constructor == declaration.quoteConstructor) = false := by simp [quoted]
           simp only [unequal, Bool.false_eq_true, ite_false, ReflectiveSubstitution.finishResolveApply,
-            if_neg quoted]
+            ite_eq_right quoted]
           apply finish_application_returns selected state constructor [payload]
           · simp [selected, caller, values, environment, Helper.names, applySubst, Subst.lookup]
           · simp [selected, caller, values, environment, Helper.names, applySubst, Subst.lookup]
@@ -2626,7 +2626,7 @@ private theorem substitute_unary_returns (state : State) (declaration : Reflecti
       · by_cases dropped : head = declaration.dropConstructor
         · have equalDrop : (head == declaration.dropConstructor) = true := by simp [dropped]
           simp only [equalDrop, ite_true]
-          rw [mode_unary_of_ne declaration mode replacement depth payload quoted, if_pos dropped]
+          rw [mode_unary_of_ne declaration mode replacement depth payload quoted, ite_eq_left dropped]
           let binder := ReflectiveSubstitution.BinderHead.ofPattern declaration payload
           let final := ("binder", headValue binder) :: caller
           unfold substituteDrop
@@ -2707,7 +2707,7 @@ private theorem substitute_unary_returns (state : State) (declaration : Reflecti
                   (by simp [selected, final, caller, values, environment, Helper.names, Subst.lookup])
         · have unequalDrop : (head == declaration.dropConstructor) = false := by simp [dropped]
           simp only [unequalDrop, Bool.false_eq_true, ite_false]
-          rw [mode_unary_of_ne declaration mode replacement depth payload quoted, if_neg dropped]
+          rw [mode_unary_of_ne declaration mode replacement depth payload quoted, ite_eq_right dropped]
           exact through caller
             (by simp [caller, values, environment, Helper.names, applySubst, Subst.lookup])
             (by simp [caller, values, environment, Helper.names, applySubst, Subst.lookup])
@@ -3110,7 +3110,7 @@ private def scopeMode (scope : QuoteScope) (normalized : Pattern) : Option Patte
 private theorem eliminate_of_ne (first second : Pattern) {level index : Nat} (other : index ≠ level) :
     eliminate first level index = eliminate second level index := by
   unfold eliminate
-  simp only [Substitution.instantiateBVarAt, other, if_false]
+  simp only [Substitution.instantiateBVarAt, other, ite_false]
 
 /-- The mode a scope selects is the declared substitution. -/
 private theorem substituteMode_scopeMode (declaration : ReflectivePresentationDecl) (scope : QuoteScope)
@@ -3130,7 +3130,7 @@ private theorem substituteMode_scopeMode (declaration : ReflectivePresentationDe
     · subst same
       simp [QuoteView.inside, eliminate, Substitution.instantiateBVarAt,
         Substitution.liftBVars_eq_self_of_isWellScopedAt frozen.ground.2]
-    · simp only [QuoteView.inside, same, if_false]
+    · simp only [QuoteView.inside, same, ite_false]
       exact eliminate_of_ne _ _ same
   · show ReflectiveSubstitution.substituteViewed declaration (eliminate (.apply context [normalized]))
         (eliminate normalized) depth _ = ReflectiveSubstitution.substituteViewed declaration
@@ -3141,7 +3141,7 @@ private theorem substituteMode_scopeMode (declaration : ReflectivePresentationDe
     · subst same
       simp [QuoteView.inside, eliminate, Substitution.instantiateBVarAt, Substitution.liftBVars,
         Substitution.liftBVarsList]
-    · simp only [QuoteView.inside, same, if_false]
+    · simp only [QuoteView.inside, same, ite_false]
       exact eliminate_of_ne _ _ same
 
 private theorem enter_template (name : String) :

@@ -124,7 +124,7 @@ private theorem remember_known (before names : List String) (known : names ⊆ b
   induction names with
   | nil => rfl
   | cons name tail ih =>
-    simp only [List.foldl_cons,remember,if_pos (known List.mem_cons_self)]
+    simp only [List.foldl_cons,remember,ite_eq_left (known List.mem_cons_self)]
     exact ih fun _ member => known (List.mem_cons_of_mem _ member)
 
 theorem Outcome.reserve_known (outcome : Outcome) (before : Supply) (known : outcome.support ⊆ before.used) :

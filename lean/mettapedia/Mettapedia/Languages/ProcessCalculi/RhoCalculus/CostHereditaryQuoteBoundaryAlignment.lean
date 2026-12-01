@@ -2255,7 +2255,7 @@ theorem CostStaticPlanReached.parentQuoteFrame_restoresToPayloadNormal
           (mapPattern (color.symbols rhoCIGSLT)
             (parentEnvironment.reify reached.plan.abstractPattern)) := by
     rw [mappedQuote]
-    simp only [canonicalizeByAt, beq_self_eq_true, if_true]
+    simp only [canonicalizeByAt, beq_self_eq_true, ite_true]
   have targetCanonicalEq :
       mapPattern (color.symbols rhoCIGSLT) sourceCanonical =
         canonicalizeByAt
@@ -2332,7 +2332,7 @@ theorem CostStaticPlanReached.parentQuoteFrame_restoresToPayloadNormal
     unfold smallCanonical
     unfold CostStaticRegionNode.canonicalizeReifiedTargetFrame
     rw [reconstructedTargetFrame, smallMappedQuote]
-    simp only [canonicalizeByAt, beq_self_eq_true, if_true]
+    simp only [canonicalizeByAt, beq_self_eq_true, ite_true]
   have smallRestoreDepth :
       smallEnvironment.restoreAt restorationDepth smallCanonical =
         smallEnvironment.restoreAt reconstructedNode.targetBound.length
@@ -2984,7 +2984,7 @@ theorem boundaryQuotePlanStops_sourcePatternLeafAligned_withCospan_of_closeSmall
             (rightEnvironment.reify
               rightReached.plan.abstractPattern)) := by
     rw [rightMappedQuote]
-    simp only [canonicalizeByAt, beq_self_eq_true, if_true]
+    simp only [canonicalizeByAt, beq_self_eq_true, ite_true]
   have rightTargetCanonicalEq :
       mapPattern (color.symbols rhoCIGSLT) rightCanonical =
         canonicalizeByAt
@@ -3069,7 +3069,7 @@ theorem boundaryQuotePlanStops_sourcePatternLeafAligned_withCospan_of_closeSmall
     unfold smallCanonical
     unfold CostStaticRegionNode.canonicalizeReifiedTargetFrame
     rw [reconstructedTargetFrame, smallMappedQuote]
-    simp only [canonicalizeByAt, beq_self_eq_true, if_true]
+    simp only [canonicalizeByAt, beq_self_eq_true, ite_true]
   have smallRestoreDepth :
       smallEnvironment.restoreAt restorationDepth smallCanonical =
         smallEnvironment.restoreAt reconstructedNode.targetBound.length

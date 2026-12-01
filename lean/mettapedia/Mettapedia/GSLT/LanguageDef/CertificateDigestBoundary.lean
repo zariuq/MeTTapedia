@@ -70,7 +70,7 @@ theorem exists_exact_replay_iff (checker : Checker Claim Certificate)
     refine ⟨digestChecker, fun claim certificate => ?_⟩
     dsimp only [digestChecker]
     have represented : ∃ original, digest original = digest certificate := ⟨certificate, rfl⟩
-    rw [dif_pos represented]
+    rw [dite_eq_left represented]
     exact constant claim _ certificate (Classical.choose_spec represented)
 
 theorem injective_digest_fibre_constant (checker : Checker Claim Certificate)

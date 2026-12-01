@@ -120,8 +120,8 @@ theorem pair_protocol_clean {Γ : Decls} (kind : Atom → String)
     rw [show 0 + (pre.map (Ty.lift : Ty Empty → Ty String)).length = pre.length by simp]
     have guarded : demand (Ty.var a : Ty String) = .guarded := by
       unfold demand
-      rw [if_neg (fun h => by cases h), if_neg (show ¬ Unchecked (Ty.var a : Ty String) from fun h => h)]
-    simp only [guards, guarded, if_true]
+      rw [ite_eq_right (fun h => by cases h), ite_eq_right (show ¬ Unchecked (Ty.var a : Ty String) from fun h => h)]
+    simp only [guards, guarded, ite_true]
     rw [guard_var_uninterp hS hdv hdve, Multiset.singleton_bind]
     have clearS : PairClear a pre.length (pre.length + 1 + post.length) S := by
       intro w hw

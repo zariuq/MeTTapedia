@@ -287,7 +287,7 @@ private theorem choose_declared {relation : String} {arity : Nat} {argTypes : Li
     relation = "choose" ∧ argTypes = [markingSort, markingSort] := by
   unfold relationArgTypes? at declared
   by_cases hit : ("choose" == relation && [markingSort, markingSort].length == arity) = true
-  · simp only [outputPetriSignatures, List.filter_cons, hit, if_true, List.filter_nil, Option.some.injEq]
+  · simp only [outputPetriSignatures, List.filter_cons, hit, ite_true, List.filter_nil, Option.some.injEq]
       at declared
     simp only [Bool.and_eq_true, beq_iff_eq] at hit
     exact ⟨hit.1.symm, declared.symm⟩
@@ -301,7 +301,7 @@ theorem chooseEnv_sorted :
   refine engineBasePremises_sorted ?_ (builtinRows_sorted_of_eq_undeclared (by decide +kernel))
   intro relation asked row argTypes declared member
   obtain ⟨rfl, rfl⟩ := choose_declared declared
-  simp only [chooseEnv, if_true, List.mem_singleton] at member
+  simp only [chooseEnv, ite_true, List.mem_singleton] at member
   subst member
   exact .cons (checkOpenPatternWellSorted_sound (by decide +kernel))
     (.cons (checkOpenPatternWellSorted_sound (by decide +kernel)) .nil)

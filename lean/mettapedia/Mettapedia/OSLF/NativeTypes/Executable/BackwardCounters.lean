@@ -161,7 +161,7 @@ theorem crash_saturated :
 theorem zero_cannot_halt : ¬ Reaches (languageSpan crashing) (· = CounterAbstractions.halted) zero := by
   apply Presentation.answer_cannotReach (fun node => (CrashNode.member_exact node _).mpr) (scheduler := Scheduler.breadthFirst)
     (covering := crashCovering) (fuel := 2)
-  rw [Presentation.answer, if_neg, if_pos crash_saturated]
+  rw [Presentation.answer, ite_eq_right, ite_eq_left crash_saturated]
   rw [two_steps]
   simp [CrashNode.member, zero, counterArgument?, CounterAbstractions.halted]
 
@@ -170,7 +170,7 @@ theorem counter_can_halt (count : Nat) :
     Reaches (languageSpan crashing) (· = CounterAbstractions.halted) (counter count) := by
   apply Presentation.answer_reaches (fun node state => (CrashNode.member_exact node state).mp) (scheduler := Scheduler.breadthFirst)
     (covering := crashCovering) (fuel := 2)
-  rw [Presentation.answer, if_pos]
+  rw [Presentation.answer, ite_eq_left]
   rw [two_steps]
   simp [CrashNode.member, counter, counterArgument?]
 

@@ -87,10 +87,10 @@ theorem insert_within (t : Table Key) (home : Key → Nat) (L : Nat)
   intro p hp k' hk'
   simp only [place] at hk' hp
   by_cases hpe : p = at_ t home k i
-  · simp only [hpe, if_true, Option.some.injEq] at hk'
+  · simp only [hpe, ite_true, Option.some.injEq] at hk'
     subst hk'
     exact ⟨i, hi, by simp [at_, place, hpe]⟩
-  · simp only [hpe, if_false] at hk'
+  · simp only [hpe, ite_false] at hk'
     obtain ⟨j, hj, hat⟩ := inv p hp k' hk'
     exact ⟨j, hj, by simpa [at_, place] using hat⟩
 

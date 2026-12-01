@@ -650,7 +650,7 @@ theorem initial_eq (rule : RuleSchema) (prior : Nat) (within : prior < ScopedRul
   · subst key
     simp [show inputKey rule prior within = (machine rule prior within).k₀ from rfl]
   · have different : key ≠ (machine rule prior within).k₀ := same
-    simp only [dif_neg same,dif_neg different]
+    simp only [dite_eq_right same,dite_eq_right different]
 def stepWithArray (rule : RuleSchema) (prior : Nat) (within : prior < ScopedRuleSpecialization.rowArity rule)
     (instructions : Array (Alphabet ⊕ Fin (ScopedBetaEmission.FieldCount prior))) :
     (machine rule prior within).Cfg → Option (machine rule prior within).Cfg :=

@@ -177,7 +177,7 @@ theorem semicircular_generators_free :
   obtain ⟨j, hj⟩ := hex
   have hn : ¬∀ i j : Fin n, (if i ∈ s then false else true) = (if j ∈ s then false else true) := by
     intro h
-    simpa only [if_pos hi, if_neg hj, Bool.false_eq_true] using h i j
+    simpa only [ite_eq_left hi, ite_eq_right hj, Bool.false_eq_true] using h i j
   have he : (fun i : Fin n => if i ∈ s then letter (R := ℚ) false else letter true) =
       (fun i => letter (R := ℚ) (if i ∈ s then false else true)) := by
     funext i
@@ -186,7 +186,7 @@ theorem semicircular_generators_free :
   change jointCumulant (cumulantWordState semicircularProfile) n _ = _
   rw [cumulantWordState_cumulant _ (by simp [semicircularProfile])]
   unfold semicircularProfile
-  exact if_neg (fun h => hn h.2)
+  exact ite_eq_right (fun h => hn h.2)
 
 theorem semicircular_generator_nonzero (b : Bool) : letter (R := ℚ) b ≠ 0 := by
   intro h

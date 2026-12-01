@@ -208,7 +208,7 @@ theorem choiceHeight_of_head? {pattern : Pattern} {label : String}
     (head : head? pattern = some label) (notChoice : label ≠ "prime-choose")
     (notQuote : label ≠ "prime-quote") : choiceHeight (contract pattern) = headRank label := by
   obtain ⟨arguments, rfl⟩ := eq_apply_of_head? head
-  rw [contract_apply_of_ne notQuote, choiceHeight, if_neg notChoice]
+  rw [contract_apply_of_ne notQuote, choiceHeight, ite_eq_right notChoice]
 
 /-- The rank of a choice is above the ranks of its branches. -/
 theorem choiceHeight_choose (left right : Pattern) :

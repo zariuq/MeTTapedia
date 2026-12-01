@@ -181,7 +181,7 @@ theorem mergeBindings_subset :
       · rw [found] at merged
         rcases entry with ⟨entryName, existing⟩
         by_cases same : existing == value
-        · simp only [same, if_pos] at merged
+        · simp only [same, ite_eq_left] at merged
           exact mergeBindings_subset accumulator rest merged
         · simp only [same] at merged
           exact absurd merged (by simp)

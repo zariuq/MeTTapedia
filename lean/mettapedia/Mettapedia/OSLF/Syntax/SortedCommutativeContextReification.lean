@@ -68,25 +68,25 @@ theorem normalize_addBag {source target : signature.Srt}
     (context : RawContext signature Parallel source target) :
     (addBag supplied context).normalize = context.normalize.addResidue supplied := by
   by_cases parallel : Parallel target
-  · rw [addBag, dif_pos parallel, normalize, residueOf_pile]
+  · rw [addBag, dite_eq_left parallel, normalize, residueOf_pile]
   · have empty : supplied = 0 := Multiset.eq_zero_of_forall_notMem (fun head _ => parallel head.property)
-    rw [addBag, dif_neg parallel, empty, MixedContext.addResidue_zero]
+    rw [addBag, dite_eq_right parallel, empty, MixedContext.addResidue_zero]
 
 theorem addBag_congr {source target : signature.Srt}
     (supplied : Multiset (ResiduePayload (signature := signature) (Parallel := Parallel) target))
     {first second : RawContext signature Parallel source target} (equation : ContextEquation first second) :
     ContextEquation (addBag supplied first) (addBag supplied second) := by
   by_cases parallel : Parallel target
-  · simp only [addBag, dif_pos parallel]
+  · simp only [addBag, dite_eq_left parallel]
     exact .left parallel equation (.refl _)
-  · simpa only [addBag, dif_neg parallel] using equation
+  · simpa only [addBag, dite_eq_right parallel] using equation
 
 theorem addBag_zero {source target : signature.Srt} (context : RawContext signature Parallel source target) :
     ContextEquation (addBag 0 context) context := by
   by_cases parallel : Parallel target
-  · simp only [addBag, dif_pos parallel, Multiset.map_zero]
+  · simp only [addBag, dite_eq_left parallel, Multiset.map_zero]
     exact (ContextEquation.left parallel (.refl context) (pile_zero parallel)).trans (.unit parallel context)
-  · simp only [addBag, dif_neg parallel]
+  · simp only [addBag, dite_eq_right parallel]
     exact .refl _
 
 theorem addBag_add {source target : signature.Srt}
@@ -94,12 +94,12 @@ theorem addBag_add {source target : signature.Srt}
     (context : RawContext signature Parallel source target) :
     ContextEquation (addBag first (addBag second context)) (addBag (first + second) context) := by
   by_cases parallel : Parallel target
-  · simp only [addBag, dif_pos parallel]
+  · simp only [addBag, dite_eq_left parallel]
     apply (ContextEquation.assoc parallel context _ _).trans
     apply ContextEquation.left parallel (.refl context)
     apply (equation_iff_inventory _ _).mpr
     rw [inventory, pile_inventory, pile_inventory, pile_inventory, Multiset.map_add, add_comm]
-  · simp only [addBag, dif_neg parallel]
+  · simp only [addBag, dite_eq_right parallel]
     exact .refl _
 
 end RawContext

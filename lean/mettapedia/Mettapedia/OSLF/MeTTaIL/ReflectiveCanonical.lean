@@ -207,7 +207,7 @@ mutual
         unfold finishNormalizeReflectiveApply
         by_cases isQuote : constructor = declaration.quoteConstructor
         · subst constructor
-          simp only [beq_self_eq_true, if_true]
+          simp only [beq_self_eq_true, ite_true]
           generalize normalizedEquality :
               canonicalizeList declaration arguments = normalizedArguments
             at argumentsCanonical ⊢
@@ -290,7 +290,7 @@ mutual
                 exact ⟨normalizeParallelElements_no_unit membership,
                   normalizeParallelElements_no_nested elementsCanonical
                     membership⟩
-              simp only [canonicalize, beq_self_eq_true, if_true]
+              simp only [canonicalize, beq_self_eq_true, ite_true]
               change IsCanonical declaration (collapseParallel declaration normalized)
               cases normalizedEquality : normalized with
               | nil =>
@@ -387,7 +387,7 @@ mutual
         unfold finishNormalizeReflectiveApply
         by_cases isQuote : constructor = declaration.quoteConstructor
         · subst constructor
-          simp only [beq_self_eq_true, if_true]
+          simp only [beq_self_eq_true, ite_true]
           cases arguments with
           | nil => rfl
           | cons argument remaining =>
@@ -449,7 +449,7 @@ mutual
                     elements :=
                 List.filter_eq_self.mpr (fun element membership => by
                   simpa using (properties.2.2 element membership).1)
-              simp only [canonicalize, beq_self_eq_true, if_true, elementsFixed]
+              simp only [canonicalize, beq_self_eq_true, ite_true, elementsFixed]
               unfold normalizeParallelElements
               rw [spliceFixed, filterFixed, properties.2.1]
               exact collapseParallel_eq_collection_of_length_ge_two
@@ -714,7 +714,7 @@ theorem mem_freeFvarNames_finishNormalizeReflectiveApply_iff
   unfold finishNormalizeReflectiveApply
   by_cases quoted : constructor = declaration.quoteConstructor
   · subst constructor
-    simp only [beq_self_eq_true, if_true]
+    simp only [beq_self_eq_true, ite_true]
     split <;> simp_all [Pattern.freeFvarNames]
     split <;> simp_all [Pattern.freeFvarNames]
   · simp [quoted, Pattern.freeFvarNames]
@@ -778,7 +778,7 @@ theorem mem_freeFvarNames_canonicalize_iff
           by_cases selected :
               collectionType = declaration.parallelCollection
           · subst collectionType
-            simp only [canonicalize, beq_self_eq_true, if_true]
+            simp only [canonicalize, beq_self_eq_true, ite_true]
             rw [mem_freeFvarNames_collapseParallel_iff,
               mem_flatMap_freeFvarNames_normalizeParallelElements_iff]
             simpa [Pattern.freeFvarNames] using listSupport
@@ -822,7 +822,7 @@ theorem collapse_normalize_singleton_of_isCanonical
         simpa using (properties.2.2 element membership).1)
     rw [normalizeParallelElements_eq_sort_parallelContents]
     simp only [parallelContents, List.flatMap_cons, List.flatMap_nil,
-      parallelSplice, beq_self_eq_true, if_true, List.append_nil,
+      parallelSplice, beq_self_eq_true, ite_true, List.append_nil,
       filterFixed, properties.2.1]
     exact collapseParallel_eq_collection_of_length_ge_two
       declaration properties.1
@@ -844,7 +844,7 @@ theorem canonicalize_parallel_singleton
     canonicalize declaration
         (.collection declaration.parallelCollection [pattern] none) =
       canonicalize declaration pattern := by
-  simp only [canonicalize, beq_self_eq_true, if_true]
+  simp only [canonicalize, beq_self_eq_true, ite_true]
   change collapseParallel declaration
       (normalizeParallelElements declaration [canonicalize declaration pattern]) =
     canonicalize declaration pattern
@@ -864,7 +864,7 @@ theorem canonicalize_parallel_collapse
         canonicalize declaration
             (.collection declaration.parallelCollection [] none) =
           .apply declaration.parallelUnitConstructor [] := by
-            simp only [canonicalize, beq_self_eq_true, if_true,
+            simp only [canonicalize, beq_self_eq_true, ite_true,
               canonicalizeList, normalizeParallelElements,
               List.flatMap_nil, List.filter_nil, PatternCode.sortPatterns,
               List.mergeSort_nil, collapseParallel]
@@ -990,7 +990,7 @@ theorem parallelContents_collapse_normalized
           (first :: second :: tail) none from rfl]
       unfold parallelContents
       simp only [List.flatMap_cons, List.flatMap_nil, parallelSplice,
-        beq_self_eq_true, if_true, List.append_nil]
+        beq_self_eq_true, ite_true, List.append_nil]
       exact filterFixed
 
 theorem normalizeParallelElements_collapse_cons
@@ -1038,7 +1038,7 @@ theorem parallelContents_canonicalize_singleton_perm
     have canonicalElements :
         IsCanonicalList declaration (canonicalizeList declaration elements) :=
       canonicalizeList_isCanonical declaration elements
-    simp only [canonicalize, beq_self_eq_true, if_true]
+    simp only [canonicalize, beq_self_eq_true, ite_true]
     rw [parallelContents_collapse_normalized declaration canonicalElements]
     rw [normalizeParallelElements_eq_sort_parallelContents]
     apply (sortPatterns_perm
@@ -1091,7 +1091,7 @@ theorem canonicalize_parallel_normalize_input
       canonicalize declaration
         (.collection declaration.parallelCollection
           (normalizeParallelElements declaration patterns) none) := by
-  simp only [canonicalize, beq_self_eq_true, if_true]
+  simp only [canonicalize, beq_self_eq_true, ite_true]
   congr 1
   rw [normalizeParallelElements_eq_sort_parallelContents,
     normalizeParallelElements_eq_sort_parallelContents]
@@ -1109,7 +1109,7 @@ theorem canonicalize_parallel_permutation
         (.collection declaration.parallelCollection left none) =
       canonicalize declaration
         (.collection declaration.parallelCollection right none) := by
-  simp only [canonicalize, beq_self_eq_true, if_true]
+  simp only [canonicalize, beq_self_eq_true, ite_true]
   rw [normalizeParallelElements_eq_of_perm declaration
     (canonicalizeList_perm declaration permutation)]
 
@@ -1128,7 +1128,7 @@ theorem canonicalize_parallel_flatten
   let nested' := canonicalizeList declaration nestedPatterns
   have nestedCanonical : IsCanonicalList declaration nested' :=
     canonicalizeList_isCanonical declaration nestedPatterns
-  simp only [canonicalize, beq_self_eq_true, if_true]
+  simp only [canonicalize, beq_self_eq_true, ite_true]
   change collapseParallel declaration
       (normalizeParallelElements declaration
         (canonicalizeList declaration
@@ -1138,7 +1138,7 @@ theorem canonicalize_parallel_flatten
       (normalizeParallelElements declaration
         (canonicalizeList declaration (leading ++ nestedPatterns)))
   rw [canonicalizeList_append, canonicalizeList_append]
-  simp only [canonicalizeList, canonicalize, beq_self_eq_true, if_true]
+  simp only [canonicalizeList, canonicalize, beq_self_eq_true, ite_true]
   change collapseParallel declaration
       (normalizeParallelElements declaration
         (leading' ++
@@ -1408,7 +1408,7 @@ private theorem observeBag_splice (declaration : ReflectivePresentationDecl)
         by_cases parallel : kind = declaration.parallelCollection
         · subst kind
           have shape := canonical.1.2 ⟨rfl, rfl⟩
-          simpa only [parallelSplice, beq_self_eq_true, if_true, read] using
+          simpa only [parallelSplice, beq_self_eq_true, ite_true, read] using
             observeBag_two declaration (fun term member => (shape.2.2 term member).1) shape.1
         · simp [parallelSplice, parallel, observeBag]
     | _ => simp [parallelSplice, observeBag]
@@ -1441,7 +1441,7 @@ theorem read_canonicalize (declaration : ReflectivePresentationDecl) (term : Pat
     | none =>
       by_cases parallel : kind = declaration.parallelCollection
       · subst kind
-        simp only [canonicalize, beq_self_eq_true, if_true, ofPattern]
+        simp only [canonicalize, beq_self_eq_true, ite_true, ofPattern]
         rw [read_collapseParallel declaration (fun _ member => normalizeParallelElements_no_unit member),
           observeBag_normalize declaration (canonicalizeList_isCanonical declaration elements)]
         simp only [observeBag, canonicalizeList_eq_map, List.map_map, ofList_eq_map]

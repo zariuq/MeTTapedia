@@ -78,8 +78,8 @@ theorem nameType_of_sameDeclarations {space other : Space} (same : SameDeclarati
         simp only [Instance, same constant]
       simp only [nameType]
       by_cases isInstance : Instance space constant occurrence instanceType
-      · rw [if_pos isInstance, if_pos (instanceIff.mp isInstance)]
-      · rw [if_neg isInstance, if_neg (fun other => isInstance (instanceIff.mpr other))]
+      · rw [ite_eq_left isInstance, ite_eq_left (instanceIff.mp isInstance)]
+      · rw [ite_eq_right isInstance, ite_eq_right (fun other => isInstance (instanceIff.mpr other))]
   | apply _ _ => rfl
   | pair components => cases components <;> rfl
   | fst components => cases components <;> rfl
@@ -251,12 +251,12 @@ noncomputable def exactChecker (space : Space) : NativeChecker space (SchematicF
     else Atom.undefinedType
   sound := by
     intro expression ⟨fragment, noFallback, candidate⟩ type ⟨ground, instanceOf⟩
-    simp only [dif_pos candidate] at instanceOf
+    simp only [dite_eq_left candidate] at instanceOf
     exact (principal_of_exact fragment noFallback candidate.choose_spec ground).mpr instanceOf
   complete := by
     intro expression ⟨fragment, noFallback, candidate⟩ type ground typed
     refine ⟨ground, ?_⟩
-    simp only [dif_pos candidate]
+    simp only [dite_eq_left candidate]
     exact (principal_of_exact fragment noFallback candidate.choose_spec ground).mp typed
 
 /-- **Negative control: the most general answer is not admitted.**  `(cons zero zero)` has no
@@ -476,12 +476,12 @@ private theorem ifCall_typed {type : Atom} (typeAtom : ContractType type) :
     fun name => if name = "a" then natType else if name = "t" then type else .var name, ?_, ?_⟩
   · intro name
     by_cases isA : name = "a"
-    · simp only [if_pos isA]
+    · simp only [ite_eq_left isA]
       exact (contract "Nat").1
     · by_cases isT : name = "t"
-      · simp only [if_neg isA, if_pos isT]
+      · simp only [ite_eq_right isA, ite_eq_left isT]
         exact typeAtom.1
-      · simp only [if_neg isA, if_neg isT]
+      · simp only [ite_eq_right isA, ite_eq_right isT]
         exact .var name
   · simp [applyTypeValuation, arrowAtom]
 

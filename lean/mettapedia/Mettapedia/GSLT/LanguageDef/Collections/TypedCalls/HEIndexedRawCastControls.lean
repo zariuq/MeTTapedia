@@ -88,8 +88,29 @@ private def unavailableImport : Key → Reply
   | .typeMatches (some _) .supertype _ => .typeMatches none
   | key => view.read key
 
+private def unavailableImportExplicit : Key → Reply
+  | .typeMatches (some _) .supertype _ => .typeMatches none
+  | .typeMatches none kind demand => view.read (.typeMatches none kind demand)
+  | .typeMatches (some origin) .assignment demand => view.read (.typeMatches (some origin) .assignment demand)
+  | .searchDepth => view.read .searchDepth
+  | .annotation key => view.read (.annotation key)
+  | .localSubtypeDeclarations => view.read .localSubtypeDeclarations
+  | .importedSubtypeDeclarations origin => view.read (.importedSubtypeDeclarations origin)
+
+private theorem unavailableImport_eq_explicit : unavailableImport = unavailableImportExplicit := by
+  funext key
+  cases key with
+  | typeMatches origin kind demand =>
+    cases origin <;> cases kind <;> rfl
+  | searchDepth => rfl
+  | annotation _ => rfl
+  | localSubtypeDeclarations => rfl
+  | importedSubtypeDeclarations _ => rfl
+
 theorem an_unavailable_later_import_does_not_publish_held_mismatches :
-    (run unavailableImport (plan source limits request 30 first)).answer.1 = .unavailable := by cbv
+    (run unavailableImport (plan source limits request 30 first)).answer.1 = .unavailable := by
+  rw [unavailableImport_eq_explicit]
+  cbv
 
 #print axioms exhausted_diagnostics_keep_the_local_and_imported_types_in_order
 #print axioms the_earlier_mismatch_shares_its_variable_with_later_types

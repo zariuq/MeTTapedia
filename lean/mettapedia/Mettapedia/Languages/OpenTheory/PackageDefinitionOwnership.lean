@@ -122,7 +122,7 @@ theorem addDefinitions_eq_some_iff
   · have propositionallyCompatible :
         Compatible ownership package names :=
       (compatibleNames_eq_true_iff ownership package names).mp compatible
-    simp only [addDefinitions, compatible, if_pos, Option.some.injEq,
+    simp only [addDefinitions, compatible, ite_eq_left, Option.some.injEq,
       propositionallyCompatible, true_and]
     exact eq_comm
   · have incompatible : ¬ Compatible ownership package names := by

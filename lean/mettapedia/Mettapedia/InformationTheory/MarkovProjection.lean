@@ -65,7 +65,7 @@ theorem markovProjection_pos_of_law3_pos (p : Ω → ℝ) (hp : ∀ ω, 0 ≤ p 
   have h3 : 0 < pushforward p g x.2.1 :=
     lt_of_lt_of_le h1 (law2_le_pushforward_snd p hp f g (x.1, x.2.1))
   unfold markovProjection
-  rw [if_neg h3.ne']
+  rw [ite_eq_right h3.ne']
   exact div_pos (mul_pos h1 h2) h3
 
 omit [Fintype β] in
@@ -75,12 +75,12 @@ theorem sum_markovProjection_right (p : Ω → ℝ) (hp : ∀ ω, 0 ≤ p ω) (f
     ∑ c, markovProjection p f g h (a, b, c) = law2 p f g (a, b) := by
   unfold markovProjection
   by_cases hz : pushforward p g b = 0
-  · simp only [hz, if_true, Finset.sum_const_zero]
+  · simp only [hz, ite_true, Finset.sum_const_zero]
     have h1 : law2 p f g (a, b) ≤ pushforward p g b := law2_le_pushforward_snd p hp f g (a, b)
     have h2 : 0 ≤ law2 p f g (a, b) := pushforward_nonneg p hp _ _
     rw [hz] at h1
     linarith
-  · simp only [hz, if_false, div_eq_mul_inv]
+  · simp only [hz, ite_false, div_eq_mul_inv]
     rw [← Finset.sum_mul, ← Finset.mul_sum, sum_law2_right p g h b]
     field_simp
 
@@ -91,12 +91,12 @@ theorem sum_markovProjection_left (p : Ω → ℝ) (hp : ∀ ω, 0 ≤ p ω) (f 
     ∑ a, markovProjection p f g h (a, b, c) = law2 p g h (b, c) := by
   unfold markovProjection
   by_cases hz : pushforward p g b = 0
-  · simp only [hz, if_true, Finset.sum_const_zero]
+  · simp only [hz, ite_true, Finset.sum_const_zero]
     have h1 : law2 p g h (b, c) ≤ pushforward p g b := law2_le_pushforward_fst p hp g h (b, c)
     have h2 : 0 ≤ law2 p g h (b, c) := pushforward_nonneg p hp _ _
     rw [hz] at h1
     linarith
-  · simp only [hz, if_false, div_eq_mul_inv]
+  · simp only [hz, ite_false, div_eq_mul_inv]
     rw [← Finset.sum_mul, ← Finset.sum_mul, sum_law2_left p f g b]
     field_simp
 
@@ -204,7 +204,7 @@ theorem markovProjectionAC_bool_true_true (p : Ω → ℝ) (f g h : Ω → Bool)
       law2 p f g (true, false) * law2 p g h (false, true) / pushforward p g false := by
   unfold markovProjectionAC
   rw [pushforward_eq_sum_ite, Fintype.sum_prod_type, Fintype.sum_bool]
-  simp only [Fintype.sum_prod_type, Fintype.sum_bool, Prod.mk.injEq, if_true, if_false,
+  simp only [Fintype.sum_prod_type, Fintype.sum_bool, Prod.mk.injEq, ite_true, ite_false,
     true_and, false_and, add_zero, Bool.false_eq_true, markovProjection_eq_ratio]
 
 theorem markovProjectionAC_nonneg (p : Ω → ℝ) (hp : ∀ ω, 0 ≤ p ω) (f : Ω → α) (g : Ω → β)

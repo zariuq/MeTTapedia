@@ -33,10 +33,10 @@ theorem matchArgument_names {domain : String → Prop} {before after : Environme
       · exact prior pair member
     | some previous =>
       by_cases equal : previous = value
-      · simp only [found,if_pos equal] at matched
+      · simp only [found,ite_eq_left equal] at matched
         cases Option.some.inj matched
         exact prior
-      · simp only [found,if_neg equal] at matched
+      · simp only [found,ite_eq_right equal] at matched
         cases matched
 
 theorem matchArguments_names {domain : String → Prop} {before after : Environment}

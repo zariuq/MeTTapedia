@@ -270,7 +270,7 @@ theorem unify_success_source_of_actual_merge
       exact ⟨output, by simpa only [BindingTheory.aliasConstraints_eq_self incomingShape]
         using physicalMerge, by simp [noLoop]⟩
     have nonempty := List.ne_nil_of_mem produced
-    simpa only [minimalStep, List.isEmpty_iff, nonempty, if_false] using produced
+    simpa only [minimalStep, List.isEmpty_iff, nonempty, ite_false] using produced
   refine ⟨independent, sameTheory, sameSupport, certificate, ?_, nativeMember, ?_, ?_⟩
   · apply Minimal.CoreStepRel.unifySuccess
     · exact ⟨matched, sourceMatch, sourceMerge.logicalMerge certificate.satisfiable⟩
@@ -355,10 +355,10 @@ theorem normalized_immediate_function_realizes
         .append (.bodyResults (fuel + 1) [] bodyLive bodyCaller) ::
           .functionTerminal caller :: stack, emitted⟩ := by
     simpa only [FirstSuccessRecursiveStrategy.enter, RecursiveMachine.enter, read,
-      terminalData, Bool.false_eq_true, if_false, List.cons_append, List.nil_append] using fifth
+      terminalData, Bool.false_eq_true, ite_false, List.cons_append, List.nil_append] using fifth
   apply first.trans
   simpa only [FirstSuccessRecursiveStrategy.enter, RecursiveMachine.enter, RecursiveMachine.resume,
-    bodyData, Bool.false_eq_true, if_false,
+    bodyData, Bool.false_eq_true, ite_false,
     function, body, bodyLive, bodyCaller, terminal,
     List.cons_append, List.nil_append, List.append_nil, List.map_cons, List.map_nil,
     functionTerminal] using
@@ -1165,7 +1165,7 @@ theorem full_function_derivation_of_body
         simpa only [applications, List.map_cons, List.map_nil, List.mem_singleton] using member
       subst request
       simpa only [show (Atom.atomType = Atom.expressionType) = False from propext (by decide),
-        if_false, Nat.add_assoc] using call)
+        ite_false, Nat.add_assoc] using call)
     (by
       intro request member
       have same : request = (.expression [.symbol "function", .expression parts], incoming) := by

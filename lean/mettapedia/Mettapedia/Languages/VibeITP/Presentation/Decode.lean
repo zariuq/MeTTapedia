@@ -156,7 +156,7 @@ theorem encPos_even (n : Nat) (h : 1 ≤ n) : encPos (2 * n) = cPO (encPos n) :=
   obtain ⟨f, hf⟩ : ∃ f, 2 * n = f + 1 := ⟨2 * n - 1, by omega⟩
   rw [hf]
   simp only [encPosFuel]
-  rw [if_neg (by omega), if_pos (by omega)]
+  rw [ite_eq_right (by omega), ite_eq_left (by omega)]
   congr 1
   rw [show (f + 1) / 2 = n by omega]
   exact encPosFuel_stable n f n (by omega) (Nat.le_refl _)
@@ -164,7 +164,7 @@ theorem encPos_even (n : Nat) (h : 1 ≤ n) : encPos (2 * n) = cPO (encPos n) :=
 theorem encPos_odd (n : Nat) (h : 1 ≤ n) : encPos (2 * n + 1) = cPI (encPos n) := by
   unfold encPos
   simp only [encPosFuel]
-  rw [if_neg (by omega), if_neg (by omega)]
+  rw [ite_eq_right (by omega), ite_eq_right (by omega)]
   congr 1
   rw [show (2 * n + 1) / 2 = n by omega]
   exact encPosFuel_stable n (2 * n) n (by omega) (Nat.le_refl _)

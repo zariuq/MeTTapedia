@@ -173,7 +173,7 @@ theorem spellingEvaluator_not_respectsStatics_atomsReduce :
     simp [applyBindings, drops_spelledAtom]
   rw [place] at otherAnswers
   obtain ⟨next, member, rfl⟩ := List.mem_map.mp otherAnswers
-  simp only [fanEnumeration, if_true] at member
+  simp only [fanEnumeration, ite_true] at member
   have zero : next = (0 : Nat) := List.mem_singleton.mp member
   cases otherRelated with
   | cons pair _ =>

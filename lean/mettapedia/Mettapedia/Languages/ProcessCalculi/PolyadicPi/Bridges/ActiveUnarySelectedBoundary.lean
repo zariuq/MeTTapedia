@@ -35,7 +35,7 @@ theorem receiver_fits {Label : Type u} {Γ : Ctx sig} (persistent : Bool)
     (origin : Label) (channel : Name Γ) {marked : ActiveMarking.Tree Label}
     {body : Proc (.nm :: Γ)} (fitted : Fits marked body) :
     Fits (receiverMarks persistent origin marked) (receiver persistent channel body) := by
-  cases persistent <;> simp only [receiver, receiverMarks, Bool.false_eq_true, if_false, if_true]
+  cases persistent <;> simp only [receiver, receiverMarks, Bool.false_eq_true, ite_false, ite_true]
   · exact .inp1 origin channel fitted
   · exact .rep (.inp1 origin channel fitted)
 
@@ -44,7 +44,7 @@ theorem observe_receiver {Label : Type u} {Γ Ω : Ctx sig} (binderName : Label 
     (channel : Name Γ) (body : Proc (.nm :: Γ)) (environment : Ren sig Γ Ω) :
     observe binderName (receiverMarks persistent origin marked)
       (receiver persistent channel body) environment = {input1 origin channel body environment} := by
-  cases persistent <;> simp only [receiver, receiverMarks, Bool.false_eq_true, if_false, if_true,
+  cases persistent <;> simp only [receiver, receiverMarks, Bool.false_eq_true, ite_false, ite_true,
     rep, inp1, observe]
 
 /-- This is the actual primitive reduct from the supplied unscoped exposure;

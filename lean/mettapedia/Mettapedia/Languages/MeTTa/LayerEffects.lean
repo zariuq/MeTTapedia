@@ -333,11 +333,11 @@ noncomputable def absentAt (key : Key) : Spec K C (Space K Key) Unit :=
 
 theorem absentAt_present {key : Key} {space : Space K Key} (present : space key ≠ 0) :
     (absentAt key : Spec K C (Space K Key) Unit) space = 0 := by
-  rw [absentAt, if_neg present]
+  rw [absentAt, ite_eq_right present]
 
 theorem andThen_absentAt_absent {X : Type*} {key : Key} {space : Space K Key} (absent : space key = 0)
     (m : Spec K C (Space K Key) X) : andThen (absentAt key) m space = m space := by
-  rw [andThen, bind, absentAt, if_pos absent, Ans.pure_bind, charge_one]
+  rw [andThen, bind, absentAt, ite_eq_left absent, Ans.pure_bind, charge_one]
 
 end Absence
 

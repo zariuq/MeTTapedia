@@ -95,12 +95,12 @@ theorem callerSuffix_attached (younger suffix : List Goal) (depth : Nat) :
   simp only [callerSuffix?, List.length_append, List.length_map]
   by_cases valid : depth ≤ younger.length
   · have shiftedValid : depth + suffix.length ≤ younger.length + suffix.length := by omega
-    simp only [if_pos valid, if_pos shiftedValid, Nat.add_sub_add_right, List.drop_append,
+    simp only [ite_eq_left valid, ite_eq_left shiftedValid, Nat.add_sub_add_right, List.drop_append,
       List.map_drop, Option.map_some, List.length_map]
     rw [Nat.sub_eq_zero_of_le (Nat.sub_le _ _)]
     rfl
   · have shiftedInvalid : ¬ depth + suffix.length ≤ younger.length + suffix.length := by omega
-    simp only [if_neg valid, if_neg shiftedInvalid, Option.map_none]
+    simp only [ite_eq_right valid, ite_eq_right shiftedInvalid, Option.map_none]
 
 theorem Pending.after_delimiter {recipe destination : Atom} {suffix : List Goal}
     (pending : Pending recipe destination suffix) (younger : List Goal) (depth : Nat) (older : List Goal)

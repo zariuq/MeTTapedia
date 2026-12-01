@@ -101,7 +101,7 @@ theorem published_packets_read_input {User : Type} (inputs : User → Atom) (ser
         simp only [PettaOccurrenceOverlay.step, roots, frontier, calls, List.length_cons, List.length_nil,
           depth] at published
         cases phase : frame.phase <;>
-          simp only [phase, terminal, List.isEmpty_nil, if_true, resolved] at published
+          simp only [phase, terminal, List.isEmpty_nil, ite_true, resolved] at published
         all_goals repeat' first
           | (cases published)
           | (unfold nextArgument at published)

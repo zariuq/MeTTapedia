@@ -102,15 +102,15 @@ termination_by k
 decreasing_by all_goals omega
 
 theorem balancedPath_small {k : ℕ} (small : k ≤ 1) (i : ℕ) : balancedPath k i = [] := by
-  rw [balancedPath, dif_pos small]
+  rw [balancedPath, dite_eq_left small]
 
 theorem balancedPath_left {k i : ℕ} (large : 1 < k) (early : i < (k + 1) / 2) :
     balancedPath k i = false :: balancedPath ((k + 1) / 2) i := by
-  rw [balancedPath, dif_neg (by omega), if_pos early]
+  rw [balancedPath, dite_eq_right (by omega), ite_eq_left early]
 
 theorem balancedPath_right {k i : ℕ} (large : 1 < k) (late : ¬ i < (k + 1) / 2) :
     balancedPath k i = true :: balancedPath (k / 2) (i - (k + 1) / 2) := by
-  rw [balancedPath, dif_neg (by omega), if_neg late]
+  rw [balancedPath, dite_eq_right (by omega), ite_eq_right late]
 
 /-- **A balanced path has at most ⌈log₂ k⌉ halvings.** -/
 theorem balancedPath_length (k i : ℕ) : (balancedPath k i).length ≤ Nat.clog 2 k := by

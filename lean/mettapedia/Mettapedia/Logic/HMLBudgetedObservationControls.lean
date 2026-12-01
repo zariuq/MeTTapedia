@@ -46,11 +46,11 @@ theorem same_modal_truth {n : Nat} (formula : Formula Unit n) (admitted : formul
         (secondHypothesis parts.2 environment constant)
   | diamond action body _ =>
       cases first <;> cases second <;>
-        simp only [inspect, repeated, Bool.false_eq_true, if_false, if_true, List.map_cons,
+        simp only [inspect, repeated, Bool.false_eq_true, ite_false, ite_true, List.map_cons,
           List.map_nil, List.any_cons, List.any_nil, Bool.or_false, Bool.or_self]
   | box action body _ =>
       cases first <;> cases second <;>
-        simp only [inspect, repeated, Bool.false_eq_true, if_false, if_true, List.map_cons,
+        simp only [inspect, repeated, Bool.false_eq_true, ite_false, ite_true, List.map_cons,
           List.map_nil, List.all_cons, List.all_nil, Bool.and_true, Bool.and_self]
   | mu body => exact False.elim (Bool.false_ne_true admitted)
   | nu body => exact False.elim (Bool.false_ne_true admitted)

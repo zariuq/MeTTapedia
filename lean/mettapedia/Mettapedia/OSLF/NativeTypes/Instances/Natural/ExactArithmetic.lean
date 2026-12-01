@@ -78,7 +78,7 @@ theorem evaluate?_iff (operation : CoreOp) (first second result : Nat) :
         exact .mul _ _
     | sub =>
         by_cases domain : second ≤ first
-        · simp only [evaluate?, if_pos domain, Option.some.injEq] at computed
+        · simp only [evaluate?, ite_eq_left domain, Option.some.injEq] at computed
           subst result
           exact .sub _ _ domain
         · simp [evaluate?, domain] at computed
@@ -112,13 +112,13 @@ theorem exact_iff (operation : CoreOp) (supported : Supported operation)
       subst result
       exact .add _ _
     · simp only [coreSem, undefinedAt, CoreOp.isPartial, Bool.false_eq_true,
-        false_and, if_false, CoreOp.fn, Outcome.val.injEq, Int.ofNat_eq_natCast] at computed
+        false_and, ite_false, CoreOp.fn, Outcome.val.injEq, Int.ofNat_eq_natCast] at computed
       have domain : second ≤ first := by omega
       have resultEq : result = first - second := by omega
       subst result
       exact .sub _ _ domain
     · simp only [coreSem, undefinedAt, CoreOp.isPartial, Bool.false_eq_true,
-        false_and, if_false, CoreOp.fn, Outcome.val.injEq, Int.ofNat_eq_natCast] at computed
+        false_and, ite_false, CoreOp.fn, Outcome.val.injEq, Int.ofNat_eq_natCast] at computed
       have equal : first * second = result := Int.ofNat_inj.mp
         (by simpa only [Int.ofNat_eq_natCast, Int.natCast_mul] using computed)
       subst result
@@ -173,9 +173,9 @@ theorem readNatural?_iff (wire : ModuleFormat.Value) (number : Nat) :
   | integer integer =>
       rw [readNatural?_integer]
       by_cases nonnegative : 0 ≤ integer
-      · simp only [nonnegative, if_true, Option.some.injEq, encodeValue, ModuleFormat.Value.integer.injEq, Int.ofNat_eq_natCast]
+      · simp only [nonnegative, ite_true, Option.some.injEq, encodeValue, ModuleFormat.Value.integer.injEq, Int.ofNat_eq_natCast]
         omega
-      · simp only [if_neg nonnegative, reduceCtorEq, encodeValue, ModuleFormat.Value.integer.injEq]
+      · simp only [ite_eq_right nonnegative, reduceCtorEq, encodeValue, ModuleFormat.Value.integer.injEq]
         constructor
         · exact False.elim
         · intro equality

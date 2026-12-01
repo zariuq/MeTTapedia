@@ -88,14 +88,14 @@ theorem clauseCandidates_eq_filterMap
       rcases entry with ⟨name, clause⟩
       simp only [List.filterMap_cons]
       by_cases nameMatches : name == predicate
-      · simp only [nameMatches, if_true, Bool.true_and]
+      · simp only [nameMatches, ite_true, Bool.true_and]
         by_cases arityMatches : clause.params.length == inputArity
-        · simp only [arityMatches, List.filter_cons, if_true]
+        · simp only [arityMatches, List.filter_cons, ite_true]
           exact congrArg (List.cons clause) inductionHypothesis
         · simp only [arityMatches, Bool.false_eq_true, List.filter_cons,
-            if_false]
+            ite_false]
           exact inductionHypothesis
-      · simp only [nameMatches, Bool.false_eq_true, if_false,
+      · simp only [nameMatches, Bool.false_eq_true, ite_false,
           Bool.false_and]
         exact inductionHypothesis
 
@@ -130,7 +130,7 @@ private theorem candidateFilter_forall₂
               clause.params.length == inputArity) = false := by
           rw [← tests, referenceTest]
         simp only [List.filter_cons, referenceTest, Bool.false_eq_true,
-          if_false, List.filterMap_cons, executableTest]
+          ite_false, List.filterMap_cons, executableTest]
         exact candidateFilter_forall₂ predicate inputArity tail
       · have executableTest :
             (name == predicate &&
@@ -143,7 +143,7 @@ private theorem candidateFilter_forall₂
         have nameEquality : name = predicate := by
           simpa using nameMatches
         subst name
-        simp only [List.filter_cons, referenceTest, if_true,
+        simp only [List.filter_cons, referenceTest, ite_true,
           List.filterMap_cons, executableTest]
         exact .cons head
           (candidateFilter_forall₂ predicate inputArity tail)

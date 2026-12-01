@@ -129,7 +129,7 @@ theorem readFrom_fresh (xs : List α) (slack : ℕ) :
         some (xs[xs.length - (k + 1)]) := by
       show (if slack ≤ slack + (xs.length - (k + 1))
           then xs[slack + (xs.length - (k + 1)) - slack]? else none) = _
-      rw [if_pos (Nat.le_add_right _ _), Nat.add_sub_cancel_left,
+      rw [ite_eq_left (Nat.le_add_right _ _), Nat.add_sub_cancel_left,
         List.getElem?_eq_getElem hlt]
     have hrest := readFrom_fresh xs slack k (by omega)
     have hidx : slack + (xs.length - (k + 1)) + 1 = slack + (xs.length - k) := by
@@ -312,7 +312,7 @@ theorem second_branch_copies {H : Heap α} {v : View} {xs : List α} (x x' : α)
   have hnot : ¬ Claimable (prepend H v xs x).1 v := by
     rintro ⟨_, hfront⟩
     obtain ⟨hpos, hfront0⟩ := hc
-    simp only [prepend, if_pos (show Claimable H v from ⟨hpos, hfront0⟩),
+    simp only [prepend, ite_eq_left (show Claimable H v from ⟨hpos, hfront0⟩),
       Function.update_self, claimBuffer, hfront0] at hfront
     omega
   exact ⟨hnot, prepend_copy_cost x' hnot⟩
@@ -376,9 +376,9 @@ theorem fresh_packed (xs : List α) (slack : ℕ) :
     Packed (fresh xs slack) (slack + xs.length) := by
   refine ⟨fun i below => ?_, fun i above within => ?_⟩
   · simp only [fresh] at below ⊢
-    rw [if_neg (by omega)]
+    rw [ite_eq_right (by omega)]
   · simp only [fresh] at above ⊢
-    rw [if_pos above]
+    rw [ite_eq_left above]
     intro missing
     rw [List.getElem?_eq_none_iff] at missing
     omega

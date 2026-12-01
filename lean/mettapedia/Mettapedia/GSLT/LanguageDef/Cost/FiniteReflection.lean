@@ -248,7 +248,7 @@ theorem costWholeReflectionProfile_validate (profile : ContinuationDecorationPro
   unfold Mettapedia.OSLF.MeTTaIL.Reflection.validate
   simp only [costWholeReflectionProfile,
     profile.costStaticReflectivePresentationNames_nodup reflection,
-    profile.costInteractionReflectiveRuleNames_nodup reflection, if_true,
+    profile.costInteractionReflectiveRuleNames_nodup reflection, ite_true,
     List.nil_append, List.append_eq_nil_iff]
   constructor
   · apply List.flatMap_eq_nil_iff.mpr

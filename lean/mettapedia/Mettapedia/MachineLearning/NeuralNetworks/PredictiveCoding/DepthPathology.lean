@@ -92,7 +92,7 @@ theorem pathSlowMode_eigenrelation
   · rw [hnsegments, (pathSlowMode_boundary_zero segments hsegments).2]
     simp [pathJacobiStep]
   · have hnlt : n < segments := lt_of_le_of_ne hn hnsegments
-    simp only [pathJacobiStep, hn0, if_false, Nat.not_le.mpr hnlt]
+    simp only [pathJacobiStep, hn0, ite_false, Nat.not_le.mpr hnlt]
     exact pathSlowMode_interior_eigenrelation segments n hn0
 
 /-- Repeated synchronous path relaxation. -/
@@ -124,7 +124,7 @@ theorem pathSlowMode_iterate_exact
       · have hnlt : n < segments := lt_of_le_of_ne hn hnsegments
         have hnsub : n - 1 ≤ segments := by omega
         have hnadd : n + 1 ≤ segments := by omega
-        simp only [pathJacobiStep, hn0, if_false, Nat.not_le.mpr hnlt]
+        simp only [pathJacobiStep, hn0, ite_false, Nat.not_le.mpr hnlt]
         rw [ih (n - 1) hnsub, ih (n + 1) hnadd]
         rw [← mul_add, div_eq_mul_inv, mul_assoc]
         rw [show (pathSlowMode segments (n - 1) +
@@ -207,7 +207,7 @@ theorem blockPathSlowMode_eigenrelation {width : ℕ}
     have hboundary := (pathSlowMode_boundary_zero segments hsegments).2
     simp [blockPathJacobiStep, blockPathSlowMode, hboundary]
   · have hnlt : n < segments := lt_of_le_of_ne hn hnsegments
-    simp only [blockPathJacobiStep, hn0, if_false, Nat.not_le.mpr hnlt,
+    simp only [blockPathJacobiStep, hn0, ite_false, Nat.not_le.mpr hnlt,
       blockPathSlowMode]
     rw [← add_smul, coupling.map_smul, heigen]
     have hscalar := pathSlowMode_interior_eigenrelation segments n hn0
@@ -264,12 +264,12 @@ theorem blockPathSlowMode_iterate_exact {width : ℕ}
       · have hnlt : n < segments := lt_of_le_of_ne hn hnsegments
         have hnsub : n - 1 ≤ segments := by omega
         have hnadd : n + 1 ≤ segments := by omega
-        simp only [blockPathJacobiStep, hn0, if_false, Nat.not_le.mpr hnlt]
+        simp only [blockPathJacobiStep, hn0, ite_false, Nat.not_le.mpr hnlt]
         rw [ih (n - 1) hnsub, ih (n + 1) hnadd]
         rw [← smul_add, coupling.map_smul]
         have hbase := blockPathSlowMode_eigenrelation coupling couplingEigenvalue
           amplitude heigen segments n hsegments hn
-        simp only [blockPathJacobiStep, hn0, if_false,
+        simp only [blockPathJacobiStep, hn0, ite_false,
           Nat.not_le.mpr hnlt] at hbase
         rw [show (1 / 2 : ℝ) •
               (blockPathRelaxationRate couplingEigenvalue segments ^ t •

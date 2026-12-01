@@ -172,7 +172,7 @@ theorem run_defined {Representation Fault : Type*} (fast : FastPath)
     run fast encode decode provider request = .ok (.val request.meaning) := by
   obtain ⟨result, returned⟩ := dispatch_available fast encode provider available request defined
   have correct := dispatch_success fast encode decode roundtrip provider sound request defined result returned
-  simp only [run, if_neg defined, returned, Except.map, correct]
+  simp only [run, ite_eq_right defined, returned, Except.map, correct]
 
 /-- A successful result is justified even when other requests can fail for
 resources. No provider availability hypothesis is used. -/
@@ -191,7 +191,7 @@ theorem run_compiled_value_sound {Representation Fault : Type*} (fast : FastPath
     | ok result =>
         have correct := dispatch_success fast encode decode roundtrip provider sound
           ⟨compileSyntax operation, left, right⟩ undefined result called
-        simp only [run, if_neg undefined, called, Except.map,
+        simp only [run, ite_eq_right undefined, called, Except.map,
           Except.ok.injEq, ArithmeticExtension.ExactInteger.Outcome.val.injEq] at returned
         have sourceDefined : ¬ ArithmeticExtension.ExactInteger.undefinedAt operation right :=
           by simpa only [compileSyntax_undefinedAt] using undefined
@@ -230,7 +230,7 @@ def signedEncode? (value : Int) : Option Int64 :=
 theorem signedEncode?_correct (value : Int) (word : Int64)
     (encoded : signedEncode? value = some word) : word.toInt = value := by
   by_cases fits : SignedFits value
-  · simp only [signedEncode?, if_pos fits, Option.some.injEq] at encoded
+  · simp only [signedEncode?, ite_eq_left fits, Option.some.injEq] at encoded
     subst word
     exact Int64.toInt_ofInt_of_le fits.1 fits.2
   · simp [signedEncode?, fits] at encoded
@@ -242,7 +242,7 @@ theorem signedAddition?_correct (left right result : Int64)
     (added : signedAddition? left right = some result) :
     result.toInt = left.toInt + right.toInt := by
   by_cases fits : SignedFits (left.toInt + right.toInt)
-  · simp only [signedAddition?, if_pos fits, Option.some.injEq] at added
+  · simp only [signedAddition?, ite_eq_left fits, Option.some.injEq] at added
     subst result
     rw [Int64.toInt_add]
     exact (Int64.toInt_ofInt (n := left.toInt + right.toInt)).symm.trans

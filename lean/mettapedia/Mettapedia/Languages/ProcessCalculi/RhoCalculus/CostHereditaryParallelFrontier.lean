@@ -155,7 +155,7 @@ theorem parallelLeaves_apply_of_not_unit
       arguments = [])) :
     parallelLeaves declaration (.apply wire arguments) =
       [.apply wire arguments] := by
-  simp only [parallelLeaves, if_neg notUnit]
+  simp only [parallelLeaves, ite_eq_right notUnit]
 
 theorem parallelLeaves_apply_unit
     (declaration : ReflectivePresentationDecl) :
@@ -171,7 +171,7 @@ theorem parallelLeaves_collection_of_not_parallel
       rest = none)) :
     parallelLeaves declaration (.collection collectionType elements rest) =
       [.collection collectionType elements rest] := by
-  simp only [parallelLeaves, if_neg notParallel]
+  simp only [parallelLeaves, ite_eq_right notParallel]
 
 theorem parallelLeaves_parallel
     (declaration : ReflectivePresentationDecl) (elements : List Pattern) :
@@ -904,10 +904,10 @@ theorem canonicalizeByAt_parallel_singleton_parallel
               List.filter_eq_self.mpr (fun element membership =>
                 by simpa using normalizedNoUnit element membership)
             simp only [collapseParallel, parallelContents, List.flatMap_cons,
-              List.flatMap_nil, parallelSplice, beq_self_eq_true, if_true,
+              List.flatMap_nil, parallelSplice, beq_self_eq_true, ite_true,
               List.append_nil]
             exact filterFixed
-  simp only [canonicalizeByAt, beq_self_eq_true, if_true,
+  simp only [canonicalizeByAt, beq_self_eq_true, ite_true,
     canonicalizeListByAt]
   change collapseParallel declaration
       (normalizeParallelElementsBy (key depth) declaration
@@ -1099,10 +1099,10 @@ mutual
         by_cases parallel : collectionType = declaration.parallelCollection ∧
           rest = none
         · rcases parallel with ⟨rfl, rfl⟩
-          simp only [Pattern.renameFVars, parallelLeaves, and_self, if_true]
+          simp only [Pattern.renameFVars, parallelLeaves, and_self, ite_true]
           exact parallelLeavesList_renameFVars declaration rename elements
         · simp only [Pattern.renameFVars, parallelLeaves,
-            if_neg parallel, List.map_singleton]
+            ite_eq_right parallel, List.map_singleton]
 
   /-- List companion of `parallelLeaves_renameFVars`. -/
   theorem parallelLeavesList_renameFVars
@@ -1148,7 +1148,7 @@ mutual
                 mapPatternList (color.symbols rhoCIGSLT) [] = [] :=
             ⟨unitMap.symm, rfl⟩
           simp only [mapPattern, parallelLeaves]
-          rw [if_pos mappedUnit]
+          rw [ite_eq_left mappedUnit]
           simp
         · have mappedNotUnit : ¬
             ((color.symbols rhoCIGSLT).constructor constructor =
@@ -1162,7 +1162,7 @@ mutual
               simpa [unitMap] using constructorEq
             · simpa [mapPatternList_eq_map] using argumentsEq
           simp only [mapPattern, parallelLeaves]
-          rw [if_neg mappedNotUnit, if_neg unit]
+          rw [ite_eq_right mappedNotUnit, ite_eq_right unit]
           rfl
     | .lambda binder body => by simp [parallelLeaves, mapPattern]
     | .multiLambda arity binders body => by simp [parallelLeaves, mapPattern]
@@ -1178,14 +1178,14 @@ mutual
         · rcases parallel with ⟨rfl, rfl⟩
           simp only [mapPattern, parallelLeaves, mapPatternList_eq_map]
           rw [parallelMap]
-          simp only [and_self, if_true]
+          simp only [and_self, ite_true]
           exact parallelLeavesList_mapCostStatic color declaration elements
         · have mappedNotParallel : ¬
             (collectionType = targetDeclaration.parallelCollection ∧
               rest = none) := by
             simpa [parallelMap] using parallel
           simp only [mapPattern, parallelLeaves, mapPatternList_eq_map]
-          rw [if_neg parallel, if_neg mappedNotParallel]
+          rw [ite_eq_right parallel, ite_eq_right mappedNotParallel]
           simp [mapPattern, mapPatternList_eq_map]
 
   /-- List companion of `parallelLeaves_mapCostStatic`. -/
@@ -1241,11 +1241,11 @@ mutual
             rest = none
         · rcases parallel with ⟨rfl, rfl⟩
           simp only [CostStaticTypeThinning.thickenAmbientBVars_collection,
-            parallelLeaves, and_self, if_true]
+            parallelLeaves, and_self, ite_true]
           exact parallelLeavesList_thickenAmbientBVars thinning declaration
             depth elements
         · simp only [CostStaticTypeThinning.thickenAmbientBVars_collection,
-            parallelLeaves, if_neg parallel, List.map_singleton]
+            parallelLeaves, ite_eq_right parallel, List.map_singleton]
 
   /-- List companion of `parallelLeaves_thickenAmbientBVars`. -/
   theorem parallelLeavesList_thickenAmbientBVars

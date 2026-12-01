@@ -58,6 +58,6 @@ theorem inadmissible_vertex_has_no_formers (snapshot : Snapshot) (language : Lan
     (Mettapedia.OSLF.NativeTypes.SortProfiles.Laws.Compiler.compileLaws (selectedSnapshot snapshot language).language
       (selectedEquationLaws (selectedSnapshot snapshot language).language language.operational)) vertex.2 =
         some false at rejected
-  simp only [generate, rejected, bne_self_eq_false, Bool.false_and, Bool.false_eq_true, if_false, and_self]
+  simp only [generate, rejected, bne_self_eq_false, Bool.false_and, Bool.false_eq_true, ite_false, and_self]
 
 end Mettapedia.OSLF.NativeTypes.Generation

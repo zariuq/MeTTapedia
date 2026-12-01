@@ -1057,7 +1057,7 @@ theorem checked_stepWith_simulation (engine : SubstEngine) (prog : Prog)
                     simp [stepWith, source, result, valuesEq,
                       SubstEngine.referenceSubstMany, mapState,
                       SubstEngine.mapConf]
-                    rw [if_pos mappedGround, if_pos mappedGround]
+                    rw [ite_eq_left mappedGround, ite_eq_left mappedGround]
                     simpa [source, valuesEq, nextEq, mapState,
                       SubstEngine.mapConf] using mapped
                   · have notAllGround :
@@ -1082,7 +1082,7 @@ theorem checked_stepWith_simulation (engine : SubstEngine) (prog : Prog)
                     simp [stepWith, source, result, valuesEq,
                       SubstEngine.referenceSubstMany, mapState,
                       SubstEngine.mapConf]
-                    rw [if_neg notMappedGround, if_neg notMappedGround]
+                    rw [ite_eq_right notMappedGround, ite_eq_right notMappedGround]
                     exact delegated
               · by_cases readln : op = "readln!"
                 · subst op
@@ -1340,7 +1340,7 @@ theorem checked_stepWith_simulation (engine : SubstEngine) (prog : Prog)
                     simp [stepWith, source, result, valuesEq, mappedLookup,
                       SubstEngine.referenceSubstMany, mapState,
                       SubstEngine.mapConf]
-                    rw [if_pos mappedTabled, if_pos mappedTabled]
+                    rw [ite_eq_left mappedTabled, ite_eq_left mappedTabled]
                     simpa [source, valuesEq, nextEq, mapState, mapFrame,
                       tableFresh] using mapped
                 · have notMappedTabled :
@@ -1358,7 +1358,7 @@ theorem checked_stepWith_simulation (engine : SubstEngine) (prog : Prog)
                   simp [stepWith, source, result, valuesEq,
                     SubstEngine.referenceSubstMany, mapState,
                     SubstEngine.mapConf]
-                  rw [if_neg notMappedTabled, if_neg notMappedTabled]
+                  rw [ite_eq_right notMappedTabled, ite_eq_right notMappedTabled]
                   simpa [source, mapState, SubstEngine.mapConf] using delegated
             | callDyn head args res =>
               simpa [stepWith, source, mapState, SubstEngine.mapConf] using

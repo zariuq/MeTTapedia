@@ -58,7 +58,7 @@ theorem lcp_append_left (p x y : List α) : lcp (p ++ x) (p ++ y) = p.length + l
   induction p with
   | nil => simp
   | cons a p ih =>
-    simp only [List.cons_append, lcp, ih, List.length_cons, if_true]
+    simp only [List.cons_append, lcp, ih, List.length_cons, ite_true]
     omega
 
 theorem lcp_nil_left (y : List α) : lcp [] y = 0 := by

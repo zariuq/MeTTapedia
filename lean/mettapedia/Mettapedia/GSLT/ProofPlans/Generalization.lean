@@ -421,7 +421,7 @@ theorem transportGoal_id {context : List Pattern} {goal : Pattern}
     (backup : goal = goal) (derivation : OpenDerivation definition context goal) :
     transportGoal backup derivation = derivation := by
   unfold transportGoal
-  rw [dif_pos backup]
+  rw [dite_eq_left backup]
 
 theorem transportGoal_bind {context target : List Pattern} {source goal : Pattern}
     (backup : source = goal) (derivation : OpenDerivation definition context source)
@@ -431,7 +431,7 @@ theorem transportGoal_bind {context target : List Pattern} {source goal : Patter
   unfold transportGoal
   cases decEq source goal with
   | isTrue equal =>
-      simp only [dif_pos equal, OpenDerivationList.cast_bind]
+      simp only [dite_eq_left equal, OpenDerivationList.cast_bind]
   | isFalse different =>
       exact absurd backup different
 
@@ -512,13 +512,13 @@ theorem transportGoal_of_erasure {context : List Pattern} {storedGoal goal : Pat
 theorem transportContext_cast {source target : List Pattern} {goal : Pattern}
     (backup : source = target) (derivation : OpenDerivation definition source goal) :
     transportContext backup derivation = backup ▸ derivation := by
-  cases backup; unfold transportContext; rw [dif_pos rfl]
+  cases backup; unfold transportContext; rw [dite_eq_left rfl]
 
 theorem transportContextList_cast {source target goals : List Pattern}
     (backup : source = target)
     (derivations : OpenDerivationList definition source goals) :
     transportContextList backup derivations = backup ▸ derivations := by
-  cases backup; unfold transportContextList; rw [dif_pos rfl]
+  cases backup; unfold transportContextList; rw [dite_eq_left rfl]
 
 theorem cast_context_bind {source target outer : List Pattern} {goal : Pattern}
     (equal : source = target) (derivation : OpenDerivation definition source goal)
@@ -746,8 +746,8 @@ theorem share_left {goal : Pattern} (seen : List (Slot definition leftContext ri
         (slotLefts (seen ++ (share seen left right).added)) = left := by
   unfold share
   by_cases found : seen.findIdx (fun slot => slot.matches left right) < seen.length
-  · rw [dif_pos found]; exact reuse_left seen left right found
-  · rw [dif_neg found, cite_bind, slotLefts_appended]
+  · rw [dite_eq_left found]; exact reuse_left seen left right found
+  · rw [dite_eq_right found, cite_bind, slotLefts_appended]
 
 theorem share_right {goal : Pattern} (seen : List (Slot definition leftContext rightContext))
     (left : OpenDerivation definition leftContext goal)
@@ -756,8 +756,8 @@ theorem share_right {goal : Pattern} (seen : List (Slot definition leftContext r
         (slotRights (seen ++ (share seen left right).added)) = right := by
   unfold share
   by_cases found : seen.findIdx (fun slot => slot.matches left right) < seen.length
-  · rw [dif_pos found]; exact reuse_right seen left right found
-  · rw [dif_neg found, cite_bind, slotRights_appended]
+  · rw [dite_eq_left found]; exact reuse_right seen left right found
+  · rw [dite_eq_right found, cite_bind, slotRights_appended]
 
 theorem leastStepList_cons {goal : Pattern} {tailGoals : List Pattern}
     (seen : List (Slot definition leftContext rightContext))
@@ -792,9 +792,9 @@ theorem leastStep_left {goal : Pattern} :
         simp only [leastStep]
         by_cases same : ruleInstance.ruleId = ruleInstance'.ruleId ∧
             ruleInstance.arguments = ruleInstance'.arguments ∧ premises = premises'
-        · rw [dif_pos same]; simp only [OpenDerivation.bind]
+        · rw [dite_eq_left same]; simp only [OpenDerivation.bind]
           rw [leastStepList_left seen children (same.2.2 ▸ children')]
-        · rw [dif_neg same]; exact share_left seen _ _
+        · rw [dite_eq_right same]; exact share_left seen _ _
 
 theorem leastStepList_left {goals : List Pattern} :
     (seen : List (Slot definition leftContext rightContext)) →
@@ -824,12 +824,12 @@ theorem leastStep_right {goal : Pattern} :
         simp only [leastStep]
         by_cases same : ruleInstance.ruleId = ruleInstance'.ruleId ∧
             ruleInstance.arguments = ruleInstance'.arguments ∧ premises = premises'
-        · rw [dif_pos same]; simp only [OpenDerivation.bind]
+        · rw [dite_eq_left same]; simp only [OpenDerivation.bind]
           obtain ⟨sameId, sameArguments, samePremises⟩ := same
           have sameInstance := ruleInstance_ext sameId sameArguments
           subst sameInstance; subst samePremises
           rw [leastStepList_right seen children children']
-        · rw [dif_neg same]; exact share_right seen _ _
+        · rw [dite_eq_right same]; exact share_right seen _ _
 
 theorem leastStepList_right {goals : List Pattern} :
     (seen : List (Slot definition leftContext rightContext)) →
@@ -1077,9 +1077,9 @@ theorem identifyStep_added {goal : Pattern} :
       simp only [identifyStep, leastStep]
       by_cases same : ruleInstance.ruleId = ruleInstance'.ruleId ∧
           ruleInstance.arguments = ruleInstance'.arguments ∧ premises = premises'
-      · rw [dif_pos same, dif_pos same]
+      · rw [dite_eq_left same, dite_eq_left same]
         exact identifyList_added seen children (same.2.2 ▸ children')
-      · rw [dif_neg same, dif_neg same]
+      · rw [dite_eq_right same, dite_eq_right same]
         simp only [foundFromShare]
 
 theorem identifyList_added {goals : List Pattern} :
@@ -1112,9 +1112,9 @@ theorem identifyStep_obligations {goal : Pattern} :
       simp only [identifyStep, antiUnify, rootRule?]
       by_cases same : ruleInstance.ruleId = ruleInstance'.ruleId ∧
           ruleInstance.arguments = ruleInstance'.arguments ∧ premises = premises'
-      · rw [dif_pos same, dif_pos same]
+      · rw [dite_eq_left same, dite_eq_left same]
         exact identifyList_obligations seen children (same.2.2 ▸ children')
-      · rw [dif_neg same, dif_neg same]
+      · rw [dite_eq_right same, dite_eq_right same]
         simp only [foundFromShare, slot]
 
 theorem identifyList_obligations {goals : List Pattern} :
@@ -1137,12 +1137,12 @@ end
 theorem generalization_obligations_pos {goal : Pattern} {c : Prop} [d : Decidable c]
     (h : c) (t : c → Generalization definition leftContext rightContext goal)
     (e : ¬ c → Generalization definition leftContext rightContext goal) :
-    (dite c t e).obligations = (t h).obligations := by rw [dif_pos h]
+    (dite c t e).obligations = (t h).obligations := by rw [dite_eq_left h]
 
 theorem generalization_obligations_neg {goal : Pattern} {c : Prop} [d : Decidable c]
     (h : ¬ c) (t : c → Generalization definition leftContext rightContext goal)
     (e : ¬ c → Generalization definition leftContext rightContext goal) :
-    (dite c t e).obligations = (e h).obligations := by rw [dif_neg h]
+    (dite c t e).obligations = (e h).obligations := by rw [dite_eq_right h]
 
 /-- The plan of a decidable branch, transported back onto the branched context. -/
 theorem generalization_plan_pos {goal : Pattern} {c : Prop} [d : Decidable c]
@@ -1162,12 +1162,12 @@ theorem generalization_plan_neg {goal : Pattern} {c : Prop} [d : Decidable c]
 theorem least_added_pos {goal : Pattern}
     (seen : List (Slot definition leftContext rightContext)) {c : Prop} [d : Decidable c]
     (h : c) (t : c → LeastStep seen goal) (e : ¬ c → LeastStep seen goal) :
-    (dite c t e).added = (t h).added := by rw [dif_pos h]
+    (dite c t e).added = (t h).added := by rw [dite_eq_left h]
 
 theorem least_added_neg {goal : Pattern}
     (seen : List (Slot definition leftContext rightContext)) {c : Prop} [d : Decidable c]
     (h : ¬ c) (t : c → LeastStep seen goal) (e : ¬ c → LeastStep seen goal) :
-    (dite c t e).added = (e h).added := by rw [dif_neg h]
+    (dite c t e).added = (e h).added := by rw [dite_eq_right h]
 
 theorem least_plan_pos {goal : Pattern}
     (seen : List (Slot definition leftContext rightContext)) {c : Prop} [d : Decidable c]
@@ -1254,22 +1254,22 @@ theorem identified_cast_square {cL cS cM cR gL gS gA gR : List Pattern}
 theorem found_added_pos
     (seen : List (Slot definition leftContext rightContext)) {c : Prop} [d : Decidable c]
     (h : c) (t : c → Found seen) (e : ¬ c → Found seen) :
-    (dite c t e).added = (t h).added := by rw [dif_pos h]
+    (dite c t e).added = (t h).added := by rw [dite_eq_left h]
 
 theorem found_added_neg
     (seen : List (Slot definition leftContext rightContext)) {c : Prop} [d : Decidable c]
     (h : ¬ c) (t : c → Found seen) (e : ¬ c → Found seen) :
-    (dite c t e).added = (e h).added := by rw [dif_neg h]
+    (dite c t e).added = (e h).added := by rw [dite_eq_right h]
 
 theorem found_obligations_pos {c : Prop} [d : Decidable c]
     (seen : List (Slot definition leftContext rightContext))
     (h : c) (t : c → Found seen) (e : ¬ c → Found seen) :
-    (dite c t e).obligations = (t h).obligations := by rw [dif_pos h]
+    (dite c t e).obligations = (t h).obligations := by rw [dite_eq_left h]
 
 theorem found_obligations_neg {c : Prop} [d : Decidable c]
     (seen : List (Slot definition leftContext rightContext))
     (h : ¬ c) (t : c → Found seen) (e : ¬ c → Found seen) :
-    (dite c t e).obligations = (e h).obligations := by rw [dif_neg h]
+    (dite c t e).obligations = (e h).obligations := by rw [dite_eq_right h]
 
 theorem found_identified_pos
     (seen : List (Slot definition leftContext rightContext)) {c : Prop} [d : Decidable c]
@@ -1317,7 +1317,7 @@ theorem antiUnify_obligations_match {goal : Pattern} {premises premises' : List 
         (.byRule (premises := premises') ruleInstance' application' children')).obligations =
       (antiUnifyList children (same.2.2 ▸ children')).obligations := by
   simp only [antiUnify, rootRule?]
-  rw [dif_pos same]
+  rw [dite_eq_left same]
 
 theorem antiUnify_plan_match {goal : Pattern} {premises premises' : List Pattern}
     {ruleInstance ruleInstance' : RuleInstance}
@@ -1335,7 +1335,7 @@ theorem antiUnify_plan_match {goal : Pattern} {premises premises' : List Pattern
   apply eraseOpen_injective
   rw [erase_contextCast]
   simp only [antiUnify, rootRule?]
-  rw [dif_pos same]
+  rw [dite_eq_left same]
 
 theorem antiUnify_obligations_mismatch {goal : Pattern} {premises premises' : List Pattern}
     {ruleInstance ruleInstance' : RuleInstance}
@@ -1349,7 +1349,7 @@ theorem antiUnify_obligations_mismatch {goal : Pattern} {premises premises' : Li
         (.byRule (premises := premises') ruleInstance' application' children')).obligations =
       [goal] := by
   simp only [antiUnify, rootRule?]
-  rw [dif_neg diff]
+  rw [dite_eq_right diff]
   rfl
 
 theorem antiUnify_plan_mismatch {goal : Pattern} {premises premises' : List Pattern}
@@ -1367,7 +1367,7 @@ theorem antiUnify_plan_mismatch {goal : Pattern} {premises premises' : List Patt
   apply eraseOpen_injective
   rw [erase_contextCast]
   simp only [antiUnify, rootRule?]
-  rw [dif_neg diff]
+  rw [dite_eq_right diff]
   rfl
 
 theorem least_added_match {goal : Pattern} {premises premises' : List Pattern}
@@ -1383,7 +1383,7 @@ theorem least_added_match {goal : Pattern} {premises premises' : List Pattern}
         (.byRule (premises := premises') ruleInstance' application' children')).added =
       (leastStepList seen children (same.2.2 ▸ children')).added := by
   simp only [leastStep]
-  rw [dif_pos same]
+  rw [dite_eq_left same]
 
 theorem least_plan_match {goal : Pattern} {premises premises' : List Pattern}
     (seen : List (Slot definition leftContext rightContext))
@@ -1403,7 +1403,7 @@ theorem least_plan_match {goal : Pattern} {premises premises' : List Pattern}
   apply eraseOpen_injective
   rw [erase_contextCast]
   simp only [leastStep]
-  rw [dif_pos same]
+  rw [dite_eq_left same]
 
 theorem least_added_mismatch {goal : Pattern} {premises premises' : List Pattern}
     (seen : List (Slot definition leftContext rightContext))
@@ -1419,7 +1419,7 @@ theorem least_added_mismatch {goal : Pattern} {premises premises' : List Pattern
       (share seen (.byRule (premises := premises) ruleInstance application children)
         (.byRule (premises := premises') ruleInstance' application' children')).added := by
   simp only [leastStep]
-  rw [dif_neg diff]
+  rw [dite_eq_right diff]
 
 theorem least_plan_mismatch {goal : Pattern} {premises premises' : List Pattern}
     (seen : List (Slot definition leftContext rightContext))
@@ -1439,7 +1439,7 @@ theorem least_plan_mismatch {goal : Pattern} {premises premises' : List Pattern}
   apply eraseOpen_injective
   rw [erase_contextCast]
   simp only [leastStep]
-  rw [dif_neg diff]
+  rw [dite_eq_right diff]
 
 theorem identify_added_match {goal : Pattern} {premises premises' : List Pattern}
     (seen : List (Slot definition leftContext rightContext))
@@ -1454,7 +1454,7 @@ theorem identify_added_match {goal : Pattern} {premises premises' : List Pattern
         (.byRule (premises := premises') ruleInstance' application' children')).added =
       (identifyList seen children (same.2.2 ▸ children')).added := by
   simp only [identifyStep]
-  rw [dif_pos same]
+  rw [dite_eq_left same]
 
 theorem identify_obligations_match {goal : Pattern} {premises premises' : List Pattern}
     (seen : List (Slot definition leftContext rightContext))
@@ -1469,7 +1469,7 @@ theorem identify_obligations_match {goal : Pattern} {premises premises' : List P
         (.byRule (premises := premises') ruleInstance' application' children')).obligations =
       (identifyList seen children (same.2.2 ▸ children')).obligations := by
   simp only [identifyStep]
-  rw [dif_pos same]
+  rw [dite_eq_left same]
 
 theorem identifyStep_identified_match {goal : Pattern} {premises premises' : List Pattern}
     (seen : List (Slot definition leftContext rightContext))
@@ -1489,7 +1489,7 @@ theorem identifyStep_identified_match {goal : Pattern} {premises premises' : Lis
   apply eraseOpenList_injective
   rw [erase_contextListCast, erase_goalsListCast]
   simp only [identifyStep]
-  rw [dif_pos same]
+  rw [dite_eq_left same]
 
 theorem identify_added_mismatch {goal : Pattern} {premises premises' : List Pattern}
     (seen : List (Slot definition leftContext rightContext))
@@ -1505,7 +1505,7 @@ theorem identify_added_mismatch {goal : Pattern} {premises premises' : List Patt
       (foundFromShare seen (.byRule (premises := premises) ruleInstance application children)
         (.byRule (premises := premises') ruleInstance' application' children')).added := by
   simp only [identifyStep]
-  rw [dif_neg diff]
+  rw [dite_eq_right diff]
 
 theorem identify_obligations_mismatch {goal : Pattern} {premises premises' : List Pattern}
     (seen : List (Slot definition leftContext rightContext))
@@ -1521,7 +1521,7 @@ theorem identify_obligations_mismatch {goal : Pattern} {premises premises' : Lis
       (foundFromShare seen (.byRule (premises := premises) ruleInstance application children)
         (.byRule (premises := premises') ruleInstance' application' children')).obligations := by
   simp only [identifyStep]
-  rw [dif_neg diff]
+  rw [dite_eq_right diff]
 
 theorem identifyStep_identified_mismatch {goal : Pattern} {premises premises' : List Pattern}
     (seen : List (Slot definition leftContext rightContext))
@@ -1543,7 +1543,7 @@ theorem identifyStep_identified_mismatch {goal : Pattern} {premises premises' : 
   apply eraseOpenList_injective
   rw [erase_contextListCast, erase_goalsListCast]
   simp only [identifyStep]
-  rw [dif_neg diff]
+  rw [dite_eq_right diff]
 
 theorem castIdentified_match {goal : Pattern} {premises premises' : List Pattern}
     (seen : List (Slot definition leftContext rightContext))
@@ -1573,7 +1573,7 @@ theorem castIdentified_match {goal : Pattern} {premises premises' : List Pattern
   rw [castIdentified, castIdentifiedList, erase_goalsListCast, erase_contextListCast,
     erase_goalsListCast, erase_contextListCast, erase_goalsListCast, erase_contextListCast]
   simp only [identifyStep]
-  rw [dif_pos same]
+  rw [dite_eq_left same]
 
 theorem castIdentified_mismatch {goal : Pattern} {premises premises' : List Pattern}
     (seen : List (Slot definition leftContext rightContext))
@@ -1604,7 +1604,7 @@ theorem castIdentified_mismatch {goal : Pattern} {premises premises' : List Patt
   rw [castIdentified, erase_goalsListCast, erase_contextListCast,
     erase_goalsListCast, erase_contextListCast]
   simp only [identifyStep]
-  rw [dif_neg diff]
+  rw [dite_eq_right diff]
   rfl
 
 theorem obligations_cons_append {goal : Pattern} {tailGoals : List Pattern}
@@ -1853,7 +1853,7 @@ theorem leastStep_byRule_same {goal : Pattern} {premises : List Pattern}
       { added := descended.added
         plan := OpenDerivation.byRule ruleInstance application descended.plans } := by
   simp only [leastStep]
-  rw [dif_pos ⟨trivial, trivial, trivial⟩]
+  rw [dite_eq_left ⟨trivial, trivial, trivial⟩]
 
 mutual
 
@@ -2084,9 +2084,9 @@ private theorem share_readout {goal : Pattern}
   dsimp only
   unfold share
   by_cases found : seen.findIdx (fun slot => slot.matches left right) < seen.length
-  · rw [dif_pos found, if_pos found]
+  · rw [dite_eq_left found, ite_eq_left found]
     simp only [reusePlan, citeMatchingSlot, erase_transportContext, erase_cite, obligationIndex]
-  · rw [dif_neg found, if_neg found]
+  · rw [dite_eq_right found, ite_eq_right found]
     have atEnd : seen.findIdx (fun slot => slot.matches left right) = seen.length :=
       Nat.le_antisymm List.findIdx_le_length (Nat.le_of_not_lt found)
     simp only [erase_cite, appendedIndex, atEnd]
@@ -2100,26 +2100,26 @@ private theorem shareIndex_stable {α : Type*} (slot : α) (test : α → Bool)
   dsimp only
   by_cases found : seen.findIdx test < seen.length
   · have index : (seen ++ later).findIdx test = seen.findIdx test := by
-      rw [List.findIdx_append, if_pos found]
+      rw [List.findIdx_append, ite_eq_left found]
     have hit : (seen ++ later).findIdx test < (seen ++ later).length := by
       rw [index, List.length_append]
       omega
     rw [index] at hit
-    simp only [if_pos found, List.append_nil, index, if_pos hit]
+    simp only [ite_eq_left found, List.append_nil, index, ite_eq_left hit]
   · have atEnd : seen.findIdx test = seen.length :=
       Nat.le_antisymm List.findIdx_le_length (Nat.le_of_not_lt found)
     have atSlot : (seen ++ [slot]).findIdx test = seen.length := by
-      rw [List.findIdx_append, if_neg found, List.findIdx_singleton, self,
-        if_pos rfl, Nat.zero_add]
+      rw [List.findIdx_append, ite_eq_right found, List.findIdx_singleton, self,
+        ite_eq_left rfl, Nat.zero_add]
     have inside : (seen ++ [slot]).findIdx test < (seen ++ [slot]).length := by
       simp only [atSlot, List.length_append, List.length_singleton, Nat.lt_succ_self]
     have index : ((seen ++ [slot]) ++ later).findIdx test = seen.findIdx test := by
-      rw [List.findIdx_append, if_pos inside, atSlot, atEnd]
+      rw [List.findIdx_append, ite_eq_left inside, atSlot, atEnd]
     have hit : ((seen ++ [slot]) ++ later).findIdx test < ((seen ++ [slot]) ++ later).length := by
       rw [index, atEnd, List.length_append, List.length_append, List.length_singleton]
       omega
     rw [index] at hit
-    simp only [if_neg found, index, if_pos hit]
+    simp only [ite_eq_right found, index, ite_eq_left hit]
 
 private theorem share_stable {goal : Pattern}
     (left : OpenDerivation definition leftContext goal)
@@ -2181,7 +2181,7 @@ private theorem stepReadout_stable {goal : Pattern} :
                 (step.1, .node rule step.2) := by
           funext seen
           simp only [stepReadout, listReadout, leastStep]
-          rw [dif_pos same]
+          rw [dite_eq_left same]
           rfl
         rw [descends]
         exact (listReadout_stable children (same.2.2 ▸ children')).map (RawOpenProof.node rule)
@@ -2192,7 +2192,7 @@ private theorem stepReadout_stable {goal : Pattern} :
                 (step.added, step.plan.eraseOpen) := by
           funext seen
           simp only [stepReadout, leastStep]
-          rw [dif_neg same]
+          rw [dite_eq_right same]
         rw [shares]
         exact share_stable (.byRule rule app children) (.byRule rule' app' children')
 

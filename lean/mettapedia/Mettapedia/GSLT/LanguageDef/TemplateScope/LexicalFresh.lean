@@ -704,13 +704,13 @@ theorem pick2_left {n₁ n₂ : ℕ} {r₁ r₂ : Option Owner} {P : Owner} (h�
   · cases hr : r₁ with
     | none => rw [hr] at h; cases h
     | some P' => rw [hr] at h; cases h; exact ⟨P', rfl, rfl⟩
-  · rw [if_neg (by omega)] at h
+  · rw [ite_eq_right (by omega)] at h
     cases h
 
 theorem pick2_right {n₁ n₂ : ℕ} {r₁ r₂ : Option Owner} {P : Owner} (h₂ : 0 < n₂)
     (h : pick2 n₁ n₂ r₁ r₂ = some P) : ∃ P', P = 1 :: P' ∧ r₂ = some P' := by
   unfold pick2 at h
-  rw [if_neg (by omega)] at h
+  rw [ite_eq_right (by omega)] at h
   split at h
   · cases hr : r₂ with
     | none => rw [hr] at h; cases h
@@ -724,24 +724,24 @@ theorem pick3_one {n₁ n₂ n₃ : ℕ} {r₁ r₂ r₃ : Option Owner} {P : Ow
   · cases hr : r₁ with
     | none => rw [hr] at h; cases h
     | some P' => rw [hr] at h; cases h; exact ⟨P', rfl, rfl⟩
-  · rw [if_neg (by omega), if_neg (by omega)] at h
+  · rw [ite_eq_right (by omega), ite_eq_right (by omega)] at h
     cases h
 
 theorem pick3_two {n₁ n₂ n₃ : ℕ} {r₁ r₂ r₃ : Option Owner} {P : Owner} (h₂ : 0 < n₂)
     (h : pick3 n₁ n₂ n₃ r₁ r₂ r₃ = some P) : ∃ P', P = 1 :: P' ∧ r₂ = some P' := by
   unfold pick3 at h
-  rw [if_neg (by omega)] at h
+  rw [ite_eq_right (by omega)] at h
   split at h
   · cases hr : r₂ with
     | none => rw [hr] at h; cases h
     | some P' => rw [hr] at h; cases h; exact ⟨P', rfl, rfl⟩
-  · rw [if_neg (by omega)] at h
+  · rw [ite_eq_right (by omega)] at h
     cases h
 
 theorem pick3_three {n₁ n₂ n₃ : ℕ} {r₁ r₂ r₃ : Option Owner} {P : Owner} (h₃ : 0 < n₃)
     (h : pick3 n₁ n₂ n₃ r₁ r₂ r₃ = some P) : ∃ P', P = 2 :: P' ∧ r₃ = some P' := by
   unfold pick3 at h
-  rw [if_neg (by omega), if_neg (by omega)] at h
+  rw [ite_eq_right (by omega), ite_eq_right (by omega)] at h
   split at h
   · cases hr : r₃ with
     | none => rw [hr] at h; cases h
@@ -934,7 +934,7 @@ theorem elabLFId_toLexAt : ∀ (t : Src S X) (E cr : List X) (envM envL : IEnv X
         · rw [IEnv.set_of_not_mem hyo, IEnv.set_of_not_mem hyo]
           have hmo : mOwn E (some sh) b = crossOwn (some sh) (Src.uses b) [] := rfl
           have hocc : 0 < occM E y (.lam z (some sh) b) := by
-            simp only [occM, hmo, hyo, if_false]
+            simp only [occM, hmo, hyo, ite_false]
             exact hy
           rcases h y hocc with h' | ⟨P, hP, _⟩
           · exact Or.inl h'
@@ -977,7 +977,7 @@ theorem elabLFId_toLexAt : ∀ (t : Src S X) (E cr : List X) (envM envL : IEnv X
       have hfc : ∀ y, y ∈ Src.patNames p → ∀ P, findCover E y (decide (y ∈ cr)) (.letS p w b none) =
           some P → P = [] ∧ y ∉ cr ∧ occM E y w = 0 := by
         intro y hpn P hP
-        simp only [findCover, hpn, if_true] at hP
+        simp only [findCover, hpn, ite_true] at hP
         split at hP
         · next hcond =>
             cases hP
@@ -998,7 +998,7 @@ theorem elabLFId_toLexAt : ∀ (t : Src S X) (E cr : List X) (envM envL : IEnv X
             · exfalso
               obtain ⟨rfl, hc, -⟩ := hfc y hpn P hP
               exact hyi (mem_tIntro.2 ⟨hpn, hc, by simpa using hk⟩)
-            · simp only [findCover, hpn, if_false] at hP
+            · simp only [findCover, hpn, ite_false] at hP
               obtain ⟨P', rfl, hP'⟩ := pick3_one hy hP
               refine ⟨P', ?_, by rw [hk]; simp⟩
               have hd : decide (y ∈ letCr cr envM fr pos p) = decide (y ∈ cr) := by
@@ -1014,7 +1014,7 @@ theorem elabLFId_toLexAt : ∀ (t : Src S X) (E cr : List X) (envM envL : IEnv X
           · exfalso
             obtain ⟨-, -, hw0⟩ := hfc y hpn P hP
             omega
-          · simp only [findCover, hpn, if_false] at hP
+          · simp only [findCover, hpn, ite_false] at hP
             obtain ⟨P', rfl, hP'⟩ := pick3_two hy hP
             exact ⟨P', hP', by rw [hk]; simp⟩
       have hb : Corr E (letCr cr envM fr pos p) envM
@@ -1032,7 +1032,7 @@ theorem elabLFId_toLexAt : ∀ (t : Src S X) (E cr : List X) (envM envL : IEnv X
             · exfalso
               obtain ⟨rfl, hc, -⟩ := hfc y hpn P hP
               exact hyi (mem_tIntro.2 ⟨hpn, hc, by simpa using hk⟩)
-            · simp only [findCover, hpn, if_false] at hP
+            · simp only [findCover, hpn, ite_false] at hP
               obtain ⟨P', rfl, hP'⟩ := pick3_three hy hP
               refine ⟨P', ?_, by rw [hk]; simp⟩
               have hd : decide (y ∈ letCr cr envM fr pos p) = decide (y ∈ cr) := by
@@ -1055,12 +1055,12 @@ theorem elabLFId_toLexAt : ∀ (t : Src S X) (E cr : List X) (envM envL : IEnv X
           rw [IEnv.set_of_mem hyi, IEnv.set_of_mem hyi]
         · rw [IEnv.set_of_not_mem hyi, IEnv.set_of_not_mem hyi]
           have hocc : 0 < occM E y (.letS p w b (some sh)) := by
-            simp only [occM, hyi, if_false]
+            simp only [occM, hyi, ite_false]
             omega
           rcases h y hocc with h' | ⟨P, hP, hk⟩
           · exact Or.inl h'
           · right
-            simp only [findCover, hyi, if_false] at hP
+            simp only [findCover, hyi, ite_false] at hP
             obtain ⟨P', rfl, hP'⟩ := pick3_one hy hP
             refine ⟨P', ?_, by rw [hk]; simp⟩
             rw [mem_crossIn_some hyi]
@@ -1074,10 +1074,10 @@ theorem elabLFId_toLexAt : ∀ (t : Src S X) (E cr : List X) (envM envL : IEnv X
         · exact Or.inl h'
         · right
           by_cases hyi : y ∈ mIntro (some sh) p
-          · simp only [findCover, hyi, if_true, Option.map_eq_some_iff] at hP
+          · simp only [findCover, hyi, ite_true, Option.map_eq_some_iff] at hP
             obtain ⟨P', hP', rfl⟩ := hP
             exact ⟨P', hP', by rw [hk]; simp⟩
-          · simp only [findCover, hyi, if_false] at hP
+          · simp only [findCover, hyi, ite_false] at hP
             obtain ⟨P', rfl, hP'⟩ := pick3_two hy hP
             exact ⟨P', hP', by rw [hk]; simp⟩
       have hb : Corr (mIntro (some sh) p ++ E) (crossIn (some sh) (mIntro (some sh) p) cr)
@@ -1089,12 +1089,12 @@ theorem elabLFId_toLexAt : ∀ (t : Src S X) (E cr : List X) (envM envL : IEnv X
           rw [IEnv.set_of_mem hyi, IEnv.set_of_mem hyi]
         · rw [IEnv.set_of_not_mem hyi, IEnv.set_of_not_mem hyi]
           have hocc : 0 < occM E y (.letS p w b (some sh)) := by
-            simp only [occM, hyi, if_false]
+            simp only [occM, hyi, ite_false]
             omega
           rcases h y hocc with h' | ⟨P, hP, hk⟩
           · exact Or.inl h'
           · right
-            simp only [findCover, hyi, if_false] at hP
+            simp only [findCover, hyi, ite_false] at hP
             obtain ⟨P', rfl, hP'⟩ := pick3_three hy hP
             refine ⟨P', ?_, by rw [hk]; simp⟩
             rw [mem_crossIn_some hyi]
@@ -1173,12 +1173,12 @@ theorem elabLFId_toLexAt : ∀ (t : Src S X) (E cr : List X) (envM envL : IEnv X
           rw [IEnv.set_of_mem hyi, IEnv.set_of_mem hyi]
         · rw [IEnv.set_of_not_mem hyi, IEnv.set_of_not_mem hyi]
           have hocc : 0 < occM E y (.new ys b) := by
-            simp only [occM, hyi, if_false]
+            simp only [occM, hyi, ite_false]
             exact hy
           rcases h y hocc with h' | ⟨P, hP, hk⟩
           · exact Or.inl h'
           · right
-            simp only [findCover, hyi, if_false] at hP
+            simp only [findCover, hyi, ite_false] at hP
             refine ⟨P, ?_, hk⟩
             rw [mem_filter_not_mem hyi]
             exact hP

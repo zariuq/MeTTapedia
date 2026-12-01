@@ -159,10 +159,10 @@ theorem splice_fixed {laws : List Laws} {law : Laws} {kind : CollType} (same : l
     cases rest with
     | none =>
       by_cases equal : actual = law.kind
-      · simp only [splice, equal, if_true] at member
+      · simp only [splice, equal, ite_true] at member
         subst equal
         exact settled.2 law.kind elements none law rfl (same ▸ found) piece member
-      · simp only [splice, equal, if_false, List.mem_singleton] at member
+      · simp only [splice, equal, ite_false, List.mem_singleton] at member
         subst member
         exact ⟨settled.1, by simp [splice, equal]⟩
     | some other =>
@@ -174,7 +174,7 @@ theorem splice_fixed {laws : List Laws} {law : Laws} {kind : CollType} (same : l
     | nil =>
       by_cases unit : law.unit = some label
       · simp [splice, unit] at member
-      · simp only [splice, unit, if_false, List.mem_singleton] at member
+      · simp only [splice, unit, ite_false, List.mem_singleton] at member
         subst member
         exact ⟨settled.1, by simp [splice, unit]⟩
     | cons first rest =>
@@ -399,12 +399,12 @@ theorem hoist_names (extrusion : Extrusion) (name : String) :
           | lambda display body =>
             have body_names := bodyItems_names extrusion.kind body name
             by_cases same : label = extrusion.binder
-            · simp only [hoist, same, if_true, Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap,
+            · simp only [hoist, same, ite_true, Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap,
                 List.flatMap_cons, List.flatMap_nil, List.append_nil]
               rw [later]
               simp only [List.flatMap_append, List.mem_append, lifted_names, List.flatMap_cons, List.flatMap_nil,
                 List.append_nil, body_names, Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap]
-            · simp only [hoist, same, if_false]
+            · simp only [hoist, same, ite_false]
               rw [later]
               simp [List.mem_append]
           | _ => simp only [hoist]; rw [later]; simp [List.mem_append]

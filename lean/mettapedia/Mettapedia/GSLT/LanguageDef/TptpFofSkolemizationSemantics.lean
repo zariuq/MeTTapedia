@@ -320,7 +320,7 @@ theorem overrideIdentity_agreesBelow {Domain : Type}
     AgreeBelow id (overrideIdentity base id replacement) base := by
   intro arity queried below
   funext arguments
-  simp only [overrideIdentity, if_neg (Nat.ne_of_lt below)]
+  simp only [overrideIdentity, ite_eq_right (Nat.ne_of_lt below)]
 
 /-- Install one function at exactly one arity.  Other arities of the same
 numeric identity receive an arbitrary value and are unreachable from the

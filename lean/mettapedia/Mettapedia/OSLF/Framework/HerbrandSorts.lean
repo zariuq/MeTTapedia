@@ -161,7 +161,7 @@ theorem herbrandOf_sorted (labels : (language.terms.map (·.label)).Nodup) :
       rfl
     · refine ⟨?_, fun position => ?_⟩
       · show (if rule.1.params.length = 0 then none else _) = some rule.1.category
-        rw [if_neg empty, found]
+        rw [ite_eq_right empty, found]
         rfl
       · show WellSorted _ (herbrandOf (arguments position)) _
         rw [argument_input rule found position]
@@ -195,7 +195,7 @@ theorem exists_herbrandOf :
       exact ⟨same ▸ child, (herbrandOf_cast same child).trans image⟩
     choose child image using children
     refine ⟨.node (signature := signature language) constructor child, ?_⟩
-    rw [herbrandOf, if_neg (show ¬ constructor.1.params.length = 0 from zero)]
+    rw [herbrandOf, ite_eq_right (show ¬ constructor.1.params.length = 0 from zero)]
     exact congrArg _ (funext image)
 
 theorem wellSorted_canonical {term : Term Labels} {sort : String}

@@ -68,7 +68,7 @@ theorem refine?_supplied (A : NativeType P) (predicate : Subfunctor (totalSpace 
       (⟨base, value.val { obj := world, val := base }⟩ : (totalSpace A.decoded).obj world) ∈ predicate.obj world) :
     refine? A predicate (some ⟨A, value⟩) = some ⟨chosen A predicate, intro A predicate value satisfies⟩ := by
   rw [refine?, check?_supplied]
-  simp only [bindResult, dif_pos satisfies]
+  simp only [bindResult, dite_eq_left satisfies]
 
 set_option backward.isDefEq.respectTransparency false in
 theorem refine?_rejected (A : NativeType P) (predicate : Subfunctor (totalSpace A.decoded))
@@ -77,7 +77,7 @@ theorem refine?_rejected (A : NativeType P) (predicate : Subfunctor (totalSpace 
       (⟨base, value.val { obj := world, val := base }⟩ : (totalSpace A.decoded).obj world) ∈ predicate.obj world) :
     refine? A predicate (some ⟨A, value⟩) = none := by
   rw [refine?, check?_supplied]
-  simp only [bindResult, dif_neg fails]
+  simp only [bindResult, dite_eq_right fails]
 
 theorem refine?_eq_some_iff (A : NativeType P) (predicate : Subfunctor (totalSpace A.decoded))
     (result : Option (NativeValue P)) (output : NativeValue P) :

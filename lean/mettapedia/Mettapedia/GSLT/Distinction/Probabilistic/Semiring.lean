@@ -97,11 +97,11 @@ theorem closedSum_ne_zero_iff {K : Type*} [Semiring K] (noCancel : NoCancellatio
     obtain ⟨x, member, nonzero⟩ := notAll
     by_cases holds : C x
     · exact ⟨x, member, holds⟩
-    · rw [if_neg holds] at nonzero
+    · rw [ite_eq_right holds] at nonzero
       exact absurd rfl nonzero
   · rintro ⟨x, member, holds⟩ all
     have := all x member
-    rw [if_pos holds] at this
+    rw [ite_eq_left holds] at this
     exact Finsupp.mem_support_iff.mp member this
 
 /-- **Sums over closed sets are mapped along additive maps.** -/
@@ -163,7 +163,7 @@ noncomputable def mapCoefficients {L : Type uL} [Semiring L]
   kernel label source := Finsupp.mapRange φ φ.map_zero (W.kernel label source)
   kernel_resp label left right equivalent C closed := by
     have mapped := fun source => closedSum_mapRange φ.toAddMonoidHom (W.kernel label source) C
-    simp only [RingHom.toAddMonoidHom_eq_coe, AddMonoidHom.coe_coe] at mapped
+    simp only [RingHom.toAddMonoidHom_eq_coe, AddMonoidHom.coe_ofClass] at mapped
     rw [mapped, mapped, W.kernel_resp label equivalent C closed]
 
 /-- **The support erasure** of a weighted system whose coefficients cannot
@@ -471,7 +471,7 @@ theorem observerReading_eq_zero_of_bisimilar (N : System.{uAtom, uLabel} S)
   classical
   unfold observerReading FiniteWeighting.expectation
   refine Finset.sum_eq_zero fun formula _ => ?_
-  simp only [if_pos (N.logicallyEquivalent_of_bisimilar bisimilar formula), mul_zero]
+  simp only [ite_eq_left (N.logicallyEquivalent_of_bisimilar bisimilar formula), mul_zero]
 
 end Observers
 
@@ -513,7 +513,7 @@ theorem coins_lsObserverReading_pos :
     norm_num
   unfold lsObserverReading FiniteWeighting.expectation oneThirdObserver
   simp only [Finset.sum_singleton, one_mul]
-  rw [if_neg fun same => fails (same.mp holds)]
+  rw [ite_eq_right fun same => fails (same.mp holds)]
 
 end Coins
 

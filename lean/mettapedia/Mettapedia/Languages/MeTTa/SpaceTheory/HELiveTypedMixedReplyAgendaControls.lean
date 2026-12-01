@@ -74,7 +74,7 @@ private theorem error_is_admitted : entry.symbolicReentry env .ready entered.sit
     HERawFunctionFrames.range_arrival_scope (saved := range.saved) rfl rfl _
   unfold HERawFunctionFrames.Cursor.Exits at exited
   have nonRoot : cursor.atRoot = false := rfl
-  simp only [nonRoot,Bool.false_eq_true,if_false,scope] at exited
+  simp only [nonRoot,Bool.false_eq_true,ite_false,scope] at exited
   cases atScope : world.sharedScopes[entry.address]? with
   | none => rw [atScope] at exited; exact exited.elim
   | some there =>

@@ -250,14 +250,14 @@ theorem moveToFront_getElem {α : Type} (s : Nat) (l : List α) (hs : s < l.leng
   have hlen : (moveToFront s l).length = l.length := moveToFront_length s l
   simp only [form]
   rcases Nat.eq_zero_or_pos p with rfl | hpos
-  · rw [dif_pos rfl]
+  · rw [dite_eq_left rfl]
     rfl
   · obtain ⟨q, rfl⟩ : ∃ q, p = q + 1 := ⟨p - 1, by omega⟩
-    rw [dif_neg (by omega), List.getElem_cons_succ]
+    rw [dite_eq_right (by omega), List.getElem_cons_succ]
     by_cases hq : q < s
-    · rw [dif_pos (by omega), List.getElem_append_left (by rw [List.length_take]; omega), List.getElem_take]
+    · rw [dite_eq_left (by omega), List.getElem_append_left (by rw [List.length_take]; omega), List.getElem_take]
       rfl
-    · rw [dif_neg (by omega), List.getElem_append_right (by rw [List.length_take]; omega), List.getElem_drop]
+    · rw [dite_eq_right (by omega), List.getElem_append_right (by rw [List.length_take]; omega), List.getElem_drop]
       congr 1
       simp only [List.length_take]
       omega

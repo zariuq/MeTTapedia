@@ -228,7 +228,7 @@ theorem witness_reads_prefix {Witness : Type} (store : Key → Reply)
       | cons first rest =>
         by_cases last : 0 < limit ∧ cursor.depth = limit
         · simp [last, run]
-        · simp only [if_neg last]
+        · simp only [ite_eq_right last]
           obtain ⟨suffix, whole⟩ := ih
               ⟨afterRound cursor.discovered (first :: rest), (first :: rest).map SubtypeClosureRounds.Entry.type_,
                 advanced, cursor.depth + 1⟩
@@ -307,7 +307,7 @@ theorem terminal_stable {Witness : Type} (store : Key → Reply)
       | cons first rest =>
         by_cases last : 0 < limit ∧ cursor.depth = limit
         · simp [last]
-        · simp only [if_neg last] at finished ⊢
+        · simp only [ite_eq_right last] at finished ⊢
           rw [ih _ finished]
 
 theorem finite_terminal_unique {Witness : Type} (store : Key → Reply)

@@ -582,7 +582,7 @@ private theorem applyBindingsCore?_success_eq_applyBindings
                             subst result
                             rcases Bindings.find?_eq_some_of_lookup_eq_some hlookup with
                               ⟨foundName, hfind⟩
-                            simp only [applyBindings, hfind, htype, if_pos]
+                            simp only [applyBindings, hfind, htype, ite_eq_left]
                             rw [helementResults]
                           · simp [applyBindingsCore?, helements, hlookup, htype] at hsuccess
 
@@ -1226,7 +1226,7 @@ theorem captureDepth_of_binderFree : ∀ (name : String) (d : Nat) (p : Pattern)
               · simp only [same, beq_self_eq_true] at h
                 injection h with h'
                 exact h'.symm
-              · simp only [beq_iff_eq, if_neg same] at h
+              · simp only [beq_iff_eq, ite_eq_right same] at h
                 exact absurd h (by simp)
 
 theorem captureDepthList_of_binderFree : ∀ (name : String) (d : Nat) (ps : List Pattern),
@@ -1408,7 +1408,7 @@ theorem applyRule_eq_old (rule : RewriteRule) (term : Pattern)
         else []) := by
   simp only [applyRule]
   by_cases premiseFree : rule.premises.isEmpty
-  · simp only [premiseFree, if_true]
+  · simp only [premiseFree, ite_true]
     exact List.map_congr_left fun b _ =>
       applyRuleBindings_eq_applyBindings rule b aligned
   · simp [premiseFree]

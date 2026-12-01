@@ -123,7 +123,7 @@ theorem spatialCases_cover {request : Request} {state : State request}
   refine ⟨1, by simp, ?_⟩
   simp only [spatialCase?, List.take_succ_cons, List.take_zero, List.drop_succ_cons,
     List.drop_zero, spatialPart, contains, firstChecked, secondChecked,
-    Bool.true_and, if_true]
+    Bool.true_and, ite_true]
 
 def spatialAnswers (request : Request) (state : State request) (first second : Formula)
     (budget : Nat) : List (Option Bool) :=
