@@ -68,7 +68,7 @@ theorem displayedComponent_value (change : F ⟶ G) (P : Dᵒᵖ ⥤ Type u)
     (A : TypeOver (nativeLocalModel D).toCwf P) (world : Cᵒᵖ)
     (receipt : (totalSpace (restrictFamily G P A.val.decoded)).obj world) :
     ((displayedComponent change P A).substitution).app world receipt =
-      ⟨receipt.1, (familyMap change P A.val.decoded).app ⟨world, receipt.1⟩ receipt.2⟩ := rfl
+      ⟨receipt.1, (familyMap change P A.val.decoded).app ((G.op ⋙ P).elementsMk world receipt.1) receipt.2⟩ := rfl
 
 theorem corrected_comprehension (change : F ⟶ G) (P : Dᵒᵖ ⥤ Type u)
     (A : TypeOver (nativeLocalModel D).toCwf P) :

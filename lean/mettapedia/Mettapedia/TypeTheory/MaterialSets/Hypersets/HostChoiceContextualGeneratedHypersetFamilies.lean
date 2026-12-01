@@ -154,8 +154,9 @@ theorem full_decode_restriction {parameters : Parameters.{u,v} D} (code : Code p
   have target : (ContextualSmallFamilyUniverse.futureElement first.1 first.2).obj
       ((ContextualSmallFamilyUniverse.futurePrefix step.1).obj
         (ContextualSmallFamilyUniverse.root second.1)) = second :=
-    Sigma.ext rfl (heq_of_eq ((congrArg (fun arrow => parameters.map arrow first.2)
-      (Category.comp_id step.1)).trans step.2))
+    congrArg (fun v => ({ obj := second.1, val := v } : parameters.Elements))
+      ((congrArg (fun arrow => parameters.map arrow first.2)
+        (Category.comp_id step.1)).trans step.2)
   have moved := ContextualSmallFamilyUniverse.familyMap_heq (decodeFamily code) source target
     ((ContextualSmallFamilyUniverse.futureElement first.1 first.2).map
       (ContextualSmallFamilyUniverse.rootArrow step.1)) step
@@ -363,8 +364,8 @@ theorem parameter_upper_lower : (upperParameters parameters).comp (lowerParamete
   rfl
 
 def raisedElement : parameters.Elements ⥤ (raisedParameters parameters).Elements where
-  obj point := ⟨point.1, ULift.up point.2⟩
-  map arrow := CategoryOfElements.homMk _ _ arrow.1 (congrArg ULift.up arrow.2)
+  obj point := { obj := point.1, val := ULift.up point.2 }
+  map arrow := Functor.Elements.homMk arrow.1 (congrArg ULift.up arrow.2)
   map_id _ := rfl
   map_comp _ _ := rfl
 
@@ -377,8 +378,8 @@ def raisedSectionsEquiv (family : parameters.Elements ⥤ Type u) :
   left_inv term := by
     apply Subtype.ext
     funext point
-    rcases point with ⟨world, ⟨value⟩⟩
-    rfl
+    match point with
+    | { obj := _, val := ⟨_⟩ } => rfl
   right_inv term := by
     apply Subtype.ext
     funext point

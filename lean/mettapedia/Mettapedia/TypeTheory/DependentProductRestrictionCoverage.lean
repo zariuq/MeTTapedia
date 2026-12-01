@@ -34,27 +34,27 @@ abbrev argumentProjection (A : C ⥤ Type u) (X : C) : futureArguments A X ⥤ A
 private theorem section_natural (A : C ⥤ Type u) (B : A.Elements ⥤ Type u)
     {X Y Z : C} (value : DependentSection A B X) (step : Y ⟶ Z) (route : X ⟶ Y)
     (argument : A.obj Y) (next : A.obj Z) (same : A.map step argument = next) :
-    B.map (CategoryOfElements.homMk ⟨Y, argument⟩ ⟨Z, next⟩ step same)
+    B.map (Functor.Elements.homMk (x := A.elementsMk Y argument) (y := A.elementsMk Z next) step same)
       (value.app Y route argument) = value.app Z (route ≫ step) next := by
   subst next
   exact value.naturality step route argument
 
 def toFutureSection (A : C ⥤ Type u) (B : A.Elements ⥤ Type u) (X : C)
     (value : DependentSection A B X) : (argumentProjection A X ⋙ B).sections where
-  val receipt := value.app receipt.1.right receipt.1.hom receipt.2
+  val receipt := value.app receipt.obj.right receipt.obj.hom receipt.val
   property {first second} arrow := by
-    have natural := section_natural A B value arrow.val.right first.1.hom
-      first.2 second.2 arrow.property
-    rw [Under.w arrow.val] at natural
+    have natural := section_natural A B value arrow.hom.right first.obj.hom
+      first.val second.val arrow.map_val
+    rw [Under.w arrow.hom] at natural
     exact natural
 
 def fromFutureSection (A : C ⥤ Type u) (B : A.Elements ⥤ Type u) (X : C)
     (value : (argumentProjection A X ⋙ B).sections) : DependentSection A B X where
-  app _ arrow argument := value.val ⟨Under.mk arrow, argument⟩
+  app _ arrow argument := value.val ((Under.forget X ⋙ A).elementsMk (Under.mk arrow) argument)
   naturality {_ _} step arrow argument :=
-    value.property (CategoryOfElements.homMk
-      (⟨Under.mk arrow, argument⟩ : futureArguments A X)
-      ⟨Under.mk (arrow ≫ step), A.map step argument⟩
+    value.property (Functor.Elements.homMk
+      (x := (Under.forget X ⋙ A).elementsMk (Under.mk arrow) argument)
+      (y := (Under.forget X ⋙ A).elementsMk (Under.mk (arrow ≫ step)) (A.map step argument))
       (Under.homMk step rfl) rfl)
 
 def futureSectionEquiv (A : C ⥤ Type u) (B : A.Elements ⥤ Type u) (X : C) :

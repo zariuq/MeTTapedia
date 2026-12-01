@@ -97,8 +97,8 @@ theorem readValue_forth (left right : Code D) {point : D}
     {first : left.carrier.obj point} {second : right.carrier.obj point}
     (same : readValue worlds arrows point ⟨left, first⟩ = readValue worlds arrows point ⟨right, second⟩)
     (future : Future.Objects point) (child : left.carrier.obj future.1)
-    (available : (left.coalgebra.app point first).val.holds ⟨future, child⟩) :
-    ∃ matching, (right.coalgebra.app point second).val.holds ⟨future, matching⟩ ∧
+    (available : (left.coalgebra.app point first).val.holds { obj := future, val := child }) :
+    ∃ matching, (right.coalgebra.app point second).val.holds { obj := future, val := matching } ∧
       readValue worlds arrows future.1 ⟨left, child⟩ = readValue worlds arrows future.1 ⟨right, matching⟩ := by
   obtain ⟨matching, matched, readings⟩ := readValue_matching worlds arrows left right same
     (.child point future.1 future.2) ⟨future.1, child⟩
@@ -110,9 +110,9 @@ theorem readValue_forth (left right : Code D) {point : D}
 
 theorem coproduct_truth (point : D) (argument : (coproduct (D := D)).obj point)
     (future : Future.Objects point) (child : (coproduct (D := D)).obj future.1) :
-    (coproductCoalgebra.app point argument).val.holds ⟨future, child⟩ ↔
+    (coproductCoalgebra.app point argument).val.holds { obj := future, val := child } ↔
       ∃ next : argument.1.carrier.obj future.1, child = ⟨argument.1, next⟩ ∧
-        (argument.1.coalgebra.app point argument.2).val.holds ⟨future, next⟩ := by
+        (argument.1.coalgebra.app point argument.2).val.holds { obj := future, val := next } := by
   constructor
   · rintro ⟨next, same, available⟩
     exact ⟨next, same.symm, available⟩

@@ -33,11 +33,11 @@ noncomputable section
 def sectionName {P : Wᵒᵖ ⥤ Type u} (carrier : D.Carrier)
     (value : (codeAt operational carrier P).decoded.sections) :
     P ⟶ CubePresheafCode.presheaf operational carrier where
-  app world := TypeCat.ofHom fun argument => value.val ⟨world, argument⟩
+  app world := TypeCat.ofHom fun argument => value.val { obj := world, val := argument }
   naturality first second arrow := by
     apply ConcreteCategory.hom_ext
     intro argument
-    exact (@value.property ⟨first, argument⟩ ⟨second, P.map arrow argument⟩ ⟨arrow, rfl⟩).symm
+    exact (@value.property { obj := first, val := argument } { obj := second, val := P.map arrow argument } (Functor.Elements.homMk arrow rfl)).symm
 
 def pairArguments {P : Wᵒᵖ ⥤ Type u} (carrier : D.Carrier)
     (code type : P ⟶ CubePresheafCode.presheaf operational carrier) :
@@ -178,15 +178,15 @@ def closedReadSection {P target : Wᵒᵖ ⥤ Type u}
       CategoryOfElements.π CubeNativeSemanticFamilies.emptyScope.1 ⋙ target)
     (value : (type.reindex ((NativeModel W).toEmpty P)).decoded.sections) : P ⟶ target where
   app world := TypeCat.ofHom fun argument =>
-    read.app ⟨world, PUnit.unit⟩ (value.val ⟨world, argument⟩)
+    read.app { obj := world, val := PUnit.unit } (value.val { obj := world, val := argument })
   naturality first second arrow := by
     apply ConcreteCategory.hom_ext
     intro argument
-    have valueNatural := @value.property ⟨first, argument⟩ ⟨second, P.map arrow argument⟩ ⟨arrow, rfl⟩
-    have readNatural := read.naturality_apply (X := ⟨first, PUnit.unit⟩) (Y := ⟨second, PUnit.unit⟩)
-      ⟨arrow, rfl⟩ (value.val ⟨first, argument⟩)
-    change read.app ⟨second, PUnit.unit⟩ (value.val ⟨second, P.map arrow argument⟩) =
-      target.map arrow (read.app ⟨first, PUnit.unit⟩ (value.val ⟨first, argument⟩))
+    have valueNatural := @value.property { obj := first, val := argument } { obj := second, val := P.map arrow argument } (Functor.Elements.homMk arrow rfl)
+    have readNatural := read.naturality_apply (X := { obj := first, val := PUnit.unit }) (Y := { obj := second, val := PUnit.unit })
+      (Functor.Elements.homMk arrow rfl) (value.val { obj := first, val := argument })
+    change read.app { obj := second, val := PUnit.unit } (value.val { obj := second, val := P.map arrow argument }) =
+      target.map arrow (read.app { obj := first, val := PUnit.unit } (value.val { obj := first, val := argument }))
     rw [← valueNatural]
     exact readNatural
 
@@ -233,7 +233,7 @@ def kindingValue {P : Wᵒᵖ ⥤ Type u} (vertex : Vertex D) (carrier : D.Carri
   property := by
     intro first second arrow
     apply Subtype.ext
-    change (⟨kind, ⟨(CubePresheafCode.presheaf operational carrier).map arrow.val
+    change (⟨kind, ⟨(CubePresheafCode.presheaf operational carrier).map arrow.hom
       (name.app first.1 first.2), _⟩⟩ : (CubePresheafCode.typedPresheaf operational vertex carrier).obj second.1) =
         ⟨kind, ⟨name.app second.1 second.2, _⟩⟩
     refine @Sigma.ext HSort (fun result => {code :
@@ -241,9 +241,9 @@ def kindingValue {P : Wᵒᵖ ⥤ Type u} (vertex : Vertex D) (carrier : D.Carri
         Nonempty (CubeEnrichment.Kinded vertex code result)}) _ _ rfl ?_
     apply heq_of_eq
     apply Subtype.ext
-    change (CubePresheafCode.presheaf operational carrier).map arrow.val (name.app first.1 first.2) =
+    change (CubePresheafCode.presheaf operational carrier).map arrow.hom (name.app first.1 first.2) =
       name.app second.1 second.2
-    exact (name.naturality_apply arrow.val first.2).symm.trans (congrArg (name.app second.1) arrow.property)
+    exact (name.naturality_apply arrow.hom first.2).symm.trans (congrArg (name.app second.1) arrow.map_val)
 
 /-- Formation constructs the actual output proof from the full ordered input
 proofs. Neither an arbitrary output witness nor an oracle relation is used. -/

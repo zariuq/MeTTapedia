@@ -2526,7 +2526,7 @@ decreasing_by
 theorem reference_perm (before : Nat → Nat → Bool) (width first count : Nat) :
     (reference before width first count).Perm (List.range' first count) := by
   induction count using Nat.strong_induction_on generalizing first with
-  | h count ih =>
+  | ind count ih =>
       by_cases empty : count = 0
       · subst count; simp
       by_cases zero : width = 0
@@ -2961,7 +2961,7 @@ theorem finite_completion (before : Nat → Nat → Bool) (state : State) (valid
           final.publish = some final.word ∧ final.polls = state.polls + paid ∧ paid ≤ state.rank + 1 := by
     intro rank
     induction rank using Nat.strong_induction_on with
-    | h rank ih =>
+    | ind rank ih =>
         intro state same valid
         have nextValid := step_valid before state valid
         have polls := step_polls before state valid.width_pos

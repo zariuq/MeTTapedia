@@ -157,7 +157,7 @@ theorem boundedConditionalOutputAt_mono
     (hLe : first ≤ later) :
     boundedConditionalOutputAt code condition later program = some output := by
   exact Nat.le_induction (m := first)
-    (P := fun stage _ =>
+    (motive := fun stage _ =>
       boundedConditionalOutputAt code condition stage program = some output)
     h (fun _stage _hLe hAt => boundedConditionalOutputAt_succ hAt)
     later hLe
@@ -207,7 +207,7 @@ theorem eligibleBoundedConditionalOutputAt_mono
     eligibleBoundedConditionalOutputAt code condition later program =
       some output := by
   exact Nat.le_induction (m := first)
-    (P := fun stage _ =>
+    (motive := fun stage _ =>
       eligibleBoundedConditionalOutputAt code condition stage program =
         some output)
     h (fun _stage _hLe hAt => eligibleBoundedConditionalOutputAt_succ hAt)

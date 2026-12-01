@@ -43,9 +43,10 @@ theorem source_original_family_map {context : K.Ctx} {first second : TypeOver K 
     (map : sourceFamily first.val ⟶ sourceFamily second.val) :
     Functor.whiskerLeft (objectName (⟨context⟩ : Base K)).mapElements (originalFamilyMap map) = map := by
   ext point receipt
-  rcases point with ⟨world, singleton, environment⟩
-  cases singleton
-  rfl
+  cases point with
+  | mk val =>
+    rcases val with ⟨⟨⟩, environment⟩
+    rfl
 
 def recoverSourceFamilyMap {context : K.Ctx} {first second : TypeOver K context}
     (map : sourceFamily first.val ⟶ sourceFamily second.val) : first ⟶ second :=

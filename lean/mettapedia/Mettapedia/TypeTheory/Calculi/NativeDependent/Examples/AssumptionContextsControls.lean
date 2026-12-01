@@ -148,11 +148,11 @@ abbrev droppedProof : FrameSubstitution Declaration ambientScope emptyScope :=
 
 noncomputable def ambientPairPoint (ambientWitness : Fin 3) (a : Nat) (witness : Fin (a + 1)) :
     (context objects constants predicates (ambientScope.pair input)).Elements :=
-  ⟨earlierWorld, ⟨⟨⟨PUnit.unit, ambientWitness⟩, a⟩, witness⟩⟩
+  { obj := earlierWorld, val := ⟨⟨⟨PUnit.unit, ambientWitness⟩, a⟩, witness⟩ }
 
 noncomputable def ambientSumPoint (ambientWitness : Fin 3) (a : Nat) (witness : Fin (a + 1)) :
     (context objects constants predicates (ambientScope.sum input)).Elements :=
-  ⟨earlierWorld, ⟨⟨PUnit.unit, ambientWitness⟩, ⟨a, witness⟩⟩⟩
+  { obj := earlierWorld, val := ⟨⟨PUnit.unit, ambientWitness⟩, ⟨a, witness⟩⟩ }
 
 theorem dropped_pair_frame_retains_values (ambientWitness : Fin 3) (a : Nat) (witness : Fin (a + 1)) :
     (frame objects constants predicates declarations (.proofLift (.objectLift droppedProof) input)).map.app

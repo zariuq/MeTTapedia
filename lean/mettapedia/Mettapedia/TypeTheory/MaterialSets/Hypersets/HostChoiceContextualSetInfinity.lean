@@ -69,7 +69,10 @@ theorem reading_empty (point : D) : reading.app point (∅ : HSet.{u}) = emptySe
   have powers : unfold.app point (reading.app point (∅ : HSet.{u})) = emptyPower point := by
     apply Subtype.ext
     apply Predicate.ext
-    rintro ⟨⟨target, arrow⟩, child⟩
+    intro arg
+    cases arg
+    rename_i future child
+    obtain ⟨target, arrow⟩ := future
     constructor
     · rintro available
       obtain ⟨material, _, belongs⟩ := (reading_future arrow ∅ child).mp available
@@ -112,7 +115,10 @@ theorem reading_successor (point : D) (parent : HSet.{u}) :
       unfold.app point (successorSet.app point (reading.app point parent)) := by
     apply Subtype.ext
     apply Predicate.ext
-    rintro ⟨⟨target, arrow⟩, child⟩
+    intro arg
+    cases arg
+    rename_i future child
+    obtain ⟨target, arrow⟩ := future
     refine (reading_future arrow _ child).trans ?_
     refine (show (∃ material : HSet.{u}, reading.app target material = child ∧
         material ∈ NaturalOrdinalModel.successor parent) ↔

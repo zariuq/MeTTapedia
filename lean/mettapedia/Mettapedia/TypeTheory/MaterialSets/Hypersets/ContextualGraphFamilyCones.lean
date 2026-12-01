@@ -40,8 +40,8 @@ def coneTarget (point : D) : (arrivals point).Elements ⥤ Future.Objects point 
   map_comp _ _ := rfl
 
 def coneElements (point : D) : Future.Objects point ⥤ (arrivals point).Elements where
-  obj future := ⟨future.1, future.2⟩
-  map step := ⟨step.1, step.2⟩
+  obj future := (arrivals point).elementsMk future.1 future.2
+  map step := Functor.Elements.homMk (F := arrivals point) step.1 step.2
   map_id _ := rfl
   map_comp _ _ := rfl
 
@@ -63,7 +63,7 @@ theorem value_move {first second : D} (tail : first ⟶ second) (path : point �
 
 def decoder (target : D) (path : point ⟶ target) :
     Child D (value code path) ≃ code.obj ⟨target, path⟩ :=
-  ContextualGraphFamilyRepresentation.decoder (nativeCone code) ⟨target, path⟩
+  ContextualGraphFamilyRepresentation.decoder (nativeCone code) ((arrivals point).elementsMk target path)
 
 theorem decoder_naturality {first second : (arrivals point).Elements} (step : first ⟶ second)
     (receipt : (literal code).obj first) :
@@ -72,7 +72,7 @@ theorem decoder_naturality {first second : (arrivals point).Elements} (step : fi
   ContextualGraphFamilyRepresentation.decode_naturality (nativeCone code) step receipt
 
 def nativeSectionEquiv : (nativeCone code).sections ≃ code.sections where
-  toFun term := ⟨fun future => term.val ⟨future.1, future.2⟩,
+  toFun term := ⟨fun future => term.val ((arrivals point).elementsMk future.1 future.2),
     fun {_ _} arrow => term.property ((coneElements point).map arrow)⟩
   invFun term := ⟨fun future => term.val ⟨future.1, future.2⟩,
     fun {_ _} arrow => term.property ((coneTarget point).map arrow)⟩
@@ -99,12 +99,12 @@ variable (parameter : base.obj point)
 may have a larger parameter carrier, but this whole future cone is small. -/
 def familyValue : Value D point := value (familyCode family point parameter) (𝟙 point)
 
-def currentDecoder : Child D (familyValue family parameter) ≃ family.obj ⟨point, parameter⟩ :=
+def currentDecoder : Child D (familyValue family parameter) ≃ family.obj (base.elementsMk point parameter) :=
   (decoder (familyCode family point parameter) point (𝟙 point)).trans (evaluationEquiv family point parameter)
 
 def futureDecoder (target : D) (path : point ⟶ target) :
     Child D (value (familyCode family point parameter) path) ≃
-      family.obj ⟨target, base.map path parameter⟩ :=
+      family.obj (base.elementsMk target (base.map path parameter)) :=
   decoder (familyCode family point parameter) target path
 
 def wholeFamilySections :
@@ -141,14 +141,14 @@ def recenter {target : D} (path : point ⟶ target) :
 def retainOrigin {target : D} (path : point ⟶ target) :
     NaturalHom (literal (codeMap path code)) (retained code path) where
   app future receipt := ContextualGraphFamilyRepresentation.encode (nativeCone code)
-    ⟨future.1, path ≫ future.2⟩ (decoder (codeMap path code) future.1 future.2 receipt)
+    ((arrivals point).elementsMk future.1 (path ≫ future.2)) (decoder (codeMap path code) future.1 future.2 receipt)
   naturality {first second} step receipt := by
     have encoded := ContextualGraphFamilyRepresentation.encode_naturality
       (nativeCone code) ((elementMap (originPrefix path)).map step)
       (decoder (codeMap path code) first.1 first.2 receipt)
     have decoded := decoder_naturality (codeMap path code) step receipt
     exact encoded.trans (congrArg
-      (ContextualGraphFamilyRepresentation.encode (nativeCone code) ⟨second.1, path ≫ second.2⟩) decoded.symm)
+      (ContextualGraphFamilyRepresentation.encode (nativeCone code) ((arrivals point).elementsMk second.1 (path ≫ second.2))) decoded.symm)
 
 def recenteringSections {target : D} (path : point ⟶ target) :
     (retained code path).sections ≃ (literal (codeMap path code)).sections where

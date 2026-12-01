@@ -44,10 +44,10 @@ noncomputable abbrev raisedDomain := ContextualFutureSiteLift.family P (lowerDom
 
 noncomputable def domainEquiv (point : (ContextualFutureSiteLift.base P).Elements) :
     (raisedDomain parent).obj point ≃ (upperDomain parent).obj point where
-  toFun code := codeEquiv ⟨point.1, (raisedParent parent).app point.1 point.2⟩ code.down
-  invFun code := ULift.up ((codeEquiv ⟨point.1, (raisedParent parent).app point.1 point.2⟩).symm code)
-  left_inv code := ULift.ext _ _ ((codeEquiv ⟨point.1, (raisedParent parent).app point.1 point.2⟩).symm_apply_apply code.down)
-  right_inv code := (codeEquiv ⟨point.1, (raisedParent parent).app point.1 point.2⟩).apply_symm_apply code
+  toFun code := codeEquiv { obj := point.1, val := (raisedParent parent).app point.1 point.2 } code.down
+  invFun code := ULift.up ((codeEquiv { obj := point.1, val := (raisedParent parent).app point.1 point.2 }).symm code)
+  left_inv code := ULift.ext ((codeEquiv { obj := point.1, val := (raisedParent parent).app point.1 point.2 }).symm_apply_apply code.down)
+  right_inv code := (codeEquiv { obj := point.1, val := (raisedParent parent).app point.1 point.2 }).apply_symm_apply code
 
 theorem domain_natural {first second : (ContextualFutureSiteLift.base P).Elements}
     (step : first ⟶ second) (code : (raisedDomain parent).obj first) :
@@ -69,26 +69,24 @@ noncomputable def domainBackward : WiderPresheafDependentFunctions.Hom (upperDom
 
 noncomputable def comprehensionDown : NaturalHom (ContextualSmallFamilyUniverse.total (upperDomain parent))
     (ContextualFutureSiteLift.base (HostChoiceContextualHypersetFamilyClosure.comprehension parent)) where
-  app point receipt := ⟨receipt.1, ((domainEquiv parent ⟨point, receipt.1⟩).symm receipt.2).down⟩
+  app point receipt := ⟨receipt.1, ((domainEquiv parent { obj := point, val := receipt.1 }).symm receipt.2).down⟩
   naturality {first second} step receipt := by
     dsimp only [ContextualSmallFamilyUniverse.total, ContextualSmallFamilyUniverse.totalMap,
       ContextualFutureSiteLift.base, PresheafSiteLift.compose]
     refine Sigma.ext rfl ?_
     exact heq_of_eq ((backwardUnder (raisedParent parent)).naturality
-      (CategoryOfElements.homMk (F := ContextualFutureSiteLift.base P)
-        ⟨first, receipt.1⟩ ⟨second, P.map step.down receipt.1⟩ step rfl) receipt.2)
+      (Functor.Elements.homMk (F := ContextualFutureSiteLift.base P) (x := { obj := first, val := receipt.1 }) (y := { obj := second, val := P.map step.down receipt.1 }) step rfl) receipt.2)
 
 noncomputable def comprehensionUp : NaturalHom
     (ContextualFutureSiteLift.base (HostChoiceContextualHypersetFamilyClosure.comprehension parent))
     (ContextualSmallFamilyUniverse.total (upperDomain parent)) where
-  app point receipt := ⟨receipt.1, domainEquiv parent ⟨point, receipt.1⟩ (ULift.up receipt.2)⟩
+  app point receipt := ⟨receipt.1, domainEquiv parent { obj := point, val := receipt.1 } (ULift.up receipt.2)⟩
   naturality {first second} step receipt := by
     dsimp only [ContextualSmallFamilyUniverse.total, ContextualSmallFamilyUniverse.totalMap,
       ContextualFutureSiteLift.base, PresheafSiteLift.compose]
     refine Sigma.ext rfl ?_
     exact heq_of_eq (domain_natural parent
-      (CategoryOfElements.homMk (F := ContextualFutureSiteLift.base P)
-        ⟨first, receipt.1⟩ ⟨second, P.map step.down receipt.1⟩ step rfl) (ULift.up receipt.2))
+      (Functor.Elements.homMk (F := ContextualFutureSiteLift.base P) (x := { obj := first, val := receipt.1 }) (y := { obj := second, val := P.map step.down receipt.1 }) step rfl) (ULift.up receipt.2))
 
 theorem comprehension_down_up : (comprehensionDown parent).comp (comprehensionUp parent) =
     ContextualSmallMapConstructions.identity (ContextualSmallFamilyUniverse.total (upperDomain parent)) := by
@@ -106,20 +104,20 @@ theorem comprehension_up_down : (comprehensionUp parent).comp (comprehensionDown
   dsimp only [NaturalHom.comp, comprehensionDown, comprehensionUp, ContextualSmallMapConstructions.identity]
   refine Sigma.ext rfl ?_
   exact heq_of_eq (congrArg ULift.down
-    ((domainEquiv parent ⟨point, receipt.1⟩).symm_apply_apply (ULift.up receipt.2)))
+    ((domainEquiv parent { obj := point, val := receipt.1 }).symm_apply_apply (ULift.up receipt.2)))
 
 noncomputable def signatureContext : (raisedDomain parent).Elements ⥤ (upperDomain parent).Elements where
-  obj point := ⟨point.1, domainEquiv parent point.1 point.2⟩
-  map {first second} step := ⟨step.1,
-    (domain_natural parent step.1 first.2).trans (congrArg (domainEquiv parent second.1) step.2)⟩
+  obj point := { obj := point.1, val := domainEquiv parent point.1 point.2 }
+  map {first second} step := Functor.Elements.homMk step.1
+    ((domain_natural parent step.1 first.2).trans (congrArg (domainEquiv parent second.1) step.2))
   map_id _ := rfl
   map_comp _ _ := rfl
 
 noncomputable def inverseSignatureContext : (upperDomain parent).Elements ⥤ (raisedDomain parent).Elements where
-  obj point := ⟨point.1, (domainEquiv parent point.1).symm point.2⟩
-  map {first second} step := ⟨step.1,
-    ((domainBackward parent).naturality step.1 first.2).trans
-      (congrArg ((domainEquiv parent second.1).symm) step.2)⟩
+  obj point := { obj := point.1, val := (domainEquiv parent point.1).symm point.2 }
+  map {first second} step := Functor.Elements.homMk step.1
+    (((domainBackward parent).naturality step.1 first.2).trans
+      (congrArg ((domainEquiv parent second.1).symm) step.2))
   map_id _ := rfl
   map_comp _ _ := rfl
 
@@ -164,12 +162,12 @@ theorem upperBodyMap_forward (point : (ContextualFutureSiteLift.base P).Elements
 
 theorem memberCode_cast_value (point : UpperSite (D := D))
     {first second : upperSets.obj point} (same : first = second)
-    (code : HostChoiceContextualHypersetModel.memberFamily.obj ⟨point, first⟩) :
-    (HostChoiceContextualHypersetModel.memberDecoder ⟨point, second⟩
+    (code : HostChoiceContextualHypersetModel.memberFamily.obj { obj := point, val := first }) :
+    (HostChoiceContextualHypersetModel.memberDecoder { obj := point, val := second }
       (ContextualSmallFamilyUniverse.typeEqualityEquiv
         (congrArg (fun value : upperSets.obj point =>
-          HostChoiceContextualHypersetModel.memberFamily.obj ⟨point, value⟩) same) code)).val =
-      (HostChoiceContextualHypersetModel.memberDecoder ⟨point, first⟩ code).val := by
+          HostChoiceContextualHypersetModel.memberFamily.obj { obj := point, val := value }) same) code)).val =
+      (HostChoiceContextualHypersetModel.memberDecoder { obj := point, val := first } code).val := by
   cases same
   rfl
 
@@ -183,11 +181,11 @@ noncomputable def bodyEquiv (argument : (raisedDomain parent).Elements) :
     left_inv _ := rfl
     right_inv _ := rfl }
   let original : (source (D := D)).Elements :=
-    ⟨argument.1.1, bodyMap.app argument.1.1.down ⟨argument.1.2, argument.2.down⟩⟩
+    { obj := argument.1.1, val := bodyMap.app argument.1.1.down ⟨argument.1.2, argument.2.down⟩ }
   smaller.trans ((codeEquiv original).trans
     (ContextualSmallFamilyUniverse.typeEqualityEquiv
       (congrArg (fun value : upperSets.obj argument.1.1 =>
-        HostChoiceContextualHypersetModel.memberFamily.obj ⟨argument.1.1, value⟩)
+        HostChoiceContextualHypersetModel.memberFamily.obj { obj := argument.1.1, val := value })
         (upperBodyMap_forward parent bodyMap argument.1 argument.2).symm)))
 
 theorem bodyEquiv_value (argument : (raisedDomain parent).Elements)
@@ -199,10 +197,10 @@ theorem bodyEquiv_value (argument : (raisedDomain parent).Elements)
         ((signatureContext parent).obj argument) (bodyEquiv parent bodyMap argument code)).val := by
   have original := code_value (D := D)
     (show (source (D := D)).Elements from
-      ⟨argument.1.1, bodyMap.app argument.1.1.down ⟨argument.1.2, argument.2.down⟩⟩) code.down
+      { obj := argument.1.1, val := bodyMap.app argument.1.1.down ⟨argument.1.2, argument.2.down⟩ }) code.down
   have moved := memberCode_cast_value argument.1.1
     (upperBodyMap_forward parent bodyMap argument.1 argument.2).symm
-    (codeEquiv ⟨argument.1.1, bodyMap.app argument.1.1.down ⟨argument.1.2, argument.2.down⟩⟩ code.down)
+    (codeEquiv { obj := argument.1.1, val := bodyMap.app argument.1.1.down ⟨argument.1.2, argument.2.down⟩ } code.down)
   exact original.trans moved.symm
 
 set_option maxHeartbeats 1000000 in
@@ -249,19 +247,19 @@ noncomputable def signature : WiderPresheafSignatureEquivalence.Signature
     (position := raisedBody parent bodyMap) (nextPosition := upperBody parent bodyMap) where
   shapes := domainEquiv parent
   shape_natural step label := (domain_natural parent step label).symm
-  positions point label := bodyEquiv parent bodyMap ⟨point, label⟩
+  positions point label := bodyEquiv parent bodyMap { obj := point, val := label }
   position_natural {first second} step label value := by
     have original := body_natural parent bodyMap
       (WiderPresheafDependentFunctions.argumentMap (raisedDomain parent) step label) value
     have target : ((signatureContext parent).obj
-        (⟨second, (raisedDomain parent).map step label⟩ : (raisedDomain parent).Elements)) =
-        (⟨second, (upperDomain parent).map step (domainEquiv parent first label)⟩ : (upperDomain parent).Elements) :=
-      Sigma.ext rfl (heq_of_eq (domain_natural parent step label).symm)
+        ({ obj := second, val := (raisedDomain parent).map step label } : (raisedDomain parent).Elements)) =
+        ({ obj := second, val := (upperDomain parent).map step (domainEquiv parent first label) } : (upperDomain parent).Elements) :=
+      congrArg (fun v => ({ obj := second, val := v } : (upperDomain parent).Elements)) (domain_natural parent step label).symm
     have arrows := ContextualSmallFamilyTypeFormers.elementArrow_heq rfl target
       ((signatureContext parent).map (WiderPresheafDependentFunctions.argumentMap (raisedDomain parent) step label))
       (WiderPresheafDependentFunctions.argumentMap (upperDomain parent) step (domainEquiv parent first label)) HEq.rfl
     exact (heq_of_eq original.symm).trans
       (ContextualSmallFamilyUniverse.familyMap_heq (upperBody parent bodyMap) rfl target _ _ arrows
-        (bodyEquiv parent bodyMap ⟨first, label⟩ value) (bodyEquiv parent bodyMap ⟨first, label⟩ value) HEq.rfl)
+        (bodyEquiv parent bodyMap { obj := first, val := label } value) (bodyEquiv parent bodyMap { obj := first, val := label } value) HEq.rfl)
 
 end Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualSetSiteLiftFamilies

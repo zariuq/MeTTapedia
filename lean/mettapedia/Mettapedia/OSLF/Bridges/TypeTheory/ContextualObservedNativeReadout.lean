@@ -148,16 +148,16 @@ theorem source_support_invariant : Invariant source atoms
   intro point left right related
   have same := (ContextualObservedCoalgebraQuotient.projection_eq_iff
     source atoms worlds arrows atomCoding point left right).mpr related
-  change Nonempty (family.obj ⟨point, (projection source atoms worlds arrows atomCoding).app point left⟩) ↔
-    Nonempty (family.obj ⟨point, (projection source atoms worlds arrows atomCoding).app point right⟩)
-  exact Iff.of_eq (congrArg (fun value => Nonempty (family.obj ⟨point, value⟩)) same)
+  change Nonempty (family.obj { obj := point, val := (projection source atoms worlds arrows atomCoding).app point left }) ↔
+    Nonempty (family.obj { obj := point, val := (projection source atoms worlds arrows atomCoding).app point right })
+  exact Iff.of_eq (congrArg (fun value => Nonempty (family.obj { obj := point, val := value })) same)
 
 theorem source_support_image : image source atoms worlds arrows atomCoding
     (support (sourceFamily source atoms worlds arrows atomCoding family)) = support family := by
   ext point value
-  change (∃ argument, Nonempty (family.obj ⟨point,
-    (projection source atoms worlds arrows atomCoding).app point argument⟩) ∧
-      (projection source atoms worlds arrows atomCoding).app point argument = value) ↔ Nonempty (family.obj ⟨point, value⟩)
+  change (∃ argument, Nonempty (family.obj { obj := point, val :=
+    (projection source atoms worlds arrows atomCoding).app point argument }) ∧
+      (projection source atoms worlds arrows atomCoding).app point argument = value) ↔ Nonempty (family.obj { obj := point, val := value })
   constructor
   · rintro ⟨argument, inhabited, rfl⟩
     exact inhabited

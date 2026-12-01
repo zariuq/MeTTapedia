@@ -39,11 +39,11 @@ def authored : Nat ⥤ Type 1 where
   map_id _ := by
     apply ConcreteCategory.hom_ext
     intro receipt
-    exact ULift.ext _ _ (Prod.ext (Fin.ext rfl) rfl)
+    exact ULift.ext (Prod.ext (Fin.ext rfl) rfl)
   map_comp _ _ := by
     apply ConcreteCategory.hom_ext
     intro receipt
-    exact ULift.ext _ _ (Prod.ext (Fin.ext rfl) rfl)
+    exact ULift.ext (Prod.ext (Fin.ext rfl) rfl)
 
 def observed : Nat ⥤ Type 2 where
   obj stage := ULift.{2, 0} (Fin (stage + 1))
@@ -51,11 +51,11 @@ def observed : Nat ⥤ Type 2 where
   map_id _ := by
     apply ConcreteCategory.hom_ext
     intro value
-    exact ULift.ext _ _ (Fin.ext rfl)
+    exact ULift.ext (Fin.ext rfl)
   map_comp _ _ := by
     apply ConcreteCategory.hom_ext
     intro value
-    exact ULift.ext _ _ (Fin.ext rfl)
+    exact ULift.ext (Fin.ext rfl)
 
 def reading : NaturalHom authored observed where
   app _ receipt := ULift.up receipt.down.1
@@ -67,11 +67,11 @@ def positions : Nat ⥤ Type 1 where
   map_id _ := by
     apply ConcreteCategory.hom_ext
     intro value
-    exact ULift.ext _ _ (Fin.ext rfl)
+    exact ULift.ext (Fin.ext rfl)
   map_comp _ _ := by
     apply ConcreteCategory.hom_ext
     intro value
-    exact ULift.ext _ _ (Fin.ext rfl)
+    exact ULift.ext (Fin.ext rfl)
 
 def positionOperation : NaturalHom authored positions where
   app _ receipt := ULift.up receipt.down.1
@@ -134,7 +134,7 @@ theorem provenance_has_no_quotient_factor :
 def rawSection (tag : Bool) : authored.sections :=
   ⟨fun stage => ULift.up (⟨0, Nat.zero_lt_succ stage⟩, tag), by
     intro first second step
-    exact ULift.ext _ _ (Prod.ext (Fin.ext rfl) rfl)⟩
+    exact ULift.ext (Prod.ext (Fin.ext rfl) rfl)⟩
 
 theorem raw_sections_differ : rawSection true ≠ rawSection false := by
   intro same
@@ -166,7 +166,7 @@ def fibreEnumeration (stage : Nat) (value : observed.obj stage) :
   covered receipt := by
     refine ⟨receipt.val.down.2, Subtype.ext ?_⟩
     have position := congrArg ULift.down receipt.property
-    exact ULift.ext _ _ (Prod.ext position.symm rfl)
+    exact ULift.ext (Prod.ext position.symm rfl)
 
 theorem reading_smallFibres : SmallFibres reading := fun stage value => ⟨fibreEnumeration stage value⟩
 

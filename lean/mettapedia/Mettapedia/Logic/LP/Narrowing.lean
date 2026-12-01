@@ -461,7 +461,7 @@ def toB : Equation signature := ⟨ca, cb⟩
 def toC : Equation signature := ⟨ca, cc⟩
 
 /-- The two rules, and no others. -/
-def rules : Set (Equation signature) := fun equation => equation = toB ∨ equation = toC
+def rules : Set (Equation signature) := {equation | equation = toB ∨ equation = toC}
 
 /-- A ground term shares no variable with any rule. -/
 theorem apart_const (equation : Equation signature) (symbol : Const) :
@@ -679,10 +679,10 @@ def grow : Equation signature := ⟨query 0, query 1⟩
 def shrink : Equation signature := ⟨query 1, query 0⟩
 
 /-- The authored rule alone. -/
-def growRules : Set (Equation signature) := fun equation => equation = grow
+def growRules : Set (Equation signature) := {equation | equation = grow}
 
 /-- The reversed rule alone. -/
-def shrinkRules : Set (Equation signature) := fun equation => equation = shrink
+def shrinkRules : Set (Equation signature) := {equation | equation = shrink}
 
 /-- The only argument position of a unary symbol. -/
 def zeroIndex (symbol : Symbol) : Fin (signature.functionArity symbol) :=

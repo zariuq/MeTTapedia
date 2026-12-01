@@ -37,12 +37,14 @@ noncomputable def guest : HenkinModel.{0, 0, 1} Unit ZFSetHenkinInterpretation.S
 
 /-- A one-world comparison uses the same substantive hyperset guest model. -/
 def oneWorldPoint : (context (D := Discrete PUnit) guest []).Elements :=
-  ⟨⟨PUnit.unit⟩, fun index => nomatch index⟩
+  { obj := ⟨PUnit.unit⟩, val := fun index => nomatch index }
 
 theorem oneWorld_points_equal
     (point : (context (D := Discrete PUnit) guest []).Elements) : point = oneWorldPoint := by
-  apply Sigma.ext (Subsingleton.elim _ _)
-  apply heq_of_eq
+  cases point; rename_i w v
+  have hw : w = ⟨PUnit.unit⟩ := Subsingleton.elim _ _
+  cases hw
+  apply congrArg ((context (D := Discrete PUnit) guest []).elementsMk _)
   funext type index
   nomatch index
 
@@ -118,7 +120,7 @@ theorem laterTruth_not_in_image (formula : ClosedFormula ZFSetHenkinInterpretati
     ¬ ∀ point : ambient.Elements,
       (closedMeaning formula).holds point ↔ HostChoiceContextualPresheafControls.Logic.laterTruth.holds point := by
   intro represented
-  let later : ambient.Elements := ⟨world 1, PUnit.unit⟩
+  let later : ambient.Elements := { obj := world 1, val := PUnit.unit }
   have laterTrue : HostChoiceContextualPresheafControls.Logic.laterTruth.holds later := by
     change 1 ≤ 1
     exact Nat.le_refl _

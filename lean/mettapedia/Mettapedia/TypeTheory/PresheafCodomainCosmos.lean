@@ -1,6 +1,7 @@
 import Mettapedia.CategoryTheory.ArrowDiagrams
 import Mettapedia.TypeTheory.PresheafDependentAdjunction
 import Mathlib.CategoryTheory.Monoidal.Closed.FunctorCategory.Complete
+import Mathlib.CategoryTheory.Monoidal.Closed.FunctorToTypes
 import Mathlib.CategoryTheory.Monoidal.Closed.Types
 import Mathlib.CategoryTheory.Monoidal.Closed.Cartesian
 import Mathlib.CategoryTheory.Limits.FunctorCategory.Basic

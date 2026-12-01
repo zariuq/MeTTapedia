@@ -1,4 +1,5 @@
 import Mettapedia.Machines.AdmissionRewriting.SortBySelection
+import Batteries.Tactic.OpenPrivate
 import Mettapedia.Logic.Prolog.SourceTermOrder
 
 /-!

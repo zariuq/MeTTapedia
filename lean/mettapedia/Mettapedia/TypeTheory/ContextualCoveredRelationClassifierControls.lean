@@ -53,7 +53,7 @@ def enumeration (stage : Nat) (parameter : parameters.obj stage) :
     change (argument.down.2 = true ∧ parameter.2 = HSet.quineAtom) ↔ _
     constructor
     · intro related
-      exact ⟨⟨argument.down.1, related.2⟩, ULift.ext _ _ (Prod.ext rfl related.1.symm)⟩
+      exact ⟨⟨argument.down.1, related.2⟩, ULift.ext (Prod.ext rfl related.1.symm)⟩
     · rintro ⟨code, same⟩
       have tagEq := congrArg (fun receipt : authored.obj future.1 => receipt.down.2) same
       exact ⟨tagEq.symm, code.property⟩
@@ -73,7 +73,7 @@ def emptyParameter (stage : Nat) := parameter stage (∅ : HSet.{0})
 
 theorem cyclicParameter_natural {first second : Nat} (step : first ⟶ second) :
     parameters.map step (cyclicParameter first) = cyclicParameter second :=
-  Prod.ext (ULift.ext _ _ (Fin.ext rfl)) rfl
+  Prod.ext (ULift.ext (Fin.ext rfl)) rfl
 
 def originalReceipt (stage : Nat) : (total parameters authored cyclicTrue).obj stage :=
   ⟨(cyclicParameter stage, ULift.up (⟨0, Nat.zero_lt_succ stage⟩, true)), rfl, rfl⟩
@@ -81,7 +81,7 @@ def originalReceipt (stage : Nat) : (total parameters authored cyclicTrue).obj s
 def relationSection : (total parameters authored cyclicTrue).sections :=
   ⟨originalReceipt, by
     intro first second step
-    exact Subtype.ext (Prod.ext (cyclicParameter_natural step) (ULift.ext _ _ (Prod.ext (Fin.ext rfl) rfl)))⟩
+    exact Subtype.ext (Prod.ext (cyclicParameter_natural step) (ULift.ext (Prod.ext (Fin.ext rfl) rfl)))⟩
 
 def universalSection : (membershipPullback parameters authored relation).sections :=
   membershipSectionEquiv parameters authored relation relationSection

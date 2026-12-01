@@ -67,13 +67,14 @@ theorem posteriorReal_ae_tendsto_limitProcess
       -- `eLpNorm_le_of_ae_bound` specializes to an `L¹` bound by the mass of the space.
       simpa using
         (MeasureTheory.eLpNorm_le_of_ae_bound (μ := μ) (p := (1 : ℝ≥0∞))
-          (f := posteriorReal prior envs ν_idx t) (C := (1 : ℝ)) hbound)
+          (f := posteriorReal prior envs ν_idx t) (C := (1 : ℝ))
+          (hM.integrable t).aestronglyMeasurable hbound)
     have hμ : μ Set.univ ≤ (1 : ℝ≥0∞) := by
       -- The mixture has total mass `∑' i, prior.weight i ≤ 1`.
       simpa [μ, ξ, mixtureMeasureWithPolicy_univ] using prior.tsum_le_one
     exact le_trans hLp hμ
 
-  simpa [μ] using (hSub.ae_tendsto_limitProcess (R := (1 : NNReal)) hbdd)
+  simpa [μ] using (hSub.ae_tendsto_limitProcess (lt_of_le_of_lt (iSup_le hbdd) ENNReal.one_lt_top))
 
 /-- A dominated-convergence hypothesis ensuring that we can swap `t → ∞` with the countable sum
 over environment indices for the weighted likelihood ratios along a fixed trajectory. -/
@@ -323,7 +324,8 @@ theorem posteriorWeight_true_ae_tendsto_one_of_identifiableWithPolicy
       have h_term_le :
           prior.weight ν_star_idx * historyProbability (envs ν_star_idx) (trajectoryToHistory traj t) ≤
             mixtureProbability prior envs (trajectoryToHistory traj t) := by
-        simpa [mixtureProbability] using (ENNReal.le_tsum ν_star_idx)
+        simpa [mixtureProbability] using
+          le_tsum (fun i => prior.weight i * historyProbability (envs i) (trajectoryToHistory traj t)) ν_star_idx
       exact lt_of_lt_of_le h_term_pos h_term_le
     -- Convert the ENNReal equality to its `toReal` version.
     exact congrArg ENNReal.toReal
@@ -596,7 +598,8 @@ theorem posteriorWeight_true_ae_tendsto_one_of_likelihoodRatio_converges_to_zero
       have h_term_le :
           prior.weight ν_star_idx * historyProbability (envs ν_star_idx) (trajectoryToHistory traj t) ≤
             mixtureProbability prior envs (trajectoryToHistory traj t) := by
-        simpa [mixtureProbability] using (ENNReal.le_tsum ν_star_idx)
+        simpa [mixtureProbability] using
+          le_tsum (fun i => prior.weight i * historyProbability (envs i) (trajectoryToHistory traj t)) ν_star_idx
       exact lt_of_lt_of_le h_term_pos h_term_le
     -- Convert the ENNReal equality to its `toReal` version.
     exact congrArg ENNReal.toReal

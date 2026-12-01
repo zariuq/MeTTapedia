@@ -5,7 +5,7 @@ import Mathlib.Data.Finset.BooleanAlgebra
 import Mathlib.Data.Finset.Union
 import Mathlib.Data.Fintype.Basic
 import Mathlib.Logic.Equiv.Basic
-import Mathlib.Logic.Unique
+import Mathlib.Basic.Unique
 
 /-!
 # Matrix-free candidates for a process-molecule fibre

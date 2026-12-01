@@ -31,29 +31,28 @@ certified section, using the actual Sigma decoder in both directions. -/
 def ofName {P : Wᵒᵖ ⥤ Type u} (carrier : D.Carrier) (kind : HSort)
     (name : P ⟶ validPresheaf operational carrier kind) :
     (certifiedAt operational carrier kind P).decoded.sections where
-  val point := certifiedEncode operational carrier kind ⟨point.1, PUnit.unit⟩
+  val point := certifiedEncode operational carrier kind { obj := point.1, val := PUnit.unit }
     (name.app point.1 point.2)
   property := by
     intro first second arrow
-    apply (certifiedEquiv operational carrier kind ⟨second.1, PUnit.unit⟩).injective
-    let lifted := CategoryOfElements.homMk (F := (Families.emptyScope (W := W)).1)
-      ⟨first.1, PUnit.unit⟩ ⟨second.1, PUnit.unit⟩ arrow.val rfl
+    apply (certifiedEquiv operational carrier kind { obj := second.1, val := PUnit.unit }).injective
+    let lifted := Functor.Elements.homMk (F := (Families.emptyScope (W := W)).1) (x := { obj := first.1, val := PUnit.unit }) (y := { obj := second.1, val := PUnit.unit }) arrow.hom rfl
     have natural := (certifiedRead operational carrier kind).naturality_apply lifted
-      (certifiedEncode operational carrier kind ⟨first.1, PUnit.unit⟩ (name.app first.1 first.2))
+      (certifiedEncode operational carrier kind { obj := first.1, val := PUnit.unit } (name.app first.1 first.2))
     refine natural.trans ?_
     rw [certifiedRead_encode]
-    change (validPresheaf operational carrier kind).map arrow.val (name.app first.1 first.2) =
-      (certifiedRead operational carrier kind).app ⟨second.1, PUnit.unit⟩
-        (certifiedEncode operational carrier kind ⟨second.1, PUnit.unit⟩ (name.app second.1 second.2))
+    change (validPresheaf operational carrier kind).map arrow.hom (name.app first.1 first.2) =
+      (certifiedRead operational carrier kind).app { obj := second.1, val := PUnit.unit }
+        (certifiedEncode operational carrier kind { obj := second.1, val := PUnit.unit } (name.app second.1 second.2))
     rw [certifiedRead_encode]
-    exact ((name.naturality_apply arrow.val first.2).symm).trans
-      (congrArg (name.app second.1) arrow.property)
+    exact ((name.naturality_apply arrow.hom first.2).symm).trans
+      (congrArg (name.app second.1) arrow.map_val)
 
 @[simp] theorem read_ofName {P : Wᵒᵖ ⥤ Type u} (carrier : D.Carrier) (kind : HSort)
     (name : P ⟶ validPresheaf operational carrier kind) (point : P.Elements) :
     certifiedAtEquiv operational carrier kind P point ((ofName operational carrier kind name).val point) =
       name.app point.1 point.2 :=
-  certifiedRead_encode operational carrier kind ⟨point.1, PUnit.unit⟩ (name.app point.1 point.2)
+  certifiedRead_encode operational carrier kind { obj := point.1, val := PUnit.unit } (name.app point.1 point.2)
 
 /-- The classifier is formed by its selected sort, independently of whether
 any program has the specified property. -/
@@ -79,8 +78,8 @@ theorem classifier_exact {P : Wᵒᵖ ⥤ Type u} (carrier : D.Carrier) (kind : 
     (predicate : Subfunctor (FunctorToTypes.prod (operational carrier) P))
     (world : Wᵒᵖ) (parameter : P.obj world) (value : (operational carrier).obj world) :
     Code.Member (.operational value)
-      (certifiedAtEquiv operational carrier kind P ⟨world, parameter⟩
-        ((classifier operational carrier kind predicate).val ⟨world, parameter⟩)).val ↔
+      (certifiedAtEquiv operational carrier kind P { obj := world, val := parameter }
+        ((classifier operational carrier kind predicate).val { obj := world, val := parameter })).val ↔
       (value, parameter) ∈ predicate.obj world := by
   rw [classifier, read_ofName]
   exact FamilyNaming.member_name predicate world value parameter

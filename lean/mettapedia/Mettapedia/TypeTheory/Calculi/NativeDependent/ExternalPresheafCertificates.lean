@@ -62,13 +62,12 @@ namespace Interpretation
 
 variable (interpretation : Interpretation D context term type P)
 
-local instance semanticCategory : Category.{u} interpretation.semanticContext.1.Elements :=
-  categoryOfElements (interpretation.semanticContext.1 : Face.{u, u, u} C)
 
 abbrev Tree := External.Derivation D (.term context term type)
 
-def decodedFamily : DisplayedFamily.{u, u, u, u}
-    (interpretation.semanticContext.1 : Face.{u, u, u} C) :=
+abbrev semanticBase : Cᵒᵖ ⥤ Type u := interpretation.semanticContext.1
+
+def decodedFamily : DisplayedFamily.{u, u, u, u} interpretation.semanticBase :=
   interpretation.semanticType.decoded
 
 def valueFamily : DisplayedFamily P :=
@@ -153,7 +152,7 @@ theorem valueSection_readout (tree : Tree (D := D) (context := context)
     (term := term) (type := type)) (point : P.Elements) :
     (interpretation.valueSection tree).val point =
       (interpretation.nativeSection tree).val
-          (interpretation.interface.mapElements.obj point) := rfl
+          ((show P ⟶ interpretation.semanticBase from interpretation.interface).mapElements.obj point) := rfl
 
 /-- Alternate derivations have the same evaluator value, while their
 certificate trees remain individually available. -/

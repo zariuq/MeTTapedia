@@ -410,14 +410,14 @@ theorem dihedralGroupoidModel_not_loopComm : ¬ dihedralGroupoidModel.Sat .loopC
 
 theorem discreteBoolModel_not_connected : ¬ discreteBoolModel.Sat .connected := by
   intro connected
-  obtain ⟨⟨⟨⟨equal⟩⟩⟩⟩ := connected ⟨⟨true⟩⟩ ⟨⟨false⟩⟩
-  exact Bool.noConfusion equal
+  obtain ⟨h⟩ := connected ⟨⟨true⟩⟩ ⟨⟨false⟩⟩
+  exact Bool.noConfusion (Discrete.eq_of_hom h.down)
 
 theorem discreteBoolModel_sat_uip : discreteBoolModel.Sat .uip := by
   intro _ _ p q
-  obtain ⟨⟨⟨_⟩⟩⟩ := p
-  obtain ⟨⟨⟨_⟩⟩⟩ := q
-  rfl
+  cases p with | up p =>
+  cases q with | up q =>
+  exact congrArg ULift.up (Subsingleton.elim p q)
 
 /-- **The universe of small Mathlib groupoids.** -/
 def groupoidValued : Set IdStructure.{0} :=

@@ -1,0 +1,3733 @@
+diff --git a/Foundation/FirstOrder/Arithmetic/Exponential/Exp.lean b/Foundation/FirstOrder/Arithmetic/Exponential/Exp.lean
+index 8c2ff6c8..63142b6d 100644
+--- a/Foundation/FirstOrder/Arithmetic/Exponential/Exp.lean
++++ b/Foundation/FirstOrder/Arithmetic/Exponential/Exp.lean
+@@ -598,13 +598,10 @@ lemma succ_lt_s {y : V} (h : Exponential (x + 1) y) : 2 ≤ y := by
+   · simp at h
+   · simpa [hY] using two_le_ext_of_seq₀_of_seqₛ H₀ Hₛ ne2 hu ppu
+ 
+-protected lemma uniq {x y₁ y₂ : V} : Exponential x y₁ → Exponential x y₂ → y₁ = y₂ := by
+-  intro h₁ h₂
+-  wlog h : y₁ ≤ y₂
+-  · exact Eq.symm <| this h₂ h₁ (show y₂ ≤ y₁ from le_of_not_ge h)
+-  revert x h y₁
++private lemma uniq_le {x y₁ y₂ : V} (h : y₁ ≤ y₂) (h₁ : Exponential x y₁) (h₂ : Exponential x y₂) : y₁ = y₂ := by
++  revert x h y₁ h₁ h₂
+   suffices ∀ x < y₂, ∀ y₁ ≤ y₂, Exponential x y₁ → Exponential x y₂ → y₁ = y₂ by
+-    intro x y₁ h₁ h₂ hy; exact this x h₂.lt y₁ hy h₁ h₂
++    intro x y₁ h h₁ h₂; exact this x h₂.lt y₁ h h₁ h₂
+   induction y₂ using ISigma0.order_induction
+   · definability
+   case ind y₂ IH =>
+@@ -617,6 +614,12 @@ protected lemma uniq {x y₁ y₂ : V} : Exponential x y₁ → Exponential x y
+         x h₂'.lt y₁ (by simpa using h) h₁' h₂'
+       simp [this]
+ 
++protected lemma uniq {x y₁ y₂ : V} : Exponential x y₁ → Exponential x y₂ → y₁ = y₂ := by
++  intro h₁ h₂
++  rcases le_total y₁ y₂ with h | h
++  · exact uniq_le h h₁ h₂
++  · exact (uniq_le h h₂ h₁).symm
++
+ protected lemma inj {x₁ x₂ y : V} : Exponential x₁ y → Exponential x₂ y → x₁ = x₂ := by
+   intro h₁ h₂
+   revert x₁ x₂ h₁ h₂
+diff --git a/Foundation/FirstOrder/Arithmetic/Omega1/Basic.lean b/Foundation/FirstOrder/Arithmetic/Omega1/Basic.lean
+index 90274322..5a91b9c1 100644
+--- a/Foundation/FirstOrder/Arithmetic/Omega1/Basic.lean
++++ b/Foundation/FirstOrder/Arithmetic/Omega1/Basic.lean
+@@ -13,8 +13,11 @@ namespace LO.FirstOrder.Arithmetic
+ /-- ∀ x, ∃ y, 2^{|x|^2} = y-/
+ def _root_.LO.Omega1.omega1 : Sentence ℒₒᵣ := “∀ x, ∃ y, ∃ l <⁺ x, !lengthDef l x ∧ !exponentialDef (l * l) y”
+ 
+-inductive _root_.LO.Omega1 : Theory ℒₒᵣ where
+-  | omega : Omega1 Omega1.omega1
++inductive _root_.LO.Omega1Prov : Sentence ℒₒᵣ → Prop where
++  | omega : Omega1Prov Omega1.omega1
++
++abbrev _root_.LO.Omega1 : Theory ℒₒᵣ := {φ | _root_.LO.Omega1Prov φ}
++abbrev _root_.LO.Omega1.omega := @_root_.LO.Omega1Prov.omega
+ 
+ notation "𝝮₁" => Omega1
+ 
+diff --git a/Foundation/FirstOrder/Arithmetic/PeanoMinus/Basic.lean b/Foundation/FirstOrder/Arithmetic/PeanoMinus/Basic.lean
+index 59331b2b..b3e5d355 100644
+--- a/Foundation/FirstOrder/Arithmetic/PeanoMinus/Basic.lean
++++ b/Foundation/FirstOrder/Arithmetic/PeanoMinus/Basic.lean
+@@ -32,25 +32,48 @@ abbrev         ltTri : Sentence ℒₒᵣ := “∀ x y, x < y ∨ x = y ∨ x >
+ 
+ end PeanoMinus.Axiom
+ 
+-inductive PeanoMinus : ArithmeticTheory
+-  | equal         : ∀ φ ∈ 𝗘𝗤, PeanoMinus φ
+-  | addZero       : PeanoMinus PeanoMinus.Axiom.addZero
+-  | addAssoc      : PeanoMinus PeanoMinus.Axiom.addAssoc
+-  | addComm       : PeanoMinus PeanoMinus.Axiom.addComm
+-  | addEqOfLt     : PeanoMinus PeanoMinus.Axiom.addEqOfLt
+-  | zeroLe        : PeanoMinus PeanoMinus.Axiom.zeroLe
+-  | zeroLtOne     : PeanoMinus PeanoMinus.Axiom.zeroLtOne
+-  | oneLeOfZeroLt : PeanoMinus PeanoMinus.Axiom.oneLeOfZeroLt
+-  | addLtAdd      : PeanoMinus PeanoMinus.Axiom.addLtAdd
+-  | mulZero       : PeanoMinus PeanoMinus.Axiom.mulZero
+-  | mulOne        : PeanoMinus PeanoMinus.Axiom.mulOne
+-  | mulAssoc      : PeanoMinus PeanoMinus.Axiom.mulAssoc
+-  | mulComm       : PeanoMinus PeanoMinus.Axiom.mulComm
+-  | mulLtMul      : PeanoMinus PeanoMinus.Axiom.mulLtMul
+-  | distr         : PeanoMinus PeanoMinus.Axiom.distr
+-  | ltIrrefl      : PeanoMinus PeanoMinus.Axiom.ltIrrefl
+-  | ltTrans       : PeanoMinus PeanoMinus.Axiom.ltTrans
+-  | ltTri         : PeanoMinus PeanoMinus.Axiom.ltTri
++inductive PeanoMinusProv : Sentence ℒₒᵣ → Prop
++  | equal         : ∀ φ ∈ 𝗘𝗤, PeanoMinusProv φ
++  | addZero       : PeanoMinusProv PeanoMinus.Axiom.addZero
++  | addAssoc      : PeanoMinusProv PeanoMinus.Axiom.addAssoc
++  | addComm       : PeanoMinusProv PeanoMinus.Axiom.addComm
++  | addEqOfLt     : PeanoMinusProv PeanoMinus.Axiom.addEqOfLt
++  | zeroLe        : PeanoMinusProv PeanoMinus.Axiom.zeroLe
++  | zeroLtOne     : PeanoMinusProv PeanoMinus.Axiom.zeroLtOne
++  | oneLeOfZeroLt : PeanoMinusProv PeanoMinus.Axiom.oneLeOfZeroLt
++  | addLtAdd      : PeanoMinusProv PeanoMinus.Axiom.addLtAdd
++  | mulZero       : PeanoMinusProv PeanoMinus.Axiom.mulZero
++  | mulOne        : PeanoMinusProv PeanoMinus.Axiom.mulOne
++  | mulAssoc      : PeanoMinusProv PeanoMinus.Axiom.mulAssoc
++  | mulComm       : PeanoMinusProv PeanoMinus.Axiom.mulComm
++  | mulLtMul      : PeanoMinusProv PeanoMinus.Axiom.mulLtMul
++  | distr         : PeanoMinusProv PeanoMinus.Axiom.distr
++  | ltIrrefl      : PeanoMinusProv PeanoMinus.Axiom.ltIrrefl
++  | ltTrans       : PeanoMinusProv PeanoMinus.Axiom.ltTrans
++  | ltTri         : PeanoMinusProv PeanoMinus.Axiom.ltTri
++
++abbrev PeanoMinus : ArithmeticTheory := {φ | PeanoMinusProv φ}
++
++namespace PeanoMinus
++abbrev equal := @PeanoMinusProv.equal
++abbrev addZero := @PeanoMinusProv.addZero
++abbrev addAssoc := @PeanoMinusProv.addAssoc
++abbrev addComm := @PeanoMinusProv.addComm
++abbrev addEqOfLt := @PeanoMinusProv.addEqOfLt
++abbrev zeroLe := @PeanoMinusProv.zeroLe
++abbrev zeroLtOne := @PeanoMinusProv.zeroLtOne
++abbrev oneLeOfZeroLt := @PeanoMinusProv.oneLeOfZeroLt
++abbrev addLtAdd := @PeanoMinusProv.addLtAdd
++abbrev mulZero := @PeanoMinusProv.mulZero
++abbrev mulOne := @PeanoMinusProv.mulOne
++abbrev mulAssoc := @PeanoMinusProv.mulAssoc
++abbrev mulComm := @PeanoMinusProv.mulComm
++abbrev mulLtMul := @PeanoMinusProv.mulLtMul
++abbrev distr := @PeanoMinusProv.distr
++abbrev ltIrrefl := @PeanoMinusProv.ltIrrefl
++abbrev ltTrans := @PeanoMinusProv.ltTrans
++abbrev ltTri := @PeanoMinusProv.ltTri
++end PeanoMinus
+ 
+ notation "𝗣𝗔⁻" => PeanoMinus
+ 
+diff --git a/Foundation/FirstOrder/Arithmetic/Q/Basic.lean b/Foundation/FirstOrder/Arithmetic/Q/Basic.lean
+index fec7ff1a..2b99bf81 100644
+--- a/Foundation/FirstOrder/Arithmetic/Q/Basic.lean
++++ b/Foundation/FirstOrder/Arithmetic/Q/Basic.lean
+@@ -12,16 +12,30 @@ noncomputable section
+ 
+ namespace LO.FirstOrder.Arithmetic
+ 
+-inductive RobinsonQ : ArithmeticTheory
+-  | equal : ∀ φ ∈ 𝗘𝗤, RobinsonQ φ
+-  | succNeZero : RobinsonQ “∀ a, a + 1 ≠ 0”
+-  | succInj : RobinsonQ “∀ a b, a + 1 = b + 1 → a = b”
+-  | zeroOrSucc : RobinsonQ “∀ a, a = 0 ∨ ∃ b, a = b + 1”
+-  | addZero : RobinsonQ “∀ a, a + 0 = a”
+-  | addSucc : RobinsonQ “∀ a b, a + (b + 1) = (a + b) + 1”
+-  | mulZero : RobinsonQ “∀ a, a * 0 = 0”
+-  | mulSucc : RobinsonQ “∀ a b, a * (b + 1) = a * b + a”
+-  | ltDef : RobinsonQ “∀ a b, a < b ↔ ∃ c, a + (c + 1) = b”
++inductive RobinsonQProv : Sentence ℒₒᵣ → Prop
++  | equal : ∀ φ ∈ 𝗘𝗤, RobinsonQProv φ
++  | succNeZero : RobinsonQProv “∀ a, a + 1 ≠ 0”
++  | succInj : RobinsonQProv “∀ a b, a + 1 = b + 1 → a = b”
++  | zeroOrSucc : RobinsonQProv “∀ a, a = 0 ∨ ∃ b, a = b + 1”
++  | addZero : RobinsonQProv “∀ a, a + 0 = a”
++  | addSucc : RobinsonQProv “∀ a b, a + (b + 1) = (a + b) + 1”
++  | mulZero : RobinsonQProv “∀ a, a * 0 = 0”
++  | mulSucc : RobinsonQProv “∀ a b, a * (b + 1) = a * b + a”
++  | ltDef : RobinsonQProv “∀ a b, a < b ↔ ∃ c, a + (c + 1) = b”
++
++abbrev RobinsonQ : ArithmeticTheory := {φ | RobinsonQProv φ}
++
++namespace RobinsonQ
++abbrev equal := @RobinsonQProv.equal
++abbrev succNeZero := @RobinsonQProv.succNeZero
++abbrev succInj := @RobinsonQProv.succInj
++abbrev zeroOrSucc := @RobinsonQProv.zeroOrSucc
++abbrev addZero := @RobinsonQProv.addZero
++abbrev addSucc := @RobinsonQProv.addSucc
++abbrev mulZero := @RobinsonQProv.mulZero
++abbrev mulSucc := @RobinsonQProv.mulSucc
++abbrev ltDef := @RobinsonQProv.ltDef
++end RobinsonQ
+ 
+ notation "𝗤" => RobinsonQ
+ 
+diff --git a/Foundation/FirstOrder/Arithmetic/R0/Basic.lean b/Foundation/FirstOrder/Arithmetic/R0/Basic.lean
+index 3a5f5f95..66a9d747 100644
+--- a/Foundation/FirstOrder/Arithmetic/R0/Basic.lean
++++ b/Foundation/FirstOrder/Arithmetic/R0/Basic.lean
+@@ -12,12 +12,22 @@ noncomputable section
+ 
+ namespace LO.FirstOrder.Arithmetic
+ 
+-inductive R0 : ArithmeticTheory
+-  | equal : ∀ φ ∈ 𝗘𝗤, R0 φ
+-  | Ω₁ (n m : ℕ) : R0 “↑n + ↑m = ↑(n + m)”
+-  | Ω₂ (n m : ℕ) : R0 “↑n * ↑m = ↑(n * m)”
+-  | Ω₃ (n m : ℕ) : n ≠ m → R0 “↑n ≠ ↑m”
+-  | Ω₄ (n : ℕ) : R0 “∀ x, x < ↑n ↔ ⋁ i < n, x = ↑i”
++inductive R0Prov : Sentence ℒₒᵣ → Prop
++  | equal : ∀ φ ∈ 𝗘𝗤, R0Prov φ
++  | Ω₁ (n m : ℕ) : R0Prov “↑n + ↑m = ↑(n + m)”
++  | Ω₂ (n m : ℕ) : R0Prov “↑n * ↑m = ↑(n * m)”
++  | Ω₃ (n m : ℕ) : n ≠ m → R0Prov “↑n ≠ ↑m”
++  | Ω₄ (n : ℕ) : R0Prov “∀ x, x < ↑n ↔ ⋁ i < n, x = ↑i”
++
++abbrev R0 : ArithmeticTheory := {φ | R0Prov φ}
++
++namespace R0
++abbrev equal := @R0Prov.equal
++abbrev Ω₁ := @R0Prov.Ω₁
++abbrev Ω₂ := @R0Prov.Ω₂
++abbrev Ω₃ := @R0Prov.Ω₃
++abbrev Ω₄ := @R0Prov.Ω₄
++end R0
+ 
+ notation "𝗥₀" => R0
+ 
+diff --git a/Foundation/FirstOrder/Arithmetic/Schemata.lean b/Foundation/FirstOrder/Arithmetic/Schemata.lean
+index c3ae1cca..40766a97 100644
+--- a/Foundation/FirstOrder/Arithmetic/Schemata.lean
++++ b/Foundation/FirstOrder/Arithmetic/Schemata.lean
+@@ -49,7 +49,7 @@ notation "𝗜𝚺₁" => ISigma 1
+ 
+ notation "𝗜𝚷₁" => IPi 1
+ 
+-abbrev Peano : ArithmeticTheory := 𝗣𝗔⁻ + InductionScheme ℒₒᵣ Set.univ
++abbrev Peano : ArithmeticTheory := 𝗣𝗔⁻ + InductionScheme ℒₒᵣ (fun _ => True)
+ 
+ notation "𝗣𝗔" => Peano
+ 
+@@ -191,8 +191,7 @@ instance models_InductionScheme_alt : V ⊧ₘ* InductionScheme ℒₒᵣ (Arith
+         (∀ x, Semiformula.Evalm V ![x] f φ → Semiformula.Evalm V ![x + 1] f φ) →
+         ∀ x, Semiformula.Evalm V ![x] f φ by
+     simp only [InductionScheme, Semantics.ModelsSet.setOf_iff, forall_exists_index, and_imp]
+-    refine ⟨?_⟩
+-    rintro _ ⟨φ, hφ, rfl⟩
++    rintro _ φ hφ rfl
+     simpa [models_iff, Semiformula.eval_univCl, succInd, Semiformula.eval_rew_q,
+         Semiformula.eval_substs, Function.comp, Matrix.constant_eq_singleton]
+     using this φ hφ
+@@ -362,20 +361,18 @@ lemma models_succInd (φ : Semiformula ℒₒᵣ ℕ 1) : ℕ ⊧ₘ (succInd φ
+   · exact hsucc x ih
+ 
+ instance models_ISigma (Γ k) : ℕ ⊧ₘ* 𝗜𝗡𝗗 Γ k := by
+-  simp only [ModelsTheory.add_iff, PeanoMinus.instModelsTheoryNat, InductionScheme,
+-    Semantics.ModelsSet.setOf_iff, forall_exists_index, and_imp, true_and]
+-  refine ⟨?_⟩
+-  rintro _ ⟨φ, _, rfl⟩; simp [models_succInd]
++  refine ModelsTheory.add_iff.mpr ⟨PeanoMinus.instModelsTheoryNat, ?_⟩
++  simp only [InductionScheme, Semantics.ModelsSet.setOf_iff, forall_exists_index, and_imp]
++  rintro _ φ _ rfl; simp [models_succInd]
+ 
+ instance models_ISigmaZero : ℕ ⊧ₘ* 𝗜𝚺₀ := inferInstance
+ 
+ instance models_ISigmaOne : ℕ ⊧ₘ* 𝗜𝚺₁ := inferInstance
+ 
+ instance models_Peano : ℕ ⊧ₘ* 𝗣𝗔 := by
+-  simp only [Peano, InductionScheme, ModelsTheory.add_iff, PeanoMinus.instModelsTheoryNat,
+-    Semantics.ModelsSet.setOf_iff, forall_exists_index, and_imp, true_and]
+-  refine ⟨?_⟩
+-  rintro _ ⟨φ, _, rfl⟩; simp [models_succInd]
++  refine ModelsTheory.add_iff.mpr ⟨PeanoMinus.instModelsTheoryNat, ?_⟩
++  simp only [InductionScheme, Semantics.ModelsSet.setOf_iff, forall_exists_index, and_imp]
++  rintro _ φ _ rfl; simp [models_succInd]
+ 
+ instance : Entailment.Consistent (𝗜𝗡𝗗 Γ k) := (𝗜𝗡𝗗 Γ k).consistent_of_sound (Eq ⊥) rfl
+ 
+diff --git a/Foundation/FirstOrder/Arithmetic/TA/Nonstandard.lean b/Foundation/FirstOrder/Arithmetic/TA/Nonstandard.lean
+index b53a2b95..609b8b90 100644
+--- a/Foundation/FirstOrder/Arithmetic/TA/Nonstandard.lean
++++ b/Foundation/FirstOrder/Arithmetic/TA/Nonstandard.lean
+@@ -34,7 +34,9 @@ lemma satisfiable_trueArithWithStarUnbounded (c : ℕ) : Satisfiable (trueArithW
+     have : ∀ (i : Fin c), (↑i : ℕ) < Semiterm.Operator.val (L := ℒₒᵣ⋆) Semiterm.Operator.Star.star ![] := Fin.prop
+     simp [starUnbounded, models_iff, this]
+   have : ℕ ⊧ₘ* trueArithWithStarUnbounded c := by
+-    simpa [trueArithWithStarUnbounded, models_iff] using this
++    refine Semantics.ModelsSet.union_iff.mpr
++      ⟨Semantics.ModelsSet.union_iff.mpr ⟨Structure.Eq.models_eqAxiom, ?_⟩, this⟩
++    simp [models_iff]
+   exact satisfiable_intro ℕ this
+ 
+ lemma satisfiable_union_trueArithWithStarUnbounded :
+diff --git a/Foundation/FirstOrder/Basic/Eq.lean b/Foundation/FirstOrder/Basic/Eq.lean
+index 6ef0978c..817a6931 100644
+--- a/Foundation/FirstOrder/Basic/Eq.lean
++++ b/Foundation/FirstOrder/Basic/Eq.lean
+@@ -46,12 +46,22 @@ abbrev Eq.relExt {k} (r : L.Rel k) : Sentence L :=
+       Semiformula.rel r (fun i ↦ #(i.addCast k)) ➝ Semiformula.rel r (fun i ↦ #(i.addNat k))
+   ∀* σ
+ 
+-inductive eqAxiom : Theory L
+-  | refl : eqAxiom (Eq.refl L)
+-  | symm : eqAxiom (Eq.symm L)
+-  | trans : eqAxiom (Eq.trans L)
+-  | funcExt {k} (f : L.Func k) : eqAxiom (Eq.funcExt f)
+-  | relExt {k} (r : L.Rel k) : eqAxiom (Eq.relExt r)
++inductive eqAxiomProv : Sentence L → Prop
++  | refl : eqAxiomProv (Eq.refl L)
++  | symm : eqAxiomProv (Eq.symm L)
++  | trans : eqAxiomProv (Eq.trans L)
++  | funcExt {k} (f : L.Func k) : eqAxiomProv (Eq.funcExt f)
++  | relExt {k} (r : L.Rel k) : eqAxiomProv (Eq.relExt r)
++
++abbrev eqAxiom : Theory L := {φ | eqAxiomProv φ}
++
++namespace eqAxiom
++abbrev refl := @eqAxiomProv.refl
++abbrev symm := @eqAxiomProv.symm
++abbrev trans := @eqAxiomProv.trans
++abbrev funcExt := @eqAxiomProv.funcExt
++abbrev relExt := @eqAxiomProv.relExt
++end eqAxiom
+ 
+ notation "𝗘𝗤" => eqAxiom
+ 
+diff --git a/Foundation/FirstOrder/Basic/Operator.lean b/Foundation/FirstOrder/Basic/Operator.lean
+index 83f4196d..83f70126 100644
+--- a/Foundation/FirstOrder/Basic/Operator.lean
++++ b/Foundation/FirstOrder/Basic/Operator.lean
+@@ -223,7 +223,7 @@ abbrev gödelNumber' (a : α) : Semiterm L ξ n := const (gödelNumber a)
+ 
+ instance : GödelQuote α (Semiterm L ξ n) := ⟨gödelNumber'⟩
+ 
+-def ofEncodable [Operator.Zero L] [Operator.One L] [Operator.Add L] {α : Type*} [Encodable α] : GödelNumber L α := ⟨Operator.encode L⟩
++@[instance_reducible] def ofEncodable [Operator.Zero L] [Operator.One L] [Operator.Add L] {α : Type*} [Encodable α] : GödelNumber L α := ⟨Operator.encode L⟩
+ 
+ end GödelNumber
+ 
+@@ -242,12 +242,12 @@ variable {L : Language}
+ @[simp] lemma complexity_add [L.Add] (t u : Semiterm L ξ n) :
+     (Operator.Add.add.operator ![t, u]).complexity = max t.complexity u.complexity + 1 := by
+   simp [Operator.operator, Operator.Add.term_eq, complexity_func, Rew.func]
+-  simp [show (Finset.univ : Finset (Fin 2)) = {0, 1} from by ext i; cases i using Fin.cases <;> simp]
++  simp [Finset.univ_fin2]
+ 
+ @[simp] lemma complexity_mul [L.Mul] (t u : Semiterm L ξ n) :
+     (Operator.Mul.mul.operator ![t, u]).complexity = max t.complexity u.complexity + 1 := by
+   simp [Operator.operator, Operator.Mul.term_eq, complexity_func, Rew.func]
+-  simp [show (Finset.univ : Finset (Fin 2)) = {0, 1} from by ext i; cases i using Fin.cases <;> simp]
++  simp [Finset.univ_fin2]
+ 
+ end complexity
+ 
+diff --git a/Foundation/FirstOrder/Basic/Syntax/Theory.lean b/Foundation/FirstOrder/Basic/Syntax/Theory.lean
+index 252314b4..cae15150 100644
+--- a/Foundation/FirstOrder/Basic/Syntax/Theory.lean
++++ b/Foundation/FirstOrder/Basic/Syntax/Theory.lean
+@@ -50,7 +50,7 @@ instance : Coe (Theory L) (Schema L) := ⟨toSchema⟩
+     refine Set.mem_preimage.mpr (Theory.coe_mem_coe.mpr (h hσ))
+ 
+ @[simp] lemma coe_insert (σ : Sentence L) (T : Theory L) : (insert σ T).toSchema = insert ↑σ ↑T := by
+-  ext; simp [toSchema]; tauto
++  ext; simp [toSchema]
+ 
+ end Theory
+ 
+@@ -68,8 +68,6 @@ end Schema
+     ((insert ↑σ 𝓢 : Schema L) : Theory L) = insert σ ↑𝓢 := by
+   ext τ
+   simp [Schema.toTheory]
+-  simp [Semiformula.univCl]
+-  tauto
+ 
+ abbrev ArithmeticAxiom := Theory ℒₒᵣ
+ 
+diff --git a/Foundation/FirstOrder/Bootstrapping/Consistency.lean b/Foundation/FirstOrder/Bootstrapping/Consistency.lean
+index 2beb1a37..7dd836c5 100644
+--- a/Foundation/FirstOrder/Bootstrapping/Consistency.lean
++++ b/Foundation/FirstOrder/Bootstrapping/Consistency.lean
+@@ -58,9 +58,9 @@ variable {T}
+ 
+ end
+ 
+-abbrev _root_.LO.FirstOrder.Theory.Con : ArithmeticTheory := {↑T.consistent}
++noncomputable abbrev _root_.LO.FirstOrder.Theory.Con : ArithmeticTheory := {↑T.consistent}
+ 
+-abbrev _root_.LO.FirstOrder.Theory.Incon : ArithmeticTheory := {∼↑T.consistent}
++noncomputable abbrev _root_.LO.FirstOrder.Theory.Incon : ArithmeticTheory := {∼↑T.consistent}
+ 
+ noncomputable instance : T.Con.Δ₁ := Theory.Δ₁.singleton _
+ 
+diff --git a/Foundation/FirstOrder/Bootstrapping/ProvabilityAbstraction/Height.lean b/Foundation/FirstOrder/Bootstrapping/ProvabilityAbstraction/Height.lean
+index 0b67eeba..974e3709 100644
+--- a/Foundation/FirstOrder/Bootstrapping/ProvabilityAbstraction/Height.lean
++++ b/Foundation/FirstOrder/Bootstrapping/ProvabilityAbstraction/Height.lean
+@@ -75,8 +75,13 @@ lemma height_eq_top_of_sound_and_consistent [𝔅.Sound] [Entailment.Consistent
+ 
+ @[grind =>]
+ lemma height_eq_zero_of_inconsistent (h : Entailment.Inconsistent T) : 𝔅.height = 0 := by
+-  suffices 𝔅.height ≤ 0 from nonpos_iff_eq_zero.mp this
+-  simpa using height_le_of_boxBot (n := 0) (h ⊥)
++  have h0 : 𝔅.height ≤ (0 : ℕ) := height_le_of_boxBot (n := 0) (h ⊥)
++  cases h' : 𝔅.height with
++  | top => simp [h'] at h0
++  | coe n =>
++    have hn : n = 0 := Nat.eq_zero_of_le_zero (ENat.coe_le_coe.mp (h' ▸ h0))
++    subst hn
++    rfl
+ 
+ end Provability
+ 
+diff --git a/Foundation/FirstOrder/Incompleteness/Halting.lean b/Foundation/FirstOrder/Incompleteness/Halting.lean
+index 7e53398a..3a8ae64e 100644
+--- a/Foundation/FirstOrder/Incompleteness/Halting.lean
++++ b/Foundation/FirstOrder/Incompleteness/Halting.lean
+@@ -15,7 +15,7 @@ lemma incomplete_of_REPred_not_ComputablePred_Nat' {P : ℕ → Prop} (hRE : REP
+   ∃ φ : ArithmeticSemisentence 1, ∃ a : ℕ, T ⊬ φ/[a] ∧ T ⊬ ∼φ/[a] := by
+   let φ := codeOfREPred P;
+   use φ;
+-  have hP : P = { n : ℕ | T ⊢ φ/[n] } := Set.ext fun x ↦ re_complete hRE;
++  have hP : P = fun n : ℕ ↦ T ⊢ φ/[n] := funext fun x ↦ propext (re_complete hRE);
+   have ⟨d, hd⟩ : ∃ d : ℕ, ¬(¬P d ↔ T ⊢ ∼φ/[d]) := by
+     by_contra h;
+     apply hC;
+@@ -23,7 +23,7 @@ lemma incomplete_of_REPred_not_ComputablePred_Nat' {P : ℕ → Prop} (hRE : REP
+     constructor;
+     . assumption;
+     . suffices REPred fun a : ℕ ↦ T ⊬ φ/[a] by
+-        rw [hP]; convert this using 2 with x; exact Iff.rfl
++        rw [hP]; exact this
+       have : 𝚺₁-Predicate fun b : ℕ ↦ T.Provable (Bootstrapping.neg ℒₒᵣ <| Bootstrapping.subst ℒₒᵣ ?[Bootstrapping.Arithmetic.numeral b] ⌜φ⌝) := by clear hP; definability;
+       apply REPred.of_eq (re_iff_sigma1.mpr this);
+       intro a;
+diff --git a/Foundation/FirstOrder/Kripke/Basic.lean b/Foundation/FirstOrder/Kripke/Basic.lean
+index 64452584..0d0bfcbe 100644
+--- a/Foundation/FirstOrder/Kripke/Basic.lean
++++ b/Foundation/FirstOrder/Kripke/Basic.lean
+@@ -98,7 +98,7 @@ variable (F : Filter W)
+ instance : CoeOut F.Model C := ⟨fun x ↦ x.val⟩
+ 
+ lemma finite_colimit [Fintype ι] (p : ι → W) (hp : ∀ i, p i ∈ F) : ∃ q ∈ F, ∀ i, q ≤ p i :=
+-  DirectedOn.fintype_colimit isTrans_ge.trans (Order.PFilter.nonempty F) F.directed p hp
++  DirectedOn.fintype_colimit (r := (· ≥ ·)) (fun _ _ _ h1 h2 ↦ ge_trans h1 h2) (Order.PFilter.nonempty F) F.directed p hp
+ 
+ lemma finite_colimit_domain [Fintype ι] (v : ι → F.Model) :
+     ∃ q ∈ F, ∀ i, q ⊩↓ ↑(v i) := by
+diff --git a/Foundation/FirstOrder/SetTheory/Basic/Axioms.lean b/Foundation/FirstOrder/SetTheory/Basic/Axioms.lean
+index a691a314..1a78eb0e 100644
+--- a/Foundation/FirstOrder/SetTheory/Basic/Axioms.lean
++++ b/Foundation/FirstOrder/SetTheory/Basic/Axioms.lean
+@@ -66,25 +66,39 @@ end Axiom
+ /-! ### Zermelo set theory-/
+ 
+ /-- Zermelo set theory. -/
+-inductive Zermelo : Theory ℒₛₑₜ
++inductive ZermeloProv : Sentence ℒₛₑₜ → Prop
+   /-- Axiom of equality. -/
+-  | axiom_of_equality : ∀ φ ∈ 𝗘𝗤, Zermelo φ
++  | axiom_of_equality : ∀ φ ∈ 𝗘𝗤, ZermeloProv φ
+   /-- Axiom of empty set. -/
+-  | axiom_of_empty_set : Zermelo Axiom.empty
++  | axiom_of_empty_set : ZermeloProv Axiom.empty
+   /-- Axiom of extentionality. -/
+-  | axiom_of_extentionality : Zermelo Axiom.extentionality
++  | axiom_of_extentionality : ZermeloProv Axiom.extentionality
+   /-- Axiom of pairing. -/
+-  | axiom_of_pairing : Zermelo Axiom.pairing
++  | axiom_of_pairing : ZermeloProv Axiom.pairing
+   /-- Axiom of empty union. -/
+-  | axiom_of_union : Zermelo Axiom.union
++  | axiom_of_union : ZermeloProv Axiom.union
+   /-- Axiom of power set. -/
+-  | axiom_of_power_set : Zermelo Axiom.power
++  | axiom_of_power_set : ZermeloProv Axiom.power
+   /-- Axiom of infinity. -/
+-  | axiom_of_infinity : Zermelo Axiom.infinity
++  | axiom_of_infinity : ZermeloProv Axiom.infinity
+   /-- Axiom of foundation. -/
+-  | axiom_of_foundation : Zermelo Axiom.foundation
++  | axiom_of_foundation : ZermeloProv Axiom.foundation
+   /-- Axiom schema of separation. -/
+-  | axiom_of_separation (φ : SyntacticSemiformula ℒₛₑₜ 1) : Zermelo (Axiom.separationSchema φ)
++  | axiom_of_separation (φ : SyntacticSemiformula ℒₛₑₜ 1) : ZermeloProv (Axiom.separationSchema φ)
++
++abbrev Zermelo : Theory ℒₛₑₜ := {φ | ZermeloProv φ}
++
++namespace Zermelo
++abbrev axiom_of_equality := @ZermeloProv.axiom_of_equality
++abbrev axiom_of_empty_set := @ZermeloProv.axiom_of_empty_set
++abbrev axiom_of_extentionality := @ZermeloProv.axiom_of_extentionality
++abbrev axiom_of_pairing := @ZermeloProv.axiom_of_pairing
++abbrev axiom_of_union := @ZermeloProv.axiom_of_union
++abbrev axiom_of_power_set := @ZermeloProv.axiom_of_power_set
++abbrev axiom_of_infinity := @ZermeloProv.axiom_of_infinity
++abbrev axiom_of_foundation := @ZermeloProv.axiom_of_foundation
++abbrev axiom_of_separation := @ZermeloProv.axiom_of_separation
++end Zermelo
+ 
+ notation "𝗭" => Zermelo
+ 
+@@ -93,27 +107,42 @@ instance : 𝗘𝗤 ⪯ 𝗭 := Entailment.WeakerThan.ofSubset Zermelo.axiom_of_
+ /-! ### Zermelo-Fraenkel set theory -/
+ 
+ /-- Zermelo-Fraenkel set theory. -/
+-inductive ZermeloFraenkel : Theory ℒₛₑₜ
++inductive ZermeloFraenkelProv : Sentence ℒₛₑₜ → Prop
+   /-- Axiom of equality. -/
+-  | axiom_of_equality : ∀ φ ∈ 𝗘𝗤, ZermeloFraenkel φ
++  | axiom_of_equality : ∀ φ ∈ 𝗘𝗤, ZermeloFraenkelProv φ
+   /-- Axiom of empty set. -/
+-  | axiom_of_empty_set : ZermeloFraenkel Axiom.empty
++  | axiom_of_empty_set : ZermeloFraenkelProv Axiom.empty
+   /-- Axiom of extentionality. -/
+-  | axiom_of_extentionality : ZermeloFraenkel Axiom.extentionality
++  | axiom_of_extentionality : ZermeloFraenkelProv Axiom.extentionality
+   /-- Axiom of pairing. -/
+-  | axiom_of_pairing : ZermeloFraenkel Axiom.pairing
++  | axiom_of_pairing : ZermeloFraenkelProv Axiom.pairing
+   /-- Axiom of union. -/
+-  | axiom_of_union : ZermeloFraenkel Axiom.union
++  | axiom_of_union : ZermeloFraenkelProv Axiom.union
+   /-- Axiom of power set. -/
+-  | axiom_of_power_set : ZermeloFraenkel Axiom.power
++  | axiom_of_power_set : ZermeloFraenkelProv Axiom.power
+   /-- Axiom of infinity. -/
+-  | axiom_of_infinity : ZermeloFraenkel Axiom.infinity
++  | axiom_of_infinity : ZermeloFraenkelProv Axiom.infinity
+   /-- Axiom of foundation. -/
+-  | axiom_of_foundation : ZermeloFraenkel Axiom.foundation
++  | axiom_of_foundation : ZermeloFraenkelProv Axiom.foundation
+   /-- Axiom schema of separation. -/
+-  | axiom_of_separation (φ : SyntacticSemiformula ℒₛₑₜ 1) : ZermeloFraenkel (Axiom.separationSchema φ)
++  | axiom_of_separation (φ : SyntacticSemiformula ℒₛₑₜ 1) : ZermeloFraenkelProv (Axiom.separationSchema φ)
+   /-- Axiom schema of replacement. -/
+-  | axiom_of_replacement (φ : SyntacticSemiformula ℒₛₑₜ 2) : ZermeloFraenkel (Axiom.replacementSchema φ)
++  | axiom_of_replacement (φ : SyntacticSemiformula ℒₛₑₜ 2) : ZermeloFraenkelProv (Axiom.replacementSchema φ)
++
++abbrev ZermeloFraenkel : Theory ℒₛₑₜ := {φ | ZermeloFraenkelProv φ}
++
++namespace ZermeloFraenkel
++abbrev axiom_of_equality := @ZermeloFraenkelProv.axiom_of_equality
++abbrev axiom_of_empty_set := @ZermeloFraenkelProv.axiom_of_empty_set
++abbrev axiom_of_extentionality := @ZermeloFraenkelProv.axiom_of_extentionality
++abbrev axiom_of_pairing := @ZermeloFraenkelProv.axiom_of_pairing
++abbrev axiom_of_union := @ZermeloFraenkelProv.axiom_of_union
++abbrev axiom_of_power_set := @ZermeloFraenkelProv.axiom_of_power_set
++abbrev axiom_of_infinity := @ZermeloFraenkelProv.axiom_of_infinity
++abbrev axiom_of_foundation := @ZermeloFraenkelProv.axiom_of_foundation
++abbrev axiom_of_separation := @ZermeloFraenkelProv.axiom_of_separation
++abbrev axiom_of_replacement := @ZermeloFraenkelProv.axiom_of_replacement
++end ZermeloFraenkel
+ 
+ notation "𝗭𝗙" => ZermeloFraenkel
+ 
+diff --git a/Foundation/FirstOrder/SetTheory/LoewenheimSkolem.lean b/Foundation/FirstOrder/SetTheory/LoewenheimSkolem.lean
+index 16f8626a..3c27980b 100644
+--- a/Foundation/FirstOrder/SetTheory/LoewenheimSkolem.lean
++++ b/Foundation/FirstOrder/SetTheory/LoewenheimSkolem.lean
+@@ -12,11 +12,11 @@ namespace LO.FirstOrder.SetTheory
+ 
+ variable {V : Type*} [SetStructure V] [Nonempty V] (s : Set V)
+ 
+-def Hull : Set V := Structure.SkolemHull ℒₛₑₜ s
++noncomputable def Hull : Set V := Structure.SkolemHull ℒₛₑₜ s
+ 
+ variable (V)
+ 
+-abbrev Collapse : Set V := Hull ∅
++noncomputable abbrev Collapse : Set V := Hull ∅
+ 
+ variable {V}
+ 
+diff --git a/Foundation/FirstOrder/SetTheory/Universe.lean b/Foundation/FirstOrder/SetTheory/Universe.lean
+index 622f5ca2..8d612bb5 100644
+--- a/Foundation/FirstOrder/SetTheory/Universe.lean
++++ b/Foundation/FirstOrder/SetTheory/Universe.lean
+@@ -56,8 +56,9 @@ noncomputable instance : QPF.{u + 1, u + 1, u + 1} UniverseFunctor.{u} where
+       refine ⟨equivShrink _ ⟨a, ha⟩, by simp⟩
+   abs_map m p := by
+     ext b
+-    rcases p
++    rcases p with ⟨a, f⟩
+     simp [PFunctor.map]
++    rfl
+ 
+ @[simp] lemma liftp_iff {P : α → Prop} {f : UniverseFunctor α} :
+     Functor.Liftp P f ↔ ∀ a ∈ f, P a := by
+@@ -87,7 +88,7 @@ noncomputable def dest (x : Universe) : UniverseFunctor Universe := QPF.Fix.dest
+ 
+ noncomputable def mkFun {ι : Type u} (f : ι → Universe.{u}) : Universe.{u} := mk (Set.range f)
+ 
+-instance : SetLike Universe.{u} Universe.{u} where
++noncomputable instance : SetLike Universe.{u} Universe.{u} where
+   coe x := x.dest.set
+   coe_injective x y e := by
+     have h (x : Universe.{u}) : mk x.dest.set = x := QPF.Fix.mk_dest _
+diff --git a/Foundation/FirstOrder/SetTheory/Z.lean b/Foundation/FirstOrder/SetTheory/Z.lean
+index cdc18165..f849bb46 100644
+--- a/Foundation/FirstOrder/SetTheory/Z.lean
++++ b/Foundation/FirstOrder/SetTheory/Z.lean
+@@ -29,7 +29,8 @@ attribute [ext] mem_ext
+   · exact hxy z
+   · exact hyx z
+ 
+-@[grind .] lemma subset_antisymm_iff {x y : V} : x ⊆ y ∧ y ⊆ x ↔ x = y := by aesop
++@[grind .] lemma subset_antisymm_iff {x y : V} : x ⊆ y ∧ y ⊆ x ↔ x = y :=
++  ⟨fun ⟨h₁, h₂⟩ => subset_antisymm h₁ h₂, fun h => by subst h; exact ⟨fun _ hx => hx, fun _ hx => hx⟩⟩
+ 
+ lemma SSubset.iff {x y : V} : x ⊊ y ↔ x ⊆ y ∧ ∃ z ∈ y, z ∉ x := by
+   constructor
+diff --git a/Foundation/FirstOrder/Skolemization/Hull.lean b/Foundation/FirstOrder/Skolemization/Hull.lean
+index 2480fcea..a9f58a48 100644
+--- a/Foundation/FirstOrder/Skolemization/Hull.lean
++++ b/Foundation/FirstOrder/Skolemization/Hull.lean
+@@ -37,11 +37,11 @@ variable {L M}
+ variable (L)
+ 
+ /-- The Skolem hull of subset of structure. -/
+-def SkolemHull (s : Set M) : Set M := Set.range fun t : Term L.skolemFunction₁ s ↦ t.valm M ![] (↑)
++noncomputable def SkolemHull (s : Set M) : Set M := Set.range fun t : Term L.skolemFunction₁ s ↦ t.valm M ![] (↑)
+ 
+ variable (M)
+ 
+-abbrev SkolemHull₀ := SkolemHull L (M := M) ∅
++noncomputable abbrev SkolemHull₀ := SkolemHull L (M := M) ∅
+ 
+ variable {L M}
+ 
+diff --git a/Foundation/InterpretabilityLogic/Hilbert/Basic/Basic.lean b/Foundation/InterpretabilityLogic/Hilbert/Basic/Basic.lean
+index 0b647d40..22b0ccde 100644
+--- a/Foundation/InterpretabilityLogic/Hilbert/Basic/Basic.lean
++++ b/Foundation/InterpretabilityLogic/Hilbert/Basic/Basic.lean
+@@ -14,15 +14,27 @@ open
+   LO.Modal.Entailment
+   LO.InterpretabilityLogic.Entailment
+ 
+-inductive Hilbert.Basic {α} (Ax : Axiom α) : Logic α
+-| protected axm {φ} (s : Substitution _) : φ ∈ Ax → Hilbert.Basic Ax (φ⟦s⟧)
+-| protected mdp {φ ψ}     : Hilbert.Basic Ax (φ ➝ ψ) → Hilbert.Basic Ax φ → Hilbert.Basic Ax ψ
+-| protected nec {φ}       : Hilbert.Basic Ax φ → Hilbert.Basic Ax (□φ)
+-| protected implyK φ ψ    : Hilbert.Basic Ax $ Axioms.ImplyK φ ψ
+-| protected implyS φ ψ χ  : Hilbert.Basic Ax $ Axioms.ImplyS φ ψ χ
+-| protected ec φ ψ        : Hilbert.Basic Ax $ Axioms.ElimContra φ ψ
+-| protected axiomK φ ψ    : Hilbert.Basic Ax $ Modal.Axioms.K φ ψ
+-| protected axiomL φ      : Hilbert.Basic Ax $ Modal.Axioms.L φ
++inductive Hilbert.BasicProv {α} (Ax : Axiom α) : Formula α → Prop
++| protected axm {φ} (s : Substitution _) : φ ∈ Ax → Hilbert.BasicProv Ax (φ⟦s⟧)
++| protected mdp {φ ψ}     : Hilbert.BasicProv Ax (φ ➝ ψ) → Hilbert.BasicProv Ax φ → Hilbert.BasicProv Ax ψ
++| protected nec {φ}       : Hilbert.BasicProv Ax φ → Hilbert.BasicProv Ax (□φ)
++| protected implyK φ ψ    : Hilbert.BasicProv Ax $ Axioms.ImplyK φ ψ
++| protected implyS φ ψ χ  : Hilbert.BasicProv Ax $ Axioms.ImplyS φ ψ χ
++| protected ec φ ψ        : Hilbert.BasicProv Ax $ Axioms.ElimContra φ ψ
++| protected axiomK φ ψ    : Hilbert.BasicProv Ax $ Modal.Axioms.K φ ψ
++| protected axiomL φ      : Hilbert.BasicProv Ax $ Modal.Axioms.L φ
++
++abbrev Hilbert.Basic {α} (Ax : Axiom α) : Logic α := {φ | Hilbert.BasicProv Ax φ}
++namespace Hilbert.Basic
++protected abbrev axm := @Hilbert.BasicProv.axm
++protected abbrev mdp := @Hilbert.BasicProv.mdp
++protected abbrev nec := @Hilbert.BasicProv.nec
++protected abbrev implyK := @Hilbert.BasicProv.implyK
++protected abbrev implyS := @Hilbert.BasicProv.implyS
++protected abbrev ec := @Hilbert.BasicProv.ec
++protected abbrev axiomK := @Hilbert.BasicProv.axiomK
++protected abbrev axiomL := @Hilbert.BasicProv.axiomL
++end Hilbert.Basic
+ 
+ namespace Hilbert.Basic
+ 
+@@ -53,7 +65,7 @@ instance : Logic.Substitution (Hilbert.Basic Ax) where
+   subst {φ} s h := by
+     rw [Logic.iff_provable] at h ⊢;
+     induction h with
+-    | @axm _ s' ih        => show Hilbert.Basic Ax _; simpa using Basic.axm (s := s' ∘ s) ih;
++    | @axm _ s' ih        => show _ ∈ Hilbert.Basic Ax; simpa using Basic.axm (s := s' ∘ s) ih;
+     | mdp hφψ hφ ihφψ ihφ => apply Basic.mdp ihφψ ihφ;
+     | nec hφ ihφ          => apply Basic.nec ihφ;
+     | implyK φ ψ          => apply Basic.implyK;
+@@ -116,7 +128,7 @@ variable [DecidableEq α]
+ instance [Ax.HasJ1] : InterpretabilityLogic.Entailment.HasAxiomJ1 (Hilbert.Basic Ax) where
+   axiomJ1! {φ ψ} := by
+     constructor;
+-    show Hilbert.Basic Ax _
++    show _ ∈ Hilbert.Basic Ax
+     simpa [HasJ1.ne_pq] using Hilbert.Basic.axm
+       (φ := InterpretabilityLogic.Axioms.J1 (.atom (HasJ1.p Ax)) (.atom (HasJ1.q Ax)))
+       (s := λ b => if (HasJ1.p Ax) = b then φ else if (HasJ1.q Ax) = b then ψ else (.atom b))
+@@ -125,7 +137,7 @@ instance [Ax.HasJ1] : InterpretabilityLogic.Entailment.HasAxiomJ1 (Hilbert.Basic
+ instance [Ax.HasJ2] : InterpretabilityLogic.Entailment.HasAxiomJ2 (Hilbert.Basic Ax) where
+   axiomJ2! {φ ψ χ} := by
+     constructor;
+-    show Hilbert.Basic Ax _
++    show _ ∈ Hilbert.Basic Ax
+     simpa [HasJ2.ne_pq, HasJ2.ne_qr, HasJ2.ne_rp.symm] using Hilbert.Basic.axm
+       (φ := InterpretabilityLogic.Axioms.J2 (.atom (HasJ2.p Ax)) (.atom (HasJ2.q Ax)) (.atom (HasJ2.r Ax)))
+       (s := λ b =>
+@@ -138,7 +150,7 @@ instance [Ax.HasJ2] : InterpretabilityLogic.Entailment.HasAxiomJ2 (Hilbert.Basic
+ instance [Ax.HasJ3] : InterpretabilityLogic.Entailment.HasAxiomJ3 (Hilbert.Basic Ax) where
+   axiomJ3! {φ ψ χ} := by
+     constructor;
+-    show Hilbert.Basic Ax _
++    show _ ∈ Hilbert.Basic Ax
+     simpa [HasJ3.ne_pq, HasJ3.ne_qr, HasJ3.ne_rp.symm] using Hilbert.Basic.axm
+       (φ := InterpretabilityLogic.Axioms.J3 (.atom (HasJ3.p Ax)) (.atom (HasJ3.q Ax)) (.atom (HasJ3.r Ax)))
+       (s := λ b =>
+@@ -151,7 +163,7 @@ instance [Ax.HasJ3] : InterpretabilityLogic.Entailment.HasAxiomJ3 (Hilbert.Basic
+ instance [Ax.HasJ4] : InterpretabilityLogic.Entailment.HasAxiomJ4 (Hilbert.Basic Ax) where
+   axiomJ4! {φ ψ} := by
+     constructor;
+-    show Hilbert.Basic Ax _
++    show _ ∈ Hilbert.Basic Ax
+     simpa [HasJ4.ne_pq] using Hilbert.Basic.axm
+       (φ := InterpretabilityLogic.Axioms.J4 (.atom (HasJ4.p Ax)) (.atom (HasJ4.q Ax)))
+       (s := λ b => if (HasJ4.p Ax) = b then φ else if (HasJ4.q Ax) = b then ψ else (.atom b))
+@@ -160,7 +172,7 @@ instance [Ax.HasJ4] : InterpretabilityLogic.Entailment.HasAxiomJ4 (Hilbert.Basic
+ instance [Ax.HasJ5] : InterpretabilityLogic.Entailment.HasAxiomJ5 (Hilbert.Basic Ax) where
+   axiomJ5! {φ} := by
+     constructor;
+-    show Hilbert.Basic Ax _
++    show _ ∈ Hilbert.Basic Ax
+     simpa using Hilbert.Basic.axm
+       (φ := InterpretabilityLogic.Axioms.J5 (.atom (HasJ5.p Ax)))
+       (s := λ b => if (HasJ5.p Ax) = b then φ else (.atom b))
+@@ -169,7 +181,7 @@ instance [Ax.HasJ5] : InterpretabilityLogic.Entailment.HasAxiomJ5 (Hilbert.Basic
+ instance [Ax.HasM] : InterpretabilityLogic.Entailment.HasAxiomM (Hilbert.Basic Ax) where
+   axiomM! {φ ψ χ} := by
+     constructor;
+-    show Hilbert.Basic Ax _
++    show _ ∈ Hilbert.Basic Ax
+     simpa [HasM.ne_pq, HasM.ne_qr, HasM.ne_rp.symm] using Hilbert.Basic.axm
+       (φ := InterpretabilityLogic.Axioms.M (.atom (HasM.p Ax)) (.atom (HasM.q Ax)) (.atom (HasM.r Ax)))
+       (s := λ b =>
+@@ -182,7 +194,7 @@ instance [Ax.HasM] : InterpretabilityLogic.Entailment.HasAxiomM (Hilbert.Basic A
+ instance [Ax.HasM] : InterpretabilityLogic.Entailment.HasAxiomM (Hilbert.Basic Ax) where
+   axiomM! {φ ψ χ} := by
+     constructor;
+-    show Hilbert.Basic Ax _
++    show _ ∈ Hilbert.Basic Ax
+     simpa [HasM.ne_pq, HasM.ne_qr, HasM.ne_rp.symm] using Hilbert.Basic.axm
+       (φ := InterpretabilityLogic.Axioms.M (.atom (HasM.p Ax)) (.atom (HasM.q Ax)) (.atom (HasM.r Ax)))
+       (s := λ b =>
+@@ -195,7 +207,7 @@ instance [Ax.HasM] : InterpretabilityLogic.Entailment.HasAxiomM (Hilbert.Basic A
+ instance [Ax.HasM₀] : InterpretabilityLogic.Entailment.HasAxiomM₀ (Hilbert.Basic Ax) where
+   axiomM₀! {φ ψ χ} := by
+     constructor;
+-    show Hilbert.Basic Ax _
++    show _ ∈ Hilbert.Basic Ax
+     simpa [HasM₀.ne_pq, HasM₀.ne_qr, HasM₀.ne_rp.symm] using Hilbert.Basic.axm
+       (φ := InterpretabilityLogic.Axioms.M₀ (.atom (HasM₀.p Ax)) (.atom (HasM₀.q Ax)) (.atom (HasM₀.r Ax)))
+       (s := λ b =>
+@@ -208,7 +220,7 @@ instance [Ax.HasM₀] : InterpretabilityLogic.Entailment.HasAxiomM₀ (Hilbert.B
+ instance [Ax.HasP] : InterpretabilityLogic.Entailment.HasAxiomP (Hilbert.Basic Ax) where
+   axiomP! {φ ψ} := by
+     constructor;
+-    show Hilbert.Basic Ax _
++    show _ ∈ Hilbert.Basic Ax
+     simpa [HasP.ne_pq] using Hilbert.Basic.axm
+       (φ := InterpretabilityLogic.Axioms.P (.atom (HasP.p Ax)) (.atom (HasP.q Ax)))
+       (s := λ b => if (HasP.p Ax) = b then φ else if (HasP.q Ax) = b then ψ else (.atom b))
+@@ -217,7 +229,7 @@ instance [Ax.HasP] : InterpretabilityLogic.Entailment.HasAxiomP (Hilbert.Basic A
+ instance [Ax.HasP₀] : InterpretabilityLogic.Entailment.HasAxiomP₀ (Hilbert.Basic Ax) where
+   axiomP₀! {φ ψ} := by
+     constructor;
+-    show Hilbert.Basic Ax _
++    show _ ∈ Hilbert.Basic Ax
+     simpa [HasP₀.ne_pq] using Hilbert.Basic.axm
+       (φ := InterpretabilityLogic.Axioms.P₀ (.atom (HasP₀.p Ax)) (.atom (HasP₀.q Ax)))
+       (s := λ b => if (HasP₀.p Ax) = b then φ else if (HasP₀.q Ax) = b then ψ else (.atom b))
+@@ -226,7 +238,7 @@ instance [Ax.HasP₀] : InterpretabilityLogic.Entailment.HasAxiomP₀ (Hilbert.B
+ instance [Ax.HasW] : InterpretabilityLogic.Entailment.HasAxiomW (Hilbert.Basic Ax) where
+   axiomW! {φ ψ} := by
+     constructor;
+-    show Hilbert.Basic Ax _
++    show _ ∈ Hilbert.Basic Ax
+     simpa [HasW.ne_pq] using Hilbert.Basic.axm
+       (φ := InterpretabilityLogic.Axioms.W (.atom (HasW.p Ax)) (.atom (HasW.q Ax)))
+       (s := λ b => if (HasW.p Ax) = b then φ else if (HasW.q Ax) = b then ψ else (.atom b))
+@@ -235,7 +247,7 @@ instance [Ax.HasW] : InterpretabilityLogic.Entailment.HasAxiomW (Hilbert.Basic A
+ instance [Ax.HasWstar] : InterpretabilityLogic.Entailment.HasAxiomWstar (Hilbert.Basic Ax) where
+   axiomWstar! {φ ψ χ} := by
+     constructor;
+-    show Hilbert.Basic Ax _
++    show _ ∈ Hilbert.Basic Ax
+     simpa [HasWstar.ne_pq, HasWstar.ne_qr, HasWstar.ne_rp.symm] using Hilbert.Basic.axm
+       (φ := InterpretabilityLogic.Axioms.Wstar (.atom (HasWstar.p Ax)) (.atom (HasWstar.q Ax)) (.atom (HasWstar.r Ax)))
+       (s := λ b =>
+@@ -248,7 +260,7 @@ instance [Ax.HasWstar] : InterpretabilityLogic.Entailment.HasAxiomWstar (Hilbert
+ instance [Ax.HasKW1Zero] : InterpretabilityLogic.Entailment.HasAxiomKW1Zero (Hilbert.Basic Ax) where
+   axiomKW1Zero! {φ ψ} := by
+     constructor;
+-    show Hilbert.Basic Ax _
++    show _ ∈ Hilbert.Basic Ax
+     simpa [HasKW1Zero.ne_pq] using Hilbert.Basic.axm
+       (φ := InterpretabilityLogic.Axioms.KW1Zero (.atom (HasKW1Zero.p Ax)) (.atom (HasKW1Zero.q Ax)))
+       (s := λ b => if (HasKW1Zero.p Ax) = b then φ else if (HasKW1Zero.q Ax) = b then ψ else (.atom b))
+@@ -257,7 +269,7 @@ instance [Ax.HasKW1Zero] : InterpretabilityLogic.Entailment.HasAxiomKW1Zero (Hil
+ instance [Ax.HasKW2] : InterpretabilityLogic.Entailment.HasAxiomKW2 (Hilbert.Basic Ax) where
+   axiomKW2! {φ ψ} := by
+     constructor;
+-    show Hilbert.Basic Ax _
++    show _ ∈ Hilbert.Basic Ax
+     simpa [HasKW2.ne_pq] using Hilbert.Basic.axm
+       (φ := InterpretabilityLogic.Axioms.KW2 (.atom (HasKW2.p Ax)) (.atom (HasKW2.q Ax)))
+       (s := λ b => if (HasKW2.p Ax) = b then φ else if (HasKW2.q Ax) = b then ψ else (.atom b))
+@@ -266,7 +278,7 @@ instance [Ax.HasKW2] : InterpretabilityLogic.Entailment.HasAxiomKW2 (Hilbert.Bas
+ instance [Ax.HasF] : InterpretabilityLogic.Entailment.HasAxiomF (Hilbert.Basic Ax) where
+   axiomF! {φ} := by
+     constructor;
+-    show Hilbert.Basic Ax _
++    show _ ∈ Hilbert.Basic Ax
+     simpa using Hilbert.Basic.axm
+       (φ := InterpretabilityLogic.Axioms.F (.atom (HasF.p Ax)))
+       (s := λ b => if (HasF.p Ax) = b then φ else (.atom b))
+@@ -275,7 +287,7 @@ instance [Ax.HasF] : InterpretabilityLogic.Entailment.HasAxiomF (Hilbert.Basic A
+ instance [Ax.HasR] : InterpretabilityLogic.Entailment.HasAxiomR (Hilbert.Basic Ax) where
+   axiomR! {φ ψ χ} := by
+     constructor;
+-    show Hilbert.Basic Ax _
++    show _ ∈ Hilbert.Basic Ax
+     simpa [HasR.ne_pq, HasR.ne_qr, HasR.ne_rp.symm] using Hilbert.Basic.axm
+       (φ := InterpretabilityLogic.Axioms.R (.atom (HasR.p Ax)) (.atom (HasR.q Ax)) (.atom (HasR.r Ax)))
+       (s := λ b =>
+@@ -288,7 +300,7 @@ instance [Ax.HasR] : InterpretabilityLogic.Entailment.HasAxiomR (Hilbert.Basic A
+ instance [Ax.HasRstar] : InterpretabilityLogic.Entailment.HasAxiomRstar (Hilbert.Basic Ax) where
+   axiomRstar! {φ ψ χ} := by
+     constructor;
+-    show Hilbert.Basic Ax _
++    show _ ∈ Hilbert.Basic Ax
+     simpa [HasRstar.ne_pq, HasRstar.ne_qr, HasRstar.ne_rp.symm] using Hilbert.Basic.axm
+       (φ := InterpretabilityLogic.Axioms.Rstar (.atom (HasRstar.p Ax)) (.atom (HasRstar.q Ax)) (.atom (HasRstar.r Ax)))
+       (s := λ b =>
+diff --git a/Foundation/InterpretabilityLogic/Hilbert/Minimal/Basic.lean b/Foundation/InterpretabilityLogic/Hilbert/Minimal/Basic.lean
+index e9e174b9..6caa84e7 100644
+--- a/Foundation/InterpretabilityLogic/Hilbert/Minimal/Basic.lean
++++ b/Foundation/InterpretabilityLogic/Hilbert/Minimal/Basic.lean
+@@ -14,17 +14,31 @@ open
+   LO.Modal.Entailment
+   LO.InterpretabilityLogic.Entailment
+ 
+-protected inductive Hilbert.Minimal {α} (Ax : Axiom α) : Logic α
+-| protected axm {φ} (s : Substitution _) : φ ∈ Ax → Hilbert.Minimal Ax (φ⟦s⟧)
+-| protected mdp {φ ψ}     : Hilbert.Minimal Ax (φ ➝ ψ) → Hilbert.Minimal Ax φ → Hilbert.Minimal Ax ψ
+-| protected nec {φ}       : Hilbert.Minimal Ax φ → Hilbert.Minimal Ax (□φ)
+-| protected R1 {φ ψ χ}    : Hilbert.Minimal Ax (φ ➝ ψ) → Hilbert.Minimal Ax (χ ▷ φ ➝ χ ▷ ψ)
+-| protected R2 {φ ψ χ}    : Hilbert.Minimal Ax (φ ➝ ψ) → Hilbert.Minimal Ax (ψ ▷ χ ➝ φ ▷ χ)
+-| protected implyK φ ψ    : Hilbert.Minimal Ax $ Axioms.ImplyK φ ψ
+-| protected implyS φ ψ χ  : Hilbert.Minimal Ax $ Axioms.ImplyS φ ψ χ
+-| protected ec φ ψ        : Hilbert.Minimal Ax $ Axioms.ElimContra φ ψ
+-| protected axiomK φ ψ    : Hilbert.Minimal Ax $ Modal.Axioms.K φ ψ
+-| protected axiomL φ      : Hilbert.Minimal Ax $ Modal.Axioms.L φ
++protected inductive Hilbert.MinimalProv {α} (Ax : Axiom α) : Formula α → Prop
++| protected axm {φ} (s : Substitution _) : φ ∈ Ax → Hilbert.MinimalProv Ax (φ⟦s⟧)
++| protected mdp {φ ψ}     : Hilbert.MinimalProv Ax (φ ➝ ψ) → Hilbert.MinimalProv Ax φ → Hilbert.MinimalProv Ax ψ
++| protected nec {φ}       : Hilbert.MinimalProv Ax φ → Hilbert.MinimalProv Ax (□φ)
++| protected R1 {φ ψ χ}    : Hilbert.MinimalProv Ax (φ ➝ ψ) → Hilbert.MinimalProv Ax (χ ▷ φ ➝ χ ▷ ψ)
++| protected R2 {φ ψ χ}    : Hilbert.MinimalProv Ax (φ ➝ ψ) → Hilbert.MinimalProv Ax (ψ ▷ χ ➝ φ ▷ χ)
++| protected implyK φ ψ    : Hilbert.MinimalProv Ax $ Axioms.ImplyK φ ψ
++| protected implyS φ ψ χ  : Hilbert.MinimalProv Ax $ Axioms.ImplyS φ ψ χ
++| protected ec φ ψ        : Hilbert.MinimalProv Ax $ Axioms.ElimContra φ ψ
++| protected axiomK φ ψ    : Hilbert.MinimalProv Ax $ Modal.Axioms.K φ ψ
++| protected axiomL φ      : Hilbert.MinimalProv Ax $ Modal.Axioms.L φ
++
++protected abbrev Hilbert.Minimal {α} (Ax : Axiom α) : Logic α := {φ | Hilbert.MinimalProv Ax φ}
++namespace Hilbert.Minimal
++protected abbrev axm := @Hilbert.MinimalProv.axm
++protected abbrev mdp := @Hilbert.MinimalProv.mdp
++protected abbrev nec := @Hilbert.MinimalProv.nec
++protected abbrev R1 := @Hilbert.MinimalProv.R1
++protected abbrev R2 := @Hilbert.MinimalProv.R2
++protected abbrev implyK := @Hilbert.MinimalProv.implyK
++protected abbrev implyS := @Hilbert.MinimalProv.implyS
++protected abbrev ec := @Hilbert.MinimalProv.ec
++protected abbrev axiomK := @Hilbert.MinimalProv.axiomK
++protected abbrev axiomL := @Hilbert.MinimalProv.axiomL
++end Hilbert.Minimal
+ 
+ namespace Hilbert.Minimal
+ 
+@@ -69,7 +83,7 @@ instance : Logic.Substitution (Hilbert.Minimal Ax) where
+   subst {φ} s h := by
+     rw [Logic.iff_provable] at h ⊢;
+     induction h with
+-    | @axm _ s' ih        => show Hilbert.Minimal Ax _; simpa using Minimal.axm (s := s' ∘ s) ih;
++    | @axm _ s' ih        => show _ ∈ Hilbert.Minimal Ax; simpa using Minimal.axm (s := s' ∘ s) ih;
+     | mdp hφψ hφ ihφψ ihφ => apply Minimal.mdp ihφψ ihφ;
+     | nec hφ ihφ          => apply Minimal.nec ihφ;
+     | R1 hφψ ihφψ         => apply Minimal.R1 ihφψ;
+@@ -134,7 +148,7 @@ variable [DecidableEq α]
+ instance [Ax.HasJ1] : InterpretabilityLogic.Entailment.HasAxiomJ1 (Hilbert.Minimal Ax) where
+   axiomJ1! {φ ψ} := by
+     constructor;
+-    show Hilbert.Minimal Ax _
++    show _ ∈ Hilbert.Minimal Ax
+     simpa [HasJ1.ne_pq] using Hilbert.Minimal.axm
+       (φ := InterpretabilityLogic.Axioms.J1 (.atom (HasJ1.p Ax)) (.atom (HasJ1.q Ax)))
+       (s := λ b => if (HasJ1.p Ax) = b then φ else if (HasJ1.q Ax) = b then ψ else (.atom b))
+@@ -143,7 +157,7 @@ instance [Ax.HasJ1] : InterpretabilityLogic.Entailment.HasAxiomJ1 (Hilbert.Minim
+ instance [Ax.HasJ2] : InterpretabilityLogic.Entailment.HasAxiomJ2 (Hilbert.Minimal Ax) where
+   axiomJ2! {φ ψ χ} := by
+     constructor;
+-    show Hilbert.Minimal Ax _
++    show _ ∈ Hilbert.Minimal Ax
+     simpa [HasJ2.ne_pq, HasJ2.ne_qr, HasJ2.ne_rp.symm] using Hilbert.Minimal.axm
+       (φ := InterpretabilityLogic.Axioms.J2 (.atom (HasJ2.p Ax)) (.atom (HasJ2.q Ax)) (.atom (HasJ2.r Ax)))
+       (s := λ b =>
+@@ -156,7 +170,7 @@ instance [Ax.HasJ2] : InterpretabilityLogic.Entailment.HasAxiomJ2 (Hilbert.Minim
+ instance [Ax.HasJ2Plus] : InterpretabilityLogic.Entailment.HasAxiomJ2Plus (Hilbert.Minimal Ax) where
+   axiomJ2Plus! {φ ψ χ} := by
+     constructor;
+-    show Hilbert.Minimal Ax _
++    show _ ∈ Hilbert.Minimal Ax
+     simpa [HasJ2Plus.ne_pq, HasJ2Plus.ne_qr, HasJ2Plus.ne_rp.symm] using Hilbert.Minimal.axm
+       (φ := InterpretabilityLogic.Axioms.J2Plus (.atom (HasJ2Plus.p Ax)) (.atom (HasJ2Plus.q Ax)) (.atom (HasJ2Plus.r Ax)))
+       (s := λ b =>
+@@ -169,7 +183,7 @@ instance [Ax.HasJ2Plus] : InterpretabilityLogic.Entailment.HasAxiomJ2Plus (Hilbe
+ instance [Ax.HasJ3] : InterpretabilityLogic.Entailment.HasAxiomJ3 (Hilbert.Minimal Ax) where
+   axiomJ3! {φ ψ χ} := by
+     constructor;
+-    show Hilbert.Minimal Ax _
++    show _ ∈ Hilbert.Minimal Ax
+     simpa [HasJ3.ne_pq, HasJ3.ne_qr, HasJ3.ne_rp.symm] using Hilbert.Minimal.axm
+       (φ := InterpretabilityLogic.Axioms.J3 (.atom (HasJ3.p Ax)) (.atom (HasJ3.q Ax)) (.atom (HasJ3.r Ax)))
+       (s := λ b =>
+@@ -182,7 +196,7 @@ instance [Ax.HasJ3] : InterpretabilityLogic.Entailment.HasAxiomJ3 (Hilbert.Minim
+ instance [Ax.HasJ4] : InterpretabilityLogic.Entailment.HasAxiomJ4 (Hilbert.Minimal Ax) where
+   axiomJ4! {φ ψ} := by
+     constructor;
+-    show Hilbert.Minimal Ax _
++    show _ ∈ Hilbert.Minimal Ax
+     simpa [HasJ4.ne_pq] using Hilbert.Minimal.axm
+       (φ := InterpretabilityLogic.Axioms.J4 (.atom (HasJ4.p Ax)) (.atom (HasJ4.q Ax)))
+       (s := λ b => if (HasJ4.p Ax) = b then φ else if (HasJ4.q Ax) = b then ψ else (.atom b))
+@@ -191,7 +205,7 @@ instance [Ax.HasJ4] : InterpretabilityLogic.Entailment.HasAxiomJ4 (Hilbert.Minim
+ instance [Ax.HasJ4Plus] : InterpretabilityLogic.Entailment.HasAxiomJ4Plus (Hilbert.Minimal Ax) where
+   axiomJ4Plus! {φ ψ χ} := by
+     constructor;
+-    show Hilbert.Minimal Ax _
++    show _ ∈ Hilbert.Minimal Ax
+     simpa [HasJ4Plus.ne_pq, HasJ4Plus.ne_qr, HasJ4Plus.ne_rp.symm] using Hilbert.Minimal.axm
+       (φ := InterpretabilityLogic.Axioms.J4Plus (.atom (HasJ4Plus.p Ax)) (.atom (HasJ4Plus.q Ax)) (.atom (HasJ4Plus.r Ax)))
+       (s := λ b =>
+@@ -204,7 +218,7 @@ instance [Ax.HasJ4Plus] : InterpretabilityLogic.Entailment.HasAxiomJ4Plus (Hilbe
+ instance [Ax.HasJ5] : InterpretabilityLogic.Entailment.HasAxiomJ5 (Hilbert.Minimal Ax) where
+   axiomJ5! {φ} := by
+     constructor;
+-    show Hilbert.Minimal Ax _
++    show _ ∈ Hilbert.Minimal Ax
+     simpa using Hilbert.Minimal.axm
+       (φ := InterpretabilityLogic.Axioms.J5 (.atom (HasJ5.p Ax)))
+       (s := λ b => if (HasJ5.p Ax) = b then φ else (.atom b))
+@@ -213,7 +227,7 @@ instance [Ax.HasJ5] : InterpretabilityLogic.Entailment.HasAxiomJ5 (Hilbert.Minim
+ instance [Ax.HasJ6] : InterpretabilityLogic.Entailment.HasAxiomJ6 (Hilbert.Minimal Ax) where
+   axiomJ6! {φ} := by
+     constructor;
+-    show Hilbert.Minimal Ax _
++    show _ ∈ Hilbert.Minimal Ax
+     simpa using Hilbert.Minimal.axm (φ := InterpretabilityLogic.Axioms.J6 (.atom (HasJ6.p Ax)))
+       (s := λ b => if (HasJ6.p Ax) = b then φ else (.atom b))
+       (HasJ6.mem_J6);
+@@ -221,7 +235,7 @@ instance [Ax.HasJ6] : InterpretabilityLogic.Entailment.HasAxiomJ6 (Hilbert.Minim
+ instance [Ax.HasM] : InterpretabilityLogic.Entailment.HasAxiomM (Hilbert.Minimal Ax) where
+   axiomM! {φ ψ χ} := by
+     constructor;
+-    show Hilbert.Minimal Ax _
++    show _ ∈ Hilbert.Minimal Ax
+     simpa [HasM.ne_pq, HasM.ne_qr, HasM.ne_rp.symm] using Hilbert.Minimal.axm
+       (φ := InterpretabilityLogic.Axioms.M (.atom (HasM.p Ax)) (.atom (HasM.q Ax)) (.atom (HasM.r Ax)))
+       (s := λ b =>
+diff --git a/Foundation/InterpretabilityLogic/Veltman/AxiomR.lean b/Foundation/InterpretabilityLogic/Veltman/AxiomR.lean
+index dc700627..79732879 100644
+--- a/Foundation/InterpretabilityLogic/Veltman/AxiomR.lean
++++ b/Foundation/InterpretabilityLogic/Veltman/AxiomR.lean
+@@ -77,11 +77,11 @@ lemma TFAE_HasAxiomR [F.IsIL] : [
+     tfae_have 3 → 1 := Frame.HasAxiomR.of_validate_axiomP₀
+     tfae_finish;
+ 
+-lemma Frame.HasAxiomR.of_validate_axiomR [F.IsIL] (h : F ⊧ Axioms.R (.atom 0) (.atom 1) (.atom 2)) : F.HasAxiomR := TFAE_HasAxiomR.out 1 0 |>.mp h
++lemma Frame.HasAxiomR.of_validate_axiomR [F.IsIL] (h : F ⊧ Axioms.R (.atom 0) (.atom 1) (.atom 2)) : F.HasAxiomR := TFAE_HasAxiomR.out 2 1 |>.mp h
+ 
+ @[simp high, grind .]
+ lemma validate_axiomP₀_of_HasAxiomR [F.IsIL] [F.HasAxiomR] : F ⊧ Axioms.P₀ φ ψ := by
+-  have : F ⊧ Axioms.P₀ (.atom 0) (.atom 1) := TFAE_HasAxiomR.out 0 2 |>.mp (by infer_instance);
++  have : F ⊧ Axioms.P₀ (.atom 0) (.atom 1) := TFAE_HasAxiomR.out 1 3 |>.mp (by infer_instance);
+   apply ValidOnFrame.subst (s := λ n => match n with | 0 => φ | 1 => ψ | _ => ⊥) this;
+ 
+ end LO.InterpretabilityLogic.Veltman
+diff --git a/Foundation/InterpretabilityLogic/Veltman/AxiomW.lean b/Foundation/InterpretabilityLogic/Veltman/AxiomW.lean
+index a3eb2c95..6d31eeff 100644
+--- a/Foundation/InterpretabilityLogic/Veltman/AxiomW.lean
++++ b/Foundation/InterpretabilityLogic/Veltman/AxiomW.lean
+@@ -105,10 +105,10 @@ lemma TFAE_HasAxiomW [F.IsIL] : [
+ 
+ @[simp high, grind .]
+ lemma validate_axiomF_of_HasAxiomW [F.IsIL] [F.HasAxiomW] : F ⊧ Axioms.F φ := by
+-  have : F ⊧ Axioms.F (.atom 0) := TFAE_HasAxiomW.out 0 2 |>.mp (by infer_instance);
++  have : F ⊧ Axioms.F (.atom 0) := TFAE_HasAxiomW.out 1 3 |>.mp (by infer_instance);
+   apply ValidOnFrame.subst (s := λ n => φ) this;
+ 
+-lemma Frame.HasAxiomW.of_validate_axiomW [F.IsIL] (h : F ⊧ Axioms.W (.atom 0) (.atom 1)) : F.HasAxiomW := TFAE_HasAxiomW.out 1 0 |>.mp h
++lemma Frame.HasAxiomW.of_validate_axiomW [F.IsIL] (h : F ⊧ Axioms.W (.atom 0) (.atom 1)) : F.HasAxiomW := TFAE_HasAxiomW.out 2 1 |>.mp h
+ 
+ end LO.InterpretabilityLogic.Veltman
+ end
+diff --git a/Foundation/InterpretabilityLogic/Veltman/Logic/IL_F.lean b/Foundation/InterpretabilityLogic/Veltman/Logic/IL_F.lean
+index bd672cbb..deea8d42 100644
+--- a/Foundation/InterpretabilityLogic/Veltman/Logic/IL_F.lean
++++ b/Foundation/InterpretabilityLogic/Veltman/Logic/IL_F.lean
+@@ -80,7 +80,7 @@ instance : InterpretabilityLogic.IL ⪱ InterpretabilityLogic.IL_F := by
+       . by_contra hC;
+         have : ∀ (x : F.World), (1 : F.World) ≺ x → ¬x ≺[(0 : F.World)] 1 := by
+           simpa [Frame.RS, Relation.Comp, flip]
+-          using Frame.HasAxiomW.of_validate_axiomF hC |>.S_W 0 |>.isIrrefl.irrefl 1;
++          using Frame.HasAxiomW.of_validate_axiomF hC |>.S_W 0 |>.irrefl.irrefl 1;
+         apply @this 2 <;> grind;
+ 
+ end LO.InterpretabilityLogic
+diff --git a/Foundation/InterpretabilityLogic/Veltman/Logic/IL_M.lean b/Foundation/InterpretabilityLogic/Veltman/Logic/IL_M.lean
+index 0dfef813..d6c7b2ea 100644
+--- a/Foundation/InterpretabilityLogic/Veltman/Logic/IL_M.lean
++++ b/Foundation/InterpretabilityLogic/Veltman/Logic/IL_M.lean
+@@ -73,18 +73,22 @@ instance : InterpretabilityLogic.IL_R_W ⪱ InterpretabilityLogic.IL_M := by
+           S_J1 := by grind;
+           S_J2 := by grind;
+           S_J4 := by grind;
+-          S_J5 := by grind;
++          S_J5 := by dsimp [Frame.SRel']; omega;
+           S_R := by grind;
+           S_W {w} := by
+             apply Finite.converseWellFounded_of_trans_irrefl';
+             . infer_instance
+             . rintro x y z ⟨a, Rxa, Sway⟩ ⟨b, Ryb, Rwbz⟩;
+               use a;
+-              grind;
++              constructor;
++              . exact Rxa;
++              . dsimp [Frame.SRel'] at *; omega;
+             . exact ⟨by
+                 intro x
+                 dsimp [Frame.RS, Relation.Comp]
+-                grind
++                rintro ⟨a, hxa, hwa⟩
++                dsimp [Frame.SRel'] at hxa hwa
++                omega
+               ⟩
+         }
+       . by_contra hC;
+diff --git "a/Foundation/InterpretabilityLogic/Veltman/Logic/IL_M\342\202\200_W.lean" "b/Foundation/InterpretabilityLogic/Veltman/Logic/IL_M\342\202\200_W.lean"
+index d71b0994..c52ffa84 100644
+--- "a/Foundation/InterpretabilityLogic/Veltman/Logic/IL_M\342\202\200_W.lean"
++++ "b/Foundation/InterpretabilityLogic/Veltman/Logic/IL_M\342\202\200_W.lean"
+@@ -71,7 +71,7 @@ instance : InterpretabilityLogic.IL_M₀ ⪱ InterpretabilityLogic.IL_M₀_W :=
+       . by_contra hC;
+         have : ∀ (x : F.World), (1 : F.World) ≺ x → ¬x ≺[(0 : F.World)] 1 := by
+           simpa [Frame.RS, Relation.Comp, flip]
+-          using Frame.HasAxiomW.of_validate_axiomW hC |>.S_W 0 |>.isIrrefl.irrefl 1;
++          using Frame.HasAxiomW.of_validate_axiomW hC |>.S_W 0 |>.irrefl.irrefl 1;
+         apply @this 2 <;> grind;
+ 
+ end LO.InterpretabilityLogic
+diff --git a/Foundation/InterpretabilityLogic/Veltman/Logic/IL_P.lean b/Foundation/InterpretabilityLogic/Veltman/Logic/IL_P.lean
+index 7d1bbf19..80d5ab3d 100644
+--- a/Foundation/InterpretabilityLogic/Veltman/Logic/IL_P.lean
++++ b/Foundation/InterpretabilityLogic/Veltman/Logic/IL_P.lean
+@@ -71,7 +71,7 @@ instance : InterpretabilityLogic.IL_R_W ⪱ InterpretabilityLogic.IL_P := by
+           S_J1 := by grind;
+           S_J2 := by grind;
+           S_J4 := by grind;
+-          S_J5 := by grind;
++          S_J5 := by dsimp [Frame.SRel']; omega;
+           S_W {w} := by
+             apply Finite.converseWellFounded_of_trans_irrefl';
+             . infer_instance
+diff --git a/Foundation/InterpretabilityLogic/Veltman/Logic/IL_R_W.lean b/Foundation/InterpretabilityLogic/Veltman/Logic/IL_R_W.lean
+index cbd03bd8..7e8a83d4 100644
+--- a/Foundation/InterpretabilityLogic/Veltman/Logic/IL_R_W.lean
++++ b/Foundation/InterpretabilityLogic/Veltman/Logic/IL_R_W.lean
+@@ -56,7 +56,7 @@ instance : InterpretabilityLogic.IL_M₀_W ⪱ InterpretabilityLogic.IL_R_W := b
+       let F : Veltman.Frame := {
+         toKripkeFrame := ⟨Fin 5, λ x y => (x = 0 ∧ 0 < y) ∨ (x = 1 ∧ (y = 2 ∨ y = 4)) ∨ (x = 3 ∧ y = 4)⟩
+         isGL := Modal.Kripke.Frame.isGL_of_isFiniteGL {
+-          trans := by grind;
++          trans := by dsimp; omega;
+           irrefl := by grind;
+         }
+         S w x y :=
+@@ -69,7 +69,7 @@ instance : InterpretabilityLogic.IL_M₀_W ⪱ InterpretabilityLogic.IL_R_W := b
+         S_J1 := by grind;
+         S_J2 := by grind;
+         S_J4 := by grind;
+-        S_J5 := by grind;
++        S_J5 := by dsimp [Frame.SRel', F]; omega;
+         S_M₀ := by grind;
+         S_W {w} := by
+           apply Finite.converseWellFounded_of_trans_irrefl';
+@@ -83,7 +83,9 @@ instance : InterpretabilityLogic.IL_M₀_W ⪱ InterpretabilityLogic.IL_R_W := b
+           . exact ⟨by
+               intro x
+               dsimp [Frame.RS, Relation.Comp]
+-              grind
++              rintro ⟨a, hxa, hwa⟩
++              dsimp [Frame.SRel', F] at hxa hwa
++              omega
+             ⟩
+       }
+       use F;
+@@ -126,7 +128,7 @@ instance «IL_R ⪱ IL_R_W» : InterpretabilityLogic.IL_R ⪱ InterpretabilityLo
+       . by_contra hC;
+         have : ∀ (x : F.World), (1 : F.World) ≺ x → ¬x ≺[(0 : F.World)] 1 := by
+           simpa [Frame.RS, Relation.Comp, flip]
+-          using Frame.HasAxiomW.of_validate_axiomW hC |>.S_W 0 |>.isIrrefl.irrefl 1;
++          using Frame.HasAxiomW.of_validate_axiomW hC |>.S_W 0 |>.irrefl.irrefl 1;
+         apply @this 2 <;> grind;
+ 
+ end LO.InterpretabilityLogic
+diff --git a/Foundation/Logic/Decidability.lean b/Foundation/Logic/Decidability.lean
+index 8cc4f7c9..b0734a6a 100644
+--- a/Foundation/Logic/Decidability.lean
++++ b/Foundation/Logic/Decidability.lean
+@@ -14,7 +14,7 @@ variable {F S : Type*} [Primcodable F] [Entailment S F]
+ variable (𝓢 : S)
+ 
+ class Decidable where
+-  dec : ComputablePred (theory 𝓢)
++  dec : ComputablePred (· ∈ theory 𝓢)
+ 
+ def Undecidable := ¬Decidable 𝓢
+ 
+@@ -24,7 +24,10 @@ class EssentiallyUndecidable [LogicalConnective F] where
+ variable {𝓢}
+ 
+ lemma decidable_of_incomplete : Inconsistent 𝓢 → Decidable 𝓢 :=
+-  fun h ↦ ⟨by rw [h.theory_eq]; exact ComputablePred.const _⟩
++  fun h ↦ ⟨by
++    have heq : (· ∈ theory 𝓢) = fun _ => True := funext fun φ => by simp [h.theory_eq]
++    rw [heq]
++    exact ComputablePred.const _⟩
+ 
+ end
+ 
+diff --git a/Foundation/Logic/LogicSymbol.lean b/Foundation/Logic/LogicSymbol.lean
+index c90c5bf1..50f9d9da 100644
+--- a/Foundation/Logic/LogicSymbol.lean
++++ b/Foundation/Logic/LogicSymbol.lean
+@@ -208,8 +208,6 @@ class Closed {F} [LogicalConnective F] (C : F → Prop) extends AndOrClosed C wh
+   not {f : F} : C f → C (∼f)
+   imply {f g : F} : C f → C g → C (f ➝ g)
+ 
+-attribute [simp] AndOrClosed.verum AndOrClosed.falsum
+-
+ end LogicalConnective
+ 
+ /-
+diff --git a/Foundation/Logic/Predicate/Rew.lean b/Foundation/Logic/Predicate/Rew.lean
+index 7b41fb31..84388410 100644
+--- a/Foundation/Logic/Predicate/Rew.lean
++++ b/Foundation/Logic/Predicate/Rew.lean
+@@ -579,13 +579,13 @@ lemma shift_comp_subst1 (t : SyntacticSemiterm L n₂) :
+   · exact IsEmpty.elim e x
+ 
+ lemma rewrite_comp_free_eq_subst (t : SyntacticTerm L) :
+-    (rewrite (t :>ₙ Semiterm.fvar)).comp free = subst ![t] := by ext x <;> simp [comp_app]
++    (rewrite (t :>ₙ Semiterm.fvar)).comp free = subst ![t] := by ext x <;> simp [comp_app, Fin.eq_zero]
+ 
+ lemma rewrite_comp_shift_eq_id (t : SyntacticTerm L) :
+     (rewrite (t :>ₙ Semiterm.fvar)).comp shift = Rew.id := by ext x <;> simp [comp_app]
+ 
+ @[simp] lemma subst_mbar_zero_comp_shift_eq_free :
+-    (subst (L := L) ![&0]).comp shift = free := by ext x <;> simp [comp_app]
++    (subst (L := L) ![&0]).comp shift = free := by ext x <;> simp [comp_app, Fin.eq_zero]
+ 
+ @[simp] lemma subst_comp_bShift_eq_id (v : Fin 1 → Semiterm L ξ 0) :
+     (subst (L := L) v).comp bShift = Rew.id := by
+@@ -610,7 +610,7 @@ lemma free_comp_subst_eq_subst_comp_shift {n'} (w : Fin n' → SyntacticSemiterm
+ 
+ lemma rewrite_comp_fix_eq_subst (t) :
+     ((rewrite (t :>ₙ (&·))).comp free : SyntacticRew L 1 0) = subst ![t] := by
+-  ext x <;> simp [comp_app]
++  ext x <;> simp [comp_app, Fin.eq_zero]
+ 
+ lemma bShift_eq_rewrite :
+     (Rew.bShift : SyntacticRew L 0 1) = Rew.subst ![] := by
+@@ -957,7 +957,7 @@ lemma shift_injective : Function.Injective fun φ : S n ↦ shift φ :=
+ lemma free_rewrite_eq (f : ℕ → SyntacticTerm L) (φ : S 1) :
+     free ((Rew.rewrite fun x ↦ Rew.bShift (f x)) ▹ φ) =
+     Rew.rewrite (&0 :>ₙ fun x ↦ Rew.shift (f x)) ▹ free φ := by
+-  simpa [← comp_app] using smul_ext' <| by ext x <;> simp [Rew.comp_app]
++  simpa [← comp_app] using smul_ext' <| by ext x <;> simp [Rew.comp_app, Fin.eq_zero]
+ 
+ lemma shift_rewrite_eq (f : ℕ → SyntacticTerm L) (φ : S 0) :
+     shift (Rew.rewrite f ▹ φ) = (Rew.rewrite (&0 :>ₙ fun x ↦ Rew.shift (f x))) ▹ shift φ := by
+@@ -988,7 +988,7 @@ lemma rewrite_subst_nil (f : ℕ → SyntacticTerm L) (φ : S 0) :
+ 
+ lemma rewrite_free_eq_subst (t : SyntacticTerm L) (φ : S 1) :
+     Rew.rewrite (t :>ₙ fun x ↦ &x) ▹ free φ = φ/[t] := by
+-  simpa [←comp_app] using smul_ext' <| by ext x <;> simp [Rew.comp_app]
++  simpa [←comp_app] using smul_ext' <| by ext x <;> simp [Rew.comp_app, Fin.eq_zero]
+ 
+ def shiftEmb : S n ↪ S n where
+   toFun := shift
+@@ -1063,6 +1063,7 @@ variable {S : ℕ → Type*} [LCWQ S] [SyntacticRewriting L S S] [LawfulSyntacti
+   apply smul_ext'
+   ext x
+   · simp
++    exact (Fin.eq_zero x).symm
+   · simp
+ 
+ end Rewriting
+diff --git a/Foundation/Logic/Semantics.lean b/Foundation/Logic/Semantics.lean
+index 42745b60..9a0425e0 100644
+--- a/Foundation/Logic/Semantics.lean
++++ b/Foundation/Logic/Semantics.lean
+@@ -208,7 +208,7 @@ instance empty' (𝓜 : M) : 𝓜 ⊧* (∅ : Set F) := ⟨by simp⟩
+     𝓜 ⊧* Set.range φ ↔ ∀ i, 𝓜 ⊧ φ i := by simp [modelsSet_iff]
+ 
+ @[simp] lemma setOf_iff {P : F → Prop} {𝓜 : M} :
+-    𝓜 ⊧* setOf P ↔ ∀ φ, P φ → 𝓜 ⊧ φ := by
++    𝓜 ⊧* Set.ofPred P ↔ ∀ φ, P φ → 𝓜 ⊧ φ := by
+   rw [modelsSet_iff]
+   constructor
+   · intro h φ hφ; exact h hφ
+@@ -224,7 +224,7 @@ lemma Satisfiable.of_subset {T U : Set F} (h : Satisfiable M U) (ss : T ⊆ U) :
+ 
+ variable (M)
+ 
+-instance [Semantics M F] : Semantics (Set M) F := ⟨fun s φ ↦ ∀ ⦃𝓜⦄, 𝓜 ∈ s → 𝓜 ⊧ φ⟩
++instance : Semantics (Set M) F := ⟨fun s φ ↦ ∀ ⦃𝓜⦄, 𝓜 ∈ s → 𝓜 ⊧ φ⟩
+ 
+ @[simp] lemma empty_models (φ : F) : (∅ : Set M) ⊧ φ := by rintro h; simp
+ 
+@@ -289,7 +289,7 @@ lemma subset_of_le {T : ℕ → Set F} (H : Cumulative T)
+ 
+ lemma finset_mem {T : ℕ → Set F}
+     (H : Cumulative T) {u : Finset F} (hu : ↑u ⊆ ⋃ s, T s) : ∃ s, ↑u ⊆ T s := by
+-  haveI := Classical.decEq
++  let := Classical.decEq
+   induction u using Finset.induction
+   case empty => exact ⟨0, by simp⟩
+   case insert φ u _ ih =>
+@@ -329,7 +329,7 @@ lemma conseq_compact [LogicalConnective F] [Semantics.Tarski M] [DecidableEq F]
+   constructor
+   · intro ⟨u, ss, hu⟩
+     refine ⟨Finset.erase u (∼φ), by simp [ss],?_⟩
+-    simp only [Finset.coe_erase, Set.insert_diff_singleton]
++    simp only [Finset.coe_erase, Set.insert_sdiff_singleton]
+     intro h; exact hu (Semantics.Satisfiable.of_subset h (by simp))
+   · intro ⟨u, ss, hu⟩
+     exact ⟨insert (∼φ) u,
+diff --git a/Foundation/Meta/Lit.lean b/Foundation/Meta/Lit.lean
+index a17365c6..ac32aa90 100644
+--- a/Foundation/Meta/Lit.lean
++++ b/Foundation/Meta/Lit.lean
+@@ -1,7 +1,11 @@
+ module
+ 
+ public import Foundation.Meta.Qq
++public import Qq.Typ
+ public import Foundation.Logic.LogicSymbol
++public import Lean.Expr
++public import Lean.MetavarContext
++public import Lean.Meta.Basic
+ 
+ public section
+ 
+diff --git a/Foundation/Modal/Boxdot/GL_S.lean b/Foundation/Modal/Boxdot/GL_S.lean
+index a71fa730..07cf3e78 100644
+--- a/Foundation/Modal/Boxdot/GL_S.lean
++++ b/Foundation/Modal/Boxdot/GL_S.lean
+@@ -12,7 +12,7 @@ open Kripke Formula.Kripke
+ 
+ variable {φ : Formula _}
+ 
+-lemma iff_provable_rflSubformula_GL_provable_S : Modal.GL ⊢ (φ.rflSubformula.conj ➝ φ) ↔ Modal.S ⊢ φ := ProvabilityLogic.GL_S_TFAE (T := 𝗜𝚺₁) |>.out 0 1
++lemma iff_provable_rflSubformula_GL_provable_S : Modal.GL ⊢ (φ.rflSubformula.conj ➝ φ) ↔ Modal.S ⊢ φ := ProvabilityLogic.GL_S_TFAE (T := 𝗜𝚺₁) |>.out 1 2
+ 
+ lemma iff_provable_boxdot_GL_provable_boxdot_S : Modal.GL ⊢ φᵇ ↔ Modal.S ⊢ φᵇ := by
+   constructor;
+diff --git a/Foundation/Modal/Hilbert/GL_K4Loeb_K4Henkin_K4Hen.lean b/Foundation/Modal/Hilbert/GL_K4Loeb_K4Henkin_K4Hen.lean
+index 0d9216bf..ce889643 100644
+--- a/Foundation/Modal/Hilbert/GL_K4Loeb_K4Henkin_K4Hen.lean
++++ b/Foundation/Modal/Hilbert/GL_K4Loeb_K4Henkin_K4Hen.lean
+@@ -56,17 +56,17 @@ theorem provable_GL_TFAE : [
+ instance : Modal.GL ≊ Modal.K4Loeb := by
+   apply Logic.equiv_of_provable;
+   intro φ;
+-  apply provable_GL_TFAE.out 0 1;
++  apply provable_GL_TFAE.out 1 2;
+ 
+ instance : Modal.GL ≊ Modal.K4Henkin := by
+   apply Logic.equiv_of_provable;
+   intro φ;
+-  apply provable_GL_TFAE.out 0 2;
++  apply provable_GL_TFAE.out 1 3;
+ 
+ instance : Modal.GL ≊ Modal.K4Hen := by
+   apply Entailment.Equiv.iff.mpr;
+   intro φ;
+-  apply provable_GL_TFAE.out 0 3;
++  apply provable_GL_TFAE.out 1 4;
+ 
+ end LO.Modal
+ end
+diff --git a/Foundation/Modal/Hilbert/Normal/Basic.lean b/Foundation/Modal/Hilbert/Normal/Basic.lean
+index dbdc7257..04e6bfdb 100644
+--- a/Foundation/Modal/Hilbert/Normal/Basic.lean
++++ b/Foundation/Modal/Hilbert/Normal/Basic.lean
+@@ -16,13 +16,23 @@ namespace LO.Modal
+ 
+ open LO.Entailment LO.Modal.Entailment
+ 
+-inductive Hilbert.Normal {α} (Ax : Axiom α) : Logic α
+-| axm {φ} (s : Substitution _) : φ ∈ Ax → Normal Ax (φ⟦s⟧)
+-| mdp {φ ψ}     : Normal Ax (φ ➝ ψ) → Normal Ax φ → Normal Ax ψ
+-| nec {φ}       : Normal Ax φ → Normal Ax (□φ)
+-| implyK φ ψ    : Normal Ax $ Axioms.ImplyK φ ψ
+-| implyS φ ψ χ  : Normal Ax $ Axioms.ImplyS φ ψ χ
+-| ec φ ψ        : Normal Ax $ Axioms.ElimContra φ ψ
++inductive Hilbert.NormalProv {α} (Ax : Axiom α) : Formula α → Prop
++| axm {φ} (s : Substitution _) : φ ∈ Ax → NormalProv Ax (φ⟦s⟧)
++| mdp {φ ψ}     : NormalProv Ax (φ ➝ ψ) → NormalProv Ax φ → NormalProv Ax ψ
++| nec {φ}       : NormalProv Ax φ → NormalProv Ax (□φ)
++| implyK φ ψ    : NormalProv Ax $ Axioms.ImplyK φ ψ
++| implyS φ ψ χ  : NormalProv Ax $ Axioms.ImplyS φ ψ χ
++| ec φ ψ        : NormalProv Ax $ Axioms.ElimContra φ ψ
++
++abbrev Hilbert.Normal {α} (Ax : Axiom α) : Logic α := {φ | Hilbert.NormalProv Ax φ}
++namespace Hilbert.Normal
++abbrev axm := @Hilbert.NormalProv.axm
++abbrev mdp := @Hilbert.NormalProv.mdp
++abbrev nec := @Hilbert.NormalProv.nec
++abbrev implyK := @Hilbert.NormalProv.implyK
++abbrev implyS := @Hilbert.NormalProv.implyS
++abbrev ec := @Hilbert.NormalProv.ec
++end Hilbert.Normal
+ 
+ namespace Hilbert.Normal
+ 
+@@ -31,7 +41,7 @@ variable {Ax Ax₁ Ax₂ : Axiom α}
+ @[grind <=]
+ lemma axm' {φ} (h : φ ∈ Ax) : Normal Ax ⊢ φ := by
+   apply Logic.iff_provable.mpr;
+-  show Normal Ax _
++  show _ ∈ Normal Ax
+   simpa using axm (s := .id) h;
+ 
+ @[grind <=] lemma axm! {φ} (s : Substitution _) (h : φ ∈ Ax) : Normal Ax ⊢ φ⟦s⟧ := by
+@@ -57,7 +67,7 @@ instance : Logic.Substitution (Hilbert.Normal Ax) where
+   subst {φ} s h := by
+     rw [Logic.iff_provable] at h ⊢;
+     induction h with
+-    | @axm _ s' ih => show Normal Ax _; simpa using axm (s := s' ∘ s) ih;
++    | @axm _ s' ih => show _ ∈ Normal Ax; simpa using axm (s := s' ∘ s) ih;
+     | mdp hφψ hφ ihφψ ihφ => apply mdp ihφψ ihφ;
+     | nec hφ ihφ => apply nec ihφ;
+     | implyK φ ψ => apply implyK;
+@@ -113,7 +123,7 @@ variable [DecidableEq α]
+ instance [Ax.HasK] : Entailment.HasAxiomK (Hilbert.Normal Ax) where
+   K φ ψ := by
+     constructor;
+-    show Normal Ax _
++    show _ ∈ Normal Ax
+     simpa [HasK.ne_pq] using Hilbert.Normal.axm
+       (φ := Axioms.K (.atom (HasK.p Ax)) (.atom (HasK.q Ax)))
+       (s := λ b => if (HasK.p Ax) = b then φ else if (HasK.q Ax) = b then ψ else (.atom b))
+@@ -123,7 +133,7 @@ instance [Ax.HasK] : Logic.IsNormal (Hilbert.Normal Ax) where
+ instance [Ax.HasT] : Entailment.HasAxiomT (Hilbert.Normal Ax) where
+   T φ := by
+     constructor;
+-    show Normal Ax _
++    show _ ∈ Normal Ax
+     simpa using Hilbert.Normal.axm
+       (φ := Axioms.T (.atom (HasT.p Ax)))
+       (s := λ b => if (HasT.p Ax) = b then φ else (.atom b))
+@@ -132,7 +142,7 @@ instance [Ax.HasT] : Entailment.HasAxiomT (Hilbert.Normal Ax) where
+ instance [Ax.HasD] : Entailment.HasAxiomD (Hilbert.Normal Ax) where
+   D φ := by
+     constructor;
+-    show Normal Ax _
++    show _ ∈ Normal Ax
+     simpa using Hilbert.Normal.axm
+       (φ := Axioms.D (.atom (HasD.p Ax)))
+       (s := λ b => if (HasD.p Ax) = b then φ else (.atom b))
+@@ -141,13 +151,13 @@ instance [Ax.HasD] : Entailment.HasAxiomD (Hilbert.Normal Ax) where
+ instance [Ax.HasP] : Entailment.HasAxiomP (Hilbert.Normal Ax) where
+   P := by
+     constructor;
+-    show Normal Ax _
++    show _ ∈ Normal Ax
+     simpa using Hilbert.Normal.axm (s := .id) HasP.mem_P
+ 
+ instance [Ax.HasB] : Entailment.HasAxiomB (Hilbert.Normal Ax) where
+   B φ := by
+     constructor;
+-    show Normal Ax _
++    show _ ∈ Normal Ax
+     simpa using Hilbert.Normal.axm
+       (φ := Axioms.B (.atom (HasB.p Ax)))
+       (s := λ b => if (HasB.p Ax) = b then φ else (.atom b))
+@@ -156,7 +166,7 @@ instance [Ax.HasB] : Entailment.HasAxiomB (Hilbert.Normal Ax) where
+ instance [Ax.HasFour] : Entailment.HasAxiomFour (Hilbert.Normal Ax) where
+   Four φ := by
+     constructor;
+-    show Normal Ax _
++    show _ ∈ Normal Ax
+     simpa using Hilbert.Normal.axm
+       (φ := Axioms.Four (.atom (HasFour.p Ax)))
+       (s := λ b => if (HasFour.p Ax) = b then φ else (.atom b))
+@@ -165,7 +175,7 @@ instance [Ax.HasFour] : Entailment.HasAxiomFour (Hilbert.Normal Ax) where
+ instance [Ax.HasFourN n] : Entailment.HasAxiomFourN n (Hilbert.Normal Ax) where
+   FourN φ := by
+     constructor;
+-    show Normal Ax _
++    show _ ∈ Normal Ax
+     simpa [Axioms.FourN] using Hilbert.Normal.axm
+       (φ := Axioms.FourN n (.atom (HasFourN.p n Ax)))
+       (s := λ b => if (HasFourN.p n Ax) = b then φ else (.atom b))
+@@ -174,7 +184,7 @@ instance [Ax.HasFourN n] : Entailment.HasAxiomFourN n (Hilbert.Normal Ax) where
+ instance [Ax.HasFive] : Entailment.HasAxiomFive (Hilbert.Normal Ax) where
+   Five φ := by
+     constructor;
+-    show Normal Ax _
++    show _ ∈ Normal Ax
+     simpa using Hilbert.Normal.axm
+       (φ := Axioms.Five (.atom (HasFive.p Ax)))
+       (s := λ b => if (HasFive.p Ax) = b then φ else (.atom b))
+@@ -183,7 +193,7 @@ instance [Ax.HasFive] : Entailment.HasAxiomFive (Hilbert.Normal Ax) where
+ instance [Ax.HasL] : Entailment.HasAxiomL (Hilbert.Normal Ax) where
+   L φ := by
+     constructor;
+-    show Normal Ax _
++    show _ ∈ Normal Ax
+     simpa using Hilbert.Normal.axm
+       (φ := Axioms.L (.atom (HasL.p Ax)))
+       (s := λ b => if (HasL.p Ax) = b then φ else (.atom b))
+@@ -192,7 +202,7 @@ instance [Ax.HasL] : Entailment.HasAxiomL (Hilbert.Normal Ax) where
+ instance [Ax.HasZ] : Entailment.HasAxiomZ (Hilbert.Normal Ax) where
+   Z φ := by
+     constructor;
+-    show Normal Ax _
++    show _ ∈ Normal Ax
+     simpa using Hilbert.Normal.axm
+       (φ := Axioms.Z (.atom (HasZ.p Ax)))
+       (s := λ b => if (HasZ.p Ax) = b then φ else (.atom b))
+@@ -201,7 +211,7 @@ instance [Ax.HasZ] : Entailment.HasAxiomZ (Hilbert.Normal Ax) where
+ instance [Ax.HasHen] : Entailment.HasAxiomHen (Hilbert.Normal Ax) where
+   Hen φ := by
+     constructor;
+-    show Normal Ax _
++    show _ ∈ Normal Ax
+     simpa using Hilbert.Normal.axm
+       (φ := Axioms.Hen (.atom (HasHen.p Ax)))
+       (s := λ b => if (HasHen.p Ax) = b then φ else (.atom b))
+@@ -210,7 +220,7 @@ instance [Ax.HasHen] : Entailment.HasAxiomHen (Hilbert.Normal Ax) where
+ instance [Ax.HasPoint2] : Entailment.HasAxiomPoint2 (Hilbert.Normal Ax) where
+   Point2 φ := by
+     constructor;
+-    show Normal Ax _
++    show _ ∈ Normal Ax
+     simpa using Hilbert.Normal.axm
+       (φ := Axioms.Point2 (.atom (HasPoint2.p Ax)))
+       (s := λ b => if (HasPoint2.p Ax) = b then φ else (.atom b))
+@@ -219,7 +229,7 @@ instance [Ax.HasPoint2] : Entailment.HasAxiomPoint2 (Hilbert.Normal Ax) where
+ instance [Ax.HasWeakPoint2] : Entailment.HasAxiomWeakPoint2 (Hilbert.Normal Ax) where
+   WeakPoint2 φ ψ := by
+     constructor;
+-    show Normal Ax _
++    show _ ∈ Normal Ax
+     simpa [HasWeakPoint2.ne_pq] using Hilbert.Normal.axm
+       (φ := Axioms.WeakPoint2 (.atom (HasWeakPoint2.p Ax)) (.atom (HasWeakPoint2.q Ax)))
+       (s := λ b => if (HasWeakPoint2.p Ax) = b then φ else if (HasWeakPoint2.q Ax) = b then ψ else (.atom b))
+@@ -228,7 +238,7 @@ instance [Ax.HasWeakPoint2] : Entailment.HasAxiomWeakPoint2 (Hilbert.Normal Ax)
+ instance [Ax.HasPoint3] : Entailment.HasAxiomPoint3 (Hilbert.Normal Ax) where
+   Point3 φ ψ := by
+     constructor;
+-    show Normal Ax _
++    show _ ∈ Normal Ax
+     simpa [HasPoint3.ne_pq] using Hilbert.Normal.axm
+       (φ := Axioms.Point3 (.atom (HasPoint3.p Ax)) (.atom (HasPoint3.q Ax)))
+       (s := λ b => if (HasPoint3.p Ax) = b then φ else if (HasPoint3.q Ax) = b then ψ else (.atom b))
+@@ -237,7 +247,7 @@ instance [Ax.HasPoint3] : Entailment.HasAxiomPoint3 (Hilbert.Normal Ax) where
+ instance [Ax.HasWeakPoint3] : Entailment.HasAxiomWeakPoint3 (Hilbert.Normal Ax) where
+   WeakPoint3 φ ψ := by
+     constructor;
+-    show Normal Ax _
++    show _ ∈ Normal Ax
+     simpa [HasWeakPoint3.ne_pq] using Hilbert.Normal.axm
+       (φ := Axioms.WeakPoint3 (.atom (HasWeakPoint3.p Ax)) (.atom (HasWeakPoint3.q Ax)))
+       (s := λ b => if (HasWeakPoint3.p Ax) = b then φ else if (HasWeakPoint3.q Ax) = b then ψ else (.atom b))
+@@ -246,7 +256,7 @@ instance [Ax.HasWeakPoint3] : Entailment.HasAxiomWeakPoint3 (Hilbert.Normal Ax)
+ instance [Ax.HasPoint4] : Entailment.HasAxiomPoint4 (Hilbert.Normal Ax) where
+   Point4 φ := by
+     constructor;
+-    show Normal Ax _
++    show _ ∈ Normal Ax
+     simpa using Hilbert.Normal.axm
+       (φ := Axioms.Point4 (.atom (HasPoint4.p Ax)))
+       (s := λ b => if (HasPoint4.p Ax) = b then φ else (.atom b))
+@@ -255,7 +265,7 @@ instance [Ax.HasPoint4] : Entailment.HasAxiomPoint4 (Hilbert.Normal Ax) where
+ instance [Ax.HasGrz] : Entailment.HasAxiomGrz (Hilbert.Normal Ax) where
+   Grz φ := by
+     constructor;
+-    show Normal Ax _
++    show _ ∈ Normal Ax
+     simpa using Hilbert.Normal.axm
+       (φ := Axioms.Grz (.atom (HasGrz.p Ax)))
+       (s := λ b => if (HasGrz.p Ax) = b then φ else (.atom b))
+@@ -264,7 +274,7 @@ instance [Ax.HasGrz] : Entailment.HasAxiomGrz (Hilbert.Normal Ax) where
+ instance [Ax.HasDum] : Entailment.HasAxiomDum (Hilbert.Normal Ax) where
+   Dum φ := by
+     constructor;
+-    show Normal Ax _
++    show _ ∈ Normal Ax
+     simpa using Hilbert.Normal.axm
+       (φ := Axioms.Dum (.atom (HasDum.p Ax)))
+       (s := λ b => if (HasDum.p Ax) = b then φ  else (.atom b))
+@@ -273,7 +283,7 @@ instance [Ax.HasDum] : Entailment.HasAxiomDum (Hilbert.Normal Ax) where
+ instance [Ax.HasTc] : Entailment.HasAxiomTc (Hilbert.Normal Ax) where
+   Tc φ := by
+     constructor;
+-    show Normal Ax _
++    show _ ∈ Normal Ax
+     simpa using Hilbert.Normal.axm
+       (φ := Axioms.Tc (.atom (HasTc.p Ax)))
+       (s := λ b => if (HasTc.p Ax) = b then φ else (.atom b))
+@@ -282,7 +292,7 @@ instance [Ax.HasTc] : Entailment.HasAxiomTc (Hilbert.Normal Ax) where
+ instance [Ax.HasVer] : Entailment.HasAxiomVer (Hilbert.Normal Ax) where
+   Ver φ := by
+     constructor;
+-    show Normal Ax _
++    show _ ∈ Normal Ax
+     simpa using Hilbert.Normal.axm
+       (φ := Axioms.Ver (.atom (HasVer.p Ax)))
+       (s := λ b => if (HasVer.p Ax) = b then φ else (.atom b))
+@@ -291,7 +301,7 @@ instance [Ax.HasVer] : Entailment.HasAxiomVer (Hilbert.Normal Ax) where
+ instance [Ax.HasMcK] : Entailment.HasAxiomMcK (Hilbert.Normal Ax) where
+   McK φ := by
+     constructor;
+-    show Normal Ax _
++    show _ ∈ Normal Ax
+     simpa using Hilbert.Normal.axm
+       (φ := Axioms.McK (.atom (HasMcK.p Ax)))
+       (s := λ b => if (HasMcK.p Ax) = b then φ else (.atom b))
+@@ -300,7 +310,7 @@ instance [Ax.HasMcK] : Entailment.HasAxiomMcK (Hilbert.Normal Ax) where
+ instance [Ax.HasMk] : Entailment.HasAxiomMk (Hilbert.Normal Ax) where
+   Mk φ ψ := by
+     constructor;
+-    show Normal Ax _
++    show _ ∈ Normal Ax
+     simpa [HasMk.ne_pq] using Hilbert.Normal.axm
+       (φ := Axioms.Mk (.atom (HasMk.p Ax)) (.atom (HasMk.q Ax)))
+       (s := λ b => if (HasMk.p Ax) = b then φ else if (HasMk.q Ax) = b then ψ else (.atom b))
+@@ -309,7 +319,7 @@ instance [Ax.HasMk] : Entailment.HasAxiomMk (Hilbert.Normal Ax) where
+ instance [Ax.HasH1] : Entailment.HasAxiomH (Hilbert.Normal Ax) where
+   H1 φ := by
+     constructor;
+-    show Normal Ax _
++    show _ ∈ Normal Ax
+     simpa using Hilbert.Normal.axm
+       (φ := Axioms.H (.atom (HasH1.p Ax)))
+       (s := λ b => if (HasH1.p Ax) = b then φ else (.atom b))
+@@ -318,7 +328,7 @@ instance [Ax.HasH1] : Entailment.HasAxiomH (Hilbert.Normal Ax) where
+ instance [Ax.HasGeach g] : Entailment.HasAxiomGeach g (Hilbert.Normal Ax) where
+   Geach φ := by
+     constructor;
+-    show Normal Ax _
++    show _ ∈ Normal Ax
+     simpa using Hilbert.Normal.axm
+       (φ := Axioms.Geach g (.atom (HasGeach.p g Ax)))
+       (s := λ b => if (HasGeach.p g Ax) = b then φ else (.atom b))
+diff --git a/Foundation/Modal/Hilbert/WithHenkin/Basic.lean b/Foundation/Modal/Hilbert/WithHenkin/Basic.lean
+index 893ba46a..515c9baa 100644
+--- a/Foundation/Modal/Hilbert/WithHenkin/Basic.lean
++++ b/Foundation/Modal/Hilbert/WithHenkin/Basic.lean
+@@ -11,14 +11,25 @@ namespace LO.Modal
+ 
+ open LO.Entailment LO.Modal.Entailment
+ 
+-inductive Hilbert.WithHenkin {α} (Ax : Axiom α) : Logic α
+-| axm {φ} (s : Substitution _) : φ ∈ Ax → WithHenkin Ax (φ⟦s⟧)
+-| mdp {φ ψ}     : WithHenkin Ax (φ ➝ ψ) → WithHenkin Ax φ → WithHenkin Ax ψ
+-| nec {φ}       : WithHenkin Ax φ → WithHenkin Ax (□φ)
+-| henkin {φ}    : WithHenkin Ax (□φ ⭤ φ) → WithHenkin Ax φ
+-| implyK φ ψ    : WithHenkin Ax $ Axioms.ImplyK φ ψ
+-| implyS φ ψ χ  : WithHenkin Ax $ Axioms.ImplyS φ ψ χ
+-| ec φ ψ        : WithHenkin Ax $ Axioms.ElimContra φ ψ
++inductive Hilbert.WithHenkinProv {α} (Ax : Axiom α) : Formula α → Prop
++| axm {φ} (s : Substitution _) : φ ∈ Ax → WithHenkinProv Ax (φ⟦s⟧)
++| mdp {φ ψ}     : WithHenkinProv Ax (φ ➝ ψ) → WithHenkinProv Ax φ → WithHenkinProv Ax ψ
++| nec {φ}       : WithHenkinProv Ax φ → WithHenkinProv Ax (□φ)
++| henkin {φ}    : WithHenkinProv Ax (□φ ⭤ φ) → WithHenkinProv Ax φ
++| implyK φ ψ    : WithHenkinProv Ax $ Axioms.ImplyK φ ψ
++| implyS φ ψ χ  : WithHenkinProv Ax $ Axioms.ImplyS φ ψ χ
++| ec φ ψ        : WithHenkinProv Ax $ Axioms.ElimContra φ ψ
++
++abbrev Hilbert.WithHenkin {α} (Ax : Axiom α) : Logic α := {φ | Hilbert.WithHenkinProv Ax φ}
++namespace Hilbert.WithHenkin
++abbrev axm := @Hilbert.WithHenkinProv.axm
++abbrev mdp := @Hilbert.WithHenkinProv.mdp
++abbrev nec := @Hilbert.WithHenkinProv.nec
++abbrev henkin := @Hilbert.WithHenkinProv.henkin
++abbrev implyK := @Hilbert.WithHenkinProv.implyK
++abbrev implyS := @Hilbert.WithHenkinProv.implyS
++abbrev ec := @Hilbert.WithHenkinProv.ec
++end Hilbert.WithHenkin
+ 
+ namespace Hilbert.WithHenkin
+ 
+@@ -50,7 +61,7 @@ instance : Logic.Substitution (Hilbert.WithHenkin Ax) where
+   subst {φ} s h := by
+     rw [Logic.iff_provable] at h ⊢;
+     induction h with
+-    | @axm _ s' ih => show WithHenkin Ax _; simpa using axm (s := s' ∘ s) ih;
++    | @axm _ s' ih => show _ ∈ WithHenkin Ax; simpa using axm (s := s' ∘ s) ih;
+     | mdp hφψ hφ ihφψ ihφ => apply mdp ihφψ ihφ;
+     | nec hφ ihφ => apply nec ihφ;
+     | henkin hφψ ihφψ => apply henkin ihφψ;
+@@ -109,7 +120,7 @@ variable [DecidableEq α]
+ instance instHasAxiomK [Ax.HasK] : Entailment.HasAxiomK (Hilbert.WithHenkin Ax) where
+   K φ ψ := by
+     constructor;
+-    show WithHenkin Ax _
++    show _ ∈ WithHenkin Ax
+     simpa [HasK.ne_pq] using Hilbert.WithHenkin.axm
+       (φ := Axioms.K (.atom (HasK.p Ax)) (.atom (HasK.q Ax)))
+       (s := λ b => if (HasK.p Ax) = b then φ else if (HasK.q Ax) = b then ψ else (.atom b))
+@@ -118,7 +129,7 @@ instance instHasAxiomK [Ax.HasK] : Entailment.HasAxiomK (Hilbert.WithHenkin Ax)
+ instance instHasAxiomFour [Ax.HasFour] : Entailment.HasAxiomFour (Hilbert.WithHenkin Ax) where
+   Four φ := by
+     constructor;
+-    show WithHenkin Ax _
++    show _ ∈ WithHenkin Ax
+     simpa using Hilbert.WithHenkin.axm
+       (φ := Axioms.Four (.atom (HasFour.p Ax)))
+       (s := λ b => if (HasFour.p Ax) = b then φ else (.atom b))
+diff --git a/Foundation/Modal/Hilbert/WithLoeb/Basic.lean b/Foundation/Modal/Hilbert/WithLoeb/Basic.lean
+index 5a8b777c..cf6edafe 100644
+--- a/Foundation/Modal/Hilbert/WithLoeb/Basic.lean
++++ b/Foundation/Modal/Hilbert/WithLoeb/Basic.lean
+@@ -11,14 +11,25 @@ namespace LO.Modal
+ 
+ open LO.Entailment LO.Modal.Entailment
+ 
+-inductive Hilbert.WithLoeb {α} (Ax : Axiom α) : Logic α
+-| axm {φ} (s : Substitution _) : φ ∈ Ax → WithLoeb Ax (φ⟦s⟧)
+-| mdp {φ ψ}     : WithLoeb Ax (φ ➝ ψ) → WithLoeb Ax φ → WithLoeb Ax ψ
+-| nec {φ}       : WithLoeb Ax φ → WithLoeb Ax (□φ)
+-| loeb {φ}      : WithLoeb Ax (□φ ➝ φ) → WithLoeb Ax φ
+-| implyK φ ψ    : WithLoeb Ax $ Axioms.ImplyK φ ψ
+-| implyS φ ψ χ  : WithLoeb Ax $ Axioms.ImplyS φ ψ χ
+-| ec φ ψ        : WithLoeb Ax $ Axioms.ElimContra φ ψ
++inductive Hilbert.WithLoebProv {α} (Ax : Axiom α) : Formula α → Prop
++| axm {φ} (s : Substitution _) : φ ∈ Ax → WithLoebProv Ax (φ⟦s⟧)
++| mdp {φ ψ}     : WithLoebProv Ax (φ ➝ ψ) → WithLoebProv Ax φ → WithLoebProv Ax ψ
++| nec {φ}       : WithLoebProv Ax φ → WithLoebProv Ax (□φ)
++| loeb {φ}      : WithLoebProv Ax (□φ ➝ φ) → WithLoebProv Ax φ
++| implyK φ ψ    : WithLoebProv Ax $ Axioms.ImplyK φ ψ
++| implyS φ ψ χ  : WithLoebProv Ax $ Axioms.ImplyS φ ψ χ
++| ec φ ψ        : WithLoebProv Ax $ Axioms.ElimContra φ ψ
++
++abbrev Hilbert.WithLoeb {α} (Ax : Axiom α) : Logic α := {φ | Hilbert.WithLoebProv Ax φ}
++namespace Hilbert.WithLoeb
++abbrev axm := @Hilbert.WithLoebProv.axm
++abbrev mdp := @Hilbert.WithLoebProv.mdp
++abbrev nec := @Hilbert.WithLoebProv.nec
++abbrev loeb := @Hilbert.WithLoebProv.loeb
++abbrev implyK := @Hilbert.WithLoebProv.implyK
++abbrev implyS := @Hilbert.WithLoebProv.implyS
++abbrev ec := @Hilbert.WithLoebProv.ec
++end Hilbert.WithLoeb
+ 
+ namespace Hilbert.WithLoeb
+ 
+@@ -50,7 +61,7 @@ instance : Logic.Substitution (Hilbert.WithLoeb Ax) where
+   subst {φ} s h := by
+     rw [Logic.iff_provable] at h ⊢;
+     induction h with
+-    | @axm _ s' ih => show WithLoeb Ax _; simpa using axm (s := s' ∘ s) ih;
++    | @axm _ s' ih => show _ ∈ WithLoeb Ax; simpa using axm (s := s' ∘ s) ih;
+     | mdp hφψ hφ ihφψ ihφ => apply mdp ihφψ ihφ;
+     | nec hφ ihφ => apply nec ihφ;
+     | loeb hφψ ihφψ => apply loeb ihφψ;
+@@ -109,7 +120,7 @@ variable [DecidableEq α]
+ instance instHasAxiomK [Ax.HasK] : Entailment.HasAxiomK (Hilbert.WithLoeb Ax) where
+   K φ ψ := by
+     constructor;
+-    show WithLoeb Ax _
++    show _ ∈ WithLoeb Ax
+     simpa [HasK.ne_pq] using Hilbert.WithLoeb.axm
+       (φ := Axioms.K (.atom (HasK.p Ax)) (.atom (HasK.q Ax)))
+       (s := λ b => if (HasK.p Ax) = b then φ else if (HasK.q Ax) = b then ψ else (.atom b))
+@@ -118,7 +129,7 @@ instance instHasAxiomK [Ax.HasK] : Entailment.HasAxiomK (Hilbert.WithLoeb Ax) wh
+ instance instHasAxiomFour [Ax.HasFour] : Entailment.HasAxiomFour (Hilbert.WithLoeb Ax) where
+   Four φ := by
+     constructor;
+-    show WithLoeb Ax _
++    show _ ∈ WithLoeb Ax
+     simpa using Hilbert.WithLoeb.axm
+       (φ := Axioms.Four (.atom (HasFour.p Ax)))
+       (s := λ b => if (HasFour.p Ax) = b then φ else (.atom b))
+diff --git a/Foundation/Modal/Hilbert/WithRE/Basic.lean b/Foundation/Modal/Hilbert/WithRE/Basic.lean
+index e51957c8..51785a4e 100644
+--- a/Foundation/Modal/Hilbert/WithRE/Basic.lean
++++ b/Foundation/Modal/Hilbert/WithRE/Basic.lean
+@@ -14,13 +14,23 @@ namespace LO.Modal
+ 
+ open LO.Entailment LO.Modal.Entailment
+ 
+-inductive Hilbert.WithRE {α} (Ax : Axiom α) : Logic α
+-| axm {φ} (s : Substitution _) : φ ∈ Ax → WithRE Ax (φ⟦s⟧)
+-| mdp {φ ψ}     : WithRE Ax (φ ➝ ψ) → WithRE Ax φ → WithRE Ax ψ
+-| re {φ ψ}      : WithRE Ax (φ ⭤ ψ) → WithRE Ax (□φ ⭤ □ψ)
+-| implyK φ ψ    : WithRE Ax $ Axioms.ImplyK φ ψ
+-| implyS φ ψ χ  : WithRE Ax $ Axioms.ImplyS φ ψ χ
+-| ec φ ψ        : WithRE Ax $ Axioms.ElimContra φ ψ
++inductive Hilbert.WithREProv {α} (Ax : Axiom α) : Formula α → Prop
++| axm {φ} (s : Substitution _) : φ ∈ Ax → WithREProv Ax (φ⟦s⟧)
++| mdp {φ ψ}     : WithREProv Ax (φ ➝ ψ) → WithREProv Ax φ → WithREProv Ax ψ
++| re {φ ψ}      : WithREProv Ax (φ ⭤ ψ) → WithREProv Ax (□φ ⭤ □ψ)
++| implyK φ ψ    : WithREProv Ax $ Axioms.ImplyK φ ψ
++| implyS φ ψ χ  : WithREProv Ax $ Axioms.ImplyS φ ψ χ
++| ec φ ψ        : WithREProv Ax $ Axioms.ElimContra φ ψ
++
++abbrev Hilbert.WithRE {α} (Ax : Axiom α) : Logic α := {φ | Hilbert.WithREProv Ax φ}
++namespace Hilbert.WithRE
++abbrev axm := @Hilbert.WithREProv.axm
++abbrev mdp := @Hilbert.WithREProv.mdp
++abbrev re := @Hilbert.WithREProv.re
++abbrev implyK := @Hilbert.WithREProv.implyK
++abbrev implyS := @Hilbert.WithREProv.implyS
++abbrev ec := @Hilbert.WithREProv.ec
++end Hilbert.WithRE
+ 
+ namespace Hilbert.WithRE
+ 
+@@ -49,7 +59,7 @@ instance : Logic.Substitution (Hilbert.WithRE Ax) where
+   subst {φ} s h := by
+     rw [Logic.iff_provable] at h ⊢;
+     induction h with
+-    | @axm _ s' ih => show WithRE Ax _; simpa using axm (s := s' ∘ s) ih;
++    | @axm _ s' ih => show _ ∈ WithRE Ax; simpa using axm (s := s' ∘ s) ih;
+     | mdp hφψ hφ ihφψ ihφ => apply mdp ihφψ ihφ;
+     | re hφψ ihφψ => apply re; assumption;
+     | implyK φ ψ => apply implyK;
+@@ -106,7 +116,7 @@ variable [DecidableEq α]
+ instance instHasAxiomM [Ax.HasM] : Entailment.HasAxiomM (Hilbert.WithRE Ax) where
+   M φ ψ := by
+     constructor;
+-    show WithRE Ax _
++    show _ ∈ WithRE Ax
+     simpa [HasM.ne_pq] using Hilbert.WithRE.axm
+       (φ := Axioms.M (.atom (HasM.p Ax)) (.atom (HasM.q Ax)))
+       (s := λ b => if (HasM.p Ax) = b then φ else if (HasM.q Ax) = b then ψ else (.atom b))
+@@ -115,7 +125,7 @@ instance instHasAxiomM [Ax.HasM] : Entailment.HasAxiomM (Hilbert.WithRE Ax) wher
+ instance instHasAxiomC [Ax.HasC] : Entailment.HasAxiomC (Hilbert.WithRE Ax) where
+   C φ ψ := by
+     constructor;
+-    show WithRE Ax _
++    show _ ∈ WithRE Ax
+     simpa [HasC.ne_pq] using Hilbert.WithRE.axm
+       (φ := Axioms.C (.atom (HasC.p Ax)) (.atom (HasC.q Ax)))
+       (s := λ b => if (HasC.p Ax) = b then φ else if (HasC.q Ax) = b then ψ else (.atom b))
+@@ -127,7 +137,7 @@ instance instHasAxiomN [Ax.HasN] : Entailment.HasAxiomN (Hilbert.WithRE Ax) wher
+ instance instHasAxiomK [Ax.HasK] : Entailment.HasAxiomK (Hilbert.WithRE Ax) where
+   K φ ψ := by
+     constructor;
+-    show WithRE Ax _
++    show _ ∈ WithRE Ax
+     simpa [HasK.ne_pq] using Hilbert.WithRE.axm
+       (φ := Axioms.K (.atom (HasK.p Ax)) (.atom (HasK.q Ax)))
+       (s := λ b => if (HasK.p Ax) = b then φ else if (HasK.q Ax) = b then ψ else (.atom b))
+@@ -136,7 +146,7 @@ instance instHasAxiomK [Ax.HasK] : Entailment.HasAxiomK (Hilbert.WithRE Ax) wher
+ instance instHasAxiomT [Ax.HasT] : Entailment.HasAxiomT (Hilbert.WithRE Ax) where
+   T φ := by
+     constructor;
+-    show WithRE Ax _
++    show _ ∈ WithRE Ax
+     simpa using Hilbert.WithRE.axm
+       (φ := Axioms.T (.atom (HasT.p Ax)))
+       (s := λ b => if (HasT.p Ax) = b then φ else (.atom b))
+@@ -145,19 +155,19 @@ instance instHasAxiomT [Ax.HasT] : Entailment.HasAxiomT (Hilbert.WithRE Ax) wher
+ instance instHasAxiomD [Ax.HasD] : Entailment.HasAxiomD (Hilbert.WithRE Ax) where
+   D φ := by
+     constructor;
+-    show WithRE Ax _
++    show _ ∈ WithRE Ax
+     simpa using Hilbert.WithRE.axm
+       (φ := Axioms.D (.atom (HasD.p Ax)))
+       (s := λ b => if (HasD.p Ax) = b then φ else (.atom b))
+       (by exact HasD.mem_D);
+ 
+ instance instHasAxiomP [Ax.HasP] : Entailment.HasAxiomP (Hilbert.WithRE Ax) where
+-  P := by constructor; show WithRE Ax _; simpa using Hilbert.WithRE.axm (φ := Axioms.P) (s := .id) (by exact HasP.mem_P);
++  P := by constructor; show _ ∈ WithRE Ax; simpa using Hilbert.WithRE.axm (φ := Axioms.P) (s := .id) (by exact HasP.mem_P);
+ 
+ instance instHasAxiomFour [Ax.HasFour] : Entailment.HasAxiomFour (Hilbert.WithRE Ax) where
+   Four φ := by
+     constructor;
+-    show WithRE Ax _
++    show _ ∈ WithRE Ax
+     simpa using Hilbert.WithRE.axm
+       (φ := Axioms.Four (.atom (HasFour.p Ax)))
+       (s := λ b => if (HasFour.p Ax) = b then φ else (.atom b))
+@@ -166,7 +176,7 @@ instance instHasAxiomFour [Ax.HasFour] : Entailment.HasAxiomFour (Hilbert.WithRE
+ instance [Ax.HasB] : Entailment.HasAxiomB (Hilbert.WithRE Ax) where
+   B φ := by
+     constructor;
+-    show WithRE Ax _
++    show _ ∈ WithRE Ax
+     simpa using Hilbert.WithRE.axm
+       (φ := Axioms.B (.atom (HasB.p Ax)))
+       (s := λ b => if (HasB.p Ax) = b then φ else (.atom b))
+@@ -175,7 +185,7 @@ instance [Ax.HasB] : Entailment.HasAxiomB (Hilbert.WithRE Ax) where
+ instance [Ax.HasFive] : Entailment.HasAxiomFive (Hilbert.WithRE Ax) where
+   Five φ := by
+     constructor;
+-    show WithRE Ax _
++    show _ ∈ WithRE Ax
+     simpa using Hilbert.WithRE.axm
+       (φ := Axioms.Five (.atom (HasFive.p Ax)))
+       (s := λ b => if (HasFive.p Ax) = b then φ else (.atom b))
+diff --git a/Foundation/Modal/Kripke/Algebra.lean b/Foundation/Modal/Kripke/Algebra.lean
+index 8b86ef45..44c8352c 100644
+--- a/Foundation/Modal/Kripke/Algebra.lean
++++ b/Foundation/Modal/Kripke/Algebra.lean
+@@ -46,10 +46,9 @@ variable {F : Kripke.Frame} {A B : F⁺} {x : F.World} {φ ψ : Formula ℕ}
+ 
+ open Formula.Kripke
+ 
+-@[grind =]
+-lemma algebraic_satisfies (F : Kripke.Frame) (V : ℕ → F⁺) (x : F.World) : (Satisfies ⟨F, V⟩ x φ) ↔ x ∈ (V ⊩ φ) := by
++lemma algebraic_satisfies (F : Kripke.Frame) (V : ℕ → F⁺) (x : F.World) : (Satisfies ⟨F, fun a w => w ∈ V a⟩ x φ) ↔ x ∈ (V ⊩ φ) := by
+   induction φ generalizing x with
+-  | hatom a => simp [Satisfies, Formula.value]; tauto;
++  | hatom a => simp [Satisfies, Formula.value];
+   | hfalsum => simp [Satisfies];
+   | himp φ ψ ihφ ihψ => simp [Satisfies, ihφ x, ihψ x];
+   | hbox φ ihφ => simp [Satisfies, ihφ, Frame.mem_def_box];
+@@ -57,12 +56,14 @@ lemma algebraic_satisfies (F : Kripke.Frame) (V : ℕ → F⁺) (x : F.World) :
+ lemma algebraic_validOnFrame_imp : F ⊧ φ ➝ ψ ↔ (∀ V : ℕ → F⁺, (V ⊩ φ) ≤ (V ⊩ ψ)) := by
+   constructor;
+   . intro H V x h;
+-    have := @H V x;
++    have := @H (fun a w => w ∈ V a) x;
+     dsimp [Semantics.Models, Satisfies] at this;
+-    grind;
++    exact (algebraic_satisfies F V x).mp (this ((algebraic_satisfies F V x).mpr h));
+   . intro H V x h;
+-    have := @H V x;
+-    grind;
++    have := @H (fun a => {w | V a w}) x;
++    have h' : Satisfies ⟨F, fun a w => w ∈ ({w | V a w} : F⁺)⟩ x φ := h;
++    have hψ : x ∈ ((fun a => ({w | V a w} : F⁺)) ⊩ ψ) := this ((algebraic_satisfies F (fun a => {w | V a w}) x).mp h');
++    exact (algebraic_satisfies F (fun a => {w | V a w}) x).mpr hψ;
+ 
+ lemma algebraic_validOnFrame_iff : F ⊧ φ ⭤ ψ ↔ (∀ V : ℕ → F⁺, (V ⊩ φ) = (V ⊩ ψ)) := by
+   constructor;
+diff --git a/Foundation/Modal/Kripke/Asymmetric.lean b/Foundation/Modal/Kripke/Asymmetric.lean
+index 6f41b87b..b3727f42 100644
+--- a/Foundation/Modal/Kripke/Asymmetric.lean
++++ b/Foundation/Modal/Kripke/Asymmetric.lean
+@@ -4,8 +4,6 @@ public import Foundation.Modal.Kripke.Closure
+ 
+ @[expose] public section
+ 
+-attribute [instance] IsAsymm.isIrrefl
+-
+ namespace LO.Modal
+ 
+ namespace Kripke
+@@ -16,7 +14,7 @@ protected abbrev Frame.IsAsymmetric (F : Frame) := Std.Asymm F.Rel
+ 
+ lemma Frame.asymm [F.IsAsymmetric] : ∀ {x y : F.World}, x ≺ y → ¬y ≺ x := by apply Std.Asymm.asymm
+ 
+-instance [F.IsAsymmetric] : F.IsIrreflexive := ⟨by simp⟩
++instance [F.IsAsymmetric] : F.IsIrreflexive := ⟨fun _ h => Frame.asymm h h⟩
+ 
+ end Kripke
+ 
+diff --git a/Foundation/Modal/Kripke/AxiomL.lean b/Foundation/Modal/Kripke/AxiomL.lean
+index 29b02af6..e7f8c809 100644
+--- a/Foundation/Modal/Kripke/AxiomL.lean
++++ b/Foundation/Modal/Kripke/AxiomL.lean
+@@ -46,7 +46,7 @@ lemma isTransitive_of_validate_axiomL (h : F ⊧ (Axioms.L (.atom 0))) : F.IsTra
+     revert h;
+     contrapose!;
+     intro hT;
+-    obtain ⟨w, v, Rwv, u, Rvu, nRwu⟩ := by simpa [Transitive] using hT;
++    obtain ⟨w, v, u, Rwv, Rvu, nRwu⟩ := hT;
+     apply ValidOnFrame.not_of_exists_valuation_world;
+     use (λ _ w => w ≠ v ∧ w ≠ u), w;
+     apply Satisfies.imp_def.not.mpr;
+diff --git a/Foundation/Modal/Kripke/Cluster.lean b/Foundation/Modal/Kripke/Cluster.lean
+index 92716a0c..5360c561 100644
+--- a/Foundation/Modal/Kripke/Cluster.lean
++++ b/Foundation/Modal/Kripke/Cluster.lean
+@@ -92,7 +92,7 @@ instance : IsTrans (Cluster F) (· ≼ ·) := ⟨by
+   apply _root_.trans RXY RYZ;
+ ⟩
+ 
+-instance : IsAntisymm (Cluster F) (· ≼ ·) := ⟨by
++instance : Std.Antisymm (α := Cluster F) (· ≼ ·) := ⟨by
+   rintro X Y RXY RYX;
+   obtain ⟨x, rfl⟩ := Quotient.exists_rep X;
+   obtain ⟨y, rfl⟩ := Quotient.exists_rep Y;
+@@ -102,14 +102,14 @@ instance : IsAntisymm (Cluster F) (· ≼ ·) := ⟨by
+   tauto;
+ ⟩
+ 
+-instance [F.IsReflexive] : IsRefl (Cluster F) (· ≼ ·)  := ⟨by
++instance [F.IsReflexive] : Std.Refl (α := Cluster F) (· ≼ ·)  := ⟨by
+   rintro X;
+   obtain ⟨x, rfl⟩ := Quotient.exists_rep X;
+   simp only [Cluster.rel, Quotient.lift_mk];
+   apply Std.Refl.refl;
+ ⟩
+ 
+-instance [Std.Total F] : IsTotal (Cluster F) (· ≼ ·) := ⟨by
++instance [Std.Total F] : Std.Total (α := Cluster F) (· ≼ ·) := ⟨by
+   rintro X Y;
+   obtain ⟨x, rfl⟩ := Quotient.exists_rep X;
+   obtain ⟨y, rfl⟩ := Quotient.exists_rep Y;
+@@ -130,13 +130,13 @@ instance : IsTrans (Cluster F) (· ≺ ·) := ⟨by
+     contradiction;
+ ⟩
+ 
+-instance : IsIrrefl (Cluster F) (· ≺ ·) := ⟨by
++instance : Std.Irrefl (α := Cluster F) (· ≺ ·) := ⟨by
+   rintro X;
+   obtain ⟨x, rfl⟩ := Quotient.exists_rep X;
+   simp [Cluster.strict_rel, Quotient.lift_mk];
+ ⟩
+ 
+-instance : IsAsymm (Cluster F) (· ≺ ·) := ⟨by
++instance : Std.Asymm (α := Cluster F) (· ≺ ·) := ⟨by
+   intro X Y ⟨RXY, _⟩;
+   obtain ⟨x, rfl⟩ := Quotient.exists_rep X;
+   obtain ⟨y, rfl⟩ := Quotient.exists_rep Y;
+@@ -145,14 +145,14 @@ instance : IsAsymm (Cluster F) (· ≺ ·) := ⟨by
+ 
+ instance : IsStrictOrder (Cluster F) (· ≺ ·) where
+ 
+-instance [IsTrichotomous _ F] : IsTrichotomous (Cluster F) (· ≺ ·) := ⟨by
++instance [Std.Trichotomous F.Rel] : Std.Trichotomous (α := Cluster F) (· ≺ ·) := ⟨by
+   rintro X Y;
+   obtain ⟨x, rfl⟩ := Quotient.exists_rep X;
+   obtain ⟨y, rfl⟩ := Quotient.exists_rep Y;
+   rcases (trichotomous (r := (· ≺ ·)) x y) with Rxy | rfl | Rxy <;> tauto;
+ ⟩
+ 
+-instance [IsTrichotomous _ F] : IsStrictTotalOrder (Cluster F) (· ≺ ·) where
++instance [Std.Trichotomous F.Rel] : IsStrictTotalOrder (Cluster F) (· ≺ ·) where
+ 
+ 
+ protected abbrev mem : Cluster F → F.World → Prop := λ C x => C = ⟦x⟧
+@@ -362,11 +362,11 @@ instance : F.strictSkelteon.IsIrreflexive := by
+   dsimp only [Frame.strictSkelteon];
+   infer_instance;
+ 
+-instance [IsTrichotomous _ F] : IsTrichotomous _ F.strictSkelteon := by
++instance [Std.Trichotomous F.Rel] : Std.Trichotomous F.strictSkelteon.Rel := by
+   dsimp only [Frame.strictSkelteon];
+   infer_instance;
+ 
+-instance [IsTrichotomous _ F] : IsStrictTotalOrder _ F.strictSkelteon where
++instance [Std.Trichotomous F.Rel] : IsStrictTotalOrder _ F.strictSkelteon where
+ 
+ end Frame.strictSkelteon
+ 
+diff --git a/Foundation/Modal/Kripke/ExtendRoot.lean b/Foundation/Modal/Kripke/ExtendRoot.lean
+index b4b12fd3..494fb68f 100644
+--- a/Foundation/Modal/Kripke/ExtendRoot.lean
++++ b/Foundation/Modal/Kripke/ExtendRoot.lean
+@@ -364,7 +364,7 @@ lemma inr_satisfies_axiomT_set
+   obtain ⟨x, hx₁, hx₂⟩ := @validates_axiomT_set_in_irrefl_trans_chain (M := M')
+     (by infer_instance)
+     (by apply isTransitive)
+-    (by apply isAsymmetric.isIrrefl)
++    (⟨fun _ h => isAsymmetric.asymm _ _ h h⟩)
+     (l := Frame.extendRoot.chain)
+     (Γ := Γ)
+     (Frame.extendRoot.chain_length)
+diff --git a/Foundation/Modal/Kripke/Filtration.lean b/Foundation/Modal/Kripke/Filtration.lean
+index 600d9c56..c709064f 100644
+--- a/Foundation/Modal/Kripke/Filtration.lean
++++ b/Foundation/Modal/Kripke/Filtration.lean
+@@ -53,17 +53,15 @@ lemma finite (T_finite : T.Finite) : Finite (FilterEqvQuotient M T) := by
+     intro X Y h;
+     obtain ⟨x, rfl⟩ := Quotient.exists_rep X;
+     obtain ⟨y, rfl⟩ := Quotient.exists_rep Y;
+-    simp [f] at h;
++    have hset : { φ ∈ T | x ⊧ φ } = { φ ∈ T | y ⊧ φ } := by
++      simpa [f] using congrArg Subtype.val h
+     apply Quotient.eq''.mpr;
+     intro φ hp;
+     constructor;
+     . intro hpx;
+-      have : ∀ a ∈ T, x ⊧ a → a ∈ T ∧ y ⊧ a := by simpa using h.subset;
+-      exact this φ hp hpx |>.2;
++      exact ((Set.ext_iff.mp hset φ).mp ⟨hp, hpx⟩).2;
+     . intro hpy;
+-      have := h.symm.subset;
+-      simp only [Set.setOf_subset_setOf, and_imp] at this;
+-      exact this φ hp hpy |>.2;
++      exact ((Set.ext_iff.mp hset φ).mpr ⟨hp, hpy⟩).2;
+   exact Finite.of_injective f hf
+ 
+ instance : Nonempty (FilterEqvQuotient M T) := ⟨⟦M.toFrame.world_nonempty.some⟧⟩
+diff --git a/Foundation/Modal/Kripke/Logic/GL/MDP.lean b/Foundation/Modal/Kripke/Logic/GL/MDP.lean
+index 92f60852..cb8dcc74 100644
+--- a/Foundation/Modal/Kripke/Logic/GL/MDP.lean
++++ b/Foundation/Modal/Kripke/Logic/GL/MDP.lean
+@@ -175,7 +175,7 @@ lemma MDP_Aux {X : Set _} (h : (□'X) *⊢[Modal.GL] □φ₁ ⋎ □φ₂) : (
+       apply Satisfies.or_def.not.mpr;
+       push_neg;
+       exact ⟨hp₁, hp₂⟩;
+-    have : ¬(Satisfies M₀ r₀ (□c ➝ (□φ₁ ⋎ □φ₂))) := _root_.not_imp.mpr ⟨hc, this⟩;
++    have : ¬(Satisfies M₀ r₀ (□c ➝ (□φ₁ ⋎ □φ₂))) := fun h => this (h hc);
+     have : Modal.GL ⊬ □c ➝ □φ₁ ⋎ □φ₂ := GL.Kripke.iff_unprovable_exists_unsatisfies_FiniteTransitiveTree.mpr $ by
+       use M₀, r₀;
+       constructor;
+diff --git a/Foundation/Modal/Kripke/Logic/GL/Tree.lean b/Foundation/Modal/Kripke/Logic/GL/Tree.lean
+index c2de5c81..7c410311 100644
+--- a/Foundation/Modal/Kripke/Logic/GL/Tree.lean
++++ b/Foundation/Modal/Kripke/Logic/GL/Tree.lean
+@@ -57,7 +57,7 @@ theorem tree_completeness_TFAE : [
+     exact pointGenerate.pMorphism.modal_equivalence _ |>.mp this;
+   tfae_finish;
+ 
+-lemma iff_provable_satisfies_FiniteTransitiveTree : Modal.GL ⊢ φ ↔ (∀ M : Kripke.Model, ∀ r, [M.IsFiniteTree r] → r ⊧ φ) := tree_completeness_TFAE (φ := φ) |>.out 0 3
++lemma iff_provable_satisfies_FiniteTransitiveTree : Modal.GL ⊢ φ ↔ (∀ M : Kripke.Model, ∀ r, [M.IsFiniteTree r] → r ⊧ φ) := tree_completeness_TFAE (φ := φ) |>.out 1 4
+ 
+ lemma iff_unprovable_exists_unsatisfies_FiniteTransitiveTree : Modal.GL ⊬ φ ↔ ∃ M : Model, ∃ r, M.IsFiniteTree r ∧ ¬r ⊧ φ := by
+   apply Iff.not_left;
+diff --git a/Foundation/Modal/Kripke/Logic/KTB.lean b/Foundation/Modal/Kripke/Logic/KTB.lean
+index 729131f9..c8bdc34a 100644
+--- a/Foundation/Modal/Kripke/Logic/KTB.lean
++++ b/Foundation/Modal/Kripke/Logic/KTB.lean
+@@ -99,7 +99,6 @@ instance : Modal.KDB ⪱ Modal.KTB := by
+           symm := by simp;
+         };
+       . simp [Semantics.Models, Satisfies];
+-        grind;
+ 
+ end LO.Modal
+ end
+diff --git a/Foundation/Modal/Kripke/Logic/S4McK.lean b/Foundation/Modal/Kripke/Logic/S4McK.lean
+index 84a72c2e..d4589298 100644
+--- a/Foundation/Modal/Kripke/Logic/S4McK.lean
++++ b/Foundation/Modal/Kripke/Logic/S4McK.lean
+@@ -60,7 +60,7 @@ instance : Modal.S4 ⪱ Modal.S4McK := by
+           refl := by tauto;
+           trans := by tauto;
+         }
+-      . suffices ∃ x, x ≠ (0 : M.World) by simp [M, Transitive, Reflexive, Semantics.Models, Satisfies];
++      . suffices ∃ x, x ≠ (0 : M.World) by simp [M, Semantics.Models, Satisfies];
+         use 1;
+         trivial;
+ 
+diff --git a/Foundation/Modal/Kripke/Undefinability.lean b/Foundation/Modal/Kripke/Undefinability.lean
+index cadb04f9..a27ee81b 100644
+--- a/Foundation/Modal/Kripke/Undefinability.lean
++++ b/Foundation/Modal/Kripke/Undefinability.lean
+@@ -25,7 +25,7 @@ theorem undefinable_irreflexive : ¬∃ φ, ∀ F, F ∈ FrameClass.irrefl ↔ (
+       use 1 - x;
+       grind;
+   };
+-  have f_surjective : Function.Surjective f := by simp [Function.Surjective];
++  have f_surjective : Function.Surjective f := fun y => ⟨0, Subsingleton.elim _ _⟩;
+ 
+   have : F₁.IsIrreflexive := { irrefl := by omega; }
+   have : F₂.IsIrreflexive := by
+diff --git a/Foundation/Modal/Logic/D/Basic.lean b/Foundation/Modal/Logic/D/Basic.lean
+index cd3c1303..aaebe3d5 100644
+--- a/Foundation/Modal/Logic/D/Basic.lean
++++ b/Foundation/Modal/Logic/D/Basic.lean
+@@ -38,11 +38,19 @@ instance : Modal.GL ⪱ Modal.D := by
+ 
+ section
+ 
+-private inductive D' : Logic ℕ
+-  | mem_GL {φ} : Modal.GL ⊢ φ → Modal.D' φ
+-  | axiomP : Modal.D' (∼□⊥)
+-  | axiomD (φ ψ) : Modal.D' (□(□φ ⋎ □ψ) ➝ □φ ⋎ □ψ)
+-  | mdp  {φ ψ} : Modal.D' (φ ➝ ψ) → Modal.D' φ → Modal.D' ψ
++private inductive D'Prov : Formula ℕ → Prop
++  | mem_GL {φ} : Modal.GL ⊢ φ → Modal.D'Prov φ
++  | axiomP : Modal.D'Prov (∼□⊥)
++  | axiomD (φ ψ) : Modal.D'Prov (□(□φ ⋎ □ψ) ➝ □φ ⋎ □ψ)
++  | mdp  {φ ψ} : Modal.D'Prov (φ ➝ ψ) → Modal.D'Prov φ → Modal.D'Prov ψ
++
++private abbrev D' : Logic ℕ := {φ | D'Prov φ}
++namespace D'
++private abbrev mem_GL := @D'Prov.mem_GL
++private abbrev axiomP := @D'Prov.axiomP
++private abbrev axiomD := @D'Prov.axiomD
++private abbrev mdp := @D'Prov.mdp
++end D'
+ 
+ private lemma D'.eq_D : Modal.D' = Modal.D := by
+   ext φ;
+@@ -91,9 +99,9 @@ protected def D.rec'
+     apply mdp;
+     . apply ihφψ;
+     . apply ihφ;
+-    . replace hφψ := iff_provable.mpr hφψ;
++    . replace hφψ : Modal.D' ⊢ _ := iff_provable.mpr hφψ;
+       rwa [D'.eq_D] at hφψ;
+-    . replace hφ := iff_provable.mpr hφ;
++    . replace hφ : Modal.D' ⊢ _ := iff_provable.mpr hφ;
+       rwa [D'.eq_D] at hφ;
+ 
+ end
+@@ -542,10 +550,10 @@ theorem GL_D_TFAE :
+       exact D.fdisj_axiomDz;
+     tfae_finish;
+ 
+-lemma iff_provable_D_provable_GL : Modal.D ⊢ φ ↔ Modal.GL ⊢ φ.dzSubformula.conj ➝ φ := GL_D_TFAE (φ := φ) |>.out 0 3
++lemma iff_provable_D_provable_GL : Modal.D ⊢ φ ↔ Modal.GL ⊢ φ.dzSubformula.conj ➝ φ := GL_D_TFAE (φ := φ) |>.out 1 4
+ 
+ lemma D.unprovable_T : Modal.D ⊬ (Axioms.T (.atom 0)) := by
+-  apply GL_D_TFAE |>.out 0 1 |>.not.mpr;
++  apply GL_D_TFAE |>.out 1 2 |>.not.mpr;
+   push_neg;
+   let M : Kripke.Model := {
+     World := Fin 1,
+diff --git a/Foundation/Modal/Logic/GLPlusBoxBot/Basic.lean b/Foundation/Modal/Logic/GLPlusBoxBot/Basic.lean
+index 0eb18da8..ec7ed634 100644
+--- a/Foundation/Modal/Logic/GLPlusBoxBot/Basic.lean
++++ b/Foundation/Modal/Logic/GLPlusBoxBot/Basic.lean
+@@ -55,10 +55,8 @@ lemma Logic.GLPlusBoxBot.weakerThan_succ {n : ℕ} : (Modal.GLPlusBoxBot (n + 1)
+   apply weakerThan_iff.mpr;
+   intro φ;
+   suffices Modal.GL ⊢ □^[(n + 1)]⊥ ➝ φ → Modal.GL ⊢ □^[n]⊥ ➝ φ by
+-    simpa [
+-      (show Modal.GLPlusBoxBot (↑n + 1) = Modal.GLPlusBoxBot ↑(n + 1) by simp),
+-      iff_provable_GLPlusBoxBot_provable_GL
+-    ];
++    have hcast : (↑n + 1 : ℕ∞) = ↑(n + 1) := by norm_cast
++    simpa [hcast, iff_provable_GLPlusBoxBot_provable_GL] using this;
+   intro h;
+   apply C!_trans ?_ h;
+   suffices Modal.GL ⊢ □^[n]⊥ ➝ □^[n](□⊥) by simpa [Function.iterate_succ_apply]
+@@ -67,7 +65,7 @@ lemma Logic.GLPlusBoxBot.weakerThan_succ {n : ℕ} : (Modal.GLPlusBoxBot (n + 1)
+ 
+ lemma Logic.GLPlusBoxBot.weakerThan_add {n k : ℕ} : (Modal.GLPlusBoxBot (n + k)) ⪯ (Modal.GLPlusBoxBot n) := by
+   induction k with
+-  | zero => simp [Modal.GLPlusBoxBot];
++  | zero => exact Entailment.WeakerThan.refl _;
+   | succ k ih =>
+     trans (Modal.GLPlusBoxBot (n + k));
+     . apply Logic.GLPlusBoxBot.weakerThan_succ;
+diff --git a/Foundation/Modal/Logic/S/Basic.lean b/Foundation/Modal/Logic/S/Basic.lean
+index 29ac206d..2b05a733 100644
+--- a/Foundation/Modal/Logic/S/Basic.lean
++++ b/Foundation/Modal/Logic/S/Basic.lean
+@@ -32,10 +32,17 @@ instance : Modal.GL ⪱ Modal.S := by
+ 
+ section
+ 
+-private inductive S' : Logic ℕ
+-  | mem_GL {φ} : Modal.GL ⊢ φ → Modal.S' φ
+-  | axiomT (φ) : Modal.S' (Axioms.T φ)
+-  | mdp  {φ ψ} : Modal.S' (φ ➝ ψ) → Modal.S' φ → Modal.S' ψ
++private inductive S'Prov : Formula ℕ → Prop
++  | mem_GL {φ} : Modal.GL ⊢ φ → Modal.S'Prov φ
++  | axiomT (φ) : Modal.S'Prov (Axioms.T φ)
++  | mdp  {φ ψ} : Modal.S'Prov (φ ➝ ψ) → Modal.S'Prov φ → Modal.S'Prov ψ
++
++private abbrev S' : Logic ℕ := {φ | S'Prov φ}
++namespace S'
++private abbrev mem_GL := @S'Prov.mem_GL
++private abbrev axiomT := @S'Prov.axiomT
++private abbrev mdp := @S'Prov.mdp
++end S'
+ 
+ private lemma S'.eq_S : Modal.S' = Modal.S := by
+   ext φ;
+@@ -84,9 +91,9 @@ protected def S.rec'
+     apply mdp;
+     . apply ihφψ;
+     . apply ihφ;
+-    . replace hφψ := iff_provable.mpr hφψ;
++    . replace hφψ : Modal.S' ⊢ _ := iff_provable.mpr hφψ;
+       rwa [Modal.S'.eq_S] at hφψ;
+-    . replace hφ := iff_provable.mpr hφ;
++    . replace hφ : Modal.S' ⊢ _ := iff_provable.mpr hφ;
+       rwa [Modal.S'.eq_S] at hφ;
+ 
+ end
+diff --git a/Foundation/Modal/Logic/SumNormal.lean b/Foundation/Modal/Logic/SumNormal.lean
+index a0c17003..ab6f3898 100644
+--- a/Foundation/Modal/Logic/SumNormal.lean
++++ b/Foundation/Modal/Logic/SumNormal.lean
+@@ -13,12 +13,21 @@ variable {L L₀ L₁ L₂ L₃ : Logic α}
+ 
+ namespace Logic
+ 
+-inductive sumNormal (L₁ L₂ : Logic α) : Logic α
+-  | mem₁ {φ}    : L₁ ⊢ φ → sumNormal L₁ L₂ φ
+-  | mem₂ {φ}    : L₂ ⊢ φ → sumNormal L₁ L₂ φ
+-  | mdp  {φ ψ}  : sumNormal L₁ L₂ (φ ➝ ψ) → sumNormal L₁ L₂ φ → sumNormal L₁ L₂ ψ
+-  | subst {φ s} : sumNormal L₁ L₂ φ → sumNormal L₁ L₂ (φ⟦s⟧)
+-  | nec {φ}     : sumNormal L₁ L₂ φ → sumNormal L₁ L₂ (□φ)
++inductive sumNormalProv (L₁ L₂ : Logic α) : Formula α → Prop
++  | mem₁ {φ}    : L₁ ⊢ φ → sumNormalProv L₁ L₂ φ
++  | mem₂ {φ}    : L₂ ⊢ φ → sumNormalProv L₁ L₂ φ
++  | mdp  {φ ψ}  : sumNormalProv L₁ L₂ (φ ➝ ψ) → sumNormalProv L₁ L₂ φ → sumNormalProv L₁ L₂ ψ
++  | subst {φ s} : sumNormalProv L₁ L₂ φ → sumNormalProv L₁ L₂ (φ⟦s⟧)
++  | nec {φ}     : sumNormalProv L₁ L₂ φ → sumNormalProv L₁ L₂ (□φ)
++
++abbrev sumNormal (L₁ L₂ : Logic α) : Logic α := {φ | sumNormalProv L₁ L₂ φ}
++namespace sumNormal
++abbrev mem₁ := @sumNormalProv.mem₁
++abbrev mem₂ := @sumNormalProv.mem₂
++abbrev mdp := @sumNormalProv.mdp
++abbrev subst := @sumNormalProv.subst
++abbrev nec := @sumNormalProv.nec
++end sumNormal
+ 
+ namespace sumNormal
+ 
+diff --git a/Foundation/Modal/Logic/SumQuasiNormal.lean b/Foundation/Modal/Logic/SumQuasiNormal.lean
+index 8614a991..49b393ee 100644
+--- a/Foundation/Modal/Logic/SumQuasiNormal.lean
++++ b/Foundation/Modal/Logic/SumQuasiNormal.lean
+@@ -10,11 +10,19 @@ namespace Logic
+ 
+ variable {L L₁ L₂ : Logic α} {φ ψ : Formula α} {s : Substitution α}
+ 
+-inductive sumQuasiNormal (L₁ L₂ : Logic α) : Logic α
+-  | mem₁ {φ : Formula α}    : L₁ ⊢ φ → sumQuasiNormal L₁ L₂ φ
+-  | mem₂ {φ : Formula α}    : L₂ ⊢ φ → sumQuasiNormal L₁ L₂ φ
+-  | mdp  {φ ψ : Formula α}  : sumQuasiNormal L₁ L₂ (φ ➝ ψ) → sumQuasiNormal L₁ L₂ φ → sumQuasiNormal L₁ L₂ ψ
+-  | subst {φ : Formula α} {s : Substitution α} : sumQuasiNormal L₁ L₂ φ → sumQuasiNormal L₁ L₂ (φ⟦s⟧)
++inductive sumQuasiNormalProv (L₁ L₂ : Logic α) : Formula α → Prop
++  | mem₁ {φ : Formula α}    : L₁ ⊢ φ → sumQuasiNormalProv L₁ L₂ φ
++  | mem₂ {φ : Formula α}    : L₂ ⊢ φ → sumQuasiNormalProv L₁ L₂ φ
++  | mdp  {φ ψ : Formula α}  : sumQuasiNormalProv L₁ L₂ (φ ➝ ψ) → sumQuasiNormalProv L₁ L₂ φ → sumQuasiNormalProv L₁ L₂ ψ
++  | subst {φ : Formula α} {s : Substitution α} : sumQuasiNormalProv L₁ L₂ φ → sumQuasiNormalProv L₁ L₂ (φ⟦s⟧)
++
++abbrev sumQuasiNormal (L₁ L₂ : Logic α) : Logic α := {φ | sumQuasiNormalProv L₁ L₂ φ}
++namespace sumQuasiNormal
++abbrev mem₁ := @sumQuasiNormalProv.mem₁
++abbrev mem₂ := @sumQuasiNormalProv.mem₂
++abbrev mdp := @sumQuasiNormalProv.mdp
++abbrev subst := @sumQuasiNormalProv.subst
++end sumQuasiNormal
+ 
+ namespace sumQuasiNormal
+ 
+@@ -203,10 +211,17 @@ lemma with_empty [DecidableEq α] {L₁ : Logic α} [L₁.IsQuasiNormal] : L₁.
+ end sumQuasiNormal
+ 
+ 
+-inductive sumQuasiNormal' (L₁ L₂ : Logic α) : Logic α
+-| mem₁ {φ : Formula α} (s : Substitution _) : L₁ ⊢ φ → sumQuasiNormal' L₁ L₂ (φ⟦s⟧)
+-| mem₂ {φ : Formula α} (s : Substitution _) : L₂ ⊢ φ → sumQuasiNormal' L₁ L₂ (φ⟦s⟧)
+-| mdp {φ ψ : Formula α} : sumQuasiNormal' L₁ L₂ (φ ➝ ψ) → sumQuasiNormal' L₁ L₂ φ → sumQuasiNormal' L₁ L₂ ψ
++inductive sumQuasiNormal'Prov (L₁ L₂ : Logic α) : Formula α → Prop
++| mem₁ {φ : Formula α} (s : Substitution _) : L₁ ⊢ φ → sumQuasiNormal'Prov L₁ L₂ (φ⟦s⟧)
++| mem₂ {φ : Formula α} (s : Substitution _) : L₂ ⊢ φ → sumQuasiNormal'Prov L₁ L₂ (φ⟦s⟧)
++| mdp {φ ψ : Formula α} : sumQuasiNormal'Prov L₁ L₂ (φ ➝ ψ) → sumQuasiNormal'Prov L₁ L₂ φ → sumQuasiNormal'Prov L₁ L₂ ψ
++
++abbrev sumQuasiNormal' (L₁ L₂ : Logic α) : Logic α := {φ | sumQuasiNormal'Prov L₁ L₂ φ}
++namespace sumQuasiNormal'
++abbrev mem₁ := @sumQuasiNormal'Prov.mem₁
++abbrev mem₂ := @sumQuasiNormal'Prov.mem₂
++abbrev mdp := @sumQuasiNormal'Prov.mdp
++end sumQuasiNormal'
+ 
+ namespace sumQuasiNormal'
+ 
+@@ -254,8 +269,8 @@ instance : (sumQuasiNormal' L₁ L₂).Substitution where
+   subst s hφ := by
+     rw [iff_provable] at ⊢ hφ;
+     induction hφ with
+-    | mem₁ s' h => show sumQuasiNormal' L₁ L₂ _; simpa using mem₁ (s := s' ∘ s) h
+-    | mem₂ s' h => show sumQuasiNormal' L₁ L₂ _; simpa using mem₂ (s := s' ∘ s) h
++    | mem₁ s' h => show _ ∈ sumQuasiNormal' L₁ L₂; simpa using mem₁ (s := s' ∘ s) h
++    | mem₂ s' h => show _ ∈ sumQuasiNormal' L₁ L₂; simpa using mem₂ (s := s' ∘ s) h
+     | mdp _ _ ihφψ ihφ => exact mdp ihφψ ihφ
+ 
+ end sumQuasiNormal'
+diff --git a/Foundation/Modal/Neighborhood/Completeness.lean b/Foundation/Modal/Neighborhood/Completeness.lean
+index 053e8d9b..3dc51f22 100644
+--- a/Foundation/Modal/Neighborhood/Completeness.lean
++++ b/Foundation/Modal/Neighborhood/Completeness.lean
+@@ -228,7 +228,7 @@ end Canonicity
+ 
+ 
+ def basicCanonicity (𝓢 : S) [Entailment.E 𝓢] : Canonicity 𝓢 where
+-  𝒩 Γ X := ∃ φ, □φ ∈ Γ ∧ X = proofset 𝓢 φ
++  𝒩 Γ := {X | ∃ φ, □φ ∈ Γ ∧ X = proofset 𝓢 φ}
+   def_𝒩 := by
+     intro X φ;
+     constructor;
+@@ -269,7 +269,7 @@ end basicCanonicity
+ 
+ /-- `basicCanonicity` with condition for non-proofset -/
+ def relativeBasicCanonicity (𝓢 : S) [Entailment.E 𝓢] (P : MaximalConsistentSet 𝓢 → Set (Proofset 𝓢)) : Canonicity 𝓢 where
+-  𝒩 A (X : Proofset 𝓢) := (basicCanonicity 𝓢 |>.𝒩 A X) ∨ (X.IsNonproofset ∧ X ∈ P A);
++  𝒩 A := {X : Proofset 𝓢 | (X ∈ (basicCanonicity 𝓢 |>.𝒩 A)) ∨ (X.IsNonproofset ∧ X ∈ P A)};
+   def_𝒩 := by
+     intro X φ;
+     constructor;
+@@ -312,7 +312,7 @@ protected lemma iff_mem_dia :
+ 
+ end relativeBasicCanonicity
+ 
+-abbrev minimalRelativeMaximalCanonicity (𝓢 : S) [Entailment.E 𝓢] : Canonicity 𝓢 := relativeBasicCanonicity 𝓢 (λ _ _ => False)
++abbrev minimalRelativeMaximalCanonicity (𝓢 : S) [Entailment.E 𝓢] : Canonicity 𝓢 := relativeBasicCanonicity 𝓢 (λ _ => ∅)
+ 
+ lemma minimalRelativeMaximalCanonicity.iff_minimal : A ∈ (minimalRelativeMaximalCanonicity 𝓢).toModel.box X ↔ A ∈ (basicCanonicity 𝓢).toModel.box X := by
+   constructor;
+@@ -321,7 +321,7 @@ lemma minimalRelativeMaximalCanonicity.iff_minimal : A ∈ (minimalRelativeMaxim
+     . contradiction;
+   . intro h; left; exact h;
+ 
+-abbrev maximalRelativeMaximalCanonicity (𝓢 : S) [Entailment.E 𝓢] : Canonicity 𝓢 := relativeBasicCanonicity 𝓢 (λ _ _ => True)
++abbrev maximalRelativeMaximalCanonicity (𝓢 : S) [Entailment.E 𝓢] : Canonicity 𝓢 := relativeBasicCanonicity 𝓢 (λ _ => Set.univ)
+ 
+ end Neighborhood
+ 
+diff --git a/Foundation/Modal/Neighborhood/Filtration.lean b/Foundation/Modal/Neighborhood/Filtration.lean
+index 8fb11168..5d5a6358 100644
+--- a/Foundation/Modal/Neighborhood/Filtration.lean
++++ b/Foundation/Modal/Neighborhood/Filtration.lean
+@@ -60,17 +60,15 @@ lemma finite (T_finite : T.Finite) : Finite (FilterEqvQuotient M T) := by
+     intro X Y h;
+     obtain ⟨x, rfl⟩ := Quotient.exists_rep X;
+     obtain ⟨y, rfl⟩ := Quotient.exists_rep Y;
+-    simp [f] at h;
++    have hset : { φ ∈ T | x ⊧ φ } = { φ ∈ T | y ⊧ φ } := by
++      simpa [f] using congrArg Subtype.val h
+     apply Quotient.eq''.mpr;
+     intro φ hp;
+     constructor;
+     . intro hpx;
+-      have : ∀ a ∈ T, x ⊧ a → a ∈ T ∧ y ⊧ a := by simpa using h.subset;
+-      exact this φ hp hpx |>.2;
++      exact ((Set.ext_iff.mp hset φ).mp ⟨hp, hpx⟩).2;
+     . intro hpy;
+-      have := h.symm.subset;
+-      simp only [Set.setOf_subset_setOf, and_imp] at this;
+-      exact this φ hp hpy |>.2;
++      exact ((Set.ext_iff.mp hset φ).mpr ⟨hp, hpy⟩).2;
+   exact Finite.of_injective f hf
+ 
+ instance : Nonempty (FilterEqvQuotient M T) := ⟨⟦M.toFrame.world_nonempty.some⟧⟩
+@@ -162,7 +160,7 @@ lemma contains_unit [M.ContainsUnit] : (【M (□⊤)】  : Set (FilterEqvQuotie
+ 
+ lemma trans_truthset [M.IsTransitive] : (【M (□φ)】 : Set (FilterEqvQuotient M T)) ⊆ 【M (□□φ)】 := by
+   intro X;
+-  suffices ∀ (x : M.World), x ∈ M (□φ) → ⟦x⟧ = X → ∃ x, M.box^[2] (M φ) x ∧ ⟦x⟧ = X by
++  suffices ∀ (x : M.World), x ∈ M (□φ) → ⟦x⟧ = X → ∃ x, x ∈ M.box^[2] (M φ) ∧ ⟦x⟧ = X by
+     simpa [toFilterEquivSet, Set.mem_setOf_eq];
+   rintro x hx rfl;
+   use x;
+@@ -173,7 +171,7 @@ lemma trans_truthset [M.IsTransitive] : (【M (□φ)】 : Set (FilterEqvQuotien
+ 
+ lemma refl_truthset [M.IsReflexive] : (【M (□φ)】 : Set (FilterEqvQuotient M T)) ⊆ 【M φ】 := by
+   intro X;
+-  suffices ∀ (x : M.World), x ∈ M (□φ) → ⟦x⟧ = X → ∃ x, (M φ) x ∧ ⟦x⟧ = X by
++  suffices ∀ (x : M.World), x ∈ M (□φ) → ⟦x⟧ = X → ∃ x, x ∈ M φ ∧ ⟦x⟧ = X by
+     simpa [toFilterEquivSet, Set.mem_setOf_eq];
+   rintro x hx rfl;
+   use x;
+@@ -257,7 +255,7 @@ lemma transitive_lemma (hφ : φ ∈ T) (hψ : □ψ ∈ T) (Fi : Filtration M T
+ end Filtration
+ 
+ open Classical in
+-def minimalFiltration (M : Model) (T : FormulaSet ℕ) [T.IsSubformulaClosed] : Filtration M T where
++noncomputable def minimalFiltration (M : Model) (T : FormulaSet ℕ) [T.IsSubformulaClosed] : Filtration M T where
+   B X := if h : ∃ φ, □φ ∈ T ∧ X = 【M φ】 then 【M.box (M h.choose)】 else ∅
+   B_def := by
+     intro φ hφ;
+@@ -293,7 +291,7 @@ lemma minimalFiltration.iff_mem_B : W ∈ (minimalFiltration M T).B X ↔ ∃ φ
+ 
+ 
+ open Classical in
+-def transitiveFiltration (M : Model) [M.IsTransitive] (T : FormulaSet ℕ) [T.IsSubformulaClosed] : Filtration M T where
++noncomputable def transitiveFiltration (M : Model) [M.IsTransitive] (T : FormulaSet ℕ) [T.IsSubformulaClosed] : Filtration M T where
+   B X := ((minimalFiltration M T).B X) ∪ (if ∃ Y, X = (minimalFiltration M T).B Y then X else ∅)
+   B_def := by
+     intro φ hφ;
+@@ -425,7 +423,7 @@ end transitiveFiltration
+ 
+ 
+ open Classical in
+-def supplementedTransitiveFiltration (M : Model) [M.IsMonotonic] [M.IsTransitive] (T : FormulaSet ℕ) [T.IsSubformulaClosed] : Filtration M T where
++noncomputable def supplementedTransitiveFiltration (M : Model) [M.IsMonotonic] [M.IsTransitive] (T : FormulaSet ℕ) [T.IsSubformulaClosed] : Filtration M T where
+   B := (transitiveFiltration M T).toModel.supplementation.box
+   B_def := by
+     intro φ hφ;
+@@ -475,7 +473,7 @@ end supplementedTransitiveFiltration
+ 
+ 
+ open Classical in
+-def quasiFilteringTransitiveFiltration (M : Model) [M.IsMonotonic] [M.IsTransitive] [M.IsRegular] (T : FormulaSet ℕ) [T.IsSubformulaClosed] (hT : T.Finite) : Filtration M T where
++noncomputable def quasiFilteringTransitiveFiltration (M : Model) [M.IsMonotonic] [M.IsTransitive] [M.IsRegular] (T : FormulaSet ℕ) [T.IsSubformulaClosed] (hT : T.Finite) : Filtration M T where
+   V := (transitiveFiltration M T).V
+   V_def := by simp;
+   B := (transitiveFiltration M T).toModel.quasiFiltering.box
+diff --git a/Foundation/Modal/Neighborhood/IntersectionClosure.lean b/Foundation/Modal/Neighborhood/IntersectionClosure.lean
+index f46cbceb..93e13cf3 100644
+--- a/Foundation/Modal/Neighborhood/IntersectionClosure.lean
++++ b/Foundation/Modal/Neighborhood/IntersectionClosure.lean
+@@ -12,7 +12,7 @@ variable {F : Frame}
+ 
+ def Frame.intersectionClosure (F : Frame) : Frame := {
+   World := F.World,
+-  𝒩 a X := ∃ Xs : Finset (Set F.World), Xs ≠ ∅ ∧ (X = ⋂ Xi ∈ Xs, Xi) ∧ (∀ Xi ∈ Xs, Xi ∈ F.𝒩 a)
++  𝒩 a := {X | ∃ Xs : Finset (Set F.World), Xs ≠ ∅ ∧ (X = ⋂ Xi ∈ Xs, Xi) ∧ (∀ Xi ∈ Xs, Xi ∈ F.𝒩 a)}
+ }
+ 
+ instance Frame.intersectionClosure.isRegular : F.intersectionClosure.IsRegular := by
+diff --git a/Foundation/Modal/Neighborhood/Supplementation.lean b/Foundation/Modal/Neighborhood/Supplementation.lean
+index 3bbc2298..62bd2a13 100644
+--- a/Foundation/Modal/Neighborhood/Supplementation.lean
++++ b/Foundation/Modal/Neighborhood/Supplementation.lean
+@@ -13,7 +13,7 @@ variable {F : Frame}
+ 
+ def Frame.supplementation (F : Frame) : Frame where
+   World := F.World
+-  𝒩 a X := ∃ Y ⊆ X, a ∈ F.box Y
++  𝒩 a := {X | ∃ Y ⊆ X, a ∈ F.box Y}
+ 
+ namespace Frame.supplementation
+ 
+diff --git a/Foundation/Modal/Tableau.lean b/Foundation/Modal/Tableau.lean
+index a8466885..e4ef98e9 100644
+--- a/Foundation/Modal/Tableau.lean
++++ b/Foundation/Modal/Tableau.lean
+@@ -216,7 +216,7 @@ noncomputable def lindenbaum_indexed [Encodable α] (t : Tableau α) : ℕ → T
+     | none => lindenbaum_indexed t i
+ local notation:max t"[" i "]" => lindenbaum_indexed 𝓢 t i
+ 
+-def lindenbaum_max [Encodable α] (t : Tableau α) : Tableau α := (⋃ i, t[i].1, ⋃ i, t[i].2)
++noncomputable def lindenbaum_max [Encodable α] (t : Tableau α) : Tableau α := (⋃ i, t[i].1, ⋃ i, t[i].2)
+ local notation:max t"∞" => lindenbaum_max 𝓢 t
+ 
+ variable {𝓢}
+diff --git a/Foundation/Propositional/ConsistentTableau.lean b/Foundation/Propositional/ConsistentTableau.lean
+index d8356f21..57f22664 100644
+--- a/Foundation/Propositional/ConsistentTableau.lean
++++ b/Foundation/Propositional/ConsistentTableau.lean
+@@ -206,7 +206,7 @@ noncomputable def lindenbaum_next_indexed [Encodable α] (t : Tableau α) : ℕ
+     | none => lindenbaum_next_indexed t i
+ local notation:max t"[" i "]" => lindenbaum_next_indexed 𝓢 t i
+ 
+-def lindenbaum_maximal [Encodable α] (t : Tableau α) : Tableau α := (⋃ i, t[i].1, ⋃ i, t[i].2)
++noncomputable def lindenbaum_maximal [Encodable α] (t : Tableau α) : Tableau α := (⋃ i, t[i].1, ⋃ i, t[i].2)
+ local notation:max t"∞" => lindenbaum_maximal 𝓢 t
+ 
+ @[simp] lemma lindenbaum_next_indexed_zero [Encodable α] {t : Tableau α} : (t.lindenbaum_next_indexed 𝓢 0) = t := by simp [lindenbaum_next_indexed]
+diff --git a/Foundation/Propositional/Hilbert/F/Basic.lean b/Foundation/Propositional/Hilbert/F/Basic.lean
+index b7c984b9..3aad23b4 100644
+--- a/Foundation/Propositional/Hilbert/F/Basic.lean
++++ b/Foundation/Propositional/Hilbert/F/Basic.lean
+@@ -12,21 +12,39 @@ open Entailment.Corsi
+ 
+ variable {α : Type*} {Ax Ax₁ Ax₂ : Axiom α} {φ ψ χ : Formula _}
+ 
+-protected inductive Hilbert.F (Ax : Axiom α) : Logic α
+-| protected axm {φ : Formula α}                 : φ ∈ Ax → Hilbert.F Ax φ
+-| protected andElimL {φ ψ : Formula α}          : Hilbert.F Ax $ Axioms.AndElim₁ φ ψ
+-| protected andElimR {φ ψ : Formula α}          : Hilbert.F Ax $ Axioms.AndElim₂ φ ψ
+-| protected orIntroL {φ ψ : Formula α}          : Hilbert.F Ax $ Axioms.OrInst₁ φ ψ
+-| protected orIntroR {φ ψ : Formula α}          : Hilbert.F Ax $ Axioms.OrInst₂ φ ψ
+-| protected distributeAndOr {φ ψ χ : Formula α} : Hilbert.F Ax $ Axioms.DistributeAndOr φ ψ χ
+-| protected axiomC {φ ψ χ : Formula α}          : Hilbert.F Ax $ Axioms.C φ ψ χ
+-| protected axiomD {φ ψ χ : Formula α}          : Hilbert.F Ax $ Axioms.D φ ψ χ
+-| protected axiomI {φ ψ χ : Formula α}          : Hilbert.F Ax $ Axioms.I φ ψ χ
+-| protected impId {φ : Formula α}               : Hilbert.F Ax $ Axioms.ImpId φ
+-| protected efq {φ : Formula α}                 : Hilbert.F Ax $ Axioms.EFQ φ
+-| protected mdp {φ ψ : Formula α}               : Hilbert.F Ax (φ ➝ ψ) → Hilbert.F Ax φ → Hilbert.F Ax ψ
+-| protected af {φ ψ : Formula α}                : Hilbert.F Ax φ → Hilbert.F Ax (ψ ➝ φ)
+-| protected andIR {φ ψ : Formula α}             : Hilbert.F Ax φ → Hilbert.F Ax ψ → Hilbert.F Ax (φ ⋏ ψ)
++protected inductive Hilbert.FProv (Ax : Axiom α) : Formula α → Prop
++| protected axm {φ : Formula α}                 : φ ∈ Ax → Hilbert.FProv Ax φ
++| protected andElimL {φ ψ : Formula α}          : Hilbert.FProv Ax $ Axioms.AndElim₁ φ ψ
++| protected andElimR {φ ψ : Formula α}          : Hilbert.FProv Ax $ Axioms.AndElim₂ φ ψ
++| protected orIntroL {φ ψ : Formula α}          : Hilbert.FProv Ax $ Axioms.OrInst₁ φ ψ
++| protected orIntroR {φ ψ : Formula α}          : Hilbert.FProv Ax $ Axioms.OrInst₂ φ ψ
++| protected distributeAndOr {φ ψ χ : Formula α} : Hilbert.FProv Ax $ Axioms.DistributeAndOr φ ψ χ
++| protected axiomC {φ ψ χ : Formula α}          : Hilbert.FProv Ax $ Axioms.C φ ψ χ
++| protected axiomD {φ ψ χ : Formula α}          : Hilbert.FProv Ax $ Axioms.D φ ψ χ
++| protected axiomI {φ ψ χ : Formula α}          : Hilbert.FProv Ax $ Axioms.I φ ψ χ
++| protected impId {φ : Formula α}               : Hilbert.FProv Ax $ Axioms.ImpId φ
++| protected efq {φ : Formula α}                 : Hilbert.FProv Ax $ Axioms.EFQ φ
++| protected mdp {φ ψ : Formula α}               : Hilbert.FProv Ax (φ ➝ ψ) → Hilbert.FProv Ax φ → Hilbert.FProv Ax ψ
++| protected af {φ ψ : Formula α}                : Hilbert.FProv Ax φ → Hilbert.FProv Ax (ψ ➝ φ)
++| protected andIR {φ ψ : Formula α}             : Hilbert.FProv Ax φ → Hilbert.FProv Ax ψ → Hilbert.FProv Ax (φ ⋏ ψ)
++
++protected abbrev Hilbert.F (Ax : Axiom α) : Logic α := {φ | Hilbert.FProv Ax φ}
++namespace Hilbert.F
++protected abbrev axm := @Hilbert.FProv.axm
++protected abbrev andElimL := @Hilbert.FProv.andElimL
++protected abbrev andElimR := @Hilbert.FProv.andElimR
++protected abbrev orIntroL := @Hilbert.FProv.orIntroL
++protected abbrev orIntroR := @Hilbert.FProv.orIntroR
++protected abbrev distributeAndOr := @Hilbert.FProv.distributeAndOr
++protected abbrev axiomC := @Hilbert.FProv.axiomC
++protected abbrev axiomD := @Hilbert.FProv.axiomD
++protected abbrev axiomI := @Hilbert.FProv.axiomI
++protected abbrev impId := @Hilbert.FProv.impId
++protected abbrev efq := @Hilbert.FProv.efq
++protected abbrev mdp := @Hilbert.FProv.mdp
++protected abbrev af := @Hilbert.FProv.af
++protected abbrev andIR := @Hilbert.FProv.andIR
++end Hilbert.F
+ 
+ namespace Hilbert.F
+ 
+diff --git a/Foundation/Propositional/Hilbert/Standard/Basic.lean b/Foundation/Propositional/Hilbert/Standard/Basic.lean
+index eab16c7d..4b8acc43 100644
+--- a/Foundation/Propositional/Hilbert/Standard/Basic.lean
++++ b/Foundation/Propositional/Hilbert/Standard/Basic.lean
+@@ -11,18 +11,33 @@ namespace LO.Propositional
+ variable {α : Type*} {Ax Ax₁ Ax₂ : Axiom α} {φ ψ χ : Formula α}
+ 
+ 
+-inductive Hilbert.Standard (Ax : Axiom α) : Logic α
+-| axm {φ : Formula α} (s : Substitution _) : φ ∈ Ax → Hilbert.Standard Ax (φ⟦s⟧)
+-| mdp {φ ψ : Formula α}                    : Hilbert.Standard Ax (φ ➝ ψ) → Hilbert.Standard Ax φ → Hilbert.Standard Ax ψ
+-| verum                        : Hilbert.Standard Ax $ ⊤
+-| implyS φ ψ                   : Hilbert.Standard Ax $ φ ➝ ψ ➝ φ
+-| implyK φ ψ χ                 : Hilbert.Standard Ax $ (φ ➝ ψ ➝ χ) ➝ (φ ➝ ψ) ➝ φ ➝ χ
+-| andElimL φ ψ                 : Hilbert.Standard Ax $ φ ⋏ ψ ➝ φ
+-| andElimR φ ψ                 : Hilbert.Standard Ax $ φ ⋏ ψ ➝ ψ
+-| andIntro φ ψ                 : Hilbert.Standard Ax $ φ ➝ ψ ➝ φ ⋏ ψ
+-| orIntroL φ ψ                 : Hilbert.Standard Ax $ φ ➝ φ ⋎ ψ
+-| orIntroR φ ψ                 : Hilbert.Standard Ax $ ψ ➝ φ ⋎ ψ
+-| orElim φ ψ χ                 : Hilbert.Standard Ax $ (φ ➝ χ) ➝ (ψ ➝ χ) ➝ (φ ⋎ ψ ➝ χ)
++inductive Hilbert.StandardProv (Ax : Axiom α) : Formula α → Prop
++| axm {φ : Formula α} (s : Substitution _) : φ ∈ Ax → Hilbert.StandardProv Ax (φ⟦s⟧)
++| mdp {φ ψ : Formula α}                    : Hilbert.StandardProv Ax (φ ➝ ψ) → Hilbert.StandardProv Ax φ → Hilbert.StandardProv Ax ψ
++| verum                        : Hilbert.StandardProv Ax $ ⊤
++| implyS φ ψ                   : Hilbert.StandardProv Ax $ φ ➝ ψ ➝ φ
++| implyK φ ψ χ                 : Hilbert.StandardProv Ax $ (φ ➝ ψ ➝ χ) ➝ (φ ➝ ψ) ➝ φ ➝ χ
++| andElimL φ ψ                 : Hilbert.StandardProv Ax $ φ ⋏ ψ ➝ φ
++| andElimR φ ψ                 : Hilbert.StandardProv Ax $ φ ⋏ ψ ➝ ψ
++| andIntro φ ψ                 : Hilbert.StandardProv Ax $ φ ➝ ψ ➝ φ ⋏ ψ
++| orIntroL φ ψ                 : Hilbert.StandardProv Ax $ φ ➝ φ ⋎ ψ
++| orIntroR φ ψ                 : Hilbert.StandardProv Ax $ ψ ➝ φ ⋎ ψ
++| orElim φ ψ χ                 : Hilbert.StandardProv Ax $ (φ ➝ χ) ➝ (ψ ➝ χ) ➝ (φ ⋎ ψ ➝ χ)
++
++abbrev Hilbert.Standard (Ax : Axiom α) : Logic α := {φ | Hilbert.StandardProv Ax φ}
++namespace Hilbert.Standard
++abbrev axm := @Hilbert.StandardProv.axm
++abbrev mdp := @Hilbert.StandardProv.mdp
++abbrev verum := @Hilbert.StandardProv.verum
++abbrev implyS := @Hilbert.StandardProv.implyS
++abbrev implyK := @Hilbert.StandardProv.implyK
++abbrev andElimL := @Hilbert.StandardProv.andElimL
++abbrev andElimR := @Hilbert.StandardProv.andElimR
++abbrev andIntro := @Hilbert.StandardProv.andIntro
++abbrev orIntroL := @Hilbert.StandardProv.orIntroL
++abbrev orIntroR := @Hilbert.StandardProv.orIntroR
++abbrev orElim := @Hilbert.StandardProv.orElim
++end Hilbert.Standard
+ 
+ 
+ namespace Hilbert.Standard
+@@ -139,7 +154,7 @@ open Axiom
+ instance [Ax.HasEFQ] : Entailment.HasAxiomEFQ (Hilbert.Standard Ax) where
+   efq {φ} := by
+     constructor;
+-    show Standard Ax _
++    show _ ∈ Standard Ax
+     simpa using axm
+       (s := λ b => if (HasEFQ.p Ax) = b then φ else (.atom b))
+       (φ := Axioms.EFQ (.atom (HasEFQ.p Ax)))
+@@ -149,7 +164,7 @@ instance  [Ax.HasEFQ] : Entailment.Int (Hilbert.Standard Ax) where
+ instance [Ax.HasLEM] : Entailment.HasAxiomLEM (Hilbert.Standard Ax) where
+   lem {φ} := by
+     constructor;
+-    show Standard Ax _
++    show _ ∈ Standard Ax
+     simpa using axm
+       (s := λ b => if (HasLEM.p Ax) = b then φ else (.atom b))
+       (φ := Axioms.LEM (.atom (HasLEM.p Ax)))
+@@ -158,7 +173,7 @@ instance [Ax.HasLEM] : Entailment.HasAxiomLEM (Hilbert.Standard Ax) where
+ instance [Ax.HasWLEM] : Entailment.HasAxiomWLEM (Hilbert.Standard Ax) where
+   wlem {φ} := by
+     constructor;
+-    show Standard Ax _
++    show _ ∈ Standard Ax
+     simpa using axm
+       (s := λ b => if (HasWLEM.p Ax) = b then φ else (.atom b))
+       (φ := Axioms.WLEM (.atom (HasWLEM.p Ax)))
+@@ -167,7 +182,7 @@ instance [Ax.HasWLEM] : Entailment.HasAxiomWLEM (Hilbert.Standard Ax) where
+ instance [Ax.HasDummett] : Entailment.HasAxiomDummett (Hilbert.Standard Ax) where
+   dummett {φ ψ} := by
+     constructor;
+-    show Standard Ax _
++    show _ ∈ Standard Ax
+     simpa [HasDummett.ne_pq] using axm
+       (φ := Axioms.Dummett (.atom (HasDummett.p Ax)) (.atom (HasDummett.q Ax)))
+       (s := λ b =>
+@@ -179,7 +194,7 @@ instance [Ax.HasDummett] : Entailment.HasAxiomDummett (Hilbert.Standard Ax) wher
+ instance [Ax.HasPeirce] : Entailment.HasAxiomPeirce (Hilbert.Standard Ax) where
+   peirce {φ ψ} := by
+     constructor;
+-    show Standard Ax _
++    show _ ∈ Standard Ax
+     simpa [HasPeirce.ne_pq] using axm
+       (φ := Axioms.Peirce (.atom (HasPeirce.p Ax)) (.atom (HasPeirce.q Ax)))
+       (s := λ b =>
+@@ -191,7 +206,7 @@ instance [Ax.HasPeirce] : Entailment.HasAxiomPeirce (Hilbert.Standard Ax) where
+ instance [Ax.HasKrieselPutnam] : Entailment.HasAxiomKrieselPutnam (Hilbert.Standard Ax) where
+   krieselputnam {φ ψ χ} := by
+     constructor;
+-    show Standard Ax _
++    show _ ∈ Standard Ax
+     simpa [HasKrieselPutnam.ne_pq, HasKrieselPutnam.ne_qr, HasKrieselPutnam.ne_rp.symm] using axm
+       (φ := Axioms.KrieselPutnam (.atom (HasKrieselPutnam.p Ax)) (.atom (HasKrieselPutnam.q Ax)) (.atom (HasKrieselPutnam.r Ax)))
+       (s := λ b =>
+diff --git a/Foundation/Propositional/Hilbert/VF/Basic.lean b/Foundation/Propositional/Hilbert/VF/Basic.lean
+index fc10befc..d41c6afb 100644
+--- a/Foundation/Propositional/Hilbert/VF/Basic.lean
++++ b/Foundation/Propositional/Hilbert/VF/Basic.lean
+@@ -11,21 +11,39 @@ open Entailment.Corsi
+ 
+ variable {α : Type*} {Ax Ax₁ Ax₂ : Axiom α} {φ ψ χ : Formula _}
+ 
+-protected inductive Hilbert.VF (Ax : Axiom α) : Logic α
+-| protected axm {φ : Formula α}                 : φ ∈ Ax → Hilbert.VF Ax φ
+-| protected andElimL {φ ψ : Formula α}          : Hilbert.VF Ax $ Axioms.AndElim₁ φ ψ
+-| protected andElimR {φ ψ : Formula α}          : Hilbert.VF Ax $ Axioms.AndElim₂ φ ψ
+-| protected orIntroL {φ ψ : Formula α}          : Hilbert.VF Ax $ Axioms.OrInst₁ φ ψ
+-| protected orIntroR {φ ψ : Formula α}          : Hilbert.VF Ax $ Axioms.OrInst₂ φ ψ
+-| protected distributeAndOr {φ ψ χ : Formula α} : Hilbert.VF Ax $ Axioms.DistributeAndOr φ ψ χ
+-| protected impId {φ : Formula α}               : Hilbert.VF Ax $ Axioms.ImpId φ
+-| protected efq {φ : Formula α}                 : Hilbert.VF Ax $ Axioms.EFQ φ
+-| protected mdp {φ ψ : Formula α}               : Hilbert.VF Ax (φ ➝ ψ) → Hilbert.VF Ax φ → Hilbert.VF Ax ψ
+-| protected af {φ ψ : Formula α}                : Hilbert.VF Ax φ → Hilbert.VF Ax (ψ ➝ φ)
+-| protected andIR {φ ψ : Formula α}             : Hilbert.VF Ax φ → Hilbert.VF Ax ψ → Hilbert.VF Ax (φ ⋏ ψ)
+-| protected ruleC {φ ψ χ : Formula α}           : Hilbert.VF Ax (φ ➝ ψ) → Hilbert.VF Ax (φ ➝ χ) → Hilbert.VF Ax (φ ➝ (ψ ⋏ χ))
+-| protected ruleD {φ ψ χ : Formula α}           : Hilbert.VF Ax (φ ➝ χ) → Hilbert.VF Ax (ψ ➝ χ) → Hilbert.VF Ax (φ ⋎ ψ ➝ χ)
+-| protected ruleI {φ ψ χ : Formula α}           : Hilbert.VF Ax (φ ➝ ψ) → Hilbert.VF Ax (ψ ➝ χ) → Hilbert.VF Ax (φ ➝ χ)
++protected inductive Hilbert.VFProv (Ax : Axiom α) : Formula α → Prop
++| protected axm {φ : Formula α}                 : φ ∈ Ax → Hilbert.VFProv Ax φ
++| protected andElimL {φ ψ : Formula α}          : Hilbert.VFProv Ax $ Axioms.AndElim₁ φ ψ
++| protected andElimR {φ ψ : Formula α}          : Hilbert.VFProv Ax $ Axioms.AndElim₂ φ ψ
++| protected orIntroL {φ ψ : Formula α}          : Hilbert.VFProv Ax $ Axioms.OrInst₁ φ ψ
++| protected orIntroR {φ ψ : Formula α}          : Hilbert.VFProv Ax $ Axioms.OrInst₂ φ ψ
++| protected distributeAndOr {φ ψ χ : Formula α} : Hilbert.VFProv Ax $ Axioms.DistributeAndOr φ ψ χ
++| protected impId {φ : Formula α}               : Hilbert.VFProv Ax $ Axioms.ImpId φ
++| protected efq {φ : Formula α}                 : Hilbert.VFProv Ax $ Axioms.EFQ φ
++| protected mdp {φ ψ : Formula α}               : Hilbert.VFProv Ax (φ ➝ ψ) → Hilbert.VFProv Ax φ → Hilbert.VFProv Ax ψ
++| protected af {φ ψ : Formula α}                : Hilbert.VFProv Ax φ → Hilbert.VFProv Ax (ψ ➝ φ)
++| protected andIR {φ ψ : Formula α}             : Hilbert.VFProv Ax φ → Hilbert.VFProv Ax ψ → Hilbert.VFProv Ax (φ ⋏ ψ)
++| protected ruleC {φ ψ χ : Formula α}           : Hilbert.VFProv Ax (φ ➝ ψ) → Hilbert.VFProv Ax (φ ➝ χ) → Hilbert.VFProv Ax (φ ➝ (ψ ⋏ χ))
++| protected ruleD {φ ψ χ : Formula α}           : Hilbert.VFProv Ax (φ ➝ χ) → Hilbert.VFProv Ax (ψ ➝ χ) → Hilbert.VFProv Ax (φ ⋎ ψ ➝ χ)
++| protected ruleI {φ ψ χ : Formula α}           : Hilbert.VFProv Ax (φ ➝ ψ) → Hilbert.VFProv Ax (ψ ➝ χ) → Hilbert.VFProv Ax (φ ➝ χ)
++
++protected abbrev Hilbert.VF (Ax : Axiom α) : Logic α := {φ | Hilbert.VFProv Ax φ}
++namespace Hilbert.VF
++protected abbrev axm := @Hilbert.VFProv.axm
++protected abbrev andElimL := @Hilbert.VFProv.andElimL
++protected abbrev andElimR := @Hilbert.VFProv.andElimR
++protected abbrev orIntroL := @Hilbert.VFProv.orIntroL
++protected abbrev orIntroR := @Hilbert.VFProv.orIntroR
++protected abbrev distributeAndOr := @Hilbert.VFProv.distributeAndOr
++protected abbrev impId := @Hilbert.VFProv.impId
++protected abbrev efq := @Hilbert.VFProv.efq
++protected abbrev mdp := @Hilbert.VFProv.mdp
++protected abbrev af := @Hilbert.VFProv.af
++protected abbrev andIR := @Hilbert.VFProv.andIR
++protected abbrev ruleC := @Hilbert.VFProv.ruleC
++protected abbrev ruleD := @Hilbert.VFProv.ruleD
++protected abbrev ruleI := @Hilbert.VFProv.ruleI
++end Hilbert.VF
+ 
+ namespace Hilbert.VF
+ 
+@@ -79,7 +97,8 @@ protected lemma rec!
+   | ruleC h₁ h₂ ih₁ ih₂ => apply ruleC (ih₁ (Logic.iff_provable.mpr h₁)) (ih₂ (Logic.iff_provable.mpr h₂));
+   | ruleD h₁ h₂ ih₁ ih₂ => apply ruleD (ih₁ (Logic.iff_provable.mpr h₁)) (ih₂ (Logic.iff_provable.mpr h₂));
+   | ruleI h₁ h₂ ih₁ ih₂ => apply ruleI (ih₁ (Logic.iff_provable.mpr h₁)) (ih₂ (Logic.iff_provable.mpr h₂));
+-  | andIR h₁ h₂ ih₁ ih₂ => grind
++  | andIR h₁ h₂ ih₁ ih₂ =>
++    exact mdp (ruleC (af (ih₁ (Logic.iff_provable.mpr h₁))) (af (ih₂ (Logic.iff_provable.mpr h₂)))) (impId (φ := ⊥))
+   | _ => grind;
+ 
+ 
+diff --git a/Foundation/Propositional/Hilbert/WF/Basic.lean b/Foundation/Propositional/Hilbert/WF/Basic.lean
+index 40cec382..177f6542 100644
+--- a/Foundation/Propositional/Hilbert/WF/Basic.lean
++++ b/Foundation/Propositional/Hilbert/WF/Basic.lean
+@@ -14,22 +14,41 @@ open Entailment.Corsi
+ 
+ variable {α : Type*} {Ax Ax₁ Ax₂ : Axiom α} {φ ψ χ : Formula _}
+ 
+-protected inductive Hilbert.WF (Ax : Axiom α) : Logic α
+-| protected axm {φ : Formula α}                 : φ ∈ Ax → Hilbert.WF Ax φ
+-| protected andElimL {φ ψ : Formula α}          : Hilbert.WF Ax $ Axioms.AndElim₁ φ ψ
+-| protected andElimR {φ ψ : Formula α}          : Hilbert.WF Ax $ Axioms.AndElim₂ φ ψ
+-| protected orIntroL {φ ψ : Formula α}          : Hilbert.WF Ax $ Axioms.OrInst₁ φ ψ
+-| protected orIntroR {φ ψ : Formula α}          : Hilbert.WF Ax $ Axioms.OrInst₂ φ ψ
+-| protected distributeAndOr {φ ψ χ : Formula α} : Hilbert.WF Ax $ Axioms.DistributeAndOr φ ψ χ
+-| protected impId {φ : Formula α}               : Hilbert.WF Ax $ Axioms.ImpId φ
+-| protected efq {φ : Formula α}                 : Hilbert.WF Ax $ Axioms.EFQ φ
+-| protected mdp {φ ψ : Formula α}               : Hilbert.WF Ax (φ ➝ ψ) → Hilbert.WF Ax φ → Hilbert.WF Ax ψ
+-| protected af {φ ψ : Formula α}                : Hilbert.WF Ax φ → Hilbert.WF Ax (ψ ➝ φ)
+-| protected andIR {φ ψ : Formula α}             : Hilbert.WF Ax φ → Hilbert.WF Ax ψ → Hilbert.WF Ax (φ ⋏ ψ)
+-| protected ruleC {φ ψ χ : Formula α}           : Hilbert.WF Ax (φ ➝ ψ) → Hilbert.WF Ax (φ ➝ χ) → Hilbert.WF Ax (φ ➝ (ψ ⋏ χ))
+-| protected ruleD {φ ψ χ : Formula α}           : Hilbert.WF Ax (φ ➝ χ) → Hilbert.WF Ax (ψ ➝ χ) → Hilbert.WF Ax (φ ⋎ ψ ➝ χ)
+-| protected ruleI {φ ψ χ : Formula α}           : Hilbert.WF Ax (φ ➝ ψ) → Hilbert.WF Ax (ψ ➝ χ) → Hilbert.WF Ax (φ ➝ χ)
+-| protected ruleE {φ ψ χ ξ : Formula α}         : Hilbert.WF Ax (φ ⭤ ψ) → Hilbert.WF Ax (χ ⭤ ξ) → Hilbert.WF Ax ((φ ➝ χ) ⭤ (ψ ➝ ξ))
++protected inductive Hilbert.WFProv (Ax : Axiom α) : Formula α → Prop
++| protected axm {φ : Formula α}                 : φ ∈ Ax → Hilbert.WFProv Ax φ
++| protected andElimL {φ ψ : Formula α}          : Hilbert.WFProv Ax $ Axioms.AndElim₁ φ ψ
++| protected andElimR {φ ψ : Formula α}          : Hilbert.WFProv Ax $ Axioms.AndElim₂ φ ψ
++| protected orIntroL {φ ψ : Formula α}          : Hilbert.WFProv Ax $ Axioms.OrInst₁ φ ψ
++| protected orIntroR {φ ψ : Formula α}          : Hilbert.WFProv Ax $ Axioms.OrInst₂ φ ψ
++| protected distributeAndOr {φ ψ χ : Formula α} : Hilbert.WFProv Ax $ Axioms.DistributeAndOr φ ψ χ
++| protected impId {φ : Formula α}               : Hilbert.WFProv Ax $ Axioms.ImpId φ
++| protected efq {φ : Formula α}                 : Hilbert.WFProv Ax $ Axioms.EFQ φ
++| protected mdp {φ ψ : Formula α}               : Hilbert.WFProv Ax (φ ➝ ψ) → Hilbert.WFProv Ax φ → Hilbert.WFProv Ax ψ
++| protected af {φ ψ : Formula α}                : Hilbert.WFProv Ax φ → Hilbert.WFProv Ax (ψ ➝ φ)
++| protected andIR {φ ψ : Formula α}             : Hilbert.WFProv Ax φ → Hilbert.WFProv Ax ψ → Hilbert.WFProv Ax (φ ⋏ ψ)
++| protected ruleC {φ ψ χ : Formula α}           : Hilbert.WFProv Ax (φ ➝ ψ) → Hilbert.WFProv Ax (φ ➝ χ) → Hilbert.WFProv Ax (φ ➝ (ψ ⋏ χ))
++| protected ruleD {φ ψ χ : Formula α}           : Hilbert.WFProv Ax (φ ➝ χ) → Hilbert.WFProv Ax (ψ ➝ χ) → Hilbert.WFProv Ax (φ ⋎ ψ ➝ χ)
++| protected ruleI {φ ψ χ : Formula α}           : Hilbert.WFProv Ax (φ ➝ ψ) → Hilbert.WFProv Ax (ψ ➝ χ) → Hilbert.WFProv Ax (φ ➝ χ)
++| protected ruleE {φ ψ χ ξ : Formula α}         : Hilbert.WFProv Ax (φ ⭤ ψ) → Hilbert.WFProv Ax (χ ⭤ ξ) → Hilbert.WFProv Ax ((φ ➝ χ) ⭤ (ψ ➝ ξ))
++
++protected abbrev Hilbert.WF (Ax : Axiom α) : Logic α := {φ | Hilbert.WFProv Ax φ}
++namespace Hilbert.WF
++protected abbrev axm := @Hilbert.WFProv.axm
++protected abbrev andElimL := @Hilbert.WFProv.andElimL
++protected abbrev andElimR := @Hilbert.WFProv.andElimR
++protected abbrev orIntroL := @Hilbert.WFProv.orIntroL
++protected abbrev orIntroR := @Hilbert.WFProv.orIntroR
++protected abbrev distributeAndOr := @Hilbert.WFProv.distributeAndOr
++protected abbrev impId := @Hilbert.WFProv.impId
++protected abbrev efq := @Hilbert.WFProv.efq
++protected abbrev mdp := @Hilbert.WFProv.mdp
++protected abbrev af := @Hilbert.WFProv.af
++protected abbrev andIR := @Hilbert.WFProv.andIR
++protected abbrev ruleC := @Hilbert.WFProv.ruleC
++protected abbrev ruleD := @Hilbert.WFProv.ruleD
++protected abbrev ruleI := @Hilbert.WFProv.ruleI
++protected abbrev ruleE := @Hilbert.WFProv.ruleE
++end Hilbert.WF
+ 
+ namespace Hilbert.WF
+ 
+diff --git a/Foundation/Propositional/Kripke/Basic.lean b/Foundation/Propositional/Kripke/Basic.lean
+index 441283f1..08aca5a6 100644
+--- a/Foundation/Propositional/Kripke/Basic.lean
++++ b/Foundation/Propositional/Kripke/Basic.lean
+@@ -45,7 +45,9 @@ section
+ abbrev whitepoint : Frame where
+   World := Unit
+   Rel := fun _ _ => True
+-  rel_partial_order := ⟨⟩
++  rel_partial_order :=
++    { toIsPreorder := { refl := fun _ => trivial, trans := fun _ _ _ _ _ => trivial }
++      antisymm := fun _ _ _ _ => rfl }
+ instance : whitepoint.IsFinite := inferInstance
+ 
+ end
+diff --git a/Foundation/Propositional/Kripke/Filtration.lean b/Foundation/Propositional/Kripke/Filtration.lean
+index e2b5286f..3ba27756 100644
+--- a/Foundation/Propositional/Kripke/Filtration.lean
++++ b/Foundation/Propositional/Kripke/Filtration.lean
+@@ -46,17 +46,15 @@ lemma finite (T_finite : T.Finite) : Finite (FilterEqvQuotient M T) := by
+     intro X Y h;
+     obtain ⟨x, rfl⟩ := Quotient.exists_rep X;
+     obtain ⟨y, rfl⟩ := Quotient.exists_rep Y;
+-    simp [f] at h;
++    have hset : { φ ∈ T | x ⊧ φ } = { φ ∈ T | y ⊧ φ } := by
++      simpa [f] using congrArg Subtype.val h
+     apply Quotient.eq''.mpr;
+     intro φ hp;
+     constructor;
+     . intro hpx;
+-      have : ∀ a ∈ T, x ⊧ a → a ∈ T ∧ y ⊧ a := by simpa using h.subset;
+-      exact this φ hp hpx |>.2;
++      exact ((Set.ext_iff.mp hset φ).mp ⟨hp, hpx⟩).2;
+     . intro hpy;
+-      have := h.symm.subset;
+-      simp only [Set.setOf_subset_setOf, and_imp] at this;
+-      exact this φ hp hpy |>.2;
++      exact ((Set.ext_iff.mp hset φ).mpr ⟨hp, hpy⟩).2;
+   exact Finite.of_injective f hf
+ 
+ instance : Nonempty (FilterEqvQuotient M T) := ⟨⟦M.toFrame.world_nonempty.some⟧⟩
+diff --git a/Foundation/Propositional/Kripke/Logic/LC.lean b/Foundation/Propositional/Kripke/Logic/LC.lean
+index cb58071d..b5779dae 100644
+--- a/Foundation/Propositional/Kripke/Logic/LC.lean
++++ b/Foundation/Propositional/Kripke/Logic/LC.lean
+@@ -40,8 +40,7 @@ instance : Sound Propositional.LC FrameClass.finite_LC := instSound_of_validates
+ 
+ instance : Entailment.Consistent Propositional.LC := consistent_of_sound_frameclass FrameClass.LC $ by
+   use whitepoint;
+-  apply Set.mem_setOf_eq.mpr;
+-  infer_instance
++  exact ⟨fun _ _ _ _ _ => Or.inl trivial⟩
+ 
+ instance : Canonical Propositional.LC FrameClass.LC := ⟨by
+   apply Set.mem_setOf_eq.mpr;
+diff --git a/Foundation/Propositional/Kripke/Rooted.lean b/Foundation/Propositional/Kripke/Rooted.lean
+index 21e3e213..726542ee 100644
+--- a/Foundation/Propositional/Kripke/Rooted.lean
++++ b/Foundation/Propositional/Kripke/Rooted.lean
+@@ -54,7 +54,7 @@ instance [Finite F] : (F↾r).IsFinite := (isFinite_iff _).mpr inferInstance
+ 
+ instance [DecidableEq F.World] : DecidableEq (F↾r).World := Subtype.instDecidableEq
+ 
+-lemma rel_irrefl (F_irrefl : Irreflexive F) : Irreflexive (F↾r).Rel := by
++lemma rel_irrefl (F_irrefl : ∀ x : F.World, ¬F.Rel x x) : ∀ x : (F↾r).World, ¬(F↾r).Rel x x := by
+   rintro ⟨x, (rfl | hx)⟩ h;
+   all_goals apply F_irrefl; exact h;
+ 
+diff --git a/Foundation/Propositional/Kripke2/FTheory.lean b/Foundation/Propositional/Kripke2/FTheory.lean
+index 1c83fd24..d0ff579b 100644
+--- a/Foundation/Propositional/Kripke2/FTheory.lean
++++ b/Foundation/Propositional/Kripke2/FTheory.lean
+@@ -75,7 +75,7 @@ open Encodable
+ 
+ variable {φ ψ χ ξ : Formula ℕ} {T : FTheory L} {hT : χ ➝ ξ ∉ T.theory}
+ 
+-def construction (T : FTheory L) (hT : χ ➝ ξ ∉ T.theory) : ℕ → Set (Formula ℕ)
++noncomputable def construction (T : FTheory L) (hT : χ ➝ ξ ∉ T.theory) : ℕ → Set (Formula ℕ)
+   | 0 => { δ | χ ➝ δ ∈ T.theory }
+   | i + 1 =>
+     match (decode i) with
+@@ -85,7 +85,7 @@ def construction (T : FTheory L) (hT : χ ➝ ξ ∉ T.theory) : ℕ → Set (Fo
+       else T'
+     | none => construction T hT i
+ 
+-def construction_omega (T : FTheory L) (hT : χ ➝ ξ ∉ T.theory) : Set (Formula ℕ) := ⋃ i, construction T hT i
++noncomputable def construction_omega (T : FTheory L) (hT : χ ➝ ξ ∉ T.theory) : Set (Formula ℕ) := ⋃ i, construction T hT i
+ 
+ lemma subset_construction_succ : construction T hT i ⊆ construction T hT (i + 1) := by
+   dsimp [construction];
+diff --git a/Foundation/Propositional/Neighborhood/NB/Logic/WF.lean b/Foundation/Propositional/Neighborhood/NB/Logic/WF.lean
+index c388c787..1604228f 100644
+--- a/Foundation/Propositional/Neighborhood/NB/Logic/WF.lean
++++ b/Foundation/Propositional/Neighborhood/NB/Logic/WF.lean
+@@ -51,11 +51,11 @@ lemma unprovable_AxiomC : Propositional.WF ⊬ Axioms.C #0 #1 #2 := by
+   use {
+     World := Fin 2,
+     𝓧 := Set.univ,
+-    NB w := λ ⟨X, Y⟩ =>
++    NB w := { ⟨X, Y⟩ |
+       match w with
+       | 0 => X.1 ⊆ Y.1
+       | 1 => (X.1 ⊆ Y.1) ∨ (X.1 = Set.univ ∧ Y.1 = {0}) ∨ (X.1 = Set.univ ∧ Y.1 = {1})
+-    ,
++    },
+     NB_spec {w} := by
+       match w with
+       | 0 => tauto
+@@ -79,7 +79,7 @@ lemma unprovable_AxiomC : Propositional.WF ⊬ Axioms.C #0 #1 #2 := by
+     apply Set.not_subset_iff_exists_mem_notMem.mpr;
+     use 1;
+     constructor;
+-    . simp; tauto;
++    . simp;
+     . rintro (_ | _ | _) <;>
+       . simp_all;
+ 
+@@ -89,11 +89,11 @@ lemma unprovable_axiomD : Propositional.WF ⊬ Axioms.D #0 #1 #2 := by
+   use {
+     World := Fin 2,
+     𝓧 := Set.univ,
+-    NB w := λ ⟨X, Y⟩ =>
++    NB w := { ⟨X, Y⟩ |
+       match w with
+       | 0 => X.1 ⊆ Y.1
+       | 1 => (X.1 ⊆ Y.1) ∨ (X.1 = {0} ∧ Y.1 = {1})
+-    ,
++    },
+     NB_spec {w} := by
+       match w with
+       | 0 => tauto
+@@ -117,7 +117,7 @@ lemma unprovable_axiomD : Propositional.WF ⊬ Axioms.D #0 #1 #2 := by
+     apply Set.not_subset_iff_exists_mem_notMem.mpr;
+     use 1;
+     constructor;
+-    . simp; tauto;
++    . simp;
+     . suffices ({0, 1} : Set (Fin 2)) ≠ {0} by
+         apply not_or.mpr;
+         constructor;
+@@ -132,11 +132,11 @@ lemma unprovable_AxiomI : Propositional.WF ⊬ Axioms.I #0 #1 #2 := by
+   use {
+     World := Fin 2,
+     𝓧 := Set.univ,
+-    NB w := λ ⟨X, Y⟩ =>
++    NB w := { ⟨X, Y⟩ |
+       match w with
+       | 0 => X.1 ⊆ Y.1
+       | 1 => (X.1 ⊆ Y.1) ∨ (X.1 = {1} ∧ Y.1 = {0}) ∨ (X.1 = {0} ∧ Y.1 = ∅)
+-    ,
++    },
+     NB_spec {w} := by
+       match w with
+       | 0 => tauto
+@@ -160,7 +160,7 @@ lemma unprovable_AxiomI : Propositional.WF ⊬ Axioms.I #0 #1 #2 := by
+     apply Set.not_subset_iff_exists_mem_notMem.mpr;
+     use 1;
+     constructor;
+-    . simp; tauto;
++    . simp;
+     . suffices ({0, 1} : Set (Fin 2)) ≠ {0} by apply not_or.mpr; simp_all;
+       grind;
+ 
+diff --git a/Foundation/ProvabilityLogic/Classification/LetterlessTrace.lean b/Foundation/ProvabilityLogic/Classification/LetterlessTrace.lean
+index 8eb7a1c7..d42e0603 100644
+--- a/Foundation/ProvabilityLogic/Classification/LetterlessTrace.lean
++++ b/Foundation/ProvabilityLogic/Classification/LetterlessTrace.lean
+@@ -36,13 +36,8 @@ namespace Formula.letterlessSpectrum
+ @[grind =] lemma def_and {hφψ : Letterless (φ ⋏ ψ)} : (φ ⋏ ψ).letterlessSpectrum hφψ = φ.letterlessSpectrum ∩ ψ.letterlessSpectrum := by simp [letterlessSpectrum];
+ @[grind =] lemma def_box {hφ : Letterless (□φ)} : (□φ).letterlessSpectrum hφ = { n | ∀ i < n, i ∈ φ.letterlessSpectrum } := by simp [letterlessSpectrum];
+ @[grind =] lemma def_boxItr {n} {hφ : Letterless (□^[(n + 1)]φ)} : (□^[(n + 1)]φ).letterlessSpectrum hφ = { k | ∀ i < k, i ∈ (□^[n]φ).letterlessSpectrum } := by
+-  apply Eq.trans ?_ $ def_box (φ := □^[n]φ);
+-  . grind;
+-  . induction n generalizing φ with
+-    | zero => grind;
+-    | succ n ih =>
+-      suffices (□^[n](□□φ)).letterlessSpectrum = (□□^[n](□φ)).letterlessSpectrum by grind;
+-      simpa using @ih (φ := □φ) (by grind);
++  simpa [Function.iterate_succ_apply'] using
++    def_box (φ := □^[n]φ) (hφ := by simpa [Function.iterate_succ_apply'] using hφ)
+ @[grind =] lemma def_boxdot {hφ : Letterless (⊡φ)} : (⊡φ).letterlessSpectrum hφ = { n | ∀ i ≤ n, i ∈ φ.letterlessSpectrum } := by
+   ext i;
+   suffices (i ∈ φ.letterlessSpectrum ∧ ∀ j < i, j ∈ φ.letterlessSpectrum) ↔ ∀ j ≤ i, j ∈ φ.letterlessSpectrum by simpa [letterlessSpectrum];
+@@ -499,15 +494,15 @@ lemma iff_GL_provable_letterlessSpectrum_Univ : Modal.GL ⊢ φ ↔ φ.letterles
+   rw [Set.eq_univ_iff_forall];
+   constructor;
+   . intro h n;
+-    apply Kripke.letterlessSpectrum_TFAE (φ := φ) (by grind) |>.out 1 0 |>.mp;
++    apply Kripke.letterlessSpectrum_TFAE (φ := φ) (by grind) |>.out 2 1 |>.mp;
+     intro M r _ _ w _;
+-    have := GL.Kripke.tree_completeness_TFAE.out 0 2 |>.mp h;
++    have := GL.Kripke.tree_completeness_TFAE.out 1 3 |>.mp h;
+     apply @this M.toFrame r $ by constructor;
+   . intro h;
+-    apply GL.Kripke.tree_completeness_TFAE.out 2 0 |>.mp;
++    apply GL.Kripke.tree_completeness_TFAE.out 3 1 |>.mp;
+     intro F r _ V w;
+     have : Fintype (⟨F, V⟩ : Kripke.Model).World := Fintype.ofFinite _
+-    have := Kripke.letterlessSpectrum_TFAE (φ := φ) (n := Kripke.Frame.rank w) (by grind) |>.out 0 1 |>.mp;
++    have := Kripke.letterlessSpectrum_TFAE (φ := φ) (n := Kripke.Frame.rank w) (by grind) |>.out 1 2 |>.mp;
+     apply this (by grind) _ r w rfl;
+ 
+ lemma iff_GL_provable_C_subset_letterlessSpectrum : Modal.GL ⊢ (φ ➝ ψ) ↔ φ.letterlessSpectrum hφ ⊆ ψ.letterlessSpectrum hψ := by
+@@ -874,7 +869,7 @@ lemma GL.iff_eq_closed_sumQuasiNormal_eq_letterlessSpectrum (hXY : (X.Regular T
+ 
+ protected abbrev GLα (α : Set ℕ) : Logic ℕ := Modal.GL.sumQuasiNormal (α.image (λ i => TBB i))
+ 
+-protected abbrev GLβMinus (β : Set ℕ) (hβ : β.Cofinite := by grind) : Logic ℕ := Modal.GL.sumQuasiNormal {∼(⩕ n ∈ hβ.toFinset, (TBB n))}
++protected noncomputable abbrev GLβMinus (β : Set ℕ) (hβ : β.Cofinite := by grind) : Logic ℕ := Modal.GL.sumQuasiNormal {∼(⩕ n ∈ hβ.toFinset, (TBB n))}
+ 
+ 
+ lemma GL.iff_eq_closed_sumQuasiNormal_eq_letterlessTrace (hXY : (X.Regular T ∧ Y.Regular T) ∨ (X.Singular T ∧ Y.Singular T))
+diff --git a/Foundation/ProvabilityLogic/Classification/Trace.lean b/Foundation/ProvabilityLogic/Classification/Trace.lean
+index 72a6d1ec..fb0e439d 100644
+--- a/Foundation/ProvabilityLogic/Classification/Trace.lean
++++ b/Foundation/ProvabilityLogic/Classification/Trace.lean
+@@ -28,7 +28,7 @@ lemma satisfies_of_not_mem_trace : n ∉ φ.trace ↔ (∀ M : Kripke.Model, ∀
+ @[grind =]
+ lemma eq_trace_trace_of_letterless {φ : Formula ℕ} (φ_letterless : φ.Letterless) : φ.trace = φ.letterlessTrace := by
+   ext n;
+-  apply Iff.trans ?_ (Kripke.letterlessSpectrum_TFAE φ_letterless (n := n) |>.out 1 0 |>.not);
++  apply Iff.trans ?_ (Kripke.letterlessSpectrum_TFAE φ_letterless (n := n) |>.out 2 1 |>.not);
+   constructor;
+   . rintro ⟨M, r, _, M_fintype, rfl, h⟩;
+     push_neg;
+@@ -387,7 +387,7 @@ lemma subset_GLα_of_trace_coinfinite (hL : L.trace.Coinfinite) : L ⊆ Modal.GL
+   apply Logic.sumQuasiNormal.iff_provable_finite_provable_letterless ?_ |>.mpr ⟨(Tφ.image TBB), ?_, ?_⟩;
+   . grind;
+   . simpa [Tφ]
+-  . apply GL.Kripke.tree_completeness_TFAE.out 3 0 |>.mp;
++  . apply GL.Kripke.tree_completeness_TFAE.out 4 1 |>.mp;
+     intro M r _ hr;
+     have : Fintype M.World := Fintype.ofFinite _;
+     apply Formula.satisfies_of_not_mem_trace (n := M.height) |>.mp;
+@@ -414,7 +414,7 @@ lemma subset_GLβMinus_of_trace_cofinite (hL : L.trace.Cofinite) : L ⊆ Modal.G
+   apply Logic.sumQuasiNormal.iff_provable_finite_provable_letterless ?_ |>.mpr ⟨{∼⩕ n ∈ Tφ, TBB n}, ?_, ?_⟩;
+   . grind;
+   . simp_all [Set.compl_iUnion, Tφ];
+-  . apply GL.Kripke.tree_completeness_TFAE.out 3 0 |>.mp;
++  . apply GL.Kripke.tree_completeness_TFAE.out 4 1 |>.mp;
+     intro M r _ hr;
+     have : Fintype M.World := Fintype.ofFinite _;
+     apply Formula.satisfies_of_not_mem_trace (n := M.height) |>.mp;
+@@ -447,10 +447,10 @@ lemma eq_GLβMinusOmega : Modal.GLβMinus Set.univ = Set.univ := by
+   . suffices Modal.GL ⊢ ∼⊤ ➝ φ by simpa;
+     cl_prover;
+ 
+-protected abbrev D_inter_GLβMinus (β : Set ℕ) (hβ : β.Cofinite := by grind) := Modal.D ∩ Modal.GLβMinus β
++protected noncomputable abbrev D_inter_GLβMinus (β : Set ℕ) (hβ : β.Cofinite := by grind) := Modal.D ∩ Modal.GLβMinus β
+ @[simp] lemma eq_D_inter_GLβMinusOmega : Modal.D_inter_GLβMinus Set.univ = Modal.D := by simp
+ 
+-protected abbrev S_inter_GLβMinus (β : Set ℕ) (hβ : β.Cofinite := by grind) := Modal.S ∩ Modal.GLβMinus β
++protected noncomputable abbrev S_inter_GLβMinus (β : Set ℕ) (hβ : β.Cofinite := by grind) := Modal.S ∩ Modal.GLβMinus β
+ @[simp] lemma eq_S_inter_GLβMinusOmega : Modal.S_inter_GLβMinus Set.univ = Modal.S := by simp
+ 
+ end Modal
+@@ -520,7 +520,7 @@ lemma provable_TBB_of_mem_trace {n : ℕ} (h : n ∈ (T.ProvabilityLogic U).trac
+     cl_prover [this, hA₁ S.realization];
+   apply ProvabilityLogic.provable_iff.mpr;
+   intro g;
+-  grind;
++  exact (Realization.iff_provable_letterless_interpret (f₁ := S.realization) (f₂ := g) (by simp)).mp this;
+ 
+ theorem eq_provablityLogic_GLα_of_coinfinite_trace (h : (T.ProvabilityLogic U).trace.Coinfinite) : T.ProvabilityLogic U = Modal.GLα (T.ProvabilityLogic U).trace := by
+   apply Set.Subset.antisymm;
+@@ -548,7 +548,7 @@ theorem eq_provablityLogic_GLα_of_coinfinite_trace (h : (T.ProvabilityLogic U).
+ lemma cofinite_of_not_subset_S (h : ¬(T.ProvabilityLogic U) ⊆ Modal.S) : (T.ProvabilityLogic U).trace.Cofinite := by
+   contrapose! h;
+   rw [eq_provablityLogic_GLα_of_coinfinite_trace h];
+-  simp;
++  exact Modal.subset_GLα_S;
+ 
+ lemma provable_TBBMinus_of_mem_trace (h : ¬(T.ProvabilityLogic U) ⊆ Modal.S) : T.ProvabilityLogic U ⊢ ∼⩕ i ∈ (cofinite_of_not_subset_S h).toFinset, TBB i := by
+   have : 𝗜𝚺₁ ⪯ U := WeakerThan.trans (𝓣 := T) inferInstance inferInstance;
+@@ -588,7 +588,7 @@ lemma provable_TBBMinus_of_mem_trace (h : ¬(T.ProvabilityLogic U) ⊆ Modal.S)
+     . suffices 𝗜𝚺₁ ⊢ S r₀ ➝ S.realization B ➝ S.realization (∼⩕ n ∈ (cofinite_of_not_subset_S h).toFinset, TBB n) by
+         rwa [(show Sum.inl a = r₀ from by obtain rfl := Fin.eq_zero a; rfl)];
+       have H₁ : 𝗜𝚺₁ ⊢ S r₀ ➝ ∼S.realization A := by
+-        convert SolovaySentences.rfl_mainlemma_neg (T := T) hM A (by grind) ?_;
++        convert SolovaySentences.rfl_mainlemma_neg (T := T) hM A Formula.subformulas.mem_self ?_;
+         exact Satisfies.not_imp_def.mp hM |>.2;
+       have H₂ : 𝗜𝚺₁ ⊢ S.realization B ⭤ S.realization A ⋏ S.realization (⩕ n ∈ R, TBB n) := Realization.interpret.iff_provable_and_inside;
+       cl_prover [H₁, H₂];
+diff --git a/Foundation/ProvabilityLogic/GL/Completeness.lean b/Foundation/ProvabilityLogic/GL/Completeness.lean
+index a556c6f0..854ed687 100644
+--- a/Foundation/ProvabilityLogic/GL/Completeness.lean
++++ b/Foundation/ProvabilityLogic/GL/Completeness.lean
+@@ -36,13 +36,16 @@ theorem unprovable_realization_exists
+     SolovaySentences.standard T M₀.toFrame
+   use S.realization
+   intro hC
+-  have : T.height ≤ M₁.height := by
+-    apply Order.le_of_lt_add_one
++  have hlt : T.height < (M₁.height + 1 : ℕ) := by
+     calc
+       (Theory.standardProvability T).height < M₀.height := S.theory_height hdnA hC
+-      _                                     = M₁.height + 1 := by
+-        have hheight := Model.extendRoot.height₁ (M := M₁) (r := r₁)
+-        exact (congrArg (fun k : ℕ => (k : ℕ∞)) hheight).trans (by simp)
++      _                                     = (M₁.height + 1 : ℕ) :=
++        congrArg (fun k : ℕ => (k : ℕ∞)) (Model.extendRoot.height₁ (M := M₁) (r := r₁))
++  have : T.height ≤ M₁.height := by
++    cases hh : T.height with
++    | top => simp [hh] at hlt
++    | coe k =>
++      exact ENat.coe_le_coe.mpr (Nat.le_of_lt_succ (ENat.coe_lt_coe.mp (hh ▸ hlt)))
+   exact not_lt_of_ge this h
+ 
+ /-- Arithmetical completeness of $\mathsf{GL}$-/
+@@ -66,7 +69,7 @@ theorem GLPlusBoxBot.arithmetical_completeness_aux {n : ℕ} (height : n ≤ T.h
+   have : Fintype M₁ := Fintype.ofFinite _
+   have hA₁ : r₁ ⊧ □^[n]⊥ ∧ r₁ ⊭ A := Formula.Kripke.Satisfies.not_imp_def.mp hA₁
+   have M₁_height : M₁.height < n := height_lt_iff_satisfies_boxbot.mpr hA₁.1
+-  exact unprovable_realization_exists M₁ hA₁.2 <| lt_of_lt_of_le (by simp [M₁_height]) height
++  exact unprovable_realization_exists M₁ hA₁.2 <| lt_of_lt_of_le (ENat.coe_lt_coe.mpr M₁_height) height
+ 
+ theorem GL.arithmetical_completeness_iff (height : T.height = ⊤) {A} :
+     (∀ f : T.StandardRealization, T ⊢ f A) ↔ Modal.GL ⊢ A :=
+diff --git a/Foundation/ProvabilityLogic/S/Completeness.lean b/Foundation/ProvabilityLogic/S/Completeness.lean
+index f024327b..0c206122 100644
+--- a/Foundation/ProvabilityLogic/S/Completeness.lean
++++ b/Foundation/ProvabilityLogic/S/Completeness.lean
+@@ -58,8 +58,8 @@ lemma refl_mainlemma_aux (hA : ¬r₁ ⊧ (A.rflSubformula.conj ➝ A)) :
+   induction B with
+   | hfalsum => simp [Realization.interpret];
+   | himp B C ihB ihC =>
+-    replace ihB := ihB (by grind);
+-    replace ihC := ihC (by grind);
++    replace ihB := ihB (Formula.subformulas.mem_imp B_sub).1;
++    replace ihC := ihC (Formula.subformulas.mem_imp B_sub).2;
+     dsimp [Realization.interpret];
+     constructor;
+     . intro h;
+@@ -100,11 +100,11 @@ lemma refl_mainlemma_aux (hA : ¬r₁ ⊧ (A.rflSubformula.conj ➝ A)) :
+         have hrfl : r₁ ⊧ □B ➝ B := by
+           apply hA₁;
+           simp [Formula.rflSubformula, Finset.LO.preboxItr];
+-          grind;
++          exact ⟨B, B_sub, rfl⟩;
+         rintro (i | i) _;
+         . rw [(show (Sum.inl i) = r₀ from by obtain rfl := Fin.eq_zero i; rfl)]
+           suffices 𝗜𝚺₁ ⊢ S r₀ ➝ S.realization B by convert this;
+-          apply ihB (by grind) |>.1;
++          apply ihB (Formula.subformulas.mem_box B_sub) |>.1;
+           exact hrfl h;
+         . by_cases e : i = r₁;
+           . rw [e];
+@@ -188,19 +188,19 @@ lemma GL_S_TFAE :
+ 
+     have := Formula.Kripke.Satisfies.not_imp_def.mp hA |>.2;
+     have : ℕ ⊧ₘ S r₀ ➝ ∼S.realization A := models_of_provable inferInstance $ by
+-      exact SolovaySentences.rfl_mainlemma_neg (T := T) hA A (by grind) $ Formula.Kripke.Satisfies.not_imp_def.mp hA |>.2;
++      exact SolovaySentences.rfl_mainlemma_neg (T := T) hA A Formula.subformulas.mem_self $ Formula.Kripke.Satisfies.not_imp_def.mp hA |>.2;
+     simp only [Models, LO.Semantics.Not.models_not, LO.Semantics.Imp.models_imply] at this;
+     exact this <| by
+       simpa [models_iff, S, SolovaySentences.standard_σ_def] using FirstOrder.Arithmetic.Bootstrapping.SolovaySentences.solovay_root_sound
+   tfae_finish;
+ 
+-theorem S.arithmetical_completeness_iff : Modal.S ⊢ A ↔ ∀ f : T.StandardRealization, ℕ ⊧ₘ f A := GL_S_TFAE.out 1 2
++theorem S.arithmetical_completeness_iff : Modal.S ⊢ A ↔ ∀ f : T.StandardRealization, ℕ ⊧ₘ f A := GL_S_TFAE.out 2 3
+ 
+ theorem provabilityLogic_PA_TA_eq_S : ProvabilityLogic T 𝗧𝗔 ≊ Modal.S := by
+   apply Logic.iff_equal_provable_equiv.mp
+   ext A;
+-  simpa [ArithmeticTheory.ProvabilityLogic, TA.provable_iff, ←Logic.iff_provable] using
+-    S.arithmetical_completeness_iff.symm;
++  simpa [ArithmeticTheory.ProvabilityLogic, TA.provable_iff, Logic.iff_provable] using
++    (S.arithmetical_completeness_iff (T := T) (A := A)).symm;
+ 
+ instance : ProvabilityLogic 𝗣𝗔 𝗧𝗔 ≊ Modal.S := provabilityLogic_PA_TA_eq_S
+ 
+diff --git a/Foundation/ProvabilityLogic/SolovaySentences.lean b/Foundation/ProvabilityLogic/SolovaySentences.lean
+index ed1af39c..38e5cc06 100644
+--- a/Foundation/ProvabilityLogic/SolovaySentences.lean
++++ b/Foundation/ProvabilityLogic/SolovaySentences.lean
+@@ -181,7 +181,7 @@ instance (i j : F) : Finite (WChain j i) :=
+       intro x hxx
+       exact F.irrefl x hxx
+     ⟩)
+-    (show Transitive ((· ≻ ·) : F → F → Prop) from by
++    (show ∀ ⦃x y z : F⦄, x ≻ y → y ≻ z → x ≻ z from by
+       intro x y z hxy hyz
+       exact F.trans hyz hxy)
+     i j
+diff --git a/Foundation/Semantics/CoherenceSpace/Basic.lean b/Foundation/Semantics/CoherenceSpace/Basic.lean
+index 0ad1f701..4c86bf74 100644
+--- a/Foundation/Semantics/CoherenceSpace/Basic.lean
++++ b/Foundation/Semantics/CoherenceSpace/Basic.lean
+@@ -18,8 +18,8 @@ namespace LO
+ class CoherenceSpace (α : Type*) where
+   /-- A coherence relation -/
+   Coherence : α → α → Prop
+-  reflexive : Reflexive Coherence
+-  symmetric : Symmetric Coherence
++  reflexive : ∀ x, Coherence x x
++  symmetric : ∀ ⦃x y⦄, Coherence x y → Coherence y x
+ 
+ namespace CoherenceSpace
+ 
+diff --git a/Foundation/Semantics/CoherenceSpace/StableFunction.lean b/Foundation/Semantics/CoherenceSpace/StableFunction.lean
+index 9afc36b6..f9af0822 100644
+--- a/Foundation/Semantics/CoherenceSpace/StableFunction.lean
++++ b/Foundation/Semantics/CoherenceSpace/StableFunction.lean
+@@ -52,7 +52,11 @@ lemma pullback {f : α →ₛ β} {a b : Clique α} (h : IsClique (a ∪ b : Set
+ lemma union_clique {f : α →ₛ β} {a b : Clique α} (h : IsClique (a ∪ b : Set α)) : IsClique (f a ∪ f b : Set β) := by
+   let u : Clique α := ⟨a ∪ b, h⟩
+   have directed : DirectedOn (· ≤ ·) {a, b, u} :=
+-    DirectedOn.of_terminal_elem (u := u) (by simp) (by simp [u, Clique.le_def])
++    DirectedOn.of_terminal_elem (u := u) (by simp) (by
++      rintro x (rfl | rfl | rfl)
++      · exact Set.subset_union_left
++      · exact Set.subset_union_right
++      · exact le_rfl)
+   have := f.colimit {a, b, u} directed
+   have : (f (Clique.colimit {a, b, u} directed) : Set β) = ↑(f a) ∪ ↑(f b) ∪ ↑(f u) := by
+     simpa [-Set.sUnion_image, Set.image_insert_eq, ←Set.union_assoc] using congr_arg Subtype.val this
+diff --git a/Foundation/Vorspiel/Denumerable.lean b/Foundation/Vorspiel/Denumerable.lean
+index ab9a8005..064b45de 100644
+--- a/Foundation/Vorspiel/Denumerable.lean
++++ b/Foundation/Vorspiel/Denumerable.lean
+@@ -1,6 +1,6 @@
+ module
+ 
+-public import Mathlib.Logic.Denumerable
++public import Mathlib.Basic.Denumerable
+ public import Mathlib.Logic.Equiv.List
+ 
+ @[expose] public section
+diff --git a/Foundation/Vorspiel/ENat.lean b/Foundation/Vorspiel/ENat.lean
+index 53425f9f..e4473a11 100644
+--- a/Foundation/Vorspiel/ENat.lean
++++ b/Foundation/Vorspiel/ENat.lean
+@@ -15,9 +15,11 @@ noncomputable def find (P : ℕ → Prop) : ℕ∞ := if h : ∃ x : ℕ, P x th
+ variable (P : ℕ → Prop)
+ 
+ theorem lt_find (n : ℕ) (h : ∀ m ≤ n, ¬P m) : (n : ℕ∞) < find P := by
+-  by_cases h : ∃ x : ℕ, P x
+-  · simpa [find, h]
+-  · simp [find, h]
++  by_cases h' : ∃ x : ℕ, P x
++  · simp only [find, h', ↓reduceDIte, ENat.natCast_lt_natCast]
++    by_contra hlt
++    exact h (Nat.find h') (Nat.le_of_not_lt hlt) (Nat.find_spec h')
++  · simp [find, h']
+ 
+ theorem exists_of_find_le (n : ℕ) (h : find P ≤ (n : ENat)) : ∃ m ≤ n, P m := by
+   by_contra A
+@@ -26,8 +28,9 @@ theorem exists_of_find_le (n : ℕ) (h : find P ≤ (n : ENat)) : ∃ m ≤ n, P
+ lemma find_eq_top_iff : find P = ⊤ ↔ ∀ (n : ℕ), ¬P n := by simp [find]
+ 
+ lemma find_le (n : ℕ) (h : P n) : find P ≤ ↑n := by
+-  suffices ∃ m ≤ n, P m by simpa [show ∃ x, P x from ⟨n, h⟩, find]
+-  exact ⟨n, by rfl, h⟩
++  have hex : ∃ x, P x := ⟨n, h⟩
++  simp only [find, hex, ↓reduceDIte, ENat.natCast_le_natCast]
++  exact Nat.find_min' hex h
+ 
+ end ENat
+ 
+diff --git a/Foundation/Vorspiel/ExistsUnique.lean b/Foundation/Vorspiel/ExistsUnique.lean
+index aa877b93..52567ada 100644
+--- a/Foundation/Vorspiel/ExistsUnique.lean
++++ b/Foundation/Vorspiel/ExistsUnique.lean
+@@ -1,6 +1,6 @@
+ module
+ 
+-public import Mathlib.Logic.IsEmpty.Basic
++public import Mathlib.Basic.IsEmpty.Basic
+ 
+ @[expose]
+ public section
+diff --git a/Foundation/Vorspiel/Fin/Basic.lean b/Foundation/Vorspiel/Fin/Basic.lean
+index df3386b1..ee91a4bc 100644
+--- a/Foundation/Vorspiel/Fin/Basic.lean
++++ b/Foundation/Vorspiel/Fin/Basic.lean
+@@ -41,7 +41,7 @@ section last'
+ variable [NeZero n]
+ 
+ /-- The last element of `Fin n` when `n` is `NeZero`. -/
+-def last' [NeZero n] : Fin n := ⟨n - 1, Nat.sub_one_lt'⟩
++def last' : Fin n := ⟨n - 1, Nat.sub_one_lt'⟩
+ 
+ @[simp, grind .]
+ lemma lt_last' : i ≤ Fin.last' := by
+@@ -95,7 +95,7 @@ namespace Fin1
+ 
+ variable {n : Fin 1}
+ 
+-@[simp] lemma eq_one : n = 0 := by cases n; omega;
++lemma eq_one : n = 0 := by cases n; omega;
+ @[simp] lemma not_lt_zero : ¬0 < n := by simp [eq_one];
+ 
+ end Fin1
+diff --git a/Foundation/Vorspiel/IsEmpty.lean b/Foundation/Vorspiel/IsEmpty.lean
+index 1f143788..52c52df0 100644
+--- a/Foundation/Vorspiel/IsEmpty.lean
++++ b/Foundation/Vorspiel/IsEmpty.lean
+@@ -1,6 +1,6 @@
+ module
+ 
+-public import Mathlib.Logic.IsEmpty.Basic
++public import Mathlib.Basic.IsEmpty.Basic
+ 
+ @[expose] public section
+ 
+diff --git a/Foundation/Vorspiel/List/Basic.lean b/Foundation/Vorspiel/List/Basic.lean
+index 17f6a587..de449c39 100644
+--- a/Foundation/Vorspiel/List/Basic.lean
++++ b/Foundation/Vorspiel/List/Basic.lean
+@@ -16,8 +16,8 @@ variable {α : Type u} {β: Type v}
+ lemma getI_map_range [Inhabited α] (f : ℕ → α) (h : i < n) : ((List.range n).map f).getI i = f i := by
+   simpa [h] using List.getI_eq_getElem ((List.range n).map f) (n := i) (by simpa using h)
+ 
+-def subsetSet (l : List α) (s : Set α) [DecidablePred s] : Bool :=
+-  l.foldr (fun a ih => s a && ih) true
++def subsetSet (l : List α) (s : Set α) [DecidablePred (· ∈ s)] : Bool :=
++  l.foldr (fun a ih => decide (a ∈ s) && ih) true
+ 
+ def upper : List ℕ → ℕ
+   | []      => 0
+@@ -179,7 +179,7 @@ def induction_with_singleton'
+   | a :: b :: as => hcons a b as (induction_with_singleton' hnil hsingle hcons (b :: as))
+ 
+ instance Nodup.finite [Finite α] : Finite {l : List α // l.Nodup} := by
+-  haveI : Fintype α := Fintype.ofFinite α
++  let : Fintype α := Fintype.ofFinite α
+   let N := Fintype.card α + 1
+   have : Fintype ((i : Fin N) × Vector α i) := Sigma.instFintype
+   let f : {l : List α // l.Nodup} → ((i : Fin N) × Vector α i) := fun l ↦
+diff --git a/Foundation/Vorspiel/List/ChainI.lean b/Foundation/Vorspiel/List/ChainI.lean
+index 00034892..948103ac 100644
+--- a/Foundation/Vorspiel/List/ChainI.lean
++++ b/Foundation/Vorspiel/List/ChainI.lean
+@@ -49,7 +49,8 @@ lemma cons_cons_iff :
+   · rintro ⟨rfl, hR, hC⟩
+     exact hC.cons hR
+ 
+-lemma not_mem_of_rel (IR : Std.Irrefl R) (TR : Transitive R) {a b x : α} {l : List α} :
++lemma not_mem_of_rel (IR : Std.Irrefl R)
++    (TR : ∀ ⦃x y z⦄, R x y → R y z → R x z) {a b x : α} {l : List α} :
+     ChainI R a b l → R x a → x ∉ l := by
+   intro hChain hxa
+   induction hChain generalizing x with
+@@ -63,7 +64,8 @@ lemma not_mem_of_rel (IR : Std.Irrefl R) (TR : Transitive R) {a b x : α} {l : L
+       · exact IR.irrefl _ hxa
+       · exact ih (TR hxa hR) hx
+ 
+-lemma nodup (IR : Std.Irrefl R) (TR : Transitive R) {a b l} : ChainI R a b l → l.Nodup := by
++lemma nodup (IR : Std.Irrefl R)
++    (TR : ∀ ⦃x y z⦄, R x y → R y z → R x z) {a b l} : ChainI R a b l → l.Nodup := by
+   intro hChain
+   induction hChain with
+   | singleton =>
+@@ -71,9 +73,10 @@ lemma nodup (IR : Std.Irrefl R) (TR : Transitive R) {a b l} : ChainI R a b l →
+   | cons hR hTail ih =>
+       exact List.nodup_cons.mpr ⟨not_mem_of_rel IR TR hTail hR, ih⟩
+ 
+-lemma finite_of_irreflexive_of_transitive [Finite α] (IR : Std.Irrefl R) (TR : Transitive R) (a b : α) :
++lemma finite_of_irreflexive_of_transitive [Finite α] (IR : Std.Irrefl R)
++    (TR : ∀ ⦃x y z⦄, R x y → R y z → R x z) (a b : α) :
+     Finite {l : List α // l.ChainI R a b} := by
+-  haveI : Fintype α := Fintype.ofFinite α
++  let : Fintype α := Fintype.ofFinite α
+   let f : {l : List α // l.ChainI R a b} → {l : List α // l.Nodup} := fun l ↦ ⟨l, l.prop.nodup IR TR⟩
+   have : Function.Injective f := by intro ⟨l₁, hl₁⟩ ⟨l₂, hl₂⟩; simp [f]
+   exact Finite.of_injective f this
+diff --git a/Foundation/Vorspiel/Matrix.lean b/Foundation/Vorspiel/Matrix.lean
+index daeffc1c..d5fd7d5b 100644
+--- a/Foundation/Vorspiel/Matrix.lean
++++ b/Foundation/Vorspiel/Matrix.lean
+@@ -7,7 +7,7 @@ public import Foundation.Vorspiel.Fin.Basic
+ 
+ namespace Matrix
+ 
+-open Fin
++open _root_.Matrix.Fin
+ 
+ section
+ variable {n : ℕ} {α : Type u}
+@@ -146,24 +146,24 @@ lemma vecConsLast_vecEmpty {s : Fin 0 → α} (a : α) : s <: a = ![a] :=
+ 
+ lemma constant_eq_singleton {a : α} : (fun _ => a) = ![a] := by funext x; simp
+ 
+-lemma fun_eq_vec_one {v : Fin 1 → α} : v = ![v 0] := by funext x; simp
++lemma fun_eq_vec_one {v : Fin 1 → α} : v = ![v 0] := by funext x; simp [Fin.Fin1.eq_one]
+ 
+ lemma constant_eq_vec₂ {a : α} : (fun _ => a) = ![a, a] := by
+   funext x; cases x using Fin.cases <;> simp
+ 
+ lemma fun_eq_vec_two {v : Fin 2 → α} : v = ![v 0, v 1] := by
+-  funext x; cases x using Fin.cases <;> simp
++  funext x; cases x using Fin.cases <;> simp [Fin.Fin1.eq_one]
+ 
+ lemma fun_eq_vec_three {v : Fin 3 → α} : v = ![v 0, v 1, v 2] := by
+   funext x
+   cases' x using Fin.cases with x <;> simp
+-  cases' x using Fin.cases with x <;> simp
++  cases' x using Fin.cases with x <;> simp [Fin.Fin1.eq_one]
+ 
+ lemma fun_eq_vec_four {v : Fin 4 → α} : v = ![v 0, v 1, v 2, v 3] := by
+   funext x
+   cases' x using Fin.cases with x <;> simp
+   cases' x using Fin.cases with x <;> simp
+-  cases' x using Fin.cases with x <;> simp
++  cases' x using Fin.cases with x <;> simp [Fin.Fin1.eq_one]
+ 
+ lemma injective_vecCons {f : Fin n → α} (h : Function.Injective f) {a} (ha : ∀ i, a ≠ f i) : Function.Injective (a :> f) := by
+   have : ∀ i, f i ≠ a := fun i => (ha i).symm
+diff --git a/Foundation/Vorspiel/Nat/Basic.lean b/Foundation/Vorspiel/Nat/Basic.lean
+index c3e19301..d581c22e 100644
+--- a/Foundation/Vorspiel/Nat/Basic.lean
++++ b/Foundation/Vorspiel/Nat/Basic.lean
+@@ -1,7 +1,7 @@
+ module
+ 
+ public import Mathlib.Data.Nat.Bits
+-public import Mathlib.Data.Nat.Lattice
++public import Mathlib.Order.Lattice.Nat
+ public import Mathlib.Data.Nat.Pairing
+ public import Mathlib.Tactic.Cases
+ 
+diff --git a/Foundation/Vorspiel/Option.lean b/Foundation/Vorspiel/Option.lean
+index 01ba7d9f..37b8aa20 100644
+--- a/Foundation/Vorspiel/Option.lean
++++ b/Foundation/Vorspiel/Option.lean
+@@ -1,6 +1,6 @@
+ module
+ 
+-public import Mathlib.Logic.Denumerable
++public import Mathlib.Basic.Denumerable
+ public import Mathlib.Logic.Equiv.List
+ 
+ @[expose] public section
+diff --git a/Foundation/Vorspiel/Preorder.lean b/Foundation/Vorspiel/Preorder.lean
+index 35a33085..bcec6ffe 100644
+--- a/Foundation/Vorspiel/Preorder.lean
++++ b/Foundation/Vorspiel/Preorder.lean
+@@ -7,7 +7,8 @@ public import Foundation.Vorspiel
+ 
+ namespace Nat
+ 
+-lemma monotone_of_succ_monotone {r : ℕ → ℕ → Prop} (rfx : Reflexive r) (tr : Transitive r)
++lemma monotone_of_succ_monotone {r : ℕ → ℕ → Prop} (rfx : ∀ x, r x x)
++    (tr : ∀ ⦃x y z⦄, r x y → r y z → r x z)
+     (succ : ∀ n, r n (n + 1)) : n ≤ m → r n m := by
+   revert n m
+   suffices ∀ n d, r n (n + d) by
+@@ -26,7 +27,7 @@ namespace DirectedOn
+ 
+ variable {α : Type*} {r : α → α → Prop}
+ 
+-private lemma vector_le (tr : Transitive r) {s : Set α} (hs : s.Nonempty) (h : DirectedOn r s) (v : Fin n → α) (hv : ∀ i, v i ∈ s) :
++private lemma vector_le (tr : ∀ ⦃x y z⦄, r x y → r y z → r x z) {s : Set α} (hs : s.Nonempty) (h : DirectedOn r s) (v : Fin n → α) (hv : ∀ i, v i ∈ s) :
+     ∃ z ∈ s, ∀ i, r (v i) z :=
+   match n with
+   | 0     => by
+@@ -43,7 +44,7 @@ private lemma vector_le (tr : Transitive r) {s : Set α} (hs : s.Nonempty) (h :
+     case succ i =>
+       exact tr (hr i) hrxz
+ 
+-lemma fintype_colimit [Fintype ι] (tr : Transitive r)
++lemma fintype_colimit [Fintype ι] (tr : ∀ ⦃x y z⦄, r x y → r y z → r x z)
+     {s : Set α} (hs : s.Nonempty) (h : DirectedOn r s) (v : ι → α) (hv : ∀ i, v i ∈ s) :
+     ∃ z ∈ s, ∀ i, r (v i) z := by
+   let f : Fin (Fintype.card ι) → α := fun x ↦ v ((Fintype.equivFin ι).symm x)
+diff --git a/Foundation/Vorspiel/Rel/Basic.lean b/Foundation/Vorspiel/Rel/Basic.lean
+index cb814f05..ccd8ece2 100644
+--- a/Foundation/Vorspiel/Rel/Basic.lean
++++ b/Foundation/Vorspiel/Rel/Basic.lean
+@@ -164,7 +164,7 @@ lemma trans {x y z : α} (Rxy : x ≺^+ y) (Ryz : y ≺^+ z) : x ≺^+ z := Rela
+ 
+ lemma single (Rxy : x ≺ y) : x ≺^+ y := Relation.TransGen.single Rxy
+ 
+-lemma head (Rxy : x ≺ y) (Ryz : y ≺^+ z) : x ≺^+ z := Relation.TransGen.head Rxy Ryz
++lemma head (Rxy : x ≺ y) (Ryz : y ≺^+ z) : x ≺^+ z := Relation.TransGen.trans (.single Rxy) Ryz
+ 
+ lemma tail (Rxy : x ≺^+ y) (Ryz : y ≺ z) : x ≺^+ z := Relation.TransGen.tail Rxy Ryz
+ 
+diff --git a/Foundation/Vorspiel/Rel/CWF.lean b/Foundation/Vorspiel/Rel/CWF.lean
+index 8598117d..e27bd492 100644
+--- a/Foundation/Vorspiel/Rel/CWF.lean
++++ b/Foundation/Vorspiel/Rel/CWF.lean
+@@ -21,7 +21,7 @@ end
+ 
+ section
+ 
+-variable {α} {R : Rel α α}
++variable {α : Type*} {R : Rel α α}
+ 
+ lemma ConverseWellFounded.iff_has_max : ConverseWellFounded R ↔ (∀ (s : Set α), Set.Nonempty s → ∃ m ∈ s, ∀ x ∈ s, ¬(R m x)) := by
+   simp [ConverseWellFounded, WellFounded.wellFounded_iff_has_min, flip]
+@@ -30,20 +30,17 @@ lemma ConverseWellFounded.has_max (h : ConverseWellFounded R) : ∀ (s : Set α)
+   apply ConverseWellFounded.iff_has_max.mp h;
+ 
+ instance [Finite α] [IsTrans α R] [Std.Irrefl R] : IsConverseWellFounded _ R := ⟨by
+-  apply @Finite.wellFounded_of_trans_of_irrefl _ _ _
+-    ⟨by intro a b c rba rcb; exact IsTrans.trans c b a rcb rba⟩
+-    ⟨by simp [flip, Std.Irrefl.irrefl]⟩
++  haveI : IsTrans α (fun x y => R y x) := ⟨fun a b c rba rcb => IsTrans.trans c b a rcb rba⟩
++  haveI : Std.Irrefl (fun x y => R y x) := ⟨fun a => Std.Irrefl.irrefl (r := R) a⟩
++  exact Finite.wellFounded_of_trans_of_irrefl (fun x y => R y x)
+ ⟩
+ 
+ lemma Finite.converseWellFounded_of_trans_irrefl'
+-    (hFinite : Finite α) (hTrans : Transitive R) (hIrrefl : Std.Irrefl R) : ConverseWellFounded R :=
+-  @Finite.wellFounded_of_trans_of_irrefl _ _ _
+-    ⟨by
+-      intro a b c ba cb
+-      exact hTrans cb ba⟩
+-    ⟨by
+-      intro a
+-      exact hIrrefl.irrefl a⟩
++    (hFinite : Finite α) (hTrans : ∀ ⦃x y z⦄, R x y → R y z → R x z)
++    (hIrrefl : Std.Irrefl R) : ConverseWellFounded R := by
++  haveI : IsTrans α (fun x y => R y x) := ⟨fun a b c ba cb => hTrans cb ba⟩
++  haveI : Std.Irrefl (fun x y => R y x) := ⟨fun a => hIrrefl.irrefl a⟩
++  exact Finite.wellFounded_of_trans_of_irrefl (fun x y => R y x)
+ 
+ namespace IsConverseWellFounded
+ 
+diff --git a/Foundation/Vorspiel/Rel/Isolated.lean b/Foundation/Vorspiel/Rel/Isolated.lean
+index 4c9880e1..7c574078 100644
+--- a/Foundation/Vorspiel/Rel/Isolated.lean
++++ b/Foundation/Vorspiel/Rel/Isolated.lean
+@@ -15,12 +15,12 @@ def Isolated (R : Rel α α) := ∀ ⦃x y⦄, ¬R x y
+ class IsIsolated (R : Rel α α) where
+   isolated : Isolated R
+ 
+-@[simp] lemma isolated [IsIsolated R] {x y : α} : ¬R x y := by apply IsIsolated.isolated
++lemma isolated [IsIsolated R] {x y : α} : ¬R x y := by apply IsIsolated.isolated
+ 
+-instance [IsIsolated R] : IsCoreflexive R := ⟨by simp_all [Coreflexive]⟩
++instance [IsIsolated R] : IsCoreflexive R := ⟨by simp_all [Coreflexive, isolated]⟩
+ 
+-instance [IsIsolated R] : Std.Irrefl R := ⟨by simp_all⟩
++instance [IsIsolated R] : Std.Irrefl R := ⟨by simp_all [isolated]⟩
+ 
+-instance [IsIsolated R] : IsTrans α R := ⟨by simp_all⟩
++instance [IsIsolated R] : IsTrans α R := ⟨by simp_all [isolated]⟩
+ 
+ end
+diff --git a/Foundation/Vorspiel/Rel/WCWF.lean b/Foundation/Vorspiel/Rel/WCWF.lean
+index e94befc2..b1665b76 100644
+--- a/Foundation/Vorspiel/Rel/WCWF.lean
++++ b/Foundation/Vorspiel/Rel/WCWF.lean
+@@ -49,7 +49,7 @@ lemma antisymm_of_weaklyConverseWellFounded :
+   have hNot : ¬ WeaklyConverseWellFounded rel := by
+     simpa [WeaklyConverseWellFounded] using
+       (ConverseWellFounded.iff_has_max (R := Rel.IrreflGen rel)).not.mpr <| by
+-        push_neg
++        push Not
+         use ({x, y} : Set α)
+         constructor
+         · simp
+@@ -68,7 +68,8 @@ instance [IsWeaklyConverseWellFounded _ rel] : Std.Antisymm rel := ⟨by
+ ⟩
+ 
+ 
+-lemma weaklyConverseWellFounded_of_finite_trans_antisymm (hFin : Finite α) (R_trans : Transitive rel)
++lemma weaklyConverseWellFounded_of_finite_trans_antisymm (hFin : Finite α)
++    (R_trans : ∀ ⦃x y z⦄, rel x y → rel y z → rel x z)
+   : (∀ ⦃x y : α⦄, rel x y → rel y x → x = y) → WeaklyConverseWellFounded rel := by
+     intro hAntisymm
+     by_contra h
+@@ -76,7 +77,7 @@ lemma weaklyConverseWellFounded_of_finite_trans_antisymm (hFin : Finite α) (R_t
+         ¬ ∀ (s : Set α), Set.Nonempty s → ∃ m ∈ s, ∀ x ∈ s, ¬Rel.IrreflGen rel m x := by
+       simpa [WeaklyConverseWellFounded] using
+         (ConverseWellFounded.iff_has_max (R := Rel.IrreflGen rel)).not.mp h
+-    push_neg at hbad
++    push Not at hbad
+     obtain ⟨f, hf⟩ := dependent_choice hbad
+     dsimp [Rel.IrreflGen] at hf
+ 
+diff --git a/Foundation/Vorspiel/Set/Basic.lean b/Foundation/Vorspiel/Set/Basic.lean
+index 419e71bb..d9de207a 100644
+--- a/Foundation/Vorspiel/Set/Basic.lean
++++ b/Foundation/Vorspiel/Set/Basic.lean
+@@ -54,8 +54,8 @@ lemma ssubset_of_subset_ne (h : s ⊆ t) (hne : s ≠ t) : s ⊂ t := by
+ lemma infinitely_finset_approximate (count : s.Countable) (inf : s.Infinite) (ha : a ∈ s) :
+   ∃ f : ℕ → Finset α, ((f 0) = {a}) ∧ (∀ i, f i ⊂ f (i + 1)) ∧ (∀ i, ↑(f i) ⊆ s) ∧ (∀ b ∈ s, ∃ i, b ∈ f i) := by
+   let X' := s \ {a}
+-  have count' : Countable X' := (count.mono Set.diff_subset).to_subtype
+-  have inf' : Infinite X' := (inf.diff (Set.finite_singleton a)).to_subtype
++  have count' : Countable X' := (count.mono Set.sdiff_subset).to_subtype
++  have inf' : Infinite X' := (inf.sdiff (Set.finite_singleton a)).to_subtype
+   obtain ⟨eq⟩ : Nonempty (Nat ≃ X') := nonempty_equiv_of_countable
+   refine ⟨
+     fun n => Finset.cons a ((Finset.range n).map
+diff --git a/Foundation/Vorspiel/Small.lean b/Foundation/Vorspiel/Small.lean
+index 8194b56e..bd8a7479 100644
+--- a/Foundation/Vorspiel/Small.lean
++++ b/Foundation/Vorspiel/Small.lean
+@@ -9,7 +9,7 @@ section Small
+ 
+ variable {α : Type uα} {β : Type uβ}
+ 
+-def small_preimage_of_injective (f : α → β) (h : Function.Injective f) (s : Set β) [Small.{u} s] :
++theorem small_preimage_of_injective (f : α → β) (h : Function.Injective f) (s : Set β) [Small.{u} s] :
+     Small.{u} (f ⁻¹' s) := small_of_injective (β := s) (f := fun x ↦ ⟨f x, x.prop⟩) fun x y ↦ by
+   simp [Function.Injective.eq_iff h, SetCoe.ext_iff]
+ 
+diff --git a/lake-manifest.json b/lake-manifest.json
+deleted file mode 100644
+index 6acb3ac3..00000000
+--- a/lake-manifest.json
++++ /dev/null
+@@ -1,177 +0,0 @@
+-{
+-  "version": "1.2.0",
+-  "packagesDir": ".lake/packages",
+-  "packages": [
+-    {
+-      "url": "https://github.com/leanprover-community/mathlib4",
+-      "type": "git",
+-      "subDir": null,
+-      "scope": "leanprover-community",
+-      "rev": "0df444a360eaa60ab8c11dca51a86af692955474",
+-      "name": "mathlib",
+-      "manifestFile": "lake-manifest.json",
+-      "inputRev": "0df444a360eaa60ab8c11dca51a86af692955474",
+-      "inherited": false,
+-      "configFile": "lakefile.lean"
+-    },
+-    {
+-      "url": "https://github.com/leanprover/doc-gen4",
+-      "type": "git",
+-      "subDir": null,
+-      "scope": "leanprover",
+-      "rev": "e2af49a7b7e5e1a9224008c1f15e7aa4f58a4015",
+-      "name": "\u00abdoc-gen4\u00bb",
+-      "manifestFile": "lake-manifest.json",
+-      "inputRev": "e2af49a7b7e5e1a9224008c1f15e7aa4f58a4015",
+-      "inherited": false,
+-      "configFile": "lakefile.lean"
+-    },
+-    {
+-      "url": "https://github.com/leanprover-community/plausible",
+-      "type": "git",
+-      "subDir": null,
+-      "scope": "leanprover-community",
+-      "rev": "b7eb3304aeae834b12dda98993a37f6a41f6f0bb",
+-      "name": "plausible",
+-      "manifestFile": "lake-manifest.json",
+-      "inputRev": "main",
+-      "inherited": true,
+-      "configFile": "lakefile.toml"
+-    },
+-    {
+-      "url": "https://github.com/leanprover-community/LeanSearchClient",
+-      "type": "git",
+-      "subDir": null,
+-      "scope": "leanprover-community",
+-      "rev": "5f4d51b81cbd3f6b32b156bfad9056621a040404",
+-      "name": "LeanSearchClient",
+-      "manifestFile": "lake-manifest.json",
+-      "inputRev": "main",
+-      "inherited": true,
+-      "configFile": "lakefile.toml"
+-    },
+-    {
+-      "url": "https://github.com/leanprover-community/import-graph",
+-      "type": "git",
+-      "subDir": null,
+-      "scope": "leanprover-community",
+-      "rev": "16f02aa7642864af59f1ff0e384a015994db9118",
+-      "name": "importGraph",
+-      "manifestFile": "lake-manifest.json",
+-      "inputRev": "main",
+-      "inherited": true,
+-      "configFile": "lakefile.toml"
+-    },
+-    {
+-      "url": "https://github.com/leanprover-community/ProofWidgets4",
+-      "type": "git",
+-      "subDir": null,
+-      "scope": "leanprover-community",
+-      "rev": "4be2e3d5087eeb272cf5a8853b8f9dd025ef5957",
+-      "name": "proofwidgets",
+-      "manifestFile": "lake-manifest.json",
+-      "inputRev": "main",
+-      "inherited": true,
+-      "configFile": "lakefile.lean"
+-    },
+-    {
+-      "url": "https://github.com/leanprover-community/aesop",
+-      "type": "git",
+-      "subDir": null,
+-      "scope": "leanprover-community",
+-      "rev": "3448c0bcc5ce01b2d1546e483ec3620e32df3d0e",
+-      "name": "aesop",
+-      "manifestFile": "lake-manifest.json",
+-      "inputRev": "master",
+-      "inherited": true,
+-      "configFile": "lakefile.toml"
+-    },
+-    {
+-      "url": "https://github.com/leanprover-community/quote4",
+-      "type": "git",
+-      "subDir": null,
+-      "scope": "leanprover-community",
+-      "rev": "92c15be17b7caf78c2ad767ec40f89052d908d81",
+-      "name": "Qq",
+-      "manifestFile": "lake-manifest.json",
+-      "inputRev": "master",
+-      "inherited": true,
+-      "configFile": "lakefile.toml"
+-    },
+-    {
+-      "url": "https://github.com/leanprover-community/batteries",
+-      "type": "git",
+-      "subDir": null,
+-      "scope": "leanprover-community",
+-      "rev": "4488d40d070b9700d4d5a6aa342f0d40c31b2a2d",
+-      "name": "batteries",
+-      "manifestFile": "lake-manifest.json",
+-      "inputRev": "main",
+-      "inherited": true,
+-      "configFile": "lakefile.toml"
+-    },
+-    {
+-      "url": "https://github.com/leanprover/leansqlite",
+-      "type": "git",
+-      "subDir": null,
+-      "scope": "",
+-      "rev": "a1d21d8b5f230205bb04c3bff479383f66802c0b",
+-      "name": "leansqlite",
+-      "manifestFile": "lake-manifest.json",
+-      "inputRev": "main",
+-      "inherited": true,
+-      "configFile": "lakefile.lean"
+-    },
+-    {
+-      "url": "https://github.com/leanprover/lean4-cli",
+-      "type": "git",
+-      "subDir": null,
+-      "scope": "leanprover",
+-      "rev": "6130a47896ce867c6a4a55373441e59e565bad0f",
+-      "name": "Cli",
+-      "manifestFile": "lake-manifest.json",
+-      "inputRev": "v4.33.0",
+-      "inherited": true,
+-      "configFile": "lakefile.toml"
+-    },
+-    {
+-      "url": "https://github.com/fgdorais/lean4-unicode-basic",
+-      "type": "git",
+-      "subDir": null,
+-      "scope": "",
+-      "rev": "f8c99ff779ec217063545b3b191747c92e7fbfb3",
+-      "name": "UnicodeBasic",
+-      "manifestFile": "lake-manifest.json",
+-      "inputRev": "main",
+-      "inherited": true,
+-      "configFile": "lakefile.lean"
+-    },
+-    {
+-      "url": "https://github.com/dupuisf/BibtexQuery",
+-      "type": "git",
+-      "subDir": null,
+-      "scope": "",
+-      "rev": "5d31b64fb703c5d77f6ef4d1fb958f9bdf1ea539",
+-      "name": "BibtexQuery",
+-      "manifestFile": "lake-manifest.json",
+-      "inputRev": "nightly-testing",
+-      "inherited": true,
+-      "configFile": "lakefile.toml"
+-    },
+-    {
+-      "url": "https://github.com/acmepjz/md4lean",
+-      "type": "git",
+-      "subDir": null,
+-      "scope": "",
+-      "rev": "6a3fb240133bcb7e1a066fdc784b3fdc304e3fc5",
+-      "name": "MD4Lean",
+-      "manifestFile": "lake-manifest.json",
+-      "inputRev": "main",
+-      "inherited": true,
+-      "configFile": "lakefile.lean"
+-    }
+-  ],
+-  "name": "Foundation",
+-  "lakeDir": ".lake",
+-  "fixedToolchain": false
+-}
+diff --git a/lakefile.toml b/lakefile.toml
+index be7a7b10..68f156fc 100644
+--- a/lakefile.toml
++++ b/lakefile.toml
+@@ -13,12 +13,12 @@ weak.linter.style.multiGoal = true
+ [[require]]
+ scope = "leanprover"
+ name = "doc-gen4"
+-rev = "e2af49a7b7e5e1a9224008c1f15e7aa4f58a4015"
++rev = "v4.36.0"
+ 
+ [[require]]
+ scope = "leanprover-community"
+ name = "mathlib"
+-rev = "0df444a360eaa60ab8c11dca51a86af692955474"
++rev = "v4.36.0"
+ 
+ [[lean_lib]]
+ name = "Foundation"
+diff --git a/lean-toolchain b/lean-toolchain
+index a8afa7d1..00f84835 100644
+--- a/lean-toolchain
++++ b/lean-toolchain
+@@ -1 +1 @@
+-leanprover/lean4:v4.33.1
++leanprover/lean4:v4.36.0

@@ -42,11 +42,11 @@ def family {Γ : C.Ctx} (A : C.Ty Γ) :
 
 def encodeTerm {Γ Δ : C.Ctx} (A : C.Ty Γ) (σ : C.Sub Δ Γ)
     (t : C.Tm Δ (C.tySub A σ)) :
-    (family C A).obj ⟨op (context C Δ), σ⟩ :=
+    (family C A).obj ((contextFace C Γ).elementsMk (op (context C Δ)) σ) :=
   ⟨C.pair σ A t, C.wk_pair σ A t⟩
 
 def decodeTerm {Γ Δ : C.Ctx} (A : C.Ty Γ) (σ : C.Sub Δ Γ)
-    (receipt : (family C A).obj ⟨op (context C Δ), σ⟩) :
+    (receipt : (family C A).obj ((contextFace C Γ).elementsMk (op (context C Δ)) σ)) :
     C.Tm Δ (C.tySub A σ) :=
   cast (by
     have over : C.compS (C.wk A) receipt.val = σ := receipt.property
@@ -60,7 +60,7 @@ theorem decode_encode {Γ Δ : C.Ctx} (A : C.Ty Γ) (σ : C.Sub Δ Γ)
     ((heq_of_eq (C.vz_pair σ A t)).trans (cast_heq _ _))
 
 theorem encode_decode {Γ Δ : C.Ctx} (A : C.Ty Γ) (σ : C.Sub Δ Γ)
-    (receipt : (family C A).obj ⟨op (context C Δ), σ⟩) :
+    (receipt : (family C A).obj ((contextFace C Γ).elementsMk (op (context C Δ)) σ)) :
     encodeTerm C A σ (decodeTerm C A σ receipt) = receipt := by
   apply Subtype.ext
   apply TypeOver.substitution_ext
@@ -71,7 +71,7 @@ theorem encode_decode {Γ Δ : C.Ctx} (A : C.Ty Γ) (σ : C.Sub Δ Γ)
 /-- Every semantic fibre is exactly the corresponding source term type. -/
 def termFibreEquiv {Γ Δ : C.Ctx} (A : C.Ty Γ) (σ : C.Sub Δ Γ) :
     C.Tm Δ (C.tySub A σ) ≃
-      (family C A).obj ⟨op (context C Δ), σ⟩ where
+      (family C A).obj ((contextFace C Γ).elementsMk (op (context C Δ)) σ) where
   toFun := encodeTerm C A σ
   invFun := decodeTerm C A σ
   left_inv := decode_encode C A σ
@@ -111,9 +111,7 @@ term substitution. The only adjustment is the CwF's type-composition cast. -/
 theorem encodeTerm_substitution {Γ Δ Θ : C.Ctx} (A : C.Ty Γ)
     (σ : C.Sub Δ Γ) (τ : C.Sub Θ Δ) (t : C.Tm Δ (C.tySub A σ)) :
     (family C A).map
-        (CategoryOfElements.homMk
-          (⟨op (context C Δ), σ⟩ : (contextFace C Γ).Elements)
-          ⟨op (context C Θ), C.compS σ τ⟩
+        (Functor.Elements.homMk (x := ({ obj := op (context C Δ), val := σ } : (contextFace C Γ).Elements)) (y := { obj := op (context C Θ), val := C.compS σ τ })
           (show op (context C Δ) ⟶ op (context C Θ) from
             (show context C Θ ⟶ context C Δ from τ).op) rfl)
         (encodeTerm C A σ t) =
@@ -125,24 +123,21 @@ theorem encodeTerm_substitution {Γ Δ Θ : C.Ctx} (A : C.Ty Γ)
 /-- A source term gives a natural section of the interpreted family. -/
 def interpretTerm {Γ : C.Ctx} {A : C.Ty Γ} (t : C.Tm Γ A) :
     (family C A).sections where
-  val point := encodeTerm C A point.2 (C.tmSub t point.2)
+  val point := encodeTerm C A point.val (C.tmSub t point.val)
   property := by
-    rintro ⟨Δ, σ⟩ ⟨Θ, ρ⟩ ⟨τ, follows⟩
-    change Δ ⟶ Θ at τ
-    change C.Sub Θ.unop.val Γ at ρ
-    change C.compS σ τ.unop = ρ at follows
-    subst ρ
+    intro first second arrow
     apply Subtype.ext
-    change C.compS (C.pair σ A (C.tmSub t σ)) τ.unop =
-      C.pair (C.compS σ τ.unop) A (C.tmSub t (C.compS σ τ.unop))
-    rw [pair_compose, C.tmSub_comp]
+    change C.compS (C.pair first.val A (C.tmSub t first.val)) arrow.hom.unop =
+      C.pair second.val A (C.tmSub t second.val)
+    rw [pair_compose, ← C.tmSub_comp]
+    exact congrArg (fun s => C.pair s A (C.tmSub t s)) arrow.map_val
 
 /-- Read a natural semantic term at the identity source environment. -/
 def recoverTerm {Γ : C.Ctx} {A : C.Ty Γ}
     (sectionValue : (family C A).sections) : C.Tm Γ A :=
   cast (congrArg (C.Tm Γ) (C.tySub_id A))
     (decodeTerm C A (C.idS Γ)
-      (sectionValue.val ⟨op (context C Γ), C.idS Γ⟩))
+      (sectionValue.val ((contextFace C Γ).elementsMk (op (context C Γ)) (C.idS Γ))))
 
 theorem recover_interpret {Γ : C.Ctx} {A : C.Ty Γ} (t : C.Tm Γ A) :
     recoverTerm C (interpretTerm C t) = t := by
@@ -157,10 +152,10 @@ theorem interpret_recover {Γ : C.Ctx} {A : C.Ty Γ}
   apply (Functor.sections_ext_iff).2
   intro point
   let identityPoint : (contextFace C Γ).Elements :=
-    ⟨op (context C Γ), C.idS Γ⟩
+    (contextFace C Γ).elementsMk (op (context C Γ)) (C.idS Γ)
   let arrow : identityPoint ⟶ point :=
-    ⟨(show point.1.unop ⟶ context C Γ from point.2).op,
-      C.id_comp point.2⟩
+    Functor.Elements.homMk (show point.obj.unop ⟶ context C Γ from point.val).op
+      (C.id_comp point.val)
   have natural := sectionValue.property arrow
   change (family C A).map arrow (sectionValue.val identityPoint) =
     sectionValue.val point at natural
@@ -257,7 +252,7 @@ def substitutionIso {Γ Δ : C.Ctx} (A : C.Ty Γ) (σ : C.Sub Δ Γ) :
   apply Subtype.ext
   change (substitutionFibreEquiv C A σ target
       ((family C (C.tySub A σ)).map arrow receipt)).val =
-    C.compS (substitutionFibreEquiv C A σ source receipt).val arrow.val.unop
+    C.compS (substitutionFibreEquiv C A σ source receipt).val arrow.hom.unop
   rw [substitutionFibreEquiv_val, substitutionFibreEquiv_val]
   exact (C.comp_assoc _ _ _).symm
 

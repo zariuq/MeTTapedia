@@ -1,5 +1,6 @@
 import Mettapedia.GSLT.Core.LambdaTheoryBicategory
 import Mettapedia.CategoryTheory.CartesianClosedPowerFunctor
+import Mathlib.CategoryTheory.Monoidal.Closed.FunctorToTypes
 import Mathlib.Logic.Equiv.Bool
 
 /-!

@@ -52,7 +52,7 @@ def generatedSection {context : K.Ctx} {type : K.Ty context}
 /-- Read a complete generated section on every represented source environment. -/
 def originalSection {context : K.Ctx} {type : K.Ty context}
     (sectionValue : (sourceMeaning type).decoded.sections) : (CwfYoneda.family K type).sections where
-  val point := sectionValue.val ⟨point.1, (objectNameInverse (⟨context⟩ : Base K)).app point.1 point.2⟩
+  val point := sectionValue.val { obj := point.1, val := (objectNameInverse (⟨context⟩ : Base K)).app point.1 point.2 }
   property := by
     intro first second change
     exact sectionValue.property ((objectNameInverse (⟨context⟩ : Base K)).mapElements.map change)
@@ -68,9 +68,11 @@ theorem generated_original_section {context : K.Ctx} {type : K.Ty context}
     (sectionValue : (sourceMeaning type).decoded.sections) :
     generatedSection (originalSection sectionValue) = sectionValue := by
   apply (Functor.sections_ext_iff).2
-  rintro ⟨world, singleton, environment⟩
-  cases singleton
-  rfl
+  intro point
+  match point with
+  | { obj := _, val := ⟨singleton, _⟩ } =>
+    cases singleton
+    rfl
 
 /-- The generated object-context comparison gives a bijection of complete sections. -/
 def generatedSectionEquiv {context : K.Ctx} (type : K.Ty context) :
@@ -92,7 +94,7 @@ def sourceTermEquiv {context : K.Ctx} (type : K.Ty context) :
 theorem sourceValue_current {context : K.Ctx} {type : K.Ty context}
     (term : K.Tm context type) (world : (Base K)ᵒᵖ)
     (environment : K.Sub world.unop.val context) :
-    ((sourceValue term).val ⟨world, ⟨PUnit.unit, environment⟩⟩).val =
+    ((sourceValue term).val { obj := world, val := ⟨PUnit.unit, environment⟩ }).val =
       K.pair environment type (K.tmSub term environment) := rfl
 
 theorem sourceValue_injective {context : K.Ctx} {type : K.Ty context} :

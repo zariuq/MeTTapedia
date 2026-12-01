@@ -298,9 +298,8 @@ theorem gwasRevealPreferred_if_cost_lt_betweenVariance
     {cost : ℝ}
     (hcost : cost < gwasBetweenVariance profile) :
     cost < gwasRevealVarianceReduction profile := by
-  exact revealPreferred_if_cost_lt_betweenVariance
-    (step := profile.toEnrichedChainStep)
-    hcost
+  rw [gwasRevealVarianceReduction_eq_betweenVariance]
+  exact hcost
 
 theorem gwasBayesianUpdatePosterior_valid
     (profile : GWASEnrichedHigherOrderProfile)

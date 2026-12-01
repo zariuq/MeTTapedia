@@ -151,27 +151,27 @@ noncomputable def sourceDisplayed : A.Elements ⥤ Type u :=
 
 noncomputable def sourceSupport : Subfunctor A where
   obj point := {argument | Nonempty (family.obj
-    ⟨point, (structuredReadout source atoms worlds arrows atomCoding).app point argument⟩)}
+    { obj := point, val := (structuredReadout source atoms worlds arrows atomCoding).app point argument })}
   map {first second} step := by
     rintro _ ⟨term⟩
-    exact ⟨family.map (CategoryOfElements.homMk _ _ step
+    exact ⟨family.map (Functor.Elements.homMk step
       ((structuredReadout source atoms worlds arrows atomCoding).naturality step _)) term⟩
 
 theorem support_invariant : Invariant source atoms (sourceSupport source atoms worlds arrows atomCoding family) := by
   intro point left right related
   have same := (structured_kernel source atoms worlds arrows atomCoding point left right).mpr related
-  change Nonempty (family.obj ⟨point, (structuredReadout source atoms worlds arrows atomCoding).app point left⟩) ↔
-    Nonempty (family.obj ⟨point, (structuredReadout source atoms worlds arrows atomCoding).app point right⟩)
+  change Nonempty (family.obj { obj := point, val := (structuredReadout source atoms worlds arrows atomCoding).app point left }) ↔
+    Nonempty (family.obj { obj := point, val := (structuredReadout source atoms worlds arrows atomCoding).app point right })
   rw [same]
 
 /-- Class support is support of the complete family restricted along the
 retained class, rather than a chosen representative or chosen term. -/
 noncomputable def classSupport : Subfunctor (observedClasses source atoms worlds arrows atomCoding) where
   obj point := {receipt | Nonempty (family.obj
-    ⟨point, (retain source atoms worlds arrows atomCoding).app point receipt⟩)}
+    { obj := point, val := (retain source atoms worlds arrows atomCoding).app point receipt })}
   map {first second} step := by
     rintro _ ⟨term⟩
-    exact ⟨family.map (CategoryOfElements.homMk _ _ step
+    exact ⟨family.map (Functor.Elements.homMk step
       ((retain source atoms worlds arrows atomCoding).naturality step _)) term⟩
 
 theorem classImage_support :
@@ -180,9 +180,11 @@ theorem classImage_support :
   ext point receipt
   constructor
   · rintro ⟨argument, holds, observes⟩
-    change Nonempty (family.obj ⟨point, (retain source atoms worlds arrows atomCoding).app point receipt⟩)
-    change Nonempty (family.obj ⟨point, (retain source atoms worlds arrows atomCoding).app point
-      ((observedProjection source atoms worlds arrows atomCoding).app point argument)⟩) at holds
+    change Nonempty (family.obj { obj := point, val := (retain source atoms worlds arrows atomCoding).app point receipt })
+    change Nonempty (family.obj
+      { obj := point
+        val := (retain source atoms worlds arrows atomCoding).app point
+          ((observedProjection source atoms worlds arrows atomCoding).app point argument) }) at holds
     rw [observes] at holds
     exact holds
   · intro holds

@@ -567,10 +567,10 @@ theorem environment_growth_diamond_lax
     {environment extended : VEnv} (extension : environment <= extended)
     (universeParameters : Nat)
     (predicate : Set (coreRawHeadGSLT extended universeParameters).Term) :
-    gsltDiamond (coreRawHeadGSLT environment universeParameters)
-        (Set.preimage id predicate) <=
+    Set.ofPred (gsltDiamond (coreRawHeadGSLT environment universeParameters)
+        (· ∈ Set.preimage id predicate)) <=
       Set.preimage id
-        (gsltDiamond (coreRawHeadGSLT extended universeParameters) predicate) :=
+        (Set.ofPred (gsltDiamond (coreRawHeadGSLT extended universeParameters) (· ∈ predicate))) :=
   Mettapedia.OSLF.Framework.IndexedModalFunctor.OperationalTranslation.preimage_diamond_le
     (coreRawHeadEnvironmentTranslation extension universeParameters) predicate
 
@@ -580,9 +580,9 @@ theorem environment_growth_box_lax
     (universeParameters : Nat)
     (predicate : Set (coreRawHeadGSLT extended universeParameters).Term) :
     Set.preimage id
-        (gsltBox (coreRawHeadGSLT extended universeParameters) predicate) <=
-      gsltBox (coreRawHeadGSLT environment universeParameters)
-        (Set.preimage id predicate) :=
+        (Set.ofPred (gsltBox (coreRawHeadGSLT extended universeParameters) (· ∈ predicate))) <=
+      Set.ofPred (gsltBox (coreRawHeadGSLT environment universeParameters)
+        (· ∈ Set.preimage id predicate)) :=
   Mettapedia.OSLF.Framework.IndexedModalFunctor.OperationalTranslation.preimage_box_le
     (coreRawHeadEnvironmentTranslation extension universeParameters) predicate
 
@@ -744,9 +744,9 @@ theorem addDefEq_diamond_lax_is_not_exact :
     Not (forall predicate : Set
         (coreRawHeadGSLT afterFreshDefEq 0).Term,
       Set.preimage id
-          (gsltDiamond (coreRawHeadGSLT afterFreshDefEq 0) predicate) =
-        gsltDiamond (coreRawHeadGSLT VEnv.empty 0)
-          (Set.preimage id predicate)) := by
+          (Set.ofPred (gsltDiamond (coreRawHeadGSLT afterFreshDefEq 0) (· ∈ predicate))) =
+        Set.ofPred (gsltDiamond (coreRawHeadGSLT VEnv.empty 0)
+          (· ∈ Set.preimage id predicate))) := by
   intro exactDiamond
   have covered : Nonempty (Mettapedia.GSLT.Ultrainfinite.StepCover
       (coreRawHeadGSLT VEnv.empty 0)

@@ -101,7 +101,7 @@ theorem classifier_future (relation : SmallRelation B A) (point : D)
     (parameter : B.obj point) (argument : Arguments A point) :
     ((classifier B A relation).app point parameter).val.holds argument ↔
       relation.predicate.holds
-        ⟨argument.1.1, (B.map argument.1.2 parameter, argument.2)⟩ := Iff.rfl
+        { obj := argument.obj.1, val := (B.map argument.obj.2 parameter, argument.val) } := Iff.rfl
 
 variable {B' : D ⥤ Type z}
 

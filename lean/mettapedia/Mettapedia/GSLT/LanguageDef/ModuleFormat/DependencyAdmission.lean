@@ -74,9 +74,11 @@ def availableSystem {limits : Limits} (snapshot : Snapshot limits) :
       intro declarations
       unfold elaborateAvailable? quoteAvailable
       rw [DeclarationDocument.values_bundle_map]
-      exact mapM_encode_decode (fun declaration => encodeRaw declaration.val.val)
-        (decodeAvailable? snapshot) declarations
-        (fun declaration _ => decodeAvailable_encode snapshot declaration)
+      induction declarations with
+      | nil => rfl
+      | cons declaration declarations ih =>
+          simp only [List.map_cons, List.mapM_cons, decodeAvailable_encode, ih]
+          rfl
     equation := by
       intro first second equivalent
       change first.values = second.values at equivalent

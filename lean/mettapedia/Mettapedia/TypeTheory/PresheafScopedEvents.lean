@@ -92,11 +92,11 @@ theorem forgetScope_result (A : DisplayedFamily Q) :
 certificate. Endpoint or scope membership alone does not supply it. -/
 theorem scoped_nonempty_iff (A : DisplayedFamily Q) (world : Cᵒᵖ)
     (program : P.obj world) :
-    Nonempty (((span.inScope name scope).certificates A).obj ⟨world, program⟩) ↔
+    Nonempty (((span.inScope name scope).certificates A).obj (P.elementsMk world program)) ↔
       ∃ event : span.events.obj world,
         span.source.app world event = program ∧
         name.app world event ∈ scope.obj world ∧
-        Nonempty (A.obj ⟨world, span.target.app world event⟩) := by
+        Nonempty (A.obj (Q.elementsMk world (span.target.app world event))) := by
   constructor
   · rintro ⟨receipt⟩
     exact ⟨receipt.val.1.val, receipt.property, receipt.val.1.property, ⟨receipt.val.2⟩⟩

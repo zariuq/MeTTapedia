@@ -81,9 +81,6 @@ theorem comparison_composition : comparison (F ⋙ G) route =
   funext display
   apply Over.OverMorphism.ext
   simp [compositionComparison, Over.postComp, comparison, component]
-  change 𝟙 (G.obj (F.obj display.left)) =
-    𝟙 (G.obj (F.obj display.left)) ≫ 𝟙 (G.obj (F.obj display.left))
-  exact (Category.id_comp _).symm
 
 /-- Equality of complete slice arrows is determined by their domain
 maps. This fixes the comparison for every actual display. -/

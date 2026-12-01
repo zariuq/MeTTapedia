@@ -73,7 +73,7 @@ theorem mono (hK : K ⊆ K') (h : Deducible R K m) : Deducible R K' m :=
 
 /-- Cut: what is deducible from deducible messages is deducible. -/
 theorem trans (hK' : ∀ x ∈ K', Deducible R K x) (h : Deducible R K' m) : Deducible R K m :=
-  mem_of_closed hK' closed h
+  mem_of_closed (fun x hx => hK' x hx) closed h
 
 /-- Knowledge is idempotent. -/
 theorem idem : Deducible R {x | Deducible R K x} m ↔ Deducible R K m :=

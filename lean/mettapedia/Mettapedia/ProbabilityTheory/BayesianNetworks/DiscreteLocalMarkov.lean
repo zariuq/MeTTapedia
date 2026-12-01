@@ -37,7 +37,7 @@ lemma measurableSet_parents_preimage
 abbrev ParentAssign (v : V) :=
   ∀ p : {x // x ∈ (bn.graph.parents v : Set V)}, bn.stateSpace p.1
 
-def parentFiber (v : V) (c : ParentAssign (bn := bn) v) : Set bn.JointSpace :=
+noncomputable def parentFiber (v : V) (c : ParentAssign (bn := bn) v) : Set bn.JointSpace :=
   (parentsRestrict (bn := bn) v) ⁻¹' {c}
 
 omit [Fintype V] [DecidableEq V] [(v : V) → Fintype (bn.stateSpace v)] [∀ (v : V), Nonempty (bn.stateSpace v)] [∀ (v : V), StandardBorelSpace (bn.stateSpace v)] in

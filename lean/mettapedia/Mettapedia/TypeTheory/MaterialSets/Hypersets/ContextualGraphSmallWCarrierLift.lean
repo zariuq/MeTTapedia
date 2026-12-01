@@ -60,13 +60,13 @@ theorem material_kernel (point : ContextualGraphMaterialLift.Upper (D := D))
     (left right : (total (w domain body)).obj point.down) :
     Nonempty (Equal
       ((rebuilt domain body domainReading positionReading).read.app point
-        ⟨ULift.up left.1, (equiv domain body ⟨point, ULift.up left.1⟩).symm left.2⟩)
+        ⟨ULift.up left.1, (equiv domain body { obj := point, val := ULift.up left.1 }).symm left.2⟩)
       ((rebuilt domain body domainReading positionReading).read.app point
-        ⟨ULift.up right.1, (equiv domain body ⟨point, ULift.up right.1⟩).symm right.2⟩)) ↔
+        ⟨ULift.up right.1, (equiv domain body { obj := point, val := ULift.up right.1 }).symm right.2⟩)) ↔
     Nonempty (Equal ((original domain body domainReading positionReading).read.app point.down left)
       ((original domain body domainReading positionReading).read.app point.down right)) := by
-  let first := forwardComparison domain body domainReading positionReading ⟨point, ULift.up left.1⟩ left.2
-  let second := forwardComparison domain body domainReading positionReading ⟨point, ULift.up right.1⟩ right.2
+  let first := forwardComparison domain body domainReading positionReading { obj := point, val := ULift.up left.1 } left.2
+  let second := forwardComparison domain body domainReading positionReading { obj := point, val := ULift.up right.1 } right.2
   constructor
   · rintro ⟨same⟩
     exact ⟨ContextualGraphUniverseLift.reflect (first.trans (same.trans second.symm))⟩
@@ -108,13 +108,13 @@ def carrierComparison (point : (ContextualGraphMaterialLift.base base).Elements)
     (fun target arrival element membership =>
       Member.transportParent (Equal.ofEq ((newParent domain body domainReading positionReading).naturality arrival point.2)).symm
         (carrierForth domain body domainReading positionReading
-          ⟨target, (ContextualGraphMaterialLift.base base).map arrival point.2⟩ element
+          { obj := target, val := (ContextualGraphMaterialLift.base base).map arrival point.2 } element
           (Member.transportParent (Equal.ofEq ((retainedParent domain body domainReading positionReading).naturality
             arrival point.2)) membership)))
     (fun target arrival element membership =>
       Member.transportParent (Equal.ofEq ((retainedParent domain body domainReading positionReading).naturality arrival point.2)).symm
         (carrierBack domain body domainReading positionReading
-          ⟨target, (ContextualGraphMaterialLift.base base).map arrival point.2⟩ element
+          { obj := target, val := (ContextualGraphMaterialLift.base base).map arrival point.2 } element
           (Member.transportParent (Equal.ofEq ((newParent domain body domainReading positionReading).naturality
             arrival point.2)) membership)))
 

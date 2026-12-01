@@ -8745,7 +8745,6 @@ private theorem pathOccurrences_single (state : Cfg) (action : Action Output cli
   let _ := actionQuiver (Output := Output) (clients := clients) step capture capacity compatible
   change FreeMonoid.toList ((occurrenceAccount step capture capacity compatible).of _) = _
   rw [occurrenceAccount_edge]
-  rfl
 
 set_option backward.isDefEq.respectTransparency false in
 private theorem pathOccurrences_action (action : Action Output clients)

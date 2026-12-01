@@ -34,7 +34,7 @@ abbrev programs : Worldᵒᵖ ⥤ Type where
 abbrev finiteFamily : DisplayedFamily programs where
   obj point := Fin (point.2 + 1)
   map arrow := TypeCat.ofHom fun witness =>
-    Fin.cast (congrArg (fun n : Nat => n + 1) arrow.property) witness
+    Fin.cast (congrArg (fun n : Nat => n + 1) arrow.map_val) witness
   map_id _ := by ext witness; rfl
   map_comp _ _ := by ext witness; rfl
 
@@ -49,13 +49,13 @@ def world : Worldᵒᵖ := Opposite.op (Discrete.mk ())
 
 /-- This fibre is computed by the actual native reindexing functor. -/
 theorem substituted_fibre (n : Nat) :
-    ((substitution advance).obj argument).val.decoded.obj ⟨world, n⟩ =
+    ((substitution advance).obj argument).val.decoded.obj { obj := world, val := n } =
       Fin (n + 2) := rfl
 
 /-- Omitting the supplied context map changes the native evidence type. -/
 theorem omitting_substitution_changes_the_type :
-    ((substitution advance).obj argument).val.decoded.obj ⟨world, 0⟩ ≠
-      argument.val.decoded.obj ⟨world, 0⟩ := by
+    ((substitution advance).obj argument).val.decoded.obj { obj := world, val := 0 } ≠
+      argument.val.decoded.obj { obj := world, val := 0 } := by
   change Fin 2 ≠ Fin 1
   intro same
   have cardinal := Fintype.card_congr (Equiv.cast same)

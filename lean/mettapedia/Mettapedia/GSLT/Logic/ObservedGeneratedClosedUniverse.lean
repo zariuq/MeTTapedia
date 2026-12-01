@@ -180,13 +180,13 @@ theorem piLambda_row (term : (decode profile worlds arrows graphs transport body
       (((decode profile worlds arrows graphs transport (piCode profile worlds arrows graphs transport domain body)).model point).value
         ((piLambda profile worlds arrows graphs transport domain body term).val point)) argument =
     ((decode profile worlds arrows graphs transport body).model
-      ⟨argument.1.1.1, ⟨argument.1.1.2, argument.2⟩⟩).value
-        (term.val ⟨argument.1.1.1, ⟨argument.1.1.2, argument.2⟩⟩) := by
+      { obj := argument.1.1.1, val := ⟨argument.1.1.2, argument.2⟩ }).value
+        (term.val { obj := argument.1.1.1, val := ⟨argument.1.1.2, argument.2⟩ }) := by
   rw [piLambda_value]
   exact ((decode profile worlds arrows graphs transport domain).pi_evaluation
     (decode profile worlds arrows graphs transport body) arrows point _ argument).trans
       (congrArg ((decode profile worlds arrows graphs transport body).model
-        ⟨argument.1.1.1, ⟨argument.1.1.2, argument.2⟩⟩).value
+        { obj := argument.1.1.1, val := ⟨argument.1.1.2, argument.2⟩ }).value
           (PowerClassPresheafProducts.piLambda_value term point argument.1.1 argument.1.2 argument.2))
 
 def appliedBodyCode (argument : (decode profile worlds arrows graphs transport domain).family.sections) :
@@ -214,8 +214,8 @@ theorem piApply_beta_value
     ((decode profile worlds arrows graphs transport (appliedBodyCode profile worlds arrows graphs transport domain body argument)).model point).value
       ((piApply profile worlds arrows graphs transport domain body
         (piLambda profile worlds arrows graphs transport domain body term) argument).val point) =
-    ((decode profile worlds arrows graphs transport body).model ⟨point.1, ⟨point.2, argument.val point⟩⟩).value
-      (term.val ⟨point.1, ⟨point.2, argument.val point⟩⟩) := by
+    ((decode profile worlds arrows graphs transport body).model { obj := point.1, val := ⟨point.2, argument.val point⟩ }).value
+      (term.val { obj := point.1, val := ⟨point.2, argument.val point⟩ }) := by
   have preserved := sectionEquality_value
     (decode_substitute profile worlds arrows graphs transport
       (PowerClassPresheafProducts.sectionMap (decode profile worlds arrows graphs transport domain).family argument) body).symm
@@ -225,8 +225,8 @@ theorem piApply_beta_value
       (piBody profile worlds arrows graphs transport domain body
         (piLambda profile worlds arrows graphs transport domain body term))) point
   exact preserved.trans (congrArg (fun chosen : (decode profile worlds arrows graphs transport body).family.sections =>
-    ((decode profile worlds arrows graphs transport body).model ⟨point.1, ⟨point.2, argument.val point⟩⟩).value
-      (chosen.val ⟨point.1, ⟨point.2, argument.val point⟩⟩))
+    ((decode profile worlds arrows graphs transport body).model { obj := point.1, val := ⟨point.2, argument.val point⟩ }).value
+      (chosen.val { obj := point.1, val := ⟨point.2, argument.val point⟩ }))
         (pi_beta profile worlds arrows graphs transport domain body term))
 
 /-- The sum code retains both natural coordinates and their actual
@@ -283,7 +283,7 @@ theorem sigmaPair_coordinates (first : (decode profile worlds arrows graphs tran
         ((decode profile worlds arrows graphs transport domain).model point).value (first.val point) ∧
     HSet.snd (((decode profile worlds arrows graphs transport (sigmaCode profile worlds arrows graphs transport domain body)).model point).value
       ((sigmaPair profile worlds arrows graphs transport domain body first second).val point)) =
-        ((decode profile worlds arrows graphs transport body).model ⟨point.1, ⟨point.2, first.val point⟩⟩).value
+        ((decode profile worlds arrows graphs transport body).model { obj := point.1, val := ⟨point.2, first.val point⟩ }).value
           (second.val point) := by
   rw [sigmaPair_value]
   constructor
@@ -294,7 +294,7 @@ theorem sigmaPair_coordinates (first : (decode profile worlds arrows graphs tran
   · exact ((decode profile worlds arrows graphs transport domain).sigma_second
       (decode profile worlds arrows graphs transport body) point _).trans
         (materialValue_heq (decode profile worlds arrows graphs transport body)
-          (congrArg (fun argument => (⟨point.1, ⟨point.2, argument⟩⟩ :
+          (congrArg (fun argument => ({ obj := point.1, val := ⟨point.2, argument⟩ } :
             (decode profile worlds arrows graphs transport domain).extension.base.Elements))
               (PowerClassPresheafProducts.sigmaPair_value_fst first second point)) _ _
           (PowerClassPresheafProducts.sigmaPair_value_snd first second point))

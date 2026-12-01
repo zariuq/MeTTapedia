@@ -116,7 +116,7 @@ def dependentPi := continuationPiCode worlds arrows dynamics atoms atomCoding
 
 theorem current_function_survives_as_data :
     Nonempty ((argument : domain.native.obj (task 0)) →
-      body.native.obj ⟨(task 0).1, ⟨(task 0).2, argument⟩⟩) := ⟨presentProduct⟩
+      body.native.obj { obj := (task 0).1, val := ⟨(task 0).2, argument⟩ }) := ⟨presentProduct⟩
 
 theorem enlarged_future_product_empty :
     ¬ Nonempty {value : HSet.{2} // value ∈ typeReading dependentPi 0} := by

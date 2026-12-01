@@ -44,7 +44,7 @@ theorem evaluate_refine (Γ : Scope C n) (domain : TypeExpr S n)
     (predicateRead : model.evaluatePredicate (Γ.snoc A) predicate = some φ)
     (termRead : model.evaluateTerm Γ term = some ⟨A, value⟩)
     (satisfies : ∀ world (base : Γ.1.obj world),
-      (⟨base, value.val ⟨world, base⟩⟩ : (totalSpace A.decoded).obj world) ∈ φ.obj world) :
+      (⟨base, value.val { obj := world, val := base }⟩ : (totalSpace A.decoded).obj world) ∈ φ.obj world) :
     model.evaluateTerm Γ (.refine domain predicate term) =
       some ⟨PresheafNativeStableRefinement.chosen A φ,
         PresheafNativeStableRefinement.intro A φ value satisfies⟩ := by
@@ -436,7 +436,7 @@ theorem suppliedGuard_membership (Γ : Scope C n) (A : NativeType Γ.1)
     (φ : Subfunctor (Γ.snoc A).1) (value : A.decoded.sections)
     (guard : φ.preimage (selfExtend (NativeModel C).toCwf value) = ⊤) :
     ∀ world (base : Γ.1.obj world),
-      (⟨base, value.val ⟨world, base⟩⟩ : (totalSpace A.decoded).obj world) ∈ φ.obj world := by
+      (⟨base, value.val { obj := world, val := base }⟩ : (totalSpace A.decoded).obj world) ∈ φ.obj world := by
   change φ.preimage (sectionLift A.decoded value) = ⊤ at guard
   intro world base
   have member : base ∈ (φ.preimage (sectionLift A.decoded value)).obj world := guard.symm ▸ trivial
@@ -445,7 +445,7 @@ theorem suppliedGuard_membership (Γ : Scope C n) (A : NativeType Γ.1)
 theorem suppliedGuard_truth (Γ : Scope C n) (A : NativeType Γ.1)
     (φ : Subfunctor (Γ.snoc A).1) (value : A.decoded.sections)
     (guard : ∀ world (base : Γ.1.obj world),
-      (⟨base, value.val ⟨world, base⟩⟩ : (totalSpace A.decoded).obj world) ∈ φ.obj world) :
+      (⟨base, value.val { obj := world, val := base }⟩ : (totalSpace A.decoded).obj world) ∈ φ.obj world) :
     φ.preimage (selfExtend (NativeModel C).toCwf value) = ⊤ := by
   change φ.preimage (sectionLift A.decoded value) = ⊤
   ext world base

@@ -369,14 +369,14 @@ theorem same_application_view (Γ : HOL.Ctx BaseSort) :
   UniformListChartProofSyntax.same_intrinsic_admission Γ
 
 theorem actual_preferred : preferLeft (actual []) (detoured []) = true := by
-  change decide ((UniformListChartProofSyntax.actualProof []).nodeCount ≤
-    (UniformListChartProofSyntax.detouredProof []).nodeCount) = true
+  dsimp only [preferLeft, actual, detoured, actualRequest, UniformListChartProofSyntax.detouredRequest,
+    mapLengthClaim]
   rw [UniformListChartProofSyntax.actual_tree_nodes, UniformListChartProofSyntax.detoured_tree_nodes]
   rfl
 
 theorem detoured_not_preferred : preferLeft (detoured []) (actual []) = false := by
-  change decide ((UniformListChartProofSyntax.detouredProof []).nodeCount ≤
-    (UniformListChartProofSyntax.actualProof []).nodeCount) = false
+  dsimp only [preferLeft, actual, detoured, actualRequest, UniformListChartProofSyntax.detouredRequest,
+    mapLengthClaim]
   rw [UniformListChartProofSyntax.actual_tree_nodes, UniformListChartProofSyntax.detoured_tree_nodes]
   rfl
 

@@ -165,7 +165,6 @@ theorem undetermined_graded_revision_positive_fixture :
     gradedTotalityAccepted, pooledTotalityEvidence, totalityVerdictEvidence,
     noTotalityEvidence, totalityBehavioralPositiveFixture, BinaryCounts.add,
     BinaryCounts.strength, BinaryCounts.total]
-  decide
 
 /-- Negative fixture: purely negative behavioral evidence does not make an
 undetermined program pass a positive threshold. -/

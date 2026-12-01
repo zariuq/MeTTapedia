@@ -25,7 +25,7 @@ def futurePoint (point : base.Elements) (future : Future.Objects point.1) : base
   (ContextualSmallFamilyUniverse.futureElement point.1 point.2).obj future
 
 def futureStep (point : base.Elements) (future : Future.Objects point.1) : point ⟶ futurePoint point future :=
-  CategoryOfElements.homMk _ _ future.2 rfl
+  Functor.Elements.homMk future.2 rfl
 
 theorem nativeRoot_eq (point : base.Elements) (future : Future.Objects point.1) :
     (ContextualSmallFamilyUniverse.futurePrefix future.2).obj

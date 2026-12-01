@@ -90,11 +90,8 @@ theorem gasScheduleErrorCount_batchSwap_eq_zero
         (State := SensorArrayState) (Query := GasType) (Ev := NormalGammaEvidence) (Ov := Unit)
         gasAdditiveOverlapLayer base [batch10, batch1] := by
     simp [runMergeSchedule, gasAdditiveOverlapLayer, add_comm, add_left_comm]
-  exact congrArg
-    (fun s =>
-      scheduleObservationCount
-        (State := SensorArrayState) (Query := GasType) (Ev := NormalGammaEvidence) (Ov := Unit)
-        gasAdditiveOverlapLayer s [] g) hstate
+  unfold scheduleObservationCount
+  rw [hstate]
 
 /-- Runtime pairwise order check at zero/zero budget for gas batch-order swap. -/
 theorem gasRuntimePairwiseOrderCheck_batchSwap_zero

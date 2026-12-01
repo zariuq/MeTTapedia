@@ -1,4 +1,5 @@
 import Mettapedia.OSLF.MeTTaIL.GeneralPremiseStaticContracts
+import Batteries.Tactic.OpenPrivate
 import Mettapedia.OSLF.Framework.GeneralCanonicalCongruenceAgreement
 import Mettapedia.OSLF.MeTTaIL.ReferenceStepEquations
 

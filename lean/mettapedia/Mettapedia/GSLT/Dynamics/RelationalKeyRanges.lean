@@ -44,7 +44,7 @@ theorem binaryPartition_correct (before : Nat → Bool) (lo hi : Nat)
       PartitionAt before lo hi (binaryPartition before lo hi).1 := by
     intro width
     induction width using Nat.strong_induction_on with
-    | h width ih =>
+    | ind width ih =>
       intro lo hi size bounds ordered
       rw [binaryPartition]
       split

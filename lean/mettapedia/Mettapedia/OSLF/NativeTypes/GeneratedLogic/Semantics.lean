@@ -1,5 +1,6 @@
 import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Formula
 import Mathlib.Data.Set.Basic
+import Mathlib.Data.Set.BooleanAlgebra
 import Mathlib.Data.Fin.Tuple.Basic
 
 /-!

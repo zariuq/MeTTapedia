@@ -1,4 +1,5 @@
 import Mettapedia.GSLT.Compilation.Uniform.QueryRulesOnTheStep
+import Batteries.Tactic.OpenPrivate
 import Mettapedia.Languages.MeTTa.PeTTa.ConfigurationLanguageDef
 
 /-!

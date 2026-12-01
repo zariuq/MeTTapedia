@@ -230,8 +230,8 @@ abbrev eventArgument (index : Index plan) (world : W) (input : NativeEventFibre.
 def targetOutput (index : Index plan) (world : W) (input : NativeEventFibre.Input)
     (value : nativeFibre index world input) : Pattern :=
   (yonedaEquiv ((readoutValue (W := W) (.target index)).val
-    ⟨op (RepresentableIndexedDeclarations.PresheafReadout.worldObject world),
-      ⟨eventArgument index world input, value⟩⟩).down).down
+    { obj := op (RepresentableIndexedDeclarations.PresheafReadout.worldObject world),
+      val := ⟨eventArgument index world input, value⟩ }).down).down
 
 theorem target_output_exact (index : Index plan) (world : W) (input : NativeEventFibre.Input)
     (value : nativeFibre index world input) :

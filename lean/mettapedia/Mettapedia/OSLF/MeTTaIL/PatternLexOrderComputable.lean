@@ -287,14 +287,17 @@ theorem dropWhile_eq_drop {β : Type*} (test : β → Bool) :
 
 theorem insertCode_eq (code : ℕ) (codes : List ℕ) :
     insertCode code codes = codes.orderedInsert (fun left right => leCode left right = true) code := by
-  rw [List.orderedInsert_eq_take_drop, insertCode]
-  congr 2
-  · funext other
-    simp
-  · rw [← dropWhile_eq_drop]
-    congr 1
-    funext other
-    simp
+  induction codes with
+  | nil => rfl
+  | cons head tail ih =>
+    simp only [insertCode, List.orderedInsert_cons]
+    by_cases h : leCode code head = true
+    · simp [h, List.takeWhile_cons, List.dropWhile_cons]
+    · simp only [h, ↓reduceIte, Bool.not_eq_true]
+      have h' : leCode code head = false := Bool.eq_false_iff.mpr h
+      simp only [h', List.takeWhile_cons, List.dropWhile_cons, Bool.not_false, List.cons_append]
+      congr 1
+      simpa [insertCode] using ih
 
 theorem sortCode_eq (codes : List ℕ) :
     sortCode codes = codes.insertionSort (fun left right => leCode left right = true) := by

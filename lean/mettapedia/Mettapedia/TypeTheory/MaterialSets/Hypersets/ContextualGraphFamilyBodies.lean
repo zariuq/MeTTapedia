@@ -34,15 +34,14 @@ def bodyReading : NaturalHom (total (bodyNodes native termReading)) (values D) w
     (termReading.app point receipt.1) receipt.2
   naturality {first second} arrival receipt :=
     (ContextualGraphFamilyBodyNodes.reroot_map D
-      ((elementMap termReading).map (CategoryOfElements.homMk (F := total native)
-        ⟨first, receipt.1⟩ ⟨second, (total native).map arrival receipt.1⟩ arrival rfl)) receipt.2).symm
+      ((elementMap termReading).map (Functor.Elements.homMk (F := total native) (x := { obj := first, val := receipt.1 }) (y := { obj := second, val := (total native).map arrival receipt.1 }) arrival rfl)) receipt.2).symm
 
 def nodes : D ⥤ Type u := ContextualSmallMapConstructions.coproduct base (total (bodyNodes native termReading))
 
 inductive Edge (point : D) : (nodes native termReading).obj point → (nodes native termReading).obj point → Prop
-  | root (parameter : base.obj point) (term : native.obj ⟨point, parameter⟩) :
+  | root (parameter : base.obj point) (term : native.obj (base.elementsMk point parameter)) :
       Edge point (.inl parameter) (.inr ⟨⟨parameter, term⟩, (termReading.app point ⟨parameter, term⟩).2⟩)
-  | inner (receipt : (total native).obj point) {first second : (bodyNodes native termReading).obj ⟨point, receipt⟩}
+  | inner (receipt : (total native).obj point) {first second : (bodyNodes native termReading).obj ((total native).elementsMk point receipt)}
       (available : (termReading.app point receipt).1.edge point first second) :
       Edge point (.inr ⟨receipt, first⟩) (.inr ⟨receipt, second⟩)
 
@@ -52,8 +51,7 @@ theorem edge_transport {first second : D} (arrival : first ⟶ second)
       ((nodes native termReading).map arrival child) := by
   cases available with
   | root parameter term =>
-    let step := CategoryOfElements.homMk (F := total native) ⟨first, ⟨parameter, term⟩⟩
-      ⟨second, (total native).map arrival ⟨parameter, term⟩⟩ arrival rfl
+    let step := Functor.Elements.homMk (F := total native) (x := { obj := first, val := ⟨parameter, term⟩ }) (y := { obj := second, val := (total native).map arrival ⟨parameter, term⟩ }) arrival rfl
     have rootMoves := (bodyRoots native termReading).property step
     change Edge native termReading second (.inl (base.map arrival parameter))
       (.inr ⟨(total native).map arrival ⟨parameter, term⟩,
@@ -65,8 +63,7 @@ theorem edge_transport {first second : D} (arrival : first ⟶ second)
   | inner receipt edge =>
     exact Edge.inner ((total native).map arrival receipt)
       (ContextualGraphFamilyBodyNodes.edge_transport D
-        ((elementMap termReading).map (CategoryOfElements.homMk (F := total native)
-          ⟨first, receipt⟩ ⟨second, (total native).map arrival receipt⟩ arrival rfl)) edge)
+        ((elementMap termReading).map (Functor.Elements.homMk (F := total native) (x := { obj := first, val := receipt }) (y := { obj := second, val := (total native).map arrival receipt }) arrival rfl)) edge)
 
 def diagram : Diagram D where
   nodes := nodes native termReading
@@ -77,7 +74,7 @@ def carrier (point : D) (parameter : base.obj point) : Value D point :=
   ⟨diagram native termReading, .inl parameter⟩
 
 def component (point : D) (receipt : (total native).obj point)
-    (node : (bodyNodes native termReading).obj ⟨point, receipt⟩) : Value D point :=
+    (node : (bodyNodes native termReading).obj ((total native).elementsMk point receipt)) : Value D point :=
   ⟨diagram native termReading, .inr ⟨receipt, node⟩⟩
 
 theorem carrier_move {first second : D} (arrival : first ⟶ second) (parameter : base.obj first) :
@@ -91,16 +88,15 @@ def parent : NaturalHom base (values D) where
 def literal : base.Elements ⥤ Type u := ContextualGraphReceiptFamilies.along (parent native termReading)
 
 def encode (point : base.Elements) (term : native.obj point) : (literal native termReading).obj point :=
-  ⟨.inr ⟨⟨point.2, term⟩, (termReading.app point.1 ⟨point.2, term⟩).2⟩, Edge.root point.2 term⟩
+  ⟨.inr ⟨⟨point.val, term⟩, (termReading.app point.obj ⟨point.val, term⟩).2⟩, Edge.root point.val term⟩
 
 def decode (point : base.Elements) (receipt : (literal native termReading).obj point) : native.obj point := by
-  rcases point with ⟨point, parameter⟩
   rcases receipt with ⟨child, edge⟩
   cases child with
   | inl impossible => exact False.elim (by cases edge)
   | inr receipt =>
     rcases receipt with ⟨⟨other, term⟩, node⟩
-    have same : other = parameter := by cases edge; rfl
+    have same : other = point.val := by cases edge; rfl
     subst other
     exact term
 
@@ -109,15 +105,14 @@ theorem decode_encode (point : base.Elements) (term : native.obj point) :
 
 theorem encode_decode (point : base.Elements) (receipt : (literal native termReading).obj point) :
     encode native termReading point (decode native termReading point receipt) = receipt := by
-  rcases point with ⟨point, parameter⟩
   rcases receipt with ⟨child, edge⟩
   cases child with
   | inl impossible => exact False.elim (by cases edge)
   | inr receipt =>
     rcases receipt with ⟨⟨other, term⟩, node⟩
-    have same : other = parameter := by cases edge; rfl
+    have same : other = point.val := by cases edge; rfl
     subst other
-    have atRoot : node = (termReading.app point ⟨parameter, term⟩).2 := by cases edge; rfl
+    have atRoot : node = (termReading.app point.obj ⟨point.val, term⟩).2 := by cases edge; rfl
     subst node
     rfl
 
@@ -131,8 +126,10 @@ theorem encode_naturality {first second : base.Elements} (step : first ⟶ secon
     (term : native.obj first) :
     (literal native termReading).map step (encode native termReading first term) =
       encode native termReading second (native.map step term) := by
-  rcases first with ⟨first, parameter⟩
-  rcases second with ⟨second, other⟩
+  cases first
+  rename_i first parameter
+  cases second
+  rename_i second other
   rcases step with ⟨arrival, follows⟩
   change first ⟶ second at arrival
   change base.map arrival parameter = other at follows
@@ -141,8 +138,7 @@ theorem encode_naturality {first second : base.Elements} (step : first ⟶ secon
   exact congrArg (fun node => (Sum.inr ⟨(total native).map arrival ⟨parameter, term⟩, node⟩ :
       (nodes native termReading).obj second))
     ((bodyRoots native termReading).property
-      (CategoryOfElements.homMk (F := total native) ⟨first, ⟨parameter, term⟩⟩
-        ⟨second, (total native).map arrival ⟨parameter, term⟩⟩ arrival rfl))
+      (Functor.Elements.homMk (F := total native) (x := { obj := first, val := ⟨parameter, term⟩ }) (y := { obj := second, val := (total native).map arrival ⟨parameter, term⟩ }) arrival rfl))
 
 theorem decode_naturality {first second : base.Elements} (step : first ⟶ second)
     (receipt : (literal native termReading).obj first) :

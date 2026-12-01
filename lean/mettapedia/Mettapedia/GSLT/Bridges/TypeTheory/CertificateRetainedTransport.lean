@@ -34,9 +34,9 @@ def retainedProofFamily (definition : ValidatedCalculusLanguageDef) :
 def carryProof (definition : ValidatedCalculusLanguageDef)
     (context : ClassifyingContext definition) (goal : Pattern)
     (proof : OpenDerivation definition context.judgments goal) :
-    (retainedProofFamily definition).obj ⟨Opposite.op context, goal⟩ :=
+    (retainedProofFamily definition).obj { obj := Opposite.op context, val := goal } :=
   (unit (forgetLedger definition) (exactDerivationDisplayedFamily definition)).app
-    ⟨Opposite.op context, (goal, OpenSearchMachine.holeOccurrences proof)⟩
+    { obj := Opposite.op context, val := (goal, OpenSearchMachine.holeOccurrences proof) }
     ⟨⟨goal, proof⟩, rfl⟩
 
 theorem carryProof_exact_ledger (definition : ValidatedCalculusLanguageDef)
@@ -75,7 +75,7 @@ theorem duplicate_premises_distinct (definition : ValidatedCalculusLanguageDef)
 theorem goal_alone_cannot_recover (definition : ValidatedCalculusLanguageDef)
     (goal : Pattern) :
     ¬ ∃ recover : Pattern →
-        (retainedProofFamily definition).obj ⟨Opposite.op ⟨[goal, goal]⟩, goal⟩,
+        (retainedProofFamily definition).obj { obj := Opposite.op ⟨[goal, goal]⟩, val := goal },
       recover goal = carryProof definition ⟨[goal, goal]⟩ goal
         (.assumption (context := [goal, goal]) (0 : Fin 2)) ∧
         recover goal = carryProof definition ⟨[goal, goal]⟩ goal

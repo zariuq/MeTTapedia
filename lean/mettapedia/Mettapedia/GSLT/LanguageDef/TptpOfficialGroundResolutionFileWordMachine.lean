@@ -186,6 +186,9 @@ theorem admission_exact :
   rw [refined_semantic_exact]
   exact valid_admission_exact
 
+attribute [local irreducible]
+  TptpOfficialGroundResolutionStatusIndexedWordMachine.Canary.compiled
+
 theorem word_compilation_exact :
     TptpOfficialDerivationWordArtifact.compile?
         TptpOfficialGroundResolutionStatusIndexedMachine.projection

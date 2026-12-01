@@ -29,8 +29,8 @@ def erase : naturals ⟶ publicPrograms where
 def publicWitnesses : DisplayedFamily publicPrograms :=
   (Functor.const _).obj Bool
 
-def publicPoint : publicPrograms.Elements := ⟨world, PUnit.unit⟩
-def sourcePoint (input : Nat) : naturals.Elements := ⟨world, input⟩
+def publicPoint : publicPrograms.Elements := { obj := world, val := PUnit.unit }
+def sourcePoint (input : Nat) : naturals.Elements := { obj := world, val := input }
 
 def supplied (input : Nat) : finiteFibre.obj (sourcePoint input) :=
   ⟨input, Nat.lt_succ_self _⟩

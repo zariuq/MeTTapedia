@@ -86,24 +86,21 @@ def sourceOnlyBody :
     reindexFamily (unitFamily sourceOnlyContext)
         (weaken restrictedDomain) ⟶ restrictedCodomain where
   app point := TypeCat.ofHom fun _ => by
-    cases point with
-    | mk context argument =>
-        cases context
-        cases argument
-        exact 𝟙 sourceElement
+    rcases point with @⟨context, argument⟩
+    cases context
+    cases argument
+    exact 𝟙 sourceElement
   naturality := by
     intro first second arrow
     apply ConcreteCategory.hom_ext
     intro _
-    cases first with
-    | mk firstContext firstArgument =>
-        cases second with
-        | mk secondContext secondArgument =>
-            cases firstContext
-            cases secondContext
-            cases firstArgument
-            cases secondArgument
-            rfl
+    rcases first with @⟨firstContext, firstArgument⟩
+    rcases second with @⟨secondContext, secondArgument⟩
+    cases firstContext
+    cases secondContext
+    cases firstArgument
+    cases secondArgument
+    rfl
 
 /-- The source-only product has an actual inhabitant obtained by currying
 the retained identity proof. -/

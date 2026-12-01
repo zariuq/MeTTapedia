@@ -168,8 +168,9 @@ theorem muPCDiagonalAspectInverseRescaling_tendsto_one
     by_cases hij : i = j
     · subst j
       simp only [ite_true]
-      exact ((continuousAt_const.add
-          (continuousAt_id.mul continuousAt_const)).inv₀ (by norm_num))
+      have hne : (1 : ℝ) + (0 : ℝ) * coefficient i ≠ 0 := by norm_num
+      exact (continuousAt_const.add
+          (continuousAt_id.mul continuousAt_const)).inv₀ hne
     · simpa [hij] using
         (continuousAt_const : ContinuousAt (fun _ : ℝ => (0 : ℝ)) 0)
   rw [← muPCDiagonalAspectInverseRescaling_zero coefficient]

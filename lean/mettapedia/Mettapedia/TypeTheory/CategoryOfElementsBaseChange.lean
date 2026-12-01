@@ -26,18 +26,16 @@ precomposed family to the same evidence in the original family. -/
 def mapPrecompElements (change : Source ⥤ Target)
     (family : Target ⥤ Type w) :
     (change ⋙ family).Elements ⥤ family.Elements where
-  obj receipt := ⟨change.obj receipt.1, receipt.2⟩
+  obj receipt := family.elementsMk (change.obj receipt.obj) receipt.val
   map {first second} arrow :=
-    CategoryOfElements.homMk
-      ⟨change.obj first.1, first.2⟩
-      ⟨change.obj second.1, second.2⟩
-      (change.map arrow.val) arrow.property
+    { hom := change.map arrow.hom
+      map_val := arrow.map_val }
   map_id receipt := by
-    apply CategoryOfElements.ext family
-    exact change.map_id receipt.1
+    ext
+    exact change.map_id receipt.obj
   map_comp firstStep secondStep := by
-    apply CategoryOfElements.ext family
-    exact change.map_comp firstStep.val secondStep.val
+    ext
+    exact change.map_comp firstStep.hom secondStep.hom
 
 /-- Faithfulness of a base change survives when evidence is retained. -/
 theorem mapPrecompElements_faithful
@@ -46,9 +44,9 @@ theorem mapPrecompElements_faithful
     (mapPrecompElements change family).Faithful := by
   refine ⟨?_⟩
   intro first second earlier later same
-  apply CategoryOfElements.ext (change ⋙ family)
+  ext
   apply change.map_injective
-  exact congrArg Subtype.val same
+  exact congrArg Functor.Elements.Hom.hom same
 
 /-- Fullness of a base change survives when the evidence equation is
 transported through the chosen preimage arrow. -/
@@ -58,16 +56,16 @@ theorem mapPrecompElements_full
     (mapPrecompElements change family).Full := by
   refine ⟨?_⟩
   intro first second arrow
-  let lifted := change.preimage arrow.val
-  have evidence : (change ⋙ family).map lifted first.2 = second.2 := by
-    change family.map (change.map lifted) first.2 = second.2
-    have hmap : change.map lifted = arrow.val := by
-      exact change.map_preimage arrow.val
+  let lifted := change.preimage arrow.hom
+  have evidence : (change ⋙ family).map lifted first.val = second.val := by
+    change family.map (change.map lifted) first.val = second.val
+    have hmap : change.map lifted = arrow.hom := by
+      exact change.map_preimage arrow.hom
     rw [hmap]
-    exact arrow.property
-  refine ⟨CategoryOfElements.homMk first second lifted evidence, ?_⟩
-  apply CategoryOfElements.ext family
-  exact change.map_preimage arrow.val
+    exact arrow.map_val
+  refine ⟨{ hom := lifted, map_val := evidence }, ?_⟩
+  ext
+  exact change.map_preimage arrow.hom
 
 /-- An equivalence of base categories reaches every evidence-bearing
 target object up to an isomorphism that transports that same evidence. -/
@@ -78,24 +76,22 @@ theorem mapPrecompElements_essSurj
   refine ⟨?_⟩
   intro receipt
   let lifted : (equivalence.functor ⋙ family).Elements :=
-    ⟨equivalence.inverse.obj receipt.1,
-      family.map (equivalence.counitIso.inv.app receipt.1) receipt.2⟩
+    (equivalence.functor ⋙ family).elementsMk (equivalence.inverse.obj receipt.obj)
+      (family.map (equivalence.counitIso.inv.app receipt.obj) receipt.val)
   refine ⟨lifted, ⟨CategoryOfElements.isoMk
-    ((mapPrecompElements equivalence.functor family).obj lifted)
-    receipt
-    (equivalence.counitIso.app receipt.1)
+    (equivalence.counitIso.app receipt.obj)
     ?_⟩⟩
-  change family.map (equivalence.counitIso.hom.app receipt.1)
-      (family.map (equivalence.counitIso.inv.app receipt.1) receipt.2) =
-    receipt.2
+  change family.map (equivalence.counitIso.hom.app receipt.obj)
+      (family.map (equivalence.counitIso.inv.app receipt.obj) receipt.val) =
+    receipt.val
   calc
     _ = family.map
-          (equivalence.counitIso.inv.app receipt.1 ≫
-            equivalence.counitIso.hom.app receipt.1) receipt.2 := by
+          (equivalence.counitIso.inv.app receipt.obj ≫
+            equivalence.counitIso.hom.app receipt.obj) receipt.val := by
           rw [family.map_comp_apply]
-    _ = receipt.2 := by
+    _ = receipt.val := by
           rw [equivalence.counitIso.inv_hom_id_app]
-          exact family.map_id_apply receipt.1 receipt.2
+          exact family.map_id_apply receipt.obj receipt.val
 
 /-- An equivalence of bases induces an equivalence of the corresponding
 evidence-bearing categories of elements. -/

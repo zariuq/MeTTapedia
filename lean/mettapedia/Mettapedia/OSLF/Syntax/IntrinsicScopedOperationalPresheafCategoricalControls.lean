@@ -265,7 +265,7 @@ private theorem lifted_evidence_heq {first second : Judgment algebra}
   change ULift.{1,0} (IntrinsicScopedOperationalPresheafControls.originalModel.carrier first) at x y
   have sameOriginal : x.down = y.down :=
     (EndpointPairs.stageSubsingleton boolPrograms PUnit first).elim x.down y.down
-  exact heq_of_eq (ULift.ext _ _ sameOriginal)
+  exact heq_of_eq (ULift.ext sameOriginal)
 
 /-- The actual categorical firing recovers the original retained LamCong
 event, including its individual lifted evidence and ordered endpoints. -/

@@ -82,7 +82,7 @@ theorem modulatorsToPAD_not_injective :
   · intro h
     simp only [ModulatorVec.mk.injEq] at h
     have : UnitValue.zero = UnitValue.one := h.2.1
-    simp [UnitValue.zero, UnitValue.one] at this
+    norm_num [UnitValue.zero, UnitValue.one, Subtype.ext_iff] at this
   · rfl
 
 /-- The mapping is NOT surjective: some PAD states are unreachable -/
@@ -91,10 +91,9 @@ theorem modulatorsToPAD_not_surjective :
   use { pleasure := UnitValue.one  -- High pleasure
         arousal := UnitValue.half
         dominance := UnitValue.one } -- High dominance
-  intro m
-  simp [modulatorsToPAD, PADVec.mk.injEq]
-  intro _
-  simp [UnitValue.half, UnitValue.one]
+  intro m h
+  have hdom : UnitValue.half = UnitValue.one := congrArg PADVec.dominance h
+  norm_num [UnitValue.half, UnitValue.one, Subtype.ext_iff] at hdom
 
 /-- Similarly, PAD → Modulators is not injective -/
 theorem padToModulators_not_injective :
@@ -105,7 +104,7 @@ theorem padToModulators_not_injective :
   · intro h
     simp only [PADVec.mk.injEq] at h
     have : UnitValue.zero = UnitValue.one := h.1
-    simp [UnitValue.zero, UnitValue.one] at this
+    norm_num [UnitValue.zero, UnitValue.one, Subtype.ext_iff] at this
   · rfl
 
 /-! ## Part 2: What Each Model Can Express That The Other Can't
@@ -134,10 +133,13 @@ theorem openPsi_resolution_distinction :
     (modulatorsToPAD openPsi_analytical_state).arousal ≠
     (modulatorsToPAD openPsi_excited_unfocused).arousal := by
   constructor
-  · simp [openPsi_analytical_state, openPsi_excited_unfocused, ModulatorVec.mk.injEq,
-          UnitValue.zero, UnitValue.one]
-  · simp [modulatorsToPAD, openPsi_analytical_state, openPsi_excited_unfocused,
-          UnitValue.zero, UnitValue.one]
+  · intro h
+    have hact := congrArg ModulatorVec.activation h
+    norm_num [openPsi_analytical_state, openPsi_excited_unfocused,
+      UnitValue.zero, UnitValue.one, Subtype.ext_iff] at hact
+  · intro h
+    norm_num [modulatorsToPAD, openPsi_analytical_state, openPsi_excited_unfocused,
+      UnitValue.zero, UnitValue.one, Subtype.ext_iff] at h
 
 /-- OpenPsi's securingThreshold controls epistemic caution - no PAD equivalent -/
 def openPsi_skeptical : ModulatorVec :=
@@ -157,8 +159,10 @@ theorem epistemic_caution_lost :
     openPsi_skeptical ≠ openPsi_credulous ∧
     modulatorsToPAD openPsi_skeptical = modulatorsToPAD openPsi_credulous := by
   constructor
-  · simp [openPsi_skeptical, openPsi_credulous, ModulatorVec.mk.injEq,
-          UnitValue.zero, UnitValue.one]
+  · intro h
+    have hsec := congrArg ModulatorVec.securingThreshold h
+    norm_num [openPsi_skeptical, openPsi_credulous,
+      UnitValue.zero, UnitValue.one, Subtype.ext_iff] at hsec
   · rfl
 
 /-! ### MicroPsi-Specific States (Not Expressible in OpenPsi) -/
@@ -179,8 +183,10 @@ theorem dominance_distinction_lost :
     microPsi_happy_submissive ≠ microPsi_happy_dominant ∧
     padToModulators microPsi_happy_submissive = padToModulators microPsi_happy_dominant := by
   constructor
-  · simp [microPsi_happy_submissive, microPsi_happy_dominant, PADVec.mk.injEq,
-          UnitValue.zero, UnitValue.one]
+  · intro h
+    have hdom := congrArg PADVec.dominance h
+    norm_num [microPsi_happy_submissive, microPsi_happy_dominant,
+      UnitValue.zero, UnitValue.one, Subtype.ext_iff] at hdom
   · rfl
 
 /-- MicroPsi can express pleasure/displeasure - OpenPsi cannot directly! -/
@@ -194,8 +200,10 @@ theorem pleasure_lost_in_modulators :
     microPsi_pleased ≠ microPsi_displeased ∧
     padToModulators microPsi_pleased = padToModulators microPsi_displeased := by
   constructor
-  · simp [microPsi_pleased, microPsi_displeased, PADVec.mk.injEq,
-          UnitValue.zero, UnitValue.one]
+  · intro h
+    have hpl := congrArg PADVec.pleasure h
+    norm_num [microPsi_pleased, microPsi_displeased,
+      UnitValue.zero, UnitValue.one, Subtype.ext_iff] at hpl
   · rfl
 
 /-! ## Part 3: Value Systems and Ethics

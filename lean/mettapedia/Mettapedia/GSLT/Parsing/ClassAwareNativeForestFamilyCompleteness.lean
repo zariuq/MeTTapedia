@@ -225,16 +225,8 @@ private theorem zipIdx_member_of_getElem?
 private theorem getElem?_eq_some_of_zipIdx_member
     {Alpha : Type} {items : List Alpha} {index : Nat} {item : Alpha}
     (member : (item, index) ∈ items.zipIdx) :
-    items[index]? = some item := by
-  have located := List.exists_mem_zipIdx'.mp
-    (show ∃ entry ∈ items.zipIdx, entry = (item, index) from
-      ⟨_, member, rfl⟩)
-  obtain ⟨foundIndex, foundBound, pairExact⟩ := located
-  have indexExact : foundIndex = index :=
-    (Prod.ext_iff.mp pairExact).2
-  subst foundIndex
-  rw [List.getElem?_eq_getElem foundBound]
-  exact congrArg some (Prod.ext_iff.mp pairExact).1
+    items[index]? = some item :=
+  List.mk_mem_zipIdx_iff_getElem?.mp member
 
 private def PrefixEnumerated
     (view : ForestView) (inventory : Inventory)

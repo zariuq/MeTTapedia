@@ -377,7 +377,7 @@ theorem not_isSubspaceMeasure_indicator :
     simp [EuclideanSpace.inner_single_left]
   have hle : ℂ ∙ EuclideanSpace.single (1 : Fin 2) (1 : ℂ) ≤
       (ℂ ∙ EuclideanSpace.single (0 : Fin 2) (1 : ℂ))ᗮ :=
-    (orthogonal_span_singleton_eq finrank_euclideanSpace_fin e₀ e₁ horth).ge
+    (orthogonal_span_singleton_eq (finrank_euclideanSpace_fin (𝕜 := ℂ) (n := 2)) e₀ e₁ horth).ge
   have := h.map_sup _ _ hle
   simp at this
 
@@ -551,7 +551,7 @@ theorem twoLevel_span_of_ne_zero {t : ℝ} {v : EuclideanSpace 𝕜 (Fin 2)} (h�
   have hv : v ≠ 0 := ne_zero_of_apply_ne_zero h₀
   have e₀ : EuclideanSpace.single (0 : Fin 2) (1 : 𝕜) ≠ 0 := by simp
   have e₁ : EuclideanSpace.single (1 : Fin 2) (1 : 𝕜) ≠ 0 := by simp
-  have hperp := orthogonal_span_singleton_eq finrank_euclideanSpace_fin e₀ e₁
+  have hperp := orthogonal_span_singleton_eq (finrank_euclideanSpace_fin (𝕜 := 𝕜) (n := 2)) e₀ e₁
     (by simp [EuclideanSpace.inner_single_left])
   have n₀ : 𝕜 ∙ v ≠ 𝕜 ∙ EuclideanSpace.single (0 : Fin 2) (1 : 𝕜) := fun h => by
     have hm : v ∈ 𝕜 ∙ EuclideanSpace.single (0 : Fin 2) (1 : 𝕜) := by
@@ -565,7 +565,7 @@ theorem twoLevel_span_of_ne_zero {t : ℝ} {v : EuclideanSpace 𝕜 (Fin 2)} (h�
     exact h₀ (mem_span_single_iff.1 hm 0 (by decide))
   unfold twoLevel
   rw [if_neg (ne_bot_of_finrank_eq_one (finrank_span_singleton hv)),
-    if_neg (ne_top_of_finrank_eq_one finrank_euclideanSpace_fin (finrank_span_singleton hv)),
+    if_neg (ne_top_of_finrank_eq_one (finrank_euclideanSpace_fin (𝕜 := 𝕜) (n := 2)) (finrank_span_singleton hv)),
     if_neg n₀, if_neg n₁]
 
 theorem twoLevel_span_single_zero {t : ℝ} :
@@ -574,7 +574,7 @@ theorem twoLevel_span_single_zero {t : ℝ} :
   have e₀ : EuclideanSpace.single (0 : Fin 2) (1 : 𝕜) ≠ 0 := by simp
   unfold twoLevel
   rw [if_neg (ne_bot_of_finrank_eq_one (finrank_span_singleton e₀)),
-    if_neg (ne_top_of_finrank_eq_one finrank_euclideanSpace_fin (finrank_span_singleton e₀)),
+    if_neg (ne_top_of_finrank_eq_one (finrank_euclideanSpace_fin (𝕜 := 𝕜) (n := 2)) (finrank_span_singleton e₀)),
     if_pos rfl]
 
 theorem twoLevel_span_single_one {t : ℝ} :
@@ -582,7 +582,7 @@ theorem twoLevel_span_single_one {t : ℝ} :
       (𝕜 ∙ EuclideanSpace.single (1 : Fin 2) (1 : 𝕜)) = 1 - t := by
   have e₀ : EuclideanSpace.single (0 : Fin 2) (1 : 𝕜) ≠ 0 := by simp
   have e₁ : EuclideanSpace.single (1 : Fin 2) (1 : 𝕜) ≠ 0 := by simp
-  have hperp := orthogonal_span_singleton_eq finrank_euclideanSpace_fin e₀ e₁
+  have hperp := orthogonal_span_singleton_eq (finrank_euclideanSpace_fin (𝕜 := 𝕜) (n := 2)) e₀ e₁
     (by simp [EuclideanSpace.inner_single_left])
   have h01 : (𝕜 ∙ EuclideanSpace.single (1 : Fin 2) (1 : 𝕜)) ≠
       𝕜 ∙ EuclideanSpace.single (0 : Fin 2) (1 : 𝕜) := fun h => by
@@ -594,7 +594,7 @@ theorem twoLevel_span_single_one {t : ℝ} :
     simp at this
   unfold twoLevel
   rw [if_neg (ne_bot_of_finrank_eq_one (finrank_span_singleton e₁)),
-    if_neg (ne_top_of_finrank_eq_one finrank_euclideanSpace_fin (finrank_span_singleton e₁)),
+    if_neg (ne_top_of_finrank_eq_one (finrank_euclideanSpace_fin (𝕜 := 𝕜) (n := 2)) (finrank_span_singleton e₁)),
     if_neg h01, if_pos hperp.symm]
 
 /-- **Born form of the two-level measure.** On a qubit, the two-level measure of the line `⟨e₀⟩`
@@ -626,7 +626,7 @@ theorem twoLevel_isBornOnLines_iff {t : ℝ} :
     rw [mul_div_assoc, div_self (pow_ne_zero 2 (norm_ne_zero_iff.2 hv)), mul_one]
     unfold twoLevel
     rw [if_neg (ne_bot_of_finrank_eq_one (finrank_span_singleton hv)),
-      if_neg (ne_top_of_finrank_eq_one finrank_euclideanSpace_fin (finrank_span_singleton hv))]
+      if_neg (ne_top_of_finrank_eq_one (finrank_euclideanSpace_fin (𝕜 := 𝕜) (n := 2)) (finrank_span_singleton hv))]
     split_ifs <;> norm_num
 
 /-- **Gleason's theorem fails for a qubit.** There is a probability measure on the subspace
@@ -641,7 +641,7 @@ theorem exists_isSubspaceMeasure_not_isBornOnLines :
     ∃ μ : Submodule ℂ (EuclideanSpace ℂ (Fin 2)) → ℝ, IsSubspaceMeasure μ ∧ ¬ IsBornOnLines μ := by
   have e₀ : EuclideanSpace.single (0 : Fin 2) (1 : ℂ) ≠ 0 := by simp
   refine ⟨twoLevel (ℂ ∙ EuclideanSpace.single (0 : Fin 2) (1 : ℂ)) 1,
-    twoLevel_isSubspaceMeasure (E := EuclideanSpace ℂ (Fin 2)) finrank_euclideanSpace_fin
+    twoLevel_isSubspaceMeasure (E := EuclideanSpace ℂ (Fin 2)) (finrank_euclideanSpace_fin (𝕜 := ℂ) (n := 2))
       (finrank_span_singleton e₀) zero_le_one le_rfl, fun h => ?_⟩
   have := twoLevel_isBornOnLines_iff.1 h
   norm_num at this
@@ -653,7 +653,7 @@ theorem exists_isSubspaceMeasure_two_valued :
     ∃ μ : Submodule ℂ (EuclideanSpace ℂ (Fin 2)) → ℝ,
       IsSubspaceMeasure μ ∧ ∀ K, μ K = 0 ∨ μ K = 1 :=
   ⟨twoValued, twoValued_isSubspaceMeasure (E := EuclideanSpace ℂ (Fin 2))
-    finrank_euclideanSpace_fin, twoValued_eq_zero_or_one⟩
+    (finrank_euclideanSpace_fin (𝕜 := ℂ) (n := 2)), twoValued_eq_zero_or_one⟩
 
 /-- **Negative control**: the Born measure of a basis vector is not two-valued; it gives the
 rotated line `⟨e₀ + e₁⟩` the weight `1/2`. -/

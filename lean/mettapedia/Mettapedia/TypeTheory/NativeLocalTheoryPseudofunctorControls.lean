@@ -62,11 +62,28 @@ theorem a_coherent_two_cell_can_merge_witnesses :
         (Opposite.op (Discrete.mk ()))) :=
   NativeLocalTheoryTransformationControls.coherent_reset_is_not_injective
 
+section CompositionWitness
+
+attribute [local irreducible] ContextualCorrectedBaseLift.component
+
 theorem composition_comparison_reads_the_exact_witness (number : Nat) :
     (((((action.mapComp (route exchange) (route exchange)).hom.family base
       ⟨localWitness⟩).substitution).app
         (Opposite.op (WalkingParallelPair.zero : Worlds))) (exchangeReceipt number)).2 =
-      number := rfl
+      number := by
+  let F := NativeLocalTheoryTransformation.localMorphism (exchange ⋙ exchange)
+  let G := (NativeLocalTheoryTransformation.localMorphism exchange).comp
+    (NativeLocalTheoryTransformation.localMorphism exchange)
+  let b := (DisplayedPresheafTheoryCwfComposition.compositionBaseIso exchange exchange).hom
+  have hLift :
+      (ContextualCorrectedBaseLift.component (F := F) (G := G) b base ⟨localWitness⟩).substitution ≫
+        totalReindexMap (b.app ⟨base⟩) (G.mapType localWitness).decoded =
+      ContextualCorrectedBaseLift.conjugate (F := F) (G := G) b base ⟨localWitness⟩ :=
+    ContextualCorrectedBaseLift.component_lift (F := F) (G := G) b base ⟨localWitness⟩
+  exact congrArg (fun arrow =>
+    (arrow.app (Opposite.op (WalkingParallelPair.zero : Worlds)) (exchangeReceipt number)).2) hLift
+
+end CompositionWitness
 
 theorem whiskering_changes_increment_to_reset (number : Nat) :
     ((((action.map₂ (route exchange ◁ change increment)).family base

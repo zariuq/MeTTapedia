@@ -77,7 +77,7 @@ mutual
   inductive CanonicalStopRouted
       (declaration : ReflectivePresentationDecl)
       (stop : Pattern → Pattern → Prop) : Pattern → Pattern → Prop where
-    | leaf {left right : Pattern} (given : stop left right) :
+    | leaf {left right : Pattern} («given» : stop left right) :
         CanonicalStopRouted declaration stop left right
     | bvar (index : Nat) :
         CanonicalStopRouted declaration stop (.bvar index) (.bvar index)

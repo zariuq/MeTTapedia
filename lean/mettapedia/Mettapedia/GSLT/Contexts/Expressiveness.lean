@@ -1,5 +1,5 @@
 import Mathlib.Logic.Function.Basic
-import Mathlib.Logic.IsEmpty.Basic
+import Mathlib.Basic.IsEmpty.Basic
 
 /-!
 # Expressive power: eliminable constructs and abstraction-preserving translations

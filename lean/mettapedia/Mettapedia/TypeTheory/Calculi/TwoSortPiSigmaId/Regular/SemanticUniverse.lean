@@ -786,11 +786,13 @@ structure SemanticTypeWitness {n : Nat}
 
 namespace SemanticTypeWitness
 
-theorem code_accessible (witness : SemanticTypeWitness context code) :
+theorem code_accessible {n : Nat} {context : CoherentCandidateContext n} {code : ScopedTerm n}
+    (witness : SemanticTypeWitness context code) :
     ReductionAccessible code :=
   witness.semantic.code_accessible
 
-theorem code_constantFree (witness : SemanticTypeWitness context code) :
+theorem code_constantFree {n : Nat} {context : CoherentCandidateContext n} {code : ScopedTerm n}
+    (witness : SemanticTypeWitness context code) :
     ConstantFree code :=
   witness.semantic.code_constantFree
 

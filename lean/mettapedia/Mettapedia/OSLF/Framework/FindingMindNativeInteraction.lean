@@ -62,28 +62,28 @@ theorem selected_endpoints_agree : firstEvent.target = secondEvent.target := rfl
 /-- The postcondition holds at the actual target, with genuinely varying
 future witness types, rather than a predicate of immediate source success. -/
 def postcondition : DisplayedFamily states where
-  obj point := PLift (point.2.val = firstMessage.contractum) × Fin (stageIndex point.1 + 1)
+  obj point := PLift (point.val.val = firstMessage.contractum) × Fin (stageIndex point.obj + 1)
   map {first second} move := TypeCat.ofHom fun evidence =>
-    ⟨⟨(congrArg Subtype.val (show first.2 = second.2 from move.property)).symm.trans
+    ⟨⟨(congrArg Subtype.val (show first.val = second.val from move.map_val)).symm.trans
       evidence.1.down⟩,
       ⟨evidence.2.val, Nat.lt_of_lt_of_le evidence.2.isLt
-        (Nat.succ_le_succ (leOfHom move.val.unop.unop))⟩⟩
+        (Nat.succ_le_succ (leOfHom move.hom.unop.unop))⟩⟩
   map_id _ := rfl
   map_comp _ _ := rfl
 
 def firstCertificate (stage : Nat) (value : Fin (stage + 1)) :
-    (events.certificates postcondition).obj ⟨world stage, source⟩ :=
+    (events.certificates postcondition).obj { obj := world stage, val := source } :=
   events.introduce postcondition (world stage) ⟨source, firstEvent⟩ ⟨⟨rfl⟩, value⟩
 
 def secondCertificate (stage : Nat) (value : Fin (stage + 1)) :
-    (events.certificates postcondition).obj ⟨world stage, source⟩ :=
+    (events.certificates postcondition).obj { obj := world stage, val := source } :=
   events.introduce postcondition (world stage) ⟨source, secondEvent⟩ ⟨⟨rfl⟩, value⟩
 
 /-- An actual source event produces a certificate in the independent native
 family at its actual communication endpoint. -/
 theorem certificate_actual_step (stage : Nat) (value : Fin (stage + 1)) :
     ∃ target, (theory FreeSortContext.empty).Step source target ∧
-      Nonempty (postcondition.obj ⟨world stage, target⟩) :=
+      Nonempty (postcondition.obj { obj := world stage, val := target }) :=
   communication.certificate_sound postcondition (world stage) source
     (firstCertificate stage value)
 
@@ -98,12 +98,12 @@ theorem distinct_occurrence_certificates (stage : Nat) (value : Fin (stage + 1))
     firstCertificate stage value ≠ secondCertificate stage value := by
   intro same
   have positions := congrArg (fun receipt : (events.certificates postcondition).obj
-      ⟨world stage, source⟩ => receipt.val.1.2.evidence.selected.outputIndex) same
+      { obj := world stage, val := source } => receipt.val.1.2.evidence.selected.outputIndex) same
   exact Nat.zero_ne_one positions
 
 /-- The endpoint postcondition does not already hold at the source. -/
 theorem source_fails_postcondition (stage : Nat) :
-    ¬ Nonempty (postcondition.obj ⟨world stage, source⟩) := by
+    ¬ Nonempty (postcondition.obj { obj := world stage, val := source }) := by
   rintro ⟨evidence⟩
   exact (show source.val ≠ firstMessage.contractum by decide +kernel) evidence.1.down
 
@@ -124,14 +124,14 @@ abbrev scopedEvents := events.inScope eventName openScope
 
 /-- The actual enabled reaction is initially outside the declared scope. -/
 theorem no_scoped_certificate_initial :
-    ¬ Nonempty ((scopedEvents.certificates postcondition).obj ⟨world 0, source⟩) := by
+    ¬ Nonempty ((scopedEvents.certificates postcondition).obj { obj := world 0, val := source }) := by
   intro certificate
   obtain ⟨_, _, admitted, _⟩ :=
     (events.scoped_nonempty_iff eventName openScope postcondition (world 0) source).mp certificate
   exact Nat.not_lt_zero 0 admitted.2
 
 def openedCertificate :
-    (scopedEvents.certificates postcondition).obj ⟨world 1, source⟩ :=
+    (scopedEvents.certificates postcondition).obj { obj := world 1, val := source } :=
   scopedEvents.introduce postcondition (world 1)
     ⟨⟨source, firstEvent⟩, ⟨rfl, by decide⟩⟩ ⟨⟨rfl⟩, ⟨0, by decide⟩⟩
 
@@ -155,7 +155,7 @@ theorem future_readout (stage : Nat) (value : Fin (stage + 1)) :
 /-- Every future stage admits an additional actual target certificate; it
 cannot be obtained by transporting a certificate from the previous stage. -/
 theorem new_certificate_not_previous (stage : Nat) :
-    ¬ ∃ earlier : (events.certificates postcondition).obj ⟨world stage, source⟩,
+    ¬ ∃ earlier : (events.certificates postcondition).obj { obj := world stage, val := source },
       (totalSpace (events.certificates postcondition)).map (advance stage) ⟨source, earlier⟩ =
         ⟨source, firstCertificate (stage + 1) ⟨stage + 1, Nat.lt_succ_self _⟩⟩ := by
   rintro ⟨earlier, same⟩
@@ -178,9 +178,9 @@ carrier, rather than only the selected header profile. -/
 theorem complete_native_mayStep
     (A : DisplayedFamily (completeRho.states (C := Stages)))
     (point : Stagesᵒᵖ) (program : LanguageDefGSLT.RhoProcess) :
-    Nonempty (((completeRho.eventSpan (C := Stages)).certificates A).obj ⟨point, program⟩) ↔
+    Nonempty (((completeRho.eventSpan (C := Stages)).certificates A).obj { obj := point, val := program }) ↔
       ∃ target, LanguageDefGSLT.rhoLanguageDefGSLT.Step program target ∧
-        Nonempty (A.obj ⟨point, target⟩) :=
+        Nonempty (A.obj { obj := point, val := target }) :=
   completeRho.certificate_nonempty_iff
     ReductionProtocolComparison.occurrenceInteraction_complete A point program
 
@@ -189,7 +189,7 @@ process into an enabled operational event. -/
 theorem inert_no_native_certificate
     (A : DisplayedFamily (completeRho.states (C := Stages))) (point : Stagesᵒᵖ) :
     ¬ Nonempty (((completeRho.eventSpan (C := Stages)).certificates A).obj
-      ⟨point, LanguageDefRewriteSystem.closedFreeDrop⟩) := by
+      { obj := point, val := LanguageDefRewriteSystem.closedFreeDrop }) := by
   intro certificate
   obtain ⟨target, step, _⟩ :=
     (complete_native_mayStep A point LanguageDefRewriteSystem.closedFreeDrop).mp certificate

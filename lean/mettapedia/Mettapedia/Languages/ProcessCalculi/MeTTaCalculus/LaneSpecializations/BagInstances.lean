@@ -463,7 +463,6 @@ theorem card_regionOf_eq {a : T} :
     (regionOf label S (eqRegion E a)).card = ((labels label S).filter (E a)).card := by
   rw [← Finset.card_val, ← Multiset.card_map label, labels_regionOf]
   congr 1
-  exact Multiset.filter_congr fun t _ => by simp [eqRegion]
 
 omit [DecidableEq T] in
 theorem hasRow_takeUnique_iff {a : T} :
@@ -500,7 +499,6 @@ theorem chain_fires_labels {a : T} {c : Commit O T}
       Footprint.takes_add, Footprint.makes_add, ite_true]
     rw [show (fun x => label x) = label from rfl, labels_regionOf]
     congr 1
-    exact Multiset.filter_congr fun t _ => by simp [eqRegion]
   · have absent : a ∉ labels label S := fun present => noFirst ((hasRow_takeIdentical_iff (V := V)).mpr present)
     have notOne : ((labels label S).filter (E a)).card ≠ 1 := fun one =>
       noSecond ((hasRow_takeUnique_iff (V := V)).mpr one)

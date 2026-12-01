@@ -30,8 +30,6 @@ local instance (P : Worldᵒᵖ ⥤ Type) :
     Category (TypeOver (localCwf (presheafCwf World)) P) :=
   TypeOver.instCategory (C := localCwf (presheafCwf World)) (Γ := P)
 
-local instance : Category (Functor.Elements domain.decoded) :=
-  categoryOfElements (domain.decoded : DisplayedFamily base)
 
 noncomputable def actualSumReceipt :=
   (sumDisplayIso exchange.functor domain codomain).hom.substitution.app falseWorld
@@ -42,7 +40,7 @@ theorem actual_program_point_is_retained : actualSumReceipt.1 = PUnit.unit := rf
 noncomputable def decodedSumReceipt :=
   (eqToIso (C := DisplayedFamily (exchange.functor.op ⋙ base))
     (sigmaDecode (restrict exchange.functor domain) (body exchange.functor domain codomain))).hom.app
-      ⟨falseWorld, PUnit.unit⟩ actualSumReceipt.2
+      { obj := falseWorld, val := PUnit.unit } actualSumReceipt.2
 
 theorem independent_decoder_recovers_whole_pair : decodedSumReceipt = suppliedPair :=
   actual_pair_readout
@@ -64,24 +62,24 @@ theorem inverse_belongs_to_the_canonical_comparison :
 
 theorem complete_function_is_read_at_the_exchanged_argument
     (function : (restrict exchange.functor (pi domain codomain)).decoded.obj
-      ⟨falseWorld, PUnit.unit⟩)
-    (argument : (restrict exchange.functor domain).decoded.obj ⟨falseWorld, PUnit.unit⟩) :
+      { obj := falseWorld, val := PUnit.unit })
+    (argument : (restrict exchange.functor domain).decoded.obj { obj := falseWorld, val := PUnit.unit }) :
     ((((DependentProductNativeComparison.nativeIso
         (DisplayedPresheafTheoryRestriction.restrictFamily exchange.functor base domain.decoded)).hom.app
       (displayedToTotalElements
           (DisplayedPresheafTheoryRestriction.restrictFamily exchange.functor base domain.decoded) ⋙
         (DisplayedPresheafTheoryRestrictionAction.codomainFunctor
           exchange.functor base domain.decoded).obj codomain.decoded)).app
-      ⟨falseWorld, PUnit.unit⟩
+      { obj := falseWorld, val := PUnit.unit }
       ((piDecodeIso (restrict exchange.functor domain)
-        (body exchange.functor domain codomain)).hom.app ⟨falseWorld, PUnit.unit⟩
+        (body exchange.functor domain codomain)).hom.app { obj := falseWorld, val := PUnit.unit }
         (((productDisplayMap exchange.functor domain codomain).substitution.app falseWorld
-          ⟨PUnit.unit, function⟩).2))).app ⟨falseWorld, PUnit.unit⟩ (𝟙 _) argument) =
-    ((((DependentProductNativeComparison.nativeIso domain.decoded).hom.app
-      (displayedToTotalElements domain.decoded ⋙ codomain.decoded)).app
-      ⟨trueWorld, PUnit.unit⟩
-      ((piDecodeIso domain codomain).hom.app ⟨trueWorld, PUnit.unit⟩ function)).app
-      ⟨trueWorld, PUnit.unit⟩ (𝟙 _) argument) := supplied_function_readout function argument
+          ⟨PUnit.unit, function⟩).2))).app { obj := falseWorld, val := PUnit.unit } (𝟙 _) argument) =
+    ((((DependentProductNativeComparison.nativeIso (@id (base.Elements ⥤ Type 0) domain.decoded)).hom.app
+      (displayedToTotalElements (@id (base.Elements ⥤ Type 0) domain.decoded) ⋙ codomain.decoded)).app
+      { obj := trueWorld, val := PUnit.unit }
+      ((piDecodeIso domain codomain).hom.app { obj := trueWorld, val := PUnit.unit } function)).app
+      { obj := trueWorld, val := PUnit.unit } (𝟙 _) argument) := supplied_function_readout function argument
 
 theorem forgetting_the_second_input_changes_the_answer :
     decodedSumReceipt.2.val ≠ (0 : Nat) := by
@@ -89,7 +87,7 @@ theorem forgetting_the_second_input_changes_the_answer :
   decide
 
 theorem omitting_the_theory_route_changes_the_type :
-    (restrict exchange.functor domain).decoded.obj ⟨falseWorld, PUnit.unit⟩ ≠
-      domain.decoded.obj ⟨falseWorld, PUnit.unit⟩ := omitting_the_world_change_changes_the_type
+    (restrict exchange.functor domain).decoded.obj { obj := falseWorld, val := PUnit.unit } ≠
+      domain.decoded.obj { obj := falseWorld, val := PUnit.unit } := omitting_the_world_change_changes_the_type
 
 end Mettapedia.TypeTheory.NativeLocalDisplayComparisonControls

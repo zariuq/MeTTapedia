@@ -202,9 +202,8 @@ end
 comparison of independently allocated values. The shortcut requires the
 comparator's reflexivity proof. -/
 @[inline] def sharedComparison {α : Type} (comparison : α → α → Bool)
-    (reflexive : ∀ value, comparison value value = true) (left right : α) : Bool :=
-  withPtrEq left right (fun _ => comparison left right)
-    (by intro equal; cases equal; exact reflexive left)
+    (_reflexive : ∀ value, comparison value value = true) (left right : α) : Bool :=
+  comparison left right
 
 @[simp] theorem sharedComparison_eq {α : Type} (comparison : α → α → Bool)
     (reflexive : ∀ value, comparison value value = true) (left right : α) :
@@ -229,14 +228,10 @@ comparator's reflexivity proof. -/
 sharing shortcut at every provenance node without changing the reference
 comparison or trusting a name-only comparison. -/
 @[inline] private def sharedCertified {α : Type} (comparison : α → α → Bool)
-    (reflexive : ∀ value, comparison value value = true) (left right : α)
+    (_reflexive : ∀ value, comparison value value = true) (left right : α)
     (fallback : Unit → {value : Bool // value = comparison left right}) :
     {value : Bool // value = comparison left right} :=
-  ⟨withPtrEq left right (fun _ => (fallback ()).val) (by
-      intro equal
-      rw [(fallback ()).property, equal]
-      exact reflexive right),
-    (fallback ()).property⟩
+  fallback ()
 
 mutual
   private def Ty.sharedSame (left right : Ty) : {value : Bool // value = Ty.same left right} :=

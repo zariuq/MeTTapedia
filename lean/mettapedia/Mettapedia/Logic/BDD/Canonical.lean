@@ -54,7 +54,7 @@ theorem ordered_ext (left right : BDD n) {firstBound secondBound : Option (Fin n
         (∀ state, left.eval state = right.eval state) → left = right := by
     intro size
     induction size using Nat.strong_induction_on with
-    | h size ih =>
+    | ind size ih =>
       intro left right sizeEq firstBound secondBound first second same
       cases left with
       | zero => exact (ordered_unsat_zero right second (fun state => (same state).symm)).symm

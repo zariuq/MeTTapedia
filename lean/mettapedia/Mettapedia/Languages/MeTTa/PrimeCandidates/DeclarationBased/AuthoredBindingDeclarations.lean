@@ -3579,11 +3579,11 @@ private def wrongProgram : Tower.Tm 2 :=
       (metadata.positions 2 []) (metadata.closedTemplate source 1 call)))
 
 private def replay (term : Binding.Term (Binding.withMetas Sig metadata.entries) [V, V] C)
-    (given : Binding.ContextualAssignment Sig metadata.entries [V, V])
+    («given» : Binding.ContextualAssignment Sig metadata.entries [V, V])
     (expected : Tower.Tm 2) : Bool :=
-  (schemaEvidence source given environment environment term).check (fun _ _ => False)
+  (schemaEvidence source «given» environment environment term).check (fun _ _ => False)
     FormationCheckedTelescopePrograms.noRoot
-    (schemaProgram source given environment environment term) expected
+    (schemaProgram source «given» environment environment term) expected
 
 def checks : List (String × Bool) := [
   ("actual-fixed-template-retains-original-rule-name",

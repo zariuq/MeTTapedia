@@ -195,14 +195,16 @@ theorem pairIso_inv_snd :
 
 theorem imageAction_source :
     imageAction installed ≫ (sourceTheory installed).source = (up installed).map (source installed) := by
-  change imageAction installed ≫ ((sourceTheory installed).reduction.arrow ≫ prod.fst) = _
+  change imageAction installed ≫ ((sourceTheory installed).reduction.arrow ≫
+    Limits.prod.fst (X := (up installed).obj (program installed)) (Y := (up installed).obj (program installed))) = _
   rw [← Category.assoc, imageAction_arrow, Category.assoc, pairIso_inv_fst,
     ← Functor.map_comp]
   rfl
 
 theorem imageAction_target :
     imageAction installed ≫ (sourceTheory installed).target = (up installed).map (target installed) := by
-  change imageAction installed ≫ ((sourceTheory installed).reduction.arrow ≫ prod.snd) = _
+  change imageAction installed ≫ ((sourceTheory installed).reduction.arrow ≫
+    Limits.prod.snd (X := (up installed).obj (program installed)) (Y := (up installed).obj (program installed))) = _
   rw [← Category.assoc, imageAction_arrow, Category.assoc, pairIso_inv_snd,
     ← Functor.map_comp]
   rfl

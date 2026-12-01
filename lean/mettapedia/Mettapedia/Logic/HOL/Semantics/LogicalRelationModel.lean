@@ -135,7 +135,7 @@ theorem models_fixedPointSentence : model.models fixedPointSentence := by
   cases value : (f ⟨false⟩).down with
   | false =>
       refine ⟨⟨false⟩, fun h => h, ?_⟩
-      exact ULift.ext _ _ value
+      exact ULift.ext value
   | true =>
       refine ⟨⟨true⟩, fun h => h, ?_⟩
       apply ULift.ext

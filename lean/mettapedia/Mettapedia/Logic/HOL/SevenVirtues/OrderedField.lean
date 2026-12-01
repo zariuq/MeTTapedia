@@ -501,19 +501,19 @@ theorem real_isCOF :
     IsCOF (realModel.Carrier ()) (zeroOf realModel) (oneOf realModel) (addOf realModel)
       (mulOf realModel) (leOf realModel) := by
   refine
-    { add_assoc := fun x y z => ULift.ext _ _ (add_assoc x.down y.down z.down)
-      add_comm := fun x y => ULift.ext _ _ (add_comm x.down y.down)
-      add_zero := fun x => ULift.ext _ _ (add_zero x.down)
-      add_inv := fun x => ⟨⟨-x.down⟩, ULift.ext _ _ (add_neg_cancel x.down)⟩
-      mul_assoc := fun x y z => ULift.ext _ _ (mul_assoc x.down y.down z.down)
-      mul_comm := fun x y => ULift.ext _ _ (mul_comm x.down y.down)
-      mul_one := fun x => ULift.ext _ _ (mul_one x.down)
-      mul_inv := fun x hx => ⟨⟨x.down⁻¹⟩, ULift.ext _ _ (mul_inv_cancel₀ fun h0 =>
-        hx (ULift.ext _ _ h0))⟩
+    { add_assoc := fun x y z => ULift.ext (add_assoc x.down y.down z.down)
+      add_comm := fun x y => ULift.ext (add_comm x.down y.down)
+      add_zero := fun x => ULift.ext (add_zero x.down)
+      add_inv := fun x => ⟨⟨-x.down⟩, ULift.ext (add_neg_cancel x.down)⟩
+      mul_assoc := fun x y z => ULift.ext (mul_assoc x.down y.down z.down)
+      mul_comm := fun x y => ULift.ext (mul_comm x.down y.down)
+      mul_one := fun x => ULift.ext (mul_one x.down)
+      mul_inv := fun x hx => ⟨⟨x.down⁻¹⟩, ULift.ext (mul_inv_cancel₀ fun h0 =>
+        hx (ULift.ext h0))⟩
       zero_ne_one := fun h01 => zero_ne_one (congrArg ULift.down h01)
-      distrib := fun x y z => ULift.ext _ _ (mul_add x.down y.down z.down)
+      distrib := fun x y z => ULift.ext (mul_add x.down y.down z.down)
       le_refl := fun x => le_refl x.down
-      le_antisymm := fun x y hxy hyx => ULift.ext _ _ (le_antisymm hxy hyx)
+      le_antisymm := fun x y hxy hyx => ULift.ext (le_antisymm hxy hyx)
       le_trans := fun x y z hxy hyz => le_trans (a := x.down) hxy hyz
       le_total := fun x y => le_total x.down y.down
       add_mono := fun x y z hxy => by

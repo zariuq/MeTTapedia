@@ -23,7 +23,7 @@ mutual
   inductive CanonicalStopAligned
       (declaration : ReflectivePresentationDecl)
       (stop : Pattern → Pattern → Prop) : Pattern → Pattern → Prop where
-    | leaf {left right : Pattern} (given : stop left right) :
+    | leaf {left right : Pattern} («given» : stop left right) :
         CanonicalStopAligned declaration stop left right
     | bvar (index : Nat) :
         CanonicalStopAligned declaration stop (.bvar index) (.bvar index)
@@ -98,7 +98,7 @@ theorem canonicalStopAligned_of_canonicalize_eq
       left right := by
   generalize measureEq : sizeOf left + sizeOf right = measure
   induction measure using Nat.strong_induction_on generalizing left right with
-  | h measure smaller =>
+  | ind measure smaller =>
       subst measure
       rcases canonicalize_eq_root_cases declaration equal with
           leftCollapsing | rightCollapsing | aligned
@@ -223,7 +223,7 @@ theorem canonicalStopAligned_of_canonicalize_eq_below
       left right := by
   generalize measureEq : sizeOf left + sizeOf right = measure
   induction measure using Nat.strong_induction_on generalizing left right with
-  | h measure smaller =>
+  | ind measure smaller =>
       subst measure
       rcases canonicalize_eq_root_cases declaration equal with
           leftCollapsing | rightCollapsing | aligned

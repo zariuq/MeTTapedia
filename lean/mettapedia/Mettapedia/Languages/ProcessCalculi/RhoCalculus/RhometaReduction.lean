@@ -10813,7 +10813,7 @@ theorem evalDropEnabled_source_of_empty
 /-- Concrete `EventSystem` on the live drop-observer shell.  The only enabled COMM candidate is
 the deferred-payload rendezvous; firing it picks one certified payload result and moves to the
 corresponding residual. -/
-def evalDropSystem
+noncomputable def evalDropSystem
     (space : Space) (dispatch : GroundedDispatch)
     (chan : Pattern) (payload : Atom) :
     EventSystem Atom Unit Empty Pattern where
@@ -10852,7 +10852,7 @@ theorem evalDropEvent_mem_enabled_source_of_certified
       ⟨value, hcert⟩)
 
 /-- The observations of a quiescent eval-drop run from the empty accumulator. -/
-abbrev evalDropQuiescentAccumulators (space : Space) (dispatch : GroundedDispatch)
+noncomputable abbrev evalDropQuiescentAccumulators (space : Space) (dispatch : GroundedDispatch)
     (chan : Pattern) (payload : Atom) : Set (Multiset Atom × (Unit × ExportBag Empty)) :=
   (evalDropSystem space dispatch chan payload).quiescentAccumulators allPol
     (evalDropSource chan payload, (0, 1))

@@ -36,8 +36,8 @@ endpoint value is determined by functorial transport. -/
 def elementFutureIndex (base : Context ⥤ Type w)
     (domain : base.Elements ⥤ Type wEvidence)
     (point : base.Elements) : Type (max u v wEvidence) :=
-  Σ later : Context, Σ route : point.1 ⟶ later,
-    domain.obj ⟨later, base.map route point.2⟩
+  Σ later : Context, Σ route : point.obj ⟶ later,
+    domain.obj (base.elementsMk later (base.map route point.val))
 
 /-- Normalizing a category-of-elements arrow loses neither its syntax
 arrow nor its dependent argument. -/
@@ -47,18 +47,21 @@ def elementCommaObjectIndexEquiv (base : Context ⥤ Type w)
     elementCommaObjectIndex base domain point ≃
       elementFutureIndex base domain point where
   toFun
-    | ⟨⟨later, observedValue⟩, ⟨⟨route, follows⟩, evidence⟩⟩ =>
-        ⟨later, route, follows.symm ▸ evidence⟩
+    | ⟨{ obj := later, val := observedValue }, ⟨⟨route, follows⟩, evidence⟩⟩ =>
+        ⟨later, route,
+          (congrArg (base.elementsMk later) follows).symm ▸ evidence⟩
   invFun
     | ⟨later, route, evidence⟩ =>
-        ⟨⟨later, base.map route point.2⟩,
+        ⟨base.elementsMk later (base.map route point.val),
           ⟨⟨route, rfl⟩, evidence⟩⟩
   left_inv := by
-    rintro ⟨⟨later, observedValue⟩, ⟨⟨route, follows⟩, evidence⟩⟩
-    change point.1 ⟶ later at route
-    change base.map route point.2 = observedValue at follows
-    cases follows
-    rfl
+    rintro ⟨elt, ⟨⟨route, follows⟩, evidence⟩⟩
+    cases elt with
+    | @mk later observedValue =>
+      change point.obj ⟶ later at route
+      change base.map route point.val = observedValue at follows
+      cases follows
+      rfl
   right_inv := by
     rintro ⟨later, route, evidence⟩
     rfl
@@ -68,7 +71,7 @@ right-Kan formula for a category-of-elements projection. -/
 abbrev structuredElementIndex (base : Context ⥤ Type w)
     (domain : base.Elements ⥤ Type wEvidence)
     (point : base.Elements) :=
-  StructuredArrow point (CategoryOfElements.π domain)
+  StructuredArrow point (Functor.Elements.π domain)
 
 /-- Structured-arrow objects and their explicit endpoint/arrow/evidence
 triples are equivalent, not merely equinumerous. -/
@@ -77,10 +80,10 @@ def structuredElementIndexEquiv (base : Context ⥤ Type w)
     (point : base.Elements) :
     structuredElementIndex base domain point ≃
       elementCommaObjectIndex base domain point where
-  toFun item := ⟨item.right.1, item.hom, item.right.2⟩
+  toFun item := ⟨item.right.obj, item.hom, item.right.val⟩
   invFun
     | ⟨observed, ⟨arrow, evidence⟩⟩ =>
-        ⟨⟨⟨⟩⟩, ⟨observed, evidence⟩, arrow⟩
+        ⟨⟨⟨⟩⟩, domain.elementsMk observed evidence, arrow⟩
   left_inv := by
     intro item
     cases item with
@@ -99,16 +102,16 @@ def structuredElementToUnderElements (base : Context ⥤ Type w)
     (point : base.Elements) :
     structuredElementIndex base domain point ⥤
       (Under.forget point ⋙ domain).Elements where
-  obj item := ⟨Under.mk item.hom, item.right.2⟩
+  obj item := (Under.forget point ⋙ domain).elementsMk (Under.mk item.hom) item.right.val
   map {first second} between :=
-    ⟨Under.homMk between.right.val (StructuredArrow.w between),
-      between.right.property⟩
+    { hom := Under.homMk between.right.hom (StructuredArrow.w between)
+      map_val := between.right.map_val }
   map_id item := by
-    apply CategoryOfElements.ext (Under.forget point ⋙ domain)
+    apply Functor.Elements.hom_ext
     apply StructuredArrow.hom_ext
     rfl
   map_comp firstStep secondStep := by
-    apply CategoryOfElements.ext (Under.forget point ⋙ domain)
+    apply Functor.Elements.hom_ext
     apply StructuredArrow.hom_ext
     rfl
 
@@ -120,21 +123,20 @@ def underElementsToStructuredElement (base : Context ⥤ Type w)
     (Under.forget point ⋙ domain).Elements ⥤
       structuredElementIndex base domain point where
   obj receipt :=
-    ⟨⟨⟨⟩⟩, ⟨receipt.1.right, receipt.2⟩, receipt.1.hom⟩
+    ⟨⟨⟨⟩⟩, domain.elementsMk receipt.obj.right receipt.val, receipt.obj.hom⟩
   map {first second} between :=
     StructuredArrow.homMk
-      (CategoryOfElements.homMk
-        (⟨first.1.right, first.2⟩ : domain.Elements)
-        (⟨second.1.right, second.2⟩ : domain.Elements)
-        between.val.right between.property)
-      (Under.w between.val)
+      (Functor.Elements.homMk (x := domain.elementsMk first.obj.right first.val)
+        (y := domain.elementsMk second.obj.right second.val)
+        between.hom.right between.map_val)
+      (Under.w between.hom)
   map_id receipt := by
     apply StructuredArrow.hom_ext
-    apply CategoryOfElements.ext domain
+    apply Functor.Elements.hom_ext
     rfl
   map_comp firstStep secondStep := by
     apply StructuredArrow.hom_ext
-    apply CategoryOfElements.ext domain
+    apply Functor.Elements.hom_ext
     rfl
 
 /-- Reconstructing after unpacking preserves every pointwise
@@ -159,7 +161,7 @@ theorem underElements_roundtrip_obj (base : Context ⥤ Type w)
     (underElementsToStructuredElement base domain point ⋙
       structuredElementToUnderElements base domain point).obj receipt = receipt := by
   cases receipt with
-  | mk route evidence =>
+  | @mk route evidence =>
       cases route with
       | mk left right hom =>
           cases left
@@ -175,22 +177,22 @@ def structuredElement_roundtrip_iso (base : Context ⥤ Type w)
       𝟭 (structuredElementIndex base domain point) :=
   NatIso.ofComponents
     (fun item => StructuredArrow.isoMk (Iso.refl item.right) (by
-      change item.hom ≫ (CategoryOfElements.π domain).map (𝟙 item.right) =
+      change item.hom ≫ (Functor.Elements.π domain).map (𝟙 item.right) =
         item.hom
-      rw [(CategoryOfElements.π domain).map_id]
+      rw [(Functor.Elements.π domain).map_id]
       exact Category.comp_id _))
     (by
       intro first second between
       apply StructuredArrow.hom_ext
-      apply CategoryOfElements.ext domain
+      apply Functor.Elements.hom_ext
       simp only [StructuredArrow.comp_right, Functor.comp_map,
         Functor.id_map]
-      change between.right.val ≫ 𝟙 second.right.1 =
-        𝟙 first.right.1 ≫ between.right.val
+      change between.right.hom ≫ 𝟙 second.right.obj =
+        𝟙 first.right.obj ≫ between.right.hom
       calc
-        between.right.val ≫ 𝟙 second.right.1 = between.right.val :=
+        between.right.hom ≫ 𝟙 second.right.obj = between.right.hom :=
           Category.comp_id _
-        _ = 𝟙 first.right.1 ≫ between.right.val :=
+        _ = 𝟙 first.right.obj ≫ between.right.hom :=
           (Category.id_comp _).symm)
 
 /-- The inverse direction also retains the dependent endpoint evidence,
@@ -203,26 +205,26 @@ def underElements_roundtrip_iso (base : Context ⥤ Type w)
       𝟭 ((Under.forget point ⋙ domain).Elements) :=
   NatIso.ofComponents
     (fun receipt =>
-      CategoryOfElements.isoMk
-        ((underElementsToStructuredElement base domain point ⋙
+      Functor.Elements.isoMk
+        (x := (underElementsToStructuredElement base domain point ⋙
           structuredElementToUnderElements base domain point).obj receipt)
-        receipt
-        (Under.isoMk (Iso.refl receipt.1.right) (by
-          change receipt.1.hom ≫ 𝟙 receipt.1.right = receipt.1.hom
+        (y := receipt)
+        (Under.isoMk (Iso.refl receipt.obj.right) (by
+          change receipt.obj.hom ≫ 𝟙 receipt.obj.right = receipt.obj.hom
           exact Category.comp_id _))
         (by
-          change domain.map (𝟙 receipt.1.right) receipt.2 = receipt.2
-          exact domain.map_id_apply receipt.1.right receipt.2))
+          change domain.map (𝟙 receipt.obj.right) receipt.val = receipt.val
+          exact domain.map_id_apply receipt.obj.right receipt.val))
     (by
       intro first second between
-      apply CategoryOfElements.ext (Under.forget point ⋙ domain)
+      apply Functor.Elements.hom_ext
       apply StructuredArrow.hom_ext
-      change between.val.right ≫ 𝟙 second.1.right =
-        𝟙 first.1.right ≫ between.val.right
+      change between.hom.right ≫ 𝟙 second.obj.right =
+        𝟙 first.obj.right ≫ between.hom.right
       calc
-        between.val.right ≫ 𝟙 second.1.right = between.val.right :=
+        between.hom.right ≫ 𝟙 second.obj.right = between.hom.right :=
           Category.comp_id _
-        _ = 𝟙 first.1.right ≫ between.val.right :=
+        _ = 𝟙 first.obj.right ≫ between.hom.right :=
           (Category.id_comp _).symm)
 
 /-- The actual pointwise right-Kan structured-arrow category is
@@ -240,9 +242,9 @@ def structuredElementUnderElementsEquivalence
   unitIso := (structuredElement_roundtrip_iso base domain point).symm
   counitIso := underElements_roundtrip_iso base domain point
   functor_unitIso_comp item := by
-    apply CategoryOfElements.ext (Under.forget point ⋙ domain)
+    apply Functor.Elements.hom_ext
     apply StructuredArrow.hom_ext
-    change (𝟙 item.right.1) ≫ 𝟙 item.right.1 = 𝟙 item.right.1
+    change (𝟙 item.right.obj) ≫ 𝟙 item.right.obj = 𝟙 item.right.obj
     exact Category.id_comp _
 
 /-- Read the exact endpoint evidence from a route-indexed element. -/
@@ -250,17 +252,17 @@ def underElementsEndpoint (base : Context ⥤ Type w)
     (domain : base.Elements ⥤ Type wEvidence)
     (point : base.Elements) :
     (Under.forget point ⋙ domain).Elements ⥤ domain.Elements where
-  obj receipt := ⟨receipt.1.right, receipt.2⟩
+  obj receipt := domain.elementsMk receipt.obj.right receipt.val
   map {first second} between :=
-    CategoryOfElements.homMk
-      ⟨first.1.right, first.2⟩
-      ⟨second.1.right, second.2⟩
-      between.val.right between.property
+    Functor.Elements.homMk
+      (x := domain.elementsMk first.obj.right first.val)
+      (y := domain.elementsMk second.obj.right second.val)
+      between.hom.right between.map_val
   map_id receipt := by
-    apply CategoryOfElements.ext domain
+    apply Functor.Elements.hom_ext
     rfl
   map_comp firstStep secondStep := by
-    apply CategoryOfElements.ext domain
+    apply Functor.Elements.hom_ext
     rfl
 
 /-- The structured-arrow / route-with-evidence comparison preserves
@@ -272,25 +274,25 @@ def structuredElementToUnderElements_endpointIso
     (point : base.Elements) :
     structuredElementToUnderElements base domain point ⋙
         underElementsEndpoint base domain point ≅
-      StructuredArrow.proj point (CategoryOfElements.π domain) :=
+      StructuredArrow.proj point (Functor.Elements.π domain) :=
   NatIso.ofComponents
-    (fun item => CategoryOfElements.isoMk
-      ((structuredElementToUnderElements base domain point ⋙
+    (fun item => Functor.Elements.isoMk
+      (x := (structuredElementToUnderElements base domain point ⋙
         underElementsEndpoint base domain point).obj item)
-      item.right
-      (Iso.refl item.right.1)
+      (y := item.right)
+      (Iso.refl item.right.obj)
       (by
-        change domain.map (𝟙 item.right.1) item.right.2 = item.right.2
-        exact domain.map_id_apply item.right.1 item.right.2))
+        change domain.map (𝟙 item.right.obj) item.right.val = item.right.val
+        exact domain.map_id_apply item.right.obj item.right.val))
     (by
       intro first second between
-      apply CategoryOfElements.ext domain
-      change between.right.val ≫ 𝟙 second.right.1 =
-        𝟙 first.right.1 ≫ between.right.val
+      apply Functor.Elements.hom_ext
+      change between.right.hom ≫ 𝟙 second.right.obj =
+        𝟙 first.right.obj ≫ between.right.hom
       calc
-        between.right.val ≫ 𝟙 second.right.1 = between.right.val :=
+        between.right.hom ≫ 𝟙 second.right.obj = between.right.hom :=
           Category.comp_id _
-        _ = 𝟙 first.right.1 ≫ between.right.val :=
+        _ = 𝟙 first.right.obj ≫ between.right.hom :=
           (Category.id_comp _).symm)
 
 
@@ -330,25 +332,25 @@ and then observed by the natural substitution. -/
 def reindexedFutureIndex (substitution : source ⟶ target)
     (domain : target.Elements ⥤ Type wEvidence)
     (point : source.Elements) : Type (max u v wEvidence) :=
-  Σ later : Context, Σ route : point.1 ⟶ later,
+  Σ later : Context, Σ route : point.obj ⟶ later,
     domain.obj (substitution.mapElements.obj
-      ⟨later, source.map route point.2⟩)
+      (source.elementsMk later (source.map route point.val)))
 
 /-- Naturality identifies the observed future element at each syntax
 arrow, including its carried context value. -/
 theorem observedFutureElement_eq (substitution : source ⟶ target)
     (point : source.Elements) (later : Context)
-    (route : point.1 ⟶ later) :
-    (⟨later,
-      target.map route (substitution.app point.1 point.2)⟩ : target.Elements) =
+    (route : point.obj ⟶ later) :
+    target.elementsMk later
+        (target.map route (substitution.app point.obj point.val)) =
       substitution.mapElements.obj
-        ⟨later, source.map route point.2⟩ := by
-  change (⟨later,
-      target.map route (substitution.app point.1 point.2)⟩ : target.Elements) =
-    ⟨later, substitution.app later (source.map route point.2)⟩
-  refine Sigma.ext (by rfl) ?_
-  apply heq_of_eq
-  exact (substitution.naturality_apply route point.2).symm
+        (source.elementsMk later (source.map route point.val)) := by
+  refine Functor.Elements.ext _ _ rfl ?_
+  change target.map (𝟙 later)
+      (target.map route (substitution.app point.obj point.val)) =
+    substitution.app later (source.map route point.val)
+  rw [target.map_id]
+  exact (substitution.naturality_apply route point.val).symm
 
 /-- An observed outgoing element-arrow has a uniquely determined
 endpoint value, so its comma-object index can be normalized to its
@@ -427,21 +429,19 @@ def dependentIndexBaseChangeForward (substitution : source ⟶ target)
       structuredFutureIndex substitution domain point where
   obj item :=
     ⟨⟨⟨⟩⟩,
-      ⟨substitution.mapElements.obj item.right.1, item.right.2⟩,
+      domain.elementsMk (substitution.mapElements.obj item.right.obj) item.right.val,
       substitution.mapElements.map item.hom⟩
   map {first second} between :=
     StructuredArrow.homMk
-      (CategoryOfElements.homMk
-        (⟨substitution.mapElements.obj first.right.1, first.right.2⟩ :
-          domain.Elements)
-        (⟨substitution.mapElements.obj second.right.1, second.right.2⟩ :
-          domain.Elements)
-        (substitution.mapElements.map between.right.val)
-        between.right.property)
+      (Functor.Elements.homMk
+        (x := domain.elementsMk (substitution.mapElements.obj first.right.obj) first.right.val)
+        (y := domain.elementsMk (substitution.mapElements.obj second.right.obj) second.right.val)
+        (substitution.mapElements.map between.right.hom)
+        between.right.map_val)
       (by
         change substitution.mapElements.map first.hom ≫
             substitution.mapElements.map
-              ((CategoryOfElements.π
+              ((Functor.Elements.π
                 (substitution.mapElements ⋙ domain)).map between.right) =
           substitution.mapElements.map second.hom
         exact (substitution.mapElements.map_comp _ _).symm.trans
@@ -449,11 +449,11 @@ def dependentIndexBaseChangeForward (substitution : source ⟶ target)
             (StructuredArrow.w between)))
   map_id item := by
     apply StructuredArrow.hom_ext
-    apply CategoryOfElements.ext domain
+    apply Functor.Elements.hom_ext
     exact substitution.mapElements.map_id _
   map_comp firstStep secondStep := by
     apply StructuredArrow.hom_ext
-    apply CategoryOfElements.ext domain
+    apply Functor.Elements.hom_ext
     exact substitution.mapElements.map_comp _ _
 
 /-- The question at a present dependent argument is carried to the
@@ -462,13 +462,13 @@ theorem dependentIndexBaseChangeForward_identity
     (substitution : source ⟶ target)
     (domain : target.Elements ⥤ Type wEvidence)
     (receipt : (substitution.mapElements ⋙ domain).Elements) :
-    (dependentIndexBaseChangeForward substitution domain receipt.1).obj
-        (StructuredArrow.mk (T := CategoryOfElements.π
+    (dependentIndexBaseChangeForward substitution domain receipt.obj).obj
+        (StructuredArrow.mk (T := Functor.Elements.π
           (substitution.mapElements ⋙ domain))
-          (Y := receipt) (𝟙 receipt.1)) =
-      StructuredArrow.mk (T := CategoryOfElements.π domain)
+          (Y := receipt) (𝟙 receipt.obj)) =
+      StructuredArrow.mk (T := Functor.Elements.π domain)
         (Y := (mapPrecompElements substitution.mapElements domain).obj receipt)
-        (𝟙 (substitution.mapElements.obj receipt.1)) := by
+        (𝟙 (substitution.mapElements.obj receipt.obj)) := by
   rfl
 
 /-- Natural substitution induces an equivalence of complete dependent
@@ -530,9 +530,9 @@ theorem dependentIndexBaseChange_endpointDiagram
     (point : source.Elements) :
     dependentIndexBaseChangeForward substitution domain point ⋙
         StructuredArrow.proj (substitution.mapElements.obj point)
-          (CategoryOfElements.π domain) =
+          (Functor.Elements.π domain) =
       StructuredArrow.proj point
-          (CategoryOfElements.π (substitution.mapElements ⋙ domain)) ⋙
+          (Functor.Elements.π (substitution.mapElements ⋙ domain)) ⋙
         mapPrecompElements substitution.mapElements domain := by
   rfl
 
@@ -559,9 +559,9 @@ def dependentIndexBaseChangeForward_naturalIso
     (by
       intro first second between
       apply StructuredArrow.hom_ext
-      apply CategoryOfElements.ext domain
-      change substitution.mapElements.map between.right.val ≫ 𝟙 _ =
-        𝟙 _ ≫ substitution.mapElements.map between.right.val
+      apply Functor.Elements.hom_ext
+      change substitution.mapElements.map between.right.hom ≫ 𝟙 _ =
+        𝟙 _ ≫ substitution.mapElements.map between.right.hom
       exact (Category.comp_id _).trans (Category.id_comp _).symm)
 
 /-- The point-change coherence isomorphism changes only the
@@ -574,11 +574,11 @@ theorem dependentIndexBaseChangeForward_naturalIso_endpoint
     (route : earlier ⟶ later)
     (item : reindexedStructuredFutureIndex substitution domain later) :
     (StructuredArrow.proj (substitution.mapElements.obj earlier)
-        (CategoryOfElements.π domain)).map
+        (Functor.Elements.π domain)).map
           ((dependentIndexBaseChangeForward_naturalIso
             substitution domain route).hom.app item) =
       𝟙 _ := by
-  apply CategoryOfElements.ext domain
+  apply Functor.Elements.hom_ext
   rfl
 
 /-- The forward comparison observes the original syntax arrow and
@@ -588,10 +588,10 @@ theorem dependentIndexBaseChangeForward_retains
     (domain : target.Elements ⥤ Type wEvidence)
     (point : source.Elements)
     (item : reindexedStructuredFutureIndex substitution domain point) :
-    ((dependentIndexBaseChangeForward substitution domain point).obj item).hom.val =
-        item.hom.val ∧
-      ((dependentIndexBaseChangeForward substitution domain point).obj item).right.2 =
-        item.right.2 :=
+    ((dependentIndexBaseChangeForward substitution domain point).obj item).hom.hom =
+        item.hom.hom ∧
+      ((dependentIndexBaseChangeForward substitution domain point).obj item).right.val =
+        item.right.val :=
   ⟨rfl, rfl⟩
 
 /-- The pointwise index comparison does not replace the authored syntax
@@ -601,8 +601,8 @@ theorem pointwisePiIndexBaseChangeEquiv_retains_route
     (domain : target.Elements ⥤ Type wEvidence)
     (point : source.Elements)
     (item : structuredFutureIndex substitution domain point) :
-    ((pointwisePiIndexBaseChangeEquiv substitution domain point item).hom).val =
-      item.hom.val := by
+    ((pointwisePiIndexBaseChangeEquiv substitution domain point item).hom).hom =
+      item.hom.hom := by
   rfl
 
 #print axioms observedFutureElement_eq

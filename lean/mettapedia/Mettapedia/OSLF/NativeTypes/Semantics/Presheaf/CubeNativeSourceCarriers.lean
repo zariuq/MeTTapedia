@@ -49,8 +49,8 @@ theorem carrierType_read (carrier : D.Carrier) :
 
 /-- The original empty native scope has one component at each base object. -/
 def emptyElements : Wᵒᵖ ⥤ (CubeNativeSemanticFamilies.emptyScope (W := W)).1.Elements where
-  obj world := ⟨world,PUnit.unit⟩
-  map arrow := ⟨arrow,rfl⟩
+  obj world := { obj := world, val := PUnit.unit }
+  map arrow := Functor.Elements.homMk arrow rfl
   map_id _ := rfl
   map_comp _ _ := rfl
 

@@ -406,9 +406,9 @@ abbrev displayed := PowerClassPresheafDescent.observedDisplayed
 including its atoms, rather than only successor bisimulation. -/
 theorem family_invariant_iff :
     (∀ X, PowerClassFamilyDescent.FamilyInvariant (P.observation.app X)
-      (fun value => graphs ⟨X, value⟩)) ↔
+      (fun value => graphs (P.sourceFace.elementsMk X value))) ↔
     ∀ X left right, (P.system X).Bisimilar left right →
-      HSet.mk (graphs ⟨X, left⟩) = HSet.mk (graphs ⟨X, right⟩) := by
+      HSet.mk (graphs (P.sourceFace.elementsMk X left)) = HSet.mk (graphs (P.sourceFace.elementsMk X right)) := by
   constructor
   · intro invariant X left right related
     exact invariant X ((P.observation_eq_iff X left right).mpr related)
@@ -425,8 +425,8 @@ theorem comprehension_kernel (X : Cᵒᵖ)
     (PowerClassPresheafDescent.comprehensionReadout
       P.sourceFace P.classFace P.observation graphs transport).app X right ↔
       (P.system X).Bisimilar left.1 right.1 ∧
-        (PowerClassPresheafDescent.sourceMaterialMemberEquiv P.sourceFace graphs ⟨X, left.1⟩ left.2).1 =
-          (PowerClassPresheafDescent.sourceMaterialMemberEquiv P.sourceFace graphs ⟨X, right.1⟩ right.2).1 := by
+        (PowerClassPresheafDescent.sourceMaterialMemberEquiv P.sourceFace graphs (P.sourceFace.elementsMk X left.1) left.2).1 =
+          (PowerClassPresheafDescent.sourceMaterialMemberEquiv P.sourceFace graphs (P.sourceFace.elementsMk X right.1) right.2).1 := by
   exact (PowerClassPresheafDescent.comprehensionReadout_eq_iff
     P.sourceFace P.classFace P.observation graphs transport X left right).trans
       (and_congr (P.observation_eq_iff X left.1 right.1) Iff.rfl)
@@ -442,9 +442,9 @@ abbrev descendedArgument := PowerClassPresheafDescent.descendContextualSection
 the authored section's full material value. -/
 theorem descendedArgument_value (point : P.sourceFace.Elements) :
     (PowerClassPresheafDescent.contextualMemberEquiv P.sourceFace P.classFace P.observation graphs
-      ⟨point.1, PowerClassFamilyDescent.classOf (P.observation.app point.1) point.2⟩
+      ((observedBase P).elementsMk point.obj (PowerClassFamilyDescent.classOf (P.observation.app point.obj) point.val))
       ((descendedArgument P graphs transport term compatible).val
-        ⟨point.1, PowerClassFamilyDescent.classOf (P.observation.app point.1) point.2⟩)).1 =
+        ((observedBase P).elementsMk point.obj (PowerClassFamilyDescent.classOf (P.observation.app point.obj) point.val)))).1 =
       (term point).1 := by
   exact (PowerClassPresheafDescent.pullContextualSection_value
     P.sourceFace P.classFace P.observation graphs transport
@@ -459,7 +459,8 @@ theorem application_raw_beta
     (codomain : DisplayedFamily.{u, u, u, u} (totalSpace (displayed P graphs transport)))
     (body : codomain.sections) (point : (observedBase P).Elements) :
     (appDisplayed (lamDisplayed body) (descendedArgument P graphs transport term compatible)).val point =
-      body.val ⟨point.1, ⟨point.2, (descendedArgument P graphs transport term compatible).val point⟩⟩ := by
+      body.val ((totalSpace (displayed P graphs transport)).elementsMk point.obj
+        ⟨point.val, (descendedArgument P graphs transport term compatible).val point⟩) := by
   rw [pi_beta]
   rfl
 
@@ -597,13 +598,13 @@ theorem identityApplication_source_value
       P.sourceFace P.classFace P.observation graphs transport term)
     (point : P.sourceFace.Elements) :
     (PowerClassPresheafDescent.contextualMemberEquiv P.sourceFace P.classFace P.observation graphs
-      ⟨point.1, PowerClassFamilyDescent.classOf (P.observation.app point.1) point.2⟩
+      ((Families.observedBase P).elementsMk point.obj (PowerClassFamilyDescent.classOf (P.observation.app point.obj) point.val))
       ((piApply (identityFunction P graphs transport)
         (Families.descendedArgument P graphs transport term compatible)).val
-        ⟨point.1, PowerClassFamilyDescent.classOf (P.observation.app point.1) point.2⟩)).1 =
+        ((Families.observedBase P).elementsMk point.obj (PowerClassFamilyDescent.classOf (P.observation.app point.obj) point.val)))).1 =
       (term point).1 := by
   let observed : (Families.observedBase P).Elements :=
-    ⟨point.1, PowerClassFamilyDescent.classOf (P.observation.app point.1) point.2⟩
+    (Families.observedBase P).elementsMk point.obj (PowerClassFamilyDescent.classOf (P.observation.app point.obj) point.val)
   let argument := Families.descendedArgument P graphs transport term compatible
   have applies := piApply_value (identityFunction P graphs transport) argument observed
   have evaluates := identityFunction_future P graphs transport observed observed (𝟙 observed) (argument.val observed)
@@ -767,11 +768,11 @@ def familyTransport : PowerClassPresheafDescent.MaterialTransport
   compatible _ := by intro _ _ _ _ _ same; exact same
 
 def decodedFamilyAt (X : Stagesᵒᵖ) (source : (theory X).Term) : HSet :=
-  PowerClassFamilyDescent.decodedFamily (fun value => familyGraphs ⟨X, value⟩)
+  PowerClassFamilyDescent.decodedFamily (fun value => familyGraphs (profile.sourceFace.elementsMk X value))
     (PowerClassFamilyDescent.classOf (profile.observation.app X) source)
 
 theorem decodedFamilyAt_beta (X : Stagesᵒᵖ) (source : (theory X).Term) :
-    decodedFamilyAt X source = HSet.mk (familyGraphs ⟨X, source⟩) :=
+    decodedFamilyAt X source = HSet.mk (familyGraphs (profile.sourceFace.elementsMk X source)) :=
   PowerClassFamilyDescent.family_beta _ _ (familyTransport.invariant X) source
 
 theorem material_family_nonconstant :
@@ -1002,16 +1003,16 @@ theorem positiveTerm_compatible : PowerClassPresheafDescent.ContextualCompatible
     rfl
 
 theorem positiveTerm_values_differ :
-    (positiveTerm ⟨world 0, stageValue 0 0 (by omega) false⟩).1 ≠
-      (positiveTerm ⟨world 1, stageValue 1 1 (by omega) true⟩).1 :=
+    (positiveTerm (profile.sourceFace.elementsMk (world 0) (stageValue 0 0 (by omega) false))).1 ≠
+      (positiveTerm (profile.sourceFace.elementsMk (world 1) (stageValue 1 1 (by omega) true))).1 :=
   HSet.empty_ne_quineAtom
 
 theorem positive_fibres_differ :
-    HSet.mk (positiveGraphs ⟨world 0, stageValue 0 0 (by omega) false⟩) ≠
-      HSet.mk (positiveGraphs ⟨world 1, stageValue 1 1 (by omega) true⟩) := by
+    HSet.mk (positiveGraphs (profile.sourceFace.elementsMk (world 0) (stageValue 0 0 (by omega) false))) ≠
+      HSet.mk (positiveGraphs (profile.sourceFace.elementsMk (world 1) (stageValue 1 1 (by omega) true))) := by
   intro same
   have cyclicMember : HSet.quineAtom ∈ HSet.mk (positiveGraphs
-      ⟨world 1, stageValue 1 1 (by omega) true⟩) := HSet.mem_range.mpr ⟨true, HSet.mk_loop⟩
+      (profile.sourceFace.elementsMk (world 1) (stageValue 1 1 (by omega) true))) := HSet.mem_range.mpr ⟨true, HSet.mk_loop⟩
   have member : HSet.quineAtom ∈ HSet.mk (OutcomeLabels.chainGraph 1) := same.symm ▸ cyclicMember
   rw [OutcomeLabels.mk_chainGraph, OutcomeLabels.chainValue] at member
   exact HSet.empty_ne_quineAtom (HSet.mem_singleton.mp member).symm
@@ -1051,8 +1052,8 @@ theorem emptyTerm_compatible : PowerClassPresheafDescent.ContextualCompatible
 abbrev displayed := ConstructiveFamilies.domain profile positiveGraphs positiveTransport
 abbrev base := Families.observedBase profile
 
-def oldRaw : profile.sourceFace.Elements := ⟨world 0, stageValue 0 0 (by omega) false⟩
-def laterRaw : profile.sourceFace.Elements := ⟨world 1, profile.restrict grow oldRaw.2⟩
+def oldRaw : profile.sourceFace.Elements := profile.sourceFace.elementsMk (world 0) (stageValue 0 0 (by omega) false)
+def laterRaw : profile.sourceFace.Elements := profile.sourceFace.elementsMk (world 1) (profile.restrict grow oldRaw.val)
 def old : base.Elements :=
   (PowerClassPresheafDescent.classElements profile.sourceFace profile.classFace profile.observation).obj oldRaw
 def later : base.Elements :=
@@ -1060,7 +1061,7 @@ def later : base.Elements :=
 
 def futureArrow : old ⟶ later :=
   (PowerClassPresheafDescent.classElements profile.sourceFace profile.classFace profile.observation).map
-    (CategoryOfElements.homMk oldRaw laterRaw grow rfl)
+    (Functor.Elements.homMk (x := oldRaw) (y := laterRaw) grow rfl)
 
 def laterQuine : El (· ∈ ·) (HSet.mk (positiveGraphs laterRaw)) :=
   ⟨HSet.quineAtom, HSet.mem_range.mpr ⟨true, HSet.mk_loop⟩⟩
@@ -1085,7 +1086,7 @@ theorem currentArgument_value (argument : displayed.obj old) : valueAt old argum
   have member := (PowerClassPresheafDescent.contextualMemberEquiv
     profile.sourceFace profile.classFace profile.observation positiveGraphs old argument).2
   have family := PowerClassFamilyDescent.family_beta (profile.observation.app (world 0))
-    (fun value => positiveGraphs ⟨world 0, value⟩) (positiveTransport.invariant (world 0)) oldRaw.2
+    (fun value => positiveGraphs (profile.sourceFace.elementsMk (world 0) value)) (positiveTransport.invariant (world 0)) oldRaw.2
   have original : valueAt old argument ∈ HSet.mk (OutcomeLabels.chainGraph 1) := family ▸ member
   rw [OutcomeLabels.mk_chainGraph, OutcomeLabels.chainValue] at original
   exact HSet.mem_singleton.mp original
@@ -1161,20 +1162,21 @@ def phaseTerm (point : profile.sourceFace.Elements) : El (· ∈ ·) (HSet.mk (a
     HSet.mem_range.mpr ⟨⟨point.2.2⟩, rfl⟩⟩
 
 theorem phaseTerm_natural {X Y : Stagesᵒᵖ} (step : X ⟶ Y) (state : (theory X).Term) :
-    (alternativeTransport.map step state (phaseTerm ⟨X, state⟩)).1 =
-      (phaseTerm ⟨Y, growingSource.map step state⟩).1 := rfl
+    (alternativeTransport.map step state (phaseTerm (profile.sourceFace.elementsMk X state))).1 =
+      (phaseTerm (profile.sourceFace.elementsMk Y (growingSource.map step state))).1 := rfl
 
 theorem alternatives_support_descends (X : Stagesᵒᵖ) (left right : (theory X).Term) :
-    Nonempty (El (· ∈ ·) (HSet.mk (alternativeGraphs ⟨X, left⟩))) ↔
-      Nonempty (El (· ∈ ·) (HSet.mk (alternativeGraphs ⟨X, right⟩))) :=
-  ⟨fun _ => ⟨phaseTerm ⟨X, right⟩⟩, fun _ => ⟨phaseTerm ⟨X, left⟩⟩⟩
+    Nonempty (El (· ∈ ·) (HSet.mk (alternativeGraphs (profile.sourceFace.elementsMk X left)))) ↔
+      Nonempty (El (· ∈ ·) (HSet.mk (alternativeGraphs (profile.sourceFace.elementsMk X right)))) :=
+  ⟨fun _ => ⟨phaseTerm (profile.sourceFace.elementsMk X right)⟩,
+   fun _ => ⟨phaseTerm (profile.sourceFace.elementsMk X left)⟩⟩
 
 private theorem phase_true (X : Stagesᵒᵖ) (position : Fin (stageIndex X + 1)) :
-    (phaseTerm ⟨X, (position, true)⟩).1 = ({∅} : HSet) :=
+    (phaseTerm (profile.sourceFace.elementsMk X (position, true))).1 = ({∅} : HSet) :=
   (picture_eq_mk _).symm.trans picture_oneChild_empty
 
 private theorem phase_false (X : Stagesᵒᵖ) (position : Fin (stageIndex X + 1)) :
-    (phaseTerm ⟨X, (position, false)⟩).1 = (∅ : HSet) := HSet.mk_empty
+    (phaseTerm (profile.sourceFace.elementsMk X (position, false))).1 = (∅ : HSet) := HSet.mk_empty
 
 /-- The section is natural on raw contexts but distinguishes two phases
 that the declared observer identifies. -/
@@ -1202,20 +1204,20 @@ theorem phaseTerm_no_observed_section :
 /-- One authored operation reads the retained phase, even though the
 family's support and base observation ignore it. -/
 def phaseOperation (state : (theory (world 0)).Term)
-    (_member : El (· ∈ ·) (HSet.mk (alternativeGraphs ⟨world 0, state⟩))) :
-    El (· ∈ ·) (HSet.mk (alternativeGraphs ⟨world 1, profile.restrict grow state⟩)) :=
-  phaseTerm ⟨world 1, profile.restrict grow state⟩
+    (_member : El (· ∈ ·) (HSet.mk (alternativeGraphs (profile.sourceFace.elementsMk (world 0) state)))) :
+    El (· ∈ ·) (HSet.mk (alternativeGraphs (profile.sourceFace.elementsMk (world 1) (profile.restrict grow state)))) :=
+  phaseTerm (profile.sourceFace.elementsMk (world 1) (profile.restrict grow state))
 
 theorem phaseOperation_not_compatible :
     ¬ PowerClassPresheafDescent.MapCompatible (profile.observation.app (world 0))
-      (fun state => alternativeGraphs ⟨world 0, state⟩) (profile.restrict grow)
-      (fun state => alternativeGraphs ⟨world 1, state⟩) phaseOperation := by
+      (fun state => alternativeGraphs (profile.sourceFace.elementsMk (world 0) state)) (profile.restrict grow)
+      (fun state => alternativeGraphs (profile.sourceFace.elementsMk (world 1) state)) phaseOperation := by
   intro compatible
   let left := stageValue 0 0 (by omega) true
   let right := stageValue 0 0 (by omega) false
-  let leftMember : El (· ∈ ·) (HSet.mk (alternativeGraphs ⟨world 0, left⟩)) :=
+  let leftMember : El (· ∈ ·) (HSet.mk (alternativeGraphs (profile.sourceFace.elementsMk (world 0) left))) :=
     ⟨HSet.mk empty, HSet.mem_range.mpr ⟨⟨false⟩, rfl⟩⟩
-  let rightMember : El (· ∈ ·) (HSet.mk (alternativeGraphs ⟨world 0, right⟩)) :=
+  let rightMember : El (· ∈ ·) (HSet.mk (alternativeGraphs (profile.sourceFace.elementsMk (world 0) right))) :=
     ⟨HSet.mk empty, HSet.mem_range.mpr ⟨⟨false⟩, rfl⟩⟩
   have related := (bisimilar_iff_position (world 0) left right).mpr rfl
   have same := compatible ((profile.observation_eq_iff (world 0) left right).mpr related)
@@ -1228,9 +1230,9 @@ theorem phaseOperation_no_material_map :
     ¬ ∃ descended : ∀ observed : PowerClassFamilyDescent.ObservationClass
         (profile.observation.app (world 0)),
       El (· ∈ ·) (PowerClassFamilyDescent.decodedFamily
-        (fun state => alternativeGraphs ⟨world 0, state⟩) observed) →
+        (fun state => alternativeGraphs (profile.sourceFace.elementsMk (world 0) state)) observed) →
       El (· ∈ ·) (PowerClassFamilyDescent.decodedFamily
-        (fun state => alternativeGraphs ⟨world 1, state⟩)
+        (fun state => alternativeGraphs (profile.sourceFace.elementsMk (world 1) state))
         (PowerClassFamilyDescent.classMap (profile.observation.app (world 1))
           (profile.observation.app (world 0)) (profile.restrict grow) (profile.classFace.map grow)
           (PowerClassPresheafDescent.observationSquare profile.sourceFace profile.classFace profile.observation grow)
@@ -1238,7 +1240,7 @@ theorem phaseOperation_no_material_map :
       ∀ state member,
         (descended (PowerClassFamilyDescent.classOf (profile.observation.app (world 0)) state)
           ((PowerClassFamilyDescent.familyFactorization (profile.observation.app (world 0))
-            (fun state => alternativeGraphs ⟨world 0, state⟩)
+            (fun state => alternativeGraphs (profile.sourceFace.elementsMk (world 0) state))
             (alternativeTransport.invariant (world 0))).identify state member)).1 =
           (phaseOperation state member).1 := by
   intro factorization
@@ -1247,8 +1249,8 @@ theorem phaseOperation_no_material_map :
       (profile.observation.app (world 0)) (profile.observation.app (world 1))
       (profile.restrict grow) (profile.classFace.map grow)
       (PowerClassPresheafDescent.observationSquare profile.sourceFace profile.classFace profile.observation grow)
-      (fun state => alternativeGraphs ⟨world 0, state⟩) (alternativeTransport.invariant (world 0))
-      (fun state => alternativeGraphs ⟨world 1, state⟩) (alternativeTransport.invariant (world 1))
+      (fun state => alternativeGraphs (profile.sourceFace.elementsMk (world 0) state)) (alternativeTransport.invariant (world 0))
+      (fun state => alternativeGraphs (profile.sourceFace.elementsMk (world 1) state)) (alternativeTransport.invariant (world 1))
       phaseOperation).mpr factorization)
 
 end GrowthControls

@@ -34,7 +34,7 @@ theorem strongly_normalizing {Γ : Ctx sig} {initialWorld : SeedWorld Γ}
           Acc (fun next state => Target.Step state next) state := by
         intro amount
         induction amount using Nat.strong_induction_on with
-        | h amount creditIH =>
+        | ind amount creditIH =>
             intro state witness credit
             apply Acc.intro state
             intro next actualStep

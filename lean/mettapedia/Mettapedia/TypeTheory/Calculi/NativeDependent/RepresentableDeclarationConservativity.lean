@@ -46,7 +46,7 @@ theorem generated_arrow_equality_reflects {source target : C} (first second : so
   have sections : arrowValue ⟨source, target, first⟩ = arrowValue ⟨source, target, second⟩ :=
     eq_of_heq (Sigma.mk.inj values).2
   have reading := congrArg (fun supplied : (arrowMeaning ⟨source, target, first⟩).decoded.sections =>
-    supplied.val ⟨op source, (objectNameInverse source).app (op source) (𝟙 source)⟩) sections
+    supplied.val { obj := op source, val := (objectNameInverse source).app (op source) (𝟙 source) }) sections
   change (𝟙 source) ≫ first = (𝟙 source) ≫ second at reading
   simpa only [Category.id_comp] using reading
 

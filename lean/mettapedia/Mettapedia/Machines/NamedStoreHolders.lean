@@ -166,7 +166,7 @@ theorem fixed_point_live (roots : List Name) (refs : Name → List Name)
     exact (Finset.mem_filter.mp hx).2
   generalize hm : bound - rank n = measure
   induction measure using Nat.strong_induction_on generalizing n with
-  | h measure ih =>
+  | ind measure ih =>
       rcases (count_positive roots refs allocated n).mp (positive n present) with root | incoming
       · exact .root root
       · obtain ⟨parent, parentPresent, edge⟩ := incoming

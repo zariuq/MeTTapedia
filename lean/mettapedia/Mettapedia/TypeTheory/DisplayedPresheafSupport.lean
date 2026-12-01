@@ -57,17 +57,17 @@ theorem support_of_term
     (term : (presheafCwf Context).Tm base family) :
     support family = ⊤ := by
   ext context value
-  exact ⟨fun _ => trivial, fun _ => ⟨term.val ⟨context, value⟩⟩⟩
+  exact ⟨fun _ => trivial, fun _ => ⟨term.val (base.elementsMk context value)⟩⟩
 
 /-- The CwF dependent last variable still returns the original witness
 after the corresponding value is observed in predicate support. -/
 theorem variable_retains_supported_witness
     (family : DisplayedFamily.{u, v, w, w} base)
     (context : Contextᵒᵖ) (value : base.obj context)
-    (evidence : family.obj ⟨context, value⟩) :
+    (evidence : family.obj (base.elementsMk context value)) :
     value ∈ (support family).obj context ∧
       ((presheafCwf Context).vz family).val
-        ⟨context, ⟨value, evidence⟩⟩ = evidence :=
+        ((totalSpace family).elementsMk context ⟨value, evidence⟩) = evidence :=
   ⟨⟨evidence⟩, rfl⟩
 
 #print axioms support_eq_comprehension_range

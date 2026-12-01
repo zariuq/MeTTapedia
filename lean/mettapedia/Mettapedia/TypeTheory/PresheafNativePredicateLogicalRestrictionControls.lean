@@ -39,32 +39,32 @@ noncomputable def incomingDecoder :=
     (decodeIso domain selected)
 
 def supplied : (PresheafNativePredicateRefinement.displayed domain.decoded selected).obj
-    ⟨trueWorld, PUnit.unit⟩ := ⟨(⟨1, by decide⟩ : Fin 2), rfl⟩
+    { obj := trueWorld, val := PUnit.unit } := ⟨(⟨1, by decide⟩ : Fin 2), rfl⟩
 
-noncomputable def nativeSource := incomingDecoder.inv.app ⟨falseWorld, PUnit.unit⟩ supplied
+noncomputable def nativeSource := incomingDecoder.inv.app { obj := falseWorld, val := PUnit.unit } supplied
 
 noncomputable def decoded :
     (PresheafNativePredicateRefinement.displayed (restrict exchange.functor domain).decoded
       (PresheafNativeRefinementRestriction.predicate exchange.functor domain selected)).obj
-        ⟨falseWorld, PUnit.unit⟩ :=
+        { obj := falseWorld, val := PUnit.unit } :=
   (decodeIso (restrict exchange.functor domain)
     (PresheafNativeRefinementRestriction.predicate exchange.functor domain selected)).hom.app
-      ⟨falseWorld, PUnit.unit⟩
+      { obj := falseWorld, val := PUnit.unit }
       ((PresheafNativeRefinementRestriction.comparison exchange.functor domain selected).hom.app
-        ⟨falseWorld, PUnit.unit⟩ nativeSource)
+        { obj := falseWorld, val := PUnit.unit } nativeSource)
 
 /-- The actual native comparison recovers the supplied dependent
 inhabitant from the changed world, rather than validating its own definition. -/
 theorem actual_world_refinement_readout : decoded.val = (⟨1, by decide⟩ : Fin 2) := by
   have square := ConcreteCategory.congr_hom (NatTrans.congr_app
     (PresheafNativeRefinementRestriction.decoder_square exchange.functor domain selected)
-    ⟨falseWorld, PUnit.unit⟩) nativeSource
+    { obj := falseWorld, val := PUnit.unit }) nativeSource
   have cancel := ConcreteCategory.congr_hom
-    (incomingDecoder.inv_hom_id_app ⟨falseWorld, PUnit.unit⟩) supplied
-  change incomingDecoder.hom.app ⟨falseWorld, PUnit.unit⟩ nativeSource = supplied at cancel
+    (incomingDecoder.inv_hom_id_app { obj := falseWorld, val := PUnit.unit }) supplied
+  change incomingDecoder.hom.app { obj := falseWorld, val := PUnit.unit } nativeSource = supplied at cancel
   change decoded = (PresheafNativeRefinementRestriction.subtypeIso
-    exchange.functor domain selected).hom.app ⟨falseWorld, PUnit.unit⟩
-      (incomingDecoder.hom.app ⟨falseWorld, PUnit.unit⟩ nativeSource) at square
+    exchange.functor domain selected).hom.app { obj := falseWorld, val := PUnit.unit }
+      (incomingDecoder.hom.app { obj := falseWorld, val := PUnit.unit } nativeSource) at square
   rw [cancel] at square
   exact congrArg Subtype.val square
 
@@ -72,7 +72,7 @@ theorem target_membership_retained : decoded.val.val = 1 := decoded.property
 
 theorem original_world_has_no_selected_inhabitant :
     ¬ Nonempty ((PresheafNativePredicateRefinement.displayed domain.decoded selected).obj
-      ⟨falseWorld, PUnit.unit⟩) := by
+      { obj := falseWorld, val := PUnit.unit }) := by
   rintro ⟨value⟩
   have bound : value.val.val < 1 := value.val.isLt
   have chosen : value.val.val = 1 := value.property
@@ -80,8 +80,8 @@ theorem original_world_has_no_selected_inhabitant :
   exact Nat.lt_irrefl 1 bound
 
 theorem omitted_world_has_the_wrong_fibre :
-    (restrict exchange.functor domain).decoded.obj ⟨falseWorld, PUnit.unit⟩ ≠
-      domain.decoded.obj ⟨falseWorld, PUnit.unit⟩ :=
+    (restrict exchange.functor domain).decoded.obj { obj := falseWorld, val := PUnit.unit } ≠
+      domain.decoded.obj { obj := falseWorld, val := PUnit.unit } :=
   omitting_the_world_change_changes_the_type
 
 theorem exchange_supplies_future_coverage :

@@ -65,10 +65,10 @@ noncomputable def graphDecodeIso (A : NativeType P) (operation : A.decoded.secti
 
 set_option backward.isDefEq.respectTransparency false in
 theorem graphPredicate_member (A : NativeType P) (operation : A.decoded.sections)
-    (X : Cᵒᵖ) (parameter : P.obj X) (candidate : A.decoded.obj ⟨X, parameter⟩) :
+    (X : Cᵒᵖ) (parameter : P.obj X) (candidate : A.decoded.obj { obj := X, val := parameter }) :
     (⟨parameter, candidate⟩ : (totalSpace A.decoded).obj X) ∈ (graphPredicate A operation).obj X ↔
-      candidate = operation.val ⟨X, parameter⟩ := by
-  let point : (totalSpace A.decoded).Elements := ⟨X, ⟨parameter, candidate⟩⟩
+      candidate = operation.val { obj := X, val := parameter } := by
+  let point : (totalSpace A.decoded).Elements := { obj := X, val := ⟨parameter, candidate⟩ }
   have generic : HEq (((NativeModel C).toCwf.vz A).val point) candidate := by
     change HEq ((ContextualLocalUniverses.genericVariable A).val point) candidate
     exact DisplayedPresheafCwf.sectionCast_value_heq

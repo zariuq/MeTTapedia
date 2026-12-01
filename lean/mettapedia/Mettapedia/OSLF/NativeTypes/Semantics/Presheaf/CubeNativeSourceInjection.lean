@@ -36,18 +36,19 @@ abbrev sourceAt (carrier : D.Carrier) (P : Wᵒᵖ ⥤ Type u) :=
 def inputMap {P : Wᵒᵖ ⥤ Type u} (carrier : D.Carrier)
     (value : (sourceAt source carriers sourceModel realized carrier P).decoded.sections) :
     P ⟶ (CubeNativeSourceCarriers.injectionScope source carriers sourceModel realized carrier).1 where
-  app world := TypeCat.ofHom fun argument => ⟨PUnit.unit,value.val ⟨world,argument⟩⟩
+  app world := TypeCat.ofHom fun argument => ⟨PUnit.unit, value.val { obj := world, val := argument }⟩
   naturality first second arrow := by
     apply ConcreteCategory.hom_ext
     intro argument
-    change (⟨PUnit.unit,value.val ⟨second,P.map arrow argument⟩⟩ :
+    change (⟨PUnit.unit, value.val { obj := second, val := P.map arrow argument }⟩ :
       (CubeNativeSourceCarriers.injectionScope source carriers sourceModel realized carrier).1.obj second) =
       ⟨PUnit.unit,(CubeNativeSourceCarriers.carrierType source carriers sourceModel realized carrier).decoded.map
         ((CubeNativeSourceCarriers.emptyElements (W := W)).map arrow)
-        (value.val ⟨first,argument⟩)⟩
+        (value.val { obj := first, val := argument })⟩
     exact congrArg (fun datum => (⟨PUnit.unit,datum⟩ :
       (CubeNativeSourceCarriers.injectionScope source carriers sourceModel realized carrier).1.obj second))
-      (@value.property ⟨first,argument⟩ ⟨second,P.map arrow argument⟩ ⟨arrow,rfl⟩).symm
+      (@value.property { obj := first, val := argument } { obj := second, val := P.map arrow argument }
+        (Functor.Elements.homMk arrow rfl)).symm
 
 theorem input_component {P : Wᵒᵖ ⥤ Type u} (carrier : D.Carrier)
     (value : (sourceAt source carriers sourceModel realized carrier P).decoded.sections) (position : Fin 1) :
@@ -70,7 +71,7 @@ theorem sourceValueName_exact {P : Wᵒᵖ ⥤ Type u} (carrier : D.Carrier)
     (value : (sourceAt source carriers sourceModel realized carrier P).decoded.sections)
     (world : Wᵒᵖ) (argument : P.obj world) :
     (sourceValueName source carriers sourceModel realized carrier value).app world argument =
-      value.val ⟨world,argument⟩ := rfl
+      value.val { obj := world, val := argument } := rfl
 
 def injectedValueName {P : Wᵒᵖ ⥤ Type u} (carrier : D.Carrier)
     (value : (sourceAt source carriers sourceModel realized carrier P).decoded.sections) :
@@ -82,7 +83,7 @@ theorem injectedValueName_exact {P : Wᵒᵖ ⥤ Type u} (carrier : D.Carrier)
     (value : (sourceAt source carriers sourceModel realized carrier P).decoded.sections)
     (world : Wᵒᵖ) (argument : P.obj world) :
     (injectedValueName source carriers sourceModel realized carrier value).app world argument =
-      .operational (value.val ⟨world,argument⟩) := rfl
+      .operational (value.val { obj := world, val := argument }) := rfl
 
 /-- The actual common-grammar primitive uses the checked old-carrier section
 as its argument and returns its exact operational generator code. -/
@@ -126,8 +127,8 @@ theorem injectedValueName_injective {P : Wᵒᵖ ⥤ Type u} (carrier : D.Carrie
     Function.Injective (injectedValueName source carriers sourceModel realized carrier (P := P)) := by
   intro first second same
   apply (Functor.sections_ext_iff).mpr
-  rintro ⟨world,argument⟩
-  have read := ConcreteCategory.congr_hom (NatTrans.congr_app same world) argument
+  intro point
+  have read := ConcreteCategory.congr_hom (NatTrans.congr_app same point.1) point.2
   exact CubeEnrichment.Code.operational_injective read
 
 end

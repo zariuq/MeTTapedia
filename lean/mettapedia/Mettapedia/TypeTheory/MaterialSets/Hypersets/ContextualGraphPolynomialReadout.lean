@@ -34,7 +34,7 @@ def collectionReading : NaturalHom states (values D) :=
 
 variable {point : D}
 
-def collectionIntro (state : states.obj point) (branch : branches.obj ⟨point, state⟩)
+def collectionIntro (state : states.obj point) (branch : branches.obj { obj := point, val := state })
     (element : Value D point)
     (same : Equal element ((branchReading branches labels arguments successor).app point ⟨state, branch⟩)) :
     Member element (value branches labels arguments successor (.collection state)) :=
@@ -43,7 +43,7 @@ def collectionIntro (state : states.obj point) (branch : branches.obj ⟨point, 
 
 def collectionDecode {state : states.obj point} {element : Value D point}
     (proof : Member element (value branches labels arguments successor (.collection state))) :
-    Σ branch : branches.obj ⟨point, state⟩,
+    Σ branch : branches.obj { obj := point, val := state },
       Equal element ((branchReading branches labels arguments successor).app point ⟨state, branch⟩) := by
   rcases proof with ⟨⟨node, available⟩, same⟩
   cases node with
@@ -65,13 +65,13 @@ def collectionToCarrier {state : states.obj point} {element : Value D point}
     Member element ((collectionReading branches labels arguments successor).app point state) :=
   let decoded := collectionDecode branches labels arguments successor proof
   ContextualGraphFamilyBodyComparison.memberIntro branches
-    (branchReading branches labels arguments successor) ⟨point, state⟩ element decoded.1 decoded.2
+    (branchReading branches labels arguments successor) { obj := point, val := state } element decoded.1 decoded.2
 
 def collectionFromCarrier {state : states.obj point} {element : Value D point}
     (proof : Member element ((collectionReading branches labels arguments successor).app point state)) :
     Member element (value branches labels arguments successor (.collection state)) :=
   let decoded := ContextualGraphFamilyBodyComparison.memberDecode branches
-    (branchReading branches labels arguments successor) ⟨point, state⟩ element proof
+    (branchReading branches labels arguments successor) { obj := point, val := state } element proof
   collectionIntro branches labels arguments successor state decoded.1 element decoded.2
 
 /-- The collection node agrees with independently attached actual branch

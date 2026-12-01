@@ -553,7 +553,6 @@ noncomputable def rankedTensorChain4SyncTwoState : Fin 4 → ℝ :=
   norm_num [
     rankedTensorChain4FeedforwardMatrix, rankedTensorChain4,
     Matrix.one_apply, Matrix.mulVec, dotProduct, Fin.sum_univ_succ]
-  rw [if_neg (by decide : (1 : Fin 4) ≠ Fin.succ (2 : Fin 3))]
   ring
 
 @[simp] theorem rankedTensorChain4_error_two (state : Fin 4 → ℝ) :
@@ -563,7 +562,6 @@ noncomputable def rankedTensorChain4SyncTwoState : Fin 4 → ℝ :=
   norm_num [
     rankedTensorChain4FeedforwardMatrix, rankedTensorChain4,
     Matrix.one_apply, Matrix.mulVec, dotProduct, Fin.sum_univ_succ]
-  rw [if_neg (by decide : (2 : Fin 4) ≠ Fin.succ (2 : Fin 3))]
   ring
 
 @[simp] theorem rankedTensorChain4_error_three (state : Fin 4 → ℝ) :
@@ -573,8 +571,6 @@ noncomputable def rankedTensorChain4SyncTwoState : Fin 4 → ℝ :=
   norm_num [
     rankedTensorChain4FeedforwardMatrix, rankedTensorChain4,
     Matrix.one_apply, Matrix.mulVec, dotProduct, Fin.sum_univ_succ]
-  rw [if_pos (by decide : (3 : Fin 4) = Fin.succ (2 : Fin 3))]
-  rw [show Fin.succ (2 : Fin 3) = (3 : Fin 4) by decide]
   ring
 
 @[simp] theorem rankedTensorChain4_gradient_zero (state : Fin 4 → ℝ) :
@@ -599,7 +595,6 @@ noncomputable def rankedTensorChain4SyncTwoState : Fin 4 → ℝ :=
   norm_num [
     rankedTensorChain4FeedforwardMatrix, rankedTensorChain4,
     Matrix.one_apply, Matrix.mulVec, dotProduct, Fin.sum_univ_succ]
-  rw [if_neg (by decide : Fin.succ (2 : Fin 3) ≠ (1 : Fin 4))]
   ring
 
 @[simp] theorem rankedTensorChain4_gradient_two (state : Fin 4 → ℝ) :
@@ -612,8 +607,6 @@ noncomputable def rankedTensorChain4SyncTwoState : Fin 4 → ℝ :=
   norm_num [
     rankedTensorChain4FeedforwardMatrix, rankedTensorChain4,
     Matrix.one_apply, Matrix.mulVec, dotProduct, Fin.sum_univ_succ]
-  rw [if_neg (by decide : Fin.succ (2 : Fin 3) ≠ (2 : Fin 4))]
-  rw [show Fin.succ (2 : Fin 3) = (3 : Fin 4) by decide]
   ring
 
 @[simp] theorem rankedTensorChain4_gradient_three (state : Fin 4 → ℝ) :
@@ -625,8 +618,6 @@ noncomputable def rankedTensorChain4SyncTwoState : Fin 4 → ℝ :=
   norm_num [
     rankedTensorChain4FeedforwardMatrix, rankedTensorChain4,
     Matrix.one_apply, Matrix.mulVec, dotProduct, Fin.sum_univ_succ]
-  rw [if_pos (by decide : Fin.succ (2 : Fin 3) = (3 : Fin 4))]
-  rw [show Fin.succ (2 : Fin 3) = (3 : Fin 4) by decide]
 
 theorem rankedTensorChain4_task_eq_forward_add_terminalImpulse :
     rankedTensorChain4TaskState =
@@ -913,7 +904,6 @@ theorem rankedTensorRepeated3_error_one_eq_zero :
   norm_num [rankedTensorRepeated3Matrix, rankedTensorRepeated3,
     sharedLatentDAGTensor, dagMultiParentGraph, rankedTensorRepeated3State,
     Matrix.one_apply, Matrix.mulVec, dotProduct, Fin.sum_univ_succ]
-  simp [show (1 : Fin 3) ≠ 2 by decide]
 
 theorem rankedTensorRepeated3Omitted_error_one_eq_one :
     rankedDAGStateToError rankedTensorRepeated3Omitted
@@ -923,8 +913,6 @@ theorem rankedTensorRepeated3Omitted_error_one_eq_one :
   norm_num [rankedTensorRepeated3OmittedMatrix,
     rankedTensorRepeated3Omitted, rankedTensorRepeated3State,
     Matrix.one_apply, Matrix.mulVec, dotProduct, Fin.sum_univ_succ]
-  simp [show (1 : Fin 3) ≠ 2 by decide]
-  norm_num
 
 /-- Dropping one repeated occurrence changes an actual detached local credit:
 the correct multiplicity gives zero while the omitted graph gives `-1`. -/

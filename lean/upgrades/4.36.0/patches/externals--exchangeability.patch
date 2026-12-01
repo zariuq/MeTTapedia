@@ -1,0 +1,3652 @@
+diff --git a/Exchangeability/Bridge/CesaroToCondExp.lean b/Exchangeability/Bridge/CesaroToCondExp.lean
+index 0b8dec38..5df2e00c 100644
+--- a/Exchangeability/Bridge/CesaroToCondExp.lean
++++ b/Exchangeability/Bridge/CesaroToCondExp.lean
+@@ -47,7 +47,7 @@ def pathify {Ω α : Type*} [MeasurableSpace Ω] [MeasurableSpace α] (X : ℕ 
+ lemma measurable_pathify {Ω α : Type*} [MeasurableSpace Ω] [MeasurableSpace α] {X : ℕ → Ω → α}
+     (hX_meas : ∀ n, Measurable (X n)) :
+     Measurable (pathify X) :=
+-  measurable_pi_lambda _ hX_meas
++  Measurable.of_eval hX_meas
+ 
+ /-- Law of the process as a probability measure on path space. -/
+ def μ_path {Ω α : Type*} [MeasurableSpace Ω] [MeasurableSpace α]
+@@ -62,9 +62,9 @@ def μ_path' {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
+ 
+ lemma isProbabilityMeasure_μ_path {Ω α : Type*} [MeasurableSpace Ω] [MeasurableSpace α]
+     (μ : Measure Ω) [IsProbabilityMeasure μ]
+-    (X : ℕ → Ω → α) (hX : ∀ n, Measurable (X n)) :
+-    IsProbabilityMeasure (μ_path μ X) :=
+-  Measure.isProbabilityMeasure_map (measurable_pathify hX).aemeasurable
++    (X : ℕ → Ω → α) (_hX : ∀ n, Measurable (X n)) :
++    IsProbabilityMeasure (μ_path μ X) := by
++  unfold μ_path; infer_instance
+ 
+ /-! ## B. Bridge 1: Contractable → Shift Invariance -/
+ 
+@@ -84,7 +84,7 @@ lemma contractable_shift_invariant_law {Ω : Type*} [MeasurableSpace Ω]
+   haveI : IsProbabilityMeasure (μ_path μ X) :=
+     isProbabilityMeasure_μ_path μ X hX_meas
+   haveI : IsProbabilityMeasure (Measure.map (shift (α := ℝ)) (μ_path μ X)) :=
+-    Measure.isProbabilityMeasure_map shift_measurable.aemeasurable
++    inferInstance
+ 
+   -- Apply the finite marginals theorem
+   apply Exchangeability.measure_eq_of_fin_marginals_eq_prob (α := ℝ)
+diff --git a/Exchangeability/ConditionallyIID.lean b/Exchangeability/ConditionallyIID.lean
+index 05a823b4..0d2af7fc 100644
+--- a/Exchangeability/ConditionallyIID.lean
++++ b/Exchangeability/ConditionallyIID.lean
+@@ -237,9 +237,9 @@ theorem exchangeable_of_conditionallyIID {μ : Measure Ω} {X : ℕ → Ω → 
+               μ.bind (fun ω => Measure.pi fun _ : Fin n => ν ω) :=
+     hν_eq n (fun i => i.val) (fun _ _ => id)
+   have hXvec_meas : Measurable (fun ω => fun i : Fin n => X i.val ω) :=
+-    measurable_pi_lambda _ (fun i => hX_meas i.val)
++    Measurable.of_eval (fun i => hX_meas i.val)
+   have hperm_meas : Measurable (fun f : Fin n → α => f ∘ σ) :=
+-    measurable_pi_lambda _ (fun i => measurable_pi_apply (σ i))
++    Measurable.of_eval (fun i => measurable_pi_apply (σ i))
+   calc Measure.map (fun ω i => X (σ i).val ω) μ
+       = Measure.map (fun f => f ∘ σ) (Measure.map (fun ω i => X i.val ω) μ) :=
+           (Measure.map_map hperm_meas hXvec_meas).symm
+diff --git a/Exchangeability/Contractability.lean b/Exchangeability/Contractability.lean
+index b2811c8a..0df26a65 100644
+--- a/Exchangeability/Contractability.lean
++++ b/Exchangeability/Contractability.lean
+@@ -144,13 +144,13 @@ lemma FullyExchangeable.exchangeable {μ : Measure Ω} {X : ℕ → Ω → α}
+       (f:=fun ω => fun i : ℕ => X (π i) ω)
+       (g:=proj)
+       hproj_meas
+-      (measurable_pi_lambda _ (fun i => hX_meas (π i)))
++      (Measurable.of_eval (fun i => hX_meas (π i)))
+   have hmap₂ :=
+     Measure.map_map (μ:=μ)
+       (f:=fun ω => fun i : ℕ => X i ω)
+       (g:=proj)
+       hproj_meas
+-      (measurable_pi_lambda _ (fun i => hX_meas i))
++      (Measurable.of_eval (fun i => hX_meas i))
+   have hprojσ :
+       proj ∘ (fun ω => fun i : ℕ => X (π i) ω)
+         = fun ω => fun i : Fin n => X (σ i) ω := by
+@@ -322,8 +322,8 @@ lemma exists_perm_extending_strictMono {m n : ℕ} (k : Fin m → ℕ)
+   have hι_mem : ∀ i : Fin m, p (ι i) := fun i => i.isLt
+   let kFin : Fin m → Fin n := fun i => ⟨k i, hk_bound i⟩
+   have hk_mem : ∀ i : Fin m, q (kFin i) := fun i => ⟨i, rfl⟩
+-  haveI : DecidablePred p := fun x => inferInstance
+-  haveI : DecidablePred q := fun x => inferInstance
++  have : DecidablePred p := fun x => inferInstance
++  have : DecidablePred q := fun x => inferInstance
+   -- Equivalence between the first `m` coordinates and `Fin m`.
+   let e_dom : {x : Fin n // p x} ≃ Fin m :=
+     { toFun := fun x => ⟨x.1.val, x.2⟩
+@@ -462,9 +462,9 @@ private lemma exchangeable_preserves_projection {μ : Measure Ω} {X : ℕ → 
+     Measure.map (proj ∘ fun ω j => X j.val ω) μ := by
+   intro ι proj
+   have hproj_meas : Measurable proj :=
+-    measurable_pi_lambda _ (fun i => measurable_pi_apply (ι i))
+-  rw [← Measure.map_map hproj_meas (measurable_pi_lambda _ (fun j => hX_meas (σ j).val)),
+-      ← Measure.map_map hproj_meas (measurable_pi_lambda _ (fun j => hX_meas j.val))]
++    Measurable.of_eval (fun i => measurable_pi_apply (ι i))
++  rw [← Measure.map_map hproj_meas (Measurable.of_eval (fun j => hX_meas (σ j).val)),
++      ← Measure.map_map hproj_meas (Measurable.of_eval (fun j => hX_meas j.val))]
+   exact congrArg (Measure.map proj) hexch
+ 
+ /--
+@@ -521,13 +521,13 @@ theorem contractable_of_exchangeable {μ : Measure Ω} {X : ℕ → Ω → α}
+     let proj : (Fin n → α) → (Fin (m' + 1) → α) := fun f i => f (ι i)
+ 
+     have hproj_meas : Measurable proj :=
+-      measurable_pi_lambda _ (fun i => measurable_pi_apply (ι i))
++      Measurable.of_eval (fun i => measurable_pi_apply (ι i))
+ 
+     -- Project both sides to the first m' + 1 coordinates
+     have hproj_eq : Measure.map (proj ∘ fun ω j => X (σ j).val ω) μ =
+                      Measure.map (proj ∘ fun ω j => X j.val ω) μ := by
+-      rw [← Measure.map_map hproj_meas (measurable_pi_lambda _ (fun j => hX_meas (σ j).val)),
+-          ← Measure.map_map hproj_meas (measurable_pi_lambda _ (fun j => hX_meas j.val))]
++      rw [← Measure.map_map hproj_meas (Measurable.of_eval (fun j => hX_meas (σ j).val)),
++          ← Measure.map_map hproj_meas (Measurable.of_eval (fun j => hX_meas j.val))]
+       exact congrArg (Measure.map proj) hexch
+ 
+     -- The projected functions match our desired subsequences
+diff --git a/Exchangeability/Core.lean b/Exchangeability/Core.lean
+index 9810d9a3..07e7c1d3 100644
+--- a/Exchangeability/Core.lean
++++ b/Exchangeability/Core.lean
+@@ -84,7 +84,7 @@ lemma prefixProj_apply {n : ℕ} (x : ℕ → α) (i : Fin n) :
+ 
+ lemma measurable_prefixProj {n : ℕ} :
+     Measurable (prefixProj (α:=α) n) :=
+-  measurable_pi_lambda _ (fun i => measurable_pi_apply (↑i : ℕ))
++  Measurable.of_eval (fun i => measurable_pi_apply (↑i : ℕ))
+ 
+ /--
+ Cylinder set determined by the first `n` coordinates.
+@@ -179,7 +179,7 @@ lemma prefixCylinder_inter {m n : ℕ} {S : Set (Fin m → α)} {T : Set (Fin n
+         (extendSet (α:=α) (Nat.le_max_left _ _) S ∩
+           extendSet (α:=α) (Nat.le_max_right _ _) T) := by
+   ext x
+-  simp only [Set.mem_inter_iff, mem_prefixCylinder, extendSet, Set.mem_setOf_eq, takePrefix_prefixProj]
++  simp only [Set.mem_inter_iff, mem_prefixCylinder, extendSet, Set.mem_ofPred_eq, takePrefix_prefixProj]
+ 
+ end Extend
+ 
+@@ -187,7 +187,7 @@ section Measurable
+ 
+ lemma takePrefix_measurable {m n : ℕ} (hmn : m ≤ n) :
+     Measurable (takePrefix (α:=α) hmn) :=
+-  measurable_pi_lambda _ (fun i => measurable_pi_apply (Fin.castLE hmn i))
++  Measurable.of_eval (fun i => measurable_pi_apply (Fin.castLE hmn i))
+ 
+ lemma extendSet_measurable {m n : ℕ} {S : Set (Fin m → α)} {hmn : m ≤ n}
+     (hS : MeasurableSet S) : MeasurableSet (extendSet (α:=α) hmn S) :=
+@@ -373,9 +373,9 @@ omit [MeasurableSpace Ω] [MeasurableSpace α] in
+ 
+ lemma measurable_reindex {π : Equiv.Perm ℕ} :
+     Measurable (reindex (α:=α) π) :=
+-  measurable_pi_lambda _ (fun i => measurable_pi_apply (π i))
++  Measurable.of_eval (fun i => measurable_pi_apply (π i))
+ 
+-attribute [measurability] measurable_prefixProj takePrefix_measurable measurable_reindex
++attribute [fun_prop] measurable_prefixProj takePrefix_measurable measurable_reindex
+ 
+ /--
+ The path law (or joint distribution) of a stochastic process.
+@@ -437,12 +437,12 @@ lemma fullyExchangeable_iff_pathLaw_invariant {μ : Measure Ω}
+   constructor
+   · intro hFull π
+     rw [Measure.map_map (measurable_reindex (α:=α) (π:=π))
+-      (measurable_pi_lambda _ (fun i => hX i))]
++      (Measurable.of_eval (fun i => hX i))]
+     exact hFull π
+   · intro hPath π
+     have := hPath π
+     rwa [Measure.map_map (measurable_reindex (α:=α) (π:=π))
+-      (measurable_pi_lambda _ (fun i => hX i))] at this
++      (Measurable.of_eval (fun i => hX i))] at this
+ 
+ /-!
+ ### Auxiliary combinatorics: approximating infinite permutations
+@@ -588,9 +588,9 @@ lemma marginals_perm_eq {μ : Measure Ω} (X : ℕ → Ω → α)
+     set σ := approxPerm (π:=π) (n:=n) with hσ_def
+     have hσ := hμ m σ
+     have hX₁ : Measurable fun ω => fun i : Fin m => X i ω :=
+-      measurable_pi_lambda _ (fun i => hX i)
++      Measurable.of_eval (fun i => hX i)
+     have hX₂ : Measurable fun ω => fun i : Fin m => X (σ i) ω :=
+-      measurable_pi_lambda _ (fun i => hX _)
++      Measurable.of_eval (fun i => hX _)
+     have hproj : Measurable (takePrefix (α:=α) hm) := takePrefix_measurable (α:=α) hm
+     have hmap₁ :=
+       Measure.map_map (μ:=μ)
+@@ -675,7 +675,7 @@ private lemma pathLaw_map_reindex_comm {μ : Measure Ω} {X : ℕ → Ω → α}
+   rw [hμX]
+   simp only [pathLaw]
+   rw [Measure.map_map (measurable_reindex (α:=α) (π:=π))
+-    (measurable_pi_lambda _ (fun i => hX i))]
++    (Measurable.of_eval (fun i => hX i))]
+   rfl
+ 
+ theorem exchangeable_iff_fullyExchangeable {μ : Measure Ω}
+@@ -690,13 +690,13 @@ theorem exchangeable_iff_fullyExchangeable {μ : Measure Ω}
+     have hμ_univ : μ Set.univ = 1 := measure_univ
+     have hμX_univ : μX Set.univ = 1 := by
+       simp [μX, pathLaw, Measure.map_apply_of_aemeasurable,
+-        (measurable_pi_lambda _ (fun i => hX i)).aemeasurable, hμ_univ]
+-    haveI : IsProbabilityMeasure μX := ⟨by simpa using hμX_univ⟩
++        (Measurable.of_eval (fun i => hX i)).aemeasurable, hμ_univ]
++    have : IsProbabilityMeasure μX := ⟨by simpa using hμX_univ⟩
+     have hμXπ_univ :
+         Measure.map (reindex (α:=α) π) μX Set.univ = 1 := by
+       simp [Measure.map_apply_of_aemeasurable,
+         (measurable_reindex (α:=α) (π:=π)).aemeasurable, hμX_univ]
+-    haveI : IsProbabilityMeasure (Measure.map (reindex (α:=α) π) μX) :=
++    have : IsProbabilityMeasure (Measure.map (reindex (α:=α) π) μX) :=
+       ⟨by simpa using hμXπ_univ⟩
+ 
+     -- Apply helper: finite marginals are equal
+diff --git a/Exchangeability/DeFinetti/BridgeProperty.lean b/Exchangeability/DeFinetti/BridgeProperty.lean
+index f8ed7b0f..1184a7e8 100644
+--- a/Exchangeability/DeFinetti/BridgeProperty.lean
++++ b/Exchangeability/DeFinetti/BridgeProperty.lean
+@@ -113,7 +113,7 @@ lemma measure_eq_implies_lintegral_prod_eq
+       simp only [hprod, Pi.one_apply]
+     · -- ω is not in some preimage, so at least one factor is 0
+       rw [indicator_of_notMem h]
+-      rw [hpre_mem] at h; push_neg at h
++      rw [hpre_mem] at h; push Not at h
+       obtain ⟨i, hi⟩ := h
+       rw [Finset.prod_eq_zero (i := i) (hi := Finset.mem_univ i)]
+       simp only [indicator_of_notMem hi, ENNReal.ofReal_zero]
+@@ -157,7 +157,7 @@ lemma indicator_product_bridge_strictMono
+     ∫⁻ ω, ∏ i : Fin m,
+         ENNReal.ofReal ((B i).indicator (fun _ => (1 : ℝ)) (X (k i) ω)) ∂μ
+       = ∫⁻ ω, ∏ i : Fin m, ν ω (B i) ∂μ := by
+-  haveI : ∀ ω, IsProbabilityMeasure (ν ω) := hν_prob
++  have : ∀ ω, IsProbabilityMeasure (ν ω) := hν_prob
+   -- Use finite_product_formula to get measure equality
+   have h_measure_eq := finite_product_formula X hX hX_meas ν hν_prob hν_meas hν_law m k hk
+   -- Convert to integral form
+diff --git a/Exchangeability/DeFinetti/CommonEnding.lean b/Exchangeability/DeFinetti/CommonEnding.lean
+index f65a21c2..2ef49a93 100644
+--- a/Exchangeability/DeFinetti/CommonEnding.lean
++++ b/Exchangeability/DeFinetti/CommonEnding.lean
+@@ -95,6 +95,7 @@ Note: Formalizing tail σ-algebra equality with shift-invariant σ-field is futu
+ 
+ /-- The **invariant σ-field** ℐ consists of all measurable shift-invariant sets.
+ Following FMP 10.2, this forms a σ-field. -/
++@[instance_reducible]
+ def invariantSigmaField (α : Type*) [MeasurableSpace α] : MeasurableSpace (ℕ → α) :=
+   MeasurableSpace.comap shift inferInstance
+ 
+@@ -113,6 +114,7 @@ defined as `⨅ n, comap (shift^n) inferInstance`.
+ 
+ For exchangeable sequences, this equals the shift-invariant σ-field
+ (to be proven using FMP 10.3-10.4). -/
++@[instance_reducible]
+ def tailSigmaAlgebra (α : Type*) [MeasurableSpace α] : MeasurableSpace (ℕ → α) :=
+   Exchangeability.Tail.tailShift α
+ 
+@@ -168,7 +170,7 @@ lemma prod_eq_zero_iff {ι : Type*} [Fintype ι] {f : ι → ENNReal} :
+   constructor
+   · intro h
+     by_contra h_all_nonzero
+-    push_neg at h_all_nonzero
++    push Not at h_all_nonzero
+     have : ∀ i, f i ≠ 0 := h_all_nonzero
+     have prod_ne_zero : ∏ i, f i ≠ 0 := Finset.prod_ne_zero_iff.mpr fun i _ => this i
+     exact prod_ne_zero h
+@@ -193,12 +195,8 @@ lemma prod_eq_one_iff_of_zero_one {ι : Type*} [Fintype ι] {f : ι → ENNReal}
+ /-- The product of finitely many terms, each bounded by 1, is bounded by 1.
+ This is useful for products of indicator functions. -/
+ lemma prod_le_one_of_le_one {ι : Type*} [Fintype ι] {f : ι → ENNReal}
+-    (hf : ∀ i, f i ≤ 1) : ∏ i, f i ≤ 1 := by
+-  apply Finset.prod_le_one
+-  · intro i _
+-    exact zero_le
+-  · intro i _
+-    exact hf i
++    (hf : ∀ i, f i ≤ 1) : ∏ i, f i ≤ 1 :=
++  Finset.prod_le_one (fun i _ => hf i)
+ 
+ -- Note: measurable_prod_ennreal has been moved to Exchangeability.Probability.MeasureKernels
+ 
+@@ -338,7 +336,7 @@ private lemma product_measure_on_rectangle {Ω α : Type*} [MeasurableSpace α]
+     (B : Fin m → Set α) (ω : Ω) :
+     ∏ i : Fin m, ν ω (B i)
+       = (Measure.pi fun _i : Fin m => ν ω) {x : Fin m → α | ∀ i, x i ∈ B i} := by
+-  haveI : IsProbabilityMeasure (ν ω) := hν_prob ω
++  have : IsProbabilityMeasure (ν ω) := hν_prob ω
+   have set_eq : {x : Fin m → α | ∀ i, x i ∈ B i} = Set.univ.pi fun i => B i := by
+     ext x; simp [Set.pi]
+   rw [set_eq, Measure.pi_pi]
+@@ -497,13 +495,9 @@ lemma serves both the Koopman and L² approaches.
+ -/
+ -- Pushforward of probability measure via coordinate map is probability
+ private lemma map_coords_isProbabilityMeasure {μ : Measure Ω} [IsProbabilityMeasure μ]
+-    (X : ℕ → Ω → α) (hX_meas : ∀ i, Measurable (X i)) (m : ℕ) (k : Fin m → ℕ) :
+-    IsProbabilityMeasure (Measure.map (fun ω i => X (k i) ω) μ) := by
+-  have h_meas : Measurable (fun ω i => X (k i) ω) := by
+-    rw [measurable_pi_iff]
+-    intro i
+-    exact hX_meas (k i)
+-  exact Measure.isProbabilityMeasure_map h_meas.aemeasurable
++    (X : ℕ → Ω → α) (_hX_meas : ∀ i, Measurable (X i)) (m : ℕ) (k : Fin m → ℕ) :
++    IsProbabilityMeasure (Measure.map (fun ω i => X (k i) ω) μ) :=
++  inferInstance
+ 
+ -- Product of probability measures is a probability measure
+ private lemma pi_of_prob_is_prob {μ : Measure Ω} [IsProbabilityMeasure μ]
+diff --git a/Exchangeability/DeFinetti/ContractableVsExchangeable_Extras.lean b/Exchangeability/DeFinetti/ContractableVsExchangeable_Extras.lean
+index b28309f0..faf648ad 100644
+--- a/Exchangeability/DeFinetti/ContractableVsExchangeable_Extras.lean
++++ b/Exchangeability/DeFinetti/ContractableVsExchangeable_Extras.lean
+@@ -121,9 +121,9 @@ example :
+   have hp : Measurable p := by
+     exact (measurable_pi_apply (0 : Fin 2)).prod_mk (measurable_pi_apply (1 : Fin 2))
+   have h_meas_left : Measurable (fun ω i : Fin 2 => X (σ i : ℕ) ω) :=
+-    measurable_pi_lambda _ (fun i => hX_meas (σ i : ℕ))
++    Measurable.of_eval (fun i => hX_meas (σ i : ℕ))
+   have h_meas_right : Measurable (fun ω i : Fin 2 => X (i : ℕ) ω) :=
+-    measurable_pi_lambda _ (fun i => hX_meas (i : ℕ))
++    Measurable.of_eval (fun i => hX_meas (i : ℕ))
+ 
+   have h := congrArg (fun ν => Measure.map p ν) hσ
+   rw [Measure.map_map hp h_meas_left, Measure.map_map hp h_meas_right] at h
+diff --git a/Exchangeability/DeFinetti/L2Helpers.lean b/Exchangeability/DeFinetti/L2Helpers.lean
+index 84134c65..4cc8f50b 100644
+--- a/Exchangeability/DeFinetti/L2Helpers.lean
++++ b/Exchangeability/DeFinetti/L2Helpers.lean
+@@ -151,7 +151,7 @@ lemma contractable_map_pair (hX_contract : Contractable μ X) (hX_meas : ∀ i,
+     refine (measurable_eval_fin2 (i := fin2Zero)).prodMk ?_
+     exact measurable_eval_fin2 (i := fin2One)
+   have h_meas_k : Measurable fun ω => fun t : Fin 2 => X (k t) ω := by
+-    refine measurable_pi_lambda _ ?_
++    refine Measurable.of_eval ?_
+     intro t
+     by_cases ht : t = fin2Zero
+     · have : k t = i := by simp [k, ht]
+@@ -159,7 +159,7 @@ lemma contractable_map_pair (hX_contract : Contractable μ X) (hX_meas : ∀ i,
+     · have : k t = j := by simp [k, if_neg ht]
+       simp [this]; exact hX_meas j
+   have h_meas_std : Measurable fun ω => fun t : Fin 2 => X t.val ω := by
+-    refine measurable_pi_lambda _ ?_
++    refine Measurable.of_eval ?_
+     intro t
+     simpa using hX_meas t.val
+   have h_left := (Measure.map_map h_eval_meas h_meas_k (μ := μ)).symm
+@@ -189,7 +189,7 @@ lemma contractable_comp (hX_contract : Contractable μ X) (hX_meas : ∀ i, Meas
+   have h_base := hX_contract n k hk
+   set Φ : (Fin n → ℝ) → (Fin n → ℝ) := fun g i => f (g i)
+   have hΦ_meas : Measurable Φ := by
+-    refine measurable_pi_lambda _ ?_
++    refine Measurable.of_eval ?_
+     intro i
+     simpa [Φ, Function.comp_def] using hf_meas.comp (measurable_pi_apply i)
+   have h_meas_k : Measurable fun ω => fun i : Fin n => X (k i) ω := by
+@@ -599,11 +599,11 @@ lemma integral_sq_weighted_sum_eq_double_sum {μ : Measure Ω}
+           intro i _; apply Finset.sum_congr rfl
+           intro j _; ring
+     _ = ∑ i, ∑ j, ∫ ω, (c i * c j) * (η i ω * η j ω) ∂μ := by
+-          rw [integral_finset_sum _ (fun i _ => ?_)]
++          rw [integral_finsetSum _ (fun i _ => ?_)]
+           congr 1; ext i
+-          rw [integral_finset_sum _ (fun j _ => ?_)]
++          rw [integral_finsetSum _ (fun j _ => ?_)]
+           · exact (h_integrable i j).const_mul (c i * c j)
+-          · exact integrable_finset_sum _ (fun j _ => (h_integrable i j).const_mul _)
++          · exact integrable_finsetSum _ (fun j _ => (h_integrable i j).const_mul _)
+     _ = ∑ i, ∑ j, c i * c j * ∫ ω, η i ω * η j ω ∂μ := by
+           congr 1; ext i; congr 1; ext j
+           rw [integral_const_mul]
+@@ -694,7 +694,7 @@ lemma l2_bound_from_steps {n : ℕ} {c p q : Fin n → ℝ} (σSq ρ : ℝ)
+     · obtain ⟨j0⟩ := h
+       calc (0 : ℝ) ≤ |c j0| := abs_nonneg _
+         _ ≤ ⨆ j, |c j| := le_ciSup hbdd j0
+-    · haveI : IsEmpty (Fin n) := not_nonempty_iff.mp h
++    · have : IsEmpty (Fin n) := not_nonempty_iff.mp h
+       have : (Set.range fun j : Fin n => |c j|) = ∅ := by
+         ext x; simp only [Set.mem_range, Set.mem_empty_iff_false, iff_false]
+         rintro ⟨j, _⟩; exact IsEmpty.false j
+diff --git a/Exchangeability/DeFinetti/MartingaleHelpers.lean b/Exchangeability/DeFinetti/MartingaleHelpers.lean
+index ee62cebc..b7534fe1 100644
+--- a/Exchangeability/DeFinetti/MartingaleHelpers.lean
++++ b/Exchangeability/DeFinetti/MartingaleHelpers.lean
+@@ -80,10 +80,10 @@ omit [MeasurableSpace β] in
+ lemma shiftSeq_apply {d : ℕ} (f : ℕ → β) (n : ℕ) :
+     shiftSeq d f n = f (n + d) := rfl
+ 
+-@[measurability]
++@[fun_prop]
+ lemma measurable_shiftSeq {d : ℕ} :
+     Measurable (shiftSeq (β:=β) d) :=
+-  measurable_pi_lambda _ (fun n => measurable_pi_apply (n + d))
++  Measurable.of_eval (fun n => measurable_pi_apply (n + d))
+ 
+ lemma forall_mem_erase {γ : Type*} [DecidableEq γ]
+     {s : Finset γ} {a : γ} {P : γ → Prop} (ha : a ∈ s) :
+@@ -130,7 +130,7 @@ lemma orderEmbOfFin_surj {s : Finset ℕ} {x : ℕ} (hx : x ∈ s) :
+     intro i j hij
+     exact h_inj (Subtype.ext_iff.mp hij)
+   -- Injective function between finite types of equal cardinality is surjective
+-  haveI : Fintype s := Finset.fintypeCoeSort s
++  have : Fintype s := Finset.fintypeCoeSort s
+   have hcard : Fintype.card (Fin s.card) = Fintype.card s := by simp
+   have hf_bij : Function.Bijective f := by
+     rw [Fintype.bijective_iff_injective_and_card]
+@@ -156,7 +156,7 @@ lemma strictMono_fin_cases
+     cases j using Fin.cases with
+     | zero =>
+       have hijNat := hij
+-      simp [Fin.lt_def] at hijNat
++      simp at hijNat
+     | succ j =>
+       have hij' : i < j := (Fin.succ_lt_succ_iff).1 hij
+       simpa using hf hij'
+diff --git a/Exchangeability/DeFinetti/TheoremViaKoopman.lean b/Exchangeability/DeFinetti/TheoremViaKoopman.lean
+index 3acd187c..78818c73 100644
+--- a/Exchangeability/DeFinetti/TheoremViaKoopman.lean
++++ b/Exchangeability/DeFinetti/TheoremViaKoopman.lean
+@@ -112,7 +112,7 @@ private lemma conditionallyIID_of_path_ciid
+   obtain ⟨ν', hν'_prob, hν'_meas, h_marginal⟩ := h
+   -- Define the pathify map φ : Ω → (ℕ → ℝ)
+   let φ : Ω → (ℕ → ℝ) := fun ω i => X i ω
+-  have hφ_meas : Measurable φ := measurable_pi_lambda _ hX_meas
++  have hφ_meas : Measurable φ := Measurable.of_eval hX_meas
+   -- Define ν = ν' ∘ φ as the directing measure on Ω
+   let ν : Ω → Measure ℝ := fun ω => ν' (φ ω)
+   refine ⟨ν, ?_, ?_, ?_⟩
+@@ -133,7 +133,7 @@ private lemma conditionallyIID_of_path_ciid
+                = Measure.map (fun ω => fun i => X (k i) ω) μ := by
+       rw [Measure.map_map]
+       · rfl
+-      · exact measurable_pi_lambda _ (fun i => measurable_pi_apply (k i))
++      · exact Measurable.of_eval (fun i => measurable_pi_apply (k i))
+       · exact hφ_meas
+     -- RHS transformation: bind distributes over map
+     -- (μ.map φ).bind g = join (map g (μ.map φ)) = join (map (g ∘ φ) μ) = μ.bind (g ∘ φ)
+diff --git a/Exchangeability/DeFinetti/ViaKoopman.lean b/Exchangeability/DeFinetti/ViaKoopman.lean
+index 69dddcbd..aae93097 100644
+--- a/Exchangeability/DeFinetti/ViaKoopman.lean
++++ b/Exchangeability/DeFinetti/ViaKoopman.lean
+@@ -212,9 +212,11 @@ private theorem conditionallyIID_of_contractable_path
+     let f : α → ℝ := Set.indicator s 1
+     have hf_meas : Measurable f := measurable_const.indicator hs
+     have hf_int : Integrable (f ∘ π0) μ := by
+-      apply Integrable.indicator
+-      · exact integrable_const 1
+-      · exact (measurable_pi0 (α := α)) hs
++      have h_eq : f ∘ π0 = Set.indicator (π0 ⁻¹' s) (fun _ => (1 : ℝ)) := by
++        ext ω
++        by_cases h : π0 ω ∈ s <;> simp [f, Set.indicator_apply, h]
++      rw [h_eq]
++      exact (integrable_const 1).indicator ((measurable_pi0 (α := α)) hs)
+     -- By condExp_ae_eq_integral_condExpKernel:
+     -- μ[f ∘ π0 | mSI] =ᵃᵉ ∫ y, f (y 0) ∂(condExpKernel μ mSI ω)
+     have h_ce := condExp_ae_eq_integral_condExpKernel (shiftInvariantSigma_le (α := α)) hf_int
+@@ -311,11 +313,11 @@ lemma pathSpace_contractable_of_contractable
+   intro m k hk
+   -- The path-space map is the pushforward of the original contractability
+   have hφ_meas : Measurable (fun ω' i => X i ω') :=
+-    measurable_pi_lambda _ (fun i => hX_meas i)
++    Measurable.of_eval (fun i => hX_meas i)
+   have hk_meas : Measurable (fun (ω : Ω[α]) i => ω (k i)) :=
+-    measurable_pi_lambda _ (fun i => measurable_pi_apply (k i))
++    Measurable.of_eval (fun i => measurable_pi_apply (k i))
+   have hid_meas : Measurable (fun (ω : Ω[α]) (i : Fin m) => ω i.val) :=
+-    measurable_pi_lambda _ (fun i => measurable_pi_apply i.val)
++    Measurable.of_eval (fun i => measurable_pi_apply i.val)
+   -- Rewrite using composition
+   rw [Measure.map_map hk_meas hφ_meas, Measure.map_map hid_meas hφ_meas]
+   -- The compositions give the original contractability
+@@ -344,13 +346,13 @@ lemma measure_map_shift_eq_of_contractable
+     Measure.map (fun ω' i => X (i + 1) ω') μ = Measure.map (fun ω' i => X i ω') μ := by
+   -- Both measures are probability measures
+   have hφ_meas : Measurable (fun ω' i => X i ω') :=
+-    measurable_pi_lambda _ (fun i => hX_meas i)
++    Measurable.of_eval (fun i => hX_meas i)
+   have hφ1_meas : Measurable (fun ω' i => X (i + 1) ω') :=
+-    measurable_pi_lambda _ (fun i => hX_meas (i + 1))
+-  haveI h1 : IsProbabilityMeasure (Measure.map (fun ω' i => X (i + 1) ω') μ) :=
+-    Measure.isProbabilityMeasure_map hφ1_meas.aemeasurable
+-  haveI h2 : IsProbabilityMeasure (Measure.map (fun ω' i => X i ω') μ) :=
+-    Measure.isProbabilityMeasure_map hφ_meas.aemeasurable
++    Measurable.of_eval (fun i => hX_meas (i + 1))
++  haveI : Measurable (fun ω' i => X i ω') := hφ_meas
++  haveI : Measurable (fun ω' i => X (i + 1) ω') := hφ1_meas
++  have h1 : IsProbabilityMeasure (Measure.map (fun ω' i => X (i + 1) ω') μ) := inferInstance
++  have h2 : IsProbabilityMeasure (Measure.map (fun ω' i => X i ω') μ) := inferInstance
+   -- Use measure_eq_of_fin_marginals_eq_prob: two probability measures agree iff
+   -- their finite marginals agree
+   apply Exchangeability.measure_eq_of_fin_marginals_eq_prob (α := α)
+@@ -390,7 +392,7 @@ lemma pathSpace_shift_preserving_of_contractable
+   · exact shift_measurable
+   · -- Use contractability with k(i) = i + 1
+     have hφ_meas : Measurable (fun ω' i => X i ω') :=
+-      measurable_pi_lambda _ (fun i => hX_meas i)
++      Measurable.of_eval (fun i => hX_meas i)
+     rw [Measure.map_map shift_measurable hφ_meas]
+     -- shift ∘ φ = (fun ω i => X (i+1) ω)
+     have h_comp : shift ∘ (fun ω' i => X i ω') = fun ω' i => X (i + 1) ω' := by
+@@ -417,7 +419,7 @@ lemma conditionallyIID_transfer
+   obtain ⟨ν_path, hν_prob, hν_meas, h_bind⟩ := hCIID_path
+   -- Define the directing measure on original space via composition
+   let φ : Ω → Ω[α] := fun ω' i => X i ω'
+-  have hφ_meas : Measurable φ := measurable_pi_lambda _ (fun i => hX_meas i)
++  have hφ_meas : Measurable φ := Measurable.of_eval (fun i => hX_meas i)
+   -- The directing measure on Ω is ν_path ∘ φ
+   let ν : Ω → Measure α := fun ω => ν_path (φ ω)
+   use ν
+@@ -437,7 +439,7 @@ lemma conditionallyIID_transfer
+     have h_lhs : Measure.map (fun ω => fun i : Fin m => X (k i) ω) μ =
+         Measure.map (fun (ω : Ω[α]) => fun i : Fin m => ω (k i)) (μ.map φ) := by
+       have hk_meas : Measurable (fun (ω : Ω[α]) => fun i : Fin m => ω (k i)) :=
+-        measurable_pi_lambda _ (fun i => measurable_pi_apply (k i))
++        Measurable.of_eval (fun i => measurable_pi_apply (k i))
+       -- Use map_map forward: map f (map g μ) = map (f ∘ g) μ
+       rw [Measure.map_map hk_meas hφ_meas]
+       -- The composition (fun ω i => ω (k i)) ∘ φ = (fun ω i => X (k i) ω)
+@@ -554,9 +556,9 @@ lemma indicator_product_bridge_contractable
+   -- Step 5: Integral at ρ-indices equals integral at consecutive indices
+   have h_ρ_to_consec : ∫ ω, ∏ j, fs_σ j (ω (ρ j)) ∂μ = ∫ ω, ∏ j, fs_σ j (ω j.val) ∂μ := by
+     have hρ_meas : Measurable (fun (ω : Ω[α]) (j : Fin m) => ω (ρ j)) :=
+-      measurable_pi_lambda _ (fun j => measurable_pi_apply (ρ j))
++      Measurable.of_eval (fun j => measurable_pi_apply (ρ j))
+     have hconsec_meas : Measurable (fun (ω : Ω[α]) (j : Fin m) => ω j.val) :=
+-      measurable_pi_lambda _ (fun j => measurable_pi_apply j.val)
++      Measurable.of_eval (fun j => measurable_pi_apply j.val)
+     have hg_meas : Measurable (fun ω' : Fin m → α => ∏ j, fs_σ j (ω' j)) :=
+       Finset.measurable_prod Finset.univ (fun j _ => (hfs_meas j).comp (measurable_pi_apply j))
+     calc ∫ ω, ∏ j, fs_σ j (ω (ρ j)) ∂μ
+@@ -572,7 +574,7 @@ lemma indicator_product_bridge_contractable
+   have hF_nonneg : ∀ ω, 0 ≤ F_ρ ω := fun ω =>
+     Finset.prod_nonneg (fun j _ => Set.indicator_nonneg (fun _ _ => zero_le_one) _)
+   have hF_bd : ∀ ω, F_ρ ω ≤ 1 := fun ω => by
+-    apply Finset.prod_le_one (fun j _ => Set.indicator_nonneg (fun _ _ => zero_le_one) _)
++    apply Finset.prod_le_one₀ (fun j _ => Set.indicator_nonneg (fun _ _ => zero_le_one) _)
+     intro j _
+     by_cases h : ω (ρ j) ∈ B (σ j)
+     · simp only [Set.indicator_of_mem h]; norm_num
+@@ -585,7 +587,7 @@ lemma indicator_product_bridge_contractable
+   have hG_nonneg : ∀ ω, 0 ≤ G ω := fun ω =>
+     Finset.prod_nonneg (fun j _ => ENNReal.toReal_nonneg)
+   have hG_bd : ∀ ω, G ω ≤ 1 := fun ω => by
+-    apply Finset.prod_le_one (fun j _ => ENNReal.toReal_nonneg)
++    apply Finset.prod_le_one₀ (fun j _ => ENNReal.toReal_nonneg)
+     intro j _
+     haveI : IsProbabilityMeasure (ν (μ := μ) ω) := ν_isProbabilityMeasure (μ := μ) ω
+     exact ENNReal.toReal_le_of_le_ofReal (by linarith : (0 : ℝ) ≤ 1)
+diff --git a/Exchangeability/DeFinetti/ViaKoopman/BlockAverage.lean b/Exchangeability/DeFinetti/ViaKoopman/BlockAverage.lean
+index 7378c2e3..1c630790 100644
+--- a/Exchangeability/DeFinetti/ViaKoopman/BlockAverage.lean
++++ b/Exchangeability/DeFinetti/ViaKoopman/BlockAverage.lean
+@@ -449,7 +449,7 @@ lemma integral_prod_eq_integral_blockAvg
+   rw [integral_const_mul]
+ 
+   -- ∫ ∑_j ... = ∑_j ∫ ... (Fubini for finite sum)
+-  rw [integral_finset_sum]
++  rw [integral_finsetSum]
+   · -- Goal: ∫ ∏ fs(ωᵢ) = (1/n^m) * ∑_j ∫ ∏ fs(ω(i*n + j(i)))
+     --
+     -- By h_each_j: each ∫ ∏ fs(ω(i*n + j(i))) = ∫ ∏ fs(ωᵢ)
+@@ -496,9 +496,8 @@ lemma integral_prod_eq_integral_blockAvg
+   show |F a| ≤ _
+   simp only [F]
+   rw [Finset.abs_prod]
+-  apply Finset.prod_le_prod
+-  · intro i _; exact abs_nonneg _
+-  · intro i _; exact le_trans (hCs i _) (le_abs_self _)
++  exact Finset.prod_le_prod₀ (fun i _ => abs_nonneg _)
++    (fun i _ => le_trans (hCs i _) (le_abs_self _))
+ 
+ end Contractability
+ 
+diff --git a/Exchangeability/DeFinetti/ViaKoopman/CesaroL1Bounded.lean b/Exchangeability/DeFinetti/ViaKoopman/CesaroL1Bounded.lean
+index 8966f4c7..5c50e001 100644
+--- a/Exchangeability/DeFinetti/ViaKoopman/CesaroL1Bounded.lean
++++ b/Exchangeability/DeFinetti/ViaKoopman/CesaroL1Bounded.lean
+@@ -266,7 +266,7 @@ lemma L1_cesaro_convergence
+         rw [h_eq]
+         have h_shiftj_pres : MeasurePreserving (shift^[j]) μ μ := hσ.iterate j
+         exact h_shiftj_pres.integrable_comp_of_integrable hg_int
+-      exact integrable_finset_sum (Finset.range (n + 1)) h_each_int
++      exact integrable_finsetSum (Finset.range (n + 1)) h_each_int
+     exact h_int_sum.const_mul (1 / ((n + 1) : ℝ))
+ 
+   have h_int_AM : Integrable A_M₀ μ := by
+@@ -277,7 +277,7 @@ lemma L1_cesaro_convergence
+         obtain ⟨C, hC⟩ := hg_M_bd M₀
+         refine Exchangeability.Probability.integrable_of_bounded ?_ ⟨C, fun ω => hC (ω j)⟩
+         exact (hg_M_meas M₀).comp (measurable_pi_apply j)
+-      exact integrable_finset_sum (Finset.range (n + 1)) h_each_int
++      exact integrable_finsetSum (Finset.range (n + 1)) h_each_int
+     exact h_int_sum.const_mul (1 / ((n + 1) : ℝ))
+ 
+   have h_int_diff1 : Integrable (fun ω => |A n ω - A_M₀ ω|) μ := (h_int_A.sub h_int_AM).abs
+@@ -314,7 +314,7 @@ lemma L1_cesaro_convergence
+                 refine integral_mono_ae ?_ ?_ ?_
+                 · exact (h_int_A.sub h_int_AM).abs
+                 · have h_sum_int : Integrable (fun ω => ∑ j ∈ Finset.range (n + 1), |g (ω j) - g_M M₀ (ω j)|) μ := by
+-                    refine integrable_finset_sum _ (fun j _ => ?_)
++                    refine integrable_finsetSum _ (fun j _ => ?_)
+                     have h_int_gj : Integrable (fun ω => g (ω j)) μ := by
+                       have h_eq : (fun ω => g (ω j)) = (fun ω => g ((shift^[j] ω) 0)) := by
+                         funext ω; congr 1; exact (shift_iterate_apply_zero j ω).symm
+@@ -331,7 +331,7 @@ lemma L1_cesaro_convergence
+                   rw [← mul_sub_left_distrib, ← Finset.sum_sub_distrib, abs_mul, abs_of_pos (by positivity : 0 < 1 / (↑n + 1 : ℝ))]
+                   exact mul_le_mul_of_nonneg_left (Finset.abs_sum_le_sum_abs _ _) (by positivity)
+             _ = (1 / (↑n + 1)) * ∑ j ∈ Finset.range (n + 1), ∫ ω, |g (ω j) - g_M M₀ (ω j)| ∂μ := by
+-                rw [integral_const_mul, integral_finset_sum]
++                rw [integral_const_mul, integral_finsetSum]
+                 intro j _
+                 have h_int_gj : Integrable (fun ω => g (ω j)) μ := by
+                   have h_eq : (fun ω => g (ω j)) = (fun ω => g ((shift^[j] ω) 0)) := by
+@@ -403,7 +403,7 @@ lemma ce_lipschitz_convergence
+   obtain ⟨Cg, hCg⟩ := hg_bd
+ 
+   have hA_int : ∀ n, Integrable (A n) μ := fun n =>
+-    (integrable_finset_sum (Finset.range (n + 1)) fun j _ =>
++    (integrable_finsetSum (Finset.range (n + 1)) fun j _ =>
+       integrable_of_bounded_measurable
+         (hg_meas.comp (measurable_pi_apply j)) Cg fun ω => hCg (ω j)).smul (1 / ((n + 1) : ℝ))
+ 
+diff --git a/Exchangeability/DeFinetti/ViaKoopman/CesaroL2ToL1.lean b/Exchangeability/DeFinetti/ViaKoopman/CesaroL2ToL1.lean
+index 2dcf6cac..7a13196e 100644
+--- a/Exchangeability/DeFinetti/ViaKoopman/CesaroL2ToL1.lean
++++ b/Exchangeability/DeFinetti/ViaKoopman/CesaroL2ToL1.lean
+@@ -192,10 +192,8 @@ lemma optionB_Step3b_L2_to_L1
+       -- eLpNorm f 1 ≤ eLpNorm f 2, so ∫|f| ≤ ‖f‖₂
+       let f := fun ω => birkhoffAverage ℝ (koopman shift hσ) (fun f => f) n fL2 ω
+                        - condexpL2 (μ := μ) fL2 ω
+-      have h_mono : eLpNorm f 1 μ ≤ eLpNorm f 2 μ := by
+-        apply eLpNorm_le_eLpNorm_of_exponent_le
+-        · norm_num
+-        · exact h_meas.aestronglyMeasurable
++      have h_mono : eLpNorm f 1 μ ≤ eLpNorm f 2 μ :=
++        eLpNorm_le_eLpNorm_of_exponent_le (by norm_num)
+       -- Need MemLp f 2 μ and Integrable f μ to apply eLpNorm_one_le_eLpNorm_two_toReal
+       -- birkhoffAverage and condexpL2 are both Lp elements, so their difference is MemLp 2
+       have h_memLp2 : MemLp f 2 μ := by
+@@ -212,13 +210,7 @@ lemma optionB_Step3b_L2_to_L1
+         exact MemLp.ae_eq h_f_eq.symm h_diff_memLp
+       have h_integrable : Integrable f μ := by
+         -- MemLp f 2 μ → MemLp f 1 μ on probability space → Integrable f μ
+-        have h_memLp1 : MemLp f 1 μ := by
+-          refine ⟨h_memLp2.aestronglyMeasurable, ?_⟩
+-          calc eLpNorm f 1 μ ≤ eLpNorm f 2 μ := by
+-                apply eLpNorm_le_eLpNorm_of_exponent_le
+-                · norm_num
+-                · exact h_memLp2.aestronglyMeasurable
+-             _ < ⊤ := h_memLp2.eLpNorm_lt_top
++        have h_memLp1 : MemLp f 1 μ := h_memLp2.mono_exponent (by norm_num)
+         exact memLp_one_iff_integrable.mp h_memLp1
+       -- Apply eLpNorm_one_le_eLpNorm_two_toReal
+       exact eLpNorm_one_le_eLpNorm_two_toReal f h_integrable h_memLp2
+@@ -347,7 +339,7 @@ lemma optionB_Step4b_AB_close
+         have h_sum :
+             Integrable (fun ω =>
+               (Finset.range (n+1)).sum (fun i => g (ω i))) μ :=
+-          integrable_finset_sum (Finset.range (n+1)) (fun i hi => h_i i hi)
++          integrable_finsetSum (Finset.range (n+1)) (fun i hi => h_i i hi)
+         -- A n is (1/(n+1)) • (sum …)
+         have h_smul :
+             Integrable (fun ω =>
+@@ -378,7 +370,7 @@ lemma optionB_Step4b_AB_close
+           have h_sum :
+               Integrable (fun ω =>
+                 (Finset.range n).sum (fun i => g (ω i))) μ :=
+-            integrable_finset_sum (Finset.range n) (fun i hi => h_i i hi)
++            integrable_finsetSum (Finset.range n) (fun i hi => h_i i hi)
+           have h_smul :
+               Integrable (fun ω =>
+                 (1 / (n : ℝ)) •
+diff --git a/Exchangeability/DeFinetti/ViaKoopman/CesaroPairFactorization.lean b/Exchangeability/DeFinetti/ViaKoopman/CesaroPairFactorization.lean
+index 258e0965..2d7f31d2 100644
+--- a/Exchangeability/DeFinetti/ViaKoopman/CesaroPairFactorization.lean
++++ b/Exchangeability/DeFinetti/ViaKoopman/CesaroPairFactorization.lean
+@@ -142,7 +142,8 @@ private theorem h_tower_of_lagConst_from_one
+       -- Since hσ.map_eq : μ.map shift = μ, we get ∫ h dμ = ∫ (h ∘ shift) dμ
+       have hh_asm : AEStronglyMeasurable (fun ω => |A n ω - Y ω|) μ := by
+         have hA_meas : Measurable (A n) :=
+-          measurable_const.mul (Finset.measurable_sum _ fun j _ => hg_meas.comp (measurable_pi_apply j))
++          measurable_const.mul
++            (Finset.measurable_sum (Finset.range (n + 1)) fun j _ => hg_meas.comp (measurable_pi_apply j))
+         have h_diff : AEStronglyMeasurable (fun ω => A n ω - Y ω) μ :=
+           hA_meas.aestronglyMeasurable.sub integrable_condExp.aestronglyMeasurable
+         exact continuous_abs.comp_aestronglyMeasurable h_diff
+@@ -178,7 +179,7 @@ private theorem h_tower_of_lagConst_from_one
+         intro m hm
+         simp only [A', if_neg (Nat.ne_of_gt hm)]
+         have h_sum : Integrable (fun ω => (Finset.range m).sum (fun j => g (ω (j + 1)))) μ :=
+-          integrable_finset_sum (Finset.range m) (fun j _ =>
++          integrable_finsetSum (Finset.range m) (fun j _ =>
+             integrable_of_bounded_measurable
+               (hg_meas.comp (measurable_pi_apply (j + 1))) Cg (fun ω => hCg (ω (j + 1))))
+         exact h_sum.smul (1 / (m : ℝ))
+diff --git a/Exchangeability/DeFinetti/ViaKoopman/ContractableFactorization.lean b/Exchangeability/DeFinetti/ViaKoopman/ContractableFactorization.lean
+index 3094ff1e..008f251e 100644
+--- a/Exchangeability/DeFinetti/ViaKoopman/ContractableFactorization.lean
++++ b/Exchangeability/DeFinetti/ViaKoopman/ContractableFactorization.lean
+@@ -257,7 +257,7 @@ lemma product_blockAvg_L1_convergence
+     -- Sum of limits = limit of sums
+     have h_sum_zero : (∑ _ : Fin m, (0 : ℝ)) = 0 := Finset.sum_const_zero
+     rw [← h_sum_zero]
+-    exact tendsto_finset_sum _ fun i _ =>
++    exact tendsto_finsetSum _ fun i _ =>
+       blockAvg_tendsto_condExp hσ m i (hfs_meas i) ⟨C, fun x => hC_bd i x⟩
+ 
+   -- Apply squeeze theorem
+@@ -346,7 +346,7 @@ lemma product_blockAvg_L1_convergence
+       filter_upwards with ω
+       rw [Real.norm_eq_abs, Finset.abs_prod]
+       calc ∏ i : Fin m, |A i ω|
+-        _ ≤ ∏ _i : Fin m, C := Finset.prod_le_prod (fun i _ => abs_nonneg _) (fun i _ => hA_bd i ω)
++        _ ≤ ∏ _i : Fin m, C := Finset.prod_le_prod₀ (fun i _ => abs_nonneg _) (fun i _ => hA_bd i ω)
+         _ = C^m := by rw [Finset.prod_const, Finset.card_fin]
+ 
+     -- Product of B is integrable (bounded condexp)
+@@ -358,7 +358,7 @@ lemma product_blockAvg_L1_convergence
+         filter_upwards [hB_bd] with ω hBω
+         rw [Real.norm_eq_abs, Finset.abs_prod]
+         calc ∏ i : Fin m, |B i ω|
+-          _ ≤ ∏ _i : Fin m, C := Finset.prod_le_prod (fun i _ => abs_nonneg _) (fun i _ => hBω i)
++          _ ≤ ∏ _i : Fin m, C := Finset.prod_le_prod₀ (fun i _ => abs_nonneg _) (fun i _ => hBω i)
+           _ = C^m := by rw [Finset.prod_const, Finset.card_fin]
+       exact Integrable.of_bound h_meas (C^m) h_bd
+ 
+@@ -366,10 +366,10 @@ lemma product_blockAvg_L1_convergence
+     calc ∫ ω, |∏ i, A i ω - ∏ i, B i ω| ∂μ
+       _ ≤ ∫ ω, C^(m - 1) * ∑ i, |A i ω - B i ω| ∂μ :=
+           integral_mono_ae (hprodA_int.sub hprodB_int).abs
+-            ((integrable_finset_sum _ fun i _ => (hAB_diff_int i).abs).const_mul _) h_pointwise
++            ((integrable_finsetSum _ fun i _ => (hAB_diff_int i).abs).const_mul _) h_pointwise
+       _ = C^(m - 1) * ∫ ω, ∑ i, |A i ω - B i ω| ∂μ := integral_const_mul _ _
+       _ = C^(m - 1) * ∑ i, ∫ ω, |A i ω - B i ω| ∂μ := by
+-          congr 1; exact integral_finset_sum _ fun i _ => (hAB_diff_int i).abs
++          congr 1; exact integral_finsetSum _ fun i _ => (hAB_diff_int i).abs
+       _ = upper n := rfl
+   · exact h_upper_tendsto
+ 
+@@ -400,8 +400,8 @@ lemma measure_map_reindexBlock_eq_of_contractable
+   have hReindex_meas : Measurable (reindexBlock (α := α) m n j) := measurable_reindexBlock m n j
+ 
+   -- The pushforward is still a probability measure
+-  haveI : IsProbabilityMeasure (Measure.map (reindexBlock m n j) μ) :=
+-    Measure.isProbabilityMeasure_map hReindex_meas.aemeasurable
++  haveI : Measurable (reindexBlock (α := α) m n j) := hReindex_meas
++  have : IsProbabilityMeasure (Measure.map (reindexBlock m n j) μ) := inferInstance
+ 
+   apply Exchangeability.measure_eq_of_fin_marginals_eq_prob (α := α)
+ 
+@@ -559,7 +559,7 @@ theorem condexp_product_factorization_contractable
+     filter_upwards with ω
+     rw [Real.norm_eq_abs, Finset.abs_prod]
+     calc ∏ i : Fin m, |fs i (ω i.val)|
+-      _ ≤ ∏ _i : Fin m, C := Finset.prod_le_prod (fun i _ => abs_nonneg _) (fun i _ => hC_bd i _)
++      _ ≤ ∏ _i : Fin m, C := Finset.prod_le_prod₀ (fun i _ => abs_nonneg _) (fun i _ => hC_bd i _)
+       _ = C^(Fintype.card (Fin m)) := by rw [Finset.prod_const, Finset.card_univ]
+ 
+   -- g is integrable (bounded product of conditional expectations)
+@@ -598,7 +598,7 @@ theorem condexp_product_factorization_contractable
+     -- Use hg_apply: g ω = ∏ i, CE_i ω
+     rw [hg_apply ω, Finset.abs_prod]
+     calc ∏ i : Fin m, |μ[(fun ω' => fs i (ω' 0)) | mSI] ω|
+-      _ ≤ ∏ _i : Fin m, C := Finset.prod_le_prod (fun i _ => abs_nonneg _) (fun i _ => hCEω i)
++      _ ≤ ∏ _i : Fin m, C := Finset.prod_le_prod₀ (fun i _ => abs_nonneg _) (fun i _ => hCEω i)
+       _ = C^(Fintype.card (Fin m)) := by rw [Finset.prod_const, Finset.card_univ]
+ 
+   -- Key step: integrals match on mSI-sets
+@@ -753,7 +753,7 @@ theorem condexp_product_factorization_contractable
+       rw [h_rhs_eq]
+ 
+       -- Swap finite sum and integral (integrability check below)
+-      rw [integral_finset_sum Finset.univ]
++      rw [integral_finsetSum Finset.univ]
+       · -- Now: ∫_s f = (1/(n+1)^m) * ∑_j ∫_s ∏_i fs_i(ω(i*(n+1) + j(i)))
+         -- Use h_each_j_setIntegral and blockInjection_val_lt
+         have h_each_term : ∀ j : Fin m → Fin (n + 1),
+@@ -794,7 +794,7 @@ theorem condexp_product_factorization_contractable
+       simp only [F]
+       rw [Finset.abs_prod]
+       calc ∏ i : Fin m, |fs i (ω (i.val * (n + 1) + (j i).val))|
+-        _ ≤ ∏ _i : Fin m, C := Finset.prod_le_prod (fun i _ => abs_nonneg _) (fun i _ => hC_bd i _)
++        _ ≤ ∏ _i : Fin m, C := Finset.prod_le_prod₀ (fun i _ => abs_nonneg _) (fun i _ => hC_bd i _)
+         _ = C^(Fintype.card (Fin m)) := by rw [Finset.prod_const, Finset.card_univ]
+ 
+     -- **Step 2**: The block averages converge to g in L¹
+@@ -835,7 +835,7 @@ theorem condexp_product_factorization_contractable
+         filter_upwards with ω
+         rw [Real.norm_eq_abs, Finset.abs_prod]
+         have : ∏ i : Fin m, |blockAvg m (n + 1) i (fs i) ω| ≤ ∏ _i : Fin m, C :=
+-          Finset.prod_le_prod (fun i _ => abs_nonneg _) fun i _ =>
++          Finset.prod_le_prod₀ (fun i _ => abs_nonneg _) fun i _ =>
+             blockAvg_abs_le i (le_of_lt hC_pos) (fun x => hC_bd i x) ω
+         calc ∏ i, |blockAvg m (n + 1) i (fs i) ω|
+           _ ≤ ∏ _i : Fin m, C := this
+diff --git a/Exchangeability/DeFinetti/ViaKoopman/CylinderFunctions.lean b/Exchangeability/DeFinetti/ViaKoopman/CylinderFunctions.lean
+index be55d8ce..db068e58 100644
+--- a/Exchangeability/DeFinetti/ViaKoopman/CylinderFunctions.lean
++++ b/Exchangeability/DeFinetti/ViaKoopman/CylinderFunctions.lean
+@@ -83,12 +83,8 @@ lemma productCylinder_bounded {m : ℕ} {fs : Fin m → α → ℝ}
+     exact this.trans (le_max_left _ _)
+   have h_nonneg : ∀ k : Fin m, 0 ≤ |fs k (ω k.val)| := fun _ => abs_nonneg _
+   have hprod : ∏ k : Fin m, |fs k (ω k.val)| ≤ ∏ k : Fin m, C k := by
+-    simpa using
+-      (Finset.prod_le_prod (s := Finset.univ)
+-        (f := fun k : Fin m => |fs k (ω k.val)|)
+-        (g := fun k : Fin m => C k)
+-        (fun k _ => h_nonneg k)
+-        (fun k _ => h_abs_le k))
++    gcongr with k _
++    exact h_abs_le k
+   have habs_eq : |productCylinder fs ω| = ∏ k : Fin m, |fs k (ω k.val)| := by
+     simp [productCylinder, Finset.abs_prod]
+   exact (by simpa [habs_eq] using hprod)
+diff --git a/Exchangeability/DeFinetti/ViaKoopman/InfraCore.lean b/Exchangeability/DeFinetti/ViaKoopman/InfraCore.lean
+index f9021c27..21785593 100644
+--- a/Exchangeability/DeFinetti/ViaKoopman/InfraCore.lean
++++ b/Exchangeability/DeFinetti/ViaKoopman/InfraCore.lean
+@@ -172,15 +172,15 @@ lemma restrictNonneg_shiftℤInv (ω : Ωℤ[α]) :
+ 
+ @[measurability, fun_prop]
+ lemma measurable_restrictNonneg : Measurable (restrictNonneg (α := α)) :=
+-  measurable_pi_lambda _ fun n => measurable_pi_apply (Int.ofNat n)
++  Measurable.of_eval fun n => measurable_pi_apply (Int.ofNat n)
+ 
+ @[measurability, fun_prop]
+ lemma measurable_shiftℤ : Measurable (shiftℤ (α := α)) :=
+-  measurable_pi_lambda _ fun n => measurable_pi_apply (n + 1)
++  Measurable.of_eval fun n => measurable_pi_apply (n + 1)
+ 
+ @[measurability, fun_prop]
+ lemma measurable_shiftℤInv : Measurable (shiftℤInv (α := α)) :=
+-  measurable_pi_lambda _ fun n => measurable_pi_apply (n - 1)
++  Measurable.of_eval fun n => measurable_pi_apply (n - 1)
+ 
+ /-- Two-sided shift-invariant sets. A set is shift-invariant if it is measurable and equals its preimage under the shift. -/
+ def IsShiftInvariantℤ (S : Set (Ωℤ[α])) : Prop :=
+diff --git a/Exchangeability/DeFinetti/ViaKoopman/InfraGeneralized.lean b/Exchangeability/DeFinetti/ViaKoopman/InfraGeneralized.lean
+index d62ed09c..f3d6f5a4 100644
+--- a/Exchangeability/DeFinetti/ViaKoopman/InfraGeneralized.lean
++++ b/Exchangeability/DeFinetti/ViaKoopman/InfraGeneralized.lean
+@@ -358,9 +358,8 @@ lemma condexp_lag_constant_product
+     calc |P ω| = |∏ i : Fin n, fs i (ω i)| := rfl
+       _ = ∏ i : Fin n, |fs i (ω i)| := Finset.abs_prod _ _
+       _ ≤ ∏ i : Fin n, (hfs_bd i).choose := by
+-          apply Finset.prod_le_prod
+-          · intro i _; exact abs_nonneg _
+-          · intro i _; exact (hfs_bd i).choose_spec (ω i)
++          gcongr with i _
++          exact (hfs_bd i).choose_spec (ω i)
+ 
+   obtain ⟨Cg, hCg⟩ := hg_bd
+ 
+@@ -485,9 +484,8 @@ lemma condexp_lag_constant_product_general
+     calc |P ω| = |∏ i : Fin n, fs i (ω (coords i))| := rfl
+       _ = ∏ i : Fin n, |fs i (ω (coords i))| := Finset.abs_prod _ _
+       _ ≤ ∏ i : Fin n, Cs i := by
+-          apply Finset.prod_le_prod
+-          · intro i _; exact abs_nonneg _
+-          · intro i _; exact hCs i (ω (coords i))
++          gcongr with i _
++          exact hCs i (ω (coords i))
+ 
+   obtain ⟨Cp, hCp⟩ := hP_bd
+   obtain ⟨Cg, hCg⟩ := hg_bd
+diff --git a/Exchangeability/DeFinetti/ViaKoopman/LpCondExpHelpers.lean b/Exchangeability/DeFinetti/ViaKoopman/LpCondExpHelpers.lean
+index 5948b09c..ef49e383 100644
+--- a/Exchangeability/DeFinetti/ViaKoopman/LpCondExpHelpers.lean
++++ b/Exchangeability/DeFinetti/ViaKoopman/LpCondExpHelpers.lean
+@@ -69,8 +69,8 @@ lemma condExp_sum_finset
+     simp only [Finset.sum_apply]
+   -- Rewrite goal using η-reduction
+   rw [h_sum_eta, h_ce_sum_eta]
+-  -- Apply condExp_finset_sum
+-  exact condExp_finset_sum hint m
++  -- Apply condExp_finsetSum
++  exact condExp_finsetSum hint m
+ 
+ /-- On a finite measure space, a bounded measurable real function is integrable. -/
+ lemma integrable_of_bounded_measurable
+@@ -98,13 +98,11 @@ lemma eLpNorm_one_le_eLpNorm_two_toReal
+   have h_eq : ENNReal.ofReal (∫ ω, |f ω| ∂μ) = eLpNorm f 1 μ := by
+     have h_norm : ∫ ω, |f ω| ∂μ = ∫ ω, ‖f ω‖ ∂μ := integral_congr_ae (ae_of_all μ (fun ω => (Real.norm_eq_abs (f ω)).symm))
+     rw [h_norm, ofReal_integral_norm_eq_lintegral_enorm hL1]
+-    exact eLpNorm_one_eq_lintegral_enorm.symm
++    exact (eLpNorm_one_eq_lintegral_eNorm hL1.aestronglyMeasurable).symm
+ 
+   -- Step 2: eLpNorm f 1 μ ≤ eLpNorm f 2 μ on probability spaces
+-  have h_mono : eLpNorm f 1 μ ≤ eLpNorm f 2 μ := by
+-    have h_ae : AEStronglyMeasurable f μ := hL1.aestronglyMeasurable
+-    refine eLpNorm_le_eLpNorm_of_exponent_le ?_ h_ae
+-    norm_num
++  have h_mono : eLpNorm f 1 μ ≤ eLpNorm f 2 μ :=
++    eLpNorm_le_eLpNorm_of_exponent_le (by norm_num)
+ 
+   -- Step 3: Convert to toReal inequality
+   have h_fin : eLpNorm f 2 μ ≠ ⊤ := hL2.eLpNorm_ne_top
+diff --git a/Exchangeability/DeFinetti/ViaL2/AlphaConvergence.lean b/Exchangeability/DeFinetti/ViaL2/AlphaConvergence.lean
+index f496f616..e3d513d6 100644
+--- a/Exchangeability/DeFinetti/ViaL2/AlphaConvergence.lean
++++ b/Exchangeability/DeFinetti/ViaL2/AlphaConvergence.lean
+@@ -148,7 +148,7 @@ lemma alphaIic_ae_eq_alphaIicCE
+             _ ≤ alpha ω - A n m ω := by linarith
+             _ ≤ |A n m ω - alpha ω| := by rw [abs_sub_comm]; exact le_abs_self _
+         · -- alpha ∈ [0,1], so clipping does nothing
+-          push_neg at halpha halpha1
++          push Not at halpha halpha1
+           rw [min_comm, min_eq_left halpha1, max_eq_right halpha]
+ 
+     -- Prove integrability of A n m
+@@ -202,7 +202,7 @@ lemma alphaIic_ae_eq_alphaIicCE
+               norm_num
+             · by_cases h1 : 1 ≤ alpha ω
+               · rw [min_eq_left h1, max_eq_right (by linarith : 0 ≤ (1:ℝ)), abs_of_nonneg (by linarith : 0 ≤ (1:ℝ))]
+-              · push_neg at h h1
++              · push Not at h h1
+                 rw [min_eq_right (le_of_lt h1), max_eq_right (le_of_lt h)]
+                 exact abs_of_pos h |>.trans_le (le_of_lt h1)
+           · exact (hA_int.sub halpha_int).abs
+@@ -400,6 +400,40 @@ lemma alphaIic_ae_eq_alphaIicCE
+     have hAB_diff : ∫ ω, |(1/(m:ℝ)) * ∑ k : Fin m, indIic t (X (k.val + 1) ω) - B m ω| ∂μ ≤ 2/(m:ℝ) :=
+       h_diff_small m hm_pos'
+ 
++    have hB_int : Integrable (B m) μ := by
++      have hB_meas : Measurable (fun ω => (1/(m:ℝ)) * ∑ i : Fin m, indIic t (X i ω)) :=
++        Measurable.const_mul (Finset.measurable_sum _ (fun i _ =>
++          ((indIic_measurable t).comp (hX_meas _)))) _
++      refine Integrable.of_bound hB_meas.aestronglyMeasurable 1 ?_
++      filter_upwards with ω
++      show ‖(1 / (m : ℝ)) * ∑ i : Fin m, indIic t (X i ω)‖ ≤ 1
++      simp [Real.norm_eq_abs]
++      calc (m:ℝ)⁻¹ * |∑ i : Fin m, indIic t (X i ω)|
++        _ ≤ (m:ℝ)⁻¹ * ∑ i : Fin m, |indIic t (X i ω)| := by
++              gcongr; exact Finset.abs_sum_le_sum_abs _ _
++        _ ≤ (m:ℝ)⁻¹ * ∑ i : Fin m, (1 : ℝ) := by
++              gcongr with i
++              unfold indIic; simp [Set.indicator]; split_ifs <;> norm_num
++        _ = (m:ℝ)⁻¹ * m := by simp [Finset.sum_const]
++        _ = 1 := by field_simp
++
++    have hA_int : Integrable (fun ω => (1/(m:ℝ)) * ∑ k : Fin m, indIic t (X (k.val + 1) ω)) μ := by
++      have hA_meas : Measurable (fun ω => (1/(m:ℝ)) * ∑ k : Fin m, indIic t (X (k.val + 1) ω)) :=
++        Measurable.const_mul (Finset.measurable_sum _ (fun k _ =>
++          ((indIic_measurable t).comp (hX_meas _)))) _
++      refine Integrable.of_bound hA_meas.aestronglyMeasurable 1 ?_
++      filter_upwards with ω
++      simp [Real.norm_eq_abs]
++      calc (m:ℝ)⁻¹ * |∑ k : Fin m, indIic t (X (k.val + 1) ω)|
++        _ ≤ (m:ℝ)⁻¹ * ∑ k : Fin m, |indIic t (X (k.val + 1) ω)| := by
++              gcongr; exact Finset.abs_sum_le_sum_abs _ _
++        _ ≤ (m:ℝ)⁻¹ * ∑ k : Fin m, (1 : ℝ) := by
++              gcongr with k
++              unfold indIic; simp [Set.indicator]; split_ifs <;> norm_num
++        _ = (1/(m:ℝ)) * m := by
++              rw [← one_div]; simp [Finset.sum_const]
++        _ = 1 := by field_simp
++
+     -- Triangle inequality for integrals
+     calc ∫ ω, |(1/(m:ℝ)) * ∑ k : Fin m, indIic t (X (k.val + 1) ω) -
+                μ[indIic t ∘ X 0|TailSigma.tailSigma X] ω| ∂μ
+@@ -408,146 +442,12 @@ lemma alphaIic_ae_eq_alphaIicCE
+             -- Use pointwise triangle inequality: |a - c| ≤ |a - b| + |b - c|
+             rw [← integral_add]
+             · apply integral_mono
+-              · -- Integrability of |A - target|
+-                apply Integrable.abs
+-                apply Integrable.sub
+-                · -- A is integrable (bounded measurable on probability space)
+-                  have hA_meas : Measurable (fun ω => (1/(m:ℝ)) * ∑ k : Fin m, indIic t (X (k.val + 1) ω)) :=
+-                    Measurable.const_mul (Finset.measurable_sum _ (fun k _ =>
+-                      ((indIic_measurable t).comp (hX_meas _)))) _
+-                  apply Integrable.of_bound hA_meas.aestronglyMeasurable 1
+-                  filter_upwards with ω
+-                  simp [Real.norm_eq_abs]
+-                  -- Each indicator is in [0,1], so sum ≤ m, hence (1/m)*sum ≤ 1
+-                  -- Note: simp already converted |(1/m) * ∑...| to m⁻¹ * |∑...|
+-                  calc (m:ℝ)⁻¹ * |∑ k : Fin m, indIic t (X (k.val + 1) ω)|
+-                    _ ≤ (m:ℝ)⁻¹ * ∑ k : Fin m, |indIic t (X (k.val + 1) ω)| := by
+-                          gcongr; exact Finset.abs_sum_le_sum_abs _ _
+-                    _ ≤ (m:ℝ)⁻¹ * ∑ k : Fin m, (1 : ℝ) := by
+-                          gcongr with k
+-                          unfold indIic; simp [Set.indicator]; split_ifs <;> norm_num
+-                    _ = (1/(m:ℝ)) * m := by
+-                          rw [← one_div]; simp [Finset.sum_const]
+-                    _ = 1 := by field_simp
+-                · -- target = condExp is integrable
+-                  exact integrable_condExp
+-              · -- Integrability of |A - B| + |B - target|
+-                apply Integrable.add
+-                · -- |A - B| is integrable
+-                  apply Integrable.abs
+-                  apply Integrable.sub
+-                  · -- A is integrable
+-                    have hA_meas : Measurable (fun ω => (1/(m:ℝ)) * ∑ k : Fin m, indIic t (X (k.val + 1) ω)) :=
+-                      Measurable.const_mul (Finset.measurable_sum _ (fun k _ =>
+-                        ((indIic_measurable t).comp (hX_meas _)))) _
+-                    apply Integrable.of_bound hA_meas.aestronglyMeasurable 1
+-                    filter_upwards with ω; simp [Real.norm_eq_abs]
+-                    -- Note: simp already converted |(1/m) * ∑...| to m⁻¹ * |∑...|
+-                    calc (m:ℝ)⁻¹ * |∑ k : Fin m, indIic t (X (k.val + 1) ω)|
+-                      _ ≤ (m:ℝ)⁻¹ * ∑ k : Fin m, |indIic t (X (k.val + 1) ω)| := by
+-                            gcongr; exact Finset.abs_sum_le_sum_abs _ _
+-                      _ ≤ (m:ℝ)⁻¹ * ∑ k : Fin m, (1 : ℝ) := by
+-                            gcongr with k
+-                            unfold indIic; simp [Set.indicator]; split_ifs <;> norm_num
+-                      _ = (1/(m:ℝ)) * m := by
+-                            rw [← one_div]; simp [Finset.sum_const]
+-                      _ = 1 := by field_simp
+-                  · -- B is integrable
+-                    simp [B]
+-                    have hB_meas : Measurable (fun ω => (m:ℝ)⁻¹ * ∑ i : Fin m, indIic t (X i ω)) :=
+-                      Measurable.const_mul (Finset.measurable_sum _ (fun i _ =>
+-                        ((indIic_measurable t).comp (hX_meas _)))) _
+-                    apply Integrable.of_bound hB_meas.aestronglyMeasurable 1
+-                    filter_upwards with ω; simp [Real.norm_eq_abs]
+-                    -- Note: simp already converted |(m:ℝ)⁻¹ * ∑...| to (m:ℝ)⁻¹ * |∑...|
+-                    calc (m:ℝ)⁻¹ * |∑ i : Fin m, indIic t (X i ω)|
+-                      _ ≤ (m:ℝ)⁻¹ * ∑ i : Fin m, |indIic t (X i ω)| := by
+-                            gcongr; exact Finset.abs_sum_le_sum_abs _ _
+-                      _ ≤ (m:ℝ)⁻¹ * ∑ i : Fin m, (1 : ℝ) := by
+-                            gcongr with i
+-                            unfold indIic; simp [Set.indicator]; split_ifs <;> norm_num
+-                      _ = (m:ℝ)⁻¹ * m := by simp [Finset.sum_const]
+-                      _ = 1 := by field_simp
+-                · -- |B - target| is integrable
+-                  apply Integrable.abs
+-                  apply Integrable.sub
+-                  · -- B is integrable
+-                    simp [B]
+-                    have hB_meas : Measurable (fun ω => (m:ℝ)⁻¹ * ∑ i : Fin m, indIic t (X i ω)) :=
+-                      Measurable.const_mul (Finset.measurable_sum _ (fun i _ =>
+-                        ((indIic_measurable t).comp (hX_meas _)))) _
+-                    apply Integrable.of_bound hB_meas.aestronglyMeasurable 1
+-                    filter_upwards with ω; simp [Real.norm_eq_abs]
+-                    -- Note: simp already converted |(m:ℝ)⁻¹ * ∑...| to (m:ℝ)⁻¹ * |∑...|
+-                    calc (m:ℝ)⁻¹ * |∑ i : Fin m, indIic t (X i ω)|
+-                      _ ≤ (m:ℝ)⁻¹ * ∑ i : Fin m, |indIic t (X i ω)| := by
+-                            gcongr; exact Finset.abs_sum_le_sum_abs _ _
+-                      _ ≤ (m:ℝ)⁻¹ * ∑ i : Fin m, (1 : ℝ) := by
+-                            gcongr with i
+-                            unfold indIic; simp [Set.indicator]; split_ifs <;> norm_num
+-                      _ = (m:ℝ)⁻¹ * m := by simp [Finset.sum_const]
+-                      _ = 1 := by field_simp
+-                  · -- target is integrable
+-                    exact integrable_condExp
+-              · -- Pointwise bound: |a - c| ≤ |a - b| + |b - c|
+-                intro ω
++              · exact (hA_int.sub integrable_condExp).abs
++              · exact (hA_int.sub hB_int).abs.add (hB_int.sub integrable_condExp).abs
++              · intro ω
+                 exact abs_sub_le _ _ _
+-            · -- Integrability of |A - B|
+-              apply Integrable.abs
+-              apply Integrable.sub
+-              · -- A is integrable
+-                have hA_meas : Measurable (fun ω => (1/(m:ℝ)) * ∑ k : Fin m, indIic t (X (k.val + 1) ω)) :=
+-                  Measurable.const_mul (Finset.measurable_sum _ (fun k _ =>
+-                    ((indIic_measurable t).comp (hX_meas _)))) _
+-                apply Integrable.of_bound hA_meas.aestronglyMeasurable 1
+-                filter_upwards with ω; simp [Real.norm_eq_abs]
+-                -- Note: simp already converted |(1/m) * ∑...| to m⁻¹ * |∑...|
+-                calc (m:ℝ)⁻¹ * |∑ k : Fin m, indIic t (X (k.val + 1) ω)|
+-                  _ ≤ (m:ℝ)⁻¹ * ∑ k : Fin m, |indIic t (X (k.val + 1) ω)| := by
+-                        gcongr; exact Finset.abs_sum_le_sum_abs _ _
+-                  _ ≤ (m:ℝ)⁻¹ * ∑ k : Fin m, (1 : ℝ) := by
+-                        gcongr with k
+-                        unfold indIic; simp [Set.indicator]; split_ifs <;> norm_num
+-                  _ = (1/(m:ℝ)) * m := by
+-                        rw [← one_div]; simp [Finset.sum_const]
+-                  _ = 1 := by field_simp
+-              · -- B is integrable
+-                simp [B]
+-                have hB_meas : Measurable (fun ω => (m:ℝ)⁻¹ * ∑ i : Fin m, indIic t (X i ω)) :=
+-                  Measurable.const_mul (Finset.measurable_sum _ (fun i _ =>
+-                    ((indIic_measurable t).comp (hX_meas _)))) _
+-                apply Integrable.of_bound hB_meas.aestronglyMeasurable 1
+-                filter_upwards with ω; simp [Real.norm_eq_abs]
+-                -- Note: simp already converted |(m:ℝ)⁻¹ * ∑...| to (m:ℝ)⁻¹ * |∑...|
+-                calc (m:ℝ)⁻¹ * |∑ i : Fin m, indIic t (X i ω)|
+-                  _ ≤ (m:ℝ)⁻¹ * ∑ i : Fin m, |indIic t (X i ω)| := by
+-                        gcongr; exact Finset.abs_sum_le_sum_abs _ _
+-                  _ ≤ (m:ℝ)⁻¹ * ∑ i : Fin m, (1 : ℝ) := by
+-                        gcongr with i
+-                        unfold indIic; simp [Set.indicator]; split_ifs <;> norm_num
+-                  _ = (m:ℝ)⁻¹ * m := by simp [Finset.sum_const]
+-                  _ = 1 := by field_simp
+-            · -- Integrability of |B - target|
+-              apply Integrable.abs
+-              apply Integrable.sub
+-              · -- B is integrable
+-                simp [B]
+-                have hB_meas : Measurable (fun ω => (m:ℝ)⁻¹ * ∑ i : Fin m, indIic t (X i ω)) :=
+-                  Measurable.const_mul (Finset.measurable_sum _ (fun i _ =>
+-                    ((indIic_measurable t).comp (hX_meas _)))) _
+-                apply Integrable.of_bound hB_meas.aestronglyMeasurable 1
+-                filter_upwards with ω; simp [Real.norm_eq_abs]
+-                -- Note: simp already converted |(m:ℝ)⁻¹ * ∑...| to (m:ℝ)⁻¹ * |∑...|
+-                calc (m:ℝ)⁻¹ * |∑ i : Fin m, indIic t (X i ω)|
+-                  _ ≤ (m:ℝ)⁻¹ * ∑ i : Fin m, |indIic t (X i ω)| := by
+-                        gcongr; exact Finset.abs_sum_le_sum_abs _ _
+-                  _ ≤ (m:ℝ)⁻¹ * ∑ i : Fin m, (1 : ℝ) := by
+-                        gcongr with i
+-                        unfold indIic; simp [Set.indicator]; split_ifs <;> norm_num
+-                  _ = (m:ℝ)⁻¹ * m := by simp [Finset.sum_const]
+-                  _ = 1 := by field_simp
+-              · -- target is integrable
+-                exact integrable_condExp
++            · exact (hA_int.sub hB_int).abs
++            · exact (hB_int.sub integrable_condExp).abs
+       _ < 2/(m:ℝ) + ε/2 := by linarith [hAB_diff, hB_conv]
+       _ ≤ ε/2 + ε/2 := by linarith [h_small]
+       _ = ε := by ring
+@@ -595,54 +495,29 @@ lemma alphaIic_ae_eq_alphaIicCE
+     -- 3. Use tendstoInMeasure_ae_unique
+ 
+     -- Step 1a: Show A m - f is integrable for all m (needed for eLpNorm_one_eq_integral_abs)
+-    have hAf_integrable : ∀ m, Integrable (fun ω => A 0 m ω - f ω) μ := by
+-      intro m
+-      refine Integrable.sub ?_ ?_
+-      · -- A is a Cesàro average of indicators, bounded by 1
+-        refine Integrable.of_bound (hA_meas 0 m) 1 ?_
+-        filter_upwards with ω
+-        -- A n m ω = (1/m) * ∑_{k<m} indIic t (X (n+k+1) ω)
+-        -- Each indIic t x ∈ {0, 1}, so the sum is in [0, m]
+-        -- Therefore A n m ω ∈ [0, 1]
+-        unfold A
+-        simp only [Real.norm_eq_abs, zero_add]
+-        by_cases hm : m = 0
+-        · simp [hm]
+-        · calc |1 / (m:ℝ) * ∑ k : Fin m, indIic t (X (k.val + 1) ω)|
+-                = (m:ℝ)⁻¹ * |∑ k : Fin m, indIic t (X (k.val + 1) ω)| := by
+-                      rw [one_div, abs_mul, abs_of_pos]; positivity
+-              _ ≤ (m:ℝ)⁻¹ * ∑ k : Fin m, |indIic t (X (k.val + 1) ω)| := by
+-                    gcongr; exact Finset.abs_sum_le_sum_abs _ _
+-              _ ≤ (m:ℝ)⁻¹ * ∑ k : Fin m, (1 : ℝ) := by
+-                    gcongr with k
+-                    unfold indIic; simp [Set.indicator]; split_ifs <;> norm_num
+-              _ = (m:ℝ)⁻¹ * m := by simp [Finset.sum_const]
+-              _ = 1 := by field_simp [hm]
+-      · -- f is bounded by hypothesis hf_bdd
+-        exact Integrable.of_bound hf_meas 1 hf_bdd
+-
+-    have hAg_integrable : ∀ m, Integrable (fun ω => A 0 m ω - g ω) μ := by
+-      intro m
+-      refine Integrable.sub ?_ ?_
+-      · -- A is a Cesàro average of indicators, bounded by 1 (same proof as above)
+-        refine Integrable.of_bound (hA_meas 0 m) 1 ?_
+-        filter_upwards with ω
+-        unfold A
+-        simp only [Real.norm_eq_abs, zero_add]
+-        by_cases hm : m = 0
+-        · simp [hm]
+-        · calc |1 / (m:ℝ) * ∑ k : Fin m, indIic t (X (k.val + 1) ω)|
+-                = (m:ℝ)⁻¹ * |∑ k : Fin m, indIic t (X (k.val + 1) ω)| := by
+-                      rw [one_div, abs_mul, abs_of_pos]; positivity
+-              _ ≤ (m:ℝ)⁻¹ * ∑ k : Fin m, |indIic t (X (k.val + 1) ω)| := by
+-                    gcongr; exact Finset.abs_sum_le_sum_abs _ _
+-              _ ≤ (m:ℝ)⁻¹ * ∑ k : Fin m, (1 : ℝ) := by
+-                    gcongr with k
+-                    unfold indIic; simp [Set.indicator]; split_ifs <;> norm_num
+-              _ = (m:ℝ)⁻¹ * m := by simp [Finset.sum_const]
+-              _ = 1 := by field_simp [hm]
+-      · -- g is bounded by hypothesis hg_bdd
+-        exact Integrable.of_bound hg_meas 1 hg_bdd
++    have hA_int_0 : ∀ m, Integrable (A 0 m) μ := fun m => by
++      refine Integrable.of_bound (hA_meas 0 m) 1 ?_
++      refine ae_of_all _ fun ω => ?_
++      show ‖(1 / (m : ℝ)) * ∑ k : Fin m, indIic t (X (0 + k.val + 1) ω)‖ ≤ 1
++      simp only [Real.norm_eq_abs, zero_add]
++      by_cases hm : m = 0
++      · simp [hm]
++      · calc |1 / (m:ℝ) * ∑ k : Fin m, indIic t (X (k.val + 1) ω)|
++              = (m:ℝ)⁻¹ * |∑ k : Fin m, indIic t (X (k.val + 1) ω)| := by
++                    rw [one_div, abs_mul, abs_of_pos]; positivity
++            _ ≤ (m:ℝ)⁻¹ * ∑ k : Fin m, |indIic t (X (k.val + 1) ω)| := by
++                  gcongr; exact Finset.abs_sum_le_sum_abs _ _
++            _ ≤ (m:ℝ)⁻¹ * ∑ k : Fin m, (1 : ℝ) := by
++                  gcongr with k
++                  unfold indIic; simp [Set.indicator]; split_ifs <;> norm_num
++            _ = (m:ℝ)⁻¹ * m := by simp [Finset.sum_const]
++            _ = 1 := by field_simp [hm]
++
++    have hAf_integrable : ∀ m, Integrable (fun ω => A 0 m ω - f ω) μ := fun m =>
++      (hA_int_0 m).sub (Integrable.of_bound hf_meas 1 hf_bdd)
++
++    have hAg_integrable : ∀ m, Integrable (fun ω => A 0 m ω - g ω) μ := fun m =>
++      (hA_int_0 m).sub (Integrable.of_bound hg_meas 1 hg_bdd)
+ 
+     -- Step 1b: Convert L¹ to eLpNorm using IntegrationHelpers.eLpNorm_one_eq_integral_abs
+     have hf_eLpNorm : Tendsto (fun m => eLpNorm (fun ω => A 0 m ω - f ω) 1 μ) atTop (𝓝 0) := by
+@@ -684,17 +559,11 @@ lemma alphaIic_ae_eq_alphaIicCE
+         exact this.le
+ 
+     -- Step 2: Apply tendstoInMeasure
+-    have hf_meas_conv : TendstoInMeasure μ (A 0) atTop f := by
+-      apply tendstoInMeasure_of_tendsto_eLpNorm (p := 1) one_ne_zero
+-      · intro m; exact hA_meas 0 m
+-      · exact hf_meas
+-      · exact hf_eLpNorm
+-
+-    have hg_meas_conv : TendstoInMeasure μ (A 0) atTop g := by
+-      apply tendstoInMeasure_of_tendsto_eLpNorm (p := 1) one_ne_zero
+-      · intro m; exact hA_meas 0 m
+-      · exact hg_meas
+-      · exact hg_eLpNorm
++    have hf_meas_conv : TendstoInMeasure μ (A 0) atTop f :=
++      tendstoInMeasure_of_tendsto_eLpNorm (p := 1) one_ne_zero hf_eLpNorm
++
++    have hg_meas_conv : TendstoInMeasure μ (A 0) atTop g :=
++      tendstoInMeasure_of_tendsto_eLpNorm (p := 1) one_ne_zero hg_eLpNorm
+ 
+     -- Step 3: Apply uniqueness
+     exact tendstoInMeasure_ae_unique hf_meas_conv hg_meas_conv
+@@ -746,7 +615,7 @@ lemma alphaIicCE_L1_tendsto_zero_atBot
+   -- Set up the tail σ-algebra Fact instance (needed for condExp)
+   have hm_le : TailSigma.tailSigma X ≤ (inferInstance : MeasurableSpace Ω) :=
+     TailSigma.tailSigma_le X hX_meas
+-  haveI : Fact (TailSigma.tailSigma X ≤ (inferInstance : MeasurableSpace Ω)) := ⟨hm_le⟩
++  have : Fact (TailSigma.tailSigma X ≤ (inferInstance : MeasurableSpace Ω)) := ⟨hm_le⟩
+ 
+   -- For each n, alphaIicCE (-(n:ℝ)) = μ[(indIic (-(n:ℝ))) ∘ X 0 | tailSigma]
+   have h_def : ∀ n, alphaIicCE X hX_contract hX_meas hX_L2 (-(n : ℝ))
+@@ -847,7 +716,7 @@ lemma alphaIicCE_L1_tendsto_one_atTop
+   -- Set up the tail σ-algebra Fact instance (needed for condExp)
+   have hm_le : TailSigma.tailSigma X ≤ (inferInstance : MeasurableSpace Ω) :=
+     TailSigma.tailSigma_le X hX_meas
+-  haveI : Fact (TailSigma.tailSigma X ≤ (inferInstance : MeasurableSpace Ω)) := ⟨hm_le⟩
++  have : Fact (TailSigma.tailSigma X ≤ (inferInstance : MeasurableSpace Ω)) := ⟨hm_le⟩
+ 
+   -- Step 1: Show ∫ |(indIic (n:ℝ)) ∘ X 0 - 1| → 0
+   -- Integral of |indicator - 1| = μ(X 0 > n) → 0 by continuity
+diff --git a/Exchangeability/DeFinetti/ViaL2/AlphaIicCE.lean b/Exchangeability/DeFinetti/ViaL2/AlphaIicCE.lean
+index 2d2171f4..c084dd97 100644
+--- a/Exchangeability/DeFinetti/ViaL2/AlphaIicCE.lean
++++ b/Exchangeability/DeFinetti/ViaL2/AlphaIicCE.lean
+@@ -112,7 +112,7 @@ lemma alphaIicCE_mono
+   -- Set up tail σ-algebra infrastructure
+   have hm_le : TailSigma.tailSigma X ≤ (inferInstance : MeasurableSpace Ω) :=
+     TailSigma.tailSigma_le X hX_meas
+-  haveI : Fact (TailSigma.tailSigma X ≤ (inferInstance : MeasurableSpace Ω)) := ⟨hm_le⟩
++  have : Fact (TailSigma.tailSigma X ≤ (inferInstance : MeasurableSpace Ω)) := ⟨hm_le⟩
+ 
+   -- Show indIic s ≤ indIic t pointwise
+   have h_ind_mono : (indIic s) ∘ (X 0) ≤ᵐ[μ] (indIic t) ∘ (X 0) := by
+@@ -157,7 +157,7 @@ lemma alphaIicCE_nonneg_le_one
+   -- Set up tail σ-algebra infrastructure
+   have hm_le : TailSigma.tailSigma X ≤ (inferInstance : MeasurableSpace Ω) :=
+     TailSigma.tailSigma_le X hX_meas
+-  haveI : Fact (TailSigma.tailSigma X ≤ (inferInstance : MeasurableSpace Ω)) := ⟨hm_le⟩
++  have : Fact (TailSigma.tailSigma X ≤ (inferInstance : MeasurableSpace Ω)) := ⟨hm_le⟩
+ 
+   -- Nonnegativity: 0 ≤ indIic t ∘ X 0 implies 0 ≤ condExp
+   have h₀ : 0 ≤ᵐ[μ] alphaIicCE X hX_contract hX_meas hX_L2 t := by
+@@ -282,8 +282,8 @@ lemma alphaIicCE_right_continuous_at
+   -- Set up tail σ-algebra infrastructure
+   have hm_le : TailSigma.tailSigma X ≤ (inferInstance : MeasurableSpace Ω) :=
+     TailSigma.tailSigma_le X hX_meas
+-  haveI h_fact : Fact (TailSigma.tailSigma X ≤ (inferInstance : MeasurableSpace Ω)) := ⟨hm_le⟩
+-  haveI h_sf : SigmaFinite (μ.trim hm_le) :=
++  have h_fact : Fact (TailSigma.tailSigma X ≤ (inferInstance : MeasurableSpace Ω)) := ⟨hm_le⟩
++  have h_sf : SigmaFinite (μ.trim hm_le) :=
+     Exchangeability.Probability.sigmaFinite_trim μ hm_le
+ 
+   -- Step 1: Get decreasing rational sequence u_n → t with u_n > t
+@@ -333,7 +333,7 @@ lemma alphaIicCE_right_continuous_at
+       simp only [h_ev, ↓reduceIte, hxt]
+       exact tendsto_const_nhds
+     · -- X 0 ω > t, so eventually X 0 ω > u_n (since u_n → t)
+-      push_neg at hxt
++      push Not at hxt
+       simp only [Set.indicator_apply, Set.mem_Iic, not_le.mpr hxt, ↓reduceIte]
+       -- u_n → t and X 0 ω > t, so eventually u_n < X 0 ω
+       have h_ev : ∀ᶠ n in Filter.atTop, (u n : ℝ) < X 0 ω := by
+@@ -514,7 +514,7 @@ lemma alphaIicCE_iInf_rat_gt_eq
+   -- Set up tail σ-algebra infrastructure
+   have hm_le : TailSigma.tailSigma X ≤ (inferInstance : MeasurableSpace Ω) :=
+     TailSigma.tailSigma_le X hX_meas
+-  haveI : Fact (TailSigma.tailSigma X ≤ (inferInstance : MeasurableSpace Ω)) := ⟨hm_le⟩
++  have : Fact (TailSigma.tailSigma X ≤ (inferInstance : MeasurableSpace Ω)) := ⟨hm_le⟩
+ 
+   -- Use ae_all_iff to reduce to proving for each rational q
+   rw [ae_all_iff]
+@@ -658,7 +658,7 @@ lemma alphaIicCE_iInf_rat_gt_eq
+     -- because Set.Ioi q ⊆ {r : ℚ // (q : ℝ) < r} (they're actually equal)
+ 
+     -- Nonempty instances for the infima
+-    haveI : Nonempty { r : ℚ // (q : ℝ) < r } :=
++    have : Nonempty { r : ℚ // (q : ℝ) < r } :=
+       ⟨⟨q + 1, by simp [Rat.cast_add, Rat.cast_one]⟩⟩
+ 
+     calc ⨅ r : Set.Ioi q, alphaIicCE X hX_contract hX_meas hX_L2 (r : ℝ) ω
+diff --git a/Exchangeability/DeFinetti/ViaL2/BlockAverages.lean b/Exchangeability/DeFinetti/ViaL2/BlockAverages.lean
+index 7f63258e..365261c2 100644
+--- a/Exchangeability/DeFinetti/ViaL2/BlockAverages.lean
++++ b/Exchangeability/DeFinetti/ViaL2/BlockAverages.lean
+@@ -207,7 +207,7 @@ lemma contractable_covariance_structure
+         rw [hρ_def]
+         field_simp [ne_of_gt hσSq_pos]
+       · -- Case j < i: use symmetry
+-        push_neg at h_ord
++        push Not at h_ord
+         have h_ji : j < i := Nat.lt_of_le_of_ne h_ord (Ne.symm hij)
+         have h_eq_dist := contractable_map_pair (X := X) hX_contract hX_meas h_ji
+         have h_int_ji : ∫ ω, (X j ω - m) * (X i ω - m) ∂μ
+@@ -337,7 +337,7 @@ lemma contractable_covariance_structure
+     exact ⟨m, σSq, ρ, hmean, hvar, hcov, hσSq_nonneg, hρ_bd⟩
+ 
+   · -- Case: zero variance (all X_i are constant a.s.)
+-    push_neg at hσSq_pos
++    push Not at hσSq_pos
+     have hσSq_zero : σSq = 0 := le_antisymm hσSq_pos hσSq_nonneg
+ 
+     -- When variance is 0, all X_i = m almost surely
+@@ -398,7 +398,7 @@ private lemma sup_two_window_weights {k : ℕ} (hk : 0 < k)
+     rw [hp, hq]
+     simp only
+     split_ifs <;> simp [abs_neg]
+-  haveI : Nonempty (Fin (2 * k)) := ⟨⟨0, Nat.mul_pos (by decide : 0 < 2) hk⟩⟩
++  have : Nonempty (Fin (2 * k)) := ⟨⟨0, Nat.mul_pos (by decide : 0 < 2) hk⟩⟩
+   simp_rw [h_eq]
+   exact ciSup_const
+ 
+@@ -697,7 +697,7 @@ lemma l2_bound_two_windows_uniform
+   have h_sup_le :
+       (⨆ i : Fin nS, |p i - q i|) ≤ 1 / (k : ℝ) := by
+     classical
+-    haveI : Nonempty (Fin nS) := Fin.pos_iff_nonempty.mp h_nS_pos
++    have : Nonempty (Fin nS) := Fin.pos_iff_nonempty.mp h_nS_pos
+     refine ciSup_le ?_
+     intro i
+     have hmem : idx i ∈ S := h_idx_mem i
+@@ -728,7 +728,7 @@ lemma l2_bound_two_windows_uniform
+       simp [Real.norm_eq_abs]
+       exact hM (X (idx i) ω)
+     have hsub := this.sub (memLp_const mf)
+-    simp only [ξ, Y, idx, hY_def]
++    simp only [ξ, Y, idx]
+     exact hsub
+ 
+   have hξ_var : ∀ i : Fin nS, ∫ ω, (ξ i ω - mf)^2 ∂μ = (Real.sqrt σSqf) ^ 2 := by
+@@ -1302,7 +1302,7 @@ lemma l2_bound_long_vs_tail
+   -- This gives a slightly looser but still valid bound
+   have h_sup_bound : (⨆ i : Fin m, |p i - q i|) ≤ 1 / (k : ℝ) := by
+     -- Show that for all i, |p i - q i| ≤ 1/k
+-    haveI : Nonempty (Fin m) := by
++    have : Nonempty (Fin m) := by
+       apply Fin.pos_iff_nonempty.mp
+       exact Nat.lt_of_lt_of_le hk hkm
+     apply ciSup_le
+@@ -1444,8 +1444,10 @@ namespace TailSigma
+ 
+ -- Re-export the definitions for backward compatibility
+ /-- Re-export of `Tail.tailFamily` for backward compatibility. -/
++@[instance_reducible]
+ def tailFamily := @Exchangeability.Tail.tailFamily
+ /-- Re-export of `Tail.tailProcess` for backward compatibility. -/
++@[instance_reducible]
+ def tailSigma := @Exchangeability.Tail.tailProcess
+ 
+ -- Re-export the lemmas for backward compatibility
+@@ -1514,11 +1516,8 @@ theorem subseq_ae_of_L1
+     exact this
+ 
+   -- Step 2: eLpNorm convergence implies convergence in measure
+-  have h_tendstoInMeasure : TendstoInMeasure μ alpha atTop alpha_inf := by
+-    exact tendstoInMeasure_of_tendsto_eLpNorm one_ne_zero
+-      (fun n => (h_alpha_meas n).aestronglyMeasurable)
+-      h_alpha_inf_meas.aestronglyMeasurable
+-      h_eLpNorm_tendsto
++  have h_tendstoInMeasure : TendstoInMeasure μ alpha atTop alpha_inf :=
++    tendstoInMeasure_of_tendsto_eLpNorm one_ne_zero h_eLpNorm_tendsto
+ 
+   -- Step 3: Extract almost-everywhere convergent subsequence
+   exact h_tendstoInMeasure.exists_seq_tendsto_ae
+diff --git a/Exchangeability/DeFinetti/ViaL2/CesaroConvergence.lean b/Exchangeability/DeFinetti/ViaL2/CesaroConvergence.lean
+index bc7b568f..94932c0a 100644
+--- a/Exchangeability/DeFinetti/ViaL2/CesaroConvergence.lean
++++ b/Exchangeability/DeFinetti/ViaL2/CesaroConvergence.lean
+@@ -256,7 +256,7 @@ lemma kallenberg_L2_bound
+             have : eLpNorm (Z 0) 2 μ < ⊤ := by
+               rw [h_Lpnorm_eq]
+               exact hZk_L2.eLpNorm_lt_top
+-            exact ⟨(hZ_meas 0).aestronglyMeasurable, this⟩
++            exact this
+         have hZ1_L2 : MemLp (Z 1) 2 μ := by
+           by_cases h : k = 1
+           · subst h; exact hZk_L2
+@@ -282,7 +282,7 @@ lemma kallenberg_L2_bound
+             have : eLpNorm (Z 1) 2 μ < ⊤ := by
+               rw [h_Lpnorm_eq]
+               exact hZk_L2.eLpNorm_lt_top
+-            exact ⟨(hZ_meas 1).aestronglyMeasurable, this⟩
++            exact this
+ 
+         -- Now Z i - m ∈ L² for i = 0, 1
+         have hm : MemLp (fun _ : Ω => m) 2 μ := memLp_const m
+@@ -420,7 +420,7 @@ lemma kallenberg_L2_bound
+                     have : eLpNorm (Z 0) 2 μ < ⊤ := by
+                       rw [h_Lpnorm_eq]
+                       exact hZk_L2.eLpNorm_lt_top
+-                    exact ⟨(hZ_meas 0).aestronglyMeasurable, this⟩
++                    exact this
+                 have hZ1_L2_local : MemLp (Z 1) 2 μ := by
+                   by_cases h' : k = 1
+                   · subst h'; exact hZk_L2
+@@ -439,7 +439,7 @@ lemma kallenberg_L2_bound
+                     have : eLpNorm (Z 1) 2 μ < ⊤ := by
+                       rw [h_Lpnorm_eq]
+                       exact hZk_L2.eLpNorm_lt_top
+-                    exact ⟨(hZ_meas 1).aestronglyMeasurable, this⟩
++                    exact this
+                 -- Centered versions
+                 have hm_const : MemLp (fun _ : Ω => m) 2 μ := memLp_const m
+                 have hf_local : MemLp (fun ω => Z 0 ω - m) 2 μ := MemLp.sub hZ0_L2_local hm_const
+@@ -499,7 +499,7 @@ lemma kallenberg_L2_bound
+                     have : eLpNorm (Z 0) 2 μ < ⊤ := by
+                       rw [h_Lpnorm_eq]
+                       exact hZk_L2.eLpNorm_lt_top
+-                    exact ⟨(hZ_meas 0).aestronglyMeasurable, this⟩
++                    exact this
+                 have hZ1_L2_local : MemLp (Z 1) 2 μ := by
+                   by_cases h' : k = 1
+                   · subst h'; exact hZk_L2
+@@ -518,7 +518,7 @@ lemma kallenberg_L2_bound
+                     have : eLpNorm (Z 1) 2 μ < ⊤ := by
+                       rw [h_Lpnorm_eq]
+                       exact hZk_L2.eLpNorm_lt_top
+-                    exact ⟨(hZ_meas 1).aestronglyMeasurable, this⟩
++                    exact this
+                 -- Centered versions
+                 have hm_const : MemLp (fun _ : Ω => m) 2 μ := memLp_const m
+                 have hf_local : MemLp (fun ω => Z 0 ω - m) 2 μ := MemLp.sub hZ0_L2_local hm_const
+@@ -624,7 +624,7 @@ lemma kallenberg_L2_bound
+         have : eLpNorm (Z 0) 2 μ < ⊤ := by
+           rw [h_Lpnorm_eq]
+           exact hZk_L2.eLpNorm_lt_top
+-        exact ⟨(hZ_meas 0).aestronglyMeasurable, this⟩
++        exact this
+     have hZ1_L2 : MemLp (Z 1) 2 μ := by
+       by_cases h : k = 1
+       · subst h; exact hZk_L2
+@@ -647,7 +647,7 @@ lemma kallenberg_L2_bound
+         have : eLpNorm (Z 1) 2 μ < ⊤ := by
+           rw [h_Lpnorm_eq]
+           exact hZk_L2.eLpNorm_lt_top
+-        exact ⟨(hZ_meas 1).aestronglyMeasurable, this⟩
++        exact this
+ 
+     -- (Z i - m)² is integrable when Z i ∈ L²
+     have hint_sq0 : Integrable (fun ω => (Z 0 ω - m)^2) μ := by
+@@ -1206,7 +1206,7 @@ private lemma cesaro_cauchy_rho_lt
+       calc 0 < 1 := Nat.one_pos
+         _ ≤ n := hn_pos
+         _ ≤ max n n' := le_max_left n n'
+-    haveI : Nonempty (Fin m) := Fin.pos_iff_nonempty.mp hm_pos
++    have : Nonempty (Fin m) := Fin.pos_iff_nonempty.mp hm_pos
+     -- Show each |p i - q i| ≤ max(1/n, 1/n'), then take supremum
+     apply ciSup_le
+     intro i
+@@ -1221,7 +1221,7 @@ private lemma cesaro_cauchy_rho_lt
+         rw [abs_sub_comm, abs_of_nonneg (sub_nonneg_of_le h), max_eq_right h]
+         exact sub_le_self _ (inv_nonneg.mpr (Nat.cast_nonneg n))
+       · -- Case: n⁻¹ > n'⁻¹, so max = n⁻¹
+-        push_neg at h
++        push Not at h
+         rw [abs_of_nonneg (sub_nonneg_of_le (le_of_lt h)), max_eq_left (le_of_lt h)]
+         exact sub_le_self _ (inv_nonneg.mpr (Nat.cast_nonneg n'))
+     · -- Case 2: i.val < n ∧ i.val ≥ n'
+@@ -1733,7 +1733,7 @@ private lemma blockAvg_cauchy_in_L2
+       exact hε
+ 
+   · -- Degenerate case: σSq = 0 → Z is constant a.e. → blockAvg constant a.e.
+-    push_neg at hσ_pos
++    push Not at hσ_pos
+     have hσSq_zero : σSq = 0 := by
+       have hσSq_nonneg : 0 ≤ σSq := by
+         simp only [σSq]
+@@ -1942,7 +1942,7 @@ private lemma l2_limit_from_cauchy
+     exact ENNReal.toReal_lt_of_lt_ofReal (hN hm' hn')
+ 
+   -- Step 4: Extract limit from completeness
+-  haveI : CompleteSpace (Lp ℝ 2 μ) := by infer_instance
++  have : CompleteSpace (Lp ℝ 2 μ) := by infer_instance
+   obtain ⟨α_L2, h_tendsto⟩ := cauchySeq_tendsto_of_complete hCauchySeq
+ 
+   -- Step 5: Extract representative function
+@@ -2056,7 +2056,7 @@ private lemma blockAvg_shift_tendsto
+               exact Finset.sum_le_sum (fun k _ => hf_bdd (X (0 + k) ω))
+           _ = (n : ℝ)⁻¹ * n := by simp
+           _ = 1 := by field_simp [Nat.pos_iff_ne_zero.mp hn]
+-    · push_neg at hn
++    · push Not at hn
+       have : n = 0 := Nat.eq_zero_of_le_zero hn
+       subst this
+       have h_eq : blockAvg f X 0 0 = fun _ => 0 := by ext ω; simp [blockAvg]
+@@ -2181,11 +2181,8 @@ private lemma blockAvg_shift_tendsto
+                            - (N / m) * (blockAvg f X 0 N ω - α_f ω)) 2 μ := by
+             congr 1; ext ω; exact hAlg ω
+       _ ≤ eLpNorm (fun ω => ((N + m : ℝ) / m) * (blockAvg f X 0 (N + m) ω - α_f ω)) 2 μ
+-          + eLpNorm (fun ω => (N / m) * (blockAvg f X 0 N ω - α_f ω)) 2 μ := by
+-            apply eLpNorm_sub_le
+-            · exact (hDiff_memLp (N + m)).aestronglyMeasurable.const_mul _
+-            · exact (hDiff_memLp N).aestronglyMeasurable.const_mul _
+-            · norm_num
++          + eLpNorm (fun ω => (N / m) * (blockAvg f X 0 N ω - α_f ω)) 2 μ :=
++            eLpNorm_sub_le (by norm_num)
+       _ = eLpNorm (((N + m : ℝ) / m) • (blockAvg f X 0 (N + m) - α_f)) 2 μ
+           + eLpNorm ((N / m : ℝ) • (blockAvg f X 0 N - α_f)) 2 μ := by
+             rfl
+@@ -2194,7 +2191,7 @@ private lemma blockAvg_shift_tendsto
+             rw [eLpNorm_const_smul, eLpNorm_const_smul]
+       _ = ENNReal.ofReal |((N + m : ℝ) / m)| * eLpNorm (blockAvg f X 0 (N + m) - α_f) 2 μ
+           + ENNReal.ofReal |(N / m : ℝ)| * C_N := by
+-            simp only [Real.enorm_eq_ofReal_abs]; rfl
++            simp only [Real.eNorm_eq_ofReal_abs]; rfl
+       _ = ENNReal.ofReal ((↑N + ↑m) / ↑m) * eLpNorm (blockAvg f X 0 (N + m) - α_f) 2 μ
+           + ENNReal.ofReal (↑N / ↑m) * C_N := by
+             congr 1
+@@ -2248,7 +2245,7 @@ private lemma tail_measurability_of_blockAvg
+     have h_block_aesm : ∀ m, AEStronglyMeasurable (blockAvg f X N m) μ :=
+       fun m => (blockAvg_measurable_tailFamily hf_meas hX_meas N m).aestronglyMeasurable.mono h_tf_le
+     have h_in_measure : TendstoInMeasure μ (blockAvg f X N) atTop α_f :=
+-      tendstoInMeasure_of_tendsto_eLpNorm (by norm_num) h_block_aesm h_α_aesm h_L2_conv
++      tendstoInMeasure_of_tendsto_eLpNorm (by norm_num) h_L2_conv
+ 
+     -- Step 1e: Extract a.e.-convergent subsequence
+     obtain ⟨ns, hns_mono, h_ae_conv⟩ := h_in_measure.exists_seq_tendsto_ae
+@@ -2292,12 +2289,11 @@ private lemma tendsto_setIntegral_of_L2_tendsto
+     apply tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hL2
+     · intro n; exact zero_le
+     · intro n
+-      exact eLpNorm_le_eLpNorm_of_exponent_le one_le_two ((hfn n).sub hf).aestronglyMeasurable
++      exact eLpNorm_le_eLpNorm_of_exponent_le one_le_two
+   -- Step 2: Show each fn is integrable
+   have hfn_int : ∀ n, Integrable (fn n) μ := fun n => (hfn n).integrable one_le_two
+   -- Step 3: Apply tendsto_setIntegral_of_L1'
+-  exact tendsto_setIntegral_of_L1' f (hf.integrable one_le_two).aestronglyMeasurable
+-    (Filter.univ_mem' hfn_int) h1 A
++  exact tendsto_setIntegral_of_L1' f (Filter.univ_mem' hfn_int) h1 A
+ 
+ set_option maxHeartbeats 2000000
+ 
+@@ -2482,7 +2478,7 @@ lemma cesaro_to_condexp_L2
+       exact ENNReal.toReal_lt_of_lt_ofReal (hN hm' hn')
+ 
+     -- Step 3: Extract limit from completeness
+-    haveI : CompleteSpace (Lp ℝ 2 μ) := by infer_instance
++    have : CompleteSpace (Lp ℝ 2 μ) := by infer_instance
+     obtain ⟨α_L2, h_tendsto⟩ := cauchySeq_tendsto_of_complete hCauchySeq
+ 
+     -- Step 4: Extract representative function
+@@ -2744,11 +2740,11 @@ lemma cesaro_to_condexp_L2
+       TailSigma.tailSigma_le X hX_meas
+ 
+     -- Step 2: SigmaFinite for trimmed measure (automatic for probability measures)
+-    haveI h_finite : IsFiniteMeasure (μ.trim hm) := by
++    have h_finite : IsFiniteMeasure (μ.trim hm) := by
+       constructor
+       rw [trim_measurableSet_eq hm MeasurableSet.univ]
+       exact measure_lt_top μ Set.univ
+-    haveI : SigmaFinite (μ.trim hm) := @IsFiniteMeasure.toSigmaFinite _ _ _ h_finite
++    have : SigmaFinite (μ.trim hm) := @IsFiniteMeasure.toSigmaFinite _ _ _ h_finite
+ 
+     -- Step 3: Integrability of f ∘ X 0 (bounded function on probability space)
+     have hfX0_int : Integrable (f ∘ X 0) μ := by
+@@ -2803,7 +2799,7 @@ lemma cesaro_to_condexp_L2
+           exact MeasureTheory.integral_smul _ _
+         rw [h_scalar]
+         -- Sum pullout: ∫_A (∑ ...) = ∑ ∫_A ...
+-        rw [MeasureTheory.integral_finset_sum _ (fun k _ => (hfXk_int k).integrableOn.integrable)]
++        rw [MeasureTheory.integral_finsetSum _ (fun k _ => (hfXk_int k).integrableOn.integrable)]
+         -- Apply shift invariance: ∑ ∫_A f(X k) = ∑ ∫_A f(X 0) = n * ∫_A f(X 0)
+         simp_rw [h_shift_eq]
+         rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
+@@ -3050,7 +3046,7 @@ theorem tendsto_integral_indicator_Iic
+       rw [ae_iff]
+       convert h_cont using 2
+       ext ω
+-      simp only [Set.mem_setOf_eq, Set.mem_preimage, Set.mem_singleton_iff, not_not]
++      simp only [Set.mem_ofPred_eq, Set.mem_preimage, Set.mem_singleton_iff, not_not]
+     filter_upwards [hae, h_not_eq] with ω hω_tendsto hω_neq
+     rcases lt_trichotomy (X ω) t with h_lt | h_eq | h_gt
+     · -- Case 1: X ω < t
+@@ -3270,9 +3266,11 @@ lemma cesaro_convergence_all_shifts
+         (1/(m:ℝ)) * ∑ k : Fin m, f (X k ω)|) μ := by
+       have h_sub_meas : Measurable (fun ω => (1/(m:ℝ)) * ∑ k : Fin m, f (X (n+k) ω) -
+           (1/(m:ℝ)) * ∑ k : Fin m, f (X k ω)) := by
+-        apply Measurable.sub <;>
+-        (apply Measurable.const_mul
+-         exact Finset.measurable_sum _ (fun k _ => hf_meas.comp (hX_meas _)))
++        apply Measurable.sub
++        · exact (Finset.measurable_sum (Finset.univ : Finset (Fin m))
++            (fun k _ => hf_meas.comp (hX_meas (n + k)))).const_mul _
++        · exact (Finset.measurable_sum (Finset.univ : Finset (Fin m))
++            (fun k _ => hf_meas.comp (hX_meas k))).const_mul _
+       -- Use Real.norm_eq_abs to convert |·| to ‖·‖, then use Measurable.norm
+       have : (fun ω => |(1/(m:ℝ)) * ∑ k : Fin m, f (X (n+k) ω) -
+           (1/(m:ℝ)) * ∑ k : Fin m, f (X k ω)|) =
+@@ -3293,9 +3291,8 @@ lemma cesaro_convergence_all_shifts
+     apply Integrable.abs
+     apply Integrable.sub
+     · -- Cesàro average is integrable (bounded on probability space)
+-      apply Integrable.const_mul
+-      apply integrable_finset_sum
+-      intro k _
++      refine Integrable.const_mul ?_ (1 / (m : ℝ))
++      refine integrable_finsetSum (Finset.univ : Finset (Fin m)) fun k _ => ?_
+       have h_bdd : ∀ᵐ ω ∂μ, ‖f (X k ω)‖ ≤ 1 := ae_of_all μ fun ω => by
+         rw [Real.norm_eq_abs]; exact hf_bdd _
+       exact Integrable.of_bound (hf_meas.comp (hX_meas k)).aestronglyMeasurable 1 h_bdd
+diff --git a/Exchangeability/DeFinetti/ViaL2/DirectingMeasureCore.lean b/Exchangeability/DeFinetti/ViaL2/DirectingMeasureCore.lean
+index 5dc360b1..b4d7f383 100644
+--- a/Exchangeability/DeFinetti/ViaL2/DirectingMeasureCore.lean
++++ b/Exchangeability/DeFinetti/ViaL2/DirectingMeasureCore.lean
+@@ -130,7 +130,7 @@ lemma cdf_from_alpha_bounds
+     -- Then eventually f(s) ∈ (-ε, ε), so f(s) > -ε = f(t)/2.
+     -- But also f(s) ≤ f(t) for s ≤ t, contradicting f(s) > f(t)/2 > f(t).
+     by_contra h_neg
+-    push_neg at h_neg
++    push Not at h_neg
+     -- f(t) < 0, so ε := -f(t)/2 > 0
+     set ε := -cdf_from_alpha X hX_contract hX_meas hX_L2 ω t / 2 with hε_def
+     have hε_pos : 0 < ε := by simp [hε_def]; linarith
+@@ -163,7 +163,7 @@ lemma cdf_from_alpha_bounds
+     -- Similar argument: for any s > t, f(t) ≤ f(s) by monotonicity.
+     -- As s → +∞, f(s) → 1, so f(t) ≤ 1.
+     by_contra h_gt
+-    push_neg at h_gt
++    push Not at h_gt
+     -- f(t) > 1, so ε := (f(t) - 1)/2 > 0
+     set ε := (cdf_from_alpha X hX_contract hX_meas hX_L2 ω t - 1) / 2 with hε_def
+     have hε_pos : 0 < ε := by simp [hε_def]; linarith
+diff --git a/Exchangeability/DeFinetti/ViaL2/DirectingMeasureIntegral.lean b/Exchangeability/DeFinetti/ViaL2/DirectingMeasureIntegral.lean
+index cd5198af..1d50a768 100644
+--- a/Exchangeability/DeFinetti/ViaL2/DirectingMeasureIntegral.lean
++++ b/Exchangeability/DeFinetti/ViaL2/DirectingMeasureIntegral.lean
+@@ -197,7 +197,7 @@ lemma directing_measure_integral_Iic_ae_eq_alphaIicCE
+       intro b hb
+       -- b ≥ alphaIicRat n for all n, so b ≥ lim alphaIicRat n = 1
+       by_contra h_not
+-      push_neg at h_not
++      push Not at h_not
+       have hε : 1 - b > 0 := by linarith
+       -- Since alphaIicRat n → 1, for large n we have alphaIicRat n > b
+       have h_nat : Tendsto (fun n : ℕ => alphaIicRat X hX_contract hX_meas hX_L2 ω (n : ℚ))
+@@ -235,7 +235,7 @@ lemma directing_measure_integral_Iic_ae_eq_alphaIicCE
+     · -- 0 is the greatest lower bound
+       intro b hb
+       by_contra h_not
+-      push_neg at h_not
++      push Not at h_not
+       have hε : b > 0 := h_not
+       -- Since alphaIicRat (-n) → 0, for large n we have alphaIicRat (-n) < b
+       have h_nat : Tendsto (fun n : ℕ => alphaIicRat X hX_contract hX_meas hX_L2 ω (-(n : ℚ)))
+@@ -451,7 +451,7 @@ lemma integral_indicator_borel_tailAEStronglyMeasurable
+           1 - ∫ x, t.indicator (fun _ => (1:ℝ)) x
+             ∂(directing_measure X hX_contract hX_meas hX_L2 ω) := by
+         intro ω
+-        haveI hprob := directing_measure_isProbabilityMeasure X hX_contract hX_meas hX_L2 ω
++        have hprob := directing_measure_isProbabilityMeasure X hX_contract hX_meas hX_L2 ω
+         -- 1_{tᶜ} = 1 - 1_t
+         have h_ind_compl : ∀ x, tᶜ.indicator (fun _ => (1:ℝ)) x =
+             1 - t.indicator (fun _ => (1:ℝ)) x := by
+@@ -478,7 +478,7 @@ lemma integral_indicator_borel_tailAEStronglyMeasurable
+           ∑' n, ∫ x, (f n).indicator (fun _ => (1:ℝ)) x
+             ∂(directing_measure X hX_contract hX_meas hX_L2 ω) := by
+         intro ω
+-        haveI hprob := directing_measure_isProbabilityMeasure X hX_contract hX_meas hX_L2 ω
++        have hprob := directing_measure_isProbabilityMeasure X hX_contract hX_meas hX_L2 ω
+         -- indicator of union = sum of indicators for disjoint sets
+         have h_ind_union : ∀ x, (⋃ n, f n).indicator (fun _ => (1:ℝ)) x =
+             ∑' n, (f n).indicator (fun _ => (1:ℝ)) x := by
+@@ -558,7 +558,7 @@ lemma integral_indicator_borel_tailAEStronglyMeasurable
+           (nhds (∑' n, ∫ x, (f n).indicator (fun _ => (1:ℝ)) x
+             ∂(directing_measure X hX_contract hX_meas hX_L2 ω))) := by
+         intro ω
+-        haveI hprob := directing_measure_isProbabilityMeasure X hX_contract hX_meas hX_L2 ω
++        have hprob := directing_measure_isProbabilityMeasure X hX_contract hX_meas hX_L2 ω
+         -- Each term is nonnegative and bounded by 1
+         have h_nonneg : ∀ n, 0 ≤ ∫ x, (f n).indicator (fun _ => (1:ℝ)) x
+             ∂(directing_measure X hX_contract hX_meas hX_L2 ω) := by
+@@ -573,12 +573,12 @@ lemma integral_indicator_borel_tailAEStronglyMeasurable
+                 ∂(directing_measure X hX_contract hX_meas hX_L2 ω)
+             = ∫ x, ∑ n ∈ Finset.range N, (f n).indicator (fun _ => (1:ℝ)) x
+                 ∂(directing_measure X hX_contract hX_meas hX_L2 ω) := by
+-                rw [integral_finset_sum]
++                rw [integral_finsetSum]
+                 intro i _
+                 exact (integrable_const 1).indicator (hf i).1
+             _ ≤ ∫ _, 1 ∂(directing_measure X hX_contract hX_meas hX_L2 ω) := by
+                 apply integral_mono
+-                · apply integrable_finset_sum
++                · apply integrable_finsetSum
+                   intro i _
+                   exact (integrable_const 1).indicator (hf i).1
+                 · exact integrable_const 1
+@@ -595,7 +595,7 @@ lemma integral_indicator_borel_tailAEStronglyMeasurable
+                         rw [Set.indicator_of_notMem]
+                         exact Set.disjoint_left.mp hdisj_mn hxm
+                       · intro hm_not; exact absurd hm_mem hm_not
+-                    · push_neg at hx
++                    · push Not at hx
+                       have h_zero : ∀ n ∈ Finset.range N, (f n).indicator (fun _ => (1:ℝ)) x = 0 :=
+                         fun n hn => Set.indicator_of_notMem (hx n hn) _
+                       rw [Finset.sum_eq_zero h_zero]
+@@ -724,7 +724,7 @@ lemma integral_simpleFunc_tailAEStronglyMeasurable
+   have h_eq : ∀ ω, ∫ x, φ x ∂(directing_measure X hX_contract hX_meas hX_L2 ω) =
+       ∑ c ∈ φ.range, (directing_measure X hX_contract hX_meas hX_L2 ω).real (φ ⁻¹' {c}) • c := by
+     intro ω
+-    haveI hprob := directing_measure_isProbabilityMeasure X hX_contract hX_meas hX_L2 ω
++    have hprob := directing_measure_isProbabilityMeasure X hX_contract hX_meas hX_L2 ω
+     -- φ is integrable on any probability measure (simple functions are bounded)
+     have h_int : Integrable (⇑φ) (directing_measure X hX_contract hX_meas hX_L2 ω) :=
+       SimpleFunc.integrable_of_isFiniteMeasure φ
+@@ -756,7 +756,7 @@ lemma integral_simpleFunc_tailAEStronglyMeasurable
+           ∫ x, (φ ⁻¹' {c}).indicator 1 x
+             ∂(directing_measure X hX_contract hX_meas hX_L2 ω) := by
+         intro ω
+-        haveI hprob := directing_measure_isProbabilityMeasure X hX_contract hX_meas hX_L2 ω
++        have hprob := directing_measure_isProbabilityMeasure X hX_contract hX_meas hX_L2 ω
+         exact (integral_indicator_one h_preimage_meas).symm
+       have h_term_aesm : @AEStronglyMeasurable Ω ℝ _ (TailSigma.tailSigma X) _
+           (fun ω => (directing_measure X hX_contract hX_meas hX_L2 ω).real (φ ⁻¹' {c})) μ := by
+@@ -834,7 +834,7 @@ lemma integral_bounded_measurable_tailAEStronglyMeasurable
+       Filter.atTop
+       (nhds (∫ x, f x ∂(directing_measure X hX_contract hX_meas hX_L2 ω))) := by
+     intro ω
+-    haveI hprob := directing_measure_isProbabilityMeasure X hX_contract hX_meas hX_L2 ω
++    have hprob := directing_measure_isProbabilityMeasure X hX_contract hX_meas hX_L2 ω
+     -- Apply DCT with bound M' (constant, hence integrable)
+     apply tendsto_integral_of_dominated_convergence (fun _ => M')
+     · intro n
+@@ -913,7 +913,7 @@ lemma setIntegral_directing_measure_indicator_Iic_eq
+   -- Set up σ-algebra facts
+   have hm_le : TailSigma.tailSigma X ≤ (inferInstance : MeasurableSpace Ω) :=
+     TailSigma.tailSigma_le X hX_meas
+-  haveI : SigmaFinite (μ.trim hm_le) := inferInstance
++  have : SigmaFinite (μ.trim hm_le) := inferInstance
+ 
+   -- Step 1: ∫ 1_{Iic t} dν(ω) =ᵐ alphaIicCE t ω
+   have h_ae := directing_measure_integral_Iic_ae_eq_alphaIicCE X hX_contract hX_meas hX_L2 t
+@@ -937,9 +937,11 @@ lemma setIntegral_directing_measure_indicator_Iic_eq
+     simp only [indIic, Function.comp_def]
+     -- Need to show the indicator function is integrable
+     have h_int : Integrable (fun ω => (Set.Iic t).indicator (fun _ => (1:ℝ)) (X 0 ω)) μ := by
+-      apply Integrable.indicator
+-      · exact integrable_const 1
+-      · exact measurableSet_Iic.preimage (hX_meas 0)
++      have h_eq : (fun ω => (Set.Iic t).indicator (fun _ => (1:ℝ)) (X 0 ω)) =
++          (X 0 ⁻¹' Set.Iic t).indicator (fun _ => (1:ℝ)) := by
++        ext ω; simp [Set.indicator]
++      rw [h_eq]
++      exact (integrable_const 1).indicator (measurableSet_Iic.preimage (hX_meas 0))
+     rw [setIntegral_condExp hm_le h_int hA]
+ 
+   rw [h_step2, h_step3]
+@@ -995,7 +997,7 @@ lemma setIntegral_directing_measure_indicator_eq
+             1 - ∫ x, t.indicator (fun _ => (1:ℝ)) x
+               ∂(directing_measure X hX_contract hX_meas hX_L2 ω) := by
+           intro ω
+-          haveI hprob := directing_measure_isProbabilityMeasure X hX_contract hX_meas hX_L2 ω
++          have hprob := directing_measure_isProbabilityMeasure X hX_contract hX_meas hX_L2 ω
+           have h_ind_compl : ∀ x, tᶜ.indicator (fun _ => (1:ℝ)) x =
+               1 - t.indicator (fun _ => (1:ℝ)) x := by
+             intro x
+@@ -1015,7 +1017,7 @@ lemma setIntegral_directing_measure_indicator_eq
+               |>.mono hm_le
+           · filter_upwards with ω
+             rw [Real.norm_eq_abs]
+-            haveI hprob := directing_measure_isProbabilityMeasure X hX_contract hX_meas hX_L2 ω
++            have hprob := directing_measure_isProbabilityMeasure X hX_contract hX_meas hX_L2 ω
+             calc |∫ x, t.indicator (fun _ => (1:ℝ)) x
+                 ∂(directing_measure X hX_contract hX_meas hX_L2 ω)|
+               ≤ ∫ x, |t.indicator (fun _ => (1:ℝ)) x|
+@@ -1061,7 +1063,7 @@ lemma setIntegral_directing_measure_indicator_eq
+             ∑' n, ∫ x, (f n).indicator (fun _ => (1:ℝ)) x
+               ∂(directing_measure X hX_contract hX_meas hX_L2 ω) := by
+           intro ω
+-          haveI hprob := directing_measure_isProbabilityMeasure X hX_contract hX_meas hX_L2 ω
++          have hprob := directing_measure_isProbabilityMeasure X hX_contract hX_meas hX_L2 ω
+           have h_ind_union : ∀ x, (⋃ n, f n).indicator (fun _ => (1:ℝ)) x =
+               ∑' n, (f n).indicator (fun _ => (1:ℝ)) x := by
+             intro x
+@@ -1116,7 +1118,7 @@ lemma setIntegral_directing_measure_indicator_eq
+               ∂(directing_measure X hX_contract hX_meas hX_L2 ω)‖ₑ =
+               (directing_measure X hX_contract hX_meas hX_L2 ω) (f i) := by
+             intro ω i
+-            haveI hprob := directing_measure_isProbabilityMeasure X hX_contract hX_meas hX_L2 ω
++            have hprob := directing_measure_isProbabilityMeasure X hX_contract hX_meas hX_L2 ω
+             have h_ind_eq : (fun x => (f i).indicator (fun _ => (1:ℝ)) x) =
+                 (f i).indicator 1 := by ext; simp [Set.indicator]
+             rw [h_ind_eq, integral_indicator_one (hf i).1, Measure.real]
+@@ -1138,7 +1140,7 @@ lemma setIntegral_directing_measure_indicator_eq
+               ≤ ∫⁻ ω in A, 1 ∂μ := by
+             apply lintegral_mono
+             intro ω
+-            haveI hprob := directing_measure_isProbabilityMeasure X hX_contract hX_meas hX_L2 ω
++            have hprob := directing_measure_isProbabilityMeasure X hX_contract hX_meas hX_L2 ω
+             calc ∑' i, (directing_measure X hX_contract hX_meas hX_L2 ω) (f i)
+               = (directing_measure X hX_contract hX_meas hX_L2 ω) (⋃ i, f i) :=
+                 (measure_iUnion hdisj (fun i => (hf i).1)).symm
+@@ -1276,7 +1278,7 @@ lemma setIntegral_directing_measure_bounded_measurable_eq
+     · intro n
+       filter_upwards with ω
+       rw [Real.norm_eq_abs]
+-      haveI hprob := directing_measure_isProbabilityMeasure X hX_contract hX_meas hX_L2 ω
++      have hprob := directing_measure_isProbabilityMeasure X hX_contract hX_meas hX_L2 ω
+       -- |∫ φ_n dν| ≤ M' (since |φ_n| ≤ M' and ν is prob measure)
+       calc |∫ x, φ n x ∂(directing_measure X hX_contract hX_meas hX_L2 ω)|
+         ≤ ∫ x, |φ n x| ∂(directing_measure X hX_contract hX_meas hX_L2 ω) := abs_integral_le_integral_abs
+@@ -1291,7 +1293,7 @@ lemma setIntegral_directing_measure_bounded_measurable_eq
+         _ = M' := by simp [MeasureTheory.probReal_univ]
+     · filter_upwards with ω
+       -- ∫ φ_n dν(ω) → ∫ f dν(ω) by DCT on ν(ω)
+-      haveI hprob := directing_measure_isProbabilityMeasure X hX_contract hX_meas hX_L2 ω
++      have hprob := directing_measure_isProbabilityMeasure X hX_contract hX_meas hX_L2 ω
+       apply tendsto_integral_of_dominated_convergence (fun _ => M')
+       · intro n; exact (SimpleFunc.measurable (φ n)).aestronglyMeasurable
+       · exact integrable_const M'
+@@ -1330,7 +1332,7 @@ lemma setIntegral_directing_measure_bounded_measurable_eq
+     have h_sf_eq : ∀ ω, ∫ x, φ n x ∂(directing_measure X hX_contract hX_meas hX_L2 ω) =
+         ∑ c ∈ (φ n).range, (directing_measure X hX_contract hX_meas hX_L2 ω).real ((φ n) ⁻¹' {c}) • c := by
+       intro ω
+-      haveI hprob := directing_measure_isProbabilityMeasure X hX_contract hX_meas hX_L2 ω
++      have hprob := directing_measure_isProbabilityMeasure X hX_contract hX_meas hX_L2 ω
+       have h_int : Integrable (⇑(φ n)) (directing_measure X hX_contract hX_meas hX_L2 ω) :=
+         SimpleFunc.integrable_of_isFiniteMeasure (φ n)
+       exact SimpleFunc.integral_eq_sum (φ n) h_int
+@@ -1354,7 +1356,7 @@ lemma setIntegral_directing_measure_bounded_measurable_eq
+         exact (hc₀_not hc₀_mem).elim
+     -- Both sides are sums; equality term by term
+     simp_rw [h_sf_eq, h_rhs_sf_eq]
+-    rw [integral_finset_sum, integral_finset_sum]
++    rw [integral_finsetSum, integral_finsetSum]
+     · congr 1
+       ext c
+       -- Need: ∫_A ν(ω).real((φ n)⁻¹'{c}) • c dμ = ∫_A 1_{(φ n)⁻¹'{c}}(X₀) • c dμ
+@@ -1364,7 +1366,7 @@ lemma setIntegral_directing_measure_bounded_measurable_eq
+           ∫ x, ((φ n) ⁻¹' {c}).indicator (fun _ => (1:ℝ)) x
+             ∂(directing_measure X hX_contract hX_meas hX_L2 ω) := by
+         intro ω
+-        haveI hprob := directing_measure_isProbabilityMeasure X hX_contract hX_meas hX_L2 ω
++        have hprob := directing_measure_isProbabilityMeasure X hX_contract hX_meas hX_L2 ω
+         have h_ind_eq : ((φ n) ⁻¹' {c}).indicator (fun _ => (1:ℝ)) = ((φ n) ⁻¹' {c}).indicator 1 := by
+           ext; simp [Set.indicator]
+         rw [h_ind_eq, integral_indicator_one h_preimage_meas]
+@@ -1400,7 +1402,7 @@ lemma setIntegral_directing_measure_bounded_measurable_eq
+       have h_eq_intind : (fun ω => (directing_measure X hX_contract hX_meas hX_L2 ω).real ((φ n) ⁻¹' {c})) =
+           (fun ω => ∫ x, ((φ n) ⁻¹' {c}).indicator 1 x ∂(directing_measure X hX_contract hX_meas hX_L2 ω)) := by
+         ext ω
+-        haveI hprob := directing_measure_isProbabilityMeasure X hX_contract hX_meas hX_L2 ω
++        have hprob := directing_measure_isProbabilityMeasure X hX_contract hX_meas hX_L2 ω
+         exact (integral_indicator_one h_pm).symm
+       rw [h_eq_intind]
+       apply Integrable.mono' (integrable_const 1)
+@@ -1408,7 +1410,7 @@ lemma setIntegral_directing_measure_bounded_measurable_eq
+           ((φ n) ⁻¹' {c}) h_pm |>.mono hm_le
+       · filter_upwards with ω
+         rw [Real.norm_eq_abs]
+-        haveI hprob := directing_measure_isProbabilityMeasure X hX_contract hX_meas hX_L2 ω
++        have hprob := directing_measure_isProbabilityMeasure X hX_contract hX_meas hX_L2 ω
+         rw [abs_le]
+         constructor
+         · have h := integral_indicator_one h_pm (μ := directing_measure X hX_contract hX_meas hX_L2 ω)
+@@ -1518,8 +1520,8 @@ lemma directing_measure_integral_eq_condExp
+   -- Set up the sub-σ-algebra and sigma-finiteness
+   have hm_le : TailSigma.tailSigma X ≤ (inferInstance : MeasurableSpace Ω) :=
+     TailSigma.tailSigma_le X hX_meas
+-  haveI hm_fact : Fact (TailSigma.tailSigma X ≤ (inferInstance : MeasurableSpace Ω)) := ⟨hm_le⟩
+-  haveI hσ : SigmaFinite (μ.trim hm_le) := inferInstance
++  have hm_fact : Fact (TailSigma.tailSigma X ≤ (inferInstance : MeasurableSpace Ω)) := ⟨hm_le⟩
++  have hσ : SigmaFinite (μ.trim hm_le) := inferInstance
+ 
+   -- Get the bound M (ensure M ≥ 0)
+   obtain ⟨M, hM⟩ := hf_bdd
+@@ -1539,7 +1541,7 @@ lemma directing_measure_integral_eq_condExp
+   -- g is bounded by M' (since ν(ω) is a probability measure)
+   have hg_bdd : ∀ ω, |g ω| ≤ M' := by
+     intro ω
+-    haveI : IsProbabilityMeasure (directing_measure X hX_contract hX_meas hX_L2 ω) :=
++    have : IsProbabilityMeasure (directing_measure X hX_contract hX_meas hX_L2 ω) :=
+       directing_measure_isProbabilityMeasure X hX_contract hX_meas hX_L2 ω
+     calc |g ω| = |∫ x, f x ∂(directing_measure X hX_contract hX_meas hX_L2 ω)| := rfl
+       _ ≤ ∫ x, |f x| ∂(directing_measure X hX_contract hX_meas hX_L2 ω) :=
+@@ -1655,7 +1657,7 @@ lemma directing_measure_integral_via_chain
+         apply le_antisymm _ (integral_nonneg (fun _ => abs_nonneg _))
+         -- For any ε > 0, ∫|alpha| < ε (using hα_conv with cesaro = 0)
+         by_contra h_pos
+-        push_neg at h_pos
++        push Not at h_pos
+         have hε : (0 : ℝ) < ∫ ω, |alpha ω| ∂μ := h_pos
+         obtain ⟨M_idx, hM_idx⟩ := hα_conv 0 (∫ ω, |alpha ω| ∂μ) hε
+         specialize hM_idx M_idx (le_refl _)
+@@ -2015,17 +2017,11 @@ lemma directing_measure_integral_via_chain
+             exact this.le
+ 
+         -- Convert to TendstoInMeasure
+-        have halpha_meas_conv : TendstoInMeasure μ A atTop alpha := by
+-          apply tendstoInMeasure_of_tendsto_eLpNorm (p := 1) one_ne_zero
+-          · intro m; exact (hA_meas m).aestronglyMeasurable
+-          · exact hα_meas.aestronglyMeasurable
+-          · exact halpha_eLpNorm
+-
+-        have hM_alpha_g_meas_conv : TendstoInMeasure μ A atTop (fun ω => M * α_g ω) := by
+-          apply tendstoInMeasure_of_tendsto_eLpNorm (p := 1) one_ne_zero
+-          · intro m; exact (hA_meas m).aestronglyMeasurable
+-          · exact aestronglyMeasurable_const.mul hα_g_L2.aestronglyMeasurable
+-          · exact hM_alpha_g_eLpNorm
++        have halpha_meas_conv : TendstoInMeasure μ A atTop alpha :=
++          tendstoInMeasure_of_tendsto_eLpNorm (p := 1) one_ne_zero halpha_eLpNorm
++
++        have hM_alpha_g_meas_conv : TendstoInMeasure μ A atTop (fun ω => M * α_g ω) :=
++          tendstoInMeasure_of_tendsto_eLpNorm (p := 1) one_ne_zero hM_alpha_g_eLpNorm
+ 
+         -- Apply uniqueness
+         exact tendstoInMeasure_ae_unique halpha_meas_conv hM_alpha_g_meas_conv
+diff --git a/Exchangeability/DeFinetti/ViaL2/MainConvergence.lean b/Exchangeability/DeFinetti/ViaL2/MainConvergence.lean
+index 159e8dd1..d709a68c 100644
+--- a/Exchangeability/DeFinetti/ViaL2/MainConvergence.lean
++++ b/Exchangeability/DeFinetti/ViaL2/MainConvergence.lean
+@@ -312,20 +312,13 @@ theorem weighted_sums_converge_L1
+                                  (A (ℓ - k) k ω - A 0 ℓ ω)) 2 μ
+               ≤ eLpNorm (fun ω => (A 0 m ω - A (m - k) k ω) +
+                                   (A (m - k) k ω - A (ℓ - k) k ω)) 2 μ +
+-                eLpNorm (fun ω => A (ℓ - k) k ω - A 0 ℓ ω) 2 μ := by
+-                  apply eLpNorm_add_le
+-                  · exact ((hA_meas 0 m).sub (hA_meas (m - k) k)).add
+-                          ((hA_meas (m - k) k).sub (hA_meas (ℓ - k) k)) |>.aestronglyMeasurable
+-                  · exact (hA_meas (ℓ - k) k).sub (hA_meas 0 ℓ) |>.aestronglyMeasurable
+-                  · norm_num
++                eLpNorm (fun ω => A (ℓ - k) k ω - A 0 ℓ ω) 2 μ :=
++                  eLpNorm_add_le (by norm_num)
+             _ ≤ eLpNorm (fun ω => A 0 m ω - A (m - k) k ω) 2 μ +
+                 eLpNorm (fun ω => A (m - k) k ω - A (ℓ - k) k ω) 2 μ +
+                 eLpNorm (fun ω => A (ℓ - k) k ω - A 0 ℓ ω) 2 μ := by
+                   gcongr
+-                  apply eLpNorm_add_le
+-                  · exact (hA_meas 0 m).sub (hA_meas (m - k) k) |>.aestronglyMeasurable
+-                  · exact (hA_meas (m - k) k).sub (hA_meas (ℓ - k) k) |>.aestronglyMeasurable
+-                  · norm_num
++                  exact eLpNorm_add_le (by norm_num)
+       _ ≤ ENNReal.ofReal (3 * Real.sqrt (Cf / k)) := by
+           -- Each term bounded by √(Cf/k), so sum bounded by 3√(Cf/k)
+           calc eLpNorm (fun ω => A 0 m ω - A (m - k) k ω) 2 μ +
+@@ -401,10 +394,8 @@ theorem weighted_sums_converge_L1
+     rcases hA_cauchy_L2_0 ε hε with ⟨N, hN⟩
+     refine ⟨N, fun m ℓ hm hℓ => ?_⟩
+     calc eLpNorm (fun ω => A 0 m ω - A 0 ℓ ω) 1 μ
+-        ≤ eLpNorm (fun ω => A 0 m ω - A 0 ℓ ω) 2 μ := by
+-          apply eLpNorm_le_eLpNorm_of_exponent_le
+-          · norm_num
+-          · exact (hA_meas 0 m).sub (hA_meas 0 ℓ) |>.aestronglyMeasurable
++        ≤ eLpNorm (fun ω => A 0 m ω - A 0 ℓ ω) 2 μ :=
++          eLpNorm_le_eLpNorm_of_exponent_le (by norm_num)
+       _ < ENNReal.ofReal ε := hN m ℓ hm hℓ
+ 
+   -- Step 2: Completeness of L¹ gives α₀ as the limit of the base averages.
+@@ -542,10 +533,7 @@ theorem weighted_sums_converge_L1
+         ext ω; ring
+       rw [h_decomp]
+       -- Apply eLpNorm_add_le from Mathlib
+-      apply eLpNorm_add_le
+-      · exact (hA_meas n m).sub (hA_meas 0 m) |>.aestronglyMeasurable
+-      · exact (hA_meas 0 m).sub halpha_0_meas |>.aestronglyMeasurable
+-      · norm_num
++      exact eLpNorm_add_le (by norm_num)
+ 
+     -- Bound term 2
+     have h_term2 : eLpNorm (fun ω => A 0 m ω - alpha_0 ω) 1 μ < ENNReal.ofReal (ε / 2) := by
+@@ -566,10 +554,8 @@ theorem weighted_sums_converge_L1
+           · exact h_bound_sq'
+         -- Use L² → L¹
+         calc eLpNorm (fun ω => A n m ω - A 0 m ω) 1 μ
+-            ≤ eLpNorm (fun ω => A n m ω - A 0 m ω) 2 μ := by
+-              apply eLpNorm_le_eLpNorm_of_exponent_le
+-              · norm_num
+-              · exact (hA_meas n m).sub (hA_meas 0 m) |>.aestronglyMeasurable
++            ≤ eLpNorm (fun ω => A n m ω - A 0 m ω) 2 μ :=
++              eLpNorm_le_eLpNorm_of_exponent_le (by norm_num)
+           _ ≤ ENNReal.ofReal (Real.sqrt (Cf / m)) := h_L2
+           _ < ENNReal.ofReal (ε / 2) := by
+               apply ENNReal.ofReal_lt_ofReal_iff hε2_pos |>.mpr
+@@ -770,7 +756,7 @@ theorem subsequence_criterion_convergence_in_probability
+   simp only [Real.dist_eq]
+   have hk_ge_K : k ≥ K := le_trans (le_max_left K (K' + 1)) hk
+   have : ω ∉ E k := hK k hk_ge_K
+-  simp only [E, Set.mem_setOf_eq, not_le] at this
++  simp only [E, Set.mem_ofPred_eq, not_le] at this
+   calc |ξ (φ k) ω - ξ_limit ω|
+       < 1 / (k + 1 : ℝ) := this
+     _ ≤ 1 / (K' + 1 : ℝ) := by
+diff --git a/Exchangeability/DeFinetti/ViaL2/MoreL2Helpers.lean b/Exchangeability/DeFinetti/ViaL2/MoreL2Helpers.lean
+index c3548543..1e9294ad 100644
+--- a/Exchangeability/DeFinetti/ViaL2/MoreL2Helpers.lean
++++ b/Exchangeability/DeFinetti/ViaL2/MoreL2Helpers.lean
+@@ -119,7 +119,7 @@ private lemma L1_unique_of_two_limits
+     calc eLpNorm (f - g) 1 μ
+         = eLpNorm ((f - fn n) + (fn n - g)) 1 μ := by ring_nf
+       _ ≤ eLpNorm (f - fn n) 1 μ + eLpNorm (fn n - g) 1 μ :=
+-          eLpNorm_add_le (hf_aesm.sub (hfn n)) ((hfn n).sub hg_aesm) le_rfl
++          eLpNorm_add_le le_rfl
+       _ = eLpNorm (fn n - f) 1 μ + eLpNorm (fn n - g) 1 μ := by
+           rw [← eLpNorm_neg (f - fn n)]
+           simp only [neg_sub]
+@@ -144,21 +144,27 @@ private lemma L1_unique_of_two_limits
+     exact (lt_irrefl _ (lt_of_le_of_lt h_le h_lt))
+ 
+   -- Apply eLpNorm_eq_zero_iff to conclude f - g =ᵐ 0
+-  rw [eLpNorm_eq_zero_iff (hf_aesm.sub hg_aesm) (one_ne_zero)] at h_zero
++  rw [eLpNorm_eq_zero_iff one_ne_zero] at h_zero
+   filter_upwards [h_zero] with x hx using sub_eq_zero.mp hx
+ 
+ /-- **L¹ convergence under clipping:** If fₙ → f in L¹, then clip01∘fₙ → clip01∘f in L¹. -/
+ private lemma L1_tendsto_clip01
+   {μ : Measure Ω} {fn : ℕ → Ω → ℝ} {f : Ω → ℝ}
++  (hfn : ∀ n, AEStronglyMeasurable (fn n) μ) (hf : AEStronglyMeasurable f μ)
+   (h : Tendsto (fun n => eLpNorm (fn n - f) 1 μ) atTop (𝓝 0)) :
+   Tendsto (fun n => eLpNorm ((fun ω => clip01 (fn n ω))
+                           - (fun ω => clip01 (f ω))) 1 μ)
+           atTop (𝓝 0) := by
++  have hclip_cont : Continuous clip01 := by
++    unfold clip01
++    fun_prop
+   -- Pointwise: |clip01 x - clip01 y| ≤ |x - y| (1-Lipschitz)
+   have hmono (n : ℕ) :
+       eLpNorm ((fun ω => clip01 (fn n ω)) - (fun ω => clip01 (f ω))) 1 μ
+       ≤ eLpNorm (fn n - f) 1 μ := by
+-    refine eLpNorm_mono_ae ?_
++    refine eLpNorm_mono_ae
++      ((hclip_cont.comp_aestronglyMeasurable (hfn n)).sub
++        (hclip_cont.comp_aestronglyMeasurable hf)) ?_
+     filter_upwards with ω
+     simpa [Pi.sub_apply] using abs_clip01_sub_le (fn n ω) (f ω)
+   -- pass to limit
+@@ -263,7 +269,7 @@ lemma directing_measure_measurable
+     have h_empty : ∅ ∈ G := by
+       constructor
+       · exact MeasurableSet.empty
+-      · change Measurable (fun ω => directing_measure X hX_contract hX_meas hX_L2 ω ∅)
++      ·
+         simp only [measure_empty]
+         exact measurable_const
+ 
+@@ -281,8 +287,8 @@ lemma directing_measure_measurable
+           intro ω
+           -- directing_measure ω is a measure (StieltjesFunction.measure), so measure_compl applies
+           -- Need IsFiniteMeasure instance - follows from IsProbabilityMeasure (once that's proved)
+-          haveI : IsFiniteMeasure (directing_measure X hX_contract hX_meas hX_L2 ω) := by
+-            haveI := directing_measure_isProbabilityMeasure X hX_contract hX_meas hX_L2 ω
++          have : IsFiniteMeasure (directing_measure X hX_contract hX_meas hX_L2 ω) := by
++            have := directing_measure_isProbabilityMeasure X hX_contract hX_meas hX_L2 ω
+             infer_instance
+           rw [measure_compl hs_meas (measure_ne_top _ s)]
+         simp_rw [h_univ_s]
+@@ -315,7 +321,7 @@ lemma directing_measure_measurable
+           exact measure_iUnion hdisj (fun n => (hf n).1)
+         simp_rw [h_union_eq]
+         -- ∑' n, ν(ω)(f n) is measurable as tsum of measurable functions
+-        exact Measurable.ennreal_tsum (fun n => (hf n).2)
++        exact Measurable.tsum (fun n => (hf n).2)
+ 
+     -- Step 3: Apply π-λ theorem (induction_on_inter)
+     -- The Borel σ-algebra on ℝ is generated by half-lines {Iic t | t ∈ ℝ}
+@@ -564,7 +570,7 @@ lemma weighted_sums_converge_L1_smul
+     -- Integrability of Cesàro averages
+     have h_avg_cf_int : Integrable (fun ω => (1 / (m : ℝ)) * ∑ k : Fin m, (c * f (X (k.val + 1) ω))) μ := by
+       apply Integrable.const_mul
+-      apply integrable_finset_sum
++      apply integrable_finsetSum
+       intro k _
+       obtain ⟨Mcf, hMcf⟩ := hcf_bdd
+       apply Integrable.mono' (integrable_const Mcf)
+@@ -572,7 +578,7 @@ lemma weighted_sums_converge_L1_smul
+       · filter_upwards with ω; simp only [Real.norm_eq_abs]; exact hMcf _
+     have h_avg_f_int : Integrable (fun ω => (1 / (m : ℝ)) * ∑ k : Fin m, f (X (k.val + 1) ω)) μ := by
+       apply Integrable.const_mul
+-      apply integrable_finset_sum
++      apply integrable_finsetSum
+       intro k _
+       obtain ⟨Mf, hMf⟩ := hf_bdd
+       apply Integrable.mono' (integrable_const Mf)
+@@ -722,7 +728,7 @@ lemma weighted_sums_converge_L1_add
+     -- Integrability of Cesàro averages
+     have h_avg_fg_int : Integrable (fun ω => (1 / (m : ℝ)) * ∑ k : Fin m, (f + g) (X (k.val + 1) ω)) μ := by
+       apply Integrable.const_mul
+-      apply integrable_finset_sum
++      apply integrable_finsetSum
+       intro k _
+       obtain ⟨Mfg, hMfg⟩ := hfg_bdd
+       apply Integrable.mono' (integrable_const Mfg)
+@@ -730,7 +736,7 @@ lemma weighted_sums_converge_L1_add
+       · filter_upwards with ω; simp only [Real.norm_eq_abs]; exact hMfg _
+     have h_avg_f_int : Integrable (fun ω => (1 / (m : ℝ)) * ∑ k : Fin m, f (X (k.val + 1) ω)) μ := by
+       apply Integrable.const_mul
+-      apply integrable_finset_sum
++      apply integrable_finsetSum
+       intro k _
+       obtain ⟨Mf, hMf⟩ := hf_bdd
+       apply Integrable.mono' (integrable_const Mf)
+@@ -738,7 +744,7 @@ lemma weighted_sums_converge_L1_add
+       · filter_upwards with ω; simp only [Real.norm_eq_abs]; exact hMf _
+     have h_avg_g_int : Integrable (fun ω => (1 / (m : ℝ)) * ∑ k : Fin m, g (X (k.val + 1) ω)) μ := by
+       apply Integrable.const_mul
+-      apply integrable_finset_sum
++      apply integrable_finsetSum
+       intro k _
+       obtain ⟨Mg, hMg⟩ := hg_bdd
+       apply Integrable.mono' (integrable_const Mg)
+@@ -947,7 +953,7 @@ lemma weighted_sums_converge_L1_one_sub
+     -- Integrability of Cesàro averages (bounded functions on probability space are integrable)
+     have h_avg_sub_int : Integrable (fun ω => (1 / (m : ℝ)) * ∑ k : Fin m, (1 - f (X (k.val + 1) ω))) μ := by
+       apply Integrable.const_mul
+-      apply integrable_finset_sum
++      apply integrable_finsetSum
+       intro k _
+       obtain ⟨Ms, hMs⟩ := hsub_bdd
+       apply Integrable.mono' (integrable_const Ms)
+@@ -958,7 +964,7 @@ lemma weighted_sums_converge_L1_one_sub
+     have h_avg_1_int : Integrable (fun ω => (1 / (m : ℝ)) * ∑ _k : Fin m, (1 : ℝ)) μ := integrable_const _
+     have h_avg_f_int : Integrable (fun ω => (1 / (m : ℝ)) * ∑ k : Fin m, f (X (k.val + 1) ω)) μ := by
+       apply Integrable.const_mul
+-      apply integrable_finset_sum
++      apply integrable_finsetSum
+       intro k _
+       obtain ⟨Mf, hMf⟩ := hf_bdd
+       apply Integrable.mono' (integrable_const Mf)
+@@ -1291,7 +1297,8 @@ lemma integral_alphaIic_eq_marginal
+     -- Step 1: Each A m is measurable
+     have hA_meas : ∀ m, Measurable (A m) := fun m => by
+       apply Measurable.mul measurable_const
+-      refine Finset.measurable_sum _ (fun k _ => ind_meas.comp (hX_meas _))
++      refine Finset.measurable_sum (Finset.univ : Finset (Fin m))
++        (fun k _ => ind_meas.comp (hX_meas _))
+ 
+     -- Step 2: L¹ convergence: ∫|A m - limit| → 0
+     have h_tendsto_L1 : Filter.Tendsto (fun m => ∫ ω, |A m ω - limit ω| ∂μ) atTop (𝓝 0) := by
+@@ -1322,7 +1329,9 @@ lemma integral_alphaIic_eq_marginal
+     have h_tendstoInMeasure : TendstoInMeasure μ A atTop limit := by
+       -- First show eLpNorm (A m - limit) 1 μ → 0
+       have h_eLpNorm_tendsto : Tendsto (fun m => eLpNorm (A m - limit) 1 μ) atTop (𝓝 0) := by
+-        simp_rw [eLpNorm_one_eq_lintegral_enorm]
++        have h_eLp_eq : ∀ m, eLpNorm (A m - limit) 1 μ = ∫⁻ ω, ‖(A m - limit) ω‖ₑ ∂μ := fun m =>
++          eLpNorm_one_eq_lintegral_eNorm ((hA_meas m).sub h_limit_meas).aestronglyMeasurable
++        simp_rw [h_eLp_eq]
+         rw [ENNReal.tendsto_atTop_zero]
+         intro ε hε
+         -- Handle ε = ⊤ case (trivially true since lintegral is finite)
+@@ -1352,8 +1361,7 @@ lemma integral_alphaIic_eq_marginal
+             exact h_lt
+           have h2 : ENNReal.ofReal ε.toReal ≤ ε := ENNReal.ofReal_toReal_le
+           exact le_of_lt (lt_of_lt_of_le h1 h2)
+-      exact tendstoInMeasure_of_tendsto_eLpNorm_of_ne_top one_ne_zero ENNReal.one_ne_top
+-        (fun m => (hA_meas m).aestronglyMeasurable) h_limit_meas.aestronglyMeasurable h_eLpNorm_tendsto
++      exact tendstoInMeasure_of_tendsto_eLpNorm one_ne_zero h_eLpNorm_tendsto
+ 
+     -- Step 4: Convergence in measure implies a.e. convergent subsequence
+     obtain ⟨ns, hns_mono, hns_ae⟩ := h_tendstoInMeasure.exists_seq_tendsto_ae
+@@ -1390,7 +1398,7 @@ lemma integral_alphaIic_eq_marginal
+       simp only [A]
+       rw [integral_const_mul]
+       congr 1
+-      rw [integral_finset_sum]
++      rw [integral_finsetSum]
+       intro k _
+       have h_meas_comp : Measurable (fun ω => ind (X (0 + k.val + 1) ω)) :=
+         ind_meas.comp (hX_meas _)
+@@ -1554,7 +1562,7 @@ lemma card_nonInjective_le (m N : ℕ) (_hN : 0 < N) :
+       constructor
+       intro ⟨φ, hφ⟩
+       simp only [Function.Injective] at hφ
+-      push_neg at hφ
++      push Not at hφ
+       obtain ⟨i, _, _, _⟩ := hφ
+       exact Fin.elim0 i
+     simp [Fintype.card_eq_zero]
+@@ -1565,7 +1573,7 @@ lemma card_nonInjective_le (m N : ℕ) (_hN : 0 < N) :
+         constructor
+         intro ⟨φ, hφ⟩
+         simp only [Function.Injective] at hφ
+-        push_neg at hφ
++        push Not at hφ
+         obtain ⟨i, j, _, hij⟩ := hφ
+         exact absurd (Subsingleton.elim i j) hij
+       simp [Fintype.card_eq_zero]
+@@ -1580,7 +1588,7 @@ lemma card_nonInjective_le (m N : ℕ) (_hN : 0 < N) :
+                    true_and, collisionPairs]
+         -- φ is not injective, so ∃ i ≠ j with φ i = φ j
+         simp only [Function.Injective] at hφ
+-        push_neg at hφ
++        push Not at hφ
+         obtain ⟨i, j, heq, hne⟩ := hφ
+         refine ⟨(i, j), ?_, heq⟩
+         exact hne
+@@ -1631,7 +1639,7 @@ lemma nonInjective_fraction_tendsto_zero (m : ℕ) :
+       constructor
+       intro ⟨φ, hφ⟩
+       simp only [Function.Injective] at hφ
+-      push_neg at hφ
++      push Not at hφ
+       obtain ⟨i, _, _, _⟩ := hφ
+       exact Fin.elim0 i
+     simp only [h, Nat.cast_zero]
+@@ -1693,7 +1701,7 @@ then ∏_i f_n(i) → ∏_i g(i) in L¹.
+ Integrating and using Fubini:
+   ∫ |∏ f - ∏ g| ≤ ∫ ∑_j |f_j - g_j| = ∑_j ∫ |f_j - g_j|
+ 
+-The RHS tends to 0 by h_conv and `tendsto_finset_sum`.
++The RHS tends to 0 by h_conv and `tendsto_finsetSum`.
+ -/
+ lemma prod_tendsto_L1_of_L1_tendsto
+     {μ : Measure Ω} [IsProbabilityMeasure μ]
+@@ -1713,7 +1721,7 @@ lemma prod_tendsto_L1_of_L1_tendsto
+   -- Step 2: Sum of L¹ norms tends to 0
+   have h_sum_tendsto : Tendsto (fun n => ∑ i : Fin m, ∫ ω, |f n i ω - g i ω| ∂μ) atTop (𝓝 0) := by
+     rw [show (0 : ℝ) = ∑ _i : Fin m, (0 : ℝ) by simp]
+-    apply tendsto_finset_sum
++    apply tendsto_finsetSum
+     intro i _
+     exact h_conv i
+ 
+@@ -1741,14 +1749,14 @@ lemma prod_tendsto_L1_of_L1_tendsto
+         ≤ ∫ ω, ∑ i : Fin m, |f n i ω - g i ω| ∂μ := by
+       apply integral_mono_of_nonneg
+       · exact ae_of_all μ (fun ω => abs_nonneg _)
+-      · apply integrable_finset_sum
++      · apply integrable_finsetSum
+         intro i _
+         exact h_diff_int n i
+       · exact ae_of_all μ (h_pointwise n)
+     calc ∫ ω, |∏ i : Fin m, f n i ω - ∏ i : Fin m, g i ω| ∂μ
+         ≤ ∫ ω, ∑ i : Fin m, |f n i ω - g i ω| ∂μ := h_int_bound
+       _ = ∑ i : Fin m, ∫ ω, |f n i ω - g i ω| ∂μ := by
+-          rw [integral_finset_sum]
++          rw [integral_finsetSum]
+           intro i _
+           exact h_diff_int n i
+   · exact h_sum_tendsto
+diff --git a/Exchangeability/DeFinetti/ViaMartingale.lean b/Exchangeability/DeFinetti/ViaMartingale.lean
+index 04f779b9..9c051cf3 100644
+--- a/Exchangeability/DeFinetti/ViaMartingale.lean
++++ b/Exchangeability/DeFinetti/ViaMartingale.lean
+@@ -250,12 +250,7 @@ lemma ae_bound_condexp_of_ae_bound
+     {g : Ω → ℝ} {C : ℝ}
+     (hgC : ∀ᵐ ω ∂μ, |g ω| ≤ C) :
+   ∀ᵐ ω ∂μ, |μ[g | m] ω| ≤ C := by
+-  by_cases hC : 0 ≤ C
+-  · exact MeasureTheory.ae_bdd_condExp_of_ae_bdd (R := ⟨C, hC⟩) hgC
+-  · -- C < 0 contradicts |g ω| ≤ C since |g ω| ≥ 0
+-    push_neg at hC
+-    filter_upwards [hgC] with ω hω
+-    linarith [abs_nonneg (g ω)]
++  exact MeasureTheory.ae_bdd_abs_condExp_of_ae_bdd_abs hgC
+ 
+ /-- **Adjointness for bounded `g` (L∞–L¹)**:
+ If `g` is essentially bounded and `ξ ∈ L¹(μ)`, then
+diff --git a/Exchangeability/DeFinetti/ViaMartingale/DirectingMeasure.lean b/Exchangeability/DeFinetti/ViaMartingale/DirectingMeasure.lean
+index 5585b3ab..9526fb48 100644
+--- a/Exchangeability/DeFinetti/ViaMartingale/DirectingMeasure.lean
++++ b/Exchangeability/DeFinetti/ViaMartingale/DirectingMeasure.lean
+@@ -81,8 +81,10 @@ lemma directingMeasure_isProb
+     {μ : Measure Ω} [IsProbabilityMeasure μ]
+     {α : Type*} [MeasurableSpace α] [StandardBorelSpace α] [Nonempty α]
+     (X : ℕ → Ω → α) (hX : ∀ n, Measurable (X n)) :
+-    ∀ ω, IsProbabilityMeasure (directingMeasure (μ := μ) X hX ω) :=
+-  fun _ => Measure.isProbabilityMeasure_map (hX 0).aemeasurable
++    ∀ ω, IsProbabilityMeasure (directingMeasure (μ := μ) X hX ω) := fun ω => by
++  unfold directingMeasure
++  haveI : Measurable (X 0) := hX 0
++  infer_instance
+ 
+ /-- **X₀-marginal identity**: the conditional expectation of the indicator
+ of `X 0 ∈ B` given the tail equals the directing measure of `B` (toReal).
+diff --git a/Exchangeability/DeFinetti/ViaMartingale/Factorization.lean b/Exchangeability/DeFinetti/ViaMartingale/Factorization.lean
+index c66c61a8..cb73cce0 100644
+--- a/Exchangeability/DeFinetti/ViaMartingale/Factorization.lean
++++ b/Exchangeability/DeFinetti/ViaMartingale/Factorization.lean
+@@ -419,7 +419,7 @@ lemma tail_factorization_from_future
+                   μ[Set.indicator (C i) (fun _ => (1 : ℝ)) ∘ (X 0) | tailSigma X] ω)) := by
+     -- Product of tendsto gives tendsto of product (finitely many factors)
+     filter_upwards [ae_all_iff.mpr h_rev] with ω hω
+-    exact tendsto_finset_prod _ (fun i _ => hω i)
++    exact tendsto_finsetProd _ (fun i _ => hω i)
+ 
+   -- Both LHS and RHS converge, and they're equal at each finite level for large m
+   -- Therefore their limits are equal
+diff --git a/Exchangeability/DeFinetti/ViaMartingale/FiniteCylinders.lean b/Exchangeability/DeFinetti/ViaMartingale/FiniteCylinders.lean
+index 3ad39a7a..c929b9f0 100644
+--- a/Exchangeability/DeFinetti/ViaMartingale/FiniteCylinders.lean
++++ b/Exchangeability/DeFinetti/ViaMartingale/FiniteCylinders.lean
+@@ -45,6 +45,7 @@ open MartingaleHelpers
+ /-- **Finite future σ-algebra.**
+ 
+ Approximates the infinite future σ(X_{m+1}, X_{m+2}, ...) by finite truncation. -/
++@[instance_reducible]
+ def finFutureSigma (X : ℕ → Ω → α) (m k : ℕ) : MeasurableSpace Ω :=
+   MeasurableSpace.comap (fun ω => fun i : Fin k => X (m + 1 + i.val) ω) inferInstance
+ 
+@@ -147,7 +148,7 @@ lemma contractable_finite_cylinder_measure
+   have lhs_eq : {ω | (∀ i, X i.val ω ∈ A i) ∧ X r ω ∈ B ∧ (∀ j, X (m + 1 + j.val) ω ∈ C j)}
+       = (fun ω => fun i => X (idx i) ω) ⁻¹' S := by
+     ext ω
+-    simp only [Set.mem_setOf_eq, Set.mem_preimage, S]
++    simp only [Set.mem_ofPred_eq, Set.mem_preimage, S]
+     constructor
+     · intro ⟨hA, hB, hC⟩
+       refine ⟨?_, ?_, ?_⟩
+@@ -216,7 +217,7 @@ lemma contractable_finite_cylinder_measure
+         (⋂ i : Fin r, {f | f ⟨i.val, by omega⟩ ∈ A i}) ∩
+         {f | f ⟨r, by omega⟩ ∈ B} ∩
+         (⋂ j : Fin k, {f | f ⟨r + 1 + j.val, by omega⟩ ∈ C j}) := by
+-      ext f; simp only [S, Set.mem_iInter, Set.mem_inter_iff, Set.mem_setOf]; tauto
++      ext f; simp only [S, Set.mem_iInter, Set.mem_inter_iff, Set.mem_ofPred]; tauto
+ 
+     rw [h_decomp]
+     exact .inter (.inter (.iInter fun i => measurable_pi_apply (Fin.mk i.val (by omega)) (hA i))
+@@ -269,14 +270,14 @@ lemma contractable_triple_pushforward
+           =
+         {ω | (∀ i : Fin r, X i.val ω ∈ A i) ∧ X r ω ∈ B ∧
+               (∀ j : Fin k, X (m + 1 + j.val) ω ∈ C j)} := by
+-      ext ω; simp [Z_r, Y_future, Set.mem_setOf_eq]
++      ext ω; simp [Z_r, Y_future]
+     have h_pre_tail :
+         (fun ω => (Z_r ω, X r ω, Y_tail ω)) ⁻¹'
+           ((Set.univ.pi A) ×ˢ B ×ˢ (Set.univ.pi C))
+           =
+         {ω | (∀ i : Fin r, X i.val ω ∈ A i) ∧ X r ω ∈ B ∧
+               (∀ j : Fin k, X (r + 1 + j.val) ω ∈ C j)} := by
+-      ext ω; simp [Z_r, Y_tail, Set.mem_setOf_eq]
++      ext ω; simp [Z_r, Y_tail]
+     -- Apply the finite cylinder equality.
+     have h_cyl :=
+       contractable_finite_cylinder_measure
+diff --git a/Exchangeability/DeFinetti/ViaMartingale/FiniteProduct.lean b/Exchangeability/DeFinetti/ViaMartingale/FiniteProduct.lean
+index cbe89895..3c2f7b1f 100644
+--- a/Exchangeability/DeFinetti/ViaMartingale/FiniteProduct.lean
++++ b/Exchangeability/DeFinetti/ViaMartingale/FiniteProduct.lean
+@@ -116,7 +116,7 @@ lemma lintegral_prod_prob_eq_ofReal_integral
+       exact (ENNReal.toReal_le_toReal (ne_top_of_le_ne_top ENNReal.one_ne_top h1)
+         ENNReal.one_ne_top).mpr h1
+     calc f ω ≤ ∏ _i : Fin m, (1 : ℝ) :=
+-            Finset.prod_le_prod (fun i _ => ENNReal.toReal_nonneg) (fun i _ => h_bound i)
++            Finset.prod_le_prod₀ (fun i _ => ENNReal.toReal_nonneg) (fun i _ => h_bound i)
+       _ = 1 := Finset.prod_const_one
+   -- Step 3: Apply ofReal_integral_eq_lintegral_ofReal
+   symm
+@@ -196,7 +196,7 @@ lemma finite_product_formula_id
+   -- Characterization: Rectangles = {S | ∃ B, ...} (used multiple times below)
+   have Rectangles_def : Rectangles = {S : Set (Fin m → α) | ∃ (B : Fin m → Set α),
+       (∀ i, MeasurableSet (B i)) ∧ S = {x | ∀ i, x i ∈ B i}} := by
+-    ext S; simp only [Rectangles, Set.mem_setOf_eq]
++    ext S; simp only [Rectangles, Set.mem_ofPred_eq]
+     constructor <;> (intro ⟨B, hB, hS⟩; refine ⟨B, hB, ?_⟩; rw [hS]; ext x; simp)
+ 
+   -- 1) Rectangles form a π-system and generate the Π σ-algebra
+@@ -336,7 +336,7 @@ lemma finite_product_formula_id
+       (Measure.map (fun ω => fun i : Fin m => X i ω) μ) Set.univ
+         = (μ.bind (fun ω => Measure.pi fun _ : Fin m => ν ω)) Set.univ := by
+     -- both are probabilities
+-    haveI : IsProbabilityMeasure (Measure.map (fun ω => fun i : Fin m => X i ω) μ) := by
++    have : IsProbabilityMeasure (Measure.map (fun ω => fun i : Fin m => X i ω) μ) := by
+       constructor
+       have hme : Measurable (fun ω => fun i : Fin m => X i ω) := by
+         fun_prop
+@@ -344,7 +344,7 @@ lemma finite_product_formula_id
+       have : (fun ω => fun i : Fin m => X i ω) ⁻¹' Set.univ = Set.univ := Set.preimage_univ
+       rw [this]
+       exact measure_univ
+-    haveI : IsProbabilityMeasure (μ.bind (fun ω => Measure.pi fun _ : Fin m => ν ω)) := by
++    have : IsProbabilityMeasure (μ.bind (fun ω => Measure.pi fun _ : Fin m => ν ω)) := by
+       constructor
+       -- Need to show: (μ.bind (fun ω => Measure.pi fun _ : Fin m => ν ω)) Set.univ = 1
+       -- Strategy: bind of constant 1 over probability measure μ equals 1
+diff --git a/Exchangeability/DeFinetti/ViaMartingale/FutureFiltration.lean b/Exchangeability/DeFinetti/ViaMartingale/FutureFiltration.lean
+index 34af705d..d7f0218d 100644
+--- a/Exchangeability/DeFinetti/ViaMartingale/FutureFiltration.lean
++++ b/Exchangeability/DeFinetti/ViaMartingale/FutureFiltration.lean
+@@ -55,6 +55,7 @@ lemma futureFiltration_antitone (X : ℕ → Ω → α) :
+   revFiltration_antitone X (Nat.succ_le_succ hmn)
+ 
+ /-- Tail σ-algebra via the future filtration. (Additive alias.) -/
++@[instance_reducible]
+ def tailSigmaFuture (X : ℕ → Ω → α) : MeasurableSpace Ω :=
+   ⨅ m, futureFiltration X m
+ 
+diff --git a/Exchangeability/DeFinetti/ViaMartingale/FutureRectangles.lean b/Exchangeability/DeFinetti/ViaMartingale/FutureRectangles.lean
+index 88af37ba..417f8ffd 100644
+--- a/Exchangeability/DeFinetti/ViaMartingale/FutureRectangles.lean
++++ b/Exchangeability/DeFinetti/ViaMartingale/FutureRectangles.lean
+@@ -89,9 +89,9 @@ lemma contractable_dist_eq_on_first_r_tail
+       ext v; simp [A, Set.mem_iInter]
+     rw [this]
+     exact (h0 hB).inter (MeasurableSet.iInter fun i => hS i (hC i))
+-  have hφ₁ : Measurable (fun ω i => X (s₁ i) ω) := measurable_pi_lambda _ fun i =>
++  have hφ₁ : Measurable (fun ω i => X (s₁ i) ω) := Measurable.of_eval fun i =>
+     i.cases (hX_meas m) fun j => by simp only [s₁, f]; exact hX_meas (m + (j.1 + 1))
+-  have hφ₂ : Measurable (fun ω i => X (s₂ i) ω) := measurable_pi_lambda _ fun i =>
++  have hφ₂ : Measurable (fun ω i => X (s₂ i) ω) := Measurable.of_eval fun i =>
+     i.cases (hX_meas k) fun j => by simp only [s₂, f]; exact hX_meas (m + (j.1 + 1))
+   calc μ {ω | X m ω ∈ B ∧ ∀ i : Fin r, X (m + (i.1 + 1)) ω ∈ C i}
+       = μ ((fun ω i => X (s₁ i) ω) ⁻¹' A) := by rw [hpre₁]
+@@ -166,7 +166,7 @@ lemma contractable_dist_eq_on_rectangles_future
+   -- Show the sets are equal modulo arithmetic (m + 1 + i = m + (i + 1))
+   have hset_eq (j : ℕ) : {ω | X j ω ∈ B ∧ ∀ i : Fin r, X (m + 1 + i.1) ω ∈ C i}
+                        = {ω | X j ω ∈ B ∧ ∀ i : Fin r, X (m + (i.1 + 1)) ω ∈ C i} := by
+-    simp only [Set.setOf_and]; congr 1; ext ω; simp only [Set.mem_setOf]
++    simp only [Set.ofPred_and]; congr 1; ext ω; simp only [Set.mem_ofPred]
+     exact forall_congr' fun i => by rw [show m + 1 + i.1 = m + (i.1 + 1) by omega]
+   -- Apply Measure.map_apply with measurability of ψ₁ and ψ₂
+   rw [Measure.map_apply ((hX_meas m).prodMk (measurable_shiftRV hX_meas)) hrect,
+diff --git a/Exchangeability/DeFinetti/ViaMartingale/IndicatorAlgebra.lean b/Exchangeability/DeFinetti/ViaMartingale/IndicatorAlgebra.lean
+index 5ec12cc6..b5b2f6f7 100644
+--- a/Exchangeability/DeFinetti/ViaMartingale/IndicatorAlgebra.lean
++++ b/Exchangeability/DeFinetti/ViaMartingale/IndicatorAlgebra.lean
+@@ -76,7 +76,7 @@ lemma indProd_integrable [MeasurableSpace Ω] [MeasurableSpace α]
+   exact Integrable.indicator (integrable_const 1) (firstRCylinder_measurable_ambient X r C hX hC)
+ 
+ /-- indProd is strongly measurable when coordinates and sets are measurable. -/
+-@[measurability, fun_prop]
++@[fun_prop, fun_prop]
+ lemma indProd_stronglyMeasurable [MeasurableSpace Ω] [MeasurableSpace α]
+     (X : ℕ → Ω → α) (r : ℕ) (C : Fin r → Set α)
+     (hX : ∀ n, Measurable (X n)) (hC : ∀ i, MeasurableSet (C i)) :
+@@ -99,7 +99,7 @@ lemma indProd_univ (X : ℕ → Ω → α) (r : ℕ) :
+     indProd X r (fun _ => Set.univ) = fun _ => 1 := funext fun _ => by simp [indProd, Set.indicator]
+ 
+ /-- indProd is measurable when coordinates are measurable. -/
+-@[measurability, fun_prop]
++@[fun_prop, fun_prop]
+ lemma indProd_measurable [MeasurableSpace Ω] [MeasurableSpace α]
+     (X : ℕ → Ω → α) (r : ℕ) (C : Fin r → Set α)
+     (hX : ∀ n, Measurable (X n)) (hC : ∀ i, MeasurableSet (C i)) :
+diff --git a/Exchangeability/DeFinetti/ViaMartingale/KallenbergChain.lean b/Exchangeability/DeFinetti/ViaMartingale/KallenbergChain.lean
+index 2779e71f..641f1718 100644
+--- a/Exchangeability/DeFinetti/ViaMartingale/KallenbergChain.lean
++++ b/Exchangeability/DeFinetti/ViaMartingale/KallenbergChain.lean
+@@ -81,7 +81,7 @@ lemma projectPairSeq_embedPairSeq (p : α × (ℕ → α)) : projectPairSeq (emb
+   rcases p with ⟨a, f⟩
+   simp only [projectPairSeq, embedPairSeq]
+ 
+-@[measurability]
++@[fun_prop]
+ lemma embedPairSeq_measurable : Measurable (embedPairSeq : α × (ℕ → α) → ℕ → α) := by
+   rw [measurable_pi_iff]
+   intro n
+@@ -89,7 +89,7 @@ lemma embedPairSeq_measurable : Measurable (embedPairSeq : α × (ℕ → α) 
+   | zero => exact measurable_fst
+   | succ k => exact (measurable_pi_apply k).comp measurable_snd
+ 
+-@[measurability]
++@[fun_prop]
+ lemma projectPairSeq_measurable : Measurable (projectPairSeq : (ℕ → α) → α × (ℕ → α)) :=
+   Measurable.prod (measurable_pi_apply 0)
+     (measurable_pi_iff.mpr fun n => measurable_pi_apply (n + 1))
+@@ -146,10 +146,8 @@ lemma pair_law_shift_eq_of_contractable
+   -- Both reindexed sequences have the same distribution by contractability
+   -- (π-system uniqueness on finite marginals)
+   have h_seq_eq : Measure.map seqM μ = Measure.map seqN μ := by
+-    haveI : IsProbabilityMeasure (Measure.map seqM μ) :=
+-      Measure.isProbabilityMeasure_map hSeqM_meas.aemeasurable
+-    haveI : IsProbabilityMeasure (Measure.map seqN μ) :=
+-      Measure.isProbabilityMeasure_map hSeqN_meas.aemeasurable
++    have : IsProbabilityMeasure (Measure.map seqM μ) := inferInstance
++    have : IsProbabilityMeasure (Measure.map seqN μ) := inferInstance
+     apply Exchangeability.measure_eq_of_fin_marginals_eq_prob
+     intro r S _hS
+     -- Need to show: map (prefixProj r) (map seqM μ) S = map (prefixProj r) (map seqN μ) S
+@@ -221,7 +219,7 @@ lemma condExp_indicator_revFiltration_eq_self_of_eq
+     have hIdent : @Measurable Ω (ℕ → α) (revFiltration X m) _ (shiftRV X m) := measurable_iff_comap_le.mpr le_rfl
+     exact (measurable_pi_apply 0).comp hIdent
+   have hm_le := revFiltration_le X hX m
+-  haveI : SigmaFinite (μ.trim hm_le) := inferInstance
++  have : SigmaFinite (μ.trim hm_le) := inferInstance
+   exact Filter.EventuallyEq.of_eq <| condExp_of_stronglyMeasurable hm_le
+     (f := Set.indicator (X m ⁻¹' B) (fun _ => (1 : ℝ)))
+     (measurable_const.indicator (hXm_meas hB)).stronglyMeasurable
+diff --git a/Exchangeability/DeFinetti/ViaMartingale/LocalInfrastructure.lean b/Exchangeability/DeFinetti/ViaMartingale/LocalInfrastructure.lean
+index 708c3954..cb0bf46e 100644
+--- a/Exchangeability/DeFinetti/ViaMartingale/LocalInfrastructure.lean
++++ b/Exchangeability/DeFinetti/ViaMartingale/LocalInfrastructure.lean
+@@ -64,7 +64,7 @@ lemma measurableSpace_pi_nat_le_iSup_fin {α : Type*} [MeasurableSpace α] :
+   let g : (Fin (t.sup id + 1) → α) → (t → α) := fun h i => h ⟨i.val,
+     Nat.lt_succ_of_le (Finset.le_sup (f := id) i.property)⟩
+   exact ⟨g ⁻¹' S,
+-    hS_meas.preimage (measurable_pi_lambda _ fun i => measurable_pi_apply _),
++    hS_meas.preimage (Measurable.of_eval fun i => measurable_pi_apply _),
+     Set.preimage_comp.symm⟩
+ 
+ end PiFiniteProjections
+@@ -95,7 +95,7 @@ lemma integrable_of_bounded_on_prob
+     rw [Real.norm_eq_abs] at hx
+     rwa [abs_le] at hx
+   · -- If C < 0, then ‖h‖ ≤ C < 0 a.e. contradicts ‖h‖ ≥ 0
+-    push_neg at hC
++    push Not at hC
+     apply MeasureTheory.Integrable.of_mem_Icc 0 0 hmeas.aemeasurable
+     filter_upwards [hB] with x hx
+     rw [Set.mem_Icc]
+@@ -106,7 +106,7 @@ lemma integrable_of_bounded_on_prob
+ 
+ /-- If `|f| ≤ C` a.e., then `|E[f | m]| ≤ C` a.e.
+ 
+-This is essentially `MeasureTheory.ae_bdd_condExp_of_ae_bdd` from mathlib,
++This is essentially `MeasureTheory.ae_bdd_abs_condExp_of_ae_bdd_abs` from mathlib,
+ re-exported here for convenience with a slightly different signature.
+ 
+ Mathlib already proves this result for ℝ≥0 bounds. -/
+@@ -119,7 +119,7 @@ lemma ae_norm_condExp_le_of_bound
+   -- Convert to ℝ≥0 and apply mathlib's existing lemma
+   have hC_nn : (C.toNNReal : ℝ) = C := Real.coe_toNNReal _ hC0
+   rw [← hC_nn] at hbound ⊢
+-  exact MeasureTheory.ae_bdd_condExp_of_ae_bdd hbound
++  exact MeasureTheory.ae_bdd_abs_condExp_of_ae_bdd_abs hbound
+ 
+ /-- Indicator functions `Set.indicator S (1 : _ → ℝ)` are bounded by 1 in norm. -/
+ lemma norm_indicator_one_le {α : Type*} (S : Set α) (x : α) :
+diff --git a/Exchangeability/DeFinetti/ViaMartingale/PairLawEquality.lean b/Exchangeability/DeFinetti/ViaMartingale/PairLawEquality.lean
+index ba0e8065..5398dfae 100644
+--- a/Exchangeability/DeFinetti/ViaMartingale/PairLawEquality.lean
++++ b/Exchangeability/DeFinetti/ViaMartingale/PairLawEquality.lean
+@@ -257,8 +257,10 @@ lemma pair_law_eq_of_contractable [IsProbabilityMeasure μ]
+       (fun i j hij => phi0_strictMono r m hr hij) (fun i j hij => phi1_strictMono r m hr hij))
+ 
+   -- Measures on ℕ → α are equal by π-system uniqueness (need probability instances)
+-  haveI : IsProbabilityMeasure (Measure.map seq0 μ) := Measure.isProbabilityMeasure_map hseq0_meas.aemeasurable
+-  haveI : IsProbabilityMeasure (Measure.map seq1 μ) := Measure.isProbabilityMeasure_map hseq1_meas.aemeasurable
++  haveI : Measurable seq0 := hseq0_meas
++  haveI : Measurable seq1 := hseq1_meas
++  have : IsProbabilityMeasure (Measure.map seq0 μ) := inferInstance
++  have : IsProbabilityMeasure (Measure.map seq1 μ) := inferInstance
+   have h_seq_eq : Measure.map seq0 μ = Measure.map seq1 μ :=
+     Exchangeability.measure_eq_of_fin_marginals_eq_prob (α := α) h_marginals
+ 
+@@ -316,8 +318,8 @@ lemma condExp_indicator_eq_of_contractable
+ 
+   -- Measurability
+   have hU : Measurable U := by measurability
+-  have hW : Measurable W := measurable_pi_lambda _ fun n => hX_meas (m + 1 + n)
+-  have hW' : Measurable W' := measurable_pi_lambda _ fun
++  have hW : Measurable W := Measurable.of_eval fun n => hX_meas (m + 1 + n)
++  have hW' : Measurable W' := Measurable.of_eval fun
+     | 0 => hX_meas r
+     | n + 1 => hX_meas (m + 1 + n)
+ 
+@@ -512,9 +514,9 @@ lemma condExp_Xr_indicator_eq_of_contractable
+     -- σ-algebra relationships
+     have hmW_le : mW ≤ _ := measurable_iff_comap_le.mp hW_meas
+     have hmW'_le : mW' ≤ _ := measurable_iff_comap_le.mp hW'_meas
+-    haveI hσW : SigmaFinite (μ.trim hmW_le) :=
++    have hσW : SigmaFinite (μ.trim hmW_le) :=
+       (inferInstance : IsFiniteMeasure (μ.trim hmW_le)).toSigmaFinite
+-    haveI hσW' : SigmaFinite (μ.trim hmW'_le) :=
++    have hσW' : SigmaFinite (μ.trim hmW'_le) :=
+       (inferInstance : IsFiniteMeasure (μ.trim hmW'_le)).toSigmaFinite
+ 
+     -- Integrability of indicators
+@@ -571,8 +573,9 @@ lemma condExp_Xr_indicator_eq_of_contractable
+       stronglyMeasurable_condExp
+     have hIndB_bdd : ∀ᵐ x ∂μ, ‖indB x‖ ≤ 1 := .of_forall fun x => norm_indicator_one_le _ x
+     have h_prod_condA_indB_int : Integrable (μ[indA | mW] * indB) μ := by
+-      convert integrable_condExp.bdd_mul hIndB_int.aestronglyMeasurable hIndB_bdd using 2
+-      exact mul_comm _ _
++      have h : Integrable (indB * μ[indA | mW]) μ :=
++        (integrable_condExp (m := mW) (f := indA)).bdd_mul hIndB_int.aestronglyMeasurable hIndB_bdd
++      simpa only [mul_comm] using h
+     have h_step4 : μ[μ[indA | mW] * indB | mW] =ᵐ[μ] μ[indA | mW] * μ[indB | mW] :=
+       condExp_mul_of_stronglyMeasurable_left hCondExpA_stronglyMeas h_prod_condA_indB_int hIndB_int
+ 
+diff --git a/Exchangeability/DeFinetti/ViaMartingale/RevFiltration.lean b/Exchangeability/DeFinetti/ViaMartingale/RevFiltration.lean
+index 55310389..47b3859d 100644
+--- a/Exchangeability/DeFinetti/ViaMartingale/RevFiltration.lean
++++ b/Exchangeability/DeFinetti/ViaMartingale/RevFiltration.lean
+@@ -58,6 +58,7 @@ lemma revFiltration_le (X : ℕ → Ω → α) (hX : ∀ n, Measurable (X n)) (m
+ /-! ### Tail σ-Algebra -/
+ 
+ /-- The tail σ-algebra for a process X: ⋂ₙ σ(Xₙ, Xₙ₊₁, ...). -/
++@[instance_reducible]
+ def tailSigma (X : ℕ → Ω → α) : MeasurableSpace Ω :=
+   ⨅ m, revFiltration X m
+ 
+diff --git a/Exchangeability/DeFinetti/ViaMartingale/ShiftOperations.lean b/Exchangeability/DeFinetti/ViaMartingale/ShiftOperations.lean
+index 9adefd1b..56ab4882 100644
+--- a/Exchangeability/DeFinetti/ViaMartingale/ShiftOperations.lean
++++ b/Exchangeability/DeFinetti/ViaMartingale/ShiftOperations.lean
+@@ -113,7 +113,7 @@ lemma comap_le_comap_consRV (x : Ω → α) (t : Ω → ℕ → α) :
+ 
+ variable {X : ℕ → Ω → α}
+ 
+-@[measurability, fun_prop]
++@[fun_prop, fun_prop]
+ lemma measurable_shiftRV (hX : ∀ n, Measurable (X n)) {m : ℕ} :
+     Measurable (shiftRV X m) := by
+   classical
+diff --git a/Exchangeability/Ergodic/BirkhoffAvgCLM.lean b/Exchangeability/Ergodic/BirkhoffAvgCLM.lean
+index a372f4d3..6b049624 100644
+--- a/Exchangeability/Ergodic/BirkhoffAvgCLM.lean
++++ b/Exchangeability/Ergodic/BirkhoffAvgCLM.lean
+@@ -261,6 +261,7 @@ lemma birkhoffAvgCLM_coe_ae_eq_function_avg
+       -- Step 3: For each k, replace powCLM with function iteration
+       _ =ᵐ[μ] fun ω => ((n : ℝ)⁻¹) * ∑ k : Fin n, (fL2 : Ω → ℝ) (T^[k] ω) := by
+           apply Filter.EventuallyEq.mul .rfl
++          change (fun ω => ∑ k : Fin n, ((powCLM (koopman T hT_mp) k) fL2 : Ω → ℝ) ω) =ᵐ[μ] _
+           apply EventuallyEq.sum'
+           intro k
+           exact powCLM_koopman_coe_ae T hT_meas hT_mp k fL2
+diff --git a/Exchangeability/Ergodic/InvariantSigma.lean b/Exchangeability/Ergodic/InvariantSigma.lean
+index 3ea6d72d..18ffaf3a 100644
+--- a/Exchangeability/Ergodic/InvariantSigma.lean
++++ b/Exchangeability/Ergodic/InvariantSigma.lean
+@@ -101,9 +101,7 @@ lemma shiftInvariantSigma_aestronglyMeasurable_ae_shift_eq
+     (fun ω => f (shift ω)) =ᵐ[μ] f := by
+   classical
+   rcases hf with ⟨g, hg_meas, hfg⟩
+-  have hcomp :=
+-    (hσ.quasiMeasurePreserving).ae_eq_comp (μ := μ) (ν := μ)
+-      (f := shift (α := α)) (g := fun ω => f ω) (g' := fun ω => g ω) hfg
++  have hcomp := hσ.quasiMeasurePreserving.ae_eq_comp hfg
+   have hshift : (fun ω => g (shift ω)) =ᵐ[μ] g :=
+     EventuallyEq.of_eq (shiftInvariantSigma_measurable_shift_eq g hg_meas.measurable)
+   exact hcomp.trans <| hshift.trans hfg.symm
+diff --git a/Exchangeability/Ergodic/ShiftInvariantRepresentatives.lean b/Exchangeability/Ergodic/ShiftInvariantRepresentatives.lean
+index 04987a4b..2da4e31b 100644
+--- a/Exchangeability/Ergodic/ShiftInvariantRepresentatives.lean
++++ b/Exchangeability/Ergodic/ShiftInvariantRepresentatives.lean
+@@ -155,9 +155,7 @@ lemma ae_shift_invariance_on_rep
+     (fun ω => g (shift ω)) =ᵐ[μ] g := by
+   classical
+   have h1 : (fun ω => g (shift ω)) =ᵐ[μ] fun ω => f (shift ω) := by
+-    simpa [Function.comp_def] using
+-      (hσ.quasiMeasurePreserving.ae_eq_comp (μ := μ) (ν := μ)
+-        (f := shift) (g := g) (g' := f) hfg)
++    simpa [Function.comp_def] using hσ.quasiMeasurePreserving.ae_eq_comp hfg
+   have h2 : (fun ω => f (shift ω)) =ᵐ[μ] f := by
+     simpa [Function.comp] using hshift
+   have h3 : f =ᵐ[μ] g := hfg.symm
+diff --git a/Exchangeability/PathSpace/CylinderHelpers.lean b/Exchangeability/PathSpace/CylinderHelpers.lean
+index f884e75f..d875eadd 100644
+--- a/Exchangeability/PathSpace/CylinderHelpers.lean
++++ b/Exchangeability/PathSpace/CylinderHelpers.lean
+@@ -56,7 +56,7 @@ lemma tailCylinder_measurable {r : ℕ} {C : Fin r → Set α}
+     (hC : ∀ i, MeasurableSet (C i)) :
+     MeasurableSet (tailCylinder (α:=α) r C) := by
+   classical
+-  simp only [tailCylinder, Set.setOf_forall]
++  simp only [tailCylinder, Set.ofPred_forall]
+   exact MeasurableSet.iInter fun i => by
+     have : (fun f : ℕ → α => f (i.val + 1)) ⁻¹' C i = {f | f (i.1 + 1) ∈ C i} := by
+       ext f; simp [Set.mem_preimage]
+@@ -84,7 +84,7 @@ lemma finCylinder_measurable {r : ℕ} {C : Fin r → Set α}
+     (hC : ∀ i, MeasurableSet (C i)) :
+     MeasurableSet (finCylinder r C) := by
+   classical
+-  simp only [finCylinder, Set.setOf_forall]
++  simp only [finCylinder, Set.ofPred_forall]
+   exact MeasurableSet.iInter fun i => by
+     have : (fun f : Fin r → α => f i) ⁻¹' C i = {f | f i ∈ C i} := by
+       ext f; simp [Set.mem_preimage]
+@@ -96,7 +96,7 @@ lemma cylinder_measurable {r : ℕ} {C : Fin r → Set α}
+     (hC : ∀ i, MeasurableSet (C i)) :
+     MeasurableSet (cylinder (α:=α) r C) := by
+   classical
+-  simp only [cylinder, Set.setOf_forall]
++  simp only [cylinder, Set.ofPred_forall]
+   exact MeasurableSet.iInter fun i => by
+     have : (fun f : ℕ → α => f i.val) ⁻¹' C i = {f | f i ∈ C i} := by
+       ext f; simp [Set.mem_preimage]
+@@ -153,15 +153,15 @@ lemma firstRCylinder_measurable_ambient
+     MeasurableSet (firstRCylinder X r C) := by
+   classical
+   -- Directly as an intersection over `Fin r`.
+-  simp only [firstRCylinder, Set.setOf_forall]
++  simp only [firstRCylinder, Set.ofPred_forall]
+   exact MeasurableSet.iInter fun i => (hX i) (hC i)
+ 
+ /-- The firstRMap is measurable when all coordinates are measurable. -/
+-@[measurability]
++@[fun_prop]
+ lemma measurable_firstRMap
+     (X : ℕ → Ω → α) (r : ℕ) (hX : ∀ i, Measurable (X i)) :
+     Measurable (firstRMap X r) :=
+-  measurable_pi_lambda _ (fun i => hX i)
++  Measurable.of_eval (fun i => hX i)
+ 
+ /-- The first-r σ-algebra is a sub-σ-algebra of the ambient σ-algebra when coordinates are measurable. -/
+ lemma firstRSigma_le_ambient
+@@ -242,7 +242,7 @@ omit [MeasurableSpace α] in
+ @[simp] lemma drop_apply (f : ℕ → α) (n : ℕ) :
+     drop f n = f (n + 1) := rfl
+ 
+-@[measurability]
++@[fun_prop]
+ lemma measurable_drop : Measurable (drop : (ℕ → α) → (ℕ → α)) := by
+   rw [measurable_pi_iff]
+   intro n
+diff --git a/Exchangeability/PathSpace/Shift.lean b/Exchangeability/PathSpace/Shift.lean
+index 043e1ce2..5ec62e34 100644
+--- a/Exchangeability/PathSpace/Shift.lean
++++ b/Exchangeability/PathSpace/Shift.lean
+@@ -70,7 +70,7 @@ lemma shift_comp_shift : @shift α ∘ shift = fun ξ n => ξ (n + 2) := by
+ Since `(shift ξ) i = ξ (i + 1)`, this is the projection onto coordinate `(i + 1)`,
+ which is measurable by definition of the product σ-algebra.
+ -/
+-@[measurability]
++@[fun_prop]
+ lemma shift_measurable [MeasurableSpace α] : Measurable (@shift α) := by
+   -- A function to a pi type is measurable iff each component is measurable
+   rw [measurable_pi_iff]
+@@ -80,7 +80,7 @@ lemma shift_measurable [MeasurableSpace α] : Measurable (@shift α) := by
+   exact measurable_pi_apply (i + 1)
+ 
+ /-- Alternative name for `shift_measurable` (used in ergodic theory contexts). -/
+-@[measurability]
++@[fun_prop]
+ lemma measurable_shift [MeasurableSpace α] : Measurable (@shift α) := shift_measurable
+ 
+ /-- A set in the path space is **shift-invariant** if it equals its preimage under the shift.
+diff --git a/Exchangeability/Probability/CondExp.lean b/Exchangeability/Probability/CondExp.lean
+index 68f02325..5059eb3b 100644
+--- a/Exchangeability/Probability/CondExp.lean
++++ b/Exchangeability/Probability/CondExp.lean
+@@ -355,7 +355,7 @@ lemma condexp_indicator_inter_bridge
+      μ[B.indicator (fun _ => (1 : ℝ)) | m]) := by
+   classical
+   -- Install trimmed instances (IsFiniteMeasure is automatic via mathlib)
+-  haveI : SigmaFinite (μ.trim hm) := sigmaFinite_trim μ hm
++  have : SigmaFinite (μ.trim hm) := sigmaFinite_trim μ hm
+   -- Forward to the proven lemma
+   exact condExp_indicator_mul_indicator_of_condIndep hm hmF hmH hCI hA hB
+ 
+@@ -604,7 +604,7 @@ lemma condExp_mul_pullout {Ω : Type*} {m₀ : MeasurableSpace Ω} {μ : Measure
+   have hg_bound : ∀ᵐ ω ∂μ, ‖g ω‖ ≤ C := ae_of_all μ fun ω => (Real.norm_eq_abs _).le.trans (hC ω)
+ 
+   -- Provide typeclass instances explicitly (IsFiniteMeasure is automatic via mathlib)
+-  haveI : SigmaFinite (μ.trim hm) := sigmaFinite_trim μ hm
++  have : SigmaFinite (μ.trim hm) := sigmaFinite_trim μ hm
+ 
+   -- Now condExp_stronglyMeasurable_mul_of_bound can resolve instances
+   have h := condExp_stronglyMeasurable_mul_of_bound hm hg_strong hf C hg_bound
+diff --git a/Exchangeability/Probability/CondIndep/Bounded/Approximation.lean b/Exchangeability/Probability/CondIndep/Bounded/Approximation.lean
+index 4a9c7dfe..530e62b4 100644
+--- a/Exchangeability/Probability/CondIndep/Bounded/Approximation.lean
++++ b/Exchangeability/Probability/CondIndep/Bounded/Approximation.lean
+@@ -49,7 +49,7 @@ For proper L¹ convergence of conditional expectations, the mathlib approach is
+ 
+ The proof strategy is:
+ 1. **L¹ contraction**: condExp is an L¹ contraction, i.e., `eLpNorm (μ[g|m]) 1 μ ≤ eLpNorm g 1 μ`
+-   - In mathlib: `eLpNorm_one_condExp_le_eLpNorm` (in Real.lean)
++   - In mathlib: `eLpNorm_condExp_le_eLpNorm` (in Real.lean)
+ 2. **Linearity**: `μ[fn n - f | m] =ᵐ[μ] μ[fn n | m] - μ[f | m]` (by `condExp_sub`)
+ 3. **Apply contraction**: `eLpNorm (μ[fn n | m] - μ[f | m]) 1 μ ≤ eLpNorm (fn n - f) 1 μ → 0`
+ 4. **Convert norms**: The hypothesis uses lintegral of nnnorm, which equals eLpNorm with exponent 1
+@@ -201,7 +201,7 @@ lemma approx_bounded_measurable (μ : Measure α) [IsProbabilityMeasure μ]
+   · -- Case M < 0: contradiction since |f x| ≥ 0 > M always
+     -- The hypothesis hf_bdd : ∀ᵐ x ∂μ, |f x| ≤ M with M < 0 is impossible
+     -- since |f x| ≥ 0 for all x. This implies μ = 0, contradicting probability measure.
+-    push_neg at hM_nonneg
++    push Not at hM_nonneg
+     exfalso
+     have h_ae_false : ∀ᵐ x ∂μ, False := by
+       filter_upwards [hf_bdd] with x hx
+@@ -476,7 +476,7 @@ lemma integrable_condExp_mul_of_bounded
+     have h_bdd : ∀ᵐ ω ∂μ, |f ω| ≤ (M.toNNReal : ℝ) := by
+       filter_upwards [hf_bdd] with ω hω
+       rwa [Real.coe_toNNReal M hM_nn]
+-    have hbd := ae_bdd_condExp_of_ae_bdd (m := m) (R := M.toNNReal) h_bdd
++    have hbd := ae_bdd_abs_condExp_of_ae_bdd_abs (m := m) h_bdd
+     filter_upwards [hbd] with ω hω
+     rwa [Real.coe_toNNReal M hM_nn] at hω
+   -- bdd_mul (c := M) hg hf_asm hf_bdd gives Integrable (hf * hg)
+diff --git a/Exchangeability/Probability/CondIndep/Bounded/Extension.lean b/Exchangeability/Probability/CondIndep/Bounded/Extension.lean
+index 88ea00c2..9f07085f 100644
+--- a/Exchangeability/Probability/CondIndep/Bounded/Extension.lean
++++ b/Exchangeability/Probability/CondIndep/Bounded/Extension.lean
+@@ -175,7 +175,7 @@ lemma condIndep_simpleFunc_left
+           filter_upwards [] with ω
+           rw [Real.coe_toNNReal Mφ hMφ_nn]
+           simpa using hφ_bdd (Y ω)
+-        have hbd := ae_bdd_condExp_of_ae_bdd (m := mW) (R := Mφ.toNNReal) h_bdd
++        have hbd := ae_bdd_abs_condExp_of_ae_bdd_abs (m := mW) h_bdd
+         filter_upwards [hbd] with ω hω
+         rwa [Real.coe_toNNReal Mφ hMφ_nn] at hω
+ 
+@@ -250,7 +250,10 @@ lemma condIndep_simpleFunc_left
+             exact h_prod.abs
+           have h_rhs_int : Integrable (fun ω =>
+               Mφ * |μ[((sψ n) ∘ Z) | mW] ω - μ[(ψ ∘ Z) | mW] ω|) μ := by
+-            exact (integrable_condExp.sub integrable_condExp).abs.const_mul Mφ
++            have h_diff : Integrable (fun ω => μ[((sψ n) ∘ Z) | mW] ω - μ[(ψ ∘ Z) | mW] ω) μ :=
++              (integrable_condExp (m := mW) (f := (sψ n) ∘ Z)).sub
++                (integrable_condExp (m := mW) (f := ψ ∘ Z))
++            exact h_diff.abs.const_mul Mφ
+           calc ∫ ω, |(μ[(φ ∘ Y) | mW] ω) * (μ[((sψ n) ∘ Z) | mW] ω - μ[(ψ ∘ Z) | mW] ω)| ∂μ
+               ≤ ∫ ω, Mφ * |μ[((sψ n) ∘ Z) | mW] ω - μ[(ψ ∘ Z) | mW] ω| ∂μ := by
+                 exact integral_mono_ae h_lhs_int h_rhs_int h_bd
+@@ -373,7 +376,7 @@ lemma condIndep_simpleFunc_left
+ 
+   -- Hypothesis 1: IntegrableOn for g on finite mW-measurable sets
+   · intro s hs hμs
+-    haveI : Fact (μ s < ∞) := ⟨hμs⟩
++    have : Fact (μ s < ∞) := ⟨hμs⟩
+     have h1 : Integrable (μ[(φ ∘ Y) | mW]) μ := integrable_condExp
+     have h2 : Integrable (μ[(ψ ∘ Z) | mW]) μ := integrable_condExp
+     have hψZ_ce_bdd : ∀ᵐ ω ∂μ, |μ[(ψ ∘ Z) | mW] ω| ≤ Mψ := by
+@@ -384,7 +387,7 @@ lemma condIndep_simpleFunc_left
+         filter_upwards [hψ_bdd] with ω hω
+         rw [Real.coe_toNNReal Mψ hMψ_nn]
+         simpa using hω
+-      have hbd := ae_bdd_condExp_of_ae_bdd (m := mW) (R := Mψ.toNNReal) h_bdd
++      have hbd := ae_bdd_abs_condExp_of_ae_bdd_abs (m := mW) h_bdd
+       filter_upwards [hbd] with ω hω
+       rwa [Real.coe_toNNReal Mψ hMψ_nn] at hω
+     have hprod : Integrable (μ[(φ ∘ Y) | mW] * μ[(ψ ∘ Z) | mW]) μ := by
+@@ -565,7 +568,7 @@ lemma condIndep_bddMeas_extend_left
+           filter_upwards [hψ_bdd] with ω hω
+           rw [Real.coe_toNNReal Mψ hMψ_nn]
+           simpa using hω
+-        have hbd := ae_bdd_condExp_of_ae_bdd (m := mW) (R := Mψ.toNNReal) h_bdd
++        have hbd := ae_bdd_abs_condExp_of_ae_bdd_abs (m := mW) h_bdd
+         filter_upwards [hbd] with ω hω
+         rwa [Real.coe_toNNReal Mψ hMψ_nn] at hω
+ 
+@@ -651,7 +654,10 @@ lemma condIndep_bddMeas_extend_left
+             rw [abs_mul, abs_mul, mul_comm]
+           have h_rhs_int : Integrable (fun ω =>
+               Mψ * |μ[((sφ n) ∘ Y) | mW] ω - μ[(φ ∘ Y) | mW] ω|) μ := by
+-            exact (integrable_condExp.sub integrable_condExp).abs.const_mul Mψ
++            have h_diff : Integrable (fun ω => μ[((sφ n) ∘ Y) | mW] ω - μ[(φ ∘ Y) | mW] ω) μ :=
++              (integrable_condExp (m := mW) (f := (sφ n) ∘ Y)).sub
++                (integrable_condExp (m := mW) (f := φ ∘ Y))
++            exact h_diff.abs.const_mul Mψ
+           calc ∫ ω, |(μ[((sφ n) ∘ Y) | mW] ω - μ[(φ ∘ Y) | mW] ω) * μ[(ψ ∘ Z) | mW] ω| ∂μ
+               ≤ ∫ ω, Mψ * |μ[((sφ n) ∘ Y) | mW] ω - μ[(φ ∘ Y) | mW] ω| ∂μ := by
+                 exact integral_mono_ae h_lhs_int h_rhs_int h_bd
+@@ -768,16 +774,14 @@ lemma condIndep_bddMeas_extend_left
+     refine Integrable.bdd_mul (c := Mφ) hψZ_int (hφ_meas.comp hY).aestronglyMeasurable ?_
+     -- Need: ∀ᵐ ω ∂μ, ‖(φ ∘ Y) ω‖ ≤ Mφ
+     filter_upwards [hφ_bdd] with ω hω
+-    simp only [Function.comp_apply]
+-    rw [Real.norm_eq_abs]
+-    exact hω
++    simpa [Real.norm_eq_abs] using hω
+ 
+   -- Apply the uniqueness characterization lemma (gives g =ᵐ μ[f|m], need symm)
+   refine (ae_eq_condExp_of_forall_setIntegral_eq hmW_le hf_int ?_ ?_ ?_).symm
+ 
+   -- Hypothesis 1: IntegrableOn for g on finite mW-measurable sets
+   · intro s hs hμs
+-    haveI : Fact (μ s < ∞) := ⟨hμs⟩
++    have : Fact (μ s < ∞) := ⟨hμs⟩
+     -- Conditional expectations are integrable
+     have h1 : Integrable (μ[(φ ∘ Y) | mW]) μ := integrable_condExp
+     have h2 : Integrable (μ[(ψ ∘ Z) | mW]) μ := integrable_condExp
+@@ -793,7 +797,7 @@ lemma condIndep_bddMeas_extend_left
+           filter_upwards [hφ_bdd] with ω hω
+           rw [Real.coe_toNNReal Mφ hMφ_nn]
+           simpa using hω
+-        have hbd := ae_bdd_condExp_of_ae_bdd (m := mW) (R := Mφ.toNNReal) h_bdd
++        have hbd := ae_bdd_abs_condExp_of_ae_bdd_abs (m := mW) h_bdd
+         filter_upwards [hbd] with ω hω
+         rwa [Real.coe_toNNReal Mφ hMφ_nn] at hω
+       -- Apply Integrable.bdd_mul: g integrable, f ae strongly measurable and bounded
+diff --git a/Exchangeability/Probability/CondIndep/Bounded/Projection.lean b/Exchangeability/Probability/CondIndep/Bounded/Projection.lean
+index 0fe2935c..4a204e0f 100644
+--- a/Exchangeability/Probability/CondIndep/Bounded/Projection.lean
++++ b/Exchangeability/Probability/CondIndep/Bounded/Projection.lean
+@@ -110,7 +110,7 @@ lemma condExp_project_of_condIndep (μ : Measure Ω) [IsProbabilityMeasure μ]
+       · intro ⟨t, ht_mem, ht_eq⟩
+         -- t ∈ image2 (· ×ˢ ·) ... means ∃ B C, t = B ×ˢ C
+         -- ht_mem : t ∈ image2 (·×ˢ·) {B | MeasurableSet B} {C | MeasurableSet C}
+-        simp only [Set.mem_image2, Set.mem_setOf_eq] at ht_mem
++        simp only [Set.mem_image2, Set.mem_ofPred_eq] at ht_mem
+         obtain ⟨B, hB, C, hC, rfl⟩ := ht_mem
+         use B, C, hB, hC
+         -- Need: (Z,W)⁻¹(B ×ˢ C) = Z⁻¹B ∩ W⁻¹C
+@@ -119,7 +119,7 @@ lemma condExp_project_of_condIndep (μ : Measure Ω) [IsProbabilityMeasure μ]
+         simp only [Set.mem_inter_iff, Set.mem_preimage, Set.mem_prod]
+       · intro ⟨B, C, hB, hC, hs_eq⟩
+         -- s = Z⁻¹B ∩ W⁻¹C, need to show it's in the preimage image
+-        simp only [Set.mem_image, Set.mem_image2, Set.mem_setOf_eq]
++        simp only [Set.mem_image, Set.mem_image2, Set.mem_ofPred_eq]
+         use B ×ˢ C
+         refine ⟨⟨B, hB, C, hC, rfl⟩, ?_⟩
+         rw [hs_eq]
+diff --git a/Exchangeability/Probability/CondIndep/Indicator.lean b/Exchangeability/Probability/CondIndep/Indicator.lean
+index 802a3f28..bb192d92 100644
+--- a/Exchangeability/Probability/CondIndep/Indicator.lean
++++ b/Exchangeability/Probability/CondIndep/Indicator.lean
+@@ -302,15 +302,19 @@ lemma condIndep_indicator_simpleFunc (μ : Measure Ω) [IsProbabilityMeasure μ]
+             · exact hψ1_int
+             · exact ((measurable_const.indicator hA).comp hY).aestronglyMeasurable
+             · filter_upwards with ω
+-              simp only [Function.comp_apply, Set.indicator]
+-              by_cases h : Y ω ∈ A <;> simp [h]
++              change ‖A.indicator (fun _ => c) (Y ω)‖ ≤ |c|
++              by_cases h : Y ω ∈ A
++              · rw [Set.indicator_of_mem h]; exact le_of_eq (Real.norm_eq_abs c)
++              · rw [Set.indicator_of_notMem h]; simp
+           have h2_int : Integrable (((A.indicator (fun _ => c)) ∘ Y) * (ψ2 ∘ Z)) μ := by
+             refine Integrable.bdd_mul (c := |c|) ?_ ?_ ?_
+             · exact hψ2_int
+             · exact ((measurable_const.indicator hA).comp hY).aestronglyMeasurable
+             · filter_upwards with ω
+-              simp only [Function.comp_apply, Set.indicator]
+-              by_cases h : Y ω ∈ A <;> simp [h]
++              change ‖A.indicator (fun _ => c) (Y ω)‖ ≤ |c|
++              by_cases h : Y ω ∈ A
++              · rw [Set.indicator_of_mem h]; exact le_of_eq (Real.norm_eq_abs c)
++              · rw [Set.indicator_of_notMem h]; simp
+           exact condExp_add h1_int h2_int _
+       _ =ᵐ[μ] (μ[(A.indicator (fun _ => c)) ∘ Y | MeasurableSpace.comap W (by infer_instance)] * μ[ψ1 ∘ Z | MeasurableSpace.comap W (by infer_instance)])
+               + (μ[(A.indicator (fun _ => c)) ∘ Y | MeasurableSpace.comap W (by infer_instance)] * μ[ψ2 ∘ Z | MeasurableSpace.comap W (by infer_instance)]) :=
+diff --git a/Exchangeability/Probability/CondIndep/KallenbergIndicator.lean b/Exchangeability/Probability/CondIndep/KallenbergIndicator.lean
+index 54384de8..51a5d7f8 100644
+--- a/Exchangeability/Probability/CondIndep/KallenbergIndicator.lean
++++ b/Exchangeability/Probability/CondIndep/KallenbergIndicator.lean
+@@ -96,7 +96,7 @@ lemma condIndep_indicator_of_dropInfoY
+     exact hS_meas.preimage (hZ.prodMk hW)
+ 
+   -- SigmaFinite instance for trim (needed for condExp lemmas)
+-  haveI hσZW : SigmaFinite (μ.trim hmZW_le) := sigmaFinite_trim_of_le μ hmZW_le
++  have hσZW : SigmaFinite (μ.trim hmZW_le) := sigmaFinite_trim_of_le μ hmZW_le
+ 
+   -- Integrability of indicators (bounded by 1)
+   have hIndA_int : Integrable indA μ := (integrable_const 1).indicator (hA.preimage hY)
+@@ -166,7 +166,7 @@ lemma condIndep_indicator_of_dropInfoY
+       by_cases h : x ∈ Z ⁻¹' B <;> simp [h]
+     -- bdd_mul gives Integrable (indB * condExp) μ, convert using commutativity
+     have h : Integrable (indB * (μ[indA | mW])) μ :=
+-      integrable_condExp.bdd_mul hIndB_int.aestronglyMeasurable hIndB_bdd
++      (integrable_condExp (m := mW) (f := indA)).bdd_mul hIndB_int.aestronglyMeasurable hIndB_bdd
+     convert h using 1
+     ext ω
+     exact mul_comm _ _
+diff --git a/Exchangeability/Probability/ConditionalKernel/CondExpKernel.lean b/Exchangeability/Probability/ConditionalKernel/CondExpKernel.lean
+index 3f6dfb22..ed0b6c99 100644
+--- a/Exchangeability/Probability/ConditionalKernel/CondExpKernel.lean
++++ b/Exchangeability/Probability/ConditionalKernel/CondExpKernel.lean
+@@ -47,9 +47,8 @@ lemma condExp_indicator_eq_integral_condDistrib
+       =ᵐ[μ] fun a => ∫ y, B.indicator (fun _ => (1 : ℝ)) y ∂condDistrib ξ ζ μ (ζ a) := by
+     apply condExp_ae_eq_integral_condDistrib hζ hξ.aemeasurable
+     · exact StronglyMeasurable.indicator stronglyMeasurable_const hB
+-    · apply Integrable.indicator
+-      · exact integrable_const _
+-      · exact hξ hB
++    · change Integrable ((ξ ⁻¹' B).indicator (fun _ => (1 : ℝ))) μ
++      exact (integrable_const _).indicator (hξ hB)
+   -- Rewrite LHS: (fun a => B.indicator 1 (ξ a)) = (ξ ⁻¹' B).indicator 1
+   have hcomp : (ξ ⁻¹' B).indicator (fun _ => (1 : ℝ))
+       = fun a => B.indicator (fun _ => (1 : ℝ)) (ξ a) := rfl
+diff --git a/Exchangeability/Probability/InfiniteProduct.lean b/Exchangeability/Probability/InfiniteProduct.lean
+index 582ebfba..59301088 100644
+--- a/Exchangeability/Probability/InfiniteProduct.lean
++++ b/Exchangeability/Probability/InfiniteProduct.lean
+@@ -223,7 +223,7 @@ lemma cylinder_fintype {n : ℕ} :
+     _ = iidProduct ν (Set.pi (Finset.range n) fun i : ℕ => if h : i < n then s ⟨i, h⟩ else Set.univ) := by
+         congr 1
+         ext f
+-        simp only [Set.mem_setOf_eq, Set.mem_pi]
++        simp only [Set.mem_ofPred_eq, Set.mem_pi]
+         constructor
+         · intro hf i (hi : i ∈ Finset.range n)
+           have hi' : i < n := Finset.mem_range.mp hi
+diff --git a/Exchangeability/Probability/IntegrationHelpers.lean b/Exchangeability/Probability/IntegrationHelpers.lean
+index 336a8ddb..5ad8ef20 100644
+--- a/Exchangeability/Probability/IntegrationHelpers.lean
++++ b/Exchangeability/Probability/IntegrationHelpers.lean
+@@ -87,8 +87,8 @@ lemma eLpNorm_one_eq_integral_abs
+     {μ : Measure Ω} [IsFiniteMeasure μ]
+     {f : Ω → ℝ} (hf : Integrable f μ) :
+     eLpNorm f 1 μ = ENNReal.ofReal (∫ ω, |f ω| ∂μ) := by
+-  simp only [eLpNorm_one_eq_lintegral_enorm, ← ofReal_integral_norm_eq_lintegral_enorm hf,
+-    Real.norm_eq_abs]
++  simp only [eLpNorm_one_eq_lintegral_eNorm hf.aestronglyMeasurable,
++    ← ofReal_integral_norm_eq_lintegral_enorm hf, Real.norm_eq_abs]
+ 
+ /-- **L² convergence implies L¹ convergence for uniformly bounded functions.**
+ 
+diff --git a/Exchangeability/Probability/LpNormHelpers.lean b/Exchangeability/Probability/LpNormHelpers.lean
+index 245bd492..70e55ec6 100644
+--- a/Exchangeability/Probability/LpNormHelpers.lean
++++ b/Exchangeability/Probability/LpNormHelpers.lean
+@@ -67,8 +67,8 @@ lemma eLpNorm_two_sq_eq_integral_sq
+ 
+   -- Use the fundamental relationship for p = 2
+   -- eLpNorm f p μ ^ p = ∫⁻ ‖f‖^p when p ≠ 0, ∞
+-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (by norm_num : (2 : ℝ≥0∞) ≠ 0)
+-      (by norm_num : (2 : ℝ≥0∞) ≠ ∞)]
++  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (by norm_num : (2 : ℝ≥0∞) ≠ 0)
++      (by norm_num : (2 : ℝ≥0∞) ≠ ∞) hf.aestronglyMeasurable]
+ 
+   -- Simplify: ENNReal.toReal 2 = 2, so we have ((∫⁻ ‖f‖² )^(1/2)).toReal²
+   simp only [ENNReal.toReal_ofNat]
+@@ -109,7 +109,7 @@ lemma eLpNorm_two_sq_eq_integral_sq
+     exact sq_nonneg _
+   · -- AE measurability
+     apply AEStronglyMeasurable.pow
+-    exact hf.1.norm
++    exact hf.aestronglyMeasurable.norm
+ 
+ /-- **L² norm bound from integral bound.**
+ 
+@@ -140,7 +140,7 @@ lemma eLpNorm_lt_of_integral_sq_lt
+ 
+   -- Convert back to ENNReal
+   -- Use that eLpNorm f 2 μ < ∞ (since f ∈ MemLp), so toReal is order-preserving
+-  have h_lt_top : eLpNorm f 2 μ < ∞ := hf.2
++  have h_lt_top : eLpNorm f 2 μ < ∞ := hf.eLpNorm_lt_top
+   rw [← ENNReal.ofReal_toReal (ne_of_lt h_lt_top)]
+   exact ENNReal.ofReal_lt_ofReal_iff hr |>.mpr h_toReal_lt
+ 
+diff --git a/Exchangeability/Probability/Martingale/Crossings.lean b/Exchangeability/Probability/Martingale/Crossings.lean
+index dba19cd3..3563b305 100644
+--- a/Exchangeability/Probability/Martingale/Crossings.lean
++++ b/Exchangeability/Probability/Martingale/Crossings.lean
+@@ -117,7 +117,7 @@ lemma hitting_congr {Ω β : Type*} {u v : ℕ → Ω → β} {s : Set β} {n m
+     simp only [if_pos hex, if_pos hex']
+     congr 1
+     ext k
+-    simp only [Set.mem_inter_iff, Set.mem_setOf_eq]
++    simp only [Set.mem_inter_iff, Set.mem_ofPred_eq]
+     constructor
+     · intro ⟨hk_Icc, hk_mem⟩
+       refine ⟨hk_Icc, ?_⟩
+@@ -164,7 +164,7 @@ lemma upcrossingsBefore_congr {Ω : Type*} {a b : ℝ} {f g : ℕ → Ω → ℝ
+   simp only [upcrossingsBefore]
+   congr 1
+   ext k
+-  simp only [Set.mem_setOf_eq]
++  simp only [Set.mem_ofPred_eq]
+   rw [upperCrossingTime_congr h]
+ 
+ /-- Index is bounded by completion time when upperCrossingTime < N.
+@@ -218,13 +218,13 @@ lemma upBefore_le_downBefore_rev_succ
+   by_cases hemp : {n | upperCrossingTime a b X N n ω < N}.Nonempty
+   · have hbdd1 : BddAbove {n | upperCrossingTime a b X N n ω < N} := by
+       use N
+-      simp only [mem_upperBounds, Set.mem_setOf_eq]
++      simp only [mem_upperBounds, Set.mem_ofPred_eq]
+       intro n hn
+       exact Nat.le_of_lt (upperCrossingTime_lt_imp_index_lt hab hn)
+ 
+     have hbdd2 : BddAbove {n | upperCrossingTime (-b) (-a) (negProcess (revProcess X N)) (N+1) n ω < N+1} := by
+       use N + 1
+-      simp only [mem_upperBounds, Set.mem_setOf_eq]
++      simp only [mem_upperBounds, Set.mem_ofPred_eq]
+       intro n hn
+       have h_neg : -b < -a := by linarith
+       exact Nat.le_of_lt (upperCrossingTime_lt_imp_index_lt h_neg hn)
+@@ -232,7 +232,7 @@ lemma upBefore_le_downBefore_rev_succ
+     have hsub : {n | upperCrossingTime a b X N n ω < N} ⊆
+                 {n | upperCrossingTime (-b) (-a) (negProcess (revProcess X N)) (N+1) n ω < N+1} := by
+       intro n hn
+-      simp only [Set.mem_setOf_eq] at hn ⊢
++      simp only [Set.mem_ofPred_eq] at hn ⊢
+       -- With horizon N+1, the bijection works: crossings completing at time N are now counted
+       -- since N < N+1. The proof follows the same structure as upBefore_le_downBefore_rev
+       -- but the boundary issue is resolved.
+@@ -282,7 +282,7 @@ lemma upcrossings_bdd_uniform
+   have hL1_bdd : ∀ N n, eLpNorm (revCEFinite (μ := μ) f 𝔽 N n) 1 μ ≤ eLpNorm f 1 μ := by
+     intro N n
+     simp only [revCEFinite]
+-    exact eLpNorm_one_condExp_le_eLpNorm f
++    exact eLpNorm_condExp_le_eLpNorm f le_rfl
+ 
+   -- For each N, revCEFinite is a martingale, hence a submartingale
+   have h_submart : ∀ N, Submartingale (fun n => revCEFinite (μ := μ) f 𝔽 N n)
+@@ -315,7 +315,8 @@ lemma upcrossings_bdd_uniform
+             -- Convert lintegral to eLpNorm and use hL1_bdd
+             have : ∫⁻ ω, ENNReal.ofReal |revCEFinite (μ := μ) f 𝔽 N M ω| ∂μ =
+                    eLpNorm (revCEFinite (μ := μ) f 𝔽 N M) 1 μ := by
+-              rw [eLpNorm_one_eq_lintegral_enorm]
++              dsimp only [revCEFinite]
++              rw [eLpNorm_one_eq_lintegral_eNorm (stronglyMeasurable_condExp.mono (h_le _)).aestronglyMeasurable]
+               congr 1; ext ω
+               exact (Real.enorm_eq_ofReal_abs _).symm
+             rw [this]
+@@ -380,7 +381,7 @@ lemma condExp_exists_ae_limit_antitone
+ 
+   -- First, extract the L¹ bound
+   have hL1_bdd : ∀ n, eLpNorm (μ[f | 𝔽 n]) 1 μ ≤ eLpNorm f 1 μ :=
+-    fun n => eLpNorm_one_condExp_le_eLpNorm _
++    fun n => eLpNorm_condExp_le_eLpNorm _ le_rfl
+ 
+   -- Extract finite L¹ bound
+   have hf_memLp : MemLp f 1 μ := memLp_one_iff_integrable.2 hf
+@@ -389,14 +390,9 @@ lemma condExp_exists_ae_limit_antitone
+   have hR : eLpNorm f 1 μ = ↑R := (ENNReal.coe_toNNReal hf_Lp_ne_top).symm
+ 
+   -- Step 1: Show bounded liminf
+-  have hbdd_liminf : ∀ᵐ ω ∂μ, (liminf (fun n => ENorm.enorm (μ[f | 𝔽 n] ω)) atTop) < ⊤ := by
+-    refine ae_bdd_liminf_atTop_of_eLpNorm_bdd (R := R) one_ne_zero (fun n => ?_) (fun n => ?_)
+-    · -- Measurability
+-      exact stronglyMeasurable_condExp.measurable.mono (h_le n) le_rfl
+-    · -- Bound
+-      calc eLpNorm (μ[f | 𝔽 n]) 1 μ
+-          ≤ eLpNorm f 1 μ := hL1_bdd n
+-        _ = R := hR
++  have hbdd_liminf : ∀ᵐ ω ∂μ, (liminf (fun n => ENorm.enorm (μ[f | 𝔽 n] ω)) atTop) < ⊤ :=
++    ae_bdd_liminf_atTop_of_eLpNorm_bdd one_ne_zero
++      ((iSup_le hL1_bdd).trans_lt hf_memLp.eLpNorm_lt_top)
+ 
+   -- Step 2: Show finite upcrossings using L¹-boundedness
+   -- Strategy: Use the fact that L¹-bounded sequences with reverse martingale structure
+@@ -632,7 +628,10 @@ lemma condExp_exists_ae_limit_antitone
+     filter_upwards [hbdd_liminf, hupcross] with ω hω₁ hω₂
+     -- Convert enorm bound to nnnorm bound (they're equal via coercion)
+     have hω₁' : (liminf (fun n => ENNReal.ofNNReal (nnnorm (μ[f | 𝔽 n] ω))) atTop) < ⊤ := by
+-      simpa only [enorm_eq_nnnorm] using hω₁  -- ‖x‖ₑ = ↑‖x‖₊
++      have heq : (fun n => ENNReal.ofNNReal (nnnorm (μ[f | 𝔽 n] ω))) =
++          (fun n => ENorm.enorm (μ[f | 𝔽 n] ω)) := by
++        funext n; exact (enorm_eq_nnnorm _).symm
++      simpa only [heq] using hω₁
+     exact tendsto_of_uncrossing_lt_top hω₁' hω₂
+ 
+   -- Step 4: Define the limit function using classical choice
+@@ -688,7 +687,9 @@ lemma condExp_exists_ae_limit_antitone
+                     congr 1; ext ω
+                     rw [Real.enorm_eq_ofReal_abs]
+                     simp only [Real.norm_eq_abs]
+-                _ = eLpNorm (μ[f | 𝔽 n]) 1 μ := MeasureTheory.eLpNorm_one_eq_lintegral_enorm.symm
++                _ = eLpNorm (μ[f | 𝔽 n]) 1 μ :=
++                    (MeasureTheory.eLpNorm_one_eq_lintegral_eNorm
++                      ((stronglyMeasurable_condExp.mono (h_le n)).aestronglyMeasurable)).symm
+                 _ ≤ eLpNorm f 1 μ := hL1_bdd n
+                 _ = ↑R := hR
+                 _ < b := hb
+@@ -876,10 +877,7 @@ lemma ae_limit_is_condexp_iInf
+       have : μ[Xlim | F_inf] - Y
+               = (μ[Xlim | F_inf] - μ[Xn n | F_inf]) + (μ[Xn n | F_inf] - Y) := by ring
+       rw [this]
+-      refine eLpNorm_add_le ?_ ?_ ?_
+-      · exact (integrable_condExp.sub integrable_condExp).aestronglyMeasurable
+-      · exact (integrable_condExp.sub integrable_condExp).aestronglyMeasurable
+-      · norm_num
++      exact eLpNorm_add_le (by norm_num)
+ 
+     -- Second term is 0 by tower property
+     have hzero : eLpNorm (μ[Xn n | F_inf] - Y) 1 μ = 0 := by
+@@ -895,7 +893,7 @@ lemma ae_limit_is_condexp_iInf
+         exact (condExp_sub hXlimint integrable_condExp F_inf).symm
+       -- contraction: ‖μ[g|F]‖₁ ≤ ‖g‖₁
+       rw [eLpNorm_congr_ae hsub]
+-      exact eLpNorm_one_condExp_le_eLpNorm _
++      exact eLpNorm_condExp_le_eLpNorm _ le_rfl
+ 
+     -- Combine: triangle + zero + contraction
+     calc eLpNorm (μ[Xlim | F_inf] - Y) 1 μ
+@@ -912,7 +910,7 @@ lemma ae_limit_is_condexp_iInf
+       -- Constant ≤ sequence → 0 means constant = 0
+       have : ∀ n, eLpNorm (μ[Xlim | F_inf] - Y) 1 μ ≤ eLpNorm (Xlim - Xn n) 1 μ := h_bound
+       exact le_of_tendsto_of_tendsto tendsto_const_nhds hL1_conv_Xn (Eventually.of_forall this)
+-    rw [eLpNorm_eq_zero_iff (integrable_condExp.sub integrable_condExp).aestronglyMeasurable one_ne_zero] at h_norm_zero
++    rw [eLpNorm_eq_zero_iff one_ne_zero] at h_norm_zero
+     -- h_norm_zero : μ[Xlim | F_inf] - Y =ᵐ 0
+     filter_upwards [h_norm_zero] with ω hω
+     simp only [Pi.zero_apply] at hω
+diff --git a/Exchangeability/Probability/Martingale/Reverse.lean b/Exchangeability/Probability/Martingale/Reverse.lean
+index b832ed8c..92d7fee9 100644
+--- a/Exchangeability/Probability/Martingale/Reverse.lean
++++ b/Exchangeability/Probability/Martingale/Reverse.lean
+@@ -89,6 +89,6 @@ This is a standard property: `‖μ[f | m]‖₁ ≤ ‖f‖₁`. -/
+ lemma eLpNorm_one_condExp_le_of_integrable
+     {m : MeasurableSpace Ω} (f : Ω → ℝ) (_hf : Integrable f μ) :
+     eLpNorm (μ[f | m]) 1 μ ≤ eLpNorm f 1 μ :=
+-  eLpNorm_one_condExp_le_eLpNorm f
++  eLpNorm_condExp_le_eLpNorm f le_rfl
+ 
+ end Exchangeability.Probability
+diff --git a/Exchangeability/Probability/MartingaleExtras.lean b/Exchangeability/Probability/MartingaleExtras.lean
+index 447363cb..e6dc68e1 100644
+--- a/Exchangeability/Probability/MartingaleExtras.lean
++++ b/Exchangeability/Probability/MartingaleExtras.lean
+@@ -73,7 +73,7 @@ lemma revCE_L1_bdd
+     ∀ n, eLpNorm (revCE μ F f n) 1 μ ≤ eLpNorm f 1 μ := by
+   intro n
+   simp only [revCE]
+-  exact eLpNorm_one_condExp_le_eLpNorm f
++  exact eLpNorm_condExp_le_eLpNorm f le_rfl
+ 
+ /-! ## de la Vallée-Poussin Infrastructure -/
+ 
+diff --git a/Exchangeability/Probability/MeasureKernels.lean b/Exchangeability/Probability/MeasureKernels.lean
+index 47bb3cc6..4ff1ca20 100644
+--- a/Exchangeability/Probability/MeasureKernels.lean
++++ b/Exchangeability/Probability/MeasureKernels.lean
+@@ -87,7 +87,7 @@ lemma rectangles_isPiSystem {m : ℕ} {α : Type*} [MeasurableSpace α] :
+   · intro i
+     exact (hB₁_meas i).inter (hB₂_meas i)
+   · ext x
+-    simp only [Set.mem_inter_iff, Set.mem_setOf_eq]
++    simp only [Set.mem_inter_iff, Set.mem_ofPred_eq]
+     constructor
+     · intro ⟨h₁, h₂⟩ i
+       exact ⟨h₁ i, h₂ i⟩
+@@ -128,7 +128,7 @@ lemma rectangles_generate_pi_sigma {m : ℕ} {α : Type*} [MeasurableSpace α] :
+       · exact fun i _ => hB_meas i
+       · rw [univ_pi_eq_setOf_forall]; exact hS.symm
+     · intro ⟨B, hB_mem, hS⟩
+-      simp only [Set.mem_pi, Set.mem_univ, Set.mem_setOf_eq] at hB_mem hS
++      simp only [Set.mem_pi, Set.mem_univ, Set.mem_ofPred_eq] at hB_mem hS
+       use B
+       constructor
+       · exact fun i => hB_mem i (Set.mem_univ i)
+@@ -198,7 +198,7 @@ lemma measurable_measure_pi {Ω α : Type*} [MeasurableSpace Ω] [MeasurableSpac
+   have hκ_prob : ∀ ω, IsProbabilityMeasure (κ ω) := by
+     intro ω
+     classical
+-    haveI : ∀ _ : Fin m, IsProbabilityMeasure (ν ω) := fun _ => hν_prob ω
++    have : ∀ _ : Fin m, IsProbabilityMeasure (ν ω) := fun _ => hν_prob ω
+     simp only [κ]
+     infer_instance
+ 
+diff --git a/Exchangeability/Probability/SigmaAlgebraHelpers.lean b/Exchangeability/Probability/SigmaAlgebraHelpers.lean
+index 37f3a55a..10385718 100644
+--- a/Exchangeability/Probability/SigmaAlgebraHelpers.lean
++++ b/Exchangeability/Probability/SigmaAlgebraHelpers.lean
+@@ -88,7 +88,7 @@ lemma aestronglyMeasurable_iInf_antitone
+       intro n
+       have h_le_N : m (n + N) ≤ m N := h_anti (Nat.le_add_left N n)
+       exact Measurable.mono (hg_meas (n + N)) h_le_N le_rfl
+-    haveI : MeasurableSpace α := m N
++    have : MeasurableSpace α := m N
+     exact Measurable.liminf hg_meas_shifted
+ 
+   -- Now conclude Measurable[⨅ N, m N] h
+@@ -114,7 +114,7 @@ lemma aestronglyMeasurable_iInf_antitone
+ 
+   -- Step 5: Convert Measurable to StronglyMeasurable (for ℝ)
+   have h_sm : @MeasureTheory.StronglyMeasurable α ℝ _ (⨅ N, m N) h := by
+-    haveI : MeasurableSpace α := ⨅ N, m N
++    have : MeasurableSpace α := ⨅ N, m N
+     exact h_meas.stronglyMeasurable
+ 
+   -- Step 6: Conclude AEStronglyMeasurable
+@@ -139,7 +139,7 @@ lemma aestronglyMeasurable_sub_of_tendsto_ae
+   let h := fun x => Filter.atTop.limsup (fun n => f n x)
+   -- h is Measurable[m] by Measurable.limsup
+   have h_meas : @Measurable α ℝ m _ h := by
+-    haveI : MeasurableSpace α := m
++    have : MeasurableSpace α := m
+     exact Measurable.limsup hf_meas
+   -- h = g a.e. because on the convergence set, limsup = lim = g
+   have h_ae_eq : h =ᵐ[μ] g := by
+@@ -147,7 +147,7 @@ lemma aestronglyMeasurable_sub_of_tendsto_ae
+     exact Filter.Tendsto.limsup_eq hx
+   -- Convert Measurable[m] h to StronglyMeasurable[m] h (for ℝ)
+   have h_sm : @MeasureTheory.StronglyMeasurable α ℝ _ m h := by
+-    haveI : MeasurableSpace α := m
++    have : MeasurableSpace α := m
+     exact h_meas.stronglyMeasurable
+   -- Conclude AEStronglyMeasurable[m] g using h as witness
+   exact ⟨h, h_sm, h_ae_eq.symm⟩
+diff --git a/Exchangeability/Probability/TimeReversalCrossing.lean b/Exchangeability/Probability/TimeReversalCrossing.lean
+index 75fb2dd2..c0a7d50f 100644
+--- a/Exchangeability/Probability/TimeReversalCrossing.lean
++++ b/Exchangeability/Probability/TimeReversalCrossing.lean
+@@ -59,7 +59,7 @@ private lemma lowerCrossingTime_lt_upperCrossingTime_succ' {Ω : Type*} {a b : 
+   have h_le : lowerCrossingTime a b f N n ω ≤ upperCrossingTime a b f N (n+1) ω :=
+     lowerCrossingTime_le_upperCrossingTime_succ
+   by_contra hge
+-  push_neg at hge
++  push Not at hge
+   have h_eq : lowerCrossingTime a b f N n ω = upperCrossingTime a b f N (n+1) ω :=
+     le_antisymm h_le hge
+   have h_neq' : lowerCrossingTime a b f N n ω ≠ N := h_eq ▸ h_neq
+diff --git a/Exchangeability/Probability/TripleLawDropInfo/DropInfo.lean b/Exchangeability/Probability/TripleLawDropInfo/DropInfo.lean
+index a3358deb..453f9c70 100644
+--- a/Exchangeability/Probability/TripleLawDropInfo/DropInfo.lean
++++ b/Exchangeability/Probability/TripleLawDropInfo/DropInfo.lean
+@@ -90,9 +90,9 @@ lemma condExp_indicator_eq_of_law_eq_of_comap_le
+   -- σ-algebra relationships
+   have hmW_le : mW ≤ _ := measurable_iff_comap_le.mp hW
+   have hmW'_le : mW' ≤ _ := measurable_iff_comap_le.mp hW'
+-  haveI hσW : SigmaFinite (μ.trim hmW_le) :=
++  have hσW : SigmaFinite (μ.trim hmW_le) :=
+     (inferInstance : IsFiniteMeasure (μ.trim hmW_le)).toSigmaFinite
+-  haveI hσW' : SigmaFinite (μ.trim hmW'_le) :=
++  have hσW' : SigmaFinite (μ.trim hmW'_le) :=
+     (inferInstance : IsFiniteMeasure (μ.trim hmW'_le)).toSigmaFinite
+ 
+   -- Integrability of indicator
+diff --git a/Exchangeability/Tail/CondExpShiftInvariance.lean b/Exchangeability/Tail/CondExpShiftInvariance.lean
+index 7fa4279c..f8742331 100644
+--- a/Exchangeability/Tail/CondExpShiftInvariance.lean
++++ b/Exchangeability/Tail/CondExpShiftInvariance.lean
+@@ -87,14 +87,14 @@ lemma condExp_shift_eq_condExp
+         have hS : MeasurableSet S := measurable_pi_apply 0 hs
+         have h_preimage_n1 : X (n + 1) ⁻¹' s = (fun ω (i : Fin 1) => X ((n + 1) + i.val) ω) ⁻¹' S := by
+           ext ω
+-          simp only [Set.mem_preimage, Set.mem_setOf_eq, S, Fin.val_zero, add_zero]
++          simp only [Set.mem_preimage, Set.mem_ofPred_eq, S, Fin.val_zero, add_zero]
+         have h_preimage_0 : X 0 ⁻¹' s = (fun ω (i : Fin 1) => X i.val ω) ⁻¹' S := by
+           ext ω
+-          simp only [Set.mem_preimage, Set.mem_setOf_eq, S, Fin.val_zero]
++          simp only [Set.mem_preimage, Set.mem_ofPred_eq, S, Fin.val_zero]
+         have h_meas_n1 : Measurable (fun ω (i : Fin 1) => X ((n + 1) + i.val) ω) :=
+-          measurable_pi_lambda _ (fun i => hX_meas ((n + 1) + i.val))
++          Measurable.of_eval (fun i => hX_meas ((n + 1) + i.val))
+         have h_meas_0 : Measurable (fun ω (i : Fin 1) => X i.val ω) :=
+-          measurable_pi_lambda _ (fun i => hX_meas i.val)
++          Measurable.of_eval (fun i => hX_meas i.val)
+         rw [Measure.map_apply (hX_meas (n + 1)) hs, Measure.map_apply (hX_meas 0) hs]
+         rw [h_preimage_n1, h_preimage_0]
+         have h_eq := congrFun (congrArg (·.toOuterMeasure) h1) S
+@@ -121,11 +121,11 @@ lemma condExp_shift_eq_condExp
+       exact (hX_meas k).comap_le)
+ 
+     -- σ-finiteness of trimmed measure (automatic for probability measures)
+-    haveI h_finite : IsFiniteMeasure (μ.trim h_le) := by
++    have h_finite : IsFiniteMeasure (μ.trim h_le) := by
+       constructor
+       rw [trim_measurableSet_eq h_le MeasurableSet.univ]
+       exact measure_lt_top μ Set.univ
+-    haveI : SigmaFinite (μ.trim h_le) := @IsFiniteMeasure.toSigmaFinite _ _ _ h_finite
++    have : SigmaFinite (μ.trim h_le) := @IsFiniteMeasure.toSigmaFinite _ _ _ h_finite
+ 
+     -- Use ae_eq_condExp_of_forall_setIntegral_eq
+     apply ae_eq_condExp_of_forall_setIntegral_eq h_le hf_int
+diff --git a/Exchangeability/Tail/ShiftInvariantMeasure.lean b/Exchangeability/Tail/ShiftInvariantMeasure.lean
+index a97edf6a..8f6765f0 100644
+--- a/Exchangeability/Tail/ShiftInvariantMeasure.lean
++++ b/Exchangeability/Tail/ShiftInvariantMeasure.lean
+@@ -84,11 +84,11 @@ lemma tailSigma_shift_invariant_for_contractable
+ 
+   -- Both are probability measures
+   have h_meas_shifted : Measurable (fun ω i => X (1 + i) ω) :=
+-    measurable_pi_lambda _ (fun i => hX_meas (1 + i))
++    Measurable.of_eval (fun i => hX_meas (1 + i))
+   have h_meas_orig : Measurable (fun ω i => X i ω) :=
+-    measurable_pi_lambda _ hX_meas
+-  haveI : IsProbabilityMeasure ν₁ := Measure.isProbabilityMeasure_map h_meas_shifted.aemeasurable
+-  haveI : IsProbabilityMeasure ν₂ := Measure.isProbabilityMeasure_map h_meas_orig.aemeasurable
++    Measurable.of_eval hX_meas
++  have : IsProbabilityMeasure ν₁ := inferInstance
++  have : IsProbabilityMeasure ν₂ := inferInstance
+ 
+   -- Apply finite marginals theorem
+   apply Exchangeability.measure_eq_of_fin_marginals_eq_prob (α := α)
+@@ -198,9 +198,9 @@ private lemma setIntegral_cylinder_eq
+   have hC_C' : C' = {ω | (fun i => X (N + i.val) ω) ∈ S} := rfl
+ 
+   have hσ_meas : Measurable (fun ω i => X (σ i) ω) :=
+-    measurable_pi_lambda _ (fun i => hX_meas (σ i))
++    Measurable.of_eval (fun i => hX_meas (σ i))
+   have hτ_meas : Measurable (fun ω i => X (τ i) ω) :=
+-    measurable_pi_lambda _ (fun i => hX_meas (τ i))
++    Measurable.of_eval (fun i => hX_meas (τ i))
+ 
+   have hσ_0 : σ ⟨0, by omega⟩ = k + 1 := by simp only [σ, ↓reduceIte]
+   have hτ_0 : τ ⟨0, by omega⟩ = 0 := by simp only [τ, ↓reduceIte]
+@@ -215,7 +215,7 @@ private lemma setIntegral_cylinder_eq
+ 
+   have hS_σ : ∀ ω, ((fun i : Fin (M + 2) => X (σ ⟨i.val + 1, by omega⟩) ω) ∈ S) ↔ ω ∈ C' := by
+     intro ω
+-    simp only [Set.mem_setOf_eq, C']
++    simp only [Set.mem_ofPred_eq, C']
+     have hfun : (fun i : Fin (M + 2) => X (σ ⟨i.val + 1, by omega⟩) ω)
+         = fun i : Fin (M + 2) => X (N + i.val) ω := by
+       funext i; rw [hσ_tail i]
+@@ -223,7 +223,7 @@ private lemma setIntegral_cylinder_eq
+ 
+   have hS_τ : ∀ ω, ((fun i : Fin (M + 2) => X (τ ⟨i.val + 1, by omega⟩) ω) ∈ S) ↔ ω ∈ C' := by
+     intro ω
+-    simp only [Set.mem_setOf_eq, C']
++    simp only [Set.mem_ofPred_eq, C']
+     have hfun : (fun i : Fin (M + 2) => X (τ ⟨i.val + 1, by omega⟩) ω)
+         = fun i : Fin (M + 2) => X (N + i.val) ω := by
+       funext i; rw [hτ_tail i]
+@@ -253,7 +253,7 @@ private lemma setIntegral_cylinder_eq
+ 
+   have hC'_meas : MeasurableSet C' := by
+     apply MeasurableSet.preimage _hS
+-    exact measurable_pi_lambda _ (fun i => hX_meas (N + i.val))
++    exact Measurable.of_eval (fun i => hX_meas (N + i.val))
+ 
+   have h_ind_eq : ∀ (h : α → ℝ) (ω : Ω),
+       C'.indicator (fun ω => h (X 0 ω)) ω = h (X 0 ω) * (C'.indicator 1 ω) := by
+@@ -285,16 +285,14 @@ private lemma setIntegral_cylinder_eq
+           apply Measurable.aestronglyMeasurable
+           apply Measurable.mul
+           · exact hf_meas.comp (measurable_pi_apply _)
+-          · apply Measurable.indicator measurable_const
+-            exact MeasurableSet.preimage _hS (measurable_pi_lambda _ (fun i => measurable_pi_apply _))
++          · exact (measurable_const.indicator _hS).comp (Measurable.of_eval (fun i => measurable_pi_apply _))
+     _ = ∫ z, g z ∂(Measure.map (fun ω i => X (τ i) ω) μ) := by rw [h_eq]
+     _ = ∫ ω, g (fun i => X (τ i) ω) ∂μ := by
+           rw [← integral_map hτ_meas.aemeasurable]
+           apply Measurable.aestronglyMeasurable
+           apply Measurable.mul
+           · exact hf_meas.comp (measurable_pi_apply _)
+-          · apply Measurable.indicator measurable_const
+-            exact MeasurableSet.preimage _hS (measurable_pi_lambda _ (fun i => measurable_pi_apply _))
++          · exact (measurable_const.indicator _hS).comp (Measurable.of_eval (fun i => measurable_pi_apply _))
+     _ = ∫ ω, f (X 0 ω) * (C'.indicator 1 ω) ∂μ := by
+           apply integral_congr_ae
+           filter_upwards with ω
+@@ -340,16 +338,16 @@ lemma setIntegral_comp_shift_eq
+       let S : Set (Fin 1 → α) := {g | g 0 ∈ s}
+       have hS : MeasurableSet S := measurable_pi_apply 0 hs
+       have h_meas_k1 : Measurable (fun ω (i : Fin 1) => X ((k + 1) + i.val) ω) :=
+-        measurable_pi_lambda _ (fun i => hX_meas ((k + 1) + i.val))
++        Measurable.of_eval (fun i => hX_meas ((k + 1) + i.val))
+       have h_meas_0 : Measurable (fun ω (i : Fin 1) => X i.val ω) :=
+-        measurable_pi_lambda _ (fun i => hX_meas i.val)
++        Measurable.of_eval (fun i => hX_meas i.val)
+       rw [Measure.map_apply (hX_meas (k + 1)) hs, Measure.map_apply (hX_meas 0) hs]
+       have h_pre_k1 : X (k + 1) ⁻¹' s = (fun ω (i : Fin 1) => X ((k + 1) + i.val) ω) ⁻¹' S := by
+         ext ω
+-        simp only [Set.mem_preimage, Set.mem_setOf_eq, S, Fin.val_zero, add_zero]
++        simp only [Set.mem_preimage, Set.mem_ofPred_eq, S, Fin.val_zero, add_zero]
+       have h_pre_0 : X 0 ⁻¹' s = (fun ω (i : Fin 1) => X i.val ω) ⁻¹' S := by
+         ext ω
+-        simp only [Set.mem_preimage, Set.mem_setOf_eq, S, Fin.val_zero]
++        simp only [Set.mem_preimage, Set.mem_ofPred_eq, S, Fin.val_zero]
+       rw [h_pre_k1, h_pre_0]
+       have h_eq := congrFun (congrArg (·.toOuterMeasure) h1) S
+       simp only [Measure.coe_toOuterMeasure] at h_eq
+@@ -509,9 +507,9 @@ lemma setIntegral_comp_shift_eq
+       have hτ_0 : τ ⟨0, by omega⟩ = 0 := by simp only [τ, ↓reduceDIte]
+ 
+       have hσ_meas : Measurable (fun ω i => X (σ i) ω) :=
+-        measurable_pi_lambda _ (fun i => hX_meas (σ i))
++        Measurable.of_eval (fun i => hX_meas (σ i))
+       have hτ_meas : Measurable (fun ω i => X (τ i) ω) :=
+-        measurable_pi_lambda _ (fun i => hX_meas (τ i))
++        Measurable.of_eval (fun i => hX_meas (τ i))
+ 
+       have hσ_succ : ∀ i : Fin d, σ ⟨i.val + 1, by omega⟩ =
+           N + indices.get ⟨i.val, by rw [h_len]; exact i.isLt⟩ := by
+@@ -551,7 +549,7 @@ lemma setIntegral_comp_shift_eq
+         have hS_eq : S = ⋂ i : Fin d, (fun y => y i) ⁻¹'
+             Tj (indices.get ⟨i.val, by rw [h_len]; exact i.isLt⟩) (h_indices_mem i) := by
+           ext y
+-          simp only [S, Set.mem_iInter, Set.mem_preimage, Set.mem_setOf_eq]
++          simp only [S, Set.mem_iInter, Set.mem_preimage, Set.mem_ofPred_eq]
+         rw [hS_eq]
+         apply MeasurableSet.iInter
+         intro i
+@@ -571,7 +569,7 @@ lemma setIntegral_comp_shift_eq
+         intro ω
+         constructor
+         · intro hω
+-          simp only [S, Set.mem_setOf_eq]
++          simp only [S, Set.mem_ofPred_eq]
+           intro i
+           have h_idx_mem := h_indices_mem i
+           have hω_ft := (Set.mem_iInter.mp (Set.mem_iInter.mp hω
+@@ -586,7 +584,7 @@ lemma setIntegral_comp_shift_eq
+           obtain ⟨i, hi_eq⟩ := h_indices_surj j hj
+           rw [(hTj j hj).2]
+           simp only [Set.mem_preimage]
+-          simp only [S, Set.mem_setOf_eq] at hS_mem
++          simp only [S, Set.mem_ofPred_eq] at hS_mem
+           subst hi_eq
+           have h := hS_mem i
+           simp only [hσ_succ] at h
+@@ -608,8 +606,7 @@ lemma setIntegral_comp_shift_eq
+       have hg_meas : Measurable g := by
+         apply Measurable.mul
+         · exact hf_meas.comp (measurable_pi_apply _)
+-        · apply Measurable.indicator measurable_const
+-          exact hS_meas.preimage hproj_meas
++        · exact (measurable_const.indicator hS_meas).comp hproj_meas
+ 
+       have hg_σ : ∀ ω, g (fun i => X (σ i) ω) =
+           f (X (σ ⟨0, by omega⟩) ω) * C.indicator 1 ω := by
+diff --git a/Exchangeability/Tail/TailSigma.lean b/Exchangeability/Tail/TailSigma.lean
+index 9a3721da..c5c3ac19 100644
+--- a/Exchangeability/Tail/TailSigma.lean
++++ b/Exchangeability/Tail/TailSigma.lean
+@@ -53,10 +53,12 @@ end NatIndexArithmetic
+ /-! ### Process-Relative Tail -/
+ 
+ /-- The `n`-th reverse (future) σ-algebra generated by the tails of `X`. -/
++@[instance_reducible]
+ def tailFamily (X : ℕ → Ω → α) (n : ℕ) : MeasurableSpace Ω :=
+   iSup (fun k : ℕ => MeasurableSpace.comap (fun ω => X (n + k) ω) inferInstance)
+ 
+ /-- Tail σ-algebra of a process `X : ℕ → Ω → α`. -/
++@[instance_reducible]
+ def tailProcess (X : ℕ → Ω → α) : MeasurableSpace Ω :=
+   iInf (tailFamily X)
+ 
+@@ -85,6 +87,7 @@ lemma tailProcess_le_tailFamily (X : ℕ → Ω → α) (n : ℕ) :
+ /-! ### Path-Space Tail -/
+ 
+ /-- Tail σ-algebra on path space `(ℕ → α)` defined via one-sided shifts. -/
++@[instance_reducible]
+ def tailShift (α : Type*) [MeasurableSpace α] : MeasurableSpace (ℕ → α) :=
+   iInf (fun n : ℕ =>
+     MeasurableSpace.comap
+@@ -320,7 +323,7 @@ lemma tailProcess_eq_comap_path_of_surjective
+         (MeasurableSpace.comap (fun ω k => ω (n + k)) inferInstance)) := by
+     congr 1; funext n; exact tailFamily_eq_comap_sample_path_shift X n
+   rw [step1]
+-  haveI : Nonempty ℕ := ⟨0⟩
++  have : Nonempty ℕ := ⟨0⟩
+   exact iInf_comap_eq_comap_iInf_of_surjective (α := Ω) (β := (ℕ → α)) hΦ
+     (fun n => MeasurableSpace.comap (fun ω k => ω (n + k)) inferInstance)
+ 
+diff --git a/Exchangeability/Util/ProductBounds.lean b/Exchangeability/Util/ProductBounds.lean
+index 8e2418ef..a6f9bb17 100644
+--- a/Exchangeability/Util/ProductBounds.lean
++++ b/Exchangeability/Util/ProductBounds.lean
+@@ -23,12 +23,8 @@ namespace Exchangeability.Util
+ /-- Helper: |∏ f| ≤ 1 when all |f i| ≤ 1. -/
+ lemma abs_prod_le_one {n : ℕ} (f : Fin n → ℝ) (hf : ∀ i, |f i| ≤ 1) : |∏ i, f i| ≤ 1 := by
+   rw [Finset.abs_prod]
+-  have h1 : ∏ i, |f i| ≤ ∏ _i : Fin n, (1 : ℝ) := by
+-    apply Finset.prod_le_prod
+-    · intro i _; exact abs_nonneg _
+-    · intro i _; exact hf i
+-  simp at h1
+-  exact h1
++  calc ∏ i, |f i| ≤ ∏ _i : Fin n, (1 : ℝ) := by gcongr with i _; exact hf i
++    _ = 1 := by simp
+ 
+ /-- Telescoping bound: |∏ f - ∏ g| ≤ ∑ |f_j - g_j| when factors are bounded by 1.
+ 
+diff --git a/lake-manifest.json b/lake-manifest.json
+deleted file mode 100644
+index a53784de..00000000
+--- a/lake-manifest.json
++++ /dev/null
+@@ -1,117 +0,0 @@
+-{
+-  "version": "1.2.0",
+-  "packagesDir": ".lake/packages",
+-  "packages": [
+-    {
+-      "url": "https://github.com/leanprover-community/mathlib4.git",
+-      "type": "git",
+-      "subDir": null,
+-      "scope": "",
+-      "rev": "0df444a360eaa60ab8c11dca51a86af692955474",
+-      "name": "mathlib",
+-      "manifestFile": "lake-manifest.json",
+-      "inputRev": "0df444a360eaa60ab8c11dca51a86af692955474",
+-      "inherited": false,
+-      "configFile": "lakefile.lean"
+-    },
+-    {
+-      "url": "https://github.com/leanprover-community/plausible",
+-      "type": "git",
+-      "subDir": null,
+-      "scope": "leanprover-community",
+-      "rev": "b7eb3304aeae834b12dda98993a37f6a41f6f0bb",
+-      "name": "plausible",
+-      "manifestFile": "lake-manifest.json",
+-      "inputRev": "main",
+-      "inherited": true,
+-      "configFile": "lakefile.toml"
+-    },
+-    {
+-      "url": "https://github.com/leanprover-community/LeanSearchClient",
+-      "type": "git",
+-      "subDir": null,
+-      "scope": "leanprover-community",
+-      "rev": "5f4d51b81cbd3f6b32b156bfad9056621a040404",
+-      "name": "LeanSearchClient",
+-      "manifestFile": "lake-manifest.json",
+-      "inputRev": "main",
+-      "inherited": true,
+-      "configFile": "lakefile.toml"
+-    },
+-    {
+-      "url": "https://github.com/leanprover-community/import-graph",
+-      "type": "git",
+-      "subDir": null,
+-      "scope": "leanprover-community",
+-      "rev": "16f02aa7642864af59f1ff0e384a015994db9118",
+-      "name": "importGraph",
+-      "manifestFile": "lake-manifest.json",
+-      "inputRev": "main",
+-      "inherited": true,
+-      "configFile": "lakefile.toml"
+-    },
+-    {
+-      "url": "https://github.com/leanprover-community/ProofWidgets4",
+-      "type": "git",
+-      "subDir": null,
+-      "scope": "leanprover-community",
+-      "rev": "4be2e3d5087eeb272cf5a8853b8f9dd025ef5957",
+-      "name": "proofwidgets",
+-      "manifestFile": "lake-manifest.json",
+-      "inputRev": "main",
+-      "inherited": true,
+-      "configFile": "lakefile.lean"
+-    },
+-    {
+-      "url": "https://github.com/leanprover-community/aesop",
+-      "type": "git",
+-      "subDir": null,
+-      "scope": "leanprover-community",
+-      "rev": "3448c0bcc5ce01b2d1546e483ec3620e32df3d0e",
+-      "name": "aesop",
+-      "manifestFile": "lake-manifest.json",
+-      "inputRev": "master",
+-      "inherited": true,
+-      "configFile": "lakefile.toml"
+-    },
+-    {
+-      "url": "https://github.com/leanprover-community/quote4",
+-      "type": "git",
+-      "subDir": null,
+-      "scope": "leanprover-community",
+-      "rev": "92c15be17b7caf78c2ad767ec40f89052d908d81",
+-      "name": "Qq",
+-      "manifestFile": "lake-manifest.json",
+-      "inputRev": "master",
+-      "inherited": true,
+-      "configFile": "lakefile.toml"
+-    },
+-    {
+-      "url": "https://github.com/leanprover-community/batteries",
+-      "type": "git",
+-      "subDir": null,
+-      "scope": "leanprover-community",
+-      "rev": "4488d40d070b9700d4d5a6aa342f0d40c31b2a2d",
+-      "name": "batteries",
+-      "manifestFile": "lake-manifest.json",
+-      "inputRev": "main",
+-      "inherited": true,
+-      "configFile": "lakefile.toml"
+-    },
+-    {
+-      "url": "https://github.com/leanprover/lean4-cli",
+-      "type": "git",
+-      "subDir": null,
+-      "scope": "leanprover",
+-      "rev": "6130a47896ce867c6a4a55373441e59e565bad0f",
+-      "name": "Cli",
+-      "manifestFile": "lake-manifest.json",
+-      "inputRev": "v4.33.0",
+-      "inherited": true,
+-      "configFile": "lakefile.toml"
+-    }
+-  ],
+-  "name": "exchangeability",
+-  "lakeDir": ".lake",
+-  "fixedToolchain": false
+-}
+diff --git a/lakefile.toml b/lakefile.toml
+index abcfd304..1a688114 100644
+--- a/lakefile.toml
++++ b/lakefile.toml
+@@ -7,7 +7,7 @@ weakLeanArgs = ["-j", "1"]
+ [[require]]
+ name = "mathlib"
+ git = "https://github.com/leanprover-community/mathlib4.git"
+-rev = "0df444a360eaa60ab8c11dca51a86af692955474"
++rev = "v4.36.0"
+ 
+ [[lean_lib]]
+ name = "ForMathlib"
+diff --git a/lean-toolchain b/lean-toolchain
+index a8afa7d1..00f84835 100644
+--- a/lean-toolchain
++++ b/lean-toolchain
+@@ -1 +1 @@
+-leanprover/lean4:v4.33.1
++leanprover/lean4:v4.36.0

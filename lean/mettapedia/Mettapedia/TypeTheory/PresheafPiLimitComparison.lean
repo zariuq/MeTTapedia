@@ -187,7 +187,7 @@ theorem observedPi_projection_coherence
           (coherence.hom.app item) = 𝟙 _ := by
     change codomain.map
       ((StructuredArrow.proj (substitution.mapElements.obj earlier)
-        (CategoryOfElements.π domain)).map (coherence.hom.app item)) = 𝟙 _
+        (Functor.Elements.π domain)).map (coherence.hom.app item)) = 𝟙 _
     rw [dependentIndexBaseChangeForward_naturalIso_endpoint]
     exact codomain.map_id _
   have coneLaw := limit.w

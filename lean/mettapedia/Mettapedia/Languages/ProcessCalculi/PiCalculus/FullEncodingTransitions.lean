@@ -1,4 +1,5 @@
 import Mettapedia.Languages.ProcessCalculi.PiCalculus.EncodingTransitions
+import Batteries.Tactic.OpenPrivate
 import Mettapedia.Languages.ProcessCalculi.PiCalculus.EncodingNotSignatureMap
 
 /-!

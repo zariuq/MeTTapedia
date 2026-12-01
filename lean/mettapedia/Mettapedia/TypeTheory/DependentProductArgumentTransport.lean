@@ -81,7 +81,7 @@ def elementChange (change : F ⟶ G) (A : D ⥤ Type u)
     (point : (F ⋙ A).Elements) :
     (Functor.Elements.precomp F A).obj point ⟶
       (Functor.Elements.precomp G A).obj ((argumentChange change A).mapElements.obj point) :=
-  CategoryOfElements.homMk _ _ (change.app point.1) rfl
+  Functor.Elements.homMk (change.app point.1) rfl
 
 /-- Body evidence moves along the natural transformation at the complete
 argument, rather than being erased or replaced by inhabitation. -/
@@ -99,8 +99,8 @@ def codomainChange (change : F ⟶ G) (A : D ⥤ Type u)
           (B.map (elementChange change A first) evidence)
     rw [← B.map_comp_apply, ← B.map_comp_apply]
     apply congrArg (fun route => B.map route evidence)
-    apply CategoryOfElements.ext A
-    exact change.naturality arrow.val
+    apply Functor.Elements.hom_ext
+    exact change.naturality arrow.hom
 
 set_option backward.isDefEq.respectTransparency false in
 /-- The mixed comparison square: covariant body transport equals changing
@@ -115,7 +115,7 @@ theorem section_mixed_square (change : F ⟶ G) (A : D ⥤ Type u)
   ext X function
   apply DependentSection.ext
   intro Y arrow value
-  change B.map (elementChange change A (⟨Y, value⟩ : (F ⋙ A).Elements))
+  change B.map (elementChange change A ((F ⋙ A).elementsMk Y value))
       (function.app (F.obj Y) (F.map arrow) value) =
     ((sectionPrecomposition (argumentChange change A) (restrictedFamily G A B)).app X
       (restrictSection G A B

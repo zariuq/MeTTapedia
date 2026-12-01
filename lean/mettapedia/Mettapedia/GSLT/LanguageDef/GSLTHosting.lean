@@ -634,10 +634,10 @@ def SourceSurfaceResults
     (_pipeline : WholeTextSurfaceHosting sourceLex runtimeLex grammar
       source target)
     (raw : Raw) : Set (List Codepoint × ParseTree) :=
-  fun result => sourceLex raw result.1 ∧
+  {result | sourceLex raw result.1 ∧
     result.2 ∈
       Mettapedia.GSLT.Parsing.GuardCorrespondence.sourceResults
-        grammar result.1
+        grammar result.1}
 
 /-- Runtime surface alternatives use the concrete scanner relation and its
 complete packed forest. -/
@@ -645,10 +645,10 @@ def RuntimeSurfaceResults
     (pipeline : WholeTextSurfaceHosting sourceLex runtimeLex grammar
       source target)
     (raw : Raw) : Set (List Codepoint × ParseTree) :=
-  fun result => runtimeLex raw result.1 ∧
+  {result | runtimeLex raw result.1 ∧
     result.2 ∈
       Mettapedia.GSLT.Parsing.PackedForest.packedResults
-        (pipeline.forest result.1) grammar result.1
+        (pipeline.forest result.1) grammar result.1}
 
 /-- Lexical exactness and packed-parser completeness compose without choosing
 one lexical or syntactic alternative. -/

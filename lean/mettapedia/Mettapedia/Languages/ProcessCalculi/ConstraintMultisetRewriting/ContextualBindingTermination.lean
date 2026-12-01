@@ -34,7 +34,7 @@ inductive Finished {problem : Problem source} : ContextualBindingWorklist.Result
 theorem stopping_bound (problem : Problem source) :
     ∃ fuel, fuel ≤ (active problem).card + 1 ∧ Finished (run (S := S) (declaration := source) fuel problem) := by
   induction measure : (active problem).card using Nat.strong_induction_on generalizing problem with
-  | h size earlier =>
+  | ind size earlier =>
       cases normalized : ContextualRigidSolver.normalize (S := S) (source := source) problem with
       | none =>
           refine ⟨1, by omega, ?_⟩

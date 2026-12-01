@@ -68,7 +68,8 @@ Uses `himp_self : a ⇨ a = ⊤`. -/
 theorem indistWeightE_self_top (R : Pat → Pat → Prop) (I : EvidenceAtomSem)
     (p : Pat) : indistWeightE R I p p = ⊤ := by
   simp only [indistWeightE, himp_self]
-  exact @iInf_const _ _ _ ⊤ ⟨.top⟩
+  have : Nonempty OSLFFormula := ⟨.top⟩
+  exact iInf_const
 
 /-- Edge weight is bounded above by ⊤. -/
 theorem indistWeightE_le_top (R : Pat → Pat → Prop) (I : EvidenceAtomSem)

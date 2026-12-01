@@ -852,8 +852,6 @@ theorem actual_run_builds_renamed_nested_dummy_store :
   · simp [run, proofCommands, step, stepTerm, State.popExprs, State.popExpr, State.pop,
       State.typeOf, State.alloc, State.push, tables, initial, regular, bound, appDeps, finalState,
       binaryEntry, definitionEntry, ExprType.fits]
-    ext rank
-    simp [or_comm]
 
 private theorem storeEvidence : TypedStore signature context finalState.store ∧ RankedStore context finalState.store := by
   have earned := MMBRunSoundness.run_initialized_fixed_store signature tables available publicArgs proofCommands initial finalState

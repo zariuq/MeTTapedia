@@ -49,19 +49,19 @@ variable (coalgebra : NaturalHom A (CoveredFuturePowerFamilies.family A))
 def restrictedPredicate (point : E) (value : (restrictedFamily change A).obj point) :
     CoveredFuturePowerFamilies.Predicate (restrictedFamily change A) point where
   holds argument := (coalgebra.app (change.obj point) value).val.holds
-    ⟨futureBelow change point argument.1, argument.2⟩
+    { obj := futureBelow change point argument.1, val := argument.2 }
   closed {first second} move available := by
     let lowerFirst : CoveredFuturePowerFamilies.Arguments A (change.obj point) :=
-      ⟨futureBelow change point first.1, first.2⟩
+      { obj := futureBelow change point first.1, val := first.2 }
     let lowerSecond : CoveredFuturePowerFamilies.Arguments A (change.obj point) :=
-      ⟨futureBelow change point second.1, second.2⟩
+      { obj := futureBelow change point second.1, val := second.2 }
     let lowerArrow : lowerFirst.1 ⟶ lowerSecond.1 :=
       ⟨change.map move.1.1,
         (change.map_comp first.1.2 move.1.1).symm.trans
           (congrArg (fun arrow => change.map arrow) move.1.2)⟩
     have values : A.map (change.map move.1.1) first.2 = second.2 := move.2
     exact (coalgebra.app (change.obj point) value).val.closed
-      (⟨lowerArrow, values⟩ : lowerFirst ⟶ lowerSecond) available
+      (Functor.Elements.homMk (x := lowerFirst) (y := lowerSecond) lowerArrow values) available
 
 theorem restrictedPredicate_restrict {first second : E} (step : first ⟶ second)
     (value : (restrictedFamily change A).obj first) :
@@ -69,12 +69,14 @@ theorem restrictedPredicate_restrict {first second : E} (step : first ⟶ second
       (restrictedPredicate change A coalgebra first value) =
     restrictedPredicate change A coalgebra second ((restrictedFamily change A).map step value) := by
   apply CoveredFuturePowerFamilies.Predicate.ext
-  rintro ⟨future, argument⟩
+  intro arg
+  cases arg
+  rename_i future argument
   have same := congrArg (fun power : CoveredFuturePowerFamilies.Power A (change.obj second) =>
-    power.val.holds ⟨futureBelow change second future, argument⟩)
+    power.val.holds { obj := futureBelow change second future, val := argument })
     (coalgebra.naturality (change.map step) value)
   change (coalgebra.app (change.obj first) value).val.holds
-    ⟨⟨change.obj future.1, change.map (step ≫ future.2)⟩, argument⟩ ↔ _
+    { obj := ⟨change.obj future.1, change.map (step ≫ future.2)⟩, val := argument } ↔ _
   rw [change.map_comp]
   exact iff_of_eq same
 
@@ -92,9 +94,9 @@ def restrictedCoalgebra : NaturalHom (restrictedFamily change A)
 
 theorem restricted_truth (point : E) (value : (restrictedFamily change A).obj point)
     (future : Future.Objects point) (child : (restrictedFamily change A).obj future.1) :
-    ((restrictedCoalgebra change A coalgebra).app point value).val.holds ⟨future, child⟩ ↔
+    ((restrictedCoalgebra change A coalgebra).app point value).val.holds { obj := future, val := child } ↔
       (coalgebra.app (change.obj point) value).val.holds
-        ⟨futureBelow change point future, child⟩ := Iff.rfl
+        { obj := futureBelow change point future, val := child } := Iff.rfl
 
 variable {B : D ⥤ Type (u + 1)} (operation : NaturalHom A B)
 
@@ -113,10 +115,12 @@ theorem restricted_square (target : NaturalHom B (CoveredFuturePowerFamilies.fam
   intro point value
   apply Subtype.ext
   apply CoveredFuturePowerFamilies.Predicate.ext
-  rintro ⟨future, child⟩
+  intro arg
+  cases arg
+  rename_i future child
   have same := congrArg (fun map : NaturalHom A (CoveredFuturePowerFamilies.family B) =>
     (map.app (change.obj point) value).val.holds
-      ⟨futureBelow change point future, child⟩) square
+      { obj := futureBelow change point future, val := child }) square
   exact iff_of_eq same
 
 theorem restricted_isBisimulation {relation : ContextualCoalgebraBisimulation.Relation A}
@@ -177,8 +181,13 @@ theorem bisimilar_iff_below (A : context.base.Elements ⥤ Type (u + 1))
     exact ContextualCoalgebraBisimulation.greatest coalgebra bisimulation related
   · exact restricted_bisimilar (PresheafSiteLift.elementsDown context.base) A coalgebra point
 
-def elementArrows (first second : context.base.Elements) : ArgumentCoding (first ⟶ second) :=
-  (arrows first.1 second.1).subtype (fun step => context.base.map step first.2 = second.2)
+def elementArrows (first second : context.base.Elements) : ArgumentCoding (first ⟶ second) where
+  graph step := (arrows first.1 second.1).graph step.1
+  injective := fun a b same => by
+    cases a
+    cases b
+    congr
+    exact (arrows first.1 second.1).injective same
 
 abbrev classFamily := ContextualSmallCoalgebraMaterialCarrier.classFamily context.labels (elementArrows context arrows)
 abbrev classCoalgebra := ContextualSmallCoalgebraMaterialCoalgebra.classCoalgebra context.labels (elementArrows context arrows)
@@ -229,9 +238,9 @@ def recipientEnumerations : ∀ point value,
 theorem recipient_future (point : (ContextualSiteLiftMaterial.context context).base.Elements)
     (value : (recipient context arrows).family.obj point) (future : Future.Objects point)
     (child : (recipient context arrows).family.obj future.1) :
-    ((recipientCoalgebra context arrows).app point value).val.holds ⟨future, child⟩ ↔
+    ((recipientCoalgebra context arrows).app point value).val.holds { obj := future, val := child } ↔
       ((classCoalgebra context arrows).app ((PresheafSiteLift.elementsDown context.base).obj point) value).val.holds
-        ⟨futureBelow (PresheafSiteLift.elementsDown context.base) point future, child⟩ := Iff.rfl
+        { obj := futureBelow (PresheafSiteLift.elementsDown context.base) point future, val := child } := Iff.rfl
 
 theorem recipient_separated : ContextualCoalgebraQuotient.BehaviorallySeparated (recipientCoalgebra context arrows) := by
   intro point first second related
@@ -304,7 +313,7 @@ theorem sigma_second (body : MaterialFamily (recipient context arrows).extension
     (point : (ContextualSiteLiftMaterial.context context).base.Elements)
     (pair : ((recipient context arrows).sigma body).family.obj point) :
     HSet.snd ((((recipient context arrows).sigma body).model point).value pair) =
-      (body.model ⟨point.1, ⟨point.2, pair.1⟩⟩).value pair.2 :=
+      (body.model { obj := point.1, val := ⟨point.2, pair.1⟩ }).value pair.2 :=
   (recipient context arrows).sigma_second body point pair
 
 theorem identity_inhabited (left right : (recipient context arrows).family.sections)

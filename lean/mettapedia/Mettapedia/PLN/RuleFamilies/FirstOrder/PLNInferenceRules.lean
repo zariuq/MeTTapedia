@@ -379,11 +379,9 @@ theorem sim2inh_antitone_source {sim_AB s_A₁ s_A₂ s_B : ℝ}
   have hfactor : 0 ≤ sim_AB / (1 + sim_AB) :=
     div_nonneg hsim_nonneg (le_of_lt hden)
   have hdiv : s_B / s_A₂ ≤ s_B / s_A₁ := by
-    rw [div_eq_mul_one_div, div_eq_mul_one_div]
+    rw [div_eq_mul_inv, div_eq_mul_inv]
     exact mul_le_mul_of_nonneg_left
-      (by
-        simpa [one_div] using
-          one_div_le_one_div_of_le h_sA₁_pos h_source_le)
+      (inv_anti₀ h_sA₁_pos h_source_le)
       h_sB_nonneg
   calc
     (1 + s_B / s_A₂) * sim_AB / (1 + sim_AB)

@@ -23,7 +23,7 @@ open PresheafNativePredicateQuantifierSubstitution
 
 abbrev possiblyEmpty : DisplayedFamily programs where
   obj point := Fin point.2
-  map arrow := TypeCat.ofHom fun value => Fin.cast arrow.property value
+  map arrow := TypeCat.ofHom fun value => Fin.cast arrow.map_val value
   map_id _ := by ext value; rfl
   map_comp _ _ := by ext value; rfl
 

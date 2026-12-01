@@ -1,4 +1,5 @@
 import Mettapedia.GSLT.Compilation.Uniform.QueryPremises
+import Batteries.Tactic.OpenPrivate
 import Mettapedia.GSLT.Compilation.Uniform.Instantiation
 import Mettapedia.OSLF.MeTTaIL.ReferenceStep
 import Mettapedia.OSLF.MeTTaIL.GeneralFirstOrderTyping

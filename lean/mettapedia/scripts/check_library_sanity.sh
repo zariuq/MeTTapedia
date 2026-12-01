@@ -52,7 +52,7 @@ fi
 python3 scripts/check_lake_checkouts.py
 
 dependency_status=0
-python3 ../upgrades/4.33.1/replay.py --verify-required || dependency_status=$?
+python3 ../upgrades/4.36.0/replay.py --verify-required || dependency_status=$?
 build_status=0
 freshness_status=0
 if [[ "$mode" == build ]]; then

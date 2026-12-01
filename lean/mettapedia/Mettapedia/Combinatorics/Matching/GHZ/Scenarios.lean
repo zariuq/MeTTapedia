@@ -232,7 +232,7 @@ theorem not_all_mem (S : Subring ℂ) (hS : (1 / 2 : ℂ) ∉ S) : ¬ ∀ e, X.W
 theorem half_not_integral : ¬ IsIntegral ℤ (1 / 2 : ℂ) := by
   intro h
   have h' : IsIntegral ℤ (algebraMap ℚ ℂ (1 / 2)) := by simpa using h
-  rw [isIntegral_algebraMap_iff (algebraMap ℚ ℂ).injective] at h'
+  rw [isIntegral_algebraMap_iff] at h'
   obtain ⟨y, hy⟩ := IsIntegrallyClosed.isIntegral_iff.mp h'
   have : (2 * y : ℚ) = 1 := by
     rw [show ((2 : ℚ) * (y : ℚ)) = 2 * algebraMap ℤ ℚ y from rfl, hy]

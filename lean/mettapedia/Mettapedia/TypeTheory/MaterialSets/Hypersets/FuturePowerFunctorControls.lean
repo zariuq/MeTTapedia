@@ -88,8 +88,8 @@ def threshold (bound : Nat) : Predicate growingSource (world 0) where
   closed step available := available.trans (growthLe step.1.1)
 
 def futureArgument (level : Nat) : Arguments growingSource (world 0) :=
-  ⟨⟨world level, (homOfLE (show 0 ≤ level from Nat.zero_le level)).op.op⟩,
-    stageValue level 0 (Nat.zero_lt_succ level) false⟩
+  { obj := ⟨world level, (homOfLE (show 0 ≤ level from Nat.zero_le level)).op.op⟩,
+    val := stageValue level 0 (Nat.zero_lt_succ level) false }
 
 theorem threshold_truth (bound level : Nat) :
     (threshold bound).holds (futureArgument level) ↔ bound ≤ level := Iff.rfl

@@ -29,20 +29,20 @@ theorem representedProductGenericIso_section {Γ Δ : C.Ctx}
     (A : C.Ty Γ) (B : C.Ty (C.ext Γ A)) (σ : C.Sub Δ Γ)
     (function : (representedProductFamily C A B).sections) :
     (representedProductGenericIso C A B σ).hom
-        (function.val ⟨op (context C Δ), σ⟩) =
+        (function.val { obj := op (context C Δ), val := σ }) =
       ((piSectionEquiv (family C A) (dependentBodyFamily C A B)).symm function).val
         ((displayedToTotalElements (family C A)).obj (genericArgument C A σ).right) := by
   have read := RightKanInitialValue.comparison_evaluation
     (CategoryOfElements.π (family C A)) (indexedBodyFamily C A B)
-    (⟨op (context C Δ), σ⟩ : (contextFace C Γ).Elements)
+    ({ obj := op (context C Δ), val := σ } : (contextFace C Γ).Elements)
     (genericArgument C A σ) (genericArgumentInitial C A σ)
-  have evaluated := ConcreteCategory.congr_hom read (function.val ⟨op (context C Δ), σ⟩)
+  have evaluated := ConcreteCategory.congr_hom read (function.val { obj := op (context C Δ), val := σ })
   change (representedProductGenericIso C A B σ).hom
-      (function.val ⟨op (context C Δ), σ⟩) =
+      (function.val { obj := op (context C Δ), val := σ }) =
     (generalPiEvaluation (context := Cat.of (contextFace C Γ).Elements)
       (family C A) (indexedBodyFamily C A B)).app (genericArgument C A σ).right
       ((representedProductFamily C A B).map (genericArgument C A σ).hom
-        (function.val ⟨op (context C Δ), σ⟩)) at evaluated
+        (function.val { obj := op (context C Δ), val := σ })) at evaluated
   rw [function.property (genericArgument C A σ).hom] at evaluated
   exact evaluated.trans (inverse_indexed_value (family C A)
     (dependentBodyFamily C A B) function (genericArgument C A σ).right).symm
@@ -51,7 +51,7 @@ theorem sourceFunctionGenericEquiv_section (products : StableProducts C) {Γ Δ 
     (A : C.Ty Γ) (B : C.Ty (C.ext Γ A)) (σ : C.Sub Δ Γ)
     (function : C.Tm Γ (products.operations.pi A B)) :
     sourceFunctionGenericEquiv C products A B σ
-        ((interpretTerm C function).val ⟨op (context C Δ), σ⟩) =
+        ((interpretTerm C function).val { obj := op (context C Δ), val := σ }) =
       (bodyTermSectionEquiv C A B
         (ContextualPiEta.genericSection products.operations products.substitution.1 function)).val
         ((displayedToTotalElements (family C A)).obj (genericArgument C A σ).right) := by

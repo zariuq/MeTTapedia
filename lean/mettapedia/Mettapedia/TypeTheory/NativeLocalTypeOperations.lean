@@ -190,9 +190,8 @@ theorem functionEquiv_inverse_substitution (s : Y ⟶ X) (A : NativeType X)
       (totalReindexMap (formerName A' B') (parameterDomain A B)).mapElements.obj point =
         (totalReindexMap (formerName A B) (parameterDomain A B)).mapElements.obj
           (lifted.mapElements.obj point) := by
-    rcases point with ⟨world, base, argument⟩
-    apply congrArg (fun receipt : (totalSpace (parameterDomain A B)).obj world =>
-      (⟨world, receipt⟩ : (totalSpace (parameterDomain A B)).Elements))
+    cases point; rename_i world p; rcases p with ⟨base, argument⟩
+    apply congrArg ((totalSpace (parameterDomain A B)).elementsMk world)
     apply Sigma.ext
     · exact ConcreteCategory.congr_hom (NatTrans.congr_app sameName world) base
     · rfl
@@ -289,13 +288,45 @@ theorem app_reindex (s : Y ⟶ X) {A : NativeType X}
   exact leftValue.trans (sameValues.symm.trans
     (rightValue.symm.trans bodyValues.symm))
 
+private theorem app_codomain_heq {A : NativeType X}
+    {B otherB : NativeType (totalSpace A.decoded)} (codomains : B = otherB)
+    {function : (pi A B).decoded.sections} {otherFunction : (pi A otherB).decoded.sections}
+    (functions : HEq function otherFunction) (argument : A.decoded.sections) :
+    HEq (app function argument) (app otherFunction argument) := by
+  cases codomains
+  cases functions
+  rfl
+
 theorem products_substitution (C : Type u) [Category.{u} C] :
     StrictPiSubstitution (products C) := by
   refine ⟨products_formation_substitution C, ?_, ?_⟩
   · intro X Y s A B body
     exact lam_reindex (A := A) (B := B) s body
-  · intro X Y s A B function argument reindexedFunction related
-    exact app_reindex (A := A) (B := B) s function argument reindexedFunction related
+  · intro Y X s A B function argument reindexedFunction related
+    change Face.{u, u, u} C at X
+    change Face.{u, u, u} C at Y
+    change NativeType X at A
+    change NativeType (totalSpace A.decoded) at B
+    let originalCodomain := (localModel C).tySub B (TypeOver.extensionSubstitution (C := localModel C) s A)
+    let nativeCodomain := B.reindex (totalReindexMap s A.decoded)
+    have codomains : originalCodomain = nativeCodomain :=
+      congrArg (fun arrow => B.reindex arrow) (local_extensionSubstitution s A)
+    let nativeFunction : (pi (A.reindex s) nativeCodomain).decoded.sections :=
+      cast (congrArg (fun body : NativeType (totalSpace (A.reindex s).decoded) =>
+        ((pi (A.reindex s) body).decoded.sections : Type u)) codomains) reindexedFunction
+    have functions : HEq reindexedFunction nativeFunction := (cast_heq _ reindexedFunction).symm
+    have hApp := app_reindex (A := A) (B := B) s function argument nativeFunction (related.trans functions)
+    have hConv := app_codomain_heq (A := A.reindex s) (B := originalCodomain) (otherB := nativeCodomain)
+      codomains functions (substituteTerm (type := A) argument s)
+    let sourceType : (localModel C).Ty X := (localModel C).tySub B (selfExtend (localModel C) argument)
+    let nativeSourceType : NativeType X := B.reindex (sectionLift A.decoded argument)
+    have sourceTypes : sourceType = nativeSourceType :=
+      congrArg (fun arrow => B.reindex arrow) (local_selfExtend (C := C) A argument)
+    have sourceSub : HEq ((localModel C).tmSub ((products C).app function argument) s)
+        (substituteTerm (type := nativeSourceType) (app function argument) s) :=
+      TypeOver.tmSub_heq (C := localModel C) (A := sourceType) (B := nativeSourceType)
+        sourceTypes (by dsimp only [products]; exact HEq.rfl) s
+    exact sourceSub.trans (hApp.trans hConv.symm)
 
 def sumTermEquiv (A : NativeType X) (B : NativeType (totalSpace A.decoded)) :
     (sigma A B).decoded.sections ≃ (sigmaDisplayed A.decoded B.decoded).sections :=
@@ -455,7 +486,7 @@ private theorem projections_codomain_heq {A : NativeType X}
   cases values
   exact ⟨HEq.rfl, HEq.rfl⟩
 
-attribute [local irreducible] NativeLocalFunctionParameters.name fst snd sumTermEquiv
+attribute [local irreducible] NativeLocalFunctionParameters.name pair fst snd sumTermEquiv
 
 set_option backward.isDefEq.respectTransparency true in
 private theorem sums_first_substitution (C : Type u) [Category.{u} C]
@@ -486,6 +517,7 @@ private theorem sums_first_substitution (C : Type u) [Category.{u} C]
     (B := originalCodomain) (otherB := nativeCodomain) codomains values
   exact projections.1.trans converted.1.symm
 
+set_option maxHeartbeats 800000 in
 set_option backward.isDefEq.respectTransparency true in
 private theorem sums_second_substitution (C : Type u) [Category.{u} C]
     {X Y : (localModel C).Ctx} (s : (localModel C).Sub Y X)
@@ -521,13 +553,26 @@ private theorem sums_second_substitution (C : Type u) [Category.{u} C]
     congrArg (fun arrow : X ⟶ totalSpace A.decoded => B.reindex arrow)
       (local_selfExtend (C := C) A ((sums C).fst (domain := A) (codomain := B) value))
   have sourceTerms : HEq ((sums C).snd (domain := A) (codomain := B) value)
-      (snd (A := A) (B := B) value) := HEq.rfl
+      (snd (A := A) (B := B) value) := by
+    dsimp only [sums]
+    exact HEq.rfl
   have sourceSubstitution : HEq
       ((localModel C).tmSub ((sums C).snd (domain := A) (codomain := B) value) s)
       (substituteTerm (type := nativeSourceType) (snd (A := A) (B := B) value) s) :=
     TypeOver.tmSub_heq (C := localModel C) (A := sourceType) (B := nativeSourceType)
       sourceTypes sourceTerms s
   exact sourceSubstitution.trans (projections.2.trans converted.2.symm)
+
+private theorem pair_codomain_heq {A : NativeType X}
+    {B otherB : NativeType (totalSpace A.decoded)} (codomains : B = otherB)
+    (first : A.decoded.sections)
+    {second : (reindexDisplayed (sectionLift A.decoded first) B.decoded).sections}
+    {otherSecond : (reindexDisplayed (sectionLift A.decoded first) otherB.decoded).sections}
+    (seconds : HEq second otherSecond) :
+    HEq (pair (A := A) (B := B) first second) (pair (A := A) (B := otherB) first otherSecond) := by
+  cases codomains
+  cases seconds
+  rfl
 
 theorem sums_projections_substitution (C : Type u) [Category.{u} C]
     {X Y : (localModel C).Ctx} (s : (localModel C).Sub Y X)
@@ -545,11 +590,37 @@ theorem sums_projections_substitution (C : Type u) [Category.{u} C]
   exact ⟨sums_first_substitution C s value reindexedValue related,
     sums_second_substitution C s value reindexedValue related⟩
 
+set_option maxHeartbeats 800000 in
 theorem sums_substitution (C : Type u) [Category.{u} C] :
     StrictSigmaSubstitution (sums C) := by
   refine ⟨sums_formation_substitution C, ?_, ?_⟩
-  · intro X Y s A B first second reindexedSecond related
-    exact pair_reindex (A := A) (B := B) s first second reindexedSecond related
+  · intro Y X s A B first second reindexedSecond related
+    change Face.{u, u, u} C at X
+    change Face.{u, u, u} C at Y
+    change NativeType X at A
+    change NativeType (totalSpace A.decoded) at B
+    let originalCodomain := (localModel C).tySub B (TypeOver.extensionSubstitution (C := localModel C) s A)
+    let nativeCodomain := B.reindex (totalReindexMap s A.decoded)
+    have codomains : originalCodomain = nativeCodomain :=
+      congrArg (fun arrow => B.reindex arrow) (local_extensionSubstitution s A)
+    let first' := substituteTerm (type := A) first s
+    let nativeSecond : (reindexDisplayed (sectionLift (A.reindex s).decoded first') nativeCodomain.decoded).sections :=
+      cast (congrArg (fun body : NativeType (totalSpace (A.reindex s).decoded) =>
+        ((reindexDisplayed (sectionLift (A.reindex s).decoded first') body.decoded).sections : Type u)) codomains)
+        reindexedSecond
+    have seconds : HEq reindexedSecond nativeSecond := (cast_heq _ reindexedSecond).symm
+    let sourceType : (localModel C).Ty X := (localModel C).tySub B (selfExtend (localModel C) first)
+    let nativeSourceType : NativeType X := B.reindex (sectionLift A.decoded first)
+    have sourceTypes : sourceType = nativeSourceType :=
+      congrArg (fun arrow => B.reindex arrow) (local_selfExtend (C := C) A first)
+    have relatedNative : HEq (substituteTerm (type := nativeSourceType) second s) nativeSecond :=
+      (TypeOver.tmSub_heq (C := localModel C) (A := sourceType) (B := nativeSourceType)
+        sourceTypes HEq.rfl s).symm.trans (related.trans seconds)
+    have hPair := pair_reindex (A := A) (B := B) s first second nativeSecond relatedNative
+    have hConv := pair_codomain_heq (A := A.reindex s) (B := originalCodomain) (otherB := nativeCodomain)
+      codomains first' seconds
+    dsimp only [sums]
+    exact hPair.trans hConv.symm
   · exact sums_projections_substitution C
 
 end Mettapedia.TypeTheory.NativeLocalTypeOperations

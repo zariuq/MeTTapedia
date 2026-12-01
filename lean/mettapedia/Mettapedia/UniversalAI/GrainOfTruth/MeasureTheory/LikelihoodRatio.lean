@@ -1539,7 +1539,7 @@ theorem logLikelihoodRatio_ae_tendsto_limitProcess_of_eLpNorm_bdd (ν ν_star : 
       ∀ᵐ traj ∂μ,
         Filter.Tendsto (fun t => f t traj) Filter.atTop
           (nhds (trajectoryFiltration.limitProcess f μ traj)) :=
-    h_sub.ae_tendsto_limitProcess hbdd'
+    h_sub.ae_tendsto_limitProcess (lt_of_le_of_lt (iSup_le hbdd') ENNReal.coe_lt_top)
 
   filter_upwards [h_tendsto_neg] with traj htraj
   -- Convert convergence of `-L_t` to convergence of `L_t`.
@@ -1994,7 +1994,7 @@ theorem likelihoodRatio_converges_to_zero_of_refutableWithPolicy (ν ν_star : E
   have h_zero_mono : ∀ t : ℕ, t0 ≤ t → historyProbability ν (trajectoryToHistory traj t) = 0 := by
     intro t ht
     refine Nat.le_induction (m := t0)
-      (P := fun t _ => historyProbability ν (trajectoryToHistory traj t) = 0)
+      (motive := fun t _ => historyProbability ν (trajectoryToHistory traj t) = 0)
       ?_ (fun t ht ih => ?_) t ht
     · simpa using ht0
     · have hw : (trajectoryToHistory traj t).wellFormed := trajectoryToHistory_wellFormed traj t

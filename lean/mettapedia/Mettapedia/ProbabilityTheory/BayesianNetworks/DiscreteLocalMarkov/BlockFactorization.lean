@@ -955,8 +955,8 @@ theorem blockConstraint_inter_eq_relevantPreimage
     rcases hω with ⟨hxω, hyzω⟩
     rcases hyzω with ⟨hyω, hzω⟩
     change
-      relevantAssignmentsMatchingBlocks (bn := bn) X Y Z xX xY xZ
-        (restrictToSet (bn := bn) (DSeparation.relevantVertices bn.graph X Y Z) ω)
+      restrictToSet (bn := bn) (DSeparation.relevantVertices bn.graph X Y Z) ω ∈
+        relevantAssignmentsMatchingBlocks (bn := bn) X Y Z xX xY xZ
     refine ⟨?_, ?_, ?_⟩
     · have hxRestr :
         restrictToSet (bn := bn) (DSeparation.xReachableBlock bn.graph X Y Z) ω = xX := by
@@ -976,8 +976,8 @@ theorem blockConstraint_inter_eq_relevantPreimage
       simpa [zToRelevant, restrictToSet] using congrFun hzRestr p
   · intro hω
     change
-      relevantAssignmentsMatchingBlocks (bn := bn) X Y Z xX xY xZ
-        (restrictToSet (bn := bn) (DSeparation.relevantVertices bn.graph X Y Z) ω) at hω
+      restrictToSet (bn := bn) (DSeparation.relevantVertices bn.graph X Y Z) ω ∈
+        relevantAssignmentsMatchingBlocks (bn := bn) X Y Z xX xY xZ at hω
     rcases hω with ⟨hx, hy, hz⟩
     refine ⟨?_, ?_, ?_⟩
     · simpa [eventOfConstraints_constraintsOfRestrict

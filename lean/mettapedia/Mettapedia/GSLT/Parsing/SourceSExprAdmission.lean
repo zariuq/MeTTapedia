@@ -1,4 +1,5 @@
 import Mettapedia.GSLT.Parsing.SourceScanSegments
+import Batteries.Tactic.OpenPrivate
 import Mettapedia.GSLT.Parsing.SourceLexSegments
 import Mettapedia.GSLT.Parsing.SExprTokenRoundTrip
 

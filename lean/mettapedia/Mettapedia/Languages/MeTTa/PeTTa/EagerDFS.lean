@@ -6093,6 +6093,7 @@ private theorem protect_exact : protect = {"caller", "out", "sibling", "x", "a",
   simp [protect, collectionSupport, initial, CollectionScope.support, rootScope, caller,
     alternatives, older, sibling, Control.support, Goal.atoms, operandSupport,
     CollectedAnswer.support, encode, Term.freeVars, Fin.exists_fin_succ]
+  tauto
 
 private theorem child_name_exact : childName caller protect = "########" := by
   have supported : caller.support ⊆ protect :=

@@ -89,9 +89,9 @@ theorem lift_composition (earlier : R ⟶ Q) (later : Q ⟶ P)
 theorem pulledSatisfaction (substitution : Q ⟶ P) (A : DisplayedFamily P)
     (predicate : Subfunctor (totalSpace A)) (term : A.sections)
     (satisfies : ∀ world (base : P.obj world),
-      (⟨base, term.val ⟨world, base⟩⟩ : (totalSpace A).obj world) ∈ predicate.obj world) :
+      (⟨base, term.val { obj := world, val := base }⟩ : (totalSpace A).obj world) ∈ predicate.obj world) :
     ∀ world (base : Q.obj world),
-      (⟨base, (reindexDisplayedSection substitution A term).val ⟨world, base⟩⟩ :
+      (⟨base, (reindexDisplayedSection substitution A term).val { obj := world, val := base }⟩ :
         (totalSpace (reindexDisplayed substitution A)).obj world) ∈
       (pulled substitution A predicate).obj world :=
   fun world base => satisfies world (substitution.app world base)
@@ -99,7 +99,7 @@ theorem pulledSatisfaction (substitution : Q ⟶ P) (A : DisplayedFamily P)
 theorem introduction_square (substitution : Q ⟶ P) (A : DisplayedFamily P)
     (predicate : Subfunctor (totalSpace A)) (term : A.sections)
     (satisfies : ∀ world (base : P.obj world),
-      (⟨base, term.val ⟨world, base⟩⟩ : (totalSpace A).obj world) ∈ predicate.obj world) :
+      (⟨base, term.val { obj := world, val := base }⟩ : (totalSpace A).obj world) ∈ predicate.obj world) :
     (Functor.sectionsFunctor Q.Elements).map (substitutionIso substitution A predicate).hom
         (reindexDisplayedSection substitution (displayed A predicate)
           (introSection A predicate term satisfies)) =

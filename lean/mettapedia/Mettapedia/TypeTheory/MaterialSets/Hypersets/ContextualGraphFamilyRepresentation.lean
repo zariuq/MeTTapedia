@@ -30,7 +30,7 @@ variable (native : base.Elements ⥤ Type u)
 def nodes : D ⥤ Type u := ContextualSmallMapConstructions.coproduct base (total native)
 
 inductive Edge (point : D) : (nodes native).obj point → (nodes native).obj point → Prop
-  | receipt (parameter : base.obj point) (value : native.obj ⟨point, parameter⟩) :
+  | receipt (parameter : base.obj point) (value : native.obj { obj := point, val := parameter }) :
       Edge point (.inl parameter) (.inr ⟨parameter, value⟩)
 
 def diagram : Diagram D where
@@ -41,8 +41,7 @@ def diagram : Diagram D where
     cases proof with
     | receipt parameter value =>
       exact Edge.receipt (base.map arrival parameter)
-        (native.map (CategoryOfElements.homMk (F := base)
-          ⟨first, parameter⟩ ⟨second, base.map arrival parameter⟩ arrival rfl) value)
+        (native.map (Functor.Elements.homMk (F := base) (x := { obj := first, val := parameter }) (y := { obj := second, val := base.map arrival parameter }) arrival rfl) value)
 
 def value (point : D) (parameter : base.obj point) : Value D point :=
   ⟨diagram native, .inl parameter⟩
@@ -60,13 +59,12 @@ def encode (point : base.Elements) (term : native.obj point) : (literal native).
   ⟨.inr ⟨point.2, term⟩, Edge.receipt point.2 term⟩
 
 def decode (point : base.Elements) (receipt : (literal native).obj point) : native.obj point := by
-  rcases point with ⟨point, parameter⟩
   rcases receipt with ⟨child, edge⟩
   cases child with
   | inl impossible => exact False.elim (by cases edge)
   | inr receipt =>
     rcases receipt with ⟨other, term⟩
-    have same : other = parameter := by cases edge; rfl
+    have same : other = point.val := by cases edge; rfl
     subst other
     exact term
 
@@ -75,13 +73,12 @@ theorem decode_encode (point : base.Elements) (term : native.obj point) :
 
 theorem encode_decode (point : base.Elements) (receipt : (literal native).obj point) :
     encode native point (decode native point receipt) = receipt := by
-  rcases point with ⟨point, parameter⟩
   rcases receipt with ⟨child, edge⟩
   cases child with
   | inl impossible => exact False.elim (by cases edge)
   | inr receipt =>
     rcases receipt with ⟨other, term⟩
-    have same : other = parameter := by cases edge; rfl
+    have same : other = point.val := by cases edge; rfl
     subst other
     rfl
 
@@ -96,9 +93,9 @@ the universal member family, not a newly supplied action on the fibres. -/
 theorem encode_naturality {first second : base.Elements} (step : first ⟶ second)
     (term : native.obj first) :
     (literal native).map step (encode native first term) = encode native second (native.map step term) := by
-  rcases first with ⟨first, parameter⟩
-  rcases second with ⟨second, other⟩
-  rcases step with ⟨arrival, follows⟩
+  cases first; rename_i first parameter
+  cases second; rename_i second other
+  cases step; rename_i arrival follows
   change first ⟶ second at arrival
   change base.map arrival parameter = other at follows
   subst other
@@ -144,34 +141,32 @@ def sectionDecoder : (literal native).sections ≃ native.sections where
     exact decode_encode native point (term.val point)
 
 def totalToNative : NaturalHom (total (literal native)) (total native) where
-  app point receipt := ⟨receipt.1, decode native ⟨point, receipt.1⟩ receipt.2⟩
+  app point receipt := ⟨receipt.1, decode native { obj := point, val := receipt.1 } receipt.2⟩
   naturality {first second} step receipt :=
     (congrArg (fun value => (⟨base.map step receipt.1, value⟩ : (total native).obj second))
       (decode_naturality native
-        (CategoryOfElements.homMk (F := base) ⟨first, receipt.1⟩
-          ⟨second, base.map step receipt.1⟩ step rfl) receipt.2)).symm
+        (Functor.Elements.homMk (F := base) (x := { obj := first, val := receipt.1 }) (y := { obj := second, val := base.map step receipt.1 }) step rfl) receipt.2)).symm
 
 def totalToLiteral : NaturalHom (total native) (total (literal native)) where
-  app point receipt := ⟨receipt.1, encode native ⟨point, receipt.1⟩ receipt.2⟩
+  app point receipt := ⟨receipt.1, encode native { obj := point, val := receipt.1 } receipt.2⟩
   naturality {first second} step receipt :=
     congrArg (fun value => (⟨base.map step receipt.1, value⟩ : (total (literal native)).obj second))
       (encode_naturality native
-        (CategoryOfElements.homMk (F := base) ⟨first, receipt.1⟩
-          ⟨second, base.map step receipt.1⟩ step rfl) receipt.2)
+        (Functor.Elements.homMk (F := base) (x := { obj := first, val := receipt.1 }) (y := { obj := second, val := base.map step receipt.1 }) step rfl) receipt.2)
 
 theorem total_decoder_inverse : (totalToNative native).comp (totalToLiteral native) =
     ContextualSmallMapConstructions.identity (total (literal native)) := by
   apply NaturalHom.ext
   intro point receipt
   exact congrArg (fun term => (⟨receipt.1, term⟩ : (total (literal native)).obj point))
-    (encode_decode native ⟨point, receipt.1⟩ receipt.2)
+    (encode_decode native { obj := point, val := receipt.1 } receipt.2)
 
 theorem total_encoder_inverse : (totalToLiteral native).comp (totalToNative native) =
     ContextualSmallMapConstructions.identity (total native) := by
   apply NaturalHom.ext
   intro point receipt
   exact congrArg (fun term => (⟨receipt.1, term⟩ : (total native).obj point))
-    (decode_encode native ⟨point, receipt.1⟩ receipt.2)
+    (decode_encode native { obj := point, val := receipt.1 } receipt.2)
 
 theorem total_decoder_projection : (totalToNative native).comp (projection native) =
     projection (literal native) := by

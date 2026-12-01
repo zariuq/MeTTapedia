@@ -78,7 +78,9 @@ theorem materialDecoration_square {α : Type u} (edge : α → α → Prop) :
   intro point root
   apply Subtype.ext
   apply CoveredFuturePowerFamilies.Predicate.ext
-  rintro ⟨future, child⟩
+  intro arg
+  cases arg
+  rename_i future child
   change (∃ original, HSet.decorate edge original = child ∧ edge root original) ↔
     child ∈ HSet.decorate edge root
   exact ⟨fun ⟨original, same, available⟩ => HSet.mem_decorate.mpr ⟨original, available, same⟩,
@@ -126,7 +128,10 @@ theorem fullDecoration_iff_square {α : Type u} (edge : α → α → Prop)
     intro point root
     apply Subtype.ext
     apply CoveredFuturePowerFamilies.Predicate.ext
-    rintro ⟨⟨target, arrow⟩, child⟩
+    intro arg
+    cases arg
+    rename_i future child
+    obtain ⟨target, arrow⟩ := future
     exact (equations point target arrow root child).symm
   · intro square point target arrow root child
     exact ContextualCoalgebraBisimulation.coalgebra_map_truth _ operation unfold square

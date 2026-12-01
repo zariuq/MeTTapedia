@@ -451,7 +451,7 @@ theorem Formula.exists_iff_below (φ : Formula 1) (hq : φ.quantifierFree = true
         ∃ y, y < φ.threshold1 + φ.period1 ∧ φ.sat (env1 y) ∧ y ≤ x := by
       intro x
       induction x using Nat.strong_induction_on with
-      | h x inductionHypothesis =>
+      | ind x inductionHypothesis =>
           intro hxsat
           by_cases hsmall : x < φ.threshold1 + φ.period1
           · exact ⟨x, hsmall, hxsat, le_rfl⟩

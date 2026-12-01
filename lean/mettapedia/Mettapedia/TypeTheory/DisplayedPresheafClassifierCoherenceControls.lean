@@ -28,7 +28,7 @@ def advance : earlier ⟶ later := (Functor.const Small).map WalkingParallelPair
 def base : Largeᵒᵖ ⥤ Type := (Functor.const _).obj PUnit
 
 def point : (later.op ⋙ base).Elements :=
-  ⟨Opposite.op (Discrete.mk ()), PUnit.unit⟩
+  { obj := Opposite.op (Discrete.mk ()), val := PUnit.unit }
 
 def direct : Sieve (Discrete.mk ()) := (comparison later base).app point properFuture
 

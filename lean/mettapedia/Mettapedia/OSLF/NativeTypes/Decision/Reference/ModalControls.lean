@@ -82,8 +82,24 @@ theorem actual_sort_assignments : generated.sortAssignments = Mettapedia.OSLF.Na
 
 def parameters : ModalParameters schema := (generated.modalParameters? schema).get (by
   unfold Generated.modalParameters? schemaAssignment?
-  rw [actual_sort_assignments]
-  cbv)
+  rw [actual_sort_assignments, computed_schema.1]
+  split
+  · rename_i hnone
+    exact absurd hnone (by decide +kernel)
+  · rename_i assignment hfind
+    split
+    · rfl
+    · rename_i hnot
+      exfalso
+      rw [computed_schema.2.1] at hnot
+      have hok : Option.any (fun a => (["k", "v"].all fun name => (relySort? a name).isSome))
+          (List.find? (fun assignment =>
+            assignment.family.origin == SortProfiles.Slots.Origin.modal schema.declaration.declarationIndex [0])
+            (SortProfiles.Derived.assignments Languages.PartrecMachine.partrecMachine
+              (fun _ => ModalHypercube.HSort.star, fun _ => ModalHypercube.HSort.star))) = true := by
+        decide +kernel
+      rw [hfind] at hok
+      exact hnot hok)
 
 theorem actual_parameters : generated.modalParameters? schema = some parameters :=
   (Option.some_get _).symm

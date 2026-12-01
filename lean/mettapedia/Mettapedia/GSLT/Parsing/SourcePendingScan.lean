@@ -1,4 +1,5 @@
 import Mettapedia.GSLT.Parsing.SourceAccumulatorScan
+import Batteries.Tactic.OpenPrivate
 
 /-! Prefix checking for scanner steps that retain the pending form.
 The history extension theorem supplies the universal statement for a closed

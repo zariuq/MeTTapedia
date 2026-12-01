@@ -44,12 +44,12 @@ structure Matching (first second : System D) where
     relation finish (first.states.map arrival left) (second.states.map arrival right)
   labels : ∀ {point left right}, relation point left right →
     Equal (first.labels.app point left) (second.labels.app point right)
-  forth : ∀ {point left right}, relation point left right → (branch : first.branches.obj ⟨point, left⟩) →
-    Σ matched : second.branches.obj ⟨point, right⟩,
+  forth : ∀ {point left right}, relation point left right → (branch : first.branches.obj { obj := point, val := left }) →
+    Σ matched : second.branches.obj { obj := point, val := right },
       Equal (first.arguments.app point ⟨left, branch⟩) (second.arguments.app point ⟨right, matched⟩) ×
         relation point (first.successor.app point ⟨left, branch⟩) (second.successor.app point ⟨right, matched⟩)
-  back : ∀ {point left right}, relation point left right → (branch : second.branches.obj ⟨point, right⟩) →
-    Σ matched : first.branches.obj ⟨point, left⟩,
+  back : ∀ {point left right}, relation point left right → (branch : second.branches.obj { obj := point, val := right }) →
+    Σ matched : first.branches.obj { obj := point, val := left },
       Equal (first.arguments.app point ⟨left, matched⟩) (second.arguments.app point ⟨right, branch⟩) ×
         relation point (first.successor.app point ⟨left, matched⟩) (second.successor.app point ⟨right, branch⟩)
 

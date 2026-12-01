@@ -775,7 +775,7 @@ theorem pair_cylinder_identity_of_rowKernelData_restrict_direct
       rowProcessLaw (k := k) Q a ({r : ℕ → Fin k | r 0 = b}) := by
     have hmeas_map :
         Measurable (fun r : ℕ → Fin k => fun j : Fin 1 => r ((fun _ : Fin 1 => 0) j)) := by
-      exact measurable_pi_lambda _ (fun _ : Fin 1 => measurable_pi_apply 0)
+      exact Measurable.of_eval (fun _ : Fin 1 => measurable_pi_apply 0)
     calc
       (Measure.map (fun r : ℕ → Fin k => fun j : Fin 1 => r ((fun _ : Fin 1 => 0) j))
           (rowProcessLaw (k := k) Q a)) ({x : Fin 1 → Fin k | x 0 = b})
@@ -1180,9 +1180,9 @@ theorem fortiniSuccessorMatrixInvarianceTheoremInternal_proved :
       (initKernel := fun ω => ⟨Measure.dirac (ω 0), Measure.dirac.isProbabilityMeasure⟩)
       (liftedRowKernelFromRowProcess (k := k) rowKernel) with hlaw_def
   have hlaw_prob : IsProbabilityMeasure law :=
-    Measure.isProbabilityMeasure_map (f := rowKernelToMarkovParam (k := k)
-      (initKernel := fun ω => ⟨Measure.dirac (ω 0), Measure.dirac.isProbabilityMeasure⟩)
-      (liftedRowKernelFromRowProcess (k := k) rowKernel)) hθ
+    ⟨by
+      show (Measure.map (rowKernelToMarkovParam_diracInit (liftedRowKernelFromRowProcess (k := k) rowKernel)) P) Set.univ = 1
+      rw [Measure.map_apply_of_aemeasurable hθ MeasurableSet.univ, Set.preimage_univ, measure_univ]⟩
   refine ⟨law, hlaw_prob, ?_⟩
   intro xs
   rw [hExt xs]
@@ -1306,7 +1306,7 @@ theorem rowSuccessorValueEvent_permInvariant_of_successorMatrixPE
         Measurable
           (fun ω : ℕ → Fin k =>
             fun j : Fin 1 => rowSuccessorVisitProcess (k := k) i ω ((σrow i) n)) := by
-      exact measurable_pi_lambda _ (fun _ : Fin 1 =>
+      exact Measurable.of_eval (fun _ : Fin 1 =>
         (measurable_pi_apply ((σrow i) n)).comp
           (measurable_rowSuccessorVisitProcess (k := k) i))
     calc
@@ -1342,7 +1342,7 @@ theorem rowSuccessorValueEvent_permInvariant_of_successorMatrixPE
         Measurable
           (fun ω : ℕ → Fin k =>
             fun j : Fin 1 => rowSuccessorVisitProcess (k := k) i ω n) := by
-      exact measurable_pi_lambda _ (fun _ : Fin 1 =>
+      exact Measurable.of_eval (fun _ : Fin 1 =>
         (measurable_pi_apply n).comp
           (measurable_rowSuccessorVisitProcess (k := k) i))
     calc
@@ -1392,7 +1392,7 @@ theorem rowProcessLaw_permInvariant_of_successorMatrixPE
   intro i σ
   let ρ : Measure (ℕ → Fin k) := rowProcessLaw (k := k) P i
   have hmeas_rowPermute : Measurable (rowPermute (k := k) σ) := by
-    exact measurable_pi_lambda _ (fun n => measurable_pi_apply (σ n))
+    exact Measurable.of_eval (fun n => measurable_pi_apply (σ n))
   have hfin :
       ∀ n (S : Set (Fin n → Fin k)) (_hS : MeasurableSet S),
         Measure.map (Exchangeability.prefixProj (α := Fin k) n)
@@ -1430,7 +1430,7 @@ theorem rowProcessLaw_permInvariant_of_successorMatrixPE
                     (μ := P)
                     (g := fun r : ℕ → Fin k => fun j : Fin n => r (σ j))
                     (f := rowSuccessorVisitProcess (k := k) i)
-                    (measurable_pi_lambda _ (fun j => measurable_pi_apply (σ j)))
+                    (Measurable.of_eval (fun j => measurable_pi_apply (σ j)))
                     (measurable_rowSuccessorVisitProcess (k := k) i))
         _ =
           Measure.map
@@ -1493,10 +1493,9 @@ theorem rowProcessLaw_permInvariant_of_successorMatrixPE
           exact congrArg (fun M => M S) hright.symm
   have hρ_prob : IsProbabilityMeasure ρ := by
     unfold ρ rowProcessLaw
-    exact Measure.isProbabilityMeasure_map
-      ((measurable_rowSuccessorVisitProcess (k := k) i).aemeasurable)
-  have hρσ_prob : IsProbabilityMeasure (Measure.map (rowPermute (k := k) σ) ρ) := by
-    exact Measure.isProbabilityMeasure_map hmeas_rowPermute.aemeasurable
+    infer_instance
+  have hρσ_prob : IsProbabilityMeasure (Measure.map (rowPermute (k := k) σ) ρ) :=
+    inferInstance
   exact
     Exchangeability.measure_eq_of_fin_marginals_eq_prob
       (α := Fin k)
@@ -2160,9 +2159,9 @@ theorem exists_markovParamLaw_of_hEval_and_crossAnchor
       (initKernel := fun ω => ⟨Measure.dirac (ω 0), Measure.dirac.isProbabilityMeasure⟩)
       (liftedRowKernelFromRowProcess (k := k) rowKernel) with hlaw_def
   have hlaw_prob : IsProbabilityMeasure law :=
-    Measure.isProbabilityMeasure_map (f := rowKernelToMarkovParam (k := k)
-      (initKernel := fun ω => ⟨Measure.dirac (ω 0), Measure.dirac.isProbabilityMeasure⟩)
-      (liftedRowKernelFromRowProcess (k := k) rowKernel)) hθ
+    ⟨by
+      show (Measure.map (rowKernelToMarkovParam_diracInit (liftedRowKernelFromRowProcess (k := k) rowKernel)) P) Set.univ = 1
+      rw [Measure.map_apply_of_aemeasurable hθ MeasurableSet.univ, Set.preimage_univ, measure_univ]⟩
   refine ⟨law, hlaw_prob, ?_⟩
   intro xs
   exact hall xs

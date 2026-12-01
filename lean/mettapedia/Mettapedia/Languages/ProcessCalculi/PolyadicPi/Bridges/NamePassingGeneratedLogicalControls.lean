@@ -33,7 +33,7 @@ noncomputable section
 
 def targetInterface (input : Nat) : compiledPrograms ⟶ tuple where
   app world := TypeCat.ofHom fun _ =>
-    ⟨⟨PUnit.unit, identityFunction.val ⟨world, PUnit.unit⟩⟩, input⟩
+    ⟨⟨PUnit.unit, identityFunction.val { obj := world, val := PUnit.unit }⟩, input⟩
   naturality := by
     intro first second arrow
     apply ConcreteCategory.hom_ext
@@ -42,8 +42,7 @@ def targetInterface (input : Nat) : compiledPrograms ⟶ tuple where
     · apply Sigma.ext
       · rfl
       · exact heq_of_eq (identityFunction.property
-          (CategoryOfElements.homMk (F := empty)
-            ⟨first, PUnit.unit⟩ ⟨second, PUnit.unit⟩ arrow rfl)).symm
+          (Functor.Elements.homMk (F := empty) (x := { obj := first, val := PUnit.unit }) (y := { obj := second, val := PUnit.unit }) arrow rfl)).symm
     · rfl
 
 def targetInterpretation (input : Nat) :

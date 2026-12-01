@@ -56,12 +56,12 @@ noncomputable def initialSieve : Sieve (world 0).unop :=
 
 /-- An actual future certificate belongs to the classifier's earlier sieve. -/
 theorem classifier_contains_future : initialSieve.arrows (advance 0).unop := by
-  change Nonempty ((scopedEvents.certificates postcondition).obj ⟨world 1, source⟩)
+  change Nonempty ((scopedEvents.certificates postcondition).obj { obj := world 1, val := source })
   exact ⟨openedCertificate⟩
 
 /-- The same classifier does not assert an admitted event at the present world. -/
 theorem classifier_excludes_present : ¬ initialSieve.arrows (𝟙 (world 0).unop) := by
-  change ¬ Nonempty ((scopedEvents.certificates postcondition).obj ⟨world 0, source⟩)
+  change ¬ Nonempty ((scopedEvents.certificates postcondition).obj { obj := world 0, val := source })
   exact no_scoped_certificate_initial
 
 /-- Actual future possibility differs from both perpetual failure and

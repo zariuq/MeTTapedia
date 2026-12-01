@@ -49,7 +49,10 @@ theorem represented_original_body {Γ : C.Ctx} {A : C.Ty Γ} {B : C.Ty (C.ext Γ
     (sectionValue : (dependentBodyFamily C A B).sections) :
     representedBodySection C (originalBodySection C sectionValue) = sectionValue := by
   apply (Functor.sections_ext_iff).2
-  rintro ⟨world, environment, receipt, indexed⟩
+  intro point
+  cases point
+  rename_i world val
+  rcases val with ⟨environment, receipt, indexed⟩
   change C.Sub world.unop.val Γ at environment
   change C.Sub world.unop.val (C.ext Γ A) at receipt
   change C.compS (C.wk A) receipt = environment at indexed
@@ -116,7 +119,7 @@ theorem interpretFunction_application (products : StableProducts C) {Γ : C.Ctx}
     (function : C.Tm Γ (products.operations.pi A B)) (argument : C.Tm Γ A)
     (world : C.base.Contextᵒᵖ) (environment : C.Sub world.unop.val Γ) :
     ((appDisplayed (interpretFunction C products function) (interpretTerm C argument)).val
-        ⟨world, environment⟩).val =
+        { obj := world, val := environment }).val =
       C.pair (C.pair environment A (C.tmSub argument environment)) B
         (C.tmSub (genericSection products.operations products.substitution.1 function)
           (C.pair environment A (C.tmSub argument environment))) := by

@@ -690,7 +690,7 @@ theorem TransparentReturns.realizes_step
         step law.program (law.state state) := by
   generalize depthEq : state.headReturnDepth = depth
   induction depth using Nat.strong_induction_on generalizing state with
-  | h depth ih =>
+  | ind depth ih =>
       have transition : (referenceCore program).step state = some (step program state) := by
         cases frontierEq : state.frontier with
         | nil => exact False.elim (active frontierEq)

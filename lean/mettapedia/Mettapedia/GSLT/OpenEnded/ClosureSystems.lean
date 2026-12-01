@@ -420,9 +420,9 @@ theorem tfae_bubbles (F : Set (Set G)) : List.TFAE
   have general := tfae_mooreFamily F
   tfae_have 1 ↔ 2 := by
     rw [← leastAbove_iff_intersectionClosed, leastAbove_iff_hornDefinable]
-  tfae_have 1 ↔ 3 := general.out 0 1
-  tfae_have 1 ↔ 4 := general.out 0 2
-  tfae_have 1 ↔ 5 := general.out 0 5
+  tfae_have 1 ↔ 3 := general.out 1 2
+  tfae_have 1 ↔ 4 := general.out 1 3
+  tfae_have 1 ↔ 5 := general.out 1 6
   tfae_have 1 ↔ 6 := (leastAbove_iff_intersectionClosed F).symm
   tfae_finish
 

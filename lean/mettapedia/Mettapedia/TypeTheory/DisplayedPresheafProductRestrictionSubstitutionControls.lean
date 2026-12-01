@@ -47,16 +47,16 @@ def results : DisplayedFamily (totalSpace arguments) :=
 
 def sourceSection (point : programs.Elements) :
     DependentSection arguments (displayedToTotalElements arguments ⋙ results) point where
-  app _ arrow argument := Nat.mul arrow.val.unop (Nat.mul point.2 argument)
+  app _ arrow argument := Nat.mul arrow.hom.unop (Nat.mul point.val argument)
   naturality later arrow argument := by
     change Nat.mul
-        (((displayedToTotalElements arguments).map (argumentMap arguments later argument)).val.unop)
-        (Nat.mul arrow.val.unop (Nat.mul point.2 argument)) = _
+        (((displayedToTotalElements arguments).map (argumentMap arguments later argument)).hom.unop)
+        (Nat.mul arrow.hom.unop (Nat.mul point.val argument)) = _
     rw [displayedToTotalElements_underlying]
-    change Nat.mul later.val.unop (Nat.mul arrow.val.unop (Nat.mul point.2 argument)) =
-      Nat.mul (Nat.mul arrow.val.unop later.val.unop) (Nat.mul point.2 argument)
-    exact (Nat.mul_left_comm later.val.unop arrow.val.unop (Nat.mul point.2 argument)).trans
-      (Nat.mul_assoc arrow.val.unop later.val.unop (Nat.mul point.2 argument)).symm
+    change Nat.mul later.hom.unop (Nat.mul arrow.hom.unop (Nat.mul point.val argument)) =
+      Nat.mul (Nat.mul arrow.hom.unop later.hom.unop) (Nat.mul point.val argument)
+    exact (Nat.mul_left_comm later.hom.unop arrow.hom.unop (Nat.mul point.val argument)).trans
+      (Nat.mul_assoc arrow.hom.unop later.hom.unop (Nat.mul point.val argument)).symm
 
 noncomputable def sourceFunction (point : programs.Elements) :
     (piDisplayed arguments results).obj point :=
@@ -67,7 +67,7 @@ theorem sourceFunction_readout (point future : programs.Elements) (arrow : point
     (argument : arguments.obj future) :
     ((((nativeIso arguments).hom.app (displayedToTotalElements arguments ⋙ results)).app
       point (sourceFunction point)).app future arrow argument) =
-      Nat.mul arrow.val.unop (Nat.mul point.2 argument) := by
+      Nat.mul arrow.hom.unop (Nat.mul point.val argument) := by
   have inverse := congrArg (fun operation => operation.app point (sourceSection point))
     ((nativeIso arguments).inv_hom_id_app (displayedToTotalElements arguments ⋙ results))
   exact congrArg (fun functionValue :
@@ -75,11 +75,11 @@ theorem sourceFunction_readout (point future : programs.Elements) (arrow : point
       functionValue.app future arrow argument) inverse
 
 def programPoint (parameter : Nat) : (squareWorlds.op ⋙ programs).Elements :=
-  ⟨Opposite.op (SingleObj.star Nat), parameter⟩
+  { obj := Opposite.op (SingleObj.star Nat), val := parameter }
 
 def futureArrow (parameter factor : Nat) :
     programPoint parameter ⟶ programPoint (factor ^ 2 * parameter) :=
-  CategoryOfElements.homMk _ _
+  Functor.Elements.homMk
     ((show SingleObj.star Nat ⟶ SingleObj.star Nat from factor).op) rfl
 
 abbrev targetDomain (factor : Nat) := restrictFamily squareWorlds programs

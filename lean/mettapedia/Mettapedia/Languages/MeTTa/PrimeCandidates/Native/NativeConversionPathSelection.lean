@@ -335,7 +335,7 @@ theorem family_directed
   · cases first <;> trivial
   · cases second <;> trivial
 
-def completeCapabilities : Set Capability := fun capability =>
+def completeCapabilities : Set Capability := Set.ofPred fun capability : Capability =>
   capability = .exactPrimitiveStep ∨
     capability = .certificateFree ∨
     capability = .retainsFallback ∨

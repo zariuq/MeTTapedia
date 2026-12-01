@@ -128,7 +128,9 @@ theorem not_isEdgeConnected_minDegree_add_one [Nontrivial V] :
     ¬G.IsEdgeConnected (G.minDegree + 1) := by
   intro h
   obtain ⟨v, hv⟩ := G.exists_minimal_degree_vertex
-  have := h.le_degree (u := v)
+  have hle : G.minDegree + 1 ≤ G.degree v := by
+    have := h.le_degree (u := v)
+    exact_mod_cast this
   omega
 
 /-- Diestel, Proposition 1.4.2, first inequality (`κ(G) ≤ λ(G)`):

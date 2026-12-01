@@ -106,7 +106,7 @@ noncomputable abbrev receiptEndpoints := HostChoiceContextualObservedHypersetRec
 
 noncomputable def receiptPoint : (HostChoiceContextualObservedHypersetReceipts.endpointPairs (coalgebra (exact grammar)) exactAtoms (worldCoding grammar)
     (arrowCoding nodeCoding listing) (atomCoding integerCoding)).Elements :=
-  ⟨firstWorld, receiptEndpoints.app firstWorld (taggedReceipt false)⟩
+  { obj := firstWorld, val := receiptEndpoints.app firstWorld (taggedReceipt false) }
 
 noncomputable def receiptCode (copy : Bool) : receiptFamily.obj receiptPoint := ⟨taggedReceipt copy, rfl⟩
 
@@ -144,8 +144,8 @@ noncomputable def receiptBody : receiptFamily.Elements ⥤ Type where
     exact Subtype.ext rfl
 
 theorem receipt_body_varies :
-    Nonempty (receiptBody.obj ⟨receiptPoint, receiptCode false⟩) ∧
-      ¬ Nonempty (receiptBody.obj ⟨receiptPoint, receiptCode true⟩) :=
+    Nonempty (receiptBody.obj { obj := receiptPoint, val := receiptCode false }) ∧
+      ¬ Nonempty (receiptBody.obj { obj := receiptPoint, val := receiptCode true }) :=
   ⟨⟨⟨PUnit.unit, rfl⟩⟩, fun ⟨value⟩ => Bool.false_ne_true value.property.symm⟩
 
 theorem receipt_sum_inhabited : Nonempty ((ContextualSmallFamilyTypeFormers.sigma receiptFamily receiptBody).obj receiptPoint) :=
@@ -217,7 +217,7 @@ theorem erased_receipt_test_does_not_descend :
   exact Bool.false_ne_true ((truth (duplicateContextEvent true)).mp holds).symm
 
 theorem no_current_children_fresh (point : World grammar) (live : Multiset Node) (child : Placed point) :
-    ¬ ((coalgebra (exact grammar)).app point (fresh point live)).val.holds ⟨⟨point, 𝟙 point⟩, child⟩ := by
+    ¬ ((coalgebra (exact grammar)).app point (fresh point live)).val.holds { obj := ⟨point, 𝟙 point⟩, val := child } := by
   intro available
   change Advances (exact grammar) (transport (𝟙 point) (fresh point live)) child at available
   rw [transport_id] at available
@@ -233,7 +233,7 @@ theorem fresh_set_has_no_current_member (point : World grammar) (live : Multiset
 
 theorem pending_task_admits_result :
     ((coalgebra (exact grammar)).app (next oldWorld) pendingTask).val.holds
-      ⟨⟨next oldWorld, 𝟙 (next oldWorld)⟩, finishedTask⟩ := by
+      { obj := ⟨next oldWorld, 𝟙 (next oldWorld)⟩, val := finishedTask } := by
   change Advances (exact grammar) (transport (𝟙 (next oldWorld)) pendingTask) finishedTask
   rw [transport_id]
   exact ⟨(.forward, .evolve .task), (.forward, .evolve .task), [], rfl, rfl, ⟨0, rfl, rfl⟩, rfl, rfl⟩
@@ -246,10 +246,10 @@ theorem pending_set_has_actual_member :
 
 noncomputable abbrev exactRead := HostChoiceContextualObservedHypersetHistory.structuredRead (exact grammar) exactAtoms nodeCoding listing (atomCoding integerCoding)
 noncomputable def oldParameter : (HostChoiceContextualObservedHypersetTypes.parameters (coalgebra (exact grammar)) exactAtoms (worldCoding grammar)
-    (arrowCoding nodeCoding listing) (atomCoding integerCoding)).Elements := ⟨oldWorld, exactRead.app oldWorld oldTask⟩
+    (arrowCoding nodeCoding listing) (atomCoding integerCoding)).Elements := { obj := oldWorld, val := exactRead.app oldWorld oldTask }
 noncomputable def newParameter : (HostChoiceContextualObservedHypersetTypes.parameters (coalgebra (exact grammar)) exactAtoms (worldCoding grammar)
     (arrowCoding nodeCoding listing) (atomCoding integerCoding)).Elements :=
-  ⟨next oldWorld, exactRead.app (next oldWorld) pendingTask⟩
+  { obj := next oldWorld, val := exactRead.app (next oldWorld) pendingTask }
 
 noncomputable def actualMemberFamily := HostChoiceContextualObservedHypersetTypes.members (coalgebra (exact grammar)) exactAtoms (worldCoding grammar)
   (arrowCoding nodeCoding listing) (atomCoding integerCoding)
@@ -312,7 +312,7 @@ theorem provenance_no_structured_factor :
 /-- This is an authored, nonidentity substitution in the same parameter
 presheaf used by the actual member family. -/
 noncomputable def runParameter : oldParameter ⟶ newParameter :=
-  CategoryOfElements.homMk oldParameter newParameter runTask (exactRead.naturality runTask oldTask)
+  Functor.Elements.homMk (x := oldParameter) (y := newParameter) runTask (exactRead.naturality runTask oldTask)
 
 noncomputable def resultCode : actualMemberFamily.obj newParameter :=
   (HostChoiceContextualObservedHypersetTypes.actualMembers (coalgebra (exact grammar)) exactAtoms
@@ -343,21 +343,21 @@ theorem resultCode_value :
   congrArg Subtype.val ((HostChoiceContextualObservedHypersetTypes.actualMembers (coalgebra (exact grammar)) exactAtoms
     (worldCoding grammar) (arrowCoding nodeCoding listing) (atomCoding integerCoding) newParameter).apply_symm_apply _)
 
-theorem selected_result_body_empty : ¬ Nonempty (actualSelectedBody.obj ⟨newParameter, resultCode⟩) := by
+theorem selected_result_body_empty : ¬ Nonempty (actualSelectedBody.obj { obj := newParameter, val := resultCode }) := by
   rintro ⟨code⟩
   have available := (HostChoiceContextualHypersetFamilyClosure.bodyDecoder actualParent actualSelectedMap
-    ⟨newParameter, resultCode⟩ code).property
+    { obj := newParameter, val := resultCode } code).property
   change Member (next oldWorld) _
     (HostChoiceContextualObservedHypersetTypes.actualMembers (coalgebra (exact grammar)) exactAtoms
       (worldCoding grammar) (arrowCoding nodeCoding listing) (atomCoding integerCoding) newParameter resultCode).val at available
   exact fresh_set_has_no_current_member (next oldWorld) (.done ::ₘ 0) _
     (Eq.mp (congrArg (fun parent : sets.obj (next oldWorld) => Member (next oldWorld)
       (HostChoiceContextualHypersetFamilyClosure.bodyDecoder actualParent actualSelectedMap
-        ⟨newParameter, resultCode⟩ code).val parent) resultCode_value) available)
+        { obj := newParameter, val := resultCode } code).val parent) resultCode_value) available)
 
 theorem all_present_arguments_have_results :
     ∀ argument : actualMemberFamily.obj oldParameter,
-      Nonempty (actualSelectedBody.obj ⟨oldParameter, argument⟩) := by
+      Nonempty (actualSelectedBody.obj { obj := oldParameter, val := argument }) := by
   intro argument
   exact False.elim (actual_member_family_changes.1 ⟨argument⟩)
 
@@ -431,12 +431,12 @@ noncomputable def singletonFunction (point : actualParameters.Elements) :
 
 theorem singletonFunction_beta (point : actualParameters.Elements) (argument : actualMemberFamily.obj point) :
     ContextualSmallFamilyTypeFormers.evaluateValue actualMemberFamily actualSingletonBody point
-      (singletonFunction point) argument = singletonChild ⟨point, argument⟩ :=
+      (singletonFunction point) argument = singletonChild { obj := point, val := argument } :=
   HostChoiceContextualObservedHypersetTypes.smallLambda_beta (P := actualParameters) (consumer := unitParameters)
     actualMemberFamily actualSingletonBody singletonOperation point PUnit.unit argument
 
 theorem actual_material_function_beta :
-    (HostChoiceContextualHypersetFamilyClosure.bodyDecoder actualParent actualSingletonMap ⟨newParameter, resultCode⟩
+    (HostChoiceContextualHypersetFamilyClosure.bodyDecoder actualParent actualSingletonMap { obj := newParameter, val := resultCode }
       (ContextualSmallFamilyTypeFormers.evaluateValue actualMemberFamily actualSingletonBody newParameter
         (singletonFunction newParameter) resultCode)).val =
       (setReadout (coalgebra (exact grammar))).app (next oldWorld) finishedTask := by

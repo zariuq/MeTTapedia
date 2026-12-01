@@ -159,7 +159,7 @@ def targetCellCapability
 def targetCellRequest
     (capability : StrictGeneratorCapability (TaggedGenerator 0)) :
     (transportFamily capability).CapabilityRequest where
-  required := fun requested => requested = targetCellCapability capability
+  required := Set.ofPred fun requested => requested = targetCellCapability capability
   candidates := {(1 : Fin 2)}
   candidates_exact := by
     intro candidate
@@ -170,6 +170,7 @@ def targetCellRequest
       constructor
       · simp [transportFamily]
       · intro requested required
+        change requested = targetCellCapability capability at required
         rcases required with rfl
         exact le_rfl
     · rintro ⟨licensed, supportsRequired⟩

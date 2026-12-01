@@ -98,9 +98,9 @@ theorem complete_future_read (A : DisplayedFamily sourcePrograms)
     (supplied : NativeReceipt A point) :
     ((decode (indexed A) (op (PresheafReadout.worldObject point.1.unop))
       (PresheafReadout.argument (receiptMap A) point.1.unop point.2) supplied).val.down.app future.1)
-        before.val.unop = (totalSpace A).map before.val (receiptEquiv A point supplied).val :=
+        before.hom.unop = (totalSpace A).map before.hom (receiptEquiv A point supplied).val :=
   PresheafReadout.complete_future_readout (receiptMap A) point.1.unop future.1.unop
-    before.val.unop point.2 supplied
+    before.hom.unop point.2 supplied
 
 /-- Restriction is the original dependent receipt action, reconstructed
 as a complete generated fibre value at the next represented world. -/
@@ -132,11 +132,11 @@ theorem restriction_composition (A : DisplayedFamily sourcePrograms)
 
 def futurePoint (point : compiledPrograms.Elements) {future : ContextCategoryᵒᵖ}
     (before : point.1 ⟶ future) : compiledPrograms.Elements :=
-  ⟨future, (show compiledPrograms.obj future from compiledPrograms.map before point.2)⟩
+  { obj := future, val := (show compiledPrograms.obj future from compiledPrograms.map before point.2) }
 
 def futureArrow (point : compiledPrograms.Elements) {future : ContextCategoryᵒᵖ}
     (before : point.1 ⟶ future) : point ⟶ futurePoint point before :=
-  CategoryOfElements.homMk point (futurePoint point before) before rfl
+  Functor.Elements.homMk (x := point) (y := (futurePoint point before)) before rfl
 
 /-- On the canonical category-of-elements lift, the receipt restriction
 is exactly the generated native family's own dependent reindexing action. -/

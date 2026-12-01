@@ -46,14 +46,14 @@ theorem raw_diagonal_full_readout :
 
 theorem diagonal_environment_and_witness (n : Nat) :
     let receipt := (originalValue original diagonal).val
-      ⟨op (⟨raisedContext original context⟩ : Base presentation),
-        ⟨PUnit.unit, raisedSubstitution original (original.idS context)⟩⟩
+      { obj := op (⟨raisedContext original context⟩ : Base presentation),
+        val := ⟨PUnit.unit, raisedSubstitution original (original.idS context)⟩ }
     (receipt.val.down n).1 = n ∧ (receipt.val.down n).2.val = n := ⟨rfl, rfl⟩
 
 theorem substituted_environment_and_witness (n : Nat) :
     let receipt := (originalValue original diagonal).val
-      ⟨op (⟨raisedContext original context⟩ : Base presentation),
-        ⟨PUnit.unit, raisedSubstitution original successor⟩⟩
+      { obj := op (⟨raisedContext original context⟩ : Base presentation),
+        val := ⟨PUnit.unit, raisedSubstitution original successor⟩ }
     (receipt.val.down n).1 = n + 1 ∧ (receipt.val.down n).2.val = n + 1 := ⟨rfl, rfl⟩
 
 theorem full_substituted_raw_readout :
@@ -95,8 +95,8 @@ theorem distinct_raw_parser_results :
 
 theorem diagonal_rejects_wrong_witness :
     ((originalValue original diagonal).val
-      ⟨op (⟨raisedContext original context⟩ : Base presentation),
-        ⟨PUnit.unit, raisedSubstitution original (original.idS context)⟩⟩).val.down (1 : Nat) |>.2.val ≠ 0 :=
+      { obj := op (⟨raisedContext original context⟩ : Base presentation),
+        val := ⟨PUnit.unit, raisedSubstitution original (original.idS context)⟩ }).val.down (1 : Nat) |>.2.val ≠ 0 :=
   by decide
 
 abbrev emptyType : original.Ty context := fun _ => PEmpty

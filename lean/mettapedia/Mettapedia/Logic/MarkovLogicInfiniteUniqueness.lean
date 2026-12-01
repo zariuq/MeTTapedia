@@ -3651,7 +3651,7 @@ theorem singleSiteHeatBathKernelPMF_true_prob
       (s := SΔ)
       (hf := by
         classical
-        refine measurable_pi_lambda _ ?_
+        refine Measurable.of_eval ?_
         intro a
         by_cases ha : a.1 ∈ ({i.1} : Region Atom)
         · have hai : a.1 = i.1 := by

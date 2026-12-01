@@ -1,4 +1,5 @@
 import Mettapedia.Languages.ProcessCalculi.PiCalculus.EncodingEquivariance
+import Batteries.Tactic.OpenPrivate
 import Mettapedia.Languages.ProcessCalculi.PiCalculus.ForwardSimulation
 import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CongruenceInContext
 

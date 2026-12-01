@@ -27,7 +27,7 @@ abbrev FQuery := ExperimentQuery Hypothesis Obs
 noncomputable abbrev fixtureRuleOn : WMConsequenceRuleOn FState FQuery :=
   WMConsequenceRuleOn.ofGlobal fixtureBlackwellRule
 
-def fixtureRules : RuleSet FState FQuery := { fixtureRuleOn }
+noncomputable def fixtureRules : RuleSet FState FQuery := { fixtureRuleOn }
 
 def fixtureSeed : Set FQuery := { weakQuery }
 

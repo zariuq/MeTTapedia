@@ -182,6 +182,11 @@ def SampleSpace
   Σ target : plan.TargetChoice,
     Σ root : plan.RootChoice target, plan.FactChoice target root
 
+private noncomputable def uniformFintypePMF (α : Type*) [Fintype α] [Nonempty α] : PMF α :=
+  PMF.ofFintype (fun _ : α => (Fintype.card α : ENNReal)⁻¹) (by
+    simp [ENNReal.mul_inv_cancel (Nat.cast_ne_zero.mpr Fintype.card_ne_zero)
+      (ENNReal.natCast_ne_top _)])
+
 /-- Target-first hierarchical sampling is a genuine PMF.  The dependent
 support types make every conditional uniform distribution nonempty. -/
 noncomputable def sampler
@@ -194,21 +199,21 @@ noncomputable def sampler
     Fintype.ofFinset plan.targets.attach (fun target ↦ by simp)
   letI : Nonempty plan.TargetChoice :=
     ⟨⟨targetWitness.choose, targetWitness.choose_spec⟩⟩
-  exact (PMF.uniformOfFintype plan.TargetChoice).bind fun target => by
+  exact (uniformFintypePMF plan.TargetChoice).bind fun target => by
     let rootWitness := plan.roots_nonempty target.1 target.2
     letI : Fintype (plan.RootChoice target) :=
       Fintype.ofFinset (plan.roots target.1).attach
         (fun root ↦ by simp)
     letI : Nonempty (plan.RootChoice target) :=
       ⟨⟨rootWitness.choose, rootWitness.choose_spec⟩⟩
-    exact (PMF.uniformOfFintype (plan.RootChoice target)).bind fun root => by
+    exact (uniformFintypePMF (plan.RootChoice target)).bind fun root => by
       let factWitness := plan.facts_nonempty target.1 target.2 root.1 root.2
       letI : Fintype (plan.FactChoice target root) :=
         Fintype.ofFinset (plan.facts target.1 root.1).attach
           (fun fact ↦ by simp)
       letI : Nonempty (plan.FactChoice target root) :=
         ⟨⟨factWitness.choose, factWitness.choose_spec⟩⟩
-      exact (PMF.uniformOfFintype (plan.FactChoice target root)).map fun fact =>
+      exact (uniformFintypePMF (plan.FactChoice target root)).map fun fact =>
         ⟨target, root, fact⟩
 
 /-- The hierarchy's assumptions construct an inhabited joint sample space. -/

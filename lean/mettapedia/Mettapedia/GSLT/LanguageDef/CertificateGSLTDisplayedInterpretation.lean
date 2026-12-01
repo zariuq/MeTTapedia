@@ -33,17 +33,17 @@ def Interpretation.goalElementsFunctor {source target : Object}
     (goalFace source.definition).Elements ⥤
       (goalFace target.definition).Elements where
   obj value :=
-    ⟨interpretation.contextFunctor.op.obj value.1, value.2⟩
+    (goalFace target.definition).elementsMk (interpretation.contextFunctor.op.obj value.obj) value.val
   map substitution :=
-    CategoryOfElements.homMk _ _
-      (interpretation.contextFunctor.op.map substitution.val)
-      substitution.property
+    Functor.Elements.homMk
+      (interpretation.contextFunctor.op.map substitution.hom)
+      substitution.map_val
   map_id value := by
     apply CategoryOfElements.ext
-    exact interpretation.contextFunctor.op.map_id value.1
+    exact interpretation.contextFunctor.op.map_id value.obj
   map_comp first second := by
     apply CategoryOfElements.ext
-    exact interpretation.contextFunctor.op.map_comp first.val second.val
+    exact interpretation.contextFunctor.op.map_comp first.hom second.hom
 
 /-- Theory translation acts on the proof-relevant family over contextual
 goals, not just on its total presheaf. The map is natural in both the goal
@@ -57,14 +57,12 @@ def Interpretation.derivationFamilyMap {source target : Object}
     intro first second substitution
     apply ConcreteCategory.hom_ext
     intro derivation
-    have sameGoal : first.2 = second.2 := substitution.property
-    cases first with
-    | mk firstContext firstGoal =>
-      cases second with
-      | mk secondContext secondGoal =>
-        dsimp at sameGoal
-        subst secondGoal
-        exact interpretation.mapOpen_bind derivation substitution.val.unop
+    have sameGoal : first.val = second.val := substitution.map_val
+    cases first
+    cases second
+    dsimp at sameGoal
+    subst sameGoal
+    exact interpretation.mapOpen_bind derivation substitution.hom.unop
 
 /-- The translation of a displayed proof-bearing point through the
 Grothendieck comprehensions of the two derivation families. -/
@@ -130,18 +128,18 @@ theorem Interpretation.duplicateAssumptionsComprehensionDistinct
             (context := [goal, goal]) (1 : Fin 2))) := by
   intro same
   change point (derivationFamily target.definition)
-      ⟨Opposite.op (⟨[goal, goal]⟩ : ClassifyingContext target.definition), goal⟩
+      { obj := Opposite.op (⟨[goal, goal]⟩ : ClassifyingContext target.definition), val := goal }
       (interpretation.mapOpen
         (OpenDerivation.assumption (definition := source.definition)
           (context := [goal, goal]) (0 : Fin 2))) =
     point (derivationFamily target.definition)
-      ⟨Opposite.op (⟨[goal, goal]⟩ : ClassifyingContext target.definition), goal⟩
+      { obj := Opposite.op (⟨[goal, goal]⟩ : ClassifyingContext target.definition), val := goal }
       (interpretation.mapOpen
         (OpenDerivation.assumption (definition := source.definition)
           (context := [goal, goal]) (1 : Fin 2))) at same
   exact interpretation.duplicateAssumptionsTranslatedDistinct goal
     (point_injective (derivationFamily target.definition)
-      ⟨Opposite.op (⟨[goal, goal]⟩ : ClassifyingContext target.definition), goal⟩ same)
+      { obj := Opposite.op (⟨[goal, goal]⟩ : ClassifyingContext target.definition), val := goal } same)
 
 /-- The identity interpretation is identity on displayed proof-bearing
 contexts, including their retained derivations. -/
@@ -149,25 +147,9 @@ theorem Interpretation.id_derivationComprehension_obj
     (object : Object)
     (context : (derivationFamily object.definition).Elements) :
     (Interpretation.id object).derivationComprehensionFunctor.obj context =
-      context := by
-  cases context with
-  | mk base derivation =>
-      cases base with
-      | mk context goal =>
-          cases context with
-          | op context =>
-              cases context with
-              | mk judgments =>
-                  change (⟨⟨Opposite.op ⟨judgments⟩, goal⟩,
-                    (Interpretation.id object).mapOpen derivation⟩ :
-                    (derivationFamily object.definition).Elements) =
-                    ⟨⟨Opposite.op ⟨judgments⟩, goal⟩, derivation⟩
-                  exact congrArg
-                    (fun proof : OpenDerivation object.definition judgments goal =>
-                      point (derivationFamily object.definition)
-                        (⟨Opposite.op ⟨judgments⟩, goal⟩ :
-                          (goalFace object.definition).Elements) proof)
-                    (Interpretation.id_mapOpen derivation)
+      context :=
+  congrArg (point (derivationFamily object.definition) context.obj)
+    (Interpretation.id_mapOpen context.val)
 
 /-- Successive theory interpretations compose on the displayed object,
 including its actual translated derivation, not only on the goal. -/
@@ -178,26 +160,12 @@ theorem Interpretation.comp_derivationComprehension_obj
     (context : (derivationFamily first.definition).Elements) :
     (Interpretation.comp earlier later).derivationComprehensionFunctor.obj context =
       later.derivationComprehensionFunctor.obj
-        (earlier.derivationComprehensionFunctor.obj context) := by
-  cases context with
-  | mk base derivation =>
-      cases base with
-      | mk context goal =>
-          cases context with
-          | op context =>
-              cases context with
-              | mk judgments =>
-                  change (⟨⟨Opposite.op ⟨judgments⟩, goal⟩,
-                    (Interpretation.comp earlier later).mapOpen derivation⟩ :
-                      (derivationFamily last.definition).Elements) =
-                    ⟨⟨Opposite.op ⟨judgments⟩, goal⟩,
-                      later.mapOpen (earlier.mapOpen derivation)⟩
-                  exact congrArg
-                    (fun proof : OpenDerivation last.definition judgments goal =>
-                      point (derivationFamily last.definition)
-                        (⟨Opposite.op ⟨judgments⟩, goal⟩ :
-                          (goalFace last.definition).Elements) proof)
-                    (Interpretation.comp_mapOpen earlier later derivation)
+        (earlier.derivationComprehensionFunctor.obj context) :=
+  congrArg
+    (point (derivationFamily last.definition)
+      ((goalFace last.definition).elementsMk
+        (Opposite.op ⟨context.obj.obj.unop.judgments⟩) context.obj.val))
+    (Interpretation.comp_mapOpen earlier later context.val)
 
 /-- Translate the actual proof in a contextual answer. Its naturality square
 is the interpretation/substitution interchange law. -/

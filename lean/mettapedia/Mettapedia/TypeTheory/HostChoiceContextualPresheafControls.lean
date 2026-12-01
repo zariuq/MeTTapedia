@@ -87,7 +87,7 @@ def falsity : StablePredicate ambient where
 
 def negative (predicate : StablePredicate ambient) : StablePredicate ambient := implication predicate falsity
 
-def initial : ambient.Elements := ⟨world 0, PUnit.unit⟩
+def initial : ambient.Elements := { obj := world 0, val := PUnit.unit }
 
 theorem laterTruth_absent_now : ¬ laterTruth.holds initial := Nat.not_succ_le_zero 0
 

@@ -153,8 +153,9 @@ theorem chance_top : chance M law draw .top = 1 :=
   mass_univ law
 
 theorem chance_neg (formula : Formula M.Atom M.Label) :
-    chance M law draw (.neg formula) = 1 - chance M law draw formula :=
-  mass_compl law _
+    chance M law draw (.neg formula) = 1 - chance M law draw formula := by
+  change mass law {ω | M.sat formula (draw ω)}ᶜ = 1 - mass law {ω | M.sat formula (draw ω)}
+  exact mass_compl law _
 
 theorem chance_le_one (formula : Formula M.Atom M.Label) : chance M law draw formula ≤ 1 := by
   have := chance_nonneg M law draw (.neg formula)

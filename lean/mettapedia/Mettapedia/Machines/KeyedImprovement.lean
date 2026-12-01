@@ -163,8 +163,8 @@ theorem row_improve_refines (store : Store Key Value) (key : Key) (candidate : V
 end FiniteKeys
 
 theorem nat_lower_is_tropical_cap (store : Key → WithTop Nat) (key : Key) (candidate : WithTop Nat) :
-    Tropical.trop (lower store key candidate key) =
-      (Mettapedia.Algebra.AffineSummary.minPlus (0 : Nat) candidate).act (Tropical.trop (store key)) := by
+    MinTropical.trop (lower store key candidate key) =
+      (Mettapedia.Algebra.AffineSummary.minPlus (0 : Nat) candidate).act (MinTropical.trop (store key)) := by
   rw [Mettapedia.Algebra.AffineSummary.act_minPlus]
   simp [lower]
 

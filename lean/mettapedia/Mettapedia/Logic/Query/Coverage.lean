@@ -379,18 +379,18 @@ abbrev Entails {X : Type u} (P Q : X → Prop) : Prop :=
 preimage, exposed under the categorical vocabulary used below. -/
 abbrev reindex {X : Type u} {Y : Type v} (map : X → Y)
     (Q : Y → Prop) : X → Prop :=
-  map ⁻¹' {y | Q y}
+  fun x => x ∈ map ⁻¹' {y | Q y}
 
 /-- Existential image along a context map is Mathlib's set image. -/
 abbrev existsAlong {X : Type u} {Y : Type v} (map : X → Y)
     (P : X → Prop) : Y → Prop :=
-  map '' {x | P x}
+  fun y => y ∈ map '' {x | P x}
 
 /-- Universal image along a context map.  This, not `match`, is the right
 adjoint of predicate reindexing.  Mathlib calls it `Set.kernImage`. -/
 abbrev forallAlong {X : Type u} {Y : Type v} (map : X → Y)
     (P : X → Prop) : Y → Prop :=
-  Set.kernImage map {x | P x}
+  fun y => y ∈ Set.kernImage map {x | P x}
 
 /-- Existential image is left adjoint to reindexing. -/
 theorem existsAlong_leftAdjoint_reindex
@@ -403,8 +403,9 @@ theorem existsAlong_leftAdjoint_reindex
 theorem reindex_leftAdjoint_forallAlong
     {X : Type u} {Y : Type v} (map : X → Y)
     (Q : Y → Prop) (P : X → Prop) :
-    Entails (reindex map Q) P ↔ Entails Q (forallAlong map P) :=
-  Set.preimage_kernImage _ _
+    Entails (reindex map Q) P ↔ Entails Q (forallAlong map P) := by
+  dsimp only [Entails, reindex, forallAlong]
+  simpa only [Set.setOf_mem_eq] using Set.preimage_kernImage (f := map) {y | Q y} {x | P x}
 
 /-- The context projection used for quantification. -/
 def projection {Context : Type u} {Domain : Type v} :

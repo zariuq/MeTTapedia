@@ -30,9 +30,9 @@ theorem quotient_count_le_bind {source destination : Ctx sig} (change : Sub sig 
 private theorem future_count_le {before after : (values rhoSourceE Srt.pr).Elements}
     (change : before ⟶ after) :
     RhoSourceOutputPredicate.count before.2.down ≤ RhoSourceOutputPredicate.count after.2.down := by
-  have same : bindQ change.val.unop before.2.down = after.2.down :=
-    congrArg ULift.down change.property
-  exact same ▸ quotient_count_le_bind change.val.unop before.2.down
+  have same : bindQ change.hom.unop before.2.down = after.2.down :=
+    congrArg ULift.down change.map_val
+  exact same ▸ quotient_count_le_bind change.hom.unop before.2.down
 
 /-- The fibre is determined by a full equation-compatible structural readout. -/
 def outputCertificates : DisplayedFamily (values rhoSourceE Srt.pr) where
@@ -53,10 +53,10 @@ def outputCertificates : DisplayedFamily (values rhoSourceE Srt.pr) where
 def closedWorld : (Syntactic.Ctxt sig)ᵒᵖ := Opposite.op ⟨[]⟩
 
 theorem null_fibre : outputCertificates.obj
-    (⟨closedWorld, ULift.up (Quotient.mk _ nilP)⟩ : (values rhoSourceE Srt.pr).Elements) = Fin 1 := rfl
+    ({ obj := closedWorld, val := ULift.up (Quotient.mk _ nilP) } : (values rhoSourceE Srt.pr).Elements) = Fin 1 := rfl
 
 theorem output_fibre : outputCertificates.obj
-    (⟨closedWorld, ULift.up (Quotient.mk _ RhoSourceOutputPredicate.output)⟩ :
+    ({ obj := closedWorld, val := ULift.up (Quotient.mk _ RhoSourceOutputPredicate.output) } :
       (values rhoSourceE Srt.pr).Elements) = Fin 2 := rfl
 
 def emitContinuation : (i : Fin metas.length) → Term sig (metas.get i).1 (metas.get i).2
@@ -76,7 +76,7 @@ def emitOccurrence (index : Fin 2) : Event rules parallelPermission ([], Srt.pr)
   permitted := .nil _
 
 def emitPoint (index : Fin 2) : (eventPresheaf rules parallelPermission Srt.pr).Elements :=
-  ⟨closedWorld, emitOccurrence index⟩
+  { obj := closedWorld, val := emitOccurrence index }
 
 def emitCertificate (index value : Fin 2) :
     (certified rhoSourceE rules parallelPermission Srt.pr outputCertificates).obj (emitPoint index) :=
@@ -113,7 +113,7 @@ theorem different_native_certificates_distinct : emitReceipt 0 0 ≠ emitReceipt
   cases certificates
 
 def discardPoint (index : Fin 2) : (eventPresheaf rules parallelPermission Srt.pr).Elements :=
-  ⟨closedWorld, occurrence index⟩
+  { obj := closedWorld, val := occurrence index }
 
 theorem discard_rejects_second_certificate (index : Fin 2) :
     ¬ ∃ certificate :
@@ -146,13 +146,13 @@ def supplyOutput : Sub sig [Srt.pr] []
   | _, .zero => RhoSourceOutputPredicate.output
 
 def openProcessPoint : (eventPresheaf rules parallelPermission Srt.pr).Elements :=
-  ⟨Opposite.op ⟨[Srt.pr]⟩, openProcessOccurrence⟩
+  { obj := Opposite.op ⟨[Srt.pr]⟩, val := openProcessOccurrence }
 
 def closedProcessPoint : (eventPresheaf rules parallelPermission Srt.pr).Elements :=
-  ⟨closedWorld, openProcessOccurrence.map [] supplyOutput⟩
+  { obj := closedWorld, val := openProcessOccurrence.map [] supplyOutput }
 
 def processChange : openProcessPoint ⟶ closedProcessPoint :=
-  CategoryOfElements.homMk _ _ (Quiver.Hom.op supplyOutput) rfl
+  Functor.Elements.homMk (Quiver.Hom.op supplyOutput) rfl
 
 theorem actual_open_process_target : openProcessOccurrence.target = .var .zero := rfl
 

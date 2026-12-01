@@ -137,7 +137,7 @@ theorem cell_lax {F G : C ⥤ D} (change : F ⟶ G) (P : Dᵒᵖ ⥤ Type u)
       ((displayComparison F P).substitution.app world
         ((completeCell change P (nativeOmega P)).app world receipt)).2 :=
   DisplayedPresheafClassifierCoherence.transformation_le change P
-    ⟨world, receipt.1⟩ receipt.2
+    { obj := world, val := receipt.1 } receipt.2
 
 /-- Rebuilt ordinary propositions follow the actual native context
 extension substitution. The sieve value is retained at the same world. -/
@@ -155,15 +155,15 @@ theorem cell_iso_square {F G : C ⥤ D} (change : F ≅ G) (P : Dᵒᵖ ⥤ Type
         (displayComparison F P).substitution := by
   ext world receipt
   change (⟨(baseMap change.hom P).app world receipt.1,
-      (comparison G P).app ⟨world, receipt.1⟩ receipt.2⟩ :
+      (comparison G P).app { obj := world, val := receipt.1 } receipt.2⟩ :
       (totalSpace (nativeOmega (F.op ⋙ P)).decoded).obj world) =
     ⟨(baseMap change.hom P).app world receipt.1,
-      (comparison F P).app ⟨world, (baseMap change.hom P).app world receipt.1⟩
+      (comparison F P).app { obj := world, val := (baseMap change.hom P).app world receipt.1 }
         ((familyMap change.hom P (nativeOmega P).decoded).app
-          ⟨world, receipt.1⟩ receipt.2)⟩
+          { obj := world, val := receipt.1 } receipt.2)⟩
   have compared := (ConcreteCategory.congr_hom (NatTrans.congr_app
     (DisplayedPresheafClassifierCoherence.transformation_iso change P)
-    ⟨world, receipt.1⟩) receipt.2).symm
+    { obj := world, val := receipt.1 }) receipt.2).symm
   exact congrArg (fun sieve : Sieve world.unop =>
     (⟨(baseMap change.hom P).app world receipt.1, sieve⟩ :
       (totalSpace (nativeOmega (F.op ⋙ P)).decoded).obj world)) compared

@@ -1,4 +1,5 @@
 import Mettapedia.Languages.MeTTa.OSLFCore.Atom
+import Batteries.Tactic.OpenPrivate
 import Mettapedia.Languages.MeTTa.HE.BindingComposition
 import Mettapedia.Languages.MeTTa.HE.Spec.Eval.Steps
 import Mettapedia.Languages.MeTTa.HE.Spec.Match.Completeness

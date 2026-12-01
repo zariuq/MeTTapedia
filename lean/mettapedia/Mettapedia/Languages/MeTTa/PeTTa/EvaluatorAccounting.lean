@@ -1,4 +1,5 @@
 import Mettapedia.Languages.MeTTa.PeTTa.Eval
+import Batteries.Tactic.OpenPrivate
 import Mettapedia.Machines.ResumableRegion
 
 /-!

@@ -196,8 +196,7 @@ noncomputable def regularEpiOfCover (covered : Cover operation) :
     intro receipt
     exact receipt.property
   isColimit := by
-    let compatibility (fork : @Cofork (D ⥤ Type v)
-        (ContextualKernelQuotients.kernelPair operation) A _
+    let compatibility (fork : Cofork (X := A) (Y := ContextualKernelQuotients.kernelPair operation)
         (ContextualKernelQuotients.kernelFirst operation).toNatTrans
         (ContextualKernelQuotients.kernelSecond operation).toNatTrans) :
         ContextualKernelQuotients.Respects operation (NaturalHom.ofNatTrans fork.π) := by
@@ -389,9 +388,9 @@ section Subobjects
 variable {A : D ⥤ Type v}
 
 def subobject (predicate : StablePredicate A) : D ⥤ Type v where
-  obj point := {argument : A.obj point // predicate.holds ⟨point, argument⟩}
+  obj point := {argument : A.obj point // predicate.holds { obj := point, val := argument }}
   map step := TypeCat.ofHom fun argument => ⟨A.map step argument.val,
-    predicate.closed (CategoryOfElements.homMk (F := A) _ _ step rfl) argument.property⟩
+    predicate.closed (Functor.Elements.homMk (F := A) step rfl) argument.property⟩
   map_id point := by
     apply ConcreteCategory.hom_ext
     intro argument
@@ -462,7 +461,7 @@ theorem monic_parameter {R : D ⥤ Type w} (inclusion : NaturalHom R A) :
 
 def predicateInclusion {first second : StablePredicate A} (bound : Included first second) :
     NaturalHom (subobject first) (subobject second) where
-  app point argument := ⟨argument.val, bound ⟨point, argument.val⟩ argument.property⟩
+  app point argument := ⟨argument.val, bound { obj := point, val := argument.val } argument.property⟩
   naturality _ _ := Subtype.ext rfl
 
 theorem predicate_order_iff (first second : StablePredicate A) : Included first second ↔
@@ -471,12 +470,14 @@ theorem predicate_order_iff (first second : StablePredicate A) : Included first 
   constructor
   · intro bound
     exact ⟨predicateInclusion bound, NaturalHom.ext _ _ (fun _ _ => rfl)⟩
-  · rintro ⟨factor, square⟩ ⟨point, argument⟩ available
+  · rintro ⟨factor, square⟩ arg available
+    cases arg
+    rename_i point argument
     have same := congrArg (fun map : NaturalHom (subobject first) A =>
       map.app point ⟨argument, available⟩) square
     have truth := (factor.app point ⟨argument, available⟩).property
     change (factor.app point ⟨argument, available⟩).val = argument at same
-    change second.holds ⟨point, argument⟩
+    change second.holds { obj := point, val := argument }
     exact same ▸ truth
 
 end Subobjects

@@ -57,10 +57,10 @@ def representedSection {base : Cᵒᵖ ⥤ Type u} {object : C}
   val point := arrow.app point.1 point.2
   property := by
     intro first second change
-    change (yoneda.obj object).map change.val (arrow.app first.1 first.2) =
+    change (yoneda.obj object).map change.hom (arrow.app first.1 first.2) =
       arrow.app second.1 second.2
-    rw [← arrow.naturality_apply change.val first.2]
-    exact congrArg (arrow.app second.1) change.property
+    rw [← arrow.naturality_apply change.hom first.2]
+    exact congrArg (arrow.app second.1) change.map_val
 
 def arrowMeaning (symbol : ArrowSymbol C) : NativeType (objectScope symbol.source).1 :=
   (objectMeaning symbol.target).reindex
@@ -165,7 +165,7 @@ theorem predicate_read {object : C} (predicate : Subfunctor (yoneda.obj object))
 theorem arrow_value_readout {source target : C} (arrow : source ⟶ target)
     (world : C) (argument : world ⟶ source) :
     (arrowValue ⟨source, target, arrow⟩).val
-      ⟨op world, (objectNameInverse source).app (op world) argument⟩ = argument ≫ arrow := rfl
+      { obj := op world, val := (objectNameInverse source).app (op world) argument } = argument ≫ arrow := rfl
 
 theorem predicate_value_readout {object world : C} (predicate : Subfunctor (yoneda.obj object))
     (argument : world ⟶ object) :

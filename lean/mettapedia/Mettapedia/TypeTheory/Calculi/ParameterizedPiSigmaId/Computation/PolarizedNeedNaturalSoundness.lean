@@ -415,7 +415,7 @@ private theorem kont_sound_step {limit : Nat} (ih : SoundBelow (Effect := Effect
 
 private theorem sound_below (limit : Nat) : SoundBelow (Effect := Effect) primitive limit := by
   induction limit using Nat.strong_induction_on with
-  | h limit ih =>
+  | ind limit ih =>
       constructor
       · intro closure world middle final raw outcome kont evaluation consumer bounded stack
         exact eval_sound_step (ih (evaluation.weight + consumer.weight) bounded)

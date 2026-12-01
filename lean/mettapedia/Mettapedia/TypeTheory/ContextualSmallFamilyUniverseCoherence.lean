@@ -29,12 +29,9 @@ def genericForward (operation : NaturalHom base universeFamily) :
   naturality {first second} step receipt := by
     apply Subtype.ext
     refine Prod.ext (Sigma.ext (operation.naturality step receipt.1) ?_) rfl
-    let original := CategoryOfElements.homMk (F := universeFamily)
-      ⟨first, operation.app first receipt.1⟩
-      ⟨second, codeMap step (operation.app first receipt.1)⟩ step rfl
+    let original := Functor.Elements.homMk (F := universeFamily) (x := { obj := first, val := operation.app first receipt.1 }) (y := { obj := second, val := codeMap step (operation.app first receipt.1) }) step rfl
     let changed := (elementMap operation).map
-      (CategoryOfElements.homMk (F := base)
-        ⟨first, receipt.1⟩ ⟨second, base.map step receipt.1⟩ step rfl)
+      (Functor.Elements.homMk (F := base) (x := { obj := first, val := receipt.1 }) (y := { obj := second, val := base.map step receipt.1 }) step rfl)
     exact (decoder_map_heq original receipt.2).trans (decoder_map_heq changed receipt.2).symm
 
 def genericBackwardValue (operation : NaturalHom base universeFamily) (point : D)
@@ -100,7 +97,7 @@ theorem genericForward_parameter (operation : NaturalHom base universeFamily) :
 def totalCast {first second : base.Elements ⥤ Type u} (same : first = second) :
     NaturalHom (total first) (total second) where
   app point receipt := ⟨receipt.1,
-    cast (congrArg (fun family : base.Elements ⥤ Type u => family.obj ⟨point, receipt.1⟩) same) receipt.2⟩
+    cast (congrArg (fun family : base.Elements ⥤ Type u => family.obj (base.elementsMk point receipt.1)) same) receipt.2⟩
   naturality := by
     cases same
     intro _ _ _ _
@@ -207,7 +204,7 @@ theorem familyCode_substitution (point : D) (value : other.obj point) :
   have objects : ∀ future : MaterialSets.Hypersets.PowerClassPresheafBaseChange.Future.Objects point,
       (elementMap change).obj ((futureElement point value).obj future) =
         (futureElement point (change.app point value)).obj future :=
-    fun future => congrArg (fun member : base.obj future.1 => (⟨future.1, member⟩ : base.Elements))
+    fun future => congrArg (base.elementsMk future.1)
       (change.naturality future.2 value).symm
   refine Functor.hext (fun future => congrArg family.obj (objects future)) ?_
   intro first second step
@@ -223,9 +220,9 @@ def substitutedTotalMap : NaturalHom (total (substitutedFamily family change)) (
   app point receipt := ⟨change.app point receipt.1, receipt.2⟩
   naturality {first second} step receipt := by
     apply Sigma.ext (change.naturality step receipt.1)
-    have target : (⟨second, base.map step (change.app first receipt.1)⟩ : base.Elements) =
-        ⟨second, change.app second (other.map step receipt.1)⟩ :=
-      congrArg (fun member : base.obj second => (⟨second, member⟩ : base.Elements))
+    have target : base.elementsMk second (base.map step (change.app first receipt.1)) =
+        base.elementsMk second (change.app second (other.map step receipt.1)) :=
+      congrArg (base.elementsMk second)
         (change.naturality step receipt.1)
     exact familyMap_heq (E := base.Elements) family rfl target _ _
       (elementsArrow_heq (base := base) rfl target _ _ (heq_of_eq rfl)) receipt.2 receipt.2 (heq_of_eq rfl)
@@ -258,8 +255,7 @@ def substitutionForward :
 def substitutionBackwardValue (point : D) (receipt : (SubstitutionPullback family change).obj point) :
     TotalAt (substitutedFamily family change) point :=
   ⟨receipt.val.2,
-    cast (congrArg family.obj (congrArg (fun member : base.obj point =>
-      (⟨point, member⟩ : base.Elements)) receipt.property)) receipt.val.1.2⟩
+    cast (congrArg family.obj (congrArg (base.elementsMk point) receipt.property)) receipt.val.1.2⟩
 
 theorem substitution_left (point : D) (receipt : TotalAt (substitutedFamily family change) point) :
     substitutionBackwardValue family change point ((substitutionForward family change).app point receipt) = receipt :=

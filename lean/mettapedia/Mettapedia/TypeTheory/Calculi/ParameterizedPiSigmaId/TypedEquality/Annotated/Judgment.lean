@@ -75,14 +75,14 @@ structure CRootComputation (Head : Type) where
   requires : {n : Nat} → CTm Head n → CTm Head n → List (CPremise Head n) → Prop :=
     fun _ _ premises => premises = []
   requires_rename : ∀ {n m : Nat} (ρ : Ren n m) {l r : CTm Head n}
-      {premises : List (CPremise Head n)}, requires l r premises →
-      requires (l.rename ρ) (r.rename ρ) (premises.map (CPremise.rename ρ)) := by
+      {premises : List (CPremise Head n)}, «requires» l r premises →
+      «requires» (l.rename ρ) (r.rename ρ) (premises.map (CPremise.rename ρ)) := by
     intro _ _ _ _ _ _ none
     subst none
     rfl
   requires_substitute : ∀ {n m : Nat} (σ : CSub Head n m) {l r : CTm Head n}
-      {premises : List (CPremise Head n)}, requires l r premises →
-      requires (l.subst σ) (r.subst σ) (premises.map (CPremise.subst σ)) := by
+      {premises : List (CPremise Head n)}, «requires» l r premises →
+      «requires» (l.subst σ) (r.subst σ) (premises.map (CPremise.subst σ)) := by
     intro _ _ _ _ _ _ none
     subst none
     rfl

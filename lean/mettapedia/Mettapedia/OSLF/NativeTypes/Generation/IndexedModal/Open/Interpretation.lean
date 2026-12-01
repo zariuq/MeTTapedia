@@ -167,8 +167,8 @@ theorem modal_membership_source (index : installed.Index) (world : (worlds insta
       (CertifiedProjection.certifiedAtEquiv (AuthoredClassifiers.operational installed.indexed)
         (CurriedInterfaces.interface installed.indexed index).focus
         (CurriedInterfaces.interface installed.indexed index).resultSort
-        (requests installed index).parameters.1 ⟨world, parameters⟩
-        (((model installed).termValue (installed.modalSymbol index)).val ⟨world, parameters⟩)).val ↔
+        (requests installed index).parameters.1 { obj := world, val := parameters }
+        (((model installed).termValue (installed.modalSymbol index)).val { obj := world, val := parameters })).val ↔
       ResponseSemantics.SourceMeaning (requests installed index)
         (BindingObservations.observations installed index) world focus parameters :=
   ModalModel.modal_meaning (AuthoredClassifiers.operational installed.indexed)

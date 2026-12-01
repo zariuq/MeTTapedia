@@ -23,7 +23,7 @@ def stage (pair : PartialPair) : Nat → PartialPair
 
 def inclusion (pair : PartialPair) {n m : Nat} (h : n ≤ m) :
     (stage pair n).Carrier ↪ (stage pair m).Carrier where
-  toFun := Nat.leRecOn (C := fun k => (stage pair k).Carrier) h
+  toFun := Nat.leRecOn (motive := fun k => (stage pair k).Carrier) h
     (fun {_} token => Sum.inl token)
   inj' := Nat.leRecOn_injective (C := fun k => (stage pair k).Carrier)
     h (fun {_} token => Sum.inl token)
@@ -32,27 +32,27 @@ def inclusion (pair : PartialPair) {n m : Nat} (h : n ≤ m) :
 theorem inclusion_self (pair : PartialPair) (n : Nat) :
     inclusion pair (Nat.le_refl n) = Function.Embedding.refl _ := by
   ext token
-  exact Nat.leRecOn_self (C := fun k => (stage pair k).Carrier)
+  exact Nat.leRecOn_self (motive := fun k => (stage pair k).Carrier)
     (next := fun {_} token => Sum.inl token) token
 
 theorem inclusion_succ (pair : PartialPair) {n m : Nat} (h : n ≤ m) :
     inclusion pair (Nat.le_succ_of_le h) =
       (inclusion pair h).trans Function.Embedding.inl := by
   ext token
-  exact Nat.leRecOn_succ (C := fun k => (stage pair k).Carrier)
+  exact Nat.leRecOn_succ (motive := fun k => (stage pair k).Carrier)
     (next := fun {_} token => Sum.inl token) h token
 
 theorem inclusion_next (pair : PartialPair) (n : Nat) :
     inclusion pair (Nat.le_succ n) = Function.Embedding.inl := by
   ext token
-  exact Nat.leRecOn_succ' (C := fun k => (stage pair k).Carrier)
+  exact Nat.leRecOn_succ' (motive := fun k => (stage pair k).Carrier)
     (next := fun {_} token => Sum.inl token) token
 
 theorem inclusion_trans (pair : PartialPair) {n m k : Nat}
     (h : n ≤ m) (h' : m ≤ k) :
     inclusion pair (h.trans h') = (inclusion pair h).trans (inclusion pair h') := by
   ext token
-  exact Nat.leRecOn_trans (C := fun k => (stage pair k).Carrier)
+  exact Nat.leRecOn_trans (motive := fun k => (stage pair k).Carrier)
     (next := fun {_} token => Sum.inl token) h h' token
 
 theorem inclusion_trans_apply (pair : PartialPair) {n m k : Nat}

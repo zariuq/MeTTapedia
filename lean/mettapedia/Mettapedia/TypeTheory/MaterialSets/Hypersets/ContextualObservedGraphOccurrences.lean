@@ -95,7 +95,7 @@ open ConstructiveObservedMaterialControls PowerClassPresheafDescent.Controls
 abbrev rawReceipts := rawFamily dynamics
 
 def taskPoint (stage : Nat) : raw.Elements :=
-  ⟨world stage, stageValue stage 0 (by omega) false⟩
+  { obj := world stage, val := stageValue stage 0 (by omega) false }
 
 def receipt (stage index : Nat) (positive : 0 < index) (bound : index < stage+1)
     (tag : Bool) : rawReceipts.obj (taskPoint stage) :=
@@ -114,11 +114,11 @@ theorem projected_receipts_equal (stage index : Nat) (positive : 0 < index) (bou
 
 def taskContexts : Nat ⥤ raw.Elements where
   obj stage := taskPoint (stage+1)
-  map step := CategoryOfElements.homMk _ _
+  map step := Functor.Elements.homMk
     ((homOfLE (Nat.succ_le_succ (leOfHom step))).op.op)
     (Prod.ext (Fin.ext rfl) rfl)
-  map_id _ := CategoryOfElements.ext _ _ _ (Subsingleton.elim _ _)
-  map_comp _ _ := CategoryOfElements.ext _ _ _ (Subsingleton.elim _ _)
+  map_id _ := Functor.Elements.hom_ext (Subsingleton.elim _ _)
+  map_comp _ _ := Functor.Elements.hom_ext (Subsingleton.elim _ _)
 
 def futureReceipts : Nat ⥤ Type := PresheafSiteLift.compose taskContexts rawReceipts
 
@@ -163,7 +163,7 @@ def nativeBody : (total rawReceipts).Elements ⥤ Type where
 
 def bodyPoint (stage index : Nat) (positive : 0 < index) (bound : index < stage+1)
     (tag : Bool) : (total rawReceipts).Elements :=
-  ⟨world stage, ⟨(taskPoint stage).2, receipt stage index positive bound tag⟩⟩
+  { obj := world stage, val := ⟨(taskPoint stage).2, receipt stage index positive bound tag⟩ }
 
 def falseReceiptTerm (stage index : Nat) (positive : 0 < index) (bound : index < stage+1) :
     nativeBody.obj (bodyPoint stage index positive bound false) := ⟨PUnit.unit, rfl⟩

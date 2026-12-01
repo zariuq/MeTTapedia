@@ -113,14 +113,14 @@ theorem sep_wf_branching {κ : Cardinal.{u}} (h : HClosed (branching κ)) :
 /-- `Approx α x y`: for every `β < α`, each member of either agrees to depth `β` with a member
 of the other. -/
 noncomputable def Approx : Ordinal.{u} → HSet.{u} → HSet.{u} → Prop :=
-  Ordinal.lt_wf.fix (C := fun _ => HSet.{u} → HSet.{u} → Prop) fun α ih x y =>
+  Ordinal.lt_wf.fix (motive := fun _ => HSet.{u} → HSet.{u} → Prop) fun α ih x y =>
     ∀ β (hβ : β < α), (∀ x' ∈ x, ∃ y' ∈ y, ih β hβ x' y') ∧ (∀ y' ∈ y, ∃ x' ∈ x, ih β hβ x' y')
 
 theorem approx_iff {α : Ordinal.{u}} {x y : HSet.{u}} :
     Approx α x y ↔ ∀ β < α,
       (∀ x' ∈ x, ∃ y' ∈ y, Approx β x' y') ∧ (∀ y' ∈ y, ∃ x' ∈ x, Approx β x' y') := by
   unfold Approx
-  rw [WellFounded.fix_eq]
+  rw [WellFoundedLT.fix_eq]
 
 theorem approx_zero (x y : HSet.{u}) : Approx 0 x y :=
   approx_iff.mpr fun _ h => absurd h (not_lt_of_ge zero_le)
@@ -218,7 +218,7 @@ theorem mem_iff_memberValue {x y : HSet.{u}} : y ∈ x ↔ ∃ i, memberValue x 
 /-- The truncation of `x` at depth `α`: the set of pairs `⟨β, trunc β x'⟩` for `β < α` and
 `x' ∈ x`. It is a set of `ZFSet`, so it is well-founded. -/
 noncomputable def trunc : Ordinal.{u} → HSet.{u} → ZFSet.{u} :=
-  Ordinal.lt_wf.fix (C := fun _ => HSet.{u} → ZFSet.{u}) fun α ih x =>
+  Ordinal.lt_wf.fix (motive := fun _ => HSet.{u} → ZFSet.{u}) fun α ih x =>
     ZFSet.range fun p : α.ToType × memberIndex x =>
       ZFSet.pair ((Ordinal.typein (α := α.ToType) (· < ·)).toRelEmbedding p.1).toZFSet
         (ih _ (Ordinal.typein_lt_self p.1) (memberValue x p.2))
@@ -229,7 +229,7 @@ theorem trunc_eq (α : Ordinal.{u}) (x : HSet.{u}) :
         (trunc ((Ordinal.typein (α := α.ToType) (· < ·)).toRelEmbedding p.1)
           (memberValue x p.2)) := by
   unfold trunc
-  rw [WellFounded.fix_eq]
+  rw [WellFoundedLT.fix_eq]
 
 theorem mem_trunc {α : Ordinal.{u}} {x : HSet.{u}} {w : ZFSet.{u}} :
     w ∈ trunc α x ↔ ∃ β < α, ∃ x' ∈ x, ZFSet.pair β.toZFSet (trunc β x') = w := by

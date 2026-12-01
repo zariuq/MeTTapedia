@@ -305,34 +305,7 @@ theorem exists_isCycle_length_le_two_mul_add_one
           omega
     exact False.elim ((Nat.not_lt_of_ge hcg_le) hcH_lt)
 
-omit [DecidableRel G.Adj] in
-/-- Diestel, Proposition 1.3.2, in Mathlib's terms: a graph with a cycle and nonzero diameter
-has girth at most `2 * diam + 1`. -/
-theorem girth_le_two_mul_diam_add_one (hG : ¬G.IsAcyclic) (hd : G.diam ≠ 0) :
-    G.girth ≤ 2 * G.diam + 1 := by
-  have := nontrivial_of_diam_ne_zero hd
-  have hcycle : ∃ (v : V) (c : G.Walk v v), c.IsCycle := by
-    simpa [IsAcyclic] using hG
-  obtain ⟨v, c, hc, hlen⟩ := exists_isCycle_length_le_two_mul_add_one G hcycle G.diam
-    (fun _ _ => dist_le_diam (ediam_ne_top_of_diam_ne_zero hd))
-  exact (girth_le_length hc).trans hlen
-
-omit [DecidableRel G.Adj] in
-/-- The extended form: a graph with a cycle has extended girth at most `2 * ediam + 1`. -/
-theorem egirth_le_two_mul_ediam_add_one (hG : ¬G.IsAcyclic) :
-    G.egirth ≤ 2 * G.ediam + 1 := by
-  by_cases htop : G.ediam = ⊤
-  · simp [htop]
-  have hcycle : ∃ (v : V) (c : G.Walk v v), c.IsCycle := by
-    simpa [IsAcyclic] using hG
-  have : Nonempty V := ⟨hcycle.choose⟩
-  obtain ⟨v, c, hc, hlen⟩ := exists_isCycle_length_le_two_mul_add_one G hcycle G.diam
-    (fun _ _ => dist_le_diam htop)
-  calc G.egirth ≤ c.length := egirth_le_length hc
-    _ ≤ ((2 * G.diam + 1 : ℕ) : ℕ∞) := by exact_mod_cast hlen
-    _ = 2 * G.ediam + 1 := by
-      rw [diam]
-      push_cast
-      rw [ENat.natCast_toNat htop]
+-- Note: `SimpleGraph.girth_le_two_mul_diam_add_one` and
+-- `SimpleGraph.egirth_le_two_mul_ediam_add_one` are provided directly by Mathlib.
 
 end SimpleGraph

@@ -13,7 +13,7 @@ I/O logic represents norms as pairs (a, x) meaning:
 -/
 
 import Mathlib.Data.Set.Basic
-import Mathlib.Logic.Basic
+import Mathlib.Basic.Logic.Basic
 
 namespace Mettapedia.AutoBooks.ClaudeProcWam.Governance
 

@@ -2,7 +2,7 @@ import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Pattern.Core
 import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Context
 import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Substitution
 import Mettapedia.OSLF.MeTTaIL.Substitution
-import Provenance.Util.ValueTypeString
+import Mettapedia.OSLF.MeTTaIL.DecimalNames
 
 namespace Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Adapters.PatternBridge
 
@@ -228,9 +228,7 @@ structure BinderPolicy where
 /-- The established numeric binder-name supply is injective. -/
 theorem defaultBinderName_injective : Function.Injective defaultBinderName := by
   intro first second equal
-  rw [← natStringValue_repr first, ← natStringValue_repr second]
-  simpa [defaultBinderName, natStringValue, parseDigits, digitNat] using
-    congrArg natStringValue equal
+  exact Mettapedia.OSLF.MeTTaIL.DecimalNames.prefixed_injective "__pk_" equal
 
 /-- Canonical binder policy used by closed production queries. -/
 def defaultBinderPolicy : BinderPolicy where

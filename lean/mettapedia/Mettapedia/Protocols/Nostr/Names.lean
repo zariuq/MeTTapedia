@@ -42,7 +42,7 @@ theorem spaced_name_reads_as_another {reg : Registry} {e : Event} {l : Letter}
   · rw [horig]; decide
   · rw [horig]; rfl
   · decide
-  · decide
+  · simp
 
 /-- Cleaning a name for display merges names: `lead` and a bell is shown `lead`. -/
 theorem printable_merges_names :

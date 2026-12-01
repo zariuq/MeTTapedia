@@ -57,9 +57,9 @@ def childMembership (stage index : Nat) (positive : 0 < index) (bound : index < 
     (task stage) (childReceipt stage index positive bound)
 
 def childPoint (child : domain.native.obj (task 2)) : params.Elements :=
-  ⟨(task 2).1,
-    (ConstructiveObservedMaterialFamilies.childParameter worlds arrows dynamics atoms atomCoding).app
-      (task 2).1 ⟨(task 2).2, child⟩⟩
+  { obj := (task 2).1
+    val := (ConstructiveObservedMaterialFamilies.childParameter worlds arrows dynamics atoms atomCoding).app
+      (task 2).1 ⟨(task 2).2, child⟩ }
 
 def cyclicGrandchild : receiptFamily.obj (childPoint cyclicChild) :=
   comparison (childPoint cyclicChild) cyclicBodyMember

@@ -86,8 +86,6 @@ noncomputable def extendByAxioms
     extendByAxioms D (∅ : Finset (ClosedFormulaCode Const)) = D := by
   cases D
   simp [extendByAxioms]
-  funext n
-  simp
 
 theorem extendByAxioms_assoc
     (D : DeductiveProcess Const)

@@ -65,7 +65,7 @@ set_option backward.isDefEq.respectTransparency false in
 theorem refine?_supplied (A : NativeType P) (predicate : Subfunctor (totalSpace A.decoded))
     (value : A.decoded.sections)
     (satisfies : ∀ world (base : P.obj world),
-      (⟨base, value.val ⟨world, base⟩⟩ : (totalSpace A.decoded).obj world) ∈ predicate.obj world) :
+      (⟨base, value.val { obj := world, val := base }⟩ : (totalSpace A.decoded).obj world) ∈ predicate.obj world) :
     refine? A predicate (some ⟨A, value⟩) = some ⟨chosen A predicate, intro A predicate value satisfies⟩ := by
   rw [refine?, check?_supplied]
   simp only [bindResult, dif_pos satisfies]
@@ -74,7 +74,7 @@ set_option backward.isDefEq.respectTransparency false in
 theorem refine?_rejected (A : NativeType P) (predicate : Subfunctor (totalSpace A.decoded))
     (value : A.decoded.sections)
     (fails : ¬ ∀ world (base : P.obj world),
-      (⟨base, value.val ⟨world, base⟩⟩ : (totalSpace A.decoded).obj world) ∈ predicate.obj world) :
+      (⟨base, value.val { obj := world, val := base }⟩ : (totalSpace A.decoded).obj world) ∈ predicate.obj world) :
     refine? A predicate (some ⟨A, value⟩) = none := by
   rw [refine?, check?_supplied]
   simp only [bindResult, dif_neg fails]
@@ -83,7 +83,7 @@ theorem refine?_eq_some_iff (A : NativeType P) (predicate : Subfunctor (totalSpa
     (result : Option (NativeValue P)) (output : NativeValue P) :
     refine? A predicate result = some output ↔
       ∃ (value : A.decoded.sections), ∃ (satisfies : ∀ world (base : P.obj world),
-        (⟨base, value.val ⟨world, base⟩⟩ : (totalSpace A.decoded).obj world) ∈ predicate.obj world),
+        (⟨base, value.val { obj := world, val := base }⟩ : (totalSpace A.decoded).obj world) ∈ predicate.obj world),
         result = some ⟨A, value⟩ ∧ ⟨chosen A predicate, intro A predicate value satisfies⟩ = output := by
   classical
   constructor
@@ -108,7 +108,7 @@ set_option backward.isDefEq.respectTransparency false in
 theorem refine?_substitution (σ : Q ⟶ P) (A : NativeType P)
     (predicate : Subfunctor (totalSpace A.decoded)) (value : A.decoded.sections)
     (satisfies : ∀ world (base : P.obj world),
-      (⟨base, value.val ⟨world, base⟩⟩ : (totalSpace A.decoded).obj world) ∈ predicate.obj world) :
+      (⟨base, value.val { obj := world, val := base }⟩ : (totalSpace A.decoded).obj world) ∈ predicate.obj world) :
     (refine? A predicate (some ⟨A, value⟩)).map
       (fun value => Value.substitute (K := (NativeModel C).toCwf) value σ) =
       refine? (A.reindex σ) (predicate.preimage (totalReindexMap σ A.decoded))

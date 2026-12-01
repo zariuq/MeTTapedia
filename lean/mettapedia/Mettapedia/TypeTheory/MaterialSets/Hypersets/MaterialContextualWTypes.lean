@@ -37,9 +37,9 @@ abbrev TotalTree := (world : D) × RawTree shape position world
 def edge : Option (TotalTree shape position) → Label shape position → Option (TotalTree shape position) → Prop
   | none, _, _ => False
   | some ⟨X, .sup label children⟩, observation, target =>
-    (observation = .inl ⟨X, label⟩ ∧ target = none) ∨
+    (observation = .inl { obj := X, val := label } ∧ target = none) ∨
       ∃ branch : Branch shape position label,
-        observation = .inr ⟨⟨X, label⟩, branch⟩ ∧
+        observation = .inr ⟨{ obj := X, val := label }, branch⟩ ∧
           target = some ⟨branch.1, children branch.1 branch.2.1 branch.2.2⟩
 
 def treeGraph {X : D} (tree : RawTree shape position X) : AccessiblePointedGraph.{u} :=
@@ -67,7 +67,7 @@ theorem mem_encode_sup_iff {X : D} (label : shape.obj X)
     value ∈ encode shape position worlds arrows shapes positions (.sup label children) ↔
       value = HSet.kpair (ContextualWLabels.shapeTag worlds X ((shapes X).value label)) ∅ ∨
         ∃ branch : Branch shape position label,
-          value = HSet.kpair (ContextualWLabels.positionTag shape position worlds arrows shapes positions ⟨X, label⟩ branch)
+          value = HSet.kpair (ContextualWLabels.positionTag shape position worlds arrows shapes positions { obj := X, val := label } branch)
             (encode shape position worlds arrows shapes positions (children branch.1 branch.2.1 branch.2.2)) := by
   rw [encode, (ContextualWLabels.labels shape position worlds arrows shapes positions).mem_decorate]
   constructor
@@ -76,9 +76,9 @@ theorem mem_encode_sup_iff {X : D} (label : shape.obj X)
     · exact Or.inl (same.trans (congrArg (HSet.kpair _) (decorate_terminal shape position worlds arrows shapes positions)))
     · exact Or.inr ⟨branch, same⟩
   · rintro (same | ⟨branch, same⟩)
-    · refine ⟨.inl ⟨X, label⟩, none, Or.inl ⟨rfl, rfl⟩, ?_⟩
+    · refine ⟨.inl { obj := X, val := label }, none, Or.inl ⟨rfl, rfl⟩, ?_⟩
       exact same.trans (congrArg (HSet.kpair _) (decorate_terminal shape position worlds arrows shapes positions)).symm
-    · exact ⟨.inr ⟨⟨X, label⟩, branch⟩, some ⟨branch.1, children branch.1 branch.2.1 branch.2.2⟩,
+    · exact ⟨.inr ⟨{ obj := X, val := label }, branch⟩, some ⟨branch.1, children branch.1 branch.2.1 branch.2.2⟩,
         Or.inr ⟨branch, rfl, rfl⟩, same⟩
 
 def carrierGraph (X : D) : AccessiblePointedGraph.{u} :=
@@ -102,7 +102,7 @@ theorem shapeObservation_sup_iff {X : D} (label : shape.obj X)
   constructor
   · rintro (same | ⟨branch, same⟩)
     · exact (HSet.kpair_inj.mp (HSet.kpair_inj.mp (HSet.kpair_inj.mp same).1).2).2
-    · exact (ContextualWLabels.shapeTag_ne_positionTag shape position worlds arrows shapes positions X original ⟨X, label⟩ branch
+    · exact (ContextualWLabels.shapeTag_ne_positionTag shape position worlds arrows shapes positions X original { obj := X, val := label } branch
         (HSet.kpair_inj.mp same).1).elim
   · intro same
     exact Or.inl (congrArg (fun original => HSet.kpair (ContextualWLabels.shapeTag worlds X original) ∅) same)
@@ -110,13 +110,13 @@ theorem shapeObservation_sup_iff {X : D} (label : shape.obj X)
 theorem positionObservation_sup_iff {X : D} (label : shape.obj X)
     (children : (Y : D) → (arrow : X ⟶ Y) → Position shape position label arrow → RawTree shape position Y)
     (branch : Branch shape position label) (childValue : HSet.{u}) :
-    HSet.kpair (ContextualWLabels.positionTag shape position worlds arrows shapes positions ⟨X, label⟩ branch) childValue ∈
+    HSet.kpair (ContextualWLabels.positionTag shape position worlds arrows shapes positions { obj := X, val := label } branch) childValue ∈
         encode shape position worlds arrows shapes positions (.sup label children) ↔
       childValue = encode shape position worlds arrows shapes positions (children branch.1 branch.2.1 branch.2.2) := by
   rw [mem_encode_sup_iff]
   constructor
   · rintro (same | ⟨otherBranch, same⟩)
-    · exact (ContextualWLabels.shapeTag_ne_positionTag shape position worlds arrows shapes positions X _ ⟨X, label⟩ branch
+    · exact (ContextualWLabels.shapeTag_ne_positionTag shape position worlds arrows shapes positions X _ { obj := X, val := label } branch
         (HSet.kpair_inj.mp same).1.symm).elim
     · have branches : branch = otherBranch :=
         (ContextualWLabels.branchCoding shape position worlds arrows positions label).injective
@@ -163,22 +163,22 @@ theorem childRow_encode_sup {X : D} (label : shape.obj X)
     (children : (Y : D) → (arrow : X ⟶ Y) → Position shape position label arrow → RawTree shape position Y)
     (branch : Branch shape position label) :
     childRow shape position worlds arrows shapes positions
-        (encode shape position worlds arrows shapes positions (.sup label children)) ⟨X, label⟩ branch =
+        (encode shape position worlds arrows shapes positions (.sup label children)) { obj := X, val := label } branch =
       {encode shape position worlds arrows shapes positions (children branch.1 branch.2.1 branch.2.2)} := by
   apply HSet.ext
   intro childValue
   dsimp only [childRow]
   rw [HSet.mem_sep]
   change childValue ∈ HSet.mk (carrierGraph shape position worlds arrows shapes positions branch.1) ∧
-    HSet.kpair (ContextualWLabels.positionTag shape position worlds arrows shapes positions ⟨X, label⟩ branch) childValue ∈
+    HSet.kpair (ContextualWLabels.positionTag shape position worlds arrows shapes positions { obj := X, val := label } branch) childValue ∈
       encode shape position worlds arrows shapes positions (.sup label children) ↔ _
   rw [positionObservation_sup_iff, HSet.mem_singleton]
   exact ⟨And.right, fun same => ⟨same ▸ (treeMember shape position worlds arrows shapes positions _).2, same⟩⟩
 
 theorem childRow_cast {X : D} {first second : shape.obj X} (same : first = second)
     (root : HSet.{u}) (Y : D) (arrow : X ⟶ Y) (branch : Position shape position first arrow) :
-    childRow shape position worlds arrows shapes positions root ⟨X, first⟩ ⟨Y, arrow, branch⟩ =
-      childRow shape position worlds arrows shapes positions root ⟨X, second⟩
+    childRow shape position worlds arrows shapes positions root { obj := X, val := first } ⟨Y, arrow, branch⟩ =
+      childRow shape position worlds arrows shapes positions root { obj := X, val := second }
         ⟨Y, arrow, cast (congrArg (fun label => Position shape position label arrow) same) branch⟩ := by
   cases same
   rfl
@@ -187,7 +187,7 @@ def child {X : D} (root : Members shape position worlds arrows shapes positions 
     (Y : D) (arrow : X ⟶ Y) (branch : Position shape position (rootShape shape position worlds arrows shapes positions root) arrow) :
     Members shape position worlds arrows shapes positions Y :=
   ⟨HSet.sUnion (childRow shape position worlds arrows shapes positions root.1
-      ⟨X, rootShape shape position worlds arrows shapes positions root⟩ ⟨Y, arrow, branch⟩), by
+      { obj := X, val := rootShape shape position worlds arrows shapes positions root } ⟨Y, arrow, branch⟩), by
     obtain ⟨tree, same⟩ := (mem_carrierGraph_iff shape position worlds arrows shapes positions).mp root.2
     have memberSame : root = treeMember shape position worlds arrows shapes positions tree := Subtype.ext same.symm
     cases memberSame
@@ -396,7 +396,7 @@ theorem natural_sup_branch_entry {X Y : D} (label : shape.obj X)
       ContextualWTypes.restrict shape position later (children Y first branch).val =
         (children Z (first ≫ later) (ContextualWTypes.positionAlong shape position label first later branch)).val)
     (arrow : X ⟶ Y) (branch : Position shape position label arrow) :
-    HSet.kpair (ContextualWLabels.positionTag shape position worlds arrows shapes positions ⟨X, label⟩ ⟨Y, arrow, branch⟩)
+    HSet.kpair (ContextualWLabels.positionTag shape position worlds arrows shapes positions { obj := X, val := label } ⟨Y, arrow, branch⟩)
         ((naturalModel shape position worlds arrows shapes positions Y).value (children Y arrow branch)) ∈
       (naturalModel shape position worlds arrows shapes positions X).value
         (ContextualWTypes.sup shape position label children naturality) := by

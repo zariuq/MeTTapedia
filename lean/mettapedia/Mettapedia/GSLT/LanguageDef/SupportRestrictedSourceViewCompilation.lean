@@ -248,7 +248,6 @@ example :
   · exact SupportSnapshot.capture_force_exact view
   · norm_num [SourceView.force, view, source, before,
       writeOpen, instantiateOpen, instantiateOpenTerms]
-    decide
 
 /-- The empty key set cannot represent a source that observes slot zero for
 all environments. -/

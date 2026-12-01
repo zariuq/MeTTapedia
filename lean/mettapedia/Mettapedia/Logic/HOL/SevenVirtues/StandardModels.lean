@@ -52,7 +52,7 @@ def AndrewsFull : Prop :=
 theorem eqv_prop_iff_eq (p q : Ty.denote M.Carrier .prop) : M.Eqv .prop p q ↔ p = q := by
   constructor
   · intro h
-    exact ULift.ext _ _ (propext h)
+    exact ULift.ext (propext h)
   · rintro rfl
     exact Iff.rfl
 

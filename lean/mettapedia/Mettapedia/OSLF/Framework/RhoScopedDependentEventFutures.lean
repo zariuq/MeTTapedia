@@ -47,23 +47,23 @@ def certificates (admitted : SourceRule → Prop) (family : DisplayedFamily (ter
 
 def complete_fibre (admitted : SourceRule → Prop) (family : DisplayedFamily (terms .pr))
     (world : (Syntactic.Ctxt sig)ᵒᵖ) (process : Process world.unop.vars) :
-    (certificates admitted family).obj ⟨world, process⟩ ≃
+    (certificates admitted family).obj { obj := world, val := process } ≃
       Σ event : {event : (RhoScopedEventPresheaf.events admitted).obj world //
         join event.1.source event.2 = process},
-        family.obj ⟨world, join event.val.1.target event.val.2⟩ :=
+        family.obj { obj := world, val := join event.val.1.target event.val.2 } :=
   (span admitted).fibreEquiv family world process
 
 def introduce (admitted : SourceRule → Prop) (family : DisplayedFamily (terms .pr))
     (world : (Syntactic.Ctxt sig)ᵒᵖ)
     (event : (RhoScopedEventPresheaf.events admitted).obj world)
-    (evidence : family.obj ⟨world, join event.1.target event.2⟩) :
-    (certificates admitted family).obj ⟨world, join event.1.source event.2⟩ :=
+    (evidence : family.obj { obj := world, val := join event.1.target event.2 }) :
+    (certificates admitted family).obj { obj := world, val := join event.1.source event.2 } :=
   (span admitted).introduce family world event evidence
 
 theorem supplied_event_recovered (admitted : SourceRule → Prop)
     (family : DisplayedFamily (terms .pr)) (world : (Syntactic.Ctxt sig)ᵒᵖ)
     (event : (RhoScopedEventPresheaf.events admitted).obj world)
-    (evidence : family.obj ⟨world, join event.1.target event.2⟩) :
+    (evidence : family.obj { obj := world, val := join event.1.target event.2 }) :
     ((span admitted).eventReadout family).app world
       ⟨join event.1.source event.2, introduce admitted family world event evidence⟩ = event :=
   (span admitted).introduce_event family world event evidence
@@ -71,7 +71,7 @@ theorem supplied_event_recovered (admitted : SourceRule → Prop)
 theorem supplied_target_evidence_recovered (admitted : SourceRule → Prop)
     (family : DisplayedFamily (terms .pr)) (world : (Syntactic.Ctxt sig)ᵒᵖ)
     (event : (RhoScopedEventPresheaf.events admitted).obj world)
-    (evidence : family.obj ⟨world, join event.1.target event.2⟩) :
+    (evidence : family.obj { obj := world, val := join event.1.target event.2 }) :
     ((span admitted).resultReadout family).app world
       ⟨join event.1.source event.2, introduce admitted family world event evidence⟩ =
         ⟨join event.1.target event.2, evidence⟩ :=

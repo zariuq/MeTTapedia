@@ -34,11 +34,11 @@ def upperLocal (point : Upper (D := D))
     LocalData (raise domain) (raisedBody domain body) point receipt := by
   intro first second same
   exact (Equal.ofEq (ContextualGraphMaterialLiftProducts.result_value domain body
-    ⟨point, receipt.1⟩ receipt.2 first)).trans
+    { obj := point, val := receipt.1 } receipt.2 first)).trans
       ((ContextualGraphUniverseLift.preserve
         (certificate first.down second.down (ContextualGraphUniverseLift.reflect same))).trans
           (Equal.ofEq (ContextualGraphMaterialLiftProducts.result_value domain body
-            ⟨point, receipt.1⟩ receipt.2 second)).symm)
+            { obj := point, val := receipt.1 } receipt.2 second)).symm)
 
 def lowerLocal (point : Upper (D := D))
     (receipt : (total (nativeProduct (raise domain) (raisedBody domain body))).obj point)
@@ -48,10 +48,10 @@ def lowerLocal (point : Upper (D := D))
   intro first second same
   exact ContextualGraphUniverseLift.reflect
     ((Equal.ofEq (ContextualGraphMaterialLiftProducts.result_value domain body
-      ⟨point, receipt.1⟩ receipt.2 (ULift.up first))).symm.trans
+      { obj := point, val := receipt.1 } receipt.2 (ULift.up first))).symm.trans
         ((certificate (ULift.up first) (ULift.up second) (ContextualGraphUniverseLift.preserve same)).trans
           (Equal.ofEq (ContextualGraphMaterialLiftProducts.result_value domain body
-            ⟨point, receipt.1⟩ receipt.2 (ULift.up second)))))
+            { obj := point, val := receipt.1 } receipt.2 (ULift.up second)))))
 
 def upperData (point : Upper (D := D))
     (receipt : (total (nativeProduct (raise domain) (raisedBody domain body))).obj point)
@@ -80,7 +80,7 @@ def forward : NaturalHom (upper domain body).native (retained domain body).nativ
     ⟨((ContextualGraphMaterialLiftProducts.forward domain body).app point function.val).down,
       function.property.elim (fun certificate =>
         ⟨lowerData domain body point.1 ⟨point.2, function.val⟩ certificate⟩)⟩
-  naturality step function := ULift.ext _ _ (Subtype.ext (congrArg ULift.down
+  naturality step function := ULift.ext (Subtype.ext (congrArg ULift.down
     ((ContextualGraphMaterialLiftProducts.forward domain body).naturality step function.val)))
 
 def backwardData (point : (base original).Elements)
@@ -112,7 +112,7 @@ theorem backward_forward : (backward domain body).comp (forward domain body) =
     ContextualSmallMapConstructions.identity (retained domain body).native := by
   apply NaturalHom.ext
   intro point function
-  exact ULift.ext _ _ (Subtype.ext (congrArg ULift.down
+  exact ULift.ext (Subtype.ext (congrArg ULift.down
     ((ContextualGraphMaterialLiftProducts.nativeEquiv domain body point).apply_symm_apply
       (ULift.up function.down.val))))
 

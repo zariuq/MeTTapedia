@@ -99,7 +99,7 @@ theorem mobius_eq_mu (x y : P) : mobius x y = IncidenceAlgebra.mu ℤ x y := by
   have aux : ∀ n, ∀ x y : P, intervalCard x y = n → mobius x y = IncidenceAlgebra.mu ℤ x y := by
     intro n
     induction n using Nat.strong_induction_on with
-    | h n ih =>
+    | ind n ih =>
       intro x y card
       by_cases equal : x = y
       · subst y; simp

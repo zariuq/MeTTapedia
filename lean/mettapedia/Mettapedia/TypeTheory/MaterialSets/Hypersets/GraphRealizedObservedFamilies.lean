@@ -45,8 +45,9 @@ abbrev pairs := family.{u + 1, u + 1} (sum worlds arrows source atoms atomCoding
 
 def sourcePoint (point : D) (parent : A.obj point) :
     (parameters worlds arrows source atoms atomCoding).Elements :=
-  ⟨⟨point⟩, (ConstructiveObservedMaterialInterpretation.interpretation worlds arrows source atoms atomCoding).app
-    point parent⟩
+  { obj := ⟨point⟩
+    val := (ConstructiveObservedMaterialInterpretation.interpretation worlds arrows source atoms atomCoding).app
+      point parent }
 
 def sourceChild (point : D) (parent child : A.obj point)
     (available : (source.app point parent).val.holds (CoveredFuturePowerFamilies.current A point child)) :

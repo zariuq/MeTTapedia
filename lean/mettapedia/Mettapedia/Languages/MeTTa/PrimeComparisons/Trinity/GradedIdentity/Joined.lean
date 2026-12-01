@@ -870,8 +870,9 @@ theorem polarity_controls_agree :
   exact ⟨by decide +kernel, by decide +kernel, rfl, rfl⟩
 
 /-- Free words expose the order of factors. -/
-local instance : DecidableEq (FreeMonoid String) :=
-  inferInstanceAs (DecidableEq (List String))
+local instance : DecidableEq (FreeMonoid String) := fun a b =>
+  if h : a.toList = b.toList then isTrue (FreeMonoid.ext h)
+  else isFalse (fun hab => h (congrArg FreeMonoid.toList hab))
 
 /-- The inner grade `2` read as the word `inner`, the outer grade read as `outer`: `$x` when
 the outer grade uses the argument, the literal `7` otherwise. -/

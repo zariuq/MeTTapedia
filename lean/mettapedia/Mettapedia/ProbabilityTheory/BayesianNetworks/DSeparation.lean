@@ -351,7 +351,7 @@ equivalence proof:
 
 /-- Directed induced subgraph on a vertex set `W`. -/
 def inducedSubgraph (G : DirectedGraph V) (W : Set V) : DirectedGraph V where
-  edges u v := W u ∧ W v ∧ G.edges u v
+  edges u v := u ∈ W ∧ v ∈ W ∧ G.edges u v
 
 /-- Moralized undirected edge relation for a DAG (on a fixed vertex universe). -/
 def moralUndirectedEdge (G : DirectedGraph V) (u v : V) : Prop :=
@@ -391,7 +391,7 @@ theorem pathEndpoints_cons_cons (a b : V) (rest : List V) :
 /-- All vertices appearing in a path lie in `W`. -/
 def PathVerticesIn (W : Set V) : List V → Prop
   | [] => True
-  | v :: rest => W v ∧ PathVerticesIn W rest
+  | v :: rest => v ∈ W ∧ PathVerticesIn W rest
 
 theorem pathVerticesIn_append {W : Set V} :
     ∀ {p q : List V}, PathVerticesIn W p → PathVerticesIn W q → PathVerticesIn W (p ++ q)
@@ -456,7 +456,7 @@ theorem relevantVertices_mono (G : DirectedGraph V)
   · exact Or.inr hZ
 
 theorem inducedSubgraph_edge_of_edge (G : DirectedGraph V) (W : Set V) {u v : V}
-    (hu : W u) (hv : W v) (h : G.edges u v) :
+    (hu : u ∈ W) (hv : v ∈ W) (h : G.edges u v) :
     (inducedSubgraph G W).edges u v := by
   exact ⟨hu, hv, h⟩
 
@@ -478,12 +478,12 @@ theorem pathVerticesIn_mono {W W' : Set V} (hWW' : W ⊆ W') :
 theorem pathVerticesIn_of_isTrail_induced_of_head
     (G : DirectedGraph V) (W : Set V) :
     ∀ {x : V} {rest : List V},
-      W x →
+      x ∈ W →
       IsTrail (inducedSubgraph G W) (x :: rest) →
       PathVerticesIn W (x :: rest)
   | x, [], hx, IsTrail.single _ => ⟨hx, trivial⟩
   | x, v :: rs, hx, IsTrail.cons hEdge hTail => by
-      have hv : W v := by
+      have hv : v ∈ W := by
         rcases hEdge with huv | hvu
         · exact huv.2.1
         · exact hvu.1
@@ -578,22 +578,22 @@ theorem moralUndirectedEdge_induced_mono (G : DirectedGraph V)
   rcases h with ⟨hne, huv | ⟨c, huc, hvc⟩⟩
   · refine ⟨hne, Or.inl ?_⟩
     rcases huv with huv | hvu
-    · have hu : W' u := hWW' (And.left huv)
-      have hv : W' v := hWW' (And.left (And.right huv))
+    · have hu : u ∈ W' := hWW' (And.left huv)
+      have hv : v ∈ W' := hWW' (And.left (And.right huv))
       exact Or.inl ⟨hu, hv, And.right (And.right huv)⟩
-    · have hv : W' v := hWW' (And.left hvu)
-      have hu : W' u := hWW' (And.left (And.right hvu))
+    · have hv : v ∈ W' := hWW' (And.left hvu)
+      have hu : u ∈ W' := hWW' (And.left (And.right hvu))
       exact Or.inr ⟨hv, hu, And.right (And.right hvu)⟩
   · refine ⟨hne, Or.inr ?_⟩
-    have hu : W' u := hWW' (And.left huc)
-    have hc₁ : W' c := hWW' (And.left (And.right huc))
-    have hv : W' v := hWW' (And.left hvc)
-    have hc₂ : W' c := hWW' (And.left (And.right hvc))
+    have hu : u ∈ W' := hWW' (And.left huc)
+    have hc₁ : c ∈ W' := hWW' (And.left (And.right huc))
+    have hv : v ∈ W' := hWW' (And.left hvc)
+    have hc₂ : c ∈ W' := hWW' (And.left (And.right hvc))
     exact ⟨c, ⟨hu, hc₁, And.right (And.right huc)⟩,
       ⟨hv, hc₂, And.right (And.right hvc)⟩⟩
 
 theorem vertices_of_moralUndirectedEdge_induced (G : DirectedGraph V) (W : Set V) {u v : V} :
-    moralUndirectedEdge (inducedSubgraph G W) u v → (W u ∧ W v) := by
+    moralUndirectedEdge (inducedSubgraph G W) u v → (u ∈ W ∧ v ∈ W) := by
   intro h
   rcases h with ⟨_, huv | ⟨c, huc, hvc⟩⟩
   · rcases huv with huv | hvu
@@ -634,12 +634,12 @@ theorem isTrail_moralAncestral_mono (G : DirectedGraph V)
 theorem pathVerticesIn_of_isTrail_moralAncestral_of_head
     (G : DirectedGraph V) (X Y Z : Set V) :
     ∀ {x : V} {rest : List V},
-      relevantVertices G X Y Z x →
+      x ∈ relevantVertices G X Y Z →
       IsTrail (moralAncestralGraph G X Y Z) (x :: rest) →
       PathVerticesIn (relevantVertices G X Y Z) (x :: rest)
   | x, [], hx, IsTrail.single _ => ⟨hx, trivial⟩
   | x, v :: rs, hx, IsTrail.cons hEdge hTail => by
-      have hv : relevantVertices G X Y Z v := by
+      have hv : v ∈ relevantVertices G X Y Z := by
         rcases hEdge with huv | hvu
         · exact (vertices_of_moralUndirectedEdge_induced
             (G := G) (W := relevantVertices G X Y Z) huv).2
@@ -696,8 +696,8 @@ theorem undirectedEdge_in_moralAncestral_of_vertices
     (G : DirectedGraph V) (X Y Z : Set V)
     (hirr : ∀ v : V, ¬G.edges v v)
     {u v : V}
-    (hu : relevantVertices G X Y Z u)
-    (hv : relevantVertices G X Y Z v)
+    (hu : u ∈ relevantVertices G X Y Z)
+    (hv : v ∈ relevantVertices G X Y Z)
     (h : UndirectedEdge G u v) :
     UndirectedEdge (moralAncestralGraph G X Y Z) u v := by
   let W := relevantVertices G X Y Z
@@ -999,7 +999,7 @@ theorem moralUndirectedEdge_of_collider (G : DirectedGraph V)
 theorem moralUndirectedEdge_induced_of_collider
     (G : DirectedGraph V) (W : Set V)
     {a b c : V}
-    (ha : W a) (hb : W b) (hc : W c)
+    (ha : a ∈ W) (hb : b ∈ W) (hc : c ∈ W)
     (hcol_ab : G.edges a b) (hcol_cb : G.edges c b)
     (hac : a ≠ c) :
     moralUndirectedEdge (inducedSubgraph G W) a c := by
@@ -1039,9 +1039,9 @@ theorem next_after_collider_notInZ
 theorem spouseEdge_in_moralAncestral
     (G : DirectedGraph V) (X Y Z : Set V)
     {a b c : V}
-    (ha : relevantVertices G X Y Z a)
-    (hb : relevantVertices G X Y Z b)
-    (hc : relevantVertices G X Y Z c)
+    (ha : a ∈ relevantVertices G X Y Z)
+    (hb : b ∈ relevantVertices G X Y Z)
+    (hc : c ∈ relevantVertices G X Y Z)
     (hcol_ab : G.edges a b) (hcol_cb : G.edges c b)
     (hac : a ≠ c) :
     UndirectedEdge (moralAncestralGraph G X Y Z) a c := by
@@ -1055,9 +1055,9 @@ theorem undirectedEdge_in_moralAncestral_of_same_headScope
     (G : DirectedGraph V) (X Y Z : Set V)
     (hirr : ∀ v : V, ¬G.edges v v)
     {v u w : V}
-    (hv : relevantVertices G X Y Z v)
-    (hu : relevantVertices G X Y Z u)
-    (hw : relevantVertices G X Y Z w)
+    (hv : v ∈ relevantVertices G X Y Z)
+    (hu : u ∈ relevantVertices G X Y Z)
+    (hw : w ∈ relevantVertices G X Y Z)
     (huScope : u = v ∨ G.edges u v)
     (hwScope : w = v ∨ G.edges w v)
     (huw : u ≠ w) :
@@ -1078,9 +1078,9 @@ theorem exists_nonempty_trail_in_moralAncestral_of_same_headScope
     (G : DirectedGraph V) (X Y Z : Set V)
     (hirr : ∀ v : V, ¬G.edges v v)
     {v u w : V}
-    (hv : relevantVertices G X Y Z v)
-    (hu : relevantVertices G X Y Z u)
-    (hw : relevantVertices G X Y Z w)
+    (hv : v ∈ relevantVertices G X Y Z)
+    (hu : u ∈ relevantVertices G X Y Z)
+    (hw : w ∈ relevantVertices G X Y Z)
     (huScope : u = v ∨ G.edges u v)
     (hwScope : w = v ∨ G.edges w v)
     (huw : u ≠ w) :
@@ -1102,9 +1102,9 @@ theorem same_headScope_not_across_separatedInMoralAncestral
     (hirr : ∀ v : V, ¬G.edges v v)
     (hSep : SeparatedInMoralAncestral G X Y Z)
     {v u w : V}
-    (hv : relevantVertices G X Y Z v)
-    (hu : relevantVertices G X Y Z u)
-    (hw : relevantVertices G X Y Z w)
+    (hv : v ∈ relevantVertices G X Y Z)
+    (hu : u ∈ relevantVertices G X Y Z)
+    (hw : w ∈ relevantVertices G X Y Z)
     (huScope : u = v ∨ G.edges u v)
     (hwScope : w = v ∨ G.edges w v)
     (huX : u ∈ X)
@@ -1214,7 +1214,7 @@ theorem mem_xReachableBlock_of_same_headScope
     (G : DirectedGraph V) (X Y Z : Set V)
     (hirr : ∀ v : V, ¬G.edges v v)
     {v u w : V}
-    (hv : relevantVertices G X Y Z v)
+    (hv : v ∈ relevantVertices G X Y Z)
     (huBlock : u ∈ xReachableBlock G X Y Z)
     (hwW : w ∈ relevantOutsideConditioning G X Y Z)
     (huScope : u = v ∨ G.edges u v)
@@ -1222,8 +1222,8 @@ theorem mem_xReachableBlock_of_same_headScope
     (huw : u ≠ w) :
     w ∈ xReachableBlock G X Y Z := by
   rcases huBlock with ⟨huW, x, hx, hxZ, hxReach⟩
-  have huRel : relevantVertices G X Y Z u := huW.1
-  have hwRel : relevantVertices G X Y Z w := hwW.1
+  have huRel : u ∈ relevantVertices G X Y Z := huW.1
+  have hwRel : w ∈ relevantVertices G X Y Z := hwW.1
   have hEdgeMA :
       (moralAncestralGraph G X Y Z).edges u w := by
     rcases undirectedEdge_in_moralAncestral_of_same_headScope
@@ -1246,7 +1246,7 @@ theorem mem_yReachableBlock_of_same_headScope
     (G : DirectedGraph V) (X Y Z : Set V)
     (hirr : ∀ v : V, ¬G.edges v v)
     {v u w : V}
-    (hv : relevantVertices G X Y Z v)
+    (hv : v ∈ relevantVertices G X Y Z)
     (huBlock : u ∈ yReachableBlock G X Y Z)
     (hwW : w ∈ relevantOutsideConditioning G X Y Z)
     (huScope : u = v ∨ G.edges u v)
@@ -1254,8 +1254,8 @@ theorem mem_yReachableBlock_of_same_headScope
     (huw : u ≠ w) :
     w ∈ yReachableBlock G X Y Z := by
   rcases huBlock with ⟨huW, y, hy, hyZ, hyReach⟩
-  have huRel : relevantVertices G X Y Z u := huW.1
-  have hwRel : relevantVertices G X Y Z w := hwW.1
+  have huRel : u ∈ relevantVertices G X Y Z := huW.1
+  have hwRel : w ∈ relevantVertices G X Y Z := hwW.1
   have hEdgeMA :
       (moralAncestralGraph G X Y Z).edges u w := by
     rcases undirectedEdge_in_moralAncestral_of_same_headScope
@@ -1773,7 +1773,7 @@ theorem same_headScope_not_across_reachableBlocks
     (hXY : Disjoint X Y)
     (hSep : SeparatedInMoralAncestral G X Y Z)
     {v u w : V}
-    (hv : relevantVertices G X Y Z v)
+    (hv : v ∈ relevantVertices G X Y Z)
     (huBlock : u ∈ xReachableBlock G X Y Z)
     (hwBlock : w ∈ yReachableBlock G X Y Z)
     (huScope : u = v ∨ G.edges u v)
@@ -1793,7 +1793,7 @@ theorem same_headScope_relevantOutsideConditioning_subset_xReachableBlock
     (G : DirectedGraph V) (X Y Z : Set V)
     (hirr : ∀ v : V, ¬G.edges v v)
     {v u : V}
-    (hv : relevantVertices G X Y Z v)
+    (hv : v ∈ relevantVertices G X Y Z)
     (huBlock : u ∈ xReachableBlock G X Y Z)
     (huScope : u = v ∨ G.edges u v) :
     ∀ {w : V}, w ∈ relevantOutsideConditioning G X Y Z →
@@ -1810,7 +1810,7 @@ theorem same_headScope_relevantOutsideConditioning_subset_yReachableBlock
     (G : DirectedGraph V) (X Y Z : Set V)
     (hirr : ∀ v : V, ¬G.edges v v)
     {v u : V}
-    (hv : relevantVertices G X Y Z v)
+    (hv : v ∈ relevantVertices G X Y Z)
     (huBlock : u ∈ yReachableBlock G X Y Z)
     (huScope : u = v ∨ G.edges u v) :
     ∀ {w : V}, w ∈ relevantOutsideConditioning G X Y Z →

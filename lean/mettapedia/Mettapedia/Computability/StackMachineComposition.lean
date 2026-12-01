@@ -1048,7 +1048,7 @@ def wordRun (keys : List Key) (initial : State) (index : Fin (keys.length+1)) (k
       simp only [Function.update_idem] at popped
       have rest := ih (state.1,true)
       have joined := EvalsToInTime.trans _ _ _ _ _ _ popped rest
-      convert joined using 1; simp only [List.length_cons]
+      convert joined using 1
 
 omit [DecidableEq Key] in
 theorem schedule_index (keys before : List Key) (key : Key) (rest : List Key)

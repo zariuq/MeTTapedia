@@ -89,7 +89,7 @@ input, while retaining the entire event and its input agreement. -/
 abbrev nativeEventFibre (index : Fin modal.length)
     (X : Base (algebra plan.snapshot.language)) (input : (diagram.input index).obj X) :=
   (eventNative diagram index).decoded.obj
-    ⟨X, (inputIso diagram index).inv.app X input⟩
+    { obj := X, val := (inputIso diagram index).inv.app X input }
 
 noncomputable def eventFibreEquiv (index : Fin modal.length)
     (X : Base (algebra plan.snapshot.language)) (input : (diagram.input index).obj X) :

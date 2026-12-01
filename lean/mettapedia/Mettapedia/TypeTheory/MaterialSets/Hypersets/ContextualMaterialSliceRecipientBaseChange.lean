@@ -163,8 +163,8 @@ theorem forward_square : (coalgebra worlds arrows C).comp (imageHom (forward wor
   intro future
   change (∃ child : (family worlds arrows C).obj future.1.1,
     (forward worlds arrows B C change).app future.1.1 child = future.2 ∧
-      (children worlds arrows C point value).holds ⟨future.1, child⟩) ↔
-    (((behaviorCoalgebra worlds arrows).app point value.2).val.holds ⟨future.1, future.2.val.1.2⟩ ∧
+      (children worlds arrows C point value).holds { obj := future.1, val := child }) ↔
+    (((behaviorCoalgebra worlds arrows).app point value.2).val.holds { obj := future.1, val := future.2.val.1.2 } ∧
       future.2.val.1.1 = B.map future.1.2 (change.app point value.1)) ∧
         future.2.val.2 = C.map future.1.2 value.1
   constructor
@@ -191,9 +191,9 @@ theorem backward_square : (pulledCoalgebra worlds arrows B C change).comp (image
   intro future
   change (∃ child : (pulledFamily worlds arrows B C change).obj future.1.1,
     (backward worlds arrows B C change).app future.1.1 child = future.2 ∧
-      ((coalgebra worlds arrows B).app point value.val.1).val.holds ⟨future.1, child.val.1⟩ ∧
+      ((coalgebra worlds arrows B).app point value.val.1).val.holds { obj := future.1, val := child.val.1 } ∧
         child.val.2 = C.map future.1.2 value.val.2) ↔
-    ((behaviorCoalgebra worlds arrows).app point value.val.1.2).val.holds ⟨future.1, future.2.2⟩ ∧
+    ((behaviorCoalgebra worlds arrows).app point value.val.1.2).val.holds { obj := future.1, val := future.2.2 } ∧
       future.2.1 = C.map future.1.2 value.val.2
   constructor
   · rintro ⟨child, same, ⟨admitted, _originalParameter⟩, supported⟩

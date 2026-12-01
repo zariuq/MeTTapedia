@@ -1111,6 +1111,8 @@ local macro "event_step" : tactic => `(tactic| (
   simp_all [FinTM2.step, machine, statement, config, TM2.step, TM2.stepAux, inputContents,
     RetainedWordExecution.wordContents]
   all_goals try rfl
+  all_goals try decide
+  all_goals try (intro h; have hv := congrArg Fin.val h; simp at hv)
   all_goals (funext key; by_cases same : key = (Program definition).k₀ <;>
     simp [Function.update, same])))
 
@@ -1287,7 +1289,6 @@ noncomputable def leaveOutputs :
   change EvalsToInTime _ (initList (machine definition) _) (some (haltList (machine definition) _)) _
   rw [init_eq, halt_eq, leaveWord_eq]
   convert joined using 1
-  decide
 
 end Event
 

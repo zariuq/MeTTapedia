@@ -20,76 +20,59 @@ open Mettapedia.GSLT.Core.ContextualLadder
 universe u w w'
 variable (C : Cwf.{u, u, w, w'})
 
-local instance originalContextElements (Γ : C.Ctx) :
-    Category.{u} (contextFace C Γ).Elements :=
-  CategoryTheory.categoryOfElements (contextFace C Γ)
-
-local instance originalArgumentElements {Γ : C.Ctx} (A : C.Ty Γ) :
-    Category.{u} (family C A).Elements :=
-  CategoryTheory.categoryOfElements (family C A)
-
 abbrev FutureArguments {Γ Δ : C.Ctx} (A : C.Ty Γ) (σ : C.Sub Δ Γ) :=
-  @StructuredArrow (family C A).Elements
-    (CategoryTheory.categoryOfElements (family C A))
-    (contextFace C Γ).Elements (CategoryTheory.categoryOfElements (contextFace C Γ))
-    ⟨op (context C Δ), σ⟩ (CategoryOfElements.π (family C A))
-
-instance futureArgumentsCategory {Γ Δ : C.Ctx} (A : C.Ty Γ) (σ : C.Sub Δ Γ) :
-    Category.{u} (FutureArguments C A σ) :=
-  @CategoryTheory.instCategoryStructuredArrow (family C A).Elements
-    (CategoryTheory.categoryOfElements (family C A))
-    (contextFace C Γ).Elements (CategoryTheory.categoryOfElements (contextFace C Γ))
-    ⟨op (context C Δ), σ⟩ (CategoryOfElements.π (family C A))
+  StructuredArrow ((contextFace C Γ).elementsMk (op (context C Δ)) σ)
+    (CategoryOfElements.π (family C A))
 
 def genericArgument {Γ Δ : C.Ctx} (A : C.Ty Γ) (σ : C.Sub Δ Γ) :
     FutureArguments C A σ :=
-  ⟨⟨⟨⟩⟩,
-    ⟨⟨op (context C (C.ext Δ (C.tySub A σ))),
-          C.compS σ (C.wk (C.tySub A σ))⟩,
-        ⟨TypeOver.extensionSubstitution σ A,
-          TypeOver.wk_extensionSubstitution σ A⟩⟩,
-    (CategoryOfElements.homMk (F := contextFace C Γ) _
-      _
+  StructuredArrow.mk
+    (Y := (family C A).elementsMk
+      ((contextFace C Γ).elementsMk (op (context C (C.ext Δ (C.tySub A σ))))
+        (C.compS σ (C.wk (C.tySub A σ))))
+      ⟨TypeOver.extensionSubstitution σ A,
+        TypeOver.wk_extensionSubstitution σ A⟩)
+    (Functor.Elements.homMk (F := contextFace C Γ)
       (show op (context C Δ) ⟶ op (context C (C.ext Δ (C.tySub A σ))) from
         (show context C (C.ext Δ (C.tySub A σ)) ⟶ context C Δ from
-          C.wk (C.tySub A σ)).op) rfl)⟩
+          C.wk (C.tySub A σ)).op) rfl)
 
 def futureArgumentLift {Γ Δ : C.Ctx} (A : C.Ty Γ) (σ : C.Sub Δ Γ)
     (future : FutureArguments C A σ) :
-    C.Sub future.right.1.1.unop.val (C.ext Δ (C.tySub A σ)) :=
-  (liftArgument C A σ future.hom.val.unop
-    ⟨future.right.2.val, future.right.2.property.trans future.hom.property.symm⟩).val
+    C.Sub future.right.obj.obj.unop.val (C.ext Δ (C.tySub A σ)) :=
+  (liftArgument C A σ future.hom.hom.unop
+    ⟨future.right.val.val, future.right.val.property.trans future.hom.map_val.symm⟩).val
 
 theorem futureArgumentLift_projection {Γ Δ : C.Ctx}
     (A : C.Ty Γ) (σ : C.Sub Δ Γ) (future : FutureArguments C A σ) :
     C.compS (C.wk (C.tySub A σ)) (futureArgumentLift C A σ future) =
-      future.hom.val.unop :=
+      future.hom.hom.unop :=
   liftArgument_projection C A σ _ _
 
 theorem futureArgumentLift_original {Γ Δ : C.Ctx}
     (A : C.Ty Γ) (σ : C.Sub Δ Γ) (future : FutureArguments C A σ) :
     C.compS (TypeOver.extensionSubstitution σ A) (futureArgumentLift C A σ future) =
-      future.right.2.val :=
+      future.right.val.val :=
   liftArgument_original C A σ _ _
 
 def genericArgumentMap {Γ Δ : C.Ctx} (A : C.Ty Γ) (σ : C.Sub Δ Γ)
     (future : FutureArguments C A σ) : genericArgument C A σ ⟶ future :=
   StructuredArrow.homMk
-    (CategoryOfElements.homMk (F := family C A) _ _
-      (CategoryOfElements.homMk (F := contextFace C Γ) _ _
-        (show op (context C (C.ext Δ (C.tySub A σ))) ⟶ future.right.1.1 from
-          (show context C future.right.1.1.unop.val ⟶
+    (Functor.Elements.homMk (F := family C A)
+      (Functor.Elements.homMk (F := contextFace C Γ)
+        (show op (context C (C.ext Δ (C.tySub A σ))) ⟶ future.right.obj.obj from
+          (show context C future.right.obj.obj.unop.val ⟶
             context C (C.ext Δ (C.tySub A σ)) from futureArgumentLift C A σ future).op)
         (by
           change C.compS (C.compS σ (C.wk (C.tySub A σ)))
-            (futureArgumentLift C A σ future) = future.right.1.2
+            (futureArgumentLift C A σ future) = future.right.obj.val
           rw [C.comp_assoc, futureArgumentLift_projection]
-          exact future.hom.property))
+          exact future.hom.map_val))
       (by
         apply Subtype.ext
         exact futureArgumentLift_original C A σ future))
     (by
-      apply CategoryOfElements.ext (contextFace C Γ)
+      apply Functor.Elements.hom_ext
       apply Quiver.Hom.unop_inj
       exact futureArgumentLift_projection C A σ future)
 
@@ -98,14 +81,14 @@ theorem genericArgumentMap_unique {Γ Δ : C.Ctx}
     (candidate : genericArgument C A σ ⟶ future) :
     candidate = genericArgumentMap C A σ future := by
   apply StructuredArrow.hom_ext
-  apply CategoryOfElements.ext (family C A)
-  apply CategoryOfElements.ext (contextFace C Γ)
+  apply Functor.Elements.hom_ext
+  apply Functor.Elements.hom_ext
   apply Quiver.Hom.unop_inj
-  apply liftArgument_unique C A σ future.hom.val.unop
-    ⟨future.right.2.val, future.right.2.property.trans future.hom.property.symm⟩
-  · have triangle := congrArg (fun arrow => arrow.val.unop) (StructuredArrow.w candidate)
+  apply liftArgument_unique C A σ future.hom.hom.unop
+    ⟨future.right.val.val, future.right.val.property.trans future.hom.map_val.symm⟩
+  · have triangle := congrArg (fun arrow => arrow.hom.unop) (StructuredArrow.w candidate)
     exact triangle
-  · have original := congrArg Subtype.val candidate.right.property
+  · have original := congrArg Subtype.val candidate.right.map_val
     exact original
 
 /-- Complete future arguments have the actual source generic argument as

@@ -186,28 +186,27 @@ theorem elementsArrow_heq {base : D ⥤ Type v}
     {first otherFirst second otherSecond : base.Elements}
     (source : first = otherFirst) (target : second = otherSecond)
     (left : first ⟶ second) (right : otherFirst ⟶ otherSecond)
-    (same : HEq left.val right.val) : HEq left right := by
+    (same : HEq left.hom right.hom) : HEq left right := by
   cases source
   cases target
-  exact heq_of_eq (Subtype.ext (eq_of_heq same))
+  exact heq_of_eq (Functor.Elements.hom_ext (eq_of_heq same))
 
 abbrev TotalAt {base : D ⥤ Type v} (family : base.Elements ⥤ Type w) (point : D) :=
-  Σ value : base.obj point, family.obj ⟨point, value⟩
+  Σ value : base.obj point, family.obj (base.elementsMk point value)
 
 def totalMap {base : D ⥤ Type v} (family : base.Elements ⥤ Type w)
     {first second : D} (step : first ⟶ second) (receipt : TotalAt family first) : TotalAt family second :=
   ⟨base.map step receipt.1,
-    family.map (CategoryOfElements.homMk (F := base)
-      ⟨first, receipt.1⟩ ⟨second, base.map step receipt.1⟩ step rfl) receipt.2⟩
+    family.map (Functor.Elements.homMk (F := base) (x := { obj := first, val := receipt.1 }) (y := { obj := second, val := base.map step receipt.1 }) step rfl) receipt.2⟩
 
 theorem totalMap_id {base : D ⥤ Type v} (family : base.Elements ⥤ Type w)
     (point : D) (receipt : TotalAt family point) : totalMap family (𝟙 point) receipt = receipt := by
   rcases receipt with ⟨value, evidence⟩
   apply Sigma.ext (base.map_id_apply point value)
-  have target : (⟨point, base.map (𝟙 point) value⟩ : base.Elements) = ⟨point, value⟩ :=
-    congrArg (fun value => (⟨point, value⟩ : base.Elements)) (base.map_id_apply point value)
+  have target : base.elementsMk point (base.map (𝟙 point) value) = base.elementsMk point value :=
+    congrArg (base.elementsMk point) (base.map_id_apply point value)
   exact (familyMap_heq (E := base.Elements) family rfl target _
-    (CategoryOfElements.homMk (F := base) ⟨point, value⟩ ⟨point, value⟩
+    (Functor.Elements.homMk (F := base) (x := { obj := point, val := value }) (y := { obj := point, val := value })
       (𝟙 point) (base.map_id_apply point value))
     (elementsArrow_heq rfl target _ _ (heq_of_eq rfl)) evidence evidence (heq_of_eq rfl)).trans
       (heq_of_eq (family.map_id_apply _ evidence))
@@ -218,14 +217,12 @@ theorem totalMap_comp {base : D ⥤ Type v} (family : base.Elements ⥤ Type w)
     totalMap family (earlier ≫ later) receipt = totalMap family later (totalMap family earlier receipt) := by
   rcases receipt with ⟨value, evidence⟩
   apply Sigma.ext (base.map_comp_apply earlier later value)
-  have target : (⟨last, base.map (earlier ≫ later) value⟩ : base.Elements) =
-      ⟨last, base.map later (base.map earlier value)⟩ :=
-    congrArg (fun value => (⟨last, value⟩ : base.Elements)) (base.map_comp_apply earlier later value)
+  have target : base.elementsMk last (base.map (earlier ≫ later) value) =
+      base.elementsMk last (base.map later (base.map earlier value)) :=
+    congrArg (base.elementsMk last) (base.map_comp_apply earlier later value)
   exact (familyMap_heq (E := base.Elements) family rfl target _
-    (CategoryOfElements.homMk (F := base)
-      ⟨first, value⟩ ⟨middle, base.map earlier value⟩ earlier rfl ≫
-        CategoryOfElements.homMk (F := base)
-          ⟨middle, base.map earlier value⟩ ⟨last, base.map later (base.map earlier value)⟩ later rfl)
+    (Functor.Elements.homMk (F := base) (x := { obj := first, val := value }) (y := { obj := middle, val := base.map earlier value }) earlier rfl ≫
+        Functor.Elements.homMk (F := base) (x := { obj := middle, val := base.map earlier value }) (y := { obj := last, val := base.map later (base.map earlier value) }) later rfl)
     (elementsArrow_heq rfl target _ _ (heq_of_eq rfl)) evidence evidence (heq_of_eq rfl)).trans
       (heq_of_eq (family.map_comp_apply _ _ evidence))
 
@@ -272,9 +269,8 @@ section Classification
 variable {base : D ⥤ Type v} (family : base.Elements ⥤ Type u)
 
 def futureElement (point : D) (value : base.obj point) : Future.Objects point ⥤ base.Elements where
-  obj future := ⟨future.1, base.map future.2 value⟩
-  map {first second} arrow := CategoryOfElements.homMk (F := base)
-    ⟨first.1, base.map first.2 value⟩ ⟨second.1, base.map second.2 value⟩ arrow.1
+  obj future := base.elementsMk future.1 (base.map future.2 value)
+  map {first second} arrow := Functor.Elements.homMk (F := base) (x := { obj := first.1, val := base.map first.2 value }) (y := { obj := second.1, val := base.map second.2 value }) arrow.1
       ((base.map_comp_apply first.2 arrow.1 value).symm.trans
         (congrArg (fun step => base.map step value) arrow.2))
   map_id _ := rfl
@@ -298,7 +294,7 @@ theorem familyCode_naturality {first second : D} (step : first ⟶ second) (valu
   have objects : ∀ future : Future.Objects second,
       (futureElement first value).obj ((futurePrefix step).obj future) =
         (futureElement second (base.map step value)).obj future :=
-    fun future => congrArg (fun member : base.obj future.1 => (⟨future.1, member⟩ : base.Elements))
+    fun future => congrArg (base.elementsMk future.1)
       (base.map_comp_apply step future.2 value)
   refine Functor.hext (fun future => congrArg family.obj (objects future)) ?_
   intro firstFuture secondFuture arrow
@@ -312,9 +308,9 @@ def classifier : NaturalHom base universeFamily where
   naturality := familyCode_naturality family
 
 def elementMap {other : D ⥤ Type w} (operation : NaturalHom base other) : base.Elements ⥤ other.Elements where
-  obj point := ⟨point.1, operation.app point.1 point.2⟩
-  map {first second} step := CategoryOfElements.homMk (F := other) _ _ step.1
-    ((operation.naturality step.1 first.2).trans (congrArg (operation.app second.1) step.2))
+  obj point := other.elementsMk point.obj (operation.app point.obj point.val)
+  map {first second} step := Functor.Elements.homMk (F := other) step.hom
+    ((operation.naturality step.hom first.val).trans (congrArg (operation.app second.obj) step.map_val))
   map_id _ := rfl
   map_comp _ _ := rfl
 
@@ -322,12 +318,12 @@ def decodedFamily (operation : NaturalHom base universeFamily) : base.Elements �
   restrict (elementMap operation) decoder
 
 theorem evaluationPoint_eq (point : D) (value : base.obj point) :
-    (futureElement point value).obj (root point) = (⟨point, value⟩ : base.Elements) :=
-  congrArg (fun member : base.obj point => (⟨point, member⟩ : base.Elements))
+    (futureElement point value).obj (root point) = base.elementsMk point value :=
+  congrArg (base.elementsMk point)
     (base.map_id_apply point value)
 
 def evaluationEquiv (point : D) (value : base.obj point) :
-    decode (familyCode family point value) ≃ family.obj ⟨point, value⟩ :=
+    decode (familyCode family point value) ≃ family.obj (base.elementsMk point value) :=
   typeEqualityEquiv (congrArg family.obj (evaluationPoint_eq point value))
 
 theorem castFunction_heq {input first second : Type u} (same : first = second) (operation : input → first) :
@@ -346,9 +342,10 @@ theorem decoded_classifier_eq : decodedFamily (classifier family) = family := by
   intro first second step
   have source := evaluationPoint_eq first.1 first.2
   have target : (futureElement first.1 first.2).obj
-      ((futurePrefix step.1).obj (root second.1)) = second :=
-    Sigma.ext rfl (heq_of_eq ((congrArg (fun arrow => base.map arrow first.2)
-      (Category.comp_id step.1)).trans step.2))
+      ((futurePrefix step.hom).obj (root second.1)) = second := by
+    cases second; rename_i secondObj secondVal
+    exact congrArg (base.elementsMk secondObj)
+      ((congrArg (fun arrow => base.map arrow first.2) (Category.comp_id step.hom)).trans step.map_val)
   exact (decoder_arrow_heq ((elementMap (classifier family)).map step)).trans
     (familyArrow_heq (E := base.Elements) family source target _ step
       (elementsArrow_heq (base := base) source target _ step (heq_of_eq rfl)))

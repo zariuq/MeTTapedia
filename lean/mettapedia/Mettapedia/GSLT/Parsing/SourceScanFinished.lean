@@ -1,4 +1,5 @@
 import Mettapedia.GSLT.Parsing.SourceAccumulatorScan
+import Batteries.Tactic.OpenPrivate
 
 /-! Closing and publishing checked scanner segments with preceding forms. -/
 

@@ -44,10 +44,9 @@ theorem signature_prefix {first second : base.Elements} (step : first ⟶ second
   · intro future firstLabel secondLabel labels
     exact dependentValue_heq
       (fun entry : domain.Elements => data.positions entry.1 entry.2)
-      (Sigma.ext (β := fun point : base.Elements => domain.obj point)
-        (x := ⟨(ContextualSmallFamilyUniverse.futureElement first.1 first.2).obj
-          ((ContextualSmallFamilyUniverse.futurePrefix step.1).obj future), firstLabel⟩)
-        (y := ⟨(ContextualSmallFamilyUniverse.futureElement second.1 second.2).obj future, secondLabel⟩)
+      (ContextualSmallFamilyTypeFormers.elements_ext_heq
+        (x := { obj := (ContextualSmallFamilyUniverse.futureElement first.1 first.2).obj ((ContextualSmallFamilyUniverse.futurePrefix step.1).obj future), val := firstLabel })
+        (y := { obj := (ContextualSmallFamilyUniverse.futureElement second.1 second.2).obj future, val := secondLabel })
         (prefixPoint_eq step future) labels)
 
 theorem equiv_natural {first second : base.Elements} (step : first ⟶ second)

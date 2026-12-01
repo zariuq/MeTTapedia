@@ -30,7 +30,7 @@ theorem pair_disjoint (publicNames sources targets : List Name) (distinctSource 
     exact law sources.length publicNames sources targets rfl distinctSource distinctTarget lengths sourcePrivate targetPrivate
   intro size
   induction size using Nat.strong_induction_on with
-  | h size ih =>
+  | ind size ih =>
     intro publicNames sources targets sizeEq distinctSource distinctTarget lengths sourcePrivate targetPrivate
     cases sources with
     | nil =>

@@ -49,7 +49,7 @@ theorem representedTerm_at {Γ Δ : Context} {A : Ty Γ}
     (term : Tm Γ A) (σ : Hom Δ Γ) :
     CwfYoneda.decodeTerm cwf A σ
         ((representedTermEquiv A term).val
-          ⟨Opposite.op (CwfYoneda.context cwf Δ), σ⟩) =
+          { obj := Opposite.op (CwfYoneda.context cwf Δ), val := σ }) =
       termSub term σ :=
   CwfYoneda.decode_encode cwf A σ (termSub term σ)
 
@@ -69,7 +69,7 @@ theorem accepted_has_represented_term {Γ : Context} (A : Ty Γ)
       ∀ (Δ : Context) (σ : Hom Δ Γ),
         (CwfYoneda.decodeTerm cwf A σ
           ((representedTermEquiv A (termOfChecked checked)).val
-            ⟨Opposite.op (CwfYoneda.context cwf Δ), σ⟩)).val =
+            { obj := Opposite.op (CwfYoneda.context cwf Δ), val := σ })).val =
           subst σ.val term := by
   unfold regularCheckBool at accepted
   cases computed : checkRegularType Γ.regular term A.val with
@@ -161,7 +161,7 @@ theorem checked_identity_has_represented_term :
       ∀ (Δ : Context) (σ : Hom Δ empty),
         (CwfYoneda.decodeTerm cwf _ σ
           ((representedTermEquiv _ (termOfChecked checked)).val
-            ⟨Opposite.op (CwfYoneda.context cwf Δ), σ⟩)).val =
+            { obj := Opposite.op (CwfYoneda.context cwf Δ), val := σ })).val =
           subst σ.val (.lam (.var 0)) :=
   accepted_has_represented_term
     (piType (smallSort empty) (smallSort (extend empty (smallSort empty))))

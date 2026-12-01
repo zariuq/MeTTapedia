@@ -2361,7 +2361,7 @@ noncomputable def historyToPrefix (h : History) (_hw : h.wellFormed) :
 
 /-- The singleton set containing exactly the prefix determined by history h.
     This is the target set S in Mathlib's cylinder (Iic t) S. -/
-def historyPrefixSet (h : History) (hw : h.wellFormed) : Set (Fin (historySteps h) → Step) :=
+noncomputable def historyPrefixSet (h : History) (hw : h.wellFormed) : Set (Fin (historySteps h) → Step) :=
   {historyToPrefix h hw}
 
 /-- Our cylinderSetAt t h is a preimage under truncation.

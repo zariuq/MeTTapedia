@@ -44,10 +44,10 @@ private theorem displayedMap_heq
     {source target otherTarget : base.Elements}
     (sameTarget : target = otherTarget)
     (first : source ⟶ target) (second : source ⟶ otherTarget)
-    (sameArrow : HEq first.val second.val) (evidence : family.obj source) :
+    (sameArrow : HEq first.hom second.hom) (evidence : family.obj source) :
     HEq (family.map first evidence) (family.map second evidence) := by
   cases sameTarget
-  have same : first = second := Subtype.ext (eq_of_heq sameArrow)
+  have same : first = second := Functor.Elements.hom_ext (eq_of_heq sameArrow)
   cases same
   rfl
 
@@ -55,22 +55,22 @@ private theorem displayedMap_heq
 def presheafVariable {base : Face.{uContext, vContext, uBase} Context}
     (family : DisplayedFamily.{uContext, vContext, uBase, uBase} base) :
     (reindexDisplayed (totalProjection family) family).sections where
-  val point := point.2.2
+  val point := point.val.2
   property := by
     intro source target arrow
     rcases arrow with ⟨substitution, follows⟩
-    rcases source with ⟨sourceContext, ⟨sourceValue, evidence⟩⟩
-    rcases target with ⟨targetContext, ⟨targetValue, targetEvidence⟩⟩
+    rcases source with @⟨sourceContext, ⟨sourceValue, evidence⟩⟩
+    rcases target with @⟨targetContext, ⟨targetValue, targetEvidence⟩⟩
     change totalMap family substitution ⟨sourceValue, evidence⟩ =
       ⟨targetValue, targetEvidence⟩ at follows
     have firstEq : base.map substitution sourceValue = targetValue :=
       congrArg Sigma.fst follows
     have targetEq :
-        (⟨targetContext, base.map substitution sourceValue⟩ : base.Elements) =
-          ⟨targetContext, targetValue⟩ :=
-      congrArg (fun value => (⟨targetContext, value⟩ : base.Elements)) firstEq
+        (base.elementsMk targetContext (base.map substitution sourceValue) : base.Elements) =
+          base.elementsMk targetContext targetValue :=
+      congrArg (fun value => (base.elementsMk targetContext value : base.Elements)) firstEq
     have transported := displayedMap_heq family targetEq
-      (CategoryOfElements.homMk _ _ substitution rfl)
+      (Functor.Elements.homMk substitution rfl)
       ((totalProjection family).mapElements.map ⟨substitution, follows⟩)
       (heq_of_eq rfl) evidence
     exact eq_of_heq (transported.symm.trans (Sigma.mk.inj follows).2)
@@ -267,7 +267,7 @@ theorem weakening_forgets_distinct_evidence
     {base : Face.{uContext, vContext, uBase} Context}
     (family : DisplayedFamily.{uContext, vContext, uBase, uBase} base)
     (context : Contextᵒᵖ) (value : base.obj context)
-    (first second : family.obj ⟨context, value⟩)
+    (first second : family.obj (base.elementsMk context value))
     (different : first ≠ second) :
     ((presheafCwf Context).wk family).app context
         (⟨value, first⟩ : (totalSpace family).obj context) =

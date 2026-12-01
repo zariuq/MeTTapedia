@@ -81,16 +81,16 @@ def zeroSection : (pi cyclicSmall positionResults).sections :=
 theorem greatest_evaluation (point : parameters.Elements) (argument : cyclicSmall.obj point) :
     (evaluateValue cyclicSmall positionResults point (greatestSection.val point) argument).val = argument.1.val := by
   exact congrArg Subtype.val (congrArg (fun operation : NatTrans (overArguments cyclicSmall smallUnit) positionResults =>
-    operation.app ⟨point, argument⟩ PUnit.unit) (pi_uncurry_curry cyclicSmall positionResults greatestResult))
+    operation.app { obj := point, val := argument } PUnit.unit) (pi_uncurry_curry cyclicSmall positionResults greatestResult))
 
 theorem zero_evaluation (point : parameters.Elements) (argument : cyclicSmall.obj point) :
     (evaluateValue cyclicSmall positionResults point (zeroSection.val point) argument).val = 0 := by
   exact congrArg Subtype.val (congrArg (fun operation : NatTrans (overArguments cyclicSmall smallUnit) positionResults =>
-    operation.app ⟨point, argument⟩ PUnit.unit) (pi_uncurry_curry cyclicSmall positionResults zeroResult))
+    operation.app { obj := point, val := argument } PUnit.unit) (pi_uncurry_curry cyclicSmall positionResults zeroResult))
 
 def laterArgument (stage : Nat) :
     (futureDomain cyclicSmall (parameter 0 HSet.quineAtom)).Elements :=
-  ⟨⟨stage + 1, homOfLE (Nat.zero_le _)⟩, newCyclicMember stage⟩
+  { obj := ⟨stage + 1, homOfLE (Nat.zero_le _)⟩, val := newCyclicMember stage }
 
 theorem greatest_future_value (stage : Nat) :
     ((greatestSection.val (parameter 0 HSet.quineAtom)).val (laterArgument stage)).val = stage + 1 := rfl
@@ -138,25 +138,25 @@ def zeroOnlyResults : cyclicSmall.Elements ⥤ Type where
     exact Subsingleton.elim _ _
 
 def presentFunction (material : HSet.{0}) :
-    (argument : cyclicSmall.obj (parameter 0 material)) → zeroOnlyResults.obj ⟨parameter 0 material, argument⟩ :=
+    (argument : cyclicSmall.obj (parameter 0 material)) → zeroOnlyResults.obj { obj := parameter 0 material, val := argument } :=
   fun argument => ⟨congrArg Fin.val (Fin.eq_zero argument.1)⟩
 
 theorem present_function_does_not_extend (material : HSet.{0}) :
     Nonempty ((argument : cyclicSmall.obj (parameter 0 material)) →
-      zeroOnlyResults.obj ⟨parameter 0 material, argument⟩) ∧
+      zeroOnlyResults.obj { obj := parameter 0 material, val := argument }) ∧
     ¬ Nonempty (ProductAt cyclicSmall zeroOnlyResults (parameter 0 material)) := by
   refine ⟨⟨presentFunction material⟩, ?_⟩
   rintro ⟨function⟩
   let future : (futureDomain cyclicSmall (parameter 0 material)).Elements :=
-    ⟨⟨1, homOfLE (Nat.zero_le 1)⟩,
-      ⟨⟨1, Nat.lt_succ_self 1⟩, ⟨false, Or.inl rfl⟩⟩⟩
+    { obj := ⟨1, homOfLE (Nat.zero_le 1)⟩,
+      val := ⟨⟨1, Nat.lt_succ_self 1⟩, ⟨false, Or.inl rfl⟩⟩ }
   exact Nat.one_ne_zero (function.val future).down
 
 theorem sums_still_inhabited (stage : Nat) (material : HSet.{0}) :
     Nonempty ((sigma cyclicSmall zeroOnlyResults).obj (parameter stage material)) :=
   ⟨⟨falseMember stage material, ⟨rfl⟩⟩⟩
 
-def pairedPoint (saved : HSet.{0}) : pairedParameters.Elements := ⟨0, (HSet.quineAtom, saved)⟩
+def pairedPoint (saved : HSet.{0}) : pairedParameters.Elements := { obj := 0, val := (HSet.quineAtom, saved) }
 
 def changedGreatest (saved : HSet.{0}) :
     ProductAt (domainUnder selectFirst cyclicSmall) (bodyUnder selectFirst cyclicSmall positionResults)
@@ -234,10 +234,10 @@ def historyParameters : World ⥤ Type := terminal
 def historyDomain : historyParameters.Elements ⥤ Type :=
   ContextualSmallFamilyUniverse.restrict (CategoryOfElements.π historyParameters) arguments
 
-def historyPoint : historyParameters.Elements := ⟨initial, PUnit.unit⟩
+def historyPoint : historyParameters.Elements := { obj := initial, val := PUnit.unit }
 
 def historyArgument (label : Nat) : (futureDomain historyDomain historyPoint).Elements :=
-  ⟨⟨next, extension label⟩, newlyAvailable⟩
+  { obj := ⟨next, extension label⟩, val := newlyAvailable }
 
 theorem retained_future_arguments_injective : Function.Injective historyArgument := by
   intro first second same

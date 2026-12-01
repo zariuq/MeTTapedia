@@ -942,9 +942,9 @@ instance (v : Three) : Nonempty (forkBN.stateSpace v) :=
   inferInstanceAs (Nonempty Bool)
 
 -- Abbreviations for fork event sets (matching PLNBayesNetFastRules)
-private abbrev fA' := eventEq (bn := forkBN) Three.A true
-private abbrev fB' := eventEq (bn := forkBN) Three.B true
-private abbrev fC' := eventEq (bn := forkBN) Three.C true
+private noncomputable abbrev fA' := eventEq (bn := forkBN) Three.A true
+private noncomputable abbrev fB' := eventEq (bn := forkBN) Three.B true
+private noncomputable abbrev fC' := eventEq (bn := forkBN) Three.C true
 
 -- Local bridge helpers (fork-specific, avoiding name clash with chain's private helpers)
 private lemma fork_qS_link_toReal (cpt : forkBN.DiscreteCPT) (a b : Three)

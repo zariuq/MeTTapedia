@@ -150,10 +150,10 @@ theorem receipt_does_not_descend : ¬ ∃ consumer : NaturalHom
   exact Bool.false_ne_true (first.symm.trans (same.trans second))
 
 def task (stage : Nat) : params.Elements :=
-  ⟨⟨world stage⟩, interpreted.app (world stage) (stageValue stage 0 (by omega) false)⟩
+  { obj := ⟨world stage⟩, val := interpreted.app (world stage) (stageValue stage 0 (by omega) false) }
 
 def taskStep {first second : Nat} (order : first ≤ second) : task first ⟶ task second :=
-  CategoryOfElements.homMk _ _ ⟨(homOfLE order).op.op⟩
+  Functor.Elements.homMk ⟨(homOfLE order).op.op⟩
     (interpreted.naturality ((homOfLE order).op.op) (stageValue first 0 (by omega) false))
 
 def child (stage index : Nat) (positive : 0 < index) (bound : index < stage + 1) :
@@ -201,12 +201,12 @@ theorem continuation_family_grows (stage : Nat) :
 def cyclicChild : domain.native.obj (task 2) := child 2 1 (by omega) (by omega)
 def terminalChild : domain.native.obj (task 2) := child 2 2 (by omega) (by omega)
 
-def cyclicBodyMember : body.native.obj ⟨(task 2).1, ⟨(task 2).2, cyclicChild⟩⟩ :=
+def cyclicBodyMember : body.native.obj { obj := (task 2).1, val := ⟨(task 2).2, cyclicChild⟩ } :=
   ⟨⟨projection.app (world 2) (stageValue 2 1 (by omega) false)⟩,
     (source_continuation_iff worlds arrows dynamics atoms atomCoding _ _ _).mpr
       ⟨stageValue 2 1 (by omega) false, rfl, Or.inl ⟨rfl, rfl⟩⟩⟩
 
-theorem terminal_body_empty : ¬ Nonempty (body.native.obj ⟨(task 2).1, ⟨(task 2).2, terminalChild⟩⟩) := by
+theorem terminal_body_empty : ¬ Nonempty (body.native.obj { obj := (task 2).1, val := ⟨(task 2).2, terminalChild⟩ }) := by
   rintro ⟨candidate⟩
   obtain ⟨original, _, available⟩ :=
     (source_class_continuation_iff worlds arrows dynamics atoms atomCoding _ _ _).mp candidate.property
@@ -214,12 +214,12 @@ theorem terminal_body_empty : ¬ Nonempty (body.native.obj ⟨(task 2).1, ⟨(ta
   rcases available with ⟨impossible, _⟩ | ⟨impossible, _⟩ <;> omega
 
 theorem dependent_body_varies :
-    Nonempty (body.native.obj ⟨(task 2).1, ⟨(task 2).2, cyclicChild⟩⟩) ∧
-      ¬ Nonempty (body.native.obj ⟨(task 2).1, ⟨(task 2).2, terminalChild⟩⟩) :=
+    Nonempty (body.native.obj { obj := (task 2).1, val := ⟨(task 2).2, cyclicChild⟩ }) ∧
+      ¬ Nonempty (body.native.obj { obj := (task 2).1, val := ⟨(task 2).2, terminalChild⟩ }) :=
   ⟨⟨cyclicBodyMember⟩, terminal_body_empty⟩
 
 def presentProduct : (argument : domain.native.obj (task 0)) →
-    body.native.obj ⟨(task 0).1, ⟨(task 0).2, argument⟩⟩ :=
+    body.native.obj { obj := (task 0).1, val := ⟨(task 0).2, argument⟩ } :=
   fun argument => (initial_continuations_empty ⟨argument⟩).elim
 
 /-- A function valid at every future context cannot be inferred from a

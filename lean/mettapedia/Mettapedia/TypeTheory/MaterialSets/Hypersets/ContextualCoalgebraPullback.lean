@@ -57,8 +57,8 @@ def coalgebra : NaturalHom (pullback first second) (family (pullback first secon
 theorem coalgebra_truth (point : D) (pair : (pullback first second).obj point)
     (argument : Arguments (pullback first second) point) :
     ((coalgebra left right target first second firstSquare secondSquare).app point pair).val.holds argument ↔
-      (left.app point pair.val.1).val.holds ⟨argument.1, argument.2.val.1⟩ ∧
-        (right.app point pair.val.2).val.holds ⟨argument.1, argument.2.val.2⟩ := Iff.rfl
+      (left.app point pair.val.1).val.holds { obj := argument.obj, val := argument.val.val.1 } ∧
+        (right.app point pair.val.2).val.holds { obj := argument.obj, val := argument.val.val.2 } := Iff.rfl
 
 theorem first_square :
     (coalgebra left right target first second firstSquare secondSquare).comp

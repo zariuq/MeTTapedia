@@ -57,7 +57,7 @@ def branchCollection : NaturalHom (family shape position) (values D) :=
 /-- The branching readout exposes the declared argument and recursively
 constructed child reading, retaining the actual branch receipt. -/
 theorem branch_value (point : D) (tree : (family shape position).obj point)
-    (branch : (ContextualGraphWBranchSpan.branches shape position).obj ⟨point, tree⟩) :
+    (branch : (ContextualGraphWBranchSpan.branches shape position).obj { obj := point, val := tree }) :
     (branchReading shape position shapeReading positionReading).app point ⟨tree, branch⟩ =
       ContextualGraphOrderedPairs.orderedPair
         (positionReading.app point ⟨ContextualGraphWBranchSpan.label shape position tree, branch⟩)
@@ -84,7 +84,7 @@ def constructorComparison {point : D} (label : shape.obj point)
 
 theorem constructor_branch {point : D} (label : shape.obj point)
     (children : Branches shape position (family shape position) label)
-    (branch : position.obj ⟨point, label⟩) :
+    (branch : position.obj { obj := point, val := label }) :
     ContextualGraphWBranchSpan.child shape position
       ((treeAlgebra shape position).make point label children) branch =
         children.app point (𝟙 point) (ContextualGraphWBranchSpan.rootPosition shape position label branch) :=

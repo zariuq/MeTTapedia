@@ -78,7 +78,7 @@ theorem accepted_representation {n : Nat} {context : Tower.Ctx n} {subject type 
             ∀ (target : Context IntrinsicRelator.rules) (σ : Hom target ⟨n, context, formed⟩),
               (CwfYoneda.decodeTerm (asCwf IntrinsicRelator.rules) actualType σ
                 ((PresheafSemantics.termEquiv actualType actualTerm).val
-                  ⟨Opposite.op (CwfYoneda.context (asCwf IntrinsicRelator.rules) target), σ⟩)).code =
+                  { obj := Opposite.op (CwfYoneda.context (asCwf IntrinsicRelator.rules) target), val := σ })).code =
                 subst σ.substitution subject :=
   accepted_has_represented_term IntrinsicRelator.rules NativeRelatorConversionChecking.check
     NativeRelatorConversionChecking.check_sound FormationSensitiveNativeRelatorElimination.universes accepted

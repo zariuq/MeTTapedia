@@ -35,12 +35,11 @@ noncomputable abbrev domain : parameters.Elements ⥤ Type u := memberFamilyUnde
 noncomputable abbrev comprehension := ContextualSmallFamilyUniverse.total (domain parent)
 
 noncomputable def argumentReading : NaturalHom (comprehension parent) sets where
-  app point receipt := (memberDecoder ⟨point, parent.app point receipt.1⟩ receipt.2).val
+  app point receipt := (memberDecoder { obj := point, val := parent.app point receipt.1 } receipt.2).val
   naturality {first second} step receipt := by
     exact memberDecoder_restriction_value
       ((ContextualSmallFamilyUniverse.elementMap parent).map
-        (CategoryOfElements.homMk (F := parameters) ⟨first, receipt.1⟩
-          ⟨second, parameters.map step receipt.1⟩ step rfl)) receipt.2
+        (Functor.Elements.homMk (F := parameters) (x := { obj := first, val := receipt.1 }) (y := { obj := second, val := parameters.map step receipt.1 }) step rfl)) receipt.2
 
 variable (bodyMap : NaturalHom (comprehension parent) sets)
 
@@ -56,7 +55,7 @@ noncomputable def literalBody : (domain parent).Elements ⥤ Type (u+1) :=
 
 noncomputable def bodyDecoder (argument : (domain parent).Elements) :
     (body parent bodyMap).obj argument ≃ (literalBody parent bodyMap).obj argument :=
-  memberDecoder ⟨argument.1.1, bodyMap.app argument.1.1 ⟨argument.1.2, argument.2⟩⟩
+  memberDecoder { obj := argument.1.1, val := bodyMap.app argument.1.1 ⟨argument.1.2, argument.2⟩ }
 
 theorem bodyDecoder_natural {first second : (domain parent).Elements} (step : first ⟶ second)
     (code : (body parent bodyMap).obj first) :
@@ -94,9 +93,9 @@ literal-member decoder; the dependent second coordinate is a literal member
 of the body set selected by that first coordinate. -/
 noncomputable def sigmaDecoder (point : parameters.Elements) :
     (sigmaFamily parent bodyMap).obj point ≃
-      (Σ argument : (domain parent).obj point, (literalBody parent bodyMap).obj ⟨point, argument⟩) where
-  toFun receipt := ⟨receipt.1, bodyDecoder parent bodyMap ⟨point, receipt.1⟩ receipt.2⟩
-  invFun receipt := ⟨receipt.1, (bodyDecoder parent bodyMap ⟨point, receipt.1⟩).symm receipt.2⟩
+      (Σ argument : (domain parent).obj point, (literalBody parent bodyMap).obj { obj := point, val := argument }) where
+  toFun receipt := ⟨receipt.1, bodyDecoder parent bodyMap { obj := point, val := receipt.1 } receipt.2⟩
+  invFun receipt := ⟨receipt.1, (bodyDecoder parent bodyMap { obj := point, val := receipt.1 }).symm receipt.2⟩
   left_inv receipt := Sigma.ext rfl (heq_of_eq ((bodyDecoder parent bodyMap _).symm_apply_apply receipt.2))
   right_inv receipt := Sigma.ext rfl (heq_of_eq ((bodyDecoder parent bodyMap _).apply_symm_apply receipt.2))
 
@@ -106,12 +105,12 @@ theorem sigmaDecoder_first_value (point : parameters.Elements) (receipt : (sigma
       (memberDecoder ((ContextualSmallFamilyUniverse.elementMap parent).obj point) receipt.1).val := rfl
 
 theorem sigmaDecoder_second_value (point : parameters.Elements) (receipt : (sigmaFamily parent bodyMap).obj point) :
-    (sigmaDecoder parent bodyMap point receipt).2.val = (bodyDecoder parent bodyMap ⟨point, receipt.1⟩ receipt.2).val := rfl
+    (sigmaDecoder parent bodyMap point receipt).2.val = (bodyDecoder parent bodyMap { obj := point, val := receipt.1 } receipt.2).val := rfl
 
 theorem sigmaDecoder_restriction_values {first second : parameters.Elements} (step : first ⟶ second)
     (receipt : (sigmaFamily parent bodyMap).obj first) :
     (sets.map step.1 (memberDecoder ((ContextualSmallFamilyUniverse.elementMap parent).obj first) receipt.1).val,
-      sets.map step.1 (bodyDecoder parent bodyMap ⟨first, receipt.1⟩ receipt.2).val) =
+      sets.map step.1 (bodyDecoder parent bodyMap { obj := first, val := receipt.1 } receipt.2).val) =
     ((memberDecoder ((ContextualSmallFamilyUniverse.elementMap parent).obj second)
         ((sigmaFamily parent bodyMap).map step receipt).1).val,
       (sigmaDecoder parent bodyMap second ((sigmaFamily parent bodyMap).map step receipt)).2.val) :=

@@ -29,8 +29,8 @@ variable {α : Type*} [Coded α]
 
 /-! ## Lists of coded values -/
 
-theorem idxOf_map_code {β : Type*} [DecidableEq β] [Coded β] (injective : Function.Injective (code : β → ℕ))
-    (element : β) : ∀ members : List β, (members.map code).idxOf (code element) = members.idxOf element
+theorem idxOf_map_code {β : Type*} [DecidableEq β] [Coded β] (injective : Function.Injective (Computability.code : β → ℕ))
+    (element : β) : ∀ members : List β, (members.map Computability.code).idxOf (Computability.code element) = members.idxOf element
   | [] => rfl
   | member :: rest => by
       by_cases same : member = element

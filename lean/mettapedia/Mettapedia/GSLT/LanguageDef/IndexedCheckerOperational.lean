@@ -279,11 +279,11 @@ def claimFunctor :
   map_id kind := by
     apply CategoryTheory.ConcreteCategory.hom_ext
     intro claim
-    exact ULift.ext _ _ (diagram.mapClaim_id kind claim.down)
+    exact ULift.ext (diagram.mapClaim_id kind claim.down)
   map_comp earlier later := by
     apply CategoryTheory.ConcreteCategory.hom_ext
     intro claim
-    exact ULift.ext _ _ (diagram.mapClaim_comp earlier later claim.down)
+    exact ULift.ext (diagram.mapClaim_comp earlier later claim.down)
 
 /-- Accepted proof-relevant evidence is functorial exactly because the
 authority diagram supplies checker commutation plus identity/composition laws. -/
@@ -324,20 +324,20 @@ def acceptedProjection :
 def acceptedObject (kind : Index)
     (evidence : (acceptedFunctor diagram).obj kind) :
     AcceptedTotal diagram :=
-  ⟨kind, evidence⟩
+  (acceptedFunctor diagram).elementsMk kind evidence
 
 /-- Canonical push-forward of accepted evidence along an authority route. -/
 def pushforwardObject
     (object : AcceptedTotal diagram) {target : Index}
-    (route : object.1 ⟶ target) : AcceptedTotal diagram :=
-  ⟨target, (acceptedFunctor diagram).map route object.2⟩
+    (route : object.obj ⟶ target) : AcceptedTotal diagram :=
+  (acceptedFunctor diagram).elementsMk target ((acceptedFunctor diagram).map route object.val)
 
 /-- The canonical morphism from accepted evidence to its push-forward. -/
 def pushforwardLift
     (object : AcceptedTotal diagram) {target : Index}
-    (route : object.1 ⟶ target) :
+    (route : object.obj ⟶ target) :
     object ⟶ pushforwardObject diagram object route :=
-  CategoryTheory.CategoryOfElements.homMk _ _ route rfl
+  CategoryTheory.Functor.Elements.homMk route rfl
 
 /-- The chosen push-forward lift satisfies the full strongly cocartesian
 unique-factorization property.  Thus the accepted-evidence category of
@@ -345,7 +345,7 @@ elements earns cocartesian transport; this property is not inferred for an
 arbitrary unstructured family of authority tags. -/
 instance pushforwardLift_isStronglyCocartesian
     (object : AcceptedTotal diagram) {target : Index}
-    (route : object.1 ⟶ target) :
+    (route : object.obj ⟶ target) :
     (acceptedProjection diagram).IsStronglyCocartesian route
       (pushforwardLift diagram object route) where
   toIsHomLift := by
@@ -359,19 +359,19 @@ instance pushforwardLift_isStronglyCocartesian
         (CategoryTheory.CategoryStruct.comp route tailRoute) candidate :=
       candidateLift
     have baseEq :
-        CategoryTheory.CategoryStruct.comp route tailRoute = candidate.val :=
+        CategoryTheory.CategoryStruct.comp route tailRoute = candidate.hom :=
       @CategoryTheory.IsHomLift.eq_of_isHomLift _ _ _ _
         (acceptedProjection diagram) object targetObject
         (CategoryTheory.CategoryStruct.comp route tailRoute) candidate
         candidateLift
     let mediator : pushforwardObject diagram object route ⟶ targetObject :=
-      CategoryTheory.CategoryOfElements.homMk _ _ tailRoute (by
+      CategoryTheory.Functor.Elements.homMk tailRoute (by
         change (acceptedFunctor diagram).map tailRoute
-            ((acceptedFunctor diagram).map route object.2) = targetObject.2
+            ((acceptedFunctor diagram).map route object.val) = targetObject.val
         exact (CategoryTheory.Functor.map_comp_apply
-          (acceptedFunctor diagram) route tailRoute object.2).symm.trans
-          ((congrArg (fun arrow => (acceptedFunctor diagram).map arrow object.2)
-            baseEq).trans candidate.property))
+          (acceptedFunctor diagram) route tailRoute object.val).symm.trans
+          ((congrArg (fun arrow => (acceptedFunctor diagram).map arrow object.val)
+            baseEq).trans candidate.map_val))
     have mediatorLift :
         (acceptedProjection diagram).IsHomLift tailRoute mediator := by
       change (acceptedProjection diagram).IsHomLift
@@ -379,7 +379,7 @@ instance pushforwardLift_isStronglyCocartesian
       infer_instance
     have factor : CategoryTheory.CategoryStruct.comp
         (pushforwardLift diagram object route) mediator = candidate := by
-      apply CategoryTheory.CategoryOfElements.ext
+      apply CategoryTheory.Functor.Elements.hom_ext
       exact baseEq
     refine ⟨mediator, ⟨mediatorLift, factor⟩, ?_⟩
     intro other properties
@@ -388,9 +388,9 @@ instance pushforwardLift_isStronglyCocartesian
       @CategoryTheory.IsHomLift.eq_of_isHomLift _ _ _ _
         (acceptedProjection diagram) (pushforwardObject diagram object route)
         targetObject tailRoute other properties.1
-    change tailRoute = other.val at otherBase
-    apply CategoryTheory.CategoryOfElements.ext
-    change other.val = tailRoute
+    change tailRoute = other.hom at otherBase
+    apply CategoryTheory.Functor.Elements.hom_ext
+    change other.hom = tailRoute
     exact otherBase.symm
 
 /-- Injectivity of the evidence action along one authority route. -/
@@ -412,8 +412,8 @@ canonical push-forward lift also satisfies the strongly cartesian universal
 property. -/
 theorem pushforwardLift_isStronglyCartesian
     (object : AcceptedTotal diagram) {target : Index}
-    (route : object.1 ⟶ target)
-    (injectiveAt : EvidenceMapInjectiveAt diagram route object.2) :
+    (route : object.obj ⟶ target)
+    (injectiveAt : EvidenceMapInjectiveAt diagram route object.val) :
     (acceptedProjection diagram).IsStronglyCartesian route
       (pushforwardLift diagram object route) where
   toIsHomLift := by
@@ -427,24 +427,24 @@ theorem pushforwardLift_isStronglyCartesian
         (CategoryTheory.CategoryStruct.comp prior route) candidate :=
       candidateLift
     have baseEq :
-        CategoryTheory.CategoryStruct.comp prior route = candidate.val :=
+        CategoryTheory.CategoryStruct.comp prior route = candidate.hom :=
       @CategoryTheory.IsHomLift.eq_of_isHomLift _ _ _ _
         (acceptedProjection diagram) sourceObject
         (pushforwardObject diagram object route)
         (CategoryTheory.CategoryStruct.comp prior route) candidate
         candidateLift
     have evidenceEq :
-        (acceptedFunctor diagram).map prior sourceObject.2 = object.2 := by
+        (acceptedFunctor diagram).map prior sourceObject.val = object.val := by
       apply injectiveAt
-      have candidateEvidenceEq := candidate.property
-      change (acceptedFunctor diagram).map candidate.val sourceObject.2 =
-        (acceptedFunctor diagram).map route object.2 at candidateEvidenceEq
+      have candidateEvidenceEq := candidate.map_val
+      change (acceptedFunctor diagram).map candidate.hom sourceObject.val =
+        (acceptedFunctor diagram).map route object.val at candidateEvidenceEq
       rw [← baseEq] at candidateEvidenceEq
       exact (CategoryTheory.Functor.map_comp_apply
-        (acceptedFunctor diagram) prior route sourceObject.2).symm.trans
+        (acceptedFunctor diagram) prior route sourceObject.val).symm.trans
           candidateEvidenceEq
     let mediator : sourceObject ⟶ object :=
-      CategoryTheory.CategoryOfElements.homMk _ _ prior evidenceEq
+      CategoryTheory.Functor.Elements.homMk prior evidenceEq
     have mediatorLift :
         (acceptedProjection diagram).IsHomLift prior mediator := by
       change (acceptedProjection diagram).IsHomLift
@@ -452,7 +452,7 @@ theorem pushforwardLift_isStronglyCartesian
       infer_instance
     have factor : CategoryTheory.CategoryStruct.comp mediator
         (pushforwardLift diagram object route) = candidate := by
-      apply CategoryTheory.CategoryOfElements.ext
+      apply CategoryTheory.Functor.Elements.hom_ext
       exact baseEq
     refine ⟨mediator, ⟨mediatorLift, factor⟩, ?_⟩
     intro other properties
@@ -460,23 +460,23 @@ theorem pushforwardLift_isStronglyCartesian
       @CategoryTheory.IsHomLift.eq_of_isHomLift _ _ _ _
         (acceptedProjection diagram) sourceObject object prior other
         properties.1
-    change prior = other.val at otherBase
-    apply CategoryTheory.CategoryOfElements.ext
-    change other.val = prior
+    change prior = other.hom at otherBase
+    apply CategoryTheory.Functor.Elements.hom_ext
+    change other.hom = prior
     exact otherBase.symm
 
 /-- Cartesianity of the canonical evidence push-forward forces injectivity of
 the underlying evidence map. -/
 theorem evidenceMapInjectiveAt_of_pushforwardLift_isCartesian
     (object : AcceptedTotal diagram) {target : Index}
-    (route : object.1 ⟶ target)
+    (route : object.obj ⟶ target)
     (cartesian : (acceptedProjection diagram).IsCartesian route
       (pushforwardLift diagram object route)) :
-    EvidenceMapInjectiveAt diagram route object.2 := by
+    EvidenceMapInjectiveAt diagram route object.val := by
   intro left imageEq
-  let leftObject : AcceptedTotal diagram := ⟨object.1, left⟩
+  let leftObject : AcceptedTotal diagram := (acceptedFunctor diagram).elementsMk object.obj left
   let candidate : leftObject ⟶ pushforwardObject diagram object route :=
-    CategoryTheory.CategoryOfElements.homMk _ _ route imageEq
+    CategoryTheory.Functor.Elements.homMk route imageEq
   have candidateLift :
       (acceptedProjection diagram).IsHomLift route candidate := by
     change (acceptedProjection diagram).IsHomLift
@@ -490,15 +490,15 @@ theorem evidenceMapInjectiveAt_of_pushforwardLift_isCartesian
     CategoryTheory.Functor.IsCartesian.universal_property
       (p := acceptedProjection diagram) (f := route)
       (φ := pushforwardLift diagram object route) candidate
-  have baseEq : CategoryTheory.CategoryStruct.id object.1 =
+  have baseEq : CategoryTheory.CategoryStruct.id object.obj =
       (acceptedProjection diagram).map mediator :=
     @CategoryTheory.IsHomLift.eq_of_isHomLift _ _ _ _
       (acceptedProjection diagram) leftObject object
-      (CategoryTheory.CategoryStruct.id object.1) mediator
+      (CategoryTheory.CategoryStruct.id object.obj) mediator
       mediatorLift
-  change CategoryTheory.CategoryStruct.id object.1 = mediator.val at baseEq
-  have elementEq := mediator.property
-  change (acceptedFunctor diagram).map mediator.val left = object.2 at elementEq
+  change CategoryTheory.CategoryStruct.id object.obj = mediator.hom at baseEq
+  have elementEq := mediator.map_val
+  change (acceptedFunctor diagram).map mediator.hom left = object.val at elementEq
   rw [← baseEq] at elementEq
   rw [CategoryTheory.Functor.map_id_apply] at elementEq
   exact elementEq
@@ -508,10 +508,10 @@ evidence object is cartesian exactly when transport is injective at that
 object. -/
 theorem pushforwardLift_isCartesian_iff_evidenceMapInjectiveAt
     (object : AcceptedTotal diagram) {target : Index}
-    (route : object.1 ⟶ target) :
+    (route : object.obj ⟶ target) :
     (acceptedProjection diagram).IsCartesian route
       (pushforwardLift diagram object route) ↔
-      EvidenceMapInjectiveAt diagram route object.2 := by
+      EvidenceMapInjectiveAt diagram route object.val := by
   constructor
   · exact evidenceMapInjectiveAt_of_pushforwardLift_isCartesian
       diagram object route
@@ -541,17 +541,17 @@ theorem all_pushforwardLifts_areCartesian_iff_evidenceMapInjective
     (∀ evidence : (acceptedFunctor diagram).obj source,
       (acceptedProjection diagram).IsCartesian route
         (pushforwardLift diagram
-          (⟨source, evidence⟩ : AcceptedTotal diagram) route)) ↔
+          ((acceptedFunctor diagram).elementsMk source evidence) route)) ↔
       EvidenceMapInjective diagram route := by
   rw [evidenceMapInjective_iff_forall_evidenceMapInjectiveAt]
   constructor
   · intro cartesian evidence
     exact (pushforwardLift_isCartesian_iff_evidenceMapInjectiveAt diagram
-      (⟨source, evidence⟩ : AcceptedTotal diagram) route).mp
+      ((acceptedFunctor diagram).elementsMk source evidence) route).mp
         (cartesian evidence)
   · intro injectiveAt evidence
     exact (pushforwardLift_isCartesian_iff_evidenceMapInjectiveAt diagram
-      (⟨source, evidence⟩ : AcceptedTotal diagram) route).mpr
+      ((acceptedFunctor diagram).elementsMk source evidence) route).mpr
         (injectiveAt evidence)
 
 /-- Bijectivity of the evidence action along one authority route. -/
@@ -582,10 +582,10 @@ theorem evidenceMapInjectiveAt_of_cartesianLift
       (acceptedFunctor diagram).map route candidate = targetEvidence →
         candidate = sourceEvidence := by
   intro candidate imageEq
-  let candidateObject : AcceptedTotal diagram := ⟨source, candidate⟩
+  let candidateObject : AcceptedTotal diagram := (acceptedFunctor diagram).elementsMk source candidate
   let candidateLift : candidateObject ⟶
       acceptedObject diagram target targetEvidence :=
-    CategoryTheory.CategoryOfElements.homMk _ _ route imageEq
+    CategoryTheory.Functor.Elements.homMk route imageEq
   have candidateIsLift :
       (acceptedProjection diagram).IsHomLift route candidateLift := by
     change (acceptedProjection diagram).IsHomLift
@@ -604,9 +604,9 @@ theorem evidenceMapInjectiveAt_of_cartesianLift
       (acceptedProjection diagram) candidateObject
       (acceptedObject diagram source sourceEvidence)
       (CategoryTheory.CategoryStruct.id source) mediator mediatorLift
-  change CategoryTheory.CategoryStruct.id source = mediator.val at baseEq
-  have elementEq := mediator.property
-  change (acceptedFunctor diagram).map mediator.val candidate =
+  change CategoryTheory.CategoryStruct.id source = mediator.hom at baseEq
+  have elementEq := mediator.map_val
+  change (acceptedFunctor diagram).map mediator.hom candidate =
     sourceEvidence at elementEq
   rw [← baseEq] at elementEq
   exact (CategoryTheory.Functor.map_id_apply
@@ -647,16 +647,16 @@ theorem hasStronglyCartesianLiftsAlong_iff_evidenceMapBijective
           (acceptedObject diagram source sourceEvidence)
           (acceptedObject diagram target targetEvidence)
           route lift stronglyCartesian.toIsHomLift
-      change route = lift.val at baseEq
-      have evidenceEq := lift.property
-      change (acceptedFunctor diagram).map lift.val sourceEvidence =
+      change route = lift.hom at baseEq
+      have evidenceEq := lift.map_val
+      change (acceptedFunctor diagram).map lift.hom sourceEvidence =
         targetEvidence at evidenceEq
       rw [← baseEq] at evidenceEq
       exact ⟨sourceEvidence, evidenceEq⟩
   · intro bijective targetEvidence
     obtain ⟨sourceEvidence, imageEq⟩ := bijective.2 targetEvidence
     subst targetEvidence
-    let object : AcceptedTotal diagram := ⟨source, sourceEvidence⟩
+    let object : AcceptedTotal diagram := (acceptedFunctor diagram).elementsMk source sourceEvidence
     refine ⟨sourceEvidence, pushforwardLift diagram object route, ?_⟩
     exact pushforwardLift_isStronglyCartesian diagram object route
       (fun candidate equalImage => bijective.1 equalImage)

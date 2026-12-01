@@ -68,13 +68,13 @@ theorem indexedLift_totalSquare
   refine CategoryTheory.Functor.hext (fun _ => rfl) ?_
   intro first second arrow
   apply heq_of_eq
-  apply CategoryOfElements.ext (totalSpace domain)
+  apply Functor.Elements.hom_ext
   change
     ((displayedToTotalElements domain).map
       ((liftIndexedSubstitution (source := Cat.of source.Elements)
-        (target := Cat.of target.Elements) substitution.mapElements domain).map arrow)).val =
+        (target := Cat.of target.Elements) substitution.mapElements domain).map arrow)).hom =
     ((totalReindexMap substitution domain).mapElements.map
-      ((displayedToTotalElements (reindexDisplayed substitution domain)).map arrow)).val
+      ((displayedToTotalElements (reindexDisplayed substitution domain)).map arrow)).hom
   erw [displayedToTotalElements_underlying]
   erw [displayedToTotalElements_underlying]
   rfl
@@ -92,13 +92,13 @@ theorem sectionLift_indexedSquare
   refine CategoryTheory.Functor.hext (fun _ => rfl) ?_
   intro source target arrow
   apply heq_of_eq
-  apply CategoryOfElements.ext (totalSpace domain)
+  apply Functor.Elements.hom_ext
   change
     ((displayedToTotalElements domain).map
       ((show base.Elements ⥤ domain.Elements from
         selfExtend categoryIndexedCwf (context := Cat.of base.Elements)
-          (type := domain) first).map arrow)).val =
-    ((sectionLift domain first).mapElements.map arrow).val
+          (type := domain) first).map arrow)).hom =
+    ((sectionLift domain first).mapElements.map arrow).hom
   erw [displayedToTotalElements_underlying]
   rfl
 
@@ -580,14 +580,14 @@ private def boolSelectedCodomain :
 with an actual witness of the second, dependent component. -/
 def boolSigmaTrueWitness :
     (sigmaDisplayed boolFamily boolSelectedCodomain).obj
-      ⟨boolContext, PUnit.unit⟩ :=
+      { obj := boolContext, val := PUnit.unit } :=
   ⟨true, ⟨PUnit.unit, rfl⟩⟩
 
 /-- Negative control: the same dependent sum has no false-evidence branch.
 The second component is genuinely indexed by the first. -/
 theorem boolSigmaFalseRejected :
     ¬ ∃ receipt : (sigmaDisplayed boolFamily boolSelectedCodomain).obj
-        ⟨boolContext, PUnit.unit⟩, receipt.1 = false := by
+        { obj := boolContext, val := PUnit.unit }, receipt.1 = false := by
   rintro ⟨⟨first, ⟨candidate, exactEq⟩⟩, falseEq⟩
   cases candidate
   have evidenceEq : (true : Bool) = first :=

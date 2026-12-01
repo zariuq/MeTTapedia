@@ -68,20 +68,20 @@ theorem the_actual_future_argument_is_accepted :
   ⟨rfl, Nat.zero_lt_one⟩
 
 theorem initial_native_fibre_is_empty :
-    IsEmpty (scopeFamily.decoded.obj ⟨world 0, initialArgument⟩) :=
+    IsEmpty (scopeFamily.decoded.obj { obj := world 0, val := initialArgument }) :=
   GuardedObject.failed_argument_has_no_inhabitant initial scopePredicate
     (world 0) initialArgument initial_argument_is_rejected
 
-def futureScopeValue : scopeFamily.decoded.obj ⟨world 1, futureArgument⟩ :=
+def futureScopeValue : scopeFamily.decoded.obj { obj := world 1, val := futureArgument } :=
   GuardedObject.suppliedInhabitant initial scopePredicate (world 1)
     futureArgument (advance 0).unop the_actual_future_argument_is_accepted
 
 theorem later_native_fibre_is_inhabited :
-    Nonempty (scopeFamily.decoded.obj ⟨world 1, futureArgument⟩) := ⟨futureScopeValue⟩
+    Nonempty (scopeFamily.decoded.obj { obj := world 1, val := futureArgument }) := ⟨futureScopeValue⟩
 
 theorem the_same_generated_family_changes_admission :
-    IsEmpty (scopeFamily.decoded.obj ⟨world 0, initialArgument⟩) ∧
-      Nonempty (scopeFamily.decoded.obj ⟨world 1, futureArgument⟩) :=
+    IsEmpty (scopeFamily.decoded.obj { obj := world 0, val := initialArgument }) ∧
+      Nonempty (scopeFamily.decoded.obj { obj := world 1, val := futureArgument }) :=
   ⟨initial_native_fibre_is_empty, later_native_fibre_is_inhabited⟩
 
 theorem supplied_future_arrow_is_retained :
@@ -104,12 +104,12 @@ theorem initial_failure_rules_out_every_generated_entailment :
     initial_argument_is_rejected
 
 def secondOpenedCertificate :
-    (scopedEvents.certificates postcondition).obj ⟨world 1, source⟩ :=
+    (scopedEvents.certificates postcondition).obj { obj := world 1, val := source } :=
   scopedEvents.introduce postcondition (world 1)
     ⟨⟨source, secondEvent⟩, ⟨rfl, Nat.zero_lt_one⟩⟩ ⟨⟨rfl⟩, ⟨0, Nat.zero_lt_succ 1⟩⟩
 
-abbrev JointValue := scopeFamily.decoded.obj ⟨world 1, futureArgument⟩ ×
-  (scopedEvents.certificates postcondition).obj ⟨world 1, source⟩
+abbrev JointValue := scopeFamily.decoded.obj { obj := world 1, val := futureArgument } ×
+  (scopedEvents.certificates postcondition).obj { obj := world 1, val := source }
 
 def firstJoint : JointValue := ⟨futureScopeValue, openedCertificate⟩
 def secondJoint : JointValue := ⟨futureScopeValue, secondOpenedCertificate⟩

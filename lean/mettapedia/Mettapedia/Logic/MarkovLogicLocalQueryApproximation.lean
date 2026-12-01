@@ -37,9 +37,14 @@ theorem shell_query_error (M : ClassicalInfiniteGroundMLNSpec Atom ClauseId)
       ⟨M.toStrictlyPositiveInfiniteGroundMLNSpec.finiteVolumeWorldMeasure
         (M.iterExpandRegion Γ n) ξ, inferInstance⟩
     M.finiteRegionLocalQueryDiscrepancy μ ν Γ q ≤ 2 * (Γ.card : ℝ) * C^n := by
-  dsimp only
+  let M' := M.toStrictlyPositiveInfiniteGroundMLNSpec
+  let Ω := M.iterExpandRegion Γ n
+  let ν : ProbabilityMeasure (InfiniteWorld Atom) :=
+    ⟨M'.finiteVolumeWorldMeasure Ω ξ, inferInstance⟩
   exact localQueryDiscrepancy_le_two_mul_card_mul_pow_on M hC_nonneg hC_lt_one
-    hC_bound μ _ (FixedRegionCylinderDLR_on_of_full _ _ hμ _)
-    (finiteVolumeWorldMeasure_fixedRegionCylinderDLR_on _ _ ξ) Γ q n (by intro i hi; exact hi)
+    hC_bound μ ν (Ω := Ω)
+    (FixedRegionCylinderDLR_on_of_full M' (μ : Measure (InfiniteWorld Atom)) hμ Ω)
+    (finiteVolumeWorldMeasure_fixedRegionCylinderDLR_on M' Ω ξ)
+    Γ q n (Finset.Subset.refl Ω)
 
 end Mettapedia.Logic.MarkovLogicLocalQueryApproximation

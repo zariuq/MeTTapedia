@@ -104,7 +104,7 @@ theorem setoidDistinctionEnvelopeWidth_eq_zero_of_determines
 `ω₀`: every compatible distribution must put zero mass outside that class, but
 may distribute mass arbitrarily inside it. -/
 def observationCredalSet (r : Setoid Ω) (ω₀ : Ω) : CredalSetFinite Ω :=
-  fun P => ∀ ω, ¬ r.r ω ω₀ → P.prob ω = 0
+  {P | ∀ ω, ¬ r.r ω ω₀ → P.prob ω = 0}
 
 /-- A probability distribution supported at the observed state is always
 compatible with the observation setoid. -/

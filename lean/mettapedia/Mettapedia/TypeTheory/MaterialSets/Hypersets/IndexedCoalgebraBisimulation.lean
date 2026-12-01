@@ -77,17 +77,17 @@ theorem related_isBisimulation :
       (ContextualCoalgebraBisimulation.bisimilar_isBisimulation (original parameter transition)).forth
         related.1 future admitted
     exact ⟨matching, matched, children,
-      (future_support parameter transition parameterSquare point left ⟨future, child⟩ admitted).trans
+      (future_support parameter transition parameterSquare point left { obj := future, val := child } admitted).trans
         ((congrArg (B.map future.2) related.2).trans
-          (future_support parameter transition parameterSquare point right ⟨future, matching⟩ matched).symm)⟩
+          (future_support parameter transition parameterSquare point right { obj := future, val := matching } matched).symm)⟩
   back {point left right} related future {child} admitted := by
     obtain ⟨matching, matched, children⟩ :=
       (ContextualCoalgebraBisimulation.bisimilar_isBisimulation (original parameter transition)).back
         related.1 future admitted
     exact ⟨matching, matched, children,
-      (future_support parameter transition parameterSquare point left ⟨future, matching⟩ matched).trans
+      (future_support parameter transition parameterSquare point left { obj := future, val := matching } matched).trans
         ((congrArg (B.map future.2) related.2).trans
-          (future_support parameter transition parameterSquare point right ⟨future, child⟩ admitted).symm)⟩
+          (future_support parameter transition parameterSquare point right { obj := future, val := child } admitted).symm)⟩
 
 theorem greatest {relation : ContextualCoalgebraBisimulation.Relation A}
     (bisimulation : ContextualCoalgebraBisimulation.IsBisimulation (original parameter transition) relation)

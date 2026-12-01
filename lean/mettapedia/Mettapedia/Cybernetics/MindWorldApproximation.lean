@@ -419,18 +419,18 @@ variable {M X Y : Type u} [Monoid M] [MulAction M X]
 
 /-- The monoid element of an arrow of the action category. -/
 def process {p q : ActionCategory M X} (arrow : p ⟶ q) : M :=
-  arrow.val
+  arrow.hom
 
 theorem process_smul {p q : ActionCategory M X} (arrow : p ⟶ q) :
     process arrow • p.back = q.back :=
-  arrow.2
+  arrow.map_val
 
 theorem process_id (p : ActionCategory M X) : process (𝟙 p) = 1 :=
-  ActionCategory.id_val p
+  ActionCategory.id_hom p
 
 theorem process_comp {p q r : ActionCategory M X} (earlier : p ⟶ q) (later : q ⟶ r) :
     process (earlier ≫ later) = process later * process earlier :=
-  ActionCategory.comp_val earlier later
+  ActionCategory.comp_hom earlier later
 
 /-- **A model of world processes as a path correspondence over the view**: world
 states go to their views, a world process to the abstract update the model

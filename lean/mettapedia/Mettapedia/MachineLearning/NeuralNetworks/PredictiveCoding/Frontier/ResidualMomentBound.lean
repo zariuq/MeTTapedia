@@ -158,7 +158,7 @@ theorem centeredIndependentResidual_mean_one_secondMoment_le_exp
       ∏ index : Fin depth,
           (1 + (∫ ω, increment index ω ^ 2 ∂μ) / depth) ≤
           ∏ _index : Fin depth, (1 + sigma ^ 2 / depth) := by
-            apply Finset.prod_le_prod
+            apply Finset.prod_le_prod₀
             · intro index _
               exact add_nonneg zero_le_one <| div_nonneg
                 (integral_nonneg fun _ => sq_nonneg _) hdepthReal.le

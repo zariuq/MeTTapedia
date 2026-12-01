@@ -31,7 +31,7 @@ def sumMap (A : DisplayedFamily P)
     {B B' : DisplayedFamily (totalSpace A)} (operation : B ⟶ B') :
     sigmaDisplayed A B ⟶ sigmaDisplayed A B' where
   app point := TypeCat.ofHom fun value =>
-    ⟨value.1, operation.app ⟨point.1, ⟨point.2, value.1⟩⟩ value.2⟩
+    ⟨value.1, operation.app ((totalSpace A).elementsMk point.obj ⟨point.val, value.1⟩) value.2⟩
   naturality X Y arrow := by
     ext value
     apply Sigma.ext (by rfl)

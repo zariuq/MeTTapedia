@@ -40,7 +40,7 @@ theorem abstraction_readout {P : Dᵒᵖ ⥤ Type u}
     (argument : A.obj future) :
     ((((nativeIso A).hom.app (displayedToTotalElements A ⋙ B)).app point
         ((lamDisplayed body).val point)).app future arrow argument) =
-      body.val ⟨future.1, ⟨future.2, argument⟩⟩ := by
+      body.val { obj := future.1, val := ⟨future.2, argument⟩ } := by
   have square := nativeIso_abstraction A
     (H := (Functor.const P.Elements).obj PUnit)
     (B := displayedToTotalElements A ⋙ B)
@@ -55,7 +55,7 @@ theorem evaluation_readout {P : Dᵒᵖ ⥤ Type u}
     (A : DisplayedFamily P) (B : DisplayedFamily (totalSpace A))
     (function : (piDisplayed A B).sections) (point : P.Elements)
     (argument : A.obj point) :
-    ((piSectionEquiv A B).symm function).val ⟨point.1, ⟨point.2, argument⟩⟩ =
+    ((piSectionEquiv A B).symm function).val { obj := point.1, val := ⟨point.2, argument⟩ } =
       ((((nativeIso A).hom.app (displayedToTotalElements A ⋙ B)).app point
         (function.val point)).app point (𝟙 point) argument) := by
   have readout := abstraction_readout A B ((piSectionEquiv A B).symm function)
@@ -76,7 +76,7 @@ theorem evaluation_body (F : C ⥤ D) (P : Dᵒᵖ ⥤ Type u)
         (restrictTerm F (totalSpace A) B ((piSectionEquiv A B).symm function)) := by
   apply (Functor.sections_ext_iff).2
   intro point
-  let basePoint : (F.op ⋙ P).Elements := ⟨point.1, point.2.1⟩
+  let basePoint : (F.op ⋙ P).Elements := { obj := point.1, val := point.2.1 }
   let argument : (restrictFamily F P A).obj basePoint := point.2.2
   have target := evaluation_readout (restrictFamily F P A)
     ((codomainFunctor F P A).obj B) (restrictFunction F P A B function) basePoint argument
@@ -122,7 +122,7 @@ theorem application_value (F : C ⥤ D) (P : Dᵒᵖ ⥤ Type u)
       (restrictTerm F P A argument)).val point =
       (appDisplayed function argument).val ((Functor.Elements.precomp F.op P).obj point) := by
   exact congrArg (fun body => body.val
-    ⟨point.1, ⟨point.2, (restrictTerm F P A argument).val point⟩⟩)
+    { obj := point.1, val := ⟨point.2, (restrictTerm F P A argument).val point⟩ })
     (evaluation_body F P A B function)
 
 set_option backward.isDefEq.respectTransparency false in

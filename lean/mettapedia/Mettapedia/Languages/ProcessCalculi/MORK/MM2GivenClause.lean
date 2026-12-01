@@ -34,19 +34,19 @@ open Conformance.Computable
 
 abbrev Node := WorkOccurrence Atom
 
-def context (given : Node) (processed : List Node) : List Atom :=
-  .expression [.symbol "selected", given.state] :: processed.map WorkOccurrence.state
+def context («given» : Node) (processed : List Node) : List Atom :=
+  .expression [.symbol "selected", «given».state] :: processed.map WorkOccurrence.state
 
 /-- Each row has its own child identity even when its instantiated conclusion
 is equal to another row's conclusion. -/
-def children (given : Node) (conclusion : Atom) (rows : List Row) (first : Nat) : List Node :=
+def children («given» : Node) (conclusion : Atom) (rows : List Row) (first : Nat) : List Node :=
   (rows.zipIdx first).filterMap fun (row, index) =>
     (instantiateTemplateAtom? row.1 conclusion).map fun answer =>
-      ⟨answer, given.trace ++ [index]⟩
+      ⟨answer, «given».trace ++ [index]⟩
 
-def referenceRows (pattern : Pattern) (given : Node) (processed : List Node) : List Row :=
-  residualRows (entries (context given processed))
-    (start (context given processed) (.compat pattern))
+def referenceRows (pattern : Pattern) («given» : Node) (processed : List Node) : List Row :=
+  residualRows (entries (context «given» processed))
+    (start (context «given» processed) (.compat pattern))
 
 def system (pattern : Pattern) (conclusion : Atom) : GivenClauseLoop.System Node Node where
   observe given _ := some given
@@ -56,12 +56,12 @@ structure Generation where
   matcher : MM2MatchingCursor.StructuralQuanta.State
   rowIndex : Nat
 
-def initial (pattern : Pattern) (given : Node) (processed : List Node) : Generation :=
-  ⟨StructuralQuanta.start (context given processed) (.compat pattern), 0⟩
+def initial (pattern : Pattern) («given» : Node) (processed : List Node) : Generation :=
+  ⟨StructuralQuanta.start (context «given» processed) (.compat pattern), 0⟩
 
 /-- A match row is transformed by one finite authored template. A declined
 unbound template is not an invented answer, and it still consumes its row. -/
-def pullChild (patternSpace : List Entry) (given : Node) (conclusion : Atom)
+def pullChild (patternSpace : List Entry) («given» : Node) (conclusion : Atom)
     (state : Generation) : Pull Generation Node :=
   match StructuralQuanta.pull patternSpace state.matcher with
   | .done => .done
@@ -70,11 +70,11 @@ def pullChild (patternSpace : List Entry) (given : Node) (conclusion : Atom)
       let next : Generation := ⟨residual, state.rowIndex + 1⟩
       match instantiateTemplateAtom? row.1 conclusion with
       | none => .suspend next
-      | some answer => .yield ⟨answer, given.trace ++ [state.rowIndex]⟩ next
+      | some answer => .yield ⟨answer, «given».trace ++ [state.rowIndex]⟩ next
 
-def generated (space : List Entry) (given : Node) (conclusion : Atom)
+def generated (space : List Entry) («given» : Node) (conclusion : Atom)
     (state : Generation) : List Node :=
-  children given conclusion (StructuralQuanta.residualRows space state.matcher) state.rowIndex
+  children «given» conclusion (StructuralQuanta.residualRows space state.matcher) state.rowIndex
 
 theorem pullChild_rows (space : List Entry) (given : Node) (conclusion : Atom)
     (state : Generation) :
@@ -162,10 +162,10 @@ theorem generated_values (pattern : Pattern) (conclusion : Atom)
 
 /-- The independent positive input judgment and template instantiation are the
 entire inference authority for a generated value. -/
-def Derives (pattern : Pattern) (conclusion : Atom) (given : Node)
+def Derives (pattern : Pattern) (conclusion : Atom) («given» : Node)
     (processed : List Node) (answer : Atom) : Prop :=
   ∃ substitution witnesses,
-    (substitution, witnesses) ∈ matchPattern [] (context given processed).toFinset pattern ∧
+    (substitution, witnesses) ∈ matchPattern [] (context «given» processed).toFinset pattern ∧
       instantiateTemplateAtom? substitution conclusion = some answer
 
 theorem generates_iff_derives (pattern : Pattern) (conclusion : Atom)

@@ -22,40 +22,37 @@ variable {D : Type u} [Category.{u} D] {base : D ⥤ Type v}
 variable (domain : base.Elements ⥤ Type u)
 
 def flatten : domain.Elements ⥤ (ContextualSmallFamilyUniverse.total domain).Elements where
-  obj argument := ⟨argument.1.1, ⟨argument.1.2, argument.2⟩⟩
-  map {first second} step := CategoryOfElements.homMk _ _ step.1.1 (by
-    apply Sigma.ext step.1.2
-    have target : (⟨second.1.1, base.map step.1.1 first.1.2⟩ : base.Elements) = second.1 :=
-      Sigma.ext rfl (heq_of_eq step.1.2)
+  obj argument := { obj := argument.obj.obj, val := ⟨argument.obj.val, argument.val⟩ }
+  map {first second} step := Functor.Elements.homMk step.hom.hom (by
+    apply Sigma.ext step.hom.map_val
+    have target : ({ obj := second.obj.obj, val := base.map step.hom.hom first.obj.val } : base.Elements) = second.obj :=
+      ContextualSmallFamilyTypeFormers.elements_ext_heq rfl (heq_of_eq step.hom.map_val)
     exact (ContextualSmallFamilyUniverse.familyMap_heq domain rfl target
-      (CategoryOfElements.homMk (F := base) first.1
-        ⟨second.1.1, base.map step.1.1 first.1.2⟩ step.1.1 rfl) step.1
+      (Functor.Elements.homMk (F := base) (x := first.obj) (y := { obj := second.obj.obj, val := base.map step.hom.hom first.obj.val }) step.hom.hom rfl) step.hom
       (ContextualSmallFamilyUniverse.elementsArrow_heq rfl target _ _ HEq.rfl)
-      first.2 first.2 HEq.rfl).trans (heq_of_eq step.2))
+      first.val first.val HEq.rfl).trans (heq_of_eq step.map_val))
   map_id _ := rfl
   map_comp _ _ := rfl
 
 def unflatten : (ContextualSmallFamilyUniverse.total domain).Elements ⥤ domain.Elements where
-  obj receipt := ⟨⟨receipt.1, receipt.2.1⟩, receipt.2.2⟩
+  obj receipt := { obj := { obj := receipt.obj, val := receipt.val.1 }, val := receipt.val.2 }
   map {first second} step := by
-    have pair := step.2
-    change (⟨base.map step.1 first.2.1,
-      domain.map (CategoryOfElements.homMk (F := base) ⟨first.1, first.2.1⟩
-        ⟨second.1, base.map step.1 first.2.1⟩ step.1 rfl) first.2.2⟩ :
-          ContextualSmallFamilyUniverse.TotalAt domain second.1) = second.2 at pair
+    have pair := step.map_val
+    change (⟨base.map step.hom first.val.1,
+      domain.map (Functor.Elements.homMk (F := base) (x := { obj := first.obj, val := first.val.1 }) (y := { obj := second.obj, val := base.map step.hom first.val.1 }) step.hom rfl) first.val.2⟩ :
+          ContextualSmallFamilyUniverse.TotalAt domain second.obj) = second.val at pair
     have parameter := (Sigma.mk.inj_iff.mp pair).1
     have value := (Sigma.mk.inj_iff.mp pair).2
-    let contextStep : base.elementsMk first.1 first.2.1 ⟶ base.elementsMk second.1 second.2.1 :=
-      CategoryOfElements.homMk (F := base) _ _ step.1 parameter
-    refine CategoryOfElements.homMk _ _ contextStep ?_
+    let contextStep : base.elementsMk first.obj first.val.1 ⟶ base.elementsMk second.obj second.val.1 :=
+      Functor.Elements.homMk (F := base) step.hom parameter
+    refine Functor.Elements.homMk contextStep ?_
     apply eq_of_heq
-    have target : (⟨second.1, base.map step.1 first.2.1⟩ : base.Elements) =
-        ⟨second.1, second.2.1⟩ := Sigma.ext rfl (heq_of_eq parameter)
+    have target : ({ obj := second.obj, val := base.map step.hom first.val.1 } : base.Elements) =
+        { obj := second.obj, val := second.val.1 } := congrArg (base.elementsMk second.obj) parameter
     exact (ContextualSmallFamilyUniverse.familyMap_heq domain rfl target
-      (CategoryOfElements.homMk (F := base) ⟨first.1, first.2.1⟩
-        ⟨second.1, base.map step.1 first.2.1⟩ step.1 rfl) contextStep
+      (Functor.Elements.homMk (F := base) (x := { obj := first.obj, val := first.val.1 }) (y := { obj := second.obj, val := base.map step.hom first.val.1 }) step.hom rfl) contextStep
       (ContextualSmallFamilyUniverse.elementsArrow_heq rfl target _ _ HEq.rfl)
-      first.2.2 first.2.2 HEq.rfl).symm.trans value
+      first.val.2 first.val.2 HEq.rfl).symm.trans value
   map_id _ := rfl
   map_comp _ _ := rfl
 
@@ -147,7 +144,7 @@ def piDisplayed (body : (ContextualSmallFamilyUniverse.total domain).Elements �
 
 def sigmaDisplayedSecond (body : (ContextualSmallFamilyUniverse.total domain).Elements ⥤ Type u)
     (point : base.Elements) (term : (sigmaDisplayed domain body).obj point) :
-    body.obj ⟨point.1, ⟨point.2, term.1⟩⟩ := term.2
+    body.obj { obj := point.obj, val := ⟨point.val, term.1⟩ } := term.2
 
 section Substitution
 
@@ -159,15 +156,13 @@ def totalChange : NaturalHom
   app point receipt := ⟨change.app point receipt.1, receipt.2⟩
   naturality {first second} step receipt := by
     apply Sigma.ext (change.naturality step receipt.1)
-    have target : (⟨second, change.app second (other.map step receipt.1)⟩ : base.Elements) =
-        ⟨second, base.map step (change.app first receipt.1)⟩ :=
-      Sigma.ext rfl (heq_of_eq (change.naturality step receipt.1).symm)
+    have target : ({ obj := second, val := change.app second (other.map step receipt.1) } : base.Elements) =
+        { obj := second, val := base.map step (change.app first receipt.1) } :=
+      congrArg (base.elementsMk second) (change.naturality step receipt.1).symm
     exact (ContextualSmallFamilyUniverse.familyMap_heq domain rfl target
       ((ContextualSmallFamilyUniverse.elementMap change).map
-        (CategoryOfElements.homMk (F := other) ⟨first, receipt.1⟩
-          ⟨second, other.map step receipt.1⟩ step rfl))
-      (CategoryOfElements.homMk (F := base) ⟨first, change.app first receipt.1⟩
-        ⟨second, base.map step (change.app first receipt.1)⟩ step rfl)
+        (Functor.Elements.homMk (F := other) (x := { obj := first, val := receipt.1 }) (y := { obj := second, val := other.map step receipt.1 }) step rfl))
+      (Functor.Elements.homMk (F := base) (x := { obj := first, val := change.app first receipt.1 }) (y := { obj := second, val := base.map step (change.app first receipt.1) }) step rfl)
       (ContextualSmallFamilyUniverse.elementsArrow_heq rfl target _ _ HEq.rfl)
       receipt.2 receipt.2 HEq.rfl).symm
 

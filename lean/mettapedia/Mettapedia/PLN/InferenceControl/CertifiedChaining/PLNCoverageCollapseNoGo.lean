@@ -43,7 +43,7 @@ theorem coverage_collapse (n : ℕ) (α : ℝ) (_hα0 : 0 ≤ α) (_hα1 : α �
     ∏ i, ps i ≤ (1 - α) ^ n := by
   calc ∏ i : Fin n, ps i
       ≤ ∏ _i : Fin n, (1 - α) := by
-          apply Finset.prod_le_prod
+          apply Finset.prod_le_prod₀
           · intro i _; exact hnn i
           · intro i _; exact hub i
     _ = (1 - α) ^ n := by simp [Finset.prod_const]

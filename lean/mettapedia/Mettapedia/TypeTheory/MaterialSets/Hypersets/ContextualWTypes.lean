@@ -23,7 +23,7 @@ variable {D : Type u} [Category.{u} D]
 variable (shape : D ⥤ Type u) (position : shape.Elements ⥤ Type u)
 
 abbrev Position {X Y : D} (label : shape.obj X) (arrow : X ⟶ Y) :=
-  position.obj ⟨Y, shape.map arrow label⟩
+  position.obj { obj := Y, val := shape.map arrow label }
 
 /-- The recursive children range over complete future indices. -/
 inductive RawTree : D → Type u where
@@ -58,7 +58,7 @@ end RawTree
 def compositePosition {X Y Z : D} (label : shape.obj X) (first : X ⟶ Y) (later : Y ⟶ Z)
     (branch : Position shape position (shape.map first label) later) :
     Position shape position label (first ≫ later) :=
-  cast (congrArg (fun label => position.obj ⟨Z, label⟩)
+  cast (congrArg (fun label => position.obj { obj := Z, val := label })
     (shape.map_comp_apply first later label).symm) branch
 
 def restrict {X Y : D} (arrow : X ⟶ Y) : RawTree shape position X → RawTree shape position Y
@@ -97,7 +97,7 @@ def positionAlong {X Y Z : D} (label : shape.obj X) (first : X ⟶ Y) (later : Y
     (position.map (argumentMap shape later (shape.map first label)) branch)
 
 theorem position_map_heq {Y Z : D} (arrow : Y ⟶ Z) {first second : shape.obj Y}
-    (same : first = second) (left : position.obj ⟨Y, first⟩) (right : position.obj ⟨Y, second⟩)
+    (same : first = second) (left : position.obj { obj := Y, val := first }) (right : position.obj { obj := Y, val := second })
     (branches : HEq left right) :
     HEq (position.map (argumentMap shape arrow first) left)
       (position.map (argumentMap shape arrow second) right) := by

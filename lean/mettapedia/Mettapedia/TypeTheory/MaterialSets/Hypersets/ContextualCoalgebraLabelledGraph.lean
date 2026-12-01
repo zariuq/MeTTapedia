@@ -56,7 +56,7 @@ def Step (first : State A) (label : Label D) (second : State A) : Prop :=
   | .child source target arrow =>
       ∃ value : A.obj source, ∃ next : A.obj target,
         first = ⟨source, value⟩ ∧ second = ⟨target, next⟩ ∧
-          (coalgebra.app source value).val.holds ⟨⟨target, arrow⟩, next⟩
+          (coalgebra.app source value).val.holds { obj := ⟨target, arrow⟩, val := next }
 
 theorem context_step {source target : D} (arrow : source ⟶ target) (value : A.obj source) :
     Step coalgebra ⟨source, value⟩ (.context source target arrow) ⟨target, A.map arrow value⟩ :=
@@ -64,7 +64,7 @@ theorem context_step {source target : D} (arrow : source ⟶ target) (value : A.
 
 theorem child_step {source target : D} (arrow : source ⟶ target)
     (value : A.obj source) (next : A.obj target)
-    (available : (coalgebra.app source value).val.holds ⟨⟨target, arrow⟩, next⟩) :
+    (available : (coalgebra.app source value).val.holds { obj := ⟨target, arrow⟩, val := next }) :
     Step coalgebra ⟨source, value⟩ (.child source target arrow) ⟨target, next⟩ :=
   ⟨value, next, rfl, rfl, available⟩
 
@@ -104,7 +104,7 @@ theorem child_step_iff {source target : D} (arrow : source ⟶ target)
     (value : A.obj source) (second : State A) :
     Step coalgebra ⟨source, value⟩ (.child source target arrow) second ↔
       ∃ next : A.obj target, second = ⟨target, next⟩ ∧
-        (coalgebra.app source value).val.holds ⟨⟨target, arrow⟩, next⟩ := by
+        (coalgebra.app source value).val.holds { obj := ⟨target, arrow⟩, val := next } := by
   constructor
   · rintro ⟨other, next, same, result, available⟩
     have values : value = other := eq_of_heq (Sigma.mk.inj same).2

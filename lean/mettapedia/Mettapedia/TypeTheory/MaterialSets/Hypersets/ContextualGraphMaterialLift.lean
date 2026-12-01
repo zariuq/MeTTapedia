@@ -36,14 +36,14 @@ def base (original : D ⥤ Type u) : Upper (D := D) ⥤ Type (u+1) :=
     (PresheafSiteLift.compose original valueRaise)
 
 def elementsDown (original : D ⥤ Type u) : (base original).Elements ⥤ original.Elements where
-  obj point := ⟨point.1.down, point.2.down⟩
-  map step := ⟨step.1.down, congrArg ULift.down step.2⟩
+  obj point := { obj := point.1.down, val := point.2.down }
+  map step := Functor.Elements.homMk step.1.down (congrArg ULift.down step.2)
   map_id _ := rfl
   map_comp _ _ := rfl
 
 def elementsUp (original : D ⥤ Type u) : original.Elements ⥤ (base original).Elements where
-  obj point := ⟨PresheafSiteLift.Site.upFunctor.obj point.1, ULift.up point.2⟩
-  map step := ⟨PresheafSiteLift.Site.upFunctor.map step.1, congrArg ULift.up step.2⟩
+  obj point := { obj := PresheafSiteLift.Site.upFunctor.obj point.1, val := ULift.up point.2 }
+  map step := Functor.Elements.homMk (PresheafSiteLift.Site.upFunctor.map step.1) (congrArg ULift.up step.2)
   map_id _ := rfl
   map_comp _ _ := rfl
 
@@ -82,7 +82,7 @@ def raisedBody : Family (total (native domain)) :=
 theorem body_value (point : (total (native domain)).Elements)
     (term : (raisedBody domain body).native.obj point) :
     termValue (raisedBody domain body) point term = ContextualGraphUniverseLift.value
-      (termValue body ⟨point.1.down, ⟨point.2.1.down, point.2.2.down⟩⟩ term.down) := rfl
+      (termValue body { obj := point.1.down, val := ⟨point.2.1.down, point.2.2.down⟩ } term.down) := rfl
 
 end DependentBody
 
@@ -94,10 +94,10 @@ def carrierForth (point : Upper (D := D)) (parameter : original.obj point.down)
   let parent := (ContextualGraphMaterialProducts.carrier family).app point.down parameter
   let child := ContextualGraphUniverseLift.childDecoder parent membership.1
   let decoded := ContextualGraphFamilyBodyComparison.memberDecode family.native family.reading
-    ⟨point.down, parameter⟩ (childValue D parent child) (Member.atChild parent child)
+    { obj := point.down, val := parameter } (childValue D parent child) (Member.atChild parent child)
   have atChild : Equal element (ContextualGraphUniverseLift.value (childValue D parent child)) := membership.2
   exact ContextualGraphFamilyBodyComparison.memberIntro (native family) (reading family)
-    ⟨point, ULift.up parameter⟩ element (ULift.up decoded.1)
+    { obj := point, val := ULift.up parameter } element (ULift.up decoded.1)
     (atChild.trans (ContextualGraphUniverseLift.preserve decoded.2))
 
 def carrierBack (point : Upper (D := D)) (parameter : original.obj point.down)
@@ -107,9 +107,9 @@ def carrierBack (point : Upper (D := D)) (parameter : original.obj point.down)
     Member element (ContextualGraphUniverseLift.value
       ((ContextualGraphMaterialProducts.carrier family).app point.down parameter)) := by
   let decoded := ContextualGraphFamilyBodyComparison.memberDecode (native family) (reading family)
-    ⟨point, ULift.up parameter⟩ element membership
+    { obj := point, val := ULift.up parameter } element membership
   let member := ContextualGraphFamilyBodyComparison.memberIntro family.native family.reading
-    ⟨point.down, parameter⟩ (termValue family ⟨point.down, parameter⟩ decoded.1.down)
+    { obj := point.down, val := parameter } (termValue family { obj := point.down, val := parameter } decoded.1.down)
     decoded.1.down (Equal.refl _)
   exact Member.transportChild decoded.2.symm (ContextualGraphUniverseLift.memberPreserve member)
 

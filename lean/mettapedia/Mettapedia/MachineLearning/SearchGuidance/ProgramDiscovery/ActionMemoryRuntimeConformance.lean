@@ -699,9 +699,6 @@ theorem runtimeRecordFixture_weights :
   norm_num [runtimeExpectedWeights, runtimeReciprocalRootWeight,
     runtimeRootCount, runtimeRecordFixture, runtimeRecordAlphaOne,
     runtimeRecordAlphaTwo, runtimeRecordBeta]
-  simp
-  change (1 : ℚ) + 1 = 2
-  norm_num
 
 theorem runtimeRecordFixture_histogram :
     runtimeAllRecordHistogram 4 runtimeRecordFixture = [0, 1 / 2, 1 / 2, 1] := by

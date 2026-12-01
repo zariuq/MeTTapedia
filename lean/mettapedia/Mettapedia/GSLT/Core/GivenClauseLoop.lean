@@ -134,7 +134,7 @@ theorem breadthOnly_discharges_duty [DecidableEq Node]
   induction debtEq : QueueDiscipline.ageDebt
       (snapshot.passive.queues 0) target using
       Nat.strong_induction_on generalizing snapshot with
-  | h debtEq inductionHypothesis =>
+  | ind debtEq inductionHypothesis =>
       cases queueEq : snapshot.passive.queues 0 with
       | nil => simp [queueEq] at targetQueued
       | cons given pending =>

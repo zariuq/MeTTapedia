@@ -91,7 +91,7 @@ theorem decoder_retains_supplied_number (number : Nat) (positive : 0 < number)
         (((target number positive).certificateSection tree).val point)).val = number := by
   rw [selectedValue_computes, native_section_computes]
   change (PresheafNativeStableRefinement.forget Native.conditionalType Native.conditionalPredicate
-    Native.conditionalRefined).val ⟨point.1, Native.positiveBase point.1 number positive⟩ = number
+    Native.conditionalRefined).val { obj := point.1, val := Native.positiveBase point.1 number positive } = number
   exact Native.supplied_number_retained point.1 number positive
 
 /-- Both runtime observation and generated predicate membership occur in one
@@ -153,7 +153,7 @@ theorem missing_positive_assumption_rejects_the_same_introduction :
 
 theorem finite_specification_really_depends_on_its_input (point : compiledPrograms.Elements) (number : Nat) :
     (Native.fibreType (C := ContextCategory)).decoded.obj
-      ⟨point.1, ⟨PUnit.unit, number⟩⟩ = Fin (Nat.succ number) :=
+      { obj := point.1, val := ⟨PUnit.unit, number⟩ } = Fin (Nat.succ number) :=
   Native.varying_fibre_readout point.1 number
 
 abbrev finiteSyntaxContext : Refinement.ContextExpr Refinement.Controls.symbols 2 :=

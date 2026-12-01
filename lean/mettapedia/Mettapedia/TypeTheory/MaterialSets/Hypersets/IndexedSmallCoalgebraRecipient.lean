@@ -38,7 +38,7 @@ def parameter : NaturalHom (family B) B := CoveredFuturePowerClassifier.firstPro
 def behavior : NaturalHom (family B) Behavior := CoveredFuturePowerClassifier.secondProjection B Behavior
 
 def children (point : D) (value : (family B).obj point) : Predicate (family B) point where
-  holds future := (behaviorCoalgebra.app point value.2).val.holds ⟨future.1, future.2.2⟩ ∧
+  holds future := (behaviorCoalgebra.app point value.2).val.holds { obj := future.1, val := future.2.2 } ∧
     future.2.1 = B.map future.1.2 value.1
   closed {first second} move admitted := by
     refine ⟨(behaviorCoalgebra.app point value.2).val.closed
@@ -72,7 +72,7 @@ def coalgebra : NaturalHom (family B) (CoveredFuturePowerFamilies.family (family
     apply Subtype.ext
     apply Predicate.ext
     intro argument
-    have behaviorEq := congrArg (fun power : Power Behavior second => power.val.holds ⟨argument.1, argument.2.2⟩)
+    have behaviorEq := congrArg (fun power : Power Behavior second => power.val.holds { obj := argument.1, val := argument.2.2 })
       (behaviorCoalgebra.naturality step value.2)
     constructor
     · rintro ⟨admitted, supported⟩
@@ -149,14 +149,14 @@ theorem pairReadout_square (reading : NaturalHom A Behavior)
       point value future.1 future.2.2).mpr ⟨child, congrArg Prod.snd same, admitted⟩, ?_⟩
     exact (congrArg Prod.fst same).symm.trans
       (IndexedCoalgebraBisimulation.future_support sourceParameter transition sourceSquare point value
-        ⟨future.1, child⟩ admitted)
+        { obj := future.1, val := child } admitted)
   · rintro ⟨admitted, supported⟩
     obtain ⟨child, same, available⟩ := (ContextualCoalgebraBisimulation.coalgebra_map_truth
       (IndexedCoalgebraBisimulation.original sourceParameter transition) reading behaviorCoalgebra readingSquare
       point value future.1 future.2.2).mp admitted
     exact ⟨child, Prod.ext
       ((IndexedCoalgebraBisimulation.future_support sourceParameter transition sourceSquare point value
-        ⟨future.1, child⟩ available).trans supported.symm) same, available⟩
+        { obj := future.1, val := child } available).trans supported.symm) same, available⟩
 
 theorem maps_equal_over_base (first second : NaturalHom A (family B))
     (firstSquare : (IndexedCoalgebraBisimulation.original sourceParameter transition).comp (imageHom first) =

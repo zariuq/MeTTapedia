@@ -37,7 +37,7 @@ def familyMap {Γ : C.Ctx} {A B : TypeOver C Γ} (arrow : A ⟶ B) :
     apply ConcreteCategory.hom_ext
     intro receipt
     apply Subtype.ext
-    exact (C.comp_assoc arrow.substitution receipt.val substitution.val.unop).symm
+    exact (C.comp_assoc arrow.substitution receipt.val substitution.hom.unop).symm
 
 /-- The type interpretation acts on the existing category of source display
 maps, not only on its objects. -/
@@ -58,9 +58,9 @@ def familyFunctor (Γ : C.Ctx) :
 generic source variable. -/
 def recoverFamilyMap {Γ : C.Ctx} {A B : TypeOver C Γ}
     (map : family C A.val ⟶ family C B.val) : A ⟶ B where
-  substitution := (map.app ⟨op (context C (C.ext Γ A.val)), C.wk A.val⟩
+  substitution := (map.app ((contextFace C Γ).elementsMk (op (context C (C.ext Γ A.val))) (C.wk A.val))
     ⟨C.idS (C.ext Γ A.val), C.comp_id (C.wk A.val)⟩).val
-  over := (map.app ⟨op (context C (C.ext Γ A.val)), C.wk A.val⟩
+  over := (map.app ((contextFace C Γ).elementsMk (op (context C (C.ext Γ A.val))) (C.wk A.val))
     ⟨C.idS (C.ext Γ A.val), C.comp_id (C.wk A.val)⟩).property
 
 theorem recoverFamilyMap_familyMap {Γ : C.Ctx} {A B : TypeOver C Γ}
@@ -74,12 +74,12 @@ theorem familyMap_recoverFamilyMap {Γ : C.Ctx} {A B : TypeOver C Γ}
     familyMap C (recoverFamilyMap C map) = map := by
   ext point receipt
   let generic : (contextFace C Γ).Elements :=
-    ⟨op (context C (C.ext Γ A.val)), C.wk A.val⟩
+    (contextFace C Γ).elementsMk (op (context C (C.ext Γ A.val))) (C.wk A.val)
   let variableReceipt : (family C A.val).obj generic :=
     ⟨C.idS (C.ext Γ A.val), C.comp_id (C.wk A.val)⟩
   let arrow : generic ⟶ point :=
-    ⟨(show point.1.unop ⟶ context C (C.ext Γ A.val) from receipt.val).op,
-      receipt.property⟩
+    Functor.Elements.homMk (show point.obj.unop ⟶ context C (C.ext Γ A.val) from receipt.val).op
+      receipt.property
   have transported : (family C A.val).map arrow variableReceipt = receipt :=
     Subtype.ext (C.id_comp receipt.val)
   have natural := map.naturality_apply arrow variableReceipt
@@ -113,7 +113,6 @@ theorem substitutionIso_naturality {Γ Δ : C.Ctx} (σ : C.Sub Δ Γ)
   change C.compS (TypeOver.extensionSubstitution σ B.val)
       (C.compS (TypeOver.reindexArrow σ arrow).substitution receipt.val) = _
   rw [← C.comp_assoc, TypeOver.extensionSubstitution_naturality, C.comp_assoc]
-  rfl
 
 /-- The substitution comparisons form a natural isomorphism of functors on
 the category of source types, in addition to their contextual naturality. -/
@@ -273,10 +272,10 @@ theorem pairing_preserved {Γ Δ : C.Ctx} (A : C.Ty Γ) (σ : C.Sub Δ Γ)
         (comprehensionIso C A).hom =
       yoneda.map (show context C Δ ⟶ context C (C.ext Γ A) from C.pair σ A t) := by
   ext point substitution
-  change (substitutionFibreEquiv C A σ ⟨point, substitution⟩
+  change (substitutionFibreEquiv C A σ ((contextFace C Δ).elementsMk point substitution)
       (encodeTerm C (C.tySub A σ) substitution (C.tmSub t substitution))).val =
     C.compS (C.pair σ A t) substitution
-  refine (substitutionFibreEquiv_val C A σ ⟨point, substitution⟩ _).trans ?_
+  refine (substitutionFibreEquiv_val C A σ ((contextFace C Δ).elementsMk point substitution) _).trans ?_
   change C.compS (TypeOver.extensionSubstitution σ A)
       (C.pair substitution (C.tySub A σ) (C.tmSub t substitution)) = _
   rw [extension_encode, pair_compose]

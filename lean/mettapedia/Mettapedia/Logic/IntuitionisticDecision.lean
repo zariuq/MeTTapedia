@@ -475,7 +475,7 @@ theorem excluded_middle_unprovable : ¬ Source .intuitionistic excludedMiddle :=
   countermodel_sound _ fork (by decide)
 
 theorem decide_truth : decideFormula truth = true :=
-  (decideFormula_exact truth).mpr Hilbert.Standard.verum
+  (decideFormula_exact truth).mpr Hilbert.StandardProv.verum
 
 theorem decide_excludedMiddle : decideFormula excludedMiddle = false := by
   cases computed : decideFormula excludedMiddle with

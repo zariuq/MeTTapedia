@@ -65,7 +65,7 @@ def readings : Family (parameters worlds arrows source atoms atomCoding) where
 def parent : (readings worlds arrows source atoms atomCoding).native.sections :=
   ⟨fun point => ⟨point.2.1⟩, by
     intro first second step
-    exact ULift.ext _ _ (congrArg Prod.fst step.2)⟩
+    exact ULift.ext (congrArg Prod.fst step.2)⟩
 
 def childPredicate : ContextualReceiptFamilyModels.StablePredicate
     (readings worlds arrows source atoms atomCoding).native where
@@ -75,14 +75,14 @@ def childPredicate : ContextualReceiptFamilyModels.StablePredicate
   map {first second} step child available := by
     let operation := observedCoalgebra worlds arrows source atoms atomCoding
     let classes := Classes worlds arrows source atoms atomCoding
-    have future := (operation.app first.1.down first.2.1).val.closed
-      (show CoveredFuturePowerFamilies.current classes first.1.down child.down ⟶
-        (⟨⟨second.1.down, step.1.down⟩, classes.map step.1.down child.down⟩ :
-          CoveredFuturePowerFamilies.Arguments classes first.1.down) from
-        ⟨⟨step.1.down, Category.id_comp _⟩, rfl⟩) available
+    have future := (operation.app first.obj.down first.val.1).val.closed
+      (show CoveredFuturePowerFamilies.current classes first.obj.down child.down ⟶
+        ({ obj := ⟨second.obj.down, step.hom.down⟩, val := classes.map step.hom.down child.down } :
+          CoveredFuturePowerFamilies.Arguments classes first.obj.down) from
+        Functor.Elements.homMk ⟨step.hom.down, Category.id_comp _⟩ rfl) available
     have now := (CoveredFuturePowerClassifier.classified_future classes classes operation
-      first.1.down first.2.1 ⟨⟨second.1.down, step.1.down⟩, classes.map step.1.down child.down⟩).mp future
-    have parents : classes.map step.1.down first.2.1 = second.2.1 := congrArg Prod.fst step.2
+      first.obj.down first.val.1 { obj := ⟨second.obj.down, step.hom.down⟩, val := classes.map step.hom.down child.down }).mp future
+    have parents : classes.map step.hom.down first.val.1 = second.val.1 := congrArg Prod.fst step.map_val
     exact parents ▸ now
 
 def continuations : Family (parameters worlds arrows source atoms atomCoding) :=
@@ -100,11 +100,11 @@ def sourceFamily : Upper (D := D) ⥤ Type (u + 1) where
   map_id point := by
     apply ConcreteCategory.hom_ext
     intro value
-    exact ULift.ext _ _ (A.map_id_apply point.down value.down)
+    exact ULift.ext (A.map_id_apply point.down value.down)
   map_comp first second := by
     apply ConcreteCategory.hom_ext
     intro value
-    exact ULift.ext _ _ (A.map_comp_apply first.down second.down value.down)
+    exact ULift.ext (A.map_comp_apply first.down second.down value.down)
 
 def sourceParameter : NaturalHom (sourceFamily (A := A))
     (parameters worlds arrows source atoms atomCoding) where
@@ -114,7 +114,7 @@ def sourceParameter : NaturalHom (sourceFamily (A := A))
 theorem source_class_continuation_iff (point : D) (parentArgument : A.obj point)
     (child : (Classes worlds arrows source atoms atomCoding).obj point) :
     (childPredicate worlds arrows source atoms atomCoding).holds
-      ⟨⟨point⟩, (interpretation worlds arrows source atoms atomCoding).app point parentArgument⟩
+      { obj := ⟨point⟩, val := (interpretation worlds arrows source atoms atomCoding).app point parentArgument }
       ⟨child⟩ ↔
       ∃ original : A.obj point,
         (observedProjection worlds arrows source atoms atomCoding).app point original = child ∧
@@ -128,7 +128,7 @@ theorem source_class_continuation_iff (point : D) (parentArgument : A.obj point)
 
 theorem source_continuation_iff (point : D) (parentArgument childArgument : A.obj point) :
     (childPredicate worlds arrows source atoms atomCoding).holds
-      ⟨⟨point⟩, (interpretation worlds arrows source atoms atomCoding).app point parentArgument⟩
+      { obj := ⟨point⟩, val := (interpretation worlds arrows source atoms atomCoding).app point parentArgument }
       ⟨(observedProjection worlds arrows source atoms atomCoding).app point childArgument⟩ ↔
       ∃ original : A.obj point,
         (observedProjection worlds arrows source atoms atomCoding).app point original =

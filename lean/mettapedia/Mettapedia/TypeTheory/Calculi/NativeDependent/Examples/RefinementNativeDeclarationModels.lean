@@ -45,7 +45,7 @@ def naturals : Cᵒᵖ ⥤ Type where
 
 def finiteFamily : DisplayedFamily (naturals (C := C)) where
   obj point := Fin (Nat.succ point.2)
-  map arrow := TypeCat.ofHom (Fin.cast (congrArg Nat.succ arrow.property))
+  map arrow := TypeCat.ofHom (Fin.cast (congrArg Nat.succ arrow.map_val))
   map_id _ := by ext value; rfl
   map_comp _ _ := by ext value; rfl
 
@@ -183,7 +183,7 @@ theorem unrestricted_refinement_rejected (world : Cᵒᵖ) : (model (C := C)).ev
   exact Nat.not_lt_zero 0 zeroPositive
 
 theorem varying_fibre_readout (world : Cᵒᵖ) (number : Nat) :
-    fibreType.decoded.obj ⟨world, (⟨PUnit.unit, (number : Nat)⟩ : scalarScope.1.obj world)⟩ =
+    fibreType.decoded.obj { obj := world, val := (⟨PUnit.unit, (number : Nat)⟩ : scalarScope.1.obj world) } =
       Fin (Nat.succ number) := rfl
 
 theorem positivity_is_proper (world : Cᵒᵖ) : (positivity (C := C)) ≠ ⊤ := by
@@ -234,7 +234,7 @@ theorem conditional_predicate_read : (model (C := C)).evaluatePredicate
       conditionalNewestRenaming positivity positive_scalar_read
 
 theorem conditional_satisfies : ∀ world (base : (conditionalScope (C := C)).1.obj world),
-    (⟨base, conditionalValue.val ⟨world, base⟩⟩ : (conditionalScope.snoc conditionalType).1.obj world) ∈
+    (⟨base, conditionalValue.val { obj := world, val := base }⟩ : (conditionalScope.snoc conditionalType).1.obj world) ∈
       conditionalPredicate.obj world := by
   intro world base
   exact base.property
@@ -264,15 +264,15 @@ def positiveBase (world : Cᵒᵖ) (number : Nat) (positive : 0 < number) :
 set_option backward.isDefEq.respectTransparency false in
 theorem supplied_number_retained (world : Cᵒᵖ) (number : Nat) (positive : 0 < number) :
     (forget conditionalType conditionalPredicate conditionalRefined).val
-      ⟨world, positiveBase world number positive⟩ = number := by
+      { obj := world, val := positiveBase world number positive } = number := by
   rw [conditionalRefined, PresheafNativeStableRefinement.beta]
   rfl
 
 theorem distinct_numbers_retained (world : Cᵒᵖ) :
     (forget conditionalType conditionalPredicate conditionalRefined).val
-        ⟨world, positiveBase world 1 (by decide)⟩ ≠
+        { obj := world, val := positiveBase world 1 (by decide) } ≠
       (forget conditionalType conditionalPredicate conditionalRefined).val
-        ⟨world, positiveBase world 2 (by decide)⟩ := by
+        { obj := world, val := positiveBase world 2 (by decide) } := by
   rw [supplied_number_retained, supplied_number_retained]
   exact (by decide : (1 : Nat) ≠ 2)
 
@@ -301,7 +301,7 @@ def finiteBase (world : Cᵒᵖ) (number : Nat) (witness : Fin (Nat.succ number)
 
 theorem supplied_finite_witness_retained (world : Cᵒᵖ) (number : Nat)
     (witness : Fin (Nat.succ number)) :
-    (finiteVariable (C := C)).val ⟨world, finiteBase world number witness⟩ = witness := rfl
+    (finiteVariable (C := C)).val { obj := world, val := finiteBase world number witness } = witness := rfl
 
 end
 

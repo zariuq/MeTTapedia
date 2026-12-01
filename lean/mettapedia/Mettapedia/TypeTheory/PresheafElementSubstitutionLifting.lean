@@ -42,14 +42,14 @@ def liftTarget (substitution : source ⟶ target)
     (point : source.Elements) {observed : target.Elements}
     (arrow : substitution.mapElements.obj point ⟶ observed) :
     source.Elements :=
-  ⟨observed.1, source.map arrow.val point.2⟩
+  source.elementsMk observed.obj (source.map arrow.hom point.val)
 
 /-- The canonical arrow in the source category of elements. -/
 def liftArrow (substitution : source ⟶ target)
     (point : source.Elements) {observed : target.Elements}
     (arrow : substitution.mapElements.obj point ⟶ observed) :
     point ⟶ liftTarget substitution point arrow :=
-  ⟨arrow.val, rfl⟩
+  { hom := arrow.hom, map_val := rfl }
 
 /-- Naturality and the observed arrow's endpoint equation show that the
 lifted target maps to precisely the requested observed target. -/
@@ -59,39 +59,27 @@ theorem map_liftTarget_eq (substitution : source ⟶ target)
     substitution.mapElements.obj (liftTarget substitution point arrow) =
       observed := by
   cases point with
-  | mk pointContext pointValue =>
-      cases observed with
-      | mk observedContext observedValue =>
-          cases arrow with
-          | mk underlying follows =>
-              change (⟨observedContext,
-                substitution.app observedContext
-                  (source.map underlying pointValue)⟩ : target.Elements) =
-                ⟨observedContext, observedValue⟩
-              refine Sigma.ext (by rfl) ?_
-              apply heq_of_eq
-              change substitution.app observedContext
-                  (source.map underlying pointValue) = observedValue
-              calc
-                _ = target.map underlying
-                    (substitution.app pointContext pointValue) := by
-                      rw [substitution.naturality_apply underlying pointValue]
-                      simp [NatTrans.mapElements]
-                      rfl
-                _ = observedValue := follows
+  | @mk pointContext pointValue =>
+    cases observed with
+    | @mk observedContext observedValue =>
+      rcases arrow with ⟨underlying, follows⟩
+      refine Functor.Elements.ext _ _ rfl ?_
+      change target.map (𝟙 observedContext) _ = observedValue
+      rw [target.map_id]
+      exact (substitution.naturality_apply underlying pointValue).trans follows
 
 /-- The lifted arrow has exactly the underlying syntax arrow of the
 observed transition; no new operational route is chosen. -/
 theorem liftArrow_underlying (substitution : source ⟶ target)
     (point : source.Elements) {observed : target.Elements}
     (arrow : substitution.mapElements.obj point ⟶ observed) :
-    (liftArrow substitution point arrow).val = arrow.val := rfl
+    (liftArrow substitution point arrow).hom = arrow.hom := rfl
 
 private theorem eqToHom_underlying
     {family : Context ⥤ Type w} {first second : family.Elements}
     (same : first = second) :
-    (eqToHom same : first ⟶ second).val =
-      eqToHom (congrArg Sigma.fst same) := by
+    (eqToHom same : first ⟶ second).hom =
+      eqToHom (congrArg Functor.Elements.obj same) := by
   cases same
   rfl
 
@@ -103,12 +91,12 @@ theorem map_liftArrow_eq (substitution : source ⟶ target)
     substitution.mapElements.map (liftArrow substitution point arrow) ≫
       eqToHom (map_liftTarget_eq substitution point arrow) = arrow := by
   let same := map_liftTarget_eq substitution point arrow
-  apply CategoryOfElements.ext target
-  change arrow.val ≫ (eqToHom same).val = arrow.val
+  ext
+  change arrow.hom ≫ (eqToHom same).hom = arrow.hom
   rw [eqToHom_underlying]
-  have base : congrArg Sigma.fst same = rfl := Subsingleton.elim _ _
+  have base : congrArg Functor.Elements.obj same = rfl := Subsingleton.elim _ _
   rw [base]
-  change arrow.val ≫ 𝟙 observed.1 = arrow.val
+  change arrow.hom ≫ 𝟙 observed.obj = arrow.hom
   simp
 
 /-- Every natural substitution of type-valued contexts has the outgoing
@@ -126,15 +114,15 @@ can be the endpoint of its lift. The canonical construction supplies it. -/
 theorem unique_lift_target_value (substitution : source ⟶ target)
     (point : source.Elements) {observed : target.Elements}
     (arrow : substitution.mapElements.obj point ⟶ observed) :
-    ∃! candidateValue : source.obj observed.1,
+    ∃! candidateValue : source.obj observed.obj,
       ∃ lifted : point ⟶
-          (⟨observed.1, candidateValue⟩ : source.Elements),
-        lifted.val = arrow.val := by
-  refine ⟨source.map arrow.val point.2, ?_, ?_⟩
-  · exact ⟨⟨arrow.val, rfl⟩, rfl⟩
+          source.elementsMk observed.obj candidateValue,
+        lifted.hom = arrow.hom := by
+  refine ⟨source.map arrow.hom point.val, ?_, ?_⟩
+  · exact ⟨{ hom := arrow.hom, map_val := rfl }, rfl⟩
   · intro candidateValue witness
     rcases witness with ⟨lifted, sameUnderlying⟩
-    exact lifted.property.symm.trans (by rw [sameUnderlying]; rfl)
+    exact lifted.map_val.symm.trans (by rw [sameUnderlying])
 
 /-- An arrow between two observed future elements lifts along the same
 source-side routes whenever its triangle from the current point commutes.
@@ -148,15 +136,14 @@ def liftTriangle (substitution : source ⟶ target)
     (triangle : firstRoute ≫ between = secondRoute) :
     liftTarget substitution point firstRoute ⟶
       liftTarget substitution point secondRoute := by
-  refine ⟨between.val, ?_⟩
-  change source.map between.val
-      (source.map firstRoute.val point.2) =
-    source.map secondRoute.val point.2
-  have routeEq : firstRoute.val ≫ between.val = secondRoute.val := by
-    simpa only [CategoryOfElements.comp_val] using
-      congrArg Subtype.val triangle
-  have mapped := congrArg (fun arrow => source.map arrow point.2) routeEq
-  exact (source.map_comp_apply firstRoute.val between.val point.2).symm.trans mapped
+  refine { hom := between.hom, map_val := ?_ }
+  change source.map between.hom
+      (source.map firstRoute.hom point.val) =
+    source.map secondRoute.hom point.val
+  have routeEq : firstRoute.hom ≫ between.hom = secondRoute.hom :=
+    congrArg Functor.Elements.Hom.hom triangle
+  have mapped := congrArg (fun arrow => source.map arrow point.val) routeEq
+  exact (source.map_comp_apply firstRoute.hom between.hom point.val).symm.trans mapped
 
 theorem liftTriangle_underlying (substitution : source ⟶ target)
     (point : source.Elements)
@@ -166,7 +153,7 @@ theorem liftTriangle_underlying (substitution : source ⟶ target)
     (between : first ⟶ second)
     (triangle : firstRoute ≫ between = secondRoute) :
     (liftTriangle substitution point firstRoute secondRoute
-      between triangle).val = between.val := rfl
+      between triangle).hom = between.hom := rfl
 
 /-- Lifting an identity triangle gives exactly the identity arrow. -/
 theorem liftTriangle_id (substitution : source ⟶ target)
@@ -175,7 +162,7 @@ theorem liftTriangle_id (substitution : source ⟶ target)
     (route : substitution.mapElements.obj point ⟶ first) :
     liftTriangle substitution point route route (𝟙 first) (by simp) =
       𝟙 (liftTarget substitution point route) := by
-  apply CategoryOfElements.ext source
+  ext
   rfl
 
 /-- Lifting respects composition of commuting future-arrow triangles. -/
@@ -202,7 +189,7 @@ theorem liftTriangle_comp (substitution : source ⟶ target)
           firstStep firstTriangle ≫
         liftTriangle substitution point secondRoute thirdRoute
           secondStep secondTriangle := by
-  apply CategoryOfElements.ext source
+  ext
   rfl
 
 /-- The source-side lifted arrow closes the same triangle as the
@@ -218,12 +205,8 @@ theorem liftArrow_triangle (substitution : source ⟶ target)
         liftTriangle substitution point firstRoute secondRoute
           between triangle =
       liftArrow substitution point secondRoute := by
-  cases point with
-  | mk pointContext pointValue =>
-      apply CategoryOfElements.ext source
-      change firstRoute.val ≫ between.val = secondRoute.val
-      simpa only [CategoryOfElements.comp_val] using
-        congrArg Subtype.val triangle
+  apply Functor.Elements.hom_ext
+  exact congrArg (fun f : substitution.mapElements.obj point ⟶ second => f.hom) triangle
 
 /-- Every natural substitution induces a functor from observed outgoing
 arrows at a point to their canonical source-side lifts. This functor is
@@ -240,11 +223,11 @@ def underLiftFunctor (substitution : source ⟶ target)
         between.right (Under.w between))
   map_id route := by
     apply StructuredArrow.hom_ext
-    apply CategoryOfElements.ext source
+    ext
     rfl
   map_comp firstStep secondStep := by
     apply StructuredArrow.hom_ext
-    apply CategoryOfElements.ext source
+    ext
     rfl
 
 /-- Projecting the canonical lift back along the substitution recovers
@@ -274,29 +257,29 @@ theorem map_liftTriangle_square (substitution : source ⟶ target)
         (liftTriangle substitution point firstRoute secondRoute between triangle) ≫
       eqToHom (map_liftTarget_eq substitution point secondRoute) =
     eqToHom (map_liftTarget_eq substitution point firstRoute) ≫ between := by
-  apply CategoryOfElements.ext target
+  ext
   let firstSame := map_liftTarget_eq substitution point firstRoute
   let secondSame := map_liftTarget_eq substitution point secondRoute
-  change between.val ≫ (eqToHom secondSame).val =
-    (eqToHom firstSame).val ≫ between.val
+  change between.hom ≫ (eqToHom secondSame).hom =
+    (eqToHom firstSame).hom ≫ between.hom
   have firstId : (eqToHom firstSame :
       substitution.mapElements.obj (liftTarget substitution point firstRoute) ⟶
-        first).val = 𝟙 first.1 := by
+        first).hom = 𝟙 first.obj := by
     rw [eqToHom_underlying]
-    have base : congrArg Sigma.fst firstSame = rfl := Subsingleton.elim _ _
+    have base : congrArg Functor.Elements.obj firstSame = rfl := Subsingleton.elim _ _
     rw [base]
     rfl
   have secondId : (eqToHom secondSame :
       substitution.mapElements.obj (liftTarget substitution point secondRoute) ⟶
-        second).val = 𝟙 second.1 := by
+        second).hom = 𝟙 second.obj := by
     rw [eqToHom_underlying]
-    have base : congrArg Sigma.fst secondSame = rfl := Subsingleton.elim _ _
+    have base : congrArg Functor.Elements.obj secondSame = rfl := Subsingleton.elim _ _
     rw [base]
     rfl
   rw [firstId, secondId]
   calc
-    between.val ≫ 𝟙 second.1 = between.val := Category.comp_id _
-    _ = 𝟙 first.1 ≫ between.val := (Category.id_comp _).symm
+    between.hom ≫ 𝟙 second.obj = between.hom := Category.comp_id _
+    _ = 𝟙 first.obj ≫ between.hom := (Category.id_comp _).symm
 
 /-- The endpoint isomorphisms are natural in commuting triangles.
 Thus lifting observed outgoing arrows and projecting them back is
@@ -326,10 +309,10 @@ theorem liftTarget_post_eq (substitution : source ⟶ target)
     (point : source.Elements) (route : Under point) :
     liftTarget substitution point
       (substitution.mapElements.map route.hom) = route.right := by
-  refine Sigma.ext (by rfl) ?_
-  apply heq_of_eq
-  change source.map route.hom.val point.2 = route.right.2
-  exact route.hom.property
+  refine Functor.Elements.ext _ _ rfl ?_
+  change source.map (𝟙 route.right.obj) (source.map route.hom.hom point.val) = route.right.val
+  rw [source.map_id]
+  exact route.hom.map_val
 
 /-- Source-side round trip for one outgoing arrow, with the endpoint
 transport explicit. -/
@@ -341,10 +324,10 @@ def post_underLift_object_iso (substitution : source ⟶ target)
   refine Under.isoMk (eqToIso same) ?_
   change liftArrow substitution point
       (substitution.mapElements.map route.hom) ≫ eqToHom same = route.hom
-  apply CategoryOfElements.ext source
-  change route.hom.val ≫ (eqToHom same).val = route.hom.val
+  ext
+  change route.hom.hom ≫ (eqToHom same).hom = route.hom.hom
   rw [eqToHom_underlying]
-  have base : congrArg Sigma.fst same = rfl := Subsingleton.elim _ _
+  have base : congrArg Functor.Elements.obj same = rfl := Subsingleton.elim _ _
   rw [base]
   exact Category.comp_id _
 
@@ -360,18 +343,18 @@ def post_underLift_iso (substitution : source ⟶ target)
     (by
       intro first second between
       apply StructuredArrow.hom_ext
-      apply CategoryOfElements.ext source
-      change between.right.val ≫
-          (eqToHom (liftTarget_post_eq substitution point second)).val =
-        (eqToHom (liftTarget_post_eq substitution point first)).val ≫
-          between.right.val
+      ext
+      change between.right.hom ≫
+          (eqToHom (liftTarget_post_eq substitution point second)).hom =
+        (eqToHom (liftTarget_post_eq substitution point first)).hom ≫
+          between.right.hom
       have firstId :
           (eqToHom (liftTarget_post_eq substitution point first) :
             liftTarget substitution point
-                (substitution.mapElements.map first.hom) ⟶ first.right).val =
-              𝟙 first.right.1 := by
+                (substitution.mapElements.map first.hom) ⟶ first.right).hom =
+              𝟙 first.right.obj := by
         rw [eqToHom_underlying]
-        have base : congrArg Sigma.fst
+        have base : congrArg Functor.Elements.obj
             (liftTarget_post_eq substitution point first) = rfl :=
           Subsingleton.elim _ _
         rw [base]
@@ -379,19 +362,19 @@ def post_underLift_iso (substitution : source ⟶ target)
       have secondId :
           (eqToHom (liftTarget_post_eq substitution point second) :
             liftTarget substitution point
-                (substitution.mapElements.map second.hom) ⟶ second.right).val =
-              𝟙 second.right.1 := by
+                (substitution.mapElements.map second.hom) ⟶ second.right).hom =
+              𝟙 second.right.obj := by
         rw [eqToHom_underlying]
-        have base : congrArg Sigma.fst
+        have base : congrArg Functor.Elements.obj
             (liftTarget_post_eq substitution point second) = rfl :=
           Subsingleton.elim _ _
         rw [base]
         rfl
       rw [firstId, secondId]
       calc
-        between.right.val ≫ 𝟙 second.right.1 = between.right.val :=
+        between.right.hom ≫ 𝟙 second.right.obj = between.right.hom :=
           Category.comp_id _
-        _ = 𝟙 first.right.1 ≫ between.right.val :=
+        _ = 𝟙 first.right.obj ≫ between.right.hom :=
           (Category.id_comp _).symm)
 
 /-- Natural substitution induces an equivalence of outgoing-arrow
@@ -406,21 +389,21 @@ def underMapElementsEquivalence (substitution : source ⟶ target)
   counitIso := underLift_post_iso substitution point
   functor_unitIso_comp route := by
     apply StructuredArrow.hom_ext
-    apply CategoryOfElements.ext target
+    ext
     let sourceSame := liftTarget_post_eq substitution point route
     let observedSame := map_liftTarget_eq substitution point
       (substitution.mapElements.map route.hom)
-    change (substitution.mapElements.map (eqToHom sourceSame.symm)).val ≫
-        (eqToHom observedSame).val =
-      𝟙 route.right.1
+    change (substitution.mapElements.map (eqToHom sourceSame.symm)).hom ≫
+        (eqToHom observedSame).hom =
+      𝟙 route.right.obj
     have sourceUnderlying :
-        (substitution.mapElements.map (eqToHom sourceSame.symm)).val =
-          𝟙 route.right.1 := by
+        (substitution.mapElements.map (eqToHom sourceSame.symm)).hom =
+          𝟙 route.right.obj := by
       change (eqToHom sourceSame.symm : route.right ⟶
         liftTarget substitution point
-          (substitution.mapElements.map route.hom)).val = 𝟙 route.right.1
+          (substitution.mapElements.map route.hom)).hom = 𝟙 route.right.obj
       rw [eqToHom_underlying]
-      have base : congrArg Sigma.fst sourceSame.symm = rfl :=
+      have base : congrArg Functor.Elements.obj sourceSame.symm = rfl :=
         Subsingleton.elim _ _
       rw [base]
       rfl
@@ -428,10 +411,10 @@ def underMapElementsEquivalence (substitution : source ⟶ target)
         substitution.mapElements.obj
           (liftTarget substitution point
             (substitution.mapElements.map route.hom)) ⟶
-          substitution.mapElements.obj route.right).val =
-        𝟙 route.right.1 := by
+          substitution.mapElements.obj route.right).hom =
+        𝟙 route.right.obj := by
       rw [eqToHom_underlying]
-      have base : congrArg Sigma.fst observedSame = rfl :=
+      have base : congrArg Functor.Elements.obj observedSame = rfl :=
         Subsingleton.elim _ _
       rw [base]
       rfl

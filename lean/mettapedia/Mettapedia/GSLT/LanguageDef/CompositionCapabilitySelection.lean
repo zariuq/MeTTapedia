@@ -131,7 +131,7 @@ needs; exact candidate enumeration prevents silent filtering. -/
 def directRequest
     (spec : CompositionSpec.{uArtifact, uObservation} source middle target) :
     spec.family.CapabilityRequest where
-  required := fun requested => requested = (2 : Fin 3)
+  required := {requested | requested = (2 : Fin 3)}
   candidates := {(2 : Fin 3)}
   candidates_exact := by
     intro candidate

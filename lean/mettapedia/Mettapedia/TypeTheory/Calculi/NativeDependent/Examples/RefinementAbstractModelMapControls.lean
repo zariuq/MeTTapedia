@@ -144,7 +144,7 @@ theorem exact_supplied_certificate_image :
 theorem supplied_positive_input_retained (world : Worldᵒᵖ) (number : Nat) (positive : 0 < number) :
     (forget InterpretationControls.conditionalType InterpretationControls.conditionalPredicate
       (ULift.up InterpretationControls.conditionalRefined).down).val
-        ⟨world, InterpretationControls.positiveBase world number positive⟩ = number :=
+        { obj := world, val := InterpretationControls.positiveBase world number positive } = number :=
   InterpretationControls.supplied_number_retained world number positive
 
 abbrev targetScalarScope :=
@@ -174,7 +174,7 @@ theorem mapped_fibre_read : ∃ annotation : sourceBase.toCwf.Ty
 
 theorem actual_fibre_depends_on_input (world : Worldᵒᵖ) (number : Nat) :
     InterpretationControls.fibreType.decoded.obj
-      ⟨world, (⟨PUnit.unit, number⟩ : AbstractInterpretationControls.scalarScope.1.obj world)⟩ =
+      { obj := world, val := (⟨PUnit.unit, number⟩ : AbstractInterpretationControls.scalarScope.1.obj world) } =
         Fin (Nat.succ number) := AbstractInterpretationControls.varying_fibre_value world number
 
 def doubleContextTree : Derivation Controls.signature

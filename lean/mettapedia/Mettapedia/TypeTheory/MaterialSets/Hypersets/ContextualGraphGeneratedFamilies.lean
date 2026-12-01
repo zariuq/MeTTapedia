@@ -41,7 +41,7 @@ def coneValue (point : D) (parameter : base.obj point) : Value D point :=
   ContextualGraphFamilyCones.familyValue code.decode.native parameter
 
 def currentDecoder (point : D) (parameter : base.obj point) :
-    Child D (coneValue code point parameter) ≃ code.decode.native.obj ⟨point, parameter⟩ :=
+    Child D (coneValue code point parameter) ≃ code.decode.native.obj { obj := point, val := parameter } :=
   ContextualGraphFamilyCones.currentDecoder code.decode.native parameter
 
 def wholeConeSections (point : D) (parameter : base.obj point) :
@@ -62,7 +62,7 @@ def codeMembership (initial : ContextualGraphFamilyEnclosure.UpperSite (D := D))
 def enclosedDecoder (point : D) (parameter : base.obj point) :
     Child (ContextualGraphFamilyEnclosure.UpperSite (D := D))
       (ContextualGraphFamilyEnclosure.representedCode (PresheafSiteLift.Site.upFunctor.obj point)
-        (familyCode code.decode.native point parameter)) ≃ code.decode.native.obj ⟨point, parameter⟩ :=
+        (familyCode code.decode.native point parameter)) ≃ code.decode.native.obj { obj := point, val := parameter } :=
   (ContextualGraphFamilyEnclosure.codeDecoder _ _).trans (evaluationEquiv code.decode.native point parameter)
 
 section Small

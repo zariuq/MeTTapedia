@@ -32,7 +32,7 @@ variable (algebra : StructuralImages.Algebra operational) (vertex : Vertex D)
 
 noncomputable section
 
-attribute [local irreducible] Classifier.Model.model
+attribute [local irreducible] Classifier.Model.model NativeLocalTypeFormers.sigma
 
 private theorem value_cast {P : Wᵒᵖ ⥤ Type u} {first second : NativeType P}
     (same : first = second) (value : first.decoded.sections) :
@@ -150,7 +150,7 @@ def read {n : Nat} {raw : ContextExpr (symbols D) n}
     readClassifier_kinded operational carrier kind classifierValue, ?_⟩
   intro world parameter
   exact (typingAt_inhabited_iff operational carrier valueName classifierName world parameter).mp
-    ⟨memberSection.val ⟨world, parameter⟩⟩
+    ⟨memberSection.val { obj := world, val := parameter }⟩
 
 end
 end Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Open.IndexSemantics

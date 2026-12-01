@@ -19,14 +19,34 @@ set_option autoImplicit false
 
 namespace Mettapedia.OSLF.MeTTaIL.DecimalNames
 
+private theorem digitChar_eq {d : Nat} (hd : d < 10) :
+    ValueTypeString.digitChar d = Nat.digitChar d :=
+  have hall : ∀ e : Fin 10, ValueTypeString.digitChar e.val = Nat.digitChar e.val := by decide
+  hall ⟨d, hd⟩
+
+private theorem toDigitsCore_eq (fuel n : Nat) (ds : List Char) :
+    ValueTypeString.toDigitsCore fuel n ds = Nat.toDigitsCore 10 fuel n ds := by
+  induction fuel generalizing n ds with
+  | zero => rfl
+  | succ fuel ih =>
+    simp only [ValueTypeString.toDigitsCore, Nat.toDigitsCore,
+      digitChar_eq (Nat.mod_lt n (by decide))]
+    split
+    · rfl
+    · exact ih _ _
+
+private theorem numeral_eq_repr (n : Nat) : ValueTypeString.numeral n = Nat.repr n := by
+  unfold ValueTypeString.numeral Nat.repr Nat.toDigits
+  rw [toDigitsCore_eq]
+
 /-- Decimal printing of a natural number is injective: the decoder is a left
 inverse. -/
 theorem repr_injective : Function.Injective Nat.repr := by
   intro first second same
-  have firstRound := natStringValue_repr first
-  have secondRound := natStringValue_repr second
-  rw [same] at firstRound
-  exact firstRound.symm.trans secondRound
+  have h1 := ValueTypeString.strToNat?_numeral first
+  have h2 := ValueTypeString.strToNat?_numeral second
+  rw [numeral_eq_repr first, same, ← numeral_eq_repr second, h2] at h1
+  exact Option.some.inj h1.symm
 
 /-- A name minted by prefixing a decimal index determines the index. -/
 theorem prefixed_injective (start : String) {first second : Nat}

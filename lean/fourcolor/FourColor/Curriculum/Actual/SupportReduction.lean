@@ -21,9 +21,9 @@ graph, because isolated vertices contribute no edges.
 
 Source: new support-reduction lemma via edge-finset extensionality. -/
 theorem map_induce_support_eq_self (G : SimpleGraph V) [DecidableRel G.Adj] :
-    (G.induce G.support).map (Function.Embedding.subtype G.support) = G := by
+    (G.induce G.support).map (Function.Embedding.subtype (· ∈ G.support)) = G := by
   ext v w
-  rw [SimpleGraph.map_adj (Function.Embedding.subtype G.support)]
+  rw [SimpleGraph.map_adj (Function.Embedding.subtype (· ∈ G.support))]
   constructor
   · rintro ⟨v', w', hvw, rfl, rfl⟩
     exact hvw
@@ -49,8 +49,8 @@ theorem colorable_iff_colorable_induce_support {n : ℕ} [NeZero n] :
     exact SimpleGraph.Colorable.of_hom (f := (SimpleGraph.Embedding.induce (G := G) G.support).toHom) hG
   · intro hS
     have hmap :
-        ((G.induce G.support).map (Function.Embedding.subtype G.support)).Colorable n :=
-      SimpleGraph.Colorable.map (f := Function.Embedding.subtype G.support) hS
+        ((G.induce G.support).map (Function.Embedding.subtype (· ∈ G.support))).Colorable n :=
+      SimpleGraph.Colorable.map (f := Function.Embedding.subtype (· ∈ G.support)) hS
     simpa only [map_induce_support_eq_self (G := G)] using hmap
 
 end FiniteSupport
@@ -118,7 +118,7 @@ theorem induce_support (h : IsMinimalNonColorable G n) :
   · intro hcol
     exact h.not_colorable ((SimpleGraph.colorable_iff_colorable_induce_support (G := G)).2 hcol)
   · intro H hH
-    let f : G.support ↪ V := Function.Embedding.subtype G.support
+    let f : G.support ↪ V := Function.Embedding.subtype (· ∈ G.support)
     let H' : SimpleGraph V := H.spanningCoe
     have hH'lt : H' < G := by
       have hmaple : H' ≤ (G.induce G.support).spanningCoe := by
@@ -128,7 +128,7 @@ theorem induce_support (h : IsMinimalNonColorable G n) :
       have hmapne : H' ≠ (G.induce G.support).spanningCoe := by
         intro hEq
         apply hH.ne
-        apply SimpleGraph.map_injective (Function.Embedding.subtype G.support)
+        apply SimpleGraph.map_injective (Function.Embedding.subtype (· ∈ G.support))
         exact hEq
       have hlt : H' < (G.induce G.support).spanningCoe := lt_of_le_of_ne hmaple hmapne
       have hEq : (G.induce G.support).spanningCoe = G :=

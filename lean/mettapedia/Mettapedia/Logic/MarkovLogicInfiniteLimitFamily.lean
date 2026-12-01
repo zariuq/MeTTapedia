@@ -50,7 +50,7 @@ instance limitMarginal_isProbability
     (I : Finset Atom) :
     IsProbabilityMeasure (limitMarginal (Atom := Atom) μ I) := by
   dsimp [limitMarginal]
-  exact Measure.isProbabilityMeasure_map (Finset.measurable_restrict I).aemeasurable
+  infer_instance
 
 /-- For a countable atom type, a projective family of finite-dimensional
 marginals induces a canonical candidate global measure via the generic
@@ -81,8 +81,7 @@ instance projectiveLimitMeasure_isProbability
     infer_instance
   unfold projectiveLimitMeasure countableProjectiveLimit
   unfold Mettapedia.Logic.MarkovLogicCountableProjectiveExtension.transportMeasure
-  exact Measure.isProbabilityMeasure_map
-    ((MeasurableEquiv.piCongrLeft (fun _ : Atom => Bool) e).measurable.aemeasurable)
+  infer_instance
 
 /-- The candidate global measure constructed from a countable projective family
 is its projective limit. -/
@@ -241,8 +240,8 @@ theorem projectiveLimitMeasure_queryStrength_eq_family
     (hP : MeasureTheory.IsProjectiveMeasureFamily P)
     (Λ : Region Atom) (q : LocalConstraintQuery Atom Λ) :
     Mettapedia.PLN.WorldModel.BinaryWorldModel.queryStrength
-      ({globalMeasureMassSemantics (Atom := Atom)
-        (projectiveLimitMeasure (Atom := Atom) e P hP) Λ} :
+      ({(globalMeasureMassSemantics (Atom := Atom)
+        (projectiveLimitMeasure (Atom := Atom) e P hP) Λ)} :
           MassState (LocalConstraintQuery Atom Λ)) q =
         P Λ (localConstraintSet Λ q) := by
   rw [MassState.queryStrength_singleton_eq_queryProb]

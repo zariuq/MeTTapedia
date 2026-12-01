@@ -73,8 +73,8 @@ theorem complete_original_unique {context : K.Ctx} {type : K.Ty context}
 theorem originalValue_pair_readout {context world : K.Ctx} {type : K.Ty context}
     (term : K.Tm context type) (environment : K.Sub world context) :
     ((originalValue K term).val
-      ⟨op (⟨raisedContext K world⟩ : Base (raised K)),
-        ⟨PUnit.unit, raisedSubstitution K environment⟩⟩).val.down =
+      { obj := op (⟨raisedContext K world⟩ : Base (raised K)),
+        val := ⟨PUnit.unit, raisedSubstitution K environment⟩ }).val.down =
       K.pair environment type (K.tmSub term environment) := rfl
 
 theorem original_parser_conservative {context : K.Ctx} {type : K.Ty context}

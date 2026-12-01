@@ -116,7 +116,7 @@ theorem typeAt_transport {before after : ExportCodec.Symbols} (retained : Lookup
     (rows : Nat → Option Json) (index : Nat) (type : Ty) (read : TypeAt before rows index type) :
     TypeAt after rows index type := by
   induction index using Nat.strong_induction_on generalizing type with
-  | h index ih =>
+  | ind index ih =>
       cases read with
       | «variable» atRow parsed => exact .variable atRow parsed
       | operation atRow parsed registered children =>

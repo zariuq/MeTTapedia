@@ -1861,7 +1861,8 @@ prevision. -/
 theorem finiteStrictRoundTrip_mono_D {Ω : Type u} [Fintype Ω] [Nonempty Ω]
     (C D : CoherentDesirableSet Ω) (hCD : C.D ⊆ D.D) :
     (finiteStrictRoundTrip C).D ⊆ (finiteStrictRoundTrip D).D := fun X hX =>
-  lt_of_lt_of_le hX (finiteLowerPrevision_mono_of_desirable_subset C D hCD X)
+  lt_of_lt_of_le (show 0 < DesirableGambles.lowerPrevision C X from hX)
+    (finiteLowerPrevision_mono_of_desirable_subset C D hCD X)
 
 /-- Universal property of finite strict reconstruction: it is the greatest
 Archimedean/open coherent desirable-gamble subset retained below the original

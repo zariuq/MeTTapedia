@@ -767,15 +767,41 @@ theorem language_validate : language.validate = [] := by
   rcases membership with earlier | wrapper
   · rcases earlier with earlier | binary
     · rcases earlier with leaf | unary
-      · rcases leaf with
-        (rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl) <;>
-        validate_normalization_row
-      · rcases unary with (rfl | rfl | rfl | rfl | rfl | rfl) <;>
-        validate_normalization_row
+      · rcases leaf with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+        · exact RewriteValidationCertificate.validateRewrite_eq_nil_of_check constructorLabels_nodup positiveVerumRule_checked
+        · exact RewriteValidationCertificate.validateRewrite_eq_nil_of_check constructorLabels_nodup negativeVerumRule_checked
+        · exact RewriteValidationCertificate.validateRewrite_eq_nil_of_check constructorLabels_nodup positiveFalsumRule_checked
+        · exact RewriteValidationCertificate.validateRewrite_eq_nil_of_check constructorLabels_nodup negativeFalsumRule_checked
+        · exact RewriteValidationCertificate.validateRewrite_eq_nil_of_check constructorLabels_nodup positivePredicateRule_checked
+        · exact RewriteValidationCertificate.validateRewrite_eq_nil_of_check constructorLabels_nodup negativePredicateRule_checked
+        · exact RewriteValidationCertificate.validateRewrite_eq_nil_of_check constructorLabels_nodup positiveEqualRule_checked
+        · exact RewriteValidationCertificate.validateRewrite_eq_nil_of_check constructorLabels_nodup negativeEqualRule_checked
+      · rcases unary with rfl | rfl | rfl | rfl | rfl | rfl
+        · exact RewriteValidationCertificate.validateRewrite_eq_nil_of_check constructorLabels_nodup positiveNotRule_checked
+        · exact RewriteValidationCertificate.validateRewrite_eq_nil_of_check constructorLabels_nodup negativeNotRule_checked
+        · exact RewriteValidationCertificate.validateRewrite_eq_nil_of_check constructorLabels_nodup positiveAllRule_checked
+        · exact RewriteValidationCertificate.validateRewrite_eq_nil_of_check constructorLabels_nodup negativeAllRule_checked
+        · exact RewriteValidationCertificate.validateRewrite_eq_nil_of_check constructorLabels_nodup positiveExRule_checked
+        · exact RewriteValidationCertificate.validateRewrite_eq_nil_of_check constructorLabels_nodup negativeExRule_checked
     · rcases binary with
-      (rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
-       rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl) <;>
-      validate_normalization_row
+        rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
+        rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+      · exact RewriteValidationCertificate.validateRewrite_eq_nil_of_check constructorLabels_nodup positiveAndRule_checked
+      · exact RewriteValidationCertificate.validateRewrite_eq_nil_of_check constructorLabels_nodup negativeAndRule_checked
+      · exact RewriteValidationCertificate.validateRewrite_eq_nil_of_check constructorLabels_nodup positiveOrRule_checked
+      · exact RewriteValidationCertificate.validateRewrite_eq_nil_of_check constructorLabels_nodup negativeOrRule_checked
+      · exact RewriteValidationCertificate.validateRewrite_eq_nil_of_check constructorLabels_nodup positiveImpliesRule_checked
+      · exact RewriteValidationCertificate.validateRewrite_eq_nil_of_check constructorLabels_nodup negativeImpliesRule_checked
+      · exact RewriteValidationCertificate.validateRewrite_eq_nil_of_check constructorLabels_nodup positiveReverseImpliesRule_checked
+      · exact RewriteValidationCertificate.validateRewrite_eq_nil_of_check constructorLabels_nodup negativeReverseImpliesRule_checked
+      · exact RewriteValidationCertificate.validateRewrite_eq_nil_of_check constructorLabels_nodup positiveNorRule_checked
+      · exact RewriteValidationCertificate.validateRewrite_eq_nil_of_check constructorLabels_nodup negativeNorRule_checked
+      · exact RewriteValidationCertificate.validateRewrite_eq_nil_of_check constructorLabels_nodup positiveNandRule_checked
+      · exact RewriteValidationCertificate.validateRewrite_eq_nil_of_check constructorLabels_nodup negativeNandRule_checked
+      · exact RewriteValidationCertificate.validateRewrite_eq_nil_of_check constructorLabels_nodup positiveIffRule_checked
+      · exact RewriteValidationCertificate.validateRewrite_eq_nil_of_check constructorLabels_nodup negativeIffRule_checked
+      · exact RewriteValidationCertificate.validateRewrite_eq_nil_of_check constructorLabels_nodup positiveXorRule_checked
+      · exact RewriteValidationCertificate.validateRewrite_eq_nil_of_check constructorLabels_nodup negativeXorRule_checked
   · rcases wrapper with rfl | rfl
     · exact RewriteValidationCertificate.validateRewrite_eq_nil_of_check
         constructorLabels_nodup evidencePositiveRule_checked

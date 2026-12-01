@@ -133,7 +133,7 @@ theorem covered_by_roots
   intro frame member
   generalize remaining : limit - order.depth frame = budget
   induction budget using Nat.strong_induction_on generalizing frame with
-  | h budget ih =>
+  | ind budget ih =>
       by_cases atRoot : root frame
       · exact ⟨frame, member, atRoot, .refl frame⟩
       · obtain ⟨child, childMember, edge⟩ := supported frame member atRoot

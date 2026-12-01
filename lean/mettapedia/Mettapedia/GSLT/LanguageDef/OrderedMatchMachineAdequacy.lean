@@ -1220,7 +1220,7 @@ interpretation.  The proof uses local operation laws and strict rank decrease. -
 theorem allEmissions_eq_receiptMeaning (current : ReceiptState) :
     allEmissions relations source current = receiptMeaning relations source current := by
   induction rank : machineRank current.state using Nat.strong_induction_on generalizing current with
-  | h n ih =>
+  | ind n ih =>
       rw [allEmissions_unfold, receiptMeaning_step]
       cases state : current.state <;> try rfl
       all_goals

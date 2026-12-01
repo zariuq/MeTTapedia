@@ -40,7 +40,7 @@ set_option autoImplicit false
 
 namespace Mettapedia.Algebra.AffineSummary
 
-open Tropical
+open MinTropical
 
 /-! ## Constant maps over any semiring -/
 
@@ -76,7 +76,7 @@ variable {G : Type*}
 
 /-- The min-plus map `x ↦ min (x + a) b`, shift `a` and cap `b`, where `b = ⊤` is no cap. As an
 affine summary over `Tropical (WithTop G)` it is `x ↦ trop a * x + trop b`. -/
-def minPlus (a : G) (b : WithTop G) : AffineSummary (Tropical (WithTop G)) :=
+def minPlus (a : G) (b : WithTop G) : AffineSummary (MinTropical (WithTop G)) :=
   ⟨trop (a : WithTop G), trop b⟩
 
 @[simp] theorem scale_minPlus (a : G) (b : WithTop G) :
@@ -238,17 +238,17 @@ theorem toWithTop_injective : Function.Injective (toWithTop (G := G)) := by
   intro left right same
   simpa using congrArg fromWithTop same
 
-def interpret (value : Value G) : Tropical (WithTop G) :=
-  Tropical.trop (toWithTop value)
+def interpret (value : Value G) : MinTropical (WithTop G) :=
+  MinTropical.trop (toWithTop value)
 
 theorem interpret_injective : Function.Injective (interpret (G := G)) :=
-  Tropical.trop_injective.comp toWithTop_injective
+  MinTropical.trop_injective.comp toWithTop_injective
 
 @[simp] theorem interpret_infinity :
     interpret (.infinity : Value G) = 0 := rfl
 
 @[simp] theorem interpret_finite (value : G) :
-    interpret (.finite value) = Tropical.trop (value : WithTop G) := rfl
+    interpret (.finite value) = MinTropical.trop (value : WithTop G) := rfl
 
 @[simp] theorem interpret_unit [Zero G] :
     interpret (.finite (0 : G)) = 1 := by
@@ -257,14 +257,14 @@ theorem interpret_injective : Function.Injective (interpret (G := G)) :=
 theorem alternative_interpret [LinearOrder G] (left right : Value G) :
     interpret (alternative left right) = interpret left + interpret right := by
   cases left <;> cases right <;>
-    apply Tropical.untrop_injective <;>
-    simp [alternative, interpret, toWithTop, Tropical.untrop_add]
+    apply MinTropical.untrop_injective <;>
+    simp [alternative, interpret, toWithTop, MinTropical.untrop_add]
 
 theorem sequential_interpret [Add G] (left right : Value G) :
     interpret (sequential left right) = interpret left * interpret right := by
   cases left <;> cases right <;>
-    apply Tropical.untrop_injective <;>
-    simp [sequential, interpret, toWithTop, Tropical.untrop_mul, WithTop.coe_add]
+    apply MinTropical.untrop_injective <;>
+    simp [sequential, interpret, toWithTop, MinTropical.untrop_mul, WithTop.coe_add]
 
 section Laws
 

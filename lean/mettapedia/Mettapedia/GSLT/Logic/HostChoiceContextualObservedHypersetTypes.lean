@@ -38,9 +38,9 @@ theorem smallLambda_beta {P : D ⥤ Type v} (input : P.Elements ⥤ Type u)
     (point : P.Elements) (value : consumer.obj point) (argument : input.obj point) :
     ContextualSmallFamilyTypeFormers.evaluateValue input output point
       ((ContextualSmallFamilyTypeFormers.piCurry input output operation).app point value) argument =
-        operation.app ⟨point, argument⟩ value :=
+        operation.app { obj := point, val := argument } value :=
   congrArg (fun map : NatTrans (ContextualSmallFamilyTypeFormers.overArguments input consumer) output =>
-    map.app ⟨point, argument⟩ value)
+    map.app { obj := point, val := argument } value)
     (ContextualSmallFamilyTypeFormers.pi_uncurry_curry input output operation)
 
 variable (source : NaturalHom A (CoveredFuturePowerFamilies.family A))
@@ -114,7 +114,7 @@ noncomputable def sumDecoder (point : (parameters source atoms worlds arrows ato
     (sumFamily source atoms worlds arrows atomCoding).obj point ≃
       (Σ argument : (members source atoms worlds arrows atomCoding).obj point,
         (literalBody (parent source atoms worlds arrows atomCoding)
-          (selectedSet source atoms worlds arrows atomCoding)).obj ⟨point, argument⟩) :=
+          (selectedSet source atoms worlds arrows atomCoding)).obj { obj := point, val := argument }) :=
   sigmaDecoder _ _ point
 
 noncomputable def fullProductDecoder (point : (parameters source atoms worlds arrows atomCoding).Elements) :

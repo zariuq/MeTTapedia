@@ -32,11 +32,10 @@ variable {D : Type u} [Category.{u} D]
 variable (B : D ⥤ Type w) (A : D ⥤ Type v)
 
 def total (predicate : StablePredicate (product B A)) : D ⥤ Type (max w v) where
-  obj point := {pair : B.obj point × A.obj point // predicate.holds ⟨point, pair⟩}
+  obj point := {pair : B.obj point × A.obj point // predicate.holds { obj := point, val := pair }}
   map {first second} step := TypeCat.ofHom fun pair =>
     ⟨(B.map step pair.val.1, A.map step pair.val.2),
-      predicate.closed (CategoryOfElements.homMk (F := product B A)
-        ⟨first, pair.val⟩ ⟨second, (B.map step pair.val.1, A.map step pair.val.2)⟩ step rfl) pair.property⟩
+      predicate.closed (Functor.Elements.homMk (F := product B A) (x := { obj := first, val := pair.val }) (y := { obj := second, val := (B.map step pair.val.1, A.map step pair.val.2) }) step rfl) pair.property⟩
   map_id point := by
     apply ConcreteCategory.hom_ext
     intro pair
@@ -68,10 +67,10 @@ theorem relationInclusion_injective (predicate : StablePredicate (product B A)) 
 both directions constructed from its retained parameter equality. -/
 def parameterFibreEquiv (predicate : StablePredicate (product B A)) (point : D) (parameter : B.obj point) :
     Fibre (parameterProjection B A predicate) point parameter ≃
-      {argument : A.obj point // predicate.holds ⟨point, (parameter, argument)⟩} where
+      {argument : A.obj point // predicate.holds { obj := point, val := (parameter, argument) }} where
   toFun receipt := ⟨receipt.val.val.2, by
     have truth := receipt.val.property
-    change predicate.holds ⟨point, (receipt.val.val.1, receipt.val.val.2)⟩ at truth
+    change predicate.holds { obj := point, val := (receipt.val.val.1, receipt.val.val.2) } at truth
     have parameterEq : receipt.val.val.1 = parameter := receipt.property
     simpa only [parameterEq] using truth⟩
   invFun argument := ⟨⟨(parameter, argument.val), argument.property⟩, rfl⟩
@@ -91,8 +90,8 @@ def relationFutureEnumerations (predicate : StablePredicate (product B A))
     covered receipt := by
       have truth := receipt.val.property
       have parameterEq : receipt.val.val.1 = B.map future.2 parameter := receipt.property
-      change predicate.holds ⟨future.1, (receipt.val.val.1, receipt.val.val.2)⟩ at truth
-      have related : predicate.holds ⟨future.1, (B.map future.2 parameter, receipt.val.val.2)⟩ := by
+      change predicate.holds { obj := future.1, val := (receipt.val.val.1, receipt.val.val.2) } at truth
+      have related : predicate.holds { obj := future.1, val := (B.map future.2 parameter, receipt.val.val.2) } := by
         simpa only [parameterEq] using truth
       obtain ⟨code, same⟩ := (enumeration.covered future receipt.val.val.2).mp related
       exact ⟨code, Subtype.ext (Subtype.ext (Prod.ext parameterEq.symm same))⟩ }
@@ -118,8 +117,7 @@ def futureRelationEnumeration (predicate : StablePredicate (product B A))
       have truth := ((enumerations future).value code).val.property
       have parameterEq : ((enumerations future).value code).val.val.1 = B.map future.2 parameter :=
         ((enumerations future).value code).property
-      change predicate.holds ⟨future.1,
-        (((enumerations future).value code).val.val.1, ((enumerations future).value code).val.val.2)⟩ at truth
+      change predicate.holds { obj := future.1, val := (((enumerations future).value code).val.val.1, ((enumerations future).value code).val.val.2) } at truth
       simpa only [parameterEq, same] using truth
 
 theorem relationFutureEnumerations_argument (predicate : StablePredicate (product B A))
@@ -206,9 +204,9 @@ theorem membershipProjection_smallFibres : SmallFibres (membershipProjection A) 
 
 theorem classifier_current (relation : CoveredRelation B A)
     (point : D) (parameter : B.obj point) (argument : A.obj point) :
-    (membershipRelation A).predicate.holds ⟨point, ((classifier B A relation).app point parameter, argument)⟩ ↔
-      relation.predicate.holds ⟨point, (parameter, argument)⟩ := by
-  change relation.predicate.holds ⟨point, (B.map (𝟙 point) parameter, argument)⟩ ↔ _
+    (membershipRelation A).predicate.holds { obj := point, val := ((classifier B A relation).app point parameter, argument) } ↔
+      relation.predicate.holds { obj := point, val := (parameter, argument) } := by
+  change relation.predicate.holds { obj := point, val := (B.map (𝟙 point) parameter, argument) } ↔ _
   rw [B.map_id_apply]
 
 def classifiedMap (relation : CoveredRelation B A) :
@@ -248,13 +246,13 @@ theorem projection_classifier_image (relation : CoveredRelation B A) :
   constructor
   · rintro ⟨receipt, same, parameterEq⟩
     have truth := receipt.property
-    change receipt.val.1 = B.map argument.1.2 parameter at parameterEq
-    change receipt.val.2 = argument.2 at same
-    change relation.predicate.holds ⟨argument.1.1, (receipt.val.1, receipt.val.2)⟩ at truth
-    change relation.predicate.holds ⟨argument.1.1, (B.map argument.1.2 parameter, argument.2)⟩
+    change receipt.val.1 = B.map argument.obj.2 parameter at parameterEq
+    change receipt.val.2 = argument.val at same
+    change relation.predicate.holds { obj := argument.obj.1, val := (receipt.val.1, receipt.val.2) } at truth
+    change relation.predicate.holds { obj := argument.obj.1, val := (B.map argument.obj.2 parameter, argument.val) }
     simpa only [parameterEq, same] using truth
   · intro related
-    exact ⟨⟨(B.map argument.1.2 parameter, argument.2), related⟩, rfl, rfl⟩
+    exact ⟨⟨(B.map argument.obj.2 parameter, argument.val), related⟩, rfl, rfl⟩
 
 abbrev membershipPullback (relation : CoveredRelation B A) :=
   pullback (membershipProjection A) (classifier B A relation)
@@ -270,7 +268,7 @@ def membershipBackward (relation : CoveredRelation B A) :
   app point pair := ⟨(pair.val.2, pair.val.1.val.2), by
     apply (classifier_current B A relation point pair.val.2 pair.val.1.val.2).mp
     have truth := pair.val.1.property
-    change (membershipRelation A).predicate.holds ⟨point, (pair.val.1.val.1, pair.val.1.val.2)⟩ at truth
+    change (membershipRelation A).predicate.holds { obj := point, val := (pair.val.1.val.1, pair.val.1.val.2) } at truth
     have parameterEq : pair.val.1.val.1 = (classifier B A relation).app point pair.val.2 := pair.property
     simpa only [parameterEq] using truth⟩
   naturality _ _ := Subtype.ext rfl
@@ -363,9 +361,9 @@ def substitutionBackward :
     NaturalHom (pullback (parameterProjection B A relation.predicate) change)
       (total B' A (parameterSubstitution B A change relation).predicate) where
   app point receipt := ⟨(receipt.val.2, receipt.val.1.val.2), by
-    change relation.predicate.holds ⟨point, (change.app point receipt.val.2, receipt.val.1.val.2)⟩
+    change relation.predicate.holds { obj := point, val := (change.app point receipt.val.2, receipt.val.1.val.2) }
     have truth := receipt.val.1.property
-    change relation.predicate.holds ⟨point, (receipt.val.1.val.1, receipt.val.1.val.2)⟩ at truth
+    change relation.predicate.holds { obj := point, val := (receipt.val.1.val.1, receipt.val.1.val.2) } at truth
     have parameterEq : receipt.val.1.val.1 = change.app point receipt.val.2 := receipt.property
     simpa only [parameterEq] using truth⟩
   naturality _ _ := Subtype.ext rfl

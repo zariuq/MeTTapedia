@@ -307,9 +307,9 @@ lemma one_mem_mul_iff {α : Type} (L M : LanguageQuantale α) :
     have hx_nil : FreeMonoid.toList x = [] := (List.append_eq_nil_iff.mp hlist).1
     have hy_nil : FreeMonoid.toList y = [] := (List.append_eq_nil_iff.mp hlist).2
     have hx1 : x = (1 : FreeMonoid α) :=
-      FreeMonoid.toList.injective (by simpa [FreeMonoid.toList_one] using hx_nil)
+      FreeMonoid.toListEquiv.injective (hx_nil.trans FreeMonoid.toList_one.symm)
     have hy1 : y = (1 : FreeMonoid α) :=
-      FreeMonoid.toList.injective (by simpa [FreeMonoid.toList_one] using hy_nil)
+      FreeMonoid.toListEquiv.injective (hy_nil.trans FreeMonoid.toList_one.symm)
     constructor
     · simpa [hx1] using hxL
     · simpa [hy1] using hyM

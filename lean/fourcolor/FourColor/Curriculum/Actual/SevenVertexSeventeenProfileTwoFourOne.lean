@@ -460,13 +460,13 @@ theorem not_cliqueFree_of_compl_zero_two_two_profile_of_not_adj
   classical
   have hu_not_mem : u ∉ Gᶜ.support := by
     exact (SimpleGraph.degree_eq_zero_iff_notMem_support (G := Gᶜ) (v := u)).mp hu0
-  obtain ⟨a, b, hab, hp_neigh⟩ := Set.ncard_eq_two.mp <| by
+  obtain ⟨a, b, hab, hp_neigh⟩ := (Set.ncard_eq_two (s := Gᶜ.neighborSet p)).mp <| by
     have hcard : Fintype.card ↥(Gᶜ.neighborSet p) = 2 := by
       simpa [hp2] using (Gᶜ.card_neighborSet_eq_degree (v := p))
     have hcard_eq : Fintype.card ↥(Gᶜ.neighborSet p) = (Gᶜ.neighborSet p).ncard := by
       rw [← Nat.card_eq_fintype_card, Nat.card_coe_set_eq]
     simpa [hcard_eq] using hcard
-  obtain ⟨c, d, hcd, hq_neigh⟩ := Set.ncard_eq_two.mp <| by
+  obtain ⟨c, d, hcd, hq_neigh⟩ := (Set.ncard_eq_two (s := Gᶜ.neighborSet q)).mp <| by
     have hcard : Fintype.card ↥(Gᶜ.neighborSet q) = 2 := by
       simpa [hq2] using (Gᶜ.card_neighborSet_eq_degree (v := q))
     have hcard_eq : Fintype.card ↥(Gᶜ.neighborSet q) = (Gᶜ.neighborSet q).ncard := by

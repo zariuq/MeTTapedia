@@ -45,7 +45,7 @@ private theorem translated_mono {first second : HOL.ClosedTheorySet Symbol}
     TranslatedProvable second sequent := by
   obtain ⟨formula,translated,proven⟩ := proof
   exact ⟨formula,translated,HOL.ClosedTheorySet.provable_mono
-    (fun member => member.elim (fun member => Or.inl (included member)) Or.inr) proven⟩
+    (fun {_} member => Set.union_subset_union_left _ included member) proven⟩
 
 private theorem background_prefix (first second : List (HOL.ClosedFormula Symbol)) :
     schemaBackground first ⊆ schemaBackground (first++second) := by

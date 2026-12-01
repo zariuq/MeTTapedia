@@ -38,7 +38,7 @@ theorem merge_exact (key : Row → Key) (left right : List Row) :
     (merge key left right).rows = List.merge left right (fun a b => decide (key a ≤ key b)) ∧
       (merge key left right).comparisons ≤ left.length + right.length := by
   induction size : left.length + right.length using Nat.strong_induction_on generalizing left right with
-  | h size ih =>
+  | ind size ih =>
       cases left with
       | nil => simp [merge]
       | cons a left =>

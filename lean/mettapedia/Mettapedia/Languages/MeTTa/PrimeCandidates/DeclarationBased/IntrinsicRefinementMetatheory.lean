@@ -1510,7 +1510,8 @@ theorem budgetSignatureVar_hasType :
   have lookupEquality :
       Presentation.Ctx.lookup budgetContextS (0 : Fin 1) =
         liftClosed outcomeSignatureType := by
-    decide
+    unfold budgetContextS Presentation.Ctx.lookup liftClosed
+    exact congrArg (fun f => Presentation.rename f outcomeSignatureType) (funext fun x => Fin.elim0 x)
   simpa only [lookupEquality] using variableTyping
 
 theorem budgetJudgmentVar_hasType :
@@ -2165,14 +2166,8 @@ def budgetBinaryCaseContextSMJWW
 theorem budgetSignatureVarInSM_hasType :
     BudgetRefinementHasType budgetContextSM (.var 1)
       (liftClosed outcomeSignatureType) := by
-  have variableTyping :=
-    (Presentation.HasType.var (R := budgetRefinementRules)
-      (Γ := budgetContextSM) (1 : Fin 2))
-  have lookupEquality :
-      Presentation.Ctx.lookup budgetContextSM (1 : Fin 2) =
-        liftClosed outcomeSignatureType := by
-    decide
-  simpa only [lookupEquality] using variableTyping
+  have weakened := budgetSignatureVar_hasType.weaken (extension := budgetRefinementMotiveType)
+  simpa [budgetContextSM, Presentation.rename, rename_liftClosed, wk] using weakened
 
 theorem budgetMotiveVarInSM_hasType :
     BudgetRefinementHasType budgetContextSM (.var 0)

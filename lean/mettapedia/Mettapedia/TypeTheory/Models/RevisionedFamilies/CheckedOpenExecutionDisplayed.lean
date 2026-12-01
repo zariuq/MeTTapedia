@@ -114,8 +114,8 @@ private def transportExecution
       first.1.unop.environment scopeHandle scope first.2) :
     ExecutedAnswer reading provider receipt
       second.1.unop.environment scopeHandle scope second.2 := by
-  have sameAnswer : first.2 = second.2 := arrow.property
-  have sameRequest := arrow.val.unop.down
+  have sameAnswer : first.2 = second.2 := arrow.map_val
+  have sameRequest := arrow.hom.unop.down
   exact sameAnswer ▸ execution.transport_same_request
     (congrArg Prod.fst sameRequest).symm
     (congrArg Prod.snd sameRequest).symm
@@ -133,10 +133,10 @@ private theorem transportExecution_occurrence
       first.1.unop.environment scopeHandle scope first.2) :
     (transportExecution reading provider receipt scopeHandle scope arrow execution).occurrence =
       execution.occurrence := by
-  change ((show first.2 = second.2 from arrow.property) ▸
+  change ((show first.2 = second.2 from arrow.map_val) ▸
     execution.transport_same_request
-      (congrArg Prod.fst arrow.val.unop.down).symm
-      (congrArg Prod.snd arrow.val.unop.down).symm).occurrence =
+      (congrArg Prod.fst arrow.hom.unop.down).symm
+      (congrArg Prod.snd arrow.hom.unop.down).symm).occurrence =
         execution.occurrence
   exact (cast_answer_occurrence _ _).trans
     (execution.transport_same_request_occurrence _ _)
@@ -204,12 +204,12 @@ private def reverseAnswerArrow
     (receipt : CheckedExtract entries bindings world query)
     {first second : (answerFace reading receipt).Elements}
     (arrow : first ⟶ second) : second ⟶ first :=
-  CategoryOfElements.homMk second first
+  Functor.Elements.homMk (x := second) (y := first)
     (Quiver.Hom.op
-      (⟨arrow.val.unop.down.symm⟩ : first.1.unop ⟶ second.1.unop))
+      (⟨arrow.hom.unop.down.symm⟩ : first.1.unop ⟶ second.1.unop))
     (by
       change second.2 = first.2
-      exact (show first.2 = second.2 from arrow.property).symm)
+      exact (show first.2 = second.2 from arrow.map_val).symm)
 
 noncomputable def executionArrowEquiv
     {State Query Ev Ov Scope : Type}
@@ -289,13 +289,13 @@ def repartitionArrow : distributed ⟶ concentrated :=
     (repartitioned_same_query "y")⟩
 
 def sourcePoint : (answerFace countingCombined capture).Elements :=
-  ⟨Opposite.op distributed, by change Nat; exact 2⟩
+  { obj := Opposite.op distributed, val := by change Nat; exact 2 }
 
 def targetPoint : (answerFace countingCombined capture).Elements :=
-  ⟨Opposite.op concentrated, by change Nat; exact 2⟩
+  { obj := Opposite.op concentrated, val := by change Nat; exact 2 }
 
 def answerArrow : sourcePoint ⟶ targetPoint :=
-  CategoryOfElements.homMk sourcePoint targetPoint
+  Functor.Elements.homMk (x := sourcePoint) (y := targetPoint)
     (Quiver.Hom.op (⟨repartitionArrow.down.symm⟩ : concentrated ⟶ distributed)) rfl
 
 theorem sourcePoint_ne_targetPoint : sourcePoint ≠ targetPoint := by

@@ -390,7 +390,7 @@ def pushforwardObject
     (diagram : IndexedDataDiagram.{uLang, vLang, uBase, uValue} Lang)
     (object : DataTotal diagram) {target : Lang}
     (route : object.1 ⟶ target) : DataTotal diagram :=
-  ⟨target, (dataFunctor diagram).map route object.2⟩
+  (dataFunctor diagram).elementsMk target ((dataFunctor diagram).map route object.2)
 
 /-- Canonical lift of a language morphism to typed Data. -/
 def pushforwardLift
@@ -398,7 +398,7 @@ def pushforwardLift
     (object : DataTotal diagram) {target : Lang}
     (route : object.1 ⟶ target) :
     object ⟶ pushforwardObject diagram object route :=
-  CategoryTheory.CategoryOfElements.homMk _ _ route rfl
+  CategoryTheory.Functor.Elements.homMk route rfl
 
 /-- The Data family earns a strongly cocartesian push-forward lift. -/
 instance pushforwardLift_isStronglyCocartesian
@@ -418,26 +418,26 @@ instance pushforwardLift_isStronglyCocartesian
         (CategoryTheory.CategoryStruct.comp route tailRoute) candidate :=
       candidateLift
     have baseEq :
-        CategoryTheory.CategoryStruct.comp route tailRoute = candidate.val :=
+        CategoryTheory.CategoryStruct.comp route tailRoute = candidate.hom :=
       @CategoryTheory.IsHomLift.eq_of_isHomLift _ _ _ _
         (projection diagram) object targetObject
         (CategoryTheory.CategoryStruct.comp route tailRoute)
         candidate candidateLift
     let mediator : pushforwardObject diagram object route ⟶ targetObject :=
-      CategoryTheory.CategoryOfElements.homMk _ _ tailRoute (by
+      CategoryTheory.Functor.Elements.homMk tailRoute (by
         change (dataFunctor diagram).map tailRoute
             ((dataFunctor diagram).map route object.2) = targetObject.2
         exact (CategoryTheory.Functor.map_comp_apply
           (dataFunctor diagram) route tailRoute object.2).symm.trans
           ((congrArg (fun arrow => (dataFunctor diagram).map arrow object.2)
-            baseEq).trans candidate.property))
+            baseEq).trans candidate.map_val))
     have mediatorLift : (projection diagram).IsHomLift tailRoute mediator := by
       change (projection diagram).IsHomLift
         ((projection diagram).map mediator) mediator
       infer_instance
     have factor : CategoryTheory.CategoryStruct.comp
         (pushforwardLift diagram object route) mediator = candidate := by
-      apply CategoryTheory.CategoryOfElements.ext
+      apply CategoryTheory.Functor.Elements.hom_ext
       exact baseEq
     refine ⟨mediator, ⟨mediatorLift, factor⟩, ?_⟩
     intro other properties
@@ -445,9 +445,9 @@ instance pushforwardLift_isStronglyCocartesian
       @CategoryTheory.IsHomLift.eq_of_isHomLift _ _ _ _
         (projection diagram) (pushforwardObject diagram object route)
         targetObject tailRoute other properties.1
-    change tailRoute = other.val at otherBase
-    apply CategoryTheory.CategoryOfElements.ext
-    change other.val = tailRoute
+    change tailRoute = other.hom at otherBase
+    apply CategoryTheory.Functor.Elements.hom_ext
+    change other.hom = tailRoute
     exact otherBase.symm
 
 end IndexedDataDiagram
@@ -1177,9 +1177,9 @@ theorem promotion_lift_is_strongly_cocartesian
     (state : SemanticTerm (ZeroTheory model)) (stamp : Bool) :
     ((indexedDiagram model).projection).IsStronglyCocartesian promote
       ((indexedDiagram model).pushforwardLift
-        ⟨zeroStage, exactData model zeroStage state stamp⟩ promote) := by
+        { obj := zeroStage, val := exactData model zeroStage state stamp } promote) := by
   exact IndexedDataDiagram.pushforwardLift_isStronglyCocartesian (indexedDiagram model)
-    ⟨zeroStage, exactData model zeroStage state stamp⟩ promote
+    { obj := zeroStage, val := exactData model zeroStage state stamp } promote
 
 /-- Negative direction: the current Data opfibration has no reverse
 candidate-to-Zero push-forward because the base language category has no route. -/

@@ -1,4 +1,5 @@
 import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEOpenSyntaxBinding
+import Batteries.Tactic.OpenPrivate
 
 /-!
 # Publishing an isolated private type assignment

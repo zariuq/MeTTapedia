@@ -15,7 +15,7 @@ export _root_.Algebra.TwoDimClassification
    TwoDimAlgebraClass.dual TwoDimAlgebraClass.dual.elim TwoDimAlgebraClass.dual.sizeOf_spec TwoDimAlgebraClass.noConfusion
    TwoDimAlgebraClass.noConfusionType TwoDimAlgebraClass.ofNat TwoDimAlgebraClass.ofNat_ctorIdx TwoDimAlgebraClass.rec
    TwoDimAlgebraClass.recOn TwoDimAlgebraClass.splitComplex TwoDimAlgebraClass.splitComplex.elim TwoDimAlgebraClass.splitComplex.sizeOf_spec
-   TwoDimAlgebraClass.toCtorIdx adjoinRootAlgEquivStandard bilinearProductDef bilinearProductDef.eq_1
+   adjoinRootAlgEquivStandard bilinearProductDef bilinearProductDef.eq_1
    classification_trichotomy classifyByMu classifyByMu.eq_1 completingSquareAlgEquiv
    completingSquareAlgEquiv_im completingSquareAlgEquiv_re completingSquareAlgEquiv_shift complex_not_equiv_dual
    dual_eps_ne_zero dual_not_equiv_split instDecidableEqTwoDimAlgebraClass instReprTwoDimAlgebraClass

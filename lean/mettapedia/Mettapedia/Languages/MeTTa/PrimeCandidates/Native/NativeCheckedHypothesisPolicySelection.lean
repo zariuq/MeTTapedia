@@ -107,7 +107,7 @@ def resultOnlyCatalog {Source Target : Type}
 /-- The declared request asks for the complete proof result and its occurrence
 count, but not for the intentionally forgotten execution face. -/
 def requiredReceiptPolicies : Set ReceiptPolicy :=
-  fun policy => policy = .exactResult ∨ policy = .occurrenceCount
+  Set.ofPred fun policy : ReceiptPolicy => policy = .exactResult ∨ policy = .occurrenceCount
 
 /-- Exact finite search plus the two supported receipt policies. -/
 noncomputable def receiptRequest {Source Target : Type}

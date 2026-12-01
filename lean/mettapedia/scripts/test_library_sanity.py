@@ -57,7 +57,7 @@ class RepositoryTests(unittest.TestCase):
         self.root.mkdir(parents=True)
         subprocess.run(["git", "init", "-q", str(self.root)], check=True)
         (self.root / "scripts").mkdir()
-        for name in ("check_import_closure.py", "check_library_sanity.sh"):
+        for name in ("check_import_closure.py", "check_lake_checkouts.py", "check_library_sanity.sh"):
             shutil.copyfile(SCRIPTS / name, self.root / "scripts" / name)
 
     def source(self, name, text="-- empty module\n", tracked=True):
@@ -100,9 +100,9 @@ class RepositoryTests(unittest.TestCase):
 
     def gate_fixture(self):
         script = self.root / "scripts/check_library_sanity.sh"
-        bundle = self.root.parent / "upgrades/4.33.1"
+        bundle = self.root.parent / "upgrades/4.36.0"
         bundle.mkdir(parents=True)
-        original = SCRIPTS.parent.parent / "upgrades/4.33.1/replay.py"
+        original = SCRIPTS.parent.parent / "upgrades/4.36.0/replay.py"
         shutil.copyfile(original, bundle / "replay.py")
         (bundle / "externals.json").write_text('{"repositories": {}}')
         (self.root / "lake-manifest.json").write_text('{"packages": []}')

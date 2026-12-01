@@ -101,52 +101,52 @@ theorem familyValueCast_heq (family : base.Elements ⥤ Type w) {first second : 
   cases same
   rfl
 
+private theorem elements_ext_heq {P : D ⥤ Type v} {x y : P.Elements}
+    (h₁ : x.1 = y.1) (h₂ : HEq x.2 y.2) : x = y := by
+  cases x; cases y; cases h₁; cases eq_of_heq h₂; rfl
+
 def totalMap {first : base.Elements ⥤ Type w} {second : base.Elements ⥤ Type h}
     (operation : WiderPresheafDependentFunctions.Hom first second) :
     Map (ContextualSmallFamilyUniverse.projection first) (ContextualSmallFamilyUniverse.projection second) where
   mapping :=
-    { app point receipt := ⟨receipt.1, operation.app ⟨point, receipt.1⟩ receipt.2⟩
+    { app point receipt := ⟨receipt.1, operation.app { obj := point, val := receipt.1 } receipt.2⟩
       naturality {source target} step receipt := by
         change (⟨base.map step receipt.1,
-          second.map (CategoryOfElements.homMk (F := base) _ _ step rfl)
-            (operation.app ⟨source, receipt.1⟩ receipt.2)⟩ : ContextualSmallFamilyUniverse.TotalAt second target) =
+          second.map (Functor.Elements.homMk (F := base) step rfl)
+            (operation.app { obj := source, val := receipt.1 } receipt.2)⟩ : ContextualSmallFamilyUniverse.TotalAt second target) =
           ⟨base.map step receipt.1,
-            operation.app ⟨target, base.map step receipt.1⟩
-              (first.map (CategoryOfElements.homMk (F := base) _ _ step rfl) receipt.2)⟩
+            operation.app { obj := target, val := base.map step receipt.1 }
+              (first.map (Functor.Elements.homMk (F := base) step rfl) receipt.2)⟩
         refine Sigma.ext rfl ?_
         exact heq_of_eq (operation.naturality
-          (CategoryOfElements.homMk (F := base)
-            ⟨source, receipt.1⟩ ⟨target, base.map step receipt.1⟩ step rfl) receipt.2) }
+          (Functor.Elements.homMk (F := base) (x := { obj := source, val := receipt.1 }) (y := { obj := target, val := base.map step receipt.1 }) step rfl) receipt.2) }
   square _ _ := rfl
 
 def toTotal (operation : NaturalHom X base) (family : base.Elements ⥤ Type w)
     (body : WiderPresheafDependentFunctions.Hom (fibres operation) family) :
     Map operation (ContextualSmallFamilyUniverse.projection family) where
   mapping :=
-    { app point value := ⟨operation.app point value, body.app ⟨point, operation.app point value⟩ ⟨value, rfl⟩⟩
+    { app point value := ⟨operation.app point value, body.app { obj := point, val := operation.app point value } ⟨value, rfl⟩⟩
       naturality {first second} step value := by
         change (⟨base.map step (operation.app first value),
-          family.map (CategoryOfElements.homMk (F := base) _ _ step rfl)
-            (body.app ⟨first, operation.app first value⟩ ⟨value, rfl⟩)⟩ :
+          family.map (Functor.Elements.homMk (F := base) step rfl)
+            (body.app { obj := first, val := operation.app first value } ⟨value, rfl⟩)⟩ :
             ContextualSmallFamilyUniverse.TotalAt family second) = _
         refine Sigma.ext (operation.naturality step value) ?_
-        have target : (⟨second, base.map step (operation.app first value)⟩ : base.Elements) =
-            ⟨second, operation.app second (X.map step value)⟩ :=
-          Sigma.ext rfl (heq_of_eq (operation.naturality step value))
+        have target : ({ obj := second, val := base.map step (operation.app first value) } : base.Elements) =
+            { obj := second, val := operation.app second (X.map step value) } :=
+          elements_ext_heq rfl (heq_of_eq (operation.naturality step value))
         have receipt : HEq
-            (fibreMap operation (CategoryOfElements.homMk (F := base)
-              ⟨first, operation.app first value⟩ ⟨second, base.map step (operation.app first value)⟩ step rfl)
+            (fibreMap operation (Functor.Elements.homMk (F := base) (x := { obj := first, val := operation.app first value }) (y := { obj := second, val := base.map step (operation.app first value) }) step rfl)
               (⟨value, rfl⟩ : Fibre operation first (operation.app first value)))
             (⟨X.map step value, rfl⟩ : Fibre operation second (operation.app second (X.map step value))) := by
           exact fibreReceipt_heq operation target _ _ HEq.rfl
         have natural := body.naturality
-          (CategoryOfElements.homMk (F := base)
-            ⟨first, operation.app first value⟩ ⟨second, base.map step (operation.app first value)⟩ step rfl)
+          (Functor.Elements.homMk (F := base) (x := { obj := first, val := operation.app first value }) (y := { obj := second, val := base.map step (operation.app first value) }) step rfl)
           (⟨value, rfl⟩ : Fibre operation first (operation.app first value))
         exact (heq_of_eq natural).trans
           (ContextualSmallFamilyNativeAdjunction.homApplication_heq body target
-            (fibreMap operation (CategoryOfElements.homMk (F := base)
-              ⟨first, operation.app first value⟩ ⟨second, base.map step (operation.app first value)⟩ step rfl)
+            (fibreMap operation (Functor.Elements.homMk (F := base) (x := { obj := first, val := operation.app first value }) (y := { obj := second, val := base.map step (operation.app first value) }) step rfl)
               (⟨value, rfl⟩ : Fibre operation first (operation.app first value)))
             (⟨X.map step value, rfl⟩ : Fibre operation second (operation.app second (X.map step value))) receipt) }
   square _ _ := rfl
@@ -155,30 +155,28 @@ def fromTotal (operation : NaturalHom X base) (family : base.Elements ⥤ Type w
     (body : Map operation (ContextualSmallFamilyUniverse.projection family)) :
     WiderPresheafDependentFunctions.Hom (fibres operation) family where
   app point receipt := by
-    have same : (⟨point.1, (body.mapping.app point.1 receipt.val).1⟩ : base.Elements) = point :=
-      Sigma.ext rfl (heq_of_eq ((body.square point.1 receipt.val).trans receipt.property))
+    have same : ({ obj := point.1, val := (body.mapping.app point.1 receipt.val).1 } : base.Elements) = point :=
+      elements_ext_heq rfl (heq_of_eq ((body.square point.1 receipt.val).trans receipt.property))
     exact familyValueCast family same (body.mapping.app point.1 receipt.val).2
   naturality {first second} step receipt := by
     let source := body.mapping.app first.1 receipt.val
     let target := body.mapping.app second.1 (X.map step.1 receipt.val)
-    have sourceEq : (⟨first.1, source.1⟩ : base.Elements) = first :=
-      Sigma.ext rfl (heq_of_eq ((body.square first.1 receipt.val).trans receipt.property))
-    have targetEq : (⟨second.1, base.map step.1 source.1⟩ : base.Elements) = second := by
-      refine Sigma.ext rfl ?_
+    have sourceEq : ({ obj := first.1, val := source.1 } : base.Elements) = first :=
+      elements_ext_heq rfl (heq_of_eq ((body.square first.1 receipt.val).trans receipt.property))
+    have targetEq : ({ obj := second.1, val := base.map step.1 source.1 } : base.Elements) = second := by
+      refine elements_ext_heq rfl ?_
       exact heq_of_eq ((congrArg (base.map step.1)
         ((body.square first.1 receipt.val).trans receipt.property)).trans step.2)
     have valueNatural : HEq
-        (family.map (CategoryOfElements.homMk (F := base)
-          ⟨first.1, source.1⟩ ⟨second.1, base.map step.1 source.1⟩ step.1 rfl) source.2) target.2 := by
+        (family.map (Functor.Elements.homMk (F := base) (x := { obj := first.1, val := source.1 }) (y := { obj := second.1, val := base.map step.1 source.1 }) step.1 rfl) source.2) target.2 := by
       exact (Sigma.mk.inj_iff.mp (body.mapping.naturality step.1 receipt.val)).2
     have compared := ContextualSmallFamilyUniverse.familyMap_heq family sourceEq targetEq
-      (CategoryOfElements.homMk (F := base)
-        ⟨first.1, source.1⟩ ⟨second.1, base.map step.1 source.1⟩ step.1 rfl) step
+      (Functor.Elements.homMk (F := base) (x := { obj := first.1, val := source.1 }) (y := { obj := second.1, val := base.map step.1 source.1 }) step.1 rfl) step
       (ContextualSmallFamilyUniverse.elementsArrow_heq sourceEq targetEq _ _ HEq.rfl)
       source.2 (familyValueCast family sourceEq source.2)
       (familyValueCast_heq family sourceEq source.2).symm
-    have actualTarget : (⟨second.1, target.1⟩ : base.Elements) = second :=
-      Sigma.ext rfl (heq_of_eq ((body.square second.1 (X.map step.1 receipt.val)).trans
+    have actualTarget : ({ obj := second.1, val := target.1 } : base.Elements) = second :=
+      elements_ext_heq rfl (heq_of_eq ((body.square second.1 (X.map step.1 receipt.val)).trans
         (fibreMap operation step receipt).property))
     exact eq_of_heq (compared.symm.trans
       (valueNatural.trans (familyValueCast_heq family actualTarget target.2).symm))
@@ -189,8 +187,8 @@ theorem from_toTotal (operation : NaturalHom X base) (family : base.Elements ⥤
   apply WiderPresheafDependentFunctions.Hom.ext
   intro point receipt
   apply eq_of_heq
-  have same : (⟨point.1, operation.app point.1 receipt.val⟩ : base.Elements) = point :=
-    Sigma.ext rfl (heq_of_eq receipt.property)
+  have same : ({ obj := point.1, val := operation.app point.1 receipt.val } : base.Elements) = point :=
+    elements_ext_heq rfl (heq_of_eq receipt.property)
   have receipts : HEq
       (⟨receipt.val, rfl⟩ : Fibre operation point.1 (operation.app point.1 receipt.val)) receipt
       := fibreReceipt_heq operation same _ _ HEq.rfl
@@ -203,11 +201,11 @@ theorem to_fromTotal (operation : NaturalHom X base) (family : base.Elements ⥤
   apply Map.ext
   intro point value
   change (⟨operation.app point value,
-    (fromTotal operation family body).app ⟨point, operation.app point value⟩ ⟨value, rfl⟩⟩ :
+    (fromTotal operation family body).app { obj := point, val := operation.app point value } ⟨value, rfl⟩⟩ :
       ContextualSmallFamilyUniverse.TotalAt family point) = body.mapping.app point value
   refine Sigma.ext (body.square point value).symm ?_
-  have same : (⟨point, (body.mapping.app point value).1⟩ : base.Elements) =
-      ⟨point, operation.app point value⟩ := Sigma.ext rfl (heq_of_eq (body.square point value))
+  have same : ({ obj := point, val := (body.mapping.app point value).1 } : base.Elements) =
+      { obj := point, val := operation.app point value } := elements_ext_heq rfl (heq_of_eq (body.square point value))
   exact familyValueCast_heq family same _
 
 def totalHomEquiv (operation : NaturalHom X base) (family : base.Elements ⥤ Type w) :

@@ -36,15 +36,15 @@ theorem generated_twelve_substitution_reads_the_actual_family :
         some twelveChanged := complete_indexed_family_substitution successorIndexed twelveMap
 
 theorem every_zero_changed_fibre_is_empty (n : Nat) :
-    IsEmpty (zeroChanged.decoded.obj ⟨op unitObject, argument n⟩) := by
-  change IsEmpty ((fibreMeaning successorIndexed).decoded.obj ⟨op unitObject, argument 0⟩)
+    IsEmpty (zeroChanged.decoded.obj { obj := op unitObject, val := argument n }) := by
+  change IsEmpty ((fibreMeaning successorIndexed).decoded.obj { obj := op unitObject, val := argument 0 })
   exact zero_fibre_is_empty
 
-def changedTwelveValue (n : Nat) : twelveChanged.decoded.obj ⟨op unitObject, argument n⟩ :=
+def changedTwelveValue (n : Nat) : twelveChanged.decoded.obj { obj := op unitObject, val := argument n } :=
   twelveValue
 
 theorem every_twelve_changed_fibre_is_inhabited (n : Nat) :
-    Nonempty (twelveChanged.decoded.obj ⟨op unitObject, argument n⟩) :=
+    Nonempty (twelveChanged.decoded.obj { obj := op unitObject, val := argument n }) :=
   ⟨changedTwelveValue n⟩
 
 theorem complete_original_witness_survives_substitution (n : Nat) :
@@ -52,8 +52,8 @@ theorem complete_original_witness_survives_substitution (n : Nat) :
       (changedTwelveValue n)).val.down PUnit.unit) = 11 := rfl
 
 theorem the_two_generated_substitutions_have_distinct_actual_fibres (n : Nat) :
-    zeroChanged.decoded.obj ⟨op unitObject, argument n⟩ ≠
-      twelveChanged.decoded.obj ⟨op unitObject, argument n⟩ := by
+    zeroChanged.decoded.obj { obj := op unitObject, val := argument n } ≠
+      twelveChanged.decoded.obj { obj := op unitObject, val := argument n } := by
   intro same
   exact (every_zero_changed_fibre_is_empty n).false (same.symm ▸ changedTwelveValue n)
 

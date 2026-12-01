@@ -430,7 +430,7 @@ theorem substituted_below {count : ℕ} {σ : Substitution ℕ}
 /-- Every proof of the Hilbert system is a derivation of the presentation,
 at every instance over the atoms of the context. -/
 theorem derives_of_hilbert {classical : Bool} {count : ℕ} {φ : Formula ℕ}
-    (provable : Hilbert.Standard (axioms classical) φ) :
+    (provable : Hilbert.StandardProv (axioms classical) φ) :
     ∀ σ : Substitution ℕ, (∀ a, AtomsBelow count (σ a)) →
       Derives language (rules classical) (context count) [] (encode (φ⟦σ⟧)) := by
   have none : ∀ {rule : SortedFirstOrderRules.Rule} (arguments : List Pattern),
@@ -521,7 +521,7 @@ theorem derives_of_hilbert {classical : Bool} {count : ℕ} {φ : Formula ℕ}
 /-- Every derivation of the presentation is a proof of the Hilbert system. -/
 theorem hilbert_of_derives {classical : Bool} {count : ℕ} {pattern : Pattern}
     (derived : Derives language (rules classical) (context count) [] pattern) :
-    ∀ φ : Formula ℕ, pattern = encode φ → Hilbert.Standard (axioms classical) φ := by
+    ∀ φ : Formula ℕ, pattern = encode φ → Hilbert.StandardProv (axioms classical) φ := by
   induction derived with
   | hypothesis member => cases member
   | @rule rule member arguments arity typed fragments _ premises =>
@@ -538,52 +538,52 @@ theorem hilbert_of_derives {classical : Bool} {count : ℕ} {pattern : Pattern}
           have implication := premises (encode (a ➝ b)) (by simp [mdp_premises]) (a ➝ b) rfl
           have argument := premises (encode a) (by simp [mdp_premises]) a rfl
           rw [← encode_injective equal]
-          exact Hilbert.Standard.mdp implication argument
+          exact Hilbert.StandardProv.mdp implication argument
         · obtain ⟨a, b, rfl⟩ := list_two arity
           have equal : encode (a ➝ b ➝ a) = encode φ := by simpa [implyK_conclusion] using same
           rw [← encode_injective equal]
-          exact Hilbert.Standard.implyS a b
+          exact Hilbert.StandardProv.implyS a b
         · obtain ⟨a, b, c, rfl⟩ := list_three arity
           have equal : encode ((a ➝ b ➝ c) ➝ (a ➝ b) ➝ a ➝ c) = encode φ := by
             simpa [implyS_conclusion] using same
           rw [← encode_injective equal]
-          exact Hilbert.Standard.implyK a b c
+          exact Hilbert.StandardProv.implyK a b c
         · obtain ⟨a, b, rfl⟩ := list_two arity
           have equal : encode (a ⋏ b ➝ a) = encode φ := by simpa [andElimL_conclusion] using same
           rw [← encode_injective equal]
-          exact Hilbert.Standard.andElimL a b
+          exact Hilbert.StandardProv.andElimL a b
         · obtain ⟨a, b, rfl⟩ := list_two arity
           have equal : encode (a ⋏ b ➝ b) = encode φ := by simpa [andElimR_conclusion] using same
           rw [← encode_injective equal]
-          exact Hilbert.Standard.andElimR a b
+          exact Hilbert.StandardProv.andElimR a b
         · obtain ⟨a, b, rfl⟩ := list_two arity
           have equal : encode (a ➝ b ➝ a ⋏ b) = encode φ := by
             simpa [andIntro_conclusion] using same
           rw [← encode_injective equal]
-          exact Hilbert.Standard.andIntro a b
+          exact Hilbert.StandardProv.andIntro a b
         · obtain ⟨a, b, rfl⟩ := list_two arity
           have equal : encode (a ➝ a ⋎ b) = encode φ := by simpa [orIntroL_conclusion] using same
           rw [← encode_injective equal]
-          exact Hilbert.Standard.orIntroL a b
+          exact Hilbert.StandardProv.orIntroL a b
         · obtain ⟨a, b, rfl⟩ := list_two arity
           have equal : encode (b ➝ a ⋎ b) = encode φ := by simpa [orIntroR_conclusion] using same
           rw [← encode_injective equal]
-          exact Hilbert.Standard.orIntroR a b
+          exact Hilbert.StandardProv.orIntroR a b
         · obtain ⟨a, b, c, rfl⟩ := list_three arity
           have equal : encode ((a ➝ c) ➝ (b ➝ c) ➝ (a ⋎ b ➝ c)) = encode φ := by
             simpa [orElim_conclusion] using same
           rw [← encode_injective equal]
-          exact Hilbert.Standard.orElim a b c
+          exact Hilbert.StandardProv.orElim a b c
       · obtain ⟨a, rfl⟩ := list_one arity
         have equal : encode (⊥ ➝ a) = encode φ := by simpa [efq_conclusion] using same
         rw [← encode_injective equal]
-        have instance_ := Hilbert.Standard.axm (Ax := axioms classical) (fun _ => a)
+        have instance_ := Hilbert.StandardProv.axm (Ax := axioms classical) (fun _ => a)
           (φ := Axioms.EFQ (.atom 0)) (by cases classical <;> simp [axioms])
         simpa using instance_
       · obtain ⟨a, rfl⟩ := list_one arity
         have equal : encode (a ⋎ ∼a) = encode φ := by simpa [lem_conclusion] using same
         rw [← encode_injective equal]
-        have instance_ := Hilbert.Standard.axm (Ax := axioms true) (fun _ => a)
+        have instance_ := Hilbert.StandardProv.axm (Ax := axioms true) (fun _ => a)
           (φ := Axioms.LEM (.atom 0)) (by simp [axioms])
         simpa using instance_
 
@@ -593,7 +593,7 @@ when it is provable from the corresponding axioms. -/
 theorem derives_iff_hilbert {classical : Bool} {count : ℕ} {φ : Formula ℕ}
     (below : AtomsBelow count φ) :
     Derives language (rules classical) (context count) [] (encode φ) ↔
-      Hilbert.Standard (axioms classical) φ := by
+      φ ∈ Hilbert.Standard (axioms classical) := by
   constructor
   · intro derived
     exact hilbert_of_derives derived φ rfl

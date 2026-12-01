@@ -163,7 +163,7 @@ theorem complete_eta (A : NativeType P)
 noncomputable def intro (A : NativeType P)
     (predicate : Subfunctor (totalSpace A.decoded)) (term : A.decoded.sections)
     (satisfies : ∀ world (base : P.obj world),
-      (⟨base, term.val ⟨world, base⟩⟩ : (totalSpace A.decoded).obj world) ∈
+      (⟨base, term.val { obj := world, val := base }⟩ : (totalSpace A.decoded).obj world) ∈
         predicate.obj world) : (chosen A predicate).decoded.sections :=
   (sectionEquiv A predicate).symm (introSection A.decoded predicate term satisfies)
 
@@ -183,7 +183,7 @@ theorem forgetComplete_section (A : NativeType P)
 theorem beta (A : NativeType P) (predicate : Subfunctor (totalSpace A.decoded))
     (term : A.decoded.sections)
     (satisfies : ∀ world (base : P.obj world),
-      (⟨base, term.val ⟨world, base⟩⟩ : (totalSpace A.decoded).obj world) ∈
+      (⟨base, term.val { obj := world, val := base }⟩ : (totalSpace A.decoded).obj world) ∈
         predicate.obj world) :
     forget A predicate (intro A predicate term satisfies) = term := by
   unfold forget intro
@@ -193,7 +193,7 @@ theorem beta (A : NativeType P) (predicate : Subfunctor (totalSpace A.decoded))
 theorem introduced_section_forgets (A : NativeType P)
     (predicate : Subfunctor (totalSpace A.decoded)) (term : A.decoded.sections)
     (satisfies : ∀ world (base : P.obj world),
-      (⟨base, term.val ⟨world, base⟩⟩ : (totalSpace A.decoded).obj world) ∈ predicate.obj world) :
+      (⟨base, term.val { obj := world, val := base }⟩ : (totalSpace A.decoded).obj world) ∈ predicate.obj world) :
     sectionLift (chosen A predicate).decoded (intro A predicate term satisfies) ≫
       forgetComplete A predicate = sectionLift A.decoded term := by
   rw [forgetComplete_section, beta]
@@ -201,9 +201,9 @@ theorem introduced_section_forgets (A : NativeType P)
 theorem forget_satisfies (A : NativeType P)
     (predicate : Subfunctor (totalSpace A.decoded))
     (term : (chosen A predicate).decoded.sections) (world : Cᵒᵖ) (base : P.obj world) :
-    (⟨base, (forget A predicate term).val ⟨world, base⟩⟩ :
+    (⟨base, (forget A predicate term).val { obj := world, val := base }⟩ :
       (totalSpace A.decoded).obj world) ∈ predicate.obj world :=
-  ((sectionEquiv A predicate term).val ⟨world, base⟩).property
+  ((sectionEquiv A predicate term).val { obj := world, val := base }).property
 
 theorem eta (A : NativeType P) (predicate : Subfunctor (totalSpace A.decoded))
     (term : (chosen A predicate).decoded.sections) :

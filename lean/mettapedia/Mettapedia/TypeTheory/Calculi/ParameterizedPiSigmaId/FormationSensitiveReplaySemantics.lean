@@ -46,7 +46,7 @@ theorem accepted_has_represented_term (universes : UniverseRegularity R)
             ∀ (target : Context R) (σ : Hom target ⟨n, context, formed⟩),
               (CwfYoneda.decodeTerm (asCwf R) actualType σ
                 ((PresheafSemantics.termEquiv actualType actualTerm).val
-                  ⟨Opposite.op (CwfYoneda.context (asCwf R) target), σ⟩)).code =
+                  { obj := Opposite.op (CwfYoneda.context (asCwf R) target), val := σ })).code =
                 subst σ.substitution subject := by
   have judgment := checkJudgment_sound R conversionCheck conversionSound accepted
   obtain ⟨level, isUniverse, annotation⟩ := judgment.regularity universes

@@ -527,7 +527,7 @@ theorem SearchCredits.next_contraction {g : Signature} {strategy : Strategy g}
         SourceStep strategy root state.readback final.readback := by
     intro work
     induction work using Nat.strong_induction_on with
-    | h work ih =>
+    | ind work ih =>
         intro state same diverges
         cases advanced : transition strategy state with
         | none =>
@@ -654,7 +654,7 @@ theorem SearchCredits.trace_source_step {g : Signature} {strategy : Strategy g}
           ([(state.readback, target)], .exhausted final) ∧ final.readback = target := by
     intro work
     induction work using Nat.strong_induction_on with
-    | h work ih =>
+    | ind work ih =>
         intro state same target source
         cases advanced : transition strategy state with
         | none => exact False.elim (normal state advanced target source)

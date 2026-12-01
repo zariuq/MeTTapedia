@@ -127,9 +127,9 @@ theorem native_membership (world : Wᵒᵖ) (event : observed.events.obj world) 
     Code.Member (.operational (observed.focus.app world event))
       (certifiedAtEquiv operational focus sort
         (requests operational algebra vertex rely target focus kind sort).parameters.1
-        ⟨world, (parameters operational algebra vertex rely target focus kind sort observed).app world event⟩
+        { obj := world, val := (parameters operational algebra vertex rely target focus kind sort observed).app world event }
         ((ResponseSemantics.former (requests operational algebra vertex rely target focus kind sort) observed).val
-          ⟨world, (parameters operational algebra vertex rely target focus kind sort observed).app world event⟩)).val :=
+          { obj := world, val := (parameters operational algebra vertex rely target focus kind sort observed).app world event })).val :=
   (ResponseSemantics.former_exact (requests operational algebra vertex rely target focus kind sort) observed world _ _).mpr
     (source_meaning operational algebra vertex rely target focus kind sort observed world event)
 

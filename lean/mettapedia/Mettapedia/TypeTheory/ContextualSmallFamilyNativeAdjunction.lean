@@ -62,7 +62,7 @@ def smallCurry {parameters : base.Elements ⥤ Type h}
     funext argument
     apply eq_of_heq
     have parameterEq := ContextualSmallFamilyUniverse.familyMap_heq parameters rfl
-      (congrArg Sigma.fst (prefixArguments_embedding domain step argument))
+      (congrArg Functor.Elements.obj (prefixArguments_embedding domain step argument))
       (futureRootArrow domain first ((prefixArguments domain step).obj argument))
       (step ≫ futureRootArrow domain second argument) (prefixRootArrow_heq domain step argument)
       parameter parameter HEq.rfl
@@ -78,9 +78,9 @@ def smallEvaluation : WiderPresheafDependentFunctions.Hom
     (WiderPresheafDependentFunctions.over domain (pi domain body)) body where
   app point term := evaluateValue domain body point.1 term point.2
   naturality {first second} step term := by
-    rcases first with ⟨first, argument⟩
-    rcases second with ⟨second, nextArgument⟩
-    rcases step with ⟨step, saved⟩
+    cases first; rename_i first argument
+    cases second; rename_i second nextArgument
+    cases step; rename_i step saved
     change first ⟶ second at step
     change domain.map step argument = nextArgument at saved
     subst nextArgument
@@ -108,7 +108,7 @@ theorem evaluation_compression (point : base.Elements)
   exact (evaluateValue_heq domain body point ((nativeToSmall domain body).app point term) argument).trans
     ((heq_of_eq (nativeToSmall_value domain body point term (currentArgument domain point argument))).trans
       (WiderPresheafDependentFunctions.DependentSection.app_heq domain body term
-        (congrArg Sigma.fst (currentArgument_embedding domain point argument))
+        (congrArg Functor.Elements.obj (currentArgument_embedding domain point argument))
         (futureRootArrow domain point (currentArgument domain point argument)) (𝟙 point)
         (futureRootArrow_current domain point argument) _ argument
         (currentArgument_value domain point argument)))
@@ -220,9 +220,9 @@ def sigmaCurry {result : base.Elements ⥤ Type h}
     WiderPresheafDependentFunctions.Hom body (WiderPresheafDependentFunctions.over domain result) where
   app point value := operation.app point.1 ⟨point.2, value⟩
   naturality {first second} step value := by
-    rcases first with ⟨first, argument⟩
-    rcases second with ⟨second, nextArgument⟩
-    rcases step with ⟨step, saved⟩
+    cases first; rename_i first argument
+    cases second; rename_i second nextArgument
+    cases step; rename_i step saved
     change first ⟶ second at step
     change domain.map step argument = nextArgument at saved
     subst nextArgument
@@ -232,7 +232,7 @@ def sigmaUncurry {result : base.Elements ⥤ Type h}
     (operation : WiderPresheafDependentFunctions.Hom body
       (WiderPresheafDependentFunctions.over domain result)) :
     WiderPresheafDependentFunctions.Hom (sigma domain body) result where
-  app point value := operation.app ⟨point, value.1⟩ value.2
+  app point value := operation.app (domain.elementsMk point value.1) value.2
   naturality step value := operation.naturality (argumentStep domain step value.1) value.2
 
 theorem sigma_uncurry_curry {result : base.Elements ⥤ Type h}

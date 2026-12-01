@@ -28,8 +28,8 @@ def forget : NaturalHom duplicated params where
   app _ := Sum.elim id id
   naturality _ receipt := by cases receipt <;> rfl
 
-def leftPoint (stage : Nat) : duplicated.Elements := ⟨(task stage).1, .inl (task stage).2⟩
-def rightPoint (stage : Nat) : duplicated.Elements := ⟨(task stage).1, .inr (task stage).2⟩
+def leftPoint (stage : Nat) : duplicated.Elements := { obj := (task stage).1, val := .inl (task stage).2 }
+def rightPoint (stage : Nat) : duplicated.Elements := { obj := (task stage).1, val := .inr (task stage).2 }
 
 abbrev oldDomain := domain.native
 abbrev oldBody := domain.bodyNative body

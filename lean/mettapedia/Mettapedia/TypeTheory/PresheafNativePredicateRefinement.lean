@@ -37,8 +37,8 @@ def displayed (A : DisplayedFamily P) (predicate : Subfunctor (totalSpace A)) :
   obj point := {value : A.obj point // (⟨point.2, value⟩ : (totalSpace A).obj point.1) ∈
     predicate.obj point.1}
   map arrow := TypeCat.ofHom fun value => ⟨A.map arrow value.val, by
-    have transported := predicate.map arrow.val value.property
-    change totalMap A arrow.val ⟨_, value.val⟩ ∈ predicate.obj _ at transported
+    have transported := predicate.map arrow.hom value.property
+    change totalMap A arrow.hom ⟨_, value.val⟩ ∈ predicate.obj _ at transported
     rw [totalMap_of_base_arrow A arrow value.val] at transported
     exact transported⟩
   map_id point := by

@@ -37,16 +37,16 @@ def transitionSystem (span : ReductionSpan.{u, e} X) : LTS X Traversal where
 
 theorem future_diamond (span : ReductionSpan.{u, e} X) (predicate : Set X) (source : X) :
     satisfies (transitionSystem span) (fun _ : Fin 1 => predicate)
-      (.diamond .future (.var 0)) source ↔ derivedDiamond span predicate source := by
+      (.diamond .future (.var 0)) source ↔ derivedDiamond span (· ∈ predicate) source := by
   constructor
   · rintro ⟨target, ⟨event, starts, ends⟩, member⟩
-    exact ⟨event, starts, by change predicate (span.target event); rw [ends]; exact member⟩
+    exact ⟨event, starts, by change span.target event ∈ predicate; rw [ends]; exact member⟩
   · rintro ⟨event, starts, member⟩
     exact ⟨span.target event, ⟨event, starts, rfl⟩, member⟩
 
 theorem past_box (span : ReductionSpan.{u, e} X) (predicate : Set X) (target : X) :
     satisfies (transitionSystem span) (fun _ : Fin 1 => predicate)
-      (.box .past (.var 0)) target ↔ derivedBox span predicate target := by
+      (.box .past (.var 0)) target ↔ derivedBox span (· ∈ predicate) target := by
   constructor
   · intro holds event ends
     exact holds (span.source event) ⟨event, ends, rfl⟩

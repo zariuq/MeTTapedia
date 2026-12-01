@@ -105,7 +105,7 @@ structure RelationEnumeration (predicate : StablePredicate (product B A))
   Carrier : Future.Objects point → Type u
   value : (future : Future.Objects point) → Carrier future → A.obj future.1
   covered : ∀ future argument,
-    predicate.holds ⟨future.1, (B.map future.2 parameter, argument)⟩ ↔
+    predicate.holds { obj := future.1, val := (B.map future.2 parameter, argument) } ↔
       ∃ code, value future code = argument
 
 structure CoveredRelation where
@@ -128,14 +128,12 @@ end CoveredRelation
 
 def relationPredicate (predicate : StablePredicate (product B A))
     (point : D) (parameter : B.obj point) : Predicate A point where
-  holds argument := predicate.holds ⟨argument.1.1, (B.map argument.1.2 parameter, argument.2)⟩
+  holds argument := predicate.holds { obj := argument.1.1, val := (B.map argument.1.2 parameter, argument.2) }
   closed {first second} step available := by
     have parameterEq : B.map step.1.1 (B.map first.1.2 parameter) = B.map second.1.2 parameter := by
       have triangle := congrArg (fun arrow => B.map arrow parameter) step.1.2
       exact (B.map_comp_apply first.1.2 step.1.1 parameter).symm.trans triangle
-    let movement := CategoryOfElements.homMk (F := product B A)
-      ⟨first.1.1, (B.map first.1.2 parameter, first.2)⟩
-      ⟨second.1.1, (B.map second.1.2 parameter, second.2)⟩ step.1.1 (Prod.ext parameterEq step.2)
+    let movement := Functor.Elements.homMk (F := product B A) (x := { obj := first.1.1, val := (B.map first.1.2 parameter, first.2) }) (y := { obj := second.1.1, val := (B.map second.1.2 parameter, second.2) }) step.1.1 (Prod.ext parameterEq step.2)
     exact predicate.closed movement available
 
 def RelationEnumeration.toEnumeration {predicate : StablePredicate (product B A)}
@@ -154,8 +152,8 @@ def classifier (relation : CoveredRelation B A) : NaturalHom B (family A) where
     apply Subtype.ext
     apply Predicate.ext
     intro argument
-    change relation.predicate.holds ⟨argument.1.1, (B.map (step ≫ argument.1.2) parameter, argument.2)⟩ ↔
-      relation.predicate.holds ⟨argument.1.1, (B.map argument.1.2 (B.map step parameter), argument.2)⟩
+    change relation.predicate.holds { obj := argument.1.1, val := (B.map (step ≫ argument.1.2) parameter, argument.2) } ↔
+      relation.predicate.holds { obj := argument.1.1, val := (B.map argument.1.2 (B.map step parameter), argument.2) }
     rw [B.map_comp_apply]
 
 def classifiedPredicate (operation : NaturalHom B (family A)) : StablePredicate (product B A) where
@@ -163,7 +161,7 @@ def classifiedPredicate (operation : NaturalHom B (family A)) : StablePredicate 
   closed {first second} step available := by
     have parameterEq : B.map step.1 first.2.1 = second.2.1 := congrArg Prod.fst step.2
     have argumentEq : A.map step.1 first.2.2 = second.2.2 := congrArg Prod.snd step.2
-    let future : Arguments A first.1 := ⟨⟨second.1, step.1⟩, second.2.2⟩
+    let future : Arguments A first.1 := { obj := ⟨second.1, step.1⟩, val := second.2.2 }
     have movement : current A first.1 first.2.2 ⟶ future :=
       ⟨⟨step.1, Category.id_comp _⟩, argumentEq⟩
     have later := (operation.app first.1 first.2.1).val.closed movement available
@@ -171,7 +169,7 @@ def classifiedPredicate (operation : NaturalHom B (family A)) : StablePredicate 
     have truth := congrArg (fun power : Power A second.1 =>
       power.val.holds (current A second.1 second.2.2)) same
     change (operation.app first.1 first.2.1).val.holds
-      ⟨⟨second.1, step.1 ≫ 𝟙 second.1⟩, second.2.2⟩ =
+      { obj := ⟨second.1, step.1 ≫ 𝟙 second.1⟩, val := second.2.2 } =
         (operation.app second.1 (B.map step.1 first.2.1)).val.holds (current A second.1 second.2.2) at truth
     rw [Category.comp_id, parameterEq] at truth
     exact truth ▸ later
@@ -180,16 +178,16 @@ theorem classified_future (operation : NaturalHom B (family A))
     (point : D) (parameter : B.obj point) (argument : Arguments A point) :
     (operation.app point parameter).val.holds argument ↔
       (classifiedPredicate B A operation).holds
-        ⟨argument.1.1, (B.map argument.1.2 parameter, argument.2)⟩ := by
+        { obj := argument.1.1, val := (B.map argument.1.2 parameter, argument.2) } := by
   have same := operation.naturality argument.1.2 parameter
   have truth := congrArg (fun power : Power A argument.1.1 =>
     power.val.holds (current A argument.1.1 argument.2)) same
   change (operation.app point parameter).val.holds
-    ⟨⟨argument.1.1, argument.1.2 ≫ 𝟙 argument.1.1⟩, argument.2⟩ =
+    { obj := ⟨argument.1.1, argument.1.2 ≫ 𝟙 argument.1.1⟩, val := argument.2 } =
       (operation.app argument.1.1 (B.map argument.1.2 parameter)).val.holds
         (current A argument.1.1 argument.2) at truth
   rw [Category.comp_id] at truth
-  rcases argument with ⟨⟨_, _⟩, _⟩
+  cases argument
   exact iff_of_eq truth
 
 def classifiedEnumeration (operation : NaturalHom B (family A))
@@ -199,7 +197,7 @@ def classifiedEnumeration (operation : NaturalHom B (family A))
   Carrier := enumeration.Carrier
   value := enumeration.value
   covered future argument :=
-    (classified_future B A operation point parameter ⟨future, argument⟩).symm.trans
+    (classified_future B A operation point parameter { obj := future, val := argument }).symm.trans
       (enumeration.covered future argument)
 
 def classifiedRelation (operation : NaturalHom B (family A)) : CoveredRelation B A where
@@ -211,9 +209,10 @@ def classifiedRelation (operation : NaturalHom B (family A)) : CoveredRelation B
 theorem classified_classifier (relation : CoveredRelation B A) :
     classifiedRelation B A (classifier B A relation) = relation := by
   apply CoveredRelation.ext
-  rintro ⟨point, parameter, argument⟩
-  change relation.predicate.holds ⟨point, (B.map (𝟙 point) parameter, argument)⟩ ↔
-    relation.predicate.holds ⟨point, (parameter, argument)⟩
+  intro p
+  cases p; rename_i point val; rcases val with ⟨parameter, argument⟩
+  change relation.predicate.holds { obj := point, val := (B.map (𝟙 point) parameter, argument) } ↔
+    relation.predicate.holds { obj := point, val := (parameter, argument) }
   rw [B.map_id_apply]
 
 theorem classifier_classified (operation : NaturalHom B (family A)) :
@@ -234,7 +233,7 @@ def classifierEquiv : NaturalHom B (family A) ≃ CoveredRelation B A where
 theorem classifier_future (relation : CoveredRelation B A)
     (point : D) (parameter : B.obj point) (argument : Arguments A point) :
     ((classifier B A relation).app point parameter).val.holds argument ↔
-      relation.predicate.holds ⟨argument.1.1, (B.map argument.1.2 parameter, argument.2)⟩ := Iff.rfl
+      relation.predicate.holds { obj := argument.1.1, val := (B.map argument.1.2 parameter, argument.2) } := Iff.rfl
 
 def identityHom (F : D ⥤ Type v) : NaturalHom F F where
   app _ := id
@@ -248,7 +247,7 @@ def productParameter (operation : NaturalHom B' B) : NaturalHom (product B' A) (
 
 def pullbackStable {first : D ⥤ Type v} {second : D ⥤ Type w}
     (operation : NaturalHom first second) (predicate : StablePredicate second) : StablePredicate first where
-  holds point := predicate.holds ⟨point.1, operation.app point.1 point.2⟩
+  holds point := predicate.holds { obj := point.1, val := operation.app point.1 point.2 }
   closed {first second} step available :=
     predicate.closed ⟨step.1, (operation.naturality step.1 first.2).trans
       (congrArg (operation.app second.1) step.2)⟩ available
@@ -263,7 +262,7 @@ def substituteEnumeration (operation : NaturalHom B' B)
   Carrier := enumeration.Carrier
   value := enumeration.value
   covered future argument := by
-    change predicate.holds ⟨future.1, (operation.app future.1 (B'.map future.2 parameter), argument)⟩ ↔ _
+    change predicate.holds { obj := future.1, val := (operation.app future.1 (B'.map future.2 parameter), argument) } ↔ _
     rw [← operation.naturality]
     exact enumeration.covered future argument
 
@@ -284,8 +283,8 @@ theorem classifier_parameter_substitution (substitution : NaturalHom B' B)
   apply Predicate.ext
   intro argument
   change relation.predicate.holds
-      ⟨argument.1.1, (substitution.app argument.1.1 (B'.map argument.1.2 parameter), argument.2)⟩ ↔
-    relation.predicate.holds ⟨argument.1.1, (B.map argument.1.2 (substitution.app point parameter), argument.2)⟩
+      { obj := argument.1.1, val := (substitution.app argument.1.1 (B'.map argument.1.2 parameter), argument.2) } ↔
+    relation.predicate.holds { obj := argument.1.1, val := (B.map argument.1.2 (substitution.app point parameter), argument.2) }
   rw [substitution.naturality]
 
 theorem classified_parameter_substitution (operation : NaturalHom B (family A))
@@ -338,12 +337,12 @@ def membershipRelation : CoveredRelation (family A) A :=
   classifiedRelation (family A) A (identityHom (family A))
 
 theorem membership_current (point : D) (parameter : Power A point) (argument : A.obj point) :
-    (membershipRelation A).predicate.holds ⟨point, (parameter, argument)⟩ ↔
+    (membershipRelation A).predicate.holds { obj := point, val := (parameter, argument) } ↔
       parameter.val.holds (current A point argument) := Iff.rfl
 
 theorem membership_future (point : D) (parameter : Power A point) (argument : Arguments A point) :
     (membershipRelation A).predicate.holds
-        ⟨argument.1.1, (restrictPower A argument.1.2 parameter, argument.2)⟩ ↔
+        { obj := argument.1.1, val := (restrictPower A argument.1.2 parameter, argument.2) } ↔
       parameter.val.holds argument := by
   exact (classified_future (family A) A (identityHom (family A)) point parameter argument).symm
 
@@ -369,7 +368,7 @@ small surjection onto the whole argument fibre. This is a necessary
 strength condition; no inverse of that surjection is constructed. -/
 theorem small_surjection_of_full_relation (relation : CoveredRelation B A)
     (point : D) (parameter : B.obj point)
-    (full : ∀ argument : A.obj point, relation.predicate.holds ⟨point, (parameter, argument)⟩) :
+    (full : ∀ argument : A.obj point, relation.predicate.holds { obj := point, val := (parameter, argument) }) :
     ∃ Carrier : Type u, ∃ value : Carrier → A.obj point, Function.Surjective value := by
   obtain ⟨enumeration⟩ := relation.covered point parameter
   refine ⟨enumeration.Carrier ⟨point, 𝟙 point⟩, enumeration.value ⟨point, 𝟙 point⟩, ?_⟩
@@ -387,7 +386,7 @@ def smallRelationEnumeration (predicate : StablePredicate (product parameters ar
     (point : D) (parameter : parameters.obj point) :
     RelationEnumeration parameters arguments predicate point parameter where
   Carrier future := {argument : arguments.obj future.1 //
-    predicate.holds ⟨future.1, (parameters.map future.2 parameter, argument)⟩}
+    predicate.holds { obj := future.1, val := (parameters.map future.2 parameter, argument) }}
   value _ code := code.val
   covered _ _ := ⟨fun truth => ⟨⟨_, truth⟩, rfl⟩, fun ⟨code, same⟩ => same ▸ code.property⟩
 

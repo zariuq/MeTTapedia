@@ -2068,7 +2068,7 @@ def cleanupRun (state : State) (selected : Option Unit) (depth : List Unit) (res
       have popped := oneStep (cleanup_cons state selected head tail result)
       have remaining := ih (some head)
       have joined := EvalsToInTime.trans _ _ _ _ _ _ popped remaining
-      convert joined using 1; simp only [List.length_cons]
+      convert joined using 1
 
 
 theorem advance_depth (state : State) (symbol : Hooks.Symbol) :
@@ -3044,8 +3044,7 @@ def copyRun (typed : Bool) (state : Control) (word : List Alphabet) (storage : S
       rw [kept] at first
       have joined := EvalsToInTime.trans _ _ _ _ _ _ first rest
       convert joined using 1
-      · cases typed <;> simp [copyStorage,List.reverse_cons,List.append_assoc]
-      · simp only [List.length_cons]
+      cases typed <;> simp [copyStorage,List.reverse_cons,List.append_assoc]
 
 theorem reverse_cons (state : Control) (storage : Storage) (head : Alphabet) (tail : List Alphabet)
     (stored : storage.scratch=head::tail) :
@@ -4394,7 +4393,6 @@ noncomputable def fieldRun (name : Bool) (state : Control) (allowed : byteAllowe
       · simp only [List.map_cons,List.cons_append]
       · simp only [fieldState,List.reverse_cons,List.map_append,List.map_cons,List.map_nil,
           List.append_assoc,List.singleton_append]
-      · simp only [List.length_cons]; omega
 
 theorem prelude_cons (state : Control) (base : ∀ key,List (Cells key))
     (commands : List Routing.Symbol) (head : Continuation.Cell) (tail : List Continuation.Cell) :
@@ -4419,7 +4417,6 @@ noncomputable def preludeRun (state : Control) (base : ∀ key,List (Cells key))
       have rest:=ih {state with present:=true}
       have joined:=EvalsToInTime.trans _ _ _ _ _ _ first rest
       convert joined using 1
-      simp only [List.length_cons]
 
 
 abbrev opaqueArena : Key := .body (.head .name)
@@ -4473,7 +4470,6 @@ noncomputable def opaquePrepareRun (state : Control) (base : ∀ key,List (Cells
       convert joined using 1
       · simp only [List.map_cons]
       · simp only [List.reverse_cons,List.append_assoc,List.singleton_append]
-      · simp only [List.length_cons]
 
 /-- Returning the next physical child agrees with the authored ordered frame.
 Its occurrence contributes a marker even when its byte word equals another. -/
@@ -5363,7 +5359,6 @@ noncomputable def rootBodyRun (state : Control) (field result : List Alphabet) :
       convert joined using 1
       · simp only [List.map_cons]
       · simp only [List.reverse_cons,List.append_assoc,List.singleton_append]
-      · simp only [List.length_cons]
 
 theorem root_marker (state : Control) (result : List Alphabet) :
     step (finalConfig (some .rootMarker) state (rootStorage [] [none]) result)=

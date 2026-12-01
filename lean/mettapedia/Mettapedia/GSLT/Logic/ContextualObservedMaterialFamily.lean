@@ -95,21 +95,21 @@ def children (point : D) (member : (members source atoms worlds arrows atomCodin
     CoveredFuturePowerFamilies.Predicate (members source atoms worlds arrows atomCoding) point where
   holds future := ∃ argument : A.obj point,
     (observation source atoms worlds arrows atomCoding).app point argument = member ∧
-      ∃ child : A.obj future.1.1, (source.app point argument).val.holds ⟨future.1, child⟩ ∧
+      ∃ child : A.obj future.1.1, (source.app point argument).val.holds { obj := future.1, val := child } ∧
         (observation source atoms worlds arrows atomCoding).app future.1.1 child = future.2
   closed {first second} move available := by
     obtain ⟨argument, observes, child, admitted, childImage⟩ := available
     refine ⟨argument, observes, A.map move.1.1 child, ?_, ?_⟩
-    · exact (source.app point argument).val.closed ⟨move.1, rfl⟩ admitted
+    · exact (source.app point argument).val.closed (Functor.Elements.homMk move.1 rfl) admitted
     · exact ((observation source atoms worlds arrows atomCoding).naturality move.1.1 child).symm.trans
         ((congrArg ((members source atoms worlds arrows atomCoding).map move.1.1) childImage).trans move.2)
 
 theorem children_observation_iff (point : D) (argument : A.obj point)
     (future : Future.Objects point) (member : (members source atoms worlds arrows atomCoding).obj future.1) :
     (children source atoms worlds arrows atomCoding point
-      ((observation source atoms worlds arrows atomCoding).app point argument)).holds ⟨future, member⟩ ↔
+      ((observation source atoms worlds arrows atomCoding).app point argument)).holds { obj := future, val := member } ↔
       ∃ child : A.obj future.1, (observation source atoms worlds arrows atomCoding).app future.1 child = member ∧
-        (source.app point argument).val.holds ⟨future, child⟩ := by
+        (source.app point argument).val.holds { obj := future, val := child } := by
   constructor
   · rintro ⟨other, same, child, admitted, matched⟩
     obtain ⟨relation, bisimulation, related⟩ :=
@@ -125,7 +125,7 @@ theorem children_covered (point : D) (member : (members source atoms worlds arro
     Nonempty (CoveredFuturePowerFamilies.Enumeration (children source atoms worlds arrows atomCoding point member)) := by
   obtain ⟨argument, rfl⟩ := observation_cover source atoms worlds arrows atomCoding point member
   refine ⟨{
-    Carrier := fun future => {child : A.obj future.1 // (source.app point argument).val.holds ⟨future, child⟩}
+    Carrier := fun future => {child : A.obj future.1 // (source.app point argument).val.holds { obj := future, val := child }}
     value := fun future receipt => (observation source atoms worlds arrows atomCoding).app future.1 receipt.val
     covered := ?_ }⟩
   intro future member
@@ -145,19 +145,22 @@ theorem children_restrict {first second : D} (step : first ⟶ second)
   obtain ⟨argument, rfl⟩ := observation_cover source atoms worlds arrows atomCoding first member
   rw [(observation source atoms worlds arrows atomCoding).naturality]
   apply CoveredFuturePowerFamilies.Predicate.ext
-  rintro ⟨⟨target, arrow⟩, child⟩
+  intro arg
+  cases arg
+  rename_i future child
+  obtain ⟨target, arrow⟩ := future
   change (members source atoms worlds arrows atomCoding).obj target at child
   change (children source atoms worlds arrows atomCoding first
       ((observation source atoms worlds arrows atomCoding).app first argument)).holds
-      ⟨⟨target, step ≫ arrow⟩, child⟩ ↔
+      { obj := ⟨target, step ≫ arrow⟩, val := child } ↔
     (children source atoms worlds arrows atomCoding second
-      ((observation source atoms worlds arrows atomCoding).app second (A.map step argument))).holds ⟨⟨target, arrow⟩, child⟩
+      ((observation source atoms worlds arrows atomCoding).app second (A.map step argument))).holds { obj := ⟨target, arrow⟩, val := child }
   rw [children_observation_iff, children_observation_iff]
   apply exists_congr
   intro original
   apply and_congr_right
   intro _
-  have same := congrArg (fun power : CoveredFuturePowerFamilies.Power A second => power.val.holds ⟨⟨target, arrow⟩, original⟩)
+  have same := congrArg (fun power : CoveredFuturePowerFamilies.Power A second => power.val.holds { obj := ⟨target, arrow⟩, val := original })
     (source.naturality step argument)
   exact ⟨fun available => same ▸ available, fun available => same.symm ▸ available⟩
 
@@ -173,7 +176,9 @@ theorem observation_square : source.comp (imageHom (observation source atoms wor
   intro point argument
   apply Subtype.ext
   apply CoveredFuturePowerFamilies.Predicate.ext
-  rintro ⟨future, member⟩
+  intro arg
+  cases arg
+  rename_i future member
   exact (children_observation_iff source atoms worlds arrows atomCoding point argument future member).symm
 
 def classCoalgebra : NaturalHom (classes source atoms worlds arrows atomCoding)

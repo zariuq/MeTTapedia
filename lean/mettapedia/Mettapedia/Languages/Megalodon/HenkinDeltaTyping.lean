@@ -63,7 +63,7 @@ theorem deltaNormalize_formation {environment : Environment}
     (expanded : deltaNormalize environment fuel source = some result) :
     PlainLookups environment depth result ∧ plainAnnotations depth result = true := by
   induction fuel using Nat.strong_induction_on generalizing depth source result with
-  | h fuel ihfuel =>
+  | ind fuel ihfuel =>
       induction source generalizing result with
       | db index | prim index =>
           simp only [deltaNormalize, Option.some.injEq] at expanded

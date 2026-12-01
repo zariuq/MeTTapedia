@@ -1,4 +1,5 @@
 import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPrivateOperandQueries
+import Batteries.Tactic.OpenPrivate
 import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEExpectedPrivateTypePublication
 
 /-!

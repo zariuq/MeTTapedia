@@ -32,10 +32,10 @@ def actualOrigins : DisplayedFamily.{0,0,0,0} actualProfiles :=
   observationFibreFamily actualClassifications
 
 def classReceipt (budget : Nat) (state : Option Nat) :
-    classOrigins.obj ⟨op budget, classify budget state⟩ := ⟨state, rfl⟩
+    classOrigins.obj { obj := op budget, val := classify budget state } := ⟨state, rfl⟩
 
 def actualReceipt (budget : Nat) (state : Option Nat) :
-    actualOrigins.obj ⟨op budget, actualView budget state⟩ := ⟨state, rfl⟩
+    actualOrigins.obj { obj := op budget, val := actualView budget state } := ⟨state, rfl⟩
 
 def classStateArrow (smaller larger : Nat) (within : smaller ≤ larger) (state : Option Nat) :
     observationClasses.elementsMk (op larger) (classify larger state) ⟶

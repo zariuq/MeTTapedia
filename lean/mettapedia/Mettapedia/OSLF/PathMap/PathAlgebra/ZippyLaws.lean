@@ -232,7 +232,14 @@ omit [DecidableEq α] in
 /-- Prefixhood in the free monoid is exactly divisibility on the left: this is the bridge to
 `List.IsPrefix`, and hence to the byte-level `Mettapedia.PathMap.PathPrefix`. -/
 theorem pathPrefix_iff_isPrefix (q p : FreeMonoid α) :
-    PathPrefix q p ↔ ∃ r : FreeMonoid α, q * r = p := Iff.rfl
+    PathPrefix q p ↔ ∃ r : FreeMonoid α, q * r = p := by
+  constructor
+  · rintro ⟨t, ht⟩
+    refine ⟨FreeMonoid.ofList t, FreeMonoid.toListEquiv.injective ?_⟩
+    change (q * FreeMonoid.ofList t).toList = p.toList
+    simpa [FreeMonoid.toList_mul] using ht
+  · rintro ⟨r, rfl⟩
+    exact ⟨r.toList, (FreeMonoid.toList_mul q r).symm⟩
 
 /-- A selector admits a path iff one of its paths is a prefix of it. -/
 def Allows (sel : FinLanguage α) (p : FreeMonoid α) : Prop :=
@@ -254,7 +261,7 @@ omit [DecidableEq α] in
 /-- Every wrapped path is admitted by its own prefix. -/
 theorem allows_self_wrap (p : FreeMonoid α) (x : FreeMonoid α) :
     Allows ({p} : Finset (FreeMonoid α)) (p * x) :=
-  ⟨p, Finset.mem_singleton_self p, ⟨x, rfl⟩⟩
+  ⟨p, Finset.mem_singleton_self p, ⟨x.toList, (FreeMonoid.toList_mul p x).symm⟩⟩
 
 /-- **Sound.** `(rewrite (Restriction (Wrap p s) (Singleton p)) (Wrap p s))`: restricting a
 wrapped space by its own tag keeps everything. -/
@@ -357,14 +364,20 @@ form, and the Zippy laws above apply to byte paths. -/
 
 /-- Admission agrees with the byte-level `Allows`. -/
 theorem allows_iff_bytes (sel : Finset (FreeMonoid UInt8)) (p : FreeMonoid UInt8) :
-    Allows sel p ↔ Mettapedia.PathMap.Allows sel p := Iff.rfl
+    Allows sel p ↔ Mettapedia.PathMap.Allows (sel.image FreeMonoid.toList) p.toList := by
+  simp [Allows, Mettapedia.PathMap.Allows, PathPrefix, Mettapedia.PathMap.PathPrefix]
 
-/-- The generic prefix restriction **is** the byte-level `restrictPaths`.  The two differ only
-by which `Decidable` instance computes the filter. -/
+/-- The generic prefix restriction **is** the byte-level `restrictPaths` under `FreeMonoid.toList`. -/
 theorem restrict_eq_restrictPaths (s sel : Finset (FreeMonoid UInt8)) :
-    restrict s sel = Mettapedia.PathMap.restrictPaths s sel := by
+    (restrict s sel).image FreeMonoid.toList =
+      Mettapedia.PathMap.restrictPaths (s.image FreeMonoid.toList) (sel.image FreeMonoid.toList) := by
   ext p
-  exact mem_restrict.trans Mettapedia.PathMap.restrictPaths_mem_iff.symm
+  simp only [Finset.mem_image, Mettapedia.PathMap.restrictPaths_mem_iff, mem_restrict]
+  constructor
+  · rintro ⟨w, ⟨hw, hall⟩, rfl⟩
+    exact ⟨⟨w, hw, rfl⟩, (allows_iff_bytes sel w).mp hall⟩
+  · rintro ⟨⟨w, hw, rfl⟩, hall⟩
+    exact ⟨w, ⟨hw, (allows_iff_bytes sel w).mpr hall⟩, rfl⟩
 
 /-! ## Completing the Boolean-algebra rules
 

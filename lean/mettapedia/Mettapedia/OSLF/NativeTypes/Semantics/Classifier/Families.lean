@@ -69,7 +69,7 @@ noncomputable def typingMeaning  (carrier : D.Carrier) :
 theorem typing_inhabited_iff (carrier : D.Carrier) (world : Wᵒᵖ)
     (code type : Code operational carrier world) :
     Nonempty ((typingMeaning operational carrier).decoded.obj
-      ⟨world, (pairNameInverse operational carrier).app world (code, type)⟩) ↔
+      { obj := world, val := (pairNameInverse operational carrier).app world (code, type) }) ↔
       Code.Member code type :=
   Carrier.fibre_inhabited_iff operational carrier world code type
 
@@ -80,10 +80,10 @@ def codeSection {P : Wᵒᵖ ⥤ Type u} (carrier : D.Carrier)
   val point := name.app point.1 point.2
   property := by
     intro first second arrow
-    change (Carrier.presheaf operational carrier).map arrow.val
+    change (Carrier.presheaf operational carrier).map arrow.hom
       (name.app first.1 first.2) = name.app second.1 second.2
-    rw [← name.naturality_apply arrow.val first.2]
-    exact congrArg (name.app second.1) arrow.property
+    rw [← name.naturality_apply arrow.hom first.2]
+    exact congrArg (name.app second.1) arrow.map_val
 
 def sortName (carrier : D.Carrier) (kind : HSort) {P : Wᵒᵖ ⥤ Type u} :
     P ⟶ Carrier.presheaf operational carrier where

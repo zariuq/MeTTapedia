@@ -1,4 +1,5 @@
 import Mettapedia.GSLT.Parsing.SourceScanFinished
+import Batteries.Tactic.OpenPrivate
 import Mettapedia.GSLT.Parsing.SourceAccumulatorLex
 import Mettapedia.GSLT.Parsing.SourceSExprAdmission
 import Mettapedia.GSLT.Parsing.SourceSExprSafety

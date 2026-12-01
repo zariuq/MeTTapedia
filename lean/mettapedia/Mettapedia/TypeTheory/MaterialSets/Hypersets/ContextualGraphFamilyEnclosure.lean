@@ -43,8 +43,8 @@ def value (point : UpperSite (D := D)) (parameter : base.obj point.down) :
   ContextualGraphFamilyRepresentation.value (upperNative native) point parameter
 
 def decoder (point : UpperSite (D := D)) (parameter : base.obj point.down) :
-    Child (UpperSite (D := D)) (value native point parameter) ≃ native.obj ⟨point.down, parameter⟩ :=
-  (ContextualGraphFamilyRepresentation.decoder (upperNative native) ⟨point, parameter⟩).trans Equiv.ulift
+    Child (UpperSite (D := D)) (value native point parameter) ≃ native.obj { obj := point.down, val := parameter } :=
+  (ContextualGraphFamilyRepresentation.decoder (upperNative native) { obj := point, val := parameter }).trans Equiv.ulift
 
 def sectionDecoder : (literal native).sections ≃ native.sections :=
   (ContextualGraphFamilyRepresentation.sectionDecoder (upperNative native)).trans
@@ -57,7 +57,7 @@ def selectionDecoder : native.sections ≃ ContextualGraphReceiptFamilies.Select
 theorem sectionDecoder_value (term : (literal native).sections) (point : base.Elements) :
     (sectionDecoder native term).val point =
       decoder native (PresheafSiteLift.Site.upFunctor.obj point.1) point.2
-        (term.val ⟨PresheafSiteLift.Site.upFunctor.obj point.1, point.2⟩) := rfl
+        (term.val { obj := PresheafSiteLift.Site.upFunctor.obj point.1, val := point.2 }) := rfl
 
 def globalConeSections (point : UpperSite (D := D)) (parameter : base.obj point.down) :
     (ContextualGraphFamilySubstitution.retained (upperNative native)

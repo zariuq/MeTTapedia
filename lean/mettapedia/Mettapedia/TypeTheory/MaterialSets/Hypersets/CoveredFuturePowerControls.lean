@@ -98,21 +98,21 @@ def raisedThreshold (bound : Nat) : Power raised (world 0) :=
   imagePower raiseArguments (world 0) (ofFull (FuturePowerFunctorControls.threshold bound))
 
 def raisedFuture (level : Nat) : Arguments raised (world 0) :=
-  ⟨(FuturePowerFunctorControls.futureArgument level).1,
-    ⟨(FuturePowerFunctorControls.futureArgument level).2⟩⟩
+  { obj := (FuturePowerFunctorControls.futureArgument level).obj,
+    val := ⟨(FuturePowerFunctorControls.futureArgument level).val⟩ }
 
 theorem raised_future_truth (bound level : Nat) :
     (raisedThreshold bound).val.holds (raisedFuture level) ↔ bound ≤ level := by
   constructor
   · rintro ⟨value, same, holds⟩
     have decoded := congrArg ULift.down same
-    change value = (FuturePowerFunctorControls.futureArgument level).2 at decoded
+    change value = (FuturePowerFunctorControls.futureArgument level).val at decoded
     change (FuturePowerFunctorControls.threshold bound).holds
-      ⟨(FuturePowerFunctorControls.futureArgument level).1, value⟩ at holds
+      { obj := (FuturePowerFunctorControls.futureArgument level).obj, val := value } at holds
     rw [decoded] at holds
     exact holds
   · intro available
-    exact ⟨(FuturePowerFunctorControls.futureArgument level).2, rfl, available⟩
+    exact ⟨(FuturePowerFunctorControls.futureArgument level).val, rfl, available⟩
 
 theorem raisedThreshold_injective : Function.Injective raisedThreshold := by
   intro first second same

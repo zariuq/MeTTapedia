@@ -6059,9 +6059,9 @@ def directingRowKernel
   fun i r =>
     by
       letI : Nonempty (Fin k) := ⟨i⟩
-      letI : IsProbabilityMeasure (rowProcessLaw (k := k) P i) :=
-        Measure.isProbabilityMeasure_map
-          ((measurable_rowSuccessorVisitProcess (k := k) i).aemeasurable)
+      letI : IsProbabilityMeasure (rowProcessLaw (k := k) P i) := by
+        unfold rowProcessLaw
+        infer_instance
       exact
         ⟨directingMeasure
             (μ := rowProcessLaw (k := k) P i)
@@ -6089,9 +6089,9 @@ theorem rowProcessLaw_eq_bind_directingRowKernel_iidProduct
   classical
   let ρ : Measure (ℕ → Fin k) := rowProcessLaw (k := k) P i
   let : Nonempty (Fin k) := ⟨i⟩
-  let : IsProbabilityMeasure ρ :=
-    Measure.isProbabilityMeasure_map
-      ((measurable_rowSuccessorVisitProcess (k := k) i).aemeasurable)
+  let : IsProbabilityMeasure ρ := by
+    unfold ρ rowProcessLaw
+    infer_instance
   let X : ℕ → (ℕ → Fin k) → Fin k := fun n r => r n
   have hX_meas : ∀ n : ℕ, Measurable (X n) := fun n => measurable_pi_apply n
   have hContr : Exchangeability.Contractable ρ X :=
@@ -6188,9 +6188,9 @@ lemma measurable_iidProduct_directingRowKernel
           (directingRowKernel (k := k) P i r : Measure (Fin k))) := by
   let ρ : Measure (ℕ → Fin k) := rowProcessLaw (k := k) P i
   let : Nonempty (Fin k) := ⟨i⟩
-  let : IsProbabilityMeasure ρ :=
-    Measure.isProbabilityMeasure_map
-      ((measurable_rowSuccessorVisitProcess (k := k) i).aemeasurable)
+  let : IsProbabilityMeasure ρ := by
+    unfold ρ rowProcessLaw
+    infer_instance
   have hdir_eval_meas :
       ∀ B : Set (Fin k), MeasurableSet B →
         Measurable
@@ -6267,9 +6267,9 @@ theorem ae_tendsto_rowProcessEmpiricalFreq_to_directingRowKernel
   classical
   let ρ : Measure (ℕ → Fin k) := rowProcessLaw (k := k) P i
   let : Nonempty (Fin k) := ⟨i⟩
-  let : IsProbabilityMeasure ρ :=
-    Measure.isProbabilityMeasure_map
-      ((measurable_rowSuccessorVisitProcess (k := k) i).aemeasurable)
+  let : IsProbabilityMeasure ρ := by
+    unfold ρ rowProcessLaw
+    infer_instance
   let X : ℕ → (ℕ → Fin k) → Fin k := fun n r => r n
   have hX_meas : ∀ n : ℕ, Measurable (X n) := fun n => measurable_pi_apply n
   have hContr : Exchangeability.Contractable ρ X :=
@@ -9058,9 +9058,7 @@ lemma eventually_prefixCompatibleState_pathPrefixState_of_start_eq_of_edgeGrowth
     by_cases hpos : 0 < (prefixWordState (k := k) a ys).counts.counts i j
     · have hlarge :=
           hcountGrow i j hpos
-            (Filter.mem_atTop_sets.2
-              ⟨((prefixWordState (k := k) a ys).counts.counts i j : ℝ),
-                fun x hx => hx⟩)
+            (Filter.Ici_mem_atTop ((prefixWordState (k := k) a ys).counts.counts i j : ℝ))
       filter_upwards [hlarge] with r hr
       have hr' :
           ((prefixWordState (k := k) a ys).counts.counts i j : ℝ) ≤
@@ -9591,7 +9589,7 @@ theorem startRestrictedRowLaw_factorizes_directingRowKernel_of_exchangeable
     have hρa_norm_prob : IsProbabilityMeasure ρa_norm := by
       constructor
       calc
-        ρa_norm Set.univ = c⁻¹ * ρa Set.univ := Measure.smul_apply c⁻¹ ρa Set.univ
+        ρa_norm Set.univ = c⁻¹ * ρa Set.univ := by simp [ρa_norm, Measure.smul_apply, smul_eq_mul]
         _ = c⁻¹ * c := by rw [hρa_mass]
         _ = 1 := ENNReal.inv_mul_cancel hc hc_ne_top
     have hρa_eq : ρa = c • ρa_norm := by
@@ -9614,7 +9612,9 @@ theorem startRestrictedRowLaw_factorizes_directingRowKernel_of_exchangeable
       exact hExchRestr n' σ'
     have hExch_ρa_norm : Exchangeability.Exchangeable ρa_norm (fun n (r : ℕ → Fin k) => r n) := by
       intro n' σ'
-      simp only [ρa_norm, Measure.map_smul]
+      dsimp only [ρa_norm]
+      rw [Measure.map_smul _ (Measurable.of_eval fun (j : Fin n') => measurable_pi_apply (σ' j : ℕ)).aemeasurable,
+        Measure.map_smul _ (Measurable.of_eval fun (j : Fin n') => measurable_pi_apply (j : ℕ)).aemeasurable]
       exact congrArg (c⁻¹ • ·) (hExch_ρa n' σ')
     have hContr_ρa_norm : Exchangeability.Contractable ρa_norm (fun n (r : ℕ → Fin k) => r n) :=
       Exchangeability.contractable_of_exchangeable hExch_ρa_norm (fun n => measurable_pi_apply n)
@@ -9631,9 +9631,9 @@ theorem startRestrictedRowLaw_factorizes_directingRowKernel_of_exchangeable
       simp only [ρa_norm, Measure.smul_apply, smul_eq_mul]
       exact mul_le_mul_right (hρa_le T) _
     have hc_inv_ne_top : c⁻¹ ≠ ⊤ := ENNReal.inv_ne_top.mpr hc
-    have hρ_prob : IsProbabilityMeasure ρ :=
-      Measure.isProbabilityMeasure_map
-        ((measurable_rowSuccessorVisitProcess (k := k) i).aemeasurable)
+    have hρ_prob : IsProbabilityMeasure ρ := by
+      unfold ρ rowProcessLaw
+      infer_instance
     have hdir_eq : ∀ b : Fin k,
         (fun r => (directingMeasure (μ := ρ) (fun n (r : ℕ → Fin k) => r n) hX_meas r {b}).toReal)
           =ᵐ[ρa_norm]
@@ -9697,13 +9697,27 @@ theorem startRestrictedRowLaw_factorizes_directingRowKernel_of_exchangeable
     have hmap_scale : Measure.map (fun r => fun j => r (sel j)) ρa =
         c • Measure.map (fun r => fun j => r (sel j)) ρa_norm := by
       rw [hρa_eq]
-      exact Measure.map_smul _ _ _
+      exact Measure.map_smul _ (Measurable.of_eval fun j => measurable_pi_apply (sel j)).aemeasurable
+    have hdir_eval_meas :
+        ∀ B : Set (Fin k), MeasurableSet B →
+          Measurable (fun r : ℕ → Fin k => (directingRowKernel (k := k) P i r : Measure (Fin k)) B) := by
+      intro B hB
+      simpa [directingRowKernel] using
+        (directingMeasure_measurable_eval
+          (μ := rowProcessLaw (k := k) P i)
+          (X := fun n (r : ℕ → Fin k) => r n)
+          (hX := fun n => measurable_pi_apply n)
+          B hB)
     have hbind_scale : ρa.bind (fun r => Measure.pi (fun _ : Fin m =>
           (directingRowKernel (k := k) P i r : Measure (Fin k)))) =
         c • ρa_norm.bind (fun r => Measure.pi (fun _ : Fin m =>
           (directingRowKernel (k := k) P i r : Measure (Fin k)))) := by
       rw [hρa_eq]
-      exact Measure.bind_smul _ _ _
+      exact Measure.bind_smul _ _
+        (measurable_measure_pi
+          (fun r : ℕ → Fin k => (directingRowKernel (k := k) P i r : Measure (Fin k)))
+          (fun _ => inferInstance)
+          hdir_eval_meas).aemeasurable
     rw [hmap_scale, hbind_scale, hprod_ρa_norm']
 
 theorem startRestrictedRowKernelData_directingRowKernel
@@ -9773,11 +9787,11 @@ theorem rowProcessLaw_restrictClass_factorizes_directingRowKernel_of_startRestri
         (k := k) (C := C) (P := P) (i := i))
   have hproj_meas : Measurable proj := by
     change Measurable (fun r : ℕ → Fin k => fun j : Fin m => r (sel j))
-    exact measurable_pi_lambda _ (fun j => measurable_pi_apply (sel j))
+    exact Measurable.of_eval (fun j => measurable_pi_apply (sel j))
   have : Nonempty (Fin k) := ⟨i⟩
-  have : IsProbabilityMeasure (rowProcessLaw (k := k) P i) :=
-    Measure.isProbabilityMeasure_map
-      ((measurable_rowSuccessorVisitProcess (k := k) i).aemeasurable)
+  have : IsProbabilityMeasure (rowProcessLaw (k := k) P i) := by
+    unfold rowProcessLaw
+    infer_instance
   have hdir_eval_meas :
       ∀ B : Set (Fin k), MeasurableSet B →
         Measurable

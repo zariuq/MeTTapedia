@@ -70,7 +70,7 @@ noncomputable def constructorCarrierTermEquiv (header : NativeSignature.Header l
     (arguments : (carrierScope header.parameters).1.obj
       (Opposite.op (ContextObject.ofList (algebra language).substitution.toClone context))) :
     (carrierNativeType (carrierScope header.parameters).1 (.sort header.result)).decoded.obj
-        ⟨Opposite.op (ContextObject.ofList (algebra language).substitution.toClone context), arguments⟩ ≃
+        { obj := Opposite.op (ContextObject.ofList (algebra language).substitution.toClone context), val := arguments } ≃
       Term (signature language) context language.terms[header.origin.val].category :=
   (nativeCarrierFibreEquiv (carrierScope header.parameters).1 (.sort header.result) _).trans
     (((constructorResultIso header correct).app _).toEquiv.symm.trans
@@ -82,7 +82,7 @@ theorem constructorCarrierTermEquiv_section (admitted : Admitted language)
       (Opposite.op (ContextObject.ofList (algebra language).substitution.toClone context))) :
     constructorCarrierTermEquiv header correct context arguments
       ((constructorSection admitted header correct).val
-        ⟨Opposite.op (ContextObject.ofList (algebra language).substitution.toClone context), arguments⟩) =
+        { obj := Opposite.op (ContextObject.ofList (algebra language).substitution.toClone context), val := arguments }) =
       constructorTermReadout admitted header correct context arguments := rfl
 
 set_option backward.isDefEq.respectTransparency false in
@@ -93,7 +93,7 @@ noncomputable def structuralTermFibreEquiv (installed : NativeSignature.Installa
     (arguments : (carrierScope installed.headers[constructor].parameters).1.obj
       (Opposite.op (ContextObject.ofList (algebra language).substitution.toClone context))) :
     (structuralNative installed admitted constructor).decoded.obj
-        ⟨Opposite.op (ContextObject.ofList (algebra language).substitution.toClone context), arguments⟩ ≃
+        { obj := Opposite.op (ContextObject.ofList (algebra language).substitution.toClone context), val := arguments } ≃
       {candidate : Term (signature language) context language.terms[installed.origin constructor].category |
         candidate = applyFunctionArgs (algebra language) (originalOperator admitted (installed.origin constructor))
           ((constructorArgumentsIso admitted installed.headers[constructor]

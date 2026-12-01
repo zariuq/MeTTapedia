@@ -201,11 +201,11 @@ theorem indexed_body {original : LabelledContext C} (domain : MaterialFamily ori
   intro term
   apply congrArg ULift.up
   apply congrArg (fun arrow => codomain.family.map arrow term.down)
-  apply CategoryOfElements.ext domain.extension.base
+  apply Functor.Elements.hom_ext
   change PresheafSiteLift.downOp.map
-      ((DisplayedPresheafIndexedCwfBridge.displayedToTotalElements (family domain).family).map step).val =
+      ((DisplayedPresheafIndexedCwfBridge.displayedToTotalElements (family domain).family).map step).hom =
     ((DisplayedPresheafIndexedCwfBridge.displayedToTotalElements domain.family).map
-      ((PresheafSiteLift.displayedElementsDown original.base domain.family).map step)).val
+      ((PresheafSiteLift.displayedElementsDown original.base domain.family).map step)).hom
   rw [DisplayedPresheafIndexedCwfBridge.displayedToTotalElements_underlying,
     DisplayedPresheafIndexedCwfBridge.displayedToTotalElements_underlying]
   rfl

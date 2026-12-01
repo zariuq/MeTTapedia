@@ -116,8 +116,8 @@ theorem section_readout {source target : Context rules} {type : TypeOver target}
     (CwfYoneda.decodeTerm (QuotientCwf.cwf levels) (QType.mk levels type)
       (QuotientCwf.project morphism)
       ((nativeSection levels term).val
-        ⟨op (CwfYoneda.context (QuotientCwf.cwf levels) (context source)),
-          QuotientCwf.project morphism⟩)).val = QTerm.mk levels (term.reindex morphism) := by
+        { obj := op (CwfYoneda.context (QuotientCwf.cwf levels) (context source)),
+          val := QuotientCwf.project morphism })).val = QTerm.mk levels (term.reindex morphism) := by
   exact congrArg Subtype.val (CwfYoneda.decode_encode (QuotientCwf.cwf levels)
     (QType.mk levels type) (QuotientCwf.project morphism)
     ((QuotientCwf.cwf levels).tmSub (supplied levels term) (QuotientCwf.project morphism)))
@@ -127,8 +127,8 @@ representative at the actual supplied substituted annotation. -/
 theorem fibre_has_typed_representative {source target : Context rules}
     (type : TypeOver target) (morphism : source ⟶ target)
     (receipt : (family levels (QType.mk levels type)).obj
-      ⟨op (CwfYoneda.context (QuotientCwf.cwf levels) (context source)),
-        QuotientCwf.project morphism⟩) :
+      { obj := op (CwfYoneda.context (QuotientCwf.cwf levels) (context source)),
+        val := QuotientCwf.project morphism }) :
     ∃ term : Term source (type.reindex morphism),
       CwfYoneda.encodeTerm (QuotientCwf.cwf levels) (QType.mk levels type)
           (QuotientCwf.project morphism) (supplied levels term) = receipt := by

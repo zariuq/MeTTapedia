@@ -32,9 +32,9 @@ theorem indexedBodyFamily_restriction {Γ : C.Ctx}
     {first second : (family C A).Elements} (before : first ⟶ second)
     (receipt : (indexedBodyFamily C A B).obj first) :
     ((indexedBodyFamily C A B).map before receipt).val =
-      C.compS receipt.val before.val.val.unop := by
+      C.compS receipt.val before.hom.hom.unop := by
   change C.compS receipt.val
-    (((displayedToTotalElements (family C A)).map before).val.unop) = _
+    (((displayedToTotalElements (family C A)).map before).hom.unop) = _
   rw [displayedToTotalElements_underlying]
 
 def evaluatorArgumentLift (products : StableProducts C) {Γ : C.Ctx}
@@ -58,14 +58,14 @@ theorem evaluatorArgumentLift_substitution (products : StableProducts C) {Γ : C
     {first second : (family C A).Elements} (before : first ⟶ second)
     (function : (family C (products.operations.pi A B)).obj first.1) :
     evaluatorArgumentLift C products A B second
-        ((family C (products.operations.pi A B)).map before.val function) =
-      C.compS (evaluatorArgumentLift C products A B first function) before.val.val.unop := by
-  have arguments := congrArg Subtype.val before.property
-  change C.compS first.2.val before.val.val.unop = second.2.val at arguments
+        ((family C (products.operations.pi A B)).map before.hom function) =
+      C.compS (evaluatorArgumentLift C products A B first function) before.hom.hom.unop := by
+  have arguments := congrArg Subtype.val before.map_val
+  change C.compS first.2.val before.hom.hom.unop = second.2.val at arguments
   apply (liftArgument_unique C A (C.wk (products.operations.pi A B))
-    (C.compS function.val before.val.val.unop) _ _ ?_ ?_).symm
+    (C.compS function.val before.hom.hom.unop) _ _ ?_ ?_).symm
   · rw [← C.comp_assoc]
-    exact congrArg (fun arrow => C.compS arrow before.val.val.unop)
+    exact congrArg (fun arrow => C.compS arrow before.hom.hom.unop)
       (liftArgument_projection C A _ _ _)
   · rw [← C.comp_assoc, evaluatorArgumentLift_original, arguments]
 
@@ -94,7 +94,7 @@ def sourceEvaluationBody (products : StableProducts C) {Γ : C.Ctx}
     apply Subtype.ext
     change C.compS (evaluation products.operations products.substitution.1 A B)
       (evaluatorArgumentLift C products A B second
-        ((family C (products.operations.pi A B)).map before.val function)) =
+        ((family C (products.operations.pi A B)).map before.hom function)) =
       ((indexedBodyFamily C A B).map before sourceReceipt).val
     rw [indexedBodyFamily_restriction, evaluatorArgumentLift_substitution]
     exact (C.comp_assoc _ _ _).symm

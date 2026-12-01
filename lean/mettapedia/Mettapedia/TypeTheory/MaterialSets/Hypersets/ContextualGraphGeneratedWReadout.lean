@@ -95,16 +95,16 @@ noncomputable def enclosureDecoder (point : D) (parameter : base.obj point) :
     Child ContextualGraphFamilyEnclosure.UpperSite
       (ContextualGraphFamilyEnclosure.representedCode (PresheafSiteLift.Site.upFunctor.obj point)
         (familyCode (domain.w body).decode.native point parameter)) ≃
-      (literal domain body domainReading bodyReading).obj ⟨point, parameter⟩ :=
+      (literal domain body domainReading bodyReading).obj { obj := point, val := parameter } :=
   (ContextualGraphGeneratedFamilies.enclosedDecoder (domain.w body) point parameter).trans
     (ContextualGraphFamilyBodies.decoder (domain.w body).decode.native
-      (reading domain body domainReading bodyReading) ⟨point, parameter⟩).symm
+      (reading domain body domainReading bodyReading) { obj := point, val := parameter }).symm
 
 theorem enclosure_decoder_square (point : D) (parameter : base.obj point)
     (receipt : Child ContextualGraphFamilyEnclosure.UpperSite
       (ContextualGraphFamilyEnclosure.representedCode (PresheafSiteLift.Site.upFunctor.obj point)
         (familyCode (domain.w body).decode.native point parameter))) :
-    (toNative domain body domainReading bodyReading).app ⟨point, parameter⟩
+    (toNative domain body domainReading bodyReading).app { obj := point, val := parameter }
       (enclosureDecoder domain body domainReading bodyReading point parameter receipt) =
         ContextualGraphGeneratedFamilies.enclosedDecoder (domain.w body) point parameter receipt := rfl
 

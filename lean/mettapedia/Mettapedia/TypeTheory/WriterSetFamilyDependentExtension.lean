@@ -119,7 +119,7 @@ theorem growingLogFamily_not_constant :
   obtain ⟨atNeutral⟩ := familyEquiv 1
   obtain ⟨atOneEvent⟩ := familyEquiv (FreeMonoid.of ())
   have impossibleEquiv : Fin 1 ≃ Fin 2 := by
-    simpa [growingLogFamily] using atNeutral.trans atOneEvent.symm
+    simpa [growingLogFamily, FreeMonoid.length] using atNeutral.trans atOneEvent.symm
   have equalCardinality := Fintype.card_congr impossibleEquiv
   simp at equalCardinality
 
@@ -140,7 +140,7 @@ theorem identityOnlyFamily_has_no_rawExtension :
   rintro ⟨extension⟩
   have output := extension () identityOnlySeed (FreeMonoid.of ())
   have impossible : Empty := by
-    simpa [identityOnlyFamily] using output.1
+    simpa [identityOnlyFamily, FreeMonoid.length] using output.1
   exact impossible.elim
 
 /-- Consequently the list writer cannot provide one unrestricted dependent

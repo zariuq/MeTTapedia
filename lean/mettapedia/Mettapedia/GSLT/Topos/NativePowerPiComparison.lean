@@ -36,8 +36,8 @@ abbrev ordinary := parameterFamily P (functions A B)
 private theorem arrow_heq {Q : Cᵒᵖ ⥤ Type u} (source : Q.Elements) (future : Cᵒᵖ)
     {first second : Q.obj future} (same : first = second) (arrow : source.1 ⟶ future)
     (left : Q.map arrow source.2 = first) (right : Q.map arrow source.2 = second) :
-    HEq (CategoryOfElements.homMk source ⟨future, first⟩ arrow left)
-      (CategoryOfElements.homMk source ⟨future, second⟩ arrow right) := by
+    HEq (Functor.Elements.homMk (x := source) (y := { obj := future, val := first }) arrow left)
+      (Functor.Elements.homMk (x := source) (y := { obj := future, val := second }) arrow right) := by
   cases same
   rfl
 
@@ -69,15 +69,15 @@ def body : reindexDisplayed (totalProjection (domain P A)) (ordinary P A B) ⟶
     apply ConcreteCategory.hom_ext
     intro function
     have coordinates := congrArg (fun pair : (totalSpace (domain P A)).obj target.1 =>
-      (show A.obj target.1 from pair.2)) arrow.property
-    change A.map arrow.val source.2.2 = target.2.2 at coordinates
-    change function.app target.1 (arrow.val ≫ 𝟙 target.1) target.2.2 =
-      B.map arrow.val (function.app source.1 (𝟙 source.1) source.2.2)
+      (show A.obj target.1 from pair.2)) arrow.map_val
+    change A.map arrow.hom source.2.2 = target.2.2 at coordinates
+    change function.app target.1 (arrow.hom ≫ 𝟙 target.1) target.2.2 =
+      B.map arrow.hom (function.app source.1 (𝟙 source.1) source.2.2)
     rw [coordinates.symm, Category.comp_id]
-    have natural := ConcreteCategory.congr_hom (function.naturality arrow.val (𝟙 source.1))
+    have natural := ConcreteCategory.congr_hom (function.naturality arrow.hom (𝟙 source.1))
       source.2.2
-    change function.app target.1 (𝟙 source.1 ≫ arrow.val)
-      (A.map arrow.val source.2.2) = B.map arrow.val
+    change function.app target.1 (𝟙 source.1 ≫ arrow.hom)
+      (A.map arrow.hom source.2.2) = B.map arrow.hom
         (function.app source.1 (𝟙 source.1) source.2.2) at natural
     erw [Category.id_comp] at natural
     exact natural
@@ -96,8 +96,8 @@ theorem intoDependent_evaluation :
 noncomputable def read (point : P.Elements) (function : (dependent P A B).obj point)
     (future : Cᵒᵖ) (restriction : point.1 ⟶ future) (argument : A.obj future) : B.obj future :=
   ((displayedProductAdjunction (domain P A)).counit.app (codomain P A B)).app
-    ⟨future, ⟨P.map restriction point.2, argument⟩⟩
-    ((dependent P A B).map (CategoryOfElements.homMk _ _ restriction rfl) function)
+    { obj := future, val := ⟨P.map restriction point.2, argument⟩ }
+    ((dependent P A B).map (Functor.Elements.homMk restriction rfl) function)
 
 noncomputable def outFunction (point : P.Elements)
     (function : (dependent P A B).obj point) : (functions A B).obj point.1 where
@@ -108,29 +108,28 @@ noncomputable def outFunction (point : P.Elements)
     apply ConcreteCategory.hom_ext
     intro argument
     let first : (totalSpace (domain P A)).Elements :=
-      ⟨future, ⟨P.map restriction point.2, argument⟩⟩
+      { obj := future, val := ⟨P.map restriction point.2, argument⟩ }
     let last : (totalSpace (domain P A)).Elements :=
-      ⟨target, ⟨P.map (restriction ≫ arrow) point.2, A.map arrow argument⟩⟩
-    let step : first ⟶ last := CategoryOfElements.homMk _ _ arrow (by
+      { obj := target, val := ⟨P.map (restriction ≫ arrow) point.2, A.map arrow argument⟩ }
+    let step : first ⟶ last := Functor.Elements.homMk arrow (by
       apply Sigma.ext
       · exact (P.map_comp_apply restriction arrow point.2).symm
       · rfl)
     have natural := ((displayedProductAdjunction (domain P A)).counit.app
       (codomain P A B)).naturality_apply step
-      ((dependent P A B).map (CategoryOfElements.homMk _ _ restriction rfl) function)
+      ((dependent P A B).map (Functor.Elements.homMk restriction rfl) function)
     change _ = B.map arrow (read P A B point function future restriction argument) at natural
     change read P A B point function target (restriction ≫ arrow) (A.map arrow argument) = _
     have composite :
-        (CategoryOfElements.homMk point ⟨target, P.map (restriction ≫ arrow) point.2⟩
+        (Functor.Elements.homMk (x := point) (y := { obj := target, val := P.map (restriction ≫ arrow) point.2 })
           (restriction ≫ arrow) rfl) =
-        CategoryOfElements.homMk point ⟨future, P.map restriction point.2⟩ restriction rfl ≫
+        Functor.Elements.homMk (x := point) (y := { obj := future, val := P.map restriction point.2 }) restriction rfl ≫
           (totalProjection (domain P A)).mapElements.map step := by
-      apply Subtype.ext
+      apply Functor.Elements.hom_ext
       rfl
     unfold read
     change ((displayedProductAdjunction (domain P A)).counit.app (codomain P A B)).app
-      last ((dependent P A B).map (CategoryOfElements.homMk point
-        ⟨target, P.map (restriction ≫ arrow) point.2⟩ (restriction ≫ arrow) rfl) function) =
+      last ((dependent P A B).map (Functor.Elements.homMk (x := point) (y := { obj := target, val := P.map (restriction ≫ arrow) point.2 }) (restriction ≫ arrow) rfl) function) =
       B.map arrow (read P A B point function future restriction argument)
     rw [composite, (dependent P A B).map_comp_apply]
     exact natural
@@ -138,7 +137,10 @@ noncomputable def outFunction (point : P.Elements)
 noncomputable def fromDependent : dependent P A B ⟶ ordinary P A B where
   app point := TypeCat.ofHom (outFunction P A B point)
   naturality := by
-    rintro ⟨first, value⟩ ⟨last, lastValue⟩ ⟨step, follows⟩
+    intro p1 p2 s
+    cases p1; rename_i first value
+    cases p2; rename_i last lastValue
+    rcases s with ⟨step, follows⟩
     change first ⟶ last at step
     change P.map step value = lastValue at follows
     subst lastValue
@@ -149,28 +151,28 @@ noncomputable def fromDependent : dependent P A B ⟶ ordinary P A B where
     change last ⟶ future at restriction
     apply ConcreteCategory.hom_ext
     intro argument
-    change read P A B ⟨last, P.map step value⟩
+    change read P A B { obj := last, val := P.map step value }
         ((dependent P A B).map ⟨step, rfl⟩ function) future restriction argument =
-      read P A B ⟨first, value⟩ function future (step ≫ restriction) argument
+      read P A B { obj := first, val := value } function future (step ≫ restriction) argument
     let leftPoint : (totalSpace (domain P A)).Elements :=
-      ⟨future, ⟨P.map restriction (P.map step value), argument⟩⟩
+      { obj := future, val := ⟨P.map restriction (P.map step value), argument⟩ }
     let rightPoint : (totalSpace (domain P A)).Elements :=
-      ⟨future, ⟨P.map (step ≫ restriction) value, argument⟩⟩
+      { obj := future, val := ⟨P.map (step ≫ restriction) value, argument⟩ }
     have pointEquality := P.map_comp_apply step restriction value
     have points : leftPoint = rightPoint := by
-      apply congrArg (fun base => (⟨future, ⟨base, argument⟩⟩ :
+      apply congrArg (fun base => ({ obj := future, val := ⟨base, argument⟩ } :
         (totalSpace (domain P A)).Elements))
       exact pointEquality.symm
-    let next : @Quiver.Hom P.Elements inferInstance ⟨last, P.map step value⟩
+    let next : @Quiver.Hom P.Elements inferInstance { obj := last, val := P.map step value }
         ((totalProjection (domain P A)).mapElements.obj leftPoint) :=
-      CategoryOfElements.homMk _ _ restriction rfl
-    let start : @Quiver.Hom P.Elements inferInstance ⟨first, value⟩
-        ⟨last, P.map step value⟩ := ⟨step, rfl⟩
-    let direct : @Quiver.Hom P.Elements inferInstance ⟨first, value⟩
+      Functor.Elements.homMk restriction rfl
+    let start : @Quiver.Hom P.Elements inferInstance { obj := first, val := value }
+        { obj := last, val := P.map step value } := ⟨step, rfl⟩
+    let direct : @Quiver.Hom P.Elements inferInstance { obj := first, val := value }
         ((totalProjection (domain P A)).mapElements.obj rightPoint) :=
-      CategoryOfElements.homMk _ _ (step ≫ restriction) rfl
+      Functor.Elements.homMk (step ≫ restriction) rfl
     have arrows : HEq (start ≫ next) direct :=
-      arrow_heq (⟨first, value⟩ : P.Elements) future pointEquality.symm
+      arrow_heq ({ obj := first, val := value } : P.Elements) future pointEquality.symm
         (step ≫ restriction) pointEquality rfl
     have values := mapped_heq (dependent P A B)
       (congrArg (fun point => (totalProjection (domain P A)).mapElements.obj point) points)
@@ -188,18 +190,18 @@ theorem fromDependent_evaluation :
       body P A B =
         (displayedProductAdjunction (domain P A)).counit.app (codomain P A B) := by
   ext point function
-  change read P A B ⟨point.1, point.2.1⟩ function point.1 (𝟙 point.1) point.2.2 = _
+  change read P A B { obj := point.1, val := point.2.1 } function point.1 (𝟙 point.1) point.2.2 = _
   let futurePoint : (totalSpace (domain P A)).Elements :=
-    ⟨point.1, ⟨P.map (𝟙 point.1) point.2.1, point.2.2⟩⟩
+    { obj := point.1, val := ⟨P.map (𝟙 point.1) point.2.1, point.2.2⟩ }
   have points : futurePoint = point := by
-    rcases point with ⟨world, base, argument⟩
-    change (⟨world, ⟨P.map (𝟙 world) base, argument⟩⟩ :
-      (totalSpace (domain P A)).Elements) = ⟨world, ⟨base, argument⟩⟩
+    cases point; rename_i world p; rcases p with ⟨base, argument⟩
+    change ({ obj := world, val := ⟨P.map (𝟙 world) base, argument⟩ } :
+      (totalSpace (domain P A)).Elements) = { obj := world, val := ⟨base, argument⟩ }
     congr 2
     exact P.map_id_apply world base
-  let source : P.Elements := ⟨point.1, point.2.1⟩
+  let source : P.Elements := { obj := point.1, val := point.2.1 }
   let arrow : source ⟶ (show P.Elements from (totalProjection (domain P A)).mapElements.obj futurePoint) :=
-    CategoryOfElements.homMk _ _ (𝟙 point.1) rfl
+    Functor.Elements.homMk (𝟙 point.1) rfl
   have arrows : HEq arrow (𝟙 source) :=
     arrow_heq source point.1 (P.map_id_apply _ _) (𝟙 point.1) rfl (P.map_id_apply _ _)
   have values := mapped_heq (dependent P A B)
@@ -229,23 +231,22 @@ theorem ordinary_roundtrip : intoDependent P A B ≫ fromDependent P A B = 𝟙 
   intro argument
   have evaluated := ConcreteCategory.congr_hom
     (NatTrans.congr_app (intoDependent_evaluation P A B)
-      ⟨future, ⟨P.map restriction point.2, argument⟩⟩)
+      { obj := future, val := ⟨P.map restriction point.2, argument⟩ })
     ((functions A B).map restriction function)
   have natural := (intoDependent P A B).naturality_apply
-    (CategoryOfElements.homMk point ⟨future, P.map restriction point.2⟩ restriction rfl)
+    (Functor.Elements.homMk (x := point) (y := { obj := future, val := P.map restriction point.2 }) restriction rfl)
     function
   change ((displayedProductAdjunction (domain P A)).counit.app (codomain P A B)).app
-      ⟨future, ⟨P.map restriction point.2, argument⟩⟩
-      ((intoDependent P A B).app ⟨future, P.map restriction point.2⟩
+      { obj := future, val := ⟨P.map restriction point.2, argument⟩ }
+      ((intoDependent P A B).app { obj := future, val := P.map restriction point.2 }
         ((functions A B).map restriction function)) =
     function.app future (restriction ≫ 𝟙 future) argument at evaluated
   change read P A B point ((intoDependent P A B).app point function) future restriction argument =
     function.app future restriction argument
   unfold read
   change ((displayedProductAdjunction (domain P A)).counit.app (codomain P A B)).app
-      ⟨future, ⟨P.map restriction point.2, argument⟩⟩
-      ((dependent P A B).map (CategoryOfElements.homMk point
-        ⟨future, P.map restriction point.2⟩ restriction rfl)
+      { obj := future, val := ⟨P.map restriction point.2, argument⟩ }
+      ((dependent P A B).map (Functor.Elements.homMk (x := point) (y := { obj := future, val := P.map restriction point.2 }) restriction rfl)
         ((intoDependent P A B).app point function)) = _
   rw [← natural]
   erw [Category.comp_id] at evaluated

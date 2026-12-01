@@ -302,6 +302,9 @@ theorem admission_exact :
   rw [transportRefinedFile_semantic]
   exact TptpOfficialGroundResolutionFileWordMachine.Canary.admission_exact
 
+attribute [local irreducible]
+  TptpOfficialGroundResolutionStatusIndexedWordMachine.Canary.compiled
+
 theorem compilation_succeeds :
     (compile? environment "root" "fixture" "empty").toOption.isSome = true := by
   unfold compile?
@@ -330,17 +333,17 @@ theorem compilation_succeeds :
           TptpOfficialGroundResolutionStatusIndexedWordMachine.Canary.officialCompilation_exact
         cases impossible
       case h_2 ground branchEq =>
-        have groundEq : ground =
-            TptpOfficialGroundResolutionStatusIndexedWordMachine.Canary.compiled :=
-          Except.ok.inj (branchEq.symm.trans
-            TptpOfficialGroundResolutionStatusIndexedWordMachine.Canary.officialCompilation_exact)
-        subst ground
         split
-        case h_1 branchEq =>
-          have impossible := branchEq.symm.trans
+        case h_1 finiteBranchEq =>
+          have groundEq : ground =
+              TptpOfficialGroundResolutionStatusIndexedWordMachine.Canary.compiled :=
+            Except.ok.inj (branchEq.symm.trans
+              TptpOfficialGroundResolutionStatusIndexedWordMachine.Canary.officialCompilation_exact)
+          subst ground
+          have impossible := finiteBranchEq.symm.trans
             TptpOfficialGroundResolutionStatusIndexedWordMachine.Canary.wordArtifact_compiles
           cases impossible
-        case h_2 finite branchEq =>
+        case h_2 finite _ =>
           rfl
 
 def artifact : Artifact environment "root" "fixture" "empty" :=

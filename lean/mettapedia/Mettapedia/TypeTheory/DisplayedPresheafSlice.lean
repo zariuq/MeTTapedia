@@ -34,20 +34,19 @@ variable {P : Face.{u, v, w} C}
 existing total presheaf and leaves its base coordinate fixed. -/
 def totalHom {A B : DisplayedFamily.{u, v, w, w} P} (f : A ⟶ B) :
     totalSpace A ⟶ totalSpace B where
-  app c := TypeCat.ofHom fun x => ⟨x.1, f.app ⟨c, x.1⟩ x.2⟩
+  app c := TypeCat.ofHom fun x => ⟨x.1, f.app (P.elementsMk c x.1) x.2⟩
   naturality := by
     intro c d g
     apply ConcreteCategory.hom_ext
     intro x
     change (⟨P.map g x.1,
-      f.app ⟨d, P.map g x.1⟩
-        (A.map (CategoryOfElements.homMk _ _ g rfl) x.2)⟩ : TotalAt B d) =
+      f.app (P.elementsMk d (P.map g x.1))
+        (A.map (Functor.Elements.homMk g rfl) x.2)⟩ : TotalAt B d) =
       ⟨P.map g x.1,
-        B.map (CategoryOfElements.homMk _ _ g rfl) (f.app ⟨c, x.1⟩ x.2)⟩
+        B.map (Functor.Elements.homMk g rfl) (f.app (P.elementsMk c x.1) x.2)⟩
     exact congrArg (fun b => (⟨P.map g x.1, b⟩ : TotalAt B d))
       (f.naturality_apply
-        (CategoryOfElements.homMk (F := P)
-          ⟨c, x.1⟩ ⟨d, P.map g x.1⟩ g rfl) x.2)
+        (Functor.Elements.homMk (F := P) (x := { obj := c, val := x.1 }) (y := { obj := d, val := P.map g x.1 }) g rfl) x.2)
 
 @[simp] theorem totalHom_projection
     {A B : DisplayedFamily.{u, v, w, w} P} (f : A ⟶ B) :
@@ -78,7 +77,7 @@ def fibreHom {X Y : Over P} (f : X ⟶ Y) :
     apply ConcreteCategory.hom_ext
     intro x
     apply Subtype.ext
-    exact f.left.naturality_apply g.val x.val
+    exact f.left.naturality_apply g.hom x.val
 
 /-- The inverse construction takes fibres without truncating their values. -/
 def fibreFunctor (P : Face.{u, v, w} C) :
@@ -97,16 +96,16 @@ projection. Only the equality of the base coordinate is used. -/
 def projectionFibreEquiv (A : DisplayedFamily.{u, v, w, w} P)
     (p : P.Elements) :
     A.obj p ≃ (observationFibreFamily (totalProjection A)).obj p where
-  toFun a := ⟨⟨p.2, a⟩, rfl⟩
+  toFun a := ⟨⟨p.val, a⟩, rfl⟩
   invFun x := by
-    rcases p with ⟨c, p⟩
+    rcases p with @⟨c, p⟩
     rcases x with ⟨⟨q, a⟩, h⟩
     change q = p at h
     subst q
     exact a
   left_inv a := by cases p; rfl
   right_inv x := by
-    rcases p with ⟨c, p⟩
+    rcases p with @⟨c, p⟩
     rcases x with ⟨⟨q, a⟩, h⟩
     change q = p at h
     subst q
@@ -120,8 +119,8 @@ def projectionFibreIso (A : DisplayedFamily.{u, v, w, w} P) :
   apply ConcreteCategory.hom_ext
   intro a
   apply Subtype.ext
-  rcases p with ⟨c, p⟩
-  rcases q with ⟨d, q⟩
+  rcases p with @⟨c, p⟩
+  rcases q with @⟨d, q⟩
   rcases g with ⟨g, h⟩
   change c ⟶ d at g
   change P.map g p = q at h

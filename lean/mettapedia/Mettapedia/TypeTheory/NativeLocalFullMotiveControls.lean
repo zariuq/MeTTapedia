@@ -53,7 +53,7 @@ def branch : tupleMotive.decoded.sections where
     intro source target arrow
     apply Fin.ext
     change source.2.2.val = target.2.2.val
-    exact congrArg (fun receipt => receipt.2.val) arrow.property
+    exact congrArg (fun receipt => receipt.2.val) arrow.map_val
 
 noncomputable def pulledBranch :
     (motive.reindex (pack (stableSums World) domain codomain)).decoded.sections :=
@@ -90,15 +90,15 @@ def zeroWitness : tuple.obj world := ⟨trueOne, ⟨0, by decide⟩⟩
 def oneWitness : tuple.obj world := ⟨trueOne, ⟨1, by decide⟩⟩
 
 theorem distinct_motive_fibres :
-    tupleMotive.decoded.obj ⟨world, zeroWitness⟩ = Fin 2 ∧
-      tupleMotive.decoded.obj ⟨world, oneWitness⟩ = Fin 3 := ⟨rfl, rfl⟩
+    tupleMotive.decoded.obj { obj := world, val := zeroWitness } = Fin 2 ∧
+      tupleMotive.decoded.obj { obj := world, val := oneWitness } = Fin 3 := ⟨rfl, rfl⟩
 
 theorem actual_branch_readouts :
-    (branch.val ⟨world, zeroWitness⟩).val = 0 ∧
-      (branch.val ⟨world, oneWitness⟩).val = 1 := ⟨rfl, rfl⟩
+    (branch.val { obj := world, val := zeroWitness }).val = 0 ∧
+      (branch.val { obj := world, val := oneWitness }).val = 1 := ⟨rfl, rfl⟩
 
 theorem erasing_second_witness_changes_readout :
-    (branch.val ⟨world, zeroWitness⟩).val ≠ (branch.val ⟨world, oneWitness⟩).val := by
+    (branch.val { obj := world, val := zeroWitness }).val ≠ (branch.val { obj := world, val := oneWitness }).val := by
   decide
 
 end Mettapedia.TypeTheory.NativeLocalFullMotiveControls

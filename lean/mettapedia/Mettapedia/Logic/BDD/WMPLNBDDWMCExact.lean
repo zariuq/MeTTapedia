@@ -53,8 +53,6 @@ theorem worldWeight_eq_assignmentWeight_equiv {n : ℕ}
     worldWeight p world = assignmentWeight p (worldAssignmentEquiv n world) := by
   rw [worldWeight_eq_assignmentWeight]
   congr 1
-  funext i
-  exact (worldAssignmentEquiv_apply n world i).symm
 
 /-- The ProbLog world mass is exactly the BDD semantic weighted sum after
 reindexing, for every Boolean world query. -/

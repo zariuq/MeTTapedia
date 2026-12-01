@@ -23,16 +23,14 @@ variable {P Q R S : Cᵒᵖ ⥤ Type u}
 def identityEquiv (A : DisplayedFamily P) (point : P.Elements) :
     (transport (𝟙 P) A).obj point ≃ A.obj point where
   toFun receipt := by
-    rcases point with ⟨X, x⟩
     rcases receipt with ⟨⟨y, evidence⟩, same⟩
-    change y = x at same
+    change y = point.val at same
     subst y
     exact evidence
-  invFun evidence := ⟨⟨point.2, evidence⟩, rfl⟩
+  invFun evidence := ⟨⟨point.val, evidence⟩, rfl⟩
   left_inv receipt := by
-    rcases point with ⟨X, x⟩
     rcases receipt with ⟨⟨y, evidence⟩, same⟩
-    change y = x at same
+    change y = point.val at same
     subst y
     rfl
   right_inv _ := rfl
@@ -82,7 +80,6 @@ comparison, including the original dependent certificate. -/
 theorem composition_left_unit (f : P ⟶ Q) (A : DisplayedFamily P) :
     (compositionIso (𝟙 P) f A).hom = (transportFunctor f).map (identityIso A).hom := by
   ext point receipt
-  rcases point with ⟨X, x⟩
   rcases receipt with ⟨⟨middle, ⟨⟨original, evidence⟩, same⟩⟩, follows⟩
   change original = middle at same
   subst original
@@ -94,9 +91,8 @@ outer receipt. -/
 theorem composition_right_unit (f : P ⟶ Q) (A : DisplayedFamily P) :
     (compositionIso f (𝟙 Q) A).hom = (identityIso (transport f A)).hom := by
   ext point receipt
-  rcases point with ⟨X, x⟩
   rcases receipt with ⟨⟨middle, evidence⟩, same⟩
-  change middle = x at same
+  change middle = point.val at same
   subst middle
   apply Subtype.ext
   rfl

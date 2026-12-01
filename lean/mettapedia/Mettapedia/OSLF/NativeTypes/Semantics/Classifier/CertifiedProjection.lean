@@ -76,20 +76,20 @@ def certifiedAtEquiv (carrier : D.Carrier) (kind : HSort) (P : Wᵒᵖ ⥤ Type 
     (point : P.Elements) :
     (certifiedAt operational carrier kind P).decoded.obj point ≃
       (validPresheaf operational carrier kind).obj point.1 :=
-  certifiedEquiv operational carrier kind ⟨point.1, PUnit.unit⟩
+  certifiedEquiv operational carrier kind { obj := point.1, val := PUnit.unit }
 
 /-- Read the generic classifier, retaining its independently checked kind. -/
 def certifiedGeneric {P : Wᵒᵖ ⥤ Type u} (carrier : D.Carrier) (kind : HSort) :
     totalSpace (certifiedAt operational carrier kind P).decoded ⟶
       validPresheaf operational carrier kind where
   app world := TypeCat.ofHom fun value =>
-    certifiedAtEquiv operational carrier kind P ⟨world, value.1⟩ value.2
+    certifiedAtEquiv operational carrier kind P { obj := world, val := value.1 } value.2
   naturality world future arrow := by
     apply ConcreteCategory.hom_ext
     intro value
     have natural := (certifiedRead operational carrier kind).naturality_apply
-      (X := ⟨world, PUnit.unit⟩) (Y := ⟨future, PUnit.unit⟩)
-      ⟨arrow, rfl⟩ value.2
+      (X := { obj := world, val := PUnit.unit }) (Y := { obj := future, val := PUnit.unit })
+      (Functor.Elements.homMk arrow rfl) value.2
     exact natural
 
 def certifiedCodeGeneric {P : Wᵒᵖ ⥤ Type u} (carrier : D.Carrier) (kind : HSort) :

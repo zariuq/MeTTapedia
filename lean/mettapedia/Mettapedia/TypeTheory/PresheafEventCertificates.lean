@@ -63,9 +63,9 @@ theorem resultReadout_target (A : DisplayedFamily Q) :
 /-- The actual native fibre consists of every source-compatible event and
 the witness in the genuinely dependent family at that event's target. -/
 def fibreEquiv (A : DisplayedFamily Q) (world : Cᵒᵖ) (program : P.obj world) :
-    (span.certificates A).obj ⟨world, program⟩ ≃
+    (span.certificates A).obj (P.elementsMk world program) ≃
       Σ event : { e : span.events.obj world // span.source.app world e = program },
-        A.obj ⟨world, span.target.app world event.val⟩ where
+        A.obj (Q.elementsMk world (span.target.app world event.val)) where
   toFun receipt := ⟨⟨receipt.val.1, receipt.property⟩, receipt.val.2⟩
   invFun pair := ⟨⟨pair.1.val, pair.2⟩, pair.1.property⟩
   left_inv _ := rfl
@@ -74,19 +74,19 @@ def fibreEquiv (A : DisplayedFamily Q) (world : Cᵒᵖ) (program : P.obj world)
 /-- Introduction stores a supplied event and its supplied target certificate. -/
 def introduce (A : DisplayedFamily Q) (world : Cᵒᵖ)
     (event : span.events.obj world)
-    (evidence : A.obj ⟨world, span.target.app world event⟩) :
-    (span.certificates A).obj ⟨world, span.source.app world event⟩ :=
-  (unit span.source (reindexDisplayed span.target A)).app ⟨world, event⟩ evidence
+    (evidence : A.obj (Q.elementsMk world (span.target.app world event))) :
+    (span.certificates A).obj (P.elementsMk world (span.source.app world event)) :=
+  (unit span.source (reindexDisplayed span.target A)).app (span.events.elementsMk world event) evidence
 
 theorem introduce_event (A : DisplayedFamily Q) (world : Cᵒᵖ)
     (event : span.events.obj world)
-    (evidence : A.obj ⟨world, span.target.app world event⟩) :
+    (evidence : A.obj (Q.elementsMk world (span.target.app world event))) :
     (span.eventReadout A).app world
       ⟨span.source.app world event, span.introduce A world event evidence⟩ = event := rfl
 
 theorem introduce_result (A : DisplayedFamily Q) (world : Cᵒᵖ)
     (event : span.events.obj world)
-    (evidence : A.obj ⟨world, span.target.app world event⟩) :
+    (evidence : A.obj (Q.elementsMk world (span.target.app world event))) :
     (span.resultReadout A).app world
       ⟨span.source.app world event, span.introduce A world event evidence⟩ =
         ⟨span.target.app world event, evidence⟩ := rfl
@@ -109,10 +109,10 @@ def mapPostcondition {A B : DisplayedFamily Q} (change : A ⟶ B) :
 
 theorem mapPostcondition_introduce {A B : DisplayedFamily Q} (change : A ⟶ B)
     (world : Cᵒᵖ) (event : span.events.obj world)
-    (evidence : A.obj ⟨world, span.target.app world event⟩) :
-    (span.mapPostcondition change).app ⟨world, span.source.app world event⟩
+    (evidence : A.obj (Q.elementsMk world (span.target.app world event))) :
+    (span.mapPostcondition change).app (P.elementsMk world (span.source.app world event))
         (span.introduce A world event evidence) =
-      span.introduce B world event (change.app ⟨world, span.target.app world event⟩ evidence) :=
+      span.introduce B world event (change.app (Q.elementsMk world (span.target.app world event)) evidence) :=
   rfl
 
 theorem mapPostcondition_event {A B : DisplayedFamily Q} (change : A ⟶ B) :

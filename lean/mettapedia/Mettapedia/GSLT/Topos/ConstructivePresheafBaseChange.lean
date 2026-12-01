@@ -41,8 +41,7 @@ theorem image_baseChange (square : PullbackSquare top left right bottom)
     preimage bottom (image right predicate) = image left (preimage top predicate) := by
   apply Subfunctor.ext
   funext X
-  funext r
-  apply propext
+  ext r
   constructor
   · rintro ⟨q, holds, matched⟩
     let lifted := square.lift X r q matched
@@ -61,8 +60,7 @@ theorem forall_baseChange (square : PullbackSquare top left right bottom)
       forallAlong left (preimage top predicate) := by
   apply Subfunctor.ext
   funext X
-  funext r
-  apply propext
+  ext r
   constructor
   · intro holds Y restriction p over
     apply holds Y restriction (top.app Y p)

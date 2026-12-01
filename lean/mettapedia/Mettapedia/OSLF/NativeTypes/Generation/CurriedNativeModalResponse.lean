@@ -177,7 +177,7 @@ abbrev responseValue (index : Fin modal.length) (X : Base (algebra plan.snapshot
     (input : (diagram.input index).obj X)
     (function : (predicate (programAtInput diagram index)).decoded.sections) :=
   (responseMeaning installed admitted diagram index function).decoded.obj
-    ⟨X, (inputIso diagram index).inv.app X input⟩
+    { obj := X, val := (inputIso diagram index).inv.app X input }
 
 abbrev acceptedFibre (index : Fin modal.length) (X : Base (algebra plan.snapshot.language))
     (input : (diagram.input index).obj X)
@@ -192,7 +192,7 @@ def responseFibreEquiv (index : Fin modal.length) (X : Base (algebra plan.snapsh
     responseValue installed admitted diagram index X input function ≃
       acceptedFibre installed admitted diagram index X input function :=
   ((responseDecode installed admitted diagram index function).app
-    ⟨X, (inputIso diagram index).inv.app X input⟩).toEquiv
+    { obj := X, val := (inputIso diagram index).inv.app X input }).toEquiv
 
 abbrev acceptedEvent (index : Fin modal.length) (X : Base (algebra plan.snapshot.language))
     (input : (diagram.input index).obj X)

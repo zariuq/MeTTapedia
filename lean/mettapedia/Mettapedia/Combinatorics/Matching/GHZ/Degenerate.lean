@@ -233,11 +233,11 @@ theorem fan_relation (W : Sym2 (V × Fin 3) → ℂ)
   rw [← Finset.sum_subset hsub]
   · rw [hT, Finset.sum_insert hvimg,
       Finset.sum_image (fun j _ k _ h => hwinj h)]
-    congr 1
+    refine congrArg₂ (· + ·) ?_ ?_
     · rw [pairK_pin_indep W hvu α α 0 0 ψ]
     · refine Finset.sum_congr rfl fun j _ => ?_
       rw [pairK_pin_indep W (hwu j) α α 0 0 ψ]
-      congr 1
+      refine congrArg (· * pairK W u (wn j) 0 0 ψ) ?_
       rw [Finset.sum_eq_single_of_mem j (Finset.mem_univ j)
         (fun b _ hb => by rw [hcol j α b hb, mul_zero])]
       ring

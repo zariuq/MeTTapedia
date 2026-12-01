@@ -213,14 +213,14 @@ theorem neg_add (x y : Surreal) : -(add x y) = add (-x) (-y) := by
     rw [rightSum_eq_image, leftSum_eq_image, leftOptions_neg, leftOptions_neg,
       Set.image_union, Set.image_image, Set.image_image, Set.image_image,
       Set.image_image]
-    refine congrArg₂ (· ∪ ·) ?_ ?_
+    refine congrArg₂ (· ∪ · : Set Surreal → Set Surreal → Set Surreal) ?_ ?_
     · exact Set.image_congr fun r hr => neg_add r y
     · exact Set.image_congr fun r hr => neg_add x r
   have hB : (fun z => -z) '' leftSum x y = rightSum (-x) (-y) := by
     rw [leftSum_eq_image, rightSum_eq_image, rightOptions_neg, rightOptions_neg,
       Set.image_union, Set.image_image, Set.image_image, Set.image_image,
       Set.image_image]
-    refine congrArg₂ (· ∪ ·) ?_ ?_
+    refine congrArg₂ (· ∪ · : Set Surreal → Set Surreal → Set Surreal) ?_ ?_
     · exact Set.image_congr fun l hl => neg_add l y
     · exact Set.image_congr fun l hl => neg_add x l
   rw [hA, hB]

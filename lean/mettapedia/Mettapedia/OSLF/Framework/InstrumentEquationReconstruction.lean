@@ -52,7 +52,7 @@ theorem isClassBisimulation_reconstruction (opened : Policy Symbols)
       measure generators left = bound → relation (.term left) (.term right) → left = right := by
     intro bound
     induction bound using Nat.strong_induction_on with
-    | h bound inductionHypothesis =>
+    | ind bound inductionHypothesis =>
       intro left right measured relatedTerms
       obtain ⟨representative, represents, lean⟩ := lean_representative generators left
       cases representative with

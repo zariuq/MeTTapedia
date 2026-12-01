@@ -43,7 +43,7 @@ def trueWorld : Worldᵒᵖ := Opposite.op (Discrete.mk true)
 abbrev finiteFamily : DisplayedFamily.{0, 0, 0, 0} naturals where
   obj point := Fin (point.2 + 1)
   map arrow := TypeCat.ofHom fun value =>
-    Fin.cast (congrArg (fun n : Nat => n + 1) arrow.property) value
+    Fin.cast (congrArg (fun n : Nat => n + 1) arrow.map_val) value
   map_id _ := by ext value; rfl
   map_comp _ _ := by ext value; rfl
 
@@ -75,11 +75,11 @@ theorem theory_action_retains_the_parameter_and_name :
       (restrict exchange.functor domain).name.app falseWorld PUnit.unit = (1 : Nat) := ⟨rfl, rfl⟩
 
 theorem nonidentity_theory_changes_the_fibre :
-    domain.decoded.obj ⟨falseWorld, PUnit.unit⟩ = Fin 1 ∧
-      (restrict exchange.functor domain).decoded.obj ⟨falseWorld, PUnit.unit⟩ = Fin 2 := ⟨rfl, rfl⟩
+    domain.decoded.obj { obj := falseWorld, val := PUnit.unit } = Fin 1 ∧
+      (restrict exchange.functor domain).decoded.obj { obj := falseWorld, val := PUnit.unit } = Fin 2 := ⟨rfl, rfl⟩
 
 def suppliedPair : (DisplayedPresheafSigma.sigmaDisplayed domain.decoded codomain.decoded).obj
-    ⟨trueWorld, PUnit.unit⟩ :=
+    { obj := trueWorld, val := PUnit.unit } :=
   ⟨(⟨1, by decide⟩ : Fin 2), (⟨1, by decide⟩ : Fin 2)⟩
 
 noncomputable def sourceSumDecoder :=
@@ -87,32 +87,32 @@ noncomputable def sourceSumDecoder :=
     (eqToIso (C := DisplayedFamily base) (sigmaDecode domain codomain))
 
 noncomputable def retainedPair : (restrict exchange.functor (sigma domain codomain)).decoded.obj
-    ⟨falseWorld, PUnit.unit⟩ :=
-  sourceSumDecoder.inv.app ⟨falseWorld, PUnit.unit⟩ suppliedPair
+    { obj := falseWorld, val := PUnit.unit } :=
+  sourceSumDecoder.inv.app { obj := falseWorld, val := PUnit.unit } suppliedPair
 
 noncomputable def mappedPair :=
-  (sumIso exchange.functor domain codomain).hom.app ⟨falseWorld, PUnit.unit⟩ retainedPair
+  (sumIso exchange.functor domain codomain).hom.app { obj := falseWorld, val := PUnit.unit } retainedPair
 
 noncomputable def decodedPair :=
   (eqToIso (C := DisplayedFamily (exchange.functor.op ⋙ base))
     (sigmaDecode (restrict exchange.functor domain) (body exchange.functor domain codomain))).hom.app
-      ⟨falseWorld, PUnit.unit⟩ mappedPair
+      { obj := falseWorld, val := PUnit.unit } mappedPair
 
 theorem actual_pair_readout : decodedPair = suppliedPair := by
   have square := ConcreteCategory.congr_hom
     (NatTrans.congr_app (sum_decoder_square exchange.functor domain codomain)
-      ⟨falseWorld, PUnit.unit⟩) retainedPair
+      { obj := falseWorld, val := PUnit.unit }) retainedPair
   change decodedPair = (sumComparison
     exchange.functor base domain.decoded codomain.decoded).hom.app
-      ⟨falseWorld, PUnit.unit⟩ (sourceSumDecoder.hom.app ⟨falseWorld, PUnit.unit⟩ retainedPair)
+      { obj := falseWorld, val := PUnit.unit } (sourceSumDecoder.hom.app { obj := falseWorld, val := PUnit.unit } retainedPair)
     at square
   have cancelled := ConcreteCategory.congr_hom
-    (sourceSumDecoder.inv_hom_id_app ⟨falseWorld, PUnit.unit⟩) suppliedPair
+    (sourceSumDecoder.inv_hom_id_app { obj := falseWorld, val := PUnit.unit }) suppliedPair
   simp only [types_comp_apply, types_id_apply] at cancelled
-  change sourceSumDecoder.hom.app ⟨falseWorld, PUnit.unit⟩ retainedPair = suppliedPair
+  change sourceSumDecoder.hom.app { obj := falseWorld, val := PUnit.unit } retainedPair = suppliedPair
     at cancelled
   exact square.trans (congrArg ((sumComparison exchange.functor base
-    domain.decoded codomain.decoded).hom.app ⟨falseWorld, PUnit.unit⟩) cancelled)
+    domain.decoded codomain.decoded).hom.app { obj := falseWorld, val := PUnit.unit }) cancelled)
 
 theorem pair_witnesses_retained : decodedPair.1.val = 1 ∧ decodedPair.2.val = 1 := by
   rw [actual_pair_readout]
@@ -132,24 +132,24 @@ theorem product_inverse_is_for_the_canonical_map :
 the exact supplied dependent argument. -/
 theorem supplied_function_readout
     (function : (restrict exchange.functor (pi domain codomain)).decoded.obj
-      ⟨falseWorld, PUnit.unit⟩)
-    (argument : (restrict exchange.functor domain).decoded.obj ⟨falseWorld, PUnit.unit⟩) :
+      { obj := falseWorld, val := PUnit.unit })
+    (argument : (restrict exchange.functor domain).decoded.obj { obj := falseWorld, val := PUnit.unit }) :
     ((((DependentProductNativeComparison.nativeIso
         (restrictFamily exchange.functor base domain.decoded)).hom.app
       (displayedToTotalElements (restrictFamily exchange.functor base domain.decoded) ⋙
         (codomainFunctor exchange.functor base domain.decoded).obj codomain.decoded)).app
-      ⟨falseWorld, PUnit.unit⟩
+      { obj := falseWorld, val := PUnit.unit }
       ((piDecodeIso (restrict exchange.functor domain)
-        (body exchange.functor domain codomain)).hom.app ⟨falseWorld, PUnit.unit⟩
-        ((productMap exchange.functor domain codomain).app ⟨falseWorld, PUnit.unit⟩
-          function))).app ⟨falseWorld, PUnit.unit⟩ (𝟙 _) argument) =
+        (body exchange.functor domain codomain)).hom.app { obj := falseWorld, val := PUnit.unit }
+        ((productMap exchange.functor domain codomain).app { obj := falseWorld, val := PUnit.unit }
+          function))).app { obj := falseWorld, val := PUnit.unit } (𝟙 _) argument) =
     ((((DependentProductNativeComparison.nativeIso domain.decoded).hom.app
       (displayedToTotalElements domain.decoded ⋙ codomain.decoded)).app
-      ⟨trueWorld, PUnit.unit⟩
-      ((piDecodeIso domain codomain).hom.app ⟨trueWorld, PUnit.unit⟩ function)).app
-      ⟨trueWorld, PUnit.unit⟩ (𝟙 _) argument) := by
+      { obj := trueWorld, val := PUnit.unit }
+      ((piDecodeIso domain codomain).hom.app { obj := trueWorld, val := PUnit.unit } function)).app
+      { obj := trueWorld, val := PUnit.unit } (𝟙 _) argument) := by
   exact product_future_readout exchange.functor domain codomain
-    ⟨falseWorld, PUnit.unit⟩ ⟨falseWorld, PUnit.unit⟩ (𝟙 _) function argument
+    { obj := falseWorld, val := PUnit.unit } { obj := falseWorld, val := PUnit.unit } (𝟙 _) function argument
 
 /-- At a supplied point the complete dependent pair is recovered through
 the canonical sum comparison and the independent native sum decoder. -/
@@ -157,8 +157,8 @@ theorem mapped_pair_readout :
     HEq decodedPair suppliedPair := heq_of_eq actual_pair_readout
 
 theorem omitting_the_world_change_changes_the_type :
-    (restrict exchange.functor domain).decoded.obj ⟨falseWorld, PUnit.unit⟩ ≠
-      domain.decoded.obj ⟨falseWorld, PUnit.unit⟩ := by
+    (restrict exchange.functor domain).decoded.obj { obj := falseWorld, val := PUnit.unit } ≠
+      domain.decoded.obj { obj := falseWorld, val := PUnit.unit } := by
   intro same
   have cards := congrArg Nat.card same
   change Nat.card (Fin 2) = Nat.card (Fin 1) at cards

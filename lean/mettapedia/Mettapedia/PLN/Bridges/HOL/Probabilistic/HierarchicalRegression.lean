@@ -49,16 +49,15 @@ noncomputable abbrev empiricalPairModelSpace : ModelSpace FixtureBase FixtureCon
 
 noncomputable abbrev empiricalPairMeasure :
     MeasureTheory.Measure empiricalPairModelSpace.Idx :=
-  (PMF.ofMultiset empiricalPair empiricalPair_ne_zero).toMeasure
+  MeasureTheory.Measure.ofMultiset empiricalPair
 
 noncomputable instance : MeasureTheory.IsProbabilityMeasure empiricalPairMeasure := by
   classical
   change @MeasureTheory.IsProbabilityMeasure
     (HenkinModel FixtureBase FixtureConst)
     empiricalPairModelSpace.instMeasurableSpace
-    (PMF.ofMultiset empiricalPair empiricalPair_ne_zero).toMeasure
-  exact PMF.toMeasure.isProbabilityMeasure
-    (PMF.ofMultiset empiricalPair empiricalPair_ne_zero)
+    (MeasureTheory.Measure.ofMultiset empiricalPair)
+  exact isProbabilityMeasure_ofMultiset empiricalPair empiricalPair_ne_zero
 
 /-- Positive infinitary canary: the hierarchical constant-measure special case
 recovers the existing `Nat`-indexed geometric regression exactly. -/

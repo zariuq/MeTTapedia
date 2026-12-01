@@ -1580,7 +1580,6 @@ theorem compositeFamilyTransformation_naturality_hom_substitution
         Functor.whiskerLeft_app, Functor.whiskerRight_app,
         Functor.associator_hom_app, Functor.associator_inv_app,
         Cat.Hom.isoMk_hom, Iso.refl_hom]
-      erw [Category.id_comp, Category.comp_id]
     have innerComponent :
         ((Pseudofunctor.StrongTrans.vcomp first.family prewhiskered
           ).naturality sourceArrow).hom.toNatTrans.app A =
@@ -1602,7 +1601,6 @@ theorem compositeFamilyTransformation_naturality_hom_substitution
         NatTrans.comp_app, Functor.whiskerLeft_app,
         Functor.whiskerRight_app, Functor.associator_hom_app,
         Functor.associator_inv_app]
-      erw [Category.id_comp]
       rfl
     change
       (((Pseudofunctor.StrongTrans.vcomp nested comparison).naturality

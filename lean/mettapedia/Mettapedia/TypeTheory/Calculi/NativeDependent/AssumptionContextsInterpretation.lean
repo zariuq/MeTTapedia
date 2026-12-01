@@ -101,7 +101,12 @@ theorem legacy_weaken {n : Nat} (scope : Scope Constant Predicate n)
       reindexDisplayed
         (totalProjection (ObjectInterpretation.objectFamily D (context D constants predicates scope)))
         (legacyFamily D constants predicates scope formula) := by
-  change reindexDisplayed (_ ≫ _) _ = reindexDisplayed (_ ≫ _) _
+  change reindexDisplayed (tuple D constants predicates (.object scope) ≫
+      ObjectInterpretation.substitution D constants ObjectSubstitution.weaken)
+      (PresheafInterpretation.family D constants predicates formula) =
+    reindexDisplayed (totalProjection (ObjectInterpretation.objectFamily D (context D constants predicates scope)) ≫
+      tuple D constants predicates scope)
+      (PresheafInterpretation.family D constants predicates formula)
   rw [tuple_weaken]
 
 /-- Each proof variable denotes the evidence at its actual binding position.

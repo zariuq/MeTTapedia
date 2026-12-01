@@ -74,12 +74,14 @@ def pointCoding : ArgumentCoding (Families.observedBase profile).Elements where
   graph point := AccessiblePointedGraph.kpairGraph (worlds.graph point.1)
     ((classCoding profile point.1).graph point.2)
   injective := by
-    rintro ⟨X, first⟩ ⟨Y, second⟩ same
+    intro a b same
+    cases a; rename_i X first
+    cases b; rename_i Y second
     dsimp only at same
     rw [AccessiblePointedGraph.mk_kpairGraph, AccessiblePointedGraph.mk_kpairGraph] at same
     have contexts : X = Y := worlds.injective (HSet.kpair_inj.mp same).1
     subst Y
-    exact Sigma.ext rfl (heq_of_eq ((classCoding profile X).injective (HSet.kpair_inj.mp same).2))
+    exact congrArg ((Families.observedBase profile).elementsMk X) ((classCoding profile X).injective (HSet.kpair_inj.mp same).2)
 
 def context : LabelledContext C where
   base := Families.observedBase profile
@@ -90,7 +92,7 @@ the actual descended source family. No fibre decoding is supplied. -/
 def input : MaterialFamily (context profile worlds) where
   family := Families.displayed profile graphs transport
   model point := PowerClassContextualMaterialization.powerClassModel
-    (familyGraph (fun source => graphs ⟨point.1, source⟩) point.2)
+    (familyGraph (fun source => graphs (profile.sourceFace.elementsMk point.obj source)) point.val)
 
 def observedPoint (source : profile.sourceFace.Elements) : (context profile worlds).base.Elements :=
   (PowerClassPresheafDescent.classElements profile.sourceFace profile.classFace profile.observation).obj source
@@ -106,22 +108,24 @@ theorem input_value (point : (context profile worlds).base.Elements)
 theorem input_source_carrier (source : profile.sourceFace.Elements) :
     ((input profile worlds graphs transport).model (observedPoint profile worlds source)).carrier =
       HSet.mk (graphs source) :=
-  (familyGraph_decode (fun value => graphs ⟨source.1, value⟩)
-    (classOf (profile.observation.app source.1) source.2)).trans
-      (family_beta (profile.observation.app source.1) (fun value => graphs ⟨source.1, value⟩)
-        (transport.invariant source.1) source.2)
+  (familyGraph_decode (fun value => graphs (profile.sourceFace.elementsMk source.obj value))
+    (classOf (profile.observation.app source.obj) source.val)).trans
+      (family_beta (profile.observation.app source.obj) (fun value => graphs (profile.sourceFace.elementsMk source.obj value))
+        (transport.invariant source.obj) source.val)
 
 theorem observedPoint_eq_iff (X : Cᵒᵖ) (left right : (profile.theory X).Term) :
-    observedPoint profile worlds ⟨X, left⟩ = observedPoint profile worlds ⟨X, right⟩ ↔
+    observedPoint profile worlds (profile.sourceFace.elementsMk X left) =
+        observedPoint profile worlds (profile.sourceFace.elementsMk X right) ↔
       (profile.system X).Bisimilar left right := by
   constructor
   · intro same
     have classes : classOf (profile.observation.app X) left = classOf (profile.observation.app X) right :=
-      eq_of_heq ((Sigma.mk.inj_iff.mp same).2)
+      eq_of_heq (Sigma.mk.inj_iff.mp (congrArg (fun p : (Families.observedBase profile).Elements =>
+        (⟨p.obj, p.val⟩ : Σ o, (Families.observedBase profile).obj o)) same)).2
     exact (profile.observation_eq_iff X left right).mp ((classOf_eq_iff _ left right).mp classes)
   · intro related
-    exact Sigma.ext rfl (heq_of_eq ((classOf_eq_iff _ left right).mpr
-      ((profile.observation_eq_iff X left right).mpr related)))
+    exact congrArg ((Families.observedBase profile).elementsMk X) ((classOf_eq_iff _ left right).mpr
+      ((profile.observation_eq_iff X left right).mpr related))
 
 def Seeds (declared : LabelledContext C) : Type (u + 1) :=
   ULift.{u + 1} (PLift (declared = context profile worlds))
@@ -243,8 +247,8 @@ theorem source_support_kernel (domain : MaterialFamily (context profile worlds))
     (left right : profile.sourceFace.obj X) (related : (profile.system X).Bisimilar left right) :
     (left ∈ (Mettapedia.GSLT.Topos.support (sourceFamily profile worlds domain)).obj X ↔
       right ∈ (Mettapedia.GSLT.Topos.support (sourceFamily profile worlds domain)).obj X) := by
-  change Nonempty (domain.family.obj (observedPoint profile worlds ⟨X, left⟩)) ↔
-    Nonempty (domain.family.obj (observedPoint profile worlds ⟨X, right⟩))
+  change Nonempty (domain.family.obj (observedPoint profile worlds (profile.sourceFace.elementsMk X left))) ↔
+    Nonempty (domain.family.obj (observedPoint profile worlds (profile.sourceFace.elementsMk X right)))
   exact (observedPoint_eq_iff profile worlds X left right).mpr related ▸ Iff.rfl
 
 /-- Every generated family, including complete future functions and trees,
@@ -301,7 +305,8 @@ native classification for every interpreted generated family. -/
 theorem observed_generated_model :
     (∀ source, ((input profile worlds graphs transport).model (observedPoint profile worlds source)).carrier =
       HSet.mk (graphs source)) ∧
-    (∀ X left right, observedPoint profile worlds ⟨X, left⟩ = observedPoint profile worlds ⟨X, right⟩ ↔
+    (∀ X left right, observedPoint profile worlds (profile.sourceFace.elementsMk X left) =
+        observedPoint profile worlds (profile.sourceFace.elementsMk X right) ↔
       (profile.system X).Bisimilar left right) ∧
     (∀ point, HSet.lift (((input profile worlds graphs transport).pi (body profile worlds graphs transport) arrows).model point).carrier ∈
         enclosure (Seeds profile worlds) (seedModel profile worlds graphs transport) arrows (context profile worlds) point ∧

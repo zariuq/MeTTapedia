@@ -36,7 +36,7 @@ abbrev programs : Worldᵒᵖ ⥤ Type where
 abbrev finiteFamily : DisplayedFamily programs where
   obj point := Fin (point.2 + 2)
   map arrow := TypeCat.ofHom fun value =>
-    Fin.cast (congrArg (fun n : Nat => n + 2) arrow.property) value
+    Fin.cast (congrArg (fun n : Nat => n + 2) arrow.map_val) value
   map_id _ := by ext value; rfl
   map_comp _ _ := by ext value; rfl
 
@@ -56,7 +56,7 @@ def oneSection : argument.decoded.sections where
     rfl
 
 theorem oneSatisfies (world : Worldᵒᵖ) (n : programs.obj world) :
-    (⟨n, oneSection.val ⟨world, n⟩⟩ : (totalSpace argument.decoded).obj world) ∈
+    (⟨n, oneSection.val { obj := world, val := n }⟩ : (totalSpace argument.decoded).obj world) ∈
       selectOne.obj world := rfl
 
 noncomputable def introduced := intro argument selectOne oneSection oneSatisfies
@@ -65,7 +65,7 @@ theorem actual_introduction_retains_the_term : forget argument selectOne introdu
   beta argument selectOne oneSection oneSatisfies
 
 theorem introduced_readout (n : Nat) :
-    (forget argument selectOne introduced).val ⟨world, n⟩ = (⟨1, by omega⟩ : Fin (n + 2)) := by
+    (forget argument selectOne introduced).val { obj := world, val := n } = (⟨1, by omega⟩ : Fin (n + 2)) := by
   rw [actual_introduction_retains_the_term]
   rfl
 
@@ -74,10 +74,10 @@ def advance : programs ⟶ programs where
   naturality := by intros; rfl
 
 theorem actual_substitution_changes_the_fibre (n : Nat) :
-    (argument.reindex advance).decoded.obj ⟨world, n⟩ = Fin (n + 3) := rfl
+    (argument.reindex advance).decoded.obj { obj := world, val := n } = Fin (n + 3) := rfl
 
 theorem omitted_substitution_has_the_wrong_fibre :
-    (argument.reindex advance).decoded.obj ⟨world, 0⟩ ≠ argument.decoded.obj ⟨world, 0⟩ := by
+    (argument.reindex advance).decoded.obj { obj := world, val := 0 } ≠ argument.decoded.obj { obj := world, val := 0 } := by
   change Fin 3 ≠ Fin 2
   intro same
   have card := Fintype.card_congr (Equiv.cast same)

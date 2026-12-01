@@ -9,8 +9,8 @@ import Mathlib.Algebra.Order.Field.Basic
 import Mathlib.Topology.Instances.ENNReal.Lemmas
 import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
 import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
-import Mathlib.Computability.TuringMachine
-import Mathlib.Computability.TMConfig
+import Mathlib.Computability.TuringMachine.PostTuringMachine
+import Mathlib.Computability.TuringMachine.Config
 import Mettapedia.UniversalAI.BayesianAgents
 import Mettapedia.UniversalAI.TimeBoundedAIXI.ProofEnumeration
 import Mettapedia.UniversalAI.TimeBoundedAIXI.ProofEnumerationOracle

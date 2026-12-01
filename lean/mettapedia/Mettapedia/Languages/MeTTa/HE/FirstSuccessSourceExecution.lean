@@ -1,4 +1,5 @@
 import Mettapedia.Languages.MeTTa.HE.FirstSuccessContinuationPaths
+import Batteries.Tactic.OpenPrivate
 import Mettapedia.Languages.MeTTa.HE.FirstSuccessLeafEvaluation
 import Mettapedia.Languages.MeTTa.HE.FirstSuccessSourceScan
 import Mettapedia.Languages.MeTTa.HE.NativeArgumentControlHistory

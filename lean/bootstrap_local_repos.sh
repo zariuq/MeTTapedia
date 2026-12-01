@@ -41,96 +41,107 @@ clone_or_sync_repo() {
   if [ -n "$upstream_url" ] && git -C "$dest" remote get-url upstream >/dev/null 2>&1; then
     git -C "$dest" remote set-url upstream "$upstream_url"
   elif [ -n "$upstream_url" ]; then
-      git -C "$dest" remote add upstream "$upstream_url"
+    git -C "$dest" remote add upstream "$upstream_url"
   fi
 
   if [ -n "$pinned_rev" ] && [ "$cloned_now" -eq 1 ]; then
     if ! git -C "$dest" cat-file -e "${pinned_rev}^{commit}" 2>/dev/null; then
-      if ! git -C "$dest" fetch origin "$pinned_rev"; then
-        [ -n "$upstream_url" ] || return 1
-        git -C "$dest" fetch upstream "$pinned_rev"
-      fi
+      git -C "$dest" fetch origin "$pinned_rev" || true
     fi
+    if ! git -C "$dest" cat-file -e "${pinned_rev}^{commit}" 2>/dev/null; then
+      git -C "$dest" fetch --tags origin || true
+    fi
+    if ! git -C "$dest" cat-file -e "${pinned_rev}^{commit}" 2>/dev/null && [ -n "$upstream_url" ]; then
+      git -C "$dest" fetch upstream "$pinned_rev" || true
+    fi
+    if ! git -C "$dest" cat-file -e "${pinned_rev}^{commit}" 2>/dev/null && [ -n "$upstream_url" ]; then
+      git -C "$dest" fetch --tags upstream || true
+    fi
+    if ! git -C "$dest" cat-file -e "${pinned_rev}^{commit}" 2>/dev/null && [ -n "$upstream_url" ]; then
+      git -C "$dest" fetch upstream
+    fi
+    git -C "$dest" cat-file -e "${pinned_rev}^{commit}" 2>/dev/null || return 1
     git -C "$dest" checkout -B "$work_branch" "$pinned_rev"
     echo "pinned $rel_path -> $work_branch @ ${pinned_rev:0:12}"
   fi
 
-  if [ "$cloned_now" -eq 1 ]; then
-    python3 "$script_dir/upgrades/4.33.1/replay.py" "$rel_path" "$replay_mode"
+  if [ "$cloned_now" -eq 1 ] && [ "$replay_mode" != "none" ]; then
+    python3 "$script_dir/upgrades/4.36.0/replay.py" "$rel_path" "$replay_mode"
   fi
 }
 
-# Editable dependencies start from published commits. Recorded overlays are
-# applied only where the corresponding published integration commit does not
-# yet exist; source fingerprints verify every newly prepared checkout.
+# Editable dependencies start from published commits. Clean upstream v4.36.0
+# checkouts are verified read-only (`--verify`); forward-ported repositories
+# apply their recorded Lean 4.36.0 migration patch (`--apply`) and verify every
+# tracked source fingerprint.
 clone_or_sync_repo "externals/Foundation" "lean-upgrade/tauceti-lean__externals__Foundation" \
-  "d37fa8cc888c2417d0aa04aed3ff238f2f76342b" "lean-upgrade/tauceti-lean__externals__Foundation" \
+  "d37fa8cc888c2417d0aa04aed3ff238f2f76342b" "main-lean-4.36.0" \
   "git@github.com:zariuq/Foundation.git" \
-  "https://github.com/FormalizedFormalLogic/Foundation.git"
+  "https://github.com/FormalizedFormalLogic/Foundation.git" "--apply"
 clone_or_sync_repo "externals/exchangeability" "lean-upgrade/tauceti-lean__externals__exchangeability" \
-  "715a9df61e8cb4ede79e2adde95dc958f5cf9278" "lean-upgrade/tauceti-lean__externals__exchangeability" \
+  "715a9df61e8cb4ede79e2adde95dc958f5cf9278" "main-lean-4.36.0" \
   "git@github.com:zariuq/exchangeability.git" \
-  "https://github.com/cameronfreer/exchangeability.git"
+  "https://github.com/cameronfreer/exchangeability.git" "--apply"
 clone_or_sync_repo "externals/Metatheory" "lean-upgrade/tauceti-lean__externals__Metatheory" \
-  "9bcb1f996378fb88d1389b9b7d2ae24c8b73ded2" "lean-upgrade/tauceti-lean__externals__Metatheory" \
+  "9bcb1f996378fb88d1389b9b7d2ae24c8b73ded2" "main-lean-4.36.0" \
   "git@github.com:zariuq/Metatheory.git" \
-  "https://github.com/Arthur742Ramos/Metatheory.git"
+  "https://github.com/Arthur742Ramos/Metatheory.git" "--apply"
 clone_or_sync_repo "externals/certifyingDatalog" "lean-upgrade/tauceti-lean__externals__certifyingDatalog" \
-  "242c273d773265b677868658398d8a35e78b1d5f" "lean-upgrade/tauceti-lean__externals__certifyingDatalog" \
+  "5e8f3d5f6dd1cbe6405da4dbabd05f5e562d3b45" "main-lean-4.36.0" \
   "git@github.com:zariuq/CertifyingDatalog.git" \
-  "https://github.com/knowsys/CertifyingDatalog.git"
+  "https://github.com/knowsys/CertifyingDatalog.git" "--verify"
 clone_or_sync_repo "externals/ordered_semigroups" "lean-upgrade/tauceti-lean__externals__ordered_semigroups" \
-  "30a63c14fac5a7c14b49f69668a963f4d9388d1a" "lean-upgrade/tauceti-lean__externals__ordered_semigroups" \
+  "30a63c14fac5a7c14b49f69668a963f4d9388d1a" "main-lean-4.36.0" \
   "git@github.com:zariuq/OrderedSemigroups.git" \
-  "https://github.com/ericluap/OrderedSemigroups.git"
+  "https://github.com/ericluap/OrderedSemigroups.git" "--apply"
 clone_or_sync_repo "externals/provenance" "lean-upgrade/tauceti-lean__externals__provenance" \
-  "69ca3c5232338e27dc9600a37fd827158715572e" "lean-upgrade/tauceti-lean__externals__provenance" \
+  "e129074e768f217dda611fda43fb47741d868af1" "main-lean-4.36.0" \
   "git@github.com:zariuq/provenance-lean.git" \
-  "https://github.com/PierreSenellart/provenance-lean.git"
+  "https://github.com/PierreSenellart/provenance-lean.git" "--verify"
 clone_or_sync_repo "externals/lean4lean" "lean-upgrade/tauceti-lean__externals__lean4lean" \
-  "8c2a13400be28a96a89072be1f0296e0edbf2d6c" "lean-upgrade/tauceti-lean__externals__lean4lean" \
+  "23fd0341e823a332ce5df21a1897c8afcbf34471" "main-lean-4.36.0" \
   "git@github.com:zariuq/lean4lean.git" \
-  "https://github.com/digama0/lean4lean.git"
+  "https://github.com/digama0/lean4lean.git" "--verify"
 clone_or_sync_repo "externals/mm-lean4" "lean-upgrade/tauceti-lean__externals__mm-lean4" \
   "124dfbe1d65993255f0e5de2f6eea5c28c66726b" "lean-upgrade/tauceti-lean__externals__mm-lean4" \
   "git@github.com:zariuq/mm-lean4.git" \
-  "https://github.com/digama0/mm-lean4.git"
+  "https://github.com/digama0/mm-lean4.git" "none"
 
 clone_or_sync_repo "standalone/mm-lean4" "lean-upgrade/tauceti-lean__standalone__mm-lean4" \
-  "e031768460d5c1053c5e0d540b10560a9618fae3" "lean-upgrade/tauceti-lean__standalone__mm-lean4" \
+  "8502f6515012dac0b60d7a0c2117d3146ae17119" "main-lean-4.36.0" \
   "git@github.com:zariuq/mm-lean4.git" \
-  "https://github.com/digama0/mm-lean4.git"
+  "https://github.com/digama0/mm-lean4.git" "--apply"
 clone_or_sync_repo "standalone/ks-foundations-of-inference" "main" \
-  "c19eba7d5e0b57d66f13687ed40f58863e1950e5" "main" \
-  "git@github.com:zariuq/ks-foundations-of-inference.git"
+  "c19eba7d5e0b57d66f13687ed40f58863e1950e5" "main-lean-4.36.0" \
+  "git@github.com:zariuq/ks-foundations-of-inference.git" "" "--apply"
 
 clone_or_sync_repo "externals/TauCeti" "lean-upgrade/4.33.1" \
-  "96e6fcc5d7ce99124826f8e0f13ed151d6c2abbf" "lean-upgrade/4.33.1" \
+  "d91980bdc255e6e50506be147ad9bcb88eb9fcc0" "main-lean-4.36.0" \
   "git@github.com:zariuq/TauCeti.git" \
-  "https://github.com/TauCetiProject/TauCeti.git"
+  "https://github.com/TauCetiProject/TauCeti.git" "--verify"
 
 clone_or_sync_repo "externals/doc-gen4-tauceti" "lean-upgrade/tauceti-docgen" \
   "932691f4ada44325a66733f309c3be773dc55195" "lean-upgrade/tauceti-docgen" \
-  "git@github.com:zariuq/doc-gen4.git"
+  "git@github.com:zariuq/doc-gen4.git" "" "none"
 
 if [ "$with_leatta" -eq 1 ]; then
   clone_or_sync_repo "externals/LeaTTa" "metatheory" \
     "63cba425c9cfd4caf4fe000f354e4bcfc382425d" "integration/shared-metta-atom-local" \
-    "git@github.com:zariuq/LeaTTa.git" "https://github.com/MesTTo/LeaTTa.git" "--apply"
+    "git@github.com:zariuq/LeaTTa.git" "https://github.com/MesTTo/LeaTTa.git" "none"
 
   clone_or_sync_repo "externals/LeaTTa-vanilla" "lean-upgrade/tauceti-lean__externals__LeaTTa-vanilla" \
     "c21680176fc31e1636bcd3cfc71d750e22f6569b" "lean-upgrade/tauceti-lean__externals__LeaTTa-vanilla" \
-    "git@github.com:zariuq/LeaTTa.git"
+    "git@github.com:zariuq/LeaTTa.git" "" "none"
 
   echo "optional LeaTTa integrations prepared; run $script_dir/build_leatta_integration.sh"
 else
   echo "skip optional LeaTTa integrations (pass --with-leatta to prepare them)"
 fi
 
-# Polynomial functors and their local CSLib dependency are ordinary inputs.
+# Polynomial functors and their local CSLib dependency are clean upstream v4.36.0 inputs.
 clone_or_sync_repo "externals/cslib" "main" \
-  "98e395a701f2027a413ad24729e1a11a6c772eb4" "main-lean-4.33.1" \
-  "https://github.com/leanprover/cslib.git"
+  "22b39634cb3dc80d829683ad1f65c5680b722309" "main-lean-4.36.0" \
+  "https://github.com/leanprover/cslib.git" "" "--verify"
 clone_or_sync_repo "externals/PolyFun" "main" \
-  "997828ce4c04ccdc01f5f199069e26a6195ef6e7" "main-lean-4.33.1" \
-  "https://github.com/Verified-zkEVM/PolyFun.git"
+  "4b1acb6f708d957e083d9eb58d1509cc05876b7d" "main-lean-4.36.0" \
+  "https://github.com/Verified-zkEVM/PolyFun.git" "" "--verify"

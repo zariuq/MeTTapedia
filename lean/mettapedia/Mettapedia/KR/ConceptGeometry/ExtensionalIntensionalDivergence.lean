@@ -690,7 +690,7 @@ theorem formConjointConcept_isClosed_iff
 
 /-- The closure-added intent beyond the raw posit: attributes scrutable from the
 common extent but not explicit in the conjunction itself. -/
-def scrutabilityGap
+noncomputable def scrutabilityGap
     (G : EvidenceGate Q) (M : Obj → Attr → Q)
     (A B : FormedConcept G M) : Set Attr :=
   (formedMeet G M A B).1.intent \ (formConjointConcept A.1 B.1).intent

@@ -66,15 +66,8 @@ theorem ravenInduction_bayesInversion_admissible (R M : ℕ) (hR : 0 < R) :
   have hbase_le_one : (R : ℝ) / ((R : ℝ) + (M : ℝ)) ≤ 1 := by
     rw [div_le_one hden_pos]
     exact_mod_cast Nat.le_add_right R M
-  constructor <;> try constructor <;> try constructor <;> try constructor <;>
-    try constructor <;> try constructor
-  · norm_num
-  · norm_num
-  · exact hbase_nonneg
-  · exact hbase_le_one
-  · norm_num
-  · norm_num
-  · simpa using hbase_le_one
+  refine ⟨by norm_num, by norm_num, hbase_nonneg, hbase_le_one,
+    by norm_num, by norm_num, by simpa using hbase_le_one⟩
 
 /-- The inverse Raven induction strength is exactly guarded Bayes inversion of
 the forward `Raven -> Black` strength through the observed base rate. -/

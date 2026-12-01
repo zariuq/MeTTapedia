@@ -34,7 +34,7 @@ noncomputable section
 
 def varyingInterface : naturals ⟶ tuple where
   app world := TypeCat.ofHom fun input =>
-    ⟨⟨PUnit.unit, identityFunction.val ⟨world, PUnit.unit⟩⟩, input⟩
+    ⟨⟨PUnit.unit, identityFunction.val { obj := world, val := PUnit.unit }⟩, input⟩
   naturality := by
     intro first second arrow
     apply ConcreteCategory.hom_ext
@@ -43,8 +43,7 @@ def varyingInterface : naturals ⟶ tuple where
     · apply Sigma.ext
       · rfl
       · exact heq_of_eq (identityFunction.property
-          (CategoryOfElements.homMk (F := empty)
-            ⟨first, PUnit.unit⟩ ⟨second, PUnit.unit⟩ arrow rfl)).symm
+          (Functor.Elements.homMk (F := empty) (x := { obj := first, val := PUnit.unit }) (y := { obj := second, val := PUnit.unit }) arrow rfl)).symm
     · rfl
 
 def varyingInterpretation :
@@ -93,9 +92,9 @@ theorem substituted_branch_retains_the_actual_input (point : naturals.Elements) 
   exact checked_branch_at_varying_input (successor.mapElements.obj point)
 
 theorem successor_changes_result_fibre (world : ContextCategoryᵒᵖ) :
-    tupleMotive.decoded.obj (varyingInterface.mapElements.obj ⟨world, (0 : Nat)⟩) = Fin 1 ∧
+    tupleMotive.decoded.obj (varyingInterface.mapElements.obj { obj := world, val := (0 : Nat) }) = Fin 1 ∧
       tupleMotive.decoded.obj
-        (varyingInterface.mapElements.obj (successor.mapElements.obj ⟨world, (0 : Nat)⟩)) = Fin 2 :=
+        (varyingInterface.mapElements.obj (successor.mapElements.obj { obj := world, val := (0 : Nat) })) = Fin 2 :=
   ⟨rfl, rfl⟩
 
 theorem certificate_comparison_keeps_the_branch_tree (point : naturals.Elements) :
@@ -109,8 +108,8 @@ theorem certificate_comparison_recovers_checked_value (point : naturals.Elements
   substituted_branch_retains_the_actual_input point
 
 theorem erasing_interface_input_changes_the_checked_answer (world : ContextCategoryᵒᵖ) :
-    (branch.val (varyingInterface.mapElements.obj (successor.mapElements.obj ⟨world, (0 : Nat)⟩))).val ≠
-      (branch.val (varyingInterface.mapElements.obj (erased.mapElements.obj ⟨world, (0 : Nat)⟩))).val := by
+    (branch.val (varyingInterface.mapElements.obj (successor.mapElements.obj { obj := world, val := (0 : Nat) }))).val ≠
+      (branch.val (varyingInterface.mapElements.obj (erased.mapElements.obj { obj := world, val := (0 : Nat) }))).val := by
   change (1 : Nat) ≠ 0
   exact Nat.one_ne_zero
 

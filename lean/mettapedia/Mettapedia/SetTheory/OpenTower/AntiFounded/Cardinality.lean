@@ -38,9 +38,8 @@ inaccessible. -/
 theorem mk_pointedGraphs_lt {κ : Cardinal.{u}} (hκ : κ.IsInaccessible) {α : Type u}
     (h : #α < κ) : #((α → α → Prop) × α) < κ := by
   have graphs : #(α → α → Prop) = 2 ^ (#α * #α) := by
-    rw [mk_congr (Equiv.curry α α Prop).symm]
-    change #(Set (α × α)) = _
-    rw [mk_set, mk_prod, lift_id]
+    rw [mk_congr (Equiv.curry α α Prop).symm, mk_arrow, mk_Prop, mk_prod]
+    simp
   rw [mk_prod, lift_id, lift_id, graphs]
   exact mul_lt_of_lt hκ.aleph0_lt.le
     (hκ.isStrongLimit.isStrongPrelimit (mul_lt_of_lt hκ.aleph0_lt.le h h)) h

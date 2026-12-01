@@ -80,8 +80,6 @@ theorem wrong_junction_rejected :
 theorem strengthened_bound_rejected :
     check chain ⟨0, 2, 0⟩ (.weaken 0 (.edge 0 2)) = false := by
   norm_num [check, infer, Tolerance.distance, Fin.ext_iff]
-  intro equal
-  cases equal
 
 theorem wrong_requested_endpoints_rejected :
     check chain ⟨0, 2, 0⟩ (.refl 0) = false := by decide

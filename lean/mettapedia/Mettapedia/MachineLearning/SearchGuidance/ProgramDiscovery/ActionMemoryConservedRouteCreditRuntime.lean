@@ -319,9 +319,9 @@ def ConservedRouteCreditRuntimeFixture.check
 theorem ConservedRouteCreditRuntimeFixture.check_eq_true_iff
     (fixture : ConservedRouteCreditRuntimeFixture) :
     fixture.check = true ↔ fixture.Valid := by
-  simp [ConservedRouteCreditRuntimeFixture.check,
-    ConservedRouteCreditRuntimeFixture.Valid]
-  tauto
+  simp only [ConservedRouteCreditRuntimeFixture.check,
+    ConservedRouteCreditRuntimeFixture.Valid, Bool.and_eq_true, beq_iff_eq,
+    decide_eq_true_eq, List.all_eq_true, and_assoc]
 
 /-! ## General positive and negative transition facts -/
 

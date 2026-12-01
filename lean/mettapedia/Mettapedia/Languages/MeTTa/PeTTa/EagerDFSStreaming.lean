@@ -1215,6 +1215,7 @@ theorem rowsToGoals_push (atoms : Ptr → Option Atom) (active : List Row) (row 
   | none => rfl
   | some occurrences =>
       cases pending : sourceGoals occurrences <;> simp_all [sourceGoals]
+      cases List.mapM (fun occurrence => occurrence.request.goal) occurrences <;> rfl
 
 /-- The raw native checkpoint retains the complete binding record, all goal
 fields, occurrence identities and enclosing scope state. A supplied scalar/

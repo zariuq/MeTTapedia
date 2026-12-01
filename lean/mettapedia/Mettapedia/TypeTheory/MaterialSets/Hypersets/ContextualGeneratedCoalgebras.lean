@@ -134,12 +134,12 @@ theorem coalgebra_transport {first second : D} (step : first ⟶ second)
     (receipt : (family A coalgebra enumeration root).obj first)
     (future : Future.Objects second) (argument : A.obj future.1) :
     (coalgebra.app second ((endpoint A coalgebra enumeration root).app second
-      ((family A coalgebra enumeration root).map step receipt))).val.holds ⟨future, argument⟩ ↔
+      ((family A coalgebra enumeration root).map step receipt))).val.holds { obj := future, val := argument } ↔
     (coalgebra.app first ((endpoint A coalgebra enumeration root).app first receipt)).val.holds
-      ⟨⟨future.1, step ≫ future.2⟩, argument⟩ := by
+      { obj := ⟨future.1, step ≫ future.2⟩, val := argument } := by
   have same := (coalgebra.naturality step ((endpoint A coalgebra enumeration root).app first receipt)).trans
     (congrArg (coalgebra.app second) ((endpoint A coalgebra enumeration root).naturality step receipt))
-  exact Iff.of_eq (congrArg (fun power : CoveredFuturePowerFamilies.Power A second => power.val.holds ⟨future, argument⟩) same).symm
+  exact Iff.of_eq (congrArg (fun power : CoveredFuturePowerFamilies.Power A second => power.val.holds { obj := future, val := argument }) same).symm
 
 /-- The generated coalgebra uses the actual small truth subtype as its
 enumeration. No original enumeration is selected by this definition. -/
@@ -152,43 +152,43 @@ def generatedCoalgebra : NaturalHom (family A coalgebra enumeration root)
     apply Subtype.ext
     apply CoveredFuturePowerFamilies.Predicate.ext
     intro argument
-    exact (coalgebra_transport A coalgebra enumeration root step receipt argument.1
-      ((endpoint A coalgebra enumeration root).app argument.1.1 argument.2)).symm
+    exact (coalgebra_transport A coalgebra enumeration root step receipt argument.obj
+      ((endpoint A coalgebra enumeration root).app argument.obj.1 argument.val)).symm
 
 theorem generated_truth (point : D) (receipt : (family A coalgebra enumeration root).obj point)
     (future : CoveredFuturePowerFamilies.Arguments (family A coalgebra enumeration root) point) :
     ((generatedCoalgebra A coalgebra enumeration root).app point receipt).val.holds future ↔
     (coalgebra.app point ((endpoint A coalgebra enumeration root).app point receipt)).val.holds
-      ⟨future.1, (endpoint A coalgebra enumeration root).app future.1.1 future.2⟩ := Iff.rfl
+      { obj := future.obj, val := (endpoint A coalgebra enumeration root).app future.obj.1 future.val } := Iff.rfl
 
 /-- Every original future successor has an actual generated receipt at that
 same future context, with its complete endpoint value preserved. -/
 theorem forward_cover (point : D) (receipt : (family A coalgebra enumeration root).obj point)
     (future : Future.Objects point) (argument : A.obj future.1) :
     (coalgebra.app point ((endpoint A coalgebra enumeration root).app point receipt)).val.holds
-      ⟨future, argument⟩ ↔
+      { obj := future, val := argument } ↔
     ∃ child : (family A coalgebra enumeration root).obj future.1,
-      ((generatedCoalgebra A coalgebra enumeration root).app point receipt).val.holds ⟨future, child⟩ ∧
+      ((generatedCoalgebra A coalgebra enumeration root).app point receipt).val.holds { obj := future, val := child } ∧
         (endpoint A coalgebra enumeration root).app future.1 child = argument := by
   constructor
   · intro available
     let oldState := endState A coalgebra enumeration root receipt.1
     let oldFuture : Future.Objects oldState.1 := ⟨future.1, receipt.2 ≫ future.2⟩
     have same := coalgebra.naturality receipt.2 oldState.2
-    have oldTruth : (coalgebra.app oldState.1 oldState.2).val.holds ⟨oldFuture, argument⟩ :=
-      Eq.mpr (congrArg (fun power : CoveredFuturePowerFamilies.Power A point => power.val.holds ⟨future, argument⟩) same) available
+    have oldTruth : (coalgebra.app oldState.1 oldState.2).val.holds { obj := oldFuture, val := argument } :=
+      Eq.mpr (congrArg (fun power : CoveredFuturePowerFamilies.Power A point => power.val.holds { obj := future, val := argument }) same) available
     obtain ⟨code, codeValue⟩ := ((enumeration oldState.1 oldState.2).covered oldFuture argument).mp oldTruth
     let child := childReceipt A coalgebra enumeration root receipt.1 oldFuture code
     have childValue : (endpoint A coalgebra enumeration root).app future.1 child = argument :=
       (endpoint_childReceipt A coalgebra enumeration root receipt.1 oldFuture code).trans codeValue
     refine ⟨child, ?_, childValue⟩
     change (coalgebra.app point ((endpoint A coalgebra enumeration root).app point receipt)).val.holds
-      ⟨future, (endpoint A coalgebra enumeration root).app future.1 child⟩
+      { obj := future, val := (endpoint A coalgebra enumeration root).app future.1 child }
     rw [childValue]
     exact available
   · rintro ⟨child, available, same⟩
     change (coalgebra.app point ((endpoint A coalgebra enumeration root).app point receipt)).val.holds
-      ⟨future, (endpoint A coalgebra enumeration root).app future.1 child⟩ at available
+      { obj := future, val := (endpoint A coalgebra enumeration root).app future.1 child } at available
     rw [same] at available
     exact available
 
@@ -205,18 +205,18 @@ theorem coalgebra_square :
   intro argument
   constructor
   · rintro ⟨child, same, available⟩
-    exact (forward_cover A coalgebra enumeration root point receipt argument.1 argument.2).mpr
+    exact (forward_cover A coalgebra enumeration root point receipt argument.obj argument.val).mpr
       ⟨child, available, same⟩
   · intro available
     obtain ⟨child, available, same⟩ :=
-      (forward_cover A coalgebra enumeration root point receipt argument.1 argument.2).mp available
+      (forward_cover A coalgebra enumeration root point receipt argument.obj argument.val).mp available
     exact ⟨child, same, available⟩
 
 /-- Reachability allows actual context moves and admitted future children. -/
 def Step (source target : State A) : Prop :=
   (∃ move : source.1 ⟶ target.1, A.map move source.2 = target.2) ∨
   (∃ move : source.1 ⟶ target.1,
-    (coalgebra.app source.1 source.2).val.holds ⟨⟨target.1, move⟩, target.2⟩)
+    (coalgebra.app source.1 source.2).val.holds { obj := ⟨target.1, move⟩, val := target.2 })
 
 theorem path_next_step (state : State A)
     (branch : (pathSystem A coalgebra enumeration).Branch state) :
@@ -265,7 +265,7 @@ theorem reachable_covered (target : State A)
       obtain ⟨step, truth⟩ := admitted
       have generatedTruth :
           (coalgebra.app middle.1 ((endpoint A coalgebra enumeration root).app middle.1 receipt)).val.holds
-            ⟨⟨target.1, step⟩, target.2⟩ := by
+            { obj := ⟨target.1, step⟩, val := target.2 } := by
         rw [decoded]
         exact truth
       obtain ⟨child, _available, same⟩ :=

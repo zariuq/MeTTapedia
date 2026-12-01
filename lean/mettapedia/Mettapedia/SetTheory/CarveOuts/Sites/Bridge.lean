@@ -596,9 +596,9 @@ end Parallel
 /-- A monoid acting on a set, as a functor on the one-object category of the monoid. -/
 def actionValues {M : Type} [Monoid M] (X : Action Type M) : SingleObj M ⥤ Type where
   obj _ := X.V
-  map g := X.ρ g
-  map_id _ := X.ρ.map_one
-  map_comp f g := X.ρ.map_mul g f
+  map g := (X.ρ g).asHom
+  map_id _ := congrArg End.asHom X.ρ.map_one
+  map_comp f g := congrArg End.asHom (X.ρ.map_mul g f)
 
 /-- The monoid with one idempotent besides the identity. -/
 inductive Collapse : Type where

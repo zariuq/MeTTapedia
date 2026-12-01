@@ -196,7 +196,6 @@ theorem paired_joined_batch {T : Type} [Fintype T] [DecidableEq T]
   have h := (paired_batch (I := I) (J := J) p q (joinTarget join target) hn support).map join
   rw [joinTarget_pushforward join split roundtrip unique] at h
   convert h using 1
-  congr 2
 
 end Batches
 

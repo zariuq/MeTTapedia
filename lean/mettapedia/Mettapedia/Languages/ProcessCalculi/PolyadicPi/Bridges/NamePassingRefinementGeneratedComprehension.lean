@@ -35,8 +35,6 @@ variable {domain : Refinement.TypeExpr S n} {predicate : Refinement.PropExpr S (
 
 variable (target : Interpretation D context term (.comprehension domain predicate) compiledPrograms)
 
-local instance semanticCategory : Category target.semanticContext.1.Elements :=
-  categoryOfElements (target.semanticContext.1 : ContextCategoryᵒᵖ ⥤ Type)
 
 variable (A : NativeType target.semanticContext.1)
 variable (selected : Subfunctor ((Refinement.NativeModel ContextCategory).toCwf.ext

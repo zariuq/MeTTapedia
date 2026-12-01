@@ -103,15 +103,13 @@ theorem labelRoot_natural {first second : D} (arrival : first ⟶ second) (value
     advance branches labels arguments arrival (labelRoot branches labels arguments first value) =
       labelRoot branches labels arguments second (states.map arrival value) :=
   congrArg (fun node => (Node.label ⟨states.map arrival value, node⟩ : Node branches labels arguments second))
-    ((labelRoots labels).property (CategoryOfElements.homMk (F := states)
-      ⟨first, value⟩ ⟨second, states.map arrival value⟩ arrival rfl))
+    ((labelRoots labels).property (Functor.Elements.homMk (F := states) (x := { obj := first, val := value }) (y := { obj := second, val := states.map arrival value }) arrival rfl))
 
 theorem argumentRoot_natural {first second : D} (arrival : first ⟶ second) (receipt : (total branches).obj first) :
     advance branches labels arguments arrival (argumentRoot branches labels arguments first receipt) =
       argumentRoot branches labels arguments second ((total branches).map arrival receipt) :=
   congrArg (fun node => (Node.argument ⟨(total branches).map arrival receipt, node⟩ : Node branches labels arguments second))
-    ((argumentRoots branches arguments).property (CategoryOfElements.homMk (F := total branches)
-      ⟨first, receipt⟩ ⟨second, (total branches).map arrival receipt⟩ arrival rfl))
+    ((argumentRoots branches arguments).property (Functor.Elements.homMk (F := total branches) (x := { obj := first, val := receipt }) (y := { obj := second, val := (total branches).map arrival receipt }) arrival rfl))
 
 variable (successor : NaturalHom (total branches) states)
 
@@ -120,16 +118,16 @@ inductive Edge (point : D) : Node branches labels arguments point → Node branc
       (.left (.pair (labelRoot branches labels arguments point value) (labelRoot branches labels arguments point value)))
   | stateSecond (value : states.obj point) : Edge point (.state value)
       (.right (.pair (labelRoot branches labels arguments point value) (.collection value)))
-  | collect (value : states.obj point) (branch : branches.obj ⟨point, value⟩) :
+  | collect (value : states.obj point) (branch : branches.obj (states.elementsMk point value)) :
       Edge point (.collection value) (.branch ⟨value, branch⟩)
   | branchFirst (receipt : (total branches).obj point) : Edge point (.branch receipt)
       (.left (.pair (argumentRoot branches labels arguments point receipt) (argumentRoot branches labels arguments point receipt)))
   | branchSecond (receipt : (total branches).obj point) : Edge point (.branch receipt)
       (.right (.pair (argumentRoot branches labels arguments point receipt) (.state (successor.app point receipt))))
-  | label (receipt : states.obj point) {first second : (labelNodes labels).obj ⟨point, receipt⟩}
+  | label (receipt : states.obj point) {first second : (labelNodes labels).obj (states.elementsMk point receipt)}
       (available : (labels.app point receipt).1.edge point first second) :
       Edge point (.label ⟨receipt, first⟩) (.label ⟨receipt, second⟩)
-  | argument (receipt : (total branches).obj point) {first second : (argumentNodes branches arguments).obj ⟨point, receipt⟩}
+  | argument (receipt : (total branches).obj point) {first second : (argumentNodes branches arguments).obj ((total branches).elementsMk point receipt)}
       (available : (arguments.app point receipt).1.edge point first second) :
       Edge point (.argument ⟨receipt, first⟩) (.argument ⟨receipt, second⟩)
   | pairFirst (left right : Node branches labels arguments point) : Edge point (.pair left right) (.left left)
@@ -172,12 +170,11 @@ theorem edge_transport {first second : D} (arrival : first ⟶ second)
   | label receipt edge =>
     exact Edge.label (states.map arrival receipt)
       (ContextualGraphFamilyBodyNodes.edge_transport D ((elementMap labels).map
-        (CategoryOfElements.homMk (F := states) ⟨first, receipt⟩ ⟨second, states.map arrival receipt⟩ arrival rfl)) edge)
+        (Functor.Elements.homMk (F := states) (x := { obj := first, val := receipt }) (y := { obj := second, val := states.map arrival receipt }) arrival rfl)) edge)
   | argument receipt edge =>
     exact Edge.argument ((total branches).map arrival receipt)
       (ContextualGraphFamilyBodyNodes.edge_transport D ((elementMap arguments).map
-        (CategoryOfElements.homMk (F := total branches) ⟨first, receipt⟩
-          ⟨second, (total branches).map arrival receipt⟩ arrival rfl)) edge)
+        (Functor.Elements.homMk (F := total branches) (x := { obj := first, val := receipt }) (y := { obj := second, val := (total branches).map arrival receipt }) arrival rfl)) edge)
   | pairFirst left right => exact Edge.pairFirst _ _
   | pairSecond left right => exact Edge.pairSecond _ _
   | left _ moved => exact Edge.left moved

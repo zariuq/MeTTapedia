@@ -44,11 +44,13 @@ theorem encode_decodeLiteral (literal : Std.Sat.Literal Nat) :
   rcases literal with ⟨index, polarity⟩
   cases polarity <;> rfl
 
-def encodeClause (clause : Clause) : Std.Sat.CNF.Clause Nat := clause.map encodeLiteral
+def encodeClause (clause : Clause) : Std.Sat.CNF.Clause Nat :=
+  Std.Sat.CNF.Clause.ofLiterals (clause.map encodeLiteral)
 
 def encode (formula : CNF) : Std.Sat.CNF Nat := ⟨(formula.map encodeClause).toArray⟩
 
-theorem encodeClause_length (clause : Clause) : (encodeClause clause).length = clause.length := by
+theorem encodeClause_length (clause : Clause) : (encodeClause clause).size = clause.length := by
+  rw [← Std.Sat.CNF.Clause.length_literals]
   simp [encodeClause]
 
 theorem encode_size (formula : CNF) : (encode formula).clauses.size = formula.length := by
@@ -61,7 +63,8 @@ theorem literal_semantics (valuation : Nat → Bool) (literal : Literal) :
 
 theorem clause_semantics (valuation : Nat → Bool) (clause : Clause) :
     Std.Sat.CNF.Clause.eval valuation (encodeClause clause) = Clause.sat valuation clause := by
-  simp only [Std.Sat.CNF.Clause.eval, encodeClause, List.any_map, Clause.sat]
+  simp only [Std.Sat.CNF.Clause.eval, encodeClause, Std.Sat.CNF.Clause.literals_ofLiterals,
+    List.any_map, Clause.sat]
   congr 1
   funext literal
   exact literal_semantics valuation literal
@@ -138,7 +141,7 @@ def verdicts : List (String × Bool) :=
    ("nonempty RUP addition", checker.check xorFormula xorProof),
    ("RAT addition", checker.check ratFormula ratProof),
    ("deletion of an unused clause", checker.check ratFormula #[.del #[3], .addEmpty 4 #[1, 2]]),
-   ("cached initial units", checker.check PropositionalResolution.clash #[.addEmpty 3 #[1]]),
+   ("omitted initial unit hint refused", !(checker.check PropositionalResolution.clash #[.addEmpty 3 #[1]])),
    ("missing hint", !(checker.check xorFormula #[.addEmpty 5 #[1]])),
    ("unknown hint", !(checker.check PropositionalResolution.clash #[.addEmpty 3 #[17]])),
    ("deleted premise", !(checker.check PropositionalResolution.clash
@@ -163,7 +166,8 @@ theorem empty_formula_refused (proof : Proof) : checker.check [] proof = false :
 
 theorem repetition_preserved :
     (encode [[.pos 0, .pos 0], [.pos 0, .pos 0]]).clauses =
-      #[[(0, true), (0, true)], [(0, true), (0, true)]] := rfl
+      #[Std.Sat.CNF.Clause.ofLiterals [(0, true), (0, true)],
+        Std.Sat.CNF.Clause.ofLiterals [(0, true), (0, true)]] := rfl
 
 end Controls
 end Mettapedia.GSLT.Logic.PropositionalLRAT

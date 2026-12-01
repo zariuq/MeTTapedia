@@ -93,15 +93,15 @@ theorem conditional_certificate_exact : conditionalCertificate = InterpretationC
 
 theorem supplied_number_retained (world : Worldᵒᵖ) (number : Nat) (positive : 0 < number) :
     (forget InterpretationControls.conditionalType InterpretationControls.conditionalPredicate
-      conditionalCertificate).val ⟨world, InterpretationControls.positiveBase world number positive⟩ = number := by
+      conditionalCertificate).val { obj := world, val := InterpretationControls.positiveBase world number positive } = number := by
   rw [conditional_certificate_exact]
   exact InterpretationControls.supplied_number_retained world number positive
 
 theorem distinct_numbers_retained (world : Worldᵒᵖ) :
     (forget InterpretationControls.conditionalType InterpretationControls.conditionalPredicate
-      conditionalCertificate).val ⟨world, InterpretationControls.positiveBase world 1 (by decide)⟩ ≠
+      conditionalCertificate).val { obj := world, val := InterpretationControls.positiveBase world 1 (by decide) } ≠
     (forget InterpretationControls.conditionalType InterpretationControls.conditionalPredicate
-      conditionalCertificate).val ⟨world, InterpretationControls.positiveBase world 2 (by decide)⟩ := by
+      conditionalCertificate).val { obj := world, val := InterpretationControls.positiveBase world 2 (by decide) } := by
   rw [supplied_number_retained, supplied_number_retained]
   exact (by decide : (1 : Nat) ≠ 2)
 
@@ -113,7 +113,7 @@ theorem varying_fibre_read : model.evaluateType scalarScope (Controls.fibre 0) =
 
 theorem varying_fibre_value (world : Worldᵒᵖ) (number : Nat) :
     InterpretationControls.fibreType.decoded.obj
-      ⟨world, (⟨PUnit.unit, number⟩ : scalarScope.1.obj world)⟩ = Fin (Nat.succ number) := rfl
+      { obj := world, val := (⟨PUnit.unit, number⟩ : scalarScope.1.obj world) } = Fin (Nat.succ number) := rfl
 
 theorem newer_argument_read : model.evaluateSubstitution doubleScope scalarScope
     (Controls.singletonArgument (.var 0)) = some InterpretationControls.newestScalar := by

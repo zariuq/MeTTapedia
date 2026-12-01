@@ -12,7 +12,7 @@ and `𝗜𝚺₁` (`peanoDelta1`, `iSigmaOneDelta1`), so that the consistency to
 The route:
 
 ```
-𝗣𝗔  = 𝗣𝗔⁻ + InductionScheme ℒₒᵣ Set.univ
+𝗣𝗔  = 𝗣𝗔⁻ + InductionScheme ℒₒᵣ (fun _ => True)
 𝗜𝚺₁ = 𝗣𝗔⁻ + InductionScheme ℒₒᵣ (Arithmetic.Hierarchy 𝚺 1)
 ```
 
@@ -938,7 +938,7 @@ variable {V : Type*} [ORingStructure V] [V ⊧ₘ* 𝗜𝚺₁]
 
 open Bootstrapping
 
-/-- The recognizer predicate for `InductionScheme ℒₒᵣ Set.univ` over a model `V`. -/
+/-- The recognizer predicate for `InductionScheme ℒₒᵣ (fun _ => True)` over a model `V`. -/
 def InductionUnivR (p : V) : Prop :=
   ∃ m ≤ p, ∃ b ≤ p,
     p = qqAlls b m ∧ IsUFormula ℒₒᵣ b ∧ shift ℒₒᵣ b = b ∧ bv ℒₒᵣ b = m
@@ -981,7 +981,7 @@ end chDefined
 
 /-- RHS of `chUniv_mem_iff` reduced to a clean `∃ψ` over the *syntactic* universal closure. -/
 lemma mem_inductionScheme_univ_iff (φ : _root_.LO.FirstOrder.Semiformula ℒₒᵣ ℕ 0) :
-    (∃ σ ∈ InductionScheme ℒₒᵣ Set.univ, φ = (σ : _root_.LO.FirstOrder.Semiformula ℒₒᵣ ℕ 0))
+    (∃ σ ∈ InductionScheme ℒₒᵣ (fun _ => True), φ = (σ : _root_.LO.FirstOrder.Semiformula ℒₒᵣ ℕ 0))
       ↔ ∃ ψ : _root_.LO.FirstOrder.Semiformula ℒₒᵣ ℕ 1, φ = (succInd ψ).univCl' := by
   simp only [InductionScheme, Set.mem_ofPred_eq]
   constructor
@@ -1053,7 +1053,7 @@ theorem closure_inversion {m : ℕ} (β : _root_.LO.FirstOrder.Semiformula ℒ�
 closure of `succInd ψ` for some one-variable `ψ`. Forward inverts via `IsSemiformula.sound` +
 `closure_inversion`; backward composes `quote_univCl'`/`subst_fvarVec_quote'`/`indBodyVal_quote`. -/
 theorem chUniv_mem_iff (φ : _root_.LO.FirstOrder.Semiformula ℒₒᵣ ℕ 0) :
-    InductionUnivR (⌜φ⌝ : ℕ) ↔ ∃ σ ∈ InductionScheme ℒₒᵣ Set.univ, φ = (σ : _root_.LO.FirstOrder.Semiformula ℒₒᵣ ℕ 0) := by
+    InductionUnivR (⌜φ⌝ : ℕ) ↔ ∃ σ ∈ InductionScheme ℒₒᵣ (fun _ => True), φ = (σ : _root_.LO.FirstOrder.Semiformula ℒₒᵣ ℕ 0) := by
   rw [mem_inductionScheme_univ_iff]
   constructor
   · -- forward: recognizer fires ⟹ φ is an induction axiom
@@ -1141,9 +1141,9 @@ theorem chUniv_mem_iff (φ : _root_.LO.FirstOrder.Semiformula ℒₒᵣ ℕ 0) :
     · -- subst (fvarVec m) b = indBodyVal ⌜ψ⌝
       exact hs
 
-/-- The induction schema `InductionScheme ℒₒᵣ Set.univ` is `Δ₁`, via the recognizer `chUniv`. -/
+/-- The induction schema `InductionScheme ℒₒᵣ (fun _ => True)` is `Δ₁`, via the recognizer `chUniv`. -/
 noncomputable instance InductionScheme.delta1_univ :
-    (InductionScheme ℒₒᵣ Set.univ).Δ₁ where
+    (InductionScheme ℒₒᵣ (fun _ => True)).Δ₁ where
   ch := chUniv
   mem_iff φ := by
     have h : (ℕ ⊧/![(⌜φ⌝ : ℕ)] chUniv.val) ↔ InductionUnivR (⌜φ⌝ : ℕ) := by

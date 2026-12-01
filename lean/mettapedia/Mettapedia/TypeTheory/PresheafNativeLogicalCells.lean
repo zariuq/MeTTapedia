@@ -249,6 +249,6 @@ theorem truth_cell_lax (change : F ⟶ G) (P : Dᵒᵖ ⥤ Type u) (world : Cᵒ
       ((truthDisplay F P).substitution.app world
         ((completeCell change P (nativeTruth P)).app world receipt)).2 :=
   DisplayedPresheafClassifierCoherence.transformation_le change P
-    ⟨world, receipt.1⟩ receipt.2
+    { obj := world, val := receipt.1 } receipt.2
 
 end Mettapedia.TypeTheory.PresheafNativeLogicalCells

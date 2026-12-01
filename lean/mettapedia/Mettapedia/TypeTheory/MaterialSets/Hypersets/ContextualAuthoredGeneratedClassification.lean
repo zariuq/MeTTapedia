@@ -46,33 +46,31 @@ def decodeTotal : NaturalHom (materialTotal code) code.decode.extension where
     ((ContextualFamilyEnlargement.model (code.decode.models _)).decode receipt.2).down⟩
   naturality {first second} step receipt := by
     change (⟨base.map step receipt.1,
-      code.decode.native.map (CategoryOfElements.homMk _ _ step rfl)
-        (((ContextualFamilyEnlargement.model (code.decode.models ⟨first, receipt.1⟩)).decode receipt.2).down)⟩ :
+      code.decode.native.map (Functor.Elements.homMk step rfl)
+        (((ContextualFamilyEnlargement.model (code.decode.models { obj := first, val := receipt.1 })).decode receipt.2).down)⟩ :
         TotalAt code.decode.native second) =
       ⟨base.map step receipt.1,
-        ((ContextualFamilyEnlargement.model (code.decode.models ⟨second, base.map step receipt.1⟩)).decode
-          ((enlargedFamily code).map (CategoryOfElements.homMk _ _ step rfl) receipt.2)).down⟩
+        ((ContextualFamilyEnlargement.model (code.decode.models { obj := second, val := base.map step receipt.1 })).decode
+          ((enlargedFamily code).map (Functor.Elements.homMk step rfl) receipt.2)).down⟩
     exact congrArg (fun term => (⟨base.map step receipt.1, term⟩ : TotalAt code.decode.native second))
       (congrArg ULift.down
         (ContextualFamilyEnlargement.member_decode.{u,max (u+1) (v+1)} code.decode.native code.decode.models
-          (CategoryOfElements.homMk (F := base) ⟨first, receipt.1⟩
-            ⟨second, base.map step receipt.1⟩ step rfl) receipt.2)).symm
+          (Functor.Elements.homMk (F := base) (x := { obj := first, val := receipt.1 }) (y := { obj := second, val := base.map step receipt.1 }) step rfl) receipt.2)).symm
 
 def encodeTotal : NaturalHom code.decode.extension (materialTotal code) where
   app _ receipt := ⟨receipt.1,
     (ContextualFamilyEnlargement.model (code.decode.models _)).decode.symm (ULift.up receipt.2)⟩
   naturality {first second} step receipt := by
     change (⟨base.map step receipt.1,
-      (enlargedFamily code).map (CategoryOfElements.homMk _ _ step rfl)
-        ((ContextualFamilyEnlargement.model (code.decode.models ⟨first, receipt.1⟩)).decode.symm (ULift.up receipt.2))⟩ :
+      (enlargedFamily code).map (Functor.Elements.homMk step rfl)
+        ((ContextualFamilyEnlargement.model (code.decode.models { obj := first, val := receipt.1 })).decode.symm (ULift.up receipt.2))⟩ :
       TotalAt (enlargedFamily code) second) =
       ⟨base.map step receipt.1,
-        (ContextualFamilyEnlargement.model (code.decode.models ⟨second, base.map step receipt.1⟩)).decode.symm
-          (ULift.up (code.decode.native.map (CategoryOfElements.homMk _ _ step rfl) receipt.2))⟩
+        (ContextualFamilyEnlargement.model (code.decode.models { obj := second, val := base.map step receipt.1 })).decode.symm
+          (ULift.up (code.decode.native.map (Functor.Elements.homMk step rfl) receipt.2))⟩
     exact congrArg (fun term => (⟨base.map step receipt.1, term⟩ : TotalAt (enlargedFamily code) second))
       (ContextualFamilyEnlargement.member_encode.{u,max (u+1) (v+1)} code.decode.native code.decode.models
-        (CategoryOfElements.homMk (F := base) ⟨first, receipt.1⟩
-          ⟨second, base.map step receipt.1⟩ step rfl) receipt.2)
+        (Functor.Elements.homMk (F := base) (x := { obj := first, val := receipt.1 }) (y := { obj := second, val := base.map step receipt.1 }) step rfl) receipt.2)
 
 theorem decode_encode (point : D) (receipt : code.decode.extension.obj point) :
     (decodeTotal code).app point ((encodeTotal code).app point receipt) = receipt := by
@@ -80,7 +78,7 @@ theorem decode_encode (point : D) (receipt : code.decode.extension.obj point) :
   · rfl
   · apply heq_of_eq
     exact congrArg ULift.down
-      ((ContextualFamilyEnlargement.model (code.decode.models ⟨point, receipt.1⟩)).decode.apply_symm_apply
+      ((ContextualFamilyEnlargement.model (code.decode.models { obj := point, val := receipt.1 })).decode.apply_symm_apply
         (ULift.up receipt.2))
 
 theorem encode_decode (point : D) (receipt : (materialTotal code).obj point) :
@@ -88,7 +86,7 @@ theorem encode_decode (point : D) (receipt : (materialTotal code).obj point) :
   refine Sigma.ext ?_ ?_
   · rfl
   · apply heq_of_eq
-    exact (ContextualFamilyEnlargement.model (code.decode.models ⟨point, receipt.1⟩)).decode.symm_apply_apply receipt.2
+    exact (ContextualFamilyEnlargement.model (code.decode.models { obj := point, val := receipt.1 })).decode.symm_apply_apply receipt.2
 
 def toPullback : NaturalHom (materialTotal code) (GenericPullback (classifier code)) :=
   (decodeTotal code).comp (classificationForward code.decode.native)
@@ -135,16 +133,16 @@ theorem fromPullback_parameter (point : D) (receipt : (GenericPullback (classifi
 
 theorem encodeTotal_value (point : D) (receipt : code.decode.extension.obj point) :
     ((encodeTotal code).app point receipt).2.val =
-      HSet.enlarge.{u,max (u+1) (v+1)} ((code.decode.models ⟨point, receipt.1⟩).value receipt.2) := rfl
+      HSet.enlarge.{u,max (u+1) (v+1)} ((code.decode.models { obj := point, val := receipt.1 }).value receipt.2) := rfl
 
 theorem material_value_recovered (point : D) (receipt : (materialTotal code).obj point) :
-    HSet.enlarge.{u,max (u+1) (v+1)} ((code.decode.models ⟨point, receipt.1⟩).value ((decodeTotal code).app point receipt).2) =
+    HSet.enlarge.{u,max (u+1) (v+1)} ((code.decode.models { obj := point, val := receipt.1 }).value ((decodeTotal code).app point receipt).2) =
       receipt.2.val :=
   congrArg (fun value : (materialTotal code).obj point => value.2.val) (encode_decode code point receipt)
 
 theorem material_type_enclosed (point : D) (receipt : (materialTotal code).obj point) :
-    ContextualAuthoredGeneratedEnclosure.reading worlds arrows seeds seedModel code ⟨point, receipt.1⟩ ∈
-      ContextualAuthoredGeneratedEnclosure.enclosure worlds arrows seeds seedModel ⟨point, receipt.1⟩ :=
+    ContextualAuthoredGeneratedEnclosure.reading worlds arrows seeds seedModel code { obj := point, val := receipt.1 } ∈
+      ContextualAuthoredGeneratedEnclosure.enclosure worlds arrows seeds seedModel { obj := point, val := receipt.1 } :=
   ContextualAuthoredGeneratedEnclosure.code_enclosed worlds arrows seeds seedModel code _
 
 /-- The interpreted complete code and its selected term in the constructed
@@ -176,15 +174,13 @@ def materialChange : NaturalHom (materialTotal (code.reindex change)) (materialT
   app point receipt := ⟨change.app point receipt.1, receipt.2⟩
   naturality {first second} step receipt := by
     apply Sigma.ext (change.naturality step receipt.1)
-    have target : (⟨second, change.app second (other.map step receipt.1)⟩ : base.Elements) =
-        ⟨second, base.map step (change.app first receipt.1)⟩ :=
-      Sigma.ext rfl (heq_of_eq (change.naturality step receipt.1).symm)
+    have target : ({ obj := second, val := change.app second (other.map step receipt.1) } : base.Elements) =
+        { obj := second, val := base.map step (change.app first receipt.1) } :=
+      congrArg (fun v => ({ obj := second, val := v } : base.Elements)) (change.naturality step receipt.1).symm
     exact (ContextualSmallFamilyUniverse.familyMap_heq (enlargedFamily code) rfl target
       ((ContextualSmallFamilyUniverse.elementMap change).map
-        (CategoryOfElements.homMk (F := other) ⟨first, receipt.1⟩
-          ⟨second, other.map step receipt.1⟩ step rfl))
-      (CategoryOfElements.homMk (F := base) ⟨first, change.app first receipt.1⟩
-        ⟨second, base.map step (change.app first receipt.1)⟩ step rfl)
+        (Functor.Elements.homMk (F := other) (x := { obj := first, val := receipt.1 }) (y := { obj := second, val := other.map step receipt.1 }) step rfl))
+      (Functor.Elements.homMk (F := base) (x := { obj := first, val := change.app first receipt.1 }) (y := { obj := second, val := base.map step (change.app first receipt.1) }) step rfl)
       (ContextualSmallFamilyUniverse.elementsArrow_heq rfl target _ _ HEq.rfl)
       receipt.2 receipt.2 HEq.rfl).symm
 

@@ -877,9 +877,9 @@ theorem not_exists_rowKernel_hrow_for_Ppath :
       exact measurableSet_eq_fun (measurable_pi_apply 1) measurable_const
     simpa [A, Set.setOf_and] using h0.inter h1
   have hf01 : Measurable f01 := by
-    exact measurable_pi_lambda _ (fun j => measurable_pi_apply (sel01 j))
+    exact Measurable.of_eval (fun j => measurable_pi_apply (sel01 j))
   have hf12 : Measurable f12 := by
-    exact measurable_pi_lambda _ (fun j => measurable_pi_apply (sel12 j))
+    exact Measurable.of_eval (fun j => measurable_pi_apply (sel12 j))
   have hrowLaw_s0 :
       rowProcessLaw (k := 2) Ppath s0 =
         Measure.dirac (rowSuccessorVisitProcess (k := 2) s0 pathC) := by

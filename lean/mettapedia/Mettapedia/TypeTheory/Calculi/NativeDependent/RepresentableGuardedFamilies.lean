@@ -94,15 +94,15 @@ theorem type_read {source : C} (target : C) (predicate : Subfunctor (yoneda.obj 
 subtype. Only the membership proof is proposition-valued. -/
 def fibreEquiv {source : C} (target : C) (predicate : Subfunctor (yoneda.obj source))
     (world : Cᵒᵖ) (argument : (objectScope source).1.obj world) :
-    (typeMeaning target predicate).decoded.obj ⟨world, argument⟩ ≃
+    (typeMeaning target predicate).decoded.obj { obj := world, val := argument } ≃
       {_value : world.unop ⟶ target | (objectName source).app world argument ∈ predicate.obj world} :=
   ((PresheafNativeStableRefinement.decodeIso (baseType source target)
-    (predicateMeaning target predicate)).app ⟨world, argument⟩).toEquiv
+    (predicateMeaning target predicate)).app { obj := world, val := argument }).toEquiv
 
 def suppliedInhabitant {source : C} (target : C) (predicate : Subfunctor (yoneda.obj source))
     (world : Cᵒᵖ) (argument : (objectScope source).1.obj world) (value : world.unop ⟶ target)
     (accepted : (objectName source).app world argument ∈ predicate.obj world) :
-    (typeMeaning target predicate).decoded.obj ⟨world, argument⟩ :=
+    (typeMeaning target predicate).decoded.obj { obj := world, val := argument } :=
   (fibreEquiv target predicate world argument).symm ⟨value, accepted⟩
 
 theorem suppliedInhabitant_complete_readout {source : C} (target : C)
@@ -117,20 +117,19 @@ theorem failed_argument_has_no_inhabitant {source : C} (target : C)
     (predicate : Subfunctor (yoneda.obj source)) (world : Cᵒᵖ)
     (argument : (objectScope source).1.obj world)
     (failed : (objectName source).app world argument ∉ predicate.obj world) :
-    IsEmpty ((typeMeaning target predicate).decoded.obj ⟨world, argument⟩) :=
+    IsEmpty ((typeMeaning target predicate).decoded.obj { obj := world, val := argument }) :=
   ⟨fun value => failed (fibreEquiv target predicate world argument value).property⟩
 
 theorem restriction_retains_inhabitant {source : C} (target : C)
     (predicate : Subfunctor (yoneda.obj source)) {world future : Cᵒᵖ}
     (before : world ⟶ future) (argument : (objectScope source).1.obj world)
-    (value : (typeMeaning target predicate).decoded.obj ⟨world, argument⟩) :
+    (value : (typeMeaning target predicate).decoded.obj { obj := world, val := argument }) :
     (fibreEquiv target predicate future ((objectScope source).1.map before argument)
-      ((typeMeaning target predicate).decoded.map ⟨before, rfl⟩ value)).val =
+      ((typeMeaning target predicate).decoded.map (Functor.Elements.homMk before rfl) value)).val =
         before.unop ≫ (fibreEquiv target predicate world argument value).val := by
   have read := (PresheafNativeStableRefinement.decodeIso (baseType source target)
     (predicateMeaning target predicate)).hom.naturality_apply
-      (CategoryOfElements.homMk (F := (objectScope source).1) ⟨world, argument⟩
-        ⟨future, (objectScope source).1.map before argument⟩ before rfl) value
+      (Functor.Elements.homMk (F := (objectScope source).1) (x := { obj := world, val := argument }) (y := { obj := future, val := (objectScope source).1.map before argument }) before rfl) value
   exact congrArg Subtype.val read
 
 theorem original_substitution {source target valueObject : C} (before : source ⟶ target)

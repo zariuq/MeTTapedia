@@ -106,10 +106,10 @@ def exactProofSemanticVariable
       (source := Cat.of (derivationTotalFace definition).Elements)
       (exactProofIndexedType definition)
       (derivationToGoalLedger definition).mapElements) :=
-  ⟨fun point => ⟨point.2, rfl⟩, by
+  ⟨fun point => ⟨point.val, rfl⟩, by
     intro first second arrow
     apply Subtype.ext
-    exact arrow.property⟩
+    exact arrow.map_val⟩
 
 /-- Reading that semantic variable gives the original checked derivation,
 not an arbitrary proof of the same goal and ledger. -/

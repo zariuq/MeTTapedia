@@ -49,8 +49,8 @@ theorem classOf_eq_iff (observe : Source → Target) (left right : Source) :
     exact holds
   · intro same
     apply Subtype.ext
-    funext source
-    exact propext ⟨fun member => member.trans same, fun member => member.trans same.symm⟩
+    ext source
+    exact ⟨fun member => member.trans same, fun member => member.trans same.symm⟩
 
 theorem classOf_surjective (observe : Source → Target) : Function.Surjective (classOf observe) := by
   intro observed
@@ -317,8 +317,7 @@ def classMap (observe : Source → Target) (observe' : Source' → Target')
       observe source = observe (sourceMap witness)}, by
     obtain ⟨source, same⟩ := observed.2
     refine ⟨sourceMap source, ?_⟩
-    funext candidate
-    apply propext
+    ext candidate
     constructor
     · rintro ⟨witness, member, endpointEq⟩
       have related : observe' witness = observe' source := by
@@ -336,8 +335,7 @@ theorem classMap_beta (observe : Source → Target) (observe' : Source' → Targ
     classMap observe observe' sourceMap targetMap commutes (classOf observe' source) =
       classOf observe (sourceMap source) := by
   apply Subtype.ext
-  funext candidate
-  apply propext
+  ext candidate
   constructor
   · rintro ⟨witness, related, endpointEq⟩
     exact endpointEq.trans ((commutes witness).trans

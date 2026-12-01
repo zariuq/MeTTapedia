@@ -132,7 +132,7 @@ theorem phase_finds {member : ι} {work : Nat} {answer : α}
 theorem pow_clog_le (work : Nat) : 2 ^ Nat.clog 2 work ≤ 2 * max work 1 := by
   rcases Nat.lt_or_ge work 2 with small | large
   · interval_cases work <;> simp [Nat.clog]
-  · have below := Nat.pow_pred_clog_lt_self (b := 2) (by norm_num) (show 1 < work by omega)
+  · have below := Nat.pow_pred_clog_lt_self (b := 2) (show 1 < work by omega)
     rw [Nat.pred_eq_sub_one] at below
     have positive : 0 < Nat.clog 2 work := Nat.clog_pos (by norm_num) large
     have split : 2 ^ Nat.clog 2 work = 2 * 2 ^ (Nat.clog 2 work - 1) := by

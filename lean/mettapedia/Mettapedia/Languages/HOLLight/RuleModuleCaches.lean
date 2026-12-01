@@ -556,7 +556,7 @@ inductive ReadErr (Sym C S : Type) : Type
   /-- `... is not a constructor of sort ...`. -/
   | notOfSort (c : C) (sort : S)
   /-- `... takes ... arguments, given ...`. -/
-  | arity (c : C) (given : Nat)
+  | arity (c : C) (n : Nat)
   /-- `a constructor the representation cannot build`. -/
   | build
 

@@ -158,26 +158,18 @@ theorem binToReal_plus_kraftTerm_le_one (s : BinString) :
             norm_num
         _ ≤ 1 := by norm_num
     · -- b = true: show (r / 2) + (1/2) + (2^(-n) * (1/2)) ≤ 1
-      have h2 : (List.foldr (fun b acc => acc / 2 + if b then 1 / 2 else 0) 0 s / 2 + 1 / 2 +
-                 (2 : ℝ)^(-(s.length : ℤ)) * (1 / 2)) =
-                (List.foldr (fun b acc => acc / 2 + if b then 1 / 2 else 0) 0 s +
-                 (2 : ℝ)^(-(s.length : ℤ))) / 2 + 1 / 2 := by ring
+      let r : ℝ := List.foldr (fun b acc => acc / 2 + if b then 1 / 2 else 0) 0 s
+      have h1 : ((2 : ℝ) ^ s.length)⁻¹ * (2 : ℝ)⁻¹ = (2 : ℝ) ^ (-(s.length : ℤ)) * (1 / 2) := by
+        rw [zpow_neg, zpow_natCast]
+        ring
+      have h2 : r / 2 + 1 / 2 + (2 : ℝ) ^ (-(s.length : ℤ)) * (1 / 2) =
+          (r + (2 : ℝ) ^ (-(s.length : ℤ))) / 2 + 1 / 2 := by ring
       simp only [ite_true]
-      calc List.foldr (fun b acc => acc / 2 + if b then 1 / 2 else 0) 0 s / 2 + 1 / 2 +
-           (2 ^ s.length)⁻¹ * 2⁻¹
-          = List.foldr (fun b acc => acc / 2 + if b then 1 / 2 else 0) 0 s / 2 + 1 / 2 +
-            (2 : ℝ)^(-(s.length : ℤ)) * (1 / 2) := by
-              rw [zpow_neg]
-              simp only [zpow_natCast]
-              ring
-        _ = (List.foldr (fun b acc => acc / 2 + if b then 1 / 2 else 0) 0 s +
-             (2 : ℝ)^(-(s.length : ℤ))) / 2 + 1 / 2 := h2
-        _ ≤ 1 / 2 + 1 / 2 := by
-            apply add_le_add_left  -- constant on right
-            apply div_le_div_of_nonneg_right
-            exact ih
-            norm_num
-        _ = 1 := by norm_num
+      change r / 2 + 1 / 2 + ((2 : ℝ) ^ s.length)⁻¹ * (2 : ℝ)⁻¹ ≤ 1
+      rw [h1, h2]
+      have h3 : (r + (2 : ℝ) ^ (-(s.length : ℤ))) / 2 ≤ 1 / 2 :=
+        div_le_div_of_nonneg_right ih (by norm_num)
+      linarith
 
 /-- Helper: binToReal is related to append via scaling -/
 theorem binToReal_append (s t : BinString) :

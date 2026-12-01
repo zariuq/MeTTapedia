@@ -40,8 +40,8 @@ def carrier (point : Upper (D := D)) (parameter : base.obj point.down) : Value (
 abbrev literal := ContextualGraphFamilyBodies.literal (upperNative native) (upperReading native termReading)
 
 def decoder (point : Upper (D := D)) (parameter : base.obj point.down) :
-    Child (Upper (D := D)) (carrier native termReading point parameter) ≃ native.obj ⟨point.down, parameter⟩ :=
-  (ContextualGraphFamilyBodies.decoder (upperNative native) (upperReading native termReading) ⟨point, parameter⟩).trans
+    Child (Upper (D := D)) (carrier native termReading point parameter) ≃ native.obj { obj := point.down, val := parameter } :=
+  (ContextualGraphFamilyBodies.decoder (upperNative native) (upperReading native termReading) { obj := point, val := parameter }).trans
     Equiv.ulift
 
 def sectionDecoder : (literal native termReading).sections ≃ native.sections :=
@@ -53,31 +53,30 @@ def selectionDecoder : native.sections ≃ ContextualGraphReceiptFamilies.Select
     (ContextualGraphFamilyBodies.selectionDecoder (upperNative native) (upperReading native termReading))
 
 def childComparison (point : Upper (D := D)) (parameter : base.obj point.down)
-    (term : native.obj ⟨point.down, parameter⟩) :
+    (term : native.obj { obj := point.down, val := parameter }) :
     Equal (ContextualGraphUniverseLift.value (termReading.app point.down ⟨parameter, term⟩))
       (childValue _ (carrier native termReading point parameter) ((decoder native termReading point parameter).symm term)) :=
   ContextualGraphFamilyBodyComparison.childComparison (upperNative native) (upperReading native termReading)
-    ⟨point, parameter⟩ (ULift.up term)
+    { obj := point, val := parameter } (ULift.up term)
 
 theorem material_membership_iff (point : Upper (D := D)) (parameter : base.obj point.down)
     (element : Value D point.down) :
     Nonempty (Member (ContextualGraphUniverseLift.value element) (carrier native termReading point parameter)) ↔
-      ∃ term : native.obj ⟨point.down, parameter⟩,
+      ∃ term : native.obj { obj := point.down, val := parameter },
         Nonempty (Equal element (termReading.app point.down ⟨parameter, term⟩)) := by
   constructor
   · rintro ⟨membership⟩
     let receipt := ContextualGraphFamilyBodyComparison.memberDecode (upperNative native) (upperReading native termReading)
-      ⟨point, parameter⟩ (ContextualGraphUniverseLift.value element) membership
+      { obj := point, val := parameter } (ContextualGraphUniverseLift.value element) membership
     exact ⟨receipt.1.down, ⟨ContextualGraphUniverseLift.reflect receipt.2⟩⟩
   · rintro ⟨term, ⟨matching⟩⟩
     exact ⟨ContextualGraphFamilyBodyComparison.memberIntro (upperNative native) (upperReading native termReading)
-      ⟨point, parameter⟩ _ (ULift.up term) (ContextualGraphUniverseLift.preserve matching)⟩
+      { obj := point, val := parameter } _ (ULift.up term) (ContextualGraphUniverseLift.preserve matching)⟩
 
 def originalSelection (term : native.sections) : NaturalHom base (total native) where
-  app point parameter := ⟨parameter, term.val ⟨point, parameter⟩⟩
+  app point parameter := ⟨parameter, term.val { obj := point, val := parameter }⟩
   naturality {first second} arrival parameter :=
-    Sigma.ext rfl (heq_of_eq (term.property (CategoryOfElements.homMk (F := base)
-      ⟨first, parameter⟩ ⟨second, base.map arrival parameter⟩ arrival rfl)))
+    Sigma.ext rfl (heq_of_eq (term.property (Functor.Elements.homMk (F := base) (x := { obj := first, val := parameter }) (y := { obj := second, val := base.map arrival parameter }) arrival rfl)))
 
 def originalSectionReading (term : (literal native termReading).sections) : NaturalHom base (values D) :=
   (originalSelection native (sectionDecoder native termReading term)).comp termReading
@@ -87,7 +86,7 @@ def sectionMaterialComparison (term : (literal native termReading).sections)
     Equal (ContextualGraphUniverseLift.value ((originalSectionReading native termReading term).app point.down parameter))
       ((ContextualGraphReceiptFamilies.sectionReading (parent native termReading) term).app point parameter) :=
   ContextualGraphFamilyBodyComparison.sectionComparison (upperNative native) (upperReading native termReading)
-    term ⟨point, parameter⟩
+    term { obj := point, val := parameter }
 
 section ActualMembers
 
@@ -102,7 +101,7 @@ def membersForth (point : Upper (D := D)) (original : Value D point.down) (eleme
     Member element (ContextualGraphUniverseLift.value original) :=
   let decoded := ContextualGraphFamilyBodyComparison.memberDecode
     (upperNative (members (D := D))) (upperReading (members (D := D)) (memberReading (D := D)))
-    ⟨point, original⟩ element proof
+    { obj := point, val := original } element proof
   ⟨(ContextualGraphUniverseLift.childDecoder original).symm decoded.1.down, decoded.2⟩
 
 def membersBack (point : Upper (D := D)) (original : Value D point.down) (element : Value (Upper (D := D)) point)
@@ -110,7 +109,7 @@ def membersBack (point : Upper (D := D)) (original : Value D point.down) (elemen
     Member element (membersCarrier point original) :=
   ContextualGraphFamilyBodyComparison.memberIntro
     (upperNative (members (D := D))) (upperReading (members (D := D)) (memberReading (D := D)))
-    ⟨point, original⟩ element (ULift.up (ContextualGraphUniverseLift.childDecoder original proof.1)) proof.2
+    { obj := point, val := original } element (ULift.up (ContextualGraphUniverseLift.childDecoder original proof.1)) proof.2
 
 /-- The actual member family of every varying graph has the expected
 material carrier at the successor bound. Arbitrary upper elements are

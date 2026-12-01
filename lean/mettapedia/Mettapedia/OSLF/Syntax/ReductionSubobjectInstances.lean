@@ -50,11 +50,11 @@ theorem identity_beta_stepModE :
 /-- The source's behavior rung has a real inhabitant in the semantic
 reduction subobject. -/
 theorem identity_beta_member :
-    (stepSubfunctor betaPresentation Srt.term).obj
-      (Opposite.op (Syntactic.Ctxt.mk ([] : Ctx sig)))
-      (Quotient.mk (eqSetoid betaPresentation.eqs [] Srt.term)
-          (appT identity identity),
-       Quotient.mk (eqSetoid betaPresentation.eqs [] Srt.term) identity) := by
+    (Quotient.mk (eqSetoid betaPresentation.eqs [] Srt.term)
+        (appT identity identity),
+      Quotient.mk (eqSetoid betaPresentation.eqs [] Srt.term) identity) ∈
+      (stepSubfunctor betaPresentation Srt.term).obj
+        (Opposite.op (Syntactic.Ctxt.mk ([] : Ctx sig))) := by
   exact (closed_membership_iff_stepModE betaPresentation Srt.term
     (appT identity identity) identity).mpr identity_beta_stepModE
 
@@ -70,8 +70,8 @@ theorem monoid_no_reduction_member
     (X : (Syntactic.Ctxt Mettapedia.OSLF.Binding.MonoidEquationRung.sig)ᵒᵖ)
     (pair : (pairPresheaf monoidPresentation
       Mettapedia.OSLF.Binding.MonoidEquationRung.Srt.element).obj X) :
-    ¬ (stepSubfunctor monoidPresentation
-      Mettapedia.OSLF.Binding.MonoidEquationRung.Srt.element).obj X pair :=
+    pair ∉ (stepSubfunctor monoidPresentation
+      Mettapedia.OSLF.Binding.MonoidEquationRung.Srt.element).obj X :=
   no_membership_of_empty_rules monoidPresentation rfl X _ pair
 
 /-- A terms-only JSON presentation also has no operational endpoint pair,
@@ -80,8 +80,8 @@ theorem json_no_reduction_member
     (X : (Syntactic.Ctxt Mettapedia.OSLF.Binding.JsonTermRung.sig)ᵒᵖ)
     (pair : (pairPresheaf Mettapedia.OSLF.Binding.JsonTermRung.termsOnly
       Mettapedia.OSLF.Binding.JsonTermRung.Srt.value).obj X) :
-    ¬ (stepSubfunctor Mettapedia.OSLF.Binding.JsonTermRung.termsOnly
-      Mettapedia.OSLF.Binding.JsonTermRung.Srt.value).obj X pair :=
+    pair ∉ (stepSubfunctor Mettapedia.OSLF.Binding.JsonTermRung.termsOnly
+      Mettapedia.OSLF.Binding.JsonTermRung.Srt.value).obj X :=
   no_membership_of_empty_rules _ rfl X _ pair
 
 end Mettapedia.OSLF.Binding.ReductionSubobjectInstances

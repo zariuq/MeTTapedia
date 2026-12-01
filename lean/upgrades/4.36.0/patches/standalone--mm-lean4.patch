@@ -1,0 +1,60 @@
+diff --git a/Metamath/DeclarativeSpec.lean b/Metamath/DeclarativeSpec.lean
+index cbbc603..44cc8f2 100644
+--- a/Metamath/DeclarativeSpec.lean
++++ b/Metamath/DeclarativeSpec.lean
+@@ -608,7 +608,7 @@ theorem HH_cons {axs Γ σ c f hyps}
+ class Typed (axs : outParam _) (c : outParam CN) (e : Expr) where
+   type Γ : Provable axs Γ (c, e)
+ 
+-def Expr.ty (e) {axs c} [Typed axs c e] {Γ} : Provable axs Γ (c, e) := Typed.type Γ
++theorem Expr.ty (e) {axs c} [Typed axs c e] {Γ} : Provable axs Γ (c, e) := Typed.type Γ
+ 
+ -- Mario Carneiro's `Demo` section is in `Metamath/DeclarativeSpecDemo.lean`.
+ 
+diff --git a/lake-manifest.json b/lake-manifest.json
+deleted file mode 100644
+index c38e23f..0000000
+--- a/lake-manifest.json
++++ /dev/null
+@@ -1,21 +0,0 @@
+-{
+-  "version": "1.2.0",
+-  "packagesDir": ".lake/packages",
+-  "packages": [
+-    {
+-      "url": "https://github.com/leanprover-community/batteries",
+-      "type": "git",
+-      "subDir": null,
+-      "scope": "leanprover-community",
+-      "rev": "4488d40d070b9700d4d5a6aa342f0d40c31b2a2d",
+-      "name": "batteries",
+-      "manifestFile": "lake-manifest.json",
+-      "inputRev": "main",
+-      "inherited": false,
+-      "configFile": "lakefile.toml"
+-    }
+-  ],
+-  "name": "\u00abmm-lean4\u00bb",
+-  "lakeDir": ".lake",
+-  "fixedToolchain": false
+-}
+diff --git a/lakefile.lean b/lakefile.lean
+index beb27c4..eb5df67 100644
+--- a/lakefile.lean
++++ b/lakefile.lean
+@@ -5,7 +5,7 @@ package «mm-lean4» where
+   -- TODO: Enable strict mode once Verify.lean is updated
+   -- moreLeanArgs := #["-DwarningAsError=true", "-DautoImplicit=false"]
+ 
+-require batteries from git "https://github.com/leanprover-community/batteries" @ "4488d40d070b9700d4d5a6aa342f0d40c31b2a2d"
++require batteries from git "https://github.com/leanprover-community/batteries" @ "v4.36.0"
+ 
+ @[default_target]
+ lean_lib Metamath where
+diff --git a/lean-toolchain b/lean-toolchain
+index a8afa7d..00f8483 100644
+--- a/lean-toolchain
++++ b/lean-toolchain
+@@ -1 +1 @@
+-leanprover/lean4:v4.33.1
++leanprover/lean4:v4.36.0

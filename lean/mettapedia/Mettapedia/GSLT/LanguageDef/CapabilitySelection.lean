@@ -364,7 +364,7 @@ in its licensed fibre. -/
 def secondCapability : linearFamily.Capability := (1 : Fin 2)
 
 def secondCapabilityRequest : linearFamily.CapabilityRequest where
-  required := fun capability => capability = secondCapability
+  required := { capability | capability = secondCapability }
   candidates := {(1 : Fin 2)}
   candidates_exact := by
     intro candidate

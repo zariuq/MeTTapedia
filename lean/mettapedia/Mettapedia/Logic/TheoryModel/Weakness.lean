@@ -371,9 +371,10 @@ theorem atoms_incomparable :
 
 /-- The two incomparable admissible theories have equinumerous model classes. -/
 def atomsModelsEquiv : models atomSat {false} ≃ models atomSat {true} :=
-  (Equiv.setCongr models_atom_false).trans <|
+  (Equiv.subtypeEquivRight (fun x => Set.ext_iff.mp models_atom_false x)).trans <|
     (Equiv.Set.singleton.{0} a).trans <|
-      (Equiv.Set.singleton.{0} b).symm.trans (Equiv.setCongr models_atom_true).symm
+      (Equiv.Set.singleton.{0} b).symm.trans
+        (Equiv.subtypeEquivRight (fun x => Set.ext_iff.mp models_atom_true x)).symm
 
 /-- The two incomparable admissible theories have equal cardinal weakness:
 maximal weakness does not single out a weakest theory. -/

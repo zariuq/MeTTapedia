@@ -33,7 +33,8 @@ theorem upperSigns_eq_true_iff (L : Set PreSurreal) (β : Ordinal) :
       (∀ γ < β, (if upperSigns L γ then Sign.pos else Sign.neg) = l.signAt γ) ∧
       Sign.zero ≤ l.signAt β := by
   classical
-  conv_lhs => rw [upperSigns, WellFounded.fix_eq]
+  conv_lhs => rw [upperSigns]
+  rw [WellFoundedLT.fix_eq]
   simp only [decide_eq_true_eq]
   rfl
 

@@ -10,7 +10,7 @@ namespace Theory
 
 /-- Push a theory forward along a sentence translation function. -/
 def map {α : Type u} {β : Type v} (f : α → β) (T : Theory α) : Theory β :=
-  fun b => ∃ a, a ∈ T ∧ f a = b
+  f '' T
 
 theorem mem_map_of_mem {α : Type u} {β : Type v} {f : α → β} {T : Theory α} {a : α}
     (h : a ∈ T) : f a ∈ map f T :=

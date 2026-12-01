@@ -170,7 +170,7 @@ theorem attain_belief (m : MassFunction X) (event : Finset X) :
 
 end Allocation
 
-def credalSet (m : MassFunction X) : Set (Prob X) :=
+noncomputable def credalSet (m : MassFunction X) : Set (Prob X) :=
   Set.range (Allocation.distribution (m := m))
 
 theorem credal_belief_plausibility (m : MassFunction X) (event : Finset X) :

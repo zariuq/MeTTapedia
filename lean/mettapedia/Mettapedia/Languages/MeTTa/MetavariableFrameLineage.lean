@@ -1,4 +1,5 @@
 import Mathlib.Logic.Function.Basic
+import Batteries.Tactic.OpenPrivate
 import Mathlib.Data.List.FinRange
 import Mettapedia.Languages.MeTTa.MetavariableFrameStoreEscape
 

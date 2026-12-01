@@ -285,7 +285,7 @@ private def restVarName (stx : TSyntax `langDefRestVar) : MacroM String := do
   | _ => Macro.throwErrorAt stx "unsupported collection rest variable"
 
 private def sepSyntaxToList (node : Syntax) : List Syntax :=
-  ((@Syntax.SepArray.mk "," node.getArgs) : Array Syntax).toList
+  node.getSepArgs.toList
 
 private partial def normalizeChoiceSyntax (stx : Syntax) : Syntax :=
   if stx.isOfKind choiceKind && stx.getNumArgs > 0 then

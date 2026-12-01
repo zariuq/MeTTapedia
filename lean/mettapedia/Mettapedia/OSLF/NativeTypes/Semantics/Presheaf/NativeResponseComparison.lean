@@ -141,8 +141,8 @@ def responseDecode (index : Index plan)
 abbrev responseValue (index : Index plan) (world : W) (input : NativeEventFibre.Input)
     (function : (predicate (patternAtInput (W := W))).decoded.sections) :=
   (responseMeaning index function).decoded.obj
-    ⟨Opposite.op (RepresentableIndexedDeclarations.PresheafReadout.worldObject world),
-      eventArgument index world input⟩
+    { obj := Opposite.op (RepresentableIndexedDeclarations.PresheafReadout.worldObject world),
+      val := eventArgument index world input }
 
 abbrev acceptedFibre (index : Index plan) (world : W) (input : NativeEventFibre.Input)
     (function : (predicate (patternAtInput (W := W))).decoded.sections) :=
@@ -158,8 +158,8 @@ def responseFibreEquiv (index : Index plan) (world : W) (input : NativeEventFibr
     (function : (predicate (patternAtInput (W := W))).decoded.sections) :
     responseValue index world input function ≃ acceptedFibre index world input function :=
   ((responseDecode index function).app
-    ⟨Opposite.op (RepresentableIndexedDeclarations.PresheafReadout.worldObject world),
-      eventArgument index world input⟩).toEquiv
+    { obj := Opposite.op (RepresentableIndexedDeclarations.PresheafReadout.worldObject world),
+      val := eventArgument index world input }).toEquiv
 
 abbrev acceptedEvent (index : Index plan) (world : W) (input : NativeEventFibre.Input)
     (function : (predicate (patternAtInput (W := W))).decoded.sections) :=

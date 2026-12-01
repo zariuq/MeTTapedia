@@ -69,13 +69,13 @@ theorem actual_future_becomes_inhabited :
 def parameters : Nat ⥤ Type 1 := ContextualSmallMapControls.ambient
 
 def cyclicSmall : parameters.Elements ⥤ Type where
-  obj point := Fin (point.1 + 1) × {tag : Bool // tag = false ∨ point.2 = HSet.quineAtom}
+  obj point := Fin (point.obj + 1) × {tag : Bool // tag = false ∨ point.val = HSet.quineAtom}
   map {first second} step := TypeCat.ofHom fun member =>
-    ⟨Fin.castLE (Nat.succ_le_succ (leOfHom step.1)) member.1,
+    ⟨Fin.castLE (Nat.succ_le_succ (leOfHom step.hom)) member.1,
       ⟨member.2.val, by
         rcases member.2.property with falseTag | cyclic
         · exact Or.inl falseTag
-        · have materialEq : first.2 = second.2 := step.2
+        · have materialEq : first.val = second.val := step.map_val
           exact Or.inr (materialEq.symm.trans cyclic)⟩⟩
   map_id _ := by
     apply ConcreteCategory.hom_ext
@@ -86,7 +86,8 @@ def cyclicSmall : parameters.Elements ⥤ Type where
     intro member
     exact Prod.ext (Fin.ext rfl) (Subtype.ext rfl)
 
-def parameter (stage : Nat) (material : HSet.{0}) : parameters.Elements := ⟨stage, material⟩
+def parameter (stage : Nat) (material : HSet.{0}) : parameters.Elements :=
+  parameters.elementsMk stage material
 
 def falseMember (stage : Nat) (material : HSet.{0}) : cyclicSmall.obj (parameter stage material) :=
   ⟨⟨0, Nat.zero_lt_succ stage⟩, ⟨false, Or.inl rfl⟩⟩
@@ -148,7 +149,7 @@ def newCyclicMember (stage : Nat) : cyclicSmall.obj (parameter (stage + 1) HSet.
   ⟨⟨stage + 1, Nat.lt_succ_self (stage + 1)⟩, ⟨true, Or.inr rfl⟩⟩
 
 def cyclicMove (stage : Nat) : parameter stage HSet.quineAtom ⟶ parameter (stage + 1) HSet.quineAtom :=
-  CategoryOfElements.homMk (F := parameters) _ _ (homOfLE (Nat.le_succ stage)) rfl
+  Functor.Elements.homMk (F := parameters) (homOfLE (Nat.le_succ stage)) rfl
 
 theorem genuinely_new_future_member (stage : Nat) :
     ¬ ∃ original : cyclicSmall.obj (parameter stage HSet.quineAtom),

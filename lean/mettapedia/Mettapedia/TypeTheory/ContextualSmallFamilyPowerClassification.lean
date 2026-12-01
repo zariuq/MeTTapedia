@@ -27,16 +27,14 @@ abbrev OverMap := {operation : NaturalHom other (total family) // operation.comp
 
 def sectionGraph {context : D ⥤ Type w} (displayed : context.Elements ⥤ Type u)
     (term : displayed.sections) : NaturalHom context (total displayed) where
-  app point value := ⟨value, term.val ⟨point, value⟩⟩
+  app point value := ⟨value, term.val { obj := point, val := value }⟩
   naturality {first second} step value := by
     change (⟨context.map step value,
-      displayed.map (CategoryOfElements.homMk (F := context)
-        ⟨first, value⟩ ⟨second, context.map step value⟩ step rfl)
-        (term.val ⟨first, value⟩)⟩ : TotalAt displayed second) = _
-    exact congrArg (fun result : displayed.obj ⟨second, context.map step value⟩ =>
+      displayed.map (Functor.Elements.homMk (F := context) (x := { obj := first, val := value }) (y := { obj := second, val := context.map step value }) step rfl)
+        (term.val { obj := first, val := value })⟩ : TotalAt displayed second) = _
+    exact congrArg (fun result : displayed.obj { obj := second, val := context.map step value } =>
       (⟨context.map step value, result⟩ : TotalAt displayed second))
-      (term.property (CategoryOfElements.homMk (F := context)
-        ⟨first, value⟩ ⟨second, context.map step value⟩ step rfl))
+      (term.property (Functor.Elements.homMk (F := context) (x := { obj := first, val := value }) (y := { obj := second, val := context.map step value }) step rfl))
 
 theorem sectionGraph_parameter {context : D ⥤ Type w} (displayed : context.Elements ⥤ Type u)
     (term : displayed.sections) :
@@ -77,13 +75,12 @@ def toSection (operation : OverMap change family) : (substitutedFamily family ch
     have natural := (receiptMap change family operation).naturality step.1 first.2
     change (⟨other.map step.1 first.2,
       (substitutedFamily family change).map
-        (CategoryOfElements.homMk (F := other) first
-          ⟨second.1, other.map step.1 first.2⟩ step.1 rfl)
+        (Functor.Elements.homMk (F := other) (x := first) (y := { obj := second.1, val := other.map step.1 first.2 }) step.1 rfl)
         ((receiptMap change family operation).app first.1 first.2).2⟩ :
           TotalAt (substitutedFamily family change) second.1) =
       (receiptMap change family operation).app second.1 (other.map step.1 first.2) at natural
-    have target : (⟨second.1, other.map step.1 first.2⟩ : other.Elements) = second :=
-      Sigma.ext rfl (heq_of_eq step.2)
+    have target : ({ obj := second.1, val := other.map step.1 first.2 } : other.Elements) = second := by
+      cases second; exact congrArg (other.elementsMk _) step.2
     apply eq_of_heq
     exact (familyMap_heq (substitutedFamily family change) rfl target _ step
       (elementsArrow_heq rfl target _ step HEq.rfl)
@@ -128,7 +125,7 @@ theorem parameterized_right (subfamily : Subfamily (domainUnder change domain)) 
 
 theorem parameterized_member (operation : OverMap change (power domain))
     (point : other.Elements) (argument : (domainUnder change domain).obj point) :
-    (parameterizedClassifier change domain operation).holds ⟨point, argument⟩ ↔
+    (parameterizedClassifier change domain operation).holds { obj := point, val := argument } ↔
       member domain ((elementMap change).obj point) argument
         ((toSection change (power domain) operation).val point) :=
   member_substitution change domain point ((toSection change (power domain) operation).val point) argument

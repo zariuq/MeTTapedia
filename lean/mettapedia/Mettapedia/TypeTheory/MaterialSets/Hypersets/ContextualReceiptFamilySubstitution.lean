@@ -71,7 +71,7 @@ theorem futureCoding_change (point : other.Elements)
       (futureCoding (domainUnder change domain) (modelsUnder domain models change) worlds arrows point).reading argument := by
   rw [futureCoding_reading, futureCoding_reading]
   have futures := futureArgumentChange_context change domain point argument
-  have points := congrArg Sigma.fst (futureArgumentChange_embedding change domain point argument)
+  have points := congrArg Functor.Elements.obj (futureArgumentChange_embedding change domain point argument)
   have terms := model_value_heq models points _ _ (futureArgumentChange_value change domain point argument)
   have labels := congrArg (fun future : Future.Objects point.1 =>
     HSet.kpair (worlds.reading future.1) ((arrows point.1 future.1).reading future.2)) futures

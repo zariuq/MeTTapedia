@@ -22,10 +22,10 @@ variable (F : C ⥤ Type u) (G : F.Elements ⥤ Type u)
 
 def argumentMap {X Y : C} (step : X ⟶ Y) (argument : F.obj X) :
     F.elementsMk X argument ⟶ F.elementsMk Y (F.map step argument) :=
-  CategoryOfElements.homMk _ _ step rfl
+  Functor.Elements.homMk step rfl
 
 structure DependentSection (X : C) where
-  app : ∀ Y, (X ⟶ Y) → (argument : F.obj Y) → G.obj ⟨Y, argument⟩
+  app : ∀ Y, (X ⟶ Y) → (argument : F.obj Y) → G.obj (F.elementsMk Y argument)
   naturality : ∀ {Y Z} (step : Y ⟶ Z) (restriction : X ⟶ Y) (argument : F.obj Y),
     G.map (argumentMap F step argument) (app Y restriction argument) =
       app Z (restriction ≫ step) (F.map step argument)
@@ -87,7 +87,7 @@ variable {F G} {H : C ⥤ Type u}
 def curry (operation : NatTrans (overElements F H) G) :
     NatTrans H (dependentFunctions F G) where
   app X := TypeCat.ofHom (fun parameter =>
-    { app Y restriction argument := operation.app ⟨Y, argument⟩ (H.map restriction parameter)
+    { app Y restriction argument := operation.app (F.elementsMk Y argument) (H.map restriction parameter)
       naturality {Y Z} step restriction argument := by
         rw [H.map_comp_apply]
         exact (congrArg (fun h => h (H.map restriction parameter))
@@ -97,43 +97,46 @@ def curry (operation : NatTrans (overElements F H) G) :
     intro parameter
     apply DependentSection.ext
     intro Z restriction argument
-    change operation.app ⟨Z,argument⟩ (H.map restriction (H.map step parameter)) =
-      operation.app ⟨Z,argument⟩ (H.map (step ≫ restriction) parameter)
+    change operation.app (F.elementsMk Z argument) (H.map restriction (H.map step parameter)) =
+      operation.app (F.elementsMk Z argument) (H.map (step ≫ restriction) parameter)
     rw [H.map_comp_apply]
 
 def uncurry (operation : NatTrans H (dependentFunctions F G)) :
     NatTrans (overElements F H) G where
-  app X := TypeCat.ofHom (fun parameter => (operation.app X.1 parameter).app X.1 (𝟙 X.1) X.2)
+  app X := TypeCat.ofHom (fun parameter => (operation.app X.obj parameter).app X.obj (𝟙 X.obj) X.val)
   naturality X Y restriction := by
-    rcases X with ⟨X, argument⟩
-    rcases Y with ⟨Y, nextArgument⟩
-    rcases restriction with ⟨step, at_argument⟩
-    change X ⟶ Y at step
-    change F.map step argument = nextArgument at at_argument
-    subst nextArgument
-    apply ConcreteCategory.hom_ext
-    intro parameter
-    change (operation.app Y (H.map step parameter)).app Y (𝟙 Y) (F.map step argument) =
-      G.map (argumentMap F step argument) ((operation.app X parameter).app X (𝟙 X) argument)
-    have natural := congrArg (fun h => h parameter) (operation.naturality step)
-    change operation.app Y (H.map step parameter) =
-      DependentSection.restrict F G step (operation.app X parameter) at natural
-    rw [natural]
-    change (operation.app X parameter).app Y (step ≫ 𝟙 Y) (F.map step argument) = _
-    rw [Category.comp_id]
-    have value_natural := (operation.app X parameter).naturality step (𝟙 X) argument
-    rw [Category.id_comp] at value_natural
-    exact value_natural.symm
+    cases X with
+    | @mk X argument =>
+      cases Y with
+      | @mk Y nextArgument =>
+        rcases restriction with ⟨step, at_argument⟩
+        change X ⟶ Y at step
+        change F.map step argument = nextArgument at at_argument
+        subst nextArgument
+        apply ConcreteCategory.hom_ext
+        intro parameter
+        change (operation.app Y (H.map step parameter)).app Y (𝟙 Y) (F.map step argument) =
+          G.map (argumentMap F step argument) ((operation.app X parameter).app X (𝟙 X) argument)
+        have natural := congrArg (fun h => h parameter) (operation.naturality step)
+        change operation.app Y (H.map step parameter) =
+          DependentSection.restrict F G step (operation.app X parameter) at natural
+        rw [natural]
+        change (operation.app X parameter).app Y (step ≫ 𝟙 Y) (F.map step argument) = _
+        rw [Category.comp_id]
+        have value_natural := (operation.app X parameter).naturality step (𝟙 X) argument
+        rw [Category.id_comp] at value_natural
+        exact value_natural.symm
 
 theorem uncurry_curry (operation : NatTrans (overElements F H) G) :
     uncurry (curry operation) = operation := by
   apply NatTrans.ext
   funext X
-  rcases X with ⟨X, argument⟩
-  apply ConcreteCategory.hom_ext
-  intro parameter
-  change H.obj X at parameter
-  exact congrArg (operation.app ⟨X,argument⟩) (H.map_id_apply X parameter)
+  cases X with
+  | @mk X argument =>
+    apply ConcreteCategory.hom_ext
+    intro parameter
+    change H.obj X at parameter
+    exact congrArg (operation.app (F.elementsMk X argument)) (H.map_id_apply X parameter)
 
 theorem curry_uncurry (operation : NatTrans H (dependentFunctions F G)) :
     curry (uncurry operation) = operation := by
@@ -177,17 +180,17 @@ def compose {A B D : C ⥤ Type u} (first : NatTrans A B) (second : NatTrans B D
 
 def overMap {A B : C ⥤ Type u} (first : NatTrans A B) :
     NatTrans (overElements F A) (overElements F B) where
-  app X := first.app X.1
-  naturality _ _ f := first.naturality f.val
+  app X := first.app X.obj
+  naturality _ _ f := first.naturality f.hom
 
 def mapFamily {G' : F.Elements ⥤ Type u} (transformation : NatTrans G G') :
     NatTrans (dependentFunctions F G) (dependentFunctions F G') where
   app X := TypeCat.ofHom (fun value =>
-    { app Y restriction argument := transformation.app ⟨Y,argument⟩ (value.app Y restriction argument)
+    { app Y restriction argument := transformation.app (F.elementsMk Y argument) (value.app Y restriction argument)
       naturality {Y Z} step restriction argument := by
         have natural := congrArg (fun h => h (value.app Y restriction argument))
           (transformation.naturality (argumentMap F step argument))
-        change transformation.app ⟨Z,F.map step argument⟩
+        change transformation.app (F.elementsMk Z (F.map step argument))
           (G.map (argumentMap F step argument) (value.app Y restriction argument)) = _ at natural
         rw [value.naturality] at natural
         exact natural.symm })
@@ -228,9 +231,9 @@ theorem curry_natural_left {H' : C ⥤ Type u}
   intro parameter
   apply DependentSection.ext
   intro Y restriction argument
-  change operation.app ⟨Y,argument⟩ (first.app Y (H'.map restriction parameter)) =
-    operation.app ⟨Y,argument⟩ (H.map restriction (first.app X parameter))
-  exact congrArg (operation.app ⟨Y,argument⟩)
+  change operation.app (F.elementsMk Y argument) (first.app Y (H'.map restriction parameter)) =
+    operation.app (F.elementsMk Y argument) (H.map restriction (first.app X parameter))
+  exact congrArg (operation.app (F.elementsMk Y argument))
     (congrArg (fun h => h parameter) (first.naturality restriction))
 
 theorem curry_natural_right {G' : F.Elements ⥤ Type u}

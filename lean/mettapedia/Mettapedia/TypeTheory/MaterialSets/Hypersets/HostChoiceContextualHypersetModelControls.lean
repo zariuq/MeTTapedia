@@ -29,12 +29,12 @@ universe u
 variable {D : Type u} [Category.{u} D]
 
 theorem empty_member_fibre (point : D) :
-    ¬ Nonempty (memberFamily.obj ⟨point, emptySet.val point⟩) := by
+    ¬ Nonempty (memberFamily.obj { obj := point, val := emptySet.val point }) := by
   rintro ⟨code⟩
   exact member_empty point _ (memberDecoder _ code).property
 
 noncomputable def cyclicCode (point : D) :
-    memberFamily.obj ⟨point, loopSet.val point⟩ :=
+    memberFamily.obj { obj := point, val := loopSet.val point } :=
   (memberDecoder _).symm ⟨loopSet.val point, loop_self_member point⟩
 
 theorem cyclicCode_value (point : D) :
@@ -42,23 +42,24 @@ theorem cyclicCode_value (point : D) :
   congrArg Subtype.val ((memberDecoder _).apply_symm_apply _)
 
 theorem cyclic_pair_value (point : D) :
-    let pair : memberPairFamily.obj ⟨point, loopSet.val point⟩ := ⟨cyclicCode point, cyclicCode point⟩
+    let pair : memberPairFamily.obj { obj := point, val := loopSet.val point } := ⟨cyclicCode point, cyclicCode point⟩
     ((memberPairDecoder _ pair).1.val, (memberPairDecoder _ pair).2.val) =
       (loopSet.val point, loopSet.val point) :=
   Prod.ext (cyclicCode_value point) (cyclicCode_value point)
 
 theorem cyclic_function_application (point : D) :
     (memberDecoder _ (ContextualSmallFamilyTypeFormers.evaluateValue memberFamily memberBody
-      ⟨point, loopSet.val point⟩ (memberIdentity.val _) (cyclicCode point))).val = loopSet.val point :=
+      { obj := point, val := loopSet.val point } (memberIdentity.val _) (cyclicCode point))).val = loopSet.val point :=
   (memberIdentity_apply_material _ _).trans (cyclicCode_value point)
 
 noncomputable def cyclicIdentityInput (point : D) :
     (ContextualSmallFamilyIdentity.identityContext (memberFamily (D := D))).Elements :=
-  ⟨point, (ContextualSmallFamilyIdentity.diagonal (memberFamily (D := D))).app point
-    ⟨loopSet.val point, cyclicCode point⟩⟩
+  { obj := point
+    val := (ContextualSmallFamilyIdentity.diagonal (memberFamily (D := D))).app point
+      ⟨loopSet.val point, cyclicCode point⟩ }
 
 theorem cyclic_identity_elimination (point : D) :
-    (memberDecoder ⟨point, loopSet.val point⟩
+    (memberDecoder { obj := point, val := loopSet.val point }
       ((ContextualSmallFamilyIdentity.J (memberFamily (D := D))
         (ContextualSmallFamilyIdentity.endpointMotive (memberFamily (D := D)))
         (ContextualSmallFamilyIdentity.endpointMethod (memberFamily (D := D)))).val
@@ -66,27 +67,27 @@ theorem cyclic_identity_elimination (point : D) :
   (memberJ_material (cyclicIdentityInput point)).trans (cyclicCode_value point)
 
 noncomputable def pairEmptyCode (point : D) :
-    memberFamily.obj ⟨point, pairSet.app point (emptySet.val point, loopSet.val point)⟩ :=
+    memberFamily.obj { obj := point, val := pairSet.app point (emptySet.val point, loopSet.val point) } :=
   (memberDecoder _).symm ⟨emptySet.val point, (member_pair point _ _ _).mpr (Or.inl rfl)⟩
 
 noncomputable def pairCyclicCode (point : D) :
-    memberFamily.obj ⟨point, pairSet.app point (emptySet.val point, loopSet.val point)⟩ :=
+    memberFamily.obj { obj := point, val := pairSet.app point (emptySet.val point, loopSet.val point) } :=
   (memberDecoder _).symm ⟨loopSet.val point, pair_cyclic_member point⟩
 
 theorem unequal_member_identity_empty (point : D) :
     ¬ Nonempty (memberIdentityFamily.obj
-      ⟨point, ⟨⟨pairSet.app point (emptySet.val point, loopSet.val point), pairEmptyCode point⟩,
-        pairCyclicCode point⟩⟩) := by
+      { obj := point, val := ⟨⟨pairSet.app point (emptySet.val point, loopSet.val point), pairEmptyCode point⟩,
+        pairCyclicCode point⟩ }) := by
   intro witness
   have same := (memberIdentity_value_iff _).mp witness
   have leftValue : (memberDecoder _ (pairEmptyCode point)).val = emptySet.val point :=
     congrArg Subtype.val ((memberDecoder _).apply_symm_apply
       (⟨emptySet.val point, (member_pair point _ _ _).mpr (Or.inl rfl)⟩ :
-        ActualMember ⟨point, pairSet.app point (emptySet.val point, loopSet.val point)⟩))
+        ActualMember { obj := point, val := pairSet.app point (emptySet.val point, loopSet.val point) }))
   have rightValue : (memberDecoder _ (pairCyclicCode point)).val = loopSet.val point :=
     congrArg Subtype.val ((memberDecoder _).apply_symm_apply
       (⟨loopSet.val point, pair_cyclic_member point⟩ :
-        ActualMember ⟨point, pairSet.app point (emptySet.val point, loopSet.val point)⟩))
+        ActualMember { obj := point, val := pairSet.app point (emptySet.val point, loopSet.val point) }))
   exact loop_ne_empty point (rightValue.symm.trans (same.symm.trans leftValue))
 
 namespace Infinite
@@ -139,7 +140,7 @@ theorem growing_future (point target : Stagesᵒᵖ) (arrow : point ⟶ target) 
   rw [unfold_assemble]
   exact Iff.rfl
 
-noncomputable def parentPoint (point : Stagesᵒᵖ) : values.Elements := ⟨point, growingSet.val point⟩
+noncomputable def parentPoint (point : Stagesᵒᵖ) : values.Elements := { obj := point, val := growingSet.val point }
 
 noncomputable def emptyCode (point : Stagesᵒᵖ) : memberFamily.obj (parentPoint point) :=
   (memberDecoder _).symm ⟨emptySet.val point, (growing_future point point (𝟙 _) _).mpr (Or.inl rfl)⟩
@@ -186,13 +187,13 @@ theorem growingMemberSection_compatible
 abbrev advance := ContextualMaterialCoalgebraControls.firstAdvance
 
 noncomputable def futureCyclicCode :
-    memberFamily.obj ⟨world 1, values.map advance (growingSet.val (world 0))⟩ :=
+    memberFamily.obj { obj := world 1, val := values.map advance (growingSet.val (world 0)) } :=
   (memberDecoder _).symm ⟨loopSet.val (world 1), (futureMember_iff _ _ _).mp
     ((growing_future _ _ advance _).mpr (Or.inr ⟨Nat.le_refl 1, rfl⟩))⟩
 
 noncomputable def futureCyclicArgument :
     (ContextualSmallFamilyTypeFormers.futureDomain memberFamily (parentPoint (world 0))).Elements :=
-  ⟨⟨world 1, advance⟩, futureCyclicCode⟩
+  { obj := ⟨world 1, advance⟩, val := futureCyclicCode }
 
 theorem futureCyclicCode_value :
     (memberDecoder _ futureCyclicCode).val = loopSet.val (world 1) :=
@@ -207,7 +208,7 @@ theorem constantEmpty_apply (argument : memberFamily.obj (parentPoint (world 0))
     ContextualSmallFamilyTypeFormers.evaluateValue memberFamily memberBody (parentPoint (world 0))
       constantEmpty argument = emptyCode (world 0) :=
   congrArg (fun operation : NatTrans (ContextualSmallFamilyTypeFormers.overArguments memberFamily memberFamily) memberBody =>
-    operation.app ⟨parentPoint (world 0), argument⟩ (emptyCode (world 0)))
+    operation.app { obj := parentPoint (world 0), val := argument } (emptyCode (world 0)))
     (ContextualSmallFamilyTypeFormers.pi_uncurry_curry memberFamily memberBody
       (ContextualSmallFamilyTypeFormers.identityNat memberBody))
 

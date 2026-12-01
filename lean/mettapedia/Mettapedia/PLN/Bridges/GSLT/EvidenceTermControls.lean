@@ -172,7 +172,6 @@ theorem context_holds : ∀ premise ∈ context, model.holds premise := by
     Samples.Model.query, Samples.Model.summary, Samples.Model.bag, app, a, b,
     first, second, ofSamples, sampleEvidence, Evidence.positive, Evidence.negative,
     Evidence.ext_iff]
-  simp [String.reduceEq]
 
 end SampleFixture
 

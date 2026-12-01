@@ -21,7 +21,7 @@ open NamePassingLambda NamePassingContexts NamePassingObserverFunctor
 open NamePassingObserverAdequacy NamePassingObserverControls NamePassingDependentEvidence
 
 def sourcePoint : sourcePrograms.Elements :=
-  ⟨Opposite.op (Opposite.op (⟨names⟩ : SourceScope)), identity⟩
+  { obj := Opposite.op (Opposite.op (⟨names⟩ : SourceScope)), val := identity }
 
 /-- A substitution-coherent, proof-relevant family of actual caller origins. -/
 def insertionFamily : DisplayedFamily sourcePrograms := coyoneda.obj (Opposite.op sourcePoint)
@@ -29,7 +29,7 @@ def insertionFamily : DisplayedFamily sourcePrograms := coyoneda.obj (Opposite.o
 def immediateOrigin : insertionFamily.obj sourcePoint := 𝟙 sourcePoint
 
 def renamedOrigin : insertionFamily.obj sourcePoint :=
-  CategoryOfElements.homMk sourcePoint sourcePoint
+  Functor.Elements.homMk (x := sourcePoint) (y := sourcePoint)
     ((show (⟨names⟩ : SourceScope) ⟶ ⟨names⟩ from
       .reindex (fun _ name => name) .hole).op.op)
     (by
@@ -39,7 +39,7 @@ def renamedOrigin : insertionFamily.obj sourcePoint :=
 
 theorem origins_distinct : immediateOrigin ≠ renamedOrigin := by
   intro same
-  have contexts := congrArg (fun arrow => arrow.val.unop.unop) same
+  have contexts := congrArg (fun arrow => arrow.hom.unop.unop) same
   change (.hole : SourceContext names names) = .reindex (fun _ name => name) .hole at contexts
   cases contexts
 
@@ -67,10 +67,10 @@ theorem program_cannot_recover_origin :
   exact compiled_certificates_distinct (first.symm.trans second)
 
 def calledPoint : sourcePrograms.Elements :=
-  ⟨sourcePoint.1, caller.plug identity⟩
+  { obj := sourcePoint.1, val := caller.plug identity }
 
 def callingArrow : sourcePoint ⟶ calledPoint :=
-  CategoryOfElements.homMk sourcePoint calledPoint
+  Functor.Elements.homMk (x := sourcePoint) (y := calledPoint)
     ((show (⟨names⟩ : SourceScope) ⟶ ⟨names⟩ from caller).op.op) rfl
 
 /-- Mere may-return support cannot be a dependent family over all callers.

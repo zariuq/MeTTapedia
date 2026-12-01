@@ -8,7 +8,7 @@ import Mathlib.Data.Finset.Lattice.Fold
 import Mathlib.Data.Finset.Dedup
 import Mathlib.Data.List.ProdSigma
 import Mathlib.Data.Nat.Find
-import Mathlib.Logic.Basic
+import Mathlib.Basic.Logic.Basic
 
 /-!
 # Büchi automata over ω-words

@@ -305,13 +305,13 @@ theorem admitted_input_signature_is_exact :
 
 theorem valid_compilation_succeeds :
     (compileWhole? validAdmitted "empty").toOption.isSome = true := by
-  rfl
+  decide +kernel
 
 theorem compilation_uses_source_derived_signature :
     (compileWhole? validAdmitted "empty").toOption.map
         (fun compiled => compiled.initialSymbols) =
       some ([pSymbol, qSymbol].toFinset) := by
-  rfl
+  decide +kernel
 
 def validRoot : RootClaim MachineFormula Obligation := {
   id := 4
@@ -355,7 +355,7 @@ def executeWithMissingInputSymbol? : Option
 theorem missing_input_symbol_fails_closed :
     executeWithMissingInputSymbol? =
       some (.halted (.fault (.inputRejected 0))) := by
-  rfl
+  decide +kernel
 
 def undeclaredSymbolNode : AdmittedNode :=
   { inferenceNode with

@@ -55,7 +55,7 @@ theorem totalEvidenceMap_naturality {F G : C ⥤ D} (change : F ⟶ G)
   ext world receipt
   apply Sigma.ext (by rfl)
   apply heq_of_eq
-  exact (operation.naturality_apply (elementArrow change P ⟨world, receipt.1⟩)
+  exact (operation.naturality_apply (elementArrow change P ((G.op ⋙ P).elementsMk world receipt.1))
     receipt.2).symm
 
 /-- The supplied evidence maps act naturally on all dependent families. -/
@@ -166,9 +166,8 @@ theorem totalTransformation_horizontal_square {F G : C ⥤ D} {H K : D ⥤ E}
     totalMap (restrictFamily H P A) ((NatTrans.op first).app world)
       ((totalEvidenceMap second P A).app (G.op.obj world) receipt)
   exact (totalMap_of_base_arrow (restrictFamily H P A)
-    (elementArrow first (H.op ⋙ P) ⟨world,
-      (baseMap second P).app (G.op.obj world) receipt.1⟩)
-      (A.map (elementArrow second P ⟨G.op.obj world, receipt.1⟩) receipt.2)).symm
+    (elementArrow first (H.op ⋙ P) { obj := world, val := (baseMap second P).app (G.op.obj world) receipt.1 })
+      (A.map (elementArrow second P { obj := G.op.obj world, val := receipt.1 }) receipt.2)).symm
 
 /-- Coherent terms are transported as their supplied sections. -/
 theorem totalEvidenceMap_term {F G : C ⥤ D} (change : F ⟶ G)
@@ -179,7 +178,7 @@ theorem totalEvidenceMap_term {F G : C ⥤ D} (change : F ⟶ G)
   ext world value
   apply Sigma.ext (by rfl)
   apply heq_of_eq
-  exact term.property (elementArrow change P ⟨world, value⟩)
+  exact term.property (elementArrow change P ((G.op ⋙ P).elementsMk world value))
 
 /-- The comprehension comparison for a composite translation is the same
 as the staged comparisons on the actual evidence-bearing totals. -/

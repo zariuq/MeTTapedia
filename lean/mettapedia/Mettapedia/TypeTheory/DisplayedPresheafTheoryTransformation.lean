@@ -30,7 +30,7 @@ def elementArrow (change : F ⟶ G) (P : Dᵒᵖ ⥤ Type u)
     (point : (G.op ⋙ P).Elements) :
     (Functor.Elements.precomp G.op P).obj point ⟶
       (Functor.Elements.precomp F.op P).obj ((baseMap change P).mapElements.obj point) :=
-  CategoryOfElements.homMk _ _ ((NatTrans.op change).app point.1) rfl
+  Functor.Elements.homMk ((NatTrans.op change).app point.1) rfl
 
 def familyMap (change : F ⟶ G) (P : Dᵒᵖ ⥤ Type u) (A : DisplayedFamily P) :
     restrictFamily G P A ⟶ reindexDisplayed (baseMap change P) (restrictFamily F P A) where
@@ -43,8 +43,8 @@ def familyMap (change : F ⟶ G) (P : Dᵒᵖ ⥤ Type u) (A : DisplayedFamily P
         (A.map (elementArrow change P first) evidence)
     rw [← A.map_comp_apply, ← A.map_comp_apply]
     apply congrArg (fun route => A.map route evidence)
-    apply CategoryOfElements.ext P
-    exact (NatTrans.op change).naturality arrow.val
+    apply Functor.Elements.hom_ext
+    exact (NatTrans.op change).naturality arrow.hom
 
 theorem familyMap_naturality (change : F ⟶ G) (P : Dᵒᵖ ⥤ Type u)
     {A B : DisplayedFamily P} (evidenceMap : A ⟶ B) :
@@ -80,10 +80,10 @@ theorem totalEvidenceMap_square (change : F ⟶ G) (P : Dᵒᵖ ⥤ Type u)
       (totalComparison G P A).hom ≫ Functor.whiskerRight (NatTrans.op change) (totalSpace A) := by
   ext world value
   change (⟨(baseMap change P).app world value.1,
-      A.map (elementArrow change P ⟨world, value.1⟩) value.2⟩ :
+      A.map (elementArrow change P ((G.op ⋙ P).elementsMk world value.1)) value.2⟩ :
       TotalAt A (F.op.obj world)) =
     totalMap A ((NatTrans.op change).app world) ⟨value.1, value.2⟩
-  exact (totalMap_of_base_arrow A (elementArrow change P ⟨world, value.1⟩) value.2).symm
+  exact (totalMap_of_base_arrow A (elementArrow change P ((G.op ⋙ P).elementsMk world value.1)) value.2).symm
 
 theorem totalEvidenceMap_identity (P : Dᵒᵖ ⥤ Type u) (A : DisplayedFamily P) :
     totalEvidenceMap (𝟙 F) P A = 𝟙 (totalSpace (restrictFamily F P A)) := by

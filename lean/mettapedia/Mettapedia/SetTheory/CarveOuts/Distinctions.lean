@@ -246,7 +246,6 @@ def gunkPoint (q : Point (Regular Perspectives))
     have e : Regular.toRegular (embedGunk (g ⊓ g')) =
         Regular.toRegular (embedGunk g) ⊓ Regular.toRegular (embedGunk g') := by
       rw [← toRegular_inf, embedGunk_inf]
-      rfl
     exact (iff_of_eq (congrArg q.holds e)).trans (q.holds_inf _ _)
   holds_sSup S := by
     rw [embedGunk_sSup, toRegular_sSup, q.holds_sSup]

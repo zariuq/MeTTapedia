@@ -31,29 +31,29 @@ def constantFamily (P : Cᵒᵖ ⥤ Type u) (F : Cᵒᵖ ⥤ Type u) : Displayed
   CategoryOfElements.π P ⋙ F
 
 def future (point : P.Elements) {world : Cᵒᵖ} (arrow : point.1 ⟶ world) : P.Elements :=
-  ⟨world, P.map arrow point.2⟩
+  P.elementsMk world (P.map arrow point.2)
 
 def futureArrow (point : P.Elements) {world : Cᵒᵖ} (arrow : point.1 ⟶ world) :
-    point ⟶ future point arrow := ⟨arrow, rfl⟩
+    point ⟶ future point arrow := Functor.Elements.homMk arrow rfl
 
 def futureLater (point : P.Elements) {world next : Cᵒᵖ}
     (arrow : point.1 ⟶ world) (later : world ⟶ next) :
     future point arrow ⟶ future point (arrow ≫ later) :=
-  ⟨later, (P.map_comp_apply arrow later point.2).symm⟩
+  Functor.Elements.homMk later (P.map_comp_apply arrow later point.2).symm
 
 def argumentPoint {A : DisplayedFamily P} (point : P.Elements) (argument : A.obj point) :
-    (totalSpace A).Elements := ⟨point.1, ⟨point.2, argument⟩⟩
+    (totalSpace A).Elements := (totalSpace A).elementsMk point.obj ⟨point.val, argument⟩
 
 def argumentArrow {A : DisplayedFamily P} {first last : P.Elements}
     (arrow : first ⟶ last) (argument : A.obj first) :
     argumentPoint first argument ⟶ argumentPoint last (A.map arrow argument) :=
-  ⟨arrow.val, totalMap_of_base_arrow A arrow argument⟩
+  Functor.Elements.homMk arrow.hom (totalMap_of_base_arrow A arrow argument)
 
 theorem displayed_argument_arrow {A : DisplayedFamily P} {first last : P.Elements}
     (arrow : first ⟶ last) (argument : A.obj first) :
     (displayedToTotalElements A).map (argumentMap A arrow argument) =
       argumentArrow arrow argument := by
-  apply Subtype.ext
+  apply Functor.Elements.hom_ext
   exact displayedToTotalElements_underlying A (argumentMap A arrow argument)
 
 def sectionToFunction {A : DisplayedFamily P}
@@ -104,24 +104,24 @@ def functionToSection {A : DisplayedFamily P}
     DependentSection A (displayedToTotalElements A ⋙ B) point where
   app target arrow argument :=
     body.inv.app (argumentPoint target argument)
-      (function.app target.1 arrow.val (domain.hom.app target argument))
+      (function.app target.1 arrow.hom (domain.hom.app target argument))
   naturality := by
     intro first last later arrow argument
     have domainLaw := domain.hom.naturality_apply later argument
     change domain.hom.app last (A.map later argument) =
-      D.map later.val (domain.hom.app first argument) at domainLaw
+      D.map later.hom (domain.hom.app first argument) at domainLaw
     have functionLaw := ConcreteCategory.congr_hom
-      (function.naturality later.val arrow.val) (domain.hom.app first argument)
-    change function.app last.1 (arrow.val ≫ later.val)
-        (D.map later.val (domain.hom.app first argument)) =
-      E.map later.val (function.app first.1 arrow.val
+      (function.naturality later.hom arrow.hom) (domain.hom.app first argument)
+    change function.app last.1 (arrow.hom ≫ later.hom)
+        (D.map later.hom (domain.hom.app first argument)) =
+      E.map later.hom (function.app first.1 arrow.hom
         (domain.hom.app first argument)) at functionLaw
     rw [Functor.comp_map, displayed_argument_arrow]
     change B.map (argumentArrow later argument)
         (body.inv.app (argumentPoint first argument)
-          (function.app first.1 arrow.val (domain.hom.app first argument))) =
+          (function.app first.1 arrow.hom (domain.hom.app first argument))) =
       body.inv.app (argumentPoint last (A.map later argument))
-        (function.app last.1 (arrow.val ≫ later.val)
+        (function.app last.1 (arrow.hom ≫ later.hom)
           (domain.hom.app last (A.map later argument)))
     rw [domainLaw, functionLaw]
     exact (body.inv.naturality_apply (argumentArrow later argument) _).symm
@@ -138,8 +138,8 @@ def sectionFunctionEquiv {A : DisplayedFamily P}
   left_inv witness := by
     apply DependentSection.ext
     intro target arrow argument
-    rcases target with ⟨world, value⟩
-    rcases arrow with ⟨change, follows⟩
+    cases target; rename_i world value
+    cases arrow; rename_i change follows
     change point.1 ⟶ world at change
     change P.map change point.2 = value at follows
     subst value
@@ -181,11 +181,11 @@ def dependentReadout {A : DisplayedFamily P}
     (domain : A ≅ constantFamily P D)
     (body : B ≅ constantFamily (totalSpace A) E) (point : P.Elements)
     (witness : DependentSection A (displayedToTotalElements A ⋙ B) point)
-    {world : Cᵒᵖ} (value : P.obj world) (arrow : point ⟶ ⟨world, value⟩)
+    {world : Cᵒᵖ} (value : P.obj world) (arrow : point ⟶ P.elementsMk world value)
     (argument : D.obj world) : E.obj world :=
-  body.hom.app (argumentPoint ⟨world, value⟩
-    (domain.inv.app ⟨world, value⟩ argument))
-    (witness.app ⟨world, value⟩ arrow (domain.inv.app ⟨world, value⟩ argument))
+  body.hom.app (argumentPoint (P.elementsMk world value)
+    (domain.inv.app (P.elementsMk world value) argument))
+    (witness.app (P.elementsMk world value) arrow (domain.inv.app (P.elementsMk world value) argument))
 
 theorem dependentReadout_congr {A : DisplayedFamily P}
     {B : DisplayedFamily (totalSpace A)} {D E : Cᵒᵖ ⥤ Type u}
@@ -193,12 +193,12 @@ theorem dependentReadout_congr {A : DisplayedFamily P}
     (body : B ≅ constantFamily (totalSpace A) E) (point : P.Elements)
     (witness : DependentSection A (displayedToTotalElements A ⋙ B) point)
     {world : Cᵒᵖ} {first last : P.obj world} (same : first = last)
-    (earlier : point ⟶ ⟨world, first⟩) (later : point ⟶ ⟨world, last⟩)
-    (underlying : HEq earlier.val later.val) (argument : D.obj world) :
+    (earlier : point ⟶ P.elementsMk world first) (later : point ⟶ P.elementsMk world last)
+    (underlying : HEq earlier.hom later.hom) (argument : D.obj world) :
     dependentReadout domain body point witness first earlier argument =
       dependentReadout domain body point witness last later argument := by
   cases same
-  have sameArrow : earlier = later := Subtype.ext (eq_of_heq underlying)
+  have sameArrow : earlier = later := Functor.Elements.hom_ext (eq_of_heq underlying)
   cases sameArrow
   rfl
 
@@ -214,9 +214,9 @@ def sectionFunctionIso {A : DisplayedFamily P}
   intro first last arrow
   apply ConcreteCategory.hom_ext
   intro witness
-  rcases first with ⟨world, value⟩
-  rcases last with ⟨next, other⟩
-  rcases arrow with ⟨change, follows⟩
+  cases first; rename_i world value
+  cases last; rename_i next other
+  cases arrow; rename_i change follows
   change world ⟶ next at change
   change P.map change value = other at follows
   subst other
@@ -225,29 +225,29 @@ def sectionFunctionIso {A : DisplayedFamily P}
   apply ConcreteCategory.hom_ext
   intro argument
   change next ⟶ final at later
-  change (sectionToFunction domain body ⟨next, P.map change value⟩
+  change (sectionToFunction domain body (P.elementsMk next (P.map change value))
       (DependentSection.restrict A (displayedToTotalElements A ⋙ B)
-        ⟨change, rfl⟩ witness)).app final later argument =
-    (sectionToFunction domain body ⟨world, value⟩ witness).app final
+        (Functor.Elements.homMk change rfl) witness)).app final later argument =
+    (sectionToFunction domain body (P.elementsMk world value) witness).app final
       (change ≫ later) argument
-  change body.hom.app (argumentPoint ⟨final, P.map later (P.map change value)⟩
-      (domain.inv.app ⟨final, P.map later (P.map change value)⟩ argument))
-      (witness.app ⟨final, P.map later (P.map change value)⟩
-        (futureArrow ⟨world, value⟩ change ≫
-          futureArrow (future ⟨world, value⟩ change) later)
-        (domain.inv.app ⟨final, P.map later (P.map change value)⟩ argument)) =
-    body.hom.app (argumentPoint ⟨final, P.map (change ≫ later) value⟩
-      (domain.inv.app ⟨final, P.map (change ≫ later) value⟩ argument))
-      (witness.app ⟨final, P.map (change ≫ later) value⟩
-        ⟨change ≫ later, rfl⟩
-        (domain.inv.app ⟨final, P.map (change ≫ later) value⟩ argument))
-  exact dependentReadout_congr domain body (⟨world, value⟩ : P.Elements) witness
+  change body.hom.app (argumentPoint (P.elementsMk final (P.map later (P.map change value)))
+      (domain.inv.app (P.elementsMk final (P.map later (P.map change value))) argument))
+      (witness.app (P.elementsMk final (P.map later (P.map change value)))
+        (futureArrow (P.elementsMk world value) change ≫
+          futureArrow (future (P.elementsMk world value) change) later)
+        (domain.inv.app (P.elementsMk final (P.map later (P.map change value))) argument)) =
+    body.hom.app (argumentPoint (P.elementsMk final (P.map (change ≫ later) value))
+      (domain.inv.app (P.elementsMk final (P.map (change ≫ later) value)) argument))
+      (witness.app (P.elementsMk final (P.map (change ≫ later) value))
+        (Functor.Elements.homMk (change ≫ later) rfl)
+        (domain.inv.app (P.elementsMk final (P.map (change ≫ later) value)) argument))
+  exact dependentReadout_congr domain body (P.elementsMk world value) witness
     (world := final) (first := P.map later (P.map change value))
     (last := P.map (change ≫ later) value)
     (P.map_comp_apply change later value).symm
-    (futureArrow ⟨world, value⟩ change ≫
-      futureArrow (future ⟨world, value⟩ change) later)
-    (futureArrow ⟨world, value⟩ (change ≫ later)) (heq_of_eq rfl) argument
+    (futureArrow (P.elementsMk world value) change ≫
+      futureArrow (future (P.elementsMk world value) change) later)
+    (futureArrow (P.elementsMk world value) (change ≫ later)) (heq_of_eq rfl) argument
 
 /-- Actual native product decoding agrees with the full presheaf function
 object when its independently supplied decoded families are nondependent. -/
@@ -271,26 +271,25 @@ of its carrier and base, with values and reindexing retained. -/
 def totalFamilyIso {A : DisplayedFamily P} {D : Cᵒᵖ ⥤ Type u}
     (family : A ≅ constantFamily P D) : totalSpace A ≅ D ⊗ P := by
   refine NatIso.ofComponents (fun world => Equiv.toIso {
-    toFun := fun value => (family.hom.app ⟨world, value.1⟩ value.2, value.1)
-    invFun := fun value => ⟨value.2, family.inv.app ⟨world, value.2⟩ value.1⟩
+    toFun := fun value => (family.hom.app (P.elementsMk world value.1) value.2, value.1)
+    invFun := fun value => ⟨value.2, family.inv.app (P.elementsMk world value.2) value.1⟩
     left_inv := fun value => by
-      change (Σ base : P.obj world, A.obj ⟨world, base⟩) at value
+      change (Σ base : P.obj world, A.obj (P.elementsMk world base)) at value
       rcases value with ⟨base, argument⟩
-      exact congrArg (fun arg : A.obj ⟨world, base⟩ =>
+      exact congrArg (fun arg : A.obj (P.elementsMk world base) =>
         (⟨base, arg⟩ : (totalSpace A).obj world))
-        (ConcreteCategory.congr_hom (family.hom_inv_id_app ⟨world, base⟩) argument)
+        (ConcreteCategory.congr_hom (family.hom_inv_id_app (P.elementsMk world base)) argument)
     right_inv := fun value => by
       apply Prod.ext
-      · change family.hom.app ⟨world, value.2⟩
-          (family.inv.app ⟨world, value.2⟩ value.1) = value.1
-        exact ConcreteCategory.congr_hom (family.inv_hom_id_app ⟨world, value.2⟩) value.1
+      · change family.hom.app (P.elementsMk world value.2)
+          (family.inv.app (P.elementsMk world value.2) value.1) = value.1
+        exact ConcreteCategory.congr_hom (family.inv_hom_id_app (P.elementsMk world value.2)) value.1
       · rfl }) ?_
   intro first last arrow
   apply ConcreteCategory.hom_ext
   intro value
   apply Prod.ext
-  · exact family.hom.naturality_apply (CategoryOfElements.homMk
-      (F := P) ⟨first, value.1⟩ ⟨last, P.map arrow value.1⟩ arrow rfl) value.2
+  · exact family.hom.naturality_apply (Functor.Elements.homMk (F := P) (x := { obj := first, val := value.1 }) (y := { obj := last, val := P.map arrow value.1 }) arrow rfl) value.2
   · rfl
 
 end Mettapedia.TypeTheory.NativeNondependentFunctionComparison

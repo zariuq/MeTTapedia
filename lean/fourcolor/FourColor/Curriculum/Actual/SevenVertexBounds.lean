@@ -14,7 +14,7 @@ Source: Turán's theorem specialized to the `K₅`-free, seven-vertex case. -/
 theorem card_edgeFinset_le_eighteen_of_card_eq_seven_of_cliqueFree
     (hcard : Fintype.card V = 7) (hfree : G.CliqueFree 5) :
     G.edgeFinset.card ≤ 18 := by
-  simpa [hcard] using
+  simpa [hcard, SimpleGraph.turanNumber_eq] using
     (SimpleGraph.CliqueFree.card_edgeFinset_le (G := G) (r := 4) hfree)
 
 end GenericTuran

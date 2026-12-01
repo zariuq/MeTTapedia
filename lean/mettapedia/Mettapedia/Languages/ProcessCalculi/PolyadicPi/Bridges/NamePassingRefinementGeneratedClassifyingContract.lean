@@ -37,8 +37,6 @@ variable {type : Refinement.TypeExpr S n}
 variable (headers : Refinement.HeaderFormation D)
 variable (target : Interpretation D context term type compiledPrograms)
 
-local instance semanticCategory : Category target.semanticContext.1.Elements :=
-  categoryOfElements (target.semanticContext.1 : ContextCategoryᵒᵖ ⥤ Type)
 
 /-- Universal receipt elimination reads the complete generated source-class
 image at the independently supplied target interface. -/

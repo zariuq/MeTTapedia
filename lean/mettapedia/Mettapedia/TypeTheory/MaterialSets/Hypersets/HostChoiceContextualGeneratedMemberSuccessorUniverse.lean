@@ -190,8 +190,8 @@ theorem decoder_substitution_comp {parameters other third : UpperParameters.{u,v
 
 def elementRaise (parameters : LowerParameters.{u,v} (D := D)) :
     parameters.Elements ⥤ (parametersUp parameters).Elements where
-  obj point := ⟨point.1, ULift.up point.2⟩
-  map arrow := CategoryOfElements.homMk _ _ arrow.1 (congrArg ULift.up arrow.2)
+  obj point := { obj := point.1, val := ULift.up point.2 }
+  map arrow := Functor.Elements.homMk arrow.1 (congrArg ULift.up arrow.2)
   map_id _ := rfl
   map_comp _ _ := rfl
 
@@ -208,8 +208,8 @@ def sectionEquiv {parameters : LowerParameters.{u,v} (D := D)} (code : HostChoic
   right_inv term := by
     apply Subtype.ext
     funext point
-    rcases point with ⟨world, ⟨value⟩⟩
-    rfl
+    match point with
+    | { obj := _, val := ⟨_⟩ } => rfl
 
 theorem section_value {parameters : LowerParameters.{u,v} (D := D)} (code : HostChoiceContextualGeneratedHypersetFamilies.Code parameters)
     (term : (HostChoiceContextualGeneratedHypersetFamilies.decodeFamily code).sections) (point : (parametersUp parameters).Elements) :

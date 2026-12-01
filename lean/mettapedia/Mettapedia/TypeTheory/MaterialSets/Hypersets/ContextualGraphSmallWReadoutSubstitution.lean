@@ -41,8 +41,8 @@ theorem displayed_substitution : displayedBody (newDomain change domain) (newBod
   intro _ _ step
   apply heq_of_eq
   apply congrArg body.map
-  apply Subtype.ext
-  apply Subtype.ext
+  apply Functor.Elements.hom_ext
+  apply Functor.Elements.hom_ext
   rfl
 
 def domainReadingUnder : NaturalHom (total (newDomain change domain)) (values D) :=
@@ -81,22 +81,25 @@ def castEquivalence {A B : Type u} (same : A = B) : A ≃ B where
 
 def branchComparison (point : other.Elements)
     (tree : (w (newDomain change domain) (newBody change domain body)).obj point) :
-    body.obj ⟨(elementMap change).obj point,
-      (labelNative domain body).app ((elementMap change).obj point) ((wComparison change domain body point).symm tree)⟩ ≃
-    (newBody change domain body).obj ⟨point,
-      (labelNative (newDomain change domain) (newBody change domain body)).app point tree⟩ :=
-  castEquivalence (congrArg (fun label => (newBody change domain body).obj ⟨point, label⟩)
+    body.obj {
+      obj := (elementMap change).obj point
+      val := (labelNative domain body).app ((elementMap change).obj point) ((wComparison change domain body point).symm tree) } ≃
+    (newBody change domain body).obj {
+      obj := point
+      val := (labelNative (newDomain change domain) (newBody change domain body)).app point tree } :=
+  castEquivalence (congrArg (fun label => (newBody change domain body).obj { obj := point, val := label })
     (label_inverse change domain body point tree).symm)
 
 theorem branch_value (point : other.Elements)
     (tree : (w (newDomain change domain) (newBody change domain body)).obj point)
-    (branch : body.obj ⟨(elementMap change).obj point,
-      (labelNative domain body).app ((elementMap change).obj point) ((wComparison change domain body point).symm tree)⟩) :
+    (branch : body.obj {
+      obj := (elementMap change).obj point
+      val := (labelNative domain body).app ((elementMap change).obj point) ((wComparison change domain body point).symm tree) }) :
     HEq (branchComparison change domain body point tree branch) branch := ContextualSmallFamilyUniverse.cast_heq _ _
 
 theorem argument_comparison (point : other.Elements)
     (tree : (w (newDomain change domain) (newBody change domain body)).obj point)
-    (branch : (branches domain body).obj ⟨point.1, (project change domain body).app point.1 ⟨point.2, tree⟩⟩) :
+    (branch : (branches domain body).obj { obj := point.1, val := (project change domain body).app point.1 ⟨point.2, tree⟩ }) :
     (original domain body domainReading positionReading).arguments.app point.1
         ⟨(project change domain body).app point.1 ⟨point.2, tree⟩, branch⟩ =
     (rebuilt change domain body domainReading positionReading).arguments.app point.1
@@ -108,7 +111,7 @@ theorem argument_comparison (point : other.Elements)
 
 theorem child_comparison (point : other.Elements)
     (tree : (w (newDomain change domain) (newBody change domain body)).obj point)
-    (branch : (branches domain body).obj ⟨point.1, (project change domain body).app point.1 ⟨point.2, tree⟩⟩) :
+    (branch : (branches domain body).obj { obj := point.1, val := (project change domain body).app point.1 ⟨point.2, tree⟩ }) :
     (childTarget domain body).app point.1 ⟨(project change domain body).app point.1 ⟨point.2, tree⟩, branch⟩ =
       (project change domain body).app point.1
         ((childTarget (newDomain change domain) (newBody change domain body)).app point.1
@@ -116,8 +119,9 @@ theorem child_comparison (point : other.Elements)
   apply congrArg (Sigma.mk (change.app point.1 point.2))
   let oldTree := (wComparison change domain body point).symm tree
   let property := fun (nextTree : (w (newDomain change domain) (newBody change domain body)).obj point) =>
-    ∀ (nextBranch : (newBody change domain body).obj
-      ⟨point, (labelNative (newDomain change domain) (newBody change domain body)).app point nextTree⟩),
+    ∀ (nextBranch : (newBody change domain body).obj {
+      obj := point
+      val := (labelNative (newDomain change domain) (newBody change domain body)).app point nextTree }),
       HEq branch nextBranch →
         wComparison change domain body point (child domain body ((elementMap change).obj point) oldTree branch) =
           child (newDomain change domain) (newBody change domain body) point nextTree nextBranch
@@ -142,28 +146,28 @@ def matching : Matching (original domain body domainReading positionReading)
     rcases related with ⟨⟨same⟩⟩
     subst left
     exact Equal.ofEq (congrArg (fun label => domainReading.app point ⟨change.app point parameter, label⟩)
-      (label_inverse change domain body ⟨point, parameter⟩ tree).symm)
+      (label_inverse change domain body { obj := point, val := parameter } tree).symm)
   forth := by
     intro point left right related branch
     rcases right with ⟨parameter, tree⟩
     rcases related with ⟨⟨same⟩⟩
     subst left
-    exact ⟨branchComparison change domain body ⟨point, parameter⟩ tree branch,
-      Equal.ofEq (argument_comparison change domain body domainReading positionReading ⟨point, parameter⟩ tree branch),
-      ⟨⟨child_comparison change domain body ⟨point, parameter⟩ tree branch⟩⟩⟩
+    exact ⟨branchComparison change domain body { obj := point, val := parameter } tree branch,
+      Equal.ofEq (argument_comparison change domain body domainReading positionReading { obj := point, val := parameter } tree branch),
+      ⟨⟨child_comparison change domain body { obj := point, val := parameter } tree branch⟩⟩⟩
   back := by
     intro point left right related branch
     rcases right with ⟨parameter, tree⟩
     rcases related with ⟨⟨same⟩⟩
     subst left
-    let recovered := (branchComparison change domain body ⟨point, parameter⟩ tree).symm branch
-    have roundtrip := (branchComparison change domain body ⟨point, parameter⟩ tree).apply_symm_apply branch
+    let recovered := (branchComparison change domain body { obj := point, val := parameter } tree).symm branch
+    have roundtrip := (branchComparison change domain body { obj := point, val := parameter } tree).apply_symm_apply branch
     refine ⟨recovered, ?_, ?_⟩
     · exact Equal.ofEq ((argument_comparison change domain body domainReading positionReading
-        ⟨point, parameter⟩ tree recovered).trans
+        { obj := point, val := parameter } tree recovered).trans
           (congrArg (fun argument => (rebuilt change domain body domainReading positionReading).arguments.app point
             ⟨⟨parameter, tree⟩, argument⟩) roundtrip))
-    · exact ⟨⟨(child_comparison change domain body ⟨point, parameter⟩ tree recovered).trans
+    · exact ⟨⟨(child_comparison change domain body { obj := point, val := parameter } tree recovered).trans
         (congrArg (fun argument => (project change domain body).app point
           ((childTarget (newDomain change domain) (newBody change domain body)).app point
             ⟨⟨parameter, tree⟩, argument⟩)) roundtrip)⟩⟩
@@ -224,12 +228,12 @@ def carrierComparison (point : other.Elements) :
     (fun target arrival element membership =>
       Member.transportParent (Equal.ofEq ((rebuiltParent change domain body domainReading positionReading).naturality
         arrival point.2)).symm (carrierForth change domain body domainReading positionReading
-          ⟨target, other.map arrival point.2⟩ element (Member.transportParent
+          { obj := target, val := other.map arrival point.2 } element (Member.transportParent
             (Equal.ofEq ((retainedParent change domain body domainReading positionReading).naturality arrival point.2)) membership)))
     (fun target arrival element membership =>
       Member.transportParent (Equal.ofEq ((retainedParent change domain body domainReading positionReading).naturality
         arrival point.2)).symm (carrierBack change domain body domainReading positionReading
-          ⟨target, other.map arrival point.2⟩ element (Member.transportParent
+          { obj := target, val := other.map arrival point.2 } element (Member.transportParent
             (Equal.ofEq ((rebuiltParent change domain body domainReading positionReading).naturality arrival point.2)) membership)))
 
 abbrev retained := ContextualGraphReceiptFamilies.along (retainedParent change domain body domainReading positionReading)

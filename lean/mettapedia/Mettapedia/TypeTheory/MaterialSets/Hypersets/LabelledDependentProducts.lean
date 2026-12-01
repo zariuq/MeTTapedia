@@ -60,7 +60,7 @@ def naturals : ArgumentCoding (ULift.{u, 0} Nat) where
     intro first second same
     dsimp only at same
     rw [OutcomeLabels.mk_chainGraph, OutcomeLabels.mk_chainGraph] at same
-    exact ULift.ext _ _ (OutcomeLabels.chainValue_injective same)
+    exact ULift.ext (OutcomeLabels.chainValue_injective same)
 
 /-- A smaller authored argument remains faithful at a raised material bound. -/
 def lift : ArgumentCoding (ULift.{u + 1, u} A) where
@@ -69,7 +69,7 @@ def lift : ArgumentCoding (ULift.{u + 1, u} A) where
     intro first second same
     have original : HSet.mk (coding.graph first.down) = HSet.mk (coding.graph second.down) :=
       HSet.lift_injective same
-    exact ULift.ext _ _ (coding.injective original)
+    exact ULift.ext (coding.injective original)
 
 end ArgumentCoding
 
@@ -263,7 +263,7 @@ theorem chain_family_varies {first second : ULift.{u + 1, 0} Nat}
     (different : first ≠ second) : chainFamily first ≠ chainFamily second := by
   intro same
   have sameNumbers := OutcomeLabels.chainValue_injective (HSet.singleton_inj.mp same)
-  exact different (ULift.ext _ _ sameNumbers)
+  exact different (ULift.ext sameNumbers)
 
 theorem empty_fibre_blocks_product
     (family : ULift.{u + 1, 0} Nat → HSet.{u}) (number : ULift.{u + 1, 0} Nat)

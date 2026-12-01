@@ -44,8 +44,6 @@ def reindex (interpretation : Interpretation D context term type P) (f : Q ⟶ P
 
 variable (interpretation : Interpretation D context term type P) (f : Q ⟶ P)
 
-local instance semanticCategory : Category.{u} interpretation.semanticContext.1.Elements :=
-  categoryOfElements (interpretation.semanticContext.1 : Cᵒᵖ ⥤ Type u)
 
 theorem valueFamily_substitution :
     (reindex interpretation f).valueFamily = reindexDisplayed f interpretation.valueFamily :=

@@ -29,13 +29,13 @@ structure Matching (first : System D) (second : System (Raised (D := D))) where
     relation finish (first.states.map arrival.down left) (second.states.map arrival right)
   labels : ∀ {point left right}, relation point left right →
     Equal (ContextualGraphUniverseLift.value (first.labels.app point.down left)) (second.labels.app point right)
-  forth : ∀ {point left right}, relation point left right → (branch : first.branches.obj ⟨point.down, left⟩) →
-    Σ matched : second.branches.obj ⟨point, right⟩,
+  forth : ∀ {point left right}, relation point left right → (branch : first.branches.obj { obj := point.down, val := left }) →
+    Σ matched : second.branches.obj { obj := point, val := right },
       Equal (ContextualGraphUniverseLift.value (first.arguments.app point.down ⟨left, branch⟩))
         (second.arguments.app point ⟨right, matched⟩) ×
           relation point (first.successor.app point.down ⟨left, branch⟩) (second.successor.app point ⟨right, matched⟩)
-  back : ∀ {point left right}, relation point left right → (branch : second.branches.obj ⟨point, right⟩) →
-    Σ matched : first.branches.obj ⟨point.down, left⟩,
+  back : ∀ {point left right}, relation point left right → (branch : second.branches.obj { obj := point, val := right }) →
+    Σ matched : first.branches.obj { obj := point.down, val := left },
       Equal (ContextualGraphUniverseLift.value (first.arguments.app point.down ⟨left, matched⟩))
         (second.arguments.app point ⟨right, branch⟩) ×
           relation point (first.successor.app point.down ⟨left, matched⟩) (second.successor.app point ⟨right, branch⟩)

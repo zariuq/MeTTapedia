@@ -38,12 +38,12 @@ def labelMap : NaturalHom (family shape position) shape where
 def branches : (family shape position).Elements ⥤ Type u :=
   ContextualSmallFamilyUniverse.restrict (elementMap (labelMap shape position)) position
 
-def rootPosition {point : D} (root : shape.obj point) (branch : position.obj ⟨point, root⟩) :
+def rootPosition {point : D} (root : shape.obj point) (branch : position.obj { obj := point, val := root }) :
     Position shape position root (𝟙 point) :=
-  cast (congrArg (fun value => position.obj ⟨point, value⟩) (shape.map_id_apply point root).symm) branch
+  cast (congrArg (fun value => position.obj { obj := point, val := value }) (shape.map_id_apply point root).symm) branch
 
 def child {point : D} (tree : (family shape position).obj point)
-    (branch : position.obj ⟨point, label shape position tree⟩) : (family shape position).obj point :=
+    (branch : position.obj { obj := point, val := label shape position tree }) : (family shape position).obj point :=
   match tree with
   | ⟨.sup root children, natural⟩ =>
     ⟨children point (𝟙 point) (rootPosition shape position root branch),
@@ -51,15 +51,14 @@ def child {point : D} (tree : (family shape position).obj point)
 
 theorem child_natural {first second : D} (arrival : first ⟶ second)
     (tree : (family shape position).obj first)
-    (branch : (branches shape position).obj ⟨first, tree⟩) :
+    (branch : (branches shape position).obj { obj := first, val := tree }) :
     (family shape position).map arrival (child shape position tree branch) =
       child shape position ((family shape position).map arrival tree)
-        ((branches shape position).map (CategoryOfElements.homMk (F := family shape position)
-          ⟨first, tree⟩ ⟨second, (family shape position).map arrival tree⟩ arrival rfl) branch) := by
+        ((branches shape position).map (Functor.Elements.homMk (F := family shape position) (x := { obj := first, val := tree }) (y := { obj := second, val := (family shape position).map arrival tree }) arrival rfl) branch) := by
   rcases tree with ⟨tree, natural⟩
   cases tree with
   | sup root children =>
-    change position.obj ⟨first, root⟩ at branch
+    change position.obj { obj := first, val := root } at branch
     apply Subtype.ext
     change ContextualWTypes.restrict shape position arrival
         (children first (𝟙 first) (rootPosition shape position root branch)) =
@@ -85,13 +84,12 @@ def source : NaturalHom (total (branches shape position)) (family shape position
 observations; the original W family and branch span retain them. -/
 def unlabelledDiagram : Diagram D where
   nodes := family shape position
-  edge _ first second := ∃ branch : position.obj ⟨_, label shape position first⟩,
+  edge _ first second := ∃ branch : position.obj { obj := _, val := label shape position first },
     child shape position first branch = second
   edge_transport := by
     intro first second arrival parent descendant available
     rcases available with ⟨branch, rfl⟩
-    exact ⟨(branches shape position).map (CategoryOfElements.homMk (F := family shape position)
-      ⟨first, parent⟩ ⟨second, (family shape position).map arrival parent⟩ arrival rfl) branch,
+    exact ⟨(branches shape position).map (Functor.Elements.homMk (F := family shape position) (x := { obj := first, val := parent }) (y := { obj := second, val := (family shape position).map arrival parent }) arrival rfl) branch,
       (child_natural shape position arrival parent branch).symm⟩
 
 def unlabelledReading : NaturalHom (family shape position) (values D) where

@@ -105,8 +105,8 @@ theorem single_answer_control :
       coefficients (lazyUses 2 (single (1 : ZMod 2))) =
         coefficients (resampledUses 2 (single (1 : ZMod 2))) ∧
       coefficients (lazyUses 2 (single (2 : ℕ))) ≠ coefficients (resampledUses 2 (single (2 : ℕ))) ∧
-      coefficients (lazyUses 2 (single (Tropical.trop (3 : WithTop ℕ)))) ≠
-        coefficients (resampledUses 2 (single (Tropical.trop (3 : WithTop ℕ)))) := by
+      coefficients (lazyUses 2 (single (MinTropical.trop (3 : WithTop ℕ)))) ≠
+        coefficients (resampledUses 2 (single (MinTropical.trop (3 : WithTop ℕ)))) := by
   refine ⟨by decide, ?_, ?_, ?_, ?_⟩
   · rw [Ne, lazyUses_eq_resampledUses_iff]
     simp [single, answers, Event.answer?]

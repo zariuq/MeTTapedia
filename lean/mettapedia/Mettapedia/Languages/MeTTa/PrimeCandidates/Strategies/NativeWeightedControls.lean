@@ -577,8 +577,9 @@ theorem nested_identity_parent_replacement_refused :
               simp [running] at finished
 
 /-- Free words expose factor order without imposing commutativity. -/
-local instance : DecidableEq (FreeMonoid String) :=
-  inferInstanceAs (DecidableEq (List String))
+local instance : DecidableEq (FreeMonoid String) := fun a b =>
+  if h : a.toList = b.toList then isTrue (FreeMonoid.ext h)
+  else isFalse (fun hab => h (congrArg FreeMonoid.toList hab))
 
 /-- The tag interpretation is shared by every coefficient algebra below. -/
 def demandOrderedCoefficient {V : Type} (inner outer : V) : Outcome → Option V

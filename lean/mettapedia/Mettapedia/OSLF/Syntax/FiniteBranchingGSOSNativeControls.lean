@@ -73,7 +73,7 @@ def variableSteps : worlds ⟶ worlds ⋙ behaviourFunctor signature actions whe
 def change (factor : Nat) : world ⟶ world :=
   (show SingleObj.star Nat ⟶ SingleObj.star Nat from factor).op
 
-abbrev given : (NativePremises.children worlds (sort := ()) Operator.choose).obj world :=
+abbrev «given» : (NativePremises.children worlds (sort := ()) Operator.choose).obj world :=
   fun position => if position then pure (X := naturals) 20 else pure (X := naturals) 10
 
 def positive (occurrence : Fin 2) :
@@ -97,7 +97,7 @@ def positive (occurrence : Fin 2) :
 def firing (origin : Bool) :
     NativePremises.Firing authored worlds variableSteps (Fin 2) world (sort := ()) Operator.choose false where
   origin := origin
-  children := given
+  children := «given»
   positive := positive
   positive_source _ := rfl
   negative address member := by
@@ -163,11 +163,11 @@ theorem weight_map {first second : Worldᵒᵖ} (arrow : first ⟶ second)
   exact weight_rename arrow.unop term
 
 def targetFamily : DisplayedFamily programs where
-  obj point := Fin (weight point.2 + 1)
+  obj point := Fin (weight point.val + 1)
   map {first second} arrow := ↾(fun witness =>
-    ⟨Nat.mul arrow.val.unop witness.val, by
-      have endpoint : weight second.2 = Nat.mul arrow.val.unop (weight first.2) :=
-        (congrArg weight arrow.property).symm.trans (weight_map arrow.val first.2)
+    ⟨Nat.mul arrow.hom.unop witness.val, by
+      have endpoint : weight second.val = Nat.mul arrow.hom.unop (weight first.val) :=
+        (congrArg weight arrow.map_val).symm.trans (weight_map arrow.hom first.val)
       rw [endpoint]
       exact Nat.lt_succ_of_le (Nat.mul_le_mul_left _ (Nat.le_of_lt_succ witness.isLt))⟩)
   map_id _ := by
@@ -179,13 +179,13 @@ def targetFamily : DisplayedFamily programs where
     apply ConcreteCategory.hom_ext
     intro witness
     apply Fin.ext
-    change Nat.mul (Nat.mul before.val.unop after.val.unop) witness.val =
-      Nat.mul after.val.unop (Nat.mul before.val.unop witness.val)
+    change Nat.mul (Nat.mul before.hom.unop after.hom.unop) witness.val =
+      Nat.mul after.hom.unop (Nat.mul before.hom.unop witness.val)
     exact (Nat.mul_assoc _ _ _).trans (Nat.mul_left_comm _ _ _)
 
 theorem actual_target_weight : weight (firing false).target = 50 := rfl
 
-def witness : targetFamily.obj ⟨world, (firing false).target⟩ := ⟨50, by decide⟩
+def witness : targetFamily.obj (programs.elementsMk world (firing false).target) := ⟨50, by decide⟩
 
 abbrev span := firingSpan authored worlds variableSteps (Fin 2) (sort := ()) Operator.choose false
 def receipt := (firing false).certificate targetFamily witness
@@ -236,9 +236,9 @@ theorem independent_matching_readout :
     decodedReceipt.2.val = 50 := ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
 
 theorem genuine_future_sieve_matching :
-    ((NativeInterpretation.guardCharacteristic authored worlds variableSteps doublePattern).app world given).arrows
+    ((NativeInterpretation.guardCharacteristic authored worlds variableSteps doublePattern).app world «given»).arrows
       (change 2).unop := by
-  apply (NativeInterpretation.guard_sieve_readout authored worlds variableSteps doublePattern (change 2) given).mpr
+  apply (NativeInterpretation.guard_sieve_readout authored worlds variableSteps doublePattern (change 2) «given»).mpr
   exact ⟨((firing false).map (change 2)).input, ((firing false).map (change 2)).matching⟩
 
 theorem empty_origins_do_not_supply_positive_occurrences :
@@ -271,9 +271,9 @@ theorem finite_action_reconstruction_has_actual_native_domain :
     ∃ present : NativePremises.Firing
       (NativeCorrespondence.canonical PresentationControls.pairLaw) worlds variableSteps (Fin 2) world
         (sort := ()) Operator.choose false,
-      present.children = given ∧ present.target = (firing false).target :=
+      present.children = «given» ∧ present.target = (firing false).target :=
   NativeCorrespondence.operational_correspondence worlds variableSteps PresentationControls.pairLaw
-    (Fin 2) world (sort := ()) Operator.choose false given (firing false).target
+    (Fin 2) world (sort := ()) Operator.choose false «given» (firing false).target
 
 theorem no_target_to_clause_origin_decoder :
     ¬ ∃ decoder : signature.Term naturals () → Bool,

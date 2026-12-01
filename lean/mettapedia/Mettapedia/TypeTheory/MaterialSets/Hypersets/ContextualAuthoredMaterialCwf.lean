@@ -36,18 +36,17 @@ variable {base other : D ⥤ Type (max u v)}
 
 def pair (change : NaturalHom other base) (domain : Family base)
     (term : (domain.reindex change).native.sections) : NaturalHom other domain.extension where
-  app point value := ⟨change.app point value, term.val ⟨point, value⟩⟩
+  app point value := ⟨change.app point value, term.val { obj := point, val := value }⟩
   naturality {first second} step value := by
     apply Sigma.ext (change.naturality step value)
-    let original : other.Elements := ⟨first, value⟩
-    let next : other.Elements := ⟨second, other.map step value⟩
-    let contextual : original ⟶ next := CategoryOfElements.homMk _ _ step rfl
-    have target : (⟨second, base.map step (change.app first value)⟩ : base.Elements) =
+    let original : other.Elements := { obj := first, val := value }
+    let next : other.Elements := { obj := second, val := other.map step value }
+    let contextual : original ⟶ next := Functor.Elements.homMk step rfl
+    have target : ({ obj := second, val := base.map step (change.app first value) } : base.Elements) =
         (elementMap change).obj next :=
-      Sigma.ext rfl (heq_of_eq (change.naturality step value))
+      congrArg (base.elementsMk second) (change.naturality step value)
     have arrows := elementsArrow_heq rfl target
-      (CategoryOfElements.homMk (F := base) ⟨first, change.app first value⟩
-        ⟨second, base.map step (change.app first value)⟩ step rfl)
+      (Functor.Elements.homMk (F := base) (x := { obj := first, val := change.app first value }) (y := { obj := second, val := base.map step (change.app first value) }) step rfl)
       ((elementMap change).map contextual) HEq.rfl
     exact (familyMap_heq domain.native rfl target _ _ arrows
       (term.val original) (term.val original) HEq.rfl).trans
@@ -229,9 +228,9 @@ def sigmaSecond (domain : Family base) (body : Family domain.extension)
     have firstSame : domain.native.map step (term.val first).1 = (term.val second).1 :=
       congrArg Sigma.fst coordinates
     have target : (flatten domain.native).obj
-        ⟨second, domain.native.map step (term.val first).1⟩ =
+        { obj := second, val := domain.native.map step (term.val first).1 } =
       (elementMap (pair (ContextualSmallMapConstructions.identity base) domain (sigmaFirst domain body term))).obj second :=
-      congrArg (fun argument => (⟨second.1, ⟨second.2, argument⟩⟩ : domain.extension.Elements)) firstSame
+      congrArg (fun argument => ({ obj := second.1, val := ⟨second.2, argument⟩ } : domain.extension.Elements)) firstSame
     have arrows := elementsArrow_heq rfl target
       ((flatten domain.native).map (ContextualSmallFamilyTypeFormers.argumentStep domain.native step (term.val first).1))
       ((elementMap (pair (ContextualSmallMapConstructions.identity base) domain (sigmaFirst domain body term))).map step) HEq.rfl
@@ -247,9 +246,9 @@ def sigmaPair (domain : Family base) (body : Family domain.extension)
     intro first second step
     apply Sigma.ext (firstTerm.property step)
     have target : (flatten domain.native).obj
-        ⟨second, domain.native.map step (firstTerm.val first)⟩ =
+        { obj := second, val := domain.native.map step (firstTerm.val first) } =
       (elementMap (pair (ContextualSmallMapConstructions.identity base) domain firstTerm)).obj second :=
-      congrArg (fun argument => (⟨second.1, ⟨second.2, argument⟩⟩ : domain.extension.Elements)) (firstTerm.property step)
+      congrArg (fun argument => ({ obj := second.1, val := ⟨second.2, argument⟩ } : domain.extension.Elements)) (firstTerm.property step)
     have arrows := elementsArrow_heq rfl target
       ((flatten domain.native).map (ContextualSmallFamilyTypeFormers.argumentStep domain.native step (firstTerm.val first)))
       ((elementMap (pair (ContextualSmallMapConstructions.identity base) domain firstTerm)).map step) HEq.rfl

@@ -105,7 +105,7 @@ theorem quotient_support (point : D) (value : (family parameter transition).obj 
   obtain ⟨child, same, childAdmitted⟩ := admitted
   rw [← same]
   exact IndexedCoalgebraBisimulation.future_support parameter transition parameterSquare
-    point argument ⟨future.1, child⟩ childAdmitted
+    point argument { obj := future.obj, val := child } childAdmitted
 
 def indexedCoalgebra : NaturalHom (family parameter transition)
     (IndexedCoveredPower.family (quotientParameter parameter transition)) where

@@ -2353,55 +2353,52 @@ theorem compileAppFuel_generatedNames_step (fuel : Nat)
         CompilerGoalsNamesAllowed external origin next goals := by
   intro external origin env start head arguments term goals next originStart
     envAllowed argumentsAllowed compiled
-  rw [compileAppFuel.eq_def] at compiled
+  rw [compileAppFuel.eq_2] at compiled
   split at compiled
-  · contradiction
-  · simp_all only [Nat.succ.injEq]
-    split at compiled
-    · rename_i rewritten rewriteEq
-      exact ih.expr external origin _ _ rewritten
-        term goals next originStart envAllowed
-        (rewriteStreamOp_namesAllowed argumentsAllowed rewriteEq) compiled
-    · split at compiled
-      · simp only [Bind.bind, Except.bind] at compiled
-        split at compiled
-        · contradiction
-        · rename_i argsResult argsEq
-          have argsCounter :=
-            compileArgsAtFuel_counter_mono (compiled := argsEq)
-          have argsNames := ih.argsAt external origin
-            _ _ _ 0 _ argsResult.1 argsResult.2.1
-            argsResult.2.2 originStart envAllowed argumentsAllowed argsEq
-          simp only [fresh] at compiled
-          rcases Except.ok.inj compiled with ⟨rfl, rfl, rfl⟩
-          have originArgs : origin ≤ argsResult.2.2 :=
-            Nat.le_trans originStart argsCounter
-          have codeAllowed : CompilerAtomNamesAllowed external origin
-              (argsResult.2.2 + 2)
+  · rename_i rewritten rewriteEq
+    exact ih.expr external origin _ _ rewritten
+      term goals next originStart envAllowed
+      (rewriteStreamOp_namesAllowed argumentsAllowed rewriteEq) compiled
+  · split at compiled
+    · simp only [Bind.bind, Except.bind] at compiled
+      split at compiled
+      · contradiction
+      · rename_i argsResult argsEq
+        have argsCounter :=
+          compileArgsAtFuel_counter_mono (compiled := argsEq)
+        have argsNames := ih.argsAt external origin
+          _ _ _ 0 _ argsResult.1 argsResult.2.1
+          argsResult.2.2 originStart envAllowed argumentsAllowed argsEq
+        simp only [fresh] at compiled
+        rcases Except.ok.inj compiled with ⟨rfl, rfl, rfl⟩
+        have originArgs : origin ≤ argsResult.2.2 :=
+          Nat.le_trans originStart argsCounter
+        have codeAllowed : CompilerAtomNamesAllowed external origin
+            (argsResult.2.2 + 2)
               (Atom.var (compilerGeneratedName argsResult.2.2)) := by
-            simp only [compilerAtomNamesAllowed_var_iff]
-            exact .generated originArgs (by omega)
-          have resultAllowed : CompilerAtomNamesAllowed external origin
-              (argsResult.2.2 + 2)
-              (Atom.var (compilerGeneratedName (argsResult.2.2 + 1))) := by
-            simp only [compilerAtomNamesAllowed_var_iff]
-            exact .generated (Nat.le_trans originArgs (by omega)) (by omega)
+          simp only [compilerAtomNamesAllowed_var_iff]
+          exact .generated originArgs (by omega)
+        have resultAllowed : CompilerAtomNamesAllowed external origin
+            (argsResult.2.2 + 2)
+            (Atom.var (compilerGeneratedName (argsResult.2.2 + 1))) := by
+          simp only [compilerAtomNamesAllowed_var_iff]
+          exact .generated (Nat.le_trans originArgs (by omega)) (by omega)
+        constructor
+        · exact resultAllowed
+        · apply (compilerGoalsNamesAllowed_append_iff external origin
+            (argsResult.2.2 + 2) argsResult.2.1
+            [Goal.call _ argsResult.1 (Atom.var _),
+              Goal.evalg (Atom.var _) (Atom.var _)]).2
           constructor
-          · exact resultAllowed
-          · apply (compilerGoalsNamesAllowed_append_iff external origin
-              (argsResult.2.2 + 2) argsResult.2.1
-              [Goal.call _ argsResult.1 (Atom.var _),
-                Goal.evalg (Atom.var _) (Atom.var _)]).2
+          · exact argsNames.2.mono (by omega)
+          · simp only [compilerGoalsNamesAllowed_cons_iff,
+              compilerGoalsNamesAllowed_nil, and_true]
             constructor
-            · exact argsNames.2.mono (by omega)
-            · simp only [compilerGoalsNamesAllowed_cons_iff,
-                compilerGoalsNamesAllowed_nil, and_true]
-              constructor
-              · exact compilerGoalNamesAllowed_call
-                  (argsNames.1.mono (by omega)) codeAllowed _
-              · exact compilerGoalNamesAllowed_evalg codeAllowed resultAllowed
-      · exact ih.appCore external origin _ _ _ _ term goals next originStart
-          envAllowed argumentsAllowed compiled
+            · exact compilerGoalNamesAllowed_call
+                (argsNames.1.mono (by omega)) codeAllowed _
+            · exact compilerGoalNamesAllowed_evalg codeAllowed resultAllowed
+    · exact ih.appCore external origin _ _ _ _ term goals next originStart
+        envAllowed argumentsAllowed compiled
 
 theorem compileAmbBranchesWith_generatedNames
     (compileExpr : Nat → Atom → CompileM (Atom × List Goal × Nat))

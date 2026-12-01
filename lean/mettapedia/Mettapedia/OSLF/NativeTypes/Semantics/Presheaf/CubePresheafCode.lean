@@ -176,7 +176,8 @@ abbrev typingFamily (vertex : Vertex D) (carrier : D.Carrier) :=
 independent kind-formation judgment at the displayed code and sort. -/
 theorem fibre_inhabited_iff (vertex : Vertex D) (carrier : D.Carrier) (world : Wᵒᵖ)
     (code : (presheaf operational carrier).obj world) (kind : HSort) :
-    Nonempty ((typingFamily operational vertex carrier).obj ⟨world, (code, .sort kind)⟩) ↔
+    Nonempty ((typingFamily operational vertex carrier).obj
+      ((pairPresheaf operational carrier).elementsMk world (code, .sort kind))) ↔
       Nonempty (CubeEnrichment.Kinded vertex code kind) := by
   constructor
   · rintro ⟨value⟩
@@ -189,7 +190,8 @@ theorem fibre_inhabited_iff (vertex : Vertex D) (carrier : D.Carrier) (world : W
 /-- The code and selected sort are retained by every actual fibre value. -/
 theorem fibre_origin (vertex : Vertex D) (carrier : D.Carrier) (world : Wᵒᵖ)
     (code : (presheaf operational carrier).obj world) (kind : HSort)
-    (value : (typingFamily operational vertex carrier).obj ⟨world, (code, .sort kind)⟩) :
+    (value : (typingFamily operational vertex carrier).obj
+      ((pairPresheaf operational carrier).elementsMk world (code, .sort kind))) :
     value.val.2.1 = code ∧ value.val.1 = kind :=
   ⟨congrArg Prod.fst value.property,
     CubeEnrichment.Code.sort.inj (congrArg Prod.snd value.property)⟩

@@ -46,8 +46,8 @@ def lowerFutures (point : UpperSite (D := D)) :
 
 def lowerArguments (point : UpperSite (D := D)) :
     Arguments source point ⥤ Arguments lowerSets point.down where
-  obj argument := ⟨(lowerFutures point).obj argument.1, argument.2⟩
-  map step := ⟨(lowerFutures point).map step.1, step.2⟩
+  obj argument := { obj := (lowerFutures point).obj argument.1, val := argument.2 }
+  map step := Functor.Elements.homMk ((lowerFutures point).map step.1) step.2
   map_id _ := rfl
   map_comp _ _ := rfl
 
@@ -87,7 +87,7 @@ def sourceCoalgebra : NaturalHom (source (D := D)) (family source) where
 
 theorem source_future (point target : UpperSite (D := D)) (arrow : point ⟶ target)
     (parent : source.obj point) (child : source.obj target) :
-    (sourceCoalgebra.app point parent).val.holds ⟨⟨target, arrow⟩, child⟩ ↔
+    (sourceCoalgebra.app point parent).val.holds { obj := ⟨target, arrow⟩, val := child } ↔
       FutureMember arrow.down child parent := Iff.rfl
 
 /-- Reflection uses every original future, with its actual raised arrow. -/

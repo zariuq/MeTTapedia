@@ -2493,9 +2493,9 @@ example :
     let plan : OpenDerivation kernelDefinition [A, A] A := .assumption ⟨0, by decide⟩
     let one : OpenDerivation kernelDefinition [] A := .ofClosed dA₁
     let two : OpenDerivation kernelDefinition [] A := .ofClosed dA₂
-    let given : OpenDerivationList kernelDefinition [] [A, A] := .cons one (.cons one .nil)
-    plan.bind given = plan.bind (.cons one (.cons two .nil)) ∧
-      plan.bind given ≠ plan.bind (.cons two (.cons one .nil)) := by
+    let «given» : OpenDerivationList kernelDefinition [] [A, A] := .cons one (.cons one .nil)
+    plan.bind «given» = plan.bind (.cons one (.cons two .nil)) ∧
+      plan.bind «given» ≠ plan.bind (.cons two (.cons one .nil)) := by
   dsimp only
   constructor
   · apply (bind_eq_iff_citations _ _ _).mpr

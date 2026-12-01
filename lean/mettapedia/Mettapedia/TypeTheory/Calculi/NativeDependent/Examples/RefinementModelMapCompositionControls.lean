@@ -92,7 +92,7 @@ theorem supplied_positive_number_survives_composition
     (PresheafNativeStableRefinement.forget
       InterpretationControls.conditionalType InterpretationControls.conditionalPredicate
       composedConditionalCertificate.down).val
-        ⟨world, InterpretationControls.positiveBase world number positive⟩ = number := by
+        { obj := world, val := InterpretationControls.positiveBase world number positive } = number := by
   rw [composedConditionalCertificate_eq]
   exact InterpretationControls.supplied_number_retained world number positive
 
@@ -100,11 +100,11 @@ theorem different_positive_inputs_remain_distinct_after_composition (world : Wor
     (PresheafNativeStableRefinement.forget
       InterpretationControls.conditionalType InterpretationControls.conditionalPredicate
       composedConditionalCertificate.down).val
-        ⟨world, InterpretationControls.positiveBase world 1 (by decide)⟩ ≠
+        { obj := world, val := InterpretationControls.positiveBase world 1 (by decide) } ≠
     (PresheafNativeStableRefinement.forget
       InterpretationControls.conditionalType InterpretationControls.conditionalPredicate
       composedConditionalCertificate.down).val
-        ⟨world, InterpretationControls.positiveBase world 2 (by decide)⟩ := by
+        { obj := world, val := InterpretationControls.positiveBase world 2 (by decide) } := by
   rw [supplied_positive_number_survives_composition, supplied_positive_number_survives_composition]
   exact (by decide : (1 : Nat) ≠ 2)
 
@@ -160,7 +160,7 @@ theorem varying_fibre_survives_composition :
 
 theorem fibre_still_varies (world : Worldᵒᵖ) (number : Nat) :
     InterpretationControls.fibreType.decoded.obj
-      ⟨world, (⟨PUnit.unit, number⟩ : AbstractInterpretationControls.scalarScope.1.obj world)⟩ =
+      { obj := world, val := (⟨PUnit.unit, number⟩ : AbstractInterpretationControls.scalarScope.1.obj world) } =
         Fin (Nat.succ number) := actual_fibre_depends_on_input world number
 
 theorem newer_argument_survives_composition : imageArrow sequentialMapping.morphism

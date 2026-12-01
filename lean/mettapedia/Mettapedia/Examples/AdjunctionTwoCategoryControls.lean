@@ -44,12 +44,12 @@ def route : object ⟶ object := InducedBicategory.mkHom {
 
 theorem rightComparison_identity (value : Bool) :
     route.hom.comm.hom.toNatTrans.app value = 𝟙 true := by
-  apply Subsingleton.elim
+  rfl
 
 theorem leftMate_false :
     (AdjunctionTwoCategory.leftMate route).toNatTrans.app false =
       homOfLE (show false ≤ true from le_top) :=
-  Subsingleton.elim _ _
+  rfl
 
 theorem route_not_strong : ¬ AdjunctionTwoCategory.Strong route := by
   intro strong

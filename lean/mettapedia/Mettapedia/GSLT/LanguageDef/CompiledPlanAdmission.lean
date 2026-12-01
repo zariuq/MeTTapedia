@@ -203,8 +203,6 @@ theorem denseVariables_false_of_missing
 
 /-! ## Postorder node reconstruction -/
 
-mutual
-
 /-- Reconstruct one node tree.  Fuel is independent of the packet's declared
 depth; callers use the node-table size, and admission separately enforces the
 runtime depth limit. -/
@@ -227,7 +225,7 @@ def decodeTerm? (program : Program) : Nat -> Nat -> Option DecodedTerm
           let children <- slice? program.children
             node.childOffset.toNat node.childCount.toNat
           if !children.all (fun child => child.toNat < nodeIndex) then none else
-          let decoded <- decodeTerms? program fuel children
+          let decoded <- children.mapM (fun child => decodeTerm? program fuel child.toNat)
           let ownership := concatDecodedTerms decoded
           some
             { term := .application node.text (decodedTerms decoded)
@@ -248,8 +246,6 @@ def decodeTerms? (program : Program) (fuel : Nat) :
       let head <- decodeTerm? program fuel node.toNat
       let tail <- decodeTerms? program fuel nodes
       some (head :: tail)
-
-end
 
 /-! ## Rule and complete-program admission -/
 
@@ -367,13 +363,7 @@ def canaryAdmittedRule : AdmittedRule :=
 
 theorem canary_program_admits :
     admit? canaryProgram = some { rules := [canaryAdmittedRule] } := by
-  simp [admit?, decodeRule?, decodeTerm?, decodeTerms?, slice?, exactCover,
-    denseVariables, ruleNamesUnique, Term.isApplication,
-    DecodedTerm.leaf, concatDecodedTerms, decodedTerms, Terms.ofList,
-    concatDecodedRules, ClaimRope.flatten, ClaimRope.toListAcc,
-    ClaimRope.ofList, maximumDepth, slotRange, canaryProgram, canaryRule, canaryNode,
-    canaryAdmittedRule, Node.locallyValid, Rule.locallyValid,
-    scalarNodeFieldsAreZero, bytesNulFree, bytesNonempty]
+  decide
 
 theorem canary_program_accepts : accepted canaryProgram = true := by
   simp [accepted, canary_program_admits]
@@ -391,23 +381,14 @@ theorem corrupt_magic_bytes_reject :
   simp [admitBytes?, decodeProgram?_rejects_corrupt_canary_magic]
 
 theorem unknown_kind_rejects : accepted unknownKindProgram = false := by
-  simp [accepted, admit?, decodeRule?, decodeTerm?,
-    unknownKindProgram, canaryProgram, canaryRule, canaryNode,
-    Node.locallyValid, scalarNodeFieldsAreZero, bytesNulFree, bytesNonempty]
+  decide
 
 def unownedChildProgram : Program :=
   { canaryProgram with children := [0] }
 
 theorem unowned_child_slot_rejects :
     accepted unownedChildProgram = false := by
-  simp [accepted, admit?, decodeRule?, decodeTerm?, decodeTerms?, slice?,
-    exactCover, denseVariables, ruleNamesUnique, Term.isApplication,
-    DecodedTerm.leaf, concatDecodedTerms, decodedTerms, Terms.ofList,
-    concatDecodedRules, ClaimRope.flatten, ClaimRope.toListAcc,
-    ClaimRope.ofList, maximumDepth, slotRange, unownedChildProgram,
-    canaryProgram, canaryRule,
-    canaryNode, Node.locallyValid, Rule.locallyValid,
-    scalarNodeFieldsAreZero, bytesNulFree, bytesNonempty]
+  decide
 
 def forwardChildProgram : Program :=
   { nodes :=
@@ -418,10 +399,7 @@ def forwardChildProgram : Program :=
     bodies := [] }
 
 theorem forward_child_rejects : accepted forwardChildProgram = false := by
-  simp [accepted, admit?, decodeRule?, decodeTerm?, decodeTerms?, slice?,
-    forwardChildProgram, canaryRule, canaryNode,
-    Node.locallyValid, Rule.locallyValid, scalarNodeFieldsAreZero,
-    bytesNulFree, bytesNonempty]
+  decide
 
 def sparseVariableProgram : Program :=
   let variableNode : Node :=
@@ -457,42 +435,14 @@ theorem sparseVariableProgram_rules :
 
 theorem sparse_variable_inventory_rejects :
     accepted sparseVariableProgram = false := by
-  change (admit? sparseVariableProgram).isSome = false
-  have variableReject : denseVariables 2 [1] = false :=
-    denseVariables_false_of_missing (slot := 0) (by decide) (by decide)
-  have missingZero : ∃ slot < 2, ¬slot = 1 :=
-    ⟨0, by decide, by decide⟩
-  have ruleReject :
-      decodeRule? sparseVariableProgram sparseVariableRule = none := by
-    simp [decodeRule?, decodeTerm?, decodeTerms?, slice?, denseVariables,
-      Term.isApplication, DecodedTerm.leaf, concatDecodedTerms, decodedTerms,
-      Terms.ofList, ClaimRope.flatten, ClaimRope.toListAcc, ClaimRope.ofList,
-      maximumDepth, slotRange, sparseVariableProgram,
-      sparseVariableRule, canaryNode, canaryRule, Node.locallyValid, Rule.locallyValid,
-      scalarNodeFieldsAreZero, bytesNulFree, bytesNonempty]
-    exact missingZero
-  have rejected : admit? sparseVariableProgram = none := by
-    unfold admit?
-    rw [sparseVariableProgram_rules]
-    simp only [List.mapM_cons, List.mapM_nil]
-    rw [ruleReject]
-    rfl
-  rw [rejected]
-  rfl
+  decide
 
 def sharedRootProgram : Program :=
   { canaryProgram with
       rules := [canaryRule, { canaryRule with name := [111, 116, 104, 101, 114] }] }
 
 theorem shared_rule_root_rejects : accepted sharedRootProgram = false := by
-  simp [accepted, admit?, decodeRule?, decodeTerm?, decodeTerms?, slice?,
-    exactCover, denseVariables, ruleNamesUnique, Term.isApplication,
-    DecodedTerm.leaf, concatDecodedTerms, decodedTerms, Terms.ofList,
-    concatDecodedRules, ClaimRope.flatten, ClaimRope.toListAcc,
-    ClaimRope.ofList, maximumDepth, slotRange, sharedRootProgram,
-    canaryProgram, canaryRule,
-    canaryNode, Node.locallyValid, Rule.locallyValid,
-    scalarNodeFieldsAreZero, bytesNulFree, bytesNonempty]
+  decide
 
 def duplicateNameProgram : Program :=
   let secondNode : Node :=
@@ -515,17 +465,6 @@ def duplicateNameProgram : Program :=
 
 theorem duplicate_rule_name_rejects :
     accepted duplicateNameProgram = false := by
-  change (admit? duplicateNameProgram).isSome = false
-  have rejected : admit? duplicateNameProgram = none := by
-    simp [admit?, decodeRule?, decodeTerm?, decodeTerms?, slice?,
-      denseVariables, ruleNamesUnique, Term.isApplication, DecodedTerm.leaf,
-      concatDecodedTerms, concatDecodedRules, ClaimRope.flatten,
-      ClaimRope.toListAcc, ClaimRope.ofList, decodedTerms, Terms.ofList,
-      maximumDepth, slotRange,
-      duplicateNameProgram, canaryNode, canaryRule,
-      Node.locallyValid, Rule.locallyValid, scalarNodeFieldsAreZero,
-      bytesNulFree, bytesNonempty]
-  rw [rejected]
-  rfl
+  decide
 
 end Mettapedia.GSLT.LanguageDef.CompiledPlanAdmission

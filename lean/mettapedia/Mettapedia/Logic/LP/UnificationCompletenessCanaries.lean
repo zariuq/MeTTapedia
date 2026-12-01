@@ -81,8 +81,6 @@ theorem canary_occurs_rejects_all_fuel (fuel : ℕ) :
       rfl
   | succ n =>
       simp [eqOccurs, xTerm, fxTerm, uSig, unifyFuel, Term.occursIn]
-      intro impossible
-      cases impossible
 
 /-- Semantic negative canary at the occurs-check boundary: `x = f(x)` has no
 first-order unifier. -/

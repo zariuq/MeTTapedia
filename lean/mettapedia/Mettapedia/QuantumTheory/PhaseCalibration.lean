@@ -130,16 +130,16 @@ theorem phase_powerMoment {p : ℝ} (hp : 0 < p) :
 /-- Normalization identifies the positive exponent, with no exponent equality in the premises. -/
 theorem phase_normalization_iff {p : ℝ} (hp : 0 < p) : phaseMeanPower p = 2 ↔ p = 2 := by
   have hf : AEStronglyMeasurable (fun θ => (1 : ℂ) + phase θ) phaseMeasure :=
-    (continuous_const.add continuous_phase).aestronglyMeasurable
+    (Continuous.add continuous_const continuous_phase).aestronglyMeasurable
   have h2 : powerMoment phaseMeasure (fun θ => (1 : ℂ) + phase θ) 2 = 2 := by
     rw [phase_powerMoment (by norm_num), phaseMeanPower_two]
     norm_num
   have hcal := powerMoment_eq_iff hf hp (show (0 : ℝ) < 2 by norm_num)
     (show 1 < powerMoment phaseMeasure (fun θ => (1 : ℂ) + phase θ) 2 by rw [h2]; norm_num)
     (show powerMoment phaseMeasure (fun θ => (1 : ℂ) + phase θ) 2 ≠ ∞ by rw [h2]; simp)
-  refine ⟨fun heq => hcal.1 ?_, fun heq => heq ▸ phaseMeanPower_two⟩
+  refine ⟨fun heq => hcal.1 ?_, by rintro rfl; exact phaseMeanPower_two⟩
   rw [phase_powerMoment hp, heq, h2]
-  norm_num
+  simp
 
 theorem phase_real_re (t : ℝ) : (phase (t : Phase)).re = cos (2 * π * t) := by
   change (fourier (T := 1) 1 (t : Phase)).re = _

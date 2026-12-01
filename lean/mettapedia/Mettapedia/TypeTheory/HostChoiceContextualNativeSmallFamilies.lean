@@ -235,13 +235,13 @@ def smallFibreDecoder (point : base.Elements) :
     {term : (smallProductObject domain body).left.obj point.1 //
       (smallProductObject domain body).hom.app point.1 term = point.2} ≃ ProductAt domain body point where
   toFun receipt := by
-    have same : (⟨point.1, receipt.val.1⟩ : base.Elements) = point := by
-      refine Sigma.ext rfl ?_
-      exact heq_of_eq receipt.property
+    have same : ({ obj := point.1, val := receipt.val.1 } : base.Elements) = point :=
+      congrArg (fun v => ({ obj := point.1, val := v } : base.Elements)) receipt.property
     exact familyValueCast (pi domain body) same receipt.val.2
   invFun function := ⟨⟨point.2, function⟩, rfl⟩
   left_inv receipt := by
-    rcases point with ⟨world, parent⟩
+    cases point
+    rename_i world parent
     rcases receipt with ⟨⟨otherParent, function⟩, saved⟩
     change otherParent = parent at saved
     subst otherParent

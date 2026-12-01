@@ -29,7 +29,7 @@ open HostChoiceContextualSetInterpretation HostChoiceContextualSetInterpretation
 open PowerClassPresheafDescent.Controls
 
 noncomputable abbrev raisedPoint (stage : ℕ) : (ContextualFutureSiteLift.base parameters).Elements :=
-  ⟨ULift.up (world stage), PUnit.unit⟩
+  { obj := ULift.up (world stage), val := PUnit.unit }
 
 theorem upper_dependent_body_sets_distinct :
     (upperBodyMap growingParent singletonBody).app (ULift.up (world 1))
@@ -44,10 +44,10 @@ theorem upper_dependent_body_sets_distinct :
 
 theorem upper_every_present_argument_has_answer :
     ∀ argument : (upperDomain growingParent).obj (raisedPoint 0),
-      Nonempty ((upperBody growingParent selectedEmptyBody).obj ⟨raisedPoint 0, argument⟩) := by
+      Nonempty ((upperBody growingParent selectedEmptyBody).obj { obj := raisedPoint 0, val := argument }) := by
   intro argument
   obtain ⟨original, rfl⟩ := (domainEquiv growingParent (raisedPoint 0)).surjective argument
-  exact ⟨bodyEquiv growingParent selectedEmptyBody ⟨raisedPoint 0, original⟩
+  exact ⟨bodyEquiv growingParent selectedEmptyBody { obj := raisedPoint 0, val := original }
     (ULift.up (presentAnswer original.down))⟩
 
 theorem upper_complete_product_empty :
@@ -57,7 +57,7 @@ theorem upper_complete_product_empty :
 
 theorem present_answers_do_not_supply_upper_product :
     (∀ argument : (upperDomain growingParent).obj (raisedPoint 0),
-      Nonempty ((upperBody growingParent selectedEmptyBody).obj ⟨raisedPoint 0, argument⟩)) ∧
+      Nonempty ((upperBody growingParent selectedEmptyBody).obj { obj := raisedPoint 0, val := argument })) ∧
       ¬ Nonempty ((Pi.upper growingParent selectedEmptyBody).obj (raisedPoint 0)) :=
   ⟨upper_every_present_argument_has_answer, upper_complete_product_empty⟩
 
@@ -90,8 +90,8 @@ theorem old_members_distinct : (emptyCode (world 1) : input.obj (point (world 1)
 
 theorem upper_off_diagonal_empty :
     ¬ Nonempty ((ContextualSmallFamilyIdentity.witnessFamily (upperDomain growingParent)).obj
-      ⟨(raisedPoint 1).1, ⟨⟨PUnit.unit, memberUp growingParent (raisedPoint 1) (emptyCode (world 1))⟩,
-        memberUp growingParent (raisedPoint 1) loopArgument⟩⟩) := by
+      { obj := (raisedPoint 1).1, val := ⟨⟨PUnit.unit, memberUp growingParent (raisedPoint 1) (emptyCode (world 1))⟩,
+        memberUp growingParent (raisedPoint 1) loopArgument⟩ }) := by
   apply ContextualSmallFamilyIdentity.offDiagonal_empty
   intro same
   have recovered := congrArg (memberDown growingParent (raisedPoint 1)) same
@@ -104,7 +104,7 @@ open ContextualSmallFamilyUniverseControls ContextualSmallFamilyTypeFormerContro
 open ContextualSmallFamilyWControls
 
 abbrev point : (ContextualFutureSiteLift.base ContextualSmallFamilyUniverseControls.parameters).Elements :=
-  ⟨ULift.up 0, HSet.quineAtom⟩
+  { obj := ULift.up 0, val := HSet.quineAtom }
 
 noncomputable def raised (bound : ℕ) :=
   (ContextualFutureSiteWCones.equiv cyclicSmall growingPositions point).symm (futureBranchTree bound)

@@ -44,7 +44,7 @@ theorem loop_not_empty : ¬ Nonempty (Equal loop AccessiblePointedGraph.empty.{u
 theorem ordinalOrder (first second : Nat) (same : Equal (ordinal.{u} first) (ordinal second)) :
     first ≤ second := by
   induction first using Nat.strong_induction_on generalizing second with
-  | h first previous =>
+  | ind first previous =>
     cases first with
     | zero => exact Nat.zero_le _
     | succ first =>

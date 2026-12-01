@@ -447,9 +447,9 @@ states; it follows from `map_lift_step`, not from data serialization. -/
 theorem valueMap_diamond_exact (translation : Source → Target)
     (predicate : Set (State Target)) :
     Set.preimage (State.map translation)
-        (gsltDiamond (gslt Target) predicate) =
-      gsltDiamond (gslt Source)
-        (Set.preimage (State.map translation) predicate) :=
+        (Set.ofPred (gsltDiamond (gslt Target) (· ∈ predicate))) =
+      Set.ofPred (gsltDiamond (gslt Source)
+        (· ∈ Set.preimage (State.map translation) predicate)) :=
   Mettapedia.OSLF.Framework.LanguageIndexedModalFunctor.CoveredTranslation.preimage_diamond
     (valueMapLowering translation) predicate
 
@@ -465,8 +465,8 @@ theorem valueMapNTT_comp (earlier : Source → Target)
   ext state
   induction state using Quotient.inductionOn with
   | _ state =>
-      change predicate (Quotient.mk _ ((state.map earlier).map later)) ↔
-        predicate (Quotient.mk _ (state.map (later ∘ earlier)))
+      change Quotient.mk _ ((state.map earlier).map later) ∈ predicate ↔
+        Quotient.mk _ (state.map (later ∘ earlier)) ∈ predicate
       erw [State.map_comp]
 
 /-- Exact local reflection for opaque-value transport in the abstract
@@ -531,9 +531,9 @@ mapped states. -/
 theorem finiteValueMap_diamond_exact (translation : Source → Target)
     (predicate : Set (FiniteInventoryLoader.State Target)) :
     Set.preimage (FiniteInventoryLoader.State.map translation)
-        (gsltDiamond (FiniteInventoryLoader.gslt Target) predicate) =
-      gsltDiamond (FiniteInventoryLoader.gslt Source)
-        (Set.preimage (FiniteInventoryLoader.State.map translation) predicate) :=
+        (Set.ofPred (gsltDiamond (FiniteInventoryLoader.gslt Target) (· ∈ predicate))) =
+      Set.ofPred (gsltDiamond (FiniteInventoryLoader.gslt Source)
+        (· ∈ Set.preimage (FiniteInventoryLoader.State.map translation) predicate)) :=
   Mettapedia.OSLF.Framework.LanguageIndexedModalFunctor.CoveredTranslation.preimage_diamond
     (finiteValueMapLowering translation) predicate
 
@@ -549,12 +549,10 @@ theorem finiteValueMapNTT_comp (earlier : Source → Target)
   ext state
   induction state using Quotient.inductionOn with
   | _ state =>
-      change predicate
-          (Quotient.mk _
-            ((FiniteInventoryLoader.State.map earlier state).map later)) ↔
-        predicate
-          (Quotient.mk _
-            (FiniteInventoryLoader.State.map (later ∘ earlier) state))
+      change Quotient.mk _
+            ((FiniteInventoryLoader.State.map earlier state).map later) ∈ predicate ↔
+        Quotient.mk _
+            (FiniteInventoryLoader.State.map (later ∘ earlier) state) ∈ predicate
       erw [FiniteInventoryLoader.State.map_comp]
 
 /-- Map a proof-relevant linked-row path without erasing its occurrence
@@ -713,9 +711,9 @@ the abstract inventory at every lowered state.  A row at an image state
 therefore cannot manufacture a skipped abstract occurrence step. -/
 theorem lowering_diamond_exact (Value : Type)
     (predicate : Set (State Value)) :
-    Set.preimage lowerState (gsltDiamond (gslt Value) predicate) =
-      gsltDiamond (FiniteInventoryLoader.gslt Value)
-        (Set.preimage lowerState predicate) :=
+    Set.preimage lowerState (Set.ofPred (gsltDiamond (gslt Value) (· ∈ predicate))) =
+      Set.ofPred (gsltDiamond (FiniteInventoryLoader.gslt Value)
+        (· ∈ Set.preimage lowerState predicate)) :=
   Mettapedia.OSLF.Framework.LanguageIndexedModalFunctor.CoveredTranslation.preimage_diamond
     (lowering (Value := Value)) predicate
 
@@ -730,10 +728,9 @@ theorem loweringNTT_valueMap_naturality (translation : Source → Target) :
   ext state
   induction state using Quotient.inductionOn with
   | _ state =>
-      change predicate (Quotient.mk _ ((lowerState state).map translation)) ↔
-        predicate
-          (Quotient.mk _
-            (lowerState (FiniteInventoryLoader.State.map translation state)))
+      change Quotient.mk _ ((lowerState state).map translation) ∈ predicate ↔
+        Quotient.mk _
+            (lowerState (FiniteInventoryLoader.State.map translation state)) ∈ predicate
       erw [map_lowerState]
 
 /-- Lower a complete proof-relevant abstract path without erasing its

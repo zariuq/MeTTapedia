@@ -107,10 +107,12 @@ theorem measurable_shiftEncoded (ctx : EncodedContext k m) :
 Markov parameter. -/
 noncomputable def toMarkovParam (θ : HigherOrderMarkovParam k m) :
     MarkovParam (Fintype.card (Context k m)) where
-  init := θ.init.map measurable_encodeContext.aemeasurable
+  init := θ.init.map (Fintype.equivFin (Context k m))
   trans ctx :=
     (θ.next ((Fintype.equivFin (Context k m)).symm ctx)).map
-      (measurable_shiftEncoded (k := k) (m := m) ctx).aemeasurable
+      (fun a : Fin k =>
+        (Fintype.equivFin (Context k m)) (shift (k := k) (m := m)
+          ((Fintype.equivFin (Context k m)).symm ctx) a))
 
 /-- Context-word probability is just ordinary `wordProb` on the reduced
 context-state chain. -/
@@ -1032,8 +1034,9 @@ theorem toMarkovParam_stepProb_eq_zero_of_ne_shift
   simp only [MarkovDeFinettiHard.stepProb, toMarkovParam]
   have hmap :
       ((θ.next ((Fintype.equivFin (Context k m)).symm ((Fintype.equivFin (Context k m)) ctx))).map
-          (measurable_shiftEncoded (k := k) (m := m)
-            ((Fintype.equivFin (Context k m)) ctx)).aemeasurable)
+          (fun a : Fin k =>
+            (Fintype.equivFin (Context k m)) (shift (k := k) (m := m)
+              ((Fintype.equivFin (Context k m)).symm ((Fintype.equivFin (Context k m)) ctx)) a)))
         (Set.singleton ((Fintype.equivFin (Context k m)) nextCtx)) =
         (θ.next ((Fintype.equivFin (Context k m)).symm ((Fintype.equivFin (Context k m)) ctx)))
           ((fun a : Fin k =>

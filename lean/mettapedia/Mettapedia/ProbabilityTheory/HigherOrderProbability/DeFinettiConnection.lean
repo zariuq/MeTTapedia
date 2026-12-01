@@ -114,7 +114,7 @@ private lemma bernoulliProduct_bounds (θ : Theta) (xs : Fin n → Bool) :
     bernoulliProductPMF (θ : ℝ) xs ∈ Set.Icc 0 1 := by
   unfold bernoulliProductPMF
   refine ⟨Finset.prod_nonneg (fun i _ => bernoulliPMF_nonneg θ (xs i)),
-    Finset.prod_le_one (fun i _ => bernoulliPMF_nonneg θ (xs i)) ?_⟩
+    Finset.prod_le_one₀ (fun i _ => bernoulliPMF_nonneg θ (xs i)) ?_⟩
   intro i _
   cases xs i <;> simp only [bernoulliPMF, Bool.false_eq_true, ↓reduceIte] <;>
     linarith [θ.2.1, θ.2.2]

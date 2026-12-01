@@ -32,9 +32,9 @@ variable (domain : base.Elements ⥤ Type u) (body : domain.Elements ⥤ Type u)
 def compression (point : base.Elements) :
     Future.Objects point.1 ⥤ Future.Objects point where
   obj future := ⟨(ContextualSmallFamilyUniverse.futureElement point.1 point.2).obj future,
-    CategoryOfElements.homMk _ _ future.2 rfl⟩
+    Functor.Elements.homMk future.2 rfl⟩
   map step := ⟨(ContextualSmallFamilyUniverse.futureElement point.1 point.2).map step, by
-    apply Subtype.ext
+    apply Functor.Elements.hom_ext
     exact step.2⟩
   map_id _ := rfl
   map_comp _ _ := rfl
@@ -42,7 +42,7 @@ def compression (point : base.Elements) :
 def expansion (point : base.Elements) :
     Future.Objects point ⥤ Future.Objects point.1 where
   obj future := ⟨future.1.1, future.2.1⟩
-  map step := ⟨step.1.1, congrArg Subtype.val step.2⟩
+  map step := ⟨step.1.1, congrArg Functor.Elements.Hom.hom step.2⟩
   map_id _ := rfl
   map_comp _ _ := rfl
 
@@ -56,7 +56,7 @@ theorem expansion_compression_obj (point : base.Elements) (future : Future.Objec
     (compression point).obj ((expansion point).obj future) = future := by
   have target : (ContextualSmallFamilyUniverse.futureElement point.1 point.2).obj
       ((expansion point).obj future) = future.1 :=
-    Sigma.ext rfl (heq_of_eq future.2.2)
+    elements_ext_heq rfl (heq_of_eq future.2.2)
   exact Future.objects_ext target
     (ContextualSmallFamilyTypeFormers.elementArrow_heq rfl target _ _ HEq.rfl)
 

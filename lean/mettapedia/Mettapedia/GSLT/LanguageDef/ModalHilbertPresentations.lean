@@ -480,7 +480,7 @@ theorem substituted_below {count : ℕ} {σ : Substitution ℕ}
 /-- Every proof of the Hilbert system is a derivation of the presentation,
 at every instance over the atoms of the context. -/
 theorem derives_of_hilbert {extra : List ModalFormula} {count : ℕ} {φ : ModalFormula}
-    (provable : Hilbert.WithRE (axioms extra) φ) :
+    (provable : Hilbert.WithREProv (axioms extra) φ) :
     ∀ σ : Substitution ℕ, (∀ a, AtomsBelow count (σ a)) →
       Derives language (rules extra) (context count) [] (encode (φ⟦σ⟧)) := by
   have none : ∀ {rule : SortedFirstOrderRules.Rule} (arguments : List Pattern),
@@ -557,7 +557,7 @@ theorem derives_of_hilbert {extra : List ModalFormula} {count : ℕ} {φ : Modal
 /-- Every derivation of the presentation is a proof of the Hilbert system. -/
 theorem hilbert_of_derives {extra : List ModalFormula} {count : ℕ} {pattern : Pattern}
     (derived : Derives language (rules extra) (context count) [] pattern) :
-    ∀ φ : ModalFormula, pattern = encode φ → Hilbert.WithRE (axioms extra) φ := by
+    ∀ φ : ModalFormula, pattern = encode φ → Hilbert.WithREProv (axioms extra) φ := by
   induction derived with
   | hypothesis member => cases member
   | @rule rule member arguments arity typed fragments _ premises =>
@@ -572,27 +572,27 @@ theorem hilbert_of_derives {extra : List ModalFormula} {count : ℕ} {pattern : 
           have implication := premises (encode (a ➝ b)) (by simp [mdp_premises]) (a ➝ b) rfl
           have argument := premises (encode a) (by simp [mdp_premises]) a rfl
           rw [← encode_injective equal]
-          exact Hilbert.WithRE.mdp implication argument
+          exact Hilbert.WithREProv.mdp implication argument
         · obtain ⟨a, b, rfl⟩ := list_two arity
           have equal : encode (Axioms.ImplyK a b) = encode φ := by
             simpa [implyK_conclusion] using same
           rw [← encode_injective equal]
-          exact Hilbert.WithRE.implyK a b
+          exact Hilbert.WithREProv.implyK a b
         · obtain ⟨a, b, c, rfl⟩ := list_three arity
           have equal : encode (Axioms.ImplyS a b c) = encode φ := by
             simpa [implyS_conclusion] using same
           rw [← encode_injective equal]
-          exact Hilbert.WithRE.implyS a b c
+          exact Hilbert.WithREProv.implyS a b c
         · obtain ⟨a, b, rfl⟩ := list_two arity
           have equal : encode (Axioms.ElimContra a b) = encode φ := by
             simpa [elimContra_conclusion] using same
           rw [← encode_injective equal]
-          exact Hilbert.WithRE.ec a b
+          exact Hilbert.WithREProv.ec a b
         · obtain ⟨a, b, rfl⟩ := list_two arity
           have equal : encode (□a ⭤ □b) = encode φ := by simpa [re_conclusion] using same
           have equivalence := premises (encode (a ⭤ b)) (by simp [re_premises]) (a ⭤ b) rfl
           rw [← encode_injective equal]
-          exact Hilbert.WithRE.re equivalence
+          exact Hilbert.WithREProv.re equivalence
       · obtain ⟨position, χ, inList, rfl⟩ := mem_axiomRules extraRule
         have count : formulas.length = atomBound χ := by
           simpa [axiomRule, schemaRule, axiomVars] using arity
@@ -604,13 +604,13 @@ theorem hilbert_of_derives {extra : List ModalFormula} {count : ℕ} {pattern : 
           simp [values, List.getElem?_eq_getElem inside]
         rw [arguments, axiomRule_conclusion] at same
         rw [← encode_injective same]
-        exact Hilbert.WithRE.axm values inList
+        exact Hilbert.WithREProv.axm values inList
 
 /-- **The presentation derives exactly what the Hilbert system proves.** -/
 theorem derives_iff_hilbert {extra : List ModalFormula} {count : ℕ} {φ : ModalFormula}
     (below : AtomsBelow count φ) :
     Derives language (rules extra) (context count) [] (encode φ) ↔
-      Hilbert.WithRE (axioms extra) φ := by
+      Hilbert.WithREProv (axioms extra) φ := by
   constructor
   · intro derived
     exact hilbert_of_derives derived φ rfl

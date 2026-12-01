@@ -1,5 +1,6 @@
 import Mettapedia.TypeTheory.DisplayedPresheafEvidenceUniversal
 import Mathlib.CategoryTheory.Monoidal.Closed.Functor
+import Mathlib.CategoryTheory.Monoidal.Closed.FunctorToTypes
 import Mathlib.CategoryTheory.Monoidal.Closed.Types
 
 /-!
@@ -38,7 +39,7 @@ def regroup (f : P ⟶ Q) (A : DisplayedFamily Q) (B : DisplayedFamily P)
     A.obj point × (transport f B).obj point →
       (transport f (reindexDisplayed f A ⊗ B)).obj point := by
   intro value
-  rcases point with ⟨world, target⟩
+  cases point; rename_i world target
   rcases value with ⟨external, ⟨⟨source, witness⟩, emitted⟩⟩
   change f.app world source = target at emitted
   change P.obj world at source
@@ -59,7 +60,7 @@ theorem regroup_after_comparison (f : P ⟶ Q) (A : DisplayedFamily Q)
     (receipt : (transport f (reindexDisplayed f A ⊗ B)).obj point) :
     regroup f A B point (((frobenius f A).natTrans.app B).app point receipt) =
       receipt := by
-  rcases point with ⟨world, target⟩
+  cases point; rename_i world target
   rcases receipt with ⟨⟨source, ⟨external, witness⟩⟩, emitted⟩
   change f.app world source = target at emitted
   change P.obj world at source
@@ -70,7 +71,7 @@ theorem comparison_after_regroup (f : P ⟶ Q) (A : DisplayedFamily Q)
     (B : DisplayedFamily P) (point : Q.Elements)
     (value : A.obj point × (transport f B).obj point) :
     ((frobenius f A).natTrans.app B).app point (regroup f A B point value) = value := by
-  rcases point with ⟨world, target⟩
+  cases point; rename_i world target
   rcases value with ⟨external, ⟨⟨source, witness⟩, emitted⟩⟩
   change f.app world source = target at emitted
   change P.obj world at source

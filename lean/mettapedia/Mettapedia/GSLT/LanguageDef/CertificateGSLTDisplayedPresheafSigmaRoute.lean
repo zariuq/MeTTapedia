@@ -46,17 +46,17 @@ def completedRouteOverProofTerm
   property := by
     intro source target arrow
     apply Subtype.ext
-    change (canonicalRouteFace definition).map arrow.val
-        ((exactDerivationTotalRouteIso definition).hom.app source.1 source.2) =
-      (exactDerivationTotalRouteIso definition).hom.app target.1 target.2
+    change (canonicalRouteFace definition).map arrow.hom
+        ((exactDerivationTotalRouteIso definition).hom.app source.obj source.val) =
+      (exactDerivationTotalRouteIso definition).hom.app target.obj target.val
     calc
-      _ = (exactDerivationTotalRouteIso definition).hom.app target.1
+      _ = (exactDerivationTotalRouteIso definition).hom.app target.obj
             ((totalSpace (exactDerivationDisplayedFamily definition)).map
-              arrow.val source.2) := by
-        exact (congrArg (fun map => map source.2)
-          ((exactDerivationTotalRouteIso definition).hom.naturality arrow.val)).symm
-      _ = (exactDerivationTotalRouteIso definition).hom.app target.1 target.2 := by
-        rw [arrow.property]
+              arrow.hom source.val) := by
+        exact (congrArg (fun map => map source.val)
+          ((exactDerivationTotalRouteIso definition).hom.naturality arrow.hom)).symm
+      _ = (exactDerivationTotalRouteIso definition).hom.app target.obj target.val := by
+        rw [arrow.map_val]
 
 /-- A checked proof and its proof-indexed completed route form a genuine
 semantic dependent-sum family over contextual goal-and-ledger observations. -/
@@ -90,7 +90,7 @@ def exactProofCompletedRouteReceipt
     (ledger : List (Fin context.judgments.length))
     (proof : exactDerivationFibre definition context goal ledger) :
     (exactProofCompletedRouteSigma definition).obj
-      ⟨Opposite.op context, (goal, ledger)⟩ := by
+      ((goalLedgerFace definition).elementsMk (Opposite.op context) (goal, ledger)) := by
   let checked :=
     (exactDerivationDisplayedFamily_at definition context goal ledger).symm proof
   let total : (totalSpace (exactDerivationDisplayedFamily definition)).obj
@@ -114,7 +114,7 @@ def canonicalExecutionToDependentTotal
     (answer : CanonicalRouteAnswer definition context) :
     Σ observed : (goalLedgerFace definition).obj (Opposite.op context),
       (exactProofCompletedRouteSigma definition).obj
-        ⟨Opposite.op context, observed⟩ := by
+        ((goalLedgerFace definition).elementsMk (Opposite.op context) observed) := by
   let total := (exactDerivationTotalRouteIso definition).inv.app
     (Opposite.op context) answer
   exact ⟨total.1, ⟨total.2, ⟨answer, rfl⟩⟩⟩
@@ -126,7 +126,7 @@ def dependentTotalRoute
     (context : ClassifyingContext definition)
     (receipt : Σ observed : (goalLedgerFace definition).obj (Opposite.op context),
       (exactProofCompletedRouteSigma definition).obj
-        ⟨Opposite.op context, observed⟩) :
+        ((goalLedgerFace definition).elementsMk (Opposite.op context) observed)) :
     CanonicalRouteAnswer definition context :=
   receipt.2.2.val
 
@@ -163,7 +163,7 @@ def completedExecutionToDependentTotal
           ⟨[goal], []⟩ ⟨[], ledger⟩) :
     Σ observed : (goalLedgerFace definition).obj (Opposite.op context),
       (exactProofCompletedRouteSigma definition).obj
-        ⟨Opposite.op context, observed⟩ :=
+        ((goalLedgerFace definition).elementsMk (Opposite.op context) observed) :=
   canonicalExecutionToDependentTotal definition context
     ((completedRouteAnswerEquiv definition context) answer)
 

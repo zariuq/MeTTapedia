@@ -132,13 +132,13 @@ def carrierComparison (point : other.Elements) :
   extensionality
     (fun target arrival element proof =>
       Member.transportParent (Equal.ofEq ((retainedParent native termReading change).naturality arrival point.2).symm)
-        (membersForth native termReading change ⟨target, other.map arrival point.2⟩ element
+        (membersForth native termReading change { obj := target, val := other.map arrival point.2 } element
           (Member.transportParent (Equal.ofEq ((parent (nativeUnder native change)
             (readingUnder native termReading change)).naturality arrival point.2)) proof)))
     (fun target arrival element proof =>
       Member.transportParent (Equal.ofEq ((parent (nativeUnder native change)
         (readingUnder native termReading change)).naturality arrival point.2).symm)
-        (membersBack native termReading change ⟨target, other.map arrival point.2⟩ element
+        (membersBack native termReading change { obj := target, val := other.map arrival point.2 } element
           (Member.transportParent (Equal.ofEq ((retainedParent native termReading change).naturality arrival point.2)) proof)))
 
 /-- The natural receipt comparison preserves the declared material

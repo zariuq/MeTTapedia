@@ -5306,9 +5306,6 @@ theorem actual_final_guard (outer : Context) (window : SortedPhysical.Window)
     rw [read_of_scalar (windowContext outer window) "source_id".toList SortedSource.uint64 (.u64 key) (by exact keyLocal)]
     simp only [Prog.bind_eq, Prog.bind_assoc, Prog.pure_eq, Prog.ret_bind]
     congr 1
-    funext actual
-    change (pure (CVal.bool (!(actual == key))) : CProg CVal CVal) = pure (.bool (decide (actual ≠ key)))
-    by_cases same : actual = key <;> simp [same]
   change ((read SortedProbe.layout (windowContext outer window)
     (.binary .ge (SortedSource.id "low") (SortedSource.field "len")) >>= fun first =>
       truth first >>= fun selected => if selected then pure (.bool true)

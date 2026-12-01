@@ -72,7 +72,7 @@ theorem isIso_counit (L : CocontinuousFunctors.{w, vC, uC, vD, uD} (C := C) (D :
     IsIso (((embedding.{w, vC, uC, vD} (C := C)).lanAdjunction D).counit.app L.obj) := by
   let : PreservesColimitsOfSize.{vC, max w uC vC vD} L.obj := L.property
   apply ((embedding.{w, vC, uC, vD} (C := C)).isIso_lanAdjunction_counit_app_iff L.obj).mpr
-  exact Presheaf.isLeftKanExtension_of_preservesColimits L.obj (Iso.refl _)
+  exact Presheaf.isLeftKanExtension_along_uliftYoneda_of_preservesColimits (L := L.obj) (Iso.refl _)
 
 /-- Restricting and extending a cocontinuous functor gives it back,
 naturally on every natural transformation. -/

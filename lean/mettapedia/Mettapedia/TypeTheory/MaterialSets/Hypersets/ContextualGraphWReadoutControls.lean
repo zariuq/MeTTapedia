@@ -83,7 +83,7 @@ def noLeafMember {stage : Nat} (index : Fin (stage+1)) (element : Value Nat stag
   Bool.noConfusion (ContextualGraphFamilyBodyComparison.memberDecode
     (ContextualGraphWBranchSpan.branches shape position)
     (ContextualGraphWReadout.branchReading shape position shapeReading positionReading)
-    ⟨stage, leaf stage index⟩ element proof).1.property
+    { obj := stage, val := leaf stage index } element proof).1.property
 
 def leafCollectionsEqual (stage : Nat) (first second : Fin (stage+1)) :
     Equal (branchCollection stage (leaf stage first)) (branchCollection stage (leaf stage second)) := by
@@ -123,7 +123,7 @@ def starMember (stage : Nat) (index branch : Fin (stage+1)) :
       ⟨star stage index, ⟨branch, rfl⟩⟩) (branchCollection stage (star stage index)) :=
   ContextualGraphFamilyBodyComparison.memberIntro (ContextualGraphWBranchSpan.branches shape position)
     (ContextualGraphWReadout.branchReading shape position shapeReading positionReading)
-    ⟨stage, star stage index⟩ _ ⟨branch, rfl⟩ (Equal.refl _)
+    { obj := stage, val := star stage index } _ ⟨branch, rfl⟩ (Equal.refl _)
 
 theorem branches_distinguish_same_label :
     ¬ Nonempty (Equal (read 0 (star 0 ⟨0, by decide⟩)) (read 0 (leaf 0 ⟨0, by decide⟩))) := by
@@ -136,7 +136,7 @@ theorem branches_distinguish_same_label :
   exact Empty.elim (noLeafMember _ _ (Member.transportParent collections (starMember 0 ⟨0, by decide⟩ ⟨0, by decide⟩)))
 
 theorem branches_grow_at_every_stage (stage : Nat) :
-    ¬ ∃ earlier : position.obj ⟨stage, (⟨⟨0, Nat.succ_pos _⟩, true⟩ : shape.obj stage)⟩,
+    ¬ ∃ earlier : position.obj { obj := stage, val := (⟨⟨0, Nat.succ_pos _⟩, true⟩ : shape.obj stage) },
       (position.map (Mettapedia.GSLT.Topos.ConstructivePresheaf.Dependent.argumentMap shape
         (homOfLE (Nat.le_succ stage)) ⟨⟨0, Nat.succ_pos _⟩, true⟩) earlier).val.val = stage+1 := by
   rintro ⟨earlier, same⟩

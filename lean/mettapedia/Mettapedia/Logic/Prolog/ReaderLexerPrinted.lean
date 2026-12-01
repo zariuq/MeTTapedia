@@ -1,4 +1,5 @@
 import Mettapedia.Logic.Prolog.ReaderLexer
+import Batteries.Tactic.OpenPrivate
 
 /-! The lexer reads printed lexemes back. A quoted atom written with the
 canonical escapes lexes to exactly that atom; the other printed lexemes

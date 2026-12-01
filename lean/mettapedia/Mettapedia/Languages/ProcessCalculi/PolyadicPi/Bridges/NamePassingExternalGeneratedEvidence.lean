@@ -40,8 +40,6 @@ variable {type : External.TypeExpr S n}
 
 variable (interpretation : Interpretation D context term type sourcePrograms)
 
-local instance semanticCategory : Category interpretation.semanticContext.1.Elements :=
-  categoryOfElements (interpretation.semanticContext.1 : ContextCategoryᵒᵖ ⥤ Type)
 
 def specification : DisplayedFamily compiledPrograms :=
   compiledFamily interpretation.valueFamily
@@ -72,7 +70,7 @@ theorem compiledReadout_native_value (point : sourcePrograms.Elements)
       ((carry interpretation.certificates).app point
         ((interpretation.certificateSection tree).val point))).val.2)
       ((interpretation.nativeSection tree).val
-        (interpretation.interface.mapElements.obj point)) := by
+        ((show sourcePrograms ⟶ interpretation.semanticBase from interpretation.interface).mapElements.obj point)) := by
   rw [compiledReadout_computes]
   exact heq_of_eq (interpretation.valueSection_readout tree point)
 
@@ -129,7 +127,7 @@ theorem GeneratedReceipt.tree_retained
 theorem GeneratedReceipt.checked_value_retained
     (receipt : GeneratedReceipt interpretation point tree world code actual) :
     HEq receipt.specification.val.2 ((interpretation.nativeSection tree).val
-      (interpretation.interface.mapElements.obj point)) := by
+      ((show sourcePrograms ⟶ interpretation.semanticBase from interpretation.interface).mapElements.obj point)) := by
   rw [receipt.computed]
   exact heq_of_eq (interpretation.valueSection_readout tree point)
 

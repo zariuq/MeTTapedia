@@ -203,7 +203,7 @@ def projection : NatTrans input.extension.base ContextualGeneratedUniverse.Growi
   PowerClassPresheafProducts.projection input.family
 
 def cyclicPoint : input.extension.base.Elements :=
-  ⟨later.1, ⟨later.2, PowerClassContextualMaterialization.Growing.futureArgument⟩⟩
+  { obj := later.obj, val := ⟨later.val, PowerClassContextualMaterialization.Growing.futureArgument⟩ }
 
 def cyclicLeaf : (wUnder input terminalBody arrowCoding projection).family.obj cyclicPoint :=
   wComparison input terminalBody arrowCoding projection cyclicPoint

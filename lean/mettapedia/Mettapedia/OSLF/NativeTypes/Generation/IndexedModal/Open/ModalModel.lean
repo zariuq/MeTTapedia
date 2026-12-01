@@ -148,9 +148,9 @@ theorem primitive_value_source (index : I) (world : Wᵒᵖ)
     Classifier.Code.Member (.operational focus)
       (Classifier.CertifiedProjection.certifiedAtEquiv operational
         (interfaces index).focus (interfaces index).resultSort (requests index).parameters.1
-        ⟨world, parameter⟩
+        { obj := world, val := parameter }
         (((fromRequests operational algebra vertex interfaces requests observed).termValue (.inr index)).val
-          ⟨world, parameter⟩)).val ↔
+          { obj := world, val := parameter })).val ↔
       ResponseSemantics.SourceMeaning (requests index) (observed index) world focus parameter :=
   ResponseSemantics.former_exact (requests index) (observed index) world focus parameter
 
@@ -303,9 +303,9 @@ theorem modal_meaning (index : I) (world : Wᵒᵖ)
       (Classifier.CertifiedProjection.certifiedAtEquiv operational
         (interfaces index).focus (interfaces index).resultSort
         (ContinuationSemantics.parameterScope operational algebra vertex (interfaces index)).1
-        ⟨world, parameter⟩
+        { obj := world, val := parameter }
         (((model operational algebra vertex interfaces observed).termValue (.inr index)).val
-          ⟨world, parameter⟩)).val ↔
+          { obj := world, val := parameter })).val ↔
       ResponseSemantics.SourceMeaning
         (ContinuationSemantics.requests operational algebra vertex (interfaces index))
         (observed index) world focus parameter :=

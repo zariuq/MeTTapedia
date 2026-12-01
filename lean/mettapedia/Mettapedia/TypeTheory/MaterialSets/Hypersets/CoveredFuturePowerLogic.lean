@@ -71,7 +71,7 @@ stable proposition, without enumerating the larger ambient argument type. -/
 def conjunctionEnumeration {first : Predicate A point} (enumeration : Enumeration first)
     (second : Predicate A point) : Enumeration (conjunction first second) where
   Carrier future := {receipt : enumeration.Carrier future //
-    second.holds ⟨future, enumeration.value future receipt⟩}
+    second.holds { obj := future, val := enumeration.value future receipt }}
   value future receipt := enumeration.value future receipt.val
   covered future argument := by
     constructor
@@ -217,13 +217,16 @@ theorem implication_restrict {first second : D} (step : first ⟶ second)
     exact valid ((futurePrecompose A step).map move) truth
   · intro valid later move truth
     let lifted : Arguments A second :=
-      ⟨⟨later.1.1, argument.1.2 ≫ move.1.1⟩, later.2⟩
-    let liftedMove : argument ⟶ lifted := ⟨⟨move.1.1, rfl⟩, move.2⟩
+      { obj := ⟨later.obj.1, argument.obj.2 ≫ move.hom.1⟩, val := later.val }
+    let liftedMove : argument ⟶ lifted := Functor.Elements.homMk ⟨move.hom.1, rfl⟩ move.map_val
+    have sameObj : ((futurePrecompose A step).obj lifted).obj = later.obj :=
+      PowerClassPresheafBaseChange.Future.objects_ext
+        (first := ((futurePrecompose A step).obj lifted).obj) (second := later.obj) rfl
+        (heq_of_eq ((Category.assoc step argument.obj.2 move.hom.1).symm.trans move.hom.2))
     have same : ((futurePrecompose A step).obj lifted) = later := by
-      refine Sigma.ext ?_ (HEq.rfl)
-      refine PowerClassPresheafBaseChange.Future.objects_ext
-        (first := ((futurePrecompose A step).obj lifted).1) (second := later.1) rfl ?_
-      exact heq_of_eq ((Category.assoc step argument.1.2 move.1.1).symm.trans move.1.2)
+      have ext : ∀ {x y : Arguments A first} (h₁ : x.obj = y.obj), HEq x.val y.val → x = y := by
+        intro x y h₁ h₂; cases x; cases y; cases h₁; cases eq_of_heq h₂; rfl
+      exact ext sameObj HEq.rfl
     have liftedTruth : (restrict A step left).holds lifted := by
       change left.holds ((futurePrecompose A step).obj lifted)
       rw [same]

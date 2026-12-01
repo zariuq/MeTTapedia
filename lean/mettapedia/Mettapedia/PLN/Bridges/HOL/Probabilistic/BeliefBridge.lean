@@ -240,7 +240,7 @@ theorem empiricalBeliefDay_tracks_empiricalSentenceProb
     BeliefDayTracksSentenceProb
       (Const := Const)
       (empiricalModelSpace (Base := Base) (Const := Const) W)
-      (PMF.ofMultiset W hW).toMeasure
+      (MeasureTheory.Measure.ofMultiset W)
       (empiricalBeliefDay (Base := Base) (Const := Const) W)
       φ := by
   unfold BeliefDayTracksSentenceProb
@@ -260,8 +260,8 @@ theorem empiricalBeliefDay_tracks_empiricalHierarchicalProb
       (@HierarchicalState.ofConstantMeasure
         (Base := Base) (Const := Const)
         (empiricalModelSpace (Base := Base) (Const := Const) W)
-        (PMF.ofMultiset W hW).toMeasure
-        (PMF.toMeasure.isProbabilityMeasure (PMF.ofMultiset W hW)))
+        (MeasureTheory.Measure.ofMultiset W)
+        (isProbabilityMeasure_ofMultiset W hW))
       (empiricalBeliefDay (Base := Base) (Const := Const) W)
       φ := by
   unfold BeliefDayTracksHierarchicalProb
@@ -279,7 +279,7 @@ theorem empiricalBeliefDay_tracks_empiricalSentenceProbOn
     BeliefDayTracksSentenceProbOn
       (Const := Const)
       (empiricalModelSpace (Base := Base) (Const := Const) W)
-      (PMF.ofMultiset W hW).toMeasure
+      (MeasureTheory.Measure.ofMultiset W)
       (empiricalBeliefDay (Base := Base) (Const := Const) W)
       sample := by
   intro φ hφ
@@ -296,8 +296,8 @@ theorem empiricalBeliefDay_tracks_empiricalHierarchicalProbOn
       (@HierarchicalState.ofConstantMeasure
         (Base := Base) (Const := Const)
         (empiricalModelSpace (Base := Base) (Const := Const) W)
-        (PMF.ofMultiset W hW).toMeasure
-        (PMF.toMeasure.isProbabilityMeasure (PMF.ofMultiset W hW)))
+        (MeasureTheory.Measure.ofMultiset W)
+        (isProbabilityMeasure_ofMultiset W hW))
       (empiricalBeliefDay (Base := Base) (Const := Const) W)
       sample := by
   intro φ hφ

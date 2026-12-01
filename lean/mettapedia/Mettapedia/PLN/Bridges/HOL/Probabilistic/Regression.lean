@@ -166,7 +166,7 @@ expected half/half sentence probability on a two-point sample. -/
 theorem regression_empirical_pair_flag_half :
     sentenceProb
         (empiricalModelSpace (Base := FixtureBase) (Const := FixtureConst) empiricalPair)
-        (PMF.ofMultiset empiricalPair empiricalPair_ne_zero).toMeasure
+        (MeasureTheory.Measure.ofMultiset empiricalPair)
         flagSentence =
       (1 / 2 : ℝ≥0∞) := by
   classical
@@ -188,7 +188,7 @@ query-strength semantics. -/
 theorem regression_empirical_probStrength_eq_static :
     probQueryStrength
         (empiricalModelSpace (Base := FixtureBase) (Const := FixtureConst) empiricalPair)
-        (PMF.ofMultiset empiricalPair empiricalPair_ne_zero).toMeasure
+        (MeasureTheory.Measure.ofMultiset empiricalPair)
         flagSentence =
       Mettapedia.PLN.WorldModel.BinaryWorldModel.queryStrength
         (State := Multiset (HenkinModel FixtureBase FixtureConst))

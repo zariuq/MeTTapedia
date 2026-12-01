@@ -55,8 +55,8 @@ theorem callerReadout_distinguishes_origins :
   rw [callerReadout_computes, callerReadout_computes]
   intro same
   apply origins_distinct
-  apply Subtype.ext
-  exact congrArg (fun arrow => arrow.val) same
+  apply Functor.Elements.hom_ext
+  exact congrArg (fun arrow => arrow.hom) same
 
 abbrev arguments : DisplayedFamily compiledPrograms :=
   (Functor.const compiledPrograms.Elements).obj Nat
@@ -70,7 +70,7 @@ def argumentValue (point : (totalSpace arguments).Elements) : Nat := point.2.2
 /-- Natural arguments are unchanged by the actual contextual arrows. -/
 theorem argument_preserved {before after : (totalSpace arguments).Elements}
     (arrow : before ⟶ after) : argumentValue before = argumentValue after :=
-  congrArg (fun value : (totalSpace arguments).obj after.1 => value.2) arrow.property
+  congrArg (fun value : (totalSpace arguments).obj after.1 => value.2) arrow.map_val
 
 def answers : DisplayedFamily (totalSpace arguments) where
   obj point := callerSpecification.obj ((totalProjection arguments).mapElements.obj point) ×

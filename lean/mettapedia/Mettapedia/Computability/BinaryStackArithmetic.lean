@@ -48,7 +48,7 @@ theorem naturalBits_value (n : Nat) : value (naturalBits n) = n := by
 
 theorem increment_naturalBits (n : Nat) : increment (naturalBits n) = naturalBits (n + 1) := by
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
       by_cases zero : n = 0
       · subst n
         simp [naturalBits, increment]

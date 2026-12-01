@@ -318,8 +318,8 @@ theorem either_verdicts : Either.sat Env.closed (reaches onlyB) onlyA ∧ ¬ Eit
   · obtain ⟨witness, fires⟩ := fires_onlyA
     exact reaches_of_step (referenceStructure RelationEnv.empty pool) ⟨onlyA_state, onlyB_state, onlyA, onlyB, witness, Relation.EqvGen.refl _, onlyA_state,
       fires, onlyB_state, Relation.EqvGen.refl _, rfl⟩ ⟨onlyB_state.2, Relation.EqvGen.refl _⟩
-  · let avoid : Set Pattern := fun state => IsState state ∧
-      (ObjectEquivalent RelationEnv.empty pool .syntax state onlyA ∨ ObjectEquivalent RelationEnv.empty pool .syntax state bothAB)
+  · let avoid : Set Pattern := { state | IsState state ∧
+      (ObjectEquivalent RelationEnv.empty pool .syntax state onlyA ∨ ObjectEquivalent RelationEnv.empty pool .syntax state bothAB) }
     refine not_eventually (referenceStructure RelationEnv.empty pool) avoid ?_ ?_ ⟨onlyA_state, Or.inl (Relation.EqvGen.refl _)⟩
     · rintro state ⟨-, sameA | sameAB⟩ ⟨-, named⟩
       · exact absurd ((canon_same sameA).symm.trans (canon_same named)) (by decide +kernel)

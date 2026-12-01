@@ -73,7 +73,7 @@ def coalgebra : NaturalHom (ambient (D := D))
 
 theorem membership_truth (point : D) (value : HSet.{u})
     (future : Future.Objects point) (argument : HSet.{u}) :
-    (coalgebra.app point value).val.holds ⟨future, argument⟩ ↔ argument ∈ value := Iff.rfl
+    (coalgebra.app point value).val.holds { obj := future, val := argument } ↔ argument ∈ value := Iff.rfl
 
 theorem separated : ContextualCoalgebraQuotient.BehaviorallySeparated (coalgebra (D := D)) := by
   intro point left right related
@@ -152,7 +152,7 @@ theorem coalgebra_readout_iff (source : NaturalHom A (CoveredFuturePowerFamilies
       ∀ point (argument : A.obj point) (future : Future.Objects point) (value : HSet.{u}),
         HSet.Mem (reading.app point argument) value ↔
           ∃ child, reading.app future.1 child = value ∧
-            (source.app point argument).val.holds ⟨future, child⟩ := by
+            (source.app point argument).val.holds { obj := future, val := child } := by
   constructor
   · intro square point argument future value
     exact ContextualCoalgebraBisimulation.coalgebra_map_truth source reading coalgebra square

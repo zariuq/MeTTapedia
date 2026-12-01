@@ -460,7 +460,7 @@ theorem unitary_isOrthoEmbedding_iff (U : Matrix.unitaryGroup (Fin 2) 𝕜) :
     rw [h, inner_zero_left, hU, Matrix.one_apply_eq] at this
     exact zero_ne_one this
   have single_ne : ∀ j : Fin 2, EuclideanSpace.single j (1 : 𝕜) ≠ 0 := fun j => by simp
-  rw [← unitary_col_ne_zero_iff, lineMap_isOrthoEmbedding_iff finrank_euclideanSpace_fin
+  rw [← unitary_col_ne_zero_iff, lineMap_isOrthoEmbedding_iff (finrank_euclideanSpace_fin (𝕜 := 𝕜) (n := 2))
     (single_ne 0) (single_ne 1) (by simp [EuclideanSpace.inner_single_left]) (col_ne 0)
     (col_ne 1) (by rw [inner_toEuclideanLin_single, hU, Matrix.one_apply_ne zero_ne_one]),
     mem_span_single_iff, mem_span_single_iff, Fin.forall_fin_two]
@@ -502,7 +502,7 @@ noncomputable def hadamardLines : MO2 → Submodule ℂ (EuclideanSpace ℂ (Fin
 
 /-- **Positive control**: the computational and rotated bases realize MO2. -/
 theorem hadamardLines_isOrthoEmbedding : IsOrthoEmbedding hadamardLines := by
-  refine (lineMap_isOrthoEmbedding_iff finrank_euclideanSpace_fin (by simp) (by simp)
+  refine (lineMap_isOrthoEmbedding_iff (finrank_euclideanSpace_fin (𝕜 := ℂ) (n := 2)) (by simp) (by simp)
     (by simp [EuclideanSpace.inner_single_left]) ?_ ?_ ?_).2 ⟨?_, ?_⟩
   · intro h
     have := congrArg (fun v : EuclideanSpace ℂ (Fin 2) => v 0) h

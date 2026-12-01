@@ -39,7 +39,7 @@ theorem selectable (a : Nat) (store : Store V) (state : Config F T V B) (selecte
     exact aux _ state rfl live member
   intro n
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
     intro start size stays hasSelected
     obtain ⟨cap, halted⟩ := FiringFrontier.seeks_pause M A P start
     let source := FiringCursor.ordinary M A P

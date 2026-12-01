@@ -808,8 +808,7 @@ theorem sum_wordProb_prefix_eq_one
     (frestrictLe (π := fun _ : ℕ => Fin k) n)
   have hμprob : IsProbabilityMeasure μ := by
     dsimp [μ]
-    exact Measure.isProbabilityMeasure_map
-      (measurable_frestrictLe (X := fun _ : ℕ => Fin k) n).aemeasurable
+    infer_instance
   let : IsProbabilityMeasure μ := hμprob
   have huniv : μ Set.univ = 1 := by
     exact measure_univ
@@ -868,8 +867,7 @@ theorem markovPairedTrajectoryMeasure_constantPairPrefixSupport
     (frestrictLe (π := fun _ : ℕ => PairState k) n)
   have hμprob : IsProbabilityMeasure μ := by
     dsimp [μ]
-    exact Measure.isProbabilityMeasure_map
-      (measurable_frestrictLe (X := fun _ : ℕ => PairState k) n).aemeasurable
+    infer_instance
   let : IsProbabilityMeasure μ := hμprob
   have hinj : Function.Injective (pairedPrefixOfState (k := k) θ n) := by
     intro x y hxy

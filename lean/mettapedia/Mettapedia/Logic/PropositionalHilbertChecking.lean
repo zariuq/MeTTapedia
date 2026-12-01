@@ -38,7 +38,7 @@ def sourceAxioms : Profile → Axiom Nat
   | .intuitionistic => LO.Propositional.Int.axioms
   | .classical => LO.Propositional.Cl.axioms
 
-def Source (profile : Profile) : Formula → Prop := Hilbert.Standard (sourceAxioms profile)
+def Source (profile : Profile) : Formula → Prop := Hilbert.StandardProv (sourceAxioms profile)
 
 /-- The source rule instances, independently of their executable codes. -/
 inductive Rule (profile : Profile) : List Formula → Formula → Prop where
@@ -146,22 +146,22 @@ theorem rule_source (profile : Profile) {premises : List Formula} {conclusion : 
     (rule : Rule profile premises conclusion) (earlier : ∀ premise ∈ premises, Source profile premise) :
     Source profile conclusion := by
   cases rule with
-  | truth => exact Hilbert.Standard.verum
-  | k a b => exact Hilbert.Standard.implyS a b
-  | s a b c => exact Hilbert.Standard.implyK a b c
-  | andLeft a b => exact Hilbert.Standard.andElimL a b
-  | andRight a b => exact Hilbert.Standard.andElimR a b
-  | andIntro a b => exact Hilbert.Standard.andIntro a b
-  | orLeft a b => exact Hilbert.Standard.orIntroL a b
-  | orRight a b => exact Hilbert.Standard.orIntroR a b
-  | orElim a b c => exact Hilbert.Standard.orElim a b c
+  | truth => exact Hilbert.StandardProv.verum
+  | k a b => exact Hilbert.StandardProv.implyS a b
+  | s a b c => exact Hilbert.StandardProv.implyK a b c
+  | andLeft a b => exact Hilbert.StandardProv.andElimL a b
+  | andRight a b => exact Hilbert.StandardProv.andElimR a b
+  | andIntro a b => exact Hilbert.StandardProv.andIntro a b
+  | orLeft a b => exact Hilbert.StandardProv.orIntroL a b
+  | orRight a b => exact Hilbert.StandardProv.orIntroR a b
+  | orElim a b c => exact Hilbert.StandardProv.orElim a b c
   | explosion a =>
       have member : LO.Axioms.EFQ (.atom 0) ∈ sourceAxioms profile := by cases profile <;> simp [sourceAxioms]
-      exact Hilbert.Standard.axm (fun _ => a) member
+      exact Hilbert.StandardProv.axm (fun _ => a) member
   | excludedMiddle classical a =>
       subst profile
-      exact Hilbert.Standard.axm (φ := LO.Axioms.LEM (.atom 0)) (fun _ => a) (by simp [sourceAxioms])
-  | mp a => exact Hilbert.Standard.mdp (earlier (.imp a conclusion) (by simp)) (earlier a (by simp))
+      exact Hilbert.StandardProv.axm (φ := LO.Axioms.LEM (.atom 0)) (fun _ => a) (by simp [sourceAxioms])
+  | mp a => exact Hilbert.StandardProv.mdp (earlier (.imp a conclusion) (by simp)) (earlier a (by simp))
 
 theorem derives_source (profile : Profile) {formula : Formula} :
     Derives (Rule profile) formula → Source profile formula :=

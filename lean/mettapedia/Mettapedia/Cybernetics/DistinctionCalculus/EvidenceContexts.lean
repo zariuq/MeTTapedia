@@ -826,7 +826,7 @@ theorem exists_simple_walk_ge [DecidableEq Γ] {u : Γ → R} (hu : InCube u) (p
       walkSignal L A u p ≤ walkSignal L A u q ∧ (p ≠ [] → q ≠ []) := by
   generalize hlen : p.length = n
   induction n using Nat.strong_induction_on generalizing p with
-  | h n ih =>
+  | ind n ih =>
       subst hlen
       by_cases hnd : p.Nodup
       · exact ⟨p, hnd, rfl, rfl, le_rfl, id⟩

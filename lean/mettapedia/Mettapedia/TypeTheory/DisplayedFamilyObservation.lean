@@ -71,10 +71,10 @@ private def unitContext : SetFamilyContextᵒᵖ :=
   Opposite.op ⟨PUnit⟩
 
 private def falseRouteElement : valueRouteTerms.Elements :=
-  ⟨unitContext, fun _ => (false, false)⟩
+  valueRouteTerms.elementsMk unitContext (fun _ => (false, false))
 
 private def trueRouteElement : valueRouteTerms.Elements :=
-  ⟨unitContext, fun _ => (false, true)⟩
+  valueRouteTerms.elementsMk unitContext (fun _ => (false, true))
 
 /-- The value observation sends the two route-distinct elements to the same
 object in the observed category of elements. -/
@@ -106,7 +106,7 @@ theorem routeSensitive_not_in_value_essentialImage :
     atFalse.trans
       ((Equiv.cast observedTypeAgreement).trans atTrue.symm)
   have concreteSectionEquivalence :
-      ((Opposite.unop unitContext).val → PUnit) ≃
+      ((Opposite.unop unitContext).val → PUnit.{1}) ≃
         ((Opposite.unop unitContext).val → Bool) := by
     simpa [sectionEquivalence, atFalse, atTrue, observationPullback,
       routeSensitiveFamily, routeFibre, falseRouteElement,
@@ -114,9 +114,9 @@ theorem routeSensitive_not_in_value_essentialImage :
   let : Unique (Opposite.unop unitContext).val := by
     change Unique PUnit
     infer_instance
-  have unitBoolEquivalence : PUnit ≃ Bool :=
+  have unitBoolEquivalence : PUnit.{1} ≃ Bool :=
     (Equiv.piUnique
-      (fun _ : (Opposite.unop unitContext).val => PUnit)).symm.trans
+      (fun _ : (Opposite.unop unitContext).val => PUnit.{1})).symm.trans
       (concreteSectionEquivalence.trans
         (Equiv.piUnique
           (fun _ : (Opposite.unop unitContext).val => Bool)))

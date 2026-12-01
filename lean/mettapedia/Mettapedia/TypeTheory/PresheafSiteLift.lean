@@ -34,9 +34,9 @@ instance category : Category.{u + 1} (Site D) where
   Hom first second := ULift.{u + 1, u} (first.down ⟶ second.down)
   id _ := ⟨𝟙 _⟩
   comp first later := ⟨first.down ≫ later.down⟩
-  id_comp arrow := ULift.ext _ _ (Category.id_comp arrow.down)
-  comp_id arrow := ULift.ext _ _ (Category.comp_id arrow.down)
-  assoc first middle last := ULift.ext _ _ (Category.assoc first.down middle.down last.down)
+  id_comp arrow := ULift.ext (Category.id_comp arrow.down)
+  comp_id arrow := ULift.ext (Category.comp_id arrow.down)
+  assoc first middle last := ULift.ext (Category.assoc first.down middle.down last.down)
 
 /-- Both worlds and actual arrows are raised. -/
 def upFunctor : D ⥤ Site D where
@@ -124,22 +124,22 @@ def base : (Site C)ᵒᵖ ⥤ Type (u + 1) where
   map_id point := by
     apply ConcreteCategory.hom_ext
     intro value
-    exact ULift.ext _ _ (P.map_id_apply (downOp.obj point) value.down)
+    exact ULift.ext (P.map_id_apply (downOp.obj point) value.down)
   map_comp first later := by
     apply ConcreteCategory.hom_ext
     intro value
-    exact ULift.ext _ _ (P.map_comp_apply (downOp.map first) (downOp.map later) value.down)
+    exact ULift.ext (P.map_comp_apply (downOp.map first) (downOp.map later) value.down)
 
 /-- Lower the world, the actual base value and the underlying context arrow. -/
 def elementsDown : (base P).Elements ⥤ P.Elements where
-  obj point := ⟨downOp.obj point.1, point.2.down⟩
-  map arrow := ⟨downOp.map arrow.val, congrArg ULift.down arrow.property⟩
+  obj point := P.elementsMk (downOp.obj point.obj) point.val.down
+  map arrow := Functor.Elements.homMk (downOp.map arrow.hom) (congrArg ULift.down arrow.map_val)
   map_id _ := rfl
   map_comp _ _ := rfl
 
 def elementsUp : P.Elements ⥤ (base P).Elements where
-  obj point := ⟨upOp.obj point.1, ULift.up point.2⟩
-  map arrow := ⟨upOp.map arrow.val, congrArg ULift.up arrow.property⟩
+  obj point := (base P).elementsMk (upOp.obj point.obj) (ULift.up point.val)
+  map arrow := Functor.Elements.homMk (upOp.map arrow.hom) (congrArg ULift.up arrow.map_val)
   map_id _ := rfl
   map_comp _ _ := rfl
 
@@ -171,11 +171,11 @@ def family : (base P).Elements ⥤ Type (u + 1) where
   map_id point := by
     apply ConcreteCategory.hom_ext
     intro value
-    exact ULift.ext _ _ (F.map_id_apply ((elementsDown P).obj point) value.down)
+    exact ULift.ext (F.map_id_apply ((elementsDown P).obj point) value.down)
   map_comp first later := by
     apply ConcreteCategory.hom_ext
     intro value
-    exact ULift.ext _ _ (F.map_comp_apply ((elementsDown P).map first) ((elementsDown P).map later) value.down)
+    exact ULift.ext (F.map_comp_apply ((elementsDown P).map first) ((elementsDown P).map later) value.down)
 
 def raiseTerm (term : F.sections) : (family P F).sections :=
   ⟨fun point => ULift.up (term.val ((elementsDown P).obj point)), by
@@ -204,14 +204,14 @@ def termEquiv : F.sections ≃ (family P F).sections where
   right_inv := raise_lower_term P F
 
 def displayedElementsDown : (family P F).Elements ⥤ F.Elements where
-  obj point := ⟨(elementsDown P).obj point.1, point.2.down⟩
-  map arrow := ⟨(elementsDown P).map arrow.val, congrArg ULift.down arrow.property⟩
+  obj point := F.elementsMk ((elementsDown P).obj point.obj) point.val.down
+  map arrow := Functor.Elements.homMk ((elementsDown P).map arrow.hom) (congrArg ULift.down arrow.map_val)
   map_id _ := rfl
   map_comp _ _ := rfl
 
 def displayedElementsUp : F.Elements ⥤ (family P F).Elements where
-  obj point := ⟨(elementsUp P).obj point.1, ULift.up point.2⟩
-  map arrow := ⟨(elementsUp P).map arrow.val, congrArg ULift.up arrow.property⟩
+  obj point := (family P F).elementsMk ((elementsUp P).obj point.obj) (ULift.up point.val)
+  map arrow := Functor.Elements.homMk ((elementsUp P).map arrow.hom) (congrArg ULift.up arrow.map_val)
   map_id _ := rfl
   map_comp _ _ := rfl
 
@@ -234,11 +234,11 @@ def body (B : F.Elements ⥤ Type u) : (family P F).Elements ⥤ Type (u + 1) wh
   map_id point := by
     apply ConcreteCategory.hom_ext
     intro value
-    exact ULift.ext _ _ (B.map_id_apply ((displayedElementsDown P F).obj point) value.down)
+    exact ULift.ext (B.map_id_apply ((displayedElementsDown P F).obj point) value.down)
   map_comp first later := by
     apply ConcreteCategory.hom_ext
     intro value
-    exact ULift.ext _ _ (B.map_comp_apply ((displayedElementsDown P F).map first) ((displayedElementsDown P F).map later) value.down)
+    exact ULift.ext (B.map_comp_apply ((displayedElementsDown P F).map first) ((displayedElementsDown P F).map later) value.down)
 
 end Presheaves
 
@@ -248,10 +248,10 @@ variable {C : Type u} [Category.{u} C] {P Q R : Cᵒᵖ ⥤ Type u}
 
 /-- Explicit contextual maps retain the particular underlying arrow. -/
 def elementsMap (change : NatTrans Q P) : Q.Elements ⥤ P.Elements where
-  obj point := ⟨point.1, change.app point.1 point.2⟩
-  map {first second} arrow := ⟨arrow.val, by
-    have naturally := congrArg (fun operation => operation first.2) (change.naturality arrow.val)
-    exact naturally.symm.trans (congrArg (change.app second.1) arrow.property)⟩
+  obj point := P.elementsMk point.obj (change.app point.obj point.val)
+  map {first second} arrow := Functor.Elements.homMk arrow.hom (by
+    have naturally := congrArg (fun operation => operation first.val) (change.naturality arrow.hom)
+    exact naturally.symm.trans (congrArg (change.app second.obj) arrow.map_val))
   map_id _ := rfl
   map_comp _ _ := rfl
 
@@ -372,13 +372,12 @@ def projection : NatTrans (totalSpace F) P where
     rfl
 
 def sectionMap (term : F.sections) : NatTrans P (totalSpace F) where
-  app point := TypeCat.ofHom fun value => ⟨value, term.val ⟨point, value⟩⟩
+  app point := TypeCat.ofHom fun value => ⟨value, term.val (P.elementsMk point value)⟩
   naturality X Y arrow := by
     apply ConcreteCategory.hom_ext
     intro value
     exact congrArg (fun member => (⟨P.map arrow value, member⟩ : (totalSpace F).obj Y))
-      (term.property (CategoryOfElements.homMk (F := P)
-        ⟨X, value⟩ ⟨Y, P.map arrow value⟩ arrow rfl)).symm
+      (term.property (Functor.Elements.homMk (F := P) (x := P.elementsMk X value) (y := P.elementsMk Y (P.map arrow value)) arrow rfl)).symm
 
 theorem comprehension_projection :
     Mettapedia.GSLT.Topos.ConstructivePresheaf.Dependent.compose (comprehensionTo P F) (projection (base P) (family P F)) =

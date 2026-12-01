@@ -280,8 +280,8 @@ universally valid predicate theory. -/
 def operationalFace (system : ModallyCoveredTheory.{uTerm}) :
     OperationalModel institution (logicalTheory system) where
   system := semanticTheory system.theory
-  interpret := fun predicate =>
-    ⟨fun state => predicate state, by
+  interpret := fun (predicate : Set _) =>
+    ⟨fun state => state ∈ predicate, by
       intro left right equal
       subst right
       exact Iff.rfl⟩
@@ -358,8 +358,8 @@ visible projection. -/
 def hiddenBitOperationalFace :
     OperationalModel institution (logicalTheory visibleSystem) where
   system := semanticTheory hiddenBitTheory
-  interpret := fun predicate =>
-    ⟨fun state => predicate (projectVisible state), by
+  interpret := fun (predicate : Set _) =>
+    ⟨fun state => projectVisible state ∈ predicate, by
       intro left right equal
       subst right
       exact Iff.rfl⟩
@@ -383,15 +383,16 @@ def hiddenBitRoute : ModelledTheory.Hom (equipped visibleSystem) hiddenBitModell
   logical := PiInstitution.TheoryHom.identity (logicalTheory visibleSystem)
   operational := hiddenBitCover
   satisfaction_natural := by
-    intro formula state
-    change formula state ↔
-      (institution.sentence.map
+    intro (formula : Set _) state
+    let mappedFormula : Set _ :=
+      institution.sentence.map
         (CategoryTheory.CategoryStruct.id (logicalTheory visibleSystem).signature)
-        formula) (projectVisible (insertHiddenBit state))
-    have mapped := institution.sentence.map_id_apply
-      (X := (logicalTheory visibleSystem).signature) formula
-    have applied := congrArg (fun f => f (projectVisible (insertHiddenBit state))) mapped
-    exact applied ▸ (iff_of_eq (congrArg formula (projectVisible_insertHiddenBit state).symm))
+        formula
+    change state ∈ formula ↔ projectVisible (insertHiddenBit state) ∈ mappedFormula
+    have mapped : mappedFormula = formula :=
+      institution.sentence.map_id_apply (X := (logicalTheory visibleSystem).signature) formula
+    rw [mapped]
+    exact iff_of_eq (congrArg (· ∈ formula) (projectVisible_insertHiddenBit state).symm)
 
 /-- The target really has private state: setting the hidden bit to true lies
 outside the image of the source representation. -/

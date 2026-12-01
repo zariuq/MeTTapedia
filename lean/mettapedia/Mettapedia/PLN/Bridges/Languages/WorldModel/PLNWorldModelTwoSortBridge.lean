@@ -2,7 +2,7 @@ import Mettapedia.PLN.WorldModel.WorldModelCalculus
 import Mettapedia.PLN.Bridges.CategoryTheory.WorldModel.PLNWorldModelCategoricalBridge
 import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Adapters.CoreEmbedding
 import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Adapters.Inst0BridgeDerived
-import Provenance.Util.ValueTypeString
+import Mettapedia.OSLF.MeTTaIL.DecimalNames
 
 /-!
 # TwoSortPiSigmaId -> WM Obligation Bridge (A/B/C Aligned)
@@ -64,10 +64,8 @@ abbrev TwoSortClosedTheoryBridgeStar : Prop :=
   ∀ {t u : ScopedTerm 0}, RedStar t u →
     TwoSortProfileTheoryStepStar (quoteClosedTm t) (quoteClosedTm u)
 
-private theorem defaultBinderName_injective : Function.Injective defaultBinderName := by
-  intro a b hab
-  rw [← natStringValue_repr a, ← natStringValue_repr b]
-  simpa [defaultBinderName, natStringValue, parseDigits, digitNat] using congrArg natStringValue hab
+private theorem defaultBinderName_injective : Function.Injective defaultBinderName :=
+  Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Adapters.PatternBridge.defaultBinderName_injective
 
 private theorem defaultBinderName_quoteCompat0 :
     QuoteCompat defaultBinderName 0 emptyEnv :=

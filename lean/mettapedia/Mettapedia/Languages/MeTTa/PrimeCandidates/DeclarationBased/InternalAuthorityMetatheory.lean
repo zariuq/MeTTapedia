@@ -1071,7 +1071,8 @@ theorem outcomeSignatureVar_hasType :
   have lookupEquality :
       Presentation.Ctx.lookup outcomeContextS (0 : Fin 1) =
         liftClosed outcomeSignatureType := by
-    decide
+    unfold outcomeContextS Presentation.Ctx.lookup liftClosed
+    exact congrArg (fun f => Presentation.rename f outcomeSignatureType) (funext fun x => Fin.elim0 x)
   simpa only [lookupEquality] using variableTyping
 
 theorem outcomeSignatureVarInSJ_hasType :
@@ -1091,7 +1092,9 @@ theorem outcomeJudgmentVar_hasType :
   have lookupEquality :
       Presentation.Ctx.lookup outcomeContextSJ (0 : Fin 2) =
         signatureJudgment (.var 1) := by
-    decide
+    simp only [outcomeContextSJ, Presentation.Ctx.lookup, signatureJudgment,
+      Presentation.rename, wk]
+    rfl
   simpa only [lookupEquality] using variableTyping
 
 theorem outcomeSignatureVarInSJW_hasType (payloadFamily : Tower.Tm 1) :

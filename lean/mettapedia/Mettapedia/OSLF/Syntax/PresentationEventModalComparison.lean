@@ -29,10 +29,10 @@ theorem diamond_iff_endpoint_image (presentation : UnpositionedPresentation S)
     (source : Term S [] sort) :
     gsltDiamond (presentation.toExtensionalGSLTAt sort) predicate source ↔
       ∃ target : Term S [] sort,
-        (stepSubfunctor presentation sort).obj
-          (Opposite.op (Syntactic.Ctxt.mk ([] : Ctx S)))
-          (Quotient.mk (eqSetoid presentation.eqs [] sort) source,
-            Quotient.mk (eqSetoid presentation.eqs [] sort) target) ∧
+        (Quotient.mk (eqSetoid presentation.eqs [] sort) source,
+          Quotient.mk (eqSetoid presentation.eqs [] sort) target) ∈
+          (stepSubfunctor presentation sort).obj
+            (Opposite.op (Syntactic.Ctxt.mk ([] : Ctx S))) ∧
         predicate target := by
   refine (gsltDiamond_spec (presentation.toExtensionalGSLTAt sort)
     predicate source).trans ?_
@@ -48,10 +48,10 @@ theorem singleton_diamond_iff_endpoint_image
     (source target : Term S [] sort) :
     gsltDiamond (presentation.toExtensionalGSLTAt sort)
       (fun candidate => candidate = target) source ↔
-      (stepSubfunctor presentation sort).obj
-        (Opposite.op (Syntactic.Ctxt.mk ([] : Ctx S)))
-        (Quotient.mk (eqSetoid presentation.eqs [] sort) source,
-          Quotient.mk (eqSetoid presentation.eqs [] sort) target) := by
+      (Quotient.mk (eqSetoid presentation.eqs [] sort) source,
+        Quotient.mk (eqSetoid presentation.eqs [] sort) target) ∈
+        (stepSubfunctor presentation sort).obj
+          (Opposite.op (Syntactic.Ctxt.mk ([] : Ctx S))) := by
   exact (gsltDiamond_singleton_iff_step
       (presentation.toExtensionalGSLTAt sort) source target).trans
     (closed_membership_iff_stepModE presentation sort source target).symm

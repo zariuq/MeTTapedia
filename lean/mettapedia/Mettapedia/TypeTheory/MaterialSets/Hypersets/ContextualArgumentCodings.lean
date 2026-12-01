@@ -95,8 +95,11 @@ def contextual (worlds : ArgumentCoding D)
     (AccessiblePointedGraph.kpairGraph ((arrows point index.1.1).graph index.1.2)
       ((arguments index.1.1).graph index.2))
   injective := by
-    rintro ⟨⟨firstWorld, firstArrow⟩, firstArgument⟩
-      ⟨⟨secondWorld, secondArrow⟩, secondArgument⟩ same
+    intro a b same
+    cases a; rename_i fa firstArgument
+    cases b; rename_i fb secondArgument
+    rcases fa with ⟨firstWorld, firstArrow⟩
+    rcases fb with ⟨secondWorld, secondArrow⟩
     dsimp only at same
     rw [AccessiblePointedGraph.mk_kpairGraph, AccessiblePointedGraph.mk_kpairGraph,
       AccessiblePointedGraph.mk_kpairGraph, AccessiblePointedGraph.mk_kpairGraph] at same
@@ -124,13 +127,13 @@ theorem parallel_arrows_distinguished (worlds : ArgumentCoding D)
     (family : D ⥤ Type u) (arguments : (world : D) → ArgumentCoding (family.obj world))
     {point target : D} (first second : point ⟶ target) (different : first ≠ second)
     (argument : family.obj target) :
-    (contextual worlds arrows family arguments point).reading ⟨⟨target, first⟩, argument⟩ ≠
-      (contextual worlds arrows family arguments point).reading ⟨⟨target, second⟩, argument⟩ := by
+    (contextual worlds arrows family arguments point).reading { obj := ⟨target, first⟩, val := argument } ≠
+      (contextual worlds arrows family arguments point).reading { obj := ⟨target, second⟩, val := argument } := by
   intro same
   have pairs := (contextual_reading worlds arrows family arguments point
-      (⟨⟨target, first⟩, argument⟩ : (Future.domain family point).Elements)).symm.trans
+      ({ obj := ⟨target, first⟩, val := argument } : (Future.domain family point).Elements)).symm.trans
     (same.trans (contextual_reading worlds arrows family arguments point
-      (⟨⟨target, second⟩, argument⟩ : (Future.domain family point).Elements)))
+      ({ obj := ⟨target, second⟩, val := argument } : (Future.domain family point).Elements)))
   exact different ((arrows point target).injective (HSet.kpair_inj.mp (HSet.kpair_inj.mp pairs).2).1)
 
 end ArgumentCoding
@@ -191,7 +194,7 @@ def extension (label : Nat) : initial ⟶ next := ⟨[label], rfl⟩
 def laterExtension (label : Nat) : next ⟶ two := ⟨[label], rfl⟩
 
 def index (label : Nat) : (Future.domain arguments initial).Elements :=
-  ⟨⟨next, extension label⟩, ⟨0, Nat.zero_lt_succ 1⟩⟩
+  { obj := ⟨next, extension label⟩, val := ⟨0, Nat.zero_lt_succ 1⟩ }
 
 /-- Infinitely many parallel context arrows have distinct material readings. -/
 theorem reading_injective : Function.Injective (fun label => (coding initial).reading (index label)) := by
@@ -203,7 +206,7 @@ theorem reading_injective : Function.Injective (fun label => (coding initial).re
 
 theorem endpoint_argument_erasure_not_injective :
     ¬ Function.Injective (fun value : (Future.domain arguments initial).Elements =>
-      (⟨value.1.1, value.2⟩ : arguments.Elements)) := by
+      ({ obj := value.1.1, val := value.2 } : arguments.Elements)) := by
   intro injective
   have same := injective (a₁ := index 0) (a₂ := index 1) rfl
   have impossible : (0 : Nat) = 1 := reading_injective (congrArg (coding initial).reading same)

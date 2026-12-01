@@ -360,9 +360,9 @@ lemma contractable_indicatorProcess
     exact (measurable_pi_apply i) hb
   -- Measurability of the projection maps
   have h_meas_k : Measurable (fun ω => (fun (i : Fin m) => X (k i) ω)) :=
-    measurable_pi_lambda _ (fun i => hX_meas (k i))
+    Measurable.of_eval (fun i => hX_meas (k i))
   have h_meas_id : Measurable (fun ω => (fun (i : Fin m) => X i.val ω)) :=
-    measurable_pi_lambda _ (fun i => hX_meas i.val)
+    Measurable.of_eval (fun i => hX_meas i.val)
   -- indicatorProcess at subsequence = g ∘ (X at subsequence)
   have h_eq_k : (fun ω (i : Fin m) => indicatorProcess X b (k i) ω) =
       g ∘ (fun ω (i : Fin m) => X (k i) ω) := by
@@ -472,7 +472,7 @@ lemma pair_product_integral
   -- LHS side: μ.map(proj){c} = μ(proj⁻¹'{c}) = μ{X₀=b ∧ X₁=b}
   have hLHS : (Measure.map (fun ω i => X (Fin.val i) ω) μ) {c} =
       μ {ω | X 0 ω = b ∧ X 1 ω = b} := by
-    rw [Measure.map_apply (measurable_pi_lambda _ (fun i => hX_meas i.val))
+    rw [Measure.map_apply (Measurable.of_eval (fun i => hX_meas i.val))
         (measurableSet_singleton c)]
     congr 1; ext ω; simp [c, Set.mem_preimage, funext_iff]
   -- RHS side: μ.bind(pi(K)){c} = ∫⁻ pi(K ω){c} dμ = ∫⁻ K(ω){b}² dμ
@@ -549,11 +549,11 @@ lemma contractable_comp_measurable
   have hcontract := hX_contract m k hk
   let g : (Fin m → α) → (Fin m → β) := fun v i => f (v i)
   have hg_meas : Measurable g :=
-    measurable_pi_lambda _ (fun i => hf_meas.comp (measurable_pi_apply i))
+    Measurable.of_eval (fun i => hf_meas.comp (measurable_pi_apply i))
   have h_meas_k : Measurable (fun ω => (fun i : Fin m => X (k i) ω)) :=
-    measurable_pi_lambda _ (fun i => hX_meas (k i))
+    Measurable.of_eval (fun i => hX_meas (k i))
   have h_meas_id : Measurable (fun ω => (fun i : Fin m => X i.val ω)) :=
-    measurable_pi_lambda _ (fun i => hX_meas i.val)
+    Measurable.of_eval (fun i => hX_meas i.val)
   have h_eq_k : (fun ω (i : Fin m) => f (X (k i) ω)) =
       g ∘ (fun ω (i : Fin m) => X (k i) ω) := by ext ω i; simp [g]
   have h_eq_id : (fun ω (i : Fin m) => f (X i.val ω)) =
@@ -900,10 +900,11 @@ lemma ae_limit_eq_L1_limit_of_ae_tendsto_and_L1_tendsto
     use M
     intro m hm
     calc MeasureTheory.eLpNorm (f m - g) 1 μ
-        = ∫⁻ ω, ‖(f m - g) ω‖ₑ ∂μ := MeasureTheory.eLpNorm_one_eq_lintegral_enorm
+        = ∫⁻ ω, ‖(f m - g) ω‖ₑ ∂μ :=
+          MeasureTheory.eLpNorm_one_eq_lintegral_eNorm ((hf_meas m).sub hg_meas).aestronglyMeasurable
       _ = ∫⁻ ω, ENNReal.ofReal |f m ω - g ω| ∂μ := by
           congr 1; ext ω
-          simp only [Pi.sub_apply, Real.enorm_eq_ofReal_abs]
+          simp only [Pi.sub_apply, Real.eNorm_eq_ofReal_abs]
       _ = ENNReal.ofReal (∫ ω, |f m ω - g ω| ∂μ) :=
           (MeasureTheory.ofReal_integral_eq_lintegral_ofReal
             ((hf_int m).sub hg_int).abs (ae_of_all μ (fun ω => abs_nonneg _))).symm
@@ -913,9 +914,8 @@ lemma ae_limit_eq_L1_limit_of_ae_tendsto_and_L1_tendsto
       _ = ε := ENNReal.ofReal_toReal hε_top
   -- eLpNorm convergence → convergence in measure
   have h_in_measure : MeasureTheory.TendstoInMeasure μ f Filter.atTop g :=
-    MeasureTheory.tendstoInMeasure_of_tendsto_eLpNorm_of_ne_top
-      (by norm_num : (1 : ENNReal) ≠ 0) (by norm_num : (1 : ENNReal) ≠ ⊤)
-      (fun n => (hf_meas n).aestronglyMeasurable) hg_meas.aestronglyMeasurable h_snorm
+    MeasureTheory.tendstoInMeasure_of_tendsto_eLpNorm
+      (by norm_num : (1 : ENNReal) ≠ 0) h_snorm
   -- Convergence in measure → a.e. convergence along a subsequence
   obtain ⟨ns, hns_mono, hns_ae⟩ := h_in_measure.exists_seq_tendsto_ae
   -- For a.e. ω: full sequence converges to q(ω), subsequence converges to g(ω)

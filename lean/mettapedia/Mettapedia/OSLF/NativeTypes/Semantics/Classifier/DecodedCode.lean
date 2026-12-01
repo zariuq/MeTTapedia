@@ -117,7 +117,7 @@ def pairPresheaf (carrier : D.Carrier) : Wᵒᵖ ⥤ Type u :=
   FunctorToTypes.prod (presheaf operational carrier) (presheaf operational carrier)
 
 noncomputable def membership (carrier : D.Carrier) : Subfunctor (pairPresheaf operational carrier) where
-  obj _ := fun pair => Code.Member pair.1 pair.2
+  obj _ := { pair | Code.Member pair.1 pair.2 }
   map arrow _ member := Code.member_map arrow member
 
 noncomputable def typedPresheaf (carrier : D.Carrier) : Wᵒᵖ ⥤ Type u :=
@@ -132,7 +132,7 @@ noncomputable abbrev typingFamily (carrier : D.Carrier) :=
 
 theorem fibre_inhabited_iff (carrier : D.Carrier) (world : Wᵒᵖ)
     (value type : Code operational carrier world) :
-    Nonempty ((typingFamily operational carrier).obj ⟨world, (value, type)⟩) ↔ Code.Member value type := by
+    Nonempty ((typingFamily operational carrier).obj ((pairPresheaf operational carrier).elementsMk world (value, type))) ↔ Code.Member value type := by
   constructor
   · rintro ⟨witness⟩
     have same : witness.val.val = (value, type) := witness.property

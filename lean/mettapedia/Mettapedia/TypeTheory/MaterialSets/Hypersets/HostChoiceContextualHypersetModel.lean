@@ -182,7 +182,7 @@ theorem memberIdentity_apply (point : (sets (D := D)).Elements) (argument : memb
       argument :=
   congrArg (fun operation : NatTrans
     (ContextualSmallFamilyTypeFormers.overArguments memberFamily unitParameters) memberBody =>
-      operation.app ⟨point, argument⟩ PUnit.unit)
+      operation.app { obj := point, val := argument } PUnit.unit)
     (ContextualSmallFamilyTypeFormers.pi_uncurry_curry memberFamily memberBody lastMemberOperation)
 
 theorem memberIdentity_apply_material (point : (sets (D := D)).Elements) (argument : memberFamily.obj point) :
@@ -204,24 +204,24 @@ authored term provenance are not equated by this extensional interpretation. -/
 theorem memberIdentity_value_iff
     (point : (ContextualSmallFamilyIdentity.endpoints (memberFamily (D := D))).Elements) :
     Nonempty (memberIdentityFamily.obj point) ↔
-      (memberDecoder ⟨point.1, point.2.1.1⟩ point.2.1.2).val =
-        (memberDecoder ⟨point.1, point.2.1.1⟩ point.2.2).val := by
+      (memberDecoder { obj := point.1, val := point.2.1.1 } point.2.1.2).val =
+        (memberDecoder { obj := point.1, val := point.2.1.1 } point.2.2).val := by
   constructor
   · rintro ⟨witness⟩
-    exact congrArg (fun code => (memberDecoder ⟨point.1, point.2.1.1⟩ code).val)
+    exact congrArg (fun code => (memberDecoder { obj := point.1, val := point.2.1.1 } code).val)
       (PresheafIdentityWitness.decode witness)
   · intro same
-    have codes := (memberDecoder ⟨point.1, point.2.1.1⟩).injective (Subtype.ext same)
+    have codes := (memberDecoder { obj := point.1, val := point.2.1.1 }).injective (Subtype.ext same)
     exact ⟨PresheafIdentityWitness.encode codes⟩
 
 theorem memberJ_material
     (point : (ContextualSmallFamilyIdentity.identityContext (memberFamily (D := D))).Elements) :
-    (memberDecoder ⟨point.1, point.2.1.1.1⟩
+    (memberDecoder { obj := point.1, val := point.2.1.1.1 }
       ((ContextualSmallFamilyIdentity.J memberFamily
         (ContextualSmallFamilyIdentity.endpointMotive memberFamily)
         (ContextualSmallFamilyIdentity.endpointMethod memberFamily)).val point)).val =
-      (memberDecoder ⟨point.1, point.2.1.1.1⟩ point.2.1.1.2).val :=
-  congrArg (fun code => (memberDecoder ⟨point.1, point.2.1.1.1⟩ code).val)
+      (memberDecoder { obj := point.1, val := point.2.1.1.1 } point.2.1.1.2).val :=
+  congrArg (fun code => (memberDecoder { obj := point.1, val := point.2.1.1.1 } code).val)
     (ContextualSmallFamilyIdentity.J_endpoint_value memberFamily point)
 
 theorem memberJ_beta

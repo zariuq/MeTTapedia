@@ -1,4 +1,5 @@
 import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionWorld
+import Batteries.Tactic.OpenPrivate
 import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEStatefulSelectedComposition
 import Mettapedia.Languages.MeTTa.HE.ScalarValueCasts
 

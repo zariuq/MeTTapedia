@@ -37,7 +37,7 @@ def objectValue (point : objects.Elements) : Nat := point.2
 def bounded : DisplayedFamily objects where
   obj point := Fin (objectValue point + 1)
   map arrow := TypeCat.ofHom fun value =>
-    cast (congrArg (fun n : Nat => Fin (n + 1)) arrow.property) value
+    cast (congrArg (fun n : Nat => Fin (n + 1)) arrow.map_val) value
   map_id point := by ext value; rfl
   map_comp first second := by
     apply ConcreteCategory.hom_ext
@@ -70,7 +70,7 @@ def inputSection : (family objects constants predicates input).sections where
     exact ⟨point.2.2, Nat.lt_succ_self _⟩
   property := by
     intro source target arrow
-    have objectsAgree : source.2.2 = target.2.2 := congrArg Sigma.snd arrow.property
+    have objectsAgree : source.2.2 = target.2.2 := congrArg Sigma.snd arrow.map_val
     change cast _ (⟨source.2.2, Nat.lt_succ_self _⟩ : Fin (inputValue source + 1)) =
       (⟨target.2.2, Nat.lt_succ_self _⟩ : Fin (inputValue target + 1))
     exact maximal_cast objectsAgree
@@ -83,7 +83,7 @@ noncomputable def declarations : ∀ {n : Nat} {formula : Formula Nat PUnit n},
         (ObjectSubstitution.instantiate (.constant number)))
           (family objects constants predicates input) inputSection
 
-def testPoint : (context objects 0).Elements := ⟨Opposite.op (Discrete.mk PUnit.unit), PUnit.unit⟩
+def testPoint : (context objects 0).Elements := { obj := Opposite.op (Discrete.mk PUnit.unit), val := PUnit.unit }
 
 abbrev identityProof : Proof Primitive 0 (.pi input) := .lam (.declaration .boundedInput)
 
@@ -169,7 +169,7 @@ def pairNumber (point :
   pairMeasure point.2.2
 
 def pairCode : totalSpace (family objects constants predicates (.sigma input)) ⟶ objects where
-  app world := TypeCat.ofHom fun value => pairNumber ⟨world, value⟩
+  app world := TypeCat.ofHom fun value => pairNumber { obj := world, val := value }
   naturality _ _ _ := by ext value; rfl
 
 noncomputable def fullPairMotive : DisplayedFamily
@@ -178,7 +178,7 @@ noncomputable def fullPairMotive : DisplayedFamily
 
 def maximalSection : bounded.sections where
   val point := ⟨objectValue point, Nat.lt_succ_self _⟩
-  property := by intro source target arrow; exact maximal_cast arrow.property
+  property := by intro source target arrow; exact maximal_cast arrow.map_val
 
 noncomputable def unpackedBody : (reindexDisplayed
     (Mettapedia.TypeTheory.DisplayedPresheafSliceSigma.sigmaTotalIso
@@ -222,7 +222,7 @@ def eleven : Nat := 11
 def seven : Nat := 7
 
 def localPoint : (context objects 1).Elements :=
-  ⟨testPoint.1, ⟨PUnit.unit, eleven⟩⟩
+  { obj := testPoint.obj, val := ⟨PUnit.unit, eleven⟩ }
 
 theorem lifted_binder_is_not_captured :
     (term objects constants (ObjectSubstitution.lift replacement 0)).app localPoint.1 localPoint.2 = eleven ∧

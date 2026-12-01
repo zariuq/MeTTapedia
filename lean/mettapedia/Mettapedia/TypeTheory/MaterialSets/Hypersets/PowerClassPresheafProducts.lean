@@ -106,21 +106,20 @@ def projection (family : DisplayedFamily.{u, u, u, u} P) : NatTrans (totalSpace 
 
 def sectionMap (family : DisplayedFamily.{u, u, u, u} P) (term : family.sections) :
     NatTrans P (totalSpace family) where
-  app point := TypeCat.ofHom (fun value => ⟨value, term.val ⟨point, value⟩⟩)
+  app point := TypeCat.ofHom (fun value => ⟨value, term.val (P.elementsMk point value)⟩)
   naturality first second step := by
     apply ConcreteCategory.hom_ext
     intro value
     exact congrArg (fun member =>
       (⟨P.map step value, member⟩ : TotalAt family second))
-      (term.property (CategoryOfElements.homMk (F := P)
-        ⟨first, value⟩ ⟨second, P.map step value⟩ step rfl)).symm
+      (term.property (Functor.Elements.homMk (F := P) (x := { obj := first, val := value }) (y := { obj := second, val := P.map step value }) step rfl)).symm
 
 /-- Natural base change with explicit element-category laws. -/
 def elementMap (change : NatTrans Q P) : Q.Elements ⥤ P.Elements where
-  obj point := ⟨point.1, change.app point.1 point.2⟩
-  map {first second} step := ⟨step.1, by
-    have naturally := congrArg (fun map => map first.2) (change.naturality step.1)
-    exact naturally.symm.trans (congrArg (change.app second.1) step.2)⟩
+  obj point := P.elementsMk point.obj (change.app point.obj point.val)
+  map {first second} step := Functor.Elements.homMk (F := P) step.hom (by
+    have naturally := congrArg (fun map => map first.val) (change.naturality step.hom)
+    exact naturally.symm.trans (congrArg (change.app second.obj) step.map_val))
   map_id _ := rfl
   map_comp _ _ := rfl
 
@@ -133,24 +132,22 @@ def reindexSection (change : NatTrans Q P) (family : DisplayedFamily.{u, u, u, u
 
 def lastVariable (domain : DisplayedFamily.{u, u, u, u} P) :
     (reindex (projection domain) domain).sections :=
-  ⟨fun point => point.2.2, by
+  ⟨fun point => point.val.2, by
     intro first second step
-    rcases first with ⟨X, ⟨argument, member⟩⟩
-    rcases second with ⟨Y, ⟨nextArgument, nextMember⟩⟩
-    rcases step with ⟨step, follows⟩
+    cases first; rename_i X p1; rcases p1 with ⟨argument, member⟩
+    cases second; rename_i Y p2; rcases p2 with ⟨nextArgument, nextMember⟩
+    cases step; rename_i step follows
     change X ⟶ Y at step
     change (⟨P.map step argument,
-      domain.map (CategoryOfElements.homMk _ _ step rfl) member⟩ : TotalAt domain Y) =
+      domain.map (Functor.Elements.homMk step rfl) member⟩ : TotalAt domain Y) =
         ⟨nextArgument, nextMember⟩ at follows
     have firstEq := (Sigma.mk.inj_iff.mp follows).1
     have secondEq := (Sigma.mk.inj_iff.mp follows).2
-    have targetEq : (⟨Y, P.map step argument⟩ : P.Elements) = ⟨Y, nextArgument⟩ :=
-      Sigma.ext rfl (heq_of_eq firstEq)
-    have arrows : HEq (CategoryOfElements.homMk (F := P) ⟨X, argument⟩
-      ⟨Y, P.map step argument⟩ step rfl)
+    have targetEq : P.elementsMk Y (P.map step argument) = P.elementsMk Y nextArgument :=
+      congrArg (P.elementsMk Y) firstEq
+    have arrows : HEq (Functor.Elements.homMk (F := P) (x := { obj := X, val := argument }) (y := { obj := Y, val := P.map step argument }) step rfl)
         ((elementMap (projection domain)).map
-          (CategoryOfElements.homMk (F := totalSpace domain)
-            ⟨X, ⟨argument, member⟩⟩ ⟨Y, ⟨nextArgument, nextMember⟩⟩ step follows)) := by
+          (Functor.Elements.homMk (F := totalSpace domain) (x := { obj := X, val := ⟨argument, member⟩ }) (y := { obj := Y, val := ⟨nextArgument, nextMember⟩ }) step follows)) := by
       cases firstEq
       rfl
     exact eq_of_heq ((CP.map_heq domain targetEq _ _ arrows member).symm.trans secondEq)⟩
@@ -163,7 +160,7 @@ theorem reindex_section_projection (domain : DisplayedFamily.{u, u, u, u} P)
   apply heq_of_eq
   have projected : (elementMap (projection domain)).map
       ((elementMap (sectionMap domain argument)).map step) = step := by
-    apply CategoryOfElements.ext P
+    apply Functor.Elements.hom_ext
     rfl
   exact congrArg domain.map projected
 
@@ -177,14 +174,14 @@ def indexedBody (domain : DisplayedFamily.{u, u, u, u} P)
 theorem regroup_arrow_roundtrip (domain : DisplayedFamily.{u, u, u, u} P)
     {first second : (totalSpace domain).Elements} (step : first ⟶ second) :
     (displayedToTotalElements domain).map ((totalElementsToDisplayed domain).map step) = step := by
-  apply CategoryOfElements.ext (totalSpace domain)
+  apply Functor.Elements.hom_ext
   rw [displayedToTotalElements_underlying, totalElementsToDisplayed_underlying]
 
 theorem ungroup_arrow_roundtrip (domain : DisplayedFamily.{u, u, u, u} P)
     {first second : domain.Elements} (step : first ⟶ second) :
     (totalElementsToDisplayed domain).map ((displayedToTotalElements domain).map step) = step := by
-  apply CategoryOfElements.ext domain
-  apply CategoryOfElements.ext P
+  apply Functor.Elements.hom_ext
+  apply Functor.Elements.hom_ext
   rw [totalElementsToDisplayed_underlying, displayedToTotalElements_underlying]
 
 /-- Regrouping retains natural operations on the entire comprehension
@@ -206,12 +203,12 @@ def regroupNatEquiv (domain : DisplayedFamily.{u, u, u, u} P)
   left_inv operation := by
     apply NatTrans.ext
     funext point
-    rcases point with ⟨context, ⟨value, member⟩⟩
+    cases point; rename_i context p; rcases p with ⟨value, member⟩
     rfl
   right_inv operation := by
     apply NatTrans.ext
     funext point
-    rcases point with ⟨⟨context, value⟩, member⟩
+    cases point; rename_i pv member; cases pv
     rfl
 
 def regroupSectionEquiv (domain : DisplayedFamily.{u, u, u, u} P)
@@ -229,12 +226,12 @@ def regroupSectionEquiv (domain : DisplayedFamily.{u, u, u, u} P)
   left_inv term := by
     apply Subtype.ext
     funext point
-    rcases point with ⟨context, ⟨value, member⟩⟩
+    cases point; rename_i context p; rcases p with ⟨value, member⟩
     rfl
   right_inv term := by
     apply Subtype.ext
     funext point
-    rcases point with ⟨⟨context, value⟩, member⟩
+    cases point; rename_i pv member; cases pv
     rfl
 
 /-- Actual compatible functions at every future element-category arrow. -/
@@ -251,7 +248,7 @@ theorem indexedBody_projection (domain : DisplayedFamily.{u, u, u, u} P)
   apply heq_of_eq
   have projected : (elementMap (projection domain)).map
       ((displayedToTotalElements domain).map step) = step.1 := by
-    apply CategoryOfElements.ext P
+    apply Functor.Elements.hom_ext
     exact displayedToTotalElements_underlying domain step
   exact congrArg parameters.map projected
 
@@ -285,7 +282,7 @@ theorem piLambda_value {domain : DisplayedFamily.{u, u, u, u} P}
     {codomain : DisplayedFamily.{u, u, u, u} (totalSpace domain)} (body : codomain.sections)
     (first second : P.Elements) (step : first ⟶ second) (argument : domain.obj second) :
     ((piLambda body).val first).app second step argument =
-      body.val ((displayedToTotalElements domain).obj ⟨second, argument⟩) := rfl
+      body.val ((displayedToTotalElements domain).obj (domain.elementsMk second argument)) := rfl
 
 def piBody {domain : DisplayedFamily.{u, u, u, u} P}
     {codomain : DisplayedFamily.{u, u, u, u} (totalSpace domain)}
@@ -296,7 +293,7 @@ theorem piBody_value {domain : DisplayedFamily.{u, u, u, u} P}
     {codomain : DisplayedFamily.{u, u, u, u} (totalSpace domain)}
     (function : (piFamily domain codomain).sections) (point : (totalSpace domain).Elements) :
     (piBody function).val point =
-      (function.val ⟨point.1, point.2.1⟩).app ⟨point.1, point.2.1⟩ (𝟙 _) point.2.2 := rfl
+      (function.val (P.elementsMk point.obj point.val.1)).app (P.elementsMk point.obj point.val.1) (𝟙 _) point.val.2 := rfl
 
 theorem piBody_lambda {domain : DisplayedFamily.{u, u, u, u} P}
     {codomain : DisplayedFamily.{u, u, u, u} (totalSpace domain)} (body : codomain.sections) :
@@ -331,23 +328,23 @@ variable {D : Type u} [Category.{u} D]
 variable (A : D ⥤ Type u) (B : A.Elements ⥤ Type u)
 
 private theorem map_heq {first second other : A.Elements} (same : second = other)
-    (left : first ⟶ second) (right : first ⟶ other) (sameArrow : HEq left.1 right.1)
+    (left : first ⟶ second) (right : first ⟶ other) (sameArrow : HEq left.hom right.hom)
     (member : B.obj first) : HEq (B.map left member) (B.map right member) := by
   cases same
-  have arrows : left = right := Subtype.ext (eq_of_heq sameArrow)
+  have arrows : left = right := Functor.Elements.hom_ext (eq_of_heq sameArrow)
   cases arrows
   rfl
 
 def family : D ⥤ Type u where
-  obj point := Σ argument : A.obj point, B.obj ⟨point, argument⟩
+  obj point := Σ argument : A.obj point, B.obj (A.elementsMk point argument)
   map step := TypeCat.ofHom (fun value =>
     ⟨A.map step value.1, B.map (argumentMap A step value.1) value.2⟩)
   map_id point := by
     apply ConcreteCategory.hom_ext
     rintro ⟨argument, member⟩
     apply Sigma.ext (A.map_id_apply point argument)
-    have targetEq : (⟨point, A.map (𝟙 point) argument⟩ : A.Elements) = ⟨point, argument⟩ :=
-      Sigma.ext rfl (heq_of_eq (A.map_id_apply point argument))
+    have targetEq : A.elementsMk point (A.map (𝟙 point) argument) = A.elementsMk point argument :=
+      congrArg (A.elementsMk point) (A.map_id_apply point argument)
     exact (map_heq A B targetEq (argumentMap A (𝟙 point) argument) (𝟙 _) (heq_of_eq rfl) member).trans
       (heq_of_eq (B.map_id_apply _ member))
   map_comp {first middle last} earlier later := by
@@ -355,9 +352,9 @@ def family : D ⥤ Type u where
     rintro ⟨argument, member⟩
     apply Sigma.ext (A.map_comp_apply earlier later argument)
     have targetEq :
-        (⟨last, A.map (earlier ≫ later) argument⟩ : A.Elements) =
-          ⟨last, A.map later (A.map earlier argument)⟩ :=
-      Sigma.ext rfl (heq_of_eq (A.map_comp_apply earlier later argument))
+        A.elementsMk last (A.map (earlier ≫ later) argument) =
+          A.elementsMk last (A.map later (A.map earlier argument)) :=
+      congrArg (A.elementsMk last) (A.map_comp_apply earlier later argument)
     exact (map_heq A B targetEq (argumentMap A (earlier ≫ later) argument)
       (argumentMap A earlier argument ≫ argumentMap A later (A.map earlier argument)) (heq_of_eq rfl) member).trans
         (heq_of_eq (B.map_comp_apply _ _ member))
@@ -366,9 +363,9 @@ def homEquiv (H : D ⥤ Type u) : NatTrans (family A B) H ≃ NatTrans B (overEl
   toFun operation :=
     { app point := TypeCat.ofHom (fun member => operation.app point.1 ⟨point.2, member⟩)
       naturality first second step := by
-        rcases first with ⟨X, argument⟩
-        rcases second with ⟨Y, nextArgument⟩
-        rcases step with ⟨step, follows⟩
+        cases first; rename_i X argument
+        cases second; rename_i Y nextArgument
+        cases step; rename_i step follows
         change X ⟶ Y at step
         change A.map step argument = nextArgument at follows
         subst nextArgument
@@ -376,7 +373,7 @@ def homEquiv (H : D ⥤ Type u) : NatTrans (family A B) H ≃ NatTrans B (overEl
         intro member
         exact congrArg (fun map => map ⟨argument, member⟩) (operation.naturality step) }
   invFun operation :=
-    { app point := TypeCat.ofHom (fun value => operation.app ⟨point, value.1⟩ value.2)
+    { app point := TypeCat.ofHom (fun value => operation.app (A.elementsMk point value.1) value.2)
       naturality first second step := by
         apply ConcreteCategory.hom_ext
         rintro ⟨argument, member⟩
@@ -390,14 +387,14 @@ def homEquiv (H : D ⥤ Type u) : NatTrans (family A B) H ≃ NatTrans B (overEl
   right_inv operation := by
     apply NatTrans.ext
     funext point
-    rcases point with ⟨_, _⟩
+    cases point
     apply ConcreteCategory.hom_ext
     intro _
     rfl
 
 def lift (first : A.sections) : D ⥤ A.Elements where
-  obj point := ⟨point, first.val point⟩
-  map step := ⟨step, first.property step⟩
+  obj point := A.elementsMk point (first.val point)
+  map step := Functor.Elements.homMk (F := A) step (first.property step)
   map_id _ := rfl
   map_comp _ _ := rfl
 
@@ -406,8 +403,8 @@ def pair (first : A.sections) (second : (restrict (lift A first) B).sections) :
   ⟨fun point => ⟨first.val point, second.val point⟩, by
     intro X Y step
     apply Sigma.ext (first.property step)
-    have targetEq : (⟨Y, A.map step (first.val X)⟩ : A.Elements) = ⟨Y, first.val Y⟩ :=
-      Sigma.ext rfl (heq_of_eq (first.property step))
+    have targetEq : A.elementsMk Y (A.map step (first.val X)) = A.elementsMk Y (first.val Y) :=
+      congrArg (A.elementsMk Y) (first.property step)
     exact (map_heq A B targetEq (argumentMap A step (first.val X))
       ((lift A first).map step) (heq_of_eq rfl) (second.val X)).trans
         (heq_of_eq (second.property step))⟩
@@ -424,8 +421,8 @@ def snd (term : (family A B).sections) : (restrict (lift A (fst A B term)) B).se
     change (⟨A.map step (term.val X).1,
       B.map (argumentMap A step (term.val X).1) (term.val X).2⟩ : (family A B).obj Y) =
         term.val Y at naturally
-    have targetEq : (⟨Y, A.map step (term.val X).1⟩ : A.Elements) = ⟨Y, (term.val Y).1⟩ :=
-      Sigma.ext rfl (heq_of_eq (congrArg Sigma.fst naturally))
+    have targetEq : A.elementsMk Y (A.map step (term.val X).1) = A.elementsMk Y (term.val Y).1 :=
+      congrArg (A.elementsMk Y) (congrArg Sigma.fst naturally)
     have secondEq : HEq (B.map (argumentMap A step (term.val X).1) (term.val X).2) (term.val Y).2 :=
       (Sigma.mk.inj_iff.mp naturally).2
     exact eq_of_heq ((map_heq A B targetEq (argumentMap A step (term.val X).1)
@@ -480,7 +477,7 @@ theorem indexedBody_lift (domain : DisplayedFamily.{u, u, u, u} P)
   apply heq_of_eq
   have same : (displayedToTotalElements domain).map ((IndexedSigma.lift domain first).map step) =
       (elementMap (sectionMap domain first)).map step := by
-    apply CategoryOfElements.ext (totalSpace domain)
+    apply Functor.Elements.hom_ext
     exact displayedToTotalElements_underlying domain ((IndexedSigma.lift domain first).map step)
   exact congrArg codomain.map same
 

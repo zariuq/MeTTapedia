@@ -92,7 +92,7 @@ def weaken {context : Context.{u}} (family : IndexedFamily context) :
 /-- The last variable is the canonical natural section over comprehension. -/
 def lastVariable {context : Context.{u}} (family : IndexedFamily context) :
     IndexedSection (reindexFamily family (weaken family)) :=
-  ⟨fun point => point.2, fun route => route.property⟩
+  ⟨fun point => point.val, fun route => route.map_val⟩
 
 /-- Pair a substitution and a term into the category of elements. -/
 def pair {source target : Context.{u}}
@@ -100,14 +100,14 @@ def pair {source target : Context.{u}}
     (family : IndexedFamily target)
     (term : IndexedSection (reindexFamily family substitution)) :
     ContextHom source (extend target family) where
-  obj point := ⟨substitution.obj point, term.1 point⟩
-  map route := CategoryOfElements.homMk _ _ (substitution.map route)
+  obj point := family.elementsMk (substitution.obj point) (term.1 point)
+  map route := Functor.Elements.homMk (substitution.map route)
     (term.2 route)
   map_id point := by
-    apply CategoryOfElements.ext family
+    apply Functor.Elements.hom_ext
     exact substitution.map_id point
   map_comp earlier later := by
-    apply CategoryOfElements.ext family
+    apply Functor.Elements.hom_ext
     exact substitution.map_comp earlier later
 
 @[simp] theorem weaken_pair {source target : Context.{u}}

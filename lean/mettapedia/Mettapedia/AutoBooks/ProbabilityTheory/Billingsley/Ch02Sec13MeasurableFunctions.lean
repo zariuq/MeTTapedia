@@ -87,7 +87,7 @@ theorem measurable_comp_tuple {k : ℕ}
     (f : Fin k → Ω → ℝ) (hf : ∀ j, Measurable (f j))
     (g : (Fin k → ℝ) → ℝ) (hg : Measurable g) :
     Measurable (fun ω => g (fun j => f j ω)) :=
-  hg.comp (measurable_pi_lambda _ hf)
+  hg.comp (Measurable.of_eval hf)
 
 /-! ## Theorem 13.4: limits of measurable functions -/
 

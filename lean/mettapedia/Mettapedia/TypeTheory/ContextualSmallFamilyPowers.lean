@@ -141,7 +141,7 @@ def sectionSubfamilyEquiv : (power domain).sections ≃ Subfamily domain where
   right_inv := recover_classify domain
 
 theorem classified_member (subfamily : Subfamily domain) (point : base.Elements) (argument : domain.obj point) :
-    member domain point argument ((classify domain subfamily).val point) ↔ subfamily.holds ⟨point, argument⟩ :=
+    member domain point argument ((classify domain subfamily).val point) ↔ subfamily.holds (domain.elementsMk point argument) :=
   (currentArgument_embedding domain point argument) ▸ Iff.rfl
 
 abbrev code := ContextualSmallFamilyUniverse.classifier (power domain)

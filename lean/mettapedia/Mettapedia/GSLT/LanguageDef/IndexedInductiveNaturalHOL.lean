@@ -97,7 +97,7 @@ def peanoStructure : Metaphysics.PeanoStructure.{1} where
   succ number := ⟨Natural.succ number.down⟩
   succ_inj := by
     intro first second same
-    exact ULift.ext _ _ (Natural.succ_injective (congrArg ULift.down same))
+    exact ULift.ext (Natural.succ_injective (congrArg ULift.down same))
   succ_ne_zero := by
     intro number same
     exact Natural.succ_ne_zero number.down (congrArg ULift.down same)

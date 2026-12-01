@@ -229,8 +229,8 @@ theorem conj_iff (p q : Ty.denote M.Carrier propTy) :
   · intro h
     exact ⟨(h _ (first_admissible M)).mpr trivial, (h _ (second_admissible M)).mpr trivial⟩
   · rintro ⟨hp, hq⟩ f _
-    have ep : p = .up True := ULift.ext _ _ (propext (iff_true_intro hp))
-    have eq : q = .up True := ULift.ext _ _ (propext (iff_true_intro hq))
+    have ep : p = .up True := ULift.ext (propext (iff_true_intro hp))
+    have eq : q = .up True := ULift.ext (propext (iff_true_intro hq))
     rw [ep, eq]
 
 theorem denote_andF (p q : Formula Const Γ) (ρ : M.Valuation Γ) :

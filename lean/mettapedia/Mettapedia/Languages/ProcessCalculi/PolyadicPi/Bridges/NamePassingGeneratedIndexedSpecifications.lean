@@ -69,8 +69,8 @@ theorem generated_specification_read (body : A ⟶ reindexDisplayed compilerMap 
 theorem complete_specification_section (body : A ⟶ reindexDisplayed compilerMap B)
     (point : compiledPrograms.Elements) (supplied : NativeReceipt A point) :
     ((specificationValue body).2.val
-      ⟨op (PresheafReadout.worldObject point.1.unop),
-        ⟨PresheafReadout.argument (receiptMap A) point.1.unop point.2, supplied⟩⟩).down =
+      { obj := op (PresheafReadout.worldObject point.1.unop),
+        val := ⟨PresheafReadout.argument (receiptMap A) point.1.unop point.2, supplied⟩ }).down =
       (decode (indexed A) (op (PresheafReadout.worldObject point.1.unop))
         (PresheafReadout.argument (receiptMap A) point.1.unop point.2) supplied).val.down ≫
           specificationMap body := rfl
@@ -109,8 +109,8 @@ theorem specification_current_read (body : A ⟶ reindexDisplayed compilerMap B)
 theorem generated_term_complete_current (body : A ⟶ reindexDisplayed compilerMap B)
     (point : compiledPrograms.Elements) (supplied : NativeReceipt A point) :
     yonedaEquiv (((specificationValue body).2.val
-      ⟨op (PresheafReadout.worldObject point.1.unop),
-        ⟨PresheafReadout.argument (receiptMap A) point.1.unop point.2, supplied⟩⟩).down) =
+      { obj := op (PresheafReadout.worldObject point.1.unop),
+        val := ⟨PresheafReadout.argument (receiptMap A) point.1.unop point.2, supplied⟩ }).down) =
       (specificationMap body).app point.1 (receiptEquiv A point supplied).val := by
   rw [complete_specification_section, complete_section_read, yonedaEquiv_comp]
   exact congrArg (fun value : (totalSpace A).obj point.1 =>
@@ -122,8 +122,8 @@ the complete universal specification witness, not only its support. -/
 theorem generated_term_universal_readout (body : A ⟶ reindexDisplayed compilerMap B)
     (point : compiledPrograms.Elements) (supplied : NativeReceipt A point) :
     yonedaEquiv (((specificationValue body).2.val
-      ⟨op (PresheafReadout.worldObject point.1.unop),
-        ⟨PresheafReadout.argument (receiptMap A) point.1.unop point.2, supplied⟩⟩).down) =
+      { obj := op (PresheafReadout.worldObject point.1.unop),
+        val := ⟨PresheafReadout.argument (receiptMap A) point.1.unop point.2, supplied⟩ }).down) =
       (⟨point.2, (realize body).app point (receiptEquiv A point supplied)⟩ :
         (totalSpace B).obj point.1) := by
   have recovered := congrArg Subtype.val

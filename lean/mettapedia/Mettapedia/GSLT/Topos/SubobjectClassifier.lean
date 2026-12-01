@@ -216,7 +216,7 @@ noncomputable def natTransEquivSubfunctor (P : Cᵒᵖ ⥤ Type (max u v)) :
     ext X x
     apply Sieve.ext
     intro Z g
-    change ((subfunctorOfChi (C := C) P χ).obj (op Z) (P.map g.op x)) ↔
+    change (P.map g.op x ∈ (subfunctorOfChi (C := C) P χ).obj (op Z)) ↔
       (χ.app X x).arrows g
     change ((χ.app (op Z) (P.map g.op x)).arrows (𝟙 Z)) ↔ (χ.app X x).arrows g
     have hnat := NatTrans.naturality_apply χ g.op x

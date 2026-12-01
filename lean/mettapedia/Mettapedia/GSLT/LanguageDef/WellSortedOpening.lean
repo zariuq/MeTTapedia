@@ -61,7 +61,6 @@ mutual
         have opened : HasType language free (domain :: bound)
             (openBVar (bound.length + 1) (.fvar name) body) codomain := by
           convert inContext.openLast name lookup using 1
-          rfl
         simpa only [openBVar] using HasType.lambda (binder := binder) opened
     | @multiLambda _ arity binders body domain codomain bodyTyped =>
         have inContext : HasType language free
@@ -77,7 +76,6 @@ mutual
             (openBVar (bound.length + 1) (.fvar name) body) type := by
           have inContext : HasType language free ((domain :: bound) ++ [binderType]) body type := bodyTyped
           convert inContext.openLast name lookup using 1
-          rfl
         simpa only [openBVar] using HasType.subst opened (replacementTyped.openLast name lookup)
     | collection elementsTyped =>
         simpa only [openBVar] using HasType.collection (elementsTyped.openLast name lookup)

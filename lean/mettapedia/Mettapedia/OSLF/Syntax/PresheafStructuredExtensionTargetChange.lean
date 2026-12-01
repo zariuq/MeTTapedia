@@ -50,7 +50,7 @@ theorem targetExtension_isLeftKan (F : C ⥤ D) :
     (((embedding.{max w v', 0, 0, v} (C := C)).lan.obj F) ⋙ H).IsLeftKanExtension
       (targetUnit.{w, u, v, u', v'} H F).hom := by
   have := targetExtension_cocontinuous.{w, u, v, u', v'} H F
-  exact Presheaf.isLeftKanExtension_of_preservesColimits.{max w v, 0, v', 0, u'} _ (targetUnit.{w, u, v, u', v'} H F)
+  exact Presheaf.isLeftKanExtension_along_uliftYoneda_of_preservesColimits.{max w v, 0, v', 0, u'} (targetUnit.{w, u, v, u', v'} H F).symm
 
 /-- The canonical comparison of the two actual left Kan extensions. -/
 def targetExtensionIso (F : C ⥤ D) :

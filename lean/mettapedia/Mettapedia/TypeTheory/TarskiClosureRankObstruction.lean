@@ -52,8 +52,13 @@ theorem no_selfCode_of_pi_sigma_bool
       (family.El level totalCode → Bool) ↪ family.El level totalCode :=
     (functionEquiv.symm.toEmbedding.trans (Function.Embedding.sigmaMk functionCode)).trans
       totalEquiv.symm.toEmbedding
-  let subsets : Set (family.El level totalCode) ≃ (family.El level totalCode → Bool) :=
-    Equiv.piCongrRight fun _ => Equiv.propEquivBool
+  let subsets : Set (family.El level totalCode) ≃ (family.El level totalCode → Bool) := by
+    classical
+    exact
+      { toFun := fun s x => decide (x ∈ s)
+        invFun := fun f => { x | f x = true }
+        left_inv := fun s => by ext x; simp
+        right_inv := fun f => by funext x; cases h : f x <;> simp [h] }
   exact Function.cantor_injective (injectFunctions ∘ subsets)
     (injectFunctions.injective.comp subsets.injective)
 

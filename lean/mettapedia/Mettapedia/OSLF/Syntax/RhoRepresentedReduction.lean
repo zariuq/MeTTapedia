@@ -1,6 +1,7 @@
 import Mettapedia.OSLF.Syntax.RhoFreePresheafEvents
 import Mettapedia.OSLF.Syntax.RepresentedReductionTheory
 import Mettapedia.GSLT.Topos.PredicateFibration
+import Mathlib.CategoryTheory.Monoidal.Closed.FunctorToTypes
 
 /-!
 # Represented reduction for the authored reflective rho presentation

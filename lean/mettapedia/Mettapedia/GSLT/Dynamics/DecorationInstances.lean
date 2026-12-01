@@ -93,34 +93,34 @@ section Tropical
 variable {R : Type*} [LinearOrderedAddCommMonoidWithTop R]
 
 /-- **A charge per step**, read in the tropical semiring. -/
-def tropicalWeights (am : ActionMap S R) : WeightMap S (Tropical R) :=
-  ⟨fun h => Tropical.trop (am.action h)⟩
+def tropicalWeights (am : ActionMap S R) : WeightMap S (MinTropical R) :=
+  ⟨fun h => MinTropical.trop (am.action h)⟩
 
 /-- **The tropical path weight is the total charge.** -/
 theorem untrop_pathAmplitude (am : ActionMap S R) {t u : S.Term} (γ : S.RewritePath t u) :
-    Tropical.untrop (pathAmplitude (tropicalWeights am) γ) = totalAction am γ := by
+    MinTropical.untrop (pathAmplitude (tropicalWeights am) γ) = totalAction am γ := by
   induction γ with
   | nil _ => simp [pathAmplitude, totalAction]
   | cons h rest ih =>
-      show Tropical.untrop (Tropical.trop (am.action h) * pathAmplitude (tropicalWeights am) rest) =
+      show MinTropical.untrop (MinTropical.trop (am.action h) * pathAmplitude (tropicalWeights am) rest) =
         am.action h + totalAction am rest
-      rw [Tropical.untrop_mul, ih, Tropical.untrop_trop]
+      rw [MinTropical.untrop_mul, ih, MinTropical.untrop_trop]
 
 /-- **The tropical transition weight is the least total charge** (Proposition 36.1). -/
 theorem untrop_transitionAmplitude (am : ActionMap S R) {t u : S.Term}
     (Γ : FinitePathFamily S t u) :
-    Tropical.untrop (transitionAmplitude (tropicalWeights am) Γ) =
+    MinTropical.untrop (transitionAmplitude (tropicalWeights am) Γ) =
       (Γ.map (totalAction am)).foldr min ⊤ := by
   unfold transitionAmplitude
   induction Γ with
-  | nil => simp [Tropical.untrop_zero]
+  | nil => simp [MinTropical.untrop_zero]
   | cons γ rest ih =>
-      simp [Tropical.untrop_add, untrop_pathAmplitude, ih]
+      simp [MinTropical.untrop_add, untrop_pathAmplitude, ih]
 
 /-- The least total charge is a lower bound. -/
 theorem leastAction_le (am : ActionMap S R) {t u : S.Term} (Γ : FinitePathFamily S t u)
     (γ : S.RewritePath t u) (hγ : γ ∈ Γ) :
-    Tropical.untrop (transitionAmplitude (tropicalWeights am) Γ) ≤ totalAction am γ := by
+    MinTropical.untrop (transitionAmplitude (tropicalWeights am) Γ) ≤ totalAction am γ := by
   rw [untrop_transitionAmplitude]
   induction Γ with
   | nil => simp at hγ
@@ -132,7 +132,7 @@ theorem leastAction_le (am : ActionMap S R) {t u : S.Term} (Γ : FinitePathFamil
 /-- **The least total charge is attained**: some path of a non-empty family has it. -/
 theorem leastAction_attained (am : ActionMap S R) {t u : S.Term} (Γ : FinitePathFamily S t u)
     (hΓ : Γ ≠ []) : ∃ γ ∈ Γ,
-      Tropical.untrop (transitionAmplitude (tropicalWeights am) Γ) = totalAction am γ := by
+      MinTropical.untrop (transitionAmplitude (tropicalWeights am) Γ) = totalAction am γ := by
   rw [untrop_transitionAmplitude]
   induction Γ with
   | nil => exact absurd rfl hΓ
@@ -150,7 +150,7 @@ theorem leastAction_attained (am : ActionMap S R) {t u : S.Term} (Γ : FinitePat
 path's charge is. -/
 theorem tropical_transition_eq_top_iff (am : ActionMap S R) {t u : S.Term}
     (Γ : FinitePathFamily S t u) :
-    Tropical.untrop (transitionAmplitude (tropicalWeights am) Γ) = ⊤ ↔
+    MinTropical.untrop (transitionAmplitude (tropicalWeights am) Γ) = ⊤ ↔
       ∀ γ ∈ Γ, totalAction am γ = ⊤ := by
   rw [untrop_transitionAmplitude]
   induction Γ with

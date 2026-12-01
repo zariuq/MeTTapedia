@@ -471,11 +471,11 @@ noncomputable def rhoQuotePredicate : RhoNameNativeFiber where
     exact SortPath.comp_assoc i.unop h nquoteMor
 
 theorem nquote_mem_rhoQuotePredicate :
-    rhoQuotePredicate.obj (op rhoProcObj) nquoteMor := by
+    nquoteMor ∈ rhoQuotePredicate.obj (op rhoProcObj) := by
   exact ⟨SortPath.nil, SortPath.nil_comp nquoteMor⟩
 
 theorem nameIdentity_not_mem_rhoQuotePredicate :
-    ¬ rhoQuotePredicate.obj (op rhoNameObj) rhoNameIdentity := by
+    rhoNameIdentity ∉ rhoQuotePredicate.obj (op rhoNameObj) := by
   rintro ⟨h, hh⟩
   change SortPath.comp h nquoteMor = SortPath.nil at hh
   simp [nquoteMor, SortArrow.toPath, SortPath.comp] at hh
@@ -507,8 +507,8 @@ whether it contains `NQuote`, assigning equal weight to the two observations.
 Naturality ensures identity membership implies `NQuote` membership. -/
 noncomputable def rhoNameNativeValuation : ModularValuation RhoNameNativeFiber where
   val := fun predicate =>
-    (truthIndicator (predicate.obj (op rhoNameObj) rhoNameIdentity) +
-      truthIndicator (predicate.obj (op rhoProcObj) nquoteMor)) / 2
+    (truthIndicator (rhoNameIdentity ∈ predicate.obj (op rhoNameObj)) +
+      truthIndicator (nquoteMor ∈ predicate.obj (op rhoProcObj))) / 2
   monotone := by
     intro first second h
     apply div_le_div_of_nonneg_right
@@ -525,28 +525,28 @@ noncomputable def rhoNameNativeValuation : ModularValuation RhoNameNativeFiber w
   modular := by
     intro first second
     have hIdentity := truthIndicator_modular
-      (first.obj (op rhoNameObj) rhoNameIdentity)
-      (second.obj (op rhoNameObj) rhoNameIdentity)
+      (rhoNameIdentity ∈ first.obj (op rhoNameObj))
+      (rhoNameIdentity ∈ second.obj (op rhoNameObj))
     have hQuote := truthIndicator_modular
-      (first.obj (op rhoProcObj) nquoteMor)
-      (second.obj (op rhoProcObj) nquoteMor)
+      (nquoteMor ∈ first.obj (op rhoProcObj))
+      (nquoteMor ∈ second.obj (op rhoProcObj))
     change
-      (truthIndicator (first.obj (op rhoNameObj) rhoNameIdentity) +
-          truthIndicator (first.obj (op rhoProcObj) nquoteMor)) / 2 +
-        (truthIndicator (second.obj (op rhoNameObj) rhoNameIdentity) +
-          truthIndicator (second.obj (op rhoProcObj) nquoteMor)) / 2 =
+      (truthIndicator (rhoNameIdentity ∈ first.obj (op rhoNameObj)) +
+          truthIndicator (nquoteMor ∈ first.obj (op rhoProcObj))) / 2 +
+        (truthIndicator (rhoNameIdentity ∈ second.obj (op rhoNameObj)) +
+          truthIndicator (nquoteMor ∈ second.obj (op rhoProcObj))) / 2 =
       (truthIndicator
-          (first.obj (op rhoNameObj) rhoNameIdentity ∨
-            second.obj (op rhoNameObj) rhoNameIdentity) +
+          (rhoNameIdentity ∈ first.obj (op rhoNameObj) ∨
+            rhoNameIdentity ∈ second.obj (op rhoNameObj)) +
           truthIndicator
-            (first.obj (op rhoProcObj) nquoteMor ∨
-              second.obj (op rhoProcObj) nquoteMor)) / 2 +
+            (nquoteMor ∈ first.obj (op rhoProcObj) ∨
+              nquoteMor ∈ second.obj (op rhoProcObj))) / 2 +
         (truthIndicator
-          (first.obj (op rhoNameObj) rhoNameIdentity ∧
-            second.obj (op rhoNameObj) rhoNameIdentity) +
+          (rhoNameIdentity ∈ first.obj (op rhoNameObj) ∧
+            rhoNameIdentity ∈ second.obj (op rhoNameObj)) +
           truthIndicator
-            (first.obj (op rhoProcObj) nquoteMor ∧
-              second.obj (op rhoProcObj) nquoteMor)) / 2
+            (nquoteMor ∈ first.obj (op rhoProcObj) ∧
+              nquoteMor ∈ second.obj (op rhoProcObj))) / 2
     linarith
 
 theorem rhoQuotePredicate_value :
@@ -555,23 +555,21 @@ theorem rhoQuotePredicate_value :
     nameIdentity_not_mem_rhoQuotePredicate, nquote_mem_rhoQuotePredicate]
 
 theorem nquote_not_mem_rhoQuotePredicate_compl :
-    ¬ (rhoQuotePredicateᶜ).obj (op rhoProcObj) nquoteMor := by
+    nquoteMor ∉ (rhoQuotePredicateᶜ).obj (op rhoProcObj) := by
   intro hcompl
   have hboth :
-      (rhoQuotePredicate ⊓ rhoQuotePredicateᶜ).obj (op rhoProcObj) nquoteMor :=
+      nquoteMor ∈ (rhoQuotePredicate ⊓ rhoQuotePredicateᶜ).obj (op rhoProcObj) :=
     ⟨nquote_mem_rhoQuotePredicate, hcompl⟩
   rw [inf_compl_self] at hboth
   exact hboth
 
 theorem nameIdentity_not_mem_rhoQuotePredicate_compl :
-    ¬ (rhoQuotePredicateᶜ).obj (op rhoNameObj) rhoNameIdentity := by
+    rhoNameIdentity ∉ (rhoQuotePredicateᶜ).obj (op rhoNameObj) := by
   intro hid
-  have hnquote : (rhoQuotePredicateᶜ).obj (op rhoProcObj) nquoteMor := by
+  have hnquote : nquoteMor ∈ (rhoQuotePredicateᶜ).obj (op rhoProcObj) := by
     have hmapped := (rhoQuotePredicateᶜ).map nquoteMor.op hid
-    change (rhoQuotePredicateᶜ).obj (op rhoProcObj)
-      (SortPath.comp nquoteMor rhoNameIdentity) at hmapped
-    change (rhoQuotePredicateᶜ).obj (op rhoProcObj)
-      (SortPath.comp nquoteMor SortPath.nil) at hmapped
+    change SortPath.comp nquoteMor rhoNameIdentity ∈ (rhoQuotePredicateᶜ).obj (op rhoProcObj) at hmapped
+    change SortPath.comp nquoteMor SortPath.nil ∈ (rhoQuotePredicateᶜ).obj (op rhoProcObj) at hmapped
     have hpath : SortPath.comp nquoteMor SortPath.nil = nquoteMor :=
       SortPath.comp_nil nquoteMor
     exact hpath ▸ hmapped

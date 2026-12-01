@@ -104,7 +104,7 @@ theorem substitution_readout (substitution : Q ⟶ P) (A : DisplayedFamily P)
         (displayedToTotalElements (reindexDisplayed substitution A) ⋙
           reindexDisplayed (totalReindexMap substitution A) B) point =>
       functionValue.app future arrow argument) square
-  change _ = regroup.app (⟨future, argument⟩ : (reindexDisplayed substitution A).Elements)
+  change _ = regroup.app ({ obj := future, val := argument } : (reindexDisplayed substitution A).Elements)
     (((((nativeIso (reindexDisplayed substitution A)).hom.app
       (CategoryOfElementsBaseChange.mapPrecompElements substitution.mapElements A ⋙
         displayedToTotalElements A ⋙ B)).app point

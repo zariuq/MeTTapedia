@@ -1043,7 +1043,7 @@ namespace Controls
 open Mettapedia.GSLT.Contracts
 open Mettapedia.Algebra.SharedCoefficientLedger
 
-local instance : DecidableEq (FreeMonoid Nat) := inferInstanceAs (DecidableEq (List Nat))
+local instance : DecidableEq (FreeMonoid Nat) := FreeMonoid.toListEquiv.decidableEq
 
 abbrev State := BodyCallShared.Controls.State
 abbrev SourceAccount := Scoped Nat (OrderedDependencyStore.ReadStamp 3) (FreeMonoid Nat) Nat

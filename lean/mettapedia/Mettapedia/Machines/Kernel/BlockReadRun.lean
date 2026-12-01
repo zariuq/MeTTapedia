@@ -20,7 +20,7 @@ decreasing_by omega
 theorem chunks_total (limit remaining : Nat) (positive : 0 < limit) :
     (chunks limit remaining).sum = remaining := by
   induction remaining using Nat.strong_induction_on with
-  | h remaining ih =>
+  | ind remaining ih =>
     rw [chunks]
     split
     · rename_i progress
@@ -34,7 +34,7 @@ theorem chunks_total (limit remaining : Nat) (positive : 0 < limit) :
 theorem chunks_bounded (limit remaining : Nat) :
     ∀ count ∈ chunks limit remaining, 0 < count ∧ count ≤ limit := by
   induction remaining using Nat.strong_induction_on with
-  | h remaining ih =>
+  | ind remaining ih =>
     rw [chunks]
     split
     · rename_i progress

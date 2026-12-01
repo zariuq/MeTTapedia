@@ -2014,8 +2014,10 @@ mutual
         exact Prod.Lex.right _ (by simp)
     · apply Prod.Lex.left
       simp [ParserPackItemsDeriveAt.height]
+      omega
     · apply Prod.Lex.left
       simp [ParserPackItemsDeriveAt.height]
+      omega
 
 end
 
@@ -2441,7 +2443,9 @@ theorem recursive_start_entry_positive :
       [97, 97] (.entry "S") 2 (recursiveStartTree 2)) := by
   have source := recursiveStartPrefix [97, 97] 2 (by
     intro index bound
-    interval_cases index <;> rfl)
+    match index, bound with
+    | 0, _ => rfl
+    | 1, _ => rfl)
   exact ⟨parserPackRootEntryEquiv _ _ _ _
     (preserveSourcePlanDerivation recursiveStartAgreement source)⟩
 

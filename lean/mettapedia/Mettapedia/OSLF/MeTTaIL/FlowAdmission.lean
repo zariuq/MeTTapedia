@@ -24,9 +24,6 @@ namespace Mettapedia.OSLF.MeTTaIL.Syntax
 
 namespace LanguageDef
 
-open private directedRuleFlowErrors checkPremiseFlow availabilityErrors missingNames
-  FlowState.addBindings from Mettapedia.OSLF.MeTTaIL.Syntax
-
 /-- A rule passes the binding-flow gate by its shape. -/
 inductive RuleFlows (rule : RewriteRule) : Prop where
   /-- No premise: the right side reads only what the left side binds. -/

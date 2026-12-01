@@ -30,7 +30,7 @@ variable {X Y Z : HSet.{u}}
 
 def receiptFibre (enumeration : Enumeration.{u, u + 1} (Members X))
     (member : Members X) : Set enumeration.Carrier :=
-  fun receipt => enumeration.value receipt = member
+  {receipt | enumeration.value receipt = member}
 
 abbrev Code (enumeration : Enumeration.{u, u + 1} (Members X)) : Type u :=
   {predicate : Set enumeration.Carrier // ∃ member, predicate = receiptFibre enumeration member}
@@ -42,7 +42,7 @@ def encode (enumeration : Enumeration.{u, u + 1} (Members X)) (member : Members 
 def row (enumeration : Enumeration.{u, u + 1} (Members X))
     (predicate : Set enumeration.Carrier) : HSet.{u} :=
   HSet.sep (fun value => ∀ receipt,
-    predicate receipt ↔ (enumeration.value receipt).val = value) X
+    receipt ∈ predicate ↔ (enumeration.value receipt).val = value) X
 
 theorem row_encode (enumeration : Enumeration.{u, u + 1} (Members X)) (member : Members X) :
     row enumeration (encode enumeration member).val = {member.val} := by

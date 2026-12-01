@@ -387,9 +387,6 @@ example :
       variableFormula, ConstantHeadedFormula.toRuntime,
       Metamath.Verify.Formula.varsIn, Metamath.Verify.Sym.value,
       Std.HashMap.getElem?_insert, Metamath.Verify.DJ]
-    apply String.lt_iff_ltb.mp
-    rw [String.lt_iff_toList_lt]
-    decide
 
 private def selfSubstitution : FiniteSubstitution :=
   [⟨"x", variableFormula "a"⟩, ⟨"y", variableFormula "a"⟩]

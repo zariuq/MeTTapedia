@@ -100,8 +100,7 @@ This second projection reads the child as a value in the same universe. -/
 def childReading : NaturalHom (total (family D)) (values D) where
   app _ receipt := childValue D receipt.1 receipt.2
   naturality {first second} arrival receipt :=
-    (childValue_map D (CategoryOfElements.homMk (F := values D)
-      ⟨first, receipt.1⟩ ⟨second, move D arrival receipt.1⟩ arrival rfl) receipt.2).symm
+    (childValue_map D (Functor.Elements.homMk (F := values D) (x := { obj := first, val := receipt.1 }) (y := { obj := second, val := move D arrival receipt.1 }) arrival rfl) receipt.2).symm
 
 def parentReading : NaturalHom (total (family D)) (values D) := projection (family D)
 
@@ -132,17 +131,14 @@ abbrev Selection {base : D ⥤ Type v} (parent : NaturalHom base (values D)) :=
 def selectionOfSection {base : D ⥤ Type v} (parent : NaturalHom base (values D))
     (term : (along parent).sections) : Selection parent :=
   ⟨{
-    app point value := ⟨parent.app point value, term.val ⟨point, value⟩⟩
+    app point value := ⟨parent.app point value, term.val { obj := point, val := value }⟩
     naturality := by
       intro first second arrival value
       apply Sigma.ext (parent.naturality arrival value)
-      let step := CategoryOfElements.homMk (F := base)
-        ⟨first, value⟩ ⟨second, base.map arrival value⟩ arrival rfl
-      let rawStep := CategoryOfElements.homMk (F := values D)
-        ⟨first, parent.app first value⟩
-        ⟨second, move D arrival (parent.app first value)⟩ arrival rfl
-      exact (family_map_heq D rawStep (term.val ⟨first, value⟩)).trans
-        ((family_map_heq D ((elementMap parent).map step) (term.val ⟨first, value⟩)).symm.trans
+      let step := Functor.Elements.homMk (F := base) (x := { obj := first, val := value }) (y := { obj := second, val := base.map arrival value }) arrival rfl
+      let rawStep := Functor.Elements.homMk (F := values D) (x := { obj := first, val := parent.app first value }) (y := { obj := second, val := move D arrival (parent.app first value) }) arrival rfl
+      exact (family_map_heq D rawStep (term.val { obj := first, val := value })).trans
+        ((family_map_heq D ((elementMap parent).map step) (term.val { obj := first, val := value })).symm.trans
           (heq_of_eq (term.property step))) },
     fun _ _ => rfl⟩
 
@@ -155,9 +151,7 @@ def sectionOfSelection {base : D ⥤ Type v} (parent : NaturalHom base (values D
     have sameTotal := selection.val.naturality step.1 first.2
     have sameTarget := congrArg (selection.val.app second.1) step.2
     have receipts := (Sigma.mk.inj_iff.mp (sameTotal.trans sameTarget)).2
-    let rawStep := CategoryOfElements.homMk (F := values D)
-      ⟨first.1, (selection.val.app first.1 first.2).1⟩
-      ⟨second.1, move D step.1 (selection.val.app first.1 first.2).1⟩ step.1 rfl
+    let rawStep := Functor.Elements.homMk (F := values D) (x := { obj := first.1, val := (selection.val.app first.1 first.2).1 }) (y := { obj := second.1, val := move D step.1 (selection.val.app first.1 first.2).1 }) step.1 rfl
     exact (family_map_heq D ((elementMap parent).map step) _).trans
       ((moveChild_heq D step.1 (selection.property first.1 first.2).symm _ _
         (ContextualSmallFamilyUniverse.cast_heq _ _)).trans
@@ -191,18 +185,17 @@ def wholeSectionEquiv {base : D ⥤ Type v} (parent : NaturalHom base (values D)
 an unrelated family of current observations. -/
 def sectionReading {base : D ⥤ Type v} (parent : NaturalHom base (values D))
     (term : (along parent).sections) : NaturalHom base (values D) where
-  app point value := childValue D (parent.app point value) (term.val ⟨point, value⟩)
+  app point value := childValue D (parent.app point value) (term.val { obj := point, val := value })
   naturality {first second} arrival value := by
-    let step := CategoryOfElements.homMk (F := base)
-      ⟨first, value⟩ ⟨second, base.map arrival value⟩ arrival rfl
-    exact (childValue_map D ((elementMap parent).map step) (term.val ⟨first, value⟩)).symm.trans
+    let step := Functor.Elements.homMk (F := base) (x := { obj := first, val := value }) (y := { obj := second, val := base.map arrival value }) arrival rfl
+    exact (childValue_map D ((elementMap parent).map step) (term.val { obj := first, val := value })).symm.trans
       (congrArg (childValue D (parent.app second (base.map arrival value))) (term.property step))
 
 def sectionMembership {base : D ⥤ Type v} (parent : NaturalHom base (values D))
     (term : (along parent).sections) (point : D) (value : base.obj point) :
     ContextualRealizedGraphs.Member ((sectionReading parent term).app point value)
       (parent.app point value) :=
-  ContextualRealizedGraphs.Member.atChild _ (term.val ⟨point, value⟩)
+  ContextualRealizedGraphs.Member.atChild _ (term.val { obj := point, val := value })
 
 theorem sectionReading_selection {base : D ⥤ Type v}
     (parent : NaturalHom base (values D)) (term : (along parent).sections) :

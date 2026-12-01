@@ -208,17 +208,17 @@ theorem structural {value : α → Pattern → β} {calls : α → Pattern → L
         have callsTracked : trackCalls (Nat.pair (code parameter) (patternCode pattern)) =
             code (calls parameter pattern) := tracksCalls (parameter, pattern)
         rw [callsTracked, ofNat_code_list, List.map_map]
-        have values : (calls parameter pattern).map (structuralRun trackCalls trackCombine fuel ∘ code) =
-            (calls parameter pattern).map (code ∘ fun call => value call.1 call.2) :=
+        have values : (calls parameter pattern).map (structuralRun trackCalls trackCombine fuel ∘ Mettapedia.Computability.code) =
+            (calls parameter pattern).map (Mettapedia.Computability.code ∘ fun call => value call.1 call.2) :=
           List.map_congr_left fun call member => by
             simp only [Function.comp_apply, code_pair, code_pattern]
             exact recurse call.1 call.2 (Nat.lt_of_lt_of_le (smaller parameter pattern call member)
               (Nat.lt_succ_iff.mp bounded))
         rw [values, ← List.map_map]
         simp only [Nat.unpair_pair]
-        have combined : trackCombine (Nat.pair (code parameter) (Nat.pair (patternCode pattern)
-            (Encodable.encode (((calls parameter pattern).map fun call => value call.1 call.2).map code)))) =
-            code (combine parameter pattern ((calls parameter pattern).map fun call => value call.1 call.2)) :=
+        have combined : trackCombine (Nat.pair (Mettapedia.Computability.code parameter) (Nat.pair (patternCode pattern)
+            (Encodable.encode (((calls parameter pattern).map fun call => value call.1 call.2).map Mettapedia.Computability.code)))) =
+            Mettapedia.Computability.code (combine parameter pattern ((calls parameter pattern).map fun call => value call.1 call.2)) :=
           tracksCombine (parameter, pattern, (calls parameter pattern).map fun call => value call.1 call.2)
         rw [combined, ← node]
   refine ⟨fun n => structuralRun trackCalls trackCombine (n.unpair.2 + 1) n, ?_, fun pair => ?_⟩

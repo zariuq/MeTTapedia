@@ -24,7 +24,7 @@ SDL extends classical propositional logic with:
 -/
 
 import Mathlib.Data.Set.Basic
-import Mathlib.Logic.Basic
+import Mathlib.Basic.Logic.Basic
 
 namespace Mettapedia.AutoBooks.ClaudeProcWam.Governance
 

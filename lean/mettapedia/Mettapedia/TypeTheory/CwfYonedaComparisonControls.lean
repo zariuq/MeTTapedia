@@ -65,30 +65,30 @@ theorem source_fibres_actually_vary :
       Fintype.card (codomain.down ⟨1, ⟨1, by decide⟩⟩) = 3 := by decide
 
 theorem native_application_retains_witness (n : Nat) :
-    ((nativeApplied.val ⟨op (CwfYoneda.context represented context), represented.idS context⟩).val.down n).2.val = n := by
+    ((nativeApplied.val { obj := op (CwfYoneda.context represented context), val := represented.idS context }).val.down n).2.val = n := by
   have reading := CwfYoneda.interpretFunction_application represented products function diagonal
     (op (CwfYoneda.context represented context)) (represented.idS context)
   exact congrArg (fun arrow : represented.Sub context
     (represented.ext (represented.ext context domain) codomain) => (arrow.down n).2.val) reading
 
 theorem native_application_future_witness (n : Nat) :
-    ((nativeApplied.val ⟨op (CwfYoneda.context represented context), successor⟩).val.down n).2.val = n + 1 := by
+    ((nativeApplied.val { obj := op (CwfYoneda.context represented context), val := successor }).val.down n).2.val = n + 1 := by
   have reading := CwfYoneda.interpretFunction_application represented products function diagonal
     (op (CwfYoneda.context represented context)) successor
   exact congrArg (fun arrow : represented.Sub context
     (represented.ext (represented.ext context domain) codomain) => (arrow.down n).2.val) reading
 
 theorem omitted_future_substitution_is_detected (n : Nat) :
-    ((nativeApplied.val ⟨op (CwfYoneda.context represented context), successor⟩).val.down n).2.val ≠
-      ((nativeApplied.val ⟨op (CwfYoneda.context represented context), represented.idS context⟩).val.down n).2.val := by
+    ((nativeApplied.val { obj := op (CwfYoneda.context represented context), val := successor }).val.down n).2.val ≠
+      ((nativeApplied.val { obj := op (CwfYoneda.context represented context), val := represented.idS context }).val.down n).2.val := by
   rw [native_application_retains_witness, native_application_future_witness]
   omega
 
 noncomputable def nativePair :=
   (CwfYoneda.sumFamilyIso represented sums domain codomain).hom.app
-    ⟨op (CwfYoneda.context represented context), successor⟩
+    { obj := op (CwfYoneda.context represented context), val := successor }
     ((CwfYoneda.interpretTerm represented paired).val
-      ⟨op (CwfYoneda.context represented context), successor⟩)
+      { obj := op (CwfYoneda.context represented context), val := successor })
 
 theorem native_pair_retains_both (n : Nat) :
     (nativePair.1.val.down n).2.val = n + 1 ∧
@@ -99,22 +99,22 @@ theorem original_application_readout (n : Nat) :
 
 noncomputable def nativeCompleteFunction :=
   (CwfYoneda.productFamilyIso represented products domain codomain).hom.app
-    ⟨op (CwfYoneda.context represented context), successor⟩
+    { obj := op (CwfYoneda.context represented context), val := successor }
     ((CwfYoneda.interpretTerm represented function).val
-      ⟨op (CwfYoneda.context represented context), successor⟩)
+      { obj := op (CwfYoneda.context represented context), val := successor })
 
 theorem native_generic_application (n : Nat) (argument : Fin (n + 2)) :
     (((CwfYoneda.representedProductGenericIso represented domain codomain successor).hom
       nativeCompleteFunction).val.down ⟨n, argument⟩).2.val = argument.val := by
   have reading := CwfYoneda.productFamilyForward_generic represented products domain codomain successor
     ((CwfYoneda.interpretTerm represented function).val
-      ⟨op (CwfYoneda.context represented context), successor⟩)
+      { obj := op (CwfYoneda.context represented context), val := successor })
   rw [← CwfYoneda.productFamilyIso_hom] at reading
   exact congrArg (fun receipt => (receipt.val.down ⟨n, argument⟩).2.val) reading
 
 theorem full_native_function_roundtrip
     (native : (CwfYoneda.representedProductFamily represented domain codomain).obj
-      ⟨op (CwfYoneda.context represented context), successor⟩) :
+      { obj := op (CwfYoneda.context represented context), val := successor }) :
     CwfYoneda.productFibreEquiv represented products domain codomain successor
       ((CwfYoneda.productFibreEquiv represented products domain codomain successor).symm native) = native :=
   (CwfYoneda.productFibreEquiv represented products domain codomain successor).apply_symm_apply native

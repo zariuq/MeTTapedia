@@ -26,7 +26,7 @@ open PowerClassPresheafDescent.Controls
 open ContextualSmallFamilyTypeFormers
 
 abbrev parameters := terminal (E := Stagesᵒᵖ)
-abbrev point (world : Stagesᵒᵖ) : parameters.Elements := ⟨world, PUnit.unit⟩
+abbrev point (world : Stagesᵒᵖ) : parameters.Elements := { obj := world, val := PUnit.unit }
 
 noncomputable abbrev input := domain growingParent
 
@@ -76,7 +76,7 @@ theorem loopArgument_value :
   congrArg Subtype.val ((memberDecoder _).apply_symm_apply _)
 
 noncomputable def futureLoopArgument : (futureDomain input (point (world 0))).Elements :=
-  ⟨⟨world 1, advance⟩, loopArgument⟩
+  { obj := ⟨world 1, advance⟩, val := loopArgument }
 
 theorem singletonProduct_later_cyclic_value :
     ((piDecoder growingParent singletonBody (point (world 0)) (singletonProduct _)).val
@@ -127,7 +127,7 @@ theorem member_selectedEmptyBody (stage : Stagesᵒᵖ)
       (and_congr_left fun _ => member_singleton stage child (emptySet.val stage))
 
 noncomputable def presentAnswer (argument : input.obj (point (world 0))) :
-    (body growingParent selectedEmptyBody).obj ⟨point (world 0), argument⟩ :=
+    (body growingParent selectedEmptyBody).obj { obj := point (world 0), val := argument } :=
   (bodyDecoder growingParent selectedEmptyBody _).symm ⟨emptySet.val (world 0),
     (member_selectedEmptyBody _ _ _).mpr ⟨rfl, by
       change (memberDecoder _ argument).val = emptySet.val (world 0)
@@ -136,7 +136,7 @@ noncomputable def presentAnswer (argument : input.obj (point (world 0))) :
 
 theorem every_present_argument_has_answer :
     ∀ argument : input.obj (point (world 0)),
-      Nonempty ((body growingParent selectedEmptyBody).obj ⟨point (world 0), argument⟩) :=
+      Nonempty ((body growingParent selectedEmptyBody).obj { obj := point (world 0), val := argument }) :=
   fun argument => ⟨presentAnswer argument⟩
 
 theorem future_cyclic_body_empty :
@@ -154,8 +154,8 @@ theorem complete_product_empty :
 
 theorem selected_body_really_depends_on_argument :
     Nonempty ((body growingParent selectedEmptyBody).obj
-      ⟨point (world 1), emptyCode (world 1)⟩) ∧
-    ¬ Nonempty ((body growingParent selectedEmptyBody).obj ⟨point (world 1), loopArgument⟩) := by
+      { obj := point (world 1), val := emptyCode (world 1) }) ∧
+    ¬ Nonempty ((body growingParent selectedEmptyBody).obj { obj := point (world 1), val := loopArgument }) := by
   refine ⟨⟨(bodyDecoder growingParent selectedEmptyBody _).symm ⟨emptySet.val (world 1),
     (member_selectedEmptyBody _ _ _).mpr ⟨rfl, emptyCode_value _⟩⟩⟩, ?_⟩
   exact future_cyclic_body_empty
@@ -171,7 +171,7 @@ theorem singleton_positions_admit_no_W (parameter : parameters.Elements) :
     | @sup future label _children ih =>
       exact ih future (𝟙 future)
         (singletonChild ((futureArguments input parameter).obj
-          ⟨future, (futureDomain input parameter).map (𝟙 future) label⟩))
+          { obj := future, val := (futureDomain input parameter).map (𝟙 future) label }))
   exact impossible _ tree.val
 
 theorem empty_shape_has_no_future_position (parameter : parameters.Elements)
@@ -179,7 +179,7 @@ theorem empty_shape_has_no_future_position (parameter : parameters.Elements)
     (arrow : ContextualSmallFamilyUniverse.root parameter.1 ⟶ future) :
     ¬ Nonempty ((ContextualSmallFamilyTypeFormers.futureBody input
       (body growingParent (argumentReading growingParent)) parameter).obj
-        ⟨future, (futureDomain input parameter).map arrow (emptyCode parameter.1)⟩) := by
+        { obj := future, val := (futureDomain input parameter).map arrow (emptyCode parameter.1) }) := by
   rintro ⟨position⟩
   have moved := memberDecoder_restriction_value
     ((ContextualSmallFamilyUniverse.elementMap growingParent).map
@@ -192,7 +192,7 @@ theorem empty_shape_has_no_future_position (parameter : parameters.Elements)
       (emptySet.property arrow.1))
   have available := (bodyDecoder growingParent (argumentReading growingParent)
     ((futureArguments input parameter).obj
-      ⟨future, (futureDomain input parameter).map arrow (emptyCode parameter.1)⟩) position).property
+      { obj := future, val := (futureDomain input parameter).map arrow (emptyCode parameter.1) }) position).property
   change Member future.1 _ ((argumentReading growingParent).app future.1
     ⟨parameter.2, (futureDomain input parameter).map arrow (emptyCode parameter.1)⟩) at available
   rw [emptyParent] at available

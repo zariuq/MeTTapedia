@@ -59,7 +59,7 @@ def laterSection : (CoveredFuturePowerFamilies.family materials).sections :=
 def firstAdvance : world 0 ⟶ world 1 := (homOfLE (Nat.zero_le 1)).op.op
 
 theorem later_empty_admitted :
-    (laterPower (world 0)).val.holds ⟨⟨world 1, firstAdvance⟩, (∅ : HSet)⟩ :=
+    (laterPower (world 0)).val.holds { obj := ⟨world 1, firstAdvance⟩, val := (∅ : HSet) } :=
   ⟨Nat.le_refl 1, rfl⟩
 
 theorem no_present_admitted (argument : HSet) :
@@ -113,7 +113,7 @@ theorem lateNode_no_present_children (child : states.obj (world 0)) :
   exact no_present_admitted value available
 
 theorem lateNode_empty_future :
-    (coalgebra.app (world 0) none).val.holds ⟨⟨world 1, firstAdvance⟩, some (∅ : HSet)⟩ :=
+    (coalgebra.app (world 0) none).val.holds { obj := ⟨world 1, firstAdvance⟩, val := some (∅ : HSet) } :=
   ⟨(∅ : HSet.{0}), rfl, later_empty_admitted⟩
 
 /-- This is an actual small-covered contextual coalgebra without a map

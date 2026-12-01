@@ -38,7 +38,7 @@ private theorem empiricalPair_ne_zero : empiricalPair ≠ 0 := by
 
 noncomputable abbrev bridgeEmpiricalPairMeasure :
     MeasureTheory.Measure (HenkinModel FixtureBase FixtureConst) :=
-  (PMF.ofMultiset empiricalPair empiricalPair_ne_zero).toMeasure
+  MeasureTheory.Measure.ofMultiset empiricalPair
 
 /-- Finite sample used to compare the empirical belief day against semantic
 probability on both a nontrivial query and the always-true query. -/

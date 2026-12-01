@@ -208,7 +208,7 @@ theorem exists_valid_cap [Infinite F] (M : Fin 3 → Fin 3 → F) (h00 : M 0 0 �
     + Polynomial.C β * Polynomial.X ^ 2
   have hP : P ≠ 0 := by
     intro h
-    have := congrArg (fun f => Polynomial.coeff f 0) h
+    have := congrArg (fun f => Polynomial.eval 0 f) h
     simp [P] at this
     exact h00 this
   obtain ⟨t, ht⟩ := Infinite.exists_notMem_finset (insert (0 : F) P.roots.toFinset)

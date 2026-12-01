@@ -142,7 +142,7 @@ private theorem translated_mono {first second : HOL.ClosedTheorySet Symbol} (inc
     {sequent : Sequent} (proof : TranslatedProvable first sequent) : TranslatedProvable second sequent := by
   obtain ⟨formula, translated, derivation⟩ := proof
   exact ⟨formula, translated, HOL.ClosedTheorySet.provable_mono
-    (fun member => member.elim (fun member => Or.inl (included member)) Or.inr) derivation⟩
+    (fun {_} member => Set.union_subset_union_left (translatedHypotheses sequent.hyp) included member) derivation⟩
 
 /-- Original finite definition rows are syntactically proved from the
 actual universal predecessor theory at every generalized source step. -/

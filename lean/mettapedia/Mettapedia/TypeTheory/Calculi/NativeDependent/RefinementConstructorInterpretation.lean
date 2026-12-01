@@ -193,6 +193,9 @@ theorem evaluate_second (pair : TermExpr S n)
     bindResult, bodyEvaluated, evaluated,
     second?_supplied]
 
+section SumElim
+attribute [local irreducible] selfExtend pack
+
 set_option backward.isDefEq.respectTransparency false in
 theorem evaluate_sumElimination (motive : TypeExpr S (n + 1))
     (branch : TermExpr S (n + 2)) (pair : TermExpr S n)
@@ -211,6 +214,8 @@ theorem evaluate_sumElimination (motive : TypeExpr S (n + 1))
     motiveEvaluated, branchEvaluated, pairEvaluated,
     ]
   exact model.sumEliminate?_supplied A B M b p
+
+end SumElim
 
 /- Local product beta is sufficient to validate the actual evaluated
 application of a supplied lambda body. -/

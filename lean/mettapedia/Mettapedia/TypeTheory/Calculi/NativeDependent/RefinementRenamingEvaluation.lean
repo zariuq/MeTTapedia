@@ -32,8 +32,260 @@ variable {S : Symbols.{v}} {C : Type u} [Category.{u} C]
 
 namespace ModelData
 
-attribute [local irreducible] products sums ContextualSumComprehension.normalize
-  ContextualSumComprehension.reindexBody TypeOver.extensionSubstitution
+attribute [local irreducible] products sums NativeLocalSumElimination.stableSums
+  NativeLocalTypeOperations.sums ContextualSumComprehension.normalize
+  ContextualSumComprehension.reindexBody ContextualSumComprehension.eliminate
+  TypeOver.extensionSubstitution selfExtend pack ModelRenaming.liftAlong
+
+private theorem lam_rename_step (model : ModelData S C) (stable : StrictPiSubstitution model.products)
+    {n k : Nat} (domain : TypeExpr S n) (body : TypeExpr S (n + 1)) (term : TermExpr S (n + 1))
+    (Γ : Scope C k) (Δ : Scope C n)
+    (mapping : Renaming n k) (modelMap : ModelRenaming Γ Δ mapping)
+    (value : Value ((NativeModel C).toCwf) Δ.1)
+    (A : (NativeModel C).toCwf.Ty Δ.1)
+    (B : (NativeModel C).toCwf.Ty ((NativeModel C).toCwf.ext Δ.1 A))
+    (bodyValue : (NativeModel C).toCwf.Tm ((NativeModel C).toCwf.ext Δ.1 A) B)
+    (termRead : model.evaluateTerm (Δ.snoc A) term = some ⟨B, bodyValue⟩)
+    (last : model.lambda? A B (model.evaluateTerm (Δ.snoc A) term) = some value)
+    (domainRenamed : model.evaluateType Γ (domain.rename mapping) =
+      some ((NativeModel C).toCwf.tySub A modelMap.arrow))
+    (bodyRenamed : model.evaluateType (Γ.snoc ((NativeModel C).toCwf.tySub A modelMap.arrow))
+      (body.rename (liftRenaming mapping)) =
+      some ((NativeModel C).toCwf.tySub B (modelMap.lift A).arrow))
+    (termRenamed : model.evaluateTerm (Γ.snoc ((NativeModel C).toCwf.tySub A modelMap.arrow))
+      (term.rename (liftRenaming mapping)) =
+      some (Value.substitute (K := (NativeModel C).toCwf)
+        (⟨B, bodyValue⟩ : NativeValue _) (modelMap.lift A).arrow)) :
+    model.evaluateTerm Γ ((TermExpr.lam domain body term).rename mapping) =
+      some (value.substitute modelMap.arrow) := by
+  have target := model.evaluate_lambda Γ _ _ _ _ domainRenamed bodyRenamed _ _ termRenamed
+  have commute := model.lambda?_substitution stable modelMap.arrow A B bodyValue
+  rw [termRead] at last
+  rw [last, Option.map_some, lambda?_supplied] at commute
+  exact target.trans commute.symm
+
+private theorem app_rename_step (model : ModelData S C) (stable : StrictPiSubstitution model.products)
+    {n k : Nat} (domain : TypeExpr S n) (body : TypeExpr S (n + 1))
+    (function argument : TermExpr S n)
+    (Γ : Scope C k) (Δ : Scope C n)
+    (mapping : Renaming n k) (modelMap : ModelRenaming Γ Δ mapping)
+    (value : Value ((NativeModel C).toCwf) Δ.1)
+    (A : (NativeModel C).toCwf.Ty Δ.1)
+    (B : (NativeModel C).toCwf.Ty ((NativeModel C).toCwf.ext Δ.1 A))
+    (f : (NativeModel C).toCwf.Tm Δ.1 (model.products.pi A B))
+    (a : (NativeModel C).toCwf.Tm Δ.1 A)
+    (functionRead : model.evaluateTerm Δ function = some ⟨_, f⟩)
+    (argumentRead : model.evaluateTerm Δ argument = some ⟨_, a⟩)
+    (last : model.application? A B (model.evaluateTerm Δ function) (model.evaluateTerm Δ argument) =
+      some value)
+    (domainRenamed : model.evaluateType Γ (domain.rename mapping) =
+      some ((NativeModel C).toCwf.tySub A modelMap.arrow))
+    (bodyRenamed : model.evaluateType (Γ.snoc ((NativeModel C).toCwf.tySub A modelMap.arrow))
+      (body.rename (liftRenaming mapping)) =
+      some ((NativeModel C).toCwf.tySub B (modelMap.lift A).arrow))
+    (functionRenamed : model.evaluateTerm Γ (function.rename mapping) =
+      some (Value.substitute (K := (NativeModel C).toCwf) (⟨_, f⟩ : NativeValue _) modelMap.arrow))
+    (argumentRenamed : model.evaluateTerm Γ (argument.rename mapping) =
+      some (Value.substitute (K := (NativeModel C).toCwf) (⟨_, a⟩ : NativeValue _) modelMap.arrow)) :
+    model.evaluateTerm Γ ((TermExpr.app domain body function argument).rename mapping) =
+      some (value.substitute modelMap.arrow) := by
+  rw [model.product_value_substitute stable modelMap.arrow A B f] at functionRenamed
+  have target := model.evaluate_application Γ _ _ _ _ domainRenamed bodyRenamed _ _ _ _
+    functionRenamed argumentRenamed
+  have commute := model.application?_substitution stable modelMap.arrow A B f a
+  rw [functionRead, argumentRead] at last
+  rw [last, Option.map_some, application?_supplied] at commute
+  exact target.trans commute.symm
+
+private theorem pair_rename_step (model : ModelData S C)
+    {n k : Nat} (domain : TypeExpr S n) (body : TypeExpr S (n + 1))
+    (first second : TermExpr S n)
+    (Γ : Scope C k) (Δ : Scope C n)
+    (mapping : Renaming n k) (modelMap : ModelRenaming Γ Δ mapping)
+    (value : Value ((NativeModel C).toCwf) Δ.1)
+    (A : (NativeModel C).toCwf.Ty Δ.1)
+    (B : (NativeModel C).toCwf.Ty ((NativeModel C).toCwf.ext Δ.1 A))
+    (a : (NativeModel C).toCwf.Tm Δ.1 A)
+    (b : (NativeModel C).toCwf.Tm Δ.1
+      ((NativeModel C).toCwf.tySub B (selfExtend (NativeModel C).toCwf a)))
+    (firstRead : model.evaluateTerm Δ first = some ⟨_, a⟩)
+    (secondRead : model.evaluateTerm Δ second = some ⟨_, b⟩)
+    (last : model.pair? A B (model.evaluateTerm Δ first) (model.evaluateTerm Δ second) = some value)
+    (domainRenamed : model.evaluateType Γ (domain.rename mapping) =
+      some ((NativeModel C).toCwf.tySub A modelMap.arrow))
+    (bodyRenamed : model.evaluateType (Γ.snoc ((NativeModel C).toCwf.tySub A modelMap.arrow))
+      (body.rename (liftRenaming mapping)) =
+      some ((NativeModel C).toCwf.tySub B (modelMap.lift A).arrow))
+    (firstRenamed : model.evaluateTerm Γ (first.rename mapping) =
+      some (Value.substitute (K := (NativeModel C).toCwf) (⟨_, a⟩ : NativeValue _) modelMap.arrow))
+    (secondRenamed : model.evaluateTerm Γ (second.rename mapping) =
+      some (Value.substitute (K := (NativeModel C).toCwf) (⟨_, b⟩ : NativeValue _) modelMap.arrow)) :
+    model.evaluateTerm Γ ((TermExpr.pair domain body first second).rename mapping) =
+      some (value.substitute modelMap.arrow) := by
+  rw [second_value_substitute modelMap.arrow A B a b] at secondRenamed
+  have target := model.evaluate_pair Γ _ _ _ _ domainRenamed bodyRenamed _ _ _ _
+    firstRenamed secondRenamed
+  have commute := model.pair?_substitution modelMap.arrow A B a b
+  rw [firstRead, secondRead] at last
+  rw [last, Option.map_some, pair?_supplied] at commute
+  exact target.trans commute.symm
+
+private theorem fst_rename_step (model : ModelData S C)
+    {n k : Nat} (domain : TypeExpr S n) (body : TypeExpr S (n + 1)) (pair : TermExpr S n)
+    (Γ : Scope C k) (Δ : Scope C n)
+    (mapping : Renaming n k) (modelMap : ModelRenaming Γ Δ mapping)
+    (value : Value ((NativeModel C).toCwf) Δ.1)
+    (A : (NativeModel C).toCwf.Ty Δ.1)
+    (B : (NativeModel C).toCwf.Ty ((NativeModel C).toCwf.ext Δ.1 A))
+    (p : (NativeModel C).toCwf.Tm Δ.1 (model.sums.operations.sigma A B))
+    (pairRead : model.evaluateTerm Δ pair = some ⟨_, p⟩)
+    (last : model.first? A B (model.evaluateTerm Δ pair) = some value)
+    (domainRenamed : model.evaluateType Γ (domain.rename mapping) =
+      some ((NativeModel C).toCwf.tySub A modelMap.arrow))
+    (bodyRenamed : model.evaluateType (Γ.snoc ((NativeModel C).toCwf.tySub A modelMap.arrow))
+      (body.rename (liftRenaming mapping)) =
+      some ((NativeModel C).toCwf.tySub B (modelMap.lift A).arrow))
+    (pairRenamed : model.evaluateTerm Γ (pair.rename mapping) =
+      some (Value.substitute (K := (NativeModel C).toCwf) (⟨_, p⟩ : NativeValue _) modelMap.arrow)) :
+    model.evaluateTerm Γ ((TermExpr.fst domain body pair).rename mapping) =
+      some (value.substitute modelMap.arrow) := by
+  rw [model.sum_value_substitute modelMap.arrow A B p] at pairRenamed
+  have target := model.evaluate_first Γ _ _ _ _ domainRenamed bodyRenamed _ _ pairRenamed
+  have commute := model.first?_substitution modelMap.arrow A B p
+  rw [pairRead] at last
+  rw [last, Option.map_some, first?_supplied] at commute
+  exact target.trans commute.symm
+
+private theorem snd_rename_step (model : ModelData S C)
+    {n k : Nat} (domain : TypeExpr S n) (body : TypeExpr S (n + 1)) (pair : TermExpr S n)
+    (Γ : Scope C k) (Δ : Scope C n)
+    (mapping : Renaming n k) (modelMap : ModelRenaming Γ Δ mapping)
+    (value : Value ((NativeModel C).toCwf) Δ.1)
+    (A : (NativeModel C).toCwf.Ty Δ.1)
+    (B : (NativeModel C).toCwf.Ty ((NativeModel C).toCwf.ext Δ.1 A))
+    (p : (NativeModel C).toCwf.Tm Δ.1 (model.sums.operations.sigma A B))
+    (pairRead : model.evaluateTerm Δ pair = some ⟨_, p⟩)
+    (last : model.second? A B (model.evaluateTerm Δ pair) = some value)
+    (domainRenamed : model.evaluateType Γ (domain.rename mapping) =
+      some ((NativeModel C).toCwf.tySub A modelMap.arrow))
+    (bodyRenamed : model.evaluateType (Γ.snoc ((NativeModel C).toCwf.tySub A modelMap.arrow))
+      (body.rename (liftRenaming mapping)) =
+      some ((NativeModel C).toCwf.tySub B (modelMap.lift A).arrow))
+    (pairRenamed : model.evaluateTerm Γ (pair.rename mapping) =
+      some (Value.substitute (K := (NativeModel C).toCwf) (⟨_, p⟩ : NativeValue _) modelMap.arrow)) :
+    model.evaluateTerm Γ ((TermExpr.snd domain body pair).rename mapping) =
+      some (value.substitute modelMap.arrow) := by
+  rw [model.sum_value_substitute modelMap.arrow A B p] at pairRenamed
+  have target := model.evaluate_second Γ _ _ _ _ domainRenamed bodyRenamed _ _ pairRenamed
+  have commute := model.second?_substitution modelMap.arrow A B p
+  rw [pairRead] at last
+  rw [last, Option.map_some, second?_supplied] at commute
+  exact target.trans commute.symm
+
+private theorem bindResult_elim {α : Type _} {β : Type _} {x : Option α} {f : α → Option β} {y : β}
+    (h : bindResult x f = some y) : ∃ a, x = some a ∧ f a = some y := by
+  cases x with
+  | none => cases h
+  | some a => exact ⟨a, rfl, h⟩
+
+private theorem sumEliminate?_elim (model : ModelData S C) {P : Cᵒᵖ ⥤ Type u}
+    (A : NativeType P) (B : NativeType ((NativeModel C).toCwf.ext P A))
+    (M : NativeType ((NativeModel C).toCwf.ext P (model.sums.operations.sigma A B)))
+    (branch : Option (NativeValue ((NativeModel C).toCwf.ext ((NativeModel C).toCwf.ext P A) B)))
+    (pair : Option (NativeValue P)) (value : NativeValue P)
+    (h : model.sumEliminate? A B M branch pair = some value) :
+    ∃ (b : (NativeModel C).toCwf.Tm ((NativeModel C).toCwf.ext ((NativeModel C).toCwf.ext P A) B)
+        ((NativeModel C).toCwf.tySub M (pack model.sums A B)))
+      (p : (NativeModel C).toCwf.Tm P (model.sums.operations.sigma A B)),
+      branch = some ⟨_, b⟩ ∧ pair = some ⟨_, p⟩ := by
+  unfold sumEliminate? at h
+  cases hb : check? branch ((NativeModel C).toCwf.tySub M (pack model.sums A B)) with
+  | none => simp [hb, bindResult] at h
+  | some b =>
+    simp only [hb, bindResult] at h
+    cases hp : check? pair (model.sums.operations.sigma A B) with
+    | none => simp [hp] at h
+    | some p => exact ⟨b, p, (check?_eq_some_iff _ _ _).mp hb, (check?_eq_some_iff _ _ _).mp hp⟩
+
+private theorem sigmaElim_rename_step (model : ModelData S C)
+    {n k : Nat} (domain : TypeExpr S n) (body : TypeExpr S (n + 1))
+    (motive : TypeExpr S (n + 1)) (branch : TermExpr S (n + 2)) (pair : TermExpr S n)
+    (Γ : Scope C k) (Δ : Scope C n)
+    (mapping : Renaming n k) (modelMap : ModelRenaming Γ Δ mapping)
+    (value : Value ((NativeModel C).toCwf) Δ.1)
+    (A : (NativeModel C).toCwf.Ty Δ.1)
+    (B : (NativeModel C).toCwf.Ty ((NativeModel C).toCwf.ext Δ.1 A))
+    (M : (NativeModel C).toCwf.Ty ((NativeModel C).toCwf.ext Δ.1 (model.sums.operations.sigma A B)))
+    (b : (NativeModel C).toCwf.Tm ((NativeModel C).toCwf.ext ((NativeModel C).toCwf.ext Δ.1 A) B)
+      ((NativeModel C).toCwf.tySub M (pack model.sums A B)))
+    (p : (NativeModel C).toCwf.Tm Δ.1 (model.sums.operations.sigma A B))
+    (branchRead : model.evaluateTerm ((Δ.snoc A).snoc B) branch = some ⟨_, b⟩)
+    (pairRead : model.evaluateTerm Δ pair = some ⟨_, p⟩)
+    (last : model.sumEliminate? A B M (model.evaluateTerm ((Δ.snoc A).snoc B) branch)
+      (model.evaluateTerm Δ pair) = some value)
+    (domainRenamed : model.evaluateType Γ (domain.rename mapping) =
+      some ((NativeModel C).toCwf.tySub A modelMap.arrow))
+    (bodyRenamed : model.evaluateType (Γ.snoc ((NativeModel C).toCwf.tySub A modelMap.arrow))
+      (body.rename (liftRenaming mapping)) =
+      some ((NativeModel C).toCwf.tySub B (modelMap.lift A).arrow))
+    (motiveRenamed : model.evaluateType
+      (Γ.snoc (model.sums.operations.sigma ((NativeModel C).toCwf.tySub A modelMap.arrow)
+        ((NativeModel C).toCwf.tySub B
+          (TypeOver.extensionSubstitution (C := (NativeModel C).toCwf) modelMap.arrow A))))
+      (motive.rename (liftRenaming mapping)) =
+      some ((NativeModel C).toCwf.tySub M
+        (modelMap.liftAlong (model.sums.operations.sigma A B)
+          (model.sums.operations.sigma ((NativeModel C).toCwf.tySub A modelMap.arrow)
+            ((NativeModel C).toCwf.tySub B
+              (TypeOver.extensionSubstitution (C := (NativeModel C).toCwf) modelMap.arrow A)))
+          (model.sums.substitution.1 modelMap.arrow A B)).arrow))
+    (branchRenamed : model.evaluateTerm
+      ((Γ.snoc ((NativeModel C).toCwf.tySub A modelMap.arrow)).snoc
+        ((NativeModel C).toCwf.tySub B (modelMap.lift A).arrow))
+      (branch.rename (liftRenaming (liftRenaming mapping))) =
+      some (Value.substitute (K := (NativeModel C).toCwf)
+        (⟨_, b⟩ : NativeValue _) ((modelMap.lift A).lift B).arrow))
+    (pairRenamed : model.evaluateTerm Γ (pair.rename mapping) =
+      some (Value.substitute (K := (NativeModel C).toCwf)
+        (⟨_, p⟩ : NativeValue _) modelMap.arrow)) :
+    model.evaluateTerm Γ ((TermExpr.sigmaElim domain body motive branch pair).rename mapping) =
+      some (value.substitute modelMap.arrow) := by
+  let newSum := model.sums.operations.sigma ((NativeModel C).toCwf.tySub A modelMap.arrow)
+    ((NativeModel C).toCwf.tySub B
+      (TypeOver.extensionSubstitution (C := (NativeModel C).toCwf) modelMap.arrow A))
+  let motiveMap := modelMap.liftAlong (model.sums.operations.sigma A B) newSum
+    (model.sums.substitution.1 modelMap.arrow A B)
+  have motiveArrow : motiveMap.arrow = sumReindex model.sums modelMap.arrow A B :=
+    (modelMap.liftAlong_arrow _ _ _).trans
+      (ContextualSumSectionSubstitution.sumReindex_eq_extensionCast
+        model.sums modelMap.arrow A B).symm
+  rw [motiveArrow] at motiveRenamed
+  have branchValue := ContextualSumSectionSubstitution.body_value_substitution
+    model.sums modelMap.arrow A B M b
+  change model.evaluateTerm
+    ((Γ.snoc ((NativeModel C).toCwf.tySub A modelMap.arrow)).snoc
+      ((NativeModel C).toCwf.tySub B
+        (TypeOver.extensionSubstitution (C := (NativeModel C).toCwf) modelMap.arrow A)))
+    (branch.rename (liftRenaming (liftRenaming mapping))) =
+    some (Value.substitute (K := (NativeModel C).toCwf)
+      (⟨_, b⟩ : NativeValue _)
+      (tupleReindex (C := (NativeModel C).toCwf) modelMap.arrow A B))
+    at branchRenamed
+  rw [branchValue] at branchRenamed
+  rw [model.sum_value_substitute modelMap.arrow A B p] at pairRenamed
+  have target := model.evaluate_sumElimination Γ _ _ _ _ domainRenamed bodyRenamed _ _ _ _ _ _
+    motiveRenamed branchRenamed pairRenamed
+  have commute := model.sumEliminate?_substitution modelMap.arrow A B M b p
+  rw [branchRead, pairRead] at last
+  have rhsSupplied := model.sumEliminate?_supplied
+    ((NativeModel C).toCwf.tySub A modelMap.arrow)
+    ((NativeModel C).toCwf.tySub B
+      (TypeOver.extensionSubstitution (C := (NativeModel C).toCwf) modelMap.arrow A))
+    ((NativeModel C).toCwf.tySub M (sumReindex model.sums modelMap.arrow A B))
+    (reindexBody model.sums modelMap.arrow A B M b)
+    (normalize model.sums modelMap.arrow ((NativeModel C).toCwf.tmSub p modelMap.arrow))
+  exact target.trans (rhsSupplied.symm.trans (commute.symm.trans
+    ((congrArg (Option.map (fun value => value.substitute modelMap.arrow)) last).trans (Option.map_some ..))))
 
 set_option backward.isDefEq.respectTransparency false in
 mutual
@@ -69,8 +321,9 @@ theorem evaluateType_rename (model : ModelData S C) (stable : StrictPiSubstituti
       have domainRenamed := evaluateType_rename model stable domain Γ Δ mapping modelMap A domainRead
       have bodyRenamed := evaluateType_rename model stable body _ _ (liftRenaming mapping)
         (modelMap.lift A) B bodyRead
-      rw [TypeExpr.rename, ← sourceType, stable.1]
-      exact model.evaluate_pi Γ _ _ _ _ domainRenamed bodyRenamed
+      rw [TypeExpr.rename, ← sourceType]
+      exact (model.evaluate_pi Γ _ _ _ _ domainRenamed bodyRenamed).trans
+        (congrArg some (stable.1 modelMap.arrow A B).symm)
   | _, _, .sigma domain body, Γ, Δ, mapping, modelMap, result, evaluated => by
       rcases (model.dependentAnnotations_eq_some_iff Δ domain body
         (fun A B => some (model.sums.operations.sigma A B)) result).mp evaluated with
@@ -80,8 +333,9 @@ theorem evaluateType_rename (model : ModelData S C) (stable : StrictPiSubstituti
       have domainRenamed := evaluateType_rename model stable domain Γ Δ mapping modelMap A domainRead
       have bodyRenamed := evaluateType_rename model stable body _ _ (liftRenaming mapping)
         (modelMap.lift A) B bodyRead
-      rw [TypeExpr.rename, ← sourceType, model.sums.substitution.1]
-      exact model.evaluate_sigma Γ _ _ _ _ domainRenamed bodyRenamed
+      rw [TypeExpr.rename, ← sourceType]
+      exact (model.evaluate_sigma Γ _ _ _ _ domainRenamed bodyRenamed).trans
+        (congrArg some (model.sums.substitution.1 modelMap.arrow A B).symm)
 
   | _, _, .propositions, Γ, Δ, mapping, modelMap, result, evaluated => by
       have actual : nativeOmega Δ.1 = result := Option.some.inj evaluated
@@ -96,17 +350,15 @@ theorem evaluateType_rename (model : ModelData S C) (stable : StrictPiSubstituti
       have domainRenamed := evaluateType_rename model stable domain Γ Δ mapping modelMap A domainRead
       have predicateRenamed := evaluatePredicate_rename model stable predicate _ _
         (liftRenaming mapping) (modelMap.lift A) φ predicateRead
-      change model.evaluatePredicate (Γ.snoc ((NativeModel C).toCwf.tySub A modelMap.arrow))
-        (predicate.rename (liftRenaming mapping)) =
-          some (φ.preimage (TypeOver.extensionSubstitution (C := (NativeModel C).toCwf)
-            modelMap.arrow A)) at predicateRenamed
-      rw [NativeLocalTypeOperations.local_extensionSubstitution] at predicateRenamed
+      have predicateRenamed' :
+          model.evaluatePredicate (Γ.snoc ((NativeModel C).toCwf.tySub A modelMap.arrow))
+            (predicate.rename (liftRenaming mapping)) =
+          some (φ.preimage (DisplayedPresheafComprehension.totalReindexMap modelMap.arrow A.decoded)) :=
+        predicateRenamed.trans (congrArg (fun s => some (φ.preimage s))
+          (NativeLocalTypeOperations.local_extensionSubstitution modelMap.arrow A))
       rw [TypeExpr.rename, ← actual]
-      change model.evaluateType Γ
-        (.comprehension (domain.rename mapping) (predicate.rename (liftRenaming mapping))) =
-          some ((PresheafNativeStableRefinement.chosen A φ).reindex modelMap.arrow)
-      rw [PresheafNativeStableRefinement.chosen_reindex]
-      exact model.evaluate_comprehension Γ _ _ _ _ domainRenamed predicateRenamed
+      exact (model.evaluate_comprehension Γ _ _ _ _ domainRenamed predicateRenamed').trans
+        (congrArg some (PresheafNativeStableRefinement.chosen_reindex modelMap.arrow A φ).symm)
 
 theorem evaluateTerm_rename (model : ModelData S C) (stable : StrictPiSubstitution model.products) :
     {n k : Nat} → (term : TermExpr S n) → (Γ : Scope C k) → (Δ : Scope C n) →
@@ -143,11 +395,8 @@ theorem evaluateTerm_rename (model : ModelData S C) (stable : StrictPiSubstituti
         (modelMap.lift A) B bodyRead
       have termRenamed := evaluateTerm_rename model stable term _ _ (liftRenaming mapping)
         (modelMap.lift A) ⟨B, bodyValue⟩ termRead
-      have target := model.evaluate_lambda Γ _ _ _ _ domainRenamed bodyRenamed _ _ termRenamed
-      have commute := model.lambda?_substitution stable modelMap.arrow A B bodyValue
-      rw [termRead] at last
-      rw [last, Option.map_some, lambda?_supplied] at commute
-      exact target.trans commute.symm
+      exact lam_rename_step model stable domain body term Γ Δ mapping modelMap value
+        A B bodyValue termRead last domainRenamed bodyRenamed termRenamed
   | _, _, .app domain body function argument, Γ, Δ, mapping, modelMap, value, evaluated => by
       rcases (model.dependentAnnotations_eq_some_iff Δ domain body
         (fun A B => model.application? A B (model.evaluateTerm Δ function)
@@ -163,14 +412,9 @@ theorem evaluateTerm_rename (model : ModelData S C) (stable : StrictPiSubstituti
       have bodyRenamed := evaluateType_rename model stable body _ _ (liftRenaming mapping)
         (modelMap.lift A) B bodyRead
       have functionRenamed := evaluateTerm_rename model stable function Γ Δ mapping modelMap _ functionRead
-      rw [model.product_value_substitute stable modelMap.arrow A B f] at functionRenamed
       have argumentRenamed := evaluateTerm_rename model stable argument Γ Δ mapping modelMap _ argumentRead
-      have target := model.evaluate_application Γ _ _ _ _ domainRenamed bodyRenamed _ _ _ _
-        functionRenamed argumentRenamed
-      have commute := model.application?_substitution stable modelMap.arrow A B f a
-      rw [functionRead, argumentRead] at last
-      rw [last, Option.map_some, application?_supplied] at commute
-      exact target.trans commute.symm
+      exact app_rename_step model stable domain body function argument Γ Δ mapping modelMap value
+        A B f a functionRead argumentRead last domainRenamed bodyRenamed functionRenamed argumentRenamed
   | _, _, .pair domain body first second, Γ, Δ, mapping, modelMap, value, evaluated => by
       rcases (model.dependentAnnotations_eq_some_iff Δ domain body
         (fun A B => model.pair? A B (model.evaluateTerm Δ first)
@@ -187,13 +431,8 @@ theorem evaluateTerm_rename (model : ModelData S C) (stable : StrictPiSubstituti
         (modelMap.lift A) B bodyRead
       have firstRenamed := evaluateTerm_rename model stable first Γ Δ mapping modelMap _ firstRead
       have secondRenamed := evaluateTerm_rename model stable second Γ Δ mapping modelMap _ secondRead
-      rw [second_value_substitute modelMap.arrow A B a b] at secondRenamed
-      have target := model.evaluate_pair Γ _ _ _ _ domainRenamed bodyRenamed _ _ _ _
-        firstRenamed secondRenamed
-      have commute := model.pair?_substitution modelMap.arrow A B a b
-      rw [firstRead, secondRead] at last
-      rw [last, Option.map_some, pair?_supplied] at commute
-      exact target.trans commute.symm
+      exact pair_rename_step model domain body first second Γ Δ mapping modelMap value
+        A B a b firstRead secondRead last domainRenamed bodyRenamed firstRenamed secondRenamed
   | _, _, .fst domain body pair, Γ, Δ, mapping, modelMap, value, evaluated => by
       rcases (model.dependentAnnotations_eq_some_iff Δ domain body
         (fun A B => model.first? A B (model.evaluateTerm Δ pair)) value).mp evaluated with
@@ -206,12 +445,8 @@ theorem evaluateTerm_rename (model : ModelData S C) (stable : StrictPiSubstituti
       have bodyRenamed := evaluateType_rename model stable body _ _ (liftRenaming mapping)
         (modelMap.lift A) B bodyRead
       have pairRenamed := evaluateTerm_rename model stable pair Γ Δ mapping modelMap _ pairRead
-      rw [model.sum_value_substitute modelMap.arrow A B p] at pairRenamed
-      have target := model.evaluate_first Γ _ _ _ _ domainRenamed bodyRenamed _ _ pairRenamed
-      have commute := model.first?_substitution modelMap.arrow A B p
-      rw [pairRead] at last
-      rw [last, Option.map_some, first?_supplied] at commute
-      exact target.trans commute.symm
+      exact fst_rename_step model domain body pair Γ Δ mapping modelMap value
+        A B p pairRead last domainRenamed bodyRenamed pairRenamed
   | _, _, .snd domain body pair, Γ, Δ, mapping, modelMap, value, evaluated => by
       rcases (model.dependentAnnotations_eq_some_iff Δ domain body
         (fun A B => model.second? A B (model.evaluateTerm Δ pair)) value).mp evaluated with
@@ -224,65 +459,35 @@ theorem evaluateTerm_rename (model : ModelData S C) (stable : StrictPiSubstituti
       have bodyRenamed := evaluateType_rename model stable body _ _ (liftRenaming mapping)
         (modelMap.lift A) B bodyRead
       have pairRenamed := evaluateTerm_rename model stable pair Γ Δ mapping modelMap _ pairRead
-      rw [model.sum_value_substitute modelMap.arrow A B p] at pairRenamed
-      have target := model.evaluate_second Γ _ _ _ _ domainRenamed bodyRenamed _ _ pairRenamed
-      have commute := model.second?_substitution modelMap.arrow A B p
-      rw [pairRead] at last
-      rw [last, Option.map_some, second?_supplied] at commute
-      exact target.trans commute.symm
-  | _, _, .sigmaElim domain body motive branch pair, Γ, Δ, mapping, modelMap, value, evaluated => by
-      rcases (model.dependentAnnotations_eq_some_iff Δ domain body
-        (fun A B => bindResult (model.evaluateType
-          (Δ.snoc (model.sums.operations.sigma A B)) motive) (fun M =>
-          model.sumEliminate? A B M (model.evaluateTerm ((Δ.snoc A).snoc B) branch)
-            (model.evaluateTerm Δ pair))) value).mp evaluated with
-        ⟨A, B, domainRead, bodyRead, motiveStep⟩
-      rcases (bindResult_eq_some_iff _ _ _).mp motiveStep with ⟨M, motiveRead, last⟩
-      have motiveEvaluated : model.evaluateType (Δ.snoc (model.sums.operations.sigma A B)) motive = some M :=
-        motiveRead
-      have checked := last
-      rw [sumEliminate?] at checked
-      rcases (bindResult_eq_some_iff _ _ _).mp checked with ⟨b, branchChecked, rest⟩
-      rcases (bindResult_eq_some_iff _ _ _).mp rest with ⟨p, pairChecked, _⟩
-      have branchRead := (check?_eq_some_iff _ _ _).mp branchChecked
-      have pairRead := (check?_eq_some_iff _ _ _).mp pairChecked
-      have domainRenamed := evaluateType_rename model stable domain Γ Δ mapping modelMap A domainRead
-      have bodyRenamed := evaluateType_rename model stable body _ _ (liftRenaming mapping)
+      exact snd_rename_step model domain body pair Γ Δ mapping modelMap value
+        A B p pairRead last domainRenamed bodyRenamed pairRenamed
+  | _, _, .sigmaElim domain body motive branch pair, Γ, Δ, mapping, modelMap, value, evaluated =>
+      let h0 : bindResult (model.evaluateType Δ domain) (fun A =>
+          bindResult (model.evaluateType (Δ.snoc A) body) (fun B =>
+            bindResult (model.evaluateType (Δ.snoc (model.sums.operations.sigma A B)) motive)
+              (fun M => model.sumEliminate? A B M
+                (model.evaluateTerm ((Δ.snoc A).snoc B) branch)
+                (model.evaluateTerm Δ pair)))) = some value := evaluated
+      Exists.elim (bindResult_elim h0) fun A ⟨domainRead, h1⟩ =>
+      Exists.elim (bindResult_elim h1) fun B ⟨bodyRead, h2⟩ =>
+      Exists.elim (bindResult_elim h2) fun M ⟨motiveEvaluated, last⟩ =>
+      Exists.elim (sumEliminate?_elim model A B M _ _ value last) fun b hrest =>
+      Exists.elim hrest fun p ⟨branchRead, pairRead⟩ =>
+      let domainRenamed := evaluateType_rename model stable domain Γ Δ mapping modelMap A domainRead
+      let bodyRenamed := evaluateType_rename model stable body _ _ (liftRenaming mapping)
         (modelMap.lift A) B bodyRead
       let newSum := model.sums.operations.sigma ((NativeModel C).toCwf.tySub A modelMap.arrow)
         ((NativeModel C).toCwf.tySub B
           (TypeOver.extensionSubstitution (C := (NativeModel C).toCwf) modelMap.arrow A))
       let motiveMap := modelMap.liftAlong (model.sums.operations.sigma A B) newSum
         (model.sums.substitution.1 modelMap.arrow A B)
-      have motiveArrow : motiveMap.arrow = sumReindex model.sums modelMap.arrow A B :=
-        (modelMap.liftAlong_arrow _ _ _).trans
-          (ContextualSumSectionSubstitution.sumReindex_eq_extensionCast
-            model.sums modelMap.arrow A B).symm
-      have motiveRenamed := evaluateType_rename model stable motive _ _ (liftRenaming mapping)
+      let motiveRenamed := evaluateType_rename model stable motive _ _ (liftRenaming mapping)
         motiveMap M motiveEvaluated
-      rw [motiveArrow] at motiveRenamed
-      have branchRenamed := evaluateTerm_rename model stable branch _ _
+      let branchRenamed := evaluateTerm_rename model stable branch _ _
         (liftRenaming (liftRenaming mapping)) ((modelMap.lift A).lift B) _ branchRead
-      have branchValue := ContextualSumSectionSubstitution.body_value_substitution
-        model.sums modelMap.arrow A B M b
-      change model.evaluateTerm
-        ((Γ.snoc ((NativeModel C).toCwf.tySub A modelMap.arrow)).snoc
-          ((NativeModel C).toCwf.tySub B
-            (TypeOver.extensionSubstitution (C := (NativeModel C).toCwf) modelMap.arrow A)))
-        (branch.rename (liftRenaming (liftRenaming mapping))) =
-        some (Value.substitute (K := (NativeModel C).toCwf)
-          (⟨_, b⟩ : NativeValue _)
-          (tupleReindex (C := (NativeModel C).toCwf) modelMap.arrow A B))
-        at branchRenamed
-      rw [branchValue] at branchRenamed
-      have pairRenamed := evaluateTerm_rename model stable pair Γ Δ mapping modelMap _ pairRead
-      rw [model.sum_value_substitute modelMap.arrow A B p] at pairRenamed
-      have target := model.evaluate_sumElimination Γ _ _ _ _ domainRenamed bodyRenamed _ _ _ _ _ _
-        motiveRenamed branchRenamed pairRenamed
-      have commute := model.sumEliminate?_substitution modelMap.arrow A B M b p
-      rw [branchRead, pairRead] at last
-      rw [last, Option.map_some, sumEliminate?_supplied] at commute
-      exact target.trans commute.symm
+      let pairRenamed := evaluateTerm_rename model stable pair Γ Δ mapping modelMap _ pairRead
+      sigmaElim_rename_step model domain body motive branch pair Γ Δ mapping modelMap value
+        A B M b p branchRead pairRead last domainRenamed bodyRenamed motiveRenamed branchRenamed pairRenamed
 
   | _, _, .quote predicate, Γ, Δ, mapping, modelMap, value, evaluated => by
       change bindResult (model.evaluatePredicate Δ predicate) _ = some value at evaluated
@@ -300,16 +505,17 @@ theorem evaluateTerm_rename (model : ModelData S C) (stable : StrictPiSubstituti
       have domainRenamed := evaluateType_rename model stable domain Γ Δ mapping modelMap A domainRead
       have predicateRenamed := evaluatePredicate_rename model stable predicate _ _
         (liftRenaming mapping) (modelMap.lift A) φ predicateRead
-      change model.evaluatePredicate (Γ.snoc ((NativeModel C).toCwf.tySub A modelMap.arrow))
-        (predicate.rename (liftRenaming mapping)) =
-          some (φ.preimage (TypeOver.extensionSubstitution (C := (NativeModel C).toCwf)
-            modelMap.arrow A)) at predicateRenamed
-      rw [NativeLocalTypeOperations.local_extensionSubstitution] at predicateRenamed
+      have predicateRenamed' :
+          model.evaluatePredicate (Γ.snoc ((NativeModel C).toCwf.tySub A modelMap.arrow))
+            (predicate.rename (liftRenaming mapping)) =
+          some (φ.preimage (DisplayedPresheafComprehension.totalReindexMap modelMap.arrow A.decoded)) :=
+        predicateRenamed.trans (congrArg (fun s => some (φ.preimage s))
+          (NativeLocalTypeOperations.local_extensionSubstitution modelMap.arrow A))
       have termRenamed := evaluateTerm_rename model stable term Γ Δ mapping modelMap _ termRead
       rw [TermExpr.rename, evaluateTerm, domainRenamed, bindResult]
       change bindResult (model.evaluatePredicate (Γ.snoc _)
         (predicate.rename (liftRenaming mapping))) _ = _
-      rw [predicateRenamed]
+      rw [predicateRenamed']
       change refine? _ _ (model.evaluateTerm Γ (term.rename mapping)) = _
       rw [termRenamed, ← actual]
       have commute := refine?_substitution modelMap.arrow A φ termValue satisfies
@@ -327,17 +533,18 @@ theorem evaluateTerm_rename (model : ModelData S C) (stable : StrictPiSubstituti
       have domainRenamed := evaluateType_rename model stable domain Γ Δ mapping modelMap A domainRead
       have predicateRenamed := evaluatePredicate_rename model stable predicate _ _
         (liftRenaming mapping) (modelMap.lift A) φ predicateRead
-      change model.evaluatePredicate (Γ.snoc ((NativeModel C).toCwf.tySub A modelMap.arrow))
-        (predicate.rename (liftRenaming mapping)) =
-          some (φ.preimage (TypeOver.extensionSubstitution (C := (NativeModel C).toCwf)
-            modelMap.arrow A)) at predicateRenamed
-      rw [NativeLocalTypeOperations.local_extensionSubstitution] at predicateRenamed
+      have predicateRenamed' :
+          model.evaluatePredicate (Γ.snoc ((NativeModel C).toCwf.tySub A modelMap.arrow))
+            (predicate.rename (liftRenaming mapping)) =
+          some (φ.preimage (DisplayedPresheafComprehension.totalReindexMap modelMap.arrow A.decoded)) :=
+        predicateRenamed.trans (congrArg (fun s => some (φ.preimage s))
+          (NativeLocalTypeOperations.local_extensionSubstitution modelMap.arrow A))
       have termRenamed := evaluateTerm_rename model stable term Γ Δ mapping modelMap _ termRead
       rw [refinement_value_substitute] at termRenamed
       rw [TermExpr.rename, evaluateTerm, domainRenamed, bindResult]
       change bindResult (model.evaluatePredicate (Γ.snoc _)
         (predicate.rename (liftRenaming mapping))) _ = _
-      rw [predicateRenamed]
+      rw [predicateRenamed']
       change forget? _ _ (model.evaluateTerm Γ (term.rename mapping)) = _
       rw [termRenamed]
       have commute := forget?_substitution modelMap.arrow A φ termValue

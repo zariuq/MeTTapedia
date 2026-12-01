@@ -103,11 +103,11 @@ theorem same_actual_observation_distinct_receipts :
   · exact Option.some_ne_none 3
 
 theorem genuinely_varying_origin_fibres :
-    ¬ Nonempty (classOrigins.obj ⟨op 3, some ⟨2, by decide⟩⟩ ≃
-      classOrigins.obj ⟨op 3, none⟩) := by
+    ¬ Nonempty (classOrigins.obj { obj := op 3, val := some ⟨2, by decide⟩ } ≃
+      classOrigins.obj { obj := op 3, val := none }) := by
   rintro ⟨equivalence⟩
-  let loop : classOrigins.obj ⟨op 3, none⟩ := ⟨none, rfl⟩
-  let longer : classOrigins.obj ⟨op 3, none⟩ := ⟨some 3, by
+  let loop : classOrigins.obj { obj := op 3, val := none } := ⟨none, rfl⟩
+  let longer : classOrigins.obj { obj := op 3, val := none } := ⟨some 3, by
     change classify 3 (some 3) = none
     decide⟩
   have same : equivalence.symm loop = equivalence.symm longer := by
@@ -119,8 +119,8 @@ theorem genuinely_varying_origin_fibres :
   cases collision
 
 theorem supplied_native_origin_recovers :
-    originFamilyRecovery.inv.app ⟨op 3, classify 3 (some 2)⟩
-      (originFamilyRecovery.hom.app ⟨op 3, classify 3 (some 2)⟩
+    originFamilyRecovery.inv.app { obj := op 3, val := classify 3 (some 2) }
+      (originFamilyRecovery.hom.app { obj := op 3, val := classify 3 (some 2) }
         (classReceipt 3 (some 2))) = classReceipt 3 (some 2) :=
   supplied_origin_recovered _ _
 

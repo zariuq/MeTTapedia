@@ -1,4 +1,5 @@
 import Mettapedia.OSLF.Framework.GeneralCanonicalQueryAgreement
+import Batteries.Tactic.OpenPrivate
 import Mettapedia.OSLF.MeTTaIL.GeneralPremiseExecutionOrder
 import Mettapedia.OSLF.MeTTaIL.ContextualStepFuel
 

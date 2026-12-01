@@ -45,7 +45,7 @@ theorem reachStep_correct (goal candidate : Finset State) :
     (↑(table.reachStep goal candidate) : Set State) = reachOperator span ↑goal ↑candidate := by
   ext source
   simp only [reachStep, Finset.mem_coe, Finset.mem_filter, Finset.mem_univ, true_and]
-  change (_ ∨ _) ↔ (_ ∨ derivedDiamond span (↑candidate : Set State) source)
+  change (_ ∨ _) ↔ (_ ∨ derivedDiamond span (fun s => s ∈ (candidate : Set State)) source)
   apply or_congr Iff.rfl
   constructor
   · rintro ⟨target, member, edge⟩
@@ -61,7 +61,7 @@ theorem pastStep_correct (safe candidate : Finset State) :
     (↑(table.pastStep safe candidate) : Set State) = pastOperator span ↑safe ↑candidate := by
   ext target
   simp only [pastStep, Finset.mem_coe, Finset.mem_filter, Finset.mem_univ, true_and]
-  change (_ ∧ _) ↔ (_ ∧ derivedBox span (↑candidate : Set State) target)
+  change (_ ∧ _) ↔ (_ ∧ derivedBox span (fun s => s ∈ (candidate : Set State)) target)
   apply and_congr Iff.rfl
   constructor
   · intro holds event ends

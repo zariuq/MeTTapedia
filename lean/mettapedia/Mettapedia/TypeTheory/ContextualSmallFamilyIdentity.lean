@@ -73,7 +73,7 @@ def secondFamily (domain : base.Elements ⥤ Type u) :
   reindex domain (ContextualSmallFamilyUniverse.projection domain)
 
 def lastVariable (domain : base.Elements ⥤ Type u) : (secondFamily domain).sections :=
-  ⟨fun point => point.2.2, fun {_ _} step => ((unflatten domain).map step).2⟩
+  ⟨fun point => point.2.2, fun {_ _} step => ((unflatten domain).map step).map_val⟩
 
 def endpoints (domain : base.Elements ⥤ Type u) : D ⥤ Type (max u v) :=
   ContextualSmallFamilyUniverse.total (secondFamily domain)
@@ -129,8 +129,8 @@ theorem diagonal_readLeft_point (domain : base.Elements ⥤ Type u)
     (point : (identityContext domain).Elements) :
     (ContextualSmallFamilyUniverse.elementMap (diagonal domain)).obj
         ((ContextualSmallFamilyUniverse.elementMap (readLeft domain)).obj point) = point :=
-  congrArg (fun receipt => (⟨point.1, receipt⟩ : (identityContext domain).Elements))
-    (diagonal_readLeft_value domain point.1 point.2)
+  congrArg (fun receipt => (identityContext domain).elementsMk point.obj receipt)
+    (diagonal_readLeft_value domain point.obj point.val)
 
 theorem motiveCancellation (domain : base.Elements ⥤ Type u)
     (motive : (identityContext domain).Elements ⥤ Type z) :
@@ -300,7 +300,7 @@ theorem J_endpoint_value (domain : base.Elements ⥤ Type u) (point : (identityC
 
 theorem offDiagonal_empty (domain : base.Elements ⥤ Type u) (point : base.Elements)
     (left right : domain.obj point) (different : left ≠ right) :
-    ¬ Nonempty ((witnessFamily domain).obj ⟨point.1, ⟨⟨point.2, left⟩, right⟩⟩) :=
+    ¬ Nonempty ((witnessFamily domain).obj ((endpoints domain).elementsMk point.obj ⟨⟨point.val, left⟩, right⟩)) :=
   PresheafIdentityWitness.witness_empty_of_distinct different
 
 theorem identitySection_endpoints (domain : base.Elements ⥤ Type u)

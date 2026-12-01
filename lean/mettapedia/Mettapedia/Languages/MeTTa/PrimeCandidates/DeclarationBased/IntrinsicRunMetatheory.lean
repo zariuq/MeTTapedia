@@ -65,7 +65,8 @@ theorem runSignatureBody_hasType :
     have lookupEquality :
         Presentation.Ctx.lookup outcomeContextS (0 : Fin 1) =
           liftClosed outcomeSignatureType := by
-      decide
+      unfold outcomeContextS Presentation.Ctx.lookup liftClosed
+      exact congrArg (fun f => Presentation.rename f outcomeSignatureType) (funext fun x => Fin.elim0 x)
     simpa only [lookupEquality] using variableTyping
   have formedInTower := familyType_hasType runFailureLevel
     (signatureJudgment_hasType signatureVariable)
@@ -652,7 +653,8 @@ theorem runSignatureVar_hasType :
   have lookupEquality :
       Presentation.Ctx.lookup runContextR (0 : Fin 1) =
         liftClosed runSignatureType := by
-    decide
+    unfold runContextR Presentation.Ctx.lookup liftClosed
+    exact congrArg (fun f => Presentation.rename f runSignatureType) (funext fun x => Fin.elim0 x)
   simpa only [lookupEquality] using variableTyping
 
 theorem runSignatureVarInRJ_hasType :
@@ -860,14 +862,8 @@ def runContextRMJR : Tower.Ctx 4 :=
 
 theorem runSignatureVarInRM_hasType :
     RunHasType runContextRM (.var 1) (liftClosed runSignatureType) := by
-  have variableTyping :=
-    (Presentation.HasType.var (R := runRules)
-      (Γ := runContextRM) (1 : Fin 2))
-  have lookupEquality :
-      Presentation.Ctx.lookup runContextRM (1 : Fin 2) =
-        liftClosed runSignatureType := by
-    decide
-  simpa only [lookupEquality] using variableTyping
+  have weakened := runSignatureVar_hasType.weaken (extension := runMotiveType)
+  simpa [runContextRM, Presentation.rename, rename_liftClosed, wk] using weakened
 
 theorem runMotiveVarInRM_hasType :
     RunHasType runContextRM (.var 0)

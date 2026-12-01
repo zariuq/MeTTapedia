@@ -97,25 +97,25 @@ theorem mem_piModel_iff (value : HSet.{u}) :
 /-- A material Σ fibre requires a decoder for its first coordinate. The
 external context is retained; it is not inferred from the material pair. -/
 def sigmaModel (first : PresentedType (domain.obj point))
-    (second : (argument : domain.obj point) → PresentedType (body.obj ⟨point, argument⟩)) :
+    (second : (argument : domain.obj point) → PresentedType (body.obj { obj := point, val := argument })) :
     PresentedType ((PowerClassPresheafProducts.IndexedSigma.family domain body).obj point) :=
   PresentedType.sum first second
 
 theorem sigmaModel_value (first : PresentedType (domain.obj point))
-    (second : (argument : domain.obj point) → PresentedType (body.obj ⟨point, argument⟩))
+    (second : (argument : domain.obj point) → PresentedType (body.obj { obj := point, val := argument }))
     (term : (PowerClassPresheafProducts.IndexedSigma.family domain body).obj point) :
     (sigmaModel domain body point first second).value term =
       HSet.kpair (first.value term.1) ((second term.1).value term.2) :=
   PresentedType.sum_value first second term
 
 theorem sigmaModel_first_value (first : PresentedType (domain.obj point))
-    (second : (argument : domain.obj point) → PresentedType (body.obj ⟨point, argument⟩))
+    (second : (argument : domain.obj point) → PresentedType (body.obj { obj := point, val := argument }))
     (term : (PowerClassPresheafProducts.IndexedSigma.family domain body).obj point) :
     HSet.fst ((sigmaModel domain body point first second).value term) = first.value term.1 :=
   (congrArg HSet.fst (sigmaModel_value domain body point first second term)).trans (HSet.fst_kpair _ _)
 
 theorem sigmaModel_second_value (first : PresentedType (domain.obj point))
-    (second : (argument : domain.obj point) → PresentedType (body.obj ⟨point, argument⟩))
+    (second : (argument : domain.obj point) → PresentedType (body.obj { obj := point, val := argument }))
     (term : (PowerClassPresheafProducts.IndexedSigma.family domain body).obj point) :
     HSet.snd ((sigmaModel domain body point first second).value term) = (second term.1).value term.2 :=
   (congrArg HSet.snd (sigmaModel_value domain body point first second term)).trans (HSet.snd_kpair _ _)
@@ -128,18 +128,18 @@ private theorem future_arrow_heq {X : D} {first second : Future.Objects X} (same
 theorem parallel_arrows_require_index_faithfulness {X Y : D} (first second : X ⟶ Y)
     (different : first ≠ second) (argument : domain.obj Y) :
     ¬ Function.Injective (fun index : FutureArguments domain X =>
-      (⟨index.1.1, index.2⟩ : domain.Elements)) := by
+      ({ obj := index.1.1, val := index.2 } : domain.Elements)) := by
   intro injective
-  have indices := injective (a₁ := (⟨⟨Y, first⟩, argument⟩ : FutureArguments domain X))
-    (a₂ := (⟨⟨Y, second⟩, argument⟩ : FutureArguments domain X)) rfl
-  have futures : (⟨Y, first⟩ : Future.Objects X) = ⟨Y, second⟩ := congrArg Sigma.fst indices
+  have indices := injective (a₁ := ({ obj := ⟨Y, first⟩, val := argument } : FutureArguments domain X))
+    (a₂ := ({ obj := ⟨Y, second⟩, val := argument } : FutureArguments domain X)) rfl
+  have futures : (⟨Y, first⟩ : Future.Objects X) = ⟨Y, second⟩ := congrArg Functor.Elements.obj indices
   exact different (eq_of_heq (future_arrow_heq futures))
 
 theorem parallel_control_forgets_distinct_arrows :
     ¬ Function.Injective (fun index : FutureArguments
       (PowerClassPresheafProducts.CP.unitFamily : CategoryTheory.Limits.WalkingParallelPair ⥤ Type)
         CategoryTheory.Limits.WalkingParallelPair.zero =>
-          (⟨index.1.1, index.2⟩ : PowerClassPresheafProducts.CP.unitFamily.Elements)) := by
+          ({ obj := index.1.1, val := index.2 } : PowerClassPresheafProducts.CP.unitFamily.Elements)) := by
   exact parallel_arrows_require_index_faithfulness PowerClassPresheafProducts.CP.unitFamily
     CategoryTheory.Limits.WalkingParallelPairHom.left CategoryTheory.Limits.WalkingParallelPairHom.right
       (by intro same; cases same) PUnit.unit
@@ -304,7 +304,9 @@ def pointCoding : ArgumentCoding base.Elements where
     (OutcomeLabels.chainGraph (PowerClassPresheafDescent.Controls.stageIndex point.1))
     ((classCoding point.1).graph point.2)
   injective := by
-    rintro ⟨X, first⟩ ⟨Y, second⟩ same
+    intro a b same
+    cases a; rename_i X first
+    cases b; rename_i Y second
     change HSet.mk (AccessiblePointedGraph.kpairGraph
         (OutcomeLabels.chainGraph (PowerClassPresheafDescent.Controls.stageIndex X)) ((classCoding X).graph first)) =
       HSet.mk (AccessiblePointedGraph.kpairGraph
@@ -315,10 +317,10 @@ def pointCoding : ArgumentCoding base.Elements where
     have indices := OutcomeLabels.chainValue_injective worlds
     have contexts : X = Y := Opposite.unop_injective (Opposite.unop_injective indices)
     subst Y
-    exact Sigma.ext rfl (heq_of_eq ((classCoding X).injective (HSet.kpair_inj.mp same).2))
+    exact congrArg (base.elementsMk X) ((classCoding X).injective (HSet.kpair_inj.mp same).2)
 
 def memberModel (point : base.Elements) : PresentedType (displayed.obj point) :=
-  powerClassModel (familyGraph (fun source => positiveGraphs ⟨point.1, source⟩) point.2)
+  powerClassModel (familyGraph (fun source => positiveGraphs { obj := point.1, val := source }) point.2)
 
 theorem memberModel_value (point : base.Elements) (member : displayed.obj point) :
     (memberModel point).value member =
@@ -331,7 +333,11 @@ def futureCoding (point : base.Elements) : ArgumentCoding (FutureArguments displ
   graph argument := AccessiblePointedGraph.kpairGraph (pointCoding.graph argument.1.1)
     ((memberModel argument.1.1).termGraph argument.2)
   injective := by
-    rintro ⟨⟨X, earlier⟩, first⟩ ⟨⟨Y, later⟩, second⟩ same
+    intro a b same
+    cases a; rename_i f1 first
+    cases b; rename_i f2 second
+    rcases f1 with ⟨X, earlier⟩
+    rcases f2 with ⟨Y, later⟩
     change displayed.obj X at first
     change displayed.obj Y at second
     change HSet.mk (AccessiblePointedGraph.kpairGraph (pointCoding.graph X) ((memberModel X).termGraph first)) =
@@ -341,10 +347,10 @@ def futureCoding (point : base.Elements) : ArgumentCoding (FutureArguments displ
     have endpoints : X = Y := pointCoding.injective (HSet.kpair_inj.mp same).1
     subst Y
     have arrows : earlier = later := by
-      apply CategoryOfElements.ext base
+      apply Functor.Elements.hom_ext
       exact Subsingleton.elim _ _
     subst later
-    exact Sigma.ext rfl (heq_of_eq ((memberModel X).value_injective (HSet.kpair_inj.mp same).2))
+    exact congrArg ((Future.domain displayed point).elementsMk ⟨X, earlier⟩) ((memberModel X).value_injective (HSet.kpair_inj.mp same).2)
 
 abbrev identityBody := PowerClassPresheafProducts.indexedBody displayed
   (PowerClassPresheafProducts.reindex (PowerClassPresheafProducts.projection displayed) displayed)
@@ -359,7 +365,7 @@ def materialSigma (point : base.Elements) :
     PresentedType ((PowerClassPresheafProducts.IndexedSigma.family displayed identityBody).obj point) :=
   sigmaModel displayed identityBody point (memberModel point) (fun _ => memberModel point)
 
-def laterIndex : FutureArguments displayed old := ⟨⟨later, futureArrow⟩, futureArgument⟩
+def laterIndex : FutureArguments displayed old := { obj := ⟨later, futureArrow⟩, val := futureArgument }
 
 theorem material_functions_differ :
     (materialPi old).value (identityFunction.val old) ≠
